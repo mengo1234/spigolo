@@ -2666,5 +2666,192 @@ speaker	felice	In cordata. Fatta!	registrato	Eccoli, in due al traguardo!	prove/
 speaker	felice	Secondi, ma insieme. Fatta!	registrato	Secondi, ma insieme. Che gara!	prove/testi-voce.json
 speaker	ironico	Mal di pancia. Fatta!	registrato	Trecento monete… e un bel mal di pancia.	prove/testi-voce.json
 speaker	felice	Ben fatto	registrato	Ben fatto! / Anche questa è andata, dai! / Ci sei riuscito! / Ed è fatta!	prove/testi-voce.json
+toni	ripresa	toni/Riprendiamo da dove eravamo?	registrato	Allora, ripartiamo da lì?	prove/testi-voce.json
+toni	ripresa	toni/Quando vuoi. Sono qui.	registrato	Quando vuoi. Io sono qui.	prove/testi-voce.json
+fumagalli	ripresa	fumagalli/Riprendiamo da dove eravamo?	registrato	Continuiamo da dove eravamo rimasti?	prove/testi-voce.json
+fumagalli	ripresa	fumagalli/Quando vuoi. Sono qui.	registrato	Faccia con calma, la aspetto.	prove/testi-voce.json
+sepp	ripresa	sepp/Riprendiamo da dove eravamo?	registrato	Allora, si riprende da lì?	prove/testi-voce.json
+sepp	ripresa	sepp/Quando vuoi. Sono qui.	registrato	Va bene, io resto qua.	prove/testi-voce.json
+cardamone	ripresa	cardamone/Riprendiamo da dove eravamo?	registrato	Riprendiamo da dove ci siamo fermati?	prove/testi-voce.json
+cardamone	ripresa	cardamone/Quando vuoi. Sono qui.	registrato	Faccia pure, io resto in zona.	prove/testi-voce.json
+greta	ripresa	greta/Riprendiamo da dove eravamo?	registrato	Dai, ripartiamo da dove eravamo?	prove/testi-voce.json
+greta	ripresa	greta/Quando vuoi. Sono qui.	registrato	Quando vuoi. Mi trovi qui.	prove/testi-voce.json
+milo	ripresa	milo/Riprendiamo da dove eravamo?	registrato	Allora? Si riparte da lì?	prove/testi-voce.json
+milo	ripresa	milo/Quando vuoi. Sono qui.	registrato	Tranquillo, resto in zona.	prove/testi-voce.json
+toni	radio	Ahi! Quella era una curva o una lite?	registrato	Ahi! Quella era una curva o una lite?	prove/testi-voce.json
+toni	radio	Largo! Sono fragile, non congelato!	registrato	Allarga, sono fragile! Mica congelato!	prove/testi-voce.json
+toni	radio	Dolce! Ho il brodo nello stomaco!	registrato	Dolce! Ho il brodo nello stomaco!	prove/testi-voce.json
+toni	radio	Ahi! Più tonda!	registrato	Ahi! Più tonda!	prove/testi-voce.json
+toni	radio	Largo, ho detto LARGO!	registrato	Largo, ho detto largo!	prove/testi-voce.json
+toni	radio	Le buche contale tu, io le sento!	registrato	Quante buche! Io le sento tutte!	prove/testi-voce.json
+volpe	radio	Aaah! Il ginocchio! Aiuto!	registrato	Aiuto, il ginocchio! Fa un male cane!	prove/testi-voce.json
+fumagalli	radio	Piano! Piano! Ho famiglia!	registrato	Piano! Piano! Ho famiglia!	prove/testi-voce.json
+fumagalli	radio	Tutto intero. Quasi tutto.	registrato	Tutto intero. Quasi tutto.	prove/testi-voce.json
+fumagalli	radio	Aspetti! Non la vedo più!	registrato	Aspetti, non la vedo più! Dove va?	prove/testi-voce.json
+luca	radio	Ehi! La birra!	registrato	Ehi! La birra!	prove/testi-voce.json
+luca	radio	Prost… ahia!	registrato	Prost… ahia!	prove/testi-voce.json
+luca	radio	Il ballo è a destra!	registrato	Il ballo è a destra!	prove/testi-voce.json
+luca	radio	Mi hai fatto la doccia!	registrato	Mi hai fatto la doccia!	prove/testi-voce.json
+greta	radio	Troppo rumore! Si è spostato più giù.	registrato	Troppo rumore! Si è spostato più giù.	prove/testi-voce.json
+greta	radio	Hai frenato come una valanga. Riprova più giù.	registrato	Hai frenato come una valanga. Riprova più giù.	prove/testi-voce.json
+milo	radio	Ehi! Le palle di neve no!	registrato	Ehi! Le palle di neve no!	prove/testi-voce.json
+milo	radio	Atterraggio originale.	registrato	Atterraggio originale.	prove/testi-voce.json
+milo	radio	Era un trick o un ricovero?	registrato	Era un salto o un ricovero?	prove/testi-voce.json
+volpe	radio	Il ginocchio! Fermati!	registrato	Il ginocchio! Aspetta, ti prego!	prove/testi-voce.json
+volpe	radio	Non… non ti fermi davvero?	registrato	Non… non ti fermi davvero?	prove/testi-voce.json
+allievo	deluso	Maestrooo!	registrato	Maestro, ehi!	prove/testi-voce.json
+allievo	deluso	Uffa, mi ero quasi alzato!	registrato	Uffa, mi ero quasi alzato!	prove/testi-voce.json
+allievo	deluso	Lo dico alla mamma!	registrato	Lo dico alla mamma!	prove/testi-voce.json
+samuel	sorpreso	Grazie! La prossima volta tengo gli occhi aperti!	registrato	Grazie! La prossima volta guardo dove vado!	prove/testi-voce.json
+samuel	sorpreso	Aaaah!	registrato	Ahi, ahi!	prove/testi-voce.json
+samuel	sorpreso	Ancora?	registrato	Ancora?	prove/testi-voce.json
+maestro	guida	7 · Kalcher Alm. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.	registrato	7 · Kalcher Alm. Porte e gettoni! Salta e atterra morbido!	prove/testi-voce.json
+maestro	guida	Saxner I. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.	registrato	Saxner I. Salta sulle rampe, ginocchia morbide. Occhio ai gettoni!	prove/testi-voce.json
+maestro	guida	16 · Saxner II. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.	registrato	16 · Saxner II. Prendi i gettoni! Sui salti, atterra piegato!	prove/testi-voce.json
+maestro	guida	Blosegg. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.	registrato	Blosegg. Punta alle porte! Salta e piega le gambe!	prove/testi-voce.json
+maestro	guida	2a · Rinneralm Profi. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.	registrato	2a · Rinneralm Profi. Porte, gettoni e salti. Atterra morbido!	prove/testi-voce.json
+maestro	guida	Waldabfahrt. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.	registrato	Waldabfahrt. Cerca i gettoni! Sulle rampe, salta davvero!	prove/testi-voce.json
+maestro	guida	Il Bosco. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.	registrato	Il Bosco. Passa fra le porte, prendi i gettoni. Salta sulla rampa!	prove/testi-voce.json
+maestro	guida	Snowpark. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.	registrato	Snowpark. Salta davvero! E piega le gambe quando atterri!	prove/testi-voce.json
+maestro	guida	Il Muro. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.	registrato	Il Muro. Via fra le porte! Salta e atterra morbido!	prove/testi-voce.json
+maestro	guida	Canalone Nero. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.	registrato	Canalone Nero. Occhio ai gettoni! Sui salti, ginocchia morbide!	prove/testi-voce.json
+luca	proposta	p0/La torta! Intera, possibilmente.	registrato	Mi porti la torta? Intera, se riesci!	prove/testi-voce.json
+luca	proposta	p0/Cioccolata calda per il nonno. Con la panna sopra.	registrato	Cioccolata per il nonno. Occhio alla panna!	prove/testi-voce.json
+luca	proposta	p0/Dodici uova. Dodici devono arrivare.	registrato	Dodici uova. A valle le riconto, eh!	prove/testi-voce.json
+luca	felice	p0/Perfetta! Come l’hai portata?	registrato	Ma come hai fatto? Tutto intero!	prove/testi-voce.json
+luca	felice	p0/È arrivata anche la panna!	registrato	È arrivato tutto, grazie!	prove/testi-voce.json
+luca	preoccupato	p0/Ho perso il gruppo. Mi porti giù?	registrato	Ho perso il gruppo. Scendi con me?	prove/testi-voce.json
+luca	preoccupato	p0/È nera o è solo buia? Mi accompagni?	registrato	È una pista nera? Mi accompagni?	prove/testi-voce.json
+luca	preoccupato	p0/Mia moglie dice che è facile. Lei non c’è.	registrato	Mia moglie dice che è facile. Ma lei è a casa!	prove/testi-voce.json
+luca	felice	p0/Grazie! Bacio la pianura.	registrato	Grazie! Adesso bacio la pianura!	prove/testi-voce.json
+luca	felice	p0/Lo racconto a tutti!	registrato	Domani lo racconto a tutti!	prove/testi-voce.json
+luca	preoccupato	p0/La caviglia! Ha fatto un rumore da biscotto.	registrato	La caviglia! Ha fatto come un biscotto secco!	prove/testi-voce.json
+luca	preoccupato	p0/Il ginocchio dice basta. Mi porti giù?	registrato	Il ginocchio non regge. Mi porti giù?	prove/testi-voce.json
+luca	felice	p0/Meglio dell’ambulanza!	registrato	Meglio dell’ambulanza!	prove/testi-voce.json
+luca	felice	p0/Che curve! Quasi mi rifaccio male.	registrato	Quelle curve! Per poco non mi rifaccio male!	prove/testi-voce.json
+luca	proposta	p0/Toni dice che sai usare le lamine. Vediamo?	registrato	Toni dice che usi bene le lamine. Vediamo?	prove/testi-voce.json
+luca	proposta	p0/Ho messo due pali. Ci passi?	registrato	Ho messo due pali. Ci passi in mezzo?	prove/testi-voce.json
+luca	felice	p0/Però! Le lamine le hai davvero.	registrato	Ah, però! Le sai usare le lamine!	prove/testi-voce.json
+luca	felice	p0/Lo rifacciamo più stretto?	registrato	Lo rifacciamo un po’ più stretto?	prove/testi-voce.json
+luca	proposta	p0/Stasera fiaccolata. Manca chi apre la fila.	registrato	Stasera c’è la fiaccolata. Apri tu la fila?	prove/testi-voce.json
+luca	felice	p0/Bellissimo. Nessuno è finito nel bosco!	registrato	Che bello! E nessuno è finito nel bosco!	prove/testi-voce.json
+luca	proposta	p0/Il camoscio è tornato! Me lo fotografi?	registrato	Il camoscio è tornato! Me lo fotografi?	prove/testi-voce.json
+luca	proposta	p0/Per il calendario mi manca febbraio.	registrato	Per il calendario mi manca febbraio. Mi aiuti?	prove/testi-voce.json
+luca	felice	p0/Che foto! Febbraio è salvo.	registrato	Che foto! Febbraio è salvo!	prove/testi-voce.json
+luca	sfida	p0/Chi arriva dopo paga da bere?	registrato	L’ultimo paga da bere. Ci stai?	prove/testi-voce.json
+luca	sfida	p0/Hai la faccia di uno che arriva secondo.	registrato	Hai proprio la faccia di chi arriva secondo.	prove/testi-voce.json
+luca	felice	p0/Va bene, pago io.	registrato	Va bene, dai. Pago io.	prove/testi-voce.json
+luca	felice	p0/Era la sciolina. Sicuro.	registrato	Era la sciolina, te lo dico io!	prove/testi-voce.json
+luca	preoccupato	p0/Mi ha preso lo zaino! Quello col berretto!	registrato	Lo zaino! L’ha preso quello col berretto!	prove/testi-voce.json
+luca	preoccupato	p0/I miei guanti nuovi! Fermalo!	registrato	Quello ha i miei guanti nuovi! Bloccalo!	prove/testi-voce.json
+luca	felice	p0/Il mio zaino! C’è ancora il panino!	registrato	C’è ancora tutto! Grazie!	prove/testi-voce.json
+luca	sfida	p0/Ho fatto cinquanta punti. Tu?	registrato	Cinquanta punti, io. Tu quanti ne fai?	prove/testi-voce.json
+luca	felice	p0/Ok, sei di gomma.	registrato	Ma sei di gomma!	prove/testi-voce.json
+luca	deluso	p0/Peccato.	registrato	Ah, peccato.	prove/testi-voce.json
+luca	deluso	p0/Come non detto.	registrato	Va bene, come non detto.	prove/testi-voce.json
+luca	deluso	p0/Chiederò a uno bravo.	registrato	Allora chiedo a uno bravo.	prove/testi-voce.json
+luca	radio	p0/Piano! Piano! Ho famiglia!	registrato	Più piano, ho famiglia!	prove/testi-voce.json
+luca	radio	p0/Tutto intero. Quasi tutto.	registrato	Tutto intero. Quasi.	prove/testi-voce.json
+luca	radio	p0/Aspetti! Non la vedo più!	registrato	Aspetta! Non ti vedo più!	prove/testi-voce.json
+luca	radio	p0/Troppo rumore! Si è spostato più giù.	registrato	Troppo rumore! È sceso più giù!	prove/testi-voce.json
+luca	radio	p0/Hai frenato come una valanga. Riprova più giù.	registrato	Pareva una valanga! Riprova più giù.	prove/testi-voce.json
+luca	radio	p0/Ahia! La gamba!	registrato	Ahi, mi fai male alla gamba!	prove/testi-voce.json
+luca	radio	p0/Più dolce, la prego!	registrato	Piano, ti prego!	prove/testi-voce.json
+luca	radio	p0/Curve larghe! LARGHE!	registrato	Curve larghe! Ho detto larghe!	prove/testi-voce.json
+luca	radio	p0/Ehi! Le palle di neve no!	registrato	Ehi! Basta con le palle di neve!	prove/testi-voce.json
+luca	radio	p0/Atterraggio originale.	registrato	Originale come atterraggio!	prove/testi-voce.json
+luca	radio	p0/Era un trick o un ricovero?	registrato	Bel salto! Serve un medico?	prove/testi-voce.json
+marta	proposta	p1/La torta! Intera, possibilmente.	registrato	Mi porti la torta? Intera, se riesci!	prove/testi-voce.json
+marta	proposta	p1/Cioccolata calda per il nonno. Con la panna sopra.	registrato	Cioccolata per il nonno. Occhio alla panna!	prove/testi-voce.json
+marta	proposta	p1/Dodici uova. Dodici devono arrivare.	registrato	Dodici uova. A valle le riconto, eh!	prove/testi-voce.json
+marta	felice	p1/Perfetta! Come l’hai portata?	registrato	Ma come hai fatto? Neanche un danno!	prove/testi-voce.json
+marta	felice	p1/È arrivata anche la panna!	registrato	È arrivato tutto, grazie!	prove/testi-voce.json
+marta	preoccupato	p1/Ho perso il gruppo. Mi porti giù?	registrato	Ho perso gli altri. Mi accompagni a valle?	prove/testi-voce.json
+marta	preoccupato	p1/È nera o è solo buia? Mi accompagni?	registrato	Ma è nera o è solo buia? Vieni con me?	prove/testi-voce.json
+marta	preoccupato	p1/Mia moglie dice che è facile. Lei non c’è.	registrato	Mia moglie dice che è facile. Ma lei è a casa!	prove/testi-voce.json
+marta	felice	p1/Grazie! Bacio la pianura.	registrato	Grazie! Adesso bacio la pianura!	prove/testi-voce.json
+marta	felice	p1/Lo racconto a tutti!	registrato	Domani lo racconto a tutti!	prove/testi-voce.json
+marta	preoccupato	p1/La caviglia! Ha fatto un rumore da biscotto.	registrato	La caviglia! Ho sentito un crac!	prove/testi-voce.json
+marta	preoccupato	p1/Il ginocchio dice basta. Mi porti giù?	registrato	Il ginocchio non regge. Mi porti giù?	prove/testi-voce.json
+marta	felice	p1/Meglio dell’ambulanza!	registrato	Meglio dell’ambulanza!	prove/testi-voce.json
+marta	felice	p1/Che curve! Quasi mi rifaccio male.	registrato	Quelle curve! Per poco non mi rifaccio male!	prove/testi-voce.json
+marta	proposta	p1/Toni dice che sai usare le lamine. Vediamo?	registrato	Toni dice che usi bene le lamine. Vediamo?	prove/testi-voce.json
+marta	proposta	p1/Ho messo due pali. Ci passi?	registrato	Ho messo due pali, provi a passarci in mezzo?	prove/testi-voce.json
+marta	felice	p1/Però! Le lamine le hai davvero.	registrato	Ah, però! Le sai usare le lamine!	prove/testi-voce.json
+marta	felice	p1/Lo rifacciamo più stretto?	registrato	Lo rifacciamo un po’ più stretto?	prove/testi-voce.json
+marta	proposta	p1/Stasera fiaccolata. Manca chi apre la fila.	registrato	Stasera c’è la fiaccolata. Apri tu la fila?	prove/testi-voce.json
+marta	felice	p1/Bellissimo. Nessuno è finito nel bosco!	registrato	Che bello! E nessuno è finito nel bosco!	prove/testi-voce.json
+marta	proposta	p1/Il camoscio è tornato! Me lo fotografi?	registrato	Il camoscio è tornato, me lo fotografi?	prove/testi-voce.json
+marta	proposta	p1/Per il calendario mi manca febbraio.	registrato	Per il calendario mi manca febbraio. Mi aiuti?	prove/testi-voce.json
+marta	felice	p1/Che foto! Febbraio è salvo.	registrato	Che foto! Febbraio è salvo!	prove/testi-voce.json
+marta	sfida	p1/Chi arriva dopo paga da bere?	registrato	L’ultimo paga da bere. Ci stai?	prove/testi-voce.json
+marta	sfida	p1/Hai la faccia di uno che arriva secondo.	registrato	Hai proprio la faccia di chi arriva secondo.	prove/testi-voce.json
+marta	felice	p1/Va bene, pago io.	registrato	Va bene, dai. Pago io.	prove/testi-voce.json
+marta	felice	p1/Era la sciolina. Sicuro.	registrato	Era la sciolina, te lo dico io!	prove/testi-voce.json
+marta	preoccupato	p1/Mi ha preso lo zaino! Quello col berretto!	registrato	Quello col berretto! Mi ha preso lo zaino!	prove/testi-voce.json
+marta	preoccupato	p1/I miei guanti nuovi! Fermalo!	registrato	I miei guanti nuovi! Corri, prendilo!	prove/testi-voce.json
+marta	felice	p1/Il mio zaino! C’è ancora il panino!	registrato	C’è ancora tutto! Grazie!	prove/testi-voce.json
+marta	sfida	p1/Ho fatto cinquanta punti. Tu?	registrato	Cinquanta punti, io. Tu quanti ne fai?	prove/testi-voce.json
+marta	felice	p1/Ok, sei di gomma.	registrato	Ma sei di gomma!	prove/testi-voce.json
+marta	deluso	p1/Peccato.	registrato	Ah, peccato.	prove/testi-voce.json
+marta	deluso	p1/Come non detto.	registrato	Va bene, come non detto.	prove/testi-voce.json
+marta	deluso	p1/Chiederò a uno bravo.	registrato	Allora chiedo a uno bravo.	prove/testi-voce.json
+marta	radio	p1/Piano! Piano! Ho famiglia!	registrato	Piano, ho famiglia!	prove/testi-voce.json
+marta	radio	p1/Tutto intero. Quasi tutto.	registrato	Tutta intera. Quasi.	prove/testi-voce.json
+marta	radio	p1/Aspetti! Non la vedo più!	registrato	Aspetta! Non ti vedo più!	prove/testi-voce.json
+marta	radio	p1/Troppo rumore! Si è spostato più giù.	registrato	Troppo rumore! È sceso più giù!	prove/testi-voce.json
+marta	radio	p1/Hai frenato come una valanga. Riprova più giù.	registrato	Pareva una valanga! Riprova più giù.	prove/testi-voce.json
+marta	radio	p1/Ahia! La gamba!	registrato	Ahi, attento alla gamba!	prove/testi-voce.json
+marta	radio	p1/Più dolce, la prego!	registrato	Piano, ti prego!	prove/testi-voce.json
+marta	radio	p1/Curve larghe! LARGHE!	registrato	Curve larghe! Ho detto larghe!	prove/testi-voce.json
+marta	radio	p1/Ehi! Le palle di neve no!	registrato	Ehi! Le palle di neve no!	prove/testi-voce.json
+marta	radio	p1/Atterraggio originale.	registrato	Originale come atterraggio!	prove/testi-voce.json
+marta	radio	p1/Era un trick o un ricovero?	registrato	Che salto! Serve un’ambulanza?	prove/testi-voce.json
+samuel	proposta	p2/La torta! Intera, possibilmente.	registrato	La torta deve arrivare intera, mi raccomando!	prove/testi-voce.json
+samuel	proposta	p2/Cioccolata calda per il nonno. Con la panna sopra.	registrato	Cioccolata per il nonno. Occhio alla panna!	prove/testi-voce.json
+samuel	proposta	p2/Dodici uova. Dodici devono arrivare.	registrato	Dodici uova, e guai se ne manca una!	prove/testi-voce.json
+samuel	felice	p2/Perfetta! Come l’hai portata?	registrato	Ma come hai fatto? Tutto intero!	prove/testi-voce.json
+samuel	felice	p2/È arrivata anche la panna!	registrato	È arrivato tutto, grazie!	prove/testi-voce.json
+samuel	preoccupato	p2/Ho perso il gruppo. Mi porti giù?	registrato	Sono rimasto da solo. Mi porti a valle?	prove/testi-voce.json
+samuel	preoccupato	p2/È nera o è solo buia? Mi accompagni?	registrato	È una pista nera? Mi accompagni?	prove/testi-voce.json
+samuel	preoccupato	p2/Mia moglie dice che è facile. Lei non c’è.	registrato	Mia moglie dice che è facile. Ma lei è a casa!	prove/testi-voce.json
+samuel	felice	p2/Grazie! Bacio la pianura.	registrato	Finalmente in piano! Grazie!	prove/testi-voce.json
+samuel	felice	p2/Lo racconto a tutti!	registrato	Domani lo racconto a tutti!	prove/testi-voce.json
+samuel	preoccupato	p2/La caviglia! Ha fatto un rumore da biscotto.	registrato	Ho sentito un crac alla caviglia!	prove/testi-voce.json
+samuel	preoccupato	p2/Il ginocchio dice basta. Mi porti giù?	registrato	Il ginocchio non regge. Mi porti giù?	prove/testi-voce.json
+samuel	felice	p2/Meglio dell’ambulanza!	registrato	Meglio dell’ambulanza!	prove/testi-voce.json
+samuel	felice	p2/Che curve! Quasi mi rifaccio male.	registrato	Quelle curve! Per poco non mi rifaccio male!	prove/testi-voce.json
+samuel	proposta	p2/Toni dice che sai usare le lamine. Vediamo?	registrato	Toni dice che usi bene le lamine. Vediamo?	prove/testi-voce.json
+samuel	proposta	p2/Ho messo due pali. Ci passi?	registrato	Ho messo due pali. Ci passi in mezzo?	prove/testi-voce.json
+samuel	felice	p2/Però! Le lamine le hai davvero.	registrato	Alla faccia, che curve!	prove/testi-voce.json
+samuel	felice	p2/Lo rifacciamo più stretto?	registrato	Lo rifacciamo un po’ più stretto?	prove/testi-voce.json
+samuel	proposta	p2/Stasera fiaccolata. Manca chi apre la fila.	registrato	Stasera c’è la fiaccolata. Apri tu la fila?	prove/testi-voce.json
+samuel	felice	p2/Bellissimo. Nessuno è finito nel bosco!	registrato	Che bello! E nessuno è finito nel bosco!	prove/testi-voce.json
+samuel	proposta	p2/Il camoscio è tornato! Me lo fotografi?	registrato	Il camoscio è tornato! Me lo fotografi?	prove/testi-voce.json
+samuel	proposta	p2/Per il calendario mi manca febbraio.	registrato	Per il calendario mi manca febbraio. Mi aiuti?	prove/testi-voce.json
+samuel	felice	p2/Che foto! Febbraio è salvo.	registrato	Che foto! Febbraio è salvo!	prove/testi-voce.json
+samuel	sfida	p2/Chi arriva dopo paga da bere?	registrato	L’ultimo paga da bere. Ci stai?	prove/testi-voce.json
+samuel	sfida	p2/Hai la faccia di uno che arriva secondo.	registrato	Hai proprio la faccia di chi arriva secondo.	prove/testi-voce.json
+samuel	felice	p2/Va bene, pago io.	registrato	Da bere offro io, va bene.	prove/testi-voce.json
+samuel	felice	p2/Era la sciolina. Sicuro.	registrato	Era la sciolina, te lo dico io!	prove/testi-voce.json
+samuel	preoccupato	p2/Mi ha preso lo zaino! Quello col berretto!	registrato	Il mio zaino! Insegui quello col berretto!	prove/testi-voce.json
+samuel	preoccupato	p2/I miei guanti nuovi! Fermalo!	registrato	Ha i miei guanti nuovi! Corri, dai!	prove/testi-voce.json
+samuel	felice	p2/Il mio zaino! C’è ancora il panino!	registrato	C’è ancora tutto! Grazie!	prove/testi-voce.json
+samuel	sfida	p2/Ho fatto cinquanta punti. Tu?	registrato	Cinquanta punti, io. Tu quanti ne fai?	prove/testi-voce.json
+samuel	felice	p2/Ok, sei di gomma.	registrato	Ma sei di gomma!	prove/testi-voce.json
+samuel	deluso	p2/Peccato.	registrato	Ah, peccato.	prove/testi-voce.json
+samuel	deluso	p2/Come non detto.	registrato	Va bene, come non detto.	prove/testi-voce.json
+samuel	deluso	p2/Chiederò a uno bravo.	registrato	Allora chiedo a uno bravo.	prove/testi-voce.json
+samuel	radio	p2/Piano! Piano! Ho famiglia!	registrato	Piano, ho famiglia!	prove/testi-voce.json
+samuel	radio	p2/Tutto intero. Quasi tutto.	registrato	Tutto intero. Quasi.	prove/testi-voce.json
+samuel	radio	p2/Aspetti! Non la vedo più!	registrato	Aspetta! Non ti vedo più!	prove/testi-voce.json
+samuel	radio	p2/Troppo rumore! Si è spostato più giù.	registrato	Hai fatto rumore! Adesso è più in basso!	prove/testi-voce.json
+samuel	radio	p2/Hai frenato come una valanga. Riprova più giù.	registrato	Pareva una valanga! Riprova più giù.	prove/testi-voce.json
+samuel	radio	p2/Ahia! La gamba!	registrato	Ahi, mi fai male alla gamba!	prove/testi-voce.json
+samuel	radio	p2/Più dolce, la prego!	registrato	Un po’ più piano, dai!	prove/testi-voce.json
+samuel	radio	p2/Curve larghe! LARGHE!	registrato	Allarga le curve, per favore!	prove/testi-voce.json
+samuel	radio	p2/Ehi! Le palle di neve no!	registrato	Ehi! Le palle di neve no!	prove/testi-voce.json
+samuel	radio	p2/Atterraggio originale.	registrato	Originale come atterraggio!	prove/testi-voce.json
+samuel	radio	p2/Era un trick o un ricovero?	registrato	Era un salto o un ricovero?	prove/testi-voce.json
 maestro	guida	voci-eventi	parlato	Lei viene con noi	voci-eventi.js:18
 maestro	guida	voci-eventi	parlato	Prost! Offre la casa	voci-eventi.js:20

@@ -35,7 +35,15 @@ export class Regia {
   scrivi(r, tinta) { this.r.style.setProperty('--tinta', tinta ?? '#ffd66b'); this.r.children[0].textContent = r.nome; this.r.children[1].textContent = r.testo }
   parla(testo, o, voce) { this.vociando = true; const n = (this.giro = (this.giro ?? 0) + 1); Promise.resolve(voce?.di(testo.replace(/[«»“”]/g, ''), o)).then(() => { if (n === this.giro) this.vociando = false }) }
   /** Una frase detta mentre si scia: solo sottotitolo e voce. */
-  viaRadio(C, testo, voce, dura = 2 + testo.length / 16, forza = true) { if (this.aperto) return; this.radio = { t: dura }; this.box.classList.add('su', 'radio'); this.scrivi({ nome: C.chi?.nome ?? C.nome, testo }, C.chi?.tinta ?? C.tinta); this.parla(testo, { tono: 1, ritmo: 1.05, ...(C.chi?.voce ?? C.voce), forza, ambiente: 'radio' }, voce) }
+  viaRadio(C, testo, voce, dura = 2 + testo.length / 16, forza = true) {
+    if (this.aperto) return
+    const chi = C.chi ?? C, interprete = chi.id
+    this.radio = { t: dura }
+    this.box.classList.add('su', 'radio')
+    const parole = voce?.sottotitolo?.(interprete, { testo, suona:testo }) ?? testo
+    this.scrivi({ nome: chi.nome, testo: parole }, chi.tinta)
+    this.parla(testo, { tono: 1, ritmo: 1.05, ...chi.voce, forza, ambiente: 'radio', interprete }, voce)
+  }
   passo(dt) { this.t += dt; if (this.radio && (this.radio.t -= dt) <= 0) { this.radio = null; this.box.classList.remove('radio'); if (!this.aperto) { this.box.classList.remove('su'); this.r.children[1].textContent = this.r.children[0].textContent = '' } } }
   /** Il compito: { figura, testo, k 0..1 o null, tono: 'bene' | 'occhio' | 'male' } o null. */
   scriviCompito(q) {

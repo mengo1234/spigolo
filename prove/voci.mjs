@@ -696,3 +696,49 @@ for (const {titolo} of [...MISSIONI.filter(m=>!m.tappe.some(t=>t.finale)), ...Ob
 }
 assert.equal(indice.frasi['Ben fatto'].length,4)
 ok('Annunci delle missioni, finali alternativi e quattro varianti per lavoretti e ripetizioni')
+
+const { LAVORETTI } = await import('../src/trama.js')
+const { PISTE } = await import('../src/piste.js')
+const { PERSONE } = await import('../src/personaggi.js')
+for (const p of PISTE) {
+  const chiave=p.nome+'. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.'
+  assert.deepEqual(segmenti(chiave),[chiave])
+  assert.equal(indice.frasi[chiave][0][0],'piste-gara')
+}
+const accompagna = new Voce(suono)
+const domande = Object.values(LAVORETTI).flatMap(q=>[...q.chiede,...q.grazie])
+const rifiuto = ['Peccato.', 'Come non detto.', 'Chiederò a uno bravo.']
+const ripresa = ['Riprendiamo da dove eravamo?', 'Quando vuoi. Sono qui.']
+const radio = [
+  'Piano! Piano! Ho famiglia!', 'Tutto intero. Quasi tutto.', 'Aspetti! Non la vedo più!',
+  'Troppo rumore! Si è spostato più giù.', 'Hai frenato come una valanga. Riprova più giù.',
+  'Ahia! La gamba!', 'Più dolce, la prego!', 'Curve larghe! LARGHE!',
+  'Ehi! Le palle di neve no!', 'Atterraggio originale.', 'Era un trick o un ricovero?',
+]
+const castStoria=[...new Set(MISSIONI.map(m=>m.chi))].map(id=>PERSONE[id])
+const incaricati = PASSANTI.filter(chi=>indice.frasi[chi.id+'/'+domande[0]])
+assert.ok(incaricati.length)
+let nIncarichi=0
+for(const chi of [...castStoria,...incaricati]){
+  const nome=incaricati.includes(chi) ? chi.nome.toLowerCase() : chi.id
+  const timbro=copione.find(q=>q.personaggio===nome).voce
+  const frasi=incaricati.includes(chi)?[...domande,...rifiuto,...radio]:ripresa
+  for(const testo of frasi) {
+    const chiave=chi.id+'/'+testo
+    const presa=copione.find(r=>r.chiave===chiave)
+    assert.equal(presa?.voce,timbro,chiave)
+    const C=new Comparsa(chi)
+    const D=new Dialogo([[chi.id,testo]],{persone:{[chi.id]:C}})
+    assert.equal(accompagna.sottotitolo(chi.id,D.riga),presa.testo,chiave)
+    const chiamata=radio.includes(testo)
+    accompagna.banca.pronte.set(presa.pacco,{sampleRate:24000,getChannelData:()=>dati})
+    const p=accompagna.di(D.riga.suona,{...D.riga.voce,interprete:chi.id,...(chiamata?{ambiente:'radio'}:{detto:C.detto})})
+    assert.equal(accompagna.ora.incontro,chiave)
+    if(!chiamata)assert.equal(labbra(C.detto).pronunciato,presa.testo,chiave)
+    assert.equal(partite.at(-1).da,indice.frasi[chiave][0][1])
+    partite.at(-1).onended()
+    await p
+    nIncarichi++
+  }
+}
+ok(PISTE.length+' piste di gara e '+nIncarichi+' battute di ripresa, lavoretti e radio con l’interprete della scena')

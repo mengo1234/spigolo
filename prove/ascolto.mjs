@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import puppeteer from 'puppeteer-core'
 import { readFileSync } from 'node:fs'
 
-const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 1200000 })
 try {
   const p = await b.newPage(), errori = []
   p.on('pageerror', e => errori.push(e.message))
@@ -32,19 +32,19 @@ try {
       varianti.add(await p.$eval('#frase',n=>n.textContent))
     }
     assert.equal(varianti.size,4)
-    await p.click('[data-z="distanza"]')
+    await p.select('#scene','distanza')
     await p.select('#scelte','Ultime forze: il rifugio è a 300 metri')
     await p.click('#ora')
     await p.waitForFunction('document.querySelector("#frase").textContent.includes("trecento metri")')
-    await p.click('[data-z="toni"]')
+    await p.select('#scene','toni')
     await p.click('#ora')
     await p.waitForFunction('document.querySelector("output").textContent.startsWith("Variante 1 ")')
     await p.click('[data-z="banco"]')
     await p.select('#scelte','banco-4/benvenuto')
     await p.click('#ora')
     await p.waitForFunction('document.querySelector("output").textContent.startsWith("Variante 1 di 4")')
-    for (const z of ['storia','premi','scuola','pattuglia','passanti','rivali','dintorni','podio','lode','giudizio','pericolo','evoluzioni','sentieri','oggetti','incontri']) {
-      await p.click('[data-z="'+z+'"]')
+    for (const z of ['storia','premi','scuola','pattuglia','passanti','rivali','dintorni','podio','lode','giudizio','pericolo','evoluzioni','sentieri','oggetti','incarichi','imprevisti','piste','incontri']) {
+      await p.select('#scene',z)
       assert.ok(await p.$$eval('#scelte option',n=>n.length))
       await p.click('#ora')
       await p.waitForFunction('document.querySelector("output").textContent.startsWith("Variante 1 ")')
@@ -60,7 +60,7 @@ try {
       await p.waitForFunction('document.querySelector("output").textContent.startsWith("Variante 1 ")')
     }
     await p.click('#stop')
-    await p.click('[data-z="misure"]')
+    await p.select('#scene','misure')
     await p.select('#interprete','p0')
     await p.select('#scelte','p0/38 gradi di lamina! Dove hai imparato?')
     await p.click('#ora')
@@ -129,6 +129,14 @@ try {
     }
     v.zitto()
     regia.mostra(null,null,v)
+    const chiamata='Tutto intero. Quasi tutto.'
+    const chiave=C.chi.id+'/'+chiamata
+    const { default: indice }=await import('/src/battute-incise.json')
+    if(indice.frasi[chiave]){
+      regia.viaRadio(C.chi,chiamata,v)
+      if(regia.r.lastChild.textContent!==indice.sottotitoli[chiave] || v.ora?.incontro!==chiave || v.ora.o.ambiente!=='radio') throw Error('Interprete radio errato')
+      v.zitto()
+    }
     spazio.remove()
     await Promise.resolve()
     if (regia.vociando) throw Error('Voce rimasta attiva')

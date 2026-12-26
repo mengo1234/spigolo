@@ -190,6 +190,22 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | uscite.ogg, uscite.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Ritorno in pista, fughe e record |
 | oggetti.ogg, oggetti.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Primo utilizzo degli oggetti |
 | premi.ogg, premi.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Speaker a fine missione, lavoretti e quattro finali |
+| incarichi-luca-0.ogg, incarichi-luca-0.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, consegne e assistenza |
+| incarichi-luca-1.ogg, incarichi-luca-1.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, slalom, fiaccolata e foto |
+| incarichi-luca-2.ogg, incarichi-luca-2.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, sfida, furto e salti |
+| incarichi-luca-3.ogg, incarichi-luca-3.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Luca, chiamate in pista |
+| incarichi-marta-0.ogg, incarichi-marta-0.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, consegne e assistenza |
+| incarichi-marta-1.ogg, incarichi-marta-1.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, slalom, fiaccolata e foto |
+| incarichi-marta-2.ogg, incarichi-marta-2.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, sfida, furto e salti |
+| incarichi-marta-3.ogg, incarichi-marta-3.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, chiamate in pista |
+| riprese.ogg, riprese.m4a | Supertone, Supertonic 3 F5, M1, M3, M4, M5 | Open RAIL-M | Ripresa della missione con il personaggio iniziale |
+| soccorritori.ogg, soccorritori.m4a | Supertone, Supertonic 3 F5, M2, M3 | Open RAIL-M | Toni in barella, Fumagalli in pista, Greta e Volpe |
+| imprevisti.ogg, imprevisti.m4a | Supertone, Supertonic 3 F2, M1, M2, M4 | Open RAIL-M | Festa, Milo, Volpe, allievo e sciatore nella neve |
+| piste-gara.ogg, piste-gara.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Dieci presentazioni delle gare |
+| incarichi-samuel-0.ogg, incarichi-samuel-0.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, consegne e assistenza |
+| incarichi-samuel-1.ogg, incarichi-samuel-1.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, slalom, fiaccolata e foto |
+| incarichi-samuel-2.ogg, incarichi-samuel-2.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, sfida, furto e salti |
+| incarichi-samuel-3.ogg, incarichi-samuel-3.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, chiamate in pista |
 
 Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 

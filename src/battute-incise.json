@@ -16583,6 +16583,1315 @@
     41.98,
     0.865
    ]
+  ],
+  "p0/La torta! Intera, possibilmente.": [
+   [
+    "incarichi-luca-0",
+    0.0,
+    2.315
+   ]
+  ],
+  "p0/Cioccolata calda per il nonno. Con la panna sopra.": [
+   [
+    "incarichi-luca-0",
+    2.415,
+    2.775
+   ]
+  ],
+  "p0/Dodici uova. Dodici devono arrivare.": [
+   [
+    "incarichi-luca-0",
+    5.29,
+    2.405
+   ]
+  ],
+  "p0/Perfetta! Come l’hai portata?": [
+   [
+    "incarichi-luca-0",
+    7.795,
+    2.065
+   ]
+  ],
+  "p0/È arrivata anche la panna!": [
+   [
+    "incarichi-luca-0",
+    9.96,
+    1.485
+   ]
+  ],
+  "p0/Ho perso il gruppo. Mi porti giù?": [
+   [
+    "incarichi-luca-0",
+    11.545,
+    2.085
+   ]
+  ],
+  "p0/È nera o è solo buia? Mi accompagni?": [
+   [
+    "incarichi-luca-0",
+    13.73,
+    1.785
+   ]
+  ],
+  "p0/Mia moglie dice che è facile. Lei non c’è.": [
+   [
+    "incarichi-luca-0",
+    15.615,
+    2.625
+   ]
+  ],
+  "p0/Grazie! Bacio la pianura.": [
+   [
+    "incarichi-luca-0",
+    18.34,
+    2.875
+   ]
+  ],
+  "p0/Lo racconto a tutti!": [
+   [
+    "incarichi-luca-0",
+    21.315,
+    1.425
+   ]
+  ],
+  "p0/La caviglia! Ha fatto un rumore da biscotto.": [
+   [
+    "incarichi-luca-0",
+    22.84,
+    3.125
+   ]
+  ],
+  "p0/Il ginocchio dice basta. Mi porti giù?": [
+   [
+    "incarichi-luca-0",
+    26.065,
+    1.935
+   ]
+  ],
+  "p0/Meglio dell’ambulanza!": [
+   [
+    "incarichi-luca-1",
+    0.0,
+    1.335
+   ]
+  ],
+  "p0/Che curve! Quasi mi rifaccio male.": [
+   [
+    "incarichi-luca-1",
+    1.435,
+    3.035
+   ]
+  ],
+  "p0/Toni dice che sai usare le lamine. Vediamo?": [
+   [
+    "incarichi-luca-1",
+    4.57,
+    2.595
+   ]
+  ],
+  "p0/Ho messo due pali. Ci passi?": [
+   [
+    "incarichi-luca-1",
+    7.265,
+    2.015
+   ]
+  ],
+  "p0/Però! Le lamine le hai davvero.": [
+   [
+    "incarichi-luca-1",
+    9.38,
+    2.305
+   ]
+  ],
+  "p0/Lo rifacciamo più stretto?": [
+   [
+    "incarichi-luca-1",
+    11.785,
+    1.475
+   ]
+  ],
+  "p0/Stasera fiaccolata. Manca chi apre la fila.": [
+   [
+    "incarichi-luca-1",
+    13.36,
+    2.615
+   ]
+  ],
+  "p0/Bellissimo. Nessuno è finito nel bosco!": [
+   [
+    "incarichi-luca-1",
+    16.075,
+    2.535
+   ]
+  ],
+  "p0/Il camoscio è tornato! Me lo fotografi?": [
+   [
+    "incarichi-luca-1",
+    18.71,
+    2.675
+   ]
+  ],
+  "p0/Per il calendario mi manca febbraio.": [
+   [
+    "incarichi-luca-1",
+    21.485,
+    2.735
+   ]
+  ],
+  "p0/Che foto! Febbraio è salvo.": [
+   [
+    "incarichi-luca-1",
+    24.32,
+    1.935
+   ]
+  ],
+  "p0/Chi arriva dopo paga da bere?": [
+   [
+    "incarichi-luca-1",
+    26.355,
+    1.665
+   ]
+  ],
+  "p0/Hai la faccia di uno che arriva secondo.": [
+   [
+    "incarichi-luca-2",
+    0.0,
+    2.405
+   ]
+  ],
+  "p0/Va bene, pago io.": [
+   [
+    "incarichi-luca-2",
+    2.505,
+    1.385
+   ]
+  ],
+  "p0/Era la sciolina. Sicuro.": [
+   [
+    "incarichi-luca-2",
+    3.99,
+    1.655
+   ]
+  ],
+  "p0/Mi ha preso lo zaino! Quello col berretto!": [
+   [
+    "incarichi-luca-2",
+    5.745,
+    2.685
+   ]
+  ],
+  "p0/I miei guanti nuovi! Fermalo!": [
+   [
+    "incarichi-luca-2",
+    8.53,
+    2.725
+   ]
+  ],
+  "p0/Il mio zaino! C’è ancora il panino!": [
+   [
+    "incarichi-luca-2",
+    11.355,
+    1.685
+   ]
+  ],
+  "p0/Ho fatto cinquanta punti. Tu?": [
+   [
+    "incarichi-luca-2",
+    13.14,
+    2.225
+   ]
+  ],
+  "p0/Ok, sei di gomma.": [
+   [
+    "incarichi-luca-2",
+    15.465,
+    0.965
+   ]
+  ],
+  "p0/Peccato.": [
+   [
+    "incarichi-luca-2",
+    16.53,
+    0.825
+   ]
+  ],
+  "p0/Come non detto.": [
+   [
+    "incarichi-luca-2",
+    17.455,
+    1.185
+   ]
+  ],
+  "p0/Chiederò a uno bravo.": [
+   [
+    "incarichi-luca-2",
+    18.74,
+    1.285
+   ]
+  ],
+  "p0/Piano! Piano! Ho famiglia!": [
+   [
+    "incarichi-luca-2",
+    20.125,
+    1.165
+   ]
+  ],
+  "p0/Tutto intero. Quasi tutto.": [
+   [
+    "incarichi-luca-3",
+    0.0,
+    1.235
+   ]
+  ],
+  "p0/Aspetti! Non la vedo più!": [
+   [
+    "incarichi-luca-3",
+    1.335,
+    1.905
+   ]
+  ],
+  "p0/Troppo rumore! Si è spostato più giù.": [
+   [
+    "incarichi-luca-3",
+    3.34,
+    1.795
+   ]
+  ],
+  "p0/Hai frenato come una valanga. Riprova più giù.": [
+   [
+    "incarichi-luca-3",
+    5.235,
+    2.445
+   ]
+  ],
+  "p0/Ahia! La gamba!": [
+   [
+    "incarichi-luca-3",
+    7.78,
+    1.395
+   ]
+  ],
+  "p0/Più dolce, la prego!": [
+   [
+    "incarichi-luca-3",
+    9.275,
+    0.835
+   ]
+  ],
+  "p0/Curve larghe! LARGHE!": [
+   [
+    "incarichi-luca-3",
+    10.21,
+    1.665
+   ]
+  ],
+  "p0/Ehi! Le palle di neve no!": [
+   [
+    "incarichi-luca-3",
+    11.975,
+    2.245
+   ]
+  ],
+  "p0/Atterraggio originale.": [
+   [
+    "incarichi-luca-3",
+    14.32,
+    1.505
+   ]
+  ],
+  "p0/Era un trick o un ricovero?": [
+   [
+    "incarichi-luca-3",
+    15.925,
+    1.955
+   ]
+  ],
+  "p1/La torta! Intera, possibilmente.": [
+   [
+    "incarichi-marta-0",
+    0.0,
+    2.425
+   ]
+  ],
+  "p1/Cioccolata calda per il nonno. Con la panna sopra.": [
+   [
+    "incarichi-marta-0",
+    2.525,
+    2.745
+   ]
+  ],
+  "p1/Dodici uova. Dodici devono arrivare.": [
+   [
+    "incarichi-marta-0",
+    5.37,
+    2.475
+   ]
+  ],
+  "p1/Perfetta! Come l’hai portata?": [
+   [
+    "incarichi-marta-0",
+    7.945,
+    2.355
+   ]
+  ],
+  "p1/È arrivata anche la panna!": [
+   [
+    "incarichi-marta-0",
+    10.4,
+    1.375
+   ]
+  ],
+  "p1/Ho perso il gruppo. Mi porti giù?": [
+   [
+    "incarichi-marta-0",
+    11.875,
+    2.665
+   ]
+  ],
+  "p1/È nera o è solo buia? Mi accompagni?": [
+   [
+    "incarichi-marta-0",
+    14.64,
+    2.055
+   ]
+  ],
+  "p1/Mia moglie dice che è facile. Lei non c’è.": [
+   [
+    "incarichi-marta-0",
+    16.795,
+    2.765
+   ]
+  ],
+  "p1/Grazie! Bacio la pianura.": [
+   [
+    "incarichi-marta-0",
+    19.66,
+    2.855
+   ]
+  ],
+  "p1/Lo racconto a tutti!": [
+   [
+    "incarichi-marta-0",
+    22.615,
+    1.625
+   ]
+  ],
+  "p1/La caviglia! Ha fatto un rumore da biscotto.": [
+   [
+    "incarichi-marta-0",
+    24.34,
+    2.265
+   ]
+  ],
+  "p1/Il ginocchio dice basta. Mi porti giù?": [
+   [
+    "incarichi-marta-0",
+    26.705,
+    2.205
+   ]
+  ],
+  "p1/Meglio dell’ambulanza!": [
+   [
+    "incarichi-marta-1",
+    0.0,
+    1.315
+   ]
+  ],
+  "p1/Che curve! Quasi mi rifaccio male.": [
+   [
+    "incarichi-marta-1",
+    1.415,
+    3.035
+   ]
+  ],
+  "p1/Toni dice che sai usare le lamine. Vediamo?": [
+   [
+    "incarichi-marta-1",
+    4.55,
+    2.595
+   ]
+  ],
+  "p1/Ho messo due pali. Ci passi?": [
+   [
+    "incarichi-marta-1",
+    7.245,
+    2.695
+   ]
+  ],
+  "p1/Però! Le lamine le hai davvero.": [
+   [
+    "incarichi-marta-1",
+    10.04,
+    2.295
+   ]
+  ],
+  "p1/Lo rifacciamo più stretto?": [
+   [
+    "incarichi-marta-1",
+    12.435,
+    1.685
+   ]
+  ],
+  "p1/Stasera fiaccolata. Manca chi apre la fila.": [
+   [
+    "incarichi-marta-1",
+    14.22,
+    2.825
+   ]
+  ],
+  "p1/Bellissimo. Nessuno è finito nel bosco!": [
+   [
+    "incarichi-marta-1",
+    17.145,
+    2.785
+   ]
+  ],
+  "p1/Il camoscio è tornato! Me lo fotografi?": [
+   [
+    "incarichi-marta-1",
+    20.03,
+    2.095
+   ]
+  ],
+  "p1/Per il calendario mi manca febbraio.": [
+   [
+    "incarichi-marta-1",
+    22.225,
+    2.995
+   ]
+  ],
+  "p1/Che foto! Febbraio è salvo.": [
+   [
+    "incarichi-marta-1",
+    25.32,
+    2.075
+   ]
+  ],
+  "p1/Chi arriva dopo paga da bere?": [
+   [
+    "incarichi-marta-1",
+    27.495,
+    1.795
+   ]
+  ],
+  "p1/Hai la faccia di uno che arriva secondo.": [
+   [
+    "incarichi-marta-2",
+    0.0,
+    2.495
+   ]
+  ],
+  "p1/Va bene, pago io.": [
+   [
+    "incarichi-marta-2",
+    2.595,
+    1.515
+   ]
+  ],
+  "p1/Era la sciolina. Sicuro.": [
+   [
+    "incarichi-marta-2",
+    4.21,
+    1.825
+   ]
+  ],
+  "p1/Mi ha preso lo zaino! Quello col berretto!": [
+   [
+    "incarichi-marta-2",
+    6.135,
+    2.985
+   ]
+  ],
+  "p1/I miei guanti nuovi! Fermalo!": [
+   [
+    "incarichi-marta-2",
+    9.22,
+    2.835
+   ]
+  ],
+  "p1/Il mio zaino! C’è ancora il panino!": [
+   [
+    "incarichi-marta-2",
+    12.155,
+    1.835
+   ]
+  ],
+  "p1/Ho fatto cinquanta punti. Tu?": [
+   [
+    "incarichi-marta-2",
+    14.09,
+    2.095
+   ]
+  ],
+  "p1/Ok, sei di gomma.": [
+   [
+    "incarichi-marta-2",
+    16.285,
+    1.005
+   ]
+  ],
+  "p1/Peccato.": [
+   [
+    "incarichi-marta-2",
+    17.39,
+    0.875
+   ]
+  ],
+  "p1/Come non detto.": [
+   [
+    "incarichi-marta-2",
+    18.365,
+    1.345
+   ]
+  ],
+  "p1/Chiederò a uno bravo.": [
+   [
+    "incarichi-marta-2",
+    19.81,
+    1.465
+   ]
+  ],
+  "p1/Piano! Piano! Ho famiglia!": [
+   [
+    "incarichi-marta-2",
+    21.375,
+    1.065
+   ]
+  ],
+  "p1/Tutto intero. Quasi tutto.": [
+   [
+    "incarichi-marta-3",
+    0.0,
+    1.265
+   ]
+  ],
+  "p1/Aspetti! Non la vedo più!": [
+   [
+    "incarichi-marta-3",
+    1.365,
+    1.805
+   ]
+  ],
+  "p1/Troppo rumore! Si è spostato più giù.": [
+   [
+    "incarichi-marta-3",
+    3.27,
+    2.095
+   ]
+  ],
+  "p1/Hai frenato come una valanga. Riprova più giù.": [
+   [
+    "incarichi-marta-3",
+    5.465,
+    2.505
+   ]
+  ],
+  "p1/Ahia! La gamba!": [
+   [
+    "incarichi-marta-3",
+    8.07,
+    1.565
+   ]
+  ],
+  "p1/Più dolce, la prego!": [
+   [
+    "incarichi-marta-3",
+    9.735,
+    1.015
+   ]
+  ],
+  "p1/Curve larghe! LARGHE!": [
+   [
+    "incarichi-marta-3",
+    10.85,
+    1.985
+   ]
+  ],
+  "p1/Ehi! Le palle di neve no!": [
+   [
+    "incarichi-marta-3",
+    12.935,
+    1.615
+   ]
+  ],
+  "p1/Atterraggio originale.": [
+   [
+    "incarichi-marta-3",
+    14.65,
+    1.705
+   ]
+  ],
+  "p1/Era un trick o un ricovero?": [
+   [
+    "incarichi-marta-3",
+    16.455,
+    2.245
+   ]
+  ],
+  "p2/La torta! Intera, possibilmente.": [
+   [
+    "incarichi-samuel-0",
+    0.0,
+    2.755
+   ]
+  ],
+  "p2/Cioccolata calda per il nonno. Con la panna sopra.": [
+   [
+    "incarichi-samuel-0",
+    2.855,
+    2.765
+   ]
+  ],
+  "p2/Dodici uova. Dodici devono arrivare.": [
+   [
+    "incarichi-samuel-0",
+    5.72,
+    2.075
+   ]
+  ],
+  "p2/Perfetta! Come l’hai portata?": [
+   [
+    "incarichi-samuel-0",
+    7.895,
+    2.025
+   ]
+  ],
+  "p2/È arrivata anche la panna!": [
+   [
+    "incarichi-samuel-0",
+    10.02,
+    1.465
+   ]
+  ],
+  "p2/Ho perso il gruppo. Mi porti giù?": [
+   [
+    "incarichi-samuel-0",
+    11.585,
+    2.635
+   ]
+  ],
+  "p2/È nera o è solo buia? Mi accompagni?": [
+   [
+    "incarichi-samuel-0",
+    14.32,
+    1.935
+   ]
+  ],
+  "p2/Mia moglie dice che è facile. Lei non c’è.": [
+   [
+    "incarichi-samuel-0",
+    16.355,
+    2.745
+   ]
+  ],
+  "p2/Grazie! Bacio la pianura.": [
+   [
+    "incarichi-samuel-0",
+    19.2,
+    2.225
+   ]
+  ],
+  "p2/Lo racconto a tutti!": [
+   [
+    "incarichi-samuel-0",
+    21.525,
+    1.375
+   ]
+  ],
+  "p2/La caviglia! Ha fatto un rumore da biscotto.": [
+   [
+    "incarichi-samuel-0",
+    23.0,
+    1.825
+   ]
+  ],
+  "p2/Il ginocchio dice basta. Mi porti giù?": [
+   [
+    "incarichi-samuel-0",
+    24.925,
+    1.955
+   ]
+  ],
+  "p2/Meglio dell’ambulanza!": [
+   [
+    "incarichi-samuel-1",
+    0.0,
+    1.265
+   ]
+  ],
+  "p2/Che curve! Quasi mi rifaccio male.": [
+   [
+    "incarichi-samuel-1",
+    1.365,
+    2.935
+   ]
+  ],
+  "p2/Toni dice che sai usare le lamine. Vediamo?": [
+   [
+    "incarichi-samuel-1",
+    4.4,
+    2.355
+   ]
+  ],
+  "p2/Ho messo due pali. Ci passi?": [
+   [
+    "incarichi-samuel-1",
+    6.855,
+    2.155
+   ]
+  ],
+  "p2/Però! Le lamine le hai davvero.": [
+   [
+    "incarichi-samuel-1",
+    9.11,
+    1.185
+   ]
+  ],
+  "p2/Lo rifacciamo più stretto?": [
+   [
+    "incarichi-samuel-1",
+    10.395,
+    1.635
+   ]
+  ],
+  "p2/Stasera fiaccolata. Manca chi apre la fila.": [
+   [
+    "incarichi-samuel-1",
+    12.13,
+    2.655
+   ]
+  ],
+  "p2/Bellissimo. Nessuno è finito nel bosco!": [
+   [
+    "incarichi-samuel-1",
+    14.885,
+    2.835
+   ]
+  ],
+  "p2/Il camoscio è tornato! Me lo fotografi?": [
+   [
+    "incarichi-samuel-1",
+    17.82,
+    2.795
+   ]
+  ],
+  "p2/Per il calendario mi manca febbraio.": [
+   [
+    "incarichi-samuel-1",
+    20.715,
+    2.805
+   ]
+  ],
+  "p2/Che foto! Febbraio è salvo.": [
+   [
+    "incarichi-samuel-1",
+    23.62,
+    1.925
+   ]
+  ],
+  "p2/Chi arriva dopo paga da bere?": [
+   [
+    "incarichi-samuel-1",
+    25.645,
+    1.635
+   ]
+  ],
+  "p2/Hai la faccia di uno che arriva secondo.": [
+   [
+    "incarichi-samuel-2",
+    0.0,
+    2.435
+   ]
+  ],
+  "p2/Va bene, pago io.": [
+   [
+    "incarichi-samuel-2",
+    2.535,
+    1.425
+   ]
+  ],
+  "p2/Era la sciolina. Sicuro.": [
+   [
+    "incarichi-samuel-2",
+    4.06,
+    1.705
+   ]
+  ],
+  "p2/Mi ha preso lo zaino! Quello col berretto!": [
+   [
+    "incarichi-samuel-2",
+    5.865,
+    2.985
+   ]
+  ],
+  "p2/I miei guanti nuovi! Fermalo!": [
+   [
+    "incarichi-samuel-2",
+    8.95,
+    2.475
+   ]
+  ],
+  "p2/Il mio zaino! C’è ancora il panino!": [
+   [
+    "incarichi-samuel-2",
+    11.525,
+    1.775
+   ]
+  ],
+  "p2/Ho fatto cinquanta punti. Tu?": [
+   [
+    "incarichi-samuel-2",
+    13.4,
+    2.155
+   ]
+  ],
+  "p2/Ok, sei di gomma.": [
+   [
+    "incarichi-samuel-2",
+    15.655,
+    1.005
+   ]
+  ],
+  "p2/Peccato.": [
+   [
+    "incarichi-samuel-2",
+    16.76,
+    0.885
+   ]
+  ],
+  "p2/Come non detto.": [
+   [
+    "incarichi-samuel-2",
+    17.745,
+    1.135
+   ]
+  ],
+  "p2/Chiederò a uno bravo.": [
+   [
+    "incarichi-samuel-2",
+    18.98,
+    1.445
+   ]
+  ],
+  "p2/Piano! Piano! Ho famiglia!": [
+   [
+    "incarichi-samuel-2",
+    20.525,
+    1.095
+   ]
+  ],
+  "p2/Tutto intero. Quasi tutto.": [
+   [
+    "incarichi-samuel-3",
+    0.0,
+    1.305
+   ]
+  ],
+  "p2/Aspetti! Non la vedo più!": [
+   [
+    "incarichi-samuel-3",
+    1.405,
+    1.875
+   ]
+  ],
+  "p2/Troppo rumore! Si è spostato più giù.": [
+   [
+    "incarichi-samuel-3",
+    3.38,
+    2.705
+   ]
+  ],
+  "p2/Hai frenato come una valanga. Riprova più giù.": [
+   [
+    "incarichi-samuel-3",
+    6.185,
+    2.345
+   ]
+  ],
+  "p2/Ahia! La gamba!": [
+   [
+    "incarichi-samuel-3",
+    8.63,
+    1.625
+   ]
+  ],
+  "p2/Più dolce, la prego!": [
+   [
+    "incarichi-samuel-3",
+    10.355,
+    1.115
+   ]
+  ],
+  "p2/Curve larghe! LARGHE!": [
+   [
+    "incarichi-samuel-3",
+    11.57,
+    1.545
+   ]
+  ],
+  "p2/Ehi! Le palle di neve no!": [
+   [
+    "incarichi-samuel-3",
+    13.215,
+    1.495
+   ]
+  ],
+  "p2/Atterraggio originale.": [
+   [
+    "incarichi-samuel-3",
+    14.81,
+    1.705
+   ]
+  ],
+  "p2/Era un trick o un ricovero?": [
+   [
+    "incarichi-samuel-3",
+    16.615,
+    1.565
+   ]
+  ],
+  "toni/Riprendiamo da dove eravamo?": [
+   [
+    "riprese",
+    0.0,
+    1.205
+   ]
+  ],
+  "toni/Quando vuoi. Sono qui.": [
+   [
+    "riprese",
+    1.305,
+    1.285
+   ]
+  ],
+  "fumagalli/Riprendiamo da dove eravamo?": [
+   [
+    "riprese",
+    2.69,
+    1.69342
+   ]
+  ],
+  "fumagalli/Quando vuoi. Sono qui.": [
+   [
+    "riprese",
+    4.48342,
+    1.3255
+   ]
+  ],
+  "sepp/Riprendiamo da dove eravamo?": [
+   [
+    "riprese",
+    5.90892,
+    1.355
+   ]
+  ],
+  "sepp/Quando vuoi. Sono qui.": [
+   [
+    "riprese",
+    7.36392,
+    1.145
+   ]
+  ],
+  "cardamone/Riprendiamo da dove eravamo?": [
+   [
+    "riprese",
+    8.60892,
+    2.275
+   ]
+  ],
+  "cardamone/Quando vuoi. Sono qui.": [
+   [
+    "riprese",
+    10.98392,
+    1.705
+   ]
+  ],
+  "greta/Riprendiamo da dove eravamo?": [
+   [
+    "riprese",
+    12.78892,
+    1.955
+   ]
+  ],
+  "greta/Quando vuoi. Sono qui.": [
+   [
+    "riprese",
+    14.84392,
+    1.825
+   ]
+  ],
+  "milo/Riprendiamo da dove eravamo?": [
+   [
+    "riprese",
+    16.76892,
+    1.53812
+   ]
+  ],
+  "milo/Quando vuoi. Sono qui.": [
+   [
+    "riprese",
+    18.40704,
+    1.2905
+   ]
+  ],
+  "Ahi! Quella era una curva o una lite?": [
+   [
+    "soccorritori",
+    0.0,
+    2.055
+   ]
+  ],
+  "Largo! Sono fragile, non congelato!": [
+   [
+    "soccorritori",
+    2.155,
+    2.515
+   ]
+  ],
+  "Dolce! Ho il brodo nello stomaco!": [
+   [
+    "soccorritori",
+    4.77,
+    1.805
+   ]
+  ],
+  "Ahi! Più tonda!": [
+   [
+    "soccorritori",
+    6.675,
+    1.035
+   ]
+  ],
+  "Largo, ho detto LARGO!": [
+   [
+    "soccorritori",
+    7.81,
+    1.225
+   ]
+  ],
+  "Le buche contale tu, io le sento!": [
+   [
+    "soccorritori",
+    9.135,
+    1.825
+   ]
+  ],
+  "Aaah! Il ginocchio! Aiuto!": [
+   [
+    "soccorritori",
+    11.06,
+    2.825
+   ]
+  ],
+  "Piano! Piano! Ho famiglia!": [
+   [
+    "soccorritori",
+    13.985,
+    1.74058
+   ]
+  ],
+  "Tutto intero. Quasi tutto.": [
+   [
+    "soccorritori",
+    15.82558,
+    1.39154
+   ]
+  ],
+  "Aspetti! Non la vedo più!": [
+   [
+    "soccorritori",
+    17.31713,
+    1.8255
+   ]
+  ],
+  "Troppo rumore! Si è spostato più giù.": [
+   [
+    "soccorritori",
+    19.24263,
+    2.635
+   ]
+  ],
+  "Hai frenato come una valanga. Riprova più giù.": [
+   [
+    "soccorritori",
+    21.97762,
+    2.915
+   ]
+  ],
+  "Ehi! La birra!": [
+   [
+    "imprevisti",
+    0.0,
+    0.875
+   ]
+  ],
+  "Prost… ahia!": [
+   [
+    "imprevisti",
+    0.975,
+    1.245
+   ]
+  ],
+  "Il ballo è a destra!": [
+   [
+    "imprevisti",
+    2.32,
+    0.975
+   ]
+  ],
+  "Mi hai fatto la doccia!": [
+   [
+    "imprevisti",
+    3.395,
+    1.205
+   ]
+  ],
+  "Ehi! Le palle di neve no!": [
+   [
+    "imprevisti",
+    4.7,
+    1.47146
+   ]
+  ],
+  "Atterraggio originale.": [
+   [
+    "imprevisti",
+    6.27146,
+    1.27146
+   ]
+  ],
+  "Era un trick o un ricovero?": [
+   [
+    "imprevisti",
+    7.64292,
+    1.30954
+   ]
+  ],
+  "Il ginocchio! Fermati!": [
+   [
+    "imprevisti",
+    9.05246,
+    2.305
+   ]
+  ],
+  "Non… non ti fermi davvero?": [
+   [
+    "imprevisti",
+    11.45746,
+    1.995
+   ]
+  ],
+  "Maestrooo!": [
+   [
+    "imprevisti",
+    13.55246,
+    0.70263
+   ]
+  ],
+  "Uffa, mi ero quasi alzato!": [
+   [
+    "imprevisti",
+    14.35508,
+    1.13363
+   ]
+  ],
+  "Lo dico alla mamma!": [
+   [
+    "imprevisti",
+    15.58871,
+    0.84917
+   ]
+  ],
+  "Grazie! La prossima volta tengo gli occhi aperti!": [
+   [
+    "imprevisti",
+    16.53787,
+    3.595
+   ]
+  ],
+  "Aaaah!": [
+   [
+    "imprevisti",
+    20.23287,
+    0.545
+   ]
+  ],
+  "Ancora?": [
+   [
+    "imprevisti",
+    20.87787,
+    0.585
+   ]
+  ],
+  "7 · Kalcher Alm. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.": [
+   [
+    "piste-gara",
+    0.0,
+    4.455
+   ]
+  ],
+  "Saxner I. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.": [
+   [
+    "piste-gara",
+    4.555,
+    4.695
+   ]
+  ],
+  "16 · Saxner II. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.": [
+   [
+    "piste-gara",
+    9.35,
+    4.955
+   ]
+  ],
+  "Blosegg. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.": [
+   [
+    "piste-gara",
+    14.405,
+    3.695
+   ]
+  ],
+  "2a · Rinneralm Profi. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.": [
+   [
+    "piste-gara",
+    18.2,
+    4.045
+   ]
+  ],
+  "Waldabfahrt. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.": [
+   [
+    "piste-gara",
+    22.345,
+    4.345
+   ]
+  ],
+  "Il Bosco. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.": [
+   [
+    "piste-gara",
+    26.79,
+    4.405
+   ]
+  ],
+  "Snowpark. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.": [
+   [
+    "piste-gara",
+    31.295,
+    4.125
+   ]
+  ],
+  "Il Muro. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.": [
+   [
+    "piste-gara",
+    35.52,
+    4.035
+   ]
+  ],
+  "Canalone Nero. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.": [
+   [
+    "piste-gara",
+    39.655,
+    4.565
+   ]
   ]
  },
  "coppie": {
@@ -17702,7 +19011,157 @@
   "p5/aumenta": "Prova con dieci in più. Vedrai che fanno tutto gli sci.",
   "p5/imparato": "Dove hai imparato a sciare così?",
   "p5/piano": "Qui c’è gente che sta imparando!",
-  "p5/raccolta": "Fai la collezione?"
+  "p5/raccolta": "Fai la collezione?",
+  "toni/Riprendiamo da dove eravamo?": "Allora, ripartiamo da lì?",
+  "toni/Quando vuoi. Sono qui.": "Quando vuoi. Io sono qui.",
+  "fumagalli/Riprendiamo da dove eravamo?": "Continuiamo da dove eravamo rimasti?",
+  "fumagalli/Quando vuoi. Sono qui.": "Faccia con calma, la aspetto.",
+  "sepp/Riprendiamo da dove eravamo?": "Allora, si riprende da lì?",
+  "sepp/Quando vuoi. Sono qui.": "Va bene, io resto qua.",
+  "cardamone/Riprendiamo da dove eravamo?": "Riprendiamo da dove ci siamo fermati?",
+  "cardamone/Quando vuoi. Sono qui.": "Faccia pure, io resto in zona.",
+  "greta/Riprendiamo da dove eravamo?": "Dai, ripartiamo da dove eravamo?",
+  "greta/Quando vuoi. Sono qui.": "Quando vuoi. Mi trovi qui.",
+  "milo/Riprendiamo da dove eravamo?": "Allora? Si riparte da lì?",
+  "milo/Quando vuoi. Sono qui.": "Tranquillo, resto in zona.",
+  "p0/La torta! Intera, possibilmente.": "Mi porti la torta? Intera, se riesci!",
+  "p0/Cioccolata calda per il nonno. Con la panna sopra.": "Cioccolata per il nonno. Occhio alla panna!",
+  "p0/Dodici uova. Dodici devono arrivare.": "Dodici uova. A valle le riconto, eh!",
+  "p0/Perfetta! Come l’hai portata?": "Ma come hai fatto? Tutto intero!",
+  "p0/È arrivata anche la panna!": "È arrivato tutto, grazie!",
+  "p0/Ho perso il gruppo. Mi porti giù?": "Ho perso il gruppo. Scendi con me?",
+  "p0/È nera o è solo buia? Mi accompagni?": "È una pista nera? Mi accompagni?",
+  "p0/Mia moglie dice che è facile. Lei non c’è.": "Mia moglie dice che è facile. Ma lei è a casa!",
+  "p0/Grazie! Bacio la pianura.": "Grazie! Adesso bacio la pianura!",
+  "p0/Lo racconto a tutti!": "Domani lo racconto a tutti!",
+  "p0/La caviglia! Ha fatto un rumore da biscotto.": "La caviglia! Ha fatto come un biscotto secco!",
+  "p0/Il ginocchio dice basta. Mi porti giù?": "Il ginocchio non regge. Mi porti giù?",
+  "p0/Che curve! Quasi mi rifaccio male.": "Quelle curve! Per poco non mi rifaccio male!",
+  "p0/Toni dice che sai usare le lamine. Vediamo?": "Toni dice che usi bene le lamine. Vediamo?",
+  "p0/Ho messo due pali. Ci passi?": "Ho messo due pali. Ci passi in mezzo?",
+  "p0/Però! Le lamine le hai davvero.": "Ah, però! Le sai usare le lamine!",
+  "p0/Lo rifacciamo più stretto?": "Lo rifacciamo un po’ più stretto?",
+  "p0/Stasera fiaccolata. Manca chi apre la fila.": "Stasera c’è la fiaccolata. Apri tu la fila?",
+  "p0/Bellissimo. Nessuno è finito nel bosco!": "Che bello! E nessuno è finito nel bosco!",
+  "p0/Per il calendario mi manca febbraio.": "Per il calendario mi manca febbraio. Mi aiuti?",
+  "p0/Che foto! Febbraio è salvo.": "Che foto! Febbraio è salvo!",
+  "p0/Chi arriva dopo paga da bere?": "L’ultimo paga da bere. Ci stai?",
+  "p0/Hai la faccia di uno che arriva secondo.": "Hai proprio la faccia di chi arriva secondo.",
+  "p0/Va bene, pago io.": "Va bene, dai. Pago io.",
+  "p0/Era la sciolina. Sicuro.": "Era la sciolina, te lo dico io!",
+  "p0/Mi ha preso lo zaino! Quello col berretto!": "Lo zaino! L’ha preso quello col berretto!",
+  "p0/I miei guanti nuovi! Fermalo!": "Quello ha i miei guanti nuovi! Bloccalo!",
+  "p0/Il mio zaino! C’è ancora il panino!": "C’è ancora tutto! Grazie!",
+  "p0/Ho fatto cinquanta punti. Tu?": "Cinquanta punti, io. Tu quanti ne fai?",
+  "p0/Ok, sei di gomma.": "Ma sei di gomma!",
+  "p0/Peccato.": "Ah, peccato.",
+  "p0/Come non detto.": "Va bene, come non detto.",
+  "p0/Chiederò a uno bravo.": "Allora chiedo a uno bravo.",
+  "p0/Piano! Piano! Ho famiglia!": "Più piano, ho famiglia!",
+  "p0/Tutto intero. Quasi tutto.": "Tutto intero. Quasi.",
+  "p0/Aspetti! Non la vedo più!": "Aspetta! Non ti vedo più!",
+  "p0/Troppo rumore! Si è spostato più giù.": "Troppo rumore! È sceso più giù!",
+  "p0/Hai frenato come una valanga. Riprova più giù.": "Pareva una valanga! Riprova più giù.",
+  "p0/Ahia! La gamba!": "Ahi, mi fai male alla gamba!",
+  "p0/Più dolce, la prego!": "Piano, ti prego!",
+  "p0/Curve larghe! LARGHE!": "Curve larghe! Ho detto larghe!",
+  "p0/Ehi! Le palle di neve no!": "Ehi! Basta con le palle di neve!",
+  "p0/Atterraggio originale.": "Originale come atterraggio!",
+  "p0/Era un trick o un ricovero?": "Bel salto! Serve un medico?",
+  "p1/La torta! Intera, possibilmente.": "Mi porti la torta? Intera, se riesci!",
+  "p1/Cioccolata calda per il nonno. Con la panna sopra.": "Cioccolata per il nonno. Occhio alla panna!",
+  "p1/Dodici uova. Dodici devono arrivare.": "Dodici uova. A valle le riconto, eh!",
+  "p1/Perfetta! Come l’hai portata?": "Ma come hai fatto? Neanche un danno!",
+  "p1/È arrivata anche la panna!": "È arrivato tutto, grazie!",
+  "p1/Ho perso il gruppo. Mi porti giù?": "Ho perso gli altri. Mi accompagni a valle?",
+  "p1/È nera o è solo buia? Mi accompagni?": "Ma è nera o è solo buia? Vieni con me?",
+  "p1/Mia moglie dice che è facile. Lei non c’è.": "Mia moglie dice che è facile. Ma lei è a casa!",
+  "p1/Grazie! Bacio la pianura.": "Grazie! Adesso bacio la pianura!",
+  "p1/Lo racconto a tutti!": "Domani lo racconto a tutti!",
+  "p1/La caviglia! Ha fatto un rumore da biscotto.": "La caviglia! Ho sentito un crac!",
+  "p1/Il ginocchio dice basta. Mi porti giù?": "Il ginocchio non regge. Mi porti giù?",
+  "p1/Che curve! Quasi mi rifaccio male.": "Quelle curve! Per poco non mi rifaccio male!",
+  "p1/Toni dice che sai usare le lamine. Vediamo?": "Toni dice che usi bene le lamine. Vediamo?",
+  "p1/Ho messo due pali. Ci passi?": "Ho messo due pali, provi a passarci in mezzo?",
+  "p1/Però! Le lamine le hai davvero.": "Ah, però! Le sai usare le lamine!",
+  "p1/Lo rifacciamo più stretto?": "Lo rifacciamo un po’ più stretto?",
+  "p1/Stasera fiaccolata. Manca chi apre la fila.": "Stasera c’è la fiaccolata. Apri tu la fila?",
+  "p1/Bellissimo. Nessuno è finito nel bosco!": "Che bello! E nessuno è finito nel bosco!",
+  "p1/Il camoscio è tornato! Me lo fotografi?": "Il camoscio è tornato, me lo fotografi?",
+  "p1/Per il calendario mi manca febbraio.": "Per il calendario mi manca febbraio. Mi aiuti?",
+  "p1/Che foto! Febbraio è salvo.": "Che foto! Febbraio è salvo!",
+  "p1/Chi arriva dopo paga da bere?": "L’ultimo paga da bere. Ci stai?",
+  "p1/Hai la faccia di uno che arriva secondo.": "Hai proprio la faccia di chi arriva secondo.",
+  "p1/Va bene, pago io.": "Va bene, dai. Pago io.",
+  "p1/Era la sciolina. Sicuro.": "Era la sciolina, te lo dico io!",
+  "p1/Mi ha preso lo zaino! Quello col berretto!": "Quello col berretto! Mi ha preso lo zaino!",
+  "p1/I miei guanti nuovi! Fermalo!": "I miei guanti nuovi! Corri, prendilo!",
+  "p1/Il mio zaino! C’è ancora il panino!": "C’è ancora tutto! Grazie!",
+  "p1/Ho fatto cinquanta punti. Tu?": "Cinquanta punti, io. Tu quanti ne fai?",
+  "p1/Ok, sei di gomma.": "Ma sei di gomma!",
+  "p1/Peccato.": "Ah, peccato.",
+  "p1/Come non detto.": "Va bene, come non detto.",
+  "p1/Chiederò a uno bravo.": "Allora chiedo a uno bravo.",
+  "p1/Piano! Piano! Ho famiglia!": "Piano, ho famiglia!",
+  "p1/Tutto intero. Quasi tutto.": "Tutta intera. Quasi.",
+  "p1/Aspetti! Non la vedo più!": "Aspetta! Non ti vedo più!",
+  "p1/Troppo rumore! Si è spostato più giù.": "Troppo rumore! È sceso più giù!",
+  "p1/Hai frenato come una valanga. Riprova più giù.": "Pareva una valanga! Riprova più giù.",
+  "p1/Ahia! La gamba!": "Ahi, attento alla gamba!",
+  "p1/Più dolce, la prego!": "Piano, ti prego!",
+  "p1/Curve larghe! LARGHE!": "Curve larghe! Ho detto larghe!",
+  "p1/Atterraggio originale.": "Originale come atterraggio!",
+  "p1/Era un trick o un ricovero?": "Che salto! Serve un’ambulanza?",
+  "p2/La torta! Intera, possibilmente.": "La torta deve arrivare intera, mi raccomando!",
+  "p2/Cioccolata calda per il nonno. Con la panna sopra.": "Cioccolata per il nonno. Occhio alla panna!",
+  "p2/Dodici uova. Dodici devono arrivare.": "Dodici uova, e guai se ne manca una!",
+  "p2/Perfetta! Come l’hai portata?": "Ma come hai fatto? Tutto intero!",
+  "p2/È arrivata anche la panna!": "È arrivato tutto, grazie!",
+  "p2/Ho perso il gruppo. Mi porti giù?": "Sono rimasto da solo. Mi porti a valle?",
+  "p2/È nera o è solo buia? Mi accompagni?": "È una pista nera? Mi accompagni?",
+  "p2/Mia moglie dice che è facile. Lei non c’è.": "Mia moglie dice che è facile. Ma lei è a casa!",
+  "p2/Grazie! Bacio la pianura.": "Finalmente in piano! Grazie!",
+  "p2/Lo racconto a tutti!": "Domani lo racconto a tutti!",
+  "p2/La caviglia! Ha fatto un rumore da biscotto.": "Ho sentito un crac alla caviglia!",
+  "p2/Il ginocchio dice basta. Mi porti giù?": "Il ginocchio non regge. Mi porti giù?",
+  "p2/Che curve! Quasi mi rifaccio male.": "Quelle curve! Per poco non mi rifaccio male!",
+  "p2/Toni dice che sai usare le lamine. Vediamo?": "Toni dice che usi bene le lamine. Vediamo?",
+  "p2/Ho messo due pali. Ci passi?": "Ho messo due pali. Ci passi in mezzo?",
+  "p2/Però! Le lamine le hai davvero.": "Alla faccia, che curve!",
+  "p2/Lo rifacciamo più stretto?": "Lo rifacciamo un po’ più stretto?",
+  "p2/Stasera fiaccolata. Manca chi apre la fila.": "Stasera c’è la fiaccolata. Apri tu la fila?",
+  "p2/Bellissimo. Nessuno è finito nel bosco!": "Che bello! E nessuno è finito nel bosco!",
+  "p2/Per il calendario mi manca febbraio.": "Per il calendario mi manca febbraio. Mi aiuti?",
+  "p2/Che foto! Febbraio è salvo.": "Che foto! Febbraio è salvo!",
+  "p2/Chi arriva dopo paga da bere?": "L’ultimo paga da bere. Ci stai?",
+  "p2/Hai la faccia di uno che arriva secondo.": "Hai proprio la faccia di chi arriva secondo.",
+  "p2/Va bene, pago io.": "Da bere offro io, va bene.",
+  "p2/Era la sciolina. Sicuro.": "Era la sciolina, te lo dico io!",
+  "p2/Mi ha preso lo zaino! Quello col berretto!": "Il mio zaino! Insegui quello col berretto!",
+  "p2/I miei guanti nuovi! Fermalo!": "Ha i miei guanti nuovi! Corri, dai!",
+  "p2/Il mio zaino! C’è ancora il panino!": "C’è ancora tutto! Grazie!",
+  "p2/Ho fatto cinquanta punti. Tu?": "Cinquanta punti, io. Tu quanti ne fai?",
+  "p2/Ok, sei di gomma.": "Ma sei di gomma!",
+  "p2/Peccato.": "Ah, peccato.",
+  "p2/Come non detto.": "Va bene, come non detto.",
+  "p2/Chiederò a uno bravo.": "Allora chiedo a uno bravo.",
+  "p2/Piano! Piano! Ho famiglia!": "Piano, ho famiglia!",
+  "p2/Tutto intero. Quasi tutto.": "Tutto intero. Quasi.",
+  "p2/Aspetti! Non la vedo più!": "Aspetta! Non ti vedo più!",
+  "p2/Troppo rumore! Si è spostato più giù.": "Hai fatto rumore! Adesso è più in basso!",
+  "p2/Hai frenato come una valanga. Riprova più giù.": "Pareva una valanga! Riprova più giù.",
+  "p2/Ahia! La gamba!": "Ahi, mi fai male alla gamba!",
+  "p2/Più dolce, la prego!": "Un po’ più piano, dai!",
+  "p2/Curve larghe! LARGHE!": "Allarga le curve, per favore!",
+  "p2/Atterraggio originale.": "Originale come atterraggio!",
+  "p2/Era un trick o un ricovero?": "Era un salto o un ricovero?",
+  "Largo! Sono fragile, non congelato!": "Allarga, sono fragile! Mica congelato!",
+  "Largo, ho detto LARGO!": "Largo, ho detto largo!",
+  "Le buche contale tu, io le sento!": "Quante buche! Io le sento tutte!",
+  "Aaah! Il ginocchio! Aiuto!": "Aiuto, il ginocchio! Fa un male cane!",
+  "Aspetti! Non la vedo più!": "Aspetti, non la vedo più! Dove va?",
+  "Era un trick o un ricovero?": "Era un salto o un ricovero?",
+  "Il ginocchio! Fermati!": "Il ginocchio! Aspetta, ti prego!"
  },
  "aperture": {
   "p0/consiglio": "incontri-luca-0",

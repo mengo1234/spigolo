@@ -180,7 +180,7 @@ export class Voce {
     const chiave = interprete + '/' + riga.suona.replace(/[«»“”]/g, '')
     const parti = misuraDetta(chiave,incise.frasi)
     if (parti.length && !parti[0].endsWith('/tante')) return parti.map(k=>incise.sottotitoli[k]).join(' ')
-    return incise.sottotitoli?.[chiave] ?? riga.testo
+    return incise.sottotitoli?.[chiave] ?? incise.sottotitoli?.[riga.suona] ?? riga.testo
   }
 
   di(testo, o = {}) {

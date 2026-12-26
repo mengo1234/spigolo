@@ -124,3 +124,13 @@ A casa: in `src/main.js` passo alla voce i secondi al ciglio, dalla distanza gi�
 In `src/voce.js` i richiami delle 11 figure durano da 0,625 a 1,485 secondi e vengono scelti dopo la decodifica. Se nessuna variante finisce in tempo resta la figura. L’attesa per il caricamento scade dopo 220 ms. Solo con il corpo o in dimostrazione si conserva in memoria il pacchetto dei gesti dell’attrezzo attivo. I pericoli passano davanti alle altre voci. Registrate anche le cadute, le vie segrete, i gradi e la spiegazione degli oggetti.
 
 Passano 28 gruppi di prove voci, build e cache Opus e AAC. Su 3fc7b91 la prova avventura non rileva i due scontri nel tempo di parete disponibile e non vede il volo su cinque rampe con la grafica software. La simulazione di salti passa su tutte le 31 rampe a 120, 60, 30 e 20 fotogrammi al secondo. Resta la verifica degli scontri a tempo simulato. Sul Pixel provare i richiami con la fotocamera e con le cuffie Bluetooth, che aggiungono ritardo. Alcuni annunci di fine missione hanno ancora una cadenza troppo uniforme.
+
+## Consegna audio richiesta prima del giro 3D
+
+Il giocatore ha chiesto di pubblicare il doppiaggio raggiunto e proseguire col 3D. Si ferma qui la produzione delle voci. 2.675 registrazioni, 80 minuti e 15 secondi, 196 pacchetti per formato. Nella pagina di ascolto ci sono quattro scelte rapide e le altre scene raggruppate per argomento. I dieci annunci delle piste precedono il conto alla rovescia.
+
+A in-giro: in `src/regia.js` anche la radio passa l'identità di chi parla a `src/voce.js`. Lo stesso personaggio conserva la voce nelle riprese di missione. Per Luca, Marta e Samuel anche nei nove lavoretti, comprese le chiamate dalla pista. `strumenti/incidi-voci.py` aggiorna i testi mostrati insieme alle prese.
+
+Passano 29 gruppi in `prove/voci.mjs`, build e cache nei due formati. Confermati i 48 controlli della storia e i conti degli urti. La pagina `prove/ascolto.html` ha il confronto con la voce del dispositivo. Su 1ba5c21 il controllo HTTP delle scene è passato ma la decodifica completa ha superato i 180 secondi concessi dal protocollo del browser. Esteso il tempo concesso alla prova. Su 3fc7b91 il controllo fiato non ha trovato pronto l'oste entro un minuto, con entrambe le scene di prova aperte sullo stesso browser software. Da riprovare al banco.
+
+Restano la sintesi di riserva per alcune battute, tra cui il totale punti e i lavoretti degli altri tre passanti, alcune inflessioni poco naturali, e i suoni e le musiche già presenti nel gioco. Sul Pixel reale verificare avvio, occupazione della cache, fluidità con la fotocamera e voce di chi parla fuori campo. I provini non selezionati restano fuori dal pacchetto pubblico.
