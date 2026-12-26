@@ -584,7 +584,7 @@ export class Bosco {
     if (!meglio) return null
     const [x, z] = meglio, p = {}, h = M.grezza(x, z), gx = (M.grezza(x + 1.5, z) - M.grezza(x - 1.5, z)) / 3, gz = (M.grezza(x, z + 1.5) - M.grezza(x, z - 1.5)) / 3, ripido = 1 - 1 / Math.sqrt(1 + gx * gx + gz * gz)
     if (h < -60 + 120 * caso(cx, cz + 7) || ripido < 0.025 || ripido > 0.22) return null
-    M.piste.vicina(x, z, p); if (p.margine > -8 || M.paese?.occupato(x, z) || M.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) || M.paesaggio.riva(x, z) < 9) return null
+    M.piste.vicina(x, z, p); if (p.margine > -8 || M.battuto?.(x, z) > 0.1 || M.paese?.occupato(x, z) || M.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) || M.paesaggio.riva(x, z) < 9) return null
     return [x, h + M.cunette(x, z, p.margine) - 0.02, z, 0.8 + 0.7 * caso(cx + 3, cz + 9), caso(cx, cz) * 6.283, 0.85 + 0.3 * caso(cz, cx), gx, gz]
   }
 
