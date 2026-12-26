@@ -14,6 +14,7 @@
 - **A cose-sfuse e a chi unisce:** in `src/urti.js` e `src/urti-suoni.js` ho aggiunto poche righe (rami, sassi, voce `pietra`). Se c'è conflitto si tengono tutte e due le parti.
 - Peso: in `prove/natura-3d.mjs` gli alberi vicini stanno sotto quelli di prima come stampo (139135 → 138854), ma con tutti gli alberi attorno il bosco cresce dal 3% (leggera) al 5% (ultra). I sassi, nel punto più sassoso trovato, costano il 2-3% dei triangoli. Sul telefono non è misurato.
 - Debole: gli altri sciatori non rompono i rami; gli alberelli piccoli non perdono pezzi; oltre una quarantina di metri i rami mancanti non si vedono; il gioco ricorda gli ultimi 420 alberi, quelli più vecchi ricrescono. I limiti di `prove/rami-sassi.mjs` li ho scelti io.
+- **COMINCIO (giro «animazioni» di `GIRO_RIPRESA.md`):** filmo e do un voto a tutti i gesti della gente ancora «da riprendere», poi rifaccio i peggiori, partendo da spalle, gomiti, polsi e dita. Lavoro in `src/movimenti.js` e nei moduli dei gesti. Non tocco pugni e lotta (joystick), l'incontro fra persone in pista (incontri) né la lettura del corpo dalla fotocamera.
 
 ## Voti di partenza (foto da vicino, 0,5–4 m)
 | cosa | voto | che cosa non va |
