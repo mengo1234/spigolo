@@ -17,7 +17,7 @@ const ingombri = {
   piatto: [-134, -2, -134, 134, 58, 134],
   vassoio: [-210, -210, -8, 210, 210, 155],
   cuffie: [-129, -27, -42, 129, 157, 42],
-  sci: [-1350, -8, -50, 1350, 232, 50]
+  sci: [-1350, -8, -50, 1350, 80, 50]
 }
 const scena = new Scene(), cose = new Cose(scena, 2)
 const mano = new Matrix4().makeRotationY(.52).setPosition(1, 1.2, 0)
