@@ -411,7 +411,8 @@ export class AltriSciatori {
     cede = T.cede; plow = Math.max(plow, T.plow)
     if (n.di !== n.v) { n.di = n.v; n.vc = Math.min(n.v, n.vc + 6) } // chi gli cambia il passo da fuori (le prove delle palle di neve) lo vede subito
     n.vc += (cede - n.vc) * Math.min(1, dt * (cede < n.vc ? 2.4 : 0.9))
-    n.s += n.vc * dt; if (n.ox || n.oz) { const l = Math.hypot(n.ox, n.oz), k = l < 0.03 ? 0 : Math.max(0, 1 - (1 + n.vc * 0.35) * dt / l); n.ox *= k; n.oz *= k }
+    n.s += n.vc * dt; if (n.ox || n.oz) { const l = Math.hypot(n.ox, n.oz), k = l < 0.03 ? 0 : Math.max(0, 1 - (1 + n.vc * 0.35 + 0.6 * l) * dt / l); n.ox *= k; n.oz *= k }
+    { const q = this.dove(n, n.s), qx = q[0] - x, qz = q[1] - z, D = Math.hypot(qx, qz), M = 3 * n.vc * dt + 0.12; if (D > M && D < 30) { n.ox = (n.ox || 0) - qx * (1 - M / D); n.oz = (n.oz || 0) - qz * (1 - M / D) } } // lontano dal centro, dove la pista fa gomito, il bordo salta: chi scia no
     n.vero = n.vc
     n.s = Math.min(n.s, n.q.lunga - 2); const [bx, bz] = this.dove(n, n.s + 1.2)
     let yaw = Math.atan2(bx - x, bz - z) + T.devia + n.gira

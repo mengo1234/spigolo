@@ -11,7 +11,7 @@ const fuori = (n) => !n.vivo || n.giu > 0 || n.azione || n.alto > 0.2
 function sposta(G, n, l, dt) { // l: metri al secondo di lato, + verso destra della pista (come lat)
   if (n.ruolo === 'allievo') { n.scansa = limita((n.scansa ?? 0) + l * dt, -1.6, 1.6); return }
   const mezza = n.q.w / 2 - 0.7, lat = G.lat(n, n.s); if (Math.abs(lat) > mezza && lat * l > 0) return
-  if (n.stato === 'arriva') { const p = n.spinto ?? 0; n.spinto = limita(p + l * dt, -0.9, 0.9); n.latoPosto += n.spinto - p; return } // ha già scelto dove fermarsi: si scosta di un passo, non di più
+  if (n.stato === 'arriva') { const p = n.spinto ?? 0; const o = Math.sign(n.latoPosto ?? n.posto?.lat ?? 0) || 1; n.spinto = limita(p + l * dt, o > 0 ? -0.2 : -0.9, o > 0 ? 0.9 : 0.2); n.latoPosto += n.spinto - p; return } // ha già scelto dove fermarsi: si scosta di un passo, non di più
   n.scarto += l * dt; if (n.blend > 0) n.latoPosto += l * dt; n.vs += l * dt * 0.8 // si inclina dalla parte dove va
 }
 /** A ogni quadro, prima che ognuno si muova. */
