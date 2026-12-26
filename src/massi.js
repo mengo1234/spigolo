@@ -86,7 +86,13 @@ export const MASSI = {
     const T = 80, C = (this.piedi ??= new Map()); let fatto = false
     for (let j = Math.floor(z / T) - 1; j <= Math.floor(z / T) + 1; j++) for (let i = Math.floor(x / T) - 1; i <= Math.floor(x / T) + 1; i++) {
       const k = j * 4096 + i, f = this.massiPer.get(k); if (!f || C.has(k) || fatto) continue
-      const l = []; for (let n = 0; n < f.length; n += 7) if (f[n + 3] > 0.55) l.push({ x: f[n], z: f[n + 2], r: f[n + 3] * 0.95, alto: Math.min(0.55, 0.16 + f[n + 3] * 0.20), largo: 0.7 + f[n + 3] * 0.9 })
+      const l = []
+      for (let n = 0; n < f.length; n += 7) {
+        const s = f[n + 3]
+        // L'accumulo entra sotto la pietra anche nei punti più stretti.
+        // Il bordo esterno conserva il vento e la portata del vecchio cumulo.
+        if (s > 0.55) l.push({ x: f[n], z: f[n + 2], r: 0.25 * s, alto: Math.min(0.55, 0.20 * s), largo: 0.68 + 1.42 * s, chiuso: true })
+      }
       l.sort((a, b) => b.r - a.r); l.length = Math.min(l.length, 26); const M = l.length ? cumuli(this.ap, l) : []; C.set(k, M); for (const o of M) this.ap.scena.add(o); fatto = l.length > 0
     }
     for (const [k, M] of C) { const i = ((k % 4096) + 6144) % 4096 - 2048, j = Math.round((k - i) / 4096); if (Math.hypot((i + 0.5) * T - x, (j + 0.5) * T - z) > 260) { for (const o of M) { o.removeFromParent(); o.geometry.dispose() } C.delete(k) } }
