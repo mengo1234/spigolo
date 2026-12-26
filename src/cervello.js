@@ -2,6 +2,7 @@
 // Non trucca le collisioni: chi è bravo si scansa per tempo, chi è impacciato si blocca, sbaglia lato o cade da solo.
 // Qui si decide soltanto (scarto di lato, passo, gesti, parole); muoversi e disegnare restano a gente-pista.js, corpi-pista.js e stile-pista.js.
 import { parlata } from './parlata.js'
+import { reazione, vaga } from './tecnica.js'
 const limita = (x, a, b) => Math.min(b, Math.max(a, x)), fra = (a, b) => a + Math.random() * (b - a), uno = (l) => l[Math.random() * l.length | 0], giro = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 
 /**
@@ -39,6 +40,12 @@ export class Cervello {
   /** Dice qualcosa per quel motivo (frasi.js), se ha qualcosa da dire e se può parlare adesso (parlata.js). */
   dice(n, motivo, peso = 2, secondi = 2.6, grado = 1) { const t = n.giu > 0 && n.giu < 2.6 ? null : parlata.frase(motivo, n, grado, peso > 2); return !!t && this.scrive(n, t, secondi, n.fai === 'seduto' && n.stato === 'fermo' ? 1.5 : 2.3, peso, motivo) }
   passo() {}
+  /** Uno spavento (lo sfiori, gli cade uno davanti, gli arriva una palla di neve accanto): c'è chi sobbalza, chi scarta, chi inchioda, chi si volta e chi non fa una piega. */
+  spavento(n, da, k = 1) {
+    const che = reazione(n), colpo = (nome, dura, q) => { n.sbaglio_ ??= { nome, dura, t: 0, w: 0, lato: da < 0 ? 1 : -1, k: q * k } }; n.reagito = che
+    if (che === 'sussulta') colpo('quasi', 1, 0.5); else if (che === 'scarta') { n.vs = limita((n.vs ?? 0) - Math.sign(da || 1) * n.C.cede * 0.6 * k, -n.C.cede, n.C.cede); colpo('lamina', 0.8, 0.45) } else if (che === 'inchioda') n.ferma_ = (0.7 + 1.2 * Math.random()) * k; else if (che === 'alza le braccia') { colpo('braccia', 0.9, 0.7); if (k >= 1) this.fa(n, 'sbraccia', 1.5) } else if (che === 'si gira a guardare') { n.voltato = 1.6 + Math.random(); n.ferma_ = 0.4 }
+    return che
+  }
   /** Di nuovo in piedi dopo una caduta. L'hai centrato tu? Te lo dice. Se no risponde a chi si è fermato, o borbotta. */
   rialzato(n) {
     const d = this.G.d, dist = d ? Math.hypot(d.x - n.x, d.z - n.z) : 99
@@ -48,7 +55,7 @@ export class Cervello {
   /** Chi è fermo: ti guarda passare, ti riconosce, e se ti fermi lì ti dice perché sta aspettando. */
   fermo(n, dt, d, dist) {
     n.calma = Math.max(0, (n.calma ?? 0) - dt); if (dist > 22 || n.calma || d.a) return; const v = d.v ?? 0
-    if (dist < 2.8 && v > 5) { n.calma = 9; this.G.torto(n, 'sfiorato'); if (this.dice(n, 'sfiorato', 3, 2.6, n.conto) && !n.bimbo) this.fa(n, n.conto > 2 ? 'telefona' : n.conto > 1 ? 'pugno' : 'sbraccia', 1.8); return }
+    if (dist < 2.8 && v > 5) { n.calma = 9; this.G.torto(n, 'sfiorato'); const che = reazione(n); n.guardaTe = 2.5 + 2 * Math.random(); if (this.dice(n, 'sfiorato', 3, 2.6, n.conto) && !n.bimbo) this.fa(n, n.conto > 2 ? 'telefona' : n.conto > 1 ? 'pugno' : che === 'tira dritto' ? 'alt' : 'sbraccia', 1.8); return }
     if (n.conto > 0 && dist < 13 && v < 9 && !n.rivisto && this.G.t > (n.quandoTorto ?? 0) + 40) { n.rivisto = true; n.calma = 14; this.dice(n, 'riconosce', 3, 2.8, n.conto); return }
     if (!n.gruppo && !n.classe && dist < 9 && v < 2.5 && ['seduto', 'riposa', 'allaccia', 'guarda'].includes(n.fai)) { n.calma = 25; if (this.dice(n, n.fai, 2, 2.8)) this.fa(n, 'saluta', 1.4) }
   }
@@ -97,7 +104,7 @@ export class Cervello {
       // sfiorati: la prima volta te lo dice, la seconda si arrabbia, la terza chiama i carabinieri. Solo se la colpa è tua: arrivavi da dietro, o gli hai tagliato la strada
       if (dist < 2.6 && Math.abs(va - v) + Math.abs(vl) > 4 && !n.calma) {
         n.calma = 9; const tua = !d.caduta && (tv > v + 1.5 || Math.abs(vl) > 3.5); if (tua) { G.torto(n, 'sfiorato'); n.quandoTorto = G.t; n.rivisto = false; this.dice(n, 'sfiorato', 3, 2.6, n.conto) }
-        this.fa(n, n.conto > 2 ? 'telefona' : n.conto > 1 && !n.bimbo ? 'pugno' : C.liv === 0 || tua ? 'sbraccia' : 'saluta', 1.8); if (n.tipo === 'imbranato') { n.sbilancia = 1.4; n.inciampa = Math.min(n.inciampa, fra(0.4, 3)) }
+        const che = this.spavento(n, fi); if (che !== 'tira dritto' && n.conto > 1 && !n.bimbo) this.fa(n, n.conto > 2 ? 'telefona' : 'pugno', 1.8); else if (!tua && che === 'tira dritto') this.fa(n, 'saluta', 1.6); if (n.tipo === 'imbranato') { n.sbilancia = 1.4; n.inciampa = Math.min(n.inciampa, fra(0.4, 3)) }
       }
       if (conto && dist < 14 && av > 2 && !n.calma && !n.rivisto && G.t > (n.quandoTorto ?? 0) + 40) { n.rivisto = true; n.calma = 14; this.dice(n, 'riconosce', 3, 2.8, n.conto) }
       if (dist < 12 && !n.calma && av > -4 && (n.grato || n.tipo === 'curioso')) { n.calma = 16; this.fa(n, 'saluta', 2) }
@@ -106,7 +113,8 @@ export class Cervello {
       // sei a terra poco più avanti: uno si ferma accanto e chiede, un altro si mette più a monte e fa segno a chi arriva
       if (d.caduta && av > 0 && av < 30 && !C.duro && C.liv > 0 && !n.calma && !n.aiuta && !n.gruppo && !n.classe && conto < 2) { const L = G.lista.filter((o) => o !== n && o.vivo && o.aiuta > 0 && !o.aiutaA); if (!L.length) { n.aiuta = 9; n.segnala = 0 } else if (av > 10 && !L.some((o) => o.segnala)) { n.aiuta = 9; n.segnala = 1 } }
       if (n.aiuta > 0 && !n.aiutaA) { const q = this.soccorre(n, dt, av, fi, cede, !d.caduta, dist); vuole = q.vuole; cede = q.cede; guarda = 1 }
-      if (dist < 16 && (guarda || C.liv > 0 || n.tipo === 'bimbo')) guarda ??= (Math.sin(G.t * 0.7 + n.i * 2.1) > (n.tipo === 'curioso' || n.tipo === 'bimbo' ? -0.4 : 0.55) ? 0.8 : null)
+      if (n.voltato > 0) { n.voltato -= dt; guarda = 1 }
+      if (dist < 16 && (guarda || C.liv > 0 || n.tipo === 'bimbo')) guarda ??= (vaga(G.t * 1.1, n.i * 2.1) > (n.tipo === 'curioso' || n.tipo === 'bimbo' ? -0.4 : 0.55) ? 0.8 : null)
     }
     // ───── gli altri: chi sta a monte lascia passare chi sta a valle, e chi è a terra si gira al largo
     if ((n.turno = ((n.turno ?? n.i) + 1) % 3) === 0) {
@@ -116,6 +124,7 @@ export class Cervello {
         const ov = o.giu || o.stato === 'fermo' ? 0 : o.vc, ux = Math.sin(o.yaw) * ov - nx, uz = Math.cos(o.yaw) * ov - nz, a = ox * tx + oz * tz; if (a < -1.2) continue // chi è dietro ci pensa lui
         if (o.classe && a < 38 && Math.abs(ox * tz - oz * tx) < 22) n.scolari = o.classe // una classe: si passa dall'altra parte, larghi
         if (o.giu > 0.4 && a > 3 && a < 26 && !n.aiuta && !o.soccorso && !o.classe && !o.azione && C.liv > 0 && !C.duro && !n.gruppo && !n.classe && !n.finito && n.stato === 'scia' && !(n.fuga > 0) && Math.abs(ox * tz - oz * tx) < 9) { n.aiuta = 11; n.aiutaA = o; n.segnala = 0; n.chiesto = false; o.soccorso = n }
+        if (o.giu > 0 && o.giu < 0.6 && a > 0 && a < 24 && n.visto2 !== o && !n.aiuta && n.stato === 'scia') { n.visto2 = o; const che = a < 9 ? this.spavento(n, ox * tz - oz * tx, 0.8) : null; if (che !== 'tira dritto' && !n.occhiata) n.occhiata = { n: o, t: 1 + 1.4 * Math.random() } } // uno cade lì davanti
         const w = ux * ux + uz * uz; let t = w > 0.05 ? limita(-(ox * ux + oz * uz) / w, 0, 3) : 0, mx = ox + ux * t, mz = oz + uz * t, passa = mx * tz - mz * tx, r = Math.sqrt(mx * mx + mz * mz)
         if (o.qi === n.qi && ov > 0.5 && o.q) { // sulla stessa pista si conosce il ritmo delle curve di tutti e due: si guarda dove saremo quando lo raggiungo
           const ds = o.s - n.s, dv = v - ov, tc = dv > 0.25 ? limita(ds / dv, 0, 3.2) : ds < 2.5 ? 0.6 : 9; if (tc < 3.2) for (let k = -1; k < 2; k++) { const q = Math.max(0.1, tc + k * 0.4), l = G.lat(o, o.s + ov * q) - G.lat(n, n.s + v * q), m = Math.hypot(l, Math.max(0, Math.abs(ds - dv * q) - 0.6)); if (m < r) { r = m; t = q; passa = l } }

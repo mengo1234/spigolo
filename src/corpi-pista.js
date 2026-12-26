@@ -6,6 +6,7 @@ import { BARBE, TAGLI, taglioPiano } from './capelli.js'
 import { labbra } from './labbra-voce.js'
 import { pesoPista } from './movimenti.js'
 import { stile } from './stile-pista.js'
+import { corpo, specchio, tecnica } from './tecnica.js'
 import { passoPista, appoggioBastone } from './passo-pista.js'
 import * as THREE from 'three'
 import * as K from './persone-corpo.js'
@@ -180,6 +181,7 @@ export class CorpiPista {
   /** Il corpo nella mossa: w sono i pesi delle mosse di folla.js (la prima è la base). */
   posa(o, w, FF, n) {
     const X = o.X, P = o.P, k = P.scala, I = K.INDICE, sopra = P.P, f0 = FF[0]; X.set(f0); for (let i = 0; i < w.length; i++) { const u = w[i], f = FF[i + 1]; if (f && (u > 0.003 || u < -0.003)) for (let j = 0; j < N; j++) X[j] += (f[j] - f0[j]) * u }
+    if (n.tavola && tecnica(n).goffo) specchio(X); if (!n.giu) corpo(o, X, n, o.dt ?? 0) // la sua tecnica: gambe, bacino, spalle
     if (!n.giu) stile(o, X, n, o.dt ?? 0, this.giro / 60) // ognuno a modo suo
     if (!n.giu) pesoPista(o, X, o.dt ?? 0, n.y ?? 0, n.i, n.stato === 'fermo'); else o.peso = null
     passoPista(o, X, n, o.dt ?? 0)

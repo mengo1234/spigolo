@@ -16,6 +16,9 @@ const GESTI = {
   sbraccia: (t) => ({ s: [0.95, 0.15 + 0.6 * Math.sin(t * 10), 0.6 * Math.cos(t * 10), 0.95], d: [0.95, 0.15 - 0.6 * Math.sin(t * 9 + 1), -0.6 * Math.cos(t * 9 + 1), 0.95] }),
   croce: (t) => ({ s: [-0.35, 0.95, 0.25 + 0.05 * Math.sin(t * 5), 0.95], d: [-0.35, 0.95, 0.35 - 0.05 * Math.sin(t * 5), 0.95] }), // braccia incrociate in alto: fermatevi, c'è uno a terra
   filma: () => ({ s: [0.1, 0.12, 0.95, 0.72], d: [0.1, 0.12, 0.95, 0.72] }), telefona: () => ({ d: [0.42, 0.42, 0.12, 0.5] }),
+  // le mani di chi aspetta: la maschera, i guanti, il colletto, la neve sui calzoni, le mani battute, la schiena, un sorso
+  occhiali: (t) => ({ d: [-0.5, 0.62 + 0.05 * Math.sin(t * 5.3), 0.56, 0.66] }), guanti: (t) => ({ s: [-0.34, -0.42 + 0.05 * Math.sin(t * 6.1), 0.8, 0.76], d: [-0.3 + 0.1 * Math.sin(t * 4.7), -0.5, 0.8, 0.78] }), collo: (t) => ({ s: [-0.55, 0.12 + 0.06 * Math.sin(t * 4), 0.6, 0.6] }),
+  spolvera: (t) => ({ s: [0.02, -0.92, 0.3 + 0.2 * Math.sin(t * 11), 1.05] }), batte: (t) => { const a = Math.abs(Math.sin(t * 6.7)); return { s: [-0.32 + 0.3 * a, -0.3, 0.85, 0.78], d: [-0.32 + 0.3 * a, -0.3, 0.85, 0.78] } }, schiena: (t) => ({ s: [0.45, -0.85, -0.42, 0.85], d: [0.45, -0.85, -0.42 + 0.03 * Math.sin(t * 3), 0.85] }), beve: (t) => ({ d: [-0.42, 0.42 + 0.06 * Math.sin(t * 2), 0.62, 0.62] }),
   afferra: () => ({ d: [0.25, -0.9, 0.25, 1.15], s: [0.85, 0.55, 0.1, 1] }),
 }
 const su = V(), fr = V(), sx = V(), a = V(), b = V(), sp = V(), q = new THREE.Quaternion(), g = new THREE.Quaternion()
