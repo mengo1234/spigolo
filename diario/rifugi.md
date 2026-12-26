@@ -3,3 +3,6 @@
 - 25/12, fatto (1) case del paese: `src/facciate.js` dipinge cornici, cantonali, fasce fra i piani, meridiane, numeri civici, cassette, contatori, parabole, persiane chiuse e avvolgibili; chi li ha lo dice `dipinta` in `case-segni.js`. Il `caso(seme, k)` di `casa.js` ignorava il secondo numero: tutte le case pescavano le stesse sorti, adesso no.
   Vialetti fino alla strada (`allaStrada`), solchi e macchine davanti ai garage (`sosta`, `Paese.sottoCasa`). `prove/scatta.mjs` fa foto veloci di case, rifugi e stazioni. Google Street View da qui è bloccato.
 - 25/12, comincio le macchine: le vogliamo molto meno spigolose, cerco un modello libero e senza marchi da mettere in `src/auto.js`.
+- 26/12, fatte le macchine: otto modelli veri e senza marca (Comrade1280, CC BY 4.0) preparati da `strumenti/macchine.mjs`, vernice che specchia, sale, neve sul tetto, targhe inventate. `src/traffico.js` ne fa andare dodici in paese e tre sulla statale, con chi guida dentro; frenano per chi scia. Contro le macchine, ferme o in marcia, adesso si sbatte (`Paese.urto`).
+  A persone: in `folla.js` ho aggiunto solo la serie `guida` di `modella` (seduti al volante) ed esportato `modellata`. A home: in `aperto.js` una riga, `paese.passa(t, x, z)`.
+- 26/12, comincio (2): vetrate della Rinneralm con stanze diverse, intonaco di Rinneralm e Seeber con zoccolo e giunti.

@@ -952,6 +952,7 @@ export const FESTAIOLI = [
 const CORPO_PISTA = [0, 2, 1, 8, 5, 6, 4, 0, 2, 9, 1, 6, 5, 0]
 /** La maglia che si muove: `serie` = scia, fermo, festa (n di FESTAIOLI) o passo (n di CAMMINATORI). La chiama anche folla.worker.js. */
 export function modella(serie, n, lod) {
+  if (serie === 'guida') { const g = conMosse({ ...CORPI[n % 2 ? 7 : 3], zaino: false }, [n < 2 ? () => seduta(0.66, -9, [mano(0, 0.15, 1.17, 0.36, [0.12, -1, -0.1]), mano(1, 0.15, 1.17, 0.36, [0.12, -1, -0.1])], [0.06, 0, 0]) : () => seduta(0.66, -12, [mano(0, 0.09, 0.8, 0.27, [0.2, -0.6, -0.6]), mano(1, 0.09, 0.8, 0.27, [0.2, -0.6, -0.6])], [0.04, 0.35, 0])], lod); return g } // al volante (0, 1) e accanto (2, 3): auto.js
   if (serie === 'festa') return conMosse({ ...CORPI[FESTAIOLI[n].corpo], zaino: false, boccale: FESTAIOLI[n].birra }, POSE_FESTA, lod)
   if (serie === 'passo') return conMosse({ ...CORPI[CAMMINATORI[n].corpo], zaino: !CAMMINATORI[n].sci && ['cresta', 'vetta', 'lampo'][n % 3] }, mossePasso(CAMMINATORI[n].sci), lod)
   const C = CORPI[n]
@@ -960,7 +961,7 @@ export function modella(serie, n, lod) {
 /** Chi le costruisce fuori dal filo principale (officina.js); senza, si fanno qui. */
 let fuori = null
 export const chiModella = (f) => { fuori = f }
-const modellata = async (...q) => { try { if (fuori) return await fuori(...q) } catch (e) { console.warn('[folla]', e) } return modella(...q) }
+export const modellata = async (...q) => { try { if (fuori) return await fuori(...q) } catch (e) { console.warn('[folla]', e) } return modella(...q) }
 const prepara = (corpo, lod, fermo = false) => modellata(fermo ? 'fermo' : 'scia', corpo, lod)
 /** La prima mossa fa la maglia, le altre diventano bersagli di deformazione. */
 function conMosse(C, mosse, lod) {
