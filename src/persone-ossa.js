@@ -1,5 +1,6 @@
 // Lo scheletro delle persone: rotazioni rispetto al riposo (assi del mondo: x sinistra, y su, z davanti), cinematica inversa, dita e viso.
 // Niente oggetti creati mentre si gioca: tutto in vettori già pronti.
+import { PIEDE } from './scarpe-gente.js'
 import { misura } from './pieghe.js'
 import { molleggia } from './orli.js'
 import { NOSSA, ORDINE, PADRE, INDICE, scheletro, datiOssa, RIGA, comune } from './persone-corpo.js'
@@ -64,6 +65,7 @@ export class Posa {
   /** Piede: caviglia sul punto (altezza della suola), punta girata di `verso` gradi, suola inclinata di `punta` gradi (+ = in punta). */
   piede(lato, x, y, z, verso = 0, punta = 0, gx = 0, gz = 1, quanto = 1) {
     const I = INDICE, s = lato === 'L' ? 1 : -1, a = verso * Math.PI / 180, b = punta * Math.PI / 180, h = this.L.caviglia; this.due(I[lato + '_Thigh'], I[lato + '_Calf'], I[lato + '_Foot'], x + Math.sin(a) * h * Math.sin(b) , y + h * Math.cos(b), z - Math.cos(a) * h * Math.sin(b) * -1, gx + Math.sin(a) * .8, .15, gz, quanto); qAsse(T, 8, 0, 1, 0, a - s * .28); qAsse(T, 12, 1, 0, 0, b); qPer(T, 40, T, 8, T, 12); this._mondo(I[lato + '_Foot'], 40)
+    qAsse(this.q, I[lato + '_Toe0'] * 4, Math.cos(PIEDE.gira), 0, -s * Math.sin(PIEDE.gira), -Math.min(.62, Math.max(0, b) * .85)) // spingendo, le dita restano a terra: la scarpa morbida si piega
   }
   /** Dita: chiusura 0 (tese) .. 1 (pugno); largo = il diametro di quello che tengono, così la presa non lo attraversa. */
   dita(lato, chiuse, pollice = chiuse, sparse = 0) { for (const { i, k, g, asse } of this.M[lato].f) { const a = k ? chiuse * (g === 0 ? 64 : g === 1 ? 84 : 50) * (1 + (k - 2.5) * .05) : pollice * (g === 0 ? 30 : 34); qAsse(this.q, i * 4, asse[0], asse[1], asse[2], a * Math.PI / 180); if (!g && k && sparse) this.gira(`${lato}_Finger${k}`, 0, (k - 2.4) * (lato === 'L' ? -1 : 1) * sparse * 9) } }
