@@ -1,7 +1,8 @@
 // La neve lavorata dello snowpark: trampolini tirati dal gatto (corduroy, ciglio dipinto, muro tagliato a pala), box con piano di plastica e filetti d'acciaio, tubi, porta d'ingresso.
 // Le misure sono quelle della fisica (sorprese.js le importa da qui): quello che si vede è quello su cui si scia.
 import { caso, targa } from './banco.js'
-import { T, arcoGonfiabile, bandiera, bandierine, dipinto, fiamma, font, riga, sponsor, stampaVela } from './archi.js'
+import { T, arcoGonfiabile, bandiera, bandierine, dipinto, fiamma, font, riga, stampaVela } from './archi.js'
+import { sponsorParco, velaMarca } from './stampe-marche.js'
 
 export const LUNGO = 5.5, LARGO = 4, ALTO = 1.2, SU = 2.6, PIANO = 6, GIU = 1.4, ALTO_BOX = 0.32, MEZZO_BOX = 0.6
 const PI = Math.PI, morbido = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t) }
@@ -71,7 +72,7 @@ export function* boxParco(B, { tubo = false, colore = '#c4521c', indice = 0 } = 
     for (const l of [-1, 1]) {
       const c = lungo(l * (m - 0.012), ALTO_BOX - 0.012); c.unshift([l * (m - 0.012), c[0][1] - 0.13, c[0][2] - 0.10]); c.push([l * (m - 0.012), c.at(-1)[1] - 0.13, c.at(-1)[2] + 0.10]); B.con('#c6ccd1', 'alluminio', 0.05).tubo(c, 0.026, 12)
       const fianco = (a, b, zona, col) => B.con(zona ? '#ffffff' : col, zona ? 'pvc' : 'vernice', 0.3).griglia(G ? 6 : 1, 2, (p, q) => { const u = a + (b - a) * p, x = l * (m - 0.02 + 0.015 * (1 - q)); return [x, su(x, Q(u)) - 0.03 + (ALTO_BOX - 0.0) * q, Q(u)] }, { zona, stampa: (p, q) => [l > 0 ? 1 - p : p, q], rovescia: l > 0, metri: [b - a, 0.32] })
-      fianco(0, 1.5, null, colore); fianco(1.5, 3.0, sponsor(indice * 2 + (l > 0 ? 1 : 0))); fianco(3.0, 4.5, null, colore); fianco(4.5, 6, sponsor(indice * 2 + 3))
+      fianco(0, 1.5, null, colore); fianco(1.5, 3.0, sponsorParco(indice * 2 + (l > 0 ? 1 : 0))); fianco(3.0, 4.5, null, colore); fianco(4.5, 6, sponsorParco(indice * 2 + 3))
       if (G) for (let u = 0; u < PIANO + 0.1; u += 1.5) { const y = su(l * m, Q(u)); B.con('#8f979c', 'zinco', 0.3).scatola([0.03, 0.34, 0.05], [l * (m + 0.004), y + 0.12, Q(Math.min(PIANO - 0.03, Math.max(0.03, u)))], null, 0.005); if (G > 1) for (const h of [0.08, 0.22]) B.bullone(l * (m + 0.02), y + h, Q(Math.min(PIANO - 0.03, Math.max(0.03, u))), 0.009, [0, l * PI / 2, 0]) }
       B.con('#e4eaf4', 'neve').griglia(3, G > 1 ? 24 : 8, (p, q) => { const u = PIANO * q, w = 0.30 + 0.12 * Math.sin(q * 19 + indice) + 0.05 * Math.sin(q * 41), x = l * (m - 0.03 + w * p); return [x, su(x, Q(u)) + (0.10 + 0.05 * Math.sin(q * 13 + l)) * (1 - p) ** 1.4 - 0.012 * p, Q(u)] }, { rovescia: l > 0, uv: B.svanisce((p) => (p - 0.35) / 0.6, (p, q) => [p * 0.4, q * PIANO]) })
     }
@@ -92,9 +93,9 @@ export function* boxParco(B, { tubo = false, colore = '#c4521c', indice = 0 } = 
 
 /** L'ingresso del parco: arco gonfiabile viola, bandiere, file di bandierine. Si entra verso +z. */
 export function* portaParco(B, { mezzo = 4.8 } = {}) {
-  const su = B.suolo, viola = '#4a2f8f'; yield* arcoGonfiabile(B, { mezzo, alto: 5.8, colore: viola, testo: 'SNOWPARK', lato: 'PARK' }); yield
+  const su = B.suolo, viola = '#4a2f8f'; yield* arcoGonfiabile(B, { mezzo, alto: 5.8, colore: viola, testo: 'SNOWPARK', marca: 'kappao', lato: 'PARK' }); yield
   for (const l of [-1, 1]) {
-    bandiera(B, [l * (mezzo + 2.9), -0.4], { alto: 5.6, largo: 1.05, verso: l, zona: stampaVela('SNOWPARK', viola, '#c8501e') }); bandiera(B, [l * (mezzo + 1.2), -9], { alto: 3.8, largo: 0.82, verso: l, zona: stampaVela('SALTI', '#c8501e', viola) }); yield
+    bandiera(B, [l * (mezzo + 2.9), -0.4], { alto: 5.6, largo: 1.05, verso: l, zona: stampaVela('SNOWPARK', viola, '#c8501e') }); bandiera(B, [l * (mezzo + 1.2), -9], { alto: 3.8, largo: 0.82, verso: l, zona: velaMarca('kappao') }); yield
     const px = l * (mezzo + 4.6), y = su(px, -5); B.con('#aeb5ba', 'zinco', 0.3).tubo([[px, y - 0.4, -5], [px, y + 2.2, -5]], 0.028, 10); B.cumulo(px, -5, 0.34, 0.08, 0.03); bandierine(B, [l * (mezzo + 0.35), 4.6, -0.3], [px, y + 2.15, -5], { colori: [viola, '#c8501e', '#d9a21c', '#e9e7df'] }); yield
   }
 }
