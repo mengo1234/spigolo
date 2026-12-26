@@ -64,11 +64,15 @@ export const GLSL_GOBBE = /* glsl */`
   attribute vec3 gobba; uniform float uGobbe;
   float gobbaSu_(vec3 p){ return uGobbe*(1.-smoothstep(105.,150.,distance(p,cameraPosition))); }`
 
-/** Da lontano i vertici sono radi: la stessa scacchiera di gobbe, calcolata nel pixel. Torna altezza e pendenza (come `gobba`). */
+/** Da lontano i vertici sono radi: le gobbe si calcolano nel pixel, sparse e una diversa dall'altra (una scacchiera regolare di sbieco diventa a righe).
+ *  Dove un pixel copre già mezza gobba non si disegnano più una per una: restano ondulazioni larghe e irregolari. Torna altezza e pendenza (come `gobba`). */
 export const GLSL_GOBBE_LONTANE = /* glsl */`
-  float gobbaForma_(vec2 p){
-    vec4 w=texture2D(uRumore,p/96.); vec2 q=p+5.2*(w.rg-.5)+1.9*(texture2D(uRumore,p/38.).gr-.5); vec2 c=cos(q*1.01342);
-    return pow(max(0.,.5+.5*c.x*c.y),.9)-.5; }
+  float gobbaForma_(vec2 p, float fitto){
+    vec4 w=texture2D(uRumore,p/83.), u=texture2D(uRumore,p.yx/51.+.37); vec2 q=p+15.*(w.rg-.5)+7.*(u.ba-.5); vec2 c=cos(q*1.01342);
+    float sola=(pow(max(0.,.5+.5*c.x*c.y),.9)-.5)*clamp(1.+3.4*(texture2D(uRumore,p/29.+.61).r-.5),.15,1.9);          // ognuna alta a modo suo
+    float onda=1.5*(texture2D(uRumore,p/67.+.13).g-.5)+.9*(u.r-.5);
+    return mix(onda,sola,fitto); }
   vec3 gobbeLontane_(vec2 p, float ripido, float quanto){
-    if(quanto<.004) return vec3(0.); float A=(.34+.76*smoothstep(.07,.27,ripido))*(.6+.6*smoothstep(.35,.65,texture2D(uRumore,p/330.).b))*quanto; const float e=.6;
-    float h=gobbaForma_(p); return A*vec3(h,(gobbaForma_(p+vec2(e,0.))-h)/e,(gobbaForma_(p+vec2(0.,e))-h)/e); }`
+    float passo=max(length(dFdx(p)),length(dFdy(p))); if(quanto<.004) return vec3(0.);
+    float fitto=1.-smoothstep(.3,1.15,passo), A=(.34+.76*smoothstep(.07,.27,ripido))*smoothstep(.36,.60,texture2D(uRumore,p/210.).b+.08)*quanto*mix(.55,1.,fitto), e=max(.6,passo*.6);
+    float h=gobbaForma_(p,fitto); return A*vec3(h,(gobbaForma_(p+vec2(e,0.),fitto)-h)/e,(gobbaForma_(p+vec2(0.,e),fitto)-h)/e); }`
