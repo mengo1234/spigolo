@@ -304,7 +304,7 @@ function* midls(M) {
   yield
   tavoli(C, M, [[-4.6, 10], [-1.6, 10], [0.9, 12.4], [-4.4, 12.5], [-1.8, 12.5], [6, 11.2, PI / 2]], { tipo: 'birra', y: 0.8, gente: 0.36, seme: 4 }); for (const [x, z] of [[-3, 11.3], [3.3, 12.6]]) ombrellone(C, M, x, z, { y: 0.8, m: M.arancione })
   yield
-  botte(C, M, 6.4, 9.2, 0.8, M.scuro); panca(C, M, -2, 8.85, 2.2, 0.8, 0, M.vecchioP); lavagna(C, M, 5.4, 12.9, 0.8, -0.3); fungo(C, M, -6, 9.4, 0.8); alberello(C, M, 5.2, 9, 0.8, 1.3); alberello(C, M, 1.8, 9, 0.8, 1.3); slitta(C, M, -5.6, 8.75, 0.8, 0, true); steccato(C, M, [[7.8, 13.8], [11.4, 11], [11.8, 4]], 0.1); sciPiantati(C, M, -6, 15, 9, 0.38, 23, 0.15); inPiedi(C, [[3.6, 15.4, 2.6, 0.15], [5.2, 15, -1.6, 0.15], [2.2, 9.6, 0.5, 0.8]], 7)
+  botte(C, M, 6.4, 9.2, 0.8, M.scuro); panca(C, M, -2, 8.85, 2.2, 0.8, 0, M.vecchioP); lavagna(C, M, 5.4, 12.9, 0.8, -0.3); fungo(C, M, -6, 9.4, 0.8); alberello(C, M, 5.2, 9, 0.8, 1.3); alberello(C, M, 1.8, 9, 0.8, 1.3); slitta(C, M, -5.6, 8.58, 0.8, 0, true); steccato(C, M, [[7.8, 13.8], [11.4, 11], [11.8, 4]], 0.1); sciPiantati(C, M, -6, 15, 9, 0.38, 23, 0.15); inPiedi(C, [[3.6, 15.4, 2.6, 0.15], [5.2, 15, -1.6, 0.15], [2.2, 9.6, 0.5, 0.8]], 7)
   yield
   // Gasthof Blosegg
   const T = corpo(C, M, {
@@ -405,7 +405,7 @@ function* wasserfaller(M) {
   // la casetta con lo scivolo
   C.entro(15.6, 0, 12, -0.4, () => { for (const a of [-0.8, 0.8]) for (const b of [-0.8, 0.8]) C.scatola(0.12, 2.6, 0.12, M.vecchio, a, 1.3, b); C.scatola(1.8, 0.1, 1.8, M.vecchio, 0, 1.3, 0); parapetto(C, M, [[-0.8, 0.8], [-0.8, -0.8], [0.8, -0.8]], 1.35, { tipo: 'doghe', m: M.miele, alto: 0.7 }); tetto(C, M, { w: 1.7, d: 1.7, y: 2.6, pend: 0.8, sporto: 0.25, sf: 0.25, manto: M.scandole, sp: 0.22, gronda: false, saette: false, travetti: 0, ghiaccio: 0 }); C.quad(M.giallo, [-0.35, 0.15, 3.4], [0.35, 0.15, 3.4], [0.35, 1.35, 0.9], [-0.35, 1.35, 0.9]); for (const l of [-0.38, 0.38]) C.asta([l, 1.45, 0.9], [l, 0.25, 3.4], 0.05, 0.22, M.giallo) })
   yield
-  panca(C, M, 7, 5, 2.4, 0.57, -0.06, M.vecchioP); fungo(C, M, 4, 14); botte(C, M, 11.3, 9.2); lavagna(C, M, 0.9, 15.9, 0.57, 0.2); slitta(C, M, 9.6, 4.9, 0.57, -0.06, true); steccato(C, M, [[13.6, 17], [18.4, 16.4], [20.4, 9]], 0.05); rastrelliera(C, M, 8.5, 17.9, 5, 8); sciPiantati(C, M, -2.6, 17.7, 8, 0.4, 9, 0.1); inPiedi(C, [[3, 18.2, 2.8, 0.1], [4.4, 18.6, -2.2, 0.1], [-4.4, 21, -1.4, 0.1]], 6); bandiera(C, M, 12.6, 17.4, 7.5)
+  panca(C, M, 7, 5, 2.4, 0.57, -0.06, M.vecchioP); fungo(C, M, 4, 14); botte(C, M, 11.3, 9.2); lavagna(C, M, 0.9, 15.9, 0.57, 0.2); slitta(C, M, 9.6, 4.9, 0.203, -0.06, true, [-0.015, -0.008]); steccato(C, M, [[13.6, 17], [18.4, 16.4], [20.4, 9]], 0.05); rastrelliera(C, M, 8.5, 17.9, 5, 8); sciPiantati(C, M, -2.6, 17.7, 8, 0.4, 9, 0.1); inPiedi(C, [[3, 18.2, 2.8, 0.1], [4.4, 18.6, -2.2, 0.1], [-4.4, 21, -1.4, 0.1]], 6); bandiera(C, M, 12.6, 17.4, 7.5)
   yield
   C.sentiero([[3, 17.4], [0, 21], [-4.6, 19.8]], 1.9)
   return C.chiudi()
@@ -454,7 +454,7 @@ function* panorama(M) {
     for (const l of [-1, 1]) for (let z = -5.3; z < 6.25; z += 0.55) C.asta([l * 0.04, 4.71, z], [l * 4.98, 3.13, z], 0.05, 0.05, lam) // le coste della lamiera
     C.entro(0, 0, 4.8, 0, () => frontePanorama(C, M, ao))
     // il portico: pali, tavole con la carta e il listino
-    for (const z of [-4.7, -1.6, 1.6, 4.7]) C.scatola(0.16, 3, 0.16, ao, -4.2, 1.6, z); C.asta([-4.2, 3.05, -4.8], [-4.2, 3.05, 4.8], 0.16, 0.18, ao); C.scatola(2.8, 0.2, 9.6, M.vecchioP, -3, 0.45, 0); C.entro(0, 0, 4.8, 0, () => panca(C, M, -3, 0.4, 1.8, 0.12, 0, M.mieleP)); slitta(C, M, 3.7, 5.2, 0.05, 0, true); lavagna(C, M, 3.6, 6.4, 0.05, 0.4); C.impronta(-3, 0, 2.6, 9.6)
+    for (const z of [-4.7, -1.6, 1.6, 4.7]) C.scatola(0.16, 3, 0.16, ao, -4.2, 1.6, z); C.asta([-4.2, 3.05, -4.8], [-4.2, 3.05, 4.8], 0.16, 0.18, ao); C.scatola(2.8, 0.2, 9.6, M.vecchioP, -3, 0.45, 0); C.entro(0, 0, 4.8, 0, () => panca(C, M, -3, 0.4, 1.8, 0.12, 0, M.mieleP)); slitta(C, M, 3.7, 5.2, 0.1714, 0, true, [-0.03312, 0.0108]); lavagna(C, M, 3.6, 6.4, 0.05, 0.4); C.impronta(-3, 0, 2.6, 9.6)
     C.entro(-1.68, 0, -3.25, -PI / 2, () => { bacheca(C, M, ao) })
     C.tondo([4.9, 0.3, -3], [4.9, 1.9, -3], 0.62, M.azzurro, 16); C.metti(new THREE.SphereGeometry(0.62, 14, 6, 0, 7, 0, 1.5).scale(1, 0.4, 1), M.neve, 4.9, 1.88, -3)
     tavoli(C, M, [[-1.8, 7.4], [1.6, 7.4], [4.6, 7.2, 0.1]], { tipo: 'birra', y: 0.12, gente: 0.45, seme: 9 })
@@ -544,7 +544,7 @@ function* enzian(M) {
       C.scatola(0.62, 0.42, 0.42, M.vecchio, x, 0.78, 0.5)
       rami(C, M, x - 0.36, x + 0.36, 1.05, 0.5)
     }
-    slitta(C, M, 3.6, 0.1, 0.57, 0, true)
+    slitta(C, M, 3.6, 0.3, 0.57, 0, true)
   })
   yield
   C.entro(-7.9, 0, -5, -PI / 2, () => {

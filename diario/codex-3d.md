@@ -815,11 +815,11 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | massi | masso | [massi.js](../src/massi.js) · [natura-massi.js](../src/natura-massi.js) | 6 | 8 | [Appoggio più largo, strati leggibili e crosta in sommità. Controllare le spaccature.](../prove/fogli/codex-natura-massi.jpg) |
 | neve-rami | neve | [neve-rami.js](../src/neve-rami.js) | — | — | — |
 | paramassi | barriera | [paramassi.js](../src/paramassi.js) | — | — | — |
-| paramassi | guardrail | [paramassi.js](../src/paramassi.js) | — | — | — |
+| paramassi | guardrail | [paramassi.js](../src/paramassi.js) · [lama-stradale.js](../src/lama-stradale.js) · [bordi.js](../src/bordi.js) | — | — | — |
 | acqua | ruscello | [acqua.js](../src/acqua.js) | — | — | — |
 | acqua | lago | [acqua.js](../src/acqua.js) | — | — | — |
-| acqua | Pali della recinzione sul lago | [acqua.js](../src/acqua.js) | — | — | — |
-| acqua | Fili della recinzione sul lago | [acqua.js](../src/acqua.js) | — | — | — |
+| acqua | Pali della recinzione sul lago | [acqua.js](../src/acqua.js) · [argine.js](../src/argine.js) | — | — | — |
+| acqua | Fili della recinzione sul lago | [acqua.js](../src/acqua.js) · [argine.js](../src/argine.js) | — | — | — |
 | cielo | volta | [cielo.js](../src/cielo.js) | — | — | — |
 | orizzonte | montagne | [orizzonte.js](../src/orizzonte.js) · [orizzonte.dat](../public/racines/orizzonte.dat) | — | — | — |
 | suolo | neve | [suolo.js](../src/suolo.js) | — | — | — |
@@ -1219,12 +1219,12 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | percorsi-porte | portale | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
 | percorsi-porte | medaglione | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
 | percorsi-porte | uscita | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
-| percorsi-porte | baule | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
+| percorsi-porte | baule | [percorsi-porte.js](../src/percorsi-porte.js) · [baule.js](../src/baule.js) · [monete.js](../src/monete.js) | — | — | — |
 | percorsi-porte | traccia | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
-| percorsi-porte | Monete ferme nel baule | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
-| percorsi-porte | Premio in volo dal baule | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
+| percorsi-porte | Monete ferme nel baule | [percorsi-porte.js](../src/percorsi-porte.js) · [baule.js](../src/baule.js) · [monete.js](../src/monete.js) | — | — | — |
+| percorsi-porte | Premio in volo dal baule | [percorsi-porte.js](../src/percorsi-porte.js) · [baule.js](../src/baule.js) · [monete.js](../src/monete.js) | — | — | — |
 | bosco-segreto | gnomo | [bosco-segreto.js](../src/bosco-segreto.js) | — | — | — |
-| bosco-segreto | casetta | [bosco-segreto.js](../src/bosco-segreto.js) | — | — | — |
+| bosco-segreto | casetta | [bosco-segreto.js](../src/bosco-segreto.js) · [casette-gnomi.js](../src/casette-gnomi.js) | — | — | — |
 | bosco-segreto | civetta | [bosco-segreto.js](../src/bosco-segreto.js) | — | — | — |
 | bosco-segreto | dosso | [bosco-segreto.js](../src/bosco-segreto.js) | — | — | — |
 | bosco-segreto | troncoCaduto | [bosco-segreto.js](../src/bosco-segreto.js) | — | — | — |
