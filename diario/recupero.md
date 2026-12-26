@@ -57,7 +57,7 @@ A persone: in `corpi-pista.js` aggiunte le righe del laccio accanto a quelle del
 ## 4. Unione con main (26/12, sera)
 Unito `origin/main` (`ee3a374`). Lì quattro prove degli appoggi non passavano già più; ora passano, con questi ritocchi:
 
-- `appoggi-pista`: il limite che non fa stendere di schianto gomiti e ginocchia (`a05c85a`) valeva anche per le gambe in pista, e nelle pose a gamba tesa la suola restava 1,1 mm sopra lo sci. Ora vale per le braccia e, come prima, per le gambe di chi balla.
+- `appoggi-pista`: il limite che non fa stendere di schianto gomiti e ginocchia (`a05c85a`) valeva anche per le gambe in pista, e nelle pose a gamba tesa la suola restava 1,1 mm sopra lo sci. Ora vale per le braccia e, come prima, per le gambe di chi è a piedi (cammina o balla).
 - `divisa`: il cinturone di media distanza era tagliato sulla giacca da vicino, che dopo la stiratura (`2f84143`) è più stretta di quella che porta. Ora prende la misura dalla sua. Il microfono sulla spalla è spostato di mezzo millimetro, per tornare sotto il guanto.
 - `scarpe-gente`: con la stiratura il filo dell'orlo ondeggia fra 112 e 115 mm; la misura di riposo passa da 112 a 116 mm, dove c'è stoffa tutt'intorno.
 - `pattini`: `urti.js` ora lancia tutti e due gli sci, la prova ne aspettava ancora uno addosso. Prova aggiornata, e in `corpi-pista.js` spariscono tutti e due anche lì: prima uno restava allo scarpone.
