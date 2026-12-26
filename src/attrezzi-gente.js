@@ -5,6 +5,7 @@
 //   scarponi('s-brace') / scarponi('m-duna')        → un paio di scarponi in piedi
 //   sceltaGente(n)                                  → che cosa usa la persona numero n (sempre uguale)
 //   posati([{ id, m, livello }])                    → tanti attrezzi fermi in una maglia sola (rastrelliere)
+import { registraGente } from './registro-gente.js'
 import * as THREE from 'three'
 import { COSA, taglio, unite } from './attrezzi-forme.js'
 import { SCI, TAVOLE, foglioAttrezzo, formaSci, formaTavola } from './attrezzi-grafiche.js'
@@ -121,8 +122,10 @@ function cuci(ff, id, colori) {
   const g = new THREE.BufferGeometry(); for (const [n, a, k] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3], ['strato', T, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); g.setIndex(I); return g
 }
 /** La geometria piena (attacchi.js) coi punti del foglio comune: gira la punta verso +z e, se si vuole, cambia i colori. */
-function piena(id, livello, colori) {
-  const D = (eTavola(id) ? TAVOLE : SCI)[id], g = geometriaAttrezzo(id, livello), c = cella(id), U = g.attributes.uv, T = g.attributes.strato, C = g.attributes.color; g.morphAttributes = {}
+function piena(id, livello, colori, registro) {
+  const D = (eTavola(id) ? TAVOLE : SCI)[id], g = geometriaAttrezzo(id, livello), c = cella(id), U = g.attributes.uv, T = g.attributes.strato, C = g.attributes.color
+  if (registro) registraGente(g, registro)
+  g.morphAttributes = {}
   const cambi = ['fianco', 'c1', 'c2'].filter((k) => colori[k] !== D[k]).map((k) => [new THREE.Color(D[k]), new THREE.Color(colori[k])])
   for (let i = 0; i < U.count; i++) {
     const k = T.getX(i); if (k === COSA.grafica || k === COSA.soletta) { const s = k === COSA.soletta, [x, y] = suFoglio(c, U.getY(i), s ? (U.getX(i) - 0.5) * 2 : U.getX(i) * 2, s); U.setXY(i, x / FOGLIO[0], 1 - y / FOGLIO[1]) }
@@ -135,11 +138,18 @@ const LIVELLI = { compatto: -2, vicino: -1, medio: 0, lontano: 1, puntino: 2 }
 export function geometriaGente(id, livello = 'medio', colori = {}, calzato = false) {
   // Gli attrezzi portati conservano l'assetto da trasporto. Quando sono ai piedi,
   // spoiler alzato e attacchi aperti verso le punte anche cambiando distanza.
-  const indosso = calzato && (eTavola(id) || livello === 'medio')
-  const t = eTavola(id), D = (t ? TAVOLE : SCI)[id] ?? SCI.cresta, K = { fianco: D.fianco, c1: D.c1, c2: D.c2, ...colori }, k = `${id},${livello},${K.fianco},${K.c1},${K.c2},${+indosso}`; if (FATTE.has(k)) return FATTE.get(k)
+  const indosso = calzato && (eTavola(id) || livello === 'medio' || livello === 'vicino')
+  const t = eTavola(id), D = (t ? TAVOLE : SCI)[id] ?? SCI.cresta, K = { fianco: D.fianco, c1: D.c1, c2: D.c2, ...colori }, base = `${id},${livello},${K.fianco},${K.c1},${K.c2},`, k = base + Number(indosso); if (FATTE.has(k)) return FATTE.get(k)
   const F = t ? formaTavola(id) : formaSci(id), l = LIVELLI[livello] ?? 0
-  let g; if (l < 0) { g = piena(id, -l, K); if (t) g = unite([pulita(g), ...[1, -1].map((s) => { const a = attaccoTavola(s, -l, K.c1, K.c2, F.alto < .01, pianoSuola(id) - F.alto * 1.03); a.morphAttributes = {}; return pulita(a.rotateY(indosso ? angoloPiede(s) - Math.PI : -Math.PI / 2 + s * 0.2).translate(0, F.alto * 1.03, s * PIEDI_TAVOLA)) })]) }
+  let g; if (l < 0) { g = piena(id, -l, K, !t && indosso && F.attacco); if (t) g = unite([pulita(g), ...[1, -1].map((s) => { const a = attaccoTavola(s, -l, K.c1, K.c2, F.alto < .01, pianoSuola(id) - F.alto * 1.03); a.morphAttributes = {}; return pulita(a.rotateY(indosso ? angoloPiede(s) - Math.PI : -Math.PI / 2 + s * 0.2).translate(0, F.alto * 1.03, s * PIEDI_TAVOLA)) })]) }
   else g = cuci([...facce(F, l, t), ...(t ? [1, -1].flatMap((s) => attaccoMorbido(F, l, s * PIEDI_TAVOLA, angoloPiede(s), indosso ? pianoSuola(id) : undefined, !indosso)) : attacco(F, l, indosso ? pianoSuola(id) : undefined, indosso))], id, K)
+  // Quando lo stesso sci compare a terra e calzato, soltanto posizione
+  // e normale cambiano. Indice, disegno e materiali condividono i buffer.
+  const gemello = !t && livello === 'vicino' && FATTE.get(base + Number(!indosso))
+  if (gemello) {
+    g.setIndex(gemello.index)
+    for (const nome of ['uv', 'color', 'strato']) g.setAttribute(nome, gemello.attributes[nome])
+  }
   g.computeBoundingSphere(); FATTE.set(k, g); return g
 }
 /** Solo gli attributi che servono, con l'indice. */
