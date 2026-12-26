@@ -9,18 +9,18 @@ const limita = (x, a, b) => Math.min(b, Math.max(a, x)), fra = (a, b) => a + Mat
  * ampia, corta: larghezza e lunghezza delle curve rispetto al suo livello
  */
 export const CARATTERI = {
-  tranquillo: { liv: 1, v: [5, 7], pronto: 0.4, cede: 3, spazio: 2.1, dietro: 12, sbaglia: 0.04, ampia: 1.15, corta: 1.2, vicino: ['Buona sciata!', 'Oh, piano…'] },
-  prudente: { liv: 0, v: [2.6, 3.8], pronto: 0.35, cede: 1.7, spazio: 3, dietro: 20, sbaglia: 0.1, ampia: 1, corta: 1, vicino: ['Passa, passa!', 'Mamma mia, che spavento!'] },
-  imbranato: { liv: 0, v: [3, 5], pronto: 0.55, cede: 2, spazio: 2, dietro: 10, sbaglia: 0.35, ampia: 1.25, corta: 0.9, vicino: ['Non so frenareee!', 'Attentooo!', 'Scusa, scusa!'] },
-  curioso: { liv: 1, v: [4.6, 6.4], pronto: 0.35, cede: 2.8, spazio: 2.2, dietro: 16, sbaglia: 0.06, ampia: 1.1, corta: 1.1, vicino: ['Ciao!', 'Bella giornata, eh?'] },
-  testardo: { liv: 1, v: [6, 8], pronto: 0.3, cede: 3.4, spazio: 1.3, dietro: 10, sbaglia: 0.05, ampia: 1.3, corta: 1, duro: true, vicino: ['La precedenza è mia!', 'Guarda dove vai!'] },
+  tranquillo: { liv: 1, v: [5, 7], pronto: 0.4, cede: 3.4, spazio: 2.2, dietro: 15, sbaglia: 0.04, ampia: 1.15, corta: 1.2, vicino: ['Buona sciata!', 'Oh, piano…'] },
+  prudente: { liv: 0, v: [2.6, 3.8], pronto: 0.35, cede: 2.3, spazio: 2.6, dietro: 22, sbaglia: 0.06, ampia: 1, corta: 1, vicino: ['Passa, passa!', 'Mamma mia, che spavento!'] },
+  imbranato: { liv: 0, v: [3, 5], pronto: 0.55, cede: 2, spazio: 2, dietro: 10, sbaglia: 0.6, ampia: 1.25, corta: 0.9, vicino: ['Non so frenareee!', 'Attentooo!', 'Scusa, scusa!'] },
+  curioso: { liv: 1, v: [4.6, 6.4], pronto: 0.35, cede: 3.4, spazio: 2.2, dietro: 17, sbaglia: 0.06, ampia: 1.1, corta: 1.1, vicino: ['Ciao!', 'Bella giornata, eh?'] },
+  testardo: { liv: 1, v: [6, 8], pronto: 0.3, cede: 4, spazio: 1.8, dietro: 10, sbaglia: 0.05, ampia: 1.3, corta: 1, duro: true, vicino: ['La precedenza è mia!', 'Guarda dove vai!'] },
   esperto: { liv: 2, v: [8.6, 11], pronto: 0.16, cede: 5, spazio: 2.4, dietro: 22, sbaglia: 0, ampia: 1, corta: 1, vicino: ['Tutto sotto controllo', 'Occhio alla linea!'] },
   garista: { liv: 2, v: [9.5, 12], pronto: 0.18, cede: 5, spazio: 1.7, dietro: 18, sbaglia: 0, ampia: 0.85, corta: 1.05, gara: true, vicino: ['Tutto qui?', 'Prendimi!'] },
   velocista: { liv: 2, v: [12.5, 16], pronto: 0.14, cede: 5.5, spazio: 2, dietro: 14, sbaglia: 0.02, ampia: 0.6, corta: 1.7, vicino: ['Pistaaa!', 'Permesso!'] },
   giocoliere: { liv: 2, v: [8, 10.5], pronto: 0.2, cede: 4.6, spazio: 1.9, dietro: 16, sbaglia: 0.04, ampia: 1.15, corta: 0.85, salta: true, vicino: ['Uh-uuuh!', 'Guarda questo!'] },
-  bimbo: { liv: 0, v: [2.8, 4.4], pronto: 0.4, cede: 2, spazio: 2.4, dietro: 12, sbaglia: 0.12, ampia: 1, corta: 0.9, vicino: ['Ciaooo!', 'Guarda come vado!'] },
+  bimbo: { liv: 0, v: [2.8, 4.4], pronto: 0.3, cede: 2.6, spazio: 2.4, dietro: 20, sbaglia: 0.05, ampia: 1, corta: 0.9, vicino: ['Ciaooo!', 'Guarda come vado!'] },
 }
-const GIRO = ['tranquillo', 'velocista', 'imbranato', 'esperto', 'curioso', 'giocoliere', 'prudente', 'garista', 'testardo', 'tranquillo']
+const GIRO = ['tranquillo', 'velocista', 'imbranato', 'esperto', 'curioso', 'giocoliere', 'prudente', 'garista', 'tranquillo', 'testardo']
 const DIETRO = ['Sinistra!', 'Destra!'], AIUTO = ['Tutto bene?', 'Ti sei fatto male?', 'Serve una mano?'], SUPERA = ['Ciao ciao!', 'Ci vediamo giù!'], CADE = ['Ops…', 'Tutto a posto!', 'Le punte, sempre le punte!', 'Non mi ha visto nessuno']
 
 /** Il carattere di una persona non cambia mai: è legato al suo numero. n.indole lo impone (missioni, prove). */
@@ -33,12 +33,30 @@ export class Cervello {
   /** Chi comincia una discesa: testa sgombra. */
   sveglia(n) {
     n.tipo = carattereDi(n); n.C = CARATTERI[n.tipo]
-    Object.assign(n, { vs: 0, as: 0, lato_: 0, tieni: 0, visto_: 0, calma: 0, inseguo: 0, davanti: null, aiuta: 0, salto: null, alto: 0, gira: 0, sguardo: 0, gesto: null, trucco: fra(3, 12), inciampa: fra(18, 60), sbilancia: 0, spinta: 0, resto: 0, daYaw: null, chiesto: false, eri: 0, molla: 0 })
+    Object.assign(n, { vs: 0, as: 0, lato_: 0, tieni: 0, visto_: 0, calma: 0, inseguo: 0, davanti: null, aiuta: 0, piano: null, salto: null, alto: 0, gira: 0, sguardo: 0, gesto: null, trucco: fra(3, 12), inciampa: fra(18, 60), sbilancia: 0, spinta: 0, resto: 0, daYaw: null, chiesto: false, eri: 0, molla: 0 })
   }
   fa(n, nome, dura = 1.4, lato = 1) { if (!n.gesto || n.gesto.t > n.gesto.dura * 0.6) n.gesto = { nome, t: 0, dura, lato } }
   /** Una frase, senza che parlino tutti insieme. */
   parla(n, frase, dist, secondi = 2.2, forte = false) { if (n.parla > 0 || dist > 26 || (!forte && this.voce > 0)) return false; this.voce = forte ? 1.2 : 3.5; this.dice(n, frase, secondi); return true }
   passo(dt) { this.voce = Math.max(0, this.voce - dt) }
+
+  /** Quello che serve per immaginare i prossimi secondi. */
+  io(n, lat, mezza, v, av, fi, va, vl) { const C = n.C; return { n, lat, mezza, v, av, fi, va, vl, cede: C.cede, spinta: C.liv === 2 ? 12 : C.liv ? 8 : 5 } }
+  /** Se vado di lato verso s e porto il passo a `passo`, quanto mi arrivi vicino e fra quanto? Tu puoi tirare dritto o smettere di tagliare: vale il caso peggiore. */
+  immagina(I, s, passo, vs = I.n.vs) {
+    let meno = 1e9, quando = 0, io = 0, u = I.v, w = vs, x = 0; const h = 0.15
+    for (let t = 0; t < 3; t += h) {
+      const la = I.lat + x, l0 = I.fi + I.lat - this.G.lat(I.n, I.n.s + io) - x, a = I.av + I.va * t - io, l1 = l0 + I.vl * t, l2 = l0 + I.vl * Math.min(t, 0.9), q = a * a * 0.8 + Math.min(l1 * l1, l2 * l2); if (q < meno) { meno = q; quando = t }
+      u += (passo - u) * h * (passo < u ? 2.2 : 0.9); io += u * h; const m = Math.min(I.cede, 0.75 * u + 0.3); if (s) w += limita(s * m - w, -I.spinta * h, I.spinta * h) * 0.8; else w *= 0.75; if (Math.abs(la) > I.mezza && w * la > 0) w = 0; x += w * h
+    }
+    return { meno: Math.sqrt(meno), quando }
+  }
+  /** Prova tutte le mosse che sa fare e tiene quella che gli lascia più aria; a parità, la meno faticosa e quella che stava già facendo. */
+  scegli(n, I, spazio) {
+    const C = n.C, v = I.v, passi = C.liv === 2 ? [v, v * 0.55, v * 1.25] : C.liv ? [v, v * 0.4, v * 1.2] : [v, 0.8, v * 1.1]; let piano = null, voto = -1e9
+    for (let i = 0; i < 3; i++) for (let s = -1; s <= 1; s++) { const k = Math.min(this.immagina(I, s, passi[i]).meno, spazio + 1.2) - [0, 0.12, 0.2][i] - (s ? 0.05 : 0) + (n.piano && n.visto_ > C.pronto + 0.1 && n.piano.s === s ? 0.35 : 0); if (k > voto) { voto = k; piano = { s, v: passi[i] } } }
+    return piano
+  }
 
   /**
    * Un istante di pensiero. tx, tz: dove va la pista; lat: dove sta di traverso; d: tu { x, z, v, rotta, a, caduta }; cede: il passo che terrebbe.
@@ -53,21 +71,13 @@ export class Cervello {
     // ───── tu: dove saremo fra poco?
     let guarda = null
     if (dist < 55 && !d.a) {
-      let meno = 1e9, quando = 0, chi = 0
-      for (let t = 0; t < 3; t += 0.2) { const a = av + (va - v) * t, l = fi + lat + vl * Math.min(t, 0.9) - G.lat(n, n.s + v * t), q = a * a * 0.8 + l * l; if (q < meno) { meno = q; quando = t; chi = l } }
-      meno = Math.sqrt(meno); const alle = av < 0, vede = !alle || dist < C.dietro * (tv > 6 ? 1 : 0.6), spazio = C.spazio + 0.05 * Math.abs(va - v)
-      if (meno < spazio && vede && (quando < 2.6 || dist < 5)) {
-        if ((n.visto_ += dt * 1.5) > C.pronto) {
-          if (!n.tieni) { // da che parte: quella dove già c'è più spazio, se la pista basta
-            let s = Math.abs(chi) > 0.35 ? -Math.sign(chi) : lat > 0 ? -1 : 1; if (s * lat > mezza - 0.8) s = -s; if (Math.random() < C.sbaglia) { s = -s; n.sbilancia = 1.1; this.fa(n, 'sbraccia', 1.2) }
-            n.lato_ = s; n.tieni = 1
-          }
-          const urgente = quando < 0.75; vuole = C.duro && alle && !urgente ? 0 : n.lato_ * C.cede * limita((spazio - meno) / 1.2, 0.35, 1)
-          if (n.sbilancia > 0) vuole *= 0.25
-          if (!alle && va < v) cede = Math.min(cede, Math.abs(lat + n.lato_ * 2) > mezza || C.liv < 2 ? Math.max(tv, v * 0.5) : v * 0.85) // ti ho davanti: rallento, o ti giro attorno
-          else if (alle && C.liv === 0) { cede = Math.min(cede, 1.2); plow = 1 } else if (alle && C.liv === 2) cede = Math.max(cede, v * 1.08)
-          if (alle && dist < 14 && C.liv < 2 && !C.duro) this.fa(n, n.lato_ > 0 ? 'indicaS' : 'indicaD', 1.1)
-          if (!alle && v > tv + 3 && quando > 0.5 && dist < 24 && C.liv === 2 && !n.calma) { n.calma = 7; this.parla(n, DIETRO[fi - G.lat(n, n.s) + lat > 0 ? 1 : 0], dist, 1.6, true) } // ti avvisa da che parte passa: la sua destra è la tua
+      const alle = av < 0, vede = av > -0.9 * Math.abs(fi) ? dist < 34 : dist < C.dietro * (tv > 6 ? 1 : 0.6), I = this.io(n, lat, mezza, v, av, fi, va, vl), ora = this.immagina(I, 0, v, n.vs), spazio = C.spazio + 0.05 * Math.abs(va - v)
+      if (ora.meno < spazio && vede && (ora.quando < 2.8 || dist < 5)) {
+        if ((n.visto_ += dt * 1.5) > C.pronto && !(C.duro && alle && ora.quando > 1.25)) { // il testardo aspetta l'ultimo momento
+          if (!n.tieni) { n.piano = this.scegli(n, I, spazio); n.tieni = 0.5; if (Math.random() < C.sbaglia * 0.5) { n.piano = { ...n.piano, s: -n.piano.s }; n.tieni = 0.9; n.sbilancia = 1; this.fa(n, 'sbraccia', 1.2) } }
+          n.lato_ = n.piano.s; vuole = n.piano.s * C.cede * (n.sbilancia > 0 ? 0.6 : 1); cede = n.piano.v; if (C.liv === 0 && cede < v - 0.5) plow = 1
+          if (alle && dist < 14 && C.liv < 2 && !C.duro && n.piano.s) this.fa(n, n.lato_ > 0 ? 'indicaS' : 'indicaD', 1.1)
+          if (!alle && v > tv + 3 && ora.quando > 0.5 && dist < 24 && C.liv === 2 && !n.calma) { n.calma = 7; this.parla(n, DIETRO[fi - G.lat(n, n.s) + lat > 0 ? 1 : 0], dist, 1.6, true) } // ti avvisa da che parte passa: la sua destra è la tua
         }
         guarda = 1
       }
@@ -77,7 +87,7 @@ export class Cervello {
       }
       if (dist < 13 && !n.calma && n.tipo === 'curioso' && av > -4) { n.calma = 12; this.fa(n, 'saluta', 2); this.parla(n, C.vicino[0], dist) }
       // chi ama le gare: se lo superi si mette a inseguirti; quando ti ripassa saluta
-      if (C.gara) { const prima = n.eri; n.eri = av > 1 ? 1 : av < -1 ? -1 : prima; if (prima === -1 && n.eri === 1 && tv > 4) { n.inseguo = 9; this.fa(n, 'pollice', 1.2); this.parla(n, C.vicino[1], dist) } else if (prima === 1 && n.eri === -1 && n.inseguo) { n.inseguo = 0; this.fa(n, 'saluta', 1.8); this.parla(n, uno(SUPERA), dist) } if (n.inseguo) cede = Math.max(cede, limita(tv + 1.8, C.v[0], 17)) }
+      if (C.gara) { const prima = n.eri; n.eri = av > 1 ? 1 : av < -1 ? -1 : prima; if (prima === -1 && n.eri === 1 && tv > 4) { n.inseguo = 9; this.fa(n, 'pollice', 1.2); this.parla(n, C.vicino[1], dist) } else if (prima === 1 && n.eri === -1 && n.inseguo) { n.inseguo = 0; this.fa(n, 'saluta', 1.8); this.parla(n, uno(SUPERA), dist) } if (n.inseguo && vuole === null) cede = Math.max(cede, limita(tv + 1.8, C.v[0], 17)) }
       // sei a terra poco più avanti: chi ha cuore si ferma accanto e chiede
       if (d.caduta && av > 0 && av < 26 && !C.duro && C.liv > 0 && !n.calma && !G.lista.some((o) => o !== n && o.aiuta > 0)) n.aiuta = 7
       if (n.aiuta > 0) {
@@ -109,7 +119,7 @@ export class Cervello {
     if (n.tipo === 'imbranato' && n.stato === 'scia' && !n.aiuta && dist < 60 && (n.inciampa -= dt) < 0) { if (!n.sbilancia) { n.sbilancia = 1.3; this.fa(n, 'sbraccia', 1.4) } if (n.inciampa < -1.2) { n.inciampa = fra(25, 70); return this.cade(n, tx, tz, dist) } }
     n.spinta = C.liv === 2 && v < n.v * 0.75 && cede > v + 1 ? Math.min(1, n.spinta + dt * 2) : Math.max(0, n.spinta - dt * 2) // prende velocità spingendo
     // ───── di lato ci si va con lo slancio di un corpo, non a scatti
-    const meta = vuole ?? limita(-n.scarto * 0.7, -1.4, 1.4), spinta = C.liv === 2 ? 12 : C.liv ? 8 : 5; let as = limita((meta - n.vs) * 4, -spinta, spinta)
+    const meta = vuole ?? (dist < 14 && !d.a && tv > 2 ? 0 : limita(-n.scarto * 0.7, -1.4, 1.4)), spinta = C.liv === 2 ? 12 : C.liv ? 8 : 5; let as = limita((meta - n.vs) * 4, -spinta, spinta)
     if (Math.abs(lat) > mezza && as * lat > 0) as = 0; n.as += (as - n.as) * Math.min(1, dt * 9); n.vs += n.as * dt; if (Math.abs(lat) > mezza && n.vs * lat > 0) n.vs *= 1 - Math.min(1, dt * 6)
     n.vs = limita(n.vs, -0.75 * v - 0.3, 0.75 * v + 0.3); n.scarto += n.vs * dt; if (Math.abs(lat) > mezza) n.scarto -= Math.sign(lat) * Math.min(1.5, Math.abs(lat) - mezza) * dt * 4 // la pista finisce qui
     // lo sguardo: prima gli occhi e la testa, poi il corpo

@@ -34,3 +34,5 @@ A chi cuce capi suoi: `cuciCapo(B, pezzo, nome, scala)` è un generatore; un cap
 - Per tutti: `n.indole = 'velocista'` impone il carattere a uno sciatore; `gente.mente.fa(n, 'saluta')` gli fa fare un gesto (saluta, indicaS, indicaD, alt, pollice, pugno, esulta, sbraccia, afferra); `d.caduta` va passato a `gente.passo` (già fatto in `avventura.js`).
 - Prove: `node prove/schiva.mjs` (gli vai addosso), `node prove/sciatori.mjs` (pista affollata), `node prove/stili.mjs` (foto).
 - A neve: in `gente-pista.js`, quando chiami `scie().segna`, metti `aria: !n.g.visible || n.alto > 0` (ora qualcuno salta). Chi cade da solo passa da `Cervello.cade`: se vuoi le tue cadute diverse anche lì, aggiungi `n.cade = this.G.comeCade(...)`.
+
+**Tagli di traverso** (26/12, finito). In `src/cervello.js` ognuno ora prova a mente nove mosse (lato × frenare, tirare dritto, accelerare) e tiene quella che gli lascia più aria (`immagina`, `scegli`); vede anche chi arriva di fianco. `prove/schiva.mjs` prova tutti e dieci i caratteri in cinque modi. Il testardo ora c'è sempre nel giro normale.
