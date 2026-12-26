@@ -67,7 +67,9 @@ export function afferraSci(c, i, q, u, B, guanti) {
   // faccia esterna. Poi scorre 34 mm verso lo spigolo per dividerli.
   const fascia = fase(u,.55,.72)
   const poggia = i ? 1-fase(u,.01,.17) : 0
-  const bordo = -lato * (.037 + c.k*((guanti ? .024 : .019)-.005*fascia-.034*poggia))
+  // Al primo contatto con lo sci piatto la mano si serra sul fianco.
+  const chiudi = (guanti ? .0065 : .0038)*fase(u,.675,.76)
+  const bordo = -lato * (.037 + c.k*((guanti ? .024 : .019)-.005*fascia-.034*poggia-chiudi))
   const alto = c.k*((guanti ? .007 : .003)-.009*fascia+.014*poggia)-.01
   q.asse = bordo*cos(q.rollio)-alto*sin(q.rollio)
   q.alto = bordo*sin(q.rollio)+alto*cos(q.rollio)
