@@ -143,7 +143,7 @@ export class Scena {
     this.ap = mondo; this.scenaAp = mondo.scena; const sole = this.soleAp = mondo.volta.material.uniforms?.uSole?.value ?? V(-0.56, 0.47, 0.68).normalize()
     this.fxAp = new Effetti(mondo.scena, mondo, sole); this.fxAp.corpo = this.tu; mondo.spruzzi = this.fxAp.sp; mondo.scie = new Scie(mondo.scena, mondo, sole); // la scia degli altri: src/scie.js
     this.trAp = this.fxAp.tr // main.js alza la matita da qui
-    this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo, LIVELLI.ultra.fiocchi)
+    this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo, LIVELLI.ultra.fiocchi, (x, z) => this.fxAp.tr.quota(x, z))
   }
 
   /** Racines aperta: un'altra scena, con il suo cielo; lo sciatore ci si trasferisce. */

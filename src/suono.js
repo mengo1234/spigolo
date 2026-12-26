@@ -1,3 +1,4 @@
+import { VENTO } from './vento.js'
 // Vento, sci sulla neve e segnali, generati al volo: nessun file.
 // La neve ha quattro voci: il fruscio di chi scivola, il sibilo della lamina che incide, il gracchiare di chi
 // derapa o frena, il tonfo ovattato della neve fresca. Il vento sale con la velocità e va a raffiche.
@@ -35,7 +36,7 @@ export class Suono {
     const t = this.c.currentTime, q = Math.min(1, v / 18), su = d?.aria ? 0 : 1, fr = d?.fresca ?? 0, gratta = Math.max(sbando, Math.abs(d?.derapata ?? 0), 0.4 * (d?.spazza ?? 0))
     const e = Math.min(1, Math.abs(spigolo) / 55), inciso = e * e * (3 - 2 * e) * (1 - gratta), mosso = Math.min(1, v / 7)
     const raffica = 1 + 0.22 * Math.sin(t * 0.9) * Math.sin(t * 0.37 + 2) + 0.12 * Math.sin(t * 2.7), vai = (p, x, k) => p.setTargetAtTime(x, t, k)
-    vai(this.vento.g.gain, (0.015 + q * q * 0.17) * raffica * (su ? 1 : 1.25), 0.15); vai(this.vento.k.frequency, (260 + q * 900) * raffica, 0.2)
+    vai(this.vento.g.gain, (0.015 + q * q * 0.17) * raffica * (su ? 1 : 1.25) + 0.012 * VENTO.brezza + 0.075 * VENTO.qui, 0.15); vai(this.vento.k.frequency, (260 + q * 900) * raffica, 0.2)
     vai(this.fischio.g.gain, q * q * q * 0.045 * raffica, 0.25); vai(this.fischio.k.frequency, 620 + 620 * q * raffica, 0.3)
     vai(this.neve.g.gain, su * q * (0.035 + 0.02 * e) * (1 - 0.75 * fr), 0.05); vai(this.neve.k.frequency, 1100 + 1500 * q, 0.1)
     vai(this.lama.g.gain, su * inciso * mosso * (0.05 + 0.2 * q) * (1 - 0.7 * fr), 0.05); vai(this.lama.k.frequency, 1500 + 1300 * e + 700 * q, 0.07)

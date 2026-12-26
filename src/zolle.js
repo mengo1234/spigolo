@@ -24,7 +24,7 @@ export function pezzo(seme = 1, fine = 3) {
 }
 /** La neve delle zolle: bianca al sole, azzurra sotto, granulosa da vicino e sbriciolata sul bordo; di notte buia come il resto. */
 export function materiaZolle() {
-  const m = new THREE.MeshStandardMaterial({ color: 0xf3f7fd, roughness: 1, metalness: 0, envMapIntensity: 1, emissive: 0x2c4468, emissiveIntensity: 0.28 })
+  const m = new THREE.MeshStandardMaterial({ color: 0xf3f7fd, roughness: 1, metalness: 0, envMapIntensity: 1, emissive: 0x2c4468, emissiveIntensity: 0.42 })
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGrana; varying mat3 vGiro;').replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
