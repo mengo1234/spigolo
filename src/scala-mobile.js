@@ -2,7 +2,7 @@
 import * as T from 'three'
 
 export const RAMPE = [-5.95,-4.25], Z0 = 8.14, PEDATA = .335, N = 36
-export const Z1 = Z0-N*PEDATA, PIANO = .055, H = 6.2, LATO = .55
+export const Z1 = Z0-N*PEDATA, PIANO = .24, H = 6.2, LATO = .55
 const DY = (H-PIANO)/(N-6), HZ = .5/Math.hypot(DY,PEDATA)
 export const zScala = k => Z0-k*PEDATA
 

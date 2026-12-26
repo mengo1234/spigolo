@@ -33,7 +33,7 @@ export const mezzo = async (scena, nome = 'motoslitta', y = 0) => { const { mode
 export const seggiola = async (scena, nome = 'Enzian', posti = 6, su = 0) => {
   const V = await import('../src/veicoli.js'), s = V.seggiola(+posti, nome), m = V.materialiVeicoli(), g = new THREE.Group(), T = (geo, mat) => { const o = new THREE.Mesh(geo, mat); g.add(o); return o }, morsa = s.semplice ? V.morsaFissa() : V.morsa()
   morsa.setAttribute('apre', new THREE.BufferAttribute(new Float32Array(morsa.attributes.position.count), 1)); T(morsa, m.morsa); T(s.telaio, m.ferro); T(s.sedili, m.sedile); const b = T(s.barra, m.ferro); b.matrixAutoUpdate = false; V.barraMossa(b.matrix, +su); s.numero.setAttribute('cella', new THREE.BufferAttribute(new Float32Array(s.numero.attributes.position.count).fill(6), 1)); T(s.numero, m.numeri)
-  if (s.vetro) { const A = new THREE.Matrix4(), cu = [T(s.bordo, m.sedile), T(s.vetro, m.cupola(s.stile))]; const { cupolaMondo } = await import('../src/impianti.js'); for (const c of cu) { c.matrixAutoUpdate = false; cupolaMondo(c.matrix, new THREE.Matrix4(), A, +su) } cu[1].renderOrder = 3 }
+  if (s.vetro) { const A = new THREE.Matrix4(), cu = [T(s.bordo, m.scocca), T(s.vetro, m.cupola(s.stile))]; const { cupolaMondo } = await import('../src/impianti.js'); for (const c of cu) { c.matrixAutoUpdate = false; cupolaMondo(c.matrix, new THREE.Matrix4(), A, +su) } cu[1].renderOrder = 3 }
   sta(scena, g, 0, 4, 0); if (s.vetro) g.children.at(-1).castShadow = false
 }
 export const cabina = async (scena) => {
@@ -43,7 +43,7 @@ export const cabina = async (scena) => {
 }
 /** Il pilone in piedi, e la sua testa. */
 export const pilone = async (scena, giu = 0) => {
-  const I = await import('../src/impianti.js'), G = I.geometrie(), M = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.55, roughness: 0.45 }), P = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, color: 0xc4421c }), N = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })
+  const I = await import('../src/impianti.js'), G = I.geometrie(), M = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.55, roughness: 0.45 }), P = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62 }), N = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })
   const g = new THREE.Group(); g.add(new THREE.Mesh(G.fusto, M), new THREE.Mesh(G.materasso, P), new THREE.Mesh(G.neve, N)); const t = new THREE.Mesh(+giu ? G.testaGiu : G.testa, M); t.position.y = 12.6; g.add(t); sta(scena, g)
 }
 /** Cose del bosco: abete:0, larice, cembro, alberello, cespuglio, ceppo, caduto, zolla. */

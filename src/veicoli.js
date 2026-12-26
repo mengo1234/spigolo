@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { gruppoDiGente } from './folla.js'
 import { piantato, portata, sceltaGente } from './attrezzi-gente.js'
+import { giogo, orliGiogo, staffa, fianco, poggiapiedi, soffietto, morsettiera, neveSopra, bulloni } from './pezzi-seggiola.js'
 import { unite } from './attrezzi-forme.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -131,6 +132,11 @@ const ACCIAIO = 0xb4bcc3, SCURO = 0x14171b, GIALLO_M = 0xe0b01c
 function molla(x, y0, y1, z, R, r, giri) { const P = [], n = giri * 9; for (let i = 0; i <= n; i++) { const a = i / 9 * 2 * PI; P.push(new THREE.Vector3(x + Math.cos(a) * R, y0 + (y1 - y0) * Math.min(1, Math.max(0, (i - 5) / (n - 10))), z + Math.sin(a) * R)) } return anelli(P, r, 5) }
 /** Perno della leva, quanto ruota quando la rotaia la preme, e dove appoggiano le molle. */
 const LEVA = { x: 0.085, y: 0.035, giro: 0.3, molla: [0.055, 0.2] }
+/** Un rullo di poliammide: battistrada chiaro bombato e sporco di grasso agli orli, mozzo incassato, cuscinetto e anello di fermo. Asse y. */
+function rullo(R, l) {
+  const G = 0x2a2f35, B = 0xd9dde0, S = 0x9aa1a6, h = l / 2, P = [[0, h + 0.008, ACCIAIO], [R * 0.2, h + 0.008, ACCIAIO], [R * 0.24, h + 0.002, ACCIAIO], [R * 0.25, h - 0.008, G], [R * 0.42, h - 0.008, G], [R * 0.44, h - 0.004, SCURO], [R * 0.56, h - 0.004, SCURO], [R * 0.60, h, S], [R * 0.88, h, S], [R * 0.97, h - 0.004, S], [R, h - 0.010, B], [R * 1.012, 0, B]]
+  const Q = [...P, ...P.slice(0, -1).reverse().map(([r, y, c]) => [r, -y, c])], n = fine() ? 24 : 12; return griglia(n, Q.length - 1, (i, j) => { const a = i / n * 2 * PI, [r, y, c] = Q[j]; return [Math.cos(a) * r, y, Math.sin(a) * r, c] })
+}
 /** La morsa ad ammorsamento automatico: ganascia fissa sotto e di fianco alla fune, ganascia mobile sopra, tutt'uno con la leva; due molle la tengono chiusa.
  *  In stazione una rotaia preme il rullo della leva: le molle si schiacciano e la bocca si apre («apre», per istanza). Sopra, la piastra su cui spingono le gomme. */
 export function morsa() {
@@ -140,14 +146,19 @@ export function morsa() {
   for (const z of [-0.105, 0.105]) fermi.push([est([[0.07, -0.05], [0.14, -0.1], [0.36, -0.1], [0.38, 0.03], [0.24, 0.12], [0.13, 0.12], [0.06, 0.04]], 0.026, 0.004), GHISA, 0, 0, z])
   fermi.push([cil(0.024, 0.024, 0.27, 10), LISCIO, LEVA.x, LEVA.y, 0, PI / 2]); for (const z of [-0.138, 0.138]) fermi.push([cil(0.036, 0.036, 0.014, 6), ACCIAIO, LEVA.x, LEVA.y, z, PI / 2], [cil(0.02, 0.02, 0.02, 6), 0x5b636a, 0.3, -0.05, z * 0.9, PI / 2], [cil(0.02, 0.02, 0.02, 6), 0x5b636a, 0.2, -0.07, z * 0.9, PI / 2])
   // la piastra di spinta, lucidata dalle gomme, su due montanti
-  fermi.push([est([[-0.29, 0], [0.29, 0], [0.25, 0.022], [-0.25, 0.022]], 0.12, 0.004).rotateY(PI / 2), LISCIO, 0.18, 0.325]); for (const z of [-0.2, 0.2]) fermi.push([est([[0.13, 0], [0.23, 0], [0.21, 0.24], [0.15, 0.24]], 0.03, 0.004), GHISA, 0, 0.085, z], [box(0.1, 0.05, 0.2), GHISA, 0.18, 0.06, z * 0.75])
+  fermi.push([est([[-0.30, -0.032], [-0.292, -0.036], [-0.225, 0], [0.225, 0], [0.292, -0.036], [0.30, -0.032], [0.24, 0.012], [-0.24, 0.012]], 0.12, 0.003).rotateY(PI / 2), LISCIO, 0.18, 0.327]) // i capi piegati in giù, perché le gomme ci salgano sopra
+  for (const s of [-1, 1]) fermi.push([smussata(0.012, 0.022, 0.4, 0.004), GHISA, 0.18 + s * 0.035, 0.318, 0])
+  for (const z of [-0.2, 0.2]) { fermi.push([est([[0.12, 0], [0.24, 0], [0.232, 0.05], [0.207, 0.15], [0.207, 0.235], [0.153, 0.235], [0.153, 0.15], [0.128, 0.05]], 0.018, 0.004), GHISA, 0, 0.085, z], [est([[-0.04, 0], [0.04, 0], [0.012, 0.13], [-0.012, 0.13]], 0.014, 0.003).rotateY(PI / 2), GHISA, 0.18, 0.09, z * 0.93], [smussata(0.09, 0.012, 0.07, 0.003), GHISA, 0.18, 0.318, z], [box(0.1, 0.05, 0.2), GHISA, 0.18, 0.06, z * 0.75])
+    fermi.push(...bulloni([[0.15, 0.085, z * 0.62], [0.21, 0.085, z * 0.62]], 'y', 1, 0.009, 0.01), ...bulloni([[0.36, 0.045, z * 0.5], [0.36, 0.045, z * 1.05]], 'y', 1, 0.009, 0.01)) }
   // i rulli di corsa sui loro assi e il perno del braccio
-  for (const z of [-0.2, 0.2]) fermi.push([cil(0.022, 0.022, 0.2, 8), LISCIO, 0.4, 0.02, z * 0.55, 0, 0, PI / 2], [box(0.05, 0.05, 0.24), GHISA, 0.36, 0.02, z * 0.7], [cil(0.066, 0.066, 0.045, 16), 0xe6eaed, 0.47, 0.02, z, 0, 0, PI / 2], [cil(0.03, 0.03, 0.06, 8), SCURO, 0.47, 0.02, z, 0, 0, PI / 2], [cil(0.018, 0.018, 0.12, 6), LISCIO, 0.42, 0.02, z, 0, 0, PI / 2])
+  for (const z of [-0.2, 0.2]) fermi.push([cil(0.022, 0.022, 0.2, 8), LISCIO, 0.4, 0.02, z * 0.55, 0, 0, PI / 2], [box(0.05, 0.05, 0.24), GHISA, 0.36, 0.02, z * 0.7], [rullo(0.066, 0.046), null, 0.47, 0.02, z, 0, 0, PI / 2], [cil(0.018, 0.018, 0.12, 6), LISCIO, 0.42, 0.02, z, 0, 0, PI / 2])
   fermi.push([cil(0.06, 0.06, 0.16, 14), ACCIAIO, 0.33, -0.02, 0, PI / 2], [cil(0.03, 0.03, 0.2, 6), 0x5b636a, 0.33, -0.02, 0, PI / 2])
   // le lingue: accompagnano la fune, così le ruote dei piloni salgono sulla morsa senza scalino
-  for (const s of [-1, 1]) fermi.push([new THREE.CylinderGeometry(0.0285, 0.037, 0.3, 8, 1), 0x4a525a, 0, 0, s * 0.25, s * PI / 2])
+  for (const s of [-1, 1]) fermi.push([new THREE.LatheGeometry([[0.0245, 0.165], [0.027, 0.155], [0.0305, 0.08], [0.034, 0], [0.0375, -0.1], [0.0375, -0.15]].reverse().map(([a, b]) => new THREE.Vector2(a, b)), fine() ? 16 : 8), 0x4a525a, 0, 0, s * 0.25, s * PI / 2], [tornito(0.041, 0.041, 0.022, 16), GHISA, 0, 0, s * 0.128, PI / 2])
   // ganascia mobile e leva, con la testa che schiaccia le molle e il rullo di comando
-  leva.push([est([[-0.028, 0.03], [-0.012, 0.03], [0.004, 0.0275], [0.022, 0.012], [0.05, 0.02], [0.1, 0.01], [0.13, 0.06], [0.15, 0.17], [0.3, 0.2], [0.3, 0.232], [0.11, 0.232], [0.07, 0.1], [0.02, 0.046], [-0.024, 0.04]], 0.15), 0x838c94], [cil(0.02, 0.02, 0.1, 8), LISCIO, 0.33, 0.216, 0, 0, 0, PI / 2], [cil(0.048, 0.048, 0.04, 14), 0xe9edf0, 0.39, 0.216, 0, 0, 0, PI / 2], [box(0.04, 0.03, 0.1), GIALLO_M, 0.13, 0.247]) // la tacca gialla dice se è chiusa
+  const GL = 0x838c94, FIL = [[-0.028, 0.03], [-0.012, 0.03], [0.004, 0.0275], [0.022, 0.012], [0.05, 0.02], [0.1, 0.01], [0.13, 0.06], [0.15, 0.17], [0.3, 0.2], [0.3, 0.232], [0.125, 0.238], [0.103, 0.222], [0.09, 0.17], [0.07, 0.1], [0.045, 0.064], [0.02, 0.046], [-0.024, 0.04]], ANIMA = [[-0.028, 0.03], [-0.012, 0.03], [0.004, 0.0275], [0.022, 0.012], [0.05, 0.02], [0.1, 0.01], [0.13, 0.06], [0.15, 0.17], [0.3, 0.2], [0.3, 0.218], [0.137, 0.222], [0.122, 0.205], [0.108, 0.16], [0.088, 0.095], [0.06, 0.058], [0.02, 0.040], [-0.024, 0.036]]
+  // la leva è una fusione: due fianchi alti, l'anima più bassa in mezzo e una nervatura
+  leva.push([est(ANIMA, 0.15), GL], ...[-0.066, 0.066].map((z) => [est(FIL, 0.022, 0.004), GL, 0, 0, z]), [est(FIL, 0.012, 0.003), GL, 0, 0, 0], ...bulloni([[0.06, 0.047, 0.034], [0.06, 0.047, -0.034]], 'y', 1, 0.009, 0.012), [cil(0.02, 0.02, 0.1, 8), LISCIO, 0.33, 0.216, 0, 0, 0, PI / 2], [rullo(0.048, 0.04), null, 0.39, 0.216, 0, 0, 0, PI / 2], [box(0.05, 0.014, 0.055), GIALLO_M, 0.17, 0.243, 0.034]) // la tacca gialla dice se è chiusa
   for (const z of [-0.055, 0.055]) { molle.push([molla(0.225, LEVA.molla[0], LEVA.molla[1], z, 0.036, 0.0085, 6), MOLLA]); fermi.push([cil(0.017, 0.017, 0.1, 7), LISCIO, 0.225, 0.09, z], [cil(0.05, 0.05, 0.014, 12), GHISA, 0.225, 0.052, z]); leva.push([cil(0.05, 0.05, 0.012, 12), GHISA, 0.225, 0.197, z]) }
   const dice = (g, tipo) => { const P = g.attributes.position, a = new Float32Array(P.count * 2); for (let i = 0; i < P.count; i++) { a[i * 2] = tipo; a[i * 2 + 1] = tipo === 2 ? Math.min(1, Math.max(0, (P.getY(i) - LEVA.molla[0]) / (LEVA.molla[1] - LEVA.molla[0]))) : 0 } g.setAttribute('leva', new THREE.BufferAttribute(a, 2)); return g }
   return perGrandezza([dice(colorati(fermi), 0), dice(colorati(leva), 1), dice(colorati(molle), 2)])
@@ -169,9 +180,11 @@ function materialeMorsa(ferro) {
 }
 /** Il braccio, dalla morsa al centro del giogo: esce, scende e rientra. */
 const BRACCIO = (y1) => [[0.33, 0.02, 0], [0.38, -0.2, 0], [0.4, -0.52, 0], [0.36, -0.86, 0], [0.2, y1 + 0.24, 0], [0, y1, 0]]
-function braccio(y1, colore, r = 0.05) {
-  return [[tubo(BRACCIO(y1), r, 30, 14), colore], [box(0.13, 0.17, 0.11), ACCIAIO, 0.385, -0.3], [box(0.05, 0.12, 0.2), 0xe4e8ec, 0.46, -0.3], [box(0.12, 0.06, 0.13), SCURO, 0.4, -0.52],
-    [cil(0.045, 0.045, 0.3, 10), SCURO, 0.3, y1 + 0.17], ...[-0.09, -0.03, 0.03, 0.09].map((k) => [cil(0.052, 0.052, 0.02, 10), 0x2a3037, 0.3, y1 + 0.17 + k])]
+function braccio(y1, colore, r = 0.05, piede = [0.33, y1 + 0.06, 0]) {
+  // il cavo dei comandi scende lungo il braccio, legato con le fascette; in fondo il soffietto frena il dondolio fra il braccio e il suo appoggio
+  const Q = new THREE.CatmullRomCurve3(BRACCIO(y1).map(V3), false, 'catmullrom', 0.25), cavo = [0.12, 0.3, 0.5, 0.68, 0.84].map((k) => { const q = Q.getPoint(k); return [q.x - r - 0.012, q.y, 0.03] })
+  return [[tubo(BRACCIO(y1), r, 40, 18), colore], ...morsettiera(0.385, -0.33), [tubo(cavo, 0.009, 18, 6), SCURO], ...cavo.slice(1, 4).map(([x, y]) => [cil(r + 0.008, r + 0.008, 0.018, 18), SCURO, x + r + 0.012, y]),
+    ...soffietto([0.405, -0.84, 0], piede), [box(0.09, 0.05, 0.06), colore, 0.385, -0.85]]
 }
 
 // ───────── Seggiole
@@ -191,18 +204,19 @@ export const largoPosto = (posti) => (posti > 6 ? 0.5 : posti > 4 ? 0.54 : 0.56)
 
 /** Un sedile: guscio, fianchetti imbottiti, inserto colorato con le cuciture e poggiatesta. */
 const PROFILO_SEDILE = [[0.2, -3.0], [0.225, -2.945], [0.18, -2.9], [0.06, -2.905], [-0.1, -2.895], [-0.19, -2.86], [-0.235, -2.78], [-0.255, -2.6], [-0.275, -2.44], [-0.285, -2.37], [-0.28, -2.31], [-0.29, -2.22], [-0.325, -2.18], [-0.37, -2.2], [-0.385, -2.34], [-0.375, -2.6], [-0.33, -2.88], [-0.22, -3.0], [0.05, -3.03], [0.2, -3.0]]
-const FIANCHI = [-1, -0.955, -0.87, -0.76, -0.67, -0.64, -0.4, 0, 0.4, 0.64, 0.67, 0.76, 0.87, 0.955, 1]
+const FIANCHI = [-1, -0.985, -0.95, -0.9, -0.83, -0.75, -0.67, -0.64, -0.4, 0, 0.4, 0.64, 0.67, 0.75, 0.83, 0.9, 0.95, 0.985, 1]
 // lo stesso profilo con i punti in mezzo sulla curva; il terzo numero è la riga di partenza, per sapere dove cadono cuciture e poggiatesta
 const SEDILE_FINE = PROFILO_SEDILE.flatMap(([z, y], j, P) => { if (j === P.length - 1) return [[z, y, j]]; const q = (k) => P[Math.min(P.length - 1, Math.max(0, k))], m = (i) => 0.5 * (q(j)[i] + q(j + 1)[i]) + 0.0625 * (q(j)[i] + q(j + 1)[i] - q(j - 1)[i] - q(j + 2)[i]); return j > 13 && j < 16 ? [0, 0.16, 0.24, 0.5, 0.58, 0.84].map((t) => [z + (P[j + 1][0] - z) * t, y + (P[j + 1][1] - y) * t, j + t]) : [[z, y, j], [m(0), m(1), j + 0.5]] })
 function sedile(largo, base, dentro) {
   const scuro = new THREE.Color(base).lerp(new THREE.Color(0x59626b), 0.4).getHex(), filo = new THREE.Color(dentro).multiplyScalar(0.55).getHex(), n = SEDILE_FINE.length - 1, dolce = (x, a, b) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x) }
   return griglia(FIANCHI.length - 1, n, (i, k) => {
     const u = FIANCHI[i], [z, y, j] = SEDILE_FINE[k], a = Math.abs(u), davanti = j >= 2 && j <= 11, testa = j >= 10 && j <= 13, seduta = dolce(-j, -5.5, -3.5)
-    const stretto = 1 - 0.24 * dolce(j, 8.6, 10.2) * dolce(-j, -14.5, -13), tondo = a > 0.95 ? 0.86 : a > 0.86 ? 0.955 : 1, retro = j > 14 && j < 16 && a < 0.8 && ((j * 2) % 1 > 0.3 || (j * 2) % 1 === 0) ? -0.012 : 0, cima = 0.055 * a ** 5 * dolce(j, 9.5, 11) * dolce(-j, -14.6, -13.4), zc = j < 5 || j > 16 ? 0 : -0.31, yc = j < 5 || j > 16 ? -2.95 : -2.5
+    const tondo = 1 - 0.15 * Math.max(0, (a - 0.78) / 0.22) ** 2, retro = j > 14 && j < 16 && a < 0.8 && ((j * 2) % 1 > 0.3 || (j * 2) % 1 === 0) ? -0.012 : 0, cima = 0.055 * a ** 5 * dolce(j, 9.5, 11) * dolce(-j, -14.6, -13.4), zc = j < 5 || j > 16 ? 0 : -0.31, yc = j < 5 || j > 16 ? -2.95 : -2.5
     // i salsicciotti ai lati, la seduta che accoglie, le cuciture che strozzano l'imbottitura
-    const fianco = 0.030 * Math.max(0, Math.sin((a - 0.65) / 0.35 * PI)) * (a > 0.65 ? 1 : 0), mezzo = a < 0.65 ? 0.013 * (1 - (a / 0.65) ** 4) * (1 - 0.75 * Math.exp(-(((j - 5.5) / 0.5) ** 2)) - 0.6 * Math.exp(-(((j - 8) / 0.45) ** 2))) : 0, gonfio = davanti ? (testa ? 0.012 * (1 - a * a) : fianco + mezzo) : 0
-    const colore = a < 0.65 && davanti && !testa ? (Math.abs(j - 5.5) < 0.3 || Math.abs(j - 8) < 0.3 ? filo : dentro) : davanti || testa ? base : scuro
-    return [u * largo / 2 * stretto, yc + (y - yc) * (tondo + (1 - tondo) * (1 - seduta)) + gonfio * seduta - cima, retro + zc + (z - zc) * (tondo + (1 - tondo) * seduta) + gonfio * (1 - seduta), colore]
+    const fianco = 0.027 * Math.max(0, Math.sin((a - 0.65) / 0.35 * PI)) * (a > 0.65 ? 1 : 0), mezzo = a < 0.65 ? 0.013 * (1 - (a / 0.65) ** 4) * (1 - 0.75 * Math.exp(-(((j - 5.5) / 0.5) ** 2)) - 0.6 * Math.exp(-(((j - 8) / 0.45) ** 2))) : 0, gonfio = davanti ? (testa ? 0.012 * (1 - a * a) : fianco + mezzo) : 0
+    const colore = a < 0.65 && (davanti || j > 0.4 && j < 2) && !testa ? (Math.abs(j - 5.5) < 0.3 || Math.abs(j - 8) < 0.3 ? filo : dentro) : davanti || testa ? base : scuro
+    const alto = 0.15 * dolce(y, -2.66, -2.2), snello = 1 - 0.3 * dolce(y, -2.84, -2.24) - 0.05 * dolce(y, -2.26, -2.19)
+    return [u * largo / 2 * snello, alto + yc + (y - yc) * (tondo + (1 - tondo) * (1 - seduta)) + gonfio * seduta - cima, retro + zc + (z - zc) * (tondo + (1 - tondo) * seduta) + gonfio * (1 - seduta), colore]
   })
 }
 
@@ -217,14 +231,13 @@ export function seggiola(posti, nome) {
     ferro.push(...braccio(YG, F))
     // il giogo di lamiera, alto al centro, con le due staffe imbottite che tengono l'anello
     const g = M * 0.72, h = C.alto
-    ferro.push([lamiera([[-g, YG - 0.17], [g, YG - 0.17], [g, YG - 0.06], [0.14, YG - 0.12 + h], [-0.14, YG - 0.12 + h], [-g, YG - 0.06]], 0.1), C.giogo, 0, 0, -0.05], [cil(0.035, 0.035, 0.16, 8), SCURO, 0, YG - 0.02, -0.05, PI / 2])
-    for (const s of [-1, 1]) ferro.push([box(0.17, 0.26, 0.17), C.giogo, s * g, -1.62, -0.09], [box(0.19, 0.05, 0.19), SCURO, s * g, -1.62, -0.09], [cil(0.016, 0.016, 0.2, 6), ACCIAIO, s * g + 0.05, -1.54, -0.09, PI / 2], [cil(0.016, 0.016, 0.2, 6), ACCIAIO, s * g - 0.05, -1.7, -0.09, PI / 2])
-    for (const z of [-0.09, 0.09]) ferro.push([asta([0.34, -0.98, z], [M * 0.42, YG - 0.02 + h * 0.4, z * 0.7 - 0.05], 0.016, 6), ACCIAIO], [asta([0.34, -0.98, z], [0.34 + (M * 0.42 - 0.34) * 0.55, -0.98 + (YG + 0.96 + h * 0.4) * 0.55, z * 0.85 - 0.02], 0.027, 7), SCURO], [cil(0.03, 0.03, 0.05, 7), SCURO, 0.34, -0.98, z, PI / 2]) // i due ammortizzatori che frenano il dondolio
+    ferro.push(...giogo(g, YG, h, C.giogo, -0.05)); for (const s of [-1, 1]) ferro.push(...staffa(s * g, -1.665, -0.1, C.giogo === F ? 0x15181c : C.giogo, s))
+    for (const z of [-0.09, 0.09]) ferro.push([asta([0.34, -0.98, z], [M * 0.42, orliGiogo(g, YG, h).su(M * 0.42) + 0.03, z * 0.7 - 0.05], 0.016, 6), ACCIAIO], [asta([0.34, -0.98, z], [0.34 + (M * 0.42 - 0.34) * 0.55, -0.98 + (YG + 0.96 + h * 0.4) * 0.55, z * 0.85 - 0.02], 0.027, 7), SCURO], [cil(0.03, 0.03, 0.05, 7), SCURO, 0.34, -0.98, z, PI / 2]) // i due ammortizzatori che frenano il dondolio
     ferro.push([tubo([[0.42, -0.4, 0.04], [0.5, -0.95, 0.06], [0.62, -1.3, 0.02], [g * 0.9, -1.34, -0.02], [X, -1.66, -0.12]], 0.011, 16, 4), SCURO]) // il cavo che comanda la cupola
   }
   // l'anello: su un fianco, sopra le teste, giù dall'altro, e i due tubi sotto i sedili
-  const YA = C.semplice ? -1.85 : -1.68, R = 0.036, zA = C.semplice ? -0.3 : -0.1
-  if (!C.semplice) ferro.push([gomiti([[-X, -2.98, -0.38], [-X, -2.45, -0.46], [-X, YA, zA], [X, YA, zA], [X, -2.45, -0.46], [X, -2.98, -0.38]], R, 0.32, 8), F])
+  const YA = C.semplice ? -1.85 : -1.68, R = C.semplice ? 0.036 : 0.043, zA = C.semplice ? -0.3 : -0.1
+  if (!C.semplice) ferro.push([gomiti([[-X, -2.98, -0.38], [-X, -2.45, -0.46], [-X, YA, zA], [X, YA, zA], [X, -2.45, -0.46], [X, -2.98, -0.38]], R, 0.4, 14), F])
   else for (const s of [-1, 1]) ferro.push([gomiti([[s * X, -1.85, -0.3], [s * X, -2.5, -0.42], [s * X, -3.0, -0.36]], R * 0.8, 0.2), F])
   ferro.push([asta([-X, -3.05, -0.08], [X, -3.05, -0.08], 0.045, 8), 0x1b1f25], [asta([-X, -2.62, -0.41], [X, -2.62, -0.41], 0.03, 7), 0x1b1f25])
   for (const s of [-1, 1]) {
@@ -232,28 +245,30 @@ export function seggiola(posti, nome) {
     ferro.push([gomiti([[x, -2.98, -0.38], [x, -3.05, -0.1], [x, -2.98, 0.2]], R * 0.9, 0.12), F],
       [box(0.05, 0.09, 0.09), SCURO, x, BARRA.y, BARRA.z])
     barra.push([gomiti([[x, BARRA.y, BARRA.z], [x, -2.46, -0.1], [x, -2.62, 0.3], [x - s * 0.1, -2.66, 0.34]], 0.024, 0.12), F], [box(0.06, 0.06, 0.3), SCURO, x, -2.49, -0.02, 0.32])
-    if (!C.semplice) ferro.push([box(0.05, 0.36, 0.42), 0x1a1e23, s * (M + 0.03), -2.78, -0.12], [cil(0.05, 0.05, 0.08, 12), SCURO, x, PERNO.y, PERNO.z - 0.06, 0, 0, PI / 2]) // fianchetto e perno della cupola
+    if (!C.semplice) ferro.push(...fianco(s, s * (M + 0.045)), [cil(0.05, 0.05, 0.08, 12), SCURO, x, PERNO.y, PERNO.z - 0.06, 0, 0, PI / 2]) // il perno della cupola
   }
-  barra.push([asta([-X + 0.1, -2.66, 0.34], [X - 0.1, -2.66, 0.34], 0.026, 8), F], [asta([-X + 0.16, -2.66, 0.34], [X - 0.16, -2.66, 0.34], 0.036, 8), SCURO])
+  barra.push([asta([-X + 0.1, -2.66, 0.34], [X - 0.1, -2.66, 0.34], 0.026, 8), F], ...(C.semplice ? [[asta([-X + 0.16, -2.66, 0.34], [X - 0.16, -2.66, 0.34], 0.036, 8), SCURO]] : Array.from({ length: posti + 1 }, (_, i) => { const a = Math.max(-X + 0.14, -M + i * P - P / 2 + 0.045), b = Math.min(X - 0.14, -M + i * P + P / 2 - 0.045); return [asta([a, -2.66, 0.34], [b, -2.66, 0.34], 0.038, 14), SCURO] })))
   // un poggiapiedi per posto: l'asta scende fra le ginocchia, la traversa sta sotto gli sci
   const passi = C.semplice ? [0] : xs
-  for (const x of passi) barra.push([gomiti([[x, -2.66, 0.34], [x, -3.0, 0.37], [x, -3.36, 0.28], [x, -3.47, 0.1]], 0.017, 0.16, 5), F], [asta([x - (C.semplice ? 0.5 : 0.19), -3.47, 0.09], [x + (C.semplice ? 0.5 : 0.19), -3.47, 0.09], 0.02, 6), C.semplice ? F : SCURO])
+  if (!C.semplice) for (const x of xs) barra.push(...poggiapiedi(x, F === 0x1b1f24 ? 0x8d959c : F, Math.min(0.17, P * 0.36)))
+  else for (const x of passi) barra.push([gomiti([[x, -2.66, 0.34], [x, -3.0, 0.37], [x, -3.36, 0.28], [x, -3.47, 0.1]], 0.017, 0.16, 5), F], [asta([x - (C.semplice ? 0.5 : 0.19), -3.47, 0.09], [x + (C.semplice ? 0.5 : 0.19), -3.47, 0.09], 0.02, 6), C.semplice ? F : SCURO])
   const sedili = []
   if (C.semplice) { // doghe rosse
     for (let k = 0; k < 5; k++) sedili.push([box(L - 0.02, 0.028, 0.085), C.sedile, 0, -2.905 - 0.012 * Math.abs(k - 2), 0.17 - k * 0.095], [box(L - 0.02, 0.085, 0.028), C.sedile, 0, -2.76 + k * 0.095, -0.275 - k * 0.018, -0.18])
     for (const s of [-1, 1]) { const x = s * (M - 0.09); ferro.push([gomiti([[x, -2.932, 0.21], [x, -2.945, -0.2], [x, -2.86, -0.285], [x, -2.36, -0.375]], 0.014, 0.08, 8), F]); for (let k = 0; k < 5; k++) ferro.push([cil(0.012, 0.012, 0.012, 6), ACCIAIO, x, -2.888 - 0.012 * Math.abs(k - 2), 0.17 - k * 0.095], [cil(0.012, 0.012, 0.012, 6), ACCIAIO, x, -2.76 + k * 0.095, -0.258 - k * 0.018, PI / 2 - 0.18]) }
-  } else xs.forEach((x, i) => { const pieno = C.alterno && i % 2 === 0; sedili.push([sedile(P - 0.012, C.sedile, C.alterno && !pieno ? 0x1b2028 : C.inserto), null, x]) })
+  } else { sedili.push([box(L - 0.03, 0.022, 0.47, 0.006), 0x101317, 0, -2.988, -0.05], [box(L - 0.03, 0.06, 0.03, 0.012), 0x101317, 0, -2.962, 0.178], [box(L - 0.03, 0.2, 0.024, 0.006), 0x101317, 0, -2.87, -0.295]); xs.forEach((x, i) => { const pieno = C.alterno && i % 2 === 0; sedili.push([sedile(P - 0.012, C.sedile, C.alterno && !pieno ? 0x1b2028 : C.inserto), null, x]) }) }
   if (!C.semplice) { // un filo di neve sul tubo alto e sul giogo, e lo strato consumato sul bordo dei sedili
-    const NEVE = 0xeef3f9; sedili.push([asta([-X + 0.3, YA + 0.03, zA], [X - 0.3, YA + 0.03, zA], 0.03, 5), NEVE], [smussata(M * 0.52, 0.045, 0.105, 0.019), NEVE, -M * 0.4, YG - 0.02 + C.alto * 0.36, -0.05, 0, 0, Math.atan2(C.alto - 0.06, M * 0.72) * 0.95], [smussata(M * 0.52, 0.045, 0.105, 0.019), NEVE, M * 0.4, YG - 0.02 + C.alto * 0.36, -0.05, 0, 0, -Math.atan2(C.alto - 0.06, M * 0.72) * 0.95])
+    const og = orliGiogo(M * 0.72, YG, C.alto), arcoG = (a, b) => Array.from({ length: 9 }, (_, i) => { const x = a + (b - a) * i / 8; return [x, og.su(x) + 0.006] })
+    sedili.push([neveSopra([[-X + 0.42, YA + 0.036], [X - 0.42, YA + 0.036]], zA, 0.075, 0.035, posti), null], [neveSopra(arcoG(-M * 0.7, -0.17), -0.05, 0.1, 0.05, posti + 7), null], [neveSopra(arcoG(0.42, M * 0.7), -0.05, 0.1, 0.045, posti + 13), null])
   }
   // il numero sta sul giogo, davanti e dietro (sulla biposto, sul tubo)
-  const yn = C.semplice ? -1.42 : YG - 0.09, xn = C.semplice ? 0.24 : 0, zn = C.semplice ? 0.06 : 0.058
-  const out = { barra: colorati(barra), numero: targhette([[0.3, 0.17, xn, yn, zn - 0.05, 0], [0.3, 0.17, xn, yn, -zn - 0.05, PI]]), telaio: colorati(ferro), sedili: colorati(sedili), stile: C, semplice: !!C.semplice }
+  const orli = orliGiogo(M * 0.72, YG, C.alto ?? 0), yn = C.semplice ? -1.42 : (orli.su(0.33) + orli.giu(0.33)) / 2 , hn = C.semplice ? 0.17 : Math.min(0.15, orli.su(0.33) - orli.giu(0.33) - 0.025), ln = hn / 0.17 * 0.3, xn = C.semplice ? 0.24 : -0.33
+  const out = { barra: colorati(barra), numero: targhette([[ln, hn, xn, yn, C.semplice ? 0.01 : -0.022, 0], [ln, hn, xn, yn, C.semplice ? -0.11 : -0.078, PI]]), telaio: colorati(ferro), sedili: colorati(sedili), stile: C, semplice: !!C.semplice }
   if (!C.senzaCupola) Object.assign(out, cupola(posti, C, M))
 
   // da lontano: poche facce, ma la stessa sagoma: braccio, giogo, anello, sedili, gente e cupola alzata o chiusa
   const poco = [[cassa(0.32, 0.3, 0.32), 0x6f787f, 0.2, 0.05], ...(C.semplice ? [] : [[cassa(0.12, 0.03, 0.58), 0xc3c9ce, 0.18, 0.335]]), [asta([0.36, 0, 0], [0.38, -0.8, 0], 0.05, 4), F], [asta([0.38, -0.8, 0], [0, C.semplice ? -1.85 : YG, C.semplice ? -0.3 : 0], 0.05, 4), F],
-    [cassa(L, 0.72, 0.09), C.sedile, 0, -2.56, -0.32, -0.1], [cassa(L, 0.09, 0.42), C.inserto, 0, -2.94, 0], [cassa(L, 0.04, 0.04), F, 0, -2.66, 0.34], [cassa(L, 0.04, 0.05), F, 0, -3.47, 0.09]]
+    [cassa(L * 0.94, 0.84, 0.09), C.sedile, 0, -2.5, -0.33, -0.1], ...[-1, 1].map((s) => [cassa(0.08, 0.5, 0.66), 0x1a1d21, s * (M + 0.045), -2.8, -0.08]), [cassa(L, 0.09, 0.42), C.inserto, 0, -2.94, 0], [cassa(L, 0.04, 0.04), F, 0, -2.66, 0.34], [cassa(L, 0.04, 0.05), F, 0, -3.47, 0.09]]
   if (!C.semplice) poco.push([lamiera([[-M * 0.72, YG - 0.2], [M * 0.72, YG - 0.2], [0.14, YG - 0.1 + C.alto], [-0.14, YG - 0.1 + C.alto]], 0.1, 0.004), C.giogo, 0, 0, -0.05])
   poco.push([gomiti([[-X, -2.98, -0.38], [-X, -2.45, -0.46], [-X, YA, zA], [X, YA, zA], [X, -2.45, -0.46], [X, -2.98, -0.38]], 0.045, 0.32, 3), F])
   const gente = occupati(posti).flatMap((i) => { const x = seduto(posti, i), c = GIACCHE[(i * 7 + posti) % GIACCHE.length]; return [[cassa(0.36, 0.52, 0.24), c, x, -2.58, -0.12], [new THREE.OctahedronGeometry(0.15, 1), GIACCHE[(i * 5 + 3) % GIACCHE.length], x, -2.17, -0.1], [cassa(0.3, 0.15, 0.44), 0x20262d, x, -2.8, 0.1], [cassa(0.28, 0.5, 0.15), 0x2a3037, x, -3.12, 0.28], [cassa(0.24, 0.03, 1.3), 0x1b56a8, x, -3.4, 0.25]] })
@@ -341,10 +356,14 @@ const SOTTO = -3.06, SOPRA = -1.8 // dove cominciano e finiscono i vetri
 const VANO = [0.985, 8.015], ANTE = [[0.015, 0.497], [0.503, 0.985]], BASSO = -3.6
 export function cabina() {
   const CHIARO = 0xe6eaee, NERO = 0x12151a, ARG = 0xa7b0b8, TETTO = -1.6
-  const ferro = [...braccio(-1.42, 0x8d959d, 0.055), [box(0.24, 0.12, 0.3), 0x6b747c, 0, -1.45], [cil(0.05, 0.05, 0.34, 10), SCURO, 0, -1.45, 0, PI / 2],
-    // il castelletto sul tetto: due staffe, le longherine e gli ammortizzatori
-    [box(0.1, 0.2, 0.09), 0x7d868e, 0, -1.54, 0.2], [box(0.1, 0.2, 0.09), 0x7d868e, 0, -1.54, -0.2], [box(1.2, 0.05, 0.1), 0x9aa3ab, 0, TETTO + 0.03, 0.2], [box(1.2, 0.05, 0.1), 0x9aa3ab, 0, TETTO + 0.03, -0.2]]
-  for (const s of [-1, 1]) ferro.push([gomiti([[s * 0.6, -1.7, -0.72], [s * 0.6, -1.56, -0.6], [s * 0.6, -1.56, 0.6], [s * 0.6, -1.7, 0.72]], 0.024, 0.12), ARG], [cil(0.032, 0.032, 0.26, 8), SCURO, s * 0.32, -1.52, 0, 0, 0, s * 0.9])
+  const LAM = 0x9aa3ab, GHISA = 0x59626a, ferro = [...braccio(-1.40, 0x8d959d, 0.055, [0.40, -1.30, 0]),
+    // il braccio finisce in un mozzo passante fra due guance; la traversa poggia su quattro tamponi di gomma e questi sulle longherine del tetto
+    [tornito(0.082, 0.082, 0.24, 24), GHISA, 0, -1.41, 0, PI / 2], [tornito(0.034, 0.034, 0.36, 16), ACCIAIO, 0, -1.41, 0, PI / 2], ...[-1, 1].flatMap((s) => bulloni([[0, -1.41, s * 0.168]], 'z', s, 0.026, 0.022)),
+    [smussata(0.94, 0.07, 0.15, 0.014), LAM, 0, -1.495, 0], [smussata(0.98, 0.014, 0.21, 0.004), LAM, 0, -1.463, 0],
+    ...[-1, 1].map((s) => [new THREE.ExtrudeGeometry(new THREE.Shape([[-0.17, -1.47], [0.17, -1.47], [0.085, -1.37], [0.05, -1.335], [-0.05, -1.335], [-0.085, -1.37]].map(([x, y]) => new THREE.Vector2(x, y))), { depth: 0.02, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 1 }), LAM, 0, 0, s * 0.142 - 0.01]),
+    ...[-1, 1].map((s) => [smussata(0.09, 0.19, 0.012, 0.004), LAM, 0.40, -1.375, s * 0.035]), [smussata(0.13, 0.014, 0.12, 0.004), LAM, 0.40, -1.462, 0]]
+  for (const x of [-0.4, 0.4]) { ferro.push([smussata(0.12, 0.045, 1.02, 0.01), LAM, x, TETTO + 0.018, 0], [smussata(0.18, 0.012, 0.24, 0.004), GHISA, x, -1.553, 0], ...bulloni([-0.4, -0.3, 0.3, 0.4].map((z) => [x, -1.559, z]), 'y', 1, 0.012, 0.014)); for (const z of [-0.065, 0.065]) ferro.push([tornito(0.036, 0.044, 0.026, 16), SCURO, x, -1.54, z], ...bulloni([[x, -1.457, z]], 'y', 1, 0.013, 0.016)) }
+  for (const s of [-1, 1]) ferro.push([gomiti([[s * 0.6, -1.7, -0.72], [s * 0.6, -1.56, -0.6], [s * 0.6, -1.56, 0.6], [s * 0.6, -1.7, 0.72]], 0.024, 0.12), ARG], ...[-0.6, 0.6].map((z) => [smussata(0.07, 0.012, 0.09, 0.004), ARG, s * 0.6, -1.678, z * 1.17, z > 0 ? 0.35 : -0.35]))
   const guscio = [[lembo(-3.68, BASSO, 0, 8), CHIARO], [lembo(BASSO, SOTTO, ...VANO), CHIARO], [lembo(SOPRA, -1.585, 0, 8), CHIARO], [box(0.4, 0.006, 0.5), CHIARO, 0, -1.584], [box(1.24, 0.02, 1.26), 0x4d545b, 0, -3.675]]
   // dentro: il rivestimento di plastica dei montanti e la fascia grigia sotto i vetri
   for (const c of [1, 3, 5, 7]) guscio.push([lembo(SOTTO, SOPRA, c - 0.03, c + 1.03, -0.028), 0xaab1b7]); guscio.push([lembo(BASSO, SOTTO - 0.03, 1.02, 6.98, -0.03, 2), 0x7f878e])
@@ -370,7 +389,11 @@ export function cabina() {
     for (const z of [-0.1, 0.1]) A(z).push([box(0.03, 0.26, 0.035), ARG, s * 1.06, -2.62, z]) // maniglie
   }
   // i paracolpi tondi nel punto più largo e lo zoccolo
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) nero.push([new THREE.SphereGeometry(0.088, 12, 8).scale(0.55, 0.9, 1).rotateY(-sx * sz * PI / 4), SCURO, sx * 1.082, -2.78, sz * 1.034], [box(0.2, 0.06, 0.2), 0x8d959d, sx * 0.66, -3.67, sz * 0.68])
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) nero.push([box(0.16, 0.014, 0.26), 0x8d959d, sx * 0.62, -3.69, sz * 0.62], [smussata(0.13, 0.04, 0.24, 0.014), SCURO, sx * 0.62, -3.712, sz * 0.62])
+  // i paracolpi: una fascia di gomma stampata che abbraccia lo spigolo nel punto più largo, con la scanalatura in mezzo e due viti
+  const FASCIA = [[-2.885, -0.004], [-2.875, 0.018], [-2.855, 0.032], [-2.80, 0.036], [-2.79, 0.026], [-2.77, 0.026], [-2.76, 0.036], [-2.705, 0.032], [-2.685, 0.018], [-2.675, -0.004]]
+  for (const c of [1, 3, 5, 7]) { nero.push([griglia(FASCIA.length - 1, 16, (i, j) => { const u = j / 16, capo = Math.min(1, Math.min(u, 1 - u) / 0.09) ** 0.5, [y, f] = FASCIA[i]; return giro(-2.78 + (y + 2.78) * (0.72 + 0.28 * capo), c - 0.05 + 1.1 * u, -0.004 + (f + 0.004) * capo) }), SCURO])
+    for (const u of [0.18, 0.82]) { const [x, y, z] = giro(-2.78, c + u, 0.028); nero.push([new THREE.SphereGeometry(0.011, 8, 6), 0x8d959d, x, y, z]) } }
   // le due ante: pannello, cornice chiara attorno al vetro, gomma sullo spigolo che chiude
   ANTE.forEach(([p, q], k) => {
     const o = k ? p : q, e = k ? q : p, S = (u, f) => [Math.min(u, u + f), Math.max(u, u + f)], v = k ? 1 : -1
@@ -429,9 +452,11 @@ export function cabina() {
   ferro.push([box(0.07, 0.07, 1.5), 0x6b747c, 0.83, -1.735], [cil(0.03, 0.03, 0.22, 8), ACCIAIO, 0.8, -1.7, 0, PI / 2]); for (const z of [-0.32, 0.32]) ferro.push([asta([0.8, -1.69, z * 0.3], [0.88, -1.7, z], 0.012, 5), ACCIAIO], [cil(0.022, 0.022, 0.03, 8), SCURO, 0.885, -1.715, z])
   nero.push([cil(0.005, 0.009, 0.42, 5), SCURO, -0.56, -1.36, -0.5, 0.12], [cil(0.03, 0.035, 0.05, 8), SCURO, -0.56, -1.575, -0.5], [box(0.34, 0.05, 0.1), 0x3a4148, 0, -1.665, 0.74, 0.5], [box(0.28, 0.012, 0.06), 0xf4f8ff, 0, -1.67, 0.79, 0.5 + PI / 2], [box(0.36, 0.04, 0.36), 0xcfd5da, -0.3, -1.575, 0.46], [cil(0.05, 0.05, 0.03, 8), SCURO, -0.3, -1.55, 0.46])
   // la neve che viaggia sul tetto: più alta in mezzo, mangiata dove passa il castelletto
-  nero.push([griglia(26, 20, (i, j) => { // la griglia quadrata si piega in un cerchio schiacciato: bordi morbidi, spessore che muore sul tetto
-    const a = i / 26 * 2 * PI, q = j / 20, c = Math.cos(a), k = Math.sin(a), e = (x) => Math.sign(x) * Math.abs(x) ** 0.55, orlo = 1 + 0.05 * Math.sin(a * 3 + 1) + 0.035 * Math.sin(a * 7), x = e(c) * q * 0.70 * orlo, z = e(k) * q * 0.75 * orlo
-    return [x, -1.665 + 0.135 * (1 - q ** 5) ** 0.5 * (0.86 + 0.14 * Math.cos(q * 2)) + 0.012 * Math.sin(x * 9 + z * 6) * (1 - q ** 4) - 0.03 * Math.exp(-((Math.abs(z) - 0.2) ** 2) * 180) * (Math.abs(x) < 0.62 ? 1 : 0), z, q > 0.93 ? 0xdbe4f0 : 0xf2f6fb] }), null])
+  nero.push([griglia(64, 14, (i, j) => { // la griglia quadrata si piega in un cerchio schiacciato; l'orlo è mangiato dal vento, con qualche dente dove un pezzo è già scivolato
+    const a = i / 64 * 2 * PI, q = (j / 14) ** 0.8, c = Math.cos(a), k = Math.sin(a), e = (x) => Math.sign(x) * Math.abs(x) ** 0.7, dente = Math.max(0, Math.sin(a * 2 + 0.7)) ** 6 * 0.14 + Math.max(0, Math.sin(a * 3 - 1.1)) ** 9 * 0.1
+    const orlo = 0.97 - dente + 0.035 * Math.sin(a * 5 + 1) + 0.022 * Math.sin(a * 11 + 2.3) + 0.013 * Math.sin(a * 23), x = e(c) * q * 0.69 * orlo, z = e(k) * q * 0.74 * orlo, onda = Math.sin(x * 7.3 + z * 4.1 + 1) * 0.6 + Math.sin(x * 3.1 - z * 8.7) * 0.4 + Math.sin(x * 19 + z * 13) * 0.18
+    const scavo = Math.exp(-((z / 0.15) ** 4)) * (Math.abs(x) < 0.55 ? 1 : 0.4) * 0.05 + Math.exp(-(((x + 0.3) / 0.25) ** 6) - ((z - 0.46) / 0.25) ** 6) * 0.075, h = Math.max(0, 1 - q ** 7) ** 0.45
+    return [x, -1.668 + h * (0.118 + 0.022 * onda - scavo) + 0.018 * (1 - q * q), z, q > 0.95 ? 0xd3deeb : 0xf2f6fb] }), null])
   const vetro = lembo(SOTTO, SOPRA, ...VANO, -0.006)
   const numero = mergeGeometries([[2.38, 2.62], [6.38, 6.62], [4.42, 4.58]].map(([a, b]) => lembo(-3.4, -3.2, a, b, 0.006)))
   const lontano = colorati([[cassa(0.32, 0.3, 0.32), 0x6f787f, 0.2, 0.05], [cassa(0.12, 0.03, 0.58), 0xc3c9ce, 0.18, 0.335], [asta([0.36, 0, 0], [0.38, -0.85, 0], 0.055, 4), 0x8d959d], [asta([0.38, -0.85, 0], [0, -1.5, 0], 0.055, 4), 0x8d959d], [lembo(-3.68, SOTTO, 0, 8, 0, 1), CHIARO], [lembo(SOTTO, SOPRA, 0, 8, -0.004, 1), 0x1a2530], [lembo(SOPRA, -1.585, 0, 8, 0, 1), CHIARO], [cassa(0.4, 0.006, 0.5), CHIARO, 0, -1.584],
@@ -510,7 +535,7 @@ export function materialiVeicoli() {
     m.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMio;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMio=position;')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMio; ${RUMORE}`).replace('#include <color_fragment>', `#include <color_fragment>
-        vec2 uq=vMio.xz*vec2(1.,1.2)+vMio.y*vec2(.73,1.31); float uv0=1.-smoothstep(3.,13.,length(vViewPosition)), u1=gV(uq*5.), u2=gV(uq*${pelle ? '150.' : '62.'}), liso=smoothstep(.62,.95,gV(uq*vec2(13.,4.)+9.))*uv0;
+        vec3 facc=abs(cross(dFdx(vMio),dFdy(vMio))); vec2 uq=facc.z>facc.y&&facc.z>facc.x?vMio.xy:facc.x>facc.y?vMio.zy:vMio.xz; float uv0=1.-smoothstep(3.,13.,length(vViewPosition)), u1=gV(uq*5.), u2=gV(uq*${pelle ? '150.' : '62.'}), liso=smoothstep(.62,.95,gV(uq*vec2(13.,4.)+9.))*uv0;
         diffuseColor.rgb*=.88+.2*u1+(u2-.5)*${pelle ? '.26' : '.2'}*uv0; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+vec3(${pelle ? '.09,.095,.1' : '.1,.095,.085'}),liso*${pelle ? '.3' : '.4'});`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(u1-.5)*.26+liso*.2${pelle ? '-.12*uv0*u2' : ''},.1,1.);`)
       if (pelle) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(vMio.y<-3.5&&abs(vMio.z)<.43){ vec2 bq=fract(vMio.xz/.052+vec2(step(1.,mod(vMio.z/.052,2.))*.5,0.))-.5; float bd=length(bq), bo=smoothstep(.40,.33,bd)*smoothstep(.22,.31,bd); normal=normalize(normal+(viewMatrix*vec4(bq.x,0.,bq.y,0.)).xyz*bo*2.4*uv0); }\nif(uv0>.02){ float e=.02, h0=gV(uq*11.); vec3 pz=vec3(gV((uq+vec2(e,0.))*11.)-h0,(u2-.5)*.12,gV((uq+vec2(0.,e))*11.)-h0); normal=normalize(normal-pz*.75*uv0); }')

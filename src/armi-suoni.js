@@ -1,4 +1,4 @@
-// I suoni dell'azione, tutti sintetizzati: lo schiocco, il tuono in petto e la valle che risponde; botti, urla, sirena, motori.
+// I suoni dell'azione, campioni e sintesi: lo schiocco, il tuono in petto e la valle che risponde; botti, urla, sirena, motori.
 import { vivo } from './vivo.js'
 const VOCI = {
   caccia: { schiocco: 0.95, petto: 0.9, f: 68, coda: 0.55, eco: 1 }, doppietta: { schiocco: 0.8, petto: 1.15, f: 52, coda: 0.75, eco: 0.95 },
@@ -38,6 +38,7 @@ export class SuoniAzione {
   sibilo(pan) { this.soffio(5200, 1300, 0.16, 0.25, { tipo: 'bandpass', q: 7, pan }) }
   /** Un urlo inventato: due corde con le formanti che scendono. */
   urlo(d = 5, pan = 0, acuto = Math.random()) {
+    if (this.s?.effetti?.urlo(d, pan, acuto)) return
     if (!this.c) return; const l = 0.17 / (1 + d / 16), f = 300 + 420 * acuto, dur = 0.5 + Math.random() * 0.7, c = this.c, t = c.currentTime + Math.min(0.3, d / 340), o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(), v = c.createOscillator(), vm = c.createGain(); if (l < 0.012) return
     o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 0.8, t); o.frequency.linearRampToValueAtTime(f * 1.35, t + 0.09); o.frequency.linearRampToValueAtTime(f * 0.85, t + dur); v.frequency.value = 6 + Math.random() * 5; vm.gain.value = f * 0.035; v.connect(vm).connect(o.frequency); p.pan.value = pan
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(l, t + 0.05); g.gain.setValueAtTime(l, t + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0006, t + dur); for (const [F, k] of [[850 + 250 * acuto, 1], [1500 + 700 * acuto, 0.7], [3000, 0.3]]) { const b = c.createBiquadFilter(), q = c.createGain(); b.type = 'bandpass'; b.frequency.value = F; b.Q.value = 6; q.gain.value = k * 2.4; o.connect(b).connect(q).connect(g) }

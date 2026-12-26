@@ -36,7 +36,7 @@ export class Schegge {
   constructor(scena) {
     this.tipi = {}; this.svegli = new Set()
     for (const [nome, fa] of Object.entries(FORME)) { const { g, mezzi, due, frasca } = fa(), metallo = MATERIA[nome] === 'metallo', m = frasca ? (this.frasca ??= materiaRamo()) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: nome === 'cappello' ? 0.95 : metallo ? 0.42 : nome === 'asse' ? 0.86 : 0.5, metalness: metallo ? 0.55 : 0, side: due ? THREE.DoubleSide : THREE.FrontSide }), o = new THREE.InstancedMesh(g, m, MASSIMO)
-      o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.setColorAt(0, C.set('#fff')); o.count = 0; o.visible = false; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; o.userData.senzaPiede = true; o.renderOrder = -29; scena.add(o); this.tipi[nome] = { o, mezzi, k: 0, pezzi: [] } }
+      m.userData.insieme ??= [1, 0] /* pezzi appena volati: niente neve sopra */; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.setColorAt(0, C.set('#fff')); o.count = 0; o.visible = false; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; o.userData.senzaPiede = true; o.renderOrder = -29; scena.add(o); this.tipi[nome] = { o, mezzi, k: 0, pezzi: [] } }
   }
   /** Un pezzo in (x, y, z) che parte a (vx, vy, vz). scala: [di traverso, lungo l'altezza, in lunghezza]. */
   lancia(nome, x, y, z, vx, vy, vz, { colore = '#ffffff', scala = [1, 1, 1], q = null, gira = 1, massa = MASSA[nome] } = {}) {

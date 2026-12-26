@@ -1,4 +1,5 @@
 // Tiene insieme quello che succede oltre a sciare: gli altri sciatori, le gare in giro per Racines e le sorprese.
+import { ghiaccio } from './neve.js'
 import { Mezzi } from './guidare.js'
 import { AltriSciatori } from './gente-pista.js'
 import { GareAperte, PREMI, discese, percorso } from './gare-aperte.js'
@@ -44,7 +45,7 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   const percorsi = intere.filter((q) => q.lunga > 150).map((q) => Object.assign(percorso(q.punti, q.w), { c: q.c, nome: q.nome }))
   // ci si ferma a bordo pista dove spiana: non sui trampolini, sulle partenze, davanti a pupazzi e stazioni
   const evita = [...gare.lista.map((g) => [...g.a, 40]), ...sorprese.rampe.map((r) => [r.x, r.z, 30]), ...sorprese.pupazzi.map((p) => [p.x, p.z, 8])]
-  const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, affolla: true, impianti: mondo.impianti, rifugi: mondo.M.rifugi, clima: () => ({ ora: mondo.cielo.ora(), meteo: mondo.cielo.meteo() }), persone: () => mondo.persone, scie: () => mondo.scie, soste: { vicina: (x, z) => mondo.piste.vicina(x, z), evita,
+  const gente = new AltriSciatori({ scena: mondo.scena, altezza, percorsi, affolla: true, impianti: mondo.impianti, rifugi: mondo.M.rifugi, clima: () => ({ ora: mondo.cielo.ora(), meteo: mondo.cielo.meteo() }), gelo: (x, z) => ghiaccio(mondo, x, z, mondo.piste.vicina(x, z).margine), persone: () => mondo.persone, scie: () => mondo.scie, soste: { vicina: (x, z) => mondo.piste.vicina(x, z), evita,
     // né sulle vie segrete, né addosso a pedane e cubi (che a quel punto ci sono già: i posti si cercano dopo)
     libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 6) && [...(giochi.pedane?.lista ?? []), ...(giochi.cubi?.lista ?? [])].every((q) => Math.hypot(x - q.x, z - q.z) > 9) } })
   await calma(); mondo.segni = segnaPiste({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), sgombro: libero, impianti: mondo.impianti, occupato: (x, z) => mondo.urto(x, z), bosco: (x, z) => mondo.coperto(x, z), strade: tracciati().filter((s) => s.largo === 7.5), cannoni: mondo.cannoni.flatMap((c) => c.lista), rifugi: mondo.case.map((c) => ({ nome: c.n, x: c.p[0], z: c.p[1], rot: c.rot })) }) // paline, reti, cartelli: src/bordi.js
@@ -137,7 +138,7 @@ export function incontri(S, dt, A) {
   const corsa = gare.griglia?.g ?? gare.attiva?.g ?? null
   if (S.gente && corsa !== S.chiusa) { // in gara la pista è tua: chi ci scia sopra lascia il posto, chi arriva passa altrove
     S.chiusa = corsa; S.gente.chiusa = corsa && ((x, z) => gare.sopra(corsa, x, z))
-    if (corsa) for (const n of S.gente.lista) if (n.vivo && n.stato === 'scia' && S.gente.chiusa(n.x, n.z)) S.gente.spegni(n)
+    if (corsa) for (const n of S.gente.lista) if (n.vivo && n.stato === 'scia' && !n.azione?.terra && S.gente.chiusa(n.x, n.z)) S.gente.spegni(n) // chi è a terra non sparisce sotto gli occhi: si rialza e se ne va
   }
   festa.audio = A.suono; festa.voce = A.voce // l'interruttore con l'altoparlante zittisce anche la festa
   if (!S.demo && !S.passi && !corsa) festa.ospite(d, dt, A)

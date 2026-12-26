@@ -16,6 +16,7 @@ import { esceDiPista, cambioInPista, fineDissolvenza, preparaCambio, raccordaCam
 import { impugnaPista, imbottisciPresa } from './presa-pista.js'
 import { gestoInPista, liberaPunta, ditaGesto } from './gesti-pista.js'
 import * as THREE from 'three'
+import { disegnabile } from './guardia.js'
 import * as K from './persone-corpo.js'
 import { Posa, spegni } from './persone-ossa.js'
 import { tinteggia, vesti } from './persone-guardaroba.js'
@@ -42,10 +43,10 @@ import { cappello } from './berretti.js'
  *   caschi    le due finezze di caschi.js, berretti.js e zaini.js   ms       millesimi per quadro per cucirli
  */
 export const QUALITA_PISTA = {
-  leggera: { quanti: 2, tieni: 3, entra: 9, fine: 0, caschi: [2, 2], ms: 1.5 },
-  media: { quanti: 3, tieni: 4, entra: 14, fine: 3.5, caschi: [1, 2], ms: 2 },
-  alta: { quanti: 4, tieni: 6, entra: 18, fine: 5, caschi: [1, 2], ms: 2 },
-  ultra: { quanti: 9, tieni: 14, entra: 40, fine: 14, caschi: [0, 1], ms: 4 },
+  leggera: { quanti: 2, tieni: 3, entra: 9, oltre: 26, inPiu: 1, fine: 0, caschi: [2, 2], ms: 1.5 },
+  media: { quanti: 3, tieni: 4, entra: 14, oltre: 38, inPiu: 2, fine: 3.5, caschi: [1, 2], ms: 2 },
+  alta: { quanti: 4, tieni: 6, entra: 18, oltre: 55, inPiu: 3, fine: 5, caschi: [1, 2], ms: 2 },
+  ultra: { quanti: 9, tieni: 14, entra: 40, oltre: 85, inPiu: 4, fine: 14, caschi: [0, 1], ms: 4 },
 }
 const N = 83, LIV = 215 * 4, AVANTI = 0.03, CARNAGIONE = [0xc9a08c, 0xc9a08c, 0xb98a72, 0xc7a797, 0xa9775a, 0x8a5d42, 0xbf9079, 0x6b4531]
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q_ = () => new THREE.Quaternion(), Y = V(0, 1, 0), MEZZO = Q_().setFromAxisAngle(Y, Math.PI), M4 = new THREE.Matrix4(), UNO = V(1, 1, 1), respiro = () => new Promise((r) => setTimeout(r, 0))
@@ -60,7 +61,7 @@ function punti(mossa, prima, k) {
     v(9 + i * 3, J.mani[i]); v(15 + i * 3, J.gomiti[i]); v(21 + i * 3, J.ginocchia[i]); v(27 + i * 3, J.piedi[i].p); r(33 + i * 4, J.piedi[i].q); v(45 + i * 3, S[i].p); r(51 + i * 4, S[i].q)
     const b = B[i]; v(59 + i * 3, b?.p ?? J.mani[i]); d(65 + i * 3, b ? b.d.clone().normalize() : V(0, -1, 0)); o[74 + i] = b && b.p.distanceTo(J.mani[i]) < 0.12 ? 1 : 0
   }
-  if (J.tavola) { // la tavola guarda sempre le punte dei piedi col proprio asse +x
+  if (J.tavola?.sotto) { v(76, J.tavola.p); r(79, J.tavola.q) } else if (J.tavola) { // la tavola guarda sempre le punte dei piedi col proprio asse +x
     const T = J.tavola.q.clone(), punte = V(0, 0, 1).applyQuaternion(J.piedi[0].q).add(V(0, 0, 1).applyQuaternion(J.piedi[1].q)); if (punte.dot(V(1, 0, 0).applyQuaternion(T)) < 0) T.multiply(MEZZO); v(76, J.tavola.p); r(79, T)
   } else {
     // Con gli sci le prime due celle della tavola sono libere. Una rotazione
@@ -77,7 +78,7 @@ const MOSSE = new Map()
 function mosse(tavola, ferma, k) { const c = `${+tavola}${+ferma}${k}`; let L = MOSSE.get(c); if (!L) { L = []; for (const m of F.mosse(tavola, ferma)) L.push(punti(m, L[0], k)); MOSSE.set(c, L) } return L }
 
 /** Chi è a terra o aiuta, senza sci: figure-soccorso.js. */
-function senzaSci(k) { const c = 's' + k; let L = MOSSE.get(c); if (!L) { L = []; for (const m of mosseSoccorso()) L.push(punti(m, L[0], k)); MOSSE.set(c, L) } return L }
+function senzaSci(k, C) { const c = 's' + k + !!C.tavola; let L = MOSSE.get(c); if (!L) { L = []; for (const m of mosseSoccorso(C)) L.push(punti(m, L[0], k)); MOSSE.set(c, L) } return L }
 /** Le mosse di chi ha paura o cade, sugli stessi corpi. */
 function paura(tavola, k) { const c = `p${+tavola}${k}`; let L = MOSSE.get(c); if (!L) { L = []; for (const m of tavola ? mosseSpaventoTavola() : mosseSpavento()) L.push(punti(m, L[0], k)); MOSSE.set(c, L) } return L }
 
@@ -123,7 +124,7 @@ function abito(n, P, C) {
 function testa(P, C, fine) {
   const G = new THREE.Group(), base = css(hex(P, 'casco')), riga = css(hex(P, 'casco', 1)), l = new THREE.Color(P.lente), lente = { colori: [P.lente, css(l.clone().lerp(new THREE.Color('#ffd98a'), 0.4).getHex()), css(l.clone().lerp(new THREE.Color('#9fe0ff'), 0.5).getHex())] }, col = { fascia: css(hex(P, 'maschera', 3)), scritta: '#f4f6f8', filo: riga, lente }
   if (C.berretto) { G.add(cappello(C.berretto === 'pompon' ? (P.posa % 2 ? 'trecce' : 'pompon') : P.posa % 2 ? 'morbido' : 'marinaio', { base: css(hex(P, 'berretto')), secondo: css(hex(P, 'berretto', 1)), terzo: css(hex(P, 'berretto', 2)), seme: P.posa + 1 }, fine)); G.add(C.maschera === 'su' ? occhiali(C.occhiali, col, fine, { casco: 'monte', dove: 'casco' }) : occhiali('sportivi', { telaio: '#15171a' }, fine, { casco: null })) } else {
-    G.add(casco(C.casco, { base, riga, terzo: css(hex(P, 'casco', 3)), mento: [0, -0.148, -0.058], seme: P.corpo * 7 + P.posa }, fine)); if (C.casco !== 'visiera') G.add(occhiali(C.occhiali, col, fine, { casco: C.casco, dove: C.maschera === 'su' ? 'casco' : 'occhi' }))
+    G.add(casco(C.casco, { base, riga, terzo: css(hex(P, 'casco', 3)), mento: [0, -0.148, -0.058], seme: P.corpo * 7 + P.posa, ...(C.casco === 'visiera' && { lente }) }, fine)); if (C.casco !== 'visiera') G.add(occhiali(C.occhiali, col, fine, { casco: C.casco, dove: C.maschera === 'su' ? 'casco' : 'occhi' }))
   }
   G.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.condivisa = true } }); return G
 }
@@ -201,6 +202,9 @@ function appoggi(o, n) {
 /** Fissa come sta un osso nel mondo della persona; i figli si rifanno con avanti(). */
 const fissa = (P, i, w) => { const p = K.PADRE[i], R = P.R; if (p >= 0) q2.set(-R[p * 4], -R[p * 4 + 1], -R[p * 4 + 2], R[p * 4 + 3]).multiply(w); else q2.copy(w); q2.toArray(P.q, i * 4); w.toArray(R, i * 4) }
 
+/** Chi è stato colpito, da un urto o da altro, finché non torna a sciare: il corpo vero gli serve anche da lontano, per cadere e tenersi dove fa male. */
+const preso = (n) => !!(n.azione && (n.azione.terra || n.azione.urto || n.azione.fer))
+
 export class CorpiPista {
   /** persone: () => la folla delle feste (src/persone.js), per dividere con lei le righe delle ossa e i materiali; senza, se li fa da solo. */
   constructor({ persone = () => null, livello = livelloDi() } = {}) { this.persone = persone; this.Q = {}; this.qualita(livello); qualita.suCambio(() => this.qualita(livelloDi())); this.pronti = new Map(); this.usati = 0; this.lavoro = null; this.attesa = null; this.vicino = 1e9; this.guasti = 0 }
@@ -215,19 +219,26 @@ export class CorpiPista {
   }
 
   /** A ogni quadro, per ogni sciatore vivo, dopo che si è mosso. C: la sua corporatura in folla.js. */
-  veste(n, C, dist, dt) { n.stoffa = C;
-    const o = n.corpoVero, Q = this.Q
-    if (n.ossuto || (n.azione && !o && !this.veste1(n, dist))) { if (o) this.svesti(n); return }
+  veste(n, C, dist, dt) { n.stoffa = C; if (this.strada) dist = this.strada(n, dist) // chi sta davanti a un mezzo che corre si prepara prima: src/investire.js
+    const o = n.corpoVero, Q = this.Q, male = preso(n), entra = male ? Q.oltre : Q.entra
+    if (n.ossuto || (n.azione && !o && !male && !this.veste1(n, dist))) { if (o) this.svesti(n); return }
     if (!o) {
-      if (dist > Q.entra || this.usati >= Q.quanti) return; const p = this.pronti.get(n)
-      if (!p) { if (dist < this.vicino) { this.vicino = dist; this.attesa = n } return }
+      const p = this.pronti.get(n); if (!p) { const u = this.urgenza(n, dist, male); if (u < this.vicino) { this.vicino = u; this.attesa = n } return }
+      if (dist > entra || this.usati >= Q.quanti + (male ? Q.inPiu : 0)) return
+      if (!disegnabile(p.g)) return // la figura leggera resta finché il corpo vero non è pronto anche sulla scheda grafica
       p.passo = p.peso = p.stile = null
-      n.corpoVero = p; p.mix = 0; p.esce = false; this.usati++; n.corpo.add(p.g); return this.anima(n, p, dist, 0)
+      n.corpoVero = p; p.mix = 0; p.esce = false; this.usati++; n.corpo.add(p.g); this.anima(n, p, dist, 0); if (n.azione?.fer && !p.carne.scritta) { p.g.updateWorldMatrix(true, false); this.eredita?.(n, p) } return // già ferito da lontano: le macchie passano sul corpo nuovo
     }
-    o.esce = esceDiPista(dist,Q.entra); this.anima(n, o, dist, dt)
+    o.esce = esceDiPista(dist, entra); this.anima(n, o, dist, dt)
+  }
+  /** Chi si cuce prima (il numero più basso): chi è a terra, poi quello contro cui si sta andando, poi il più vicino. */
+  urgenza(n, dist, male) {
+    const Q = this.Q, d = this.d; if (male) return dist < Q.oltre && this.usati < Q.quanti + Q.inPiu ? dist - 1e3 : 1e9
+    if (d?.v > 4 && dist < Q.entra + d.v * 1.5) { const x = n.x - d.x, z = n.z - d.z, s = Math.sin(d.rotta), c = -Math.cos(d.rotta); if (x * s + z * c > 0 && Math.abs(x * c - z * s) < 2.5) return dist - 500 }
+    return dist > Q.entra || this.usati >= Q.quanti ? 1e9 : dist
   }
   /** Uno a cui sta succedendo qualcosa: ha già il suo corpo, o ce l'ha pronto? Allora lo tiene, e non cambia persona a metà caduta. */
-  veste1(n, dist) { return !!n.corpoVero || (!n.ossuto && this.pronti.has(n) && dist <= this.Q.entra && this.usati < this.Q.quanti) }
+  veste1(n, dist) { return !!n.corpoVero || (!n.ossuto && this.pronti.has(n) && dist <= (preso(n) ? this.Q.oltre : this.Q.entra) && this.usati < this.Q.quanti + (preso(n) ? this.Q.inPiu : 0)) }
   anima(n, o, dist, dt) {
     const cambio = cambioInPista(n)
     o.mix = Math.min(1, Math.max(0, o.mix + (o.esce ? -dt : dt) * (cambio ? 3 : 5))); if (o.esce && !o.mix) return this.svesti(n)
@@ -236,22 +247,23 @@ export class CorpiPista {
     o.L = L; o.visto = this.giro; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = copertura; D[k + 3] = 1; if (o.maglie[0]) o.maglie[0].visible = !L; o.maglie[1].visible = !!L; n.maglie[0].parent.visible = copertura < 1
     for (const m of o.ferri) { m.visible = cose; m.geometry = m.userData.forme[dist < Q.fine * 1.2 ? 0 : 1] } o.teste[0].visible = cose && dist < Q.fine * 1.2; o.teste[1].visible = cose && !o.teste[0].visible; if (o.zaini) { o.zaini[0].visible = cose && dist < Q.fine * 1.2; o.zaini[1].visible = cose && !o.zaini[0].visible }
     const ombra = n.ombra !== false; if (o.ombra !== ombra) { o.ombra = ombra; for (const m of o.maglie) if (m) m.castShadow = ombra }
-    o.dt = dt; this.posa(o, n.maglie[0].morphTargetInfluences, n.forma === 'soccorso' ? senzaSci(o.k) : n.forma === 'paura' ? paura(n.tavola, o.k) : mosse(n.tavola, n.forma === 'ferma', o.k), n); const perso = n.azione?.perso; if (perso?.casco === 'vuole') this.salta?.(n, o, o.teste[0].visible ? 0 : 1); if (perso?.casco === 'via') for (const T of o.teste) T.visible = false
+    o.dt = dt; this.posa(o, n.maglie[0].morphTargetInfluences, n.forma === 'soccorso' ? senzaSci(o.k, o.C) : n.forma === 'paura' ? paura(n.tavola, o.k) : mosse(n.tavola, n.forma === 'ferma', o.k), n); const perso = n.azione?.perso; if (perso?.casco === 'vuole') this.salta?.(n, o, o.teste[0].visible ? 0 : 1); if (perso?.casco === 'via') for (const T of o.teste) T.visible = false
   }
   svesti(n) { const o = n.corpoVero; if (!o) return; o.g.visible = false; o.g.removeFromParent(); n.corpoVero = null; this.usati--; n.maglie[0].parent.visible = true }
 
   /** A fine giro: si cuce un pezzetto del corpo che serve di più, e si buttano quelli che non servono da un po'. */
   fine() {
-    this.giro = (this.giro ?? 0) + 1; const Q = this.Q
+    this.giro = (this.giro ?? 0) + 1; const Q = this.Q, tieni = Q.tieni + (this.attesa && preso(this.attesa) ? Q.inPiu : 0)
     if (!this.lavoro && this.attesa && this.guasti < 3) {
-      if (this.pronti.size >= Q.tieni) { let v = null; for (const o of this.pronti.values()) if (!o.n.corpoVero && (!v || o.visto < v.visto)) v = o; if (v) this.butta(v) }
-      if (this.pronti.size < Q.tieni) { const n = this.attesa; this.lavoro = this.cuci(n).catch((e) => { this.guasti++; console.warn('[corpi in pista]', e) }).finally(() => { this.lavoro = null }) }
+      if (this.pronti.size >= tieni) { let v = null; for (const o of this.pronti.values()) if (!o.n.corpoVero && (!v || o.visto < v.visto)) v = o; if (v) this.butta(v) }
+      if (this.pronti.size < tieni) { const n = this.attesa; this.lavoro = this.cuci(n).catch((e) => { this.guasti++; console.warn('[corpi in pista]', e) }).finally(() => { this.lavoro = null }) }
     }
     this.attesa = null; this.vicino = 1e9
   }
   async cuci(n) {
     await K.caricaCorpi(); await K.caricaTrame(); const S = this.fonte, C = n.stoffa, Q = this.Q; if (this.chiuso || !S.righe.length) return
-    const A = attrezzi(n.i, C), P = n.panni ?? panniPista(n.i,n.taglia), spec = abito(n, P, C), riga = S.righe.pop(), k = C.bimbo ? 0.73 : 1; tinteggia(spec, riga); spegni(riga); await respiro()
+    const A = attrezzi(n.i, C), P = n.panni ?? panniPista(n.i,n.taglia), spec = abito(n, P, C), riga = S.righe.pop(), mento = n.maglie?.[0]?.material.userData.uViso; if (mento && spec.capi.some((c) => /barba(piena|lunga|corta)|pizzetto/.test(c.n))) mento.value = .75
+    const k = C.bimbo ? 0.73 : 1; tinteggia(spec, riga); spegni(riga); await respiro()
     const o = { n, C, riga, spec, k, P: Object.assign(new Posa(spec.forma, spec.scala), { brina: n.i % 2 ? .25 + .06 * (n.i % 7) : 0 }), X: new Float32Array(N), g: new THREE.Group(), maglie: [null, null], ferri: [], teste: [], mix: 0, L: 1, visto: this.giro, capo: misuraCapo(spec.forma), cav: [V(), V()], qp: [Q_(), Q_()] }, mia = (m) => { m.frustumCulled = false; m.userData.condivisa = true; o.g.add(m); return m }
     const maglia = async (l) => { if (!l) await K.carica(); const f = K.cuciPiano([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > Q.ms) { await respiro(); t0 = performance.now() } if (l === 0 && this.chiuso) return r.value.dispose(); cavallo(r.value); if (l === 1 && !C.tavola) imbottisciPresa(r.value,o.P); const m = o.maglie[l] = mia(new THREE.Mesh(colletto(r.value, spec.forma, l), S.mat.m)); m.customDepthMaterial = S.mat.d; m.castShadow = m.receiveShadow = true; await respiro() }; await maglia(1)
     const copie = (forme, quante) => { const m = mia(new THREE.InstancedMesh(forme[0], materiaGente(), quante)); m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.forme = forme; o.ferri.push(m); return m }
@@ -280,8 +292,8 @@ export class CorpiPista {
     if (cambio) raccordaCambio(o)
     passoPista(o, X, n, o.dt ?? 0)
     if (!a_) gestoInPista(o, X, n)
-    if (o.tavola) pesoTavola(o, n)
-    if (o.scioglie > 0) { o.scioglie = Math.max(0, o.scioglie - (o.dt ?? 0) / 0.7); const e = o.scioglie * o.scioglie * (3 - 2 * o.scioglie), D = o.da; for (const i of QUATERNI) { let s = 0; for (let j = 0; j < 4; j++) s += X[i + j] * D[i + j]; if (s < 0) for (let j = 0; j < 4; j++) D[i + j] *= -1 } for (let j = 0; j < N; j++) if (j < 45 || j > 70) X[j] += (D[j] - X[j]) * e } (o.fatta ??= new Float32Array(N)).set(X) // da una serie di mosse all'altra senza scatti; gli sci no, quelli si staccano
+    if (o.tavola && !a_ && n.forma !== 'soccorso') pesoTavola(o, n); else if (o.tavola) o.guidaTavola = 0
+    if (o.scioglie > 0) { o.scioglie = Math.max(0, o.scioglie - (o.dt ?? 0) / 0.7); const e = o.scioglie * o.scioglie * (3 - 2 * o.scioglie), D = o.da; for (const i of QUATERNI) { let s = 0; for (let j = 0; j < 4; j++) s += X[i + j] * D[i + j]; if (s < 0) for (let j = 0; j < 4; j++) D[i + j] *= -1 } for (let j = 0; j < N; j++) if (j < 45 || (j > 70 && (j < 76 || !a_))) X[j] += (D[j] - X[j]) * e } (o.fatta ??= new Float32Array(N)).set(X) // da una serie di mosse all'altra senza scatti; gli sci no, quelli si staccano
     P.azzera(); su.fromArray(X, 3).normalize(); fr.fromArray(X, 6); fr.addScaledVector(su, -fr.dot(su)).normalize(); sx.crossVectors(su, fr); base(qT, sx, su, fr); ab.fromArray(X, 71); ab.addScaledVector(su, -ab.dot(su)).normalize(); base(qB, ab, su, a.crossVectors(ab, su)); qP.copy(qB).slerp(qT, 0.3)
     if (o.passo?.arco) inclinaBacino(o.passo, qP)
     P.avanti(); fissa(P, I.Pelvis, qP); fissa(P, I.Spine, q.copy(qP).slerp(qT, 0.25)); fissa(P, I.Spine1, q.copy(qP).slerp(qT, 0.65)); fissa(P, I.Spine2, qT); q.fromArray(X, 41).normalize(); fissa(P, I.Neck, qB.copy(qT).slerp(q, 0.5)); fissa(P, I.Head, q); P.avanti()
@@ -291,7 +303,7 @@ export class CorpiPista {
     if (o.passo?.arco) distendiGambe(o, a)
     for (let g = 0; g < 4; g++) for (let i = 0; i < 2; i++) { b.fromArray(sopra, i ? aD : aS).add(a); const d = b.distanceTo(cav[i]) - lg; if (d > 0) a.addScaledVector(c.copy(cav[i]).sub(b).normalize(), d) }
     P.bx = a.x; P.by = a.y; P.bz = a.z; P.avanti()
-    for (let i = 0; i < 2; i++) { const F_ = i ? I.R_Foot : I.L_Foot; if (o.tavola) { b.set(0, 0.2, 1).applyQuaternion(qp[i]); guidaTavola(o, i, b, su, fr, sx) } else b.set(X[21 + i * 3] - X[0], X[22 + i * 3] - X[1] + 0.05, X[23 + i * 3] - X[2] + 0.02); // sulla tavola il ginocchio guarda dove guarda la punta
+    for (let i = 0; i < 2; i++) { const F_ = i ? I.R_Foot : I.L_Foot; if (o.tavola && !a_ && n.forma !== 'soccorso') { b.set(0, 0.2, 1).applyQuaternion(qp[i]); guidaTavola(o, i, b, su, fr, sx) } else { const h = i ? aD : aS; b.set(X[21 + i * 3] / k - (sopra[h] + a.x + cav[i].x) / 2, X[22 + i * 3] / k - (sopra[h + 1] + a.y + cav[i].y) / 2, X[23 + i * 3] / k - (sopra[h + 2] + a.z + cav[i].z) / 2).addScaledVector(fr, 0.03) } // quanto il ginocchio sporge dalla riga anca-piede: misurato dal bacino le gambe si aprivano ad arco // sulla tavola il ginocchio guarda dove guarda la punta
       P.due(i ? I.R_Thigh : I.L_Thigh, i ? I.R_Calf : I.L_Calf, F_, cav[i].x, cav[i].y, cav[i].z, b.x, b.y, b.z); fissa(P, F_, q.copy(qp[i]).multiply(i ? SPR : SPL)) }
     for (let i = 0; i < 2; i++) {
       if (impugnaPista(o, n, i)) { ditaGesto(o, n, i ? 'R' : 'L'); continue }

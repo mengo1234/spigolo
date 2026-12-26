@@ -80,15 +80,6 @@ export function inAria(F, o) {
   F.p[0] = misto(F.p[0], [-0.13, SUOLA + 0.17 + 0.05 * su, -0.2], k); F.p[1] = misto(F.p[1], [0.13, SUOLA + 0.07 - 0.02 * su, 0.12 + 0.1 * Math.max(0, su)], k)
   F.sc[0] = misto(F.sc[0], [-0.1, 0.05, -1], k); F.sc[1] = misto(F.sc[1], [0.1, -0.35, -0.95], k); misto(F.m[0], [-0.42, a + 0.14 + 0.1 * su, -0.24], k); misto(F.m[1], [0.44, a + 0.1 + 0.1 * su, -0.12], k)
 }
-/** Il pugno. u: secondi dal comando; i: la mano (0 sinistra, 1 destra); mira: dove arriva, nel corpo ([x, y, z]). Carica un attimo, parte col fianco e torna. */
-export const PUGNO = { parte: 0.07, arriva: 0.15, resta: 0.2, fine: 0.46 }
-export function pugno(F, u, i, mira, forte = 1) {
-  const l = i ? 1 : -1, carica = liscio(0, PUGNO.parte, u) * (1 - liscio(PUGNO.parte, PUGNO.arriva, u)), via = liscio(PUGNO.parte, PUGNO.arriva, u) ** 1.4 * (1 - liscio(PUGNO.resta, PUGNO.fine, u)), k = liscio(0, 0.05, u) * (1 - liscio(PUGNO.fine - 0.1, PUGNO.fine, u))
-  const y = mira[1], gira = l * (0.4 * carica - 0.85 * via * forte) // la spalla che colpisce va avanti: il busto gira dall'altra parte
-  F.fr = [F.fr[0] * (1 - k) + k * Math.sin(gira), F.fr[1], F.fr[2] * (1 - k) - k * Math.cos(gira)]
-  F.su = misto(F.su, [-l * 0.1 * via, 1, -0.16 - 0.24 * via + 0.1 * carica], k); F.a[2] += (-0.17 * via + 0.05 * carica) * forte; F.a[1] -= 0.03 * carica + 0.045 * via; F.a[0] += -l * 0.02 * via
-  misto(F.m[i], [l * 0.24, y - 0.12, 0.02], carica); misto(F.m[i], mira, via); misto(F.g[i], [l * 0.9, -0.35, 0.3], Math.max(carica, via)); F.te[1] += gira / R * -0.55 * k; return via
-}
 /** Chinarsi a raccogliere la neve e pigiarla. u: secondi; dura: quando la palla è pronta. */
 export const RACCOGLI = 0.42
 export function raccoglie(F, u, stretta) {

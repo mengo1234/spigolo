@@ -22,22 +22,34 @@ export function* biglietteria(C) {
   // la sala: gli sportelli in nicchia, la mensola, la fascia delle cartine, le finestre a nastro sopra
   C.entro((xs + x1) / 2, 0, muro, 0, () => {
     const L = x1 - xs
-    faccia(C, M, { w: L, y0: 0, cima: [[-L / 2, bordo], [L / 2, bordo]], fasce: [{ a: null, m: bianco, sp: 0.04 }], ap: [{ x: -0.7, y: 1.02, w: L - 2.6, h: 1.15, tipo: 'buia', p: 0.5, spalla: bianco }, { x: L / 2 - 0.75, y: 0.02, w: 1.1, h: 2.2, tipo: 'porta', m: M.scuro, vetro: false }, { x: 0, y: 4.05, w: L - 0.8, h: 1.1, tipo: 'vetrata', n: 6, telaio: M.telaioScuro, luce: true }] })
+    faccia(C, M, { w: L, y0: 0, cima: [[-L / 2, bordo], [L / 2, bordo]], fasce: [{ a: null, m: bianco, sp: 0.04 }], ap: [{ x: -0.7, y: 1.02, w: L - 2.6, h: 1.15, tipo: 'buia', p: 2.3, spalla: bianco }, { x: L / 2 - 0.75, y: 0.02, w: 1.1, h: 2.2, tipo: 'porta', m: M.scuro, vetro: false }, { x: 0, y: 4.05, w: L - 0.8, h: 1.1, tipo: 'vetrata', n: 6, telaio: M.telaioScuro, luce: true }] })
     const a = -0.7 - (L - 2.6) / 2, n = 6, p = (L - 2.6) / n
-    C.quad(M.T('intonaco', 0xe9e4d6, { neve: 0 }), [a, 1.02, -0.46], [a + n * p, 1.02, -0.46], [a + n * p, 2.17, -0.46], [a, 2.17, -0.46])
-    C.scatola(L - 2.6, 0.06, 0.55, M.inox, -0.7, 1.02, 0.02)
+    const nudo = (h) => M.T('tinta', h, { neve: 0 }), b = a + n * p, FO = -2.285, fondo = M.T('intonaco', 0xeee8d8, { neve: 0 }), chiaro = M.T('legno', 0xc99a62, { neve: 0 })
+    // dietro i vetri c'è l'ufficio vero: pavimento, soffitto con le luci, scaffali, banchi e chi ci lavora
+    C.quad(fondo, [a, 0.98, FO], [b, 0.98, FO], [b, 2.3, FO], [a, 2.3, FO]); C.quad(nudo(0x6a6258), [a, 1.03, -0.5], [b, 1.03, -0.5], [b, 1.03, FO], [a, 1.03, FO])
+    C.scatola(b - a, 0.055, 0.42, M.inox, (a + b) / 2, 1.05, 0.10); C.scatola(b - a, 0.09, 0.02, M.inox, (a + b) / 2, 1.01, 0.305); C.scatola(b - a, 0.05, 0.62, chiaro, (a + b) / 2, 1.05, -0.62)
     C.in(1, () => {
-      for (let k = 0; k < n; k++) { const x = a + (k + 0.5) * p; C.quad(M.luce, [x - 0.42, 1.28, -0.44], [x + 0.42, 1.28, -0.44], [x + 0.42, 1.95, -0.44], [x - 0.42, 1.95, -0.44]); C.lista([x, 1.28, -0.42], [x, 1.95, -0.42], 0.03, 0.03, ferro); C.scatola(0.3, 0.34, 0.06, M.bianco, x + 0.62, 1.62, -0.41); C.scatola(0.2, 0.16, 0.07, M.antracite, x + 0.62, 1.66, -0.4) }
+      const F = -0.22, su = 2.14, gi = 1.10, AL = M.zinco, NE = M.antracite
+      C.lista([a, su, F], [b, su, F], 0.07, 0.09, AL); C.lista([a, gi, F], [b, gi, F], 0.05, 0.09, AL)
+      for (let k = 0; k <= n; k++) C.asta([a + k * p, gi, F + 0.03], [a + k * p, su, F + 0.03], 0.085, 0.10, AL, [0, 0, 1])
+      for (let k = 0; k < n; k++) { const x = a + (k + 0.5) * p, w = p / 2 - 0.05
+        // due lastre col montante sottile, il passadenaro, l'interfono forato, il lettore di carte sul suo gambo, lo schermo girato verso chi compra
+        C.quad(M.lastra, [x - w, gi + 0.17, F], [x + w, gi + 0.17, F], [x + w, su, F], [x - w, su, F]); C.asta([x - w, gi + 0.17, F + 0.01], [x + w, gi + 0.17, F + 0.01], 0.022, 0.03, AL); C.scatola(0.44, 0.015, 0.3, M.inox, x - 0.06, 1.086, F + 0.02)
+        C.tondo([x - 0.06, 1.62, F + 0.005], [x - 0.06, 1.62, F + 0.022], 0.062, NE, 20); for (let q = 0; q < 6; q++) C.tondo([x - 0.06 + 0.032 * Math.cos(q * 1.047), 1.62 + 0.032 * Math.sin(q * 1.047), F + 0.02], [x - 0.06 + 0.032 * Math.cos(q * 1.047), 1.62 + 0.032 * Math.sin(q * 1.047), F + 0.026], 0.008, AL, 6)
+        C.tondo([x + 0.36, 1.08, 0.08], [x + 0.36, 1.20, 0.08], 0.013, NE, 8); C.scatola(0.082, 0.03, 0.155, NE, x + 0.36, 1.225, 0.10, 0.6); C.scatola(0.06, 0.006, 0.05, M.luce, x + 0.36, 1.252, 0.075, 0.6); C.scatola(0.058, 0.006, 0.06, nudo(0xd8dadc), x + 0.36, 1.217, 0.135, 0.6)
+        C.scatola(0.34, 0.215, 0.02, NE, x + 0.30, 1.47, F - 0.10, 0, 0.25); C.quad(M.luce, [x + 0.145, 1.375, F - 0.045], [x + 0.455, 1.375, F - 0.122], [x + 0.455, 1.565, F - 0.122], [x + 0.145, 1.565, F - 0.045]); C.tondo([x + 0.3, 1.08, F - 0.13], [x + 0.3, 1.37, F - 0.12], 0.016, NE, 8)
+        C.scatola(0.48, 0.30, 0.03, NE, x - 0.22, 1.42, -0.72, 0, PI - 0.3); C.scatola(0.05, 0.22, 0.05, NE, x - 0.22, 1.2, -0.72); C.scatola(0.36, 0.02, 0.13, NE, x - 0.18, 1.085, -0.88); C.scatola(0.20, 0.10, 0.22, nudo(0xcfd3d6), x + 0.42, 1.12, -0.68) // tastiera, schermo di spalle, stampante dei pass
+        C.scatola(0.14, 0.20, 0.012, nudo([0x2456a8, 0xb3282a, 0x2a7d4f][k % 3]), x - 0.52, 1.2, F - 0.05, -0.25); C.scritta(String(k + 1), 0.15, x, 2.03, F + 0.05, { colore: '#14336b', alto: 0.15 })
+        for (let q = 0; q < 3; q++) C.scatola(1.0, 0.022, 0.24, chiaro, x, 1.2 + q * 0.31, FO + 0.13); for (let q = 0; q < 9; q++) C.scatola(0.07, 0.17 + 0.07 * ((q * 5 + k) % 3) / 2, 0.17, nudo([0x35507a, 0xb8b2a4, 0x8e2f2f, 0x4d6b52, 0xd9d4c6][(q * 3 + k) % 5]), x - 0.42 + (q % 5) * 0.2, 1.31 + Math.floor(q / 5) * 0.31, FO + 0.13)
+        C.scatola(0.9, 0.02, 0.16, M.luce, x, 2.15, -1.3)
+      }
+      for (const [k, giro, chi] of [[0, 0.1, 433], [2, -0.12, 695], [3, 0.05, 357], [5, 0.15, 603]]) C.persona(a + (k + 0.45) * p, 0.02, -1.22, chi, false, giro) // chi: numeri di gente col berretto, senza casco né sci
       // le transenne delle code
       for (let k = 0; k <= n; k++) { const x = a + k * p; for (const z of [0.55, 1.75]) C.tondo([x, -0.1, z], [x, 0.98, z], 0.022, M.inox, 6); C.asta([x, 0.98, 0.55], [x, 0.98, 1.75], 0.04, 0.04, M.inox); C.asta([x, 0.5, 0.55], [x, 0.5, 1.75], 0.025, 0.025, M.inox) }
-      for (const [x, tinta] of [[a + 0.62, 0x2456a8], [a + 1.85, 0xb3282a]]) { const co = (h) => M.T('tinta', h, { neve: 0 }); C.scatola(1.05, 1.44, 0.06, ferro, x, 3.1, 0.06); C.quad(co(0xf4f5f3), [x - 0.48, 2.43, 0.095], [x + 0.48, 2.43, 0.095], [x + 0.48, 3.77, 0.095], [x - 0.48, 3.77, 0.095]); C.lista([x - 0.48, 3.64, 0.1], [x + 0.48, 3.64, 0.1], 0.22, 0.01, co(tinta)); for (let r = 0; r < 9; r++) { C.lista([x - 0.4, 3.4 - r * 0.105, 0.1], [x + 0.02 + 0.14 * ((r * 7) % 3), 3.4 - r * 0.105, 0.1], 0.03, 0.006, co(0x4a5058)); C.lista([x + 0.3, 3.4 - r * 0.105, 0.1], [x + 0.42, 3.4 - r * 0.105, 0.1], 0.035, 0.006, co(tinta)) } } // orari e prezzi
-      // la grande cartina delle piste: monti dipinti, cielo, le linee rosse
-      const c0 = a + 2.7, c1 = c0 + 4.3, q = (m, P, z) => C.quad(m, ...P.map(([u, v]) => [c0 + (c1 - c0) * u, 2.44 + 1.32 * v, z])); C.scatola(4.42, 1.44, 0.06, ferro, (c0 + c1) / 2, 3.1, 0.06); const co = (h) => M.T('tinta', h, { neve: 0 })
-      q(co(0x8fbde0), [[0, 0], [1, 0], [1, 1], [0, 1]], 0.1); q(co(0xb9d3ea), [[0, 0], [1, 0], [1, 0.62], [0, 0.7]], 0.104)
-      for (const [u, l, t, h] of [[0.12, 0.2, 0.82, 0xe8f0f8], [0.36, 0.24, 0.92, 0xf4f8fc], [0.62, 0.22, 0.86, 0xe4edf6], [0.86, 0.2, 0.8, 0xf2f6fb]]) { q(co(h), [[u - l, 0.06], [u, 0.06], [u, t], [u, t]], 0.108); q(co(0xb4cbe2), [[u, 0.06], [u + l, 0.06], [u, t], [u, t]], 0.108) }
-      q(co(0x3d6b4c), [[0, 0], [1, 0], [1, 0.2], [0, 0.26]], 0.112)
-      for (const [h, P] of [[0xc4242a, [[0.2, 0.12], [0.28, 0.4], [0.34, 0.74]]], [0x2456a8, [[0.44, 0.1], [0.4, 0.42], [0.37, 0.8]]], [0xc4242a, [[0.55, 0.12], [0.6, 0.44], [0.62, 0.72]]], [0x15181c, [[0.74, 0.1], [0.68, 0.36], [0.64, 0.7]]], [0x2456a8, [[0.8, 0.14], [0.84, 0.4], [0.86, 0.66]]]]) for (let k = 1; k < P.length; k++) { const X = ([u, v]) => [c0 + (c1 - c0) * u, 2.44 + 1.32 * v, 0.122]; C.lista(X(P[k - 1]), X(P[k]), 0.035, 0.01, co(h)) }
-      for (const [x, w, h2] of [[c1 + 1.0, 1.35, 1.0]]) { C.scatola(w, h2, 0.08, M.antracite, x, 3.1, 0.08); C.quad(M.luce, [x - w / 2 + 0.05, 3.1 - h2 / 2 + 0.05, 0.125], [x + w / 2 - 0.05, 3.1 - h2 / 2 + 0.05, 0.125], [x + w / 2 - 0.05, 3.1 + h2 / 2 - 0.05, 0.125], [x - w / 2 + 0.05, 3.1 + h2 / 2 - 0.05, 0.125]) }
+      // le cornici dei quadri (i fogli li appende quadri-biglietteria.js) coi faretti a collo d'oca che li illuminano
+      for (const [u, w] of [[0.60, 1.05], [1.78, 1.05], [3.64, 2.42], [5.92, 1.71]]) { const x = a + u, y = 3.17, s = 0.75; C.scatola(w + 0.02, 1.52, 0.04, M.antracite, x, y, 0.064)
+        for (const l of [-1, 1]) { C.smussa([x + l * (w / 2 + 0.03), y - s - 0.06, 0.08], [x + l * (w / 2 + 0.03), y + s + 0.06, 0.08], 0.06, 0.085, ferro, 0.008, [0, 0, 1]); C.smussa([x - w / 2, y + l * (s + 0.03), 0.08], [x + w / 2, y + l * (s + 0.03), 0.08], 0.085, 0.06, ferro, 0.008) }
+        for (const l of w > 2 ? [-0.7, 0, 0.7] : w > 1.2 ? [-0.45, 0.45] : [0]) { C.tondo([x + l, y + s + 0.05, 0.06], [x + l, y + s + 0.09, 0.30], 0.012, M.antracite, 6); C.tondo([x + l, y + s + 0.10, 0.27], [x + l, y + s + 0.03, 0.36], 0.05, M.antracite, 12, 0.062); C.tondo([x + l, y + s + 0.033, 0.355], [x + l, y + s + 0.028, 0.361], 0.05, M.luce, 12) } }
     })
   })
   yield
@@ -79,6 +91,8 @@ export function* biglietteria(C) {
   })
   C.in(2, () => { for (const [x, g] of [[x1 + 1, 0.25], [x1 + 2.2, -0.2], [x1 + 3.4, 0.1]]) C.entro(x, 0.393, zf + 0.9, g, () => { const tela = M.T('tinta', 0xe9e2cf, { neve: 0 }); for (const l of [-0.3, 0.3]) { C.asta([l, 0.02, 0.55], [l, 0.95, -0.45], 0.05, 0.035, M.miele); C.asta([l, 0.02, -0.5], [l, 0.62, 0.35], 0.05, 0.035, M.miele) } C.asta([-0.3, 0.95, -0.45], [0.3, 0.95, -0.45], 0.05, 0.04, M.miele); C.asta([-0.3, 0.4, 0.42], [0.3, 0.4, 0.42], 0.05, 0.04, M.miele); const q = [[-0.27, 0.42, 0.42], [0.27, 0.42, 0.42], [0.27, 0.36, 0.0], [-0.27, 0.36, 0.0]], r = [[-0.27, 0.36, 0], [0.27, 0.36, 0], [0.27, 0.95, -0.44], [-0.27, 0.95, -0.44]]; for (const v of [q, r]) { C.quad(tela, ...v); C.quad(tela, ...v.reverse()) } }) })
   C.impronta((xs + x1 + 1.2) / 2, (muro - 10) / 2, x1 + 1.2 - xs, muro + 10); C.impronta((x0 + xs) / 2, -6.7, xs - x0, 6.6)
+  // la sala e il piede delle scale stanno sotto la lastra: lì la neve entra solo dal bordo e muore
+  C.impronta((x0 + x1) / 2, (scala + zf + 2.4) / 2, x1 - x0 + 3, zf + 2.4 - scala, 0, true)
 }
 /** Le masse per stazioni.js: si vedono da ogni distanza e fanno da muri alla versione vicina. */
 export function massa(scatola) {
@@ -91,7 +105,7 @@ export function massa(scatola) {
   rampa.setIndex([0,5,2,0,3,5,0,2,1,3,4,5])
   rampa.computeVertexNormals()
   const bianco = [
-    S(xs,x1,-.6,h-.8,zr,muro-.62), S(x0,xs,-.6,h-.8,zr,scala),
+    S(xs,x1,-.6,.98,zr,muro-.62), S(xs,x1,2.3,h-.8,zr,muro-.62), S(xs,x1,.98,2.3,zr,muro-2.32), S(xs,xs+.6,.98,2.3,muro-2.32,muro-.62), S(x1-2.02,x1,.98,2.3,muro-2.32,muro-.62), S(x0,xs,-.6,h-.8,zr,scala),
     S(xs,x1,h-.85,h,zr,zf), S(x0,xs,h-.85,h,TAGLIO,zf),
     S(x0,xs,h-.85,h,zr,SBARCO), S(x0,xs,h-.8,h-.145,SBARCO,scala),
     S(x0-.3,x0,-.6,h,scala,zf-.6),
