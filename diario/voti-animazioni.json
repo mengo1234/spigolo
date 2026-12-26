@@ -16,5 +16,6 @@
   "NPC sulla neve/bastoni":{"prima":5,"dopo":8,"foglio":"codex-presa-pista.jpg","nota":"Continuità del polso e dei bastoni fra distanze diverse. Resta il gomito nel saluto."},
   "Scene di gruppo/salto dal tetto":{"prima":4,"dopo":8,"foglio":"codex-tetto.jpg","nota":"Stabili gli scarponi nella raccolta, corretti orli e trasporto."},
   "Giocatore/trasporto sci":{"prima":3,"dopo":8,"foglio":"codex-presa-sci.jpg","nota":"La mano raccoglie gli sci e li porta fino alla spalla. Restano da controllare i freni."},
-  "Giocatore/presa dei bastoni":{"prima":4,"dopo":8,"foglio":"codex-presa-bastoni.jpg","nota":"Presa sul manico e bastoni fuori dal fianco nella spinta e a uovo."}
+  "Giocatore/presa dei bastoni":{"prima":4,"dopo":8,"foglio":"codex-presa-bastoni.jpg","nota":"Presa sul manico e bastoni fuori dal fianco nella spinta e a uovo."},
+  "NPC al rifugio/corre":{"prima":5,"dopo":8,"foglio":"codex-corsa.jpg","nota":"Due raggi di curva con il busto e le braccia ricavati da Kimodo. Verificare la prima falcata in pendenza."}
 }
