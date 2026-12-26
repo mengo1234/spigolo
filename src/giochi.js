@@ -6,6 +6,8 @@ import { SuoniGioco } from './suoni-gioco.js'
 import { Nevischio } from './nevischio.js'
 import { Pedane, posti } from './pedane.js'
 import { Cubi, OGGETTI } from './cubi.js'
+import { Sfide } from './sfide.js'
+import { DisegnoSfide } from './sfide-disegno.js'
 
 const secondi = (t) => `${t.toFixed(1).replace('.', ',')} s`
 for (const v of VIE) { DISEGNI[v.id] = (c) => figura(c, v.id); COLORI[v.id] = v.colore }
@@ -29,7 +31,15 @@ export class Giochi {
     const piane = posti({ percorsi: lunghi, pendenza, buono, quanti: 24, ogni: 430, primo: 150, lontane: 190, seme: 1, pendii: [0.07, 0.27] })
     this.pedane = new Pedane({ scena, altezza, posti: piane })
     const file = posti({ percorsi: lunghi, pendenza, buono: (x, z, tx, tz) => buono(x, z, tx, tz) && da(piane, x, z, 34), quanti: 40, ogni: 300, primo: 70, lontane: 130, scarto: 0.35, seme: 5, pendii: [0.02, 0.36] })
-    this.cubi = new Cubi({ scena, altezza, posti: file, polvere: this.nevischio, gente: () => gente.lista, sorprese, urto: (x, z) => M.urto(x, z) }); this.cubi.pista = (x, z) => { const q = M.piste.vicina(x, z, dove); return q.margine > -12 ? q : null }
+    this.cubi = new Cubi({ scena, altezza, posti: file, polvere: this.nevischio, gente: () => this.bersagli(gente.lista), sorprese, urto: (x, z) => M.urto(x, z) }); this.cubi.pista = (x, z) => { const q = M.piste.vicina(x, z, dove); return q.margine > -12 ? q : null }
+  }
+  /** Chi si può colpire con la neve: la gente, e chi ti ha sfidato a palle di neve. */
+  bersagli(L) { const b = this.sfide?.bersaglio(); if (!b) return L; const q = this.mira ??= []; q.length = 0; q.push(...L, b); return q }
+  /** Le sfide al volo (sfide.js) nascono col primo passo, quando il copione c'è già. */
+  sfida(S, dt, A) {
+    const X = S.R.extra, H = X.vivi?.H; if (!H) return null
+    if (!this.sfide) this.sfide = new Sfide({ H, X, mondo: this.M, disegno: new DisegnoSfide({ scena: this.M.scena, altezza: this.altezza, cubi: this.cubi, compagnia: () => X.vivi.compagnia, camera: () => X.vivi.scena.c }) })
+    const q = this.sfide.passo(S, dt, A); this.sfide.disegno.passo(dt, this.sfide); return q
   }
   /** Sulla cartina: la linea tratteggiata e il medaglione della porta. */
   sullaCartina(mappa) {
@@ -62,7 +72,7 @@ export class Giochi {
     this.nevischio.passo(dt, d); this.zampillo.passo(dt, d)
     P.lista.forEach((V, i) => { const b = this.segni[i], l = Math.hypot(d.x - V.X[0], d.z - V.Z[0]); b.visible = !gara && !T && !S.fermati && l > 26 && l < 420; if (b.visible) { b.position.set(V.X[0], this.altezza(V.X[0], V.Z[0]) + 9.5, V.Z[0]); b.userData.metri(l); b.material.opacity = Math.min(1, (420 - l) / 110 + 0.2) } })
     if (this.tinta !== T?.V) { this.tinta = T?.V; const b = document.getElementById('garaBox'); if (b) b.style.background = T ? T.V.colore : '' }
-    return P.riquadro()
+    const sfida = this.sfida(S, dt, A); return P.riquadro() ?? sfida
   }
 
   /** La camera: quando la valanga si stacca si gira un attimo a mostrartela; i colpi la fanno tremare. */
