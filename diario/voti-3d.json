@@ -217,5 +217,15 @@
   "scarponi/gancio": {"prima":5,"dopo":8,"foglio":"codex-scarponi-medio-webgl.jpg","nota":"Leva e sede leggibili anche a dettaglio medio. Rivedere le ombre dei piccoli perni."},
   "scarponi/lacci": {"prima":5,"dopo":8,"foglio":"codex-scarponi-tavola-webgl.jpg","nota":"Gli incroci passano a quote diverse. Da ricontrollare sui modelli più scuri."},
   "attrezzi-gente/attacco": {"prima":4,"dopo":7,"foglio":"codex-gusci-pista.jpg","nota":"Le ganasce ora hanno spalle sfaccettate e ali laterali. Il perno della talloniera si perde a distanza."},
-  "attrezzi-gente/attaccoMorbido": {"prima":4,"dopo":7,"foglio":"codex-gusci-pista.jpg","nota":"Fasce curve, sponda raccordata sul perno e schienale concavo. Controllare ancora la fibbia inclinata."}
+  "attrezzi-gente/attaccoMorbido": {"prima":4,"dopo":7,"foglio":"codex-gusci-pista.jpg","nota":"Fasce curve, sponda raccordata sul perno e schienale concavo. Controllare ancora la fibbia inclinata."},
+  "après/botte": {"prima": 2, "dopo": 9, "foglio": "apres-legno.jpg", "nota": "Ventidue doghe col ventre, sei cerchi ribattuti, fondo incassato e cocchiume."},
+  "après/catasta di legna": {"prima": 2, "dopo": 9, "foglio": "apres-legno.jpg", "nota": "Ceppi spaccati incastrati uno per uno, con anelli, crepe e corteccia. Prima era un disegno su un pannello."},
+  "après/tavolo tondo e sedie": {"prima": 2, "dopo": 8, "foglio": "apres-legno.jpg", "nota": "Telaio di tubo e trecce vere. La trama dello schienale è ancora larga vista da mezzo metro."},
+  "après/palco": {"prima": 4, "dopo": 9, "foglio": "apres-legno.jpg", "nota": "Assi separate con viti, angolare e lampadine sul bordo."},
+  "après/lavagna": {"prima": 6, "dopo": 9, "foglio": "apres-legno.jpg", "nota": "Dietro è chiusa, con cerniere, catenella e gessi. Prima si leggeva il menu a rovescio."},
+  "après/lanterna": {"prima": 4, "dopo": 8, "foglio": "apres-luci-griglia.jpg", "nota": "Braccio a ricciolo, tettuccio a due falde, crociere. Il ricciolo in cima è ancora sfaccettato."},
+  "après/candela e tovaglia": {"prima": 2, "dopo": 8, "foglio": "apres-luci-griglia.jpg", "nota": "Bugia smaltata, cera che cola, tovaglia tessuta coi lembi che cadono."},
+  "après/griglia": {"prima": 3, "dopo": 8, "foglio": "apres-luci-griglia.jpg", "nota": "Graticola di tondini, brace e salsicce arrostite. I pezzi di brace sono ancora un po' squadrati da vicino."},
+  "après/festone": {"prima": 3, "dopo": 7, "foglio": "apres-luci-griglia.jpg", "nota": "Rametti veri attorno al cavo. Da vicino gli aghi restano piatti: da rifare."},
+  "après/lucine": {"prima": 3, "dopo": 9, "foglio": "apres-luci-griglia.jpg", "nota": "Lampadine a goccia col portalampada al posto degli ottaedri."}
 }
