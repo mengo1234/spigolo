@@ -90,7 +90,10 @@ class Copione {
     this.ostacoli.push({ x, z, w: L + .1, d: 2 * d + (tipo === 'birra' ? .3 : .56), giro }); this.piani.push({ x, z, w: L, d: tipo === 'birra' ? .52 : .82, giro, y: .783 }); for (const v of [-1, 1]) { const [px, pz] = P(0, v * d); this.piani.push({ x: px, z: pz, w: L, d: .36, giro, y: .472 }) }
     return { x, z, giro, P, d, posto: (u, v) => { const [px, pz] = P(u, v * (d - .02)); return { x: px, z: pz, giro: giro + (v < 0 ? 0 : PI) } }, su: (u, v = 0) => { const [px, pz] = P(u, v); return { x: px, z: pz, y: .783 } } }
   }
-  seduto(T, u, v, tipo, fa2, o = {}) { const q = T.posto(u, v); return this.uno(tipo, 'siede', q.x, q.z, q.giro, { fa2, m: { quota: .472, tavolo: .783, centro: { x: T.x, y: 1.25, z: T.z }, ...o.m }, ...o, ...(o.m ? { m: { quota: .472, tavolo: .783, centro: { x: T.x, y: 1.25, z: T.z }, ...o.m } } : {}) }) }
+  seduto(T, u, v, tipo, fa2, o = {}) {
+    const q = T.posto(u, v), m = { quota: .472, tavolo: .783, centro: { x: T.x, y: 1.25, z: T.z }, panca: { u, v, d: T.d }, ...o.m }
+    return this.uno(tipo, 'siede', q.x, q.z, q.giro, { fa2, ...o, m })
+  }
   /** Cose ferme sul tavolo: [tipo, u, v, giro, pieno]. */
   sopra(T, lista) { for (const [tipo, u, v, g = 0, pieno = 1, dy = 0] of lista) { const [x, z] = T.P(u, v); this.fermi.push({ tipo, x, z, y: .783 + (ALTO[tipo] ?? 0) + dy, giro: T.giro + g, pieno }) } }
   /** Una giacca buttata sulla panca (v = -1 o 1) e un paio di bastoncini appoggiati alla testa del tavolo (l = -1 o 1). */

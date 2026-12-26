@@ -4,6 +4,7 @@
 import { andatura, levaSuola } from './scarpe-passo.js'
 import { conversazione, maniInAscolto, spazioGiacca, appoggioAlTavolo, lasciaTavolo } from './conversazione.js'
 import { saluto } from './saluto-rifugio.js'
+import { sottoTavolo } from './piedi-panca.js'
 import { cambiaSeduta, raccordaPiedi, alzaPunta } from './raccordi-passo.js'
 import { INDICE } from './persone-corpo.js'
 import { passiBallo, raccordaBallo, ginocchioBallo } from './passi-ballo.js'
@@ -34,7 +35,7 @@ export class Corpo {
   /** Il punto di partenza di ogni azione: in piedi, rilassati, braccia lungo i fianchi, il respiro. */
   riposo() {
     const T = this.T; T.fill(0); for (const [o, s] of [[B.L, 1], [B.R, -1]]) { T[o] = s * .262; T[o + 1] = .905; T[o + 2] = .06; T[o + 3] = s * .35; T[o + 4] = -.25; T[o + 5] = -1; T[o + 6] = s * .04; T[o + 7] = -1; T[o + 8] = .22; T[o + 9] = -s; T[o + 10] = 0; T[o + 11] = -.15; T[o + 12] = .32; T[o + 13] = .25 }
-    T[B.ginocchia] = .012; T[B.largo] = .012 + .018 * caso(this.seme * 4.4); T[B.aperti] = 12; T[B.sorriso] = .15; this.siede = 0; this.protegge = false; this.avanti = .42; this.piediSu = 0
+    T[B.ginocchia] = .012; T[B.largo] = .012 + .018 * caso(this.seme * 4.4); T[B.aperti] = 12; T[B.sorriso] = .15; this.siede = 0; this.protegge = false; this.panca = null; this.avanti = .42; this.piediSu = 0
   }
   mano(l, x, y, z, m = 0) { const o = l ? B.R : B.L; this.T[o] = x; this.T[o + 1] = y; this.T[o + 2] = z; this.T[l ? B.mR : B.mL] = m }
   gomito(l, x, y, z) { const o = (l ? B.R : B.L) + 3; this.T[o] = x; this.T[o + 1] = y; this.T[o + 2] = z }
@@ -45,7 +46,7 @@ export class Corpo {
   terra(x, z) { return this.suolo ? this.suolo(x, z) : this.y }
   casa(i, o, avanti = 0) { const s = i ? -1 : 1, a = (.105 + this.X[B.largo]) * this.k * s, c = cos(this.giro), q = sin(this.giro); o.x = this.x + a * c + avanti * q; o.z = this.z - a * q + avanti * c; o.g = this.giro + s * this.X[B.aperti] * PI / 180; return o }
   /** Mette subito i piedi al loro posto (alla nascita o dopo un salto di luogo). */
-  pianta() { for (let i = 0; i < 2; i++) { const f = this.piedi[i]; this.casa(i, f, this.siede ? this.avanti * this.k : 0); f.y = this.siede ? this.y + this.piediSu * this.k : this.terra(f.x, f.z); f.t = 1; f.x1 = f.x; f.z1 = f.z; f.y1 = f.y; f.g1 = f.g } }
+  pianta() { for (let i = 0; i < 2; i++) { const f = this.piedi[i]; if (this.panca) sottoTavolo(this, f, i); else this.casa(i, f, this.siede ? this.avanti * this.k : 0); f.y = this.siede ? this.y + this.piediSu * this.k : this.terra(f.x, f.z); f.t = 1; f.x1 = f.x; f.z1 = f.z; f.y1 = f.y; f.g1 = f.g } }
   /** Sceglie da solo i passi: quando un piede resta lontano da dove dovrebbe stare, ci va. Con la velocità diventa camminata o corsa. */
   bilancia(dt) {
     const v = Math.hypot(this.vx, this.vz) * 1, a = this.piedi[0], b = this.piedi[1]; if (this.aria > 0) return; const mosso = a.t < 1 || b.t < 1, T = v > 2.2 ? .37 / Math.sqrt(this.fretta) : v > .2 ? Math.max(.30, .52 - v * .085) / this.fretta : .34
@@ -254,7 +255,7 @@ export const AZIONI = {
     if (m.centro) c.guarda(m.centro.x, m.centro.y, m.centro.z, .8); const j = 1 - i; if (f > .7) { AZIONIgesto(c, j, t) } },
   /** Seduto: m.quota = altezza del sedile (sopra c.y), m.tavolo = altezza del piano, m.fa = mangia|beve|parla|canta|dorme|ride. */
   siede(c, t, m) {
-    c.riposo(); const T = c.T, k = c.k, tav = (m.tavolo ?? .82) / k, sed = (m.quota ?? .47) / k; c.siede = 1; T[B.by] = sed + .095 - c.posa.L.bacino; T[B.bz] = -.02; T[B.ginocchia] = 0; T[B.largo] = .09 + .03 * vaga(t * .1, c.s); vivo(c, t * .8); T[B.bx] *= .4; T[B.sx] += 9; T[B.brx] = -4
+    c.riposo(); const T = c.T, k = c.k, tav = (m.tavolo ?? .82) / k, sed = (m.quota ?? .47) / k; c.siede = 1; if (k >= .8) c.panca = m.panca; T[B.by] = sed + .095 - c.posa.L.bacino; T[B.bz] = -.02; T[B.ginocchia] = 0; T[B.largo] = .09 + .03 * vaga(t * .1, c.s); vivo(c, t * .8); T[B.bx] *= .4; T[B.sx] += 9; T[B.brx] = -4
     const appoggia = (i, x = .22, z = .40, y = 0) => { const s = i ? -1 : 1; c.mano(i, s * x, tav + .035 + y, z, 1); c.palmo(i, -s * .55, -.06, .85, 0, -1, 0); c.dita(i, .28, .2); c.gomito(i, s, -.35, -.5) }
     const fa = m.fa ?? 'parla', i = fa === 'parla' && m.bicchiere === -1 ? 0 : m.bicchiere ?? 1; appoggia(0); appoggia(1)
     if (fa === 'mangia') {   // forchetta nella destra: infilza, porta alla bocca, mastica
