@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { tipografia } from './sostanze.js'
 import { caso } from './banco.js'
 import { fondale, logoIn, sponsor, velaMarca } from './stampe-marche.js'
+import { astaPartenza, piedeTreppiede, staffaFotocellula, supportoPartenza } from './cronometro-gara.js'
 
 const PI = Math.PI
 export const font = (px, peso = 800, corsivo = false) => `${corsivo ? 'italic ' : ''}${peso} ${px}px "Barlow Condensed", "Arial Narrow", sans-serif`
@@ -154,14 +155,33 @@ export function bandierine(B, a, b, { colori = ['#b3221c', '#e0b021', '#1c4f9c',
 
 /** Il cancelletto: due paletti robusti, le molle, il sensore; la bacchetta è a parte perché si apre. */
 export function* cancelletto(B, z = 0.35) {
-  for (const l of [-1, 1]) { const x = l * 0.5, y = B.suolo(x, z); B.con('#b3221c', 'vernice', 0.5).tornio([[0.055, -0.3], [0.055, 0.55], [0.05, 0.62], [0.03, 0.645], [0, 0.65]], 16, [x, y, z]); B.con('#f1f0ea', 'rifrangente', 0.2).tornio([[0.056, 0.32], [0.0575, 0.322], [0.0575, 0.40], [0.056, 0.402]], 16, [x, y, z]); B.con('#23262a', 'vernice').scatola([0.08, 0.11, 0.08], [x - l * 0.01, y + 0.52, z + 0.06], null, 0.014); B.con('#8b9297', 'alluminio').tornio([[0.022, 0.44], [0.022, 0.6]], 10, [x - l * 0.05, y, z + 0.06]); B.cumulo(x, z, 0.3, 0.08, 0.06) } yield
+  for (const l of [-1, 1]) {
+    const x = l * .5, y = B.suolo(x, z)
+    B.con('#b3221c', 'vernice', .5).tornio([[0.055, -0.3], [0.055, 0.55], [0.05, 0.62], [0.03, 0.645], [0, 0.65]], 16, [x, y, z])
+    B.con('#f1f0ea', 'rifrangente', .2).tornio([[0.056, 0.32], [0.0575, 0.322], [0.0575, 0.40], [0.056, 0.402]], 16, [x, y, z])
+    if (B.grado > 1) supportoPartenza(B, x, y, z, l)
+    else { B.con('#23262a', 'vernice').scatola([0.08, 0.11, 0.08], [x - l * 0.01, y + 0.52, z + 0.06], null, 0.014); B.con('#8b9297', 'alluminio').tornio([[0.022, 0.44], [0.022, 0.6]], 10, [x - l * 0.05, y, z + 0.06]); }
+    B.cumulo(x, z, 0.3, 0.08, 0.06) } yield
   B.con('#17191b', 'gomma').curvo([[0.52, B.suolo(0.52, z) + 0.5, z + 0.1], [0.75, B.suolo(0.75, z) + 0.06, z + 0.25], [1.4, B.suolo(1.4, z - 0.2) + 0.02, z - 0.2], [2.4, B.suolo(2.4, -0.4) + 0.02, -0.4]], 0.009, 5)
 }
-export function bacchetta(B) { B.con('#c9ced2', 'alluminio').tubo([[0, 0, 0], [0.42, 0, 0]], 0.0075, 7); B.con('#d9541a', 'gomma').tubo([[0.3, 0, 0], [0.44, 0, 0]], 0.013, 7); B.con('#23262a', 'vernice').tornio([[0.024, -0.03], [0.024, 0.03]], 10) }
+export function bacchetta(B) {
+  if (B.grado > 1) return astaPartenza(B)
+  B.con('#c9ced2', 'alluminio').tubo([[0, 0, 0], [0.42, 0, 0]], 0.0075, 7); B.con('#d9541a', 'gomma').tubo([[0.3, 0, 0], [0.44, 0, 0]], 0.013, 7); B.con('#23262a', 'vernice').tornio([[0.024, -0.03], [0.024, 0.03]], 10) }
 /** Fotocellule del cronometro: treppiedi col proiettore e il riflettore, uno per lato. */
 export function fotocellula(B, x, z, verso) {
-  const y = B.suolo(x, z), h = 0.98; B.con('#2a2d30', 'vernice', 0.3); for (let k = 0; k < 3; k++) { const a = k * 2.094 + 0.5; B.tubo([[x, y + 0.66, z], [x + Math.cos(a) * 0.27, B.suolo(x + Math.cos(a) * 0.27, z + Math.sin(a) * 0.27) - 0.05, z + Math.sin(a) * 0.27]], 0.011, 6) } B.con('#b4babf', 'alluminio').tubo([[x, y + 0.6, z], [x, y + h - 0.05, z]], 0.016, 8)
-  B.con('#d9a21c', 'vernice', 0.7).scatola([0.2, 0.13, 0.12], [x, y + h, z], null, 0.022); B.con('#1c1f22', 'gomma').tornio([[0.03, 0], [0.045, 0.01], [0.045, 0.05], [0.036, 0.055], [0.034, 0.02]], 14, [x - verso * 0.1, y + h, z], [0, 0, verso * PI / 2]); B.con('#8a1410', 'vetro').disco(0.033, [x - verso * 0.128, y + h, z], [0, -verso * PI / 2, 0], null, 14); if (B.grado > 1) { B.con('#17191b', 'gomma').curvo([[x + verso * 0.1, y + h, z], [x + verso * 0.2, y + 0.5, z + 0.04], [x + verso * 0.3, y + 0.03, z + 0.1], [x + verso * 0.8, B.suolo(x + verso * 0.8, z) + 0.02, z]], 0.007, 5); B.cappello([0.19, 0.11], [x, y + h + 0.066, z], null, 0.03, 2) }
+  const y = B.suolo(x, z), h = 0.98
+  for (let k = 0; k < 3; k++) {
+    const a = k * 2.094 + .5, ax = Math.cos(a) * .27, az = Math.sin(a) * .27, ay = B.suolo(x + ax, z + az) - .05
+    B.con('#2a2d30', 'vernice', .3).tubo([[x, y + .66, z], [x + ax, ay, z + az]], .011, 6)
+    if (B.grado > 1) piedeTreppiede(B, x, y, z, ax, ay, az)
+  }
+  B.con('#b4babf', 'alluminio').tubo([[x, y + 0.6, z], [x, y + h - 0.05, z]], 0.016, 8)
+  B.con('#d9a21c', 'vernice', .7).scatola([.2, .13, .12], [x, y + h, z], null, .022)
+  B.con('#1c1f22', 'gomma').tornio([[0.03, 0], [0.045, 0.01], [0.045, 0.05], [0.036, 0.055], [0.034, 0.02]], 14, [x - verso * 0.1, y + h, z], [0, 0, verso * PI / 2])
+  B.con('#8a1410', 'vetro').disco(0.033, [x - verso * 0.128, y + h, z], [0, -verso * PI / 2, 0], null, 14)
+  if (B.grado > 1) {
+    staffaFotocellula(B, x, y, z, verso)
+    B.con('#17191b', 'gomma').curvo([[x + verso * 0.1, y + h, z], [x + verso * 0.2, y + 0.5, z + 0.04], [x + verso * 0.3, y + 0.03, z + 0.1], [x + verso * 0.8, B.suolo(x + verso * 0.8, z) - 0.01, z]], 0.007, 5); B.cappello([0.19, 0.11], [x, y + h + 0.066, z], null, 0.03, 2) }
 }
 /** Il baracchino di partenza: assi di larice, tetto con la neve, panca, cronometro sul banco, orologio che batte. */
 export function* capanno(B, x, z, giro, nome) {

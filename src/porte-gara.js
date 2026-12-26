@@ -11,6 +11,35 @@ const T = (k, w, h, f) => tipografia().zona(k, w, h, f)
 export const MEZZA = 0.395
 const telo = () => T('telo', 384, 174, (x) => { x.scale(0.75, 0.75); x.save(); x.scale(2, 2); // bianco dove prende il colore della porta; la fascia chiara resta chiara (vedi sotto)
   x.fillStyle = '#ffffff'; x.fillRect(0, 0, 256, 116); x.fillStyle = 'rgba(0,0,0,.10)'; x.fillRect(0, 0, 256, 7); x.fillRect(0, 109, 256, 7); x.fillStyle = 'rgba(0,0,0,.22)'; for (let i = 0; i < 64; i++) { x.fillRect(i * 4, 6, 2, 1); x.fillRect(i * 4, 109, 2, 1) }
+  // Rinforzi cuciti in diagonale agli angoli. L'atlante rimane quello
+  // della stampa originale, compresa la fascia chiara con lo sponsor.
+  x.save()
+  x.lineWidth = .65
+  for (const i of [0, 1]) for (const j of [0, 1]) {
+    x.save()
+    x.translate(i * 256, j * 116)
+    x.scale(i ? -1 : 1, j ? -1 : 1)
+    x.beginPath()
+    x.moveTo(0, 0)
+    x.lineTo(41, 0)
+    x.lineTo(0, 31)
+    x.closePath()
+    x.fillStyle = 'rgba(0,0,0,.15)'
+    x.fill()
+    x.strokeStyle = 'rgba(0,0,0,.38)'
+    x.stroke()
+    x.setLineDash([1.5, 1.1])
+    x.beginPath()
+    x.moveTo(1, 27)
+    x.lineTo(35, 1)
+    x.moveTo(7, 0)
+    x.lineTo(7, 58)
+    x.moveTo(0, 2)
+    x.lineTo(128, 2)
+    x.stroke()
+    x.restore()
+  }
+  x.restore()
   x.restore(); logoIn(x, 'rosicone', 256, 116, 330, 50, { colore: '#c8102e', filo: '#ffffff', fondo: '#ffffff', taglio: false }); for (const a of [46, 466]) segno(x, 'rosicone', a, 116, 25, '#17191d', '#ffffff')
 })
 /** Un telo fra due pali, a cavallo dell'origine. */
@@ -19,26 +48,100 @@ export function* modelloPorta(B) {
   for (const [k, l] of [[0, -1], [1, 1]]) {
     const x = l * MEZZA, o = { segni: TINTA, peso: k }, neutro = { peso: k }
     // il palo gira attorno alla sua base: nel modello sta già al suo posto, la piega lo inclina senza spostarne il piede
-    B.con('#ffffff', 'liscio', 0.10, o).tornio([[0.0145, 0.2], ...(G ? Array.from({ length: G > 1 ? 13 : 5 }, (_, i, m = G > 1 ? 13 : 5) => [0.0145, 0.21 + (H - 0.32) * i / (m - 1)]) : [[0.0145, 1.1]]), [0.0145, H - 0.06], [0.0145, H - 0.03], [0.012, H - 0.008], [0, H]].map(([r, y]) => [r * 1.07, y]), G > 1 ? 16 : 6, [x, 0, 0], undefined, G ? { zona: graffi(), avvolta: [0.1, H] } : {})
+    const r = .0145 * 1.07, n = G > 1 ? 13 : 5
+    const profilo = G ? Array.from({ length: n }, (_, i) => [r, .21 + (H - .32) * i / (n - 1)])
+      : [[r, -.12], [r, 1.1]] // anche la sagoma lontana arriva nella neve
+    profilo.push([r, H - .06], [r, H - .03], [.0128, H - .008], [0, H])
+    B.con('#ffffff', 'liscio', .10, o).tornio(profilo, G > 1 ? 16 : 6, [x, 0, 0], undefined,
+      G ? { zona: graffi(), avvolta: [.1, H] } : {})
     if (!G) continue
-    // lo snodo: molla fra due boccole nere, e la vite che resta nella neve
-    B.con('#1b1d20', 'gomma', 0.1, neutro).tornio([[0.0165, 0.13], [0.024, 0.135], [0.026, 0.17], [0.024, 0.215], [0.0175, 0.22]], 14, [x, 0, 0]); B.con('#8b9297', 'alluminio', 0, neutro); if (G > 1) { const n = 40; B.tubo(Array.from({ length: n + 1 }, (_, i) => [x + Math.cos(i * 0.9) * 0.0165, 0.045 + i / n * 0.09, Math.sin(i * 0.9) * 0.0165]), 0.0035, 4, { tappi: false }) } else B.tornio([[0.017, 0.04], [0.017, 0.14]], 8, [x, 0, 0]); B.con('#1b1d20', 'gomma', 0.1).tornio([[0.022, -0.12], [0.025, 0.03], [0.022, 0.05], [0, 0.052]], 12, [x, 0, 0])
-    if (G > 1) { B.con('#f3f2ec', 'rifrangente', 0, neutro).tornio([[0.0172, 0.62], [0.0176, 0.622], [0.0176, 0.68], [0.0172, 0.682]], 14, [x, 0, 0]) }
+    // Le due boccole stringono il perno alle estremità della molla. Lo
+    // stelo sotto le spire resta visibile quando il palo si piega.
+    B.con('#1b1d20', 'gomma', .1, neutro).tornio(G > 1 ? [
+      [.015, .130], [.0235, .133], [.025, .139], [.025, .146], [.022, .149],
+      [.025, .153], [.026, .175], [.024, .193], [.021, .196], [.024, .2],
+      [.023, .213], [.019, .218], [.015, .221],
+    ] : [[.0165, .13], [.024, .135], [.026, .17], [.024, .215], [.0175, .22]], 14, [x, 0, 0])
+    B.con('#8b9297', 'alluminio', 0, neutro)
+    if (G > 1) {
+      B.tubo(Array.from({ length: 41 }, (_, i) => [
+        x + Math.cos(i * .9) * .0165, .045 + i / 40 * .09, Math.sin(i * .9) * .0165,
+      ]), .0035, 4, { tappi: false })
+      B.con('#363d41', 'zinco', 0, neutro).tornio([[.0125, .045], [.012, .089], [.0125, .135]], 9, [x, 0, 0])
+      B.con('#bcc3c5', 'alluminio', 0, neutro).tornio([[.022, .044], [.022, .052], [.013, .054]], 14, [x, 0, 0])
+    } else B.tornio([[.017, .04], [.017, .14]], 8, [x, 0, 0])
+    B.con('#1b1d20', 'gomma', .1, neutro).tornio([[.022, -.12], [.025, .03], [.022, .05], [0, .052]], 12, [x, 0, 0])
+    if (G > 1) B.con('#f3f2ec', 'rifrangente', 0, neutro).tornio([
+      [.0154, .62], [.0176, .622], [.0176, .68], [.0154, .682],
+    ], 16, [x, 0, 0])
   }
   yield
   // il telo: guaine infilate sui pali, tese ai quattro angoli; pieghe che scendono dagli angoli alti e pancia di vento
   const y0 = 1.02, h = 0.51, z = telo(), nu = G > 1 ? 26 : G ? 10 : 2, nv = G > 1 ? 10 : G ? 4 : 1
   const piega = (u, v) => { const a = Math.min(u, 1 - u), t = Math.sin(Math.PI * u); return 0.035 * t * Math.sin(Math.PI * (0.25 + v * 0.6)) + (G ? 0.012 * Math.sin((u * 2.2 + v) * 7) * t + 0.010 * Math.sin((v - a * 1.9) * 26) * Math.exp(-a * 5) * t ** 0.3 : 0) }
   const bordo = (u, v) => y0 + h * v + (1 - 2 * v) * 0.022 * Math.sin(Math.PI * u)
-  for (const f of G > 1 ? [1, -1] : [1]) {
-    const riga = (v0, v1, segni, col, zona) => { const n = Math.max(1, Math.round(nv * (v1 - v0))); B.con(col, 'tessuto', 0.05, { segni, vento: (x) => [0, 0, 0.022 * Math.sin(Math.PI * (x / MEZZA + 1) / 2), x * 0.12] }); const da = B.n; B.griglia(nu, n, (u, w) => { const v = v0 + (v1 - v0) * w, U = f > 0 ? u : 1 - u; return [(U - 0.5) * 2 * MEZZA, bordo(U, v), piega(U, v) + f * (0.0015 + 0.0075 * Math.sin(Math.PI * v) ** 0.5)] /* i due strati un po' staccati: così il telo non si fa ombra da solo a quadretti */ }, { zona, stampa: (u, w) => [u, v0 + (v1 - v0) * w], metri: [1.5, h * (v1 - v0)] }); for (let i = da; i < B.n; i++) B.G[i * 4 + 3] = Math.max(0, Math.min(1, (B.P[i * 3] / MEZZA + 1) / 2)) }
-    riga(0, 0.35, TINTA, '#ffffff', z); riga(0.35, 0.65, 0, '#f1efe8', z); riga(0.65, 1, TINTA, '#ffffff', z)
+  // I due strati entrano nella guaina per circa 2 mm. Interpolazione e
+  // vento terminano qui, così il bordo resta sul suo palo anche sotto urto.
+  const largo = G > 1 ? MEZZA - .0165 : MEZZA
+  const vento = x => [0, 0, .022 * Math.sin(Math.PI * (x / largo + 1) / 2), x * .12]
+  const pesa = da => {
+    for (let i = da; i < B.n; i++) B.G[i * 4 + 3] = Math.max(0, Math.min(1, (B.P[i * 3] / largo + 1) / 2))
   }
-  if (G) for (const [k, l] of [[0, -1], [1, 1]]) { B.con('#ffffff', 'tessuto', 0.05, { segni: TINTA, peso: k }).tornio([[0.0185, y0], [0.021, y0 + 0.01], [0.021, y0 + h - 0.01], [0.0185, y0 + h]], 10, [l * MEZZA, 0, 0]) }
+  for (const f of G > 1 ? [1, -1] : [1]) {
+    const riga = (v0, v1, segni, col) => {
+      const n = Math.max(1, Math.round(nv * (v1 - v0))), da = B.n
+      B.con(col, 'tessuto', .05, { segni, vento })
+      B.griglia(nu, n, (u, w) => {
+        const v = v0 + (v1 - v0) * w, U = f > 0 ? u : 1 - u
+        return [(U * 2 - 1) * largo, bordo(U, v), piega(U, v) + f * (.0015 + .0075 * Math.sqrt(Math.sin(Math.PI * v)))]
+      }, { zona: z, stampa: (u, w) => [u, v0 + (v1 - v0) * w], uv: (u, w) => [u * 1.5, h * (v0 + (v1 - v0) * w)] })
+      pesa(da)
+    }
+    riga(0, .35, TINTA, '#ffffff')
+    riga(.35, .65, 0, '#f1efe8')
+    riga(.65, 1, TINTA, '#ffffff')
+  }
+  if (G > 1) {
+    // Bordo alto e basso ripiegati fra i due strati. Stesso campionamento
+    // delle pieghe, stessi pesi e fase del vento su tutta la cucitura.
+    B.con('#e9e9e6', 'tessuto', .08, { segni: TINTA, vento })
+    for (const v of [0, 1]) {
+      const da = B.n
+      B.griglia(nu, 3, (u, w) => [
+        (u * 2 - 1) * largo, bordo(u, v) + (2 * v - 1) * .002 * Math.sin(Math.PI * w),
+        piega(u, v) + .0015 * Math.cos(Math.PI * w),
+      ], { rovescia: !v, metri: [largo * 2, .006] })
+      pesa(da)
+    }
+  }
+  if (G) for (const [k, l] of [[0, -1], [1, 1]]) {
+    B.con('#ffffff', 'tessuto', .05, { segni: TINTA, peso: k }).tornio(G > 1 ? [
+      [.0153, y0 + .003], [.018, y0 - .001], [.022, y0 + .003], [.022, y0 + .013],
+      [.0207, y0 + .022], [.022, y0 + .032], [.021, y0 + h / 2], [.022, y0 + h - .032],
+      [.0207, y0 + h - .022], [.022, y0 + h - .013], [.022, y0 + h - .003],
+      [.018, y0 + h + .001], [.0153, y0 + h - .003],
+    ] : [[.0185, y0], [.021, y0 + .01], [.021, y0 + h - .01], [.0185, y0 + h]], G > 1 ? 14 : 10, [l * MEZZA, 0, 0])
+  }
   // le fascette che chiudono la guaina ai quattro angoli, con la coda tagliata, e il tappo del palo
-  if (G > 1) for (const [k, l] of [[0, -1], [1, 1]]) { B.con('#1b1d20', 'pvc', 0, { peso: k }); for (const y of [y0 + 0.022, y0 + h - 0.022]) { B.tornio([[0.0205, y - 0.0035], [0.0232, y - 0.003], [0.0232, y + 0.003], [0.0205, y + 0.0035]], 14, [l * MEZZA, 0, 0]); B.scatola([0.008, 0.010, 0.009], [l * (MEZZA + 0.0235), y, 0.006], null, 0.002); B.tubo([[l * (MEZZA + 0.024), y, 0.010], [l * (MEZZA + 0.030), y + 0.004, 0.026]], 0.0016, 4) } B.con('#1b1d20', 'gomma', 0.5, { peso: k }).tornio([[0.0158, H - 0.05], [0.0182, H - 0.046], [0.0182, H - 0.012], [0.0135, H + 0.003], [0, H + 0.006]], 14, [l * MEZZA, 0, 0]) }
+  if (G > 1) for (const [k, l] of [[0, -1], [1, 1]]) {
+    B.con('#1b1d20', 'pvc', 0, { peso: k })
+    for (const y of [y0 + .022, y0 + h - .022]) {
+      B.tornio([[.0205, y - .0035], [.0232, y - .003], [.0232, y + .003], [.0205, y + .0035]], 14, [l * MEZZA, 0, 0])
+      B.scatola([.008, .010, .009], [l * (MEZZA + .0235), y, .006], null, .002)
+      B.tubo([[l * (MEZZA + .024), y, .010], [l * (MEZZA + .030), y + .004, .026]], .0016, 4)
+    }
+    B.con('#1b1d20', 'gomma', .5, { peso: k }).tornio([
+      [.0154, H - .05], [.0182, H - .046], [.0182, H - .04], [.0169, H - .038],
+      [.0182, H - .035], [.0182, H - .012], [.0165, H - .004],
+      [.0135, H + .003], [.007, H + .0055], [0, H + .006],
+    ], 14, [l * MEZZA, 0, 0])
+  }
   // la neve: un foro slabbrato con l'orlo rialzato, e il colore spruzzato attorno
-  if (G) for (const l of [-1, 1]) B.cumulo(l * MEZZA, 0, 0.27, 0.075, 0.034, l * 3, 4, G > 1 ? 2 : 1)
+  if (G) for (const l of [-1, 1]) {
+    const da = B.n
+    B.cumulo(l * MEZZA, 0, .27, .075, .034, l * 3, 4, G > 1 ? 7 / 6 : 1)
+    if (l > 0) for (let i = da; i < B.n; i++) B.G[i * 4 + 3] = 1
+  }
 }
 
 const PRENDE = 0.38, TELO = { ...PALI.porta, tocca: 1.2, raggio: 0.24 } // gomiti e ginocchia contano: si prende un po' più largo del busto
