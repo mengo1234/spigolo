@@ -1,7 +1,7 @@
 // I due estremi della stessa persona, in piedi sul tappeto e sul sedile del veicolo.
 // La fila resta una sola maglia istanziata anche durante l'imbarco.
 import { BufferAttribute, CatmullRomCurve3, Vector3, Quaternion, Matrix4 } from 'three'
-import { gruppoDiGente, sarto, officina, modellata } from './folla.js'
+import { gruppoDiGente, sarto, officina, modellata, modellaSupplemento } from './folla.js'
 import { genteSeduta } from './veicoli.js'
 
 const byte = f => Math.round(Math.min(1, Math.max(-1, f)) * 127 + 127)
@@ -80,18 +80,23 @@ export const posizioneFila = `
   transformed.z+=.105*4.*ck*(1.-ck)*smoothstep(.76,1.52,cy);
 `
 
-// Gli sci in spalla sono gli ultimi vertici della maglia. Dentro la cabina l'indice
+// Gli sci conservano i loro indici anche sotto la giacca vicina. Dentro la cabina la maglia
 // li esclude e il settimo bersaglio coincide con la persona modellata per la panca.
 const passeggeri = new Map()
-export function passeggero({ giacca }) {
-  if (!passeggeri.has(giacca)) passeggeri.set(giacca, modellata('imbarco', giacca, 1).then(corpo => {
+function vestitoInCabina(giacca, livello) {
+  const chiave = giacca + ':' + livello
+  const prepara = livello === 'vicino' ? modellaSupplemento : modellata
+  if (!passeggeri.has(chiave)) passeggeri.set(chiave, prepara('imbarco', giacca, livello).then(corpo => {
+    if (!corpo) return null
     const g = officina.vesti(corpo, sarto.vestito(giacca))
     g.morphTargetsRelative = true
     g.morphAttributes = corpo.morphAttributes
     return g
   }))
-  return passeggeri.get(giacca)
+  return passeggeri.get(chiave)
 }
+export const passeggero = ({ giacca }) => vestitoInCabina(giacca, 1)
+export const passeggeroVicino = giacca => vestitoInCabina(giacca, 'vicino')
 
 // Il tempo è contato dalla posa sul sedile, a ritroso per chi sale. Finché si
 // è a bordo i piedi si muovono rispetto al pavimento della cabina, fuori rispetto

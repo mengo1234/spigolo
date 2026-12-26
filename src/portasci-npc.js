@@ -169,7 +169,9 @@ export class Portasci {
       o.matrixWorldNeedsUpdate = true
       o.visible = true
       if (c.persona) {
-        c.persona.geometry = c.spalla ??= liberaSpalla(c.persona.userData)
+        const abito = c.persona.userData
+        c.spalla = abito.spalla ??= liberaSpalla(abito)
+        c.persona.geometry = c.spalla
       } else {
         // Si sostituisce un solo esemplare, le altre cabine restano leggere.
         if (c.indice < --c.o.count) {

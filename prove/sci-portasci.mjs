@@ -29,8 +29,14 @@ await fig.pronti
 const rack = fig.portasci, coppie = rack.coppie
 // Si usa il materiale vero, il disegno su tela è verificato in imbarco-studio.
 globalThis.document = { body: { dataset: {} }, fonts: { load: () => new Promise(() => {}) }, createElement: () => ({ getContext: () => ({ fillRect() {} }) }) }
-const richieste = new Set()
+const richieste = new Set(), abiti = new Set()
 chiModella(async (serie, giacca, livello) => {
+  if (serie === 'imbarco') {
+    assert.equal(livello, 'vicino')
+    assert(!abiti.has(giacca), 'Imbottitura richiesta due volte')
+    abiti.add(giacca)
+    return modella(serie, giacca, livello)
+  }
   assert.equal(serie, 'portasci')
   const chiave = giacca + '-' + livello
   assert(!richieste.has(chiave), 'Stampo richiesto due volte')
@@ -163,7 +169,7 @@ for (const livello of ['alta', 'ultra']) {
   const ingombro = coppie.map(c => sezioni(c.vicini[livello === 'alta' ? 'compatto' : 'vicino'].o.geometry))
   for (const valle of [true, false]) {
     const s = valle ? -.2 : L - 1.2, lato = valle ? -1 : 1, istante = K.quando(s - K.da)
-    let distanza = 0, prese = 0, spalle = 0
+    let distanza = 0, prese = 0, spalle = 0, pelle = 0, contatti = 0
     for (let fotogramma = 0; fotogramma <= 6 * 90; fotogramma++) {
       const u = fotogramma / 90 + .000001, ora = istante + lato * u
       const m = new Matrix4().makeRotationX(valle ? 0 : -.08556 * Math.exp(-.42 * u) * Math.cos(1.9 * u))
@@ -172,6 +178,7 @@ for (const livello of ['alta', 'ultra']) {
       rack.inizia(centro)
       fig.oscillazione(0, m, 0, ora)
       fig.muovi(4.4, centro.z, ora, 0)
+      if (!fotogramma) await Promise.all(coppie.map(c => c.abito?.pronto))
       rack.fine()
       for (const [i, c] of coppie.entries()) {
         const primo = c.primo.visible
@@ -200,16 +207,38 @@ for (const livello of ['alta', 'ultra']) {
         o.getVertexPosition(fine - 27, palmo).lerp(o.getVertexPosition(fine, q), .5)
         palmo.applyMatrix4(o.matrix).applyMatrix4(inv.copy(c.primo.matrix).invert())
         const { index, attributes } = c.primo.geometry
+        const facceVicine = [], manica = o.geometry.userData.manica
         let min = Infinity
         for (let j = 0; j < index.count; j += 3) {
           t.setFromAttributeAndIndices(attributes.position, index.getX(j), index.getX(j + 1), index.getX(j + 2))
-          min = Math.min(min, t.closestPointToPoint(palmo, p).distanceTo(palmo))
+          const d = t.closestPointToPoint(palmo, p).distanceTo(palmo)
+          min = Math.min(min, d)
+          if (manica && d < .074) facceVicine.push(t.clone())
+        }
+        // Anche la superficie visibile della mano deve toccare il paio.
+        // Si misurano i vertici animati del guanto contro le facce degli sci
+        // attorno al palmo, comprese le lamine. Nessun punto del manicotto.
+        if (manica) {
+          const z = o.userData.con.userData.zone
+          let d = Infinity
+          for (let k = manica.inizio; k <= manica.fine && d > .0001; k++) {
+            if ((z[k] & 31) < 5) continue
+            o.getVertexPosition(k, q).applyMatrix4(o.matrix).applyMatrix4(inv)
+            if (q.distanceTo(palmo) > .066) continue
+            for (const f of facceVicine) d = Math.min(d, f.closestPointToPoint(q, p).distanceTo(q))
+          }
+          contatti++
+          pelle = Math.max(pelle, d)
         }
         prese++
         distanza = Math.max(distanza, min)
       }
     }
-    console.log(livello, valle ? 'valle' : 'monte', { distanza, prese, spalle })
+    console.log(livello, valle ? 'valle' : 'monte', { distanza, prese, spalle, pelle, contatti })
     assert(distanza < .03 && prese > 50 && spalle > 120)
+    assert.equal(contatti, prese)
+    assert(pelle < .001)
   }
 }
+
+assert.equal(abiti.size, 4)
