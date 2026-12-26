@@ -3,6 +3,7 @@
 import { BufferGeometry, InstancedMesh, Matrix4, Mesh, Quaternion, Vector3 } from 'three'
 import { materialeGente, modellata, officina } from './folla.js'
 import { PresaPaio } from './presa-portasci.js'
+import { ORDINE_CABINA } from './chi-sale.js'
 import { antaAperta, POSTI_CABINA } from './veicoli.js'
 import { materiaGente } from './attrezzi-gente.js'
 import { qualita } from './qualita.js'
@@ -124,8 +125,10 @@ export class Portasci {
     const c = this.coppie[i]
     this.candidato(c, sullaSpalla(c, persona), persona)
   }
-  pieni(cabina, apertura) {
-    for (const c of this.coppie) {
+  pieni(cabina, apertura, squadra = ORDINE_CABINA.length) {
+    // Gli stessi posti e gli stessi vani di chi sale e scende in stazione.
+    for (let j = 0; j < squadra; j++) {
+      const c = this.coppie[ORDINE_CABINA[j]]
       infila(c, cabina, apertura)
       this.candidato(c, m)
       c.o.setMatrixAt(c.o.count++, m)

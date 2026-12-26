@@ -20,7 +20,7 @@ export const TEMPI = {
   bufera: { nubi: 0.9, veli: 0, grigio: 1, foschia: 240, valle: 900, neve: 1, vento: 2.6 },
   nebbia: { nubi: 0.5, veli: 0, grigio: 0.9, foschia: 260, valle: 500, neve: 0, vento: 0.2 },
 }
-const NOMI = Object.keys(TEMPI.sereno), RITMO = 0.06 / 60 // ore al secondo, mentre si gioca: un'ora ogni diciassette minuti
+const NOMI = Object.keys(TEMPI.sereno), RITMO = 0.16 / 60 // ore al secondo, mentre si gioca: un'ora ogni sei minuti, dalla pista liscia del mattino alle gobbe del pomeriggio in tre quarti d'ora
 const FORZA = 5.2, BILANCIA = [1.104, 1.182, 1.306] // il sole fuori dall'aria, e il bianco della macchina da presa: fisso, così la sera resta calda
 const ESPOSTA = 0.96, NEVE = 0.8, lum = (c) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722
 const mescola = (a, b, t) => a + (b - a) * t
@@ -29,7 +29,7 @@ const fra = (n, a, b, t) => (n === 'foschia' || n === 'valle' ? Math.exp(mescola
 
 export class Cielo {
   constructor(ap, sole) {
-    this.ap = ap; this.sole = sole; this.h = 14.4; this.nome = 'sereno'; this.T = { ...TEMPI.sereno }; this.versoOra = null; this.versoTempo = null
+    this.ap = ap; this.sole = sole; this.h = 10; this.nome = 'sereno'; this.T = { ...TEMPI.sereno }; this.versoOra = null; this.versoTempo = null
     this.auto = true; this.prossimo = 200 + 200 * Math.random() // da solo il tempo cambia ogni qualche minuto; chi racconta una storia mette auto = false
     this.grezzo = new Float32Array(W * H * 4); this.pronto = new Float32Array(W * H * 4)
     const t = this.tela = new THREE.DataTexture(new Uint16Array(W * H * 4).fill(15360), W, H, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter

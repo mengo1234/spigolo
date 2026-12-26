@@ -121,6 +121,6 @@ const PROVE = {
     const f = await ev(() => { let n = 0; const d = __s.S.d; Object.assign(chi, Q, { pende: 0, torce: -55 }); d.v = 9; corri(5, () => { if (n++ % 2 === 0) vedi() }); return [d.v, d.trav, d.caduta?.causa] }); await foto('frena'); ok('aprendo il petto al telefono ci si ferma', f[0] < 1 && f[1] > 0.8 && !f[2], f); await fine()
   },
 }
-const t0 = Date.now(), esiti = await Promise.allSettled(quali.map((q) => PROVE[q]()))
+const t0 = Date.now(), esiti = []; for (const q of quali) esiti.push(...await Promise.allSettled([PROVE[q]()])) // una alla volta: cinque giochi aperti insieme non stanno in memoria
 esiti.forEach((e, i) => { if (e.status === 'rejected') { male++; console.log(`NO  ${quali[i]}: si è rotta — ${e.reason?.stack?.split('\n').slice(0, 4).join(' ')}`) } })
 await browser.close(); console.log(male ? `${male} DA GUARDARE` : 'TUTTO BENE', `(${((Date.now() - t0) / 1000).toFixed(0)} s)`); process.exit(male ? 1 : 0)

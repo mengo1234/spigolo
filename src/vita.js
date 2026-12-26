@@ -15,7 +15,7 @@ export class Vita {
     const ax = d.aria ? 0 : limita((lat - (this.lat ?? lat)) / h, -60, 60), az = d.aria ? 0 : limita((d.v - (this.v ?? d.v)) / h, -12, 12), colpo = d.aria ? 0 : limita(vy - (this.vy ?? vy), -5, 5)
     this.lat = lat; this.v = d.v; this.vy = vy
     // il fondo irregolare: raschiando, sul ghiaccio e nella fresca gli scarponi tremano e il busto deve rispondere
-    const ruvido = d.aria ? 0 : liscio(2, 12, d.v) * ((d.sbando ?? 0) * 0.9 + (d.gelo ?? 0) * 0.8 + (d.fresca ?? 0) * 0.35 + 0.12), n1 = Math.sin(t * 11.3) + Math.sin(t * 17.9 + 1.7) + Math.sin(t * 5.1 + 0.6), n2 = Math.sin(t * 9.1 + 2) + Math.sin(t * 14.7)
+    const ruvido = d.aria ? 0 : liscio(2, 12, d.v) * ((d.sbando ?? 0) * 0.9 + (d.gelo ?? 0) * 0.8 + (d.fresca ?? 0) * 0.35 + 1.5 * Math.min(1, d.perde ?? 0) + 0.12), n1 = Math.sin(t * 11.3) + Math.sin(t * 17.9 + 1.7) + Math.sin(t * 5.1 + 0.6), n2 = Math.sin(t * 9.1 + 2) + Math.sin(t * 14.7)
     this.vx += (-ax * 0.42 + n1 * ruvido * 11 + colpo * Math.sin(t * 7) * 1.4 - this.x * 74 - this.vx * 7.6) * h; this.x = limita(this.x + this.vx * h, -1, 1)
     this.vz += (-az * 2 + n2 * ruvido * 5 + colpo * 3.4 - this.z * 62 - this.vz * 7) * h; this.z = limita(this.z + this.vz * h, -1, 1)
     // anticipo: prima gli occhi e le spalle, poi gli sci
