@@ -1202,5 +1202,36 @@ allievo	vivace	allievo/0	registrato	Maestro, guarda! / Aspettatemi!	prove/testi-
 allievo	vivace	allievo/1	registrato	Evviva! Ancora! / Io ci riesco da solo!	prove/testi-voce.json
 allievo	vivace	allievo/2	registrato	Io per prima! / Che bello, la neve!	prove/testi-voce.json
 allievo	vivace	allievo/3	registrato	Ho perso un guanto! / Ci fermiamo un attimo?	prove/testi-voce.json
+maestro	guida	Schiaccia la linguetta dello scarpone	registrato	Premi la linguetta dello scarpone. / Senti lo scarpone sulla tibia. / Appoggia bene gli stinchi davanti. / Dai, un po’ di pressione sulle linguette.	prove/testi-voce.json
+maestro	guida	Distenditi, poi scendi piano in curva	registrato	Su, poi giù piano in curva. / Al cambio ti alzi, in curva ti abbassi. / Distendi le gambe. Ora piegale piano. / Vieni su e poi scendi, con calma.	prove/testi-voce.json
+maestro	guida	La gamba interna si accorcia	registrato	Accorcia la gamba interna. / La gamba dentro si piega di più. / Porta su il ginocchio interno. / Lascia che si pieghi la gamba dentro.	prove/testi-voce.json
+maestro	guida	Alleggerisci il piede interno	registrato	Scarica il piede interno. / Dentro, il piede è leggero. / Meno peso sullo sci interno. / Prova a sfiorare la neve con lo sci interno.	prove/testi-voce.json
+maestro	guida	Inclina le gambe, non il busto	registrato	Inclina le gambe. Il busto resta su. / Le gambe dentro, le spalle in piano. / Piega le gambe di lato, il busto no. / Le ginocchia verso la curva. Resta alto col petto.	prove/testi-voce.json
+maestro	guida	Fai una C con il corpo	registrato	Fammi una bella curva col corpo. / Bacino dentro, spalle un po’ fuori. / Disegna una C con il corpo. / Dai, spingi il fianco dentro la curva.	prove/testi-voce.json
+maestro	guida	Guarda lontano, davanti a te	registrato	Guarda avanti, lontano. / Alza gli occhi, guarda dove vai. / Lo sguardo va lontano. / Guarda già la prossima curva.	prove/testi-voce.json
+maestro	guida	Girano le gambe, non le spalle	registrato	Gira le gambe, tieni ferme le spalle. / Le gambe girano sotto di te. / Ferme le spalle. Ora gira i piedi. / Le spalle a valle. Gira le gambe.	prove/testi-voce.json
+maestro	guida	Porta un vassoio davanti a te	registrato	Immagina un vassoio, qui davanti. / Due tazze in mano. Non rovesciarle! / Tieni le mani come se portassi un vassoio. / Il vassoio! Tienilo davanti.	prove/testi-voce.json
+maestro	guida	Ginocchia sopra le punte dei piedi	registrato	Ginocchia in linea con i piedi. / Porta le ginocchia sopra le punte. / Segui le punte coi ginocchi. / Le ginocchia dove puntano i piedi.	prove/testi-voce.json
+maestro	guida	Piedi larghi come le anche	registrato	I piedi alla larghezza dei fianchi. / Lascia fra i piedi lo spazio delle anche. / Un piede sotto ogni fianco. / Allarga un po’, fino ai fianchi.	prove/testi-voce.json
+maestro	soddisfatto	Ecco, gambe morbide	registrato	Ecco, gambe morbide! / Così, adesso sei sciolto. / Bella piega, tienila! / Bene! Così assorbi i colpi.	prove/testi-voce.json
+maestro	soddisfatto	Bene, le gambe lavorano	registrato	Adesso sì che lavorano le gambe! / Ecco, su e giù. Bene! / Bel movimento, continua. / Lo senti? Adesso spingi bene.	prove/testi-voce.json
+maestro	soddisfatto	Sì, gamba interna morbida	registrato	Bene, la gamba dentro è morbida. / Sì! Hai accorciato quella interna. / Adesso la gamba interna lavora. / Così, con la gamba dentro piegata!	prove/testi-voce.json
+maestro	soddisfatto	Così! Il peso è fuori	registrato	Sì, peso fuori! / Ora tiene lo sci esterno. / Ecco, è lì che devi spingere. / Lo senti lo sci fuori? Bene!	prove/testi-voce.json
+maestro	soddisfatto	Bravo, spalle in piano	registrato	Bravo, spalle in piano. / Adesso le spalle sono a posto! / Bene, belle dritte le spalle. / Così! Spalle alla stessa altezza.	prove/testi-voce.json
+maestro	soddisfatto	Bella angolazione	registrato	Bella angolazione! / Questa sì che è una curva! / Eccolo il fianco, bene! / Ah, così prende lo spigolo!	prove/testi-voce.json
+maestro	soddisfatto	Bene, petto alto	registrato	Bene, petto alto. / Ora sì, bello aperto! / Ecco, così guardi avanti. / Bravo, il busto è a posto.	prove/testi-voce.json
+maestro	soddisfatto	Sì, spalle ferme	registrato	Sì! Spalle ferme. / Bene, girano solo le gambe! / Ecco, il petto resta a valle. / Così! Sopra sei fermo.	prove/testi-voce.json
+maestro	soddisfatto	Mani perfette	registrato	Mani perfette! / Eccole, le mani! Bene. / Bravo! Mani avanti così. / Sì, ora le vedo tutte e due!	prove/testi-voce.json
+maestro	soddisfatto	Bene, ginocchia in linea	registrato	Bene, ginocchia in linea! / Adesso le ginocchia seguono i piedi. / Così! Le ginocchia sono a posto. / Bene, tienile così.	prove/testi-voce.json
+maestro	soddisfatto	Ottima base	registrato	Ottima base! / Adesso hai spazio fra i piedi. / Così sei stabile. / Bravo, questa è la distanza giusta.	prove/testi-voce.json
+speaker	deciso	1	registrato	Uno!	prove/testi-voce.json
+speaker	deciso	2	registrato	Due!	prove/testi-voce.json
+speaker	deciso	3	registrato	Tre!	prove/testi-voce.json
+speaker	entusiasta	Bronzo	registrato	Bronzo! / Medaglia di bronzo! / E arriva il bronzo! / È tuo il bronzo!	prove/testi-voce.json
+speaker	entusiasta	Argento	registrato	Argento! / Medaglia d’argento! / Un bell’argento per te! / Ecco la medaglia d’argento!	prove/testi-voce.json
+speaker	entusiasta	Oro	registrato	Oro! / Medaglia d’oro! / E arriva l’oro! / L’oro è tuo!	prove/testi-voce.json
+speaker	entusiasta	Hai battuto il rivale	registrato	Il rivale è dietro! / Hai battuto il tuo rivale! / E il duello è tuo! / Al traguardo sei davanti!	prove/testi-voce.json
+speaker	entusiasta	Nuovo record gara	registrato	E nuovo record personale! / È il tuo tempo migliore! / Hai battuto il tuo record! / È il miglior tempo che hai fatto!	prove/testi-voce.json
+speaker	invito	Alza una mano per rifarla	registrato	Alza una mano per ripartire. / Un’altra? Su la mano! / Mano in alto per rifarla. / Vuoi riprovare? Alza una mano.	prove/testi-voce.json
 maestro	guida	voci-eventi	parlato	Lei viene con noi	voci-eventi.js:18
 maestro	guida	voci-eventi	parlato	Prost! Offre la casa	voci-eventi.js:20

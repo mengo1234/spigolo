@@ -26,7 +26,7 @@ for (const [zona,l] of Object.entries(scene)) {
 ok(copione.length+' tagli, chiavi e ruoli allineati al copione')
 const pacchi = new Set()
 for (const [k,v] of Object.entries(indice.frasi)) {
-  if (/^(maestro|ritmo)-/.test(v[0][0])) assert.ok(v.length >= 4,k)
+  if (/^(maestro|ritmo|aiuto|lode)-/.test(v[0][0])) assert.ok(v.length >= 4,k)
   assert.equal(new Set(v.map(t => t.join('|'))).size,v.length)
   for (const [nome, da, durata] of v) { assert.ok(da >= 0 && durata > .18); pacchi.add(nome) }
 }
@@ -363,3 +363,52 @@ richiama(agente,'Fermo lì!')
 assert.equal(vicine.avviso,null)
 rimuovi()
 ok('Risposta di un allievo vicino, ordini durante la caccia, direzione, distacco e silenzio')
+
+for (const {aiuto,lode} of Object.values(DIFETTI)) {
+  assert.equal(indice.frasi[aiuto].length,4)
+  assert.ok(v.banca.fisse.has(indice.frasi[aiuto][0][0]))
+  assert.equal(indice.frasi[lode].length,4)
+}
+for(const t of ['3','2','1','Via!','Atterra piegando le ginocchia']) assert.ok(v.banca.fisse.has(indice.frasi[t][0][0]))
+for(const medaglia of ['', 'Bronzo', 'Argento', 'Oro']) {
+  for(const [extra,chiave] of [['',''],[', nuovo record','Nuovo record gara'],[', hai battuto il rivale','Hai battuto il rivale']]) {
+    for(const gesto of ['', 'Alza una mano per rifarla']) {
+      const t=medaglia+extra+(gesto?'. '+gesto:'')
+      assert.deepEqual(segmenti(t),[medaglia,chiave,gesto].filter(Boolean))
+    }
+  }
+}
+ok('Quattro aiuti e lodi per difetto, conto alla rovescia e 24 combinazioni del traguardo')
+
+const telefono = {
+  ...suono, c:null,
+  avvia(){this.c={...c,state:'suspended',async resume(){this.state='running'}}},
+}
+const attiva = new Voce(telefono)
+const riservaPrima = dette.length
+attiva.banca.carica = async nome => attiva.banca.pronte.set(nome,{})
+await attiva.prepara()
+const inizio = attiva.di(Object.values(DIFETTI)[0].aiuto)
+await new Promise(r=>setImmediate(r))
+assert.ok(attiva.ora?.ferma)
+assert.equal(telefono.c.state,'running')
+assert.equal(dette.length,riservaPrima)
+partite.at(-1).onended()
+await inizio
+const arrivo = attiva.di('Oro, nuovo record. Alza una mano per rifarla')
+const finale = partite.slice(-3)
+for(const [i,s] of finale.entries()) if(i) assert.equal(s.t,finale[i-1].t+finale[i-1].durata+.075)
+finale.at(-1).onended()
+await arrivo
+let riattiva
+telefono.c.state='suspended'
+telefono.c.resume=()=>new Promise(r=>{riattiva=r})
+const primaDelSuono=partite.length
+const annullata=attiva.di('Via!')
+attiva.zitto()
+riattiva()
+await annullata
+await new Promise(r=>setImmediate(r))
+assert.equal(partite.length,primaDelSuono)
+assert.equal(dette.length,riservaPrima)
+ok('Primo tocco, contesto sospeso, tre pezzi sullo stesso orologio e annullamento prima della ripresa')

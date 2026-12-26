@@ -70,3 +70,9 @@ A persone: in `src/gente-pista.js` la creazione del fumetto invia il fatto fumet
 `src/voci-vicine.js` usa il punto in cui si trova la persona, sceglie una risposta fra gli allievi vicini all'istruttore e lascia spazio agli ordini durante la caccia. Gli ordini duplicati da altri eventi restano esclusi. Prese rifatte per sillabe tronche, interiezioni e parole straniere. Il totale sale a 879 tagli. I timbri dei bambini sono preset rielaborati e l'età di alcuni adulti si distingue ancora poco. Sul Pixel provare la prima richiesta del file vicino alla scuola e la posizione delle voci in cuffia.
 
 Passano build, voci, cache offline e pagina di ascolto senza rete a 412 × 915. Su 5865f7f avventura esce con codice 0 ma indica zero tempo in aria sui cinque trampolini, da ricontrollare con la grafica accelerata. Manca ancora la verifica della versione da pubblicare.
+
+## Seconda correzione, lode, speaker
+
+Il maestro ha quattro modi di aiutare e quattro di riconoscere il progresso per ciascuna delle undici correzioni di `DIFETTI`. La voce dello speaker segue medaglia, risultato e comandi senza supporre una posizione in classifica. `src/voce.js` aspetta la riattivazione audio al primo tocco. Aggiornati copione, indice, censimento, pagina d'ascolto e crediti. Su 994 battute passano build, voci, cache, decodifica integrale Opus e AAC in Chrome, pagina in HTTP e senza rete, avvio di una correzione a caldo con il vero Suono. RAM audio fissa misurata 36,6 MiB, da ridurre separando le chiamate di partenza. Lo speaker è ancora troppo pacato in alcune premiazioni. Verificare su Pixel avvio e ripresa dopo il blocco dello schermo.
+
+La prova comandi su 5865f7f è stata interrotta. I cinque contesti simultanei della prova su un solo Chrome, insieme alle incisioni, hanno portato l'uso complessivo vicino al limite di RAM. Eseguire i casi pad, tocco, tasti, menu, corpo uno per volta sulla versione aggiornata.

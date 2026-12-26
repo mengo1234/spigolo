@@ -78,6 +78,15 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | dintorni-1.ogg, dintorni-1.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Sciatori a bordo pista |
 | dintorni-2.ogg, dintorni-2.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Sciatrici a bordo pista |
 | dintorni-3.ogg, dintorni-3.m4a | Supertone, Supertonic 3 M1, F1–F3 e F5 | Open RAIL-M | Istruttore e risposte della scuola sci |
+| aiuto-0.ogg, aiuto-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Seconda correzione, battute 1–12 |
+| aiuto-1.ogg, aiuto-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Seconda correzione, battute 13–24 |
+| aiuto-2.ogg, aiuto-2.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Seconda correzione, battute 25–36 |
+| aiuto-3.ogg, aiuto-3.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Seconda correzione, battute 37–44 |
+| lode-0.ogg, lode-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Incoraggiamenti, battute 1–12 |
+| lode-1.ogg, lode-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Incoraggiamenti, battute 13–24 |
+| lode-2.ogg, lode-2.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Incoraggiamenti, battute 25–36 |
+| lode-3.ogg, lode-3.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Incoraggiamenti, battute 37–44 |
+| podio.ogg, podio.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Speaker, conto alla rovescia e arrivo |
 
 Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 

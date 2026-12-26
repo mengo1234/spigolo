@@ -28,13 +28,25 @@ export const FRASI = {
 }
 const naturale = (v) => (/natural|neural|premium|enhanced|online|wavenet/i.test(v.name) ? 6 : 0) + (/google/i.test(v.name) ? 3 : 0) + (/elsa|isabella|federica|alice|giulia/i.test(v.name) ? 1.5 : 0) + (!v.localService && navigator.onLine ? 4 : 0) + (v.localService ? 0.5 : 0)
 
-const correzione = nome => /^(maestro|ritmo)-/.test(nome)
+const correzione = nome => /^(maestro|ritmo|aiuto)-/.test(nome) || nome === 'partenza'
+const pronta = nome => correzione(nome) || nome === 'podio'
 const scuola = new Set(Object.keys(incise.frasi).filter(k => correzione(incise.frasi[k][0][0])))
-const pacchi = [...new Set(Object.values(incise.frasi).flat().map(t => t[0]).filter(correzione))]
+const pacchi = [...new Set(Object.values(incise.frasi).flat().map(t => t[0]).filter(pronta))]
 // I numeri sono pronunciati insieme al nome e all’unità. Si monta solo fra
 // due frasi intere, programmando entrambe sull’orologio audio del dispositivo.
 export function segmenti(testo, indice = incise.frasi) {
   if (Object.hasOwn(indice, testo)) return [testo]
+  // La gara può finire senza medaglia e col solo invito a ripartire.
+  // Le levette non richiedono il gesto della mano.
+  const gara = /^(Bronzo|Argento|Oro)?(, hai battuto il rivale|, nuovo record)?(\. Alza una mano per rifarla)?$/.exec(testo)
+  if (gara) {
+    const [,medaglia,risultato,gesto] = gara
+    const chiavi = []
+    if (medaglia) chiavi.push(medaglia)
+    if (risultato) chiavi.push(risultato.includes('rivale') ? 'Hai battuto il rivale' : 'Nuovo record gara')
+    if (gesto) chiavi.push('Alza una mano per rifarla')
+    if (chiavi.every(k => Object.hasOwn(indice,k))) return chiavi
+  }
   const prefissi = [
     ['Ultime forze: ', 'Ultime forze'],
     ['Toh, una caramella in tasca! Ancora due minuti: ', 'Caramella'],
@@ -91,6 +103,8 @@ export class Voce {
   }
 
   async prepara() {
+    // Anche il tasto Voce in copertina è un gesto di attivazione.
+    if (!this.suono?.c && this.accesa) this.suono?.avvia?.()
     if (!this.suono?.c) return
     if (this.caricando) return this.caricando
     this.caricando = this.precarica()
@@ -158,6 +172,15 @@ export class Voce {
     this.vicine.ferma()
     const c = this.suono?.c
     const pezzi = segmenti(q.banco ?? q.sfida ?? q.testo)
+    if (pezzi.length && c?.state === 'suspended' && !q.o.prova) {
+      // Il primo tocco può arrivare prima di statechange, specialmente su Android.
+      let timer
+      try {
+        await Promise.race([c.resume(),new Promise(f=>{timer=setTimeout(f,300)})])
+      } catch { /* Il dispositivo non consente ancora la riproduzione. */ }
+      finally { clearTimeout(timer) }
+      if (this.ora !== q) return
+    }
     if (pezzi.length && c?.state === 'running' && !q.o.prova) {
       const tagli = pezzi.map(k => this.variante(k, incise.frasi[k]))
       try {

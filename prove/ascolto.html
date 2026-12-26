@@ -32,7 +32,7 @@ input{width:100%;accent-color:#c6360b}
 <header><main><b>Spigolo / Racines</b><h1>Voci in pista</h1>
 <p>Ascolta il maestro e passa fra due persone che parlano. In cuffia puoi seguire la direzione delle voci.</p></main></header>
 <main>
-<nav aria-label="Scena"><button aria-pressed="true" data-z="terrazza">Terrazza</button><button aria-pressed="false" data-z="pista">Pista</button><button aria-pressed="false" data-z="maestro">Maestro</button><button aria-pressed="false" data-z="avvisi">In discesa</button><button aria-pressed="false" data-z="distanza">Rifugio</button><button aria-pressed="false" data-z="toni">Toni</button><button aria-pressed="false" data-z="banco">Al banco</button><button aria-pressed="false" data-z="storia">Missioni</button><button aria-pressed="false" data-z="pattuglia">Pattuglia</button><button aria-pressed="false" data-z="passanti">Incontri</button><button aria-pressed="false" data-z="scuola">Scuola</button><button aria-pressed="false" data-z="rivali">Sfide</button><button aria-pressed="false" data-z="dintorni">Dintorni</button></nav>
+<nav aria-label="Scena"><button aria-pressed="true" data-z="terrazza">Terrazza</button><button aria-pressed="false" data-z="pista">Pista</button><button aria-pressed="false" data-z="maestro">Maestro</button><button aria-pressed="false" data-z="avvisi">In discesa</button><button aria-pressed="false" data-z="distanza">Rifugio</button><button aria-pressed="false" data-z="toni">Toni</button><button aria-pressed="false" data-z="banco">Al banco</button><button aria-pressed="false" data-z="storia">Missioni</button><button aria-pressed="false" data-z="pattuglia">Pattuglia</button><button aria-pressed="false" data-z="passanti">Incontri</button><button aria-pressed="false" data-z="scuola">Scuola</button><button aria-pressed="false" data-z="rivali">Sfide</button><button aria-pressed="false" data-z="dintorni">Dintorni</button><button aria-pressed="false" data-z="podio">Gara</button><button aria-pressed="false" data-z="lode">Incoraggiamenti</button></nav>
 <section>
 <h2 id="titolo">Conversazioni</h2>
 <select id="scelte" aria-label="Battuta"></select>
@@ -100,17 +100,19 @@ function cambia(z) {
   zona=z
   for (const n of document.querySelectorAll('nav button')) n.setAttribute('aria-pressed',String(n.dataset.z===z))
   const dialogo=!!dati.scene[z]
-  const categorie={dintorni:'Voci di passaggio',rivali:'Rivali e sfidanti',maestro:'Correzioni e incoraggiamenti',avvisi:'Partenza, ripresa e fatica',distanza:'Ultime forze',toni:'Toni “Lamina”',banco:'Al banco',storia:'Missioni',pattuglia:'Pattuglia',passanti:'Proteste e brindisi',scuola:'Primi passi, fotocamera e lezioni'}
+  const categorie={lode:'Quando la curva riesce',podio:'Speaker e traguardo',dintorni:'Voci di passaggio',rivali:'Rivali e sfidanti',maestro:'Correzioni e incoraggiamenti',avvisi:'Partenza, ripresa e fatica',distanza:'Ultime forze',toni:'Toni “Lamina”',banco:'Al banco',storia:'Missioni',pattuglia:'Pattuglia',passanti:'Proteste e brindisi',scuola:'Primi passi, fotocamera e lezioni'}
   el('#titolo').textContent=categorie[z]??'Conversazioni'
-  const categoria=nome=>nome.startsWith('maestro-')||nome.startsWith('ritmo-')?'maestro':nome.split('-')[0]
+  const categoria=nome=>nome.startsWith('maestro-')||nome.startsWith('ritmo-')||nome.startsWith('aiuto-')?'maestro':nome.split('-')[0]
   const l=dialogo ? dialoghi().map(([r],i)=>(i+1)+' · '+r.testo)
     : Object.keys(dati.frasi).filter(k=>{
       const tipo=categoria(dati.frasi[k][0][0])
+      if(z==='podio') return tipo==='podio'||k==='Via!'
       if(z==='scuola') return ['impara','prepara','lezioni'].includes(tipo)
       if(z==='storia') return ['greta','volpe','cardamone','sepp','milo','fumagalli','rudi'].includes(tipo)
       if(z==='avvisi') return ['avvisi','partenza'].includes(tipo)&&!['Caramella','Ultime forze'].includes(k)
       return tipo===z
     }).map(k=>z==='distanza'?'Ultime forze: '+k:k)
+  if(z==='podio')l.unshift('Oro, nuovo record. Alza una mano per rifarla','Argento, hai battuto il rivale')
   scelta.replaceChildren(...l.map(t=>{
     const chi=['storia','rivali'].includes(zona)?testi.find(r=>r.chiave===t).personaggio:null
     const nome=chi?({zeno:'Il Bianco',sepp:'Luis',volpe:'Egon “Volpe”'})[chi]??chi[0].toUpperCase()+chi.slice(1):null
