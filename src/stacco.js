@@ -57,7 +57,8 @@ export function vestiStacco(scena, u, da, entra = 1, st = {}) {
     const P = tu.piedi[i], sci = P.userData.sci; tu.attrezzi.apri(P, w[i] > 0.001 || u < PASSI[i][0] && u > PASSI[i][0] - 0.05 ? 1 : 0); if (w[i] <= 0.001) continue
     st.riposo[i].decompose(P0, G, UNO); P0.y = Math.max(0, P0.y); P1.set(0.2 + i * 0.095, 1.44, -0.16); P0.x += (0.16 + i * 0.06 - P0.x) * sfuma(0.56, 0.7, u) // prima si accostano, poi salgono insieme
     P0.lerp(P1, h); P0.y += 0.1 * Math.sin(Math.PI * h); G.slerp(IN_SPALLA, h); I.copy(P.quaternion).invert(); sci.quaternion.copy(I).multiply(G); sci.position.copy(P0.sub(P.position).applyQuaternion(I))
-    presa?.porta(tu,i)
+    // Girano sul fianco prima che i freni si incontrino, poi si accostano le solette.
+    presa?.porta(tu,i,sfuma(.53,.603,u))
   }
   UNO.set(1, 1, 1)
 }

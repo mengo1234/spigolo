@@ -400,7 +400,7 @@ export class Sciatore {
       verso(l * 0.38, -1, -0.12, p.ciondola?.[i] ?? 0) // la mano fa altro: il bastone pende dal laccio
       if (C) voluta.lerp(vec(C.as[i]), k)
       const punta = limita((Math.max(p.punta?.[i] ?? 0, p.spinge ?? 0) - .42) * 2.5, 0, 1)
-      this.impugna(i, polso, v, voluta, sciolto * (1 - k), p.sede?.appesi ? p.sede.w : 0, punta, p.uovo ?? 0)
+      this.impugna(i, polso, v, voluta, sciolto * (1 - k), p.sede?.appesi ? p.sede.w : 0, punta, p.uovo ?? 0, p.paliAutomatici)
       if (kT(i) > 0.02) this.afferra(i, polso, v, T[i], p); else if (!C && p.appeso?.[i] > 0.02) this.appendi(i, polso, p, limita(p.appeso[i], 0, 1))
       const b = this.bastoni[i], via = C ? C.cadute[i] : 0, appeso = kT(i) > 0.02 || !C && p.appeso?.[i] > 0.02, g = this.guanti[i].mano
       if (A) this.punti.manine[i].copy(g.position)
@@ -437,11 +437,11 @@ export class Sciatore {
   }
 
   /** Mette guanto e bastone: il bastone segue il braccio (il polso si piega solo fin dove può) e non entra nella neve. */
-  impugna(i, polso, avambraccio, voluta, sciolto = 0, appeso = 0, punta = 0, uovo = 0) { // appeso: in seggiovia il puntale pende sotto gli scarponi
+  impugna(i, polso, avambraccio, voluta, sciolto = 0, appeso = 0, punta = 0, uovo = 0, automatici = false) { // appeso: in seggiovia il puntale pende sotto gli scarponi
     const v = avambraccio, asta = voluta.normalize(), P = this.dita.posto(i, 'bastone')
     asta.y += 0.5 * Math.max(0, v.y) * (1 - sciolto); asta.x += 0.3 * v.x * (1 - sciolto); asta.normalize()
     const tuo = this.atleta?.tipo === 'tu'
-    if (tuo) orientaBastone(i, polso, v, asta, P, LUNGA, appeso, punta, uovo, this.atleta.gambe[i])
+    if (tuo) orientaBastone(i, polso, v, asta, P, LUNGA, appeso, punta, uovo, this.atleta.gambe[i], automatici)
     else {
       const pugno = polso.clone().addScaledVector(v, PUGNO)
       const c = asta.dot(v), tetto = limita(c, -0.62, 0.45); asta.addScaledVector(v, (tetto - c) * (1 - sciolto)).normalize()

@@ -11,22 +11,52 @@ const MIN_S = Math.sin(MIN), MAX_S = Math.sin(MAX)
 const p = new Vector3(), r = new Vector3(), centro = new Vector3()
 // Tangenza esterna all'inviluppo della gamba. La parabola sovrastima
 // il cerchio vicino al bordo, senza discontinuità all'ingresso del contatto.
-function libera(gamba, punta, lato) {
+function libera(gamba, punta, lato, automatici) {
   let ruota = 0
   for (let j=0; j<=8; j++) {
     if (j<=4) p.lerpVectors(gamba.anca,gamba.ginocchio,j/4)
     else p.lerpVectors(gamba.ginocchio,gamba.caviglia,(j-4)/4)
     r.subVectors(p,centro)
     const t = r.dot(punta)
-    if (t <= .12 || t > 1.26) continue
+    if (t <= (automatici ? .02 : .12) || t > 1.26) continue
     const u = lato*r.dot(x), h = r.lengthSq() - t*t - u*u
     const R = .150 - j*.0025
-    ruota = Math.max(ruota, (u + R - h/(2*R)) / t)
+    // Quando il pugno sfila accanto alla coscia, la leva utile del
+    // puntale si accorcia. Il vincolo si esaurisce gradualmente al guanto.
+    const k = automatici ? limita((t-.02)/.20,0,1) : 1
+    ruota = Math.max(ruota, (u + R - h/(2*R)) / t * k*k*(3-2*k))
   }
   return Math.min(.72,ruota)
 }
 
-export function orientaBastone(i, polso, v, asta, posto, lunga, appeso, punta, uovo, gamba) {
+// Il puntale può toccare la neve con l'asta avanti oppure dietro.
+// Nella remata scegliamo il ramo dietro anche quando il polso arriva
+// a fine corsa. Per passare al lato del ginocchio, il pugno può ancora
+// ruotare intorno all'avambraccio. Nessuna memoria delle pose precedenti.
+function appoggio(h,a,b,piega,punta,v,lato,dx,dz,tratto,polso) {
+  const fondo = Math.atan2(b,a), scarto = Math.acos(limita(h / (Math.sqrt(a*a+b*b) || 1), -1, 1))
+  const dietro = limita(fondo-scarto,MIN,MAX)
+  const altezza = h-a*Math.cos(piega)-b*Math.sin(piega)
+  piega += (dietro-piega)*Math.max(punta,limita(1-altezza/.035,0,1))
+
+  // Altezza della punta rispetto alla neve dopo una rotazione di angolo f:
+  // base + A cos(f) + B sin(f). Lo zero esterno libera il puntale dalla neve.
+  const s = Math.sin(piega), c = Math.cos(piega), lungo = tratto*c+dz*s
+  const base = polso.y-.03+(tratto*s-dz*c)*v.y
+  const A = dx*x.y+lungo*giu.y, B = lato*(lungo*x.y-dx*giu.y)
+  const raggio = Math.sqrt(A*A+B*B), minimo = base-raggio
+  if (minimo<.025 && base+A<.10 && A<0) {
+    const esterno = Math.acos(limita(base/raggio,-1,1))-Math.atan2(B,-A)
+    if (esterno>0) {
+      const f = lato*esterno*limita(1-minimo/.025,0,1)
+      giu.multiplyScalar(Math.cos(f)).addScaledVector(x,Math.sin(f))
+      x.crossVectors(giu,v)
+    }
+  }
+  return piega
+}
+
+export function orientaBastone(i, polso, v, asta, posto, lunga, appeso, punta, uovo, gamba, automatici=false) {
   // Trasporto il dorso dal braccio avanti a quello misurato. Nel ritorno
   // dietro il fianco uso l'asse trasversale, anche se il braccio va indietro
   // esattamente parallelo al bastone. Così il pugno non si capovolge.
@@ -57,7 +87,8 @@ export function orientaBastone(i, polso, v, asta, posto, lunga, appeso, punta, u
   for (let n=0; n<3; n++) {
     const h = polso.y + dx*x.y - .03 + 2*appeso
     const a = dz*v.y - tratto*giu.y, b = -tratto*v.y - dz*giu.y
-    if (punta || h < a*Math.cos(piega) + b*Math.sin(piega)) {
+    if (automatici && !appeso) piega = appoggio(h,a,b,piega,punta,v,lato,dx,dz,tratto,polso)
+    else if (punta || h < a*Math.cos(piega) + b*Math.sin(piega)) {
       const fondo = Math.atan2(b,a), scarto = Math.acos(limita(h / (Math.sqrt(a*a+b*b) || 1), -1, 1))
       const meno = fondo - scarto, piu = fondo + scarto
       const tocca = piu > MAX || (meno >= MIN && piega <= fondo) ? meno : piu
@@ -67,7 +98,7 @@ export function orientaBastone(i, polso, v, asta, posto, lunga, appeso, punta, u
     asta.copy(giu).multiplyScalar(c).addScaledVector(v,s)
     if (n===2 || appeso || x.x<.10) break
     centro.copy(polso).addScaledVector(x,dx).addScaledVector(giu,dz*s).addScaledVector(v,-dz*c)
-    const q = libera(gamba,asta,lato) * limita((x.x - .10)*1.72, 0, 1)
+    const q = libera(gamba,asta,lato,automatici) * limita((x.x - .10)*1.72, 0, 1)
     if (q<.001) break
     giu.addScaledVector(x,lato*q/c).normalize()
     x.crossVectors(giu,v)
