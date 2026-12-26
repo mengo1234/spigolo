@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Aggiornare le valutazioni in `diario/voti-3d.json`.
 
-**16 di 791 voci esaminate.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**88 di 791 voci esaminate.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Voti da 1 a 10. Controllare prima il profilo e il contatto col terreno, poi finiture, luce e leggibilità alle tre distanze. Sotto 9 si riapre il modello. Verificare anche la resa in movimento prima della consegna.
 
@@ -91,27 +91,27 @@ Per i confronti ereditati il riferimento iniziale è la colonna “dopo” di Cl
 | figurante | bambino | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
 | figurante | bambina | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
 | figurante | maestro | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | tirolese0 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | tirolese1 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | tirolese2 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | colbacco0 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | colbacco1 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | colbacco2 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | corna0 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | berretto0 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | berretto1 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | berretto2 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | berretto3 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | berretto4 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | berretto5 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | berretto6 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | berretto7 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | berretto8 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | berretto9 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | fascia0 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | fascia1 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | fascia2 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
-| lana | fascia3 | [persone-guardaroba.js](../src/persone-guardaroba.js) | — | — | — |
+| lana | tirolese0 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [Cordone verde ben rifinito, la penna scompare di taglio.](../prove/fogli/codex-prima-casco5-casco6-tirolese0-tirolese1.jpg) |
+| lana | tirolese1 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [Buono lo stacco sul feltro scuro, penna molto sottile.](../prove/fogli/codex-prima-casco5-casco6-tirolese0-tirolese1.jpg) |
+| lana | tirolese2 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [Nastro intrecciato ben visibile, la penna è quasi di taglio.](../prove/fogli/codex-prima-tirolese2-colbacco0-colbacco1-colbacco2.jpg) |
+| lana | colbacco0 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 7 | — | [Pelo scuro a ciuffi radi sul davanti, lacci molto sottili.](../prove/fogli/codex-prima-tirolese2-colbacco0-colbacco1-colbacco2.jpg) |
+| lana | colbacco1 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 7 | — | [Il pelo grigio si perde contro la neve. Ciuffi regolari.](../prove/fogli/codex-prima-tirolese2-colbacco0-colbacco1-colbacco2.jpg) |
+| lana | colbacco2 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 7 | — | [Ciocche chiare a punte isolate, lacci poco visibili.](../prove/fogli/codex-prima-tirolese2-colbacco0-colbacco1-colbacco2.jpg) |
+| lana | corna0 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 7 | — | [Punte sfaccettate, ciocche davanti alla base delle corna.](../prove/fogli/codex-prima-corna0-berretto0-berretto1-berretto2.jpg) |
+| lana | berretto0 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [Buona maglia a trecce, pompon con ciuffi rigidi.](../prove/fogli/codex-prima-corna0-berretto0-berretto1-berretto2.jpg) |
+| lana | berretto1 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [Disegno della maglia nitido, pelo troppo regolare sul pompon.](../prove/fogli/codex-prima-corna0-berretto0-berretto1-berretto2.jpg) |
+| lana | berretto2 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [Risvolto blu ben marcato, bordo inferiore poco spesso.](../prove/fogli/codex-prima-corna0-berretto0-berretto1-berretto2.jpg) |
+| lana | berretto3 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 9 | — | [Disegno nordico nitido, intreccio sporgente e stacco chiaro fra i colori.](../prove/fogli/codex-prima-berretto3-berretto4-berretto5-berretto6.jpg) |
+| lana | berretto4 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [La trama grigia si legge ma il bordo sembra sottile.](../prove/fogli/codex-prima-berretto3-berretto4-berretto5-berretto6.jpg) |
+| lana | berretto5 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [Bel risvolto a coste, ciuffi del pompon rigidi.](../prove/fogli/codex-prima-berretto3-berretto4-berretto5-berretto6.jpg) |
+| lana | berretto6 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 9 | — | [Piegatura e coste nette anche in luce radente. Arancio distinguibile a distanza.](../prove/fogli/codex-prima-berretto3-berretto4-berretto5-berretto6.jpg) |
+| lana | berretto7 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [Trecce ben in rilievo, pompon troppo regolare.](../prove/fogli/codex-prima-berretto7-berretto8-berretto9-fascia0.jpg) |
+| lana | berretto8 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [Stemma leggibile, visiera molto sottile.](../prove/fogli/codex-prima-berretto7-berretto8-berretto9-fascia0.jpg) |
+| lana | berretto9 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [Bel volume della maglia bordeaux, pompon rigido.](../prove/fogli/codex-prima-berretto7-berretto8-berretto9-fascia0.jpg) |
+| lana | fascia0 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [Buon ritmo dei motivi a V, manca spessore al bordo.](../prove/fogli/codex-prima-berretto7-berretto8-berretto9-fascia0.jpg) |
+| lana | fascia1 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [Disegno blu leggibile, fascia molto sottile.](../prove/fogli/codex-prima-fascia1-fascia2-fascia3-mascherina.jpg) |
+| lana | fascia2 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [Buon contrasto sul grigio, bordi sottili.](../prove/fogli/codex-prima-fascia1-fascia2-fascia3-mascherina.jpg) |
+| lana | fascia3 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [Motivo rosa leggibile, manca il risvolto interno.](../prove/fogli/codex-prima-fascia1-fascia2-fascia3-mascherina.jpg) |
 | in mano | boccale | [persone-cose.js](../src/persone-cose.js) | 4 | — | [Triangoli chiari nel liquido. La schiuma è un blocco liscio.](../prove/fogli/codex-prima-boccale-grappino-vino-bombardino.jpg) |
 | in mano | bombardino | [persone-cose.js](../src/persone-cose.js) | 3 | — | [La cannuccia buca il bicchiere verso il manico. La panna sembra un cono.](../prove/fogli/codex-prima-boccale-grappino-vino-bombardino.jpg) |
 | in mano | grappino | [persone-cose.js](../src/persone-cose.js) | 4 | — | [Nel distillato ci sono strisce triangolari e il bordo del bicchiere ha pochi lati.](../prove/fogli/codex-prima-boccale-grappino-vino-bombardino.jpg) |
@@ -120,61 +120,61 @@ Per i confronti ereditati il riferimento iniziale è la colonna “dopo” di Cl
 | in mano | coltello | [persone-cose.js](../src/persone-cose.js) | 2 | — | [La lama ha la stessa sezione fino alla punta squadrata. Manca il filo.](../prove/fogli/codex-prima-forchetta-coltello-cucchiaio-telefono.jpg) |
 | in mano | telefono | [persone-cose.js](../src/persone-cose.js) | 3 | — | [Spigoli vivi e schermo uniforme con un bordo nero.](../prove/fogli/codex-prima-forchetta-coltello-cucchiaio-telefono.jpg) |
 | in mano | vassoio | [persone-cose.js](../src/persone-cose.js) | 4 | — | [Bicchieri privi di manico, schiuma poligonale e piano senza venature.](../prove/fogli/codex-prima-piatto-vassoio-palla-cuffie.jpg) |
-| in mano | sigaretta | [persone-cose.js](../src/persone-cose.js) | — | — | — |
+| in mano | sigaretta | [persone-cose.js](../src/persone-cose.js) | 6 | — | [Braci visibili, filtro e carta molto uniformi.](../prove/fogli/codex-prima-sigaretta-sci-scio-sci0.jpg) |
 | in mano | palla | [persone-cose.js](../src/persone-cose.js) | 4 | — | [Palla di neve perfettamente liscia con bordo poligonale.](../prove/fogli/codex-prima-piatto-vassoio-palla-cuffie.jpg) |
-| in mano | sci | [persone-cose.js](../src/persone-cose.js) | — | — | — |
+| in mano | sci | [persone-cose.js](../src/persone-cose.js) | 2 | — | [Sci lungo 2,7 m. Di lato sembra una riga, verificare dove viene usato prima di intervenire.](../prove/fogli/codex-prima-sigaretta-sci-scio-sci0.jpg) |
 | in mano | cuffie | [persone-cose.js](../src/persone-cose.js) | 4 | — | [Mancano snodi e imbottitura, si vede la forma cilindrica dei padiglioni.](../prove/fogli/codex-prima-piatto-vassoio-palla-cuffie.jpg) |
 | in mano | piatto | [persone-cose.js](../src/persone-cose.js) | 3 | — | [Canederli lucidi e lisci, quasi invisibile il bordo del piatto.](../prove/fogli/codex-prima-piatto-vassoio-palla-cuffie.jpg) |
 | in mano | cucchiaio | [persone-cose.js](../src/persone-cose.js) | 3 | — | [La coppa è un ellissoide pieno. Manca la concavità.](../prove/fogli/codex-prima-forchetta-coltello-cucchiaio-telefono.jpg) |
-| in mano | scio | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | sci0 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | sci1 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | sci2 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | sci3 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | sci4 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | sci5 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | sci6 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | sci7 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | tavola0 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | tavola1 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | tavola2 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | tavola3 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | snow | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | guanti0 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | guanti1 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | guanti2 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | posacenere | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | giacca0 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | giacca1 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | giacca2 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | bastoncini0 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | bastoncini1 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | bastoncini2 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | slitta | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | magnum | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | coperta | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| in mano | scarpone | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | zaino0 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | zaino1 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | zaino2 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | zaino3 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | casco0 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | casco1 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | casco2 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | casco3 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | casco4 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | casco7 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | casco8 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | casco9 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | casco10 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | casco11 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | casco5 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | casco6 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | mascherina | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | sole0 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | sole1 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | sole2 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
-| indossato | sole3 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
+| in mano | scio | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Punta rossa ben distinta, coda pallida. Da isolare gli attacchi.](../prove/fogli/codex-prima-sigaretta-sci-scio-sci0.jpg) |
+| in mano | sci0 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Disegno leggibile a distanza media. Controllare le lamine.](../prove/fogli/codex-prima-sigaretta-sci-scio-sci0.jpg) |
+| in mano | sci1 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Grafica gialla leggibile fino a sette metri. Da isolare gli attacchi.](../prove/fogli/codex-prima-sci1-sci2-sci3-sci4.jpg) |
+| in mano | sci2 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Blu e bianco ben separati. La zona dell’attacco resta scura.](../prove/fogli/codex-prima-sci1-sci2-sci3-sci4.jpg) |
+| in mano | sci3 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Disegno rosso leggibile. Leve poco distinguibili da questa vista.](../prove/fogli/codex-prima-sci1-sci2-sci3-sci4.jpg) |
+| in mano | sci4 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Il verde si legge sulla neve. Attacchi e fianchi si confondono.](../prove/fogli/codex-prima-sci1-sci2-sci3-sci4.jpg) |
+| in mano | sci5 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Buona lettura del motivo viola. Serve una vista del puntale.](../prove/fogli/codex-prima-sci5-sci6-sci7-tavola0.jpg) |
+| in mano | sci6 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Strisce gialle leggibili. Dettagli centrali da controllare.](../prove/fogli/codex-prima-sci5-sci6-sci7-tavola0.jpg) |
+| in mano | sci7 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Il bianco in coda si perde sulla neve oltre sei metri.](../prove/fogli/codex-prima-sci5-sci6-sci7-tavola0.jpg) |
+| in mano | tavola0 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Buon contrasto sulle punte. Spoiler scuri quasi uniformi.](../prove/fogli/codex-prima-sci5-sci6-sci7-tavola0.jpg) |
+| in mano | tavola1 | [persone-cose.js](../src/persone-cose.js) | 7 | — | [Gli attacchi si perdono sul rosso scuro già a distanza di gioco.](../prove/fogli/codex-prima-tavola1-tavola2-tavola3-snow.jpg) |
+| in mano | tavola2 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Grafica arancio leggibile anche a sei metri, spoiler poco profilati.](../prove/fogli/codex-prima-tavola1-tavola2-tavola3-snow.jpg) |
+| in mano | tavola3 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Contrasto forte sulle punte, da rivedere le cinghie.](../prove/fogli/codex-prima-tavola1-tavola2-tavola3-snow.jpg) |
+| in mano | snow | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Decoro blu chiaro leggibile. Da verificare la presa sullo scarpone.](../prove/fogli/codex-prima-tavola1-tavola2-tavola3-snow.jpg) |
+| in mano | guanti0 | [persone-cose.js](../src/persone-cose.js) | 3 | — | [Dita nere tubolari separate dal palmo, cinturino rigido.](../prove/fogli/codex-prima-guanti0-guanti1-guanti2-posacenere.jpg) |
+| in mano | guanti1 | [persone-cose.js](../src/persone-cose.js) | 3 | — | [Dita lucide senza cuciture né snodi, polsino squadrato.](../prove/fogli/codex-prima-guanti0-guanti1-guanti2-posacenere.jpg) |
+| in mano | guanti2 | [persone-cose.js](../src/persone-cose.js) | 3 | — | [Palmo blu sferico e dita tutte della stessa sezione.](../prove/fogli/codex-prima-guanti0-guanti1-guanti2-posacenere.jpg) |
+| in mano | posacenere | [persone-cose.js](../src/persone-cose.js) | 4 | — | [Bordo sfaccettato e mozziconi identici senza cenere.](../prove/fogli/codex-prima-guanti0-guanti1-guanti2-posacenere.jpg) |
+| in mano | giacca0 | [persone-cose.js](../src/persone-cose.js) | 6 | — | [Pieghe larghe, la manica rossa termina con un taglio netto.](../prove/fogli/codex-prima-giacca0-giacca1-giacca2-bastoncini0.jpg) |
+| in mano | giacca1 | [persone-cose.js](../src/persone-cose.js) | 6 | — | [Corpo blu ondulato ma polso liscio e manica diritta.](../prove/fogli/codex-prima-giacca0-giacca1-giacca2-bastoncini0.jpg) |
+| in mano | giacca2 | [persone-cose.js](../src/persone-cose.js) | 6 | — | [Cerniera in rilievo, estremità della manica rigida.](../prove/fogli/codex-prima-giacca0-giacca1-giacca2-bastoncini0.jpg) |
+| in mano | bastoncini0 | [persone-cose.js](../src/persone-cose.js) | 7 | — | [Fasce gialle leggibili. Le aste si sovrappongono a distanza.](../prove/fogli/codex-prima-giacca0-giacca1-giacca2-bastoncini0.jpg) |
+| in mano | bastoncini1 | [persone-cose.js](../src/persone-cose.js) | 7 | — | [Lacci leggibili. L’asta bianca si perde sulla neve a cinque metri.](../prove/fogli/codex-prima-bastoncini1-bastoncini2-slitta-magnum.jpg) |
+| in mano | bastoncini2 | [persone-cose.js](../src/persone-cose.js) | 7 | — | [Il rosso aiuta a distanza. Rondelle e manicotti poco profilati.](../prove/fogli/codex-prima-bastoncini1-bastoncini2-slitta-magnum.jpg) |
+| in mano | slitta | [persone-cose.js](../src/persone-cose.js) | 5 | — | [Disco rosso molto piatto e maniglie a filo senza impugnatura.](../prove/fogli/codex-prima-bastoncini1-bastoncini2-slitta-magnum.jpg) |
+| in mano | magnum | [persone-cose.js](../src/persone-cose.js) | 4 | — | [Etichetta vuota e capsula conica, il vetro è ben distinto.](../prove/fogli/codex-prima-bastoncini1-bastoncini2-slitta-magnum.jpg) |
+| in mano | coperta | [persone-cose.js](../src/persone-cose.js) | 4 | — | [Panneggio rigido e pieghe spigolose fra le fasce.](../prove/fogli/codex-prima-coperta-scarpone-zaino0-zaino1.jpg) |
+| in mano | scarpone | [persone-cose.js](../src/persone-cose.js) | 2 | — | [Scarponi appoggiati con suola a blocco, punta tonda e barre rosse al posto delle leve.](../prove/fogli/codex-prima-coperta-scarpone-zaino0-zaino1.jpg) |
+| indossato | zaino0 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Buon rilievo degli spallacci, manca la verifica del lato tasche.](../prove/fogli/codex-prima-coperta-scarpone-zaino0-zaino1.jpg) |
+| indossato | zaino1 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Cintura in vita leggibile, da controllare le chiusure sul retro.](../prove/fogli/codex-prima-coperta-scarpone-zaino0-zaino1.jpg) |
+| indossato | zaino2 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Cinghie gialle leggibili su fondo nero. Da controllare le tasche.](../prove/fogli/codex-prima-zaino2-zaino3-casco0-casco1.jpg) |
+| indossato | zaino3 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Belle asole sugli spallacci viola, da controllare il lato esterno.](../prove/fogli/codex-prima-zaino2-zaino3-casco0-casco1.jpg) |
+| indossato | casco0 | [persone-cose.js](../src/persone-cose.js) | 9 | — | [Rombi netti, feritoie incassate e lente gialla con profilo ben distinto.](../prove/fogli/codex-prima-zaino2-zaino3-casco0-casco1.jpg) |
+| indossato | casco1 | [persone-cose.js](../src/persone-cose.js) | 9 | — | [Buona luce sulla lente verde, calotta scura e paraorecchie ben separati.](../prove/fogli/codex-prima-zaino2-zaino3-casco0-casco1.jpg) |
+| indossato | casco2 | [persone-cose.js](../src/persone-cose.js) | 9 | — | [Profilo blu deciso, prese d’aria ben scavate e lente riflettente.](../prove/fogli/codex-prima-casco2-casco3-casco4-casco7.jpg) |
+| indossato | casco3 | [persone-cose.js](../src/persone-cose.js) | 9 | — | [Maschera alta e stacco rosso su bianco leggibili anche a distanza.](../prove/fogli/codex-prima-casco2-casco3-casco4-casco7.jpg) |
+| indossato | casco4 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Riflesso di neve convincente, profilo uniforme sulla plastica.](../prove/fogli/codex-prima-casco2-casco3-casco4-casco7.jpg) |
+| indossato | casco7 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Lente arancio nitida, cinturino senza variazioni di spessore.](../prove/fogli/codex-prima-casco2-casco3-casco4-casco7.jpg) |
+| indossato | casco8 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Fascia turchese chiara. Sottogola troppo fine.](../prove/fogli/codex-prima-casco8-casco9-casco10-casco11.jpg) |
+| indossato | casco9 | [persone-cose.js](../src/persone-cose.js) | 9 | — | [Sagoma riconoscibile da lontano, buon raccordo fra pelo e corna.](../prove/fogli/codex-prima-casco8-casco9-casco10-casco11.jpg) |
+| indossato | casco10 | [persone-cose.js](../src/persone-cose.js) | 9 | — | [La maglia a righe contrasta con i riflessi del casco.](../prove/fogli/codex-prima-casco8-casco9-casco10-casco11.jpg) |
+| indossato | casco11 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Cresta visibile a distanza, attacco brusco sulla calotta.](../prove/fogli/codex-prima-casco8-casco9-casco10-casco11.jpg) |
+| indossato | casco5 | [persone-cose.js](../src/persone-cose.js) | 9 | — | [Giallo ben riconoscibile. Paraorecchie e maschera si distinguono bene.](../prove/fogli/codex-prima-casco5-casco6-tirolese0-tirolese1.jpg) |
+| indossato | casco6 | [persone-cose.js](../src/persone-cose.js) | 9 | — | [Pois leggibili sul rosa, buon volume del bordo della maschera.](../prove/fogli/codex-prima-casco5-casco6-tirolese0-tirolese1.jpg) |
+| indossato | mascherina | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Bei riflessi blu e attacchi visibili, profilo del bordo uniforme.](../prove/fogli/codex-prima-fascia1-fascia2-fascia3-mascherina.jpg) |
+| indossato | sole0 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Lente a specchio con bel gradiente, stanghette senza snodo visibile.](../prove/fogli/codex-prima-sole0-sole1-sole2-sole3.jpg) |
+| indossato | sole1 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Buona protezione laterale, aste molto fini sullo sfondo.](../prove/fogli/codex-prima-sole0-sole1-sole2-sole3.jpg) |
+| indossato | sole2 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Stacco netto della montatura nera. Cerniere da rifinire.](../prove/fogli/codex-prima-sole0-sole1-sole2-sole3.jpg) |
+| indossato | sole3 | [persone-cose.js](../src/persone-cose.js) | 8 | — | [Lente ambrata ben distinta. Giunto laterale quasi invisibile.](../prove/fogli/codex-prima-sole0-sole1-sole2-sole3.jpg) |
 | taglio | corti | [capelli.js](../src/capelli.js) | — | — | — |
 | taglio | ciuffo | [capelli.js](../src/capelli.js) | — | — | — |
 | taglio | corona | [capelli.js](../src/capelli.js) | — | — | — |
