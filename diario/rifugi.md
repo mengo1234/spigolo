@@ -39,3 +39,4 @@
   Stimati: dietro della tenda e della capriata alla Kalcher, retro del rustico di Midls, testata ovest della Waldhütte. Il bastione vero dell'Enzian è curvo e più alto: qui segue la terrazza dritta, perché il pendio è vincolato alla strada (`costa-enzian.js`).
   Google da qui: Street View va solo sulla statale e sotto la tettoia della cabinovia. Il satellite no (`khms0`-`khms3.google.com` chiusi), i Tenne e zum Sepp danno pagina nera. Restano senza riferimento buono Edelweisshütte, Panorama, Jaufenalm, Flecknerhütte: non toccate.
   `prove/costa-enzian.mjs` si fermava perché al mondo finto mancava `mossa`: aggiunta, soglie uguali.
+  Costo: malghe pari a `main` (al massimo un triangolo su dieci in più da vicino alla Kalcheralm), Stub'n circa il doppio e Tenne un quarto in più da vicino, perché hanno corpi nuovi. Montaggio: passo peggiore fra 1,2 e 8,1 ms. Foglio: `rifugi-dic-3-malghe-prima-dopo.jpg`. In `prove/scatta.mjs` c'è `DOPO=codice` da eseguire dopo le foto.
