@@ -280,12 +280,7 @@ export class Animali {
     for (let i = 0; i < 26; i++) { a += 0.35 * Math.sin(i * 0.9 + b.base); x -= Math.sin(a) * h * 0.55; z -= Math.cos(a) * h * 0.55; const l = (i & 1 ? 1 : -1) * h * 0.09; if (this.margine(x, z) > -3) break; this.tracce.metti(forma, x + Math.cos(a) * l, z - Math.sin(a) * l, r * b.k, a, fondo * (0.7 + 0.3 * Math.sin(i))) }
   }
   /** Le ombre di contatto di chi è vicino. */
-  ombreDi(b, d) {
-    const f = 1 - liscio(38, 75, d), C = b.C, h = (C.O.anca || 0.2) * b.k, O = this.ombre; if (f <= 0) return
-    if (b.X.F.uccello) { if (!b.inAria) O.metti(b.x, b.z, b.rotta, 0.11, 0.17, 0.75 * f); return }
-    const P = C.P, x = (P[0] + P[6]) / 2, z = (P[2] + P[8]) / 2, alto = b.vivo ? limita(C.volo ?? 0, 0, 0.5) : 0, L = Math.hypot(P[6] - P[0], P[8] - P[2]) || 0.5 * h, giuso = b.vivo && C.siede < 0.5 ? 0.62 : 0.9; O.metti(x, z, Math.atan2(P[6] - P[0], P[8] - P[2]), h * 0.46, L * 0.5 + h * 0.62, giuso * f * (1 - alto)); if (!b.vivo || d > 34) return
-    for (let i = 0; i < 4; i++) { const p = C.piedi[i], q = 1 - limita(p.alto / (0.25 * h), 0, 1); if (q > 0.05) O.metti(p.x, p.z, b.rotta, 0.13 * h, 0.17 * h, 0.72 * f * q) }
-  }
+  ombreDi(b, d) { this.ombre.animale(b.C, d, b.vivo, b.inAria) }
   /** Testa, orecchie, bocca, fiato: chi ti ha visto ti segue con gli occhi. */
   testa(b, dt, dx, dz, D) {
     const C = b.C, vista = b.stato === 'allerta' || b.stato === 'siede' && D < b.S.vede * 0.7 || b.stato === 'saluta' || b.stato === 'guarda' || !!b.branco && !b.branco.guardaAvanti || b.stato === 'ruba' && Math.sin(this.t * 0.9 + b.base) > 0.5, e = Math.min(1, dt * (vista ? 6 : 2.5)), q = giro(Math.atan2(b.gx !== undefined ? b.gx - b.x : dx, b.gz !== undefined ? b.gz - b.z : dz) - b.rotta)

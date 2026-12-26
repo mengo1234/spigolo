@@ -2,6 +2,7 @@
 // uccelli, il solco di chi cade e le gocce di sangue. Ogni impronta è scavata nella luce della neve: scurisce la parte in ombra e accende
 // l'orlo al sole. Un disegno solo per tutte; le più vecchie lasciano il posto alle nuove.
 import * as THREE from 'three'
+import { limita, liscio } from './animali-corpo.js'
 
 export const IMPRONTA = { zoccolo: 0, zampa: 1, lepre: 2, uccello: 3, solco: 4, goccia: 5, pozza: 6, tana: 7 }
 const QUANTE = 900
@@ -19,6 +20,25 @@ export class Ombre {
   }
   comincia() { this.n = 0 }
   metti(x, z, verso, largo, lungo, forza) { if (this.n >= this.max || forza < 0.02) return; const i = this.n++, S = this.suolo, e = Math.max(0.15, lungo * 0.6), y = S(x, z); this.A.setXYZW(i, x, y, z, verso); this.B.setXYZW(i, largo, lungo, (S(x + e, z) - S(x - e, z)) / (2 * e), (S(x, z + e) - S(x, z - e)) / (2 * e)); this.C.setX(i, forza) }
+  /** Stessa proiezione in partita e nella sala di posa, in coordinate mondo. */
+  animale(C, d, vivo = true, inAria = false) {
+    const f = 1 - liscio(38, 75, d)
+    if (f <= 0) return
+    const h = (C.O.anca || .2) * C.k
+    if (!C.O.gambe.length) {
+      if (!inAria) this.metti(C.x, C.z, C.rotta, 1.08 * h, 1.67 * h, .75 * f)
+      return
+    }
+    const P = C.P, x = (P[0] + P[6]) / 2, z = (P[2] + P[8]) / 2
+    const alto = vivo ? limita(C.volo ?? 0, 0, .5) : 0, L = Math.hypot(P[6] - P[0], P[8] - P[2]) || .5 * h
+    const giuso = vivo && C.siede < .5 ? .62 : .9
+    this.metti(x, z, Math.atan2(P[6] - P[0], P[8] - P[2]), h * .46, L * .5 + h * .62, giuso * f * (1 - alto))
+    if (!vivo || d > 34) return
+    for (let i = 0; i < 4; i++) {
+      const p = C.piedi[i], q = 1 - limita(p.alto / (.25 * h), 0, 1)
+      if (q > .05) this.metti(p.x, p.z, C.rotta, .13 * h, .17 * h, .72 * f * q)
+    }
+  }
   finisci() { this.g.instanceCount = this.n; this.m.visible = this.n > 0; if (this.n) for (const [a, k] of [[this.A, 4], [this.B, 4], [this.C, 1]]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * k); a.needsUpdate = true } }
 }
 
