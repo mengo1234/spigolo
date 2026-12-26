@@ -5,6 +5,7 @@
 import * as THREE from 'three'
 import { massa } from './biglietteria.js'
 import { scrittaVetrata } from './segno-racines.js'
+import { garittaRinneralm } from './garitta-rinneralm.js'
 import { ponteValle } from './ponte-valle.js'
 import { fiancoCalice, rivestiRimessa } from './facciate-impianti.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -407,7 +408,7 @@ function cestino(C, x, z) {
   C.minuto([[cil(0.17, 0.15, 0.5, 18), x, s + 0.66, z], [cil(0.02, 0.21, 0.07, 18), x, s + 1.1, z]], C.verde, true); C.minuto([[cil(0.176, 0.176, 0.025, 18), x, s + 0.915, z], [cil(0.022, 0.022, 1.2, 8), x, s + 0.45, z]], C.chiaro); C.minuto([[cil(0.155, 0.155, 0.01, 18), x, s + 0.918, z], ...f], C.scuro); C.piede(x, z, 0.3, 0.3)
 }
 /** Il casotto del manovratore. stile: pannelli grigi, bianco a doghe col filo blu, legno. */
-function casotto(C, x, z, { stile = 'pannelli', w = 2.5, d = 3.4, h = 2.75, fascia = C.blu } = {}) {
+function casotto(C, x, z, { stile = 'pannelli', w = 2.5, d = 3.4, h = 2.75, fascia = C.blu, sopralzo } = {}) {
   const s = C.suolo(x, z), P = (u, y, v, r = 0) => [x + u, s + y, z + v, 0, r], muro = stile === 'legno' ? C.larice2 : stile === 'bianco' ? C.bianco : C.pannello, l0 = x > 0 ? -1 : 1 // il vetro grande guarda la linea
   const zoc = Math.max(0.6, s + 0.12 - C.fondo(x, z, w + 0.3, d + 0.3)); C.add([[scatola(w + 0.3, zoc, d + 0.3), ...P(0, 0.12 - zoc / 2, 0)]], C.cemento)
   C.add([[scatola(w, 1.0, d), ...P(0, 0.62, 0)], [scatola(w, 0.34, d), ...P(0, h - 0.17, 0)], [scatola(0.1, h - 0.2, d), ...P(-l0 * (w / 2 - 0.05), h / 2 + 0.05, 0)]], muro); { // vetri sottili sui tre lati e dentro la cabina di comando: pavimento, banco coi quadri accesi, sedia, armadio, lampada
@@ -421,10 +422,13 @@ function casotto(C, x, z, { stile = 'pannelli', w = 2.5, d = 3.4, h = 2.75, fasc
   for (let k = 0; k <= 3; k++) mont.push([scatola(0.09, h - 1.3, 0.09), ...P(l0 * (w / 2 - 0.045), h / 2 + 0.36, -d / 2 + 0.045 + k * (d - 0.09) / 3)]); for (const l of [-1, 1]) for (let k = 0; k <= 2; k++) mont.push([scatola(0.08, h - 1.3, 0.08), ...P(-w / 2 + 0.04 + k * (w - 0.08) / 2, h / 2 + 0.36, l * (d / 2 - 0.04))])
   C.add(mont, muro, false)
   if (stile === 'legno') { for (let y = 0.22; y < h; y += 0.17) { if (y < 1.12) for (const l of [-1, 1]) giunti.push([scatola(w, 0.014, 0.012), ...P(0, y, l * (d / 2 + 0.002))]); if (y < 1.12) giunti.push([scatola(0.012, 0.014, d), ...P(l0 * (w / 2 + 0.002), y, 0)]); giunti.push([scatola(0.012, 0.014, d), ...P(-l0 * (w / 2 + 0.002), y, 0)]) } } else { const n = Math.round(d / 0.34); for (let k = 1; k < n; k++) giunti.push([scatola(0.012, 0.98, 0.016), ...P(l0 * (w / 2 + 0.002), 0.62, -d / 2 + k * d / n)], [scatola(0.012, h - 0.3, 0.016), ...P(-l0 * (w / 2 + 0.002), h / 2 + 0.05, -d / 2 + k * d / n)]) }
-  C.minuto(giunti, stile === 'legno' ? C.vecchio : C.grigio); porta(C, x + w * 0.1, s + 0.15, z + d / 2 + 0.01, 0.9, 2.05, stile === 'legno' ? C.legno : C.pannello2); C.minuto([[scatola(0.16, 0.04, 0.06), ...P(w * 0.1 + 0.3, 1.15, d / 2 + 0.06)], [cil(0.012, 0.02, 1.5, 5), ...P(-w / 2 + 0.3, h + 0.95, -d / 2 + 0.3)], [scatola(0.9, 0.05, 0.36), ...P(w * 0.1, 0.1, d / 2 + 0.3)]], C.chiaro)
+  const colmo = sopralzo ? sopralzo(C, { x, z, s, w, d, h }) : h
+  C.minuto(giunti, stile === 'legno' ? C.vecchio : C.grigio); porta(C, x + w * 0.1, s + 0.15, z + d / 2 + 0.01, 0.9, 2.05, stile === 'legno' ? C.legno : C.pannello2); C.minuto([[scatola(0.16, 0.04, 0.06), ...P(w * 0.1 + 0.3, 1.15, d / 2 + 0.06)], [cil(0.012, 0.02, 1.5, 5), ...P(-w / 2 + 0.3, colmo + 0.95, -d / 2 + 0.3)], [scatola(0.9, 0.05, 0.36), ...P(w * 0.1, 0.1, d / 2 + 0.3)]], C.chiaro)
   C.minuto([[scatola(0.4, 0.05, 0.05), ...P(w * 0.1, h - 0.36, d / 2 + 0.04)]], C.luce)
 panchina(C, x - l0 * (w / 2 + 0.42), z - d * 0.02, -l0 * PI / 2); cestino(C, x - l0 * (w / 2 + 0.36), z - d * 0.02 - 1.15)
-  C.add([[scatola(w + 0.5, 0.2, d + 0.5), ...P(0, h + 0.1, 0)]], stile === 'legno' ? C.scuro : fascia); C.add([[scatola(w + 0.4, 0.32, d + 0.4, 0.13), ...P(0, h + 0.29, 0)]], C.neve)
+  if (!sopralzo) {
+    C.add([[scatola(w + 0.5, 0.2, d + 0.5), ...P(0, h + 0.1, 0)]], stile === 'legno' ? C.scuro : fascia); C.add([[scatola(w + 0.4, 0.32, d + 0.4, 0.13), ...P(0, h + 0.29, 0)]], C.neve)
+  }
   { // quello che si appoggia o si avvita a un casotto: griglia, quadro con la guaina, pluviale, pala e scopa, estintore
     const k = -l0 * (w / 2), lam = [], f = d / 2 + 0.06, ux = w * 0.1; for (let q = 0; q < 6; q++) lam.push([scatola(0.02, 0.012, 0.52), ...P(k - l0 * 0.03, h - 0.95 + q * 0.055, d * 0.24)])
     C.minuto([[scatola(0.03, 0.4, 0.6), ...P(k - l0 * 0.012, h - 0.81, d * 0.24)], [scatola(0.14, 0.5, 0.38), ...P(k - l0 * 0.07, 1.45, -d * 0.3)], [cil(0.018, 0.018, 1.2, 6), ...P(k - l0 * 0.05, 0.62, -d * 0.3)], [cil(0.035, 0.035, h - 0.1, 8), ...P(k - l0 * 0.06, h / 2 + 0.05, d / 2 - 0.12)], ...[0.7, h - 0.5].map((y) => [scatola(0.09, 0.03, 0.1), ...P(k - l0 * 0.04, y, d / 2 - 0.12)])], C.grigio)
@@ -488,7 +492,7 @@ const STAZIONI = {
       const K = guscio(C, tondo, 2.6, { neve: 0.6 }); for (const l of [-1, 1]) K.nome(l, -4, 3.4, LATO, 'Rinneralm', `Seggiovia 6 posti${C.quote}`); K.nome(0, -1.9, 1.9, LATO, 'Rinneralm', '', { tinta: '#1b2430' })
       puleggia(C, 0xcf3a22); rotaia(C, 2.6); lama(C, -2.2, 2.6, 3.45, 1.7); C.add([[cil(0.27, 0.3, 5.6, 18), 0, 1.4, -8]], C.grigio); C.plinto(0, -8, 1.5, 1.5); uscita(C); sbarco(C)
       const arco = []; for (const l of [-1, 1]) { arco.push([scatola(0.22, 4.4, 0.22), l * 4.5, 1.2, 6.2]); C.plinto(l * 4.5, 6.2, 0.7, 0.7, 0.25, 0.12) } arco.push([scatola(9.2, 0.24, 0.22), 0, 3.32, 6.2]); C.add(arco, C.grigio)
-      casotto(C, 7.6, 3.4, { stile: 'bianco', w: 2.9, d: 3.2, h: 3 }); C.paravento([[-5.6, -6], [-5.6, 2], [-7.4, 9]], 2.5); C.banco([[-6.8, -7], [-6.8, 1]], 1.8, 0.55)
+      casotto(C, 7.6, 3.4, { stile: 'bianco', w: 2.9, d: 3.2, h: 3, sopralzo: garittaRinneralm }); C.paravento([[-5.6, -6], [-5.6, 2], [-7.4, 9]], 2.5); C.banco([[-6.8, -7], [-6.8, 1]], 1.8, 0.55)
     },
   },
   Saxner: { valle(C) { sax(C, 'valle') }, monte(C) { sax(C, 'monte') } },
@@ -975,4 +979,3 @@ function partenza(C, D) {
   for (const l of [-1, 1]) C.scritta('Racines-Giovo', 'Ratschings · 1.300 – 2.150 m', 3.4, tx0, 6.4, davanti + 7 + l * 0.17, l > 0 ? 0 : PI)
   C.piede(D.x, z, D.w, d); return C.chiudi(MISURE.minuterie * 1.8, 1.5)
 }
-

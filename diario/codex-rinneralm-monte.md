@@ -1,0 +1,5 @@
+# Rinneralm, stazione a monte
+
+A impianti: in `src/stazioni.js` ho agganciato `src/garitta-rinneralm.js` soltanto alla stazione di monte della Rinneralm. Dal [panorama 159 del comprensorio](https://www.sudtirol360.it/clienti/ratschings-jaufen/it/index.html#s=pano159) si distingue un secondo ordine di finestre e la fascia chiara fino alla copertura blu. Il tetto passa da 3,45 a 5,34 m, neve compresa, nell'ipotesi di progetto. Le misure sono stimate. Resta il piano di lavoro con finestra, quadro e sedute. Nessun cambiamento ai percorsi delle seggiole.
+
+La prova `node prove/garitta-rinneralm.mjs` controlla il modulo su tre livelli del terreno. In isolamento costa 554 triangoli di base e altri 796 da vicino. Con l'edificio si riutilizzano i materiali e il numero di maglie non cambia. Per ripetere gli scatti nella stessa luce usare `prove/stazioni-studio.mjs` con le viste `rinneralm-monte rinneralm-fianco rinneralm-sbarco rinneralm-sala`. Su Pixel controllare trasparenza, riflessi e passaggio tra le distanze dal punto di vista del passeggero.

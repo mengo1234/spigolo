@@ -24,6 +24,10 @@ const scene = {
 // Le nuove viste si chiedono esplicitamente, così il giro della cabinovia resta leggero.
 const base = Object.keys(scene)
 Object.assign(scene, {
+  'rinneralm-monte': ['monte', [19.9, 2.32, -6.1], [4.1, 2.9, 1.16], 41, 'Rinneralm'],
+  'rinneralm-fianco': ['monte', [15.14, 1.78, -.57], [8.14, 2.64, 3.5], 49, 'Rinneralm'],
+  'rinneralm-sbarco': ['monte', [4.25, 1.69, -3.49], [7.21, 2.71, 2.62], 51, 'Rinneralm'],
+  'rinneralm-sala': ['monte', [4.91, 1.66, 2.14], [6.82, 1.73, 3.1], 57, 'Rinneralm'],
   calice: ['valle', [12.5, 2.4, -11.9], [5.5, 2.6, -4.6], 51, 'Malga Calice'],
   'calice-vetro': ['valle', [8, 2.05, -6.2], [5.5, 2.23, -4.7], 49, 'Malga Calice'],
   'calice-fronte': ['valle', [12, 4.1, 16], [1, 3.2, 0], 51, 'Malga Calice'],
@@ -136,7 +140,7 @@ try {
       quartiere.aggiorna(locali.valle.position.x, locali.valle.position.z, true)
       montate[nome] = { locali, imp, quartiere, gruppo }
       // Estratti di terreno a passo 2,5 m, registrati sulla stessa griglia dei tasselli di gioco.
-      for (const { position: c } of locali.ingresso ? [locali.ingresso, locali.monte] : [locali.valle]) {
+      for (const { position: c } of locali.ingresso ? [locali.ingresso, locali.monte] : nome === 'Rinneralm' ? [locali.valle, locali.monte] : [locali.valle]) {
         const g = new T.PlaneGeometry(200, 200, 80, 80).rotateX(-Math.PI / 2)
         const X = ap.min[0] + 2.5 * Math.round((c.x - ap.min[0]) / 2.5)
         const Z = ap.min[1] + 2.5 * Math.round((c.z - ap.min[1]) / 2.5)
