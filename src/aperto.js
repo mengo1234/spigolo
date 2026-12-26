@@ -307,7 +307,8 @@ export class Aperto {
           // sui dossi ventati la neve e' sottile: spuntano sassi e ciuffi d'erba secca
           if(dst<160. && fr>.5){ vec4 r5=texture2D(uRumore,vM.xz/2.3), r6=texture2D(uRumore,vM.xz/37.), r9=texture2D(uRumore,vM.zx/.62);   // stesso disegno in src/alberi.js, ventata()
             float dosso=smoothstep(.58,.74,r6.r*.7+r6.b*.3)*smoothstep(.02,.05,ripido)*(1.-smoothstep(.16,.24,ripido))*(1.-smoothstep(.1,.3,vD.z))*(1.-smoothstep(90.,160.,dst))*(1.-smoothstep(-5.9,-5.4,marg))*smoothstep(-60.,60.,vM.y);
-            float v5=r5.a*.55+r5.g*.45+dosso*.10, spunta=smoothstep(.585,.70,v5+(r9.g-.5)*.34)*dosso*(.55+.45*r9.b); spoglio=spunta;
+            float v5=r5.a*.55+r5.g*.45+dosso*.10, densa=smoothstep(.53,.74,v5+(r9.g-.5)*.20)*dosso, fili=max(texture2D(uRumore,vec2(vM.x+vM.z*.45,vM.z*.22)/.21).g,texture2D(uRumore,vec2(vM.z-vM.x*.6,vM.x*.24)/.17).a),
+              vicino9=1.-smoothstep(10.,38.,dst), spunta=mix(densa*(.10+.55*smoothstep(.40,.66,texture2D(uRumore,vec2(vM.x+vM.z*.4,vM.z*.35-vM.x*.2)/1.15).g*.6+r9.a*.4)),smoothstep(.0,.10,densa*.62+fili*.75-.80)*min(1.,densa*3.),vicino9); spoglio=spunta;   // steli che bucano la neve, radi ai bordi e fitti al centro: una macchia piena sembrava una mimetica
             diffuseColor.rgb*=mix(vec3(1.),vec3(.90,.875,.83),smoothstep(.44,.66,v5)*dosso*.8);      // sotto un velo di neve si intuisce il prato
             diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.36,.27,.14),vec3(.17,.135,.085),smoothstep(.35,.65,r9.a))*(.7+.6*r9.r),spunta*.92); }
           // il pietrisco sotto le rocce: punte scure che bucano la neve
@@ -323,17 +324,17 @@ export class Aperto {
         .replace('#include <normal_fragment_maps>', `
           { float per=.052, fw=fwidth(lat/per), k=bt*(1.-smoothstep(.12,.34,fw))*(1.-smoothstep(7.,19.,dst));
             float riga=k>.001 ? cos(lat/per*6.28318)*.15*k*(1.-gelo*.8)*(1.-smoothstep(.04,.45,uGobbe*(.7+.6*ru.g)))*(.65+.5*texture2D(uRumore,vM.xz*vec2(.15,.12)).r) : 0.;
-            float vic=1.-smoothstep(9.,28.,dst), l1=1.-smoothstep(30.,120.,dst), cuscini=max(riparo,.62-.6*macchie_), aperta=mix(.50,.27,cuscini);
+            float vic=1.-smoothstep(9.,28.,dst), l1=1.-smoothstep(30.,120.,dst), cuscini=max(riparo,.62-.6*macchie_), aperta=mix(.44,.27,cuscini), zona_=mix(.34,1.,smoothstep(.40,.60,largo_.y));   // zona_: il vento lavora a chiazze, fra una e l'altra la neve resta liscia; righe uguali dappertutto sembravano plastica
             vec2 gr=vec2(0.);
             if(dst<150.){
-              gr=neveDa(cruda,cuscini)*(mix(.05,aperta,fr)+.10*ciglio)*l1;                                          // creste del vento, o cuscini nel bosco
-              if(fr*l1>.02) gr+=neveTrama(vM.xz+31.,47.,mix(.4,1.,cuscini))*.26*fr*l1;                          // lo stesso disegno in grande
+              gr=neveDa(cruda,cuscini)*(mix(.05,aperta*zona_,fr)+.10*ciglio)*l1;                                          // creste del vento, o cuscini nel bosco
+              if(fr*l1>.02) gr+=neveTrama(vM.xz+31.,47.,mix(.4,1.,cuscini))*.26*zona_*fr*l1;                          // lo stesso disegno in grande
               if(usata>.01 && dst<90.) gr+=neveTrama(vM.xz*.97+vM.zx*.13,3.4,.9)*usata*(.10+.26*max(cima,grumi))*(1.-smoothstep(35.,90.,dst));   // la neve smossa sulle cime
               if(uNeveFine>.5 && dst<28.) gr+=neveTrama(vM.xz+vM.zx*.21,2.7,max(riparo,ciglio))*(.16*fr+.34*ciglio+.035*bt)*vic;   // increspature e zolle
               if(uFine>.5 && dst<11.){ float qv=1.-smoothstep(4.,11.,dst); gr+=neveTrama(vM.zx*1.03+vM.xz*.33,.74,.88)*(.30*fr+.13*bt)*(1.-gelo)*qv;   // a un passo si vedono i grani: croste, fiocchi, briciole
                 if(uFine>1.5 && dst<5.) gr+=neveTrama(vM.xz*.91-vM.zx*.4,.19,1.)*(.26*fr+.15*bt)*(1.-gelo)*(1.-smoothstep(1.8,5.,dst)); } }
             float cordone=(fract(fc+.5)-.5)*4.6; riga+=cordone*7.*exp(-cordone*cordone*26.)*.22*via*(1.-smoothstep(30.,70.,dst))*step(fwidth(fc),.3);   // il cordolo fra una passata del gatto e l'altra
-            if(dst>30.) gr+=ventata_(vM.xz,dst,riparo)*mix(.045,.34-.12*acc,fr)*smoothstep(30.,115.,dst);   // la pelle del vento, nitida a ogni distanza
+            if(dst>30.) gr+=ventata_(vM.xz,dst,riparo)*mix(.045,(.30-.10*acc)*zona_,fr)*smoothstep(30.,115.,dst);   // la pelle del vento, nitida a ogni distanza
             gr=gr*(1.-.6*min(1.,pd.z*2.))+pd.xy;
             vec3 lato=normalize(vec3(vN.z,0.,-vN.x)+vec3(1e-4)); normal=normalize(mix(normal,(viewMatrix*vec4(nm,0.)).xyz,medio)); normal=normalize(normal-(viewMatrix*vec4(vGo.y,0.,vGo.z,0.)).xyz*1.15*(1.-medio)-(viewMatrix*vec4(goL.y,0.,goL.z,0.)).xyz);
             normal=normalize(normal-(viewMatrix*vec4(gr.x,0.,gr.y,0.)).xyz-riga*normalize((viewMatrix*vec4(lato,0.)).xyz)+(viewMatrix*vec4(rilievoSasso,0.)).xyz*1.3); }`)

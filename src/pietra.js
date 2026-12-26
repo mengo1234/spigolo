@@ -75,13 +75,13 @@ let gneiss = null
 /** R: chiaro/scuro · G, B: pendenza (lungo e attraverso gli strati) · A: fessure (scuro) e ruggine (chiaro). */
 export function tramaGneiss(n = 512) {
   if (gneiss) return gneiss
-  const A = reticolo(3, 3, 1), B = reticolo(6, 5, 2), strati = reticolo(5, 34, 3), lame = reticolo(9, 90, 4), blocchi = reticolo(7, 9, 5), giunti = reticolo(3, 8, 6), tagli = reticolo(7, 3, 7), grana = reticolo(90, 90, 8), grana2 = reticolo(200, 200, 9), macchie = reticolo(6, 9, 10)
+  const A = reticolo(3, 3, 1), B = reticolo(6, 5, 2), strati = reticolo(7, 22, 3), lame = reticolo(16, 72, 4), blocchi = reticolo(7, 9, 5), giunti = reticolo(3, 8, 6), tagli = reticolo(7, 3, 7), grana = reticolo(90, 90, 8), grana2 = reticolo(200, 200, 9), macchie = reticolo(6, 9, 10)
   const h = new Float32Array(n * n), tono = new Float32Array(n * n), crepa = new Float32Array(n * n), cresta = (x) => 1 - Math.abs(x * 2 - 1)
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const u = x / n, v = y / n, a = A(u, v) - 0.5, b = B(u, v) - 0.5, U = u + 0.06 * b, V = v + 0.10 * a + 0.045 * b, k = y * n + x
     const s = strati(U, V), l = lame(U, V), g1 = Math.max(0, (cresta(giunti(U, V + 0.02 * s)) - 0.93) / 0.07), g2 = Math.max(0, (cresta(tagli(u + 0.05 * s, v + 0.05 * b)) - 0.945) / 0.055), c = Math.max(g1, g2 * 0.9), bl = blocchi(U + 0.03 * s, V), g = grana(u, v), f = grana2(u, v)
-    h[k] = 0.55 * s + 0.16 * l + 0.45 * Math.floor(bl * 4) / 4 + 0.10 * g + 0.05 * f - 0.5 * c
-    crepa[k] = c; tono[k] = 0.46 + 0.42 * (s - 0.5) + 0.30 * (l - 0.5) + 0.26 * (bl - 0.5) + 0.22 * (g - 0.5) + 0.20 * (f - 0.5) - 0.34 * c
+    h[k] = 0.50 * s + 0.09 * l + 0.45 * Math.floor(bl * 4) / 4 + 0.10 * g + 0.05 * f - 0.5 * c
+    crepa[k] = c; tono[k] = 0.46 + 0.42 * (s - 0.5) + 0.14 * (l - 0.5) + 0.34 * (bl - 0.5) + 0.32 * (g - 0.5) + 0.34 * (f - 0.5) - 0.34 * c
   }
   const d = new Uint8Array(n * n * 4), b8 = (x) => Math.max(0, Math.min(255, Math.round(x * 255)))
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = y * n + x, a = h[y * n + ((x + n - 1) % n)], b = h[y * n + ((x + 1) % n)], c = h[((y + n - 1) % n) * n + x], e = h[((y + 1) % n) * n + x], m = macchie(x / n, y / n); d[k * 4] = b8(tono[k]); d[k * 4 + 1] = b8(0.5 + (a - b) * 1.7); d[k * 4 + 2] = b8(0.5 + (c - e) * 1.7); d[k * 4 + 3] = b8(0.45 + (m - 0.5) * 1.1 - crepa[k] * 0.45) }
@@ -97,8 +97,8 @@ export const GLSL_GNEISS = /* glsl */`
     dn=w.x*vec3(0.,a.b-.5,a.g-.5)+w.y*vec3(b.g-.5,0.,b.b-.5)+w.z*vec3(c.g-.5,c.b-.5,0.);
     return a.ra*w.x+b.ra*w.y+c.ra*w.z; }
   vec3 tintaSasso(vec2 s, float m, float v){
-    vec3 c=mix(vec3(.052,.045,.040),vec3(.36,.315,.262),smoothstep(.16,.86,s.x));
-    c=mix(c,c*vec3(1.35,.98,.62),smoothstep(.50,.72,s.y)*.75);                          // ruggine lungo gli strati
+    vec3 c=mix(vec3(.058,.056,.056),vec3(.37,.350,.322),smoothstep(.16,.86,s.x));        // gneiss: grigio con un filo di caldo; lamelle fitte e brune sembravano corteccia
+    c=mix(c,c*vec3(1.35,.98,.62),smoothstep(.56,.76,s.y)*.42);                          // ruggine lungo gli strati
     c=mix(c,vec3(.21,.225,.17)*(.5+s.x),smoothstep(.60,.80,v)*.45);                     // licheni
     c*=mix(.42,1.,smoothstep(.02,.30,s.y));                                             // fessure
     return mix(c,mix(vec3(.19,.19,.20),vec3(.58,.56,.51),smoothstep(.2,.78,s.x)),m); }`
@@ -124,16 +124,16 @@ export function materialePietra(mondo, { neve = 1, lato = THREE.FrontSide, piano
         vec3 dn, d2; vec3 nw=normalize(vW); vec2 s=strato(vM,nw,1./3.4,dn), s2=strato(vM.zyx*vec3(1.,1.,-1.)+3.7,nw.zyx,1./1.1,d2);
         vec4 rr=texture2D(uRumore,vM.xz/7.+vM.y*.05), r3=texture2D(uRumore,(vM.xz+vM.y)/1.9);
         vec2 st=s*.68+s2*.32; float presso=1.-smoothstep(6.,20.,length(vViewPosition)); vec3 d3=vec3(0.);
-        if(presso>0. && uNeveFine>.5){ vec2 s3=strato(vM.yxz*vec3(.8,1.,1.)+1.9,nw.yxz,1./.38,d3); st+=(s3-.5)*vec2(.42,.30)*presso; d3*=presso; } // a un passo si vedono i cristalli e le scaglie
+        if(presso>0. && uNeveFine>.5){ vec2 s3=strato(vM.zyx*vec3(-1.,1.,1.)+1.9,nw.zyx*vec3(-1.,1.,1.),1./.38,d3); st+=(s3-.5)*vec2(.42,.30)*presso; d3*=presso; } // a un passo si vedono i cristalli e le scaglie
         float ruvido=(st.x-.5)*.35+(r3.b-.5)*.35;
-        float nv=max(smoothstep(.36,.50,vCap+ruvido*.8), smoothstep(.66,.76,nw.y+ruvido*1.1));   // la coperta sopra, e la neve sulle cenge
+        float nv=max(smoothstep(.36,.50,vCap+ruvido*.8), smoothstep(.72,.94,nw.y+ruvido*1.7)*.92);   // la coperta sopra, e sulle cenge una spolverata che si sfrangia
         nv=max(nv, smoothstep(.70,.80,s.x*.5+max(0.,nw.y)*.75+(r3.r-.5)*.5));
         float piede=1.; vec2 pelle=neveTrama(vM.xz,13.,.8)*.4; vec3 nNeve=normalize(nw+vec3(-pelle.x,.9,-pelle.y));
         ${piano ? `{ float su=vSu+(r3.g-.5)*.16+(rr.r-.5)*.24; float sale=1.-smoothstep(.03,.13,su-.20*max(0.,dot(normalize(vec3(nw.x,.001,nw.z)),vec3(-.8,0.,.6))));
           nNeve=normalize(mix(nNeve,normalize(vPiano+nw*.35-vec3(pelle.x,0.,pelle.y)),sale)); nv=max(nv,sale); piede=mix(.55,1.,smoothstep(.05,.8,vSu)); }` : ''}
         nv*=${neve.toFixed(2)}; float orlo_=smoothstep(.02,.30,vCap+ruvido*.8)*(1.-nv); // sotto il bordo della neve la pietra è bagnata e in ombra
         diffuseColor.rgb=mix(tintaSasso(st,marmo(vM.xz),rr.b)*piede*(1.-.45*orlo_),vec3(.87,.885,.912)*(.96+.07*rr.r),nv);`)
-      .replace('#include <normal_fragment_maps>', 'normal=normalize(mix(normal+(viewMatrix*vec4(dn*1.5+d2.zyx*vec3(-1.,1.,1.)*.9+d3.yxz*1.2,0.)).xyz, (viewMatrix*vec4(nNeve,0.)).xyz, nv));')
+      .replace('#include <normal_fragment_maps>', 'normal=normalize(mix(normal+(viewMatrix*vec4(dn*1.5+d2.zyx*vec3(-1.,1.,1.)*.9+d3.zyx*vec3(-1.,1.,1.)*1.2,0.)).xyz, (viewMatrix*vec4(nNeve,0.)).xyz, nv));')
   }
   m.customProgramCacheKey = () => `pietra${neve}${piano}`
   return m
