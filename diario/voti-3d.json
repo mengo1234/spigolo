@@ -236,5 +236,6 @@
   "gente/vestiti della storia": {"prima": 5, "dopo": 8, "foglio": "persone-vestiti-storia.jpg", "nota": "Piumini a file piene e regolari, giacche stirate. Resta gonfia la manica a gomito molto chiuso."},
   "gente/cose in mano nella storia": {"prima": 3, "dopo": 8, "foglio": "persone-prese-storia.jpg", "nota": "Boccale preso dal manico e portato alla bocca, thermos vero, cartina di carta piegata. Telecamera, quaderno e palla sono ancora quelli vecchi."},
   "gente/maschera sul berretto": {"prima": 3, "dopo": 8, "foglio": "persone-maschera-storia.jpg", "nota": "Maschera da sci con elastico sopra la lana, stanghette che arrivano all'orecchio."},
-  "boccale-borraccia": {"prima": 5, "dopo": 8, "foglio": "prove/fogli/persone-bevute-gioco.jpg", "nota": "Vetro con lenti e gocce, birra in piano, schiuma, borraccia col tappo appeso; restano vecchi il vassoio e i boccali fissi delle terrazze"}
+  "boccale-borraccia": {"prima": 5, "dopo": 8, "foglio": "prove/fogli/persone-bevute-gioco.jpg", "nota": "Vetro con lenti e gocce, birra in piano, schiuma, borraccia col tappo appeso; restano vecchi il vassoio e i boccali fissi delle terrazze"},
+  "corpi-in-costume": {"prima": 3, "dopo": 8, "foglio": "prove/fogli/persone-corpi-costume.jpg", "nota": "Corpi rifatti in un pezzo solo, donna con forme sue, pelle uguale al viso; restano il gradino al polso e il cavallo dei pantaloncini"}
 }

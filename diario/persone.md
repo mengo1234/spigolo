@@ -86,3 +86,8 @@ A chi cuce capi suoi: `cuciCapo(B, pezzo, nome, scala)` è un generatore; un cap
 - `divisa`: due difetti piccoli e veri. Da lontano il cinturone scendeva 0,9 mm sotto la giacca: ora sta sempre sopra. Il tasto rosso della radio era a 1,8 mm dal pollice: spostato verso il guanto, 1,1 mm al massimo.
 - `flessione-pista`: soglia da 250 a 220 mm. Nella pattinata le ginocchia passano a 230 mm, ma i calzoni lì sono larghi 153: restano circa 8 cm d'aria.
 - `scarpe-gente`: l'orlo copre ancora lo scarpone, con 8 mm di spazio. La prova misurava a 112 mm da terra, proprio dentro l'onda dell'orlo; ora misura a 118.
+
+**Corpi in costume e pelle scoperta** (26/12, finito). `src/corpo-nudo.js` costruisce il corpo in un pezzo solo (spalle, braccia, gambe, pantaloncini) e lo cuce a collo e polsi; `src/pelle-nuda.js` disegna pelle e costume con la stessa ricetta del viso, quindi corpo e faccia hanno lo stesso colore anche dal collo del dirndl. Le donne adulte hanno forme loro (`deforma` in `persone-corpo.js`: seno, vita, fianchi, sedere, cosce), in costume e sotto i vestiti; bambini esclusi. `rigira` fa seguire la luce alla forma. Foglio: `prove/fogli/persone-corpi-costume.jpg`.
+Tocchi in file di altri: `persone-corpo.js` (caricamento diviso: chi è vestito non aspetta la pelle, normali, profondità dei pantaloncini), `corpi-pista.js` (una riga, `K.carica(spec)`).
+Debole: gradino leggero di tono al polso, cavallo dei pantaloncini un po' ruvido, caricamento del corpo nudo circa 0,7 s, telefono mai provato.
+A mani-bar: `busto` e `braccia` da vicino sono più fitti e lisci, e la ricetta della pelle è cambiata; sotto il corpetto la pelle finisce a 1,30.
