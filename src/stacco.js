@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { posaIdeale, BRACCIA } from './sciatore.js'
 import { SUOLA_SCI } from './scarponi.js'
 import { inTavolaAPiedi } from './tavola-scena.js'
+import { traverso } from './vita.js'
 
 export const TOGLI = 1.35, METTI = 1.15
 const sfuma = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -34,7 +35,7 @@ const PORTA = { sopraS: [-0.3, -0.93, 0.2], sottoS: [0, -0.55, 0.8], sopraD: [0.
 
 /** Veste lo sciatore con questo momento (u da 0 a 1). `entra`: quanto ha già lasciato la posa di chi scia, `da`. */
 export function vestiStacco(scena, u, da, entra = 1, st = {}) {
-  const tu = scena.tu, base = { ...posaIdeale(0), rotta: 0, spigolo: 0, tempo: scena.t, vento: 0 }
+  const tu = scena.tu, base = { ...posaIdeale(0), rotta: 0, spigolo: scena.d ? traverso(scena, scena.d) : 0, tempo: scena.t, vento: 0 }
   if (inTavolaAPiedi(scena, { q: 0, calza: 0.42 * (1 - sfuma(0.1, 0.95, u)) }, base, 1)) return
   if (!st.riposo) { tu.applica({ ...base, base: 1.15 }); st.riposo = tu.piedi.map((P) => new THREE.Matrix4().compose(P.position, P.quaternion, UNO)) } // dove restano gli sci sulla neve
   const w = PASSI.map(([a, b]) => sfuma(a, b, u)), su = PASSI.map(([a, b]) => Math.sin(Math.PI * Math.min(1, Math.max(0, (u - a) / (b - a))))), china = sfuma(0.5, 0.66, u) * (1 - sfuma(0.7, 0.93, u)), porta = sfuma(0.7, 0.97, u), s = Math.max(...w)

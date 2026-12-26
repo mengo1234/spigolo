@@ -26,7 +26,13 @@ export class Vita {
 }
 
 /** Dopo Anima: aggiunge l'equilibrio alla posa `p` che si sta per disegnare (oggetto nuovo a ogni fotogramma: si può cambiare). */
+/** Di traverso al pendio si sta dritti, non perpendicolari alla neve: quanti gradi di spigolo servono, + verso destra. */
+export function traverso(scena, d) {
+  const M = scena.ap ?? scena.mondo; if (!M?.altezza || d.aria) return 0; const c = Math.cos(d.rotta) * 0.5, s = Math.sin(d.rotta) * 0.5
+  return Math.max(-32, Math.min(32, Math.atan(M.altezza(d.x + c, d.z + s) - M.altezza(d.x - c, d.z - s)) * 57.3 / 0.74))
+}
 export function equilibra(scena, d, p, posa, dt) {
+  if (d.attrezzo !== 'tavola' && !d.caduta) { const v = d.v ?? 0, k = 1 - 0.55 * Math.min(1, Math.max(0, (v - 3) / 8)); scena.dritto = (scena.dritto ?? 0) + (traverso(scena, d) * k - (scena.dritto ?? 0)) * (1 - Math.exp(-dt * 7)); p.spigolo = Math.max(-62, Math.min(62, (p.spigolo ?? 0) + scena.dritto)) }
   const V = (scena.vita ??= new Vita()); if (!posa.leva || d.caduta) { V.azzera(); return }
   V.passo(d, posa.spigolo ?? 0, dt); p.vita = V
   const w = (1 - (p.uovo ?? 0)) * (d.trick?.fatto ? 0.2 : 1), q = V.quieto, t = V.t

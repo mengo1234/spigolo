@@ -7,6 +7,7 @@ import { posaIdeale, BRACCIA } from '../src/sciatore.js'
 import { posaCaduta, corica } from '../src/caduta.js'
 import { posaTrick, TRICK } from '../src/trick.js'
 import { centro } from '../src/mondo.js'
+import { vestiStacco } from '../src/stacco.js'
 const S = window.S = new Scena(document.getElementById('c')); S.bloccaQualita = true; S.scala = 1; S.vaiCasa()
 S.maestro.gruppo.visible = false
 await S.mondo.pronto; await S.tu.pronto; await S.maestro.pronto
@@ -45,7 +46,8 @@ const qui = () => { const s = S.casa; return [centro(s), -s] }
 window.metti = (chi, posa, extra = {}) => {
   const sc = S[chi], [x, z] = qui()
   S.tu.gruppo.visible = chi === 'tu'; S.maestro.gruppo.visible = chi === 'maestro'
-  const C = istante(posa), p = { ...(C ? posaCaduta(base(), C) : typeof posa === 'string' ? POSE[posa]() : posa), ...extra }
+  const C = istante(posa), p = { ...(C ? posaCaduta(base(), C) : typeof posa === 'string' ? (POSE[posa] ?? POSE.sci)() : posa), ...extra }
+  if (typeof posa === 'string' && posa.startsWith('s:')) { vestiStacco(S, +posa.slice(2), null); sc.colloca(x, z, S.mondo, 0); return }
   sc.applica(p); sc.colloca(x, z, S.mondo, 0)
   if (C) corica(sc.gruppo, C)
   if (p.quota) { sc.gruppo.position.y += p.quota; sc.gruppo.updateMatrixWorld() }
