@@ -80,6 +80,8 @@ export class Corpo {
     }
     if (!this.siede && !this.fermi) this.bilancia(dt)
     if (this.siede !== this.era) { this.era = this.siede; this.pianta() }
+    // chi frena mentre il piede è in volo non lo lascia andare dove voleva: lo posa sotto di sé
+    if (!this.siede && !this.fermi && !this.aria) for (let i = 0; i < 2; i++) { const f = this.piedi[i]; if (f.t >= 1) continue; const h = this.casa(i, H, 0), r = (1 - f.t) * f.T + (Math.hypot(this.vx, this.vz) > .2 ? .18 : 0), ex = h.x + this.vx * r - f.x1, ez = h.z + this.vz * r - f.z1, e = Math.hypot(ex, ez); if (e > .2) { const q = (1 - .2 / e) * (1 - Math.exp(-dt * 14)); f.x1 += ex * q; f.z1 += ez * q; f.y1 = this.terra(f.x1, f.z1) } }
     for (let i = 0; this.va && i < 2; i++) { const f = this.piedi[i]; f.punta += (this.caviglia(i) * this.va - f.punta) * (1 - Math.exp(-dt * 26)) }
     for (const f of this.piedi) { if (f.t < 1) { f.t = Math.min(1, f.t + dt / f.T); if (f.t === 1 && !this.siede) { const q = Math.min(1, Math.hypot(this.vx, this.vz) / 1.6) * Math.min(1, f.su * 14); V[B.ginocchia] += .16 * q; V[B.tx] += 16 * q; V[B.spL] -= 30 * q; V[B.spR] -= 30 * q } /* il tallone tocca: il colpo sale fino alla testa */ const u = f.t, e = liscio(0, 1, u); f.x = lerp(f.x0, f.x1, e); f.z = lerp(f.z0, f.z1, e); f.g = lerp(f.g0, f.g1, e); f.y = lerp(f.y0, f.y1, liscio(.1, .9, u)) + f.su * sin(PI * Math.pow(u, .8)) * (this.va ? .55 + .55 * liscio(2, 3.2, Math.hypot(this.vx, this.vz)) : 1); if (!this.va) f.punta = sin(PI * u) * (u < .5 ? 16 + Math.min(1, Math.max(0, Math.hypot(this.vx, this.vz) - 1.5)) * 34 : -10) } else if (!this.va) f.punta *= Math.exp(-dt * 18) }
     P.x = this.x; P.z = this.z; P.giro = this.giro; P.y = this.y + X[B.su] * k + (this.alza || 0) * k
