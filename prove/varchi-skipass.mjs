@@ -26,6 +26,10 @@ function banco() {
         parti.push(m)
       }
     },
+    prova(x,y,z,dx,dy,dz) {
+      const dir = new V(dx,dy,dz), r = new T.Raycaster(new V(x,y,z).addScaledVector(dir,.52),dir.negate()), k = r.intersectObjects(parti,false)[0]
+      return k ? .52-k.distance : null
+    },
     sonda(x,y,z,dx,dy,dz) {
       const origine = new V(x,y,z), dir = new V(dx,dy,dz)
       const r = new T.Raycaster(origine.clone().addScaledVector(dir,.52),dir.negate())
@@ -37,13 +41,14 @@ function banco() {
 }
 
 function antenna(C,x,y,z,cabina) {
-  // Centro del fianco e morsetti a entrambe le estremità.
+  // Centro del pannello incassato e cornice che gli gira attorno, più sporgente sui due lati.
   const h = cabina ? .816 : .57, s = cabina ? .11 : .16, e = cabina ? 1.08 : 1.28
-  const b = cabina ? 1.11 : .74, r = cabina ? .029 : .0205
+  const b = cabina ? 1.11 : .74, r = cabina ? .026 : .0175
   for (const l of [-1,1]) {
-    vicino(C.sonda(x,y+h,z+(s+e)*.5,l,0,0),r)
-    for (const d of [s+.061,e-.061]) for (const a of [-1,1])
-      assert(C.sonda(x,y+h+a*b*.32,z+d,l,0,0)>=r+.002)
+    vicino(C.sonda(x,y+(cabina?1.0:.57),z+(cabina?.9:.42),l,0,0),r)
+    let cornice = 0
+    for (let d=s-.1;d<e+.1;d+=.004) { const q = C.prova(x,y+h,z+d,l,0,0); if (q!==null && Math.abs(q-r-.009)<.0005) cornice++ }
+    assert(cornice>=2,'La cornice sporge di 9 mm sul pannello')
   }
   // Nessun tubo deve nascondere la fascia di conferma sul display.
   const a = cabina ? .10 : .38, v = cabina ? .133 : .073
@@ -136,7 +141,7 @@ for (const livello of NOMI) {
     finisciCassa(A,.9,0,zc+.4)
     costi.push(meccanismo(A,n))
   }
-  const budget = livello==='alta'||livello==='ultra' ? [9800,14000,19500,25000] : [7000,9400,13000,16700]
+  const budget = livello==='alta'||livello==='ultra' ? [11600,17000,23800,30600] : [7300,9600,13300,17100]
   costi.forEach((v,i)=>assert(v>0&&v<=budget[i],livello+' '+v))
   console.log(livello,'triangoli accessi cabinovia, 4, 6, 8 posti',costi)
 }

@@ -28,7 +28,9 @@ export function disco(r, mozzo, spessore, n, lati) {
       uscita.push(a, b, c, m + c, m + b, m + a)
   }
   piani(ind, fori)
-  piani(lontano, [])
+  // Da lontano i cerchi da venti scendono a dieci, e il disco con loro.
+  if (lati === 20) for (let i = 2; i < 18; i += 2) lontano.push(0, i + 2, i, m, m + i, m + i + 2)
+  else piani(lontano, [])
   // La parete dei fori ha normali proprie, il bordo resta netto.
   for (const foro of fori) {
     const k = pos.length / 3
@@ -60,7 +62,7 @@ export function corona(g) {
   const passo = g.parameters.points.length, n = g.parameters.segments
   const ind = g.userData.lontano = []
   for (let i = 0; i < n;) {
-    const j = i + (i % (n === 14 ? 7 : 4) === 1 ? 2 : 1)
+    const j = i + (n === 20 ? 2 : i % (n === 14 ? 7 : 4) === 1 ? 2 : 1)
     for (let k = 0; k < passo - 1; k++) {
       const a = i * passo + k, b = j * passo + k
       ind.push(a, b, a + 1, b + 1, a + 1, b)

@@ -1,0 +1,90 @@
+// La stazione a valle dalla parte della strada, come si vede entrando: il negozio dietro le vetrine, la sala di sopra che si attraversa con lo
+// sguardo (soffitto di abete, faretti tondi, colonne d'acciaio col materasso giallo, stuoie nere: panorami 31–39 del giro ufficiale) e il
+// torrente fra i massi. I pezzi finiscono nelle maglie del cantiere di stazioni.js; quelli minuti ci sono solo da vicino.
+import * as THREE from 'three'
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
+import { griglia } from './veicoli.js'
+
+const PI = Math.PI, box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cil = (r, h, k = 12, r2 = r) => new THREE.CylinderGeometry(r, r2, h, k)
+const sorte = (n) => { const v = Math.sin(n * 91.7 + 2.3) * 43758.5453; return v - Math.floor(v) }, morbido = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
+const T = (k, c) => ({ k, c }), LASTRA = T('cupola', 0x86a0b4), SCI = [0xc4242a, 0x1f62b0, 0xf0f0ec, 0x22262c, 0xf0b21c, 0x2a9fc4, 0xe06a1c, 0x3d8b52]
+
+/** Uno sci in piedi, visto dal davanti: sciancrato, con la punta che si piega in fuori. Largo quanto basta a leggersi. */
+const sci = (L) => griglia(6, 1, (i, j) => { const t = i / 6, w = 0.052 - 0.016 * Math.sin(t * PI) - (i === 6 ? 0.03 : 0); return [(j ? 1 : -1) * w, t * L, 0.10 * morbido(0.82, 1, t) ** 1.5 + 0.02] })
+const scarpone = () => griglia(3, 6, (i, j) => { const a = j / 6 * 2 * PI, [y, rx, rz, z] = [[0, 0.055, 0.15, 0.03], [0.09, 0.058, 0.14, 0.02], [0.15, 0.052, 0.075, -0.05], [0.33, 0.05, 0.068, -0.03]][i]; return [Math.sin(a) * rx, y, Math.cos(a) * rz + z] })
+
+/** Il piano terra: il muro di prima, con una nicchia vera dove stanno le vetrine del noleggio. */
+export function negozio(C, { x, z, w, d, davanti }, scatola, intonaco, antracite) {
+  const a = x - 8.2, b = x + 7.35, y0 = 0.14, y1 = 2.72, P = 2.6, m = (a + b) / 2, L = b - a, fondo = davanti - P, D = C.dentro
+  C.add([[scatola(w, 3.6, d - P, 0.05), x, 1.8, z - P / 2], [scatola(a - x + w / 2, 3.6, P, 0.05), (a + x - w / 2) / 2, 1.8, davanti - P / 2], [scatola(x + w / 2 - b, 3.6, P, 0.05), (b + x + w / 2) / 2, 1.8, davanti - P / 2],
+    [box(L, 3.6 - y1, P), m, (3.6 + y1) / 2, davanti - P / 2]], intonaco)
+  C.add([[box(L, y0 + 0.4, P), m, (y0 - 0.4) / 2, davanti - P / 2]], C.cemento, false)
+  C.add([[box(L, 0.03, P), m, y0 + 0.015, davanti - P / 2]], D(C.larice3), false); C.add([[box(L, y1 - y0, 0.05), m, (y0 + y1) / 2, fondo + 0.03]], D(T('legno', 0xd2a873)), false)
+  // telai: montanti profondi, zoccolo, traverso; al centro la porta a due ante coi maniglioni
+  const telai = [], vetri = [], n = 10, p = L / n, zt = davanti - 0.12, dp = 5
+  for (let k = 0; k <= n; k++) telai.push([box(k === dp - 1 || k === dp + 1 ? 0.11 : 0.07, y1 - y0, 0.13), a + k * p, (y0 + y1) / 2, zt])
+  for (const [y, h] of [[y0 + 0.05, 0.1], [y1 - 0.05, 0.1]]) telai.push([box(L, h, 0.13), m, y, zt]); telai.push([box(L, 0.05, 0.08), m, 2.18, zt])
+  for (let k = 0; k < n; k++) vetri.push([new THREE.PlaneGeometry(p - 0.07, y1 - y0 - 0.2), a + (k + 0.5) * p, (y0 + y1) / 2, zt])
+  C.add(telai, antracite); C.add(vetri, LASTRA, false)
+  C.minuto([-1, 1].map((l) => [cil(0.016, 0.9, 8), a + dp * p + l * 0.09, 1.15, zt + 0.12]), C.chiaro); C.minuto([[box(L + 0.16, 0.03, 0.2), m, y0 - 0.005, davanti + 0.05]], C.chiaro); C.minuto([[box(2.6, 0.02, 1.0), a + dp * p, y0 + 0.035, davanti - 0.75]], D(C.nero))
+  // dentro: le rastrelliere piene di sci contro la parete, le mensole cogli scarponi e i caschi, il banco
+  const file = SCI.map(() => []), boot = [], caschi = [[], []], legno = [], ferri = []
+  for (let u = a + 0.25, k = 0; u < b - 0.2; u += 0.125, k++) { const r = (u - a) / L; if (r > 0.33 && r < 0.66) continue; if (sorte(k * 3 + 1) < 0.12) continue; file[Math.floor(sorte(k >> 1) * SCI.length)].push([sci(1.55 + 0.25 * sorte(k)), u, y0 + 0.12, fondo + 0.16, -0.05]) }
+  file.forEach((q, i) => C.minuto(q, T('lucidoD', SCI[i])))
+  for (const [c, l] of [[a + L * 0.165, L * 0.33], [b - L * 0.17, L * 0.34]]) ferri.push([box(l, 0.05, 0.05), c, y0 + 1.25, fondo + 0.09], [box(l, 0.07, 0.3), c, y0 + 0.08, fondo + 0.2])
+  for (let q = 0; q < 4; q++) { const y = y0 + 0.35 + q * 0.5; legno.push([box(L * 0.32, 0.03, 0.36), m, y, fondo + 0.23]); for (let k = 0; k < 11; k++) { const u = m - L * 0.15 + k * L * 0.03; if (q < 3) { for (const s of [-1, 1]) boot.push([scarpone(), u + s * 0.07, y + 0.015, fondo + 0.22]) } else caschi[k % 2].push([new THREE.SphereGeometry(0.115, 10, 6, 0, 2 * PI, 0, PI * 0.6), u, y + 0.03, fondo + 0.22]) } }
+  C.minuto(boot, T('lucidoD', 0x2c3138)); C.minuto(caschi[0], T('lucidoD', 0xe9edf1)); C.minuto(caschi[1], T('lucidoD', 0xb3282a)); C.minuto(ferri, D(C.antracite))
+  C.add([[box(2.6, 0.95, 0.6), a + 3.1, y0 + 0.5, davanti - 1.35], [box(2.2, 0.42, 0.42), b - 3.0, y0 + 0.24, davanti - 1.2]], D(C.larice2), false); legno.push([box(2.72, 0.05, 0.7), a + 3.1, y0 + 1.0, davanti - 1.35]); C.minuto(legno, D(C.larice3))
+  C.minuto([[box(0.44, 0.28, 0.03), a + 2.7, y0 + 1.24, davanti - 1.35, 0, 0.3], [box(0.05, 0.12, 0.05), a + 2.7, y0 + 1.08, davanti - 1.35]], D(C.antracite))
+  C.add([-0.36, 0, 0.36].map((k) => [box(L * 0.28, 0.03, 0.18), m + k * L * 0.92, y1 - 0.03, davanti - 1.3]), C.luce, false)
+}
+
+/** Il piano alto: due sale lunghe quanto la facciata, davanti e dietro, divise dal corpo dei servizi. */
+export function salaAlta(C, { px, pw, zc, pd }, scatola) {
+  const D = C.dentro, y0 = 4.05, y1 = 7.35, P = 5.2, Y = (y0 + y1) / 2, H = y1 - y0
+  C.add([[scatola(pw - 1.2, H + 0.3, pd - 2 * P), px, Y + 0.15, zc]], D(T('legno', 0xd9b483))); C.add([[box(pw, 0.05, pd), px, y0 + 0.03, zc]], D(C.cemento2), false)
+  C.add([1, -1].map((l) => [new THREE.PlaneGeometry(pw, H), px, Y, zc + l * (pd / 2 - 0.03), 0, l > 0 ? 0 : PI]).concat([1, -1].map((l) => [new THREE.PlaneGeometry(pd, H), px + l * (pw / 2 - 0.03), Y, zc, 0, l * PI / 2])), LASTRA, false)
+  const colonne = [], gialli = [], luci = [], stuoie = [], tavoli = [], gambe = [], sedie = [], porte = [], assi = []
+  for (const l of [1, -1]) {
+    const v = zc + l * (pd / 2 - 1.7), f = zc + l * (pd / 2 - P)
+    for (let u = -pw / 2 + 2.4, k = 0; u < pw / 2 - 1; u += 5.1, k++) { colonne.push([cil(0.13, H + 0.3, 14), px + u, Y + 0.15, v]); if (k % 2) gialli.push([cil(0.21, 1.7, 14), px + u, y0 + 0.9, v]) }
+    for (let u = -pw / 2 + 1.2; u < pw / 2; u += 1.7) for (const e of [0.9, 2.6, 4.3]) luci.push([cil(0.13, 0.03, 12), px + u, y1 + 0.24, zc + l * (pd / 2 - e)])
+    stuoie.push([box(pw - 3, 0.02, 2.0), px, y0 + 0.07, v - l * 1.5])
+    // tavoli tondi e sgabelli lungo il vetro, porte chiare sulla parete di fondo
+    for (let u = -pw / 2 + 4.6, k = 0; u < pw / 2 - 3; u += 3.4, k++) { const c = px + u, q = v + l * 0.75; tavoli.push([cil(0.36, 0.035, 18), c, y0 + 1.08, q]); gambe.push([cil(0.028, 1.04, 8), c, y0 + 0.56, q], [cil(0.24, 0.02, 14), c, y0 + 0.07, q]); for (let s = 0; s < 3; s++) { const g = s * 2.1 + k; sedie.push([cil(0.16, 0.05, 12), c + Math.sin(g) * 0.62, y0 + 0.74, q + Math.cos(g) * 0.55]); gambe.push([cil(0.02, 0.7, 6), c + Math.sin(g) * 0.62, y0 + 0.38, q + Math.cos(g) * 0.55]) } }
+    for (let u = -pw / 2 + 6; u < pw / 2 - 4; u += 9.3) porte.push([box(1.0, 2.15, 0.05), px + u, y0 + 1.13, f + l * 0.02], [box(1.6, 1.0, 0.04), px + u + 3.2, y0 + 1.75, f + l * 0.02])
+    for (let u = -pw / 2 + 0.9; u < pw / 2 - 0.6; u += 0.62) assi.push([box(0.012, H, 0.012), px + u, Y, f + l * 0.004])
+  }
+  C.add(colonne, D(C.chiaro), false); C.add(gialli, D(T('stoffa', 0xe0a91a)), false); C.add(luci, C.luce, false); C.add(stuoie, D(C.nero), false)
+  C.minuto(tavoli, D(C.larice3)); C.minuto(gambe, D(C.scuro)); C.minuto(sedie, D(C.antracite)); C.minuto(porte, D(C.bianco)); C.minuto(assi, D(T('legno', 0x8d6a45)))
+}
+
+/** Un masso di torrente e la neve che ci sta sopra: la stessa forma, gonfiata dove guarda in su e sottile sull'orlo. */
+function masso(r, seme, fitto) {
+  const g = mergeVertices(new THREE.IcosahedronGeometry(r, fitto ? 4 : r > 0.3 ? 2 : 1).deleteAttribute('normal').deleteAttribute('uv')), p = g.attributes.position, S = [0, 1, 2, 3, 4].map((k) => { const a = sorte(seme + k * 3.1) * 2 * PI, b = (sorte(seme + k * 7.7) - 0.35) * 1.6; return [Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b), 0.62 + 0.24 * sorte(seme + k)] })
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r; const o = 1 + 0.13 * Math.sin(x * 3.1 + seme) * Math.cos(z * 2.7 - seme * 2) + 0.08 * Math.sin(y * 5 + seme * 3); x *= o; y *= o; z *= o
+    for (const [a, b, c, q] of S) { const e = x * a + y * b + z * c - q; if (e > 0) { x -= a * e * 0.85; y -= b * e * 0.85; z -= c * e * 0.85 } } // le facce spaccate, smussate sugli spigoli
+    p.setXYZ(i, x * r * 1.25, y * r * 0.98, z * r)
+  }
+  g.computeVertexNormals(); const c = g.clone(), q = c.attributes.position, n = g.attributes.normal, tieni = []
+  for (let i = 0; i < q.count; i++) { const h = morbido(0.38, 0.92, n.getY(i)); q.setXYZ(i, q.getX(i) * (0.96 + 0.07 * h), q.getY(i) + r * (0.27 * h - 0.05), q.getZ(i) * (0.96 + 0.07 * h)) }
+  const I = c.index.array; for (let i = 0; i < I.length; i += 3) if (Math.max(n.getY(I[i]), n.getY(I[i + 1]), n.getY(I[i + 2])) > 0.42 && q.getY(I[i]) + q.getY(I[i + 1]) + q.getY(I[i + 2]) > 0.3 * r) tieni.push(I[i], I[i + 1], I[i + 2])
+  c.setIndex(tieni); c.computeVertexNormals(); return [g, c]
+}
+export function torrente(C, { x, lungo, zf, bx }) {
+  // l'acqua corre scura in mezzo, si increspa dove passa fra i sassi e gela lungo le rive
+  const nu = 120, nv = 10, A = new THREE.Color(0x17343c), B = new THREE.Color(0x3a6872), S = new THREE.Color(0xc4d6df), c = new THREE.Color()
+  C.add([[griglia(nv, nu, (j, i) => {
+    const u = (i / nu - 0.5) * lungo, v = (j / nv - 0.5) * 4.2, riva = Math.abs(v) / 2.1, filo = Math.sin(u * 0.9 + Math.sin(v * 2.1) * 1.4) * Math.sin(v * 3.3 + u * 0.35), gela = morbido(0.62, 0.86, riva + 0.16 * Math.sin(u * 0.83) * Math.sin(u * 0.31 + v))
+    c.copy(A).lerp(B, 0.5 + 0.5 * filo).lerp(S, Math.max(gela * 0.85, 0.5 * morbido(0.72, 0.95, filo))); return [u, 0.03 * filo * (1 - gela) + 0.035 * gela, v, c.getHex()]
+  }), x, 0.465, zf]], C.acqua, false)
+  const sassi = [], neve = []
+  const posa = (r, u, y, v, k) => { const [g, n] = masso(r, k * 1.7, r > 0.3 && Math.abs(u - bx) < 13), giro = sorte(k) * 6.28; sassi.push([g, u, y, v, 0, giro]); if (sorte(k * 5) > 0.1) neve.push([n, u, y, v, 0, giro]) }
+  for (let u = -lungo / 2, k = 0; u < lungo / 2; u += 1.15, k++) for (const l of [-1, 1]) {
+    if (Math.abs(x + u - bx) < 3.6) continue // passaggio sgombro fra le spalle del ponte
+    const s = k * 2 + (l > 0 ? 1 : 0), r = 0.42 + 0.44 * Math.abs(Math.sin(k * 7.3 + l)); posa(r, x + u, 0.36 + r * 0.25, zf + l * (2.3 + 0.35 * Math.sin(k * 3.1)), s)
+    if (sorte(s * 9) > 0.55) posa(0.16 + 0.14 * sorte(s), x + u + 0.5, 0.46, zf + l * (1.45 + 0.3 * sorte(s * 2)), s + 400) // qualche sasso piccolo nell'acqua
+  }
+  C.add(sassi, T('roccia', 0x7b786f)); C.add(neve, C.neve)
+}
