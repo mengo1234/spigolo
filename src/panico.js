@@ -168,7 +168,7 @@ export class Panico {
     if (a.festa || (this.livello < 0.12 && dist > 25)) return this.calmato(n, a); this.comincia(n, a.fa === 'fugge' ? 'fugge' : Math.random() < 0.16 && a.fa !== 'accuccia' ? 'accuccia' : 'fugge', { senza: a.senza, stile: a.senza ? 1 : Math.random() < 0.4 ? 0 : 2 })
   }
   /** In piedi, girato verso di te: il pugno, le braccia aperte, e te ne dice quattro. */
-  sgrida(n, a) { const b = this.comincia(n, 'sgrida', { urto: a.urto, v: a.v, senza: a.senza, dura: caso(2.6, 4.6), pianta: a.pianta, muto: true }); if (b) { b.linea = undefined; this.gente.mente.dice(n, 'urtato', 3, 3, n.conto || 1) } }
+  sgrida(n, a) { const b = this.comincia(n, 'sgrida', { urto: a.urto, v: a.v, senza: a.senza, dura: caso(2.6, 4.6), pianta: a.pianta, muto: true }); if (b) { b.linea = undefined; dice(n, uno(SGRIDA), 3, 2.1) } }
   calmato(n, a) { const G = this.gente; if (n.tel) n.tel.visible = false; n.corpo.position.set(0, 0, 0); n.azione = null; if (a.pianta && n.posto && a.fa !== 'fugge') { G.fermati(n, n.x, n.z, n.yaw, 'chiacchiera') } else { G.vestiForma(n, 'scia'); n.stato = 'scia'; n.fermo = false; n.vc = a.v; const q = G.dove(n, n.s); n.scarto += (n.x - q[0]) * q[3] - (n.z - q[1]) * q[2]; n.maglie[0].morphTargetInfluences.fill(0) } }
   /** Lungo la sua pista, dalla parte dove si trova. */
   avanza(n, a, dt, v) {
@@ -214,7 +214,7 @@ export class Panico {
       if (t > 1 && ferma) { a.fase2 = t; a.resta = a.urto && a.male === 2 ? caso(13, 24) : a.male === 0 ? caso(0.5, 1.3) : a.male === 1 ? caso(2.5, 5) : 1e9; if (a.fer && a.male) { const p = this.sangue.dove(a.fer, this.p ??= new THREE.Vector3()), g = a.lieve ? 0.36 : a.parte === 'braccio' ? 0.55 : 1; this.sangue.macchia(p.x, p.z, 0, (0.55 + 0.3 * a.male) * g, (0.5 + 0.28 * a.male) * g, undefined, 1, 3.5) } }
       return t < TEMPI[2] ? 22 : 10
     }
-    const u = t - a.fase2; if (a.urto && a.male === 2) { const q = u % 7.5, su = u > 2.5 && q < 2.9; a.aiuto = (a.aiuto ?? 0) + ((su ? 1 : 0) - (a.aiuto ?? 0)) * Math.min(1, dt * 4); if (su && !a.chiede && dist < 30) dice(n, uno(SOCCORSO), 2.8, 1.2, 3, 'ferito, chiede aiuto'); a.chiede = su }
+    const u = t - a.fase2; if (a.urto && a.male === 2) { const q = u % 7.5, su = u > 2.5 && q < 2.9; a.aiuto = (a.aiuto ?? 0) + ((su ? 1 : 0) - (a.aiuto ?? 0)) * Math.min(1, dt * 4); if (su && !a.chiede && dist < 30) dice(n, uno(SOCCORSO), 2.8, 1.2); a.chiede = su }
     if (a.male === 2 && a.sangue && !a.pozza && u > 2.5) { a.pozza = 1; const p = a.fer ? this.sangue.dove(a.fer, this.p ??= new THREE.Vector3()) : a; this.sangue.macchia(p.x + caso(-0.08, 0.08), p.z + caso(-0.08, 0.08), 0, 1.35, 1.15, undefined, 1, 16) }
     if (u < a.resta) { const b = 0.5 + 0.5 * Math.sin(t * (a.male === 2 ? 1.1 : 1.8) + n.i), m = a.male === 2 ? 0.55 * Math.exp(-u / 9) : 1; T[F[2]] = 1 - b * m; T[F[3]] = b * m; if (a.male && dist < 30 && Math.random() < dt * 0.14 * m) this.suoni.lamento(dist); return 3 }
     const siSiede = a.male === 1 || (a.urto && a.male); a.aiuto = 0; if (siSiede && u < a.resta + a.sta0) { T[P.seduto] = 1; return 3 }
