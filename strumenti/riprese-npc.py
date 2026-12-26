@@ -65,11 +65,41 @@ for l in Path('diario/comparse-neve.tsv').read_text(encoding='utf8').splitlines(
     nome = 'neve26-comparse-'+str(len(gruppi['comparse'])//16)
     gruppi['comparse'].append(dict(id=f'npc26-{seme:08x}',chiave=k,voce=v,personaggio=chi,
         testo=t,lingua=lingua,umore=scena,seme=seme,pacco=nome))
+# Una missione continua con lo stesso interprete, anche se la risposta
+# arriva via radio a metà della discesa.
+commissioni = [r for zona in ('trama','imprese') for r in gruppi[zona] if r['personaggio']=='committente']
+commissioni.append(dict(testo='Il ginocchio! Fermati!', lingua='it', umore='urlo'))
+for n,(attore,timbro) in enumerate(cast):
+    for j,r in enumerate(commissioni):
+        k = f"p{n}/"+r['testo']
+        if k in fatte: continue
+        fatte.add(k)
+        seme = zlib.crc32((k+timbro).encode())
+        gruppi['incarichi'].append(dict(r, chiave=k, voce=timbro, personaggio=attore,
+            seme=seme, id=f'npc26-{seme:08x}', pacco=f'incarichi-{attore}-neve26-{j//14}'))
+correzioni = {
+    'Ammortizza le gobbe!': [
+        'Sulle gobbe, gambe morbide!',
+        'Lascia salire le ginocchia, assorbi la gobba.',
+        'Su quella gobba eri rigido. Sciogli le gambe!',
+        'Le gambe fanno da molle. Riprova!'],
+    'Troppo veloce!': [
+        'Piano, chiudi un po’ la curva!',
+        'Prendi troppa velocità. Gira di più!',
+        'Rallenta un attimo, senti gli sci.',
+        'Hai preso la rincorsa, eh? Adesso frena!'],
+}
+for chiave, varianti in correzioni.items():
+    for t in varianti:
+        seme = zlib.crc32(t.encode())
+        gruppi['correzioni'].append(dict(id=f'npc26-{seme:08x}', chiave=chiave, voce='M1',
+            personaggio='maestro', testo=t, lingua='it', ritmo=1.015, tempo=1.03,
+            umore='guida', seme=seme, pacco='maestro-dossi'))
 pacchi = defaultdict(list)
 for zona in ['carabinieri','panico','festa','trama','sfide-gente','soccorso','frasi',*gruppi]:
     for r in gruppi.pop(zona,[]):
         nome = r['pacco']
-        if zona in ('frasi','cast','comparse','imprese','incontri','stranezze','palco') and not (zona=='frasi' and int(nome.split('-')[-1])<10):
+        if zona in ('frasi','cast','comparse','incarichi','imprese','incontri','stranezze','palco') and not (zona=='frasi' and int(nome.split('-')[-1])<10):
             r['ritmo'] = (.995 if r['umore'] in ('valanga','urtato') else .957)+(r['seme']%5)*.006
             r['tempo'] = 1.03
             r['id'] += '-regia'
@@ -88,6 +118,7 @@ for zona in ['carabinieri','panico','festa','trama','sfide-gente','soccorso','fr
         pacchi[nome].append(r)
 # Inizia dai dialoghi che altrimenti passerebbero alla sintesi del dispositivo.
 def ordine(p):
+    if p=='maestro-dossi': return -1
     if p.startswith(('neve26-incontri','neve26-imprese','neve26-palco','neve26-stranezze')): return 0
     if p.startswith('incontri-') and p.endswith('-2'): return 1
     if p.startswith('neve26-frasi'): return 2
