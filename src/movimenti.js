@@ -2,6 +2,8 @@
 // e una molla ci porta il corpo. Così ogni passaggio è morbido, le mani arrivano davvero sulle cose e nessuno ripete mai lo stesso ciclo.
 // I piedi appoggiati restano inchiodati a terra: per spostarsi bisogna fare un passo.
 import { INDICE } from './persone-corpo.js'
+import { passiBallo } from './passi-ballo.js'
+import { reggiVassoio } from './gesto-vassoio.js'
 export const B = { bx: 0, by: 1, bz: 2, brx: 3, bry: 4, brz: 5, sx: 6, sy: 7, sz: 8, tx: 9, ty: 10, tz: 11, L: 12, R: 26, spL: 40, spR: 41, bocca: 42, sorriso: 43, occhi: 44, stupore: 45, broncio: 46, gx: 47, gy: 48, largo: 49, ginocchia: 50, aperti: 51, mL: 52, mR: 53, ditaL: 54, ditaR: 55, su: 56 }
 const N = 57
 // quanto in fretta ogni parte raggiunge il bersaglio: il bacino guida, mani e testa seguono in ritardo (sovrapposizione)
@@ -167,10 +169,7 @@ export function balla(c, b, { coro = false, hey = false, bicchiere = -1, sul = f
   let n = caso(qu * 3.3 + c.seme * 1.9) * NOMI.length | 0; if (coro) n = [1, 2, 3, 1, 4, 2][caso(qu * 5.1 + c.seme) * 6 | 0]; const prec = c.fig; if (c.qu !== qu) { c.prec = prec; c.qu = qu; c.fig = n } FIGURE[NOMI[n]](c, bb, e)
   if (hey) { FIGURE.pugno(c, bb, e); T[B.bocca] = .9; T[B.stupore] = .6 } else if (coro) canta(c, bb, .9)
   if (bicchiere >= 0) { const s = bicchiere ? -1 : 1, su = coro ? .42 : 0; tieni(c, bicchiere, s * .30, 1.24 + su + .03 * k, .27 - su * .25, vaga(b * .4, c.s) * 7); T[bicchiere ? B.spR : B.spL] = su * 34 }
-  // i piedi: passi laterali, calcetti, giri; sul tavolo passi più piccoli
-  const u = Math.floor(bb); if (u !== c.ub) { c.ub = u; const tipo = caso(qu * 9.1 + c.seme * 2.3), amp = (sul ? .55 : 1) * e, i = u & 1, h = c.casa(i, H, 0); c.fermi = true
-    if (tipo < .45) { const d = (u & 2 ? 1 : -1) * .10 * amp; c.passo(i, h.x + d * cos(c.giro), h.z - d * sin(c.giro), h.g, .30, .055) } else if (tipo < .7) c.passo(i, h.x + (caso(u + c.seme) - .5) * .07, h.z + (caso(u * 2 + c.seme) - .5) * .07, h.g, .32, .15 * amp); else if (tipo < .82 && !sul) { c.giroVoluto = (c.giroVoluto ?? c.giro) + PI / 4 * (caso(qu) > .5 ? 1 : -1); c.passo(i, h.x, h.z, h.g, .3, .08) } else c.passo(i, h.x, h.z, h.g, .26, .035)
-  }
+  passiBallo(c, B, b + (bb - b) * .5, e, sul, hey)
   if (hey && !sul && c.energia > .5) salta(c, frac(bb), .17 * e); else { T[B.su] = 0; c.aria = 0 }
 }
 /** Il salto: carica, vola, atterra. f = 0..1 lungo il battito. */
@@ -210,8 +209,8 @@ export const AZIONI = {
     else if (fa === 'scarponi') { const u = sin(t * 2.2 + c.s); T[B.sx] = 46 + 3 * u; T[B.tx] = 8; for (const j of [0, 1]) { const s = j ? -1 : 1; c.mano(j, s * .075 + .09, .30 + .03 * u * s, .40, 1); c.palmo(j, -s * .4, -.7, .5, -s * .8, 0, -.4); c.dita(j, .7 + .2 * u, .6) } }
     else { const tur = frac(t * .09 + c.s * .4) < .5; if (tur) { canta(c, t * 2 + c.s, .5); const u = t * 1.2 + c.s, g = liscio(.2, .8, vaga(u, c.s) * .5 + .5), s = i ? 1 : -1, j = 1 - i; c.mano(j, s * .24, tav + .06 + .20 * g, .40, 1); c.palmo(j, -s * .2, .3 * g, .9, -s * .5, -.6 + 1.2 * g, 0) } else if (frac(t * .05 + c.s) < .25) ridi(c, t, .8); if (m.bicchiere >= 0) { const u = frac(t / 13 + c.s), q = liscio(0, .08, u) * (1 - liscio(.2, .28, u)); if (q > .01) bevi(c, i, q); else tieni(c, i, (i ? -1 : 1) * .19, tav + .085, .42, 0, 1) } }
     if (m.hey && fa !== 'dorme' && fa !== 'mangia' && fa !== 'scarponi') { T[B.bocca] = .8; T[B.stupore] = .5 } if (m.centro && fa !== 'dorme' && fa !== 'mangia' && fa !== 'scarponi') c.guarda(m.centro.x, m.centro.y, m.centro.z, .7 + .3 * vaga(t * .3, c.s)) },
-  /** Il cameriere: vassoio sulla mano sinistra all'altezza della spalla, l'altra mano libera. */
-  vassoio(c, t, m) { AZIONI.cammina(c, t, m); c.mano(0, .30, 1.47, .20); c.palmo(0, .35, .1, -.95 * .4, 0, 1, 0); c.dita(0, .06, .1); c.T[B.ditaL] = 1; c.gomito(0, .55, -1, .15); c.T[B.spL] = 7; c.T[B.sz] = -3; c.T[B.sorriso] = .4 },
+  /** Il vassoio sulla mano sinistra, la destra libera continua ad accompagnare il passo. */
+  vassoio(c, t, m) { AZIONI.cammina(c, t, m); reggiVassoio(c, t, B) },
   /** Camminare con gli scarponi: passi larghi e rigidi, braccia che bilanciano. Corre se la velocità è alta. */
   cammina(c, t, m) { c.riposo(); vivo(c, t); const T = c.T, v = Math.hypot(c.vx, c.vz), a = c.piedi[0], b = c.piedi[1], w = Math.min(1, v / 1.2), co = liscio(2, 3.4, v), fa = a.t < 1 ? 1 - 2 * a.t : b.t < 1 ? -(1 - 2 * b.t) : 0, l = a.t < 1 ? -sin(PI * a.t) : b.t < 1 ? sin(PI * b.t) : 0; T[B.bx] = l * .045 * w * (1 - co * .6); T[B.brz] = -l * 4.5 * w; T[B.sz] = l * 5 * w; T[B.by] = -.02 * w + (.03 * co) * abs(l); T[B.sx] = 4 + v * 3.4; T[B.bz] = -.01; T[B.ginocchia] = .03 + .03 * co; T[B.largo] = .04; T[B.sy] = fa * 9 * w; T[B.bry] = -fa * 6 * w
     { const p = c.seme, z = caso(p * 2.7) - .5, y = caso(p * 6.1) - .5; T[B.by] += .020 * w * (1 - co) * (abs(l) - .5); T[B.bz] += .012 * w * sin(PI * 2 * (a.t < 1 ? a.t : b.t < 1 ? b.t : 0)); T[B.sx] += 5 * z; T[B.largo] += .018 * y; T[B.sz] += l * 3 * z * w; T[B.bx] *= 1 + y * .7 } // ognuno ha la sua andatura; il bacino sale a metà passo e spinge a ogni appoggio

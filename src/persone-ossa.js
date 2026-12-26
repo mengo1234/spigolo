@@ -39,7 +39,16 @@ export class Posa {
     const { r, P, R } = this, ax = P[a * 3], ay = P[a * 3 + 1], az = P[a * 3 + 2]; if (quanto < 1) { x = P[c * 3] + (x - P[c * 3]) * quanto; y = P[c * 3 + 1] + (y - P[c * 3 + 1]) * quanto; z = P[c * 3 + 2] + (z - P[c * 3 + 2]) * quanto }
     const l1 = Math.hypot(r[b * 3] - r[a * 3], r[b * 3 + 1] - r[a * 3 + 1], r[b * 3 + 2] - r[a * 3 + 2]), l2 = Math.hypot(r[c * 3] - r[b * 3], r[c * 3 + 1] - r[b * 3 + 1], r[c * 3 + 2] - r[b * 3 + 2]); let dx = x - ax, dy = y - ay, dz = z - az, d = Math.hypot(dx, dy, dz) || 1e-4; const D = Math.min((l1 + l2) * .998, Math.max(Math.abs(l1 - l2) * 1.02 + .02, d)); dx /= d; dy /= d; dz /= d
     const k = px * dx + py * dy + pz * dz; let ex = px - k * dx, ey = py - k * dy, ez = pz - k * dz; const e = Math.hypot(ex, ey, ez) || 1; ex /= e; ey /= e; ez /= e; const co = (l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), u = l1 * co, h = l1 * Math.sqrt(Math.max(0, 1 - co * co)), gx = dx * u + ex * h, gy = dy * u + ey * h, gz = dz * u + ez * h
-    const punta = (i, f, tx, ty, tz) => { const p = PADRE[i] * 4; for (let q = 0; q < 4; q++) T[20 + q] = R[p + q]; qPer(T, 24, T, 20, this.q, i * 4); ruota(T, 28, T, 24, r[f * 3] - r[i * 3], r[f * 3 + 1] - r[i * 3 + 1], r[f * 3 + 2] - r[i * 3 + 2]); qTra(T, 32, T[28], T[29], T[30], tx, ty, tz); qPer(T, 36, T, 32, T, 24); this._mondo(i, 36); this._figlio(i, f) }
+    const punta = (i, f, tx, ty, tz) => { const p = PADRE[i] * 4; for (let q = 0; q < 4; q++) T[20 + q] = R[p + q]; qPer(T, 24, T, 20, this.q, i * 4); ruota(T, 28, T, 24, r[f * 3] - r[i * 3], r[f * 3 + 1] - r[i * 3 + 1], r[f * 3 + 2] - r[i * 3 + 2]); qTra(T, 32, T[28], T[29], T[30], tx, ty, tz); qPer(T, 36, T, 32, T, 24)
+      // L'IK riparte dalla rotazione precedente. Sui turni lunghi, senza normalizzazione,
+      // l'errore dei Float32 si accumula dal braccio all'avambraccio fino a deformare il palmo.
+      const norma = T[36] * T[36] + T[37] * T[37] + T[38] * T[38] + T[39] * T[39]
+      if (Math.abs(norma - 1) > 1e-6 && norma > 0) {
+        const k = 1 / Math.sqrt(norma)
+        T[36] *= k; T[37] *= k; T[38] *= k; T[39] *= k
+      }
+      this._mondo(i, 36); this._figlio(i, f)
+    }
     punta(a, b, gx, gy, gz); punta(b, c, dx * D - gx, dy * D - gy, dz * D - gz)
   }
   /** Mano verso un punto (spazio della persona). lato 'L' | 'R'. gomito: direzione. */

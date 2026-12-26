@@ -62,3 +62,69 @@ for (const [nome, riferimento] of Object.entries(ingombri)) {
 }
 cose.togli()
 assert.equal(scena.children.length, 0)
+
+// Il cambio di distanza di una persona non deve mostrare due volte la sua
+// posata, né far sparire quella del vicino. Anche quando il posto viene riusato.
+const fila = new Cose(scena, 64)
+for (const tipo of ['telefono','coltello','cucchiaio','forchetta']) {
+  const oggetti = Array.from({length: 48}, () => fila.prendi(tipo))
+  const v = oggetti[0].v
+  for (let giro = 0; giro < 4; giro++) {
+    for (const [i,h] of oggetti.entries()) fila.metti(h, mano, 1, !!((i + giro) % 2))
+    assert.deepEqual(v.bande, [24,24])
+    const letta = new Matrix4()
+    for (const {o,banda} of v.maglie) for (const h of oggetti) {
+      o.getMatrixAt(h.i, letta)
+      assert.equal(o.visible, true)
+      assert.equal(letta.elements[12], h.banda === banda ? 1 : 0)
+    }
+    for (const h of oggetti) if (h.banda) fila.nascondi(h)
+    assert.deepEqual(v.bande, [24,0])
+    assert(v.maglie.every(({o,banda})=>o.visible === (banda === 0)))
+  }
+  for(const h of oggetti) fila.lascia(h)
+  assert.deepEqual(v.bande, [0,0])
+}
+fila.togli()
+assert.equal(scena.children.length, 0)
+console.log('ok 48 istanze per tipo, passaggi ravvicinati e a distanza')
+
+const { readFile } = await import('node:fs/promises')
+const rete = globalThis.fetch
+let richieste = 0
+try {
+  globalThis.fetch = async f => {
+    richieste++
+    return new Response(await readFile('public' + f))
+  }
+  globalThis.document = {createElement:()=>({getContext:()=>({measureText:()=>({width:200}),fillText(){}})})}
+  const scarpe = new Cose(scena, 4), h = scarpe.prendi('scarpone')
+  scarpe.posa(h,mano)
+  const qui = new Vector3().setFromMatrixPosition(mano)
+  scarpe.guarda(qui,0)
+  scarpe.guarda(new Vector3(20,0,0),4)
+  assert.equal(richieste,0)
+  for(let i=0;i<5;i++) scarpe.guarda(qui,4)
+  assert.equal(richieste,1)
+  assert.equal(h.banda,1)
+  await h.v.pronta
+  scarpe.guarda(qui,4)
+  assert.equal(h.banda,0)
+  assert.equal(h.v.maglie.filter(q=>q.o.visible).length,1)
+  qui.z+=4.2
+  scarpe.guarda(qui,4)
+  assert.equal(h.banda,0)
+  qui.z+=.6
+  scarpe.guarda(qui,4)
+  assert.equal(h.banda,1)
+  scarpe.lascia(h)
+  assert.equal(scarpe.fermi.length,0)
+  scarpe.togli()
+  const tardi = new Cose(scena, 1), a = tardi.prendi('scarpone')
+  tardi.posa(a,mano)
+  tardi.guarda(qui,5)
+  tardi.togli()
+  await a.v.pronta
+  assert.equal(scena.children.length, 0)
+  console.log('ok scarponi, una richiesta soltanto avvicinandosi e nessuna maglia dopo l’uscita')
+} finally { globalThis.fetch = rete; delete globalThis.document }

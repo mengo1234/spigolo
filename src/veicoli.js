@@ -444,7 +444,8 @@ export function targaCabina() {
   return { g, m: new THREE.MeshStandardMaterial({ map: t, roughness: 0.25, metalness: 0.2, side: THREE.DoubleSide, transparent: true }) }
 }
 /** Quattro persone sedute in cabina, due per panca, faccia a faccia. */
-export const genteCabina = (F) => gruppoDiGente(F, [[-0.42, -0.6, 0, 1], [0.42, -0.6, 0, 3], [-0.42, 0.6, PI, 4], [0.42, 0.6, PI, 6]].map(([x, z, giro, giacca]) => ({ posa: 'cabina', giacca, x, y: -3.54, z, giro, scala: 0.88 })))
+export const POSTI_CABINA = [[-0.42, -0.6, 0, 1], [0.42, -0.6, 0, 3], [-0.42, 0.6, PI, 4], [0.42, 0.6, PI, 6]].map(([x, z, giro, giacca]) => ({ posa: 'cabina', giacca, x, y: -3.54, z, giro, scala: 0.88 }))
+export const genteCabina = (F) => gruppoDiGente(F, POSTI_CABINA)
 /** Gli sci di chi è dentro, infilati a coppie nei portasci della porta chiusa, soletta contro soletta: gli stessi disegni della gente in pista. */
 export function sciCabina() {
   return unite([[-0.55, 3], [-0.405, 8], [-0.26, 1], [0.33, 13], [0.475, 20]].map(([z, n]) => { const id = sceltaGente(n).sci; return portata(id, { livello: 'lontano' }).clone().applyMatrix4(new THREE.Matrix4().makeRotationZ(-0.09).setPosition(-1.085, -3.4, z).multiply(piantato(id, 0, 0, 0, { giro: 0 }))) }))
