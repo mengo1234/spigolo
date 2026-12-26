@@ -88,7 +88,7 @@ export async function prova(minuti = 1.5, seme = 11) {
   for (const via of vie) for (const s of [44, via.lunga * 0.5]) {
     const [x, z] = via.p(s), [x1, z1] = via.p(s + 6), d = { v: 0, a: false, caduta: false, x, z, y: altezza(x, z), rotta: Math.atan2(x1 - x, -(z1 - z)) }, prima = new Map()
     for (let k = 0; k < 60 * 50; k++) {
-      A.passo(dt, d); if (k > 90) for (const n of A.lista) { const q = prima.get(n); if (!q) continue; const g = n.g.position, salto = Math.hypot(g.x - q.x, g.z - q.z) > 3; if (n.vivo && (!q.vivo || salto) && inVista(d, n.x, n.z)) o.compare++; if (q.vivo && (!n.vivo || salto) && inVista(d, q.x, q.z)) o.sparisce++ }
+      A.passo(dt, d); if (k > 90) for (const n of A.lista) { const q = prima.get(n); if (!q) continue; const g = n.g.position, salto = Math.hypot(g.x - q.x, g.z - q.z) > 3; const chi = () => [n.ruolo, n.stato, n.fai, salto ? 'salta' : '', Math.hypot(n.x - x, n.z - z) | 0, (k / 60) | 0, via.nome, s | 0, q.vivo, n.vivo]; if (n.vivo && (!q.vivo || salto) && inVista(d, n.x, n.z)) { o.compare++; (o.quali.compare ??= []).push(chi()) } if (q.vivo && (!n.vivo || salto) && inVista(d, q.x, q.z)) { o.sparisce++; (o.quali.sparisce ??= []).push(chi()) } }
       for (const n of A.lista) prima.set(n, { vivo: n.vivo, x: n.g.position.x, z: n.g.position.z }); if (k > 600 && k % 30 === 0) { quadri++; if (!A.lista.some((n) => n.vivo && Math.hypot(n.x - x, n.z - z) < 140 && inVista(d, n.x, n.z))) { soli++; ((o.quali.daSolo ??= {})[via.nome + ' ' + (s | 0)] ??= [0])[0]++ } }
     }
   }

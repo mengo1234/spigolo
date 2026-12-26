@@ -56,6 +56,14 @@ export class Tracce {
   /** Neve di nuovo intatta. */
   svuota() { this.ult = null; this.era++; this.k = 0; this.g.setDrawRange(0, 0); this.quote.clear(); this.casella = null }
 
+  /** Dove si è già passati il segno nuovo pesa meno: un solco sopra l'altro confonde la neve, non la fa sempre più blu. */
+  gia(x, z) {
+    const G = this.passate ??= new Map(), k = Math.round(x / 0.45) * 65536 + Math.round(z / 0.45); let c = G.get(k)
+    if (!c || c.era !== this.era || this.k - c.slot > this.usa) { if (G.size > 12000) G.clear(); G.set(k, c = { era: this.era, slot: this.k, n: 0 }) }
+    else { if (this.k - c.slot > 14) c.n++; c.slot = this.k }
+    return 1 / (1 + 0.6 * Math.min(6, c.n))
+  }
+
   /** La sezione di un solco in q, con direzione dir. o: { largo, fresca, spigolo (-1..1), botta } */
   sezione(q, dir, o) {
     const px = -dir.z, pz = dir.x, e = Math.min(1, Math.abs(o.spigolo)), fr = o.fresca, sk = Math.min(1, o.largo * 1.6)
@@ -63,9 +71,10 @@ export class Tracce {
     const fuori = Math.sign(o.spigolo) > 0 ? -1 : 1 // dalla parte di fuori della curva la lamina butta la neve
     const sole = px * this.sx + pz * this.sz // > 0: il lato +1 guarda il sole, quindi è la sua parete a stare in ombra
     const prof = 0.88 + 0.12 * Math.max(e, o.botta) + 0.4 * fr - 0.3 * sk // nella fresca il solco è fondo
+    const meno = this.gia(q.x, q.z)
     return U.map((t) => {
       const lato = Math.sign(t), a = Math.abs(t), l = T ? lato * (0.8 * w + (a - 0.8) * Math.min(w, 0.15)) * (a > 0) : t * w, x = q.x + px * l, z = q.z + pz * l // il solco largo della tavola ha le pareti sottili come gli altri
-      let r = 0.5, g = 0.5, b = 0.5, forza = o.forza ?? 1, y = 0.012
+      let r = 0.5, g = 0.5, b = 0.5, forza = (o.forza ?? 1) * meno, y = 0.012
       if (a > 1.2) forza = 0
       else if (a > 0.9) { // l'orlo di neve spinta: più alto e chiaro dalla parte di fuori
         const k = 0.55 + (lato === fuori ? 0.55 * e : 0) + 0.3 * fr + 0.2 * sk
@@ -73,9 +82,9 @@ export class Tracce {
       } else if (a > 0) { // parete: in ombra quella che volta le spalle al sole
         const luce = Math.max(-1, Math.min(1, -lato * sole * 1.6)), ombra = (1 - luce) / 2
         const dentro = prof * (lato === fuori ? 1 + 0.5 * e : 1 - 0.25 * e)
-        r += (0.05 * (1 - ombra) - 0.175 * ombra) * dentro; g += (0.04 * (1 - ombra) - 0.128 * ombra) * dentro; b += (0.028 * (1 - ombra) - 0.048 * ombra) * dentro
-        r -= 0.03 * dentro; g -= 0.02 * dentro; y += 0.02 * fr
-      } else { const d = prof * (1 - 0.45 * sk); r -= 0.098 * d; g -= 0.074 * d; b -= 0.03 * d } // il fondo: azzurrino
+        r += (0.05 * (1 - ombra) - 0.158 * ombra) * dentro; g += (0.04 * (1 - ombra) - 0.13 * ombra) * dentro; b += (0.028 * (1 - ombra) - 0.084 * ombra) * dentro
+        r -= 0.024 * dentro; g -= 0.019 * dentro; b -= 0.008 * dentro; y += 0.02 * fr
+      } else { const d = prof * (1 - 0.45 * sk); r -= 0.086 * d; g -= 0.072 * d; b -= 0.046 * d } // il fondo: azzurrino
       return [x, this.quota(x, z) + y, z, r, g, b, forza, t]
     })
   }

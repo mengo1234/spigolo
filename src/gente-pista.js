@@ -302,7 +302,7 @@ export class AltriSciatori {
       let dist = Math.hypot(d.x - n.x, d.z - n.z), h = dt
       if (n.parla > 0 && (n.parla -= dt) <= 0 && n.fum) n.fum.visible = false
       // chi è lontano pensa meno volte al secondo: fra un pensiero e l'altro va diritto dal punto dove si vede a quello che ha appena deciso
-      const lontano = dist > vicino && !n.azione && !n.giu && !salto, ogni = dist > medio ? 0.2 : 0.066
+      const lontano = dist > vicino && !n.azione && !n.giu && !salto && !n.attore?.vaA, ogni = dist > medio ? 0.2 : 0.066
       if (lontano && n.va) { n.debito += dt; const a = n.va; n.x += a[0] * dt; n.z += a[1] * dt; n.y += a[2] * dt; if (n.debito < ogni) { if (a[0] || a[1]) { n.g.position.set(n.x, n.y + 0.03, n.z); n.g.quaternion.slerp(n.qb, Math.min(1, dt / Math.max(dt, ogni - n.debito + dt))) } this.sfuma(n, dist); continue } h = Math.min(0.3, n.debito) } n.debito = 0
       const x0 = n.x, z0 = n.z, y0 = n.y, pensava = n.va; if (lontano) QC.copy(n.g.quaternion)
       if (n.azione) this.azione(n, h, d, dist) // spaventati e colpiti: src/panico.js

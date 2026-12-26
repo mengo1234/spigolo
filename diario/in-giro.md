@@ -37,3 +37,11 @@
 - **Agganciare qualcosa da prendere o da montare** (i mezzi): `mondo.pedone.offri((x, z) => ({ x, z, r: 2.2, nome: 'Sali', figura: 'gatto', fai() { … } }) || null)`. Il pulsante degli attacchi (F, croce giù, il pulsante verde sul telefono) mostra `figura` (`#i-…` in `index.html`) e chiama `fai()`. Per portare chi gioca a un punto preciso prima di salire: `pedone.porta = { x, z, rotta, fine() { … } }`. Torna una funzione che toglie l'offerta. Mentre si guida: `pedone.legato = 0.2` a ogni passo ferma i comandi delle gambe.
 - `vivo`: evento `piedi` `{ giu, x, z }` quando si scende (vero) o si torna sugli sci (falso); reato `furto` (gravità 1 dalla rastrelliera, 2 se è uno spintone) e `rissa`.
 - Gli attrezzi lasciati hanno la loro fisica (`src/sci-fisica.js`): sci, tavola e bastoncini scorrono per il lungo, tengono di traverso, si pestano, si calciano, volano con le granate (evento `botto`). I due sci si possono dividere: ognuno prende la sua bandierina e si va a riprenderli uno per volta. `S.R.extra.inGiro.lasciati.vivi()` è la lista dei pezzi, `pezzo.colpo(vx, vz, x, z, su)` li sposta: chi fa mezzi e gatti può investirli così.
+
+## Gobbe, controllo e posti d'attesa (sessione principale, 26/12 sera)
+- **Le piste si rovinano con le ore**: alle 9 velluto, a mezzogiorno onde, dalle 14 campi di gobbe sui tratti ripidi. Stessa formula per terreno, luce e fisica (`gobbe.js`), quindi gli sci stanno sempre sulla neve che si vede.
+- **Passarci sopra**: il fianco che sale frena (meno con le gambe piegate e in curva), dalla cima si stacca, spingendo in cima si salta più alto, gli sci limano la cima e la neve finisce nella conca. Dritti a 60 all'ora si cade in circa sei secondi; curvando si resta in piedi.
+- **Troppo veloci**: `controllo.js` fa crescere lo sbilanciamento, le lamine tengono meno, il corpo barcolla, la leva vibra; insistendo si cade.
+- **Chi aspetta** lo fa dove si aspetta davvero (incroci, sotto un muro, arrivi, rifugi, bordo) e ne parla.
+- Corretti: chi scende sul toboga del soccorso scattava avanti e indietro oltre i 60 m; appena scesi si calciavano via i propri sci; le scie una sull'altra diventavano sempre più blu.
+- Prove: `gobbe.mjs`, `controllo.mjs`, `gobbe-gioco.mjs cartella ore [sci|tavola]`, `gente-scende.mjs`.
