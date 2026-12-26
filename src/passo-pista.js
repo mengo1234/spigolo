@@ -1,6 +1,7 @@
 // Ultimo intervento sui punti dei soli sciatori di CorpiPista, dopo stile e peso, prima delle ossa.
 // +x è la sinistra della persona, +z la punta degli sci. Niente modifiche a traiettoria o velocità.
 import { Euler, Quaternion, Vector3 } from 'three'
+import { preparaArco } from './angolazione-sci.js'
 import { sarto } from './folla.js'
 import { raggioPresa } from './presa-pista.js'
 
@@ -17,7 +18,12 @@ export function passoPista(o, X, n, dt) {
   let s = o.passo
   if (s) s.presa = 0
   if (n.stato !== 'scia' || n.giu || n.alto || n.salto || n.azione || n.ossuto || dt <= 0 || dt > .25) {
-    if (s) { s.w = 0; s.curva = 0; s.piantato = false }
+    if (s) {
+      // Rilascia l'angolazione durante la preparazione alla sosta o allo stacco.
+      const esce = !n.giu && !n.alto && !n.azione && !n.ossuto && dt > 0 && (n.stato === 'arriva' || n.salto)
+      s.arco = esce && s.arco ? Math.max(0, s.arco - dt * 5) : 0
+      s.w = 0; s.curva = 0; s.piantato = false
+    }
     return
   }
   const c = limita(n.curva || 0, -1, 1), vel = n.vc ?? 0
@@ -38,6 +44,7 @@ export function passoPista(o, X, n, dt) {
   // di circa un decimo di secondo, salvo quando l'NPC guarda qualcuno o fa un gesto.
   s.curva = verso(s.curva, c, 1 - Math.exp(-dt * 10))
   const forza = mix * libero * (1 - w) * sale(.8, 5, vel)
+  preparaArco(s, n, forza * gesto * (1 - spinta), dt)
   const carico = forza * (n.liv === 2 ? 1 : .72) * s.curva
   const cerca = gesto * (1 - sale(.01, .38, Math.abs(n.sguardo || 0)))
   const guarda = -.24 * limita(c + (c - s.curva) * 1.4, -1, 1) * forza * cerca

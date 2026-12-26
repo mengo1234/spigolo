@@ -1,6 +1,7 @@
 // PORTA=5420 CHROME=… node prove/gesti-pista-studio.mjs uscita.jpg
 // Usare lo stesso file sui due server, uno alla volta. CELLE contiene
 // [gesto, fotogramma a 60 Hz, azimut in gradi, distanza, quota, persona].
+import { arcoPista } from './arco-pista.mjs'
 import puppeteer from 'puppeteer-core'
 import { writeFileSync } from 'node:fs'
 
@@ -15,6 +16,11 @@ const celle = process.env.CELLE ? JSON.parse(process.env.CELLE) : presa ? [
   ['afferra', 28, -50], ['afferra', 42, -50], ['afferra', 60, -50],
   ['saluta', 33, -30], ['indicaS', 46, 26], ['esulta', 43, -30],
 ]
+// I fotogrammi partono dallo stesso script anche quando il server è quello precedente.
+const archi = celle.map(([nome, fine]) => {
+  const liv = ['scuola', 'paralleli', 'arco'].indexOf(nome)
+  return liv < 0 ? null : Array.from({ length: fine + 60 }, (_,j) => arcoPista(liv,(j-60)/60,liv === 0 ? .45 : 1))
+})
 const b = await puppeteer.launch({
   executablePath: process.env.CHROME, headless: true, protocolTimeout: 200000,
   args: ['--use-angle=' + (process.env.ANGOLO ?? 'swiftshader'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
@@ -24,7 +30,7 @@ try {
   p.on('pageerror', e => errori.push(e.message))
   await p.goto(`http://127.0.0.1:${process.env.PORTA || 5420}/prove/gente.html`)
   await p.waitForFunction('window.pronto', { timeout: 120000 })
-  const { jpg, pose } = await p.evaluate(async (celle, col, w, h, tavola) => {
+  const { jpg, pose } = await p.evaluate(async (celle, col, w, h, tavola, archi) => {
     const { A, S, F, x0, y0, z0 } = window.palestra, C = A.corpi
     const foglio = document.createElement('canvas'), pose = []
     foglio.width = col * w; foglio.height = Math.ceil(celle.length / col) * h
@@ -34,7 +40,7 @@ try {
     for (const n of A.lista) A.spegni(n)
     C.Q.quanti = 1; C.Q.fine = 10
     for (const [i, [nome, frame, az = -40, d = 4.1, y = 1, persona = 0, lato, alzo = .14]] of celle.entries()) {
-      const n = adulti[persona % adulti.length]
+      const n = adulti[persona % adulti.length], arco = archi[i]
       const spinta = nome === 'spinta', curva = nome === 'curva', lamina = tavola && nome === 'lamina'
       const salto = ['esulta', 'afferra', 'volo'].includes(nome)
       n.indole = salto ? 'giocoliere' : nome === 'saluta' ? 'curioso' : nome === 'sbraccia' ? 'imbranato' : 'esperto'
@@ -42,6 +48,7 @@ try {
       Object.assign(n, { x: x0, z: z0, vc: 9, curva: 0, frenata: 0, plow: 0, spinta: 0, molla: 0, alto: 0, v: 9 })
       if (spinta) Object.assign(n, { vc: 3.2, v: 3.2, liv: 2, spinta: 1 })
       if (curva) n.curva = .56
+      if (arco) Object.assign(n, arco[0].n)
       if (lamina) Object.assign(n, { vc: 12, v: 12, liv: 2, tipo: 'esperto' })
       n.g.visible = true
       A.posa(n, x0, z0, 0)
@@ -59,7 +66,7 @@ try {
         const dt = 1 / 60
         if (!f) {
           if (salto) n.salto = { t: 0, su: 1, giro: 0, posa: nome === 'volo' ? 'sbraccia' : nome }
-          else if (!spinta && !curva && !lamina) A.mente.fa(n, nome, 1.65)
+          else if (!spinta && !curva && !lamina && !arco) A.mente.fa(n, nome, 1.65)
         }
         if (n.gesto && (n.gesto.t += dt) > n.gesto.dura) n.gesto = null
         if (n.salto) A.mente.salta(n, dt)
@@ -67,7 +74,11 @@ try {
         A.posa(n, x0, z0, n.gira || 0)
         n.g.position.y += n.alto
         if (spinta) n.g.translateZ(f * dt * n.vc)
-        if (lamina) {
+        if (arco) {
+          const campione = arco[f+60]
+          Object.assign(n, campione.n)
+          A.muovi(n, ...campione.mosse)
+        } else if (lamina) {
           const c = n.curva = 1.07 * Math.sin(Math.PI * f / 60)
           A.muovi(n, 0, 0, 0, 0, { condD: Math.max(0,c), condS: Math.max(0,-c), alto: .6 * (1-Math.abs(c))**2 })
         } else A.muovi(n, n.curva, 0, 0, n.molla)
@@ -104,7 +115,7 @@ try {
       A.spegni(n)
     }
     return { jpg: foglio.toDataURL('image/jpeg', .95), pose }
-  }, celle, +(process.env.COLONNE ?? 3), +(process.env.L ?? 500), +(process.env.A ?? 560), process.env.TAVOLA === '1')
+  }, celle, +(process.env.COLONNE ?? 3), +(process.env.L ?? 500), +(process.env.A ?? 560), process.env.TAVOLA === '1', archi)
   if (errori.length) throw Error(errori.join('\n'))
   console.table(pose)
   writeFileSync(process.argv[2], Buffer.from(jpg.split(',')[1], 'base64'))

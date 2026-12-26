@@ -7,6 +7,7 @@ import { labbra } from './labbra-voce.js'
 import { pesoPista } from './movimenti.js'
 import { stile } from './stile-pista.js'
 import { pesoTavola, guidaTavola, palmoTavola } from './curva-snowboard.js'
+import { inclinaBacino, distendiGambe } from './angolazione-sci.js'
 import { passoPista, appoggioBastone } from './passo-pista.js'
 import { esceDiPista, cambioInPista, fineDissolvenza, preparaCambio, raccordaCambio } from './cambio-presa.js'
 import { impugnaPista, imbottisciPresa } from './presa-pista.js'
@@ -252,10 +253,12 @@ export class CorpiPista {
     gestoInPista(o, X, n)
     if (o.tavola) pesoTavola(o, n)
     P.azzera(); su.fromArray(X, 3).normalize(); fr.fromArray(X, 6); fr.addScaledVector(su, -fr.dot(su)).normalize(); sx.crossVectors(su, fr); base(qT, sx, su, fr); ab.fromArray(X, 71); ab.addScaledVector(su, -ab.dot(su)).normalize(); base(qB, ab, su, a.crossVectors(ab, su)); qP.copy(qB).slerp(qT, 0.3)
+    if (o.passo?.arco) inclinaBacino(o.passo, qP)
     P.avanti(); fissa(P, I.Pelvis, qP); fissa(P, I.Spine, q.copy(qP).slerp(qT, 0.25)); fissa(P, I.Spine1, q.copy(qP).slerp(qT, 0.65)); fissa(P, I.Spine2, qT); q.fromArray(X, 41).normalize(); fissa(P, I.Neck, qB.copy(qT).slerp(q, 0.5)); fissa(P, I.Head, q); P.avanti()
     // il bacino va dove dice la mossa, ma scende se le gambe non arrivano ai piedi
     const aS = I.L_Thigh * 3, aD = I.R_Thigh * 3, lg = (P.L.coscia + P.L.stinco) * 0.995, { cav, qp } = o, terra = (X[28] + X[31]) / 2, corte = Math.min(1, lg * k / (0.866 * o.k)); a.set(X[0] / k - (sopra[aS] + sopra[aD]) / 2, (terra + (X[1] - terra) * corte) / k - (sopra[aS + 1] + sopra[aD + 1]) / 2, X[2] / k - (sopra[aS + 2] + sopra[aD + 2]) / 2)
     appoggi(o, n)
+    if (o.passo?.arco) distendiGambe(o, a)
     for (let g = 0; g < 4; g++) for (let i = 0; i < 2; i++) { b.fromArray(sopra, i ? aD : aS).add(a); const d = b.distanceTo(cav[i]) - lg; if (d > 0) a.addScaledVector(c.copy(cav[i]).sub(b).normalize(), d) }
     P.bx = a.x; P.by = a.y; P.bz = a.z; P.avanti()
     for (let i = 0; i < 2; i++) { const F_ = i ? I.R_Foot : I.L_Foot; if (o.tavola) { b.set(0, 0.2, 1).applyQuaternion(qp[i]); guidaTavola(o, i, b, su, fr, sx) } else b.set(X[21 + i * 3] - X[0], X[22 + i * 3] - X[1] + 0.05, X[23 + i * 3] - X[2] + 0.02); // sulla tavola il ginocchio guarda dove guarda la punta

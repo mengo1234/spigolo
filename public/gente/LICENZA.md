@@ -47,3 +47,11 @@ Some generated takes follow the timing or key poses of takes from the CMU and AC
 three.js, https://threejs.org
 Copyright three.js authors. MIT License. Installed from npm, not included in this repository.
 ```
+
+## Angolazione nelle curve a sci paralleli
+
+[Example of SO-SEE from Development of a static optimization method for musculoskeletal modelling of kinematic-coupled lumbar spine and its application to alpine skiing](https://doi.org/10.6084/m9.figshare.32150592.v1), Gao, Nan, Jin, Huitong, Wu, Wenze, Hu, Yuke, Ren, Gexue, Yang, Chun et al. (2026), The Royal Society. Dataset, versione 1, [scheda Figshare](https://api.figshare.com/v2/articles/32150592), [articolo](https://doi.org/10.1098/rsif.2025.0951).
+
+I dati del deposito e la tabella adattata in `src/angoli-registrati.js` sono distribuiti con licenza [Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) · [testo integrale della licenza](https://creativecommons.org/licenses/by/4.0/legalcode). La licenza permette copia, ridistribuzione e adattamento anche a fini commerciali, con attribuzione, collegamento alla licenza, indicazione delle modifiche e senza restrizioni aggiuntive. Nessuna garanzia né approvazione del gioco da parte degli autori.
+
+Da `JointAngle_Spine.mat` abbiamo selezionato gli angoli delle ginocchia e le componenti di flessione e di piegamento laterale dei cinque segmenti lombari. Con `strumenti/angolazione-sci.py` abbiamo filtrato e convertito in gradi i canali, sommato le componenti lombari, allineato e specchiato sette semionde, mediato i versi con pari peso e raccordato gli estremi in nove campioni. In partita i profili vengono interpolati e adattati alla posizione dei piedi e alle proporzioni di ogni sciatore. Il codice MATLAB del supplemento ha una licenza distinta (MIT) e resta fuori dalla distribuzione.
