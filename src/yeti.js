@@ -42,7 +42,7 @@ export class Yeti {
     Object.assign(this, { scena, altezza, mondo, polvere }); this.stato = 'dorme'; this.t = 0; this.tt = 0; this.riposo = 0; this.x = this.z = 0; this.y = 0; this.rotta = 0; this.v = 0; this.f = 0; this.visto = 0; this.schivate = 0; this.colpi = 0; this.liv = 0; this.D = 1e9
     this.tane = tane; this.tana = this.tane[0] ?? null; if (this.tana) this.acasa()
   }
-  get caccia() { return this.stato !== 'dorme' && this.stato !== 'via' && this.stato !== 'seduto' }
+  get caccia() { return this.stato !== 'dorme' && this.stato !== 'via' && this.stato !== 'seduto' && this.stato !== 'beve' }
   acasa() { const q = this.tana; Object.assign(this, { stato: 'dorme', x: q.x, z: q.z, tx: q.tx, tz: q.tz, v: 0, h: 0, visto: 0, t: 0 }); this.rotta = Math.atan2(-q.tx, -q.tz); this.y = this.altezza(q.x, q.z); if (this.neve) this.sistema() }
   crea() {
     this.C = new CorpoYeti(this.scena); const g = new THREE.SphereGeometry(1, 30, 14, 0, 6.2832, 0, 1.7), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.10 * Math.sin(x * 5 + z * 3) + 0.07 * Math.sin(z * 9 - x * 4 + y * 6); p.setXYZ(i, x * k * 1.65, y * k * 1.12, z * k * 1.75) } g.computeVertexNormals()
@@ -78,7 +78,9 @@ export class Yeti {
     const s = this.stato, me = Math.atan2(dx, dz), fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta), rx = Math.cos(d.rotta), rz = Math.sin(d.rotta), k = this.t; let gira = 4, pelo = 0
     if (s === 'dorme') {
       this.neve.visible = true; C.posa('dorme', 0, 1, this.tt); if (Math.floor(this.tt / 2.6) !== Math.floor((this.tt - dt) / 2.6) && D < 90) { for (let i = 0; i < 5; i++) this.polvere?.lancia(this.x + Math.sin(this.rotta) * 1.2, this.y + 1.1, this.z + Math.cos(this.rotta) * 1.2, (Math.random() - 0.5) * 0.4, 0.9 + 0.5 * Math.random(), (Math.random() - 0.5) * 0.4, 0.3); if (D < 45) out.push({ tipo: 'russa', forza: 1 - D / 45 }) }
-      if (puo && !this.riposo && D < limita(11 + d.v * 1.5, 15, 27) && !d.caduta) { this.passa('sveglia'); this.visto = 0.001; this.schivate = this.colpi = 0; this.ultimo = null; out.push({ tipo: 'sveglio' }); this.sbuffo(this.x, this.y + 0.5, this.z, 46, 8, 0.5); d.scossa = 1; vivo.manda('paura', { x: this.x, z: this.z, r: 60, perche: 'yeti' }) }
+      if (puo && !this.riposo && D < limita(11 + d.v * 1.5, 15, 27) && !d.caduta && this.regalo) { this.passa('beve'); this.riposo = RIPOSO; this.sbuffo(this.x, this.y + 0.5, this.z, 26, 5, 0.5) } // sente la cioccolata: si siede buono
+      else if (puo && !this.riposo && D < limita(11 + d.v * 1.5, 15, 27) && !d.caduta) { this.passa('sveglia'); this.visto = 0.001; this.schivate = this.colpi = 0; this.ultimo = null; out.push({ tipo: 'sveglio' }); this.sbuffo(this.x, this.y + 0.5, this.z, 46, 8, 0.5); d.scossa = 1; vivo.manda('paura', { x: this.x, z: this.z, r: 60, perche: 'yeti' }) }
+    } else if (s === 'beve') { this.neve.scale.setScalar(Math.max(0.01, 1 - k * 2.5)); this.neve.visible = k < 0.4; this.rotta = verso(this.rotta, me, Math.min(1, dt * 4)); C.posa('seduto', 0, 1, this.tt); if (k > 1.1 && k - dt <= 1.1) out.push({ tipo: 'amico' }); if (k > 12) this.passa('via')
     } else if (s === 'sveglia') { // la neve scoppia, si alza, ruggisce
       this.visto += dt; this.neve.scale.setScalar(Math.max(0.01, 1 - k * 2.5)); this.neve.visible = k < 0.4; this.rotta = verso(this.rotta, me, Math.min(1, dt * 5)); C.posa('ruggisce', limita((k - 0.25) / 1.7, 0, 1), 1, this.tt); if (k > 0.45 && k - dt <= 0.45) { out.push({ tipo: 'ruggito' }); d.scossa = 1 } if (k > 1.9 || (D > 20 && k > 1.2)) { this.passa('corre'); this.pausa = 2; this.lato = dx * rx + dz * rz > 0 ? -1 : 1 }
     } else if (s === 'corre') { // ti supera e ti corre davanti, di lato: il telefono in piedi vede solo lì
