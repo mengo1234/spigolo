@@ -4,6 +4,9 @@
 // a valle si sale a x = −2,5, a monte si arriva a x = +2,5.
 import * as THREE from 'three'
 import { massa } from './biglietteria.js'
+import { scrittaVetrata } from './segno-racines.js'
+import { ponteValle } from './ponte-valle.js'
+import { fiancoCalice, rivestiRimessa } from './facciate-impianti.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { folla, gruppoDiGente, materialeGente } from './folla.js'
@@ -96,16 +99,19 @@ function posa(geo, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   return q
 }
 const tinta = (g, c) => { const col = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = col.r; a[i * 3 + 1] = col.g; a[i * 3 + 2] = col.b } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g }
-function insegna(testo, sotto, { fondo = null, tinta = '#14336b', sotto: tenue = '#3a5f9e', monte = null } = {}) {
+function insegna(testo, sotto, { fondo = null, tinta = '#14336b', sotto: tenue = '#3a5f9e', monte = null, vetrata = false } = {}) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 200; const x = c.getContext('2d')
   if (fondo) { x.fillStyle = fondo; x.fillRect(0, 0, 1024, 200) }
-  x.fillStyle = tinta; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `italic 800 ${monte ? 140 : 122}px "Barlow Condensed", sans-serif`
-  const T0 = monte ? testo : testo.toUpperCase(), largo = Math.min(780, x.measureText(T0).width); x.fillText(T0, 580, sotto ? 78 : 100, 780)
-  const mx = 580 - largo / 2 - 150, my = sotto ? 26 : 48
-  if (monte) { // il segno del Jaufen Lift: due cime e il sole
-    x.fillStyle = monte; x.beginPath(); x.moveTo(mx - 40, my + 100); x.lineTo(mx + 34, my + 14); x.lineTo(mx + 60, my + 50); x.lineTo(mx + 80, my + 28); x.lineTo(mx + 130, my + 100); x.fill(); x.fillStyle = '#e8a31c'; x.beginPath(); x.arc(mx - 8, my + 4, 17, 0, 7); x.fill()
-  } else marchio(x, mx, my, 98)
-  if (sotto) { x.font = '600 48px "Barlow Condensed", sans-serif'; x.fillStyle = tenue; x.fillText(sotto, 540, 164, 960) }
+  if (vetrata) scrittaVetrata(x, testo, sotto)
+  else {
+    x.fillStyle = tinta; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `italic 800 ${monte ? 140 : 122}px "Barlow Condensed", sans-serif`
+    const T0 = monte ? testo : testo.toUpperCase(), largo = Math.min(780, x.measureText(T0).width); x.fillText(T0, 580, sotto ? 78 : 100, 780)
+    const mx = 580 - largo / 2 - 150, my = sotto ? 26 : 48
+    if (monte) { // il segno del Jaufen Lift: due cime e il sole
+      x.fillStyle = monte; x.beginPath(); x.moveTo(mx - 40, my + 100); x.lineTo(mx + 34, my + 14); x.lineTo(mx + 60, my + 50); x.lineTo(mx + 80, my + 28); x.lineTo(mx + 130, my + 100); x.fill(); x.fillStyle = '#e8a31c'; x.beginPath(); x.arc(mx - 8, my + 4, 17, 0, 7); x.fill()
+    } else marchio(x, mx, my, 98)
+    if (sotto) { x.font = '600 48px "Barlow Condensed", sans-serif'; x.fillStyle = tenue; x.fillText(sotto, 540, 164, 960) }
+  }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
 }
 
@@ -492,7 +498,7 @@ const STAZIONI = {
     valle(C) {
       const X = 5.5, z0 = -9.4, z1 = 3.4, H = 6.1, L = z1 - z0, zc = (z0 + z1) / 2, doghe = [[], [], []], giunti = []
       const parete = (ax, az, bx, bz, y0, y1) => { const l = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bx - ax, bz - az), n = Math.round((y1 - y0) / 0.21); for (let k = 0; k < n; k++) doghe[Math.floor(caso(k * 3.7 + ax + bz) * 3)].push([scatola(0.13, (y1 - y0) / n - 0.018, l), (ax + bx) / 2, y0 + (k + 0.5) * (y1 - y0) / n, (az + bz) / 2, 0, ang]); giunti.push([scatola(0.08, y1 - y0, l), (ax + bx) / 2, (y0 + y1) / 2, (az + bz) / 2, 0, ang]) }
-      for (const l of [-1, 1]) { parete(l * X, z0, l * X, z1, -0.3, H); for (const z of [z0, z1]) parete(l * X, z, l * 4.9, z, -0.3, H) }
+      for (const l of [-1, 1]) { fiancoCalice(C, l * X, z0, z1, H, doghe, giunti, caso); for (const z of [z0, z1]) parete(l * X, z, l * 4.9, z, -0.3, H) }
       parete(-4.9, z0, 4.9, z0, 5.3, H); parete(-4.9, z1, 4.9, z1, 4.25, H)
       doghe.forEach((d, i) => C.add(d, [C.larice, C.larice2, C.larice3][i])); C.add(giunti, C.legno2, false)
       C.add([[scatola(0.5, 1.2, L), X, -0.35, zc], [scatola(0.5, 1.2, L), -X, -0.35, zc]], C.cemento)
@@ -500,7 +506,6 @@ const STAZIONI = {
       C.add([[scatola(2 * X + 1.7, 0.42, L + 1.9), 0, H + 0.28, zc, falda]], C.pannello2); C.add([[scatola(2 * X + 1.3, 0.4, L + 1.5, 0.17), 0, H + 0.62, zc, falda]], C.neve); C.add([[scatola(2 * X - 0.3, 0.08, L - 0.3), 0, H - 0.02, zc, falda]], C.larice2, false)
       const cuneo = new THREE.ExtrudeGeometry(new THREE.Shape([[-z1, H - 0.1], [-z0, H - 0.1], [-z0, H + 0.52]].map(([u, v]) => new THREE.Vector2(u, v))), { depth: 0.13, bevelEnabled: false }); C.add([[cuneo, X - 0.065, 0, 0, 0, PI / 2], [cuneo, -X - 0.065, 0, 0, 0, PI / 2], [scatola(2 * X, 0.56, 0.13), 0, H + 0.18, z0]], C.larice2)
       const agg = []; for (let u = -X - 0.6; u <= X + 0.6; u += 0.55) for (const l of [-1, 1]) agg.push([scatola(0.03, 0.44, 0.04), u, H + 0.28 - l * (L / 2 + 0.95) * falda, zc + l * (L / 2 + 0.96)]); C.minuto(agg, C.scuro)
-      for (const l of [-1, 1]) { C.add([[scatola(0.16, 1.5, 4.2), l * X, 2.3, -4.6]], C.vetro, false); C.minuto([-6.7, -5.3, -3.9, -2.5].map((z) => [scatola(0.2, 1.6, 0.09), l * X, 2.3, z]), C.antracite) }
       C.add([-7, -3.4, 0.2].map((z) => [scatola(2 * X - 0.3, 0.32, 0.22), 0, 5.55, z]), C.larice2)
       puleggia(C, 0xe0a91a); rotaia(C, -0.6); C.add([[scatola(0.32, 0.3, 11), 0.9, 4.75, -4], [scatola(0.32, 0.3, 11), -0.9, 4.75, -4], [scatola(1.5, 0.12, 2.6), 0, 4.95, -3.4]], C.giallo); sottoPiano(C, C.motrice, 4.9); lama(C, -7.6, -6.2, 4.5, 1.2); lama(C, -0.4, 0.5, 4.5, 1.2)
       uscita(C, { da: -8.6, a: -12.8 }); imbarco(C, 4, { zN: 5.4, zC: 7.4 })
@@ -517,7 +522,7 @@ const STAZIONI = {
     valle(C) {
       const K = guscio(C, [[2.3, -13, 0.8], [4.8, -8.4, 2.8], [4.8, 12.6, 2.8]], 6.4, { bocca: [-8.2, 1.15, 5.1], giunti: 1.5, volta: VOLTA.lunga })
       for (const l of [-1, 1]) { K.nome(l, -6, 2, LATO, 'Ratschings-Jaufen', `Cabinovia 8 posti${C.quote}`); K.nome(l, 4.2, 9.2, LATO, 'Racines-Giovo', '') }
-      cab(C); C.steccato([[6.1, -11], [6.1, 15]]); C.steccato([[-6.3, -11], [-6.3, 2]]); C.reti([[5.6, -9], [5.6, 14]], '#d8261c', 1.9); casotto(C, -7.4, 5.4, { stile: 'bianco' }); C.scala(0, 7.0, 0.4, 3.4); C.banco([[7.1, -10], [7.1, 14]], 1.6, 0.45)
+      cab(C); varchiCabinovia(C); C.steccato([[6.1, -11], [6.1, 15]]); C.steccato([[-6.3, -11], [-6.3, 2]]); C.reti([[5.6, -9], [5.6, 14]], '#d8261c', 1.9); casotto(C, -7.4, 5.4, { stile: 'bianco' }); C.scala(0, 7.0, 0.4, 3.4); C.banco([[7.1, -10], [7.1, 14]], 1.6, 0.45)
     },
     monte(C) { // dalla panoramica col drone: fianchi di vetro blu notte, colmo di lamiera, staccionate lungo l'uscita, tetto piano a L
       const K = guscio(C, [[2.3, -13, 0.8], [4.8, -8.4, 2.8], [4.8, 8.8, 1.6], [3.6, 11.6, 1.2]], 6.4, { bocca: [-8.2, 1.15, 5.1], giunti: 1.5, neve: 0.8, volta: VOLTA.lunga })
@@ -625,25 +630,179 @@ function cab(C) {
   C.add([[scatola(2.0, 0.6, 13), 0, -0.1, 0.4], [cil(1.0, 1.0, 0.6, 24), 0, -0.1, 6.9], [scatola(0.9, 0.5, 9), -4.55, -0.1, 1.2], [scatola(0.9, 0.5, 9), 4.55, -0.1, 1.2]], C.cemento2, false)
   C.minuto([[scatola(0.1, 0.02, 13), -0.94, 0.21, 0.4], [scatola(0.1, 0.02, 13), 0.94, 0.21, 0.4], [scatola(0.09, 0.02, 9), -4.16, 0.16, 1.2], [scatola(0.09, 0.02, 9), 4.16, 0.16, 1.2]], C.giallo)
 }
+/** Il passaggio coperto verso il marciapiede. Nell'ultima corsia passano i figuranti con gli sci in spalla. */
+function varchiCabinovia(C) {
+  const x = -6.72, z = 10.4, metallo = C.dentro(C.chiaro), gomma = C.dentro(C.nero)
+  // La pensilina poggia sulla colonna esistente a destra e sul tubo protetto a sinistra.
+  C.add([[scatola(4.68, 0.22, 5.8), -6.99, 3.48, z], [cil(0.115, 0.115, 3.65, 12), -8.89, 1.55, z]], C.grigio)
+  C.add([[scatola(4.56, 0.2, 5.68), -6.99, 3.66, z]], C.neve, false)
+  C.add([[cil(0.18, 0.18, 1.75, 12), -8.89, 1.02, z]], C.giallo)
+  for (let k = 0; k < 18; k++) C.minuto([[scatola(4.56, 0.055, 0.31), -6.99, 3.345, z + (k - 8.5) * 0.316]], k % 3 ? C.asse : C.asse3)
+  for (const q of [-1, 1]) {
+    C.minuto([[scatola(0.8, 0.035, 0.13), x, 3.3, z + q * 1.8]], C.luce)
+    C.minuto([[cil(0.187, 0.187, 0.043, 12), -8.89, 1.02 + q * 0.79, z]], gomma)
+  }
+  // Lettori senza bracci sporgenti. Le guide finiscono prima della fila animata.
+  const ferri = [], luci = [], lettori = [], plastiche = []
+  for (let k = 0; k < 4; k++) {
+    const u = x + (k - 1.5) * 1.14
+    ferri.push([scatola(0.24, 0.035, 1.38), u, 0.16, z + 0.45], [gomiti([[u, 0.16, z + 0.11], [u, 1.23, z + 0.11], [u, 1.23, z + 1.08], [u, 0.16, z + 1.08]], 0.028, 0.14, 7)])
+    plastiche.push([scatola(0.065, 0.8, 0.86), u, 0.73, z + 0.59], [new RoundedBoxGeometry(0.17, 1.15, 0.22, 1, 0.05), u, 0.75, z - 0.09])
+    lettori.push([new RoundedBoxGeometry(0.19, 0.28, 0.26, 1, 0.05), u, 1.34, z - 0.07, -0.46])
+    luci.push([scatola(0.115, 0.025, 0.01), u, 1.445, z + 0.031, -0.46])
+    for (const l of [-1, 1]) ferri.push([cil(0.016, 0.016, 0.017, 6), u + l * 0.08, 0.182, z + 1.065])
+  }
+  C.minuto(ferri, metallo); C.minuto(plastiche, C.dentro(C.pannello2)); C.minuto(lettori, gomma); C.minuto(luci, T('lucidoD', 0x37ed95))
+  // Il tappeto continua oltre il casotto. A distanza resta solo lo spessore scuro.
+  const zone = [[-9.08, -4.75, 7.42, 13.16], [-6.04, -4.75, -1.08, 7.42]], piani = []
+  for (const [a, b, d, e] of zone) {
+    C.add([[scatola(b - a, 0.42, e - d), (a + b) / 2, -0.074, (d + e) / 2]], T('opacoD', 0x33373e), false)
+    const g = new THREE.PlaneGeometry(b - a, e - d).rotateX(-PI / 2).translate((a + b) / 2, 0.14, (d + e) / 2)
+    const { position, uv } = g.attributes
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, position.getX(i) / 0.48, position.getZ(i) / 0.48)
+    piani.push(g)
+  }
+  const tela = document.createElement('canvas'); tela.width = tela.height = 128
+  const t = tela.getContext('2d'); t.fillStyle = '#282c32'; t.fillRect(0, 0, 128, 128)
+  t.fillStyle = '#454951'; t.fillRect(1, 1, 126, 126)
+  for (let i = 8; i < 128; i += 16) for (let j = 8; j < 128; j += 16) {
+    t.fillStyle = '#6e737a'; t.beginPath(); t.arc(i, j + 1, 5.5, 0, 2 * PI); t.fill()
+    t.fillStyle = '#15181b'; t.beginPath(); t.arc(i, j, 5.4, 0, 2 * PI); t.fill()
+  }
+  const trama = new THREE.CanvasTexture(tela); trama.colorSpace = THREE.SRGBColorSpace; trama.wrapS = trama.wrapT = THREE.RepeatWrapping; trama.anisotropy = 4
+  const tappeto = new THREE.Mesh(mergeGeometries(piani), new THREE.MeshStandardMaterial({ map: trama, roughness: 0.72 }))
+  tappeto.receiveShadow = true
+  const y = 2.91
+  C.add([[scatola(4.06, 0.78, 0.16), x, y, z]], metallo)
+  C.minuto([[scatola(4, 0.73, 0.025), x, y, z + 0.09]], gomma)
+  C.minuto([[anello(0.303, 0.014, 5, 36), x - 1.628, y, z + 0.116]], metallo)
+  for (const l of [-1, 1]) C.minuto([[scatola(0.08, 0.13, 0.09), x + l * 1.58, 3.33, z]], metallo)
+  const insegna = tabelloneCabinovia(); insegna.position.set(x, y, z + 0.109)
+  const vicino = new THREE.Group(), L = new THREE.LOD()
+  vicino.add(insegna, tappeto); L.addLevel(vicino, 0); L.addLevel(new THREE.Group(), MISURE.minuterie); C.G.add(L)
+}
+
+/** Un unico pannello per le indicazioni e l'orologio. Il quadrante si ridisegna al cambio di minuto, solo se in vista. */
+function tabelloneCabinovia() {
+  const tela = document.createElement('canvas'); tela.width = 990; tela.height = 175
+  const c = tela.getContext('2d'), mappa = new THREE.CanvasTexture(tela)
+  mappa.colorSpace = THREE.SRGBColorSpace; mappa.anisotropy = 4
+  c.fillStyle = '#ebf2ed'; c.fillRect(0, 0, 990, 175)
+  c.fillStyle = '#a4d5e8'; c.fillRect(177, 0, 459, 175)
+  c.fillStyle = '#123862'; c.fillRect(639, 0, 351, 175)
+  c.font = 'bold 52px sans-serif'; c.fillText('Cabinovia', 208, 77)
+  c.font = 'bold 32px sans-serif'; c.fillText('Kabinenbahn', 211, 125)
+  c.fillStyle = '#f6f9fa'; c.font = 'bold 40px sans-serif'; c.fillText('Salita', 679, 79)
+  c.font = '28px sans-serif'; c.fillText('Bergfahrt', 681, 120)
+  c.strokeStyle = '#f6f9fa'; c.lineWidth = 12; c.beginPath(); c.moveTo(871, 82); c.lineTo(908, 45); c.lineTo(945, 82); c.moveTo(908, 45); c.lineTo(908, 132); c.stroke()
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(3.96, 0.7), new THREE.MeshStandardMaterial({ map: mappa, roughness: 0.39, emissive: 0x52565c, emissiveMap: mappa }))
+  let ultimo = -1
+  o.onBeforeRender = () => {
+    const minuto = Math.floor(Date.now() / 60000)
+    if (ultimo === minuto) return
+    ultimo = minuto
+    const ora = new Date(minuto * 60000), m = ora.getMinutes()
+    c.save(); c.translate(88, 87)
+    c.fillStyle = '#fdfbf4'; c.strokeStyle = '#303d46'; c.lineWidth = 6
+    c.beginPath(); c.arc(0, 0, 74, 0, 2 * PI); c.fill(); c.stroke()
+    c.fillStyle = '#142333'
+    for (let i = 0; i < 60; i++) { if (i % 5) c.fillRect(-1, -68, 2, 5); else c.fillRect(-3, -68, 6, 14); c.rotate(PI / 30) }
+    for (const [a, l, w] of [[(ora.getHours() + m / 60) * PI / 6, 43, 9], [m * PI / 30, 58, 6]]) { c.save(); c.rotate(a); c.fillRect(-w / 2, -l, w, l + 9); c.restore() }
+    c.fillStyle = '#ba301e'; c.beginPath(); c.arc(0, 0, 6, 0, 2 * PI); c.fill()
+    c.restore(); mappa.needsUpdate = true
+  }
+  return o
+}
+
+// Il rivestimento lascia a vista l'anima portante e non entra nel vano.
+function vetroPorta(C,x,z) {
+  const coste = [], guarnizioni = []
+  for (const s of [-1,1]) {
+    coste.push([scatola(.037,3.42,.091), x+s*.149,1.97,z+.014])
+    guarnizioni.push([scatola(.012,3.39,.026),x+s*.124,1.97,z+.032])
+  }
+  for(const y of [.35,1.24,2.18,3.18,3.71]) coste.push([scatola(.30,.041,.083),x,y,z+.014])
+  for(const y of [.43,3.1]) for(const s of [-1,1]) guarnizioni.push([scatola(.021,.021,.022),x+s*.149,y,z+.063])
+  C.add([[scatola(.276,3.34,.036),x,2.01,z+.011]],C.cupola,false)
+  C.minuto(coste,C.chiaro)
+  C.minuto(guarnizioni,C.nero)
+}
+
 /** L'ingresso a monte della cabinovia: vetro e acciaio, tre porte con le serrande, insegna scura, tetto piano innevato a L. */
 function padiglione(C) {
   const z0 = 12.8, z1 = 18, W = 11, x0 = 1.2, vetri = [], tel = [], s = Math.min(0, C.suolo(x0, z1), C.suolo(x0 + W / 2, z1), C.suolo(x0 - W / 2, z1)), zc = (z0 + z1) / 2
-  C.add([[scatola(W, 0.8 - s, z1 - z0), x0, (s - 0.56) / 2, zc]], C.cemento)
-  for (const l of [-1, 1]) { const x = x0 + l * (W / 2 - 0.1); vetri.push([scatola(0.08, 3.4, z1 - z0 - 0.2), x, 1.9, zc]); for (let k = 0; k <= 3; k++) tel.push([scatola(0.14, 3.6, 0.12), x, 1.95, z0 + 0.1 + k * (z1 - z0 - 0.2) / 3]); for (const y of [0.3, 1.4, 2.5, 3.6]) tel.push([scatola(0.14, 0.09, z1 - z0), x, y, zc]) }
-  // tre porte spalancate: la serranda è arrotolata nel cassone, sotto si passa e si vedono le transenne, la luce e le cabine
-  const stecche = []; for (let k = 0; k < 3; k++) { const x = x0 + (k - 1) * 3.5; C.add([[scatola(3.1, 0.5, 0.4), x, 2.95, z1 - 0.24]], C.chiaro); for (let y = 2.76; y < 3.16; y += 0.09) stecche.push([scatola(3.0, 0.012, 0.03), x, y, z1 - 0.03]); C.minuto([[scatola(1.2, 0.05, 0.16), x, 3.5, zc]], C.luce) } C.minuto(stecche, C.pannello2)
-  C.add([[scatola(W - 0.3, 0.05, z1 - z0 - 0.3), x0, -0.13, zc]], C.asfalto, false); C.transenne([[x0 - 1.75, z0 + 0.4], [x0 - 1.75, z1 - 1.2]]); C.transenne([[x0 + 1.75, z0 + 0.4], [x0 + 1.75, z1 - 1.2]])
+  C.add([[scatola(W, 0.7 - s, z1 - z0), x0, (s - 0.66) / 2, zc]], C.cemento)
+  for (const l of [-1, 1]) {
+    const x = x0 + l * (W / 2 - 0.1)
+    C.add([[scatola(0.24, 0.29, z1 - z0), x, 0.12, zc]], C.cemento)
+    vetri.push([scatola(0.08, 3.54, z1 - z0 - 0.2), x, 1.97, zc])
+    for (let k = 0; k <= 3; k++) tel.push([scatola(0.14, 3.6, 0.12), x, 1.95, z0 + 0.1 + k * (z1 - z0 - 0.2) / 3])
+    for (const y of [0.3, 1.4, 2.5, 3.71]) tel.push([scatola(0.13, 0.09, z1 - z0), x, y, zc])
+  }
+  // Panorama 75. Sopra le tre aperture la luce passa fra la serranda e la scossalina.
+  // Il tappeto emerge di due centimetri sulla platea e si raccorda ai masselli esterni.
+  const guide = [], stecche = [], gomma = [], masselli = [[], [], []]
+  C.add([[scatola(W - 0.4, 0.034, z1 - z0 - 0.06), x0, 0.021, zc]], C.dentro(C.asfalto), false)
+  for (let k = 0; k < 3; k++) {
+    const x = x0 + (k - 1) * 3.5
+    C.add([[scatola(3.16, 0.5, 0.4), x, 2.95, z1 - 0.24]], C.chiaro)
+    for (let y = 2.76; y < 3.16; y += 0.09) stecche.push([scatola(3.1, 0.012, 0.03), x, y, z1 - 0.03])
+    for (const l of [-1, 1]) {
+      guide.push([scatola(0.074, 3.12, 0.14), x + l * 1.57, 1.64, z1 - 0.09])
+      gomma.push([scatola(0.012, 2.68, 0.076), x + l * 1.53, 1.38, z1 - 0.08])
+    }
+    gomma.push([scatola(3.1, 0.046, 0.06), x, 2.69, z1 - 0.083])
+    guide.push([scatola(3.08, 0.018, 0.12), x, 0.036, z1 - 0.024], [scatola(1.26, 0.2, 0.18), x, 3.65, zc])
+    C.minuto([[scatola(1.2, 0.05, 0.16), x, 3.53, zc]], C.luce)
+    // Solo la faccia superiore. Il pavé segue la neve anche se la piazzola scende.
+    for (let j = 0; j < 5; j++) for (let i = 0; i < 10; i++) {
+      const u = x + (i - 4.5) * 0.31, z = z1 + 0.167 + j * 0.26, g = new THREE.PlaneGeometry(0.303, 0.253).rotateX(-PI / 2)
+      const p = g.attributes.position
+      for (let v = 0; v < 4; v++) p.setY(v, 0.036 + (C.suolo(u + p.getX(v), z + p.getZ(v)) - 0.024) * (z + p.getZ(v) - z1) / 1.34)
+      g.computeVertexNormals(); masselli[Math.floor(caso(k * 50 + j * 10 + i) * 3)].push([g, u, 0, z])
+    }
+  }
+  C.minuto(stecche, C.pannello2); C.minuto(guide, C.dentro(C.chiaro)); C.minuto(gomma, C.dentro(C.nero))
+  ;[0x696662, 0x7d7770, 0x74716a].forEach((col, i) => C.minuto(masselli[i], T('cemento', col)))
+  C.transenne([[x0 - 1.75, z0 + 0.4], [x0 - 1.75, z1 - 1.2]]); C.transenne([[x0 + 1.75, z0 + 0.4], [x0 + 1.75, z1 - 1.2]])
   { // la rastrelliera a cavalletto con gli sci, e il cartello di legno sulla neve battuta
     const rx = x0 - 4.6, rz = z1 + 2.6, y = C.suolo(rx, rz), L = []; for (const q of [-1.3, 1.3]) for (const l of [-1, 1]) L.push([asta([rx + q, y - 0.1, rz + l * 0.55], [rx + q, y + 1.35, rz], 0.045, 6)]); L.push([asta([rx - 1.5, y + 1.32, rz], [rx + 1.5, y + 1.32, rz], 0.05, 6)], [asta([rx - 1.4, y + 0.5, rz + 0.38], [rx + 1.4, y + 0.5, rz + 0.38], 0.03, 5)], [asta([rx - 1.4, y + 0.5, rz - 0.38], [rx + 1.4, y + 0.5, rz - 0.38], 0.03, 5)]); C.minuto(L, C.legno, true)
     C.G.add(posati(Array.from({ length: 9 }, (_, k) => { const q = lasciati(k * 5 + 1), l = k % 2 ? 1 : -1; return { ...q, m: piantato(q.id, rx - 1.15 + k * 0.29, y - 0.02, rz + l * 0.52, { indietro: l * 0.33 }) } })))
     const cx = x0 + 5.4, cz = z1 + 2.2, cy = C.suolo(cx, cz); C.minuto([[scatola(0.09, 2.0, 0.09), cx - 0.5, cy + 0.8, cz], [scatola(0.09, 2.0, 0.09), cx + 0.5, cy + 0.8, cz], [scatola(1.3, 0.85, 0.05), cx, cy + 1.35, cz + 0.06]], C.larice2, true); C.cartelli([[59, cx - 0.3, 1.35, cz + 0.1, 0, 0.5], [62, cx + 0.3, 1.35, cz + 0.1, 0, 0.5]]); C.piede(rx, rz, 3, 1); C.piede(cx, cz, 1.2, 0.2)
   }
   for (let k = 0; k <= 3; k++) { const x = x0 + (k - 1.5) * 3.5; tel.push([scatola(0.3, 3.6, 0.3), x, 1.9, z1 - 0.2]); C.plinto(x, z1 + 0.05, 0.6, 0.6, 0.45, 0.1) }
-  C.add(vetri, C.cupola, false); C.add(tel, C.grigio); C.add([[scatola(W - 0.4, 0.42, 0.06), x0, 3.5, z1 - 0.12]], C.cupola, false)
-  // il tetto a L: davanti all'uscita e lungo il fianco
-  C.add([[scatola(W + 1.2, 0.3, z1 - z0 + 1.4), x0, 3.9, zc + 0.3], [scatola(4.6, 0.3, 12.4), 7.7, 3.9, 7.4]], C.pannello2); C.add([[scatola(W + 0.9, 0.38, z1 - z0 + 1.1, 0.15), x0, 4.2, zc + 0.3], [scatola(4.3, 0.38, 12.4, 0.15), 7.7, 4.2, 7.3]], C.neve)
-  C.add([[scatola(0.05, 3.6, 11), 9.7, 1.9, 6.9]], C.cupola, false); const m = []; for (let z = 1.4; z <= 12.5; z += 1.58) m.push([scatola(0.2, 3.7, 0.14), 9.72, 1.9, z]); for (const y of [0.25, 1.5, 2.7]) m.push([scatola(0.2, 0.1, 11), 9.72, y, 6.9]); C.add(m, C.grigio, false); C.add([[scatola(0.5, 1.2, 11.2), 9.7, -0.5, 6.9]], C.cemento); C.cumulo(10.6, 6.9, 2.2, 12, 0.4); C.blocco(9.7, 6.9, 0.4, 11)
-  C.scritta('Ratschings-Jaufen', 'Racines-Giovo', 5.4, x0, 3.95, z1 + 1.04, 0, { fondo: '#1c2229', tinta: '#fff', sotto: '#cfd8e0' }); C.piede(x0, zc, W, z1 - z0)
+  // La corsia di sbarco del giocatore (x = 8,6) rimane aperta fino alla neve.
+  // La copertura la segue fino allo spigolo vetrato, senza scatole sovrapposte al gomito.
+  const fianco = 9.72, sinistra = x0 - W / 2, mezzo = (fianco + sinistra) / 2, largo = fianco - sinistra
+  vetri.push([scatola(largo, 0.53, 0.05), mezzo, 3.48, z1 - 0.12])
+  tel.push([scatola(largo, 0.08, 0.18), mezzo, 3.2, z1 - 0.12], [scatola(0.18, 4.2, 0.18), fianco, 1.65, z1 - 0.2])
+  for (let k = 0; k < 4; k++) tel.push([scatola(0.06, 0.5, 0.12), x0 + (k - 1) * 3.5, 3.48, z1 - 0.12])
+  C.add(vetri, C.cupola, false); C.add(tel, C.chiaro)
+  C.add([[scatola(largo + 0.56, 0.27, 5.94), mezzo, 3.885, 15.37], [scatola(4.6, 0.27, 11.2), 7.7, 3.885, 6.8]], C.avorio)
+  C.add([[scatola(largo + 0.3, 0.38, 5.84, 0.15), mezzo, 4.17, 15.32], [scatola(4.34, 0.38, 11.1, 0.15), 7.7, 4.17, 6.85]], C.neve)
+  C.minuto([[scatola(largo + 0.58, 0.05, 0.06), mezzo, 3.766, z1 + 0.328], [scatola(0.06, 0.05, 17.14), 9.989, 3.766, 9.77]], C.grigio)
+  C.minuto([[scatola(0.22, 0.11, 5.6), fianco, 3.7, 15.1], [scatola(0.23, 0.09, 0.23), fianco, 0.05, z1 - 0.2]], C.grigio)
+  // Panorama 76. I due campi al centro hanno il retro opalino. Sopra, la luce
+  // attraversa il sopraluce e il controvento incrociato all'estremità verso valle.
+  const m = [], passo = 11 / 7
+  C.add([[scatola(0.05, 3.48, 11), 9.7, 1.94, 6.9]], C.cupola, false)
+  C.add([[scatola(0.045, 3.42, 2 * passo), 9.645, 1.94, 1.4 + 4 * passo]], T('lucido', 0x94b0ad), false)
+  for (let j = 0; j <= 7; j++) m.push([scatola(0.2, 3.7, 0.14), fianco, 1.9, 1.4 + j * passo])
+  for (const y of [0.24, 1.1, 1.96, 2.82, 3.68]) m.push([scatola(0.19, 0.078, 11), fianco, y, 6.9])
+  for (const l of [-1, 1]) {
+    const u = 9.641 + l * 0.018, z = 1.4 + 1.5 * passo
+    C.minuto([[asta([u, 2.82, z - l * passo / 2], [u, 3.68, z + l * passo / 2], 0.018, 6)]], C.chiaro)
+  }
+  C.add(m, C.chiaro, false); C.add([[scatola(0.5, 1.32, 11.2), 9.7, -0.44, 6.9]], C.cemento); C.cumulo(10.6, 6.9, 2.2, 12, 0.4); C.blocco(9.7, 6.9, 0.4, 11)
+  // Panorama 75. Il nome è su due righe direttamente sul vetro. I profili
+  // racchiudono la vetrata fra le guide della serranda.
+  for (const l of [-1,1]) {
+    const x = x0 + l * 1.75
+    vetroPorta(C,x,z1)
+  }
+  C.minuto([[scatola(3.21,.034,.054),x0,3.713,z1+.019],[scatola(3.21,.034,.054),x0,3.181,z1+.019]], C.grigio)
+  C.scritta('Ratschings-Jaufen', 'Racines-Giovo', 2.96, x0, 3.448, z1 + 0.06, 0, { vetrata:true })
+  C.piede(x0, zc, W, z1 - z0)
 }
 
 /** `sito` dice alla stazione com'è fatto il posto: `suolo(x, z)` (neve, rispetto alla base) e `corda(z)` (quota della fune). */
@@ -667,7 +826,7 @@ function vita(C, imp, capo) {
 /* Gli edifici accanto alle stazioni, con lato e misure presi dalle foto dal satellite e da Street View.
  * Le coordinate sono quelle della stazione: z negativa verso la linea. */
 export const ANNESSI = {
-  Enzian: { valle: { tipo: 'deposito', x: 17, z: 0, w: 20, d: 30, h: 5.2 } },
+  Enzian: { valle: { tipo: 'deposito', vetrataAlta: true, x: 17, z: 0, w: 20, d: 30, h: 5.2 } },
   'Racines-Giovo': { monte: { tipo: 'vetrata', accosto: true, x: -21.5, z: -13, w: 29, d: 31, h: 5.6 }, valle: { tipo: 'partenza', x: 0, z: 27, w: 84, d: 18, h: 9 } },
   Rinneralm: { valle: { tipo: 'deposito', nome: 'Rinneralm', x: 11.4, z: -1, w: 10, d: 28, h: 4.6 } },
   Saxner: { valle: { tipo: 'deposito', x: -13.5, z: 2, w: 9, d: 38, h: 3.6 } },
@@ -678,23 +837,31 @@ export function annesso(D, sito) {
   const { w, d, h, x, z } = D, vetrata = D.tipo === 'vetrata', giunti = [], mont = [], verso = -Math.sign(D.x) || 1
   let basso = 0; for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) basso = Math.min(basso, C.suolo(x + u * w, z + v * d)) // lo zoccolo scende fino al terreno più basso
   C.add([[scatola(w + 0.16, 1.4 - basso, d + 0.16), x, (basso - 0.7) / 2, z]], C.cemento)
-  C.add([[scatola(w, h - 0.3, d, 0.05), x, h / 2 + 0.15, z]], C.pannello)
-  // il nastro di finestre: vetro appena sporgente, montanti chiari, davanzale
-  const y0 = vetrata ? h * 0.3 : h * 0.6, y1 = h * 0.84, hv = y1 - y0
-  C.add([[scatola(w + 0.06, hv, d - 1.2), x, (y0 + y1) / 2, z], [scatola(w - 1.2, hv, d + 0.06), x, (y0 + y1) / 2, z]], vetrata ? C.specchio : C.vetro, false)
-  const passo = vetrata ? 1.8 : 1.5
-  for (const l of [-1, 1]) {
-    for (let k = 0, n = Math.round((d - 1.2) / passo); k <= n; k++) mont.push([scatola(0.1, hv + 0.1, 0.08), x + l * (w / 2 + 0.04), (y0 + y1) / 2, z - d / 2 + 0.6 + k * (d - 1.2) / n]); for (let k = 0, n = Math.round((w - 1.2) / passo); k <= n; k++) mont.push([scatola(0.08, hv + 0.1, 0.1), x - w / 2 + 0.6 + k * (w - 1.2) / n, (y0 + y1) / 2, z + l * (d / 2 + 0.04)])
-    for (const y of vetrata ? [y0, y0 + hv / 3, y0 + hv * 2 / 3, y1] : [y0, y1]) mont.push([scatola(0.13, 0.08, d - 1.1), x + l * (w / 2 + 0.05), y, z], [scatola(w - 1.1, 0.08, 0.13), x, y, z + l * (d / 2 + 0.05)])
-    for (let y = 0.45; y < h - 0.2; y += 0.42) if (y < y0 - 0.1 || y > y1 + 0.1) giunti.push([scatola(0.02, 0.022, d), x + l * (w / 2 + 0.002), y, z], [scatola(w, 0.022, 0.02), x, y, z + l * (d / 2 + 0.002)]) // le fughe dei pannelli
-    for (const q of [-1, 1]) C.minuto([[cil(0.05, 0.05, h, 8), x + l * (w / 2 + 0.07), h / 2, z + q * (d / 2 - 0.3)]], C.chiaro)
+  const y0 = h * (D.vetrataAlta ? 0.47 : 0.6), y1 = h * (D.vetrataAlta ? 0.96 : 0.84)
+  if (D.vetrataAlta || D.nome === 'Rinneralm') rivestiRimessa(C, D, y0, y1, scatola)
+  else {
+    C.add([[scatola(w, h - 0.3, d, 0.05), x, h / 2 + 0.15, z]], C.pannello)
+    // il nastro di finestre: vetro appena sporgente, montanti chiari, davanzale
+    const hv = y1 - y0
+    C.add([[scatola(w + 0.06, hv, d - 1.2), x, (y0 + y1) / 2, z], [scatola(w - 1.2, hv, d + 0.06), x, (y0 + y1) / 2, z]], vetrata ? C.specchio : C.vetro, false)
+    const passo = vetrata ? 1.8 : 1.5
+    for (const l of [-1, 1]) {
+      for (let k = 0, n = Math.round((d - 1.2) / passo); k <= n; k++) mont.push([scatola(0.1, hv + 0.1, 0.08), x + l * (w / 2 + 0.04), (y0 + y1) / 2, z - d / 2 + 0.6 + k * (d - 1.2) / n]); for (let k = 0, n = Math.round((w - 1.2) / passo); k <= n; k++) mont.push([scatola(0.08, hv + 0.1, 0.1), x - w / 2 + 0.6 + k * (w - 1.2) / n, (y0 + y1) / 2, z + l * (d / 2 + 0.04)])
+      for (const y of vetrata ? [y0, y0 + hv / 3, y0 + hv * 2 / 3, y1] : [y0, y1]) mont.push([scatola(0.13, 0.08, d - 1.1), x + l * (w / 2 + 0.05), y, z], [scatola(w - 1.1, 0.08, 0.13), x, y, z + l * (d / 2 + 0.05)])
+      for (let y = 0.45; y < h - 0.2; y += 0.42) if (y < y0 - 0.1 || y > y1 + 0.1) giunti.push([scatola(0.02, 0.022, d), x + l * (w / 2 + 0.002), y, z], [scatola(w, 0.022, 0.02), x, y, z + l * (d / 2 + 0.002)]) // le fughe dei pannelli
+      for (const q of [-1, 1]) C.minuto([[cil(0.05, 0.05, h, 8), x + l * (w / 2 + 0.07), h / 2, z + q * (d / 2 - 0.3)]], C.chiaro)
+    }
+    C.minuto(mont, C.chiaro); C.minuto(giunti, C.scuro)
+    const porte = [], stecche = [], xp = x + verso * (w / 2 + 0.03); for (let k = -1; k <= 1; k++) { porte.push([scatola(0.1, Math.min(3, y0 - 0.1), 3.2), xp, Math.min(3, y0 - 0.1) / 2, z + k * d / 3.4]); for (let y = 0.25; y < Math.min(3, y0 - 0.1); y += 0.3) stecche.push([scatola(0.12, 0.02, 3.2), xp, y, z + k * d / 3.4]) }
+    C.add(porte, C.antracite, false); C.minuto(stecche, C.pannello2)
   }
-  C.minuto(mont, C.chiaro); C.minuto(giunti, C.scuro)
-  const porte = [], stecche = [], xp = x + verso * (w / 2 + 0.03); for (let k = -1; k <= 1; k++) { porte.push([scatola(0.1, Math.min(3, y0 - 0.1), 3.2), xp, Math.min(3, y0 - 0.1) / 2, z + k * d / 3.4]); for (let y = 0.25; y < Math.min(3, y0 - 0.1); y += 0.3) stecche.push([scatola(0.12, 0.02, 3.2), xp, y, z + k * d / 3.4]) }
-  C.add(porte, C.antracite, false); C.minuto(stecche, C.pannello2)
   C.add([[scatola(w + 0.5, 0.42, d + 0.5, 0.05), x, h + 0.2, z]], C.pannello2); C.add([[scatola(w + 0.1, 0.5, d + 0.1, 0.2), x, h + 0.5, z]], C.neve)
   const sfiati = [], n = Math.max(2, Math.round(d / 9)); for (let i = 0; i < n; i++) { const q = z - d / 2 + (i + 0.5) * d / n, u = x + w * 0.3 * (i % 2 ? 1 : -1); sfiati.push([cil(0.28, 0.28, 0.9, 14), u, h + 1.0, q], [cil(0.42, 0.42, 0.1, 14), u, h + 1.5, q]) } if (!vetrata) C.add(sfiati, C.grigio)
-  if (D.nome) for (const l of [-1, 1]) C.scritta(D.nome, '', 6.2, x + l * (w / 2 + 0.06), y0 - 0.75, z - d * 0.2 * l, l * PI / 2, { tinta: '#1b2430' })
+  if (D.nome) for (const l of [-1, 1]) {
+    const p = z - d / 6.8 * l
+    C.add([[scatola(0.11, 0.98, 4.42), x + l * (w / 2 + 0.066), y0 - 0.75, p]], C.avorio, false)
+    C.scritta(D.nome, '', 4.25, x + l * (w / 2 + 0.125), y0 - 0.75, p, l * PI / 2, { tinta: '#1b2430' })
+  }
   C.banco([[x - w / 2 - 0.5, z - d / 2], [x - w / 2 - 0.5, z + d / 2]], 1.7, 0.6); C.banco([[x - w / 2, z - d / 2 - 0.5], [x + w / 2, z - d / 2 - 0.5]], 1.7, 0.6); C.piede(x, z, w, d)
   return C.chiudi()
 }
@@ -725,8 +892,8 @@ function salone(C, D) {
   for (let k = 0; k < 5; k++) { const u = x - X + 3.6 + k * (w - 7) / 4; guide.push([scatola(0.16, 0.26, d - 5), u, h - 0.95, z]); for (let q = 0; q < 8; q++) if ((k * 3 + q * 5) % 7 !== 0) cabine.push([sagoma, u - 0.16, h - 1.12, z - Z + 4.2 + q * (d - 8.4) / 7]) }
   for (const l of [-1, 1]) guide.push([scatola(w - 6.8, 0.26, 0.16), x, h - 0.95, z + l * (Z - 2.5)]); C.add(guide, C.blu, false)
   for (const c of cabine) c[2] = Math.min(c[2], 3.72 + 0.12); C.add(cabine, C.bianco, false)
-  // le panche lungo il vetro, la porta grande verso la stazione, la neve al piede
-  const panche = []; for (let k = 0; k < 4; k++) panche.push([scatola(0.5, 0.07, 2.4), x - lato * (X + 0.75), C.suolo(x - lato * (X + 0.75), z - 6 + k * 3.4) + 0.46, z - 6 + k * 3.4], [scatola(0.36, 0.5, 0.1), x - lato * (X + 0.75), C.suolo(x - lato * (X + 0.75), z - 6 + k * 3.4) + 0.2, z - 6.9 + k * 3.4], [scatola(0.36, 0.5, 0.1), x - lato * (X + 0.75), C.suolo(x - lato * (X + 0.75), z - 6 + k * 3.4) + 0.2, z - 5.1 + k * 3.4]); C.minuto(panche, C.legno, true)
+  // Panorama 75. Panche di larice con schienale, lungo il vetro rivolto alla stazione.
+  for (let k = 0; k < 4; k++) panchina(C, x - lato * (X + 0.75), z - 6 + k * 3.4, -lato * PI / 2, 2.4)
   C.scritta('Racines-Giovo', 'Ratschings-Jaufen', 7, x, h + 0.16, z + Z + 0.3, 0, { tinta: '#1b2430' })
   C.banco([[x - X - 0.6, z - Z], [x - X - 0.6, z + Z]], 1.7, 0.6); C.banco([[x - X, z - Z - 0.6], [x + X, z - Z - 0.6]], 1.7, 0.6); C.piede(x, z, w, d)
   return C.chiudi(MISURE.minuterie, 1.6)
@@ -791,25 +958,21 @@ function partenza(C, D) {
   // davanti: il piazzale pulito, il torrente fra i sassi e il ponte con la ringhiera
   const zf = davanti + 11, lungo = D.w - 4, sassi = [[], []] // il torrente finisce dove finisce lo spiazzo, in due bocche di cemento: più lungo restava per aria
   C.add([-1, 1].map((l) => [scatola(0.7, 1.9, 5.4, 0.05), D.x + l * (lungo / 2 + 0.2), -0.2, zf]), C.cemento)
-  C.add([[new THREE.BoxGeometry(D.w + 14, 0.6, 7), D.x, 0.1, davanti + 3.8]], C.asfalto, false)
+  const bx = ponteValle(C, D, ax, zf, scatola)
   C.add([[new THREE.BoxGeometry(lungo, 0.6, 4.2), D.x, 0.19, zf]], C.acqua, false)
   for (let u = -lungo / 2, k = 0; u < lungo / 2; u += 1.15, k++) for (const l of [-1, 1]) {
+    if (Math.abs(D.x + u - bx) < 3.6) continue // passaggio sgombro fra le spalle
     const r = 0.42 + 0.44 * Math.abs(Math.sin(k * 7.3 + l)), g = new THREE.DodecahedronGeometry(r, 0), p = g.attributes.position
     for (let i = 0; i < p.count; i++) { const a = p.getX(i), b = p.getY(i), c = p.getZ(i), m = 1 + 0.3 * (caso(Math.round(a * 97) + Math.round(b * 89) * 3 + Math.round(c * 83) * 7 + k) - 0.5); p.setXYZ(i, a * m * 1.25, b * m * 0.8, c * m) } g.computeVertexNormals()
     const q = [D.x + u, 0.36 + r * 0.25, zf + l * (2.3 + 0.35 * Math.sin(k * 3.1))]; sassi[0].push([g, ...q, 0, k, 0]); if ((k + l) % 4) sassi[1].push([new THREE.SphereGeometry(r, 7, 3, 0, 2 * PI, 0, PI / 2).scale(1.12, 0.5, 0.92), q[0], q[1] + r * 0.46, q[2], 0, k, 0.1 * Math.sin(k * 5)])
   }
   C.add(sassi[0], C.sasso); C.add(sassi[1], C.neve)
-  const bx = x - w * 0.3, ringhiera = []
-  C.add([[scatola(4.6, 0.3, 6.4, 0.05), bx, 0.5, zf]], C.cemento)
-  for (const l of [-1, 1]) { for (let v = -3; v <= 3; v += 1) ringhiera.push([scatola(0.07, 1.05, 0.07), bx + l * 2.2, 1.15, zf + v]); ringhiera.push([scatola(0.1, 0.09, 6.4), bx + l * 2.2, 1.7, zf]) }
-  C.add(ringhiera, C.grigio)
   C.scritta('Ratschings-Jaufen', 'Cabinovia · Scuola sci · Biglietti', 10.5, x + w * 0.22, 3.86, davanti + 3.34, 0)
   C.scritta('Ski School · Ratschings Racines', 'Scuola sci e snowboard', 8, px, 5.6, zc - pd / 2 - 0.12, PI)
   // il totem col nome all'ingresso del piazzale
-  const tx0 = bx + 6
+  const tx0 = x - w * 0.3 + 6 // resta all’ingresso originario del piazzale
   C.add([[scatola(0.5, 6.2, 0.5, 0.05), tx0, 3.1, davanti + 7]], C.grigio); C.add([[scatola(3.6, 2.1, 0.3, 0.12), tx0, 6.4, davanti + 7]], intonaco)
   for (const l of [-1, 1]) C.scritta('Racines-Giovo', 'Ratschings · 1.300 – 2.150 m', 3.4, tx0, 6.4, davanti + 7 + l * 0.17, l > 0 ? 0 : PI)
-  C.add([[scatola(D.w + 0.1, 0.6, d + 0.1), D.x, 0.2, z]], C.cemento)
   C.piede(D.x, z, D.w, d); return C.chiudi(MISURE.minuterie * 1.8, 1.5)
 }
 

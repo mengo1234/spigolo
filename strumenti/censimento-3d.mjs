@@ -358,6 +358,25 @@ collega('volti/viso','src/pettine.js','src/capelli.js')
 collega('massi/masso','src/natura-massi.js')
 for (const albero of ['abete','larice','cembro','alberello']) collega('bosco/'+albero,'src/natura-rami.js')
 
+const fontiRifugio = {
+  Kalcheralm: ['malghe-intagli'],
+  Saxnerhütte: ['malghe-veranda'],
+  Waldhütte: ['wald-testata','malghe-intagli'],
+  'Midls Kostn': ['malghe-portico'],
+  'Wasserfaller Alm': ['malghe-intagli'],
+  Edelweisshütte: ['malghe-belvedere','insegna-edelweiss'],
+  'Panorama-Hütte': ['panorama-passo'],
+  Enzianhütte: ['costa-enzian','malghe-intagli'],
+  'Bergrestaurant Rinneralm': ['rinneralm-facciata','summit-insegna','segno-racines'],
+  'Pizzeria zum Sepp': ['malghe-ospiti'],
+  'Tenne Lodges': ['tenne-logge']
+}
+for (const [nome, moduli] of Object.entries(fontiRifugio))
+  collega('rifugio/' + nome, ...moduli.map(m => 'src/' + m + '.js'))
+collega('stazione valle/Racines-Giovo','src/ponte-valle.js','src/biglietteria.js')
+collega('stazione monte/Racines-Giovo','src/segno-racines.js')
+for (const n of ['Malga Calice','Rinneralm','Enzian']) collega('stazione valle/' + n,'src/facciate-impianti.js')
+
 // Una risorsa pubblica ha una riga di riferimento anche quando vive in un
 // contenitore condiviso. I blocchi per materiale e i livelli interni allo stesso
 // modello non sono personaggi o versioni ulteriori.

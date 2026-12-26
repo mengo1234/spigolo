@@ -13,6 +13,7 @@ import { ADESSO } from './edifici-livelli.js'
 import { Quartiere } from './quartiere.js'
 import { materiali } from './edile.js'
 import { strade, materialiStrade, Tela, granito } from './strade.js'
+import { costaEnzian } from './costa-enzian.js'
 
 /** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome. */
 const POSTI = {
@@ -192,6 +193,7 @@ export function livella(mondo) {
   }
   mondo.celleStrada = celle
   spianaCase(mondo, meglio); sterra(mondo); piazze(mondo); dietro(mondo)
+  mondo.costaEnzian = costaEnzian(mondo)
 }
 
 
