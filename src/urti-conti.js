@@ -42,6 +42,8 @@ export const SCHEDE = {
   motoslitta: { massa: 260, soglie: [1, 4, 30000], materia: 'metallo', pezzi: { coccio: 5 }, libero: true, perde: 1800 },
   lancia: { massa: 420, soglie: [150, Infinity, Infinity], materia: 'metallo', pezzi: {} },
   ventola: { massa: 780, soglie: [150, Infinity, Infinity], materia: 'metallo', pezzi: {} },
+  lanciaNuova: { massa: 440, soglie: [150, Infinity, Infinity], materia: 'metallo', pezzi: {} },
+  ventolaNuova: { massa: 820, soglie: [150, Infinity, Infinity], materia: 'metallo', pezzi: {} },
   arco: { massa: 400, soglie: [1, Infinity, Infinity], materia: 'gomma', pezzi: {} },
 }
 /** Quanto si è larghi quando si va contro qualcosa: spalle, braccia e un po' di manica, perché beccare un palo deve venire facile. Entro il cuore il colpo è pieno. */

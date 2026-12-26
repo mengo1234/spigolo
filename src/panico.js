@@ -4,11 +4,15 @@ import * as THREE from 'three'
 import { protetto } from './armi.js'
 import { corpoDi, mosseSpavento, mosseSpaventoTavola, P, preparaFigure, QUANTE } from './figure-azione.js'
 import { dice } from './gente-pista.js'
+import { parlata } from './parlata.js'
 import { limita } from './corpo.js'
 import { officina as O } from './folla.js'
 
 const caso = (a, b) => a + Math.random() * (b - a), uno = (l) => l[Math.random() * l.length | 0], liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
-const GRIDA = ['Aiuto!', 'Ha un fucile!', 'Scappate!', 'Oddio!', 'Via, via!', 'Sparano!'], FILMA = ['Ma stai vedendo?!', 'Lo sto filmando!', 'Non ci credo…'], CHIAMA = ['Pronto? Carabinieri?', 'Venite subito!', 'C’è uno che spara!'], MALE = ['Ahi! La gamba!', 'Mi ha preso!', 'Ahia…', 'Un medico!'], RESA = ['Non sparare!', 'Ti prego, no!']
+// Uno solo urla, gli altri scappano e basta (parlata.urlo). E ognuno dice quello che è successo davvero.
+const GRIDA = { sparo: ['Sparano!', 'Via, via!', 'State giù!', 'Andiamo via di qui!'], botto: ['È scoppiato qualcosa!', 'Via, via!', 'State lontani!'] }, FILMA = ['Lo sto riprendendo.', 'Guarda lì. Guarda.'], RESA = ['Non sparare.', 'Ok, ok. Sto giù.', 'Non ho fatto niente.']
+const CHIAMA = { sparo: ['Carabinieri? Qui in pista sparano.', 'C’è qualcuno che spara. Sì, adesso.'], botto: ['È scoppiato qualcosa in pista. Venite.', 'Sì, un’esplosione. Ci sono persone vicino.'] }
+const MALE = { gamba: ['La gamba. Non la muovo.', 'Mi ha preso la gamba.'], braccio: ['Il braccio… chiamate qualcuno.', 'Mi ha preso il braccio.'], sparo: ['Mi hanno sparato…', 'Aiuto. Chiamate i soccorsi.'], scontro: ['Ahia, il ginocchio.', 'Aspetta, non riesco ad alzarmi.', 'La spalla. Fa male.'], botto: ['Non sento più niente…', 'Aiuto. Chiamate i soccorsi.'] }
 /** Dove una caduta va a finire: tre fotogrammi e quanto durano. */
 const CADUTE = { indietro: [P.indietro, P.voloI, P.supino, P.supinoB], avanti: [P.avanti, P.voloA, P.prono, P.pronoB], fianco: [P.cede, P.fianco, P.fianco, P.fiancoB] }, TEMPI = [0.09, 0.34, 0.62]
 
@@ -40,7 +44,7 @@ export class Panico {
 
   /** Uno sparo o un botto: chi lo sente, dopo un attimo, reagisce. */
   sparo({ x, z, botto, tipo }) {
-    if (tipo === 'botti') return this.guardaBotti(x, z); const r = tipo === 'granataNeve' ? 22 : botto ? 150 : 105; if (tipo !== 'granataNeve') this.livello = Math.min(1, this.livello + (botto ? 0.7 : 0.4)); this.da = [x, z]; this.ultimo = this.t
+    if (tipo === 'botti') return this.guardaBotti(x, z); const r = tipo === 'granataNeve' ? 22 : botto ? 150 : 105; if (tipo !== 'granataNeve') this.livello = Math.min(1, this.livello + (botto ? 0.7 : 0.4)); this.da = [x, z]; this.ultimo = this.t; this.perche = botto ? 'botto' : 'sparo'
     for (const n of this.gente.lista) if (n.vivo) { const l = Math.hypot(n.x - x, n.z - z); if (l < r || protetto(n)) this.attesi.push({ n, t: this.t + l / 340 + caso(0.08, 0.5), l }) }
   }
   guardaBotti(x, z) { this.da = [x, z]; for (const n of this.gente.lista) if (n.vivo && !protetto(n) && !n.azione && n.stato === 'fermo' && Math.hypot(n.x - x, n.z - z) < 60) this.comincia(n, Math.random() < 0.6 ? 'filma' : 'urla', { festa: true }) }
@@ -59,7 +63,13 @@ export class Panico {
     if (nuova) { G.vestiForma(n, 'paura'); a.w.fill(0); a.w[fermo ? P.fermo : P.sci] = 1 } n.giu = 0; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0)
     if (['urla', 'accuccia', 'maniSu', 'filma', 'telefona'].includes(fa) || (fa === 'fugge' && a.stile === 1)) this.lascia(n) // i bastoni cadono
     if (fa === 'filma' || fa === 'telefona') this.telefono(n, fa); else if (n.tel) n.tel.visible = false
-    if (Math.random() < 0.55 || fa === 'urla') dice(n, uno(altro.scontro ? ['Ehi!', 'Attento!', 'Ma guarda dove vai!', 'Ooh!'] : altro.festa ? ['Che spettacolo!', 'Uooo!', 'Bellissimo!'] : fa === 'filma' ? FILMA : fa === 'telefona' ? CHIAMA : fa === 'maniSu' ? RESA : GRIDA), 2.4, 2.35)
+    const che = this.perche ?? 'sparo'
+    if (altro.scontro) dice(n, uno(['Ehi!', 'Ma guarda dove vai!', 'Oh, piano!']), 2, 2.35, 3, 'gli sei finito addosso')
+    else if (altro.festa) { if (Math.random() < 0.3) dice(n, uno(['Guarda che belli.', 'Belli, i fuochi.', 'Ne parte un altro.']), 2.4, 2.35, 1, 'i fuochi d’artificio') }
+    else if (fa === 'telefona') dice(n, uno(CHIAMA[che]), 3, 2.35, 2, che + ', chiama i carabinieri')
+    else if (fa === 'filma') { if (Math.random() < 0.4) dice(n, uno(FILMA), 2.4, 2.35, 1, che + ', riprende da lontano') }
+    else if (fa === 'maniSu') { if (this.dist(n) < 25) dice(n, uno(RESA), 2.4, 2.35, 3, 'hai un’arma in mano davanti a lui') }
+    else if (fa !== 'cade' && parlata.urlo()) dice(n, uno(GRIDA[che]), 2.2, 2.35, 3, che + ' vicino')
     if (fa === 'urla' || Math.random() < 0.3) this.suoni.urlo(this.dist(n), this.pan(n), corpoDi(n.taglia ?? this.gente.F.corpoPista(n.i))?.donna ? caso(0.6, 1) : caso(0, 0.4))
     return a
   }
@@ -87,7 +97,7 @@ export class Panico {
     Object.assign(a, { terra: true, come, male, x: n.x, z: n.z, vx: Math.sin(n.yaw) * v0 * 0.92 + e.vx, vz: Math.cos(n.yaw) * v0 * 0.92 + e.vz, vy: e.vy ?? 0, h: 0, yaw0: n.yaw, giro: (Math.random() < 0.5 ? -1 : 1) * (0.5 + v0 * 0.22 + (e.come === 'botto' ? 3 : 0)) * caso(0.6, 1.2), mira: come === 'fianco' ? 0 : verso(n.yaw + (come === 'indietro' ? Math.PI : 0), Math.atan2(e.vx, e.vz)), lato: come === 'fianco' ? (gamba ? (Math.random() < 0.5 ? 1 : -1) : ang > 0 ? 1 : -1) : 1, rotoli: v0 + l > 8.5 ? 1 + (v0 > 12) : 0, sangue: e.come === 'sparo' || (e.come === 'botto' && e.k > 0.45) })
     n.corpo.scale.x = a.lato; this.colpiti++
     if (F) { a.fer = F.f; a.parte = parte }
-    if (male) { setTimeout(() => n.azione === a && dice(n, uno(MALE), 2.6, 1.3), 700); this.suoni.urlo(this.dist(n), this.pan(n)) } else if (e.come === 'palla') dice(n, uno(['Ehi! Ma che…', 'Brrr!', 'Sono tutto bianco!', 'Me la paghi!']), 2.6, 1.6)
+    if (male) { setTimeout(() => n.azione === a && dice(n, uno((e.come === 'sparo' && MALE[parte]) || MALE[e.come] || MALE.scontro), 2.6, 1.3, 3, 'ferito: ' + (e.come ?? 'caduta')), 700); this.suoni.urlo(this.dist(n), this.pan(n)) } else if (e.come === 'palla') dice(n, uno(['Ehi. Ma sei serio?', 'Mi è finita nel collo.', 'Un’altra e vengo lì.', 'Non fa ridere.']), 2.6, 1.6, 3, 'una palla di neve addosso')
     return true
   }
 

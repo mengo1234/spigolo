@@ -58,6 +58,8 @@ const nomi = await p.evaluate(async () => {
   const bx = R.box[0], tb = R.box[1]; if (bx) T.box = { x: bx.x, z: bx.z, su: 0.3, da: [-bx.tx + bx.tz * 0.5, -bx.tz - bx.tx * 0.5], corto: 6, alto: 1.8 }; if (tb) T.tubo = { x: tb.x, z: tb.z, su: 0.3, da: [-tb.tx + tb.tz * 0.5, -tb.tz - tb.tx * 0.5], corto: 6, alto: 1.8 }
   const ins = R.parco[0]; T.snowpark = { x: ins.x - ins.tx * 16, z: ins.z - ins.tz * 16, su: 2.6, da: [-ins.tx, -ins.tz], corto: 9 }
   const s0 = R.stelle.find((s) => s.o.visible); if (s0) T.stella = { x: s0.x, z: s0.z, su: 1.1, da: [-s0.tx, -s0.tz] }
+  for (const [k, g] of M.gatti.entries()) { T['gatto' + k] = { x: g[0], z: g[1], su: 1.4, da: [0.8, 0.6], corto: 9, alto: 2.5 }; T['gatto_scia' + k] = { x: g[0], z: g[1], su: 0.6, da: [-0.9, 0.4], corto: 17, alto: 7 } }
+  for (const n of ['sportiva0', 'montagna0', 'sportiva1', 'montagna1', 'motoslitta']) { const q = X.pista?.posti?.[n]?.[0]; if (q) { T[n] = { x: q.x, z: q.z, da: q.da, su: 0.6, corto: 3.6, alto: 1.3 }; T[n + '_scia'] = { x: q.x, z: q.z, da: [-q.da[0], -q.da[1]], su: 0.3, corto: 7, alto: 3.4 } } }
   const gt = M.gatti[0]; T.gatto = { x: gt[0], z: gt[1], su: 1.3, da: [0.8, 0.6], corto: 5 }
   for (const [n, i] of [['lancia', 0], ['ventola', 1]]) { const c = M.cannoni[i].lista[1]; if (c) { T[n] = { x: c.x, z: c.z, su: i ? 2.2 : 1.8, da: [Math.sin(c.verso + 0.6), Math.cos(c.verso + 0.6)], corto: i ? 4.2 : 4 } } }
   for (const n of ['ventola', 'lancia', 'cartellone', 'bivio', 'bollo', 'avviso', 'porta']) { const q = T[n]; if (q) T[`${n}_terra`] = typeof q === 'function' ? () => ({ ...q(), su: 0.2 }) : { ...q, su: 0.2, corto: 2 } } // il piede, dove tocca la neve

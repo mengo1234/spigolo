@@ -285,3 +285,13 @@ Ho riunito il lavoro passato al PC, le nuove cadute di Claude e il giro di contr
 ### Entrata al banco e maniche
 
 A atleta: in `src/atleta.js` la lunghezza della manica è disponibile alla creazione della tuta. Il banco toglie i guanti anche se il primo materiale non è ancora stato disegnato. Nella prova senza disegno il valore si creava troppo tardi e l’ingresso al rifugio si interrompeva in `Atleta.manica`. In `prove/luce-stoffa.mjs` verifico prima la tuta con guanti, poi il passaggio a mani nude prima del primo disegno, il ritorno ai guanti e una seconda compilazione. Passano tutte le combinazioni di giocatore e maestro.
+
+### Raccordo con la consegna d50cec9
+
+A impianti: in `src/aperto.js`, `src/impianti.js` e `src/figuranti.js` ho riunito la gestione degli occupanti e delle code con i portasci e le pose di imbarco. In prova anche la cabina con due posti occupati, quella piena e quella riservata al giocatore.
+
+A persone: in `src/corpi-pista.js` e `src/gente-pista.js` ho tenuto il soccorso e gli stili in pista. Quando il soccorritore nasconde gli sci, il bacino deve seguire gli scarponi a terra. In `src/sciatore.js` restano sia lo sgancio sia le prese dei bastoni e degli sci.
+
+A tavola: in `src/tavola-posa.js` il rientro di Claude dopo il riaggancio convive con la presa in volo e l’inclinazione delle ginocchia. In `prove/orologio.js` il tempo fotografico fermo di `unPasso` convive con l’avanzamento regolare di `corri`. Verifica con `node prove/orologio-passi.mjs`.
+
+[Apri i confronti fotografici](codex-foto.md).

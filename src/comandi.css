@@ -72,3 +72,14 @@ body:not([data-leva=tocco]) #leve :is(.leva, .bottoni) { display: none }
 #pausaScelta { font-size: 28px; color: var(--notte); background: #fff; box-shadow: 0 4px 0 #b4c5de; border-radius: 20px } .leva #finisci { font-size: 26px; min-height: 44px }
 #legenda span { white-space: nowrap; justify-content: flex-start } #legenda .segno, #cuboBox .segno { flex: none; width: auto; white-space: nowrap; justify-self: center }
 #gIco[href="#i-fianco"] { fill: #fff }
+
+/* a piedi: pugno e neve a portata di pollice, la corsa accesa, e il pulsante degli attacchi quando serve (in-giro.js) */
+#leve .t-attacchi { display: none; right: calc(var(--b) * 2.02); bottom: calc(var(--b) * 1.24); background: linear-gradient(180deg, rgba(64, 170, 122, .95), rgba(24, 112, 74, .95)) }
+#leve.attacca .t-attacchi { display: grid }
+#leve.piedi:not(.miro) .t-spara { display: grid } #leve.piedi .t-spara { right: calc(var(--b) * .02); bottom: calc(var(--b) * 1.5) } #leve.piedi .t-usa { right: calc(var(--b) * 1.06); bottom: calc(var(--b) * 1.34) } #leve.piedi:not(.miro) .t-mira { right: calc(var(--b) * .1); bottom: calc(var(--b) * 2.6) }
+#leve.piedi .t-parla { bottom: calc(var(--b) * 2.3); right: calc(var(--b) * 1.1) } #leve.piedi .t-zaino { bottom: calc(var(--b) * 2.3) } #leve.corre .t-trick { background: linear-gradient(180deg, #ffb13b, #f0680a) } #leve.piedi .t-trick .dir { display: none } #leve.piedi .t-trick.giu { outline: none }
+#attacca { position: absolute; left: calc(18px + env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 3; display: flex; align-items: center; gap: 10px; padding: 8px 14px; overflow: hidden; pointer-events: none; color: #fff; --blocco: var(--b-notte) } #attacca[hidden], .inPausa #attacca, .cartina #attacca { display: none } #attacca .ico { width: 34px; height: 34px } #attacca.ladro .ico { color: #ffb13b }
+#attacca i { position: absolute; left: 0; bottom: 0; height: 5px; width: calc(var(--k, 0) * 100%); background: #ffb13b }
+#leve .t-attacchi { --blocco: var(--b-bosco) }
+@media (orientation: portrait) { #attacca { bottom: 34vh } #leve:not(.piedi) .t-attacchi { right: calc(var(--b) * .02); bottom: calc(var(--b) * 2.95) } }
+@media (orientation: landscape) { #leve.piedi:not(.miro) .t-mira { right: calc(var(--b) * 2.98); bottom: calc(var(--b) * 1.24) } #leve.piedi .t-parla { right: calc(var(--b) * 2.98); bottom: calc(var(--b) * 2.12) } #leve.piedi .t-zaino { right: calc(var(--b) * 2.62); bottom: calc(var(--b) * .12) } #leve:not(.piedi).attacca .t-parla { bottom: calc(var(--b) * 3.05) } }

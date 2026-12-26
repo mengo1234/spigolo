@@ -10,6 +10,8 @@ import { sogliaUrto } from './aiuto.js'
 import { attrito, frenando, leggiFreno, strisciata } from './frenata.js'
 import { passoTavola } from './tavola.js'
 import { NEUTRO, vibra } from './carattere.js'
+import { controllo, presaRimasta } from './controllo.js'
+import { sulleGobbe } from './gobbe-fisica.js'
 import { GALLA, frenoNeve, neveSotto, tenutaNeve } from './neve.js'
 
 const g = 9.81, RAD = Math.PI / 180
@@ -48,7 +50,7 @@ export class DiscesaLibera extends Discesa {
     const p = M.piste.vicina(this.x, this.z, this.dove), piano = 1 / Math.hypot(1, G)
     neveSotto(this, M, p, dt, C.galla ?? GALLA.sci) // src/neve.js
     // La sciancratura vorrebbe questa curva; la neve ne regge solo un po': oltre, gli sci scappano di lato e raschiano.
-    const vuole = presa * tiene * this.v / raggio * (1 - 0.22 * this.fresca), regge = tenutaNeve(this, e, piano) * (1 - vibra(C, this.v)) / Math.max(3, this.v)
+    const vuole = presa * tiene * this.v / raggio * (1 - 0.22 * this.fresca), regge = tenutaNeve(this, e, piano) * (1 - vibra(C, this.v)) * presaRimasta(this) / Math.max(3, this.v)
     if (!this.aria && vuole > regge) this.sbando = Math.max(this.sbando, Math.min(0.85, (1 - regge / vuole) * 1.6))
     this.giro = lato * Math.min(vuole, regge) * (this.aria ? 0.15 : 1)
     this.rotta += this.giro * dt
@@ -89,7 +91,7 @@ export class DiscesaLibera extends Discesa {
     }
     M.barriere?.ferma(this, x0, z0, dt, massima) // reti, guardrail, staccionate: src/barriere.js
     this.s = -this.z; this.max = Math.max(this.max, this.v); this.ripido = Math.max(0, Math.atan(G) / RAD)
-    this.verticale(dt, piega)
+    M.gobbe?.sotto(this, dt); sulleGobbe(this, piega, dt); controllo(this, piega, dt, cadi); this.verticale(dt, piega)
     this.piega = Math.atan(this.v * Math.abs(this.giro) / g) / RAD * lato
   }
 }
@@ -110,23 +112,25 @@ export class Giro {
   /** Dove si comincia scegliendo un impianto dalla cartina: alla fine della sua via d'uscita, già sulla pista. */
   uscita(imp) { const V = uscita(imp), { x, z, rot } = V.a(V.L); return [x, z, rot] }
 
-  sali(imp) { this.stacco = null; this.salita = imbarca(imp); return 'sali' }
+  sali(imp) { this.mezzo?.molla(); this.stacco = null; this.d.piedi?.via(); this.salita = imbarca(imp); return 'sali' }
 
   /** Via gli sci (1) o di nuovo ai piedi (-1), poi `fine`: src/stacco.js. */
-  staccati(verso, fine) { if (this.stacco || this.d.caduta || this.d.aria) return false; this.d.trick = null; this.d.uovo = 0; this.stacco = new Stacco(verso, fine); return true }
+  staccati(verso, fine) { if (this.d.piedi) { this.d.piedi.dentro = true; fine?.(); return true } if (this.stacco || this.d.caduta || this.d.aria) return false; this.d.trick = null; this.d.uovo = 0; this.stacco = new Stacco(verso, fine); return true }
 
-  parti(imp) { this.salita = this.stacco = null; this.d.metti(...this.uscita(imp)); this.riposo = 2; this.arrivato = imp }
+  parti(imp) { this.mezzo?.molla(); this.d.piedi?.via(); this.salita = this.stacco = null; this.d.metti(...this.uscita(imp)); this.riposo = 2; this.arrivato = imp }
 
   /** Dalla cartina: dritto a un punto, per esempio la partenza di una gara. */
-  vai(x, z, rotta) { this.salita = this.stacco = null; this.d.metti(x, z, rotta); this.d.caduta = null; this.riposo = 2 }
+  vai(x, z, rotta) { this.mezzo?.molla(); this.d.piedi?.via(); this.salita = this.stacco = null; this.d.metti(x, z, rotta); this.d.caduta = null; this.riposo = 2 }
 
   passo(m, dt) {
+    if (this.mezzo) { this.mezzo.passo(dt, m); return null } // alla guida: src/guidare.js
     const S = this.salita
     if (S) {
       if (avanza(S, dt, this.d, this.M)) { this.salita = null; this.d.via = S.via; S.via.qui = 0; this.riposo = 2; this.arrivato = S.imp; return 'cima' } // src/salita.js: ci porta già in movimento sulla neve
       return null
     }
     const K = this.stacco; if (K) { this.d.immune = Math.max(this.d.immune ?? 0, 0.6); if (!K.passo(dt, this.d)) return null; this.stacco = null; return K.fine?.() ?? null }
+    if (this.d.piedi) return this.d.piedi.passo(m, dt) // src/a-piedi.js
     this.d.passo(m, dt); this.riposo -= dt
     if (this.riposo < 0 && !this.d.aria) for (const imp of this.M.impianti) if (Math.hypot(this.d.x - imp.valle[0], this.d.z - imp.valle[1]) < 13) { if (imp.tipo === 'cabinovia' && this.staccati(1, () => this.sali(imp))) return null; return this.sali(imp) } // in cabina gli sci si portano in mano
     return null
@@ -178,7 +182,7 @@ export class Mappa {
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9
     for (const q of [...M.piste.flatMap((p) => p.p), ...this.M.impianti.flatMap((i) => [i.valle, i.monte]), [x, z]]) { const [a, b] = this.P(q); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b) }
     const s = Math.min(W / (x1 - x0 + 70), H / (y1 - y0 + 110)), ox = (x0 + x1) / 2 - W / 2 / s, oy = (y0 + y1) / 2 - H / 2 / s
-    const schermo = (q) => { const [a, b] = this.P(q); return [(a - ox) * s, (b - oy) * s] }
+    const schermo = this.schermo = (q) => { const [a, b] = this.P(q); return [(a - ox) * s, (b - oy) * s] }
     c.fillStyle = '#d3dae4'; c.fillRect(0, 0, W, H)
     c.setTransform(s, 0, 0, s, -ox * s, -oy * s); c.drawImage(this.suolo, 0, 0); this.tracciati(c, k * 0.9 / s); c.setTransform(1, 0, 0, 1, 0, 0)
     const alto = Math.round(Math.max(15, Math.min(24, W / k / 25)) * k)
