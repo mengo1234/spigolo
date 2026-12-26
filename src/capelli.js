@@ -99,8 +99,8 @@ export const TAGLI = {
   /** Corto da uomo: pieno sopra, sfumato ai lati. */
   corti(N, liv, c, seme, testa) {
     const s = lato(seme), stile = seme % 3, stem = seme % 5 === 0 ? .5 : .12
-    semina(N, liv, c, sopraLinea(stem, .003), (p, i, a, b) => { const su = S(1.728, 1.768, p[1]), av = S(.0, .085, p[2]), on = onda(p[0], p[1], p[2] + seme), f = mis(.019, stile === 2 ? .050 : .040, su) * (.75 + .5 * a), h = mis(.0026, .011 + .008 * av * (stile !== 1 ? 1 : .4), su) * (.55 + .8 * b)
-      return { libera: 2, lungo: f, largo: mis(.0058, .0056, su), alza: (t) => h * Math.pow(t, .55) * (1 - .22 * t), corrente: (q) => { const g = S(1.735, 1.77, q[1]); return stile === 0 ? [s * (.75 + .35 * on) * g, -.35 - 1.1 * (1 - g), (.35 + .4 * av) * g - .25 * (1 - g) + .3 * on] : stile === 1 ? [q[0] * 4 + .3 * on, -1.2 + g, 1.1 * g - .2 + .25 * on] : [s * .35 * g + .45 * on * g, -.2 - 1.1 * (1 - g) + .7 * g * av, (-.95 * g) - .3 * (1 - g)] }, molle: su > .5 ? 2 : 0, storta: .9 } }, seme)
+    semina(N, liv, c, sopraLinea(stem, .003), (p, i, a, b) => { const su = S(1.728, 1.768, p[1]), av = S(.0, .085, p[2]), on = onda(p[0], p[1], p[2] + seme), f = mis(.023, stile === 2 ? .050 : .040, su) * (.75 + .5 * a), h = mis(.0026, .011 + .008 * av * (stile !== 1 ? 1 : .4), su) * (.55 + .8 * b)
+      return { libera: 2, lungo: f, largo: mis(.0040, .0056, su), alza: (t) => h * Math.pow(t, .55) * (1 - .22 * t), corrente: (q) => { const g = S(1.735, 1.77, q[1]); return stile === 0 ? [s * (.75 + .35 * on) * g, -.35 - 1.1 * (1 - g), (.35 + .4 * av) * g - .25 * (1 - g) + .3 * on] : stile === 1 ? [q[0] * 4 + .3 * on, -1.2 + g, 1.1 * g - .2 + .25 * on] : [s * .35 * g + .45 * on * g, -.2 - 1.1 * (1 - g) + .7 * g * av, (-.95 * g) - .3 * (1 - g)] }, molle: su > .5 ? 2 : 0, storta: .9 } }, seme, false, liv ? 1 : 1.35)
     orlo(N, liv, c, stem, (q, t, n, i) => q[2] > .05 && q[1] > 1.735 ? [s * .8 * (stile === 1 ? .1 : 1), .55 * (stile !== 1 ? 1 : -.2), stile === 2 ? -.8 : .25] : [0, -1, -.45], .016, seme); nuca(N, liv, testa, false, seme)
   },
   /** Ciuffo lungo pettinato all'indietro, lati rasati. */
@@ -170,6 +170,38 @@ function treccia(N, liv, via, R, seme) {
   for (let q = 0; q < 3; q++) for (let f = 0; f < fili; f++) { const pt = [], no = [], fa = (f / fili) * 2 * PI + q; for (let k = 0; k < g; k++) { const t = k / (g - 1), a = curva(via, t), b = curva(via, Math.min(1, t + .02)), d = uni([b[0] - a[0], b[1] - a[1] - 1e-5, b[2] - a[2]]), n = uni([a[0] * .4, 0, a[2] + .12]), s = uni(cro(d, n)), fuori = cro(s, d), ph = t * giri * 2 * PI + q * 2 * PI / 3, m = R * mis(1, .55, t), x = Math.sin(ph) * m * .82, z = Math.sin(ph * 2) * m * .42, c = m * .46, u = [0, 1, 2].map((j) => s[j] * Math.cos(fa + ph * .5) + fuori[j] * Math.sin(fa + ph * .5)); pt.push([0, 1, 2].map((j) => a[j] + s[j] * x + fuori[j] * (z + m * .5) + u[j] * c)); no.push(uni(u)) } N.ciocca(pt, no, () => .0050 * lar, { tinta: f % 3 === 1 ? 3 : f % 3 === 2 ? 2 : 0, seme: (q * 9 + f * 3) % 32, molle: 5, ossa: COLLOTESTA, tonda: .7 }) }
   const e = curva(via, .995), p = curva(via, .93); elastico(N, liv, e, uni([e[0] - p[0], e[1] - p[1], e[2] - p[2]]), R * .55); const n = [22, 10, 3, 1][liv]; for (let i = 0; i < n; i++) { const a = i * 2.4, r = .006 * Math.sqrt((i + .5) / n); N.ciocca([0, .5, 1].map((t) => [e[0] + Math.cos(a) * r * (1 + 1.2 * Math.sin(t * PI)), e[1] - .045 * t, e[2] + Math.sin(a) * r * (1 + 1.2 * Math.sin(t * PI)) - .004 * t]), [0, 1, 2].map(() => uni([Math.cos(a), .1, Math.sin(a)])), (t) => .0032 * lar * (1 - .6 * t), { seme: i % 32, molle: 5, ossa: COLLOTESTA }) }
 }
+// ───────── Barbe e baffi: peli piantati sulla pelle vera, legati alla mascella (seguono la bocca che parla)
+const MENTO = { tu: 1.553, maestro: 1.562 }
+/** Dove cresce la barba: sotto la linea delle guance, fuori dalle labbra, fin sotto il mento. 0…1. alta: quanto sale sulle guance. */
+function doveBarba(testa, alta = 0, orecchie = true) { const m = MENTO[testa]; return (p, n) => { const x = Math.abs(p[0]), y = p[1], z = p[2]; if (z < (y > 1.63 ? .012 : .0) || y < m - .030 || x > .086) return 0
+  const linea = x < .027 ? 1.5985 : x < .046 ? mis(1.5985, 1.622 + alta, S(.027, .046, x)) : mis(1.622 + alta, orecchie ? 1.672 : 1.640, S(.046, .072, x)), fossa = x > .008 && x < .024 && y > 1.591 ? .55 : 1 // la mosca sotto il labbro, più rado ai lati
+  return S(linea + .002, linea - .006, y) * fossa * S(-.004, .016, z) * S(m - .030, m - .018, y) } }
+/** I baffi: fra il naso e il labbro, più bassi verso gli angoli. giu: quanto scendono oltre la bocca. */
+const doveBaffi = (giu = 0) => Object.assign((p, n) => { const x = Math.abs(p[0]), y = p[1]; if (p[2] < .09 || x > .038) return 0; const alto = 1.6345 - .010 * S(.012, .036, x), basso = 1.6200 - .004 * S(.018, .036, x) - giu * S(.026, .034, x); return y < alto && y > basso ? (x < .0022 ? .35 : 1) : 0 }, { baffi: true })
+const versoBarba = (p, n, i) => { const x = p[0], k = S(.02, .06, Math.abs(x)); return [x * -1.2 * (1 - k) + .30 * (caso(i, 3) - .5) + .28 * onda(p[0] * 3, p[1] * 2, i % 7), -1, mis(.35, -.35 + .5 * S(1.60, 1.66, p[1]), k)] }
+const TANTI = [1, .08, .018], LARGHI = [1, 3.8, 9]
+function barba(N, liv, testa, seme, dove, { quanti, lungo, largo = .0017, alza, molle = 0, curva = 0, passi = 5, storta = .7, verso = versoBarba, punta = .72 }) {
+  if (liv > 2 || liv === 2 && typeof lungo !== 'function' || liv === 2 && dove.baffi) return // da lontano basta quella dipinta sulla pelle
+  const n = Math.max(6, Math.round(quanti * TANTI[liv])); peli(N, sullaPelle(testa, n, dove, seme), { lungo: liv > 1 && typeof lungo === 'number' ? lungo * 1.2 : lungo, largo: largo * LARGHI[liv], passi: Math.max(2, Math.min(passi, [9, 4, 2, 2][liv])), alza, base: .0003, molle, curva, storta: liv < 2 ? storta : 0, verso, punta })
+}
+const baffi = (N, liv, testa, seme, { lungo = .013, quanti = 420, giu = 0, su = 0, folti = .0035, largo = .0013 } = {}) => barba(N, liv, testa, seme + 3, doveBaffi(giu), { quanti, largo, lungo: (p) => lungo * mis(.72, 1.15, S(.004, .026, Math.abs(p[0]))), alza: folti, passi: su ? 7 : 5, storta: .35, curva: -su, punta: .8, verso: (p, n, i) => { const s = Math.sign(p[0]) || 1, x = Math.abs(p[0]); return [s * mis(.55, 1, S(0, .02, x)) + .2 * (caso(i, 3) - .5), -mis(1, .55, S(.004, .03, x)) + su * .25, -.1] } })
+Object.assign(TAGLI, {
+  /** Ricrescita di qualche giorno: peletti cortissimi, il grosso lo fa la pelle dipinta. */
+  ricrescita(N, liv, c, seme, testa) { if (liv > 1) return; barba(N, liv, testa, seme, doveBarba(testa), { quanti: 1500, lungo: .0036, largo: .00034, alza: .0012, passi: 2 }); barba(N, liv, testa, seme, doveBaffi(), { quanti: 260, lungo: .0036, largo: .00034, alza: .0012, passi: 2 }) },
+  /** Corta e curata. */
+  barbacorta(N, liv, c, seme, testa) { barba(N, liv, testa, seme, doveBarba(testa), { quanti: 2300, lungo: .0088, largo: .0010, alza: .0030, passi: 4 }); baffi(N, liv, testa, seme, { lungo: .0095, folti: .0024, largo: .0009 }) },
+  /** Piena: due o tre centimetri, più lunga sul mento. */
+  barbapiena(N, liv, c, seme, testa) { barba(N, liv, testa, seme, doveBarba(testa, .004), { quanti: 2700, lungo: (p) => mis(.026, .011, S(1.575, 1.65, p[1])), largo: .0014, alza: (p) => mis(.0100, .0034, S(1.575, 1.65, p[1])), molle: 2, passi: 4 }); baffi(N, liv, testa, seme, { lungo: .014, folti: .0042, giu: .006 }) },
+  /** Da montanaro: scende sul petto e si muove col vento. */
+  barbalunga(N, liv, c, seme, testa) { const m = MENTO[testa]; barba(N, liv, testa, seme, doveBarba(testa, .006), { quanti: 2000, lungo: (p) => p[1] > m - .012 && p[2] < .05 || p[1] > 1.625 ? .017 : mis(.082, .026, S(m + .006, 1.63, p[1])) * mis(.62, 1, S(.05, .012, Math.abs(p[0]))), largo: .0024, alza: (p) => mis(.020, .005, S(m, 1.64, p[1])), molle: 6, curva: .8, passi: 8, storta: .9 }); baffi(N, liv, testa, seme, { lungo: .021, folti: .006, giu: .008, largo: .0016 }) },
+  /** Pizzetto coi baffi: mento e giro della bocca. */
+  pizzetto(N, liv, c, seme, testa) { const d = doveBarba(testa); barba(N, liv, testa, seme, (p, n) => (Math.abs(p[0]) < .031 && p[2] > .05 ? d(p, n) * S(.031, .025, Math.abs(p[0])) : 0), { quanti: 900, lungo: (p) => mis(.026, .010, S(1.565, 1.60, p[1])), largo: .0013, alza: .0050, molle: 2, passi: 5 }); baffi(N, liv, testa, seme, { lungo: .012, folti: .003, giu: .012 }) },
+  /** Baffoni a manubrio, con le punte in su. */
+  baffoni(N, liv, c, seme, testa) { baffi(N, liv, testa, seme, { lungo: .030, quanti: 620, folti: .0065, largo: .0016, su: .9 }) },
+  /** Baffi semplici, folti. */
+  soli_baffi(N, liv, c, seme, testa) { baffi(N, liv, testa, seme, { lungo: .014, quanti: 560, folti: .0045, largo: .0013 }) },
+})
+export const BARBE = ['ricrescita', 'barbacorta', 'barbapiena', 'barbalunga', 'pizzetto', 'baffoni', 'soli_baffi']
 /** Le chiome che scendono sotto l'orecchio o sporgono dietro: non stanno dentro un casco. */
 export const GRANDI = ['ricci', 'lunghi', 'coda', 'raccolti', 'trecce', 'caschetto'], CHIOME = [...GRANDI, 'corti', 'ciuffo', 'corona']
 const FATTI = new Map()

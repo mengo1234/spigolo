@@ -1,11 +1,18 @@
 // Il guardaroba: da un tipo e da un seme nasce una persona, sempre la stessa. Nessun marchio: solo tinte e disegni.
 import { POSTO as P, DISEGNO as D, tingi, numeri } from './persone-corpo.js'
-import { CHIOME, GRANDI } from './capelli.js'
+import { BARBE, CHIOME, GRANDI } from './capelli.js'
 export function dado(seme) { let a = seme * 2654435761 >>> 0; const r = () => { a = a + 0x6d2b79f5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }; r.fra = (x, y) => x + (y - x) * r(); r.uno = (l) => l[Math.min(l.length - 1, r() * l.length | 0)]; r.si = (p) => r() < p; return r }
 const PELLI = [0xc9a08c, 0xbf9079, 0xb98a72, 0xc49a86, 0xb07f64, 0xa9775a, 0x8a5d42, 0x6b4531, 0xc7a797], CAPELLI = [0x2a1a10, 0x3d2616, 0x573820, 0x7a5430, 0xa67c48, 0xc9a468, 0x15100c, 0x6e3318, 0x8f8a84], IRIDI = [0x5a7f9a, 0x4b6b52, 0x5b3d22, 0x7a5a34, 0x3a2616, 0x6f8c8e]
 const VIVI = [0x96201d, 0xb65a1e, 0xc4952a, 0x2f5a3a, 0x2a5688, 0x1d2f50, 0x4a2c52, 0x235f68, 0x93385a, 0x7c8a3a, 0x7e1f28, 0x34506e], SCURI = [0x15181d, 0x23272e, 0x2c3340, 0x3a3530, 0x1c2b26, 0x40242a], CHIARI = [0xe4e2da, 0xcfd3d6, 0xd8cbb2, 0xb9c4cc], NEON = [0xff2f92, 0x16d6c2, 0xf5e019, 0x7a35ff, 0xff6a1a, 0x23c2ff], LANA = [0x7c1f22, 0x1f3454, 0x3b4a35, 0x8c7a62, 0xd9d2c2, 0x4a4a4e, 0x935c2c, 0x275a5e]
 /** Berretti e fasce di maglia: modello di src/berretti.js e colori (base, secondo, terzo, seme). */
 export const LANE = {
+  tirolese0: ['tirolese', '#2c4030', '#8c1d1a', '#d9b45a', 1],
+  tirolese1: ['tirolese', '#3b3f3c', '#14161a', '#c9ced2', 2],
+  tirolese2: ['tirolese', '#4a3b2a', '#2f6b3c', '#d9cfb8', 3],
+  colbacco0: ['colbacco', '#4a3422', '#5c2a22', '#3a2718', 1],
+  colbacco1: ['colbacco', '#8b8479', '#23262c', '#3a2718', 2],
+  colbacco2: ['colbacco', '#b98a3e', '#7a1c2c', '#3a2718', 3],
+  corna0: ['corna', '#eeeae2', '#1a1714', '#d9a0a0', 2],
   berretto0: ['pompon', '#a5232b', '#f0ede4', '#22365c'],
   berretto1: ['trecce', '#e6dcc6', '#e6dcc6', '#cdbf9f', 4],
   berretto2: ['marinaio', '#22365c', '#22365c', '#e8e6e0', 7],
@@ -29,8 +36,8 @@ export function vesti(tipo, seme, senza = {}) {
   const nudo = tipo === 'bagnante' || tipo === 'bagnina', forma = { donna: donna ? r.fra(.8, 1) : 0, petto: bimbo ? 0 : r.fra(.2, .75), robusto: bimbo ? r.fra(-.1, .15) : vecchio || tipo === 'montanaro' ? r.fra(.1, .85) : Math.max(-.25, r.fra(-.35, .6) * r.fra(.3, 1)), bambino: bimbo ? 1 : 0, spalle: r.fra(-.6, .8), naso: r.fra(-.7, 1), punta: r.fra(-.8, .8), narici: r.fra(-.5, .9), mandibola: r.fra(-.8, 1), guance: r.fra(-.8, 1), mento: r.fra(-.7, 1), fronte: r.fra(-.7, .7) }
   if (bimbo) { forma.donna *= .35; forma.petto = 0 } const scala = bimbo ? r.fra(.64, .78) : (donna ? r.fra(.90, .975) : r.fra(.955, 1.05)), maestra = donna || r.si(.5), pelle = r.uno(r.si(.82) ? PELLI.slice(0, 6) : PELLI), capello = vecchio && r.si(.8) ? r.uno([0x8f8a84, 0xb9b5ae, 0x6b6560]) : r.uno(CAPELLI)
   t(P.pelle, pelle); for (let k = 0; k < 5; k++) t(P.capelli + k, k === 1 ? r.uno(VIVI) : capello, .5); const pelo = capello; for (let k = 0; k < 5; k++) t(P.barba + k, pelo, .7)
-  let barba = 0, baffi = 0, barbone = false; if (!donna && !bimbo) { const b = r(); if (b < .22) barba = r.fra(.5, 1); else if (b < .34) baffi = r.fra(.6, 1); else if (b < (vecchio || tipo === 'montanaro' ? .75 : .42)) barbone = true; else barba = r.fra(0, .28) }
-  num.push([P.viso, (donna ? 2 : maestra ? 1 : 0) / 4, barba, baffi, bimbo ? 0 : vecchio ? r.fra(.7, 1) : Math.max(0, (eta - 28) / 40)], [P.viso + 1, bimbo ? .5 : donna ? .42 : 1, r.fra(.25, donna ? .6 : 1), 0, 0]); tinte.push([P.viso + 2, r.uno(IRIDI), 1]); c(maestra ? 'testa_maestro' : 'testa_tu', P.pelle, D.testa); c('sopracciglia', P.capelli, D.ciocche, { testa: maestra ? 'maestro' : 'tu', seme: donna ? 1 : 0 }); if (barbone) c('barbone', P.barba, D.capelli)
+  let barba = 0, baffi = 0, peli = null; if (!donna && !bimbo) { const b = r(), a = r(), v = vecchio || tipo === 'montanaro' || tipo === 'tirolese'; peli = b < .20 ? 'barbacorta' : b < .30 ? (v && a < .5 ? 'baffoni' : 'soli_baffi') : b < .38 ? 'pizzetto' : b < (v ? .62 : .46) ? 'barbapiena' : b < (v ? .82 : .49) ? 'barbalunga' : b < (v ? .9 : .72) ? 'ricrescita' : null; if (senza.barba !== undefined) peli = senza.barba; [barba, baffi] = { ricrescita: [.42, .36], barbacorta: [.82, .75], barbapiena: [.95, .9], barbalunga: [1, .95], pizzetto: [.10, .8], baffoni: [.06, .25], soli_baffi: [.06, .25] }[peli] ?? [r.fra(0, .16), .06] } // sotto le ciocche la pelle è già scura
+  num.push([P.viso, (donna ? 2 : maestra ? 1 : 0) / 4, barba, baffi, bimbo ? 0 : vecchio ? r.fra(.7, 1) : Math.max(0, (eta - 28) / 40)], [P.viso + 1, bimbo ? .5 : donna ? .42 : 1, r.fra(.25, donna ? .6 : 1), 0, 0]); tinte.push([P.viso + 2, r.uno(IRIDI), 1]); c(maestra ? 'testa_maestro' : 'testa_tu', P.pelle, D.testa); c('sopracciglia', P.capelli, D.ciocche, { testa: maestra ? 'maestro' : 'tu', seme: donna ? 1 : 0 }); if (peli) c(peli, P.barba, D.ciocche, { testa: maestra ? 'maestro' : 'tu', seme: seme % 6 })
   // --- testa: capelli e cappello
   let cappello = null, chioma = bimbo ? (donna ? r.uno(['coda', 'lunghi', 'trecce']) : 'corti') : donna ? r.uno(vecchio ? ['caschetto', 'ricci', 'raccolti'] : ['lunghi', 'lunghi', 'coda', 'raccolti', 'ricci', 'caschetto']) : r.uno(vecchio ? ['corona', 'corona', 'corti', null] : ['corti', 'corti', 'corti', 'ciuffo', 'ciuffo', 'ricci', 'lunghi', null, 'corti'])
   const k5 = (posto, a, b, cc, d, e, rv = .75) => { t(posto, a, rv); t(posto + 1, b, rv); t(posto + 2, cc, rv); t(posto + 3, d ?? 0x0c0c0e, .3); t(posto + 4, e ?? 0xdccfae, .5) }, berretto = () => { cappello = 'berretto'; const a = r.uno(r.si(.6) ? LANA : VIVI); k5(P.cappello, a, r.si(.5) ? r.uno(CHIARI) : a, 0, null, null, .95) }, fascia = () => { cappello = 'fascia'; k5(P.cappello, r.uno(VIVI), r.uno(CHIARI), 0, null, null, .95) }
@@ -61,15 +68,16 @@ export function vesti(tipo, seme, senza = {}) {
   if (nudo && !donna) for (const x of capi) if (x.n === 'bacino' || x.n === 'gambe') x.sotto = [.55, .985]
   // sotto il casco i capelli stanno tutti dentro (niente ciocche: sulla nuca resta la rasatura dipinta): chi ha una chioma che non ci sta porta la fascetta, non il casco
   if (senza.cappello) cappello = null; if (senza.chioma !== undefined) chioma = senza.chioma; const casco = !!senza.casco && !GRANDI.includes(chioma); if (senza.casco && !casco) fascia()
-  if (cappello === 'marmotta') { const i = capi.findIndex((x) => x.n.startsWith('testa')); capi.splice(i, 1); const j = capi.findIndex((x) => x.n === 'barbone'); j >= 0 && capi.splice(j, 1) }
+  if (cappello === 'marmotta') { const i = capi.findIndex((x) => x.n.startsWith('testa')); capi.splice(i, 1); const j = capi.findIndex((x) => BARBE.includes(x.n)); j >= 0 && capi.splice(j, 1) }
   if (donna && cappello && cappello !== 'fascia' && ['corti', 'ricci', 'raccolti'].includes(chioma)) chioma = r.uno(['coda', 'lunghi', 'trecce'])   // sotto il berretto i capelli si vedono uscire
+  if (['tirolese', 'colbacco', 'corna'].includes(cappello) && ['ricci', 'ciuffo'].includes(chioma)) chioma = 'corti'
   const testa = maestra ? 'maestro' : 'tu', taglio6 = (seme * 5 + TIPI.indexOf(tipo)) % 6
   num[1][1] = chioma === null ? r.fra(.12, .55) : 1; num[1][3] = chioma === 'corona' ? .4 : chioma === 'corti' ? (taglio6 % 5 === 0 ? .5 : .12) : .1; num[1][4] = casco ? 1 : 0; num.push([P.viso + 3, forma.donna, forma.bambino, nudo ? 1 : 0, chioma === 'corona' ? 1 : 0]) // capelli dipinti sotto le ciocche, stempiatura; e la forma della testa, per disegnare al posto giusto
-  if (chioma && !casco && cappello !== 'marmotta') c(chioma, P.capelli, D.ciocche, { testa, seme: taglio6 }); const lana = cappello === 'berretto' ? 'berretto' + (tipo === 'dj' ? 6 : [0, 1, 2, 3, 4, 5, 7, 9, bimbo ? 0 : 8, bimbo ? 3 : 2][(seme * 7 + TIPI.indexOf(tipo) * 3) % 10]) : cappello === 'fascia' ? 'fascia' + (tipo === 'anni80' ? 3 : seme % 3) : null // di maglia: le forme stanno in berretti.js, qui solo quale
+  if (chioma && !casco && cappello !== 'marmotta') c(chioma, P.capelli, D.ciocche, { testa, seme: taglio6 }); const lana = cappello === 'berretto' ? 'berretto' + (tipo === 'dj' ? 6 : [0, 1, 2, 3, 4, 5, 7, 9, bimbo ? 0 : 8, bimbo ? 3 : 2][(seme * 7 + TIPI.indexOf(tipo) * 3) % 10]) : cappello === 'fascia' ? 'fascia' + (tipo === 'anni80' ? 3 : seme % 3) : ['tirolese', 'colbacco'].includes(cappello) ? cappello + (tipo === 'leopardo' ? 2 : seme % (cappello === 'colbacco' ? 2 : 3)) : cappello === 'corna' ? 'corna0' : null // di maglia: le forme stanno in berretti.js, qui solo quale
   if (lana) { const [, a, b] = LANE[lana]; t(P.cappello, parseInt(a.slice(1), 16), .95); t(P.cappello + 1, parseInt(b.slice(1), 16), .95); c(cappello, P.cappello, D.liscio); capi.at(-1).da = 3 } // la forma leggera, solo per chi è oltre i 50 metri
   else if (cappello) c(cappello, P.cappello, cappello === 'marmotta' ? D.muso : cappello === 'colbacco' ? D.pelliccia : cappello === 'tirolese' ? D.feltro : cappello === 'corna' ? D.feltro : D.liscio)
   if (cappello && cappello !== 'fascia') for (const x of capi) if (x.n === 'coda') x.cala = 1
-  if (cappello) for (const x of capi) if (CHIOME.includes(x.n)) x.lana = cappello // i capelli restano sotto la maglia
+  if (cappello) for (const x of capi) if (CHIOME.includes(x.n)) x.lana = lana === 'berretto8' ? 'cappellino' : cappello // i capelli restano sotto la maglia
   return { lana, tipo, seme, capi, forma, scala, tinte, num, bambino: bimbo, donna, eta, cappello, casco, chioma, nudo }
 }
 export function tinteggia(spec, riga) { for (const [s, h, a] of spec.tinte) tingi(riga, s, h, a); for (const [s, a, b, c, d] of spec.num) numeri(riga, s, a, b, c, d) }
