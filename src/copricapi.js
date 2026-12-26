@@ -70,6 +70,51 @@ export const sbalzo = (x, w, traccia, da = 95, a = 235) => { x.lineCap = x.lineJ
 const goccia = (x, a, b, r, su = 240, giu = 80) => { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgb(${su},${su},${su})`); g.addColorStop(0.55, `rgb(${su - 28},${su - 28},${su - 28})`); g.addColorStop(0.94, `rgb(${giu},${giu},${giu})`); g.addColorStop(1, `rgba(${giu},${giu},${giu},0)`); x.fillStyle = g; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill() }
 
 const materia = {}, uno = (k, f) => (materia[k] ??= f())
+// Le stesse matasse per il berretto sopra il casco e le papaline dei dialoghi.
+// Il punto attraversa l'asola della riga precedente. L'ombra è nel colore,
+// l'intreccio dei tre capi nel rilievo. Le tre trame sono condivise da tutte le tinte.
+export const filato = () => uno('filato', () => trameDa(512, 512, (x, W, H) => {
+  const w=W/8, h=H/8
+  x.fillStyle='#444'; x.fillRect(0,0,W,H)
+  // Una riga di margine a ogni lato per ripetere la trama senza cuciture.
+  for (let j=-1;j<=8;j++) for (let i=-1;i<=8;i++) {
+    const n=(j+8)%8*8+(i+8)%8
+    const a=(i+.5)*w+(caso(n,14)-.5)*4, b=j*h+(caso(n,23)-.5)*3
+    const arco=c=>{
+      c.moveTo(a-.29*w,b+.05*h)
+      c.bezierCurveTo(a-.29*w,b-.29*h,a+.29*w,b-.29*h,a+.29*w,b+.05*h)
+    }
+    sbalzo(x,w*.37,arco,72,187)
+    for (const l of [-1,1]) {
+      const torsione=caso(n,l)*PI2, spessore=w*(.435+.036*caso(n,7+l))
+      const corpo=c=>{
+        c.moveTo(a+l*w*.34,b-h*.095)
+        c.bezierCurveTo(a+l*w*.45,b+h*.3,a+l*w*.12,b+h*.59,a+l*w*.085,b+h*.91)
+      }
+      sbalzo(x,spessore,corpo,85,224+caso(n,l)*18)
+      // Fibre ritorte parzialmente nascoste dal punto successivo.
+      for (let k=0;k<8;k++) {
+        const y=k*.115-.026,t=y+.08
+        const u=a+l*w*(.37-.30*y+.038*Math.sin(PI2*y))+.8*Math.cos(torsione+k)
+        for (const s of [0,1]) {
+          x.lineWidth=s?1.1:1.75
+          x.strokeStyle=s?'rgba(255,255,255,.25)':'rgba(34,24,16,.21)'
+          x.beginPath()
+          x.moveTo(u-.151*w,b+h*(t+.03)+s*1.6)
+          x.quadraticCurveTo(u-.06*w,b+h*(y+.032)+s*1.6,u+.151*w,b+h*y+s*1.6)
+          x.stroke()
+        }
+      }
+    }
+  }
+  for (let i=0;i<1800;i++) {
+    const a=caso(i,5)*W,b=caso(i,6)*H,g=caso(i,7)*PI2,r=4+12*caso(i,8)
+    x.strokeStyle=i%2?'rgba(255,255,255,.18)':'rgba(40,26,18,.11)'
+    x.lineWidth=.85; x.beginPath(); x.moveTo(a,b)
+    x.quadraticCurveTo(a+Math.cos(g)*r,b+Math.sin(g)*r,a+Math.cos(g+.8)*r*1.8,b+Math.sin(g+.8)*r*1.8)
+    x.stroke()
+  }
+}, { fondo:[117,110,107], cima:[255,254,252], ruvido:[1,.87] }))
 export const fibra = () => uno('fibra', () => new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.95, sheen: 0.6, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ffffff') }))
 /** Pietra tagliata: la luce entra, rimbalza sulle facce di sotto e torna su colorata; sopra, il riflesso netto del tavolo. */
 const gemma = (c) => uno('gemma' + c, () => { const m = new THREE.MeshBasicMaterial({ color: c }); m.onBeforeCompile = (s) => {
@@ -125,10 +170,11 @@ export const COPRICAPI = {
   /** Berretto di lana grossa: punti a V uno per uno, coste sul risvolto, peluria in controluce e pompon a fili. */
   pompon(G, d) {
     const f = F(), giu = 1.19, q = [1, 0.4, 0.15, 0.05][d], ROSSO = [186, 22, 24], ECRU = [246, 238, 222]
-    const lana = (nome, tinta) => uno(nome, () => { const W = 512, H = 512, t = trameDa(W, H, (x) => { // 8 × 8 punti: due gambe inclinate ciascuno, fatte di fili ritorti
-      x.fillStyle = '#1c1c1c'; x.fillRect(0, 0, W, H); const w = W / 8, h = H / 8; for (let j = -1; j <= 8; j++) for (let i = 0; i < 8; i++) for (const s of [-1, 1]) { const cx = (i + 0.5) * w, y = j * h, z = (caso(i, (j + 8) % 8) - 0.5) * 5, tr = (dx) => (c) => { c.moveTo(cx + s * w * 0.40 + dx + z, y - h * 0.18); c.quadraticCurveTo(cx + s * w * 0.36 + dx, y + h * 0.55, cx + s * w * 0.07 + dx * 0.5, y + h * 0.98) }; sbalzo(x, w * 0.44, tr(0), 60, 215); for (const k of [-0.13, -0.04, 0.05, 0.14]) { x.strokeStyle = `rgba(${k > 0 ? '255,255,255,.22' : '0,0,0,.26'})`; x.lineWidth = 2.2; x.setLineDash([9, 5]); x.beginPath(); tr(k * w)(x); x.stroke() } x.setLineDash([]) }
-      for (let i = 0; i < 900; i++) { x.strokeStyle = i % 2 ? 'rgba(255,255,255,.13)' : 'rgba(0,0,0,.13)'; x.lineWidth = 1; const a = caso(i, 5) * W, b = caso(i, 6) * H, g = caso(i, 7) * 7; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + Math.cos(g) * 14, b + Math.sin(g) * 14, a + Math.cos(g + 0.8) * 26, b + Math.sin(g + 0.8) * 26); x.stroke() }
-    }, { fondo: tinta.map((c) => c * 0.30), cima: tinta, ruvido: [1, 0.9] }); return new THREE.MeshPhysicalMaterial({ ...t, roughness: 1, bumpScale: 9, sheen: 0.45, sheenRoughness: 0.6, sheenColor: new THREE.Color(tinta[1] < 100 ? '#ff6a60' : '#ffffff'), side: THREE.DoubleSide }) })
+    const lana = (nome, tinta) => uno(nome, () => {
+      const color = new THREE.Color().setRGB(...tinta.map(v => v/255), THREE.SRGBColorSpace)
+      return new THREE.MeshPhysicalMaterial({ ...filato(), color, roughness:1, bumpScale:1.35,
+        sheen:.42, sheenRoughness:.76, sheenColor:color.clone().lerp(new THREE.Color('#fff5eb'),.24), side:THREE.DoubleSide })
+    })
     const M = 18, R = 7, dov = (u) => (u - 0.5) * PI2, C = new Pelle(), B = new Pelle(), righe = [[0.5, 0.57], [0.64, 0.67]], bianca = (v) => righe.some(([a, b]) => v > a && v < b), maglia = (a, s) => {
       // La lana si raccoglie in sei pieghe al laccio del pompon e si gonfia appena sopra il risvolto.
       const raccolta = Math.sin(a * 3 + .24 * Math.sin(3 * s)) ** 2
@@ -144,6 +190,7 @@ export const COPRICAPI = {
     const peli = [], cr = ROSSO.map((c) => (c / 255) ** 2.2), ce = ECRU.map((c) => (c / 255) ** 2.2); for (let i = 0; i < 5200 * q; i++) { const a = caso(i, 21) * PI2, r = i % 3 === 0, v = caso(i, 22); let s, e, c; if (r) { [s, e] = pr(a, 0.15 + v * 0.7); c = ce } else { s = Math.acos(1 - v * (1 - Math.cos(giu))); e = maglia(a, s); c = bianca(s / (giu + 0.02)) ? ce : cr } const p = f.punto(a, s, e), o = f.punto(a, s, e + 0.01); peli.push({ p, d: [0, 1, 2].map((k) => (o[k] - p[k]) * 100 + (caso(i, 23 + k) - 0.5) * 2.4), l: 0.003 + 0.0045 * caso(i, 27), w: 0.00022, c: c.map((x) => Math.min(1, x * 1.25)), giu: [0, (caso(i, 28) - 0.6) * 0.003, 0] }) }
     // il pompon: migliaia di fili tagliati, a mazzetti, un po' schiacciati dal vento
     const r = .04, cima = f.punto(0, 0, maglia(0, 0)), O = [0, cima[1] + r * .76, .005]
+    if (d < 2) G.userData.lanaMobile = { cima, r, nappe:[] }
     ciuffo(peli, O, r, Math.round(6500 * q) + 300, [ce], .0019 / Math.sqrt(Math.max(.35, q)))
     const cuore = new Pelle(); cuore.palla(O, r * 0.6, 24); cuore.C.fill(0.35); pezzo(G, cuore.forma(), fibra()); pezzo(G, pelo(peli), fibra())
   },
@@ -198,6 +245,6 @@ const fatti = new Map()
 /** Il copricapo pronto da appendere alla testa, sopra il casco. dettaglio: 0 tutto, 1 e 2 meno pelo e meno facce. */
 export function copricapo(id, dettaglio = 0) {
   const k = `${id}:${dettaglio}`; let G = fatti.get(k)
-  if (!G) { G = new THREE.Group(); COPRICAPI[id](G, dettaglio); G.traverse((o) => { o.userData.finito = true }); G.userData = { id, dettaglio, finito: true }; fatti.set(k, G) }
+  if (!G) { G = new THREE.Group(); COPRICAPI[id](G, dettaglio); G.traverse((o) => { o.userData.finito = true }); Object.assign(G.userData, { id, dettaglio, finito: true }); fatti.set(k, G) }
   return G
 }

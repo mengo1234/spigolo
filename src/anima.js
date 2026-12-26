@@ -70,7 +70,14 @@ export class Anima {
     this.punta = this.punta.map((p) => Math.max(0, p - dt * 2.1))
     const trema = d.aria ? 0 : vel * (Math.sin(this.t * 37) * 0.6 + Math.sin(this.t * 23.3) * 0.4)
     const uovo = this.gioco ? limita((d.raccolto ?? 0) * 1.8, 0, 1) : 0 // pieno a circa 84° misurati
-    const spinta = d.racchette?.forza ?? 0, moto = d.racchette?.moto ?? 0
+    const forza = d.racchette?.forza ?? 0, moto = d.racchette?.moto ?? 0
+    // Solo levette, tastiera e dimostrazioni. La fotocamera comanda le sue
+    // articolazioni nello stesso fotogramma, anche durante una racchettata.
+    const paliAutomatici = this.gioco && (posa.leva || posa.braccia === BRACCIA) && !d.aria && !d.caduta
+    const faseTasto = paliAutomatici && d.racchette?.forza !== undefined ? d.racchette.rema : 0
+    // Ginocchia e busto accompagnano le mani fin dalla preparazione.
+    // L'impulso fisico e il cambio del passo restano al morso dei puntali.
+    const spinta = faseTasto ? Math.max(forza, sfuma(.01,.24,faseTasto)*(1-sfuma(.24,.27,faseTasto))) : forza
     const spinge = this.gioco ? Math.max(spinta, moto * 0.6) : spinta // quanto i bastoni lavorano sulla neve
     const fresca = this.gioco && !d.aria ? d.fresca ?? 0 : 0
     // L'assetto da sciatore copre solo le braccia lasciate penzolare ferme.
@@ -95,7 +102,7 @@ export class Anima {
     const patt = this.patt
     if (patt) { // le tue braccia che spingono danno il tempo alle gambe
       this.fase += h * (3.5 + 0.22 * d.v)
-      if (spinta > 0.9 && this.colpo < 0.5) { const q = (this.fase - 0.35) / Math.PI; this.manca = (Math.round(q) - q) * Math.PI } this.colpo = spinta
+      if (forza > 0.9 && this.colpo < 0.5) { const q = (this.fase - 0.35) / Math.PI; this.manca = (Math.round(q) - q) * Math.PI } this.colpo = forza
       const q = (this.manca ?? 0) * (1 - Math.exp(-h * 9)); this.fase += q; this.manca = (this.manca ?? 0) - q
     }
     const tasto = d.aria || d.caduta ? null : rematasto(d.racchette?.rema) // la racchettata col tasto: racchette.js
@@ -109,7 +116,7 @@ export class Anima {
       a[0] += fuori * ((0.1 * curva + (this.gioco ? 0.16 * fresca * (1 - uovo) : 0)) * w + (this.gioco ? 0.7 * spinge : 0)); s[1] += 0.02 * trema
       if (this.gioco) s[0] += fuori * 0.3 * spinge // nella spinta le mani passano larghe: si vedono anche da dietro
       const rema = patt * w * (1 - Math.max(spinta, moto)) // solo le braccia che non stai muovendo
-      if (rema > 0.01) { remare(braccia, l, remata, rema); pali = Math.max(pali, rema * sfuma(0, 0.25, Math.sin(2 * this.fase - 0.7))) }
+      if (rema > 0.01) { remare(braccia, l, remata, rema); pali = Math.max(pali, rema * sfuma(paliAutomatici ? -.42 : 0, paliAutomatici ? .61 : .25, Math.sin(2 * this.fase - 0.7))) }
       if (tasto) { remare(braccia, l, tasto.dietro, tasto.quanto); pali = Math.max(pali, tasto.quanto * Math.sin(Math.PI * limita(tasto.dietro * 1.1, 0, 1))) }
       if (d.aria) { // braccia larghe che lavorano, una contro l'altra, per restare in equilibrio; prima di toccare vanno avanti
         const mulino = Math.sin(this.t * 7.5 + (i ? 0 : 2.4)), q = w * Math.max(aria, 0.35)
@@ -132,7 +139,7 @@ export class Anima {
     // Il petto guarda a valle mentre gli sci girano sotto: è la separazione fra sopra e sotto. In pista la dà già la rotta.
     const petto = this.gioco && !d.aria ? limita(d.spigolo * (d.mondo ? 0.3 : 0.12) + this.slancio * 0.035, -20, 20) * (1 - uovo) : 0
     return {
-      ...posa, braccia, uovo, raccolta, tocca, giroSpalle: (posa.giroSpalle ?? 0) + petto + avvita + 9 * patt * onda,
+      ...posa, braccia, paliAutomatici, uovo, raccolta, tocca, giroSpalle: (posa.giroSpalle ?? 0) + petto + avvita + 9 * patt * onda,
       beccheggio: aria * (7 * sfuma(0.02, 0.2, d.aria || 0) * sfuma(0.15, 0.6, tocca) - 5 * cerca), rollio: aria * 3.5 * Math.sin(this.t * 3.1) * raccolta,
       testaS: (posa.testaS ?? 0) - 16 * cerca + 13 * urlo + 15 * bocca, punta: this.gioco ? pianta : [0, 0], fasePunta: [...this.punta], spinge: Math.max(spinge, pali), pattina: patt ? { quanto: patt, fase: this.fase } : null, fresca: d.aria ? 0 : d.fresca ?? 0,
       // il bacino entra per primo in curva e il busto resta calmo sopra; da fermo il peso passa da un piede all'altro
