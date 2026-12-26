@@ -84,7 +84,7 @@ export class Mezzi {
     if (sbalzato) { d.v = Math.min(14, sbalzato.v); if (!cadi(d, 'scontro', 1)) d.v = 1 } else if (d.attrezzo !== 'tavola') G.staccati(-1); this.ricorda()
   }
   /** Se qualcosa porta via chi guida (cartina, impianto): il mezzo resta dov'è. */
-  molla() { const q = this.q; if (!q) return; this.motore?.spegni(); this.motore = null; this.q = null; this.fase = ''; this.giro.mezzo = null; if (this.d) { this.d.mezzo = null; this.d.immune = 0 } q.x = q.f.x; q.z = q.f.z; q.giro = Math.PI - q.f.rotta; document.body.classList.remove('guida'); if (this.sc) for (const P of this.sc.tu.piedi) if (P.userData.sci) P.userData.sci.visible = true; this.ricorda() }
+  molla() { const q = this.q; if (!q) return; this.motore?.spegni(); this.motore = null; this.q = null; this.fase = ''; this.giro.mezzo = null; if (this.d) { this.d.mezzo = null; this.d.immune = 0 } q.x = q.f.x; q.z = q.f.z; q.giro = Math.PI - q.f.rotta; document.body.classList.remove('guida'); if (this.sc) for (const P of this.sc.tu.piedi) if (P.userData.sci) P.userData.sci.visible = true; if (this.sc) this.sc.posaPrima = null; this.ricorda() }
   /** Dove si lasciano restano, anche domani. */
   ricorda() { const io = this.A?.io ?? this.io; if (io) { io.mezzi = this.lista.filter((q) => q.mio && q.f && !q.perso).slice(-8).map((q) => [q.nome, q.id, Math.round(q.f.x * 10) / 10, Math.round(q.f.z * 10) / 10, Math.round(q.f.rotta * 100) / 100]); this.A?.salva?.() } }
   rimetti(io) { this.io = io; for (const [nome, id, x, z, r] of io?.mezzi ?? []) { const q = this.lista[id]; if (!q || q.nome !== nome || q.f || !Number.isFinite(x + z + r)) continue; q.x = x; q.z = z; q.giro = Math.PI - r; q.mio = true; q.guidato = false; q.spegni?.(); q.spegni = null; q.altrove = true } }

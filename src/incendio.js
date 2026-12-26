@@ -23,7 +23,7 @@ export class Incendio {
         attribute vec4 piede, lingua, soffio; varying vec2 vU, vM; varying vec4 vL; varying float vT; // piede: dove, e quanto è alta. lingua: larga, seme, forza, tipo (1 = riverbero a terra, 0,3 = cortina larga con tante punte). soffio: vento
         void main(){
           vU=position.xy; vM=vec2(position.x*lingua.x,position.y*piede.w); vL=lingua; vT=soffio.w; vec3 c=piede.xyz, p;
-          if(lingua.w>.5){ p=c+vec3(position.x*lingua.x,0.,(position.y*2.-1.)*lingua.x); p.y+=soffio.x*(p.x-c.x)+soffio.z*(p.z-c.z); vU.y=position.y*2.-1.; }
+          if(lingua.w>.5){ p=c+vec3(position.x*lingua.x,0.,(position.y*2.-1.)*lingua.x); p.y+=soffio.x*(p.x-c.x)+soffio.z*(p.z-c.z); vec3 a=cameraPosition-p; p+=a*min(.35,1.6/max(length(a),.1)); /* verso gli occhi lungo lo stesso raggio: sullo schermo non si sposta, ma le gobbe della neve non lo tagliano */ vU.y=position.y*2.-1.; }
           else { vec3 a=cameraPosition-c; vec3 d=normalize(vec3(-a.z,0.,a.x)); float y=position.y; p=c+d*position.x*lingua.x*(.8+.5*y)+vec3(0.,y*piede.w,0.)+vec3(soffio.x,0.,soffio.z)*y*y*piede.w*.32; p+=normalize(a)*(lingua.w>.1?soffio.w:.05); }
           gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
         }`,
