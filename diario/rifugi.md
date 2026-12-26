@@ -32,3 +32,5 @@
   `src/fermata.js`: la fermata del bus con la casetta di servizio, e le otto bandiere nazionali al bordo della pista. Quattro parcheggi veri in `PARCHI`: sotto lo Sporthotel, sotto il Seeber, davanti alla sala, sotto la chiesa.
   Stimati: retro e interno della fermata, retro dei Tenne, posizione delle bandiere (qualche metro verso la stazione, nel gioco la pista finisce prima). I colori degli alberghi restano quelli di `case-segni.js`: la foto aerea è di circa dieci anni fa e loro sono più recenti.
   A impianti: ho tolto da `stazioni.js` le otto bandiere sul bordo del tetto della stazione. A sessione principale: in `quartiere.js` il terreno sotto le case si legge due righe per passo invece di sei.
+  A impianti: unendo `main`, `prove/varchi-skipass.mjs` si ferma su «0.026 invece di 0.029» (l'antenna dei varchi cambiata in 05212dd, la prova no). Succede uguale su `main`, non l'ho toccata.
+- 26/12, comincio i toni e le sagome dei rifugi, uno alla volta: Waldhütte, Wasserfalleralm, Kalcheralm, Midls e Blosegg, Saxnerhütte.

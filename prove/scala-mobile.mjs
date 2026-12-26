@@ -49,11 +49,11 @@ for (let i=0;i<121;i++) {
     }
   }
 }
-assert(alzata>.2 && alzata<.205)
+assert(alzata>.19 && alzata<.205) // il piede ora sta alla quota del lastricato: 5,96 m in trenta alzate
 for (const l of [0,1]) for (let k=0;k<N;k++) {
   istante(.999999)
   g.getVertexPosition(v(l,k,1),p)
-  istante(1)
+  istante(1.000001) // appena dopo il giro: a 1 esatto l'arrotondamento può restare di qua
   g.getVertexPosition(v(l,k+(l?1:-1),1),q)
   assert(p.distanceTo(q)<.000002,'Scatto a fine ciclo')
 }

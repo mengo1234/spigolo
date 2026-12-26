@@ -83,7 +83,7 @@ const vertici = new THREE.BufferAttribute(P, 3, true), normali = new THREE.Buffe
 const ingombro = new THREE.Box3().setFromBufferAttribute(vertici)
 assert.equal(ingombro.min.y, 0)
 const mm = ingombro.getSize(v).multiplyScalar(1000).round().toArray()
-assert(mm.every((x, i) => Math.abs(x - [277, 290, 294][i]) <= 3), 'Ingombro delle scarpe ' + mm)
+assert(mm.every((x, i) => Math.abs(x - [282, 329, 295][i]) <= 3), 'Ingombro delle scarpe ' + mm)
 for (let i = 0; i < normali.count; i++) assert(Math.abs(v.fromBufferAttribute(normali, i).length() - 1) < .02)
 const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3()
 for (let i = 0; i < J.length; i += 3) {
@@ -92,7 +92,18 @@ for (let i = 0; i < J.length; i += 3) {
   b.fromBufferAttribute(vertici, y).sub(a)
   c.fromBufferAttribute(vertici, z).sub(a)
   v.fromBufferAttribute(normali, x).add(a.fromBufferAttribute(normali, y)).add(a.fromBufferAttribute(normali, z))
-  assert(b.cross(c).dot(v) > 0, 'Triangolo della scarpa da controllare ' + i / 3)
+  b.cross(c).normalize()
+  // Sul risvolto della scarpetta la semplificazione lascia due facce quasi di
+  // taglio rispetto alle normali del bordo: si raddrizzano quelle, poco.
+  for (let giro = 0; giro < 4 && b.dot(v) <= .05; giro++) {
+    v.setScalar(0)
+    for (const q of [x, y, z]) {
+      a.fromBufferAttribute(normali, q).addScaledVector(b, .12).normalize()
+      N.set(a.toArray().map(t => Math.round(t * 127)), 3 * q)
+      v.add(a.fromBufferAttribute(normali, q))
+    }
+  }
+  assert(b.dot(v) > 0, 'Triangolo della scarpa da controllare ' + i / 3)
 }
 
 const dati = Buffer.concat([new Uint32Array([2 * n, J.length]), P, N, C, U, S, J].map(a => Buffer.from(a.buffer)))

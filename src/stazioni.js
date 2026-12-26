@@ -516,7 +516,7 @@ const STAZIONI = {
     valle(C) {
       const K = guscio(C, [[2.3, -13, 0.8], [4.8, -8.4, 2.8], [4.8, 12.6, 2.8]], 6.4, { bocca: [-8.2, 1.15, 5.1], giunti: 1.5, volta: VOLTA.lunga })
       for (const l of [-1, 1]) { K.nome(l, -6, 2, LATO, 'Ratschings-Jaufen', `Cabinovia 8 posti${C.quote}`); K.nome(l, 4.2, 9.2, LATO, 'Racines-Giovo', '') }
-      cab(C); varchiCabinovia(C); massaTettoia(C, scatola, cil); C.steccato([[6.1, -11], [6.1, 15]]); C.steccato([[-6.3, -11], [-6.3, 2]]); C.reti([[5.6, -9], [5.6, 14]], '#d8261c', 1.9); casotto(C, -7.4, 5.4, { stile: 'bianco' }); C.scala(0, 7.0, 0.4, 3.4); C.banco([[7.1, -10], [7.1, 14]], 1.6, 0.45)
+      cab(C); varchiCabinovia(C); massaTettoia(C, scatola, cil); C.steccato([[6.1, -11], [6.1, 15]]); C.steccato([[-6.3, -11], [-6.3, 2]]); C.reti([[5.6, -9], [5.6, 14]], '#d8261c', 1.9); casotto(C, -8.35, 5.4, { stile: 'bianco' }); C.scala(0, 7.0, 0.4, 3.4); C.banco([[7.1, -10], [7.1, 14]], 1.6, 0.45)
     },
     monte(C) { // dalla panoramica col drone: fianchi di vetro blu notte, colmo di lamiera, staccionate lungo l'uscita, tetto piano a L
       const K = guscio(C, [[2.3, -13, 0.8], [4.8, -8.4, 2.8], [4.8, 8.8, 1.6], [3.6, 11.6, 1.2]], 6.4, { bocca: [-8.2, 1.15, 5.1], giunti: 1.5, neve: 0.8, volta: VOLTA.lunga })

@@ -428,12 +428,13 @@ function gioca() {
 
 function eventi() {
   for (const e of S.d.eventi.splice(0)) {
-    if (e.tipo === 'atterra' && e.durata > 0.15) suono.atterra(e.durata, S?.d?.tonfo)
-    if (e.tipo === 'caduta') { S.combo = 1; suono.botta(); avviso(PERCHE[e.causa], 'caduta', 3000); voce.di(PERCHE[e.causa]); if (S.giro) fatto('caduta') }
+    if (e.tipo === 'atterra' && e.durata > 0.15) suono.atterra(e.durata, S.d.tonfo, S.d.attrezzo === 'tavola')
+    if (e.tipo === 'caduta') { S.combo = 1; suono.botta(S.d); avviso(PERCHE[e.causa], 'caduta', 3000); voce.di(PERCHE[e.causa]); if (S.giro) fatto('caduta') }
+    else if (e.tipo === 'ghiaccio') { suono.lastra(S.d.v); if (S.tempo > (S.ghiaccioDetto ?? -1)) { S.ghiaccioDetto = S.tempo + 45; avviso('Ghiaccio: sci piatti', 'occhio', 1500) } }
     else if (e.tipo === 'ferito') mozzato(suono, e.quanto)
-    else if (e.tipo === 'ribatte') suono.atterra(0.6 * e.forza, { soffice: e.soffice, fondo: 0.4 * e.forza, vn: 7 * e.forza, giu: 0.05, fermo: 0.05 })
+    else if (e.tipo === 'ribatte') suono.atterra(0.6 * e.forza, { soffice: e.soffice, fondo: 0.4 * e.forza, vn: 7 * e.forza, giu: 0.05, fermo: 0.05 }, S.d.attrezzo === 'tavola')
     else if (e.tipo === 'rialzo') avviso('Di nuovo in piedi', 'info', 1100)
-    else if (e.tipo === 'stacco') suono.nota(660, 0.12)
+    else if (e.tipo === 'stacco') suono.stacco(S.d)
     else if (e.tipo === 'atterra' && e.durata > (S.leva ? 1 : 0.35)) { if (S.fatta > S.tempo - 0.3) continue; if (S.lezione.tipo === 'gara') { S.punti += Math.round(e.durata * 200); S.voli++ } avviso(`Volo ${e.durata.toFixed(1).replace('.', ',')} s`, 'info', 1400) }
     else if (e.tipo === 'morbido') { if (S.lezione.tipo === 'gara') S.punti += 100; if (S.leva) continue; suono.bene(); avviso('Atterraggio perfetto!', 'bene', 1400) }
     else if (e.tipo === 'urto') { suono.correggi(); avviso('Attento agli ostacoli', 'occhio', 1500) }
