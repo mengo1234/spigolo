@@ -19,8 +19,8 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | maestro-6.ogg, maestro-6.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Salti, salita e ripartenza |
 | maestro-7.ogg, maestro-7.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Correzioni a destra |
 | maestro-8.ogg, maestro-8.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Correzioni a sinistra |
-| terrazza.ogg, terrazza.m4a | Supertone, Supertonic 3 F1–F5 e M1–M5 | Open RAIL-M | Otto conversazioni, anche in tedesco |
-| pista.ogg, pista.m4a | Supertone, Supertonic 3 F1–F5 e M1–M5 | Open RAIL-M | Otto conversazioni, anche in tedesco |
+| terrazza.ogg, terrazza.m4a | Supertone, Supertonic 3 F1–F5 e M1–M5 | Open RAIL-M | Quattordici conversazioni, anche in tedesco |
+| pista.ogg, pista.m4a | Supertone, Supertonic 3 F1–F5 e M1–M5 | Open RAIL-M | Quattordici conversazioni, anche in tedesco |
 | ritmo-0.ogg, ritmo-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Incoraggiamenti e frenata |
 | ritmo-1.ogg, ritmo-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Ripartenza, direzioni e gobbe |
 | avvisi.ogg, avvisi.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Zaino, fiato, emergenze e lupi |
@@ -51,6 +51,24 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | passanti.ogg, passanti.m4a | Supertone, Supertonic 3 M1–M5, F2–F5 | Open RAIL-M | Proteste e brindisi |
 | cardamone-0.ogg, cardamone-0.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Maresciallo Cardamone, battute 1–10 |
 | cardamone-1.ogg, cardamone-1.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Maresciallo Cardamone, battute 11–19 |
+| sepp-0.ogg, sepp-0.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Luis, battute 1–10 |
+| sepp-1.ogg, sepp-1.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Luis, battute 11–18 |
+| milo-0.ogg, milo-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Milo, battute 1–10 |
+| milo-1.ogg, milo-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Milo, battute 11–17 |
+| fumagalli-0.ogg, fumagalli-0.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Fumagalli, battute 1–10 |
+| fumagalli-1.ogg, fumagalli-1.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Fumagalli, battute 11–20 |
+| fumagalli-2.ogg, fumagalli-2.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Fumagalli, battuta 21 |
+| rudi-0.ogg, rudi-0.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Rudi, battuta 1 |
+| impara-0.ogg, impara-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Primi passi, battute 1–11 |
+| impara-1.ogg, impara-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Primi passi, battute 12–18 |
+| prepara-0.ogg, prepara-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 1–11 |
+| prepara-1.ogg, prepara-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 12–22 |
+| prepara-2.ogg, prepara-2.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 23–33 |
+| prepara-3.ogg, prepara-3.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 34–46 |
+| prepara-4.ogg, prepara-4.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 47–50 |
+| lezioni-0.ogg, lezioni-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Scuola sci, battute 1–9 |
+
+Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli e Rudi. I fattori sono in `strumenti/incidi-voci.py`.
 
 ## Provini privati, esclusi dal sito
 

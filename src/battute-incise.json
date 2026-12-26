@@ -96,6 +96,78 @@
      22.715,
      1.175
     ]
+   ],
+   [
+    [
+     "terrazza",
+     23.99,
+     1.245
+    ],
+    [
+     "terrazza",
+     25.335,
+     1.235
+    ]
+   ],
+   [
+    [
+     "terrazza",
+     26.67,
+     1.335
+    ],
+    [
+     "terrazza",
+     28.105,
+     2.035
+    ]
+   ],
+   [
+    [
+     "terrazza",
+     30.24,
+     0.995
+    ],
+    [
+     "terrazza",
+     31.335,
+     1.745
+    ]
+   ],
+   [
+    [
+     "terrazza",
+     33.18,
+     1.245
+    ],
+    [
+     "terrazza",
+     34.525,
+     1.945
+    ]
+   ],
+   [
+    [
+     "terrazza",
+     36.57,
+     1.465
+    ],
+    [
+     "terrazza",
+     38.135,
+     2.285
+    ]
+   ],
+   [
+    [
+     "terrazza",
+     40.52,
+     1.355
+    ],
+    [
+     "terrazza",
+     41.975,
+     1.605
+    ]
    ]
   ],
   "pista": [
@@ -193,6 +265,78 @@
      "pista",
      23.335,
      0.705
+    ]
+   ],
+   [
+    [
+     "pista",
+     24.14,
+     1.505
+    ],
+    [
+     "pista",
+     25.745,
+     1.555
+    ]
+   ],
+   [
+    [
+     "pista",
+     27.4,
+     1.195
+    ],
+    [
+     "pista",
+     28.695,
+     2.175
+    ]
+   ],
+   [
+    [
+     "pista",
+     30.97,
+     0.935
+    ],
+    [
+     "pista",
+     32.005,
+     1.895
+    ]
+   ],
+   [
+    [
+     "pista",
+     34.0,
+     1.735
+    ],
+    [
+     "pista",
+     35.835,
+     1.925
+    ]
+   ],
+   [
+    [
+     "pista",
+     37.86,
+     1.395
+    ],
+    [
+     "pista",
+     39.355,
+     1.375
+    ]
+   ],
+   [
+    [
+     "pista",
+     40.83,
+     1.055
+    ],
+    [
+     "pista",
+     41.985,
+     1.755
     ]
    ]
   ]
@@ -3666,6 +3810,896 @@
     27.6,
     3.535
    ]
+  ],
+  "Questa è fonduta. Sembra sciolina. Non è sciolina.": [
+   [
+    "sepp-1",
+    0.0,
+    3.495
+   ]
+  ],
+  "Quando Rudi guarda, tu sei neve. Quando non guarda, spalmi.": [
+   [
+    "sepp-1",
+    3.595,
+    3.925
+   ]
+  ],
+  "Schade. Die Fondue wird kalt.": [
+   [
+    "sepp-1",
+    7.62,
+    1.545
+   ]
+  ],
+  "Piano. E quando si gratta la testa, freni.": [
+   [
+    "sepp-1",
+    9.265,
+    2.675
+   ]
+  ],
+  "Profumano di festa. Contento?": [
+   [
+    "sepp-1",
+    12.04,
+    1.835
+   ]
+  ],
+  "Però con la fonduta, a cento all’ora… si può fare male.": [
+   [
+    "sepp-1",
+    13.975,
+    3.595
+   ]
+  ],
+  "Gut. Vincere si vince con le gambe. Il resto lo mangio io.": [
+   [
+    "sepp-1",
+    17.67,
+    3.975
+   ]
+  ],
+  "Deine Wahl. Dein Schlaf.": [
+   [
+    "sepp-1",
+    21.745,
+    1.245
+   ]
+  ],
+  "Grüß Gott. Du bist der, der alles umfährt?": [
+   [
+    "sepp-0",
+    0.0,
+    2.415
+   ]
+  ],
+  "Luis. Guido Brunhilde. Undici tonnellate, gran carattere.": [
+   [
+    "sepp-0",
+    2.515,
+    4.035
+   ]
+  ],
+  "Stanotte la valle è buia e i fari sono rotti. Rotti bene.": [
+   [
+    "sepp-0",
+    6.65,
+    3.905
+   ]
+  ],
+  "Tu scendi con la lampada e segui le torce. Io vengo dopo.": [
+   [
+    "sepp-0",
+    10.655,
+    3.625
+   ]
+  ],
+  "Gut. Brunhilde schläft gern.": [
+   [
+    "sepp-0",
+    14.38,
+    1.815
+   ]
+  ],
+  "Non guardare gli sci. Loro sanno dove sono.": [
+   [
+    "sepp-0",
+    16.295,
+    2.745
+   ]
+  ],
+  "Bravo. Augen vor. Occhi avanti.": [
+   [
+    "sepp-0",
+    19.14,
+    2.485
+   ]
+  ],
+  "Adesso il bosco. Una torcia, e già cerchi la prossima.": [
+   [
+    "sepp-0",
+    21.725,
+    3.485
+   ]
+  ],
+  "Gatto. Delle nevi.": [
+   [
+    "sepp-0",
+    25.31,
+    1.505
+   ]
+  ],
+  "Gli sci di Volpe sono là sotto. Con la guardia.": [
+   [
+    "sepp-0",
+    26.915,
+    3.225
+   ]
+  ],
+  "Va bene! Va bene. L’ho venduto a Volpe. Cioè, quasi.": [
+   [
+    "milo-1",
+    0.0,
+    3.84287
+   ]
+  ],
+  "Mi pagava l’affitto. Tre mesi. E la telecamera.": [
+   [
+    "milo-1",
+    3.94287,
+    3.33812
+   ]
+  ],
+  "Ehi… lo senti anche tu questo rumore?": [
+   [
+    "milo-1",
+    7.381,
+    2.11908
+   ]
+  ],
+  "VALANGA! Non frenare! NON FRENARE!": [
+   [
+    "milo-1",
+    9.60008,
+    3.30954
+   ]
+  ],
+  "Siamo vivi. E non stavo filmando.": [
+   [
+    "milo-1",
+    13.00962,
+    2.1
+   ]
+  ],
+  "Dopo quello che ho fatto? …Ti devo una vita. E un caffè.": [
+   [
+    "milo-1",
+    15.20963,
+    3.84287
+   ]
+  ],
+  "Giusto. Almeno inquadrami bene.": [
+   [
+    "milo-1",
+    19.1525,
+    2.15717
+   ]
+  ],
+  "Scusi! Questa è la pista del bar?": [
+   [
+    "fumagalli-0",
+    0.0,
+    1.91042
+   ]
+  ],
+  "In cima a cosa? Io sono in cima!": [
+   [
+    "fumagalli-0",
+    2.01042,
+    1.65567
+   ]
+  ],
+  "Lo sapevo. Il bar aveva un tetto.": [
+   [
+    "fumagalli-0",
+    3.76608,
+    1.81604
+   ]
+  ],
+  "Ragionier Fumagalli. Seconda ora di sci. Della vita.": [
+   [
+    "fumagalli-0",
+    5.68213,
+    2.76887
+   ]
+  ],
+  "Mi accompagna giù? Io la seguo. Se non corre.": [
+   [
+    "fumagalli-0",
+    8.551,
+    2.54246
+   ]
+  ],
+  "Non mi muovo. Ne sono capace benissimo.": [
+   [
+    "fumagalli-0",
+    11.19346,
+    2.19342
+   ]
+  ],
+  "Eccomi! Credo. Lei tenga questa velocità!": [
+   [
+    "fumagalli-0",
+    13.48687,
+    2.34437
+   ]
+  ],
+  "Sto curvando! Lo dica a mia moglie!": [
+   [
+    "fumagalli-0",
+    15.93125,
+    2.14625
+   ]
+  ],
+  "Ma lei frena senza cadere? È legale?": [
+   [
+    "fumagalli-0",
+    18.1775,
+    1.57079
+   ]
+  ],
+  "Vivo! E ho lo scontrino.": [
+   [
+    "fumagalli-0",
+    19.84829,
+    1.38208
+   ]
+  ],
+  "Sa chi mi ha mandato lassù? Uno tutto bianco, tutto dorato.": [
+   [
+    "fumagalli-1",
+    0.0,
+    3.23117
+   ]
+  ],
+  "Questa pista è per soci. Io sono socio della bocciofila!": [
+   [
+    "fumagalli-1",
+    3.33117,
+    2.59908
+   ]
+  ],
+  "Se le serve un ragioniere, io so contare. Anche i torti.": [
+   [
+    "fumagalli-1",
+    6.03025,
+    3.00475
+   ]
+  ],
+  "Ho scritto la sfida. In bella copia, tre copie.": [
+   [
+    "fumagalli-1",
+    9.135,
+    2.49529
+   ]
+  ],
+  "Volpe è in fondo alla pista. In mezzo ci sono tutti gli altri.": [
+   [
+    "fumagalli-1",
+    11.73029,
+    3.29721
+   ]
+  ],
+  "Ballano. Non guardano. Alcuni non stanno in piedi già da soli.": [
+   [
+    "fumagalli-1",
+    15.1275,
+    3.467
+   ]
+  ],
+  "Intanto controllo le virgole.": [
+   [
+    "fumagalli-1",
+    18.6945,
+    1.27833
+   ]
+  ],
+  "Curve corte! E chieda permesso!": [
+   [
+    "fumagalli-1",
+    20.07283,
+    1.85379
+   ]
+  ],
+  "Un attimo. Ho letto il contratto. Tutte le trentuno pagine.": [
+   [
+    "fumagalli-1",
+    22.02662,
+    3.21229
+   ]
+  ],
+  "Il cancello va aperto a chiunque lo chieda con un modulo.": [
+   [
+    "fumagalli-1",
+    25.33892,
+    2.41042
+   ]
+  ],
+  "Ne ho stampati novemila.": [
+   [
+    "fumagalli-2",
+    0.0,
+    1.17454
+   ]
+  ],
+  "Il sottoscritto sfida… Ci sono tre timbri.": [
+   [
+    "rudi-0",
+    0.0,
+    3.64737
+   ]
+  ],
+  "Curva a destra": [
+   [
+    "impara-0",
+    0.0,
+    0.915
+   ]
+  ],
+  "E ora a sinistra": [
+   [
+    "impara-0",
+    1.015,
+    1.105
+   ]
+  ],
+  "In avanti: ti abbassi e vai forte": [
+   [
+    "impara-0",
+    2.22,
+    3.155
+   ]
+  ],
+  "Indietro: la tavola va di traverso e frena": [
+   [
+    "impara-0",
+    5.475,
+    3.615
+   ]
+  ],
+  "Indietro per frenare": [
+   [
+    "impara-0",
+    9.19,
+    1.255
+   ]
+  ],
+  "Di traverso, spingi a destra o a sinistra: scivoli come una foglia": [
+   [
+    "impara-0",
+    10.545,
+    4.925
+   ]
+  ],
+  "Tieni premuto, poi molla: salti": [
+   [
+    "impara-0",
+    15.57,
+    1.915
+   ]
+  ],
+  "Con l’altra mano ti guardi attorno": [
+   [
+    "impara-0",
+    17.585,
+    1.705
+   ]
+  ],
+  "Bravo! Ora segui la freccia in basso": [
+   [
+    "impara-0",
+    19.39,
+    2.395
+   ]
+  ],
+  "Di fianco, piega le gambe": [
+   [
+    "impara-0",
+    21.885,
+    1.525
+   ]
+  ],
+  "Vai sulle punte dei piedi": [
+   [
+    "impara-0",
+    23.51,
+    1.365
+   ]
+  ],
+  "E ora siediti sui talloni": [
+   [
+    "impara-1",
+    0.0,
+    1.535
+   ]
+  ],
+  "Giù basso, e vai forte": [
+   [
+    "impara-1",
+    1.635,
+    1.515
+   ]
+  ],
+  "Gira le spalle e il bacino verso il telefono: la tavola va di traverso e frena": [
+   [
+    "impara-1",
+    3.25,
+    5.645
+   ]
+  ],
+  "Piega le gambe": [
+   [
+    "impara-1",
+    8.995,
+    0.975
+   ]
+  ],
+  "Porta il bacino a destra": [
+   [
+    "impara-1",
+    10.07,
+    1.395
+   ]
+  ],
+  "Giù a uovo, e vai forte": [
+   [
+    "impara-1",
+    11.565,
+    1.565
+   ]
+  ],
+  "Allarga i piedi per frenare": [
+   [
+    "impara-1",
+    13.23,
+    1.565
+   ]
+  ],
+  "Prima cosa: due metri liberi intorno a te, niente tappeti che scivolano. Scalda le gambe con dieci piegamenti leggeri. Se qualcosa fa male, fermati": [
+   [
+    "prepara-0",
+    0.0,
+    11.565
+   ]
+  ],
+  "Appoggia il telefono, allontanati, e mettiti di profilo": [
+   [
+    "prepara-0",
+    11.665,
+    3.965
+   ]
+  ],
+  "Appoggia il telefono e fai qualche passo indietro. Devo vederti dalla testa ai piedi": [
+   [
+    "prepara-0",
+    15.73,
+    5.855
+   ]
+  ],
+  "Girati di lato": [
+   [
+    "prepara-0",
+    21.685,
+    1.515
+   ]
+  ],
+  "Mettiti di fronte allo schermo": [
+   [
+    "prepara-0",
+    23.3,
+    1.585
+   ]
+  ],
+  "Ti vedo. Stai dritto, gambe tese, mani avanti": [
+   [
+    "prepara-0",
+    24.985,
+    4.095
+   ]
+  ],
+  "Porta le mani avanti": [
+   [
+    "prepara-0",
+    29.18,
+    0.895
+   ],
+   [
+    "prepara-0",
+    30.175,
+    1.305
+   ],
+   [
+    "prepara-0",
+    31.58,
+    1.335
+   ],
+   [
+    "prepara-0",
+    33.015,
+    1.105
+   ]
+  ],
+  "Stai dritto e fermo": [
+   [
+    "prepara-0",
+    34.22,
+    1.205
+   ]
+  ],
+  "Bene. Ora mettiti in posizione da sci, ginocchia piegate e mani davanti": [
+   [
+    "prepara-1",
+    0.0,
+    3.235
+   ]
+  ],
+  "Risali un poco": [
+   [
+    "prepara-1",
+    3.335,
+    1.015
+   ],
+   [
+    "prepara-1",
+    4.45,
+    0.835
+   ],
+   [
+    "prepara-1",
+    5.385,
+    1.095
+   ],
+   [
+    "prepara-1",
+    6.58,
+    0.965
+   ]
+  ],
+  "Non ti vedo più. Torna davanti alla fotocamera": [
+   [
+    "prepara-1",
+    7.645,
+    3.635
+   ]
+  ],
+  "Pausa": [
+   [
+    "prepara-1",
+    11.38,
+    0.435
+   ],
+   [
+    "prepara-1",
+    11.915,
+    1.115
+   ],
+   [
+    "prepara-1",
+    13.13,
+    0.925
+   ],
+   [
+    "prepara-1",
+    14.155,
+    1.135
+   ]
+  ],
+  "Doppio!": [
+   [
+    "prepara-1",
+    15.39,
+    0.645
+   ]
+  ],
+  "Sei pronto. La montagna è tua": [
+   [
+    "prepara-2",
+    0.0,
+    1.555
+   ]
+  ],
+  "Così funziona. Ora tocca a te": [
+   [
+    "prepara-2",
+    1.655,
+    2.105
+   ]
+  ],
+  "Non ti vedo": [
+   [
+    "prepara-2",
+    3.86,
+    0.755
+   ],
+   [
+    "prepara-2",
+    4.715,
+    1.245
+   ],
+   [
+    "prepara-2",
+    6.06,
+    1.495
+   ],
+   [
+    "prepara-2",
+    7.655,
+    1.745
+   ]
+  ],
+  "Vai più indietro": [
+   [
+    "prepara-2",
+    9.5,
+    1.105
+   ],
+   [
+    "prepara-2",
+    10.705,
+    1.045
+   ],
+   [
+    "prepara-2",
+    11.85,
+    1.075
+   ],
+   [
+    "prepara-2",
+    13.025,
+    1.365
+   ]
+  ],
+  "Inclina il telefono in basso": [
+   [
+    "prepara-2",
+    14.49,
+    1.635
+   ]
+  ],
+  "Inclina il telefono in alto": [
+   [
+    "prepara-3",
+    0.0,
+    1.525
+   ]
+  ],
+  "Vieni più vicino": [
+   [
+    "prepara-3",
+    1.625,
+    1.215
+   ],
+   [
+    "prepara-3",
+    2.94,
+    0.815
+   ],
+   [
+    "prepara-3",
+    3.855,
+    1.165
+   ],
+   [
+    "prepara-3",
+    5.12,
+    1.345
+   ]
+  ],
+  "Spostati a sinistra": [
+   [
+    "prepara-3",
+    6.565,
+    1.185
+   ],
+   [
+    "prepara-3",
+    7.85,
+    0.925
+   ],
+   [
+    "prepara-3",
+    8.875,
+    1.425
+   ],
+   [
+    "prepara-3",
+    10.4,
+    1.395
+   ]
+  ],
+  "Spostati a destra": [
+   [
+    "prepara-3",
+    11.895,
+    1.185
+   ],
+   [
+    "prepara-3",
+    13.18,
+    0.775
+   ],
+   [
+    "prepara-3",
+    14.055,
+    1.345
+   ],
+   [
+    "prepara-3",
+    15.5,
+    1.155
+   ]
+  ],
+  "Ti vedo a metà": [
+   [
+    "prepara-4",
+    0.0,
+    0.885
+   ]
+  ],
+  "Mettiti di fianco, con una spalla verso il telefono e i piedi larghi": [
+   [
+    "prepara-4",
+    0.985,
+    4.505
+   ]
+  ],
+  "Ti vedo. Stai dritto, piedi larghi, e guarda lo schermo": [
+   [
+    "prepara-4",
+    5.59,
+    4.165
+   ]
+  ],
+  "Bene. Ora piega le gambe, come sulla tavola": [
+   [
+    "prepara-4",
+    9.855,
+    2.955
+   ]
+  ],
+  "Mettiti di profilo rispetto allo schermo. Correggo la posizione da cui parte tutto.": [
+   [
+    "lezioni-0",
+    0.0,
+    5.625
+   ]
+  ],
+  "Scendi dritto. Piegati quando la pista si alza sotto di te, distenditi dopo la gobba.": [
+   [
+    "lezioni-0",
+    5.725,
+    5.755
+   ]
+  ],
+  "Talloni larghi e punte vicine, come una fetta di pizza. Quando dico frena, allarga fino a fermarti.": [
+   [
+    "lezioni-0",
+    11.58,
+    6.795
+   ]
+  ],
+  "Curve larghe. Bacino dentro la curva, ma il peso resta sul piede esterno.": [
+   [
+    "lezioni-0",
+    18.475,
+    5.025
+   ]
+  ],
+  "Girano le gambe, non le spalle. Il petto guarda sempre lo schermo.": [
+   [
+    "lezioni-0",
+    23.6,
+    4.555
+   ]
+  ],
+  "Adesso conduciamo. Bacino dentro, spalle fuori, e la gamba interna si piega.": [
+   [
+    "lezioni-0",
+    28.255,
+    5.245
+   ]
+  ],
+  "Curve corte e continue. Le gambe lavorano, il busto resta calmo.": [
+   [
+    "lezioni-0",
+    33.6,
+    4.425
+   ]
+  ],
+  "Ora le porte. Guarda sempre quella dopo.": [
+   [
+    "lezioni-0",
+    38.125,
+    2.725
+   ]
+  ],
+  "Pista tua. Scia come sai, io guardo tutto e ti correggo.": [
+   [
+    "lezioni-0",
+    40.95,
+    3.645
+   ]
+  ],
+  "Eccoti! Milo. Filmo tutto, monto niente.": [
+   [
+    "milo-0",
+    0.0,
+    3.31908
+   ]
+  ],
+  "Un video su di te, prima della gara. Salti, trick, gloria.": [
+   [
+    "milo-0",
+    3.41908,
+    3.79525
+   ]
+  ],
+  "Sessanta punti in tre minuti. Io il doppio, ma non si vanta.": [
+   [
+    "milo-0",
+    7.31433,
+    3.85242
+   ]
+  ],
+  "Tranquillo. La batteria è al tre per cento da ieri.": [
+   [
+    "milo-0",
+    11.26675,
+    2.87146
+   ]
+  ],
+  "Cerca un trampolino! In aria lancia un trick!": [
+   [
+    "milo-0",
+    14.23821,
+    2.95717
+   ]
+  ],
+  "Bello! Milioni di visualizzazioni. Forse dodici.": [
+   [
+    "milo-0",
+    17.29537,
+    3.82383
+   ]
+  ],
+  "Senti… Toni tiene ancora quel quaderno nella giacca rossa?": [
+   [
+    "milo-0",
+    21.21921,
+    3.62383
+   ]
+  ],
+  "Così. Per il video. Per… l’inquadratura.": [
+   [
+    "milo-0",
+    24.94304,
+    2.68096
+   ]
+  ],
+  "Ah. Tasca destra? No, così, curiosità.": [
+   [
+    "milo-0",
+    27.724,
+    2.61429
+   ]
+  ],
+  "Devo scappare. Letteralmente.": [
+   [
+    "milo-0",
+    30.43829,
+    1.78575
+   ]
   ]
  },
  "coppie": {
@@ -3677,7 +4711,13 @@
    "MM",
    "FM",
    "FM",
-   "MF"
+   "MF",
+   "MM",
+   "MM",
+   "MM",
+   "FF",
+   "FF",
+   "FF"
   ],
   "pista": [
    "FM",
@@ -3687,7 +4727,13 @@
    "MF",
    "MF",
    "FM",
-   "FM"
+   "FM",
+   "MM",
+   "MM",
+   "MM",
+   "FF",
+   "FF",
+   "FF"
   ]
  }
 }

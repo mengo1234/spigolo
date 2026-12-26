@@ -62,6 +62,10 @@ const c = {
 }
 const suono = { c, g:nodo(), fine:nodo() }, musica = canaleMusica(c,suono.g)
 const v = new Voce(suono)
+await v.di('')
+await v.di(undefined)
+assert.equal(v.ora,undefined)
+assert.equal(dette.length,0)
 const comando = 'Alza il petto'
 for (const nome of pacchi) v.banca.pronte.set(nome,{})
 for(const [inizio,k] of [['Ultime forze: ','Ultime forze'],['Toh, una caramella in tasca! Ancora due minuti: ','Caramella']]){
@@ -107,7 +111,9 @@ const quarta = v.di('Pausa',{forza:false})
 assert.equal(dette.length,2)
 dette.at(-1).onend()
 await terza
-assert.equal(dette.at(-1).text,'Pausa')
+assert.equal(v.ora.testo,'Pausa')
+assert.equal(dette.length,2)
+assert.ok(indice.frasi.Pausa.some(([,da])=>da===partite.at(-1).da))
 v.accesa = false
 await quarta
 assert.equal(v.ora,null)
@@ -132,11 +138,11 @@ await primaDelCambio
 sblocca()
 await Promise.resolve()
 assert.equal(v.ora,null)
-assert.equal(dette.length,3)
+assert.equal(dette.length,2)
 v.banca.carica = async()=>null
 const manca = v.di(comando)
 await new Promise(r=>setImmediate(r))
-assert.equal(dette.length,4)
+assert.equal(dette.length,3)
 dette.at(-1).onend()
 await manca
 ok('Download unico, cambio di formato, nessuna voce tardiva dopo uscita e riserva telefonica')

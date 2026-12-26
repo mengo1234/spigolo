@@ -75,6 +75,10 @@ def codifica(cartella, nome, righe):
     campioni, tagli, n = [], [], 0
     for r in righe:
         y = monta(cartella / (r['id'] + '.wav'))
+        # Colore del personaggio, applicato anche alla velocità della presa.
+        if r.get('personaggio') in ('milo', 'fumagalli', 'rudi'):
+            rapporto = {'milo': 105, 'fumagalli': 106, 'rudi': 95}[r['personaggio']]
+            y = signal.resample_poly(y, 100, rapporto)
         tagli.append([nome, round(n/R, 5), round(len(y)/R, 5)])
         campioni.extend([y, np.zeros(2400)])
         n += len(y) + 2400

@@ -4,7 +4,6 @@ maestro	guida	armi	parlato	Doppietta. Braccia avanti per mirare, tira indietro u
 maestro	guida	armi	parlato	Carabina da biathlon. Braccia avanti per mirare, tira indietro una mano per sparare	armi.js:1
 maestro	guida	armi	parlato	Sparaneve. Braccia avanti per mirare, tira indietro una mano per sparare	armi.js:1
 speaker	entusiasta	avventura	parlato	Via!	avventura.js:137
-speaker	entusiasta	avventura	parlato	Hai visto? Lo yeti!	avventura.js:154
 speaker	entusiasta	premio	parlato	{medaglia} / {medaglia}, hai battuto il rivale / {medaglia}, nuovo record / Alza una mano per rifarla	avventura.js:1
 maestro	guida	caduta	parlato	Che botta!	caduta.js:1
 maestro	guida	caduta	parlato	Trick mancato!	caduta.js:1
@@ -46,14 +45,17 @@ ospite	festa	male3	fumetto	Tutto bene… ultimo giro!	festa.js:21
 ospite	festa	ciao	fumetto	Vieni, brinda con noi! / Hoila! / Servus!	festa.js:21
 ospite	festa	paura	fumetto	Aiuto! / Giù! / Scappa!	festa.js:21
 maestro	paura	finale	parlato	Lupi…	finale.js:83
-sciatore	seccato	PROTESTE	parlato	Ehi! Ma guarda dove vai! / Sei matto?! Vai piano! / Ero davanti io: la precedenza è mia! / Ma dai, il mio ginocchio! / La pista è larga, eh! / Al rifugio offri tu, capito?	gente-pista.js:9
-allievo	seccato	PROTESTE_BIMBI	parlato	Maestrooo! / Uffa, mi ero quasi alzato! / Lo dico alla mamma!	gente-pista.js:10
-sciatore	allegro	BATTUTE	fumetto	Ancora una e poi rifugio! / Ho le gambe di legno… / Ma l’hai visto quello? / Che neve oggi! / Aspettiamo gli altri / Dov’è la Manuela? / Io da qui non scendo più / Foto! Foto!	gente-pista.js:11
-sciatore	allegro	BATTUTE_SEDUTO	fumetto	Resto qui, grazie / Chi ha messo la neve per terra? / Cinque minuti e riparto / Non ridete!	gente-pista.js:12
-maestro scuola	allegro	SCUOLA	fumetto	Pizza! Pizza! / Tutti dietro di me! / Spazzaneve, bravi! / Curvaaa… così!	gente-pista.js:13
-maestro	guida	giochi	parlato	Valanga! Scappa, giù a uovo!	giochi.js:93
-maestro	guida	giochi	parlato	Giù!	giochi.js:95
-maestro	guida	giochi	parlato	Percorso segreto scoperto. {…} di {…} / Nuovo record! / Fuori!	giochi.js:109
+sciatore	seccato	PROTESTE	parlato	Ehi! Ma guarda dove vai! / Sei matto?! Vai piano! / Ero davanti io: la precedenza è mia! / Ma dai, il mio ginocchio! / La pista è larga, eh! / Al rifugio offri tu, capito?	gente-pista.js:10
+allievo	seccato	PROTESTE_BIMBI	parlato	Maestrooo! / Uffa, mi ero quasi alzato! / Lo dico alla mamma!	gente-pista.js:11
+sciatore	allegro	BATTUTE	fumetto	Ancora una e poi rifugio! / Ho le gambe di legno… / Ma l’hai visto quello? / Che neve oggi! / Aspettiamo gli altri / Dov’è la Manuela? / Io da qui non scendo più / Foto! Foto!	gente-pista.js:12
+sciatore	allegro	BATTUTE_SEDUTO	fumetto	Resto qui, grazie / Chi ha messo la neve per terra? / Cinque minuti e riparto / Non ridete!	gente-pista.js:13
+maestro scuola	allegro	SCUOLA	fumetto	Pizza! Pizza! / Tutti dietro di me! / Spazzaneve, bravi! / Curvaaa… così!	gente-pista.js:14
+maestro	guida	giochi	parlato	Lo yeti! Scappa!	giochi.js:50
+maestro	guida	giochi	parlato	Mmmmh!	giochi.js:57
+maestro	guida	giochi	parlato	Seminato!	giochi.js:59
+maestro	guida	giochi	parlato	Valanga! Scappa, giù a uovo!	giochi.js:145
+maestro	guida	giochi	parlato	Giù!	giochi.js:147
+maestro	guida	giochi	parlato	Una via che non c’è su nessuna cartina. / Percorso segreto scoperto. {…} di {…} / Nuovo record! / Fuori!	giochi.js:172
 maestro	guida	granate	parlato	Granata. Carica il braccio e tira	granate.js:1
 maestro	guida	granate	parlato	Bomba di neve. Carica il braccio e tira	granate.js:1
 maestro	guida	granate	parlato	Scatola di botti. Carica il braccio e tira	granate.js:1
@@ -133,9 +135,9 @@ banco	cordiale	locanda	parlato	Madonna, che faccia! Siediti / Griaß di! Cosa ti
 banco	cordiale	locanda	parlato	Lo zaino è pieno / Non ti bastano. Mi aiuti coi piatti? / Non ti bastano le monete	locanda.js:107
 banco	cordiale	locanda	parlato	Tienili dritti!	locanda.js:120
 banco	cordiale	locanda	parlato	Buona discesa! / Torna presto! / Occhio alle curve!	locanda.js:122
-banco	cordiale	locanda	parlato	Piano, che dopo devi sciare!	locanda.js:161
-banco	cordiale	locanda	parlato	Ehi, i miei piatti!	locanda.js:175
-banco	cordiale	locanda	parlato	Bravissimo! Tieni / Grazie lo stesso. Tieni	locanda.js:176
+banco	cordiale	locanda	parlato	Piano, che dopo devi sciare!	locanda.js:180
+banco	cordiale	locanda	parlato	Ehi, i miei piatti!	locanda.js:200
+banco	cordiale	locanda	parlato	Bravissimo! Tieni / Grazie lo stesso. Tieni	locanda.js:201
 maestro	attento	aiuto	parlato	Schiaccia la linguetta dello scarpone	maestro.js:23
 maestro	contento	lode	parlato	Ecco, gambe morbide	maestro.js:23
 maestro	attento	aiuto	parlato	Distenditi, poi scendi piano in curva	maestro.js:32
@@ -183,43 +185,43 @@ maestro	attento	voce	parlato	Apri le ginocchia	maestro.js:1
 maestro	attento	voce	parlato	Allarga i piedi	maestro.js:1
 maestro	contento	profilo	parlato	Perfetto, senti questa posizione	maestro.js:1
 maestro	guida	lode	parlato	Bella curva / Continua così / Ottimo ritmo	maestro.js:1
-maestro	guida	main	parlato	{…}. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.	main.js:67
-maestro	guida	main	parlato	Scia dove vuoi. Segui la freccia.	main.js:71
-maestro	guida	main	parlato	Ti seguo io	main.js:148
-maestro	guida	main	parlato	Ciao! Sono il tuo maestro. Andiamo a sciare?	main.js:151
-maestro	guida	main	parlato	Prima cosa: due metri liberi intorno a te, niente tappeti che scivolano. Scalda le gambe con dieci piegamenti leggeri. Se qualcosa fa male, fermati	main.js:208
-maestro	guida	main	parlato	Appoggia il telefono, allontanati, e mettiti di profilo / Appoggia il telefono e fai qualche passo indietro. Devo vederti dalla testa ai piedi	main.js:210
-maestro	guida	main	parlato	Girati di lato	main.js:254
-maestro	guida	main	parlato	Mettiti di fronte allo schermo	main.js:255
-maestro	guida	main	parlato	Ti vedo. Stai dritto, gambe tese, mani avanti	main.js:257
-maestro	guida	main	parlato	Porta le mani avanti	main.js:264
-maestro	guida	main	parlato	Stai dritto e fermo	main.js:265
-maestro	guida	main	parlato	Bene. Ora mettiti in posizione da sci, ginocchia piegate e mani davanti	main.js:266
-maestro	guida	main	parlato	Piega di più le ginocchia	main.js:271
-maestro	guida	main	parlato	Risali un poco	main.js:272
-maestro	guida	main	parlato	Sfida del giorno fatta!	main.js:326
-maestro	guida	main	parlato	Torna sul segno di partenza	main.js:387
-maestro	guida	main	parlato	Non ti vedo più. Torna davanti alla fotocamera / Pausa	main.js:403
-maestro	guida	main	parlato	Si riparte	main.js:404
-maestro	guida	main	parlato	Atterra piegando le ginocchia	main.js:432
-maestro	guida	main	parlato	Doppio! / Trick!	main.js:453
-maestro	guida	main	parlato	Sei pronto. La montagna è tua	main.js:485
-maestro	guida	main	parlato	Ti riporto in pista	main.js:553
-maestro	guida	main	parlato	Si sale	main.js:559
-maestro	guida	main	parlato	Vai	main.js:616
-maestro	guida	main	parlato	Frena	main.js:617
-maestro	guida	main	parlato	Giù / Su	main.js:620
-maestro	guida	main	parlato	Destra / Sinistra	main.js:623
-maestro	guida	main	parlato	Arrivo. {…} punti / {…} punti	main.js:655
-maestro	guida	main	parlato	Così funziona. Ora tocca a te / Voto {…}. {…}	main.js:698
-maestro	guida	inquadratura	parlato	Non ti vedo	main.js:241
-maestro	guida	inquadratura	parlato	Vai più indietro	main.js:241
-maestro	guida	inquadratura	parlato	Inclina il telefono in basso	main.js:241
-maestro	guida	inquadratura	parlato	Inclina il telefono in alto	main.js:242
-maestro	guida	inquadratura	parlato	Vieni più vicino	main.js:242
-maestro	guida	inquadratura	parlato	Spostati a sinistra	main.js:242
-maestro	guida	inquadratura	parlato	Spostati a destra	main.js:242
-maestro	guida	inquadratura	parlato	Ti vedo a metà	main.js:242
+maestro	guida	main	parlato	{…}. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.	main.js:69
+maestro	guida	main	parlato	Scia dove vuoi. Segui la freccia.	main.js:73
+maestro	guida	main	parlato	Ti seguo io	main.js:150
+maestro	guida	main	parlato	Ciao! Sono il tuo maestro. Andiamo a sciare?	main.js:153
+maestro	guida	main	parlato	Prima cosa: due metri liberi intorno a te, niente tappeti che scivolano. Scalda le gambe con dieci piegamenti leggeri. Se qualcosa fa male, fermati	main.js:210
+maestro	guida	main	parlato	Appoggia il telefono, allontanati, e mettiti di profilo / Appoggia il telefono e fai qualche passo indietro. Devo vederti dalla testa ai piedi	main.js:212
+maestro	guida	main	parlato	Girati di lato	main.js:257
+maestro	guida	main	parlato	Mettiti di fronte allo schermo	main.js:258
+maestro	guida	main	parlato	Ti vedo. Stai dritto, gambe tese, mani avanti	main.js:260
+maestro	guida	main	parlato	Porta le mani avanti	main.js:267
+maestro	guida	main	parlato	Stai dritto e fermo	main.js:268
+maestro	guida	main	parlato	Bene. Ora mettiti in posizione da sci, ginocchia piegate e mani davanti	main.js:269
+maestro	guida	main	parlato	Piega di più le ginocchia	main.js:274
+maestro	guida	main	parlato	Risali un poco	main.js:275
+maestro	guida	main	parlato	Sfida del giorno fatta!	main.js:329
+maestro	guida	main	parlato	Torna sul segno di partenza	main.js:390
+maestro	guida	main	parlato	Non ti vedo più. Torna davanti alla fotocamera / Pausa	main.js:406
+maestro	guida	main	parlato	Si riparte	main.js:407
+maestro	guida	main	parlato	Atterra piegando le ginocchia	main.js:435
+maestro	guida	main	parlato	Doppio! / Trick!	main.js:456
+maestro	guida	main	parlato	Sei pronto. La montagna è tua	main.js:488
+maestro	guida	main	parlato	Ti riporto in pista	main.js:557
+maestro	guida	main	parlato	Si sale	main.js:563
+maestro	guida	main	parlato	Vai	main.js:620
+maestro	guida	main	parlato	Frena	main.js:621
+maestro	guida	main	parlato	Giù / Su	main.js:624
+maestro	guida	main	parlato	Destra / Sinistra	main.js:627
+maestro	guida	main	parlato	Arrivo. {…} punti / {…} punti	main.js:659
+maestro	guida	main	parlato	Così funziona. Ora tocca a te / Voto {…}. {…}	main.js:702
+maestro	guida	inquadratura	parlato	Non ti vedo	main.js:244
+maestro	guida	inquadratura	parlato	Vai più indietro	main.js:244
+maestro	guida	inquadratura	parlato	Inclina il telefono in basso	main.js:244
+maestro	guida	inquadratura	parlato	Inclina il telefono in alto	main.js:245
+maestro	guida	inquadratura	parlato	Vieni più vicino	main.js:245
+maestro	guida	inquadratura	parlato	Spostati a sinistra	main.js:245
+maestro	guida	inquadratura	parlato	Spostati a destra	main.js:245
+maestro	guida	inquadratura	parlato	Ti vedo a metà	main.js:245
 maestro	bilancio	voto	parlato	Posizione solida. Puoi passare alla pista. / Hai tenuto la posizione giusta per {secondi} secondi di fila. Il traguardo è venti. / Troppo breve per giudicare. Riprova una discesa intera. / Da migliorare per prima cosa: {difetto}. / Discesa pulita. Nessun difetto da correggere.	main.js:1
 toni	guida	palco	parlato	Tu, sì, tu! Passa da me. Ti spiego a cosa servono le lamine.	palco.js:44
 speaker	guida	palco	parlato	Via!	palco.js:93
@@ -250,6 +252,11 @@ maestro	guida	percorsi-segreti	parlato	Grotta dei Cristalli. Dentro la montagna	
 maestro	guida	percorsi-segreti	parlato	Sentiero degli Gnomi. Fra gli alberi, piano piano	percorsi-segreti.js:1
 maestro	guida	percorsi-segreti	parlato	Bosco del Capriolo. Zitto, che scappa	percorsi-segreti.js:1
 maestro	guida	percorsi-segreti	parlato	La Serpentina. La pista da bob naturale	percorsi-segreti.js:1
+maestro	guida	percorsi-segreti	parlato	Il Bosco che si Accende. Passa vicino ai funghi, e si svegliano	percorsi-segreti.js:1
+maestro	guida	percorsi-segreti	parlato	La Pista dell’Aurora. Resta nella scia	percorsi-segreti.js:1
+maestro	guida	percorsi-segreti	parlato	Il Tubo di Ghiaccio. Le gemme stanno in alto, sulle pareti	percorsi-segreti.js:1
+maestro	guida	percorsi-segreti	parlato	Dietro la Cascata. Occhio ai ghiaccioli	percorsi-segreti.js:1
+maestro	guida	percorsi-segreti	parlato	La Pista Dimenticata. Uno slalom di tanti anni fa	percorsi-segreti.js:1
 maestro	guida	primi-passi	parlato	Piega le gambe	primi-passi.js:8
 maestro	guida	primi-passi	parlato	Porta il bacino a destra	primi-passi.js:9
 maestro	guida	primi-passi	parlato	E ora a sinistra	primi-passi.js:10
@@ -269,6 +276,8 @@ maestro	preoccupato	sopravvivi	parlato	Toh, una caramella in tasca! Ancora due m
 maestro	urgenza	distanza	parlato	cerca un rifugio / il rifugio è a {metri} metri / il rifugio è a {km} chilometri	sopravvivi.js:1
 committente	annuisce	storia	parlato	Riprendiamo da dove eravamo?	storia.js:73
 committente	spalle	storia	parlato	Quando vuoi. Sono qui.	storia.js:73
+maestro	guida	stranezze	parlato	Grazie! La prossima volta tengo gli occhi aperti!	stranezze.js:59
+maestro	guida	stranezze	parlato	Aaaah! / Ancora?	stranezze.js:61
 maestro	guida	tavola-corpo	parlato	Mettiti di fianco, con una spalla verso il telefono e i piedi larghi	tavola-corpo.js:82
 maestro	guida	tavola-corpo	parlato	Ti vedo. Stai dritto, piedi larghi, e guarda lo schermo	tavola-corpo.js:83
 maestro	guida	tavola-corpo	parlato	Stai dritto e fermo	tavola-corpo.js:86
@@ -533,6 +542,30 @@ F5	curiosa	pista	ambiente	Ancora un giro prima di pranzo?	prove/testi-voce.json
 M1	curiosa	pista	ambiente	Dai, c’è tempo!	prove/testi-voce.json
 F1	felice	pista	ambiente	Schau mal, da oben!	prove/testi-voce.json
 M2	felice	pista	ambiente	Wahnsinn!	prove/testi-voce.json
+M2	sornione	terrazza	ambiente	Hai portato i contanti?	prove/testi-voce.json
+M4	sornione	terrazza	ambiente	Io? Ho portato te!	prove/testi-voce.json
+M3	allegro	terrazza	ambiente	Due canederli e si riparte.	prove/testi-voce.json
+M5	allegro	terrazza	ambiente	Tu riparti. Io faccio il bis!	prove/testi-voce.json
+M5	curioso	terrazza	ambiente	Ma che ore sono?	prove/testi-voce.json
+M1	curioso	terrazza	ambiente	È ora di togliersi gli scarponi!	prove/testi-voce.json
+F4	allegro	terrazza	ambiente	Vuoi un po’ del mio strudel?	prove/testi-voce.json
+F2	allegro	terrazza	ambiente	Solo un angolino. Con la panna, però!	prove/testi-voce.json
+F3	sorpresa	terrazza	ambiente	C’è ancora posto fuori?	prove/testi-voce.json
+F1	sorpresa	terrazza	ambiente	Sì, al sole. Ti ho tenuto la sedia!	prove/testi-voce.json
+F5	curiosa	terrazza	ambiente	È tua la sciarpa rossa?	prove/testi-voce.json
+F4	curiosa	terrazza	ambiente	No, la mia è ancora in cabina!	prove/testi-voce.json
+M2	sornione	pista	ambiente	Tu vai avanti, io ti filmo.	prove/testi-voce.json
+M5	sornione	pista	ambiente	E se cado, cancella tutto!	prove/testi-voce.json
+M4	curioso	pista	ambiente	Ma il ponte era di là?	prove/testi-voce.json
+M1	curioso	pista	ambiente	Sì, ci siamo appena passati sotto!	prove/testi-voce.json
+M3	contento	pista	ambiente	È uscito il sole!	prove/testi-voce.json
+M2	contento	pista	ambiente	Finalmente vedo dove metto gli sci.	prove/testi-voce.json
+F1	allegro	pista	ambiente	Andiamo a prendere la seggiovia?	prove/testi-voce.json
+F5	allegro	pista	ambiente	Sì, ma stavolta saliamo insieme!	prove/testi-voce.json
+F3	stanca	pista	ambiente	Ho la neve nel collo.	prove/testi-voce.json
+F4	stanca	pista	ambiente	Ferma, te la tolgo io!	prove/testi-voce.json
+F2	sornione	pista	ambiente	Proviamo quella ripida?	prove/testi-voce.json
+F1	sornione	pista	ambiente	Certo. Dopo un bel caffè!	prove/testi-voce.json
 maestro	guida	Piega di più le gambe	registrato	Giù un po’ con le ginocchia! / Dai, piega le gambe! / Un po’ di più. Sì, così, giù! / Su, fammi vedere quelle molle!	prove/testi-voce.json
 maestro	guida	Su al cambio, giù in curva	registrato	Su al cambio, giù in curva! / Distendi le gambe, poi piega! / Al cambio sali, poi giù! / Dai, sali e scendi con la curva!	prove/testi-voce.json
 maestro	guida	Piega di più la gamba interna	registrato	Piega la gamba interna! / Accorcia la gamba di dentro! / Più piegata, quella interna! / Dentro la curva, gamba corta!	prove/testi-voce.json
@@ -874,6 +907,63 @@ cardamone	testa	Gli tengo compagnia. Ma lui racconta.	registrato	Gli tengo compa
 cardamone	serio	Buongiorno. Io invece passavo. Il quaderno, prego.	registrato	Buongiorno. Io invece passavo. Il quaderno, prego.	prove/testi-voce.json
 cardamone	sornione	Non ho visto niente. Mi viene sempre meglio.	registrato	Non ho visto niente. Mi viene sempre meglio.	prove/testi-voce.json
 cardamone	sornione	Venga, regista. In caserma c’è una luce bellissima.	registrato	Venga, regista. In caserma c’è una luce bellissima.	prove/testi-voce.json
+sepp	annuisce	Grüß Gott. Du bist der, der alles umfährt?	registrato	Grüß Gott. Du bist der, der alles umfährt?	prove/testi-voce.json
+sepp	felice	Luis. Guido Brunhilde. Undici tonnellate, gran carattere.	registrato	Luis. Guido Brunhilde. Undici tonnellate, gran carattere.	prove/testi-voce.json
+sepp	sornione	Stanotte la valle è buia e i fari sono rotti. Rotti bene.	registrato	Stanotte la valle è buia e i fari sono rotti. Rotti bene.	prove/testi-voce.json
+sepp	indica	Tu scendi con la lampada e segui le torce. Io vengo dopo.	registrato	Tu scendi con la lampada e segui le torce. Io vengo dopo.	prove/testi-voce.json
+sepp	conserte	Gut. Brunhilde schläft gern.	registrato	Gut. Brunhilde schläft gern.	prove/testi-voce.json
+sepp	richiamo	Non guardare gli sci. Loro sanno dove sono.	registrato	Non guardare gli sci. Loro sanno dove sono.	prove/testi-voce.json
+sepp	richiamo	Bravo. Augen vor. Occhi avanti.	registrato	Bravo. Augen vor. Occhi avanti.	prove/testi-voce.json
+sepp	richiamo	Adesso il bosco. Una torcia, e già cerchi la prossima.	registrato	Adesso il bosco. Una torcia, e già cerchi la prossima.	prove/testi-voce.json
+sepp	seccato	Gatto. Delle nevi.	registrato	Gatto. Delle nevi.	prove/testi-voce.json
+sepp	sornione	Gli sci di Volpe sono là sotto. Con la guardia.	registrato	Gli sci di Volpe sono là sotto. Con la guardia.	prove/testi-voce.json
+sepp	sornione	Questa è fonduta. Sembra sciolina. Non è sciolina.	registrato	Questa è fonduta. Sembra sciolina. Non è sciolina.	prove/testi-voce.json
+sepp	calma	Quando Rudi guarda, tu sei neve. Quando non guarda, spalmi.	registrato	Quando Rudi guarda, tu sei neve. Quando non guarda, spalmi.	prove/testi-voce.json
+sepp	spalle	Schade. Die Fondue wird kalt.	registrato	Schade. Die Fondue wird kalt.	prove/testi-voce.json
+sepp	richiamo	Piano. E quando si gratta la testa, freni.	registrato	Piano. E quando si gratta la testa, freni.	prove/testi-voce.json
+sepp	felice	Profumano di festa. Contento?	registrato	Profumano di festa. Contento?	prove/testi-voce.json
+sepp	serio	Però con la fonduta, a cento all’ora… si può fare male.	registrato	Però con la fonduta, a cento all’ora… si può fare male.	prove/testi-voce.json
+sepp	felice	Gut. Vincere si vince con le gambe. Il resto lo mangio io.	registrato	Gut. Vincere si vince con le gambe. Il resto lo mangio io.	prove/testi-voce.json
+sepp	serio	Deine Wahl. Dein Schlaf.	registrato	Deine Wahl. Dein Schlaf.	prove/testi-voce.json
+milo	felice	Eccoti! Milo. Filmo tutto, monto niente.	registrato	Ah, sei qui! Milo. Filmo tutto, monto niente.	prove/testi-voce.json
+milo	felice	Un video su di te, prima della gara. Salti, trick, gloria.	registrato	Un video su di te, prima della gara. Salti, trick, gloria.	prove/testi-voce.json
+milo	sornione	Sessanta punti in tre minuti. Io il doppio, ma non si vanta.	registrato	Sessanta punti in tre minuti. Io il doppio, ma non si vanta.	prove/testi-voce.json
+milo	sornione	Tranquillo. La batteria è al tre per cento da ieri.	registrato	Tranquillo. La batteria è al tre per cento da ieri.	prove/testi-voce.json
+milo	richiamo	Cerca un trampolino! In aria lancia un trick!	registrato	Cerca un trampolino! In aria lancia un trick!	prove/testi-voce.json
+milo	felice	Bello! Milioni di visualizzazioni. Forse dodici.	registrato	Bello! Milioni di visualizzazioni. Forse dodici.	prove/testi-voce.json
+milo	sornione	Senti… Toni tiene ancora quel quaderno nella giacca rossa?	registrato	Senti… Toni tiene ancora quel quaderno nella giacca rossa?	prove/testi-voce.json
+milo	stupito	Così. Per il video. Per… l’inquadratura.	registrato	Così. Per il video. Per… l’inquadratura.	prove/testi-voce.json
+milo	sornione	Ah. Tasca destra? No, così, curiosità.	registrato	Ah. Tasca destra? No, così, curiosità.	prove/testi-voce.json
+milo	preoccupato	Devo scappare. Letteralmente.	registrato	Devo scappare. Letteralmente.	prove/testi-voce.json
+milo	triste	Va bene! Va bene. L’ho venduto a Volpe. Cioè, quasi.	registrato	Va bene! Va bene. L’ho venduto a Volpe. Cioè, quasi.	prove/testi-voce.json
+milo	triste	Mi pagava l’affitto. Tre mesi. E la telecamera.	registrato	Mi pagava l’affitto. Tre mesi. E la telecamera.	prove/testi-voce.json
+milo	stupito	Ehi… lo senti anche tu questo rumore?	registrato	Ehi… lo senti anche tu questo rumore?	prove/testi-voce.json
+milo	richiamo	VALANGA! Non frenare! NON FRENARE!	registrato	VALANGA! Non frenare! NON FRENARE!	prove/testi-voce.json
+milo	stupito	Siamo vivi. E non stavo filmando.	registrato	Siamo vivi. E non stavo filmando.	prove/testi-voce.json
+milo	triste	Dopo quello che ho fatto? …Ti devo una vita. E un caffè.	registrato	Dopo quello che ho fatto? …Ti devo una vita. E un caffè.	prove/testi-voce.json
+milo	triste	Giusto. Almeno inquadrami bene.	registrato	Giusto. Almeno inquadrami bene.	prove/testi-voce.json
+fumagalli	preoccupato	Scusi! Questa è la pista del bar?	registrato	Scusi! Questa è la pista del bar?	prove/testi-voce.json
+fumagalli	stupito	In cima a cosa? Io sono in cima!	registrato	In cima a cosa? Io sono in cima!	prove/testi-voce.json
+fumagalli	triste	Lo sapevo. Il bar aveva un tetto.	registrato	Lo sapevo. Il bar aveva un tetto.	prove/testi-voce.json
+fumagalli	petto	Ragionier Fumagalli. Seconda ora di sci. Della vita.	registrato	Ragionier Fumagalli. Seconda ora di sci. Della vita.	prove/testi-voce.json
+fumagalli	preoccupato	Mi accompagna giù? Io la seguo. Se non corre.	registrato	Mi accompagna giù? Io la seguo. Se non corre.	prove/testi-voce.json
+fumagalli	freddo	Non mi muovo. Ne sono capace benissimo.	registrato	Non mi muovo. Ne sono capace benissimo.	prove/testi-voce.json
+fumagalli	richiamo	Eccomi! Credo. Lei tenga questa velocità!	registrato	Eccomi! Credo. Lei tenga questa velocità!	prove/testi-voce.json
+fumagalli	richiamo	Sto curvando! Lo dica a mia moglie!	registrato	Sto curvando! Lo dica a mia moglie!	prove/testi-voce.json
+fumagalli	richiamo	Ma lei frena senza cadere? È legale?	registrato	Ma lei frena senza cadere? È legale?	prove/testi-voce.json
+fumagalli	felice	Vivo! E ho lo scontrino.	registrato	Vivo! E ho lo scontrino.	prove/testi-voce.json
+fumagalli	seccato	Sa chi mi ha mandato lassù? Uno tutto bianco, tutto dorato.	registrato	Sa chi mi ha mandato lassù? Uno tutto bianco, tutto dorato.	prove/testi-voce.json
+fumagalli	arrabbiato	Questa pista è per soci. Io sono socio della bocciofila!	registrato	Questa pista è per soci. Io sono socio della bocciofila!	prove/testi-voce.json
+fumagalli	sornione	Se le serve un ragioniere, io so contare. Anche i torti.	registrato	Se le serve un ragioniere, io so contare. Anche i torti.	prove/testi-voce.json
+fumagalli	felice	Ho scritto la sfida. In bella copia, tre copie.	registrato	Ho scritto la sfida. In bella copia, tre copie.	prove/testi-voce.json
+fumagalli	preoccupato	Volpe è in fondo alla pista. In mezzo ci sono tutti gli altri.	registrato	Volpe è in fondo alla pista. In mezzo ci sono tutti gli altri.	prove/testi-voce.json
+fumagalli	preoccupato	Ballano. Non guardano. Alcuni non stanno in piedi già da soli.	registrato	Ballano. Non guardano. Alcuni non stanno in piedi già da soli.	prove/testi-voce.json
+fumagalli	annuisce	Intanto controllo le virgole.	registrato	Intanto controllo le virgole.	prove/testi-voce.json
+fumagalli	richiamo	Curve corte! E chieda permesso!	registrato	Curve corte! E chieda permesso!	prove/testi-voce.json
+fumagalli	sornione	Un attimo. Ho letto il contratto. Tutte le trentuno pagine.	registrato	Un attimo. Ho letto il contratto. Tutte le trentuno pagine.	prove/testi-voce.json
+fumagalli	felice	Il cancello va aperto a chiunque lo chieda con un modulo.	registrato	Il cancello va aperto a chiunque lo chieda con un modulo.	prove/testi-voce.json
+fumagalli	felice	Ne ho stampati novemila.	registrato	Ne ho stampati novemila.	prove/testi-voce.json
+rudi	stupito	Il sottoscritto sfida… Ci sono tre timbri.	registrato	Il sottoscritto sfida… Ci sono tre timbri.	prove/testi-voce.json
 pattuglia	radio	Controllo in pista	registrato	Centrale, qui pattuglia. Lo seguiamo. / Pattuglia in zona, ricevuto. / Contatto in pista, ci muoviamo. / Centrale, lo abbiamo in vista.	prove/testi-voce.json
 pattuglia	radio	Servono rinforzi	registrato	Chiediamo rinforzi. Passo. / Altre pattuglie in zona, subito. / Centrale, mandate un’altra unità. / Ci serve una mano, qui!	prove/testi-voce.json
 pattuglia	ordine	Lei viene con noi	registrato	Lei viene con noi. / Ci segua, per favore. / Basta così. Venga con noi. / Andiamo. Ci segua.	prove/testi-voce.json
@@ -885,5 +975,58 @@ sciatore	seccato	Ero davanti io: la precedenza è mia!	registrato	Ero davanti io
 sciatore	seccato	Ma dai, il mio ginocchio!	registrato	Ma dai, il mio ginocchio!	prove/testi-voce.json
 sciatore	seccato	La pista è larga, eh!	registrato	La pista è larga, eh!	prove/testi-voce.json
 sciatore	seccato	Al rifugio offri tu, capito?	registrato	Al rifugio offri tu, capito?	prove/testi-voce.json
+maestro	guida	Curva a destra	registrato	Curva a destra	prove/testi-voce.json
+maestro	guida	E ora a sinistra	registrato	E ora a sinistra	prove/testi-voce.json
+maestro	guida	In avanti: ti abbassi e vai forte	registrato	Spingi avanti. Ti abbassi e prendi velocità.	prove/testi-voce.json
+maestro	guida	Indietro: la tavola va di traverso e frena	registrato	Tira indietro. La tavola si mette di traverso e frena.	prove/testi-voce.json
+maestro	guida	Indietro per frenare	registrato	Indietro per frenare	prove/testi-voce.json
+maestro	guida	Di traverso, spingi a destra o a sinistra: scivoli come una foglia	registrato	Di traverso, spingi a destra o a sinistra: scivoli come una foglia	prove/testi-voce.json
+maestro	guida	Tieni premuto, poi molla: salti	registrato	Tieni premuto e molla per saltare.	prove/testi-voce.json
+maestro	guida	Con l’altra mano ti guardi attorno	registrato	Con l’altra mano, guardati intorno.	prove/testi-voce.json
+maestro	guida	Bravo! Ora segui la freccia in basso	registrato	Ci sei! Segui la freccia in basso.	prove/testi-voce.json
+maestro	guida	Di fianco, piega le gambe	registrato	Di fianco, piega le gambe	prove/testi-voce.json
+maestro	guida	Vai sulle punte dei piedi	registrato	Vai sulle punte dei piedi	prove/testi-voce.json
+maestro	guida	E ora siediti sui talloni	registrato	E ora siediti sui talloni	prove/testi-voce.json
+maestro	guida	Giù basso, e vai forte	registrato	Giù basso, e vai forte	prove/testi-voce.json
+maestro	guida	Gira le spalle e il bacino verso il telefono: la tavola va di traverso e frena	registrato	Gira le spalle e il bacino verso il telefono: la tavola va di traverso e frena	prove/testi-voce.json
+maestro	guida	Piega le gambe	registrato	Piega le gambe	prove/testi-voce.json
+maestro	guida	Porta il bacino a destra	registrato	Porta il bacino a destra	prove/testi-voce.json
+maestro	guida	Giù a uovo, e vai forte	registrato	Giù a uovo, e vai forte	prove/testi-voce.json
+maestro	guida	Allarga i piedi per frenare	registrato	Allarga i piedi per frenare	prove/testi-voce.json
+maestro	guida	Prima cosa: due metri liberi intorno a te, niente tappeti che scivolano. Scalda le gambe con dieci piegamenti leggeri. Se qualcosa fa male, fermati	registrato	Prima di partire, lascia due metri liberi intorno a te. Togli i tappeti che scivolano. Scalda le gambe con dieci piegamenti leggeri. Se senti male, basta. Stop!	prove/testi-voce.json
+maestro	guida	Appoggia il telefono, allontanati, e mettiti di profilo	registrato	Appoggia il telefono, fai due passi indietro e mettiti di lato.	prove/testi-voce.json
+maestro	guida	Appoggia il telefono e fai qualche passo indietro. Devo vederti dalla testa ai piedi	registrato	Appoggia il telefono. Fai due passi indietro, devo vederti dalla testa ai piedi.	prove/testi-voce.json
+maestro	guida	Girati di lato	registrato	Una spalla verso lo schermo.	prove/testi-voce.json
+maestro	guida	Mettiti di fronte allo schermo	registrato	Mettiti di fronte allo schermo	prove/testi-voce.json
+maestro	guida	Ti vedo. Stai dritto, gambe tese, mani avanti	registrato	Ti vedo! Stai dritto, gambe tese e mani avanti.	prove/testi-voce.json
+maestro	guida	Porta le mani avanti	registrato	Mani avanti. / Porta le mani davanti a te. / Le mani, un po’ più avanti. / Avanti con le mani.	prove/testi-voce.json
+maestro	guida	Stai dritto e fermo	registrato	Dritto, fermo così.	prove/testi-voce.json
+maestro	guida	Bene. Ora mettiti in posizione da sci, ginocchia piegate e mani davanti	registrato	Ecco. Adesso piega le ginocchia. Mani avanti.	prove/testi-voce.json
+maestro	guida	Risali un poco	registrato	Risali un poco. / Un po’ più su. / Su, giusto un pelo. / Un pelo più su, dai!	prove/testi-voce.json
+maestro	guida	Non ti vedo più. Torna davanti alla fotocamera	registrato	Ti ho perso! Torna davanti alla fotocamera.	prove/testi-voce.json
+maestro	guida	Pausa	registrato	Pausa. / Ci fermiamo un attimo. / Un po’ di fiato. / Facciamo una pausa.	prove/testi-voce.json
+maestro	guida	Doppio!	registrato	Doppio!	prove/testi-voce.json
+maestro	guida	Sei pronto. La montagna è tua	registrato	Vai! La montagna è tua.	prove/testi-voce.json
+maestro	guida	Così funziona. Ora tocca a te	registrato	Così funziona. Ora tocca a te	prove/testi-voce.json
+maestro	guida	Non ti vedo	registrato	Non ti vedo. / Non riesco a vederti. / Dove sei? Non ti vedo. / Torna davanti alla fotocamera.	prove/testi-voce.json
+maestro	guida	Vai più indietro	registrato	Un passo indietro. / Più indietro, dai! / Indietro un pochino. / Ancora un passo indietro.	prove/testi-voce.json
+maestro	guida	Inclina il telefono in basso	registrato	Inclina il telefono in basso	prove/testi-voce.json
+maestro	guida	Inclina il telefono in alto	registrato	Inclina il telefono in alto	prove/testi-voce.json
+maestro	guida	Vieni più vicino	registrato	Vieni un po’ avanti. / Più vicino, dai! / Un passo verso di me. / Avvicinati un pochino.	prove/testi-voce.json
+maestro	guida	Spostati a sinistra	registrato	Un passo a sinistra. / Più a sinistra. / Vai ancora un po’ a sinistra. / A sinistra ancora un po’.	prove/testi-voce.json
+maestro	guida	Spostati a destra	registrato	Un passo a destra. / Più a destra. / Vai ancora un po’ a destra. / A destra ancora un po’.	prove/testi-voce.json
+maestro	guida	Ti vedo a metà	registrato	Ti vedo a metà	prove/testi-voce.json
+maestro	guida	Mettiti di fianco, con una spalla verso il telefono e i piedi larghi	registrato	Mettiti di fianco, con una spalla verso il telefono e i piedi larghi	prove/testi-voce.json
+maestro	guida	Ti vedo. Stai dritto, piedi larghi, e guarda lo schermo	registrato	Ti vedo! Stai dritto, gambe tese e mani avanti.	prove/testi-voce.json
+maestro	guida	Bene. Ora piega le gambe, come sulla tavola	registrato	Bene. Ora piega le gambe, come sulla tavola	prove/testi-voce.json
+maestro	guida	Mettiti di profilo rispetto allo schermo. Correggo la posizione da cui parte tutto.	registrato	Mettiti di profilo rispetto allo schermo. Correggo la posizione da cui parte tutto.	prove/testi-voce.json
+maestro	guida	Scendi dritto. Piegati quando la pista si alza sotto di te, distenditi dopo la gobba.	registrato	Scendi dritto. Piegati quando la pista si alza sotto di te, distenditi dopo la gobba.	prove/testi-voce.json
+maestro	guida	Talloni larghi e punte vicine, come una fetta di pizza. Quando dico frena, allarga fino a fermarti.	registrato	Talloni larghi e punte vicine, come una fetta di pizza. Quando dico frena, allarga fino a fermarti.	prove/testi-voce.json
+maestro	guida	Curve larghe. Bacino dentro la curva, ma il peso resta sul piede esterno.	registrato	Curve larghe. Bacino dentro la curva, ma il peso resta sul piede esterno.	prove/testi-voce.json
+maestro	guida	Girano le gambe, non le spalle. Il petto guarda sempre lo schermo.	registrato	Girano le gambe, non le spalle. Il petto guarda sempre lo schermo.	prove/testi-voce.json
+maestro	guida	Adesso conduciamo. Bacino dentro, spalle fuori, e la gamba interna si piega.	registrato	Adesso conduciamo. Bacino dentro, spalle fuori, e la gamba interna si piega.	prove/testi-voce.json
+maestro	guida	Curve corte e continue. Le gambe lavorano, il busto resta calmo.	registrato	Curve corte e continue. Le gambe lavorano, il busto resta calmo.	prove/testi-voce.json
+maestro	guida	Ora le porte. Guarda sempre quella dopo.	registrato	Ora le porte. Guarda sempre quella dopo.	prove/testi-voce.json
+maestro	guida	Pista tua. Scia come sai, io guardo tutto e ti correggo.	registrato	Pista tua. Scia come sai, io guardo tutto e ti correggo.	prove/testi-voce.json
 maestro	guida	voci-eventi	parlato	Lei viene con noi	voci-eventi.js:15
 maestro	guida	voci-eventi	parlato	Prost! Offre la casa	voci-eventi.js:17

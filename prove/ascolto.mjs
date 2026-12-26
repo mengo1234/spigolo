@@ -17,7 +17,7 @@ try {
       await p.setOfflineMode(true)
       await p.setContent(readFileSync(process.argv[2],'utf8'))
     }
-    await p.waitForFunction('document.querySelectorAll("option").length === 8')
+    await p.waitForFunction('document.querySelectorAll("option").length === 14')
     await p.click('#ora')
     await p.waitForFunction('document.querySelector("output").textContent.includes("guanto")')
     await p.waitForFunction('document.querySelector("output").textContent.includes("termosifone")')
@@ -43,7 +43,13 @@ try {
     await p.select('#scelte','banco-4/benvenuto')
     await p.click('#ora')
     await p.waitForFunction('document.querySelector("output").textContent.startsWith("Variante 1 di 4")')
-    await p.click('#stop')
+    for (const z of ['storia','scuola','pattuglia','passanti']) {
+      await p.click('[data-z="'+z+'"]')
+      assert.ok(await p.$$eval('option',n=>n.length))
+      await p.click('#ora')
+      await p.waitForFunction('document.querySelector("output").textContent.startsWith("Variante 1 ")')
+      await p.click('#stop')
+    }
     assert.deepEqual(errori,[])
     console.log('ok Ascolto alternato, dialoghi e quattro varianti',url?'http':'senza rete')
   }

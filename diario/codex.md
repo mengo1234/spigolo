@@ -47,3 +47,13 @@ Il primo gruppo del banco comprende 130 battute in cinque pacchetti per formato,
 A persone: intatti carabinieri e gente in pista. La radio di `src/voci-eventi.js` risponde ai fatti ricercato, arresto e brindisi del mondo vivo. Il nuovo evento manette parte in `src/armi-suoni.js` insieme allo scatto già sincronizzato con il fumetto. `src/main.js` si limita a collegare gli ascoltatori all'unica voce. Sono ancora da doppiare i singoli fumetti durante l'inseguimento.
 
 Greta, Egon e il maresciallo Cardamone hanno un timbro costante per le missioni. In `prove/ascolto.html` ci sono anche la radio e gli incontri. Le proteste di chi viene urtato usano la richiesta vocale già presente in avventura. Da verificare con un inseguimento vero, soprattutto quando un avviso urgente interrompe la pattuglia. Prova fiato su 5865f7f completata con 92 controlli superati, a schermo mobile simulato.
+
+## Lezioni e missioni dopo l'unione con 2a2b8a8
+
+A casa: in `src/main.js` convivono la nuova regia di Cinema, il vento, il gesto di attivazione del suono e gli agganci alle voci. In `src/voce.js` il controllo dei testi vuoti resta prima della coda. Verificato il credito nella schermata di partenza.
+A mani-bar: il banco con cinque persone è ora su main. Verificato che la tabella delle voci corrisponda ai posti di Bancone.
+A persone: preparati altri dodici scambi nei due ambienti, anche in tedesco, tenendo conto dei due interlocutori presenti.
+
+743 tagli fra pista, terrazza, maestro, banco, radio e missioni. In `prove/testi-voce.json` e `public/voci` arrivano Luis, Milo, Fumagalli e Rudi, i primi passi, la calibrazione e le nove lezioni. `strumenti/incidi-voci.py` varia leggermente la velocità di tre timbri. Ascoltate le prese e rifatto anche il primo saluto di Milo. Restano alcuni accenti poco locali e passaggi troppo scanditi. Da provare sul Pixel la chiarezza della guida durante la calibrazione e la rapidità di risposta a freddo.
+
+Superate build, prove voci e cache offline. Pagina di ascolto senza rete controllata a 412 × 915 in Chromium. Su 5865f7f le sette risalite intere passano, le quattordici brevi restano fuori misura per scatti o durata. Ripetere sul ramo aggiornato, che ha cambiato salita e scena. Ancora da pubblicare.
