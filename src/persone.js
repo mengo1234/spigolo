@@ -1,5 +1,6 @@
 // Le persone del mondo aperto: chi c'è, con quanto dettaglio, cosa fa e come reagisce. Contratto in MONDO_VIVO.md («Persone»).
 // Un gruppo = una festa o una terrazza. Ogni persona ha una riga nella texture delle ossa; i livelli di dettaglio si danno il cambio sfumando.
+import { labbra } from './labbra-voce.js'
 import * as THREE from 'three'
 import * as K from './persone-corpo.js'
 import { Posa, manda, spegni } from './persone-ossa.js'
@@ -154,6 +155,8 @@ export class Persone {
     const ogni = p.davanti ? this.Q.ogni[Math.min(3, p.liv)] : .16; if (p.resto < ogni) return; const h = Math.min(.12, p.resto); p.resto = 0
     m.b = b; m.coro = coro && g.musica && !g.spaventati; m.hey = hey && g.musica && !g.spaventati; c.fermi = false; c.punte = 0; c.fretta = 1; if (!m.hey) c.aria = 0
     const st = rif.stato; if (st === 'festa') this.vive(p, h) ; else if (st === 'giu') this.terra(p, h); else this.scappa(p, h)
+    const voce = st === 'festa' && labbra(rif)
+    if (voce) c.T[B.bocca] = .74 * voce.apertura
     c.quadro(h, p.riga); this.aggiornaRif(p); this.posaCose(p, h); this.tocca = true
   }
   /** La vita normale: la sua attività, chi arriva da salutare, la strada da fare. */

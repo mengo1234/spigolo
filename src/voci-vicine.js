@@ -5,39 +5,58 @@ import { legaBocca } from './labbra-voce.js'
 const distanza = (a,b) => Math.hypot(a.x - b.x, a.z - b.z)
 const libero = n => !(n.giu > 0) && !n.azione && !(n.parla > 0)
 const fermo = n => n.vivo && libero(n) && n.stato === 'fermo' && !n.bimbo && n.ruolo !== 'allievo' && n.ruolo !== 'maestro'
-const ospite = p => p.rif?.stato === 'festa' && !p.spec?.bambino && !p.d?.recita && ['sta','parla','mangia','beve','brinda','ride'].includes(p.d?.fa)
+const attivita = new Set(['sta','parla','mangia','beve','brinda','ride'])
+const ospite = p => p.rif?.stato === 'festa' && !p.spec?.bambino && !p.rif.bambino && !p.d?.recita && !p.allarme &&
+  attivita.has(p.d?.fa === 'siede' ? p.d.fa2 : p.d?.fa)
+const voce = q => {
+  const tipo = q.spec ?? q.stoffa
+  return tipo ? tipo.donna ? 'F' : 'M' : ''
+}
+
 export function coppia(S) {
-  const d = S.d
-  let a, b, timbri, min = 24, zona = 'pista'
-  function cerca(lista, filtra, posizione) {
-    let vicino, primo, r = min
+  const d = S.d, festa = S.R?.extra?.festa
+  let scelta = null, min = 24
+  function cerca(lista, filtra, gruppo) {
+    // Solo i candidati a portata di voce, compresi quelli appena oltre il
+    // limite che possono rispondere a una persona più vicina.
+    const vicini = []
     for (const q of lista) {
       if (!filtra(q)) continue
-      const p = posizione(q), l = distanza(p, d)
-      if (l < r) { vicino = p; primo = q; r = l }
+      const p = gruppo ? q.rif : q, r = distanza(p, d)
+      if (r < min + 5) vicini.push({p,q,r})
     }
-    if (!vicino) return false
-    let altro, secondo, spazio = 5
-    for (const q of lista) {
-      if (!filtra(q)) continue
-      const p = posizione(q), l = distanza(p, vicino)
-      if (l > .45 && l < spazio) { spazio = l; altro = p; secondo = q }
+    vicini.sort((a,b)=>a.r-b.r)
+    for (const primo of vicini) {
+      if (primo.r >= min) break
+      let altro, spazio = 5
+      for (const candidato of vicini) {
+        if (primo === candidato) continue
+        if (!gruppo && primo.q.gruppo !== candidato.q.gruppo && (primo.q.gruppo || candidato.q.gruppo)) continue
+        const l = distanza(primo.p, candidato.p)
+        if (l > .45 && l < spazio) { spazio = l; altro = candidato }
+      }
+      if (!altro) continue
+      min = primo.r
+      scelta = { a:primo.p, b:altro.p, zona:gruppo?'terrazza':'pista', gruppo,
+        timbri:voce(primo.q)+voce(altro.q) }
+      break
     }
-    if (!altro) return false
-    const voce = q => {
-      const tipo = q.spec ?? q.stoffa
-      return tipo ? tipo.donna ? 'F' : 'M' : ''
-    }
-    timbri = voce(primo) + voce(secondo)
-    a = vicino; b = altro; min = r
-    return true
   }
-  for (const q of S.R?.extra?.festa?.posti ?? []) {
-    const g = q.scena?.gruppo
-    if (g?.pronto && !g.spaventati && distanza(q,d) < 38 && cerca(g.gente, ospite, p => p.rif)) zona = 'terrazza'
+  // Persone comprende anche i tavoli dei rifugi senza un palco.
+  function terrazza(g) {
+    if (g?.pronto && !g.spaventati && !(g.visto > 48)) cerca(g.gente, ospite, g)
   }
-  if (!a) cerca(S.gente?.lista ?? [], fermo, n => n)
-  return a ? { a, b, zona, timbri } : null
+  if (festa?.persone?.gruppi) {
+    for (const g of festa.persone.gruppi) terrazza(g)
+  } else {
+    for (const q of festa?.posti ?? []) if (distanza(q,d) < 38) terrazza(q.scena?.gruppo)
+  }
+  if (!scelta) cerca(S.gente?.lista ?? [], fermo)
+  return scelta
+}
+
+function disponibile(p, gruppo) {
+  return gruppo ? gruppo.pronto && !gruppo.spaventati && p.stato === 'festa' : fermo(p)
 }
 
 export function proiezione(p, d, camera) {
@@ -95,6 +114,7 @@ export class VociVicine {
     if (this.inVoce) {
       const { p, fonte, filtro, stereo, r, fumetto, agente } = this.inVoce
       const q = proiezione(p, S.d, camera)
+      if (this.inVoce.scambio && !disponibile(p,this.inVoce.gruppo)) return this.ferma()
       if (q.r >= 30 || (fumetto ? !(p.parla > 0) || agente !== !!p.preso : !libero(p)) || p.vivo === false) return this.ferma()
       const t = c.currentTime
       stereo.pan?.setTargetAtTime(q.pan, t, .045)
@@ -143,15 +163,18 @@ export class VociVicine {
     if ((this.ritardo -= dt) > 0) return
     this.ritardo = .35
     if (this.risposta) {
-      const { b, taglio } = this.risposta
+      const { b, taglio, scambio, gruppo } = this.risposta
       this.risposta = null
-      if (distanza(b,S.d) < 26 && libero(b) && b.vivo !== false) this.dici(b, taglio, S.d, camera)
+      if (distanza(b,S.d) < 26 && libero(b) && b.vivo !== false && (!scambio || disponibile(b,gruppo))) {
+        this.dici(b, taglio, S.d, camera)
+        Object.assign(this.inVoce,{scambio,gruppo})
+      }
       this.ritardo = 5 + Math.random() * 6
       return
     }
     const vicini = coppia(S)
     if (!vicini) return
-    const { a, b, zona, timbri } = vicini
+    const { a, b, zona, timbri, gruppo } = vicini
     if (!this.banca.pronte.has(zona)) {
       if (!this.banca.inCorso.has(zona) && !(this.riprova?.[zona] > c.currentTime)) {
         this.riprova ??= {}
@@ -171,7 +194,8 @@ export class VociVicine {
     const scambia = abbinati && ruoli[lista.indexOf(scena)] !== timbri
     this.ultime.set(zona, [scena,...precedenti].slice(0, Math.min(3, lista.length-1)))
     this.dici(scambia ? b : a, scena[0], S.d, camera)
-    this.risposta = { b: scambia ? a : b, taglio: scena[1] }
+    Object.assign(this.inVoce,{scambio:true,gruppo})
+    this.risposta = { b: scambia ? a : b, taglio: scena[1], scambio:true, gruppo }
   }
 
   dici(p, taglio, d, camera) {

@@ -474,3 +474,56 @@ await tardi
 await new Promise(r=>setImmediate(r))
 assert.equal(dette.length,primaIncontro)
 ok(interpreti.length+' passanti, genere, battute in tedesco, sottotitoli, labbra e annullamento senza sintesi tardiva')
+
+const { legaSequenza } = await import('../src/labbra-voce.js')
+const fraseDoppia = { t:.2, dura:1.6 }
+const saluto = new Incisioni(suono)
+for (const k of ['numero','commento']) saluto.pronte.set(k,{sampleRate:24000,getChannelData:()=>dati})
+const due = saluto.sequenza([['numero',1,1],['commento',2,2]],suono.fine,()=>{})
+const termina = legaSequenza(fraseDoppia,c,due.tratti,['Quindici gradi.','Prova con dieci in più.'])
+assert.ok(Math.abs(fraseDoppia.dura-3.625)<1e-9)
+assert.equal(labbra(fraseDoppia).pronunciato,'Quindici gradi.')
+c.currentTime = partite.at(-1).t-.04
+assert.equal(labbra(fraseDoppia).apertura,0)
+c.currentTime = partite.at(-1).t+1
+assert.equal(labbra(fraseDoppia).pronunciato,'Prova con dieci in più.')
+assert.equal(labbra(fraseDoppia).fase,.5)
+termina()
+due.ferma()
+assert.equal(labbra(fraseDoppia),null)
+ok('La mascella si ferma nella pausa e riparte a tempo anche dalla seconda traccia')
+
+const solo = { ...a, x:0, z:0 }
+const amici = [ { ...a, x:7 }, { ...b, x:9 } ]
+const fuori = {d, giro:{}, R:{extra:{}}, gente:{lista:[solo,...amici]}}
+assert.equal(coppia(fuori).a,amici[0])
+amici[0].gruppo={}
+assert.equal(coppia(fuori),null)
+amici[1].gruppo=amici[0].gruppo
+assert.equal(coppia(fuori).b,amici[1])
+const tavolo = { pronto:true, visto:8, gente:[ospite(5,true),ospite(4,false)] }
+fuori.R.extra.festa = { posti:[], persone:{gruppi:[tavolo]} }
+for (const p of tavolo.gente) p.d={fa:'siede',fa2:'parla'}
+assert.equal(coppia(fuori).zona,'terrazza')
+tavolo.gente[0].d.fa2='dorme'
+assert.equal(coppia(fuori).zona,'pista')
+tavolo.gente[0].d.fa2='ride'
+const terrazza = new Voce(suono)
+terrazza.banca.pronte.set('terrazza',{sampleRate:24000,getChannelData:()=>dati})
+terrazza.intorno(fuori,camera,1)
+const chiParla = terrazza.vicine.inVoce.p
+assert.ok(tavolo.gente.some(p=>p.rif===chiParla))
+assert.equal(labbra(chiParla).apertura,1)
+tavolo.spaventati=true
+terrazza.intorno(fuori,camera,.1)
+assert.equal(labbra(chiParla),null)
+assert.ok(partite.at(-1).fermata)
+assert.equal(terrazza.vicine.risposta,null)
+tavolo.spaventati=false
+terrazza.intorno(fuori,camera,2)
+partite.at(-1).onended()
+const primaDellaFuga=partite.length
+terrazza.vicine.risposta.b.stato='fugge'
+terrazza.intorno(fuori,camera,1)
+assert.equal(partite.length,primaDellaFuga)
+ok('Gruppi dietro un passante solo, tavoli fuori dalle feste e silenzio quando gli ospiti scappano')

@@ -89,3 +89,14 @@ A in-giro: in `src/regia.js` passo alla voce l'identità di chi sta parlando. Le
 A persone: in `src/attori.js` le vocali seguono le parole effettivamente pronunciate, anche quando il testo a schermo è una traduzione. Restano intatti i gesti e il movimento di riserva.
 
 Primi due interpreti, Luca e Marta, 68 prese ciascuno, 14 rifatte dopo l'ascolto. Aggiornati `src/voce.js`, `src/labbra-voce.js`, `strumenti/incidi-voci.py`, indice, copione, crediti e prove. Nella pagina di ascolto si cambia persona tenendo ferma la battuta. Restano quattro interpreti, gli incontri con quantità variabili e l'intensità emotiva delle proteste. Sul telefono controllare la corrispondenza tra le labbra e il suono al primo incontro con la cache vuota.
+
+## Samuel, Otto e le terrazze
+
+Samuel e Otto aggiungono altre 136 prese agli incontri. Sei nuove letture per Samuel e sette per Otto, compreso il brindisi a chi stira la neve. Per le frasi composte `src/incisioni.js` comunica a `src/labbra-voce.js` il momento di partenza di ogni pezzo. In `src/voce.js` e `prove/voci.mjs` la bocca segue la traccia corrente e si richiude durante la pausa.
+
+A persone: in `src/persone.js` il valore di apertura della mandibola segue il volume del campione solo quando la persona sta davvero parlando. Gli altri movimenti restano quelli di Persone.
+A in-giro: in `src/voci-vicine.js` leggo anche i tavoli dei rifugi senza palco da `festa.persone.gruppi`. Uno sciatore isolato più vicino non nasconde le coppie dietro di lui. Gli ospiti addormentati sono esclusi. La conversazione si interrompe se il gruppo si spaventa.
+
+Prova menu su 3fc7b91 superata, inclusi tavola, pad e scuola sci. La nuova prova in `prove/ascolto.mjs` copre anche il passaggio italiano-tedesco con la Regia del gioco. Restano da verificare la versione completa dal vivo, i tempi di prima decodifica sul Pixel e la resa delle consonanti fra le voci e il rumore di fondo.
+
+Sui 1.402 tagli passano `npx vite build`, le prove delle voci e della cache nei due formati. Ho eseguito anche il blocco Regia della prova nel Chrome già aperto, con i moduli del ramo riuniti mediante Vite e le richieste audio servite dai file locali. Primo tentativo senza traccia attiva al controllo, secondo riuscito con 19 file Opus, comprese le due tracce corrette di Marta. Da riprovare con cache fredda via HTTP e sul telefono. Non considero chiusa la verifica del primo avvio.

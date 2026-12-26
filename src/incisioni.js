@@ -77,12 +77,13 @@ export class Incisioni {
 
   // Un solo comando di arresto per tutte le sillabe e le frasi già programmate.
   sequenza(tagli, uscita, fine) {
-    const fonti = []
+    const fonti = [], tratti = []
     let quando = this.suono.c.currentTime
     try {
       for (const taglio of tagli) {
         const fonte = this.crea(taglio)
         fonti.push(fonte)
+        tratti.push({ quando, buffer:fonte.s.buffer, taglio })
         fonte.gain.connect(uscita)
         fonte.parti(fonti.length === tagli.length ? fine : () => {}, quando)
         quando += fonte.durata + .075
@@ -96,7 +97,7 @@ export class Incisioni {
       }
       throw e
     }
-    return { ferma() { for (const f of fonti) f.ferma() } }
+    return { tratti, ferma() { for (const f of fonti) f.ferma() } }
   }
 
   // Il chiamante collega i filtri prima di avviare la sorgente.

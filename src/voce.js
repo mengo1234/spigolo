@@ -1,7 +1,7 @@
 import { Incisioni, canaleMusica, sottoVoce } from './incisioni.js'
 import { chiaveBanco, preparaBanco } from './voci-banco.js'
 import { uscitaVoce } from './acustica-voci.js'
-import { legaLabbra } from './labbra-voce.js'
+import { legaSequenza } from './labbra-voce.js'
 import { VociVicine } from './voci-vicine.js'
 import incise from './battute-incise.json' with { type: 'json' }
 
@@ -205,7 +205,10 @@ export class Voce {
           const ambiente = q.o.ambiente ?? (q.banco ? 'rifugio' : q.o.detto ? 'valle' : null)
           const traccia = this.banca.sequenza(tagli, uscitaVoce(this.suono, ambiente), () => this.fatto(q))
           q.ferma = traccia.ferma
-          if (q.o.detto) q.slega = legaLabbra(q.o.detto, c, this.banca.pronte.get(tagli[0][0]), tagli[0], incise.sottotitoli?.[q.incontro] ?? q.testo)
+          if (q.o.detto) {
+            const parole = pezzi.map(k => incise.sottotitoli?.[k] ?? (pezzi.length === 1 ? q.testo : k))
+            q.slega = legaSequenza(q.o.detto, c, traccia.tratti, parole)
+          }
           sottoVoce(c, true)
           return
         }

@@ -110,6 +110,18 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | incontri-marta-3.ogg, incontri-marta-3.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, incontri e litigi |
 | incontri-marta-4.ogg, incontri-marta-4.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, incontri e litigi |
 | incontri-marta-5.ogg, incontri-marta-5.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Marta, incontri e litigi |
+| incontri-samuel-0.ogg, incontri-samuel-0.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, incontri e litigi |
+| incontri-samuel-1.ogg, incontri-samuel-1.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, incontri e litigi |
+| incontri-samuel-2.ogg, incontri-samuel-2.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, incontri e litigi |
+| incontri-samuel-3.ogg, incontri-samuel-3.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, incontri e litigi |
+| incontri-samuel-4.ogg, incontri-samuel-4.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, incontri e litigi |
+| incontri-samuel-5.ogg, incontri-samuel-5.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Samuel, incontri e litigi |
+| incontri-otto-0.ogg, incontri-otto-0.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, incontri e litigi |
+| incontri-otto-1.ogg, incontri-otto-1.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, incontri e litigi |
+| incontri-otto-2.ogg, incontri-otto-2.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, incontri e litigi |
+| incontri-otto-3.ogg, incontri-otto-3.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, incontri e litigi |
+| incontri-otto-4.ogg, incontri-otto-4.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, incontri e litigi |
+| incontri-otto-5.ogg, incontri-otto-5.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Otto, incontri e litigi |
 
 Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 

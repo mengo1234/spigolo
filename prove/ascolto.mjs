@@ -105,12 +105,32 @@ try {
     const p=v.di('Piega di più le gambe')
     const pronto=!!v.ora?.ferma && !v.ultima
     await p
+    const [{Regia},{Dialogo},{Comparsa},{PASSANTI},{TIPI},{labbra}]=await Promise.all([
+      import('/src/regia.js'),import('/src/dialogo.js'),import('/src/comparse.js'),
+      import('/src/personaggi.js'),import('/src/incontri.js'),import('/src/labbra-voce.js'),
+    ])
+    const spazio=document.body.appendChild(document.createElement('div'))
+    const regia=new Regia(spazio), C=new Comparsa(PASSANTI.find(p=>p.nome==='Marta'))
+    const frase=TIPI.tedesco.copione.find(q=>Array.isArray(q) && q[2]?.de?.startsWith('Super!'))
+    const D=new Dialogo([['p','Io ero FERMO. Fermo!'],frase],{persone:{p:C}})
+    for (const [scritto,letto] of [['Io ero ferma! Ferma!','Io ero ferma! Ferma!'],[frase[1],frase[2].de]]) {
+      regia.mostra(D,null,v)
+      if (regia.r.firstChild.textContent!=='Marta' || regia.r.lastChild.textContent!==scritto) throw Error('Sottotitolo errato')
+      const inizio=performance.now()
+      while(!labbra(C.detto) && performance.now()-inizio<5000) await new Promise(f=>setTimeout(f,20))
+      if (v.ultima || labbra(C.detto)?.pronunciato!==letto || !regia.vociando) throw Error('Traccia errata o voce assente '+JSON.stringify([letto,labbra(C.detto)?.pronunciato,regia.vociando,v.ultima?.text,v.ora?.testo,v.ora?.incontro,s.c.state,v.banca.pronte.size,performance.now()-inizio]))
+      D.avanti()
+    }
     v.zitto()
+    regia.mostra(null,null,v)
+    spazio.remove()
+    await Promise.resolve()
+    if (regia.vociando) throw Error('Voce rimasta attiva')
     await s.c.close()
     return pronto
   })
   assert.ok(esito)
-  console.log('ok Voce del gioco già decodificata sul contesto degli sci')
+  console.log('ok Correzione a caldo, incontro in italiano, risposta tedesca con sottotitoli e interruzione')
   if (process.argv[2]) {
     await p.setViewport({width:1280,height:800})
     await verifica()
