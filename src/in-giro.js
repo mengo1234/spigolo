@@ -111,8 +111,12 @@ export class InGiro {
   }
   parteDietro(n, tipo, ritardo = 0) { const p = this.X.azione?.panico; if (!p?.haForma(n)) { dice(n, uno(GRIDA[tipo]), 3); return false } const perso = n.azione?.perso, a = p.comincia(n, 'urla', { scontro: true, perso, senza: true }); if (!a) return false; Object.assign(a, { furto: tipo, fa: 'insegue', attesa: ritardo, dura: 24, vf: 0 }); dice(n, uno(GRIDA[tipo]), 3); return true }
   /** Buttato giù e derubato: appena è in piedi ti corre dietro invece di scappare. */
-  siAlza(n) { const a = n.azione; if (a.terra) return; const t = this.derubati.get(n); this.derubati.delete(n); a.perso = { sci: true, asta: true }; this.parteDietro(n, t, 0.3) }
-  calma(n) { const a = n.azione; if (!a) return; a.furto = null; a.fa = 'urla'; a.festa = true; a.t = 0; a.dura = 1.5 }
+  siAlza(n) { const a = n.azione; if (a.terra) return; const t = this.derubati.get(n); this.derubati.delete(n); a.perso = { sci: true, asta: true }; this.parteDietro(n, t, 3.4) } // il tempo di riaversi: chi si sbriga con gli attacchi scappa, chi indugia viene preso
+  /** Finita la corsa resta dov'è, a riprendere fiato; poi riparte dal punto della pista che ha più vicino. */
+  calma(n) {
+    const G = this.X.gente; if (!n.azione) return; let m = 1e9, s0 = n.s; for (let s = 0; s < n.q.lunga - 8; s += 4) { const [x, z] = n.q.p(s), l = (x - n.x) ** 2 + (z - n.z) ** 2; if (l < m) { m = l; s0 = s } }
+    n.azione = null; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0); G.libera(n); n.s = s0; G.fermati(n, n.x, n.z, n.yaw, 'guarda'); n.quanto = tra(5, 10)
+  }
   /** Un passo di chi ti corre dietro. Torna vero se ci ha pensato lui. */
   insegue(n, a, dt, d, dist) {
     if (a.fa !== 'insegue') return false; a.t += dt; const G = this.X.gente, W = this.w ??= new Float32Array(a.w.length), v = Math.atan2(d.x - n.x, d.z - n.z); W.fill(0); if (n.parla > 0 && (n.parla -= dt) <= 0 && n.fum) n.fum.visible = false
