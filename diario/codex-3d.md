@@ -901,7 +901,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | componente della folla | casco | [folla.js](../src/folla.js) | — | — | — |
 | componente della folla | maschera | [folla.js](../src/folla.js) | — | — | — |
 | componente della folla | berretto | [folla.js](../src/folla.js) | — | — | — |
-| componente della folla | guanto | [folla.js](../src/folla.js) · [imbottiti.js](../src/imbottiti.js) · [presa-portasci.js](../src/presa-portasci.js) | 5 | 8 | [Sulla cabinovia, giacca, viso e guanti ravvicinati. Da rifinire la presa.](../prove/fogli/codex-imbarco-ultra.jpg) |
+| componente della folla | guanto | [folla.js](../src/folla.js) · [imbottiti.js](../src/imbottiti.js) · [presa-portasci.js](../src/presa-portasci.js) | 5 | 8 | [Le falangi avvolgono lo sci durante il passaggio al portasci.](../prove/fogli/codex-dita.jpg) |
 | componente della folla | scarpa | [folla.js](../src/folla.js) | — | — | — |
 | componente della folla | sci | [folla.js](../src/folla.js) | — | — | — |
 | componente della folla | bastone | [folla.js](../src/folla.js) | — | — | — |
