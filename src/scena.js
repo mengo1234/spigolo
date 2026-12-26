@@ -1,6 +1,7 @@
 // Regia 3D: mondo, sciatori, camera, qualità adattiva.
 import { Guardia } from './guardia.js'
-import { corica, posaCaduta, ruzzolaIntero } from './caduta.js'
+import { corica, posaCaduta } from './caduta.js'
+import { ruzzolaTavola } from './tavola-cade.js'
 import { posaMale, soffri } from './male.js'
 import { cascoVia } from './casco-via.js'
 import { cameraA } from './atterraggio.js'
@@ -218,7 +219,7 @@ export class Scena {
     const p = raccorda(this, S, { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0, spazza: d.spazza ?? 0 }, dt); equilibra(this, d, p, posa, dt) // src/vita.js
     soffri(d, dt); posaMale(p, d, dt); d.vesti?.(p); d.posaCubi?.(p) // armi in mano, braccio che lancia (src/azione.js)
     const K = inStacco(this, this.giro.stacco, p, dt), T = !K && inTavola(this, d, p, posa, dt); if (!T && !K) { const q = posaCaduta(posaTrick(p, posa, d.trick), d.caduta); this.tu.applica(d.ritocca?.(q, dt) ?? q) } // src/tavola-scena.js, sopravvivi.js
-    this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); if (T) ruzzolaIntero(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick); cascoVia(this.tu, d, M) // nella neve fresca sci e scarponi spariscono sotto
+    this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); if (T) ruzzolaTavola(this.tu.gruppo, d.caduta, this.posaT); giraTrick(this.tu.gruppo, d.trick); cascoVia(this.tu, d, M) // nella neve fresca sci e scarponi spariscono sotto
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
     if (!T) this.sbuffi(p, this.fxAp.sp, dt)
     if (this.salta) this.fxAp.salto(); else this.colpo(T ? sciaTavola(this.fxAp, this.posaT.T, dt, d, this.tu.gruppo.localToWorld(V()), dir, p.uovo) : this.fxAp.scia(dt, d, piedi, dir, p.uovo))

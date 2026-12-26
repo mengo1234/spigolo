@@ -3,12 +3,10 @@
 // tuffo in avanti, sedere a terra, ruzzolone. Poi ci si tira su puntando i bastoni e si rimettono gli sci.
 // Quanto è forte la botta lo dice botta.js (salto, velocità, sci storti, neve): decide lei se è uno scivolone o un ruzzolone lungo, e quanto male fa.
 // La stessa causa non dà sempre la stessa caduta: MODI è il catalogo, `scegliModo` pesa causa, velocità, neve e pendio e scarta le ultime due.
-import { Quaternion, Vector3 } from 'three'
 import { limita } from './corpo.js'
 import { botta, corsaDi, maleDi, rimbalzo } from './botta.js'
 import { ferisci, lentezza } from './male.js'
 
-const PERNO = new Vector3(), GIRO = new Quaternion()
 export const DURATA = 3.4
 export const PERCHE = {
   urto: 'Che botta!',
@@ -301,7 +299,7 @@ const RIALZI = { fianco: DAL_FIANCO, dondolo: DONDOLO, ginocchio: [GINOCCHIO, SP
 /** Come si rialza chi è finito così: senza sci si può inginocchiare e andare a quattro zampe, con gli sci no. */
 const rialzi = (fine, sciVia, stordito) => stordito ? ['stordito', 'dondolo'] : fine === 'pancia' ? ['ginocchio', 'carponi'] : fine === 'fianco' ? (sciVia ? ['carponi', 'dondolo', 'ginocchio'] : ['fianco', 'bastoni']) : sciVia ? ['dondolo', 'stordito', 'carponi'] : ['bastoni', 'fianco']
 /** Un numero 0..1 che dipende dalla caduta, sempre lo stesso. */
-const dado = (c, i) => { const n = Math.sin(c.seme * 91.7 + i * 37.3) * 43758.5453; return n - Math.floor(n) }
+export const dado = (c, i) => { const n = Math.sin(c.seme * 91.7 + i * 37.3) * 43758.5453; return n - Math.floor(n) }
 /** Pesca fra i pesi, lasciando fuori quelli appena usati (se resta altro). */
 function pesca(pesi, usati, caso) { const L = Object.entries(pesi).filter(([, p]) => p > 0.05), N = L.filter(([n]) => !usati.includes(n)), O = L.filter(([n]) => n !== usati.at(-1)), Q = N.length ? N : O.length ? O : L; let x = caso * Q.reduce((a, [, p]) => a + p, 0); for (const [n, p] of Q) if ((x -= p) <= 0) return n; return Q.at(-1)[0] }
 
@@ -330,10 +328,10 @@ function ritmo(c) {
   return (T.svelto ? 1.35 : 0.92 + 0.2 * dado(c, 7)) * (c.lento ?? 1)
 }
 /** A che punto dei giri si è, 0..1: veloci all'inizio, poi si spengono. */
-const giri = (c, S) => 1 - (1 - limita((c.t - S.da) / (S.a - S.da), 0, 1)) ** (c.dura ? 1.45 : 1.7)
+export const giri = (c, S) => 1 - (1 - limita((c.t - S.da) / (S.a - S.da), 0, 1)) ** (c.dura ? 1.45 : 1.7)
 const fatti = new Map()
 /** Il modo pronto da disegnare: caduta più rialzo. Senza `modo` vale la caduta di sempre per quella causa (figure ferme, manifesti). */
-function stileDi(c) {
+export function stileDi(c) {
   if (!c.modo) return STILI[c.causa] ?? STILI.interno
   const k = c.modo + c.rialzo; let S = fatti.get(k); if (!S) { const T = MODI[c.modo]; fatti.set(k, (S = { giro: 0, ...T, chiavi: [...T.chiavi, ...(c.rialzo === 'svelto' ? [GINOCCHIO, SPINGE, IN_PIEDI] : RIALZI[c.rialzo])] })) }
   return S
@@ -462,13 +460,6 @@ export function posaCaduta(p, c) {
   C.sciVia = [0, 1].map((i) => { const dietro = (c.resta ?? 0) * (0.75 + 0.5 * dado(c, 80 + i)) * (1 - sfuma((c.t - 2.1) / 0.35)); const q = posto((i ? 1 : -1) * 0.2 + 0.1 * L, -0.12 - 0.12 * i), v = 1 - sfuma((c.t - 0.3) / 1.2); return { p: [q[0] + (i ? 0.5 : -0.4) * v, 0.012, q[2] - 0.42 - (c.B ? 0 : 1.1 * v) + dietro], giro: fermo + (i ? 0.3 : -0.42) + (i ? 1.9 : -2.4) * v } })
   C.astaVia = [0, 1].map((i) => { const q = posto((i ? 0.62 : -0.62), -0.45, 0.045), d = attorno(unita([(i ? 1 : -1) * 0.5, 0, 0.9]), [0, 1, 0], fermo); return { p: q, d } })
   return { ...p, caduto: C }
-}
-
-/** Con la tavola i piedi restano legati: ruzzola la figura intera, già posata, attorno al suo centro (la posa sta in tavola-posa.js). */
-export function ruzzolaIntero(g, c) {
-  if (!c?.B || !c.modo) return; const S = stileDi(c), n = Math.max(c.capriole ?? S.capriole ?? 0, Math.ceil((c.rotoli ?? 0) / 2)), u = S.da === undefined || !n ? 0 : limita((c.t - S.da) / (S.a - S.da), 0, 1), h = c.h ?? 0; if (!(u > 0 && u < 1) && !h) return
-  const su = PERNO.set(0, 1, 0).applyQuaternion(g.quaternion).clone(), sb = 0.6 * (dado(c, 48) - 0.5) * Math.sin(Math.PI * u), ang = -Math.PI * 2 * n * giri(c, S); g.position.addScaledVector(su, 0.45 + 0.3 * Math.sin(Math.PI * u) * (1 - 0.5 * u)); g.position.y += h
-  if (u > 0 && u < 1) g.quaternion.multiply(GIRO.setFromAxisAngle(PERNO.set(1, 0.2 * sb, sb).normalize(), ang)); g.position.addScaledVector(PERNO.set(0, 1, 0).applyQuaternion(g.quaternion), -0.45); g.updateMatrixWorld(true)
 }
 
 /** Un tempo girava lo sciatore qui; ora ogni rotazione sta nei punti del corpo (posaCaduta). Resta per chi la chiama. */
