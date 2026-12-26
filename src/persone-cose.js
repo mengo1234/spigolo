@@ -44,6 +44,12 @@ const maglia = (tipo, base, secondo, terzo, seme = 1) => (d) => testa(cappello(t
 const lana = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .97, side: THREE.DoubleSide })
 const stoffaGiacca = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, side: THREE.DoubleSide })
 const lucido = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .26, metalness: .08, side: THREE.DoubleSide })
+/** Il vetro in pezzi si vede di più di un bicchiere intero: ha gli spigoli vivi. */
+const vetroRotto = new THREE.MeshPhysicalMaterial({ color: 0xb9ccd2, roughness: .05, metalness: 0, transparent: true, opacity: .46, depthWrite: false, side: THREE.DoubleSide, specularIntensity: 1 })
+/** Una pallina storta: canederli, crauti. */
+const gnocco = (r, s, storta = .16) => { const g = new THREE.SphereGeometry(r, 14, 10), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / r, k = 1 + storta * (Math.sin(x * 5.1 + s) * Math.sin(y * 4.3 + s * 2) + .5 * Math.sin(z * 9.7 + x * 7 + s)); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * .84, p.getZ(i) * k) } g.computeVertexNormals(); return g }
+/** Un pezzo di parete di bicchiere: curvo, con l'orlo spezzato. */
+const scheggia = (r, h, apre, i) => { const g = new THREE.CylinderGeometry(r, r, h, 4, 1, true, -apre / 2, apre), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const a = Math.atan2(p.getX(k), p.getZ(k)), su = p.getY(k) > 0; p.setY(k, p.getY(k) + (su ? 1 : -1) * h * .42 * Math.sin(a * (5 + i) + i * 2 + (su ? 0 : 1.7))); p.setZ(k, p.getZ(k) - r * .9) } g.computeVertexNormals(); return g }
 /** Ogni oggetto: y = alto, x = verso delle dita, z = fuori dal palmo; origine dove lo si stringe. */
 export const FORME = {
   boccale: () => [[giro([[.0, -.062], [.038, -.062], [.041, -.055], [.038, .02], [.041, .078], [.0385, .078], [.0355, .02], [.036, -.050], [0, -.050]], 14), vetro], [ansa(.034, .0065, .038, .005), vetro], [tinta(cil(.0352, .0362, .108, -.049), '#e08a08'), liquido, 1], [tinta(giro([[.0372, .058], [.0398, .068], [.037, .078], [.02, .084], [0, .085]], 14), '#fbf0d8'), liquido, 1]],
@@ -60,6 +66,16 @@ export const FORME = {
   cuffie: () => [[tinta(new THREE.TorusGeometry(.112, .010, 7, 22, PI).translate(0, .035, 0), '#17181c'), opaco], ...[-1, 1].map((s) => [tinta(new THREE.CylinderGeometry(.040, .042, .034, 16).rotateZ(PI / 2).translate(s * .108, .015, 0), '#22242a'), opaco]), ...[-1, 1].map((s) => [tinta(new THREE.CylinderGeometry(.026, .026, .038, 16).rotateZ(PI / 2).translate(s * .110, .015, 0), '#e0721a'), opaco])],
   boccone: () => [[impasto('boccone'), opaco]],
   piatto: () => [[tinta(giro([[0, 0], [.085, 0], [.132, .016], [.134, .020], [.085, .007], [0, .006]], 24), '#f0ede4'), opaco], [impasto('tagliato'), opaco], [impasto('intero'), opaco], [tinta(new THREE.CapsuleGeometry(.0125, .10, 4, 9).rotateZ(PI / 2).rotateY(.5).translate(.022, .020, -.036), '#7a2f1a'), opaco], [tinta(new THREE.SphereGeometry(.045, 9, 6).scale(1, .32, .8).translate(-.045, .012, -.045), '#8c9a3a'), opaco]],
+  // quello che resta quando cadono (sfuse.js): il piatto e il vassoio vuoti, il cibo, i cocci
+  piattovuoto: () => [[tinta(giro([[0, 0], [.085, 0], [.132, .016], [.134, .020], [.085, .007], [0, .006]], 24), '#f0ede4'), lucido]],
+  vassoiovuoto: () => [[tinta(new THREE.CylinderGeometry(.205, .195, .016, 26).rotateX(PI / 2), '#5a3a22'), opaco], [tinta(new THREE.TorusGeometry(.203, .007, 6, 28).translate(0, 0, .010), '#3a2414'), opaco]],
+  ...Object.fromEntries(['#c98a3e', '#b8782f'].map((c, i) => ['knodel' + i, () => [[tinta(gnocco(.034, 1.9 + i), c), opaco]]])),
+  wurstel: () => [[tinta(new THREE.CapsuleGeometry(.0125, .10, 5, 10).rotateZ(PI / 2), '#7a2f1a'), lucido]],
+  crauti: () => [[tinta(gnocco(.040, 7.3, .42).scale(1.1, .5, .9), '#a9ad5a'), opaco]],
+  ...Object.fromEntries([0, 1, 2].map((i) => ['scheggiav' + i, () => [[scheggia(.037, .030 + .016 * i, .9 + .35 * i, i), vetroRotto]]])),
+  fondov: () => [[giro([[0, 0], [.038, 0], [.041, .008], [.0385, .030], [.0355, .026], [.036, .012], [0, .011]], 11), vetroRotto]],
+  manicov: () => [[ansa(.034, .0065, 0, 0), vetroRotto]],
+  ...Object.fromEntries([0, 1, 2].map((i) => ['coccio' + i, () => { const g = new THREE.LatheGeometry([[.012 + .02 * i, .006], [.085, .007], [.134, .020], [.132, .016], [.085, 0], [.012 + .02 * i, 0]].map(([r, y]) => new THREE.Vector2(r, y)), 4, 0, .62 + .22 * i); g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); return [[tinta(g.translate(-c.x, -c.y, -c.z), '#f0ede4'), lucido]] }])),
   cucchiaio: () => [[mergeGeometries([scatola(.12, .006, .003, -.02), new THREE.SphereGeometry(.016, 9, 6).scale(1.4, 1, .35).translate(.058, 0, 0).toNonIndexed()].map((g) => { const q = g.index ? g.toNonIndexed() : g; return q })), metallo]],
   scio: () => [sci(0)], ...Object.fromEntries(Array.from({ length: QUANTI_SCI }, (_, i) => ['sci' + i, () => [sci(i, lunghezzaAsse('sci' + i))]])), ...Object.fromEntries(Array.from({ length: QUANTE_TAVOLE }, (_, i) => ['tavola' + i, () => [tavola(i)]])),
   snow: () => [tavola(0)],

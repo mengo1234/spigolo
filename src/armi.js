@@ -186,7 +186,7 @@ export class Armi {
   }
   /** Un pallino arriva: si segna chi è stato preso (con la doppietta più pallini fanno un colpo solo, più forte). */
   arriva(S, scena, o, w, A, i, bocca) {
-    const q = this.raggio(o, w, A.lontano, i < 3); if (q.fermo) return; const sp = scena.fxAp.sp
+    const q = this.raggio(o, w, A.lontano, i < 3); if (q.fermo) return; this.M.persone?.sfuse?.trafigge(o, w, q.t + 0.2); const sp = scena.fxAp.sp
     if (i === 0) { const s = this.scia; s.position.copy(bocca).addScaledVector(w, 2.2); s.lookAt(q.x, q.y, q.z); s.scale.set(1, 1, Math.max(0.1, bocca.distanceTo(V(q.x, q.y, q.z)))); s.visible = true; this.sciaT = 0 }
     if (['gente', 'festa', 'carabiniere', 'animale'].includes(q.tipo)) { const p = this.presi ??= new Map(), c = p.get(q.chi) ?? { ...q, n: 0, dir: w.clone(), quota: this.quota01 ?? 0.6 }; c.n++; p.set(q.chi, c); return }
     if (q.tipo === 'neve') { const k = A.pallini > 1 ? 4 : 13; for (let j = 0; j < k; j++) sp.lancia(q.x, q.y + 0.03, q.z, caso(-1, 1) * 1.4 - w.x * 1.5, caso(1.5, 5.5), caso(-1, 1) * 1.4 - w.z * 1.5, j % 4 ? caso(0.02, 0.05) : caso(0.12, 0.3), j % 4 ? GRANELLO : NUVOLA, q.y - 0.05) }
