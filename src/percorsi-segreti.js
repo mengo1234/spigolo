@@ -7,6 +7,9 @@ import { Slavina } from './slavina.js'
 import { creaGrotta } from './grotta.js'
 import { creaSassi } from './sassi.js'
 import { creaBosco } from './bosco-segreto.js'
+import { creaCascata, creaTunnel } from './galleria.js'
+import { creaAurora, creaLume, creaVecchia } from './vie-nascoste.js'
+import { LUCE } from './luce.js'
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const limita = (v, a, b) => Math.min(b, Math.max(a, v))
@@ -19,6 +22,11 @@ const TIPI = {
   grotta: { mezza: 5, sfuma: 6, battuto: 0.7, tieni: 0.35, taglio: true, banca: 2, albero: 14 },
   bosco: { mezza: 3.4, sfuma: 4.2, battuto: 0.72, tieni: 0.4, taglio: true, banca: 4.5, sponda: 0.32, albero: 4.3 },
   serpentina: { mezza: 5.4, sfuma: 4, battuto: 0.9, tieni: 0.55, taglio: true, banca: 6, conca: 1.5, albero: 7 },
+  lume: { mezza: 4, sfuma: 4.5, battuto: 0.55, tieni: 0.4, taglio: true, banca: 4, sponda: 0.22, albero: 4.8 },
+  aurora: { mezza: 7, sfuma: 7, battuto: 0.85, tieni: 0.75, taglio: true, banca: 5, conca: 0.8, albero: 14 },
+  tunnel: { mezza: 4.8, sfuma: 6, battuto: 0.75, tieni: 0.35, taglio: true, banca: 2, albero: 14, coperta: [180, 356], pareti: 1.9 },
+  cascata: { mezza: 4.6, sfuma: 7, battuto: 0.5, tieni: 0.7, taglio: true, banca: 2, albero: 13, coperta: [128, 230] },
+  vecchia: { mezza: 7, sfuma: 5, battuto: 0.3, tieni: 0.75, taglio: true, banca: 3, albero: 8.4 },
 }
 export const VIE = [
   { id: 'slavina', tipo: 'slavina', nome: 'La Slavina', invito: 'Scappa dalla valanga!', colore: '#d81e5b' },
@@ -27,6 +35,12 @@ export const VIE = [
   { id: 'gnomi', tipo: 'bosco', nome: 'Sentiero degli Gnomi', invito: 'Fra gli alberi, piano piano', colore: '#2f7d32', dossi: [[132, 0.95], [282, 1.05]], tronco: 214 },
   { id: 'capriolo', tipo: 'bosco', nome: 'Bosco del Capriolo', invito: 'Zitto, che scappa', colore: '#a8641a', dossi: [[166, 1.05], [408, 0.95]], tronco: 232 },
   { id: 'serpentina', tipo: 'serpentina', nome: 'La Serpentina', invito: 'La pista da bob naturale', colore: '#5b2bc4', dossi: [] },
+  // Le vie nascoste: niente insegna e niente cartina finché non le hai fatte. Si notano da tracce, luci e forme.
+  { id: 'lume', tipo: 'lume', nome: 'Il Bosco che si Accende', invito: 'Passa vicino ai funghi, e si svegliano', colore: '#0f8f7a', nascosta: true },
+  { id: 'aurora', tipo: 'aurora', nome: 'La Pista dell’Aurora', invito: 'Resta nella scia', colore: '#1f9d63', nascosta: true, quando: 'notte' },
+  { id: 'tunnel', tipo: 'tunnel', nome: 'Il Tubo di Ghiaccio', invito: 'Le gemme stanno in alto, sulle pareti', colore: '#1b6fc2', nascosta: true },
+  { id: 'cascata', tipo: 'cascata', nome: 'Dietro la Cascata', invito: 'Occhio ai ghiaccioli', colore: '#2f7f9e', nascosta: true },
+  { id: 'vecchia', tipo: 'vecchia', nome: 'La Pista Dimenticata', invito: 'Uno slalom di tanti anni fa', colore: '#8a5a34', nascosta: true, dossi: [[262, 0.9]] },
 ]
 
 /** Una via: punti ogni due metri con direzione, quota di progetto e curvatura. */
@@ -61,8 +75,11 @@ class Via {
     for (const [c, h] of this.dossi ?? []) { const d = s - c; if (d > -11 && d < 5) q += h * (d < 0 ? smooth(-11, 0, d) : 1 - smooth(0, 5, d)) }
     return q
   }
+  /** Dove si passa al coperto il fondo è costruito (src/galleria.js), un palmo sopra il terreno; nel tubo le pareti salgono. */
+  sopra(s, l) { const T = this.P.coperta; if (!T || s < T[0] - 4 || s > T[1] + 4) return 0; const k = smooth(T[0] - 4, T[0] + 4, s) * (1 - smooth(T[1] - 4, T[1] + 4, s)); return k * (0.32 + (this.P.pareti ?? 0) * Math.min(1.5, (l / this.P.mezza) ** 2)) * (1 - smooth(this.P.mezza + 2, this.P.mezza + 4, Math.abs(l))) }
 }
 
+const NASCOSTE = { lume: creaLume, aurora: creaAurora, tunnel: creaTunnel, cascata: creaCascata, vecchia: creaVecchia }
 export class Percorsi {
   constructor(mondo) {
     this.M = mondo; this.t = 0; this.attiva = null; this.tregua = 0
@@ -94,17 +111,18 @@ export class Percorsi {
 
   /** Il terreno, il bosco e gli ostacoli del mondo sanno delle vie: prima che si costruisca la neve. */
   modella() {
-    const M = this.M, cunette = M.cunette.bind(M), bosco = M.bosco.bind(M), urto = M.urto.bind(M)
+    const M = this.M, altezza = M.altezza.bind(M), cunette = M.cunette.bind(M), bosco = M.bosco.bind(M), urto = M.urto.bind(M)
     M.cunette = (x, z, margine) => {
       const v = cunette(x, z, margine), e = this.dove(x, z); if (!e) return v
       const k = this.peso(e, margine); if (k <= 0) return v
       return e.V.P.taglio ? v * (1 - k) + (e.V.fondo(e.s, e.l) - M.grezza(x, z)) * k : v * (1 - 0.75 * k)
     }
+    M.altezza = (x, z) => { const e = this.dove(x, z); return altezza(x, z) + (e?.V.P.coperta ? e.V.sopra(e.s, e.l) : 0) }
     // un corridoio senza alberi, e gli alberi fitti subito accanto: così è davvero un sentiero nel bosco
     M.bosco = (x, z, h, margine) => {
       const v = bosco(x, z, h, margine), e = this.dove(x, z); if (!e) return v
       if (e.a < e.V.P.albero || e.s < 6) return 0
-      return e.V.tipo === 'bosco' && e.a < e.V.P.albero + 6 && margine < -9 && v > 0.12 && e.s > 24 ? 1 : v
+      return (e.V.tipo === 'bosco' || e.V.tipo === 'lume') && e.a < e.V.P.albero + 6 && margine < -9 && v > 0.12 && e.s > 24 ? 1 : v
     }
     M.battuto = (x, z) => { const e = this.dove(x, z); return e ? e.V.P.battuto * (1 - smooth(e.V.P.mezza, e.V.P.mezza + 2, e.a)) * smooth(0, 10, e.s) : 0 }
     M.urto = (x, z) => {
@@ -116,6 +134,8 @@ export class Percorsi {
 
   /** I punti in cui non devono stare massi, trampolini e altre sorprese: [x, z, raggio]. */
   spazi() { return this.lista.flatMap((V) => Array.from({ length: Math.floor(V.lunga / 7) + 4 }, (_, k) => { const p = V.posto(k * 7 - 18); return [p.x, p.z, V.P.mezza + 4] })) }
+  /** Quanto è notte, 0–1. */
+  buio() { return LUCE.uGiorno.value.w }
   occupa(x, z, largo = 8) { const e = this.dove(x, z); if (e && e.a < e.V.P.mezza + largo) return true; return this.lista.some((V) => [-10, -22].some((s) => { const p = V.posto(s); return Math.hypot(p.x - x, p.z - z) < 12 })) }
 
   /** Porte, arredo e tutto quello che si vede. */
@@ -127,11 +147,11 @@ export class Percorsi {
     for (const V of this.lista) {
       const G = V.gruppo = new THREE.Group(); G.matrixAutoUpdate = false; scena.add(G)
       const K = { V, G, altezza, mondo: M, polvere: this.polvere }
-      portale(K); uscita(K)
+      if (!V.nascosta) portale(K); uscita(K)
       if (V.tipo === 'slavina') { V.vivo = new Slavina(K); for (let s = 40, k = 0; s < V.lunga - 30; s += 7, k++) if (k % 12 < 6) V.monete.push([s, 4.5 * Math.sin(s / 26), 0.9]) }
       else if (V.tipo === 'sassi') V.vivo = creaSassi(K)
       else if (V.tipo === 'grotta') V.vivo = creaGrotta(K)
-      else V.vivo = creaBosco(K)
+      else V.vivo = (NASCOSTE[V.tipo] ?? creaBosco)(K)
       traccia(K, V.vivo?.dentro ? (s) => s > V.vivo.dentro[0] - 5 && s < V.vivo.dentro[1] + 3 : undefined)
       G.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.matrixAutoUpdate && o.parent === G) { o.updateMatrix() } })
     }
@@ -142,7 +162,7 @@ export class Percorsi {
   /** La rotta che ti tiene sul sentiero se non stai curvando tu; davanti alla porta ti ci porta dentro. */
   mira(x, z, rotta) {
     const fx = Math.sin(rotta), fz = -Math.cos(rotta), e = this.dove(x, z), v = this.v ?? 8
-    if (e && e.s > 1 && e.s < e.V.lunga - 5 && e.a < e.V.P.mezza + 4 && (this.attiva?.V === e.V || e.a < e.V.P.mezza)) {
+    if (e && !e.V.chiusa && e.s > 1 && e.s < e.V.lunga - 5 && e.a < e.V.P.mezza + 4 && (this.attiva?.V === e.V || e.a < e.V.P.mezza)) {
       const V = e.V, P = V.P, q = V.posto(e.s); if (fx * q.tx + fz * q.tz < 0.1) return null
       const tetto = P.mezza - 1.5, s = Math.min(V.lunga + 6, e.s + 6 + v * 0.62)
       const k = V.linea ? limita((this.aiuto ?? 0) * 1.3 + 0.45 * (this.attiva?.cadute ?? 0), 0, 1) : 0, l = e.l * P.tieni * (1 - k) + (k && V.linea(s)) * k // fra i massi l'aiuto ti porta verso la linea buona, di più a ogni caduta
@@ -150,6 +170,7 @@ export class Percorsi {
       return Math.atan2(a.x - x, z - a.z)
     }
     for (const V of this.lista) {
+      if (V.chiusa) continue
       const p = V.posto(0), dx = x - p.x, dz = z - p.z; if (Math.abs(dx) > 34 || Math.abs(dz) > 34) continue
       const u = dx * p.tx + dz * p.tz, l = dx * p.tz - dz * p.tx
       if (u < -30 || u > 2 || Math.abs(l) > 4.5 || fx * p.tx + fz * p.tz < 0.85) continue
@@ -167,10 +188,10 @@ export class Percorsi {
   passo(dt, d, gara) {
     this.t += dt; this.v = d.v; this.aiuto = d.aiuto; this.tregua = Math.max(0, this.tregua - dt); const out = [], e = this.dove(d.x, d.z)
     const salto = Math.hypot(d.x - (this.px ?? 1e9), d.z - (this.pz ?? 0)) > 30; this.px = d.x; this.pz = d.z // spostati dalla cartina: si riguarda subito chi è vicino
-    for (const V of this.lista) { if (salto || !(((V.giro = (V.giro ?? 0) + 1) - 1) % 20)) { let m = 1e9; for (let i = 0; i <= V.n; i += 10) m = Math.min(m, Math.hypot(d.x - V.X[i], d.z - V.Z[i])); V.vicino = m < 330 } const vicino = V.vicino; if (V.gruppo) V.gruppo.visible = vicino; if (vicino) V.vivo?.anima?.(this.t, dt, d, this.attiva?.V === V ? this.attiva : null) }
+    for (const V of this.lista) { if (salto || !(((V.giro = (V.giro ?? 0) + 1) - 1) % 20)) { let m = 1e9; for (let i = 0; i <= V.n; i += 10) m = Math.min(m, Math.hypot(d.x - V.X[i], d.z - V.Z[i])); V.vicino = m < 330 } const vicino = V.vicino; V.chiusa = V.quando === 'notte' && this.buio() < 0.35 && this.attiva?.V !== V; if (V.gruppo) V.gruppo.visible = vicino && !V.chiusa; if (vicino && !V.chiusa) V.vivo?.anima?.(this.t, dt, d, this.attiva?.V === V ? this.attiva : null) }
     let A = this.attiva
     if (!A) {
-      if (this.tregua > 0 || gara || d.caduta || !e || e.s < 2 || e.s > 26 || e.a > e.V.P.mezza) return out
+      if (this.tregua > 0 || gara || d.caduta || !e || e.V.chiusa || e.s < 2 || e.s > 26 || e.a > e.V.P.mezza) return out
       const q = e.V.posto(e.s); if (Math.sin(d.rotta) * q.tx - Math.cos(d.rotta) * q.tz < 0.35) return out
       A = this.attiva = { V: e.V, t: 0, s: e.s, fuori: 0, fermo: 0, da: e.s, cadute: 0 }; e.V.vivo?.inizio?.(A)
       out.push({ tipo: 'entra', V: e.V }); return out
@@ -184,7 +205,7 @@ export class Percorsi {
     // chi resta incastrato torna in mezzo al sentiero
     if (d.caduta || A.s - A.da > 3) { A.da = A.s; A.fermo = 0 } else if ((A.fermo += dt) > 4.5) { const p = V.posto(A.s + 3); d.metti(p.x, p.z, Math.atan2(p.tx, -p.tz)); d.immune = 2; A.da = A.s; A.fermo = 0; out.push({ tipo: 'riporta', V }) }
     for (const ev of V.vivo?.passo?.(dt, d, A, qui) ?? []) out.push({ V, ...ev })
-    if (A.s > V.lunga - 8) { const { t, cadute } = A; this.lascia(); this.tregua = 6; V.premio?.(this.t); out.push({ tipo: 'fine', V, tempo: t, cadute }) }
+    if (A.s > V.lunga - 8) { const { t, cadute } = A, gioco = V.vivo?.gioco?.(A) ?? null, fila = V.vivo?.fila?.() ?? 0; this.lascia(); this.tregua = 6; V.premio?.(this.t); out.push({ tipo: 'fine', V, tempo: t, cadute, gioco, fila }) }
     return out
   }
   /** Il riquadro mentre ci sei dentro: nome, tempo, quello che conta, metri che mancano. */

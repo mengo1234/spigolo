@@ -15,6 +15,11 @@ export const FIGURE = {
   gnomi: (x) => { pieno(x, [[64, 24], [90, 70], [38, 70]]); cerchio(x, 64, 73, 10); pieno(x, [[44, 78], [84, 78], [64, 106]]) },
   capriolo: (x) => { x.lineWidth = 7; x.lineCap = 'round'; for (const l of [-1, 1]) { linea(x, [[64 + l * 8, 66], [64 + l * 20, 46], [64 + l * 18, 26]]); linea(x, [[64 + l * 19, 46], [64 + l * 34, 34]]) } pieno(x, [[48, 62], [80, 62], [72, 94], [64, 102], [56, 94]]) },
   serpentina: (x) => { x.lineWidth = 13; x.lineCap = 'round'; x.beginPath(); x.moveTo(88, 30); x.bezierCurveTo(20, 34, 40, 58, 64, 64); x.bezierCurveTo(96, 72, 96, 94, 38, 96); x.stroke() },
+  lume: (x) => { x.beginPath(); x.moveTo(26, 62); x.quadraticCurveTo(30, 28, 64, 28); x.quadraticCurveTo(98, 28, 102, 62); x.closePath(); x.fill(); pieno(x, [[55, 62], [73, 62], [78, 100], [50, 100]]) },
+  aurora: (x) => { x.lineCap = 'round'; for (const [a, h, w] of [[34, 34, 9], [50, 46, 11], [68, 56, 11], [86, 40, 9]]) { x.lineWidth = w; linea(x, [[a, 92 - h], [a + 4, 92]]) } },
+  tunnel: (x) => { x.lineWidth = 10; for (const r of [36, 18]) { x.beginPath(); x.arc(64, 66, r, 0, 7); x.stroke() } },
+  cascata: (x) => { x.lineWidth = 9; x.lineCap = 'round'; linea(x, [[30, 34], [98, 34]]); for (const [a, b] of [[38, 74], [52, 98], [66, 82], [80, 102], [92, 70]]) linea(x, [[a, 34], [a, b]]) },
+  vecchia: (x) => { x.lineWidth = 7; x.lineCap = 'round'; linea(x, [[44, 28], [44, 102]]); pieno(x, [[44, 30], [92, 40], [76, 50], [90, 62], [44, 60]]); linea(x, [[34, 102], [56, 102]]) },
 }
 export function figura(x, id, colore = '#fff') { x.save(); x.fillStyle = x.strokeStyle = colore; FIGURE[id]?.(x); x.restore() }
 
@@ -84,12 +89,12 @@ export function portale({ V, G, altezza }) {
 const oro = '#ffc21a'
 export function uscita({ V, G, altezza }) {
   const { o, suolo, mondo } = telaio(V, V.lunga - 9, altezza), T = { solidi: [], teli: [] }, m = V.P.mezza > 6 ? 5.5 : V.P.mezza + 1
-  for (const l of [-1, 1]) {
+  for (const l of V.nascosta ? [] : [-1, 1]) { // le vie nascoste hanno solo il baule, con una lanterna accanto
     const b = suolo(l * m, 0), cima = b + 3.3
     T.solidi.push(tronco([l * m, b - 0.4, 0], [l * m, cima, 0], 0.17, l + 20), cumulo(0.24, [l * m, cima, 0], 0.55, l), cumulo(0.5, [l * m, b, 0], 0.5, l + 2)); lanterna(T, [l * (m - 0.42), cima - 0.75, 0], '#9dffb0', 1.1)
     T.solidi.push(tubo([l * m, cima - 0.4, 0], [l * (m - 0.42), cima - 0.4, 0], 0.03, '#1c1f26', 5), tubo([l * (m - 0.42), cima - 0.4, 0], [l * (m - 0.42), cima - 0.5, 0], 0.012, '#1c1f26', 4))
   }
-  festoni(T, [-m, suolo(-m, 0) + 3.2, 0], [m, suolo(m, 0) + 3.2, 0], ['#16a352', '#ffffff', '#ffb52e', V.colore])
+  if (V.nascosta) lanterna(T, [m - 0.1, suolo(m - 0.1, 1.3) + 0.24, 1.3], '#ffd27a', 1.2); else festoni(T, [-m, suolo(-m, 0) + 3.2, 0], [m, suolo(m, 0) + 3.2, 0], ['#16a352', '#ffffff', '#ffb52e', V.colore])
   // il baule, aperto e pieno
   const bx = m - 1.1, by = suolo(bx, 1.6), B = []
   B.push(scatola(1.2, 0.55, 0.78, '#6b3d1c', [0, 0.32, 0]), tinto(metti(new THREE.CylinderGeometry(0.39, 0.39, 1.2, 14, 1, false, 0, Math.PI), [0, 0.86, 0.36], [0, 0, Math.PI / 2]).rotateX(0), '#7d4a24'))
@@ -129,12 +134,12 @@ function solchi() {
   return (_solchi = new THREE.MeshBasicMaterial({ map: T, transparent: true, depthWrite: false, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }))
 }
 export function traccia({ V, G, altezza }, salta = () => false) {
-  const L = Math.min(V.P.mezza - 0.6, 5), NL = 6, pos = [], uv = [], col = [], idx = [], n = Math.floor(V.lunga / 1.6)
-  for (let i = 0; i <= n; i++) for (let j = 0; j <= NL; j++) { const s = i * 1.6 - 4, l = (j / NL * 2 - 1) * L, p = V.posto(s, l); pos.push(p.x, altezza(p.x, p.z) + 0.05, p.z); uv.push(0.5 - l / 9, s / 26); col.push(1, 1, 1, Math.min(1, i / 8, (n - i) / 8) * (salta(s) ? 0 : 1)) }
+  const L = Math.min(V.P.mezza - 0.6, 5), NL = 6, pos = [], uv = [], col = [], idx = [], da = V.nascosta ? -20 : -4, n = Math.floor((V.lunga - da - 4) / 1.6)
+  for (let i = 0; i <= n; i++) for (let j = 0; j <= NL; j++) { const s = i * 1.6 + da, l = (j / NL * 2 - 1) * L, p = V.posto(s, l); pos.push(p.x, altezza(p.x, p.z) + 0.05, p.z); uv.push(0.5 - l / 9, s / 26); col.push(1, 1, 1, Math.min(1, i / 8, (n - i) / 8) * (salta(s) ? 0 : 1)) }
   for (let i = 0; i < n; i++) for (let j = 0; j < NL; j++) { const a = i * (NL + 1) + j, b = a + NL + 1; idx.push(a, a + 1, b, a + 1, b + 1, b) }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setIndex(idx)
   const m = new THREE.Mesh(g, solchi()); m.renderOrder = 1; m.material.side = THREE.DoubleSide; G.add(m)
-  if (V.tipo === 'bosco' || V.tipo === 'serpentina') return
+  if (V.nascosta || V.tipo === 'bosco' || V.tipo === 'serpentina') return
   const S = [] // paletti di bambù con la testa colorata e una pezza
   for (let s = 16, k = 0; s < V.lunga - 16; s += 24, k++) for (const l of [-1, 1]) {
     if (salta(s)) continue
