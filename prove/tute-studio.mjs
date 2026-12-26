@@ -37,6 +37,7 @@ try {
     const soggetti={}, piano={altezza:()=>0,normale:()=>new T.Vector3(0,1,0)}
     const viste={
       petto:[[.27,1.35,-1.84],[0,1.13,-.04]],
+      innevata:[[.27,1.35,-1.84],[0,1.13,-.04]],
       giacca:[[1.25,1.24,-1.12],[0,1.12,0]],
       gambe:[[.96,.6,-1.45],[0,.54,0]],
       lato:[[1.7,.58,-.34],[0,.56,0]],
@@ -52,6 +53,14 @@ try {
       for(const o of Object.values(soggetti))o.gruppo.visible=o===sc
       const [da,a,angolo=0]=viste[nome]
       sc.applica({...posaIdeale(angolo),rotta:0}); sc.colloca(0,0,piano,0)
+      // Campione di neve dopo una caduta sul fianco. La posa resta
+      // identica a quella del petto asciutto per confrontare i due strati.
+      if(nome==='innevata'){
+        sc.atleta.neve.value.set(.82,.94)
+        sc.atleta.neveB.value.set(.54,.18,.22,.84)
+        sc.atleta.neveC.value.set(.32,.68,.21,.94)
+        sc.atleta.neveG.value.set(.66,.8)
+      }
       c.position.set(...da);c.lookAt(...a)
       const m=sc.atleta.maglia
       window.campione={sc,c,r,scena,m}

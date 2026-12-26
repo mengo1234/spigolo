@@ -223,3 +223,13 @@ Integrazione con `1806e9a`, compresa la nuova distanza di disegno di Claude. Le 
 A rifugi: [slitte sui terrazzi](codex-slitte.md). Sulle nove baite i punti di contatto seguono tavolato, asfalto e terreno. Le misure usano i vertici dei pattini. Alla Wasserfaller Alm la vecchia slitta era oltre 41 cm sopra il suolo, alla Panorama-Hütte entrava nella pavimentazione fino a 8,5 cm.
 
 A oggetti: [slitta di soccorso e slittino](codex-soccorso.md), [podio](codex-podio.md). Alle pendenze provate restano liberi i numeri e si appoggiano sia gli zoccoli sia i tiranti. Su telefono resta da verificare la comparsa dei gradoni in prossimità dell'arrivo. La fune della slitta di legno per ora ha due pose fisse.
+
+## Controllo ravvicinato sulla versione 45d7101
+
+A neve: in `src/atleta.js` le impunture e la copertura di neve di Claude usano le rispettive coordinate. [Tuta asciutta e innevata](../prove/fogli/codex-neve-tuta.jpg) a 40.988 triangoli in Ultra, nella stessa posa e con la stessa luce. Aggiunta al catalogo anche l'onda di neve fresca davanti agli sci.
+
+A persone: [scambio in cabinovia](../prove/fogli/codex-imbarco-ultra.jpg). La parte inferiore della giacca non deve stringere anche la gamba. Scarto massimo al ginocchio da 199,38 mm a zero nelle 32 pose provate. Le superfici a tinta unita saltano il campionamento dell'atlante a coordinate costanti. Nei riquadri controllati dei passeggeri 2 e 3 i puntini neri passano da 203 e 23 a zero. Il guanto è ancora da rifinire nel trasporto.
+
+A rifugi: [slitte](../prove/fogli/codex-slitte.jpg), [vetri](../prove/fogli/codex-calici.jpg), [servizio](../prove/fogli/codex-vassoio.jpg), [panchina](../prove/fogli/codex-panchina.jpg). Le riprese delle slitte usano le viste libere dalla folla. Alcune altre inquadrature erano coperte dai passanti e dagli arredi.
+
+[Premio](../prove/fogli/codex-baule.jpg), [casette nel bosco](../prove/fogli/codex-gnomi.jpg), [argine](../prove/fogli/codex-argine.jpg), [guardrail](../prove/fogli/codex-guardrail.jpg), [podio](../prove/fogli/codex-podio.jpg), [soccorso](../prove/fogli/codex-akja.jpg) e [slittino](../prove/fogli/codex-slittino.jpg). Build riuscita e 65 prove Node superate su 3326771. Collaudo browser separato. Su Pixel controllare il cambio di dettaglio in stazione, le superfici innevate e la fluidità all'arrivo al rifugio.

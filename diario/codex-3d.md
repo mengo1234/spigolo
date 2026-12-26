@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Aggiornare le valutazioni in `diario/voti-3d.json`.
 
-**188 di 1237 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**203 di 1238 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Sono collegati 58 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
@@ -116,14 +116,14 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | lana | fascia1 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [Disegno blu leggibile, fascia molto sottile.](../prove/fogli/codex-prima-fascia1-fascia2-fascia3-mascherina.jpg) |
 | lana | fascia2 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [Buon contrasto sul grigio, bordi sottili.](../prove/fogli/codex-prima-fascia1-fascia2-fascia3-mascherina.jpg) |
 | lana | fascia3 | [persone-guardaroba.js](../src/persone-guardaroba.js) | 8 | — | [Motivo rosa leggibile, manca il risvolto interno.](../prove/fogli/codex-prima-fascia1-fascia2-fascia3-mascherina.jpg) |
-| in mano | boccale | [persone-cose.js](../src/persone-cose.js) · [calici-vicini.js](../src/calici-vicini.js) | 4 | — | [Triangoli chiari nel liquido. La schiuma è un blocco liscio.](../prove/fogli/codex-prima-boccale-grappino-vino-bombardino.jpg) |
-| in mano | bombardino | [persone-cose.js](../src/persone-cose.js) · [calici-vicini.js](../src/calici-vicini.js) | 3 | — | [La cannuccia buca il bicchiere verso il manico. La panna sembra un cono.](../prove/fogli/codex-prima-boccale-grappino-vino-bombardino.jpg) |
-| in mano | grappino | [persone-cose.js](../src/persone-cose.js) · [calici-vicini.js](../src/calici-vicini.js) | 4 | — | [Nel distillato ci sono strisce triangolari e il bordo del bicchiere ha pochi lati.](../prove/fogli/codex-prima-boccale-grappino-vino-bombardino.jpg) |
-| in mano | vino | [persone-cose.js](../src/persone-cose.js) · [calici-vicini.js](../src/calici-vicini.js) | 5 | — | [Buona trasparenza del calice. Piede spigoloso e giunzione del gambo troppo netta.](../prove/fogli/codex-prima-boccale-grappino-vino-bombardino.jpg) |
+| in mano | boccale | [persone-cose.js](../src/persone-cose.js) · [calici-vicini.js](../src/calici-vicini.js) | 4 | 8 | [Bordo e liquido leggibili davanti al bianco della neve.](../prove/fogli/codex-calici.jpg) |
+| in mano | bombardino | [persone-cose.js](../src/persone-cose.js) · [calici-vicini.js](../src/calici-vicini.js) | 3 | 8 | [Bordo e liquido leggibili davanti al bianco della neve.](../prove/fogli/codex-calici.jpg) |
+| in mano | grappino | [persone-cose.js](../src/persone-cose.js) · [calici-vicini.js](../src/calici-vicini.js) | 4 | 8 | [Bordo e liquido leggibili davanti al bianco della neve.](../prove/fogli/codex-calici.jpg) |
+| in mano | vino | [persone-cose.js](../src/persone-cose.js) · [calici-vicini.js](../src/calici-vicini.js) | 5 | 8 | [Bordo e liquido leggibili davanti al bianco della neve.](../prove/fogli/codex-calici.jpg) |
 | in mano | forchetta | [persone-cose.js](../src/persone-cose.js) · [posate-vicine.js](../src/posate-vicine.js) | 3 | 8 | [Quattro rebbi rastremati e manico bombato. Il metallo si perde ancora contro la neve.](../prove/fogli/codex-foglio-forchetta-coltello.jpg) |
 | in mano | coltello | [persone-cose.js](../src/persone-cose.js) · [posate-vicine.js](../src/posate-vicine.js) | 2 | 8 | [Lama affilata con raccordo al manico in legno. Rivedere i riflessi in luce radente.](../prove/fogli/codex-foglio-forchetta-coltello.jpg) |
 | in mano | telefono | [persone-cose.js](../src/persone-cose.js) · [telefono-vicino.js](../src/telefono-vicino.js) | 3 | 8 | [Lenti, tasti, vetro e scocca si distinguono. L’anteprima è una piccola illustrazione statica.](../prove/fogli/codex-foglio-cucchiaio-telefono.jpg) |
-| in mano | vassoio | [persone-cose.js](../src/persone-cose.js) · [calici-vicini.js](../src/calici-vicini.js) | 4 | — | [Bicchieri privi di manico, schiuma poligonale e piano senza venature.](../prove/fogli/codex-prima-piatto-vassoio-palla-cuffie.jpg) |
+| in mano | vassoio | [persone-cose.js](../src/persone-cose.js) · [calici-vicini.js](../src/calici-vicini.js) | 4 | 8 | [I bicchieri accompagnano il gesto del servizio.](../prove/fogli/codex-vassoio.jpg) |
 | in mano | sigaretta | [persone-cose.js](../src/persone-cose.js) · [braci.js](../src/braci.js) | 6 | 8 | [Carta, filtro, cenere e brace distinti con luce diurna.](../prove/fogli/codex-braci.jpg) |
 | in mano | palla | [persone-cose.js](../src/persone-cose.js) · [neve-npc.js](../src/neve-npc.js) · [palle-neve.js](../src/palle-neve.js) | 4 | 8 | [Le conche delle dita e i grumi rompono il bordo. In luce frontale la crosta è ancora molto bianca.](../prove/fogli/codex-neve-npc.jpg) |
 | in mano | sci | [persone-cose.js](../src/persone-cose.js) · [accessori-vicini.js](../src/accessori-vicini.js) | 2 | 9 | [Sci del brindisi continuo fino alla punta. La presa di tutti e quattro resta allineata.](../prove/fogli/codex-punte-e-lacci.jpg) |
@@ -434,7 +434,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | edile | legnaia | [edile.js](../src/edile.js) | — | — | — |
 | edile | alberello | [edile.js](../src/edile.js) | — | — | — |
 | edile | lavagna | [edile.js](../src/edile.js) | — | — | — |
-| edile | slitta | [edile.js](../src/edile.js) · [slitta-legno.js](../src/slitta-legno.js) · [rifugi-veri.js](../src/rifugi-veri.js) | — | — | — |
+| edile | slitta | [edile.js](../src/edile.js) · [slitta-legno.js](../src/slitta-legno.js) · [rifugi-veri.js](../src/rifugi-veri.js) | 5 | 8 | [Pattini curvi, corde e appoggio su neve e tavolato.](../prove/fogli/codex-slitte.jpg) |
 | edile | fungo | [edile.js](../src/edile.js) | — | — | — |
 | edile | pelle | [edile.js](../src/edile.js) | — | — | — |
 | edile | panca | [edile.js](../src/edile.js) | — | — | — |
@@ -726,7 +726,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | archi | materassi | [archi.js](../src/archi.js) | — | — | — |
 | archi | transenne | [archi.js](../src/archi.js) | — | — | — |
 | archi | pannelloGara | [archi.js](../src/archi.js) | — | — | — |
-| archi | podio | [archi.js](../src/archi.js) · [podio-gara.js](../src/podio-gara.js) | — | — | — |
+| archi | podio | [archi.js](../src/archi.js) · [podio-gara.js](../src/podio-gara.js) | 6 | 8 | [Rinforzi angolari, tiranti e fissaggi dello sfondo.](../prove/fogli/codex-podio.jpg) |
 | archi | tabellone | [archi.js](../src/archi.js) | — | — | — |
 | porte-gara | porta | [porte-gara.js](../src/porte-gara.js) | 7 | 8 | [Rinforzi cuciti agli angoli, molla e cuffia sullo snodo.](../prove/fogli/codex-porta-gara.jpg) |
 | parco-neve | astina | [parco-neve.js](../src/parco-neve.js) | — | — | — |
@@ -749,12 +749,12 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | macchine | lancia | [macchine.js](../src/macchine.js) | — | — | — |
 | macchine | gattoNevi | [macchine.js](../src/macchine.js) | — | — | — |
 | macchine | motoslitta | [macchine.js](../src/macchine.js) | — | — | — |
-| macchine | akja | [macchine.js](../src/macchine.js) · [slitte-pista.js](../src/slitte-pista.js) | — | — | — |
-| macchine | slittino | [macchine.js](../src/macchine.js) · [slitte-pista.js](../src/slitte-pista.js) | — | — | — |
+| macchine | akja | [macchine.js](../src/macchine.js) · [slitte-pista.js](../src/slitte-pista.js) | 6 | 8 | [Cinghie, chiusure e giunti dei timoni.](../prove/fogli/codex-akja.jpg) |
+| macchine | slittino | [macchine.js](../src/macchine.js) · [slitte-pista.js](../src/slitte-pista.js) | 5 | 8 | [Pattini e telai collegati, presa della fune.](../prove/fogli/codex-slittino.jpg) |
 | macchine | sci | [macchine.js](../src/macchine.js) | — | — | — |
 | macchine | rastrelliera | [macchine.js](../src/macchine.js) | — | — | — |
 | macchine | cestino | [macchine.js](../src/macchine.js) · [arredo-piazzole.js](../src/arredo-piazzole.js) | 6 | 8 | [Cerniera del coperchio, bordo interno del sacco e bulloni sui sostegni.](../prove/fogli/codex-cestino.jpg) |
-| macchine | panchina | [macchine.js](../src/macchine.js) · [arredo-piazzole.js](../src/arredo-piazzole.js) | — | — | — |
+| macchine | panchina | [macchine.js](../src/macchine.js) · [arredo-piazzole.js](../src/arredo-piazzole.js) | 6 | 8 | [Pattini, viti e gambe seguono pendenza e terreno.](../prove/fogli/codex-panchina.jpg) |
 | macchine | webcam | [macchine.js](../src/macchine.js) | — | — | — |
 
 ## Mezzi e azione
@@ -815,14 +815,15 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | massi | masso | [massi.js](../src/massi.js) · [natura-massi.js](../src/natura-massi.js) | 6 | 8 | [Appoggio più largo, strati leggibili e crosta in sommità. Controllare le spaccature.](../prove/fogli/codex-natura-massi.jpg) |
 | neve-rami | neve | [neve-rami.js](../src/neve-rami.js) | — | — | — |
 | paramassi | barriera | [paramassi.js](../src/paramassi.js) | — | — | — |
-| paramassi | guardrail | [paramassi.js](../src/paramassi.js) · [lama-stradale.js](../src/lama-stradale.js) · [bordi.js](../src/bordi.js) | — | — | — |
+| paramassi | guardrail | [paramassi.js](../src/paramassi.js) · [lama-stradale.js](../src/lama-stradale.js) · [bordi.js](../src/bordi.js) | 4 | 8 | [Profilo ondulato, estremità ripiegata e staffe dei catarifrangenti.](../prove/fogli/codex-guardrail.jpg) |
 | acqua | ruscello | [acqua.js](../src/acqua.js) | — | — | — |
 | acqua | lago | [acqua.js](../src/acqua.js) | — | — | — |
-| acqua | Pali della recinzione sul lago | [acqua.js](../src/acqua.js) · [argine.js](../src/argine.js) | — | — | — |
-| acqua | Fili della recinzione sul lago | [acqua.js](../src/acqua.js) · [argine.js](../src/argine.js) | — | — | — |
+| acqua | Pali della recinzione sul lago | [acqua.js](../src/acqua.js) · [argine.js](../src/argine.js) | 4 | 8 | [Collari, occhielli e tiranti con punti di fissaggio visibili.](../prove/fogli/codex-argine.jpg) |
+| acqua | Fili della recinzione sul lago | [acqua.js](../src/acqua.js) · [argine.js](../src/argine.js) | 4 | 8 | [Collari, occhielli e tiranti con punti di fissaggio visibili.](../prove/fogli/codex-argine.jpg) |
 | cielo | volta | [cielo.js](../src/cielo.js) | — | — | — |
 | orizzonte | montagne | [orizzonte.js](../src/orizzonte.js) · [orizzonte.dat](../public/racines/orizzonte.dat) | — | — | — |
 | suolo | neve | [suolo.js](../src/suolo.js) | — | — | — |
+| onda | Neve fresca spinta dagli sci | [onda.js](../src/onda.js) | — | — | — |
 | scenografia | camoscio | [scenografia.js](../src/scenografia.js) | — | — | — |
 | creature | volpe | [creature.js](../src/creature.js) | — | — | — |
 | creature | spiritelli | [creature.js](../src/creature.js) | — | — | — |
@@ -896,11 +897,11 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | componente della folla | busto | [folla.js](../src/folla.js) | — | — | — |
 | componente della folla | braccio | [folla.js](../src/folla.js) | — | — | — |
 | componente della folla | gamba | [folla.js](../src/folla.js) | — | — | — |
-| componente della folla | viso | [folla.js](../src/folla.js) · [lineamenti-imbarco.js](../src/lineamenti-imbarco.js) | — | — | — |
+| componente della folla | viso | [folla.js](../src/folla.js) · [lineamenti-imbarco.js](../src/lineamenti-imbarco.js) | 5 | 8 | [Sulla cabinovia, giacca, viso e guanti ravvicinati. Da rifinire la presa.](../prove/fogli/codex-imbarco-ultra.jpg) |
 | componente della folla | casco | [folla.js](../src/folla.js) | — | — | — |
 | componente della folla | maschera | [folla.js](../src/folla.js) | — | — | — |
 | componente della folla | berretto | [folla.js](../src/folla.js) | — | — | — |
-| componente della folla | guanto | [folla.js](../src/folla.js) · [imbottiti.js](../src/imbottiti.js) · [presa-portasci.js](../src/presa-portasci.js) | — | — | — |
+| componente della folla | guanto | [folla.js](../src/folla.js) · [imbottiti.js](../src/imbottiti.js) · [presa-portasci.js](../src/presa-portasci.js) | 5 | 8 | [Sulla cabinovia, giacca, viso e guanti ravvicinati. Da rifinire la presa.](../prove/fogli/codex-imbarco-ultra.jpg) |
 | componente della folla | scarpa | [folla.js](../src/folla.js) | — | — | — |
 | componente della folla | sci | [folla.js](../src/folla.js) | — | — | — |
 | componente della folla | bastone | [folla.js](../src/folla.js) | — | — | — |
@@ -912,7 +913,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | componente della folla | collo | [folla.js](../src/folla.js) | — | — | — |
 | componente della folla | boccale | [folla.js](../src/folla.js) | — | — | — |
 | componente della folla | birra | [folla.js](../src/folla.js) | — | — | — |
-| componente della folla | imbottito | [folla.js](../src/folla.js) · [imbottiti.js](../src/imbottiti.js) · [fila-imbottita.js](../src/fila-imbottita.js) · [imbarco-npc.js](../src/imbarco-npc.js) | — | — | — |
+| componente della folla | imbottito | [folla.js](../src/folla.js) · [imbottiti.js](../src/imbottiti.js) · [fila-imbottita.js](../src/fila-imbottita.js) · [imbarco-npc.js](../src/imbarco-npc.js) | 5 | 8 | [Sulla cabinovia, giacca, viso e guanti ravvicinati. Da rifinire la presa.](../prove/fogli/codex-imbarco-ultra.jpg) |
 | abito al bancone | Completo 1 · nastro | [abito-oste.js](../src/abito-oste.js) | — | — | — |
 | abito al bancone | Completo 2 · camicia | [abito-oste.js](../src/abito-oste.js) | — | — | — |
 | abito al bancone | Completo 3 · catenina | [abito-oste.js](../src/abito-oste.js) | — | — | — |
@@ -1219,12 +1220,12 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | percorsi-porte | portale | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
 | percorsi-porte | medaglione | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
 | percorsi-porte | uscita | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
-| percorsi-porte | baule | [percorsi-porte.js](../src/percorsi-porte.js) · [baule.js](../src/baule.js) · [monete.js](../src/monete.js) | — | — | — |
+| percorsi-porte | baule | [percorsi-porte.js](../src/percorsi-porte.js) · [baule.js](../src/baule.js) · [monete.js](../src/monete.js) | 4 | 8 | [Doghe, ferri e maniglie con coperchio mobile.](../prove/fogli/codex-baule.jpg) |
 | percorsi-porte | traccia | [percorsi-porte.js](../src/percorsi-porte.js) | — | — | — |
-| percorsi-porte | Monete ferme nel baule | [percorsi-porte.js](../src/percorsi-porte.js) · [baule.js](../src/baule.js) · [monete.js](../src/monete.js) | — | — | — |
-| percorsi-porte | Premio in volo dal baule | [percorsi-porte.js](../src/percorsi-porte.js) · [baule.js](../src/baule.js) · [monete.js](../src/monete.js) | — | — | — |
+| percorsi-porte | Monete ferme nel baule | [percorsi-porte.js](../src/percorsi-porte.js) · [baule.js](../src/baule.js) · [monete.js](../src/monete.js) | 5 | 8 | [Il premio usa lo stesso conio dei gettoni di Racines.](../prove/fogli/codex-baule.jpg) |
+| percorsi-porte | Premio in volo dal baule | [percorsi-porte.js](../src/percorsi-porte.js) · [baule.js](../src/baule.js) · [monete.js](../src/monete.js) | 5 | 8 | [Il premio usa lo stesso conio dei gettoni di Racines.](../prove/fogli/codex-baule.jpg) |
 | bosco-segreto | gnomo | [bosco-segreto.js](../src/bosco-segreto.js) | — | — | — |
-| bosco-segreto | casetta | [bosco-segreto.js](../src/bosco-segreto.js) · [casette-gnomi.js](../src/casette-gnomi.js) | — | — | — |
+| bosco-segreto | casetta | [bosco-segreto.js](../src/bosco-segreto.js) · [casette-gnomi.js](../src/casette-gnomi.js) | 4 | 8 | [Tre porte a doghe con finestre, cerniere e simboli distinti.](../prove/fogli/codex-gnomi.jpg) |
 | bosco-segreto | civetta | [bosco-segreto.js](../src/bosco-segreto.js) | — | — | — |
 | bosco-segreto | dosso | [bosco-segreto.js](../src/bosco-segreto.js) | — | — | — |
 | bosco-segreto | troncoCaduto | [bosco-segreto.js](../src/bosco-segreto.js) | — | — | — |
