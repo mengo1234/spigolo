@@ -344,7 +344,7 @@ Per i confronti ereditati il riferimento iniziale è la colonna “dopo” di Cl
 |---|---|---|---:|---:|---|
 | rifugio | Kalcheralm | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [Insegna e fronte molto leggibili, nella fiancata in ombra si perdono i giunti del legno.](../prove/fogli/edifici-kalcheralm.jpg) |
 | rifugio | Saxnerhütte | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [Bello stacco della base in pietra. La neve sul tetto nasconde parte dell’insegna.](../prove/fogli/edifici-saxner.jpg) |
-| rifugio | Waldhütte | [rifugi-veri.js](../src/rifugi-veri.js) | 9 | — | [Testate dei tronchi e incastri visibili anche in ombra. Neve credibile sul tetto.](../prove/fogli/edifici-waldhuette.jpg) |
+| rifugio | Waldhütte | [rifugi-veri.js](../src/rifugi-veri.js) | 7 | — | [Incastri dei tronchi riusciti. La foto ufficiale mostra due finestre e un timpano intonacato a due falde. Vedi codex-riferimenti.md.](../prove/fogli/edifici-waldhuette.jpg) |
 | rifugio | Midls Kostn | [rifugi-veri.js](../src/rifugi-veri.js) | 7 | — | [Buon profilo del corpo basso contro il grande chalet. Portico e ingresso troppo scuri.](../prove/fogli/edifici-midls-kostn.jpg) |
 | rifugio | Wasserfaller Alm | [rifugi-veri.js](../src/rifugi-veri.js) | 8 | — | [Rivestimento in scandole leggibile. I ghiaccioli al centro della tettoia sembrano un pettine.](../prove/fogli/edifici-wasserfaller.jpg) |
 | rifugio | Edelweisshütte | [rifugi-veri.js](../src/rifugi-veri.js) | 7 | — | [Bei riflessi da vicino. Attraverso le vetrate si vedono lampade tutte uguali e interni molto ripetitivi.](../prove/fogli/edifici-edelweiss.jpg) |
