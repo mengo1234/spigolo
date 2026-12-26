@@ -15,6 +15,7 @@ import { vivo } from './vivo.js'
 import { sceltaGente } from './attrezzi-gente.js'
 import { SCI } from './attrezzi-grafiche.js'
 
+const BOSCO = 0.62 // nel bosco si perdona: un tronco ti ferma, ma per volare giù ci vuole una botta vera; e dopo una botta, per tre secondi, ancora di più
 const LONTANO = 110, SU = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), V = new THREE.Vector3(), A = new THREE.Vector3()
 const tra = (a, b) => a + (b - a) * Math.random(), limita = (v, a, b) => Math.min(b, Math.max(a, v)), verso = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 const COLORE = { legno: '#a9763f', metallo: '#aab2b8', plastica: '#e9e7e0', stoffa: '#e9e7e0', gomma: '#1c1e21' }
@@ -68,11 +69,11 @@ export class Urti {
   alberi(d, x0, z0, ux, uz, su) {
     const C = this.M.boschi?.carico, qui = C?.attorno; if (!qui?.length) return false
     for (const a of qui) {
-      const piccolo = a.h < PIEGHEVOLE, r = piccolo ? 0.45 + 0.035 * a.h : 0.42 + 0.017 * a.h; if (su > a.h * 0.85 || Math.abs(d.x - a.x) > 2 || Math.abs(d.z - a.z) > 2 || this.passa(a.x, a.z, x0, z0, d) > r) continue
+      const piccolo = a.h < PIEGHEVOLE, r = piccolo ? 0.40 + 0.030 * a.h : 0.36 + 0.013 * a.h; if (su > a.h * 0.85 || Math.abs(d.x - a.x) > 2 || Math.abs(d.z - a.z) > 2 || this.passa(a.x, a.z, x0, z0, d) > r) continue
       const s = C.trova(a.x, a.z, 0.05); if (!s || s.rotto) continue; let nx = x0 - a.x, nz = z0 - a.z; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; const b = Math.abs((a.x - x0) * uz - (a.z - z0) * ux), pieno = Math.sqrt(Math.max(0, 1 - (b / r) ** 2)), v = d.v, vn = v * pieno, E = 0.5 * SCIATORE * vn * vn
-      if (piccolo) { if (this.presoDaPoco(s.k)) continue; const q = C.alberello(s, E, ux, uz, v); d.v = Math.max(0.8, d.v - q.persa); this.conti[q.rotto ? 'rotti' : 'piegati']++; this.suona('legno', Math.min(1, vn / 13), a.x, a.z, q.rotto); this.sbuffo(a.x, a.y + 0.5, a.z, ux * v * 0.4, uz * v * 0.4, 6 + v | 0); this.suChi(d, q.persa, nx, nz); return true }
+      if (piccolo) { if (this.presoDaPoco(s.k)) continue; const q = C.alberello(s, E, ux, uz, v); d.v = Math.max(0.8, d.v - q.persa); this.conti[q.rotto ? 'rotti' : 'piegati']++; this.suona('legno', Math.min(1, vn / 13), a.x, a.z, q.rotto); this.sbuffo(a.x, a.y + 0.5, a.z, ux * v * 0.4, uz * v * 0.4, 6 + v | 0); this.suChi(d, q.persa * BOSCO, nx, nz); return true }
       if (ux * nx + uz * nz > 0.05) { continue } const persa = this.contro(d, a.x, a.z, r, nx, nz, ux, uz)
-      if (vn > 0.8 && !this.presoDaPoco(s.k, 0.4)) { C.colpo(s, E, ux, uz, v); this.suona('legno', Math.min(1, vn / 12), a.x, a.z); this.sbuffo(a.x + nx * r, a.y + 0.9, a.z + nz * r, nx * 2, nz * 2, 5 + vn | 0); this.suChi(d, persa, nx, nz) } return true
+      if (vn > 0.8 && !this.presoDaPoco(s.k, 0.4)) { C.colpo(s, E, ux, uz, v); this.suona('legno', Math.min(1, vn / 12), a.x, a.z); this.sbuffo(a.x + nx * r, a.y + 0.9, a.z + nz * r, nx * 2, nz * 2, 5 + vn | 0); this.suChi(d, persa * (this.t - (this.botta ?? -9) < 3 ? BOSCO * 0.6 : BOSCO), nx, nz); this.botta = this.t } return true
     }
     return false
   }

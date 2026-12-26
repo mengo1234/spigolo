@@ -1,0 +1,13 @@
+// Uno che passa fra i rami, visto di fianco: strisce di otto momenti. PORTA=5410 [TIPO=0,4] [V=8 metri al secondo] node prove/alberi-scia.mjs uscita.jpg   Sotto, quanto cambia l'immagine rispetto all'albero fermo: deve salire, oscillare e tornare a zero.
+import puppeteer from 'puppeteer-core'
+const [, , uscita = 'prove/uscite/alberi-scia.jpg'] = process.argv, tipi = (process.env.TIPO ?? '0,4').split(',').map(Number), W = +(process.env.L ?? 380), V = +(process.env.V ?? 8)
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 100000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] })
+const p = await b.newPage(); await p.setViewport({ width: W, height: W }); p.on('pageerror', (e) => console.log('ERR', e.stack?.slice(0, 500))); p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && console.log('·', m.text().slice(0, 900)))
+await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/prove/alberi-banco.html?livello=alta`); await p.waitForFunction('window.pronto', { timeout: 60000 })
+const tutte = []; for (const tipo of tipi) { const o = await p.evaluate((tipo, V) => {
+  const tela = document.getElementById('c'), q = new OffscreenCanvas(48, 48).getContext('2d', { willReadFrequently: true }), piccola = () => { q.drawImage(tela, 0, 0, 48, 48); return q.getImageData(0, 0, 48, 48).data }, foto = [], d = []
+  pianta([[0, 0, tipo === 4 ? 9 : 12, tipo]]); const C = B.carico, vista = () => guarda(0.8, 1.7, 6.2, 0.2, 1.7, 0, 55); vista(); let t = 50, ferma = null, n = 0
+  const z = 1.5, mostra = [-1.6, -0.2, 0.9, 2.4, 4.4, 7, 11, 20]
+  for (let x = -7; x < 22; x += V / 60) { t += 1 / 60; C.tocca(x, 0.2, z, t); window.ARIA.uTempo.value = t; C.passo(t); if (!ferma && x > -5) { window.ARIA.uChi.value.w = 1.5; vista(); ferma = piccola() } if (x >= mostra[n]) { vista(); const a = piccola(); let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i + 1] - ferma[i + 1]); d.push((s / 2304).toFixed(1)); foto.push(tela.toDataURL('image/jpeg', 0.9)); n++ } }
+  return { foto, d } }, tipo, V); console.log('tipo', tipo, o.d.join(' ')); tutte.push(...o.foto) }
+await p.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(4,${W}px);gap:3px;background:#000}</style>${tutte.map((u) => `<img src="${u}">`).join('')}`); await p.setViewport({ width: 4 * (W + 3), height: 200 }); await new Promise((r) => setTimeout(r, 200)); await p.screenshot({ path: uscita, type: 'jpeg', quality: 86, fullPage: true }); await b.close()
