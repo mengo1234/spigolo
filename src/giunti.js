@@ -2,6 +2,7 @@
 // strozza la manica. Qui i vertici attorno all'articolazione le girano intorno tenendo la loro distanza, il gomito e la rotula sporgono
 // quando pieghi, e il braccio si torce poco alla volta dalla spalla al gomito. Vale per la tuta (atleta.js) e per la sua ombra.
 import * as THREE from 'three'
+import { ORLO_GAMBALE } from './orlo-gambale.js'
 
 /** Ordine delle ossa in tuta.json: braccio 6-7 e 11-10+1, gamba 13-14 e 15-16. */
 const COPPIE = [['L_UpperArm', 'L_Forearm', 'L_Hand'], ['R_UpperArm', 'R_Forearm', 'R_Hand'], ['L_Thigh', 'L_Calf', 'L_Foot'], ['R_Thigh', 'R_Calf', 'R_Foot']]
@@ -10,11 +11,11 @@ const COPPIE = [['L_UpperArm', 'L_Forearm', 'L_Hand'], ['R_UpperArm', 'R_Forearm
 export function giunti(B, ossa) {
   const p = [], quali = []
   for (const [a, b, c] of COPPIE) { for (const n of [a, b, c]) p.push(B[n].getWorldPosition(new THREE.Vector3())); quali.push(new THREE.Vector2(ossa.indexOf(a), ossa.indexOf(b))) }
-  return { uSnodi: { value: p }, uQuali: { value: quali }, uTorci: { value: new THREE.Vector2() }, uClav: { value: new THREE.Vector2(ossa.indexOf('L_Clavicle'), ossa.indexOf('R_Clavicle')) } }
+  return { uOrlo: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, uSnodi: { value: p }, uQuali: { value: quali }, uTorci: { value: new THREE.Vector2() }, uClav: { value: new THREE.Vector2(ossa.indexOf('L_Clavicle'), ossa.indexOf('R_Clavicle')) } }
 }
 
 const TESTA = `
-uniform vec3 uSnodi[12]; uniform vec2 uQuali[4]; uniform vec2 uTorci,uClav;
+uniform vec3 uOrlo[6]; uniform vec3 uSnodi[12]; uniform vec2 uQuali[4]; uniform vec2 uTorci,uClav;
 vec4 qDa(mat3 m){ float t=m[0][0]+m[1][1]+m[2][2]; vec4 q;
   if(t>0.){ float s=sqrt(t+1.)*2.; q=vec4((m[1][2]-m[2][1])/s,(m[2][0]-m[0][2])/s,(m[0][1]-m[1][0])/s,.25*s); }
   else if(m[0][0]>m[1][1]&&m[0][0]>m[2][2]){ float s=sqrt(1.+m[0][0]-m[1][1]-m[2][2])*2.; q=vec4(.25*s,(m[1][0]+m[0][1])/s,(m[2][0]+m[0][2])/s,(m[1][2]-m[2][1])/s); }
@@ -58,7 +59,7 @@ export function snoda(q, G) {
   Object.assign(q.uniforms, G)
   q.vertexShader = q.vertexShader.replace('#include <skinning_pars_vertex>', '#include <skinning_pars_vertex>\n' + TESTA)
     .replace('#include <skinnormal_vertex>', 'torciNormale(position,objectNormal);\n#include <skinnormal_vertex>')
-    .replace('#include <skinning_vertex>', 'vec3 riposo_=transformed;\n#include <skinning_vertex>\n' + CORPO + '\n// giacca\n')
+    .replace('#include <skinning_vertex>', 'vec3 riposo_=transformed;\n#include <skinning_vertex>\n' + CORPO + ORLO_GAMBALE + '\n// giacca\n')
 }
 /** L'ombra della stessa maglia, se no sui gomiti piegati cade quella vecchia. */
 export function ombraSnodata(G) {

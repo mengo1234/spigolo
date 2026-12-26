@@ -1,0 +1,141 @@
+// Sagome con bastoncini. Il sistema locale ha X lungo la manopola, Y dal
+// polso alla presa e Z verso il palmo. La mano destra inverte l'ordine
+// delle dita, mantenendo lo stesso verso di avvolgimento della maglia.
+import { Vector3 } from 'three'
+const { PI, sin, cos, abs } = Math, TAU=2*PI
+const ASTA=1.1 // dal centro della manopola alla punta in bastone()
+const V = (x,y,z) => new Vector3(x,y,z)
+const pieno = (u,p) => Math.sign(u)*abs(u)**p
+
+// Il bastone passa nel pugno 55 mm dopo il polso. Se punta nella stessa
+// direzione dell'avambraccio, il vecchio prolungamento finisce dentro la
+// manica. Apriamo la piega del polso ruotando intorno alla punta in neve.
+// La correzione è locale alla costruzione della sagoma.
+export function presaSagoma(J,i) {
+  const b=J.bastoni?.[i]
+  if (!b || (i && J.spalla && !J.sciFuori)) return
+  const w=J.mani[i], avanti=w.clone().sub(J.gomiti[i]).normalize()
+  const libera=b.p.distanceToSquared(w)<1e-8
+  if (!libera && w.clone().addScaledVector(avanti,.055).distanceToSquared(b.p)>.000001) return
+  const lato=i ? -1:1, d=b.d.clone().normalize(), y=avanti.clone().addScaledVector(d,-avanti.dot(d))
+  const secondo=!i && J.bastoni[1] && J.bastoni[1].p.distanceTo(b.p)<.04 && J.spalla && !J.sciFuori
+  // A piedi le aste possono essere parallele al braccio per parte del
+  // passo. Il secondo manico sta davanti al primo, anche in quel tratto.
+  if (J.spalla && !J.sciFuori) y.set(0,0,1).addScaledVector(d,-d.z)
+  if (y.lengthSq()<1e-5) {
+    const asse=abs(J.sx.dot(d))<.9 ? J.sx:J.su
+    y.copy(asse).addScaledVector(d,-asse.dot(d))
+  }
+  y.normalize()
+  const punta=b.p.clone().addScaledVector(d,ASTA)
+  const spostamento=w.clone().sub(b.p).addScaledVector(y,.061)
+  spostamento.addScaledVector(d,-spostamento.dot(d))
+  const lungo=ASTA-Math.sqrt(ASTA*ASTA-spostamento.lengthSq())
+  b.p=b.p.clone().add(spostamento).addScaledVector(d,lungo)
+  b.d=punta.sub(b.p).normalize()
+  if (secondo) {
+    const altro=J.bastoni[1]
+    altro.p=altro.p.clone().add(spostamento).addScaledVector(d,lungo)
+    altro.d=b.d.clone()
+  }
+  const x=b.d.clone().multiplyScalar(lato), z=V().crossVectors(x,y).normalize()
+  y.crossVectors(z,x)
+  const p=b.p, radice=w.clone().sub(p).dot(x)*1000
+  const doppio=secondo ? J.bastoni[1].p.clone().sub(p).dot(y)*1000 : 0
+  const punto=(v,u,a,r)=>v.copy(p).addScaledVector(x,u*.001).addScaledVector(y,a*.001).addScaledVector(z,r*.001)
+  b.presa={lato,radice,doppio,punto}
+  return b.presa
+}
+
+// Profili in millimetri. Il lato rivolto alla manopola si chiude circa a
+// 15 mm dall'asse. I rinforzi sul dorso si allargano sulle nocche.
+const dorso=[
+  [179,44,74,24,1],[190,29,69,34,.79],[208,18,61,40,.49],
+  [227,16,52,43,.23],[248,13,46,44,.08],[267,16,42,44,0],
+  [282,14,39,42,0],[295,19,36,37,0],[304,25,30,31,0],
+]
+const muffola=[
+  [180,35,74,31,1],[237,16,51,44,.12],[293,16,45,46,0],
+  [348,16,43,44,0],[402,16,41,40,0],[452,21,21.6,32,0],
+]
+// Passaggio fra i due manici paralleli, senza allargare la presa sul singolo.
+const scavalca = (a,m) => m*Math.min(1,Math.max(0,.5+cos(a)*1.6))
+function arco(P,v,profilo,k,a) {
+  const [ang,interno,esterno,larghezza,polso]=profilo[k]
+  const t=ang*PI/180, u=larghezza*pieno(cos(a),.78)
+  const r=(esterno+interno-(esterno-interno)*pieno(sin(a),.82))/2
+  P.punto(v,u+polso*P.radice,r*cos(t)+scavalca(t,P.doppio),r*sin(t))
+}
+
+const falangi=[238,269,304,339,378,416,454]
+function dito(P,v,k,a,numero) {
+  const h=[0,3,-2,-8][numero], t=(falangi[k]+h)*PI/180
+  const u=(numero-1.5)*21.5*P.lato+(k===6 ? .7:numero===3 ? 10.1:11.2)*cos(a)
+  const r=28-(k===6 ? .7:12.9)*sin(a)
+  P.punto(v,u,r*cos(t)+scavalca(t,P.doppio),r*sin(t))
+}
+
+// Il pollice attraversa le falangi dall'altra parte del manico. Le
+// sezioni sono perpendicolari alla curva della falange, anche sulla punta.
+const pollice=[
+  [-19,-53,8,12,.68],[-29,-40,19,17,.4],[-34,-17,24,17,.12],
+  [-31,-8,32,16,0],[-22,4,42,14,0],[-12,14,42,12,0],[-6,21,39,.7,0]
+]
+const polliceCorto=[
+  ...pollice.slice(0,4),[-24,0,38,14,0],[-18,9,36,10,0],[-8,17,30,4,0]
+]
+function opponente(P,semplice) {
+  const curva=semplice ? polliceCorto:pollice
+  const centri=curva.map(([x,y,z,,f])=>V(x*P.lato+f*P.radice,y+P.doppio*Math.max(0,(y+12)/45),z))
+  const asse=V(), fascia=V(), fianco=V()
+  return (k,j,v)=>{
+    const i=semplice ? k*2:k, p=centri[i], r=curva[i][3]
+    if (!j) {
+      asse.subVectors(centri[Math.min(i+1,6)],centri[Math.max(i-1,0)]).normalize()
+      fascia.set(1,0,0).addScaledVector(asse,-asse.x).normalize()
+      fianco.crossVectors(fascia,asse)
+    }
+    const a=TAU*j/(semplice ? 6:8)
+    v.copy(p).addScaledVector(fascia,r*cos(a)).addScaledVector(fianco,r*sin(a))
+    P.punto(v,v.x,v.y,v.z)
+  }
+}
+
+// Le stesse due griglie del guanto leggero, nello stesso ordine.
+export function guantoSagoma(B,P,griglia,zona,lod) {
+  // Allontanandosi, un solo volume segue lo stesso punto di presa.
+  if (lod) {
+    griglia(B,3,6,(k,j,v)=>{
+      const a=j*TAU/6, r=k===1||k===2 ? 1:.02
+      const y=[-61,-30,P.doppio+16,P.doppio+42][k]
+      P.punto(v,42*r*cos(a)+P.radice*[1,.45,0,0][k],y,39*r*sin(a))
+    },zona)
+    return
+  }
+  griglia(B,5,8,(k,j,v)=>arco(P,v,muffola,k,TAU*j/8),zona)
+  griglia(B,3,6,opponente(P,true),zona,null,.56)
+}
+
+// Le cinque dita sono riservate alla fila vicina. Zone e triangoli
+// coincidono con il guanto a riposo al quale si raccordano sul sedile.
+export function guantoInFila(B,P,griglia,zona) {
+  griglia(B,8,14,(k,j,v)=>arco(P,v,dorso,k,TAU*j/14),
+    (k,j)=>zona(j<7 ? 6 : k<2 ? 5 : 7))
+  for(let f=0;f<4;f++){
+    griglia(B,6,7,(k,j,v)=>dito(P,v,k,TAU*j/7,f),
+      k=>zona(k<2 ? 5 : k===2 ? 7 : 6), null, z=>z===zona(7) ? .56:0)
+  }
+  griglia(B,6,8,opponente(P,false),k=>zona(k<2 ? 7 : 5))
+}
+
+// Usando i vertici già presenti nell'anello si chiude la testa della
+// manopola con 5 triangoli in primo piano e 2 sul modello intermedio.
+export function chiudiManopola(B,lati,d) {
+  const inizio=B.I.length-6*lati, sopra=j=>B.I[inizio+6*j+1]
+  const n=V()
+  for(let j=0;j<=lati;j++){
+    const i=(j===lati ? B.I[inizio+6*(j-1)+4] : sopra(j))*3
+    n.fromArray(B.N,i).addScaledVector(d,-.45).normalize().toArray(B.N,i)
+  }
+  for(let j=1;j<lati-1;j++)B.I.push(sopra(0),sopra(j+1),sopra(j))
+}

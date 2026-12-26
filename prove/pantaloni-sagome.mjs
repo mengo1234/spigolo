@@ -7,8 +7,8 @@ const indietro=V(), medio=V(), davanti=V()
 let rovesci=0, fuori=0, anelli=0, facce=0, massimo=0
 const minimoRotula=[1,1,1]
 const totale=[0,0,0]
-const tagli=[13,7,4], lati=[10,6,4]
-const cifre=[260,84,32]
+const tagli=[13,11,6], lati=[12,8,6]
+const cifre=[312,176,72]
 const posa=(p,n,d)=>n ? p.add(tmp.fromBufferAttribute(n,d)) : p
 
 function verifica(serie,n,lod) {

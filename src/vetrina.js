@@ -55,7 +55,7 @@ export class Vetrina {
       p.rotation.x = P2; p.position.y = F.dietro; corpo.add(p)
     } else { // gli scarponi: il paio, leggermente aperto
       this.matS ??= materiaAttrezzi(null, { neve: 0, consumo: 0.2 }); this.matS.map = foglioScarpone(id); this.matS.userData.U.uPieghe.value = 0.12; this.matS.userData.U.uSnodo.value.set(0.186, 0.048, fila === 'morbidi' ? 0 : 1); this.alto = 0.36; this.largo = 0.47
-      for (const s of [-1, 1]) { const o = new Scarpa(s, this.matS, fila === 'morbidi'); o.forma(id, l); o.position.set(s * 0.09, 0, s * 0.02); o.rotation.y = -s * 0.2; corpo.add(o); o.ganci(1) }
+      for (const s of [-1, 1]) { const o = new Scarpa(s, this.matS, fila === 'morbidi'); o.forma(id, l, false); o.position.set(s * 0.09, 0, s * 0.02); o.rotation.y = -s * 0.2; corpo.add(o); o.ganci(1) }
     }
     if (vecchio) lasciaFoglio(vecchio); this.g.add(corpo); this.scena.salta = true
   }

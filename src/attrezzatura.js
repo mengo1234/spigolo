@@ -42,7 +42,7 @@ export class Scarpa extends THREE.Group {
     const m = this.maglia = new THREE.SkinnedMesh(new THREE.BufferGeometry(), materiale); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.visible = false; m.userData.fatto = true
     m.bind(new THREE.Skeleton([piede, gamba], [new THREE.Matrix4(), new THREE.Matrix4().makeTranslation(-perno.x, -perno.y, -perno.z)]), new THREE.Matrix4()); this.add(m)
   }
-  forma(id, livello) { const k = `${id},${livello}`; if (this.quale === k) return; this.quale = k; const m = this.maglia, q = m.morphTargetInfluences?.[0] ?? 0; m.geometry = geometriaScarpone(id, this.lato, livello); m.updateMorphTargets(); if (m.geometry.morphAttributes.position) m.morphTargetInfluences[0] = q; else m.morphTargetInfluences = undefined; m.visible = true }
+  forma(id, livello, indossato = true) { const k = `${id},${livello},${indossato}`; if (this.quale === k) return; this.quale = k; const m = this.maglia, q = m.morphTargetInfluences?.[0] ?? 0; m.geometry = geometriaScarpone(id, this.lato, livello, indossato); m.updateMorphTargets(); if (m.geometry.morphAttributes.position) m.morphTargetInfluences[0] = q; else m.morphTargetInfluences = undefined; m.visible = true }
   /** I ganci: 0 chiusi, 1 aperti. */
   ganci(q) { const w = this.maglia.morphTargetInfluences; if (w) w[0] = q }
 }

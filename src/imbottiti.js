@@ -1,6 +1,7 @@
 // Sagoma da vicino dei passeggeri, costruita una volta per posa dall'operaio.
 // Mantiene la sartoria e l'atlante di folla.js. Le zone 0..4 seguono la
 // manica, 5..12 il guanto, 13..16 le cerniere. La destra aggiunge 32.
+import { guantoInFila } from './guanti-sagome.js'
 import { IMPUGNATURA } from './presa-in-spalla.js'
 import { formaSci } from './attrezzi-grafiche.js'
 import { Quaternion, Vector3, Triangle } from 'three'
@@ -169,6 +170,8 @@ function guanto(B, J, C, i, A) {
   // a interpolare fino al pugno a riposo quando si siede in cabina.
   const presa = i === 1 && J.palmoSci
   const ditaZona = n => zona(i && C.sciPortato ? n + 4 : n)
+  const bastone = J.bastoni?.[i]?.presa
+  if (bastone && !(i && C.sciPortato)) return guantoInFila(B, bastone, griglia, zona)
   const F = presa && formaSci(C.sciPortato), bordo = presa && F.larghi[1] / 2
   const sullaLamina = (v, x, y, z) => v.set(x - IMPUGNATURA.x, y - IMPUGNATURA.y, z).applyQuaternion(J.spalla.q).add(presa)
   griglia(B, mano.length - 1, 14, (k, j, v) => {
