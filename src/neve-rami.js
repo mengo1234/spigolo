@@ -42,10 +42,10 @@ export class CaricoRami {
   /** Si rifanno gli stampi: i posti di prima non valgono più. Torna falso se nessuno ha una scheda. */
   riparti() { for (const s of this.stati.values()) s.posti.length = 0; for (const e of this.extra) e.posti.length = 0; if (!this.stati.size && !this.sporchi) return false; this.sporchi = !!this.stati.size; this.finiti = true; return true }
   /** L'albero i è finito nello stampo s, al posto j. */
-  posto(i, s, j) { const e = this.conStato[i], A = this.stampi[s].geometry.attributes; if (e) { e.posti.push([s, j]); this.scrivi(e, s, j) } else if (A.spoglio.array[j * 3] || A.spoglio.array[j * 3 + 1] || A.spoglio.array[j * 3 + 2] || A.moto.array[j * 3] || A.moto.array[j * 3 + 1]) { A.spoglio.array.fill(0, j * 3, j * 3 + 3); A.moto.array.fill(0, j * 3, j * 3 + 3); A.spoglio.needsUpdate = A.moto.needsUpdate = true } }
+  posto(i, s, j) { const e = this.conStato[i], A = this.stampi[s].geometry.attributes; if (e) { e.posti.push([s, j]); this.scrivi(e, s, j) } else if (A.spoglio.array[j * 3] || A.spoglio.array[j * 3 + 1] || A.spoglio.array[j * 3 + 2] || A.moto.array[j * 3] || A.moto.array[j * 3 + 1] || A.moto.array[j * 3 + 2]) { A.spoglio.array.fill(0, j * 3, j * 3 + 3); A.moto.array.fill(0, j * 3, j * 3 + 3); A.spoglio.needsUpdate = A.moto.needsUpdate = true } }
   scrivi(e, s, j) {
     const A = this.stampi[s].geometry.attributes, sp = A.spoglio.array, mo = A.moto.array; for (let t = 0; t < 3; t++) { let n = 0; for (let k = 0; k < SPICCHI; k++) n += Math.round((1 - e.q[t * SPICCHI + k]) * 7) * POT[k]; sp[j * 3 + t] = n }
-    mo[j * 3] = (e.ax ?? 0) * (e.a ?? 0); mo[j * 3 + 1] = (e.az ?? 0) * (e.a ?? 0); A.spoglio.needsUpdate = A.moto.needsUpdate = true
+    mo[j * 3] = (e.ax ?? 0) * (e.a ?? 0); mo[j * 3 + 1] = (e.az ?? 0) * (e.a ?? 0); mo[j * 3 + 2] = e.via ?? 0 /* un bit per ogni ramo spezzato: src/rami-rotti.js */; A.spoglio.needsUpdate = A.moto.needsUpdate = true
   }
   riscrivi(e) { for (const [s, j] of e.posti) this.scrivi(e, s, j) }
 
@@ -68,7 +68,7 @@ export class CaricoRami {
    * Vale per tutti: chi ci va addosso, uno sparo, una granata, una palla di neve, la valanga.
    */
   colpo(s, E, dx = 0, dz = 0, v = 0) {
-    if (s.rotto) return 0; const f = scarico(E, Math.max(2.2, s.h)), T = ARIA_BOSCO.uTempo.value; ARIA_BOSCO.uScosse.value[this.n++ % 8].set(s.x, s.z, T, Math.min(1.5, 0.12 + 1.5 * Math.sqrt(f) * Math.min(1, 9 / s.h + 0.3)))
+    if (s.rotto) return 0; this.rami?.botta(s, E, dx, dz, v); const f = scarico(E, Math.max(2.2, s.h)), T = ARIA_BOSCO.uTempo.value; ARIA_BOSCO.uScosse.value[this.n++ % 8].set(s.x, s.z, T, Math.min(1.5, 0.12 + 1.5 * Math.sqrt(f) * Math.min(1, 9 / s.h + 0.3)))
     for (let t = 0; t < 3; t++) for (let k = 0; k < SPICCHI; k++) { const parte = Math.min(1, f * tra(0.65, 1.25) * [1, 0.92, 0.8][t]); if (parte > 0.01) this.coda.push({ quando: this.t + 0.05 + t * 0.19 + Math.random() * 0.16 + (1 - f) * 0.25 * Math.random(), s, f: () => this.scarica(s, t, k, parte, v * 0.3, dx, dz) }) }
     if (s.h < PIEGHEVOLE && (dx || dz)) this.spingi(s, dx, dz, Math.sqrt(E) * 0.16 / s.h)
     vivo.manda('frasca', { x: s.x, z: s.z, forza: Math.min(1, 0.2 + f), blocchi: f * s.h / 10 }); return f
