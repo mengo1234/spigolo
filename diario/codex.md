@@ -223,3 +223,25 @@ Integrazione con `1806e9a`, compresa la nuova distanza di disegno di Claude. Le 
 A rifugi: [slitte sui terrazzi](codex-slitte.md). Sulle nove baite i punti di contatto seguono tavolato, asfalto e terreno. Le misure usano i vertici dei pattini. Alla Wasserfaller Alm la vecchia slitta era oltre 41 cm sopra il suolo, alla Panorama-Hütte entrava nella pavimentazione fino a 8,5 cm.
 
 A oggetti: [slitta di soccorso e slittino](codex-soccorso.md), [podio](codex-podio.md). Alle pendenze provate restano liberi i numeri e si appoggiano sia gli zoccoli sia i tiranti. Su telefono resta da verificare la comparsa dei gradoni in prossimità dell'arrivo. La fune della slitta di legno per ora ha due pose fisse.
+
+## Controllo ravvicinato sulla versione 45d7101
+
+A neve: in `src/atleta.js` le impunture e la copertura di neve di Claude usano le rispettive coordinate. [Tuta asciutta e innevata](../prove/fogli/codex-neve-tuta.jpg) a 40.988 triangoli in Ultra, nella stessa posa e con la stessa luce. Aggiunta al catalogo anche l'onda di neve fresca davanti agli sci.
+
+A persone: [scambio in cabinovia](../prove/fogli/codex-imbarco-ultra.jpg). La parte inferiore della giacca non deve stringere anche la gamba. Scarto massimo al ginocchio da 199,38 mm a zero nelle 32 pose provate. Le superfici a tinta unita saltano il campionamento dell'atlante a coordinate costanti. Nei riquadri controllati dei passeggeri 2 e 3 i puntini neri passano da 203 e 23 a zero. Il guanto è ancora da rifinire nel trasporto.
+
+A rifugi: [slitte](../prove/fogli/codex-slitte.jpg), [vetri](../prove/fogli/codex-calici.jpg), [servizio](../prove/fogli/codex-vassoio.jpg), [panchina](../prove/fogli/codex-panchina.jpg). Le riprese delle slitte usano le viste libere dalla folla. Alcune altre inquadrature erano coperte dai passanti e dagli arredi.
+
+[Premio](../prove/fogli/codex-baule.jpg), [casette nel bosco](../prove/fogli/codex-gnomi.jpg), [argine](../prove/fogli/codex-argine.jpg), [guardrail](../prove/fogli/codex-guardrail.jpg), [podio](../prove/fogli/codex-podio.jpg), [soccorso](../prove/fogli/codex-akja.jpg) e [slittino](../prove/fogli/codex-slittino.jpg). Build riuscita e 65 prove Node superate su 3326771. Collaudo browser separato. Su Pixel controllare il cambio di dettaglio in stazione, le superfici innevate e la fluidità all'arrivo al rifugio.
+
+### Appoggi dopo le cadute di Claude
+A oggetti: integrato il movimento del ginocchio da 269796d, ho portato il perno di appoggio del tallone da 50 a 78 mm dietro la caviglia in src/movimenti.js. La suola si appoggia sulla parte posteriore mentre la punta è sollevata. Il passo e le soglie di prova rimangono invariati.
+In 990 campioni per taglia e livello le due pedule scendono al massimo di 2,52 e 2,44 mm nel tavolato. Prima arrivavano a 9,13 e 8,51 mm. Da controllare ancora gli scarponi rigidi sulle pendenze e il passo in gioco sul Pixel.
+
+### Mani, sci e appoggi in movimento
+
+Ramo codex/prese-e-gesti, aggiornato a 269796d. Il giocatore tiene i bastoni, solleva gli sci per la soletta e appoggia i guanti sulla barra della seggiovia. In pista la presa rimane durante i cambi di distanza. In cabina il pollice gira insieme al polso. Alla festa i calzoni seguono le gambe durante la raccolta degli sci. Le tabelle nei diari riportano gli scarti e le pose ancora da rivedere.
+A persone: aggancio limitato in persone.js per la presa degli sci. In persone-corpo.js gli orli restano sulle gambe nei due shader. Dopo l'unione delle cadute di Claude ho rifatto la misura di contatto sulle tre corporature.
+A oggetti: in sciatore.js, salita.js e stacco.js ho conservato gli attrezzi e il tempo di sgancio. La posa in camera continua a usare le direzioni misurate.
+La pagina di studio carica luce.js prima di compilare i materiali. Con l'ordine opposto, durante il passaggio a piedi due campionatori diversi finivano sulla stessa unità WebGL. Rifatte le undici pose in Ultra per entrambe le versioni. Anche gente e persone-studio caricano le immagini di fabbrica dalla radice corretta.
+[Spinta e raccolta](../prove/fogli/codex-presa-bastoni.jpg), [trasporto e barra](../prove/fogli/codex-presa-sci.jpg), [cabina](../prove/fogli/codex-dita.jpg), [pista](../prove/fogli/codex-presa-pista.jpg), [volo](../prove/fogli/codex-grab.jpg), [tetto](../prove/fogli/codex-tetto.jpg). Restano il passaggio del gomito nel saluto e il controllo della rotazione dei freni. Sul Pixel provare la transizione fra le distanze e la seggiovia con molti passeggeri.

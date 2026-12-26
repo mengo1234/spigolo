@@ -133,38 +133,82 @@ function daSalita(o, y, mezza, c1, c2) {
   freni(o, b - 0.003, mezza, c2, 0.142, 0.262)
 }
 
+import { articola, boccola, brugola, finisci, rinforzo, scalaDisco, telaio, spoiler, superficieFascia } from './attacco-snowboard.js'
+
 /** L'attacco da tavola. Origine sul dorso della tavola; il piede sta SOTTOPIEDE più in alto. */
 export const SOTTOPIEDE = 0.0235
-export function attaccoTavola(lato, livello, c1, c2, leggero = false) {
-  const o = new Officina(livello), S = superficieMorbida(lato), su = SOTTOPIEDE, sopra = (f) => o.entro(0, su, 0, 0, 0, 0, f), L = livello
+export function attaccoTavola(lato, livello, c1, c2, leggero = false, su = SOTTOPIEDE) {
+  const o = new Officina(livello), S = superficieMorbida(1), sopra = (f) => o.entro(0, su, 0, 0, 0, 0, f), L = livello, perni=[]
+  o.entro(0,0,0,0,0,0,()=>montaAttacco(o,S,sopra,su,lato,L,c1,c2,leggero,perni),lato)
+  return finisci(articola(o.geometria(3),lato,perni))
+}
+
+function montaAttacco(o,S,sopra,su,lato,L,c1,c2,leggero,perni) {
+  const tampone=Math.min(.0232,su)
   // piastra col disco, cuscini sotto il piede, sponde che salgono
   o.corpo([[-0.128, 0.03, 0.0005, 0.008], [-0.122, 0.045, 0, 0.012], [-0.06, 0.0545, 0, 0.0135], [0.03, 0.0515, 0, 0.0135], [0.1, 0.0495, 0, 0.0135], [0.122, 0.04, 0, 0.012], [0.13, 0.026, 0.0005, 0.009]], C.plastica, c1, { e: 0.28, lati: 16 })
-  o.metti(new THREE.CylinderGeometry(0.0385, 0.041, 0.0035, L === 2 ? 14 : 32), C.vernice, c2, 0, 0.0142, -0.004); for (const [x, z] of [[0.012, 0.016], [-0.012, 0.016], [0.012, -0.024], [-0.012, -0.024]]) o.vite(x, 0.0158, z, 0.0052)
-  o.corpo([[-0.126, 0.028, 0.012, 0.0195], [-0.118, 0.041, 0.012, 0.0215], [-0.056, 0.047, 0.012, 0.0215], [-0.05, 0.045, 0.012, 0.018]], C.gomma, 0x24292f, { e: 0.3, lati: 12 }); o.corpo([[0.045, 0.041, 0.012, 0.018], [0.052, 0.043, 0.012, 0.0215], [0.108, 0.04, 0.012, 0.0215], [0.12, 0.028, 0.012, 0.0195]], C.gomma, 0x24292f, { e: 0.3, lati: 12 })
-  if (L < 1) for (const z of [-0.106, -0.09, -0.074, 0.066, 0.082, 0.098]) o.scatola(0.062, 0.0012, 0.0045, C.gomma, 0x3a4149, 0, 0.0219, z)
-  for (const s of [-1, 1]) { parete(o, [[s * 0.0525, -0.105], [s * 0.0605, -0.07], [s * 0.0592, -0.01], [s * 0.0568, 0.05], [s * 0.0562, 0.085]], 0.003, 0.046, 0.0068, C.plastica, c1); if (L < 2) { parete(o, [[s * 0.0632, -0.055], [s * 0.0634, -0.02], [s * 0.0615, 0.02]], 0.017, 0.034, 0.0022, C.vernice, c2); for (const z of [-0.088, 0.046]) o.tondo([s * 0.0535, 0.036, z], [s * 0.0655, 0.036, z], 0.0062, C.metallo, FERRO, 12) } }
-  // archetto del tallone e ala: seguono lo scarpone, e l'ala ha la sua inclinazione in avanti
-  sopra(() => {
-
-    telo(o, S, (u, v) => [6.9 + u * 1.5, Math.PI + 0.12 + v * (Math.PI - 0.24)], 8, 30, 0.0115, C.vernice, c2, { orlo: 0.004 }); telo(o, S, (u, v) => [6.93 + u * 1.44, Math.PI + 0.13 + v * (Math.PI - 0.26)], 4, 20, 0.0003, C.gomma, 0x24292f, { chiusi: [0, 0, 0, 0], rovescio: true })
-    const ala = (u, v) => { const w = (0.92 - 0.12 * u) * Math.sqrt(1 - 0.55 * u ** 7), b = (v * 2 - 1); return [8.15 + u * 4.3 - 0.35 * u * b * b, Math.PI * 1.5 + b * w] }
-    telo(o, S, ala, 26, 22, (u, v) => 0.0125 + 0.0022 * Math.exp(-(((v - 0.5) / 0.09) ** 2)) + 0.0018 * Math.exp(-(((Math.abs(v - 0.5) - 0.36) / 0.06) ** 2)), C.plastica, c1, { orlo: 0.005, fondo: 0.0046 }); telo(o, S, ala, 26, 22, 0.0048, C.gomma, 0x24292f, { chiusi: [0, 0, 0, 0], rovescio: true })
-    if (!leggero && L < 2) for (const s of [-1, 1]) for (const [a, b] of [[0.2, 0.42], [0.48, 0.72]]) telo(o, S, (u, v) => { const p = ala(a + (b - a) * u, 0.5 + s * (0.13 + 0.15 * v)); return p }, 6, 5, 0.0152, C.gomma, 0x090a0c, { orlo: 0.0025, fondo: 0.009 }) // feritoie
-    telo(o, S, (u, v) => ala(0.8 + 0.12 * u, 0.28 + 0.44 * v), 4, 10, 0.0166, C.vernice, c2, { orlo: 0.003, fondo: 0.009 }); o.sopra(S.qui(9, Math.PI * 1.5, 0.0152), () => { o.scatola(0.02, 0.007, 0.028, C.vernice, c2, 0, 0.002, 0, 0, 0, 0, 0.002); o.scatola(0.012, 0.003, 0.012, C.metallo, FERRO, 0, 0.006, 0.004, 0, 0, 0, 0.001) }) // il cursore dell'inclinazione
-    // fasce: imbottite, cucite, con la cremagliera che entra nella ganascia dalla parte di fuori
-    const fascia = (tc, dentro, mezzaT, spessa, aCric) => {
-      { const H = S(tc(Math.PI), Math.PI + 0.45).add(new THREE.Vector3(0, su, 0)), g = Math.sign(H.x) * 1.95; o.muovi = (v) => { const x = v.x - H.x, y = v.y - H.y; v.x = H.x + x * Math.cos(g) + y * Math.sin(g); v.y = H.y + y * Math.cos(g) - x * Math.sin(g) } } // senza il piede la fascia si apre all'infuori
-      telo(o, S, (u, v) => { const a = -0.62 + v * (Math.PI + 1.24), w = mezzaT(a); return [tc(a) + (u * 2 - 1) * w, a] }, 10, 40, 0.0004, C.cuoio, 0x1b1f24, { chiusi: [0, 0, 0, 0], rovescio: true })
-      telo(o, S, (u, v) => { const a = -0.62 + v * (Math.PI + 1.24), w = mezzaT(a); return [tc(a) + (u * 2 - 1) * w, a] }, 10, 40, (u) => spessa * (0.8 + 0.2 * Math.sin(Math.PI * u)), C.cuoio, c1, { orlo: 0.005, gonfio: 0.001, fondo: 0.0004 })
-      telo(o, S, (u, v) => { const a = 0.75 + v * (Math.PI - 1.5), w = mezzaT(a) * 0.56; return [tc(a) + (u * 2 - 1) * w, a] }, 6, 24, spessa + 0.0024, C.stoffa, c2, { orlo: 0.004 })
-      telo(o, S, (u, v) => { const a = -0.55 + v * 1.55, w = 0.13 + 0.05 * Math.max(0, Math.sin(a)); return [tc(a) + (u * 2 - 1) * w, a] }, 4, 16, spessa + 0.0032, C.plastica, 0x24292f, { orlo: 0.002 })
-      if (L < 1) for (let k = 0; k < 9; k++) o.sopra(S.qui(tc(-0.3 + k * 0.06), -0.3 + k * 0.06, spessa + 0.0034), () => o.scatola(0.0016, 0.0016, 0.0085, C.plastica, 0x3d444c))
-      cinghia(o,S,telo,tc,mezzaT,spessa,aCric)
-      o.sopra(S.qui(tc(aCric), aCric, spessa + 0.003), () => { o.scatola(0.034, 0.0075, 0.021, C.metallo, 0x8c9299, 0, 0.0035, 0, 0, 0, 0, 0.002); for (const z of [-1, 1]) o.scatola(0.03, 0.0125, 0.0028, C.metallo, FERRO, 0.001, 0.006, z * 0.0112, 0, 0, 0, 0.001); o.tondo([-0.007, 0.0105, -0.0135], [-0.007, 0.0105, 0.0135], 0.0022, C.metallo, FERRO, 8); o.entro(-0.004, 0.0125, 0, 0, 0, 0.16, () => o.corpo([[-0.0095, 0.017, -0.001, 0.0015, 0.013], [-0.0085, 0.02, -0.0018, 0.0024, 0.013], [0.0085, 0.02, -0.0018, 0.0024, 0.013], [0.0095, 0.017, -0.001, 0.0015, 0.013]], C.vernice, c2, { e: 0.35, lati: 12 })) })
+  o.metti(new THREE.CylinderGeometry(0.0385, 0.041, 0.0035, L === 2 ? 14 : 32), C.vernice, c2, 0, 0.0142, -0.004); for (const [x, z] of [[0.012, 0.016], [-0.012, 0.016], [0.012, -0.024], [-0.012, -0.024]]) brugola(o,x,.0156,z,.0054,.0023)
+  o.corpo([[-0.126, 0.028, 0.012, 0.0195], [-0.118, 0.041, 0.012, tampone], [-0.056, 0.047, 0.012, tampone], [-0.05, 0.045, 0.012, 0.018]], C.gomma, 0x24292f, { e: 0.3, lati: 12 }); o.corpo([[0.045, 0.041, 0.012, 0.018], [0.052, 0.043, 0.012, tampone], [0.108, 0.04, 0.012, tampone], [0.12, 0.028, 0.012, 0.0195]], C.gomma, 0x24292f, { e: 0.3, lati: 12 })
+  scalaDisco(o)
+  if (L < 1) for (const z of [-.106,-.09,-.074,.066,.082,.098]) {
+    for (const s of [-1,1]) o.scatola(.032,.0012,.0045,C.gomma,0x3a4149,s*.017,su-.0006,z,0,.21*s*Math.sign(z),0)
+  }
+  telaio(o,c1,c2)
+  sopra(()=>{
+    // L'archetto abbraccia il rinforzo del tallone e sale fino ai montanti.
+    const tallone=(u,v)=>[7.12+u*1.28,Math.PI+.12+v*(Math.PI-.24)]
+    const archetto=(t,a,h=0)=>S(t,a,h+.003+.005*Math.cos(a)**2)
+    archetto.normale=S.normale
+    telo(o,archetto,tallone,6,24,.0135,C.vernice,c2,{orlo:.004,fondo:.004})
+    telo(o,archetto,tallone,6,24,.004,C.gomma,0x24292f,{chiusi:[0,0,0,0],rovescio:true})
+    rinforzo(o,S,archetto)
+    spoiler(o,S,c1,c2,leggero)
+    const fascia=(tc,mezzaT,spessa,aCric,caviglia)=>{
+      const A=superficieFascia(S,caviglia)
+      const orlo=caviglia ? .62 :.44, fulcro=orlo-.06
+      const piega=(u,v)=>{
+        const a=-orlo+v*(Math.PI+2*orlo)
+        return [tc(a)+(u*2-1)*mezzaT(a),a]
+      }
+      // Fissaggio interno e riscontro esterno alle due estremità della
+      // fascia. Il perno della cerniera resta fermo durante l'apertura.
+      for(const s of [-1,1]) {
+        const a=s<0?Math.PI+fulcro:-fulcro
+        const p=A(tc(a),a,spessa*.48)
+        const x=s*(caviglia ? .071 :.070)
+        o.tondo([s*Math.max(Math.abs(p.x),caviglia ? .053 :.0595),p.y,p.z],[x,p.y,p.z],.0065,C.metallo,FERRO,L?8:12)
+        if(L<2) {
+          boccola(o,Math.abs(x)-.004,p.y,p.z,s,.008,.006)
+          brugola(o,x+s*.0016,p.y,p.z,.0053,.0021,0,-s*Math.PI/2)
+        }
+      }
+      const H=A(tc(Math.PI+fulcro),Math.PI+fulcro,spessa*.48)
+      H.x=Math.min(H.x,-.061)
+      if(!L) {
+        const dy=caviglia ? .0033 : 0
+        o.tondo([H.x,H.y-dy,H.z-.008],[H.x,H.y+dy,H.z+.008],.0035,C.metallo,FERRO,8)
+      }
+      H.y+=su
+      H.x*=lato
+      const inizio=o.P.length/3
+      // Le cuciture usano le distanze reali calcolate da telo. Il filo
+      // corre anche sul risvolto della fascia quando si apre a libro.
+      telo(o,A,piega,5,30,.0004,C.cuoio,0x1b1f24,{chiusi:[0,0,0,0],rovescio:true})
+      telo(o,A,piega,8,30,u=>spessa*(.8+.2*Math.sin(Math.PI*u)),C.cuoio,c1,{orlo:.005,gonfio:.001,fondo:.0004})
+      telo(o,A,(u,v)=>{
+        const a=.75+v*(Math.PI-1.5)
+        return [tc(a)+(u*2-1)*mezzaT(a)*.56,a]
+      },6,19,spessa+.0024,C.stoffa,c2,{orlo:.004,fondo:spessa})
+      telo(o,A,(u,v)=>{
+        const a=-fulcro+v*(1+fulcro)
+        return [tc(a)+(u*2-1)*(.13+.05*Math.max(0,Math.sin(a))),a]
+      },4,15,spessa+.0032,C.plastica,0x24292f,{orlo:.002,fondo:spessa*.7})
+      cinghia(o,A,telo,tc,mezzaT,spessa,aCric,c2)
+      perni.push({inizio,fine:o.P.length/3,H,caviglia})
     }
-    fascia(() => 6.2, 0, (a) => 0.24 + 0.72 * Math.max(0, Math.sin(a)) ** 1.4, 0.0062, 0.42); fascia((a) => 2.5 - 0.25 * Math.max(0, Math.sin(a)), 0, (a) => 0.3 + 0.22 * Math.max(0, Math.sin(a)) ** 1.4, 0.0052, 0.4)
+    fascia(()=>6.2,a=>.24+.72*Math.max(0,Math.sin(a))**1.4,.0062,.42,true)
+    fascia(a=>2.5-.25*Math.max(0,Math.sin(a)),a=>.3+.22*Math.max(0,Math.sin(a))**1.4,.0052,.4,false)
   })
-  o.muovi = null; return o.geometria(3)
 }
 
 /** I bastoni: asta che si assottiglia, impugnatura, rotella per il terreno, puntale. Origine nel pugno, il puntale guarda −y, a −1,113. */

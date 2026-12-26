@@ -169,6 +169,10 @@ for (const livello of ['alta', 'ultra']) {
   const ingombro = coppie.map(c => sezioni(c.vicini[livello === 'alta' ? 'compatto' : 'vicino'].o.geometry))
   for (const valle of [true, false]) {
     const s = valle ? -.2 : L - 1.2, lato = valle ? -1 : 1, istante = K.quando(s - K.da)
+    const ancore = coppie.map(() => new Vector3())
+    const presaDita = coppie.map(() => []), verso = []
+    let giroDito = 0
+    let corsa = 0, scartoDita = 0, campioni = 0, guanti = 0
     let distanza = 0, prese = 0, spalle = 0, pelle = 0, contatti = 0
     for (let fotogramma = 0; fotogramma <= 6 * 90; fotogramma++) {
       const u = fotogramma / 90 + .000001, ora = istante + lato * u
@@ -200,12 +204,39 @@ for (const livello of ['alta', 'ultra']) {
             assert(!ingombro[j].some(v => obb.intersectsOBB(v.obb) && contatto(parte, c.primo.matrix, v, coppie[j].primo.matrix)), 'Paia ' + i + ' e ' + j + ' a ' + u)
           }
         }
-        if (fotogramma % 5 || c.persona) continue
         const gesto = allaPorta(POSTI_CABINA[i], [3, 1, 2, 0][i], valle, u, .9)
-        if (gesto.presa !== 1 || gesto.trasporto === 0) continue
+        if (!gesto.presa) continue
         const fine = c.presa.fine
         o.getVertexPosition(fine - 27, palmo).lerp(o.getVertexPosition(fine, q), .5)
+        const guanto = o.userData.senza.userData.manica
+        if (guanto && !c.persona) {
+          // Prima del contatto: niente inversioni improvvise delle dita a
+          // metà strada se l'avambraccio gira dall'altra parte del busto.
+          const dito = o.getVertexPosition(guanto.fine, q).sub(palmo)
+          if (verso[i]) giroDito = Math.max(giroDito, verso[i].angleTo(dito))
+          verso[i] = dito.clone()
+        }
+        if (gesto.presa !== 1 || gesto.trasporto === 0) continue
         palmo.applyMatrix4(o.matrix).applyMatrix4(inv.copy(c.primo.matrix).invert())
+        // La mano può toccare la lamina eppure scorrerci sopra. Seguiamo
+        // lo stesso centro durante il sollevamento e anche nel passo a terra.
+        if (!ancore[i].lengthSq()) ancore[i].copy(palmo)
+        corsa = Math.max(corsa, ancore[i].distanceTo(palmo))
+        campioni++
+        // Anche il pollice e le quattro dita devono restare avvolti sullo
+        // stesso bordo, compreso il fotogramma in cui finisce lo scambio.
+        if (guanto) {
+          const { ditaDa, fine } = guanto
+          assert(ditaDa > 0 && fine - ditaDa > 180)
+          const posti = presaDita[i]
+          for (let k = ditaDa; k <= fine; k++) {
+            o.getVertexPosition(k, q).applyMatrix4(o.matrix).applyMatrix4(inv)
+            const a = posti[k - ditaDa] ??= q.clone()
+            scartoDita = Math.max(scartoDita, a.distanceTo(q))
+          }
+          guanti++
+        }
+        if (fotogramma % 5 || c.persona) continue
         const { index, attributes } = c.primo.geometry
         const facceVicine = [], manica = o.geometry.userData.manica
         let min = Infinity
@@ -234,7 +265,10 @@ for (const livello of ['alta', 'ultra']) {
         distanza = Math.max(distanza, min)
       }
     }
-    console.log(livello, valle ? 'valle' : 'monte', { distanza, prese, spalle, pelle, contatti })
+    console.log(livello, valle ? 'valle' : 'monte', { distanza, prese, spalle, pelle, contatti, corsa, campioni, scartoDita, guanti, giroDito })
+    assert(campioni > 800 && corsa < .001, 'Il guanto scivola sul paio')
+    assert(giroDito < .2, 'Il pollice cambia bruscamente verso a 90 Hz')
+    assert(guanti > 400 && scartoDita < .001, 'Le dita scivolano lungo lo sci')
     assert(distanza < .03 && prese > 50 && spalle > 120)
     assert.equal(contatti, prese)
     assert(pelle < .001)

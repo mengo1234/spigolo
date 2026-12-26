@@ -97,7 +97,7 @@ export class Posa {
   /** Sul piano: il piede dietro si sgancia, spinge sulla neve dalla parte delle punte e torna avanti. */
   spinta(f, d, w) {
     const u = d.passata ?? 0, terra = u < 0.5, q = terra ? u * 2 : (u - 0.5) * 2, z = terra ? tra(-0.02, 0.56, q) : tra(0.56, -0.02, dolce(0, 1, q)), y = terra ? 0 : 0.13 * Math.sin(Math.PI * q)
-    f.libero = { w, p: [0.2, y, z], giro: -38, alza: terra ? 0.5 * dolce(0.6, 1, q) : 0.5 * (1 - q) }
+    f.libero = { w, p: [0.285, y, z], giro: -38, alza: terra ? 0.5 * dolce(0.6, 1, q) : 0.5 * (1 - q) }
     f.a = [tra(f.a[0], 0.02, w), f.a[1] + 0.02 * w * Math.sin(u * 12.566), f.a[2] - 0.03 * w]; f.gi[1] = mischia(f.gi[1], [0.55, 0.1, -1], w); f.gi[0] = mischia(f.gi[0], [0.9, 0.1, -0.7], w)
     const s = Math.sin(u * 6.283) * 0.13 * w; f.m[0][2] += s; f.m[1][2] += s
   }
@@ -144,7 +144,16 @@ export class Posa {
     const aperti = [0, 0], zeta = [], gira = [], fissi = [], piedi = []
     for (const i of [0, 1]) { const davanti = i === D; zeta[i] = davanti ? -PASSO : PASSO; gira[i] = giroPiede(F, davanti); fissi[i] = q.clone().multiply(q2.setFromAxisAngle(Y, gira[i])); piedi[i] = V(0, SOPRA - 0.0, zeta[i]).applyQuaternion(q).add(c).add(V(0, SUOLA - SOPRA + 0.0, TALLONE + INDIETRO).applyQuaternion(fissi[i])).add(V(0, SOPRA, 0).applyQuaternion(q)) }
     for (const [L, I] of [[f.libero, 1 - D], [f.avanti, D]]) if (L) { // il piede fuori dall'attacco
-      aperti[I] = Math.min(1, L.w * 1.6);      const qa = new THREE.Quaternion().setFromEuler(new THREE.Euler(-L.alza, L.giro * R * F, 0, 'YXZ')); fissi[I].slerp(qa, L.w); piedi[I].lerp(S(L.p).add(V(0, SUOLA, TALLONE).applyQuaternion(qa)), L.w)
+      // Si libera prima la cinghia, si supera la sponda, si gira il
+      // piede. Il rientro percorre lo stesso arco in ordine inverso.
+      const w = L.w, va = dolce(0.39, 0.88, w), alza = dolce(0.18, 0.49, w) * dolce(1, 0.78, w)
+      const qa = new THREE.Quaternion().setFromEuler(new THREE.Euler(-L.alza, L.giro * R * F, 0, 'YXZ'))
+      aperti[I] = dolce(0, 0.19, w)
+      const caviglia = V(0, SUOLA, TALLONE)
+      piedi[I].sub(caviglia.clone().applyQuaternion(fissi[I])).lerp(S(L.p), va)
+      piedi[I].add(V((I ? -1 : 1) * 0.058 * va, 0.222, -0.058).applyQuaternion(fissi[I]).multiplyScalar(alza))
+      fissi[I].slerp(qa, va)
+      piedi[I].add(caviglia.applyQuaternion(fissi[I]))
     }
     const o = { a: S(f.a), su: S(f.su), fr: S(f.fr), m: [], g: [], gi: [] }; for (const n of ['m', 'g', 'gi']) { o[n][D] = S(f[n][0]); o[n][I] = S(f[n][1]) }
     if (f.mie && !f.w) this.tueBraccia(p, o)

@@ -60,20 +60,86 @@ export function appoggio(o,largo) {
   }
 }
 
-export function cinghia(o,S,telo,tc,mezzaT,spessa,aCric) {
-  if(o.livello===2) return
-  for(let i=0;i<4;i++) {
+import { brugola } from './attacco-snowboard.js'
+
+export function cinghia(o,S,telo,tc,mezzaT,spessa,aCric,c2) {
+  const fine = !o.livello, semplice = o.livello===2
+  // Cordoncino ribattuto sul bordo del cuscino. Si richiude verso il
+  // basso ai lati, dove il nastro si stringe e passa sotto alla fibbia.
+  if (!semplice) for(const verso of [-1,1]) {
+    const cucitura=(u,v)=>{
+      const a=.43+2.56*v
+      return [tc(a)+verso*mezzaT(a)*(.695+.183*u),a]
+    }
+    telo(o,S,cucitura,2,23,spessa+.0009,C.cuoio,0x535457,{fondo:spessa*.46,orlo:.0006,tutto:true})
+  }
+  // Quattro costole al centro del cuscino mantengono il passo della cucitura.
+  if (!semplice) for(let i=0;i<4;i++) {
     const aletta=(u,v)=>{
       const a=1.09+.286*i+.159*v+.13*Math.abs(2*u-1)
       return [tc(a)+(2*u-1)*mezzaT(a)*.44,a]
     }
-    telo(o,S,aletta,8,4,spessa+.004,C.gomma,grafite,{fondo:spessa+.0015,orlo:.002})
+    telo(o,S,aletta,6,3,spessa+.004,C.gomma,grafite,{fondo:spessa+.0015,orlo:.002})
+  }
+
+  // La coda dentata entra sotto la ganascia. Il dente ha la rampa sul
+  // lato di inserimento e lo spigolo vivo dal lato di arresto.
+  if (fine) for(let k=0;k<11;k++) {
+    const a=-.32+k*.053
+    o.sopra(S.qui(tc(a),a,spessa+.003),()=>{
+      const punti=[], normali=[], indici=[]
+      for(const z of [-.0046,.0046]) {
+        punti.push(-.0014,-.0009,z,.0014,-.0009,z,.0014,.00145,z,.00085,.00145,z)
+        normali.push(-.87,.45,0,.9,-.4,0,.8,.6,0,-.27,.96,0)
+      }
+      for(let j=0;j<4;j++) {
+        const k=(j+1)%4
+        indici.push(j,k,j+4,k,k+4,j+4)
+      }
+      indici.push(2,1,0,3,2,0,4,5,6,4,6,7)
+      o.aggiungi(punti,normali,indici,C.plastica,0x535b63)
+    })
   }
   o.sopra(S.qui(tc(aCric),aCric,spessa+.003),()=>{
-    o.entro(-.004,.0125,0,0,0,.16,()=>{
-      o.scatola(.023,.002,.013,C.gomma,incavo,.014,.0027,0)
-      for(const i of [-1,0,1]) o.scatola(.0025,.0016,.011,C.gomma,0x454c54,.014+i*.006,.004,0)
-      if(!o.livello) o.vite(-.001,.002,0,.0036)
+    if (semplice) {
+      o.scatola(.034,.006,.020,C.metallo,0x57616c,0,.002,0,0,0,0,.0013)
+      o.scatola(.038,.006,.021,C.vernice,c2,.006,.009,0,0,0,.18)
+      return
+    }
+    o.scatola(.034,.004,.020,C.metallo,0x57616c,0,.0009,0,0,0,0,.0013)
+    // La coda scorre nella gola sotto al dente mobile. Un traversino
+    // d'acciaio, ben visibile attraverso l'asola, limita la sua corsa.
+    o.scatola(.033,.0022,.014,C.plastica,0x12161a,-.001,.0035,0,0,0,0,.0005)
+    o.scatola(.012,.0029,.014,C.metallo,0x758594,-.002,.007,0,0,0,-.32,.0008)
+    if(fine) {
+      o.tondo([.009,.007,-.011],[.009,.007,.011],.0018,C.metallo,0x84919d,8)
+      for(const x of [.006,.009,.012,.015]) o.scatola(.0014,.0016,.009,C.plastica,0x414951,x,.0046,0,0,0,.26,.00045)
+    }
+    for(const z of [-1,1]) {
+      o.scatola(.031,.011,.0028,C.metallo,acciaio,.001,.005,z*.0112,0,0,0,.001)
+      if (fine) {
+        brugola(o,-.007,.010,z*.0123,.0037,.0025,z*Math.PI/2)
+      }
+    }
+    o.tondo([-.007,.010,-.0135],[-.007,.010,.0135],.0024,C.metallo,acciaio,8)
+    // Leva a ponte con asola passante e presa scanalata in gomma.
+    o.entro(-.007,.010,0,0,0,.19,()=>{
+      o.entro(0,0,0,0,Math.PI/2,0,()=>{
+        for(const z of [-1,1]) {
+          const profilo=[
+            [-.005,.002,-.002,.001,.007*z],[0,.0028,-.003,.0024,.0078*z],
+            [.011,.0019,-.002,.0018,.0085*z],[.020,.0017,-.0017,.0024,.008*z],
+            [.029,.0022,-.001,.003,.0067*z]
+          ]
+          o.corpo(profilo,C.vernice,c2,{e:.39,lati:8})
+        }
+      })
+      o.scatola(.012,.004,.013,C.vernice,c2,0,0,0,0,0,0,.0012)
+      o.scatola(.013,.005,.017,C.gomma,incavo,.026,0,0,0,0,0,.0019)
+      if (fine) {
+        for(const i of [-1,0,1]) o.scatola(.0016,.0013,.013,C.gomma,0x525b65,.026+i*.0037,.0028,0,0,0,0,.00045)
+        brugola(o,-.001,.0018,0,.0036,.0019)
+      }
     })
   })
 }

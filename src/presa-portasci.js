@@ -1,6 +1,7 @@
 // La folla cammina per fotogrammi precalcolati. Nel breve passaggio tra
 // l'anta e la spalla risolviamo solo la manica e il guanto della destra.
 import { Matrix4, Quaternion, Vector3 } from 'three'
+import { IMPUGNATURA } from './presa-in-spalla.js'
 import { officina, piega2 } from './folla.js'
 
 const { braccio, guanto } = officina.PARTE
@@ -8,6 +9,10 @@ const locale = new Matrix4(), termine = new Matrix4(), destro = new Vector3()
 const attacco = new Vector3(), gomito = new Vector3(), mano = new Vector3(), mira = new Vector3()
 const u = new Vector3(), v = new Vector3(), polo = new Vector3(-.5, -1, .5)
 const sopra = new Quaternion(), sotto = new Quaternion()
+const rotazione = new Quaternion(), torsione = new Quaternion()
+const polso = new Quaternion(), lamina = new Quaternion(), riposo = new Quaternion()
+const daSpalla = officina.euler(.22, -.04, 0).invert()
+const asse = new Vector3(), ruotato = new Vector3(), giro = new Matrix4()
 const p = new Vector3(), n = new Vector3(), dp = new Vector3(), dn = new Vector3()
 
 function aggiorna(a, inizio, fine, appendi = false) {
@@ -30,7 +35,8 @@ export function manicaDestra(g) {
     const k = Math.max(0, Math.min(1, (t - .33) / .34))
     pesi[i - inizio] = k * k * (3 - 2 * k)
   }
-  return { inizio, fine, pesi, base: g.attributes,
+  const ditaDa = z.findIndex(t => destra(t) && (t & 31) >= 9 && (t & 31) <= 12)
+  return { inizio, fine, pesi, ditaDa, base: g.attributes,
     posizioni: g.attributes.position.array.subarray(inizio * 3, (fine + 1) * 3),
     normali: g.attributes.normal.array.subarray(inizio * 3, (fine + 1) * 3) }
 }
@@ -92,7 +98,7 @@ export class PresaPaio {
     locale.copy(o.matrix).invert().multiply(sci)
     const t = Math.max(0, (k - .65) / .35)
     const w = t * t * (3 - 2 * t)
-    mira.set(.041, -.012, -.048)
+    mira.copy(IMPUGNATURA)
     if (w) {
       termine.copy(spalla).invert().multiply(o.matrix)
       mira.lerp(destro.copy(mano).applyMatrix4(termine), w)
@@ -103,11 +109,34 @@ export class PresaPaio {
     sopra.setFromUnitVectors(u.subVectors(gomito, attacco).normalize(), v.subVectors(mezzo, attacco).normalize())
     sotto.setFromUnitVectors(u.subVectors(mano, gomito).normalize(), v.subVectors(pugno, mezzo).normalize())
 
+    // A mano chiusa l'asse della presa continua a seguire la lamina anche
+    // se cambia il piano del gomito. Limite morbido al polso e nessun salto
+    // fra i due versi di rotazione quando il paio è ancora verticale.
+    lamina.setFromRotationMatrix(giro.extractRotation(locale)).multiply(daSpalla)
+    // La pronazione può accompagnare la rotazione degli sci senza flettere
+    // il polso. Proiettiamo la parte vettoriale del quaternione sul radio.
+    asse.subVectors(mano, gomito).normalize()
+    rotazione.copy(sotto).invert().multiply(lamina)
+    const proiezione = rotazione.x * asse.x + rotazione.y * asse.y + rotazione.z * asse.z
+    const ruota = 2 * rotazione.w * proiezione
+    torsione.setFromAxisAngle(asse, ruota * peso)
+    polso.multiplyQuaternions(sotto, torsione)
+    const angolo = polso.angleTo(lamina)
+    const segui = Math.max(0, Math.min(1, (Math.PI - angolo) / 1.1))
+    polso.rotateTowards(lamina, .65 * peso * segui * segui * (3 - 2 * segui))
+    // Le falangi scavalcano il fianco. Restano nel riferimento degli sci
+    // dal contatto al rilascio, mentre il palmo asseconda la torsione.
+    // Il riferimento fisso evita che il lato corto del giro si inverta
+    // quando la mano e il paio sono ancora in avvicinamento.
+    lamina.slerp(riposo, 1 - peso)
+    // Sulla soglia il corpo recupera la statura intera prima del paio.
+    // Le falangi seguono lo spessore corrente degli sci in spazio locale.
+    this.scalaDita = 1 + peso * (u.setFromMatrixColumn(locale, 0).length() - 1)
     this.piega(o, this, pugno, false)
     if (this.manica) this.piega(o, this.manica, pugno, true)
   }
 
-  piega(o, { inizio, fine, pesi, base }, pugno, appendi) {
+  piega(o, { inizio, fine, pesi, base, ditaDa = -1 }, pugno, appendi) {
     const { attributes, morphAttributes } = o.geometry
     // Come nello shader di Three, prima il passo, poi la rotazione dei
     // due segmenti. Si carica solo la differenza, così il passo non raddoppia.
@@ -121,11 +150,20 @@ export class PresaPaio {
       const piega = pesi[i - inizio]
       p.fromBufferAttribute(base.position, i).add(dp)
       u.subVectors(p, attacco).applyQuaternion(sopra).add(attacco)
-      v.subVectors(p, mano).applyQuaternion(sotto).add(pugno)
+      v.subVectors(p, mano)
+      const dita = appendi && piega === 1 ? Math.max(0, Math.min(1, (v.dot(asse) + .062) / .046)) : 0
+      const falange = ditaDa >= 0 && i >= ditaDa
+      if (falange) v.applyQuaternion(lamina).multiplyScalar(this.scalaDita)
+      else if (dita) {
+        ruotato.copy(v).applyQuaternion(polso)
+        v.applyQuaternion(sotto).lerp(ruotato, dita)
+      } else v.applyQuaternion(sotto)
+      v.add(pugno)
       p.copy(u.lerp(v, piega)).sub(dp)
       n.fromBufferAttribute(base.normal, i).add(dn)
       u.copy(n).applyQuaternion(sopra)
-      v.copy(n).applyQuaternion(sotto)
+      v.copy(n).applyQuaternion(falange ? lamina : sotto)
+      if (dita && !falange) v.lerp(ruotato.copy(n).applyQuaternion(polso), dita)
       n.copy(u.lerp(v, piega)).normalize().sub(dn)
       attributes.position.setXYZ(i, p.x, p.y, p.z)
       attributes.normal.setXYZ(i, n.x, n.y, n.z)
