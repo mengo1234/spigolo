@@ -53,6 +53,7 @@ export class Azione {
   crea() { this.carabinieri.prepara(); if (this.fatto) return; this.fatto = true; this.armi.crea(this.M.scena); this.granate.crea(this.M.scena); this.sangue.fumo = this.granate.fumo; this.sangue.sole = this.M.sole }
   comando(c) {
     if (!this.vale) return; if (c.che === 'usa' && c.giu && this.armi.arma && this.granate.ho && !this.giochi.cubi.ho) { this.scambia(); return }
+    if (c.che === 'cambia') { if (c.giu) this.scambia(); return }
     if (c.che === 'resa') { this.carabinieri.resa(!!c.giu); return }
     const lancio = !!this.granate.ho && (this.armi.uso === 'lancio' || !this.armi.arma); this.granate.comando(c, lancio); if (!lancio) this.armi.comando(c)
   }

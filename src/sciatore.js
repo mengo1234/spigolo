@@ -405,7 +405,7 @@ export class Sciatore {
       const stretto = p.pugno?.[i]; if (stretto) { voluta.set(...stretto); voluta.addScaledVector(v, -voluta.dot(v)) } // a pugno chiuso il polso non si piega: nocche dritte sull'avambraccio (src/pugni.js)
       const molle = stretto ? 1 : (C?.sciolto ?? 0) * k
       const punta = limita((Math.max(p.punta?.[i] ?? 0, p.spinge ?? 0) - .42) * 2.5, 0, 1)
-      this.impugna(i, polso, v, voluta, Math.max(sciolto * (1 - k), molle), p.sede?.appesi ? p.sede.w : molle, punta, p.uovo ?? 0, p.paliAutomatici)
+      this.impugna(i, polso, v, voluta, Math.max(sciolto * (1 - k), molle), p.sede?.appesi ? p.sede.w : molle, punta, p.uovo ?? 0, p.paliAutomatici, !!stretto)
       if (kT(i) > 0.02) this.afferra(i, polso, v, T[i], p); else if (!C && p.appeso?.[i] > 0.02) this.appendi(i, polso, p, limita(p.appeso[i], 0, 1))
       const b = this.bastoni[i], via = C ? C.cadute[i] : 0, appeso = kT(i) > 0.02 || !C && p.appeso?.[i] > 0.02, g = this.guanti[i].mano
       if (A) this.punti.manine[i].copy(g.position)
@@ -450,11 +450,11 @@ export class Sciatore {
   }
 
   /** Mette guanto e bastone: il bastone segue il braccio (il polso si piega solo fin dove può) e non entra nella neve. */
-  impugna(i, polso, avambraccio, voluta, sciolto = 0, appeso = 0, punta = 0, uovo = 0, automatici = false) { // appeso: in seggiovia il puntale pende sotto gli scarponi
+  impugna(i, polso, avambraccio, voluta, sciolto = 0, appeso = 0, punta = 0, uovo = 0, automatici = false, vuoto = false) { // appeso: in seggiovia il puntale pende sotto gli scarponi
     const v = avambraccio, asta = voluta.normalize(), P = this.dita.posto(i, 'bastone')
     asta.y += 0.5 * Math.max(0, v.y) * (1 - sciolto); asta.x += 0.3 * v.x * (1 - sciolto); asta.normalize()
     const tuo = this.atleta?.tipo === 'tu'
-    if (tuo) orientaBastone(i, polso, v, asta, P, LUNGA, appeso, punta, uovo, this.atleta.gambe[i], automatici)
+    if (tuo && !vuoto) orientaBastone(i, polso, v, asta, P, LUNGA, appeso, punta, uovo, this.atleta.gambe[i], automatici)
     else {
       const pugno = polso.clone().addScaledVector(v, PUGNO)
       const c = asta.dot(v), tetto = limita(c, -0.62, 0.45); asta.addScaledVector(v, (tetto - c) * (1 - sciolto)).normalize()

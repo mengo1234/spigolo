@@ -1,6 +1,6 @@
 // Sci libero a Racines: vai dove vuoi, la pendenza è quella vera, le seggiovie ti riportano su.
 import { calma } from './qualita.js'
-import { Discesa, raccoltoDa, spigoloDa } from './fisica.js'
+import { chinato, Discesa, raccoltoDa, spigoloDa } from './fisica.js'
 import { limita } from './corpo.js'
 import { avanza, imbarca, uscita } from './salita.js'
 import { Stacco } from './stacco.js'
@@ -73,7 +73,7 @@ export class DiscesaLibera extends Discesa {
     if (fuori > 0) this.rotta += giro(Math.atan2((M.min[0] + M.max[0]) / 2 - this.x, this.z - (M.min[1] + M.max[1]) / 2) - this.rotta) * Math.min(3, fuori / 12) * dt
     const cosa = 1 / Math.hypot(1, giu)
     this.raccolto = raccoltoDa(piega)
-    const forma = this.raccolto > 0 ? 1 - 0.45 * this.raccolto : 1 + 0.35 * limita((36 - piega) / 25, 0, 1)
+    const forma = this.raccolto > 0 ? Math.min(1 - 0.45 * this.raccolto, chinato(m)) : (1 + 0.35 * limita((36 - piega) / 25, 0, 1)) * chinato(m)
     const neve = this.fresca
     const freno = this.aria ? 0.0045 * this.v * this.v * forma
       : g * piano * 0.32 * this.sbando * frenoSu(this) + frenoNeve(this, piano, this.v) + 0.0068 * this.v * this.v * forma + Math.abs(this.giro) * (0.55 + neve * 0.5)

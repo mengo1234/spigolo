@@ -59,8 +59,9 @@ export class Armi {
   }
   via() { if (this.gruppo) { this.gruppo.removeFromParent(); this.gruppo.visible = false } this.arma = this.gruppo = null; this.mirato = null; if (this.mirino) this.mirino.visible = false; this.mostra?.() }
 
-  comando({ che, giu, dx, dy }) {
-    if (che === 'mira') { this.premuto = !!giu; if (dx !== undefined) this.dx = limita(dx, -1, 1); if (dy !== undefined) this.dy = limita(dy, -1, 1); if (!giu) this.dx = this.dy = 0 }
+  comando({ che, giu, dx, dy, svelta }) {
+    if (che === 'mira') { this.premuto = !!giu; this.svelta = !!svelta; // dalle levette il mirino è già dove lo vuoi: niente rincorsa
+      if (dx !== undefined) this.dx = limita(dx, -1, 1); if (dy !== undefined) this.dy = limita(dy, -1, 1); if (!giu) this.dx = this.dy = 0 }
     else if (che === 'spara') { if (giu) { this.grilletto = true; this.voglia = 1.1 } else this.grilletto = false }
   }
   get miraOra() { return !!this.arma && this.uso === 'arma' && (this.premuto || this.voglia > 0 || this.trattieni > 0) }
@@ -135,10 +136,10 @@ export class Armi {
   passo(S, dt, scena, carabinieri) {
     this.t += dt; const d = S.d, A = this.arma && ARMI[this.arma.id]; this.attesa -= dt; this.voglia = Math.max(0, this.voglia - dt); this.trattieni = Math.max(0, (this.trattieni ?? 0) - dt); this.effetti(dt)
     const puo = A && !d.caduta && !d.trick && !this.bloccate, mira = puo && this.miraOra
-    this.k = limita(this.k + (mira ? dt / 0.4 : -dt / 0.5), 0, 1); this.kk = liscio(0, 1, this.k)
+    this.k = limita(this.k + (mira ? dt / (this.svelta ? 0.24 : 0.4) : -dt / (this.svelta ? 0.32 : 0.5)), 0, 1); this.kk = liscio(0, 1, this.k)
     this.rinculoV += (-260 * this.rinculo - 23 * this.rinculoV) * dt; this.rinculo += this.rinculoV * dt
     this.fiato = limita(this.fiato + (mira ? -dt / 7 : dt / 5), 0, 1) // il rallentatore è una riserva: finita quella si mira a tempo pieno
-    const f = Math.min(1, dt * 11); this.sx += ((mira ? this.dx * 0.98 : 0) - this.sx) * f; this.sy += ((mira ? this.dy * 0.44 : 0) - this.sy) * f
+    const f = this.svelta && this.k > 0.3 ? 1 - Math.exp(-dt * 45) : Math.min(1, dt * 11); this.sx += ((mira ? this.dx * 0.98 : 0) - this.sx) * f; this.sy += ((mira ? this.dy * 0.44 : 0) - this.sy) * f
     if (!this.gruppo) return
     // la direzione: rotta + scostamento, e in verticale segue il pendio davanti (altrimenti in discesa si mira sempre in cielo)
     const y0 = d.y ?? this.M.altezza(d.x, d.z), yaw = d.rotta + this.sx, fx = Math.sin(yaw), fz = -Math.cos(yaw), lungo = 26, pend = Math.atan2(this.M.altezza(d.x + fx * lungo, d.z + fz * lungo) - y0, lungo) * 0.92; this.pend = (this.pend ?? pend) + (pend - (this.pend ?? pend)) * Math.min(1, dt * 4)
@@ -181,7 +182,7 @@ export class Armi {
       for (let i = 0; i < A.pallini; i++) { const w = v.clone(); if (A.sparso) { const a = Math.random() * 6.283, r = A.sparso * Math.sqrt(Math.random()), x = V(-v.z, 0, v.x).normalize(), y = V().crossVectors(x, v); w.addScaledVector(x, Math.cos(a) * r).addScaledVector(y, Math.sin(a) * r).normalize() } this.arriva(S, scena, o, w, A, i, bocca) }
       this.chiudi(S, scena, A, v)
     }
-    vivo.manda('sparo', { x: bocca.x, y: bocca.y, z: bocca.z, dx: v.x, dy: v.y, dz: v.z, da: 'tu' }); vivo.manda('paura', { x: d.x, z: d.z, r: A.palle ? 14 : id === 'biathlon' ? 55 : 85, perche: 'sparo' }); if (!A.palle) vivo.manda('reato', { tipo: 'sparo', x: d.x, z: d.z, gravita: 1 })
+    vivo.manda('sparo', { x: bocca.x, y: bocca.y, z: bocca.z, dx: v.x, dy: v.y, dz: v.z, da: 'tu', calcio: A.calcio }); vivo.manda('paura', { x: d.x, z: d.z, r: A.palle ? 14 : id === 'biathlon' ? 55 : 85, perche: 'sparo' }); if (!A.palle) vivo.manda('reato', { tipo: 'sparo', x: d.x, z: d.z, gravita: 1 })
     this.scrollaRami(o, scena, A.palle ? 0 : 0.6 + 0.4 * A.calcio); if (this.arma && this.arma.colpi <= 0) this.scarica = 1.1; this.mostra?.()
   }
   /** Un pallino arriva: si segna chi è stato preso (con la doppietta più pallini fanno un colpo solo, più forte). */

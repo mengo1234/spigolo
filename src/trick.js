@@ -42,9 +42,9 @@ const disegno = (t) => {
 }
 
 export class Trick {
-  constructor({ carta, targhetta }) { this.carta = carta; this.targhetta = targhetta; this.ora = null; this.ultimo = null; this.pausa = 0 }
+  constructor({ carta, targhetta, combo = null }) { this.combo = combo; this.lento = 1; this.carta = carta; this.targhetta = targhetta; this.ora = null; this.ultimo = null; this.pausa = 0 }
 
-  togli(d) { this.ora = null; if (d) d.trick = null; this.carta.classList.remove('su'); this.targhetta.classList.remove('su', 'ok') }
+  togli(d) { this.ora = null; this.combo?.via(); if (d) d.trick = null; this.carta.classList.remove('su'); this.targhetta.classList.remove('su', 'ok') }
 
   /** La carta del trick che sta per venire; con le levette dice dove spingerle. */
   mostra(t, leva = false) {
@@ -92,7 +92,8 @@ const dolce = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 
 /** La posa dello sciatore durante un trick: si vedono le tue braccia vere, e quando riesce la figura si fa piena.
  *  Poco prima di toccare la neve la figura si chiude e le gambe tornano sotto, pronte ad assorbire. */
 export function posaTrick(p, tua, T) {
-  if (!T || T.fase === 'annuncio' || (T.libera && !T.fatto)) return p
+  if (!T || T.fase === 'annuncio') return p
+  if (T.libera) return posaLibera(p, tua, T)
   T.durata = T.giu ? T.durata : Math.max(T.durata ?? 0, T.aria + (p.tocca ?? 0.5))
   const chiude = p.tocca === undefined ? 1 : dolce(p.tocca / 0.26)
   const k = T.fatto ? dolce((T.aria - (T.presaT ?? 0.02)) / (T.libera ? 0.16 : 0.24)) * (T.giu ? Math.max(0, 1 - T.giu / 0.2) : 1) * chiude : 0, V = { ...T.t.posa, ...T.t.volo }
@@ -107,6 +108,22 @@ export function posaTrick(p, tua, T) {
     if (T.t.gira) { const f = n.endsWith('S') ? -1 : 1, chiuso = n.startsWith('sopra') ? [f * 0.35, -0.8, 0.5] : [-f * 0.75, 0.35, 0.55], c = Math.sin(Math.PI * Math.min(1, giro * 1.15)) ** 0.7; mira = mira.map((q, i) => q + (chiuso[i] - q) * c) }
     const w = v.map((q, i) => q + (mira[i] - q) * k), l = Math.hypot(...w) || 1; return [n, w.map((q) => q / l)] }))
   if (T.t.gira) { out.testaG = (out.testaG ?? 0) - 48 * Math.sin(Math.PI * giro) * k; out.giroSpalle = (out.giroSpalle ?? 0) - (26 * Math.sin(Math.PI * Math.min(1, giro * 1.6)) * (giro < 0.625 ? 1 : 0)) * k } // la testa gira per prima e cerca l'atterraggio
+  return out
+}
+
+/** Con le levette: la figura di adesso sfuma da quella di prima, e ogni tasto sbagliato ti sbilancia. */
+function posaLibera(p, tua, T) {
+  let out = p; for (const F of T.figure ?? []) if (F.k > 0.01) out = figura(out, tua, F.t, dolce(F.k) * (p.tocca === undefined ? 1 : dolce(p.tocca / 0.26)))
+  const w = Math.min(1, T.sbanda ?? 0); if (w < 0.02) return out
+  const a = T.aria * 13, B = out.braccia ?? tua.braccia; out = { ...out, rollio: (out.rollio ?? 0) + (T.latoS ?? 1) * 26 * w + 7 * w * Math.sin(a * 0.7), beccheggio: (out.beccheggio ?? 0) - 12 * w, piega: (out.piega ?? 45) * (1 - 0.35 * w), bustoAvanti: (out.bustoAvanti ?? 30) * (1 - 0.6 * w), testaS: (out.testaS ?? 0) - 14 * w }
+  if (B) out.braccia = Object.fromEntries(Object.entries(B).map(([n, v]) => { const f = n.endsWith('S') ? -1 : 1, s = a + (f > 0 ? 1.4 : 0), m = n.startsWith('sopra') ? [f * 0.85, 0.55 * Math.sin(s), 0.55 * Math.cos(s)] : [f * 0.7, 0.35 + 0.5 * Math.sin(s - 0.7), 0.5 * Math.cos(s - 0.7)], q = v.map((x, i) => x + (m[i] - x) * w), l = Math.hypot(...q) || 1; return [n, q.map((x) => x / l)] })) // mulina le braccia per restare dritto
+  return out
+}
+function figura(p, tua, t, k) {
+  const V = { ...t.posa, ...t.volo }, out = { ...p, braccia: { ...(p.braccia ?? tua.braccia) } }
+  for (const q of ['piega', 'bustoAvanti', 'base', 'apre', 'raccolta', 'rollio', 'beccheggio', 'giroSpalle', 'testaS']) if (V[q] !== undefined) { const da = out[q] ?? (q === 'base' ? 1 : 0); out[q] = da + (V[q] - da) * k }
+  if (V.presa) out.presa = [p.presa?.[0] ?? 0, Math.max(p.presa?.[1] ?? 0, dolce((k - 0.25) / 0.75))]
+  if (V.braccia) for (const n in out.braccia) { const m = V.presa && n.endsWith('S') && V.alta ? V.alta : V.braccia[n]; if (!m) continue; const w = out.braccia[n].map((q, i) => q + (m[i] - q) * k), l = Math.hypot(...w) || 1; out.braccia[n] = w.map((q) => q / l) }
   return out
 }
 
