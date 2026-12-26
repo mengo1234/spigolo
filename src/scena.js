@@ -213,6 +213,7 @@ export class Scena {
       this.libera?.applica(this.c, S.quadro === 'sedile' ? null : this.tu.gruppo.position.clone().setY(this.tu.gruppo.position.y + 0.8), (a, b) => M.altezza(a, b))
       return
     }
+    if (this.giro.mezzo) { this.giro.mezzo.scena(this, dt, posaIdeale); return } // alla guida: src/guidare.js
     if (this.saliva) lascia(M.impianti, this.tu, this); this.saliva = false; this.tu.chi = d; this.tu.gruppo.rotation.order = 'XYZ'
     const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.y ?? suolo
     const p = raccorda(this, S, { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0, spazza: d.spazza ?? 0 }, dt); equilibra(this, d, p, posa, dt) // src/vita.js

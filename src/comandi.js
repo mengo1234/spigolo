@@ -168,6 +168,7 @@ export class Comandi {
     const [x, y] = levetta(lx, ly, morta, morta ? 0.45 : 0), [vx, vy] = levetta(cx, cy, 0.14, 0.6); this.L.x = x; this.L.y = y; this.C.x = vx; this.C.y = vy; this.grezza = [lx, ly]
     this.premuti.clear(); this.lasciati.clear(); for (const k of ora) if (!this.prima.has(k)) this.premuti.add(k); for (const k of this.prima) if (!ora.has(k)) this.lasciati.add(k)
     if (st !== 'gioca' || !this.acceso) { this.sguardo[0] = this.sguardo[1] = 0; this.carica = 0; if (this.mira) this.mandaMira(false); this.menuPad(dt, p); return }
+    this.alVolante?.(this.L, ora, this.premuti, this.lasciati) // vicino a un mezzo o alla guida: src/guidare.js
     // ── le prese: tasto dei trick, e la direzione dal tasto stesso, dalla levetta destra o da quella sinistra
     const tr = ora.has('trick'), destra = tr && Math.hypot(cx, cy) > 0.4; this.sinistraPresa = tr && !destra && !this.presaDito
     this.T.giu = tr; [this.T.x, this.T.y] = this.presaDito ?? (destra ? [cx, cy] : tr ? [lx, ly] : [0, 0])
@@ -187,7 +188,7 @@ export class Comandi {
   /** La misura di questo istante; intanto carica e fa partire il salto. */
   leggi(d, dt) {
     const su = this.giu.has('salto'), salita = !d
-    if (d?.scena) { this.carica = 0; for (const [k, giu] of [[this.premuti, true], [this.lasciati, false]]) if (k.has('salto')) vivo.manda('comando', { che: 'si', giu, dx: 0, dy: 0, da: 'leva' }) } else if (!salita) { // al banco e nel finale non si salta: si dice di sì
+    if (d?.mezzo) this.carica = 0; else if (d?.scena) { this.carica = 0; for (const [k, giu] of [[this.premuti, true], [this.lasciati, false]]) if (k.has('salto')) vivo.manda('comando', { che: 'si', giu, dx: 0, dy: 0, da: 'leva' }) } else if (!salita) { // al banco e nel finale non si salta: si dice di sì
       const rema = this.piano(d); if (rema !== this.remava && !this.carica) { this.remava = rema; this.bottoni.salto?.querySelector('use')?.setAttribute('href', rema ? '#i-racchette' : '#i-salto'); if (this.bottoni.salto) this.bottoni.salto.ariaLabel = rema ? 'Spingi coi bastoncini' : 'Salta' }
       if (this.remava && !this.carica) { if (this.premuti.has('salto') || su) d.racchette?.batti() } // piano e in piano lo stesso tasto racchetta: un colpo a ogni tocco, o di fila se lo tieni
       else if (su && !d.aria && !d.caduta) { this.preme = this.carica ? this.preme + dt : dt; this.carica = Math.min(1, (this.carica || 0) + dt * 2.1) } // si schiaccia finché tieni, si salta quando molli
@@ -196,7 +197,7 @@ export class Comandi {
       const l = Math.abs(d.spigolo) > 16 && d.v > 4 && !d.aria && !d.caduta ? Math.sign(d.spigolo) : 0 // le curve contano anche con le levette
       if (l) { if (this.lato && l !== this.lato && this.latoT > 0.45) { this.che('curva', this.sporco / this.latoT < 0.35); this.latoT = this.sporco = 0 } else if (l !== this.lato) this.latoT = this.sporco = 0; this.lato = l; this.latoT = (this.latoT ?? 0) + dt; this.sporco = (this.sporco ?? 0) + dt * (d.sbando ?? 0) }
     }
-    const L = this.sinistraPresa && d?.aria ? { x: 0, y: 0 } : this.L
+    const L = d?.mezzo || (this.sinistraPresa && d?.aria) ? { x: 0, y: 0 } : this.L
     const m = this.scioltezza.passo(misura(this.scioltezza.leva(L, d, dt), d, { t: performance.now(), carica: this.carica, trick: this.T, usa: this.premuti.has('usa') }), L, d, dt); m.guarda = this.guardato; this.camera.passo(dt, d ? d.v : 2, this.mira); return m
   }
   /** Sci ai piedi, quasi fermi o piano sul piatto: il tasto del salto diventa la racchettata. */

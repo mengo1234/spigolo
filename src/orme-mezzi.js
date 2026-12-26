@@ -69,6 +69,12 @@ class Orme {
     for (const a of Object.values(g.attributes)) { const l = 2 * C * a.itemSize; a.addUpdateRange(slot * l, l); a.needsUpdate = true } g.setDrawRange(0, Math.min(this.k, this.n) * (C - 1) * 6)
     if (d >= PASSO || Math.abs(dx * u.dz - dz * u.dx) > 0.06) { u.x = x; u.z = z; u.dx = dx; u.dz = dz; u.s += d; u.forza = forza; u.slot = this.k++ }
   }
+  /** La neve si è mossa dopo il passaggio (neve-mossa.js): le impronte in quei quadretti seguono la quota nuova. */
+  rialza() {
+    const N = this.mondo.mossa, R = N?.cambiati; if (!R?.size) return; const u = this.viva.geometry, P = u.attributes.position, a = P.array, n = Math.min(this.k, this.n); let tocchi = 0
+    for (let s = 0; s < n; s++) { const o = s * 2 * C * 3; if (!R.has(N.dove(a[o + 3 * (C >> 1)], a[o + 3 * (C >> 1) + 2]))) continue; for (let i = 0; i < 2 * C; i++) a[o + i * 3 + 1] = this.suolo(a[o + i * 3], a[o + i * 3 + 2]) + 0.014; P.addUpdateRange(o, 2 * C * 3); tocchi++ }
+    if (tocchi) P.needsUpdate = true; R.clear()
+  }
   /** Una traccia ferma, di chi è passato prima: punti [x, z] dal più vecchio al più nuovo. */
   fissa(tipo, punti, { sfuma = 10, forza = 1 } = {}) {
     const n = punti.length; if (n < 3) return null; const o = this.nastro(n - 1), g = o.geometry, seme = (punti[0][0] * 1.7 + punti[0][1]) % 60; sfuma = Math.min(sfuma, n * 0.7); let s = 0

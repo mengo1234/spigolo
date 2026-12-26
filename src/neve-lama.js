@@ -1,0 +1,46 @@
+// La neve sulla lama del gatto, quella che si vede davvero: spingendo sale lungo l'acciaio, si arriccia in cima e ricade davanti a blocchi; alzata resta
+// un carico a gobbe che trabocca dagli orli, e scende man mano che si rovescia. Una maglia sola che cambia forma, più i blocchi (un disegno solo).
+import * as THREE from 'three'
+import { perLivello } from './qualita.js'
+import { limita } from './corpo.js'
+import { LAMA } from './gatti.js'
+import { materiaNeve } from './palle-neve.js'
+import { pezzo } from './zolle.js'
+
+export const NEVE_LAMA = { fianchi: 48, alto: 14, blocchi: 64 }
+perLivello(NEVE_LAMA, { leggera: { fianchi: 24, alto: 9, blocchi: 26 }, media: { fianchi: 36, alto: 12, blocchi: 44 }, ultra: { fianchi: 64, alto: 18, blocchi: 90 } })
+const PIEGA = 1.5, ALA = 0.42, LARGA = PIEGA + (LAMA.mezza - PIEGA) / Math.cos(ALA)
+/** Il profilo della lama (gatti.js): v da 0, il coltello, a 1, la cima. Coordinate del modello. */
+const lama = (x, v, out) => { const a = (v - 0.36) * 1.5, k = Math.max(0, Math.abs(x) - PIEGA); out[0] = Math.sign(x) * (Math.min(Math.abs(x), PIEGA) + k * Math.cos(ALA)); out[1] = Math.sin(a) * 0.78 + 0.42; out[2] = LAMA.z - Math.cos(a) * 0.44 + 0.34 + k * Math.sin(ALA); return out }
+const h2 = (i, j) => { const n = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return n - Math.floor(n) }
+const rum = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b), p = h2(i, j), q = h2(i, j + 1); return (p + (h2(i + 1, j) - p) * u) * (1 - v) + (q + (h2(i + 1, j + 1) - q) * u) * v }
+const P = [0, 0, 0], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), A = new THREE.Vector3(), S = new THREE.Vector3(); let blocco = null
+
+export class NeveLama {
+  constructor(pala) {
+    const U = this.U = NEVE_LAMA.fianchi, W = this.W = NEVE_LAMA.alto, g = new THREE.BufferGeometry(), I = []; this.pos = new THREE.BufferAttribute(new Float32Array((U + 1) * (W + 1) * 3), 3).setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', this.pos)
+    for (let j = 0; j < W; j++) for (let i = 0; i < U; i++) { const a = j * (U + 1) + i; I.push(a, a + 1, a + U + 1, a + 1, a + U + 2, a + U + 1) } g.setIndex(I); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, LAMA.z + 0.5), 3.6)
+    this.m = new THREE.Mesh(g, materiaNeve()); this.b = new THREE.InstancedMesh(blocco ??= pezzo(4, 2, 9), materiaNeve(), NEVE_LAMA.blocchi); this.b.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.b.frustumCulled = false
+    this.g = new THREE.Group(); this.g.position.set(-LAMA.perno[0], -LAMA.perno[1], -LAMA.perno[2]); for (const o of [this.m, this.b]) { o.castShadow = o.receiveShadow = true; o.userData.senzaPiede = o.userData.condivisa = true; this.g.add(o) } pala.add(this.g); this.g.visible = false
+    this.q = Array.from({ length: NEVE_LAMA.blocchi }, (_, i) => ({ x: (h2(i, 3) * 2 - 1) * LARGA * 0.95, u: h2(i, 7), r: 0.035 + 0.12 * h2(i, 11) ** 2.4, g: h2(i, 13) * 6.3, s: 0.7 + 0.6 * h2(i, 17) })); this.pieno = this.corre = this.scorre = 0; this.prima = NaN
+  }
+  /** Quanto sporge la neve dalla lama in (x, v), in metri. */
+  gonfia(x, v) {
+    const k = Math.abs(x) / LARGA, lato = 1 - k ** (this.corre > 0.5 ? 6 : 3.2), D = this.pieno; if (lato <= 0) return 0
+    const riccio = this.corre, forma = Math.sin(Math.PI * Math.min(1, v * 0.93 + 0.035)) ** 0.62 * (1 - riccio * 0.25) + riccio * 0.42 * Math.exp(-(((v - 0.8) / 0.17) ** 2)) // spingendo, in cima si arriccia in avanti
+    const s = this.scorre, grosso = rum(x * 1.25 + 7, v * 2.1 - s * 1.6 + 3), fine = rum(x * 4.3 + 21, v * 6.2 - s * 4.8); return Math.max(0, D * forma * lato * (0.66 + 0.62 * grosso) + (fine - 0.5) * 0.13 * Math.min(1, D * 3) * lato)
+  }
+  /** pala: m³ portati; davanti: m³ che si stanno spingendo; v: velocità; versa: 0 … 1, quanto si sta rovesciando. */
+  mostra(pala, davanti, v, versa, dt) {
+    const spinge = pala < 0.05 && davanti > 0.15, vuole = spinge ? limita(0.16 + davanti * 0.055, 0, 0.66) : limita(pala / 3.35, 0, 1), k = 1 - Math.exp(-dt * (spinge ? 5 : 9)); this.pieno += (vuole - this.pieno) * k; this.corre += ((spinge ? 1 : 0) - this.corre) * k
+    if (this.pieno < 0.025) { this.g.visible = false; return } this.g.visible = true; const avanza = spinge ? Math.max(0, v) * 0.42 * dt : versa * 0.9 * dt; this.scorre += spinge ? avanza : -avanza
+    const segno = Math.round(this.pieno * 200) + Math.round(this.scorre * 60) * 1000 + Math.round(this.corre * 20) * 1e8; if (segno === this.prima) return; this.prima = segno
+    const U = this.U, W = this.W, F = this.pos.array, colma = this.pieno * 0.2 * (1 - this.corre * 0.4); let n = 0
+    for (let j = 0; j <= W; j++) { const t = j / W; for (let i = 0; i <= U; i++) { const x = (i / U * 2 - 1) * LARGA, d = this.gonfia(x, t), orlo = j === W ? 0 : 1; lama(x, t, P); F[n++] = P[0]; F[n++] = P[1] + colma * t * t * (0.55 + 0.9 * rum(x * 1.7, 5 + this.scorre)) * (1 - (Math.abs(x) / LARGA) ** 4) - versa * 0.22 * d * (1 - t); F[n++] = P[2] + 0.012 + d * (orlo || 0.15) } }
+    this.pos.needsUpdate = true; this.m.geometry.computeVertexNormals()
+    n = 0; for (const q of this.q) { // spingendo i blocchi salgono con la neve e ricadono dal riccio; portati, stanno appoggiati sul carico
+      if (q.r > 0.05 + this.pieno * 0.17 && q.r > 0.06) continue; let u = q.u + this.scorre * (spinge ? 0.75 : 0.5) * q.s; u -= Math.floor(u); const vv = 0.1 + 0.86 * u, d = this.gonfia(q.x, vv); if (d < 0.03) continue; lama(q.x, vv, P)
+      const cade = this.corre > 0.5 && u > 0.82 ? (u - 0.82) / 0.18 : 0; A.set(P[0], P[1] + colma * vv * vv * 0.9 - cade * cade * 0.75, P[2] + d + q.r * 0.25 + cade * 0.32); Q.setFromEuler(E.set(q.g + u * 7, q.g * 2, u * 3 + q.g)); const r = q.r * Math.min(1, u * 9, (1 - u) * 9 + (this.corre > 0.5 ? 0.35 : 0)); this.b.setMatrixAt(n++, M.compose(A, Q, S.set(r, r, r))) }
+    this.b.count = n; this.b.instanceMatrix.needsUpdate = true
+  }
+}

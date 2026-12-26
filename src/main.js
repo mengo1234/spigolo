@@ -308,7 +308,7 @@ async function partenza() {
   if (R) {
     S.R = R; S.giro = R.giro; S.d = R.giro.d; S.km = 0; S.risalite = 0; S.ogni = 0; S.maestro = new Maestro({ ...comune, leggero: true, ...(S.fianco && { difetti: DIFETTI_TAVOLA, punto: null }) }); S.d.eventi.length = 0; S.d.max = 0
     R.giro.parti(partenzaDi(R.mondo))
-    equipaggia(); levette(!!S.leva); if (S.qui) R.giro.vai(...S.qui)
+    { const Z = R.mondo.mezzi; if (Z) { comandi.alVolante = (...a) => Z.tasti(...a); azioni.segno = (k) => comandi.segno(k); azioni.io = io; if (!Z.io) Z.rimetti(io) } } equipaggia(); levette(!!S.leva); if (S.qui) R.giro.vai(...S.qui)
     scena.libero(R.mondo, R.giro); document.body.classList.add('libero')
     R.extra.gare.livello = io.livello; R.extra.guida.spento = S.demo; R.extra.guida.chiave = null; R.extra.guida.corsa = null; S.meta = 0; if (!S.demo && !io.pratico) S.passi = new PrimiPassi(S.leva ? passiLeva(io.attrezzo === 'tavola', (k) => comandi.segno(k)) : io.attrezzo === 'tavola' ? PASSI_TAVOLA : undefined)
     R.extra.gare.lascia(); R.extra.gare.tregua = S.passi ? 60 : 6; S.gente = R.extra.gente; S.d.cade = !S.demo; S.d.caduta = null
@@ -529,7 +529,7 @@ function ciclo(t) {
       if (!S) return
       salti(dt); atterraggio(); if (S.giro) festeggia()
       if ((S.d.rischio ?? 0) > 0.45 && S.tempo > S.instabile) { S.instabile = S.tempo + 3; avviso('Attento!', 'occhio', 1100); suono.correggi() }
-      const fermo = !!S.giro?.salita; if (fermo && S.giro.salita.tocca) { suono.rulliera(S.giro.salita.tocca); S.giro.salita.tocca = 0 } suono.scia(fermo ? 0 : S.d.v, S.d.aria || fermo ? 0 : S.d.spigolo, S.d.aria || fermo ? 0 : S.d.sbando, fermo ? null : S.d); eventi(); if (S.lezione.tipo !== 'gara' && !S.giro) chiama()
+      const fermo = !!(S.giro?.salita || S.giro?.mezzo); if (S.giro?.salita?.tocca) { suono.rulliera(S.giro.salita.tocca); S.giro.salita.tocca = 0 } suono.scia(fermo ? 0 : S.d.v, S.d.aria || fermo ? 0 : S.d.spigolo, S.d.aria || fermo ? 0 : S.d.sbando, fermo ? null : S.d); eventi(); if (S.lezione.tipo !== 'gara' && !S.giro) chiama()
       scrivi('pendenza', Math.round(S.d.gradi))
       if (S.fluida) metti('piega', Math.round((S.fluida.piegaS + S.fluida.piegaD) / 2), (g) => { $('piegaN').textContent = g; $('piegaI').style.transform = `scaleY(${limita(g, 0, 100) / 100})`; $('piegaBox').classList.toggle('uovo', g > 82) })
       if (S.lezione.tipo === 'gara') { gioca(); if (S.fase !== 'scia') return }
@@ -554,7 +554,7 @@ function accompagna(dt) {
   if (G.attiva) ombra?.passo(G.attiva.t, d)
   if (S.ancora && (S.ancora.t -= dt) <= 0) S.ancora = null
   if (S.demo) return
-  const via = X.guida.perso(dt, d, { margine: d.dove?.margine ?? 0, frena: frenando(d), occupato: !!(G.attiva || G.griglia || X.giochi.percorsi.attiva || X.azione?.occupato || S.passi || S.fermati) })
+  const via = X.guida.perso(dt, d, { margine: d.dove?.margine ?? 0, frena: frenando(d), occupato: !!(G.attiva || G.griglia || X.giochi.percorsi.attiva || X.azione?.occupato || S.giro.mezzo || S.passi || S.fermati) })
   if (via) { S.giro.vai(...via); d.immune = 2; scena.salta = true; scena.trAp.azzera(); scena.ap.prepara(d.x, d.z); avviso('Ti riporto in pista', 'info', 1800); voce.di('Ti riporto in pista') }
 }
 /** In seggiovia si guarda a che punto sei. */

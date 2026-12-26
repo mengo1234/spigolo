@@ -110,17 +110,18 @@ export class Giro {
   /** Dove si comincia scegliendo un impianto dalla cartina: alla fine della sua via d'uscita, già sulla pista. */
   uscita(imp) { const V = uscita(imp), { x, z, rot } = V.a(V.L); return [x, z, rot] }
 
-  sali(imp) { this.stacco = null; this.salita = imbarca(imp); return 'sali' }
+  sali(imp) { this.mezzo?.molla(); this.stacco = null; this.salita = imbarca(imp); return 'sali' }
 
   /** Via gli sci (1) o di nuovo ai piedi (-1), poi `fine`: src/stacco.js. */
   staccati(verso, fine) { if (this.stacco || this.d.caduta || this.d.aria) return false; this.d.trick = null; this.d.uovo = 0; this.stacco = new Stacco(verso, fine); return true }
 
-  parti(imp) { this.salita = this.stacco = null; this.d.metti(...this.uscita(imp)); this.riposo = 2; this.arrivato = imp }
+  parti(imp) { this.mezzo?.molla(); this.salita = this.stacco = null; this.d.metti(...this.uscita(imp)); this.riposo = 2; this.arrivato = imp }
 
   /** Dalla cartina: dritto a un punto, per esempio la partenza di una gara. */
-  vai(x, z, rotta) { this.salita = this.stacco = null; this.d.metti(x, z, rotta); this.d.caduta = null; this.riposo = 2 }
+  vai(x, z, rotta) { this.mezzo?.molla(); this.salita = this.stacco = null; this.d.metti(x, z, rotta); this.d.caduta = null; this.riposo = 2 }
 
   passo(m, dt) {
+    if (this.mezzo) { this.mezzo.passo(dt, m); return null } // alla guida: src/guidare.js
     const S = this.salita
     if (S) {
       if (avanza(S, dt, this.d, this.M)) { this.salita = null; this.d.via = S.via; S.via.qui = 0; this.riposo = 2; this.arrivato = S.imp; return 'cima' } // src/salita.js: ci porta già in movimento sulla neve

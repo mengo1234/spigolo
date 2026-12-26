@@ -21,12 +21,12 @@ export function arredaPista({ mondo, altezza: h, libero }) {
   /** piedi: ostacoli [di fianco, in avanti, raggio] nelle coordinate dell'oggetto. Le cose basse si stendono sul pendio, i pali stanno dritti. */
   const metti = (tipo, x, z, giro, piedi, { steso = true, giu = 0.02 } = {}) => {
     const [gx, gz] = pend(x, z), g = Math.hypot(gx, gz), es = serie[tipo].metti({ x, z, y: h(x, z) - giu, giro, ...(steso ? { storto: Math.atan(g), verso: Math.atan2(gx, -gz) } : { gx, gz }) })
-    const c = Math.cos(giro), s = Math.sin(giro); es.ost = piedi.map(([a, b, r]) => Object.assign(S.ostacolo(x + a * c + b * s, z - a * s + b * c, r), { e: es })); const q = { tipo, x, z, giro, da: [Math.sin(giro + 0.5), Math.cos(giro + 0.5)] }; tutti.push(q); (posti[tipo] ??= []).push(q); return q
+    const c = Math.cos(giro), s = Math.sin(giro); es.ost = piedi.map(([a, b, r]) => Object.assign(S.ostacolo(x + a * c + b * s, z - a * s + b * c, r), { e: es })); const q = { tipo, x, z, giro, es, da: [Math.sin(giro + 0.5), Math.cos(giro + 0.5)] }; tutti.push(q); (posti[tipo] ??= []).push(q); return q
   }
   const cerca = (cx, cz, r0, r1, a0, opz) => { for (let r = r0; r <= r1; r += 2.5) for (let k = 0; k < 14; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.42, x = cx + Math.sin(a) * r, z = cz + Math.cos(a) * r; if (buono(x, z, opz)) return { x, z, a } } return null }
 
   /** Una motoslitta parcheggiata, con la traccia di quando è arrivata. */
-  const moto = (tipo, m, g) => { metti(tipo, m.x, m.z, g, [[0, 0.75, 0.75], [0, -0.75, 0.75]]); orme(mondo).arrivo(tipo.startsWith('montagna') ? 1 : 0, m.x, m.z, Math.sin(g), Math.cos(g), { dietro: 0.3, lungo: 70, curva: 0.05 * Math.sin(m.x), buono: (x, z, s) => (s < 5 || !mondo.urto(x, z)) && mondo.coperto(x, z) < 0.2 && !lago(x, z) && !sulTorrente(mondo, x, z, 1) }) }, MOTO = ['sportiva0', 'montagna0', 'montagna1', 'sportiva1']; let nMoto = 0
+  const moto = (tipo, m, g) => { const es = metti(tipo, m.x, m.z, g, [[0, 0.75, 0.75], [0, -0.75, 0.75]]).es; (mondo.parcheggio ??= []).push({ nome: tipo, x: m.x, z: m.z, giro: g, e: es, spegni: () => { es.acceso = false; for (const o of es.ost) o.r = 0; S.ultimo = null; mondo.urti?.rifai(es.s) } }) /* da qui in poi è di guidare.js */; orme(mondo).arrivo(tipo.startsWith('montagna') ? 1 : 0, m.x, m.z, Math.sin(g), Math.cos(g), { dietro: 0.3, lungo: 70, curva: 0.05 * Math.sin(m.x), buono: (x, z, s) => (s < 5 || !mondo.urto(x, z)) && mondo.coperto(x, z) < 0.2 && !lago(x, z) && !sulTorrente(mondo, x, z, 1) }) }, MOTO = ['sportiva0', 'montagna0', 'montagna1', 'sportiva1']; let nMoto = 0
 
   // ai rifugi: sci in rastrelliera, il cestino accanto, gli slittini in fila e una panchina
   for (const [i, c] of mondo.case.entries()) {

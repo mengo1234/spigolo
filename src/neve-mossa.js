@@ -42,6 +42,7 @@ export class NeveMossa {
     if (via) this.elimina(via); return !!via
   }
   elimina(q) { this.T.delete(q.k); this.liberi.push(q.posto); this.sporchi.delete(q); this.vivi.delete(q); this.K = NaN; (this.spenti ??= []).push(q.posto); this.attorno(q) }
+  dove(x, z) { return chiave(Math.floor(x / LATO), Math.floor(z / LATO)) }
   attorno(q) { for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const o = this.T.get(chiave(q.a + a, q.b + b)); if (o) this.sporchi.add(o) } }
   /** Aggiunge d metri a un punto della griglia, dentro i limiti; rende quanti ne ha messi davvero. */
   metti(i, j, d, dura) {
@@ -49,14 +50,14 @@ export class NeveMossa {
     // chi sta sul bordo si disegna (e si sfuma) anche nel quadretto accanto: senza, resterebbe una parete aperta
     if ((u < 2 && !this.quadretto(a - 1, b)) || (v < 2 && !this.quadretto(a, b - 1)) || (u < 2 && v < 2 && !this.quadretto(a - 1, b - 1)) || (u > N - 3 && !this.quadretto(a + 1, b)) || (v > N - 3 && !this.quadretto(a, b + 1)) || (u > N - 3 && v > N - 3 && !this.quadretto(a + 1, b + 1)) || (u < 2 && v > N - 3 && !this.quadretto(a - 1, b + 1)) || (u > N - 3 && v < 2 && !this.quadretto(a + 1, b - 1))) return 0
     const k = v * N + u, c = q.d[k], n = Math.min(REGOLE.alto, Math.max(REGOLE.fondo, c + d)); if (n === c) return 0
-    q.d[k] = n; q.t = this.t; if (dura !== undefined) q.dura[k] = dura; this.vivi.add(q)
+    q.d[k] = n; q.t = this.t; if (dura !== undefined) q.dura[k] = dura; if (!this.dentro) q.liscia = 4; this.vivi.add(q)
     if (u < 2 || v < 2 || u > N - 3 || v > N - 3) this.attorno(q); else this.sporchi.add(q)
     return n - c
   }
   /** Versa m³ di neve in un mucchio tondo di raggio r. Rende quanti ce ne sono stati. */
-  versa(x, z, m3, r = 1) {
+  versa(x, z, m3, r = 1, colmo = 1) {
     r = Math.max(r, CELLA); const i0 = Math.ceil((x - r) / CELLA), i1 = Math.floor((x + r) / CELLA), j0 = Math.ceil((z - r) / CELLA), j1 = Math.floor((z + r) / CELLA); let p = 0, fatto = 0
-    const w = (i, j) => { const e = 1 - ((i * CELLA - x) ** 2 + (j * CELLA - z) ** 2) / (r * r); return e > 0 ? e * e : 0 }
+    const w = (i, j) => { const e = 1 - ((i * CELLA - x) ** 2 + (j * CELLA - z) ** 2) / (r * r); if (e <= 0) return 0; const c = this.nodo(i, j) - colmo; return e * e / (c > 0 ? 1 + 30 * c * c : 1) } // dov'è già alto ne resta poca: scivola sui lati
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) p += w(i, j); if (!p) return 0
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const e = w(i, j); if (e) fatto += this.metti(i, j, m3 / AREA * e / p, 0) }
     return fatto * AREA
@@ -74,6 +75,8 @@ export class NeveMossa {
     }
     return preso
   }
+  /** Metri cubi in più dentro un rettangolo davanti a (x, z): quello che la lama ha davanti. */
+  davanti(x, z, dx, dz, largo, lungo) { const R = Math.hypot(largo / 2, lungo); let s = 0; for (let j = Math.ceil((z - R) / CELLA); j <= (z + R) / CELLA; j++) for (let i = Math.ceil((x - R) / CELLA); i <= (x + R) / CELLA; i++) { const ex = i * CELLA - x, ez = j * CELLA - z, av = ex * dx + ez * dz; if (av < 0 || av > lungo || Math.abs(ex * dz - ez * dx) > largo / 2) continue; s += Math.max(0, this.nodo(i, j)) } return s * AREA }
   quotaBase(i, j) { const a = Math.floor(i / N), b = Math.floor(j / N), q = this.prendi(a, b); return q ? q.h[(j - b * N) * N + i - a * N] : this.base(i * CELLA, j * CELLA) }
   /** I cingoli e la fresa: la neve spostata si pressa e si pareggia un poco (la quantità resta la stessa). k: 0 … 1. */
   pressa(x, z, r, k = 0.3) {
@@ -85,14 +88,15 @@ export class NeveMossa {
   // ───────── Il tempo
   /** La neve troppo ripida frana: passa dal punto alto a quello basso, senza perderne. Il terreno vero non si muove, se non attorno a uno scavo. */
   frana(q) {
+    const liscia = q.liscia > 0 ? 0.03 : 0; if (liscia) { q.liscia--; this.vivi.add(q) } this.dentro = true // appena smossa si assesta: gli spigoli della griglia si sciolgono in pochi giri
     let mosso = 0; const X = q.a * N, Z = q.b * N
     for (let v = 0; v < N; v++) for (let u = 0; u < N; u++) for (let lato = 0; lato < 2; lato++) {
       const i = X + u, j = Z + v, I = lato ? i : i + 1, J = lato ? j + 1 : j, c = this.nodo(i, j), d = this.nodo(I, J); if (!c && !d) continue
-      const dif = this.quotaBase(i, j) + c - this.quotaBase(I, J) - d, giu = dif > 0, k = v * N + u, regge = (q.dura[k] ? REGOLE.pressata : REGOLE.regge) * CELLA, troppo = Math.abs(dif) - regge; if (troppo < 0.01) continue
+      const dif = this.quotaBase(i, j) + c - this.quotaBase(I, J) - d, giu = dif > 0, k = v * N + u, regge = (q.dura[k] ? REGOLE.pressata : REGOLE.regge) * CELLA, troppo = Math.abs(dif) - regge; if (troppo < 0.01) { if (liscia && Math.abs(c - d) > 0.02) { const s = (c - d) * liscia, m = this.metti(I, J, s); if (m) this.metti(i, j, -m) } continue }
       const alto = giu ? c : d, basso = giu ? d : c, s = Math.min(troppo * 0.3, basso < 0 ? Math.max(alto, -basso * 0.5) : alto); if (s < 0.004) continue
       const m = giu ? this.metti(I, J, s) : this.metti(i, j, s); if (m > 0) { giu ? this.metti(i, j, -m) : this.metti(I, J, -m); mosso += m }
     }
-    return mosso
+    this.dentro = false; return mosso
   }
   /** x, z: chi gioca. `tempo`: millisecondi che si possono spendere. */
   passo(dt, x, z, tempo = 1.2) {
@@ -115,6 +119,7 @@ export class NeveMossa {
     const I = new Uint32Array(n * N * N * 6); let q = 0; for (let t = 0; t < n; t++) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = t * V * V + j * V + i; I.set([a, a + V, a + 1, a + 1, a + V, a + V + 1], q); q += 6 }
     g.setIndex(new THREE.BufferAttribute(I, 1)); c.setIndex(g.index)
     this.m = new THREE.Mesh(g, materia); this.m.receiveShadow = this.m.castShadow = true; this.m.renderOrder = ORDINE
+    this.m.customDepthMaterial = new THREE.MeshDepthMaterial({ polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 8 }) // senza, il fianco in ombra si rigava da solo
     const cieco = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); cieco.userData.insieme = [0, 0]
     this.o = new THREE.Mesh(c, cieco); this.o.renderOrder = ORDINE + 1
     for (const m of [this.m, this.o]) { m.frustumCulled = false; m.visible = false; m.matrixAutoUpdate = false; m.userData.senzaPiede = true; g.setDrawRange(0, 0); c.setDrawRange(0, 0); scena.add(m) }
@@ -122,9 +127,9 @@ export class NeveMossa {
   disegna(fine = 1e18) {
     if (!this.m) { this.spenti = null; return }
     const P = this.P.array, W = this.Nn.array, D = this.D.array, K = this.C.array, Q = this.q_ ??= new Float32Array((V + 2) * (V + 2)), E = V + 2, H = this.h_ ??= new Float32Array(E * E); let toccati = 0
-    const manda = (p) => { for (const a of [this.P, this.Nn, this.D, this.C]) { if (!toccati) a.clearUpdateRanges(); a.addUpdateRange(p * V * V * 3, V * V * 3); a.needsUpdate = true } toccati++ }
+    const manda = (p) => { for (const a of [this.P, this.Nn, this.D, this.C]) { if (a.updateRanges.length > 60) { a.clearUpdateRanges(); a.addUpdateRange(0, a.array.length) } else if (a.updateRanges[0]?.count !== a.array.length) a.addUpdateRange(p * V * V * 3, V * V * 3); /* le svuota il disegno, quando le ha mandate: un giro saltato non perde niente */ a.needsUpdate = true } toccati++ }
     if (this.spenti) { for (const p of this.spenti) if (this.liberi.includes(p)) { P.fill(0, p * V * V * 3, (p + 1) * V * V * 3); K.fill(0, p * V * V * 3, (p + 1) * V * V * 3); manda(p) } this.spenti = null }
-    for (const q of this.sporchi) { if (toccati && performance.now() > fine) break; this.sporchi.delete(q)
+    for (const q of this.sporchi) { if (toccati && performance.now() > fine) break; this.sporchi.delete(q); (this.cambiati ??= new Set()).add(q.k)
       for (let j = 0; j < E; j++) for (let i = 0; i < E; i++) { const x = (q.a * N + i - 1) * CELLA, z = (q.b * N + j - 1) * CELLA; const c = this.quanto(x, z), I = q.a * N + i - 1, J = q.b * N + j - 1; H[j * E + i] = this.vista(x, z); Q[j * E + i] = c > 0.05 ? c + (caso(I, J) - 0.45) * Math.min(0.13, c * 0.3) * (1 - this.duro(I, J)) : c } // la neve appena versata è a blocchi, quella pressata è liscia
       for (let j = 0; j < V; j++) for (let i = 0; i < V; i++) {
         const e = (j + 1) * E + i + 1, k = (q.posto * V * V + j * V + i) * 3, d = Q[e]; let min = d, max = d; for (const o of [1, -1, E, -E, E + 1, E - 1, -E + 1, -E - 1]) { min = Math.min(min, Q[e + o]); max = Math.max(max, Q[e + o]) }
