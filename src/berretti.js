@@ -74,12 +74,12 @@ const SCHEMI = {
 }
 function schema(nome, C, seme = 1) {
   const D = new Uint8Array(PUNTI * FERRI * 4), T = [C.base, C.secondo, C.terzo].map((c) => new THREE.Color(c)), q = new THREE.Color()
-  for (let j = 0; j < FERRI; j++) for (let i = 0; i < PUNTI; i++) { q.copy(T[SCHEMI[nome](i, j)]); const m = nome === 'melange' ? 0.62 + 0.7 * caso(i * 1.3 + seme, j) : 0.94 + 0.1 * caso(i, j + seme); q.multiplyScalar(m); const s = q.convertLinearToSRGB(), k = (j * PUNTI + i) * 4; D[k] = Math.min(255, s.r * 255); D[k + 1] = Math.min(255, s.g * 255); D[k + 2] = Math.min(255, s.b * 255); D[k + 3] = 255 }
+  for (let j = 0; j < FERRI; j++) for (let i = 0; i < PUNTI; i++) { q.copy(T[SCHEMI[nome](i, j)]); const m = nome === 'melange' ? 0.62 + 0.7 * caso(i * 1.3 + seme, j) : .90 + .16 * caso(i, j + seme) + .055*caso(i>>2,(j>>2)+seme); q.multiplyScalar(m); const s = q.convertLinearToSRGB(), k = (j * PUNTI + i) * 4; D[k] = Math.min(255, s.r * 255); D[k + 1] = Math.min(255, s.g * 255); D[k + 2] = Math.min(255, s.b * 255); D[k + 3] = 255 }
   const t = new THREE.DataTexture(D, PUNTI, FERRI); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t
 }
 /** uv della maglia: x = punti / 8, y = −righe / 8 (negli stessi punti cade lo schema). */
 function lana(nome, C, seme) {
-  const T = trama(), dis = schema(nome, C, seme), m = new THREE.MeshPhysicalMaterial({ ...T, bumpScale: 9, roughness: 1, sheen: 0.22, sheenRoughness: 0.6, sheenColor: new THREE.Color(C.base).lerp(new THREE.Color('#ffffff'), 0.25), specularIntensity: 0.35, side: THREE.DoubleSide, vertexColors: true })
+  const T = trama(), dis = schema(nome, C, seme), m = new THREE.MeshPhysicalMaterial({ ...T, bumpScale: 5.3, roughness: 1, sheen: 0.36, sheenRoughness: 0.78, sheenColor: new THREE.Color(C.base).lerp(new THREE.Color('#ffffff'), 0.25), specularIntensity: 0.35, side: THREE.DoubleSide, vertexColors: true })
   m.userData.schema = dis
   m.onBeforeCompile = (s) => {
     s.uniforms.uSchema = { value: dis }
@@ -115,7 +115,8 @@ function berretto(G, T, C, d, seme) {
     // Le trecce scompaiono sotto il risvolto a coste. L'imboccatura è
     // inclinata verso la nuca e comprime la lana sotto la toppa.
     const sopra = imbocco && lungo(imbocco, a)
-    const lana = lento(a, v) + piega
+    const torsione = .0016*Math.sin(11*a+seme+v*6)*sfuma(.27,.58,v)*sfuma(.89,.64,v)
+    const lana = lento(a, v) + piega + torsione
     const schiacciata = T.risvolto ? Math.max(0, lana - .007) * sfuma(sopra - .045, sopra + .035, v) : 0
     const p = v === 0 ? suTesta(0, 0, lento(0, 0) + e) : suTesta(a, v * lungo(angoli, a), lana - schiacciata + e)
     // La cima del modello morbido ricade sulla nuca. La piega laterale cambia
@@ -237,7 +238,10 @@ function cappellino(G, T, C, d) {
   const su = (a, v, e = 0, s1 = angolo(a)) => {
     const s = v * s1, w = solco(a) * Math.sin(s) * .1
     const teso = sfuma(.35, 1, v) * sfuma(.6, 1.4, davanti(a))
-    const pieghe = .0018 * teso * Math.sin(9 * a + v * 3) * Math.sin((1 - v) * PI * 5)
+    // I due pannelli davanti mantengono la forma sotto il ricamo.
+    // Sul retro la tela si raccoglie tra gli occhielli e la fibbia.
+    const pieghe = teso * (.0025*Math.sin(9*a + v*3)*Math.sin((1-v)*PI*5)
+      + .0015*Math.sin(17*a - v*8)*sfuma(.55,.95,v)*sfuma(1,.92,v))
     return suTesta(a, s, cresce(a, v) + e + pieghe - .0011 * Math.exp(-((w / .0013) ** 2)) + .0007 * Math.exp(-(((w - .004) / .002) ** 2)))
   }
   const fuori = nu * (d ? 1 : 2), dentro = d === 2 ? fuori : fuori / 2
@@ -247,11 +251,11 @@ function cappellino(G, T, C, d) {
   for (const [e, lato] of [[0, true], [-.0018, false]]) {
     B.con(lato ? C.base : '#1c1e22', 'tessuto')
     B.griglia(lato ? fuori : dentro, lato || d === 2 ? nv : nv >> 1,
-      (u, v) => su(dove(u), v, e, colonne[Math.round(u * fuori)]), { giro: true, metri: [.6, .16], rovescia: !lato })
+      (u, v) => su(dove(u), v, e, colonne[Math.round(u * fuori)]), { giro: true, metri: [1.4, .38], rovescia: !lato })
   }
   if (d < 2) {
     B.con(C.base, 'tessuto')
-    B.griglia(fuori, 1, (u, v) => su(dove(u), 1, -.0018 * v, colonne[Math.round(u * fuori)]), { giro: true, metri: [.6, .002] })
+    B.griglia(fuori, 1, (u, v) => su(dove(u), 1, -.0018 * v, colonne[Math.round(u * fuori)]), { giro: true, metri: [1.4, .005] })
     const bordo = Array.from({ length: d ? 15 : 33 }, (_, i, p = d ? 14 : 32) => su(PI + (i / p - .5) * .96, 1, -.0004))
     B.tubo(bordo, .00165, 5)
     if (!d) {
@@ -296,9 +300,9 @@ function cappellino(G, T, C, d) {
   const larghezza = [48, 28, 14][d], lunghezza = [16, 9, 4][d]
   const rilievo = v => d ? 0 : .00035 * Math.cos(v * PI2 * 7) * sfuma(.08, .2, v) * sfuma(1, .93, v)
   B.con(C.visiera ?? C.base, 'tessuto')
-  B.griglia(larghezza, lunghezza, (u, v) => visiera(u, v, .0014 + rilievo(v)), { metri: [.2, .07] })
+  B.griglia(larghezza, lunghezza, (u, v) => visiera(u, v, .0014 + rilievo(v)), { metri: [.46, .16] })
   B.con(C.sotto ?? '#3a4a3c', 'tessuto')
-  B.griglia(larghezza, lunghezza, (u, v) => visiera(u, v, -.0014), { metri: [.2, .07], rovescia: true })
+  B.griglia(larghezza, lunghezza, (u, v) => visiera(u, v, -.0014), { metri: [.46, .16], rovescia: true })
   B.con(C.visiera ?? C.base, 'tessuto')
   const profilo = Array.from({ length: larghezza + 1 }, (_, i) => visiera(i / larghezza, 1))
   B.tubo(profilo, .0019, 6)
@@ -335,6 +339,9 @@ function cappuccio(G, T, C, d) {
     r += .0033 * Math.exp(-(((k - .039) / .025) ** 2))
       + .0022 * Math.sin(26 * th + k * 18) * sfuma(.105, 0, k) * sfuma(.28, .55, allaccio)
       + .009 * coppe * Math.sin(piega * 41) * sfuma(.04, .25, k) * sfuma(.78, .35, k)
+    // Due impunture incassate lungo i lembi del pannello centrale.
+    const distanza = allaccio - (.143 - .041*Math.sin(k*PI) + .089*k**4)
+    r += (.0024*Math.exp(-((distanza/.039)**2)) - .0021*Math.exp(-(((distanza-.052)/.044)**2))) * sfuma(.01,.13,k)*sfuma(.98,.82,k)
     const p = [dx * r, dy * r, dz * r]
     // Un becco corto sopra la fronte, stondato ai lati. La fodera segue
     // il becco e non arretra alla prima piega.
@@ -349,10 +356,10 @@ function cappuccio(G, T, C, d) {
   }
   const dv = (u) => u * 2 - 1, v2 = (v) => v ** 1.25
   B.con(C.base, 'tessuto')
-  B.griglia(nu, nv, (u, v) => punto(dv(u), v2(v)), { metri: [.7, .3], rovescia: true })
+  B.griglia(nu, nv, (u, v) => punto(dv(u), v2(v)), { metri: [1.4, .60], rovescia: true })
   B.con(C.fodera ?? '#23262b', 'tessuto')
   // La fodera visibile resta densa fino al risvolto.
-  B.griglia(nu, d === 2 ? nv >> 1 : Math.round(nv * .29), (u, v) => punto(dv(u), v ** 1.8, -.0035), { metri: [.7, .3] })
+  B.griglia(nu, d === 2 ? nv >> 1 : Math.round(nv * .29), (u, v) => punto(dv(u), v ** 1.8, -.0035), { metri: [1.4, .60] })
   const giro = (k, e, da = -1, a = 1, n = [72, 44, 22][d]) => Array.from({ length: n + 1 }, (_, i) => punto(da + (a - da) * i / n, k, e))
   B.con(C.base, 'tessuto')
   B.tubo(giro(0, -.0015), .0036, 8)

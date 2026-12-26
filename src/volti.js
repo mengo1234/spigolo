@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { arrotondaLabbra } from './labbra.js'
+import { profiloViso } from './profilo-viso.js'
 import { arcate } from './arcate.js'
 import { cappello } from './berretti.js'
 import { BORDI } from './paesaggio-misure.js'
@@ -82,6 +83,10 @@ function testa(chi, da, dialogo = false) {
       const labbro = y > BOCCA - 0.0012 && w < 0.5 ? gob(y - BOCCA - 0.002, 0.012) * gob(x, 0.026) * liscio(0.1, 0.118, z) : 0 // chi ride scopre i denti di sopra
       sposta(MOSSE.sorriso, i, 0, 0.0052 * labbro, 0.0008 * labbro); sposta(MOSSE.apri, i, 0, 0.0022 * labbro, 0)
       sposta(MOSSE.broncio, i, -s * 0.001 * angolo, -0.0075 * angolo + 0.002 * gob(x, 0.02) * gob(y - 1.606, 0.008) * viso, 0.0025 * gob(x, 0.018) * gob(y - 1.606, 0.008) * viso)
+      // Nel sorriso spontaneo il muscolo orbitale solleva la guancia
+      // e il margine della palpebra inferiore, con le labbra già in moto.
+      const riso = gob(a - .037, .019) * gob(y - 1.678, .008) * viso * (1 - liscio(1.681, 1.686, y))
+      sposta(MOSSE.sorriso, i, s * .00048 * riso, .00165 * riso, .00084 * riso)
       const cigli = gob(y - 1.708, 0.013) * liscio(0.07, 0.1, z)
       sposta(MOSSE.sopracciglia, i, 0, 0.0075 * cigli * gob(a - 0.035, 0.03), 0.001 * cigli)
       sposta(MOSSE.rabbia, i, -s * 0.004 * cigli * gob(a - 0.016, 0.013), -0.0085 * cigli * gob(a - 0.017, 0.018) + 0.0025 * cigli * gob(a - 0.05, 0.012), 0.0035 * cigli * gob(a - 0.013, 0.012))
@@ -105,7 +110,7 @@ function testa(chi, da, dialogo = false) {
     P.setXYZ(i, q.x, q.y, q.z)
   }
   g.morphTargetsRelative = true; g.morphAttributes = { position: T.map((t) => new THREE.BufferAttribute(t, 3)) }
-  if (dialogo) arrotondaLabbra(g)
+  if (dialogo) { profiloViso(g); arrotondaLabbra(g) }
   g.computeBoundingSphere()
   GEO.set(chi.id, g); return g
 }
@@ -123,13 +128,15 @@ float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(vh
 float doveBarba(vec2 q){ float d=abs(q.x-512.), a=d<46.?440.:d<100.?440.-(d-46.):d<190.?386.-(d-100.)*.62:330.-(d-190.)*.3; float sf=22.*(vn(q*vec2(.42,.07))-.5); // il bordo è fatto di peli, non di una riga
   return min(smoothstep(a-16.+sf,a+34.+sf,q.y),1.-smoothstep(520.,575.,q.y))*(1.-smoothstep(150.,232.,d)); }
 float doveBaffi(vec2 q){ float d=abs(q.x-512.), c=391.+d*d*.0036, t=8.-d*.07; return (1.-smoothstep(t,t+9.,abs(q.y-c)))*(1.-smoothstep(48.,74.,d)); }
-vec3 dipingi(vec3 c, vec2 q){
+vec3 dipingi(vec3 c, vec2 q, float vGrana){
   if(q.y>640. && q.x<370.){ // occhio: iride del suo colore; il resto (denti, lingua) resta com'è
-    vec2 o=q-vec2(268.5,953.); float r=length(o); if(r<120. && q.x>205.){
-      float g=atan(o.y,o.x), fibra=vn(vec2(g*9.+20.,r*.22))*.6+vn(vec2(g*23.+60.,r*.5))*.4;
+    vec2 o=q-vec2(269.3,954.8); float r=length(o); if(r<120. && q.x>205.){
+      float g=atan(o.y,o.x+.0001), fibra=vn(vec2(g*9.+20.,r*.19))*.6+vn(vec2(g*23.+60.,r*.35))*.4;
       vec3 bianco=mix(c*.94,vec3(dot(c,vec3(.33)))*vec3(1.03,.95,.9),.45); bianco=mix(bianco,bianco*vec3(1.05,.72,.66),smoothstep(26.,62.,r)*.7); // caldo e un po' rosso verso gli angoli: è freddo
-      vec3 tono=mix(vec3(dot(uIride,vec3(.3,.59,.11))),uIride,.72), iride=tono*(.2+.5*fibra)*mix(1.25,.8,smoothstep(8.,16.,r)); iride=mix(iride,tono*vec3(1.35,1.05,.66)*.42,.5*smoothstep(11.5,7.5,r)); iride*=1.-.78*smoothstep(14.5,19.5,r); // il bordo scuro dell'iride
-      c=mix(bianco,iride,smoothstep(21.,18.,r)); c=mix(c,vec3(.006),smoothstep(8.2,6.6,r)); }
+      vec3 tono=mix(vec3(dot(uIride,vec3(.3,.59,.11))),uIride,.72), iride=tono*(.29+.55*fibra)*mix(1.12,.8,smoothstep(8.,16.,r)); iride=mix(iride,tono*vec3(1.35,1.05,.66)*.42,.5*(1.-smoothstep(7.5,11.5,r))); iride*=1.-.78*smoothstep(14.5,19.5,r); // il bordo scuro dell'iride
+      // Il bordo scuro e la corona attorno alla pupilla restano morbidi di profilo.
+      iride+=vec3(.036,.024,.012)*vg(r-9.-fibra,1.6)*fibra;
+      c=mix(iride,bianco,smoothstep(17.,20.5,r)); c=mix(vec3(.004,.005,.007),c,smoothstep(6.7,8.,r)); }
     return c; }
   float l=dot(c,vec3(.3,.59,.11)), d=abs(q.x-512.);
   float ovale=length(vec2(d/172.,(q.y-345.)/(q.y<345.?205.:240.)));
@@ -138,20 +145,38 @@ vec3 dipingi(vec3 c, vec2 q){
   // la pelle: tinta, e meno ombra di barba per chi non ce l'ha
   float liscia=max(0.,-uSegni.y); if(liscia>0.){ float w=doveBarba(q+vec2(0.,20.))*liscia+doveBaffi(q)*liscia; vec3 media=vec3(.52,.27,.185)*mix(1.,.72,smoothstep(470.,560.,q.y)); c=mix(c,media*(.8+.4*l/.33),clamp(w,0.,1.)*.75); }
   vec3 p=c*uPelle;
-  float dp=abs(d-128.); p=mix(p,p*vec3(1.12,.8,.76),.5*vg(d-118.,46.)*vg(q.y-368.,36.)+.45*vg(d,20.)*vg(q.y-345.,20.)); // guance e naso arrossati dal freddo
+  p=mix(p,p*vec3(1.12,.8,.76),.5*vg(d-118.,46.)*vg(q.y-368.,36.)+.45*vg(d,20.)*vg(q.y-345.,20.)); // guance e naso arrossati dal freddo
+  // Espressioni: piccole compressioni della pelle solo al contrarsi del muscolo.
+  float riso=vMimica.x, arco=vMimica.y, fronte=vMimica.z;
+  float piega=d-48.-(q.y-372.)*.62;
+  float sorriso=vg(q.y-390.,36.)*riso;
+  p*=1.+sorriso*(.067*vg(piega-5.,5.)-.15*vg(piega,3.8));
+  p*=1.-.12*fronte*vg(d-12.,3.2)*vg(q.y-255.,16.);
+  p*=1.-.085*arco*vg(q.y-227.+4.*sin(q.x*.033),2.6)*vg(d,98.);
+  p*=1.-.11*riso*vg(q.y-312.+abs(d-73.)*.18,2.4)*vg(d-80.,37.);
   float R=uSegni.x; if(R>0.){ float o=4.*sin(q.x*.03); float s=vg(q.y-188.-o,3.4)+vg(q.y-210.+o,3.6)+vg(q.y-231.-o*.6,3.2); s*=1.-smoothstep(70.,118.,d);
     s+=.9*vg(d-13.-(q.y-262.)*.06,3.)*vg(q.y-258.,17.); // fra le sopracciglia
     for(int i=0;i<3;i++){ float k=float(i)-1.; s+=.7*vg((q.y-292.)-k*(d-128.)*.42-k*3.,2.2)*smoothstep(118.,128.,d)*(1.-smoothstep(150.,172.,d)); } // zampe di gallina
     float nl=d-(48.+(q.y-372.)*.62); s+=1.15*vg(nl,4.5)*smoothstep(362.,382.,q.y)*(1.-smoothstep(428.,452.,q.y)); // dal naso alla bocca
-    s+=.7*vg(q.y-314.-abs(d-71.)*-.14,3.4)*(1.-smoothstep(28.,44.,abs(d-71.))); p*=1.-clamp(s,0.,1.2)*.42*R; p=mix(p,vec3(dot(p,vec3(.33))),.12*R); p*=1.-.1*R*vn(q*.09); }
+    s+=.7*vg(q.y-314.-abs(d-71.)*-.14,3.4)*(1.-smoothstep(28.,44.,abs(d-71.))); p*=1.-clamp(s,0.,1.2)*.31*R; p=mix(p,vec3(dot(p,vec3(.33))),.12*R); p*=1.-.1*R*vn(q*.09); }
   float T=uSegni.w; if(T>0.){ float bocca=smoothstep(1.,.72,length(vec2(d/53.,(q.y-411.)/(q.y<411.?15.:17.)))); p=mix(p,uTrucco*(.6+1.5*l),bocca*.72*T);
     float oc=length(vec2((d-71.)/33.,(q.y-289.)/15.)); p*=1.-.55*T*vg(oc-1.,.16)*step(q.y,292.); }
   vec3 h=uCapelli*(.3+8.*l/(1.+l*7.));
   { float oc=length(vec2((d-71.)/44.,(q.y-306.)/22.)), w=smoothstep(1.25,.45,oc)*.55; p=mix(p,vec3(dot(p,vec3(.3,.59,.11)))*vec3(1.75,1.0,.78)*uPelle*1.12,w); } // occhiaie: ombra, non rosso
 
-  p=mix(p,h,peli); float ciglio=vn(vec2((q.x-512.)*.16+sign(q.x-512.)*-(q.y-258.)*.32,(q.y-258.)*.5+d*.1)*2.2); p=mix(p,uCapelli*(.2+.75*ciglio),clamp(scuri*(.7+.8*ciglio),0.,1.)*.88);
+  p=mix(p,h,peli); float ciglio=vn(vec2((q.x-512.)*.16+sign(q.x-512.)*-(q.y-258.)*.32,(q.y-258.)*.5+d*.1)*2.2); p=mix(p,uCapelli*(.2+.75*ciglio),clamp(scuri*(.55+.83*ciglio),0.,1.)*.76);
   float g=.4+.7*vn(q*vec2(.8,.1)), b=clamp(doveBarba(q)*max(0.,uSegni.y),0.,1.), m=clamp(doveBaffi(q)*uSegni.z,0.,1.);
   p=mix(p,uBarba*g*(.32+l),clamp(b*(.45+.7*g),0.,1.)); p=mix(p,uBarba*g*(.5+l),clamp(m*(.7+.5*g),0.,1.));
+  // Grana della pelle e solchi del vermiglio. Spariscono quando la loro
+  // impronta diventa più piccola di un pixel. Nessuna trama aggiuntiva.
+  float vicino=1.-smoothstep(.85,2.5,vGrana);
+  if(vicino>0. && q.y<540. && d<183.){
+    float r=vn(q*1.1), pori=(r-.5)*.084;
+    float labbra=vg(d,43.)*vg(q.y-416.,12.);
+    float solco=vn(vec2(.72*(q.x+(q.y-414.)*(q.x-512.)*.008),q.y*.105));
+    p*=1.+vicino*mix(pori,(solco-.5)*.21,labbra);
+    p*=mix(vec3(1.),vec3(1.04,.96,.96),labbra);
+  }
   return p; }
 `
 const colore = (c) => new THREE.Color(c)
@@ -163,20 +188,35 @@ function unisciVolto(m, chi, taglio) {
   m.onBeforeCompile = (s, r) => {
     prima(s, r); Object.assign(s.uniforms, U)
     const giu = (q) => q.replaceAll('1.592+.108*', '1.545+.075*') // lo scaldacollo sta sotto il mento: chi parla ha la bocca e la mandibola libere
-    s.vertexShader = giu(s.vertexShader).replace('#include <common>', '#include <common>\nvarying vec3 vOcc;').replace('#include <morphtarget_vertex>', `#include <morphtarget_vertex>
+    s.vertexShader = giu(s.vertexShader).replace('#include <common>', '#include <common>\nvarying vec3 vOcc; varying vec3 vMimica;').replace('#include <morphtarget_vertex>', `#include <morphtarget_vertex>
 #ifdef USE_MORPHTARGETS
  vOcc=vec3(transformed.xy,morphTargetInfluences[4]);
+ vMimica=clamp(vec3(morphTargetInfluences[2],morphTargetInfluences[5],morphTargetInfluences[6]),0.,1.);
 #else
- vOcc=vec3(position.xy,0.);
-#endif`); s.fragmentShader = giu(s.fragmentShader).replace('#include <common>', '#include <common>\nuniform vec3 uTaglio; varying vec3 vOcc;' + DISEGNO)
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb=dipingi(diffuseColor.rgb,vMapUv*1024.); float cute=1.;\nif(vMapUv.x<.196&&vMapUv.y>.6&&vB.z>.03&&vB.y>1.575&&vB.y<1.65) discard;\nif(vB.y>uTaglio.x-uTaglio.y*smoothstep(.1,.012,vB.z)-uTaglio.z*smoothstep(-.02,-.1,vB.z)) discard;') // sotto il cappello i capelli non si disegnano: non possono bucarlo
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n{ vec2 q=vMapUv*1024.; if(distance(q,vec2(268.5,953.))<60.) roughnessFactor=.42; else if(q.y<640.) roughnessFactor=mix(max(roughnessFactor,.46),.4,vg(abs(q.x-512.),60.)*vg(q.y-412.,14.)); }')
+ vOcc=vec3(position.xy,0.); vMimica=vec3(0.);
+#endif`); s.fragmentShader = giu(s.fragmentShader).replace('#include <common>', '#include <common>\nuniform vec3 uTaglio; varying vec3 vOcc; varying vec3 vMimica;' + DISEGNO)
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb=dipingi(diffuseColor.rgb,vMapUv*1024.,length(fwidth(vMapUv))*1024.);\nif(vMapUv.x<.196&&vMapUv.y>.6&&vB.z>.03&&vB.y>1.575&&vB.y<1.65) discard;\nif(vB.y>uTaglio.x-uTaglio.y*smoothstep(.1,.012,vB.z)-uTaglio.z*smoothstep(-.02,-.1,vB.z)) discard;') // sotto il cappello i capelli non si disegnano: non possono bucarlo
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n{ vec2 q=vMapUv*1024.; if(distance(q,vec2(269.3,954.8))<60.) roughnessFactor=.31; else if(q.y<640.){ float d=abs(q.x-512.); float umido=max(vg(d,47.)*vg(q.y-416.,12.),.62*vg(d,31.)*vg(q.y-344.,40.)); roughnessFactor=mix(.59,.36,umido); } }')
       // l'ombra della palpebra sul bulbo e i due riflessi (il cielo sopra, la neve sotto): seguono la camera, non l'iride, come su una cosa bagnata
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { vec2 q=vMapUv*1024.; if(q.y>640.&&distance(q,vec2(268.5,953.))<90.){ float y=vOcc.y-1.6862+.0105*vOcc.z, x=abs(vOcc.x)-.0325;
-          diffuseColor.rgb*=mix(.3,1.,smoothstep(.0068,.0008,y+x*x*22.))*mix(.6,1.,smoothstep(-.0078,-.0048,y-x*x*14.));
-          vec3 v=normalize(vViewPosition); float su=dot(normal,normalize(v+vec3(-.42,.5,.76))), neve=dot(normal,normalize(v+vec3(.2,-.3,.9)));
-          diffuseColor.rgb+=vec3(2.6)*smoothstep(.9976,.9988,su)*(1.-smoothstep(.55,.9,vOcc.z))+vec3(.16,.19,.24)*smoothstep(.992,.9985,neve)*.7; } }`)
+        { vec2 q=vMapUv*1024.; if(q.y>640.&&distance(q,vec2(269.3,954.8))<90.){ float y=vOcc.y-1.6862+.0105*vOcc.z, x=abs(vOcc.x)-.0325;
+          diffuseColor.rgb*=mix(1.,.39,smoothstep(.0008,.0068,y+x*x*22.))*mix(.7,1.,smoothstep(-.0078,-.0048,y-x*x*14.));
+          // La cornea sporge dal bulbo. Una calotta più curva raccoglie il
+          // riflesso del cielo anche guardando la persona di tre quarti.
+          vec3 v=normalize(vViewPosition), n=normalize(normal*1.54-v*.54);
+          vec3 r=reflect(-v,n);
+          float cielo=dot(r,normalize(vec3(-.28,.22,.93)));
+          float neve=dot(r,normalize(vec3(.25,-.35,.90)));
+          float visibile=1.-smoothstep(.52,.92,vOcc.z);
+          float luceOcchio=dot(ambientLightColor,vec3(.21,.72,.07));
+          #if NUM_DIR_LIGHTS > 0
+            luceOcchio+=.22*dot(directionalLights[0].color,vec3(.21,.72,.07));
+          #endif
+          #if NUM_HEMI_LIGHTS > 0
+            luceOcchio+=.38*dot(hemisphereLights[0].skyColor,vec3(.21,.72,.07));
+          #endif
+          totalEmissiveRadiance+=visibile*clamp(luceOcchio,0.,1.)*(vec3(1.5,1.65,1.8)*smoothstep(.976,.997,cielo)
+            +vec3(.056,.076,.1)*smoothstep(.88,.995,neve)); } }`)
   }
   m.customProgramCacheKey = () => 'volto'; m.needsUpdate = true
 }
