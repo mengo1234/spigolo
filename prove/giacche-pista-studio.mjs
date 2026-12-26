@@ -1,4 +1,4 @@
-// PORTA=5420 CHROME=… node prove/giacche-pista-studio.mjs cartella
+// PORTA=5420 CHROME=… node prove/giacche-pista-studio.mjs cartella [gambe]
 // Lo stesso copione sulle due revisioni. L'ultima colonna mostra la
 // sagoma che si vede a 16 metri quando sono finiti i posti vicini.
 import puppeteer from 'puppeteer-core'
@@ -6,6 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 const dir = process.argv[2] || 'prove/uscite/giacche-pista'
+const gambe = process.argv[3] === "gambe"
 mkdirSync(dir, {recursive:true})
 const b = await puppeteer.launch({
   executablePath:process.env.CHROME, headless:true, protocolTimeout:600000,
@@ -42,7 +43,7 @@ try {
     await Promise.all([K.caricaTrame(),K.carica()])
     if(S.nomeQualita!=='ultra'||C.Q.fine!==14||K.PESO.tessuto!==2048)throw Error('Ultra non applicata')
     for(const n of A.lista) A.spegni(n)
-    window.giacche=async (i, az) => {
+    window.giacche=async (i, az, gambe) => {
       const n=A.lista.find(n=>n.i===i), w=660, h=744
       const f=document.createElement('canvas'), g=f.getContext('2d')
       f.width=3*w; f.height=h
@@ -54,7 +55,7 @@ try {
       n.corpo.rotation.set(0,0,0)
       n.corpo.scale.x=1
       const W=n.maglie[0].morphTargetInfluences
-      W.fill(0); A.muovi(n,0,0,0,0); C.giro=0
+      W.fill(0); A.muovi(n,gambe && i===12 ? .8 : 0,0,0,gambe && i===6 ? .9 : 0); C.giro=0
       n.stoffa=F.corporatura(n.i,n.taglia)
       if(!C.pronti.has(n)) await C.cuci(n)
       const prova = []
@@ -72,8 +73,8 @@ try {
         }
         const a=az*Math.PI/180
         S.r.setPixelRatio(1); S.r.setSize(w,h,false)
-        S.c.fov=j===0?36:5.25; S.c.near=.04; S.c.aspect=w/h; S.c.updateProjectionMatrix()
-        const y=y0+(j===0?1.14:1.04)
+        S.c.fov=gambe ? (j===0?37:3.98) : (j===0?36:5.25); S.c.near=.04; S.c.aspect=w/h; S.c.updateProjectionMatrix()
+        const y=y0+(gambe ? .46 : (j===0?1.14:1.04))
         S.c.position.set(x0+Math.sin(a)*d,y+d*.12,z0+Math.cos(a)*d+.09)
         S.c.lookAt(x0,y,z0+.09)
         S.mondo.aggiorna(S.c,S.casa,S.t)
@@ -113,10 +114,10 @@ try {
       return {prova,piuma:!!n.stoffa.piuma,jpg:f.toDataURL('image/jpeg',.965).split(',')[1]}
     }
   })
-  for(const [i,az] of [[6,-23],[12,32],[8,153]]){
-    const {prova,piuma,jpg}=await page.evaluate((i,az)=>window.giacche(i,az),i,az)
+  for(const [i,az] of (gambe ? [[6,-39],[12,36],[8,143]] : [[6,-23],[12,32],[8,153]])){
+    const {prova,piuma,jpg}=await page.evaluate((i,az,g)=>window.giacche(i,az,g),i,az,gambe)
     assert.deepEqual(errori,[])
     console.log(i,piuma?'piumino':'guscio',prova)
-    writeFileSync(join(dir,'pista-'+i+'.jpg'),Buffer.from(jpg,'base64'))
+    writeFileSync(join(dir,(gambe?'gambe-':'pista-')+i+'.jpg'),Buffer.from(jpg,'base64'))
   }
 } finally { await b.close() }

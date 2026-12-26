@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Aggiornare le valutazioni in `diario/voti-3d.json`.
 
-**213 di 1290 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**213 di 1304 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Sono collegati 58 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
@@ -25,7 +25,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | gente | giacca | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | 7 | 8 | [Cuciture, orli e raccordo con i guanti di Claude sul personaggio in Ultra.](../prove/fogli/codex-tute-ultra.jpg) |
 | gente | piumino | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | 7 | 8 | [Imbottitura continua fino al polsino. Osservare la piega sotto il braccio alzato.](../prove/fogli/codex-tute-ultra.jpg) |
 | gente | maglione | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
-| gente | calzoni | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | 7 | 8 | [Rinforzi scuri sui bordi dei pantaloni. Resta da controllare il ginocchio in torsione.](../prove/fogli/codex-tute-ultra.jpg) |
+| gente | calzoni | [persone.json](../public/gente/persone.json) · [taglio-gambe.js](../src/taglio-gambe.js) · [pieghe.js](../src/pieghe.js) · [luce-stoffa.js](../src/luce-stoffa.js) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | 7 | 8 | [Rinforzi scuri sui bordi dei pantaloni. Resta da controllare il ginocchio in torsione.](../prove/fogli/codex-tute-ultra.jpg) |
 | gente | cuoio | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
 | gente | dirndl | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
 | gente | gambe | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
@@ -429,13 +429,26 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | consolle-festa | bancoMixer | [consolle-festa.js](../src/consolle-festa.js) | 3 | 8 | [Quattro canali sotto le mani. Il livello delle spie segue il battito.](../prove/fogli/codex-palco-festa.jpg) |
 | consolle-festa | piatto | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Giradischi con solchi e contrappeso. Il disco ruota quando il DJ mette la musica.](../prove/fogli/codex-palco-festa.jpg) |
 | consolle-festa | diffusore | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Membrane profilate, griglia, maniglie, prese posteriori e piedini. Resta da controllare la risposta in controluce.](../prove/fogli/codex-palco-festa.jpg) |
-| terrazza | bottiglia | [terrazza.js](../src/terrazza.js) | — | — | — |
-| terrazza | braciere | [terrazza.js](../src/terrazza.js) | — | — | — |
-| terrazza | tinozza | [terrazza.js](../src/terrazza.js) | — | — | — |
-| terrazza | banco | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | chitarraSci | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | pavimento | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | rastrelliera | [terrazza.js](../src/terrazza.js) | — | — | — |
+| terrazza | banco | [banco-apres.js](../src/banco-apres.js) | — | — | — |
+| terrazza | bottiglia | [banco-apres.js](../src/banco-apres.js) | — | — | — |
+| terrazza | braciere | [braciere.js](../src/braciere.js) | — | — | — |
+| terrazza | tinozza | [tinozza.js](../src/tinozza.js) | — | — | — |
+| banco-apres | neve | [banco-apres.js](../src/banco-apres.js) | — | — | — |
+| banco-apres | etichetta | [banco-apres.js](../src/banco-apres.js) | — | — | — |
+| banco-apres | mensola | [banco-apres.js](../src/banco-apres.js) | — | — | — |
+| banco-apres | piano | [banco-apres.js](../src/banco-apres.js) | — | — | — |
+| spina-doppia | spinaDoppia | [spina-doppia.js](../src/spina-doppia.js) | — | — | — |
+| spina-doppia | ferramenta | [spina-doppia.js](../src/spina-doppia.js) | — | — | — |
+| braciere | catino | [braciere.js](../src/braciere.js) | — | — | — |
+| braciere | supporto | [braciere.js](../src/braciere.js) | — | — | — |
+| braciere | carboni | [braciere.js](../src/braciere.js) | — | — | — |
+| braciere | ceppo | [braciere.js](../src/braciere.js) | — | — | — |
+| tinozza | botte | [tinozza.js](../src/tinozza.js) | — | — | — |
+| tinozza | gradini | [tinozza.js](../src/tinozza.js) | — | — | — |
+| tinozza | stufa | [tinozza.js](../src/tinozza.js) | — | — | — |
 | terrazza | pelle | [pelli-panca.js](../src/pelli-panca.js) | — | — | — |
 | terrazza | sdraio | [sdraio.js](../src/sdraio.js) | — | — | — |
 | sdraio | telaio | [sdraio.js](../src/sdraio.js) | — | — | — |
@@ -892,6 +905,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
+| pantaloni-sagome | pantalone | [pantaloni-sagome.js](../src/pantaloni-sagome.js) · [toppe-pista.js](../src/toppe-pista.js) · [folla.js](../src/folla.js) | — | — | — |
 | corporatura in pista | N. 0 · sci · casco monte · occhiali cilindro | [folla.js](../src/folla.js) | — | — | — |
 | corporatura in pista | N. 1 · sci · casco bosco · occhiali sfera · zaino cresta | [folla.js](../src/folla.js) | — | — | — |
 | corporatura in pista | N. 2 · sci · casco parco · occhiali aperta | [folla.js](../src/folla.js) | — | — | — |
@@ -1041,17 +1055,17 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
-| bottiglia sullo scaffale | Bordolese | [chiosco.js](../src/chiosco.js) | — | — | — |
-| bottiglia sullo scaffale | Borgognotta | [chiosco.js](../src/chiosco.js) | — | — | — |
-| bottiglia sullo scaffale | Renana alta | [chiosco.js](../src/chiosco.js) | — | — | — |
-| bottiglia sullo scaffale | Amaro | [chiosco.js](../src/chiosco.js) | — | — | — |
-| bottiglia sullo scaffale | Grappa sottile | [chiosco.js](../src/chiosco.js) | — | — | — |
-| bottiglia sullo scaffale | Panciuta | [chiosco.js](../src/chiosco.js) | — | — | — |
-| bottiglia sullo scaffale | Stretta in vita | [chiosco.js](../src/chiosco.js) | — | — | — |
-| bottiglia sullo scaffale | Farmacia | [chiosco.js](../src/chiosco.js) | — | — | — |
-| bottiglia sullo scaffale | A cono | [chiosco.js](../src/chiosco.js) | — | — | — |
-| bottiglia sullo scaffale | Spumante | [chiosco.js](../src/chiosco.js) | — | — | — |
-| bottiglia sullo scaffale | Rosolio bassa | [chiosco.js](../src/chiosco.js) | — | — | — |
+| bottiglia sullo scaffale | Bordolese | [profili-bar.js](../src/profili-bar.js) | — | — | — |
+| bottiglia sullo scaffale | Borgognotta | [profili-bar.js](../src/profili-bar.js) | — | — | — |
+| bottiglia sullo scaffale | Renana alta | [profili-bar.js](../src/profili-bar.js) | — | — | — |
+| bottiglia sullo scaffale | Amaro | [profili-bar.js](../src/profili-bar.js) | — | — | — |
+| bottiglia sullo scaffale | Grappa sottile | [profili-bar.js](../src/profili-bar.js) | — | — | — |
+| bottiglia sullo scaffale | Panciuta | [profili-bar.js](../src/profili-bar.js) | — | — | — |
+| bottiglia sullo scaffale | Stretta in vita | [profili-bar.js](../src/profili-bar.js) | — | — | — |
+| bottiglia sullo scaffale | Farmacia | [profili-bar.js](../src/profili-bar.js) | — | — | — |
+| bottiglia sullo scaffale | A cono | [profili-bar.js](../src/profili-bar.js) | — | — | — |
+| bottiglia sullo scaffale | Spumante | [profili-bar.js](../src/profili-bar.js) | — | — | — |
+| bottiglia sullo scaffale | Rosolio bassa | [profili-bar.js](../src/profili-bar.js) | — | — | — |
 | terrazza | acquaCalda | [terrazza.js](../src/terrazza.js) | — | — | — |
 | chiosco | scandole | [chiosco.js](../src/chiosco.js) | — | — | — |
 | chiosco | finestra | [chiosco.js](../src/chiosco.js) | — | — | — |

@@ -281,3 +281,7 @@ Ho riunito il lavoro passato al PC, le nuove cadute di Claude e il giro di contr
 - [Barbe](codex-barbe.md) e [mani al tavolo](codex-contatti-conversazione.md), con [luce radente](../prove/fogli/codex-barbe-luce.jpg) e [sequenza del gesto](../prove/fogli/codex-contatti-conversazione.jpg).
 - [Varchi skipass](codex-accessi-impianti.md), [scale mobili](codex-scala-mobile.md), [gradini](codex-scale-rifugi.md), [sdraio](codex-sdraio.md). In terrazza `src/regia-piatti.js` anima il vinile e le spie della consolle. Restano da rivedere con molte persone in movimento.
 - L’inventario comprende anche piccoli oggetti staccabili, ghiaino, particelle di legno, spicchi del berretto e pezzi dei cancelli. Il voto rimane vuoto dove mancano le inquadrature. Le prove funzionali nel browser software non misurano il costo grafico. Sul Pixel provare i cambi di distanza in pista, le luci dei rifugi e la folla mentre gira la musica.
+
+### Entrata al banco e maniche
+
+A atleta: in `src/atleta.js` la lunghezza della manica è disponibile alla creazione della tuta. Il banco toglie i guanti anche se il primo materiale non è ancora stato disegnato. Nella prova senza disegno il valore si creava troppo tardi e l’ingresso al rifugio si interrompeva in `Atleta.manica`. In `prove/luce-stoffa.mjs` verifico prima la tuta con guanti, poi il passaggio a mani nude prima del primo disegno, il ritorno ai guanti e una seconda compilazione. Passano tutte le combinazioni di giocatore e maestro.
