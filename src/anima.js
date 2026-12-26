@@ -1,7 +1,9 @@
 // I movimenti "di contorno" che rendono vivo lo sciatore: le gambe che ammortizzano, il bastone che punta
 // all'inizio della curva, le vibrazioni con la velocità, il corpo che si raccoglie in volo.
 // Non toccano le misure: servono solo a come lo vedi.
+import { gambeA, spintaA } from './atterraggio.js'
 import { limita } from './corpo.js'
+import { remata as rematasto } from './racchette.js'
 import { BRACCIA } from './sciatore.js'
 
 // Nel gioco, se stai dritto con le braccia giù e ferme, lo sciatore tiene comunque un assetto da sciatore:
@@ -80,6 +82,7 @@ export class Anima {
       if (spinta > 0.9 && this.colpo < 0.5) { const q = (this.fase - 0.35) / Math.PI; this.manca = (Math.round(q) - q) * Math.PI } this.colpo = spinta
       const q = (this.manca ?? 0) * (1 - Math.exp(-h * 9)); this.fase += q; this.manca = (this.manca ?? 0) - q
     }
+    const tasto = d.aria || d.caduta ? null : rematasto(d.racchette?.rema) // la racchettata col tasto: racchette.js
     const onda = Math.sin(this.fase), remata = 0.5 - 0.5 * Math.cos(2 * this.fase - 0.7) // una spinta doppia per ogni passo: 0 mani avanti, 1 mani dietro
     let pali = 0
     const pianta = [0, 0]
@@ -91,6 +94,7 @@ export class Anima {
       if (this.gioco) s[0] += fuori * 0.3 * spinge // nella spinta le mani passano larghe: si vedono anche da dietro
       const rema = patt * w * (1 - Math.max(spinta, moto)) // solo le braccia che non stai muovendo
       if (rema > 0.01) { for (const n of ['sopra', 'sotto']) { const B = braccia[n + l]; for (let j = 0; j < 3; j++) B[j] = misto(B[j], misto(PIANTA[n + l][j], DIETRO[n + l][j], remata), rema) } pali = Math.max(pali, rema * sfuma(0, 0.25, Math.sin(2 * this.fase - 0.7))) }
+      if (tasto) { for (const n of ['sopra', 'sotto']) { const B = braccia[n + l]; for (let j = 0; j < 3; j++) B[j] = misto(B[j], misto(PIANTA[n + l][j], DIETRO[n + l][j], tasto.dietro), tasto.quanto) } pali = Math.max(pali, tasto.quanto * Math.sin(Math.PI * limita(tasto.dietro * 1.1, 0, 1))) }
       if (d.aria) { // braccia larghe che lavorano, una contro l'altra, per restare in equilibrio; prima di toccare vanno avanti
         const mulino = Math.sin(this.t * 7.5 + (i ? 0 : 2.4)), q = w * Math.max(aria, 0.35)
         a[0] += fuori * (0.35 + 0.5 * aria * (1 - pop)) * w; a[1] += (0.25 + 0.3 * aria + 0.16 * aria * mulino) * w; a[2] += (0.5 * cerca - 0.3 * raccolta + 0.12 * aria * Math.cos(this.t * 7.5 + (i ? 0 : 2.4))) * q
@@ -101,8 +105,10 @@ export class Anima {
       // atterraggi e compressioni: le mani vanno avanti e larghe a cercare l'equilibrio; da fermo respirano
       const colpo = limita((this.molla - 3) / 20, 0, 1) * w * quanto; a[2] += 0.28 * colpo; a[0] += fuori * 0.22 * colpo; s[1] += 0.1 * colpo + 0.015 * fiato * calmo * w
     }
-    const piega = posa.piega + this.molla + trema * 1.2 + curva * vel * 6 + Math.sin(this.t * 2.1) * 0.6 + (d.aria ? (8 + limita((d.vy ?? 0) * 1.4, -8, 8)) * sfuma(0, 0.28, +d.aria) * (1 - aria) - 26 * pop + 30 * raccolta - 4 * cerca : 0) - (d.aria ? 0 : 7 * (1 - curva) * sfuma(30, 150, Math.abs(this.slancio)) * vel * quanto) + fresca * (5 + 3 * Math.sin(this.t * 6.5)) * limita(d.v / 8, 0, 1) + (this.gioco ? 14 * spinta : 0) + 0.7 * calmo * Math.sin(this.t * 1.7 + 0.9) + patt * (6 + 9 * Math.cos(2 * this.fase - 0.9))
-    const busto = Math.max(posa.bustoAvanti, this.gioco ? 20 + posa.piega * 0.22 : 0) + this.molla * 0.5 + vel * 4 + 9 * raccolta - 8 * pop + (this.gioco ? 30 * spinta : (d.raccolto ?? 0) * 20) + fiato * (0.3 + 0.9 * calmo) + patt * (6 + 11 * remata)
+    const T = d.aria || d.caduta ? null : d.tonfo, esce = T ? spintaA(T, T.t) : 0, molla = T ? misto(this.molla, gambeA(T, T.t), T.soffice) : this.molla // nella farina ci si accuccia a lungo e poi ci si spinge fuori: src/atterraggio.js
+    if (esce) for (const [l, f] of [['S', -1], ['D', 1]]) { const w = esce * (1 - uovo) * (sola ? 1 : fermo[l]), a = braccia['sopra' + l], s = braccia['sotto' + l]; a[0] += f * 0.55 * w; a[1] += 0.6 * w; s[1] += 0.35 * w; s[0] += f * 0.25 * w }
+    const piega = posa.piega + molla + trema * 1.2 + curva * vel * 6 + Math.sin(this.t * 2.1) * 0.6 + (d.aria ? (8 + limita((d.vy ?? 0) * 1.4, -8, 8)) * sfuma(0, 0.28, +d.aria) * (1 - aria) - 26 * pop + 30 * raccolta - 4 * cerca : 0) - (d.aria ? 0 : 7 * (1 - curva) * sfuma(30, 150, Math.abs(this.slancio)) * vel * quanto) + fresca * (5 + 3 * Math.sin(this.t * 6.5)) * limita(d.v / 8, 0, 1) + (this.gioco ? 14 * spinta : 0) + 0.7 * calmo * Math.sin(this.t * 1.7 + 0.9) + patt * (6 + 9 * Math.cos(2 * this.fase - 0.9))
+    const busto = Math.max(posa.bustoAvanti, this.gioco ? 20 + posa.piega * 0.22 : 0) + molla * 0.5 - 12 * esce + vel * 4 + 9 * raccolta - 8 * pop + (this.gioco ? 30 * spinta : (d.raccolto ?? 0) * 20) + fiato * (0.3 + 0.9 * calmo) + patt * (6 + 11 * remata)
     // Un lancio, un sorso, un urlo coinvolgono tutto il corpo: il busto si avvita dietro la mano, la testa va indietro. Dalle tue braccia di adesso, senza filtri.
     const mano = (l) => [1, 2].map((i) => posa.braccia['sopra' + l][i] * 0.29 + posa.braccia['sotto' + l][i] * 0.26), [aS, fS] = mano('S'), [aD, fD] = mano('D'), gesto = this.gioco && !d.aria && !sola ? 1 - uovo : 0
     const suS = sfuma(0.05, 0.4, aS), suD = sfuma(0.05, 0.4, aD), urlo = suS * suD * gesto, avvita = limita((fD - fS) * 34, -24, 24) * (1 - urlo) * Math.max(suS, suD, spinta) * gesto

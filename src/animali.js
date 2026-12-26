@@ -169,6 +169,7 @@ export class Animali {
     if (b.muore > 0 && (b.muore -= dt) <= 0) return this.crolla(b, Math.sin(b.rotta) * b.v, Math.cos(b.rotta) * b.v)
     if (b.branco) { b.branco.pensa(b, dt) } else this.pensa(b, dt, D)
     if (b.nascosto) return
+    if (b.alza > 0) { b.alza -= dt; b.C.accucciato = Math.max(0, b.alza / 0.9); b.v *= 1 - b.C.accucciato * 0.9 }
     this.cammina(b, dt); this.testa(b, dt, dx, dz, D)
     // il corpo: vicino a ogni quadro, più lontano più di rado
     b.conto++; b.senza += dt; const ogni = D < 45 ? 1 : D < 110 ? 2 : D < 200 ? 4 : 7
@@ -176,7 +177,7 @@ export class Animali {
     if (b.perde > 0 && this.sangue && b.v > 0.3 && (b.goccia -= b.v * dt) < 0 && D < 160) { b.goccia = 0.35 + Math.random() * 0.9; const h = b.C.O.anca * b.k, l = (Math.random() - 0.5) * 0.2; this.tracce.metti(I.goccia, b.x + Math.cos(b.rotta) * l, b.z - Math.sin(b.rotta) * l, (0.03 + 0.05 * Math.random()) * (0.5 + h), Math.random() * 6, Math.min(1, b.perde)) }
     if (!b.segnato && D < 72) { b.segnato = true; this.calpesta(b) }
     // addosso a chi scia
-    if (D < S.raggio + 0.42 && Math.abs(m.y - b.y) < 1.6 && !this.toccato && !(b.salvo > this.t)) { this.toccato = b; b.salvo = this.t + 2.5 }
+    if (D < S.raggio + 0.7 && Math.abs(m.y - b.y) < 1.6 && !this.toccato && !(b.salvo > this.t)) { this.toccato = b; b.salvo = this.t + 2.5 }
   }
   pensa(b, dt, D) {
     const S = b.S, m = this.me, g = b.g, corsa = 0.55 + 0.75 * limita(m.v / 9, 0, 1), vede = S.vede * (0.6 + 0.4 * limita(m.v / 8, 0, 1)), fugge = S.fugge * corsa
@@ -259,7 +260,7 @@ export class Animali {
     if ((b.attesa -= dt) < 0) { b.attesa = 0.35 + 0.2 * Math.random(); this.cercaFondo(b) }
     b.fondo += ((b.fondoVero ?? 0.02) - b.fondo) * Math.min(1, dt * 4)
     const h = b.C.O.anca * b.k, trot = Math.sqrt(0.5 * 9.81 * h), a = b.andatura, corre = b.v > S.galoppa * (a === S.corsa || a === 'galoppo' ? 0.9 : 1.05)
-    b.andatura = corre ? (S.corsa === 'balzi' && b.v < S.corre * 0.62 ? 'galoppo' : b.zoppa ? 'galoppo' : S.corsa) : b.v > trot * (a === 'trotto' ? 0.9 : 1.05) ? 'trotto' : 'passo'
+    b.andatura = corre ? (S.corsa === 'balzi' && b.v < S.corre * 0.62 ? 'galoppo' : b.zoppa ? 'galoppo' : S.corsa) : b.v > trot * (a === 'trotto' ? 0.9 : 1.05) ? 'trotto' : b.C.agguato > 0.3 ? 'agguato' : 'passo'
     b.affanno = limita(b.affanno + (b.v > S.trotta * 1.2 ? 0.12 : -0.05) * dt, 0, 1)
   }
   cercaFondo(b) { const M = this.mondo, q = this.margine(b.x, b.z), r = b.roccia = b.S.cerca === 'su' ? M.paesaggio?.roccia(b.x, b.z) || 0 : 0; b.margine = q; const h = b.X.O.anca * b.k; b.fondoVero = Math.min(b.S.affonda * h * (0.75 + 0.5 * Math.abs(Math.sin(b.x * 0.13 + b.z * 0.09))) * liscio(0.5, -4, q) * (1 - 0.85 * liscio(0.2, 0.6, r)) + 0.006, 0.35 * h) }
@@ -385,15 +386,18 @@ export class Animali {
     b.vivo = false; b.giu = true; b.stato = 'giu'; b.t = 0; b.solco = 0; b.C.siede = b.C.accucciato = b.C.bruca = 0; b.crollo = new Crollo(b.C, vx, vz, this.suolo, { sx, sz, lato, molle: b.v > 3 ? 0.18 : 0.42, affonda: b.fondo * 0.55 }); if (b.muore <= 0) b.muore = 0
   }
   aTerra(b, dt) {
-    const c = b.crollo; if (!c) return; if (c.passo(dt)) { b.x = b.C.x; b.z = b.C.z; b.y = this.suolo(b.x, b.z); b.rotta = b.C.rotta; if (c.andatura > 0.5 && c.t > 0.25 && (b.solco -= c.andatura * dt) < 0 && b.D < 90) { b.solco = 0.34; const v = c.v; this.tracce.metti(I.solco, b.x, b.z, 0.30 * b.C.O.anca * b.k + 0.1, Math.atan2(v[0], v[2]), 0.6); this.sp.lancia(b.x, b.y + 0.1, b.z, v[0] * 0.5, 0.8, v[2] * 0.5, 0.18, NUVOLA, b.y, 0.7) } }
+    const c = b.crollo; if (!c) return; if (b.ruzzola && c.t > b.ruzzola && (c.fermo || c.andatura < 0.9 || c.t > 3.5)) return this.rialza(b)
+    b.C.ringhio *= 1 - Math.min(1, dt * 2); b.C.agguato *= 1 - Math.min(1, dt * 5); if (c.passo(dt)) { b.x = b.C.x; b.z = b.C.z; b.y = this.suolo(b.x, b.z); b.rotta = b.C.rotta; if (c.andatura > 0.5 && c.t > 0.25 && (b.solco -= c.andatura * dt) < 0 && b.D < 90) { b.solco = 0.34; const v = c.v; this.tracce.metti(I.solco, b.x, b.z, 0.30 * b.C.O.anca * b.k + 0.1, Math.atan2(v[0], v[2]), 0.6); this.sp.lancia(b.x, b.y + 0.1, b.z, v[0] * 0.5, 0.8, v[2] * 0.5, 0.18, NUVOLA, b.y, 0.7) } }
     // il sangue scalda la neve e si allarga piano
     if (this.sangue && b.ferita[3] && c.t > 0.8 && b.t < 26) { const h = b.C.O.anca * b.k; if (b.pozza < 0) { if (c.andatura < 0.4) { const i = 6; b.pozza = this.tracce.metti(I.pozza, b.C.P[i], b.C.P[i + 2], 0.06, b.base, 1); b.pozzaT = 0 } } else if (this.tracce.B.getY(b.pozza) === I.pozza) { b.pozzaT += dt; this.tracce.allarga(b.pozza, h * (0.12 + 0.34 * morbido(Math.min(1, b.pozzaT / 20)))) } b.sangue = Math.min(0.9, b.sangue + dt * 0.03) }
   }
+  /** Era solo un ruzzolone (src/urti.js): si tira su da accucciato e scappa. */
+  rialza(b) { b.vivo = true; b.giu = false; b.crollo = null; b.ruzzola = 0; b.stato = 'x'; b.C.posa(b.x, b.z, b.rotta); b.C.accucciato = 1; b.alza = 0.9; b.v = 0; this.sp.lancia(b.x, b.y + 0.2, b.z, 0, 0.8, 0, 0.3, NUVOLA, b.y, 0.7); this.fuggi(b, ...b.via) }
   /** Uno sciatore ci va addosso: cade lui, e l'animale si spaventa a morte e scappa. */
   scontro(b, d, A) {
     const l = Math.sin(d.rotta) * (b.z - d.z) + Math.cos(d.rotta) * (b.x - d.x); A.suono?.botta?.(); const piccolo = b.S.peso < 8
-    if (b.branco) return; if (d.v > 4 && !piccolo) cadi(d, 'scontro', l > 0 ? -1 : 1); else if (!piccolo) d.v *= 0.4
-    if (b.nome !== 'cane') { b.stato = 'x'; this.fuggi(b, d.x, d.z); b.v = Math.max(b.v, 3); b.C.beccheggio -= 0.25; b.zoppa ||= 0 } else { b.mx = d.x; b.mz = d.z; b.stato = 'fugge'; b.t = 0 }
+    if (b.branco) return; const U = this.mondo.urti; let giu = null; if (U) giu = U.animale(b, d); else if (d.v > 4 && !piccolo) cadi(d, 'scontro', l > 0 ? -1 : 1); else if (!piccolo) d.v *= 0.4
+    if (b.nome !== 'cane') { b.stato = 'x'; this.fuggi(b, d.x, d.z); b.v = Math.max(b.v, 3); b.C.beccheggio -= 0.25; b.zoppa ||= 0; if (giu) { this.crolla(b, giu.vx, giu.vz, giu.vx * 0.2, giu.vz * 0.2); b.ruzzola = giu.giu; b.via = [d.x, d.z] } } else { b.mx = d.x; b.mz = d.z; b.stato = 'fugge'; b.t = 0 }
     if (b.g) for (const q of b.g.lista) if (q !== b && !q.scossa && !q.X.F.uccello) { q.mx = d.x; q.mz = d.z; q.scossa = q.ritardo }
     vivo.manda('animale', { specie: b.nome, stato: 'scontro', x: b.x, z: b.z, rif: b, come: 'scontro' })
   }

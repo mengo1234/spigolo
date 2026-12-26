@@ -60,7 +60,7 @@ export class Contatti {
 
   // ───────── Le cose posate da altri file: si cercano i vertici che toccano la neve, un pezzetto per fotogramma
   * cerca(x, z) {
-    const { ap } = this, v = new THREE.Vector3(), sfera = new THREE.Sphere(), M = new THREE.Matrix4(), CELLA = 0.36, R = LATO * 0.8, nostri = new Set([ap.gruppoNeve, ap.volta, ...ap.case.map((c) => c.o), ap.boschi.cascata.o, ...ap.boschi.modelli, ...ap.boschi.leggeri, ...ap.boschi.sotto, ...(ap.paesaggio.gruppi ?? []), ...(ap.paesaggio.pezzi ?? [])])
+    const { ap } = this, v = new THREE.Vector3(), sfera = new THREE.Sphere(), M = new THREE.Matrix4(), CELLA = 0.36, R = LATO * 0.8, nostri = new Set([ap.gruppoNeve, ap.volta, ...ap.case.map((c) => c.o), ap.boschi.cascata.o, ...ap.boschi.modelli, ...ap.boschi.leggeri, ...ap.boschi.sotto, ...(ap.boschi.ricchi ?? []), ...(ap.paesaggio.gruppi ?? []), ...(ap.paesaggio.pezzi ?? [])])
     const pila = [...ap.scena.children]; let fatti = 0, visti = 0
     while (pila.length) {
       if (++visti % 4 === 0) yield

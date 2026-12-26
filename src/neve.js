@@ -2,6 +2,7 @@
 // In fresca si galleggia con la velocità e si affonda col peso: chi curva o atterra pesa di più, va giù e poi risale.
 // Il ghiaccio è lo stesso che si vede in pista: si legge la stessa trama che disegna aperto.js.
 import { limita } from './corpo.js'
+import { avanzaTonfo } from './atterraggio.js'
 
 const g = 9.81, liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 /** Chi galleggia: `v` la velocità a cui esci a metà dalla neve, `resta` quanto rimani comunque sotto. La tavola è larga il doppio. */
@@ -28,11 +29,13 @@ export function neveSotto(d, M, p, dt, chi) {
   if (d.aria) { d.affondo = Math.max(0, (d.affondo ?? 0) - dt * 1.5); d.sprofonda = 0; return }
   const peso = Math.sqrt(1 + (d.v * Math.abs(d.giro) / g) ** 2), su = chi.resta + (1 - chi.resta) / (1 + (d.v / chi.v) ** 2)
   const mira = d.fonda * Math.min(1.15, su * Math.sqrt(peso)) + (d.fresca > 0.3 ? 0.03 * Math.sin((d.x + d.z) * 1.1) * liscio(2, 8, d.v) : 0)
-  if (d.impatto) { d.sprofonda = (d.sprofonda ?? 0) + Math.min(2.4, d.impatto * 0.34) * d.fresca; d.impatto = 0 } // chi cade dall'alto nella fresca ci entra
+  if (d.caduta) { const c = d.caduta, giu = d.fonda * (0.25 + 0.55 * liscio(3, 13, c.v0 ?? d.v)) * liscio(0.05, 0.4, c.t) * (1 - liscio(2.1, 2.9, c.t)); d.affondo += (Math.max(giu, mira * liscio(2.3, 3, c.t)) - d.affondo) * (1 - Math.exp(-dt * 11)); d.sprofonda = 0; d.impatto = 0; return } // chi cade affonda col peso di tutto il corpo, e rialzandosi torna su
+  if (d.impatto) { if (!d.tonfo) d.sprofonda = (d.sprofonda ?? 0) + Math.min(2.4, d.impatto * 0.34) * d.fresca; d.impatto = 0 } // una gobba: ci si entra appena
+  const giu = avanzaTonfo(d, dt, mira, 2.4 * d.fonda + 0.02); if (giu) { [d.affondo, d.sprofonda] = giu; return } // un salto: src/atterraggio.js
   d.sprofonda = (d.sprofonda ?? 0) + ((mira - (d.affondo ?? 0)) * 58 - (d.sprofonda ?? 0) * 6.6) * dt // molla morbida: giù in curva, su nel cambio
   d.affondo = limita((d.affondo ?? 0) + d.sprofonda * dt, 0, Math.min(0.55, d.fonda * 1.25 + 0.01))
 }
 /** La resistenza della neve, in m/s²: scorrere, e la fresca da spostare (più sei sotto, più è). `piano` = coseno del pendio. */
-export const frenoNeve = (d, piano, v) => g * piano * ((0.044 - 0.016 * d.gelo) * (d.carattere?.scorre ?? 1) + d.fresca * (0.02 + 0.3 * d.affondo)) + d.fresca * (0.0016 + 0.02 * d.affondo) * v * v
+export const frenoNeve = (d, piano, v) => g * piano * ((0.044 - 0.016 * d.gelo) * (d.carattere?.scorre ?? 1) + d.fresca * (0.02 + 0.3 * d.affondo)) + d.fresca * (0.0016 + 0.02 * d.affondo) * v * v + (d.tonfo ? 7 * d.tonfo.soffice * d.affondo : 0) // appena atterrati si spinge via la neve col petto
 /** Quanta spinta di lato regge la neve, in m/s², con la lamina inclinata di `e` radianti. Sul ghiaccio meno della metà. */
 export const tenutaNeve = (d, e, piano) => g * piano * ((0.3 + 1.75 * Math.sin(Math.min(1.25, e))) * (1 - (0.55 - (d.carattere?.ghiaccio ?? 0)) * d.gelo) * (1 - 0.35 * d.fresca) * (d.carattere?.tenuta ?? 1) + 0.28 * d.fresca)

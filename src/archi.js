@@ -134,14 +134,23 @@ export function bandiera(B, [x, z], { alto = 4.8, largo = 0.95, verso = 1, zona 
   if (G > 1) { B.con('#f1f0ea', 'tessuto', 0, { vento: onda }); for (let k = 0; k < 7; k++) { const v = k / 7, p = asta(v); B.scatola([0.05, 0.03, 0.03], [x + verso * p, y + q(v) * alto, z], null, 0.006) } }
   B.con('#23262a', 'vernice', 0.5); for (const a of [0.4, 0.4 + PI / 2]) B.scatola([0.86, 0.03, 0.045], [x, y + 0.035, z], [0, a, 0], 0.006); B.con('#2a2d30', 'gomma', 0.7).tornio([[0.12, 0.02], [0.33, 0.03], [0.37, 0.08], [0.33, 0.15], [0.12, 0.16]], 20, [x, y, z]); B.tornio([[0.028, 0], [0.034, 0.02], [0.034, 0.3], [0.026, 0.32]], 9, [x, y, z]); B.cumulo(x, z, 0.62, 0.08, 0.18, fase * 9)
 }
+const orlata = () => T('fiamma', 48, 48, (x) => { x.scale(0.75, 0.75); x.fillStyle = '#ffffff'; x.fillRect(0, 0, 64, 64); x.fillStyle = 'rgba(0,0,0,.20)'; x.fillRect(0, 0, 5, 64); x.fillRect(59, 0, 5, 64); x.fillRect(0, 0, 64, 5); x.fillStyle = 'rgba(0,0,0,.38)'; for (let i = 0; i < 64; i += 4) { x.fillRect(6, i, 1, 2); x.fillRect(57, i, 1, 2); x.fillRect(i, 7, 2, 1) } })
+/** Una fiamma di stoffa orlata: lato lungo da p(0) a p(1) (s da 0 a 1), punta a distanza `lungo` nella direzione `giu`, che ondeggia lungo `fuori`. Pieghe che nascono dai due capi e si aprono verso la punta. */
+export function fiamma(B, colore, p, { largo, lungo, giu, fuori, seme = 0, vento, punta = 0.07, brina = 0 }) {
+  const G = B.grado, nu = G > 1 ? 8 : G ? 4 : 2, nv = G > 1 ? 9 : G ? 4 : 1, a = seme * 6.3
+  B.con(colore, 'tessuto', brina, { vento }).griglia(nu, nv, (u, v) => {
+    const s = 0.5 + (u - 0.5) * (1 - v * (1 - punta)), c = p(s), w = u - 0.5, o = largo * v ** 0.8 * (0.15 * Math.sin(a + v * 3.4) + 0.11 * Math.sin(u * 9 + a * 2 + v * 1.5) * (1 - 0.55 * v) + 0.05 * Math.sin(u * 17 - v * 4 + a)) + (G > 1 && v === 0 ? 0 : 0), q = lungo * v * (1 - 0.10 * Math.abs(w) - 0.05 * Math.sin(a * 3) * v)
+    return [c[0] + giu[0] * q + fuori[0] * o, c[1] + giu[1] * q + fuori[1] * o, c[2] + giu[2] * q + fuori[2] * o]
+  }, { metri: [largo, lungo], rovescia: true, zona: orlata(), stampa: (u, v) => [u, 1 - v] })
+  if (G > 1) B.con(colore, 'tessuto', brina, { vento }).tubo([0, 0.25, 0.5, 0.75, 1].map((t) => p(t)), (t) => 0.0105 + 0.0025 * Math.sin(t * 9 + a), 7, { tappi: false }) // la guaina in cui passa la fune
+}
 /** Un filo di bandierine di stoffa fra due punti: pende, e ogni triangolo si torce per conto suo. */
-export function bandierine(B, a, b, { colori = ['#b3221c', '#e0b021', '#1c4f9c', '#eceae2', '#1d7a4c'], pancia = 0.4, passo = 0.42 } = {}) {
+export function bandierine(B, a, b, { colori = ['#b3221c', '#e0b021', '#1c4f9c', '#eceae2', '#1d7a4c'], pancia = 0.4, passo = 0.42, corda = ['#e5e3da', 0.006] } = {}) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(3, Math.round(L / passo)), p = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - pancia * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t], dx = (b[0] - a[0]) / L, dz = (b[2] - a[2]) / L
-  const filo = (t) => 0.05 * 4 * t * (1 - t); B.con('#e5e3da', 'corda', 0, { vento: (x, y, z) => { const t = Math.abs(b[0] - a[0]) > Math.abs(b[2] - a[2]) ? (x - a[0]) / (b[0] - a[0]) : (z - a[2]) / (b[2] - a[2]), k = filo(Math.max(0, Math.min(1, t))); return [-dz * k, 0, dx * k, 0.2] } }).tubo(Array.from({ length: B.grado > 1 ? 17 : 9 }, (_, i) => p(i / (B.grado > 1 ? 16 : 8))), 0.006, 4, { tappi: false }); if (!B.grado) return
+  const filo = (t) => 0.05 * 4 * t * (1 - t); B.con(corda[0], 'corda', 0, { vento: (x, y, z) => { const t = Math.abs(b[0] - a[0]) > Math.abs(b[2] - a[2]) ? (x - a[0]) / (b[0] - a[0]) : (z - a[2]) / (b[2] - a[2]), k = filo(Math.max(0, Math.min(1, t))); return [-dz * k, 0, dx * k, 0.2] } }).tubo(Array.from({ length: B.grado > 1 ? 17 : 9 }, (_, i) => p(i / (B.grado > 1 ? 16 : 8))), corda[1], B.grado > 1 ? 6 : 4, { tappi: false }); if (!B.grado) return
   for (let i = 0; i < n; i++) {
-    const t = (i + 0.5) / n, w = 0.29, h = 0.34, c = p(t), e = p(t + 0.01), k = filo(t), ps = caso(i, L), l = Math.hypot(e[0] - c[0], e[1] - c[1], e[2] - c[2]), ax = (e[0] - c[0]) / l, ay = (e[1] - c[1]) / l, az = (e[2] - c[2]) / l
-    B.con(colori[i % colori.length], 'tessuto', 0, { vento: (x, y, z) => { const v = Math.min(1, Math.max(0, (c[1] - y) / h)), m = k + 0.13 * v; return [-dz * m, 0.02 * v, dx * m, 0.2 + v * (0.12 + 0.2 * ps)] } })
-    const m = B.grado > 1 ? 4 : 1; B.griglia(m > 1 ? 4 : 2, m, (u, v) => { const s = (u - 0.5) * w * (1 - v * 0.94), o = 0.05 * v * Math.sin(ps * 9 + u * 3); return [c[0] + ax * s - dz * o, c[1] + ay * s - v * h, c[2] + az * s + dx * o] }, { metri: [w, h], rovescia: true })
+    const t = (i + 0.5) / n, w = 0.30, h = 0.36, c = p(t), k = filo(t), ps = caso(i, L), storto = 0.25 * (ps - 0.5)
+    fiamma(B, colori[i % colori.length], (s) => p(t + (s - 0.5) * w / L), { largo: w, lungo: h, giu: [dx * storto, -1, dz * storto], fuori: [-dz, 0, dx], seme: ps, vento: (x, y, z) => { const v = Math.min(1, Math.max(0, (c[1] - y) / h)), m = k + 0.10 * v ** 1.6; return [-dz * m, 0.02 * v, dx * m, 0.2 + v * (0.12 + 0.2 * ps)] } })
   }
 }
 

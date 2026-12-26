@@ -1,43 +1,112 @@
-// La valanga: si stacca alle tue spalle appena sei sul pendio e ti insegue. Le ali del fronte corrono più avanti del centro,
-// così la vedi arrivare ai due lati anche guardando a valle. In posizione la tieni lontana; se freni o cadi ti prende.
+// La valanga. Prima la crepa che corre di traverso sul pendio, poi la lastra si muove e davanti si gonfia un muro di polvere che rotola su sé stesso;
+// ai suoi piedi blocchi veri, davanti il soffio che piega gli alberi, dietro il deposito che resta. Le ali del fronte corrono più avanti del centro,
+// così la vedi arrivare ai due lati anche guardando a valle. In posizione la tieni lontana; se freni o cadi ti prende, ti copre, e ne esci scavando.
 import * as THREE from 'three'
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
-import { aspro, caso } from './pietra.js'
+import { GLSL_ARIA } from './luce.js'
 import { Nevischio } from './nevischio.js'
+import { Spruzzi, NUVOLA, SCURO } from './spruzzi.js'
+import { SOLE } from './mondo.js'
+import { Zolle, pezzo } from './zolle.js'
+import { ARIA_BOSCO } from './alberi.js'
+import { qualita } from './qualita.js'
 import { cadi } from './caduta.js'
 
-const PARTE = 62, DIETRO = 29, N = 72
-const limita = (v, a, b) => Math.min(b, Math.max(a, v))
+const PARTE = 62, DIETRO = 29
+const limita = (v, a, b) => Math.min(b, Math.max(a, v)), liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, tra = (a, b) => a + (b - a) * Math.random()
+const caso = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
+const grana = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (caso(i, j) * (1 - a) + caso(i + 1, j) * a) * (1 - b) + (caso(i, j + 1) * (1 - a) + caso(i + 1, j + 1) * a) * b }
 /** Di quanto le ali precedono il centro del fronte, a l metri di lato. */
 const ala = (l) => { const a = Math.max(0, Math.abs(l) - 8); return Math.min(38, a * a * 0.16) }
 
-function nuvola(seme) {
-  const base = new THREE.IcosahedronGeometry(1, 5); base.deleteAttribute('uv'); base.deleteAttribute('normal')
-  const g = mergeVertices(base, 1e-4), p = g.attributes.position
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 0.72 + 0.5 * (1 - aspro(x * 1.25 + seme * 7, y * 1.25, z * 1.25)) + 0.2 * (1 - aspro(x * 3.1 + seme, y * 3.1, z * 3.1)); p.setXYZ(i, x * k, y * k, z * k) }
-  g.computeVertexNormals(); return g
+// ───────── Il muro di polvere: una pelle sola, larga quanto il fronte, che si gonfia a cavolfiore e rotola
+const LARGO = 30, NU = 84, NV = 40, GU = 15, GV = 11, LUNGA = 40 // metri per lato, punti; ossatura rada (quote vere) e pelle fitta
+/** Il profilo da davanti a dietro: [quanto dietro al piede, quanto alto]. Il muso è ripido e un po' a sbalzo, la coda scende piano. */
+const PROFILO = [[0, -0.12], [-0.03, 0.16], [-0.02, 0.42], [0.04, 0.7], [0.13, 0.9], [0.25, 1], [0.4, 0.94], [0.56, 0.76], [0.73, 0.5], [0.88, 0.22], [1, -0.12]]
+const RUMORE = /* glsl */`
+  float h3(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+  float n3(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
+  // il cavolfiore: palle fitte che si toccano. xyz: dal centro della palla più vicina (è già il verso della superficie), w: quanto si è in cima
+  vec3 h33(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx); }
+  vec4 palla(vec3 y){ const mat3 M=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6); vec3 x=M*y; /* di sbieco: se no si vede la griglia */ vec3 i=floor(x-.5), m=vec3(0.); float S=1e-4; for(int k=0;k<8;k++){ vec3 g=i+vec3(float(k&1),float((k>>1)&1),float(k>>2)), v=x-g-.3-.4*h33(g); float w=exp(-14.*dot(v,v)); m+=v*w; S+=w; } return vec4((m/S)*M,clamp(1.+log(S)*.1,0.,1.)); }`
+
+function muro() {
+  const g = new THREE.BufferGeometry(), n = NU * NV, a = (nome, k) => { const b = new THREE.BufferAttribute(new Float32Array(n * k), k); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(nome, b); return b }
+  a('position', 3); a('fuori', 3); a('dove', 3) // dove.z: quanto è alta qui la nuvola
+  const I = []; for (let v = 0; v < NV - 1; v++) for (let u = 0; u < NU - 1; u++) { const k = v * NU + u; I.push(k, k + 1, k + NU, k + 1, k + NU + 1, k + NU) } g.setIndex(I)
+  const m = new THREE.ShaderMaterial({
+    transparent: true, side: THREE.DoubleSide, uniforms: { uTempo: { value: 0 }, uSole: { value: SOLE }, uScuro: SCURO, uVia: { value: 1 }, uMoto: { value: new THREE.Vector3() } },
+    vertexShader: /* glsl */`${RUMORE}
+      attribute vec3 fuori, dove; uniform vec3 uMoto; varying vec3 vN, vP, vQ; varying float vAlto;
+      void main(){
+        // palle vere nello spazio: il fronte ci passa dentro più in fretta di quanto si muovano loro, e intanto salgono: la polvere rotola su sé stessa
+        vec3 q=position-uMoto; float k=smoothstep(.2,4.,dove.z), h=palla(q*.16).w*2.7+palla(q*.37+7.3).w*1.3+palla(q*.85+3.1).w*.5; vec3 p=position+fuori*(h-2.6)*k;
+        vN=fuori; vP=p; vQ=q; vAlto=dove.z; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+      }`,
+    fragmentShader: /* glsl */`${GLSL_ARIA}${RUMORE}
+      uniform vec3 uScuro, uSole; uniform float uVia; varying vec3 vN, vP, vQ; varying float vAlto;
+      void main(){
+        vec3 V=cameraPosition-vP; float d=length(V); V/=d; vec3 N=normalize(vN);
+        // il verso di ogni palla, dalla grande alla piccola: è quello che la fa sembrare gonfia
+        float vicino=1.-smoothstep(20.,65.,d); vec4 a1=palla(vQ*.16), a2=palla(vQ*.37+7.3), a3=palla(vQ*.85+3.1), a4=palla(vQ*2.1+1.7);
+        vec3 n=normalize(N*.75+a1.xyz*1.7+a2.xyz*1.35+a3.xyz*(.55+.45*vicino)+a4.xyz*.55*vicino);
+        float bordo=dot(N,V), sfr=.5*a3.w+.5*a4.w, a=smoothstep(-.1,.34,bordo+.45*(sfr-.6))*uVia*smoothstep(3.,15.,d)*smoothstep(.0,.9,vAlto); if(a<.015) discard;
+        float cavo=(.3+.7*smoothstep(.55,.92,a1.w))*(.45+.55*smoothstep(.55,.92,a2.w))*(.7+.3*smoothstep(.55,.92,a3.w)), sole=dot(n,normalize(uSole)), cielo=.5+.5*n.y;
+        vec3 c=mix(vec3(.5,.59,.77),vec3(.78,.86,.97),cielo)*(.7+.3*cavo); // in ombra: azzurra, e più scura nelle pieghe
+        c=mix(c,vec3(1.,.985,.95),smoothstep(-.1,.95,sole)*(.3+.7*cavo));
+        c+=vec3(1.,.86,.62)*pow(max(0.,dot(-V,normalize(uSole))),5.)*(1.-abs(bordo))*.45;
+        gl_FragColor=vec4(ariaNeve(c*uScuro),a);
+      }`,
+  })
+  const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 3; o.matrixAutoUpdate = false; return o
 }
+
+/** La polvere sugli occhi: un velo che copre lo schermo, a folate. */
+function velo() {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthTest: false, depthWrite: false, uniforms: { uQuanto: { value: 0 }, uTempo: { value: 0 }, uScuro: SCURO },
+    vertexShader: 'varying vec2 vU; void main(){ vU=position.xy; gl_Position=vec4(position.xy,0.,1.); }',
+    fragmentShader: /* glsl */`${GLSL_ARIA}${RUMORE}
+      uniform vec3 uScuro; uniform float uQuanto, uTempo; varying vec2 vU;
+      void main(){
+        float r=length(vU*vec2(1.,.8)), a=atan(vU.y,vU.x); vec3 q=vec3(vU*1.6/(.35+r),uTempo*2.2); // le folate arrivano da dietro e ti passano ai lati
+        float n=n3(q*1.3)*.6+n3(q*3.1+vec3(0.,0.,uTempo))*.4, k=clamp(uQuanto*(1.05+.55*r)-(1.-uQuanto)*(1.-n)*.9,0.,.97); if(k<.01) discard;
+        gl_FragColor=vec4(ariaNeve(mix(vec3(.72,.8,.94),vec3(.97,.98,1.),n)*uScuro),k);
+      }`,
+  })
+  const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 95; o.visible = false; return o
+}
+
+// ───────── Il deposito: una coltre a gobbe e blocchi, larga come la via, che il fronte lascia dietro di sé
+const CU = 39, CV = 118, MAGLIA = 0.72, MASSI = 260, MM = new THREE.Matrix4(), MQ = new THREE.Quaternion(), ME = new THREE.Euler(), MP = new THREE.Vector3(), MS = new THREE.Vector3()
 
 export class Slavina {
   constructor({ V, G, altezza, mondo }) {
-    Object.assign(this, { V, altezza, mondo }); this.f = null; this.quieta = 0
-    const m = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 1, emissive: 0x7f9cc9, emissiveIntensity: 0.95 })
-    // il bordo delle nuvole si sfrangia, se no sembrano sassi bianchi
-    m.onBeforeCompile = (s) => {
-      s.uniforms.uRumore = mondo.paesaggio.U.uRumore
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;')
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRumore; varying vec3 vO;')
-        .replace('#include <emissivemap_fragment>', 'float cima=dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz); totalEmissiveRadiance*=mix(.04,1.25,smoothstep(-.45,.75,cima)); // sotto blu, sopra chiara: si legge contro il cielo')
-        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ float bordo=abs(dot(normalize(vNormal),normalize(vViewPosition))); float g=texture2D(uRumore,vO.xy*.55+vO.z*.3).r*.6+texture2D(uRumore,vO.yz*1.7).g*.4; if(bordo<.12+.42*g*g) discard; }')
-    }
-    this.o = new THREE.InstancedMesh(nuvola(3), m, N); this.o.frustumCulled = false; this.o.visible = false; this.o.castShadow = false; G.add(this.o)
-    this.b = Array.from({ length: N }, (_, i) => i < 14
-      ? { l: (i % 2 ? 1 : -1) * (2.7 + 5.5 * caso(i, 1)), r: 0.32 + 0.6 * caso(i, 3), salta: 1.3, giro: 8, fase: caso(i, 4), passo: 0.2 + 0.12 * caso(i, 2) } // i blocchi che rotolano e ti sorpassano
-      : { l: (caso(i, 1) - 0.5) * 54, dietro: 16 * caso(i, 2) ** 1.4, r: 2 + 3.8 * caso(i, 3), salta: 0.6, giro: 1.5, fase: caso(i, 4) * 6 })
-    this.fumo = new Nevischio(G, mondo, 420); this.p = new THREE.Object3D()
+    Object.assign(this, { V, altezza, mondo }); this.f = null; this.quieta = 0; this.quote = new Map()
+    this.o = new THREE.Group(); this.o.visible = false; G.add(this.o); this.muro = muro(); this.velo = velo(); this.o.add(this.muro, this.velo)
+    const quota = (x, z) => this.suolo(x, z)
+    this.blocchi = new Zolle(G, quota, 170, { geometria: pezzo(11, 6), ombra: true }); this.blocchi.m.visible = false
+    this.fumo = new Nevischio(G, mondo, 520); this.p = new THREE.Vector3()
+    // la crepa: una spaccatura principale e due che si diramano, nastro scuro che si apre dal centro
+    this.crepa = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({ color: 0x46618f, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })); this.crepa.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 2 * 3 * 61), 3)); this.crepa.geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(3 * 2 * 3 * 61).map((_, i) => i % 3 === 1 ? 1 : 0), 3))
+    { const I = []; for (let r = 0; r < 3; r++) for (let i = 0; i < 60; i++) { const ordine = i % 2 ? 30 + (i + 1) / 2 - 1 : 29 - i / 2, k = (r * 61 + ordine) * 2; I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) } this.crepa.geometry.setIndex(I) }
+    this.crepa.frustumCulled = false; this.crepa.visible = false; G.add(this.crepa)
+    const g = this.gc = new THREE.BufferGeometry(); for (const n of ['position', 'normal', 'dati']) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(CU * CV * 3), 3).setUsage(THREE.DynamicDrawUsage))
+    { const I = []; for (let v = 0; v < CV - 1; v++) for (let u = 0; u < CU - 1; u++) { const k = v * CU + u; I.push(k, k + CU, k + 1, k + 1, k + CU, k + CU + 1) } g.setIndex(I) }
+    this.coltre = new THREE.Mesh(g, mondo.matNeve ?? new THREE.MeshStandardMaterial({ color: 0xf3f7fd, roughness: 1 })); this.coltre.receiveShadow = this.coltre.castShadow = true; this.coltre.frustumCulled = false; this.coltre.visible = false; G.add(this.coltre)
+    this.massi = new THREE.InstancedMesh(this.blocchi.m.geometry, this.blocchi.m.material, MASSI); this.massi.count = 0; this.massi.receiveShadow = this.massi.castShadow = true; this.massi.frustumCulled = false; this.massi.visible = false; G.add(this.massi); this.dove = new Float32Array(MASSI * 2); this.nm = 0
+    this.alte = new Float32Array(CU * CV); this.basi = new Float32Array(CU * CV); this.righe = 0; this.capo = 0
   }
-  inizio() { this.f = null; this.quieta = 0 }
+  /** La quota della neve, a maglia di 2,5 m tenuta da parte: qui se ne chiedono centinaia a ogni fotogramma. */
+  suolo(x, z) {
+    const L = 2.5, u = x / L, v = z / L, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, Q = this.quote
+    const h = (I, J) => { const k = I * 65536 + J; let q = Q.get(k); if (q === undefined) { if (Q.size > 9000) Q.clear(); Q.set(k, (q = this.altezza(I * L, J * L))) } return q }
+    return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b
+  }
+  inizio() { this.f = null; this.quieta = 0; this.o.visible = false; this.pulisci() }
   fine() { if (this.f !== null && !this.quieta) this.quieta = 0.001 }
+  /** Via quello che è rimasto della valanga di prima. */
+  pulisci() { this.nata = undefined; this.blocchi.azzera(); this.blocchi.m.visible = this.crepa.visible = this.coltre.visible = this.massi.visible = this.velo.visible = false; this.righe = this.capo = this.nm = this.massi.count = 0; this.coda = 1; this.gira = 0; this.offusca = 0; ARIA_BOSCO.uSoffio.value.w = 0; for (const m of [this.blocchi.m, this.massi, this.coltre]) m.frustumCulled = false }
 
   passo(dt, d, S) {
     const out = []
@@ -60,26 +129,102 @@ export class Slavina {
   }
   scritta(S) { return this.f === null || S.preso ? null : `valanga a ${Math.max(1, Math.round(S.gap ?? DIETRO))} m` }
 
-  /** Ogni fotogramma: le nuvole rotolano dov'è il fronte, poi si posano e spariscono. */
+  /** Ogni fotogramma: il muro rotola dov'è il fronte, poi si affloscia, la polvere si posa e il deposito resta. */
   anima(t, dt, d, S) {
     if (this.f === null) return
-    const V = this.V, P = this.p; let k = 1
-    if (this.quieta) { this.quieta += dt; k = Math.max(0, 1 - this.quieta / 3.2); if (k <= 0) { this.f = null; this.o.visible = this.fumo.m.visible = false; this.quieta = 0; return } this.v *= Math.exp(-dt * 1.6); this.f += this.v * dt }
-
-    const q0 = S?.sguardo ?? 0, sbalzo = q0 ? 11 * Math.min(1, q0 / 0.35) * limita((1.95 - q0) / 0.5, 0, 1) : 0 // mentre la guardi ti piomba quasi addosso
-    for (let i = 0; i < N; i++) {
-      const b = this.b[i], u = i < 14 ? (t * b.passo + b.fase) % 1 : 0, base = S ? S.s : this.f + 12
-      const s = i < 14 ? base - 9 + 48 * u : this.f + sbalzo + ala(b.l) * Math.min(1, this.v / 12) - b.dietro + 1.2 * Math.sin(t * 2.1 + b.fase), q = V.posto(s, b.l)
-      const r = b.r * k * (i < 14 ? Math.min(1, u * 6, (1 - u) * 3) * (0.35 + 0.65 * Math.min(1, (S?.forza ?? 0.5) * 1.6)) : 0.78 + 0.32 * Math.sin(t * 2.7 + b.fase * 3))
-      if (s < 3) P.scale.setScalar(0); else P.scale.set(r, r * (0.6 + 0.4 * k), r)
-      const salto = Math.abs(Math.sin(t * (i < 14 ? 5 : 2.3) + b.fase)) * b.salta * k
-      P.position.set(q.x, this.altezza(q.x, q.z) + r * 0.5 + salto - (1 - k) * 1.2, q.z); P.rotation.set(0, Math.atan2(q.tx, q.tz), 0); P.rotateX(t * b.giro * (this.v / 12) + b.fase); P.updateMatrix(); this.o.setMatrixAt(i, P.matrix)
-      // la polvere nasce davanti al fronte, bassa e larga, e si gonfia: è lei che si vede arrivare
-      if (Math.random() < dt * (i < 14 ? 4 : 11) * k && s > 3) { const g = i < 14 ? 0 : r * (0.75 + 0.5 * Math.random()), w = this.v * (i < 14 ? 1.1 : 2.1); this.fumo.lancia(q.x + q.tx * g + (Math.random() - 0.5) * 4, P.position.y + r * (Math.random() * 1.3 - 0.35), q.z + q.tz * g + (Math.random() - 0.5) * 4, q.tx * w, 1 + Math.random() * 3.6, q.tz * w, i < 14 ? 0.6 : 2.2 + 1.6 * Math.random()) }
+    if (this.nata === undefined) { this.pulisci(); this.nata = 0; this.f0 = this.f; this.v ??= 7; this.spacca(); this.o.visible = true }
+    this.nata += dt; let k = 1
+    if (this.quieta) { this.quieta += dt; k = 1 - liscio(0.2, 4.2, this.quieta); this.v *= Math.exp(-dt * 1.6); this.f += this.v * dt; if (this.quieta > 4.4) return this.posata(d) }
+    const V = this.V, forza = S?.forza ?? 0.3, preso = d.caduta?.causa === 'valanga', q0 = S?.sguardo ?? 0, sbalzo = q0 ? 11 * Math.min(1, q0 / 0.35) * limita((1.95 - q0) / 0.5, 0, 1) : 0 // mentre la guardi ti piomba quasi addosso
+    const nasce = liscio(0.4, 2, this.nata), alta = (2 + 8.5 * nasce) * (0.35 + 0.65 * k) * (0.8 + 0.2 * Math.min(1, this.v / 14)), F = this.f + sbalzo, corre = Math.min(1, this.v / 12) * nasce
+    this.crepa.geometry.setDrawRange(0, 6 * Math.min(180, 60 * Math.floor(this.nata / 0.5) + Math.floor(60 * limita(this.nata / 0.5, 0, 1)))); this.crepa.visible = this.nata < 9
+    this.coda = preso ? Math.max(0, (this.coda ?? 1) - dt * 0.5) : this.quieta ? k : 1; this.pelle(F, alta, corre, nasce)
+    const U = this.muro.material.uniforms; U.uTempo.value = t; { const q = V.posto(Math.max(1, F), 0), w = this.v * dt * k; if (!this.gira) { this.gira = 1; U.uMoto.value.set(q.x, this.suolo(q.x, q.z), q.z) } U.uMoto.value.x += q.tx * w * 0.6; U.uMoto.value.z += q.tz * w * 0.6; U.uMoto.value.y += dt * (0.6 + this.v * 0.22) * k } U.uVia.value = Math.min(1, nasce * 3) * liscio(0, 0.6, k)
+    this.muro.visible = this.nata > 0.4
+    const p01 = qualita.ora.particelle ?? 1, ritmo = (n) => Math.floor(n * dt * Math.min(1.1, p01) + Math.random()); this.fumo.max = 2.6 + 1.8 * Math.min(1, p01)
+    // la polvere nasce al piede, bassa e larga, e davanti si apre; sopra la cresta il vento la strappa
+    if (nasce > 0.05 && k > 0.1) for (let n = ritmo(150 * k * nasce); n > 0; n--) {
+      const l = tra(-1, 1) * 27, piede = Math.random() < 0.65, s = F + ala(l) * corre + (piede ? tra(-1, 2.5) : -tra(4, 14)); if (s < 3) continue
+      const q = V.posto(s, l), y = this.suolo(q.x, q.z), w = this.v * (piede ? tra(0.9, 1.35) : tra(0.4, 0.8))
+      this.sbuffa(q.x, y + (piede ? tra(0.2, 1.6) : alta * tra(0.75, 1.05)), q.z, q.tx * w + tra(-2, 2), piede ? tra(0.6, 3.4) : tra(0.5, 2), q.tz * w + tra(-2, 2), (piede ? tra(0.9, 2.4) : tra(1.4, 3.2)) * (0.5 + 0.5 * nasce), y - 0.4, 0.42)
     }
-    this.o.instanceMatrix.needsUpdate = true
-    // quando ti è addosso la polvere ti sorpassa
-    if (S?.forza > 0.5 && !d.caduta) for (let n = 0; n < 40 * dt * S.forza + Math.random() - 0.5; n++) { const q = V.posto(S.s - 5 + 4 * Math.random(), (S.l ?? 0) + (Math.random() < 0.5 ? -1 : 1) * (2.4 + 4 * Math.random())); this.fumo.lancia(q.x, this.altezza(q.x, q.z) + 0.4 + Math.random() * 2, q.z, q.tx * (d.v + 6), 0.8, q.tz * (d.v + 6), 0.9) }
+    // i blocchi: schizzano dal piede, rotolano avanti, il fronte li riprende
+    const B = this.blocchi; B.m.visible = true
+    if (corre > 0.2 && !this.quieta) for (let n = ritmo(34 * corre); n > 0; n--) { const l = tra(-1, 1) * 22; if (S && this.nata > 1.5 && Math.abs(l - (S.l ?? 0)) < 3.2) continue; const q = V.posto(F + ala(l) * corre + tra(-1, 2), l), y = this.suolo(q.x, q.z), w = this.v * tra(0.85, 1.35); B.lancia(q.x, y + tra(0.3, 1.8), q.z, q.tx * w + tra(-2.5, 2.5), tra(1, 5), q.tz * w + tra(-2.5, 2.5), 0.12 + 0.75 * Math.random() ** 2.6, 240) }
+    if (S && forza > 0.4 && !d.caduta && !this.quieta) for (let n = ritmo(7 * forza); n > 0; n--) { const l = (S.l ?? 0) + (Math.random() < 0.5 ? -1 : 1) * tra(3.2, 8), q = V.posto(S.s - 6, l), w = d.v + tra(3, 8); B.lancia(q.x, this.suolo(q.x, q.z) + 0.6, q.z, q.tx * w, tra(1, 4), q.tz * w, tra(0.08, 0.34), 60) } // qualcuno ti sorpassa
+    B.aggiorna(dt, 0.12, (x, z, r, v) => { if (r > 0.16) { const y = this.suolo(x, z); for (let i = 0; i < 3; i++) this.sbuffa(x, y + 0.1, z, tra(-1.5, 1.5), tra(0.3, 1.6), tra(-1.5, 1.5), r * tra(0.7, 1.3), y - 0.1, 0.9) } })
+    // il soffio: piega gli alberi che ha davanti e li fa scaricare
+    { const q = V.posto(F + 9, 0), W = ARIA_BOSCO; W.uSoffio.value.set(q.x, q.z, 42, corre * k); W.uSoffioV.value.set(q.tx, q.tz)
+      if ((this.colpo = (this.colpo ?? 0) - dt) < 0 && corre * k > 0.3) { this.colpo = 0.22; const l = tra(-1, 1) * 28, a = V.posto(F + ala(l) + 5, l); this.mondo.boschi?.scrolla?.(a.x, this.suolo(a.x, a.z), a.z, 8, 0.9, null, 1) } }
+    this.stendi(d, preso)
+    // quando ti è addosso la polvere ti sorpassa e copre la vista; se ti prende è tutto bianco, poi si dirada
+    if (S && forza > 0.5 && !d.caduta) for (let n = ritmo(44 * forza); n > 0; n--) { const q = V.posto(S.s - 5 + 4 * Math.random(), (S.l ?? 0) + (Math.random() < 0.5 ? -1 : 1) * tra(2, 6)), y = this.suolo(q.x, q.z); this.sbuffa(q.x, y + tra(0.3, 2.4), q.z, q.tx * (d.v + 7), 0.8, q.tz * (d.v + 7), tra(0.4, 1), y - 0.3, 0.8) }
+    const mira = preso ? 0.96 * (1 - liscio(0.9, 2.4, d.caduta.t)) : d.caduta ? 0 : liscio(0.62, 1.05, forza) * 0.42 * k * (S ? 1 : 0); this.offusca += (mira - this.offusca) * (1 - Math.exp(-dt * (mira > this.offusca ? 9 : 2.6)))
+    this.velo.visible = this.offusca > 0.02; this.velo.material.uniforms.uQuanto.value = this.offusca; this.velo.material.uniforms.uTempo.value = t
+    d.rombo = Math.max(forza, 0.25 * nasce) * k // lo sentono le mani: comandi.js
     this.fumo.passo(dt, d)
+  }
+  sbuffa(x, y, z, vx, vy, vz, dim, suolo, svelta) { Spruzzi.prototype.lancia.call(this.fumo, x, y, z, vx, vy, vz, dim, NUVOLA, suolo, 1, svelta) }
+  /** Finita: il muro e la polvere se ne vanno, blocchi e coltre restano dove sono fino alla prossima. */
+  posata(d) { this.f = null; this.quieta = 0; this.nata = undefined; this.offusca = 0; this.o.visible = this.fumo.m.visible = this.crepa.visible = this.velo.visible = false; ARIA_BOSCO.uSoffio.value.w = 0; d.rombo = 0; this.fumo.azzera(); for (const m of [this.blocchi.m, this.massi, this.coltre]) { m.computeBoundingSphere ? m.computeBoundingSphere() : m.geometry.computeBoundingSphere(); m.frustumCulled = true } }
+
+  /** Prima di tutto la neve si spacca: una linea a zig zag di traverso, dove la lastra si stacca. */
+  spacca() {
+    const P = this.crepa.geometry.attributes.position; let q = 0
+    for (let r = 0; r < 3; r++) for (let i = 0; i <= 60; i++) {
+      const u = i / 30 - 1, l = r ? (r > 1 ? 1 : -1) * 9 + u * 7 : u * 25, zig = (grana(i * 0.9, r * 9) - 0.5) * 1.6 + (caso(i, r + 3) - 0.5) * 0.35, s = this.f0 + 12 + (r ? 2.2 + (r > 1 ? 1 : -1) * u * 2.4 : -((u * 3) ** 2) * 0.5) + zig, w = (r ? 0.08 : 0.24) * (1 - u * u) * (0.6 + caso(i, r)) + 0.012
+      for (const e of [-w, w]) { const a = this.V.posto(Math.max(2, s + e), l); P.setXYZ(q++, a.x, this.altezza(a.x, a.z) + 0.03, a.z) }
+    }
+    P.needsUpdate = true; for (let i = 0; i < 26; i++) { const a = this.V.posto(this.f0 + 12, tra(-18, 18)), y = this.suolo(a.x, a.z); this.sbuffa(a.x, y + 0.1, a.z, tra(-0.6, 0.6), tra(0.6, 2.2), tra(-0.6, 0.6), tra(0.15, 0.4), y - 0.05, 0.8) }
+  }
+
+  /** L'ossatura del muro (rada, con le quote vere) e la pelle fitta sopra; le bolle le aggiunge la scheda. */
+  pelle(F, alta, corre, nasce) {
+    const O = this.oss ??= new Float32Array(GU * GV * 4), V = this.V, g = this.muro.geometry.attributes, P = g.position.array, N = g.fuori.array, W = g.dove.array, A = this.p, lunga = LUNGA * (0.3 + 0.7 * nasce) * (0.35 + 0.65 * (this.coda ?? 1))
+    for (let i = 0; i < GU; i++) {
+      const l = (i / (GU - 1) * 2 - 1) * LARGO, lato = 1 - liscio(0.72, 1, Math.abs(l) / LARGO), testa = F + ala(l) * corre, h = alta * (0.75 + 0.5 * Math.min(1, Math.abs(l) / 18)) * (0.25 + 0.75 * lato)
+      for (let j = 0; j < GV; j++) { const [dietro, su] = PROFILO[j], s = testa - dietro * lunga, a = V.posto(Math.max(1, s), l), k = (j * GU + i) * 4, vivo = liscio(-4, 6, s); O[k] = a.x; O[k + 1] = this.suolo(a.x, a.z) + su * h * vivo; O[k + 2] = a.z; O[k + 3] = h * vivo * liscio(-0.12, 0.35, su) }
+    }
+    for (let v = 0; v < NV; v++) { const y = v / (NV - 1) * (GV - 1), j = Math.min(GV - 2, Math.floor(y)), b = y - j
+      for (let u = 0; u < NU; u++) { const x = u / (NU - 1) * (GU - 1), i = Math.min(GU - 2, Math.floor(x)), a = x - i, k = (j * GU + i) * 4, q = (v * NU + u) * 3
+        for (let c = 0; c < 4; c++) { const z = (O[k + c] * (1 - a) + O[k + 4 + c] * a) * (1 - b) + (O[k + GU * 4 + c] * (1 - a) + O[k + GU * 4 + 4 + c] * a) * b; if (c < 3) P[q + c] = z; else W[q + 2] = z }
+      } }
+    for (let v = 0; v < NV; v++) for (let u = 0; u < NU; u++) {
+      const q = (v * NU + u) * 3, a = (v * NU + Math.max(0, u - 1)) * 3, b = (v * NU + Math.min(NU - 1, u + 1)) * 3, c = (Math.max(0, v - 1) * NU + u) * 3, e = (Math.min(NV - 1, v + 1) * NU + u) * 3
+      let vx = P[e] - P[c], vy = P[e + 1] - P[c + 1], vz = P[e + 2] - P[c + 2]; const l = 1 / (Math.hypot(vx, vy, vz) || 1); vx *= l; vy *= l; vz *= l
+      const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2]; A.set(vy * uz - vz * uy, vz * ux - vx * uz, vx * uy - vy * ux).normalize(); if (this.verso === undefined && v === 12) this.verso = A.y < 0 ? -1 : 1
+      N[q] = A.x * (this.verso ?? 1); N[q + 1] = A.y * (this.verso ?? 1); N[q + 2] = A.z * (this.verso ?? 1)
+    }
+    for (const n of ['position', 'fuori', 'dove']) g[n].needsUpdate = true
+  }
+
+  /** La coltre si allunga dove il fronte è già passato (sotto la polvere: non si vede nascere). Chi ne esce si scava la strada. */
+  stendi(d, preso) {
+    const G = this.gc.attributes, P = G.position.array, H = this.alte, Y = this.basi, da = this.f0 + 14, fin = this.f - (this.quieta ? 2 : 5); let tocca = 1e9, ultima = -1
+    while (da + this.righe * MAGLIA < fin && this.righe < 4000) { // l'anello non serve: quando è piena si riparte da più avanti, il pezzo vecchio è alle spalle nella polvere
+      if (this.righe - this.capo >= CV) { this.capo += 30; P.copyWithin(0, 30 * CU * 3); H.copyWithin(0, 30 * CU); Y.copyWithin(0, 30 * CU); tocca = 0; ultima = CV - 1 }
+      const v = this.righe - this.capo, s = da + this.righe * MAGLIA, inizio = liscio(0, 7, this.righe)
+      for (let u = 0; u < CU; u++) { const l = (u / (CU - 1) * 2 - 1) * (CU - 1) / 2 * MAGLIA, a = this.V.posto(s, l), k = v * CU + u, orlo = 1 - liscio(9.5, 13.4, Math.abs(l)), n1 = grana(a.x * 0.31, a.z * 0.31), n2 = grana(a.x * 0.95 + 9, a.z * 0.95), n3 = caso(Math.round(a.x * 3), Math.round(a.z * 3))
+        H[k] = (0.14 + 0.95 * n1 * n1 + 0.85 * Math.max(0, n2 - 0.35) + 0.34 * n3) * orlo * inizio - (1 - orlo * inizio) * 0.25; Y[k] = this.suolo(a.x, a.z); P[k * 3] = a.x; P[k * 3 + 2] = a.z }
+      if (this.righe > 3) for (let i = 0; i < 3; i++) { const u = 3 + Math.floor(Math.random() * (CU - 6)), k = v * CU + u, r = 0.07 + 0.4 * Math.random() ** 3; if (H[k] < 0.1) continue // i blocchi restano mezzi sepolti
+        const n = this.nm++ % MASSI, x = P[k * 3], z = P[k * 3 + 2]; this.dove[n * 2] = x; this.dove[n * 2 + 1] = z; this.massi.setMatrixAt(n, MM.compose(MP.set(x, Y[k] + H[k] + r * tra(-0.2, 0.45), z), MQ.setFromEuler(ME.set(tra(0, 6), tra(0, 6), tra(0, 6))), MS.set(r * tra(0.8, 1.35), r * tra(0.65, 1), r * tra(0.85, 1.15)))); this.massi.count = Math.min(MASSI, this.nm); this.massi.instanceMatrix.needsUpdate = true; this.massi.visible = true }
+      tocca = Math.min(tocca, v - 1); ultima = Math.max(ultima, v); this.righe++
+    }
+    const n = this.righe - this.capo; if (n < 3) return
+    // la buca di chi si tira fuori: segue chi si muove, e resta aperta
+    const raggio = d.caduta && preso ? 1.5 * liscio(1.1, 2.1, d.caduta.t) : d.caduta ? 0 : 1.35
+    if (raggio > 0.05) for (let v = 0; v < n; v++) { const m = (v * CU + (CU >> 1)) * 3; if (Math.abs(P[m] - d.x) > 18 || Math.abs(P[m + 2] - d.z) > 18) continue
+      for (let u = 0; u < CU; u++) { const k = v * CU + u, r = Math.hypot(P[k * 3] - d.x, P[k * 3 + 2] - d.z); if (r > raggio + 0.9) continue; const giu = r < raggio ? -0.12 : -0.12 + (r - raggio) / 0.9 * 1.3; if (giu < H[k]) { H[k] = giu; tocca = Math.min(tocca, v - 1); ultima = Math.max(ultima, v + 1) } } }
+    if (raggio > 0.05) for (let n = 0; n < this.massi.count; n++) if (Math.hypot(this.dove[n * 2] - d.x, this.dove[n * 2 + 1] - d.z) < raggio + 0.25) { this.dove[n * 2] = 1e9; this.massi.setMatrixAt(n, MM.makeScale(0, 0, 0)); this.massi.instanceMatrix.needsUpdate = true }
+    if (preso && d.caduta.t > 1.1 && d.caduta.t < 1.9 && Math.random() < 0.5) for (let i = 0; i < 2; i++) { const y = this.suolo(d.x, d.z) + 0.8, a = tra(0, 6.28); this.blocchi.lancia(d.x, y, d.z, Math.cos(a) * tra(1, 3), tra(2, 4), Math.sin(a) * tra(1, 3), tra(0.05, 0.16), 200); for (let j = 0; j < 4; j++) this.fumo.lancia(d.x, y, d.z, tra(-2.5, 2.5), tra(1, 4), tra(-2.5, 2.5), 0.2) }
+    if (ultima < 0) return
+    const N = G.normal.array, D = G.dati.array; tocca = Math.max(0, tocca); ultima = Math.min(n - 1, ultima)
+    for (let v = tocca; v <= ultima; v++) for (let u = 0; u < CU; u++) { const k = v * CU + u; P[k * 3 + 1] = Y[k] + (v === n - 1 ? -0.25 : H[k]); D[k * 3] = 0.013; D[k * 3 + 1] = 6; D[k * 3 + 2] = limita(0.35 - H[k] * 0.4, 0, 0.3) }
+    for (let v = tocca; v <= ultima; v++) for (let u = 0; u < CU; u++) {
+      const q = (v * CU + u) * 3, a = (v * CU + Math.max(0, u - 1)) * 3, b = (v * CU + Math.min(CU - 1, u + 1)) * 3, c = (Math.max(0, v - 1) * CU + u) * 3, e = (Math.min(n - 1, v + 1) * CU + u) * 3
+      const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[e] - P[c], vy = P[e + 1] - P[c + 1], vz = P[e + 2] - P[c + 2]; let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const l = (y < 0 ? -1 : 1) / (Math.hypot(x, y, z) || 1); N[q] = x * l; N[q + 1] = y * l; N[q + 2] = z * l
+    }
+    for (const a of ['position', 'normal', 'dati']) { G[a].addUpdateRange(tocca * CU * 3, (ultima - tocca + 1) * CU * 3); G[a].needsUpdate = true }
+    this.gc.setDrawRange(0, (n - 1) * (CU - 1) * 6); this.coltre.visible = true
   }
 }
