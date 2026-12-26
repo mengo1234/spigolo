@@ -75,11 +75,11 @@ export function segnaPiste({ scena, altezza, piste, vicina, sgombro = () => true
 
 const BORDO = { value: new THREE.Vector2(MISURE.bordiPieni, MISURE.bordiVia) }
 /** La riga di colorante: da vicino granulosa e sottile, da lontano si allarga un poco e diventa piena, poi svanisce: sul versante di fronte si vede solo la neve battuta. */
-function spruzza(m, largo) {
+export function spruzza(m, largo) {
   m.onBeforeCompile = (s) => {
     s.uniforms.uBordo = BORDO
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying float vD; ${largo ? 'attribute vec3 dentro;' : ''} varying float vLontano; varying vec2 vSuolo;`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvSuolo=position.xz; vD=distance(transformed,cameraPosition); vLontano=smoothstep(35.,320.,vD); ${largo ? 'transformed+=dentro*vLontano*.95;' : ''} transformed.y+=vLontano*.4;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvec3 qui=(modelMatrix*vec4(transformed,1.)).xyz; vSuolo=qui.xz; vD=distance(qui,cameraPosition); vLontano=smoothstep(35.,320.,vD); ${largo ? 'transformed+=dentro*vLontano*.95;' : ''} transformed.y+=vLontano*.4;`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec2 uBordo; varying float vD, vLontano; varying vec2 vSuolo;
       float hS(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
       float gS(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hS(i),hS(i+vec2(1,0)),f.x),mix(hS(i+vec2(0,1)),hS(i+vec2(1,1)),f.x),f.y); }`)

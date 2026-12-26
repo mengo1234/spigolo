@@ -1,12 +1,12 @@
 // Quello che si lancia: la granata, la granata di neve e la scatola di botti. Arco di prova, rimbalzi e rotolate sul pendio, miccia,
 // scoppio con la colonna di neve, cratere, onda che butta giù tutto e, dove il pendio è carico, una piccola valanga.
 import * as THREE from 'three'
+import { materiaNeve, pallaPigiata } from './palle-neve.js'
 import { limita } from './corpo.js'
 import { modello } from './armi-modelli.js'
 import { cadi } from './caduta.js'
 import { bestie } from './armi.js'
 import { Gesti } from './gesti.js'
-import { grumo } from './oggetti.js'
 import { FUMO, FUOCO, SCINTILLA, Fumo } from './fumo.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 import { colpetto, palo } from './palo.js'
@@ -38,7 +38,7 @@ export class Granate {
     if (this.pronto) return; this.pronto = true; this.scena = scena; this.fumo = new Fumo(scena)
     this.punti = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, toneMapped: false, depthTest: true }), 30); this.punti.frustumCulled = false; this.punti.count = 0; scena.add(this.punti)
     this.cerchio = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff7a45, transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); this.cerchio.visible = false; scena.add(this.cerchio)
-    this.nevi = new THREE.InstancedMesh(grumo(1, 0.12, 5, 14), new THREE.MeshStandardMaterial({ color: 0xf6faff, roughness: 1, emissive: 0x2c4468, emissiveIntensity: 0.35 }), 12); this.nevi.frustumCulled = false; this.nevi.count = 0; this.nevi.castShadow = true; scena.add(this.nevi)
+    this.nevi = new THREE.InstancedMesh(pallaPigiata(0.7), materiaNeve(), 12); this.nevi.frustumCulled = false; this.nevi.count = 0; this.nevi.castShadow = true; scena.add(this.nevi)
     this.lampo = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); this.lampo.visible = false; this.lampoT = 9; scena.add(this.lampo)
     this.onda = new THREE.Mesh(anello(), new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); this.onda.visible = false; scena.add(this.onda); this.o = new THREE.Object3D()
   }

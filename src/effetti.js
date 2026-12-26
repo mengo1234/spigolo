@@ -43,7 +43,7 @@ export class Effetti {
     const botta = T ? limita(1 - T.t / (0.12 + 0.5 * T.soffice), 0, 1) * limita(T.vn / 7, 0.3, 1.2) : 0 // appena toccato: buco largo e orli alti
     const inciso = duro * (0.05 * botta + 0.03 * liscio(0.35, 0.95, e) * liscio(4, 11, v) * (1 - traverso)) * (1 - 0.8 * (d.gelo ?? 0))
     const prof = sotto * fr + inciso + 0.02 * fr
-    S.segui({ x, z, dx: Math.sin(corsa), dz: -Math.cos(corsa), prof, mezzo: mezzo + 0.05 * botta * fr, largo: largo + fr * (0.05 + 0.16 * botta + 0.1 * sotto), orlo: Math.min(0.2, prof * (0.16 + 0.16 * botta + 0.16 * e)) + 0.025 * duro * botta + 0.25 * inciso * (1 - 0.7 * traverso), fuori: Math.sign(d.spigolo) * e * 0.8, rotta: 0.35 + 0.65 * Math.max(botta, traverso, fr * 0.5), mucchio: Math.min(0.3, traverso * liscio(1.5, 9, v) * (0.07 + 0.2 * fr) + 0.16 * botta * fr), davanti, aperto })
+    S.segui({ x, z, dx: Math.sin(corsa), dz: -Math.cos(corsa), prof, mezzo: mezzo + 0.05 * botta * fr, largo: largo * (1 - 0.5 * duro * e * (1 - traverso)) + fr * (0.05 + 0.16 * botta + 0.1 * sotto), orlo: Math.min(0.2, prof * (0.16 + 0.16 * botta + 0.16 * e)) + 0.025 * duro * botta + 0.25 * inciso * (1 - 0.7 * traverso), stretto: duro, fuori: Math.sign(d.spigolo) * e * (0.8 + 0.25 * duro), rotta: 0.35 + 0.65 * Math.max(botta, traverso, fr * 0.5, duro * 0.95), mucchio: Math.min(0.3, traverso * liscio(1.5, 9, v) * (0.07 + 0.2 * fr) + 0.16 * botta * fr), davanti, aperto })
   }
 
   /** Cambio di posto (partenza, seggiovia, cartina): la matita si alza e l'aria si pulisce; le tracce restano. */
@@ -68,7 +68,7 @@ export class Effetti {
     }
     if (!d.aria) {
       const der = Math.max(Math.abs(d.derapata ?? 0), d.attrezzo === 'tavola' ? Math.abs(Math.sin(d.rotta - corsa)) : 0), e = limita(Math.abs(d.spigolo) / 55, 0, 1), l = Math.sign(d.spigolo) || 1
-      const q = d.caduta ? 1.6 * liscio(1.5, 8, v) : (liscio(0.25, 0.8, der) * liscio(3, 11, v) + 0.45 * liscio(0.7, 1, e) * liscio(9, 17, v)) * (1 - 0.7 * gelo)
+      const q = d.caduta ? 1.6 * liscio(1.5, 8, v) : (liscio(0.25, 0.8, der) * liscio(3, 11, v) + 0.5 * liscio(0.35, 0.95, e) * liscio(6, 15, v)) * (1 - 0.7 * gelo)
       for (let i = quante(62 * q, dt); i > 0; i--) { const t = tra(-0.8, 0.8), s = v * (d.caduta ? tra(0.15, 1.05) : der > 0.25 ? tra(0.45, 1.15) : tra(0.35, 0.75)), f = der > 0.25 || d.caduta ? tra(-1, 1) * tra(0.6, 2.8) : -l * tra(0.8, 3.6), u = v * dt * Math.random(), r = taglia(0.007, 0.045 + 0.05 * fr); Z.lancia(p.x - cz * t * 0.6 + cx * (0.3 - u), p.y + 0.06, p.z + cx * t * 0.6 + cz * (0.3 - u), cx * s - cz * f, tra(0.4, 1.4) + 2.2 * Math.random() ** 2, cz * s + cx * f, r, 8) }
     }
     Z.aggiorna(dt, fr); this.impronta?.aggiorna()
@@ -136,13 +136,13 @@ export class Effetti {
     // ───── il ventaglio della lamina: granelli dalla coda dello sci esterno, e dietro la farina
     const qc = liscio(2.5, 11, v) * (liscio(0.1, 0.85, e) * 1.15 + sk * 0.9) * duro * (1 - der)
     const sci = d.spigolo > 0 ? 0 : 1
-    for (let i = quante(330 * qc * limita(v / 14, 0.5, 1.4), dt); i > 0; i--) {
+    for (let i = quante(620 * qc * limita(v / 14, 0.5, 1.4), dt); i > 0; i--) {
       const f = piedi[Math.random() < 0.72 ? sci : 1 - sci], a = tra(-0.95, 0.15), fuori = tra(1.2, 4.8) * (0.55 + 0.6 * e), su = tra(0.7, 3.4) * (0.45 + 0.75 * e)
-      sp.lancia(f.x + dir.x * a, f.y + 0.03, f.z + dir.z * a, cx * v * tra(0.45, 0.75) + lx * fuori, su, cz * v * tra(0.45, 0.75) + lz * fuori, tra(0.018, 0.048), GRANELLO, f.y - 0.1)
+      sp.lancia(f.x + dir.x * a, f.y + 0.03, f.z + dir.z * a, cx * v * tra(0.45, 0.75) + lx * fuori, su, cz * v * tra(0.45, 0.75) + lz * fuori, taglia(0.012, 0.05), GRANELLO, f.y - 0.1)
     }
-    for (let i = quante(95 * qc, dt); i > 0; i--) {
+    for (let i = quante(230 * qc, dt); i > 0; i--) {
       const f = piedi[sci], a = tra(-1.2, -0.35), fuori = tra(0.6, 2.6) * (0.5 + e)
-      sp.lancia(f.x + dir.x * a + lx * 0.15, f.y + 0.1, f.z + dir.z * a + lz * 0.15, cx * v * tra(0.25, 0.5) + lx * fuori, tra(0.4, 1.7) * (0.4 + e), cz * v * tra(0.25, 0.5) + lz * fuori, 0.13 + 0.1 * e, NUVOLA, f.y - 0.04)
+      sp.lancia(f.x + dir.x * a + lx * 0.15, f.y + 0.1, f.z + dir.z * a + lz * 0.15, cx * v * tra(0.25, 0.5) + lx * fuori, tra(0.4, 1.7) * (0.4 + e), cz * v * tra(0.25, 0.5) + lz * fuori, 0.055 + 0.07 * e * Math.random(), NUVOLA, f.y - 0.04, 0.8, 0.85)
     }
     // ───── frenata: il muro di neve buttato avanti, nella direzione in cui scivoli
     const qf = liscio(0.08, 0.55, der) * liscio(0.8, 8, v)
@@ -170,14 +170,14 @@ export class Effetti {
     // ───── neve fresca: gli scarponi la spaccano, si alza una nuvola pesante che resta dietro; in curva va a muro
     if (fr > 0.05) {
       const q = fr * liscio(1.5, 9, v) * (0.75 + 0.55 * liscio(9, 22, v)) * (1 - 0.45 * uovo) * (1 + 0.8 * limita(d.sprofonda ?? 0, 0, 1.5)) // quando affondi ne sposti di più
-      for (let i = quante(64 * q * (1 + 1.3 * e), dt); i > 0; i--) {
+      for (let i = quante(96 * q * (1 + 1.3 * e), dt); i > 0; i--) {
         // le nuvole si aprono ai lati: in mezzo il solco dietro di te resta in vista
         const f = piedi[i & 1], a = tra(0.1, 1.1), x = f.x - dir.x * a, z = f.z - dir.z * a, fuori = (i & 1 ? 1 : -1) * tra(0.5, 1.9) + lato * e * tra(0, 4), y = M.altezza(x, z)
-        sp.lancia(x, y + 0.12, z, cx * v * tra(0.4, 0.68) - dir.z * fuori, tra(0.3, 1.3 + 2.4 * e) * (1 - 0.45 * uovo), cz * v * tra(0.4, 0.68) + dir.x * fuori, 0.13 + 0.09 * q + 0.08 * e, NUVOLA, y - 0.03, 0.7)
+        sp.lancia(x, y + 0.12, z, cx * v * tra(0.4, 0.68) - dir.z * fuori, tra(0.3, 1.3 + 2.4 * e) * (1 - 0.45 * uovo), cz * v * tra(0.4, 0.68) + dir.x * fuori, 0.08 + 0.07 * q + 0.06 * e, NUVOLA, y - 0.03, 0.7)
       }
-      for (let i = quante(120 * q, dt); i > 0; i--) {
+      for (let i = quante(230 * q, dt); i > 0; i--) {
         const f = piedi[i & 1], fuori = (i & 1 ? 1 : -1) * tra(0.4, 2.2) + lato * e * tra(0, 4)
-        sp.lancia(f.x - dir.x * tra(-0.4, 0.8), f.y + 0.12, f.z - dir.z * tra(-0.4, 0.8), cx * v * tra(0.5, 0.8) - dir.z * fuori, tra(1, 3.6), cz * v * tra(0.5, 0.8) + dir.x * fuori, tra(0.03, 0.08), GRANELLO, f.y - 0.2)
+        sp.lancia(f.x - dir.x * tra(-0.4, 0.8), f.y + 0.12, f.z - dir.z * tra(-0.4, 0.8), cx * v * tra(0.5, 0.8) - dir.z * fuori, tra(1, 3.6), cz * v * tra(0.5, 0.8) + dir.x * fuori, taglia(0.014, 0.075), GRANELLO, f.y - 0.2)
       }
     }
     return this.colpo
