@@ -5,7 +5,7 @@
 - A casa: in `src/qualita.js` ho cambiato solo `alberiVicini` e `alberiMedi`.
 - Peso nel gioco vero, bosco, livello leggera: 1642k → 1738k triangoli (+6%). Sul telefono non è misurato. Attenzione: `arredo` va lanciata su un server Vite appena acceso, se no dopo una modifica i moduli si sdoppiano e dà falsi NO.
 - **FATTO, alberi, secondo giro (26/12):** tolto il cambio che si notava a 45 metri e schiarito il cirmolo. La variazione di sagoma di ogni albero ora dipende solo dall'altezza (palchi, larghezza, fusto curvo), così il cartello lontano la rifà identica da ogni lato: chi la tocca in `src/alberi.js` deve toccare anche la sua inversa in `src/alberi-lontani.js`. La neve segue l'albero e non il mondo (`vCasa`), i lati fotografati sono 12, i cuscini di mezzo hanno sei facce nel verso giusto, il colletto al piede è un anello stretto. In `natura-3d` ho alzato il tetto della versione di mezzo (abeti 1800/1600/1600, cirmolo 2250).
-- PROSSIMO: movimenti della gente.
+- **COMINCIO (26/12): movimenti della gente**, secondo giro. Prima una prova che misura (scatti, piedi che scivolano, ginocchia che schioccano), poi le cadute: oggi chi cade ruota rigido come un'asse. File: `movimenti.js`, `rialzarsi.js`, `passi-veri.js`, uno nuovo per le cadute; in `persone.js` tocco solo `terra()`. A cose-sfuse: `crolla` e `butta` restano vostri, non li cambio.
 
 ## Voti di partenza (foto da vicino, 0,5–4 m)
 | cosa | voto | che cosa non va |
