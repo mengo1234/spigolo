@@ -43,10 +43,13 @@ Ho fotografato da 20-30 cm, in ultra, sci, tavole, attacchi, bastoncini, caschi,
 
 **Sottogola** (`caschi.js`): era un pezzo di nastro che finiva a metà guancia e si impastava nello scaldacollo. Ora è un nastro solo da orecchio a orecchio sotto il mento, con fibbia, passante, capo libero e cuscinetto morbido, sia sullo scaldacollo di chi gioca sia sul collo nudo della gente. I bulloni della mentoniera da gara poggiano sulla piastra.
 
+**Laccio della gente** (`laccio-gente.js`, nuovo): chi scende vicino a noi teneva il bastoncino senza laccio, che invece la figura lontana aveva. Ora un nastro esce dal pomo e gira attorno al polso, misurato sul guanto vero (adulti e bambini, destra e sinistra). Sparisce quando la mano lascia la presa. Costa un disegno in più a persona vicina.
+
 **Zaino della scuola** (`zaini.js`): le due strisce chiare non seguono più ogni grinza.
 
-Fogli prima e dopo: [bastoncini](../prove/fogli/recupero-bastoncini.jpg), [rastrelliera](../prove/fogli/recupero-rastrelliera.jpg), [sottogola](../prove/fogli/recupero-sottogola.jpg), [sottogola della gente](../prove/fogli/recupero-sottogola-gente.jpg), [zaino della scuola](../prove/fogli/recupero-zaino-scuola.jpg). Si rifanno con `prove/attrezzi-vicino.mjs` e `prove/caschi-gente.studio`.
+Fogli prima e dopo: [bastoncini](../prove/fogli/recupero-bastoncini.jpg), [rastrelliera](../prove/fogli/recupero-rastrelliera.jpg), [sottogola](../prove/fogli/recupero-sottogola.jpg), [sottogola della gente](../prove/fogli/recupero-sottogola-gente.jpg), [laccio della gente](../prove/fogli/recupero-laccio-gente.jpg), [zaino della scuola](../prove/fogli/recupero-zaino-scuola.jpg). Si rifanno con `prove/attrezzi-vicino.mjs`, `prove/mani-pista-foto.mjs` e `prove/caschi-gente.studio`.
 
-Prove passate: `bastoni`, `rastrelliera`, `attacchi-sci`, `sci-spalla`, `sfuse-accessori`, `aste-folla`, `caschi` (272 incastri), `caschi-forme`, `volti`, `zaini-officina`, `divisa` e le altre degli appoggi, più la build. `in-giro sci` ha dato un NO al primo passaggio («divisi: due segni…») e tutto bene al secondo, senza modifiche in mezzo: va tenuta d'occhio.
+Prove passate: `laccio-gente` (nuova), `corpi`, `cambio-presa`, `appoggi-pista`, `bastoni`, `rastrelliera`, `attacchi-sci`, `sci-spalla`, `sfuse-accessori`, `aste-folla`, `caschi` (272 incastri), `caschi-forme`, `volti`, `zaini-officina`, `divisa` e le altre degli appoggi, più la build. `in-giro sci` ha dato un NO al primo passaggio («divisi: due segni…») e tutto bene al secondo, senza modifiche in mezzo: va tenuta d'occhio.
 
 A oggetti: in `rastrelliera-vicina.js` cambiata solo la riga dei colori del bastoncino.
+A persone: in `corpi-pista.js` aggiunte le righe del laccio accanto a quelle delle aste.
