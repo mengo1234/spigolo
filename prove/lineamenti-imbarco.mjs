@@ -19,6 +19,19 @@ for (const n of [1, 3, 4, 6]) {
   const vestita = officina.vesti(g, p), Z = g.userData.zone
   const zona = i => Z[i] >> 6, indici = Array.from(g.index.array)
   const inVista = indici.filter(i => testa.has(zona(i)))
+  // Le facce senza tessuto saltano la lettura del bianco sull'atlante.
+  // Il segnale nello shader è piatto, quindi deve valere su tutta la faccia.
+  for (const modello of [base, vestita]) {
+    const { uv } = modello.attributes, f = modello.index.array
+    const bianco = i => uv.getX(i) === sarto.BIANCO[0] && uv.getY(i) === sarto.BIANCO[1]
+    let piene = 0
+    for (let i = 0; i < f.length; i += 3) {
+      const uniforme = bianco(f[i])
+      assert.ok(bianco(f[i+1]) === uniforme && bianco(f[i+2]) === uniforme, 'pezza mista')
+      if (uniforme) piene++
+    }
+    assert.ok(piene && piene < f.length / 3)
+  }
   const limite = base.attributes.position.count
   assert.ok(inVista.length && inVista.every(i => i >= limite && i < Z.length))
   const nuovi = [...new Set(inVista)]
