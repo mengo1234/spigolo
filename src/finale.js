@@ -77,6 +77,7 @@ export class Finale {
     if (t < 1.8 && !this.saltato) d.v = Math.min(d.v, Math.max(0, this.v0 * (1 - t / 1.8))); else { d.v = 0; d.trattieni = true }
     if (t < 1.85) { rif.x = d.x; rif.z = d.z; rif.rotta = d.rotta }
     this.k = sfuma(0.5, 1.6, t); if (t > 5.2) this.corpo.vai('steso', 1.1); else if (t > 4.1) this.corpo.vai('mano', 0.8); else if (t > 2.6) this.corpo.vai('ginocchia', 0.75); this.corpo.passo(dt)
+    { const giu = 0.065 * sfuma(5.3, 6.3, t); d.affondo = Math.max(d.affondo ?? 0, giu); const C = this.corpo.c; for (let i = 0; i < 2; i++) { C.sciVia[i].p[1] = 0.012 + d.affondo; C.astaVia[i].p[1] = 0.045 + d.affondo } } // chi si stende affonda nella neve col suo peso; sci e bastoncini, leggeri, restano in superficie
     this.notte.imposta(sfuma(1, 4.6, t), dt); this.notte.nevica(t > 1.6, dt, scena.c, scena.t)
     this.una('cuore1', 2.7, () => cuore(s, 0.34)); this.una('cuore2', 4.2, () => cuore(s, 0.28)); this.una('cuore3', 6, () => cuore(s, 0.2)); this.una('neve', 5.6, () => this.gioco.neve())
     this.una('ulula', 4.4, () => { ulula(s, 0, 1, 0.75); ulula(s, 1.5, 1.19, 0.5); ulula(s, 2.4, 0.86, 0.35) }); this.una('voce', 5.9, () => A.voce.di('Lupi…', { forza: true }))
@@ -94,7 +95,7 @@ export class Finale {
 
   /** Il fiato dei lupi nella luce della luna, e il capobranco che scopre i denti. */
   fiatoLupi(dt) {
-    const l = this.lupi?.lupi, t = this.t; if (!l?.length || t < 6 || this.saltato) return; const c = this.capo; if (c?.vivo && t > 7.9 && t < 9.4) c.C.bocca = Math.max(c.C.bocca, 0.62 + 0.16 * Math.sin(t * 23)) * sfuma(7.9, 8.4, t)
+    const l = this.lupi?.lupi, t = this.t; if (!l?.length || t < 6 || this.saltato) return; const c = this.capo; if (c?.vivo && t > 7.9 && t < 9.4) { const k = sfuma(7.9, 8.4, t); c.C.bocca = Math.max(c.C.bocca, 0.40 + 0.10 * Math.sin(t * 23)) * k; c.C.ringhio = Math.max(c.C.ringhio, k) }
     if ((this.sbuffi -= dt) > 0) return; this.sbuffi = 0.09; const M = this.mondo
     for (const b of l) { if (!b.vivo || Math.sin(t * 5.2 + b.i * 1.9) < 0.1) continue; const sx = Math.sin(b.rotta), sz = Math.cos(b.rotta), x = b.x + sx * 0.98, z = b.z + sz * 0.98, y = M.altezza(b.x, b.z) + 0.74; this.scena.fxAp.sp.lancia(x, y, z, sx * (0.6 + b.v * 0.7) + 0.2 * (Math.random() - 0.5), 0.22 + 0.15 * Math.random(), sz * (0.6 + b.v * 0.7) + 0.2 * (Math.random() - 0.5), 0.1, NUVOLA, y - 2.2, 0.36) }
   }

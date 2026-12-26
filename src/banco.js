@@ -192,14 +192,22 @@ export class Banco {
       return w >= d ? [s, h * g + giu - 0.001, c] : [-c, h * g + giu - 0.001, s]
     }, { metri: [lungo, stretto * 2], rovescia: true })); this.con(t.colore, t.s, t.brina, t); return this
   }
-  /** Il collare di neve attorno a un piede: conca scavata dal vento a ridosso, poi un argine irregolare che muore nella neve attorno. */
+  /** Il collare di neve attorno a un piede: conca scavata dal vento a ridosso, poi una spalla bassa e larga che muore nella neve attorno, con qualche zolla. */
   cumulo(x, z, r = 0.35, alto = 0.10, dentro = 0.04, seme = x * 3.1 + z * 7.7, segni = 0, fitto = 1) {
-    const t = { ...this.t }; this.con('#e4eaf4', 'neve', 0, { segni }); const L = this.tondo(26 * fitto), K = [0, 0.13, 0.28, 0.46, 0.66, 0.85, 1.05], n = this.grado > 1 ? 6 * fitto : 3, y0 = this.suolo
-    this.griglia(L, n, (u, v) => {
-      const a = u * PI2, w = v * 6, i = Math.min(5, Math.floor(w + 1e-6)), k = K[i] + (K[i + 1] - K[i]) * (w - i), R = r * (1 + 0.22 * Math.sin(a * 2 + seme) + 0.10 * Math.sin(a * 3 + seme * 2.3)), q = dentro + (R - dentro) * k, X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q
-      const h = alto * (0.70 + 0.30 * Math.sin(a + 2.5 + seme)) * (k < 0.24 ? 0.55 + 0.45 * Math.sin(k / 0.24 * 1.57) : (0.5 + 0.5 * Math.cos(Math.PI * Math.min(1, (k - 0.24) / 0.74)))) * (1 + 0.16 * Math.sin(a * 7 + seme * 5 + k * 6) * Math.sin(k * 3)) - 0.05 * Math.max(0, k - 0.7) * 4
-      return [X, y0(X, Z) + h + 0.022 * (1 - k), Z]
-    }, { giro: true, uv: this.svanisce((u, v) => ((v - 0.36) / 0.6) ** 1.3 || 0, (u, v) => [Math.cos(u * PI2) * v * r, Math.sin(u * PI2) * v * r]) }); this.con(t.colore, t.s, t.brina, t); return this
+    const t = { ...this.t }; this.con('#e4eaf4', 'neve', 0, { segni }); const L = this.tondo(26 * fitto), K = [0, 0.09, 0.20, 0.34, 0.54, 0.80, 1.12], n = this.grado > 1 ? 6 * fitto : 3, y0 = this.suolo, A0 = alto * 0.8, f = (k) => Math.exp(-(((k - 0.17) / 0.36) ** 2))
+    const quota = (a, k) => A0 * (0.74 + 0.26 * Math.sin(a + 2.5 + seme)) * (k < 0.17 ? 0.50 + 0.50 * Math.sin(k / 0.17 * 1.57) : f(k)) * (1 + 0.10 * Math.sin(a * 5 + seme * 5 + k * 4) * Math.sin(k * 4) + 0.06 * Math.sin(a * 9 - k * 11 + seme) * Math.min(1, k * 5)) + 0.014 * (1 - k) - 0.012 * Math.max(0, k - 0.75) * 3
+    const raggio = (a) => r * 1.12 * (1 + 0.20 * Math.sin(a * 2 + seme) + 0.09 * Math.sin(a * 3 + seme * 2.3)), punto = (a, k) => { const q = dentro + (raggio(a) - dentro) * k, X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q; return [X, y0(X, Z) + quota(a, k), Z] }
+    this.griglia(L, n, (u, v) => { const w = v * 6, i = Math.min(5, Math.floor(w + 1e-6)); return punto(u * PI2, K[i] + (K[i + 1] - K[i]) * (w - i)) }, { giro: true, uv: this.svanisce((u, v) => ((v - 0.52) / 0.46) ** 1.5 || 0, (u, v) => [Math.cos(u * PI2) * v * r, Math.sin(u * PI2) * v * r]) })
+    if (this.grado > 1 && fitto > 1) for (let i = 0; i < 6; i++) { this.t.brina = 0; const a = caso(seme, i) * PI2, k = 0.35 + 0.6 * caso(i, seme), q = 0.008 + 0.016 * caso(seme + i, 4) ** 2, p = punto(a, k); this.griglia(6, 4, (u, v) => { const g = u * PI2, h = v * Math.PI, w = q * (1 + 0.2 * Math.sin(g * 2 + i) + 0.16 * Math.sin(h * 3 + i * 2 + g)); return [p[0] + Math.cos(g) * Math.sin(h) * w, p[1] + q * 0.25 + Math.cos(h) * w * 0.7, p[2] + Math.sin(g) * Math.sin(h) * w] }, { giro: true, metri: [q * 6, q * 3] }) }
+    this.con(t.colore, t.s, t.brina, t); return this
+  }
+  /** La crosta di neve soffiata che il vento appiccica su un lato di un palo dritto (asse y): r(y) il raggio, verso l'angolo da cui soffia. Manca a tratti e muore alle punte. */
+  crosta(x, z, r, y0, y1, verso = 0, spesso = 0.011, seme = 1, segni = 0) {
+    if (this.grado < 2) return this; const t = { ...this.t }, R = typeof r === 'function' ? r : () => r, n = Math.round((y1 - y0) / 0.035), o = (s, f, p) => 0.5 + 0.5 * Math.sin(s * f + seme * p + 1.9 * Math.sin(s * f * 0.41 + seme * 1.3)); this.con('#e9eef7', 'neve', 0, { ...t, segni })
+    this.griglia(6, n, (u, v) => {
+      const y = y0 + (y1 - y0) * v, s = u * 2 - 1, c = Math.min(1, Math.max(0, (o(y, 5.3, 2.1) * 0.6 + o(y, 12.7, 3.3) * 0.4 - 0.30) * 3.4)) * Math.min(1, v * n / 2, (1 - v) * n / 2), a = verso + s * (0.45 + 0.65 * c) + 0.25 * Math.sin(y * 7 + seme), h = R(y) - 0.0015 + (spesso * c * (0.6 + 0.5 * o(y, 23, 1.7) + 0.2 * Math.sin(y * 60 + s * 3)) + 0.0014) * Math.sqrt(Math.max(0, 1 - s * s)) * (c > 0.02 ? 1 : 0)
+      return [x + Math.cos(a) * h, y - 0.004 * c * Math.abs(s), z + Math.sin(a) * h]
+    }, { metri: [0.05, y1 - y0], rovescia: true }); this.con(t.colore, t.s, t.brina, t); return this
   }
 
   get tri3() { return this.k / 3 }

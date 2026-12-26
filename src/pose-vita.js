@@ -43,7 +43,7 @@ export class Corpo3 {
   /** Dove riposano sci e bastoni quando non sono addosso: 'banco' o 'neve'. */
   posa(dove) {
     const C = this.c, n = dove === 'banco'; C.dove = dove; C.nascosta = false
-    ;[[1.02, 0.012, 0.05], [1.16, 0.012, -0.02]].forEach((p, i) => { const q = n ? p : [i ? 0.75 : -0.7, 0.012, i ? 0.35 : -0.1]; C.sciVia[i].p = q; C.sciVia[i].giro = n ? 0.06 * (i ? 1 : -1) : i ? 0.9 : -0.5 })
-    ;[[-0.62, 1.12, -0.36], [-0.72, 1.12, -0.34]].forEach((p, i) => { C.astaVia[i].p = n ? p : [i ? 0.95 : -0.85, 0.045, i ? -0.3 : 0.1]; C.astaVia[i].d = n ? [-0.08 - 0.05 * i, -0.96, 0.27] : i ? [0.5, 0.01, 0.86] : [-0.3, 0.01, 0.95] })
+    ;[[1.02, 0.012, 0.05], [1.16, 0.012, -0.02]].forEach((p, i) => { const q = n ? p : [i ? 1.12 : -0.7, 0.012, i ? -0.28 : -0.1]; C.sciVia[i].p = q; C.sciVia[i].giro = n ? 0.06 * (i ? 1 : -1) : i ? 0.45 : -0.5 })
+    ;[[-0.62, 1.12, -0.36], [-0.72, 1.12, -0.34]].forEach((p, i) => { C.astaVia[i].p = n ? p : [i ? 1.42 : -0.85, 0.045, i ? 0.1 : 0.1]; C.astaVia[i].d = n ? [-0.08 - 0.05 * i, -0.96, 0.27] : i ? [0.5, 0.01, 0.86] : [-0.3, 0.01, 0.95] })
   }
 }
