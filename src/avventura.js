@@ -12,9 +12,10 @@ import { centro } from './mondo.js'
 import * as THREE from 'three'
 import { VENTO } from './oggetti.js'
 import { suonaMoneta } from './monete.js'
-import { gattoNevi } from './macchine.js'
+import { gatto } from './gatti.js'
+import { orme } from './orme-mezzi.js'
 import { scorta } from './scorta.js'
-import { arredaPista } from './arredo-pista.js'
+import { arredaPista, sulTorrente } from './arredo-pista.js'
 import { Giochi } from './giochi.js'
 import { calma } from './qualita.js'
 import { Guida, Rete } from './guida.js'
@@ -75,10 +76,11 @@ function parcheggiaGatti(mondo, altezza, libero) {
       const x = cx + Math.cos(k * Math.PI / 8) * r, z = cz + Math.sin(k * Math.PI / 8) * r, m = mondo.piste.vicina(x, z).margine
       const gx = (altezza(x + 2.5, z) - altezza(x - 2.5, z)) / 5, gz = (altezza(x, z + 2.5) - altezza(x, z - 2.5)) / 5
       const lago = mondo.paesaggio && Math.hypot(x - mondo.paesaggio.centro[0], z - mondo.paesaggio.centro[1]) < 150 && mondo.paesaggio.riva(x, z) < 9
-      if (lago || m > -6 || Math.hypot(gx, gz) > 0.24 || !libero(x, z) || mondo.coperto(x, z) > 0.15 || mondo.paese?.occupato(x, z)) continue
+      if (lago || sulTorrente(mondo, x, z, 5) || m > -6 || Math.hypot(gx, gz) > 0.24 || !libero(x, z) || mondo.coperto(x, z) > 0.15 || mondo.paese?.occupato(x, z)) continue
 const n0 = posti.length, giro = Math.atan2(-gz, gx), y = altezza(x, z) - 0.05
       const assetto = new THREE.Quaternion().setFromUnitVectors(su, n.set(-gx, 1, -gz).normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(su, giro))
-      scorta(mondo.scena).unico({ x, z, y, giro, assetto, r: 3, tipo: 'macchine', fa: (B) => gattoNevi(B, ['#b3201b', '#d9a21c', '#1c4f9c', '#c2551a'][n0 % 4], n0 + 3) })
+      scorta(mondo.scena).unico({ x, z, y, giro, assetto, r: 3, tipo: 'macchine', fa: (B) => gatto(B, ...[['pista', '#b01f1a'], ['verricello', '#c8921a'], ['navetta', '#1d5c86'], ['pista', '#c2551a']][n0 % 4], `${n0 + 3}`) })
+      orme(mondo).arrivo(n0 % 4 === 2 ? 2 : 3, x, z, Math.sin(giro), Math.cos(giro), { dietro: n0 % 4 === 2 ? 1.6 : 3.7, lungo: 90, curva: n0 % 2 ? 0.02 : -0.02, buono: (a, b, s) => (s < 16 || libero(a, b)) && !mondo.urto(a, b) && !sulTorrente(mondo, a, b, 2.5) && mondo.coperto(a, b) < 0.15 })
       posti.push([x, z]); break cerca
     }
   }

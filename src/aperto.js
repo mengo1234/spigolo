@@ -11,6 +11,7 @@ import { sostegni, quotaFune } from './linea.js'
 import { MISURE } from './misure.js'
 import { cartelliPiloni } from './arredo.js'
 import { lancia, ventola } from './macchine.js'
+import { lancia as lanciaNuova, ventola as ventolaNuova } from './cannoni.js'
 import { scorta } from './scorta.js'
 import { rifugioAPassi } from './rifugio.js'
 import { Rilievo, RILIEVO, GLSL_ALZA, GLSL_RILIEVO } from './rilievo.js'
@@ -502,7 +503,7 @@ export class Aperto {
     }
     // i modelli stanno in src/macchine.js; la scorta decide quanto dettaglio dare a ognuno e respinge chi ci va addosso
     const S = scorta(this.scena), e = 0.8, h = (x, z) => this.altezza(x, z)
-    this.cannoni = posti.map((lista, i) => { const s = S.modello(i ? 'ventola' : 'lancia', i ? ventola : lancia, { tipo: 'macchine', quanti: [6, 14, 60] }); for (const c of lista) s.metti({ x: c.x, z: c.z, y: h(c.x, c.z) - 0.03, giro: c.verso, gx: (h(c.x + e, c.z) - h(c.x - e, c.z)) / (2 * e), gz: (h(c.x, c.z + e) - h(c.x, c.z - e)) / (2 * e) }); return { lista } })
+    this.cannoni = posti.map((lista, i) => { const o = { tipo: 'macchine', quanti: [4, 9, 40] }, due = i ? [S.modello('ventolaNuova', ventolaNuova, o), S.modello('ventola', ventola, o)] : [S.modello('lanciaNuova', lanciaNuova, o), S.modello('lancia', lancia, o)]; for (const [k, c] of lista.entries()) due[k % 3 === 2 ? 1 : 0].metti({ x: c.x, z: c.z, y: h(c.x, c.z) - 0.03, giro: c.verso, gx: (h(c.x + e, c.z) - h(c.x - e, c.z)) / (2 * e), gz: (h(c.x, c.z + e) - h(c.x, c.z - e)) / (2 * e) }); return { lista } })
   }
 
   muoviImpianti(x, z, t, y = 0) {
