@@ -10,6 +10,7 @@ export const MOSSE = {
   gancio: { arriva: 0.21, resta: 0.28, fine: 0.54, gap: 0.7, tieni: 0.09, dove: 'testa', forza: 1 },
   corpo: { arriva: 0.2, resta: 0.28, fine: 0.52, gap: 0.74, tieni: 0.085, dove: 'pancia', forza: 1 },
   spinta: { arriva: 0.22, resta: 0.34, fine: 0.6, gap: 0.66, tieni: 0.06, dove: 'petto', forza: 1 },
+  calcio: { arriva: 0.25, resta: 0.31, fine: 0.62, gap: 0.62, tieni: 0.05, dove: 'pancia', forza: 1 },
 }
 const SERIE = [['jab', 'diretto', 'gancio'], ['jab', 'jab', 'diretto', 'spinta'], ['diretto', 'gancio', 'corpo'], ['jab', 'corpo', 'gancio', 'diretto'], ['corpo', 'gancio', 'diretto'], ['jab', 'diretto', 'corpo', 'gancio']]
 const POLSO = 0.14, RAD = Math.PI / 180
@@ -17,9 +18,10 @@ const POLSO = 0.14, RAD = Math.PI / 180
 /** Sceglie il prossimo colpo: una serie corta, mai la stessa due volte di fila. */
 export class Serie {
   constructor() { this.s = -1; this.i = 9; this.mano = 0 }
-  prossimo(t, { corsa = false, aggrappato = false, lontano = 0 } = {}) {
+  prossimo(t, { corsa = false, aggrappato = false, lontano = 0, terra = false } = {}) {
+    if (terra) { const dove = Math.random() < 0.42 ? 'testa' : Math.random() < 0.7 ? 'pancia' : 'petto'; this.i = 9; return { che: 'calcio', mano: 1, dove, M: MOSSE.calcio, piccolo: 1, alto: 0, lato: 0 } } // chi è già giù si prende a calci
     let che, L = SERIE[this.s]; if (corsa || aggrappato) che = 'spinta'; else { if (!L || this.i >= L.length || t - (this.t ?? -9) > 1.25) { let s; do s = Math.random() * SERIE.length | 0; while (s === this.s); this.s = s; this.i = 0; L = SERIE[s] } che = L[this.i++]; if (lontano > 1.35 && (che === 'gancio' || che === 'corpo')) che = 'diretto' } this.t = t
-    const mano = che === 'spinta' ? 2 : che === 'jab' ? 0 : che === 'diretto' ? 1 : this.mano === 2 ? Math.random() * 2 | 0 : 1 - this.mano; this.mano = mano; return { che, mano, M: MOSSE[che], piccolo: 0.92 + Math.random() * 0.16, alto: Math.random() * 0.06 - 0.03, lato: Math.random() * 0.05 - 0.025 }
+    const mano = che === 'spinta' ? 2 : che === 'jab' ? 0 : che === 'diretto' ? 1 : this.mano === 2 ? Math.random() * 2 | 0 : 1 - this.mano; this.mano = mano; return { che, mano, dove: MOSSE[che].dove, M: MOSSE[che], piccolo: 0.92 + Math.random() * 0.16, alto: Math.random() * 0.06 - 0.03, lato: Math.random() * 0.05 - 0.025 }
   }
 }
 
@@ -33,7 +35,7 @@ export function polso(C, T, grosso, i, o) {
 const P = [0, 0, 0], G = [0, 0, 0]
 /** Il corpo di chi tira. u: secondi del colpo; T: il bersaglio nel corpo (o null, a vuoto); segue: quanto accompagna dopo il contatto. */
 export function tira(F, C, u, T, grosso) {
-  const { M } = C, a = M.arriva * 0.42, c = liscio(0, a, u) * (1 - liscio(a, M.arriva * 0.8, u)), anca = liscio(a * 0.75, M.arriva * 0.86, u), spalla = liscio(a, M.arriva, u), torna = liscio(M.resta, M.fine, u), via = (liscio(a * 1.15, M.arriva, u) ** 1.7) * (1 - torna), dopo = 1 - torna, due = C.mano === 2, s = due ? 0 : C.mano ? 1 : -1, forte = C.che === 'jab' ? 0.5 : 1, k = liscio(0, 0.05, u) * (1 - liscio(M.fine - 0.12, M.fine, u) * 0.6)
+  if (C.che === 'calcio') return calcia(F, C, u, T, grosso); const { M } = C, a = M.arriva * 0.42, c = liscio(0, a, u) * (1 - liscio(a, M.arriva * 0.8, u)), anca = liscio(a * 0.75, M.arriva * 0.86, u), spalla = liscio(a, M.arriva, u), torna = liscio(M.resta, M.fine, u), via = (liscio(a * 1.15, M.arriva, u) ** 1.7) * (1 - torna), dopo = 1 - torna, due = C.mano === 2, s = due ? 0 : C.mano ? 1 : -1, forte = C.che === 'jab' ? 0.5 : 1, k = liscio(0, 0.05, u) * (1 - liscio(M.fine - 0.12, M.fine, u) * 0.6)
   // il peso: dal piede dietro a quello davanti
   F.a[2] += 0.055 * c * forte - 0.115 * anca * dopo * (forte + 0.2); F.a[1] -= 0.035 * c + (C.che === 'corpo' ? 0.13 : 0.04) * anca * dopo; F.a[0] -= s * 0.035 * anca * dopo * forte - s * 0.03 * c
   const gira = due ? 0 : -s * ((C.che === 'jab' ? 0.55 : C.che === 'gancio' ? 1.0 : 0.88) * spalla * dopo - (C.che === 'gancio' ? 0.6 : 0.34) * c), base = Math.atan2(F.fr[0], -F.fr[2]), g = base + (gira - base * 0.6) * k // la spalla che tira va avanti, l'altra torna
@@ -50,6 +52,14 @@ export function tira(F, C, u, T, grosso) {
   }
   if (!due) { const i = 1 - C.mano, q = i ? 1 : -1; misto(F.m[i], [q * 0.1, y0 + 0.02, F.a[2] - 0.2], 0.85 * k); misto(F.g[i], [q * 0.5, -0.9, 0.1], 0.8 * k) } // l'altra resta a coprire il viso
   return via
+}
+
+/** Il calcio a chi è a terra: il peso va tutto sull'altra gamba, il ginocchio parte per primo e il piede si ferma dove tocca. */
+function calcia(F, C, u, T, grosso) {
+  const { M } = C, a = M.arriva * 0.5, c = liscio(0, a, u) * (1 - liscio(a, M.arriva, u)), via = liscio(a * 0.9, M.arriva, u) ** 1.5 * (1 - liscio(M.resta, M.fine, u)), k = Math.max(c, via), i = C.mano, s = i ? 1 : -1, t = T ?? [0, 0.15, -0.7], l = Math.hypot(t[0], t[2]) || 1, d = Math.max(0.3, l - (grosso ?? 0.12) - 0.17)
+  F.a[0] -= s * 0.075 * k; F.a[1] -= 0.045 * k; F.a[2] += 0.05 * c - 0.03 * via; const n = Math.hypot(F.su[1], F.su[2]) || 1, p = Math.atan2(-F.su[2], F.su[1]) + 0.14 * c - 0.16 * via; F.su[1] = n * Math.cos(p); F.su[2] = -n * Math.sin(p); F.su[0] -= s * 0.07 * k; F.te[0] -= 24 * k // gli occhi in basso
+  misto(F.p[i], [s * 0.12, 0.34, 0.46], c); misto(F.p[i], [t[0] / l * d + s * 0.02, Math.max(0.13, Math.min(0.42, t[1])), t[2] / l * d], via); misto(F.sc[i], [t[0] / l, -0.75 * c + 0.12 * via, t[2] / l], k); misto(F.gi[i], [s * 0.12, 0.1, -1], k)
+  const y0 = F.a[1] + 0.44; misto(F.m[i], [s * 0.34, y0 - 0.28, 0.16 * via - 0.2 * c], 0.8 * k); misto(F.m[1 - i], [-s * 0.42, y0 - 0.2, -0.28 * via + 0.1 * c], 0.8 * k); return via
 }
 
 /** I piedi del colpo: quello davanti va dove serve, quello dietro resta giù e poi lo raggiunge. Sta al posto di Passi.passo finché dura. */

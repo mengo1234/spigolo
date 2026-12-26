@@ -7,7 +7,7 @@ import { AD, AS, Attivo, GD, GS, KD, KS, MD, MS, SD, SS, TE, VI } from './corpo-
 
 const PI = Math.PI, liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), stringi = (x, a, b) => Math.max(a, Math.min(b, x))
 /** Quanto pesa ogni colpo: male (tolto alla tenuta), sposta (m/s dati a tutto il corpo), molla (quanto si allentano i muscoli). */
-export const PESI = { jab: { male: 0.15, sposta: 0.6, molla: 0.4 }, diretto: { male: 0.27, sposta: 1.4, molla: 0.62 }, gancio: { male: 0.38, sposta: 1.2, molla: 0.72 }, corpo: { male: 0.25, sposta: 0.75, molla: 0.55 }, spinta: { male: 0.04, sposta: 2.1, molla: 0.3 }, palla: { male: 0.08, sposta: 0.35, molla: 0.35 } }
+export const PESI = { jab: { male: 0.15, sposta: 0.6, molla: 0.4 }, diretto: { male: 0.27, sposta: 1.4, molla: 0.62 }, gancio: { male: 0.38, sposta: 1.2, molla: 0.72 }, corpo: { male: 0.25, sposta: 0.75, molla: 0.55 }, spinta: { male: 0.04, sposta: 2.1, molla: 0.3 }, calcio: { male: 0.3, sposta: 0.5, molla: 0.7 }, palla: { male: 0.08, sposta: 0.35, molla: 0.35 } }
 
 // ───────── Le pose. x è «dalla sua parte»: + in fuori, − oltre il centro. z avanti, y dai piedi, per una persona di un metro e settantacinque
 function arto(c, i, k, p, d, q, f, g) { const s = i ? -1 : 1, T = c.T, o = i ? B.R : B.L, L = [s * p[0], p[1], p[2], s * g[0], g[1], g[2], s * d[0], d[1], d[2], s * q[0], q[1], q[2], f, f]; for (let j = 0; j < 14; j++) T[o + j] += (L[j] - T[o + j]) * k }
@@ -80,7 +80,12 @@ export class Reazione {
     L = L.filter((x) => x !== Reazione.era); return Reazione.era = L[r * L.length | 0] // mai due volte la stessa di fila, nemmeno fra persone diverse
   }
   /** Colpito mentre è già giù o si sta rialzando: torna giù. */
-  ancora(e) { const c = this.c; if (c.leva) { c.leva = null; c.posa.piega = 0; this.A = null; const A = this.corpo(); this.giu = false; this.crolla({ come: 'floscio', x: e.x, z: e.z, forza: 1 }); A.spinge(TE, e.x * 3, 0.4, e.z * 3) } return true }
+  ancora(e) {
+    const c = this.c, A = this.A, k = (e.che === 'calcio' ? 2.6 : 1.2) / this.massa; if (A?.giu && !c.leva) { const P = e.dove === 'testa' ? [TE, 1.25] : e.dove === 'petto' ? [SS, 0.9, SD, 0.9, TE, 0.3] : [VI, 1, AS, 0.75, AD, 0.75, SS, -0.25, SD, -0.25]; for (let i = 0; i < P.length; i += 2) A.spinge(P[i], e.x * k * P[i + 1], 0.35 * Math.abs(P[i + 1]) * k * 0.5, e.z * k * P[i + 1]); A.dorme = false; A.fermo = 0; if (A.a) A.a = Math.max(A.a, A.t - 0.4); this.resta = Math.min(9, this.resta + 0.9); this.vita -= 0.1 }
+    if (c.leva) { c.leva = null; c.posa.piega = 0; this.A = null; const A = this.corpo(); this.giu = false; this.crolla({ come: 'floscio', x: e.x, z: e.z, forza: 1 }); A.spinge(TE, e.x * 3, 0.4, e.z * 3) } return true
+  }
+  /** Basta così: i muscoli si spengono e non si riaccendono. */
+  muore(x, z) { this.morto = true; this.colpo = null; const c = this.c; if (c.leva) this.ancora({ x, z, che: 'jab' }); if (!this.giu) { this.cede = null; this.crolla({ come: 'floscio', x, z, forza: 0.8 }) } this.come = 'floscio'; if (this.A) { this.A.come = 'floscio'; this.A.dorme = false } this.resta = 1e9 }
   crolla({ come, x, z, forza }) {
     const c = this.c, A = this.corpo(); this.cede = null; this.giu = true; this.volte++; for (let i = 0; i < 12; i++) A.spinge(i, this.vx * 0.55, 0, this.vz * 0.55); if (come === 'ginocchia') { x = Math.sin(c.giro); z = Math.cos(c.giro); if (this.dove !== 'pancia' && this.caso() < 0.35) { x = -x * 0.6; z = -z * 0.6 } }
     A.crolla(c, { come, dx: x, dz: z, spinta: forza / this.massa }); c.fermi = true; this.va('cede', 99); this.come = come; this.resta = come === 'floscio' ? this.caso(3.5, 7) : this.caso(1.1, 2.6) + 1.6 * Math.max(0, -this.vita) + (1 - this.I.robusto); this.casa.crollato?.({ come, x, z, forza })
@@ -143,9 +148,9 @@ export class Reazione {
     const c = this.c; c.vx = c.vz = 0
     if (c.leva) { const L = c.leva, u = L.t / L.T; if (this.pausa > 0 && u > this.pausaA) { this.pausa -= dt; L.t -= dt * (0.94 + 0.1 * Math.sin(this.t * 6)) } else L.t += dt * (this.ritmo - 1); c.fermi = false; c.riposo(); respira(c, this.t); smorfia(c, 0.9); c.T[B.sx] += 9; this.lev = true; return false }
     if (this.lev) { this.lev = false; this.giu = false; this.barcolla = 0.55; this.vita = Math.max(this.vita, 0.14 + 0.22 * this.I.robusto); const a = c.giro + PI + this.caso(-1, 1); this.vx = Math.sin(a) * 0.5; this.vz = Math.cos(a) * 0.5; if (this.casa.fine?.(this)) return true; if (this.caso() < 0.45) this.va('fiato', this.caso(0.9, 2)); else this.decide(); return false }
-    c.fermi = true; c.riposo(); smorfia(c, 1); A.gambe = this.casa.breve ? null : this.casa.nemico(); const fermo = A.avanti(c, dt, c.suolo); if (A.a && !this.toccato) { this.toccato = true; this.casa.terra?.(A.botta ?? 2) }
+    c.fermi = true; c.riposo(); smorfia(c, this.morto ? 0.25 : 1); if (this.morto) { c.T[B.occhi] = 0.8; c.T[B.bocca] = 0.3 } A.gambe = this.casa.breve ? null : this.casa.nemico(); const fermo = A.avanti(c, dt, c.suolo); if (A.a && !this.toccato) { this.toccato = true; this.casa.terra?.(A.botta ?? 2) }
     // chi è sveglio non sta immobile: si tiene dove fa male, muove una gamba
     if (A.a && this.come !== 'floscio' && !A.dorme && A.t > A.a + 0.7) { const p = A.p, i = this.dove === 'pancia' ? VI : TE, m = this.mano0 ? MD : MS, j = i * 3; A.tira(m, p[j], p[j + 1] + 0.05, p[j + 2], 55); if (this.dove === 'pancia') for (const [a, b] of [[AS, KS], [AD, KD]]) A.lega(b, SS + (a === AD ? 1 : 0), 0, 0.62 * c.k, 0.03) }
-    if (A.a && fermo && A.t > A.a + this.resta && !this.casa.resta?.()) { const m = A.finita(c); c.cade = null; this.A = null; this.toccato = false; rialzati(c, m); c.fermi = false; this.ritmo = this.caso(0.78, 1.18) * (0.85 + 0.25 * this.I.robusto); this.pausaA = this.caso(0.42, 0.62); this.pausa = this.caso() < 0.5 ? this.caso(0.35, 1.3) : 0; this.casa.siAlza?.() } return false
+    if (!this.morto && A.a && fermo && A.t > A.a + this.resta && !this.casa.resta?.()) { const m = A.finita(c); c.cade = null; this.A = null; this.toccato = false; rialzati(c, m); c.fermi = false; this.ritmo = this.caso(0.78, 1.18) * (0.85 + 0.25 * this.I.robusto); this.pausaA = this.caso(0.42, 0.62); this.pausa = this.caso() < 0.5 ? this.caso(0.35, 1.3) : 0; this.casa.siAlza?.() } return false
   }
 }
