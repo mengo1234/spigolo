@@ -359,7 +359,7 @@ export class Scena {
     this.lavori.shift()?.()
     if (!this.bloccaQualita) this.crono.via()
     r.info.autoReset = false; r.info.reset()
-    const G = this.guardia; G.ora = libero ? this.scenaAp : this.s; G.viva = this.modo !== 'casa' && !G.spenta
+    const G = this.guardia; G.ora = libero ? this.scenaAp : this.s; G.viva = G.accesa = this.modo !== 'casa' && !G.spenta
     this.ritrae(); G.viva = false; G.passo(document.body.classList.contains('sipario') ? 6 : 1)
     this.sopra?.(this.r, dt) // lo zaino aperto si disegna sopra il gioco: src/sacca.js
     this.dopo?.() // la dissolvenza della salita copia il fotogramma appena disegnato

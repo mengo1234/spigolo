@@ -3,10 +3,13 @@
 // Vale da sola per tutto quello che entra nella scena: chi aggiunge oggetti non deve fare niente.
 const specie = (o) => { const g = o.geometry, a = g?.attributes ?? {}, m = g?.morphAttributes; return (o.isInstancedMesh ? 1 : 0) | (o.instanceColor ? 2 : 0) | (o.isSkinnedMesh ? 4 : 0) | (o.receiveShadow ? 8 : 0) | (a.color ? (a.color.itemSize === 4 ? 32 : 16) : 0) | (a.uv ? 64 : 0) | (a.uv1 ? 128 : 0) | (a.normal ? 256 : 0) | (a.tangent ? 512 : 0) | (o.isBatchedMesh ? 1024 : 0) | (o.isPoints ? 2048 : 0) | ((m?.position?.length ?? 0) << 12) }
 
+/** Chi scambia un oggetto con un altro (il corpo semplice con quello vero) chiede qui se quello nuovo si può già disegnare: se no lo mette in fila e tiene il vecchio. */
+export const programmi = { pronto: () => true }
+
 export class Guardia {
   constructor(r) {
     this.r = r; this.provate = new WeakSet(); this.viva = false; this.stati = new WeakMap(); this.ultimo = new WeakMap(); this.fila = []; this.corso = []
-    const disegna = r.renderBufferDirect
+    const disegna = r.renderBufferDirect; programmi.pronto = (o) => !o || !this.accesa || !this.camera || !this.ora || this.ultimo.get(o) === o.material || this.vede(o.material, o, this.camera, this.dove)
     r.renderBufferDirect = (camera, scena, geometria, materiale, oggetto, gruppo) => {
       if (this.viva) {
         if (scena === null) { // ombre: prima deve essere pronto l'oggetto, poi il materiale che disegna la sua ombra

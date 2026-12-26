@@ -28,6 +28,7 @@ import { PIEDI_TAVOLA, angoloPiede, pianoSuola, geometriaGente, materiaGente, sc
 import { geometriaBastone } from './attacchi.js'
 import { casco, occhiali } from './caschi.js'
 import { Carne } from './ferite-ossa.js'
+import { programmi } from './guardia.js'
 import { mosseSpavento, mosseSpaventoTavola } from './figure-azione.js'
 import { smorfia, vivacizza } from './scontro-conti.js'
 import { cappello } from './berretti.js'
@@ -200,6 +201,9 @@ const fissa = (P, i, w) => { const p = K.PADRE[i], R = P.R; if (p >= 0) q2.set(-
 /** Chi è stato colpito, da un urto o da altro, finché non torna a sciare: il corpo vero gli serve anche da lontano, per cadere e tenersi dove fa male. */
 const preso = (n) => !!(n.azione && (n.azione.terra || n.azione.urto || n.azione.fer))
 
+/** Corpo, sci, casco: finché la scheda non li sa disegnare tutti si tiene la figura leggera (dopo tre secondi si va comunque). */
+const pronto = (o) => { let si = true; o.g.traverse((m) => { if (m.isMesh && !Array.isArray(m.material) && !programmi.pronto(m)) si = false }); return si || (o.prove = (o.prove ?? 0) + 1) > 180 }
+
 export class CorpiPista {
   /** persone: () => la folla delle feste (src/persone.js), per dividere con lei le righe delle ossa e i materiali; senza, se li fa da solo. */
   constructor({ persone = () => null, livello = livelloDi() } = {}) { this.persone = persone; this.Q = {}; this.qualita(livello); qualita.suCambio(() => this.qualita(livelloDi())); this.pronti = new Map(); this.usati = 0; this.lavoro = null; this.attesa = null; this.vicino = 1e9; this.guasti = 0 }
@@ -235,7 +239,7 @@ export class CorpiPista {
   veste1(n, dist) { return !!n.corpoVero || (!n.ossuto && this.pronti.has(n) && dist <= (preso(n) ? this.Q.oltre : this.Q.entra) && this.usati < this.Q.quanti + (preso(n) ? this.Q.inPiu : 0)) }
   anima(n, o, dist, dt) {
     const cambio = cambioInPista(n)
-    o.mix = Math.min(1, Math.max(0, o.mix + (o.esce ? -dt : dt) * (cambio ? 3 : 5))); if (o.esce && !o.mix) return this.svesti(n)
+    o.mix = Math.min(1, Math.max(0, o.mix + (o.esce ? -dt : dt) * (cambio ? 3 : 5))); if (!o.esce && !o.vistoGia && !(o.vistoGia = pronto(o))) o.mix = 0; if (o.esce && !o.mix) return this.svesti(n)
     const Q = this.Q, L = o.maglie[0] && dist < Q.fine * (o.L ? 0.9 : 1.1) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV, cose = cambio ? o.mix >= fineDissolvenza : o.mix > 0.5
     const copertura = cambio ? Math.min(1,o.mix/fineDissolvenza) : o.mix
     o.L = L; o.visto = this.giro; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = copertura; D[k + 3] = 1; if (o.maglie[0]) o.maglie[0].visible = !L; o.maglie[1].visible = !!L; n.maglie[0].parent.visible = copertura < 1
@@ -309,14 +313,14 @@ export class CorpiPista {
       P.palmo(l, f.x, f.y, f.z, b.x, b.y, b.z); P.dita(l, 0.22 + 0.66 * tiene, 0.2 + 0.4 * tiene)
       ditaGesto(o, n, l)
     }
-    const T = P.R, VISO_ = VISO; VISO_.occhi = Math.sin(this.giro * 0.05 + n.i * 9) > 0.995 ? 1 : 0; VISO_.sorriso = n.fai === 'chiacchiera' ? 0.55 : n.giu ? 0 : 0.18; VISO_.bocca = labbra(n)?.apertura ?? (n.parla > 0 ? 0.35 + 0.35 * Math.sin(this.giro * 0.4) : n.giu && n.giu < 2 ? 0.7 : 0); VISO_.stupore = n.giu && n.giu < 2 ? 1 : 0; VISO_.broncio = n.giu >= 2 ? 1 : 0; P.viso(z?.urto ? smorfia(z) : VISO_); P.avanti(); P.marcia(o.g); P.scrivi(o.riga)
+    const T = P.R, VISO_ = VISO; VISO_.occhi = Math.sin(this.giro * 0.05 + n.i * 9) > 0.995 ? 1 : 0; VISO_.sorriso = n.fai === 'chiacchiera' ? 0.55 : n.giu ? 0 : 0.18; VISO_.bocca = labbra(n)?.apertura ?? (n.parla > 0 ? 0.35 + 0.35 * Math.sin(this.giro * 0.4) : n.giu && n.giu < 2 ? 0.7 : 0); VISO_.stupore = n.giu && n.giu < 2 ? 1 : 0; VISO_.broncio = n.giu >= 2 ? 1 : 0; P.viso(z?.semi ? smorfia(z) : VISO_); P.avanti(); P.marcia(o.g); P.scrivi(o.riga)
     // gli attrezzi, il casco e lo zaino seguono le ossa
     if (o.sci) {
       for (let i = 0; i < 2; i++) { q.fromArray(X, 51 + i * 4).normalize(); a.set(0, 0, AVANTI * o.k).applyQuaternion(q); a.x += X[45 + i * 3]; a.y += X[46 + i * 3]; a.z += X[47 + i * 3]; o.sci.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k)))
         const presa = o.prese?.[i]
         if (presa?.attiva) { o.aste.setMatrixAt(i, M4.compose(presa.centro, presa.rotazione, c.setScalar(o.k))); continue }
         P.punto(a, i ? I.R_Hand : I.L_Hand, 0, 0, 0); P.punto(t, i ? I.R_Finger2 : I.L_Finger2, 0, 0, 0); a.lerp(t, 0.9); a.lerp(c.fromArray(X, 59 + i * 3), 1 - X[74 + i]); b.fromArray(X, 65 + i * 3).normalize(); appoggioBastone(o, i, a, b); liberaPunta(o, n, a, b); q.setFromUnitVectors(c.set(0, -1, 0), b); o.aste.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k))) }
-      if (z?.perso?.sci) o.sci.setMatrixAt(0, NIENTE); if (z?.perso?.asta) o.aste.setMatrixAt(1, NIENTE) // volati via: src/urti.js
+      if (z?.perso?.sci) o.sci.setMatrixAt(0, NIENTE); for (const i of [0, 1]) if (z?.perso?.via?.[i]) o.sci.setMatrixAt(i, NIENTE); if (z?.perso?.asta) o.aste.setMatrixAt(1, NIENTE) // volati via: src/urti.js
       o.sci.instanceMatrix.needsUpdate = o.aste.instanceMatrix.needsUpdate = true
     } else { q.fromArray(X, 79).normalize(); a.fromArray(X, 76); o.tavola.setMatrixAt(0, M4.compose(a, q, UNO)); o.tavola.instanceMatrix.needsUpdate = true }
     P.punto(a, I.Head, 0, o.capo[0] + 0.004, 0.01 * o.capo[1] - 0.004); q.fromArray(T, I.Head * 4).multiply(MEZZO); for (const G of o.teste) { G.position.copy(a); G.quaternion.copy(q) }
