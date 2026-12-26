@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { N_OSSA, Ossatura, limita } from './animali-corpo.js'
 import { OssaturaAli } from './animali-volo.js'
 import { modellaMuso } from './animali-musi.js'
+import { legaCranio, dettagliVicini } from './animali-dettagli.js'
 
 const RIGHE = 80, LARGO = N_OSSA * 3
 /** Fin dove e quanti: i livelli di qualità cambiano questi numeri. */
@@ -80,8 +81,11 @@ export async function scaricaAnimale(nome, base = `${import.meta.env.BASE_URL}an
   A.normal = new THREE.InterleavedBufferAttribute(ib, 3, 0, true); A.verso = new THREE.InterleavedBufferAttribute(iv, 3, 0, true); A.pelo = new THREE.BufferAttribute(pm, 4, true)
   A.osso = new THREE.BufferAttribute(prendi(Uint8Array, n * 4), 4, false); A.osso.gpuType = THREE.IntType; A.peso = new THREE.BufferAttribute(prendi(Uint8Array, n * 4), 4, true)
   modellaMuso(T, A.position.array, nor, A.osso.array, A.peso.array, mat)
+  legaCranio(T, A, mat)
   mappa.colorSpace = THREE.SRGBColorSpace; mappa.flipY = false; mappa.anisotropy = 4
-  return { ...T, attributi: A, indici: T.lod.map((q) => new THREE.BufferAttribute(prendi(Uint16Array, q * 3), 1)), mappa }
+  const F = { ...T, attributi: A, indici: T.lod.map((q) => new THREE.BufferAttribute(prendi(Uint16Array, q * 3), 1)), mappa }
+  dettagliVicini(F, mat)
+  return F
 }
 
 const PIEGA = /* glsl */`
@@ -109,7 +113,7 @@ export class Disegno {
       Object.assign(s.uniforms, U)
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${PIEGA}\n${VARIE}\nuniform vec4 uVento; uniform float uBrilla, uTetto; ${ciuffo ? 'attribute vec4 nastro; varying vec4 vNastro;' : ''}`)
         .replace('#include <beginnormal_vertex>', `mat4x3 MP=piega(); vec3 pett=normalize(mat3(MP)*verso+vec3(0.,1e-4,0.)); vec3 objectNormal=normalize(mat3(MP)*normal);`)
-        .replace('#include <begin_vertex>', `vec3 qui=position*uScatola.w+uScatola.xyz; vec3 transformed=MP*vec4(qui,1.); vChi=chi; vPelo=vec2(pelo.x,pelo.y*12.75); vPett=normalMatrix*pett;
+        .replace('#include <begin_vertex>', `vec3 qui=position*uScatola.w+uScatola.xyz; ${guscio || ciuffo ? "" : "if(abs(pelo.y*12.75-5.)>.5) qui+=verso*pelo.z*.10*fract(chi.x)*(abs(pelo.y*12.75-4.)<.5?-1.:1.);"} vec3 transformed=MP*vec4(qui,1.); vChi=vec4(abs(pelo.y*12.75-5.)<.5?pelo.z:0.,chi.yzw); vPelo=vec2(pelo.x-pelo.w,pelo.y*12.75); vPett=normalMatrix*pett;
           { vec3 g=normalize(verso), l=normalize(cross(vec3(0.,1.,0.),g)+vec3(1e-4,0.,0.)); vOcchio=vec4(dot(normal,l),dot(normal,cross(g,l)),dot(normal,g),objectNormal.y); }
           if(uBrilla>0.&&vPelo.y>3.5&&vPelo.y<4.5) transformed+=objectNormal*uBrilla*clamp(-(modelViewMatrix*vec4(transformed,1.)).z-3.,0.,60.)*.0011;   // al buio, da lontano, restano due punti accesi
           vSangue=chi.w*(1.-smoothstep(.25,1.,distance(qui,ferita.xyz)/max(ferita.w,.001)));
@@ -124,7 +128,9 @@ export class Disegno {
           vec2 uvC=vMapUv*${((F.fitto ?? 9) / 2).toFixed(2)}, passoC=lungoPelo*${((F.fitto ?? 9) / 2 * (F.scala ?? 1) * 0.0055).toFixed(5)}; vec4 cio=texture2D(uCiocche,uvC);
           { vec4 c1=texture2D(uCiocche,uvC+passoC), c2=texture2D(uCiocche,uvC-passoC)${guscio ? '; cio.g=clamp(.5+((cio.g+c1.g+c2.g)/3.-.5)*1.35,0.,1.); cio.r=mix(cio.r,(cio.r+c1.r+c2.r)/3.,.45)' : ', c3=texture2D(uCiocche,uvC+passoC*2.), c4=texture2D(uCiocche,uvC-passoC*2.); cio.g=clamp(.5+((cio.g+c1.g+c2.g+c3.g+c4.g)/5.-.5)*1.5,0.,1.); cio.r=(cio.r+c1.r+c2.r+c3.r+c4.r)/5.'}; }
           float ciuffo=texture2D(uCiocche,vMapUv*${((F.fitto ?? 9) / 5).toFixed(2)}+.37).a;
-          float eOcchio=step(3.5,vPelo.y)*step(vPelo.y,4.5), umido=smoothstep(.4,.8,vPelo.y)*step(vPelo.y,1.5), duro=step(1.5,vPelo.y)*step(vPelo.y,3.5), pelle=step(8.5,vPelo.y)*step(vPelo.y,9.5)+step(11.5,vPelo.y)*.7, ePelo=step(.012,vPelo.x)*(1.-eOcchio);
+          float eOcchio=step(3.5,vPelo.y)*step(vPelo.y,4.5), umido=smoothstep(.4,.8,vPelo.y)*step(vPelo.y,1.5), duro=step(1.5,vPelo.y)*step(vPelo.y,3.5)+step(6.5,vPelo.y)*step(vPelo.y,7.5), pelle=step(8.5,vPelo.y)*step(vPelo.y,9.5)+step(11.5,vPelo.y)*.7, ePelo=step(.012,vPelo.x)*(1.-eOcchio);
+          diffuseColor.rgb*=1.-vChi.x*vec3(.70,.80,.85);
+          if(vPelo.x<0.) { float l=-vPelo.x; if(vPelo.y>10.5) diffuseColor.rgb*=.49+.71*l; else diffuseColor.rgb=(vPelo.y>7.5 ? vec3(.24,.041,.039) : vPelo.y>6.5 ? vec3(.13,.095,.073) : vPelo.y>4.5 ? vec3(.56,.35,.245) : vPelo.y>2.5 ? vec3(1.,.61,.045) : vPelo.y>1.5 ? vec3(.39,.21,.076) : vec3(.035,.032,.035))*l*l*(.8+.4*cio.g); }
           float magia=step(1.5,vChi.z)*(1.-eOcchio); diffuseColor.rgb*=1.+(vChi.z-2.*step(1.5,vChi.z))*(1.-eOcchio); // tinta 2: il manto di luce della volpe del bosco (creature.js)
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.50,.13)*(.25+1.5*dot(diffuseColor.rgb,vec3(.45,.4,.15)))+vec3(.9,.8,.6)*smoothstep(.35,.8,diffuseColor.b),magia*.8);
           ${guscio ? `if(vPelo.x<.012||eOcchio>.5) discard; float hG=vChi.y, lungo=cio.r*(.66+.46*ciuffo); diffuseColor.a=smoothstep(-.12,.07,lungo-hG); if(diffuseColor.a<.05) discard;
@@ -136,9 +142,9 @@ export class Disegno {
           { float neve=uBrina*smoothstep(.55,.98,vOcchio.w)*smoothstep(.50,.74,cio.b*.55+ciuffo*.45+(cio.g-.5)*.25)*ePelo; ${guscio || ciuffo ? 'neve*=smoothstep(.35,.95,hG);' : 'neve*=.5-.32*vChi.y;'} diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.89,.94),neve*.8); } // brina sul dorso, solo in punta al pelo
           if(vSangue>.01){ float bagna=smoothstep(.62,.30,(1.-vSangue)*.8+cio.b*.25+(.5-cio.r)*.35); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.004,.004)*(.6+.8*cio.g),bagna*.93*(1.-eOcchio)); umido=max(umido,bagna*.6); }
           vec3 brillaO=vec3(0.);
-          if(eOcchio>.5){ float R=length(vOcchio.xy), P=length(vec2(vOcchio.x/uPupilla,vOcchio.y*(uPupilla>1.5?1.5:1.)))/.27, raggi=.72+.56*fract(sin(floor(atan(vOcchio.y,vOcchio.x)*14.)*43.7)*91.3);
+          if(eOcchio>.5){ float R=length(vOcchio.xy), P=length(vec2(vOcchio.x/uPupilla,vOcchio.y*(uPupilla>1.5?1.5:1.)))/(.27+.14*uBrilla), raggi=.72+.56*fract(sin(floor(atan(vOcchio.y,vOcchio.x)*14.)*43.7)*91.3);
             vec3 iri=uIride*raggi*(1.1+1.2*smoothstep(.6,.25,R)); iri=mix(vec3(.003),iri,smoothstep(.85,1.12,P)); iri=mix(iri,vec3(.008,.006,.005),smoothstep(.62,.74,R)); diffuseColor.rgb=mix(iri,vec3(.05,.035,.03),smoothstep(.80,.92,R))*(1.-.65*smoothstep(.15,.62,vOcchio.y));
-            { float verso=max(dot(normalize(vViewPosition),normalize(vNormal)),0.); brillaO=uBrilla*vec3(.75,1.25,.50)*(smoothstep(.25,.9,verso)*2.2+.25); } }`)
+            { float verso=max(dot(normalize(vViewPosition),normalize(vNormal)),0.); brillaO=uBrilla*vec3(.82,1.10,.44)*(smoothstep(.25,.9,verso)*2.2+.25)*mix(1.-smoothstep(.38,.84,R),1.,smoothstep(3.,8.,length(vViewPosition))); } }`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           vec3 Tp=normalize(vPett-normal*dot(vPett,normal)+vec3(1e-5)), Bp=cross(normal,Tp);
           normal=normalize(normal+ePelo*(Tp*(cio.g-.5)*.42+Bp*((cio.g-.5)*.5+(ciuffo-.55)*.75))+umido*(1.-ePelo)*(Tp*(cio.r-.4)*.5+Bp*(cio.g-.5)*.4)+duro*(Tp*(cio.b-.5)*.5+Bp*((cio.g-.5)*.9+(ciuffo-.55)*1.1)));`)
@@ -179,12 +185,14 @@ export class Disegno {
   /** Comincia un quadro: da qui si contano le righe. (x, y, z): vicino a chi guarda, per non perdere decimali. */
   comincia(x, y, z) { this.righe = 0; this.ox = Math.round(x); this.oy = Math.round(y); this.oz = Math.round(z); for (const X of this.specie.values()) { for (const L of X.livelli) L.n = 0; X.gusci[0].n = X.gusci[1].n = 0; if (X.ciuffi) X.ciuffi.n = 0 }
     const V = this.accanto; this.primi = (V[QUANTI.fitti - 1] + V[QUANTI.fitti]) / 2; this.secondi = (V[QUANTI.pelosi - 1] + V[QUANTI.pelosi]) / 2; V.fill(1e9) } // chi era più vicino nel fotogramma prima ha la maglia fitta e il pelo
+  // La parte intera di chi.x sceglie la riga delle ossa. Il primo quarto
+  // della frazione, solo nella pelle vicina, pilota le palpebre.
   /** Un animale: corpo già in posa, distanza da chi guarda, tinta (−0,2…0,2), sporco di sangue (0–1). */
   metti(X, corpo, dist, tinta = 0, sporco = 0, fe = NIENTE) {
     if (this.righe >= RIGHE) return false
     const V = this.accanto; for (let i = 0, d = dist; i < V.length; i++) if (d < V[i]) { const q = V[i]; V[i] = d; d = q }
     const lod = dist < QUANTI.fitto && dist < this.primi ? 0 : dist < QUANTI.vicini * 1.6 ? 1 : 2, L = X.livelli[lod]; if (L.n >= L.max) return false
-    const r = this.righe++; corpo.scrivi(this.dati, r * LARGO * 4, this.ox, this.oy, this.oz); L.fer.setXYZW(L.n, fe[0], fe[1], fe[2], fe[3]); const peloso = dist < QUANTI.pelo && dist < this.secondi; L.chi.setXYZW(L.n++, r, peloso ? limita(dist / QUANTI.pelo * 2 - 1, 0, 1) : 1, tinta, sporco)
+    const r = this.righe++; corpo.scrivi(this.dati, r * LARGO * 4, this.ox, this.oy, this.oz); L.fer.setXYZW(L.n, fe[0], fe[1], fe[2], fe[3]); const peloso = dist < QUANTI.pelo && dist < this.secondi; L.chi.setXYZW(L.n++, r + (lod === 0 ? (corpo.strizza ?? 0) * .25 : 0), peloso ? limita(dist / QUANTI.pelo * 2 - 1, 0, 1) : 1, tinta, sporco)
     if (peloso) { const n = Math.max(6, Math.round(QUANTI.gusci * (1 - 0.5 * dist / QUANTI.pelo))), G = X.gusci[lod]; for (let i = 1; i <= n && G.n < G.max; i++) { G.fer.setXYZW(G.n, fe[0], fe[1], fe[2], fe[3]); G.chi.setXYZW(G.n++, r, i / n, tinta, sporco) }
       const K = X.ciuffi; if (K && K.n < K.max) { K.fer.setXYZW(K.n, fe[0], fe[1], fe[2], fe[3]); K.chi.setXYZW(K.n++, r, 0, tinta, sporco) } }
     return true

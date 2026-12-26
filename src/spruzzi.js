@@ -45,7 +45,7 @@ const STATO = 13, IST = 11 // numeri per particella: nello stato e nel disegno
 /** Di notte anche la polvere degli sci si abbassa (src/notturna.js). */
 export const SCURO = { value: new THREE.Color(1, 1, 1) }
 /** L'aria che si muove (m/s), la scrive vento.js: la polvere rallenta rispetto all'aria, non rispetto al suolo, e la folata se la porta via. */
-export const ARIA_VIVA = { x: 0, z: 0, forza: 0 }
+export const ARIA_VIVA = { x: 0, z: 0, forza: 0, campo: null } // campo: src/flusso.js, l'aria punto per punto
 export class Spruzzi {
   constructor(scena, sole, n = 2600) {
     this.n = n; this.i = 0; this.s = new Float32Array(n * STATO); this.vivi = 0; this.pieno = 0; this.max = TETTO
@@ -121,14 +121,16 @@ export class Spruzzi {
   aggiorna(dt, occhio) {
     const s = this.s, o = this.buf.array; let n = 0, ultimo = 0, pieno = 0
     // per tipo: caduta, attrito, quanto dura
-    const fg = Math.exp(-dt * 1.3), fn = Math.exp(-dt * 2.7), fv = Math.exp(-dt * 0.2), wx = ARIA_VIVA.x, wz = ARIA_VIVA.z, giro = this.giro = ((this.giro ?? 0) + dt * 2.6) % 6283, mulina = (1.5 + 2.5 * ARIA_VIVA.forza) * dt
+    const fg = Math.exp(-dt * 1.3), fn = Math.exp(-dt * 2.7), fv = Math.exp(-dt * 0.2), wx = ARIA_VIVA.x, wz = ARIA_VIVA.z, giro = this.giro = ((this.giro ?? 0) + dt * 2.6) % 6283, campo = ARIA_VIVA.campo, fl = Math.exp(-dt * 0.9), mulina = (1.5 + 2.5 * ARIA_VIVA.forza) * dt
     for (let i = 0; i < this.vivi; i++) {
       const k = i * STATO; if (s[k + 6] <= 0) continue
       const tipo = s[k + 9], f = tipo === GRANELLO ? fg : tipo === NUVOLA ? fn : fv
-      const alto = Math.min(1, 0.25 + (s[k + 1] - s[k + 10]) * 0.8), ax = tipo === VELO ? 0 : wx * alto, az = tipo === VELO ? 0 : wz * alto // rasoterra l'aria è quasi ferma
-      s[k + 3] = ax + (s[k + 3] - ax) * f; s[k + 5] = az + (s[k + 5] - az) * f
+      let ax, ay = 0, az; const h = s[k + 1] - s[k + 10] // rasoterra l'aria è quasi ferma
+      if (campo) { const o = campo.soffio(s[k], s[k + 2], campo.sopra(s[k], s[k + 1], s[k + 2]) ?? h); ax = o[0]; ay = o[1]; az = o[2] } else { const alto = Math.min(1, 0.25 + h * 0.8); ax = wx * alto; az = wz * alto }
+      const fa = tipo === VELO ? fl : f
+      s[k + 3] = ax + (s[k + 3] - ax) * fa; s[k + 5] = az + (s[k + 5] - az) * fa
       if (tipo === NUVOLA) { const g = giro + s[k + 8] * 19 + s[k + 1] * 2.3; s[k + 3] += Math.sin(g + s[k + 2] * 1.7) * mulina; s[k + 5] += Math.cos(g * 1.13 + s[k] * 1.7) * mulina; s[k + 4] += Math.sin(g * 0.9 + s[k] * 2.1) * mulina * 0.2 } // i vortici lasciati da chi passa
-      s[k + 4] = s[k + 4] * f - (tipo === GRANELLO ? 9 : tipo === NUVOLA ? 1.1 : 0) * dt
+      s[k + 4] = ay + (s[k + 4] - ay) * f - (tipo === GRANELLO ? 9 : tipo === NUVOLA ? 1.1 : 0) * dt
       s[k] += s[k + 3] * dt; s[k + 1] += s[k + 4] * dt; s[k + 2] += s[k + 5] * dt
       s[k + 6] -= dt * s[k + 12] * (tipo === GRANELLO ? 1.25 : tipo === NUVOLA ? 0.8 + s[k + 8] * 0.5 : 0.45)
       if (s[k + 1] < s[k + 10]) { if (tipo === GRANELLO && s[k + 4] < 0) s[k + 6] = 0; else { s[k + 1] = s[k + 10]; s[k + 4] = Math.max(0, s[k + 4]) } }

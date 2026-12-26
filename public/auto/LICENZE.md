@@ -5,4 +5,6 @@ I modelli di questa cartella vengono da **«Generic passenger car pack» di Comr
 (https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5). Sono modelli generici, senza marca.
 
 Modifiche: otto auto su undici, raddrizzate e unite in una maglia sola, tre livelli di dettaglio, colori della carrozzeria tolti
-(li mette il gioco), targhe inventate e neve aggiunte. Le prepara `strumenti/macchine.mjs`.
+(li mette il gioco), targhe inventate e neve aggiunte. Sui modelli vicini il battistrada e la spalla
+del pneumatico sono stati arrotondati da 20 a 40 settori. Li preparano `strumenti/macchine.mjs`
+e `strumenti/pneumatici.mjs`.
