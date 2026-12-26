@@ -1,0 +1,579 @@
+Personaggio	Emozione	Situazione	Canale	Testo e varianti	Fonte
+maestro	guida	armi	parlato	Fucile da caccia. Braccia avanti per mirare, tira indietro una mano per sparare	armi.js:1
+maestro	guida	armi	parlato	Doppietta. Braccia avanti per mirare, tira indietro una mano per sparare	armi.js:1
+maestro	guida	armi	parlato	Carabina da biathlon. Braccia avanti per mirare, tira indietro una mano per sparare	armi.js:1
+maestro	guida	armi	parlato	Sparaneve. Braccia avanti per mirare, tira indietro una mano per sparare	armi.js:1
+speaker	entusiasta	avventura	parlato	Via!	avventura.js:137
+speaker	entusiasta	avventura	parlato	Hai visto? Lo yeti!	avventura.js:154
+speaker	entusiasta	premio	parlato	{medaglia} / {medaglia}, hai battuto il rivale / {medaglia}, nuovo record / Alza una mano per rifarla	avventura.js:1
+maestro	guida	caduta	parlato	Che botta!	caduta.js:1
+maestro	guida	caduta	parlato	Trick mancato!	caduta.js:1
+maestro	guida	caduta	parlato	Scontro!	caduta.js:1
+maestro	guida	caduta	parlato	Peso fuori!	caduta.js:1
+maestro	guida	caduta	parlato	Busto dritto!	caduta.js:1
+maestro	guida	caduta	parlato	Piega le gambe!	caduta.js:1
+maestro	guida	caduta	parlato	Atterra morbido!	caduta.js:1
+maestro	guida	caduta	parlato	Travolto dalla valanga!	caduta.js:1
+maestro	guida	caduta	parlato	Colpito!	caduta.js:1
+maestro	guida	caduta	parlato	Saltato in aria!	caduta.js:1
+maestro	guida	caduta	parlato	Placcato!	caduta.js:1
+pattuglia	ordine	carabinieri	fumetto	Alt! Carabinieri! / Fermo lì! / Alt! Si fermi!	carabinieri.js:111
+pattuglia	ordine	carabinieri	fumetto	Fermo o sparo!	carabinieri.js:112
+pattuglia	ordine	carabinieri	fumetto	Eccolo!	carabinieri.js:113
+pattuglia	ordine	carabinieri	fumetto	Dov’è finito? / L’ho perso! / Cercate nel bosco!	carabinieri.js:113
+pattuglia	ordine	carabinieri	fumetto	Preso! / Dai che è mio! / Si fermi!	carabinieri.js:114
+pattuglia	ordine	carabinieri	fumetto	Non ce la faccio… / Vai tu! / Rinforzi!	carabinieri.js:114
+pattuglia	ordine	carabinieri	fumetto	Bravo, mani in alto! / Preso! Mani in alto!	carabinieri.js:134
+pattuglia	ordine	carabinieri	fumetto	Lei viene con noi	carabinieri.js:143
+maestro	guida	cubi	parlato	Palla di neve. Tira!	cubi.js:1
+maestro	guida	cubi	parlato	Pallone gigante. Lancialo!	cubi.js:1
+maestro	guida	cubi	parlato	Cioccolata calda. Mano alla bocca	cubi.js:1
+maestro	guida	cubi	parlato	Urlo dello yeti. Braccia larghe, su!	cubi.js:1
+banco	cordiale	servizio	parlato	Attento che scotta	dispensa.js:6
+banco	cordiale	servizio	parlato	Occhio, è una bomba	dispensa.js:7
+banco	cordiale	servizio	parlato	Tutto d’un fiato!	dispensa.js:8
+banco	cordiale	servizio	parlato	Prosit!	dispensa.js:9
+banco	cordiale	servizio	parlato	Con la panna, si capisce	dispensa.js:10
+banco	cordiale	servizio	parlato	Fatto stamattina	dispensa.js:11
+banco	cordiale	servizio	parlato	Mahlzeit!	dispensa.js:12
+banco	cordiale	servizio	parlato	Speck nostro, eh	dispensa.js:13
+ospite	festa	hey	fumetto	HEY!	festa.js:21
+ospite	festa	prost	fumetto	Prost!	festa.js:21
+ospite	festa	fame	fumetto	Che buoni i canederli! / Noch a Runde!	festa.js:21
+ospite	festa	male1	fumetto	Hick…	festa.js:21
+ospite	festa	male2	fumetto	Bleah…	festa.js:21
+ospite	festa	male3	fumetto	Tutto bene… ultimo giro!	festa.js:21
+ospite	festa	ciao	fumetto	Vieni, brinda con noi! / Hoila! / Servus!	festa.js:21
+ospite	festa	paura	fumetto	Aiuto! / Giù! / Scappa!	festa.js:21
+maestro	paura	finale	parlato	Lupi…	finale.js:83
+sciatore	seccato	PROTESTE	parlato	Ehi! Ma guarda dove vai! / Sei matto?! Vai piano! / Ero davanti io: la precedenza è mia! / Ma dai, il mio ginocchio! / La pista è larga, eh! / Al rifugio offri tu, capito?	gente-pista.js:9
+allievo	seccato	PROTESTE_BIMBI	parlato	Maestrooo! / Uffa, mi ero quasi alzato! / Lo dico alla mamma!	gente-pista.js:10
+sciatore	allegro	BATTUTE	fumetto	Ancora una e poi rifugio! / Ho le gambe di legno… / Ma l’hai visto quello? / Che neve oggi! / Aspettiamo gli altri / Dov’è la Manuela? / Io da qui non scendo più / Foto! Foto!	gente-pista.js:11
+sciatore	allegro	BATTUTE_SEDUTO	fumetto	Resto qui, grazie / Chi ha messo la neve per terra? / Cinque minuti e riparto / Non ridete!	gente-pista.js:12
+maestro scuola	allegro	SCUOLA	fumetto	Pizza! Pizza! / Tutti dietro di me! / Spazzaneve, bravi! / Curvaaa… così!	gente-pista.js:13
+maestro	guida	giochi	parlato	Valanga! Scappa, giù a uovo!	giochi.js:93
+maestro	guida	giochi	parlato	Giù!	giochi.js:95
+maestro	guida	giochi	parlato	Percorso segreto scoperto. {…} di {…} / Nuovo record! / Fuori!	giochi.js:109
+maestro	guida	granate	parlato	Granata. Carica il braccio e tira	granate.js:1
+maestro	guida	granate	parlato	Bomba di neve. Carica il braccio e tira	granate.js:1
+maestro	guida	granate	parlato	Scatola di botti. Carica il braccio e tira	granate.js:1
+committente	guida	imprese	parlato	Piano! Piano! Ho famiglia!	imprese.js:106
+committente	guida	imprese	parlato	Tutto intero. Quasi tutto.	imprese.js:107
+committente	guida	imprese	parlato	Aspetti! Non la vedo più!	imprese.js:108
+committente	guida	imprese	parlato	Ehi! La birra! / Prost… ahia! / Il ballo è a destra! / Mi hai fatto la doccia!	imprese.js:129
+committente	guida	imprese	parlato	Troppo rumore! Si è spostato più giù. / Hai frenato come una valanga. Riprova più giù.	imprese.js:196
+committente	guida	imprese	parlato	Ahia! La gamba! / Più dolce, la prego! / Curve larghe! LARGHE!	imprese.js:216
+committente	guida	imprese	parlato	Ehi! Le palle di neve no!	imprese.js:231
+committente	guida	imprese	parlato	Atterraggio originale. / Era un trick o un ricovero?	imprese.js:265
+committente	guida	imprese	parlato	Il ginocchio! Fermati!	imprese.js:299
+committente	guida	imprese	parlato	Non… non ti fermi davvero?	imprese.js:304
+passante	saluta	incontri	parlato	Ti ho visto scendere. Posso dirti una cosa? / Scusa, sono maestro anche in ferie. Posso?	incontri.js:13
+passante	spiega	incontri	parlato	Inclini di {…} gradi. Con dieci in più gli sci curvano da soli.	incontri.js:14
+passante	felice	incontri	parlato	Ginocchia verso la montagna, spalle verso valle. Provaci! / Aspetta il binario. Quando lo senti, non toccare niente.	incontri.js:14
+passante	sornione	incontri	parlato	Giusto. In ferie bisogna riposare.	incontri.js:15
+passante	felice	incontri	parlato	{…} gradi di lamina! Dove hai imparato?	incontri.js:17
+passante	stupito	incontri	parlato	Al… telefono? Mio figlio ci guarda i gattini.	incontri.js:18
+passante	felice	incontri	parlato	Si vede. Hai due binari al posto degli sci.	incontri.js:18
+passante	felice	incontri	parlato	Sono {…}, oggi. Fai la collezione? / Bella caduta! Avevi anche preparato la musica?	incontri.js:20
+passante	felice	incontri	parlato	Nove, dai. Hai perso mezzo punto col berretto.	incontri.js:21
+passante	sornione	incontri	parlato	Io? Io cado solo da fermo. È una specialità.	incontri.js:21
+passante	seccato	incontri	parlato	Ehi! Facevi i {…}! Qui c’è gente che impara!	incontri.js:23
+passante	spiega	incontri	parlato	Va bene. E lascia spazio quando superi: non ha gli occhi dietro nessuno. / Apprezzo. Chi sta sotto ha sempre la precedenza.	incontri.js:24
+passante	preoccupato	incontri	parlato	Scusa, sei di qui? Io non sono più di nessun posto. / La cartina dice che sono in un lago.	incontri.js:26
+passante	felice	incontri	parlato	Di là? Dall’altra parte! La tenevo al contrario.	incontri.js:27
+passante	felice	incontri	parlato	Tieni, per un caffè. E grazie!	incontri.js:27
+passante	sornione	incontri	parlato	Siamo in due. Fa quasi compagnia.	incontri.js:27
+passante	triste	incontri	parlato	Ahi. Non è rotto. Credo. Mi aiuti a tirarmi su? / Lo sci è andato a sinistra. Io no.	incontri.js:29
+passante	felice	incontri	parlato	Oplà. Grazie. Tu ti fermi, gli altri mi schivavano.	incontri.js:30
+passante	dito	incontri	parlato	Regola della pista: chi vede uno a terra si ferma. Sempre.	incontri.js:30
+passante	arrabbiato	incontri	parlato	Certo. Vai. Io resto qui a fare la bandierina.	incontri.js:31
+passante	sornione	incontri	parlato	Tranquillo, c’è posto. Un metro di qua, uno di là. / Sto aspettando gli altri. Da stamattina.	incontri.js:33
+passante	stupito	incontri	parlato	Dici? …Dietro il dosso non mi vede nessuno. Hai ragione.	incontri.js:34
+passante	felice	incontri	parlato	Mi fermo a bordo. Promesso.	incontri.js:34
+passante	felice	incontri	parlato	Tu! Tu sei uguale a… a uno. Uno uguale a te. / La montagna gira. Diglielo tu di stare ferma.	incontri.js:36
+passante	felice	incontri	parlato	Alla neve! E a chi la… la… stende!	incontri.js:37
+passante	triste	incontri	parlato	Hai ragione. Scendo in cabina. La cabina non beve.	incontri.js:37
+passante	felice	incontri	tedesco	Servus! Schöner Tag, oder?	incontri.js:39
+passante	felice	incontri	tedesco	Super! Schöner Schnee, schöne Leute, schreckliche Handschuhe.	incontri.js:40
+passante	felice	incontri	parlato	Anche italiano, certo. Qui parliamo tutto, piano.	incontri.js:40
+passante	sornione	incontri	parlato	«Kante» vuol dire spigolo. Adesso sai già metà del tedesco.	incontri.js:40
+passante	sornione	incontri	parlato	Fino al rifugio. Chi arriva dopo paga. / Hai gli sci belli. Vediamo se sono anche veloci?	incontri.js:42
+passante	felice	incontri	parlato	Saggio. Ho il cioccolato nelle gambe, oggi.	incontri.js:42
+passante	stupito	incontri	parlato	Ma tu… ti cercano i carabinieri! C’è pure la foto. Venuta male.	incontri.js:43
+passante	preoccupato	incontri	parlato	Io? Mai visto nessuno. Nemmeno me.	incontri.js:43
+passante	sornione	incontri	parlato	Certo. Era uno coi tuoi stessi sci.	incontri.js:43
+passante	felice	incontri	parlato	Guarda chi c’è! Quello che si ferma! / Ciao! Oggi le gambe funzionano, grazie a te. / Ti riconosco dalle curve. Meno male.	incontri.js:46
+passante	felice	incontri	parlato	Ho una barretta in più. Tieni.	incontri.js:46
+passante	arrabbiato	incontri	parlato	Tu. Mi hai lasciato seduto nella neve. / Tu. Ho ancora il livido a forma di te. / Tu. Di nuovo.	incontri.js:47
+passante	arrabbiato	incontri	parlato	Ehi! Ma guardi dove vai? / Io ero FERMO. Fermo! / La pista è larga quaranta metri. Quaranta!	incontri.js:52
+passante	arrabbiato	incontri	parlato	E non mi spingere! Cioè, spingo io! / Dillo ancora! Dillo più vicino! / Lo vuoi vedere il mio skipass? È VALIDO!	incontri.js:53
+passante	seccato	incontri	parlato	Scusa, dice. SCUSA. Va bene. Quasi. / Mh. Dillo guardandomi. Ho gli occhiali, si vede poco.	incontri.js:55
+passante	arrabbiato	incontri	parlato	Ti fa ridere? A ME non fa ridere!	incontri.js:56
+passante	arrabbiato	incontri	parlato	COSA hai detto? / Levati TU! Io ho pagato!	incontri.js:57
+passante	seccato	incontri	parlato	Non parla. Fantastico. Uno che non parla.	incontri.js:58
+passante	arrabbiato	incontri	parlato	Basta! Tienimi i bastoni!	incontri.js:59
+passante	felice	incontri	parlato	Ah! In piena fronte! Uno a zero!	incontri.js:60
+passante	stupito	incontri	parlato	…Ho la neve anche nei pensieri. Pari, va bene?	incontri.js:61
+passante	sornione	incontri	parlato	Ecco. Adesso siamo pari.	incontri.js:62
+passante	triste	incontri	parlato	…Hai ragione. Sto litigando con dei guanti a muffola.	incontri.js:63
+passante	sornione	incontri	parlato	I bastoni li raccolgo io.	incontri.js:63
+passante	felice	incontri	parlato	Però… ho fatto due giri. In aria. Due!	incontri.js:64
+passante	felice	incontri	parlato	Va bene, va bene. Succede. Buona neve. / Accettata. La prossima volta passa largo.	incontri.js:65
+maestro	guida	lezioni	parlato	Mettiti di profilo rispetto allo schermo. Correggo la posizione da cui parte tutto.	lezioni.js:4
+maestro	guida	lezioni	parlato	Scendi dritto. Piegati quando la pista si alza sotto di te, distenditi dopo la gobba.	lezioni.js:6
+maestro	guida	lezioni	parlato	Talloni larghi e punte vicine, come una fetta di pizza. Quando dico frena, allarga fino a fermarti.	lezioni.js:8
+maestro	guida	lezioni	parlato	Curve larghe. Bacino dentro la curva, ma il peso resta sul piede esterno.	lezioni.js:10
+maestro	guida	lezioni	parlato	Girano le gambe, non le spalle. Il petto guarda sempre lo schermo.	lezioni.js:12
+maestro	guida	lezioni	parlato	Adesso conduciamo. Bacino dentro, spalle fuori, e la gamba interna si piega.	lezioni.js:14
+maestro	guida	lezioni	parlato	Curve corte e continue. Le gambe lavorano, il busto resta calmo.	lezioni.js:16
+maestro	guida	lezioni	parlato	Ora le porte. Guarda sempre quella dopo.	lezioni.js:18
+maestro	guida	lezioni	parlato	Pista tua. Scia come sai, io guardo tutto e ti correggo.	lezioni.js:20
+banco	cordiale	locanda	parlato	Ti hanno trovato nella neve. Bevi, che ti scaldi	locanda.js:70
+banco	cordiale	locanda	parlato	Madonna, che faccia! Siediti / Griaß di! Cosa ti do? / Ciao! Il solito? / Servus! Hai fame?	locanda.js:72
+banco	cordiale	locanda	parlato	Lo zaino è pieno / Non ti bastano. Mi aiuti coi piatti? / Non ti bastano le monete	locanda.js:107
+banco	cordiale	locanda	parlato	Tienili dritti!	locanda.js:120
+banco	cordiale	locanda	parlato	Buona discesa! / Torna presto! / Occhio alle curve!	locanda.js:122
+banco	cordiale	locanda	parlato	Piano, che dopo devi sciare!	locanda.js:161
+banco	cordiale	locanda	parlato	Ehi, i miei piatti!	locanda.js:175
+banco	cordiale	locanda	parlato	Bravissimo! Tieni / Grazie lo stesso. Tieni	locanda.js:176
+maestro	attento	aiuto	parlato	Schiaccia la linguetta dello scarpone	maestro.js:23
+maestro	contento	lode	parlato	Ecco, gambe morbide	maestro.js:23
+maestro	attento	aiuto	parlato	Distenditi, poi scendi piano in curva	maestro.js:32
+maestro	contento	lode	parlato	Bene, le gambe lavorano	maestro.js:32
+maestro	attento	aiuto	parlato	La gamba interna si accorcia	maestro.js:41
+maestro	contento	lode	parlato	Sì, gamba interna morbida	maestro.js:41
+maestro	attento	aiuto	parlato	Alleggerisci il piede interno	maestro.js:50
+maestro	contento	lode	parlato	Così! Il peso è fuori	maestro.js:50
+maestro	attento	aiuto	parlato	Inclina le gambe, non il busto	maestro.js:60
+maestro	contento	lode	parlato	Bravo, spalle in piano	maestro.js:60
+maestro	attento	aiuto	parlato	Fai una C con il corpo	maestro.js:69
+maestro	contento	lode	parlato	Bella angolazione	maestro.js:69
+maestro	attento	aiuto	parlato	Guarda lontano, davanti a te	maestro.js:78
+maestro	contento	lode	parlato	Bene, petto alto	maestro.js:78
+maestro	attento	aiuto	parlato	Girano le gambe, non le spalle	maestro.js:88
+maestro	contento	lode	parlato	Sì, spalle ferme	maestro.js:88
+maestro	attento	aiuto	parlato	Porta un vassoio davanti a te	maestro.js:98
+maestro	contento	lode	parlato	Mani perfette	maestro.js:98
+maestro	attento	aiuto	parlato	Ginocchia sopra le punte dei piedi	maestro.js:106
+maestro	contento	lode	parlato	Bene, ginocchia in linea	maestro.js:106
+maestro	attento	aiuto	parlato	Piedi larghi come le anche	maestro.js:115
+maestro	contento	lode	parlato	Ottima base	maestro.js:115
+maestro	attento	voce	parlato	Sei sui talloni. Porta il bacino avanti / Troppo sulle punte. Torna al centro del piede	maestro.js:254
+maestro	attento	voce	parlato	Spingi le tibie in avanti, contro lo scarpone	maestro.js:255
+maestro	attento	voce	parlato	Sei troppo basso, risali un poco / Piega di più le ginocchia	maestro.js:256
+maestro	attento	voce	parlato	Alza il petto / Porta il busto un poco avanti	maestro.js:257
+maestro	attento	voce	parlato	Mani su e avanti	maestro.js:258
+maestro	attento	voce	parlato	Piega di più le gambe	maestro.js:1
+maestro	attento	voce	parlato	Su al cambio, giù in curva	maestro.js:1
+maestro	attento	voce	parlato	Curva a sinistra: piega la gamba sinistra	maestro.js:1
+maestro	attento	voce	parlato	Piega di più la gamba interna	maestro.js:1
+maestro	attento	voce	parlato	Curva a destra: piega la gamba destra	maestro.js:1
+maestro	attento	voce	parlato	Curva a sinistra: peso sul piede destro	maestro.js:1
+maestro	attento	voce	parlato	Peso sul piede esterno	maestro.js:1
+maestro	attento	voce	parlato	Curva a destra: peso sul piede sinistro	maestro.js:1
+maestro	attento	voce	parlato	Curva a sinistra: su la spalla sinistra	maestro.js:1
+maestro	attento	voce	parlato	Tieni le spalle in piano	maestro.js:1
+maestro	attento	voce	parlato	Curva a destra: su la spalla destra	maestro.js:1
+maestro	attento	voce	parlato	Bacino dentro, spalle fuori	maestro.js:1
+maestro	attento	voce	parlato	Alza il petto	maestro.js:1
+maestro	attento	voce	parlato	Il petto guarda a valle	maestro.js:1
+maestro	attento	voce	parlato	Su la mano sinistra	maestro.js:1
+maestro	attento	voce	parlato	Su la mano destra	maestro.js:1
+maestro	attento	voce	parlato	Apri le ginocchia	maestro.js:1
+maestro	attento	voce	parlato	Allarga i piedi	maestro.js:1
+maestro	contento	profilo	parlato	Perfetto, senti questa posizione	maestro.js:1
+maestro	guida	lode	parlato	Bella curva / Continua così / Ottimo ritmo	maestro.js:1
+maestro	guida	main	parlato	{…}. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.	main.js:66
+maestro	guida	main	parlato	Scia dove vuoi. Segui la freccia.	main.js:69
+maestro	guida	main	parlato	Ti seguo io	main.js:146
+maestro	guida	main	parlato	Ciao! Sono il tuo maestro. Andiamo a sciare?	main.js:149
+maestro	guida	main	parlato	Prima cosa: due metri liberi intorno a te, niente tappeti che scivolano. Scalda le gambe con dieci piegamenti leggeri. Se qualcosa fa male, fermati	main.js:206
+maestro	guida	main	parlato	Appoggia il telefono, allontanati, e mettiti di profilo / Appoggia il telefono e fai qualche passo indietro. Devo vederti dalla testa ai piedi	main.js:208
+maestro	guida	main	parlato	Girati di lato	main.js:252
+maestro	guida	main	parlato	Mettiti di fronte allo schermo	main.js:253
+maestro	guida	main	parlato	Ti vedo. Stai dritto, gambe tese, mani avanti	main.js:255
+maestro	guida	main	parlato	Porta le mani avanti	main.js:262
+maestro	guida	main	parlato	Stai dritto e fermo	main.js:263
+maestro	guida	main	parlato	Bene. Ora mettiti in posizione da sci, ginocchia piegate e mani davanti	main.js:264
+maestro	guida	main	parlato	Piega di più le ginocchia	main.js:269
+maestro	guida	main	parlato	Risali un poco	main.js:270
+maestro	guida	main	parlato	Sfida del giorno fatta!	main.js:324
+maestro	guida	main	parlato	Torna sul segno di partenza	main.js:385
+maestro	guida	main	parlato	Non ti vedo più. Torna davanti alla fotocamera / Pausa	main.js:401
+maestro	guida	main	parlato	Si riparte	main.js:402
+maestro	guida	main	parlato	Atterra piegando le ginocchia	main.js:430
+maestro	guida	main	parlato	Doppio! / Trick!	main.js:451
+maestro	guida	main	parlato	Sei pronto. La montagna è tua	main.js:483
+maestro	guida	main	parlato	Ti riporto in pista	main.js:551
+maestro	guida	main	parlato	Si sale	main.js:557
+maestro	guida	main	parlato	Vai	main.js:614
+maestro	guida	main	parlato	Frena	main.js:615
+maestro	guida	main	parlato	Giù / Su	main.js:618
+maestro	guida	main	parlato	Destra / Sinistra	main.js:621
+maestro	guida	main	parlato	Arrivo. {…} punti / {…} punti	main.js:653
+maestro	guida	main	parlato	Così funziona. Ora tocca a te / Voto {…}. {…}	main.js:696
+maestro	guida	inquadratura	parlato	Non ti vedo	main.js:239
+maestro	guida	inquadratura	parlato	Vai più indietro	main.js:239
+maestro	guida	inquadratura	parlato	Inclina il telefono in basso	main.js:239
+maestro	guida	inquadratura	parlato	Inclina il telefono in alto	main.js:240
+maestro	guida	inquadratura	parlato	Vieni più vicino	main.js:240
+maestro	guida	inquadratura	parlato	Spostati a sinistra	main.js:240
+maestro	guida	inquadratura	parlato	Spostati a destra	main.js:240
+maestro	guida	inquadratura	parlato	Ti vedo a metà	main.js:240
+maestro	bilancio	voto	parlato	Posizione solida. Puoi passare alla pista. / Hai tenuto la posizione giusta per {secondi} secondi di fila. Il traguardo è venti. / Troppo breve per giudicare. Riprova una discesa intera. / Da migliorare per prima cosa: {difetto}. / Discesa pulita. Nessun difetto da correggere.	main.js:1
+toni	guida	palco	parlato	Tu, sì, tu! Passa da me. Ti spiego a cosa servono le lamine.	palco.js:44
+speaker	guida	palco	parlato	Via!	palco.js:93
+speaker	guida	palco	parlato	{…}. Fatta! / Ben fatto	palco.js:102
+speaker	deciso	partenza	parlato	3 / 2 / 1	palco.js:1
+passante	paura	GRIDA	fumetto	Aiuto! / Ha un fucile! / Scappate! / Oddio! / Via, via! / Sparano!	panico.js:11
+passante	paura	FILMA	fumetto	Ma stai vedendo?! / Lo sto filmando! / Non ci credo…	panico.js:11
+passante	paura	CHIAMA	fumetto	Pronto? Carabinieri? / Venite subito! / C’è uno che spara!	panico.js:11
+passante	paura	MALE	fumetto	Ahi! La gamba! / Mi ha preso! / Ahia… / Un medico!	panico.js:11
+passante	paura	RESA	fumetto	Non sparare! / Ti prego, no!	panico.js:11
+passante	entusiasta	festa	fumetto	Che spettacolo! / Uooo! / Bellissimo!	panico.js:1
+maestro	guida	passi-leva	parlato	Curva a destra	passi-leva.js:11
+maestro	guida	passi-leva	parlato	E ora a sinistra	passi-leva.js:12
+maestro	guida	passi-leva	parlato	In avanti: ti abbassi e vai forte	passi-leva.js:13
+maestro	guida	passi-leva	parlato	Indietro: la tavola va di traverso e frena / Indietro per frenare	passi-leva.js:14
+maestro	guida	passi-leva	parlato	Di traverso, spingi a destra o a sinistra: scivoli come una foglia	passi-leva.js:15
+maestro	guida	passi-leva	parlato	Tieni premuto, poi molla: salti	passi-leva.js:16
+maestro	guida	passi-leva	parlato	Con l’altra mano ti guardi attorno	passi-leva.js:17
+maestro	guida	passi-leva	parlato	Bravo! Ora segui la freccia in basso	passi-leva.js:18
+maestro	guida	passi-leva	parlato	Di fianco, piega le gambe	passi-leva.js:25
+maestro	guida	passi-leva	parlato	Vai sulle punte dei piedi	passi-leva.js:26
+maestro	guida	passi-leva	parlato	E ora siediti sui talloni	passi-leva.js:27
+maestro	guida	passi-leva	parlato	Giù basso, e vai forte	passi-leva.js:28
+maestro	guida	passi-leva	parlato	Gira le spalle e il bacino verso il telefono: la tavola va di traverso e frena	passi-leva.js:29
+maestro	guida	percorsi-segreti	parlato	La Slavina. Scappa dalla valanga!	percorsi-segreti.js:1
+maestro	guida	percorsi-segreti	parlato	I Giganti di Pietra. Slalom fra i massi	percorsi-segreti.js:1
+maestro	guida	percorsi-segreti	parlato	Grotta dei Cristalli. Dentro la montagna	percorsi-segreti.js:1
+maestro	guida	percorsi-segreti	parlato	Sentiero degli Gnomi. Fra gli alberi, piano piano	percorsi-segreti.js:1
+maestro	guida	percorsi-segreti	parlato	Bosco del Capriolo. Zitto, che scappa	percorsi-segreti.js:1
+maestro	guida	percorsi-segreti	parlato	La Serpentina. La pista da bob naturale	percorsi-segreti.js:1
+maestro	guida	primi-passi	parlato	Piega le gambe	primi-passi.js:8
+maestro	guida	primi-passi	parlato	Porta il bacino a destra	primi-passi.js:9
+maestro	guida	primi-passi	parlato	E ora a sinistra	primi-passi.js:10
+maestro	guida	primi-passi	parlato	Giù a uovo, e vai forte	primi-passi.js:11
+maestro	guida	primi-passi	parlato	Allarga i piedi per frenare	primi-passi.js:12
+maestro	guida	primi-passi	parlato	Bravo! Ora segui la freccia in basso	primi-passi.js:13
+maestro	guida	grado	parlato	Nuovo grado: Spazzaneve	progressi.js:1
+maestro	guida	grado	parlato	Nuovo grado: Curva base	progressi.js:1
+maestro	guida	grado	parlato	Nuovo grado: Parallelo	progressi.js:1
+maestro	guida	grado	parlato	Nuovo grado: Conduzione	progressi.js:1
+maestro	guida	grado	parlato	Nuovo grado: Spigolo vivo	progressi.js:1
+maestro	guida	grado	parlato	Nuovo grado: Maestro di Racines	progressi.js:1
+maestro	preoccupato	sopravvivi	parlato	Lo zaino è vuoto	sopravvivi.js:40
+maestro	preoccupato	sopravvivi	parlato	Sei stanco. Una mano alla schiena: mangia qualcosa / Sei stanco. Segui la freccia: c’è un rifugio	sopravvivi.js:98
+maestro	preoccupato	sopravvivi	parlato	Ultime forze: mangia dallo zaino! / Ultime forze: {…}	sopravvivi.js:99
+maestro	preoccupato	sopravvivi	parlato	Toh, una caramella in tasca! Ancora due minuti: {…}	sopravvivi.js:100
+maestro	urgenza	distanza	parlato	cerca un rifugio / il rifugio è a {metri} metri / il rifugio è a {km} chilometri	sopravvivi.js:1
+committente	annuisce	storia	parlato	Riprendiamo da dove eravamo?	storia.js:73
+committente	spalle	storia	parlato	Quando vuoi. Sono qui.	storia.js:73
+maestro	guida	tavola-corpo	parlato	Mettiti di fianco, con una spalla verso il telefono e i piedi larghi	tavola-corpo.js:82
+maestro	guida	tavola-corpo	parlato	Ti vedo. Stai dritto, piedi larghi, e guarda lo schermo	tavola-corpo.js:83
+maestro	guida	tavola-corpo	parlato	Stai dritto e fermo	tavola-corpo.js:86
+maestro	guida	tavola-corpo	parlato	Bene. Ora piega le gambe, come sulla tavola	tavola-corpo.js:87
+maestro	guida	tavola-corpo	parlato	Piega di più le ginocchia	tavola-corpo.js:91
+maestro	guida	tavola-corpo	parlato	Risali un poco	tavola-corpo.js:91
+toni	sornione	trama	parlato	Fermo lì. Tu scii o sposti la neve?	trama.js:12
+toni	felice	trama	parlato	Certo. E io sono una ballerina.	trama.js:14
+toni	sornione	trama	parlato	Onesto. È già un inizio.	trama.js:15
+toni	petto	trama	parlato	Toni. Cinquant’anni di lamine. Le ginocchia, ottanta.	trama.js:16
+toni	spiega	trama	parlato	La curva la fa lo spigolo. Tu devi solo non disturbare.	trama.js:17
+toni	spalle	trama	parlato	Io sono qui. La neve, fino ad aprile.	trama.js:18
+toni	missione	lezione	parlato	Di più! Ginocchia dentro la curva!	trama.js:21
+toni	richiamo	radio	parlato	Passa fra i pali. E inclina, non girare le spalle!	trama.js:21
+toni	missione	lezione	parlato	Senti il binario? Se senti grattare, è formaggio.	trama.js:22
+toni	richiamo	radio	parlato	Adesso più stretto. Aspetta che lo sci ti porti.	trama.js:22
+toni	felice	trama	parlato	Due binari puliti. Mi è entrato qualcosa nell’occhio.	trama.js:24
+toni	sornione	trama	parlato	Metà lama e metà rastrello. Ma la metà buona è buona.	trama.js:25
+toni	indica	trama	parlato	Una volta qui si correva la Discesa del Giovo.	trama.js:26
+toni	spiega	trama	parlato	Tutta la valle, dal Blosegg alle case. Senza pubblico pagante.	trama.js:26
+toni	seccato	trama	parlato	Ora la vuole Volpe, il campione. Per il suo club privato.	trama.js:27
+toni	dito	trama	parlato	Serve qualcuno che lo batta. Non guardare dietro, parlo con te.	trama.js:27
+greta	sornione	trama	parlato	Sei tu la nuova vittima di Toni? Complimenti.	trama.js:33
+greta	indica	trama	parlato	Greta. Il mio baracchino è una slitta con una pentola.	trama.js:33
+greta	spiega	trama	parlato	Toni ha la schiena bloccata. Gli serve il brodo. Tutto.	trama.js:34
+greta	sornione	trama	parlato	Il thermos non ha il tappo. L’ha perso lui, nell’89.	trama.js:34
+greta	fianchi	trama	parlato	Il brodo aspetta. Le schiene meno.	trama.js:35
+greta	richiamo	radio	parlato	Curve larghe e tonde! Il brodo non ama gli strappi.	trama.js:38
+greta	richiamo	radio	parlato	Qui è più ripido. Entra piano, esci piano.	trama.js:39
+toni	naturale	trama	parlato	greta	trama.js:40
+toni	felice	trama	parlato	Brodo! L’unica medicina che non discute.	trama.js:41
+toni	sornione	trama	parlato	Ne manca. Lo avete annaffiato, il larice?	trama.js:41
+toni	felice	trama	parlato	Non ne manca una goccia. Hai le ginocchia di velluto.	trama.js:42
+greta	sornione	trama	parlato	Se le tenesse lui così, non vivrei di brodo.	trama.js:43
+toni	indica	trama	parlato	Greta non scia. Ha paura. Vero, Greta?	trama.js:43
+greta	serio	trama	parlato	…Vero.	trama.js:43
+fumagalli	preoccupato	trama	parlato	Scusi! Questa è la pista del bar?	trama.js:49
+fumagalli	stupito	trama	parlato	In cima a cosa? Io sono in cima!	trama.js:50
+fumagalli	triste	trama	parlato	Lo sapevo. Il bar aveva un tetto.	trama.js:50
+fumagalli	petto	trama	parlato	Ragionier Fumagalli. Seconda ora di sci. Della vita.	trama.js:51
+fumagalli	preoccupato	trama	parlato	Mi accompagna giù? Io la seguo. Se non corre.	trama.js:51
+fumagalli	freddo	trama	parlato	Non mi muovo. Ne sono capace benissimo.	trama.js:52
+fumagalli	richiamo	radio	parlato	Eccomi! Credo. Lei tenga questa velocità!	trama.js:55
+fumagalli	richiamo	radio	parlato	Sto curvando! Lo dica a mia moglie!	trama.js:56
+fumagalli	richiamo	radio	parlato	Ma lei frena senza cadere? È legale?	trama.js:56
+fumagalli	felice	trama	parlato	Vivo! E ho lo scontrino.	trama.js:58
+fumagalli	seccato	trama	parlato	Sa chi mi ha mandato lassù? Uno tutto bianco, tutto dorato.	trama.js:58
+fumagalli	arrabbiato	trama	parlato	«Questa pista è per soci.» Io sono socio della bocciofila!	trama.js:59
+fumagalli	sornione	trama	parlato	Se le serve un ragioniere, io so contare. Anche i torti.	trama.js:59
+sepp	annuisce	trama	tedesco	Grüß Gott. Du bist der, der alles umfährt?	trama.js:65
+sepp	felice	trama	parlato	Luis. Guido Brunhilde. Undici tonnellate, gran carattere.	trama.js:65
+sepp	sornione	trama	parlato	Stanotte la valle è buia e i fari sono rotti. Rotti bene.	trama.js:66
+sepp	indica	trama	parlato	Tu scendi con la lampada e segui le torce. Io vengo dopo.	trama.js:66
+sepp	conserte	trama	tedesco	Gut. Brunhilde schläft gern.	trama.js:67
+sepp	richiamo	radio	parlato	Non guardare gli sci. Loro sanno dove sono.	trama.js:70
+sepp	richiamo	radio	parlato	Bravo. Augen vor. Occhi avanti.	trama.js:70
+sepp	richiamo	radio	parlato	Adesso il bosco. Una torcia, e già cerchi la prossima.	trama.js:71
+sepp	naturale	trama	parlato	volpe	trama.js:72
+volpe	sornione	trama	parlato	Che romantico. Un trattore e una candela.	trama.js:73
+sepp	seccato	trama	parlato	Gatto. Delle nevi.	trama.js:73
+volpe	sornione	trama	parlato	Da lunedì qui c’è un cancello. Soci, spumante, silenzio.	trama.js:74
+volpe	felice	trama	parlato	Di tutti. Che parola umida.	trama.js:75
+volpe	felice	trama	parlato	Tu? Ho sciolina più vecchia di te.	trama.js:75
+volpe	sornione	trama	parlato	Portami la sfida per iscritto. Alla mia festa. Se entri.	trama.js:76
+fumagalli	felice	trama	parlato	Ho scritto la sfida. In bella copia, tre copie.	trama.js:83
+fumagalli	preoccupato	trama	parlato	Volpe è in fondo alla pista. In mezzo ci sono tutti gli altri.	trama.js:83
+fumagalli	preoccupato	trama	parlato	Ballano. Non guardano. Alcuni non stanno in piedi già da soli.	trama.js:84
+fumagalli	annuisce	trama	parlato	Intanto controllo le virgole.	trama.js:84
+fumagalli	richiamo	radio	parlato	Curve corte! E chieda permesso!	trama.js:87
+volpe	naturale	trama	parlato	rudi	trama.js:88
+volpe	sornione	trama	parlato	Sei entrato. E sai di birra. Rudi, leggi.	trama.js:89
+rudi	stupito	trama	parlato	«Il sottoscritto sfida…» Ci sono tre timbri.	trama.js:89
+volpe	serio	trama	parlato	Una gara. La Discesa intera. Se vinco io, cancello.	trama.js:90
+volpe	felice	trama	parlato	Se vinci tu… no, scusa. Mi viene da ridere.	trama.js:90
+cardamone	annuisce	trama	parlato	Maresciallo Cardamone. Lei non mi ha visto.	trama.js:96
+cardamone	seccato	trama	parlato	È mimetica. In caserma funziona.	trama.js:97
+cardamone	sornione	trama	parlato	Ecco. Lei ha un futuro.	trama.js:97
+cardamone	indica	trama	parlato	Rudi, il meccanico di Volpe, esce ogni giorno a quest’ora.	trama.js:98
+cardamone	spiega	trama	parlato	Lo segua. Se si volta, lei è un albero.	trama.js:98
+cardamone	conserte	trama	parlato	Resto qui. Mimetizzato.	trama.js:99
+cardamone	richiamo	radio	parlato	Quando rallenta, freni anche lei. Di traverso!	trama.js:102
+cardamone	richiamo	radio	parlato	Ottimo albero. Continui.	trama.js:103
+cardamone	naturale	trama	parlato	rudi	trama.js:104
+cardamone	accusa	trama	parlato	Allora? Con chi si è visto?	trama.js:105
+cardamone	stupito	trama	parlato	Un berretto viola… e una telecamera. Interessante.	trama.js:105
+cardamone	sornione	trama	parlato	In paese ce n’è uno solo. O due. Uno è in lavatrice.	trama.js:106
+cardamone	dito	trama	parlato	Non lo dica a nessuno. Io lo dico solo al bar.	trama.js:106
+greta	seccato	trama	parlato	Volpe giura che nel bosco non vive nessuno.	trama.js:112
+greta	sornione	trama	parlato	Il nessuno ha quattro zampe e mi ruba le croste di pane.	trama.js:112
+greta	dito	trama	parlato	Con una foto, il cancello non lo può mettere. È la legge.	trama.js:113
+greta	calma	trama	parlato	Avvicinati piano. Fermati. Respira dopo.	trama.js:113
+greta	sornione	trama	parlato	Lui torna. Il pane lo metto io.	trama.js:114
+greta	richiamo	radio	parlato	È al bordo del bosco, più giù. Arriva lento.	trama.js:117
+greta	felice	trama	parlato	Guarda che muso. Sembra Toni quando paga.	trama.js:119
+greta	serio	trama	parlato	Hai frenato bene. Pulito, come…	trama.js:119
+greta	stupito	trama	parlato	Io cucino. Chi te l’ha detto?	trama.js:120
+greta	serio	trama	parlato	Come nessuno. Ho la zuppa sul fuoco.	trama.js:120
+greta	serio	trama	parlato	Vai. E non dire a Toni che me ne intendo.	trama.js:121
+cardamone	preoccupato	trama	parlato	Venga subito. È Toni. È caduto provando la Discesa.	trama.js:127
+cardamone	seccato	trama	parlato	Il soccorso è fermo al Passo Giovo, c’è un pullman di traverso.	trama.js:127
+cardamone	serio	trama	parlato	La slitta c’è. Le gambe buone le ha lei.	trama.js:128
+cardamone	testa	trama	parlato	Gli tengo compagnia. Ma lui racconta.	trama.js:128
+toni	triste	trama	parlato	Non guardarmi così. È il ginocchio nuovo. Quello vecchio sta bene.	trama.js:131
+toni	serio	trama	parlato	La slitta ti segue in ritardo. Tu curva prima, e largo.	trama.js:131
+committente	missione	lamenti	parlato	Ahi! Quella era una curva o una lite? / Largo! Sono fragile, non congelato! / Dolce! Ho il brodo nello stomaco!	trama.js:132
+toni	richiamo	radio	parlato	Così. Senti il peso dietro? Non litigarci.	trama.js:132
+committente	missione	lamenti	parlato	Ahi! Più tonda! / Largo, ho detto LARGO! / Le buche contale tu, io le sento!	trama.js:133
+toni	richiamo	radio	parlato	Ho visto gente scendere peggio. Senza slitta.	trama.js:133
+toni	triste	trama	parlato	Bel viaggio. La Discesa però adesso è tua.	trama.js:135
+toni	serio	trama	parlato	Ho un quaderno. Ogni gobba, ogni curva, dal 1974.	trama.js:135
+greta	preoccupato	trama	parlato	Lascia stare il quaderno. Ti fa male.	trama.js:136
+toni	triste	trama	parlato	Nell’89 una ragazza volava. Cadde a due curve dalla fine.	trama.js:136
+toni	triste	trama	parlato	Mi fermai. Il pettorale 7 non disse mai il suo nome.	trama.js:136
+greta	triste	trama	parlato	…La zuppa.	trama.js:136
+sepp	sornione	trama	parlato	Gli sci di Volpe sono là sotto. Con la guardia.	trama.js:142
+sepp	sornione	trama	parlato	Questa è fonduta. Sembra sciolina. Non è sciolina.	trama.js:142
+sepp	calma	trama	parlato	Quando Rudi guarda, tu sei neve. Quando non guarda, spalmi.	trama.js:143
+sepp	spalle	trama	tedesco	Schade. Die Fondue wird kalt.	trama.js:143
+sepp	richiamo	radio	parlato	Piano. E quando si gratta la testa, freni.	trama.js:146
+sepp	felice	trama	parlato	Profumano di festa. Contento?	trama.js:148
+sepp	serio	trama	parlato	Però con la fonduta, a cento all’ora… si può fare male.	trama.js:148
+sepp	felice	trama	parlato	Gut. Vincere si vince con le gambe. Il resto lo mangio io.	trama.js:150
+sepp	serio	trama	tedesco	Deine Wahl. Dein Schlaf.	trama.js:151
+milo	felice	trama	parlato	Eccoti! Milo. Filmo tutto, monto niente.	trama.js:158
+milo	felice	trama	parlato	Un video su di te, prima della gara. Salti, trick, gloria.	trama.js:158
+milo	sornione	trama	parlato	Sessanta punti in tre minuti. Io il doppio, ma non si vanta.	trama.js:159
+milo	sornione	trama	parlato	Tranquillo. La batteria è al tre per cento da ieri.	trama.js:159
+milo	richiamo	radio	parlato	Cerca un trampolino! In aria lancia un trick!	trama.js:162
+milo	felice	trama	parlato	Bello! Milioni di visualizzazioni. Forse dodici.	trama.js:164
+milo	sornione	trama	parlato	Senti… Toni tiene ancora quel quaderno nella giacca rossa?	trama.js:164
+milo	stupito	trama	parlato	Così. Per il video. Per… l’inquadratura.	trama.js:165
+milo	sornione	trama	parlato	Ah. Tasca destra? No, così, curiosità.	trama.js:165
+milo	preoccupato	trama	parlato	Devo scappare. Letteralmente.	trama.js:166
+toni	arrabbiato	trama	parlato	Il quaderno. Non c’è più. Berretto viola, è sceso di qui!	trama.js:172
+toni	triste	trama	parlato	Milo. Gli ho insegnato io a stare in piedi, a quel… regista.	trama.js:172
+toni	arrabbiato	trama	parlato	Mettiti a uovo e vai! Io con le stampelle faccio il tifo.	trama.js:173
+toni	triste	trama	parlato	Va bene. Tanto ha la telecamera pesante.	trama.js:173
+toni	richiamo	radio	parlato	Giù! A uovo! Mani davanti!	trama.js:176
+toni	richiamo	radio	parlato	Chiudi gli angoli: la strada corta è dentro!	trama.js:176
+milo	triste	trama	parlato	Va bene! Va bene. L’ho venduto a Volpe. Cioè, quasi.	trama.js:177
+milo	triste	trama	parlato	Mi pagava l’affitto. Tre mesi. E la telecamera.	trama.js:177
+milo	stupito	trama	parlato	Ehi… lo senti anche tu questo rumore?	trama.js:177
+milo	richiamo	radio	parlato	VALANGA! Non frenare! NON FRENARE!	trama.js:178
+milo	naturale	trama	parlato	cardamone	trama.js:179
+milo	stupito	trama	parlato	Siamo vivi. E non stavo filmando.	trama.js:180
+cardamone	serio	trama	parlato	Buongiorno. Io invece passavo. Il quaderno, prego.	trama.js:180
+milo	triste	trama	parlato	Dopo quello che ho fatto? …Ti devo una vita. E un caffè.	trama.js:182
+cardamone	sornione	trama	parlato	Non ho visto niente. Mi viene sempre meglio.	trama.js:182
+milo	triste	trama	parlato	Giusto. Almeno inquadrami bene.	trama.js:183
+cardamone	sornione	trama	parlato	Venga, regista. In caserma c’è una luce bellissima.	trama.js:183
+toni	serio	trama	parlato	Ci siamo. Due chilometri e mezzo, fino alle case di Racines.	trama.js:190
+toni	spiega	trama	parlato	In piano, basso! È lì che ti scappa, il signorino.	trama.js:190
+toni	sornione	trama	parlato	Ancora la Discesa? Si può sempre finire in un altro modo.	trama.js:191
+toni	felice	trama	parlato	Lama nelle curve, uovo in piano. Lo sai già. Respira.	trama.js:191
+toni	sornione	trama	parlato	La montagna non scappa. Lui forse sì.	trama.js:192
+volpe	naturale	trama	parlato	greta	trama.js:195
+volpe	sornione	trama	parlato	Facciamo prima. Trecento monete, e tu hai mal di pancia.	trama.js:196
+volpe	sornione	trama	parlato	Che spreco di dignità. La mia, a stare qui.	trama.js:198
+greta	serio	trama	parlato	Pettorale 7. L’ho tenuto trentasette anni. Ora è tuo.	trama.js:198
+greta	felice	trama	parlato	Nell’89 ero io. Avevo quasi vinto. Tu finiscila.	trama.js:198
+toni	richiamo	radio	parlato	Lama! Tieni la linea!	trama.js:200
+toni	richiamo	radio	parlato	Adesso spiana: uovo!	trama.js:200
+greta	richiamo	radio	parlato	Curva lunga a destra. Entra larga, esci stretta!	trama.js:200
+toni	richiamo	radio	parlato	È il pezzo del quaderno. Fidati e lascia correre!	trama.js:200
+committente	missione	urlo	parlato	Aaah! Il ginocchio! Aiuto!	trama.js:200
+toni	felice	trama	parlato	Primo! Cinquant’anni che aspetto di dirlo di qualcuno.	trama.js:208
+greta	felice	trama	parlato	La valle resta aperta. Zuppa per tutti!	trama.js:208
+volpe	triste	trama	parlato	Mi hai visto a terra. E hai tirato dritto.	trama.js:209
+volpe	seccato	trama	parlato	E sugli sci avevo… formaggio. Fatti qualche domanda.	trama.js:209
+volpe	triste	trama	parlato	Io avrei fatto uguale. Non è un complimento.	trama.js:210
+toni	serio	trama	parlato	Hai vinto. Nell’89, io ho perso così. E dormo benissimo.	trama.js:210
+volpe	seccato	trama	parlato	Pulito. Mi secca dirlo. Pulito.	trama.js:211
+volpe	naturale	trama	parlato	toni	trama.js:213
+volpe	stupito	trama	parlato	Ti sei fermato. Stavi vincendo. Perché?	trama.js:214
+volpe	felice	trama	parlato	Bugiardo. Grazie.	trama.js:215
+volpe	triste	trama	parlato	Me l’avevano detto. Non ci credevo.	trama.js:215
+toni	seccato	trama	parlato	Sotto i suoi sci c’è della fonduta. Mi guardi negli occhi?	trama.js:216
+volpe	felice	trama	parlato	Fonduta? …Va bene. Siamo pari.	trama.js:216
+volpe	felice	trama	parlato	Niente cancello. E il primo socio del club è il ragioniere.	trama.js:217
+greta	felice	trama	parlato	Nell’89 qualcuno si fermò per me. Aveva una giacca rossa.	trama.js:217
+toni	stupito	trama	parlato	…Pettorale 7?	trama.js:218
+greta	felice	trama	parlato	Ce ne hai messo. Vieni, la zuppa è pronta.	trama.js:218
+volpe	naturale	trama	parlato	fumagalli	trama.js:220
+volpe	sornione	trama	parlato	Ho vinto. Cancello lunedì. Rudi, il nastro.	trama.js:221
+fumagalli	sornione	trama	parlato	Un attimo. Ho letto il contratto. Tutte le trentuno pagine.	trama.js:221
+fumagalli	felice	trama	parlato	Il cancello va aperto a chiunque lo chieda con un modulo.	trama.js:222
+fumagalli	felice	trama	parlato	Ne ho stampati novemila.	trama.js:222
+volpe	arrabbiato	trama	parlato	Ma chi è questo?	trama.js:223
+toni	sornione	trama	parlato	Uno che hai mandato sulla pista sbagliata. Tu, domani, ti alleni.	trama.js:223
+volpe	sornione	trama	parlato	Trecento. Contale pure, io non sudo mai.	trama.js:226
+toni	triste	trama	parlato	Il pettorale lascialo lì. Sul palo.	trama.js:226
+greta	serio	trama	parlato	La zuppa oggi costa trecento.	trama.js:226
+toni	serio	trama	parlato	La Discesa si corre ogni giorno. Se ti torna la pancia, sai dove sono.	trama.js:226
+committente	missione	chiede	parlato	La torta! Intera, possibilmente. / Cioccolata calda per il nonno. Con la panna sopra. / Dodici uova. Dodici devono arrivare.	trama.js:242
+committente	missione	grazie	parlato	Perfetta! Come l’hai portata? / È arrivata anche la panna!	trama.js:242
+committente	missione	chiede	parlato	Ho perso il gruppo. Mi porti giù? / È nera o è solo buia? Mi accompagni? / Mia moglie dice che è facile. Lei non c’è.	trama.js:243
+committente	missione	grazie	parlato	Grazie! Bacio la pianura. / Lo racconto a tutti!	trama.js:243
+committente	missione	chiede	parlato	La caviglia! Ha fatto un rumore da biscotto. / Il ginocchio dice basta. Mi porti giù?	trama.js:244
+committente	missione	grazie	parlato	Meglio dell’ambulanza! / Che curve! Quasi mi rifaccio male.	trama.js:244
+committente	missione	chiede	parlato	Toni dice che sai usare le lamine. Vediamo? / Ho messo due pali. Ci passi?	trama.js:245
+committente	missione	grazie	parlato	Però! Le lamine le hai davvero. / Lo rifacciamo più stretto?	trama.js:245
+committente	missione	chiede	parlato	Stasera fiaccolata. Manca chi apre la fila.	trama.js:246
+committente	missione	grazie	parlato	Bellissimo. Nessuno è finito nel bosco!	trama.js:246
+committente	missione	chiede	parlato	Il camoscio è tornato! Me lo fotografi? / Per il calendario mi manca febbraio.	trama.js:247
+committente	missione	grazie	parlato	Che foto! Febbraio è salvo.	trama.js:247
+committente	missione	chiede	parlato	Chi arriva dopo paga da bere? / Hai la faccia di uno che arriva secondo.	trama.js:248
+committente	missione	grazie	parlato	Va bene, pago io. / Era la sciolina. Sicuro.	trama.js:248
+committente	missione	chiede	parlato	Mi ha preso lo zaino! Quello col berretto! / I miei guanti nuovi! Fermalo!	trama.js:249
+committente	missione	grazie	parlato	Il mio zaino! C’è ancora il panino!	trama.js:249
+committente	missione	chiede	parlato	Ho fatto cinquanta punti. Tu?	trama.js:250
+committente	missione	grazie	parlato	Ok, sei di gomma.	trama.js:250
+maestro	guida	trick-tavola	parlato	INDY! Mano dietro sulla tavola	trick-tavola.js:1
+maestro	guida	trick-tavola	parlato	MELON! Mano davanti sulla tavola	trick-tavola.js:1
+maestro	guida	trick-tavola	parlato	METHOD! Mano davanti giù, l’altra in alto	trick-tavola.js:1
+maestro	guida	trick-tavola	parlato	NOSE! Mano davanti verso la punta	trick-tavola.js:1
+maestro	guida	trick-tavola	parlato	TAIL! Mano dietro verso la coda	trick-tavola.js:1
+maestro	guida	trick-tavola	parlato	360! Gira le spalle	trick-tavola.js:1
+maestro	guida	trick	parlato	STELLA! Braccia larghe	trick.js:1
+maestro	guida	trick	parlato	RAZZO! Mani al cielo	trick.js:1
+maestro	guida	trick	parlato	GRAB! Tocca le ginocchia	trick.js:1
+maestro	guida	trick	parlato	AEREO! Un braccio su, uno giù	trick.js:1
+maestro	guida	trick	parlato	360! Braccia tutte da un lato	trick.js:1
+maestro	guida	Piega di più le gambe	varianti	Dai, giù un po’ con le ginocchia / Piega un pochino di più le gambe / Più morbido sulle gambe	voce.js:7
+maestro	guida	Alza il petto	varianti	Su il petto, guarda avanti / Petto un po’ più alto	voce.js:8
+maestro	guida	Mani su e avanti	varianti	Le mani davanti, come se portassi un vassoio / Su le mani, avanti	voce.js:9
+maestro	guida	Allarga i piedi	varianti	Apri un pochino i piedi	voce.js:10
+maestro	guida	Apri le ginocchia	varianti	Ginocchia un po’ più aperte	voce.js:11
+maestro	guida	Bacino dentro, spalle fuori	varianti	Porta il bacino dentro la curva, spalle fuori	voce.js:12
+maestro	guida	Il petto guarda a valle	varianti	Il petto guarda giù, verso valle	voce.js:13
+maestro	guida	Perfetto, senti questa posizione	varianti	Ecco, così! Senti come va bene / Bellissimo, tienila	voce.js:14
+maestro	guida	Che botta!	varianti	Ahi! Tutto intero? Su, in piedi / Che volo! Stai bene? Si riparte	voce.js:15
+maestro	guida	Scontro!	varianti	Ops! Occhio a chi hai davanti: ha la precedenza	voce.js:16
+maestro	guida	Peso fuori!	varianti	Sei caduto perché pesavi sullo sci interno. Carica quello fuori	voce.js:17
+maestro	guida	Busto dritto!	varianti	Ti sei sbilanciato col busto. Tienilo più fermo	voce.js:18
+maestro	guida	Piega le gambe!	varianti	Giù con le ginocchia, non con la schiena	voce.js:19
+maestro	guida	Atterra morbido!	varianti	Quando atterri, piega le ginocchia: fai la molla	voce.js:20
+maestro	guida	Trick mancato!	varianti	Peccato, per un pelo! La prossima ti riesce / Il trick è scappato. Su, riproviamo	voce.js:21
+maestro	guida	Trick!	varianti	Grande! / Che numero! / Spettacolo! / Wow, bellissimo!	voce.js:22
+maestro	guida	Si sale	varianti	Si sale! Goditi il panorama / Su in seggiovia, riposa le gambe	voce.js:23
+maestro	guida	Si riparte	varianti	Si riparte! / Via, andiamo	voce.js:24
+F1	curiosa	terrazza	ambiente	Hai visto dov’è finito il mio guanto?	prove/testi-voce.json
+M2	curiosa	terrazza	ambiente	Quello sul termosifone? È lì da ieri!	prove/testi-voce.json
+M4	sornione	terrazza	ambiente	Facciamo l’ultima?	prove/testi-voce.json
+F3	sornione	terrazza	ambiente	Lo dici da tre piste!	prove/testi-voce.json
+F5	allegra	terrazza	ambiente	Due strudel, per favore!	prove/testi-voce.json
+F2	allegra	terrazza	ambiente	E per me niente?	prove/testi-voce.json
+M1	sorpreso	terrazza	ambiente	Ma hai ballato con gli scarponi?	prove/testi-voce.json
+F4	sorpreso	terrazza	ambiente	Certo! Almeno non mi pestano i piedi.	prove/testi-voce.json
+M5	allegro	terrazza	ambiente	Alla tua, eh!	prove/testi-voce.json
+M3	allegro	terrazza	ambiente	Alla nostra!	prove/testi-voce.json
+F2	allegra	terrazza	ambiente	Noch eine Runde?	prove/testi-voce.json
+M4	allegra	terrazza	ambiente	Ja, aber dann fahren wir!	prove/testi-voce.json
+F3	divertita	terrazza	ambiente	Ehi, questa è la nostra canzone!	prove/testi-voce.json
+M1	divertita	terrazza	ambiente	Aspetta, appoggio il bicchiere!	prove/testi-voce.json
+M2	affamato	terrazza	ambiente	Me ne lasci un pezzetto?	prove/testi-voce.json
+F5	affamato	terrazza	ambiente	Del piatto, se vuoi.	prove/testi-voce.json
+F2	curiosa	pista	ambiente	Per la rossa si va di qua?	prove/testi-voce.json
+M4	curiosa	pista	ambiente	Sì, tieni la destra!	prove/testi-voce.json
+M5	allegro	pista	ambiente	Ci vediamo al ponte!	prove/testi-voce.json
+F1	allegro	pista	ambiente	Dai, arrivo!	prove/testi-voce.json
+M1	stanco	pista	ambiente	Pausa? Non mi sento più le gambe.	prove/testi-voce.json
+M3	stanco	pista	ambiente	Buona idea. Aspettiamo gli altri.	prove/testi-voce.json
+F3	divertita	pista	ambiente	Mi fai una foto?	prove/testi-voce.json
+F5	divertita	pista	ambiente	Sì, ma stavolta guarda qui!	prove/testi-voce.json
+M4	allegro	pista	ambiente	Ma che bella neve!	prove/testi-voce.json
+F4	allegro	pista	ambiente	Sì, di là è ancora tutta liscia.	prove/testi-voce.json
+M2	sorpreso	pista	ambiente	Oh, finalmente! Dove sei stata?	prove/testi-voce.json
+F2	sorpreso	pista	ambiente	Ho preso la seggiovia sbagliata!	prove/testi-voce.json
+F5	curiosa	pista	ambiente	Ancora un giro prima di pranzo?	prove/testi-voce.json
+M1	curiosa	pista	ambiente	Dai, c’è tempo!	prove/testi-voce.json
+F1	felice	pista	ambiente	Schau mal, da oben!	prove/testi-voce.json
+M2	felice	pista	ambiente	Wahnsinn!	prove/testi-voce.json
+maestro	incoraggiamento	Piega di più le gambe	registrato	Giù un po’ con le ginocchia! / Dai, piega le gambe! / Un po’ di più. Sì, così, giù! / Su, fammi vedere quelle molle!	prove/testi-voce.json
+maestro	incoraggiamento	Su al cambio, giù in curva	registrato	Su al cambio, giù in curva! / Distendi le gambe, poi piega! / Al cambio sali, poi giù! / Dai, sali e scendi con la curva!	prove/testi-voce.json
+maestro	incoraggiamento	Piega di più la gamba interna	registrato	Piega la gamba interna! / Accorcia la gamba di dentro! / Più piegata, quella interna! / Dentro la curva, gamba corta!	prove/testi-voce.json
+maestro	incoraggiamento	Peso sul piede esterno	registrato	Carica il piede esterno! / Il peso va fuori! / Premi sullo sci esterno! / Dai, spingi sul piede di fuori!	prove/testi-voce.json
+maestro	incoraggiamento	Tieni le spalle in piano	registrato	Spalle in piano! / Raddrizza le spalle! / Le spalle alla stessa altezza! / Tieni in linea le spalle!	prove/testi-voce.json
+maestro	incoraggiamento	Bacino dentro, spalle fuori	registrato	Bacino dentro, spalle fuori! / Entra col fianco, spalle fuori! / Dentro con le anche! Spalle fuori! / Le spalle fuori, il bacino dentro!	prove/testi-voce.json
+maestro	incoraggiamento	Alza il petto	registrato	Su col petto! / Petto alto, guarda avanti! / Apri il petto! / Dai, un po’ più su col busto!	prove/testi-voce.json
+maestro	incoraggiamento	Il petto guarda a valle	registrato	Petto a valle! / Tieni il petto verso valle! / Resta col busto verso valle! / Il petto verso valle, dai!	prove/testi-voce.json
+maestro	incoraggiamento	Mani su e avanti	registrato	Mani avanti. Più in alto! / Fammi vedere le mani! / Le mani qui, davanti a te! / Su con le mani, come col vassoio!	prove/testi-voce.json
+maestro	incoraggiamento	Apri le ginocchia	registrato	Apri le ginocchia! / Ancora un po’ più larghe, le ginocchia! / Ginocchia in linea coi piedi! / Dai, allarga le ginocchia!	prove/testi-voce.json
+maestro	incoraggiamento	Allarga i piedi	registrato	Piedi più larghi! / Allarga un po’ i piedi! / Apri la base! / Dai, un po’ di spazio fra i piedi!	prove/testi-voce.json
+maestro	incoraggiamento	Piega di più le ginocchia	registrato	Piega ancora un po’ le ginocchia! / Scendi un pochino! / Più giù con le gambe! / Ancora un po’ di piega!	prove/testi-voce.json
+maestro	incoraggiamento	Sei sui talloni. Porta il bacino avanti	registrato	Sei sui talloni. Avanza col bacino! / Un po’ più avanti con le anche! / Dai, via dai talloni! / Avanti col bacino!	prove/testi-voce.json
+maestro	incoraggiamento	Troppo sulle punte. Torna al centro del piede	registrato	Torna al centro del piede! / Sei sulle punte, torna al centro! / Al centro, senti tutto il piede! / Un filo indietro, al centro!	prove/testi-voce.json
+maestro	incoraggiamento	Spingi le tibie in avanti, contro lo scarpone	registrato	Tibie contro gli scarponi! / Premi sulla linguetta! / Tibie un po’ più avanti! / Cerca lo scarpone con la tibia!	prove/testi-voce.json
+maestro	incoraggiamento	Sei troppo basso, risali un poco	registrato	Troppo basso, risali! / Un po’ più su! / Distendi appena le gambe! / Dai, vieni su di un palmo!	prove/testi-voce.json
+maestro	incoraggiamento	Porta il busto un poco avanti	registrato	Un filo avanti col busto! / Porta avanti il petto! / Il busto più avanti! / Avanza appena col busto!	prove/testi-voce.json
+maestro	incoraggiamento	Perfetto, senti questa posizione	registrato	Ecco, fermo lì! La senti? / Benissimo, tienila! / Quella è la posizione! / Ecco, così! Come ti senti?	prove/testi-voce.json
+maestro	incoraggiamento	Che botta!	registrato	Ahi! Tutto intero? / Che volo! Come va? / Ohi, piano! Riprendi fiato. / Neve buona, almeno?	prove/testi-voce.json
+maestro	incoraggiamento	Scontro!	registrato	Occhio a chi sta sotto! / Piano, lascia spazio! / Guarda avanti! Ha la precedenza. / Passa più largo, dai!	prove/testi-voce.json
+maestro	incoraggiamento	Peso fuori!	registrato	Hai caricato lo sci interno! / La prossima, peso fuori! / Sei finito dentro. Premi sull’esterno! / Carica lo sci di fuori!	prove/testi-voce.json
+maestro	incoraggiamento	Busto dritto!	registrato	Più fermo col busto, dai! / Più stabile col busto! / Tieni su il busto! / Il busto dritto, dai!	prove/testi-voce.json
+maestro	incoraggiamento	Piega le gambe!	registrato	Giù con le gambe, schiena ferma! / Piega le ginocchia, dai! / Lascia che le gambe facciano da molla! / Lavora con le gambe!	prove/testi-voce.json
+maestro	incoraggiamento	Atterra morbido!	registrato	All’arrivo fai la molla! / Quando tocchi, piega le gambe! / Morbido sulla neve! / Appena tocchi, piega le ginocchia!	prove/testi-voce.json
+maestro	incoraggiamento	Trick mancato!	registrato	Mancava un soffio! / Peccato! Ci riproviamo. / Quasi! Ancora una? / Dai, al prossimo salto!	prove/testi-voce.json
+maestro	incoraggiamento	Trick!	registrato	Che numero! / Oh, sì! Grande! / Ma guarda che roba! / Questa me la insegni tu!	prove/testi-voce.json
+maestro	incoraggiamento	Si sale	registrato	Si sale! Riposa le gambe. / Ma guarda che vista da quassù! / Su, che in cima si sta bene! / Un attimo di fiato, dai.	prove/testi-voce.json
+maestro	incoraggiamento	Si riparte	registrato	Si riparte! / Dai, andiamo! / Via, di nuovo in pista! / Ci siamo, andiamo!	prove/testi-voce.json
+maestro	incoraggiamento	Curva a destra: piega la gamba destra	registrato	A destra, piega la destra! / Piega la gamba destra! / Accorcia la destra! / Gamba destra più piegata!	prove/testi-voce.json
+maestro	incoraggiamento	Curva a destra: peso sul piede sinistro	registrato	A destra, peso sul sinistro! / Carica lo sci sinistro! / Premi sul piede sinistro! / Curva a destra, spingi sul sinistro!	prove/testi-voce.json
+maestro	incoraggiamento	Curva a destra: su la spalla destra	registrato	Più su, la spalla destra! / Spalla destra più alta! / A destra, alza la spalla interna! / Alza un filo la spalla destra!	prove/testi-voce.json
+maestro	incoraggiamento	Su la mano destra	registrato	Più su, la mano destra! / Alza la destra! / La mano destra più su! / Avanti la mano destra!	prove/testi-voce.json
+maestro	incoraggiamento	Curva a sinistra: piega la gamba sinistra	registrato	A sinistra, piega la sinistra! / Piega la gamba sinistra! / Accorcia la sinistra! / Gamba sinistra più piegata!	prove/testi-voce.json
+maestro	incoraggiamento	Curva a sinistra: peso sul piede destro	registrato	A sinistra, peso sul destro! / Carica lo sci destro! / Premi sul piede destro! / Curva a sinistra, spingi sul destro!	prove/testi-voce.json
+maestro	incoraggiamento	Curva a sinistra: su la spalla sinistra	registrato	Più su, la spalla sinistra! / Spalla sinistra più alta! / A sinistra, alza la spalla interna! / Alza un filo la spalla sinistra!	prove/testi-voce.json
+maestro	incoraggiamento	Su la mano sinistra	registrato	Più su, la mano sinistra! / Alza la sinistra! / La mano sinistra più su! / Avanti la mano sinistra!	prove/testi-voce.json

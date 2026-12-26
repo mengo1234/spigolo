@@ -1,0 +1,121 @@
+// Due persone davvero presenti sulla pista o in terrazza si scambiano una battuta.
+// Le posizioni sono in metri nel mondo, il lato è quello della camera.
+const distanza = (a,b) => Math.hypot(a.x - b.x, a.z - b.z)
+const libero = n => !n.giu && !n.azione && !n.parla
+const fermo = n => n.vivo && libero(n) && n.stato === 'fermo' && !n.bimbo && n.ruolo !== 'allievo' && n.ruolo !== 'maestro'
+const ospite = p => p.rif?.stato === 'festa' && !p.spec?.bambino && !p.d?.recita && ['sta','parla','mangia','beve','brinda','ride'].includes(p.d?.fa)
+export function coppia(S) {
+  const d = S.d
+  let a, b, min = 24, zona = 'pista'
+  function cerca(lista, filtra, posizione) {
+    let vicino, r = min
+    for (const q of lista) {
+      if (!filtra(q)) continue
+      const p = posizione(q), l = distanza(p, d)
+      if (l < r) { vicino = p; r = l }
+    }
+    if (!vicino) return false
+    let altro, spazio = 5
+    for (const q of lista) {
+      if (!filtra(q)) continue
+      const p = posizione(q), l = distanza(p, vicino)
+      if (l > .45 && l < spazio) { spazio = l; altro = p }
+    }
+    if (!altro) return false
+    a = vicino; b = altro; min = r
+    return true
+  }
+  for (const q of S.R.extra.festa?.posti ?? []) {
+    const g = q.scena?.gruppo
+    if (g?.pronto && !g.spaventati && distanza(q,d) < 38 && cerca(g.gente, ospite, p => p.rif)) zona = 'terrazza'
+  }
+  if (!a) cerca(S.gente?.lista ?? [], fermo, n => n)
+  return a ? { a, b, zona } : null
+}
+
+export function proiezione(p, d, camera) {
+  const r = distanza(p, d), e = camera.matrixWorld.elements
+  const dx = p.x - camera.position.x, dz = p.z - camera.position.z
+  const lato = (dx * e[0] + dz * e[2]) / Math.max(1, Math.hypot(dx,dz))
+  const dietro = dx * e[8] + dz * e[10] > 0
+  const vicino = Math.max(0, 1 - r / 30)
+  return { r, pan: Math.max(-1,Math.min(1,lato)) * .88, volume: .62 * vicino ** 1.65, taglio: 700 + (dietro ? 3400 : 9200) * vicino ** 2 }
+}
+
+export class VociVicine {
+  constructor(incisioni, scene) {
+    this.banca = incisioni
+    this.scene = scene
+    this.ultime = new Map()
+    this.ritardo = 0
+  }
+
+  ferma() {
+    this.inVoce?.fonte.ferma()
+    this.inVoce = this.risposta = null
+  }
+
+  passo(S, camera, dt, occupato) {
+    const X = S.R?.extra
+    if (occupato || !S.giro || S.giro.salita || S.passi || S.fermati || S.d.caduta || X?.gare?.attiva || X?.gare?.griglia || X?.vivi?.H?.dialogo || X?.azione?.carabinieri?.caccia?.stelle) {
+      this.ferma(); this.ritardo = 1.2
+      return
+    }
+    const c = this.banca.suono.c
+    if (this.inVoce) {
+      const { p, fonte, filtro, stereo, r } = this.inVoce
+      const q = proiezione(p, S.d, camera)
+      if (q.r >= 30 || p.giu || p.azione || p.vivo === false) return this.ferma()
+      const t = c.currentTime
+      stereo.pan?.setTargetAtTime(q.pan, t, .045)
+      filtro.frequency.setTargetAtTime(q.taglio, t, .08)
+      fonte.gain.gain.setTargetAtTime(q.volume, t, .055)
+      const velocita = (r - q.r) / Math.max(.01, dt)
+      fonte.s.playbackRate.setTargetAtTime(1 + Math.max(-.045, Math.min(.045, velocita / 343)), t, .09)
+      this.inVoce.r = q.r
+      return
+    }
+    if ((this.ritardo -= dt) > 0) return
+    this.ritardo = .35
+    if (this.risposta) {
+      const { b, taglio } = this.risposta
+      this.risposta = null
+      if (distanza(b,S.d) < 26 && libero(b) && b.vivo !== false) this.dici(b, taglio, S.d, camera)
+      this.ritardo = 5 + Math.random() * 6
+      return
+    }
+    const vicini = coppia(S)
+    if (!vicini) return
+    const { a, b, zona } = vicini
+    if (!this.banca.pronte.has(zona)) {
+      if (!this.banca.inCorso.has(zona) && !(this.riprova?.[zona] > c.currentTime)) {
+        this.riprova ??= {}
+        this.riprova[zona] = c.currentTime + 30
+        this.banca.carica(zona)
+      }
+      return
+    }
+    const lista = this.scene[zona]
+    const precedenti = this.ultime.get(zona) ?? []
+    const possibili = lista.filter(x => !precedenti.includes(x))
+    const scena = possibili[Math.floor(Math.random() * possibili.length)]
+    this.ultime.set(zona, [scena,...precedenti].slice(0, Math.min(4, lista.length-1)))
+    this.dici(a, scena[0], S.d, camera)
+    this.risposta = { b, taglio: scena[1] }
+  }
+
+  dici(p, taglio, d, camera) {
+    const { c, fine } = this.banca.suono, q = proiezione(p,d,camera)
+    const fonte = this.banca.crea(taglio)
+    const filtro = c.createBiquadFilter(), stereo = c.createStereoPanner?.() ?? c.createGain()
+    filtro.type = 'lowpass'; filtro.frequency.value = q.taglio
+    if (stereo.pan) stereo.pan.value = q.pan
+    fonte.gain.gain.value = q.volume
+    fonte.gain.connect(filtro).connect(stereo).connect(fine)
+    this.inVoce = { fonte, p, filtro, stereo, r:q.r }
+    fonte.parti(() => {
+      filtro.disconnect(); stereo.disconnect()
+      if (this.inVoce?.fonte === fonte) { this.inVoce = null; if (this.risposta) this.ritardo = .19 + Math.random() * .23 }
+    })
+  }
+}

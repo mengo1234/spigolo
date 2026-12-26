@@ -1,0 +1,1266 @@
+[
+ {
+  "id": "terrazza-00-0",
+  "voce": "F1",
+  "testo": "Hai visto dov’è finito il mio guanto?",
+  "lingua": "it",
+  "ritmo": 1.02,
+  "umore": "curiosa"
+ },
+ {
+  "id": "terrazza-00-1",
+  "voce": "M2",
+  "testo": "Quello sul termosifone? È lì da ieri!",
+  "lingua": "it",
+  "ritmo": 1.02,
+  "umore": "curiosa"
+ },
+ {
+  "id": "terrazza-01-0",
+  "voce": "M4",
+  "testo": "Facciamo l’ultima?",
+  "lingua": "it",
+  "ritmo": 1.039,
+  "umore": "sornione"
+ },
+ {
+  "id": "terrazza-01-1b",
+  "voce": "F3",
+  "testo": "Lo dici da tre piste!",
+  "lingua": "it",
+  "ritmo": 1.075,
+  "umore": "sornione"
+ },
+ {
+  "id": "terrazza-02-0",
+  "voce": "F5",
+  "testo": "Due strudel, per favore!",
+  "lingua": "it",
+  "ritmo": 1.058,
+  "umore": "allegra"
+ },
+ {
+  "id": "terrazza-02-1",
+  "voce": "F2",
+  "testo": "E per me niente?",
+  "lingua": "it",
+  "ritmo": 1.058,
+  "umore": "allegra"
+ },
+ {
+  "id": "terrazza-03-0",
+  "voce": "M1",
+  "testo": "Ma hai ballato con gli scarponi?",
+  "lingua": "it",
+  "ritmo": 1.077,
+  "umore": "sorpreso"
+ },
+ {
+  "id": "terrazza-03-1",
+  "voce": "F4",
+  "testo": "Certo! Almeno non mi pestano i piedi.",
+  "lingua": "it",
+  "ritmo": 1.077,
+  "umore": "sorpreso"
+ },
+ {
+  "id": "terrazza-04-0b",
+  "voce": "M5",
+  "testo": "Alla tua, eh!",
+  "lingua": "it",
+  "ritmo": 1.075,
+  "umore": "allegro"
+ },
+ {
+  "id": "terrazza-04-1b",
+  "voce": "M3",
+  "testo": "Alla nostra!",
+  "lingua": "it",
+  "ritmo": 1.0,
+  "umore": "allegro"
+ },
+ {
+  "id": "terrazza-05-0",
+  "voce": "F2",
+  "testo": "Noch eine Runde?",
+  "lingua": "de",
+  "ritmo": 1.039,
+  "umore": "allegra"
+ },
+ {
+  "id": "terrazza-05-1",
+  "voce": "M4",
+  "testo": "Ja, aber dann fahren wir!",
+  "lingua": "de",
+  "ritmo": 1.039,
+  "umore": "allegra"
+ },
+ {
+  "id": "terrazza-06-0b",
+  "voce": "F3",
+  "testo": "Ehi, questa è la nostra canzone!",
+  "lingua": "it",
+  "ritmo": 1.075,
+  "umore": "divertita"
+ },
+ {
+  "id": "terrazza-06-1",
+  "voce": "M1",
+  "testo": "Aspetta, appoggio il bicchiere!",
+  "lingua": "it",
+  "ritmo": 1.058,
+  "umore": "divertita"
+ },
+ {
+  "id": "terrazza-07-0",
+  "voce": "M2",
+  "testo": "Me ne lasci un pezzetto?",
+  "lingua": "it",
+  "ritmo": 1.077,
+  "umore": "affamato"
+ },
+ {
+  "id": "terrazza-07-1",
+  "voce": "F5",
+  "testo": "Del piatto, se vuoi.",
+  "lingua": "it",
+  "ritmo": 1.077,
+  "umore": "affamato"
+ },
+ {
+  "id": "pista-08-0",
+  "voce": "F2",
+  "testo": "Per la rossa si va di qua?",
+  "lingua": "it",
+  "ritmo": 1.02,
+  "umore": "curiosa"
+ },
+ {
+  "id": "pista-08-1",
+  "voce": "M4",
+  "testo": "Sì, tieni la destra!",
+  "lingua": "it",
+  "ritmo": 1.02,
+  "umore": "curiosa"
+ },
+ {
+  "id": "pista-09-0b",
+  "voce": "M5",
+  "testo": "Ci vediamo al ponte!",
+  "lingua": "it",
+  "ritmo": 1.075,
+  "umore": "allegro"
+ },
+ {
+  "id": "pista-09-1b",
+  "voce": "F1",
+  "testo": "Dai, arrivo!",
+  "lingua": "it",
+  "ritmo": 1.075,
+  "umore": "allegro"
+ },
+ {
+  "id": "pista-10-0",
+  "voce": "M1",
+  "testo": "Pausa? Non mi sento più le gambe.",
+  "lingua": "it",
+  "ritmo": 1.058,
+  "umore": "stanco"
+ },
+ {
+  "id": "pista-10-1",
+  "voce": "M3",
+  "testo": "Buona idea. Aspettiamo gli altri.",
+  "lingua": "it",
+  "ritmo": 1.058,
+  "umore": "stanco"
+ },
+ {
+  "id": "pista-11-0",
+  "voce": "F3",
+  "testo": "Mi fai una foto?",
+  "lingua": "it",
+  "ritmo": 1.077,
+  "umore": "divertita"
+ },
+ {
+  "id": "pista-11-1",
+  "voce": "F5",
+  "testo": "Sì, ma stavolta guarda qui!",
+  "lingua": "it",
+  "ritmo": 1.077,
+  "umore": "divertita"
+ },
+ {
+  "id": "pista-12-0b",
+  "voce": "M4",
+  "testo": "Ma che bella neve!",
+  "lingua": "it",
+  "ritmo": 1.075,
+  "umore": "allegro"
+ },
+ {
+  "id": "pista-12-1",
+  "voce": "F4",
+  "testo": "Sì, di là è ancora tutta liscia.",
+  "lingua": "it",
+  "ritmo": 1.02,
+  "umore": "allegro"
+ },
+ {
+  "id": "pista-13-0b",
+  "voce": "M2",
+  "testo": "Oh, finalmente! Dove sei stata?",
+  "lingua": "it",
+  "ritmo": 1.075,
+  "umore": "sorpreso"
+ },
+ {
+  "id": "pista-13-1b",
+  "voce": "F2",
+  "testo": "Ho preso la seggiovia sbagliata!",
+  "lingua": "it",
+  "ritmo": 1.075,
+  "umore": "sorpreso"
+ },
+ {
+  "id": "pista-14-0",
+  "voce": "F5",
+  "testo": "Ancora un giro prima di pranzo?",
+  "lingua": "it",
+  "ritmo": 1.058,
+  "umore": "curiosa"
+ },
+ {
+  "id": "pista-14-1",
+  "voce": "M1",
+  "testo": "Dai, c’è tempo!",
+  "lingua": "it",
+  "ritmo": 1.058,
+  "umore": "curiosa"
+ },
+ {
+  "id": "pista-15-0",
+  "voce": "F1",
+  "testo": "Schau mal, da oben!",
+  "lingua": "de",
+  "ritmo": 1.077,
+  "umore": "felice"
+ },
+ {
+  "id": "pista-15-1",
+  "voce": "M2",
+  "testo": "Wahnsinn!",
+  "lingua": "de",
+  "ritmo": 1.077,
+  "umore": "felice"
+ },
+ {
+  "id": "m-00-0",
+  "chiave": "Piega di più le gambe",
+  "voce": "M1",
+  "testo": "Giù un po’ con le ginocchia!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-00-1",
+  "chiave": "Piega di più le gambe",
+  "voce": "M1",
+  "testo": "Dai, piega le gambe!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-00-2b",
+  "chiave": "Piega di più le gambe",
+  "voce": "M1",
+  "testo": "Un po’ di più. Sì, così, giù!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-00-3",
+  "chiave": "Piega di più le gambe",
+  "voce": "M1",
+  "testo": "Su, fammi vedere quelle molle!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-01-0",
+  "chiave": "Su al cambio, giù in curva",
+  "voce": "M1",
+  "testo": "Su al cambio, giù in curva!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-01-1",
+  "chiave": "Su al cambio, giù in curva",
+  "voce": "M1",
+  "testo": "Distendi le gambe, poi piega!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-01-2",
+  "chiave": "Su al cambio, giù in curva",
+  "voce": "M1",
+  "testo": "Al cambio sali, poi giù!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-01-3",
+  "chiave": "Su al cambio, giù in curva",
+  "voce": "M1",
+  "testo": "Dai, sali e scendi con la curva!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-02-0",
+  "chiave": "Piega di più la gamba interna",
+  "voce": "M1",
+  "testo": "Piega la gamba interna!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-02-1",
+  "chiave": "Piega di più la gamba interna",
+  "voce": "M1",
+  "testo": "Accorcia la gamba di dentro!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-02-2",
+  "chiave": "Piega di più la gamba interna",
+  "voce": "M1",
+  "testo": "Più piegata, quella interna!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-02-3",
+  "chiave": "Piega di più la gamba interna",
+  "voce": "M1",
+  "testo": "Dentro la curva, gamba corta!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-03-0",
+  "chiave": "Peso sul piede esterno",
+  "voce": "M1",
+  "testo": "Carica il piede esterno!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-03-1",
+  "chiave": "Peso sul piede esterno",
+  "voce": "M1",
+  "testo": "Il peso va fuori!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-03-2",
+  "chiave": "Peso sul piede esterno",
+  "voce": "M1",
+  "testo": "Premi sullo sci esterno!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-03-3b",
+  "chiave": "Peso sul piede esterno",
+  "voce": "M1",
+  "testo": "Dai, spingi sul piede di fuori!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-04-0",
+  "chiave": "Tieni le spalle in piano",
+  "voce": "M1",
+  "testo": "Spalle in piano!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-04-1",
+  "chiave": "Tieni le spalle in piano",
+  "voce": "M1",
+  "testo": "Raddrizza le spalle!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-04-2",
+  "chiave": "Tieni le spalle in piano",
+  "voce": "M1",
+  "testo": "Le spalle alla stessa altezza!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-04-3",
+  "chiave": "Tieni le spalle in piano",
+  "voce": "M1",
+  "testo": "Tieni in linea le spalle!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-05-0",
+  "chiave": "Bacino dentro, spalle fuori",
+  "voce": "M1",
+  "testo": "Bacino dentro, spalle fuori!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-05-1",
+  "chiave": "Bacino dentro, spalle fuori",
+  "voce": "M1",
+  "testo": "Entra col fianco, spalle fuori!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-05-2",
+  "chiave": "Bacino dentro, spalle fuori",
+  "voce": "M1",
+  "testo": "Dentro con le anche! Spalle fuori!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-05-3",
+  "chiave": "Bacino dentro, spalle fuori",
+  "voce": "M1",
+  "testo": "Le spalle fuori, il bacino dentro!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-06-0",
+  "chiave": "Alza il petto",
+  "voce": "M1",
+  "testo": "Su col petto!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-06-1",
+  "chiave": "Alza il petto",
+  "voce": "M1",
+  "testo": "Petto alto, guarda avanti!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-06-2",
+  "chiave": "Alza il petto",
+  "voce": "M1",
+  "testo": "Apri il petto!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-06-3b",
+  "chiave": "Alza il petto",
+  "voce": "M1",
+  "testo": "Dai, un po’ più su col busto!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-07-0",
+  "chiave": "Il petto guarda a valle",
+  "voce": "M1",
+  "testo": "Petto a valle!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-07-1b",
+  "chiave": "Il petto guarda a valle",
+  "voce": "M1",
+  "testo": "Tieni il petto verso valle!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-07-2",
+  "chiave": "Il petto guarda a valle",
+  "voce": "M1",
+  "testo": "Resta col busto verso valle!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-07-3",
+  "chiave": "Il petto guarda a valle",
+  "voce": "M1",
+  "testo": "Il petto verso valle, dai!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-08-0b",
+  "chiave": "Mani su e avanti",
+  "voce": "M1",
+  "testo": "Mani avanti. Più in alto!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-08-1",
+  "chiave": "Mani su e avanti",
+  "voce": "M1",
+  "testo": "Fammi vedere le mani!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-08-2",
+  "chiave": "Mani su e avanti",
+  "voce": "M1",
+  "testo": "Le mani qui, davanti a te!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-08-3",
+  "chiave": "Mani su e avanti",
+  "voce": "M1",
+  "testo": "Su con le mani, come col vassoio!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-09-0",
+  "chiave": "Apri le ginocchia",
+  "voce": "M1",
+  "testo": "Apri le ginocchia!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-09-1",
+  "chiave": "Apri le ginocchia",
+  "voce": "M1",
+  "testo": "Ancora un po’ più larghe, le ginocchia!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-09-2",
+  "chiave": "Apri le ginocchia",
+  "voce": "M1",
+  "testo": "Ginocchia in linea coi piedi!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-09-3b",
+  "chiave": "Apri le ginocchia",
+  "voce": "M1",
+  "testo": "Dai, allarga le ginocchia!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-10-0",
+  "chiave": "Allarga i piedi",
+  "voce": "M1",
+  "testo": "Piedi più larghi!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-10-1",
+  "chiave": "Allarga i piedi",
+  "voce": "M1",
+  "testo": "Allarga un po’ i piedi!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-10-2",
+  "chiave": "Allarga i piedi",
+  "voce": "M1",
+  "testo": "Apri la base!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-10-3",
+  "chiave": "Allarga i piedi",
+  "voce": "M1",
+  "testo": "Dai, un po’ di spazio fra i piedi!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-11-0",
+  "chiave": "Piega di più le ginocchia",
+  "voce": "M1",
+  "testo": "Piega ancora un po’ le ginocchia!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-11-1",
+  "chiave": "Piega di più le ginocchia",
+  "voce": "M1",
+  "testo": "Scendi un pochino!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-11-2",
+  "chiave": "Piega di più le ginocchia",
+  "voce": "M1",
+  "testo": "Più giù con le gambe!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-11-3",
+  "chiave": "Piega di più le ginocchia",
+  "voce": "M1",
+  "testo": "Ancora un po’ di piega!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-12-0",
+  "chiave": "Sei sui talloni. Porta il bacino avanti",
+  "voce": "M1",
+  "testo": "Sei sui talloni. Avanza col bacino!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-12-1",
+  "chiave": "Sei sui talloni. Porta il bacino avanti",
+  "voce": "M1",
+  "testo": "Un po’ più avanti con le anche!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-12-2",
+  "chiave": "Sei sui talloni. Porta il bacino avanti",
+  "voce": "M1",
+  "testo": "Dai, via dai talloni!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-12-3",
+  "chiave": "Sei sui talloni. Porta il bacino avanti",
+  "voce": "M1",
+  "testo": "Avanti col bacino!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-13-0",
+  "chiave": "Troppo sulle punte. Torna al centro del piede",
+  "voce": "M1",
+  "testo": "Torna al centro del piede!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-13-1",
+  "chiave": "Troppo sulle punte. Torna al centro del piede",
+  "voce": "M1",
+  "testo": "Sei sulle punte, torna al centro!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-13-2",
+  "chiave": "Troppo sulle punte. Torna al centro del piede",
+  "voce": "M1",
+  "testo": "Al centro, senti tutto il piede!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-13-3",
+  "chiave": "Troppo sulle punte. Torna al centro del piede",
+  "voce": "M1",
+  "testo": "Un filo indietro, al centro!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-14-0",
+  "chiave": "Spingi le tibie in avanti, contro lo scarpone",
+  "voce": "M1",
+  "testo": "Tibie contro gli scarponi!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-14-1",
+  "chiave": "Spingi le tibie in avanti, contro lo scarpone",
+  "voce": "M1",
+  "testo": "Premi sulla linguetta!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-14-2",
+  "chiave": "Spingi le tibie in avanti, contro lo scarpone",
+  "voce": "M1",
+  "testo": "Tibie un po’ più avanti!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-14-3",
+  "chiave": "Spingi le tibie in avanti, contro lo scarpone",
+  "voce": "M1",
+  "testo": "Cerca lo scarpone con la tibia!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-15-0",
+  "chiave": "Sei troppo basso, risali un poco",
+  "voce": "M1",
+  "testo": "Troppo basso, risali!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-15-1",
+  "chiave": "Sei troppo basso, risali un poco",
+  "voce": "M1",
+  "testo": "Un po’ più su!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-15-2",
+  "chiave": "Sei troppo basso, risali un poco",
+  "voce": "M1",
+  "testo": "Distendi appena le gambe!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-15-3",
+  "chiave": "Sei troppo basso, risali un poco",
+  "voce": "M1",
+  "testo": "Dai, vieni su di un palmo!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-16-0",
+  "chiave": "Porta il busto un poco avanti",
+  "voce": "M1",
+  "testo": "Un filo avanti col busto!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-16-1",
+  "chiave": "Porta il busto un poco avanti",
+  "voce": "M1",
+  "testo": "Porta avanti il petto!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-16-2",
+  "chiave": "Porta il busto un poco avanti",
+  "voce": "M1",
+  "testo": "Il busto più avanti!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-16-3",
+  "chiave": "Porta il busto un poco avanti",
+  "voce": "M1",
+  "testo": "Avanza appena col busto!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-17-0",
+  "chiave": "Perfetto, senti questa posizione",
+  "voce": "M1",
+  "testo": "Ecco, fermo lì! La senti?",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-17-1",
+  "chiave": "Perfetto, senti questa posizione",
+  "voce": "M1",
+  "testo": "Benissimo, tienila!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-17-2",
+  "chiave": "Perfetto, senti questa posizione",
+  "voce": "M1",
+  "testo": "Quella è la posizione!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-17-3b",
+  "chiave": "Perfetto, senti questa posizione",
+  "voce": "M1",
+  "testo": "Ecco, così! Come ti senti?",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-18-0",
+  "chiave": "Che botta!",
+  "voce": "M1",
+  "testo": "Ahi! Tutto intero?",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-18-1",
+  "chiave": "Che botta!",
+  "voce": "M1",
+  "testo": "Che volo! Come va?",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-18-2",
+  "chiave": "Che botta!",
+  "voce": "M1",
+  "testo": "Ohi, piano! Riprendi fiato.",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-18-3",
+  "chiave": "Che botta!",
+  "voce": "M1",
+  "testo": "Neve buona, almeno?",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-19-0",
+  "chiave": "Scontro!",
+  "voce": "M1",
+  "testo": "Occhio a chi sta sotto!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-19-1",
+  "chiave": "Scontro!",
+  "voce": "M1",
+  "testo": "Piano, lascia spazio!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-19-2",
+  "chiave": "Scontro!",
+  "voce": "M1",
+  "testo": "Guarda avanti! Ha la precedenza.",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-19-3",
+  "chiave": "Scontro!",
+  "voce": "M1",
+  "testo": "Passa più largo, dai!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-20-0",
+  "chiave": "Peso fuori!",
+  "voce": "M1",
+  "testo": "Hai caricato lo sci interno!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-20-1",
+  "chiave": "Peso fuori!",
+  "voce": "M1",
+  "testo": "La prossima, peso fuori!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-20-2",
+  "chiave": "Peso fuori!",
+  "voce": "M1",
+  "testo": "Sei finito dentro. Premi sull’esterno!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-20-3",
+  "chiave": "Peso fuori!",
+  "voce": "M1",
+  "testo": "Carica lo sci di fuori!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-21-0c",
+  "chiave": "Busto dritto!",
+  "voce": "M1",
+  "testo": "Più fermo col busto, dai!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-21-1",
+  "chiave": "Busto dritto!",
+  "voce": "M1",
+  "testo": "Più stabile col busto!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-21-2",
+  "chiave": "Busto dritto!",
+  "voce": "M1",
+  "testo": "Tieni su il busto!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-21-3",
+  "chiave": "Busto dritto!",
+  "voce": "M1",
+  "testo": "Il busto dritto, dai!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-22-0",
+  "chiave": "Piega le gambe!",
+  "voce": "M1",
+  "testo": "Giù con le gambe, schiena ferma!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-22-1",
+  "chiave": "Piega le gambe!",
+  "voce": "M1",
+  "testo": "Piega le ginocchia, dai!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-22-2c",
+  "chiave": "Piega le gambe!",
+  "voce": "M1",
+  "testo": "Lascia che le gambe facciano da molla!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-22-3",
+  "chiave": "Piega le gambe!",
+  "voce": "M1",
+  "testo": "Lavora con le gambe!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-23-0",
+  "chiave": "Atterra morbido!",
+  "voce": "M1",
+  "testo": "All’arrivo fai la molla!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-23-1",
+  "chiave": "Atterra morbido!",
+  "voce": "M1",
+  "testo": "Quando tocchi, piega le gambe!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-23-2",
+  "chiave": "Atterra morbido!",
+  "voce": "M1",
+  "testo": "Morbido sulla neve!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-23-3c",
+  "chiave": "Atterra morbido!",
+  "voce": "M1",
+  "testo": "Appena tocchi, piega le ginocchia!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-24-0",
+  "chiave": "Trick mancato!",
+  "voce": "M1",
+  "testo": "Mancava un soffio!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-24-1",
+  "chiave": "Trick mancato!",
+  "voce": "M1",
+  "testo": "Peccato! Ci riproviamo.",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-24-2",
+  "chiave": "Trick mancato!",
+  "voce": "M1",
+  "testo": "Quasi! Ancora una?",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-24-3",
+  "chiave": "Trick mancato!",
+  "voce": "M1",
+  "testo": "Dai, al prossimo salto!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-25-0",
+  "chiave": "Trick!",
+  "voce": "M1",
+  "testo": "Che numero!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-25-1c",
+  "chiave": "Trick!",
+  "voce": "M1",
+  "testo": "Oh, sì! Grande!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-25-2",
+  "chiave": "Trick!",
+  "voce": "M1",
+  "testo": "Ma guarda che roba!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-25-3",
+  "chiave": "Trick!",
+  "voce": "M1",
+  "testo": "Questa me la insegni tu!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-26-0",
+  "chiave": "Si sale",
+  "voce": "M1",
+  "testo": "Si sale! Riposa le gambe.",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-26-1d",
+  "chiave": "Si sale",
+  "voce": "M1",
+  "testo": "Ma guarda che vista da quassù!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-26-2",
+  "chiave": "Si sale",
+  "voce": "M1",
+  "testo": "Su, che in cima si sta bene!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-26-3",
+  "chiave": "Si sale",
+  "voce": "M1",
+  "testo": "Un attimo di fiato, dai.",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-27-0",
+  "chiave": "Si riparte",
+  "voce": "M1",
+  "testo": "Si riparte!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-27-1",
+  "chiave": "Si riparte",
+  "voce": "M1",
+  "testo": "Dai, andiamo!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-27-2",
+  "chiave": "Si riparte",
+  "voce": "M1",
+  "testo": "Via, di nuovo in pista!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-27-3",
+  "chiave": "Si riparte",
+  "voce": "M1",
+  "testo": "Ci siamo, andiamo!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-28-0",
+  "chiave": "Curva a destra: piega la gamba destra",
+  "voce": "M1",
+  "testo": "A destra, piega la destra!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-28-1",
+  "chiave": "Curva a destra: piega la gamba destra",
+  "voce": "M1",
+  "testo": "Piega la gamba destra!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-28-2",
+  "chiave": "Curva a destra: piega la gamba destra",
+  "voce": "M1",
+  "testo": "Accorcia la destra!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-28-3",
+  "chiave": "Curva a destra: piega la gamba destra",
+  "voce": "M1",
+  "testo": "Gamba destra più piegata!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-29-0",
+  "chiave": "Curva a destra: peso sul piede sinistro",
+  "voce": "M1",
+  "testo": "A destra, peso sul sinistro!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-29-1",
+  "chiave": "Curva a destra: peso sul piede sinistro",
+  "voce": "M1",
+  "testo": "Carica lo sci sinistro!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-29-2",
+  "chiave": "Curva a destra: peso sul piede sinistro",
+  "voce": "M1",
+  "testo": "Premi sul piede sinistro!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-29-3",
+  "chiave": "Curva a destra: peso sul piede sinistro",
+  "voce": "M1",
+  "testo": "Curva a destra, spingi sul sinistro!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-30-0d",
+  "chiave": "Curva a destra: su la spalla destra",
+  "voce": "M1",
+  "testo": "Più su, la spalla destra!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-30-1",
+  "chiave": "Curva a destra: su la spalla destra",
+  "voce": "M1",
+  "testo": "Spalla destra più alta!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-30-2",
+  "chiave": "Curva a destra: su la spalla destra",
+  "voce": "M1",
+  "testo": "A destra, alza la spalla interna!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-30-3",
+  "chiave": "Curva a destra: su la spalla destra",
+  "voce": "M1",
+  "testo": "Alza un filo la spalla destra!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-31-0d",
+  "chiave": "Su la mano destra",
+  "voce": "M1",
+  "testo": "Più su, la mano destra!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-31-1",
+  "chiave": "Su la mano destra",
+  "voce": "M1",
+  "testo": "Alza la destra!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-31-2",
+  "chiave": "Su la mano destra",
+  "voce": "M1",
+  "testo": "La mano destra più su!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-31-3",
+  "chiave": "Su la mano destra",
+  "voce": "M1",
+  "testo": "Avanti la mano destra!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-32-0",
+  "chiave": "Curva a sinistra: piega la gamba sinistra",
+  "voce": "M1",
+  "testo": "A sinistra, piega la sinistra!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-32-1",
+  "chiave": "Curva a sinistra: piega la gamba sinistra",
+  "voce": "M1",
+  "testo": "Piega la gamba sinistra!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-32-2",
+  "chiave": "Curva a sinistra: piega la gamba sinistra",
+  "voce": "M1",
+  "testo": "Accorcia la sinistra!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-32-3",
+  "chiave": "Curva a sinistra: piega la gamba sinistra",
+  "voce": "M1",
+  "testo": "Gamba sinistra più piegata!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-33-0",
+  "chiave": "Curva a sinistra: peso sul piede destro",
+  "voce": "M1",
+  "testo": "A sinistra, peso sul destro!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-33-1",
+  "chiave": "Curva a sinistra: peso sul piede destro",
+  "voce": "M1",
+  "testo": "Carica lo sci destro!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-33-2",
+  "chiave": "Curva a sinistra: peso sul piede destro",
+  "voce": "M1",
+  "testo": "Premi sul piede destro!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-33-3",
+  "chiave": "Curva a sinistra: peso sul piede destro",
+  "voce": "M1",
+  "testo": "Curva a sinistra, spingi sul destro!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-34-0d",
+  "chiave": "Curva a sinistra: su la spalla sinistra",
+  "voce": "M1",
+  "testo": "Più su, la spalla sinistra!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-34-1",
+  "chiave": "Curva a sinistra: su la spalla sinistra",
+  "voce": "M1",
+  "testo": "Spalla sinistra più alta!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-34-2",
+  "chiave": "Curva a sinistra: su la spalla sinistra",
+  "voce": "M1",
+  "testo": "A sinistra, alza la spalla interna!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-34-3",
+  "chiave": "Curva a sinistra: su la spalla sinistra",
+  "voce": "M1",
+  "testo": "Alza un filo la spalla sinistra!",
+  "ritmo": 1.035
+ },
+ {
+  "id": "m-35-0d",
+  "chiave": "Su la mano sinistra",
+  "voce": "M1",
+  "testo": "Più su, la mano sinistra!",
+  "ritmo": 1.09
+ },
+ {
+  "id": "m-35-1",
+  "chiave": "Su la mano sinistra",
+  "voce": "M1",
+  "testo": "Alza la sinistra!",
+  "ritmo": 1.055
+ },
+ {
+  "id": "m-35-2",
+  "chiave": "Su la mano sinistra",
+  "voce": "M1",
+  "testo": "La mano sinistra più su!",
+  "ritmo": 1.095
+ },
+ {
+  "id": "m-35-3",
+  "chiave": "Su la mano sinistra",
+  "voce": "M1",
+  "testo": "Avanti la mano sinistra!",
+  "ritmo": 1.035
+ }
+]

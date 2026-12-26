@@ -1,0 +1,33 @@
+# Crediti audio di Spigolo
+
+## Voci sintetiche preregistrate
+
+Testi originali per Spigolo, recitazione sintetica con [Supertonic 3 di Supertone](https://huggingface.co/Supertone/supertonic-3). Sono stati usati solo i [timbri predefiniti inclusi nel pacchetto](https://huggingface.co/Supertone/supertonic-3/tree/main/voice_styles). Nessuna registrazione di riferimento, imitazione di attori o clonazione personalizzata.
+
+Il modello e i preset distribuiti insieme hanno [licenza BigScience Open RAIL-M del 18 agosto 2022](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE). La sezione 6 lascia i diritti sull'uscita a chi la genera nei limiti della licenza. L'allegato A, punto e, richiede di indicare l'origine artificiale. La copertina, la pagina di ascolto e i metadati dei file la dichiarano. I pesi e gli stili del modello rimangono fuori dal sito. La licenza del modello non è una licenza CC0 sui file del gioco.
+
+In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigolo a 24 kHz mono, filtro sulle frequenze basse, attenuazione dinamica delle sibilanti, tagli con dissolvenza, livellamento, codifica Opus a 40 kb/s e AAC a 64 kb/s. Il [registro delle battute](prove/testi-voce.json) riporta i singoli testi e i timbri. Gli intervalli in secondi sono nell'[indice](src/battute-incise.json).
+
+| File in public/voci | Autore e fonte dei timbri | Licenza del modello e dei timbri | Uso |
+|---|---|---|---|
+| maestro-0.ogg, maestro-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Piega e carico |
+| maestro-1.ogg, maestro-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Spalle, bacino e busto |
+| maestro-2.ogg, maestro-2.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Mani, ginocchia e piedi |
+| maestro-3.ogg, maestro-3.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Appoggio, tibie e altezza |
+| maestro-4.ogg, maestro-4.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Profilo, caduta e precedenza |
+| maestro-5.ogg, maestro-5.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Equilibrio e atterraggio |
+| maestro-6.ogg, maestro-6.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Salti, salita e ripartenza |
+| maestro-7.ogg, maestro-7.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Correzioni a destra |
+| maestro-8.ogg, maestro-8.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Correzioni a sinistra |
+| terrazza.ogg, terrazza.m4a | Supertone, Supertonic 3 F1–F5 e M1–M5 | Open RAIL-M | Otto conversazioni, anche in tedesco |
+| pista.ogg, pista.m4a | Supertone, Supertonic 3 F1–F5 e M1–M5 | Open RAIL-M | Otto conversazioni, anche in tedesco |
+
+## Provini privati, esclusi dal sito
+
+Lo stesso testo italiano è stato inciso con tre modelli, senza passare alcuna voce umana come esempio.
+
+- [Piper, Paola medium](https://huggingface.co/rhasspy/piper-voices/blob/main/it/it_IT/paola/medium/MODEL_CARD). La scheda indica CC0 per il dataset e un modello di partenza diverso. Il dataset da solo non certifica la licenza di tutte le componenti. Escluso.
+- [Kokoro 82M v1.0, im_nicola](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md). Pesi Apache 2.0. Nessuna licenza individuale aggiuntiva indicata per il timbro italiano. Escluso.
+- Supertonic 3, M3. Scelto il modello per la resa delle domande, le pause e la disponibilità di timbri predefiniti sotto la stessa licenza. M1 per il maestro dopo il secondo confronto.
+
+[Chatterbox multilingue](https://huggingface.co/ResembleAI/chatterbox) è stato considerato ed escluso prima della prova per evitare il ricorso a voci di riferimento.

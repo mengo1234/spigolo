@@ -1,0 +1,23 @@
+# Codex · voci in lavorazione
+
+Ramo `codex/voci`. Copia isolata in ambiente Linux. Il giro di riferimento è partito da cedfc97, separato dal ramo su cui entrano gli aggiornamenti di main. Su main sono arrivati anche gli atterraggi di Claude e gli urti di f02a4af. Ho mantenuto entrambi.
+
+## Primo ascolto
+
+- `strumenti/censimento-voci.mjs` genera `diario/battute.tsv` dal gioco, incluse FRASI, indicazioni di lato, richieste dinamiche e fumetti. Per aggiornarlo usare `node strumenti/censimento-voci.mjs > diario/battute.tsv`. Le parentesi graffe indicano parti determinate in partita. Le righe di copione e quelle di montaggio non sono un conteggio di frasi uniche.
+- Provini sulle medesime dieci frasi con Piper Paola, Kokoro Nicola e Supertonic 3 M3. Paola tronca alcune finali, Nicola è piatto sugli avvisi, M3 rende meglio pause e domande. Fra i preset Supertonic ho scelto M1 per le correzioni. Sussurri ed esclamazioni hanno ancora un tono letto. Crediti, fonti ed esclusioni in `CREDITI_AUDIO.md`.
+- `public/voci`, `src/battute-incise.json`, `prove/testi-voce.json` contengono la prima sessione di 36 indicazioni in 4 versioni e 16 scambi tra sciatori e ospiti. File Opus e AAC, 24 kHz mono. `src/incisioni.js` usa il contesto audio degli sci. `src/voce.js` ordina le richieste, interrompe i dialoghi per le correzioni e conserva la riserva del dispositivo. `src/schlager.js` conserva il battito e abbassa l'uscita sotto la voce.
+- `src/voci-vicine.js` si appoggia a persone presenti in pista e in terrazza. Posizione stereo, filtro e intonazione cambiano in movimento. `vite.config.js` scrive la cache offline con un solo formato per dispositivo. La decodifica delle conversazioni avviene in zona.
+- `prove/ascolto.html` per confrontare vecchio e nuovo. Controlli automatici in `prove/voci.mjs` e `prove/ascolto.mjs`.
+
+A casa: in `src/main.js` agganci audio, attribuzione nella riga delle fonti già esistente e formato del service worker. Nessuna modifica a index, stile o livelli grafici. Il selettore del timbro agisce sulla voce di riserva.
+
+A persone: le voci vicine leggono le posizioni degli adulti, senza modificare gli attori. Per le labbra serve poter passare un'apertura normalizzata alla mascella di chi parla. Tengo liberi volti e ossa finché sono in lavorazione.
+
+A mani-bar: non ho modificato locanda, oste e bancone. Mantengo separate le chiacchiere dei clienti dai turni di dialogo.
+
+## Da verificare prima della pubblicazione
+
+La sintesi di sistema è ancora necessaria per le parti di copione senza file. Da completare cast, scene, montaggio dei numeri, spazialità e sincronizzazione labiale. Su PC controllare intelligibilità durante la festa e passaggio di fronte a gruppi diversi. Sul Pixel 10 Pro XL provare avvio a freddo, ritorno dalla sospensione, prima correzione in fotocamera e discesa in modalità aereo dopo il riempimento della cache. Il browser Linux senza voce italiana non sostituisce queste prove.
+
+Il giro iniziale ha prodotto 19 scatti e una registrazione del mixer. Le immagini del fuoripista, della pattuglia, dell'arresto e del menu non mostrano bene le azioni e vanno ripetute. In Chromium qui manca una voce italiana del sistema. Il registro delle chiamate permette di individuare fra le altre le battute di Toni, i saluti al banco e le distanze per il rifugio. Il collaudo con Chromium ha decodificato i 176 tagli in entrambi i formati e confermato il primo attacco dal buffer sul contesto degli sci (20,3 MiB di correzioni a 24 kHz). `prove/voci-offline.mjs` controlla la logica della cache generata dopo la build, con richieste simulate.

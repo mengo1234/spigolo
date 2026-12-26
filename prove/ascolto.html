@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spigolo · Prova voci</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f8;color:#11263d;font:16px/1.45 system-ui,sans-serif}
+main{width:min(100%,850px);padding:24px clamp(16px,5vw,46px) 80px;margin:auto}
+header{background:#102743;color:white;border-top:6px solid #fc5b27}
+header main{padding-block:26px}
+b{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:clamp(2rem,7vw,3.8rem);line-height:1.04;margin:10px 0;letter-spacing:-.04em}
+p{margin:8px 0;max-width:65ch}
+button,select{font:inherit;padding:12px;border:1px solid #b1c2cf;border-radius:9px;color:inherit;background:white;cursor:pointer;min-height:48px}
+button{font-weight:680}
+button[aria-pressed=true],button:hover{background:#11263d;color:white}
+button.nuovo{background:#c6360b;color:white;border-color:#c6360b}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #00a1ff;outline-offset:3px}
+nav,.azioni{display:flex;gap:8px;flex-wrap:wrap}
+select{max-width:100%;width:100%;margin:12px 0}
+section{padding:18px;margin:16px 0;border-radius:14px;background:white;border:1px solid #d5e0e9}
+h2{font-size:1.15rem;margin:0 0 6px}
+.azioni button{flex:1}
+small,output{display:block;color:#465c71}
+output{min-height:3em;padding-top:12px}
+#frase{font-size:1.25rem;font-weight:580;min-height:3.2em}
+label{display:block;margin:12px 0}
+input{width:100%;accent-color:#c6360b}
+</style>
+<header><main><b>Spigolo / Racines</b><h1>Voci in pista</h1>
+<p>Ascolta il maestro e passa fra due persone che parlano. In cuffia puoi seguire la direzione delle voci.</p></main></header>
+<main>
+<nav aria-label="Scena"><button aria-pressed="true" data-z="terrazza">Terrazza</button><button aria-pressed="false" data-z="pista">Pista</button><button aria-pressed="false" data-z="maestro">Maestro</button></nav>
+<section>
+<h2 id="titolo">Conversazioni</h2>
+<select id="scelte" aria-label="Battuta"></select>
+<p id="frase"></p>
+<div id="spazio"><label>Posizione del gruppo <input type="range" min="-12" max="12" value="-2" id="lato" aria-label="Posizione a sinistra o a destra"></label>
+<label>Distanza in avanti <span id="metri">4 m</span><input id="distanza" type="range" min="1" max="25" value="4"></label></div>
+<div class="azioni"><button id="prima">Prima</button><button class="nuovo" id="ora">Ascolta</button><button id="stop">Ferma</button></div>
+<output aria-live="polite"></output>
+</section>
+<p id="nota"></p>
+<small>Le nuove voci sono generate con Supertonic 3 di Supertone. I file sono locali. La sintesi del dispositivo serve per ascoltare la versione precedente del maestro.</small>
+</main>
+<script type="module">
+import { Incisioni } from '../src/incisioni.js'
+import { VociVicine } from '../src/voci-vicine.js'
+import { FRASI } from '../src/voce.js'
+import dati from '../src/battute-incise.json' with { type: 'json' }
+import testi from './testi-voce.json' with { type: 'json' }
+
+const el = s => document.querySelector(s)
+const suono = {}, banca = new Incisioni(suono, '../voci/'), vicine = new VociVicine(banca,dati.scene)
+const camera = { position:{x:0,z:0}, matrixWorld:{elements:[1,0,0,0,0,1,0,0,0,0,1]} }
+const d={x:0,z:0}
+const a={x:0,z:0}, b={x:0,z:0}
+let zona, sequenza=0, traccia, variante=0, timer, raf
+function posiziona() {
+  a.x=Number(el('#lato').value)-1.2; b.x=a.x+2.4
+  b.z=a.z=-Number(el('#distanza').value)
+  el('#metri').textContent=-a.z+' m'
+}
+el('#distanza').oninput=el('#lato').oninput=posiziona
+posiziona()
+const stato = t => { el('output').textContent=t }
+function stop() {
+  sequenza++
+  traccia?.ferma(); traccia=null
+  window.speechSynthesis?.cancel()
+  clearTimeout(timer); cancelAnimationFrame(raf)
+  vicine.ferma()
+  stato('')
+}
+const scelta=el('#scelte')
+function scrivi() {
+  stop(); variante=0
+  el('#frase').textContent=zona==='maestro' ? scelta.value : dialoghi()[scelta.selectedIndex].map(q=>q.testo).join('  ·  ')
+}
+function dialoghi() {
+  const parti=testi.filter(t=>t.id.startsWith(zona+'-'))
+  return dati.scene[zona].map((_,i)=>parti.slice(i*2,i*2+2))
+}
+function cambia(z) {
+  zona=z
+  for (const n of document.querySelectorAll('nav button')) n.setAttribute('aria-pressed',String(n.dataset.z===z))
+  const maestro=z==='maestro'
+  el('#titolo').textContent=maestro?'Correzioni e incoraggiamenti':'Conversazioni'
+  const l=maestro ? Object.keys(dati.frasi) : dialoghi().map(([r],i)=>(i+1)+' · '+r.testo)
+  scelta.replaceChildren(...l.map(t=>new Option(t,t)))
+  el('#spazio').hidden=maestro
+  el('#prima').disabled=!maestro
+  el('#prima').textContent=maestro?'Prima':'Prima · silenzio'
+  el('#nota').textContent=maestro?'Premi di nuovo Ascolta per cambiare variante. Se il dispositivo non ha una voce italiana la versione precedente può restare muta.':'Questi scambi sono nuovi. Prima, in questi punti, non c’era una conversazione doppiata. Muovi i cursori anche durante l’ascolto.'
+  scrivi()
+}
+for (const n of document.querySelectorAll('nav button')) n.onclick=()=>cambia(n.dataset.z)
+scelta.onchange=scrivi
+el('#stop').onclick=stop
+el('#prima').onclick=()=>{
+  stop()
+  if(!window.speechSynthesis) return stato('Sintesi del dispositivo assente.')
+  const t=FRASI[scelta.value]?.[0]??scelta.value
+  const u=new SpeechSynthesisUtterance(t)
+  u.lang='it-IT';u.pitch=1.08;u.rate=1.02;u.onerror=()=>stato('Sintesi del dispositivo non disponibile.')
+  stato(t);window.speechSynthesis.speak(u)
+}
+el('#ora').onclick=async()=>{
+  stop()
+  const giro=sequenza
+  suono.c??=new AudioContext()
+  suono.fine=suono.c.destination
+  await suono.c.resume()
+  if(giro!==sequenza)return
+  const c=suono.c, i=scelta.selectedIndex, k=scelta.value
+  const lista=dati.frasi[k]
+  const taglio=lista?.[variante]
+  stato('Caricamento…')
+  const buf=await banca.carica(taglio?.[0]??zona)
+  if(giro!==sequenza)return
+  if(!buf)return stato('Traccia non disponibile.')
+  if(lista){
+    traccia=banca.crea(taglio)
+    traccia.gain.connect(suono.fine)
+    el('#frase').textContent=testi.filter(t=>t.chiave===k)[variante].testo
+    stato('Variante '+(variante+1)+' di '+lista.length)
+    variante=(variante+1)%lista.length
+    traccia.parti(()=>{})
+    return
+  }
+  const scena=dati.scene[zona][i], turni=dialoghi()[i]
+  function parla(j){
+    vicine.dici(j?b:a,scena[j],d,camera)
+    stato(turni[j].voce+' · '+turni[j].testo)
+    function aggiorna(){
+      if(giro!==sequenza)return
+      if(vicine.inVoce){
+        vicine.passo({giro:{},R:{extra:{}},d},camera,1/60,false)
+        raf=requestAnimationFrame(aggiorna)
+      } else if(!j) timer=setTimeout(()=>parla(1),310)
+    }
+    aggiorna()
+  }
+  parla(0)
+}
+cambia('terrazza')
+</script>
+</html>
