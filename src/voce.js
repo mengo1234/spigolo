@@ -55,7 +55,7 @@ export class Voce {
     this.suono = suono
     this.banca = new Incisioni(suono)
     this.banca.fisse = new Set(pacchi)
-    this.vicine = new VociVicine(this.banca, incise.scene, incise.coppie)
+    this.vicine = new VociVicine(this.banca, incise.scene, incise.coppie, incise.frasi)
     this.coda = []
     this.ultime = new Map()
     this.accesa = true
@@ -108,6 +108,7 @@ export class Voce {
 
   intorno(S, camera, dt) {
     if (!this.accesa || this.suono?.c?.state !== 'running') return this.vicine.ferma()
+    this.sfide = S.R?.extra?.giochi?.sfide
     this.vicine.passo(S, camera, dt, !!this.ora)
     if (S.giro && this.locanda && !(this.attesaBanco > this.suono.c.currentTime)) {
       this.attesaBanco = this.suono.c.currentTime + 2
@@ -125,13 +126,20 @@ export class Voce {
 
   di(testo, o = {}) {
     if (!testo || (!this.accesa && !o.prova)) return Promise.resolve()
+    const rivale = this.sfide?.C
+    let sfida
+    if (rivale?.detto?.testo === testo && !o.detto) {
+      const k = 'sfida-' + (rivale.chi.donna ? 'F' : 'M') + '/' + testo
+      if (Object.hasOwn(incise.frasi, k)) sfida = k
+      o = { ...o, detto:rivale.detto, ambiente:'valle' }
+    }
     const banco = chiaveBanco(testo, this.locanda?.(), incise.frasi)
     // Il banco aspetta la traccia anche se il primo ordine arriva a cache fredda.
     // Una battuta interrotta non deve far ripartire il movimento a tempo stimato.
     if (banco && o.detto) o.detto.attendiAudio = true
     const priorita = o.priorita ?? (urgenza.test(testo) ? 5 : scuola.has(testo) ? 4 : o.forza === false ? 1 : 3)
     return new Promise(fine => {
-      const q = { testo, banco, o, priorita, fine, scade: performance.now() + (priorita === 1 ? 1800 : 4500) }
+      const q = { testo, banco, sfida, o, priorita, fine, scade: performance.now() + (priorita === 1 ? 1800 : 4500) }
       if (!this.ora) return this.parti(q)
       if (priorita > this.ora.priorita || (priorita === this.ora.priorita && o.forza !== false)) {
         this.taglia()
@@ -149,7 +157,7 @@ export class Voce {
     this.ora = q
     this.vicine.ferma()
     const c = this.suono?.c
-    const pezzi = segmenti(q.banco ?? q.testo)
+    const pezzi = segmenti(q.banco ?? q.sfida ?? q.testo)
     if (pezzi.length && c?.state === 'running' && !q.o.prova) {
       const tagli = pezzi.map(k => this.variante(k, incise.frasi[k]))
       try {
@@ -223,6 +231,7 @@ export class Voce {
   }
 
   zitto() {
+    this.sfide = null
     this.taglia()
     for (const q of this.coda.splice(0)) q.fine()
     this.vicine.ferma()

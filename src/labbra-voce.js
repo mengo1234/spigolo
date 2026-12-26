@@ -2,18 +2,25 @@
 // sottotitoli e forme delle vocali. Nessun dato del giocatore o del microfono.
 const inCorso = new WeakMap()
 
-export function legaLabbra(detto, c, buffer, [, da, durata]) {
+export function legaLabbra(detto, c, buffer, taglio) {
+  const stacca = legaBocca(detto, c, buffer, taglio)
+  if (!stacca) return
+  // La simulazione di una comparsa può partire prima del download del file.
+  detto.dura = detto.t + taglio[2] + .35
+  return () => { if (stacca()) detto.dura = detto.t + .2 }
+}
+
+// Gruppi e sciatori hanno tempi propri. Non si altera il loro orologio.
+export function legaBocca(detto, c, buffer, [, da, durata]) {
   if (!detto || !buffer?.getChannelData) return
   const onda = buffer.getChannelData(0), frequenza = buffer.sampleRate
   const inizio = c.currentTime
-  // La simulazione di una comparsa può partire prima del download del file.
-  detto.dura = detto.t + durata + .35
   const traccia = { onda, frequenza, c, inizio, da, durata }
   inCorso.set(detto, traccia)
   return () => {
     if (inCorso.get(detto) !== traccia) return
     inCorso.delete(detto)
-    detto.dura = detto.t + .2
+    return true
   }
 }
 

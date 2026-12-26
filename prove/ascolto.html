@@ -32,7 +32,7 @@ input{width:100%;accent-color:#c6360b}
 <header><main><b>Spigolo / Racines</b><h1>Voci in pista</h1>
 <p>Ascolta il maestro e passa fra due persone che parlano. In cuffia puoi seguire la direzione delle voci.</p></main></header>
 <main>
-<nav aria-label="Scena"><button aria-pressed="true" data-z="terrazza">Terrazza</button><button aria-pressed="false" data-z="pista">Pista</button><button aria-pressed="false" data-z="maestro">Maestro</button><button aria-pressed="false" data-z="avvisi">In discesa</button><button aria-pressed="false" data-z="distanza">Rifugio</button><button aria-pressed="false" data-z="toni">Toni</button><button aria-pressed="false" data-z="banco">Al banco</button><button aria-pressed="false" data-z="storia">Missioni</button><button aria-pressed="false" data-z="pattuglia">Pattuglia</button><button aria-pressed="false" data-z="passanti">Incontri</button><button aria-pressed="false" data-z="scuola">Scuola</button></nav>
+<nav aria-label="Scena"><button aria-pressed="true" data-z="terrazza">Terrazza</button><button aria-pressed="false" data-z="pista">Pista</button><button aria-pressed="false" data-z="maestro">Maestro</button><button aria-pressed="false" data-z="avvisi">In discesa</button><button aria-pressed="false" data-z="distanza">Rifugio</button><button aria-pressed="false" data-z="toni">Toni</button><button aria-pressed="false" data-z="banco">Al banco</button><button aria-pressed="false" data-z="storia">Missioni</button><button aria-pressed="false" data-z="pattuglia">Pattuglia</button><button aria-pressed="false" data-z="passanti">Incontri</button><button aria-pressed="false" data-z="scuola">Scuola</button><button aria-pressed="false" data-z="rivali">Sfide</button><button aria-pressed="false" data-z="dintorni">Dintorni</button></nav>
 <section>
 <h2 id="titolo">Conversazioni</h2>
 <select id="scelte" aria-label="Battuta"></select>
@@ -78,6 +78,12 @@ function stop() {
 const scelta=el('#scelte')
 const ruoli = ['Barista 1','Oste 1','Barista 2','Oste 2','Barista 3']
 function originale(k) {
+  if(k.startsWith('sfida-'))return k.split('/')[1]
+  if(zona==='dintorni'){
+    const [ruolo,frase]=k.split('/')
+    const chi=({'pista-M':'Sciatore','pista-F':'Sciatrice',agente:'Carabiniere',istruttore:'Istruttore',allievo:'Allievo'})[ruolo]
+    return chi+' · '+(ruolo==='allievo'?testi.find(t=>t.chiave===k).testo:frase)
+  }
   if(!k.startsWith('banco-'))return FRASI[k]?.[0]??k
   const frase=k.split('/')[1]
   return ({benvenuto:'Ciao! Il solito?',saluto:'Buona discesa!'})[frase]??frase
@@ -94,7 +100,7 @@ function cambia(z) {
   zona=z
   for (const n of document.querySelectorAll('nav button')) n.setAttribute('aria-pressed',String(n.dataset.z===z))
   const dialogo=!!dati.scene[z]
-  const categorie={maestro:'Correzioni e incoraggiamenti',avvisi:'Partenza, ripresa e fatica',distanza:'Ultime forze',toni:'Toni “Lamina”',banco:'Al banco',storia:'Missioni',pattuglia:'Pattuglia',passanti:'Proteste e brindisi',scuola:'Primi passi, fotocamera e lezioni'}
+  const categorie={dintorni:'Voci di passaggio',rivali:'Rivali e sfidanti',maestro:'Correzioni e incoraggiamenti',avvisi:'Partenza, ripresa e fatica',distanza:'Ultime forze',toni:'Toni “Lamina”',banco:'Al banco',storia:'Missioni',pattuglia:'Pattuglia',passanti:'Proteste e brindisi',scuola:'Primi passi, fotocamera e lezioni'}
   el('#titolo').textContent=categorie[z]??'Conversazioni'
   const categoria=nome=>nome.startsWith('maestro-')||nome.startsWith('ritmo-')?'maestro':nome.split('-')[0]
   const l=dialogo ? dialoghi().map(([r],i)=>(i+1)+' · '+r.testo)
@@ -106,12 +112,12 @@ function cambia(z) {
       return tipo===z
     }).map(k=>z==='distanza'?'Ultime forze: '+k:k)
   scelta.replaceChildren(...l.map(t=>{
-    const chi=zona==='storia'?testi.find(r=>r.chiave===t).personaggio:null
-    const nome=chi?({sepp:'Luis',volpe:'Egon “Volpe”'})[chi]??chi[0].toUpperCase()+chi.slice(1):null
-    return new Option(z==='banco'?ruoli[t[6]]+' · '+originale(t):nome?nome+' · '+t:t,t)
+    const chi=['storia','rivali'].includes(zona)?testi.find(r=>r.chiave===t).personaggio:null
+    const nome=chi?({zeno:'Il Bianco',sepp:'Luis',volpe:'Egon “Volpe”'})[chi]??chi[0].toUpperCase()+chi.slice(1):null
+    return new Option(z==='banco'?ruoli[t[6]]+' · '+originale(t):nome?nome+' · '+originale(t):z==='dintorni'?originale(t):t,t)
   }))
   el('#spazio').hidden=!dialogo
-  const muto=dialogo||z==='pattuglia'
+  const muto=dialogo||z==='pattuglia'||z==='dintorni'
   el('#prima').disabled=muto
   el('#prima').textContent=muto?'Prima · silenzio':'Prima'
   el('#nota').textContent=dialogo?'Questi scambi sono nuovi. Prima, in questi punti, non c’era una conversazione doppiata. Muovi i cursori anche durante l’ascolto.':'Premi di nuovo Ascolta per cambiare variante, dove disponibile. Se il dispositivo non ha una voce italiana la versione precedente può restare muta.'
@@ -149,7 +155,7 @@ el('#ora').onclick=async()=>{
     stato('Variante '+(variante+1)+' di '+n)
     variante=(variante+1)%n
     const tono=testi.find(t=>t.chiave===k)?.umore
-    const ambiente=zona==='banco'?'rifugio':['richiamo','radio'].includes(tono)?'radio':['toni','storia','pattuglia'].includes(zona)?'valle':null
+    const ambiente=zona==='banco'?'rifugio':['richiamo','radio'].includes(tono)?'radio':['toni','storia','pattuglia','rivali'].includes(zona)?'valle':null
     traccia=banca.sequenza(tagli,uscitaVoce(suono,ambiente),()=>{})
     return
   }

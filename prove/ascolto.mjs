@@ -43,7 +43,7 @@ try {
     await p.select('#scelte','banco-4/benvenuto')
     await p.click('#ora')
     await p.waitForFunction('document.querySelector("output").textContent.startsWith("Variante 1 di 4")')
-    for (const z of ['storia','scuola','pattuglia','passanti']) {
+    for (const z of ['storia','scuola','pattuglia','passanti','rivali','dintorni']) {
       await p.click('[data-z="'+z+'"]')
       assert.ok(await p.$$eval('option',n=>n.length))
       await p.click('#ora')

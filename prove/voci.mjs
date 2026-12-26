@@ -292,3 +292,74 @@ alBanco.accesa=false
 l.dici('Ciao! Il solito?')
 assert.ok(bocca()>0)
 ok('Al banco si attende il suono, si seguono pause e interruzioni e si conserva il gesto in modalità muta')
+
+const { RIVALI, DETTI } = await import('../src/sfide-gente.js')
+for (const chi of RIVALI) for (const t of Object.values(chi.detti).flat()) {
+  assert.equal(indice.frasi[t]?.[0]?.[0],'rivali-'+chi.id.slice(2),chi.nome+' '+t)
+}
+const inGara = new Voce(suono)
+inGara.banca.pronte.set('rivali-pista',{sampleRate:24000,getChannelData:()=>dati})
+for(const donna of [true,false]) for(const testo of Object.values(DETTI).flat()){
+  const C = { chi:{donna}, detto:{testo,t:0} }
+  inGara.intorno({giro:{},R:{extra:{giochi:{sfide:{C}}}},d},camera,.05)
+  const p = inGara.di(testo,{forza:false})
+  const nome = 'sfida-' + (donna?'F':'M') + '/' + testo
+  assert.equal(inGara.ora.sfida,nome)
+  assert.equal(partite.at(-1).da,indice.frasi[nome][0][1])
+  assert.equal(labbra(C.detto).apertura,1)
+  partite.at(-1).onended()
+  await p
+  assert.equal(labbra(C.detto),null)
+}
+ok('Sfide, voci di tutti i rivali, timbro e bocca di chi accetta dalla pista')
+
+const vociPista = new Voce(suono)
+const rimuovi = ascoltaEventi(vociPista,mondo)
+for (let i=0;i<4;i++) vociPista.banca.pronte.set('dintorni-'+i,{sampleRate:24000,getChannelData:()=>dati})
+const istruttore = {vivo:true,ruolo:'maestro',parla:2.4,x:2,z:-1}
+const scolaro = {vivo:true,ruolo:'allievo',capo:istruttore,i:5,x:1,z:-1}
+const dintorni = {d,giro:{},R:{extra:{}},gente:{allievi:[scolaro]}}
+const passo = () => vociPista.intorno(dintorni,camera,.5)
+const richiama = (n,testo) => mondo.manda('fumetto',{n,testo})
+const vicine = vociPista.vicine
+richiama(istruttore,'Pizza! Pizza!')
+passo()
+assert.equal(vicine.inVoce.p,istruttore)
+assert.equal(labbra(istruttore).apertura,1)
+partite.at(-1).onended()
+passo()
+assert.equal(vicine.inVoce.p,scolaro)
+assert.equal(labbra(istruttore),null)
+vociPista.zitto()
+assert.equal(labbra(scolaro),null)
+c.currentTime+=6
+scolaro.x=52
+richiama(istruttore,'Tutti dietro di me!')
+passo()
+assert.equal(vicine.risposta,null)
+const agente={preso:{},parla:2.2,x:-2,z:-2,vivo:true}
+dintorni.R.extra.azione={carabinieri:{caccia:{stelle:2}}}
+richiama(agente,'Alt! Carabinieri!')
+passo()
+assert.equal(vicine.inVoce.p,agente)
+assert.ok(vicine.inVoce.stereo.pan.value<0)
+agente.x=2
+passo()
+assert.ok(vicine.inVoce.stereo.pan.value>0)
+vociPista.zitto()
+richiama(agente,'Lei viene con noi')
+assert.equal(vicine.avviso,null)
+delete dintorni.R.extra.azione
+c.currentTime+=6
+const sciatore={stoffa:{donna:true},vivo:true,parla:2.6,x:0,z:-5}
+richiama(sciatore,'Che neve oggi!')
+passo()
+assert.equal(partite.at(-1).buffer,vociPista.banca.pronte.get('dintorni-2'))
+sciatore.x=40
+passo()
+assert.equal(vicine.inVoce,null)
+vociPista.accesa=false
+richiama(agente,'Fermo lì!')
+assert.equal(vicine.avviso,null)
+rimuovi()
+ok('Risposta di un allievo vicino, ordini durante la caccia, direzione, distacco e silenzio')

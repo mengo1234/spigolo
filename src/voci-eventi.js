@@ -6,6 +6,9 @@ export function ascoltaEventi(voce, vivo = mondo) {
   let livello = 0
   const radio = testo => voce.di(testo, { ambiente:'radio', forza:false, priorita:2 })
   const via = [
+    vivo.su('fumetto', ({n,testo}) => {
+      if (voce.accesa && !voce.ora) voce.vicine.fumetto(n, testo)
+    }),
     vivo.su('ricercato', ({stelle}) => {
       const prima = livello
       livello = stelle

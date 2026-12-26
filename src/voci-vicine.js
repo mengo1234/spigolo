@@ -1,5 +1,7 @@
 // Due persone davvero presenti sulla pista o in terrazza si scambiano una battuta.
 // Le posizioni sono in metri nel mondo, il lato è quello della camera.
+import { legaBocca } from './labbra-voce.js'
+
 const distanza = (a,b) => Math.hypot(a.x - b.x, a.z - b.z)
 const libero = n => !(n.giu > 0) && !n.azione && !(n.parla > 0)
 const fermo = n => n.vivo && libero(n) && n.stato === 'fermo' && !n.bimbo && n.ruolo !== 'allievo' && n.ruolo !== 'maestro'
@@ -48,7 +50,8 @@ export function proiezione(p, d, camera) {
 }
 
 export class VociVicine {
-  constructor(incisioni, scene, coppie = {}) {
+  constructor(incisioni, scene, coppie = {}, frasi = {}) {
+    this.frasi = frasi
     this.coppie = coppie
     this.banca = incisioni
     this.scene = scene
@@ -56,22 +59,43 @@ export class VociVicine {
     this.ritardo = 0
   }
 
+  // Un fumetto vive solo per pochi secondi. Se la voce arriva tardi si
+  // scarta, altrimenti il passante parlerebbe quando è già lontano.
+  fumetto(p, testo) {
+    const agente = !!p.preso
+    if (!agente && (p.bimbo || p.ruolo === 'allievo' || p.giu > 0)) return
+    const ruolo = agente ? 'agente' : p.ruolo === 'maestro' ? 'istruttore' : p.stoffa?.donna ? 'pista-F' : 'pista-M'
+    const chiave = ruolo + '/' + testo
+    const taglio = this.frasi[chiave]?.[0]
+    if (!taglio || this.ultimoTesto === testo) return
+    if (!agente && (this.inVoce || this.risposta || this.avviso?.agente || this.silenzio > this.banca.suono.c.currentTime)) return
+    this.avviso = { p, testo, taglio, ruolo, agente, scade:this.banca.suono.c.currentTime + .65 }
+  }
+
   ferma() {
+    this.avviso = null
+    this.inVoce?.stacca?.()
     this.inVoce?.fonte.ferma()
     this.inVoce = this.risposta = null
   }
 
   passo(S, camera, dt, occupato) {
     const X = S.R?.extra
-    if (occupato || !S.giro || S.giro.salita || S.passi || S.fermati || S.d.caduta || X?.gare?.attiva || X?.gare?.griglia || X?.vivi?.H?.dialogo || X?.azione?.carabinieri?.caccia?.stelle) {
+    const caccia = X?.azione?.carabinieri?.caccia?.stelle
+    if (occupato || !S.giro || S.giro.salita || S.passi || S.fermati || S.d.caduta || X?.gare?.attiva || X?.gare?.griglia || X?.vivi?.H?.dialogo || (caccia && !this.avviso?.agente && !this.inVoce?.agente)) {
       this.ferma(); this.ritardo = 1.2
       return
     }
     const c = this.banca.suono.c
+    if (this.avviso?.agente && this.inVoce && !this.inVoce.agente) {
+      const salva = this.avviso
+      this.ferma()
+      this.avviso = salva
+    }
     if (this.inVoce) {
-      const { p, fonte, filtro, stereo, r } = this.inVoce
+      const { p, fonte, filtro, stereo, r, fumetto, agente } = this.inVoce
       const q = proiezione(p, S.d, camera)
-      if (q.r >= 30 || !libero(p) || p.vivo === false) return this.ferma()
+      if (q.r >= 30 || (fumetto ? !(p.parla > 0) || agente !== !!p.preso : !libero(p)) || p.vivo === false) return this.ferma()
       const t = c.currentTime
       stereo.pan?.setTargetAtTime(q.pan, t, .045)
       filtro.frequency.setTargetAtTime(q.taglio, t, .08)
@@ -79,6 +103,41 @@ export class VociVicine {
       const velocita = (r - q.r) / Math.max(.01, dt)
       fonte.s.playbackRate.setTargetAtTime(1 + Math.max(-.045, Math.min(.045, velocita / 343)), t, .09)
       this.inVoce.r = q.r
+      return
+    }
+    if (this.avviso) {
+      const avviso = this.avviso
+      const {p, testo, taglio, ruolo, agente, scade} = avviso
+      this.avviso = null
+      if (c.currentTime > scade || p.vivo === false || !(p.parla > 0) || distanza(p,S.d) >= 26 || agente !== !!p.preso) return
+      if (!this.banca.pronte.has(taglio[0])) {
+        this.avviso = avviso
+        if (!avviso.attesa) {
+          avviso.attesa = true
+          this.banca.carica(taglio[0]).then(b => {
+            if (!b && this.avviso === avviso) this.avviso = null
+          })
+        }
+        return
+      }
+      this.silenzio = c.currentTime + 4
+      this.ultimoTesto = testo
+      this.risposta = null
+      this.dici(p, taglio, S.d, camera)
+      Object.assign(this.inVoce,{fumetto:true,agente})
+      this.ritardo = 3
+      if (ruolo === 'istruttore') {
+        const allievi = S.gente?.allievi?.filter(n=>n.vivo && libero(n) && n.capo === p && distanza(n,S.d)<21)
+        if (allievi?.length) {
+          const b = allievi[Math.floor(Math.random()*allievi.length)]
+          const lista = this.frasi['allievo/'+(b.i%4)]
+          if (lista) {
+            const taglio = lista.find(t=>t!==this.ultimaRisposta)
+            this.risposta = { b, taglio }
+            this.ultimaRisposta = taglio
+          }
+        }
+      }
       return
     }
     if ((this.ritardo -= dt) > 0) return
@@ -123,8 +182,10 @@ export class VociVicine {
     if (stereo.pan) stereo.pan.value = q.pan
     fonte.gain.gain.value = q.volume
     fonte.gain.connect(filtro).connect(stereo).connect(fine)
-    this.inVoce = { fonte, p, filtro, stereo, r:q.r }
+    const stacca = legaBocca(p, c, fonte.s.buffer, taglio)
+    this.inVoce = { fonte, p, filtro, stereo, r:q.r, stacca }
     fonte.parti(() => {
+      stacca?.()
       filtro.disconnect(); stereo.disconnect()
       if (this.inVoce?.fonte === fonte) { this.inVoce = null; if (this.risposta) this.ritardo = .19 + Math.random() * .23 }
     })

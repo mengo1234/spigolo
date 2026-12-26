@@ -67,8 +67,19 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | prepara-3.ogg, prepara-3.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 34–46 |
 | prepara-4.ogg, prepara-4.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 47–50 |
 | lezioni-0.ogg, lezioni-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Scuola sci, battute 1–9 |
+| rivali-ilse.ogg, rivali-ilse.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Ilse, sfide |
+| rivali-tobia.ogg, rivali-tobia.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Tobia, sfide |
+| rivali-herta.ogg, rivali-herta.m4a | Supertone, Supertonic 3 F4 | Open RAIL-M | Herta, sfide |
+| rivali-bruno.ogg, rivali-bruno.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Bruno, sfide |
+| rivali-mirta.ogg, rivali-mirta.m4a | Supertone, Supertonic 3 F2 | Open RAIL-M | Mirta, sfide |
+| rivali-zeno.ogg, rivali-zeno.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Il Bianco, sfide |
+| rivali-pista.ogg, rivali-pista.m4a | Supertone, Supertonic 3 M3 e F5 | Open RAIL-M | Sfidanti in pista, sfide |
+| dintorni-0.ogg, dintorni-0.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Ordini e richiami della pattuglia |
+| dintorni-1.ogg, dintorni-1.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Sciatori a bordo pista |
+| dintorni-2.ogg, dintorni-2.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Sciatrici a bordo pista |
+| dintorni-3.ogg, dintorni-3.m4a | Supertone, Supertonic 3 M1, F1–F3 e F5 | Open RAIL-M | Istruttore e risposte della scuola sci |
 
-Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli e Rudi. I fattori sono in `strumenti/incidi-voci.py`.
+Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 
 ## Provini privati, esclusi dal sito
 

@@ -1,6 +1,7 @@
 // Gli altri sciatori: seguono le piste ognuno al suo livello, ti schivano se possono, e se li centri cadono e protestano.
 // Ogni tanto si fermano sul bordo, dove spiana: a chiacchierare, a riprendere fiato, a sistemarsi lo scarpone, il principiante
 // seduto nella neve. Mai sul ripido e mai in mezzo alla pista. C'è anche la scuola sci, in fila dietro il maestro.
+import { vivo } from './vivo.js'
 import { qualita } from './qualita.js'
 import * as THREE from 'three'
 import { folla, CADUTA_ALTRI, FERMO } from './folla.js'
@@ -48,6 +49,7 @@ export function dice(n, testo, secondi = 3, alto = 2.35) {
   let f = FUMETTI.get(testo); if (!f) FUMETTI.set(testo, (f = fumetto(testo)))
   if (!n.fum) { n.fum = new THREE.Sprite(f.material); n.fum.scale.copy(f.scale); n.fum.renderOrder = 9; n.g.add(n.fum) }
   n.fum.material = f.material; n.fum.position.y = alto; n.fum.visible = true; n.parla = secondi
+  vivo.manda('fumetto', { n, testo })
 }
 
 M.protestaB = 10 // l'altro braccio alzato
@@ -339,7 +341,7 @@ export class AltriSciatori {
         return
       }
     } else {
-      if (dist < 24 && !n.parla && Math.random() < dt * (n.fai === 'seduto' ? 0.16 : 0.045)) dice(n, uno(n.fai === 'seduto' ? BATTUTE_SEDUTO : BATTUTE), 2.6, n.fai === 'seduto' ? 1.5 : 2.3)
+      if (dist < 24 && !(n.parla > 0) && Math.random() < dt * (n.fai === 'seduto' ? 0.16 : 0.045)) dice(n, uno(n.fai === 'seduto' ? BATTUTE_SEDUTO : BATTUTE), 2.6, n.fai === 'seduto' ? 1.5 : 2.3)
       if (!n.gruppo && n.t > n.quanto) this.riparti(n)
     }
     if (dist < 150) this.muoviFermo(n, dt)
@@ -432,7 +434,7 @@ export class AltriSciatori {
       if (meta) { const p = n.posto; altro[p.lato > 0 ? 'frenaD' : 'frenaS'] = meta; uovo = 0; punta = 0; plow = n.liv === 0 ? plow : 0 }
       this.muovi(n, c, punta, plow, uovo, altro)
     }
-    if (n.ruolo === 'maestro' && dist < 30 && !n.parla && Math.random() < dt * 0.3) dice(n, uno(SCUOLA), 2.4)
+    if (n.ruolo === 'maestro' && dist < 30 && !(n.parla > 0) && Math.random() < dt * 0.3) dice(n, uno(SCUOLA), 2.4)
     if (dist > 290 || n.s > P.lunga - 6) { this.spegni(n); if (n.ruolo === 'maestro') for (const a of this.allievi) this.spegni(a) }
   }
 

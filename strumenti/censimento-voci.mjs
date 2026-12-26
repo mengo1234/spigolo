@@ -46,6 +46,13 @@ for (const file of ['personaggi.js', ...readdirSync('src').filter(f => f.endsWit
   visita(program, (n, padre) => {
     if (n.type === 'VariableDeclarator') {
       const k = n.id.name, v = n.init
+      if (f === 'sfide-gente' && (k === 'RIVALI' || k === 'DETTI')) {
+        const registra = (chi, frasi) => {
+          for (const q of frasi.properties) scrivi(q,chi,'sfida',q.key.name,testi(q.value))
+        }
+        if (k === 'RIVALI') for (const r of elenco(v)) registra(lettera(campo(r,'nome')),campo(r,'detti'))
+        else registra('sfidante',v)
+      }
       if (k === 'PERSONE') for (const p of v.properties) cast.add(p.key.name)
       if (['GRADI','VIE','OGGETTI','ARMI','LANCI','PERCHE','TRICK','TRICK_TAVOLA','INDICA','LODI'].includes(k)) dati.set(k, v)
       if (f === 'gente-pista' && /^(BATTUTE|PROTESTE|SCUOLA)/.test(k)) scrivi(n, k === 'SCUOLA' ? 'maestro scuola' : k.endsWith('BIMBI') ? 'allievo' : 'sciatore', k, k.startsWith('PROTESTE') ? 'seccato' : 'allegro', testi(v), k.startsWith('PROTESTE') ? 'parlato' : 'fumetto')

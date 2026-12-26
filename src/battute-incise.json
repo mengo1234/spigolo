@@ -4700,6 +4700,950 @@
     30.43829,
     1.78575
    ]
+  ],
+  "Fino in fondo! Ci stai?": [
+   [
+    "rivali-ilse",
+    0.0,
+    1.605
+   ]
+  ],
+  "Quegli sci corrono o li porti a spasso?": [
+   [
+    "rivali-ilse",
+    1.705,
+    1.945
+   ]
+  ],
+  "Tu! Mi devi una rivincita!": [
+   [
+    "rivali-ilse",
+    3.75,
+    2.005
+   ]
+  ],
+  "Ho cambiato la sciolina. Preparati.": [
+   [
+    "rivali-ilse",
+    5.855,
+    2.305
+   ]
+  ],
+  "Ancora tu? Porta le monete!": [
+   [
+    "rivali-ilse",
+    8.26,
+    1.745
+   ]
+  ],
+  "Ti lascio tre metri. Anzi, no.": [
+   [
+    "rivali-ilse",
+    10.105,
+    2.045
+   ]
+  ],
+  "Ti ho sentito russare, là dietro!": [
+   [
+    "rivali-ilse",
+    12.25,
+    1.735
+   ]
+  ],
+  "Prima! Come sempre!": [
+   [
+    "rivali-ilse",
+    14.085,
+    1.245
+   ]
+  ],
+  "Impossibile! Era il vento!": [
+   [
+    "rivali-ilse",
+    15.43,
+    2.025
+   ]
+  ],
+  "Domani mi alleno. Anzi, stasera.": [
+   [
+    "rivali-ilse",
+    17.555,
+    2.405
+   ]
+  ],
+  "Paura, eh?": [
+   [
+    "rivali-ilse",
+    20.06,
+    0.785
+   ]
+  ],
+  "Chi salta più lungo?": [
+   [
+    "rivali-tobia",
+    0.0,
+    0.905
+   ]
+  ],
+  "Io volo. Tu?": [
+   [
+    "rivali-tobia",
+    1.005,
+    0.585
+   ]
+  ],
+  "Rifacciamo! Ho le ali nuove!": [
+   [
+    "rivali-tobia",
+    1.69,
+    1.555
+   ]
+  ],
+  "Stavolta non atterro proprio.": [
+   [
+    "rivali-tobia",
+    3.345,
+    1.455
+   ]
+  ],
+  "Il canguro ero io, ricordi?": [
+   [
+    "rivali-tobia",
+    4.9,
+    1.245
+   ]
+  ],
+  "Vuoi un trampolino da bambini?": [
+   [
+    "rivali-tobia",
+    6.245,
+    1.305
+   ]
+  ],
+  "Ho visto il mare, da lassù!": [
+   [
+    "rivali-tobia",
+    7.65,
+    1.275
+   ]
+  ],
+  "Pista libera, si atterra!": [
+   [
+    "rivali-tobia",
+    9.025,
+    1.175
+   ]
+  ],
+  "Ma tu hai le molle!": [
+   [
+    "rivali-tobia",
+    10.3,
+    0.865
+   ]
+  ],
+  "Ho sbattuto contro una nuvola.": [
+   [
+    "rivali-tobia",
+    11.265,
+    1.225
+   ]
+  ],
+  "Peccato. Volo da solo!": [
+   [
+    "rivali-tobia",
+    12.59,
+    1.365
+   ]
+  ],
+  "Seguimi, se le ginocchia reggono.": [
+   [
+    "rivali-herta",
+    0.0,
+    2.025
+   ]
+  ],
+  "Ho settantadue anni. Stammi dietro.": [
+   [
+    "rivali-herta",
+    2.125,
+    2.045
+   ]
+  ],
+  "Ti è riuscita una volta. Vediamo.": [
+   [
+    "rivali-herta",
+    4.27,
+    2.065
+   ]
+  ],
+  "Ora la riga la faccio stretta.": [
+   [
+    "rivali-herta",
+    6.435,
+    1.685
+   ]
+  ],
+  "Le curve, caro. Le curve.": [
+   [
+    "rivali-herta",
+    8.22,
+    1.615
+   ]
+  ],
+  "Più morbido, stavolta.": [
+   [
+    "rivali-herta",
+    9.935,
+    1.165
+   ]
+  ],
+  "Troppi telefoni, poche curve.": [
+   [
+    "rivali-herta",
+    11.2,
+    1.485
+   ]
+  ],
+  "Io scio dal cinquantanove.": [
+   [
+    "rivali-herta",
+    12.785,
+    1.765
+   ]
+  ],
+  "Bella riga. Quasi come la mia.": [
+   [
+    "rivali-herta",
+    14.65,
+    1.755
+   ]
+  ],
+  "Complimenti. Non dirlo in giro.": [
+   [
+    "rivali-herta",
+    16.505,
+    1.935
+   ]
+  ],
+  "Buona passeggiata, allora.": [
+   [
+    "rivali-herta",
+    18.54,
+    1.365
+   ]
+  ],
+  "Spalla a spalla! Chi resta in piedi?": [
+   [
+    "rivali-bruno",
+    0.0,
+    3.065
+   ]
+  ],
+  "Hai mangiato? Io sì.": [
+   [
+    "rivali-bruno",
+    3.165,
+    1.345
+   ]
+  ],
+  "Ho fatto colazione due volte. Vieni!": [
+   [
+    "rivali-bruno",
+    4.61,
+    2.595
+   ]
+  ],
+  "Il livido è guarito. Ancora!": [
+   [
+    "rivali-bruno",
+    7.305,
+    1.975
+   ]
+  ],
+  "Porta il materasso, stavolta!": [
+   [
+    "rivali-bruno",
+    9.38,
+    1.795
+   ]
+  ],
+  "Ti cerco nella neve, dopo.": [
+   [
+    "rivali-bruno",
+    11.275,
+    1.595
+   ]
+  ],
+  "Buona la neve, eh?": [
+   [
+    "rivali-bruno",
+    12.97,
+    1.085
+   ]
+  ],
+  "Sono un armadio. Un armadio veloce.": [
+   [
+    "rivali-bruno",
+    14.155,
+    2.715
+   ]
+  ],
+  "Oplà! Che spalla!": [
+   [
+    "rivali-bruno",
+    16.97,
+    1.535
+   ]
+  ],
+  "Chi ha spostato la montagna?": [
+   [
+    "rivali-bruno",
+    18.605,
+    1.475
+   ]
+  ],
+  "Va bene, vado a mangiare.": [
+   [
+    "rivali-bruno",
+    20.18,
+    1.415
+   ]
+  ],
+  "Hai freddo? Adesso sì! Neve!": [
+   [
+    "rivali-mirta",
+    0.0,
+    1.875
+   ]
+  ],
+  "Tre palle a testa. Io ho già le mie.": [
+   [
+    "rivali-mirta",
+    1.975,
+    1.775
+   ]
+  ],
+  "Ne ho una con il tuo nome!": [
+   [
+    "rivali-mirta",
+    3.85,
+    1.145
+   ]
+  ],
+  "Mi sono allenata sui pupazzi.": [
+   [
+    "rivali-mirta",
+    5.095,
+    1.455
+   ]
+  ],
+  "Ti cola ancora la neve dal collo?": [
+   [
+    "rivali-mirta",
+    6.65,
+    1.425
+   ]
+  ],
+  "Bersaglio! Ciao!": [
+   [
+    "rivali-mirta",
+    8.175,
+    1.125
+   ]
+  ],
+  "Tre su tre! Sembri un pandoro!": [
+   [
+    "rivali-mirta",
+    9.4,
+    1.825
+   ]
+  ],
+  "Ti sta bene il bianco!": [
+   [
+    "rivali-mirta",
+    11.325,
+    1.065
+   ]
+  ],
+  "Ho la neve anche nelle tasche!": [
+   [
+    "rivali-mirta",
+    12.49,
+    1.435
+   ]
+  ],
+  "Pfff! Basta, basta!": [
+   [
+    "rivali-mirta",
+    14.025,
+    1.135
+   ]
+  ],
+  "Allora te la tiro dopo!": [
+   [
+    "rivali-mirta",
+    15.26,
+    1.085
+   ]
+  ],
+  "Li hai battuti tutti. Tocca a me.": [
+   [
+    "rivali-zeno",
+    0.0,
+    2.355
+   ]
+  ],
+  "La montagna mi ha parlato di te.": [
+   [
+    "rivali-zeno",
+    2.455,
+    1.675
+   ]
+  ],
+  "Ancora. Come la neve.": [
+   [
+    "rivali-zeno",
+    4.23,
+    1.555
+   ]
+  ],
+  "Torno sempre. Come l’inverno.": [
+   [
+    "rivali-zeno",
+    5.885,
+    1.735
+   ]
+  ],
+  "Non era il momento. Forse ora.": [
+   [
+    "rivali-zeno",
+    7.72,
+    2.245
+   ]
+  ],
+  "Ascolta la neve, stavolta.": [
+   [
+    "rivali-zeno",
+    10.065,
+    1.745
+   ]
+  ],
+  "Silenzio. Era solo vento.": [
+   [
+    "rivali-zeno",
+    11.91,
+    1.935
+   ]
+  ],
+  "La neve lo sapeva già.": [
+   [
+    "rivali-zeno",
+    13.945,
+    1.275
+   ]
+  ],
+  "Allora esisti davvero.": [
+   [
+    "rivali-zeno",
+    15.32,
+    1.425
+   ]
+  ],
+  "Bene. Ora conosci la strada.": [
+   [
+    "rivali-zeno",
+    16.845,
+    2.045
+   ]
+  ],
+  "Aspetterò.": [
+   [
+    "rivali-zeno",
+    18.99,
+    0.815
+   ]
+  ],
+  "sfida-M/Con me? Volentieri!": [
+   [
+    "rivali-pista",
+    0.0,
+    1.015
+   ]
+  ],
+  "sfida-M/Ci sto! Via!": [
+   [
+    "rivali-pista",
+    1.115,
+    0.815
+   ]
+  ],
+  "sfida-M/Ancora tu! Stavolta vinco!": [
+   [
+    "rivali-pista",
+    2.03,
+    1.755
+   ]
+  ],
+  "sfida-M/Di nuovo? Va bene!": [
+   [
+    "rivali-pista",
+    3.885,
+    1.115
+   ]
+  ],
+  "sfida-M/Non male, per un turista!": [
+   [
+    "rivali-pista",
+    5.1,
+    1.235
+   ]
+  ],
+  "sfida-M/Offri tu il tè!": [
+   [
+    "rivali-pista",
+    6.435,
+    0.815
+   ]
+  ],
+  "sfida-M/Che gambe! Chapeau.": [
+   [
+    "rivali-pista",
+    7.35,
+    1.825
+   ]
+  ],
+  "sfida-M/Mi arrendo!": [
+   [
+    "rivali-pista",
+    9.275,
+    1.025
+   ]
+  ],
+  "sfida-M/Sarà per un’altra volta.": [
+   [
+    "rivali-pista",
+    10.4,
+    1.215
+   ]
+  ],
+  "sfida-F/Con me? Volentieri!": [
+   [
+    "rivali-pista",
+    11.715,
+    1.305
+   ]
+  ],
+  "sfida-F/Ci sto! Via!": [
+   [
+    "rivali-pista",
+    13.12,
+    0.795
+   ]
+  ],
+  "sfida-F/Ancora tu! Stavolta vinco!": [
+   [
+    "rivali-pista",
+    14.015,
+    2.045
+   ]
+  ],
+  "sfida-F/Di nuovo? Va bene!": [
+   [
+    "rivali-pista",
+    16.16,
+    1.105
+   ]
+  ],
+  "sfida-F/Non male, per un turista!": [
+   [
+    "rivali-pista",
+    17.365,
+    1.485
+   ]
+  ],
+  "sfida-F/Offri tu il tè!": [
+   [
+    "rivali-pista",
+    18.95,
+    0.915
+   ]
+  ],
+  "sfida-F/Che gambe! Chapeau.": [
+   [
+    "rivali-pista",
+    19.965,
+    1.995
+   ]
+  ],
+  "sfida-F/Mi arrendo!": [
+   [
+    "rivali-pista",
+    22.06,
+    1.255
+   ]
+  ],
+  "sfida-F/Sarà per un’altra volta.": [
+   [
+    "rivali-pista",
+    23.415,
+    1.385
+   ]
+  ],
+  "agente/Alt! Carabinieri!": [
+   [
+    "dintorni-0",
+    0.0,
+    1.345
+   ]
+  ],
+  "agente/Fermo lì!": [
+   [
+    "dintorni-0",
+    1.445,
+    0.645
+   ]
+  ],
+  "agente/Alt! Si fermi!": [
+   [
+    "dintorni-0",
+    2.19,
+    1.085
+   ]
+  ],
+  "agente/Fermo o sparo!": [
+   [
+    "dintorni-0",
+    3.375,
+    1.605
+   ]
+  ],
+  "agente/Eccolo!": [
+   [
+    "dintorni-0",
+    5.08,
+    0.565
+   ]
+  ],
+  "agente/Dov’è finito?": [
+   [
+    "dintorni-0",
+    5.745,
+    0.855
+   ]
+  ],
+  "agente/L’ho perso!": [
+   [
+    "dintorni-0",
+    6.7,
+    0.705
+   ]
+  ],
+  "agente/Cercate nel bosco!": [
+   [
+    "dintorni-0",
+    7.505,
+    1.225
+   ]
+  ],
+  "agente/Preso!": [
+   [
+    "dintorni-0",
+    8.83,
+    0.575
+   ]
+  ],
+  "agente/Dai che è mio!": [
+   [
+    "dintorni-0",
+    9.505,
+    0.855
+   ]
+  ],
+  "agente/Si fermi!": [
+   [
+    "dintorni-0",
+    10.46,
+    1.255
+   ]
+  ],
+  "agente/Non ce la faccio…": [
+   [
+    "dintorni-0",
+    11.815,
+    1.115
+   ]
+  ],
+  "agente/Vai tu!": [
+   [
+    "dintorni-0",
+    13.03,
+    0.605
+   ]
+  ],
+  "agente/Rinforzi!": [
+   [
+    "dintorni-0",
+    13.735,
+    0.705
+   ]
+  ],
+  "agente/Bravo, mani in alto!": [
+   [
+    "dintorni-0",
+    14.54,
+    2.245
+   ]
+  ],
+  "agente/Preso! Mani in alto!": [
+   [
+    "dintorni-0",
+    16.885,
+    1.585
+   ]
+  ],
+  "pista-M/Ancora una e poi rifugio!": [
+   [
+    "dintorni-1",
+    0.0,
+    1.715
+   ]
+  ],
+  "pista-M/Ho le gambe di legno…": [
+   [
+    "dintorni-1",
+    1.815,
+    1.115
+   ]
+  ],
+  "pista-M/Ma l’hai visto quello?": [
+   [
+    "dintorni-1",
+    3.03,
+    1.005
+   ]
+  ],
+  "pista-M/Che neve oggi!": [
+   [
+    "dintorni-1",
+    4.135,
+    0.795
+   ]
+  ],
+  "pista-M/Aspettiamo gli altri": [
+   [
+    "dintorni-1",
+    5.03,
+    1.215
+   ]
+  ],
+  "pista-M/Dov’è la Manuela?": [
+   [
+    "dintorni-1",
+    6.345,
+    1.085
+   ]
+  ],
+  "pista-M/Io da qui non scendo più": [
+   [
+    "dintorni-1",
+    7.53,
+    1.205
+   ]
+  ],
+  "pista-M/Foto! Foto!": [
+   [
+    "dintorni-1",
+    8.835,
+    0.925
+   ]
+  ],
+  "pista-M/Resto qui, grazie": [
+   [
+    "dintorni-1",
+    9.86,
+    0.915
+   ]
+  ],
+  "pista-M/Chi ha messo la neve per terra?": [
+   [
+    "dintorni-1",
+    10.875,
+    1.325
+   ]
+  ],
+  "pista-M/Cinque minuti e riparto": [
+   [
+    "dintorni-1",
+    12.3,
+    1.195
+   ]
+  ],
+  "pista-M/Non ridete!": [
+   [
+    "dintorni-1",
+    13.595,
+    0.695
+   ]
+  ],
+  "pista-F/Ancora una e poi rifugio!": [
+   [
+    "dintorni-2",
+    0.0,
+    1.855
+   ]
+  ],
+  "pista-F/Ho le gambe di legno…": [
+   [
+    "dintorni-2",
+    1.955,
+    1.335
+   ]
+  ],
+  "pista-F/Ma l’hai visto quello?": [
+   [
+    "dintorni-2",
+    3.39,
+    1.355
+   ]
+  ],
+  "pista-F/Che neve oggi!": [
+   [
+    "dintorni-2",
+    4.845,
+    0.905
+   ]
+  ],
+  "pista-F/Aspettiamo gli altri": [
+   [
+    "dintorni-2",
+    5.85,
+    1.295
+   ]
+  ],
+  "pista-F/Dov’è la Manuela?": [
+   [
+    "dintorni-2",
+    7.245,
+    1.145
+   ]
+  ],
+  "pista-F/Io da qui non scendo più": [
+   [
+    "dintorni-2",
+    8.49,
+    1.395
+   ]
+  ],
+  "pista-F/Foto! Foto!": [
+   [
+    "dintorni-2",
+    9.985,
+    1.165
+   ]
+  ],
+  "pista-F/Resto qui, grazie": [
+   [
+    "dintorni-2",
+    11.25,
+    1.285
+   ]
+  ],
+  "pista-F/Chi ha messo la neve per terra?": [
+   [
+    "dintorni-2",
+    12.635,
+    1.715
+   ]
+  ],
+  "pista-F/Cinque minuti e riparto": [
+   [
+    "dintorni-2",
+    14.45,
+    1.415
+   ]
+  ],
+  "pista-F/Non ridete!": [
+   [
+    "dintorni-2",
+    15.965,
+    1.285
+   ]
+  ],
+  "istruttore/Pizza! Pizza!": [
+   [
+    "dintorni-3",
+    0.0,
+    1.005
+   ]
+  ],
+  "istruttore/Tutti dietro di me!": [
+   [
+    "dintorni-3",
+    1.105,
+    0.955
+   ]
+  ],
+  "istruttore/Spazzaneve, bravi!": [
+   [
+    "dintorni-3",
+    2.16,
+    1.205
+   ]
+  ],
+  "istruttore/Curvaaa… così!": [
+   [
+    "dintorni-3",
+    3.465,
+    0.975
+   ]
+  ],
+  "allievo/0": [
+   [
+    "dintorni-3",
+    4.54,
+    0.74571
+   ],
+   [
+    "dintorni-3",
+    5.38571,
+    0.73708
+   ]
+  ],
+  "allievo/1": [
+   [
+    "dintorni-3",
+    6.22279,
+    1.1595
+   ],
+   [
+    "dintorni-3",
+    7.48229,
+    1.35779
+   ]
+  ],
+  "allievo/2": [
+   [
+    "dintorni-3",
+    8.94008,
+    0.71121
+   ],
+   [
+    "dintorni-3",
+    9.75129,
+    0.91812
+   ]
+  ],
+  "allievo/3": [
+   [
+    "dintorni-3",
+    10.76942,
+    1.08192
+   ],
+   [
+    "dintorni-3",
+    11.95133,
+    1.11642
+   ]
   ]
  },
  "coppie": {

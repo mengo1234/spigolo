@@ -61,3 +61,12 @@ Superate build, prove voci e cache offline. Pagina di ascolto senza rete control
 ## Bocca e voce al banco
 
 A mani-bar: dopo il passaggio su main ho collegato `Locanda.dici` e `Oste.parla` alla stessa battuta di `src/voce.js`. In `src/oste.js` restano il sorriso, i gesti, il servizio e il movimento stimato quando non si usa la traccia. Durante il caricamento il personaggio aspetta, nelle pause chiude la bocca e si ferma se la battuta viene interrotta. `prove/voci.mjs` usa le due classi reali e un segnale a tratti silenzioso. Da vedere da vicino nei cinque rifugi e sul Pixel quanto il ritardo degli altoparlanti cambia l'impressione di sincronia.
+
+## Sfide, pattuglie, bordo pista e scuola
+
+A in-giro: `sfide.js` e `sfide-gente.js` restano intatti. `src/voce.js` riconosce le parole di C.detto durante la sfida e ne usa l'orologio. I sei rivali hanno ciascuno un timbro. Per i passanti che accettano c'è una doppia lettura, scelta secondo chi è in scena. Aggiunti i detti al censimento.
+A persone: in `src/gente-pista.js` la creazione del fumetto invia il fatto fumetto. Alla scadenza il tempo poteva diventare negativo e bloccare i successivi. In `src/corpi-pista.js` le labbra leggono l'audio, con il gesto precedente in assenza della traccia. Nessuna modifica alle collisioni, alla scuola o alle regole sui bersagli.
+
+`src/voci-vicine.js` usa il punto in cui si trova la persona, sceglie una risposta fra gli allievi vicini all'istruttore e lascia spazio agli ordini durante la caccia. Gli ordini duplicati da altri eventi restano esclusi. Prese rifatte per sillabe tronche, interiezioni e parole straniere. Il totale sale a 879 tagli. I timbri dei bambini sono preset rielaborati e l'età di alcuni adulti si distingue ancora poco. Sul Pixel provare la prima richiesta del file vicino alla scuola e la posizione delle voci in cuffia.
+
+Passano build, voci, cache offline e pagina di ascolto senza rete a 412 × 915. Su 5865f7f avventura esce con codice 0 ma indica zero tempo in aria sui cinque trampolini, da ricontrollare con la grafica accelerata. Manca ancora la verifica della versione da pubblicare.

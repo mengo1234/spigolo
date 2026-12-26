@@ -45,11 +45,11 @@ ospite	festa	male3	fumetto	Tutto bene… ultimo giro!	festa.js:21
 ospite	festa	ciao	fumetto	Vieni, brinda con noi! / Hoila! / Servus!	festa.js:21
 ospite	festa	paura	fumetto	Aiuto! / Giù! / Scappa!	festa.js:21
 maestro	paura	finale	parlato	Lupi…	finale.js:83
-sciatore	seccato	PROTESTE	parlato	Ehi! Ma guarda dove vai! / Sei matto?! Vai piano! / Ero davanti io: la precedenza è mia! / Ma dai, il mio ginocchio! / La pista è larga, eh! / Al rifugio offri tu, capito?	gente-pista.js:10
-allievo	seccato	PROTESTE_BIMBI	parlato	Maestrooo! / Uffa, mi ero quasi alzato! / Lo dico alla mamma!	gente-pista.js:11
-sciatore	allegro	BATTUTE	fumetto	Ancora una e poi rifugio! / Ho le gambe di legno… / Ma l’hai visto quello? / Che neve oggi! / Aspettiamo gli altri / Dov’è la Manuela? / Io da qui non scendo più / Foto! Foto!	gente-pista.js:12
-sciatore	allegro	BATTUTE_SEDUTO	fumetto	Resto qui, grazie / Chi ha messo la neve per terra? / Cinque minuti e riparto / Non ridete!	gente-pista.js:13
-maestro scuola	allegro	SCUOLA	fumetto	Pizza! Pizza! / Tutti dietro di me! / Spazzaneve, bravi! / Curvaaa… così!	gente-pista.js:14
+sciatore	seccato	PROTESTE	parlato	Ehi! Ma guarda dove vai! / Sei matto?! Vai piano! / Ero davanti io: la precedenza è mia! / Ma dai, il mio ginocchio! / La pista è larga, eh! / Al rifugio offri tu, capito?	gente-pista.js:11
+allievo	seccato	PROTESTE_BIMBI	parlato	Maestrooo! / Uffa, mi ero quasi alzato! / Lo dico alla mamma!	gente-pista.js:12
+sciatore	allegro	BATTUTE	fumetto	Ancora una e poi rifugio! / Ho le gambe di legno… / Ma l’hai visto quello? / Che neve oggi! / Aspettiamo gli altri / Dov’è la Manuela? / Io da qui non scendo più / Foto! Foto!	gente-pista.js:13
+sciatore	allegro	BATTUTE_SEDUTO	fumetto	Resto qui, grazie / Chi ha messo la neve per terra? / Cinque minuti e riparto / Non ridete!	gente-pista.js:14
+maestro scuola	allegro	SCUOLA	fumetto	Pizza! Pizza! / Tutti dietro di me! / Spazzaneve, bravi! / Curvaaa… così!	gente-pista.js:15
 maestro	guida	giochi	parlato	Lo yeti! Scappa!	giochi.js:50
 maestro	guida	giochi	parlato	Mmmmh!	giochi.js:57
 maestro	guida	giochi	parlato	Seminato!	giochi.js:59
@@ -269,6 +269,48 @@ maestro	guida	grado	parlato	Nuovo grado: Parallelo	progressi.js:1
 maestro	guida	grado	parlato	Nuovo grado: Conduzione	progressi.js:1
 maestro	guida	grado	parlato	Nuovo grado: Spigolo vivo	progressi.js:1
 maestro	guida	grado	parlato	Nuovo grado: Maestro di Racines	progressi.js:1
+Ilse	invito	sfida	parlato	Fino in fondo! Ci stai? / Quegli sci corrono o li porti a spasso?	sfide-gente.js:6
+Ilse	rivincita	sfida	parlato	Tu! Mi devi una rivincita! / Ho cambiato la sciolina. Preparati.	sfide-gente.js:6
+Ilse	sfotto	sfida	parlato	Ancora tu? Porta le monete! / Ti lascio tre metri. Anzi, no.	sfide-gente.js:6
+Ilse	vince	sfida	parlato	Ti ho sentito russare, là dietro! / Prima! Come sempre!	sfide-gente.js:6
+Ilse	perde	sfida	parlato	Impossibile! Era il vento! / Domani mi alleno. Anzi, stasera.	sfide-gente.js:6
+Ilse	ignorato	sfida	parlato	Paura, eh?	sfide-gente.js:6
+Tobia	invito	sfida	parlato	Chi salta più lungo? / Io volo. Tu?	sfide-gente.js:9
+Tobia	rivincita	sfida	parlato	Rifacciamo! Ho le ali nuove! / Stavolta non atterro proprio.	sfide-gente.js:9
+Tobia	sfotto	sfida	parlato	Il canguro ero io, ricordi? / Vuoi un trampolino da bambini?	sfide-gente.js:9
+Tobia	vince	sfida	parlato	Ho visto il mare, da lassù! / Pista libera, si atterra!	sfide-gente.js:9
+Tobia	perde	sfida	parlato	Ma tu hai le molle! / Ho sbattuto contro una nuvola.	sfide-gente.js:9
+Tobia	ignorato	sfida	parlato	Peccato. Volo da solo!	sfide-gente.js:9
+Herta	invito	sfida	parlato	Seguimi, se le ginocchia reggono. / Ho settantadue anni. Stammi dietro.	sfide-gente.js:12
+Herta	rivincita	sfida	parlato	Ti è riuscita una volta. Vediamo. / Ora la riga la faccio stretta.	sfide-gente.js:12
+Herta	sfotto	sfida	parlato	Le curve, caro. Le curve. / Più morbido, stavolta.	sfide-gente.js:12
+Herta	vince	sfida	parlato	Troppi telefoni, poche curve. / Io scio dal cinquantanove.	sfide-gente.js:12
+Herta	perde	sfida	parlato	Bella riga. Quasi come la mia. / Complimenti. Non dirlo in giro.	sfide-gente.js:12
+Herta	ignorato	sfida	parlato	Buona passeggiata, allora.	sfide-gente.js:12
+Bruno	invito	sfida	parlato	Spalla a spalla! Chi resta in piedi? / Hai mangiato? Io sì.	sfide-gente.js:15
+Bruno	rivincita	sfida	parlato	Ho fatto colazione due volte. Vieni! / Il livido è guarito. Ancora!	sfide-gente.js:15
+Bruno	sfotto	sfida	parlato	Porta il materasso, stavolta! / Ti cerco nella neve, dopo.	sfide-gente.js:15
+Bruno	vince	sfida	parlato	Buona la neve, eh? / Sono un armadio. Un armadio veloce.	sfide-gente.js:15
+Bruno	perde	sfida	parlato	Oplà! Che spalla! / Chi ha spostato la montagna?	sfide-gente.js:15
+Bruno	ignorato	sfida	parlato	Va bene, vado a mangiare.	sfide-gente.js:15
+Mirta	invito	sfida	parlato	Hai freddo? Adesso sì! Neve! / Tre palle a testa. Io ho già le mie.	sfide-gente.js:18
+Mirta	rivincita	sfida	parlato	Ne ho una con il tuo nome! / Mi sono allenata sui pupazzi.	sfide-gente.js:18
+Mirta	sfotto	sfida	parlato	Ti cola ancora la neve dal collo? / Bersaglio! Ciao!	sfide-gente.js:18
+Mirta	vince	sfida	parlato	Tre su tre! Sembri un pandoro! / Ti sta bene il bianco!	sfide-gente.js:18
+Mirta	perde	sfida	parlato	Ho la neve anche nelle tasche! / Pfff! Basta, basta!	sfide-gente.js:18
+Mirta	ignorato	sfida	parlato	Allora te la tiro dopo!	sfide-gente.js:18
+Il Bianco	invito	sfida	parlato	Li hai battuti tutti. Tocca a me. / La montagna mi ha parlato di te.	sfide-gente.js:21
+Il Bianco	rivincita	sfida	parlato	Ancora. Come la neve. / Torno sempre. Come l’inverno.	sfide-gente.js:21
+Il Bianco	sfotto	sfida	parlato	Non era il momento. Forse ora. / Ascolta la neve, stavolta.	sfide-gente.js:21
+Il Bianco	vince	sfida	parlato	Silenzio. Era solo vento. / La neve lo sapeva già.	sfide-gente.js:21
+Il Bianco	perde	sfida	parlato	Allora esisti davvero. / Bene. Ora conosci la strada.	sfide-gente.js:21
+Il Bianco	ignorato	sfida	parlato	Aspetterò.	sfide-gente.js:21
+sfidante	invito	sfida	parlato	Con me? Volentieri! / Ci sto! Via!	sfide-gente.js:24
+sfidante	rivincita	sfida	parlato	Ancora tu! Stavolta vinco!	sfide-gente.js:24
+sfidante	sfotto	sfida	parlato	Di nuovo? Va bene!	sfide-gente.js:24
+sfidante	vince	sfida	parlato	Non male, per un turista! / Offri tu il tè!	sfide-gente.js:24
+sfidante	perde	sfida	parlato	Che gambe! Chapeau. / Mi arrendo!	sfide-gente.js:24
+sfidante	ignorato	sfida	parlato	Sarà per un’altra volta.	sfide-gente.js:24
 maestro	preoccupato	sopravvivi	parlato	Lo zaino è vuoto	sopravvivi.js:40
 maestro	preoccupato	sopravvivi	parlato	Sei stanco. Una mano alla schiena: mangia qualcosa / Sei stanco. Segui la freccia: c’è un rifugio	sopravvivi.js:98
 maestro	preoccupato	sopravvivi	parlato	Ultime forze: mangia dallo zaino! / Ultime forze: {…}	sopravvivi.js:99
@@ -1028,5 +1070,137 @@ maestro	guida	Adesso conduciamo. Bacino dentro, spalle fuori, e la gamba interna
 maestro	guida	Curve corte e continue. Le gambe lavorano, il busto resta calmo.	registrato	Curve corte e continue. Le gambe lavorano, il busto resta calmo.	prove/testi-voce.json
 maestro	guida	Ora le porte. Guarda sempre quella dopo.	registrato	Ora le porte. Guarda sempre quella dopo.	prove/testi-voce.json
 maestro	guida	Pista tua. Scia come sai, io guardo tutto e ti correggo.	registrato	Pista tua. Scia come sai, io guardo tutto e ti correggo.	prove/testi-voce.json
-maestro	guida	voci-eventi	parlato	Lei viene con noi	voci-eventi.js:15
-maestro	guida	voci-eventi	parlato	Prost! Offre la casa	voci-eventi.js:17
+ilse	sfida	Fino in fondo! Ci stai?	registrato	Fino in fondo! Ci stai?	prove/testi-voce.json
+ilse	sfida	Quegli sci corrono o li porti a spasso?	registrato	Quegli sci corrono o li porti a spasso?	prove/testi-voce.json
+ilse	deciso	Tu! Mi devi una rivincita!	registrato	Tu! Mi devi una rivincita!	prove/testi-voce.json
+ilse	deciso	Ho cambiato la sciolina. Preparati.	registrato	Ho preparato gli sci. Oggi ti batto!	prove/testi-voce.json
+ilse	ironico	Ancora tu? Porta le monete!	registrato	Ancora tu? Porta le monete!	prove/testi-voce.json
+ilse	ironico	Ti lascio tre metri. Anzi, no.	registrato	Ti lascio tre metri. Anzi, no.	prove/testi-voce.json
+ilse	esulta	Ti ho sentito russare, là dietro!	registrato	Ti ho sentito russare, là dietro!	prove/testi-voce.json
+ilse	esulta	Prima! Come sempre!	registrato	Prima! Come sempre!	prove/testi-voce.json
+ilse	incredulo	Impossibile! Era il vento!	registrato	Impossibile! Era il vento!	prove/testi-voce.json
+ilse	incredulo	Domani mi alleno. Anzi, stasera.	registrato	Domani mi alleno. Anzi, stasera.	prove/testi-voce.json
+ilse	seccato	Paura, eh?	registrato	Cos’è, hai paura?	prove/testi-voce.json
+tobia	sfida	Chi salta più lungo?	registrato	Chi salta più lungo?	prove/testi-voce.json
+tobia	sfida	Io volo. Tu?	registrato	Io volo. Tu?	prove/testi-voce.json
+tobia	deciso	Rifacciamo! Ho le ali nuove!	registrato	Rifacciamo! Ho le ali nuove!	prove/testi-voce.json
+tobia	deciso	Stavolta non atterro proprio.	registrato	Stavolta non atterro proprio.	prove/testi-voce.json
+tobia	ironico	Il canguro ero io, ricordi?	registrato	Ricordi chi era il canguro?	prove/testi-voce.json
+tobia	ironico	Vuoi un trampolino da bambini?	registrato	Vuoi un trampolino da bambini?	prove/testi-voce.json
+tobia	esulta	Ho visto il mare, da lassù!	registrato	Ho visto il mare, da lassù!	prove/testi-voce.json
+tobia	esulta	Pista libera, si atterra!	registrato	Pista libera, si atterra!	prove/testi-voce.json
+tobia	incredulo	Ma tu hai le molle!	registrato	Ma tu hai le molle!	prove/testi-voce.json
+tobia	incredulo	Ho sbattuto contro una nuvola.	registrato	Ho sbattuto contro una nuvola.	prove/testi-voce.json
+tobia	seccato	Peccato. Volo da solo!	registrato	Peccato. Volo da solo!	prove/testi-voce.json
+herta	sfida	Seguimi, se le ginocchia reggono.	registrato	Stammi dietro, se le ginocchia reggono.	prove/testi-voce.json
+herta	sfida	Ho settantadue anni. Stammi dietro.	registrato	Ho settantadue anni. Stammi dietro.	prove/testi-voce.json
+herta	deciso	Ti è riuscita una volta. Vediamo.	registrato	Ti è riuscita una volta. Vediamo.	prove/testi-voce.json
+herta	deciso	Ora la riga la faccio stretta.	registrato	Ora la riga la faccio stretta.	prove/testi-voce.json
+herta	ironico	Le curve, caro. Le curve.	registrato	Le curve, caro. Le curve.	prove/testi-voce.json
+herta	ironico	Più morbido, stavolta.	registrato	Più morbido, stavolta.	prove/testi-voce.json
+herta	esulta	Troppi telefoni, poche curve.	registrato	Troppi telefoni, poche curve.	prove/testi-voce.json
+herta	esulta	Io scio dal cinquantanove.	registrato	Nel cinquantanove ero già in pista!	prove/testi-voce.json
+herta	incredulo	Bella riga. Quasi come la mia.	registrato	Bella riga. Quasi come la mia.	prove/testi-voce.json
+herta	incredulo	Complimenti. Non dirlo in giro.	registrato	Complimenti. Non dirlo in giro.	prove/testi-voce.json
+herta	seccato	Buona passeggiata, allora.	registrato	Buona passeggiata, allora.	prove/testi-voce.json
+bruno	sfida	Spalla a spalla! Chi resta in piedi?	registrato	Spalla a spalla! Chi resta in piedi?	prove/testi-voce.json
+bruno	sfida	Hai mangiato? Io sì.	registrato	Hai mangiato? Io sì.	prove/testi-voce.json
+bruno	deciso	Ho fatto colazione due volte. Vieni!	registrato	Ho fatto colazione due volte. Vieni!	prove/testi-voce.json
+bruno	deciso	Il livido è guarito. Ancora!	registrato	Il livido è guarito. Ancora!	prove/testi-voce.json
+bruno	ironico	Porta il materasso, stavolta!	registrato	Porta il materasso, stavolta!	prove/testi-voce.json
+bruno	ironico	Ti cerco nella neve, dopo.	registrato	Ti cerco nella neve, dopo.	prove/testi-voce.json
+bruno	esulta	Buona la neve, eh?	registrato	Buona la neve, eh?	prove/testi-voce.json
+bruno	esulta	Sono un armadio. Un armadio veloce.	registrato	Sono un armadio. Un armadio veloce.	prove/testi-voce.json
+bruno	incredulo	Oplà! Che spalla!	registrato	Oplà! Che spalla!	prove/testi-voce.json
+bruno	incredulo	Chi ha spostato la montagna?	registrato	Chi ha spostato la montagna?	prove/testi-voce.json
+bruno	seccato	Va bene, vado a mangiare.	registrato	Va bene, vado a mangiare.	prove/testi-voce.json
+mirta	sfida	Hai freddo? Adesso sì! Neve!	registrato	Hai freddo? Adesso sì! Neve!	prove/testi-voce.json
+mirta	sfida	Tre palle a testa. Io ho già le mie.	registrato	Tre palle a testa. Io ho già le mie.	prove/testi-voce.json
+mirta	deciso	Ne ho una con il tuo nome!	registrato	Ne ho una con il tuo nome!	prove/testi-voce.json
+mirta	deciso	Mi sono allenata sui pupazzi.	registrato	Mi sono allenata sui pupazzi.	prove/testi-voce.json
+mirta	ironico	Ti cola ancora la neve dal collo?	registrato	Ti cola ancora la neve dal collo?	prove/testi-voce.json
+mirta	ironico	Bersaglio! Ciao!	registrato	Bersaglio! Ciao!	prove/testi-voce.json
+mirta	esulta	Tre su tre! Sembri un pandoro!	registrato	Tre su tre! Sembri un pandoro!	prove/testi-voce.json
+mirta	esulta	Ti sta bene il bianco!	registrato	Ti sta bene il bianco!	prove/testi-voce.json
+mirta	incredulo	Ho la neve anche nelle tasche!	registrato	Ho la neve anche nelle tasche!	prove/testi-voce.json
+mirta	incredulo	Pfff! Basta, basta!	registrato	Ah, basta! Basta!	prove/testi-voce.json
+mirta	seccato	Allora te la tiro dopo!	registrato	Allora te la tiro dopo!	prove/testi-voce.json
+zeno	sfida	Li hai battuti tutti. Tocca a me.	registrato	Li hai battuti tutti. Tocca a me.	prove/testi-voce.json
+zeno	sfida	La montagna mi ha parlato di te.	registrato	La montagna mi ha parlato di te.	prove/testi-voce.json
+zeno	deciso	Ancora. Come la neve.	registrato	Ancora. Come la neve.	prove/testi-voce.json
+zeno	deciso	Torno sempre. Come l’inverno.	registrato	Torno sempre. Come l’inverno.	prove/testi-voce.json
+zeno	ironico	Non era il momento. Forse ora.	registrato	Non era il momento. Forse ora.	prove/testi-voce.json
+zeno	ironico	Ascolta la neve, stavolta.	registrato	Ascolta la neve, stavolta.	prove/testi-voce.json
+zeno	esulta	Silenzio. Era solo vento.	registrato	Silenzio. Era solo vento.	prove/testi-voce.json
+zeno	esulta	La neve lo sapeva già.	registrato	La neve lo sapeva già.	prove/testi-voce.json
+zeno	incredulo	Allora esisti davvero.	registrato	Allora esisti davvero.	prove/testi-voce.json
+zeno	incredulo	Bene. Ora conosci la strada.	registrato	Bene. Ora conosci la strada.	prove/testi-voce.json
+zeno	seccato	Aspetterò.	registrato	Aspetterò.	prove/testi-voce.json
+sfidante	sfida	sfida-M/Con me? Volentieri!	registrato	Con me? Volentieri!	prove/testi-voce.json
+sfidante	sfida	sfida-M/Ci sto! Via!	registrato	Ci sto! Via!	prove/testi-voce.json
+sfidante	deciso	sfida-M/Ancora tu! Stavolta vinco!	registrato	Ancora tu! Stavolta vinco!	prove/testi-voce.json
+sfidante	ironico	sfida-M/Di nuovo? Va bene!	registrato	Di nuovo? Va bene!	prove/testi-voce.json
+sfidante	esulta	sfida-M/Non male, per un turista!	registrato	Non male, per un turista!	prove/testi-voce.json
+sfidante	esulta	sfida-M/Offri tu il tè!	registrato	Offri tu il tè!	prove/testi-voce.json
+sfidante	incredulo	sfida-M/Che gambe! Chapeau.	registrato	Che gambe! Tanto di cappello!	prove/testi-voce.json
+sfidante	incredulo	sfida-M/Mi arrendo!	registrato	Va bene, mi arrendo!	prove/testi-voce.json
+sfidante	seccato	sfida-M/Sarà per un’altra volta.	registrato	Sarà per un’altra volta.	prove/testi-voce.json
+sfidante	sfida	sfida-F/Con me? Volentieri!	registrato	Con me? Volentieri!	prove/testi-voce.json
+sfidante	sfida	sfida-F/Ci sto! Via!	registrato	Ci sto! Via!	prove/testi-voce.json
+sfidante	deciso	sfida-F/Ancora tu! Stavolta vinco!	registrato	Ancora tu! Stavolta vinco!	prove/testi-voce.json
+sfidante	ironico	sfida-F/Di nuovo? Va bene!	registrato	Di nuovo? Va bene!	prove/testi-voce.json
+sfidante	esulta	sfida-F/Non male, per un turista!	registrato	Non male, per un turista!	prove/testi-voce.json
+sfidante	esulta	sfida-F/Offri tu il tè!	registrato	Offri tu il tè!	prove/testi-voce.json
+sfidante	incredulo	sfida-F/Che gambe! Chapeau.	registrato	Che gambe! Tanto di cappello!	prove/testi-voce.json
+sfidante	incredulo	sfida-F/Mi arrendo!	registrato	Va bene, mi arrendo!	prove/testi-voce.json
+sfidante	seccato	sfida-F/Sarà per un’altra volta.	registrato	Sarà per un’altra volta.	prove/testi-voce.json
+agente	ordine	agente/Alt! Carabinieri!	registrato	Alt! Carabinieri!	prove/testi-voce.json
+agente	ordine	agente/Fermo lì!	registrato	Fermo lì!	prove/testi-voce.json
+agente	ordine	agente/Alt! Si fermi!	registrato	Alt! Si fermi!	prove/testi-voce.json
+agente	ordine	agente/Fermo o sparo!	registrato	Fermo! O sparo!	prove/testi-voce.json
+agente	ordine	agente/Eccolo!	registrato	Eccolo!	prove/testi-voce.json
+agente	ordine	agente/Dov’è finito?	registrato	Dov’è finito?	prove/testi-voce.json
+agente	ordine	agente/L’ho perso!	registrato	L’ho perso!	prove/testi-voce.json
+agente	ordine	agente/Cercate nel bosco!	registrato	Controllate il bosco!	prove/testi-voce.json
+agente	ordine	agente/Preso!	registrato	Preso!	prove/testi-voce.json
+agente	ordine	agente/Dai che è mio!	registrato	Dai che è mio!	prove/testi-voce.json
+agente	ordine	agente/Si fermi!	registrato	Si fermi subito!	prove/testi-voce.json
+agente	ordine	agente/Non ce la faccio…	registrato	Non ce la faccio…	prove/testi-voce.json
+agente	ordine	agente/Vai tu!	registrato	Vai tu!	prove/testi-voce.json
+agente	ordine	agente/Rinforzi!	registrato	Rinforzi!	prove/testi-voce.json
+agente	ordine	agente/Bravo, mani in alto!	registrato	Bravo. Adesso mani in alto!	prove/testi-voce.json
+agente	ordine	agente/Preso! Mani in alto!	registrato	Preso! Mani in alto!	prove/testi-voce.json
+pista-M	allegro	pista-M/Ancora una e poi rifugio!	registrato	Un’altra e poi andiamo al rifugio.	prove/testi-voce.json
+pista-F	allegro	pista-F/Ancora una e poi rifugio!	registrato	Ancora una e poi rifugio!	prove/testi-voce.json
+pista-M	allegro	pista-M/Ho le gambe di legno…	registrato	Ho le gambe di legno…	prove/testi-voce.json
+pista-F	allegro	pista-F/Ho le gambe di legno…	registrato	Ho le gambe di legno…	prove/testi-voce.json
+pista-M	allegro	pista-M/Ma l’hai visto quello?	registrato	Ma l’hai visto quello?	prove/testi-voce.json
+pista-F	allegro	pista-F/Ma l’hai visto quello?	registrato	Ma l’hai visto quello?	prove/testi-voce.json
+pista-M	allegro	pista-M/Che neve oggi!	registrato	Che neve oggi!	prove/testi-voce.json
+pista-F	allegro	pista-F/Che neve oggi!	registrato	Che neve oggi!	prove/testi-voce.json
+pista-M	allegro	pista-M/Aspettiamo gli altri	registrato	Aspettiamo gli altri	prove/testi-voce.json
+pista-F	allegro	pista-F/Aspettiamo gli altri	registrato	Aspettiamo gli altri	prove/testi-voce.json
+pista-M	allegro	pista-M/Dov’è la Manuela?	registrato	Ma dov’è la Manuela?	prove/testi-voce.json
+pista-F	allegro	pista-F/Dov’è la Manuela?	registrato	Ma dov’è la Manuela?	prove/testi-voce.json
+pista-M	allegro	pista-M/Io da qui non scendo più	registrato	Io da qui non scendo più	prove/testi-voce.json
+pista-F	allegro	pista-F/Io da qui non scendo più	registrato	Io da qui non scendo più	prove/testi-voce.json
+pista-M	allegro	pista-M/Foto! Foto!	registrato	Foto! Foto!	prove/testi-voce.json
+pista-F	allegro	pista-F/Foto! Foto!	registrato	Foto! Foto!	prove/testi-voce.json
+pista-M	allegro	pista-M/Resto qui, grazie	registrato	Resto qui, grazie	prove/testi-voce.json
+pista-F	allegro	pista-F/Resto qui, grazie	registrato	Resto qui, grazie	prove/testi-voce.json
+pista-M	allegro	pista-M/Chi ha messo la neve per terra?	registrato	Chi ha messo la neve per terra?	prove/testi-voce.json
+pista-F	allegro	pista-F/Chi ha messo la neve per terra?	registrato	Chi ha messo la neve per terra?	prove/testi-voce.json
+pista-M	allegro	pista-M/Cinque minuti e riparto	registrato	Cinque minuti e riparto	prove/testi-voce.json
+pista-F	allegro	pista-F/Cinque minuti e riparto	registrato	Cinque minuti e riparto	prove/testi-voce.json
+pista-M	allegro	pista-M/Non ridete!	registrato	Non ridete!	prove/testi-voce.json
+pista-F	allegro	pista-F/Non ridete!	registrato	Dai, non ridete!	prove/testi-voce.json
+istruttore	allegro	istruttore/Pizza! Pizza!	registrato	Pizza! Pizza!	prove/testi-voce.json
+istruttore	allegro	istruttore/Tutti dietro di me!	registrato	Tutti dietro di me!	prove/testi-voce.json
+istruttore	allegro	istruttore/Spazzaneve, bravi!	registrato	Spazzaneve, bravi!	prove/testi-voce.json
+istruttore	allegro	istruttore/Curvaaa… così!	registrato	Curva… così!	prove/testi-voce.json
+allievo	vivace	allievo/0	registrato	Maestro, guarda! / Aspettatemi!	prove/testi-voce.json
+allievo	vivace	allievo/1	registrato	Evviva! Ancora! / Io ci riesco da solo!	prove/testi-voce.json
+allievo	vivace	allievo/2	registrato	Io per prima! / Che bello, la neve!	prove/testi-voce.json
+allievo	vivace	allievo/3	registrato	Ho perso un guanto! / Ci fermiamo un attimo?	prove/testi-voce.json
+maestro	guida	voci-eventi	parlato	Lei viene con noi	voci-eventi.js:18
+maestro	guida	voci-eventi	parlato	Prost! Offre la casa	voci-eventi.js:20
