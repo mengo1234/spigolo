@@ -908,7 +908,7 @@ function salone(C, D) {
 function partenza(C, D) {
   // misure dal satellite: circa 85 m di fronte in tutto; a ovest (+x) l'ala col tetto a falde, il corpo vetrato a est
   const { d, z } = D, ala = 22, w = D.w - ala, x = D.x - ala / 2, davanti = z + d / 2, su = 2.6 // il piano vetrato sta al livello della neve dietro, dove si sale in cabinovia: un piano intero sopra la strada
-  const intonaco = T('intonaco', 0xe9e7e2), antracite = T('lucido', 0x2a2e33)
+  const intonaco = T('intonaco', 0xe9e7e2), antracite = T('lucido', 0x2a2e33), cielo = T('cielo', 0x6f93b3)
   const larice = [0xa9713f, 0x8f5f35, 0xba8550].map((c) => T('legno', c))
   // zoccolo: intonaco, portoni scuri, finestre a nastro e le bacheche delle piste
   negozio(C, { x, z, w, d, davanti, su }, scatola, intonaco, antracite); C.add([[scatola(w + 1.2, 0.45, d + 3.4, 0.08), x, 3.82 + su, z + 1.6]], intonaco)
