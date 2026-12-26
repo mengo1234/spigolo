@@ -46,6 +46,7 @@ input{width:100%;accent-color:#c6360b}
     <option value="terrazza">Terrazza</option>
     <option value="pista">Pista</option>
     <option value="dintorni">Dintorni</option>
+    <option value="neve26">Nuove voci in pista, festa e storia</option>
     <option value="banco">Al banco</option>
     <option value="passanti">Brindisi e proteste</option>
   </optgroup>
@@ -90,6 +91,12 @@ input{width:100%;accent-color:#c6360b}
 <output aria-live="polite"></output>
 </section>
 <p id="nota"></p>
+<section>
+<h2>Neve, azione e rifugio</h2>
+<select id="effetto" aria-label="Suono da provare"></select>
+<div class="azioni"><button id="senti" class="nuovo">Ascolta</button><button id="ferma">Ferma</button></div>
+<p id="infoFx" role="status"></p>
+</section>
 <small>Le nuove voci sono generate con Supertonic 3 di Supertone. I file sono locali. La sintesi del dispositivo serve per ascoltare la versione precedente del maestro.</small>
 </main>
 <script type="module">
@@ -114,8 +121,55 @@ function posiziona() {
 }
 el('#distanza').oninput=el('#lato').oninput=posiziona
 posiziona()
+import { EffettiNeve } from '../src/effetti-neve.js'
+import { incidi, titoli } from '../src/schlager.js'
+const esempi = {
+  'Stacco sulla battuta': f=>f.stacco({v:15}),
+  'Stacco in fresca': f=>f.stacco({v:15,fresca:1}),
+  'Atterraggio leggero': f=>f.atterra(.4,{vn:2,secco:.1}),
+  'Atterraggio pesante': f=>f.atterra(1.3,{vn:10,secco:1}),
+  'Tavola sul ghiaccio': f=>f.atterra(1,{vn:8,secco:1,neve:'ghiaccio'},true),
+  'Neve fresca profonda': f=>f.atterra(1,{vn:8,soffice:1,fondo:.6}),
+  'Caduta con dolore': f=>{f.caduta({v:14});f.dolore(.8)},
+  'Pugno': f=>f.pugno(1),
+  'Grido': f=>f.urlo(2,.25,.35),
+}
+const menu = el('#effetto')
+menu.replaceChildren(...[...Object.keys(esempi),...titoli].map(n=>new Option(n,n)))
+let bancoFx, disco, busFx
+el('#ferma').onclick = stop
+el('#senti').onclick = async()=>{
+  stop()
+  const giro = sequenza, n = menu.value
+  const c = suono.c ??= new AudioContext()
+  await c.resume()
+  if(giro!==sequenza)return
+  el('#infoFx').textContent='Preparazione…'
+  if (esempi[n]) {
+    bancoFx ??= new EffettiNeve({c},'../voci/')
+    await bancoFx.pronti
+    if(giro!==sequenza)return
+    if(!bancoFx.buffer || !bancoFx.salto){el('#infoFx').textContent='Audio non disponibile';return}
+    busFx=c.createGain()
+    busFx.connect(c.destination)
+    bancoFx.s.g=busFx
+    esempi[n](Object.create(bancoFx))
+  } else {
+    const b = await incidi(titoli.indexOf(n))
+    if(giro!==sequenza)return
+    disco = c.createBufferSource()
+    disco.buffer=b
+    disco.connect(c.destination)
+    disco.start()
+  }
+  el('#infoFx').textContent=n
+}
+
 const stato = t => { el('output').textContent=t }
 function stop() {
+  disco?.stop(); disco=null
+  busFx?.disconnect(); busFx=null
+  el('#infoFx').textContent=''
   sequenza++
   traccia?.ferma(); traccia=null
   window.speechSynthesis?.cancel()
@@ -171,7 +225,7 @@ function cambia(z) {
   for (const n of document.querySelectorAll('nav button')) n.setAttribute('aria-pressed',String(n.dataset.z===z))
   const dialogo=!!dati.scene[z]
   mostraCast(z)
-  const categorie={incarichi:'Richieste e chiamate in pista',imprevisti:'Inseguimento e soccorso',piste:'Presentazione della pista',pericolo:'Allarmi e cadute',evoluzioni:'Salti con gli sci e la tavola',sentieri:'Vie segrete, gradi e record',oggetti:'Attrezzatura e oggetti',misure:'Angolo, velocità e cadute',incontri:'Incontri in pista',giudizio:'A fine lezione',lode:'Quando la curva riesce',podio:'Speaker e traguardo',dintorni:'Voci di passaggio',rivali:'Rivali e sfidanti',maestro:'Correzioni e incoraggiamenti',avvisi:'Partenza, ripresa e fatica',distanza:'Ultime forze',toni:'Toni “Lamina”',banco:'Al banco',storia:'Missioni',premi:'Lo speaker a fine missione',pattuglia:'Pattuglia',passanti:'Proteste e brindisi',scuola:'Primi passi, fotocamera e lezioni'}
+  const categorie={neve26:'Voci del mondo',incarichi:'Richieste e chiamate in pista',imprevisti:'Inseguimento e soccorso',piste:'Presentazione della pista',pericolo:'Allarmi e cadute',evoluzioni:'Salti con gli sci e la tavola',sentieri:'Vie segrete, gradi e record',oggetti:'Attrezzatura e oggetti',misure:'Angolo, velocità e cadute',incontri:'Incontri in pista',giudizio:'A fine lezione',lode:'Quando la curva riesce',podio:'Speaker e traguardo',dintorni:'Voci di passaggio',rivali:'Rivali e sfidanti',maestro:'Correzioni e incoraggiamenti',avvisi:'Partenza, ripresa e fatica',distanza:'Ultime forze',toni:'Toni “Lamina”',banco:'Al banco',storia:'Missioni',premi:'Lo speaker a fine missione',pattuglia:'Pattuglia',passanti:'Proteste e brindisi',scuola:'Primi passi, fotocamera e lezioni'}
   el('#titolo').textContent=categorie[z]??'Conversazioni'
   const categoria=nome=>nome.startsWith('maestro-')||nome.startsWith('ritmo-')||nome.startsWith('aiuto-')?'maestro':nome.split('-')[0]
   const l=dialogo ? dialoghi().map(([r],i)=>(i+1)+' · '+r.testo)

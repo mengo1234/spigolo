@@ -26,7 +26,7 @@ try {
     /** Scatta dopo che i vestiti e gli sci sono pronti (guardia.js ne prepara uno per quadro). */
     const scatta = async (da, a, fov = 40) => { for (let k = 0; k < 90; k++) { sc.passo(0.001, { ...posa, piega: 45, base: 1 }); sc.tu.gruppo.visible = false; occhio(da, a, fov); disegna(1 / 60); if (k > 8 && sc.guardia.libera !== false) break; await respiro() } return sc.r.domElement.toDataURL('image/jpeg', 0.92) }
     const { Scena } = await import('/src/soccorsi-pista.js'); let Z = null, tolto = 0
-    const nuova = (male, cheS = 424) => { for (const q of T.lista.splice(0)) q.chiude(); T.squadra.libera(); T.squadra.stato = 'libera'; T.attesa = 1e9; for (const n of vivi()) if (Math.hypot(n.x - d.x, n.z - d.z) < 60 && !n.serve) G.spegni(n); const q = G.percorsi.indexOf(via), lat = via.w / 2 - 3, L = G.lista.filter((n) => n.ruolo === 'soccorsi' && !n.vivo && T.ha(n)); for (const [n, sn, l] of [[L[0], cheS, lat], [L[1], cheS - 5, lat - 0.5]]) if (!G.semina(n, d, d.rotta, false, { q, s: sn, lat: l, stretto: true })) return 'non semina'; Z = new Scena(T, L[0], { q, s: cheS, lat, male }); T.lista.push(Z); Z.visto = 0; Z.vede = true; G.fermati(L[1], L[1].x, L[1].z, L[1].yaw, 'in'); return Z.arriva(L[1]) }
+    const nuova = (male, cheS = 424, tavola = false) => { for (const q of T.lista.splice(0)) q.chiude(); T.squadra.libera(); T.squadra.stato = 'libera'; T.attesa = 1e9; for (const n of vivi()) if (Math.hypot(n.x - d.x, n.z - d.z) < 60 && !n.serve) G.spegni(n); const q = G.percorsi.indexOf(via), lat = via.w / 2 - 3, L = G.lista.filter((n) => n.ruolo === 'soccorsi' && !n.vivo && T.ha(n)); if (tavola) L[1] = G.lista.find((n) => n.tavola && !n.vivo && !n.bimbo && T.ha(n)); if (!L[1]) return 'nessuno in tavola'; for (const [n, sn, l] of [[L[0], cheS, lat], [L[1], cheS - 5, lat - 0.5]]) if (!G.semina(n, d, d.rotta, false, { q, s: sn, lat: l, stretto: true })) return 'non semina'; Z = new Scena(T, L[0], { q, s: cheS, lat, male }); T.lista.push(Z); Z.visto = 0; Z.vede = true; G.fermati(L[1], L[1].x, L[1].z, L[1].yaw, 'in'); return Z.arriva(L[1]) }
     const P = (giu, lato, su) => [...Z.a(giu, lato), su], vista = () => (Z.vede = true)
     window.__momenti = {
       pronti: () => { finche(() => T.pronti, 1); return !!T.pronti },
@@ -35,6 +35,11 @@ try {
       ginocchio: async () => { finche(() => Z.attori.some((A) => A.fa === 'ginocchio'), 12); avanti(1.5); return ['', await scatta(P(3.6, -3.4, 1.5), P(-0.6, 0, 0.55))] },
       daMonte: async () => ['', await scatta(P(-15, -2.5, 2), P(0, 0, 0.6), 32)],
       segnala: async () => { const A = Z.attori.find((A) => A.n === Z.aiuto); Z.fai(A, ['segnala', 5, { yaw: Math.atan2(-Z.tx, -Z.tz) }], ['ginocchio', 1e9, { yaw: Z.verso('aiuto') }]); avanti(1.6); return ['', await scatta(P(-9, -2.4, 1.7), P(0, 0, 0.8), 34)] },
+      asse: async () => { const r = nuova(false, 424, true); avanti(1); return [r, await scatta(P(0.4, -5.2, 1.7), P(-3.4, 0, 0.7))] },
+      asseCroce: async () => { finche(() => Z.attori.some((A) => A.fa === 'ginocchio'), 25); avanti(1.5); return [Z.attori.map((a) => a.fa).join(), await scatta(P(3.6, -3.4, 1.5), P(-1.2, 0, 0.6))] },
+      asseVia: async () => { avanti(4.5); Z.rialza(); finche(() => Z.attori.some((A) => A.n.tavola && A.fa === 'china'), 40); avanti(0.7); return [Z.attori.map((a) => a.fa).join(), await scatta(P(-0.2, -4.6, 1.6), P(-3.6, 0, 0.7))] },
+      giaQui: async () => { const r = nuova(true); T.squadra.giaQui(Z); avanti(2.5); return [r + ' ' + T.squadra.stato, await scatta(P(5.2, -5.4, 2.1), P(-0.6, -0.6, 0.6))] },
+      gelo: async () => { const V = []; for (const q of G.percorsi) for (let a = 20; a < q.lunga - 20; a += 25) for (const l of [-0.6, 0, 0.6]) { const [x, z, , , nx, nz] = q.qui(a, []); V.push(G.gelo(x + nx * l * q.w / 2, z + nz * l * q.w / 2)) } V.sort((a, b) => a - b); return [[0.1, 0.5, 0.8, 0.9, 0.97, 1].map((k) => V[Math.min(V.length - 1, V.length * k | 0)].toFixed(2)).join(' ') + ` · sopra .4: ${(100 * V.filter((x) => x > 0.4).length / V.length).toFixed(1)}%`, ''] },
       rialza: async () => { avanti(4.5); Z.rialza(); avanti(0.9); return [Z.attori.map((a) => a.fa).join(), await scatta(P(1.6, -4.2, 1.5), P(-0.4, 0, 0.7))] },
       inPiedi: async () => { avanti(1.5); return [Z.attori.map((a) => a.fa).join(), await scatta(P(1.6, -4.2, 1.5), P(-0.4, 0, 0.8))] },
       toboga: async () => { nuova(true); avanti(9); Z.telefona(Z.aiuto); avanti(1.5); const f = await scatta(P(2.6, -3.2, 1.4), P(-0.4, 0, 0.6)); await new Promise((r) => setTimeout(r, 1500)); return [T.squadra.stato, f] },
@@ -50,6 +55,6 @@ try {
     }; void tolto; void vista
   }, [E.LIVELLO, null, 0])
   for (let k = 0; k < 60 && !(await p.evaluate('__momenti.pronti()')); k++) await new Promise((r) => setTimeout(r, 1000))
-  const nomi = ['slaccia', 'cammina', 'ginocchio', 'daMonte', 'segnala', 'rialza', 'inPiedi', 'toboga', 'arriva', 'qui', 'carica', 'giu', 'ronda', 'bordo', 'insegue'].filter((q) => !E.SOLO || E.SOLO.split(',').includes(q))
+  const nomi = ['slaccia', 'cammina', 'ginocchio', 'daMonte', 'segnala', 'rialza', 'inPiedi', 'toboga', 'arriva', 'qui', 'carica', 'giu', 'ronda', 'bordo', 'insegue', 'asse', 'asseCroce', 'asseVia', 'giaQui', 'gelo'].filter((q) => !E.SOLO || E.SOLO.split(',').includes(q))
   for (const [i, che] of nomi.entries()) { const [detto, foto] = await p.evaluate((c) => window.__momenti[c](), che).catch((e) => ['ROTTO ' + e.message.slice(0, 300), '']); console.log(che, detto); if (foto) writeFileSync(`${dir}/${String(i).padStart(2, '0')}-${che}.jpg`, Buffer.from(foto.split(',')[1], 'base64')) }
 } finally { await b.close() }

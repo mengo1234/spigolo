@@ -129,7 +129,7 @@ try {
     })
     const ap = Object.assign(Object.create(Aperto.prototype), {
       M, q: vicino, selva: bosco, min: [M.x0, M.z0], max: [M.x0 + (M.w - 1) * M.passo, M.z0 + (M.h - 1) * M.passo],
-      piste: new Piste(M.piste), _p: {}, scena, impianti, funi: new Impianti(scena, () => 0),
+      piste: new Piste(M.piste), _p: {}, mossa: { quanto: () => 0 }, scena, impianti, funi: new Impianti(scena, () => 0),
       // Per lo studio le sole superfici di neve usano un materiale neutro, anche ai piedi delle stazioni.
       matAttorno: new T.MeshStandardMaterial({ color: 0xd9e4f0, vertexColors: true, transparent: true, roughness: .93 }),
     })

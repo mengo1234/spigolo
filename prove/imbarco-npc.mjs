@@ -53,7 +53,7 @@ for (const [nome, n, da, a] of [['Blosegg', 2, 3.4, L - 3.4], ['Malga Calice', 4
     const tempo = K.quando(s - da) - K.ogni
     fig.muovi(0, valle ? 0 : L, tempo + (valle ? -1e-6 : 1e-6), 0)
     assert.ok(fila.count > 0)
-    const indice = Array.from({ length: fila.count }, (_, k) => k).find(k => valle ? fig.mosse.getX(k) > .9999 : fig.mosse.getZ(k) < 1e-4)
+    const indice = Array.from({ length: fila.count }, (_, k) => k).find(k => valle ? fig.mosse.getX(k) > .9999 : fig.mosse.getZ(k) % 64 < 1e-4) // sopra i 64 c’è il numero della squadra
     assert.notEqual(indice, undefined)
     fila.getMatrixAt(indice, righe)
     vicino(righe.elements[12], 2.5)
