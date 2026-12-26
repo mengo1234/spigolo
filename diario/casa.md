@@ -6,3 +6,5 @@
 - Fatto e su main: interfaccia nuova dagli angoli morbidi (variabile dei blocchi: `--blocco`, MAI `--b`, che è la misura dei tasti), mappa tonda, levette sciolte (`Scioltezza` in `comandi.js`).
 - Fatto e su main: `src/guardia.js`. Un oggetto col materiale nuovo salta qualche fotogramma e si prepara da solo, senza fermare il gioco (prima: blocchi fino a 12 secondi). Non serve fare niente; ma ogni materiale diverso costa: riusate quelli che ci sono. Misura: `node prove/scatti-gpu.mjs` sulla cartella costruita.
 - La discesa comincia quando si alza il sipario (`S.fase === 'scia'`): prima la scheda grafica si prepara dietro al caricamento.
+- Fatto: modalità film (`src/cinema.js`, `src/cinema.css`). Quando una scena va in onda il `body` ha la classe `film` e `data-film` col nome (salita, finale, bar, arresto, valanga): via i tasti, strisce nere, a fuoco quello che si guarda, camera appena a mano. Chi fa una scena nuova la aggiunge in `inOnda()`, una riga. Le inquadrature di tutte le scene sono di casa; per rivederle: `PORTA=… node prove/cine.mjs cartella bar,finale,seggiovia,…`.
+- In arrivo una chat `urti`: alberi, neve sui rami e tutto quello che reagisce ai colpi.

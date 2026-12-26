@@ -36,7 +36,7 @@ export class Voce {
   sblocca() { if (!this.s) return; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; this.s.speak(u) }
   /** tono, ritmo, timbro (quale voce fra quelle del telefono) e lingua: così ogni personaggio ha la sua. */
   di(testo, { forza = true, ritmo = 1.02, tono = 1.08, timbro = null, lingua = 'it' } = {}) {
-    if (!this.accesa || !this.s) return Promise.resolve()
+    if (!testo || !this.accesa || !this.s) return Promise.resolve()
     if (forza) this.s.cancel()
     this.scegli()
     const modi = FRASI[testo], detto = modi ? modi[Math.random() * modi.length | 0] : testo

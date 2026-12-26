@@ -5,7 +5,7 @@ import './cinema.css'
 /** Che scena è in onda, o null. `giro`, `R` sono quelli di S; `vita` è quella di sopravvivi.js. */
 export function inOnda(S, vita) {
   const s = S?.giro?.salita; if (!S?.giro) return null
-  if (s) return s.attesa || (s.via && s.scende > (s.imp.tipo === 'cabinovia' ? 2.6 : 1.1)) ? null : 'salita' // scesi, lo schermo torna prima dei comandi
+  if (s) return (s.via && s.scende > (s.imp.tipo === 'cabinovia' ? 2.6 : 1.1)) ? null : 'salita' // scesi, lo schermo torna prima dei comandi
   if (vita?.finale?.attivo) return 'finale'
   const L = vita?.locanda; if (L?.attiva && (L.fase === 'serve' || L.fase === 'tavola')) return 'bar'
   const q = S.R?.extra; if (q?.azione?.carabinieri?.arresto) return 'arresto'
