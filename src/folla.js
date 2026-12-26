@@ -733,6 +733,8 @@ export function vestito(i) {
 const COLORI = new Map()
 const colore = (hex) => { let c = COLORI.get(hex); if (!c) COLORI.set(hex, (c = new THREE.Color(hex))); return c }
 const scuro = (hex, k) => { const chiave = hex + k; let c = COLORI.get(chiave); if (!c) COLORI.set(chiave, (c = new THREE.Color(hex).multiplyScalar(k))); return c }
+/** La stoffa antitaglio in fondo ai calzoni: quella di src/tute-tessuto.js. */
+const ghetta = (hex) => { const chiave = 'g' + hex; let c = COLORI.get(chiave); if (!c) COLORI.set(chiave, (c = new THREE.Color().setRGB(.029, .033, .042).lerp(new THREE.Color(hex), .12))); return c }
 /** Il colore di una zona per quella persona. */
 function tinta(P, zona) {
   const parte = zona >> 6, k = zona & 63, A = P.giacca, B = P.secondo, f = P.fantasia
@@ -753,7 +755,7 @@ function tinta(P, zona) {
     case PARTE.braccio:
       if (k === 4) return scuro(f === 1 || f === 3 ? B : A, 0.5)
       return colore((f === 1 || f === 3) && k === 0 ? B : f === 2 && k === 1 ? B : f === 4 && k === 3 ? B : f === 5 && k === 1 ? P.terzo : f === 6 && k === 1 ? P.terzo : A)
-    case PARTE.gamba: { const banda = k >> 1, fuori = k & 1; return banda === 3 ? scuro(P.pantaloni, 0.55) : banda === 1 ? scuro(P.pantaloni, 0.82) : colore(P.pantaloni) } // tono su tono, come i calzoni cuciti di chi è vicino
+    case PARTE.gamba: { const banda = k >> 1, fuori = k & 1; return banda === 3 ? (fuori ? colore(P.pantaloni) : ghetta(P.pantaloni)) : banda === 1 ? scuro(P.pantaloni, 0.82) : colore(P.pantaloni) } // tono su tono, come i calzoni cuciti di chi è vicino
     case PARTE.viso: return pelle(P.pelle)
     case PARTE.collo: return scuro(f === 1 || f === 3 ? B : A, 0.72)
     case PARTE.casco: return k === 2 ? colore('#1a1d22') : k === 4 ? colore('#07080a') : k === 5 ? colore('#c9ced4') : k === 1 ? colore(P.rigaCasco !== P.casco ? P.rigaCasco : P.casco === '#eef1f4' ? A : '#eef1f4') : k === 3 ? colore(P.terzoCasco) : colore(P.casco)

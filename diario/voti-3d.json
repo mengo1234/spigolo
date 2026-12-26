@@ -218,5 +218,6 @@
   "scarponi/lacci": {"prima":5,"dopo":8,"foglio":"codex-scarponi-tavola-webgl.jpg","nota":"Gli incroci passano a quote diverse. Da ricontrollare sui modelli più scuri."},
   "attrezzi-gente/attacco": {"prima":4,"dopo":7,"foglio":"codex-gusci-pista.jpg","nota":"Le ganasce ora hanno spalle sfaccettate e ali laterali. Il perno della talloniera si perde a distanza."},
   "attrezzi-gente/attaccoMorbido": {"prima":4,"dopo":7,"foglio":"codex-gusci-pista.jpg","nota":"Fasce curve, sponda raccordata sul perno e schienale concavo. Controllare ancora la fibbia inclinata."},
-  "gente/stoffe in pista": {"prima": 6, "dopo": 8, "foglio": "persone-stoffe-pista.jpg", "nota": "Tinte da filato, orlo pulito, stesse lenti e stessi calzoni a ogni distanza. Pieghe ancora deboli sul nero e a media distanza."}
+  "gente/stoffe in pista": {"prima": 6, "dopo": 8, "foglio": "persone-stoffe-pista.jpg", "nota": "Tinte da filato, orlo pulito, stesse lenti e stessi calzoni a ogni distanza. Pieghe ancora deboli sul nero e a media distanza."},
+  "gente/gambe in pista": {"prima": 5, "dopo": 8, "foglio": "persone-gambe-pista.jpg", "nota": "Gambe sotto le anche, pieghe che cadono, ghetta a ogni distanza. Da lontano la sagoma resta liscia."}
 }

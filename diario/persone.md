@@ -49,3 +49,14 @@ A chi cuce capi suoi: `cuciCapo(B, pezzo, nome, scala)` è un generatore; un cap
 - Resta debole: pieghe poco leggibili sul nero; a media distanza la giacca ha poche pieghe; il cappuccio manca sulla sagoma lontana. La fantasia della giacca da lontano aspetta `giacche-colori.patch`.
 - Prove: `giacche-pista`, `luce-stoffa`, `corpi` e build passano.
 - A recupero: ho toccato una riga di `testa()` e una di `cuci()` in `corpi-pista.js`, e in `folla.js` il colore della gamba, `sciarpa` e `materialePersona`.
+
+**Comincio dalle gambe**: pantaloni meno a tubo, ginocchio, polpaccio e pieghe sopra lo scarpone, a tutte le distanze (`sartoria.js`, `taglio-gambe.js`, `pantaloni-sagome.js`).
+
+**Gambe, finito** (foglio `prove/fogli/persone-gambe-pista.jpg`).
+- Gambe ad arco: `corpi-pista.js` puntava il ginocchio misurandolo dal bacino e non dalla riga anca-piede, quindi si apriva in fuori. Ora sta sopra lo sci, anche in curva e a spazzaneve.
+- `src/drappo.js` (nuovo): `cadeCalzone` e `cadeGiacca`, le pieghe larghe della stoffa calcolate sul corpo a riposo. Stesso posto a ogni distanza, nessun triangolo in più. Valgono anche a media distanza, dove prima la stoffa era liscia.
+- La ghetta antitaglio ora c'è anche a media distanza e da lontano (`ghetta()` in `folla.js`).
+- Resta debole: oltre i 40 metri la gamba è ancora una sagoma semplice.
+- Prove: `gambe-pista`, `pantaloni-sagome`, `strati-gambe`, `tute-officina`, le tre `ghette`, `corpi`, `giacche-pista`, `luce-stoffa`, `sciatori` (5 contatti, come prima) e build passano.
+
+**Comincio dai visi**: parto dai volti originali migliorati, che restano.
