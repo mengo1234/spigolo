@@ -50,6 +50,7 @@ function elenco(file, tipo, voci) {
 function pezzi(file, nomi) { elenco(file, file, nomi.split(' ')) }
 
 gruppo('Atleti, persone e abiti')
+pezzi('frontino', 'ricamo impuntura spicchi')
 for (const k of ['tu', 'maestro', 'tuta']) aggiungi('public/atleti/' + k + '.bin', 'atleta', k)
 for (const k of ['gente/persone', 'mani/mani']) {
   const file = 'public/' + k + '.json'
@@ -72,6 +73,7 @@ pezzi('divisa', 'uniforme dotazione')
 pezzi('fantasma', 'fantasma')
 pezzi('sciatore', 'bambino maestro')
 gruppo('Guardaroba e attrezzatura')
+pezzi('gambe-tavola', 'gambaleAllacciato')
 for (const [tipo, capi] of Object.entries(ARMADIO)) {
   const premio = new Set(CAPI[tipo]?.map(q => q.id))
   for (const q of capi) aggiungi(premio.has(q.id) ? 'src/trama.js' : 'src/progressi.js', tipo, q.id, q.nome + ' (' + q.id + ')')
@@ -98,7 +100,18 @@ elenco('chiosco', 'banco', 'COSE')
 elenco('cibi', 'servizio', 'FATTI')
 pezzi('oste', 'sughero getto coltello speck')
 pezzi('consolle-festa', 'consolle bancoMixer piatto diffusore')
-pezzi('terrazza', 'pelle bottiglia sdraio braciere tinozza banco chitarraSci pavimento rastrelliera')
+pezzi('terrazza', 'chitarraSci pavimento rastrelliera')
+elenco('banco-apres','terrazza',['banco','bottiglia'])
+elenco('braciere','terrazza',['braciere'])
+elenco('tinozza','terrazza',['tinozza'])
+pezzi('banco-apres', 'neve etichetta mensola piano')
+pezzi('spina-doppia', 'spinaDoppia ferramenta')
+pezzi('braciere', 'catino supporto carboni ceppo')
+pezzi('tinozza', 'botte gradini stufa')
+elenco('pelli-panca', 'terrazza', ['pelle'])
+elenco('sdraio', 'terrazza', ['sdraio'])
+pezzi('sdraio', 'telaio telo')
+pezzi('regia-piatti', 'regiaPiatti')
 pezzi('edile', 'cornice ghiaccioli coltre nevaio tetto tettoia camino balcone parapetto terrazza tavolo ombrellone sciPiantati rastrelliera bandiera legnaia alberello lavagna slitta fungo pelle panca piatto boccale pancone cavalletto portacarte')
 pezzi('palco', 'palco')
 pezzi('lanterne', 'lanterna')
@@ -114,6 +127,8 @@ for (const [x, z, , , , , tipo] of CASE_VERE) {
   aggiungi('src/case-vere.js', 'impronta', [x,z], nome + ' (' + x + ', ' + z + ')')
 }
 gruppo('Cabine, seggiole e meccanica')
+pezzi('cancelli-nastro', 'cancelliNastro')
+pezzi('vano-scale', 'anello maniglia fianco pettine vanoScale')
 for (const {nome, tipo, posti} of mappa.impianti) {
   for (const capo of ['valle','monte']) aggiungi('src/stazioni.js', 'stazione ' + capo, nome)
   aggiungi('src/veicoli.js', tipo ?? 'seggiovia', nome, nome + ' · ' + posti + ' posti')
@@ -147,6 +162,8 @@ for (const tipo of ['armi','mezzi']) {
 elenco('armi-fatte', 'lancio', 'FATTE')
 pezzi('armi-modelli', 'bossolo vampa')
 gruppo('Natura, animali e incontri')
+pezzi('minuzie', 'aghi scorza scheggia sasso')
+pezzi('sassolini', 'Sassolini')
 elenco('animali-specie', 'animale', 'SPECIE')
 elenco('alberi', 'bosco', 'FORME_BOSCO')
 pezzi('massi', 'masso')
@@ -192,6 +209,8 @@ function serie(file, nome, tipo, descrivi) {
 }
 
 gruppo('Folla in pista, in paese e alle feste')
+pezzi('pantaloni-sagome','pantalone')
+
 serie('folla', 'CORPI', 'corporatura in pista', (q, i) => [i, [
   'N. ' + i, campo(q, 'tavola') ? 'tavola' : 'sci',
   campo(q, 'casco') ? 'casco ' + campo(q, 'casco') : 'berretto ' + campo(q, 'berretto'),
@@ -262,7 +281,7 @@ collega('in mano/scarpone', 'src/scarponi-posati.js', 'public/attrezzi/scarponi-
 gruppo('Arredi del banco, servizio e festa')
 const bottiglie = ['Bordolese', 'Borgognotta', 'Renana alta', 'Amaro', 'Grappa sottile',
   'Panciuta', 'Stretta in vita', 'Farmacia', 'A cono', 'Spumante', 'Rosolio bassa']
-serie('chiosco', 'FORME', 'bottiglia sullo scaffale', (_, i) => [i, bottiglie[i]])
+serie('profili-bar', 'FORME', 'bottiglia sullo scaffale', (_, i) => [i, bottiglie[i]])
 pezzi('terrazza', 'acquaCalda')
 pezzi('chiosco', 'scandole finestra catasta bicchieri tazze paiolo lavagna sedili lanterne')
 pezzi('bancone', 'insegna segnale')
@@ -281,6 +300,9 @@ pezzi('strade', 'parapetto muretto scarpata palina steccato')
 pezzi('disegni', 'insegne fumo')
 pezzi('chiesa', 'navata abside campanile guglia camposanto')
 pezzi('appoggio', 'cumuli mucchi scarpate vialetti')
+pezzi('scala-mobile', 'gradiniMobili montaScale')
+pezzi('varchi-skipass', 'lettore antenna varchiSeggiovia varchiOvovia finisciCassa')
+pezzi('scale-rifugi', 'scalaRifugio tuboPiegato')
 pezzi('stazioni', 'carena lama imbarco lettore totem sbarco porta panchina cestino casotto casetta tavolato baracca padiglione salone binari')
 pezzi('veicoli', 'braccio molla sedile targaCabina sciCabina vetrata')
 pezzi('funi', 'cavoAlto')
@@ -337,6 +359,9 @@ pezzi('animali', 'boccone')
 pezzi('animali-disegno', 'pelo ciuffi')
 
 gruppo('Mezzi, rotture, tracce ed effetti nello spazio')
+elenco('sfuse','sfuse',['Chiazze'])
+elenco('mobili','mobili',['parti staccabili'])
+elenco('urti','urti',['sci sganciato'])
 pezzi('mezzi', 'disco discoT fascio')
 pezzi('armi', 'scia')
 pezzi('granate', 'cratere anello onda')
@@ -373,6 +398,8 @@ collega('mezzi/motoslitta','src/meccanica-motoslitta.js','src/snodi-mezzi.js')
 collega('mezzi/elicottero','src/ricerca-elicottero.js')
 collega('volti/denti','src/arcate.js')
 collega('volti/bocca','src/labbra.js')
+collega('gente/calzoni','src/taglio-gambe.js','src/pieghe.js','src/luce-stoffa.js')
+collega('pantaloni-sagome/pantalone','src/toppe-pista.js','src/folla.js')
 collega('volti/viso','src/pettine.js','src/capelli.js')
 collega('massi/masso','src/natura-massi.js')
 for (const albero of ['abete','larice','cembro','alberello']) collega('bosco/'+albero,'src/natura-rami.js','src/alberi-lontani.js')

@@ -1,3 +1,4 @@
+import { sagomaGamba } from './taglio-gambe.js'
 import { LUCE_STOFFA } from './luce-stoffa.js'
 // I corpi delle persone: pezzi modellati in Blender (strumenti/gente) cuciti insieme sulla corporatura di ciascuno.
 // Una persona = una maglia sola con tutti i pezzi; ossa e tinte stanno in due texture condivise, quindi il materiale è uno per tutti.
@@ -114,6 +115,8 @@ export function* cuciPiano(persone, livello) {
     for (let k = 0; k < n; k++) {
       if (k % 1500 === 1499) yield; const o = (v0 + k) * 22, h = o >> 1, q = v + k; p[0] = B.i16[h] * sc; p[1] = B.i16[h + 1] * sc; p[2] = B.i16[h + 2] * sc; const fuori = (c.n === 'cappuccio' && livello < 2 ? 0 : c.gonfia || 0) - (c.n === 'piumino' && livello ? .007 : 0) + (st && Math.abs(p[0]) < .28 ? st[2] * S(st[0], st[1], p[1]) : 0) - (c.sotto ? (.032 + .009 * livello) * S(c.sotto[0], c.sotto[0] + .07, p[1]) * (1 - S(c.sotto[1] - .06, c.sotto[1], p[1])) : 0); if (fuori) for (let a = 0; a < 3; a++) p[a] += B.i8[o + 6 + a] / 127 * fuori
       if (c.cima && p[1] > c.cima) p[1] = c.cima; if (c.fondo && p[1] < c.fondo && Math.abs(p[0]) < .3) { p[1] = c.fondo; p[0] *= .8; p[2] *= .8 }   // costume a vita bassa; camicia che finisce dentro la cintura
+      for (let a = 0; a < 3; a++) nor[q * 4 + a] = B.i8[o + 6 + a]
+      if (c.n === 'calzoni') sagomaGamba(p, nor, q * 4)
       if (c.cavallo && p[1] > .38 && p[1] < .88) { const k = (1 - S(.02, .085, Math.abs(p[0]))) * c.cavallo; p[1] += k * (p[1] < .55 ? S(.38, .55, p[1]) : 1 - (p[1] - .55) / .33) }   // il cavallo dei calzoni sta dove sta, non a metà coscia
       if (c.alto && p[1] > .17) { const k = Math.min(1, (p[1] - .17) / .12); p[1] += .085 * k; p[2] += .010 * k; if (c.n === 'scarponi') { const a = Math.sign(p[0]) * .113; p[0] = a + (p[0] - a) * (1 + .26 * k); p[2] = -.004 + (p[2] + .004) * (1 + .20 * k) } }   // a gambe scoperte si vede il gambetto intero, fino a metà polpaccio
       if (c.cala && p[2] < -.088 && p[1] < 1.80) { const k = S(-.088, -.112, p[2]); p[1] -= .055 * k; p[2] += .040 * k }   // sotto il berretto la coda esce più in basso, alla nuca
@@ -124,7 +127,7 @@ export function* cuciPiano(persone, livello) {
         // blocca il vento sotto la maglia. Le punte libere restano mobili.
         if (livello < 2 && c.disegno === DISEGNO.ciocche) freno = 16 * Math.min(15,Math.round(22*t))
         if (t) { const y = p[1] - 1.702, r = Math.hypot(p[0] / .073, z / .092, y > 0 ? y / .1 : 0); if (r > 1) { const k = 1 + (1 / r - 1) * t; p[0] *= k; p[2] = .012 + z * k; if (y > 0) p[1] = 1.702 + y * k } } }
-      if (c.foggia) c.foggia(p); else deforma(p, forma); pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]; for (let a = 0; a < 3; a++) nor[q * 4 + a] = B.i8[o + 6 + a]
+      if (c.foggia) c.foggia(p); else deforma(p, forma); pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
       chi[q * 4] = c.posto + B.u8[o + 9]; chi[q * 4 + 1] = riga; chi[q * 4 + 2] = z.str ? z.str[k] : z.strato + freno; chi[q * 4 + 3] = (z.disegno ?? c.disegno | 0) + 32 * livello
       uv[q * 2] = B.i16[h + 5] & 65535; uv[q * 2 + 1] = B.i16[h + 6] & 65535; for (let a = 0; a < 4; a++) { oss[q * 4 + a] = B.u8[o + 14 + a]; pes[q * 4 + a] = B.u8[o + 18 + a] }
     }

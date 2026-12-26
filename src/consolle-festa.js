@@ -48,7 +48,6 @@ function bancoMixer(C,F) {
       const x=(i-1.5)*.068
       cursore(C,F,x,-.045,.056,[-.5,.4,.34,-.16][i])
       for(let j=0;j<4;j++)manopola(C,F,x,.05+j*.044,Math.sin(i*1.6+j*2)*.92,j===3?F.rosso:F.carta)
-      for(let j=0;j<8;j++)segno(C,j>6?F.rosso:j>4?F.ambra:F.verde,x-.023,1.032,.078+j*.012,.004,.0038)
     }
     cursore(C,F,0,-.139,.091,-.17,true)
     for(const s of [-1,1]){
@@ -60,7 +59,6 @@ function bancoMixer(C,F) {
         C.scatola(.029,.006,.029,(i+j)%3===0?luce:F.alluminio,a,1.034,b)
       }
       segno(C,F.ombra,s*.222,1.032,.131,.066,.035)
-      for(let j=0;j<24;j++)segno(C,j===12?F.carta:luce,s*.222+(j-11.5)*.005,1.0325,.131,.0016,.003+.024*Math.abs(Math.sin(j*1.82+s)*Math.cos(j*.16)))
       manopola(C,F,s*.19,.027,-.6,F.carta)
       manopola(C,F,s*.26,.027,.75,luce)
     }

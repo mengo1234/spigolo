@@ -1,3 +1,4 @@
+import { orloAtleta } from './orlo-atleta.js'
 import { caricaPezze, foderaAtleta } from './tute-dettagli.js'
 // Lo sciatore è una persona vera (modelli Microsoft Rocketbox, licenza MIT) vestita da sci.
 // Si muove sulle articolazioni calcolate dal tuo corpo: caviglie e mani arrivano esattamente lì.
@@ -23,6 +24,7 @@ async function tuta() { // la stessa per tutti e due: stesso corpo, colori diver
   for (const [nome, T, k] of [['position', Float32Array, 3], ['normal', Float32Array, 3], ['disegno', Float32Array, 4], ['skinWeight', Float32Array, 4], ['skinIndex', Uint16Array, 4], ['uv', Float32Array, 2]]) g.setAttribute(nome, new THREE.BufferAttribute(leggi(T, V * k), k))
   g.setIndex(new THREE.BufferAttribute(leggi(Uint16Array, t.indici), 1))
   foderaAtleta(g, pezze?.atleta)
+  orloAtleta(g)
   return { g, ossa: t.ossa, misure: t.misure, rilievo }
 }
 export const atletiPronti = Promise.all(['tu', 'maestro'].map(async (n) => { MODELLI[n] = (await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}atleti/${n}.gltf`)).scene; TUTE[n] = await (TUTE.una ??= tuta()) }))

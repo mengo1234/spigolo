@@ -24,6 +24,14 @@ const scene = {
 // Le nuove viste si chiedono esplicitamente, così il giro della cabinovia resta leggero.
 const base = Object.keys(scene)
 Object.assign(scene, {
+  'pass-ovovia': ['valle', [-6.91,1.71,15.08], [-6.83,1.67,10.48], 45],
+  'pass-tornello': ['valle', [-7.93,1.17,11.99], [-7.29,1.06,10.69], 53],
+  'pass-schermo': ['valle', [-7.69,1.52,11.19], [-7.29,1.34,10.48], 32],
+  'pass-enzian': ['valle', [-5.64,1.67,14.43], [-2.5,.92,9.78], 35, 'Enzian'],
+  'pass-lettore': ['valle', [-5.65,1.62,10.51], [-4.83,1.26,9.58], 37, 'Enzian'],
+  'pass-piastra': ['valle', [-5.95,.49,10.94], [-4.83,.39,10.22], 49, 'Enzian'],
+  'pass-varco': ['valle', [-5.49,.91,10.95], [-4.57,.74,9.47], 48, 'Enzian'],
+  'pass-ricarica': ['valle', [1.50,1.55,11.23], [.9,1.14,9.93], 61, 'Enzian'],
   puleggia: ['valle', [1.01, 1.65, -1.12], [0, 3.55, -3.48], 62, 'Blosegg'],
   pinze: ['valle', [1.81, 2.48, -3.44], [1.18, 3.23, -4.59], 48, 'Rinneralm'],
   rinvio: ['monte', [-1.6, 1.49, -3.88], [.09, 3.52, -3.43], 64, 'Rinneralm'],
@@ -47,6 +55,17 @@ Object.assign(scene, {
   rinneralm: ['deposito', [9, 3.2, 21], [0, 2.52, 13], 52, 'Rinneralm'],
   'rinneralm-vetro': ['deposito', [2.4, 2.77, 17.6], [-.3, 3.16, 14], 47, 'Rinneralm'],
   'rinneralm-portoni': ['deposito', [12, 2.1, 9.7], [5, 2.23, 4.6], 51, 'Rinneralm'],
+})
+// La biglietteria è a x=31 nel locale dell'ingresso. Il sesto argomento
+// ferma la linea a un istante preciso per confrontare due fasi del gradino.
+Object.assign(scene, {
+  'scale-gemelle': ['ingresso', [26.50,1.58,11.86], [25.40,1.64,6.42], 55],
+  'scale-vetro': ['ingresso', [24.10,1.03,9.82], [24.64,.75,8.05], 49],
+  'scale-pettine': ['ingresso', [26.54,.59,9.03], [26.73,.27,7.77], 51],
+  'scale-passo-a': ['ingresso', [26.61,1.24,7.60], [26.78,.97,5.87], 51, 'Racines-Giovo', 7.61],
+  'scale-passo-b': ['ingresso', [26.61,1.24,7.60], [26.78,.97,5.87], 51, 'Racines-Giovo', 8.00],
+  'scale-sbarco': ['ingresso', [25.35,7.78,-6.58], [25.52,5.92,-2.62], 57],
+  'scale-vano': ['ingresso', [26.74,4.46,2.52], [26.74,6.18,-3.05], 58],
 })
 const [cartella = 'prove/uscite/stazioni', ...scelte] = process.argv.slice(2)
 const nomi = scelte.length ? scelte : base
@@ -171,7 +190,7 @@ try {
     const punto = (locali, nome, [x, y, z]) => nome === 'mondo'
       ? new T.Vector3(x, ap.quotaNeve(x, z, ap.piste.vicina(x, z).margine) + y, z)
       : locali[nome].localToWorld(new T.Vector3(x, y, z))
-    window.vedi = async ([nome, da, a, fov, linea = 'Racines-Giovo']) => {
+    window.vedi = async ([nome, da, a, fov, linea = 'Racines-Giovo', tempo = 7.5]) => {
       const { locali, imp, quartiere } = montate[linea]
       for (const [n, { gruppo }] of Object.entries(montate)) gruppo.visible = n === linea
       const P = punto(locali, nome, da), A = punto(locali, nome, a), monte = nome === 'monte' || nome === 'salone'
@@ -183,7 +202,7 @@ try {
       const R = Math.max(19, Math.min(60, P.distanceTo(A) * .9))
       Object.assign(sole.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: .1, far: 125 })
       sole.shadow.camera.updateProjectionMatrix()
-      ap.funi.guarda(camera); ap.funi.muoviLinea(imp, P.x, P.y, P.z, 7.5)
+      ap.funi.guarda(camera); ap.funi.muoviLinea(imp, P.x, P.y, P.z, tempo)
       quartiere.aggiorna(P.x, P.z, true); await finito(); quartiere.aggiorna(P.x, P.z, true)
       r.render(scena, camera)
       const gl = r.getContext()
