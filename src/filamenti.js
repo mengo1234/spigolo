@@ -251,7 +251,7 @@ export function cadutaLunga(pt,no,maestro,i,seme) {
     const peso=1+1.65*S(1.72,1.68,y)*S(1.605,1.642,y)
     lung.push(lung[j-1]+peso*Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]))
   }
-  const n=Math.max(fine,Math.min(29,Math.ceil(lung[fine]/.018)))
+  const n=Math.max(fine,Math.min(29,Math.ceil(lung[fine]/.0195)))
   const P=pt.slice(),N=no.slice()
   let j=0
   for(let k=1;k<n;k++){
