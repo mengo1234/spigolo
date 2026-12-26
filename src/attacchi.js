@@ -213,12 +213,12 @@ function montaAttacco(o,S,sopra,su,lato,L,c1,c2,leggero,perni) {
 
 /** I bastoni: asta che si assottiglia, impugnatura, rotella per il terreno, puntale. Origine nel pugno, il puntale guarda −y, a −1,113. */
 export const BASTONI = {
-  gara: { r: 0.0088, rotella: 0.026, manico: NERO, curva: 0 }, pista: { r: 0.0084, rotella: 0.031, manico: NERO }, carbonio: { r: 0.0064, rotella: 0.029, manico: 0x0e1012, sottile: true },
+  gara: { r: 0.0088, rotella: 0.026, manico: 0x24282e, curva: 0 }, pista: { r: 0.0084, rotella: 0.031, manico: 0x24282e }, carbonio: { r: 0.0064, rotella: 0.029, manico: 0x1c1f23, sottile: true },
   fresca: { r: 0.0086, rotella: 0.052, manico: 0x2b2f34, telescopio: true }, bimbo: { r: 0.0078, rotella: 0.036, manico: 0x23303c },
 }
-export function geometriaBastone(id, livello = 0) {
-  const D = SCI[id] ?? SCI.cresta, o = new Officina(livello)
-  modellaBastone(o, D, BASTONI[D.bastone] ?? BASTONI.pista)
+export function geometriaBastone(id, livello = 0, tinte = null) { // tinte: { asta, c1, c2 } al posto di quelle dello sci
+  const D = { ...(SCI[id] ?? SCI.cresta), ...tinte }, o = new Officina(livello)
+  modellaBastone(o, D, BASTONI[D.bastone] ?? BASTONI.pista, SCI[id] ? id : 'cresta')
   return o.geometria()
 }
 
