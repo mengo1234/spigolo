@@ -11,7 +11,7 @@ const TASS = 160, PASSO = 5.1, LIMITE = 2070
 const ADDOSSO_A = [], VICINO = [], MEDIO = [], LONTANO = [], SOTTOBOSCO = [], SUBITO = 950, ABBONDA = 3.3 // oltre SUBITO, al via, si riempie in pochi fotogrammi
 function fasce() { // da src/natura.js: la sfumatura fra un livello e l'altro è una parte fissa della distanza
   const N = NATURA, f = (v, d, k) => { v[0] = d * (1 - k); v[1] = d * (1 + k) }
-  f(ADDOSSO_A, N.alberiVicini * 0.42, 0.18); f(VICINO, N.alberiVicini, 0.133); f(MEDIO, Math.max(N.alberiMedi, N.alberiVicini * 1.5), 0.085); f(LONTANO, N.alberiLontani, 0.061); f(SOTTOBOSCO, N.sottobosco * 0.86, 0.16)
+  f(ADDOSSO_A, Math.min(11, N.alberiVicini * 0.30), 0.18); f(VICINO, N.alberiVicini, 0.133); f(MEDIO, Math.max(N.alberiMedi, N.alberiVicini * 1.5), 0.085); f(LONTANO, N.alberiLontani, 0.061); f(SOTTOBOSCO, N.sottobosco * 0.86, 0.16)
 }
 fasce()
 const arriva = ([a, b]) => [a, (a + b) / 2], va = ([a, b]) => [(a + b) / 2, b]
@@ -140,13 +140,14 @@ function abete(k, leggero, senza = false, ricco = false) { // ricco: per quando 
         if (t < 0.86) F.n += t < 0.5 ? 24 : 12 // i numeri a caso che l'albero di mezzo spende nei rametti: così i rami maestri restano quelli
         const alla = (u) => y + (u * su - giu * u * u + punta * u * u * u) * L, P = (u) => { const rr = 0.006 + L * u; return [Math.cos(a) * rr, alla(u), Math.sin(a) * rr] }, z = i * 31 + q * 7 + k * 101, n = t > 0.8 ? 5 : t > 0.5 ? 8 : 12
         F.tondo(P(0), P(0.45), 0.0027 * (1.15 - t), 0.0018 * (1.15 - t), 5, 0.62); F.tondo(P(0.45), P(0.92), 0.0018 * (1.15 - t), 0.0006, 4, 0.7)
+        // la neve in basso, all'altezza degli occhi, è tonda; quella in alto, lontana metri, si accontenta di poche facce
         for (let j = 0; j < n; j++) { // corti in fondo, lunghi a metà, corti in punta: la fronda è un rombo
           const u = 0.16 + 0.80 * (j + 0.6 * caso(z, j)) / n, l = j % 2 ? -1 : 1, lung = L * (0.20 + 0.36 * Math.sin(Math.min(1, u * 1.15) * Math.PI) ** 0.7) * (0.8 + 0.4 * caso(j, z)), Q = P(u), b = a + l * (0.95 - 0.40 * u + 0.25 * caso(z + 3, j)), cade = 0.30 + 0.45 * caso(z + 5, j)
           F.rametto(RAMO, Q[0], Q[1] - 0.004, Q[2], b, lung, lung * 0.60, cade, l * (0.1 + 0.35 * caso(z + 8, j)), (0.66 + 0.3 * t) * (0.72 + 0.28 * u))
-          F.rametto(RAMO, Q[0], Q[1] - 0.0021, Q[2], b, lung, lung * 0.60, cade, l * (0.1 + 0.35 * caso(z + 8, j)), 1, 2.6)
-          if (caso(z + 11, j) < 0.74) { const cb = Math.cos(b), sb = Math.sin(b); F.cuscino((v) => [Q[0] + cb * lung * v, Q[1] - 0.004 - cade * lung * v * v, Q[2] + sb * lung * v], 0.22 + 0.2 * caso(z, j + 40), 0.80 + 0.22 * caso(z + 2, j), lung * (0.26 + 0.16 * caso(z + 4, j)), 0.0042 + lung * (0.075 + 0.05 * caso(z + 6, j)), z + j * 3.3, 4, 5, 0.24) }
+          if (t < 0.28) F.rametto(RAMO, Q[0], Q[1] - 0.0021, Q[2], b, lung, lung * 0.60, cade, l * (0.1 + 0.35 * caso(z + 8, j)), 1, 2.6)
+          if (caso(z + 11, j) < 0.74) { const cb = Math.cos(b), sb = Math.sin(b); F.cuscino((v) => [Q[0] + cb * lung * v, Q[1] - 0.004 - cade * lung * v * v, Q[2] + sb * lung * v], 0.22 + 0.2 * caso(z, j + 40), 0.80 + 0.22 * caso(z + 2, j), lung * (0.26 + 0.16 * caso(z + 4, j)), 0.0042 + lung * (0.075 + 0.05 * caso(z + 6, j)), z + j * 3.3, t < 0.3 ? 6 : 3, t < 0.3 ? 7 : 4, 0.24) }
         }
-        F.cuscino(P, 0.10 + 0.14 * caso(z, 90), 0.60 + 0.36 * caso(z, 91), L * (0.11 + 0.07 * caso(z, 92)), 0.005 + L * 0.055, z + 0.5, 6, 5, 0.1)
+        F.cuscino(P, 0.10 + 0.14 * caso(z, 90), 0.60 + 0.36 * caso(z, 91), L * (0.11 + 0.07 * caso(z, 92)), 0.005 + L * 0.055, z + 0.5, t < 0.3 ? 9 : 5, t < 0.3 ? 8 : 5, 0.1)
         { const Q = P(0.72), p = P(1); F.rametto(RAMO, Q[0], Q[1], Q[2], a, L * 0.40, L * 0.26, (Q[1] - p[1]) / (L * 0.28) * 0.5 + 0.15, 0, 0.95 + 0.1 * t) }
 continue
       }
@@ -343,6 +344,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
         vFronda=fronda; vManca=abs(fronda)<.1 || (fronda>3.4 && fronda<3.6) ? 0. : mancaA(position);
         { vec3 q=(instanceMatrix*vec4(position,1.)).xyz-instanceMatrix[3].xyz; vAlto=q.y-(fronda>.005 && fronda<.02 ? .0 : .25)-dot(pendio,q.xz); } // metri sopra la neve, che qui segue il pendio
         { vec3 pie=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz; float lontananza=distance(pie.xz, cameraPosition.xz); ${SOGLIE} ${ADDOSSO} ${ARIA}
+          if(vSoglie.x<=0. || vSoglie.y>=1.){ gl_Position=vec4(2.,2.,2.,1.); return; } // ha già lasciato il posto a un altro livello: niente vento, niente pixel (l'ombra la fa lo stesso)
           float grande_=length(instanceMatrix[1].xyz);
           if(grande_>5. && abs(fronda)>.1 && fronda<1e2 && !(fronda>3.4 && fronda<3.6)){ // ogni albero ha la sua sagoma: palchi più lunghi o più corti, rami più alti o più bassi, un lato più povero
             float an=atan(position.z,position.x), r=length(position.xz); vec3 H=fract(sin(vec3(dot(pie.xz,vec2(.129898,.78233)),dot(pie.xz,vec2(.39346,.11135)),dot(pie.xz,vec2(.73156,.52235))))*437.585)*6.2831853;
@@ -383,7 +385,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
       .replace('#include <map_fragment>', `
         bool neve_=vMapUv.x>.7512 && vMapUv.x<.8112 && vMapUv.y>.25 && vMapUv.y<.334; rovescio=!gl_FrontFacing && vFronda>.5 && !neve_ && vFronda<2.5; bool ramo=rovescio && vFronda<1.5; bool cusc_=vFronda>3.9;
         vec2 uvA=ramo ? (vMapUv-vec2(${RAMO[0].toFixed(5)},${RAMO[1].toFixed(5)}))*vec2(${(SOTTO[2] / RAMO[2]).toFixed(5)},${(SOTTO[3] / RAMO[3]).toFixed(5)})+vec2(${SOTTO[0].toFixed(5)},${SOTTO[1].toFixed(5)}) : vMapUv;
-        vec4 colto=texture2D(map,uvA);
+        vec4 colto=texture2D(map,uvA); if(colto.a<.08 && vFronda>.5 && !neve_) discard; // fra ago e ago non c'è niente da colorare: via subito, prima dei conti della neve
         if(abs(vFronda)<.05){ float g=dot(colto.rgb,vec3(.3,.6,.1)); colto.rgb=mix(colto.rgb,mix(vec3(g),colto.rgb,.30)*.74,smoothstep(.02,.08,colto.r-colto.b));
           float vic_=1.-smoothstep(9.,17.,length(vViewPosition)); if(vic_>0. && vMapUv.x>.6252 && vMapUv.x<.7498){ // da vicino: scaglie grigie e brune, solchi scuri, un'ombra di lichene
             vec2 p_=vec2((vMapUv.x-.625)*8.*22.,vAlto*13.); vec3 s_=scaglie(p_+vec2(0.,.35*sin(p_.x*1.9)),22.), t_=scaglie(p_*vec2(2.,2.3),44.); float solco_=smoothstep(.02,.20,s_.y-s_.x), fine_=smoothstep(.0,.25,t_.y-t_.x);
@@ -394,7 +396,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
         float sepolto_=vFronda>.5 ? 1.-smoothstep(.0,.20,vAlto-colto.g*.5+.05) : 0.; colto.rgb=mix(colto.rgb,vec3(.50,.57,.70),sepolto_); // i rami bassi entrano nella neve e ne escono imbiancati, senza un taglio netto
         #ifdef USE_FOG
         if(uInsieme>.5 && !rovescio){ // la neve sta a cuscini sui rami, più fitta verso le punte alte: le righe bianche del disegno, da sole, sembrano nervature
-          vec3 W=cameraPosition+vFoschiaDir; vec2 piano_=cusc_ ? vec2(W.x+W.y*.62+W.z*.3,W.z+W.y*.75-W.x*.3) : vec2(W.x+W.z*.35,W.z-W.x*.35+W.y*.9); vec4 g1=texture2D(uPolvere,piano_*.31), g2=uFine>.5 ? texture2D(uPolvere,piano_*1.7) : g1.gbar; if(cusc_ && uFine>.5){ vec3 N_=abs(inverseTransformDirection(normalize(vNormal),viewMatrix)); N_=N_*N_*N_; N_/=N_.x+N_.y+N_.z; g2=texture2D(uPolvere,W.xz*1.7)*N_.y+texture2D(uPolvere,W.zy*1.7)*N_.x+texture2D(uPolvere,W.xy*1.7)*N_.z; } /* sui fianchi ripidi la grana guarda di lato: niente strisce */ float riga=smoothstep(.10,.32,min(colto.r,colto.b));
+          vec3 W=cameraPosition+vFoschiaDir; vec2 piano_=cusc_ ? vec2(W.x+W.y*.62+W.z*.3,W.z+W.y*.75-W.x*.3) : vec2(W.x+W.z*.35,W.z-W.x*.35+W.y*.9); vec4 g1=texture2D(uPolvere,piano_*.31), g2=uFine>.5 ? texture2D(uPolvere,piano_*1.7) : g1.gbar; if(cusc_ && uFine>.5 && length(vViewPosition)<12.){ vec3 N_=abs(inverseTransformDirection(normalize(vNormal),viewMatrix)); N_=N_*N_*N_; N_/=N_.x+N_.y+N_.z; g2=texture2D(uPolvere,W.xz*1.7)*N_.y+texture2D(uPolvere,W.zy*1.7)*N_.x+texture2D(uPolvere,W.xy*1.7)*N_.z; } /* sui fianchi ripidi la grana guarda di lato: niente strisce */ float riga=smoothstep(.10,.32,min(colto.r,colto.b));
           if(neve_ && vFronda>.5){
             if(vFronda>3.9){ // un cuscino: si sbriciola dai bordi mentre si scarica, e l'orlo non è mai una riga dritta
               vec2 l_=vec2((vMapUv.x-.7539)/.0547,(vMapUv.y-.2552)/.0729); vec2 b_=min(l_,1.-l_); float orlo_=min(b_.x*2.2,b_.y*2.6), n_=.5*g2.r+.3*g2.b+.4*g1.r-.35, aghi_=texture2D(map,vec2(RX+fract(l_.x*1.3+l_.y*.4)*RW,.36+fract(l_.y*1.6)*.5)).a;
@@ -454,8 +456,8 @@ export class Bosco {
     quasi.userData.u.uRicco.value = 1 // rametti più fitti: ognuno porta meno neve
     const alti = [abete(0, false), abete(1, false), abete(2, false), larice(false), cembro(false)]
     const bassi = [abete(0, true), abete(1, true), abete(2, true), larice(true), cembro(true)]
-    this.modelli = alti.map((g, t) => ombra(ist(g, t < 3 ? abeti : qui, t < 3 ? 90 : 60)))
-    this.ricchi = [0, 1, 2].map((k) => ist(abete(k, false, false, true), quasi, 12)) // i pochi abeti che hai addosso
+    this.modelli = alti.map((g, t) => { const o = ombra(ist(g, t < 3 ? abeti : qui, t < 3 ? 90 : 60)); o.renderOrder = -1; return o }) // prima i vicini: quello che coprono non si colora due volte
+    this.ricchi = [0, 1, 2].map((k) => { const o = ist(abete(k, false, false, true), quasi, 12); o.renderOrder = -2; return o }) // i pochi abeti che hai addosso
     this.leggeri = bassi.map((g, t) => ist(g, la, t < 3 ? 520 : 300))
     const giu = materialeBosco([-2, -1], SOTTOBOSCO)
     this.sotto = [ombra(ist(alberello(), giu, 220)), ombra(ist(cespuglio(), giu, 160)), ombra(ist(ceppo(), giu, 40)), ombra(ist(caduto(), giu, 24)), ist(zolla(), giu, 260), ombra(ist(moncone(), giu, 24))]
@@ -670,14 +672,16 @@ export class Bosco {
       const st = stampi[s], i = quanti[s]; if (i >= st.instanceMatrix.count) return
       st.instanceMatrix.array.set(buf.subarray(o, o + 16), i * 16); st.instanceColor.array.set(buf.subarray(o + 19, o + 22), i * 3); const g = st.geometry.attributes.pendio; if (g) { g.array[i * 2] = buf[o + 22]; g.array[i * 2 + 1] = buf[o + 23] } if (C) C.posto(o / 24, s, i); quanti[s]++
     }
+    const presso = [] // gli alberi vicini, dal più vicino: quello che sta dietro resta coperto e non si colora
     for (let k = 0; k < n; k++) {
       const o = k * 24, tipo = buf[o + 16], dx = buf[o + 17] - x, dz = buf[o + 18] - z, d = Math.hypot(dx, dz)
       const visto = mezzo >= 3 || dx * fx + dz * fz > d * cos - 11
       if (tipo >= TIPI) { if (d < Math.min(30, SOTTOBOSCO[1]) || (d < SOTTOBOSCO[1] + 4 && visto)) metti(TIPI + tipo, o); continue }
-      if (tipo < 3 && d < ADDOSSO_A[1] + 4 && visto) metti(TIPI * 2 + this.sotto.length + tipo, o)
-      if (d < VICINO[1] + 5) metti(tipo, o)
+      if (d < VICINO[1] + 5) presso.push([d, o, tipo, visto])
       if (d > VICINO[0] - 5 && d < MEDIO[1] + 5 && visto) metti(TIPI + tipo, o)
     }
+    presso.sort((a, b) => a[0] - b[0])
+    for (const [d, o, tipo, visto] of presso) { if (tipo < 3 && d < ADDOSSO_A[1] + 3 && visto) metti(TIPI * 2 + this.sotto.length + tipo, o); metti(tipo, o) }
     stampi.forEach((st, s) => {
       st.count = quanti[s]; st.visible = quanti[s] > 0
       for (const a of [st.instanceMatrix, st.instanceColor, st.geometry.attributes.pendio]) { if (!a) continue; a.clearUpdateRanges(); a.addUpdateRange(0, quanti[s] * a.itemSize); a.needsUpdate = true }
