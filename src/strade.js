@@ -169,6 +169,7 @@ function una({ p, largo }, id, q, altra, aggancia) {
   // dove il terreno spunterebbe dall'asfalto (i tornanti uno sopra l'altro) la strada si alza di un palmo, con garbo
   const alza = p.map((_, k) => { let t = 0; for (const s of [-0.95, -0.5, 0, 0.5, 0.95]) t = Math.max(t, q.suolo(...su(k, 1, s * m)) + 0.09 - y0[k]); return t > 1.3 ? 0 : t })
   for (let k = 0; k < n; k++) y0[k] += Math.max(alza[k], 0.7 * Math.max(alza[k - 1] ?? 0, alza[k + 1] ?? 0), 0.35 * Math.max(alza[k - 2] ?? 0, alza[k + 2] ?? 0))
+  q.profilo?.({ p, largo, y: y0, ok }) // per chi ci deve guidare sopra (traffico.js)
   if (q.passa) for (let k = 0; k < n; k++) if (ok[k]) q.passa(...p[k], ...N[k], m, y0[k])
   // che cosa c'è ai due lati: a valle (parapetto), a monte (muretto e scarpata), in piano (neve spalata)
   const lati = [-1, 1].map((s) => {

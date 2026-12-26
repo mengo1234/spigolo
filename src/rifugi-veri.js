@@ -2,6 +2,7 @@
 // sulle piante di OpenStreetMap. Nessuna immagine è stata copiata: forme, colori e materiali sono rifatti qui.
 // +z è il davanti, 0,57 il piano di terrazze e pavimenti; il terreno sta attorno a 0,1.
 import * as THREE from 'three'
+import { zoccolatura, giunti } from './facciate.js'
 import { Cantiere, caso, corpo, faccia, fila, balcone, parapetto, terrazza, tavolo, ombrellone, sciPiantati, rastrelliera, bandiera, lanterna, botte, legnaia, alberello, lavagna, lucine, inPiedi, tetto, tettoia, camino, coltre, cuscino, rami, menuMuro, festone, slitta, fungo, panca, steccato } from './edile.js'
 
 const PI = Math.PI
@@ -384,7 +385,9 @@ function* rinneralm(M) {
     C.impronta(0, -1.5, 2 * W, 19)
     const alto = (x) => (x < 4 ? 7 + (x + W) / (4 + W) * 3.6 : 10.6 - (x - 4) / (W - 4) * 2.9), Z1 = 8, Z0 = -11
     // piano terra: vetro e intonaco, l'ingresso
-    faccia(C, M, { w: 2 * W - 2, y0: 0.2, cima: [[-W + 1, 3.9], [W - 1, 3.9]], fasce: [{ m: M.intonaco }], ap: [{ x: -11, y: 0.7, w: 11, h: 2.6, tipo: 'vetrata', croce: [7, 1], telaio: M.telaioScuro }, { x: -1.4, y: 0.57, w: 5.2, h: 2.75, tipo: 'vetrata', croce: [4, 1], telaio: M.telaioScuro, p: 0.7, luce: true }, { x: 10, y: 0.7, w: 11.6, h: 2.6, tipo: 'vetrata', croce: [8, 1], telaio: M.telaioScuro }] })
+    const vero = (o) => ({ tipo: 'vetrata', telaio: M.telaioScuro, ...o }), basse = [vero({ x: -13.85, y: 0.7, w: 5.3, h: 2.6, croce: [4, 1], sala: [2, 0, 1, true] }), vero({ x: -8.2, y: 0.7, w: 5.3, h: 2.6, croce: [4, 1], sala: [3, 0, 1, true] }), vero({ x: -1.4, y: 0.57, w: 5.2, h: 2.75, croce: [4, 1], p: 0.7, sala: [4, 0, 1, true] }), vero({ x: 7.05, y: 0.7, w: 5.6, h: 2.6, croce: [4, 1], sala: [3, 1, 0, true] }), vero({ x: 13, y: 0.7, w: 5.6, h: 2.6, croce: [4, 1], sala: [5, 0, 1, false] })]
+    faccia(C, M, { w: 2 * W - 2, y0: 0.2, cima: [[-W + 1, 3.9], [W - 1, 3.9]], fasce: [{ m: M.intonaco }], ap: basse })
+    C.in(1, () => { zoccolatura(C, M.antracite, 2 * W - 2, 0.575, 0.69, basse.filter((q) => q.y < 0.6), { passo: 1.4 }); giunti(C, M.intonaco, 2 * W - 2, 0.7, 3.7, basse, { passo: 2.55, fori: true }) })
     C.quad(M.lastre, [-W, 0.575, 8.3], [W, 0.575, 8.3], [W, 0.575, -0.05], [-W, 0.575, -0.05]) // il lastricato al riparo della balconata
     C.scritta('Entrance', 1.9, -1.4, 3.55, 0.03, { colore: '#3a3d40', alto: 0.16 }); for (const x of [-4.3, 1.5]) alberello(C, M, x, 0.55, 0.57, 1.7, M.antracite)
     // la balconata bianca
@@ -395,13 +398,13 @@ function* rinneralm(M) {
       for (let k = 0; k <= 12; k++) { const x = -W + k * (2 * W) / 12; C.asta([x, 3.67, -0.1], [x, 3.67, 7.9], 0.1, 0.16, M.vecchio) } } // le travi che reggono la balconata for (const l of [-1, 1]) C.scatola(0.24, 1.15, 8, M.intonaco, l * (W + 0.4), 4.55, 4.1); cuscino(C, M, 2 * W + 1, 0.1, 0.26, 0, 5.12, 8.1)
     for (let x = -15.6; x <= 16; x += 6.24) { C.tondo([x, 0.1, 7.2], [x, 3.85, 7.2], 0.16, M.ferro, 14); C.in(1, () => { C.scatola(0.52, 0.04, 0.52, M.ferro, x, 0.6, 7.2); C.scatola(0.46, 0.05, 0.46, M.ferro, x, 3.79, 7.2); for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) C.tondo([x + i * 0.2, 0.62, 7.2 + j * 0.2], [x + i * 0.2, 0.655, 7.2 + j * 0.2], 0.026, M.zinco, 6); for (const z of [2.2, 5]) { C.tondo([x + 2.2, 3.7, z], [x + 2.2, 3.76, z], 0.13, M.zinco, 12, 0.13, false); C.tondo([x + 2.2, 3.71, z], [x + 2.2, 3.76, z], 0.11, M.luce, 12) } }) }
     // il piano di sopra, tutto vetro sotto la fascia piegata
-    C.entro(0, 0, 5.2, 0, () => { const n = 22; for (let k = 0; k < n; k++) { const x0 = -W + 0.6 + k * (2 * W - 1.2) / n, x1 = x0 + (2 * W - 1.2) / n; C.entro((x0 + x1) / 2, 0, 0, 0, () => faccia(C, M, { w: x1 - x0, y0: 4.1, cima: [[-(x1 - x0) / 2, 7.4], [(x1 - x0) / 2, 7.4]], fasce: [{ m: M.telaioScuro }], ap: [{ x: 0, y: 4.2, w: x1 - x0 - 0.1, h: 3.1, tipo: 'vetrata', croce: [1, 1], telaio: M.telaioScuro, p: 0.05 }] })) } })
+    C.entro(0, 0, 5.2, 0, () => { const n = 22, tagli = [0, 4, 9, 13, 18, 22], sale = [[4, 0, 1, true], [2, 0, 1, false], [5, 0, 1, true], [3, 1, 0, true], [2, 1, 0, false]]; for (let k = 0; k < n; k++) { const s = tagli.findIndex((a, i) => k >= a && k < tagli[i + 1]), [quale, da, a, viva] = sale[s], F = (i) => da + (a - da) * (i - tagli[s]) / (tagli[s + 1] - tagli[s]), sala = [quale, F(k), F(k + 1), viva];  const x0 = -W + 0.6 + k * (2 * W - 1.2) / n, x1 = x0 + (2 * W - 1.2) / n; C.entro((x0 + x1) / 2, 0, 0, 0, () => faccia(C, M, { w: x1 - x0, y0: 4.1, cima: [[-(x1 - x0) / 2, 7.4], [(x1 - x0) / 2, 7.4]], fasce: [{ m: M.telaioScuro }], ap: [{ x: 0, y: 4.2, w: x1 - x0 - 0.1, h: 3.1, tipo: 'vetrata', croce: [1, 1], telaio: M.telaioScuro, p: 0.05, sala }] })) } })
     const F = (x, q) => { for (let i = 1; i < q.length; i++) if (x <= q[i][0]) return q[i - 1][1] + (q[i][1] - q[i - 1][1]) * (x - q[i - 1][0]) / (q[i][0] - q[i - 1][0]); return q.at(-1)[1] }
     for (let k = 0; k < 62; k++) { const x0 = -W + k * 0.6, x1 = x0 + 0.6; C.quad(Rv, [x0, F(x0, pancia), Z1], [x1, F(x1, pancia), Z1], [x1, alto(x1), Z1], [x0, alto(x0), Z1]); C.in(1, () => C.asta([x0, F(x0, pancia), Z1 + 0.03], [x0, alto(x0), Z1 + 0.03], 0.035, 0.06, Rv, [0, 0, 1])) }
     for (let i = 1; i < pancia.length; i++) { const [a, b] = [pancia[i - 1], pancia[i]]; C.quad(M.antracite, [a[0], a[1], 5], [b[0], b[1], 5], [b[0], b[1], Z1], [a[0], a[1], Z1]) } for (let i = 1; i < 3; i++) C.asta([...fronte[i - 1], Z1 + 0.05], [...fronte[i], Z1 + 0.05], 0.12, 0.3, R)
     C.scritta('SUMMIT', 4.4, 6.2, 8.5, Z1 + 0.1, { colore: '#ffffff', alto: 0.4 })
     // fianchi e retro
-    for (const l of [-1, 1]) C.entro(l * W, 0, -1.5, l * PI / 2, () => { const a = l > 0 ? 7.7 : 7; faccia(C, M, { w: 19, y0: 0.1, cima: [[-9.5, a], [9.5, a]], fasce: [{ a: 4, m: M.intonaco }, { m: Rv, sp: 0.06 }], ap: [{ x: 0, y: 0.8, w: 7, h: 2.3, tipo: 'vetrata', croce: [5, 1], telaio: M.telaioScuro }, { x: l * -5, y: 4.6, w: 5, h: 1.7, tipo: 'vetrata', croce: [3, 1], telaio: M.telaioScuro }] }) })
+    for (const l of [-1, 1]) C.entro(l * W, 0, -1.5, l * PI / 2, () => { const a = l > 0 ? 7.7 : 7, ap = [{ x: 0, y: 0.8, w: 7, h: 2.3, tipo: 'vetrata', croce: [5, 1], telaio: M.telaioScuro, sala: [l > 0 ? 5 : 4, 0, 1, true] }, { x: l * -5, y: 4.6, w: 5, h: 1.7, tipo: 'vetrata', croce: [3, 1], telaio: M.telaioScuro, sala: [l > 0 ? 3 : 2, 0, 1, l > 0] }]; C.in(1, () => { zoccolatura(C, M.antracite, 19, 0.1, 0.72, ap, { passo: 1.35 }); giunti(C, M.intonaco, 19, 0.74, 3.98, ap, { passo: 2.4, righe: [2.05], fori: true }) }); faccia(C, M, { w: 19, y0: 0.1, cima: [[-9.5, a], [9.5, a]], fasce: [{ a: 4, m: M.intonaco }, { m: Rv, sp: 0.06 }], ap }) })
     C.entro(0, 0, Z0, PI, () => faccia(C, M, { w: 2 * W, y0: 0.1, cima: [[-W, 7.7], [W, 7]], fasce: [{ a: 4, m: M.intonaco }, { m: Rv, sp: 0.06 }], ap: [...fila(5, 5, { y: 1.2, w: 1.6, h: 1.1, telaio: M.telaioScuro }), { x: 12, y: 0.2, w: 3.4, h: 2.8, tipo: 'garage', m: M.grigio }] }))
     for (const [x, z, w, d] of [[-W, Z1, 0, 0]]) void [x, z, w, d]
     // il tetto piegato: due falde sul davanti, il triangolo che scende dietro
@@ -444,7 +447,7 @@ function* fleckner(M) {
   yield
   corpo(C, M, { x: 9, z: -3, w: 4.8, d: 9, h: 2.35, pend: 0, giro: 0, fasce: [{ a: 1.0, m: M.T('legno', 0xf0ece2, { vert: true }) }, { m: M.T('legno', 0xf0ece2) }], copri: null, ap: { f: [{ x: 0, y: 1.0, w: 3.8, h: 1.1, tipo: 'vetrata', croce: [4, 1], telaio: M.bianco }], d: [{ x: 0, y: 1.0, w: 7.6, h: 1.1, tipo: 'vetrata', croce: [8, 1], telaio: M.bianco }] }, muto: 's' })
   yield
-  C.entro(6.6, 0, -3, PI / 2, () => tettoia(C, M, { w: 9.8, p: 5.3, y: 3.75, pend: 0.14, manto: M.scandoleGrigie, legno: M.bianco, neve: 0.36 }))
+  C.entro(6.6, 0, -3, PI / 2, () => tettoia(C, M, { w: 9.8, p: 5.3, y: 3.75, pend: 0.14, manto: M.scandoleGrigie, legno: M.bianco, neve: 0.3, fianchi: { y: 2.88, p: 4.8, rientro: 0.4, m: M.T('legno', 0xf0ece2) } }))
   yield
   camino(C, M, 2.8, -8, 7, 9.7, { lato: 0.8, m: M.pietraChiara }); camino(C, M, -2.6, -3.6, 7, 9.4, { tipo: 'canna' })
   yield
