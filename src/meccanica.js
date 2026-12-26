@@ -204,10 +204,10 @@ const RG = 0.2, FUORI = 0.18, ALTA = 0.545 // raggio delle gomme, quanto stanno 
 /** Le gomme che prendono i veicoli alla velocità della fune, li rallentano, li portano in giro e li rilanciano: ognuna gira alla velocità del suo punto, legata alla
  *  vicina da una cinghia fra due pulegge di raggio diverso. Sotto: la rotaia dei rulli, la guida che apre le morse, le sospensioni. */
 export function rotaia(C, zT, { da = -C.rampa, castello = C.grigio } = {}) {
-  const y0 = C.corda(-3.4), travi = [], ferri = [], lisci = [], gialli = [], N = Math.round((zT - da) / 0.47), passo = (zT - da) / N, gomma = giroDi([[RG - 0.055, -0.045], [RG - 0.012, -0.05], [RG, -0.032], [RG, 0.032], [RG - 0.012, 0.05], [RG - 0.055, 0.045]], 20)
+  const y0 = C.corda(-3.4), travi = [], ferri = [], lisci = [], gialli = [], N = Math.round((zT - da) / 0.47), passo = (zT - da) / N, gomma = giroDi([[RG - 0.055, -0.045], [RG - 0.012, -0.05], [RG, -0.032], [RG, 0.032], [RG - 0.012, 0.05], [RG - 0.055, 0.045]], 30)
   const cuore = disco(.132, .044, .042, 4, 20)
-  const cerchio = giroDi([[.129, -.02], [RG - .05, -.048]], 20)
-  const cerchio2 = giroDi([[RG - .05, .048], [.129, .02]], 20)
+  const cerchio = giroDi([[.129, -.02], [RG - .05, -.048]], 30)
+  const cerchio2 = giroDi([[RG - .05, .048], [.129, .02]], 30)
   for (const g of [gomma, cerchio, cerchio2]) corona(g)
   // l'elenco dei posti lungo il percorso: su un lato, attorno, giù dall'altro
   const posti = []; for (let k = 0; k <= N; k++) { const z = da + k * passo; posti.push([DIST, z, 0, 1, Math.max(0, C.corda(z) - y0)]) }
@@ -251,9 +251,9 @@ export function rotaia(C, zT, { da = -C.rampa, castello = C.grigio } = {}) {
 }
 /** Una rulliera di stazione: `n` ruote gommate da z = da, a passo costante, sopra (verso = 1) o sotto la fune; girano con lei. */
 export function rulli(C, da, n, passo = -0.42, { R = 0.17, sopra = true } = {}) {
-  const f = giroDi([[R - .05, -.016], [R - .035, -.04], [R + .01, -.044], [R + .01, -.03]], 20)
-  const f2 = giroDi([[R + .01, .03], [R + .01, .044], [R - .035, .04], [R - .05, .016]], 20)
-  const g = giroDi([[R + .002, -.032], [R - .004, 0], [R + .002, .032]], 20)
+  const f = giroDi([[R - .05, -.016], [R - .035, -.04], [R + .01, -.044], [R + .01, -.03]], 30)
+  const f2 = giroDi([[R + .01, .03], [R + .01, .044], [R - .035, .04], [R - .05, .016]], 30)
+  const g = giroDi([[R + .002, -.032], [R - .004, 0], [R + .002, .032]], 30)
   for (const superficie of [g, f, f2]) corona(superficie)
   const cuore = disco(R - .048, .032, .034, 5, 20)
   const pezzi = [[g, NERO], [f, ZINCO], [f2, ZINCO], [cuore, ZINCO],

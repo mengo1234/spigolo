@@ -69,7 +69,13 @@ Object.assign(scene, {
   'scale-sbarco': ['ingresso', [25.35,7.78,-6.58], [25.52,5.92,-2.62], 57],
   'scale-vano': ['ingresso', [26.74,4.46,2.52], [26.74,6.18,-3.05], 58],
 })
-const [cartella = 'prove/uscite/stazioni', ...scelte] = process.argv.slice(2)
+const [cartella = 'prove/uscite/stazioni', ...chieste] = process.argv.slice(2)
+// Una vista libera: nome=Impianto/valle/x,y,z/x,y,z/fov (valle, monte, deposito, ingresso o salone).
+const scelte = chieste.map(s => {
+  const [nome, resto] = s.split('=')
+  if (resto) { const [linea, dove, da, a, fov] = resto.split('/'); scene[nome] = [dove, da.split(',').map(Number), a.split(',').map(Number), +fov || 55, linea] }
+  return nome
+})
 const nomi = scelte.length ? scelte : base
 if (cartella === '--elenca') { console.log(Object.keys(scene).join(' ')); process.exit(0) }
 for (const n of nomi) if (!Object.hasOwn(scene, n)) throw Error('Vista sconosciuta ' + n)
@@ -174,7 +180,7 @@ try {
       quartiere.aggiorna(locali.valle.position.x, locali.valle.position.z, true)
       montate[nome] = { locali, imp, quartiere, gruppo }
       // Estratti di terreno a passo 2,5 m, registrati sulla stessa griglia dei tasselli di gioco.
-      for (const { position: c } of locali.ingresso ? [locali.ingresso, locali.monte] : nome === 'Rinneralm' ? [locali.valle, locali.monte] : [locali.valle]) {
+      for (const { position: c } of locali.ingresso ? [locali.ingresso, locali.monte] : [locali.valle, locali.monte]) {
         const g = new T.PlaneGeometry(200, 200, 80, 80).rotateX(-Math.PI / 2)
         const X = ap.min[0] + 2.5 * Math.round((c.x - ap.min[0]) / 2.5)
         const Z = ap.min[1] + 2.5 * Math.round((c.z - ap.min[1]) / 2.5)
@@ -211,6 +217,7 @@ try {
       sole.shadow.camera.updateProjectionMatrix()
       ap.funi.guarda(camera); ap.funi.muoviLinea(imp, P.x, P.y, P.z, tempo)
       quartiere.aggiorna(P.x, P.z, true); await finito(); quartiere.aggiorna(P.x, P.z, true)
+      if (nome === 'salone') r.render(scena, camera) // le cabine ferme si scambiano al primo disegno
       r.render(scena, camera)
       const gl = r.getContext()
       if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR) throw Error('Errore WebGL')

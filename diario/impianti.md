@@ -15,21 +15,35 @@ Riferimenti guardati (mai copiati): Street View al Malga Calice e in paese, il g
 - **Ponte della cabinovia**: il greto e il torrente della mappa, largo 20 metri, passavano sopra le assi e dentro le casse. Il terreno è spianato (`src/aperto.js`, una riga) e il nastro d'acqua e i massi della mappa si fermano dove comincia il torrente modellato (`inStazione` in `src/acqua.js`, usata da `src/massi.js`).
 - **Il banco di prova** (`prove/stazioni-studio.mjs`) aveva una luce piatta e nessun cielo da riflettere, e usava i pezzi della qualità bassa: le foto erano più brutte del gioco. Ora ha un cielo e usa la qualità chiesta.
 
+### Secondo passaggio: quello che da vicino non reggeva
+
+Richiesta: «Da vicinissimo si vedono ancora sfaccettati i cerchioni e i massi del torrente lontani dal ponte, e il resto che ancora non hai visto». Rifatto il giro di tutte le 14 stazioni con le viste libere di `prove/stazioni-studio.mjs` (`nome=Impianto/dove/x,y,z/x,y,z/gradi`). I pezzi nuovi stanno in `src/finiture.js`.
+
+- **Ruote**: gomme e cerchi a trenta lati, fori a dieci; da lontano sono le stesse a dieci lati di prima.
+- **Massi del torrente**: tutti fini entro nove metri, a tratti di otto metri; oltre, più leggeri di prima. La neve entra nella pietra invece di finire a triangoli, il piede è bagnato, a un metro si vedono grana e mica.
+- **Gusci delle stazioni**: fughe con la guarnizione, rivetti, sportelli da ispezione in mezzo ai pannelli. Prima c'era una spezzata bianca.
+- **Locali tecnici** (Wasserfalleralm, Saxner): grondaia col pluviale, ghiaccioli, quadro elettrico, finestra con le sbarre, griglia, paraspigoli, zoccolo. Quello a monte di Wasserfalleralm non aveva nemmeno la porta.
+- **Rimesse** (Enzian, Rinneralm, Saxner): lamiera grecata, vetri veri anche a Saxner. Dentro il pavimento era neve: ora è cemento, con scaffali, banco, fusti e bancale.
+- **Salone delle cabine a monte**: pavimento di cemento, cabine vere entro otto metri (al massimo quattro), appese alla guida con morsa e carrello. Prima si fermavano mezzo metro sotto.
+- **Blosegg**: portali a doppio T con piastre, fazzoletti e bulloni, bilancieri per le ruote, cisterna coi fondi bombati e le selle.
+- **Calcestruzzo**: bolle piccole e vena delle tavole al posto delle macchie grandi. **Neve sui tetti**: coltri tonde che sporgono.
+
 ## Conti
 
 - Risalite brevi: `prove/salite.mjs`, rifatta per intero nel browser sul codice finale: 14 risalite, da 10,5 a 14,5 secondi, senza stacchi in cima.
 - Limiti ritoccati nelle prove: Malga Calice da 91.000 a 99.500 triangoli (+9%), varchi (cabinovia in alta da 9.800 a 11.600, seggiovie circa +22%, solo da vicino), garitta Rinneralm. La stazione a valle intera resta sotto i suoi 145.000.
 - Perché i limiti sono cambiati. Malga Calice: garitta arredata, porte a telaio e ruote a venti lati invece di sedici. Varchi, riga 130: la misura era lo spessore fra tubo e faccia del pannello; ora il pannello è incassato in una cornice, la faccia sta a 0,026 (cabinovia) e 0,0175 (seggiovie) e la prova controlla in più che la cornice sporga di 9 mm.
+- Secondo passaggio, limiti delle prove: Malga Calice 114.000, Racines-Giovo a monte 187.000 (quasi tutto ruote, solo sotto i sette metri), rimesse 23.000 e 19.000; memoria della rotaia in `prove/pulegge.mjs` 4.500 e 6.900 KiB. `salite` e `code-impianti` non sono state rifatte: movimenti, percorsi e ostacoli non sono cambiati.
 - `prove/code-impianti.mjs`: code identiche a prima, 0–4 persone per il 99% del tempo; la più lunga è all'Enzian, 24 persone per 38 secondi.
 - `prove/costi.mjs`, prima e dopo: picco di triangoli 6,92 → 6,95 milioni, chiamate 221 → 233 in media, `muoviImpianti` 1,83 → 1,68 ms. La media dei triangoli sale da 1,72 a 2,20 milioni, ma su dieci campioni con la gente che si muove. A inquadratura fissa in ultra: ponte +8%, imbarco −9%, Calice +5%, varchi Enzian +12%.
 - Misurato solo con un disegnatore software: il costo dei pixel del nuovo smusso sul telefono non è verificato.
 
 ## Che cosa resta debole
 
-- Le gomme delle rulliere di stazione hanno venti lati: sotto il metro e mezzo il cerchione si vede ancora sfaccettato. La stazione a valle è a 144.914 triangoli su 145.000.
-- I massi del torrente lontani dal ponte hanno il cappello di neve a facce larghe, se ci si arriva addosso.
+- Triangoli a inquadratura fissa in ultra rispetto alla consegna precedente: da vicino di solito fra +0% e +10%, ma rimessa Saxner +16%, arrivo della cabinovia +13%, dentro il salone fino a +47%. Da lontano (Calice a 40 metri) +1%. Il torrente costa sei–otto chiamate in più.
+- Oltre gli otto metri le cabine ferme nel salone sono ancora sagome coi vetri scuri; avvicinandosi si nota lo scambio.
 - I varchi dell'Enzian superano di due punti il +10% di triangoli concesso da vicino.
-- Monte di Wasserfalleralm, Saxner, Blosegg e Calice: hanno preso materia nuova e garitte, ma nessuna forma propria in questo giro. I voti restano quelli di prima.
+- Monte di Saxner, Enzian e Rinneralm: fughe, sportelli e neve nuovi, ma la forma generale è quella di prima. I voti restano a 8.
 - Le funi e i morsetti non sono cambiati nei movimenti.
 - All'Enzian la fila può ancora arrivare a 24 persone.
 
@@ -44,4 +58,4 @@ A segnaletica: `src/cartelli.js` esporta in più `stampeStazione(altezza, piste,
 A paese: `src/quartiere.js` chiama `montaQuadri` dopo `montaScale`.
 A tavola: in `src/tavola-posa.js` la z della tavola in cabina passa da 0,325 a 0,304, altrimenti entrava nel sedile.
 
-Fogli: `prove/fogli/impianti-gioco.jpg`, `impianti-valle.jpg`, `impianti-seggiovie.jpg`, `impianti-veicoli.jpg`.
+Fogli: `prove/fogli/impianti-gioco.jpg`, `impianti-valle.jpg`, `impianti-seggiovie.jpg`, `impianti-veicoli.jpg`. Secondo passaggio: `impianti-vicino-1.jpg`, `impianti-vicino-2.jpg`, `impianti-vicino-3.jpg`.
