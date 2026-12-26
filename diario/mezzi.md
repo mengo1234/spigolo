@@ -17,3 +17,9 @@ Ramo `claude/ecstatic-brown-maiixj`. Prova da nodo: `fisica-mezzi`, `neve-mossa`
 - A incontri: `n.azione.fa === 'cade'` resta acceso finché uno è sulla lama; poi si rialza da solo. Eventi in `vivo.js`: `sepolto`, `innevato`, `rovesciato`.
 - A neve: un tronco caduto non è più «un albero in piedi» per `CaricoRami.trova` e `tocca`. Prima si rispezzava da solo a ogni contatto e si moltiplicava.
 - I muri delle case e i basamenti di cemento non cedono a niente. Staccionate, ringhiere e reti sì, e i pezzi si caricano.
+- A incontri: chi sta sui terrazzi dei rifugi non si carica sulla lama (solo la gente in pista). Le motoslitte lasciate in giro si spingono, ma non si caricano.
+
+## Numeri da sapere
+- Il fuoco si regola in `INCENDIO` (lingue, sbuffi) e `FUOCHI` (quanti fuochi insieme), con i valori per ogni livello.
+- `posa.vento` va da 0 a 1, non in metri al secondo: con la velocità intera la giacca si gonfia fino a bucare lo zaino.
+- Contro un mucchio fatto col gatto non c'è raccordo: chi ci sale perde la velocità che batte nella faccia (`peso.js`, `sciatore`). Le rampe del parco non cambiano.
