@@ -3,7 +3,7 @@
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 const [, , cartella = 'prove/uscite/sfuse', scelti = 'brinda,mangia,scoppio,sparo,casco'] = process.argv, W = 640, H = 420, TEMPI = (process.env.TEMPI ?? '0.05,0.4,0.9,2.6').split(',').map(Number); mkdirSync(cartella, { recursive: true })
-const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 200000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required'] })
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 400000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required'] })
 const inizio = Date.now(); let male = 0; const vero = (si, che) => { if (!si) male++; console.log(si ? 'ok' : 'NO', che) }
 const p = await b.newPage(); await p.setViewport({ width: W, height: H }); p.on('pageerror', (e) => { male++; console.log('ERR', e.stack?.split('\n').slice(0, 3).join(' | ')) }); p.on('console', (m) => ['error', 'warning', 'warn'].includes(m.type()) && !/404|toNon|willRead/.test(m.text()) && console.log('·', m.text().slice(0, 1500)))
 await p.evaluateOnNewDocument(() => { window.WebSocket = class { constructor() { this.readyState = 0 } addEventListener() {} send() {} close() {} } })
@@ -16,7 +16,7 @@ if (process.env.CHI) await p.evaluate((t) => { window.CHI = t.split(';').map((q)
 await p.evaluate(async (festa) => {
   const S = __s.S, sc = __s.scena, M = sc.ap, P = M.persone, c = sc.c, dormi = (ms) => new Promise((r) => setTimeout(r, ms)); S.fase = 'foto'; S.demo = false; S.passi = null; if (sc.guardia) sc.guardia.spenta = true; const passoVero = sc.passo.bind(sc); sc.passo = () => {}; P.fretta = true
   const q = S.R.extra.festa.posti.find((q) => q.nome.startsWith(festa)), eroe = { x: q.x, y: q.y, z: q.z + 40 }; M.prepara(q.x, q.z); await M.pronto; c.position.set(q.x + 3, q.y + 3, q.z + 9); c.updateMatrixWorld()
-  for (let k = 0; k < 160 && !q.scena?.gruppo.pronto; k++) { M.aggiorna(c, eroe, sc.t += 1 / 30); await dormi(30) }
+  for (let k = 0; k < 900 && !q.scena?.gruppo.pronto; k++) { M.aggiorna(c, eroe, sc.t += 1 / 30); await dormi(30) }
   const g = q.scena.gruppo, F = P.sfuse, { posaIdeale } = await import('/src/sciatore.js'), V = c.position.clone(), nel = (x, y, z) => V.set(x, y, z).applyMatrix4(g.G.matrixWorld).clone(), dt = 1 / 60, passo = (n) => { for (let i = 0; i < n; i++) { M.aggiorna(c, eroe, sc.t += dt); P.passo(dt, c, eroe); M.urti?.passo(dt, S.d, null) } }
   P.passo_ = P.passo; const da = M.aggiorna; M.aggiorna = (a, e, t) => { P.passo = () => {}; da(a, e, t); P.passo = P.passo_ }
   /** La camera dal lato più libero, un po' in alto. */

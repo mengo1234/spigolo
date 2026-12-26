@@ -180,7 +180,7 @@ function spinge(k, D, j) { const { a, b } = k, { n, Ea, Eb } = D, i = j / a.mass
 
 /** corpi: tutte le cose piccole, anche chi dorme. amb: attorno(c) → come in appoggi.js; fermi: [{ gusci, b, q }] le cose in ordine; urtato(q, v, c): una di quelle è stata colpita. */
 export function assesta(corpi, dt, amb) {
-  const vivi = corpi.filter((c) => !c.dorme); if (!vivi.length) return; for (const c of corpi) { c.vivo = !c.dorme; if (c.dorme) c.corre = 0 } vivi.forEach((c, i) => { c.ordine = i }); dt = Math.min(dt, 0.05); const n = Math.max(1, Math.ceil(dt / (vivi.some((c) => lungo(c.v) + lungo(c.w) * c.raggio > 1.5) ? PASSO : PASSO * 2) - 0.01)), H = dt / n
+  const vivi = corpi.filter((c) => !c.dorme); if (!vivi.length) return; for (const c of corpi) { c.vivo = !c.dorme; if (c.dorme) c.corre = 0 } vivi.forEach((c, i) => { c.ordine = i }); dt = Math.min(dt, 0.05); const n = Math.max(1, Math.ceil(dt / (vivi.length < 16 && vivi.some((c) => lungo(c.v) + lungo(c.w) * c.raggio > 1.5) ? PASSO : PASSO * 2) - 0.01)), H = dt / n
   for (const c of corpi) if (!c.dorme || c.visto !== c.p[0] + c.p[1] * 7 + c.p[2] * 13) { posiziona(c.gusci, c.p, c.q); c.b = tutto(c.gusci); c.visto = c.p[0] + c.p[1] * 7 + c.p[2] * 13; c.assi = null }
   // chi può toccare chi, in tutto il fotogramma
   const coppie = [], grossi = new Set(); for (const [i, c] of vivi.entries()) {
@@ -196,13 +196,13 @@ export function assesta(corpi, dt, amb) {
   for (let passo = 0; passo < n; passo++) {
     for (const c of vivi) { const f = Math.exp(-H * c.aria), { v, w } = c; v[1] -= 9.81 * H; for (let i = 0; i < 3; i++) { v[i] *= f; w[i] *= Math.exp(-H * 0.25) } const W = lungo(w); if (W > 28) for (let i = 0; i < 3; i++) w[i] *= 28 / W; if (passo) { posiziona(c.gusci, c.p, c.q); c.b = tutto(c.gusci); suo(c) } c.arriva = (lungo(v) + lungo(w) * c.raggio) * H * 1.15 + 0.002; c.tocca = 0; c.sullaNeve = 0; c.entrato = 0; c.murato = 0 }
     usati = 0; const C = [], metti = (k) => { if (k.d > 0.004 + 0.6 * k.a.arriva + 2 * Math.max(0, k.vn) * H) { usati--; return } C.push(k); // troppo lontano per arrivarci in questo passo
-      if (k.d < 0.003) k.a.tocca++; if (k.duro && -k.d > k.a.entrato) k.a.entrato = -k.d; if (!k.b && -k.d > k.a.murato) k.a.murato = -k.d }
+      if (k.d < 0.003) k.a.tocca++; if (k.duro && -k.d > k.a.entrato) k.a.entrato = -k.d; if (k.duro && !k.b && -k.d > k.a.murato) k.a.murato = -k.d }
     for (const c of vivi) { // la pedana, la neve, i triangoli fermi
       const { terra: t, arriva } = c, G = [], N = t.N
       for (const g of c.gusci) { const { W, r } = g; let sopra = 0; G.su = null; for (let i = 0; i < W.length; i += 3) { const x = W[i], y = W[i + 1], z = W[i + 2]; let su = false; for (const k of c.piani) { const e = k.inv; if (Math.abs(e[0] * x + e[4] * y + e[8] * z + e[12]) > k.w / 2 || Math.abs(e[2] * x + e[6] * y + e[10] * z + e[14]) > k.d / 2 || c.rotto?.(x, k.y, z)) continue; su = true; sopra++; const d = y - k.y - r; if (d < arriva) (G.su ??= []).push([x, z, y - r - d / 2, d]) } if (su) continue; const d = (y - (t.h - c.scavo / N[1] + t.gx * (x - t.x) + t.gz * (z - t.z))) * N[1] - r; if (d < arriva) (G.neve ??= []).push([x, z, y - r - d / 2, d]) }
         if (G.su) for (const [x, z, y, d] of scelta(G.su)) metti(contatto(c, null, false, [0, 1, 0], [x, y, z, d], c.m.attrito, c.m.molla, true)) // ogni pezzo coi suoi punti: due bastoncini poggiano tutti e due
         if (sopra * 3 !== W.length) for (const k of c.piani) { if (c.rotto?.(c.p[0], k.y, c.p[2])) continue; const o = (k.guscio ??= bordo(k)); if (lontane(g.b, o.b, arriva)) continue; let d = distanza(W, g.n, o.W, o.n); if (d < 0) d = -esce(W, g.n, o.W, o.n, null, null, c.assi, o.assi); if (d - r < arriva && VV[1] < 0.999) { const N = [VV[0], VV[1], VV[2]]; for (const p of punti(W, g.n, o.W, o.n, N, r, false)) metti(contatto(c, null, false, N, p, c.m.attrito, c.m.molla, true)) } } } // a cavallo del bordo della pedana
-      if (G.neve) for (const [x, z, y, d] of scelta(G.neve)) { if (d < 0.003) c.sullaNeve++; metti(contatto(c, null, false, N, [x, y, z, d], c.m.attrito + 0.15, 0, false)) }
+      if (G.neve) for (const [x, z, y, d] of scelta(G.neve)) { if (d < 0.003) c.sullaNeve++; if (d < -0.003) c.scavo = Math.min(t.posato + 0.05, c.scavo - d * H * 5);  metti(contatto(c, null, false, N, [x, y, z, d], c.m.attrito + 0.15, 0, false)) }
       const F = []; for (const m of c.muri) { if (lontane(c.b, m.b, arriva)) continue; const [nx, ny, nz] = m.n, T = m.T, q = T[0] * nx + T[1] * ny + T[2] * nz
         for (const g of c.gusci) { const e = g.b, su = ((e[0] + e[3]) * nx + (e[1] + e[4]) * ny + (e[2] + e[5]) * nz) / 2 - q, largo = ((e[3] - e[0]) * Math.abs(nx) + (e[4] - e[1]) * Math.abs(ny) + (e[5] - e[2]) * Math.abs(nz)) / 2; if (su - largo > arriva || su + largo < 0 || lontane(e, m.b, arriva)) continue; const { W, r } = g; let s = 1e9, u = -1e9; for (let i = 0; i < W.length; i += 3) { const h = W[i] * nx + W[i + 1] * ny + W[i + 2] * nz - q; if (h < s) s = h; if (h > u) u = h } if (s - r > arriva || u < 0.0005) continue
           // tutto davanti alla faccia: conta lei, e scivolando da un'asse all'altra non si inciampa. Se la scavalca, conta lo spigolo
@@ -231,7 +231,8 @@ export function assesta(corpi, dt, amb) {
     }
   }
   // spinto a forza dentro un muro o un tavolo: torna all'ultimo posto dove ci stava
-  for (const c of vivi) { if (c.murato < 0.003) c.libero = [...c.p, ...c.q]; else if (c.murato > 0.014 && c.libero) { const s = c.libero; for (let i = 0; i < 3; i++) { c.p[i] = s[i]; c.v[i] *= 0.2; c.w[i] *= 0.2 } for (let i = 0; i < 4; i++) c.q[i] = s[3 + i] } }
+  for (const c of vivi) { c.pausa = Math.max(0, (c.pausa ?? 0) - dt); if (c.entrato < 0.003) c.libero = [...c.p, ...c.q]; else if (c.murato > 0.014 && c.libero && !c.pausa) { c.pausa = 0.4; const s = c.libero; for (let i = 0; i < 3; i++) { c.p[i] = s[i]; c.v[i] *= 0.2; c.w[i] *= 0.2 } for (let i = 0; i < 4; i++) c.q[i] = s[3 + i] }
+    if (c.veglia > 4 && c.fondo > 0.008) { c.v[1] += 1.4; c.w[0] += Math.random() - 0.5; c.w[2] += Math.random() - 0.5; c.veglia = 1 } } // incastrato fra due cose e non ne esce: un saltello
   // si addormenta chi non si è spostato: conta dov'è, non il tremolio delle velocità
   for (const c of vivi) {
     const { p, q, segno: s } = c, stanco = c.veglia > 10 ? 9 : c.veglia > 5 ? 3 : 1; c.aTerra = c.tocca > 0
