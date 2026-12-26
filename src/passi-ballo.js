@@ -31,7 +31,8 @@ export function passiBallo(c, B, b, e, sul, hey) {
   // Il piede deve toccare al fotogramma più vicino alla cassa. Se la frequenza cala durante il passo,
   // adegua soltanto la durata residua, senza cambiare la destinazione né riavviare il movimento.
   const delta = Math.min(.12, intervallo), libero = c.piedi[i]
-  if (c.ub === colpo) {
+  if (c.ub === undefined || c.piedi[i].t < 1 && c.ub !== colpo) { c.ub = colpo; return } // chi arriva camminando finisce prima il suo passo
+  if (c.ub === colpo && c.inBallo === i) {
     if (libero.t < 1 && intervallo > 0) {
       const restano = (colpo - b) * battito / intervallo
       libero.T = restano < .5 ? delta / 2 : delta * (1 + restano) / (1 - libero.t)
@@ -71,5 +72,6 @@ export function passiBallo(c, B, b, e, sul, hey) {
   // Sulle figure a gambe larghe conserva abbastanza corsa per il ginocchio della gamba portante.
   const apertura = (.105 + c.X[B.largo]) * c.k
   dx = lato * (Math.min((sul ? .18 : .25) * c.k, apertura + lato * dx) - apertura)
+  c.inBallo = i
   c.passo(i, h.x + co * dx + si * dz, h.z - si * dx + co * dz, h.g, durata, su)
 }
