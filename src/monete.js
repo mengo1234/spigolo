@@ -47,17 +47,24 @@ function conio() {
 
 /** Il tondello. `parte`: +1 una faccia, −1 l'altra, 0 il taglio. Il rilievo sta nella carta; da vicino anche nei vertici. */
 function forma(grado) {
-  const P = [], N = [], S = [], I = [], lati = [22, 44, 96][grado], C = conio(), fascia = (righe, f) => { const b = P.length / 3; for (let j = 0; j < righe; j++) for (let i = 0; i <= lati; i++) f(i / lati * PI2, j); return (gira) => { for (let j = 0; j < righe - 1; j++) for (let i = 0; i < lati; i++) { const a = b + j * (lati + 1) + i, c = a + lati + 1; if (gira) I.push(a, a + 1, c, a + 1, c + 1, c); else I.push(a, c, a + 1, a + 1, c, c + 1) } } }
+  const P = [], N = [], S = [], I = [], lati = [18, 32, 80][grado], C = conio(), fascia = (righe, f) => { const b = P.length / 3; for (let j = 0; j < righe; j++) for (let i = 0; i <= lati; i++) f(i / lati * PI2, j); return (gira) => { for (let j = 0; j < righe - 1; j++) for (let i = 0; i < lati; i++) { const a = b + j * (lati + 1) + i, c = a + lati + 1; if (gira) I.push(a, a + 1, c, a + 1, c + 1, c); else I.push(a, c, a + 1, a + 1, c, c + 1) } } }
   for (const s of [1, -1]) {
-    const G = grado > 1 ? 26 : grado ? 3 : 1
+    const G = grado > 1 ? 20 : 1
     fascia(G + 1, (a, j) => { const r = 0.271 * j / G, x = Math.cos(a) * r, y = Math.sin(a) * r; P.push(x, y, s * (0.0165 + (grado > 1 ? C.alto(s * x, y) : 0.002))); N.push(0, 0, s); S.push(s) })(s < 0)
-    const orlo = [[0.271, 0.0185, 0, 1], [0.2712, 0.0195, -0.8, 0.6], [0.2728, 0.0248, -0.7, 0.7], [0.2745, 0.0256, 0, 1], [0.2975, 0.0252, 0, 1], [0.3015, 0.0238, 0.6, 0.8], [0.3035, 0.0205, 1, 0.1]]
+    const orlo = !grado ? [[0.271, 0.0185, -0.5, 0.8], [0.2745, 0.0256, 0, 1], [0.3035, 0.0205, 0.7, 0.7]] : [[0.271, 0.0185, 0, 1], [0.2712, 0.0195, -0.8, 0.6], [0.2728, 0.0248, -0.7, 0.7], [0.2745, 0.0256, 0, 1], [0.2975, 0.0252, 0, 1], [0.3015, 0.0238, 0.6, 0.8], [0.3035, 0.0205, 1, 0.1]]
     fascia(orlo.length, (a, j) => { const [r, z, n, k] = orlo[j], l = Math.hypot(n, k); P.push(Math.cos(a) * r, Math.sin(a) * r, s * z); N.push(Math.cos(a) * n / l, Math.sin(a) * n / l, s * k / l); S.push(s) })(s < 0)
   }
   fascia(2, (a, j) => { P.push(Math.cos(a) * 0.3035, Math.sin(a) * 0.3035, (0.5 - j) * 0.041); N.push(Math.cos(a), Math.sin(a), 0); S.push(0) })(false)
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('parte', new THREE.Float32BufferAttribute(S, 1)); g.setIndex(I); return g
 }
 
+/** Quello che si specchia nell'oro: lo usa anche la stella dorata (src/premi.js). `attorno(verso, ruvido)`. */
+export const GLSL_ATTORNO = /* glsl */`
+      float cM(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); } float rM(vec2 p){ p+=60.; vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(cM(i),cM(i+vec2(1,0)),f.x),mix(cM(i+vec2(0,1)),cM(i+vec2(1,1)),f.x),f.y); }
+      // quello che c'è attorno a una moneta su una pista: neve sotto, bosco e montagne all'orizzonte, foschia chiara e poi il blu
+      vec3 attorno(vec3 r,float q){ float a=atan(r.z,r.x)*2.2, m=.10+.10*rM(vec2(a*1.6,3.))+.05*rM(vec2(a*6.,9.)), w=.015+q*.42, h=r.y;
+        vec3 cielo=mix(vec3(.86,.91,.98),vec3(.17,.33,.68),smoothstep(.02,.75,h)), monti=mix(vec3(.055,.065,.070),vec3(.42,.47,.55),smoothstep(.35,.75,rM(vec2(a*3.3,h*16.)))), neve=vec3(.80,.84,.92)*mix(1.,.50,smoothstep(-.25,-.95,h))*(.86+.28*rM(r.xz*5.));
+        return mix(neve,mix(monti,cielo,smoothstep(m-w,m+w,h)),smoothstep(-.05-w,-.01+w*.6,h)); }`
 /** Oro vero e smalto a fuoco. */
 function oro() {
   const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.3, metalness: 1, side: THREE.DoubleSide, envMapIntensity: 0.25 })
@@ -67,11 +74,7 @@ function oro() {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSuo=position; vParte=parte; { mat3 M=mat3(viewMatrix)*mat3(modelMatrix)*mat3(instanceMatrix); vTx=normalize(M*vec3(1.,0.,0.)); vTy=normalize(M*vec3(0.,1.,0.)); vFase=fract(instanceMatrix[3].x*.37+instanceMatrix[3].z*.23); }')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vSuo,vTx,vTy; varying float vParte,vFase; uniform sampler2D uConio; uniform vec4 uLuceG; float smalto,patina,lucido;
-      float cM(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); } float rM(vec2 p){ p+=60.; vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(cM(i),cM(i+vec2(1,0)),f.x),mix(cM(i+vec2(0,1)),cM(i+vec2(1,1)),f.x),f.y); }
-      // quello che c'è attorno a una moneta su una pista: neve sotto, bosco e montagne all'orizzonte, foschia chiara e poi il blu
-      vec3 attorno(vec3 r,float q){ float a=atan(r.z,r.x)*2.2, m=.10+.10*rM(vec2(a*1.6,3.))+.05*rM(vec2(a*6.,9.)), w=.015+q*.42, h=r.y;
-        vec3 cielo=mix(vec3(.86,.91,.98),vec3(.17,.33,.68),smoothstep(.02,.75,h)), monti=mix(vec3(.055,.065,.070),vec3(.42,.47,.55),smoothstep(.35,.75,rM(vec2(a*3.3,h*16.)))), neve=vec3(.80,.84,.92)*mix(1.,.50,smoothstep(-.25,-.95,h))*(.86+.28*rM(r.xz*5.));
-        return mix(neve,mix(monti,cielo,smoothstep(m-w,m+w,h)),smoothstep(-.05-w,-.01+w*.6,h)); }`)
+${GLSL_ATTORNO}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       vec2 uvM=vec2(vParte<0.?-vSuo.x:vSuo.x,vSuo.y)/${(RAGGIO * 2).toFixed(3)}+.5; float faccia=step(.5,abs(vParte)); vec4 co=texture2D(uConio,uvM); vec2 pe=(co.rg*2.-1.)*1.5;
       smalto=faccia*co.a; patina=faccia*smoothstep(.02,-.30,co.b*2.-1.); lucido=faccia*max(smoothstep(.10,.55,co.b*2.-1.),.85*smoothstep(.2715,.273,length(vSuo.xy)));
@@ -122,7 +125,7 @@ export class Monete {
   }
   inizia(t) { this.uT.value = t; this.n.fill(0) }
   /** Una moneta da disegnare: vicina pezzo per pezzo, lontana in forma semplice. */
-  metti(matrice, lontana) { const v = Math.min(30, ARREDO.pezziVicini * 1.1); let k = lontana < v * 0.3 ? 0 : lontana < v ? 1 : 2; while (k < 2 && this.n[k] >= 40) k++; this.m[k].setMatrixAt(this.n[k]++, matrice) }
+  metti(matrice, lontana) { const v = Math.min(30, ARREDO.pezziVicini * 1.1); let k = lontana < 5.5 ? 0 : lontana < v ? 1 : 2; while (k < 2 && this.n[k] >= 40) k++; this.m[k].setMatrixAt(this.n[k]++, matrice) }
   finisci() { for (let k = 0; k < 3; k++) { this.m[k].count = this.n[k]; this.m[k].visible = this.n[k] > 0; this.m[k].instanceMatrix.needsUpdate = true } this.scoppi.visible = this.uT.value < this.fine }
   /** Lo scoppio resta con chi scia: (dx, dy, dz) è la moneta vista da lui, fila è la quante-esima di seguito. */
   scoppia(dx, dy, dz, fila) {
