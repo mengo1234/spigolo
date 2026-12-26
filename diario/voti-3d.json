@@ -227,9 +227,6 @@
   "après/lavagna": {"prima": 6, "dopo": 9, "foglio": "apres-legno.jpg", "nota": "Dietro è chiusa, con cerniere, catenella e gessi. Prima si leggeva il menu a rovescio."},
   "après/lanterna": {"prima": 4, "dopo": 8, "foglio": "apres-luci-griglia.jpg", "nota": "Braccio a ricciolo, tettuccio a due falde, crociere. Il ricciolo in cima è ancora sfaccettato."},
   "après/candela e tovaglia": {"prima": 2, "dopo": 8, "foglio": "apres-luci-griglia.jpg", "nota": "Bugia smaltata, cera che cola, tovaglia tessuta coi lembi che cadono."},
-  "après/griglia": {"prima": 3, "dopo": 8, "foglio": "apres-luci-griglia.jpg", "nota": "Graticola di tondini, brace e salsicce arrostite. I pezzi di brace sono ancora un po' squadrati da vicino."},
-  "après/festone": {"prima": 3, "dopo": 7, "foglio": "apres-luci-griglia.jpg", "nota": "Rametti veri attorno al cavo. Da vicino gli aghi restano piatti: da rifare."},
-  "après/lucine": {"prima": 3, "dopo": 9, "foglio": "apres-luci-griglia.jpg", "nota": "Lampadine a goccia col portalampada al posto degli ottaedri."},
   "scarponi/gente vicina": {"prima":4,"dopo":9,"foglio":"recupero-scarponi-gente.jpg","nota":"Lo stesso scarpone di chi gioca: punta tonda, linguetta larga, campitura sul fianco col nome, leve di traverso al piede."},
   "scarponi/gente media": {"prima":4,"dopo":9,"foglio":"recupero-scarponi-gente.jpg","nota":"Stessa forma e stessi colori, scarto di sagoma sotto il 3 per cento."},
   "scarponi/sagome lontane": {"prima":5,"dopo":9,"foglio":"recupero-scarponi-pista.jpg","nota":"Punta tonda e collo scavato, colori uguali avvicinandosi."},
@@ -246,5 +243,15 @@
   "massi/pietra": {"prima":5,"dopo":8,"foglio":"natura-sassi.jpg","nota":"Gneiss grigio senza vene da corteccia, tolte le scaglie di neve appese."},
   "luce/raggi": {"prima":5,"dopo":8,"foglio":"natura-raggi.jpg","nota":"Rimbalzo di colore e ombre sottili. Vedono solo ciò che è nell'inquadratura; da provare su AMD e telefono veri."},
   "neve/nevicata": {"prima":3,"dopo":8,"foglio":"natura-nevicata.jpg","nota":"Fiocchi veri, neve che si posa su cose e vestiti e cresce in pista. I solchi vecchi non si riempiono ancora alla vista."},
-  "neve/vestiti": {"prima":4,"dopo":8,"foglio":"natura-vestiti.jpg","nota":"Spalle, maniche, zaino e casco si imbiancano; chi corre se la scrolla. Sui polpacci segue troppo le pieghe."}
+  "neve/vestiti": {"prima":4,"dopo":8,"foglio":"natura-vestiti.jpg","nota":"Spalle, maniche, zaino e casco si imbiancano; chi corre se la scrolla. Sui polpacci segue troppo le pieghe."},
+  "après/griglia": {"prima": 3, "dopo": 9, "foglio": "apres-luci-griglia.jpg", "nota": "Graticola di tondini, brace che sfuma dal rosso alla cenere, salsicce arrostite."},
+  "après/festone": {"prima": 3, "dopo": 8, "foglio": "apres-luci-griglia.jpg", "nota": "Rami piegati lungo il cavo, con fiocco e luci. Gli aghi sono ancora un disegno su lamine: si vede sotto il mezzo metro."},
+  "après/lucine": {"prima": 3, "dopo": 9, "foglio": "apres-luci-griglia.jpg", "nota": "Lampadine a goccia col portalampada al posto degli ottaedri."},
+  "après/stufa a fungo": {"prima": 4, "dopo": 9, "foglio": "apres-caldo-acqua.jpg", "nota": "Rete fitta, manopola, cappello col bordo e neve posata. Prima la neve era un foglio sghembo."},
+  "après/alberello in vaso": {"prima": 3, "dopo": 8, "foglio": "apres-caldo-acqua.jpg", "nota": "Diciassette giri di rami, il tronco non si vede più. Gli aghi restano lamine da vicinissimo."},
+  "après/acqua della tinozza": {"prima": 4, "dopo": 9, "foglio": "apres-caldo-acqua.jpg", "nota": "Onde vere e bollicine fini al posto dei bolli bianchi. Il bordo resta fermo sul legno."},
+  "après/tavolo che crolla": {"prima": 5, "dopo": 9, "foglio": "apres-caldo-acqua.jpg", "nota": "Assi separate, traverse, piedini e viti."},
+  "après/piatto servito": {"prima": 2, "dopo": 8, "foglio": "apres-piatti.jpg", "nota": "Porcellana col fondo chiuso e il filetto, würstel coi tagli, crauti a fili, senape. I canederli hanno ancora qualche faccetta e speck a triangolini."},
+  "après/cassa del chiosco": {"prima": 4, "dopo": 9, "foglio": "apres-banco.jpg", "nota": "Fregi, medaglione, cassetto, manovella, importo leggibile dai due lati. I tasti sono ancora un po' sfaccettati dal lato dell'oste."},
+  "après/macchina del caffè": {"prima": 3, "dopo": 9, "foglio": "apres-banco.jpg", "nota": "Due gruppi coi portafiltri interi, griglia, manometro con le tacche, lance del vapore, tazzine col manico."}
 }

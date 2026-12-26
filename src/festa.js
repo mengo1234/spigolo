@@ -371,8 +371,8 @@ function sottoIPiedi(mondo, c, e, p) {
 export const pianiDi = (gente) => gente.filter((p) => p.fa === 'siede' && p.m?.tavolo).map((p) => ({ x: p.x + Math.sin(p.giro ?? 0) * .66, z: p.z + Math.cos(p.giro ?? 0) * .66, w: 1, d: .74, giro: p.giro ?? 0, y: (p.y ?? 0) + p.m.tavolo }))
 const SEDUTI = ['mangia', 'parla', 'beve', 'mangia', 'ride', 'parla', 'mangia', 'dorme'], GENTE = ['sciatore', 'sciatrice', 'piumino', 'montanaro', 'sciatrice', 'nonno', 'maestro', 'piumino', 'nonna', 'sciatore', 'tirolese', 'dirndl']
 /** Da «posti a tavola» di edile.js a persone con qualcosa da fare. */
-function aTavola(posti, nome) {
+export function aTavola(posti, nome) {
   return posti.map((p, i) => { const n = Math.abs(Math.round(p.giacca * 7 + i * 5 + nome.length)), seduto = p.posa === 'seduto' || p.posa === 'curvo', base = { tipo: GENTE[n % GENTE.length], x: p.x, y: p.y, z: p.z, giro: p.giro ?? 0, scala: p.scala, seme: n * 13 + i }
-    if (seduto) { const fa2 = SEDUTI[(n + i * 3) % SEDUTI.length], beve = fa2 === 'beve' || fa2 === 'parla' && n % 2; return { ...base, fa: 'siede', fa2, m: { quota: .472, tavolo: .783, bicchiere: beve ? 1 : -1, centro: { x: p.x + Math.sin(p.giro ?? 0) * 1.3, y: p.y + 1.25, z: p.z + Math.cos(p.giro ?? 0) * 1.3 } }, cose: fa2 === 'mangia' ? [['R', 'forchetta'], ['L', 'coltello']] : beve ? [['R', ['boccale', 'bombardino', 'vino'][n % 3]]] : [] } }
+    if (seduto) { const fa2 = SEDUTI[(n + i * 3) % SEDUTI.length], beve = fa2 === 'beve' || fa2 === 'parla' && n % 2; return { ...base, fa: 'siede', fa2, m: { quota: .472, tavolo: .783, panca: p.posto?.tondo ? null : p.posto, bicchiere: beve ? 1 : -1, centro: { x: p.x + Math.sin(p.giro ?? 0) * 1.3, y: p.y + 1.25, z: p.z + Math.cos(p.giro ?? 0) * 1.3 } }, cose: fa2 === 'mangia' ? [['R', 'forchetta'], ['L', 'coltello']] : beve ? [['R', ['boccale', 'bombardino', 'vino'][n % 3]]] : [] } }
     return { ...base, fa: p.posa === 'parla' ? 'parla' : 'sta', m: { mani: n % 2 ? 'tasche' : 'conserte', bicchiere: -1 } } })
 }
