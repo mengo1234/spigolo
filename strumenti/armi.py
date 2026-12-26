@@ -151,6 +151,7 @@ def lanci():
         b.append(R)
     P.metti('verde',anelli(b),0.9); P.metti('acciaio',tornito([(0.036,0.0118),(0.0375,0.0135),(0.043,0.0135),(0.0445,0.0118),(0.052,0.0108),(0.0555,0.0095),(0.057,0.006)],36,(0,0),'y')); P.metti('acciaio',scatola((0.004,0.053,0),(0.024,0.009,0.0125),0.0018))
     P.metti('acciaio',nastro([(0.012,0.0575,0),(0.022,0.057,0),(0.033,0.047,0),(0.0395,0.026,0),(0.0405,0.0,0),(0.037,-0.021,0)],0.0062,0.0009,40)); P.metti('acciaio',cilindro((-0.006,0.0525,-0.012),(-0.006,0.0525,0.013),0.0014,12,0.0003)); P.metti('acciaio',anello((-0.006,0.0525,0.0265),0.0135,0.0013,'x',40,8)); P.metti('giallo',tornito([(0.0305,0.0186),(0.031,0.0198),(0.035,0.0152),(0.0355,0.0138)],48,(0,0),'y'))
+    # granata, granataNeve e botti ora nascono in src/armi-fatte.js: questi tre restano solo come riferimento, i loro file non sono più in public/armi
     P.scrivi(OUT,'granata',dict(raggio=0.036),0.03)
     P=Pezzo(); o=sfera((0,0,0),0.0545,n=56)
     for v in o.data.vertices: v.co*=1+0.022*math.sin(v.co.x*150)*math.sin(v.co.y*140+1)*math.sin(v.co.z*160)+0.012*math.sin(v.co.x*420+2)*math.sin(v.co.y*390)*math.sin(v.co.z*450)
