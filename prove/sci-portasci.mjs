@@ -16,6 +16,7 @@ const gancio = registerHooks({ load(url, contesto, poi) {
 const { Figuranti } = await import('../src/figuranti.js')
 const { folla, modella, chiModella, vestito } = await import('../src/folla.js')
 const { portata } = await import('../src/attrezzi-gente.js')
+const { ORDINE_CABINA, equipaggio } = await import('../src/chi-sale.js')
 const { POSTI_CABINA } = await import('../src/veicoli.js')
 const { allaPorta } = await import('../src/imbarco-npc.js')
 gancio.deregister()
@@ -121,6 +122,42 @@ for (const attesa of coppie) {
 }
 assert.equal(richieste.size, 8)
 assert.equal(dueCabine(lontano, 'ultra'), 0)
+
+// Una squadra per cabina. Anche se cambia il livello di dettaglio, le
+// coppie assegnate non devono saltare al vicino né restare sul veicolo vuoto.
+const campioni = new Map()
+for (let n=-100; n<=100; n++) campioni.set(equipaggio(fig.imp,n),n)
+assert.deepEqual([...campioni.keys()].sort(),[0,2,4])
+const prova = new Matrix4()
+for (const livello of ['leggera','media','alta','ultra']) {
+  metti(livello)
+  for (const n of [4,2,0,2,4,0]) {
+    const squadra = equipaggio(fig.imp,campioni.get(n))
+    const presi = ORDINE_CABINA.slice(0,squadra)
+    rack.inizia(centro)
+    rack.pieni(vicina,0,squadra)
+    rack.pieni(distante,0,2)
+    rack.fine()
+    for (const [i,c] of coppie.entries()) {
+      const qui = presi.includes(i), la = ORDINE_CABINA.slice(0,2).includes(i)
+      const fine = !!c.primo?.visible
+      assert.equal(c.o.visible,c.o.count>0)
+      assert.equal(c.o.count+Number(fine),Number(qui)+Number(la))
+      if (fine) assert(qui && c.primo.matrix.equals(c.su))
+      let a = 0, b = 0
+      for (let j = 0; j < c.o.count; j++) {
+        c.o.getMatrixAt(j,prova)
+        if (prova.elements[12]>18) b++
+        else a++
+      }
+      assert.equal(a+Number(fine),Number(qui))
+      assert.equal(b,Number(la))
+    }
+  }
+}
+// L'istante 0 è riservato al giocatore. Per la prova delle quattro prese
+// serve la squadra completa, come per le misure di imbarco-npc.mjs.
+fig.imp.sempre = true
 
 const p = new Vector3(), q = new Vector3(), palmo = new Vector3(), inv = new Matrix4(), t = new Triangle()
 // Un unico parallelepipedo prenderebbe l'altezza della talloniera per

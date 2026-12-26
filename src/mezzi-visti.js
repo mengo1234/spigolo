@@ -1,0 +1,69 @@
+// Quello che si vede dei mezzi quando si muovono: la scocca, i ramponi che girano sul cingolo, le ruote, pattini e manubrio che sterzano, la lama che sale, la fresa.
+// I pezzi vengono dagli stessi disegni dei mezzi fermi (macchine.js, slitte.js, gatti.js) e si preparano a fette quando ci si avvicina: al momento di salire sono già pronti.
+import * as THREE from 'three'
+import { Banco } from './banco.js'
+import { cingolo } from './cingoli.js'
+import { CINGOLO, gatto, LAMA, RUOTE, TINTE } from './gatti.js'
+import { motoslitta } from './macchine.js'
+import { NASTRO, slitta } from './slitte.js'
+import { limita } from './corpo.js'
+
+const SLITTE = ['corpo', 'manubrio', 'pattino', 'costola'], GATTI = ['corpo', 'vetri', 'ruota', 'lama', 'fresa', 'costola']
+const deiGatti = (tipo, tinta = TINTE[tipo], nome = 'Gatto delle nevi') => ({ di: 'gatto', tipo, nome, pezzi: tipo === 'navetta' ? GATTI.filter((p) => p !== 'fresa') : GATTI, nastro: cingolo(...CINGOLO.giro), passo: CINGOLO.giro[4], fa: (B, numero, p) => gatto(B, tipo, tinta, numero, p) })
+const delleSlitte = (tipo, v, nome) => ({ di: 'slitta', tipo, nome, pezzi: SLITTE, nastro: cingolo(...NASTRO[tipo][0]), passo: NASTRO[tipo][0][4], fa: (B, numero, p) => slitta(B, tipo, v, p, numero) })
+/** Tutti i mezzi che si possono guidare. I nomi sono quelli delle serie parcheggiate (arredo-pista.js, avventura.js). */
+export const MEZZI = {
+  motoslitta: { di: 'slitta', tipo: 'soccorso', nome: 'Motoslitta del soccorso', pezzi: SLITTE, nastro: cingolo(-1.15, 0.12, 0.015, 0.36, 0.075), passo: 0.075, fa: (B, numero, p) => motoslitta(B, undefined, p) },
+  sportiva0: delleSlitte('sportiva', 0, 'Motoslitta sportiva'), sportiva1: delleSlitte('sportiva', 1, 'Motoslitta sportiva'), sportiva2: delleSlitte('sportiva', 2, 'Motoslitta sportiva'),
+  montagna0: delleSlitte('montagna', 0, 'Motoslitta da montagna'), montagna1: delleSlitte('montagna', 1, 'Motoslitta da montagna'), montagna2: delleSlitte('montagna', 2, 'Motoslitta da montagna'),
+  gatto0: deiGatti('pista'), gatto1: deiGatti('verricello', undefined, 'Gatto col verricello'), gatto2: deiGatti('navetta', undefined, 'Gatto navetta'), gatto3: deiGatti('pista', '#c2551a'),
+}
+const pronti = new Map(), coda = [], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), V = new THREE.Vector3(), UNO = new THREE.Vector3(1, 1, 1), SU = new THREE.Vector3(0, 1, 0), E = new THREE.Euler()
+let vetro = null; const materiaVetro = () => vetro ??= new THREE.MeshStandardMaterial({ color: 0x24343c, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.6 })
+
+/** Chiede i pezzi di un mezzo; li costruisce `lavora` un po' per volta. */
+export function prepara(nome, numero = '4', grado = 2) {
+  const k = `${nome}:${numero}:${grado}`; let p = pronti.get(k); if (p) return p
+  const T = MEZZI[nome]; p = { nome, T, m: {}, manca: T.pezzi.length }; pronti.set(k, p)
+  for (const q of T.pezzi) { const B = new Banco((q === 'costola' || q === 'ruota') && grado > 1 ? 1 : grado); coda.push({ p, nome: q, B, g: T.fa(B, numero, q) }) } return p
+}
+/** Millisecondi da spendere; Infinity finisce tutto. */
+export function lavora(ms = 1.5, solo = null) {
+  const fine = performance.now() + ms; let i = 0
+  while (i < coda.length) { const c = coda[i]; if (solo && c.p !== solo) { i++; continue } if (c.g.next().done) { c.p.m[c.nome] = c.B.maglia(); c.p.manca--; coda.splice(i, 1) } if (performance.now() > fine) return }
+}
+
+/** Un punto del cingolo spostato di t passi (0 … 1) verso il prossimo. */
+const fra = (P, i, t, out) => { const a = P[i], b = P[(i + 1) % P.length]; out[0] = a[0] + (b[0] - a[0]) * t; out[1] = a[1] + (b[1] - a[1]) * t; const u = Math.atan2(a[3], a[2]), v = Math.atan2(b[3], b[2]); out[2] = u + Math.atan2(Math.sin(v - u), Math.cos(v - u)) * t; return out }
+
+export class MezzoVisto {
+  /** I modelli guardano +z: il gruppo sta al suolo sotto il centro del mezzo. */
+  constructor(scena, pezzi) {
+    if (pezzi.manca) lavora(1e9, pezzi)
+    const T = pezzi.T, gattoso = T.di === 'gatto'; Object.assign(this, { T, tipo: T.di, scena, sterzo: 0, lama: 0 }); const g = this.g = new THREE.Group(), t = this.telaio = new THREE.Group(); g.add(t); g.userData.senzaPiede = true
+    const maglia = (nome) => { const o = new THREE.Mesh(pezzi.m[nome].geometry, pezzi.m[nome].material); o.castShadow = o.receiveShadow = true; o.userData.senzaPiede = true; return o }
+    const metti = (nome, x = 0, y = 0, z = 0, sx = 0) => { const o = maglia(nome), p = new THREE.Group(); o.position.set(sx - x, -y, -z); p.position.set(x, y, z); p.add(o); t.add(p); return p }
+    const tante = (nome, n) => { const c = new THREE.InstancedMesh(pezzi.m[nome].geometry, pezzi.m[nome].material, n); c.castShadow = c.receiveShadow = true; c.frustumCulled = false; c.userData.senzaPiede = true; c.instanceMatrix.setUsage(THREE.DynamicDrawUsage); t.add(c); return c }
+    metti('corpo'); this.lati = gattoso ? [-CINGOLO.x, CINGOLO.x] : [0]
+    if (gattoso) { const v = metti('vetri').children[0]; v.material = materiaVetro(); v.castShadow = false; v.renderOrder = 3; this.pala = metti('lama', ...LAMA.perno); if (pezzi.m.fresa) this.pennello = metti('fresa', 0, 0.75, -1.95); this.ruote = tante('ruota', RUOTE.z.length * 4) } else { this.manubrio = metti('manubrio', 0, 1.0, 0.07); this.pattini = [metti('pattino', 0.52, 0, 0.8), metti('pattino', -0.52, 0, 0.8, -1.04)] }
+    this.costole = tante('costola', T.nastro.length * this.lati.length); this.p = [0, 0, 0]; this.gira([0, 0], true); scena.add(g)
+  }
+  /** Le costole avanzano di quanto ha fatto ogni cingolo: basta spostarle di una frazione di passo, sono tutte uguali. Le ruote girano di quanto corre il nastro. */
+  gira(giri, subito = false) {
+    const { nastro: P, passo } = this.T, L = this.lati, t = this.tt ??= [0, 0]; let mosso = subito
+    for (let k = 0; k < L.length; k++) { const u = -(giri[L.length > 1 ? 1 - k : 0] ?? 0) / passo, f = u - Math.floor(u); if (Math.abs(f - t[k]) > 1e-4) mosso = true; t[k] = f } if (!mosso) return // a terra il nastro va all'indietro
+    let n = 0; for (let k = 0; k < L.length; k++) for (let i = 0; i < P.length; i++) { const p = fra(P, i, t[k], this.p); this.costole.setMatrixAt(n++, M.compose(V.set(L[k], p[0], p[1]), Q.setFromAxisAngle(X, p[2]), UNO)) } this.costole.instanceMatrix.needsUpdate = true
+    if (this.ruote) { n = 0; for (let k = 0; k < 2; k++) for (const z of RUOTE.z) for (const s of [-1, 1]) this.ruote.setMatrixAt(n++, M.compose(V.set(L[k] + s * RUOTE.dx, RUOTE.y, z), Q.setFromAxisAngle(X, (giri[1 - k] ?? 0) / RUOTE.r).multiply(Q1.setFromAxisAngle(SU, s > 0 ? 0 : Math.PI)), UNO)); this.ruote.instanceMatrix.needsUpdate = true }
+  }
+  /** f: la fisica (fisica-mezzi.js). */
+  segui(f, dt = 0) {
+    const g = this.g; g.position.set(f.x, f.y - (f.sotto ?? 0), f.z); g.quaternion.setFromAxisAngle(SU, Math.PI - f.rotta).multiply(Q1.setFromEuler(E.set(-f.becco, 0, f.rollio, 'XYZ')))
+    const t = this.telaio; t.position.y = f.molla * (this.tipo === 'gatto' ? 1 : 0.5); if (this.tipo === 'slitta') { // si ribalta sul fianco, non sul centro
+      g.position.y += Math.sin(Math.min(Math.abs(f.rollio), 1.57)) * 0.48; t.rotation.x = f.aria ? 0 : -0.05 * (f.pattina ?? 0) + f.molla * 0.25; this.sterzo += (f.sterzo * 0.42 - this.sterzo) * (dt ? 1 - Math.exp(-dt * 14) : 1); this.manubrio.rotation.y = -this.sterzo * 1.15; for (const p of this.pattini) { p.rotation.y = -this.sterzo; p.position.y = limita(-f.molla * 0.6, -0.04, 0.09) }
+      this.uno ??= [0]; this.uno[0] = f.cingolo; this.gira(this.uno) } else this.gira(f.giri ?? (this.fermo ??= [0, 0]))
+    g.updateMatrixWorld()
+  }
+  /** La lama: quota del filo da terra in metri (un po' sale dritta, un po' si rovescia indietro e tiene la neve); `scrolla` 0 … 1: il colpo che la svuota. */
+  alza(b, scrolla = 0) { this.lama = b; this.pala.position.y = LAMA.perno[1] + 0.3 * b; this.pala.rotation.x = -Math.asin(limita(0.86 * b / 1.6, -0.4, 0.86)) + scrolla * 0.85; if (this.pennello) this.pennello.rotation.x = b > 0.1 ? 0.22 : 0 }
+  togli() { this.scena.remove(this.g); this.costole.dispose(); this.ruote?.dispose() }
+}

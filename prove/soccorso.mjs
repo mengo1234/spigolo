@@ -142,6 +142,8 @@ const scena = new Scene(), mondo = {
   M: { piste:[] }, piste: { vicina: () => ({ margine:-12 }) }, coperto: () => 0, urto: () => null,
 }
 const altezza = (x,z) => .087*x - .162*z
+// Anche le tracce delle motoslitte seguono il pendio piano della prova.
+Object.assign(mondo, { altezza, grezza: altezza, min: [-250,-250], cunette: () => 0 })
 arredaPista({ mondo, altezza, libero: () => true })
 const scorte = scorta(scena)
 for (const f of [akja,slittino]) {

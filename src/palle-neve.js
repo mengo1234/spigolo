@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { Solchi } from './solchi.js'
-import { materiaZolle, pezzo } from './zolle.js'
+import { materiaZolle, pezzo, ZOLLE } from './zolle.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), P = V(), S = V(), A = V(), M = new THREE.Matrix4(), PI2 = Math.PI * 2
@@ -59,7 +59,7 @@ export const RAGGIO = 0.074
 export class PallaInMano {
   constructor() {
     this.g = new THREE.Group(); this.m = new THREE.Mesh(pallaPigiata(), materiaNeve()); this.m.castShadow = this.m.receiveShadow = true; this.g.add(this.m)
-    this.n = 34; this.grani = new THREE.InstancedMesh(pezzo(5, 2, 9), materiaNeve(), this.n); this.grani.frustumCulled = false; this.grani.count = 0; this.g.add(this.grani); this.da = Array.from({ length: this.n }, (_, i) => ({ p: V(), t0: caso(i) * 0.5, r: 0.006 + 0.012 * caso(i, 1) ** 2, giro: caso(i, 2) * 6 })); this.t = 9; this.k = 0
+    this.n = 34; this.grani = new THREE.InstancedMesh(pezzo(5, ZOLLE.piccole, 13), materiaZolle({ sforma: 0.34 }), this.n); this.grani.frustumCulled = false; this.grani.count = 0; this.g.add(this.grani); this.da = Array.from({ length: this.n }, (_, i) => ({ p: V(), t0: caso(i) * 0.5, r: 0.006 + 0.012 * caso(i, 1) ** 2, giro: caso(i, 2) * 6 })); this.t = 9; this.k = 0
   }
   /** Comincia: da dove arriva la neve, nel verso della mano (metri). svelta: se ne hai appena tirata una. */
   nasci(svelta = false, da = null) { this.t = 0; this.dura = svelta ? 0.5 : NASCE; for (const q of this.da) { const a = Math.random() * PI2; if (da) q.p.copy(da).add(P.set(tra(-0.3, 0.3), tra(-0.35, 0.35), tra(-0.3, 0.3))); else q.p.set(Math.cos(a) * tra(0.1, 0.28), tra(-0.5, -0.12), Math.sin(a) * tra(0.1, 0.28)) } }
