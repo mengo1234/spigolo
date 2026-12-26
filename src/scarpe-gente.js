@@ -116,6 +116,23 @@ function fai(nome, liv) {
       w += .006*retro*S(.122,.151,y)*(1-S(.225,.247,y))
       y += (.010*retro - .007*S(.6,.95,t))*S(.216,.255,y)
     }
+    if (!M.flette && y>.022) {
+      // Sotto il labbro resta l'impronta di 320 mm della piastra. Sopra,
+      // una cupola bassa e arrotondata si raccorda alla lingua concava.
+      // Usiamo la stessa dima anche per le nervature e le quattro leve.
+      const quota=y, punta=S(.56,.96,t), retro=1-S(.05,.46,t)
+      const collo=S(.047,.108,quota)*(1-S(.155,.236,quota))
+      const inclinazione=S(.154,.265,quota)
+      const guscio=S(.023,.042,quota)*(1-S(.063,.116,quota))
+      const arco=S(.063,.124,w)
+      y-=(.013+.003*s)*S(.027,.066,quota)*arco
+      w+=punta*(.004*guscio-.025*collo+.005*inclinazione)
+      w+=retro*(.007*S(.026,.08,quota)-.009*S(.092,.141,quota)+.021*inclinazione)
+      // Le alette del gambetto stringono alla caviglia e si aprono sul
+      // polpaccio. Lo spoiler centrale è più alto e la lingua sale davanti.
+      u*=1-.065*collo+.027*inclinazione
+      y+=(.012*retro*retro+.018*punta*punta-.004)*S(.211,.258,quota)
+    }
     return [u, y, w] }
   const fra = (r) => { r = lim(r, 0, anelli.length - 1); const i = Math.min(anelli.length - 2, Math.floor(r)), t = r - i, a = anelli[i], b = anelli[i + 1], o = anelli[i - 1] && !a.taglio ? anelli[i - 1] : a, q = anelli[i + 2] && !b.taglio ? anelli[i + 2] : b, cat = (f) => { const [w, x, y, z] = [f(o), f(a), f(b), f(q)]; return x + .5 * t * (y - w + t * (2 * w - 5 * x + 4 * y - z + t * (3 * (x - y) + z - w))) }
     return { d: [cat((n) => n.d[0]), cat((n) => n.d[1])], f: [cat((n) => n.f[0]), cat((n) => n.f[1])], t: cat((n) => n.t), p: cat((n) => n.p), e: cat((n) => n.e) } }
