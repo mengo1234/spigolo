@@ -53,10 +53,11 @@ export function muratura() {
         if(strato>7.5&&strato<8.5){ float f=uv.x*3.1-tempo*5.2+uv.y; vento=min(1.,uv.x*1.3); ondaM=vento*(.13*sin(f)+.05*sin(f*2.3+1.7)); objectNormal=normalize(objectNormal+vec3(cos(f)*.42*vento,0.,0.)*sign(objectNormal.z+.001)); }`),
       '#include <begin_vertex>', '#include <begin_vertex>\nif(vento>0.){ transformed.z+=ondaM; transformed.y-=.05*vento*(1.+sin(tempo*2.1+uv.y)); }')
     let f = sost(s.fragmentShader, '#include <common>', `#include <common>
-      uniform sampler2DArray tavole, rilievi; varying vec2 vUvM; varying float vStr;
+      uniform sampler2DArray tavole, rilievi; varying vec2 vUvM; varying float vStr; uniform float tempo;
       uniform int fogliPronti; const vec3 MEDIE[8]=vec3[8](${MEDIE.map((m) => `vec3(${m.map((v) => v.toFixed(3))})`)});
-      const int FO[13]=int[13](0,1,2,3,4,-1,-1,-1,-1,-1,5,6,7); // quale foglio per ogni strato
-      const float RUV[13]=float[13](.8,.86,.93,.93,.9,.78,.42,.93,.85,.5,.8,.84,.92); const float MET[13]=float[13](0.,0.,0.,0.,0.,0.,.55,0.,0.,0.,0.,0.,0.);`)
+      const int FO[16]=int[16](0,1,2,3,4,-1,-1,-1,-1,-1,5,6,7,-1,-1,-1); // quale foglio per ogni strato
+      const float RUV[16]=float[16](.8,.86,.93,.93,.9,.78,.42,.93,.85,.5,.8,.84,.92,.9,.05,.8); const float MET[16]=float[16](0.,0.,0.,0.,0.,0.,.55,0.,0.,0.,0.,0.,0.,0.,0.,0.);
+      vec3 fossetta(vec2 u){ vec2 g=vec2(u.x*8.,(u.y-.028)/.027); if(u.x>1.5||g.y<0.||g.y>3.) return vec3(0.); g.x+=.5*mod(floor(g.y),2.); vec2 c=fract(g)-.5; return vec3(c,1.-smoothstep(.26,.44,length(c))); } // i tondi pressati nel vetro del boccale`)
     f = sost(f, '#include <map_fragment>', `int st=int(vStr+.5), fo=FO[st]; float lungi=length(vViewPosition); bool legnoso=st==0||st==10; vec3 rnm=vec3(.5,.5,1.);
       { vec3 dis=texture(tavole,vec3(vUvM,float(max(fo,0)))).rgb, ril=texture(rilievi,vec3(vUvM,float(max(fo,0)))).rgb; if(fo>=fogliPronti) dis=MEDIE[max(fo,0)]; else if(fo>=0) rnm=ril; if(fo>=0){ if(legnoso){ float gl=dot(dis,vec3(.35,.5,.15)); dis=mix(vec3(gl)*vec3(1.1,1.,.86),dis,.5); } diffuseColor.rgb*=dis*mix(.42,1.,smoothstep(.1,.75,rnm.b)); } }`)
     f = sost(f, '#include <color_fragment>', `#include <color_fragment>
@@ -64,6 +65,17 @@ export function muratura() {
       if(st==0){ // ogni fila ha il suo tono (quello di ogni asse lo dà pezzi.js, giunta per giunta), e il legno vecchio perde un po' di colore
         float asse=floor(vUvM.y*${TAVOLE}.), ta=fract(sin(asse*12.9898)*43758.5453); diffuseColor.rgb*=.74+.52*ta;
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.5,.2)))*vec3(1.05,1.,.93),.12+.5*ta*ta*ta); }
+      if(st==13){ // la tela: fili di trama e ordito, cuciture lungo le stecche (x = quanto dista la cucitura) e orlo (y = quanto dista il fondo)
+        vec2 fw=fwidth(vUvM)*430.; float fili=(in3(vec3(vUvM.x*20.,vUvM.y*430.,1.))-.5)*(1.-smoothstep(.3,.9,fw.y))+(in3(vec3(vUvM.x*430.,vUvM.y*20.,9.))-.5)*(1.-smoothstep(.3,.9,fw.x)), cuc=min(abs(vUvM.x),abs(vUvM.y));
+        diffuseColor.rgb*=1.+.1*fili; diffuseColor.rgb*=.9+.1*smoothstep(.0,.05,cuc); diffuseColor.rgb*=.9+.16*in3(vPm*vec3(5.,1.3,5.)); // dove è doppia passa meno luce; aloni di pioggia
+        float px=fwidth(cuc)+1e-5, filo=1.-smoothstep(.0009,.0009+px,abs(cuc-.017)), lungo=abs(vUvM.x)<abs(vUvM.y)?vUvM.y:vUvM.x; diffuseColor.rgb*=1.-.24*filo*smoothstep(.2,.4,abs(fract(lungo*190.)-.5)*2.)*(1.-smoothstep(.004,.012,fwidth(lungo)*3.)); }
+      if(st==14){ // vetro pieno: al centro la birra è fonda, verso il bordo si schiarisce e il vetro fa il filo scuro
+        float nv=clamp(dot(normalize(vNm),normalize(cameraPosition-vPm)),0.,1.), alto=vUvM.y; vec3 c=diffuseColor.rgb, fo3=fossetta(vUvM);
+        c*=mix(vec3(1.7,1.6,1.5),vec3(1.02,.86,.62),smoothstep(.15,.95,nv)); c*=mix(.42,1.,smoothstep(.04,.34,nv)); c*=.82+.5*smoothstep(.0,.13,alto);
+        c*=1.+fo3.z*(-1.3*fo3.y-.7*fo3.x); 
+        if(lungi<4.){ float n=vUvM.x*26., col=floor(n), rr=ih(vec3(col,3.,7.)); vec2 b=vec2(fract(n)-.5,(alto*150.-tempo*(.5+rr))); float ce=floor(b.y), h2=ih(vec3(col,ce,1.)); float d=length(vec2(b.x*1.1+.5*(h2-.5),fract(b.y)-.5)); c+=(c*.9+vec3(.03,.025,.015))*step(.74,h2)*(1.-smoothstep(.06+.1*h2,.14+.12*h2,d))*(1.-smoothstep(2.,4.,lungi)); }
+        diffuseColor.rgb=mix(vec3(.5,.58,.6)*(.35+.65*nv),c,smoothstep(.008,.013,alto)); }
+      if(st==15&&lungi<5.){ vec2 us=vUvM; float bo=in3(vec3(us*520.,2.)), gr=in3(vec3(us*170.,5.)); diffuseColor.rgb*=.86+.16*bo+.1*gr-.22*smoothstep(.72,.95,gr*.6+bo*.4); }
       ${f.includes('vAO') ? `if(legnoso){ float esp=smoothstep(.4,1.,vAO)*smoothstep(.15,.85,in3(vPm*vec3(.8,1.7,.8))*.6+in3(vPm*vec3(3.,6.,3.))*.4); diffuseColor.rgb=mix(diffuseColor.rgb, (vec3(dot(diffuseColor.rgb,vec3(.34,.42,.24)))*1.12+.012)*vec3(1.03,1.,.95), .62*esp); }` : ''} // dove prende sole e pioggia il larice ingrigisce
       ${f.includes('vAO') ? `if(fo>=0&&lungi<${sporco}){ // le pareti si sporcano: colature sotto gronde e davanzali, schizzi e umido al piede del muro
         float par=(1.-smoothstep(.35,.7,abs(vNm.y)))*(1.-smoothstep(${sporco}*.5,${sporco},lungi)), corre=(vPm.x+vPm.z*.83)*(3.6+2.*in3(vec3(vPm.xz*.23,2.))), riga=in3(vec3(corre,vPm.y*.62,vPm.x-vPm.z))*.72+in3(vec3(corre*2.7,vPm.y*1.1,5.))*.28, cola=smoothstep(.58,.9,riga)*(.25+.75*in3(vPm*.9))*(.3+.7*(1.-smoothstep(.55,.95,vAO))); // più forti dove si è al riparo di una gronda o di un davanzale: di lì l'acqua cola
@@ -73,12 +85,20 @@ export function muratura() {
     f = sost(f, '#include <roughnessmap_fragment>', 'float roughnessFactor=RUV[st];'); f = sost(f, '#include <metalnessmap_fragment>', 'float metalnessFactor=MET[st];')
     f = sost(f, '#include <emissivemap_fragment>', 'if(st==9) totalEmissiveRadiance+=vColor.rgb*1.15;')
     // la neve al sole rimanda la luce in su, sulle pareti in ombra: così la pietra e le assi si leggono anche dietro casa
-    f = sost(f, '#include <aomap_fragment>', `{ vec3 nW=inverseTransformDirection(normal,viewMatrix); float su=.5-.5*nW.y; reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.95,.88)*(.05+.42*su*su)${f.includes('vAO') ? '*smoothstep(.2,1.,vAO)' : ''}; }\n#include <aomap_fragment>`)
+    f = sost(f, '#include <aomap_fragment>', `{ vec3 nW=inverseTransformDirection(normal,viewMatrix); float su=.5-.5*nW.y; reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.95,.88)*(.05+.42*su*su)${f.includes('vAO') ? '*smoothstep(.2,1.,vAO)' : ''}; }
+      if(st==14) reflectedLight.indirectDiffuse+=diffuseColor.rgb*.42;
+      #if NUM_DIR_LIGHTS > 0
+        if(st==13) reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*max(0.,-dot(normal,directionalLights[0].direction))*.075${f.includes('vAO') ? '*vAO' : ''}; // contro sole la tela si accende
+      #endif\n#include <aomap_fragment>`)
     f = sost(f, '#include <normal_fragment_maps>', `{ vec3 rn=vec3(rnm.xy*2.-1.,0.); rn.z=sqrt(max(.05,1.-dot(rn.xy,rn.xy))); vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 s0=dFdx(vUvM), s1=dFdy(vUvM);
       if(fo>=0){ vec3 a=cross(q1,normal), b=cross(normal,q0), T=a*s0.x+b*s1.x, B=a*s0.y+b*s1.y; float dd=max(dot(T,T),dot(B,B)); if(dd>0.){ dd=inversesqrt(dd); normal=normalize(T*dd*rn.x+B*dd*rn.y+normal*rn.z); } }
       if(st==3&&lungi<11.){ // l'intonaco passato a mano: onde larghe della cazzuola e grana di sabbia
         float qi=1.-smoothstep(4.,11.,lungi), hi=.0075*in3(vPm*vec3(5.,8.,5.))+.0034*in3(vPm*21.)+(lungi<4.?.0011*in3(vPm*95.):0.); vec3 r3=cross(q1,normal), r4=cross(normal,q0); float di=dot(q0,r3);
         vec3 gi=sign(di)*(dFdx(hi)*r3+dFdy(hi)*r4); float li=abs(di)*.5, lh=length(gi); if(lh>li) gi*=li/lh; normal=normalize(abs(di)*normal-qi*gi); }
+      if(st>=13&&lungi<14.){ float hh;
+        if(st==13){ float cu=min(abs(vUvM.x),abs(vUvM.y)); hh=(1.-smoothstep(5.,14.,lungi))*(.012*in3(vPm*vec3(6.,2.,6.))+.0022*in3(vPm*vec3(17.,7.,17.)))+(1.-smoothstep(1.5,4.,lungi))*.0008*smoothstep(.028,.016,cu); } // grinze, ribattuta, trama
+        else if(st==14) hh=-.0028*fossetta(vUvM).z; else hh=.0022*in3(vec3(vUvM*170.,5.))+.0007*in3(vec3(vUvM*520.,2.));
+        vec3 r5=cross(q1,normal), r6=cross(normal,q0); float d5=dot(q0,r5); vec3 g5=sign(d5)*(dFdx(hh)*r5+dFdy(hh)*r6); float l5=abs(d5)*.7, m5=length(g5); if(m5>l5) g5*=l5/m5; normal=normalize(abs(d5)*normal-g5); }
       if(st==7&&lungi<${crosta}){ // la neve vera non è liscia: gobbe del vento, crosta, grani
         float qn=1.-smoothstep(${crosta}*.35,${crosta},lungi), hn=.05*in3(vPm*1.6)+.011*(1.-smoothstep(6.,15.,lungi))*in3(vPm*6.)+(lungi<8.?.003*in3(vPm*30.):0.); vec3 r1=cross(q1,normal), r2=cross(normal,q0); float de=dot(q0,r1);
         vec3 gr2=sign(de)*(dFdx(hn)*r1+dFdy(hn)*r2); float lim=abs(de)*.55, lg=length(gr2); if(lg>lim) gr2*=lim/lg; normal=normalize(abs(de)*normal-qn*gr2); } }`)
