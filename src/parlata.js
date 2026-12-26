@@ -5,11 +5,11 @@ import { FRASI } from './frasi.js'
 export const REGOLE = { insieme: 2, lontano: 34, ripete: 420, ripeteForte: 45, fiato: 7, urla: 2.6 } // fumetti insieme, metri, secondi prima di ridire una frase (o un ordine), fra due chiacchiere, fra due urla
 /** Che persona è: decide le parole. */
 export function chiParla(n) {
-  if (n.ruolo === 'maestro') return 'maestro'; if (n.bimbo) return 'bimbo'; if (n.gruppo?.tipo === 'famiglia') return 'padre'; if (n.gruppo?.lingua === 'de' || (!n.gruppo && (n.i ?? 0) % 9 === 5)) return 'turista'
+  if (n.ruolo === 'pattuglia') return 'carabiniere'; if (n.ruolo === 'soccorritori') return 'soccorso'; if (n.ruolo === 'maestro') return 'maestro'; if (n.bimbo) return 'bimbo'; if (n.gruppo?.tipo === 'famiglia') return 'padre'; if (n.gruppo?.lingua === 'de' || (!n.gruppo && (n.i ?? 0) % 9 === 5)) return 'turista'
   return { imbranato: 'principiante', prudente: 'principiante', garista: 'sbruffone', velocista: 'sbruffone', giocoliere: 'sbruffone', testardo: 'anziano' }[n.tipo] ?? 'gente'
 }
 /** Quello che si dice anche col cuore in gola: aiuti e telefonate, e chi commenta quello che è appena successo. */
-const SERVE = /tuATerra|tuInPiedi|altroATerra|altroRisponde|carabinieri|appena successo|botto|sparo/, FUORI_LUOGO = /scuolaPiano|superato|ripassa|riconosce/
+const SERVE = /tuATerra|tuInPiedi|pattuglia|occorso|chiede|grazie|altroATerra|altroRisponde|carabinieri|appena successo|botto|sparo/, FUORI_LUOGO = /scuolaPiano|superato|ripassa|riconosce/
 const caso = (l) => l[Math.random() * l.length | 0]
 
 export class Parlata {

@@ -80,10 +80,27 @@ export const FRASI = {
     3: { gente: ['I carabinieri li ho già chiamati.', 'Vai via. Ti stanno già cercando.'], turista: ['Die Polizei kommt schon.'] },
   },
   // ───── Cade un altro
-  altroATerra: { gente: ['Tutto bene?', 'Ti fa male qualcosa?', 'Serve una mano?'], turista: ['Alles gut?'], anziano: ['Resta giù un attimo. Come va?'] },
+  altroATerra: { carabiniere: ['Come sta? Ha battuto la testa?', 'Stia giù un momento. Dove le fa male?'], gente: ['Tutto bene?', 'Ti fa male qualcosa?', 'Serve una mano?'], turista: ['Alles gut?'], anziano: ['Resta giù un attimo. Come va?'] },
   altroRisponde: { gente: ['Sì, sì. Dammi un minuto.', 'Tutto intero, grazie.', 'Ho solo preso una punta.', 'Sì. Più che altro la figuraccia.'], turista: ['Ja, ja. Alles gut.'], bimbo: ['Sì. Ho la neve nei guanti.'], principiante: ['Credo di sì. Come mi rialzo?'] },
   /** Cade per conto suo, davanti a te. */
   caduto: { gente: ['Tutto a posto. Ho preso una punta.', 'Lì sotto è ghiaccio.', 'Niente di rotto.'], principiante: ['Non girava più.', 'Mi si sono incrociati gli sci.', 'Basta, la prossima la faccio a piedi.'], sbruffone: ['Troppo peso indietro.', 'Ecco. Davanti a tutti.'], turista: ['Nix passiert.'], anziano: ['Con le lamine nuove non mi trovo.'], bimbo: ['Mi si è girato lo sci.', 'Ho la neve nel collo.'] },
+  cadutoLamina: { gente: ['Ho preso una lamina.', 'Mi si è incastrato lo spigolo.'], principiante: ['Lo sci è andato per conto suo.'], turista: ['Verkantet. Alles gut.'], bimbo: ['Mi si è girato lo sci.'] },
+  cadutoGhiaccio: { gente: ['Qui è ghiaccio vivo.', 'Occhio, sotto la neve è duro.'], principiante: ['Scivola tutto, qui.'], turista: ['Eisplatte. Vorsicht.'], anziano: ['Lastra di ghiaccio. Non l’ho vista.'], bimbo: ['Si scivola.'] },
+  cadutoIndietro: { gente: ['Ero seduto. Colpa mia.', 'Andavo troppo forte.'], sbruffone: ['Troppo peso indietro.'], principiante: ['Non riuscivo più a frenare.'], turista: ['Zu schnell gewesen.'] },
+  // ───── Uno a terra, chi lo aiuta, chi viene col toboga
+  chiedeMano: { gente: ['Mi dai una mano ad alzarmi?', 'Da solo non mi tiro su. Mi aiuti?'], turista: ['Kannst du mir helfen? Una mano?'], anziano: ['Dammi la mano, per favore.'], principiante: ['Non so come ci si rialza.'] },
+  chiedeMale: { gente: ['Il ginocchio. Non riesco ad appoggiarlo.', 'Mi sa che da solo non scendo.'], turista: ['Das Knie. Non riesco.'] },
+  grazieMano: { gente: ['Grazie. Adesso ci sto in piedi.', 'Grazie, davvero. Buona discesa.'], turista: ['Danke dir. Sehr nett.'], principiante: ['Grazie. Scendo pianissimo.'] },
+  grazieAltro: { gente: ['Ecco. Grazie.', 'Va già meglio. Grazie.'], turista: ['Danke. Geht schon.'] },
+  grazieMale: { gente: ['Grazie che ti sei fermato.'], turista: ['Danke fürs Anhalten.'] },
+  chiamaSoccorso: { gente: ['Soccorso piste? Una persona a terra, il ginocchio.', 'Servirebbe il toboga. Siamo a bordo pista.'], turista: ['Pistenrettung? Knieverletzung, am Pistenrand.'], carabiniere: ['Centrale, serve il toboga. Un ginocchio.'] },
+  soccorsoArriva: { soccorso: ['Eccoci. Dove le fa male?', 'Buongiorno. Non si muova, facciamo noi.'] },
+  soccorsoSpiega: { gente: ['È il ginocchio destro. Non lo appoggia.', 'È giù da dieci minuti. Non ha battuto la testa.'], turista: ['Das rechte Knie.'], carabiniere: ['Ginocchio. La testa non l’ha battuta.'] },
+  soccorsoVia: { soccorso: ['Scendiamo piano. Se fa male me lo dica.', 'Tutto chiuso. Si va.'] },
+  passaPiano: { gente: ['Piano! C’è uno a terra!', 'Passa largo! È a terra!'], turista: ['Langsam! Hier liegt jemand!'], carabiniere: ['Rallentare! Persona a terra!'] },
+  // ───── I carabinieri di ronda
+  pattugliaPiano: { carabiniere: ['Più piano. C’è gente sotto.', 'Moderi la velocità, grazie.', 'Qui si scende piano.'] },
+  pattugliaFermo: { carabiniere: ['Lei, si fermi.', 'Fermo lì.'] },
   // ───── Si passa, si supera
   passoDestra: { gente: ['A destra.', 'Passo a destra.'], turista: ['Rechts, bitte.'] }, passoSinistra: { gente: ['A sinistra.', 'Passo a sinistra.'], turista: ['Links, bitte.'] },
   /** Chi ama le gare: l’hai superato, e poi ti ha ripreso. */
@@ -125,6 +142,10 @@ export const NOTIZIE = [
   [(c) => c.botta, 'Hai visto che botta?', 'Sì. Però si muove.'], [(c) => c.botta, 'Andiamo a vedere?', 'Aspetta. Si sta rialzando.'],
 ]
 export const SCAMBI = {
+  pattuglia: [
+    [mattina, 'Fondo?', 'Duro in alto. Sotto tiene.'], [pranzo, 'Dopo passiamo dal rifugio?', 'Sì. Facciamo due parole con il gestore.'], [tardi, 'Ultimo giro e poi scendiamo.', 'Sì. Prima controlliamo il bordo.'], [nevica, 'Si vede poco.', 'Stiamo sul lato dei pali.'], [(c) => c.nera, 'Qui ieri tre cadute.', 'Restiamo un attimo.'],
+    [sempre, 'Tutto tranquillo.', 'Per ora.'], [sempre, 'Quello in rosso va un po’ forte.', 'Lo vedo. Se ripassa glielo dico.'], [sempre, 'La rete lì è giù.', 'La segnalo in centrale.'],
+  ],
   amici: [
     [mattina, 'Com’è sotto?', 'Duro. Però tiene.'], [mattina, 'A che ora siete arrivati?', 'Alle nove. C’eravamo solo noi.'], [pranzo, 'Quando si mangia?', 'Dopo questa. Al rifugio c’è già gente.'], [pranzo, 'Ultima e poi pausa?', 'Ultima. Ho una fame.'],
     [tardi, 'Ne facciamo un’altra?', 'Una. Poi ho le gambe finite.'], [tardi, 'A che ora chiudono?', 'Alle quattro e mezza. Ce la facciamo.'], [tardi, 'Sotto com’è?', 'Molle. Tieni gli sci vicini.'], [nevica, 'Si vede poco.', 'Stai vicino ai pali.'], [nevica, 'Quanta ne mette?', 'Dicono venti centimetri. Domani si scia bene.'],

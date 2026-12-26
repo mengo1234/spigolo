@@ -144,7 +144,7 @@ export class Sfide {
   /** Chi si può sfidare con un cenno: un adulto che scia qui accanto, mai i bambini né la scuola. */
   cerca(r) {
     const { H } = this, d = H.d; if (H.vicino?.(15) || H.incontri?.fermoVicino?.(9) || H.incontri?.sentito) return null
-    let m = null; for (const n of H.gente?.lista ?? []) if (n.vivo && !n.bimbo && n.ruolo !== 'allievo' && n.ruolo !== 'maestro' && n.stato === 'scia' && !n.giu && !n.azione) { const l = Math.hypot(n.x - d.x, n.z - d.z); if (l < r) { r = l; m = n } } return m
+    let m = null; for (const n of H.gente?.lista ?? []) if (n.vivo && !n.bimbo && n.ruolo !== 'allievo' && n.ruolo !== 'maestro' && !n.serve && n.stato === 'scia' && !n.giu && !n.azione) { const l = Math.hypot(n.x - d.x, n.z - d.z); if (l < r) { r = l; m = n } } return m
   }
 
   // ───────── nascere, affiancarsi, andarsene

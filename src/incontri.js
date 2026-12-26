@@ -145,7 +145,7 @@ export class Incontri {
   saluta(C, P) { const H = this.H; if (P && P.via.lunga - P.s > 120) C.segui(P.via, { s: P.s + 4, v: 9, amp: 3.5, onda: 38, scarto: Math.sign(P.l || 1) * 3 }); H.passanti = [...(H.passanti ?? []).filter((q) => q !== C), C].slice(-2) }
 
   // ───────── gli sciatori che girano già per Racines
-  fermoVicino(r) { const { H } = this, d = H.d; let m = null; for (const n of H.gente?.lista ?? []) if (n.vivo && !n.bimbo && n.ruolo !== 'allievo' && n.ruolo !== 'maestro' && n.stato === 'fermo') { const l = Math.hypot(n.x - d.x, n.z - d.z); if (l < r) { r = l; m = n } } return m }
+  fermoVicino(r) { const { H } = this, d = H.d; let m = null; for (const n of H.gente?.lista ?? []) if (n.vivo && !n.bimbo && n.ruolo !== 'allievo' && n.ruolo !== 'maestro' && !n.serve && !n.recita && n.stato === 'fermo') { const l = Math.hypot(n.x - d.x, n.z - d.z); if (l < r) { r = l; m = n } } return m }
   /** Hai salutato qualcuno (parla): se c'è uno fermo lì vicino, ti risponde. */
   chiama() { if (this.q) { const r = Math.hypot(this.C.x - this.H.d.x, this.C.z - this.H.d.z); if (r < 14) this.parla(this.q.tipo); return } const n = this.fermoVicino(9); if (n) { const C = this.prendi(n), g = this.memoria(C.chi.id), x = { tu: this.H.tu, stelle: 0 }; this.parla(g?.b <= -1 ? 'rancore' : g?.b >= 2 ? 'amico' : ['consiglio', 'complimento', 'sfotto'].find((k) => TIPI[k].quando(x)) ?? 'tedesco', C) } }
   /** Una faccia che non sia già lì vicino: di ognuno ce n'è uno solo. */

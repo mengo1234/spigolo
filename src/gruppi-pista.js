@@ -10,6 +10,7 @@ const fra = (a, b) => a + Math.random() * (b - a), uno = (l) => l[Math.random() 
 const MODI = {
   amici: { dietro: (k) => 5.5 + k * 6 + fra(-1, 1), lato: (k) => (k % 2 ? 1 : -1) * fra(1.4, 3), sfasa: 0.5, molla: 0.4 },
   coppia: { dietro: () => 1.6, lato: () => 2.7, sfasa: 0.08, molla: 0.8 },
+  pattuglia: { dietro: () => 3.4, lato: () => 2.4, sfasa: 0.35, molla: 0.6 },
   famiglia: { dietro: (k) => 4 + k * 3.8, lato: () => 0, sfasa: 0.12, molla: 0.7 },
 }
 
@@ -21,7 +22,7 @@ export class Compagnia {
   /** La linea di ognuno, dopo che gente-pista.js gli ha dato la sua. */
   linea(n) {
     const c = this.capo, C = CARATTERI[carattereDi(n)]; n.v = Math.min(n.v, 10.5)
-    if (n === c) { if (this.tipo === 'famiglia') n.v = fra(3.4, 4.4); if (this.tipo === 'amici') n.v = limita(n.v, 5.5, 9.5); if (this.tipo === 'coppia') n.v = limita(n.v, 4.5, 8); n.linea = 0 } else { n.amp = c.amp; n.onda = c.onda; n.fase = c.fase + this.M.sfasa * Math.sin(n.i * 5.1); n.linea = n.dilato; n.v = c.v }
+    if (n === c) { if (this.tipo === 'famiglia') n.v = fra(3.4, 4.4); if (this.tipo === 'amici') n.v = limita(n.v, 5.5, 9.5); if (this.tipo === 'coppia') n.v = limita(n.v, 4.5, 8); if (this.tipo === 'pattuglia') n.v = fra(5.2, 6.4); n.linea = 0 } else { n.amp = c.amp; n.onda = c.onda; n.fase = c.fase + this.M.sfasa * Math.sin(n.i * 5.1); n.linea = n.dilato; n.v = c.v }
     n.di = n.v; n.tetto = n === this.lento ? c.v * 0.8 : Math.max(c.v * 1.35, C.v[1]) // chi resta indietro ci mette del suo
   }
   /** Quanto gli manca al suo posto nella fila (+ è indietro), anche se il primo è già sulla pista dopo. */
@@ -80,7 +81,7 @@ export class Compagnia {
   /** Due che si parlano: prima quello che è appena successo, poi la neve, l'ora, la fame. Domanda, risposta, e a volte l'ultima parola. */
   conversano(fermi) {
     const G = this.G, c = { ...G.clima(), ...G.attorno(this.capo), crocchio: fermi.length }, de = this.lingua === 'de', fam = this.tipo === 'famiglia', bimbi = fermi.filter((n) => n.bimbo), grandi = fermi.filter((n) => !n.bimbo); if (!grandi.length || (fam && !bimbi.length && grandi.length < 2)) return
-    const L = [...(de || fam ? [] : NOTIZIE.map((q) => [2, q])), ...(SCAMBI[de ? 'tedeschi' : fam && !bimbi.length ? 'coppia' : this.tipo].map((q) => [1, q]))].filter(([, q]) => q[0](c) && !parlata.detta(q[1]) && !parlata.detta(q[2])); if (!L.length) { this.parlato = 20; return }
+    const L = [...(de || fam || this.tipo === 'pattuglia' ? [] : NOTIZIE.map((q) => [2, q])), ...(SCAMBI[de ? 'tedeschi' : fam && !bimbi.length ? 'coppia' : this.tipo].map((q) => [1, q]))].filter(([, q]) => q[0](c) && !parlata.detta(q[1]) && !parlata.detta(q[2])); if (!L.length) { this.parlato = 20; return }
     const [peso, q] = L.find(([p]) => p === 2) ?? uno(L), io = uno(grandi), tu = fam && bimbi.length ? uno(bimbi) : uno(fermi.filter((n) => n !== io)); if (!tu || !dice(io, q[1], 2.5, 2.3, peso, peso > 1 ? 'quello che è appena successo' : 'fra loro')) return
     G.mente.fa(io, uno(['indicaS', 'indicaD', 'pollice']), 1.3); this.battute = [{ n: tu, testo: q[2], t: 2.4, nota: peso > 1 ? 'quello che è appena successo' : undefined }]; if (q[3]) this.battute.push({ n: io, testo: q[3], t: 2.4 }); this.parlato = fra(9, 17)
   }
@@ -140,6 +141,6 @@ export class Gruppi {
       return g.aggiorna(h, d)
     })
     if (!G.fermiPronti && G.soste) return; let prove = primo ? 60 : 1; if (!primo && (this.attesa -= h) > 0) return; this.attesa = 0.7
-    while (this.lista.length < AFFOLLA.gruppi && prove-- > 0) this.nasce(d, primo)
+    while (this.lista.reduce((a, g) => a + (g.tipo !== 'pattuglia'), 0) < AFFOLLA.gruppi && prove-- > 0) this.nasce(d, primo)
   }
 }

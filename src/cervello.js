@@ -50,7 +50,7 @@ export class Cervello {
   rialzato(n) {
     const d = this.G.d, dist = d ? Math.hypot(d.x - n.x, d.z - n.z) : 99
     if (!n.daSolo) { if (dist < 30) { if (this.dice(n, 'urtato', 3, 3.6, n.conto || 1)) this.fa(n, n.conto >= 3 ? 'telefona' : n.conto >= 2 ? 'pugno' : 'sbraccia', 2.4) } return }
-    if (n.classe) { this.dice(n, n.motivoSolo ?? 'allievoCade', 2, 2.2); return } if (n.soccorso?.vivo && Math.hypot(n.soccorso.x - n.x, n.soccorso.z - n.z) < 7) { if (n.domanda) this.dice(n, 'altroRisponde', 2, 2.4); n.domanda = false; this.fa(n, 'pollice', 1.4) } else if (dist < 14) this.dice(n, 'caduto', 2, 2.4)
+    if (n.classe) { this.dice(n, n.motivoSolo ?? 'allievoCade', 2, 2.2); return } if (n.soccorso?.vivo && Math.hypot(n.soccorso.x - n.x, n.soccorso.z - n.z) < 7) { if (n.domanda) this.dice(n, 'altroRisponde', 2, 2.4); n.domanda = false; this.fa(n, 'pollice', 1.4) } else if (dist < 14) this.dice(n, n.causa ?? 'caduto', 2, 2.4)
   }
   /** Chi è fermo: ti guarda passare, ti riconosce, e se ti fermi lì ti dice perché sta aspettando. */
   fermo(n, dt, d, dist) {
@@ -123,8 +123,9 @@ export class Cervello {
         const ox = o.x - n.x, oz = o.z - n.z; if (o === n || !o.vivo || !(Math.abs(ox) < 40 && Math.abs(oz) < 40) || (n.classe && o.classe === n.classe)) continue
         const ov = o.giu || o.stato === 'fermo' ? 0 : o.vc, ux = Math.sin(o.yaw) * ov - nx, uz = Math.cos(o.yaw) * ov - nz, a = ox * tx + oz * tz; if (a < -1.2) continue // chi è dietro ci pensa lui
         if (o.classe && a < 38 && Math.abs(ox * tz - oz * tx) < 22) n.scolari = o.classe // una classe: si passa dall'altra parte, larghi
-        if (o.giu > 0.4 && a > 3 && a < 26 && !n.aiuta && !o.soccorso && !o.classe && !o.azione && C.liv > 0 && !C.duro && !n.gruppo && !n.classe && !n.finito && n.stato === 'scia' && !(n.fuga > 0) && Math.abs(ox * tz - oz * tx) < 9) { n.aiuta = 11; n.aiutaA = o; n.segnala = 0; n.chiesto = false; o.soccorso = n }
+        if ((o.giu > 0.4 || o.recita?.ferito === o && o.recita.chiama) && a > (o.recita ? 6 : 3) && a < 26 && !n.serve && !n.aiuta && !o.soccorso && !o.classe && !o.azione && C.liv > 0 && !C.duro && !n.gruppo && !n.classe && !n.finito && n.stato === 'scia' && !(n.fuga > 0) && Math.abs(ox * tz - oz * tx) < 9) { n.aiuta = 11; n.aiutaA = o; n.segnala = 0; n.chiesto = false; o.soccorso = n }
         if (o.giu > 0 && o.giu < 0.6 && a > 0 && a < 24 && n.visto2 !== o && !n.aiuta && n.stato === 'scia') { n.visto2 = o; const che = a < 9 ? this.spavento(n, ox * tz - oz * tx, 0.8) : null; if (che !== 'tira dritto' && !n.occhiata) n.occhiata = { n: o, t: 1 + 1.4 * Math.random() } } // uno cade lì davanti
+        if (o.recita?.ferito === o && a > 0 && a < 34 && !n.serve && Math.abs(ox * tz - oz * tx) < 11) { n.prudente = 0.6; if (n.visto3 !== o) { n.visto3 = o; n.occhiata = { n: o, t: 1.2 + 2 * Math.random() } } } // uno a terra: si passa piano e larghi, e si guarda
         const w = ux * ux + uz * uz; let t = w > 0.05 ? limita(-(ox * ux + oz * uz) / w, 0, 3) : 0, mx = ox + ux * t, mz = oz + uz * t, passa = mx * tz - mz * tx, r = Math.sqrt(mx * mx + mz * mz)
         if (o.qi === n.qi && ov > 0.5 && o.q) { // sulla stessa pista si conosce il ritmo delle curve di tutti e due: si guarda dove saremo quando lo raggiungo
           const ds = o.s - n.s, dv = v - ov, tc = dv > 0.25 ? limita(ds / dv, 0, 3.2) : ds < 2.5 ? 0.6 : 9; if (tc < 3.2) for (let k = -1; k < 2; k++) { const q = Math.max(0.1, tc + k * 0.4), l = G.lat(o, o.s + ov * q) - G.lat(n, n.s + v * q), m = Math.hypot(l, Math.max(0, Math.abs(ds - dv * q) - 0.6)); if (m < r) { r = m; t = q; passa = l } }
@@ -135,7 +136,8 @@ export class Cervello {
       }
     }
     // è caduto qualcun altro: il primo che passa si ferma e chiede
-    const A = n.aiutaA; if (A) { if (!A.vivo || n.aiuta <= 0) { n.aiutaA = null; n.aiuta = 0 } else { const ox = A.x - n.x, oz = A.z - n.z, q = this.soccorre(n, dt, ox * tx + oz * tz, ox * tz - oz * tx, cede, !A.giu, dist); vuole = q.vuole; cede = q.cede } }
+    const A = n.aiutaA; if (A) { if (!A.vivo || n.aiuta <= 0) { n.aiutaA = null; n.aiuta = 0 } else { const ox = A.x - n.x, oz = A.z - n.z, q = this.soccorre(n, dt, ox * tx + oz * tz, ox * tz - oz * tx, cede, !A.giu && !A.recita, dist); vuole = q.vuole; cede = q.cede } }
+    if (n.prudente > 0) { n.prudente -= dt; cede *= 0.7 }
     const o = n.davanti
     if (o?.vivo && vuole === null) {
       if (!n.tieni || n.fianco_) { const b = Math.abs(n.passa) > 0.15 ? n.passa : (o.x - n.x) * tz - (o.z - n.z) * tx; let s = Math.abs(b) > 0.1 ? -Math.sign(b) : lat > 0 ? -1 : 1; if (s * lat > mezza - 0.8 && !n.fianco_) s = -s; n.lato_ = s; n.tieni = 0.8 }
@@ -146,7 +148,7 @@ export class Cervello {
     // ───── quello che fa per conto suo
     if (C.salta && !n.salto && vuole === null && (n.trucco -= dt) < 0 && v > 5 && n.blend === 0) { n.trucco = fra(5, 13); n.salto = { t: 0, su: fra(0.9, 1), giro: Math.random() < 0.45 ? (Math.random() < 0.5 ? -1 : 1) : 0, posa: uno(['esulta', 'afferra', 'sbraccia']) } }
     if (n.salto) this.salta(n, dt)
-    if (n.tipo === 'imbranato' && n.stato === 'scia' && !n.aiuta && dist < 60 && (n.inciampa -= dt) < 0) { if (!n.sbilancia) { n.sbilancia = 1.3; this.fa(n, 'sbraccia', 1.4) } if (n.inciampa < -1.2) { n.inciampa = fra(25, 70); return this.cade(n, tx, tz, dist) } }
+    if (n.tipo === 'imbranato' && n.stato === 'scia' && !n.aiuta && dist < 60 && (n.inciampa -= dt) < 0) { if (!n.sbilancia) { n.sbilancia = 1.3; this.fa(n, 'sbraccia', 1.4) } if (n.inciampa < -1.2) { n.inciampa = fra(25, 70); if (G.soccorsi.calmo) return this.cade(n, tx, tz, dist) } }
     n.spinta = C.liv === 2 && v < n.v * 0.75 && cede > v + 1 ? Math.min(1, n.spinta + dt * 2) : Math.max(0, n.spinta - dt * 2) // prende velocità spingendo
     // ───── di lato ci si va con lo slancio di un corpo, non a scatti
     const meta = vuole ?? (dist < 14 && !d.a && tv > 2 ? 0 : limita(((n.linea ?? 0) - n.scarto) * 0.7, -1.4, 1.4)), spinta = C.liv === 2 ? 12 : C.liv ? 8 : 5; let as = limita((meta - n.vs) * 4, -spinta, spinta)
@@ -159,7 +161,8 @@ export class Cervello {
   }
   /** Ci si ferma accanto a chi è a terra (o dieci metri più su, a far segno), si chiede, si aspetta che sia in piedi. */
   soccorre(n, dt, av, fi, cede, inPiedi, dist) {
-    n.aiuta -= dt; const C = n.C, s = Math.sign(-fi) || 1, prima = n.segnala ? 11 : 2, vuole = limita(fi + s * (n.segnala ? 0.6 : 2.1), -1, 1) * C.cede
+    n.aiuta -= dt; const C = n.C, A = n.aiutaA, s = Math.sign(-fi) || 1, prima = n.segnala ? 11 : A?.recita ? 5 : 2, vuole = limita(fi + s * (n.segnala ? 0.6 : 2.1), -1, 1) * C.cede
+    if (A?.recita && n.vc < 0.5 && av < prima + 3 && A.recita.arriva(n)) return { vuole: 0, cede: 0 } // si slaccia gli sci e scende da lui: soccorsi-pista.js
     if (n.vc < 1.2 && av < prima + 3) {
       if (n.segnala) { if (!n.gesto) this.fa(n, 'croce', 2.4) }
       else if (!n.chiesto) { n.chiesto = true; const detto = this.dice(n, n.aiutaA ? 'altroATerra' : 'tuATerra', 2, 2.8); if (n.aiutaA) n.aiutaA.domanda = detto; this.fa(n, 'alt', 2) }
@@ -175,5 +178,5 @@ export class Cervello {
     n.alto = 0; n.gira = 0; const k = (t - volo) / 0.4; n.molla = Math.max(0, 0.9 * (1 - k)); if (k >= 1) { n.salto = null; n.molla = 0 }
   }
   /** Chi perde l'equilibrio da solo: nessuna colpa tua, e si rialza ridendoci su. */
-  cade(n, tx, tz, dist) { const v = n.vc * 0.6; Object.assign(n, { yawGiu: n.yaw, fx: tx * v, fz: tz * v, giu: 0.001, lato: Math.random() < 0.5 ? -1 : 1, protesta: 0, prima: null, daSolo: true, motivoSolo: null, gesto: null, vs: 0, as: 0, salto: null, alto: 0, gira: 0 }); n.cade = this.G.comeCade(n, Math.atan2(tx, tz), v); n.corpo.scale.x = n.lato; return null }
+  cade(n, tx, tz, dist, causa = 'quasi') { const v = n.vc * 0.6; Object.assign(n, { yawGiu: n.yaw, fx: tx * v, fz: tz * v, giu: 0.001, lato: Math.random() < 0.5 ? -1 : 1, protesta: 0, prima: null, daSolo: true, motivoSolo: null, gesto: null, vs: 0, as: 0, salto: null, alto: 0, gira: 0 }); n.cade = this.G.comeCade(n, Math.atan2(tx, tz), v, causa); n.corpo.scale.x = n.lato; n.causa = { lamina: 'cadutoLamina', scivola: 'cadutoGhiaccio', dietro: 'cadutoIndietro' }[causa] ?? 'caduto'; this.G.soccorsi.eCaduto(n); return null }
 }

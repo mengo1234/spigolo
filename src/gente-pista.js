@@ -9,6 +9,10 @@ import { CorpiPista } from './corpi-pista.js'
 import { Cervello, CARATTERI, carattereDi } from './cervello.js'
 import { Affollamento, AFFOLLA, via } from './affollamento.js'
 import { Gruppi, presta } from './gruppi-pista.js'
+import { SOCCORSO, inDivisa, stoffaDivisa } from './figure-soccorso.js'
+import { DIVISA } from './figure-azione.js'
+import { Pattuglia } from './pattuglia.js'
+import { Soccorsi, TERRA } from './soccorsi-pista.js'
 import { ScuolaSci, CLASSI } from './scuola-sci.js'
 import { arrivati } from './chi-sale.js'
 import { caso, fermo, istante, lato, momento, tecnica, vaga } from './tecnica.js'
@@ -63,6 +67,7 @@ export class AltriSciatori {
     Object.assign(this, { scena, altezza, percorsi: percorsi.map((q) => via(q, altezza)), quanti, soste, scie, affolla, clima, impianti, rifugi, lista: [], posti: [], pronti: false, t: 0, forte: -99, botta: -99, spari: -999, arrivati })
     this.corpi = new CorpiPista({ persone }) // da vicino la gente ha un corpo vero
     this.quanta = new Affollamento(this, { impianti, rifugi }); this.compagnie = new Gruppi(this); this.scuole = new ScuolaSci(this)
+    this.soccorsi = new Soccorsi(this); this.pattuglia = new Pattuglia(this) // chi è a terra e chi lo aiuta; i due carabinieri di ronda
     this.mente = new Cervello(this, dice) // chi vede, chi sente, chi decide: src/cervello.js
     this.fili = [vivo.su('sceso', (e) => { if (this.pronti && this.d && !this.d.a) this.quanta.sceso(e, this.d) }), vivo.su('paura', (e) => this.paura(e))]
     folla().then((F) => F.muoviti().then(async () => {
@@ -110,6 +115,8 @@ export class AltriSciatori {
     if (c.scia < this.soli) return this.aggiungi('scia'); if (!this.soste) return false
     if (c.gruppo < AFFOLLA.compagnia) return this.aggiungi('gruppo', c.gruppo % 4 === 2 ? 6 : c.gruppo % 14 === 6 ? 2 : undefined) // uno su quattro è un figlio
     for (let a = 0; a < AFFOLLA.classi; a++) if (!aule.has(a)) { const scuola = a % 2 ? 'grandi' : 'bimbi', K = CLASSI[scuola].corpi; this.aggiungi('maestro', [1, 0, 2][a % 3], { aula: a, scuola }); for (let k = 0; k < 6; k++) this.aggiungi('allievo', K[(k + a) % K.length], { aula: a, scuola }); return true }
+    if ((c.soccorsi ?? 0) < TERRA.scene * 2 + 1) return this.aggiungi('soccorsi', [0, 5, 1, 4, 2][(c.soccorsi ?? 0) % 5])
+    if (this.affolla) for (const [ruolo, divisa] of [['pattuglia', DIVISA], ['soccorritori', SOCCORSO]]) if ((c[ruolo] ?? 0) < 2) return this.aggiungi(ruolo, [4, 0][c[ruolo] ?? 0], { divisa, indole: 'esperto' })
     return false
   }
   aggiungi(ruolo, corpo, altro = null) {
@@ -119,14 +126,15 @@ export class AltriSciatori {
     const lod = new THREE.LOD(); maglie.forEach((o, k) => lod.addLevel(o, [0, 16, 60][k])); tronco.add(lod)
     g.add(tronco); g.visible = false; this.scena.add(g)
     const C = this.F.corporatura(i, corpo)
-    this.lista.push({ g, corpo: tronco, maglie, i, taglia: corpo, forma: 'scia', tavola: !!C.tavola, bimbo: !!C.bimbo, ruolo, stato: 'scia', vivo: false, attivo: true, giu: 0, q: null, pesi: new Float32Array(QUANTE_FERMO), t: 0, ritmo: 0.78 + ((i * 0.618) % 1) * 0.5, conto: 0, grato: 0, x: 0, z: 0, ...altro }); return true
+    this.lista.push({ g, corpo: tronco, maglie, i, taglia: corpo, forma: 'scia', tavola: !!C.tavola, bimbo: !!C.bimbo, ruolo, stato: 'scia', vivo: false, attivo: true, giu: 0, q: null, pesi: new Float32Array(QUANTE_FERMO), t: 0, ritmo: 0.78 + ((i * 0.618) % 1) * 0.5, conto: 0, grato: 0, x: 0, z: 0, ...altro })
+    if (altro?.divisa) { const n = this.lista.at(-1); n.panni = inDivisa(i, altro.divisa); const m = stoffaDivisa(n.panni); for (const o of maglie) o.material = m } return true
   }
 
   /** La maglia di chi scia o quella di chi è fermo: stessa persona, mosse diverse. */
   vestiForma(n, forma) {
     if (n.forma === forma) return
     n.forma = forma; if (n.corpo.rotation.z) { n.corpo.rotation.z = 0; n.corpo.position.set(0, 0, 0) } // interrotto a metà di un ruzzolone
-    n.maglie.forEach((o, k) => { o.geometry = this.F.figura(n.i, k, n.taglia, this.forme?.[forma] ?? forma === 'ferma')[0]; o.updateMorphTargets() }); if (n.C) this.piede(n)
+    n.maglie.forEach((o, k) => { o.geometry = this.F.figura(n.i, k, n.taglia, this.forme?.[forma] ?? this.soccorsi.forme[forma] ?? forma === 'ferma')[0]; o.updateMorphTargets() }); if (n.C) this.piede(n)
   }
 
   pesi(n, w) { for (const o of [n.maglie[1], n.maglie[2]]) o.morphTargetInfluences.splice(0, w.length, ...w) }
@@ -197,7 +205,7 @@ export class AltriSciatori {
   piede(n) { n.maglie[0].parent.scale.x = n.tavola && n.forma !== 'paura' && tecnica(n).goffo ? -1 : 1 }
 
   libera(n) { if (n.posto?.preso === n) n.posto.preso = null; n.posto = null }
-  spegni(n) { n.azione = null; this.corpi.svesti(n); this.libera(n); n.gruppo = null; if (n.soccorso) n.soccorso = null; n.vivo = false; n.parla = 0; if (n.fum) n.fum.visible = false; n.g.visible = false; n.giu = 0; n.corpo.rotation.z = 0 }
+  spegni(n) { n.azione = null; this.corpi.svesti(n); this.libera(n); n.gruppo = null; if (n.soccorso) n.soccorso = null; n.recita = n.attore = null; n.vivo = false; n.parla = 0; if (n.fum) n.fum.visible = false; n.g.visible = false; n.giu = 0; n.corpo.rotation.z = 0 }
 
   /** Dove sta, di traverso alla pista, chi è arrivato a `s`. */
   lat(n, s) {
@@ -275,7 +283,7 @@ export class AltriSciatori {
     this.d = d; this.qx = d.x; this.qz = d.z; this.t += dt; this.mente.passo(dt); parlata.passo(dt, d); if (this.manca()) this.nuovi = true; else if (this.nuovi) { this.nuovi = false; this.corpi.scalda(this.lista.map((n) => [n.i, this.F.corporatura(n.i, n.taglia)])).catch(() => {}) }
     if ((d.v ?? 0) > 15 && !d.a) this.forte = this.t; if (d.caduta) this.botta = this.t; this.nati = true
     if (this.fermiPronti) { const nuovo = primo || !this.hoScuola; if (primo) for (const K of [...this.classi]) if (Math.hypot(K.maestro.x - d.x, K.maestro.z - d.z) > this.quanta.raggio) K.spegni(); this.hoScuola = true; this.scuola(d, nuovo); this.scuole.passo(dt, d); this.compagnie.passo(dt, d, nuovo) }
-    this.quanta.passo(dt, d, primo)
+    this.quanta.passo(dt, d, primo); this.soccorsi.passo(dt, d); this.pattuglia.passo(dt, d)
     const vicino = Math.min(AFFOLLA.vicino, 400), medio = AFFOLLA.medio
     for (const n of this.lista) {
       if (!n.vivo) { n.g.visible = false; continue }
@@ -287,6 +295,7 @@ export class AltriSciatori {
       const x0 = n.x, z0 = n.z, y0 = n.y, pensava = n.va; if (lontano) QC.copy(n.g.quaternion)
       if (n.azione) this.azione(n, h, d, dist) // spaventati e colpiti: src/panico.js
       else if (n.giu) this.caduto(n, h, d)
+      else if (n.recita) n.recita.muove(n, h, d, dist)
       else if (n.stato === 'fermo' || n.stato === 'parte') this.sta(n, h, d, dist)
       else this.scia(n, h, d, dist)
       if (!n.vivo) continue
@@ -348,7 +357,7 @@ export class AltriSciatori {
     // la pista finisce: quella dopo, o di lato in fondo
     if (n.stato === 'scia' && !n.finito && n.q.lunga - n.s < (n.q.seguiti.length ? 5 : 50) && !(this.prosegue(n))) { if (!this.fermiPronti) { if (!this.soste || n.q.lunga - n.s < 8) return this.spegni(n) } else if (!this.soste && !n.q.fine.length) return this.spegni(n); else this.finisce(n) } // le figure di chi sta fermo arrivano un attimo dopo le altre
     // ogni tanto si decide di aspettare: un posto libero, in piano, più avanti sul proprio bordo; chi va al rifugio si ferma lì
-    if (n.stato !== 'scia' || (this.soste && !n.gruppo && !n.classe && !(n.fuga > 0))) {
+    if (n.stato !== 'scia' || (this.soste && !n.gruppo && !n.classe && !n.serve && !(n.fuga > 0))) {
       if (n.stato === 'scia' && !n.finito) {
         const m = n.meta; if (m && m.s - n.s < 40 && m.s > n.s + 12 && m.presi < 3) { n.meta = null; const l = m.lato * (n.q.w / 2 - 1.3), s = m.s + 1.8 * m.presi, o = n.q.qui(s, []), p = [o[0] + o[3] * l, o[1] - o[2] * l]; if (this.soste.libero?.(...p) !== false && !this.lista.some((o) => o.vivo && o.stato === 'fermo' && Math.hypot(o.x - p[0], o.z - p[1]) < 1.6) && !this.pieno({ q: n.qi, s, lat: l }, n, 2)) this.arrivaA(n, { q: n.qi, s, lato: m.lato, lat: l, tx: o[2], tz: o[3], x: p[0], z: p[1], preso: n }) }
         const p = n.posto ? null : (this.postiDi ??= this.percorsi.map((q, i) => this.posti.filter((p) => p.q === i)))[n.qi].find((p) => !p.preso && p.s - n.s > 22 && p.s - n.s < 40 && !this.pieno(p, n))
@@ -377,6 +386,7 @@ export class AltriSciatori {
     const m = momento(n, this), I = istante(n, dt, m, dist); if (n.stato === 'scia' && !n.classe) cede *= I.passo; if (n.ferma_ > 0) { n.ferma_ -= dt; cede = Math.min(cede, 0.6) } // la sua tecnica, la fatica, gli sbagli
     if (n.gruppo && n.stato === 'scia') cede = n.gruppo.passo(n, cede); if (n.fuga > 0) { n.fuga -= dt; cede = Math.max(cede, n.v * 1.35) }
     // ognuno guarda, prevede e decide a modo suo: si scansa, frena, sorpassa, saluta, o si impappina
+    const E = n.sbaglio_; if (E) { E.grave ??= this.soccorsi.grave(n, dist, discesa); if (E.grave && E.t > 0.55 * E.dura && dist > 5) { n.x = x; n.z = z; n.yaw ??= Math.atan2(tx, tz); n.sbaglio_ = n.sbilico = null; this.mente.cade(n, tx, tz, dist, E.nome); return } } // questo non lo riprende
     n.x = x; n.z = z; n.yaw ??= Math.atan2(tx, tz); const T = this.mente.pensa(n, dt, d, dist, tx, tz, this.lat(n, n.s), cede)
     if (!T) return // è caduto da solo
     cede = T.cede; plow = Math.max(plow, T.plow)
@@ -445,7 +455,7 @@ export class AltriSciatori {
 
   /** Centrato: gira su se stesso, scivola, si rialza, protesta, e poi torna a fare quello che faceva. */
   caduto(n, dt, d) {
-    n.giu += dt; let yaw = n.yawGiu
+    n.giu += dt; let yaw = n.yawGiu; if (n.resta && n.giu > 1.7 && this.soccorsi.prende(n)) return // questa volta non si rialza da solo
     const C = n.cade ?? CADUTE.mulinello, resta = 1 - n.giu / C.dura
     if (resta > 0) { n.x += n.fx * C.via * resta ** 2 * dt; n.z += n.fz * C.via * resta ** 2 * dt } // scivola un poco
     const R = C.rotoli ? liscio(0.3, 1.45, n.giu) : 0, ang = R * 6.2832 // i ruzzoloni sull'asse del corpo
@@ -466,9 +476,9 @@ export class AltriSciatori {
   }
 
   /** Come cade: spinto da dietro va in avanti, preso da davanti finisce di schiena, di lato gira o rotola; mai come gli ultimi due. */
-  comeCade(n, spinta, v) {
-    const c = Math.cos(verso(n.yaw ?? 0, spinta)), P = c > 0.5 ? ['faccia', 'rotola', 'mulinello'] : c < -0.5 ? ['schiena', 'trottola', 'mulinello'] : ['mulinello', 'rotola', 'trottola', 'schiena']
-    const L = P.filter((k) => !ultime.includes(k) && (v > 2 || k !== 'trottola')), k = uno(L.length ? L : P); ultime = [ultime.at(-1), k]; return CADUTE[k]
+  comeCade(n, spinta, v, causa = null) {
+    const c = Math.cos(verso(n.yaw ?? 0, spinta)), P = c > 0.5 ? ['faccia', 'rotola', 'mulinello'] : c < -0.5 ? ['schiena', 'trottola', 'mulinello'] : ['mulinello', 'rotola', 'trottola', 'schiena'], S = { lamina: ['faccia', 'rotola', 'mulinello'], scivola: ['schiena', 'mulinello', 'trottola'], dietro: ['schiena', 'trottola', 'rotola'] }[causa] ?? P
+    const L = S.filter((k) => !ultime.includes(k) && (v > 2 || k !== 'trottola')), k = uno(L.length ? L : Object.keys(CADUTE).filter((k) => k !== ultime.at(-1))); ultime = [ultime.at(-1), k]; return CADUTE[k]
   }
 
   /** Cade a un paio di metri da te, così poi non ti resta addosso. */
@@ -482,5 +492,5 @@ export class AltriSciatori {
     Object.assign(n, { yawGiu: yaw, fx: fermo ? dx / l * v : Math.sin(yaw) * v, fz: fermo ? dz / l * v : Math.cos(yaw) * v })
     n.x = x + dx / l * 2.4; n.z = z + dz / l * 2.4; n.giu = 0.001; n.lato = lato; n.cade = this.comeCade(n, Math.atan2(n.x - x, n.z - z), Math.hypot(n.fx, n.fz)); n.protesta = 0; n.corpo.scale.x = lato; n.motivoSolo = null; n.aiutaA = null // la caduta, specchiata
   }
-  togli() { for (const f of this.fili) f(); this.corpi.togli(); for (const n of this.lista) { this.scena.remove(n.g); n.maglie[0].material.dispose() } this.lista = []; this.pronti = false; this.F = null; this.chiusa = true }
+  togli() { for (const f of this.fili) f(); this.pattuglia.togli(); this.corpi.togli(); for (const n of this.lista) { this.scena.remove(n.g); n.maglie[0].material.dispose() } this.lista = []; this.pronti = false; this.F = null; this.chiusa = true }
 }

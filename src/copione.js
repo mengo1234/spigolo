@@ -19,6 +19,7 @@ export class Copione {
     this.storia = new Storia(this); this.incontri = new Incontri(this)
     this.vie_ = [filo.su('comando', Object.assign((e) => { if (e.giu) this.comando(e.che) }, { soli: ['parla', 'si', 'no'] })), filo.su('sparo', (e) => { if (Math.hypot(e.x - this.d.x, e.z - this.d.z) < 120) this.sparo = 1.5 }), filo.su('ricercato', (e) => { this.stelle = e.stelle ?? 0 }),
       filo.su('colpito', (e) => { if (e.rif instanceof Comparsa) this.colpiti.add(e.rif); else if (e.come === 'palla' || e.come === 'sparo') for (const C of this.tutte()) if (C.fa === 'scia' && Math.hypot(C.x - e.x, C.z - e.z) < 1.6) this.colpiti.add(C) }),
+      filo.su('soccorso', (e) => { this.moneta(e.premio ?? 10); this.suona?.('moneta') }), // hai dato una mano a uno a terra: soccorsi-pista.js
       filo.su('sfrattato', ({ nome, da }) => { if (nome === 'incontro' || nome === 'missione') this.interrompi(da) })]
   }
   butta() { for (const f of this.vie_) f(); this.interrompi() }
