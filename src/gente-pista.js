@@ -5,6 +5,7 @@ import { vivo } from './vivo.js'
 import { qualita } from './qualita.js'
 import * as THREE from 'three'
 import { folla, CADUTA_ALTRI, FERMO } from './folla.js'
+import { gestoLontano } from './cambio-presa.js'
 import { CorpiPista } from './corpi-pista.js'
 import { Cervello, CARATTERI, carattereDi } from './cervello.js'
 
@@ -430,7 +431,7 @@ export class AltriSciatori {
       if (n.spinta && !n.tavola) { const g = Math.sin(this.t * 7 + n.i); altro.condD = Math.max(altro.condD ?? 0, g * 0.5 * n.spinta); altro.condS = Math.max(altro.condS ?? 0, -g * 0.5 * n.spinta); uovo *= 1 - n.spinta } // a passo di pattinaggio, per prendere velocità
       if (n.aiuta > 0 && n.vc < 2 && n.liv > 0) altro.frenaD = Math.max(0, 1 - n.vc / 2)
       if (n.molla) uovo = Math.max(uovo, n.molla)
-      if (n.gesto && !n.corpoVero && n.gesto.nome !== 'afferra') { const a = 0.5 + 0.5 * Math.sin(this.t * 9), g = 0.7 * Math.min(1, n.gesto.t * 5, Math.max(0, n.gesto.dura - n.gesto.t) * 4); altro.protesta = g * a; altro.protestaB = g * (1 - a) } // da lontano il braccio alzato è quello della figura leggera
+      gestoLontano(n, dist, this.corpi.Q.entra, this.t, altro)
       if (meta) { const p = n.posto; altro[p.lato > 0 ? 'frenaD' : 'frenaS'] = meta; uovo = 0; punta = 0; plow = n.liv === 0 ? plow : 0 }
       this.muovi(n, c, punta, plow, uovo, altro)
     }

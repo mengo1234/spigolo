@@ -4,7 +4,14 @@
 import puppeteer from 'puppeteer-core'
 import { writeFileSync } from 'node:fs'
 
-const celle = process.env.CELLE ? JSON.parse(process.env.CELLE) : [
+// Con PRESA=1 la settima colonna sceglie la mano e l'ottava
+// l'altezza dell'inquadratura rispetto al polso. Senza lato resta il campo largo.
+const presa = process.env.PRESA === '1'
+const celle = process.env.CELLE ? JSON.parse(process.env.CELLE) : presa ? [
+  ['curva', 28, -40, .51, 1, 0, 'R', .2], ['curva', 28, 99, .61, 1, 1, 'L', -.1],
+  ['saluta', 38, -40, 3.8, 1.03, 1], ['indicaS', 47, 42, .61, 1, 0, 'L'],
+  ['spinta', 11, 76, 3.5, 1.04], ['spinta', 31, 76, 3.5, 1.04],
+] : [
   ['afferra', 28, -50], ['afferra', 42, -50], ['afferra', 60, -50],
   ['saluta', 33, -30], ['indicaS', 46, 26], ['esulta', 43, -30],
 ]
@@ -26,12 +33,15 @@ try {
     if (!adulti.length) throw Error('Nessun figurante con questa attrezzatura')
     for (const n of A.lista) A.spegni(n)
     C.Q.quanti = 1; C.Q.fine = 10
-    for (const [i, [nome, frame, az = -40, d = 4.1, y = 1, persona = 0]] of celle.entries()) {
+    for (const [i, [nome, frame, az = -40, d = 4.1, y = 1, persona = 0, lato, alzo = .14]] of celle.entries()) {
       const n = adulti[persona % adulti.length]
+      const spinta = nome === 'spinta', curva = nome === 'curva'
       const salto = ['esulta', 'afferra', 'volo'].includes(nome)
       n.indole = salto ? 'giocoliere' : nome === 'saluta' ? 'curioso' : nome === 'sbraccia' ? 'imbranato' : 'esperto'
       A.parte(n, 0, 10, A.livello(n))
       Object.assign(n, { x: x0, z: z0, vc: 9, curva: 0, frenata: 0, plow: 0, spinta: 0, molla: 0, alto: 0, v: 9 })
+      if (spinta) Object.assign(n, { vc: 3.2, v: 3.2, liv: 2, spinta: 1 })
+      if (curva) n.curva = .56
       n.g.visible = true
       A.posa(n, x0, z0, 0)
       A.muovi(n, 0, 0, 0, 0)
@@ -48,14 +58,15 @@ try {
         const dt = 1 / 60
         if (!f) {
           if (salto) n.salto = { t: 0, su: 1, giro: 0, posa: nome === 'volo' ? 'sbraccia' : nome }
-          else A.mente.fa(n, nome, 1.65)
+          else if (!spinta && !curva) A.mente.fa(n, nome, 1.65)
         }
         if (n.gesto && (n.gesto.t += dt) > n.gesto.dura) n.gesto = null
         if (n.salto) A.mente.salta(n, dt)
         if (nome === 'sbraccia') n.sbilancia = f < 0 ? 0 : Math.max(0, 1.1 - f * dt)
         A.posa(n, x0, z0, n.gira || 0)
         n.g.position.y += n.alto
-        A.muovi(n, 0, 0, 0, n.molla)
+        if (spinta) n.g.translateZ(f * dt * n.vc)
+        A.muovi(n, n.curva, 0, 0, n.molla)
         C.veste(n, n.stoffa, d, dt)
         C.fine()
       }
@@ -64,6 +75,19 @@ try {
       S.c.updateProjectionMatrix()
       S.c.position.set(x0 + Math.sin(a) * d, y0 + y + d * .14, z0 + Math.cos(a) * d)
       S.c.lookAt(x0, y0 + y, z0)
+      if (spinta) {
+        const centro = n.g.localToWorld(S.c.position.clone().set(0,y,0))
+        S.c.position.set(Math.sin(a)*d, alzo*d, Math.cos(a)*d).add(centro)
+        S.c.lookAt(centro)
+      }
+      if (lato) {
+        const { INDICE } = await import('/src/persone-corpo.js')
+        const polso = o.P.punto(S.c.position.clone(), INDICE[lato + '_Hand'])
+        const dito = o.P.punto(S.c.position.clone(), INDICE[lato + '_Finger2'])
+        const centro = o.g.localToWorld(polso.lerp(dito, .87))
+        S.c.position.set(Math.sin(a)*d, alzo*d, Math.cos(a)*d).add(centro)
+        S.c.lookAt(centro)
+      }
       S.mondo.aggiorna(S.c, S.casa, S.t); S.r.render(S.s, S.c)
       const xx = i % col * w, yy = (i / col | 0) * h
       g.drawImage(S.r.domElement, xx, yy)
