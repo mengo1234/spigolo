@@ -117,7 +117,7 @@ function scatenata(C, M, S, W, D, cosa) {
   // a braccetto: guardano il palco, quindi la sinistra di ciascuno sta verso −x
   tre.forEach((k, i) => { S.gente[k].vicini = [i > 0 ? tre[i - 1] : null, i < 2 ? tre[i + 1] : null]; S.gente[k].m.bicchiere = i === 0 ? 0 : i === 2 ? 1 : -1 })
   S.sci = { x: 1.65, z: 5.15, y: 1.2, gente: ['sciatore', 'sciatrice', 'maestro', 'anni80'].map((t, i) => S.uno(t, 'scigrappa', 1.65 + (i - 1.5) * .57, 5.0, 0, { m: { fase: 0 }, fisso: true })) }
-  banco(C, M, -6.05, -4.35); S.ostacoli.push({ x: -6.05, z: -4.35, w: 2.9, d: .9 }); S.piani.push({ x: -6.05, z: -4.35, w: 2.8, d: .7, y: 1.08 }); ombrellone(C, M, -7.1, -5.3, { y: 0, aperto: true, m: M.tela1, m2: M.tela2, r: 1.5, h: 2.7 })
+  banco(C, M, -6.05, -4.35); S.ostacoli.push({ x: -6.05, z: -4.35, w: 2.9, d: .9 }); S.piani.push({ x: -6.05, z: -4.35, w: 2.8, d: .7, y: 1.08 }); ombrellone(C, M, -7.0, -2.2, { y: 0, aperto: true, m: M.tela1, m2: M.tela2, r: 1.5, h: 2.7 })
   S.uno('cameriere', 'parla', -6.1, -5.25, 0, {}); S.uno('sciatore', 'beve', -6.8, -3.45, PI + .3, { m: { bicchiere: 1 }, cose: [['R', 'bombardino']] }); S.uno('sciatrice', 'parla', -5.95, -3.4, PI - .5, { m: { bicchiere: 1 }, cose: [['R', 'bombardino']] }); spruzza(S, 'bagnante', -5.15, -4.35, .3, 1.08, [-1.5, -1.2])
   tinozza(C, M, 5.95, -4.45); S.mobili.push(acquaCalda(5.95, -4.45, 1.02)); S.ostacoli.push({ x: 5.95, z: -4.45, w: 2.3, d: 2.3 }); for (const [a, t, b] of [[.5, 'bagnante', 1], [2.7, 'bagnina', -1], [4.6, 'bagnante', 1]]) S.uno(t, 'bagno', 5.95 + Math.sin(a) * .68, -4.45 + Math.cos(a) * .68, a + PI, { y: .12, m: { bicchiere: b, centro: { x: 5.95, y: 1.3, z: -4.45 } }, cose: b > 0 ? [['R', 'boccale']] : [], fisso: true })
   S.vapore = { x: 5.95, y: .95, z: -4.45, r: .8 }
