@@ -10,6 +10,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 import json
 import subprocess
+import os
 import numpy as np
 from scipy import ndimage, signal
 import soundfile as sf
@@ -32,7 +33,7 @@ def genera(righe, modello, cartella):
             rt.disable_telemetry_events()
             from supertonic import TTS
             tts = TTS(model_dir=str(modello), auto_download=False,
-                      intra_op_num_threads=2, inter_op_num_threads=1)
+                      intra_op_num_threads=int(os.getenv("FILI_VOCE","2")), inter_op_num_threads=1)
         v = r['voce']
         if v not in stili:
             stili[v] = tts.get_voice_style(v)

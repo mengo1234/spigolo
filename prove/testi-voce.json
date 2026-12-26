@@ -38015,5 +38015,886 @@
   "umore": "tuInPiedi",
   "seme": 1644293440,
   "pacco": "neve26-frasi-9"
+ },
+ {
+  "id": "npc26-a61ff655-regia",
+  "chiave": "Più piano, per favore. Così non le sto dietro.",
+  "voce": "M2",
+  "personaggio": "committente",
+  "testo": "Più piano, per favore. Così non le sto dietro.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 2787112533,
+  "pacco": "neve26-imprese-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Più piano, per favore.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Così non le sto dietro.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-0f528089-regia",
+  "chiave": "Sto bene. Però andiamo più piano.",
+  "voce": "M2",
+  "personaggio": "committente",
+  "testo": "Sto bene. Però andiamo più piano.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "imprese",
+  "seme": 257065097,
+  "pacco": "neve26-imprese-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b7d7f688-regia",
+  "chiave": "Mi aspetta? Non la vedo più.",
+  "voce": "M2",
+  "personaggio": "committente",
+  "testo": "Mi aspetta? Non la vedo più.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 3084383880,
+  "pacco": "neve26-imprese-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b51e7381-regia",
+  "chiave": "Ehi, la birra.",
+  "voce": "M2",
+  "personaggio": "committente",
+  "testo": "Ehi, la birra.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 3038671745,
+  "pacco": "neve26-imprese-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-0464a946-regia",
+  "chiave": "Ahi. Piano, c’è gente.",
+  "voce": "M2",
+  "personaggio": "committente",
+  "testo": "Ahi. Piano, c’è gente.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 73705798,
+  "pacco": "neve26-imprese-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-420b88de-regia",
+  "chiave": "Guarda dove vai, no?",
+  "voce": "M2",
+  "personaggio": "committente",
+  "testo": "Guarda dove vai, no?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 1108052190,
+  "pacco": "neve26-imprese-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-7b6873cf-regia",
+  "chiave": "Me l’hai rovesciata addosso.",
+  "voce": "M2",
+  "personaggio": "committente",
+  "testo": "Me l’hai rovesciata addosso.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 2070442959,
+  "pacco": "neve26-imprese-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-7f46129f-regia",
+  "chiave": "Ti ha sentito. Si è spostato più giù.",
+  "voce": "M2",
+  "personaggio": "committente",
+  "testo": "Ti ha sentito. Si è spostato più giù.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 2135298719,
+  "pacco": "neve26-imprese-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ha sentito.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Si è spostato più giù.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-e5e8fa13-regia",
+  "chiave": "Hai frenato tardi, è scappato. Riprova più giù.",
+  "voce": "M2",
+  "personaggio": "committente",
+  "testo": "Hai frenato tardi, è scappato. Riprova più giù.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 3857250835,
+  "pacco": "neve26-imprese-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Hai frenato tardi, è scappato.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Riprova più giù.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-884058c9-regia",
+  "chiave": "Ahi, la gamba.",
+  "voce": "M2",
+  "personaggio": "committente",
+  "testo": "Ahi, la gamba.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 2285918409,
+  "pacco": "neve26-imprese-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-cfedbbce-regia",
+  "chiave": "Più piano, per favore.",
+  "voce": "M2",
+  "personaggio": "committente",
+  "testo": "Più piano, per favore.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "imprese",
+  "seme": 3488463822,
+  "pacco": "neve26-imprese-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-eaf0844d-regia",
+  "chiave": "Curve più larghe.",
+  "voce": "M2",
+  "personaggio": "committente",
+  "testo": "Curve più larghe.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 3941631053,
+  "pacco": "neve26-imprese-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-da8f2cc2-regia",
+  "chiave": "Ma mi tiri le palle di neve?",
+  "voce": "M2",
+  "personaggio": "committente",
+  "testo": "Ma mi tiri le palle di neve?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 3666816194,
+  "pacco": "neve26-imprese-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-e7db6d3b-regia",
+  "chiave": "Caduta. Questa non la conto.",
+  "voce": "M2",
+  "personaggio": "committente",
+  "testo": "Caduta. Questa non la conto.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 3889917243,
+  "pacco": "neve26-imprese-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-e8e1c6e0-regia",
+  "chiave": "Tutto a posto? Riprova con calma.",
+  "voce": "M2",
+  "personaggio": "committente",
+  "testo": "Tutto a posto? Riprova con calma.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 3907110624,
+  "pacco": "neve26-imprese-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b9c2df65-regia",
+  "chiave": "Ma non ti fermi?",
+  "voce": "M2",
+  "personaggio": "committente",
+  "testo": "Ma non ti fermi?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 3116556133,
+  "pacco": "neve26-imprese-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-28360156-regia",
+  "chiave": "Scusa, insegno sci. Ti posso dare un consiglio?",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Scusa, insegno sci. Ti posso dare un consiglio?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 674627926,
+  "pacco": "neve26-incontri-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Scusa, insegno sci.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ti posso dare un consiglio?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-62c3a60b-regia",
+  "chiave": "Porta le ginocchia verso monte e tieni ferme le spalle.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Porta le ginocchia verso monte e tieni ferme le spalle.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 1656989195,
+  "pacco": "neve26-incontri-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-4c868ab1-regia",
+  "chiave": "Inclina e poi aspetta. Non spingere via la neve.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Inclina e poi aspetta. Non spingere via la neve.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 1283885745,
+  "pacco": "neve26-incontri-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Inclina e poi aspetta.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Non spingere via la neve.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-f76e3bdf-regia",
+  "chiave": "Nessun problema. Buona discesa.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Nessun problema. Buona discesa.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 4151196639,
+  "pacco": "neve26-incontri-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-acd8b1de-regia",
+  "chiave": "Belle curve. Sci da tanto?",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Belle curve. Sci da tanto?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 2899882462,
+  "pacco": "neve26-incontri-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-149909af-regia",
+  "chiave": "Ti guardavo da qui. Tieni bene la lamina.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Ti guardavo da qui. Tieni bene la lamina.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 345573807,
+  "pacco": "neve26-incontri-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti guardavo da qui.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Tieni bene la lamina.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-e5826836-regia",
+  "chiave": "Allora impari in fretta. Io ci ho messo anni.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Allora impari in fretta. Io ci ho messo anni.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 3850528822,
+  "pacco": "neve26-incontri-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Allora impari in fretta.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Io ci ho messo anni.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-04d2c00f-regia",
+  "chiave": "Si vede. Buona giornata.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Si vede. Buona giornata.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 80920591,
+  "pacco": "neve26-incontri-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-ba6c5905-regia",
+  "chiave": "Un’altra caduta? Forse le gambe sono stanche.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Un’altra caduta? Forse le gambe sono stanche.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 3127662853,
+  "pacco": "neve26-incontri-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Un’altra caduta?",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Forse le gambe sono stanche.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-885bf333-regia",
+  "chiave": "Ho visto la caduta. Tutto a posto?",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Ho visto la caduta. Tutto a posto?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 2287727411,
+  "pacco": "neve26-incontri-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-466a8f81-regia",
+  "chiave": "Meglio così. Qui sotto è ghiacciato, vai piano.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Meglio così. Qui sotto è ghiacciato, vai piano.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 1181388673,
+  "pacco": "neve26-incontri-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Meglio così.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Qui sotto è ghiacciato, vai piano.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-78ebb7e9-regia",
+  "chiave": "Bene. Se ti fermi un po’, poi scii meglio.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Bene. Se ti fermi un po’, poi scii meglio.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 2028713961,
+  "pacco": "neve26-incontri-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Bene.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Se ti fermi un po’, poi scii meglio.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-92de64ad-regia",
+  "chiave": "Ok. Chiedevo soltanto.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Ok. Chiedevo soltanto.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 2464048301,
+  "pacco": "neve26-incontri-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-6ebd7c44-regia",
+  "chiave": "Va bene. Quando superi passa largo, chi sta sotto non ti vede.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Va bene. Quando superi passa largo, chi sta sotto non ti vede.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 1857911876,
+  "pacco": "neve26-incontri-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Va bene.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Quando superi passa largo, chi sta sotto non ti vede.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-df58c4f7-regia",
+  "chiave": "Grazie. Chi sta sotto ha la precedenza.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Grazie. Chi sta sotto ha la precedenza.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 3747136759,
+  "pacco": "neve26-incontri-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Chi sta sotto ha la precedenza.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-6128d50c-regia",
+  "chiave": "Scusa, sei di qui? Non trovo la strada per il rifugio.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Scusa, sei di qui? Non trovo la strada per il rifugio.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 1630065932,
+  "pacco": "neve26-incontri-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Scusa, sei di qui?",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Non trovo la strada per il rifugio.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-135b5736-regia",
+  "chiave": "Scusa, il rifugio da che parte è? Non capisco la cartina.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Scusa, il rifugio da che parte è? Non capisco la cartina.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 324753206,
+  "pacco": "neve26-incontri-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Scusa, il rifugio da che parte è?",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Non capisco la cartina.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-0865076a-regia",
+  "chiave": "Ah, da lì. La tenevo al contrario. Grazie.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Ah, da lì. La tenevo al contrario. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 140838762,
+  "pacco": "neve26-incontri-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ah, da lì.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "La tenevo al contrario.",
+    "ritmo": 0.987,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.969,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-54f73bd4-regia",
+  "chiave": "Tieni, il caffè te lo offro io.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Tieni, il caffè te lo offro io.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 1425488852,
+  "pacco": "neve26-incontri-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-9b88eb52-regia",
+  "chiave": "Grazie lo stesso. Chiedo più giù.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Grazie lo stesso. Chiedo più giù.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 2609441618,
+  "pacco": "neve26-incontri-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-ff42225a-regia",
+  "chiave": "Ho preso una botta al ginocchio. Mi aiuti ad alzarmi?",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Ho preso una botta al ginocchio. Mi aiuti ad alzarmi?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 4282524250,
+  "pacco": "neve26-incontri-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho preso una botta al ginocchio.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi aiuti ad alzarmi?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-2662ed16-regia",
+  "chiave": "Mi si è girato lo sci. Mi dai una mano?",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Mi si è girato lo sci. Mi dai una mano?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 644017430,
+  "pacco": "neve26-incontri-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi si è girato lo sci.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi dai una mano?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-c8b8c74c-regia",
+  "chiave": "Grazie. Sono passati in dieci e non si è fermato nessuno.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Grazie. Sono passati in dieci e non si è fermato nessuno.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 3367552844,
+  "pacco": "neve26-incontri-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Sono passati in dieci e non si è fermato nessuno.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-47498185-regia",
+  "chiave": "Ce la faccio. Scendo piano.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Ce la faccio. Scendo piano.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "incontri",
+  "seme": 1195999621,
+  "pacco": "neve26-incontri-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b412acd1-regia",
+  "chiave": "Bella roba. Va bene, aspetto qualcun altro.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Bella roba. Va bene, aspetto qualcun altro.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 3021122769,
+  "pacco": "neve26-incontri-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Bella roba.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Va bene, aspetto qualcun altro.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-ef29deee-regia",
+  "chiave": "Aspetto gli altri. Ti do fastidio?",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Aspetto gli altri. Ti do fastidio?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 4012498670,
+  "pacco": "neve26-incontri-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-5d767fa4-regia",
+  "chiave": "Due minuti e riparto.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Due minuti e riparto.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 1568047012,
+  "pacco": "neve26-incontri-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-25b9b9c8-regia",
+  "chiave": "Hai ragione, da sopra non mi vedono.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Hai ragione, da sopra non mi vedono.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "incontri",
+  "seme": 632928712,
+  "pacco": "neve26-incontri-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-5058a096-regia",
+  "chiave": "Mi metto a bordo. Grazie.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Mi metto a bordo. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "incontri",
+  "seme": 1347985558,
+  "pacco": "neve26-incontri-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-a71b93ee-regia",
+  "chiave": "Oh. Ne bevi una con me? Offro io.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Oh. Ne bevi una con me? Offro io.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 2803602414,
+  "pacco": "neve26-incontri-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-e2035122-regia",
+  "chiave": "Dovevo berne una sola. Mi fai compagnia?",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Dovevo berne una sola. Mi fai compagnia?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "incontri",
+  "seme": 3791868194,
+  "pacco": "neve26-incontri-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Dovevo berne una sola.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi fai compagnia?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-628616bf-regia",
+  "chiave": "Salute. Poi però scendo con la cabinovia.",
+  "voce": "F3",
+  "personaggio": "passante",
+  "testo": "Salute. Poi però scendo con la cabinovia.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "incontri",
+  "seme": 1652954815,
+  "pacco": "neve26-incontri-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Salute.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Poi però scendo con la cabinovia.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
  }
 ]

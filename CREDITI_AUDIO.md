@@ -238,6 +238,9 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | neve26-frasi-7.ogg, neve26-frasi-7.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
 | neve26-frasi-8.ogg, neve26-frasi-8.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
 | neve26-frasi-9.ogg, neve26-frasi-9.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
+| neve26-imprese-0.ogg, neve26-imprese-0.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Dialoghi imprese |
+| neve26-incontri-0.ogg, neve26-incontri-0.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Dialoghi incontri |
+| neve26-incontri-1.ogg, neve26-incontri-1.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Dialoghi incontri |
 
 Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 
@@ -268,3 +271,5 @@ Il campione di ascolto `prove/ascolto/toni.mp3` è un estratto delle prese di To
 `prove/ascolto/toni-take0.mp3` e `prove/ascolto/toni-take1.mp3` usano il preset M3. `prove/ascolto/toni-take2.mp3` usa M4. Provini di regia generati localmente con Supertonic 3 di Supertone, Open RAIL-M. Nessuna clonazione.
 
 `prove/ascolto/toni-parlato.mp3` è la seconda lettura accelerata del 3% senza alzare l'intonazione. `prove/ascolto/toni-in-gioco.mp3` contiene le due battute del pacco `neve26-trama-0` con il testo originale, montate per frase e accelerate del 3%. Supertone, Supertonic 3, preset M3, Open RAIL-M.
+
+`public/voci/allegri26.ogg` e `public/voci/allegri26.m4a` contengono una risata, risate di gruppo, un grido di gioia della scuola sci e un'esultanza della folla adulta. Effetti non verbali originali di Spigolo generati con OpenAI Sound, senza registrazioni di persone reali. Uso e distribuzione secondo le [condizioni di OpenAI](https://openai.com/policies/terms-of-use/).

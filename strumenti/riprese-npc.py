@@ -1,6 +1,6 @@
 """Incidi solo i testi mancanti del giro del 26/12. Eseguire dalla radice."""
 from pathlib import Path
-import json, sys, runpy, zlib
+import json, sys, runpy, zlib, re
 from collections import defaultdict
 
 copione = Path('prove/testi-voce.json')
@@ -42,9 +42,57 @@ for l in battute:
         gruppi[zona].append(dict(id=f'npc26-{seme:08x}',chiave=k,voce=v,personaggio=chi,testo=t,
             lingua='de' if de else 'it',ritmo=1.11 if urgente else 1.035+(seme%5)*.009,
             umore=info.split(', ')[-1],seme=seme,pacco=nome))
+# Gli incontri e le sfide hanno sei interpreti fissi. Le prime battute
+# tedesche hanno precedenza per controllare accento e sottotitoli.
+cast = [('luca','M2'),('marta','F5'),('samuel','M4'),('otto','M5'),('nives','F1'),('jonas','M3')]
+for n, (attore, timbro) in enumerate(cast):
+    for tipo, frasi in [('incontri',gruppi['incontri']), ('inviti',[x for x in gruppi['sfide-gente'] if x['chiave'].startswith('sfida-M/')])]:
+        for j, r in enumerate(frasi):
+            chiave = f'p{n}/'+r['testo']
+            if chiave in fatte: continue
+            fatte.add(chiave)
+            seme = zlib.crc32((chiave+timbro).encode())
+            nome = f'{tipo}-{attore}-neve26-{j//16}'
+            gruppi['cast'].append(dict(r, chiave=chiave, voce=timbro, personaggio=attore,
+                seme=seme, id=f'npc26-{seme:08x}', pacco=nome))
+# Vecchie battute che erano solo fumetti e non figuravano fra i testi cambiati.
+for l in Path('diario/comparse-neve.tsv').read_text(encoding='utf8').splitlines():
+    ruolo,v,chi,scena,lingua,t,fonte = l.split('\t')
+    k=ruolo+'/'+t
+    if k in fatte: continue
+    fatte.add(k)
+    seme = zlib.crc32((k+v).encode())
+    nome = 'neve26-comparse-'+str(len(gruppi['comparse'])//16)
+    gruppi['comparse'].append(dict(id=f'npc26-{seme:08x}',chiave=k,voce=v,personaggio=chi,
+        testo=t,lingua=lingua,umore=scena,seme=seme,pacco=nome))
 pacchi = defaultdict(list)
 for zona in ['carabinieri','panico','festa','trama','sfide-gente','soccorso','frasi',*gruppi]:
-    for r in gruppi.pop(zona,[]): pacchi[r['pacco']].append(r)
+    for r in gruppi.pop(zona,[]):
+        nome = r['pacco']
+        if zona in ('frasi','cast','comparse','imprese','incontri','stranezze','palco') and not (zona=='frasi' and int(nome.split('-')[-1])<10):
+            r['ritmo'] = (.995 if r['umore'] in ('valanga','urtato') else .957)+(r['seme']%5)*.006
+            r['tempo'] = 1.03
+            r['id'] += '-regia'
+            pezzi = re.split(r'(?<=[.!?]) +', r['testo'])
+            if len(pezzi)>1 and len(r['testo'])>=36:
+                r['parti'] = [dict(testo=t, ritmo=r['ritmo']+(i%2)*.018, pausa=.21 if i<len(pezzi)-1 else 0)
+                              for i,t in enumerate(pezzi)]
+        if zona == 'cast' and nome.startswith('incontri-'):
+            # L'alternativa per lo smarrito appartiene allo stesso pacco.
+            elenco = [x['testo'] for g in pacchi.values() for x in g if x['pacco'].startswith('neve26-incontri-')]
+            j = elenco.index(r['testo'])
+            if j == 15: nome = r['pacco'] = nome[:-1]+'1'
+            tipi = {4:'complimento', 9:'sfotto', 15:'smarrito', 20:'ferito', 25:'tavola',
+                    29:'ubriaco', 33:'tedesco', 37:'sfida', 40:'ricercato', 43:'amico', 46:'rancore'}
+            if j in tipi: r['apre'] = tipi[j]
+        pacchi[nome].append(r)
+# Inizia dai dialoghi che altrimenti passerebbero alla sintesi del dispositivo.
+def ordine(p):
+    if p.startswith(('neve26-incontri','neve26-imprese','neve26-palco','neve26-stranezze')): return 0
+    if p.startswith('incontri-') and p.endswith('-2'): return 1
+    if p.startswith('neve26-frasi'): return 2
+    return 3
+pacchi = dict(sorted(pacchi.items(), key=lambda q: ordine(q[0])))
 if __name__ == '__main__':
     modello, ciak = map(Path,sys.argv[1:3])
     ciak.mkdir(exist_ok=True,parents=True)
@@ -52,7 +100,8 @@ if __name__ == '__main__':
     presenti = {nome for nome, gruppo in pacchi.items() if all(r['id'] in ids for r in gruppo)}
     coda = [r for p in pacchi if p not in presenti for r in pacchi[p]]
     if sys.argv[3] == 'genera':
-        runpy.run_path('strumenti/incidi-voci.py')['genera'](coda[int(sys.argv[4])::2],modello,ciak)
+        tot = int(sys.argv[5]) if len(sys.argv)>5 else 2
+        runpy.run_path('strumenti/incidi-voci.py')['genera'](coda[int(sys.argv[4])::tot],modello,ciak)
     elif sys.argv[3] == 'stato':
         for p, gruppo in pacchi.items():
             if p not in presenti:
