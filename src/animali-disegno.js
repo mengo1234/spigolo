@@ -12,7 +12,7 @@ export const QUANTI = { gusci: 14, pelo: 13, pelosi: 4, ciuffi: 4600, fitti: 1, 
 const NIENTE = new Float32Array(4)
 let ciocche = null
 /** R: quanto è lunga la ciocca; G: chiaro o scuro; B: rumore largo; A: ciuffi grossi, a onde. Si ripete senza cuciture. */
-function tramaPelo(n = 512) {
+export function tramaPelo(n = 512) {
   if (ciocche) return ciocche
   const d = new Uint8Array(n * n * 4), a = new Float32Array(n * n), t = new Float32Array(n * n), g = new Float32Array(n * n); let seme = 7; const caso = () => { seme = (seme * 16807) % 2147483647; return seme / 2147483647 }
   const semina = (quanti, r0, r1, h0, h1, dove, tinta) => { for (let k = 0; k < quanti; k++) {

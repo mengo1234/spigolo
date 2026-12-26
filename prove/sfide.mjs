@@ -55,6 +55,19 @@ const esito = await p.evaluate(async ([SOLO, COME]) => {
     F.via(); Object.assign(n, { bimbo: true, x: d.x + 3, z: d.z, vivo: true }); ok('i bambini mai', !F.cerca(16)); X.gente.passo = gp2
     F.M.gente = Object.fromEntries(['r-ilse', 'r-tobia', 'r-herta', 'r-bruno', 'r-mirta'].map((k) => [k, { v: 1, p: 0, liv: 1 }])); F.ultimi = []; let b = false; for (let i = 0; i < 40; i++) b ||= F.scegli()[0].id === 'r-zeno'; ok('battuti tutti, arriva il sesto', b)
   }
+  if ((!SOLO && !COME) || SOLO === 'yeti') { // lo yeti: chi tira dritto viene preso, chi schiva lo semina, chi passa lontano lo lascia dormire
+    const M = X.giochi.M, Y = X.giochi.yeti; F.via(); F.attesa = 1e9; X.gare.lascia(); X.gare.tregua = 9999; S.d.cade = true; if (!Y.C) Y.crea()
+    const versoLa = (a) => { const r = a - d.rotta; return Math.max(-1, Math.min(1, Math.atan2(Math.sin(r), Math.cos(r)) * 2.6)) }
+    const viaDi = (q) => { let m = 1e9, k = 1; for (let i = 1; i < q.via.length; i++) { const l = Math.hypot(d.x - q.via[i][0], d.z - q.via[i][1]); if (l < m) { m = l; k = i } } const p = q.via[k + 2]; if (p) return Math.atan2(p[0] - d.x, d.z - p[1]); return Math.atan2(M.altezza(d.x - 3, d.z) - M.altezza(d.x + 3, d.z), M.altezza(d.x, d.z + 3) - M.altezza(d.x, d.z - 3)) }
+    ok('le tane dello yeti ci sono', Y.tane.length >= 3, `${Y.tane.length}`)
+    for (const [tav, lev, schiva, n] of [[false, false, true, 1], [true, true, true, 2], [false, true, true, 4], [true, false, true, 0], [false, false, false, 1], [true, true, false, 3]]) { const q = Y.tane[n % Y.tane.length], vuole = schiva ? 'ruzzola' : 'vince'; let i = 0, g = 0
+      tavola = tav; leva = lev; d.attrezzo = tav ? 'tavola' : 'sci'
+      for (; g < 3; g++) { Y.tana = q; Y.riposo = 0; Y.liv = 0; delete X.giochi.record.yeti; Y.acasa(); S.giro.vai(q.ex + q.tx * 6, q.ez + q.tz * 6, Math.atan2(q.tx, -q.tz)); d.v = 8; d.caduta = null; d.immune = 0; let r0 = d.rotta
+        for (i = 0; i < 60 * 80 && !['vince', 'ruzzola', 'via'].includes(Y.stato); i++) { let a = null; if (Y.stato === 'dorme') a = Math.atan2(q.x - d.x, d.z - q.z); else if (schiva) { if (Y.stato === 'corre') r0 = viaDi(q); a = r0; if (Y.stato === 'manata') a -= Y.lato * 0.85; else if (Y.a && (Y.stato === 'balzo' || (Y.stato === 'lancia' && Y.via))) a += (Y.a[0] - d.x) * Math.cos(d.rotta) + (Y.a[1] - d.z) * Math.sin(d.rotta) > 0 ? -0.85 : 0.85 }
+          passo(cmd(a === null ? 0 : versoLa(a))) } if (Y.stato === vuole) break }
+      ok(`yeti, ${tav ? 'tavola' : 'sci'}, ${lev ? 'joystick' : 'corpo'}, ${schiva ? 'schivando si semina' : 'tirando dritto ti prende'}`, Y.stato === vuole, `${(i / 60).toFixed(0)} s, schivate ${Y.schivate}, colpi ${Y.colpi}, tentativo ${Math.min(3, g + 1)}`); for (let k = 0; k < 60 * 30 && Y.stato !== 'dorme'; k++) passo(cmd(0)) }
+    const q = Y.tane[0]; Y.tana = q; Y.riposo = 0; Y.acasa(); S.giro.vai(q.x + 32, q.z, 0); d.v = 6; for (let k = 0; k < 30; k++) passo(cmd(0)); ok('chi passa lontano lo lascia dormire', Y.stato === 'dorme')
+  }
   return { errori }
 }, [process.env.SOLO ?? '', process.env.COME ?? ''])
 console.log(esito.errori.length || rotti ? `DA SISTEMARE: ${esito.errori.join('; ')}` : 'TUTTO BENE'); await b.close(); process.exit(esito.errori.length || rotti ? 1 : 0)

@@ -7,16 +7,17 @@ const E = new THREE.Euler(), Q = new THREE.Quaternion(), W = new THREE.Vector3()
 export const uovo = (c, r, o = {}) => ({ c, r, giro: null, colore: '#fff', luce: 0, osso: 0, k: null, ...o })
 /** bastone: da a (raggio ra) a b (raggio rb). */
 export const bastone = (a, b, ra, rb, o = {}) => ({ a, b, ra, rb, colore: '#fff', luce: 0, osso: 0, k: null, ...o })
-const prepara = (p) => { const C = new THREE.Color(p.colore); p.rgb = [C.r, C.g, C.b]; if (p.c && p.giro) p.m = new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(Q.setFromEuler(E.set(...p.giro)).clone().invert())); return p }
+const prepara = (p) => { const C = new THREE.Color(p.colore); p.rgb = [C.r, C.g, C.b]; p.S = p.c ? [...p.c, Math.max(...p.r)] : [...p.a.map((v, i) => (v + p.b[i]) / 2), Math.hypot(...p.a.map((v, i) => v - p.b[i])) / 2 + Math.max(p.ra, p.rb)]; if (p.c && p.giro) p.m = new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(Q.setFromEuler(E.set(...p.giro)).clone().invert())); return p }
 function lontano(p, x, y, z) {
   if (p.c) { let a = x - p.c[0], b = y - p.c[1], c = z - p.c[2]; if (p.m) { W.set(a, b, c).applyMatrix3(p.m); a = W.x; b = W.y; c = W.z } const [r, s, t] = p.r, k = Math.hypot(a / r, b / s, c / t), g = Math.hypot(a / (r * r), b / (s * s), c / (t * t)); return g < 1e-6 ? -Math.min(r, s, t) : k * (k - 1) / g }
   const ux = p.b[0] - p.a[0], uy = p.b[1] - p.a[1], uz = p.b[2] - p.a[2], q = Math.min(1, Math.max(0, ((x - p.a[0]) * ux + (y - p.a[1]) * uy + (z - p.a[2]) * uz) / (ux * ux + uy * uy + uz * uz)))
   return Math.hypot(x - p.a[0] - ux * q, y - p.a[1] - uy * q, z - p.a[2] - uz * q) - (p.ra + (p.rb - p.ra) * q)
 }
-/** Fonde i pezzi in una maglia. da/a: la scatola; passo: [x,y,z] della griglia; k: quanto è morbida la fusione. */
-export function scolpisci(pezzi, { da, a, passo, k = 0.1 }) {
+/** Fonde i pezzi in una maglia. da/a: la scatola; passo: [x,y,z] della griglia; k: quanto è morbida la fusione; ombra: quanto lontano si cerca chi fa ombra (nelle pieghe il colore scurisce). */
+export function scolpisci(pezzi, { da, a, passo, k = 0.1, ombra = 0 }) {
   pezzi.forEach(prepara); const [px, py, pz] = passo, nx = Math.ceil((a[0] - da[0]) / px) + 1, ny = Math.ceil((a[1] - da[1]) / py) + 1, nz = Math.ceil((a[2] - da[2]) / pz) + 1
-  const f = (x, y, z) => { let d = lontano(pezzi[0], x, y, z); for (let i = 1; i < pezzi.length; i++) { const e = lontano(pezzi[i], x, y, z), q = pezzi[i].k ?? k, h = Math.max(0, q - Math.abs(d - e)) / q; d = Math.min(d, e) - h * h * q * 0.25 } return d }
+  const largo = 2 * Math.max(px, py, pz) // chi è lontano di sicuro non si misura nemmeno
+  const f = (x, y, z) => { let d = 1e9; for (let i = 0; i < pezzi.length; i++) { const p = pezzi[i], q = p.k ?? k, B = p.S, l = Math.hypot(x - B[0], y - B[1], z - B[2]) - B[3]; if (l > q + largo) { if (l < d) d = l; continue } const e = lontano(p, x, y, z), h = Math.max(0, q - Math.abs(d - e)) / q; d = Math.min(d, e) - h * h * q * 0.25 } return d }
   const F = new Float32Array(nx * ny * nz); let q = 0; for (let l = 0; l < nz; l++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) F[q++] = f(da[0] + i * px, da[1] + j * py, da[2] + l * pz)
   const id = new Int32Array(nx * ny * nz).fill(-1), P = [], ix = [], S = [1, nx, nx * ny]
   for (let l = 0; l < nz - 1; l++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) { // un punto per ogni cubetto attraversato dalla pelle
@@ -32,6 +33,7 @@ export function scolpisci(pezzi, { da, a, passo, k = 0.1 }) {
     P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z; N.set([gx, gy, gz], i * 3)
     let tot = 0, vicino = 1e9; for (const p of pezzi) { const d = lontano(p, x, y, z), a = Math.exp(-Math.max(0, d) / w); tot += a; C[i * 3] += p.rgb[0] * a; C[i * 3 + 1] += p.rgb[1] * a; C[i * 3 + 2] += p.rgb[2] * a; D[i * 2] += p.luce * a; if (d < vicino) { vicino = d; D[i * 2 + 1] = p.osso } }
     for (let c = 0; c < 3; c++) C[i * 3 + c] /= tot; D[i * 2] /= tot
+    if (ombra) { const o = (Math.min(1, Math.max(0, f(x + gx * ombra, y + gy * ombra, z + gz * ombra) / ombra)) + Math.min(1, Math.max(0, f(x + gx * ombra * 0.4, y + gy * ombra * 0.4, z + gz * ombra * 0.4) / ombra / 0.4))) / 2, q = 0.38 + 0.62 * o; C[i * 3] *= q; C[i * 3 + 1] *= q * 1.02; C[i * 3 + 2] *= 0.25 + 0.75 * q }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('dati', new THREE.BufferAttribute(D, 2)); g.setIndex(ix); return g
 }
