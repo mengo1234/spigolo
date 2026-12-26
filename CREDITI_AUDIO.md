@@ -315,6 +315,37 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | incontri-jonas-neve26-1.ogg, incontri-jonas-neve26-1.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Dialoghi jonas |
 | incontri-jonas-neve26-3.ogg, incontri-jonas-neve26-3.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Dialoghi jonas |
 | inviti-jonas-neve26-0.ogg, inviti-jonas-neve26-0.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Dialoghi jonas |
+| maestro-dossi.ogg, maestro-dossi.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Dialoghi dossi |
+| incarichi-luca-neve26-0.ogg, incarichi-luca-neve26-0.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Dialoghi luca |
+| incarichi-luca-neve26-1.ogg, incarichi-luca-neve26-1.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Dialoghi luca |
+| incarichi-luca-neve26-2.ogg, incarichi-luca-neve26-2.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Dialoghi luca |
+| incarichi-luca-neve26-3.ogg, incarichi-luca-neve26-3.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Dialoghi luca |
+| incarichi-marta-neve26-0.ogg, incarichi-marta-neve26-0.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Dialoghi marta |
+| incarichi-marta-neve26-1.ogg, incarichi-marta-neve26-1.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Dialoghi marta |
+| incarichi-marta-neve26-2.ogg, incarichi-marta-neve26-2.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Dialoghi marta |
+| incarichi-marta-neve26-3.ogg, incarichi-marta-neve26-3.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Dialoghi marta |
+| incarichi-samuel-neve26-0.ogg, incarichi-samuel-neve26-0.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Dialoghi samuel |
+| incarichi-samuel-neve26-1.ogg, incarichi-samuel-neve26-1.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Dialoghi samuel |
+| incarichi-samuel-neve26-2.ogg, incarichi-samuel-neve26-2.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Dialoghi samuel |
+| incarichi-samuel-neve26-3.ogg, incarichi-samuel-neve26-3.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Dialoghi samuel |
+| incarichi-otto-neve26-0.ogg, incarichi-otto-neve26-0.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Dialoghi otto |
+| incarichi-otto-neve26-1.ogg, incarichi-otto-neve26-1.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Dialoghi otto |
+| incarichi-otto-neve26-2.ogg, incarichi-otto-neve26-2.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Dialoghi otto |
+| incarichi-otto-neve26-3.ogg, incarichi-otto-neve26-3.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Dialoghi otto |
+| incarichi-nives-neve26-0.ogg, incarichi-nives-neve26-0.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Dialoghi nives |
+| incarichi-nives-neve26-1.ogg, incarichi-nives-neve26-1.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Dialoghi nives |
+| incarichi-nives-neve26-2.ogg, incarichi-nives-neve26-2.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Dialoghi nives |
+| incarichi-nives-neve26-3.ogg, incarichi-nives-neve26-3.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Dialoghi nives |
+| incarichi-jonas-neve26-0.ogg, incarichi-jonas-neve26-0.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Dialoghi jonas |
+| incarichi-jonas-neve26-1.ogg, incarichi-jonas-neve26-1.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Dialoghi jonas |
+| incarichi-jonas-neve26-2.ogg, incarichi-jonas-neve26-2.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Dialoghi jonas |
+| incarichi-jonas-neve26-3.ogg, incarichi-jonas-neve26-3.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Dialoghi jonas |
+| incarichi-luca-neve26-4.ogg, incarichi-luca-neve26-4.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Dialoghi luca |
+| incarichi-marta-neve26-4.ogg, incarichi-marta-neve26-4.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Dialoghi marta |
+| incarichi-samuel-neve26-4.ogg, incarichi-samuel-neve26-4.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Dialoghi samuel |
+| incarichi-otto-neve26-4.ogg, incarichi-otto-neve26-4.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Dialoghi otto |
+| incarichi-nives-neve26-4.ogg, incarichi-nives-neve26-4.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Dialoghi nives |
+| incarichi-jonas-neve26-4.ogg, incarichi-jonas-neve26-4.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Dialoghi jonas |
 
 Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 

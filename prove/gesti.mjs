@@ -18,6 +18,7 @@ await p.addScriptTag({ type: 'module', url: '/prove/attore.js' }); await p.waitF
 await p.evaluate(() => { attore.posa(attore.POSE.dritto) }); p.evaluate(() => __s.avvia(__s.LEZIONI.find((l) => l.id === 'spigolo')))
 await p.waitForFunction("window.__s && __s.S?.passo === 'sci'", { timeout: 90000 }); await p.evaluate(() => attore.posa({}))
 await p.waitForFunction("window.__s && __s.S?.fase === 'scia'", { timeout: 90000 }); await dormi(1500)
+if (LENTO > 1) await p.evaluate(() => { __s.scena.disegna = () => {} }) // al rallentatore il paesaggio non si disegna: qui conta chi sta davanti alla fotocamera, e senza scheda grafica il disegno si prenderebbe tutto il tempo
 await p.evaluate(async () => {
   const { Gesti } = await import('/src/gesti.js'), { BRACCIA } = await import('/src/sciatore.js'), righe = [], elenco = [], G = new Gesti()
   let cerca = 'lancio', visti = [], letture = 0, ultima = null, serie = [], buco = 0, quando = 0

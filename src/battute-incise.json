@@ -15869,133 +15869,6 @@
     1.025
    ]
   ],
-  "La lama. Fatta!": [
-   [
-    "premi",
-    0.0,
-    2.745
-   ]
-  ],
-  "Senza rovesciare. Fatta!": [
-   [
-    "premi",
-    2.845,
-    2.795
-   ]
-  ],
-  "Il ragioniere. Fatta!": [
-   [
-    "premi",
-    5.74,
-    2.785
-   ]
-  ],
-  "Brunhilde. Fatta!": [
-   [
-    "premi",
-    8.625,
-    2.815
-   ]
-  ],
-  "La festa. Fatta!": [
-   [
-    "premi",
-    11.54,
-    2.225
-   ]
-  ],
-  "L’ombra. Fatta!": [
-   [
-    "premi",
-    13.865,
-    1.335
-   ]
-  ],
-  "Il testimone. Fatta!": [
-   [
-    "premi",
-    15.3,
-    2.485
-   ]
-  ],
-  "La barella. Fatta!": [
-   [
-    "premi",
-    17.885,
-    2.455
-   ]
-  ],
-  "La fonduta. Fatta!": [
-   [
-    "premi",
-    20.44,
-    2.665
-   ]
-  ],
-  "Facciamo il video. Fatta!": [
-   [
-    "premi",
-    23.205,
-    2.215
-   ]
-  ],
-  "Il quaderno. Fatta!": [
-   [
-    "premi",
-    25.52,
-    1.695
-   ]
-  ],
-  "La valle è di tutti. Fatta!": [
-   [
-    "premi",
-    27.315,
-    3.205
-   ]
-  ],
-  "In cordata. Fatta!": [
-   [
-    "premi",
-    30.62,
-    1.725
-   ]
-  ],
-  "Secondi, ma insieme. Fatta!": [
-   [
-    "premi",
-    32.445,
-    2.215
-   ]
-  ],
-  "Mal di pancia. Fatta!": [
-   [
-    "premi",
-    34.76,
-    3.235
-   ]
-  ],
-  "Ben fatto": [
-   [
-    "premi",
-    38.095,
-    0.875
-   ],
-   [
-    "premi",
-    39.07,
-    1.585
-   ],
-   [
-    "premi",
-    40.755,
-    1.125
-   ],
-   [
-    "premi",
-    41.98,
-    0.865
-   ]
-  ],
   "p0/La torta! Intera, possibilmente.": [
    [
     "incarichi-luca-0",
@@ -17305,83 +17178,6 @@
     4.565
    ]
   ],
-  "agente/Carabinieri. Si fermi.": [
-   [
-    "neve26-carabinieri-0",
-    0.0,
-    1.615
-   ]
-  ],
-  "agente/Si fermi o sparo!": [
-   [
-    "neve26-carabinieri-0",
-    1.715,
-    1.145
-   ]
-  ],
-  "agente/È lì, sulla pista.": [
-   [
-    "neve26-carabinieri-0",
-    2.96,
-    1.075
-   ]
-  ],
-  "agente/Non si vede più.": [
-   [
-    "neve26-carabinieri-0",
-    4.135,
-    1.025
-   ]
-  ],
-  "agente/Contatto perso.": [
-   [
-    "neve26-carabinieri-0",
-    5.26,
-    1.095
-   ]
-  ],
-  "agente/Guardate nel bosco.": [
-   [
-    "neve26-carabinieri-0",
-    6.455,
-    3.315
-   ]
-  ],
-  "agente/Basta, si fermi.": [
-   [
-    "neve26-carabinieri-0",
-    9.87,
-    1.235
-   ]
-  ],
-  "agente/Vai tu, io non ce la faccio.": [
-   [
-    "neve26-carabinieri-0",
-    11.205,
-    1.505
-   ]
-  ],
-  "agente/Serve un’altra pattuglia.": [
-   [
-    "neve26-carabinieri-0",
-    12.81,
-    1.375
-   ]
-  ],
-  "agente/Così va bene. Mani in alto.": [
-   [
-    "neve26-carabinieri-0",
-    14.285,
-    1.745
-   ]
-  ],
-  "agente/È finita. Mani in alto.": [
-   [
-    "neve26-carabinieri-0",
-    16.13,
-    1.735
-   ]
-  ],
   "pista-M/State giù!": [
    [
     "neve26-panico-0",
@@ -18397,13 +18193,6 @@
     1.725
    ]
   ],
-  "La sciolina. Fatta!": [
-   [
-    "neve26-trama-6",
-    28.865,
-    1.715
-   ]
-  ],
   "Gli sci da gara di Volpe sono là sotto. Li guarda Rudi.": [
    [
     "neve26-trama-6",
@@ -18465,13 +18254,6 @@
     "neve26-trama-7",
     13.08,
     2.955
-   ]
-  ],
-  "Il video. Fatta!": [
-   [
-    "neve26-trama-7",
-    16.135,
-    1.225
    ]
   ],
   "Ciao, sono Milo. Faccio video per la scuola sci.": [
@@ -18906,13 +18688,6 @@
     "neve26-trama-11",
     6.69654,
     3.415
-   ]
-  ],
-  "Trecento monete. Fatta!": [
-   [
-    "neve26-trama-11",
-    10.21154,
-    2.035
    ]
   ],
   "Trecento, contale pure. Lunedì arriva il cancello.": [
@@ -29483,6 +29258,2754 @@
     "inviti-jonas-neve26-0",
     11.51708,
     1.08554
+   ]
+  ],
+  "Ammortizza le gobbe!": [
+   [
+    "maestro-dossi",
+    0.0,
+    1.47504
+   ],
+   [
+    "maestro-dossi",
+    1.57504,
+    2.80279
+   ],
+   [
+    "maestro-dossi",
+    4.47783,
+    3.09929
+   ],
+   [
+    "maestro-dossi",
+    7.67713,
+    2.20788
+   ]
+  ],
+  "Troppo veloce!": [
+   [
+    "maestro-dossi",
+    9.985,
+    1.52604
+   ],
+   [
+    "maestro-dossi",
+    11.61104,
+    2.29642
+   ],
+   [
+    "maestro-dossi",
+    14.00746,
+    2.13483
+   ],
+   [
+    "maestro-dossi",
+    16.24229,
+    2.71113
+   ]
+  ],
+  "Ghiaccio: frena prima!": [
+   [
+    "maestro-dossi",
+    19.05342,
+    2.96021
+   ],
+   [
+    "maestro-dossi",
+    22.11362,
+    2.99029
+   ],
+   [
+    "maestro-dossi",
+    25.20392,
+    3.09842
+   ],
+   [
+    "maestro-dossi",
+    28.40233,
+    3.25142
+   ]
+  ],
+  "p0/Mi avevano detto che era facile. Mi accompagni giù?": [
+   [
+    "incarichi-luca-neve26-1",
+    0.0,
+    2.85275
+   ]
+  ],
+  "p0/Grazie. Senza di te ero ancora lassù.": [
+   [
+    "incarichi-luca-neve26-1",
+    2.95275,
+    2.34792
+   ]
+  ],
+  "p0/Con qualcuno davanti è tutta un’altra cosa. Grazie.": [
+   [
+    "incarichi-luca-neve26-1",
+    5.40067,
+    2.94779
+   ]
+  ],
+  "p0/Ho preso una storta, la caviglia non regge.": [
+   [
+    "incarichi-luca-neve26-1",
+    8.44846,
+    2.47925
+   ]
+  ],
+  "p0/Il ginocchio non regge. Mi porti giù con la slitta?": [
+   [
+    "incarichi-luca-neve26-1",
+    11.02771,
+    2.82354
+   ]
+  ],
+  "p0/Grazie. Qui c’è già il medico che mi guarda.": [
+   [
+    "incarichi-luca-neve26-1",
+    13.95125,
+    2.45496
+   ]
+  ],
+  "p0/Non ho sentito neanche una buca. Grazie.": [
+   [
+    "incarichi-luca-neve26-1",
+    16.50621,
+    2.351
+   ]
+  ],
+  "p0/Ho messo giù due porte per allenarmi. Vuoi provarle?": [
+   [
+    "incarichi-luca-neve26-1",
+    18.95721,
+    2.81017
+   ]
+  ],
+  "p0/Il tracciato è libero. Lo fai anche tu?": [
+   [
+    "incarichi-luca-neve26-1",
+    21.86737,
+    2.12925
+   ]
+  ],
+  "p0/Hai tenuto bene la linea.": [
+   [
+    "incarichi-luca-neve26-1",
+    24.09662,
+    1.38413
+   ]
+  ],
+  "p0/Pulito. La prossima volta le metto più strette.": [
+   [
+    "incarichi-luca-neve26-1",
+    25.58075,
+    2.50642
+   ]
+  ],
+  "p0/Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?": [
+   [
+    "incarichi-luca-neve26-1",
+    28.18717,
+    3.51846
+   ]
+  ],
+  "p0/Ci hanno seguito tutti fino in fondo. Grazie.": [
+   [
+    "incarichi-luca-neve26-1",
+    31.80562,
+    2.71704
+   ]
+  ],
+  "p0/Il camoscio è tornato al bordo del bosco. Me lo fotografi?": [
+   [
+    "incarichi-luca-neve26-1",
+    34.62267,
+    3.31946
+   ]
+  ],
+  "p0/Mi serve una foto del camoscio per il calendario. Ci provi?": [
+   [
+    "incarichi-luca-neve26-2",
+    0.0,
+    3.95467
+   ]
+  ],
+  "p0/Questa va benissimo, si vede anche il pelo d’inverno.": [
+   [
+    "incarichi-luca-neve26-2",
+    4.05467,
+    3.02321
+   ]
+  ],
+  "p0/Facciamo una corsa fino in fondo? Chi perde paga da bere.": [
+   [
+    "incarichi-luca-neve26-2",
+    7.17788,
+    3.14604
+   ]
+  ],
+  "p0/Ti ho visto scendere, vai forte. Facciamo fino in fondo?": [
+   [
+    "incarichi-luca-neve26-2",
+    10.42392,
+    2.80963
+   ]
+  ],
+  "p0/Hai vinto tu. Pago io.": [
+   [
+    "incarichi-luca-neve26-2",
+    13.33354,
+    1.58192
+   ]
+  ],
+  "p0/Oggi andavi più forte. Pago io.": [
+   [
+    "incarichi-luca-neve26-2",
+    15.01546,
+    2.12096
+   ]
+  ],
+  "p0/Quello mi ha preso lo zaino! Lo fermi tu?": [
+   [
+    "incarichi-luca-neve26-2",
+    17.23642,
+    2.14225
+   ]
+  ],
+  "p0/Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?": [
+   [
+    "incarichi-luca-neve26-2",
+    19.47867,
+    3.41821
+   ]
+  ],
+  "p0/C’è ancora tutto dentro. Grazie.": [
+   [
+    "incarichi-luca-neve26-2",
+    22.99687,
+    2.08371
+   ]
+  ],
+  "p0/Ho appena fatto cinquanta punti. Ci provi anche tu?": [
+   [
+    "incarichi-luca-neve26-2",
+    25.18058,
+    2.57963
+   ]
+  ],
+  "p0/Meglio di me. Bei salti.": [
+   [
+    "incarichi-luca-neve26-2",
+    27.86021,
+    1.523
+   ]
+  ],
+  "p0/Più piano, per favore. Così non le sto dietro.": [
+   [
+    "incarichi-luca-neve26-2",
+    29.48321,
+    2.56008
+   ]
+  ],
+  "p0/Sto bene. Però andiamo più piano.": [
+   [
+    "incarichi-luca-neve26-2",
+    32.14329,
+    1.97467
+   ]
+  ],
+  "p0/Mi aspetta? Non la vedo più.": [
+   [
+    "incarichi-luca-neve26-2",
+    34.21796,
+    1.9625
+   ]
+  ],
+  "p0/Ehi, la birra.": [
+   [
+    "incarichi-luca-neve26-3",
+    0.0,
+    0.71167
+   ]
+  ],
+  "p0/Ahi. Piano, c’è gente.": [
+   [
+    "incarichi-luca-neve26-3",
+    0.81167,
+    1.31458
+   ]
+  ],
+  "p0/Guarda dove vai, no?": [
+   [
+    "incarichi-luca-neve26-3",
+    2.22625,
+    1.98633
+   ]
+  ],
+  "p0/Me l’hai rovesciata addosso.": [
+   [
+    "incarichi-luca-neve26-3",
+    4.31258,
+    1.426
+   ]
+  ],
+  "p0/Ti ha sentito. Si è spostato più giù.": [
+   [
+    "incarichi-luca-neve26-3",
+    5.83858,
+    2.10971
+   ]
+  ],
+  "p0/Hai frenato tardi, è scappato. Riprova più giù.": [
+   [
+    "incarichi-luca-neve26-3",
+    8.04829,
+    2.81208
+   ]
+  ],
+  "p0/Ahi, la gamba.": [
+   [
+    "incarichi-luca-neve26-3",
+    10.96038,
+    0.92421
+   ]
+  ],
+  "p0/Più piano, per favore.": [
+   [
+    "incarichi-luca-neve26-3",
+    11.98458,
+    1.08133
+   ]
+  ],
+  "p0/Curve più larghe.": [
+   [
+    "incarichi-luca-neve26-3",
+    13.16592,
+    0.99871
+   ]
+  ],
+  "p0/Ma mi tiri le palle di neve?": [
+   [
+    "incarichi-luca-neve26-3",
+    14.26463,
+    1.41371
+   ]
+  ],
+  "p0/Caduta. Questa non la conto.": [
+   [
+    "incarichi-luca-neve26-3",
+    15.77833,
+    1.80058
+   ]
+  ],
+  "p0/Tutto a posto? Riprova con calma.": [
+   [
+    "incarichi-luca-neve26-3",
+    17.67892,
+    2.41567
+   ]
+  ],
+  "p0/Ma non ti fermi?": [
+   [
+    "incarichi-luca-neve26-3",
+    20.19458,
+    1.00733
+   ]
+  ],
+  "p0/Il ginocchio! Fermati!": [
+   [
+    "incarichi-luca-neve26-3",
+    21.30192,
+    1.77546
+   ]
+  ],
+  "p1/Mi avevano detto che era facile. Mi accompagni giù?": [
+   [
+    "incarichi-marta-neve26-1",
+    0.0,
+    2.96537
+   ]
+  ],
+  "p1/Grazie. Senza di te ero ancora lassù.": [
+   [
+    "incarichi-marta-neve26-1",
+    3.06537,
+    2.56671
+   ]
+  ],
+  "p1/Con qualcuno davanti è tutta un’altra cosa. Grazie.": [
+   [
+    "incarichi-marta-neve26-1",
+    5.73208,
+    3.15917
+   ]
+  ],
+  "p1/Ho preso una storta, la caviglia non regge.": [
+   [
+    "incarichi-marta-neve26-1",
+    8.99125,
+    2.54746
+   ]
+  ],
+  "p1/Il ginocchio non regge. Mi porti giù con la slitta?": [
+   [
+    "incarichi-marta-neve26-1",
+    11.63871,
+    2.86262
+   ]
+  ],
+  "p1/Grazie. Qui c’è già il medico che mi guarda.": [
+   [
+    "incarichi-marta-neve26-1",
+    14.60133,
+    2.61246
+   ]
+  ],
+  "p1/Non ho sentito neanche una buca. Grazie.": [
+   [
+    "incarichi-marta-neve26-1",
+    17.31379,
+    2.49892
+   ]
+  ],
+  "p1/Ho messo giù due porte per allenarmi. Vuoi provarle?": [
+   [
+    "incarichi-marta-neve26-1",
+    19.91271,
+    3.01354
+   ]
+  ],
+  "p1/Il tracciato è libero. Lo fai anche tu?": [
+   [
+    "incarichi-marta-neve26-1",
+    23.02625,
+    2.35083
+   ]
+  ],
+  "p1/Hai tenuto bene la linea.": [
+   [
+    "incarichi-marta-neve26-1",
+    25.47708,
+    1.48138
+   ]
+  ],
+  "p1/Pulito. La prossima volta le metto più strette.": [
+   [
+    "incarichi-marta-neve26-1",
+    27.05846,
+    2.90242
+   ]
+  ],
+  "p1/Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?": [
+   [
+    "incarichi-marta-neve26-1",
+    30.06087,
+    3.57796
+   ]
+  ],
+  "p1/Ci hanno seguito tutti fino in fondo. Grazie.": [
+   [
+    "incarichi-marta-neve26-1",
+    33.73883,
+    2.70737
+   ]
+  ],
+  "p1/Il camoscio è tornato al bordo del bosco. Me lo fotografi?": [
+   [
+    "incarichi-marta-neve26-1",
+    36.54621,
+    3.62479
+   ]
+  ],
+  "p1/Mi serve una foto del camoscio per il calendario. Ci provi?": [
+   [
+    "incarichi-marta-neve26-2",
+    0.0,
+    3.89188
+   ]
+  ],
+  "p1/Questa va benissimo, si vede anche il pelo d’inverno.": [
+   [
+    "incarichi-marta-neve26-2",
+    3.99187,
+    3.19133
+   ]
+  ],
+  "p1/Facciamo una corsa fino in fondo? Chi perde paga da bere.": [
+   [
+    "incarichi-marta-neve26-2",
+    7.28321,
+    3.39367
+   ]
+  ],
+  "p1/Ti ho visto scendere, vai forte. Facciamo fino in fondo?": [
+   [
+    "incarichi-marta-neve26-2",
+    10.77688,
+    3.19971
+   ]
+  ],
+  "p1/Hai vinto tu. Pago io.": [
+   [
+    "incarichi-marta-neve26-2",
+    14.07658,
+    1.82075
+   ]
+  ],
+  "p1/Oggi andavi più forte. Pago io.": [
+   [
+    "incarichi-marta-neve26-2",
+    15.99733,
+    2.20237
+   ]
+  ],
+  "p1/Quello mi ha preso lo zaino! Lo fermi tu?": [
+   [
+    "incarichi-marta-neve26-2",
+    18.29971,
+    2.42346
+   ]
+  ],
+  "p1/Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?": [
+   [
+    "incarichi-marta-neve26-2",
+    20.82317,
+    3.59483
+   ]
+  ],
+  "p1/C’è ancora tutto dentro. Grazie.": [
+   [
+    "incarichi-marta-neve26-2",
+    24.518,
+    2.26562
+   ]
+  ],
+  "p1/Ho appena fatto cinquanta punti. Ci provi anche tu?": [
+   [
+    "incarichi-marta-neve26-2",
+    26.88362,
+    3.02537
+   ]
+  ],
+  "p1/Meglio di me. Bei salti.": [
+   [
+    "incarichi-marta-neve26-2",
+    30.009,
+    1.69312
+   ]
+  ],
+  "p1/Più piano, per favore. Così non le sto dietro.": [
+   [
+    "incarichi-marta-neve26-2",
+    31.80213,
+    2.5
+   ]
+  ],
+  "p1/Sto bene. Però andiamo più piano.": [
+   [
+    "incarichi-marta-neve26-2",
+    34.40212,
+    2.12483
+   ]
+  ],
+  "p1/Mi aspetta? Non la vedo più.": [
+   [
+    "incarichi-marta-neve26-2",
+    36.62696,
+    2.008
+   ]
+  ],
+  "p1/Ehi, la birra.": [
+   [
+    "incarichi-marta-neve26-3",
+    0.0,
+    0.92467
+   ]
+  ],
+  "p1/Ahi. Piano, c’è gente.": [
+   [
+    "incarichi-marta-neve26-3",
+    1.02467,
+    1.42325
+   ]
+  ],
+  "p1/Guarda dove vai, no?": [
+   [
+    "incarichi-marta-neve26-3",
+    2.54792,
+    1.98879
+   ]
+  ],
+  "p1/Me l’hai rovesciata addosso.": [
+   [
+    "incarichi-marta-neve26-3",
+    4.63671,
+    1.62246
+   ]
+  ],
+  "p1/Ti ha sentito. Si è spostato più giù.": [
+   [
+    "incarichi-marta-neve26-3",
+    6.35917,
+    2.33754
+   ]
+  ],
+  "p1/Hai frenato tardi, è scappato. Riprova più giù.": [
+   [
+    "incarichi-marta-neve26-3",
+    8.79671,
+    2.99704
+   ]
+  ],
+  "p1/Ahi, la gamba.": [
+   [
+    "incarichi-marta-neve26-3",
+    11.89375,
+    0.96713
+   ]
+  ],
+  "p1/Più piano, per favore.": [
+   [
+    "incarichi-marta-neve26-3",
+    12.96087,
+    1.33946
+   ]
+  ],
+  "p1/Curve più larghe.": [
+   [
+    "incarichi-marta-neve26-3",
+    14.40033,
+    1.10458
+   ]
+  ],
+  "p1/Ma mi tiri le palle di neve?": [
+   [
+    "incarichi-marta-neve26-3",
+    15.60492,
+    1.44413
+   ]
+  ],
+  "p1/Caduta. Questa non la conto.": [
+   [
+    "incarichi-marta-neve26-3",
+    17.14904,
+    1.78838
+   ]
+  ],
+  "p1/Tutto a posto? Riprova con calma.": [
+   [
+    "incarichi-marta-neve26-3",
+    19.03742,
+    2.34512
+   ]
+  ],
+  "p1/Ma non ti fermi?": [
+   [
+    "incarichi-marta-neve26-3",
+    21.48254,
+    1.06633
+   ]
+  ],
+  "p1/Il ginocchio! Fermati!": [
+   [
+    "incarichi-marta-neve26-3",
+    22.64888,
+    1.76142
+   ]
+  ],
+  "p2/Mi avevano detto che era facile. Mi accompagni giù?": [
+   [
+    "incarichi-samuel-neve26-1",
+    0.0,
+    2.84804
+   ]
+  ],
+  "p2/Grazie. Senza di te ero ancora lassù.": [
+   [
+    "incarichi-samuel-neve26-1",
+    2.94804,
+    2.44675
+   ]
+  ],
+  "p2/Con qualcuno davanti è tutta un’altra cosa. Grazie.": [
+   [
+    "incarichi-samuel-neve26-1",
+    5.49479,
+    3.11262
+   ]
+  ],
+  "p2/Ho preso una storta, la caviglia non regge.": [
+   [
+    "incarichi-samuel-neve26-1",
+    8.70742,
+    2.52663
+   ]
+  ],
+  "p2/Il ginocchio non regge. Mi porti giù con la slitta?": [
+   [
+    "incarichi-samuel-neve26-1",
+    11.33404,
+    2.72829
+   ]
+  ],
+  "p2/Grazie. Qui c’è già il medico che mi guarda.": [
+   [
+    "incarichi-samuel-neve26-1",
+    14.16233,
+    2.47883
+   ]
+  ],
+  "p2/Non ho sentito neanche una buca. Grazie.": [
+   [
+    "incarichi-samuel-neve26-1",
+    16.74117,
+    2.4845
+   ]
+  ],
+  "p2/Ho messo giù due porte per allenarmi. Vuoi provarle?": [
+   [
+    "incarichi-samuel-neve26-1",
+    19.32567,
+    3.04842
+   ]
+  ],
+  "p2/Il tracciato è libero. Lo fai anche tu?": [
+   [
+    "incarichi-samuel-neve26-1",
+    22.47408,
+    2.21642
+   ]
+  ],
+  "p2/Hai tenuto bene la linea.": [
+   [
+    "incarichi-samuel-neve26-1",
+    24.7905,
+    1.39096
+   ]
+  ],
+  "p2/Pulito. La prossima volta le metto più strette.": [
+   [
+    "incarichi-samuel-neve26-1",
+    26.28146,
+    2.73558
+   ]
+  ],
+  "p2/Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?": [
+   [
+    "incarichi-samuel-neve26-1",
+    29.11704,
+    3.62312
+   ]
+  ],
+  "p2/Ci hanno seguito tutti fino in fondo. Grazie.": [
+   [
+    "incarichi-samuel-neve26-1",
+    32.84017,
+    2.66592
+   ]
+  ],
+  "p2/Il camoscio è tornato al bordo del bosco. Me lo fotografi?": [
+   [
+    "incarichi-samuel-neve26-1",
+    35.60608,
+    3.48729
+   ]
+  ],
+  "p2/Mi serve una foto del camoscio per il calendario. Ci provi?": [
+   [
+    "incarichi-samuel-neve26-2",
+    0.0,
+    3.90317
+   ]
+  ],
+  "p2/Questa va benissimo, si vede anche il pelo d’inverno.": [
+   [
+    "incarichi-samuel-neve26-2",
+    4.00317,
+    3.20138
+   ]
+  ],
+  "p2/Facciamo una corsa fino in fondo? Chi perde paga da bere.": [
+   [
+    "incarichi-samuel-neve26-2",
+    7.30454,
+    3.173
+   ]
+  ],
+  "p2/Ti ho visto scendere, vai forte. Facciamo fino in fondo?": [
+   [
+    "incarichi-samuel-neve26-2",
+    10.57754,
+    2.94404
+   ]
+  ],
+  "p2/Hai vinto tu. Pago io.": [
+   [
+    "incarichi-samuel-neve26-2",
+    13.62158,
+    1.62613
+   ]
+  ],
+  "p2/Oggi andavi più forte. Pago io.": [
+   [
+    "incarichi-samuel-neve26-2",
+    15.34771,
+    2.15112
+   ]
+  ],
+  "p2/Quello mi ha preso lo zaino! Lo fermi tu?": [
+   [
+    "incarichi-samuel-neve26-2",
+    17.59883,
+    2.44275
+   ]
+  ],
+  "p2/Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?": [
+   [
+    "incarichi-samuel-neve26-2",
+    20.14158,
+    3.45812
+   ]
+  ],
+  "p2/C’è ancora tutto dentro. Grazie.": [
+   [
+    "incarichi-samuel-neve26-2",
+    23.69971,
+    2.04421
+   ]
+  ],
+  "p2/Ho appena fatto cinquanta punti. Ci provi anche tu?": [
+   [
+    "incarichi-samuel-neve26-2",
+    25.84392,
+    2.81487
+   ]
+  ],
+  "p2/Meglio di me. Bei salti.": [
+   [
+    "incarichi-samuel-neve26-2",
+    28.75879,
+    1.73767
+   ]
+  ],
+  "p2/Più piano, per favore. Così non le sto dietro.": [
+   [
+    "incarichi-samuel-neve26-2",
+    30.59646,
+    2.42671
+   ]
+  ],
+  "p2/Sto bene. Però andiamo più piano.": [
+   [
+    "incarichi-samuel-neve26-2",
+    33.12317,
+    2.08467
+   ]
+  ],
+  "p2/Mi aspetta? Non la vedo più.": [
+   [
+    "incarichi-samuel-neve26-2",
+    35.30783,
+    1.89938
+   ]
+  ],
+  "p2/Ehi, la birra.": [
+   [
+    "incarichi-samuel-neve26-3",
+    0.0,
+    0.79708
+   ]
+  ],
+  "p2/Ahi. Piano, c’è gente.": [
+   [
+    "incarichi-samuel-neve26-3",
+    0.89708,
+    1.38587
+   ]
+  ],
+  "p2/Guarda dove vai, no?": [
+   [
+    "incarichi-samuel-neve26-3",
+    2.38296,
+    1.87717
+   ]
+  ],
+  "p2/Me l’hai rovesciata addosso.": [
+   [
+    "incarichi-samuel-neve26-3",
+    4.36013,
+    1.61138
+   ]
+  ],
+  "p2/Ti ha sentito. Si è spostato più giù.": [
+   [
+    "incarichi-samuel-neve26-3",
+    6.0715,
+    2.18096
+   ]
+  ],
+  "p2/Hai frenato tardi, è scappato. Riprova più giù.": [
+   [
+    "incarichi-samuel-neve26-3",
+    8.35246,
+    2.72367
+   ]
+  ],
+  "p2/Ahi, la gamba.": [
+   [
+    "incarichi-samuel-neve26-3",
+    11.17613,
+    0.88646
+   ]
+  ],
+  "p2/Più piano, per favore.": [
+   [
+    "incarichi-samuel-neve26-3",
+    12.16258,
+    1.18696
+   ]
+  ],
+  "p2/Curve più larghe.": [
+   [
+    "incarichi-samuel-neve26-3",
+    13.44954,
+    0.96829
+   ]
+  ],
+  "p2/Ma mi tiri le palle di neve?": [
+   [
+    "incarichi-samuel-neve26-3",
+    14.51783,
+    1.47412
+   ]
+  ],
+  "p2/Caduta. Questa non la conto.": [
+   [
+    "incarichi-samuel-neve26-3",
+    16.09196,
+    1.82737
+   ]
+  ],
+  "p2/Tutto a posto? Riprova con calma.": [
+   [
+    "incarichi-samuel-neve26-3",
+    18.01933,
+    2.50596
+   ]
+  ],
+  "p2/Ma non ti fermi?": [
+   [
+    "incarichi-samuel-neve26-3",
+    20.62529,
+    0.86004
+   ]
+  ],
+  "p2/Il ginocchio! Fermati!": [
+   [
+    "incarichi-samuel-neve26-3",
+    21.58533,
+    1.73396
+   ]
+  ],
+  "p3/Mi avevano detto che era facile. Mi accompagni giù?": [
+   [
+    "incarichi-otto-neve26-1",
+    0.0,
+    3.08746
+   ]
+  ],
+  "p3/Grazie. Senza di te ero ancora lassù.": [
+   [
+    "incarichi-otto-neve26-1",
+    3.18746,
+    2.51892
+   ]
+  ],
+  "p3/Con qualcuno davanti è tutta un’altra cosa. Grazie.": [
+   [
+    "incarichi-otto-neve26-1",
+    5.80638,
+    3.34212
+   ]
+  ],
+  "p3/Ho preso una storta, la caviglia non regge.": [
+   [
+    "incarichi-otto-neve26-1",
+    9.2485,
+    2.61346
+   ]
+  ],
+  "p3/Il ginocchio non regge. Mi porti giù con la slitta?": [
+   [
+    "incarichi-otto-neve26-1",
+    11.96196,
+    2.91167
+   ]
+  ],
+  "p3/Grazie. Qui c’è già il medico che mi guarda.": [
+   [
+    "incarichi-otto-neve26-1",
+    14.97363,
+    2.59658
+   ]
+  ],
+  "p3/Non ho sentito neanche una buca. Grazie.": [
+   [
+    "incarichi-otto-neve26-1",
+    17.67021,
+    2.5635
+   ]
+  ],
+  "p3/Ho messo giù due porte per allenarmi. Vuoi provarle?": [
+   [
+    "incarichi-otto-neve26-1",
+    20.33371,
+    3.11183
+   ]
+  ],
+  "p3/Il tracciato è libero. Lo fai anche tu?": [
+   [
+    "incarichi-otto-neve26-1",
+    23.54554,
+    2.16067
+   ]
+  ],
+  "p3/Hai tenuto bene la linea.": [
+   [
+    "incarichi-otto-neve26-1",
+    25.80621,
+    1.36329
+   ]
+  ],
+  "p3/Pulito. La prossima volta le metto più strette.": [
+   [
+    "incarichi-otto-neve26-1",
+    27.2695,
+    2.91758
+   ]
+  ],
+  "p3/Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?": [
+   [
+    "incarichi-otto-neve26-1",
+    30.28708,
+    3.74329
+   ]
+  ],
+  "p3/Ci hanno seguito tutti fino in fondo. Grazie.": [
+   [
+    "incarichi-otto-neve26-1",
+    34.13038,
+    2.73021
+   ]
+  ],
+  "p3/Il camoscio è tornato al bordo del bosco. Me lo fotografi?": [
+   [
+    "incarichi-otto-neve26-1",
+    36.96058,
+    3.46021
+   ]
+  ],
+  "p3/Mi serve una foto del camoscio per il calendario. Ci provi?": [
+   [
+    "incarichi-otto-neve26-2",
+    0.0,
+    4.04329
+   ]
+  ],
+  "p3/Questa va benissimo, si vede anche il pelo d’inverno.": [
+   [
+    "incarichi-otto-neve26-2",
+    4.14329,
+    3.31021
+   ]
+  ],
+  "p3/Facciamo una corsa fino in fondo? Chi perde paga da bere.": [
+   [
+    "incarichi-otto-neve26-2",
+    7.5535,
+    3.21633
+   ]
+  ],
+  "p3/Ti ho visto scendere, vai forte. Facciamo fino in fondo?": [
+   [
+    "incarichi-otto-neve26-2",
+    10.86983,
+    3.34158
+   ]
+  ],
+  "p3/Hai vinto tu. Pago io.": [
+   [
+    "incarichi-otto-neve26-2",
+    14.31142,
+    1.78462
+   ]
+  ],
+  "p3/Oggi andavi più forte. Pago io.": [
+   [
+    "incarichi-otto-neve26-2",
+    16.19604,
+    2.52175
+   ]
+  ],
+  "p3/Quello mi ha preso lo zaino! Lo fermi tu?": [
+   [
+    "incarichi-otto-neve26-2",
+    18.81779,
+    2.33792
+   ]
+  ],
+  "p3/Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?": [
+   [
+    "incarichi-otto-neve26-2",
+    21.25571,
+    3.69704
+   ]
+  ],
+  "p3/C’è ancora tutto dentro. Grazie.": [
+   [
+    "incarichi-otto-neve26-2",
+    25.05275,
+    2.1865
+   ]
+  ],
+  "p3/Ho appena fatto cinquanta punti. Ci provi anche tu?": [
+   [
+    "incarichi-otto-neve26-2",
+    27.33925,
+    2.96983
+   ]
+  ],
+  "p3/Meglio di me. Bei salti.": [
+   [
+    "incarichi-otto-neve26-2",
+    30.40908,
+    1.73588
+   ]
+  ],
+  "p3/Più piano, per favore. Così non le sto dietro.": [
+   [
+    "incarichi-otto-neve26-2",
+    32.24496,
+    2.54721
+   ]
+  ],
+  "p3/Sto bene. Però andiamo più piano.": [
+   [
+    "incarichi-otto-neve26-2",
+    34.89217,
+    2.19287
+   ]
+  ],
+  "p3/Mi aspetta? Non la vedo più.": [
+   [
+    "incarichi-otto-neve26-2",
+    37.18504,
+    2.19942
+   ]
+  ],
+  "p3/Ehi, la birra.": [
+   [
+    "incarichi-otto-neve26-3",
+    0.0,
+    0.92421
+   ]
+  ],
+  "p3/Ahi. Piano, c’è gente.": [
+   [
+    "incarichi-otto-neve26-3",
+    1.02421,
+    1.33904
+   ]
+  ],
+  "p3/Guarda dove vai, no?": [
+   [
+    "incarichi-otto-neve26-3",
+    2.46325,
+    2.05479
+   ]
+  ],
+  "p3/Me l’hai rovesciata addosso.": [
+   [
+    "incarichi-otto-neve26-3",
+    4.61804,
+    1.51396
+   ]
+  ],
+  "p3/Ti ha sentito. Si è spostato più giù.": [
+   [
+    "incarichi-otto-neve26-3",
+    6.232,
+    2.24288
+   ]
+  ],
+  "p3/Hai frenato tardi, è scappato. Riprova più giù.": [
+   [
+    "incarichi-otto-neve26-3",
+    8.57488,
+    2.86212
+   ]
+  ],
+  "p3/Ahi, la gamba.": [
+   [
+    "incarichi-otto-neve26-3",
+    11.537,
+    1.07238
+   ]
+  ],
+  "p3/Più piano, per favore.": [
+   [
+    "incarichi-otto-neve26-3",
+    12.70937,
+    1.23654
+   ]
+  ],
+  "p3/Curve più larghe.": [
+   [
+    "incarichi-otto-neve26-3",
+    14.04592,
+    1.02279
+   ]
+  ],
+  "p3/Ma mi tiri le palle di neve?": [
+   [
+    "incarichi-otto-neve26-3",
+    15.16871,
+    1.54471
+   ]
+  ],
+  "p3/Caduta. Questa non la conto.": [
+   [
+    "incarichi-otto-neve26-3",
+    16.81342,
+    1.87462
+   ]
+  ],
+  "p3/Tutto a posto? Riprova con calma.": [
+   [
+    "incarichi-otto-neve26-3",
+    18.78804,
+    2.59996
+   ]
+  ],
+  "p3/Ma non ti fermi?": [
+   [
+    "incarichi-otto-neve26-3",
+    21.488,
+    1.05125
+   ]
+  ],
+  "p3/Il ginocchio! Fermati!": [
+   [
+    "incarichi-otto-neve26-3",
+    22.63925,
+    1.86204
+   ]
+  ],
+  "p4/Mi serve una foto del camoscio per il calendario. Ci provi?": [
+   [
+    "incarichi-nives-neve26-2",
+    0.0,
+    4.09908
+   ]
+  ],
+  "p4/Questa va benissimo, si vede anche il pelo d’inverno.": [
+   [
+    "incarichi-nives-neve26-2",
+    4.19908,
+    3.24613
+   ]
+  ],
+  "p4/Facciamo una corsa fino in fondo? Chi perde paga da bere.": [
+   [
+    "incarichi-nives-neve26-2",
+    7.54521,
+    3.23754
+   ]
+  ],
+  "p4/Ti ho visto scendere, vai forte. Facciamo fino in fondo?": [
+   [
+    "incarichi-nives-neve26-2",
+    10.88275,
+    2.89079
+   ]
+  ],
+  "p4/Hai vinto tu. Pago io.": [
+   [
+    "incarichi-nives-neve26-2",
+    13.87354,
+    1.62758
+   ]
+  ],
+  "p4/Oggi andavi più forte. Pago io.": [
+   [
+    "incarichi-nives-neve26-2",
+    15.60112,
+    2.16629
+   ]
+  ],
+  "p4/Quello mi ha preso lo zaino! Lo fermi tu?": [
+   [
+    "incarichi-nives-neve26-2",
+    17.86742,
+    2.17325
+   ]
+  ],
+  "p4/Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?": [
+   [
+    "incarichi-nives-neve26-2",
+    20.14067,
+    3.58042
+   ]
+  ],
+  "p4/C’è ancora tutto dentro. Grazie.": [
+   [
+    "incarichi-nives-neve26-2",
+    23.82108,
+    2.17879
+   ]
+  ],
+  "p4/Ho appena fatto cinquanta punti. Ci provi anche tu?": [
+   [
+    "incarichi-nives-neve26-2",
+    26.09988,
+    2.73583
+   ]
+  ],
+  "p4/Meglio di me. Bei salti.": [
+   [
+    "incarichi-nives-neve26-2",
+    28.93571,
+    1.67017
+   ]
+  ],
+  "p4/Più piano, per favore. Così non le sto dietro.": [
+   [
+    "incarichi-nives-neve26-2",
+    30.70587,
+    2.44633
+   ]
+  ],
+  "p4/Sto bene. Però andiamo più piano.": [
+   [
+    "incarichi-nives-neve26-2",
+    33.25221,
+    2.10808
+   ]
+  ],
+  "p4/Mi aspetta? Non la vedo più.": [
+   [
+    "incarichi-nives-neve26-2",
+    35.46029,
+    2.07608
+   ]
+  ],
+  "p5/Mi avevano detto che era facile. Mi accompagni giù?": [
+   [
+    "incarichi-jonas-neve26-1",
+    0.0,
+    2.33758
+   ]
+  ],
+  "p5/Grazie. Senza di te ero ancora lassù.": [
+   [
+    "incarichi-jonas-neve26-1",
+    2.43758,
+    1.97487
+   ]
+  ],
+  "p5/Con qualcuno davanti è tutta un’altra cosa. Grazie.": [
+   [
+    "incarichi-jonas-neve26-1",
+    4.51246,
+    2.68696
+   ]
+  ],
+  "p5/Ho preso una storta, la caviglia non regge.": [
+   [
+    "incarichi-jonas-neve26-1",
+    7.29942,
+    2.26342
+   ]
+  ],
+  "p5/Il ginocchio non regge. Mi porti giù con la slitta?": [
+   [
+    "incarichi-jonas-neve26-1",
+    9.66283,
+    2.33433
+   ]
+  ],
+  "p5/Grazie. Qui c’è già il medico che mi guarda.": [
+   [
+    "incarichi-jonas-neve26-1",
+    12.09717,
+    2.23667
+   ]
+  ],
+  "p5/Non ho sentito neanche una buca. Grazie.": [
+   [
+    "incarichi-jonas-neve26-1",
+    14.43383,
+    2.20187
+   ]
+  ],
+  "p5/Ho messo giù due porte per allenarmi. Vuoi provarle?": [
+   [
+    "incarichi-jonas-neve26-1",
+    16.73571,
+    2.70571
+   ]
+  ],
+  "p5/Il tracciato è libero. Lo fai anche tu?": [
+   [
+    "incarichi-jonas-neve26-1",
+    19.54142,
+    1.75983
+   ]
+  ],
+  "p5/Hai tenuto bene la linea.": [
+   [
+    "incarichi-jonas-neve26-1",
+    21.40125,
+    1.13958
+   ]
+  ],
+  "p5/Pulito. La prossima volta le metto più strette.": [
+   [
+    "incarichi-jonas-neve26-1",
+    22.64083,
+    2.42854
+   ]
+  ],
+  "p5/Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?": [
+   [
+    "incarichi-jonas-neve26-1",
+    25.16937,
+    3.09813
+   ]
+  ],
+  "p5/Ci hanno seguito tutti fino in fondo. Grazie.": [
+   [
+    "incarichi-jonas-neve26-1",
+    28.3675,
+    2.44687
+   ]
+  ],
+  "p5/Il camoscio è tornato al bordo del bosco. Me lo fotografi?": [
+   [
+    "incarichi-jonas-neve26-1",
+    30.91437,
+    2.93858
+   ]
+  ],
+  "p5/Mi serve una foto del camoscio per il calendario. Ci provi?": [
+   [
+    "incarichi-jonas-neve26-2",
+    0.0,
+    3.357
+   ]
+  ],
+  "p5/Questa va benissimo, si vede anche il pelo d’inverno.": [
+   [
+    "incarichi-jonas-neve26-2",
+    3.457,
+    2.67071
+   ]
+  ],
+  "p5/Facciamo una corsa fino in fondo? Chi perde paga da bere.": [
+   [
+    "incarichi-jonas-neve26-2",
+    6.22771,
+    2.647
+   ]
+  ],
+  "p5/Ti ho visto scendere, vai forte. Facciamo fino in fondo?": [
+   [
+    "incarichi-jonas-neve26-2",
+    8.97471,
+    2.58087
+   ]
+  ],
+  "p5/Hai vinto tu. Pago io.": [
+   [
+    "incarichi-jonas-neve26-2",
+    11.65558,
+    1.42025
+   ]
+  ],
+  "p5/Oggi andavi più forte. Pago io.": [
+   [
+    "incarichi-jonas-neve26-2",
+    13.17583,
+    1.8605
+   ]
+  ],
+  "p5/Quello mi ha preso lo zaino! Lo fermi tu?": [
+   [
+    "incarichi-jonas-neve26-2",
+    15.13633,
+    2.03521
+   ]
+  ],
+  "p5/Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?": [
+   [
+    "incarichi-jonas-neve26-2",
+    17.27154,
+    3.26633
+   ]
+  ],
+  "p5/C’è ancora tutto dentro. Grazie.": [
+   [
+    "incarichi-jonas-neve26-2",
+    20.63788,
+    1.78579
+   ]
+  ],
+  "p5/Ho appena fatto cinquanta punti. Ci provi anche tu?": [
+   [
+    "incarichi-jonas-neve26-2",
+    22.52367,
+    2.38442
+   ]
+  ],
+  "p5/Meglio di me. Bei salti.": [
+   [
+    "incarichi-jonas-neve26-2",
+    25.00808,
+    1.48821
+   ]
+  ],
+  "p5/Più piano, per favore. Così non le sto dietro.": [
+   [
+    "incarichi-jonas-neve26-2",
+    26.59629,
+    2.226
+   ]
+  ],
+  "p5/Sto bene. Però andiamo più piano.": [
+   [
+    "incarichi-jonas-neve26-2",
+    28.92229,
+    1.81158
+   ]
+  ],
+  "p5/Mi aspetta? Non la vedo più.": [
+   [
+    "incarichi-jonas-neve26-2",
+    30.83387,
+    1.67417
+   ]
+  ],
+  "agente/Carabinieri. Si fermi.": [
+   [
+    "neve26-carabinieri-0",
+    0.0,
+    1.615
+   ]
+  ],
+  "agente/Si fermi o sparo!": [
+   [
+    "neve26-carabinieri-0",
+    1.715,
+    1.145
+   ]
+  ],
+  "agente/È lì, sulla pista.": [
+   [
+    "neve26-carabinieri-0",
+    2.96,
+    1.075
+   ]
+  ],
+  "agente/Non si vede più.": [
+   [
+    "neve26-carabinieri-0",
+    4.135,
+    1.025
+   ]
+  ],
+  "agente/Contatto perso.": [
+   [
+    "neve26-carabinieri-0",
+    5.26,
+    1.095
+   ]
+  ],
+  "agente/Basta, si fermi.": [
+   [
+    "neve26-carabinieri-0",
+    6.455,
+    1.235
+   ]
+  ],
+  "agente/Vai tu, io non ce la faccio.": [
+   [
+    "neve26-carabinieri-0",
+    7.79,
+    1.505
+   ]
+  ],
+  "agente/Serve un’altra pattuglia.": [
+   [
+    "neve26-carabinieri-0",
+    9.395,
+    1.375
+   ]
+  ],
+  "agente/Così va bene. Mani in alto.": [
+   [
+    "neve26-carabinieri-0",
+    10.87,
+    1.745
+   ]
+  ],
+  "agente/È finita. Mani in alto.": [
+   [
+    "neve26-carabinieri-0",
+    12.715,
+    1.735
+   ]
+  ],
+  "agente/Cercate nel bosco.": [
+   [
+    "neve26-carabinieri-0",
+    14.55,
+    1.035
+   ]
+  ],
+  "p0/Ahi. Più tonda, che prendo il colpo.": [
+   [
+    "incarichi-luca-neve26-0",
+    0.0,
+    2.03254
+   ]
+  ],
+  "p0/Piano. Troppo stretta.": [
+   [
+    "incarichi-luca-neve26-0",
+    2.13254,
+    1.43321
+   ]
+  ],
+  "p0/Rallenta un po’, mi fa male.": [
+   [
+    "incarichi-luca-neve26-0",
+    3.66575,
+    1.26812
+   ]
+  ],
+  "p0/Ahi. Più tonda.": [
+   [
+    "incarichi-luca-neve26-0",
+    5.03388,
+    0.92242
+   ]
+  ],
+  "p0/Più larga, per favore.": [
+   [
+    "incarichi-luca-neve26-0",
+    6.05629,
+    1.228
+   ]
+  ],
+  "p0/Le buche le sento tutte. Girale intorno.": [
+   [
+    "incarichi-luca-neve26-0",
+    7.38429,
+    2.44037
+   ]
+  ],
+  "p0/Il ginocchio! Aiuto!": [
+   [
+    "incarichi-luca-neve26-0",
+    9.92467,
+    1.60792
+   ]
+  ],
+  "p0/C’è una torta da portare giù intera. Ti va?": [
+   [
+    "incarichi-luca-neve26-0",
+    11.63258,
+    2.33508
+   ]
+  ],
+  "p0/Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?": [
+   [
+    "incarichi-luca-neve26-0",
+    14.06767,
+    3.77562
+   ]
+  ],
+  "p0/Al rifugio sotto mancano le uova. Le porti tu, piano?": [
+   [
+    "incarichi-luca-neve26-0",
+    17.94329,
+    2.95887
+   ]
+  ],
+  "p0/È arrivato tutto intero. Grazie.": [
+   [
+    "incarichi-luca-neve26-0",
+    21.00217,
+    2.46437
+   ]
+  ],
+  "p0/Ho perso il gruppo e non conosco la pista. Mi porti giù?": [
+   [
+    "incarichi-luca-neve26-0",
+    23.56654,
+    3.25263
+   ]
+  ],
+  "p0/Qui è troppo ripido per me. Scendi piano, che ti seguo?": [
+   [
+    "incarichi-luca-neve26-0",
+    26.91917,
+    2.67104
+   ]
+  ],
+  "p0/Non ne hai versato niente. Grazie davvero.": [
+   [
+    "incarichi-luca-neve26-0",
+    29.69021,
+    3.02046
+   ]
+  ],
+  "p1/Ahi. Più tonda, che prendo il colpo.": [
+   [
+    "incarichi-marta-neve26-0",
+    0.0,
+    2.08683
+   ]
+  ],
+  "p1/Piano. Troppo stretta.": [
+   [
+    "incarichi-marta-neve26-0",
+    2.18683,
+    1.73729
+   ]
+  ],
+  "p1/Rallenta un po’, mi fa male.": [
+   [
+    "incarichi-marta-neve26-0",
+    4.02412,
+    1.53983
+   ]
+  ],
+  "p1/Ahi. Più tonda.": [
+   [
+    "incarichi-marta-neve26-0",
+    5.66396,
+    1.28737
+   ]
+  ],
+  "p1/Più larga, per favore.": [
+   [
+    "incarichi-marta-neve26-0",
+    7.05133,
+    1.44117
+   ]
+  ],
+  "p1/Le buche le sento tutte. Girale intorno.": [
+   [
+    "incarichi-marta-neve26-0",
+    8.5925,
+    2.59521
+   ]
+  ],
+  "p1/Il ginocchio! Aiuto!": [
+   [
+    "incarichi-marta-neve26-0",
+    11.28771,
+    1.66629
+   ]
+  ],
+  "p1/C’è una torta da portare giù intera. Ti va?": [
+   [
+    "incarichi-marta-neve26-0",
+    13.054,
+    2.64408
+   ]
+  ],
+  "p1/Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?": [
+   [
+    "incarichi-marta-neve26-0",
+    15.79808,
+    4.08246
+   ]
+  ],
+  "p1/Al rifugio sotto mancano le uova. Le porti tu, piano?": [
+   [
+    "incarichi-marta-neve26-0",
+    19.98054,
+    3.38404
+   ]
+  ],
+  "p1/È arrivato tutto intero. Grazie.": [
+   [
+    "incarichi-marta-neve26-0",
+    23.46458,
+    2.38542
+   ]
+  ],
+  "p1/Ho perso il gruppo e non conosco la pista. Mi porti giù?": [
+   [
+    "incarichi-marta-neve26-0",
+    25.95,
+    3.46854
+   ]
+  ],
+  "p1/Qui è troppo ripido per me. Scendi piano, che ti seguo?": [
+   [
+    "incarichi-marta-neve26-0",
+    29.51854,
+    3.08162
+   ]
+  ],
+  "p1/Non ne hai versato niente. Grazie davvero.": [
+   [
+    "incarichi-marta-neve26-0",
+    32.70017,
+    3.12846
+   ]
+  ],
+  "p2/Ahi. Più tonda, che prendo il colpo.": [
+   [
+    "incarichi-samuel-neve26-0",
+    0.0,
+    2.04979
+   ]
+  ],
+  "p2/Piano. Troppo stretta.": [
+   [
+    "incarichi-samuel-neve26-0",
+    2.14979,
+    1.50921
+   ]
+  ],
+  "p2/Rallenta un po’, mi fa male.": [
+   [
+    "incarichi-samuel-neve26-0",
+    3.759,
+    1.53129
+   ]
+  ],
+  "p2/Ahi. Più tonda.": [
+   [
+    "incarichi-samuel-neve26-0",
+    5.39029,
+    1.08112
+   ]
+  ],
+  "p2/Più larga, per favore.": [
+   [
+    "incarichi-samuel-neve26-0",
+    6.57142,
+    1.23029
+   ]
+  ],
+  "p2/Le buche le sento tutte. Girale intorno.": [
+   [
+    "incarichi-samuel-neve26-0",
+    7.90171,
+    2.47925
+   ]
+  ],
+  "p2/Il ginocchio! Aiuto!": [
+   [
+    "incarichi-samuel-neve26-0",
+    10.48096,
+    1.56337
+   ]
+  ],
+  "p2/C’è una torta da portare giù intera. Ti va?": [
+   [
+    "incarichi-samuel-neve26-0",
+    12.14433,
+    2.41529
+   ]
+  ],
+  "p2/Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?": [
+   [
+    "incarichi-samuel-neve26-0",
+    14.65963,
+    3.81996
+   ]
+  ],
+  "p2/Al rifugio sotto mancano le uova. Le porti tu, piano?": [
+   [
+    "incarichi-samuel-neve26-0",
+    18.57958,
+    3.11871
+   ]
+  ],
+  "p2/È arrivato tutto intero. Grazie.": [
+   [
+    "incarichi-samuel-neve26-0",
+    21.79829,
+    2.39692
+   ]
+  ],
+  "p2/Ho perso il gruppo e non conosco la pista. Mi porti giù?": [
+   [
+    "incarichi-samuel-neve26-0",
+    24.29521,
+    3.19233
+   ]
+  ],
+  "p2/Qui è troppo ripido per me. Scendi piano, che ti seguo?": [
+   [
+    "incarichi-samuel-neve26-0",
+    27.58754,
+    2.94396
+   ]
+  ],
+  "p2/Non ne hai versato niente. Grazie davvero.": [
+   [
+    "incarichi-samuel-neve26-0",
+    30.6315,
+    2.90192
+   ]
+  ],
+  "p3/Ahi. Più tonda, che prendo il colpo.": [
+   [
+    "incarichi-otto-neve26-0",
+    0.0,
+    2.029
+   ]
+  ],
+  "p3/Piano. Troppo stretta.": [
+   [
+    "incarichi-otto-neve26-0",
+    2.129,
+    1.50996
+   ]
+  ],
+  "p3/Rallenta un po’, mi fa male.": [
+   [
+    "incarichi-otto-neve26-0",
+    3.73896,
+    1.59104
+   ]
+  ],
+  "p3/Ahi. Più tonda.": [
+   [
+    "incarichi-otto-neve26-0",
+    5.43,
+    1.3295
+   ]
+  ],
+  "p3/Più larga, per favore.": [
+   [
+    "incarichi-otto-neve26-0",
+    6.8595,
+    1.32492
+   ]
+  ],
+  "p3/Le buche le sento tutte. Girale intorno.": [
+   [
+    "incarichi-otto-neve26-0",
+    8.28442,
+    2.46462
+   ]
+  ],
+  "p3/Il ginocchio! Aiuto!": [
+   [
+    "incarichi-otto-neve26-0",
+    10.84904,
+    1.59208
+   ]
+  ],
+  "p3/C’è una torta da portare giù intera. Ti va?": [
+   [
+    "incarichi-otto-neve26-0",
+    12.54112,
+    2.36342
+   ]
+  ],
+  "p3/Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?": [
+   [
+    "incarichi-otto-neve26-0",
+    15.00454,
+    4.10333
+   ]
+  ],
+  "p3/Al rifugio sotto mancano le uova. Le porti tu, piano?": [
+   [
+    "incarichi-otto-neve26-0",
+    19.20788,
+    3.29729
+   ]
+  ],
+  "p3/È arrivato tutto intero. Grazie.": [
+   [
+    "incarichi-otto-neve26-0",
+    22.60517,
+    2.43754
+   ]
+  ],
+  "p3/Ho perso il gruppo e non conosco la pista. Mi porti giù?": [
+   [
+    "incarichi-otto-neve26-0",
+    25.14271,
+    3.38625
+   ]
+  ],
+  "p3/Qui è troppo ripido per me. Scendi piano, che ti seguo?": [
+   [
+    "incarichi-otto-neve26-0",
+    28.62896,
+    2.97538
+   ]
+  ],
+  "p3/Non ne hai versato niente. Grazie davvero.": [
+   [
+    "incarichi-otto-neve26-0",
+    31.70433,
+    3.1675
+   ]
+  ],
+  "p4/Ahi. Più tonda, che prendo il colpo.": [
+   [
+    "incarichi-nives-neve26-0",
+    0.0,
+    2.32442
+   ]
+  ],
+  "p4/Piano. Troppo stretta.": [
+   [
+    "incarichi-nives-neve26-0",
+    2.42442,
+    1.47033
+   ]
+  ],
+  "p4/Rallenta un po’, mi fa male.": [
+   [
+    "incarichi-nives-neve26-0",
+    3.99475,
+    1.62933
+   ]
+  ],
+  "p4/Ahi. Più tonda.": [
+   [
+    "incarichi-nives-neve26-0",
+    5.72408,
+    1.18904
+   ]
+  ],
+  "p4/Più larga, per favore.": [
+   [
+    "incarichi-nives-neve26-0",
+    7.01312,
+    1.29763
+   ]
+  ],
+  "p4/Le buche le sento tutte. Girale intorno.": [
+   [
+    "incarichi-nives-neve26-0",
+    8.41075,
+    2.44638
+   ]
+  ],
+  "p4/Il ginocchio! Aiuto!": [
+   [
+    "incarichi-nives-neve26-0",
+    10.95712,
+    1.58183
+   ]
+  ],
+  "p4/C’è una torta da portare giù intera. Ti va?": [
+   [
+    "incarichi-nives-neve26-0",
+    12.63896,
+    2.44154
+   ]
+  ],
+  "p4/Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?": [
+   [
+    "incarichi-nives-neve26-0",
+    15.1805,
+    3.86054
+   ]
+  ],
+  "p4/Al rifugio sotto mancano le uova. Le porti tu, piano?": [
+   [
+    "incarichi-nives-neve26-0",
+    19.14104,
+    3.09938
+   ]
+  ],
+  "p4/È arrivato tutto intero. Grazie.": [
+   [
+    "incarichi-nives-neve26-0",
+    22.34042,
+    2.469
+   ]
+  ],
+  "p4/Ho perso il gruppo e non conosco la pista. Mi porti giù?": [
+   [
+    "incarichi-nives-neve26-0",
+    24.90942,
+    3.34017
+   ]
+  ],
+  "p4/Qui è troppo ripido per me. Scendi piano, che ti seguo?": [
+   [
+    "incarichi-nives-neve26-0",
+    28.34958,
+    2.82946
+   ]
+  ],
+  "p4/Non ne hai versato niente. Grazie davvero.": [
+   [
+    "incarichi-nives-neve26-0",
+    31.27904,
+    3.17
+   ]
+  ],
+  "p4/Mi avevano detto che era facile. Mi accompagni giù?": [
+   [
+    "incarichi-nives-neve26-1",
+    0.0,
+    2.84729
+   ]
+  ],
+  "p4/Grazie. Senza di te ero ancora lassù.": [
+   [
+    "incarichi-nives-neve26-1",
+    2.94729,
+    2.50679
+   ]
+  ],
+  "p4/Con qualcuno davanti è tutta un’altra cosa. Grazie.": [
+   [
+    "incarichi-nives-neve26-1",
+    5.55408,
+    2.87146
+   ]
+  ],
+  "p4/Ho preso una storta, la caviglia non regge.": [
+   [
+    "incarichi-nives-neve26-1",
+    8.52554,
+    2.68712
+   ]
+  ],
+  "p4/Il ginocchio non regge. Mi porti giù con la slitta?": [
+   [
+    "incarichi-nives-neve26-1",
+    11.31267,
+    2.8175
+   ]
+  ],
+  "p4/Grazie. Qui c’è già il medico che mi guarda.": [
+   [
+    "incarichi-nives-neve26-1",
+    14.23017,
+    2.54771
+   ]
+  ],
+  "p4/Non ho sentito neanche una buca. Grazie.": [
+   [
+    "incarichi-nives-neve26-1",
+    16.87787,
+    2.42533
+   ]
+  ],
+  "p4/Ho messo giù due porte per allenarmi. Vuoi provarle?": [
+   [
+    "incarichi-nives-neve26-1",
+    19.40321,
+    2.97354
+   ]
+  ],
+  "p4/Il tracciato è libero. Lo fai anche tu?": [
+   [
+    "incarichi-nives-neve26-1",
+    22.47675,
+    2.15867
+   ]
+  ],
+  "p4/Hai tenuto bene la linea.": [
+   [
+    "incarichi-nives-neve26-1",
+    24.73542,
+    1.39575
+   ]
+  ],
+  "p4/Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?": [
+   [
+    "incarichi-nives-neve26-1",
+    26.23117,
+    3.43579
+   ]
+  ],
+  "p4/Ci hanno seguito tutti fino in fondo. Grazie.": [
+   [
+    "incarichi-nives-neve26-1",
+    29.76696,
+    2.82017
+   ]
+  ],
+  "p4/Il camoscio è tornato al bordo del bosco. Me lo fotografi?": [
+   [
+    "incarichi-nives-neve26-1",
+    32.68713,
+    3.58738
+   ]
+  ],
+  "p4/Pulito. La prossima volta le metto più strette.": [
+   [
+    "incarichi-nives-neve26-1",
+    36.3745,
+    2.74642
+   ]
+  ],
+  "p4/Ehi, la birra.": [
+   [
+    "incarichi-nives-neve26-3",
+    0.0,
+    0.92929
+   ]
+  ],
+  "p4/Ahi. Piano, c’è gente.": [
+   [
+    "incarichi-nives-neve26-3",
+    1.02929,
+    1.41571
+   ]
+  ],
+  "p4/Guarda dove vai, no?": [
+   [
+    "incarichi-nives-neve26-3",
+    2.545,
+    2.08854
+   ]
+  ],
+  "p4/Ti ha sentito. Si è spostato più giù.": [
+   [
+    "incarichi-nives-neve26-3",
+    4.73354,
+    2.209
+   ]
+  ],
+  "p4/Hai frenato tardi, è scappato. Riprova più giù.": [
+   [
+    "incarichi-nives-neve26-3",
+    7.04254,
+    2.94029
+   ]
+  ],
+  "p4/Ahi, la gamba.": [
+   [
+    "incarichi-nives-neve26-3",
+    10.08283,
+    0.96054
+   ]
+  ],
+  "p4/Più piano, per favore.": [
+   [
+    "incarichi-nives-neve26-3",
+    11.14338,
+    1.25713
+   ]
+  ],
+  "p4/Curve più larghe.": [
+   [
+    "incarichi-nives-neve26-3",
+    12.5005,
+    1.11046
+   ]
+  ],
+  "p4/Ma mi tiri le palle di neve?": [
+   [
+    "incarichi-nives-neve26-3",
+    13.71096,
+    1.4225
+   ]
+  ],
+  "p4/Caduta. Questa non la conto.": [
+   [
+    "incarichi-nives-neve26-3",
+    15.23346,
+    1.93979
+   ]
+  ],
+  "p4/Tutto a posto? Riprova con calma.": [
+   [
+    "incarichi-nives-neve26-3",
+    17.27325,
+    2.56021
+   ]
+  ],
+  "p4/Ma non ti fermi?": [
+   [
+    "incarichi-nives-neve26-3",
+    19.93346,
+    0.99887
+   ]
+  ],
+  "p4/Il ginocchio! Fermati!": [
+   [
+    "incarichi-nives-neve26-3",
+    21.03233,
+    1.78033
+   ]
+  ],
+  "p4/Me l’hai rovesciata addosso.": [
+   [
+    "incarichi-nives-neve26-3",
+    22.91267,
+    1.63613
+   ]
+  ],
+  "p5/Ahi. Più tonda, che prendo il colpo.": [
+   [
+    "incarichi-jonas-neve26-0",
+    0.0,
+    1.81963
+   ]
+  ],
+  "p5/Piano. Troppo stretta.": [
+   [
+    "incarichi-jonas-neve26-0",
+    1.91962,
+    1.25146
+   ]
+  ],
+  "p5/Rallenta un po’, mi fa male.": [
+   [
+    "incarichi-jonas-neve26-0",
+    3.27108,
+    1.27696
+   ]
+  ],
+  "p5/Ahi. Più tonda.": [
+   [
+    "incarichi-jonas-neve26-0",
+    4.64804,
+    0.85488
+   ]
+  ],
+  "p5/Più larga, per favore.": [
+   [
+    "incarichi-jonas-neve26-0",
+    5.60292,
+    1.13483
+   ]
+  ],
+  "p5/Le buche le sento tutte. Girale intorno.": [
+   [
+    "incarichi-jonas-neve26-0",
+    6.83775,
+    2.09754
+   ]
+  ],
+  "p5/Il ginocchio! Aiuto!": [
+   [
+    "incarichi-jonas-neve26-0",
+    9.03529,
+    1.40942
+   ]
+  ],
+  "p5/C’è una torta da portare giù intera. Ti va?": [
+   [
+    "incarichi-jonas-neve26-0",
+    10.54471,
+    2.389
+   ]
+  ],
+  "p5/Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?": [
+   [
+    "incarichi-jonas-neve26-0",
+    13.03371,
+    3.55067
+   ]
+  ],
+  "p5/Al rifugio sotto mancano le uova. Le porti tu, piano?": [
+   [
+    "incarichi-jonas-neve26-0",
+    16.68437,
+    2.65488
+   ]
+  ],
+  "p5/È arrivato tutto intero. Grazie.": [
+   [
+    "incarichi-jonas-neve26-0",
+    19.43925,
+    2.05142
+   ]
+  ],
+  "p5/Ho perso il gruppo e non conosco la pista. Mi porti giù?": [
+   [
+    "incarichi-jonas-neve26-0",
+    21.59067,
+    2.78412
+   ]
+  ],
+  "p5/Qui è troppo ripido per me. Scendi piano, che ti seguo?": [
+   [
+    "incarichi-jonas-neve26-0",
+    24.47479,
+    2.6395
+   ]
+  ],
+  "p5/Non ne hai versato niente. Grazie davvero.": [
+   [
+    "incarichi-jonas-neve26-0",
+    27.21429,
+    2.65871
+   ]
+  ],
+  "p5/Ahi. Piano, c’è gente.": [
+   [
+    "incarichi-jonas-neve26-3",
+    0.0,
+    1.36296
+   ]
+  ],
+  "p5/Guarda dove vai, no?": [
+   [
+    "incarichi-jonas-neve26-3",
+    1.46296,
+    1.77675
+   ]
+  ],
+  "p5/Me l’hai rovesciata addosso.": [
+   [
+    "incarichi-jonas-neve26-3",
+    3.33971,
+    1.33958
+   ]
+  ],
+  "p5/Ti ha sentito. Si è spostato più giù.": [
+   [
+    "incarichi-jonas-neve26-3",
+    4.77929,
+    1.87421
+   ]
+  ],
+  "p5/Hai frenato tardi, è scappato. Riprova più giù.": [
+   [
+    "incarichi-jonas-neve26-3",
+    6.7535,
+    2.53475
+   ]
+  ],
+  "p5/Ahi, la gamba.": [
+   [
+    "incarichi-jonas-neve26-3",
+    9.38825,
+    0.86242
+   ]
+  ],
+  "p5/Più piano, per favore.": [
+   [
+    "incarichi-jonas-neve26-3",
+    10.35067,
+    0.99746
+   ]
+  ],
+  "p5/Curve più larghe.": [
+   [
+    "incarichi-jonas-neve26-3",
+    11.44812,
+    0.98075
+   ]
+  ],
+  "p5/Ma mi tiri le palle di neve?": [
+   [
+    "incarichi-jonas-neve26-3",
+    12.52887,
+    1.20558
+   ]
+  ],
+  "p5/Caduta. Questa non la conto.": [
+   [
+    "incarichi-jonas-neve26-3",
+    13.83446,
+    1.56958
+   ]
+  ],
+  "p5/Tutto a posto? Riprova con calma.": [
+   [
+    "incarichi-jonas-neve26-3",
+    15.50404,
+    2.18425
+   ]
+  ],
+  "p5/Ma non ti fermi?": [
+   [
+    "incarichi-jonas-neve26-3",
+    17.78829,
+    0.85062
+   ]
+  ],
+  "p5/Il ginocchio! Fermati!": [
+   [
+    "incarichi-jonas-neve26-3",
+    18.73892,
+    1.53067
+   ]
+  ],
+  "p5/Ehi, la birra.": [
+   [
+    "incarichi-jonas-neve26-3",
+    20.36958,
+    0.72788
+   ]
+  ],
+  "La lama. Fatta!": [
+   [
+    "premi",
+    0.0,
+    2.745
+   ]
+  ],
+  "Senza rovesciare. Fatta!": [
+   [
+    "premi",
+    2.845,
+    2.795
+   ]
+  ],
+  "Il ragioniere. Fatta!": [
+   [
+    "premi",
+    5.74,
+    2.785
+   ]
+  ],
+  "Brunhilde. Fatta!": [
+   [
+    "premi",
+    8.625,
+    2.815
+   ]
+  ],
+  "La festa. Fatta!": [
+   [
+    "premi",
+    11.54,
+    2.225
+   ]
+  ],
+  "L’ombra. Fatta!": [
+   [
+    "premi",
+    13.865,
+    1.335
+   ]
+  ],
+  "Il testimone. Fatta!": [
+   [
+    "premi",
+    15.3,
+    2.485
+   ]
+  ],
+  "La barella. Fatta!": [
+   [
+    "premi",
+    17.885,
+    2.455
+   ]
+  ],
+  "La sciolina. Fatta!": [
+   [
+    "premi",
+    20.44,
+    2.775
+   ]
+  ],
+  "Il video. Fatta!": [
+   [
+    "premi",
+    23.315,
+    2.215
+   ]
+  ],
+  "Il quaderno. Fatta!": [
+   [
+    "premi",
+    25.63,
+    1.695
+   ]
+  ],
+  "La valle è di tutti. Fatta!": [
+   [
+    "premi",
+    27.425,
+    3.205
+   ]
+  ],
+  "In cordata. Fatta!": [
+   [
+    "premi",
+    30.73,
+    1.725
+   ]
+  ],
+  "Secondi, ma insieme. Fatta!": [
+   [
+    "premi",
+    32.555,
+    2.215
+   ]
+  ],
+  "Trecento monete. Fatta!": [
+   [
+    "premi",
+    34.87,
+    3.235
+   ]
+  ],
+  "Ben fatto": [
+   [
+    "premi",
+    38.205,
+    0.875
+   ],
+   [
+    "premi",
+    39.18,
+    1.585
+   ],
+   [
+    "premi",
+    40.865,
+    1.125
+   ],
+   [
+    "premi",
+    42.09,
+    0.865
+   ]
+  ],
+  "p0/Va bene, non importa.": [
+   [
+    "incarichi-luca-neve26-4",
+    0.0,
+    1.23404
+   ]
+  ],
+  "p0/Ok. Chiedo a qualcun altro.": [
+   [
+    "incarichi-luca-neve26-4",
+    1.33404,
+    1.76487
+   ]
+  ],
+  "p0/Capisco. Buona discesa.": [
+   [
+    "incarichi-luca-neve26-4",
+    3.19892,
+    1.50933
+   ]
+  ],
+  "p1/Va bene, non importa.": [
+   [
+    "incarichi-marta-neve26-4",
+    0.0,
+    1.40796
+   ]
+  ],
+  "p1/Ok. Chiedo a qualcun altro.": [
+   [
+    "incarichi-marta-neve26-4",
+    1.50796,
+    1.96558
+   ]
+  ],
+  "p1/Capisco. Buona discesa.": [
+   [
+    "incarichi-marta-neve26-4",
+    3.57354,
+    1.92221
+   ]
+  ],
+  "p2/Va bene, non importa.": [
+   [
+    "incarichi-samuel-neve26-4",
+    0.0,
+    1.3675
+   ]
+  ],
+  "p2/Ok. Chiedo a qualcun altro.": [
+   [
+    "incarichi-samuel-neve26-4",
+    1.4675,
+    1.82688
+   ]
+  ],
+  "p2/Capisco. Buona discesa.": [
+   [
+    "incarichi-samuel-neve26-4",
+    3.39438,
+    1.65871
+   ]
+  ],
+  "p3/Va bene, non importa.": [
+   [
+    "incarichi-otto-neve26-4",
+    0.0,
+    1.33671
+   ]
+  ],
+  "p3/Ok. Chiedo a qualcun altro.": [
+   [
+    "incarichi-otto-neve26-4",
+    1.43671,
+    1.83908
+   ]
+  ],
+  "p3/Capisco. Buona discesa.": [
+   [
+    "incarichi-otto-neve26-4",
+    3.37579,
+    1.72196
+   ]
+  ],
+  "p4/Va bene, non importa.": [
+   [
+    "incarichi-nives-neve26-4",
+    0.0,
+    1.29446
+   ]
+  ],
+  "p4/Ok. Chiedo a qualcun altro.": [
+   [
+    "incarichi-nives-neve26-4",
+    1.39446,
+    1.8325
+   ]
+  ],
+  "p4/Capisco. Buona discesa.": [
+   [
+    "incarichi-nives-neve26-4",
+    3.32696,
+    1.63721
+   ]
+  ],
+  "p5/Va bene, non importa.": [
+   [
+    "incarichi-jonas-neve26-4",
+    0.0,
+    1.06387
+   ]
+  ],
+  "p5/Ok. Chiedo a qualcun altro.": [
+   [
+    "incarichi-jonas-neve26-4",
+    1.16387,
+    1.53633
+   ]
+  ],
+  "p5/Capisco. Buona discesa.": [
+   [
+    "incarichi-jonas-neve26-4",
+    2.80021,
+    1.47275
    ]
   ]
  },
