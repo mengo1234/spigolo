@@ -44,7 +44,7 @@ export class Carne {
 /** Una riga nel materiale delle persone: chi non è ferito non paga niente. */
 export function insanguinaOssa(s) {
   s.vertexShader = s.vertexShader.replace('vRest = position;', 'vRest = position; vFer = texelFetch(ossaT, ivec2(206, int(chi.y + .5)), 0).x;').replace('#include <common>', '#include <common>\nflat varying float vFer;')
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vFer; uniform highp sampler2D ossaT;\n' + FERITE_GLSL.replace('uniform vec4 uFer', 'vec4 uFer'))
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vFer;\n' + FERITE_GLSL.replace('uniform vec4 uFer', 'vec4 uFer'))
     .replace('col *= mix(1., gOcc, .35); diffuseColor.rgb = col;', `col *= mix(1., gOcc, .35); diffuseColor.rgb = col;
   if (vFer > .5) { int y = int(vChi.y + .5); for (int i = 0; i < ${QUANTE_FERITE}; i++) { uFer[i] = texelFetch(ossaT, ivec2(198 + i, y), 0); uFerT[i] = texelFetch(ossaT, ivec2(202 + i, y), 0); } vec3 fer = ferite(vRest); diffuseColor.rgb = insanguina(diffuseColor.rgb, fer); gRuvido = mix(gRuvido, mix(.42, .17, fer.y), fer.x * .9); gVello *= 1. - fer.x; }`)
 }
