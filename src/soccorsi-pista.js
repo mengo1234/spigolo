@@ -186,6 +186,7 @@ class Squadra {
       if (A.stato === 'fermo') A.quanto = 1e9; if (B.stato === 'fermo') B.quanto = 1e9
       if (A.stato === 'fermo' && B.stato === 'fermo') { this.stato = 'qui'; this.t = 0; const x = S.aiuto; G.mente.dice(B, 'soccorsoArriva', 2, 2.4); if (x) { S.dica = 2.6 } if (!S.altro) S.arriva(B, true) } else if (this.t > 90) return this.libera()
     }
+    if (S && !S.attore(S.ferito) && this.stato !== 'giu') return this.libera() // non c'è più nessuno da portare giù
     if (this.stato === 'qui') {
       if (S.dica && (S.dica -= dt) <= 0) { S.dica = 0; if (S.aiuto) G.mente.dice(S.aiuto, 'soccorsoSpiega', 2, 2.6) }
       if (this.t > 7.5 && S.attore(S.altro)?.fa === 'ginocchio' || this.t > 14) { this.stato = 'carica'; this.t = 0; S.stato = 'toboga'; const F = S.attore(S.ferito), n = S.ferito; F.vaA = { da: [n.x, n.z], a: () => this.su ?? [n.x, n.z], yaw: () => this.psi + Math.PI }; S.fai(F, ['steso', 1e9]); if (S.aiuto) S.torna(S.attore(S.aiuto)) }
@@ -209,7 +210,7 @@ export class Soccorsi {
   // ───── Le cadute di chi scia: poche, mai due di fila, e sempre perché qualcosa si è visto andare storto (gli sbagli di tecnica.js)
   get calmo() { return this.t - this.caduta > TERRA.fraCadute }
   /** Questo sbaglio finisce a terra? Più facile per chi impara, per chi è stanco, sul ripido. */
-  grave(n, dist, discesa) { return dist < 80 && this.calmo && !n.classe && !n.serve && n.stato === 'scia' && !(n.fuga > 0) && Math.random() < TERRA.cade[n.liv] * (1 + 1.6 * (n.stanco ?? 0)) * (discesa > 0.28 ? 1.5 : 1) * (1 + 1.3 * (n.gelo ?? 0)) }
+  grave(n, dist, discesa) { return dist < 80 && this.calmo && !this.G.classi?.some?.((K) => K.maestro.vivo && Math.hypot(K.maestro.x - n.x, K.maestro.z - n.z) < 32) && !n.classe && !n.serve && n.stato === 'scia' && !(n.fuga > 0) && Math.random() < TERRA.cade[n.liv] * (1 + 1.6 * (n.stanco ?? 0)) * (discesa > 0.28 ? 1.5 : 1) * (1 + 1.3 * (n.gelo ?? 0)) }
   eCaduto(n) { this.caduta = this.t; n.resta = !n.classe && !n.gruppo && !n.serve && !n.bimbo && Math.random() < TERRA.resta }
   /** Uno che è appena caduto resta giù? Lo chiede gente-pista.js a metà della caduta. */
   prende(n) {

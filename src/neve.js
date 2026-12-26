@@ -17,7 +17,7 @@ function trama(t, u, v, c) {
 export function ghiaccio(M, x, z, margine) {
   if (M.gelo) return M.gelo(x, z)
   const t = M.paesaggio?.U?.uRumore.value.image; if (!t?.data || margine < 1) return 0
-  return liscio(0.7, 0.95, trama(t, x * 0.021, z * 0.033, 3) + (trama(t, x / 3.1, z / 3.1, 1) - 0.5) * 0.22) * liscio(1, 3, margine)
+  return liscio(0.8, 0.94, trama(t, x * 0.0038, z * 0.0056, 3) + (trama(t, x / 410, z / 530, 1) - 0.5) * 0.42 + (trama(t, x / 17, z / 17, 2) - 0.5) * 0.2 + (trama(t, x / 3.1, z / 3.1, 1) - 0.5) * 0.1) * liscio(1, 3, margine)
 }
 
 /** Aggiorna d.fresca (0 battuto, 1 fuoripista), d.gelo, d.fonda (metri di fresca) e d.affondo (metri che stai sotto). */
