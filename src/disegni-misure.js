@@ -2,10 +2,10 @@
 export const caso = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x) }
 export const TAVOLE = 14 // quante assi in una ripetizione della texture del legno
 /** Che cos'è ogni pezzo della muratura: il numero sta nell'attributo `strato`. Quelli da 5 a 9 non hanno disegno. */
-export const STRATI = { legno: 0, scandole: 1, pietra: 2, intonaco: 3, conci: 4, tinta: 5, metallo: 6, neve: 7, drappo: 8, luce: 9, trave: 10, testa: 11, sasso: 12 }
+export const STRATI = { legno: 0, scandole: 1, pietra: 2, intonaco: 3, conci: 4, tinta: 5, metallo: 6, neve: 7, drappo: 8, luce: 9, trave: 10, testa: 11, sasso: 12, tessuto: 13, bevanda: 14, schiuma: 15 }
 /** I fogli della pila dei muri (public/muri), nell'ordine in cui stanno nella texture; quanti metri copre ognuno e il suo colore medio (sRGB). */
 export const FOGLI = ['legno', 'scandole', 'pietra', 'intonaco', 'conci', 'trave', 'testa', 'sasso']
-export const METRI = { legno: 2.3, scandole: 2.0, pietra: 3.0, intonaco: 3.0, conci: 2.6, trave: 2.3, testa: 1, sasso: 1.6, tinta: 1, metallo: 1, neve: 1, drappo: 1, luce: 1 }
+export const METRI = { legno: 2.3, scandole: 2.0, pietra: 3.0, intonaco: 3.0, conci: 2.6, trave: 2.3, testa: 1, sasso: 1.6, tinta: 1, metallo: 1, neve: 1, drappo: 1, luce: 1, tessuto: 1, bevanda: 1, schiuma: 1 }
 export const STAMPA = 1024
 /** Le caselle del foglio delle stampe: [x, y, largo, alto]. */
 export const CASELLE = {

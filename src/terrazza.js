@@ -75,7 +75,7 @@ class Copione {
   /** Un tavolo di edile.js coi suoi ingombri; torna i quattro posti a sedere (panca, verso). */
   tavolo(C, M, x, z, giro = 0, tipo = 'pesante', o = {}) {
     // le stoviglie di edile.js (gruppo 1) si saltano: qui ci sono quelle vere, coi bicchieri che si vuotano
-    C.in = function (g, f) { if (g !== 1) Cantiere.prototype.in.call(this, g, f) }; tavolo(C, tipo === 'birra' ? { ...M, arancioP: M.laccato } : M, { x, z, y: 0, giro, tipo, gente: 0, seme: 900 + x, ...o }); delete C.in; const d = tipo === 'birra' ? .55 : .78, k = Math.cos(giro), s = Math.sin(giro), L = tipo === 'birra' ? 2.2 : 2, P = (u, v) => [x + u * k + v * s, z - u * s + v * k]
+    C.in = function (g, f) { if (g !== 1) Cantiere.prototype.in.call(this, g, f) }; C.fini = 2; tavolo(C, tipo === 'birra' ? { ...M, arancioP: M.laccato } : M, { x, z, y: 0, giro, tipo, gente: 0, seme: 900 + x, ...o }); delete C.in; delete C.fini; const d = tipo === 'birra' ? .55 : .78, k = Math.cos(giro), s = Math.sin(giro), L = tipo === 'birra' ? 2.2 : 2, P = (u, v) => [x + u * k + v * s, z - u * s + v * k]
     this.ostacoli.push({ x, z, w: L + .1, d: 2 * d + (tipo === 'birra' ? .3 : .56), giro }); this.piani.push({ x, z, w: L, d: tipo === 'birra' ? .52 : .82, giro, y: .783 }); for (const v of [-1, 1]) { const [px, pz] = P(0, v * d); this.piani.push({ x: px, z: pz, w: L, d: .36, giro, y: .472 }) }
     return { x, z, giro, P, d, posto: (u, v) => { const [px, pz] = P(u, v * (d - .02)); return { x: px, z: pz, giro: giro + (v < 0 ? 0 : PI) } }, su: (u, v = 0) => { const [px, pz] = P(u, v); return { x: px, z: pz, y: .783 } } }
   }
