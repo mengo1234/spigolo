@@ -259,3 +259,5 @@ Sei brani originali di Spigolo in `src/schlager.js`, elaborati con Web Audio a 1
 I file `ballo26-0.ogg`, `ballo26-0.m4a`, `ballo26-1.ogg`, `ballo26-1.m4a`, `ballo26-2.ogg`, `ballo26-2.m4a`, `ballo26-3.ogg`, `ballo26-3.m4a`, `ballo26-4.ogg`, `ballo26-4.m4a`, `ballo26-5.ogg` e `ballo26-5.m4a` sono render originali dell'orchestra di Spigolo, nello stesso ordine dei titoli qui sopra. Si rigenerano con `prove/mix-neve.mjs` e `strumenti/incidi-festa.sh` senza campioni esterni.
 
 Il campione di ascolto `prove/ascolto/toni.mp3` è un estratto delle prese di Toni in `neve26-trama-0.ogg`, da 6,835 a 12,755 secondi. Supertone, Supertonic 3, preset M3, Open RAIL-M.
+
+`prove/ascolto/toni-take0.mp3` e `prove/ascolto/toni-take1.mp3` usano il preset M3. `prove/ascolto/toni-take2.mp3` usa M4. Provini di regia generati localmente con Supertonic 3 di Supertone, Open RAIL-M. Nessuna clonazione.
