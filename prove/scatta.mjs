@@ -2,6 +2,7 @@
 // node prove/scatta.mjs cartella 'nome:cosa;…'   (server acceso; PORTA, CHROME, ANGOLO, LIVELLO, LATO=900x675; R=1 ricarica la pagina; JS=codice da eseguire prima)
 //   casa=x,z,lato,dist[,spostato[,alto[,mira[,gira]]]]   la casa del paese più vicina a x,z (metri della mappa), lato F D R S, da dist metri
 //   rif=nome,vista,dist   un rifugio: vista f (fronte), s (spigolo), e (entrata), come in rifugi.mjs
+//   st=impianto,0 valle|1 monte,x,y,z,tx,ty,tz   nelle coordinate della stazione (z negativa verso la linea)
 //   loc=nome,x,y,z,tx,ty,tz[,fov]   nelle coordinate del rifugio (y dal pavimento 0)     mondo=x,y,z,tx,ty,tz[,fov]   y sopra il terreno
 //   staz=n,capo,dist,giro,alto   l'annesso di un impianto: indice, 0 valle o 1 monte, metri, gradi attorno
 import puppeteer from 'puppeteer-core'
@@ -35,6 +36,7 @@ for (const v of (elenco ?? '').split(';').filter(Boolean)) {
     } else if (che === 'rif') { const { k, y0, w } = await cerca(a[0]), R = Object.entries(RIF).find(([e]) => e === k.n)[1], [x, z, g] = R[a[1]], d = n[2], [X, Z] = w(x + Math.sin(g) * d, z + Math.cos(g) * d), [TX, TZ] = w(x, z); P = [X, Math.max(y0 + R.y, M.altezza(X, Z)) + 1.65, Z]; T = [TX, y0 + R.y + (d < 4 ? 1.5 : 2.4), TZ]; if (d < 6) fov = 60
     } else if (che === 'loc') { const { y0, w } = await cerca(a[0]), [X, Z] = w(n[1], n[3]), [TX, TZ] = w(n[4], n[6]); P = [X, y0 + n[2], Z]; T = [TX, y0 + n[5], TZ]; fov = n[7] || fov
     } else if (che === 'staz') { const i = M.impianti[n[0]], e = i.annessi[n[1]], g = Math.atan2(i.ux, i.uz) + n[3] * Math.PI / 180, d = n[2], X = e.x + Math.sin(g) * d, Z = e.z + Math.cos(g) * d; P = [X, Math.max(M.altezza(X, Z), M.altezza(e.x, e.z)) + (n[4] || 1.7), Z]; T = [e.x, M.altezza(e.x, e.z) + (n[5] || 2.4), e.z]
+    } else if (che === 'st') { const i = M.impianti[n[0]], valle = !n[1], [px, pz] = i.punto(valle ? 0 : i.L), g = i.giro(valle ? 0 : i.L) + (valle ? Math.PI : 0), S = Math.sin(g), C = Math.cos(g), y = i.suolo(px, pz), w = (x, q, z) => [px + x * C + z * S, y + q, pz - x * S + z * C]; P = w(n[2], n[3], n[4]); T = w(n[5], n[6], n[7]); P[1] = Math.max(P[1], M.altezza(P[0], P[2]) + 0.6)
     } else { P = [n[0], M.altezza(n[0], n[2]) + n[1], n[2]]; T = [n[3], M.altezza(n[3], n[5]) + n[4], n[5]]; fov = n[6] || fov }
     const giro = async () => { M.paese?.quartiere?.aggiorna(P[0], P[2], true); await M.paese?.macchine?.aggiorna(P[0], P[2]); for (const o of M.case) o.distanza?.(Math.hypot(o.p[0] - P[0], o.p[1] - P[2]), P[0], P[2]); await aspetta() }
     M.prepara(P[0], P[2]); await M.pronto; M.prepara(P[0], P[2]); M.paesaggio.filari?.aggiorna(P[0], P[2], true)
