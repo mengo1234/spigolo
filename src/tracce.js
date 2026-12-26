@@ -2,6 +2,7 @@
 // (colore × 2 × tinta, dove 0,5 lascia com'è), così vanno d'accordo con ombre, pendii e foschia.
 // Ogni solco ha i bordi alzati, la parete al sole e quella in ombra; in conduzione è netto, in derapata largo e raschiato.
 import * as THREE from 'three'
+import { GOBBE } from './gobbe.js'
 
 const U = [-1.45, -1.05, -0.62, 0, 0.62, 1.05, 1.45], C = U.length // bordo, orlo, parete, fondo, parete, orlo, bordo
 const PASSO = 0.3, LUNGO = 0.95, SALTO = 9 // metri fra due sezioni: corti dove la traccia cambia, lunghi dove va via liscia; oltre SALTO ci si è spostati di colpo
@@ -16,15 +17,15 @@ export class Tracce {
     this.P = attr('position', 3); this.T = attr('tinta', 4); this.S = attr('striscia', 3) // u, metri lungo la traccia, quanto è raschiata
     g.setIndex(new THREE.BufferAttribute(idx, 1)); g.setDrawRange(0, 0)
     const m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+      uniforms: { uGobbe: GOBBE.uGobbe }, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
       blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
       vertexShader: 'attribute vec4 tinta; attribute vec3 striscia; varying vec4 T; varying vec3 S; varying float D; void main(){ T=tinta; S=striscia; vec4 p=modelViewMatrix*vec4(position,1.); D=-p.z; p.xyz*=1.-.004*smoothstep(50.,220.,D); gl_Position=projectionMatrix*p; }' /* lontano la neve ha meno punti: un filo più vicino all\'occhio, se no la traccia ci sparisce sotto */,
       fragmentShader: /* glsl */`
-      varying vec4 T; varying vec3 S; varying float D;
+      varying vec4 T; varying vec3 S; varying float D; uniform float uGobbe;
       float hh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
       float nn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
       void main(){
-        float vicino=1.-smoothstep(8.,28.,D), a=abs(T.a)*(1.-smoothstep(160.,420.,D))*mix(1.,.3,smoothstep(45.,130.,D)); if(T.a<0.) a*=smoothstep(26.,60.,D); // forza negativa: lì la neve è scavata davvero (solchi.js), il disegno serve solo da lontano
+        float vicino=1.-smoothstep(8.,28.,D), a=abs(T.a)*(1.-smoothstep(160.,420.,D))*mix(1.,.3,smoothstep(45.,130.,D)); if(T.a<0.) a*=smoothstep(26.,60.,D); a*=1.-smoothstep(38.,82.,D)*smoothstep(.02,.18,uGobbe); /* fra le gobbe la neve lontana è più semplice della scia: spunterebbe a trattini */ // forza negativa: lì la neve è scavata davvero (solchi.js), il disegno serve solo da lontano
         vec3 c=T.rgb;
         if(vicino>0.){
           c+=(nn(vec2(S.x*5.,S.y*9.))-.5)*.07*vicino;                                  // la grana dei cristalli smossi
