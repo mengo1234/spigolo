@@ -1,5 +1,6 @@
 // La pietra dei percorsi segreti: massi sfaccettati con la neve sopra, la stessa roccia del paesaggio.
 import * as THREE from 'three'
+import { orloDelManto } from './natura-massi.js'
 import { nitida } from './aspetto.js'
 import { GLSL_NEVE, tramaNeve } from './trame-neve.js'
 import { NEVE_FINE } from './natura.js'
@@ -17,7 +18,9 @@ export const aspro = (x, y, z) => { const a = 1 - Math.abs(rumore3(x, y, z) * 2 
 
 /** Un masso di montagna, largo circa 1: blocco di gneiss rotto lungo gli strati, con spigoli smussati dal gelo, gradini, una spaccatura e la neve a cuscino sopra. */
 export function roccione(seme, dettaglio = 9, alto = 1) {
-  const base = new THREE.IcosahedronGeometry(1, dettaglio); base.deleteAttribute('uv'); base.deleteAttribute('normal')
+  // Riserviamo una parte delle facce al bordo del manto vicino.
+  const orlo = dettaglio >= 8
+  const base = new THREE.IcosahedronGeometry(1, orlo ? dettaglio - 2 : dettaglio); base.deleteAttribute('uv'); base.deleteAttribute('normal')
   const g = mergeVertices(base, 1e-4), p = g.attributes.position, v = new THREE.Vector3(), n = p.count, cappa = new Float32Array(n), piani = [], c = (k) => caso(seme * 1.7 + 0.3, k * 3.1 + 1)
   for (let k = 0; k < 9; k++) { const y = 0.95 - 1.7 * (k + c(k)) / 9, a = k * 2.4 + c(k + 20) * 2.2, r = Math.sqrt(Math.max(0, 1 - y * y)); piani.push([new THREE.Vector3(r * Math.cos(a), y, r * Math.sin(a)), 0.55 + 0.33 * c(k + 40)]) }
   const inclina = [0.35 * (c(1) - 0.5), 0.45 * (c(2) - 0.5)], taglio = c(3) * 3.1, tx = Math.cos(taglio), tz = Math.sin(taglio), allunga = 0.86 + 0.34 * c(5), S = seme * 4.7
@@ -39,7 +42,9 @@ export function roccione(seme, dettaglio = 9, alto = 1) {
   // la neve non ha spigoli: dove copre la pietra la superficie si distende, quattro passate fra vicini
   const I = g.index, vicini = Array.from({ length: n }, () => new Set()); for (let k = 0; k < I.count; k += 3) { const a = I.getX(k), b = I.getX(k + 1), c2 = I.getX(k + 2); vicini[a].add(b).add(c2); vicini[b].add(a).add(c2); vicini[c2].add(a).add(b) }
   for (let giro = 0; giro < 4 && dettaglio > 1; giro++) { const q = p.array.slice(); for (let i = 0; i < n; i++) { const w = 0.75 * Math.min(1, cappa[i] * 1.6); if (w < 0.02) continue; for (let a = 0; a < 3; a++) { let m = 0; for (const k of vicini[i]) m += q[k * 3 + a]; p.array[i * 3 + a] += (m / vicini[i].size - q[i * 3 + a]) * w } } }
-  g.setAttribute('cappa', new THREE.BufferAttribute(cappa, 1)); g.computeVertexNormals(); return g
+  g.setAttribute('cappa', new THREE.BufferAttribute(cappa, 1))
+  if (orlo) orloDelManto(g)
+  g.computeVertexNormals(); return g
 }
 
 /** Un masso di raggio circa 1: una palla tagliata da piani a caso, poi scheggiata, con sopra una coperta di neve spessa.
