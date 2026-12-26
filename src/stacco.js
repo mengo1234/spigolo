@@ -48,6 +48,11 @@ export function vestiStacco(scena, u, da, entra = 1, st = {}) {
   const A = braccia(braccia(base.braccia ?? BRACCIA, GIU, china), PORTA, porta), sforzo = Math.max(su[0], su[1]) * (1 - china)
   const p = { ...base, base: 1.15, larghi: w.map((q) => 0.085 * q * (1 - porta)), scalzo: s, passi: w.map((q) => -0.05 * q * (1 - porta)), alzaS: 0.13 * su[0] + SUOLA_SCI * (s - w[0]), alzaD: 0.13 * su[1] + SUOLA_SCI * (s - w[1]),
     piega: 24 + 81 * china + 10 * sforzo - 12 * porta, bustoAvanti: 14 + 70 * china + 9 * sforzo - 4 * porta, giroSpalle: -7 * su[0] + 7 * su[1], braccia: A }
+  // Dopo il secondo sgancio il piede rientra rialzato verso l'interno.
+  // Lascia passare la coppia sotto la suola prima di appoggiarsi a terra.
+  p.larghi[1] = -.145 * w[1] * (1 - porta)
+  const rientro = Math.sin(Math.PI * Math.min(1, Math.max(0, (u - PASSI[1][0]) / (.68 - PASSI[1][0]))))
+  p.alzaD += sfuma(.385,.48,u) * (.14 * rientro - .13 * su[1])
   if (entra < 1 && da) for (const k of ['piega', 'bustoAvanti', 'giroSpalle', 'base', 'spigolo', 'angolazione']) if (typeof da[k] === 'number') p[k] = da[k] + ((p[k] ?? (k === 'base' ? 1 : 0)) - da[k]) * entra
   if (entra < 1 && da?.braccia?.sopraS) p.braccia = braccia(da.braccia, p.braccia, entra)
   const h = sfuma(ALZA[0], ALZA[1], u)
