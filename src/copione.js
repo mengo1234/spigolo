@@ -54,8 +54,8 @@ export class Copione {
   sgombra() { this.comparse.length = 0; this.cose.length = 0; this.aria.notte = 0; this.aria.valanga = null; if (this.d) this.d.porta = null; this.passanti = [] }
   sposta({ x, z, tx, tz }) { this.S?.giro?.vai(x, z, Math.atan2(tx, -tz)); if (this.S) this.S.d.trattieni = true; this.scena?.taglio?.(x, z); this.cambiata = true }
   /** Chi va disegnato: chi è in scena e chi ti aspetta per strada. */
-  tutte() { const L = this.lista ??= []; L.length = 0; L.push(...this.comparse); if (this.incontri?.C && !L.includes(this.incontri.C)) L.push(this.incontri.C); for (const C of this.passanti ?? []) { const r = Math.hypot(C.x - this.d.x, C.z - this.d.z); if (!L.includes(C) && r < 130 && !(this.dialogo && r < 7)) L.push(C) } /* chi hai già salutato non si mette davanti a chi parla */; if (!this.storia.ora) for (const g of this.storia.datori) if (!L.includes(g.C) && Math.hypot(g.x - this.d.x, g.z - this.d.z) < 160) L.push(g.C); return L }
-  meta() { return this.storia.meta() }
+  tutte() { const L = this.lista ??= []; L.length = 0; L.push(...this.comparse); if (this.incontri?.C && !L.includes(this.incontri.C)) L.push(this.incontri.C); if (this.sfide?.C) L.push(this.sfide.C); for (const C of this.passanti ?? []) { const r = Math.hypot(C.x - this.d.x, C.z - this.d.z); if (!L.includes(C) && r < 130 && !(this.dialogo && r < 7)) L.push(C) } /* chi hai già salutato non si mette davanti a chi parla */; if (!this.storia.ora) for (const g of this.storia.datori) if (!L.includes(g.C) && Math.hypot(g.x - this.d.x, g.z - this.d.z) < 160) L.push(g.C); return L }
+  meta() { return this.sfide?.meta() ?? this.storia.meta() }
   /** Con gli sci piatti, in missione si segue la sua via e non quella che la incrocia. */
   mira(x, z, rotta) { const t = this.attivo && this.storia.ora?.t; if (!t?.via || Math.abs(t.l) > t.via.w / 2 + 6) return null; const [a, b] = t.via.p(t.s + 18), r = Math.atan2(a - x, z - b); return Math.cos(r - rotta) > 0 ? rotta + Math.atan2(Math.sin(r - rotta), Math.cos(r - rotta)) * 0.4 : null }
   interrompi(da) { this.dialogo = this.dopo = null; if (!this.storia.ora) { for (const C of this.comparse) { const g = this.storia.datori.find((q) => q.C === C); if (g) this.torna(g); else this.incontri.saluta(C, null) } this.comparse = [] } if (this.storia.ora) this.storia.lascia(da === 'arresto' ? 'Missione rimandata' : 'Missione lasciata'); this.incontri.smetti(); this.filo.lascia('incontro'); this.filo.lascia('missione') }
@@ -65,6 +65,7 @@ export class Copione {
   comando(che) {
     if (!this.attivo) return
     if (this.dialogo) { if (this.dialogo.comando(che)) this.suona('scelta'); return }
+    if (this.sfide?.comando(che)) return // sfide.js: chi ti si è affiancato viene prima di chi è fermo a bordo pista
     if (che === 'parla' && this.storia.ora) { if (this.fermo) this.storia.chiede(); return } // a mano: da lontano non si tocca lo schermo
     if (che === 'parla') { const g = this.vicino(15); if (g) this.proponi(g); else this.incontri.chiama() }
   }
@@ -81,7 +82,7 @@ export class Copione {
     if (!this.attivo) { if (this.dialogo || this.storia.ora) this.interrompi(); return }
     if (S !== this.S) { this.interrompi(); this.S = S; this.incontri.nuovoGiro() } this.A = A; const d = this.d = S.d; this.m = S.fluida ?? S.m; this.t += dt; this.sparo = Math.max(0, this.sparo - dt)
     const X = S.R?.extra; if (X?.giochi?.percorsi?.attiva) { if (this.storia.ora) X.giochi.percorsi.lascia?.(); else { this.misura(dt); return } }
-    if (S.m && S.m !== this.letta) { this.letta = S.m; const D = this.dialogo; for (const e of this.cenni.leggi(S.m, { scelta: !!D?.scelta, vicino: !!D || (this.storia.ora ? this.fermo : !!this.vicino(15) || this.incontri.sentito) })) this.filo.manda('comando', e) }
+    if (S.m && S.m !== this.letta) { this.letta = S.m; const D = this.dialogo; for (const e of this.cenni.leggi(S.m, { scelta: !!D?.scelta, vicino: !!D || (this.storia.ora ? this.fermo : !!this.vicino(15) || this.incontri.sentito || !!this.sfide?.ascolta) })) this.filo.manda('comando', e) }
     this.misura(dt)
     if (this.dialogo) {
       d.trattieni = true; d.spinta = 0; d.immune = Math.max(d.immune ?? 0, 1.5); S.giro.riposo = Math.max(S.giro.riposo ?? 0, 1.5); if (X?.gare) X.gare.tregua = 3
