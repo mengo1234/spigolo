@@ -57,11 +57,13 @@ export class Urti {
   valle(d) { const e = 1.5, gx = this.h(d.x + e, d.z) - this.h(d.x - e, d.z), gz = this.h(d.x, d.z + e) - this.h(d.x, d.z - e), giu = Math.atan2(-gx, gz); return d.rotta + verso(giu - d.rotta) * 0.35 + (Math.sign(verso(giu - d.rotta)) || 1) * 0.4 }
 
   /** Chi scia è passato da (x0, z0) a dove sta adesso. Restituisce un punto da cui allontanarsi (muri, piloni: come prima) oppure niente. */
-  sciatore(d, x0, z0) {
+  sciatore(d, x0, z0) { this.M.tu = d; try { return this.passaggio(d, x0, z0) } finally { this.M.tu = null } }
+  passaggio(d, x0, z0) {
     const M = this.M, mx = d.x - x0, mz = d.z - z0, L = Math.hypot(mx, mz); this.d = d; if (L > 4) return d.aria ? null : M.urto(d.x, d.z)
     const rotta = d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta, ux = L > 1e-3 ? mx / L : Math.sin(rotta), uz = L > 1e-3 ? mz / L : -Math.cos(rotta), su = d.aria ? (d.y ?? 0) - this.h(d.x, d.z) : 0
     if (this.giu.size) this.detriti(d, ux, uz, su)
-    if (this.alberi(d, x0, z0, ux, uz, su) || this.cose(d, x0, z0, ux, uz, su) || d.aria) return null
+    M.festa?.sale(this, d, x0, z0, ux, uz)
+    if (this.alberi(d, x0, z0, ux, uz, su) || this.cose(d, x0, z0, ux, uz, su) || M.mobili?.sciatore(this, d, x0, z0, ux, uz, su) || d.aria) return null
     this.M.persone?.sfuse?.calcia(d); if (d.v > 2) this.schegge.calcia(d.x, this.h(d.x, d.z), d.z, ux * d.v, uz * d.v)
     M.senzaAlberi = this.S.soloMuti = true; const u = M.urto(d.x, d.z); M.senzaAlberi = this.S.soloMuti = false
     if (u && this.muro(d, x0, z0, ux, uz, u)) return null
@@ -277,6 +279,7 @@ export class Urti {
   schianto({ x, y, z, dx, dz, v, h }) { for (let i = 0; i < 7; i++) this.schegge.lancia('coccio', x, y, z, dx * v * tra(0.2, 0.8) + tra(-1.5, 1.5), tra(1, 3.5), dz * v * tra(0.2, 0.8) + tra(-1.5, 1.5), { colore: '#d9b98a', scala: [tra(0.8, 1.8), 0.7, 0.35] }) }
   /** Uno scoppio, una palla: tutto quello che sta entro `raggio` prende la sua parte. forza: metri al secondo al centro per una cosa di dieci chili. */
   scoppio(x, z, raggio, forza) {
+    this.M.mobili?.scoppio(x, z, raggio, forza)
     for (const v of this.S.vicini(x, z)) { const e = v.e, K = e && v.r && SCHEDE[e.s.nome]; if (!K) continue; const dx = v.x - x, dz = v.z - z, l = Math.hypot(dx, dz) || 1, k = 1 - l / raggio; if (k <= 0) continue; const ux = dx / l, uz = dz / l, c = calcola(K, { v: forza * k * 1.6, pieno: 1 }); if (c.grado < 2) this.piega(e, ux, uz, c); else if (c.grado === 2 && K.cede === 'snodo') this.corica(e, { ux, uz, v: Math.min(12, forza * k) }); else this.parte(e, { ux, uz, via: Math.min(12, c.via + 60 * k / K.massa), rotto: c.grado === 3 }) }
     for (const g of this.giu) { const [a, , b] = g.c.p, l = Math.hypot(a - x, b - z); if (l < raggio) { this.corpi.add(g); g.c.spingi([(a - x) / (l || 1) * forza * 4, forza * 3, (b - z) / (l || 1) * forza * 4], a, g.c.p[1] - 0.1, b) } }
   }
@@ -359,6 +362,6 @@ export class Urti {
   }
   /** Lontano dagli occhi tutto torna al suo posto. */
   torna(R) { for (const e of R.spenti) { e.acceso = true; if (e.mossa) { for (const { q, x, y, z } of e.mossa.tutti) { q.x = x; q.y = y; q.z = z; q.Q = null; q.mossa = null } } e.Q = null } for (const [s, k] of R.copie) { const i = s.lista.indexOf(k); if (i >= 0) s.lista.splice(i, 1) } for (const g of R.pezzi ?? []) { this.corpi.delete(g); this.giu.delete(g) } for (const [o, r] of R.ost) o.r = r; R.torna?.(); for (const s of new Set(R.copie.map(([s]) => s))) this.rifai(s) }
-  azzera() { this.M.persone?.sfuse?.azzera(); this.caschi = []; for (const R of this.storia) this.torna(R); this.storia.length = 0; this.corpi.clear(); this.giu.clear(); this.ammaccati.clear(); this.schegge.togli() }
+  azzera() { this.M.mobili?.azzera(); this.M.persone?.sfuse?.azzera(); this.caschi = []; for (const R of this.storia) this.torna(R); this.storia.length = 0; this.corpi.clear(); this.giu.clear(); this.ammaccati.clear(); this.schegge.togli() }
 }
 export { protetto, scambio }

@@ -227,12 +227,12 @@ export class Persone {
       if (rif.bambino && (p.tf > 3.2 || Math.hypot(c.x - p.d.x, c.z - p.d.z) > 13)) { rif.stato = 'via'; p.tf = 0; return }
       if (d < 1 || p.tf > 16) { rif.stato = 'riparo'; c.vx = c.vz = 0; p.tf = 0 } return
     }
-    c.vx = c.vz = 0; const calma = g.calma; if (rif.stato === 'riparo') { m.come = p.seme % 3 ? 'copre' : 'ferma'; AZIONI.paura(c, p.t, m); if (calma > 24 + p.seme % 11) { rif.stato = 'riparo'; p.ritorno = true; p.tf = 0 } return }
+    c.vx = c.vz = 0; const calma = g.calma; if (rif.stato === 'riparo') { m.come = p.seme % 3 ? 'copre' : 'ferma'; AZIONI.paura(c, p.t, m); if (calma > 24 + p.seme % 11 && !this.mondo.mobili?.manca(p)) { rif.stato = 'riparo'; p.ritorno = true; p.tf = 0 } return }
     if (p.reaz === 'aiuta' && p.amico) { const a = p.amico.corpo; if (Math.hypot(a.x - c.x, a.z - c.z) > .75) { this.versoPunto(p, a.x, a.z, 2.6, dt); AZIONI.corre(c, p.t, m) } else { c.vx = c.vz = 0; c.giro += gira(Math.atan2(a.x - c.x, a.z - c.z) - c.giro) * Math.min(1, dt * 6); AZIONI.soccorre(c, p.t, m) } if (p.amico.rif.stato !== 'giu') { p.reaz = 'fugge'; rif.stato = 'fugge'; p.vf = 2.4; p.tf = 0; p.amico = null } return }
-    m.come = p.reaz; AZIONI.paura(c, p.t, m); if (p.reaz !== 'filma' && p.tf > p.poi) { p.reaz = 'fugge'; rif.stato = 'fugge'; p.vf = 3.1; p.tf = 0 } else if (calma > 20 + p.seme % 9) { rif.stato = 'riparo'; p.ritorno = true; p.tf = 0 }
+    m.come = p.reaz; AZIONI.paura(c, p.t, m); if (p.reaz !== 'filma' && p.tf > p.poi) { p.reaz = 'fugge'; rif.stato = 'fugge'; p.vf = 3.1; p.tf = 0 } else if (calma > 20 + p.seme % 9 && !this.mondo.mobili?.manca(p)) { rif.stato = 'riparo'; p.ritorno = true; p.tf = 0 }
   }
   /** Fuori scena: i bambini tornano per ultimi, gli altri quando è tutto finito. */
-  torna(p, dt) { p.tf += dt; const g = p.gruppo; if (g.calma > 46 + p.seme % 9) p.aCasa() }
+  torna(p, dt) { p.tf += dt; const g = p.gruppo; if (g.calma > 46 + p.seme % 9 && !this.mondo.mobili?.manca(p)) p.aCasa() }
   butta(rif, { vx = 0, vy = 0, vz = 0, come = 'sparo', forza = 1 } = {}) { if (!rif || rif.bambino || rif.stato === 'giu' || rif.stato === 'via') return false; for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) if (p.rif === rif) { const a = -g.angolo, k = Math.cos(a), s = Math.sin(a); this.crolla(p, (vx * k + vz * s) * forza, vy * forza, (-vx * s + vz * k) * forza, come); if (g.calma > 5) { const w = g.G.matrixWorld.elements; if (come === 'scontro' || come === 'palla') this.spavento(rif.x, rif.z, 3.4, come); else this.spavento(w[12], w[14], 40, come) } /* una spinta spaventa chi è lì accanto, uno sparo tutta la terrazza */ for (const q of g.gente) if (q !== p && q.rif.stato !== 'giu' && !q.rif.bambino && !q.amico && Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) < 7) { q.allarme = null; q.reaz = 'aiuta'; q.rif.stato = 'paura'; q.amico = p; q.tf = 0; q.poi = 99; q.da = g.da ?? { x: 0, y: 1, z: 0 }; q.corpo.siede = 0; break } return true } return false }
   crolla(p, vx, vy, vz, come) {
     const c = p.corpo; let v = Math.hypot(vx, vz); if (v < .4) { const a = c.giro + PI; vx = Math.sin(a) * .8; vz = Math.cos(a) * .8; v = .8 } const max = come === 'botto' ? 7 : 4.2; if (v > max) { vx *= max / v; vz *= max / v; v = max }
@@ -269,6 +269,8 @@ export class Persone {
     let t0 = lontano, chi = null; for (const g of this.gruppi) { if (!g.pronto) continue; for (const p of g.gente) { const r = p.rif; if (r.bambino || r.stato === 'via') continue; const ax = ox - r.x, az = oz - r.z, a = dx * dx + dz * dz, bb = ax * dx + az * dz, cc = ax * ax + az * az - r.r * r.r, di = bb * bb - a * cc; if (di < 0 || a < 1e-6) continue; const t = (-bb - Math.sqrt(di)) / a; if (t < 0 || t > t0) continue; const y = oy + dy * t; if (y < r.y || y > r.y + r.alto) continue; t0 = t; chi = r } }
     if (!chi) return null; COLPO.rif = chi; COLPO.t = t0; COLPO.x = ox + dx * t0; COLPO.y = oy + dy * t0; COLPO.z = oz + dz * t0; return COLPO
   }
+  /** La persona di un riferimento. */
+  di(rif) { for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) if (p.rif === rif) return p; return null }
   vicine(x, z, r, lista = []) { for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) { const q = p.rif; if (!q.bambino && q.stato !== 'via' && Math.hypot(q.x - x, q.z - z) < r) lista.push(q) } return lista }
 
   // ───────── Quello che hanno in mano

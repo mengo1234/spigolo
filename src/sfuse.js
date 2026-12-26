@@ -2,14 +2,14 @@
 // Sono gli stessi oggetti che la gente tiene in mano o ha sul tavolo (persone-cose.js): qui smettono di essere attaccati a qualcuno e diventano corpi veri
 // (urti-conti.js), con il loro peso. Il vetro e la ceramica si rompono se cadono abbastanza forte su qualcosa di duro; sulla neve fresca quasi mai.
 import * as THREE from 'three'
-import { Corpo } from './urti-conti.js'
+import { Corpo, SCIATORE } from './urti-conti.js'
 import { perLivello } from './qualita.js'
 
 export const MISURE = { svegli: 64, tutti: 170, cocci: 7 }
 perLivello(MISURE, { leggera: { svegli: 22, tutti: 56, cocci: 3 }, media: { svegli: 38, tutti: 100, cocci: 5 }, ultra: { svegli: 90, tutti: 240, cocci: 9 } })
 
 const tra = (a, b) => a + (b - a) * Math.random(), limita = (v, a, b) => Math.min(b, Math.max(a, v)), PI = Math.PI
-const V = new THREE.Vector3(), P = new THREE.Vector3(), S = new THREE.Vector3(), Q = new THREE.Quaternion(), M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), EU = new THREE.Euler(), C = new THREE.Color(), DURO = () => -1
+const V = new THREE.Vector3(), P = new THREE.Vector3(), S = new THREE.Vector3(), Q = new THREE.Quaternion(), M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), EU = new THREE.Euler(), C = new THREE.Color(), DURO = () => -1, limitaMassa = (q) => limita(26 / (q.R.massa + 6), 0.2, 0.9)
 
 /** massa in chili; di: materia (urti-conti.js); rompe: metri al secondo oltre cui si spacca sul legno; liquido e schiuma: di che colore si rovescia. */
 const ROBA = {
@@ -60,10 +60,10 @@ export class Sfuse {
    * Una cosa parte da dov'è: m la sua matrice nel mondo, v la velocità (metri al secondo), w quanto gira. o: una maglia sua (il casco di uno sciatore), al posto del tipo.
    * Torna la cosa sfusa, o null se non è roba che cade.
    */
-  lancia(tipo, m, v, w = null, { pieno = 1, o = null, scatola = null } = {}) {
+  lancia(tipo, m, v, w = null, { pieno = 1, o = null, scatola = null, R: suo = null } = {}) {
     if (!o && INSIEME[tipo]) { let primo = null; const base = m.clone(); INSIEME[tipo].forEach(([t, dove], i) => { const q = this.lancia(t, M2.multiplyMatrices(base, dove).clone(), i ? [v[0] * tra(0.75, 1.15) + tra(-0.5, 0.5), v[1] + tra(0.2, 0.9), v[2] * tra(0.75, 1.15) + tra(-0.5, 0.5)] : v, null, { pieno: tra(0.5, 1) }); primo ??= q }); return primo }
-    const R = roba(tipo); if (!R) return null; const h = o ? null : this.cose.prendi(tipo); if (!h && !o) return null
-    if (this.tutte.length >= MISURE.tutti) this.togli(this.tutte[0]); if (this.svegli.size >= MISURE.svegli) { const q = this.svegli.values().next().value; q.c.dorme = true; this.svegli.delete(q) }
+    const R = suo ?? roba(tipo); if (!R) return null; const h = o ? null : this.cose.prendi(tipo); if (!h && !o) return null
+    if (this.tutte.length >= MISURE.tutti) { const q = this.tutte.find((q) => !q.R.mobile); if (q) this.togli(q) } if (this.svegli.size >= MISURE.svegli) { let q = null; for (const s of this.svegli) if (!s.R.mobile) { q = s; break } q ??= this.svegli.values().next().value; q.c.dorme = true; this.svegli.delete(q) }
     const B = scatola ?? this.scatola(tipo), scala = new THREE.Vector3(), g = 2 + 1.1 * Math.hypot(...v); m.decompose(P, Q, scala); const centro = B.c.clone().multiply(scala), p = V.copy(centro).applyQuaternion(Q).add(P)
     const q = { tipo, h, o, R, centro, scala, pieno: R.liquido ? pieno : 0, nato: this.t, chiazza: false, lontano: false, c: new Corpo({ p: p.toArray(), q: Q.toArray(), v: [...v], w: w ?? [tra(-g, g), tra(-g, g), tra(-g, g)], mezzi: B.m.map((k, i) => k * Math.abs(scala.getComponent(i))), massa: R.massa, materia: R.di, aria: R.aria ?? 0.08 }) }
     this.tutte.push(q); this.svegli.add(q); this.conti.volate++; this.scrivi(q); return q
@@ -76,7 +76,7 @@ export class Sfuse {
     let l = null; for (const g of this.gruppi()) {
       if (!g.pronto) continue; const e = g.G.matrixWorld.elements; if (Math.abs(e[12] - x) > 16 || Math.abs(e[14] - z) > 16) continue; V.set(x, y, z).applyMatrix4(g.inv)
       if (g.pedana && Math.abs(V.x) < g.pedana.w / 2 && Math.abs(V.z) < g.pedana.d / 2 && V.y > -0.25) l = Math.max(l ?? -1e9, e[13])
-      for (const t of g.piani ?? []) { const s = Math.sin(t.giro ?? 0), k = Math.cos(t.giro ?? 0), a = (V.x - t.x) * k - (V.z - t.z) * s, b = (V.x - t.x) * s + (V.z - t.z) * k; if (Math.abs(a) < t.w / 2 && Math.abs(b) < t.d / 2 && V.y > t.y - 0.05) l = Math.max(l ?? -1e9, e[13] + t.y) }
+      for (const t of g.piani ?? []) { if (t.via) continue; const s = Math.sin(t.giro ?? 0), k = Math.cos(t.giro ?? 0), a = (V.x - t.x) * k - (V.z - t.z) * s, b = (V.x - t.x) * s + (V.z - t.z) * k; if (Math.abs(a) < t.w / 2 && Math.abs(b) < t.d / 2 && V.y > t.y - 0.05) l = Math.max(l ?? -1e9, e[13] + t.y) }
     }
     return l !== null && l > this.M.altezza(x, z) - 0.05 ? l : null
   }
@@ -99,10 +99,10 @@ export class Sfuse {
   // ───────── Quello che le colpisce
   /** Uno scoppio: tutto vola, il vetro vicino va in mille pezzi. forza: metri al secondo al centro. */
   scoppio(x, y, z, raggio, forza) {
-    for (const q of [...this.tutte]) { const [a, b, c] = q.c.p, dx = a - x, dz = c - z, l = Math.hypot(dx, dz) || 0.1, k = 1 - l / raggio; if (k <= 0 || Math.abs(b - y) > 4) continue; this.spingi(q, [dx / l * forza * k, forza * k * tra(0.3, 0.7), dz / l * forza * k]); if (q.R.rompe && forza * k > 7) this.rompi(q, forza * k) }
+    for (const q of [...this.tutte]) { const [a, b, c] = q.c.p, dx = a - x, dz = c - z, l = Math.hypot(dx, dz) || 0.1, k = 1 - l / raggio; if (k <= 0 || Math.abs(b - y) > 4 || (q.R.mobile && this.t - q.nato < 0.1)) continue; const f = q.R.mobile ? limitaMassa(q) : 1; this.spingi(q, f < 1 ? [dx / l * forza * k * f, forza * k * 0.4 * f, dz / l * forza * k * f] : [dx / l * forza * k, forza * k * tra(0.3, 0.7), dz / l * forza * k]); if (q.R.rompe && forza * k > 7) this.rompi(q, forza * k) }
     for (const [g, q] of this.posate(x, z, raggio)) { const dx = q.x - x, dz = q.z - z, l = Math.hypot(dx, dz) || 0.1, k = 1 - l / raggio, f = forza * k; if (f < 1.5) continue; const o = this.smuovi(g, q, [dx / l * f * tra(0.5, 0.9), f * tra(0.3, 0.7), dz / l * f * tra(0.5, 0.9)]); if (o?.R.rompe && f > 8) this.rompi(o, f) }
   }
-  spingi(q, v) { const c = q.c, l = Math.hypot(...v); for (let i = 0; i < 3; i++) { c.v[i] += v[i]; c.w[i] += tra(-l, l) } c.dorme = false; c.quieto = 0; this.svegli.add(q) }
+  spingi(q, v) { const c = q.c, l = Math.hypot(...v) / Math.max(1, q.c.raggio * 3); for (let i = 0; i < 3; i++) { c.v[i] += v[i]; c.w[i] += tra(-l, l) } c.dorme = false; c.quieto = 0; this.svegli.add(q) }
   /** Le cose ancora ferme sui tavoli vicino a (x, z): [gruppo, cosa]. */
   posate(x, z, r) { const L = []; for (const g of this.gruppi()) if (g.pronto && g.posate) for (const q of g.posate) if (q.h && Math.abs(q.x - x) < r && Math.abs(q.z - z) < r && Math.hypot(q.x - x, q.z - z) < r) L.push([g, q]); return L }
   /** Una cosa sul tavolo (o appoggiata) parte. */
@@ -113,12 +113,19 @@ export class Sfuse {
   trafigge(o, d, max) {
     const presa = (x, y, z, r) => { const a = x - o.x, b = y - o.y, c = z - o.z, t = a * d.x + b * d.y + c * d.z; return t > 0 && t < max && Math.hypot(a - d.x * t, b - d.y * t, c - d.z * t) < r }, v = [d.x * 5, 1.5, d.z * 5]
     for (const g of this.gruppi()) if (g.pronto && g.posate) for (const q of g.posate) if (q.h && presa(q.x, q.y + 0.03, q.z, 0.1)) { const s = this.smuovi(g, q, v); if (s?.R.rompe) this.rompi(s, 9) }
-    for (const q of [...this.tutte]) if (!q.R.resto && presa(...q.c.p, Math.max(0.08, q.c.raggio * 0.8))) { this.spingi(q, v); if (q.R.rompe) this.rompi(q, 9) }
+    for (const q of [...this.tutte]) if (!q.R.resto && presa(...q.c.p, Math.max(0.08, q.c.raggio * 0.8))) { this.spingi(q, q.R.mobile ? v.map((k) => k * 0.05) : v); if (q.R.rompe) this.rompi(q, 9) }
   }
   /** Chi scia ci passa sopra: le cose saltano via, il vetro scricchiola e si rompe. */
   calcia(d) {
-    if (!this.tutte.length || d.v < 0.8 || d.aria) return; const suolo = this.M.altezza(d.x, d.z), ux = Math.sin(d.rotta), uz = -Math.cos(d.rotta); for (const q of [...this.tutte]) { const [x, y, z] = q.c.p; if (Math.abs(x - d.x) > 0.6 || Math.abs(z - d.z) > 0.6 || Math.abs(y - suolo) > 0.8 || this.t < (q.calciata ?? 0)) continue; q.calciata = this.t + 0.4
+    if (!this.tutte.length || d.v < 0.8 || d.aria) return; const suolo = this.M.altezza(d.x, d.z), ux = Math.sin(d.rotta), uz = -Math.cos(d.rotta); for (const q of [...this.tutte]) { const [x, y, z] = q.c.p; if (q.R.mobile) { this.ingombro(q, d, ux, uz, suolo); continue } if (Math.abs(x - d.x) > 0.6 || Math.abs(z - d.z) > 0.6 || Math.abs(y - suolo) > 0.8 || this.t < (q.calciata ?? 0)) continue; q.calciata = this.t + 0.4
       const lato = Math.sign((x - d.x) * uz * -1 + (z - d.z) * ux) || 1, f = Math.min(9, d.v) * 12 / (12 + q.R.massa * 4); if (q.R.rompe && d.v > 2.5) { this.rompi(q, d.v); continue } this.spingi(q, [ux * f * tra(0.2, 0.6) - uz * lato * f * 0.2, 0.3 + f * 0.12, uz * f * tra(0.2, 0.6) + ux * lato * f * 0.2]); this.suona(q, limita(f * 0.05, 0.05, 0.5)) }
+  }
+
+  /** Un mobile per terra: chi ci passa contro lo sposta col suo peso e ci lascia velocità. */
+  ingombro(q, d, ux, uz, y) {
+    const c = q.c; if (Math.hypot(c.p[0] - d.x, c.p[2] - d.z) > c.raggio + 0.4) return; const { r, a } = c.asse(), n = a[0] * a[0] + a[2] * a[2], t = n > 1e-6 ? limita(((d.x - c.p[0]) * a[0] + (d.z - c.p[2]) * a[2]) / n, -1, 1) : 0, x = c.p[0] + a[0] * t, z = c.p[2] + a[2] * t, h = c.p[1] + a[1] * t, l = Math.hypot(x - d.x, z - d.z) || 0.01, R = Math.min(r, 0.45); if (l > R + 0.28 || h - R > y + 1.6 || h + R < y + 0.1) return
+    const nx = (x - d.x) / l, nz = (z - d.z) / l; if (nx * ux + nz * uz < 0.1) return; const J = c.urta([x - nx * R, limita(y + 0.5, h - R, h + R), z - nz * R], [nx * 0.99, 0.12, nz * 0.99], [ux * d.v, 0, uz * d.v], SCIATORE * 0.8, 0.1, 0.3); if (J <= 0) return
+    this.svegli.add(q); const persa = Math.min(d.v, J / SCIATORE); d.v = Math.max(d.caduta ? 0 : 0.6, d.v - persa); if (persa > 0.3 && this.t > (q.calciata ?? 0)) { q.calciata = this.t + 0.5; this.suona(q, limita(persa / 5, 0.08, 0.9)); this.M.urti?.suChi(d, persa, -nx, -nz, 'scontro', c.massa < 45) }
   }
 
   passo(dt, occhio) {
@@ -130,7 +137,7 @@ export class Sfuse {
       if (c.botta > 0.9) { if (q.R.rompe && c.botta > q.R.rompe * tra(0.8, 1.25) * (piano !== null ? 1 : 2.1 + 5 * soffice)) { this.scrivi(q); this.rompi(q, c.botta); continue } if (this.t > (q.zitta ?? 0)) { q.zitta = this.t + 0.12; this.suona(q, limita(c.botta * (piano === null ? 0.035 : 0.07) * (0.5 + q.R.massa * 0.5), 0, 0.6)) } }
       this.scrivi(q); if (c.dorme) this.svegli.delete(q)
     }
-    if (occhio && (this.guarda = (this.guarda ?? 0) - dt) < 0) { this.guarda = 0.4; for (const q of [...this.tutte]) { const l = Math.hypot(q.c.p[0] - occhio.x, q.c.p[2] - occhio.z), eta = this.t - q.nato; if (l > 75 && eta > 25 || q.R.resto && eta > 90 && l > 12) { this.togli(q); continue } const f = l > 7; if (q.h && f !== q.lontano && q.h.v.maglie.some((m) => m.banda !== undefined)) { q.lontano = f; this.scrivi(q) } }
+    if (occhio && (this.guarda = (this.guarda ?? 0) - dt) < 0) { this.guarda = 0.4; for (const q of [...this.tutte]) { const l = Math.hypot(q.c.p[0] - occhio.x, q.c.p[2] - occhio.z), eta = this.t - q.nato; if (q.R.mobile) continue; if (l > 75 && eta > 25 || q.R.resto && eta > 90 && l > 12) { this.togli(q); continue } const f = l > 7; if (q.h && f !== q.lontano && q.h.v.maglie.some((m) => m.banda !== undefined)) { q.lontano = f; this.scrivi(q) } }
       for (const g of this.gruppi()) if (g.smosso && g.pronto && g.calma > 60 && g.visto > 45) { g.smosso = false; for (const q of g.posate) if (!q.h && (q.h = this.cose.prendi(q.tipo))) this.cose.metti(q.h, q.m, q.pieno) } } // con calma e senza nessuno che guarda, qualcuno riapparecchia
   }
   azzera() { for (const q of [...this.tutte]) this.togli(q) }

@@ -9,6 +9,7 @@ import { Persone, Via, eHey, eCoro } from './persone.js'
 import { terrazza, TEMI } from './terrazza.js'
 import { vivo } from './vivo.js'
 import { corsaVassoi, GaraDiBallo } from './follie.js'
+import { Mobili } from './mobili.js'
 
 /** Quali rifugi fanno festa. La prima è quella grande, accanto alla cabinovia di partenza. */
 const FESTE = [
@@ -17,7 +18,9 @@ const FESTE = [
   { nome: 'Saxnerhütte', w: 10.5, d: 8.5 },
   { nome: 'Kalcheralm', w: 10.5, d: 8.5 },
 ]
-const VISTA = 380, MOSSA = 170
+const VISTA = 380, MOSSA = 170, limita01 = (v) => Math.min(1, Math.max(0, v))
+/** Un punto del mondo nel sistema della pedana. */
+const nelPosto = (q, x, z) => { const c = Math.cos(q.rot), s = Math.sin(q.rot), dx = x - q.x, dz = z - q.z; return [dx * c - dz * s, dx * s + dz * c] }
 const FRASI = { hey: ['HEY!'], prost: ['Prost!'], fame: ['Che buoni i canederli!', 'Noch a Runde!'], male1: ['Hick…'], male2: ['Bleah…'], male3: ['Tutto bene… ultimo giro!'], ciao: ['Vieni, brinda con noi!', 'Hoila!', 'Servus!'], paura: ['Aiuto!', 'Giù!', 'Scappa!'] }
 const liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, frac = (x) => x - Math.floor(x)
 const M4 = new THREE.Matrix4(), M5 = new THREE.Matrix4(), P3 = new THREE.Vector3(), Q = new THREE.Quaternion(), S3 = new THREE.Vector3(1, 1, 1), SU = new THREE.Vector3(0, 1, 0), C = new THREE.Color(), EU = new THREE.Euler()
@@ -165,6 +168,7 @@ function monta(festa, q) {
       panico() { festa.grida(scena, 'paura', S.gente[2].x, 2.3, S.gente[2].z, 1.6, Math.random() * 3 | 0) },
     },
   })
+  const casa = G.children.find((o) => o.userData.terra?.mobili); if (casa) { q.mobili = casa.userData.terra.mobili; q.casaPedana = casa }
   return scena
 }
 function coriandoli(G) {
@@ -191,17 +195,45 @@ export class Festa {
       return [{ ...f, ...q, dietro, dietroYaw: c.rot + Math.PI + 0.7, scena: null, casa: c }]
     })
     this.via = [vivo.su('sparo', () => (this.tace = 24)), vivo.su('paura', (e) => { if (e.perche !== 'rapina') this.tace = Math.max(this.tace, 12) })]
-    // non si scia in mezzo alla festa
-    const urto = mondo.urto.bind(mondo)
+    // Piano ci si ferma al bordo; se si arriva forti si entra in mezzo alla festa e si porta via tutto (`sale`). Gli altri che sciano ci girano sempre attorno.
+    mondo.festa = this; mondo.mobili = new Mobili(mondo); this.dentro = null
+    const urto = mondo.urto.bind(mondo), altezza = mondo.altezza.bind(mondo)
+    mondo.altezza = (x, z) => { const q = this.dentro; if (q && Math.abs(x - q.x) < 14 && Math.abs(z - q.z) < 14) { const [u, v] = nelPosto(q, x, z); if (Math.abs(u) < q.w / 2 && Math.abs(v) < q.d / 2) return q.y } return altezza(x, z) }
     mondo.urto = (x, z) => {
       for (const q of this.posti) {
-        const dx = x - q.x, dz = z - q.z, c = Math.cos(q.rot), s = Math.sin(q.rot), u = dx * c - dz * s, v = dx * s + dz * c
-        const fu = q.w / 2 + 0.5 - Math.abs(u), fv = q.d / 2 + 1.1 - Math.abs(v)
+        if (Math.abs(x - q.x) > 14 || Math.abs(z - q.z) > 14) continue
+        const [u, v] = nelPosto(q, x, z), c = Math.cos(q.rot), s = Math.sin(q.rot), fu = q.w / 2 + 0.5 - Math.abs(u), fv = q.d / 2 + 1.1 - Math.abs(v)
         if (fu <= 0 || fv <= 0) continue
+        if (mondo.tu && this.dentro === q) { const o = this.fisso(q, u, v, x, z); if (o) return [q.x + o[0] * c + o[1] * s, q.z - o[0] * s + o[1] * c]; continue }
         const nu = fu < fv ? Math.sign(u) || 1 : 0, nv = fu < fv ? 0 : Math.sign(v) || 1
         return [x - (nu * c + nv * s) * 0.9, z - (-nu * s + nv * c) * 0.9]
       }
       return urto(x, z)
+    }
+    this.persone.lanterna = (x, z, r, si) => { for (const q of this.posti) if (q.scena?.aloni && Math.hypot(q.x - x, q.z - z) < 14) q.scena.aloni.userData.mostra(...nelPosto(q, x, z), r, si) }
+  }
+
+  /** Quello che sulla pedana non si sposta: palco, tinozza, banco, braciere, pali; e i bambini, che non si toccano mai. */
+  fisso(q, u, v, x, z) {
+    if (!q.scena) return null; const S = q.scena.S; q.fissi ??= S.ostacoli.filter((o) => !['tavolo', 'ombrellone', 'sdraio', 'cassa', 'alberello', 'lavagna'].some((t) => q.mobili?.some((m) => m.tipo === t && Math.hypot(m.e[12] - o.x, m.e[14] - o.z) < 0.5)))
+    for (const o of q.fissi) { const k = Math.cos(o.giro ?? 0), n = Math.sin(o.giro ?? 0), a = (u - o.x) * k - (v - o.z) * n, b = (u - o.x) * n + (v - o.z) * k; if (Math.abs(a) < o.w / 2 + 0.15 && Math.abs(b) < o.d / 2 + 0.15) return [o.x, o.z] }
+    for (const p of q.scena.gruppo.gente) if (p.rif.bambino && Math.hypot(p.rif.x - x, p.rif.z - z) < 0.75) return [u + (p.corpo.x - u), v + (p.corpo.z - v)]
+    return null
+  }
+  /** Chi scia arriva sulla pedana, ci sta sopra o ne esce; e quelli che trova davanti li travolge. */
+  sale(U, d, x0, z0, ux, uz) {
+    let q = this.dentro; const sopra = (q, x, z) => { const [u, v] = nelPosto(q, x, z); return [Math.abs(u) < q.w / 2 && Math.abs(v) < q.d / 2, Math.abs(u) < q.w / 2 + 0.55 && Math.abs(v) < q.d / 2 + 1.15] }
+    if (q) { const [su, zona] = sopra(q, d.x, d.z); if (!zona || !q.scena) this.dentro = q = null; else if (su && !sopra(q, x0, z0)[0] && !d.aria && q.y - this.mondo.altezza(x0, z0) > 0.6) { this.dentro = null; return } }
+    else for (const p of this.posti) {
+      if (!p.scena || Math.abs(p.x - d.x) > 14 || Math.abs(p.z - d.z) > 14 || !sopra(p, d.x, d.z)[1]) continue; const gradino = p.y - this.mondo.altezza(d.x + ux * 0.8, d.z + uz * 0.8)
+      if (d.aria ? (d.y ?? 0) < p.y - 0.15 : d.v < 3.2 || gradino > 0.6) continue; this.dentro = q = p; d.via = null
+      if (!d.aria) { d.scossa = Math.max(d.scossa ?? 0, 0.12 + gradino * 0.5); d.v *= 1 - limita01(gradino) * 0.3; U.suona('legno', Math.min(1, d.v / 12), d.x, d.z) } this.persone.spavento(d.x, d.z, 7, 'scontro'); break
+    }
+    if (!q || d.aria && (d.y ?? 0) > q.y + 1.5 || d.v < 1.2) return; if (!d.aria && sopra(q, d.x, d.z)[0]) d.v = Math.max(d.caduta ? 0 : 1.2, d.v - 2.4 * (this.dt || 0.016)) // sul legno gli sci grattano
+    for (const r of this.persone.vicine(d.x, d.z, 0.62)) {
+      if (r.stato === 'giu' || r.bambino || U.presoDaPoco(r, 1.5)) continue; const l = Math.hypot(r.x - d.x, r.z - d.z) || 0.1, nx = (r.x - d.x) / l, nz = (r.z - d.z) / l, vn = d.v * (ux * nx + uz * nz); if (vn < 0.5) continue
+      if (vn < 1.6) { d.v *= 0.6; this.persone.spavento(r.x, r.z, 1.5, 'scontro'); continue }
+      const J = vn * 1.05 * 85 * 74 / 159, w = J / 74; this.persone.butta(r, { vx: nx * w * 0.7 + ux * w * 0.4, vy: 0.5 + vn * 0.1, vz: nz * w * 0.7 + uz * w * 0.4, come: 'scontro' }); d.v = Math.max(0.5, d.v - J / 85); U.suona('corpo', Math.min(1, vn / 10), r.x, r.z); U.suChi(d, J / 85, -nx, -nz, 'scontro', true)
     }
   }
 
@@ -212,6 +244,7 @@ export class Festa {
   passo(camera, sciatore) {
     const ora = performance.now(), dt = Math.min(0.1, (ora - this.prima) / 1000); this.prima = ora; this.dt = dt
     const b = battito(); if (this.tace > 0) this.tace -= dt; if (attese.length) this.arrivano()
+    if ((this.conta = (this.conta ?? 0) - dt) < 0) { this.conta = 1; for (const c of this.mondo.case) if (c.o && c.terra) this.mondo.mobili.aggiungi(c.o.children[0]) } this.mondo.mobili.passo(dt, camera.position)
     const sera = guardaSole(this.mondo.sole, dt, this.sera ?? null); for (const q of this.posti) if (q.scena?.aloni) q.scena.aloni.visible = sera > .01 // festa.sera = 0..1 la decide da fuori
     let forza = 0, taglio = 600, lato = 0
     for (const q of this.posti) {
