@@ -33,6 +33,7 @@ if (cartella) for (const [nome, chi] of [['tavola', 'tavola'], ['cartello', 'car
     const r = M.case.find((o) => o.n === 'Saxnerhütte'); if (chi !== 'cartello') d.metti(r.p[0] + Math.sin(Math.PI - r.rot) * 17, r.p[1] - Math.cos(Math.PI - r.rot) * 17, 0)
     let x = d.x, z = d.z; M.prepara(x, z); await M.pronto; M.prepara(x, z); M.cielo.auto = false; M.cielo.ora(11, 0); M.cielo.meteo('nevicata', 0)
     const piena = () => M.nevicata.imposta({ posata: 1, addosso: 1, pista: 1, fuori: 1 }), gira = (n) => { for (let k = 0; k < n; k++) { piena(); M.aggiorna(c, d, sc.t += 1 / 60) } }; gira(30)
+    M.nevicata.scrollata.scosse.length = 0; M.nevicata.scrollata.manda(); piena()
     // la cosa giusta più vicina: per nome del modello quando c'è, se no la maglia piccola più vicina a una tavola
     let q = null; if (chi === 'cartello') { let l = 1e9; for (const L of M.urti.S.caselle?.values?.() ?? []) for (const o of L) if (o.e?.s && /cart|frecc|segn|tabell|legen/i.test(o.e.s.nome)) { const w = Math.hypot(o.x - x, o.z - z); if (w < l) { l = w; q = { x: o.x, y: o.e.y, z: o.z, nome: o.e.s.nome, alto: M.urti.misure(o.e.s).alto } } } }
     if (chi !== 'cartello') { let l = 1e9; for (const o of M.mobili?.vicini(x, z, 40) ?? []) if (o.T.sopra && o.alto > 0.5 && o.alto < 1.2) { const w = Math.hypot(o.x - x, o.z - z); if (w < l) { l = w; q = { x: o.x, y: o.y, z: o.z, nome: 'tavolo', alto: o.alto, largo: Math.max(o.a, o.b) } } } }

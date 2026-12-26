@@ -30,6 +30,7 @@ export const LUCE = {
   uFresca: { value: V4(0, 0, 0, 0) }, // la nevicata (src/nevicata.js): posata sulle cose, fresca in pista, quanta ne cade, fresca fuori pista
   uGrigio: { value: 0 }, // quanto è coperto il cielo: 1 = niente sole, ombre senza azzurro
   uSpoglie: { value: Array.from({ length: 6 }, () => V4(0, 0, 0, 0)) }, // dove la neve è appena stata scrollata via: x, quota del piede, z, raggio (src/scrollata.js)
+  uOrme: { value: vuota }, uOrmeDove: { value: V4(0, 0, 1, 0) }, // impronte e scie sul legno innevato: centro x z, lato, accese (src/orme-legno.js)
   uAddosso: { value: 0 }, // e quella su spalle, cappelli e veicoli
   uLineare: { value: 0 }, // 1 = si disegna in alta gamma, lo sviluppo lo fa src/finitura.js alla fine
 }
@@ -70,7 +71,7 @@ cambia('fog_vertex', 'vFogDepth = - mvPosition.z;', `vFogDepth = - mvPosition.z;
 	vPosa = position * length( modelMatrix[ 0 ].xyz );
 #endif`) // MOSSO: chi si muove tiene la neve ferma addosso, non nel mondo
 cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float vFogDepth; varying vec3 vFoschiaDir;
-	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ]; uniform sampler2D uMonti, uSuolo, uPolvere; uniform vec3 uMateria; uniform vec4 uFresca, uSpoglie[ 6 ]; uniform float uAddosso;
+	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ]; uniform sampler2D uMonti, uSuolo, uPolvere; uniform vec3 uMateria; uniform vec4 uFresca, uSpoglie[ 6 ], uOrmeDove; uniform sampler2D uOrme; uniform float uAddosso;
 #ifdef MOSSO
 	varying vec3 vPosa;
 #endif
@@ -122,6 +123,14 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 			#endif
 			c = mix( c, v, k ); if ( me < .5 && ru > .12 ) ru = mix( ru, max( ru, .34 ), k );
 		}
+		float nv_ = 0.0, preme_ = 0.0, porta_ = 0.0; vec2 orlo_ = vec2( 0.0 );
+		#ifndef MOSSO
+		if ( uOrmeDove.w > 0.0 && N.y > .6 && max( abs( P.x - uOrmeDove.x ), abs( P.z - uOrmeDove.y ) ) < uOrmeDove.z * .5 - .5 ) { // chi è passato sul legno: neve pestata, e quella lasciata dalle suole
+			vec2 u = P.xz / uOrmeDove.z; vec4 o = texture2D( uOrme, u );
+			if ( o.r + o.b > .01 && abs( fract( o.g - P.y / 16.0 + .5 ) - .5 ) < .009 ) { float e = .018 / uOrmeDove.z; preme_ = o.r; porta_ = o.b; orlo_ = vec2( texture2D( uOrme, u + vec2( e, 0.0 ) ).r, texture2D( uOrme, u + vec2( 0.0, e ) ).r ) - o.r; }
+		}
+		#endif
+		if ( preme_ > 0.0 ) { c *= 1.0 - .24 * preme_; ru *= 1.0 - .3 * preme_; n = normalize( mix( n, ( viewMatrix * vec4( normalize( N + vec3( orlo_.x, 0.0, orlo_.y ) * 1.6 ), 0.0 ) ).xyz, .8 ) ); }   // il legno bagnato, o la conca nella neve già pestata
 		// la neve appena caduta: prima qualche fiocco sulle facce in su, poi una coperta che si sfrangia ai bordi; sul lato del vento si attacca anche ai muri
 		#ifdef MOSSO
 			float nevica_ = uAddosso * abs( uMateria.z ); vec3 Q = vPosa;
@@ -129,7 +138,7 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 			float nevica_ = uFresca.x * abs( uMateria.z ); vec3 Q = P;
 		#endif
 		if ( nevica_ > .004 && N.y > - .35 ) {
-			vec4 g = texture2D( uPolvere, Q.xz * .83 + Q.y * vec2( .37, .29 ) ), f = texture2D( uPolvere, Q.xz * 4.7 + Q.y * vec2( 2.3, 3.1 ) );
+			vec4 g = texture2D( uPolvere, Q.xz * .83 + Q.y * vec2( .64, -.61 ) ), f = texture2D( uPolvere, Q.xz * 4.7 + Q.y * vec2( 3.7, -3.5 ) );
 			float su = N.y + .30 * max( 0.0, dot( N.xz, vec2( - .8, .6 ) ) ) * ( 1.0 - max( 0.0, N.y ) ) + ( g.g - .5 ) * .34 + ( f.r - .5 ) * .30 + ( f.b - .5 ) * .16, soglia = mix( 1.24, .44, sqrt( nevica_ ) ), orlo = .07;
 			#ifndef MOSSO
 				if ( uSpoglie[ 0 ].w > 0.0 ) { float via_ = 0.0; for ( int i = 0; i < 6; i ++ ) if ( uSpoglie[ i ].w > 0.0 ) via_ = max( via_, ( 1.0 - smoothstep( .60, 1.0, length( P.xz - uSpoglie[ i ].xz ) / uSpoglie[ i ].w + ( g.b - .5 ) * .5 + ( f.g - .5 ) * .25 ) ) * smoothstep( .10, .22, P.y - uSpoglie[ i ].y ) * ( 1.0 - smoothstep( 2.0, 2.8, ( P.y - uSpoglie[ i ].y ) / uSpoglie[ i ].w ) ) ); soglia += via_ * .85; }   // un colpo l'ha fatta cadere: ne resta solo negli angoli
@@ -139,10 +148,14 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 			#endif
 			float nv = smoothstep( soglia - orlo, soglia + orlo, su );
 			if ( nv > 0.0 && uSuoloDove.w != 0.0 ) { vec2 u = ( P.xz - uSuoloDove.xy ) / abs( uSuoloDove.w ); if ( max( abs( u.x ), abs( u.y ) ) < .49 ) { vec4 t = texture2D( uSuolo, vec2( u.x * .5 + .75, u.y + .5 ) ); nv *= 1.0 - t.a * smoothstep( .35, .9, t.r + uSuoloDove.z - P.y ); } }   // al coperto non nevica
+			#ifndef MOSSO
+				if ( preme_ > 0.0 ) nv *= 1.0 - smoothstep( .18, .62, preme_ + ( f.g - .5 ) * .35 ) * ( .97 - .30 * nevica_ * f.a );   // sotto il piede torna il legno, bagnato, con qualche briciola
+			#endif
 			if ( uMateria.z < 0.0 ) { insCoperto = nv; return; }   // scritte, adesivi, macchie: la neve ci va sopra, e si vede quella della cosa che sta dietro
-			c = mix( c, vec3( .80, .83, .88 ) * ( .93 + .14 * f.g ), nv * .97 ); insCoperto = - nv; ru = mix( ru, .93, nv ); me *= 1.0 - nv;
-			n = normalize( mix( n, ( viewMatrix * vec4( normalize( N + vec3( f.r - .5, .9, f.b - .5 ) ), 0.0 ) ).xyz, nv * .55 ) );
+			c = mix( c, vec3( .80, .83, .88 ) * ( .93 + .14 * f.g ), nv * .97 ); insCoperto = - nv; nv_ = nv; ru = mix( ru, .93, nv ); me *= 1.0 - nv;
+			n = normalize( mix( n, ( viewMatrix * vec4( normalize( N + vec3( f.r - .5 + orlo_.x * 2.2, .9, f.b - .5 + orlo_.y * 2.2 ) ), 0.0 ) ).xyz, nv * .55 ) );
 		}
+		if ( porta_ > .01 && uMateria.z >= 0.0 ) { vec4 f = texture2D( uPolvere, P.xz * 5.3 ); float l = smoothstep( .30, .60, porta_ + ( f.g - .5 ) * .7 ) * .9; c = mix( c * ( 1.0 - .2 * porta_ ), vec3( .78, .81, .86 ), l ); ru = mix( ru, .9, l ); }
 		if ( uMateria.y > 0.0 && uSuoloDove.w > 0.0 ) {
 			vec2 u = ( P.xz - uSuoloDove.xy ) / uSuoloDove.w; float b = 1.0 - smoothstep( .42, .49, max( abs( u.x ), abs( u.y ) ) );
 			if ( b > 0.0 ) {
@@ -151,7 +164,7 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 					vec3 S = normalize( vec3( t.g, 1.0, t.b ) ); float steso = smoothstep( .70, .90, abs( N.y ) ); vec2 q = steso > .5 ? P.xz * .6 : vec2( P.x + P.z, P.y * 1.7 + P.x * .4 ); vec4 g = texture2D( uPolvere, q * .43 ), f = texture2D( uPolvere, q * 2.7 );
 					float contro = max( 0.0, dot( N.xz, vec2( - .8, .6 ) ) );                                    // la faccia che prende il vento ne tiene di più
 					float su = ( .05 + .19 * g.r * g.r + .20 * contro * g.b ) * ( 1.0 + .6 * ( f.g - .5 ) ) * ( 1.0 - .72 * steso );      // su un piano la neve arriva appena, a velo
-					float neve = b * uMateria.y * ( 1.0 - smoothstep( su * .72, su * 1.12, h + ( f.r - .5 ) * .06 ) );
+					float neve = ( 1.0 - preme_ ) * b * uMateria.y * ( 1.0 - smoothstep( su * .72, su * 1.12, h + ( f.r - .5 ) * .06 ) );
 					float schizzi = b * uMateria.y * ( 1.0 - steso ) * smoothstep( .66, .80, f.b + .12 * contro ) * ( 1.0 - smoothstep( su, su + .20, h ) ) * .6;
 					float bagnato = b * uMateria.y * ( 1.0 - smoothstep( su, su + .30 + .3 * g.g, h ) ) * .22;
 					insAO = 1.0 - b * .42 * exp( - max( h, 0.0 ) / .32 ) * ( 1.0 - .5 * max( 0.0, N.y ) );
@@ -159,7 +172,7 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 					neve = max( neve, schizzi ) * ( 1.0 - bianca ); bagnato *= 1.0 - bianca; c *= 1.0 - bagnato; c = mix( c, vec3( .80, .83, .88 ), neve ); ru = mix( ru, .92, neve ); me *= 1.0 - neve;
 					float gia = smoothstep( .50, .66, min( c.r, min( c.g, c.b ) ) ) * smoothstep( .12, .3, c.r / max( c.b, .01 ) - .62 ) * smoothstep( - .1, .4, N.y );      // cumuli e berretti di neve si sciolgono nel manto: stessa tinta, stessa pendenza
 					float fonde = max( neve * ( .35 + .5 * ( 1.0 - smoothstep( .0, .10, h ) ) ), b * uMateria.y * max( gia * ( 1.0 - smoothstep( .03, .55, h ) ), bianca * .95 * ( 1.0 - smoothstep( .0, .42, h ) ) ) );
-					n = normalize( mix( n, ( viewMatrix * vec4( S, 0.0 ) ).xyz, fonde ) ); c = mix( c, vec3( .762, .788, .834 ), max( 0.0, fonde - neve ) );
+					n = normalize( mix( n, ( viewMatrix * vec4( S, 0.0 ) ).xyz, fonde ) ); c = mix( c, vec3( .762, .788, .834 ), max( 0.0, fonde - neve ) ); insAO = mix( insAO, 1.0, max( fonde, nv_ * step( .3, N.y ) ) );   // la neve al piede è la stessa del prato: niente anello scuro
 				}
 			}
 		}

@@ -185,7 +185,7 @@ export class Cantiere {
   chiudi({ lato = 0.75, voxel = 0.24, suolo = 0.05 } = {}) {
     if (this.spiazzi) { attacchi(this, materiali()); this.spiazzi = null }
     const maglie = [...this.maglie.values()].filter((q) => q.n).map((q) => ({ tipo: q.tipo, g: q.g, v: q.v.slice(0, q.n), lato: q.larga ? 2.2 : q.g ? Math.max(1.5, lato) : lato, ombra: q.g !== 1 && q.tipo !== 'vetro' && !['lastra', 'orme', 'pesta'].includes(q.tipo) }))
-    return { maglie, cartelli: this.cartelli.map(([t, w, m, o]) => [t, w, [...m.elements], o]), fumi: this.fumi, gente: this.gente, attrezzi: this.attrezzi.map((q) => ({ ...q, m: [...q.m.elements] })), commesse: this.commesse, voxel, suolo, terra: { muri: this.muri, piani: this.piani, sentieri: this.sentieri, gocce: this.gocce, soglie: this.soglie, piedi: this.piedi, mobili: this.mobili ?? [], ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) } }
+    return { maglie, cartelli: this.cartelli.map(([t, w, m, o]) => [t, w, [...m.elements], o]), fumi: this.fumi, gente: this.gente, attrezzi: this.attrezzi.map((q) => ({ ...q, m: [...q.m.elements] })), commesse: this.commesse, voxel, suolo, terra: { muri: this.muri, piani: this.piani, sentieri: this.sentieri, gocce: this.gocce, soglie: this.soglie, piedi: this.piedi, mobili: this.mobili ?? [], terrazze: this.terrazze ?? [], ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) } }
   }
 }
 /** Dove i muri di una casa toccano la sua terrazza: l'angolo scuro e sporco e, a tratti, il cumulo di neve che ci spinge il vento. Davanti alle porte è spalato.
@@ -557,7 +557,7 @@ export function parapetto(C, M, punti, y, { tipo = 'assi', m = M.larice, legno =
 }
 /** Terrazza: piano (assi o lastre), muro sotto, parapetto con i varchi. Coordinate del rifugio. */
 export function terrazza(C, M, { x0, x1, z0, z1, y = 0.57, giu = 2.4, piano = 'assi', m = M.vecchioP, muro = M.pietra, recinto = null, lati = { f: 1, d: 1, s: 1 }, varchi = [], pestata = 0.85, accesso }) {
-  C.impronta((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0)
+  C.impronta((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0); C.muri.at(-1).terrazza = true; (C.terrazze ??= []).push({ x0, x1, z0, z1, y, varchi, quota: accesso?.quota ?? 0.1, lati, recinto: !!recinto, velo: pestata ? 0.5 : 0 }) // a piedi ci si sale: src/terrazze-piedi.js
   const p = piano === 'lastre' ? M.lastre : m
   C.quad(p, [x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0])
   for (const [a, b] of [[[x0, z1], [x1, z1]], [[x1, z1], [x1, z0]], [[x0, z0], [x0, z1]], [[x1, z0], [x0, z0]]]) { C.quad(muro, [a[0], y - giu, a[1]], [b[0], y - giu, b[1]], [b[0], y - 0.12, b[1]], [a[0], y - 0.12, a[1]], null, undefined, { sx: 1, dx: 1, par: a[1] === b[1] ? 0 : 1, alto: 1.3 }) }

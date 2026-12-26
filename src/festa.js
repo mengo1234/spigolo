@@ -218,6 +218,14 @@ export class Festa {
     this.persone.lanterna = (x, z, r, si) => { for (const q of this.posti) if (q.scena?.aloni && Math.hypot(q.x - x, q.z - z) < 14) q.scena.aloni.userData.mostra(...nelPosto(q, x, z), r, si) }
   }
 
+  /** La quota delle assi, se (x, z) sta su una terrazza; altrimenti null. */
+  pedana(x, z) { for (const q of this.posti) if (q.scena && Math.abs(x - q.x) < 14 && Math.abs(z - q.z) < 14) { const [u, v] = nelPosto(q, x, z); if (Math.abs(u) < q.w / 2 && Math.abs(v) < q.d / 2) return q.y } return null }
+  /** A piedi si sale e si scende dalla terrazza, se il gradino è umano. */
+  cammina(d) {
+    let q = this.dentro; const dove = (q, o) => { const [u, v] = nelPosto(q, d.x, d.z); return Math.abs(u) < q.w / 2 + 0.55 * o && Math.abs(v) < q.d / 2 + 1.15 * o }
+    if (q) { if (dove(q, 0)) this.salendo = false; if (!q.scena || !dove(q, 1)) this.dentro = null; return }
+    for (const p of this.posti) if (p.scena && Math.abs(p.x - d.x) < 14 && Math.abs(p.z - d.z) < 14 && dove(p, 1) && Math.abs(p.y - this.mondo.altezza(d.x, d.z)) < 0.6) { this.dentro = p; this.salendo = true; return }
+  }
   /** Quello che sulla pedana non si sposta: palco, tinozza, banco, braciere, pali; e i bambini, che non si toccano mai. */
   fisso(q, u, v, x, z) {
     if (!q.scena) return null; const S = q.scena.S; q.fissi ??= S.ostacoli.filter((o) => !['tavolo', 'ombrellone', 'sdraio', 'cassa', 'alberello', 'lavagna'].some((t) => q.mobili?.some((m) => m.tipo === t && Math.hypot(m.e[12] - o.x, m.e[14] - o.z) < 0.5)))

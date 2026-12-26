@@ -34,7 +34,7 @@ export class Scrollata {
     const dove = () => { const a = Math.random() * 6.283, r = q.largo * Math.sqrt(Math.random()), h = Math.random(); return [q.x + Math.cos(a) * r, q.base + q.alto * (1 - 0.6 * h * h), q.z + Math.sin(a) * r, Math.cos(a), Math.sin(a)] } // quasi tutta sta in cima
     const terra = q.base - 0.04, via = subito ? 0.5 : 0.12
     for (let i = quante(SCROLLA.grani * k); i > 0; i--) { const [x, y, z, a, b] = dove(); sp.lancia(x, y, z, a * tra(0.1, 0.9) * via * 2 + q.vx * via * tra(0.1, 0.6), tra(-0.5, subito ? 0.9 : 0), b * tra(0.1, 0.9) * via * 2 + q.vz * via * tra(0.1, 0.6), tra(0.007, 0.024), GRANELLO, terra, 1, 0.7) }
-    for (let i = quante(SCROLLA.veli * k * (1 - 0.7 * u)); i > 0; i--) { const [x, y, z, a, b] = dove(); sp.lancia(x, y, z, a * 0.35 + VENTO.x * tira * 0.5 + q.vx * via * 0.35, tra(-0.6, 0.15), b * 0.35 + VENTO.z * tira * 0.5 + q.vz * via * 0.35, tra(0.09, 0.2), NUVOLA, terra, 0.6, tra(0.35, 0.6)) }
+    for (let i = quante(SCROLLA.veli * k * (1 - 0.7 * u)); i > 0; i--) { const [x, y, z, a, b] = dove(); sp.lancia(x + a * 0.16, y, z + b * 0.16, a * 0.35 + VENTO.x * tira * 0.5 + q.vx * via * 0.35, tra(-0.6, 0.15), b * 0.35 + VENTO.z * tira * 0.5 + q.vz * via * 0.35, tra(0.09, 0.2), NUVOLA, terra, 0.6, tra(0.35, 0.6)) }
     if (subito) for (let i = quante(SCROLLA.zolle * q.n * (0.8 + 0.6 * u)); i > 0; i--) { const [x, y, z, a, b] = dove(); fx.zolle?.lancia(x, y, z, a * tra(0.1, 0.8) + q.vx * tra(0.05, 0.3), tra(-0.3, 0.5), b * tra(0.1, 0.8) + q.vz * tra(0.05, 0.3), 0.009 + 0.05 * Math.random() ** 3 * (1 + 0.5 * u), 7) }
   }
   /** Un botto scrolla anche chi lo prende: la neve che aveva su spalle e casco gli cade di dosso. d: chi scia, k 0..1. */

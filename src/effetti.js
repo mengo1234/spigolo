@@ -95,7 +95,7 @@ export class Effetti {
    * d: la discesa; piedi: due punti nel mondo; dir: dove puntano gli sci; uovo: quanto sei raccolto.
    * Torna la forza del colpo (0 se niente), per la macchina da presa.
    */
-  scia(dt, d, piedi, dir, uovo = 0) { this.sp.contatto?.piedi(d, piedi, dir); this.strada(dt, d, piedi[0]); this.smuovi(dt, d, piedi[0]); const f = this.solca(dt, d, piedi, dir, uovo); this.sp.scorre(); return f }
+  scia(dt, d, piedi, dir, uovo = 0) { this.mondo.nevicata?.legno?.scivola(d, piedi, 0.05); this.sp.contatto?.piedi(d, piedi, dir); this.strada(dt, d, piedi[0]); this.smuovi(dt, d, piedi[0]); const f = this.solca(dt, d, piedi, dir, uovo); this.sp.scorre(); return f }
   /**
    * La neve che si rompe, per sci e tavola: il botto dell'atterraggio, le zolle delle frenate e delle curve strette, il corpo che striscia, i rami vicini che si scaricano.
    * La forma viene dal tonfo (atterraggio.js): in pista una corona bassa di schegge e grumi, nella farina una colonna che sale, resta appesa e ricade.
