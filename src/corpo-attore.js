@@ -5,6 +5,7 @@ import { POSTI_ATLANTE } from './marche.js'
 import * as THREE from 'three'
 import * as K from './persone-corpo.js'
 import { Posa } from './persone-ossa.js'
+import { sagoma, MOSSE } from './volti.js'
 
 const S = K.POSTO, D = K.DISEGNO, LIV = 215 * 4, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const COPIA = ['Pelvis', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', ...['L', 'R'].flatMap((l) => ['Clavicle', 'UpperArm', 'Forearm', 'Hand', 'Thigh', 'Calf', 'Foot', 'Toe0'].map((n) => `${l}_${n}`))]
@@ -17,10 +18,21 @@ const DITA = { parla: [MOLLE, MOLLE], spiega: [LARGA, LARGA], mostra: [APERTA, M
 /** Dove guarda il palmo in ogni gesto: [fuori, su, avanti], e di quanti gradi la mano si piega all'indietro. Senza: verso l'interno, come per una stretta di mano. */
 const PALMO = { parla: [-0.7, 0.55, 0, 8], spiega: [-0.45, 0.9, 0, 6], mostra: [0.1, 1, 0.1, 10], spalle: [0, 1, 0.1, 22], abbraccia: [-0.5, 0.5, 0.4, 5], calma: [0, -1, 0.3, 48], spinta: [0, -0.3, 1, 62], accusa: [-0.45, -0.85, 0, 0], indica: [-0.3, -0.95, 0, 0], petto: [-0.3, 0, -1, -12], saluta: [0, 0, 1, 6], aiuto: [0, 0, 1, 6], dito: [-0.2, 0, 1, 0], applaude: [-1, 0, 0, 6] }
 
+/** Capelli e barba a ciocche, gli stessi della gente (capelli.js). chi.pelo = { chioma, barba, seme } sceglie; se manca si ricava da quello che c'è:
+ *  la lunghezza della barba, le trecce o la chioma di prima. Prendono la forma del viso di ognuno (sagoma) e la barba segue la mandibola. */
+function pelame(chi, forma) {
+  const o = chi.pelo ?? {}, b = chi.barba, m = chi.baffi, addosso = chi.addosso ?? [], ha = (t) => addosso.some(([n]) => n === t), testa = chi.base, F = chi.forma ?? {}
+  const barba = o.barba !== undefined ? o.barba : b?.lunga >= 0.028 ? 'barbalunga' : b?.lunga >= 0.01 ? 'barbapiena' : b?.lunga > 0 ? 'barbacorta' : b ? 'ricrescita' : m?.lunga >= 0.014 ? 'baffoni' : m?.lunga > 0 ? 'soli_baffi' : null
+  const chioma = o.chioma !== undefined ? o.chioma : ha('treccia') ? 'trecce' : ha('chioma') ? 'lunghi' : chi.casco ? null : 'corti', c = addosso.find(([t]) => t === 'testa')?.[1].cappello, lana = ha('divisa') ? 'cappellino' : c === 'cappellino' ? c : c ? 'berretto' : null
+  const q = V(), r = K.RIPOSO[K.INDICE.Head], o1 = K.deforma([...r], forma), rigido = ha('divisa') // la testa è quella di volti.js, che la corporatura non tocca: qui si segue solo lo spostamento dell'osso
+  const foggia = (p) => { sagoma(q.set(p[0], p[1], p[2]), F); if (rigido && q.z > 0.045 && q.y > 1.72) q.set(q.x * 0.6, 1.72, 0.03); p[0] = q.x + o1[0] - r[0]; p[1] = q.y + o1[1] - r[1]; p[2] = q.z + o1[2] - r[2] }, seme = o.seme ?? 0
+  const capi = []; if (chioma) capi.push({ n: chioma, posto: S.capelli, disegno: D.ciocche, testa, seme, lana, foggia }); if (barba) capi.push({ n: barba, posto: S.barba, disegno: D.ciocche, testa, seme, foggia })
+  return capi
+}
 /** Che cosa indossa: chi.veste = { sopra, disegno, robusto, spalle, guanti } e i colori dell'abito. */
 function guardaroba(chi, riga) {
-  const v = chi.veste ?? {}, sopra = v.sopra ?? 'giacca', capi = [{ n: sopra, posto: S.sopra, disegno: v.disegno ? D[v.disegno] : STOFFE[sopra] }, { n: 'calzoni', posto: S.gambe, disegno: v.disegno === 'banda' ? D.banda : D.liscio, taglia: 0.89, stringi: [0.8, 0.87, -0.024] }, v.guanti === false ? { n: 'mani', posto: S.pelle, disegno: D.mani } : { n: 'guanti', posto: S.guanti, disegno: D.liscio }]
-  return { capi, riga, forma: { donna: chi.donna ? 0.9 : 0, petto: v.petto ?? 0.4, robusto: v.robusto ?? 0, spalle: v.spalle ?? 0 } }
+  const v = chi.veste ?? {}, sopra = v.sopra ?? 'giacca', forma = { donna: chi.donna ? 0.9 : 0, petto: v.petto ?? 0.4, robusto: v.robusto ?? 0, spalle: v.spalle ?? 0 }, capi = [{ n: sopra, posto: S.sopra, disegno: v.disegno ? D[v.disegno] : STOFFE[sopra] }, { n: 'calzoni', posto: S.gambe, disegno: v.disegno === 'banda' ? D.banda : D.liscio, taglia: 0.89, stringi: [0.8, 0.87, -0.024] }, v.guanti === false ? { n: 'mani', posto: S.pelle, disegno: D.mani } : { n: 'guanti', posto: S.guanti, disegno: D.liscio }, ...pelame(chi, forma)]
+  return { capi, riga, forma }
 }
 
 export class CorpoAttore {
@@ -42,12 +54,13 @@ export class CorpoAttore {
       const m = new THREE.Mesh(r.value, this.casa.mat.m); m.customDepthMaterial = this.casa.mat.d; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.condivisa = m.userData.finito = true; m.visible = !l; this.maglie.push(m); this.g.add(m) }
     // della vecchia tuta resta la testa; del vecchio guanto resta il posto, dove si attaccano le cose in mano
     const s = this.a.s; s.atleta.maglia.visible = false; s.atleta.taglio.value = 1.512; for (const q of s.guanti) for (const p of [q.mano, q.polso]) for (const m of p.isMesh ? [p] : [...p.children]) m.isMesh && m.layers.disableAll()
-    s.zaino.visible = false; s.atleta.gruppo.add(this.g)
+    s.zaino.visible = false; s.atleta.gruppo.add(this.g); for (const m of this.a.teste.vecchi ?? []) m.visible = false
   }
   tingi(abito) {
     const r = this.riga, v = this.a.chi.veste ?? {}; K.numeri(r, S.viso + 4, ...(v.disegno === 'banda' ? [(POSTI_ATLANTE.indexOf('carabinieri') + 1) / 255, 0, 0, 3 / 255] : [0, 0, 0, 0])); const c = { giacca: '#394b63', spalle: '#2a2d31', pantaloni: '#23262c', filo: '#dfe1e2', ...this.a.chi.abito, ...abito }, cinque = (p, L, a) => L.forEach((x, i) => K.tingi(r, p + i, x, a)), lana = this.spec.capi[0].n === 'maglione'
     cinque(S.sopra, [hex(c.giacca), hex(c.spalle), hex(c.filo), hex(c.filo)], lana ? 0.9 : 0.62); if (lana) K.tingi(r, S.sopra + 3, 0, 0); if (v.disegno === 'banda') { K.tingi(r, S.sopra + 1, scuro(c.giacca, 0.7), 0.62) } cinque(S.gambe, [hex(c.pantaloni), hex(c.pantaloni), v.disegno === 'banda' ? hex(c.filo) : scuro(c.pantaloni, 0.6), hex(c.pantaloni)], 0.7); K.tingi(r, S.gambe + 3, hex(c.pantaloni), 0)
     const g = this.a.chi.veste?.tintaGuanti ?? scuro(c.pantaloni, 0.8); cinque(S.guanti, [hex(g), hex(g), hex(g)], 0.7)
+    { const b = this.a.chi.barba?.colore ?? this.a.chi.baffi?.colore ?? this.a.chi.capelli; for (let i = 0; i < 5; i++) { K.tingi(r, S.capelli + i, hex(this.a.chi.capelli), 0.5); K.tingi(r, S.barba + i, hex(b), 0.7) } K.tingi(r, S.capelli + 1, hex(this.a.chi.elastico ?? '#8c2a2a'), 0.5) }
     const p = this.a.chi.pelle ?? [1, 1, 1], k = [1.85, 2.9, 3.6]; K.tingi(r, S.pelle, p.reduce((h, x, i) => h << 8 | Math.min(255, Math.round((x / k[i]) ** (1 / 2.2) * 255)), 0), 0.7)
   }
   /** Le feste possono spegnersi e rinascere: la riga resta mia. */
@@ -63,6 +76,7 @@ export class CorpoAttore {
     // x e z sono rovesciate: lo sciatore guarda verso −z, la gente verso +z
     for (const n of COPIA) { const i = I[n], d = W[n]?.D; if (!d) continue; T[0] = -d.x; T[1] = d.y; T[2] = -d.z; T[3] = d.w; R[i] = T.slice() }
     for (const i of K.ORDINE) { const d = R[i]; if (!d) continue; const p = K.PADRE[i], b = p < 0 ? null : R[p]; if (!b) { q.set(d, i * 4); continue } const [x, y, z, w] = d, a = -b[0], c = -b[1], e = -b[2], f = b[3]; q[i * 4] = f * x + a * w + c * z - e * y; q[i * 4 + 1] = f * y - a * z + c * w + e * x; q[i * 4 + 2] = f * z + a * y - c * x + e * w; q[i * 4 + 3] = f * w - a * x - c * y - e * z }
+    { const a = 0.135 * (this.a.viso[MOSSE.apri] || 0), i = I.Mandibola * 4; q[i] = Math.sin(a); q[i + 1] = q[i + 2] = 0; q[i + 3] = Math.cos(a) } // la barba scende con la mandibola
     const k = P.scala, r = P.r, h = I.Pelvis * 3; P.bx = -A.W0.x / k - r[h]; P.by = A.W0.y / k - r[h + 1]; P.bz = -A.W0.z / k - r[h + 2]; P.avanti()
     const G = DITA[this.a.nome], ke = 1 - Math.exp(-dt * 12), s = this.a.s, tieni = C.bastoni === 'mano' && C.fa !== 'seduto'
     for (const [i, l] of ['L', 'R'].entries()) {
