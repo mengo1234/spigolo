@@ -1,10 +1,11 @@
 // Misura sul tavolato piano, senza browser. Usa la stessa via della prova del vassoio.
-// Le soglie registrano i massimi di b5bfc5a, da stringere dopo la correzione del passo.
+// Appoggi delle due suole effettive, compresa la flessione delle dita nella pedula.
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { Vector3 } from 'three'
 import { caricaCorpi, cuci } from '../src/persone-corpo.js'
 import { vesti } from '../src/persone-guardaroba.js'
+import { calza } from '../src/scarpe-passo.js'
 import { Posa } from '../src/persone-ossa.js'
 import { Corpo, AZIONI } from '../src/movimenti.js'
 import { Persone, Via } from '../src/persone.js'
@@ -68,6 +69,7 @@ function prova(tipo, seme, nome, azione, limite) {
     d: { via, v: .85, soste: [[8.2, 3], [16, 4]] },
     gruppo: { eroe: { x: 100, z: 100 } }
   }
+  calza(c, d, p.gruppo)
   const da = {}; via.a(0, da)
   Object.assign(c, { x: da.x, z: da.z, giro: da.g, suolo: () => 0 })
   const assi = [], livelli = [0, 1, 2, 3].map(l => scarpe(d, c.posa, nome, l, assi))
@@ -105,7 +107,7 @@ function prova(tipo, seme, nome, azione, limite) {
 const caso = Math.random
 try {
   Math.random = () => .5
-  prova('cameriera', 12, 'pedule', 'vassoio', 9.3)
-  prova('cameriere', 39, 'pedule', 'vassoio', 8)
-  prova('sciatore', 8, 'scarponi', 'cammina', 20.5)
+  prova('cameriera', 12, 'pedule', 'vassoio', 1)
+  prova('cameriere', 39, 'pedule', 'vassoio', 1)
+  prova('sciatore', 8, 'scarponi', 'cammina', 2.5)
 } finally { Math.random = caso }

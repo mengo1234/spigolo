@@ -1,6 +1,6 @@
 # Spigolo · Animazioni
 
-18 valutazioni su 247 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
+19 valutazioni su 253 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
 
 Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine.mjs`. Rigenerare con `node strumenti/censimento-animazioni.mjs`.
 
@@ -34,7 +34,7 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | instabile | — | — | Da riprendere |
 | bagno | — | — | Da riprendere |
 | paura | — | — | Da riprendere |
-| corre | — | — | Da riprendere |
+| corre | 5 | 8 | [Fotogrammi](../prove/fogli/codex-corsa.jpg) · Due raggi di curva con il busto e le braccia ricavati da Kimodo. Verificare la prima falcata in pendenza. |
 | accoglie | — | — | Da riprendere |
 | gioca | — | — | Da riprendere |
 | angelo | — | — | Da riprendere |
@@ -245,6 +245,12 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | botta | — | — | Da riprendere |
 | rimbalzo | — | — | Da riprendere |
 | inciampo | — | — | Da riprendere |
+| anca | — | — | Da riprendere |
+| schienata | — | — | Da riprendere |
+| scorpione | — | — | Da riprendere |
+| spalla | — | — | Da riprendere |
+| stella | — | — | Da riprendere |
+| tronco | — | — | Da riprendere |
 
 ## Rialzate
 

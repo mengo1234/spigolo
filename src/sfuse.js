@@ -61,12 +61,12 @@ export class Sfuse {
    * Una cosa parte da dov'è: m la sua matrice nel mondo, v la velocità (metri al secondo), w quanto gira. o: una maglia sua (il casco di uno sciatore), al posto del tipo.
    * Torna la cosa sfusa, o null se non è roba che cade.
    */
-  lancia(tipo, m, v, w = null, { pieno = 1, o = null, scatola = null, R: suo = null } = {}) {
-    if (!o && INSIEME[tipo]) { let primo = null; const base = m.clone(); INSIEME[tipo].forEach(([t, dove], i) => { const q = this.lancia(t, M2.multiplyMatrices(base, dove).clone(), i ? [v[0] * tra(0.75, 1.15) + tra(-0.5, 0.5), v[1] + tra(0.2, 0.9), v[2] * tra(0.75, 1.15) + tra(-0.5, 0.5)] : v, null, { pieno: tra(0.5, 1) }); primo ??= q }); return primo }
+  lancia(tipo, m, v, w = null, { pieno = 1, o = null, scatola = null, R: suo = null, origine = null } = {}) {
+    if (!o && INSIEME[tipo]) { let primo = null; const base = m.clone(); INSIEME[tipo].forEach(([t, dove], i) => { const q = this.lancia(t, M2.multiplyMatrices(base, dove).clone(), i ? [v[0] * tra(0.75, 1.15) + tra(-0.5, 0.5), v[1] + tra(0.2, 0.9), v[2] * tra(0.75, 1.15) + tra(-0.5, 0.5)] : v, null, { pieno: tra(0.5, 1), origine }); primo ??= q }); return primo }
     const R = suo ?? roba(tipo); if (!R) return null; const h = o ? null : this.cose.prendi(tipo); if (!h && !o) return null
     if (this.tutte.length >= MISURE.tutti) { const q = this.tutte.find((q) => !q.R.mobile); if (q) this.togli(q) } if (this.svegli.size >= MISURE.svegli) { let q = null; for (const s of this.svegli) if (!s.R.mobile) { q = s; break } q ??= this.svegli.values().next().value; q.c.dorme = true; this.svegli.delete(q) }
     const B = scatola ?? this.scatola(tipo), scala = new THREE.Vector3(), g = 2 + 1.1 * Math.hypot(...v); m.decompose(P, Q, scala); const centro = B.c.clone().multiply(scala), p = V.copy(centro).applyQuaternion(Q).add(P)
-    const q = { tipo, h, o, R, centro, scala, pieno: R.liquido ? pieno : 0, nato: this.t, chiazza: false, lontano: false, c: new Corpo({ p: p.toArray(), q: Q.toArray(), v: [...v], w: w ?? [tra(-g, g), tra(-g, g), tra(-g, g)], mezzi: B.m.map((k, i) => k * Math.abs(scala.getComponent(i))), massa: R.massa, materia: R.di, aria: R.aria ?? 0.08 }) }
+    const q = { tipo, h, o, R, origine, centro, scala, pieno: R.liquido ? pieno : 0, nato: this.t, chiazza: false, lontano: false, c: new Corpo({ p: p.toArray(), q: Q.toArray(), v: [...v], w: w ?? [tra(-g, g), tra(-g, g), tra(-g, g)], mezzi: B.m.map((k, i) => k * Math.abs(scala.getComponent(i))), massa: R.massa, materia: R.di, aria: R.aria ?? 0.08 }) }
     this.tutte.push(q); this.svegli.add(q); this.conti.volate++; this.scrivi(q); return q
   }
   scrivi(q) { const c = q.c; Q.fromArray(c.q); P.copy(q.centro).applyQuaternion(Q).negate().add(V.fromArray(c.p)); M.compose(P, Q, q.scala); if (q.o) { M.decompose(q.o.position, q.o.quaternion, q.o.scale); q.o.updateMatrixWorld(true) } else this.cose.metti(q.h, M, q.pieno > 0.05 ? q.pieno : 0.04, q.lontano) }
@@ -115,7 +115,20 @@ export class Sfuse {
   /** Le cose ancora ferme sui tavoli vicino a (x, z): [gruppo, cosa]. */
   posate(x, z, r) { const L = []; for (const g of this.gruppi()) if (g.pronto && g.posate) for (const q of g.posate) if (q.h && Math.abs(q.x - x) < r && Math.abs(q.z - z) < r && Math.hypot(q.x - x, q.z - z) < r) L.push([g, q]); return L }
   /** Una cosa sul tavolo (o appoggiata) parte. */
-  smuovi(g, q, v, w = null) { if (!q.h) return null; this.cose.lascia(q.h); q.h = null; g.smosso = true; return this.lancia(q.tipo, q.m, v, w, { pieno: q.pieno }) }
+  smuovi(g, q, v, w = null) { if (!q.h) return null; this.cose.lascia(q.h); q.h = null; g.smosso = true; return this.lancia(q.tipo, q.m, v, w, { pieno: q.pieno, origine: q }) }
+  // Tra i 45 e i 75 metri un oggetto caduto può essere ancora nella scena.
+  // Recupera solo i pezzi di quel posto, lasciando a terra i cocci e le cose perse di mano.
+  riordina(g, occhio) {
+    g.smosso = false
+    for (const q of g.posate) if (!q.h) {
+      // Un oggetto è rotolato fino a chi guarda: rimanda solo quel posto.
+      if (this.tutte.some(s => s.origine === q && Math.hypot(s.c.p[0] - occhio.x, s.c.p[2] - occhio.z) < 7)) { g.smosso = true; continue }
+      for (let i = this.tutte.length - 1; i >= 0; i--) if (this.tutte[i].origine === q) this.togli(this.tutte[i])
+      q.h = this.cose.prendi(q.tipo)
+      if (q.h) this.cose.apparecchia(q.h, q.m, q.pieno)
+      else g.smosso = true
+    }
+  }
   /** Un corpo che passa o cade di lì: urta quello che trova sul tavolo. v: la sua velocità. */
   travolge(x, z, r, v, quante = 0.75) { const l = Math.hypot(v[0], v[2]); for (const [g, q] of this.posate(x, z, r)) if (Math.random() < quante) this.smuovi(g, q, [v[0] * tra(0.4, 1) + tra(-0.6, 0.6), 0.5 + l * tra(0.1, 0.35), v[2] * tra(0.4, 1) + tra(-0.6, 0.6)]) }
   /** Un colpo che attraversa: ogni bicchiere sulla traiettoria va in pezzi, il resto salta via. */
@@ -147,7 +160,7 @@ export class Sfuse {
       this.scrivi(q); if (c.dorme) this.svegli.delete(q)
     }
     if (occhio && (this.guarda = (this.guarda ?? 0) - dt) < 0) { this.guarda = 0.4; for (const q of [...this.tutte]) { const l = Math.hypot(q.c.p[0] - occhio.x, q.c.p[2] - occhio.z), eta = this.t - q.nato; if (q.R.mobile) continue; if (l > 75 && eta > 25 || q.R.resto && eta > 90 && l > 12) { this.togli(q); continue } const f = l > 7; if (q.h && f !== q.lontano && q.h.v.maglie.some((m) => m.banda !== undefined)) { q.lontano = f; this.scrivi(q) } }
-      for (const g of this.gruppi()) if (g.smosso && g.pronto && g.calma > 60 && g.visto > 45) { g.smosso = false; for (const q of g.posate) if (!q.h && (q.h = this.cose.prendi(q.tipo))) this.cose.apparecchia(q.h, q.m, q.pieno) } } // con calma e senza nessuno che guarda, qualcuno riapparecchia
+      for (const g of this.gruppi()) if (g.smosso && g.pronto && g.calma > 60 && g.visto > 45) this.riordina(g, occhio) } // con calma e senza nessuno che guarda, qualcuno riapparecchia
   }
   azzera() { for (const q of [...this.tutte]) this.togli(q) }
   via() { this.azzera(); this.chiazze.togli() }

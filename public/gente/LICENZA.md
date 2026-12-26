@@ -16,6 +16,12 @@ In `src/curve-registrate.js` ci sono due cicli da [Nara Motion](https://github.c
 
 Per le partenze e gli arresti in `src/partenze-registrate.js` abbiamo usato le sequenze della stessa versione di Nara Motion generate con NVIDIA Kimodo e MotionBricks. Le riprese sono `Kimodo mb_start_2.9_3_s1`, `Kimodo mb_start_4.6_0_s1`, `Kimodo mb_stop_2.9_3_s2` e `Kimodo mb_stop_4.6_1_s1`. Con `strumenti/partenze-corsa.mjs` abbiamo ritagliato e ricampionato braccia, bacino e inclinazione del busto, specchiando la partenza veloce per allineare gli appoggi. Restano le condizioni e le attribuzioni qui riportate.
 
+## Saluto al rifugio
+
+Il gesto in `src/saluto-registrato.js` combina il braccio destro di [Female1_D1_Urban.bvh](https://accad.osu.edu/sites/accad.osu.edu/files/Female1_bvh.zip) (fotogrammi 19–59 da zero) con lo spostamento del bacino e del torace delle sequenze `Kimodo idle_look_0` e `Kimodo idle_look_3` di Nara Motion sopra citate. La prima ripresa proviene da [Open Motion Project, ACCAD, The Ohio State University](https://accad.osu.edu/research/motion-lab/mocap-system-and-data), licenza [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Estrazione, cambio di scala e di riferimento, ricampionamento e rimozione della posa media in `strumenti/saluto-rifugio.mjs`. Oscillazioni della mano, dita e variazioni di ritmo sono originali di Spigolo.
+
+I gesti di conversazione in `src/conversazione-registrata.js` provengono da [Open Motion Project, ACCAD, The Ohio State University](https://accad.osu.edu/research/motion-lab/mocap-system-and-data), licenza [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Nell'[archivio Female1](https://accad.osu.edu/sites/accad.osu.edu/files/Female1_bvh.zip) sono stati usati i fotogrammi 628–724, 990–1094 e 1110–1170 di `Female1_D3_ConversationGestures.bvh` e 42–166 di `Female1_D2_Wait.bvh` (da zero e un campione di margine per il filtro). `strumenti/conversazione.mjs` estrae polsi e gomiti rispetto alle spalle, normalizza le lunghezze e ricampiona a 15 Hz. Ritmo, adattamento alle sedute e alle prese, apertura delle dita e raccordi sono di Spigolo.
+
 Avviso originale di Nara Motion, riportato per intero per includere anche i riferimenti alle catture di partenza.
 
 ```text

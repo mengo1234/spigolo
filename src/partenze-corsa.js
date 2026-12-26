@@ -70,3 +70,36 @@ export function raccordaCorsa(c,t,B){
   T[B.sx]=tra(T[B.sx],petto+3-spinta*2.35,peso*.72)
   T[B.tx]=tra(T[B.tx],-petto*.56+spinta*1.25,peso*.64)
 }
+
+// Rientro dal saluto o dal soccorso. Le mani descrivono un arco davanti
+// alla spalla per raggiungere il primo passo. La postura di chi si copre
+// ha già il proprio raccordo in Corpo.quadro.
+export function lasciaGesto(c,t,B){
+  const u=t-c.partito
+  if(!(u>=0&&u<.54))return
+  if(u===0){
+    c.liberaMani=0
+    if(c.nuovo||c.era||c.riparo)return
+    for(let i=0;i<2;i++){
+      const o=i?B.R:B.L
+      if(c.X[o+1]<1.32&&c.X[o+1]>.62&&c.T[o+1]<1.5)continue
+      c.liberaMani|=1<<i
+      const a=c.gestoCorsa??=new Float32Array(6),j=i*3
+      for(let k=0;k<3;k++)a[j+k]=c.X[o+k]
+      // Da inginocchiato la mano era vincolata al suolo, ora risale
+      // con il bacino. Lascia morbido il gomito mentre il busto si alza.
+      if(a[j+1]<.62){
+        a[j+1]+=Math.max(0,-c.X[B.by])+.15
+        a[j+2]-=.10
+      }
+    }
+  }
+  if(!c.liberaMani)return
+  const f=curva(0,.54,u),w=4*f*(1-f)
+  for(let i=0;i<2;i++)if(c.liberaMani&(1<<i)){
+    const o=i?B.R:B.L,j=3*i,s=i?-1:1
+    for(let k=0;k<3;k++)c.T[o+k]=tra(c.gestoCorsa[j+k],c.T[o+k],f)
+    c.T[o]+=s*.08*w
+    c.T[o+2]+=.17*w
+  }
+}

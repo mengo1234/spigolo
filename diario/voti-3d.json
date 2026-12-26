@@ -130,9 +130,9 @@
   "morbidi/m-gomma": {"prima":7,"dopo":8,"foglio":"codex-scarponi-tavola.jpg","nota":"Il pannello sale dalla suola alla doppia rotella, da verificare la luce tra i cavi."},
   "morbidi/m-ghiaccio": {"prima":7,"dopo":8,"foglio":"codex-scarponi-tavola.jpg","nota":"Profilo scuro attorno alla pelle bianca, il tessuto schiarisce molto al sole."},
   "morbidi/m-notte": {"prima":7,"dopo":8,"foglio":"codex-scarponi-tavola.jpg","nota":"Passanti e guardolo indipendenti, il nero del rinforzo si perde sulla tomaia."},
-  "attacchi/puntale": {"prima":6,"dopo":8,"foglio":"codex-attacchi.jpg","nota":"Indicatore rosso fra tacche in rilievo, ganasce e perni. Manca una scala numerata."},
+  "attacchi/puntale": {"prima":6,"dopo":8,"foglio":"codex-attacchi-materiali.jpg","nota":"Il cursore passa sotto la finestra numerata. Restano bordi molto netti intorno alla plastica."},
   "attacchi/talloniera": {"prima":6,"dopo":9,"foglio":"codex-attacchi.jpg","nota":"Rinforzi della leva e sede del bastoncino con bordo metallico."},
-  "attacchi/attaccoTavola": {"prima":6,"dopo":8,"foglio":"codex-attacchi.jpg","nota":"Cricchetto con vite e presa in gomma, fasce con costole sagomate."},
+  "attacchi/attaccoTavola": {"prima":6,"dopo":8,"foglio":"codex-attacchi-tavola.jpg","nota":"Fasce e spoiler cambiano fra le livree. Le superfici grandi sono ancora molto uniformi."},
   "attacchi/daSalita": {"prima":4,"dopo":9,"foglio":"codex-puntalini.jpg","nota":"I due perni entrano nelle ganasce. Si distinguono molle di ritorno, pulsante e alzatacco ripiegato."},
   "stazione valle/Racines-Giovo": {"prima":8,"foglio":"codex-cabinovia.jpg","nota":"Tornelli e corridoio d’ingresso con piano in gomma. Il ponte è allineato alla biglietteria.","dopo":9},
   "stazione monte/Racines-Giovo": {"prima":8,"foglio":"codex-cabinovia.jpg","nota":"Vetrata continua e tetto sopra il corridoio. Verificare riflessi e trasparenze sulla GPU del telefono.","dopo":9},
@@ -201,5 +201,8 @@
   "edile/slitta": {"prima":5,"dopo":8,"foglio":"codex-slitte.jpg","nota":"Pattini curvi, corde e appoggio su neve e tavolato."},
   "archi/podio": {"prima":6,"dopo":8,"foglio":"codex-podio.jpg","nota":"Rinforzi angolari, tiranti e fissaggi dello sfondo."},
   "macchine/akja": {"prima":6,"dopo":8,"foglio":"codex-akja.jpg","nota":"Cinghie, chiusure e giunti dei timoni."},
-  "macchine/slittino": {"prima":5,"dopo":8,"foglio":"codex-slittino.jpg","nota":"Pattini e telai collegati, presa della fune."}
+  "macchine/slittino": {"prima":5,"dopo":8,"foglio":"codex-slittino.jpg","nota":"Pattini e telai collegati, presa della fune."},
+  "attacchi/freni": {"prima":6,"dopo":8,"foglio":"codex-attacchi-materiali.jpg","nota":"Le leve si ritirano sotto lo scarpone. Verificare lo sgancio in neve profonda."},
+  "gente/berretto": {"prima":7,"dopo":8,"foglio":"codex-forme-lana.jpg","nota":"Risvolti sagomati e maglia visibile intorno alle etichette. Rimane il pompon troppo regolare."},
+  "gente/cappuccio": {"prima":6,"dopo":8,"foglio":"codex-forme-lana.jpg","nota":"Il bordo segue la fronte e il mento. La stoffa sul retro è ancora uniforme."}
 }

@@ -1,0 +1,16 @@
+// PORTA=5420 L=610 A=690 node prove/persone-studio.mjs prove/saluto-rifugio.studio prove/uscite/saluto.jpg 4
+const { Corpo, AZIONI }=await import('/src/movimenti.js')
+for (const [tipo,seme,lato] of [['sciatore',15,18],['sciatrice',7,-42]]) {
+  ST.pulisci()
+  const q=ST.aggiungi(tipo,seme),c=new Corpo(q.posa,seme)
+  Object.assign(c,{x:0,y:0,z:0,giro:0,suolo:()=>0})
+  const m={fa:'saluta',verso:{x:0,y:1.55,z:2.4}}
+  for(let i=-60;i<=199;i++) {
+    const t=i/60+60
+    ST.K.aria(t,0,0,0)
+    if(i<0)AZIONI.sta(c,t,{})
+    else AZIONI.accoglie(c,t,m)
+    c.quadro(1/60,q.riga)
+    if([30,65,84,190].includes(i))await foto([-.07,1.42,0],lato,2.38,.05,33)
+  }
+}
