@@ -44,6 +44,8 @@ try{
     S.distanza(1,0,0)
     await finito();S.distanza(1,0,0)
     window.scattaPalco=async ([da,a,f])=>{
+      for(const m of S.mobili)if(m.o.name==='Indicatori del DJ')
+        m.passo({visto:1},0,{mondo:{}},.315)
       k.fov=f;k.position.set(...da);k.lookAt(...a);k.updateProjectionMatrix()
       r.render(s,k);await finito();r.render(s,k)
       return [r.info.render.triangles,r.info.render.calls,r.domElement.toDataURL('image/jpeg',.965).split(',')[1]]

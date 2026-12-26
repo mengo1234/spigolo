@@ -34,6 +34,7 @@ function gruppo(nome,src,azioni) {
 gruppo('NPC al rifugio','movimenti persone',elenco('movimenti','AZIONI'))
 gruppo('Sulla panca','movimenti gesto-tavola gesto-sorso boccone-tavola','mangia, beve, parla, canta, ride, dorme, scarponi')
 gruppo('Pista da ballo','movimenti passi-ballo',elenco('movimenti','FIGURE'))
+gruppo('Banco DJ','regia-piatti consolle-festa','piatti, indicatori dei livelli, forme d’onda')
 gruppo('Scene di gruppo','terrazza follie sci-spalla neve-npc gesto-coperta','lancio della neve, salto dal tetto, tavolo che cede, spruzzo, coperta, corsa coi vassoi, griglia, gara di ballo')
 gruppo('NPC sulla neve','gente-pista corpi-pista stile-pista gesti-pista passo-pista presa-pista presa-tavola-pista cambio-presa','presa dello sci in volo, presa della tavola in volo, indicazione, esultanza, pattinata, bastoni, spazzaneve, frenata, salto, caduta, lezione, sosta, sorpasso, saluto, curva sugli sci, curva sulla tavola')
 gruppo('Passeggeri','figuranti veicoli imbarco-npc portasci-npc presa-portasci presa-in-spalla fila-imbottita imbottiti','passaggio degli sci, attesa, tappeto, aggancio al sedile, seduta, sbarco, uscita, porta, entrata in cabina, viaggio in cabina, uscita dalla cabina, addetto')
