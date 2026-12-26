@@ -1,0 +1,19 @@
+// PORTA=5420 L=450 A=640 CHROME=/percorso/chrome node prove/persone-studio.mjs prove/partenze-corsa.studio prove/uscite/partenze.jpg 4
+// Ripresa a 60 Hz. Le prime quattro pose della spinta e le ultime
+// quattro della frenata usano lo stesso riferimento sul suolo.
+const {Corpo,AZIONI}=await import('/src/movimenti.js')
+const {Persone}=await import('/src/persone.js')
+const {posa,spec,riga}=ST.aggiungi('sciatore',15,0,0,0,0,{cappello:true,chioma:'corti'})
+const c=new Corpo(posa,15)
+c.suolo=()=>0
+const p={corpo:c,gruppo:{ostacoli:[],calma:1},rif:{stato:'fugge'},meta:{x:0,z:8},
+  seme:15,t:0,tf:0,m:{},vf:3.8,reaz:'fugge'}
+AZIONI.sta(c,0,p.m)
+c.quadro(1/60,riga)
+const scatti=[9,17,27,39,106,119,128,139]
+for(let j=1;j<=scatti.at(-1);j++){
+  p.t=j/60
+  Persone.prototype.scappa(p,1/60)
+  c.quadro(1/60,riga)
+  if(scatti.includes(j))await foto([c.x,.91*spec.scala,c.z+.03],66,3.8,.045,32.5*spec.scala)
+}

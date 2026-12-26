@@ -14,6 +14,8 @@ La camminata e la corsa (`src/passi-veri.js`) e il rialzarsi da terra (`src/rial
 
 In `src/curve-registrate.js` ci sono due cicli da [Nara Motion](https://github.com/Mateus-Az/nara-motion/tree/0d68cd70011d4cd627dd7264b7ff7136e3696755/data) generati con NVIDIA Kimodo e MotionBricks. I nomi nel catalogo sono `Kimodo mb_arc_2.9_r2.5_0_s1` e `Kimodo mb_arc_3.8_r4_0_s1`. Abbiamo estratto, adattato e ricampionato spalla, gomito, polso, orientamento della mano e alzata della caviglia con `strumenti/corsa-in-curva.mjs`. Nessun modello o peso distribuito. [Accordo NVIDIA](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/).
 
+Per le partenze e gli arresti in `src/partenze-registrate.js` abbiamo usato le sequenze della stessa versione di Nara Motion generate con NVIDIA Kimodo e MotionBricks. Le riprese sono `Kimodo mb_start_2.9_3_s1`, `Kimodo mb_start_4.6_0_s1`, `Kimodo mb_stop_2.9_3_s2` e `Kimodo mb_stop_4.6_1_s1`. Con `strumenti/partenze-corsa.mjs` abbiamo ritagliato e ricampionato braccia, bacino e inclinazione del busto, specchiando la partenza veloce per allineare gli appoggi. Restano le condizioni e le attribuzioni qui riportate.
+
 Avviso originale di Nara Motion, riportato per intero per includere anche i riferimenti alle catture di partenza.
 
 ```text
