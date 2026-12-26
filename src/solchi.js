@@ -1,0 +1,115 @@
+// La neve spostata davvero: dietro chi scia resta un canale con il fondo, le pareti e gli orli alzati, fatto della stessa neve del pendio.
+// Il pendio però è un telo intero, e un canale scavato starebbe sotto. Il buco si apre con l'ordine dei disegni, senza toccare la neve:
+// prima il canale, poi chi scia, poi un coperchio che non si vede ma occupa il posto (scrive solo la profondità) appena sopra la neve;
+// quando arriva il pendio, sotto il coperchio non passa, e resta quello che c'era: il fondo. Le tracce dipinte (tracce.js) stanno sotto e
+// ricompaiono da sole quando il canale vecchio finisce.
+import * as THREE from 'three'
+import { limita } from './corpo.js'
+
+const C = 18, M = C / 2, L = 4, PASSO = 0.2, DAVANTI = 5 // punti di una sezione, del coperchio, metri fra due sezioni, sezioni vive davanti ai piedi
+const ORDINE = -30 // il canale; chi scia −29, il coperchio −28
+const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+const caso = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
+/** Rumore morbido lungo il canale, −1 … 1. */
+const onda = (s, seme) => { const i = Math.floor(s), t = s - i, u = t * t * (3 - 2 * t); return (caso(i, seme) * (1 - u) + caso(i + 1, seme) * u) * 2 - 1 }
+
+/** Chi scia si disegna subito dopo il canale: così le gambe dentro il buco si vedono. Da richiamare quando arrivano pezzi nuovi. */
+export const primaDelCoperchio = (gruppo) => gruppo.traverse((o) => { if (o.isMesh && !o.material?.transparent && o.renderOrder === 0) o.renderOrder = ORDINE + 1 })
+
+export class Solchi {
+  /** quota(x, z): la neve com'è disegnata (tracce.js); margine(x, z): quanto sei dentro la pista. */
+  constructor(scena, materia, quota, margine, n = 420) {
+    Object.assign(this, { quota, margine, n, usa: n }); this.testa = 0; this.tratto = null; this.s = 0; this.vuoto = true
+    const g = this.g = new THREE.BufferGeometry(), c = this.c = new THREE.BufferGeometry()
+    const attr = (geo, nome, quanti) => { const a = new THREE.BufferAttribute(new Float32Array(quanti * 3), 3); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(nome, a); return a }
+    this.P = attr(g, 'position', n * C); this.N = attr(g, 'normal', n * C); this.D = attr(g, 'dati', n * C); this.K = attr(c, 'position', n * L)
+    for (let i = 1; i < this.N.array.length; i += 3) this.N.array[i] = 1
+    this.indici()
+    this.m = new THREE.Mesh(g, materia); this.m.receiveShadow = this.m.castShadow = true; this.m.renderOrder = ORDINE
+    const invisibile = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); invisibile.userData.insieme = [0, 0]
+    this.k = new THREE.Mesh(c, invisibile); this.k.renderOrder = ORDINE + 2
+    for (const o of [this.m, this.k]) { o.frustumCulled = false; o.visible = false; o.matrixAutoUpdate = false; o.userData.senzaPiede = true; scena.add(o) }
+    this.q = new Float32Array(C); this.h = new Float32Array(C)
+  }
+
+  /** L'anello: l'ultima sezione si lega alla prima. */
+  indici() {
+    const g = [], c = [], n = this.usa
+    for (let k = 0; k < n; k++) { const q = (k + 1) % n, i = k * L, l = q * L; c.push(i, i + 1, l, l, i + 1, l + 1, i + 2, i + 3, l + 2, l + 2, i + 3, l + 3); for (let j = 0; j < C - 1; j++) { const a = k * C + j, b = q * C + j; g.push(a, a + 1, b, b, a + 1, b + 1) } }
+    this.g.setIndex(g); this.c.setIndex(c)
+  }
+  /** Quante sezioni restano, secondo il livello di qualità. */
+  lunga(n) { n = Math.min(this.n, n | 0); if (n === this.usa) return; this.svuota(); this.usa = n; this.indici() }
+  svuota() { this.P.array.fill(0); this.K.array.fill(0); this.P.needsUpdate = this.K.needsUpdate = true; this.testa = 0; this.tratto = null; this.vuoto = true; this.m.visible = this.k.visible = false }
+  /** Gli sci si staccano dalla neve: il canale finisce lì, con la sua parete davanti. */
+  azzera() { if (this.tratto) { this.testa = (this.testa + DAVANTI + 2) % this.usa; this.tratto = null } }
+
+  /**
+   * Va avanti con chi scia. o: { x, z, dx, dz (dove si va), prof (metri), mezzo (dal centro a ogni sci), largo (mezza larghezza di uno sci),
+   * orlo (metri dell'orlo), fuori (−1 … 1: da che parte la neve va di più), rotta (0 liscia … 1 a zolle), mucchio (metri di neve spinta davanti), davanti (metri fino alla punta) }
+   */
+  segui(o) {
+    let T = this.tratto; if (o.prof < (T ? 0.006 : 0.015) && !(o.mucchio > 0.03)) return this.azzera()
+    if (T && Math.hypot(o.x - T.o.x, o.z - T.o.z) > 3) { this.azzera(); T = null }
+    if (this.vuoto) { this.vuoto = false; this.m.visible = this.k.visible = true } // i programmi sono già pronti: scena.js li prepara anche per le cose nascoste
+    const prima = this.testa
+    if (!T) { T = this.tratto = { o: { ...o }, da: this.testa }; const D = o.davanti ?? 0.9
+      this.chiusa(this.testa, o, -D - 0.12); this.testa = this.dopo(1) // si comincia con una parete: la neve era intera fino a qui
+      for (const [a, k] of [[1, 0], [0.86, 0.7], [0.5, 1]]) { this.s += PASSO; this.sezione(this.testa, { ...o, x: o.x - o.dx * a * D, z: o.z - o.dz * a * D }, k, 0); this.testa = this.dopo(1) } }
+    const u = T.o, d = Math.hypot(o.x - u.x, o.z - u.z), quante = Math.floor(d / PASSO)
+    for (let i = 1; i <= Math.min(quante, 14); i++) {
+      const f = i / Math.max(1, Math.min(quante, 14)) * (quante * PASSO / d), q = {}; for (const c in o) q[c] = u[c] + (o[c] - u[c]) * f
+      this.s += PASSO; this.sezione(this.testa, q, 1, 0); this.testa = this.dopo(1)
+    }
+    if (quante) T.o = { ...o, x: u.x + (o.x - u.x) * (quante * PASSO / d), z: u.z + (o.z - u.z) * (quante * PASSO / d) }
+    // la parte viva: dai piedi alla punta, rifatta a ogni fotogramma
+    const D = o.davanti ?? 0.9; for (let i = 0; i < DAVANTI; i++) { const a = D * [0, 0.4, 0.72, 0.9, 1][i], k = [1, 1, 0.9, 0.66, 0][i]; this.sezione(this.dopo(i), { ...o, x: o.x + o.dx * a, z: o.z + o.dz * a }, k, (o.mucchio ?? 0) * [0, 0.2, 0.7, 1, 0.8][i]) }
+    const p = D + 0.12 + 1.2 * (o.mucchio ?? 0); this.chiusa(this.dopo(DAVANTI), o, p)
+    const v = this.dopo(DAVANTI + 1), e = this.dopo(DAVANTI + 2); this.schiaccia(v, e) // il posto vuoto fra la testa e la coda
+    const primo = (prima - 1 + this.usa) % this.usa, quanti = Math.min(this.usa, (this.testa - prima + this.usa) % this.usa + DAVANTI + 4); this.normali(primo, quanti); this.manda(primo, quanti)
+  }
+  dopo(i) { return (this.testa + i) % this.usa }
+
+  /**
+   * Una sezione al posto k. forza: quanto è fonda rispetto al dovuto (0 = il ciglio della parete che chiude il canale, tutta a filo di neve); su: neve ammucchiata sopra.
+   * Da fuori verso il centro: piede dell'orlo, fianco, cresta, ciglio, parete, fondo sotto lo sci, fondo in mezzo, e la neve rimasta fra gli sci (due punti).
+   * Se fra gli sci la neve è intera i solchi sono due, ognuno col suo coperchio, e in mezzo si vede la pista com'era; se è fonda diventano uno solo.
+   */
+  sezione(k, o, forza, su) {
+    const px = -o.dz, pz = o.dx, D = o.prof * forza, R = o.rotta, w = o.largo * (0.55 + 0.45 * forza), S = o.mezzo + w, s = this.s / PASSO + (forza < 1 ? k * 0.37 : 0), H = this.h, Q = this.q, P = this.P.array, A = this.D.array, mar = this.margine(o.x, o.z)
+    const dentro = Math.max(0, o.mezzo - w), due = dentro * 1.5 > D + 0.04, filo = Math.min(0.024, 0.007 + D * 0.3), dorso = dentro - D * 0.6 - 0.012 // filo: quanto sta sopra la neve il coperchio
+    for (let lato = 0; lato < 2; lato++) {
+      const v = lato ? 1 : -1, gr = onda(s * 0.31, lato + 3), md = onda(s * 0.83, lato + 5), fi = caso(Math.floor(s), lato + 9) * 2 - 1, z = R * (0.42 * gr + 0.24 * md + 0.12 * fi)
+      const orlo = Math.max(filo + 0.004, o.orlo * (0.4 + 0.6 * forza) * (1 + 0.9 * v * o.fuori) * (1 + z)), a = D * (0.5 + 0.35 * z) + 0.008, r = 0.02 + 0.6 * Math.min(0.04, D) + Math.min(0.62, orlo * 2.1 / (1 + 0.8 * z)), jj = R * D * 0.14
+      const pos = [S + a + r * 1.5, S + a + r * 0.95, S + a + r * 0.42, S + a, S + a * (0.4 + 0.3 * R * fi), S + jj * gr, dentro, due ? dorso : dentro * 0.45, due ? dorso - 0.025 : 0]
+      const alt = [-0.05, orlo * (0.5 + 0.3 * R * fi) + su * 0.5, orlo + su, filo + 0.002 + su * 0.9, -D * (0.45 + 0.2 * R * md) + su * 0.7, -D + jj * 0.4 * (1 + fi) + su * 0.6, -D + su * 0.6, due ? filo + 0.004 : -D + Math.min(D * 0.8, dentro * 0.8) + su * 0.6, due ? -0.04 : -D + Math.min(D * 0.9, dentro * 1.1) + su * 0.6]
+      for (let j = 0; j < M; j++) { const i = lato ? C - 1 - j : j; Q[i] = v * pos[j]; H[i] = forza || j < 3 || (due && j === 8) ? alt[j] : filo + 0.006 + su }
+      const t = (k * L + (lato ? 2 : 0)) * 3, K = this.K.array, E = [[S + a, alt[3] - 0.002], [due ? dorso : 0, filo + su * 0.9]]; if (lato) E.reverse()
+      for (let e = 0; e < 2; e++) { const x = o.x + px * v * E[e][0], z = o.z + pz * v * E[e][0]; K[t + e * 3] = x; K[t + e * 3 + 1] = this.quota(x, z) + E[e][1]; K[t + e * 3 + 2] = z }
+    }
+    for (let i = 0; i < C; i++) {
+      const j = i < M ? i : C - 1 - i, q = (k * C + i) * 3, x = o.x + px * Q[i], z = o.z + pz * Q[i]
+      P[q] = x; P[q + 1] = this.quota(x, z) + H[i]; P[q + 2] = z
+      A[q] = 0.013; A[q + 1] = j < 2 ? mar : 6; A[q + 2] = j < 4 ? 0 : (due && j > 6 ? 0 : Math.min(1.5, D * 3.6) * (j === 4 ? 0.5 : 1)) // sul fondo arriva meno cielo; 6 = neve smossa, vedi aperto.js
+    }
+  }
+  /** La parete in fondo: tutta la sezione raccolta in un punto sotto la neve, `a` metri avanti. */
+  chiusa(k, o, a) { const x = o.x + o.dx * a, z = o.z + o.dz * a; this.punto(k, x, this.quota(x, z) - 0.05, z) }
+  /** Il posto vuoto fra la testa e la coda: raccolto dove comincia la coda, così non si tende nessun telo. */
+  schiaccia(k, e) { const P = this.P.array, q = (e * C + 6) * 3; this.punto(k, P[q], P[q + 1], P[q + 2]) }
+  punto(k, x, y, z) { const P = this.P.array, K = this.K.array; for (let i = 0; i < C; i++) { const q = (k * C + i) * 3; P[q] = x; P[q + 1] = y; P[q + 2] = z } for (let i = 0; i < L; i++) { const q = (k * L + i) * 3; K[q] = x; K[q + 1] = y; K[q + 2] = z } }
+
+  normali(da, quanti) {
+    const P = this.P.array, N = this.N.array, n = this.usa
+    for (let t = 0; t < quanti; t++) { const k = (da + t) % n, a = (k - 1 + n) % n, b = (k + 1) % n
+      for (let i = 0; i < C; i++) {
+        const q = (k * C + i) * 3, A = (a * C + i) * 3, B = (b * C + i) * 3, l = (k * C + Math.max(0, i - 1)) * 3, r = (k * C + Math.min(C - 1, i + 1)) * 3
+        const ux = P[r] - P[l], uy = P[r + 1] - P[l + 1], uz = P[r + 2] - P[l + 2], vx = P[B] - P[A], vy = P[B + 1] - P[A + 1], vz = P[B + 2] - P[A + 2]
+        let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const m = Math.hypot(x, y, z); if (m < 1e-7) { N[q] = 0; N[q + 1] = 1; N[q + 2] = 0; continue }
+        const f = (y < 0 ? -1 : 1) / m; N[q] = x * f; N[q + 1] = y * f; N[q + 2] = z * f
+      } }
+  }
+  manda(da, quanti) {
+    for (const [a, c] of [[this.P, C], [this.N, C], [this.D, C], [this.K, L]]) { for (const [k, m] of da + quanti > this.usa ? [[da, this.usa - da], [0, da + quanti - this.usa]] : [[da, quanti]]) a.addUpdateRange(k * c * 3, m * c * 3); a.needsUpdate = true }
+  }
+}
