@@ -123,12 +123,12 @@ function abete(k, leggero, senza = false, ricco = false) { // ricco: per quando 
       }
       if (ricco) { // stessi rami maestri dell'albero di mezzo, così uno prende il posto dell'altro senza che si noti
         if (t < 0.86) F.n += t < 0.5 ? 24 : 12 // i numeri a caso che l'albero di mezzo spende nei rametti: così i rami maestri restano quelli
-        const alla = (u) => y + (u * su - giu * u * u + punta * u * u * u) * L, P = (u) => { const rr = 0.006 + L * u; return [Math.cos(a) * rr, alla(u), Math.sin(a) * rr] }, z = i * 31 + q * 7 + k * 101, n = t > 0.8 ? 5 : t > 0.5 ? 8 : 12
+        const alla = (u) => y + (u * su - giu * u * u + punta * u * u * u) * L, P = (u) => { const rr = 0.006 + L * u; return [Math.cos(a) * rr, alla(u), Math.sin(a) * rr] }, z = i * 31 + q * 7 + k * 101, n = t > 0.8 ? 4 : t > 0.5 ? 7 : 11
         F.tondo(P(0), P(0.45), 0.0027 * (1.15 - t), 0.0018 * (1.15 - t), 5, 0.62); F.tondo(P(0.45), P(0.92), 0.0018 * (1.15 - t), 0.0006, 4, 0.7)
         for (let j = 0; j < n; j++) { // corti in fondo, lunghi a metà, corti in punta: la fronda è un rombo
           const u = 0.16 + 0.80 * (j + 0.6 * caso(z, j)) / n, l = j % 2 ? -1 : 1, lung = L * (0.20 + 0.36 * Math.sin(Math.min(1, u * 1.15) * Math.PI) ** 0.7) * (0.8 + 0.4 * caso(j, z)), Q = P(u), b = a + l * (0.95 - 0.40 * u + 0.25 * caso(z + 3, j)), cade = 0.30 + 0.45 * caso(z + 5, j)
           F.rametto(RAMO, Q[0], Q[1] - 0.004, Q[2], b, lung, lung * 0.60, cade, l * (0.1 + 0.35 * caso(z + 8, j)), (0.66 + 0.3 * t) * (0.72 + 0.28 * u))
-          for (const g of j % 3 ? [1, 2] : [1, 2, 3]) F.rametto(RAMO, Q[0], Q[1] - 0.004 + g * 0.0019, Q[2], b, lung, lung * 0.60, cade, l * (0.1 + 0.35 * caso(z + 8, j)), 1, 2.5 + g * 0.1)
+          for (const g of j % 2 ? [1.4] : [1, 2.3]) F.rametto(RAMO, Q[0], Q[1] - 0.004 + g * 0.0019, Q[2], b, lung, lung * 0.60, cade, l * (0.1 + 0.35 * caso(z + 8, j)), 1, 2.5 + g * 0.1)
         }
         { const Q = P(0.72), p = P(1); F.rametto(RAMO, Q[0], Q[1], Q[2], a, L * 0.40, L * 0.26, (Q[1] - p[1]) / (L * 0.28) * 0.5 + 0.15, 0, 0.95 + 0.1 * t) }
 continue

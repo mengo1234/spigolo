@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { VENTO, grumo, metti, solido, tinto, tubo } from './oggetti.js'
 import { bandiera, dipinto, pennellata, stampaVela } from './archi.js'
-import { formaPupazzo, formaStella } from './premi.js'
+import { formaPupazzo, formaStella, stellaVera } from './premi.js'
 import { sostanza } from './sostanze.js'
 import { recinto } from './recinti.js'
 import { scorta } from './scorta.js'
@@ -172,7 +172,7 @@ export class Sorprese {
     const F = (this.forme ??= {})
     F.fiore ??= formaStella(); F.oro ??= sostanza({ forte: 1.8 })
     F.fascio ??= fascio(); F.fusto ??= new THREE.CylinderGeometry(0.16, 0.6, 18, 10, 1, true).translate(0, 9, 0)
-    const g = new THREE.Mesh(F.fiore, F.oro); g.castShadow = true; g.userData.inAria = true
+    const g = stellaVera(new THREE.Mesh(F.fiore, F.oro)); g.castShadow = true; g.userData.inAria = true
     const tutto = new THREE.Group(), y = this.altezza(q.x, q.z), suolo = (x, z) => this.altezza(q.x + x, q.z + z) - y
     const giro = (r) => Array.from({ length: 25 }, (_, k) => [r * Math.cos(k / 24 * Math.PI * 2), r * Math.sin(k / 24 * Math.PI * 2)])
     tutto.add(g, new THREE.Mesh(F.fusto, F.fascio), dipinto([pennellata(suolo, giro(1.12), giro(1.48), '#ffb01a', 1, 0.08), pennellata(suolo, giro(1.72), giro(1.9), '#ffc838', 0.9, 0.08)]))
