@@ -14,6 +14,8 @@ const GESTI = {
   alt: (t) => ({ d: [0.2, 0.25 + 0.06 * Math.sin(t * 4), 0.95, 0.8] }), pollice: () => ({ d: [0.3, 0.35, 0.85, 0.72] }),
   pugno: (t) => ({ d: [0.25, 0.75 + 0.16 * Math.sin(t * 15), 0.6, 0.75] }), esulta: (t) => ({ s: [0.5, 0.95, 0.1 + 0.1 * Math.sin(t * 12), 1], d: [0.5, 0.95, 0.1 - 0.1 * Math.sin(t * 12), 1] }),
   sbraccia: (t) => ({ s: [0.95, 0.15 + 0.6 * Math.sin(t * 10), 0.6 * Math.cos(t * 10), 0.95], d: [0.95, 0.15 - 0.6 * Math.sin(t * 9 + 1), -0.6 * Math.cos(t * 9 + 1), 0.95] }),
+  croce: (t) => ({ s: [-0.35, 0.95, 0.25 + 0.05 * Math.sin(t * 5), 0.95], d: [-0.35, 0.95, 0.35 - 0.05 * Math.sin(t * 5), 0.95] }), // braccia incrociate in alto: fermatevi, c'è uno a terra
+  filma: () => ({ s: [0.1, 0.12, 0.95, 0.72], d: [0.1, 0.12, 0.95, 0.72] }), telefona: () => ({ d: [0.42, 0.42, 0.12, 0.5] }),
   afferra: () => ({ d: [0.25, -0.9, 0.25, 1.15], s: [0.85, 0.55, 0.1, 1] }),
 }
 const su = V(), fr = V(), sx = V(), a = V(), b = V(), sp = V(), q = new THREE.Quaternion(), g = new THREE.Quaternion()

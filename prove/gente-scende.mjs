@@ -1,0 +1,83 @@
+// La gente in pista senza grafica, sul rilievo vero: chi gioca scende per le piste e intorno si conta tutto.
+// node prove/gente-scende.mjs [minuti per tratto] → scontri fra loro, blocchi, fermate in mezzo, fila della scuola, chi compare o sparisce in vista, vuoti, muri, millesimi a passo.
+// SRC=cartella di un'altra versione (per il confronto) · LIVELLO=leggera|media|alta|ultra · SEME · DATI=1 stampa i numeri nudi
+import fs from 'node:fs'
+import zlib from 'node:zlib'
+import { registerHooks } from 'node:module'
+import { pathToFileURL } from 'node:url'
+import * as THREE from 'three'
+
+// ───────── Il minimo che serve al posto del browser: una tela finta e figure senza forma
+const tela = () => ({ width: 0, height: 0, getContext: () => new Proxy({}, { get: (o, k) => o[k] ?? (k === 'measureText' ? () => ({ width: 100 }) : () => {}), set: (o, k, v) => ((o[k] = v), true) }) })
+globalThis.document ??= { createElement: tela }
+registerHooks({ load(url, contesto, poi) { const f = poi(url, contesto); return /\/gente-pista\.js$/.test(url) ? { ...f, source: f.source.toString().replace(/\bfolla\(\)\.then/, 'globalThis.FOLLA().then') } : f } })
+const forma = (n) => { const g = new THREE.BufferGeometry(), p = new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3); g.setAttribute('position', p); g.morphAttributes.position = Array.from({ length: n }, () => p); return g }, SCIA = forma(30), FERMA = forma(14), M0 = new THREE.MeshBasicMaterial()
+const CORPO = [0, 2, 1, 8, 5, 6, 4, 0, 2, 9, 1, 6, 5, 0]
+globalThis.FOLLA = () => Promise.resolve({ muoviti: async () => {}, fermati: async () => {}, corpoPista: (i) => CORPO[i % 14], corporatura: (i, c = CORPO[i % 14]) => ({ tavola: c > 7, bimbo: c === 6 }), figura: (i, lod, c, ferma) => [ferma ? FERMA : SCIA, M0.clone()] })
+
+const SRC = process.env.SRC ? pathToFileURL(process.env.SRC + '/') : new URL('../src/', import.meta.url), usa = (n) => import(new URL(n, SRC))
+const { AltriSciatori } = await usa('gente-pista.js'), { discese, percorso } = await usa('gare-aperte.js'), Q0 = await usa('qualita.js')
+if (process.env.LIVELLO) { Q0.metti(process.env.LIVELLO); for (const f of Q0.qualita.avvisi()) f() }
+
+// ───────── Il monte
+const D = new URL('../public/racines/', import.meta.url), M = JSON.parse(fs.readFileSync(new URL('mappa.json', D))), apri = (n) => { const b = fs.readFileSync(new URL(n, D)); return b[0] === 0x1f && b[1] === 0x8b ? zlib.gunzipSync(b) : b }
+const r = apri('rilievo.dat'), d16 = new Uint16Array(r.buffer.slice(r.byteOffset, r.byteOffset + r.byteLength)), Q = new Float32Array(M.w * M.h)
+for (let j = 0; j < M.h; j++) { let s = 0; for (let i = 0; i < M.w; i++) { s = (s + d16[j * M.w + i]) & 0xffff; Q[j * M.w + i] = s / 10 } }
+const altezza = (x, z) => { const u = Math.min(M.w - 2, Math.max(0, (x - M.x0) / M.passo)), v = Math.min(M.h - 2, Math.max(0, (z - M.z0) / M.passo)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * M.w + i; return (Q[k] * (1 - a) + Q[k + 1] * a) * (1 - b) + (Q[k + M.w] * (1 - a) + Q[k + M.w + 1] * a) * b }
+const seg = M.piste.flatMap((p) => p.p.slice(1).map((b, k) => ({ a: p.p[k], b, w: p.w })))
+const vicina = (x, z) => { let m = -99; for (const { a, b, w } of seg) { if (Math.min(a[0], b[0]) - 60 > x || Math.max(a[0], b[0]) + 60 < x || Math.min(a[1], b[1]) - 60 > z || Math.max(a[1], b[1]) + 60 < z) continue; const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1, t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / L)); m = Math.max(m, w / 2 - Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)) } return { margine: m } }
+const lontano = (x, z, [a, b], R) => Math.hypot(x - a, z - b) > R, libero = (x, z) => M.impianti.every((i) => lontano(x, z, i.valle, 24) && lontano(x, z, i.monte, 24)) && M.rifugi.every((q) => lontano(x, z, q.p, 16))
+const percorsi = discese(M.piste, altezza).filter((q) => q.lunga > 150).map((q) => Object.assign(percorso(q.punti, q.w), { c: q.c, nome: q.nome }))
+const giro = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), VEDE = 260
+
+/** Si vede da dove guarda chi gioca? Dentro lo schermo largo, entro la distanza a cui la gente si disegna, e senza un dosso in mezzo. */
+export function inVista(d, x, z, largo = 0.85) {
+  const cx = d.x - Math.sin(d.rotta) * 5, cz = d.z + Math.cos(d.rotta) * 5, dx = x - cx, dz = z - cz, l = Math.hypot(dx, dz); if (l > VEDE * Q0.qualita.ora.gente - 2 || Math.abs(giro(d.rotta, Math.atan2(dx, -dz))) > largo) return false
+  const y0 = altezza(cx, cz) + 2.4, y1 = altezza(x, z) + 1.6; for (let k = 1; k < 24; k++) { const t = k / 24; if (altezza(cx + dx * t, cz + dz * t) > y0 + (y1 - y0) * t) return false } return true
+}
+
+export async function prova(minuti = 1.5, seme = 11) {
+  let s0 = seme; Math.random = () => { s0 = (s0 * 16807) % 2147483647; return s0 / 2147483647 }
+  const imp = M.impianti.map((i) => ({ ...i })), A = new AltriSciatori({ scena: new THREE.Scene(), altezza, percorsi, quanti: 14, affolla: true, impianti: imp, rifugi: M.rifugi, soste: { vicina, libero, evita: [] } }); A.corpi.Q.quanti = 0
+  for (let k = 0; k < 40 && !A.fermiPronti; k++) await new Promise((ok) => setTimeout(ok, 5))
+  const o = { minuti: 0, gente: 0, massimo: 0, scontri: 0, vicini: 0, blocchi: 0, inMezzo: 0, compare: 0, sparisce: 0, vuoto: 0, muro: 0, passaggio: 1e9, urti: 0, ms: 0, msMax: 0, fuori: 0, rotti: 0, fila: [], traccia: [], classi: 0, bande: 0, soste: 0, cadute: 0, quali: {} }, dt = 1 / 60
+  const vie = ['Saxner II', 'Kalcher Alm III', 'Enzian I', 'Blosegg', 'Rinneralm II', 'Rinneralm Profi', 'Collegamento Jaufen-Ratschings'].map((n) => A.percorsi.find((q, i) => percorsi[i].nome === n)).filter(Boolean)
+  let N = 0, T = 0, campioni = 0
+  for (const via of vie) {
+    let s = 20; const d = { v: 7.5, a: false, caduta: false }, prima = new Map(), dentro = new Map(), lento = new Map(); let visti = 0
+    for (let t = 0; t < minuti * 60; t += dt, N++) {
+      const passo = t % 40 < 30 ? 8 : 3; d.v = passo; s += passo * dt; const L = via.lunga - 30; if (s > L) break
+      const [x, z] = via.p(s), [x1, z1] = via.p(s + 6), tx = (x1 - x) / 6, tz = (z1 - z) / 6, l = Math.sin(s / 11) * 3.5; Object.assign(d, { x: x + tz * l, z: z - tx * l }); d.y = altezza(d.x, d.z); d.rotta = Math.atan2(x1 - x, -(z1 - z)) + 0.3 * Math.cos(s / 11)
+      const p0 = performance.now(), c = A.passo(dt, d), ms = performance.now() - p0; T += ms; if (t > 3) o.msMax = Math.max(o.msMax, ms); if (c) { o.urti++; (o.quali.urti ??= []).push([c.ruolo, c.stato]); A.butta(c, 1, d.x, d.z) }
+      const V = A.lista.filter((n) => n.vivo); o.gente += V.length; o.massimo = Math.max(o.massimo, V.length)
+      if (t > 1.5) for (const n of A.lista) { const q = prima.get(n); if (!q) continue // apparizioni e sparizioni
+        if (n.vivo && (!q.vivo || Math.hypot(n.x - q.x, n.z - q.z) > 3) && inVista(d, n.x, n.z)) { o.compare++; (o.quali.compare ??= []).push([n.ruolo, n.stato, Math.hypot(n.x - d.x, n.z - d.z) | 0]) } if (q.vivo && (!n.vivo || Math.hypot(n.x - q.x, n.z - q.z) > 3) && inVista(d, q.x, q.z)) { o.sparisce++; (o.quali.sparisce ??= []).push([n.ruolo, q.st, Math.hypot(q.x - d.x, q.z - d.z) | 0]) } }
+      for (const n of V) {
+        if (!Number.isFinite(n.x + n.z + n.yaw)) { o.rotti++; continue } const q = prima.get(n), dist = Math.hypot(n.x - d.x, n.z - d.z)
+        if (n.giu && !q?.giu) o.cadute++; if (n.stato === 'fermo' && q?.st !== 'fermo' && q?.vivo) { o.soste++; if (n.q.w / 2 - Math.abs(A.lat(n, n.s)) > 4.5 && !n.capo) { o.inMezzo++; (o.quali.inMezzo ??= []).push([n.ruolo, n.s | 0, n.fai]) } }
+        const f = n.stato === 'scia' && !n.giu && !n.aiuta && !n.classe && n.vc < 0.4 ? (lento.get(n) ?? 0) + dt : 0; if (f > 8 && f - dt <= 8) { o.blocchi++; (o.quali.blocchi ??= []).push([n.ruolo, n.tipo, n.s | 0, n.q.lunga | 0, dist | 0]) } lento.set(n, f)
+        if (N % 30 === 0 && n.stato === 'scia' && !n.giu && vicina(n.x, n.z).margine < -1.5) { o.fuori++; (o.quali.fuori ??= []).push([n.ruolo, n.s | 0, n.q.lunga | 0, +vicina(n.x, n.z).margine.toFixed(1)]) }
+        prima.set(n, { vivo: true, x: n.x, z: n.z, st: n.stato, giu: n.giu })
+      }
+      for (const n of A.lista) if (!n.vivo) prima.set(n, { vivo: false, x: n.x, z: n.z })
+      if (N % 6 === 0) for (let i = 0; i < V.length; i++) for (let j = i + 1; j < V.length; j++) { const a = V[i], b = V[j]; if (Math.abs(a.x - b.x) > 1 || (a.stato === 'fermo' && b.stato === 'fermo') || a.giu || b.giu) continue; const h = Math.hypot(a.x - b.x, a.z - b.z) < 0.7, key = a.i * 999 + b.i; if (h && !dentro.get(key)) { if (Math.hypot(a.x - d.x, a.z - d.z) < 90) o.vicini++; o.scontri++; (o.quali.scontri ??= []).push([a.ruolo, a.stato, b.ruolo, b.stato, Math.hypot(a.x - d.x, a.z - d.z) | 0]) } dentro.set(key, h) }
+      if (N % 30 === 0) { // fila della scuola, vuoti, muri
+        campioni++; const vicini = V.filter((n) => Math.hypot(n.x - d.x, n.z - d.z) < 130).length; if (t > 5 && vicini < 3) o.vuoto++
+        const C = new Map(); for (const n of V) if (n.capo?.vivo && n.stato === 'scia') (C.get(n.capo) ?? C.set(n.capo, []).get(n.capo)).push(n)
+        o.classi += C.size; o.bande += A.bande?.length ?? A.gruppi.length
+        for (const [m, F] of C) { F.sort((a, b) => a.dietro - b.dietro); let p = m; for (const n of F) { if (m.stato === 'scia' && m.vc > 1.5 && (m.classe?.stato ?? 'scende') === 'scende' && !(m.classe?.t < 6)) o.fila.push(Math.hypot(p.x - n.x, p.z - n.z)); p = n } }
+        for (const m of C.keys()) { if (m.orme && m.ormeDi !== m.classe) m.orme = null; m.ormeDi = m.classe; const U = (m.orme ??= []); if (!U.length || Math.hypot(U.at(-1)[0] - m.x, U.at(-1)[1] - m.z) > 0.6) U.push([m.x, m.z]); if (U.length > 80) U.shift(); if (U.length > 60) for (const n of C.get(m)) { let D = 1e9; for (let k = 1; k < U.length; k++) { const [ax, az] = U[k - 1], [bx, bz] = U[k], ux = bx - ax, uz = bz - az, L2 = ux * ux + uz * uz; if (L2 > 60 || L2 < 1e-4) continue; const w = Math.min(1, Math.max(0, ((n.x - ax) * ux + (n.z - az) * uz) / L2)); D = Math.min(D, Math.hypot(n.x - ax - ux * w, n.z - az - uz * w)) } if (D < 1e8 && (m.classe?.stato ?? 'scende') === 'scende') o.traccia.push(D) } }
+        const w = via.w / 2; for (const av of [15, 30, 45]) { const S = s + av, [px, pz] = via.p(S), [qx, qz] = via.p(S + 3), l = Math.hypot(qx - px, qz - pz) || 1, ux = (qx - px) / l, uz = (qz - pz) / l, L = [-w, w]; for (const n of V) { const dx = n.x - px, dz = n.z - pz; if (Math.abs(dx * ux + dz * uz) < 3) L.push(dx * uz - dz * ux) } L.sort((a, b) => a - b); let largo = 0; for (let k = 1; k < L.length; k++) largo = Math.max(largo, L[k] - L[k - 1]); o.passaggio = Math.min(o.passaggio, largo); if (largo < 3.2) o.muro++ }
+      }
+    }
+    o.minuti += Math.min(minuti, s / 7 / 60); void visti
+    Object.assign(d, { x: 0, z: 0 }); await new Promise((ok) => setTimeout(ok, 0))
+  }
+  const q = (L, k) => { const S = [...L].sort((a, b) => a - b); return S.length ? +S[Math.floor((S.length - 1) * k)].toFixed(2) : null }
+  o.minuti = +(N / 3600).toFixed(1); o.gente = Math.round(o.gente / N); o.ms = +(T / N).toFixed(3); o.msMax = +o.msMax.toFixed(1); o.classi = +(o.classi / campioni).toFixed(1); o.bande = +(o.bande / campioni).toFixed(1); o.vuoto = Math.round(100 * o.vuoto / campioni); o.passaggio = +o.passaggio.toFixed(1)
+  o.fila = { min: q(o.fila, 0), mezzo: q(o.fila, 0.5), max95: q(o.fila, 0.95), max: q(o.fila, 1) }; o.traccia = { mezzo: q(o.traccia, 0.5), max95: q(o.traccia, 0.95) }
+  return o
+}
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const o = await prova(+(process.argv[2] ?? 1.5), +(process.env.SEME ?? 11)); const { quali, ...n } = o; console.log(JSON.stringify(n, null, 1)); if (process.env.DATI) for (const k in quali) console.log(k, JSON.stringify(quali[k].slice(0, 30)))
+}

@@ -1,0 +1,139 @@
+// Tutto quello che dice la gente in pista. Solo dati. Ogni frase sta sotto il motivo che la fa nascere, e il motivo è sempre qualcosa che chi gioca ha appena visto.
+// Chi parla: maestro · padre (chi accompagna i figli) · principiante · sbruffone · anziano (del posto) · turista (tedesco) · bimbo · gente (tutti gli altri).
+// Persone vere: frasi brevi, italiano parlato, pochi punti esclamativi. Chi parla non dice mai di sé (o di te) se è uomo o donna: la stessa frase va bene a tutti.
+// Quando un motivo ha i gradi (1, 2, 3) conta quante volte quella persona ha già avuto a che fare con te. I bambini non dicono parolacce, e nessuno le dice a loro.
+
+export const FRASI = {
+  // ───── Gli sei passato addosso, o quasi
+  sfiorato: {
+    1: {
+      gente: ['Ehi, piano.', 'Passa più largo.', 'C’è tutta la pista, eh.', 'Mi hai fatto prendere un colpo.'],
+      principiante: ['Così mi fai cadere.', 'Piano, sto imparando.', 'Oddio. Piano.'],
+      padre: ['Ci sono i bambini. Piano.', 'Occhio ai piccoli, per favore.'],
+      sbruffone: ['Se vuoi passare, passa. Ma non così.', 'Un metro in più, magari.'],
+      anziano: ['La precedenza è di chi sta sotto.', 'Chi arriva da dietro sta attento.'],
+      turista: ['Langsam, bitte.', 'Vorsicht!'],
+      maestro: ['Ho una classe. Passa largo.', 'Qui sotto ci sono allievi. Rallenta.'],
+      bimbo: ['Ehi.'],
+    },
+    2: {
+      gente: ['Ancora tu. Stammi lontano.', 'È già la seconda volta.', 'Ma lo fai apposta?'],
+      principiante: ['Di nuovo? Ti prego, passa di là.', 'Ancora? Ma non mi vedi?'],
+      padre: ['Te l’ho già detto. Ci sono i bambini.', 'Un’altra volta così e mi arrabbio.'],
+      sbruffone: ['Hai un problema con me?', 'Ancora? Guarda che poi ti vengo dietro.'],
+      anziano: ['Due volte. Ai miei tempi ti toglievano lo skipass.', 'Allora non hai capito la regola.'],
+      turista: ['Schon wieder du? Pass doch auf.', 'Schon wieder. Das gibt’s doch nicht.'],
+      maestro: ['Due volte. Lo skipass te lo faccio ritirare.', 'Ti ho già visto prima. Rallenta.'],
+      bimbo: ['Ehi.'],
+    },
+    3: {
+      gente: ['Basta, chiamo i carabinieri.', 'Adesso telefono, così la smetti.'],
+      principiante: ['Non ce la faccio più. Chiamo qualcuno.'],
+      padre: ['Basta. Con i bambini no. Chiamo i carabinieri.'],
+      sbruffone: ['Hai rotto le palle. Chiamo i carabinieri.'],
+      anziano: ['E tre. Adesso ti faccio prendere io.'],
+      turista: ['Jetzt reicht’s. Ich rufe die Polizei.'],
+      maestro: ['Tre volte in mezzo agli allievi. Chiamo la pattuglia.'],
+      bimbo: ['Ehi.'],
+    },
+  },
+  // ───── L’hai fatto cadere: si rialza e ti guarda
+  urtato: {
+    1: {
+      gente: ['Ma mi hai visto o no?', 'Ero davanti io. Dovevi frenare tu.', 'Potevi farmi male sul serio.', 'Che cavolo fai?'],
+      principiante: ['Ero quasi in fondo. Senza cadere.', 'Mi fa male il polso. Grazie tante.'],
+      padre: ['E se prendevi mio figlio?', 'Guarda dove vai. Sono qui coi bambini.'],
+      sbruffone: ['Complimenti. Impara a frenare.', 'Se non sai fermarti, resta sulla blu.'],
+      anziano: ['Chi sta sotto ha la precedenza. Sempre.', 'Con la mia età, una botta così non passa in due giorni.'],
+      turista: ['Hast du keine Augen im Kopf?', 'Spinnst du? Ich war vor dir.'],
+      maestro: ['Davanti a una classe. Vergognati.'],
+      bimbo: ['Mi hai fatto cadere.'],
+    },
+    2: {
+      gente: ['Di nuovo. Ma ce l’hai con me?', 'Due volte nello stesso giorno. Ma sei fuori?', 'Ancora tu. Adesso mi incazzo.'],
+      principiante: ['Ancora tu? Lasciami in pace.'],
+      padre: ['Ancora tu. Stai lontano da noi.'],
+      sbruffone: ['Un’altra volta e ti butto giù io.'],
+      anziano: ['Ancora tu. Mi ricordo la giacca, sai.'],
+      turista: ['Schon wieder du! Das war Absicht.'],
+      maestro: ['Sei un pericolo. Ti segnalo alla biglietteria.'],
+      bimbo: ['Mi hai fatto cadere.'],
+    },
+    3: {
+      gente: ['Basta. Chiamo i carabinieri.', 'Adesso la denuncia te la fai tutta.'],
+      principiante: ['Io chiamo i carabinieri.'],
+      padre: ['Adesso basta. Chiamo i carabinieri.'],
+      sbruffone: ['No, stavolta la paghi. Carabinieri.'],
+      anziano: ['Tre volte. Ora ci pensa il maresciallo.'],
+      turista: ['Jetzt reicht’s. Polizei.'],
+      maestro: ['Pattuglia sulla pista, subito.'],
+      bimbo: ['Mi hai fatto cadere.'],
+    },
+  },
+  // ───── Sei tu a terra e qualcuno si è fermato
+  tuATerra: { gente: ['Tutto a posto?', 'Riesci ad alzarti?', 'Fai con calma. Guardo io dietro.', 'Ti fa male qualcosa?'], anziano: ['Non alzarti di colpo. Prima muovi le gambe.', 'Piano. Senti se il ginocchio tiene.'], sbruffone: ['Bella botta. Ti alzi?'], turista: ['Alles gut? Tutto bene?'], maestro: ['Sci di traverso, poi ti tiri su.'], padre: ['Tutto bene? Serve una mano?'], principiante: ['Oddio. Tutto bene?'] },
+  tuInPiedi: { gente: ['Bene. Riparti piano.', 'Meno male. Buona discesa.', 'Prendi fiato, prima.'], anziano: ['Ecco. Adesso due curve larghe, senza fretta.'], sbruffone: ['Dai, la prossima va meglio.'], turista: ['Super. Schönen Tag noch.'] },
+  /** Lo rivedi dopo: con lui ti eri comportato bene, o male. */
+  riconosce: { gente: ['Ah, sei tu. Scendi più piano, oggi?', 'La giacca me la ricordo. Occhio.'], sbruffone: ['Guarda chi c’è. Hai imparato a frenare?'], anziano: ['Ti tengo d’occhio, eh.'], padre: ['State vicini a me. Arriva quello di prima.'], turista: ['Ah. Du schon wieder.'], maestro: ['Fate passare. Quello va forte.'] },
+  // ───── Cade un altro
+  altroATerra: { gente: ['Tutto bene?', 'Ti fa male qualcosa?', 'Serve una mano?'], turista: ['Alles gut?'], anziano: ['Resta giù un attimo. Come va?'] },
+  altroRisponde: { gente: ['Sì, sì. Dammi un minuto.', 'Tutto intero, grazie.', 'Ho solo preso una punta.', 'Sì. Più che altro la figuraccia.'], turista: ['Ja, ja. Alles gut.'], bimbo: ['Sì. Ho la neve nei guanti.'], principiante: ['Credo di sì. Come mi rialzo?'] },
+  /** Cade per conto suo, davanti a te. */
+  caduto: { gente: ['Tutto a posto. Ho preso una punta.', 'Lì sotto è ghiaccio.', 'Niente di rotto.'], principiante: ['Non girava più.', 'Mi si sono incrociati gli sci.', 'Basta, la prossima la faccio a piedi.'], sbruffone: ['Troppo peso indietro.', 'Ecco. Davanti a tutti.'], turista: ['Nix passiert.'], anziano: ['Con le lamine nuove non mi trovo.'], bimbo: ['Mi si è girato lo sci.', 'Ho la neve nel collo.'] },
+  // ───── Si passa, si supera
+  passoDestra: { gente: ['A destra.', 'Passo a destra.'] }, passoSinistra: { gente: ['A sinistra.', 'Passo a sinistra.'] },
+  /** Chi ama le gare: l’hai superato, e poi ti ha ripreso. */
+  superato: { sbruffone: ['Ah, è così? Ci vediamo in fondo.', 'Però. Vediamo se tieni.'] }, ripassa: { sbruffone: ['Ti aspetto in fondo.', 'Bella tirata.'] },
+  /** Ti fermi vicino a chi è fermo: perché sta lì. */
+  seduto: { gente: ['Aspetto gli altri.', 'Due minuti. Ho le caviglie a pezzi.', 'Mi alzo quando non passa nessuno.'], principiante: ['Aspetto che mi tornino le gambe.', 'Vista da qui è più ripida.'] },
+  riposa: { gente: ['Prendo fiato e riparto.', 'Mi bruciano le cosce.', 'Ieri ho sciato troppo. Oggi si paga.'], anziano: ['Una volta la facevo senza fermarmi.'], principiante: ['È lunga, questa pista.'], turista: ['Kurze Pause. Le gambe.'] },
+  allaccia: { gente: ['Lo scarpone destro mi stringe.', 'Mi si è aperto un gancio.', 'Noleggiati stamattina. Un numero in meno.'] },
+  guarda: { gente: ['Aspetto un amico. È rimasto su.', 'Guardo da che parte c’è meno gente.', 'Vai pure, io aspetto qui.'], anziano: ['Con questa luce si vede fino al Giovo.'] },
+  // ───── In compagnia
+  eccoti: { gente: ['Eccoti. Tutto bene?', 'Ti stavamo aspettando.', 'Sei indietro di tre curve.'], padre: ['Eccoti. Stai più vicino, dai.'] },
+  scusaRitardo: { gente: ['Sì. Sopra è ghiacciato, andavo piano.', 'Mi si era slacciato lo scarpone.', 'Voi correte, io guardo il panorama.'], bimbo: ['Ho fatto due cadute.', 'Andavi troppo forte.'] },
+  arrivi: { gente: ['Ci sei?', 'Tutto bene lì dietro?'], padre: ['State vicini.', 'Ci siete tutti?'] },
+  partiamo: { gente: ['Andiamo?', 'Io vado. Ci vediamo sotto.', 'Pronti? Si scende.'], padre: ['Andiamo. Dietro di me, uno alla volta.', 'Pronti? Piano, eh.'] },
+  filmo: { gente: ['Vai, ti riprendo da qui.', 'Passa vicino, che ti filmo.'] },
+  // ───── La scuola di sci
+  scuolaPiano: { maestro: ['Piano! Ci sono i bambini!', 'Rallenta, c’è una classe!'] },
+  lezioneBimbi: { maestro: ['Punte vicine, code larghe.', 'Guardate me, non gli sci.', 'Mani avanti, come sul manubrio.', 'Piano in curva. Così.'] },
+  lezioneGrandi: { maestro: ['Peso sullo sci esterno.', 'Busto verso valle, girano le gambe.', 'Guardate due curve più avanti.', 'Prima il bastone, poi la curva.'] },
+  spiegaBimbi: { maestro: ['Per frenare spingete i talloni in fuori. Tutti insieme.', 'Adesso facciamo quattro curve. Restate in fila.', 'Se avete paura, puntate verso il bordo e vi fermate.'] },
+  spiegaGrandi: { maestro: ['State tutti indietro. Cercate la lingua dello scarpone.', 'La curva si chiude. Se la lasciate aperta, prendete velocità.', 'Qui sotto spiana. Provate a lasciar correre.'] },
+  aspettaBimbi: { maestro: ['Fermi, ne manca uno. Aspettiamo.', 'Con calma, ti aspettiamo qui.'] }, aspettaGrandi: { maestro: ['Fermi un attimo. Ne manca uno.', 'Con calma. Siamo qui sotto.'] },
+  corregge: { maestro: ['Avevi il peso indietro. Schiena avanti e tiene.', 'Hai guardato le punte. Guarda dove vuoi andare.', 'Hai messo il peso dentro. Riprova sull’altro sci.'] },
+  allievoCade: { bimbo: ['Maestro, aspetta!', 'Mi si sono incrociati gli sci.'], gente: ['Scusate, arrivo.', 'Ho perso l’esterno.'] },
+  allievoRisponde: { bimbo: ['Va bene.', 'Così?', 'Ho le gambe stanche.'], gente: ['Ok, riprovo.', 'Adesso ho capito.', 'E se prendo velocità?'] },
+  // ───── La valanga: chi la vede avverte, una volta. Gli altri scappano e basta
+  valanga: { gente: ['Valanga! Giù!', 'Via, viene giù tutto!'], maestro: ['Tutti al bordo! Subito!'], turista: ['Lawine! Weg hier!'], bimbo: ['Maestro!'] },
+}
+
+/**
+ * Domande e risposte fra due che si conoscono: si capiscono anche passando. [quando, domanda, risposta, chiusa facoltativa].
+ * c = { ora, meteo, rifugio (ce n’è uno vicino), impianto, coda, nera, forte (sei appena passato a tutta), botta (ti hanno visto cadere), spari, crocchio (quanti sono) }
+ */
+const mattina = (c) => c.ora < 11.5, pranzo = (c) => c.ora >= 11 && c.ora < 14, tardi = (c) => c.ora >= 14.5 && c.ora < 18.5, sempre = () => true, buio = (c) => c.ora >= 17 || c.ora < 7.5, nevica = (c) => c.meteo === 'nevicata' || c.meteo === 'bufera', sole = (c) => c.meteo === 'sereno' && c.ora > 8 && c.ora < 16
+/** Queste vengono prima di tutte: parlano di quello che è appena successo. */
+export const NOTIZIE = [
+  [(c) => c.spari, 'Erano spari?', 'Sì. Io scendo e basta.'], [(c) => c.spari, 'Hai sentito anche tu?', 'Sì. Via di qui, dai.'],
+  [(c) => c.forte, 'Hai visto a quanto andava?', 'Prima o poi prende qualcuno.'], [(c) => c.forte, 'Ma chi è quello?', 'Non lo so. Sta’ sul bordo.'],
+  [(c) => c.botta, 'Hai visto che botta?', 'Sì. Però si muove.'], [(c) => c.botta, 'Andiamo a vedere?', 'Aspetta. Si sta rialzando.'],
+]
+export const SCAMBI = {
+  amici: [
+    [mattina, 'Com’è sotto?', 'Duro. Però tiene.'], [mattina, 'A che ora siete arrivati?', 'Alle nove. C’eravamo solo noi.'], [pranzo, 'Quando si mangia?', 'Dopo questa. Al rifugio c’è già gente.'], [pranzo, 'Ultima e poi pausa?', 'Ultima. Ho una fame.'],
+    [tardi, 'Ne facciamo un’altra?', 'Una. Poi ho le gambe finite.'], [tardi, 'A che ora chiudono?', 'Alle quattro e mezza. Ce la facciamo.'], [tardi, 'Sotto com’è?', 'Molle. Tieni gli sci vicini.'], [nevica, 'Si vede poco.', 'Stai vicino ai pali.'], [nevica, 'Quanta ne mette?', 'Dicono venti centimetri. Domani si scia bene.'],
+    [buio, 'Hai la frontale?', 'Nello zaino. Aspetta che la prendo.'], [(c) => c.nera, 'È la nera, questa?', 'Sì. Prima il ripido, poi si allarga.'], [(c) => c.nera, 'L’hai già fatta?', 'No. Però a piedi è peggio.'], [(c) => c.rifugio, 'Ci fermiamo qui?', 'Sì, se c’è posto fuori.'], [(c) => c.rifugio, 'Chi paga?', 'Io ho pagato ieri.', 'Era lunedì.'], [(c) => c.coda, 'C’è coda?', 'Due minuti. Scorre.'], [(c) => c.impianto && !c.coda, 'C’è coda?', 'No, si sale subito.'],
+    [sempre, 'Da che parte passi?', 'A sinistra. C’è meno gente.'], [sempre, 'Ti fa ancora male il ginocchio?', 'Un po’. In piano non lo sento.'], [sempre, 'Sono nuovi, gli sci?', 'Noleggiati. Quasi quasi li compro.'], [sempre, 'Hai sentito gli altri?', 'Sono già giù. Ci aspettano in fondo.'], [sempre, 'Prima vai tu?', 'Vado io, ma non ridere.'], [sole, 'Hai messo la crema?', 'Stamattina.', 'Rimettila. Hai il naso rosso.'],
+  ],
+  coppia: [
+    [mattina, 'Hai dormito?', 'Poco. Il letto dell’albergo è di marmo.'], [pranzo, 'Hai fame?', 'Sì. Ma prima arriviamo in fondo.'], [tardi, 'A che ora è il pullman?', 'Alle cinque. C’è tempo.'], [nevica, 'Hai freddo?', 'Le mani. Dammi un attimo i tuoi guanti.'], [(c) => c.rifugio, 'Una cioccolata?', 'Una in due. Io poi scio male.'], [(c) => c.nera, 'Dovevamo girare prima.', 'Lo so. Scendiamo piano, di traverso.'],
+    [sempre, 'Vado troppo forte?', 'Un po’. Aspettami alla prossima.'], [sempre, 'Ti fanno male i piedi?', 'Il destro. Lo scarpone è nuovo.'], [sempre, 'Facciamo la rossa, dopo?', 'Domani. Oggi mi piace questa.'], [sempre, 'Hai chiuso la macchina?', 'Sì. Me l’hai chiesto stamattina.'], [sole, 'Ti faccio una foto?', 'Aspetta. Mi tolgo il casco.', 'No, resta così.'],
+  ],
+  famiglia: [ // chiede il grande, risponde il piccolo; poi chiude il grande
+    [nevica, 'Avete freddo?', 'Io le mani.', 'Muovi le dita. Poi ci scaldiamo dentro.'], [pranzo, 'Avete fame?', 'Sì!', 'Allora fino al rifugio, e si mangia.'], [tardi, 'Siete stanchi?', 'Un po’.', 'Questa e basta. Bravi.'], [(c) => c.rifugio, 'Chi ha sete?', 'Io.', 'Ci fermiamo. Prima gli sci in ordine.'],
+    [sempre, 'Come si frena?', 'A spazzaneve.', 'Giusto. Talloni in fuori.'], [sempre, 'State dietro di me, va bene?', 'Sì. Però non correre.'], [sempre, 'Chi sta sotto passa per primo. Perché?', 'Perché non ci vede.', 'Esatto.'], [sempre, 'Tutto bene lì dietro?', 'Ho preso un sasso.', 'Fa’ vedere lo sci.'],
+  ],
+  tedeschi: [ [pranzo, 'Hast du Hunger?', 'Ja. Eine noch, dann essen wir.'], [tardi, 'Noch eine Abfahrt?', 'Die letzte. Meine Beine sind müde.'], [nevica, 'Siehst du was?', 'Kaum. Bleib bei den Stangen.'], [sempre, 'Links oder rechts?', 'Links. Da ist weniger los.'], [sempre, 'Alles gut bei dir?', 'Ja. Kurze Pause, dann weiter.'], [mattina, 'Wie ist der Schnee?', 'Hart. Aber griffig.'] ],
+}

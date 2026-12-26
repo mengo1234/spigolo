@@ -5,8 +5,9 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { materiaGente } from './attrezzi-gente.js'
 import { folla, materialeGente } from './folla.js'
-import { seggiola, cabina, morsa, morsaFissa, targaCabina, genteSeduta, genteCabina, sciCabina, vetroCabina, materialiVeicoli, colorati, perGrandezza, sfoltisci, sgrossata, fine, gomiti, asta, griglia, smussata, tornito, PERNO, ALZATA, antaAperta, barraMossa } from './veicoli.js'
+import { seggiola, cabina, morsa, morsaFissa, targaCabina, sciCabina, vetroCabina, materialiVeicoli, colorati, perGrandezza, sfoltisci, sgrossata, fine, gomiti, asta, griglia, smussata, tornito, PERNO, ALZATA, antaAperta, barraMossa } from './veicoli.js'
 import { Figuranti } from './figuranti.js'
+import { equipaggio, inCabina, numero, seduti } from './chi-sale.js' // chi c'è su ogni veicolo
 import { MISURE } from './misure.js'
 import { RF, MEZZA_TRECCIA, materialeFune, corde, cavoAlto, teso, Treccia } from './funi.js'
 import { pancia as panciaVera } from './linea.js'
@@ -203,7 +204,7 @@ export class Impianti {
     imp.teste = [ist(pieghevole(G.testa), imp.mTesta, vicini, true), ist(pieghevole(G.testaGiu), imp.mTesta, vicini, true)]; imp.lontani = ist(G.lontano, m.lontano, n)
 
     // i veicoli: interi da vicino, sagome leggere più in là
-    const v = m.veicoli, nv = 24, lontani = 90, F = imp.tipo === 'cabinovia' ? this.forme('cabina', () => sgrossata(cabina)) : this.forme('s' + imp.posti + imp.nome, () => sgrossata(() => seggiola(imp.posti, imp.nome))), avvisa = (e) => console.warn('[folla]', e)
+    const v = m.veicoli, nv = 24, lontani = 90, F = imp.tipo === 'cabinovia' ? this.forme('cabina', () => sgrossata(cabina)) : this.forme('s' + imp.posti + imp.nome, () => sgrossata(() => seggiola(imp.posti, imp.nome))), avvisa = (e) => console.warn('[folla]', e), per = (squadra, o) => { o.userData.squadra = squadra; return o }
     imp.numeri = this.numeri(imp, F, gruppo, nv); imp.valle0 = imp.punto(0); imp.monte0 = imp.punto(imp.L); folla().then((f) => { imp.vivi = new Figuranti(imp, gruppo, f, v.ferro) }).catch(avvisa)
     imp.gente = []; imp.cupole = []; imp.morse = ist(this.apribile(this.forme(imp.posti <= 2 ? 'morsaFissa' : 'morsa', () => ({ g: sgrossata(imp.posti <= 2 ? morsaFissa : morsa) })).g, nv), v.morsa, nv)
     if (imp.tipo === 'cabinovia') {
@@ -212,11 +213,11 @@ export class Impianti {
       Object.assign(imp.veicoli[3].userData, { fino: 4.5, taglio: 0.1 }) // l'interno, da fuori, si vede solo attraverso il vetro
       imp.ante = [ist(F.ante[0], v.scocca, nv), ist(F.ante[1], v.scocca, nv), ist(F.vetriAnte[0], m.cabinaMia, nv), ist(F.vetriAnte[1], m.cabinaMia, nv)]; imp.leggeri = [ist(F.lontano, v.scocca, lontani), null]
       imp.vetroMio = ist(F.vetro, m.cabinaMia, 1) // il vetro della tua cabina è più chiaro: ti si deve vedere
-      imp.gente.push(ist(this.forme('sci-cabina', () => ({ g: sciCabina() })).g, materiaGente(), nv)); folla().then((f) => imp.gente.push(ist(this.forme('gc', () => ({ g: genteCabina(f) })).g, materialeGente, nv))).catch(avvisa)
+      imp.gente.push(ist(this.forme('sci-cabina', () => ({ g: sciCabina() })).g, materiaGente(), nv)); folla().then((f) => { for (const q of [2, 4]) imp.gente.push(per(q, ist(this.forme('gc' + q, () => ({ g: inCabina(f, q) })).g, materialeGente, nv))) }).catch(avvisa)
     } else {
       imp.veicoli = [ist(F.telaio, v.ferro, nv, true), ist(F.sedili, v.sedile, nv, true)]; imp.barra = ist(F.barra, v.ferro, nv); imp.leggeri = [ist(F.lontanoSu, v.lontano, lontani), ist(F.lontanoGiu, v.lontano, lontani)]
       if (F.vetro) imp.cupole = [ist(F.vetro, v.cupola(F.stile), nv), ist(F.bordo, v.scocca, nv)]
-      folla().then((f) => imp.gente.push(ist(this.forme('g' + imp.posti, () => ({ g: genteSeduta(f, imp.posti) })).g, materialeGente, nv, true))).catch(avvisa)
+      folla().then((f) => { for (const q of [1, 2, 3, 4]) imp.gente.push(per(q, ist(this.forme('g' + imp.posti + q, () => ({ g: seduti(f, imp.posti, q) })).g, materialeGente, nv, true))) }).catch(avvisa)
     }
     for (const o of [...imp.veicoli, ...(imp.ante ?? []), ...imp.cupole, ...imp.leggeri, ...imp.gente, imp.barra, imp.morse, imp.numeri, imp.vetroMio]) if (o) o.userData.inAria = true // appesi alla fune: la prova degli appoggi li lascia stare
   }
@@ -264,7 +265,7 @@ export class Impianti {
     imp.teste.forEach((o, k) => { o.count = h[k]; o.visible = h[k] > 0; o.instanceMatrix.needsUpdate = o.geometry.attributes.stato.needsUpdate = true })
     imp.lontani.count = f; imp.lontani.visible = f > 0; imp.lontani.instanceMatrix.needsUpdate = true
 
-    let n = 0, g = 0; const l = [0, 0]
+    let n = 0; const l = [0, 0]; for (const o of imp.gente) o.userData.qui = 0
     const intero = (pieno, alzata, numero, s, vetro = true, barra) => {
       const ferma = 1 - smooth(5, 8.5, Math.min(s, imp.L - s)) // nelle stazioni la porta è aperta e la barra è su
       if (imp.ante) for (let k = 0; k < 4; k++) imp.ante[k].setMatrixAt(n, C.multiplyMatrices(M, antaAperta(A, k & 1, ferma)))
@@ -272,7 +273,7 @@ export class Impianti {
       imp.numeri.setMatrixAt(n, M); imp.numeri.geometry.attributes.cella.setX(n, numero % 100)
       for (const o of imp.veicoli) if (vetro || !imp.vetroMio || o !== imp.veicoli[2]) o.setMatrixAt(n, M)
       imp.morse.setMatrixAt(n, MM); imp.morse.geometry.attributes.apre.setX(n, K.fissa ? 0 : 1 - smooth(8.1, 8.9, Math.min(s, imp.L - s))); if (imp.cupole.length) { cupolaMondo(C, M, A, alzata); for (const o of imp.cupole) o.setMatrixAt(n, C) }
-      n++; if (pieno) { for (const o of imp.gente) o.setMatrixAt(g, M); g++ }
+      n++; if (pieno) for (const o of imp.gente) if ((o.userData.squadra ?? pieno) === pieno) o.setMatrixAt(o.userData.qui++, M)
     }
     if (vicino) for (let i = 0; i < K.n; i++) {
       const [d, acc, da, prima] = K.dove(imp.tempo + i * K.ogni); let s, lat, gira = 0
@@ -281,7 +282,7 @@ export class Impianti {
       const q = Math.min(imp.L - 3.4, Math.max(3.4, s)), yaw = imp.giro(q), [px, pz] = imp.punto(s), sale = d < K.lungo
       V.set(px + Math.cos(yaw) * DIST * lat, imp.quota(q), pz - Math.sin(yaw) * DIST * lat)
       const libero = smooth(6, 20, Math.min(s, imp.L - s)), dist = Math.hypot(V.x - x, V.z - z); if (!this.davanti(V.x, V.y, V.z, dist)) continue
-      const pieno = imp.tipo === 'cabinovia' ? (sale || gira === PI ? s > -0.2 && s < imp.L - 1.2 && (sale ? i % 4 !== 1 : i % 5 === 2) : false) : sale && s > 0.5 && s < imp.L - 0.5 && i % 3 !== 0
+      const squadra = equipaggio(imp, numero(K, i, imp.tempo)), pieno = imp.tipo === 'cabinovia' ? (sale || gira === PI ? s > -0.2 && s < imp.L - 1.2 ? (sale ? squadra : i % 9 === 2 ? 2 : 0) : 0) : sale && s > 0.5 && s < imp.L - 0.5 ? squadra : 0
       if (dist < soglia && n < quanti) {
         veicolo = Math.min(veicolo, Math.hypot(dist, V.y - y) - 2.5)
         // il pendolo: quando la spinta cambia il veicolo la insegue e ci ballonzola sopra; ogni rulliera gli dà un colpetto; il vento lo culla
@@ -306,7 +307,7 @@ export class Impianti {
     for (const o of [...imp.veicoli, ...imp.cupole, imp.morse, imp.numeri, ...(imp.ante ?? []), ...(imp.barra ? [imp.barra] : [])]) { o.count = imp.vetroMio && o === imp.veicoli[2] ? n - tua : n; o.visible = o.count > 0; o.instanceMatrix.needsUpdate = true }
     if (imp.vetroMio) { imp.vetroMio.count = tua; imp.vetroMio.visible = tua > 0; imp.vetroMio.instanceMatrix.needsUpdate = true }
     imp.leggeri.forEach((o, k) => { if (o) { o.count = l[k]; o.visible = l[k] > 0; o.instanceMatrix.needsUpdate = true } })
-    for (const o of imp.gente) { o.count = g; o.visible = g > 0; o.instanceMatrix.needsUpdate = true }
+    for (const o of imp.gente) { const g = o.count = o.userData.qui; o.visible = g > 0; o.instanceMatrix.needsUpdate = true }
   }
 
   /** Quanta fune è passata: da qui il giro dei trefoli, delle ruote e delle pulegge. Dove l'occhio è a pochi metri si posa la treccia coi trefoli in rilievo. */

@@ -1,0 +1,108 @@
+// Quanta gente c'è, e dove. Le piste sono piene come quelle vere: di più vicino a rifugi e impianti e sulle blu, poca sulle nere; a ondate quando arriva
+// una cabina. Chi compare lo fa dove non si guarda (dietro un dosso, alle spalle, oltre la distanza a cui la gente si disegna) e chi sparisce pure.
+import { qualita, perLivello } from './qualita.js'
+
+/**
+ * Quanta gente e quanto pensa, per livello di grafica. Stesso aspetto ovunque, solo più o meno fitto.
+ *   soli: chi scia per conto suo · compagnia: chi sta nei gruppi · gruppi: quanti gruppi insieme · classi, allievi: la scuola di sci
+ *   vicino, medio: entro questi metri si pensa a ogni quadro, o 15 volte al secondo; più in là 5
+ */
+export const AFFOLLA = { soli: 20, compagnia: 18, gruppi: 5, classi: 2, allievi: 5, vicino: 55, medio: 120 }
+perLivello(AFFOLLA, {
+  leggera: { soli: 15, compagnia: 12, gruppi: 4, classi: 1, allievi: 4, vicino: 35, medio: 80 },
+  media: { soli: 20, compagnia: 18, gruppi: 5, classi: 2, allievi: 5, vicino: 55, medio: 120 },
+  alta: { soli: 26, compagnia: 24, gruppi: 7, classi: 2, allievi: 6, vicino: 60, medio: 140 },
+  ultra: { soli: 38, compagnia: 34, gruppi: 10, classi: 3, allievi: 6, vicino: 90, medio: 200 },
+})
+export const VEDE = 260, SVANISCE = 14 // fin dove si disegna la gente (per qualita.ora.gente), e in quanti metri cresce da niente
+const PESO = { blu: 1.5, rossa: 1, nera: 0.3 }, PASSO = 2, giro = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), limita = (x, a, b) => Math.min(b, Math.max(a, x))
+
+/** Una pista per la gente: un punto ogni due metri, con gli spigoli della mappa arrotondati e la direzione già pronta. */
+export function via(q, altezza) {
+  const n = Math.max(3, Math.round(q.lunga / PASSO) + 1), h = q.lunga / (n - 1); let X = new Float64Array(n), Z = new Float64Array(n)
+  for (let i = 0; i < n; i++) [X[i], Z[i]] = q.p(i * h)
+  for (let k = 0; k < 10; k++) { const A = X.slice(), B = Z.slice(); for (let i = 1; i < n - 1; i++) { A[i] = (X[i - 1] + 2 * X[i] + X[i + 1]) / 4; B[i] = (Z[i - 1] + 2 * Z[i] + Z[i + 1]) / 4 } X = A; Z = B }
+  const TX = new Float32Array(n), TZ = new Float32Array(n), G = new Float32Array(n)
+  for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), dx = X[b] - X[a], dz = Z[b] - Z[a], l = Math.hypot(dx, dz) || 1; TX[i] = dx / l; TZ[i] = dz / l }
+  for (let i = 0; i < n; i++) { const a = Math.max(0, i - 3), b = Math.min(n - 1, i + 3); G[i] = (altezza(X[a], Z[a]) - altezza(X[b], Z[b])) / ((b - a) * h || 1) }
+  const V = { lunga: q.lunga, w: q.w, c: q.c, nome: q.nome, X, Z, TX, TZ, G, h, n, seguiti: [], rifugi: [], fine: [],
+    p(s) { const u = limita(s / h, 0, n - 1.0001), i = u | 0, f = u - i; return [X[i] + (X[i + 1] - X[i]) * f, Z[i] + (Z[i + 1] - Z[i]) * f] },
+    /** [x, z, tx, tz] a s metri dall'inizio. */
+    qui(s, o) { const u = limita(s / h, 0, n - 1.0001), i = u | 0, f = u - i; o[0] = X[i] + (X[i + 1] - X[i]) * f; o[1] = Z[i] + (Z[i + 1] - Z[i]) * f; const a = TX[i] + (TX[i + 1] - TX[i]) * f, b = TZ[i] + (TZ[i + 1] - TZ[i]) * f, l = Math.hypot(a, b) || 1; o[2] = a / l; o[3] = b / l; return o },
+    pend(s) { return G[limita(Math.round(s / h), 0, n - 1)] },
+    /** Il punto della pista più vicino a (x, z): { s, lat, r }. */
+    trova(x, z, da = 0, a = 1e9) { let m = 1e18, k = 0; for (let i = Math.max(0, da / h | 0), F = Math.min(n - 1, Math.ceil(a / h)); i <= F; i++) { const q = (X[i] - x) ** 2 + (Z[i] - z) ** 2; if (q < m) { m = q; k = i } } const dx = x - X[k], dz = z - Z[k]; return { s: limita(k * h + dx * TX[k] + dz * TZ[k], 0, q.lunga), lat: dx * TZ[k] - dz * TX[k], r: Math.sqrt(m) } } }
+  return V
+}
+
+export class Affollamento {
+  /** impianti e rifugi della mappa: servono a capire dove si trova la gente. Possono non esserci (la gara, le prove). */
+  constructor(G, { impianti = [], rifugi = [] }) {
+    this.G = G; this.vie = G.percorsi; this.punti = []; this.t = 0; this.attesa = 0; this.voglia = 1; this.cime = []
+    const V = this.vie, dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1])
+    for (const i of impianti) i.puntaRifugio = rifugi.some((r) => dist(r.p, i.valle) < 160) // chi-sale.js: qui ogni tanto c'è la fila
+    V.forEach((q, i) => {
+      for (let s = 6; s < q.lunga - 40; s += 14) { const p = q.p(s), casa = rifugi.some((r) => dist(r.p, p) < 130) ? 1.8 : 1, linea = impianti.some((k) => dist(k.valle, p) < 160 || dist(k.monte, p) < 160) ? 1.6 : 1; this.punti.push({ x: p[0], z: p[1], q: i, s, peso: (PESO[q.c] ?? 1) * casa * linea }) }
+      // dove si continua quando questa pista finisce
+      const [x, z] = q.p(q.lunga - 2), [tx, tz] = [q.TX.at(-1), q.TZ.at(-1)]
+      V.forEach((o, k) => { if (k === i) return; const t = o.trova(x, z); if (t.r < 26 && t.s < o.lunga - 90) { const j = Math.round(t.s / o.h); if (o.TX[j] * tx + o.TZ[j] * tz > -0.3) q.seguiti.push({ q: k, s: t.s }) } })
+      for (const r of rifugi) { const t = q.trova(r.p[0], r.p[1]); if (t.r < q.w / 2 + 34 && t.s > 60 && t.s < q.lunga - 50 && Math.abs(q.pend(t.s)) < 0.22) q.rifugi.push({ s: t.s, lato: Math.sign(t.lat) || 1, presi: 0 }) }
+      if (!q.seguiti.length) for (let r = 0; r < 2; r++) for (let k = 0; k < 6; k++) for (const lato of [-1, 1]) { const s = q.lunga - 9 - 2.3 * k - r * 1.1, lat = lato * (q.w / 2 - 1.4 - r * 1.5), o = q.qui(s, []); q.fine.push({ q: i, s, lato, lat, tx: o[2], tz: o[3], preso: null, fine: true }) }
+    })
+    for (const i of impianti) this.cime.push({ imp: i, vie: V.map((q, k) => ({ q: k, ...q.trova(...i.monte) })).filter((t) => t.r < 75 && t.s < V[t.q].lunga - 120) })
+    this.media = this.punti.reduce((a, p) => a + p.peso, 0) / (this.punti.length || 1)
+  }
+  get raggio() { return Math.min(330, VEDE * qualita.ora.gente + 70) }
+
+  /** Potrebbe vederlo chi gioca? Largo di manica: schermo di traverso, camera alle spalle; un dosso in mezzo lo nasconde. */
+  vede(d, x, z, largo = 0.95) {
+    const cx = d.x - Math.sin(d.rotta) * 5.5, cz = d.z + Math.cos(d.rotta) * 5.5, dx = x - cx, dz = z - cz, l = Math.hypot(dx, dz)
+    if (l > VEDE * qualita.ora.gente) return false; if (l > 9 && Math.abs(giro(d.rotta, Math.atan2(dx, -dz))) > largo) return false
+    const A = this.G.altezza, y0 = Math.max(d.y ?? -1e9, A(cx, cz)) + 2.8, y1 = A(x, z) + 2; for (let k = 1; k < 16; k++) { const t = k / 16; if (A(cx + dx * t, cz + dz * t) > y0 + (y1 - y0) * t) return false } return true
+  }
+
+  /** Un punto dove far nascere qualcuno che scia: pesato per quanta gente ci sta di solito, fuori vista. `va(p)` dice se va bene a chi chiede. */
+  punto(d, { primo = false, min = primo ? 16 : 28, veloce = false, va = null, vista = null } = {}) {
+    const R = this.raggio, N = this.punti.length, fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta); let vicini = this.qui; if (!N) return null
+    if (!vicini || Math.hypot(d.x - this.qx, d.z - this.qz) > 25 || this.qR !== R) { vicini = this.qui = this.punti.filter((p) => Math.abs(p.x - d.x) < R + 25 && Math.abs(p.z - d.z) < R + 25); this.qx = d.x; this.qz = d.z; this.qR = R; const L = vicini.filter((p) => Math.hypot(p.x - d.x, p.z - d.z) < 150); this.voglia = L.length ? limita(L.reduce((a, p) => a + p.peso, 0) / L.length / this.media, 0.45, 1) : 0.7 }
+    if (!vicini.length) return null
+    for (let k = 0; k < (primo ? 40 : 26); k++) {
+      const p = vicini[Math.random() * vicini.length | 0], dx = p.x - d.x, dz = p.z - d.z, l = Math.hypot(dx, dz), av = dx * fx + dz * fz; if (l < min || l > R || Math.random() * 3 > p.peso * (av > 0 ? 1.4 : primo ? 0.6 : 0.8)) continue
+      if (!primo && av < 0 && !veloce && (d.v ?? 0) > 4) continue // da dietro ti raggiunge solo chi va più forte di te
+      if (va && !va(p)) continue; if (this.G.chiusa?.(p.x, p.z)) continue; if (this.via && this.via.some(([x, z]) => (x - p.x) ** 2 + (z - p.z) ** 2 < 100)) continue
+      if (!primo && (vista ?? [0]).some((g) => { const [x, z] = g ? this.vie[p.q].p(p.s + g) : [p.x, p.z]; return this.vede(d, x, z) })) continue
+      return p
+    }
+    return null
+  }
+
+  /** Chi adatta chi sa fare quella pista: niente principianti sulle nere. */
+  adatto(liv, q) { const c = this.vie[q].c; return c === 'nera' ? liv === 2 || (liv === 1 && Math.random() < 0.3) : c === 'blu' ? liv < 2 || Math.random() < 0.45 : liv > 0 || Math.random() < 0.5 }
+
+  /** Sei in cima e sta arrivando gente: chi scende dal veicolo continua sulla pista, dal punto dov'era. */
+  sceso({ x, z, yaw, v }, d) {
+    const n = this.libero(d); if (!n) return false; let m = null; for (const [q, V] of this.vie.entries()) { const t = V.trova(x, z); if (t.r < V.w / 2 + 14 && t.s < V.lunga - 60 && (!m || t.r < m.r)) m = { q, ...t } }
+    return !!m && this.G.semina(n, d, d.rotta, false, { q: m.q, s: m.s, lat: m.lat, yaw, vc: v, stretto: true })
+  }
+  /** Uno libero fra chi scia da solo; se sono tutti in giro si riprende il più lontano che non si vede. */
+  libero(d) {
+    const L = this.G.lista.filter((n) => n.ruolo === 'scia' && n.attivo); let n = L.filter((o) => !o.vivo); if (n.length) return n[Math.random() * n.length | 0]
+    n = L.filter((o) => !o.azione && Math.hypot(o.x - d.x, o.z - d.z) > 90 && !this.vede(d, o.x, o.z)).sort((a, b) => Math.hypot(b.x - d.x, b.z - d.z) - Math.hypot(a.x - d.x, a.z - d.z))[0]; if (n) this.G.spegni(n); return n ?? null
+  }
+  /** Un'ondata da una cima che non si vede: arrivano due, tre, quattro persone insieme. */
+  ondata(C, quanti, d) {
+    const [x, z] = C.imp.monte, l = Math.hypot(x - d.x, z - d.z); if (l > this.raggio + 40 || l < 135 || !C.vie.length || this.vede(d, x, z)) return // entro i 130 m ci pensano i figuranti
+    const t = C.vie[Math.random() * C.vie.length | 0], V = this.vie[t.q]
+    for (let k = 0; k < quanti; k++) { const n = this.libero(d); if (!n) return; const s = t.s + 8 + k * 6, p = V.p(s); if (!this.vede(d, p[0], p[1])) this.G.semina(n, d, d.rotta, false, { q: t.q, s, lat: limita(t.lat, -4, 4) + (k % 2 ? 1.6 : -1.6), vc: 4 }) }
+  }
+
+  /** Ogni tanto: chi manca nasce, chi è rimasto troppo lontano se ne va. */
+  passo(dt, d, primo) {
+    const G = this.G; this.t += dt; if (!primo && (this.attesa -= dt) > 0) return; this.attesa = 0.2
+    this.punto(d, { va: () => false }); let vivi = 0; const R = this.raggio + 45, soli = G.lista.filter((n) => n.ruolo === 'scia'), fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta); soli.forEach((n, k) => { n.attivo = k < G.soli })
+    for (const n of soli) if (n.vivo) { const dx = n.x - d.x, dz = n.z - d.z, l = Math.hypot(dx, dz); if (!n.azione && (l > R || ((!n.attivo || (dx * fx + dz * fz < 0 && l > 120 && n.vc < (d.v ?? 0)) || (n.finito && l > 12 && n.t > 4)) && !this.vede(d, n.x, n.z)))) G.spegni(n); else vivi++ }
+    const quanti = Math.round(G.soli * (primo ? 1 : this.voglia)); let prove = primo ? 400 : 4
+    while (vivi < quanti && prove-- > 0) { const L = soli.filter((n) => !n.vivo && n.attivo); if (!L.length) break; const n = L[Math.random() * L.length | 0]; if (G.semina(n, d, d.rotta, primo)) vivi++ }
+    for (const C of this.cime) { const t = C.imp.tempo; if (t !== undefined && C.imp.corsa) { if (C.t !== undefined) for (const s of G.arrivati?.(C.imp, C.t, t, C.imp.L) ?? []) this.ondata(C, s === 4 ? 4 : s, d); C.t = t } }
+  }
+}
