@@ -62,7 +62,7 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | impara-0.ogg, impara-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Primi passi, battute 1–11 |
 | impara-1.ogg, impara-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Primi passi, battute 12–18 |
 | prepara-0.ogg, prepara-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 1–11 |
-| prepara-1.ogg, prepara-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 12–22 |
+| prepara-1.ogg, prepara-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 12–22 e varianti del doppio salto |
 | prepara-2.ogg, prepara-2.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 23–33 |
 | prepara-3.ogg, prepara-3.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 34–46 |
 | prepara-4.ogg, prepara-4.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Inquadratura e calibrazione, battute 47–50 |
@@ -180,6 +180,16 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | misure-jonas-4.ogg, misure-jonas-4.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, angolo, velocità e cadute |
 | misure-jonas-5.ogg, misure-jonas-5.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, angolo, velocità e cadute |
 | misure-jonas-commenti.ogg, misure-jonas-commenti.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Jonas, angolo, velocità e cadute |
+| pericolo.ogg, pericolo.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Tronchi, valanga e yeti |
+| tonfi-0.ogg, tonfi-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Valanga, colpi e scoppi |
+| tonfi-1.ogg, tonfi-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Placcaggio, controlamina e un bicchiere di troppo |
+| evoluzioni-sci.ogg, evoluzioni-sci.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Cinque gesti per gli sci |
+| evoluzioni-tavola.ogg, evoluzioni-tavola.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Sei gesti per lo snowboard |
+| sentieri.ogg, sentieri.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Ingresso nelle undici vie segrete |
+| scoperte.ogg, scoperte.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Gradi e percorsi scoperti |
+| uscite.ogg, uscite.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Ritorno in pista, fughe e record |
+| oggetti.ogg, oggetti.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Primo utilizzo degli oggetti |
+| premi.ogg, premi.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Speaker a fine missione, lavoretti e quattro finali |
 
 Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 

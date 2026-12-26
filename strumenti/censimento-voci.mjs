@@ -59,6 +59,16 @@ for (const file of ['personaggi.js', ...readdirSync('src').filter(f => f.endsWit
       if (f === 'panico' && ['GRIDA','FILMA','CHIAMA','MALE','RESA'].includes(k)) scrivi(n, 'passante', k, 'paura', testi(v), 'fumetto')
       if (k === 'FRASI' && ['voce','festa'].includes(f)) for (const p of v.properties) scrivi(p, f === 'festa' ? 'ospite' : 'maestro', p.key.name ?? p.key.value, f === 'festa' ? 'festa' : 'guida', testi(p.value), f === 'festa' ? 'fumetto' : 'varianti')
     }
+    if (n.type === 'AssignmentExpression' && n.left?.object?.name === 'PERCHE') {
+      scrivi(n,'maestro','caduta','preoccupato',testi(n.right))
+    }
+    if (f === 'trama' && n.type === 'Property' && n.key.name === 'titolo' && lettera(n.value)) {
+      // Nei lavoretti lo speaker dice sempre «Ben fatto». Per l'ultima
+      // discesa viene annunciato il titolo del finale effettivo.
+      if (!campo(padre,'fai') && !campo(padre,'tappe')?.elements.some(t=>campo(t,'finale'))) {
+        scrivi(n,'speaker','missione','premio',[lettera(n.value)+'. Fatta!'])
+      }
+    }
     if (n.type === 'ArrayExpression' && padre?.key?.name !== 'chi' && ['trama','incontri','storia'].includes(f)) {
       let [a,b,o] = n.elements
       if (typeof lettera(a) === 'number' && cast.has(lettera(b))) scrivi(n, b.value, 'radio', 'richiamo', testi(o))

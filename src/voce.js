@@ -32,7 +32,7 @@ const naturale = (v) => (/natural|neural|premium|enhanced|online|wavenet/i.test(
 const correzione = nome => /^(maestro|ritmo|aiuto)-/.test(nome) || nome === 'partenza'
 const pronta = nome => correzione(nome) || nome === 'conto'
 const scuola = new Set(Object.keys(incise.frasi).filter(k => correzione(incise.frasi[k][0][0])))
-const pacchi = [...new Set(Object.values(incise.frasi).flat().map(t => t[0]).filter(pronta))]
+const pacchi = [...new Set(['pericolo', ...Object.values(incise.frasi).flat().map(t => t[0]).filter(pronta)])]
 // I numeri sono pronunciati insieme al nome e all’unità. Si monta solo fra
 // due frasi intere, programmando entrambe sull’orologio audio del dispositivo.
 export function segmenti(testo, indice = incise.frasi) {
@@ -63,7 +63,7 @@ export function segmenti(testo, indice = incise.frasi) {
   return []
 }
 
-const urgenza = /^(Pausa$|Toh, una caramella|Valanga!|Ultime forze|Non ti vedo più|Prima cosa:|Torna sul segno|Giù!|Frena$)/
+const urgenza = /^(Pausa$|Toh, una caramella|Valanga!|Lo yeti!|Ultime forze|Non ti vedo più|Prima cosa:|Torna sul segno|Giù!|Frena$)/
 
 export class Voce {
   constructor(suono, locanda) {
@@ -124,8 +124,26 @@ export class Voce {
     }
   }
 
+  // Le levette danno indicazioni visive. Con la fotocamera resta in memoria
+  // solo il pacchetto di gesti dell’attrezzo in uso.
+  gesti(nome) {
+    if (nome === this.paccoGesti) return
+    if (this.paccoGesti) {
+      this.banca.fisse.delete(this.paccoGesti)
+      this.banca.pronte.delete(this.paccoGesti)
+    }
+    this.paccoGesti = nome
+    if (nome) {
+      this.banca.recenti.delete(nome)
+      this.banca.fisse.add(nome)
+      this.banca.carica(nome)
+    }
+  }
+
   intorno(S, camera, dt) {
     if (!this.accesa || this.suono?.c?.state !== 'running') return this.vicine.ferma()
+    const salti = S.m && !S.leva && !S.m.leva && (S.giro || S.lezione?.tipo === 'gara')
+    this.gesti(salti ? (S.d.attrezzo === 'tavola' ? 'evoluzioni-tavola' : 'evoluzioni-sci') : null)
     this.sfide = S.R?.extra?.giochi?.sfide
     // Un passante viene scelto a monte. Avvicinandosi si prepara solo la
     // prima traccia del suo incontro, senza eseguire il copione in anticipo.
@@ -181,9 +199,13 @@ export class Voce {
     // Il banco aspetta la traccia anche se il primo ordine arriva a cache fredda.
     // Una battuta interrotta non deve far ripartire il movimento a tempo stimato.
     if (banco && o.detto) o.detto.attendiAudio = true
-    const priorita = o.priorita ?? (urgenza.test(testo) ? 5 : scuola.has(testo) ? 4 : o.forza === false ? 1 : 3)
+    const salto = Number.isFinite(o.ciglio)
+    const priorita = o.priorita ?? (urgenza.test(testo) ? 5 : salto || scuola.has(testo) ? 4 : o.forza === false ? 1 : 3)
     return new Promise(fine => {
-      const q = { testo, banco, sfida, incontro, o, priorita, fine, scade: performance.now() + (priorita === 1 ? 1800 : 4500) }
+      const ora = performance.now()
+      const ciglio = salto ? ora + o.ciglio * 1000 : null
+      const tempo = salto ? 220 : priorita === 1 ? 1800 : 4500
+      const q = { testo, banco, sfida, incontro, o, priorita, fine, ciglio, scade: ora + tempo }
       if (!this.ora) return this.parti(q)
       if (priorita > this.ora.priorita || (priorita === this.ora.priorita && o.forza !== false)) {
         this.taglia()
@@ -201,6 +223,8 @@ export class Voce {
     this.ora = q
     this.vicine.ferma()
     const c = this.suono?.c
+    // A cache fredda una richiesta lenta non deve bloccare la coda in volo.
+    if (q.ciglio !== null) q.timer = setTimeout(() => this.fatto(q), Math.max(0, q.scade - performance.now()))
     const pezzi = segmenti(q.banco ?? q.incontro ?? q.sfida ?? q.testo)
     if (pezzi.length && c?.state === 'suspended' && !q.o.prova) {
       // Il primo tocco può arrivare prima di statechange, specialmente su Android.
@@ -212,15 +236,26 @@ export class Voce {
       if (this.ora !== q) return
     }
     if (pezzi.length && c?.state === 'running' && !q.o.prova) {
-      const tagli = pezzi.map(k => this.variante(k, incise.frasi[k]))
       try {
-        const mancanti = tagli.filter(([nome]) => !this.banca.pronte.has(nome))
-        if (mancanti.length) await Promise.all(mancanti.map(([nome]) => this.banca.carica(nome)))
+        // Le varianti della stessa chiave condividono il file. Scegliamo
+        // dopo la decodifica per conoscere il tempo davvero rimasto.
+        const mancanti = pezzi.map(k => incise.frasi[k][0][0]).filter(nome => !this.banca.pronte.has(nome))
+        if (mancanti.length) await Promise.all(mancanti.map(nome => this.banca.carica(nome)))
         if (this.ora !== q) return
-        if (q.scade <= performance.now()) return this.fatto(q)
+        const ora = performance.now()
+        if (q.scade <= ora) return this.fatto(q)
+        const tagli = []
+        for (const k of pezzi) {
+          const lista = incise.frasi[k]
+          const adatte = q.ciglio === null ? lista : lista.filter(t =>
+            t !== this.ultime.get(k) && t[2]*1000 <= q.ciglio - ora)
+          if (!adatte.length) return this.fatto(q)
+          tagli.push(this.variante(k, adatte))
+        }
         if (tagli.every(([nome]) => this.banca.pronte.has(nome))) {
           const ambiente = q.o.ambiente ?? (q.banco ? 'rifugio' : q.o.detto ? 'valle' : null)
           const traccia = this.banca.sequenza(tagli, uscitaVoce(this.suono, ambiente), () => this.fatto(q))
+          clearTimeout(q.timer)
           q.ferma = traccia.ferma
           if (q.o.detto) {
             const parole = pezzi.map(k => incise.sottotitoli?.[k] ?? (pezzi.length === 1 ? q.testo : k))
@@ -232,12 +267,14 @@ export class Voce {
       } catch { /* Il dispositivo ha perso il contesto audio. */ }
     }
     if (this.ora !== q) return
+    clearTimeout(q.timer)
+    if (q.scade <= performance.now()) return this.fatto(q)
     if (q.banco && q.o.detto) q.o.detto.attendiAudio = false
     if (!this.s) return this.fatto(q)
     const { ritmo = 1.02, tono = 1.08, timbro = null, lingua = 'it' } = q.o
     this.scegli()
     const modi = FRASI[q.testo]
-    const detto = incise.sottotitoli?.[q.incontro ?? q.sfida] ?? (modi ? this.variante('riserva/' + q.testo, modi) : q.testo)
+    const detto = incise.sottotitoli?.[q.incontro ?? q.sfida] ?? (modi ? this.variante('riserva/' + q.testo, modi) : q.ciglio !== null ? q.testo.split('! ').at(-1) : q.testo)
     const u = new SpeechSynthesisUtterance(detto)
     u.lang = lingua === 'de' ? 'de-DE' : 'it-IT'
     const v = this.voceDi(timbro, lingua)
@@ -288,6 +325,7 @@ export class Voce {
   }
 
   zitto() {
+    this.gesti(null)
     this.inArrivo = null
     this.sfide = null
     this.taglia()

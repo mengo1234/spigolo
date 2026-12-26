@@ -204,16 +204,16 @@ maestro	guida	main	parlato	Torna sul segno di partenza	main.js:390
 maestro	guida	main	parlato	Non ti vedo più. Torna davanti alla fotocamera / Pausa	main.js:406
 maestro	guida	main	parlato	Si riparte	main.js:407
 maestro	guida	main	parlato	Atterra piegando le ginocchia	main.js:435
-maestro	guida	main	parlato	Doppio! / Trick!	main.js:456
-maestro	guida	main	parlato	Sei pronto. La montagna è tua	main.js:488
-maestro	guida	main	parlato	Ti riporto in pista	main.js:557
-maestro	guida	main	parlato	Si sale	main.js:563
-maestro	guida	main	parlato	Vai	main.js:620
-maestro	guida	main	parlato	Frena	main.js:621
-maestro	guida	main	parlato	Giù / Su	main.js:624
-maestro	guida	main	parlato	Destra / Sinistra	main.js:627
-maestro	guida	main	parlato	Arrivo. {…} punti / {…} punti	main.js:659
-maestro	guida	main	parlato	Così funziona. Ora tocca a te / Voto {…}. {…}	main.js:702
+maestro	guida	main	parlato	Doppio! / Trick!	main.js:457
+maestro	guida	main	parlato	Sei pronto. La montagna è tua	main.js:489
+maestro	guida	main	parlato	Ti riporto in pista	main.js:558
+maestro	guida	main	parlato	Si sale	main.js:564
+maestro	guida	main	parlato	Vai	main.js:621
+maestro	guida	main	parlato	Frena	main.js:622
+maestro	guida	main	parlato	Giù / Su	main.js:625
+maestro	guida	main	parlato	Destra / Sinistra	main.js:628
+maestro	guida	main	parlato	Arrivo. {…} punti / {…} punti	main.js:660
+maestro	guida	main	parlato	Così funziona. Ora tocca a te / Voto {…}. {…}	main.js:703
 maestro	guida	inquadratura	parlato	Non ti vedo	main.js:244
 maestro	guida	inquadratura	parlato	Vai più indietro	main.js:244
 maestro	guida	inquadratura	parlato	Inclina il telefono in basso	main.js:244
@@ -311,6 +311,7 @@ sfidante	sfotto	sfida	parlato	Di nuovo? Va bene!	sfide-gente.js:24
 sfidante	vince	sfida	parlato	Non male, per un turista! / Offri tu il tè!	sfide-gente.js:24
 sfidante	perde	sfida	parlato	Che gambe! Chapeau. / Mi arrendo!	sfide-gente.js:24
 sfidante	ignorato	sfida	parlato	Sarà per un’altra volta.	sfide-gente.js:24
+maestro	preoccupato	caduta	parlato	Un bicchiere di troppo	sopravvivi.js:18
 maestro	preoccupato	sopravvivi	parlato	Lo zaino è vuoto	sopravvivi.js:40
 maestro	preoccupato	sopravvivi	parlato	Sei stanco. Una mano alla schiena: mangia qualcosa / Sei stanco. Segui la freccia: c’è un rifugio	sopravvivi.js:98
 maestro	preoccupato	sopravvivi	parlato	Ultime forze: mangia dallo zaino! / Ultime forze: {…}	sopravvivi.js:99
@@ -326,6 +327,8 @@ maestro	guida	tavola-corpo	parlato	Stai dritto e fermo	tavola-corpo.js:86
 maestro	guida	tavola-corpo	parlato	Bene. Ora piega le gambe, come sulla tavola	tavola-corpo.js:87
 maestro	guida	tavola-corpo	parlato	Piega di più le ginocchia	tavola-corpo.js:91
 maestro	guida	tavola-corpo	parlato	Risali un poco	tavola-corpo.js:91
+maestro	preoccupato	caduta	parlato	Contro-lamina!	tavola.js:14
+speaker	premio	missione	parlato	La lama. Fatta!	trama.js:10
 toni	sornione	trama	parlato	Fermo lì. Tu scii o sposti la neve?	trama.js:12
 toni	felice	trama	parlato	Certo. E io sono una ballerina.	trama.js:14
 toni	sornione	trama	parlato	Onesto. È già un inizio.	trama.js:15
@@ -342,6 +345,7 @@ toni	indica	trama	parlato	Una volta qui si correva la Discesa del Giovo.	trama.j
 toni	spiega	trama	parlato	Tutta la valle, dal Blosegg alle case. Senza pubblico pagante.	trama.js:26
 toni	seccato	trama	parlato	Ora la vuole Volpe, il campione. Per il suo club privato.	trama.js:27
 toni	dito	trama	parlato	Serve qualcuno che lo batta. Non guardare dietro, parlo con te.	trama.js:27
+speaker	premio	missione	parlato	Senza rovesciare. Fatta!	trama.js:31
 greta	sornione	trama	parlato	Sei tu la nuova vittima di Toni? Complimenti.	trama.js:33
 greta	indica	trama	parlato	Greta. Il mio baracchino è una slitta con una pentola.	trama.js:33
 greta	spiega	trama	parlato	Toni ha la schiena bloccata. Gli serve il brodo. Tutto.	trama.js:34
@@ -355,6 +359,7 @@ toni	felice	trama	parlato	Non ne manca una goccia. Hai le ginocchia di velluto.	
 greta	sornione	trama	parlato	Se le tenesse lui così, non vivrei di brodo.	trama.js:43
 toni	indica	trama	parlato	Greta non scia. Ha paura. Vero, Greta?	trama.js:43
 greta	serio	trama	parlato	…Vero.	trama.js:43
+speaker	premio	missione	parlato	Il ragioniere. Fatta!	trama.js:47
 fumagalli	preoccupato	trama	parlato	Scusi! Questa è la pista del bar?	trama.js:49
 fumagalli	stupito	trama	parlato	In cima a cosa? Io sono in cima!	trama.js:50
 fumagalli	triste	trama	parlato	Lo sapevo. Il bar aveva un tetto.	trama.js:50
@@ -368,6 +373,7 @@ fumagalli	felice	trama	parlato	Vivo! E ho lo scontrino.	trama.js:58
 fumagalli	seccato	trama	parlato	Sa chi mi ha mandato lassù? Uno tutto bianco, tutto dorato.	trama.js:58
 fumagalli	arrabbiato	trama	parlato	«Questa pista è per soci.» Io sono socio della bocciofila!	trama.js:59
 fumagalli	sornione	trama	parlato	Se le serve un ragioniere, io so contare. Anche i torti.	trama.js:59
+speaker	premio	missione	parlato	Brunhilde. Fatta!	trama.js:63
 sepp	annuisce	trama	tedesco	Grüß Gott. Du bist der, der alles umfährt?	trama.js:65
 sepp	felice	trama	parlato	Luis. Guido Brunhilde. Undici tonnellate, gran carattere.	trama.js:65
 sepp	sornione	trama	parlato	Stanotte la valle è buia e i fari sono rotti. Rotti bene.	trama.js:66
@@ -382,6 +388,7 @@ volpe	sornione	trama	parlato	Da lunedì qui c’è un cancello. Soci, spumante, 
 volpe	felice	trama	parlato	Di tutti. Che parola umida.	trama.js:75
 volpe	felice	trama	parlato	Tu? Ho sciolina più vecchia di te.	trama.js:75
 volpe	sornione	trama	parlato	Portami la sfida per iscritto. Alla mia festa. Se entri.	trama.js:76
+speaker	premio	missione	parlato	La festa. Fatta!	trama.js:81
 fumagalli	felice	trama	parlato	Ho scritto la sfida. In bella copia, tre copie.	trama.js:83
 fumagalli	preoccupato	trama	parlato	Volpe è in fondo alla pista. In mezzo ci sono tutti gli altri.	trama.js:83
 fumagalli	preoccupato	trama	parlato	Ballano. Non guardano. Alcuni non stanno in piedi già da soli.	trama.js:84
@@ -391,6 +398,7 @@ volpe	sornione	trama	parlato	Sei entrato. E sai di birra. Rudi, leggi.	trama.js:
 rudi	stupito	trama	parlato	«Il sottoscritto sfida…» Ci sono tre timbri.	trama.js:89
 volpe	serio	trama	parlato	Una gara. La Discesa intera. Se vinco io, cancello.	trama.js:90
 volpe	felice	trama	parlato	Se vinci tu… no, scusa. Mi viene da ridere.	trama.js:90
+speaker	premio	missione	parlato	L’ombra. Fatta!	trama.js:94
 cardamone	annuisce	trama	parlato	Maresciallo Cardamone. Lei non mi ha visto.	trama.js:96
 cardamone	seccato	trama	parlato	È mimetica. In caserma funziona.	trama.js:97
 cardamone	sornione	trama	parlato	Ecco. Lei ha un futuro.	trama.js:97
@@ -403,6 +411,7 @@ cardamone	accusa	trama	parlato	Allora? Con chi si è visto?	trama.js:105
 cardamone	stupito	trama	parlato	Un berretto viola… e una telecamera. Interessante.	trama.js:105
 cardamone	sornione	trama	parlato	In paese ce n’è uno solo. O due. Uno è in lavatrice.	trama.js:106
 cardamone	dito	trama	parlato	Non lo dica a nessuno. Io lo dico solo al bar.	trama.js:106
+speaker	premio	missione	parlato	Il testimone. Fatta!	trama.js:110
 greta	seccato	trama	parlato	Volpe giura che nel bosco non vive nessuno.	trama.js:112
 greta	sornione	trama	parlato	Il nessuno ha quattro zampe e mi ruba le croste di pane.	trama.js:112
 greta	dito	trama	parlato	Con una foto, il cancello non lo può mettere. È la legge.	trama.js:113
@@ -414,6 +423,7 @@ greta	serio	trama	parlato	Hai frenato bene. Pulito, come…	trama.js:119
 greta	stupito	trama	parlato	Io cucino. Chi te l’ha detto?	trama.js:120
 greta	serio	trama	parlato	Come nessuno. Ho la zuppa sul fuoco.	trama.js:120
 greta	serio	trama	parlato	Vai. E non dire a Toni che me ne intendo.	trama.js:121
+speaker	premio	missione	parlato	La barella. Fatta!	trama.js:125
 cardamone	preoccupato	trama	parlato	Venga subito. È Toni. È caduto provando la Discesa.	trama.js:127
 cardamone	seccato	trama	parlato	Il soccorso è fermo al Passo Giovo, c’è un pullman di traverso.	trama.js:127
 cardamone	serio	trama	parlato	La slitta c’è. Le gambe buone le ha lei.	trama.js:128
@@ -430,6 +440,7 @@ greta	preoccupato	trama	parlato	Lascia stare il quaderno. Ti fa male.	trama.js:1
 toni	triste	trama	parlato	Nell’89 una ragazza volava. Cadde a due curve dalla fine.	trama.js:136
 toni	triste	trama	parlato	Mi fermai. Il pettorale 7 non disse mai il suo nome.	trama.js:136
 greta	triste	trama	parlato	…La zuppa.	trama.js:136
+speaker	premio	missione	parlato	La fonduta. Fatta!	trama.js:140
 sepp	sornione	trama	parlato	Gli sci di Volpe sono là sotto. Con la guardia.	trama.js:142
 sepp	sornione	trama	parlato	Questa è fonduta. Sembra sciolina. Non è sciolina.	trama.js:142
 sepp	calma	trama	parlato	Quando Rudi guarda, tu sei neve. Quando non guarda, spalmi.	trama.js:143
@@ -439,6 +450,7 @@ sepp	felice	trama	parlato	Profumano di festa. Contento?	trama.js:148
 sepp	serio	trama	parlato	Però con la fonduta, a cento all’ora… si può fare male.	trama.js:148
 sepp	felice	trama	parlato	Gut. Vincere si vince con le gambe. Il resto lo mangio io.	trama.js:150
 sepp	serio	trama	tedesco	Deine Wahl. Dein Schlaf.	trama.js:151
+speaker	premio	missione	parlato	Facciamo il video. Fatta!	trama.js:156
 milo	felice	trama	parlato	Eccoti! Milo. Filmo tutto, monto niente.	trama.js:158
 milo	felice	trama	parlato	Un video su di te, prima della gara. Salti, trick, gloria.	trama.js:158
 milo	sornione	trama	parlato	Sessanta punti in tre minuti. Io il doppio, ma non si vanta.	trama.js:159
@@ -449,6 +461,7 @@ milo	sornione	trama	parlato	Senti… Toni tiene ancora quel quaderno nella giacc
 milo	stupito	trama	parlato	Così. Per il video. Per… l’inquadratura.	trama.js:165
 milo	sornione	trama	parlato	Ah. Tasca destra? No, così, curiosità.	trama.js:165
 milo	preoccupato	trama	parlato	Devo scappare. Letteralmente.	trama.js:166
+speaker	premio	missione	parlato	Il quaderno. Fatta!	trama.js:170
 toni	arrabbiato	trama	parlato	Il quaderno. Non c’è più. Berretto viola, è sceso di qui!	trama.js:172
 toni	triste	trama	parlato	Milo. Gli ho insegnato io a stare in piedi, a quel… regista.	trama.js:172
 toni	arrabbiato	trama	parlato	Mettiti a uovo e vai! Io con le stampelle faccio il tifo.	trama.js:173
@@ -479,6 +492,7 @@ toni	richiamo	radio	parlato	Adesso spiana: uovo!	trama.js:200
 greta	richiamo	radio	parlato	Curva lunga a destra. Entra larga, esci stretta!	trama.js:200
 toni	richiamo	radio	parlato	È il pezzo del quaderno. Fidati e lascia correre!	trama.js:200
 committente	missione	urlo	parlato	Aaah! Il ginocchio! Aiuto!	trama.js:200
+speaker	premio	missione	parlato	La valle è di tutti. Fatta!	trama.js:207
 toni	felice	trama	parlato	Primo! Cinquant’anni che aspetto di dirlo di qualcuno.	trama.js:208
 greta	felice	trama	parlato	La valle resta aperta. Zuppa per tutti!	trama.js:208
 volpe	triste	trama	parlato	Mi hai visto a terra. E hai tirato dritto.	trama.js:209
@@ -486,6 +500,7 @@ volpe	seccato	trama	parlato	E sugli sci avevo… formaggio. Fatti qualche domand
 volpe	triste	trama	parlato	Io avrei fatto uguale. Non è un complimento.	trama.js:210
 toni	serio	trama	parlato	Hai vinto. Nell’89, io ho perso così. E dormo benissimo.	trama.js:210
 volpe	seccato	trama	parlato	Pulito. Mi secca dirlo. Pulito.	trama.js:211
+speaker	premio	missione	parlato	In cordata. Fatta!	trama.js:213
 volpe	stupito	trama	parlato	Ti sei fermato. Stavi vincendo. Perché?	trama.js:214
 volpe	felice	trama	parlato	Bugiardo. Grazie.	trama.js:215
 volpe	triste	trama	parlato	Me l’avevano detto. Non ci credevo.	trama.js:215
@@ -495,12 +510,14 @@ volpe	felice	trama	parlato	Niente cancello. E il primo socio del club è il ragi
 greta	felice	trama	parlato	Nell’89 qualcuno si fermò per me. Aveva una giacca rossa.	trama.js:217
 toni	stupito	trama	parlato	…Pettorale 7?	trama.js:218
 greta	felice	trama	parlato	Ce ne hai messo. Vieni, la zuppa è pronta.	trama.js:218
+speaker	premio	missione	parlato	Secondi, ma insieme. Fatta!	trama.js:220
 volpe	sornione	trama	parlato	Ho vinto. Cancello lunedì. Rudi, il nastro.	trama.js:221
 fumagalli	sornione	trama	parlato	Un attimo. Ho letto il contratto. Tutte le trentuno pagine.	trama.js:221
 fumagalli	felice	trama	parlato	Il cancello va aperto a chiunque lo chieda con un modulo.	trama.js:222
 fumagalli	felice	trama	parlato	Ne ho stampati novemila.	trama.js:222
 volpe	arrabbiato	trama	parlato	Ma chi è questo?	trama.js:223
 toni	sornione	trama	parlato	Uno che hai mandato sulla pista sbagliata. Tu, domani, ti alleni.	trama.js:223
+speaker	premio	missione	parlato	Mal di pancia. Fatta!	trama.js:225
 volpe	sornione	trama	parlato	Trecento. Contale pure, io non sudo mai.	trama.js:226
 toni	triste	trama	parlato	Il pettorale lascialo lì. Sul palo.	trama.js:226
 greta	serio	trama	parlato	La zuppa oggi costa trecento.	trama.js:226
@@ -1047,7 +1064,7 @@ maestro	guida	Bene. Ora mettiti in posizione da sci, ginocchia piegate e mani da
 maestro	guida	Risali un poco	registrato	Risali un poco. / Un po’ più su. / Su, giusto un pelo. / Un pelo più su, dai!	prove/testi-voce.json
 maestro	guida	Non ti vedo più. Torna davanti alla fotocamera	registrato	Ti ho perso! Torna davanti alla fotocamera.	prove/testi-voce.json
 maestro	guida	Pausa	registrato	Pausa. / Ci fermiamo un attimo. / Un po’ di fiato. / Facciamo una pausa.	prove/testi-voce.json
-maestro	guida	Doppio!	registrato	Doppio!	prove/testi-voce.json
+maestro	guida	Doppio!	registrato	Doppio! / Due in uno! / Doppio, bravo! / Doppio, che salto!	prove/testi-voce.json
 maestro	guida	Sei pronto. La montagna è tua	registrato	Vai! La montagna è tua.	prove/testi-voce.json
 maestro	guida	Così funziona. Ora tocca a te	registrato	Così funziona. Ora tocca a te	prove/testi-voce.json
 maestro	guida	Non ti vedo	registrato	Non ti vedo. / Non riesco a vederti. / Dove sei? Non ti vedo. / Torna davanti alla fotocamera.	prove/testi-voce.json
@@ -2575,5 +2592,79 @@ jonas	consiglio	p5/aumenta	registrato	Prova con dieci in più. Vedrai che fanno 
 jonas	stupore	p5/imparato	registrato	Dove hai imparato a sciare così?	prove/testi-voce.json
 jonas	protesta	p5/piano	registrato	Qui c’è gente che sta imparando!	prove/testi-voce.json
 jonas	sfottò	p5/raccolta	registrato	Fai la collezione?	prove/testi-voce.json
+maestro	allarme	Giù!	registrato	Giù, c’è un tronco! / Basso, basso! / Giù la testa! / Abbassati!	prove/testi-voce.json
+maestro	allarme	Valanga! Scappa, giù a uovo!	registrato	Valanga! Giù a uovo, vai! / Valanga! A uovo, via! / Valanga! Giù, raccogliti! / Valanga! A uovo, forza!	prove/testi-voce.json
+maestro	allarme	Lo yeti! Scappa!	registrato	Scappa, c’è lo yeti! / Via! Lo yeti! / Lo yeti! Muoviti! / Corri! C’è lo yeti!	prove/testi-voce.json
+maestro	preoccupato	Travolto dalla valanga!	registrato	Ci ha preso la valanga! / Sotto la neve! Mi senti? / Che slavina! Tutto bene? / Ti ha preso in pieno!	prove/testi-voce.json
+maestro	preoccupato	Colpito!	registrato	Ti hanno preso! / Colpito! Tutto bene? / Che colpo! Tutto bene? / Quello l’hai sentito, eh?	prove/testi-voce.json
+maestro	preoccupato	Saltato in aria!	registrato	Che botto! Mi senti? / Accidenti, che volo! / Hai fatto un bel salto! / Ti ha preso lo scoppio!	prove/testi-voce.json
+maestro	preoccupato	Placcato!	registrato	Ti hanno fermato! / Preso in pieno! / A terra! Ci sei? / Che placcaggio!	prove/testi-voce.json
+maestro	preoccupato	Contro-lamina!	registrato	Controlamina! / Occhio alla lamina a valle! / Ha preso la lamina sbagliata! / Ti sei impuntato di traverso!	prove/testi-voce.json
+maestro	preoccupato	Un bicchiere di troppo	registrato	Eh, un bicchiere di troppo! / Adesso basta. A valle in cabina. / La pista gira? Fermiamoci qui. / Dai, posa il bicchiere.	prove/testi-voce.json
+maestro	scoperta	La Slavina. Scappa dalla valanga!	registrato	La Slavina! Via, scappa dalla valanga!	prove/testi-voce.json
+maestro	scoperta	I Giganti di Pietra. Slalom fra i massi	registrato	I Giganti di Pietra. Fai slalom fra i massi!	prove/testi-voce.json
+maestro	scoperta	Grotta dei Cristalli. Dentro la montagna	registrato	Grotta dei Cristalli. Si entra nella montagna!	prove/testi-voce.json
+maestro	scoperta	Sentiero degli Gnomi. Fra gli alberi, piano piano	registrato	Il sentiero degli gnòmi. Vai piano fra gli alberi.	prove/testi-voce.json
+maestro	scoperta	Bosco del Capriolo. Zitto, che scappa	registrato	Bosco del Capriolo. Piano… se ti sente, scappa.	prove/testi-voce.json
+maestro	scoperta	La Serpentina. La pista da bob naturale	registrato	La Serpentina. Una pista da bob, tutta naturale!	prove/testi-voce.json
+maestro	scoperta	Il Bosco che si Accende. Passa vicino ai funghi, e si svegliano	registrato	Il Bosco che si Accende. Sfiora i funghi, vedrai!	prove/testi-voce.json
+maestro	scoperta	La Pista dell’Aurora. Resta nella scia	registrato	Pista dell’aurora! Resta nella scìa luminosa.	prove/testi-voce.json
+maestro	scoperta	Il Tubo di Ghiaccio. Le gemme stanno in alto, sulle pareti	registrato	Il Tubo di Ghiaccio. Le gemme sono lassù, sui fianchi!	prove/testi-voce.json
+maestro	scoperta	Dietro la Cascata. Occhio ai ghiaccioli	registrato	Dietro la Cascata. Attento ai ghiaccioli!	prove/testi-voce.json
+maestro	scoperta	La Pista Dimenticata. Uno slalom di tanti anni fa	registrato	La Pista Dimenticata. Facciamo uno slalom come una volta!	prove/testi-voce.json
+maestro	felice	Percorso segreto scoperto. 1 di 6	registrato	Prima via segreta! Ce ne sono sei.	prove/testi-voce.json
+maestro	felice	Percorso segreto scoperto. 2 di 6	registrato	Due percorsi segreti su sei. Ne mancano quattro!	prove/testi-voce.json
+maestro	felice	Percorso segreto scoperto. 3 di 6	registrato	Terzo percorso segreto. Sei a metà strada!	prove/testi-voce.json
+maestro	felice	Percorso segreto scoperto. 4 di 6	registrato	Quattro su sei! Altri due e li hai tutti.	prove/testi-voce.json
+maestro	felice	Percorso segreto scoperto. 5 di 6	registrato	Quinta via segreta! Ne manca una sola.	prove/testi-voce.json
+maestro	felice	Percorso segreto scoperto. 6 di 6	registrato	Tutte e sei! Le hai trovate tutte!	prove/testi-voce.json
+maestro	felice	Una via che non c’è su nessuna cartina.	registrato	Questa sulla cartina non c’è! / Questa la conosciamo in due! / Una via nascosta. Hai occhio! / E questa, chi te l’ha fatta vedere?	prove/testi-voce.json
+maestro	felice	Fuori!	registrato	Fuori! Sei di nuovo in pista! / Eccoci fuori! / Si torna in pista! / E siamo fuori, dai!	prove/testi-voce.json
+maestro	felice	Nuovo record!	registrato	Nuovo record! / Mai così veloce! / Hai battuto il tuo tempo! / Record! Guarda il cronometro!	prove/testi-voce.json
+maestro	felice	Seminato!	registrato	Ce l’hai fatta! Lo hai seminato! / Te lo sei lasciato dietro! / Non ci prende più! / Gli hai dato la paga!	prove/testi-voce.json
+maestro	fiero	Nuovo grado: Spazzaneve	registrato	Nuovo grado! Spazzaneve!	prove/testi-voce.json
+maestro	fiero	Nuovo grado: Curva base	registrato	Nuovo grado! Curva base!	prove/testi-voce.json
+maestro	fiero	Nuovo grado: Parallelo	registrato	Nuovo grado! Parallelo!	prove/testi-voce.json
+maestro	fiero	Nuovo grado: Conduzione	registrato	Nuovo grado! Conduzione!	prove/testi-voce.json
+maestro	fiero	Nuovo grado: Spigolo vivo	registrato	Nuovo grado! Spigolo vivo!	prove/testi-voce.json
+maestro	fiero	Nuovo grado: Maestro di Racines	registrato	Nuovo grado! Maestro di Racines!	prove/testi-voce.json
+maestro	spiega	Palla di neve. Tira!	registrato	Palla di neve. Tira!	prove/testi-voce.json
+maestro	spiega	Pallone gigante. Lancialo!	registrato	Pallone gigante. Lancialo!	prove/testi-voce.json
+maestro	spiega	Cioccolata calda. Mano alla bocca	registrato	Cioccolata calda. Mano alla bocca	prove/testi-voce.json
+maestro	spiega	Urlo dello yeti. Braccia larghe, su!	registrato	Urlo dello yeti. Braccia larghe, su!	prove/testi-voce.json
+maestro	spiega	Fucile da caccia. Braccia avanti per mirare, tira indietro una mano per sparare	registrato	Fucile da caccia. Mira a braccia tese. Tira indietro una mano per sparare.	prove/testi-voce.json
+maestro	spiega	Doppietta. Braccia avanti per mirare, tira indietro una mano per sparare	registrato	Doppietta. Mira a braccia tese. Tira indietro una mano per sparare.	prove/testi-voce.json
+maestro	spiega	Carabina da biathlon. Braccia avanti per mirare, tira indietro una mano per sparare	registrato	Carabina da biathlon. Mira a braccia tese. Tira indietro una mano per sparare.	prove/testi-voce.json
+maestro	spiega	Sparaneve. Braccia avanti per mirare, tira indietro una mano per sparare	registrato	Sparaneve. Mira a braccia tese. Tira indietro una mano per sparare.	prove/testi-voce.json
+maestro	spiega	Granata. Carica il braccio e tira	registrato	Granata. Carica il braccio e lancia!	prove/testi-voce.json
+maestro	spiega	Bomba di neve. Carica il braccio e tira	registrato	Bomba di neve. Carica il braccio e lancia!	prove/testi-voce.json
+maestro	spiega	Scatola di botti. Carica il braccio e tira	registrato	Scatola di botti. Carica il braccio e lancia!	prove/testi-voce.json
+maestro	sprona	STELLA! Braccia larghe	registrato	Braccia larghe! / Apri le braccia! / A stella! / Braccia aperte!	prove/testi-voce.json
+maestro	sprona	RAZZO! Mani al cielo	registrato	Mani al cielo! / Mani su! / Mani in alto! / Su le mani!	prove/testi-voce.json
+maestro	sprona	GRAB! Tocca le ginocchia	registrato	Tocca le ginocchia! / Mani alle ginocchia! / Prendi le ginocchia! / Alle ginocchia!	prove/testi-voce.json
+maestro	sprona	AEREO! Un braccio su, uno giù	registrato	Un braccio su, l’altro giù! / Uno alto, uno basso! / Un braccio alto, l’altro giù! / Uno su, uno giù!	prove/testi-voce.json
+maestro	sprona	360! Braccia tutte da un lato	registrato	Braccia di lato! / Mani dallo stesso lato! / Braccia da un lato! / Tutte e due di lato!	prove/testi-voce.json
+maestro	sprona	INDY! Mano dietro sulla tavola	registrato	Mano dietro sulla tavola! / Mano dietro, giù! / Tavola, mano dietro! / Prendi con la mano dietro!	prove/testi-voce.json
+maestro	sprona	MELON! Mano davanti sulla tavola	registrato	Mano davanti sulla tavola! / Giù la mano davanti! / Tavola, mano avanti! / Prendila davanti!	prove/testi-voce.json
+maestro	sprona	METHOD! Mano davanti giù, l’altra in alto	registrato	Davanti giù, dietro su! / Mano dietro su, l’altra giù! / Giù davanti, su dietro! / Una giù, dietro in alto!	prove/testi-voce.json
+maestro	sprona	NOSE! Mano davanti verso la punta	registrato	Tocca la punta! / Prendi la punta! / Mano in punta! / Davanti, alla punta!	prove/testi-voce.json
+maestro	sprona	TAIL! Mano dietro verso la coda	registrato	Tocca la coda! / Prendi la coda! / Mano in coda! / Dietro, alla coda!	prove/testi-voce.json
+maestro	sprona	360! Gira le spalle	registrato	Gira le spalle! / Ruota le spalle! / Via, gira le spalle! / Giro di spalle!	prove/testi-voce.json
+speaker	felice	La lama. Fatta!	registrato	E vai! Adesso sì che tieni la lamina!	prove/testi-voce.json
+speaker	felice	Senza rovesciare. Fatta!	registrato	Brodo consegnato. E ancora caldo!	prove/testi-voce.json
+speaker	felice	Il ragioniere. Fatta!	registrato	Il ragioniere è a valle. Sano e salvo!	prove/testi-voce.json
+speaker	felice	Brunhilde. Fatta!	registrato	La strada è libera. Avanti, Brunilde!	prove/testi-voce.json
+speaker	felice	La festa. Fatta!	registrato	Che festa, ragazzi! A domani!	prove/testi-voce.json
+speaker	felice	L’ombra. Fatta!	registrato	Pedinamento riuscito!	prove/testi-voce.json
+speaker	felice	Il testimone. Fatta!	registrato	Eccolo in foto, il nostro testimone!	prove/testi-voce.json
+speaker	felice	La barella. Fatta!	registrato	Toni è al sicuro. Bel lavoro!	prove/testi-voce.json
+speaker	felice	La fonduta. Fatta!	registrato	Fonduta sugli sci. Questa mi mancava!	prove/testi-voce.json
+speaker	felice	Facciamo il video. Fatta!	registrato	È fatta! Milo ha il suo video!	prove/testi-voce.json
+speaker	felice	Il quaderno. Fatta!	registrato	Il quaderno di Toni è salvo!	prove/testi-voce.json
+speaker	felice	La valle è di tutti. Fatta!	registrato	Primo al traguardo! La valle è di tutti!	prove/testi-voce.json
+speaker	felice	In cordata. Fatta!	registrato	Eccoli, in due al traguardo!	prove/testi-voce.json
+speaker	felice	Secondi, ma insieme. Fatta!	registrato	Secondi, ma insieme. Che gara!	prove/testi-voce.json
+speaker	ironico	Mal di pancia. Fatta!	registrato	Trecento monete… e un bel mal di pancia.	prove/testi-voce.json
+speaker	felice	Ben fatto	registrato	Ben fatto! / Anche questa è andata, dai! / Ci sei riuscito! / Ed è fatta!	prove/testi-voce.json
 maestro	guida	voci-eventi	parlato	Lei viene con noi	voci-eventi.js:18
 maestro	guida	voci-eventi	parlato	Prost! Offre la casa	voci-eventi.js:20

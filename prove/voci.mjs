@@ -625,3 +625,74 @@ assert.ok(H.incontri.parla('veloce'))
 assert.equal(H.dialogo.riga.suona,'Ehi! Facevi i 66! Qui c’è gente che impara!')
 assert.deepEqual(richiesteZona,segmenti('p0/'+H.dialogo.riga.suona).map(k=>indice.frasi[k][0][0]))
 ok('Il passante ricorda la velocità prima della frenata e prepara la stessa traccia che poi usa')
+
+const { TRICK } = await import('../src/trick.js')
+const { TRICK_TAVOLA } = await import('../src/trick-tavola.js')
+const { PERCHE } = await import('../src/caduta.js')
+for(const k of [...Object.values(PERCHE),'Contro-lamina!','Un bicchiere di troppo','Doppio!']) {
+  assert.ok(indice.frasi[k]?.length>=4,k)
+}
+const pericoli = new Voce(suono)
+for (const nome of pericoli.banca.fisse) pericoli.banca.pronte.set(nome,{})
+for (const k of ['Giù!', 'Lo yeti! Scappa!', 'Valanga! Scappa, giù a uovo!']) {
+  assert.equal(indice.frasi[k].length,4)
+  assert.ok(pericoli.banca.fisse.has(indice.frasi[k][0][0]))
+  const p = pericoli.di(comando), fonte = partite.at(-1), allarme = pericoli.di(k)
+  assert.ok(fonte.fermata)
+  assert.equal(pericoli.ora.priorita,5)
+  partite.at(-1).onended()
+  await Promise.all([p,allarme])
+}
+ok('Quattro varianti per caduta, priorità assoluta e memoria riservata per i tre pericoli')
+
+const salti = new Voce(suono), richiesteSalti = []
+salti.banca.carica = async nome=>{ richiesteSalti.push(nome); salti.banca.pronte.set(nome,{}) }
+const scende = {giro:{}, m:{leva:true}, d:{...d,attrezzo:'sci'}}
+salti.intorno(scende,camera,.016)
+assert.deepEqual(richiesteSalti,[])
+scende.m.leva=false
+for(const [attrezzo,lista] of [['sci',TRICK],['tavola',TRICK_TAVOLA]]) {
+  scende.d.attrezzo=attrezzo
+  const pacco='evoluzioni-'+attrezzo
+  salti.intorno(scende,camera,.016)
+  salti.intorno(scende,camera,.016)
+  assert.deepEqual(richiesteSalti.splice(0),[pacco])
+  assert.deepEqual([...salti.banca.pronte.keys()],[pacco])
+  for(const t of lista){
+    const k=t.nome+'! '+t.come
+    assert.equal(indice.frasi[k].length,4,k)
+    for (const [file,,sec] of indice.frasi[k]) {
+      assert.equal(file,pacco)
+      assert.ok(sec>.4 && sec<1.65,k+' '+sec)
+    }
+    const prima=partite.length
+    await salti.di(k,{forza:false,ciglio:.15})
+    assert.equal(partite.length,prima)
+    const p=salti.di(k,{forza:false,ciglio:1.8})
+    assert.equal(salti.ora.priorita,4)
+    assert.equal(partite.length,prima+1)
+    partite.at(-1).onended()
+    await p
+  }
+}
+salti.zitto()
+assert.equal(salti.banca.pronte.size,0)
+const inizioSalti=partite.length, dettePrima=dette.length
+let sbloccaSalto
+salti.banca.carica=()=>new Promise(f=>{sbloccaSalto=f})
+await salti.di('STELLA! Braccia larghe',{forza:false,ciglio:1.8})
+assert.equal(salti.ora,null)
+sbloccaSalto()
+await new Promise(f=>setTimeout(f,0))
+assert.equal(partite.length,inizioSalti)
+assert.equal(dette.length,dettePrima)
+ok('Undici salti, un solo attrezzo pronto, nessun richiamo tardivo anche a rete ferma')
+
+const { MISSIONI, FINALI } = await import('../src/trama.js')
+for (const {titolo} of [...MISSIONI.filter(m=>!m.tappe.some(t=>t.finale)), ...Object.values(FINALI)]) {
+  const chiave = titolo + '. Fatta!'
+  assert.deepEqual(segmenti(chiave),[chiave])
+  assert.equal(indice.frasi[chiave][0][0],'premi')
+}
+assert.equal(indice.frasi['Ben fatto'].length,4)
+ok('Annunci delle missioni, finali alternativi e quattro varianti per lavoretti e ripetizioni')

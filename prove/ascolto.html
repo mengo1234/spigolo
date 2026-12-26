@@ -32,7 +32,7 @@ input{width:100%;accent-color:#c6360b}
 <header><main><b>Spigolo / Racines</b><h1>Voci in pista</h1>
 <p>Ascolta il maestro e passa fra due persone che parlano. In cuffia puoi seguire la direzione delle voci.</p></main></header>
 <main>
-<nav aria-label="Scena"><button aria-pressed="true" data-z="terrazza">Terrazza</button><button aria-pressed="false" data-z="pista">Pista</button><button aria-pressed="false" data-z="maestro">Maestro</button><button aria-pressed="false" data-z="avvisi">In discesa</button><button aria-pressed="false" data-z="distanza">Rifugio</button><button aria-pressed="false" data-z="toni">Toni</button><button aria-pressed="false" data-z="banco">Al banco</button><button aria-pressed="false" data-z="storia">Missioni</button><button aria-pressed="false" data-z="pattuglia">Pattuglia</button><button aria-pressed="false" data-z="passanti">Brindisi e proteste</button><button aria-pressed="false" data-z="incontri">Incontri</button><button aria-pressed="false" data-z="misure">Angolo e velocità</button><button aria-pressed="false" data-z="scuola">Scuola</button><button aria-pressed="false" data-z="rivali">Sfide</button><button aria-pressed="false" data-z="dintorni">Dintorni</button><button aria-pressed="false" data-z="podio">Gara</button><button aria-pressed="false" data-z="lode">Incoraggiamenti</button><button aria-pressed="false" data-z="giudizio">Pagella</button></nav>
+<nav aria-label="Scena"><button aria-pressed="true" data-z="terrazza">Terrazza</button><button aria-pressed="false" data-z="pista">Pista</button><button aria-pressed="false" data-z="maestro">Maestro</button><button aria-pressed="false" data-z="avvisi">In discesa</button><button aria-pressed="false" data-z="distanza">Rifugio</button><button aria-pressed="false" data-z="toni">Toni</button><button aria-pressed="false" data-z="banco">Al banco</button><button aria-pressed="false" data-z="storia">Missioni</button><button aria-pressed="false" data-z="premi">Premi</button><button aria-pressed="false" data-z="pattuglia">Pattuglia</button><button aria-pressed="false" data-z="passanti">Brindisi e proteste</button><button aria-pressed="false" data-z="incontri">Incontri</button><button aria-pressed="false" data-z="misure">Angolo e velocità</button><button aria-pressed="false" data-z="scuola">Scuola</button><button aria-pressed="false" data-z="rivali">Sfide</button><button aria-pressed="false" data-z="dintorni">Dintorni</button><button aria-pressed="false" data-z="podio">Gara</button><button aria-pressed="false" data-z="lode">Incoraggiamenti</button><button aria-pressed="false" data-z="giudizio">Pagella</button><button aria-pressed="false" data-z="pericolo">Pericoli</button><button aria-pressed="false" data-z="evoluzioni">Salti</button><button aria-pressed="false" data-z="sentieri">Segreti</button><button aria-pressed="false" data-z="oggetti">Oggetti</button></nav>
 <section>
 <h2 id="titolo">Conversazioni</h2>
 <select hidden id="interprete" aria-label="Personaggio"></select>
@@ -122,13 +122,16 @@ function cambia(z) {
   for (const n of document.querySelectorAll('nav button')) n.setAttribute('aria-pressed',String(n.dataset.z===z))
   const dialogo=!!dati.scene[z]
   mostraCast(z)
-  const categorie={misure:'Angolo, velocità e cadute',incontri:'Incontri in pista',giudizio:'A fine lezione',lode:'Quando la curva riesce',podio:'Speaker e traguardo',dintorni:'Voci di passaggio',rivali:'Rivali e sfidanti',maestro:'Correzioni e incoraggiamenti',avvisi:'Partenza, ripresa e fatica',distanza:'Ultime forze',toni:'Toni “Lamina”',banco:'Al banco',storia:'Missioni',pattuglia:'Pattuglia',passanti:'Proteste e brindisi',scuola:'Primi passi, fotocamera e lezioni'}
+  const categorie={pericolo:'Allarmi e cadute',evoluzioni:'Salti con gli sci e la tavola',sentieri:'Vie segrete, gradi e record',oggetti:'Attrezzatura e oggetti',misure:'Angolo, velocità e cadute',incontri:'Incontri in pista',giudizio:'A fine lezione',lode:'Quando la curva riesce',podio:'Speaker e traguardo',dintorni:'Voci di passaggio',rivali:'Rivali e sfidanti',maestro:'Correzioni e incoraggiamenti',avvisi:'Partenza, ripresa e fatica',distanza:'Ultime forze',toni:'Toni “Lamina”',banco:'Al banco',storia:'Missioni',premi:'Lo speaker a fine missione',pattuglia:'Pattuglia',passanti:'Proteste e brindisi',scuola:'Primi passi, fotocamera e lezioni'}
   el('#titolo').textContent=categorie[z]??'Conversazioni'
   const categoria=nome=>nome.startsWith('maestro-')||nome.startsWith('ritmo-')||nome.startsWith('aiuto-')?'maestro':nome.split('-')[0]
   const l=dialogo ? dialoghi().map(([r],i)=>(i+1)+' · '+r.testo)
     : z==='misure' ? esempiMisure(interprete.value,dati.frasi)
     : Object.keys(dati.frasi).filter(k=>{
       const tipo=categoria(dati.frasi[k][0][0])
+      if(z==='pericolo') return ['pericolo','tonfi'].includes(tipo)
+      if(z==='evoluzioni') return tipo===z || k==='Doppio!'
+      if(z==='sentieri') return ['sentieri','scoperte','uscite'].includes(tipo)
       if(z==='rivali') return tipo==='rivali' || tipo==='inviti'
       if(z==='incontri') return tipo===z && k.startsWith(interprete.value+'/')
       if(z==='podio') return ['podio','conto'].includes(tipo)||k==='Via!'

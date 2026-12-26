@@ -451,8 +451,9 @@ function atterraggio() {
 const saltoDavanti = (P, d) => { const j = P.salti.find((q) => q.h >= 1 && q.s - d.s > -6 && Math.abs(q.l - d.x) < 7); return j ? j.s - d.s : null }
 function salti(dt) {
   if (S.giro?.salita || !(S.giro || S.lezione.tipo === 'gara')) return
-  const e = trick.passo(dt, S.d, S.m, S.giro ? S.R.extra.sorprese.davanti(S.d.x, S.d.z, S.d.rotta) : saltoDavanti(S.lezione.gara, S.d), S.demo)
-  if (e?.tipo === 'annuncio') { suono.nota(784, 0.1); suono.nota(1175, 0.18, 0.1, 0.14); if (!e.zitto) voce.di(`${e.t.nome}! ${e.t.come}`, { forza: false, ritmo: 1.2 }) }
+  const avanti = S.giro ? S.R.extra.sorprese.davanti(S.d.x, S.d.z, S.d.rotta) : saltoDavanti(S.lezione.gara, S.d)
+  const e = trick.passo(dt, S.d, S.m, avanti, S.demo)
+  if (e?.tipo === 'annuncio') { suono.nota(784, 0.1); suono.nota(1175, 0.18, 0.1, 0.14); if (!e.zitto) voce.di(`${e.t.nome}! ${e.t.come}`, { forza: false, ritmo: 1.2, ciglio: avanti / S.d.v }) }
   else if (e?.tipo === 'fatto') { S.fatta = S.tempo; if (S.lezione.tipo === 'gara') S.punti += 500 * S.combo; suono.bene(); if (S.giro) { azioni.moneta(e.premio ?? 5); for (const id of e.tutti ?? [e.t.id]) fatto('trick', id) } avviso(S.giro ? `${e.t.nome}! +${e.premio ?? 5}` : `${e.t.nome}! +500`, 'trick', 1800); voce.di(e.doppio ? 'Doppio!' : 'Trick!') }
 }
 const scatola = Object.assign(document.createElement('div'), { id: 'garaBox' }); $('sci').append(scatola)

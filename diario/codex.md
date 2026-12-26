@@ -114,3 +114,13 @@ Passano 246 casi numerici da `TIPI`, tutti i 48 controlli della storia, build, c
 Aggiunte 508 prese per Samuel, Otto, Nives e Jonas fra `public/voci`, copione, indice, censimento e crediti. Tutti e sei ora seguono l'angolo, la velocità e le cadute. Le voci più rapide perdevano alcune consonanti finali. Nuove prese con l'attacco più lungo, fra cui «Andavi a» per Jonas. Restano alcuni accenti poco locali. Il totale arriva a 2.336 tagli, 69 minuti e 36 secondi. I pacchetti sono 170 per formato, caricati per scena salvo quelli fissi del maestro e del conto alla rovescia.
 
 Passano 738 combinazioni numeriche, build e cache nei due formati. Sul ramo a 3fc7b91 passano anche i casi tocco e corpo dei comandi e tutte le 21 risalite. Sul Pixel provare la prima discesa in assenza di rete dopo il completamento della cache e verificare memoria e latenza dopo diversi incontri.
+
+## Richiami in volo, pericoli e premi
+
+Su main 2a2b8a8 aggiunte 152 prese. Ora sono 2.488, 73 minuti e 53 secondi in 180 pacchetti per formato. Aggiornati indice, copione, crediti e pagina di ascolto. Il censimento include anche le cause di caduta aggiunte da tavola e rifugi e i 15 titoli effettivamente annunciati. In caso di ripetizione o lavoretto lo speaker varia fra quattro battute.
+
+A casa: in `src/main.js` passo alla voce i secondi al ciglio, dalla distanza già calcolata per `trick.passo`. Nessun cambio alla fisica, alla lettura del corpo o ai comandi.
+
+In `src/voce.js` i richiami delle 11 figure durano da 0,625 a 1,485 secondi e vengono scelti dopo la decodifica. Se nessuna variante finisce in tempo resta la figura. L’attesa per il caricamento scade dopo 220 ms. Solo con il corpo o in dimostrazione si conserva in memoria il pacchetto dei gesti dell’attrezzo attivo. I pericoli passano davanti alle altre voci. Registrate anche le cadute, le vie segrete, i gradi e la spiegazione degli oggetti.
+
+Passano 28 gruppi di prove voci, build e cache Opus e AAC. Su 3fc7b91 la prova avventura non rileva i due scontri nel tempo di parete disponibile e non vede il volo su cinque rampe con la grafica software. La simulazione di salti passa su tutte le 31 rampe a 120, 60, 30 e 20 fotogrammi al secondo. Resta la verifica degli scontri a tempo simulato. Sul Pixel provare i richiami con la fotocamera e con le cuffie Bluetooth, che aggiungono ritardo. Alcuni annunci di fine missione hanno ancora una cadenza troppo uniforme.
