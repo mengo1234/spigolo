@@ -1,3 +1,4 @@
+import { lungoGamba, toppePista } from './toppe-pista.js'
 // L'altra gente: chi scia sulle piste, chi mangia ai rifugi, chi fa la coda o sale in seggiovia. Figure fatte apposta per stare
 // in tanti: poche migliaia di triangoli, i colori sui vertici (netti, a zone) e un solo atlante di dettagli (viso, cerniere,
 // cuciture, lente a specchio). La forma non dipende dai colori: la stessa maglia veste persone diverse.
@@ -56,7 +57,13 @@ function disegnaAtlante(x, visi) {
   }
   dentro(Q.giacca, busto(false)); dentro(Q.piuma, busto(true))
   dentro(Q.manica, (w, h) => { x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h); pieghe(w, h, 22, 11); rinforziSagoma(x, true); for (let i = 0; i < 6; i++) riga([w * 0.05, h * (0.47 + i * 0.018), w * 0.45, h * (0.49 + i * 0.015)], 2.5, 'rgba(0,0,0,.13)'); riga([w * 0.25, 0, w * 0.27, h], 2, '#9c9c9c'); riga([w * 0.75, 0, w * 0.73, h], 2, '#a8a8a8'); x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(0, h - 24, w, 24); for (let i = 0; i < w; i += 5) riga([i, h - 24, i, h], 1.5, 'rgba(0,0,0,.2)'); cerniera([w * 0.6, h * 0.14, w * 0.6, h * 0.27]) })
-  dentro(Q.gamba, (w, h) => { x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h); pieghe(w, h, 24, 23); for (const u of [0.25, 0.75]) riga([u * w, 0, u * w, h], 2, '#8e8e8e'); riga([w * 0.32, h * 0.46, w * 0.68, h * 0.46], 2.5, '#8e8e8e'); riga([w * 0.34, h * 0.63, w * 0.66, h * 0.63], 2.5, '#8e8e8e'); for (const u of [0.13, 0.87]) cerniera([w * u, h * 0.18, w * u, h * 0.4]); riga([0, h * 0.04, w, h * 0.04], 5, '#777'); for (let i = 0; i < 4; i++) riga([0, h * (0.9 + i * 0.022), w, h * (0.905 + i * 0.022)], 2, 'rgba(0,0,0,.18)') })
+  dentro(Q.gamba, (w, h) => {
+    x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h)
+    pieghe(w, h, 24, 23)
+    toppePista(x)
+    riga([0, h * 0.04, w, h * 0.04], 5, '#777')
+    for (let i = 0; i < 4; i++) riga([0, h * (0.9 + i * 0.022), w, h * (0.905 + i * 0.022)], 2, 'rgba(0,0,0,.18)')
+  })
   dentro(Q.lente, (w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ffffff'); g.addColorStop(0.42, '#d0d0d0'); g.addColorStop(0.55, '#5c5c5c'); g.addColorStop(1, '#a8a8a8'); x.fillStyle = g; x.fillRect(0, 0, w, h)
     x.fillStyle = '#e8e8e8'; x.beginPath(); x.moveTo(0, h * 0.58); for (let i = 0; i <= 16; i++) x.lineTo(i * w / 16, h * (0.55 - 0.16 * caso(i * 9))); x.lineTo(w, h * 0.6); x.closePath(); x.fill() // le montagne riflesse
     x.fillStyle = 'rgba(255,255,255,.85)'; for (const [a, l] of [[0.16, 0.055], [0.25, 0.018], [0.7, 0.04]]) { x.beginPath(); x.moveTo(w * a, 0); x.lineTo(w * (a + l), 0); x.lineTo(w * (a + l - 0.16), h); x.lineTo(w * (a - 0.16), h); x.closePath(); x.fill() } })
@@ -399,7 +406,7 @@ function gamba(B, J, C, i, lod) {
   const banda = (t) => (t < 0.45 ? 0 : t < 0.6 ? 1 : t < 0.84 ? 2 : 3)
   griglia(B, tagli.length - 1, lati, punto,
     (i_, j) => { const a = -Math.PI / 2 + (j + 0.5) / lati * Math.PI * 2, fuori = (i ? -1 : 1) * Math.cos(a) > 0.85; return Z('gamba', banda((tagli[i_] + tagli[i_ + 1]) / 2) * 2 + (fuori ? 1 : 0)) },
-    (k, j) => uvQ(Q.gamba, j / lati, 1 - tagli[k]))
+    (k, j) => uvQ(Q.gamba, lungoGamba(i,j,lati), 1 - tagli[k]))
 }
 /** Lo scarpone. Da sci: guscio e gambale rigidi, ganci, perno. Da tavola: più alto e morbido, suola chiara, lacci; il gambale segue la tibia. Colori: coloriGente (0..4 da sci, 5..9 da tavola). */
 function scarpa(B, J, C, i, lod) {

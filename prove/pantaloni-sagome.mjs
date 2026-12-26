@@ -24,6 +24,18 @@ function verifica(serie,n,lod) {
   const orli=[]
   for(let i=0;i<2;i++) {
     const indici=gambe.slice(primo+i*passo,primo+(i+1)*passo)
+    // Il davanti chiude il pannello alle due estremità dell'atlante.
+    // La cerniera a sinistra del disegno deve stare sul lato esterno
+    // di entrambe le cosce, anche con la maglia a quattro settori.
+    const u = k => (uv.getX(k)*1024 - 258)/252
+    for(let j=0;j<indici.length;j+=6){
+      const settore = (j/6)%lati[lod]
+      const quad = Array.from(indici.slice(j,j+6),u)
+      const inizio = (i ? lati[lod]-1-settore : settore)/lati[lod]
+      assert(Math.abs(Math.min(...quad)-inizio)<.0001)
+      assert(Math.abs(Math.max(...quad)-inizio-1/lati[lod])<.0001)
+      if(zone[indici[j]] & 1) assert(Math.max(...quad)<=.5)
+    }
     const v=Math.min(...Array.from(indici,k=>uv.getY(k)))
     orli.push([...new Set(indici.filter(k=>uv.getY(k)===v))])
   }
