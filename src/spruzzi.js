@@ -40,7 +40,7 @@ function atlante(L = 128) {
 }
 let forma = null
 
-const STATO = 12, IST = 11 // numeri per particella: nello stato e nel disegno
+const STATO = 13, IST = 11 // numeri per particella: nello stato e nel disegno
 
 /** Di notte anche la polvere degli sci si abbassa (src/notturna.js). */
 export const SCURO = { value: new THREE.Color(1, 1, 1) }
@@ -95,12 +95,12 @@ export class Spruzzi {
   }
 
   /** dim: mezzo lato in metri. suolo: quota della neve sotto, per non tagliare i batuffoli. */
-  lancia(x, y, z, vx, vy, vz, dim = 0.05, tipo = GRANELLO, suolo = y - 0.06, forza = 1) {
+  lancia(x, y, z, vx, vy, vz, dim = 0.05, tipo = GRANELLO, suolo = y - 0.06, forza = 1, svelta = 1) { // svelta: quanto in fretta svanisce (0.4 = resta appesa a lungo e ricade)
     if (tipo !== GRANELLO && this.pieno > this.max && Math.random() < 0.95) return
     const i = this.i = (this.i + 1) % this.n, s = this.s, k = i * STATO, F = this.flusso; let eta = 0
     if (F) { const u = Math.random(), t = eta = u * F.dt; x += vx * t - F.x * u; y += vy * t - F.y * u; z += vz * t - F.z * u; suolo -= F.y * u } // nata lungo la strada fatta in questo fotogramma, non tutta in un punto: il getto è continuo a ogni velocità
     s[k] = x; s[k + 1] = y; s[k + 2] = z; s[k + 3] = vx; s[k + 4] = vy; s[k + 5] = vz
-    s[k + 6] = 1 - eta; s[k + 7] = dim * (0.7 + 0.6 * Math.random()); s[k + 8] = Math.random(); s[k + 9] = tipo; s[k + 10] = suolo; s[k + 11] = forza
+    s[k + 6] = 1 - eta * svelta; s[k + 7] = dim * (0.7 + 0.6 * Math.random()); s[k + 8] = Math.random(); s[k + 9] = tipo; s[k + 10] = suolo; s[k + 11] = forza; s[k + 12] = svelta
     if (this.vivi < i + 1) this.vivi = i + 1
   }
 
@@ -122,7 +122,7 @@ export class Spruzzi {
       const tipo = s[k + 9], f = tipo === GRANELLO ? fg : tipo === NUVOLA ? fn : fv
       s[k + 3] *= f; s[k + 5] *= f; s[k + 4] = s[k + 4] * f - (tipo === GRANELLO ? 9 : tipo === NUVOLA ? 1.1 : 0) * dt
       s[k] += s[k + 3] * dt; s[k + 1] += s[k + 4] * dt; s[k + 2] += s[k + 5] * dt
-      s[k + 6] -= dt * (tipo === GRANELLO ? 1.25 : tipo === NUVOLA ? 0.8 + s[k + 8] * 0.5 : 0.45)
+      s[k + 6] -= dt * s[k + 12] * (tipo === GRANELLO ? 1.25 : tipo === NUVOLA ? 0.8 + s[k + 8] * 0.5 : 0.45)
       if (s[k + 1] < s[k + 10]) { if (tipo === GRANELLO && s[k + 4] < 0) s[k + 6] = 0; else { s[k + 1] = s[k + 10]; s[k + 4] = Math.max(0, s[k + 4]) } }
       const v = s[k + 6]; if (v <= 0) continue
       ultimo = i + 1

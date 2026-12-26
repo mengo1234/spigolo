@@ -2,13 +2,23 @@
 // sciatore e a dare una piccola spinta. Nessun filtro che ritardi: reagisce nello stesso fotogramma.
 import { limita } from './corpo.js'
 
+/** Dove sono le braccia nella racchettata col tasto, u da 0 a 1: quanto comandano loro, e quanto sono indietro (0 = puntali piantati davanti, 1 = mani dietro i fianchi). */
+export function remata(u) {
+  if (!u) return null; const l = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+  return { quanto: l(0, 0.16, u) * (1 - l(0.78, 1, u)), dietro: l(0.22, 0.58, u) }
+}
+
 export class Racchette {
-  constructor() { this.forza = 0; this.moto = 0; this.pronto = true; this.b = [null, null] }
+  constructor() { this.forza = 0; this.moto = 0; this.pronto = true; this.b = [null, null]; this.rema = 0 }
+
+  /** La racchettata col tasto (levette, tastiera): le braccia vanno avanti, puntano e tirano. Tornando true dal passo la spinta parte quando i puntali mordono. */
+  batti() { if (this.rema) return false; this.rema = 1e-4; this.dato = false; return true }
 
   /** braccia: le direzioni misurate (x, y, avanti). Restituisce true nel momento in cui parte una spinta. */
   passo(braccia, dt) {
     this.forza = Math.max(0, this.forza - dt * 1.6)
     this.moto = Math.max(0, this.moto - dt * 1.4)
+    if (this.rema) { this.rema += dt / 0.78; if (this.rema >= 1) this.rema = 0; else if (this.rema > 0.24 && !this.dato) { this.dato = true; this.forza = 1; return true } }
     if (!braccia) return false
     let scese = 0, tornate = 0
     for (const [i, l] of ['S', 'D'].entries()) {

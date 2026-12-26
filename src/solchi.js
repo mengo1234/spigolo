@@ -42,7 +42,8 @@ export class Solchi {
   lunga(n) { n = Math.min(this.n, n | 0); if (n === this.usa) return; this.svuota(); this.usa = n; this.indici() }
   svuota() { this.P.array.fill(0); this.K.array.fill(0); this.P.needsUpdate = this.K.needsUpdate = true; this.testa = 0; this.tratto = null; this.vuoto = true; this.m.visible = this.k.visible = false }
   /** Gli sci si staccano dalla neve: il canale finisce lì, con la sua parete davanti. */
-  azzera() { if (this.tratto) { this.testa = (this.testa + DAVANTI + 2) % this.usa; this.tratto = null } }
+  azzera(aperta = false) { if (this.tratto && aperta) { const da = (this.testa - 1 + this.usa) % this.usa; for (let i = 0; i <= DAVANTI + 2; i++) this.copia(this.dopo(i), da); this.manda(this.testa, DAVANTI + 3); this.testa = this.dopo(1); this.tratto = null } // aperta: qui comincia un'altra buca (chi cade), niente parete
+    if (this.tratto) { this.testa = (this.testa + DAVANTI + 2) % this.usa; this.tratto = null } }
 
   /**
    * Va avanti con chi scia. o: { x, z, dx, dz (dove si va), prof (metri), mezzo (dal centro a ogni sci), largo (mezza larghezza di uno sci),
@@ -54,8 +55,9 @@ export class Solchi {
     if (this.vuoto) { this.vuoto = false; this.m.visible = this.k.visible = true } // i programmi sono già pronti: scena.js li prepara anche per le cose nascoste
     const prima = this.testa
     if (!T) { T = this.tratto = { o: { ...o }, da: this.testa }; const D = o.davanti ?? 0.9
+      if (o.aperto) { const q = { ...o, x: o.x - o.dx * 0.35, z: o.z - o.dz * 0.35 }; this.chiusa(this.testa, q, 0); this.testa = this.dopo(1); this.sezione(this.dopo(1), q, 1, 0); this.schiaccia(this.testa, this.dopo(1)); this.testa = this.dopo(2) } else { // si esce da un'altra buca
       this.chiusa(this.testa, o, -D - 0.12); this.testa = this.dopo(1) // si comincia con una parete: la neve era intera fino a qui
-      for (const [a, k] of [[1, 0], [0.86, 0.7], [0.5, 1]]) { this.s += PASSO; this.sezione(this.testa, { ...o, x: o.x - o.dx * a * D, z: o.z - o.dz * a * D }, k, 0); this.testa = this.dopo(1) } }
+      for (const [a, k] of [[1, 0], [0.86, 0.7], [0.5, 1]]) { this.s += PASSO; this.sezione(this.testa, { ...o, x: o.x - o.dx * a * D, z: o.z - o.dz * a * D }, k, 0); this.testa = this.dopo(1) } } }
     const u = T.o, d = Math.hypot(o.x - u.x, o.z - u.z), quante = Math.floor(d / PASSO)
     for (let i = 1; i <= Math.min(quante, 14); i++) {
       const f = i / Math.max(1, Math.min(quante, 14)) * (quante * PASSO / d), q = {}; for (const c in o) q[c] = u[c] + (o[c] - u[c]) * f
@@ -95,6 +97,7 @@ export class Solchi {
   }
   /** La parete in fondo: tutta la sezione raccolta in un punto sotto la neve, `a` metri avanti. */
   chiusa(k, o, a) { const x = o.x + o.dx * a, z = o.z + o.dz * a; this.punto(k, x, this.quota(x, z) - 0.05, z) }
+  copia(k, da) { this.P.array.copyWithin(k * C * 3, da * C * 3, (da + 1) * C * 3); this.K.array.copyWithin(k * L * 3, da * L * 3, (da + 1) * L * 3) }
   /** Il posto vuoto fra la testa e la coda: raccolto dove comincia la coda, così non si tende nessun telo. */
   schiaccia(k, e) { const P = this.P.array, q = (e * C + 6) * 3; this.punto(k, P[q], P[q + 1], P[q + 2]) }
   punto(k, x, y, z) { const P = this.P.array, K = this.K.array; for (let i = 0; i < C; i++) { const q = (k * C + i) * 3; P[q] = x; P[q + 1] = y; P[q + 2] = z } for (let i = 0; i < L; i++) { const q = (k * L + i) * 3; K[q] = x; K[q + 1] = y; K[q + 2] = z } }

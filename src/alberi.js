@@ -227,7 +227,7 @@ const TAGLIO = `
 const ADDOSSO = 'if(fronda<-.5) vSoglie.x*=fronda<-.8 ? smoothstep(8.8,9.1,lontananza) : smoothstep(3.6,3.9,lontananza);'
 // Vento, sole e tempo sono gli stessi per tutto il bosco. uVento: 0 fermo, 1 brezza.
 export const ARIA_BOSCO = { uTempo: { value: 0 }, uVento: { value: 1 }, uSole: { value: new THREE.Vector3(-0.56, 0.47, 0.68).normalize() },
-  uChi: { value: new THREE.Vector4(0, -1e4, 0, 0) }, uScosse: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, -99, 0)) } } // chi passa fra i rami (x, y, z, raggio) e gli ultimi alberi urtati (x, z, quando, quanto forte)
+  uChi: { value: new THREE.Vector4(0, -1e4, 0, 0) }, uSoffio: { value: new THREE.Vector4(0, 0, 1, 0) }, uSoffioV: { value: new THREE.Vector2(0, 1) }, uScosse: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, -99, 0)) } } // chi passa fra i rami (x, y, z, raggio) e gli ultimi alberi urtati (x, z, quando, quanto forte)
 // Contro sole gli aghi si accendono: luce che passa attraverso, più forte sul bordo della chioma e guardando verso il sole.
 // Poi un velo d'aria azzurra cresce con la distanza: il bosco lontano si stacca da quello vicino e non diventa una macchia nera.
 const LUCE = /* glsl */`
@@ -253,7 +253,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
   const u = m.userData.u = { uEntra: { value: new THREE.Vector2(...entra) }, uEsce: { value: new THREE.Vector2(...esce) } }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u, ARIA_BOSCO)
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fronda; attribute vec2 pendio; varying float vFronda,vVelo,vAlto; varying vec2 vSoglie; uniform vec2 uEntra,uEsce; uniform float uTempo,uVento; uniform vec4 uChi, uScosse[4];')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float fronda; attribute vec2 pendio; varying float vFronda,vVelo,vAlto; varying vec2 vSoglie; uniform vec2 uEntra,uEsce; uniform float uTempo,uVento; uniform vec4 uChi, uSoffio, uScosse[4]; uniform vec2 uSoffioV;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vFronda=fronda; { vec3 q=(instanceMatrix*vec4(position,1.)).xyz-instanceMatrix[3].xyz; vAlto=q.y-.25-dot(pendio,q.xz); } // metri sopra la neve, che qui segue il pendio
         { vec3 pie=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz; float lontananza=distance(pie.xz, cameraPosition.xz); ${SOGLIE} ${ADDOSSO} ${ARIA}
@@ -269,6 +269,8 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7]) {
             vec3 M=(instanceMatrix*vec4(transformed,1.)).xyz, spinta=vec3(0.);
             // un albero urtato trema e si calma, i rami più della cima del tronco
             for(int k=0;k<4;k++){ float eta=uTempo-uScosse[k].z; if(eta>=0. && eta<3.5 && distance(pie.xz,uScosse[k].xy)<.4){ float s=uScosse[k].w*exp(-eta*1.7); spinta+=vec3(sin(eta*15.+position.y*4.),.5*sin(eta*19.+r*3.),cos(eta*13.+position.y*5.))*s*(.05*position.y*position.y*grande*.12+.11*cede); } }
+            // il soffio della valanga li piega tutti dalla stessa parte: la cima di più, e frustano
+            if(uSoffio.w>0.){ float s=uSoffio.w*(1.-smoothstep(.45,1.,distance(pie.xz,uSoffio.xy)/uSoffio.z)); spinta+=vec3(uSoffioV.x,-.22,uSoffioV.y)*s*(.8+.2*sin(uTempo*11.+pie.x)+.1*sin(uTempo*23.+pie.z+position.y*5.))*(.2*position.y*position.y*grande+.22*cede); }
             // chi passa sposta i rami: si aprono di lato e si richiudono dietro
             vec3 v=M-uChi.xyz; v.y*=.62; float d=length(v); if(uChi.w>0. && d<uChi.w){ float k=1.-d/uChi.w; k=k*(2.-k); spinta+=vec3(v.x/max(d,.05),.28,v.z/max(d,.05))*k*uChi.w*.85*cede; }
             // i rami bassi si posano sulla neve invece di entrarci
@@ -576,7 +578,7 @@ export class Bosco {
     const [buf, n] = this.vicini, ora = new Set()
     for (let k = 0; k < n; k++) {
       const o = k * 24, dx = buf[o + 17] - x, dz = buf[o + 18] - z; if (dx > 5 || dx < -5 || dz > 5 || dz < -5) continue
-      const tipo = buf[o + 16], h = buf[o + 5]; if (tipo > TIPI + 1) continue
+      const tipo = buf[o + 16], h = buf[o + 5]; if (tipo === TIPI + 4 && dx * dx + dz * dz < 0.3) this.schiaccia(x, z, 0.55); if (tipo > TIPI + 1) continue
       const R = tipo === 3 ? h * 0.10 : tipo < TIPI ? Math.min(3, h * 0.19) : h * 0.34 + 0.3; if (dx * dx + dz * dz > R * R) continue
       const chiave = buf[o + 17] * 8192 + buf[o + 18]; ora.add(chiave); if (q.dentro.has(chiave) || v < 1.2) continue
       const forza = Math.min(1, 0.25 + v / 12); U.uScosse.value[q.n++ % 4].set(buf[o + 17], buf[o + 18], t, forza)
@@ -584,6 +586,25 @@ export class Bosco {
       vivo.manda('frasca', { x: buf[o + 17], z: buf[o + 18], forza })
     }
     q.dentro = ora
+  }
+
+  /** I ciuffi e i sassi che bucano la neve, dove passa qualcuno, finiscono sotto quella smossa e ci restano. */
+  schiaccia(x, z, r) {
+    const [buf, n] = this.vicini; let fatti = 0
+    for (let k = 0; k < n; k++) { const o = k * 24; if (buf[o + 16] !== TIPI + 4 || Math.hypot(buf[o + 17] - x, buf[o + 18] - z) > r || buf[o + 13] < -9e3) continue; buf[o + 13] = -1e4; fatti++ }
+    if (!fatti) return; this.taglio.x = 1e9; const P = this.piante.get(Math.floor((z - this.M.min[1]) / TASS) * 100 + Math.floor((x - this.M.min[0]) / TASS))
+    for (let k = 0; P && k < P.zolle.length; k += 8) if (Math.hypot(P.zolle[k] - x, P.zolle[k + 2] - z) <= r) P.zolle[k + 1] = -1e4
+  }
+  /** Un colpo nella neve (atterraggio, valanga) in (x, y, z): gli alberi entro `raggio` metri tremano e si scaricano. fx: effetti.js, per le zolle. */
+  scrolla(x, y, z, raggio, forza, fx = null, quanti = 3) {
+    const U = ARIA_BOSCO, q = this.chi ??= { x, z, t: 0, dentro: new Set(), n: 0 }, [buf, n] = this.vicini, V = []
+    for (let k = 0; k < n; k++) { const o = k * 24, d = Math.hypot(buf[o + 17] - x, buf[o + 18] - z); if (d < raggio && buf[o + 16] < 5 && d > 0.5) V.push([d, o]) }
+    V.sort((a, b) => a[0] - b[0]); for (const [d, o] of V.slice(0, quanti)) {
+      const f = forza * (1 - 0.7 * d / raggio), h = buf[o + 5], X = buf[o + 17], Z = buf[o + 18], R = Math.min(2.8, h * (buf[o + 16] === 3 ? 0.1 : 0.18)), sp = this.M.spruzzi, y0 = buf[o + 13] ?? y; U.uScosse.value[q.n++ % 4].set(X, Z, U.uTempo.value, f)
+      if (sp) for (let i = 0; i < 34 * f; i++) { const a = Math.random() * 6.283, u = Math.random(), r = R * (1 - 0.75 * u) * (0.5 + 0.5 * Math.random()), polvere = i % 5 < 2, Y = y0 + h * (0.15 + 0.62 * u); sp.lancia(X + Math.cos(a) * r, Y, Z + Math.sin(a) * r, Math.cos(a) * 0.5, -0.3 - Math.random(), Math.sin(a) * 0.5, polvere ? 0.2 : 0.045, polvere ? 1 : 0, y0 + 0.1, 0.9, 0.55) }
+      if (fx?.zolle) for (let i = 0; i < 6 * f; i++) { const a = Math.random() * 6.283, r = R * (0.4 + 0.5 * Math.random()); fx.zolle.lancia(X + Math.cos(a) * r, y0 + h * (0.12 + 0.3 * Math.random()), Z + Math.sin(a) * r, 0, -0.5, 0, 0.07, 14) }
+    }
+    return V.length
   }
 
   /** A ogni fotogramma: un pezzo di bosco nuovo se serve, e si rismista quando chi guarda si sposta o si gira. */
