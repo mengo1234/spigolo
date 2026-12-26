@@ -54,7 +54,7 @@ class Coppia {
   }
   // Il vincolo vive nel sistema del busto, gli sci sono figli dei piedi.
   // La matrice inversa toglie il movimento dei passi, anche in salita.
-  porta(tu,i) {
+  porta(tu,i,rotazione=this.accosta) {
     const t = this.destra, P = tu.piedi[i], sci = P.userData.sci
     const I = this.inv.copy(P.quaternion).invert()
     const mano = tu.guanti[1].mano, peso = lim(t.k,.85,1)
@@ -63,7 +63,7 @@ class Coppia {
     c.addScaledVector(t.p,1-peso).addScaledVector(mano.position,peso)
     c.sub(P.position).applyQuaternion(I)
     sci.position.lerp(c,this.accosta)
-    sci.quaternion.slerp(this.giro.copy(I).multiply(giro).multiply(assi[i]),this.accosta)
+    sci.quaternion.slerp(this.giro.copy(I).multiply(giro).multiply(assi[i]),rotazione)
     const m = P.userData.lama.morphTargetInfluences
     m[0] *= 1 - this.accosta
     m[1] *= 1 - this.accosta
