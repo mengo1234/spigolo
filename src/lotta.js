@@ -81,7 +81,7 @@ class InPista extends Colpito {
   dietro() { const c = this.L.scena3.c, e = c.matrixWorld.elements; return (this.n.x - e[12]) * -e[8] + (this.n.z - e[14]) * -e[10] < 0 }
   passo(dt) {
     const n = this.n, c = this.c, o = this.o; if (!this.finito && n.azione !== this.azione) return this.lascia(false) // un'arma, un botto: da qui in poi comanda la paura
-    if (n.parla > 0 && (this.R.morto || !(this.azione.t < this.detto))) n.parla = 0.001 // quello che stava per dire prima, adesso no
+    if (n.parla > 0 && (this.R.morto || !(this.azione.t < this.detto))) { n.parla = 0; if (n.fum) n.fum.visible = false } // quello che stava per dire prima, adesso no
     this.azione.t += dt; if (this.R.passo(dt) || this.morto) return; if (this.finito) return this.lascia(true); o.visto = this.L.gente.corpi.giro
     const x = c.x + this.x0, z = c.z + this.z0; this.L.gente.posa(n, x, z, c.giro, 0.012); if (this.azione.terra) { this.azione.x = x; this.azione.z = z } c.quadro(dt, o.riga); this.cose()
   }

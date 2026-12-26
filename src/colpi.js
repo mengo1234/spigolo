@@ -3,13 +3,13 @@
 import { limita } from './corpo.js'
 import { liscio, misto } from './posa-piedi.js'
 
-/** u in secondi. mano: 0 sinistra, 1 destra, 2 tutte e due. gap: a che distanza dal corpo si arriva. tieni: quanto resta incollato. */
+/** u in secondi. mano: 0 sinistra, 1 destra, 2 tutte e due. gap: a che distanza dal punto colpito si arriva, col braccio quasi disteso (nel gancio ad angolo retto). tieni: quanto resta incollato. */
 export const MOSSE = {
-  jab: { arriva: 0.12, resta: 0.17, fine: 0.33, gap: 0.86, tieni: 0.05, dove: 'testa', forza: 1 },
-  diretto: { arriva: 0.18, resta: 0.25, fine: 0.48, gap: 0.84, tieni: 0.075, dove: 'testa', forza: 1 },
-  gancio: { arriva: 0.21, resta: 0.28, fine: 0.54, gap: 0.7, tieni: 0.09, dove: 'testa', forza: 1 },
-  corpo: { arriva: 0.2, resta: 0.28, fine: 0.52, gap: 0.74, tieni: 0.085, dove: 'pancia', forza: 1 },
-  spinta: { arriva: 0.22, resta: 0.34, fine: 0.6, gap: 0.66, tieni: 0.06, dove: 'petto', forza: 1 },
+  jab: { arriva: 0.12, resta: 0.17, fine: 0.33, gap: 1.02, tieni: 0.05, dove: 'testa', forza: 1 },
+  diretto: { arriva: 0.18, resta: 0.25, fine: 0.48, gap: 1.2, tieni: 0.075, dove: 'testa', forza: 1 },
+  gancio: { arriva: 0.21, resta: 0.28, fine: 0.54, gap: 0.75, tieni: 0.09, dove: 'testa', forza: 1 },
+  corpo: { arriva: 0.2, resta: 0.28, fine: 0.52, gap: 1.14, tieni: 0.085, dove: 'pancia', forza: 1 },
+  spinta: { arriva: 0.22, resta: 0.34, fine: 0.6, gap: 1.0, tieni: 0.06, dove: 'petto', forza: 1 },
   calcio: { arriva: 0.25, resta: 0.31, fine: 0.62, gap: 0.62, tieni: 0.05, dove: 'pancia', forza: 1 },
 }
 const SERIE = [['jab', 'diretto', 'gancio'], ['jab', 'jab', 'diretto', 'spinta'], ['diretto', 'gancio', 'corpo'], ['jab', 'corpo', 'gancio', 'diretto'], ['corpo', 'gancio', 'diretto'], ['jab', 'diretto', 'corpo', 'gancio']]
@@ -21,7 +21,7 @@ export class Serie {
   prossimo(t, { corsa = false, aggrappato = false, lontano = 0, terra = false } = {}) {
     if (terra) { const dove = Math.random() < 0.42 ? 'testa' : Math.random() < 0.7 ? 'pancia' : 'petto'; this.i = 9; return { che: 'calcio', mano: 1, dove, M: MOSSE.calcio, piccolo: 1, alto: 0, lato: 0 } } // chi è già giù si prende a calci
     let che, L = SERIE[this.s]; if (corsa || aggrappato) che = 'spinta'; else { if (!L || this.i >= L.length || t - (this.t ?? -9) > 1.25) { let s; do s = Math.random() * SERIE.length | 0; while (s === this.s); this.s = s; this.i = 0; L = SERIE[s] } che = L[this.i++]; if (lontano > 1.35 && (che === 'gancio' || che === 'corpo')) che = 'diretto' } this.t = t
-    const mano = che === 'spinta' ? 2 : che === 'jab' ? 0 : che === 'diretto' ? 1 : this.mano === 2 ? Math.random() * 2 | 0 : 1 - this.mano; this.mano = mano; return { che, mano, dove: MOSSE[che].dove, M: MOSSE[che], piccolo: 0.92 + Math.random() * 0.16, alto: Math.random() * 0.06 - 0.03, lato: Math.random() * 0.05 - 0.025 }
+    const mano = che === 'spinta' ? 2 : che === 'jab' ? 0 : che === 'diretto' ? 1 : this.mano === 2 ? Math.random() * 2 | 0 : 1 - this.mano; this.mano = mano; return { che, mano, dove: MOSSE[che].dove, M: MOSSE[che], piccolo: 0.97 + Math.random() * 0.06, alto: Math.random() * 0.06 - 0.03, lato: Math.random() * 0.05 - 0.025 }
   }
 }
 
@@ -38,8 +38,8 @@ export function tira(F, C, u, T, grosso) {
   if (C.che === 'calcio') return calcia(F, C, u, T, grosso); const { M } = C, a = M.arriva * 0.42, c = liscio(0, a, u) * (1 - liscio(a, M.arriva * 0.8, u)), anca = liscio(a * 0.75, M.arriva * 0.86, u), spalla = liscio(a, M.arriva, u), torna = liscio(M.resta, M.fine, u), via = (liscio(a * 1.15, M.arriva, u) ** 1.7) * (1 - torna), dopo = 1 - torna, due = C.mano === 2, s = due ? 0 : C.mano ? 1 : -1, forte = C.che === 'jab' ? 0.5 : 1, k = liscio(0, 0.05, u) * (1 - liscio(M.fine - 0.12, M.fine, u) * 0.6)
   // il peso: dal piede dietro a quello davanti
   F.a[2] += 0.055 * c * forte - 0.115 * anca * dopo * (forte + 0.2); F.a[1] -= 0.035 * c + (C.che === 'corpo' ? 0.13 : 0.04) * anca * dopo; F.a[0] -= s * 0.035 * anca * dopo * forte - s * 0.03 * c
-  const gira = due ? 0 : -s * ((C.che === 'jab' ? 0.55 : C.che === 'gancio' ? 1.0 : 0.88) * spalla * dopo - (C.che === 'gancio' ? 0.6 : 0.34) * c), base = Math.atan2(F.fr[0], -F.fr[2]), g = base + (gira - base * 0.6) * k // la spalla che tira va avanti, l'altra torna
-  const avanti = (C.che === 'spinta' ? 0.4 : C.che === 'corpo' ? 0.42 : C.che === 'gancio' ? 0.1 : 0.27) * spalla * dopo * (0.6 + 0.4 * forte) - 0.09 * c, l = Math.hypot(F.su[1], F.su[2]) || 1, p = Math.atan2(-F.su[2], F.su[1]) + avanti * k, lato = -s * (C.che === 'gancio' ? 0.1 : C.che === 'corpo' ? 0.2 : 0.05) * spalla * dopo + s * 0.08 * c
+  const gira = due ? 0 : -s * ((C.che === 'jab' ? 0.55 : C.che === 'gancio' ? 1.0 : 0.88) * spalla * dopo - (C.che === 'gancio' ? 0.6 : 0.34) * c), base = Math.atan2(F.fr[0], -F.fr[2]), g = base + (gira - base * 0.6) * k // la spalla che tira va avanti, l'altra torna; il busto resta dritto, è il braccio che si distende
+  const avanti = (C.che === 'spinta' ? 0.28 : C.che === 'corpo' ? 0.24 : C.che === 'gancio' ? 0.06 : 0.15) * spalla * dopo * (0.6 + 0.4 * forte) - 0.09 * c, l = Math.hypot(F.su[1], F.su[2]) || 1, p = Math.atan2(-F.su[2], F.su[1]) * (1 - 0.45 * k) + avanti * k, lato = -s * (C.che === 'gancio' ? 0.1 : C.che === 'corpo' ? 0.2 : 0.05) * spalla * dopo + s * 0.08 * c
   F.su[0] += lato * k; F.su[1] = l * Math.cos(p); F.su[2] = -l * Math.sin(p); F.fr[0] = Math.sin(g); F.fr[1] = -Math.sin(p); F.fr[2] = -Math.cos(g)
   F.te[1] += (g / RAD) * -0.85 * k; F.te[0] += (p / RAD) * 0.75 * k - 5 * spalla * dopo // il mento resta giù, gli occhi sull'altro
   // il piede dietro spinge: tallone su, punta che gira
@@ -50,7 +50,7 @@ export function tira(F, C, u, T, grosso) {
     misto(F.m[i], due ? [q * 0.17, y0 - 0.08, -0.15] : [q * (C.che === 'gancio' ? 0.42 : 0.23), y0 + sotto, C.che === 'gancio' ? -0.02 : 0.02], c * 0.9 + (C.che === 'gancio' ? 0 : 0)); if (C.che === 'gancio') { const arco = Math.sin(Math.PI * Math.min(1, via)) * 0.10; P[0] += q * arco } misto(F.m[i], P, via)
     G[0] = q * (C.che === 'gancio' ? 1 : due ? 0.8 : 0.55); G[1] = C.che === 'gancio' ? 0.12 : -0.7; G[2] = C.che === 'gancio' ? 0.25 : 0.45; misto(F.g[i], G, Math.max(c, via) * 0.95)
   }
-  if (!due) { const i = 1 - C.mano, q = i ? 1 : -1; misto(F.m[i], [q * 0.1, y0 + 0.02, F.a[2] - 0.2], 0.85 * k); misto(F.g[i], [q * 0.5, -0.9, 0.1], 0.8 * k) } // l'altra resta a coprire il viso
+  if (!due) { const i = 1 - C.mano, q = i ? 1 : -1; misto(F.m[i], [q * 0.09, y0 + 0.03, F.a[2] - 0.36 - 0.16 * spalla * dopo], 0.85 * k); misto(F.g[i], [q * 0.45, -0.95, 0.1], 0.85 * k) } // l'altra resta a coprire il viso
   return via
 }
 
