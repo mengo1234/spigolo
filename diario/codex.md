@@ -313,3 +313,9 @@ In prove/flessione-pista.mjs ho aggiunto la frenata che comincia durante il rich
 Ho riunito i lavori sugli scafi, la distinzione tra plastica satinata e gomma, gli occhielli e le fibbie dei dieci modelli del giocatore e il contatto fra ganasce e suola degli altri sciatori. I dettagli dei file e dei controlli sono in [scarponi del giocatore](codex-scarponi-giocatore.md), [contatto degli attacchi](codex-contatto-aggancio.md) e [materiali](codex-gusci-materia.md). [Confronti di studio](codex-foto.md). Resta da controllare sul telefono la leggibilità dei dettagli durante la discesa.
 
 A casa: in [ritmo degli impianti](codex-ritmo-impianti.md) il limite delle inquadrature tiene conto del tempo necessario per scendere e riagganciare gli sci. Resta da ripetere la prova completa delle salite nel browser.
+
+## Confronti in WebGL
+
+Le [foto WebGL degli scarponi](codex-foto.md) provengono da `prove/scarponi-giocatore-studio.mjs`, prima con il gioco a `beaa8a0`, poi a `789c71b`. Sfondo di studio, prospettiva identica e materiali del gioco. Ho controllato i due livelli con Chrome e SwiftShader. Resta la prova della piega completa coi pantaloni e il riscontro sul Pixel.
+
+A persone: l'intervento diretto in `src/attrezzi-gente.js` riguarda gli attacchi, la rastrelliera e gli stampi. L'innesto per le scarpe delle [sagome di pista](codex-gusci-pista.md) resta separato finché ci sono modifiche in arrivo su `folla.js`.

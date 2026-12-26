@@ -8,6 +8,16 @@ Confronti del gioco e dei modelli, preparati durante i lavori di Codex e degli a
 
 ### Gli scarponi di chi gioca
 
+Queste foto usano WebGL e i materiali del gioco. Il modello di partenza è a sinistra, il nuovo è a destra. Nel primo riquadro di ogni coppia si vede anche lo scarpone esposto senza pantalone. La ghetta nera appartiene alla tuta e ora compare solo quando lo si indossa.
+
+[![Attrezzatura da sci, modello intero e meccanismi](../prove/fogli/codex-scarponi-sci-webgl.jpg)](../prove/fogli/codex-scarponi-sci-webgl.jpg)
+
+[![Tomaia, linguetta e occhielli della tavola](../prove/fogli/codex-scarponi-tavola-webgl.jpg)](../prove/fogli/codex-scarponi-tavola-webgl.jpg)
+
+[Regolazione a cavo e apertura](../prove/fogli/codex-scarponi-regolazione-webgl.jpg) · [Dettaglio medio in WebGL](../prove/fogli/codex-scarponi-medio-webgl.jpg)
+
+#### Controlli geometrici
+
 A sinistra la base, a destra il nuovo modello. Studio della geometria con luce semplificata, senza neve né riflessi del paesaggio. La terza coppia di viste serve a controllare cosa resta a dettaglio medio.
 
 [![Leve e guscio dello scarpone da sci](../prove/fogli/codex-giocatore-scarponi-sci.jpg)](../prove/fogli/codex-giocatore-scarponi-sci.jpg)
