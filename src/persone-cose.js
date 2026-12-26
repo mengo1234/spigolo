@@ -19,6 +19,7 @@ import { materiaAttrezzi } from './attrezzi-materia.js'
 import { impasto } from './boccone-tavola.js'
 import { caliciVicini, abbassa } from './calici-vicini.js'
 import { pallaVicina } from './neve-npc.js'
+import { BRACI } from './braci.js'
 import { POSATE } from './posate-vicine.js'
 import { telefono } from './telefono-vicino.js'
 import { scarponiPosati } from './scarponi-posati.js'
@@ -109,7 +110,7 @@ export const ADDOSSO = {
 }
 const M = new THREE.Matrix4(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
 const calici = caliciVicini(liquido, opaco)
-const vicine = { ...calici, ...POSATE, ...ACCESSORI, telefono, palla: pallaVicina }
+const vicine = { ...BRACI, ...calici, ...POSATE, ...ACCESSORI, telefono, palla: pallaVicina }
 let smalto
 async function rastrelliera(tipo) {
   const g = await modellata('rastrelliera', tipo)
