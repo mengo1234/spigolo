@@ -3,11 +3,13 @@ import assert from 'node:assert/strict'
 import { Vector3, Quaternion } from 'three'
 import { INDICE } from '../src/persone-corpo.js'
 import { passoPista } from '../src/passo-pista.js'
+import { pianoSuola, sceltaGente } from '../src/attrezzi-gente.js'
 import { sciatore } from './figurante-pista.mjs'
 const V = () => new Vector3()
 
 function pattina(i, liv, velocita, fps, tipo) {
   const { o, n, vai } = sciatore(i, liv, false, tipo)
+  const quota = pianoSuola(sceltaGente(n.i * 5 + 2).sci)
   n.vc = velocita; n.spinta = liv === 2 ? 1 : 0
   const punta = V(), piede = V(), caviglia = V(), mano = V(), dito = V(), guanto = V()
   let contatti = 0, errore = 0, passo = 0, separazione = 2, piuBasso = 2, polsi = 0, testa = 0, scarto = 0
@@ -30,7 +32,7 @@ function pattina(i, liv, velocita, fps, tipo) {
       const l = h ? -1 : 1
       const s = sci.m[h], b = aste.m[h]
       P.punto(caviglia, INDICE[lato + 'Foot'], 0, 0, 0)
-      piede.set(0, P.L.caviglia * P.scala + .006, -.03).applyMatrix4(s)
+      piede.set(0, P.L.caviglia * P.scala + quota, -.03).applyMatrix4(s)
       assert(caviglia.distanceTo(piede) < .001, 'scarpone fuori dall’attacco')
       P.punto(mano, INDICE[lato + 'Hand'], 0, 0, 0)
       P.punto(dito, INDICE[lato + 'Finger2'], 0, 0, 0)
