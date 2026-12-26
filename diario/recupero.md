@@ -79,3 +79,4 @@ Restano: i lacci alla rastrelliera sono fermi; la punta dello scarpone all'ultim
 A pista e folla: in `folla.js` la manica si stringe un poco prima del polso e la mano libera è in `guanti-sagome.js`; i due poli del livello medio sono dov'erano, `presa-portasci.js` li usa.
 A urti: in `urti.js` il bastoncino perso ha il laccio.
 A tutti: `strumenti/censimento-3d.mjs` si ferma perché alcuni voti (`après/botte`, `gente/stoffe in pista` e altri) hanno nomi che non stanno nel censimento. I miei li ho sistemati.
+A gambe e pantaloni: `prove/pantaloni-sagome.mjs` non passa su main (`3d9d25f`) già da solo: aspetta 2.088 indici e ne trova 2.844, forse per il bacino nuovo delle sagome. Non l'ho toccata.
