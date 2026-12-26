@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { materiaGente } from './attrezzi-gente.js'
 import { folla, materialeGente } from './folla.js'
-import { seggiola, cabina, morsa, morsaFissa, targaCabina, genteSeduta, genteCabina, sciCabina, vetroCabina, materialiVeicoli, colorati, perGrandezza, sfoltisci, gomiti, asta, griglia, smussata, tornito, PERNO, ALZATA, antaAperta, barraMossa } from './veicoli.js'
+import { seggiola, cabina, morsa, morsaFissa, targaCabina, genteSeduta, genteCabina, sciCabina, vetroCabina, materialiVeicoli, colorati, perGrandezza, sfoltisci, sgrossata, fine, gomiti, asta, griglia, smussata, tornito, PERNO, ALZATA, antaAperta, barraMossa } from './veicoli.js'
 import { Figuranti } from './figuranti.js'
 import { MISURE } from './misure.js'
 import { RF, MEZZA_TRECCIA, materialeFune, corde, cavoAlto, teso, Treccia } from './funi.js'
@@ -24,9 +24,9 @@ export const inStazione = (imp) => (imp.tipo === 'cabinovia' ? 3.85 : 3.62)
 const ZINCO = 0x98a2aa, CHIARO = 0xb9c1c8, NERO = 0x15181c, GRIGLIA = 0x6c747b, CALCE = 0x96958e, GIALLO = 0xc9a21a, R = 0.215, PASSO_RUOTE = 0.5, RUOTE = 8
 /** Una ruota della rulliera: due flange di lega, la fascia di gomma con la gola consumata dalla fune, il disco coi fori d'alleggerimento, mozzo e ingrassatore. */
 function ruota(x, y, z, fuori) {
-  const giro = (p) => new THREE.LatheGeometry(p.map(([a, b]) => new THREE.Vector2(a, b)), 28).rotateZ(PI / 2), D = [[0.05, 0.026], [R - 0.075, 0.02], [R - 0.055, 0.042], [R + 0.014, 0.05], [R + 0.014, 0.036], [R - 0.01, 0.034]], p = [[giro([[R + 0.004, -0.037], [R - 0.004, 0], [R + 0.004, 0.037]]), NERO, x, y, z]]
+  const giro = (p) => new THREE.LatheGeometry(p.map(([a, b]) => new THREE.Vector2(a, b)), fine() ? 20 : 14).rotateZ(PI / 2), D = [[0.05, 0.026], [R - 0.075, 0.02], [R - 0.055, 0.042], [R + 0.014, 0.05], [R + 0.014, 0.036], [R - 0.01, 0.034]], p = [[giro([[R + 0.004, -0.037], [R - 0.004, 0], [R + 0.004, 0.037]]), NERO, x, y, z]]
   p.push([giro(D.map(([a, b]) => [a, -b])), 0x8a939b, x, y, z], [giro([...D].reverse()), 0x8a939b, x, y, z], [cil(0.05, 0.055, 0.085, 9), 0x5d666e, x, y, z, 0, 0, PI / 2], [cil(0.014, 0.014, 0.1, 5), GIALLO, x + fuori * 0.01, y, z, 0, 0, PI / 2])
-  for (let k = 0; k < 5; k++) { const a = k * PI * 0.4; p.push([new THREE.CircleGeometry(0.03, 14).rotateY(fuori * PI / 2), 0x1d2226, x + fuori * 0.0265, y + Math.cos(a) * 0.1, z + Math.sin(a) * 0.1]) }
+  for (let k = 0; k < 5; k++) { const a = k * PI * 0.4; p.push([new THREE.CircleGeometry(0.03, fine() ? 10 : 6).rotateY(fuori * PI / 2), 0x1d2226, x + fuori * 0.0265, y + Math.cos(a) * 0.1, z + Math.sin(a) * 0.1]) }
   return colorati(p)
 }
 /** Dice a ogni vertice come si muove: ruota = [y del perno, z del perno, verso di giro], snodo = [centro della coppia, centro del quattro, lato, 1 coppia · 0,5 quattro · 0 fermo]. */
@@ -162,7 +162,7 @@ const su = new THREE.Vector3(0, 1, 0), uno = new THREE.Vector3(1, 1, 1), M = new
 
 export class Impianti {
   constructor(scena, centro) {
-    this.centro = centro; this.gruppo = new THREE.Group(); scena.add(this.gruppo); this.lista = []; this.G = geometrie()
+    this.centro = centro; this.gruppo = new THREE.Group(); scena.add(this.gruppo); this.lista = []; this.G = sgrossata(geometrie)
     const pilone = std(0xffffff, { vertexColors: true, metalness: 0.55, roughness: 0.45 }), pad = (c) => inverno(std(c, { vertexColors: true, roughness: 0.82 }))
     this.m = {
       pilone: inverno(pilone), zinco: pilone, lontano: std(0xffffff, { vertexColors: true, metalness: 0.5, roughness: 0.5 }), neve: neveSmossa(),
@@ -198,17 +198,18 @@ export class Impianti {
         testa: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), rot.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), pend)), uno),
         neve: new THREE.Matrix4().compose(new THREE.Vector3(x, h - 0.03, z), new THREE.Quaternion().setFromUnitVectors(su, n), uno) }
     })
-    const n = imp.piloni.length, vicini = Math.min(n, 12), pieghevole = (geo) => { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(geo.attributes)) g.setAttribute(k, a); g.setAttribute('stato', new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, vicini) * 3), 3)); g.userData.gradini = geo.userData.gradini; return g }
+    const n = imp.piloni.length, vicini = Math.min(n, 12), pieghevole = (geo) => { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(geo.attributes)) g.setAttribute(k, a); g.setAttribute('stato', new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, vicini) * 3), 3)); Object.assign(g.userData, { gradini: geo.userData.gradini, magri: geo.userData.magri }); return g }
     imp.vicini = [ist(G.fusto, m.pilone, vicini, true), ist(G.materasso, /Saxner|Rinneralm|Enzian|Racines-Giovo|Wasserfalleralm/.test(imp.nome) ? m.arancio : m.materasso, vicini, true)]; imp.piedi = ist(G.neve, m.neve, vicini)
     imp.teste = [ist(pieghevole(G.testa), imp.mTesta, vicini, true), ist(pieghevole(G.testaGiu), imp.mTesta, vicini, true)]; imp.lontani = ist(G.lontano, m.lontano, n)
 
     // i veicoli: interi da vicino, sagome leggere più in là
-    const v = m.veicoli, nv = 24, lontani = 90, F = imp.tipo === 'cabinovia' ? this.forme('cabina', cabina) : this.forme('s' + imp.posti + imp.nome, () => seggiola(imp.posti, imp.nome)), avvisa = (e) => console.warn('[folla]', e)
+    const v = m.veicoli, nv = 24, lontani = 90, F = imp.tipo === 'cabinovia' ? this.forme('cabina', () => sgrossata(cabina)) : this.forme('s' + imp.posti + imp.nome, () => sgrossata(() => seggiola(imp.posti, imp.nome))), avvisa = (e) => console.warn('[folla]', e)
     imp.numeri = this.numeri(imp, F, gruppo, nv); imp.valle0 = imp.punto(0); imp.monte0 = imp.punto(imp.L); folla().then((f) => { imp.vivi = new Figuranti(imp, gruppo, f, v.ferro) }).catch(avvisa)
-    imp.gente = []; imp.cupole = []; imp.morse = ist(this.apribile(this.forme(imp.posti <= 2 ? 'morsaFissa' : 'morsa', () => ({ g: imp.posti <= 2 ? morsaFissa() : morsa() })).g, nv), v.morsa, nv)
+    imp.gente = []; imp.cupole = []; imp.morse = ist(this.apribile(this.forme(imp.posti <= 2 ? 'morsaFissa' : 'morsa', () => ({ g: sgrossata(imp.posti <= 2 ? morsaFissa : morsa) })).g, nv), v.morsa, nv)
     if (imp.tipo === 'cabinovia') {
       const t = this.forme('targa', targaCabina)
-      imp.veicoli = [ist(F.ferro, v.ferro, nv, true), ist(F.guscio, v.scocca, nv, true), ist(F.vetro, m.cabina, nv), ist(F.nero, v.sedile, nv, true), ist(t.g, t.m, nv)]
+      imp.veicoli = [ist(F.ferro, v.ferro, nv, true), ist(F.guscio, v.scocca, nv, true), ist(F.vetro, m.cabina, nv), ist(F.nero, v.sedile, nv), ist(t.g, t.m, nv)]
+      Object.assign(imp.veicoli[3].userData, { fino: 4.5, taglio: 0.1 }) // l'interno, da fuori, si vede solo attraverso il vetro
       imp.ante = [ist(F.ante[0], v.scocca, nv), ist(F.ante[1], v.scocca, nv), ist(F.vetriAnte[0], m.cabinaMia, nv), ist(F.vetriAnte[1], m.cabinaMia, nv)]; imp.leggeri = [ist(F.lontano, v.scocca, lontani), null]
       imp.vetroMio = ist(F.vetro, m.cabinaMia, 1) // il vetro della tua cabina è più chiaro: ti si deve vedere
       imp.gente.push(ist(this.forme('sci-cabina', () => ({ g: sciCabina() })).g, materiaGente(), nv)); folla().then((f) => imp.gente.push(ist(this.forme('gc', () => ({ g: genteCabina(f) })).g, materialeGente, nv))).catch(avvisa)
@@ -220,7 +221,7 @@ export class Impianti {
     for (const o of [...imp.veicoli, ...(imp.ante ?? []), ...imp.cupole, ...imp.leggeri, ...imp.gente, imp.barra, imp.morse, imp.numeri, imp.vetroMio]) if (o) o.userData.inAria = true // appesi alla fune: la prova degli appoggi li lascia stare
   }
 
-  apribile(geo, nv) { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(geo.attributes)) g.setAttribute(k, a); g.setAttribute('apre', new THREE.InstancedBufferAttribute(new Float32Array(nv), 1)); g.userData.gradini = geo.userData.gradini; return g }
+  apribile(geo, nv) { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(geo.attributes)) g.setAttribute(k, a); g.setAttribute('apre', new THREE.InstancedBufferAttribute(new Float32Array(nv), 1)); Object.assign(g.userData, { gradini: geo.userData.gradini, magri: geo.userData.magri }); return g }
   /** Le funi di un impianto del mondo aperto: l'anello traente e il cavo dei comandi sopra i piloni. */
   funi(imp) { const F = corde(imp, imp.mFune, DIST), alto = cavoAlto(imp, imp.mFune); if (alto.length) { const o = F[0]; o.geometry = mergeGeometries([o.geometry, ...alto.map((q) => q.geometry)]); o.geometry.computeBoundingSphere(); o.geometry.boundingSphere.radius += 1.5 } return F } // il cavo sta nella prima maglia: un disegno in meno
   numeri(imp, F, gruppo, nv) { // il numero di ogni veicolo: la cella della tela la sceglie l'istanza

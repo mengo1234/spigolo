@@ -8,9 +8,24 @@ import { unite } from './attrezzi-forme.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const PI = Math.PI
+let sgrossa = false
+/** Mentre `sgrossata` costruisce la versione leggera dice false: chi fa forme tonde usa meno lati. */
+export const fine = () => !sgrossa
+/** Costruisce le stesse maglie due volte, intere e senza smussi, e mette le seconde in coda alle prime nello stesso buffer: `sfoltisci` disegna la coda da
+ *  lontano e nelle ombre, spostando solo l'intervallo. `fa` restituisce una maglia o un oggetto di maglie; quelle senza gradini, le sagome per lontano e il guscio della cabina restano com'erano. */
+export function sgrossata(fa) {
+  const A = fa(); sgrossa = true; let B; try { B = fa() } finally { sgrossa = false }
+  const due = (a, b) => {
+    if (!a?.isBufferGeometry) { if (Array.isArray(a)) a.forEach((q, i) => { a[i] = due(q, b[i]) }); return a }
+    const G = a.userData.gradini, L = b.userData.gradini, na = a.attributes.position.count, nb = b.attributes.position.count; if (!G || !L || a.index || nb > na * 0.85) return a
+    for (const [k, q] of Object.entries(a.attributes)) { const v = new q.array.constructor(q.array.length + b.attributes[k].array.length); v.set(q.array); v.set(b.attributes[k].array, q.array.length); a.setAttribute(k, new THREE.BufferAttribute(v, q.itemSize, q.normalized)) }
+    a.userData.magri = [na, L]; a.setDrawRange(0, na); return a
+  }
+  if (A.isBufferGeometry) return due(A, B); for (const k of Object.keys(A)) if (!/^lontano|guscio|numero/.test(k)) A[k] = due(A[k], B[k]); return A
+}
 /** Una scatola con gli spigoli smussati: le facce restano piane, sugli smussi la luce gira da una faccia all'altra. 44 triangoli; i pezzi sottili come un foglio restano semplici. */
 export function smussata(w, h, d, b = Math.min(0.014, 0.26 * Math.min(w, h, d))) {
-  if (Math.min(w, h, d) < 0.018) return new THREE.BoxGeometry(w, h, d)
+  if (sgrossa || Math.min(w, h, d) < 0.018) return new THREE.BoxGeometry(w, h, d)
   const M = [w / 2, h / 2, d / 2], pos = [], nor = [], idx = [], V = new Map()
   const v = (asse, s) => { const k = asse + ':' + s; let i = V.get(k); if (i === undefined) { i = pos.length / 3; V.set(k, i); for (let q = 0; q < 3; q++) { pos.push(s[q] * (M[q] - (q === asse ? 0 : b))); nor.push(q === asse ? s[q] : 0) } } return i }
   const faccia = (P, fuori) => { const a = P.map((i) => new THREE.Vector3().fromArray(pos, i * 3)), n = a[1].clone().sub(a[0]).cross(a[2].clone().sub(a[0])); if (n.dot(fuori) < 0) P.reverse(); for (let i = 1; i + 1 < P.length; i++) idx.push(P[0], P[i], P[i + 1]) }
@@ -21,7 +36,7 @@ export function smussata(w, h, d, b = Math.min(0.014, 0.26 * Math.min(w, h, d)))
 }
 /** Un cilindro tornito: i bordi delle due teste sono smussati, e quelli tondi (non i dadi a sei facce) hanno abbastanza lati da sembrarlo. */
 export function tornito(r1, r2, h, k = 8) {
-  const R = Math.max(r1, r2), b = Math.min(0.012, 0.22 * R, 0.22 * h); if (R < 0.016 || Math.min(r1, r2) < 0.01) return new THREE.CylinderGeometry(r1, r2, h, k)
+  const R = Math.max(r1, r2), b = Math.min(0.012, 0.22 * R, 0.22 * h); if (sgrossa || R < 0.016 || Math.min(r1, r2) < 0.01) return new THREE.CylinderGeometry(r1, r2, h, k)
   if (k > 6) k = Math.max(k, R > 0.3 ? 32 : R > 0.05 ? 18 : 12); const y = h / 2, P = [[0, -y], [r2 - b, -y], [r2 - b, -y], [r2, -y + b], [r2, -y + b], [r1, y - b], [r1, y - b], [r1 - b, y], [r1 - b, y], [0, y]], n = P.length, pos = [], nor = [], idx = []
   const N = [[0, -1], [0, -1], [0, -1], [1, 0], [1, 0], [1, 0], [1, 0], [0, 1], [0, 1], [0, 1]], piatti = k <= 6, lati = piatti ? k * 2 : k + 1
   for (let i = 0; i < lati; i++) { const a = (piatti ? ((i + 1) >> 1) : i) / k * 2 * PI, m = piatti ? ((i >> 1) + 0.5) / k * 2 * PI : a; for (let j = 0; j < n; j++) { pos.push(Math.sin(a) * P[j][0], P[j][1], Math.cos(a) * P[j][0]); nor.push(Math.sin(m) * N[j][0], N[j][1], Math.cos(m) * N[j][0]) } }
@@ -56,18 +71,19 @@ export function perGrandezza(lista) {
 }
 /** Quanti vertici servono per i pezzi più grandi di `min` metri. */
 export const finoA = (G, min) => { if (!(min > 0)) return Infinity; let a = 0, b = G.length; while (a < b) { const m = (a + b) >> 1; if (G[m][0] >= min) a = m + 1; else b = m } return a ? G[a - 1][1] : 0 }
-/** Una maglia che si sfoltisce da sola: `o.userData.vicino` = metri dal pezzo più vicino. Nelle ombre i pezzi sotto i 4 cm non lasciano segno. */
+/** Una maglia che si sfoltisce da sola: `o.userData.vicino` = metri dal pezzo più vicino; `fino` = fin dove resta intera (7), `taglio` = misura sotto cui i pezzi spariscono dalla versione leggera. Nelle ombre i pezzi sotto i 4 cm non lasciano segno. */
 export function sfoltisci(o, gradini = o.geometry.userData.gradini) {
-  if (!gradini) return o; const g = o.geometry; o.userData.vicino = 0
-  o.onBeforeRender = () => { const d = o.userData.vicino; g.setDrawRange(0, finoA(gradini, d < 9 ? 0 : d * 0.0018)) }; o.onBeforeShadow = () => g.setDrawRange(0, finoA(gradini, 0.042)); return o
+  if (!gradini) return o; const g = o.geometry, [da, leggeri] = g.userData.magri ?? [0, gradini], tutti = gradini.at(-1)[1]; o.userData.vicino = 0
+  o.onBeforeRender = () => { const d = o.userData.vicino; if (d < (o.userData.fino ?? 7)) g.setDrawRange(0, tutti); else g.setDrawRange(da, finoA(leggeri, Math.max(o.userData.taglio ?? 0.012, d * 0.0018))) }; o.onBeforeShadow = () => g.setDrawRange(da, finoA(leggeri, 0.042)); return o
 }
 const V3 = (p) => new THREE.Vector3(...p)
 /** Un tubo piegato che passa per i punti. */
 function tubo(punti, r, tratti = punti.length * 3, lati = 6) {
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punti.map(V3), false, 'catmullrom', 0.25), tratti, r, lati)
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punti.map(V3), false, 'catmullrom', 0.25), sgrossa ? Math.max(4, Math.ceil(tratti * 0.6)) : tratti, r, sgrossa ? Math.max(4, Math.ceil(lati * 0.6)) : lati)
 }
 /** Una spezzata con i gomiti arrotondati, come i tubi piegati a macchina. */
 export function gomiti(punti, r, raggio = 0.2, lati = 10) {
+  if (sgrossa) lati = Math.max(5, lati >> 1)
   const P = punti.map(V3), giro = [P[0]]
   for (let i = 1; i < P.length - 1; i++) {
     const a = P[i - 1].clone().sub(P[i]), b = P[i + 1].clone().sub(P[i]), q = Math.min(raggio, a.length() * 0.48, b.length() * 0.48)
@@ -103,7 +119,8 @@ function lamiera(punti, s, smusso = 0.008) {
 /** Una superficie a griglia: f(i, j) dà il punto e, se serve, il colore. */
 export function griglia(ni, nj, f) {
   const pos = [], col = [], idx = [], c = new THREE.Color()
-  for (let i = 0; i <= ni; i++) for (let j = 0; j <= nj; j++) { const [x, y, z, tinta] = f(i, j); pos.push(x, y, z); if (tinta !== undefined) { c.set(tinta); col.push(c.r, c.g, c.b) } }
+  const salta = (n) => Array.from({ length: n + 1 }, (_, i) => i).filter((i) => !sgrossa || n < 4 || i % 2 === 0 || i === n), I = salta(ni), J = salta(nj); ni = I.length - 1; nj = J.length - 1 // nella versione leggera una riga sì e una no
+  for (const i of I) for (const j of J) { const [x, y, z, tinta] = f(i, j); pos.push(x, y, z); if (tinta !== undefined) { c.set(tinta); col.push(c.r, c.g, c.b) } }
   for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) { const q = i * (nj + 1) + j, w = q + nj + 1; idx.push(q, w, q + 1, w, w + 1, q + 1) }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); if (col.length) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g
 }
