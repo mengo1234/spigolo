@@ -4,7 +4,7 @@
 import { limita } from './corpo.js'
 import { passo as passoVero } from './passi-veri.js'
 
-const PI2 = Math.PI * 2, R = Math.PI / 180, SUOLA = 0.13
+const PI2 = Math.PI * 2, R = Math.PI / 180, SUOLA = 0.074
 export const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 const tra = (a, b, k) => a + (b - a) * k, frac = (v) => v - Math.floor(v), giro = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 export const misto = (a, b, k) => { for (let i = 0; i < a.length; i++) a[i] += (b[i] - a[i]) * k; return a }
@@ -53,10 +53,10 @@ export function andatura(F, P, o, h) {
   // i piedi, dal mondo al corpo
   for (const i of [0, 1]) {
     const f = P.p[i], dx = f.x - o.x, dz = f.z - o.z, q = h(f.x, f.z) - o.quota, a = f.r - rotta, sx = Math.sin(f.r), sz = -Math.cos(f.r), pende = f.giu ? limita((h(f.x + sx * 0.14, f.z + sz * 0.14) - h(f.x - sx * 0.14, f.z - sz * 0.14)) / 0.28, -0.6, 0.6) : 0
-    F.p[i] = [dx * c + dz * s, SUOLA + Math.max(0, q) + f.su, -(dx * s - dz * c)]; const b = f.becco + pende, k = Math.cos(b); F.sc[i] = [Math.sin(a) * k, Math.sin(b), -Math.cos(a) * k]
+    F.p[i] = [dx * c + dz * s - Math.sin(a) * 0.055, (o.suola ?? SUOLA) + Math.max(0, q) + f.su, -(dx * s - dz * c) + Math.cos(a) * 0.055]; const b = f.becco + pende, k = Math.cos(b); F.sc[i] = [Math.sin(a) * k, Math.sin(b), -Math.cos(a) * k]
   }
   const mx = (F.p[0][0] + F.p[1][0]) / 2, mz = (F.p[0][2] + F.p[1][2]) / 2, respira = Math.sin(o.t * 1.9), dondola = Math.sin(o.t * 0.63) * (1 - w), g = o.guardia ?? 0
-  const y = base + SUOLA + 0.862 - 0.045 * co - 0.02 * w + M[1] * 0.8 * w - 0.1 * g * (1 - w) + 0.003 * respira - 0.35 * (o.china ?? 0)
+  const y = base + (o.suola ?? SUOLA) + 0.862 - 0.045 * co - 0.02 * w + M[1] * 0.8 * w - 0.1 * g * (1 - w) + 0.003 * respira - 0.35 * (o.china ?? 0)
   F.a = [-M[0] * 1.4 * w + mx * (1 - w) + 0.022 * dondola, y, mz * (1 - w) * 0.8 + 0.02]
   const pende = ((M[6] * tra(0.9, 0.62, co) + 3) * w + 3 * (1 - w) + 9 * g + (o.spinta ?? 0)) * R, lato = (-M[8] * 0.6 * w + 1.4 * dondola) * R + limita(o.gira ?? 0, -0.3, 0.3), torce = (M[7] * w) * R - 0.42 * g
   F.su = [Math.sin(lato), Math.cos(pende) * Math.cos(lato), -Math.sin(pende)]; F.fr = [-Math.sin(torce), -Math.sin(pende), -Math.cos(torce)]

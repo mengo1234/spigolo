@@ -65,13 +65,13 @@ export class Scioltezza {
 }
 
 // ───────── Chi li manda
-const PAD = { salto: 0, usa: 1, zaino: 2, parla: 3, trick: 5, trick2: 4, mira: 6, spara: 7, mappa: 8, pausa: 9, dietro: 11, su: 12, giu: 13, no: 14, si: 15 }
-const TASTI = { Space: 'salto', KeyE: 'usa', KeyQ: 'parla', Tab: 'zaino', KeyI: 'zaino', ShiftLeft: 'trick', ShiftRight: 'trick', KeyM: 'mappa', Escape: 'pausa', KeyP: 'pausa', KeyC: 'dietro', KeyY: 'si', KeyN: 'no', KeyR: 'rifai' }
+const PAD = { salto: 0, usa: 1, zaino: 2, parla: 3, trick: 5, trick2: 4, mira: 6, spara: 7, mappa: 8, pausa: 9, corre: 10, dietro: 11, su: 12, giu: 13, no: 14, si: 15 }
+const TASTI = { Space: 'salto', KeyE: 'usa', KeyQ: 'parla', Tab: 'zaino', KeyI: 'zaino', ShiftLeft: 'trick', ShiftRight: 'trick', KeyM: 'mappa', Escape: 'pausa', KeyP: 'pausa', KeyC: 'dietro', KeyF: 'attacchi', KeyY: 'si', KeyN: 'no', KeyR: 'rifai' }
 const FRECCE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }
 const SEGNI = {
-  xbox: { salto: 'A', usa: 'B', zaino: 'X', parla: 'Y', trick: 'RB', mira: 'LT', spara: 'RT', pausa: '≡', mappa: '⧉', si: '✚▸', no: '◂✚', rifai: 'Y' },
-  ps: { salto: '✕', usa: '○', zaino: '□', parla: '△', trick: 'R1', mira: 'L2', spara: 'R2', pausa: '≡', mappa: '⧉', si: '✚▸', no: '◂✚', rifai: '△' },
-  tasti: { salto: 'Spazio', usa: 'E', zaino: 'I', parla: 'Q', trick: 'Shift', mira: 'Mouse dx', spara: 'Mouse sx', pausa: 'Esc', mappa: 'M', si: 'Y', no: 'N', rifai: 'R' },
+  xbox: { salto: 'A', usa: 'B', zaino: 'X', parla: 'Y', trick: 'RB', mira: 'LT', spara: 'RT', pausa: '≡', mappa: '⧉', si: '✚▸', no: '◂✚', attacchi: '✚▾', rifai: 'Y' },
+  ps: { salto: '✕', usa: '○', zaino: '□', parla: '△', trick: 'R1', mira: 'L2', spara: 'R2', pausa: '≡', mappa: '⧉', si: '✚▸', no: '◂✚', attacchi: '✚▾', rifai: '△' },
+  tasti: { salto: 'Spazio', usa: 'E', zaino: 'I', parla: 'Q', trick: 'Shift', mira: 'Mouse dx', spara: 'Mouse sx', pausa: 'Esc', mappa: 'M', si: 'Y', no: 'N', attacchi: 'F', rifai: 'R' },
 }
 export const VIVI = ['parla', 'zaino', 'usa', 'spara', 'si', 'no'] // quelli che il mondo ascolta così come sono; `mira` porta anche la direzione
 const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`
@@ -89,7 +89,7 @@ export class Comandi {
   disegna(dove) {
     const E = this.el = Object.assign(document.createElement('div'), { id: 'leve' })
     E.innerHTML = `<div class="zona z-sin"></div><div class="zona z-des"></div><div class="leva l-sin"><i></i></div><div class="leva l-des"><i></i></div>
-      <div class="bottoni">${[['salto', 'salto', 'Salta'], ['trick', 'stella', 'Trick'], ['usa', 'mano', 'Usa'], ['mira', 'mira', 'Mira'], ['spara', 'spara', 'Spara'], ['parla', 'fumetto', 'Parla'], ['zaino', 'zaino', 'Zaino']].map(([k, i, n]) => `<button class="tasto t-${k}" data-che="${k}" aria-label="${n}">${ico(i)}<b></b><i class="dir"></i></button>`).join('')}</div>`
+      <div class="bottoni">${[['salto', 'salto', 'Salta'], ['trick', 'stella', 'Trick'], ['usa', 'mano', 'Usa'], ['mira', 'mira', 'Mira'], ['spara', 'spara', 'Spara'], ['parla', 'fumetto', 'Parla'], ['zaino', 'zaino', 'Zaino'], ['attacchi', 'scarpone', 'Scendi']].map(([k, i, n]) => `<button class="tasto t-${k}" data-che="${k}" aria-label="${n}">${ico(i)}<b></b><i class="dir"></i></button>`).join('')}</div>`
     dove.append(E); this.leva = { sin: E.querySelector('.l-sin'), des: E.querySelector('.l-des') }; this.bottoni = Object.fromEntries([...E.querySelectorAll('.tasto')].map((b) => [b.dataset.che, b]))
     const raggio = () => limita(Math.min(innerWidth, innerHeight) * 0.15, 46, 84)
     const metti = (l, x, y, dx = 0, dy = 0) => { l.classList.add('su'); l.style.left = `${x}px`; l.style.top = `${y}px`; l.firstChild.style.transform = `translate(${dx}px, ${dy}px)` }
@@ -131,7 +131,7 @@ export class Comandi {
     addEventListener('gamepadconnected', () => this.usa('xbox')); addEventListener('gamepaddisconnected', () => { if (this.tipo === 'xbox' || this.tipo === 'ps') { this.tipo = matchMedia('(pointer: coarse)').matches ? 'tocco' : 'tasti'; this.segna(); if (this.gioca) this.che('pausa') } })
     // il mouse: si tiene premuto e si guarda; con la mira tenuta, il sinistro spara
     const tela = this.el; tela.addEventListener('contextmenu', (e) => e.preventDefault())
-    tela.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || !this.gioca || e.target.closest('.tasto')) return; this.usa('tasti'); if (e.button === 2) this.dita.add('mira'); else if (e.button === 0 && this.dita.has('mira')) { this.dita.add('spara'); this.colpo.add('spara') } else this.topo = true; if (!document.pointerLockElement) tela.requestPointerLock?.()?.catch?.(() => {}) })
+    tela.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || !this.gioca || e.target.closest('.tasto')) return; this.usa('tasti'); if (e.button === 2) this.dita.add('mira'); else if (e.button === 0 && (this.dita.has('mira') || (this.piedi && document.pointerLockElement))) { this.dita.add('spara'); this.colpo.add('spara') } else this.topo = true; if (!document.pointerLockElement) tela.requestPointerLock?.()?.catch?.(() => {}) })
     addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') return; if (e.button === 2) this.dita.delete('mira'); else this.dita.delete('spara'); this.topo = false })
     addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || !this.gioca || !(document.pointerLockElement || this.topo)) return; this.sguardo[0] += e.movementX * 0.0034; this.sguardo[1] -= e.movementY * 0.0028 })
   }
@@ -140,11 +140,11 @@ export class Comandi {
   // ── chi sta comandando: cambiano i segni sui suggerimenti
   usa(tipo) { if (tipo === 'xbox') { const p = this.pad(); if (p && !/xbox|045e/i.test(p.id) && /054c|dualsense|dualshock|playstation|wireless controller/i.test(p.id)) tipo = 'ps' } if (tipo === this.tipo) return; this.tipo = tipo; this.segna() }
   segna() { document.body.dataset.leva = this.tipo; for (const [k, b] of Object.entries(this.bottoni ?? {})) b.querySelector('b').textContent = SEGNI[this.tipo]?.[k] ?? ''
-    const l = document.getElementById('legenda'); if (l) l.innerHTML = [['salto', 'Salta'], ['trick', 'Trick'], ['usa', 'Usa'], ['zaino', 'Zaino'], ['mira', 'Mira'], ['spara', 'Spara'], ['parla', 'Parla'], ['mappa', 'Cartina']].map(([k, n]) => `<span>${this.segno(k)}${n}</span>`).join('')
+    const l = document.getElementById('legenda'), P = this.eraP; if (l) l.innerHTML = [['salto', 'Salta'], ['trick', P ? 'Corri' : 'Trick'], ['usa', P ? 'Neve' : 'Usa'], ['zaino', 'Zaino'], ['mira', 'Mira'], ['spara', P ? 'Pugno' : 'Spara'], ['parla', 'Parla'], ['attacchi', 'Sci'], ['mappa', 'Cartina']].map(([k, n]) => `<span>${this.segno(k)}${n}</span>`).join('')
     const c = document.querySelector('#cuboBox .segno'); if (c) c.outerHTML = this.segno('usa'); this.che('segni')
   }
   /** Il disegno di un comando, per scritte e carte. */
-  segno(k) { return this.tipo === 'tocco' ? `<kbd class="segno">${ico({ salto: 'salto', trick: 'stella', usa: 'mano', rifai: 'gara' }[k] ?? k)}</kbd>` : `<kbd class="segno ${this.tipo} s-${k}">${SEGNI[this.tipo][k] ?? ''}</kbd>` }
+  segno(k) { return this.tipo === 'tocco' ? `<kbd class="segno">${ico({ salto: 'salto', trick: 'stella', usa: 'mano', rifai: 'gara', attacchi: 'attacchi' }[k] ?? k)}</kbd>` : `<kbd class="segno ${this.tipo} s-${k}">${SEGNI[this.tipo][k] ?? ''}</kbd>` }
   pad() { for (const p of navigator.getGamepads?.() ?? []) if (p?.connected && p.buttons.length > 9) return p; return null }
 
   accendi(si) { this.acceso = si; document.body.classList.toggle('leva', si); this.molla(); this.giu.clear(); this.prima.clear(); this.colpo.clear(); this.carica = 0; this.camera.azzera(); this.scioltezza.azzera(); if (this.mira) this.mandaMira(false); if (!si && document.pointerLockElement) document.exitPointerLock?.() }
@@ -158,7 +158,7 @@ export class Comandi {
     if (p) {
       const [a = 0, b = 0, c = 0, d = 0] = p.axes, mosso = Math.hypot(a, b) > 0.3 || Math.hypot(c, d) > 0.3 || p.buttons.some((q) => q.pressed)
       if (mosso) this.usa('xbox')
-      if (this.tipo === 'xbox' || this.tipo === 'ps') { lx = a; ly = -b; cx = c; cy = -d; morta = 0.13; for (const k in PAD) { const q = p.buttons[PAD[k]]; if (q && (q.pressed || q.value > 0.35)) ora.add(k === 'trick2' ? 'trick' : k) } }
+      if (this.tipo === 'xbox' || this.tipo === 'ps') { lx = a; ly = -b; cx = c; cy = -d; morta = 0.13; for (const k in PAD) { const q = p.buttons[PAD[k]]; if (q && (q.pressed || q.value > 0.35)) ora.add(k === 'trick2' ? 'trick' : k === 'giu' && st === 'gioca' ? 'attacchi' : k) } }
     }
     // la tastiera non ha mezze misure: scatta subito a metà e poi cresce, così si può dosare toccando
     let kx = 0, ky = 0; for (const k of this.tasti) { kx += FRECCE[k][0]; ky += FRECCE[k][1] } kx = Math.sign(kx); ky = Math.sign(ky)
@@ -168,6 +168,7 @@ export class Comandi {
     const [x, y] = levetta(lx, ly, morta, morta ? 0.45 : 0), [vx, vy] = levetta(cx, cy, 0.14, 0.6); this.L.x = x; this.L.y = y; this.C.x = vx; this.C.y = vy; this.grezza = [lx, ly]
     this.premuti.clear(); this.lasciati.clear(); for (const k of ora) if (!this.prima.has(k)) this.premuti.add(k); for (const k of this.prima) if (!ora.has(k)) this.lasciati.add(k)
     if (st !== 'gioca' || !this.acceso) { this.sguardo[0] = this.sguardo[1] = 0; this.carica = 0; if (this.mira) this.mandaMira(false); this.menuPad(dt, p); return }
+    this.aspetto(); if (this.premuti.has('attacchi')) this.che('attacchi', 0);
     // ── le prese: tasto dei trick, e la direzione dal tasto stesso, dalla levetta destra o da quella sinistra
     const tr = ora.has('trick'), destra = tr && Math.hypot(cx, cy) > 0.4; this.sinistraPresa = tr && !destra && !this.presaDito
     this.T.giu = tr; [this.T.x, this.T.y] = this.presaDito ?? (destra ? [cx, cy] : tr ? [lx, ly] : [0, 0])
@@ -186,6 +187,7 @@ export class Comandi {
 
   /** La misura di questo istante; intanto carica e fa partire il salto. */
   leggi(d, dt) {
+    if (d?.piedi) return this.aPiedi(d, dt)
     const su = this.giu.has('salto'), salita = !d
     if (d?.scena) { this.carica = 0; for (const [k, giu] of [[this.premuti, true], [this.lasciati, false]]) if (k.has('salto')) vivo.manda('comando', { che: 'si', giu, dx: 0, dy: 0, da: 'leva' }) } else if (!salita) { // al banco e nel finale non si salta: si dice di sì
       const rema = this.piano(d); if (rema !== this.remava && !this.carica) { this.remava = rema; this.bottoni.salto?.querySelector('use')?.setAttribute('href', rema ? '#i-racchette' : '#i-salto'); if (this.bottoni.salto) this.bottoni.salto.ariaLabel = rema ? 'Spingi coi bastoncini' : 'Salta' }
@@ -198,6 +200,16 @@ export class Comandi {
     }
     const L = this.sinistraPresa && d?.aria ? { x: 0, y: 0 } : this.L
     const m = this.scioltezza.passo(misura(this.scioltezza.leva(L, d, dt), d, { t: performance.now(), carica: this.carica, trick: this.T, usa: this.premuti.has('usa') }), L, d, dt); m.guarda = this.guardato; this.camera.passo(dt, d ? d.v : 2, this.mira); return m
+  }
+  /** A piedi (src/a-piedi.js): la levetta è il passo, il tasto dei trick la corsa — tenuto, o un tocco sul telefono — e il salto parte subito. */
+  aPiedi(d, dt) {
+    const L = this.L, l = Math.hypot(L.x, L.y); if (this.premuti.has('corre') || (this.tipo === 'tocco' && this.premuti.has('trick'))) this.corre = !this.corre; if (l < 0.1) this.corre = false; this.carica = 0; d.carica = 0; this.scioltezza.azzera()
+    const m = misura({ x: 0, y: 0 }, null, { t: performance.now(), usa: this.premuti.has('usa') }); m.sterzo = L.x; m.passo = { x: L.x, y: L.y, corri: this.corre || (this.tipo !== 'tocco' && this.giu.has('trick')), salto: this.premuti.has('salto') }; if (d.scena) { m.passo.x = m.passo.y = 0; m.passo.salto = false; for (const [k, giu] of [[this.premuti, true], [this.lasciati, false]]) if (k.has('salto')) vivo.manda('comando', { che: 'si', giu, dx: 0, dy: 0, da: 'leva' }) } return m
+  }
+  /** I pulsanti cambiano mestiere quando si scende dagli sci. `piedi` e `offerta` li mette in-giro.js. */
+  aspetto() {
+    const p = !!this.piedi, o = this.offerta, k = `${p}${o?.figura}${!!o?.ladro}${this.corre}`; if (k === this.eraK) return; this.eraK = k; const E = this.el.classList, B = this.bottoni, metti = (b, i, n) => { B[b]?.querySelector('use')?.setAttribute('href', `#i-${i}`); if (B[b]) B[b].ariaLabel = n }
+    E.toggle('piedi', p); E.toggle('attacca', !!o); E.toggle('corre', p && !!this.corre); if (o) metti('attacchi', o.figura, o.che); if (p !== this.eraP) { this.eraP = p; metti('trick', p ? 'corri' : 'stella', p ? 'Corri' : 'Trick'); metti('usa', p ? 'palla' : 'mano', p ? 'Neve' : 'Usa'); metti('spara', p ? 'pugno' : 'spara', p ? 'Pugno' : 'Spara'); if (p) { this.remava = undefined; metti('salto', 'salto', 'Salta') } this.segna() }
   }
   /** Sci ai piedi, quasi fermi o piano sul piatto: il tasto del salto diventa la racchettata. */
   piano(d) {

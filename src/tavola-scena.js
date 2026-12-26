@@ -11,7 +11,7 @@ const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return 
 const tra = (a, b) => a + (b - a) * Math.random(), quante = (ritmo, dt) => Math.floor(ritmo * dt + Math.random())
 
 /** La posa della tavola, che nasce la prima volta che serve. */
-const posaDi = (scena) => { const P = (scena.posaT ??= new Posa(scena.tu)), t = scena.tu; P.T.veste({ tavola: t.capoTavola, morbidi: t.capoMorbidi }); return P }
+export const posaDi = (scena) => { const P = (scena.posaT ??= new Posa(scena.tu)), t = scena.tu; P.T.veste({ tavola: t.capoTavola, morbidi: t.capoMorbidi }); return P }
 /** Rimette gli sci (scuola, casa, armadio). */
 export const togliTavola = (scena) => scena.posaT?.T.metti(false)
 
