@@ -11,7 +11,7 @@ import { neveSotto } from './neve.js'
 import { posaDi } from './tavola-scena.js'
 import { NUVOLA, GRANELLO } from './spruzzi.js'
 import { perLivello } from './qualita.js'
-import { Passi, andatura, fotogramma, inAria, liscio } from './posa-piedi.js'
+import { Passi, andatura, fotogramma, inAria, liscio, misto } from './posa-piedi.js'
 import { dolce, fondi } from './attacco.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), g = 9.81, giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)), tra = (a, b) => a + (b - a) * Math.random()
@@ -51,6 +51,12 @@ export class Pedone {
   }
   /** Chi è appena sceso dagli attacchi: i piedi restano dove li ha posati e il corpo riparte da quella posa (attacco.js). */
   eredita(W, tipo) { this.fuso = W && { W, t: 0 }; if (W && tipo !== 'tavola') for (const i of [0, 1]) { const f = this.passi.p[i], { p, q } = W.piedi[i], a = V(0, 0, -1).applyQuaternion(q); f.x = p.x; f.z = p.z; f.r = Math.atan2(a.x, -a.z) } }
+  /** I primi istanti a piedi: busto, mani e scarponi lasciano piano la posa con cui si è usciti dagli attacchi. */
+  riparte(F, tu, o, dt) {
+    const f = this.fuso, d = this.d; if (!f.t) tu.sotto?.set(0, 1, 0); const k = 1 - dolce(0, 0.45, f.t += dt), c = Math.cos(d.rotta), s = Math.sin(d.rotta), qui = new THREE.Matrix4().makeBasis(V(c, 0, s), V(0, 1, 0), V(-s, 0, c)).setPosition(d.x, o.quota - (d.affondo ?? 0), d.z), inv = qui.clone().invert(); if (k <= 0) { this.fuso = null; return }
+    fondi(F, f.W, inv, k); const gira = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(inv)); f.w ??= [1, 1]; F.fusi = { q: [], w: f.w }
+    for (const i of [0, 1]) { f.w[i] = this.passi.p[i].giu ? Math.min(f.w[i], k) : f.w[i] * Math.exp(-dt * 14); const { p, q } = f.W.piedi[i], r = gira.clone().multiply(q), a = V(0, 0.13, 0.055).applyQuaternion(r).add(p.clone().applyMatrix4(inv)); F.fusi.q[i] = r; if (this.passi.p[i].giu) misto(F.p[i], [a.x, a.y, a.z], f.w[i]) }
+  }
   /** Di nuovo sugli sci: chi sta fermo non parte da solo. */
   monta() { const d = this.d; this.attivo = this.dentro = false; d.piedi = null; this.porta = null; Object.assign(d, { v: 0, y: null, vy: 0, aria: 0, spigolo: 0, giro: 0, sbando: 0, corsa: undefined, moto: undefined, derapata: 0, sprofonda: 0 }) }
   /** Portato altrove dal gioco (cartina, gara, impianto): gli sci tornano ai piedi da soli. `dentro`: sei entrato in un rifugio a piedi. */
@@ -134,7 +140,7 @@ export class Pedone {
     o.suola = T ? 0.13 : undefined; o.y = this.corpoY; o.quota = this.volo ? y : Math.min(h0, this.corpoY); o.t = this.t; o.gira = this.gira; o.spinta = this.spinta; o.china = this.botta * 0.5; o.testaS = this.alza * 22; o.testaG = this.mira != null ? 0 : limita(giro(this.yaw - d.rotta) * 40, -55, 55) * (1 - liscio(1, 3, o.v)) * (scena.libera ? 1 : 0)
     andatura(F, this.passi, o, this.neve); if (this.volo) { const s = o.suola ?? 0.074; F.p[0] = [-0.11, s, 0.055]; F.p[1] = [0.11, s, 0.055]; F.a[1] = 0.97; inAria(F, { volo: this.volo, vy: this.vy }) }
     const p = { ...posaIdeale(0), rotta: 0, spigolo: 0, tempo: scena.t, vento: 0, braccia: BRACCIA, sparisce: [1, 1], mani: ['sciolta', 'sciolta'], scalzo: 1 }; this.sopra?.(F, p, dt)
-    if (this.fuso) { const f = this.fuso; if (!f.t) tu.sotto?.set(0, 1, 0); const k = 1 - dolce(0, 0.4, f.t += dt), c = Math.cos(d.rotta), s = Math.sin(d.rotta); if (k <= 0) this.fuso = null; else fondi(F, f.W, new THREE.Matrix4().makeBasis(V(c, 0, s), V(0, 1, 0), V(-s, 0, c)).setPosition(d.x, o.quota - (d.affondo ?? 0), d.z).invert(), k); if (k > 0) for (const i of [0, 1]) F.p[i][1] += (f.W.piedi[i].p.y - (o.quota - (d.affondo ?? 0)) + 0.13 - F.p[i][1]) * k * (this.passi.p[i].giu ? 1 : 0) }
+    F.fusi = null; if (this.fuso) this.riparte(F, tu, o, dt)
     d.vesti?.(p); d.posaCubi?.(p); p.sparisce = [1, 1]; if (p.mani) p.mani = p.mani.map((q) => (q === 'bastone' && !this.pugni ? 'sciolta' : q ?? 'sciolta'))
     F.libere = !!p.tiene; let q = p; const mangia = scena.d === d && (d.avantiPetto = null, d.ritocca)
     if (d.caduta) { q = posaCaduta(p, d.caduta); if (q.caduto) { q.caduto.sganci = [1, 1]; q.caduto.cadute = [0, 0]; q.caduto.nascosta = true } }
