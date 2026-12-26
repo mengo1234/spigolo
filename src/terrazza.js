@@ -1,5 +1,6 @@
 import { regiaPiatti } from './regia-piatti.js'
 import { banco, bottiglia } from './banco-apres.js'
+import { braciere } from './braciere.js'
 import { consolle, diffusore as cassa } from './consolle-festa.js'
 import { appoggiaAsse } from './appoggio-rastrelliera.js'
 import { sdraio } from './sdraio.js'
@@ -18,8 +19,6 @@ function legni() {
   if (MM) return MM; const M = materiali(), T = M.T
   return (MM = { ...M, T, ...Object.fromEntries(Object.getOwnPropertyNames(M).map((n) => [n, M[n]])), assi: T('legno', 0xc0a284, { neve: 0, mosso: .2 }), assiB: T('legno', 0xa5876a, { neve: 0, mosso: .2 }), laccato: T('legno', 0xffc04a, { neve: 0, mosso: .08 }), pelle: T('tinta', 0xe6dcc8, { neve: 0, mosso: .06 }), pelleG: T('tinta', 0xa89c8c, { neve: 0 }), tela1: T('tinta', 0xb3202a, { neve: 0 }), tela2: T('tinta', 0xf0ebdd, { neve: 0 }), telaV: T('tinta', 0x2f5a44, { neve: 0 }), nero: T('tinta', 0x15171b, { neve: 0 }), cono: T('tinta', 0x34383f, { neve: 0 }), vetroV: T('tinta', 0x1f4d2a, { neve: 0 }), vetroB: T('tinta', 0x5a3414, { neve: 0 }), salsiccia: T('tinta', 0x7a2f1a, { neve: 0 }), acqua: T('lastra', 0x4f9aa8, { neve: .86 }), cenere: T('tinta', 0x2a2523, { neve: 0 }), quadri: T('tinta', 0xc23a3a, { neve: 0 }), tovaglia: T('tinta', 0xf3eee2, { neve: 0 }), banco: T('neve', 0xffffff) })
 }
-/** Il braciere: catino di ferro su tre piedi, legna annerita e braci. */
-function braciere(C, M, x, z) { C.entro(x, 0, z, 0, () => { for (let k = 0; k < 3; k++) { const a = k * 2 * PI / 3; C.asta([Math.sin(a) * .34, 0, Math.cos(a) * .34], [Math.sin(a) * .22, .40, Math.cos(a) * .22], .035, .035, M.ferro) } C.tondo([0, .34, 0], [0, .56, 0], .17, M.ferro, 18, .42, true); C.tondo([0, .55, 0], [0, .58, 0], .43, M.ferro, 18, .43, false); C.tondo([0, .50, 0], [0, .515, 0], .36, M.cenere, 14); for (let k = 0; k < 9; k++) C.metti(new THREE.DodecahedronGeometry(.045 + .03 * caso(k), 0), k % 3 ? M.brace : M.cenere, (caso(k * 3) - .5) * .42, .535, (caso(k * 5) - .5) * .42); for (let k = 0; k < 5; k++) { const a = k * 1.26 + .3; C.tondo([Math.sin(a) * .26, .54, Math.cos(a) * .26], [-Math.sin(a) * .03, .74, -Math.cos(a) * .03], .040, M.nero, 7, .034) } }) }
 /** L'acqua della tinozza: torbida di bollicine, che si muove; una trama sola fatta qui e due strati che scorrono in versi opposti. */
 function acquaCalda(x, z, r) {
   const N = 128, c = document.createElement('canvas'); c.width = c.height = N; const q = c.getContext('2d'); q.fillStyle = '#4f97a3'; q.fillRect(0, 0, N, N); for (let k = 0; k < 420; k++) { const a = caso(k * 3.1) * N, b = caso(k * 7.7) * N, s = .6 + caso(k * 1.3) ** 3 * 5; for (const [i, j] of [[0, 0], [N, 0], [-N, 0], [0, N], [0, -N]]) { q.beginPath(); q.arc(a + i, b + j, s, 0, 7); q.fillStyle = `rgba(232,248,250,${.10 + .30 * caso(k)})`; q.fill() } }
