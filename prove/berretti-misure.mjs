@@ -123,3 +123,38 @@ for (const [tipo, base, secondo, terzo, seme] of Object.values(LANE)) {
 }
 console.log(numero, 'varianti della folla.', rilevati.length, 'misure etichetta tra', Math.min(...rilevati), 'e', Math.max(...rilevati), 'mm.')
 console.log('Margine minimo sulle calotte campionate', Math.min(...calotte), 'mm.')
+
+// In dialogo la calotta è quella della qualità scelta. Da lontano le
+// trecce lunghe devono conservare il loro profilo prima di sparire.
+const { metti, qualita } = await import('../src/qualita.js')
+const { cappelloDialogo } = await import('../src/berretti.js')
+const camera = new THREE.PerspectiveCamera()
+const iniziale = qualita.nome
+let viste = 0
+for (const livello of ['leggera','media','alta','ultra']) {
+  metti(livello)
+  for(const tipo of ['pompon','trecce','marinaio','morbido','norvegese']) {
+    const g=cappelloDialogo({cappello:tipo})
+    g.updateMatrixWorld(true)
+    for (const z of [.6,10,35,.6]) {
+      camera.position.z=z
+      camera.updateMatrixWorld(true)
+      if (g.isLOD) g.update(camera)
+      const l=g.isLOD?g.children.filter(x=>x.visible):[g]
+      assert.equal(l.length,1)
+      const {dettaglio,lanaMobile}=l[0].userData
+      const d=z<2?qualita.ora.corpo:z<30&&tipo==='norvegese'?Math.max(1,qualita.ora.corpo):2
+      assert.equal(dettaglio,d,livello+' '+tipo+' '+z)
+      if(d<2 && CAPPELLI[tipo].pompon) {
+        assert(lanaMobile.cima.every(Number.isFinite))
+        assert.equal(lanaMobile.nappe.length,tipo==='norvegese'?2:0)
+        assert.equal(lanaMobile.r,CAPPELLI[tipo].pompon)
+      }
+      assert.equal(l[0].children[0].material.map,copricapo('pompon',0).children[0].material.map)
+      viste++
+    }
+    g.userData.libera()
+  }
+}
+metti(iniziale)
+console.log(viste,'passaggi di distanza. Una trama di lana fra giocatore e comparse.')

@@ -2,6 +2,7 @@
 <script type=module>
 // I volti di chi incontri, da vicino e con la luce del gioco. Si usa con prove/facce.mjs
 import * as THREE from 'three'
+import { metti } from '../src/qualita.js'
 import { Scena } from '../src/scena.js'
 import { posaIdeale, Sciatore } from '../src/sciatore.js'
 import { centro } from '../src/mondo.js'
@@ -11,6 +12,7 @@ import { Attore } from '../src/attori.js'
 import { Comparsa } from '../src/comparse.js'
 import { Persone } from '../src/persone.js'
 const studio = location.search.includes('studio')
+if (studio) metti('ultra')
 const S = window.S = studio ? inStudio() : new Scena(document.getElementById('c'))
 function inStudio() {
   const r = new THREE.WebGLRenderer({canvas: document.getElementById('c'), antialias:true, preserveDrawingBuffer:true})
