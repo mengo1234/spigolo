@@ -9,6 +9,10 @@ Ramo `claude/ecstatic-brown-maiixj`. Prova da nodo: `fisica-mezzi`, `neve-mossa`
 - `cannone-guida.js` e `getto.js`: il cannone in mano e il suo pennacchio.
 - `sotto-cingoli.js`: un albero sotto il gatto si piega, si spezza e va in ciocchi, rami e aghi; i pezzi si raccolgono con la lama. `sotto.dosso(x, z)` dice quanto alza un tronco a terra.
 - `incendio.js`: come si vede il fuoco (lingue, cortina, fumo, riverbero, macchia sulla neve, carrozzeria che brucia, pezzi che si staccano). Per un fuoco altrove: `danni.inc.fiamma({ x, y, z, r, forza }, alto, lontano, dt)` a ogni fotogramma; `danni.inc.sbuffo(...)` per il fumo da solo. Quantità in `INCENDIO`.
+- La neve attorno al fuoco si scioglie davvero (`mossa.scioglie(x, z, r, giu, k)`): il mezzo scende nella conca, in fondo escono terra, erba secca, sassi e ciuffi, sul ciglio (`ciglio()` in `incendio.js`) fuliggine, fango schizzato, pozze rigelate e lastre di ghiaccio. Prova: `node prove/mezzi.mjs terra` (la conca da sola) e `fuoco`.
+- I rottami (`schegge.js`) più pesanti di 0,4 kg e i pezzi che si staccano bruciando lasciano il loro solco; quelli roventi affondano e fumano.
+- `danni.inc.scalda(scena)` prepara i colori del fuoco quando ci si avvicina a un mezzo: senza, la prima fiamma si vedeva con secondi di ritardo.
+- `sottopelle(scena, geometria)` in `neve-mossa.js`: neve disegnata per prima sotto ogni coperchio di sola profondità. Chi ne aggiunge uno nuovo la usi, se no visto di striscio lascia buchi neri.
 - `peso.js`: ghiaccio del lago, torrenti, tetti. Il ghiaccio regge 3,5 kg per centimetro di spessore al quadrato.
 - `zolle.js`: `materiaZolle({ sforma: 0.34 })` rende ogni pezzo diverso dagli altri partendo da una maglia sola; `ZOLLE` dice quanto è fitta, livello per livello.
 

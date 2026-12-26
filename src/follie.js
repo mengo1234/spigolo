@@ -1,6 +1,7 @@
 import { mettiSci, afferraSci, chinoSci } from './sci-spalla.js'
 // Le follie della festa: chi salta dal tetto con gli sci, il tavolo che crolla sotto chi balla, la corsa coi vassoi, la birra spruzzata,
 // chi trema e corre a prendersi la coperta, la gara di ballo per chi arriva. Ognuna è un copione: recita(p, dt, motore) muove una persona sola.
+import { braceria } from './arredi-fini.js'
 import * as THREE from 'three'
 import { AZIONI, B, balla, liscio, ridi, tieni } from './movimenti.js'
 import { stringiCoperta } from './gesto-coperta.js'
@@ -179,8 +180,7 @@ function seduto(c, t, k) { c.riposo(); const T = c.T; c.siede = 1; c.avanti = .5
 
 // ───────── La griglia
 export function griglia(C, M, S, x, z, giro, cuoco = 'cameriere', lato = 1) {
-  C.entro(x, 0, z, giro, () => { C.tondo([0, .62, 0], [0, .84, 0], .30, M.nero, 20, .42); C.tondo([0, .84, 0], [0, .87, 0], .435, M.ferro, 22); C.tondo([0, .845, 0], [0, .858, 0], .39, M.cenere, 18); for (let k = -5; k <= 5; k++) { const l = Math.sqrt(Math.max(.01, .16 - (k * .072) ** 2)); C.scatola(l * 2, .008, .008, M.zinco, 0, .882, k * .072) } for (let k = 0; k < 3; k++) { const a = k * 2 * PI / 3 + .5; C.tondo([Math.sin(a) * .40, 0, Math.cos(a) * .40], [Math.sin(a) * .20, .66, Math.cos(a) * .20], .018, M.ferro, 7) }
-    for (let k = 0; k < 11; k++) C.metti(new THREE.CapsuleGeometry(.0145, .115, 4, 9).rotateZ(PI / 2).rotateY((k * 7 % 5 - 2) * .10), k % 3 ? M.salsiccia : M.rossiccio, -.20 + (k % 4) * .145 - (k > 7 ? -.07 : 0), .900, -.20 + Math.floor(k / 4) * .17); for (let k = 0; k < 4; k++) C.metti(new THREE.DodecahedronGeometry(.03, 0), M.brace, (k - 1.5) * .13, .868, .1 * (k % 2 ? 1 : -1)) })
+  C.entro(x, 0, z, giro, () => braceria(C, M))
   S.ostacoli.push({ x, z, w: .74, d: .74, giro }); S.fumi.push({ x, y: .95, z }); const px = x + Math.sin(giro) * .64 * lato, pz = z + Math.cos(giro) * .64 * lato
   S.uno(cuoco, 'sta', px, pz, giro + (lato > 0 ? PI : 0), { fisso: true, cose: [['R', 'forchetta']], recita(p, dt) { const c = p.corpo, t = p.t, T = c.T, u = (t * .31 + c.s) % 1, g = Math.sin(t * .8 + c.s); fermo(c); volta(c, p.d.giro, dt); AZIONI.sta(c, t, VUOTO); T[B.sx] += 13; T[B.tx] += 16; const giu = Math.abs(Math.sin(u * PI * 3)); c.mano(1, -.10 + .15 * g, 1.00 + .10 * giu, .52, 1); c.palmo(1, .25, -.55, .8, .4, -.6, -.5); c.dita(1, .7, .6); c.gomito(1, -1, -.3, -.2); c.mano(0, .27, 1.02, .12); c.palmo(0, -.6, -.6, .3, -.6, 0, -1); c.dita(0, .5, .4) } })
 }

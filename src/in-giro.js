@@ -27,7 +27,7 @@ export const SCENDI = 7.5 // m/s: più forte di così non ci si stacca
 export class InGiro {
   constructor({ mondo, giro: G, scena, comandi, extra, veste, segno, avviso, voce }) {
     Object.assign(this, { M: mondo, G, scena, comandi, X: extra, veste, segno, avviso, voce, gesti: new Gesti(), chino: 0, fase: null, t: 0, derubati: new Map() })
-    this.P = new Pedone(mondo, G); this.pugni = new Pugni(this.P); this.lasciati = new SciLasciati(mondo.scena, mondo); this.lasciati.semina(extra.pista?.posti?.rastrelliera); this.lasciati.tonfo = (x, z, k) => { this.sbuffo(x, z, 4 + 10 * k); if (this.vicinoA(x, z)) this.suona('legno', k) }; this.lasciati.striscia = (p) => { if (Math.random() < 0.35) this.sbuffo(p.x, p.z, 1) }
+    this.P = new Pedone(mondo, G); this.pugni = new Pugni(this.P, this.comandi); mondo.lotta = this.pugni.lotta; this.lasciati = new SciLasciati(mondo.scena, mondo); this.lasciati.semina(extra.pista?.posti?.rastrelliera); this.lasciati.tonfo = (x, z, k) => { this.sbuffo(x, z, 4 + 10 * k); if (this.vicinoA(x, z)) this.suona('legno', k) }; this.lasciati.striscia = (p) => { if (Math.random() < 0.35) this.sbuffo(p.x, p.z, 1) }
     this.P.rialzo = (x, z) => { let h = 0; for (const p of this.presso) if (!p.dritto && !p.mano && p.alto <= 0 && p.sopra(x, z, 0.02)) h = Math.max(h, p.T.dorso); return h }; this.presso = []; this.eraP = [{}, {}]
     const mani = this.P.sopra, dopo = this.P.dopo; this.P.sopra = (F, p, dt) => { mani(F, p, dt); this.sopra(F, p, dt) }; this.P.dopo = (tu, dt) => { dopo(tu, dt); this.inSpalla(tu) }
     this.P.suoni = (che, k, d) => this.suona(che, k, d); this.P.tornano = () => this.richiama(); this.P.semplice = () => !!(extra.azione?.carabinieri.arresto || extra.azione?.armi.arma || extra.vivi?.mio && this.P.d.scena || dentro()?.zaino.ora)
@@ -102,7 +102,7 @@ export class InGiro {
   }
   /** Una spallata a chi sta lì fermo, e gli sci restano a terra. */
   scippa(n) {
-    const d = this.P.d, az = this.X.azione, a = Math.atan2(n.x - d.x, d.z - n.z), fx = Math.sin(a), fz = -Math.cos(a); if (!az || protetto(n)) return; this.posa(); d.rotta = a; this.pugni.az = az; this.pugni.S = this.S; this.pugni.colpo(); this.fase = { che: 'spalla', t: 0, n, fx, fz }
+    const d = this.P.d, az = this.X.azione, a = Math.atan2(n.x - d.x, d.z - n.z), fx = Math.sin(a), fz = -Math.cos(a); if (!az || protetto(n)) return; this.posa(); d.rotta = a; this.pugni.az = az; this.pugni.S = this.S; this.pugni.colpo(true); this.fase = { che: 'spalla', t: 0, n, fx, fz }
   }
   reato(x, z, g = 1) { vivo.manda('reato', { tipo: 'furto', x, z, gravita: g }) }
 
@@ -162,7 +162,7 @@ export class InGiro {
   piedi(dt, d) {
     const P = this.P, N = this.presso; N.length = 0; if (!P.attivo || dt <= 0) return; for (const p of this.lasciati.pezzi) if (!p.mano && Math.abs(p.x - d.x) < 2.2 && Math.abs(p.z - d.z) < 2.2) N.push(p); const E = this.eraP, Q = this.lasciati.miei; if (Q?.paio && !Q.lasciati) { const c = Q.paio.centro(); if (Math.hypot(c.x - d.x, c.z - d.z) > 1.7) Q.lasciati = true; else for (let i = N.length; i--;) if (Q.paio.pezzi.includes(N[i])) N.splice(i, 1) } // appena scesi si scavalcano i propri attrezzi senza calciarli via
     if (!P.porta && !this.fase && !d.caduta && d.v > 1.8) for (const q of this.lasciati.altri) if (q.dritto && q.g && !q.cade && Math.hypot(q.x - d.x, q.z - d.z) < 0.42) { this.lasciati.abbatti(q, P.vx, P.vz); this.suona('legno', 1) }
-    for (const i of [0, 1]) { const f = P.passi.p[i], e = E[i], vx = e.x == null ? 0 : limita((f.x - e.x) / dt, -9, 9), vz = e.x == null ? 0 : limita((f.z - e.z) / dt, -9, 9); e.x = f.x; e.z = f.z; if (!N.length || P.porta || this.fase || d.caduta || P.volo) continue; for (const p of N) { const k = calpesta(p, { x: f.x, z: f.z, su: f.su, giu: f.giu, vx, vz, px: P.vx, pz: P.vz }, i + 1, dt, liscio(3, 5, d.v)); if (k > 0 && d.v < 3 && Q?.paio?.pezzi.includes(p)) { const v = Math.hypot(p.vx, p.vz); if (v > 0.8) { p.vx *= 0.8 / v; p.vz *= 0.8 / v } } /* camminando i propri si spostano di un palmo, non si perdono: di corsa volano via */ if (k > 0.04) this.scivola(k, p, d) } }
+    for (const i of [0, 1]) { const f = P.passi.p[i], e = E[i], colpo = !!this.pugni.affondo, m = colpo ? 0.3 : 9, vx = e.x == null ? 0 : limita((f.x - e.x) / dt, -m, m), vz = e.x == null ? 0 : limita((f.z - e.z) / dt, -m, m); e.x = f.x; e.z = f.z; if (!N.length || P.porta || this.fase || d.caduta || P.volo) continue; for (const p of N) { const k = calpesta(p, { x: f.x, z: f.z, su: f.su, giu: f.giu, vx, vz, px: colpo ? 0 : P.vx, pz: colpo ? 0 : P.vz }, i + 1, dt, liscio(3, 5, d.v)); if (k > 0 && d.v < 3 && Q?.paio?.pezzi.includes(p)) { const v = Math.hypot(p.vx, p.vz); if (v > 0.8) { p.vx *= 0.8 / v; p.vz *= 0.8 / v } } /* camminando i propri si spostano di un palmo, non si perdono: di corsa volano via */ if (k > 0.04 && !colpo) this.scivola(k, p, d) } }
   }
   /** Lo sci che scappa da sotto: un passo falso; di corsa, qualche volta, si vola. */
   scivola(k, p, d) { const P = this.P; this.suona('legno', 0.35 + k * 0.6); P.vx *= 1 - 0.45 * k; P.vz *= 1 - 0.45 * k; P.botta = Math.max(P.botta, 0.35 + 0.5 * k); if (d.v > 4.1 && p.che !== 'asta' && this.t > (this.dopoVolo ?? 0) && Math.random() < 0.4) { this.dopoVolo = this.t + 6; d.immune = 0; cadi(d, 'urto', Math.random() < 0.5 ? -1 : 1) } }

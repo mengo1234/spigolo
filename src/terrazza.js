@@ -13,6 +13,7 @@ import { pelle } from './pelli-panca.js'
 import { dalTetto, tavoloCheCrolla, coperta, griglia, spruzza } from './follie.js'
 import * as THREE from 'three'
 import { Cantiere, materiali, tavolo, ombrellone, sciPiantati, bandiera, botte, legnaia, alberello, lavagna, caso } from './edile.js'
+import { tavolato, tovaglia, candela } from './arredi-fini.js'
 import { posa } from './fabbrica.js'
 import { Via } from './persone.js'
 const PI = Math.PI, C3 = new THREE.Color()
@@ -112,7 +113,7 @@ const ALTO = { casco0: .128, casco1: .128, casco2: .128, magnum: .16, boccale: .
 function scatenata(C, M, S, W, D, cosa) {
   const sx = [-4.4, D / 2 + 1.2, 5, 11], dx = [4.6, D / 2 + 1.3, 4, 23]
   const f = -D / 2, y = .55
-  C.scatola(7.4, .06, 2.7, M.mieleP, 0, y - .03, f + 1.45); for (let k = 0; k < 9; k++) C.scatola(.80, y - .06, .05, k % 2 ? M.scuro : M.vecchio, -3.3 + k * .825, (y - .06) / 2, f + 2.78); for (const s of [-1, 1]) C.scatola(.05, y - .06, 2.6, M.scuro, s * 3.68, (y - .06) / 2, f + 1.45); C.scatola(1.1, y / 2, .32, M.vecchioP, 2.9, y / 4, f + 2.98); S.ostacoli.push({ x: 0, z: f + 1.45, w: 7.5, d: 2.8 }); S.piani.push({ x: 0, z: f + 1.45, w: 7.4, d: 2.7, y })
+  tavolato(C, M, 7.4, 2.7, y, f + .1, 2.9); S.ostacoli.push({ x: 0, z: f + 1.45, w: 7.5, d: 2.8 }); S.piani.push({ x: 0, z: f + 1.45, w: 7.4, d: 2.7, y })
   C.entro(-1.3, y, f + 1.95, 0, () => consolle(C, M))
   S.mobili.push(regiaPiatti(-1.3, y, f + 1.95))
   for (const x of [-3.2, 3.2]) { cassa(C, M, x, y, f + 1.0, x > 0 ? -.25 : .25); cassa(C, M, x, y + 1.04, f + 1.0, x > 0 ? -.25 : .25) }
@@ -163,7 +164,7 @@ function famiglia(C, M, S, W, D, cosa) {
 /** Kalcheralm: tovaglie, vino, si parla piano. */
 function ristorante(C, M, S, W, D, cosa) {
   const cavalletto = [-2.4, D / 2 + 1.2, 4, 51]
-  const T = [[-3.2, -1.9, 0], [.4, -1.9, 0], [-3.2, 1.9, 0], [.4, 1.9, 0]].map(([x, z, g], i) => { const q = S.tavolo(C, M, x, z, g, 'pesante', { m: M.mieleP }); C.entro(x, 0, z, g, () => { C.scatola(2.02, .008, .50, i % 2 ? M.tovaglia : M.quadri, 0, .787, 0); for (const s of [-1, 1]) C.scatola(.006, .16, .50, i % 2 ? M.tovaglia : M.quadri, s * 1.012, .71, 0); C.tondo([0, .79, 0], [0, .86, 0], .035, M.vetroV, 9); C.tondo([.0, .86, 0], [0, .93, 0], .012, M.tovaglia, 6); bottiglia(C, M, .16, .79, .05, M.vetroV, .31) }); for (const v of [-1, 1]) { const [px, pz] = q.P(v * .4, v * .78); pelle(C, i % 2 ? M.pelle : M.pelleG, px, .47, pz, g, 1.1, .34, i + v) } return q })
+  const T = [[-3.2, -1.9, 0], [.4, -1.9, 0], [-3.2, 1.9, 0], [.4, 1.9, 0]].map(([x, z, g], i) => { const q = S.tavolo(C, M, x, z, g, 'pesante', { m: M.mieleP }); C.entro(x, 0, z, g, () => { tovaglia(C, M, 2.0, .52, .7836, !(i % 2), i); candela(C, M, 0, .784, 0, i + 2); bottiglia(C, M, .16, .784, .05, M.vetroV, .31) }); for (const v of [-1, 1]) { const [px, pz] = q.P(v * .4, v * .78); pelle(C, i % 2 ? M.pelle : M.pelleG, px, .47, pz, g, 1.1, .34, i + v) } return q })
   S.mangia(T[0], -.45, -1, 'nonno'); S.mangia(T[0], -.45, 1, 'nonna'); S.sopra(T[0], [['vino', -.1, -.1, 0, 1], ['vino', -.1, .12, 0, .7]]); S.seduto(T[0], .5, -1, 'montanaro', 'beve', { m: { bicchiere: 1 }, cose: [['R', 'vino']] })
   S.seduto(T[1], -.35, -1, 'sciatrice', 'parla', { m: { bicchiere: 1 }, cose: [['R', 'vino']] }); S.mangia(T[1], -.3, 1, 'sciatore'); S.mangia(T[1], .55, 1, 'piumino'); S.sopra(T[1], [['vino', .3, .1, 0, .6]]); S.mangia(T[2], .4, -1, 'sciatrice'); S.mangia(T[2], .4, 1, 'maestro'); S.sopra(T[1], [['casco2', -.85, .02, 2.2]]); S.appoggia(cavalletto, [[1.62, .05]]); S.sopra(T[2], [['vino', .1, .05, 0, .8], ['bombardino', .75, -.1, 0, 1]])
   S.seduto(T[3], -.3, -1, 'piumino', 'parla', { m: { bicchiere: 1 }, cose: [['R', 'bombardino']] }); S.seduto(T[3], .5, 1, 'nonno', 'dorme'); S.sopra(T[3], [['bombardino', .45, -.05, 0, .1], ['bombardino', -.5, -.12, 0, 1]])

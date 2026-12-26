@@ -97,7 +97,7 @@ export class Posa {
   /** In seggiovia: un piede solo legato, la tavola pende dal piede avanti e l'altro le sta accanto; `alzato` 0 seduti, 1 in piedi. In cabina la tavola sta fuori, nel portasci, e i piedi sono liberi.
       Le quote sono quelle del sedile (veicoli.js, PROFILO_SEDILE): le controlla prove/sedile.mjs. */
   seggiola(p, { seduto, passo = 0, cabina = false }) {
-    const s = seduto, y = cabina ? 0.6 : 0.625, z = cabina ? 0.325 : 0.04, l = this.F
+    const s = seduto, y = cabina ? 0.6 : 0.625, z = cabina ? 0.304 : 0.04, l = this.F
     const f = { a: [0, tra(0.96, y, s), tra(0, z, s)], su: unito([0, 1, tra(-0.12, 0.09, s)]), fr: [tra(0.5, 0, s), 0, -1], m: [[-0.2, tra(0.95, y + 0.18, s), tra(-0.25, z - 0.225, s)], [0.2, tra(0.95, y + 0.18, s), tra(-0.2, z - 0.225, s)]], g: [[-1, -0.4, 0.4], [1, -0.4, 0.4]], c: [0.02, 0, tra(0.12, -0.08, s)], t: [0, tra(0, 16, s), 0], te: [0, tra(-20, 0, s)], gi: [[tra(0.1, -0.12, s), 0.45, -1], [tra(0.25, 0.12, s), 0.45, -1]] }
     f.diritto = true; f.libero = { w: 1, p: [tra(0.24, 0.15, s), tra(0, 0.03, s), tra(0.05 + 0.3 * passo, -0.33, s)], giro: -12, alza: 0 }
     if (cabina) { f.c = [1.37 * l, 0.13 + this.T.F.dietro, 0.34]; f.t = [90, 90 * l, -4 * l]; f.avanti = { w: 1, p: [-0.11, 0, tra(0, -0.06, s)], giro: 6, alza: 0 }; Object.assign(f.libero, { p: [0.11, 0, tra(0, -0.1, s)], giro: -6 }) }

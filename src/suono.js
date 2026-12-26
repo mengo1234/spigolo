@@ -60,6 +60,8 @@ export class Suono {
     s.buffer = buf; k.type = tipo; k.frequency.value = freq; g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + dur)
     s.connect(k).connect(g).connect(this.g); s.start(t, Math.random() * 2); s.stop(t + dur + 0.05)
   }
+  /** Si entra su una lastra: uno schiocco di vetro e lo stridio delle lamine. */
+  lastra(v = 8) { if (!this.c) return; const k = Math.min(1, v / 14); this.soffio(this.grani, 'highpass', 4200, 0.1 + 0.14 * k, 0.22); this.soffio(this.grani, 'bandpass', 2600, 0.12 * k, 0.4); this.nota(1870, 0.05, 0.03 * k); this.nota(2690, 0.07, 0.02 * k, 0.03) }
   /** La morsa che passa sotto i rulli di un pilone: un brontolio con otto battute, più fitte se si va forte. */
   rulliera(k = 1) {
     if (!this.c) return; this.soffio(this.buf, 'lowpass', 190, 0.2 + 0.12 * k, 0.75)

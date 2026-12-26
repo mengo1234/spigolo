@@ -13,14 +13,14 @@ export const CASELLE = { snodi: 192, spalle: 196, dentro: 208, anche: 212, vita:
 
 /** Le altezze della stoffa, in metri. p e tutti i punti sono a riposo; mor = morbidezza (1 giacca, 1.5 lana, 1.8 piumino: pieghe più larghe e più basse). */
 export const STOFFA = /* glsl */`
-float cresta(float x){ float s = abs(sin(3.14159 * x)); return sqrt(s * s + .010) - .66; } // dossi tondi, valli strette
+float cresta(float x){ float c = .5 - .5 * cos(6.28318 * (x + .055 * sin(6.28318 * x))); return c * c * (1.45 - .45 * c) - .36; } // tela: crinali stretti, stoffa distesa fra l'uno e l'altro (il contrario è l'imbottitura)
 float storto(vec3 p){ return .5 * sin(p.x * 31. + p.y * 19. + 1.) + .5 * sin(p.y * 43. - p.z * 37. + p.x * 11.); } // nessuna piega è uguale all'altra
 // Gomito o ginocchio: le pieghe partono a stella dal punto dove la stoffa si chiude e muoiono girando verso la punta, che invece si tira
 float pSnodo(vec3 p, vec3 c, vec3 asse, vec3 dentro, float b, float raggio, float mor){
   vec3 q = p - c; float t = dot(q, asse); if (b < .06 || abs(t) > raggio * 3.2) return 0.;
   float in_ = dot(normalize(q - asse * t + 1e-5), dentro), k = smoothstep(.10, 1.5, b), giro = (1. - in_) * raggio, rag = length(vec2(t, giro)) / raggio, st = storto(p);
   float a = atan(t, giro + raggio * .62) / 3.14159, f = cresta(a * 5.4 / mor + .30 + .34 * st + .12 * rag), e = smoothstep(-.95, .45, in_) * exp(-rag * rag * .30) * (.72 + .55 * st);
-  return k * raggio * (.36 * e * f + .035 * smoothstep(.2, 1., in_) * exp(-rag * rag * 1.4)); }
+  return k * smoothstep(3.2, 2.3, abs(t) / raggio) * raggio * (.30 * e * f + .035 * smoothstep(.2, 1., in_) * exp(-rag * rag * 1.4)); }
 // La spalla: col braccio in alto la stoffa si ammucchia fra collo e braccio e tira a raggi dal fianco
 float pSpalla(vec3 p, vec4 s, float mor){
   float u = smoothstep(-.45, .75, s.w); if (u < .02) return 0.; float l = p.x < 0. ? -1. : 1.; vec3 q = p - s.xyz; q.x *= l; float st = storto(p);
