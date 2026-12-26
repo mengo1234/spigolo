@@ -1,3 +1,11 @@
+import { regiaPiatti } from './regia-piatti.js'
+import { banco, bottiglia } from './banco-apres.js'
+import { braciere } from './braciere.js'
+import { tinozza } from './tinozza.js'
+import { consolle, diffusore as cassa } from './consolle-festa.js'
+import { appoggiaAsse } from './appoggio-rastrelliera.js'
+import { sdraio } from './sdraio.js'
+import { pelle } from './pelli-panca.js'
 // Le terrazze delle feste: assi consumate, neve sporca, tavoli, panche con le pelli, banco di neve, tinozza, braciere, sdraio…
 // Ogni rifugio ha la sua: scatenata, di famiglia, da ristorante. Qui si decide anche chi c'è e cosa fa (i gesti stanno in movimenti.js).
 import { dalTetto, tavoloCheCrolla, coperta, griglia, spruzza } from './follie.js'
@@ -12,15 +20,6 @@ function legni() {
   if (MM) return MM; const M = materiali(), T = M.T
   return (MM = { ...M, T, ...Object.fromEntries(Object.getOwnPropertyNames(M).map((n) => [n, M[n]])), assi: T('legno', 0xc0a284, { neve: 0, mosso: .2 }), assiB: T('legno', 0xa5876a, { neve: 0, mosso: .2 }), laccato: T('legno', 0xffc04a, { neve: 0, mosso: .08 }), pelle: T('tinta', 0xe6dcc8, { neve: 0, mosso: .06 }), pelleG: T('tinta', 0xa89c8c, { neve: 0 }), tela1: T('tinta', 0xb3202a, { neve: 0 }), tela2: T('tinta', 0xf0ebdd, { neve: 0 }), telaV: T('tinta', 0x2f5a44, { neve: 0 }), nero: T('tinta', 0x15171b, { neve: 0 }), cono: T('tinta', 0x34383f, { neve: 0 }), vetroV: T('tinta', 0x1f4d2a, { neve: 0 }), vetroB: T('tinta', 0x5a3414, { neve: 0 }), salsiccia: T('tinta', 0x7a2f1a, { neve: 0 }), acqua: T('lastra', 0x4f9aa8, { neve: .86 }), cenere: T('tinta', 0x2a2523, { neve: 0 }), quadri: T('tinta', 0xc23a3a, { neve: 0 }), tovaglia: T('tinta', 0xf3eee2, { neve: 0 }), banco: T('neve', 0xffffff) })
 }
-/** Una pelle di pecora sulla panca: bordo ondulato, pelo a ciuffi, un lembo che pende. */
-function pelle(C, m, x, y, z, giro = 0, l = .95, p = .42, seme = 1) {
-  C.entro(x, y, z, giro, () => { const n = 14, k = 9, P = (i, j) => { const u = i / n * 2 - 1, v = j / k * 2 - 1, o = 1 - .10 * Math.sin(u * 9 + seme) * Math.abs(v) - .16 * v * v * v * v, X = u * l / 2 * (1 - .10 * v * v), Z = v * p / 2 * o * 1.12, giu = Math.max(0, Math.abs(Z) - .165); return [X, .030 + .012 * Math.sin(i * 2.7 + seme + j * 1.9) * Math.sin(j * 2.3 + i) - giu * 1.3 - .018 * (Math.abs(u) > .95 || Math.abs(v) > .95 ? 1 : 0), Math.sign(Z) * Math.min(Math.abs(Z), .185 + giu * .2)] }; for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const uv = [[0, 0], [0, 0], [0, 0], [0, 0]]; C.quad(m, P(i, j + 1), P(i + 1, j + 1), P(i + 1, j), P(i, j), uv) } })
-}
-function bottiglia(C, M, x, y, z, m = M.vetroV, h = .29) { C.tondo([x, y, z], [x, y + h * .58, z], .036, m, 9); C.tondo([x, y + h * .58, z], [x, y + h * .74, z], .036, m, 9, .014, false); C.tondo([x, y + h * .74, z], [x, y + h, z], .0135, m, 8); C.tondo([x, y + h * .18, z], [x, y + h * .46, z], .0367, M.tovaglia, 9, .0367, false); C.tondo([x, y + h * .95, z], [x, y + h * 1.02, z], .0155, M.rosso, 8) }
-function sdraio(C, M, x, z, giro, m) { C.entro(x, 0, z, giro, () => { C.mobile('sdraio'); for (const s of [-1, 1]) { C.asta([s * .29, .02, .62], [s * .29, .38, -.28], .035, .05, M.chiaro); C.asta([s * .29, .30, .55], [s * .29, .93, -.72], .035, .05, M.chiaro); C.asta([s * .32, .02, -.62], [s * .32, .62, -.16], .03, .045, M.chiaro) } C.asta([-.29, .33, .55], [.29, .33, .55], .04, .04, M.chiaro); C.asta([-.29, .93, -.72], [.29, .93, -.72], .04, .04, M.chiaro); const q = [[.33, .55], [.25, .28], [.235, 0], [.36, -.25], [.62, -.50], [.92, -.71]]; for (let i = 0; i + 1 < q.length; i++) { const [a, b] = q[i], [c, d] = q[i + 1], uv = [[0, 0], [0, 0], [0, 0], [0, 0]]; for (let k = 0; k < 4; k++) { const u0 = -.265 + k * .1325, u1 = u0 + .1325, mm = k % 2 ? M.tela2 : m; C.quad(mm, [u0, a, b], [u1, a, b], [u1, c, d], [u0, c, d], uv); C.quad(mm, [u1, a - .004, b], [u0, a - .004, b], [u0, c - .004, d], [u1, c - .004, d], uv) } } }) }
-function cassa(C, M, x, y, z, giro = 0, s = 1) { C.entro(x, y, z, giro, () => { C.mobile('cassa', { s }); C.scatola(.62 * s, 1.02 * s, .50 * s, M.nero, 0, .52 * s, 0); for (const [dy, r] of [[.70, .215], [.27, .165]]) { C.tondo([0, dy * s, .252 * s], [0, dy * s, .262 * s], r * s * 1.08, M.ferro, 20); C.tondo([0, dy * s, .255 * s], [0, dy * s, .266 * s], r * s * .94, M.cono, 20, r * s * .5); C.tondo([0, dy * s, .262 * s], [0, dy * s, .285 * s], r * s * .36, M.zinco, 12, r * s * .2) } for (const u of [-1, 1]) for (const v of [.05, .98]) C.scatola(.05 * s, .05 * s, .52 * s, M.zinco, u * .30 * s, v * s, 0) }) }
-/** Il braciere: catino di ferro su tre piedi, legna annerita e braci. */
-function braciere(C, M, x, z) { C.entro(x, 0, z, 0, () => { for (let k = 0; k < 3; k++) { const a = k * 2 * PI / 3; C.asta([Math.sin(a) * .34, 0, Math.cos(a) * .34], [Math.sin(a) * .22, .40, Math.cos(a) * .22], .035, .035, M.ferro) } C.tondo([0, .34, 0], [0, .56, 0], .17, M.ferro, 18, .42, true); C.tondo([0, .55, 0], [0, .58, 0], .43, M.ferro, 18, .43, false); C.tondo([0, .50, 0], [0, .515, 0], .36, M.cenere, 14); for (let k = 0; k < 9; k++) C.metti(new THREE.DodecahedronGeometry(.045 + .03 * caso(k), 0), k % 3 ? M.brace : M.cenere, (caso(k * 3) - .5) * .42, .535, (caso(k * 5) - .5) * .42); for (let k = 0; k < 5; k++) { const a = k * 1.26 + .3; C.tondo([Math.sin(a) * .26, .54, Math.cos(a) * .26], [-Math.sin(a) * .03, .74, -Math.cos(a) * .03], .040, M.nero, 7, .034) } }) }
 /** L'acqua della tinozza: torbida di bollicine, che si muove; una trama sola fatta qui e due strati che scorrono in versi opposti. */
 function acquaCalda(x, z, r) {
   const N = 128, c = document.createElement('canvas'); c.width = c.height = N; const q = c.getContext('2d'); q.fillStyle = '#4f97a3'; q.fillRect(0, 0, N, N); for (let k = 0; k < 420; k++) { const a = caso(k * 3.1) * N, b = caso(k * 7.7) * N, s = .6 + caso(k * 1.3) ** 3 * 5; for (const [i, j] of [[0, 0], [N, 0], [-N, 0], [0, N], [0, -N]]) { q.beginPath(); q.arc(a + i, b + j, s, 0, 7); q.fillStyle = `rgba(232,248,250,${.10 + .30 * caso(k)})`; q.fill() } }
@@ -28,9 +27,6 @@ function acquaCalda(x, z, r) {
   const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 2.2, roughness: .10, envMapIntensity: 1.2 })); o.position.set(x, .90, z); o.receiveShadow = true; let T = 0
   return { o, passo(_, dt) { T += dt; t.offset.set(T * .035 + .03 * Math.sin(T * .9), .04 * Math.sin(T * .7)); o.position.y = .90 + .006 * Math.sin(T * 1.7) } }
 }
-function tinozza(C, M, x, z, r = 1.05) { C.entro(x, 0, z, 0, () => { const n = 30; for (let k = 0; k < n; k++) { const a = k / n * 2 * PI, w = 2 * PI * r / n; C.entro(Math.sin(a) * r, 0, Math.cos(a) * r, a, () => C.scatola(w * .99, 1.0, .055, k % 3 ? M.larice : M.rossiccio, 0, .5, 0)) } for (const y of [.16, .52, .86]) C.tondo([0, y, 0], [0, y + .045, 0], r + .043, M.ferro, 30, r + .043, false); for (let k = 0; k < n; k++) { const a = k / n * 2 * PI, w = 2 * PI * r / n; C.entro(Math.sin(a) * r, 1.02, Math.cos(a) * r, a, () => C.scatola(w * 1.02, .04, .13, M.chiaro, 0, 0, 0)) } C.tondo([r + .28, 0, -.2], [r + .28, 1.9, -.2], .07, M.nero, 10); C.scatola(.42, .62, .42, M.nero, r + .28, .31, -.2); for (const [y, d] of [[.22, .34], [.44, .17]]) C.scatola(.62, .05, .26, M.larice, 0, y, r + d); for (const u of [-.28, .28]) C.asta([u, 0, r + .46], [u, .5, r + .05], .05, .05, M.scuro) }) }
-/** Banco scavato nella neve: blocchi, bottiglie infilate, piano di legno. */
-function banco(C, M, x, z, w = 2.6, giro = 0) { C.entro(x, 0, z, giro, () => { const g = new THREE.BoxGeometry(w, 1.04, .72, 40, 14, 10), P = g.attributes.position; for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const a = x / (w / 2), b = z / .36, e = Math.max(0, Math.hypot(Math.max(0, Math.abs(a) - .86) / .14, Math.max(0, Math.abs(b) - .6) / .4) - .55), n = Math.sin(x * 7.1 + y * 5) * Math.sin(y * 9 + z * 6 + 1) * .022 + Math.sin(x * 19 + y * 13) * Math.sin(z * 17 + y * 21) * .008, piede = Math.max(0, -.1 - y) ** 2 * .55; x += a * (n - e * .05 + piede); z += b * (n - e * .05 + piede); P.setXYZ(i, x, y, z) } g.computeVertexNormals(); C.metti(g, M.banco, 0, .51, 0); C.scatola(w + .26, .065, .78, M.mieleP, 0, 1.045, 0); C.scatola(w + .28, .10, .05, M.scuro, 0, 1.02, .39); for (let k = 0; k < 9; k++) bottiglia(C, M, -w / 2 + .15 + k * .13, 1.08, -.22 + .03 * (k % 2), k % 3 === 0 ? M.vetroB : k % 3 === 1 ? M.vetroV : M.lastra, .26 + .06 * caso(k)); for (let k = 0; k < 4; k++) bottiglia(C, M, -w * .3 + k * .55, .62 + .12 * (k % 2), .36, M.vetroV, .28); C.tondo([-w * .40, 1.08, .18], [-w * .40, 1.36, .18], .12, M.inox, 16); C.tondo([-w * .40, 1.36, .18], [-w * .40, 1.39, .18], .128, M.inox, 16); C.scatola(.03, .03, .08, M.nero, -w * .40, 1.17, .31) }) }
 function chitarraSci(C, M, x, z, giro) { C.entro(x, 0, z, giro, () => { for (const [d, i, m] of [[-.05, .07, 0], [.05, .06, 0], [.5, -.05, 3], [.6, -.06, 3]]) C.asta([d, 0, .12], [d + i, 1.72, -.05], .078, .018, M.sci[m], [0, 0, 1]) }) }
 /** Le assi del pavimento, con le teste che scendono fino alla neve. */
 function pavimento(C, M, W, D, suolo, assi) {
@@ -62,11 +58,26 @@ function stese(W, D, suolo) {
 // ───────── Chi c'è. Ogni attività occupa posti misurati: nessuno sta dentro un tavolo.
 /** Rastrelliera di tronchi: gli sci appoggiati sono quelli veri di src/sci-fermi.js, ognuno col suo disegno, qualcuno manca e qua e là c'è una tavola. */
 function rastrelliera(C, M, S, x, z, L = 4, seme = 3) {
-  C.entro(x, S.suolo(x, z + .2), z, 0, () => C.in(2, () => { C.mobile('rastrelliera', { L }); for (const l of [-1, 1]) for (const s of [-1, 1]) { C.piede(l * L / 2, s * .42, .06); C.tondo([l * L / 2, -.2, s * .45], [l * L / 2, 1.05, s * .03], .06, M.vecchio, 8) } C.tondo([-L / 2 - .25, .98, 0], [L / 2 + .25, .98, 0], .065, M.vecchio, 9) }))
+  const quota = S.suolo(x, z + .2)
+  C.entro(x, quota, z, 0, () => C.in(2, () => { C.mobile('rastrelliera', { L }); for (const l of [-1, 1]) for (const s of [-1, 1]) { C.piede(l * L / 2, s * .42, .06); C.tondo([l * L / 2, -.2, s * .45], [l * L / 2, 1.05, s * .03], .06, M.vecchio, 8) } C.tondo([-L / 2 - .25, .98, 0], [L / 2 + .25, .98, 0], .065, M.vecchio, 9) }))
+  const asse = (tipo, u, r, a) => S.fermi.push(appoggiaAsse(tipo, x + u, z, S.suolo, quota + .98, r, a))
   for (let u = -L / 2 + .3, k = 0; u < L / 2 - .2; k++) {
-    const q = caso(k * 5 + seme), y = S.suolo(x + u, z + .4); if (q > .82) { u += .3; continue }
-    if (q < .14 && u < L / 2 - .5) { S.fermi.push({ tipo: 'tavola' + Math.floor(caso(k * 7 + seme) * 4), x: x + u + .06, y: y + .70, z: z + .205, giro: PI, su: -PI / 2 + .37, rollio: (caso(k + seme) - .5) * .06 }); u += .42; continue }
-    const n = Math.floor(caso(k * 3 + seme) * 8), storto = (caso(k * 11 + seme) - .5) * .13; if (k % 4 === 1) S.fermi.push({ tipo: 'bastoncini' + k % 3, x: x + u + .13, y, z: z + .33, giro: PI, su: .27, rollio: (caso(k * 13 + seme) - .5) * .12 }); for (const d of [-1, 1]) S.fermi.push({ tipo: 'sci' + n, x: x + u + d * .058, y: y + .765 + (d > 0 ? .012 : 0), z: z + .205, giro: PI, su: -PI / 2 + .37 + d * .006, rollio: storto - d * .008 }); u += .31
+    const q = caso(k * 5 + seme)
+    if (q > .82) { u += .3; continue }
+    if (q < .14 && u < L / 2 - .5) {
+      asse('tavola' + Math.floor(caso(k * 7 + seme) * 4), u + .06, (caso(k + seme) - .5) * .06)
+      u += .42
+      continue
+    }
+    const n = Math.floor(caso(k * 3 + seme) * 8), storto = (caso(k * 11 + seme) - .5) * .13
+    for (const d of [-1, 1]) asse('sci' + n, u + d * .066, storto - d * .008, d * .006)
+    // Ai bastoni spetta uno spazio proprio tra due paia di sci.
+    if (k % 4 === 1 && u < L / 2 - .39) {
+      const px = x + u + .24, y = S.suolo(px, z + .33)
+      S.fermi.push({ tipo: 'bastoncini' + k % 3, x: px, y: y - .007,
+        z: z + .075 + (quota + .98 - y) * Math.tan(.27), giro: PI, su: .27, rollio: (caso(k * 13 + seme) - .5) * .05 })
+      u += .48
+    } else u += .31
   }
 }
 class Copione {
@@ -96,7 +107,8 @@ const ALTO = { casco0: .128, casco1: .128, casco2: .128, magnum: .16, boccale: .
 function scatenata(C, M, S, W, D, cosa) {
   const f = -D / 2, y = .55
   C.scatola(7.4, .06, 2.7, M.mieleP, 0, y - .03, f + 1.45); for (let k = 0; k < 9; k++) C.scatola(.80, y - .06, .05, k % 2 ? M.scuro : M.vecchio, -3.3 + k * .825, (y - .06) / 2, f + 2.78); for (const s of [-1, 1]) C.scatola(.05, y - .06, 2.6, M.scuro, s * 3.68, (y - .06) / 2, f + 1.45); C.scatola(1.1, y / 2, .32, M.vecchioP, 2.9, y / 4, f + 2.98); S.ostacoli.push({ x: 0, z: f + 1.45, w: 7.5, d: 2.8 }); S.piani.push({ x: 0, z: f + 1.45, w: 7.4, d: 2.7, y })
-  C.entro(-1.3, y, f + 1.95, 0, () => { C.scatola(1.95, .92, .58, M.nero, 0, .46, 0); for (let k = 0; k < 6; k++) C.scatola(.30, .80, .02, k % 2 ? M.scuro : M.vecchio, -.80 + k * .32, .46, .30); C.scatola(2.02, .05, .66, M.inox, 0, .945, 0); for (const u of [-.55, .55]) { C.scatola(.44, .05, .40, M.nero, u, .995, .02); C.tondo([u, 1.02, .02], [u, 1.032, .02], .165, M.cono, 26); C.tondo([u, 1.032, .02], [u, 1.035, .02], .055, u < 0 ? M.giallo : M.azzurro, 16); C.asta([u + .19, 1.03, -.13], [u + .10, 1.045, .06], .012, .012, M.zinco) } C.scatola(.34, .06, .38, M.cono, 0, 1.0, .02); for (let k = 0; k < 12; k++) C.scatola(.018, .022, .018, [M.rosso, M.giallo, M.bianco][k % 3], -.12 + (k % 4) * .08, 1.035, -.10 + Math.floor(k / 4) * .10) })
+  C.entro(-1.3, y, f + 1.95, 0, () => consolle(C, M))
+  S.mobili.push(regiaPiatti(-1.3, y, f + 1.95))
   for (const x of [-3.2, 3.2]) { cassa(C, M, x, y, f + 1.0, x > 0 ? -.25 : .25); cassa(C, M, x, y + 1.04, f + 1.0, x > 0 ? -.25 : .25) }
   S.uno('dj', 'dj', -1.3, f + 1.42, 0, { y, m: { tavolo: 1.03 }, cose: [['T', 'cuffie']], fisso: true }); S.uno('tirolese', 'fisa', 1.35, f + 1.75, -.15, { y, fisso: true, fisarmonica: true })
   const T1 = S.tavolo(C, M, -5.35, -.9, PI / 2, 'pesante'), F = S.suolo
@@ -111,7 +123,7 @@ function scatenata(C, M, S, W, D, cosa) {
   const T3 = S.tavolo(C, M, -5.3, 4.3, 0, 'birra'), T4 = S.tavolo(C, M, 5.3, 4.3, 0, 'birra')
   S.mangia(T3, -.55, -1, 'sciatore'); S.mangia(T3, .5, -1, 'piumino'); S.mangia(T3, -.3, 1, 'montanaro'); S.seduto(T3, .6, 1, 'sciatrice', 'parla', { m: { bicchiere: 1 }, cose: [['R', 'bombardino']] })
   S.seduto(T4, -.6, -1, 'montanaro', 'canta', { m: { bicchiere: 1 }, cose: [['R', 'boccale']] }); S.seduto(T4, .1, -1, 'dirndl', 'canta', { m: { bicchiere: 1 }, cose: [['R', 'boccale']] }); S.seduto(T4, -.45, 1, 'tirolese', 'canta', { m: { bicchiere: 0 }, cose: [['L', 'boccale']] }); S.seduto(T4, .55, 1, 'sciatore', 'dorme')
-  S.sopra(T3, [['boccale', -.15, -.05, 1, .7], ['boccale', .85, .1, 2, .4], ['bombardino', -.8, .1, 0, 1]]); S.sopra(T4, [['boccale', .75, .05, 2, .15], ['boccale', .62, -.12, 1, .1], ['grappino', .3, .05, 0, 1], ['grappino', .22, .12, 0, .1], ['grappino', .38, .12, 0, .1], ['boccale', -.1, 0, 1, .8], ['guanti0', -.52, .12, .6], ['posacenere', .02, .16]]); S.lasciata(T4, .98, 1, 0); S.bastoncini(T4, 1, 0); S.lasciata(T3, -.95, 1, 1); S.bastoncini(T3, -1, 1, -.1); S.sopra(T3, [['guanti1', .28, .10, 2.4], ['posacenere', -.42, .16]])
+  S.sopra(T3, [['boccale', -.15, -.05, 1, .7], ['boccale', .85, .1, 2, .4], ['bombardino', -.8, .1, 0, 1]]); S.sopra(T4, [['boccale', .75, .05, 2, .15], ['boccale', .62, -.12, 1, .1], ['grappino', .3, .05, 0, 1], ['grappino', .22, .12, 0, .1], ['grappino', .38, .12, 0, .1], ['boccale', -.1, 0, 1, .8], ['guanti0', -.48, .065, .6, 1, -.0155], ['posacenere', .02, .16]]); S.lasciata(T4, .98, 1, 0); S.bastoncini(T4, 1, 0); S.lasciata(T3, -.95, 1, 1); S.bastoncini(T3, -1, 1, -.1); S.sopra(T3, [['guanti1', .195, .065, 2.4, 1, -.0155], ['posacenere', -.42, .16]])
   S.brindisi(-1.9, 3.85, ['sciatore', 'sciatrice', 'montanaro', 'piumino'])
   const tre = [0, 1, 2].map((i) => S.uno(['dirndl', 'montanaro', 'sciatore'][i], 'abbraccio', 1.15 + (i - 1) * .52, 2.75, PI, { m: { catena: true, bicchiere: i === 0 ? 0 : i === 2 ? 1 : -1 }, cose: i === 0 ? [['L', 'boccale']] : i === 2 ? [['R', 'boccale']] : [] }))
   // a braccetto: guardano il palco, quindi la sinistra di ciascuno sta verso −x
@@ -131,7 +143,7 @@ function scatenata(C, M, S, W, D, cosa) {
 /** Saxnerhütte: la domenica in famiglia. I bambini giocano sulla neve, lontano dai bicchieri. */
 function famiglia(C, M, S, W, D, cosa) {
   const f = -D / 2, T1 = S.tavolo(C, M, -3.3, -.9, 0, 'pesante'), T2 = S.tavolo(C, M, .5, -.9, 0, 'pesante')
-  S.mangia(T1, -.5, -1, 'nonno'); S.mangia(T1, .45, -1, 'nonna'); S.mangia(T1, -.45, 1, 'bambina', { scala: 1 }); S.seduto(T1, .5, 1, 'sciatrice', 'parla', { m: { bicchiere: -1 } }); S.mangia(T2, -.45, -1, 'sciatore'); S.seduto(T2, .5, -1, 'piumino', 'ride'); S.mangia(T2, 0, 1, 'sciatrice'); S.sopra(T1, [['vino', .1, -.12, 0, 0.02], ['bombardino', .55, -.05, 0, 1]]); S.sopra(T2, [['bombardino', -.1, -.15, 0, .8], ['boccale', .4, -.05, 1, .6], ['guanti2', -.86, .20, .8]]); S.bastoncini(T1, -1, 1); S.lasciata(T2, .82, 1, 1)
+  S.mangia(T1, -.5, -1, 'nonno'); S.mangia(T1, .45, -1, 'nonna'); S.mangia(T1, -.45, 1, 'bambina', { scala: 1 }); S.seduto(T1, .5, 1, 'sciatrice', 'parla', { m: { bicchiere: -1 } }); S.mangia(T2, -.45, -1, 'sciatore'); S.seduto(T2, .5, -1, 'piumino', 'ride'); S.mangia(T2, 0, 1, 'sciatrice'); S.sopra(T1, [['vino', .1, -.12, 0, 0.02], ['bombardino', .55, -.05, 0, 1]]); S.sopra(T2, [['bombardino', -.1, -.15, 0, .8], ['boccale', .4, -.05, 1, .6], ['guanti2', -.805, .20, .8]]); S.bastoncini(T1, -1, 1); S.lasciata(T2, .82, 1, '1L')
   for (const [T, u] of [[T1, .5], [T2, .1]]) { const [x, z] = T.P(u, .78); pelle(C, M.pelle, x, .47, z, 0, .8, .34, u) } const [qx, qz] = T2.P(-.4, -.78); pelle(C, M.pelleG, qx, .47, qz, 0, .8, .34, 5)
   ;[[-3.6, 2.75, .12], [-2.55, 2.85, -.02], [-1.5, 2.75, -.1]].forEach(([x, z, g], i) => { sdraio(C, M, x, z, g, [M.tela1, M.azzurro, M.telaV][i]); S.ostacoli.push({ x, z, w: .75, d: 1.4 }); S.uno(['sciatrice', 'piumino', 'sciatore'][i], 'sdraio', x, z + .02, g, { m: { quota: .22, fa: i === 1 ? 'nuca' : '' } }) })
   S.uno('tirolese', 'fisa', 3.4, f + 1.5, -.35, { fisso: true, fisarmonica: true }); cassa(C, M, 4.7, 0, f + .6, -.4, .8); S.ostacoli.push({ x: 4.7, z: f + .6, w: .7, d: .6 })

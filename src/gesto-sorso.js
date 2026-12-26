@@ -1,4 +1,4 @@
-// Bicchieri dei clienti seduti: quote delle FORME in persone-cose.js e
+// Bicchieri dei clienti: quote delle FORME in persone-cose.js e
 // distanze della presa di Persone. Tutte le misure sono in metri.
 import { AZIONI, B, liscio, vaga } from './movimenti.js'
 
@@ -10,7 +10,7 @@ function presa(lungo, fuori, x, y, z, settori = 0) {
 }
 const bicchieri = {
   boccale:    { bordo: .078, r: .041,  base: .062, dita: .26, pollice: .78, alza: 50, ...presa(.088, .052,  .009,  .007, .049, 3) },
-  bombardino: { bordo: .045, r: .031,  base: .050, dita: .28, pollice: .84, alza: 48, ...presa(.088, .042,  .002,  .008, .050, 2), cannuccia: true },
+  bombardino: { bordo: .045, r: .031,  base: .050, dita: .28, pollice: .84, alza: 48, ...presa(.088, .042,  .002,  .008, .044, 2), cannuccia: true },
   grappino:   { bordo: .032, r: .0185, base: .030, dita: .36, pollice: .18, alza: 58, ...presa(.110, .032, -.019, -.002, .001) },
   vino:       { bordo: .085, r: .030,  base: .090, dita: .80, pollice: .16, alza: 57, ...presa(.100, .022, -.010,  .033, .004) }
 }
@@ -21,19 +21,33 @@ const punto = { x: 0, y: 0, z: 0 }
 const interpola = (a, b, q) => a + q * (b - a)
 const fase = (u, a, b, c, d) => liscio(a, b, u) * (1 - liscio(c, d, u))
 
-export function gestoSorso(c, t, m, p) {
-  AZIONI.siede(c, t, m)
+// In piedi il copione iniziale ha già mosso gambe, busto e braccio libero.
+// In pista da ballo o durante un saluto basta chiudere le dita sul manico.
+export function gestoSorso(c, t, m, p, azione = 'siede') {
+  const inPiedi = azione !== 'siede', brindisi = azione === 'brinda' && m.punto
+  if (!inPiedi) AZIONI.siede(c, t, m)
+  else if (!brindisi && azione !== 'parla' && azione !== 'beve' && azione !== 'balla' && azione !== 'abbraccio') return
   const i = m.bicchiere ?? 1, lato = i ? 'R' : 'L'
   let vetro
-  for (const q of p.cose) if (q.lato === lato && bicchieri[q.tipo]) { vetro = bicchieri[q.tipo]; break }
+  for (const q of p.cose) if (q.lato === lato && bicchieri[q.tipo]) {
+    vetro = bicchieri[q.tipo]
+    if (inPiedi) m.vetro = q.tipo
+    break
+  }
   if (!vetro) return
+  if (inPiedi && (p.saluta > 0 || azione === 'balla' || azione === 'abbraccio')) {
+    c.dita(i, vetro.dita, vetro.pollice)
+    return
+  }
 
   // Alcuni sorseggiano a metà conversazione, altri seguono il coro. Le pause
   // si allungano in modo indipendente da durata, peso e rotazione della mano.
-  const { T, k, s } = c, parla = m.fa === 'parla', segno = i ? 1 : -1
+  const { T, k, s } = c, parla = (inPiedi ? azione : m.fa) === 'parla', segno = i ? 1 : -1
   const durata = (parla ? 11.6 : 8.8) + .27 * s
   const giro = t / durata + s + .016 * Math.sin(.73 * t + s)
-  const u = (giro - Math.floor(giro)) * durata
+  // La regia sincronizza il rumore dei quattro vetri e gli schizzi a .135.
+  const u = brindisi ? (m.fase ?? 0) * 9.6 - 2.45 : (giro - Math.floor(giro)) * durata
+  const cin = brindisi ? fase(m.fase ?? 0, .015, .116, .165, .299) : 0
   const su = fase(u, .3, 1.53, 3.18, 4.38)
   const avvicina = fase(u, .09, 1.31, 3.17, 4.18)
   const inclina = fase(u, 1.47, 2.12, 2.62, 3.13)
@@ -46,8 +60,9 @@ export function gestoSorso(c, t, m, p) {
   const angolo = gradi * Math.PI / 180, sn = Math.sin(angolo), cs = Math.cos(angolo)
 
   // Prima gli occhi, poi il capo. All'ultimo sorso il mento sale un poco di più.
-  T[B.sx] = interpola(T[B.sx], 12 - 1.8 * inclina, avvicina)
-  T[B.tx] = 3 + 9 * sguardo - 9 * avvicina - .38 * gradi - 1.4 * gola + 2.5 * soddisfatto
+  if (brindisi) T[B.ginocchia] *= 1 - .70 * su
+  T[B.sx] = interpola(T[B.sx] + 8 * cin, (inPiedi ? 7 : 12) - 1.8 * inclina, avvicina)
+  T[B.tx] = (inPiedi ? 1 + 4 * cin + 1.7 * vaga(t, s) : 3) + 9 * sguardo - 9 * avvicina - .38 * gradi - 1.4 * gola + 2.5 * soddisfatto
   T[B.ty] = interpola(T[B.ty], -4 * segno, avvicina)
   T[B.tz] *= 1 - .75 * avvicina
   T[B.brz] *= 1 - .85 * avvicina
@@ -57,16 +72,30 @@ export function gestoSorso(c, t, m, p) {
   T[B.gy] = 12 * sguardo + 4 * su
   T[B.gx] = interpola(T[B.gx], -11 * segno * sguardo, presa)
   T[B.occhi] = Math.max(T[B.occhi], .28 * inclina, .39 * soddisfatto)
-  T[B.sorriso] = interpola(parla ? T[B.sorriso] : .19, .035, avvicina) + .37 * soddisfatto
+  T[B.sorriso] = interpola(parla || brindisi ? T[B.sorriso] : .19, .035, avvicina) + .37 * soddisfatto
   T[B.bocca] = interpola(T[B.bocca], .11 + .045 * gola, presa)
-  T[i ? B.spR : B.spL] = 1 + .6 * vaga(t, s) + 4 * su + 6 * inclina
+  T[i ? B.spR : B.spL] = 1 + .6 * vaga(t, s) + 4 * su + 6 * inclina + 14 * cin
 
   // Ruota attorno al punto del bordo che tocca le labbra. Il centro del
   // bicchiere descrive un arco, il fondo si alza senza scivolare sul viso.
-  const centro = m.centro ? c.locale(punto, m.centro.x, m.centro.y, m.centro.z).z * k : .76
-  const z0 = (.404 + .055 * liscio(.53, .76, centro)) / k
-  const y0 = (m.tavolo ?? .783) / k + vetro.base + .002
-  let x = -.012 * segno, y = (m.quota ?? .472) / k + .75, z = .17
+  let x0 = -.183 * segno, z0, y0
+  if (inPiedi) {
+    y0 = 1.16 + .018 * vaga(t * .95, s)
+    z0 = .346 + .016 * vaga(t * .72, s)
+    if (cin) {
+      // Quattro boccali in quadrato. Gli orli adiacenti si sfiorano.
+      const q = c.locale(punto, m.punto.x, m.punto.y, m.punto.z)
+      const verso = 1 - vetro.r * Math.SQRT2 / Math.max(.2, Math.hypot(q.x,q.z))
+      x0 = interpola(x0, q.x * verso, cin)
+      y0 = interpola(y0, q.y, cin)
+      z0 = interpola(z0, q.z * verso, cin)
+    }
+  } else {
+    const centro = m.centro ? c.locale(punto, m.centro.x, m.centro.y, m.centro.z).z * k : .76
+    z0 = (.404 + .055 * liscio(.53, .76, centro)) / k
+    y0 = (m.tavolo ?? .783) / k + vetro.base + .002
+  }
+  let x = -.012 * segno, y = inPiedi ? 1.58 : (m.quota ?? .472) / k + .75, z = .17
   if (su && !c.nuovo) {
     c.posa.punto(punto, 'Labbro')
     c.locale(punto, punto.x, punto.y, punto.z)
@@ -90,7 +119,7 @@ export function gestoSorso(c, t, m, p) {
   const r = vetro.cannuccia ? cz * dx - cx * dz : vetro.r
   if (vetro.cannuccia) x -= segno * (cx * dx + cz * dz)
   const arco = 4 * su * (1 - su)
-  x = interpola(-.183 * segno, x, su) - .024 * segno * arco
+  x = interpola(x0, x, su) - .024 * segno * arco
   y = interpola(y0, y - alto * cs + r * sn, su) + .042 * arco
   z = interpola(z0, z + alto * sn + r * cs + .002, su) + .038 * arco
 
@@ -106,7 +135,7 @@ export function gestoSorso(c, t, m, p) {
 // segue la terna della mano, così vale anche con tavoli ruotati e clienti mancini.
 export function correggiPresaSorso(M, m, tipo) {
   const presa = bicchieri[tipo]
-  if (!presa || !(m.fa === 'beve' || m.fa === 'parla' && m.bicchiere >= 0)) return
+  if (!presa || !(m.vetro === tipo || m.fa === 'beve' || m.fa === 'parla' && m.bicchiere >= 0)) return
   const e = M.elements
   for (let j = 0; j < 3; j++) {
     const x = e[j], z = e[8+j]

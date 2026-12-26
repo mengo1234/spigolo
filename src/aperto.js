@@ -1,5 +1,6 @@
 // Racines mondo aperto: il rilievo vero, le piste, gli impianti e i rifugi alle loro coordinate (x = est, z = sud).
 import * as THREE from 'three'
+import { nomeRifugio } from './insegne.js'
 import './luce.js'
 import { Cielo } from './cielo.js'
 import { OmbreLontane } from './ombre-lontane.js'
@@ -96,6 +97,7 @@ export class Aperto {
       () => this.paesaggio.scava(), () => this.paesaggio.carta(),
       () => this.luci(), () => this.volta_(), () => this.terreno(), () => this.piantaBosco(), () => this.risalite(), () => this.rifugi(),
       () => { this.paese = new Paese(this); const S = scarpate(this, this.paese.scarpate); this.cumuli.push(...S); this.scena.add(...S) }, () => this.paesaggio.costruisci(),
+      () => { this.pianoValle = this.stazioni?.find(o => o.userData.pianoValle)?.userData.pianoValle() },
       () => { this.suolo = new Suolo(this); this.rilievo = new Rilievo(this); this.rilievo.scalda() },
     ]
     for (const f of passi) { const t = import.meta.env.DEV && performance.now(); const g = f(); if (g?.next) while (!g.next().done) await respiro(); if (t) (this.tempi ??= []).push([String(f).slice(6, 46), Math.round(performance.now() - t)]); if (this.tasselli) this.suPezzo?.(this); await respiro() }
@@ -112,11 +114,12 @@ export class Aperto {
     return cubica(riga(-1), riga(0), riga(1), riga(2), b)
   }
   /** La neve: in pista liscia al mattino e a gobbe al pomeriggio (gobbe.js), con cunette e accumuli fuori. */
-  altezza(x, z) { return this.quotaNeve(x, z, this.piste.vicina(x, z, this._p).margine) + this.mossa.quanto(x, z) + (this.gobbe?.alza(x, z) ?? 0) }
+  altezza(x, z) { const q = this.quotaNeve(x, z, this.piste.vicina(x, z, this._p).margine) + this.mossa.quanto(x, z) + (this.gobbe?.alza(x, z) ?? 0); return this.pianoValle ? this.pianoValle(x, z, q) : q }
   /** Una formula sola per tutti: il terreno disegnato, gli sci, gli alberi e quello che si posa. */
   quotaNeve(x, z, margine) {
     const k = Math.floor(x / 4) * 8192 + Math.floor(z / 4), h = this.grezza(x, z) + (this.celleStrada?.has(k) ? 0 : this.cunette(x, z, margine)), T = this.tettoStrada?.get(k)
-    return T ? Math.min(h, sottoStrada(T, x, z)) : h
+    const q = this.costaEnzian ? this.costaEnzian(x, z, h) : h
+    return T ? Math.min(q, sottoStrada(T, x, z)) : q
   }
   /** Una strada passa di qui a questa quota: la neve resta sotto l'asfalto, e di lato risale con una scarpata (fra due tornanti la maglia da 5 m non basta). */
   passaStrada(x, z, nx, nz, m, y) {
@@ -539,7 +542,7 @@ export class Aperto {
         c.passi ??= rifugioAPassi(c.n, tutto === true); const stop = this.fuochi.length || tutto ? performance.now() + 3 : 0; let q = c.passi.next(tutto === true); while (!q.done && (tutto === true || (q.value !== 'attesa' && performance.now() < stop))) q = c.passi.next(tutto === true); if (!q.done) continue // un pezzo a fotogramma; se si sta salendo e la cima aspetta, tre millesimi
         const R = q.value; c.passi = null; R.position.set(c.p[0], this.altezza(c.p[0], c.p[1]) - 0.15, c.p[1]); R.rotation.y = c.rot
         c.terra = R.userData.terra; c.distanza = R.userData.distanza; R.userData.quota = (u, v) => this.altezza(u, v)
-        const t = this.scritta(c.n); t.position.set(0, c.alta ?? 9.5, 0); t.scale.set(10, 1.9, 1); R.add(t)
+        const t = this.scritta(nomeRifugio(c.n)); t.position.set(0, c.alta ?? 9.5, 0); t.scale.set(10, 1.9, 1); R.add(t)
         c.o = new THREE.Group(); c.o.add(R); this.scena.add(c.o)
       }
       if (c.o && !c.neve && (tutto === true ? d < 900 : d < (tutto ? 900 : 420) && fatti < 1)) { fatti++; c.posa ??= appoggiaAPassi(this, { x: c.p[0], y: c.o.children[0].position.y, z: c.p[1], rot: c.rot }, c.terra); let q = c.posa.next(); while (tutto === true && !q.done) q = c.posa.next(); if (!q.done) { c.o.visible = true; c.distanza?.(d, x, z); continue } c.o.add((c.neve = q.value)); c.posa = null; const s = Math.sin(c.rot), k = Math.cos(c.rot); this.contatti.aggiungi(c.terra.piedi.map(([a, b, r]) => [c.p[0] + a * k + b * s, c.p[1] - a * s + b * k, r])) } // la neve attorno al passo dopo: niente scatti

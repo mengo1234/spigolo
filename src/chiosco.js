@@ -4,6 +4,7 @@
 // Sistema del banco: +z verso chi ordina, il piano a 1,052. `casa` e `neve` si vedono da lontano, il resto solo da vicino.
 import * as THREE from 'three'
 import { caso, nuvole, F, scolpisci, scolpisciPiano, velo as veloPieno, tornio as tornioPieno, pallina as pallinaPiena, pezzo, filo as filoPieno, materia, fondiMaterie, poni, ricco } from './scultura.js'
+import { FORME, VETRO, DENTRO } from './profili-bar.js'
 import { CIBI } from './dispensa.js'
 
 // quanto fitte sono le forme tonde: 1 = da studio, 0,5 = telefono. Lo decide chi chiama costruisci()
@@ -116,21 +117,6 @@ function fronte(S, C, D, s) {
   }
 }
 
-// ───────── Vetri: undici bottiglie, ognuna col suo profilo [raggio, altezza] su 1
-const FORME = [
-  [[0.36, 0], [0.4, 0.02], [0.4, 0.5], [0.38, 0.6], [0.15, 0.74], [0.125, 0.82], [0.12, 0.96], [0.15, 0.965], [0.15, 1]],            // bordolese
-  [[0.38, 0], [0.43, 0.02], [0.43, 0.4], [0.36, 0.56], [0.2, 0.74], [0.135, 0.86], [0.125, 0.96], [0.15, 0.965], [0.15, 1]],          // borgognotta
-  [[0.31, 0], [0.34, 0.02], [0.34, 0.42], [0.27, 0.62], [0.14, 0.84], [0.115, 0.96], [0.14, 0.965], [0.14, 1]],                       // renana, alta
-  [[0.5, 0], [0.56, 0.03], [0.56, 0.5], [0.5, 0.58], [0.2, 0.66], [0.16, 0.72], [0.155, 0.94], [0.2, 0.95], [0.2, 1]],                // tozza da amaro
-  [[0.25, 0], [0.28, 0.02], [0.27, 0.6], [0.25, 0.68], [0.1, 0.76], [0.095, 0.95], [0.12, 0.96], [0.12, 1]],                          // sottile da grappa
-  [[0.3, 0], [0.5, 0.05], [0.62, 0.2], [0.56, 0.36], [0.24, 0.52], [0.14, 0.64], [0.13, 0.94], [0.17, 0.95], [0.17, 1]],              // panciuta
-  [[0.42, 0], [0.46, 0.02], [0.36, 0.3], [0.46, 0.55], [0.4, 0.63], [0.15, 0.74], [0.14, 0.95], [0.18, 0.96], [0.18, 1]],             // stretta in vita
-  [[0.4, 0], [0.44, 0.02], [0.44, 0.56], [0.41, 0.62], [0.24, 0.68], [0.22, 0.72], [0.22, 0.92], [0.26, 0.93], [0.26, 1]],            // da farmacia
-  [[0.45, 0], [0.5, 0.02], [0.4, 0.45], [0.22, 0.66], [0.14, 0.78], [0.13, 0.95], [0.16, 0.96], [0.16, 1]],                           // a cono
-  [[0.4, 0], [0.45, 0.02], [0.45, 0.44], [0.4, 0.58], [0.19, 0.76], [0.155, 0.88], [0.15, 0.93], [0.21, 0.945], [0.2, 1]],            // spumante
-  [[0.48, 0], [0.52, 0.02], [0.52, 0.32], [0.47, 0.4], [0.2, 0.52], [0.13, 0.62], [0.13, 0.95], [0.17, 0.96], [0.17, 1]],             // da rosolio, bassa
-]
-const VETRO = [['#1d3a12', 0.72], ['#5a2f08', 0.7], ['#e8f0ea', 0.1], ['#dfeee6', 0.1], ['#17402c', 0.7], ['#e6eef0', 0.1], ['#23313e', 0.62], ['#f0ece0', 0.12]], DENTRO = ['#5b0f1c', '#8a4208', '#f0b32a', '#c9541a', '#2f5a1c', '#e9dfa6', '#3a1230', '#a8321a']
 function bottiglia(s, x, y, z, D, G, K) {
   const T = FORME[(s * 7 + Math.floor(caso(s * 2.3) * 11)) % 11], h = 0.235 + 0.075 * caso(s * 3), r = h * 0.29, R = T.map(([a, b]) => [a * r * 0.72, b * h]), [vc, va] = VETRO[Math.floor(caso(s * 13 + 2) * 8)], v = lin(vc), scuro = va > 0.5, pieno = 0.25 + 0.6 * caso(s * 17), quota = pieno * h * 0.72, om = ombra(x, y, z)
   G.push(tinta(poni(tornio([[0.0005, 0.006], ...R, [R.at(-1)[0] * 0.75, h], [R.at(-1)[0] * 0.72, h - 0.012]], { lati: 28, giri: 40 }), [x, y, z]), v.map((c) => c * om), va))
@@ -148,11 +134,28 @@ export function foglio(n, nome) {
   NOMI.forEach((q, i) => { const X = (i % 4) * w, Y = W - (Math.floor(i / 4) + 1) * h, a = CARTA[(i + n) % 6], b = SEGNO[(i + n) % 6]; x.fillStyle = a; x.fillRect(X, Y, w, h); for (let k = 0; k < 160; k++) { x.fillStyle = `rgba(90,60,20,${0.05 * caso(k + i)})`; x.fillRect(X + caso(k * 3 + i) * w, Y + caso(k * 5 + i) * h, 8 * caso(k), 5 * caso(k * 7)) } x.strokeStyle = b; x.lineWidth = 4; x.strokeRect(X + 9, Y + 9, w - 18, h - 18); x.lineWidth = 1.5; x.strokeRect(X + 16, Y + 16, w - 32, h - 32); x.fillStyle = b
     x.beginPath(); const mx = X + w / 2, my = Y + h * 0.36; if (i % 3 === 0) { x.moveTo(mx - 52, my + 28); x.lineTo(mx - 14, my - 34); x.lineTo(mx + 4, my - 6); x.lineTo(mx + 20, my - 24); x.lineTo(mx + 52, my + 28) } else if (i % 3 === 1) for (let k = 0; k < 6; k++) { const q1 = k * PI / 3; x.moveTo(mx, my); x.ellipse(mx + 19 * Math.cos(q1), my + 19 * Math.sin(q1), 18, 8, q1, 0, TAU) } else for (let k = 0; k < 4; k++) { x.moveTo(mx, my - 38 + k * 14); x.lineTo(mx - 14 - k * 9, my - 12 + k * 14); x.lineTo(mx + 14 + k * 9, my - 12 + k * 14) } x.fill()
     x.textAlign = 'center'; x.font = `italic 700 ${q.length > 7 ? 32 : 39}px Georgia, serif`; x.fillText(q, mx, Y + h * 0.72, w - 40); x.font = '600 15px Georgia, serif'; x.fillText('FATTO IN CASA', mx, Y + h * 0.84) })
-  const X = W / 2, V0 = 0, H = W; x.fillStyle = '#20282a'; x.fillRect(X, V0, X, H); for (let k = 0; k < 420; k++) { x.strokeStyle = `rgba(225,232,228,${0.035 * caso(k)})`; x.lineWidth = 14 * caso(k * 3); x.beginPath(); const a = X + caso(k * 5) * X, b = caso(k * 7) * H; x.moveTo(a, b); x.lineTo(a + 170 * (caso(k * 9) - 0.5), b + 60 * (caso(k * 11) - 0.5)); x.stroke() }
+  dipingiLavagna(c, nome, false)
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
+}
+
+/** Il menù e le etichette sono già dipinti. Al cambio di nome si rifà solo
+ * la testata, con lo stesso fondo di gesso, sulla tela già in uso. */
+export function rinominaLavagna(mappa, nome) {
+  dipingiLavagna(mappa.image, nome, true)
+  mappa.needsUpdate = true
+}
+
+function dipingiLavagna(c, nome, soloTitolo) {
+  const x = c.getContext('2d'), W = c.width, X = W / 2, V0 = 0, H = W
+  if (soloTitolo) {
+    x.save(); x.beginPath(); x.rect(X, 0, X, 232); x.clip()
+  }
+  x.fillStyle = '#20282a'; x.fillRect(X, V0, X, H); for (let k = 0; k < 420; k++) { x.strokeStyle = `rgba(225,232,228,${0.035 * caso(k)})`; x.lineWidth = 14 * caso(k * 3); x.beginPath(); const a = X + caso(k * 5) * X, b = caso(k * 7) * H; x.moveTo(a, b); x.lineTo(a + 170 * (caso(k * 9) - 0.5), b + 60 * (caso(k * 11) - 0.5)); x.stroke() }
   const gesso = (t, a, b, f, col, al = 'left', largo = 620) => { x.textAlign = al; x.font = f; x.fillStyle = col; x.globalAlpha = 0.86; x.fillText(t, a, b, largo); x.globalAlpha = 0.25; x.fillText(t, a + 1.5, b + 1, largo); x.globalAlpha = 1 }
   gesso(nome, X * 1.5, 150, 'italic 700 96px Georgia, serif', '#f5e7c0', 'center', 690); x.strokeStyle = '#d9c890'; x.lineWidth = 5; x.beginPath(); x.moveTo(X + 120, 196); x.quadraticCurveTo(X * 1.5, 222, W - 120, 192); x.stroke()
+  if (soloTitolo) { x.restore(); return }
   Object.values(CIBI).filter((q) => q.tipo !== 'zaino').forEach((q, i) => { const y = 316 + i * 128; gesso(q.nome, X + 62, y, '600 62px Georgia, serif', ['#f3f1e6', '#f2d9a0', '#e8efe9'][i % 3], 'left', 520); gesso(`${q.prezzo}`, W - 62, y, '700 66px Georgia, serif', '#f2c25e', 'right'); x.fillStyle = 'rgba(240,240,230,.4)'; for (let d = 0; d < 4; d++) x.fillRect(W - 210 + d * 19, y - 8, 6, 6) })
-  gesso('Prosit!', X * 1.5, H - 70, 'italic 700 82px Georgia, serif', '#e98b7a', 'center'); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
+  gesso('Prosit!', X * 1.5, H - 70, 'italic 700 82px Georgia, serif', '#e98b7a', 'center')
 }
 
 // ───────── Quello che sta attorno a chi serve

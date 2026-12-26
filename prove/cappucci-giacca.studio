@@ -1,0 +1,28 @@
+// L=660 A=580 PORTA=5420 CHROME=… node prove/persone-studio.mjs prove/cappucci-giacca.studio prove/uscite/cappucci.jpg 3
+const {K, s} = ST
+const sole = s.children.find(o => o.isDirectionalLight)
+sole.position.set(-4, 5, -4)
+for (const [tipo, seme, livello, az, alzo, posa] of [
+  ['sciatore',4,0,180,.26,0], ['sciatrice',7,0,-125,.36,1], ['piumino',1,0,134,.12,0],
+  ['piumino',2,0,177,.47,1], ['sciatore',6,0,-93,.05,-1], ['sciatrice',2,1,-156,.20,0]
+]) {
+  ST.pulisci()
+  const { posa:p, riga, spec } = ST.aggiungi(tipo, seme, 0, 0, livello)
+  if (!spec.capi.some(c => c.n === 'cappuccio')) throw Error('Cappuccio assente')
+  for (let i=0; i<=12; i++) {
+    const k = posa * i/12
+    K.aria(1+i/60, 2,0,-1)
+    p.azzera()
+    p.gira('Spine2', 9*Math.abs(k), 14*k)
+    p.gira('Neck', -5*Math.abs(k), -11*k)
+    p.gira('Head', 7, 37*k)
+    p.gira('L_Clavicle',0,2*k,9*k)
+    p.gira('R_Clavicle',0,2*k,9*k)
+    p.gira('L_UpperArm',0,-18,-27+25*k)
+    p.gira('R_UpperArm',0,18,27+25*k)
+    p.avanti()
+    p.scrivi(riga)
+  }
+  const k = p.scala
+  await foto([0,1.45*k,-.079*k],az,(livello ? 2.45 : 1.26)*k,alzo,20)
+}

@@ -28,7 +28,7 @@ export async function foto(browser, dir, nomi = [], prima = process.env.PRIMA) {
       const cose = new Cose(s, 1)
       window.riprendi = async (nome, camere) => {
         const h = cose.prendi(nome)
-        if (h.v.inAttesa) { await cose.preparaScarponi(h.v); if (h.v.inAttesa) throw Error(nome + " in versione leggera") }
+        if (h.v.inAttesa) { await cose.preparaVicino(h.v); if (h.v.inAttesa) throw Error(nome + " in versione leggera") }
         const m = new THREE.Matrix4().makeTranslation(0, 1.3, 0)
         cose.metti(h, m)
         const scatola = new THREE.Box3()
@@ -57,10 +57,20 @@ export async function foto(browser, dir, nomi = [], prima = process.env.PRIMA) {
       return Object.keys({...FORME, ...ADDOSSO})
     })
     if (!nomi.length) nomi = tutti
+    // DETTAGLIO=1 mira alla leva, al cricchetto o all'impugnatura, allo stesso punto
+    // del modello originale, senza cambiare la ripresa di gioco né quella distante.
+    const dettaglio = nome => {
+      if (!process.env.DETTAGLIO) return
+      const [x,y,z,az,d,alzo] = /^sci[0-7o]$/.test(nome) ? [0,1.34,-.03,76,.78,.72]
+        : /^(tavola|snow)/.test(nome) ? [0,1.41,.25,28,.56,.58]
+        : nome.startsWith('bastoncini') ? [0,2.4,0,33,.52,.33]
+        : nome === 'sci' ? [1.08,1.33,0,21,.78,.39] : []
+      return d ? [[[x,y,z],az,d,alzo,34],[[0,1.38,0],16,4,.5,32],[[0,1.38,0],16,15,.5,32]] : undefined
+    }
     for (const nome of nomi) {
       assert(tutti.includes(nome), nome)
       const vecchio = prima && JSON.parse(readFileSync(prima + '/' + nome + '.json', 'utf8'))
-      const { immagini, ...dati } = await p.evaluate((n, c) => riprendi(n,c), nome, vecchio?.camere)
+      const { immagini, ...dati } = await p.evaluate((n, c) => riprendi(n,c), nome, vecchio?.camere ?? dettaglio(nome))
       if (prima) assert.deepEqual(dati.camere, vecchio.camere)
       writeFileSync(dir + '/' + nome + '.json', JSON.stringify(dati) + '\n')
       immagini.forEach((foto, i) => writeFileSync(dir + '/' + nome + '-' + i + '.jpg', Buffer.from(foto, 'base64')))

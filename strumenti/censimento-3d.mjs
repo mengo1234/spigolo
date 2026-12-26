@@ -50,6 +50,7 @@ function elenco(file, tipo, voci) {
 function pezzi(file, nomi) { elenco(file, file, nomi.split(' ')) }
 
 gruppo('Atleti, persone e abiti')
+pezzi('frontino', 'ricamo impuntura spicchi')
 for (const k of ['tu', 'maestro', 'tuta']) aggiungi('public/atleti/' + k + '.bin', 'atleta', k)
 for (const k of ['gente/persone', 'mani/mani']) {
   const file = 'public/' + k + '.json'
@@ -62,6 +63,7 @@ elenco('oste', 'oste', 'CHI')
 elenco('persone-guardaroba', 'figurante', 'TIPI')
 elenco('persone-guardaroba', 'lana', 'LANE')
 elenco('persone-cose', 'in mano', Object.keys(FORME))
+aggiungi('src/tessili.js', 'in mano', 'giacca1L')
 elenco('persone-cose', 'indossato', Object.keys(ADDOSSO).filter(k => !righe.has('lana/' + k)))
 elenco('capelli', 'taglio', 'TAGLI')
 elenco('capelli', 'barba', 'BARBE')
@@ -71,6 +73,7 @@ pezzi('divisa', 'uniforme dotazione')
 pezzi('fantasma', 'fantasma')
 pezzi('sciatore', 'bambino maestro')
 gruppo('Guardaroba e attrezzatura')
+pezzi('gambe-tavola', 'gambaleAllacciato')
 for (const [tipo, capi] of Object.entries(ARMADIO)) {
   const premio = new Set(CAPI[tipo]?.map(q => q.id))
   for (const q of capi) aggiungi(premio.has(q.id) ? 'src/trama.js' : 'src/progressi.js', tipo, q.id, q.nome + ' (' + q.id + ')')
@@ -96,7 +99,19 @@ elenco('chiosco', 'chiosco', 'STILI')
 elenco('chiosco', 'banco', 'COSE')
 elenco('cibi', 'servizio', 'FATTI')
 pezzi('oste', 'sughero getto coltello speck')
-pezzi('terrazza', 'pelle bottiglia sdraio cassa braciere tinozza banco chitarraSci pavimento rastrelliera')
+pezzi('consolle-festa', 'consolle bancoMixer piatto diffusore')
+pezzi('terrazza', 'chitarraSci pavimento rastrelliera')
+elenco('banco-apres','terrazza',['banco','bottiglia'])
+elenco('braciere','terrazza',['braciere'])
+elenco('tinozza','terrazza',['tinozza'])
+pezzi('banco-apres', 'neve etichetta mensola piano')
+pezzi('spina-doppia', 'spinaDoppia ferramenta')
+pezzi('braciere', 'catino supporto carboni ceppo')
+pezzi('tinozza', 'botte gradini stufa')
+elenco('pelli-panca', 'terrazza', ['pelle'])
+elenco('sdraio', 'terrazza', ['sdraio'])
+pezzi('sdraio', 'telaio telo')
+pezzi('regia-piatti', 'regiaPiatti')
 pezzi('edile', 'cornice ghiaccioli coltre nevaio tetto tettoia camino balcone parapetto terrazza tavolo ombrellone sciPiantati rastrelliera bandiera legnaia alberello lavagna slitta fungo pelle panca piatto boccale pancone cavalletto portacarte')
 pezzi('palco', 'palco')
 pezzi('lanterne', 'lanterna')
@@ -112,6 +127,8 @@ for (const [x, z, , , , , tipo] of CASE_VERE) {
   aggiungi('src/case-vere.js', 'impronta', [x,z], nome + ' (' + x + ', ' + z + ')')
 }
 gruppo('Cabine, seggiole e meccanica')
+pezzi('cancelli-nastro', 'cancelliNastro')
+pezzi('vano-scale', 'anello maniglia fianco pettine vanoScale')
 for (const {nome, tipo, posti} of mappa.impianti) {
   for (const capo of ['valle','monte']) aggiungi('src/stazioni.js', 'stazione ' + capo, nome)
   aggiungi('src/veicoli.js', tipo ?? 'seggiovia', nome, nome + ' · ' + posti + ' posti')
@@ -145,16 +162,21 @@ for (const tipo of ['armi','mezzi']) {
 elenco('armi-fatte', 'lancio', 'FATTE')
 pezzi('armi-modelli', 'bossolo vampa')
 gruppo('Natura, animali e incontri')
+pezzi('minuzie', 'aghi scorza scheggia sasso')
+pezzi('sassolini', 'Sassolini')
 elenco('animali-specie', 'animale', 'SPECIE')
 elenco('alberi', 'bosco', 'FORME_BOSCO')
 pezzi('massi', 'masso')
 pezzi('neve-rami', 'neve')
 pezzi('paramassi', 'barriera guardrail')
 pezzi('acqua', 'ruscello lago')
+aggiungi('src/acqua.js', 'acqua', 'paliArgine', 'Pali della recinzione sul lago')
+aggiungi('src/acqua.js', 'acqua', 'filiArgine', 'Fili della recinzione sul lago')
 
 pezzi('cielo', 'volta')
 pezzi('orizzonte', 'montagne')
 pezzi('suolo', 'neve')
+aggiungi('src/onda.js', 'onda', 'Onda', 'Neve fresca spinta dagli sci')
 pezzi('scenografia', 'camoscio')
 pezzi('creature', 'volpe spiritelli balena')
 pezzi('yeti-corpo', 'yeti')
@@ -187,6 +209,8 @@ function serie(file, nome, tipo, descrivi) {
 }
 
 gruppo('Folla in pista, in paese e alle feste')
+pezzi('pantaloni-sagome','pantalone')
+
 serie('folla', 'CORPI', 'corporatura in pista', (q, i) => [i, [
   'N. ' + i, campo(q, 'tavola') ? 'tavola' : 'sci',
   campo(q, 'casco') ? 'casco ' + campo(q, 'casco') : 'berretto ' + campo(q, 'berretto'),
@@ -237,16 +261,27 @@ for (const [modulo, tabella, tipo] of [
 ]) {
   for (const chiave of catalogo('src/' + modulo + '.js', tabella)) {
     collega(tipo + '/' + chiave, 'src/' + modulo + '.js')
+    if (modulo === 'scarponi') collega(tipo + '/' + chiave, 'src/sagome-scarponi.js')
   }
 }
+for (const tipo of ['puntale','talloniera','attaccoTavola','daSalita']) collega('attacchi/'+tipo,'src/attacchi-finiture.js')
 for (const nome of ['coltello','forchetta','cucchiaio']) collega('in mano/' + nome, 'src/posate-vicine.js')
 collega('in mano/telefono', 'src/telefono-vicino.js')
+collega('in mano/palla','src/neve-npc.js','src/palle-neve.js')
+for (const n of ['piatto','boccone']) collega('in mano/'+n,'src/boccone-tavola.js')
+for (const nome of ['sci','cuffie','slitta']) collega('in mano/'+nome,'src/accessori-vicini.js')
+for (const nome of Object.keys(FORME)) {
+  if (/^guanti[0-2]$/.test(nome)) collega('in mano/'+nome,'src/guanti-posati.js','src/mani.js')
+  if (/^(scio|snow|sci[0-7]|tavola[0-3]|bastoncini[0-2])$/.test(nome)) {
+    collega('in mano/'+nome,'src/rastrelliera-vicina.js','src/sci-fermi.js','src/appoggio-rastrelliera.js')
+  }
+}
 collega('in mano/scarpone', 'src/scarponi-posati.js', 'public/attrezzi/scarponi-posati.bin')
 
 gruppo('Arredi del banco, servizio e festa')
 const bottiglie = ['Bordolese', 'Borgognotta', 'Renana alta', 'Amaro', 'Grappa sottile',
   'Panciuta', 'Stretta in vita', 'Farmacia', 'A cono', 'Spumante', 'Rosolio bassa']
-serie('chiosco', 'FORME', 'bottiglia sullo scaffale', (_, i) => [i, bottiglie[i]])
+serie('profili-bar', 'FORME', 'bottiglia sullo scaffale', (_, i) => [i, bottiglie[i]])
 pezzi('terrazza', 'acquaCalda')
 pezzi('chiosco', 'scandole finestra catasta bicchieri tazze paiolo lavagna sedili lanterne')
 pezzi('bancone', 'insegna segnale')
@@ -265,6 +300,9 @@ pezzi('strade', 'parapetto muretto scarpata palina steccato')
 pezzi('disegni', 'insegne fumo')
 pezzi('chiesa', 'navata abside campanile guglia camposanto')
 pezzi('appoggio', 'cumuli mucchi scarpate vialetti')
+pezzi('scala-mobile', 'gradiniMobili montaScale')
+pezzi('varchi-skipass', 'lettore antenna varchiSeggiovia varchiOvovia finisciCassa')
+pezzi('scale-rifugi', 'scalaRifugio tuboPiegato')
 pezzi('stazioni', 'carena lama imbarco lettore totem sbarco porta panchina cestino casotto casetta tavolato baracca padiglione salone binari')
 pezzi('veicoli', 'braccio molla sedile targaCabina sciCabina vetrata')
 pezzi('funi', 'cavoAlto')
@@ -307,6 +345,8 @@ collega('filari/chiome', 'public/racines/bosco.dat')
 gruppo('Percorsi segreti e relativi oggetti')
 serie('percorsi-segreti', 'VIE', 'percorso', q => [campo(q,'id'), campo(q,'nome')])
 pezzi('percorsi-porte', 'tronco cumulo lanterna telaio portale medaglione uscita baule traccia')
+aggiungi('src/percorsi-porte.js', 'percorsi-porte', 'tesoro', 'Monete ferme nel baule')
+aggiungi('src/percorsi-porte.js', 'percorsi-porte', 'Zampillo', 'Premio in volo dal baule')
 pezzi('bosco-segreto', 'gnomo casetta civetta dosso troncoCaduto arco')
 pezzi('vie-nascoste', 'fungo lucciola alberiPiegati aurora skilift fune ancora slalom steccato baracca cronometro sci')
 pezzi('grotta', 'cristallo ghiacciolo fascio')
@@ -319,6 +359,9 @@ pezzi('animali', 'boccone')
 pezzi('animali-disegno', 'pelo ciuffi')
 
 gruppo('Mezzi, rotture, tracce ed effetti nello spazio')
+elenco('sfuse','sfuse',['Chiazze'])
+elenco('mobili','mobili',['parti staccabili'])
+elenco('urti','urti',['sci sganciato'])
 pezzi('mezzi', 'disco discoT fascio')
 pezzi('armi', 'scia')
 pezzi('granate', 'cratere anello onda')
@@ -339,18 +382,86 @@ pezzi('notte', 'stelle cupola')
 pezzi('notturna', 'pozza fiocchi')
 pezzi('meteo', 'precipitazioni')
 pezzi('vento', 'folata')
+pezzi('palle-neve', 'pallaPigiata PallaInMano Rotolone schianto buco Fronte')
+collega('paramassi/guardrail','src/lama-stradale.js','src/bordi.js')
+collega('edile/slitta','src/slitta-legno.js','src/rifugi-veri.js')
+collega('archi/podio','src/podio-gara.js')
+for (const n of ['akja','slittino']) collega('macchine/' + n,'src/slitte-pista.js')
+collega('bosco-segreto/casetta','src/casette-gnomi.js')
+for (const n of ['paliArgine', 'filiArgine']) collega('acqua/' + n,'src/argine.js')
+for (const n of ['baule','tesoro','Zampillo']) collega('percorsi-porte/' + n,'src/baule.js','src/monete.js')
+collega('mondo/gettoni','src/gettone-scuola.js')
+collega('componente della folla/imbottito','src/imbottiti.js','src/fila-imbottita.js','src/imbarco-npc.js')
+collega('componente della folla/viso','src/lineamenti-imbarco.js')
+collega('componente della folla/guanto','src/imbottiti.js','src/presa-portasci.js')
+collega('mezzi/motoslitta','src/meccanica-motoslitta.js','src/snodi-mezzi.js')
+collega('mezzi/elicottero','src/ricerca-elicottero.js')
+collega('volti/denti','src/arcate.js')
+collega('volti/bocca','src/labbra.js')
+collega('gente/calzoni','src/taglio-gambe.js','src/pieghe.js','src/luce-stoffa.js')
+collega('pantaloni-sagome/pantalone','src/toppe-pista.js','src/folla.js')
+collega('volti/viso','src/pettine.js','src/capelli.js')
+collega('massi/masso','src/natura-massi.js')
+for (const albero of ['abete','larice','cembro','alberello']) collega('bosco/'+albero,'src/natura-rami.js','src/alberi-lontani.js')
+
+collega('stazione monte/Rinneralm','src/garitta-rinneralm.js')
+collega('veicoli/sciCabina','src/sci-portasci.js','src/portasci-npc.js','src/presa-portasci.js')
+collega('cubi/cubo','src/ghiaccio.js','src/colata.js')
+for (const n of ['panchina','cestino']) collega('macchine/' + n,'src/arredo-piazzole.js')
+for (const n of ['tubo','boxParco']) collega('parco-neve/' + n,'src/guide-parco.js')
+const fontiRifugio = {
+  Kalcheralm: ['malghe-intagli'],
+  Saxnerhütte: ['malghe-veranda'],
+  Waldhütte: ['wald-testata','malghe-intagli'],
+  'Midls Kostn': ['malghe-portico'],
+  'Wasserfaller Alm': ['malghe-intagli'],
+  Edelweisshütte: ['malghe-belvedere','insegna-edelweiss'],
+  'Panorama-Hütte': ['panorama-passo'],
+  Enzianhütte: ['costa-enzian','malghe-intagli'],
+  'Bergrestaurant Rinneralm': ['rinneralm-facciata','summit-insegna','segno-racines'],
+  'Pizzeria zum Sepp': ['malghe-ospiti'],
+  'Tenne Lodges': ['tenne-logge']
+}
+for (const [nome, moduli] of Object.entries(fontiRifugio))
+  collega('rifugio/' + nome, ...moduli.map(m => 'src/' + m + '.js'))
+collega('stazione valle/Racines-Giovo','src/ponte-valle.js','src/biglietteria.js')
+collega('stazione monte/Racines-Giovo','src/segno-racines.js')
+for (const n of ['Malga Calice','Rinneralm','Enzian']) collega('stazione valle/' + n,'src/facciate-impianti.js')
 
 // Una risorsa pubblica ha una riga di riferimento anche quando vive in un
 // contenitore condiviso. I blocchi per materiale e i livelli interni allo stesso
 // modello non sono personaggi o versioni ulteriori.
 for (const id of righe.keys()) {
   const [tipo, nome] = id.split('/')
+  if (tipo === 'bastone') collega(id,'src/bastoni-forme.js')
+  if (tipo === 'meccanica') collega(id,'src/cerchi-stazione.js','src/cinghie.js','src/freni-puleggia.js')
+  if (tipo === 'gente' && ['mani','guanti'].includes(nome)) collega(id,'src/mani-gente.js')
+  if (tipo === 'gente' && ['pedule','scarponi'].includes(nome)) collega(id,'src/scarpe-gente.js')
+  if (tipo === 'archi' && ['cancelletto','fotocellula','bacchetta'].includes(nome)) collega(id,'src/cronometro-gara.js')
+  if (tipo === 'avviso' || id === 'cartelli/bollo' || id === 'cartelli/cartellone') collega(id,'src/protezioni-cartelli.js')
+  if (tipo === 'lana' && /^(corna|colbacco|tirolese)/.test(nome)) collega(id,'src/cappelli-festa.js')
+  if (tipo === 'in mano') {
+    if (['boccale','grappino','vino','bombardino','magnum','vassoio'].includes(nome)) collega(id,'src/calici-vicini.js')
+    if (['sigaretta','posacenere'].includes(nome)) collega(id,'src/braci.js')
+    if (/^giacca[012]$/.test(nome)) collega(id,'src/tessili.js')
+    if (nome === 'coperta') collega(id,'src/tessili.js','src/gesto-coperta.js')
+  }
+  if (tipo === 'zaino' || tipo === 'zaini') collega(id,'src/zaini-finiture.js')
+  if (tipo === 'casco' || tipo === 'montatura') collega(id, 'src/caschi-inserti.js')
+  if (tipo === 'atleta' || tipo === 'gente') {
+    const cartella = tipo === 'atleta' ? 'atleti' : 'gente'
+    collega(id, 'public/' + cartella + '/paramenti.bin', 'src/sartoria.js', 'src/tute-dettagli.js', 'src/tute-tessuto.js')
+  }
   if (tipo === 'atleta') collega(id, 'src/atleta.js', 'public/atleti/' + nome + (nome === 'tuta' ? '.json' : '.gltf'))
   if ((tipo === 'armi' || tipo === 'mezzi') && righe.get(id).fonte.endsWith('.bin')) collega(id, 'public/' + id + '.json')
   if (tipo === 'auto') collega(id, 'public/auto/macchine.bin')
   if (tipo === 'gente') collega(id, 'public/gente/persone.bin')
   if (tipo === 'mani') collega(id, 'public/mani/mani.bin')
-  if (tipo === 'animale') collega(id, 'public/animali/' + nome + '.dat')
+  if (tipo === 'animale') {
+    collega(id, 'public/animali/' + nome + '.dat')
+    if (['aquila','gracchio'].includes(nome)) collega(id, 'src/animali-piume.js')
+    else collega(id, 'src/animali-dettagli.js','src/animali-profili.js')
+  }
 }
 const fonti = new Set([...righe.values()].flatMap(r => [r.fonte, ...(r.altre ?? [])]))
 const pubbliche = readdirSync('public', { recursive: true }).map(f => 'public/' + f.replaceAll('\\', '/'))

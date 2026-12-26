@@ -1,6 +1,7 @@
 // Il cubo di ghiaccio col pacco dentro, com'è un blocco vero: segato storto e scheggiato, sciolto dal sole, con le fratture d'argento, la neve che trabocca e i ghiaccioli fusi in una colata sola.
 // Il pacco non è una maglia: lo disegna lo shader lungo il raggio già piegato dal ghiaccio, così si deforma e si raddoppia agli spigoli come dietro un vetro grosso.
 import * as THREE from 'three'
+import { colata, rivoli } from './colata.js'
 import { Banco, caso } from './banco.js'
 import { FUORI, RUMORE, SOLE } from './caschi.js'
 
@@ -33,21 +34,11 @@ function blocco(G, h, n, seme, tipo, tagli = 11, forte = 1) {
   }
   for (const F of FACCE) G.stendi(n, n, p(F), tipo)
 }
-/** Lungo il bordo: s 0–4 (un lato per unità) → punto sulla faccia, a distanza e fuori, e la sua normale. */
-function orlo(s, y, e, h) { const q = ((s % 4) + 4) % 4, l = Math.floor(q), t = (q - l) * 2 - 1, a = 0.86, w = Math.abs(t) > a ? (Math.abs(t) - a) / (1 - a) * PI / 4 * Math.sign(t) : 0, r = (1 - a) * h, x = Math.max(-a, Math.min(a, t)) * h + Math.sin(w) * (r + e), z = (h - r) + Math.cos(w) * (r + e), g = l * PI / 2, c = Math.cos(g), d = Math.sin(g); return [x * c + z * d, y, z * c - x * d] }
-
 /** Il guscio: blocco, colata sotto la neve, ghiaccioli. dettaglio 0 da vicino, 1 da lontano. pezzo: 0 blocco, 1 ghiacciolo o scheggia. */
 export function formaGhiaccio(dettaglio = 0, lato = LATO) {
   const G = new Ghiaccio(), h = lato / 2, B = G, n = dettaglio ? 7 : 24; blocco(B, h, n, 3, 0)
-  // i ghiaccioli nascono a mucchietti, pochi lunghi e tanti corti; la colata li tiene insieme
-  const gocce = []; for (let i = 0; i < 34; i++) { const m = Math.floor(i / 3.4), s = m * 0.41 + 0.13 + (caso(m, 5) - 0.5) * 0.22 + (caso(i, 1) - 0.5) * 0.21, L = 0.03 + 0.33 * caso(i, 2) ** 3 + 0.05 * caso(m, 6); gocce.push({ s, L, r: 0.0065 + 0.052 * L + 0.004 * caso(i, 3), i }) }
-  const giu = (s) => { let y = 0.022 + 0.028 * (0.5 + 0.5 * Math.sin(s * 5.3 + 1) * Math.sin(s * 11.7)) + 0.008 * Math.sin(s * 37); for (const g of gocce) { let d = Math.abs(((s - g.s) % 4 + 4) % 4); d = Math.min(d, 4 - d); y += (0.018 + 0.16 * g.L) * Math.exp(-((d / (0.030 + g.r * 1.6)) ** 2)) } return y }
-  const cima = h + 0.004; G.stendi(dettaglio ? 64 : 260, dettaglio ? 2 : 5, (u, v) => { const s = -u * 4, k = giu(s) * v, e = 0.019 * (1 - v ** 2.4) - 0.012 * v + 0.004 * Math.sin(s * 23 + v * 3); return orlo(s, cima - k, e - 0.014, h) }, 1, true)
-  for (const g of gocce) {
-    if (dettaglio && g.L < 0.07) continue
-    const y0 = cima - 0.012, [bx, , bz] = orlo(g.s, 0, -0.008 + g.r * 0.4, h), f = g.i * 2.1, L = g.L + 0.05, storto = (caso(g.i, 8) - 0.5) * 0.05, tozzo = 0.5 + 0.35 * caso(g.i, 9)
-    G.stendi(dettaglio ? 5 : 10, dettaglio ? 4 : 16, (u, v) => { const a = u * PI2, t = v ** 0.85, r = (g.r * (1 - t) ** tozzo * (1 + 0.10 * Math.sin(t * 13 + f) + 0.06 * Math.sin(t * 31 + f * 2)) + g.r * 0.8 * Math.exp(-t * L * 26) + 0.0016 * (1 - t) + 0.0011) * (v > 0.999 ? 0.02 : 1), k = 1 + 0.13 * Math.sin(a * 2 + f) + 0.06 * Math.sin(a * 3 + t * 5 + f); return [bx + Math.cos(a) * r * k + storto * L * t * t + 0.0035 * Math.sin(t * 7 + f) * t, y0 - t * L, bz + Math.sin(a) * r * k + 0.0035 * Math.cos(t * 6 + f) * t] }, 1, true)
-  }
+  colata(G, h, dettaglio, lato / LATO)
+  if (!dettaglio) rivoli(G, n, FACCE, lato / LATO)
   return G.forma()
 }
 /** I cocci di quando si rompe: schegge vere, non tetraedri. */

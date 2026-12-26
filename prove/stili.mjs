@@ -1,6 +1,17 @@
 // CELLE='[["velocista"],["curioso","saluta"]]' node prove/stili.mjs uscita.jpg → foto da vicino di caratteri e gesti (server acceso; PORTA, CHROME)
 import puppeteer from 'puppeteer-core'
 import { writeFileSync } from 'node:fs'
+import { CARATTERI } from '../src/cervello.js'
+
+const celle = process.env.CELLE ? JSON.parse(process.env.CELLE) : [
+  ['velocista'], ['curioso', 'saluta'], ['prudente', 'sguardo'], ['giocoliere', 'salto'],
+]
+if (!Array.isArray(celle) || !celle.length) throw Error('CELLE deve contenere almeno un soggetto')
+for (const [i, cella] of celle.entries()) {
+  if (!Array.isArray(cella) || !Object.hasOwn(CARATTERI, cella[0])) {
+    throw Error(`CELLE, soggetto ${i + 1}, carattere sconosciuto «${cella?.[0]}». Valori ammessi ${Object.keys(CARATTERI).join(', ')}`)
+  }
+}
 const b = await puppeteer.launch({ executablePath: process.env.CHROME, headless: true, protocolTimeout: 100000, args: ['--enable-gpu', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] })
 try {
   const p = await b.newPage(); p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => ['error', 'warn'].includes(m.type()) && !/404|GPU stall|fabbrica/.test(m.text()) && console.log(m.text().slice(0, 500)))
@@ -18,6 +29,6 @@ try {
       g.drawImage(S.r.domElement, i % col * w, (i / col | 0) * h); g.font = '600 16px sans-serif'; g.lineWidth = 4; g.strokeStyle = '#fff'; g.strokeText(`${tipo} ${gesto ?? ''}`, i % col * w + 6, (i / col | 0) * h + 18); g.fillStyle = '#000'; g.fillText(`${tipo} ${gesto ?? ''} ${n.corpoVero ? '' : '(leggero)'}`, i % col * w + 6, (i / col | 0) * h + 18)
     }
     return V.toDataURL('image/jpeg', 0.9)
-  }, JSON.parse(process.env.CELLE), +(process.env.COLONNE ?? 4), +(process.env.L ?? 480), +(process.env.A ?? 560))
+  }, celle, +(process.env.COLONNE ?? 4), +(process.env.L ?? 480), +(process.env.A ?? 560))
   writeFileSync(process.argv[2], Buffer.from(u.split(',')[1], 'base64'))
 } finally { await b.close() }
