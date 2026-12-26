@@ -126,6 +126,12 @@ for (const tipo of tipi) {
     cose.guarda(vicino,4)
     if (i) assert.equal(q.h.banda, 0, tipo + ' vicino')
     stessaPosa(q.h,m)
+    if (i && livelli) {
+      cose.guarda(vicino,0)
+      assert.equal(q.h.banda,1,tipo + ' profilo leggero')
+      cose.guarda(vicino,4)
+      assert.equal(q.h.banda,0,tipo + ' ritorno al dettaglio')
+    }
     const s = sfuse.smuovi(gruppo,q,[.34,.9,.5],[1,.2,.4])
     assert.equal(cose.fermi.length,0)
     assert.equal(q.h,null)
@@ -133,10 +139,22 @@ for (const tipo of tipi) {
     else stessaPosa(s.h,m)
     await h.v.pronta
     sfuse.passo(dt, vicino)
-    sfuse.azzera()
+    const rotto = tipo === 'piatto' && i === 1
+    if (rotto) sfuse.rompi(s, 4)
+    // Anche se il rifugio è ormai lontano, l'oggetto finito davanti alla camera resta lì.
     gruppo.calma = gruppo.visto = 61
+    if (tipo === 'forchetta') {
+      s.c.p[0] = lontano.x
+      for (let k=0; k<16; k++) sfuse.passo(dt, lontano)
+      assert(!q.h && gruppo.smosso)
+      s.c.p[0] = vicino.x
+    }
+    const perso = sfuse.lancia('forchetta', m, [0,0,0])
     for (let k=0; k<16; k++) sfuse.passo(dt, lontano)
     assert(q.h && !gruppo.smosso)
+    assert(!perso.via && sfuse.tutte.every(t => t === perso || t.R.resto))
+    if (rotto) assert(sfuse.tutte.some(t => t.tipo.startsWith('coccio')))
+    sfuse.azzera()
     assert.equal(cose.fermi.length, +livelli, tipo + ' riordinato')
     cose.guarda(lontano,4)
     assert.equal(q.h.banda, +livelli, tipo + ' lontano')
@@ -144,6 +162,23 @@ for (const tipo of tipi) {
   }
   cose.lascia(q.h)
 }
+// Camera fra le due soglie di 45 e 75 metri. Niente copie dopo il primo minuto.
+const tipo = 'forchetta', m = new Matrix4().makeTranslation(0,.8,0)
+const q = { tipo, h: cose.prendi(tipo), m, pieno: 1 }
+gruppo.posate = [q]
+gruppo.visto = 60
+gruppo.calma = 0
+cose.apparecchia(q.h,m)
+sfuse.smuovi(gruppo,q,[.34,.9,.5],[1,.2,.4])
+for (let i=0; i<2000; i++) {
+  gruppo.calma += dt
+  sfuse.passo(dt, lontano)
+  assert.equal(cose.vasca(tipo).accesi,1)
+  if (gruppo.calma <= 60) assert.equal(q.h,null)
+}
+assert.equal(sfuse.tutte.length,0)
+assert.equal(cose.fermi.length,1)
+cose.lascia(q.h)
 assert.equal(roba('giacca1L'),roba('giacca1'))
 assert.equal(roba('giacca1L').massa,.9)
 for (const [tipo,v] of cose.vasche) {
