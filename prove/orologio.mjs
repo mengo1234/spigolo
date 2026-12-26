@@ -8,7 +8,10 @@ const mondo = { performance: { now: () => ora }, requestAnimationFrame: f => cod
   __s: { scena: { disegna: () => scatti++ }, S: { d: {} } } }
 mondo.window = mondo
 runInNewContext('(' + OROLOGIO + ')()', mondo)
-function ciclo() {
+let precedente, verifica = false
+function ciclo(t) {
+  if (verifica) assert.ok(Math.abs(t - precedente - 1000 / 60) < 1e-6)
+  precedente = t
   mondo.requestAnimationFrame(ciclo)
   passi++
   mondo.__s.scena.disegna()
@@ -32,3 +35,8 @@ fotogramma()
 assert.equal(coda.length, 1)
 assert.equal(scatti, 12)
 console.log('Un solo ciclo dopo 50 avanzamenti, un arresto anticipato e una eccezione')
+
+// Anche 40 ms di tempo CPU per singolo passo non allungano la simulazione.
+verifica = true
+mondo.corri(1, () => { ora += 40 })
+assert.equal(coda.length, 1)

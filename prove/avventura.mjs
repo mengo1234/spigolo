@@ -34,9 +34,10 @@ for (const [nome, v, giu] of [['piano', 1.6, false], ['forte', 11, true]]) {
   const r = await p.evaluate(async (v) => {
     const { protetto } = await import('/src/armi.js'), S = __s.S, G = S.gente, n = G.lista.find((q) => q.vivo && !protetto(q) && q.stato === 'scia' && !q.azione && !q.giu && q.ruolo === 'scia'); if (!n) return null
     window.n = n; S.d.caduta = null; const fx = Math.sin(S.d.rotta), fz = -Math.cos(S.d.rotta); let terra = false, tu = null, tocco = false
-    Object.assign(S.d, { x: n.x - fx * 1.6, z: n.z - fz * 1.6, y: null, v, immune: 0 }); n.tregua = 0; __s.scena.salta = true; __s.scena.ap.prepara(S.d.x, S.d.z); const x0 = n.x, z0 = n.z, t0 = performance.now()
+    S.giro.vai(n.x - fx * 1.6, n.z - fz * 1.6, S.d.rotta)
+    S.d.v = v; S.d.immune = 0; n.tregua = 0; __s.scena.salta = true; __s.scena.ap.prepara(S.d.x, S.d.z); const x0 = n.x, z0 = n.z, t0 = performance.now()
     const osserva = () => { if (!n.azione && !n.giu && !tocco) { n.v = n.vc = n.di = 0.3; S.d.v = v } if (n.azione?.terra || n.giu > 0) terra = true; if (n.tregua > 0 || terra) tocco = true; tu ??= S.d.caduta?.causa ?? null }
-    if (window.corri) window.corri(2.5, osserva)
+    if (window.corri) { window.corri(2.5, osserva); osserva() }
     else while (performance.now() - t0 < 2500) { osserva(); await new Promise(requestAnimationFrame) }
     return { tocco, terra, tu, corsa: +Math.hypot(n.x - x0, n.z - z0).toFixed(1) }
   }, v)
