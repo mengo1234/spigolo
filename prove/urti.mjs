@@ -1,4 +1,5 @@
 // I conti degli urti a 10, 30 e 60 km/h: la tabella, e le cose che non possono mai succedere. node prove/urti.mjs   (un secondo, senza server)
+import { oscilla, palo, PALI, spingi } from '../src/palo.js'
 import { Corpo, GRADI, SCHEDE, SCIATORE, calcola, controFermo, effetto, scambio, scarico } from '../src/urti-conti.js'
 let male = 0; const vero = (c, t) => { if (!c) { male++; console.log('  NO', t) } }
 const V = [10, 30, 60].map((k) => k / 3.6)
@@ -7,8 +8,13 @@ for (const [n, S] of Object.entries(SCHEDE)) {
   const R = V.map((v) => calcola(S, { v })); console.log(n.padEnd(14), ...R.map((r) => `${GRADI[r.grado]} −${r.persa.toFixed(1)} via ${r.via.toFixed(1)} ${effetto(r.persa)}`.padEnd(30)))
   R.forEach((r, i) => { const prima = 0.5 * SCIATORE * V[i] ** 2, dopo = 0.5 * SCIATORE * r.dopo ** 2 + 0.5 * S.massa * r.via ** 2; vero(dopo <= prima * 1.001, `${n}: energia dal nulla ${prima | 0} → ${dopo | 0}`); vero(r.dopo >= 0 && r.dopo <= V[i] + 1e-9, `${n}: dopo`); if (i) vero(r.grado >= R[i - 1].grado, `${n}: più forte ma meno danno`) })
 }
-vero(calcola(SCHEDE.palina, { v: V[0] }).grado === 1 && calcola(SCHEDE.palina, { v: V[1] }).grado === 2 && calcola(SCHEDE.palina, { v: V[2] }).grado === 3, 'la palina: piega, cade, rompe')
-vero(calcola(SCHEDE.porta, { v: V[1] }).grado === 1 && calcola(SCHEDE.porta, { v: V[2] }).grado === 2, 'la porta: a 30 torna su, a 60 si sradica')
+vero(calcola(SCHEDE.palina, { v: V[0] }).grado === 1 && calcola(SCHEDE.palina, { v: V[1] }).grado === 1 && calcola(SCHEDE.palina, { v: 13 }).grado === 2 && calcola(SCHEDE.palina, { v: 20 }).grado === 3, 'la palina: a 30 torna su, a 47 si sradica, a 72 si spezza')
+vero(calcola(SCHEDE.porta, { v: V[2] }).grado === 1 && calcola(SCHEDE.porta, { v: 28 }).grado === 2, 'la porta: a 60 resta piantata, a 100 si sradica')
+for (const v of [3, 8, 16, 24]) { // il palo snodato: giù col corpo, su con la molla, e le oscillazioni calano (src/palo.js)
+  const P = palo(), picchi = []; let x = -1, dentro = 0, max = 0, botta = 0, fermo = 0, segno = 1, m = 0
+  for (let t = 0; t < 8 && !fermo; t += 1 / 60) { x += v / 60; spingi(P, PALI.porta, x, 0.05, 1, 0, v, 1 / 60, 0.38); if (x > 0 && x < 1.5 && P.a[0] < Math.atan2(x, 0.92)) dentro++; if (oscilla(P, PALI.porta, 1 / 60) && x > 2) fermo = t; max = Math.max(max, P.a[0]); botta = Math.max(botta, P.botta); if (x > 2) { m = Math.max(m, P.a[0] * segno); if (P.a[0] * segno < 0) { picchi.push(m); m = 0; segno *= -1 } } }
+  vero(max > 1.35 && max < 1.6 && !dentro, `palo a ${v} m/s: si corica (${max.toFixed(2)}) e non ti attraversa`); vero(picchi.length > 4 && picchi.slice(1).every((p, i) => i > 6 || p < picchi[i] + 0.02) && fermo > 1.5 && fermo < 6, `  oscilla calando (${picchi.slice(0, 5).map((p) => p.toFixed(2)).join(' ')}) e si ferma in ${fermo.toFixed(1)} s`); if (v > 12) vero(botta > 4, `  sbatte sulla neve (${botta.toFixed(0)} m/s)`)
+}
 for (const p of [0.2, 0.6, 1]) { const r = controFermo({ v: V[1], pieno: p }); console.log(`tronco 30 km/h pieno ${p}: persa ${r.persa.toFixed(1)} ${effetto(r.persa)}`) }
 { const s = scambio(85, 70, V[2]); vero(Math.abs(85 * s.a - 70 * s.b) < 1e-6, 'quantità di moto fra due persone'); console.log('persona ferma a 60: tu −' + s.a.toFixed(1) + ', lei ' + s.b.toFixed(1)) }
 console.log('neve che cade, abete di 12 m:', V.map((v) => (scarico(0.5 * 85 * v * v, 12) * 100).toFixed(0) + '%').join(' '), '· sfiorato (40 J):', (scarico(40, 12) * 100).toFixed(1) + '%')

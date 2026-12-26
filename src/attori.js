@@ -6,6 +6,7 @@ import { Sciatore, posaIdeale, BRACCIA } from './sciatore.js'
 import { posaCaduta, corica } from './caduta.js'
 import { daiVolto, MOSSE } from './volti.js'
 import { labbra } from './labbra-voce.js'
+import { pallaPigiata } from './palle-neve.js'
 import { compilaPrima } from './ombre.js'
 import { verso } from './comparse.js'
 import { CorpoAttore } from './corpo-attore.js'
@@ -71,7 +72,7 @@ export function cosa(nome) {
       metti(g(box(0.22, 0.3, 0.003)), '#fbf8ee'); metti(g(box(0.196, 0.276, 0.0045)), '#bcd9ea'); for (const [x, h] of [[-0.05, 0.17], [0.045, 0.21]]) metti(g(new THREE.CylinderGeometry(0.001, 0.056, h, 3).scale(1, 1, 0.1).translate(x, -0.135 + h / 2, 0)), '#f7fbff')
       riga(-0.045, -0.03, 0.12, 0.3, '#d12b2b'); riga(-0.06, -0.1, 0.07, -0.5, '#2468c8'); riga(0.04, 0, 0.13, -0.25, '#2468c8'); riga(0.05, -0.09, 0.08, 0.35, '#17191d') }
   }
-  else metti(new THREE.IcosahedronGeometry(0.055, 2), '#f6faff') // palla di neve
+  else metti(pallaPigiata(1).scale(0.055, 0.055, 0.055), '#f6faff') // palla di neve
   g = mergeGeometries(P); COSE.set(nome, g); return g
 }
 

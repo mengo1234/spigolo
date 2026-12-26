@@ -1,8 +1,9 @@
 // Le porte dei percorsi segreti: tronchi scortecciati, tettuccio di neve, insegna intagliata, medaglione e lanterne accese.
 // All'uscita un arco più piccolo e il baule del premio, da cui le monete ti saltano addosso.
 import * as THREE from 'three'
+import { spruzza } from './bordi.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { doppio, festoni, fondi, grumo, metti, pannello, scatola, stampa, striscia, tinta, tinto, tubo, vernice, zona } from './oggetti.js'
+import { doppio, festoni, fondi, grumo, metti, pannello, scatola, stampa, striscia, tinta, tinto, tubo, zona } from './oggetti.js'
 
 const cerchio = (x, a, b, r) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill() }
 const linea = (x, p) => { x.beginPath(); p.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a, b)); x.stroke() }
@@ -53,6 +54,9 @@ const insegna = (V) => zona(`via${V.id}`, 420, 96, (x, w, h) => {
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 58px "Barlow Condensed", sans-serif'
   x.fillStyle = '#2a1708'; x.fillText(V.nome, w / 2 + 2, h / 2 + 7, w - 36); x.fillStyle = '#fff3d6'; x.fillText(V.nome, w / 2, h / 2 + 4, w - 36)
 })
+/** Le frecce a terra sono colorante sulla neve, come le righe della pista: granulose, e la neve si vede sotto. */
+let COLORANTE = null
+const colorante = (m) => { if (!m.material.userData.neve) { m.material.userData.neve = true; spruzza(m.material, false) } m.renderOrder = 1; m.castShadow = m.receiveShadow = false; return m }
 const medaglione = (V) => zona(`med${V.id}`, 128, 128, (x) => { x.fillStyle = '#2e1b0c'; cerchio(x, 64, 64, 63); x.fillStyle = '#e9c48c'; cerchio(x, 64, 64, 58); x.fillStyle = V.colore; cerchio(x, 64, 64, 50); figura(x, V.id) })
 
 /** Dal sistema della via (di lato, su, avanti) a quello del mondo. */
@@ -82,8 +86,8 @@ export function portale({ V, G, altezza }) {
   for (const l of [-1, 1]) T.solidi.push(tubo([l * 1.9, cima - 0.55, 0], [l * 1.9, cima - 0.75, 0], 0.02, '#2a2f3a', 4))
   T.solidi.push(tinto(metti(new THREE.CylinderGeometry(0.86, 0.86, 0.16, 24), [0, cima + 0.95, 0], [Math.PI / 2, 0, 0]), '#3a2412'), cumulo(0.5, [0, cima + 1.78, 0], 0.34, 5)); T.teli.push(...doppio(medaglione(V), 1.62, 1.62, [0, cima + 0.95, 0], 0.09))
   // le orme di vernice che ci portano, dalla pista alla porta
-  for (let z = -20; z < -1.5; z += 3.2) { const k = 1.05; for (const l of [-1, 1]) dipinti.push(striscia(suolo, [[0, z + 1.3], [l * k, z]], [[0, z + 0.65], [l * k, z - 0.65]], V.colore, 0.08)) }
-  o.add(fondi(T.solidi), new THREE.Mesh(mergeGeometries(T.teli), stampa()), fondi(dipinti, vernice(), false)); o.updateMatrixWorld(true); G.add(o)
+  for (let z = -20; z < -1.5; z += 3.2) { const k = 1.05; for (const l of [-1, 1]) dipinti.push(striscia(suolo, [[0, z + 1.3], [l * k, z]], [[0, z + 0.65], [l * k, z - 0.65]], V.colore, 0.13)) }
+  o.add(fondi(T.solidi), new THREE.Mesh(mergeGeometries(T.teli), stampa()), colorante(fondi(dipinti, COLORANTE ??= new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), false))); o.updateMatrixWorld(true); G.add(o)
 }
 
 const oro = '#ffc21a'
