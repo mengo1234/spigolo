@@ -118,7 +118,7 @@ let sotto = null
 export function levata(c, dt) {
   const P = c.posa, l = c.leva, q = P.q; l.t += dt; const u = l.t / l.T; if (u >= 1) { c.leva = null; P.piega = 0; return }
   sotto ??= new Float32Array(q.length); sotto.set(q); const bx = P.bx, by = P.by, bz = P.bz; posa(P, l.p, u, l.specchio)
-  const prima = 1 - liscio(0, .24, u), dopo = liscio(.80, 1, u), mischia = (a, k) => { for (let i = 0; i < q.length; i += 4) { const g = q[i] * a[i] + q[i + 1] * a[i + 1] + q[i + 2] * a[i + 2] + q[i + 3] * a[i + 3] < 0 ? -k : k; let n = 0; for (let j = 0; j < 4; j++) { q[i + j] = q[i + j] * (1 - k) + a[i + j] * g; n += q[i + j] ** 2 } n = 1 / Math.sqrt(n || 1); for (let j = 0; j < 4; j++) q[i + j] *= n } }
+  const prima = 1 - liscio(0, .29, u), dopo = liscio(.80, 1, u), mischia = (a, k) => { for (let i = 0; i < q.length; i += 4) { const g = q[i] * a[i] + q[i + 1] * a[i + 1] + q[i + 2] * a[i + 2] + q[i + 3] * a[i + 3] < 0 ? -k : k; let n = 0; for (let j = 0; j < 4; j++) { q[i + j] = q[i + j] * (1 - k) + a[i + j] * g; n += q[i + j] ** 2 } n = 1 / Math.sqrt(n || 1); for (let j = 0; j < 4; j++) q[i + j] *= n } }
   if (prima > 0) { mischia(l.da, prima); P.bx += (l.x - P.r[0] - P.bx) * prima; P.by += (l.y - P.r[1] - P.by) * prima; P.bz += (l.z - P.r[2] - P.bz) * prima }
   // nel passaggio dalla posa di chi è steso, mani, gomiti, ginocchia e piedi restano sopra la neve
   P.piega = l.pend * (1 - liscio(.35, .85, u))

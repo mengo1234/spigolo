@@ -184,7 +184,7 @@ export function dotazione(z, fine = 0) {
   // Il microfono segue la pendenza dello spallaccio. Sedi del connettore
   // sul bordo inferiore del microfono e sul bordo superiore della radio.
   // A livello 1 il guanto ha circa 3 mm di spessore in meno.
-  const Q=su(base(SPALLA,fine ? -.263 : -.287,.014,-.52),0,0,0,0,0,.12), wq=pesi(Q)
+  const Q=su(base(SPALLA,fine ? -.263 : -.283,.014,-.52),0,0,0,0,0,.12), wq=pesi(Q)
   metti(scatola(.04,.054,.022,.006),Q,0,wq)
   if (!fine) {
     metti(scatola(.030,.064,.016,.004),su(Q,0,0,-.014),2,wq)
