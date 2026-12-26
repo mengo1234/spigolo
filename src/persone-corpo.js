@@ -1,3 +1,4 @@
+import { pesaManica, polsini } from './maniche-festa.js'
 import { raccordaCalzone } from './strati-gambe.js'
 import { sagomaGamba } from './taglio-gambe.js'
 import { LUCE_STOFFA } from './luce-stoffa.js'
@@ -46,6 +47,7 @@ export function caricaCorpi() {
     taschePiumino(B, d.pezzi.piumino, d.scala)
     for (const [n, t] of [['testa_tu', 'tu'], ['testa_maestro', 'maestro']]) NUOVI[n] = d.pezzi[n].liv.map((l, k) => Object.assign(ritocca(B, l, t, k ? [] : [.0125, .0085]), { strato: d.pezzi[n].strato }))
     NUOVI.cappuccio = cappucciGiacca(INDICE)
+    Object.assign(NUOVI, polsini(RIPOSO, NIENTE))
     ordine(); return d
   })().catch(e => { primi = null; throw e })
 }
@@ -128,10 +130,11 @@ export function* cuciPiano(persone, livello) {
         // blocca il vento sotto la maglia. Le punte libere restano mobili.
         if (livello < 2 && c.disegno === DISEGNO.ciocche) freno = 16 * Math.min(15,Math.round(22*t))
         if (t) { const y = p[1] - 1.702, r = Math.hypot(p[0] / .073, z / .092, y > 0 ? y / .1 : 0); if (r > 1) { const k = 1 + (1 / r - 1) * t; p[0] *= k; p[2] = .012 + z * k; if (y > 0) p[1] = 1.702 + y * k } } }
-      const latoCalzone = p[0], quotaCalzone = p[1]
+      const latoCalzone = p[0], quotaCalzone = p[1], zManica = p[2]
       if (c.foggia) c.foggia(p); else deforma(p, forma); pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
       chi[q * 4] = c.posto + B.u8[o + 9]; chi[q * 4 + 1] = riga; chi[q * 4 + 2] = z.str ? z.str[k] : z.strato + freno; chi[q * 4 + 3] = (z.disegno ?? c.disegno | 0) + 32 * livello
       uv[q * 2] = B.i16[h + 5] & 65535; uv[q * 2 + 1] = B.i16[h + 6] & 65535; for (let a = 0; a < 4; a++) { oss[q * 4 + a] = B.u8[o + 14 + a]; pes[q * 4 + a] = B.u8[o + 18 + a] }
+      if (c.manicaFesta) pesaManica(latoCalzone, quotaCalzone, zManica, oss, pes, q * 4)
       if (c.cavallo && c.n === 'calzoni') raccordaCalzone(latoCalzone, quotaCalzone, oss, pes, q * 4)
     }
     for (let k = 0; k < m; k++) idx[i + k] = B.i[i0 + k] + v

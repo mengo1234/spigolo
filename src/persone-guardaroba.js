@@ -67,6 +67,11 @@ export function vesti(tipo, seme, senza = {}) {
     case 'bagnante': case 'bagnina': c('busto', P.pelle, D.pelle); c('braccia', P.pelle, D.pelle); c('bacino', P.pelle, D.pelle); c('gambe', P.pelle, D.pelle); scarponi(); mani(); if (donna) { const a = r.uno([...NEON, 0xb3201c, 0x1b2f57]), b = r.si(.5) ? r.uno(CHIARI) : a; t(P.costume, a, b === a ? .3 : .6); t(P.costume + 1, b, .6) } else { c('cuoio', P.sotto, r.uno([D.righe, D.liscio, D.fiori])); const a = r.uno(NEON); k5(P.sotto, a, r.uno(CHIARI), r.uno(NEON), null, null, .7); t(P.sotto + 3, a, 0); t(P.costume, 0, 0) } cappello = r.uno(['berretto', 'colbacco', 'corna', 'tirolese', null]); cappello && k5(P.cappello, r.uno(cappello === 'colbacco' ? [0x6a4a30, 0xe8e2d6] : VIVI), r.uno(CHIARI), 0xd9cfb8, null, 0xdccfae, .92); break
     case 'bambino': case 'bambina': { const a = r.uno(VIVI), b = r.uno(VIVI); su(r.si(.5) ? 'piumino' : 'giacca', r.si(.35) ? D.righe : D.liscio, a, b, r.uno(CHIARI), null, .55); giu(r.uno([b, ...SCURI])); scarponi(r.uno(VIVI)); guanti(); k5(P.guanti, b, b, b, null, null, .7); berretto(); break }
   }
+  const tuta = capi.find(x => x.n === 'giacca' || x.n === 'piumino' || x.n === 'maglione')
+  if (tuta && capi.some(x => x.n === 'calzoni')) {
+    tuta.manicaFesta = true
+    c(capi.some(x => x.n === 'guanti') ? 'sottoGuanto' : tuta.n === 'piumino' ? 'sottoTrapunta' : 'sottoManica', P.sopra, D.liscio)
+  }
   // chi sta sotto e chi sopra: i calzoni entrano sotto la giacca, la camicia dentro i calzoni di cuoio
   for (const x of capi) { if (x.n === 'calzoni') { x.stringi = [.82, .87, -.026]; x.cima = .95; x.cavallo = .17 } if (x.n === 'maglione' && capi.some((q) => q.n === 'cuoio')) { x.fondo = .99; x.stringi = [1.10, 1.055, -.026] } if (x.n === 'cuoio') { x.gonfia = nudo ? .002 : .012; if (nudo) x.cima = .965 } }
   if (!capi.some((x) => x.n === 'calzoni')) for (const x of capi) if (SCARPE.includes(x.n)) x.alto = 1
