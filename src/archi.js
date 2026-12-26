@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { tipografia } from './sostanze.js'
 import { caso } from './banco.js'
 import { fondale, logoIn, sponsor, velaMarca } from './stampe-marche.js'
+import { podioLegno } from './podio-gara.js'
 import { astaPartenza, piedeTreppiede, staffaFotocellula, supportoPartenza } from './cronometro-gara.js'
 
 const PI = Math.PI
@@ -223,13 +224,11 @@ export function* transenne(B, punti) {
 }
 /** Il podio di legno, con la moquette e i numeri, e dietro il fondale con gli sponsor. */
 export function* podio(B, x, z, giro) {
-  const y = B.suolo(x, z) - 0.04; yield* B.dentro([x, y, z], [0, giro, 0], function* () { // guarda −z
-    for (const [n, a, h] of [['1', 0, 0.78], ['2', 0.92, 0.54], ['3', -0.92, 0.38]]) { B.con('#806049', 'legno', 0.1).scatola([0.9, h + 0.2, 0.8], [a, h / 2 - 0.1, 0], null, 0.012); B.con('#8e1f1b', 'tessuto', 0.35).scatola([0.92, 0.02, 0.82], [a, h + 0.008, 0], null, 0.008); const c = { 1: '#d9a21c', 2: '#aab1b6', 3: '#a8693a' }[n]; B.con('#ffffff', 'legno', 0.1).scatola([0.42, Math.min(0.42, h - 0.06), 0.02], [a, h / 2, -0.408], [0, PI, 0], 0.004, { davanti: T(`podio${n}`, 96, 96, (q) => { q.fillStyle = c; q.fillRect(0, 0, 96, 96); q.fillStyle = '#1c1e21'; q.font = font(92); q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(n, 48, 53) }) }); if (B.grado > 1) for (const l of [-1, 1]) B.bullone(a + l * 0.38, h - 0.08, -0.401, 0.012, [0, PI, 0]).bullone(a + l * 0.38, 0.12, -0.401, 0.012, [0, PI, 0]) } yield
-    // fondale
-    B.con('#b4babf', 'alluminio', 0.3); for (const l of [-1, 0, 1]) { B.tubo([[l * 1.75, -0.3, 0.85], [l * 1.75, 2.5, 0.85]], 0.022, 8); B.tubo([[l * 1.75, 1.7, 0.86], [l * 1.75, 0, 1.75]], 0.018, 7) } B.tubo([[-1.78, 2.48, 0.85], [1.78, 2.48, 0.85]], 0.022, 8)
-    const zo = fondale()
-    for (const f of [-1, 1]) B.con(f < 0 ? '#ffffff' : '#d5d3cb', 'pvc', 0.1, { vento: (X, Y) => [0, 0, 0.02 * Math.cos(X * 0.8), X * 0.1] }).griglia(B.grado > 1 ? 24 : 5, B.grado > 1 ? 14 : 3, (u, v) => { const X = (u - 0.5) * 3.44; return [f * X, 0.34 + v * 2.08, 0.845 + f * 0.004 + 0.02 * Math.sin(v * PI) * Math.sin((f > 0 ? u : 1 - u) * 13) * (0.3 + (2 * u - 1) ** 2)] /* le due facce fanno la stessa pancia, se no si bucano */ }, { zona: f < 0 ? zo : null, metri: [3.44, 2.08] })
-  }); const c = Math.cos(giro), s = Math.sin(giro); for (const [a, b] of [[-1.4, -0.3], [1.4, -0.3], [0, -0.5], [-1.75, 0.85], [1.75, 0.85]]) B.cumulo(x + a * c + b * s, z - a * s + b * c, 0.5, 0.1, 0)
+  const numero = (n, c) => T(`podio${n}`, 96, 96, (q) => {
+    q.fillStyle = c; q.fillRect(0, 0, 96, 96); q.fillStyle = '#1c1e21'; q.font = font(92)
+    q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(n, 48, 53)
+  })
+  yield* podioLegno(B, x, z, giro, numero, fondale)
 }
 /** La struttura del tabellone dei tempi: traliccio basso, cassa nera con le ventole, scritte. Le cifre stanno in Cifre. */
 export function* tabellone(B, x, z, giro) {
