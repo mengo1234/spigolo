@@ -25,8 +25,14 @@ function pelame(chi, forma) {
   const barba = o.barba !== undefined ? o.barba : b?.lunga >= 0.028 ? 'barbalunga' : b?.lunga >= 0.01 ? 'barbapiena' : b?.lunga > 0 ? 'barbacorta' : b ? 'ricrescita' : m?.lunga >= 0.014 ? 'baffoni' : m?.lunga > 0 ? 'soli_baffi' : null
   const chioma = o.chioma !== undefined ? o.chioma : ha('treccia') ? 'trecce' : ha('chioma') ? 'lunghi' : chi.casco ? null : 'corti', c = addosso.find(([t]) => t === 'testa')?.[1].cappello, lana = ha('divisa') ? 'cappellino' : c === 'cappellino' ? c : c ? 'berretto' : null
   const q = V(), r = K.RIPOSO[K.INDICE.Head], o1 = K.deforma([...r], forma), rigido = ha('divisa') // la testa è quella di volti.js, che la corporatura non tocca: qui si segue solo lo spostamento dell'osso
-  const foggia = (p) => { sagoma(q.set(p[0], p[1], p[2]), F); if (rigido && q.z > 0.045 && q.y > 1.72) q.set(q.x * 0.6, 1.72, 0.03); p[0] = q.x + o1[0] - r[0]; p[1] = q.y + o1[1] - r[1]; p[2] = q.z + o1[2] - r[2] }, seme = o.seme ?? 0
-  const capi = []; if (chioma) capi.push({ n: chioma, posto: S.capelli, disegno: D.ciocche, testa, seme, lana, foggia }); if (barba) capi.push({ n: barba, posto: S.barba, disegno: D.ciocche, testa, seme, foggia })
+  const foggia = (p) => { sagoma(q.set(p[0], p[1], p[2]), F); if (rigido && q.z > 0.045 && q.y > 1.72) q.set(q.x * 0.6, 1.72, 0.03); p[0] = q.x + o1[0] - r[0]; p[1] = q.y + o1[1] - r[1]; p[2] = q.z + o1[2] - r[2] }, seme = o.seme ?? ((chi.id?.charCodeAt(0) ?? 0) + (chi.id?.length ?? 0)) % 3
+  const capi = []
+  if (chioma) {
+    const bordo = chioma === 'lunghi' ? 'cioccheLunghe' : chioma === 'trecce' ? 'cioccheTrecce' : 'basette'
+    const taglio = chioma === 'corti' && lana ? 'cortiCoperti' : chioma
+    for (const n of [taglio, bordo]) capi.push({ n, posto: S.capelli, disegno: D.ciocche, testa, seme, lana: n === taglio ? lana : null, foggia })
+  }
+  if (barba) capi.push({ n: barba, posto: S.barba, disegno: D.ciocche, testa, seme, foggia })
   return capi
 }
 /** Che cosa indossa: chi.veste = { sopra, disegno, robusto, spalle, guanti } e i colori dell'abito. */
@@ -76,6 +82,8 @@ export class CorpoAttore {
     // x e z sono rovesciate: lo sciatore guarda verso −z, la gente verso +z
     for (const n of COPIA) { const i = I[n], d = W[n]?.D; if (!d) continue; T[0] = -d.x; T[1] = d.y; T[2] = -d.z; T[3] = d.w; R[i] = T.slice() }
     for (const i of K.ORDINE) { const d = R[i]; if (!d) continue; const p = K.PADRE[i], b = p < 0 ? null : R[p]; if (!b) { q.set(d, i * 4); continue } const [x, y, z, w] = d, a = -b[0], c = -b[1], e = -b[2], f = b[3]; q[i * 4] = f * x + a * w + c * z - e * y; q[i * 4 + 1] = f * y - a * z + c * w + e * x; q[i * 4 + 2] = f * z + a * y - c * x + e * w; q[i * 4 + 3] = f * w - a * x - c * y - e * z }
+    // Gli angoli dei baffi salgono insieme alle labbra del dialogo.
+    if (this.a.chi.baffi || this.a.chi.barba) P.viso({ bocca: this.a.viso[MOSSE.apri], sorriso: this.a.viso[MOSSE.sorriso], broncio: this.a.viso[MOSSE.broncio] })
     { const a = 0.135 * (this.a.viso[MOSSE.apri] || 0), i = I.Mandibola * 4; q[i] = Math.sin(a); q[i + 1] = q[i + 2] = 0; q[i + 3] = Math.cos(a) } // la barba scende con la mandibola
     const k = P.scala, r = P.r, h = I.Pelvis * 3; P.bx = -A.W0.x / k - r[h]; P.by = A.W0.y / k - r[h + 1]; P.bz = -A.W0.z / k - r[h + 2]; P.avanti()
     const G = DITA[this.a.nome], ke = 1 - Math.exp(-dt * 12), s = this.a.s, tieni = C.bastoni === 'mano' && C.fa !== 'seduto'
