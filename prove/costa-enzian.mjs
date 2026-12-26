@@ -23,7 +23,7 @@ for (let j = 0; j < L; j++) for (let i = 0, s = 0; i < L; i++) {
   s = (s + b.readUInt16LE((n + k) * 2)) & 65535
   A[k] = s + (j ? A[k - L] : 0)
 }
-const ap = Object.assign(Object.create(Aperto.prototype), { M, q, piste: new Piste(M.piste), _p: {} })
+const ap = Object.assign(Object.create(Aperto.prototype), { M, q, piste: new Piste(M.piste), _p: {}, mossa: { quanto: () => 0 } })
 const paesaggio = ap.paesaggio = Object.assign(Object.create(Paesaggio.prototype), {
   ap, LW: L, L0: J.lontano.x0, LP: J.lontano.passo, lon: Float32Array.from(A, h => h + 500 - M.h0),
   x0: M.x0, z0: M.z0, w: J.fine.w, h: J.fine.h, p: J.fine.passo,
