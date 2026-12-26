@@ -13,6 +13,7 @@ import { inquadraMezzo, posaMezzo } from './guida-posa.js'
 import { Motore } from './guida-suoni.js'
 import { orme } from './orme-mezzi.js'
 import { UrtiMezzi } from './urti-mezzi.js'
+import { Investire } from './investire.js'
 import { Lama } from './gatto.js'
 import { Peso } from './peso.js'
 import { Danni } from './danni.js'
@@ -34,7 +35,7 @@ export class Mezzi {
     this.M = mondo; this.q = null; this.fase = ''; this.t = 0; this.ora = 0; this.c = { gas: 0, sterzo: 0, freno: false, su: false, giu: false, carico: 0 }; this.letto = false; this.eraGiu = new Set(); this.colpi = new Set()
     this.lista = (mondo.parcheggio ?? []).map((p, id) => ({ ...p, id, T: MEZZI[p.nome], numero: p.numero ?? '4', f: null, visto: null, chi: null, vita: 1, motore: false }))
     const quota = (x, z) => this.peso.quota(x, z, this.peso.rampe?.(x, z) ?? 0) + (this.sotto?.dosso(x, z) ?? 0); this.T = { h: quota, fresca: (x, z) => this.peso.fresca(x, z) }
-    this.peso = new Peso(this); this.urti = new UrtiMezzi(this); this.lama = new Lama(this); this.danni = new Danni(this); this.sotto = new SottoCingoli(this); this.autisti = new Autisti(this); this.cannone = new Cannone(this)
+    this.peso = new Peso(this); this.urti = new UrtiMezzi(this); this.investe = new Investire(this); this.lama = new Lama(this); this.danni = new Danni(this); this.sotto = new SottoCingoli(this); this.autisti = new Autisti(this); this.cannone = new Cannone(this)
     this.lista.forEach((q, i) => { q.guidato = q.T.di === 'gatto' ? i % 2 === 0 : q.nome === 'motoslitta' ? i % 2 === 1 : i % 5 === 2 }) // su qualcuno c'è già chi lavora
     const urto = mondo.urto.bind(mondo); mondo.urto = (x, z) => this.ingombra(x, z) ?? urto(x, z); this.urtoFisso = urto
   }
@@ -144,7 +145,7 @@ export class Mezzi {
       if (q.f) { q.visto.g.visible = l < REGOLE_GUIDA.vede; if (q !== this.q && l < REGOLE_GUIDA.vede) this.daSolo(q, dt) }
     }
     this.peso.aggancia(d); this.peso.sciatore(d, dt, A); this.peso.occhio = this.q?.f.y ?? null; this.autisti.passo(dt, S, A); this.danni.passo(dt, S, A); this.sotto.passo(dt); { const C = this.M.boschi?.carico; if (C) C.alVolante = !!this.q } this.lama.gente?.(dt, S)
-    if (this.q) { S.R.extra.gare.tregua = Math.max(S.R.extra.gare.tregua, 1); const P = S.R.extra.giochi.percorsi; P.tregua = Math.max(P.tregua, 1); this.urti.gente(this.q, dt, S) }
+    if (this.q) { S.R.extra.gare.tregua = Math.max(S.R.extra.gare.tregua, 1); const P = S.R.extra.giochi.percorsi; P.tregua = Math.max(P.tregua, 1); this.urti.gente(this.q, dt, S) } this.investe.passo(dt, S)
     const libero = !this.q && !G.salita && !G.stacco && !d.caduta && !d.aria && !d.scena && d.v < 5 && !S.R.extra.azione?.occupato && !S.R.extra.gare.attiva && !G.d.trattieni; this.puo = libero && !this.cannone.e ? meglio : null; const c = this.cannone.accanto(d, dt); this.spara = libero && !this.cannone.e && !meglio ? c : null; this.cartello()
   }
   /** Un mezzo senza nessuno alla guida: scivola, si ferma, si ribalta, e lo si può spingere. */

@@ -1,5 +1,6 @@
 // PORTA=5420 CHROME=… node prove/imbarco-studio.mjs prove/uscite/impianti [blosegg enzian cabina]
 // Per il confronto si lancia lo stesso file puntando Vite ai due rami, uno alla volta.
+// CODA=1 guarda chi aspetta (non chi sale), a tempi diversi.
 // FOTOGRAMMI=12 per una sequenza continua. STAZIONI=1 aggiunge gli edifici alla linea di prova.
 // SCAMBIO=1 segue di lato le ante della cabina mentre gli sci passano di mano.
 // PALMO=1..4 isola la presa dei quattro passeggeri in ordine di passaggio.
@@ -75,7 +76,7 @@ try {
       scena.add(gruppo)
       const [nome, posti] = linee[id], cabina = id === 'cabina'
       const imp = {
-        nome, posti, L, tipo: cabina ? 'cabinovia' : 'seggiovia', pali: [],
+        nome, posti, L, sempre: window.piena, tipo: cabina ? 'cabinovia' : 'seggiovia', pali: [],
         punto: s => [0, s], giro: () => 0, suolo: () => 0, quota: () => inStazione(imp),
         proietta: (x, z) => [Math.max(0, Math.min(L, z)), x],
       }
@@ -226,12 +227,20 @@ try {
         }
         return [r.domElement.toDataURL('image/jpeg', .94).split(',')[1], dati]
       }
+      window.coda = (t) => {
+        const s = Math.max(.5, K.da), b = new T.Vector3(cabina ? 3.45 : posti === 2 ? 2.5 : 3.4, 1.05, s - 5)
+        camera.position.set(b.x + 5.2, 1.7, b.z + 6.5); camera.lookAt(b); sole.position.set(b.x + 7, 9, b.z - 5); sole.target.position.copy(b); neve.position.z = s
+        impianti.guarda(camera); impianti.davanti = (x, y, z) => x > 0 && Math.abs(z - s) < 14; impianti.muoviLinea(imp, ...camera.position.toArray(), K.T + t); r.render(scena, camera)
+        return r.domElement.toDataURL('image/jpeg', .94).split(',')[1]
+      }
       return { nome, attributi: fila && Object.keys(fila.geometry.attributes).length + 4, limite: gl.getParameter(gl.MAX_VERTEX_ATTRIBS) }
     }
   }, process.env.STAZIONI === '1', scambio, palmo, process.env.LIVELLO || 'alta', process.env.DITA === '1', squadra)
+  if (process.env.CODA) await p.evaluate(() => { window.piena = true })
   const fps = Number(process.env.FOTOGRAMMI || 0)
   for (const id of nomi.length ? nomi : ['blosegg', 'enzian', 'cabina']) {
     console.log(await p.evaluate(id => window.prepara(id), id))
+    if (process.env.CODA) { for (const t of [20, 21.2, 22.4, 23.6, 24.8, 26]) { writeFileSync(cartella + '/' + id + '-coda-' + t + '.jpg', Buffer.from(await p.evaluate((q) => window.coda(q), t), 'base64')); if (errori.length) throw Error(errori.join('\n')) } continue }
     for (const valle of [true, false]) {
       const nome = id + (squadra === null ? '' : '-squadra'+squadra) + (palmo ? '-palmo' + palmo : '') + (valle ? '-valle' : '-monte')
       const confine = .001

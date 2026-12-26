@@ -87,7 +87,7 @@ export class SottoCingoli {
   ciocco(x, y, z, q, lungo, r, v) { const k = r / 0.1; return this.G.M.urti.schegge.lancia('ciocco', x, y, z, ...v, { scala: [lungo, k, k], q, gira: 0.3, massa: Math.max(1.5, 3.14 * r * r * lungo * 700) }) }
   /** Un ramo che si strappa dal fusto caduto all'altezza t (da −1 a 1). */
   ramo(e, t, v) {
-    const U = this.G.M.urti, g = e.c.gira(0, t * e.h * e.meta, 0), R = this.C.rami?.lista(e.tipo)?.findLast?.((r) => r && !r.secco), nome = R?.ciuffi ? 'ramoCiuffo' : R?.nudo ? 'ramoNudo' : 'ramo', L = limita(e.h * tra(0.17, 0.27) * (1.15 - 0.5 * t), 0.35, 2.2), a = Math.random() * 6.28, k = limita(0.75 + 0.3 * (e.tinta?.[0] ?? 1), 0.6, 1.1), n = Math.round(k * 255).toString(16).padStart(2, '0')
+    const U = this.G.M.urti, g = e.c.gira(0, t * e.h * e.meta, 0), R = this.C.rami?.lista(e.tipo)?.findLast?.((r) => r && !r.secco), nome = R?.ciuffi ? 'ramoCiuffo' : R?.nudo ? 'ramoNudo' : 'ramo', L = limita(e.h * tra(0.17, 0.27) * (1.15 - 0.5 * t), 0.35, 2.2), a = Math.random() * 6.28, k = limita(0.75 + 0.3 * (e.tinta?.[0] ?? 1), 0.6, 1.1), n = Math.min(255, Math.round(k * 255)).toString(16).padStart(2, '0')
     U.schegge.lancia(nome, e.c.p[0] + g[0] + Math.cos(a) * L * 0.3, e.c.p[1] + g[1] + 0.15, e.c.p[2] + g[2] + Math.sin(a) * L * 0.3, Math.cos(a) * tra(0.6, 1.8), tra(0.8, 1.6 + v * 0.15), Math.sin(a) * tra(0.6, 1.8), { colore: `#${n}${n}${n}`, scala: [L, L * 0.95, L * 0.95], q: [0, Math.sin(-a / 2), 0, Math.cos(a / 2)], gira: 0.35, massa: 0.5 + 0.55 * L * L })
   }
   /** Il fusto va in pezzi. */

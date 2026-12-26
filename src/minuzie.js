@@ -69,7 +69,7 @@ export class Minuzie {
     this.tipi = {}; this.t = 0; const legno = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide }), foglia = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), pietra = materiaSasso(); legno.userData.insieme = foglia.userData.insieme = [1, 0]
     // [forma, materia, quanti al massimo, aria, rimbalzo, rotola]
     for (const [nome, g, m, n, aria, molla, rotola, ombra] of [['aghi', aghi(), foglia, 170, 3.2, 0, 0, false], ['scorza', scorza(), legno, 90, 1.1, 0.10, 0, true], ['scheggia', scheggia(), legno, 90, 0.7, 0.18, 0, true], ['ghiaia', sasso(3, 1), pietra, 260, 0.05, 0.36, 1, false], ['ghiaia2', sasso(8, 1), pietra, 260, 0.05, 0.36, 1, false], ['sasso', sasso(5, 4), pietra, 34, 0.02, 0.30, 1, true]]) {
-      const o = new THREE.InstancedMesh(g, m, n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.setColorAt(0, C.set('#fff')); o.count = 0; o.visible = false; o.frustumCulled = false; o.castShadow = ombra; o.receiveShadow = true; o.userData.senzaPiede = true; scena.add(o)
+      const o = new THREE.InstancedMesh(g, m, n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.setColorAt(0, C.set('#fff')); o.count = 0; o.visible = false; o.frustumCulled = false; o.castShadow = ombra; o.receiveShadow = true; o.userData.senzaPiede = true; o.renderOrder = -29 /* prima dei coperchi: in fondo a una conca si vedono */; scena.add(o)
       this.tipi[nome] = { o, n, aria, molla, rotola, i: -1, usati: 0, vivi: 0, s: new Float32Array(n * N), q: new Float32Array(n * 4) }
     }
   }

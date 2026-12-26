@@ -333,3 +333,38 @@ Gli agenti hanno concluso gli interventi sulle ghette, i passalacci, i modelli m
 A persone: in `diario/innesti-pc` le modifiche a file ancora occupati da altri rami restano in forma di patch. Applicare giacche-colori e poi morbidi-pista-dopo-giacche insieme ad attacco-morbido. La versione morbidi-pista senza suffisso è per la base senza giacche-colori. Gli innesti gusci-pista e contatto-divisa sono indipendenti. Il profilo più recente del giocatore è una bozza non collaudata, conservata insieme alla variazione dello studio fotografico. I nuovi ganci e materiali del giocatore sono già integrati.
 
 Interrotta la serie completa per la richiesta di chiusura. Nessuna pubblicazione manuale del sito con la serie parziale.
+
+## Ripresa audio del 26 dicembre · codex/audio-npc
+
+Primo lotto di 65 incisioni, pattuglie, panico e festa. Stessi preset locali Supertonic 3. Prova in `prove/ascolto.html`, sezione Nuove voci. Il test generale `node prove/voci.mjs` si ferma sulle nuove frasi dei rivali (Ilse, «Ti va una gara?»). Restano da verificare i timbri nei dialoghi dinamici e la resa in gioco e sul Pixel. Per continuare dal repository anche senza i WAV di Codex, usare l'ambiente di `strumenti/incidi-voci.py` e la stessa copia di Supertonic 3. Da radice, con Python dell'ambiente attivo, in Git Bash:
+
+```bash
+python strumenti/riprese-npc.py ../audizioni/super ../audizioni/ciak genera 0
+python strumenti/riprese-npc.py ../audizioni/super ../audizioni/ciak genera 1
+python strumenti/riprese-npc.py ../audizioni/super ../audizioni/ciak monta
+```
+
+I due comandi genera possono girare insieme. Montare in un solo processo. Ogni pacco completo viene aggiunto al copione, all'indice e ai crediti. I pacchi già montati si saltano. Controllare le battute in tedesco, quelle con numeri e il cast generico prima di pubblicare, il file di partenza è `diario/voci-da-rifare.md`. Ricontrollare i cambi successivi con `node strumenti/censimento-voci.mjs`. Nessun agente attivo.
+
+A après: in festa.js invio il fumetto già autorizzato alla voce spaziale.
+A pugni: in in-giro.js sovrappongo il contatto del guanto ai bassi e conservo la sintesi in assenza del file.
+
+A sessione principale: in main.js uso gli eventi esistenti di stacco, atterraggio, rimbalzo e caduta con i dati della discesa. I danni attivano dolore con soglia e intervallo minimo. Prove `node prove/effetti-neve.mjs` e `node prove/atterraggi.mjs` passate. Salto e caduta in salto26, 80 incisioni di trama nei primi cinque pacchi. La musica dei rifugi alterna sei brani dopo due giri ciascuno, sullo stesso battito della coreografia.
+
+Aggiornamento · 241 nuove incisioni montate, inclusi 176 dialoghi della storia. Per localizzare il punto di ripresa usare `python strumenti/riprese-npc.py ../audizioni/super ../audizioni/ciak stato`. Da qui in avanti le sfide mantengono i pacchi rivali esistenti, compresi i vecchi ciak. Aggiunto il censimento di DOLE, SGRIDA e SOCCORSO in `diario/reazioni-neve.tsv`, con due timbri da incidere per ogni nuova frase. Il banco di ascolto ora prova anche neve, azione e sei brani. Per la verifica automatica usare `PORTA=5420 node prove/mix-neve.mjs` col server di sviluppo attivo.
+
+Aggiornamento · 482 incisioni nuove per 394 testi. Completati i 217 testi inseriti in trama, i sei rivali, 18 battute di sfida in pista, 36 richieste di soccorso e reazioni al dolore, i primi 80 tagli delle frasi degli sciatori. Restano da rivedere le corrispondenze con i testi effettivi passati dal gioco. `prove/voci.mjs` supera i rivali e arriva agli incontri in tedesco, dove non trova «Servus. Schöner Tag heute, oder?» per ogni interprete. Per gli incontri adattare le chiavi p0…p5 e verificare la versione tedesca anche nei sottotitoli. Nel banco audio funzionano sia le sei esecuzioni Web Audio che i sei dischi compressi, con 64 battiti per brano. Provati anche i dodici effetti in entrambi i formati. Da ascoltare nel gioco sulle casse del Pixel.
+
+Aggiornamento · 562 nuove incisioni, compresi i pacchi neve26-frasi da 0 a 9. Il 26 dicembre è stato richiesto il 3% in più rispetto alle nuove letture lente. In `strumenti/incidi-voci.py` le parti hanno pause, pronuncia, livello e cadenza e il tempo finale conserva l'altezza. Applicato alle due battute di Toni in neve26-trama-0 mantenendo il testo di trama. Il provino più colloquiale è in `prove/ascolto/toni-parlato.mp3`. Il parlato del gioco è in `prove/ascolto/toni-in-gioco.mp3`. Verificati i numeri del nuovo copione (6 passanti, 426 casi) e la cache offline in entrambi i formati. Build passata. Fiato conti passato. In Chromium software fiato e avventura hanno superato il tempo massimo di attesa in avvio.
+
+Scuola e festa · `allegri26` offre due risate, un grido di gioia e il tifo della gara di ballo. La sorgente è l'allievo vicino che sta sciando o il rifugio della gara. La classe tace durante le spiegazioni, se qualcuno è in difficoltà o se c'è un allarme. Prova `node prove/allegria.mjs` passata. I prossimi pacchi usano la regia per frasi e velocità al 103%. La coda di `strumenti/riprese-npc.py` ora comprende le voci individuali di tutti e sei i passanti. Si può usare il metodo a due processi già descritto oppure `genera 0 3`, `genera 1 3`, `genera 2 3` con FILI_VOCE=1. Non cambiare il copione tra gli avvii dei processi dello stesso lotto. Salite ha raggiunto il tempo massimo di ingresso in pista in Chromium software.
+
+Aggiornamento · Collegati i primi saluti tedeschi con i timbri dei sei interpreti, aggiunti campioni di risate e tifo in prove/ascolto.html. Corrette le attese del test voci per le battute cambiate, continuando a controllare le vecchie letture numeriche. Anche la prova comandi ha raggiunto il timeout in Chromium mentre il sintetizzatore occupava la CPU.
+
+Aggiornamento · 1.656 incisioni aggiunte (4.331 tagli in totale), indice e crediti verificati. La coda di riprese-npc per incontri, sfide, pista, comparse e trama è arrivata a zero. Il controllo generale passa le aperture e gli scambi in tedesco, poi trova due nuove correzioni («Ammortizza le gobbe!» e «Troppo veloce!») senza varianti. Servono inoltre gli stessi timbri di ogni passante durante le richieste dei lavoretti, al momento coperti dal timbro generico.
+
+## Arresto su richiesta · ramo codex/audio-npc
+
+Ultimo audio montato in 8954d2c. Verificati 4.331 tagli e i rispettivi crediti e file, 1.656 nuove incisioni. Il ramo non è stato unito né pubblicato. Le prove audio di Chromium sui sei brani e sui 16 effetti sono passate. I tentativi di avventura, salite, fiato e comandi in Chromium software hanno raggiunto il timeout anche separando gli scenari. Fiato conti è passato. Servono build finale, test di gioco su PC e ascolto sul Pixel. Nessun processo lasciato attivo.
+
+Claude può ripartire con i comandi genera 0, genera 1 e monta descritti sopra. Il generatore ora prepara altre 344 prese per due correzioni del maestro e 56 testi di missione per sei interpreti, ancora da montare. I WAV parziali della cartella esterna non sono su GitHub, il copione li rigenera. Poi eseguire `node prove/voci.mjs`, `node strumenti/censimento-voci.mjs | node prove/copione-neve.mjs`, `node prove/allegria.mjs`, `node prove/effetti-neve.mjs`, `node prove/misure-neve.mjs`, `npx vite build` e `node prove/voci-offline.mjs`. Campione di riferimento approvato e accelerato del 3% in prove/ascolto/toni-parlato.mp3. Gli ultimi pacchi non sono stati ascoltati frase per frase.

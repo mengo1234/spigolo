@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { Corpo, SCIATORE } from './urti-conti.js'
 import { avanza } from './appoggi.js'
 import { assesta, fermo, forgia, involucro, pezzi, vesti } from './gusci.js'
+import { pavimentoRotto } from './breccia.js'
 import { perLivello } from './qualita.js'
 
 export const MISURE = { svegli: 64, tutti: 170, cocci: 7 }
@@ -105,7 +106,7 @@ export class Sfuse {
   }
   /** Tutto quello su cui una cosa in (x, z) può appoggiarsi: neve, pedane, i triangoli veri degli edifici, i mobili caduti. */
   attorno(x, z, r) {
-    const A = this.amb ??= { altezza: this.terreno, neve: (a, b) => this.M.urti?.neve(a, b) ?? 0 }; A.piani = []; A.corpi = this.M.urti?.giu.size ? [...(this.grossi ?? []), ...[...this.M.urti.giu].map((g) => g.c)] : this.grossi ?? []
+    const A = this.amb ??= { altezza: this.terreno, rotto: pavimentoRotto, neve: (a, b) => this.M.urti?.neve(a, b) ?? 0 }; A.piani = []; A.corpi = this.M.urti?.giu.size ? [...(this.grossi ?? []), ...[...this.M.urti.giu].map((g) => g.c)] : this.grossi ?? []
     for (const g of this.gruppi()) { if (!g.pronto || !g.pedana) continue; const e = g.G.matrixWorld.elements; if (Math.abs(e[12] - x) < 16 && Math.abs(e[14] - z) < 16) A.piani.push(g.suolone ??= { inv: g.inv.elements, w: g.pedana.w, d: g.pedana.d, y: e[13] }) }
     A.zuppe = this.M.mobili?.zuppe(x, z, r) ?? []; return A
   }

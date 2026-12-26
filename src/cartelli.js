@@ -154,6 +154,9 @@ function* quadro(B, led) {
   B.con('#ffffff', 'oro').scatola([1.84, 1.62, 0.004], [0, 3.15, 0.122], null, 0.001, { davanti: led }); if (B.grado > 1) { zincato(B); for (const h of [2.6, 3.6]) B.scatola([0.7, 0.07, 0.06], [0, h, -0.1], null, 0.006); B.con('#17191b', 'gomma').curvo([[0.3, 2.3, -0.08], [0.25, 2.0, -0.12], [0.12, 1.75, -0.2], [0.11, 0.2, -0.26]], 0.012, 5) } B.cumulo(0, -0.16, 0.8, 0.18, 0.14, 3)
 }
 
+/** Cartina e tabellone per chi ha un muro dove appenderli (quadri-biglietteria.js): gli stessi della pista, disegnati una volta sola. */
+export const stampeStazione = (altezza, piste, impianti) => ({ mappa: disegnaCartina(altezza, piste, impianti), led: disegnaLed(impianti) })
+
 // ───────── Dove stanno
 /** I cartelli di tutte le piste. Restituisce i posti, per chi vuole andarli a vedere. */
 export function piantaCartelli({ scena, altezza, piste, vicina, libero, occupato, impianti, rifugi = [], cannoni = [] }) {

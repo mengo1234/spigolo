@@ -13,6 +13,7 @@ import { NEUTRO, vibra } from './carattere.js'
 import { controllo, presaRimasta } from './controllo.js'
 import { sulleGobbe } from './gobbe-fisica.js'
 import { GALLA, frenoNeve, neveSotto, tenutaNeve } from './neve.js'
+import { frenoSu, scarroccia, sullaLastra } from './lastra.js'
 
 const g = 9.81, RAD = Math.PI / 180
 const giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)) // angolo fra -π e π
@@ -25,7 +26,7 @@ export class DiscesaLibera extends Discesa {
   }
   get gradi() { return this.ripido }
 
-  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, derapata: 0, spazza: 0, rincorsa: 0, fresca: 0, affondo: 0, sprofonda: 0, tonfo: null, gelo: 0, corsa: undefined, via: null, moto: undefined, sotto: undefined, trav: 0, spinge: 0, piedeFuori: 0, fakie: false, gira: 0 }) }
+  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, derapata: 0, spazza: 0, rincorsa: 0, fresca: 0, affondo: 0, sprofonda: 0, tonfo: null, gelo: 0, lastra: 0, barcolla: 0, fuga: 0, frenaLento: 0, colpoFreno: 0, corsa: undefined, via: null, moto: undefined, sotto: undefined, trav: 0, spinge: 0, piedeFuori: 0, fakie: false, gira: 0 }) }
 
   passo(m, dt) {
     if (this.attrezzo === 'tavola') return passoTavola(this, m, dt) // src/tavola.js
@@ -75,11 +76,12 @@ export class DiscesaLibera extends Discesa {
     const forma = this.raccolto > 0 ? 1 - 0.45 * this.raccolto : 1 + 0.35 * limita((36 - piega) / 25, 0, 1)
     const neve = this.fresca
     const freno = this.aria ? 0.0045 * this.v * this.v * forma
-      : g * piano * 0.32 * this.sbando * (1 - 0.5 * this.gelo) + frenoNeve(this, piano, this.v) + 0.0068 * this.v * this.v * forma + Math.abs(this.giro) * (0.55 + neve * 0.5)
-    this.v = limita(this.v + ((this.aria ? 0 : g * giu * cosa - attrito(this, piano) * (1 - 0.45 * this.gelo)) - freno) * dt, frenando(this) ? 0 : Math.min(p.margine > 0 ? 4.4 : 2.8, this.v + 2.2 * dt), 27) // sui falsipiani della pista si pattina: non si striscia per un minuto. Frenando ci si ferma; se no sotto i 10 km/h ti spingi coi bastoni
+      : g * piano * 0.32 * this.sbando * frenoSu(this) + frenoNeve(this, piano, this.v) + 0.0068 * this.v * this.v * forma + Math.abs(this.giro) * (0.55 + neve * 0.5)
+    this.v = limita(this.v + ((this.aria ? 0 : g * giu * cosa - attrito(this, piano) * frenoSu(this)) - freno) * dt, frenando(this) ? 0 : Math.min(p.margine > 0 ? 4.4 : 2.8, this.v + 2.2 * dt), 27) // sui falsipiani della pista si pattina: non si striscia per un minuto. Frenando ci si ferma; se no sotto i 10 km/h ti spingi coi bastoni
     this.spingi(m, dt, (1 - 0.45 * neve) * C.spinta) // nella fresca la spinta rende meno
-    const x0 = this.x, z0 = this.z
-    this.x += Math.sin(this.rotta) * this.v * dt; this.z -= Math.cos(this.rotta) * this.v * dt
+    if (sullaLastra(this, piega, dt, { gx, gz, giu, piano })) return this.scivola(dt) // src/lastra.js
+    const x0 = this.x, z0 = this.z, via = scarroccia(this, dt)
+    this.x += Math.sin(this.rotta) * this.v * dt; this.z -= Math.cos(this.rotta) * this.v * dt; if (via) { this.x += via[0]; this.z += via[1] }
     // Ti giri di lato: gli sci si mettono di traverso a dove stai andando, tanto più quanto ti giri.
     if (!this.aria && Math.abs(this.derapata) > 0.05) { this.corsa = this.rotta; this.rotta += this.derapata * 1.52 }
     const u = M.urti ? M.urti.sciatore(this, x0, z0) : !this.aria && M.urto(this.x, this.z) // src/urti.js

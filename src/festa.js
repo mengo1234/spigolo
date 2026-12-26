@@ -11,6 +11,9 @@ import { vivo } from './vivo.js'
 import { parlata } from './parlata.js'
 import { corsaVassoi, GaraDiBallo } from './follie.js'
 import { Mobili } from './mobili.js'
+import { Brecce } from './breccia.js'
+import { Crolli } from './crolli.js'
+import { compilaPrima } from './ombre.js'
 
 /** Quali rifugi fanno festa. La prima è quella grande, accanto alla cabinovia di partenza. */
 const FESTE = [
@@ -198,7 +201,7 @@ export class Festa {
     })
     this.via = [vivo.su('sparo', () => (this.tace = 24)), vivo.su('paura', (e) => { if (e.perche !== 'rapina') this.tace = Math.max(this.tace, 12) })]
     // Piano ci si ferma al bordo; se si arriva forti si entra in mezzo alla festa e si porta via tutto (`sale`). Gli altri che sciano ci girano sempre attorno.
-    mondo.festa = this; mondo.mobili = new Mobili(mondo); this.dentro = null
+    mondo.festa = this; mondo.mobili = new Mobili(mondo); mondo.brecce = new Brecce(mondo, compilaPrima); mondo.crolli = new Crolli(mondo); this.dentro = null
     const urto = mondo.urto.bind(mondo), altezza = mondo.altezza.bind(mondo)
     mondo.altezza = (x, z) => { const q = this.dentro; if (q && Math.abs(x - q.x) < 14 && Math.abs(z - q.z) < 14) { const [u, v] = nelPosto(q, x, z); const o = this.salendo ? 1 : 0; if (Math.abs(u) < q.w / 2 + 0.55 * o && Math.abs(v) < q.d / 2 + 1.15 * o) return q.y } return altezza(x, z) }
     mondo.urto = (x, z) => {
@@ -247,7 +250,7 @@ export class Festa {
   passo(camera, sciatore) {
     const ora = performance.now(), dt = Math.min(0.1, (ora - this.prima) / 1000); this.prima = ora; this.dt = dt
     const b = battito(); if (this.tace > 0) this.tace -= dt; if (attese.length) this.arrivano()
-    if ((this.conta = (this.conta ?? 0) - dt) < 0) { this.conta = 1; for (const c of this.mondo.case) if (c.o && c.terra) this.mondo.mobili.aggiungi(c.o.children[0]); for (const q of this.posti) if (q.scena && q.casaPedana) this.mondo.mobili.aggiungi(q.casaPedana) } this.mondo.mobili.passo(dt, camera.position)
+    if ((this.conta = (this.conta ?? 0) - dt) < 0) { this.conta = 1; for (const c of this.mondo.case) if (c.o && c.terra) this.mondo.mobili.aggiungi(c.o.children[0]); for (const q of this.posti) if (q.scena && q.casaPedana) this.mondo.mobili.aggiungi(q.casaPedana) } this.mondo.mobili.passo(dt, camera.position); this.mondo.brecce.passo(dt, camera.position); this.mondo.crolli.passo(dt, camera.position)
     const sera = guardaSole(this.mondo.sole, dt, this.sera ?? null); for (const q of this.posti) if (q.scena?.aloni) q.scena.aloni.visible = sera > .01 // festa.sera = 0..1 la decide da fuori
     let forza = 0, taglio = 600, lato = 0
     for (const q of this.posti) {
@@ -299,7 +302,9 @@ export class Festa {
   }
 
   /** Un fumetto in un punto della festa (già disegnato, si accende e si sposta). I muri lo coprono. */
-  grida(S, chiave, x, y, z, secondi, quale = 0) { const f = S.bolle.get(chiave)?.[quale]; if (!f || (chiave === 'paura' && !parlata.urlo())) return; const chi = f.userData.chi ??= { ruolo: 'festa', fum: f }; chi.x = x; chi.z = z; if (!parlata.chiede(chi, FRASI[chiave][quale], secondi, chiave === 'paura' ? 3 : chiave === 'ciao' ? 2 : 1, PERCHE[chiave])) return; f.position.set(x, y, z); f.visible = true; f.userData.fino = secondi }
+  grida(S, chiave, x, y, z, secondi, quale = 0) { const f = S.bolle.get(chiave)?.[quale]; if (!f || (chiave === 'paura' && !parlata.urlo())) return; const chi = f.userData.chi ??= { ruolo: 'festa', fum: f }; chi.x = x; chi.z = z; if (!parlata.chiede(chi, FRASI[chiave][quale], secondi, chiave === 'paura' ? 3 : chiave === 'ciao' ? 2 : 1, PERCHE[chiave])) return; f.position.set(x, y, z); f.visible = true; f.userData.fino = secondi
+    vivo.manda('fumetto', { n: chi, testo: FRASI[chiave][quale] })
+  }
   parole(S, B, b, dist) {
     const g = S.gruppo; if (!g.pronto || g.spaventati) return; const sopra = (p) => p.corpo.y + (p.corpo.siede ? 1.55 : 2.05) * p.corpo.k, trova = (f) => g.gente.filter((p) => f(p) && p.rif.stato === 'festa'), dice = (p, k, s, n = 0) => p && this.grida(S, k, p.corpo.x, sopra(p), p.corpo.z, s, n)
     if (B % 24 === 0) { const l = trova((p) => p.d.fa === 'brinda'); dice(l[(B / 24) % (l.length || 1) | 0], 'prost', 1.4) }

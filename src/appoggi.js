@@ -160,7 +160,7 @@ export function avanza(c, dt, A) {
   const soffice = limita(A.neve?.(p[0], p[2]) ?? 0, 0, 1), [M0, M1, M2] = [...mezzi].sort((a, b) => b - a), peso = c.massa * 9.81 / (4 * M0 * M1), posato = Math.min(0.75 * (M1 + M2), limita(peso / 45000, 0.004, 0.03) * (1 - soffice) + limita(peso / 4200, 0.03, 0.26) * soffice)
   c.scavo = c.scavo === undefined ? 0 : c.scavo + (posato - c.scavo) * Math.min(1, dt * (0.6 + 0.5 * Math.hypot(v[0], v[2]))); c.botta = 0; c.suDuro = false
   const Q = c.prima ??= new Float32Array(np * 3).fill(NaN), U = c.faccia ??= Array.from({ length: np }, () => []), R = c.raggio + 0.1
-  const piani = A.piani.filter((q) => { const l = q.inv, x = l[0] * p[0] + l[8] * p[2] + l[12] + l[4] * p[1], z = l[2] * p[0] + l[10] * p[2] + l[14] + l[6] * p[1]; return Math.abs(x) < q.w / 2 + R && Math.abs(z) < q.d / 2 + R && Math.abs(p[1] - q.y) < R + 2 })
+  const piani = A.piani.filter((q) => { const l = q.inv, x = l[0] * p[0] + l[8] * p[2] + l[12] + l[4] * p[1], z = l[2] * p[0] + l[10] * p[2] + l[14] + l[6] * p[1]; return Math.abs(x) < q.w / 2 + R && Math.abs(z) < q.d / 2 + R && Math.abs(p[1] - q.y) < R + 2 && !A.rotto?.(p[0], q.y, p[2]) })
   const altri = A.corpi.filter((q) => q !== c && q.pezzi && Math.hypot(q.p[0] - p[0], q.p[1] - p[1], q.p[2] - p[2]) < q.raggio + R + 0.3)
   // i bordi fermi che possono entrare in me: si cercano una volta per passo
   const bordi = [], coppie = [], gioco = 0.05 + svelto * dt; if (c.pezzi) for (const z of A.zuppe) { const visti = new Set(); for (let i = Math.floor((p[0] - R) / LATO); i <= Math.floor((p[0] + R) / LATO); i++) for (let j = Math.floor((p[2] - R) / LATO); j <= Math.floor((p[2] + R) / LATO); j++) for (const k of z.spigoli.get(i * 100003 + j) ?? []) {

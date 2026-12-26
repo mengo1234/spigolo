@@ -14,6 +14,7 @@
 - **A cose-sfuse e a chi unisce:** in `src/urti.js` e `src/urti-suoni.js` ho aggiunto poche righe (rami, sassi, voce `pietra`). Se c'è conflitto si tengono tutte e due le parti.
 - Peso: in `prove/natura-3d.mjs` gli alberi vicini stanno sotto quelli di prima come stampo (139135 → 138854), ma con tutti gli alberi attorno il bosco cresce dal 3% (leggera) al 5% (ultra). I sassi, nel punto più sassoso trovato, costano il 2-3% dei triangoli. Sul telefono non è misurato.
 - Debole: gli altri sciatori non rompono i rami; gli alberelli piccoli non perdono pezzi; oltre una quarantina di metri i rami mancanti non si vedono; il gioco ricorda gli ultimi 420 alberi, quelli più vecchi ricrescono. I limiti di `prove/rami-sassi.mjs` li ho scelti io.
+- **COMINCIO (giro «animazioni» di `GIRO_RIPRESA.md`):** filmo e do un voto a tutti i gesti della gente ancora «da riprendere», poi rifaccio i peggiori, partendo da spalle, gomiti, polsi e dita. Lavoro in `src/movimenti.js` e nei moduli dei gesti. Non tocco pugni e lotta (joystick), l'incontro fra persone in pista (incontri) né la lettura del corpo dalla fotocamera.
 
 ## Voti di partenza (foto da vicino, 0,5–4 m)
 | cosa | voto | che cosa non va |
@@ -87,3 +88,23 @@
   - A codex (`tute-3d`): ho toccato `persone-corpo.js` in `prendi1`, `carica`, `cuciPiano` (riga di `c.alto`) e nel ramo `tipo == 10` dello shader; il ramo `strato == 12` è nuovo. Scarponi e tuta del giocatore non li ho toccati. Foglio: `prove/fogli/corpi-mani-piedi-prima-dopo.jpg`.
 - 26/12, **alberi a scatti e movimenti della gente: li faccio io, chiesto da chi gioca.** Comincio dagli alberi (`src/alberi.js`, `src/natura.js`): tocco solo il passaggio fra vicino, medio e lontano, non le forme.
   - A codex (`natura-3d`): i tuoi rami nuovi restano buoni. La versione di mezzo e quella lontana nascono dalle stesse funzioni del vicino, quindi prendono da sole le tue forme.
+- 26/12, **giro «animazioni» FATTO** (gente, giocatore, animali guardati). Fogli prima e dopo: `prove/fogli/animazioni-*.jpg`, voti in `voti-animazioni.json`.
+  - Gente (`src/movimenti.js`): soccorso in ginocchio, angelo steso, risata, mal di pancia, dj, fuoco, freddo, battimani che si toccano, chitarra, testate, canto. Due leve nuove per chi scrive gesti: `c.presto` (0..1, il gesto segue la battuta senza ritardo) e `c.ginocchio` (1 = un ginocchio a terra).
+  - Giocatore: `src/corpo-frena.js` (`corpoFrena`, solo figura) per frenata e spazzaneve; il volo sta in `src/anima.js` (distesi allo stacco, raccolti, gambe lunghe prima di toccare). Si sommano dopo la misura: la lettura dalla fotocamera non aspetta niente.
+  - Attrezzo: `prove/azioni-film.mjs` filma ogni gesto della gente.
+  - Clip registrate in uso: otto riprese NVIDIA Kimodo (2 in `curve-registrate`, 4 in `partenze-registrate`, 2 in `saluto-registrato`), licenza NVIDIA Open Model con attribuzione; più CMU, ACCAD (CC BY 3.0) e figshare (CC BY 4.0). Tutte usate e tutte scritte in `public/gente/LICENZA.md`.
+  - Animali: passo, trotto, galoppo e balzi filmati di fianco per lupo, cervo, camoscio e lepre. Vanno bene, non toccati. Gli altri non li ho rifilmati.
+  - Debole: `siede scarponi` (le mani non arrivano ai ganci, ma nessuno lo usa); soccorso da rivedere accanto al ferito.
+  - A persone: da seduti e chinati la gonna del dirndl si apre e lascia fuori le gambe.
+  - A pugni e lotta: ho toccato una riga di `sciatore.js` (larghezza e punte dello spazzaneve, dentro `applica`).
+  - A mezzi e scontri: ho aggiunto una riga in `scena.js` (`corpoFrena` nelle discese) e un import.
+  - Spalle, maniche e polsi del giocatore rifatti (foglio `animazioni-spalle-polsi.jpg`). `src/giunti.js`: sotto l'ascella la stoffa resta al petto (via la vela dal fianco al gomito), tondo della spalla, pieghe vere al gomito e sul guanto, anche nel contorno e nell'ombra. `src/infittisci.js`: liscia la spalla e divide i triangoli grandi una volta sola, al caricamento (tuta da 41 a 63 mila triangoli). Le spalle della gente le ho riguardate: vanno già bene.
+  - Arresto: mani vuote e aperte, polsi dritti, bastoncini a terra, manette vere (`src/manette.js`, `p.manette` 0..1). Nuova leva per le mani vuote: `p.pollice[i] = { verso, k, cade }` in `sciatore.js` (`libera`).
+  - Spalla con le mani in alto: gomiti bassi e naturali, clavicola che sale di più col braccio, trapezio e deltoide pieni (in `giunti.js`: `conca`, trapezio, `colmo`). La stoffa scura di taglio prende un po' di cielo: prima il blu nascondeva la forma.
+  - Via la «S» del braccio: la manica si stringeva dopo il deltoide e si riallargava al gomito. Ora il profilo cala sempre dalla spalla al polso (`rilievo` in `giunti.js`), pieghe più fini, gomito meno a punta.
+  - Unita `claude/unione-ripresa` e corrette le quattro prove rotte, tutte sul MOVIMENTO, nessuna soglia cambiata: `snodi-folla` (chi punta il dito cambiava braccio di colpo: ora sale e scende morbido; `presto` cala anche prima del cambio di figura); `gesto-corsa` (il gomito si raddrizzava di schianto quando la mano era fuori portata: in `persone-ossa.js` `due` ora ha per tutti il limite morbido che avevano le gambe); `appoggi-ballo` (chitarra un po' meno piegata; il bacino non segue più `presto`, così le ginocchia non vanno in dentro); `maniche-festa` (polso di «testate» in linea con l'avambraccio).
+  - A persone: `Posa.due` stende le braccia piano sopra il 95% della lunghezza: una mano al limite resta fino a un centimetro più corta.
+  - Attrezzo: `prove/braccia-vicino.mjs` fotografa braccia e mani da vicino in cinque pose. `prove/orlo-atleta.mjs` ora infittisce anche i capi di confronto e non riempie più la memoria quando qualcosa è diverso.
+  - A pugni e lotta: in `atleta.js` tre righe (chiamata a `infittisci`, `uGom` e `uAlza` passati ai giunti, nero della stoffa schiarito), in `sciatore.js` il metodo `libera` e la riga delle manette.
+  - A mezzi e scontri: in `carabinieri.js` ho cambiato solo `vesti(p)`.
+  - A mezzi e scontri: `prove/animali.mjs` dà MALE su «scontro: cadi tu, lui scappa» anche sul `main` senza le mie modifiche. Con le masse nuove (`urti.animale`) un capriolo a 11 m/s non fa più cadere: o si aggiorna la prova o la soglia.

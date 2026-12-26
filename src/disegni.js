@@ -53,6 +53,7 @@ export function muratura() {
         if(strato>7.5&&strato<8.5){ float f=uv.x*3.1-tempo*5.2+uv.y; vento=min(1.,uv.x*1.3); ondaM=vento*(.13*sin(f)+.05*sin(f*2.3+1.7)); objectNormal=normalize(objectNormal+vec3(cos(f)*.42*vento,0.,0.)*sign(objectNormal.z+.001)); }`),
       '#include <begin_vertex>', '#include <begin_vertex>\nif(vento>0.){ transformed.z+=ondaM; transformed.y-=.05*vento*(1.+sin(tempo*2.1+uv.y)); }')
     let f = sost(s.fragmentShader, '#include <common>', `#include <common>
+      #define DI_LEGNO (st==0||st==1||st==5||st==10||st==11||st==13)
       uniform sampler2DArray tavole, rilievi; varying vec2 vUvM; varying float vStr; uniform float tempo;
       uniform int fogliPronti; const vec3 MEDIE[8]=vec3[8](${MEDIE.map((m) => `vec3(${m.map((v) => v.toFixed(3))})`)});
       const int FO[16]=int[16](0,1,2,3,4,-1,-1,-1,-1,-1,5,6,7,-1,-1,-1); // quale foglio per ogni strato

@@ -18,6 +18,7 @@ export const PERCHE = {
   gobbe: 'Ammortizza le gobbe!',
   veloce: 'Troppo veloce!',
   atterraggio: 'Atterra morbido!',
+  ghiaccio: 'Ghiaccio: frena prima!',
   valanga: 'Travolto dalla valanga!',
   colpo: 'Colpito!',
   botto: 'Saltato in aria!',
@@ -293,6 +294,7 @@ const PESI = {
   trick: (v, m, r, f) => ({ ...FORTI(v, m, r, f), volo: 2, schienata: 2 * (1 - m) * va(f, 0.25, 0.5), capriola: 1.2, trottola: 1.2 * va(0.8 - f, 0, 0.3), rotola: 1, tuffo: 0.8 * va(0.6 - f, 0, 0.2), faccia: 2 * m }),
   urto: (v) => ({ botta: 3, rimbalzo: 2, schiaffo: v > 9 ? 1.4 : 0.4, seduta: v < 9 ? 1 : 0 }),
   scontro: (v, m, r, f) => ({ spalla: 2 * va(f, 0.2, 0.4), stella: 1.6 * va(f, 0.6, 0.9), schiaffo: 2, rotola: 1.2, trottola: 1.2, seduta: 1, fianco: 1, inciampo: v < 6 ? 2 : 0 }),
+  ghiaccio: (v, m, r, f) => ({ scivola: 3, trottola: 2.4 * va(v, 7, 11), schienata: 2 * va(v, 6, 10), seduta: 1.4 * va(12 - v, 0, 5), anca: PIANO(f, v), fianco: 1.4 }), // le gambe se ne vanno di sotto e si scivola via
   valanga: () => ({ rotola: 1.5, volo: 1.5 }),
   colpo: () => ({ botta: 2, fianco: 1, seduta: 1, rimbalzo: 1.5 }),
   botto: () => ({ volo: 2, trottola: 1, capriola: 1 }),

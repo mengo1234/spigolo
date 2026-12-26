@@ -57,6 +57,9 @@ export function materiaZolle({ sforma = 0 } = {}) { // sforma: quanto ogni zolla
         // i grani veri, di sei millimetri e di due, uguali su una briciola e su un blocco: è da questi che si capisce che è neve e non gesso
         float pf=length(fwidth(vFine)), l3=1.-smoothstep(.35,1.1,pf), l4=1.-smoothstep(.12,.4,pf); vec4 g3=l3>0.?nG(vFine):vec4(0.,0.,0.,.5), g4=l4>0.?nG(vFine*2.9+7.):vec4(0.,0.,0.,.5); float fossa=1.-smoothstep(.12,.55,g3.w);
         normal=normalize(normal-vGiro*(g1.xyz*.3*l1+g2.xyz*.2*l2+g3.xyz*.42*l3+g4.xyz*.26*l4)); diffuseColor.rgb*=1.-.13*l1*(1.-smoothstep(.1,.6,g1.w))-.08*l2*(1.-g2.w)-l3*fossa*vec3(.24,.19,.12)-l4*(1.-g4.w)*.1;
+        #ifdef FLAT_SHADED
+          vec3 vNormal=nonPerturbedNormal;
+        #endif
         float bordo=dot(normalize(vNormal),normalize(vViewPosition)); if(bordo<.1*g2.w*l2+.3*l3*max(0.,g3.w-.35)+.16*l4*g4.w) discard; // il contorno è sbriciolato
         #if NUM_DIR_LIGHTS > 0
           vec3 sole=directionalLights[0].direction; normal=normalize(normal+sole*.5); // la neve non ha un lato nero: il sole ci entra e gira intorno

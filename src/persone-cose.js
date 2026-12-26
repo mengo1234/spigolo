@@ -128,6 +128,8 @@ export const ADDOSSO = {
 }
 const M = new THREE.Matrix4(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
 const calici = caliciVicini(liquido, opaco)
+/** Un bicchiere fuori dalle vasche, per i personaggi della storia (cose-attori.js): [[geometria, materiale]…]. */
+export const calicePerMano = (tipo) => calici[tipo]()
 const vicine = { coperta: copertaVicina, ...BRACI, ...calici, ...POSATE, ...ACCESSORI, telefono, palla: pallaVicina }
 let smalto
 async function rastrelliera(tipo) {

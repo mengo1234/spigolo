@@ -64,7 +64,7 @@ export class FilaImbottita {
     const m = base.instanceMatrix.array
     let indice = -1, min = (limite + 3) ** 2
     for (let i = 0; i < base.count; i++) {
-      if (fig.mosse.getX(i) > .999 || fig.mosse.getZ(i) < .001) continue
+      if (fig.mosse.getX(i) > .999 || fig.mosse.getZ(i) % 64 < .001) continue
       const n = i * 16
       for (let k = 0; k < fig.centri.length; k++) {
         const a = fig.scarti[k >> 1].array, h = i * 4 + 2 * (k & 1)
