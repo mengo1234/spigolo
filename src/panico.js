@@ -9,7 +9,7 @@ import { limita } from './corpo.js'
 import { officina as O } from './folla.js'
 import { daSpinta } from './scontro-conti.js'
 import { Cedimento } from './cedimento.js'
-import { puoMozzare } from './mozzato.js'
+import { puoMozzare, puoSquarciare } from './mozzato.js'
 import { puntiDi } from './corpo-vero.js'
 
 const caso = (a, b) => a + Math.random() * (b - a), uno = (l) => l[Math.random() * l.length | 0], liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
@@ -123,6 +123,7 @@ export class Panico {
     Object.assign(a, { terra: true, come, male, x: n.x, z: n.z, vx: Math.sin(n.yaw) * v0 * 0.92 + e.vx, vz: Math.cos(n.yaw) * v0 * 0.92 + e.vz, vy: e.vy ?? 0, h: 0, yaw0: n.yaw, urto: U, ribalta: U?.ribalta ?? 0, lieve: !!U, giro: U ? U.giro + (Math.random() - 0.5) * v0 * 0.25 : (Math.random() < 0.5 ? -1 : 1) * (0.5 + v0 * 0.22 + (e.come === 'botto' ? 3 : 0)) * caso(0.6, 1.2), mira: come === 'fianco' ? 0 : verso(n.yaw + (come === 'indietro' ? Math.PI : 0), Math.atan2(e.vx, e.vz) + dirU), lato: come === 'fianco' ? (gamba ? (Math.random() < 0.5 ? 1 : -1) : ang > 0 ? 1 : -1) : 1, rotoli: U ? U.rotoli : v0 + l > 8.5 ? 1 + (v0 > 12) : 0, sangue: e.come === 'sparo' || (e.come === 'botto' && e.k > 0.45) })
     if (F) { a.fer = F.f; a.parte = parte }
     a.monco = this.mozza(n, F, e, v0, parte); if (a.monco) { a.male = 2; a.lieve = false; a.parte = a.monco.osso }
+    if (this.squarcia(n, F, e, a.monco)) { a.male = 2; a.lieve = false; a.aperto = true }
     this.cede(n, a, e, v0); n.corpo.scale.x = 1; this.colpiti++
     if (male) { setTimeout(() => n.azione === a && dice(n, uno((e.come === 'sparo' && MALE[parte]) || (e.come === 'scontro' && DOLE[U?.parte]) || MALE[e.come] || MALE.scontro), 2.6, 1.3, 3, 'ferito: ' + (e.come ?? 'caduta')), 700); this.suoni.urlo(this.dist(n), this.pan(n)) } else if (e.come === 'palla' && !e.muto) dice(n, uno(['Ehi. Ma sei serio?', 'Mi è finita nel collo.', 'Un’altra e vengo lì.', 'Non fa ridere.']), 2.6, 1.6, 3, 'una palla di neve addosso')
     return true
@@ -133,12 +134,17 @@ export class Panico {
     const o = n.corpoVero ?? n.ossuto, Z = this.az.mozzati; if (!F || !o?.X || o.mix < 0.5 || protetto(n) || !this.sangue.acceso || !puoMozzare(e, parte)) return null; const [k, t] = Z.quale(e, parte, F.f), maglia = o.maglie[0]?.visible ? o.maglie[0] : o.maglie[1]
     const via = (k, t) => Z.stacca(n, { maglia, riga: o.riga, k, t, vx: e.vx, vy: e.vy ?? 0, vz: e.vz, corre: [Math.sin(n.yaw) * v0, Math.cos(n.yaw) * v0], visto: () => o.g.visible && o.g.parent && o.mix > 0.5 }), M = via(k, t); if (M && e.come === 'botto' && k > 1 && Math.random() < 0.3) via(5 - k, caso(0.08, 0.22)); return M
   }
+  /** Il busto che si apre (mozzato.js): a bruciapelo, o con una granata addosso. */
+  squarcia(n, F, e, monco) {
+    const o = n.corpoVero ?? n.ossuto; if (!F || !o?.X || o.mix < 0.5 || protetto(n) || !this.sangue.acceso || !puoSquarciare(e, F.parte) || (e.come === 'botto' && Math.random() < (monco ? 0.6 : 0.3))) return null; const maglia = o.maglie[0]?.visible ? o.maglie[0] : o.maglie[1]; let i = F.f?.i ?? 0; if (F.parte !== 'busto') { const q = o.carne.vicino({ x: n.x - e.vx * 0.05, y: n.y + 1.15, z: n.z - e.vz * 0.05 }); if (!q) return null; i = q.i } else if (F.f.g !== maglia.geometry) { const q = o.carne.vicino(this.sangue.dove(F.f, new THREE.Vector3())); if (q) i = q.i }
+    return this.az.mozzati.squarcia(n, { maglia, riga: o.riga, i, vx: e.vx, vy: e.vy ?? 0, vz: e.vz, visto: () => o.g.visible && o.g.parent && o.mix > 0.5 })
+  }
   /** Il corpo passa alla fisica (cedimento.js): parte da com'è messo in questo istante, e il colpo spinge dov'è arrivato. */
   cede(n, a, e, v0) {
     const o = n.corpoVero ?? n.ossuto, U = a.urto, vero = o?.X && (!n.tavola || o.X.length > 80); let X = vero ? o.X : null
     if (!X) { const M = n.tavola ? (this.mosseT ??= puntiDi(mosseSpaventoTavola())) : (this.mosseS ??= puntiDi(mosseSpavento())), w = a.w; X = new Float32Array(83); let s = 1; for (let i = 1; i < w.length; i++) s -= w[i]; for (let i = 0; i < w.length; i++) { const q = i ? w[i] : s, m = M[i]; if (m && Math.abs(q) > 0.003) for (let j = 0; j < m.length; j++) X[j] += m[j] * q } if (n.tavola) { X[76] = 0; X[77] = 0; X[78] = 0; X[80] = X[82] = Math.SQRT1_2 } }
     const y = this.M.altezza(n.x, n.z), alto = U ? { gambe: 0.35, bacino: 0.95, busto: 1.25, testa: 1.6, terra: 0.3 }[U.zona] ?? 1.1 : e.dir ? e.y - y : e.come === 'botto' ? 0.7 : 1.15, l = Math.hypot(e.vx, e.vz) || 1, su = (q) => (e.dir ? q : 0), c = Math.cos(n.yaw), s = Math.sin(n.yaw)
-    const px = e.dir ? e.x : n.x - e.vx / l * 0.12, pz = e.dir ? e.z : n.z - e.vz / l * 0.12, fianco = U ? Math.sign(U.lui) || 1 : (px - n.x) * c - (pz - n.z) * s > 0 ? 1 : -1, parte = U ? { testa: 'testa', gamba: 'gamba', polso: 'braccio', spalla: 'braccio' }[U.parte] ?? 'busto' : a.parte ?? e.parte ?? 'busto', testa = e.come === 'sparo' && parte === 'testa', dentro = testa ? 0 : a.male === 2 && !U ? 0.35 + Math.random() * 0.65 : 1
+    const px = e.dir ? e.x : n.x - e.vx / l * 0.12, pz = e.dir ? e.z : n.z - e.vz / l * 0.12, fianco = U ? Math.sign(U.lui) || 1 : (px - n.x) * c - (pz - n.z) * s > 0 ? 1 : -1, parte = U ? { testa: 'testa', gamba: 'gamba', polso: 'braccio', spalla: 'braccio' }[U.parte] ?? 'busto' : a.parte ?? e.parte ?? 'busto', testa = e.come === 'sparo' && parte === 'testa', dentro = testa ? 0 : a.aperto ? Math.random() * 0.4 : a.male === 2 && !U ? 0.35 + Math.random() * 0.65 : 1
     a.cede = new Cedimento(X, n.corpo, (x, z) => this.M.altezza(x, z), { vx: Math.sin(n.yaw) * v0 * 0.92, vz: Math.cos(n.yaw) * v0 * 0.92, colpo: { x: px, y: y + limita(alto, 0.2, 1.75), z: pz, vx: e.vx, vy: e.vy ?? 0, vz: e.vz, raggio: e.come === 'botto' ? 1.1 : U ? 0.55 : 0.34 }, cosciente: dentro, male: a.male, parte, lato: fianco, tavola: !!n.tavola, bastoni: !a.senza, taglia: 1, striscia: a.male === 2 && !testa && !U && Math.random() < 0.55 })
     if (a.monco) { const c = a.cede, { osso, i } = a.monco; c.monco = a.monco; c.parte = osso; c.lato = i ? -1 : 1; if (osso === 'braccio') c.aste[i] = false; else { c.zoppa = i; c.sgancia[i] = 0.02 } }
     a.cede.via = (i) => { const p = a.perso ??= {}; if (i === 0 && p.sci) return; (p.via ??= [false, false])[i] = true; this.M.urti?.sciVia?.(n, i, a.cede) }; void su
@@ -258,7 +264,7 @@ export class Panico {
     // in piedi: zoppicando se è ferito, se no scappa. Riparte dalla pista più vicina a dov'è finito.
     const G = this.gente, male = a.male, senza = a.senza, sangue = a.sangue, fer = a.fer, cede = a.cede; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0); let meglio = 1e9, s0 = n.s; for (let s = Math.max(0, n.s - 30); s < Math.min(n.q.lunga - 8, n.s + 90); s += 2) { const [x, z] = n.q.p(s), l = Math.hypot(x - a.x, z - a.z); if (l < meglio) { meglio = l; s0 = s } } n.s = s0; n.yaw = a.yaw; n.stato = 'scia'; n.corpo.rotation.set(0, 0, 0)
     if (a.urto && !male && this.livello < 0.12) { a.v = 0; a.pianta = true; if (dist < 20) this.sgrida(n, a); else this.calmato(n, a); return 6 }
-    const b = this.comincia(n, male ? 'zoppica' : 'fugge', { senza: senza || !!cede, sangue, fer, cede, monco: a.monco, urto: a.urto, male, lieve: a.lieve, muto: !!a.urto, smette: caso(9, 16), v: 0, stile: senza ? 1 : 0 }); if (b) { b.linea = undefined; b.pianta = true } return 6
+    const b = this.comincia(n, male ? 'zoppica' : 'fugge', { senza: senza || !!cede, sangue, fer, cede, monco: a.monco, aperto: a.aperto, urto: a.urto, male, lieve: a.lieve, muto: !!a.urto, smette: caso(9, 16), v: 0, stile: senza ? 1 : 0 }); if (b) { b.linea = undefined; b.pianta = true } return 6
   }
   /** Gocce dalla ferita, tante al secondo. */
   sgocciola(n, a, dt, quante, p) { if (a.fer && Math.random() < dt * quante) this.sangue.gocciola(p ?? this.sangue.dove(a.fer, this.p ??= new THREE.Vector3()), 0, 0) }

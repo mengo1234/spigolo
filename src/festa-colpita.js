@@ -5,7 +5,7 @@ import { limita } from './corpo.js'
 import { Carne } from './ferite-ossa.js'
 import { IMPRONTA } from './animali-tracce.js'
 
-import { puoMozzare } from './mozzato.js'
+import { puoMozzare, puoSquarciare } from './mozzato.js'
 
 const V = new THREE.Vector3(), I = new THREE.Matrix4()
 export class FestaColpita {
@@ -20,7 +20,7 @@ export class FestaColpita {
     const p = this.trova(rif); if (!p || !this.sangue.acceso || !(e.come === 'sparo' || (e.come === 'botto' && e.k > 0.45))) return null
     if (p.carne?.riga !== p.riga || !p.carne.viva) p.carne = new Carne(p.riga, () => p.maglie[1] ?? p.gruppo.maglia[2] ?? p.maglie[0])
     const l = Math.hypot(e.vx, e.vz) || 1, d = e.dir ? V.clone().set(e.dir.x, e.dir.y, e.dir.z) : new THREE.Vector3(e.vx / l, 0.05, e.vz / l), o = new THREE.Vector3(), da = (dx, y) => o.set(e.dir ? e.x : rif.x, e.dir ? e.y : rif.y + y * rif.alto / 1.76, e.dir ? e.z : rif.z).addScaledVector(d, -1.2).add(new THREE.Vector3(-d.z * dx, e.dir ? y : 0, d.x * dx))
-    const F = this.segna(this.sangue, p.carne, da, d, e); if (F) { const q = this.lista.find((x) => x.p === p) ?? {}; Object.assign(q, { p, f: F.f, parte: F.parte, t: 0, pozza: 0, sx: undefined, lunga: 0, poco: undefined }); if (!this.lista.includes(q)) this.lista.push(q); q.monco = null; if (!rif.bambino && puoMozzare(e, F.parte)) { const Z = this.mozzati, [k, t] = Z.quale(e, F.parte, F.f), m = p.carne.maglia(); q.monco = Z.stacca(rif, { maglia: m, riga: p.riga, k, t, vx: e.vx, vy: e.vy ?? 0, vz: e.vz, visto: () => m.visible }) } } return F
+    const F = this.segna(this.sangue, p.carne, da, d, e); if (F) { const q = this.lista.find((x) => x.p === p) ?? {}; Object.assign(q, { p, f: F.f, parte: F.parte, t: 0, pozza: 0, sx: undefined, lunga: 0, poco: undefined }); if (!this.lista.includes(q)) this.lista.push(q); q.monco = null; if (!rif.bambino && puoMozzare(e, F.parte)) { const Z = this.mozzati, [k, t] = Z.quale(e, F.parte, F.f), m = p.carne.maglia(); q.monco = Z.stacca(rif, { maglia: m, riga: p.riga, k, t, vx: e.vx, vy: e.vy ?? 0, vz: e.vz, visto: () => m.visible }) } if (!rif.bambino && puoSquarciare(e, F.parte) && F.parte === 'busto') { const m = p.carne.maglia(); if (F.f.g === m.geometry && this.mozzati.squarcia(rif, { maglia: m, riga: p.riga, i: F.f.i, vx: e.vx, vy: e.vy ?? 0, vz: e.vz, visto: () => m.visible })) q.monco ??= { osso: 'busto' } } } return F
   }
   /** Una botta forte (uno scontro con gli sci): il naso o dove ha battuto, poche gocce. */
   graffia(p, U) {

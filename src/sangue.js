@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { doveOra, tocca } from './ferite.js'
 import { INDICE } from './persone-corpo.js'
 import { senzaPiede } from './luce.js'
+import { carnale, forma } from './carne.js'
 
 const QUANTE = 200, GOCCE = 170, a = (l) => l[Math.random() * l.length | 0], fra = (x, y) => x + Math.random() * (y - x)
 export const DISEGNI = { pozza: 0, spruzzo: 1, strisciata: 2, gocce: 3, nebbia: 4, mano: 5, fila: 6 }
@@ -64,12 +65,13 @@ export class Sangue {
   }
   /** Uno zampillo: quante gocce dense dal punto p, nel verso d, tutte nello stesso filo. */
   getto(p, d, forza = 1, quante = 2) { if (!this.acceso) return; for (let k = 0; k < quante && this.volo.length < GOCCE; k++) { const v = forza * fra(1.1, 2.6); this.volo.push({ x: p.x, y: p.y, z: p.z, vx: d.x * v + fra(-0.16, 0.16), vy: d.y * v + fra(0, 0.5), vz: d.z * v + fra(-0.16, 0.16), r: fra(0.8, 1.9), segna: Math.random() < 0.6, piccola: Math.random() < 0.5 }) } }
+  preparaPezzi() { if (this.pezzi) return; this.pezzi = new THREE.InstancedMesh(forma('lembo'), carnale(), 40); this.pezzi.count = 0; this.pezzi.frustumCulled = false; this.pezzi.castShadow = this.pezzi.receiveShadow = true; this.scena.add(this.pezzi); this.kp = 0 }
   /** Brandelli: pezzetti scuri che volano, cadono e restano lì, a numero chiuso. */
   brandelli(p, vx, vy, vz, quanti = 8) {
-    if (!this.acceso) return; if (!this.pezzi) { const g = new THREE.IcosahedronGeometry(0.013, 1), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const k = 0.7 + 0.6 * Math.abs(Math.sin(q.getX(i) * 900 + q.getY(i) * 1300 + q.getZ(i) * 700)); q.setXYZ(i, q.getX(i) * k * 1.5, q.getY(i) * k * 0.7, q.getZ(i) * k) } g.computeVertexNormals(); this.pezzi = new THREE.InstancedMesh(g, senzaPiede(new THREE.MeshStandardMaterial({ color: 0x5a0709, roughness: 0.25 }), 0.35), 40); this.pezzi.count = 0; this.pezzi.frustumCulled = false; this.pezzi.castShadow = true; this.scena.add(this.pezzi); this.kp = 0 }
+    if (!this.acceso) return; this.preparaPezzi()
     for (let k = 0; k < quanti; k++) this.volo.push({ x: p.x, y: p.y, z: p.z, vx: vx * fra(0.2, 0.9) + fra(-1.3, 1.3), vy: Math.max(0, vy) + fra(0.4, 3), vz: vz * fra(0.2, 0.9) + fra(-1.3, 1.3), r: fra(0.5, 1.5), lembo: this.kp++ % 40, gira: fra(-14, 14), a: fra(0, 6) }); this.pezzi.count = Math.min(40, this.kp)
   }
-  posato(q) { const o = this.o; o.position.set(q.x, this.quota(q.x, q.z) + 0.004, q.z); o.rotation.set(0, q.a, 0); o.scale.setScalar(q.r); o.updateMatrix(); this.pezzi.setMatrixAt(q.lembo, o.matrix); this.pezzi.instanceMatrix.needsUpdate = true }
+  posato(q) { const o = this.o; o.position.set(q.x, this.quota(q.x, q.z) + 0.004, q.z); o.rotation.set(0, q.a, 0); o.scale.setScalar(q.r * 0.024); o.updateMatrix(); this.pezzi.setMatrixAt(q.lembo, o.matrix); this.pezzi.instanceMatrix.needsUpdate = true }
   /** Una goccia che cade da una ferita. */
   gocciola(p, vx = 0, vz = 0) { if (this.acceso && this.volo.length < GOCCE) this.volo.push({ x: p.x, y: p.y, z: p.z, vx: vx + fra(-0.15, 0.15), vy: 0, vz: vz + fra(-0.15, 0.15), r: fra(0.6, 1.3), segna: true, piccola: true }) }
   /** Chi scivola lascia la striscia: si chiama a ogni quadro con il punto della ferita. All'inizio piena, poi sbava a tratti, in fondo gocce. */
@@ -100,7 +102,7 @@ export class Sangue {
   passo(dt) {
     this.t += dt; this.U.uT.value = this.t; if (this.sole && this.m.visible) this.U.uSole.value.subVectors(this.sole.position, this.sole.target.position).normalize()
     for (const F of this.vive) { let vivo = false; F.posti.forEach((v, i) => { if (!v.w) return; const eta = this.t - F.nati[i].t, T = F.tempi[i]; T.x = 1 - Math.exp(-(eta + 0.12) / 2.6); T.z = F.nati[i].cola * (1 - Math.exp(-Math.max(0, eta - 0.4) / 5)); if (eta < 30) vivo = true }); F.scrivi?.(); if (!vivo) this.vive.delete(F) }
-    if (this.pezzi) { let m = false; for (const q of this.volo) if (q.lembo !== undefined) { const o = this.o; o.position.set(q.x, q.y, q.z); q.a += q.gira * dt; o.rotation.set(q.a, q.a * 0.7, 0); o.scale.setScalar(q.r); o.updateMatrix(); this.pezzi.setMatrixAt(q.lembo, o.matrix); m = true } if (m) this.pezzi.instanceMatrix.needsUpdate = true }
+    if (this.pezzi) { let m = false; for (const q of this.volo) if (q.lembo !== undefined) { const o = this.o; o.position.set(q.x, q.y, q.z); q.a += q.gira * dt; o.rotation.set(q.a, q.a * 0.7, 0); o.scale.setScalar(q.r * 0.024); o.updateMatrix(); this.pezzi.setMatrixAt(q.lembo, o.matrix); m = true } if (m) this.pezzi.instanceMatrix.needsUpdate = true }
     const V = this.volo; if (!V.length) { if (this.goccia.count) this.goccia.count = 0; return }
     for (let i = V.length - 1; i >= 0; i--) { const q = V[i]; q.vy -= 9.81 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < this.quota(q.x, q.z)) { if (q.lembo !== undefined) { this.macchia(q.x, q.z, 3, 0.2 * q.r); this.posato(q) } else if (q.segna) { const v = Math.hypot(q.vx, q.vz), L = q.piccola ? fra(0.12, 0.26) : 0.14 + 0.15 * q.r; if (v > 2 && Math.random() < 0.55) this.macchia(q.x, q.z, 6, L * 0.8, L * (1.2 + v * 0.28), Math.atan2(-q.vx, q.vz), 0.95); else this.macchia(q.x, q.z, 3, L, undefined, undefined, 0.95) }; V[i] = V.at(-1); V.pop() } }
     const o = this.o; let n = 0; V.forEach((q) => { if (q.lembo !== undefined) return; const i = n++; o.position.set(q.x, q.y, q.z); o.lookAt(q.x + q.vx, q.y + q.vy, q.z + q.vz); o.scale.set(q.r, q.r, q.r * (1 + Math.hypot(q.vx, q.vy, q.vz) * 0.42)); o.updateMatrix(); this.goccia.setMatrixAt(i, o.matrix) }); this.goccia.count = n; this.goccia.instanceMatrix.needsUpdate = true
