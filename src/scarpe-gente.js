@@ -3,6 +3,7 @@
 // Misure in metri nel piede sinistro: u verso l'esterno, y dalla neve in su, w verso la punta; lo zero è sotto la caviglia. La suola sta a y = 0.
 // Tinte dentro il posto degli scarponi: 0 scafo o tomaia, 1 gambale o collo, 2 accento (fasce, lacci), 3 nero (suola, bordo), 4 metallo.
 import { SCALA, PASSO } from './capelli.js'
+import { formaPedula, dettagliPedula } from './pedule-gente.js'
 import { leveGente, ombraLeve } from './leve-gente.js'
 import { TAGLIA_CORTA } from './attacco-morbido-pista.js'
 import { morbidiGente, DISCO } from './morbidi-gente.js'
@@ -56,6 +57,7 @@ function fai(nome, liv) {
     return paio(V,T)
   }
   const M = MODELLI[nome], medio = !M.flette && liv===1, vicino = !M.flette && liv===0, giro = vicino ? 30 : [36, 18, 10, 7][liv], V = [], T = [], anelli = M.anelli.filter((a) => a.liv >= liv)
+  if (nome === 'pedule' && liv < 2) formaPedula(anelli)
   // Dove il bordo del gambetto rientra si separano le normali del
   // risvolto da quelle della parete. Restano identici i tagli lontani.
   if (!M.flette && liv<2) for (let i=1;i<anelli.length;i++) {
@@ -178,13 +180,8 @@ function fai(nome, liv) {
     }
     return m
   }
-  const tubo = (pt, r, lati, tinta) => { let prima = null; pt.forEach((p, i) => { const t = uni(piu(pt[Math.min(pt.length - 1, i + 1)], pt[Math.max(0, i - 1)], -1)), a = uni(cro(t, Math.abs(t[1]) > .9 ? [1, 0, 0] : [0, 1, 0])), b = cro(t, a), q = Array.from({ length: lati }, (_, k) => { const f = 2 * PI * k / lati, rr = i && i < pt.length - 1 ? r : r * .7; return metti(piu(piu(p, a, Math.cos(f) * rr), b, Math.sin(f) * rr), tinta) }); if (prima) for (let k = 0; k < lati; k++) { const j = (k + 1) % lati; facce(prima[k], prima[j], q[k]); facce(prima[j], q[j], q[k]) } prima = q }) }
-  const blocco = (h, f, [x, y, z], alza, tinta, storto = 0) => { const r = quale(h), [p, n] = fuori(r, f); let d = uni(piu(su(r, f + .03), su(r, f - .03), -1)), q = uni(cro(n, d)); if (storto) { const c = Math.cos(storto), s = Math.sin(storto), a = piu(d.map((v) => v * c), q, s); q = piu(q.map((v) => v * c), d, -s); d = a } const o = piu(p, n, alza), an = (i, j, k, m = 1) => piu(piu(piu(o, d, i * x / 2 * m), q, j * y / 2 * m), n, k * z), g = [[-1, -1], [1, -1], [1, 1], [-1, 1]], a = g.map(([i, j]) => an(i, j, 0)), b = g.map(([i, j]) => an(i, j, .75)), c = g.map(([i, j]) => an(i, j, 1, .78)), fa = (e) => { const k = e.map((v) => metti(v, tinta)); facce(k[0], k[1], k[2]); facce(k[0], k[2], k[3]) }; for (let k = 0; k < 4; k++) { const j = (k + 1) % 4; fa([a[k], a[j], b[j], b[k]]); fa([b[k], b[j], c[j], c[k]]) } fa(c) }
   if (nome === 'pedule' && liv < 2) {
-    const passi = liv ? 3 : 6, h = (k) => mix(.092, .186, Math.pow(k / passi, .86)), ap = (k) => mix(.34, .50, k / passi), sopra = (hh, f, a) => { const [p, n] = fuori(quale(hh), f); return piu(p, n, a) }
-    for (let k = 0; k < passi; k++) for (const s of [-1, 1]) tubo([sopra(h(k), s * ap(k), .0008), sopra(mix(h(k), h(k + 1), .32), s * ap(k) * .38, s > 0 ? .0048 : .0030), sopra(mix(h(k), h(k + 1), .68), -s * ap(k) * .38, s > 0 ? .0030 : .0048), sopra(h(k + 1), -s * ap(k + 1), .0008)], .0021, liv ? 3 : 5, 2)
-    if (!liv) { for (let k = 0; k <= passi; k++) for (const s of [-1, 1]) blocco(h(k), s * (ap(k) + .05), k > 3 ? [.0085, .0060, .0050] : [.0075, .0075, .0020], 0, 4)
-      const c = sopra(h(passi), 0, .006); blocco(h(passi), 0, [.010, .008, .006], .002, 2); for (const s of [-1, 1]) { tubo(Array.from({ length: 8 }, (_, i) => { const t = i / 7, a = Math.sin(PI * t); return [c[0] + s * (.026 * a + .004), c[1] - .012 * Math.sin(PI * t) - .014 * (t - .5) * a, c[2] + .004 + .008 * a - .012 * t * a] }), .0020, 5, 2); tubo([c, [c[0] + s * .012, c[1] - .014, c[2] + .010], [c[0] + s * .017, c[1] - .032, c[2] + .014], [c[0] + s * .020, c[1] - .046, c[2] + .019]], .0020, 5, 2) } }
+    dettagliPedula(liv,(h,f)=>fuori(h<26 ? 1+(h-13)/13 : h<29 ? 2+(h-26)/3 : quale(h*.001),f),metti,(a,b,c)=>facce(a,c,b),V,T)
   }
   if (nome === 'scarponi' && liv < 2) {
     // Telaio locale in millimetri, solidale alla superficie dello scafo.
