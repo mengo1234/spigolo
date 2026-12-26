@@ -67,6 +67,7 @@ Fai l'elenco completo dei modelli (parti dai file in `src/` e dalle pagine `prov
 - I triangoli in più vanno dove la camera arriva vicino. Da lontano restano le versioni leggere.
 
 ## 6. Persone e movimenti
+- **Meno robotici (chiesto da chi gioca, 26/12: viene prima del resto dei movimenti):** anticipo prima di ogni gesto, peso che passa da una gamba all'altra, ritardo di testa, spalle e braccia rispetto al bacino, piccole correzioni, respiro; niente velocità costanti e niente pose tenute ferme. Codice e movimenti presi da GitHub vanno bene se la licenza permette di ripubblicarli: nome e licenza nei crediti.
 - Capelli a ciocche che si muovono con vento e velocità (`src/capelli.js` non è stato iniziato).
 - Movimenti presi da catture vere, solo con licenza libera che permette di ridistribuirli e senza bisogno di account. Oggi i gesti sono fatti a mano.
 - Mani e dita anche per la gente vicina che beve, mangia, balla e filma col telefono.
@@ -94,6 +95,8 @@ Fai l'elenco completo dei modelli (parti dai file in `src/` e dalle pagine `prov
 ## 10. Neve, atterraggi e valanga
 - **Atterraggio:** si sprofonda secondo la velocità di caduta, l'altezza, l'angolo con il pendio, il peso sulle gambe e soprattutto il tipo di neve. In pista battuta poco e secco, con un colpo sulle ginocchia; fuori pista gli sci spariscono, la neve arriva alle ginocchia o alla vita, ci si rialza spingendo e si riparte lenti.
 - **La neve si sposta davvero:** cratere, bordi alzati, zolle che rotolano, nuvola che sale e ricade addosso, tracce profonde che restano, neve che si stacca dai rami vicini. Lo stesso in curva stretta, in frenata e quando si cade.
+- **La scia dietro agli sci (chiesto da chi gioca, 26/12: viene prima di tutto il resto della neve):** oggi arriva in ritardo e dietro agli altri sciatori non si vede. Deve nascere nello stesso fotogramma sotto le code, attaccata agli sci anche in velocità, continua, senza buchi né scatti, e restare a lungo. La stessa cosa, più leggera, dietro a tutti gli sciatori vicini: solco e spruzzo in curva.
+- **Cadute diverse tra loro:** di fianco e si scivola, in avanti sopra le punte, seduti, girandola, sci che si stacca, faccia nella neve, capriola in fresca, urto contro un albero. Dipendono da velocità, causa, neve e pendio; il corpo ha peso, si protegge con le mani e si rialza in modi diversi. Valgono anche per gli altri sciatori. Mai due uguali di fila.
 - Quello che si sente: camera che affonda e trema, suono ovattato in neve fresca e secco sul duro, vibrazione del gamepad.
 - Atterrare bene in neve fresca deve essere bello: si galleggia, si riemerge con lo sbuffo. Atterrare male fa cadere.
 - **Valanga** (`src/slavina.js`): oggi è grezza. Fronte alto che si gonfia, blocchi veri, polvere che toglie la vista, crepa che si apre prima, alberi che si piegano, rombo che cresce, neve depositata dopo. Si scappa, si può finire sotto e uscirne.
