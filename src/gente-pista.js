@@ -295,7 +295,7 @@ export class AltriSciatori {
   passo(dt, d) {
     if (!this.pronti) return null
     let colpito = null; const salto = this.d ? Math.hypot(d.x - this.qx, d.z - this.qz) > 60 : true, primo = !this.nati || salto // arrivati da lontano (la seggiovia, un salto): è un taglio, si ripopola tutto insieme
-    this.d = d; this.qx = d.x; this.qz = d.z; this.t += dt; this.mente.passo(dt); parlata.passo(dt, d); if (this.manca()) this.nuovi = true; else if (this.nuovi) { this.nuovi = false; this.corpi.scalda(this.lista.map((n) => [n.i, this.F.corporatura(n.i, n.taglia)])).catch(() => {}) }
+    this.d = this.corpi.d = d; this.qx = d.x; this.qz = d.z; this.t += dt; this.mente.passo(dt); parlata.passo(dt, d); if (this.manca()) this.nuovi = true; else if (this.nuovi) { this.nuovi = false; this.corpi.scalda(this.lista.map((n) => [n.i, this.F.corporatura(n.i, n.taglia)])).catch(() => {}) }
     if ((d.v ?? 0) > 15 && !d.a) this.forte = this.t; if (d.caduta) this.botta = this.t; this.nati = true
     if (this.fermiPronti) { const nuovo = primo || !this.hoScuola; if (primo) for (const K of [...this.classi]) if (Math.hypot(K.maestro.x - d.x, K.maestro.z - d.z) > this.quanta.raggio) K.spegni(); this.hoScuola = true; this.scuola(d, nuovo); this.scuole.passo(dt, d); this.compagnie.passo(dt, d, nuovo) }
     this.quanta.passo(dt, d, primo); this.soccorsi.passo(dt, d); this.pattuglia.passo(dt, d)
