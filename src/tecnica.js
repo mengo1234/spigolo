@@ -83,8 +83,8 @@ export function istante(n, dt, m, dist) {
       else if (E.nome === 'quasi') { ORA.gira += 0.35 * E.lato * k * cos(u * 6); ORA.passo *= 1 - 0.4 * k; ORA.uovo = 0.75 * k; ORA.braccia = k }
       else if (E.nome === 'dietro') { ORA.passo *= 1 + 0.08 * k; ORA.braccia = 0.35 * k } else ORA.braccia = 0.8 * k }
   } else if (dist < 90 && n.stato === 'scia' && !n.salto && n.vc > 2) {
-    n.regge = (n.regge ?? T.saldo * (0.25 + caso(T.seme + n.strada))) - dt * (1 + 1.4 * n.stanco) * (0.6 + 0.9 * m.forza)
-    if (n.regge < 0) { const j = (n.quantiSbagli = (n.quantiSbagli ?? 0) + 1), c = caso(T.seme * 2.7 + j * 5.9), S = SBAGLI[Math.floor(c * (n.liv === 2 ? 3 : 5))]; n.sbaglio_ = { nome: S[0], dura: S[1] * (0.8 + 0.5 * caso(c * 91)), t: 0, w: 0, lato: caso(c * 37) < 0.5 ? -1 : 1, k: (n.liv === 2 ? 0.45 : 0.7) + 0.3 * caso(c * 53) }; n.regge = T.saldo * (0.5 + 1.2 * caso(c * 71 + j)) }
+    n.regge = (n.regge ?? T.saldo * (0.25 + caso(T.seme + n.strada))) - dt * (1 + 1.4 * n.stanco) * (0.6 + 0.9 * m.forza) * (1 + 2.2 * (n.gelo ?? 0))
+    if (n.regge < 0) { const j = (n.quantiSbagli = (n.quantiSbagli ?? 0) + 1), c = caso(T.seme * 2.7 + j * 5.9), S = SBAGLI[(n.gelo ?? 0) > 0.4 && caso(c * 17) < 0.75 ? 2 : Math.floor(c * (n.liv === 2 ? 3 : 5))]; n.sbaglio_ = { nome: S[0], dura: S[1] * (0.8 + 0.5 * caso(c * 91)), t: 0, w: 0, lato: caso(c * 37) < 0.5 ? -1 : 1, k: (n.liv === 2 ? 0.45 : 0.7) + 0.3 * caso(c * 53) }; n.regge = T.saldo * (0.5 + 1.2 * caso(c * 71 + j)) }
   }
   return ORA
 }

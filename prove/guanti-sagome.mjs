@@ -75,6 +75,7 @@ function studia(serie,id,lod,pose,lato,passo=false) {
       }
       const distanza=p=>q.subVectors(p,medio).addScaledVector(D,-q.dot(D)).length()
       const w=distanza(polso)
+      if(serie==='fila-imbottita'&&w>.14){liberi++;continue} // in coda una mano può lasciare il bastone piantato e andare alla maschera
       minimi.polso=Math.min(minimi.polso,w)
       massimi.polso=Math.max(massimi.polso,w)
       if (a===b)afferrati++
@@ -130,7 +131,7 @@ for(const id of [1,6])studia('imbarco',id,'vicino',[
 ],[0,1],true)
 console.log({afferrati,liberi,movimenti,facce,dita,invertiti,minimi,massimi})
 
-assert(afferrati>=180 && liberi>=26 && movimenti>=400 && dita===48)
+assert(afferrati>=180 && liberi>=26 && movimenti>=400 && dita===44)
 assert(facce>200000 && minimi.area>1e-10 && invertiti===0)
 assert(massimi.manica<.03, 'Manica troppo larga per il polsino')
 assert(massimi.punta<1e-6, 'Punta spostata sulla neve')

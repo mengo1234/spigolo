@@ -358,7 +358,7 @@ export class Urti {
     if (d.torce) { const k = d.caduta || d.aria ? 1 : 1 - Math.exp(-dt * 8), a = d.torce * k; if (!d.caduta) { d.rotta += a; if (d.moto !== undefined) d.moto += a * 0.4 } d.torce = Math.abs(d.torce - a) < 0.004 ? 0 : d.torce - a }
     if (this.corpi.size) for (const g of [...this.corpi]) { this.strada(g, dt, gente, S); avanza(g.c, dt, this.attorno(g.c)); this.segno(g, dt); this.posa(g); if (g.c.botta > 1.4) { this.suona(g.c.materia, Math.min(0.8, g.c.botta * 0.07), g.c.p[0], g.c.p[2]); if (g.c.botta > 2.5) this.sbuffo(g.c.p[0], this.h(g.c.p[0], g.c.p[2]), g.c.p[2], 0, 0, 3) } if (g.c.dorme) this.corpi.delete(g) }
     this.minuzie.passo(dt, this.sassi.vista, this.neve); this.sassi.passo(dt, d)
-    if (this.schegge.svegli.size) this.schegge.passo(dt, this.h, this.neve)
+    if (this.schegge.svegli.size) { for (const p of this.schegge.svegli) if (p.c.massa > 0.4) { p.penna ??= {}; this.segno(p, dt) } this.schegge.passo(dt, this.h, this.neve) } // anche i rottami lasciano il solco
     if (S) this.scontri.passo(dt, d, gente, S)
     if (this.premuto) { this.premuto = false; this.M.fx?.impronta?.aggiorna(1.4) }
     if (gente?.lista.length && S) this.catena(gente, S)

@@ -144,7 +144,7 @@ export class Cervello {
       vuole = n.lato_ * C.cede * (n.fra_ < 1.4 ? 1 : 0.7); if (n.fra_ < 1.3) cede = Math.min(cede, n.fianco_ ? (n.i > o.i ? v * 0.7 : v) : Math.max(n.suo * (Math.abs(n.passa) < 1 && n.fra_ < 0.8 ? 0.7 : 0.95), v * 0.45))
       if (C.liv === 2 && dist < 24 && n.fra_ < 1.6 && !n.calma && n.suo > 1 && v > n.suo + 2) { n.calma = 8; this.dice(n, n.lato_ > 0 ? 'passoSinistra' : 'passoDestra', 2, 1.4) }
     }
-    const Z = n.aLargo; if (Z) { if (Z.finita || n.q !== Z.V || n.s > Z.s + 5) n.aLargo = null; else if (!n.posto && !n.aiuta && !n.classe && !(o?.vivo && n.fra_ < 1.2 && o.recita !== Z) && (lat - Z.lat + Z.lato * 4.4) * Z.lato > 0) vuole = -Z.lato * C.cede * Math.min(1, 0.35 + (lat - Z.lat + Z.lato * 4.4) * Z.lato * 0.4) } // il posto di chi è a terra resta libero
+    const Z = n.aLargo; if (Z) { if (Z.finita || n.q !== Z.V || n.s > Z.s + 5) n.aLargo = null; else if (!n.posto && !n.aiuta && n.ruolo !== 'allievo' && !(o?.vivo && n.fra_ < 1.2 && o.recita !== Z) && (lat - Z.lat + Z.lato * 4.4) * Z.lato > 0) vuole = -Z.lato * C.cede * Math.min(1, 0.35 + (lat - Z.lat + Z.lato * 4.4) * Z.lato * 0.4) } // il posto di chi è a terra resta libero
     if (n.scolari && vuole === null && !n.posto) { const k = n.scolari.libero; if (Math.abs(k - lat) > 0.8) vuole = limita((k - lat) * 1.3, -0.8, 0.8) * C.cede }
     // ───── quello che fa per conto suo
     if (C.salta && !n.salto && vuole === null && (n.trucco -= dt) < 0 && v > 5 && n.blend === 0) { n.trucco = fra(5, 13); n.salto = { t: 0, su: fra(0.9, 1), giro: Math.random() < 0.45 ? (Math.random() < 0.5 ? -1 : 1) : 0, posa: uno(['esulta', 'afferra', 'sbraccia']) } }
@@ -152,7 +152,7 @@ export class Cervello {
     if (n.tipo === 'imbranato' && n.stato === 'scia' && !n.aiuta && dist < 60 && (n.inciampa -= dt) < 0) { if (!n.sbilancia) { n.sbilancia = 1.3; this.fa(n, 'sbraccia', 1.4) } if (n.inciampa < -1.2) { n.inciampa = fra(25, 70); if (G.soccorsi.calmo) return this.cade(n, tx, tz, dist) } }
     n.spinta = C.liv === 2 && v < n.v * 0.75 && cede > v + 1 ? Math.min(1, n.spinta + dt * 2) : Math.max(0, n.spinta - dt * 2) // prende velocità spingendo
     // ───── di lato ci si va con lo slancio di un corpo, non a scatti
-    const meta = vuole ?? (dist < 14 && !d.a && tv > 2 ? 0 : limita(((n.linea ?? 0) - n.scarto) * 0.7, -1.4, 1.4)), spinta = C.liv === 2 ? 12 : C.liv ? 8 : 5; let as = limita((meta - n.vs) * 4, -spinta, spinta)
+    const meta = vuole ?? (dist < 14 && !d.a && tv > 2 ? 0 : limita(((n.linea ?? 0) + (n.schiva ?? 0) - n.scarto) * 0.7, -1.4, 1.4)), spinta = C.liv === 2 ? 12 : C.liv ? 8 : 5; let as = limita((meta - n.vs) * 4, -spinta, spinta)
     if (Math.abs(lat) > mezza && as * lat > 0) as = 0; n.as += (as - n.as) * Math.min(1, dt * 9); n.vs += n.as * dt; if (Math.abs(lat) > mezza && n.vs * lat > 0) n.vs *= 1 - Math.min(1, dt * 6)
     n.vs = limita(n.vs, -0.75 * v - 0.3, 0.75 * v + 0.3); n.scarto += n.vs * dt; if (Math.abs(lat) > mezza) n.scarto -= Math.sign(lat) * Math.min(1.5, Math.abs(lat) - mezza) * dt * 4 // la pista finisce qui
     // lo sguardo: prima gli occhi e la testa, poi il corpo
@@ -179,5 +179,5 @@ export class Cervello {
     n.alto = 0; n.gira = 0; const k = (t - volo) / 0.4; n.molla = Math.max(0, 0.9 * (1 - k)); if (k >= 1) { n.salto = null; n.molla = 0 }
   }
   /** Chi perde l'equilibrio da solo: nessuna colpa tua, e si rialza ridendoci su. */
-  cade(n, tx, tz, dist, causa = 'quasi') { const v = n.vc * 0.6; Object.assign(n, { yawGiu: n.yaw, fx: tx * v, fz: tz * v, giu: 0.001, lato: Math.random() < 0.5 ? -1 : 1, protesta: 0, prima: null, daSolo: true, motivoSolo: null, gesto: null, vs: 0, as: 0, salto: null, alto: 0, gira: 0 }); n.cade = this.G.comeCade(n, Math.atan2(tx, tz), v, causa); n.corpo.scale.x = n.lato; n.causa = { lamina: 'cadutoLamina', scivola: 'cadutoGhiaccio', dietro: 'cadutoIndietro' }[causa] ?? 'caduto'; this.G.soccorsi.eCaduto(n); return null }
+  cade(n, tx, tz, dist, causa = 'quasi') { const v = n.vc * 0.6; Object.assign(n, { yawGiu: n.yaw, fx: tx * v, fz: tz * v, giu: 0.001, lato: Math.random() < 0.5 ? -1 : 1, protesta: 0, prima: null, daSolo: true, motivoSolo: null, gesto: null, vs: 0, as: 0, salto: null, alto: 0, gira: 0 }); n.cade = this.G.comeCade(n, Math.atan2(tx, tz), v, causa); n.corpo.scale.x = n.lato; n.causa = { lamina: 'cadutoLamina', scivola: (n.gelo ?? 0) > 0.3 ? 'cadutoGhiaccio' : 'caduto', dietro: 'cadutoIndietro' }[causa] ?? 'caduto'; this.G.soccorsi.eCaduto(n); return null }
 }

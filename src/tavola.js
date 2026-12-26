@@ -1,6 +1,7 @@
 // Lo snowboard: una tavola sola, di fianco, con due lamine (punte e talloni) e due capi uguali.
 // Qui la velocità è un vettore vero: lungo la tavola si scivola, di traverso la neve frena quanto regge la lamina.
 // Da questa sola regola escono la conduzione, la derapata, la foglia morta, la frenata di traverso e la contro-lamina.
+import { frenoSu, sullaLastra } from './lastra.js'
 import { controllo, presaRimasta } from './controllo.js'
 import { sulleGobbe } from './gobbe-fisica.js'
 import { limita } from './corpo.js'
@@ -20,7 +21,7 @@ export const faccia = (d) => (d.guardia === 'goofy' ? -1 : 1) * (d.fakie ? -1 : 
 /** Su che lamina stai: 'punte', 'talloni' o null se la tavola è piatta. */
 export const lamina = (d, soglia = 6) => Math.abs(d.spigolo) < soglia ? null : d.spigolo * faccia(d) > 0 ? 'punte' : 'talloni'
 /** Di traverso la lamina gratta: quanto frena, in m/s². Sul ghiaccio scivola via. */
-const gratta = (d, e, piano) => g * piano * (0.1 + 1.15 * Math.sin(e)) * (1 - 0.55 * d.gelo) + d.fresca * 4.5
+const gratta = (d, e, piano) => g * piano * (0.1 + 1.15 * Math.sin(e)) * Math.max(0.4, frenoSu(d)) + d.fresca * 4.5
 
 /**
  * Un passo. Oltre alle misure degli sci legge, se ci sono:
@@ -126,6 +127,7 @@ export function passoTavola(d, m, dt) {
   d.sbando = d.aria ? 0 : limita(Math.abs(vn) / 4, 0, 1); d.spazza = 0
   d.derapata = d.aria ? 0 : Math.sign(beta) * liscio(0.3, 1.25, Math.min(larga, Math.PI - larga)) // per spruzzi, suono e camera
   d.giro += (giro(corsa - prima) / dt - d.giro) * Math.min(1, dt * 14)
+  if (sullaLastra(d, piega, dt, { gx, gz, giu, piano })) return // src/lastra.js: il ghiaccio
   const u = M.urti ? M.urti.sciatore(d, x0, z0) : !d.aria && M.urto(d.x, d.z)
   if (u) {
     const dx = d.x - u[0], dz = d.z - u[1], L = Math.hypot(dx, dz) || 1, R = L < 3 ? 1.9 : 7.7

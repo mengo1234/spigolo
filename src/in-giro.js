@@ -27,7 +27,7 @@ export const SCENDI = 7.5 // m/s: più forte di così non ci si stacca
 export class InGiro {
   constructor({ mondo, giro: G, scena, comandi, extra, veste, segno, avviso, voce }) {
     Object.assign(this, { M: mondo, G, scena, comandi, X: extra, veste, segno, avviso, voce, gesti: new Gesti(), chino: 0, fase: null, t: 0, derubati: new Map() })
-    this.P = new Pedone(mondo, G); this.pugni = new Pugni(this.P, this.comandi); this.lasciati = new SciLasciati(mondo.scena, mondo); this.lasciati.semina(extra.pista?.posti?.rastrelliera); this.lasciati.tonfo = (x, z, k) => { this.sbuffo(x, z, 4 + 10 * k); if (this.vicinoA(x, z)) this.suona('legno', k) }; this.lasciati.striscia = (p) => { if (Math.random() < 0.35) this.sbuffo(p.x, p.z, 1) }
+    this.P = new Pedone(mondo, G); this.pugni = new Pugni(this.P, this.comandi); mondo.lotta = this.pugni.lotta; this.lasciati = new SciLasciati(mondo.scena, mondo); this.lasciati.semina(extra.pista?.posti?.rastrelliera); this.lasciati.tonfo = (x, z, k) => { this.sbuffo(x, z, 4 + 10 * k); if (this.vicinoA(x, z)) this.suona('legno', k) }; this.lasciati.striscia = (p) => { if (Math.random() < 0.35) this.sbuffo(p.x, p.z, 1) }
     this.P.rialzo = (x, z) => { let h = 0; for (const p of this.presso) if (!p.dritto && !p.mano && p.alto <= 0 && p.sopra(x, z, 0.02)) h = Math.max(h, p.T.dorso); return h }; this.presso = []; this.eraP = [{}, {}]
     const mani = this.P.sopra, dopo = this.P.dopo; this.P.sopra = (F, p, dt) => { mani(F, p, dt); this.sopra(F, p, dt) }; this.P.dopo = (tu, dt) => { dopo(tu, dt); this.inSpalla(tu) }
     this.P.suoni = (che, k, d) => this.suona(che, k, d); this.P.tornano = () => this.richiama(); this.P.semplice = () => !!(extra.azione?.carabinieri.arresto || extra.azione?.armi.arma || extra.vivi?.mio && this.P.d.scena || dentro()?.zaino.ora)
@@ -190,7 +190,12 @@ export class InGiro {
     const s = this.S?.suono ?? this.suono; if (!s?.c) return; const r = 0.9 + 0.2 * Math.random()
     if (che === 'passo') { const f = d?.fresca ?? 0, g = d?.gelo ?? 0; s.soffio(s.grani, 'bandpass', (g > 0.5 ? 3100 : 1500 - 700 * f) * r, 0.1 + 0.16 * k, 0.09 + 0.1 * f); s.soffio(s.grani, 'highpass', 3600 * r, 0.05 * k * (1 - f), 0.06); if (k > 0.5) s.nota(74 * r, 0.06, 0.05 * k) }
     else if (che === 'neve') { s.soffio(s.grani, 'lowpass', 1300 * r, 0.3 * k, 0.32) } else if (che === 'fendente') s.soffio(s.buf, 'bandpass', 900 * r, 0.2, 0.14)
-    else if (che === 'botta') { s.nota(96 * r, 0.12, 0.34 * k); s.nota(58, 0.16, 0.24 * k); s.soffio(s.grani, 'lowpass', 900 * r, 0.42 * k, 0.09) } else if (che === 'legno') { s.nota(310 * r, 0.05, 0.12 * k); s.nota(170 * r, 0.09, 0.14 * k); s.soffio(s.grani, 'bandpass', 1500 * r, 0.22 * k, 0.12) } else if (che === 'posa') { s.nota(190 * r, 0.09, 0.14 * k); s.soffio(s.grani, 'lowpass', 1100, 0.3 * k, 0.24) } else if (che === 'salto') s.soffio(s.grani, 'bandpass', 1200, 0.16, 0.12)
+    else if (che === 'botta') {
+      const colpo = s.effetti?.pugno(k)
+      s.nota(96 * r, 0.12, (colpo ? .16 : .34) * k)
+      s.nota(58, 0.16, 0.24 * k)
+      if (!colpo) s.soffio(s.grani, 'lowpass', 900 * r, 0.42 * k, 0.09)
+    } else if (che === 'legno') { s.nota(310 * r, 0.05, 0.12 * k); s.nota(170 * r, 0.09, 0.14 * k); s.soffio(s.grani, 'bandpass', 1500 * r, 0.22 * k, 0.12) } else if (che === 'posa') { s.nota(190 * r, 0.09, 0.14 * k); s.soffio(s.grani, 'lowpass', 1100, 0.3 * k, 0.24) } else if (che === 'salto') s.soffio(s.grani, 'bandpass', 1200, 0.16, 0.12)
   }
   mappa(tela, mappa, x, z) { this.lasciati.piccola(tela, mappa, x, z) }
   cartina(tela, mappa, x, z) { this.lasciati.grande(tela, mappa, x, z) }

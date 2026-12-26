@@ -1,6 +1,7 @@
 // Chi prende i colpi, uno per uno: chi scia, chi sta al rifugio, i carabinieri, e tu. A ognuno presta il suo corpo vero a reazione.js e gli racconta il mondo attorno:
 // la neve, i muri, chi c'è vicino, dove stai tu. Le regole restano fuori: chi è `protetto` non arriva mai qui.
 import * as THREE from 'three'
+import { disegnabile } from './guardia.js'
 import { AZIONI, Corpo } from './movimenti.js'
 import { Posa } from './persone-ossa.js'
 import { INDICE as I } from './persone-corpo.js'
@@ -92,7 +93,7 @@ class InPista extends Colpito {
   via() { this.morto = true; this.stacca(); this.L.gente.spegni(this.n) }
   /** Non si rialza: il corpo diventa nostro, così in pista ne resta uno libero per gli altri. */
   spento() { const C = this.L.gente.corpi, n = this.n; if (n.corpoVero !== this.o) return; this.mio = true; C.pronti.delete(n); C.usati-- }
-  stacca() { const n = this.n, o = this.o; this.botte?.via(); this.capo?.riapre(); if (this.mio) { this.mio = false; const C = this.L.gente.corpi; C.pronti.set(n, o); C.usati++ } n.lotta = null; this.morto = true; if (this.L.turno === this) this.L.turno = null; o.g.position.set(0, 0, 0); for (const m of [o.sci, o.aste, o.tavola].flat().filter(Boolean)) { m.visible = true; m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.setScalar(1) } if (n.corpoVero === o) this.L.gente.corpi.svesti(n) }
+  stacca() { const n = this.n, o = this.o; this.L.P.M.mezzi?.investe.arti.sana(o.P); this.botte?.via(); this.capo?.riapre(); if (this.mio) { this.mio = false; const C = this.L.gente.corpi; C.pronti.set(n, o); C.usati++ } n.lotta = null; this.morto = true; if (this.L.turno === this) this.L.turno = null; o.g.position.set(0, 0, 0); for (const m of [o.sci, o.aste, o.tavola].flat().filter(Boolean)) { m.visible = true; m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.setScalar(1) } if (n.corpoVero === o) this.L.gente.corpi.svesti(n) }
   /** Rende il corpo a chi lo muoveva prima. */
   lascia(bene) { const n = this.n, o = this.o; this.stacca(); if (n.servizio) { if (n.ossuto === o) n.corpo.add(o.g); if (bene) { n.azione = this.azione; n.rialza?.() } } }
 }
@@ -110,7 +111,7 @@ class AlRifugio extends Colpito {
   spento() {}
   passo(dt) { const p = this.p; if (p.rif.stato !== 'paura' && p.rif.stato !== 'giu') return this.lascia(); if (this.R.passo(dt)) return this.lascia(); if (!this.R.giu && p.rif.stato === 'giu') { p.rif.stato = 'paura'; p.fis = null } if (this.R.fase === 'scappa' || this.R.fase === 'vattene') this.lascia('fugge') }
   lontano() { return false }
-  lascia(poi) { const p = this.p, c = p.corpo; p.lotta = null; this.morto = true; if (this.L.turno === this) this.L.turno = null; c.fermi = false; if (poi) { p.rif.stato = 'fugge'; p.reaz = 'fugge'; p.vf = 2.6; p.tf = 0; p.scivola = -1; p.meta = null; const A = this.R.A; if (A) { p.scioglie = A } } }
+  lascia(poi) { const p = this.p, c = p.corpo; this.L.P.M.mezzi?.investe.arti.sana(c.posa); p.lotta = null; this.morto = true; if (this.L.turno === this) this.L.turno = null; c.fermi = false; if (poi) { p.rif.stato = 'fugge'; p.reaz = 'fugge'; p.vf = 2.6; p.tf = 0; p.scivola = -1; p.meta = null; const A = this.R.A; if (A) { p.scioglie = A } } }
 }
 
 /** Tu. Lo stesso corpo e le stesse regole; quando passa, i comandi tornano a te. */
@@ -154,10 +155,10 @@ export class Lotta {
   get scena() { return this.P.M.scena } get scena3() { return this.P.scena }
   /** Prende in mano una persona già sulla mira. Torna null se da lontano non ha ancora un corpo: allora vale la caduta di sempre. */
   prendi(tipo, q, az) {
-    if (!q || protetto(q) || q.bimbo || q.bambino) return null; const L = this.vivi.filter((v) => !v.R.morto), G = this.gente = az?.S?.gente ?? this.S?.gente; this.az = az; const n = tipo === 'carabiniere' ? q.f : q; if (n?.lotta && !n.lotta.morto) return n.lotta
+    if (!q || protetto(q) || q.bimbo || q.bambino) return null; const L = this.vivi.filter((v) => !v.R.morto && !v.grave), G = this.gente = az?.S?.gente ?? this.S?.gente; this.az = az; const n = tipo === 'carabiniere' ? q.f : q; if (n?.lotta && !n.lotta.morto) return n.lotta
     if (tipo === 'festa') { const K = this.P.M.persone, p = K?.di(q); if (!p) return null; if (p.lotta && !p.lotta.morto) return p.lotta; if (q.stato === 'giu' || q.stato === 'via' || p.liv > 2) return null; this.aggancia(K); if (L.length >= MIE.insieme) return null; const v = new AlRifugio(this, p, K); this.vivi.push(v); return v }
     if (tipo !== 'gente' && tipo !== 'carabiniere' || !n || !G || L.length >= MIE.insieme) return null; this.agganciaPista(G, az); const C = G.corpi; let o = null
-    if (tipo === 'carabiniere') { if (q.terra || q.tipo !== 'sci' || !(o = n.ossuto) || o.mix < 0.9) return null } else { if (n.azione && !n.azione.terra) { const p = C.pronti.get(n); if (!p) return null; if (n.ossuto) az.veri.lascia(n); n.azione = null; if (n.tel) n.tel.visible = false; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0); if (!n.corpoVero) { n.corpoVero = p; p.mix = 1; p.esce = false; C.usati++; n.corpo.add(p.g); C.anima(n, p, 1, 0) } } else if (n.azione) return null; o = n.corpoVero; if (!o || o.esce) return null; o.mix = 1; C.anima(n, o, 1, 0) }
+    if (tipo === 'carabiniere') { if (q.terra || q.tipo !== 'sci' || !(o = n.ossuto) || o.mix < 0.9) return null } else { if (n.azione && !n.azione.terra) { const p = C.pronti.get(n); if (!p || !disegnabile(p.g)) return null; if (n.ossuto) az.veri.lascia(n); n.azione = null; if (n.tel) n.tel.visible = false; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0); if (!n.corpoVero) { n.corpoVero = p; p.mix = 1; p.esce = false; C.usati++; n.corpo.add(p.g); C.anima(n, p, 1, 0) } } else if (n.azione) return null; o = n.corpoVero; if (!o || o.esce) return null; o.mix = 1; C.anima(n, o, 1, 0) }
     const v = new InPista(this, n, o); if (n.servizio) { const era = v.fine; v.u = q; q.terra = true; n.rialza ??= () => { n.azione = null }; const fa = () => { n.azione = null; q.terra = false; q.v = 0.5; q.x = n.x; q.z = n.z; q.yaw = n.yaw; q.attesa = 3; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0) }; n.rialza = fa } this.vivi.push(v); return v
   }
   /** Una riga sola negli altri: chi è in una lotta non lo muove nessun altro. */
@@ -172,7 +173,7 @@ export class Lotta {
     B.muore(); v.R.muore(w[0], w[1]); v.spento(); if (this.turno === v) this.turno = null; this.suoni('rantolo', 1, v); return true
   }
   passo(S, dt) {
-    this.S = S; this.gente = S.gente; const L = this.vivi; { let n = 0; for (let i = L.length - 1; i >= 0; i--) { const v = L[i]; v.botte?.passo(dt); if (v.R.morto && v.n && !v.morto) { n++; const l = Math.hypot(v.n.x - this.P.d.x, v.n.z - this.P.d.z); if (l > 150 || (l > 9 && n > MIE.morti && v.dietro())) v.via() } } } for (let i = L.length - 1; i >= 0; i--) { const v = L[i]; if (!v.morto && v.n) { if (!v.n.vivo) v.stacca(); else v.passo(dt) } if (v.morto) L.splice(i, 1) } this.tu.passo(dt); this.testaMia.passo(dt)
+    this.S = S; this.gente = S.gente; const L = this.vivi; { let n = 0; for (let i = L.length - 1; i >= 0; i--) { const v = L[i]; v.botte?.passo(dt); if ((v.R.morto || v.grave) && v.n && !v.morto) { n++; const l = Math.hypot(v.n.x - this.P.d.x, v.n.z - this.P.d.z); if (l > 150 || (l > 9 && n > MIE.morti && v.dietro())) v.via() } } } for (let i = L.length - 1; i >= 0; i--) { const v = L[i]; if (!v.morto && v.n) { if (!v.n.vivo) v.stacca(); else v.passo(dt) } if (v.morto) L.splice(i, 1) } this.tu.passo(dt); this.testaMia.passo(dt)
     const s = this.spinta, q = this.spintaV; q.addScaledVector(s, -210 * dt).multiplyScalar(Math.exp(-dt * 17)); s.addScaledVector(q, dt); const giu = this.tu.giu ? 1 : this.chi && !this.chi.morto && this.chi.R.giu && this.lato > 0.3 ? 0.6 : 0; this.bassa = (this.bassa ?? 0) + (giu - (this.bassa ?? 0)) * (1 - Math.exp(-dt * (giu ? 4 : 2)))
   }
   /** La camera sente il colpo: un cenno nel verso del pugno, che torna da solo. */

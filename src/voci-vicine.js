@@ -1,9 +1,13 @@
 // Due persone davvero presenti sulla pista o in terrazza si scambiano una battuta.
 // Le posizioni sono in metri nel mondo, il lato è quello della camera.
+import { parlata } from './parlata.js'
 import { legaBocca } from './labbra-voce.js'
 
 const distanza = (a,b) => Math.hypot(a.x - b.x, a.z - b.z)
+const parla = p => p.ruolo === 'festa' ? p.fum?.visible && p.fum.userData.fino > 0 : p.parla > 0
 const libero = n => !(n.giu > 0) && !n.azione && !(n.parla > 0)
+const serena = n => !n.guaio && !n.staccato && (n.classe?.stato === 'scende' || n.classe?.stato === 'parte') &&
+  n.classe.maestro?.vivo && libero(n.classe.maestro) && !n.classe.allievi.some(p=>p.vivo && (p.giu || p.guaio || p.parla > 0))
 const fermo = n => n.vivo && libero(n) && n.stato === 'fermo' && !n.bimbo && n.ruolo !== 'allievo' && n.ruolo !== 'maestro'
 const attivita = new Set(['sta','parla','mangia','beve','brinda','ride'])
 const ospite = p => p.rif?.stato === 'festa' && !p.spec?.bambino && !p.rif.bambino && !p.d?.recita && !p.allarme &&
@@ -81,17 +85,57 @@ export class VociVicine {
   // Un fumetto vive solo per pochi secondi. Se la voce arriva tardi si
   // scarta, altrimenti il passante parlerebbe quando è già lontano.
   fumetto(p, testo) {
-    const agente = !!p.preso
-    if (!agente && (p.bimbo || p.ruolo === 'allievo' || p.giu > 0)) return
-    const ruolo = agente ? 'agente' : p.ruolo === 'maestro' ? 'istruttore' : p.stoffa?.donna ? 'pista-F' : 'pista-M'
+    const agente = !!p.preso || p.ruolo === 'pattuglia'
+    const ruolo = agente ? 'agente' : p.ruolo === 'festa' ? 'festa' :
+      p.bimbo || p.ruolo === 'allievo' ? 'scuola' : p.ruolo === 'maestro' ? 'istruttore' : p.stoffa?.donna ? 'pista-F' : 'pista-M'
     const chiave = ruolo + '/' + testo
-    const taglio = this.frasi[chiave]?.[0]
-    if (!taglio || this.ultimoTesto === testo) return
+    const vocePista = p.stoffa?.donna ? 'pista-F/' : 'pista-M/'
+    const taglio = this.frasi[chiave]?.[0] ??
+      ((agente || ruolo === 'istruttore') && this.frasi[vocePista + testo]?.[0])
+    if (!taglio || (this.ultimoTesto === testo && this.silenzio > this.banca.suono.c.currentTime)) return
+    if (this.inVoce?.allegria) this.ferma()
     if (!agente && (this.inVoce || this.risposta || this.avviso?.agente || this.silenzio > this.banca.suono.c.currentTime)) return
     this.avviso = { p, testo, taglio, ruolo, agente, scade:this.banca.suono.c.currentTime + .65 }
   }
 
+  // Una risata nasce nella fila che sta sciando. Un bambino caduto o in
+  // difficoltà, una spiegazione e un allarme fermano la classe intera.
+  allegria(S, camera) {
+    const t = this.banca.suono.c.currentTime
+    const festa = S.R?.extra?.festa
+    if (parlata.allarme > 0 || parlata.zitti > 0 || festa?.tace > 0 || t < this.silenzio) return false
+    const palco = this.tifo && this.tifo.fino >= t && festa?.posti?.find(q=>q.nome===this.tifo.nome && distanza(q,S.d)<22)
+    let p = palco || null, r = 19
+    if (!p && !(t < this.prossimaRisata)) {
+      for (const n of S.gente?.lista ?? []) {
+        if (!n.bimbo || n.ruolo !== 'allievo' || !n.vivo || !libero(n) || !serena(n)) continue
+        const l = distanza(n, S.d)
+        if (l < r) { p = n; r = l }
+      }
+    }
+    if (!p) return false
+    if (!this.banca.pronte.has('allegri26')) {
+      if (!(t < this.ritentaFesta)) {
+        this.ritentaFesta = t+12
+        this.banca.carica('allegri26')
+      }
+      return false
+    }
+    let i = 3
+    if (!palco) {
+      const scelte = (p.classe.stato === 'parte' || p.vc > 5 ? [0,1,2] : [0,1]).filter(x=>x!==this.ultimaRisata)
+      this.ultimaRisata = i = scelte[Math.floor(Math.random()*scelte.length)]
+      this.prossimaRisata = t + 16 + Math.random()*14
+    } else this.tifo = null
+    this.dici(p,['allegri26',i*1.7,[1.44,1.35,1.53,.91][i]],S.d,camera)
+    this.inVoce.allegria = true
+    this.inVoce.scuola = !palco
+    this.ritardo = 3.5
+    return true
+  }
+
   ferma() {
+    this.tifo = null
     this.avviso = null
     this.inVoce?.stacca?.()
     this.inVoce?.fonte.ferma()
@@ -114,8 +158,10 @@ export class VociVicine {
     if (this.inVoce) {
       const { p, fonte, filtro, stereo, r, fumetto, agente } = this.inVoce
       const q = proiezione(p, S.d, camera)
+      if (this.inVoce.allegria && (parlata.allarme > 0 || parlata.zitti > 0 || X?.festa?.tace > 0 ||
+          this.inVoce.scuola && !serena(p))) return this.ferma()
       if (this.inVoce.scambio && !disponibile(p,this.inVoce.gruppo)) return this.ferma()
-      if (q.r >= 30 || (fumetto ? !(p.parla > 0) || agente !== !!p.preso : !libero(p)) || p.vivo === false) return this.ferma()
+      if (q.r >= 30 || (fumetto ? !parla(p) || agente !== (!!p.preso || p.ruolo === 'pattuglia') : !libero(p)) || p.vivo === false) return this.ferma()
       const t = c.currentTime
       stereo.pan?.setTargetAtTime(q.pan, t, .045)
       filtro.frequency.setTargetAtTime(q.taglio, t, .08)
@@ -129,7 +175,7 @@ export class VociVicine {
       const avviso = this.avviso
       const {p, testo, taglio, ruolo, agente, scade} = avviso
       this.avviso = null
-      if (c.currentTime > scade || p.vivo === false || !(p.parla > 0) || distanza(p,S.d) >= 26 || agente !== !!p.preso) return
+      if (c.currentTime > scade || p.vivo === false || !parla(p) || distanza(p,S.d) >= 26 || agente !== (!!p.preso || p.ruolo === 'pattuglia')) return
       if (!this.banca.pronte.has(taglio[0])) {
         this.avviso = avviso
         if (!avviso.attesa) {
@@ -172,6 +218,7 @@ export class VociVicine {
       this.ritardo = 5 + Math.random() * 6
       return
     }
+    if (this.allegria(S,camera)) return
     const vicini = coppia(S)
     if (!vicini) return
     const { a, b, zona, timbri, gruppo } = vicini
