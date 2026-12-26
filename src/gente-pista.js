@@ -304,7 +304,8 @@ export class AltriSciatori {
       if (lontano && n.vivo && (n.stato !== 'fermo' || salta > 0.05) && Number.isFinite(y0) && salta < 9) { // se era rimasto indietro recupera un po' per volta, mai di scatto
         const k = Math.min(1 / Math.max(ogni, dt), (n.vc * 1.5 + 2.5) / Math.max(0.01, salta)); if (n.stato === 'fermo') n.la = [n.x, n.z, n.y]; n.va = [(n.x - x0) * k, (n.z - z0) * k, (n.y - y0) * k]; n.x = x0; n.z = z0; n.y = y0; n.g.position.set(x0, y0 + 0.03, z0); (n.qb ??= new THREE.Quaternion()).copy(n.g.quaternion); if (pensava) n.g.quaternion.copy(QC)
       } else {
-        if (pensava && salta > 0.05 && salta < 9 && Number.isFinite(y0)) { n.rx = x0 - n.x; n.rz = z0 - n.z; n.ry = y0 - n.y } n.va = lontano ? [0, 0, 0] : null; if (lontano) (n.qb ??= new THREE.Quaternion()).copy(n.g.quaternion)
+        if (pensava && salta > 0.05 && salta < 9 && Number.isFinite(y0) && n.stato === 'scia' && !n.classe && !n.azione && !n.giu) { const o = n.q.qui(n.s, []); n.s = Math.max(1, n.s + (x0 - n.x) * o[2] + (z0 - n.z) * o[3]); n.ox = n.oz = 0; const q = this.dove(n, n.s); n.ox = x0 - q[0]; n.oz = z0 - q[1]; n.x = x0; n.z = z0; n.g.position.x = x0; n.g.position.z = z0 } // da qui in poi si scansa e si tocca dov'è disegnato
+        else if (pensava && salta > 0.05 && salta < 9 && Number.isFinite(y0)) { n.rx = x0 - n.x; n.rz = z0 - n.z; n.ry = y0 - n.y } n.va = lontano ? [0, 0, 0] : null; if (lontano) (n.qb ??= new THREE.Quaternion()).copy(n.g.quaternion)
         if (n.rx || n.rz) { const k = Math.exp(-h * 5); n.rx *= k; n.rz *= k; n.ry *= k; if (Math.abs(n.rx) + Math.abs(n.rz) < 0.02) n.rx = n.rz = n.ry = 0; else if (n.stato !== 'fermo' || dist > 25) { n.g.position.x += n.rx; n.g.position.z += n.rz; n.g.position.y += n.ry } }
       }
       this.sfuma(n, dist); if (n.alto && !n.giu) n.g.position.y += n.alto
@@ -388,7 +389,7 @@ export class AltriSciatori {
     cede = T.cede; plow = Math.max(plow, T.plow)
     if (n.di !== n.v) { n.di = n.v; n.vc = Math.min(n.v, n.vc + 6) } // chi gli cambia il passo da fuori (le prove delle palle di neve) lo vede subito
     n.vc += (cede - n.vc) * Math.min(1, dt * (cede < n.vc ? 2.4 : 0.9))
-    n.s += n.vc * dt; if (n.ox || n.oz) { const l = Math.hypot(n.ox, n.oz), k = l < 0.03 ? 0 : Math.max(0, 1 - (0.6 + n.vc * 0.25) * dt / l); n.ox *= k; n.oz *= k }
+    n.s += n.vc * dt; if (n.ox || n.oz) { const l = Math.hypot(n.ox, n.oz), k = l < 0.03 ? 0 : Math.max(0, 1 - (1 + n.vc * 0.35) * dt / l); n.ox *= k; n.oz *= k }
     n.vero = n.vc
     n.s = Math.min(n.s, n.q.lunga - 2); const [bx, bz] = this.dove(n, n.s + 1.2)
     let yaw = Math.atan2(bx - x, bz - z) + T.devia + n.gira

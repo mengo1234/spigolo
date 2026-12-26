@@ -66,10 +66,10 @@ export class Affollamento {
   /** Un punto dove far nascere qualcuno che scia: pesato per quanta gente ci sta di solito, fuori vista. `va(p)` dice se va bene a chi chiede. */
   punto(d, { primo = false, min = primo ? 16 : 28, veloce = false, va = null, vista = null } = {}) {
     const R = this.raggio, N = this.punti.length, fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta); let vicini = this.qui; if (!N) return null
-    if (!vicini || Math.hypot(d.x - this.qx, d.z - this.qz) > 25 || this.qR !== R) { vicini = this.qui = this.punti.filter((p) => Math.abs(p.x - d.x) < R + 25 && Math.abs(p.z - d.z) < R + 25); this.qx = d.x; this.qz = d.z; this.qR = R; const L = vicini.filter((p) => Math.hypot(p.x - d.x, p.z - d.z) < 150); this.voglia = L.length ? limita(L.reduce((a, p) => a + p.peso, 0) / L.length / this.media, 0.45, 1) : 0.7 }
+    if (!vicini || Math.hypot(d.x - this.qx, d.z - this.qz) > 25 || this.qR !== R) { vicini = this.qui = this.punti.filter((p) => Math.abs(p.x - d.x) < R + 25 && Math.abs(p.z - d.z) < R + 25); this.qx = d.x; this.qz = d.z; this.qR = R; const L = vicini.filter((p) => Math.hypot(p.x - d.x, p.z - d.z) < 150); this.mia = L.length ? L.reduce((a, p) => (Math.hypot(p.x - d.x - fx * 12, p.z - d.z - fz * 12) < Math.hypot(a.x - d.x - fx * 12, a.z - d.z - fz * 12) ? p : a)).q : -1; this.voglia = L.length ? limita(L.reduce((a, p) => a + p.peso, 0) / L.length / this.media, 0.45, 1) : 0.7 }
     if (!vicini.length) return null
     for (let k = 0; k < (primo ? 40 : 26); k++) {
-      const p = vicini[Math.random() * vicini.length | 0], dx = p.x - d.x, dz = p.z - d.z, l = Math.hypot(dx, dz), av = dx * fx + dz * fz; if (l < min || l > R || Math.random() * 3 > p.peso * (av > 0 ? 1.4 : primo ? 0.6 : 0.8)) continue
+      const p = vicini[Math.random() * vicini.length | 0], dx = p.x - d.x, dz = p.z - d.z, l = Math.hypot(dx, dz), av = dx * fx + dz * fz; if (l < min || l > R || Math.random() * 3 > p.peso * (av > 0 ? 1.4 : primo ? 0.6 : 0.8) * (p.q === this.mia ? 1.9 : 0.8)) continue
       if (!primo && av < 0 && !veloce && (d.v ?? 0) > 4) continue // da dietro ti raggiunge solo chi va più forte di te
       if (va && !va(p)) continue; if (this.G.chiusa?.(p.x, p.z)) continue; if (this.via && this.via.some(([x, z]) => (x - p.x) ** 2 + (z - p.z) ** 2 < 100)) continue
       if (!primo && (vista ?? [0]).some((g) => { const [x, z] = g ? this.vie[p.q].p(p.s + g) : [p.x, p.z]; return this.vede(d, x, z) })) continue

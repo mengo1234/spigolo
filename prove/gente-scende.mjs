@@ -62,7 +62,7 @@ export async function prova(minuti = 1.5, seme = 11) {
       for (const n of A.lista) if (!n.vivo) prima.set(n, { vivo: false, x: n.x, z: n.z, gx: n.x, gz: n.z })
       if (N % 6 === 0) for (let i = 0; i < V.length; i++) for (let j = i + 1; j < V.length; j++) { const a = V[i], b = V[j]; if (Math.abs(a.x - b.x) > 1 || (a.stato === 'fermo' && b.stato === 'fermo') || a.giu || b.giu) continue; const h = Math.hypot(a.x - b.x, a.z - b.z) < 0.7, key = a.i * 999 + b.i; if (h && !dentro.get(key)) { if (Math.hypot(a.x - d.x, a.z - d.z) < 90) o.vicini++; o.scontri++; (o.quali.scontri ??= []).push([a.ruolo, a.stato, b.ruolo, b.stato, Math.hypot(a.x - d.x, a.z - d.z) | 0]) } dentro.set(key, h) }
       if (N % 30 === 0) { // fila della scuola, vuoti, muri
-        campioni++; const vicini = V.filter((n) => Math.hypot(n.x - d.x, n.z - d.z) < 130).length; if (t > 5 && vicini < 3) o.vuoto++
+        campioni++; const vicini = V.filter((n) => Math.hypot(n.x - d.x, n.z - d.z) < 130).length; if (t > 5 && vicini < 3) o.vuoto++; if (t > 5) { const Y = V.filter((n) => Math.hypot(n.x - d.x, n.z - d.z) < 150 && inVista(d, n.x, n.z)).length; o.davanti = (o.davanti ?? 0) + Y; o.nDavanti = (o.nDavanti ?? 0) + 1; const z = ((o.quali.davanti ??= {})[via.nome] ??= [0, 0]); z[0] += Y; z[1]++ }
         const C = new Map(); for (const n of V) if (n.capo?.vivo && n.stato === 'scia') (C.get(n.capo) ?? C.set(n.capo, []).get(n.capo)).push(n)
         o.classi += C.size; o.bande += A.bande?.length ?? A.gruppi.length
         for (const [m, F] of C) { F.sort((a, b) => a.dietro - b.dietro); let p = m; for (const n of F) { if (m.stato === 'scia' && m.vc > 1.5 && (m.classe?.stato ?? 'scende') === 'scende' && !(m.classe?.t < 6)) o.fila.push(Math.hypot(p.x - n.x, p.z - n.z)); p = n } }
@@ -84,6 +84,7 @@ export async function prova(minuti = 1.5, seme = 11) {
   }
   o.daSolo = Math.round(100 * soli / quadri)
   const q = (L, k) => { const S = [...L].sort((a, b) => a - b); return S.length ? +S[Math.floor((S.length - 1) * k)].toFixed(2) : null }
+  o.davanti = +(o.davanti / o.nDavanti).toFixed(1); delete o.nDavanti; for (const k in o.quali.davanti) { const z = o.quali.davanti[k]; o.quali.davanti[k] = +(z[0] / z[1]).toFixed(1) }
   o.minuti = +(N / 3600).toFixed(1); o.gente = Math.round(o.gente / N); o.ms = +(T / N).toFixed(3); o.msMax = +o.msMax.toFixed(1); o.classi = +(o.classi / campioni).toFixed(1); o.bande = +(o.bande / campioni).toFixed(1); o.vuoto = Math.round(100 * o.vuoto / campioni); o.passaggio = +o.passaggio.toFixed(1)
   o.fila = { min: q(o.fila, 0), mezzo: q(o.fila, 0.5), max95: q(o.fila, 0.95), max: q(o.fila, 1) }; o.traccia = { mezzo: q(o.traccia, 0.5), max95: q(o.traccia, 0.95) }
   return o

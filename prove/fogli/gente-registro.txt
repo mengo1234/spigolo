@@ -1,0 +1,128 @@
+ 0:00  sbruffone 6      «A sinistra.»  [passoSinistra, a 18 m]
+ 0:06  maestro 45       «Guardate due curve più avanti.»  [lezioneGrandi, a 16 m]
+ 0:08  sbruffone 4      «A destra.»  [passoDestra, a 21 m]
+ 0:14        ── chi gioca punta dritto su scia 7
+ 0:14  maestro 45       «Occhio alla fila!»  [scuolaPiano, a 7 m]
+ 0:16        ── chi gioca punta dritto su scia 4
+ 0:30        ── chi gioca cade
+ 0:31  sbruffone 6      «Bella botta. Ti alzi?»  [tuATerra, a 5 m]
+ 0:35  sbruffone 12     «Passo a destra.»  [passoDestra, a 18 m]
+ 0:38  sbruffone 6      «Dai, la prossima va meglio.»  [tuInPiedi, a 3 m]
+ 0:38        ── chi gioca si rialza
+ 0:38  sbruffone 2      «Passo a sinistra.»  [passoSinistra, a 23 m]
+ 0:39  bimbo 19         «Ehi.»  [sfiorato, a 3 m]
+ 0:48        ── chi gioca urta scia 2
+ 0:51  principiante 9   «Piano, sto imparando.»  [sfiorato, a 3 m]
+ 0:51  sbruffone 2      «Complimenti. Impara a frenare.»  [urtato, a 20 m]
+ 1:02  maestro 38       «Mani avanti, come sul manubrio.»  [lezioneBimbi, a 21 m]
+ 1:11  turista 14       «Links, bitte.»  [passoSinistra, a 14 m]
+ 1:20        ── chi gioca cade
+ 1:27  gente 10         «Tutto a posto?»  [tuATerra, a 3 m]
+ 1:28  gente 10         «Prendi fiato, prima.»  [tuInPiedi, a 3 m]
+ 1:28        ── chi gioca si rialza
+ 1:46  gente 10         «Ti fa male qualcosa?»  [altroATerra, a 13 m]
+ 1:46  principiante 37  «Credo di sì. Come mi rialzo?»  [altroRisponde, a 9 m]
+ 1:47  gente 10         «Ehi, piano.»  [sfiorato, a 3 m]
+ 1:47        ── chi gioca urta scia 10
+ 1:50  gente 10         «Ancora tu. Adesso mi incazzo.»  [urtato, a 18 m]
+ 1:58  gente 15         «Mi hai fatto prendere un colpo.»  [sfiorato, a 3 m]
+ 1:59  anziano 18       «Chi arriva da dietro sta attento.»  [sfiorato, a 3 m]
+ 2:01  sbruffone 2      «Ah, è così? Ci vediamo in fondo.»  [superato, a 8 m]
+ 2:01        ── chi gioca urta gruppo 28
+ 2:02  sbruffone 32     «Però. Vediamo se tieni.»  [superato, a 4 m]
+ 2:02  principiante 9   «Ancora? Ma non mi vedi?»  [sfiorato, a 3 m]
+ 2:06  sbruffone 2      «Bella tirata.»  [ripassa, a 4 m]
+ 2:10        ── chi gioca cade
+ 2:10  sbruffone 32     «Hai visto che botta?»  [quello che è appena successo, a 22 m]
+ 2:13  principiante 29  «Sì. Però si muove.»  [quello che è appena successo, a 23 m]
+ 2:15  turista 14       «Rechts, bitte.»  [passoDestra, a 20 m]
+ 2:18        ── chi gioca si rialza
+ 2:32        ── chi gioca passa a un’altra pista
+ 2:44        ── chi gioca punta dritto su gruppo 37
+ 2:51  turista 35       «Langsam, bitte.»  [sfiorato, a 2 m]
+ 2:51        ── chi gioca punta dritto su scia 10
+ 2:52  padre 27         «Avete fame?»  [fra loro, a 23 m]
+ 2:53  bimbo 19         «Ehi.»  [sfiorato, a 3 m]
+ 2:53        ── chi gioca urta scia 19
+ 2:55  bimbo 26         «Sì!»  [fra loro, a 28 m]
+ 2:55  bimbo 19         «Mi hai fatto cadere.»  [urtato, a 25 m]
+ 3:00        ── chi gioca cade
+ 3:06        ── chi gioca urta gruppo 37
+ 3:08        ── chi gioca si rialza
+ 3:09  turista 37       «Hast du keine Augen im Kopf?»  [urtato, a 8 m]
+ 3:17        ── chi gioca si ferma vicino a gruppo 35
+ 3:35  maestro 38       «Piano! C’è una classe!»  [scuolaPiano, a 15 m]
+ 3:40  principiante 7   «Oddio. Piano.»  [sfiorato, a 3 m]
+ 3:40        ── chi gioca urta scia 7
+ 3:41  sbruffone 12     «Serve una mano?»  [altroATerra, a 15 m]
+ 3:50        ── chi gioca cade
+ 3:58        ── chi gioca si rialza
+ 4:01  sbruffone 32     «Pronti? Si scende.»  [partiamo, a 32 m]
+ 4:13  maestro 45       «Busto verso valle, girano le gambe.»  [lezioneGrandi, a 18 m]
+ 4:24        ── chi gioca punta dritto su gruppo 20
+ 4:24  padre 20         «Ci sono i bambini. Piano.»  [sfiorato, a 2 m]
+ 4:24        ── chi gioca urta gruppo 20
+ 4:25        ── chi gioca punta dritto su scia 16
+ 4:40        ── chi gioca cade
+ 4:47  turista 14       «Alles gut? Tutto bene?»  [tuATerra, a 3 m]
+ 4:48  turista 14       «Super. Schönen Tag noch.»  [tuInPiedi, a 3 m]
+ 4:48        ── chi gioca si rialza
+ 4:55        ── chi gioca urta scia 13
+ 4:58  gente 13         «Ero davanti io. Dovevi frenare tu.»  [urtato, a 15 m]
+ 5:00  sbruffone 4      «Tutto bene?»  [altroATerra, a 34 m]
+ 5:13  maestro 38       «Piano in curva. Così.»  [lezioneBimbi, a 15 m]
+ 5:13  principiante 7   «Tu passa di là, per favore.»  [riconosce, a 4 m]
+ 5:14        ── chi gioca punta dritto su gruppo 29
+ 5:19        ── chi gioca punta dritto su gruppo 23
+ 5:22        ── chi gioca punta dritto su gruppo 27
+ 5:27  bimbo 19         «Ehi.»  [sfiorato, a 2 m]
+ 5:30        ── chi gioca cade
+ 5:38        ── chi gioca si rialza
+ 5:45        ── chi gioca urta scia 5
+ 5:48  bimbo 5          «Mi hai fatto cadere.»  [urtato, a 17 m]
+ 6:00  sbruffone 24     «Vado troppo forte?»  [fra loro, a 24 m]
+ 6:03  principiante 27  «Un po’. Aspettami alla prossima.»  [fra loro, a 14 m]
+ 6:04        ── chi gioca punta dritto su scia 6
+ 6:06  anziano 18       «Ti tengo d’occhio, eh.»  [riconosce, a 10 m]
+ 6:09        ── chi gioca punta dritto su scia 10
+ 6:12  maestro 45       «Piano! C’è una classe!»  [scuolaPiano, a 30 m]
+ 6:19  gente 15         «Ah, sei tu. Un po’ più piano, adesso?»  [riconosce, a 4 m]
+ 6:20        ── chi gioca cade
+ 6:25  maestro 45       «La curva si chiude. Se la lasciate aperta, prendete velocità.»  [spiegaGrandi, a 18 m]
+ 6:28        ── chi gioca si rialza
+ 6:28  gente 49         «E se prendo velocità?»  [allievoRisponde, a 22 m]
+ 6:39        ── chi gioca passa a un’altra pista
+ 6:54        ── chi gioca punta dritto su gruppo 24
+ 6:57        ── chi gioca punta dritto su gruppo 29
+ 7:00        ── chi gioca spara un colpo
+ 7:00        ── chi gioca punta dritto su gruppo 28
+ 7:03        ── chi gioca punta dritto su scia 10
+ 7:10        ── chi gioca cade
+ 7:18        ── chi gioca si rialza
+ 7:19  principiante 29  «Oddio. Piano.»  [sfiorato, a 3 m]
+ 7:44  maestro 45       «Rallenta, qui stanno imparando!»  [scuolaPiano, a 30 m]
+ 7:45        ── chi gioca urta allievo 49
+ 7:46        ── chi gioca urta allievo 48
+ 7:59  sbruffone 2      «Guarda chi c’è. Hai imparato a frenare?»  [riconosce, a 14 m]
+ 8:00        ── chi gioca cade
+ 8:08        ── chi gioca si rialza
+ 8:22        ── chi gioca passa a un’altra pista
+ 8:34        ── chi gioca punta dritto su scia 3
+ 8:50        ── chi gioca cade
+ 8:50  sbruffone 16     «A sinistra.»  [passoSinistra, a 9 m]
+ 8:52  sbruffone 16     «Bella botta. Ti alzi?»  [tuATerra, a 3 m]
+ 8:58  sbruffone 16     «Dai, la prossima va meglio.»  [tuInPiedi, a 3 m]
+ 8:58        ── chi gioca si rialza
+ 9:09  maestro 38       «Hai messo il peso dentro. Riprova sull’altro sci.»  [corregge, a 28 m]
+ 9:10  bimbo 25         «Ehi.»  [sfiorato, a 3 m]
+ 9:10        ── chi gioca urta gruppo 25
+ 9:13  bimbo 43         «Ho le gambe stanche.»  [allievoRisponde, a 20 m]
+ 9:13  bimbo 25         «Mi hai fatto cadere.»  [urtato, a 18 m]
+ 9:15  padre 37         «State vicini.»  [arrivi, a 11 m]
+ 9:20  gente 3          «Valanga! Giù!»  [valanga, a 24 m]
+ 9:20        ── chi gioca viene giù una valanga
+ 9:24        ── chi gioca punta dritto su scia 3
+ 9:40        ── chi gioca cade
+ 9:48        ── chi gioca si rialza
+ 9:59  sbruffone 12     «Passo a sinistra.»  [passoSinistra, a 13 m]
+68 frasi · insieme al massimo 2

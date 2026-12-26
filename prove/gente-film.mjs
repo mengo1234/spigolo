@@ -40,13 +40,13 @@ try {
       sc.passo(0.001, { ...posa, piega: 45, base: 1 }); sc.tu.gruppo.visible = false
       if (window.__che === 'folla') { const Y = [Math.sin(d.rotta), -Math.cos(d.rotta)], w = [d.x - Y[0] * 5, d.z - Y[1] * 5, 5.5, d.x + Y[0] * 30, d.z + Y[1] * 30]; C = C ? C.map((q, i) => q + (w[i] - q) * 0.3) : w; occhio(C.slice(0, 3), [C[3], C[4], 0], 50) }
       else if (L.length) { const c = { x: L.reduce((a, q) => a + q.x, 0) / L.length, z: L.reduce((a, q) => a + q.z, 0) / L.length }; segue(c, window.__che === 'classe' ? 15 : 9, 5, window.__che === 'classe' ? 5.5 : 3.2, 46) }
-      disegna(1 / 60); if (n === 7) window.__dice = L.slice(0, 5).map((q) => [q.stato, q.x - sc.c.position.x, q.y - sc.c.position.y, q.z - sc.c.position.z, q.g.position.y - q.y, q.g.visible, !!q.g.parent, q.corpoVero?.g.visible, q.corpoVero?.mix, q.maglie.map((m) => m.visible)].map((v) => typeof v === 'number' ? +v.toFixed(1) : v)); return sc.r.domElement.toDataURL('image/jpeg', 0.9)
+      disegna(1 / 60); return sc.r.domElement.toDataURL('image/jpeg', 0.9)
     }
   }, [E.LIVELLO, E.PISTA, +(E.DA ?? 160)])
   for (const che of voglio.length ? voglio : ['classe', 'gruppo', 'folla']) {
     const t = Date.now(), r = await p.evaluate((c) => window.__via(c), che); console.log(che, r ?? 'nessuno'); if (!r) continue
-    for (let k = 0; k < SEC * FPS; k++) writeFileSync(`${dir}/${che}-${String(k).padStart(3, '0')}.jpg`, Buffer.from((await p.evaluate((n) => window.__foto(n), E.DICE && !k ? 7 : Math.round(60 / FPS))).split(',')[1], 'base64'))
-    if (E.DICE) console.log(JSON.stringify(await p.evaluate(() => window.__dice)))
+    for (let k = 0; k < SEC * FPS; k++) writeFileSync(`${dir}/${che}-${String(k).padStart(3, '0')}.jpg`, Buffer.from((await p.evaluate((n) => window.__foto(n), Math.round(60 / FPS))).split(',')[1], 'base64'))
+
     spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', FPS, '-i', `${dir}/${che}-%03d.jpg`, '-pix_fmt', 'yuv420p', '-crf', '27', `${dir}/${che}.mp4`]); console.log(`  ${((Date.now() - t) / 1000).toFixed(0)} s`)
   }
 } finally { await b.close() }
