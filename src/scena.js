@@ -1,4 +1,5 @@
 // Regia 3D: mondo, sciatori, camera, qualità adattiva.
+import { corpoFrena } from './corpo-frena.js'
 import { Guardia } from './guardia.js'
 import { corica, posaCaduta } from './caduta.js'
 import { ruzzolaTavola } from './tavola-cade.js'
@@ -248,7 +249,7 @@ export class Scena {
   scia(dt, posa) {
     const d = this.d, x = centro(d.s) + d.x, z = -d.s, dc = (centro(d.s + 1) - centro(d.s - 1)) / 2, rot = d.rotta + Math.atan(dc)
     this.sVista = d.s
-    const p = { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: d.rotta / Math.PI * 180, spazza: d.spazza ?? 0 }
+    const p = { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: d.rotta / Math.PI * 180, spazza: d.spazza ?? 0 }; if (this.anima.gioco) corpoFrena(this, d, p, dt) // nelle lezioni la posa resta la tua
     this.tu.applica(posaCaduta(posaTrick(p, posa, d.trick), d.caduta)); const suolo = this.mondo.altezza(x, z), quota = d.aria ? d.y : suolo; this.tu.colloca(x, z, this.mondo, rot, quota); corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick)
     this.sbuffi(p, this.fx.sp, dt)
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
