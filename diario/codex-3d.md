@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Aggiornare le valutazioni in `diario/voti-3d.json`.
 
-**206 di 1257 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**210 di 1260 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Sono collegati 58 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
@@ -421,10 +421,13 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | oste | getto | [oste.js](../src/oste.js) | — | — | — |
 | oste | coltello | [oste.js](../src/oste.js) | — | — | — |
 | oste | speck | [oste.js](../src/oste.js) | — | — | — |
+| consolle-festa | consolle | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Piano di metallo, giunti, sei assi e maniglie. Mancano ancora i cavi e il passaggio per le prese.](../prove/fogli/codex-palco-festa.jpg) |
+| consolle-festa | bancoMixer | [consolle-festa.js](../src/consolle-festa.js) | 3 | 8 | [Quattro canali e due banchi sotto le mani. Display e indicatori ancora statici.](../prove/fogli/codex-palco-festa.jpg) |
+| consolle-festa | piatto | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Disco a solchi, puntina e contrappeso. Il disco resta fermo.](../prove/fogli/codex-palco-festa.jpg) |
+| consolle-festa | diffusore | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Membrane profilate, griglia, maniglie, prese posteriori e piedini. Resta da controllare la risposta in controluce.](../prove/fogli/codex-palco-festa.jpg) |
 | terrazza | pelle | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | bottiglia | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | sdraio | [terrazza.js](../src/terrazza.js) | — | — | — |
-| terrazza | cassa | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | braciere | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | tinozza | [terrazza.js](../src/terrazza.js) | — | — | — |
 | terrazza | banco | [terrazza.js](../src/terrazza.js) | — | — | — |
