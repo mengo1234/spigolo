@@ -35,6 +35,8 @@ export const SCHEDE = {
   motoslitta: { massa: 260, soglie: [1, 4, 30000], materia: 'metallo', pezzi: { coccio: 5 }, libero: true, perde: 1800 },
   arco: { massa: 400, soglie: [1, Infinity, Infinity], materia: 'gomma', pezzi: {} },
 }
+/** Quanto si è larghi quando si va contro qualcosa: spalle, braccia e un po' di manica, perché beccare un palo deve venire facile. Entro il cuore il colpo è pieno. */
+export const PRESA = 0.75, LARGO = 0.25, pienezza = (scarto) => Math.sqrt(Math.max(0.05, 1 - (Math.max(0, scarto - 0.35) / 0.42) ** 2))
 export const GRADI = ['niente', 'piega', 'cade', 'rompe']
 
 /**

@@ -177,7 +177,7 @@ export class Animali {
     if (b.perde > 0 && this.sangue && b.v > 0.3 && (b.goccia -= b.v * dt) < 0 && D < 160) { b.goccia = 0.35 + Math.random() * 0.9; const h = b.C.O.anca * b.k, l = (Math.random() - 0.5) * 0.2; this.tracce.metti(I.goccia, b.x + Math.cos(b.rotta) * l, b.z - Math.sin(b.rotta) * l, (0.03 + 0.05 * Math.random()) * (0.5 + h), Math.random() * 6, Math.min(1, b.perde)) }
     if (!b.segnato && D < 72) { b.segnato = true; this.calpesta(b) }
     // addosso a chi scia
-    if (D < S.raggio + 0.42 && Math.abs(m.y - b.y) < 1.6 && !this.toccato && !(b.salvo > this.t)) { this.toccato = b; b.salvo = this.t + 2.5 }
+    if (D < S.raggio + 0.7 && Math.abs(m.y - b.y) < 1.6 && !this.toccato && !(b.salvo > this.t)) { this.toccato = b; b.salvo = this.t + 2.5 }
   }
   pensa(b, dt, D) {
     const S = b.S, m = this.me, g = b.g, corsa = 0.55 + 0.75 * limita(m.v / 9, 0, 1), vede = S.vede * (0.6 + 0.4 * limita(m.v / 8, 0, 1)), fugge = S.fugge * corsa
