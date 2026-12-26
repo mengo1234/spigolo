@@ -482,7 +482,9 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7], foto = false
               spinta+=(piega_+coda_/max(1.,somma_)*(1.-preso_))*cede; }
             // i rami bassi si posano sulla neve invece di entrarci
             M+=spinta;
-            if(fronda>=.5 && !(fronda>3.4 && fronda<3.6)){ float a=M.y-pie.y-.25-dot(pendio,M.xz-pie.xz), sotto=.10+.05*sin(position.x*90.+position.z*70.)+.10*smoothstep(.3,1.2,r); if(a<sotto+.30) M.y+=sotto+.30*exp((a-sotto-.30)/.30)-a; }
+            if(fronda>=.5 && !(fronda>3.4 && fronda<3.6)){ vec3 fusto_=instanceMatrix[1].xyz/grande; float corica_=1.-smoothstep(.55,.85,abs(fusto_.y)); vec3 asse_=pie+fusto_*dot(M-pie,fusto_);
+              float a=mix(M.y-pie.y-.25-dot(pendio,M.xz-pie.xz),M.y-asse_.y+grande*.10,corica_), sotto=.10+.05*sin(position.x*90.+position.z*70.)+.10*smoothstep(.3,1.2,r);
+              if(a<sotto+.30){ float su_=sotto+.30*exp((a-sotto-.30)/.30)-a; M.y+=su_; if(corica_>.01){ vec2 via_=M.xz-asse_.xz; M.xz+=via_/max(length(via_),.05)*su_*.6*corica_; } } } // un albero steso poggia sui rami di sotto, che si schiacciano e si aprono di lato: il piano è sotto il fusto, non al suo piede
             vec3 dm=M-(instanceMatrix*vec4(transformed,1.)).xyz; transformed+=vec3(dot(dm,instanceMatrix[0].xyz)/(largo_*largo_),dot(dm,instanceMatrix[1].xyz)/(grande*grande),dot(dm,instanceMatrix[2].xyz)/(largo_*largo_)); }
           // le sagome intere seguono il pendio in basso, così non restano mezze sepolte a monte e sospese a valle
           if(fronda<-.1){ vec3 q=(instanceMatrix*vec4(position,1.)).xyz-instanceMatrix[3].xyz; transformed.y+=dot(pendio,q.xz)/length(instanceMatrix[1].xyz)*(1.-smoothstep(.0,.55,position.y)); } }`)

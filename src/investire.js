@@ -64,7 +64,7 @@ export class Investire {
   sotto(q, dt) {
     const f = q.f, L = this.lotta; if (q.T.di !== 'gatto' || !L?.vivi.length || !f) return; const s = Math.sin(f.rotta), c = Math.cos(f.rotta), v = Math.hypot(f.vx, f.vz)
     for (const V of L.vivi) {
-      const A = V.R.A; if (V.morto || !V.R.giu || !A || (V.n?.servizio && v < 0.2)) continue; const m = V.punto('pancia', this.o ??= {}); if (Math.hypot(m.x - f.x, m.z - f.z) > 5 || Math.abs(m.y - f.y) > 2) continue; let busto = 0, preso = 0; const arto = {}
+      const A = V.R.A; if (V.morto || V.lama || !V.R.giu || !A || (V.n?.servizio && v < 0.2)) continue; const m = V.punto('pancia', this.o ??= {}); if (Math.hypot(m.x - f.x, m.z - f.z) > 5 || Math.abs(m.y - f.y) > 2) continue; let busto = 0, preso = 0; const arto = {}
       for (let i = 0; i < N; i++) {
         const j = i * 3, o = V.fuori({ x: A.p[j], y: A.p[j + 1], z: A.p[j + 2] }), dx = o.x - f.x, dz = o.z - f.z, al = dx * s - dz * c, l = dx * c + dz * s, su = V.R.c.suolo(A.p[j], A.p[j + 2]), al2 = A.p[j + 1] - su; if (al > 3.5 || al < -3 || Math.abs(l) > 2.1) continue
         if (al < CINGOLI.su && al > CINGOLI.giu && Math.abs(l) > CINGOLI.da && Math.abs(l) < CINGOLI.a) { const h = su + (i < 6 ? 0.075 : 0.045); A.p[j + 1] = Math.min(A.p[j + 1], h); A.o[j] = A.p[j]; A.o[j + 1] = A.p[j + 1]; A.o[j + 2] = A.p[j + 2]; preso++; if (i < 6) busto++; for (const n of QUALI) if (ARTI[n].punti.includes(i)) arto[n] = true } // sotto il cingolo la neve non scorre: chi c'è resta inchiodato lì
