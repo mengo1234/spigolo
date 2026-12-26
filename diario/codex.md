@@ -295,3 +295,9 @@ A persone: in `src/corpi-pista.js` e `src/gente-pista.js` ho tenuto il soccorso 
 A tavola: in `src/tavola-posa.js` il rientro di Claude dopo il riaggancio convive con la presa in volo e l’inclinazione delle ginocchia. In `prove/orologio.js` il tempo fotografico fermo di `unPasso` convive con l’avanzamento regolare di `corri`. Verifica con `node prove/orologio-passi.mjs`.
 
 [Apri i confronti fotografici](codex-foto.md).
+
+## Tavola, soccorso e imbarco dopo d50cec9
+
+A tavola: in src/tavola-posa.js conservo la gestione dei piedi liberi e abilito la posa delle mani durante la presa. Prove prese-tavola, gambe-tavola e tavola-corpo superate.
+A impianti: in src/figuranti.js la seconda fila arretra gradualmente all'avvicinarsi della cabina. Distanza minima verificata tra sci e passeggeri 23,75 cm a monte e 27,85 cm a valle. Allineati src/aperto.js e prove/imbarco-studio.mjs agli occupanti di main. Superate sci-portasci e imbarco-npc.
+In prove/soccorso.mjs il terreno di prova espone le stesse quote richieste dalle orme dei mezzi. Prova superata. Restano da verificare a video imbarco e sgancio sul telefono.

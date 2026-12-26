@@ -238,10 +238,14 @@ export class Figuranti {
       const c = valle ? primo + q : primo - q, tau = valle ? quando + c * K.ogni - t : t - quando - c * K.ogni, quanti = equipaggio(i, c)
       if (!quanti || tau < 0 || tau >= (valle ? 2 * K.ogni : 13)) continue
       const veicolo = this.pendole[veicoloDi(K, c)]
+      // Se due cabine di seguito hanno passeggeri, chi aspetta la seconda
+      // lascia spazio agli sci in spalla della prima fila. Si usa il tempo
+      // del percorso anche per il passo, senza cambiare la soglia d'imbarco.
+      const fila = valle && q && equipaggio(i, c - 1) ? 2.2 * smooth(K.ogni, K.ogni + 5.4, tau) : 0
       for (let j = 0; j < quanti; j++) {
         const indice = ORDINE_CABINA[j], posto = POSTI_CABINA[indice] // prima i due accanto alla porta
         const o = this.piedi[indice + (tau >= K.ogni ? 4 : 0)]
-        const m = allaPorta(posto, j, valle, tau, velocita)
+        const m = allaPorta(posto, j, valle, tau + fila, velocita)
         const p = W(m.x, m.z, m.su)
         p[1] += (fune + posto.y - p[1]) * m.aBordo
         o.scale.setScalar(1 - (1 - posto.scala) * m.aBordo)
