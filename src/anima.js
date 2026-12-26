@@ -10,7 +10,7 @@ import { BRACCIA } from './sciatore.js'
 // mani avanti e larghe, gomiti fuori, busto sulle tibie. Appena le muovi vedi le tue, e nelle lezioni sempre.
 const ASSETTO = { sopraS: [-0.52, -0.74, 0.42], sottoS: [-0.12, -0.2, 0.97], sopraD: [0.52, -0.74, 0.42], sottoD: [0.12, -0.2, 0.97] }
 // A uovo: gomiti davanti alle ginocchia, mani unite davanti al viso, bastoni stretti sotto le braccia.
-const UOVO = { sopraS: [-0.1, -0.74, 0.67], sottoS: [0.52, 0.62, 0.6], sopraD: [0.1, -0.74, 0.67], sottoD: [-0.52, 0.62, 0.6] }
+const UOVO = { sopraS: [-0.65, -0.33, 0.7], sottoS: [0.93, 0.17, 0.32], sopraD: [0.65, -0.33, 0.7], sottoD: [-0.93, 0.17, 0.32] }
 const misto = (a, b, t) => a + (b - a) * t
 // Ma appena muovi un braccio comandi tu: gli aiuti valgono solo finché pende fermo lungo il fianco.
 const sfuma = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
@@ -25,7 +25,19 @@ function discesa(d) {
   return Math.tan((d.gradi ?? 13) / 57.3)
 }
 // Le braccia della spinta doppia: tutte avanti a piantare, poi lunghe dietro i fianchi.
-const PIANTA = { sopraS: [-0.3, -0.5, 0.8], sottoS: [0.02, 0.32, 0.95], sopraD: [0.3, -0.5, 0.8], sottoD: [-0.02, 0.32, 0.95] }, DIETRO = { sopraS: [-0.34, -0.8, -0.5], sottoS: [-0.14, -0.72, -0.68], sopraD: [0.34, -0.8, -0.5], sottoD: [0.14, -0.72, -0.68] }
+const PIANTA = { sopraS: [-0.3, -0.5, 0.8], sottoS: [0.02, 0.32, 0.95], sopraD: [0.3, -0.5, 0.8], sottoD: [-0.02, 0.32, 0.95] }, DIETRO = { sopraS: [-0.34, -0.53, -0.8], sottoS: [-0.14, -0.94, -0.31], sopraD: [0.34, -0.53, -0.8], sottoD: [0.14, -0.94, -0.31] }
+
+// La remata automatica segue un arco. Il gomito passa sotto la spalla
+// prima del pugno e rimane un po' flesso anche alla fine della spinta.
+function remare(B, lato, dietro, quanto) {
+  const arco = Math.sin(Math.PI * dietro)
+  for (const n of ['sopra', 'sotto']) {
+    const k = n + lato, v = B[k]
+    for (let j = 0; j < 3; j++) v[j] = misto(v[j], misto(PIANTA[k][j], DIETRO[k][j], dietro), quanto)
+    if (n === 'sopra') v[1] -= .44 * arco * quanto
+    else v[2] += .59 * arco * quanto
+  }
+}
 
 export class Anima {
   constructor() { this.molla = 0; this.vm = 0; this.vy = 0; this.lato = 0; this.punta = [0, 0]; this.t = 0; this.slancio = 0; this.spinta = 0; this.lungo = 0; this.patt = 0; this.fase = 0; this.colpo = 0; this.dondolo = [{ x: 0, z: 0, vx: 0, vz: 0 }, { x: 0, z: 0, vx: 0, vz: 0 }] }
@@ -93,8 +105,8 @@ export class Anima {
       a[0] += fuori * ((0.1 * curva + (this.gioco ? 0.16 * fresca * (1 - uovo) : 0)) * w + (this.gioco ? 0.7 * spinge : 0)); s[1] += 0.02 * trema
       if (this.gioco) s[0] += fuori * 0.3 * spinge // nella spinta le mani passano larghe: si vedono anche da dietro
       const rema = patt * w * (1 - Math.max(spinta, moto)) // solo le braccia che non stai muovendo
-      if (rema > 0.01) { for (const n of ['sopra', 'sotto']) { const B = braccia[n + l]; for (let j = 0; j < 3; j++) B[j] = misto(B[j], misto(PIANTA[n + l][j], DIETRO[n + l][j], remata), rema) } pali = Math.max(pali, rema * sfuma(0, 0.25, Math.sin(2 * this.fase - 0.7))) }
-      if (tasto) { for (const n of ['sopra', 'sotto']) { const B = braccia[n + l]; for (let j = 0; j < 3; j++) B[j] = misto(B[j], misto(PIANTA[n + l][j], DIETRO[n + l][j], tasto.dietro), tasto.quanto) } pali = Math.max(pali, tasto.quanto * Math.sin(Math.PI * limita(tasto.dietro * 1.1, 0, 1))) }
+      if (rema > 0.01) { remare(braccia, l, remata, rema); pali = Math.max(pali, rema * sfuma(0, 0.25, Math.sin(2 * this.fase - 0.7))) }
+      if (tasto) { remare(braccia, l, tasto.dietro, tasto.quanto); pali = Math.max(pali, tasto.quanto * Math.sin(Math.PI * limita(tasto.dietro * 1.1, 0, 1))) }
       if (d.aria) { // braccia larghe che lavorano, una contro l'altra, per restare in equilibrio; prima di toccare vanno avanti
         const mulino = Math.sin(this.t * 7.5 + (i ? 0 : 2.4)), q = w * Math.max(aria, 0.35)
         a[0] += fuori * (0.35 + 0.5 * aria * (1 - pop)) * w; a[1] += (0.25 + 0.3 * aria + 0.16 * aria * mulino) * w; a[2] += (0.5 * cerca - 0.3 * raccolta + 0.12 * aria * Math.cos(this.t * 7.5 + (i ? 0 : 2.4))) * q

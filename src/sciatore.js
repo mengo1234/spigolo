@@ -6,6 +6,7 @@ import { limita } from './corpo.js'
 import { NeveAddosso } from './neve-addosso.js'
 import { Atleta, atletiPronti } from './atleta.js'
 import { materiali } from './attrezzi.js'
+import { orientaBastone } from './presa-bastoni.js'
 import { ManiAddosso, carica as caricaMani, POLSO, PUGNO } from './mani-addosso.js'
 import { casco, occhiali } from './caschi.js'
 import { Zaino, ZAINI_DI } from './zaini.js'
@@ -398,7 +399,9 @@ export class Sciatore {
       if (p.sede) { const { w, appesi } = p.sede; if (appesi) verso(l * 0.1, -1, -0.1, w); else verso(l * 0.12, -giu, -oltre, w) } // da seduti: penzolano fuori dalle ginocchia, o puntano sul pavimento della cabina
       verso(l * 0.38, -1, -0.12, p.ciondola?.[i] ?? 0) // la mano fa altro: il bastone pende dal laccio
       if (C) voluta.lerp(vec(C.as[i]), k)
-      this.impugna(i, polso, v, voluta, sciolto * (1 - k), p.sede?.appesi ? p.sede.w : 0); if (kT(i) > 0.02) this.afferra(i, polso, v, T[i], p); else if (!C && p.appeso?.[i] > 0.02) this.appendi(i, polso, p, limita(p.appeso[i], 0, 1))
+      const punta = limita((Math.max(p.punta?.[i] ?? 0, p.spinge ?? 0) - .42) * 2.5, 0, 1)
+      this.impugna(i, polso, v, voluta, sciolto * (1 - k), p.sede?.appesi ? p.sede.w : 0, punta, p.uovo ?? 0)
+      if (kT(i) > 0.02) this.afferra(i, polso, v, T[i], p); else if (!C && p.appeso?.[i] > 0.02) this.appendi(i, polso, p, limita(p.appeso[i], 0, 1))
       const b = this.bastoni[i], via = C ? C.cadute[i] : 0, appeso = kT(i) > 0.02 || !C && p.appeso?.[i] > 0.02, g = this.guanti[i].mano
       if (A) this.punti.manine[i].copy(g.position)
       this.dita.vuole(i, p.mani?.[i] ?? (kT(i) > 0.3 ? T[i].presa ?? (i ? 'grilletto' : 'canna') : via > 0.3 || C?.nascosta ? (g.position.y < 0.22 ? 'neve' : 'sciolta') : (p.presa?.[i] ?? 0) > 0.4 ? 'sbarra' : appeso ? 'sciolta' : 'bastone')); const q0 = p.sparisce?.[i] ?? 0; this.dita.lacci(i, !via && !C?.nascosta && q0 < 0.5, appeso); b.scale.setScalar(Math.max(1e-4, 1 - q0)) // si ritira nel pugno, e ne rispunta
@@ -425,13 +428,22 @@ export class Sciatore {
   }
 
   /** Mette guanto e bastone: il bastone segue il braccio (il polso si piega solo fin dove può) e non entra nella neve. */
-  impugna(i, polso, avambraccio, voluta, sciolto = 0, appeso = 0) { // appeso: in seggiovia il puntale pende sotto gli scarponi
-    const v = avambraccio, asta = voluta.normalize(), pugno = polso.clone().addScaledVector(v, PUGNO)
+  impugna(i, polso, avambraccio, voluta, sciolto = 0, appeso = 0, punta = 0, uovo = 0) { // appeso: in seggiovia il puntale pende sotto gli scarponi
+    const v = avambraccio, asta = voluta.normalize(), P = this.dita.posto(i, 'bastone')
     asta.y += 0.5 * Math.max(0, v.y) * (1 - sciolto); asta.x += 0.3 * v.x * (1 - sciolto); asta.normalize()
-    const c = asta.dot(v), tetto = limita(c, -0.62, 0.45); asta.addScaledVector(v, (tetto - c) * (1 - sciolto)).normalize()
-    const basso = limita((0.03 - pugno.y) / 1.12, -1, 0.3) - 2 * appeso; if (asta.y < basso) { const q = Math.sqrt((1 - basso * basso) / Math.max(1e-4, asta.x * asta.x + asta.z * asta.z)); asta.set(asta.x * q, basso, asta.z * q) }
-    const g = this.guanti[i], q = inPugno(asta.clone().negate(), v), b = this.bastoni[i]; b.position.copy(this.dita.metti(i, polso, q)); const P = this.dita.posto(i, 'bastone'); if (P) b.position.add(V().setFromMatrixPosition(P).applyQuaternion(q)); b.quaternion.copy(q) // il bastone sta nella mano, non la mano sul bastone
-    g.polso.position.copy(polso); g.polso.quaternion.setFromUnitVectors(V(0, 0, 1), v.clone().negate())
+    const tuo = this.atleta?.tipo === 'tu'
+    if (tuo) orientaBastone(i, polso, v, asta, P, LUNGA, appeso, punta, uovo)
+    else {
+      const pugno = polso.clone().addScaledVector(v, PUGNO)
+      const c = asta.dot(v), tetto = limita(c, -0.62, 0.45); asta.addScaledVector(v, (tetto - c) * (1 - sciolto)).normalize()
+      const basso = limita((0.03 - pugno.y) / 1.12, -1, 0.3) - 2 * appeso; if (asta.y < basso) { const q = Math.sqrt((1 - basso * basso) / Math.max(1e-4, asta.x * asta.x + asta.z * asta.z)); asta.set(asta.x * q, basso, asta.z * q) }
+    }
+    const g = this.guanti[i], q = inPugno(asta.clone().negate(), v), b = this.bastoni[i]; b.position.copy(this.dita.metti(i, polso, q)); if (P) b.position.add(V().setFromMatrixPosition(P).applyQuaternion(q)); b.quaternion.copy(q) // il bastone sta nella mano, non la mano sul bastone
+    g.polso.position.copy(polso)
+    const asse = V(0, 0, 1)
+    if (tuo) asse.applyQuaternion(q)
+    g.polso.quaternion.setFromUnitVectors(asse, v.clone().negate())
+    if (tuo) g.polso.quaternion.multiply(q)
   }
 
   /** In caduta: nessuna caviglia rotta. La tibia sta nello scarpone solo fra quasi dritta e mezza flessione e pochi gradi di lato: oltre, gira lo scarpone; e la caviglia resta attaccata alla gamba. Lo sci sganciato non si muove. Torna se ha cambiato qualcosa. */
