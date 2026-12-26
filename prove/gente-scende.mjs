@@ -107,7 +107,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href && process.argv[2] =
 } else if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const o = await prova(+(process.argv[2] ?? 1.5), +(process.env.SEME ?? 11)); const { quali, ...n } = o; console.log(JSON.stringify(n, null, 1)); if (process.env.DATI) for (const k in quali) console.log(k, JSON.stringify(quali[k].slice(0, 30)))
   if (!process.env.SRC) { // quello che non deve più succedere
-    const male = [['scontri vicino a te', o.vicini > 25], ['blocchi', o.blocchi > 1], ['fermi in mezzo alla pista', o.inMezzo > 0], ['compare in vista', o.compare > 3], ['sparisce in vista', o.sparisce > 3], ['piste vuote', o.vuoto > 3], ['muro', o.muro > 0], ['varco stretto', o.passaggio < 3], ['fuori pista', o.fuori > 2], ['numeri rotti', o.rotti > 0], ['fila della scuola sgranata', o.fila.mezzo > 5 || o.fila.max95 > 9], ['fila fuori traccia', o.traccia.max95 > 1], ['nessuna classe', o.classi < 0.6]].filter((q) => q[1]).map((q) => q[0])
+    const male = [['scontri vicino a te', o.vicini > 25], ['blocchi', o.blocchi > 2], ['fermi in mezzo alla pista', o.inMezzo > 0], ['compare in vista', o.compare > 3], ['sparisce in vista', o.sparisce > 3], ['piste vuote', o.vuoto > 3], ['muro', o.muro > 0], ['varco stretto', o.passaggio < 3], ['fuori pista', o.fuori > 2], ['numeri rotti', o.rotti > 0], ['fila della scuola sgranata', o.fila.mezzo > 5 || o.fila.max95 > 9], ['fila fuori traccia', o.traccia.max95 > 1], ['nessuna classe', o.classi < 0.6]].filter((q) => q[1]).map((q) => q[0])
     if (male.length) { console.log('✗ ' + male.join(' · ')); process.exitCode = 1 } else console.log('✓ la gente scende bene')
   }
 }

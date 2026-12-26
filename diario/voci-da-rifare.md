@@ -1,0 +1,1212 @@
+# Voci da rifare
+
+Testi cambiati il 26/12 perché «sembravano tutti pazzi». Chi registra trova qui quelli che avevano già una registrazione (adesso non parte più: il testo deve combaciare) e quelli nuovi, con chi li dice e quando. Il censimento intero è `battute.tsv`.
+
+## Registrazioni che non servono più (410)
+
+- Tu, sì, tu! Passa da me. Ti spiego a cosa servono le lamine.
+- Fermo lì. Tu scii o sposti la neve?
+- Certo. E io sono una ballerina.
+- Onesto. È già un inizio.
+- Toni. Cinquant’anni di lamine. Le ginocchia, ottanta.
+- La curva la fa lo spigolo. Tu devi solo non disturbare.
+- Io sono qui. La neve, fino ad aprile.
+- Di più! Ginocchia dentro la curva!
+- Passa fra i pali. E inclina, non girare le spalle!
+- Senti il binario? Se senti grattare, è formaggio.
+- Adesso più stretto. Aspetta che lo sci ti porti.
+- Due binari puliti. Mi è entrato qualcosa nell’occhio.
+- Metà lama e metà rastrello. Ma la metà buona è buona.
+- Tutta la valle, dal Blosegg alle case. Senza pubblico pagante.
+- Ora la vuole Volpe, il campione. Per il suo club privato.
+- Serve qualcuno che lo batta. Non guardare dietro, parlo con te.
+- Brodo! L’unica medicina che non discute.
+- Ne manca. Lo avete annaffiato, il larice?
+- Non ne manca una goccia. Hai le ginocchia di velluto.
+- Greta non scia. Ha paura. Vero, Greta?
+- Non guardarmi così. È il ginocchio nuovo. Quello vecchio sta bene.
+- La slitta ti segue in ritardo. Tu curva prima, e largo.
+- Così. Senti il peso dietro? Non litigarci.
+- Ho visto gente scendere peggio. Senza slitta.
+- Bel viaggio. La Discesa però adesso è tua.
+- Ho un quaderno. Ogni gobba, ogni curva, dal 1974.
+- Nell’89 una ragazza volava. Cadde a due curve dalla fine.
+- Mi fermai. Il pettorale 7 non disse mai il suo nome.
+- Il quaderno. Non c’è più. Berretto viola, è sceso di qui!
+- Milo. Gli ho insegnato io a stare in piedi, a quel… regista.
+- Mettiti a uovo e vai! Io con le stampelle faccio il tifo.
+- Va bene. Tanto ha la telecamera pesante.
+- Giù! A uovo! Mani davanti!
+- Chiudi gli angoli: la strada corta è dentro!
+- Ci siamo. Due chilometri e mezzo, fino alle case di Racines.
+- In piano, basso! È lì che ti scappa, il signorino.
+- Ancora la Discesa? Si può sempre finire in un altro modo.
+- Lama nelle curve, uovo in piano. Lo sai già. Respira.
+- La montagna non scappa. Lui forse sì.
+- Lama! Tieni la linea!
+- Adesso spiana: uovo!
+- È il pezzo del quaderno. Fidati e lascia correre!
+- Primo! Cinquant’anni che aspetto di dirlo di qualcuno.
+- Hai vinto. Nell’89, io ho perso così. E dormo benissimo.
+- Sotto i suoi sci c’è della fonduta. Mi guardi negli occhi?
+- …Pettorale 7?
+- Uno che hai mandato sulla pista sbagliata. Tu, domani, ti alleni.
+- Il pettorale lascialo lì. Sul palo.
+- La Discesa si corre ogni giorno. Se ti torna la pancia, sai dove sono.
+- Sei tu la nuova vittima di Toni? Complimenti.
+- Greta. Il mio baracchino è una slitta con una pentola.
+- Toni ha la schiena bloccata. Gli serve il brodo. Tutto.
+- Il thermos non ha il tappo. L’ha perso lui, nell’89.
+- Il brodo aspetta. Le schiene meno.
+- Curve larghe e tonde! Il brodo non ama gli strappi.
+- Qui è più ripido. Entra piano, esci piano.
+- Se le tenesse lui così, non vivrei di brodo.
+- …Vero.
+- Volpe giura che nel bosco non vive nessuno.
+- Il nessuno ha quattro zampe e mi ruba le croste di pane.
+- Con una foto, il cancello non lo può mettere. È la legge.
+- Avvicinati piano. Fermati. Respira dopo.
+- Lui torna. Il pane lo metto io.
+- È al bordo del bosco, più giù. Arriva lento.
+- Guarda che muso. Sembra Toni quando paga.
+- Hai frenato bene. Pulito, come…
+- Io cucino. Chi te l’ha detto?
+- Come nessuno. Ho la zuppa sul fuoco.
+- Vai. E non dire a Toni che me ne intendo.
+- Lascia stare il quaderno. Ti fa male.
+- …La zuppa.
+- Pettorale 7. L’ho tenuto trentasette anni. Ora è tuo.
+- Nell’89 ero io. Avevo quasi vinto. Tu finiscila.
+- Curva lunga a destra. Entra larga, esci stretta!
+- La valle resta aperta. Zuppa per tutti!
+- Nell’89 qualcuno si fermò per me. Aveva una giacca rossa.
+- Ce ne hai messo. Vieni, la zuppa è pronta.
+- La zuppa oggi costa trecento.
+- Che romantico. Un trattore e una candela.
+- Da lunedì qui c’è un cancello. Soci, spumante, silenzio.
+- Di tutti. Che parola umida.
+- Tu? Ho sciolina più vecchia di te.
+- Portami la sfida per iscritto. Alla mia festa. Se entri.
+- Sei entrato. E sai di birra. Rudi, leggi.
+- Una gara. La Discesa intera. Se vinco io, cancello.
+- Se vinci tu… no, scusa. Mi viene da ridere.
+- Facciamo prima. Trecento monete, e tu hai mal di pancia.
+- Che spreco di dignità. La mia, a stare qui.
+- Mi hai visto a terra. E hai tirato dritto.
+- E sugli sci avevo… formaggio. Fatti qualche domanda.
+- Io avrei fatto uguale. Non è un complimento.
+- Pulito. Mi secca dirlo. Pulito.
+- Ti sei fermato. Stavi vincendo. Perché?
+- Bugiardo. Grazie.
+- Me l’avevano detto. Non ci credevo.
+- Fonduta? …Va bene. Siamo pari.
+- Niente cancello. E il primo socio del club è il ragioniere.
+- Ho vinto. Cancello lunedì. Rudi, il nastro.
+- Ma chi è questo?
+- Trecento. Contale pure, io non sudo mai.
+- Ehi! Ma guarda dove vai!
+- Sei matto?! Vai piano!
+- Ero davanti io: la precedenza è mia!
+- Ma dai, il mio ginocchio!
+- La pista è larga, eh!
+- Al rifugio offri tu, capito?
+- Maresciallo Cardamone. Lei non mi ha visto.
+- È mimetica. In caserma funziona.
+- Ecco. Lei ha un futuro.
+- Rudi, il meccanico di Volpe, esce ogni giorno a quest’ora.
+- Lo segua. Se si volta, lei è un albero.
+- Resto qui. Mimetizzato.
+- Quando rallenta, freni anche lei. Di traverso!
+- Ottimo albero. Continui.
+- Allora? Con chi si è visto?
+- Un berretto viola… e una telecamera. Interessante.
+- In paese ce n’è uno solo. O due. Uno è in lavatrice.
+- Non lo dica a nessuno. Io lo dico solo al bar.
+- Venga subito. È Toni. È caduto provando la Discesa.
+- Il soccorso è fermo al Passo Giovo, c’è un pullman di traverso.
+- La slitta c’è. Le gambe buone le ha lei.
+- Gli tengo compagnia. Ma lui racconta.
+- Buongiorno. Io invece passavo. Il quaderno, prego.
+- Non ho visto niente. Mi viene sempre meglio.
+- Venga, regista. In caserma c’è una luce bellissima.
+- Questa è fonduta. Sembra sciolina. Non è sciolina.
+- Quando Rudi guarda, tu sei neve. Quando non guarda, spalmi.
+- Schade. Die Fondue wird kalt.
+- Piano. E quando si gratta la testa, freni.
+- Profumano di festa. Contento?
+- Però con la fonduta, a cento all’ora… si può fare male.
+- Gut. Vincere si vince con le gambe. Il resto lo mangio io.
+- Deine Wahl. Dein Schlaf.
+- Grüß Gott. Du bist der, der alles umfährt?
+- Luis. Guido Brunhilde. Undici tonnellate, gran carattere.
+- Stanotte la valle è buia e i fari sono rotti. Rotti bene.
+- Tu scendi con la lampada e segui le torce. Io vengo dopo.
+- Gut. Brunhilde schläft gern.
+- Non guardare gli sci. Loro sanno dove sono.
+- Bravo. Augen vor. Occhi avanti.
+- Adesso il bosco. Una torcia, e già cerchi la prossima.
+- Gatto. Delle nevi.
+- Gli sci di Volpe sono là sotto. Con la guardia.
+- Va bene! Va bene. L’ho venduto a Volpe. Cioè, quasi.
+- Mi pagava l’affitto. Tre mesi. E la telecamera.
+- Ehi… lo senti anche tu questo rumore?
+- VALANGA! Non frenare! NON FRENARE!
+- Siamo vivi. E non stavo filmando.
+- Dopo quello che ho fatto? …Ti devo una vita. E un caffè.
+- Giusto. Almeno inquadrami bene.
+- Scusi! Questa è la pista del bar?
+- In cima a cosa? Io sono in cima!
+- Lo sapevo. Il bar aveva un tetto.
+- Ragionier Fumagalli. Seconda ora di sci. Della vita.
+- Mi accompagna giù? Io la seguo. Se non corre.
+- Non mi muovo. Ne sono capace benissimo.
+- Eccomi! Credo. Lei tenga questa velocità!
+- Sto curvando! Lo dica a mia moglie!
+- Ma lei frena senza cadere? È legale?
+- Vivo! E ho lo scontrino.
+- Sa chi mi ha mandato lassù? Uno tutto bianco, tutto dorato.
+- Se le serve un ragioniere, io so contare. Anche i torti.
+- Ho scritto la sfida. In bella copia, tre copie.
+- Volpe è in fondo alla pista. In mezzo ci sono tutti gli altri.
+- Ballano. Non guardano. Alcuni non stanno in piedi già da soli.
+- Intanto controllo le virgole.
+- Curve corte! E chieda permesso!
+- Un attimo. Ho letto il contratto. Tutte le trentuno pagine.
+- Il cancello va aperto a chiunque lo chieda con un modulo.
+- Ne ho stampati novemila.
+- Eccoti! Milo. Filmo tutto, monto niente.
+- Un video su di te, prima della gara. Salti, trick, gloria.
+- Sessanta punti in tre minuti. Io il doppio, ma non si vanta.
+- Tranquillo. La batteria è al tre per cento da ieri.
+- Cerca un trampolino! In aria lancia un trick!
+- Bello! Milioni di visualizzazioni. Forse dodici.
+- Senti… Toni tiene ancora quel quaderno nella giacca rossa?
+- Così. Per il video. Per… l’inquadratura.
+- Ah. Tasca destra? No, così, curiosità.
+- Devo scappare. Letteralmente.
+- Fino in fondo! Ci stai?
+- Quegli sci corrono o li porti a spasso?
+- Tu! Mi devi una rivincita!
+- Ho cambiato la sciolina. Preparati.
+- Ancora tu? Porta le monete!
+- Ti lascio tre metri. Anzi, no.
+- Ti ho sentito russare, là dietro!
+- Prima! Come sempre!
+- Impossibile! Era il vento!
+- Domani mi alleno. Anzi, stasera.
+- Paura, eh?
+- Chi salta più lungo?
+- Io volo. Tu?
+- Rifacciamo! Ho le ali nuove!
+- Stavolta non atterro proprio.
+- Il canguro ero io, ricordi?
+- Vuoi un trampolino da bambini?
+- Ho visto il mare, da lassù!
+- Pista libera, si atterra!
+- Ma tu hai le molle!
+- Ho sbattuto contro una nuvola.
+- Peccato. Volo da solo!
+- Seguimi, se le ginocchia reggono.
+- Ho settantadue anni. Stammi dietro.
+- Ti è riuscita una volta. Vediamo.
+- Ora la riga la faccio stretta.
+- Le curve, caro. Le curve.
+- Più morbido, stavolta.
+- Troppi telefoni, poche curve.
+- Io scio dal cinquantanove.
+- Bella riga. Quasi come la mia.
+- Complimenti. Non dirlo in giro.
+- Buona passeggiata, allora.
+- Spalla a spalla! Chi resta in piedi?
+- Hai mangiato? Io sì.
+- Ho fatto colazione due volte. Vieni!
+- Il livido è guarito. Ancora!
+- Porta il materasso, stavolta!
+- Ti cerco nella neve, dopo.
+- Buona la neve, eh?
+- Sono un armadio. Un armadio veloce.
+- Oplà! Che spalla!
+- Chi ha spostato la montagna?
+- Va bene, vado a mangiare.
+- Hai freddo? Adesso sì! Neve!
+- Tre palle a testa. Io ho già le mie.
+- Ne ho una con il tuo nome!
+- Mi sono allenata sui pupazzi.
+- Ti cola ancora la neve dal collo?
+- Bersaglio! Ciao!
+- Tre su tre! Sembri un pandoro!
+- Ti sta bene il bianco!
+- Ho la neve anche nelle tasche!
+- Pfff! Basta, basta!
+- Allora te la tiro dopo!
+- Li hai battuti tutti. Tocca a me.
+- La montagna mi ha parlato di te.
+- Ancora. Come la neve.
+- Torno sempre. Come l’inverno.
+- Non era il momento. Forse ora.
+- Ascolta la neve, stavolta.
+- Silenzio. Era solo vento.
+- La neve lo sapeva già.
+- Allora esisti davvero.
+- Bene. Ora conosci la strada.
+- Aspetterò.
+- Con me? Volentieri! (sfida-M, sfida-F, p0, p2, p3, p4)
+- Ci sto! Via! (sfida-M, sfida-F, p0, p2, p3, p4)
+- Ancora tu! Stavolta vinco! (sfida-M, sfida-F, p0, p2, p3, p4)
+- Di nuovo? Va bene! (sfida-M, sfida-F, p0, p2, p3, p4)
+- Non male, per un turista! (sfida-M, sfida-F, p0, p2, p3, p4)
+- Offri tu il tè! (sfida-M, sfida-F, p0, p2, p3, p4)
+- Che gambe! Chapeau. (sfida-M, sfida-F, p0, p2, p3, p4)
+- Mi arrendo! (sfida-M, sfida-F, p0, p2, p3, p4)
+- Sarà per un’altra volta. (sfida-M, sfida-F, p0, p2, p3, p4)
+- Fermo lì! (agente)
+- Fermo o sparo! (agente)
+- Eccolo! (agente)
+- Dov’è finito? (agente)
+- L’ho perso! (agente)
+- Cercate nel bosco! (agente)
+- Preso! (agente)
+- Dai che è mio! (agente)
+- Non ce la faccio… (agente)
+- Vai tu! (agente)
+- Rinforzi! (agente)
+- Bravo, mani in alto! (agente)
+- Preso! Mani in alto! (agente)
+- Ancora una e poi rifugio! (pista-M, pista-F)
+- Ho le gambe di legno… (pista-M, pista-F)
+- Ma l’hai visto quello? (pista-M, pista-F)
+- Che neve oggi! (pista-M, pista-F)
+- Aspettiamo gli altri (pista-M, pista-F)
+- Dov’è la Manuela? (pista-M, pista-F)
+- Io da qui non scendo più (pista-M, pista-F)
+- Foto! Foto! (pista-M, pista-F)
+- Resto qui, grazie (pista-M, pista-F)
+- Chi ha messo la neve per terra? (pista-M, pista-F)
+- Cinque minuti e riparto (pista-M, pista-F)
+- Non ridete! (pista-M, pista-F)
+- Pizza! Pizza! (istruttore)
+- Tutti dietro di me! (istruttore)
+- Spazzaneve, bravi! (istruttore)
+- Curvaaa… così! (istruttore)
+- Scusa, sono maestro anche in ferie. Posso? (p0, p1, p2, p3, p4, p5)
+- Ginocchia verso la montagna, spalle verso valle. Provaci! (p0, p1, p2, p3, p4, p5)
+- Aspetta il binario. Quando lo senti, non toccare niente. (p0, p1, p2, p3, p4, p5)
+- Giusto. In ferie bisogna riposare. (p0, p1, p2, p3, p4, p5)
+- Al… telefono? Mio figlio ci guarda i gattini. (p0, p1, p2, p3, p4, p5)
+- Si vede. Hai due binari al posto degli sci. (p0, p1, p2, p3, p4, p5)
+- Bella caduta! Avevi anche preparato la musica? (p0, p1, p2, p3, p4, p5)
+- Nove, dai. Hai perso mezzo punto col berretto. (p0, p1, p2, p3, p4, p5)
+- Io? Io cado solo da fermo. È una specialità. (p0, p1, p2, p3, p4, p5)
+- Va bene. E lascia spazio quando superi: non ha gli occhi dietro nessuno. (p0, p1, p2, p3, p4, p5)
+- Apprezzo. Chi sta sotto ha sempre la precedenza. (p0, p1, p2, p3, p4, p5)
+- Scusa, sei di qui? Io non sono più di nessun posto. (p0, p1, p2, p3, p4, p5)
+- La cartina dice che sono in un lago. (p0, p1, p2, p3, p4, p5)
+- Di là? Dall’altra parte! La tenevo al contrario. (p0, p1, p2, p3, p4, p5)
+- Tieni, per un caffè. E grazie! (p0, p1, p2, p3, p4, p5)
+- Siamo in due. Fa quasi compagnia. (p0, p1, p2, p3, p4, p5)
+- Ahi. Non è rotto. Credo. Mi aiuti a tirarmi su? (p0, p1, p2, p3, p4, p5)
+- Lo sci è andato a sinistra. Io no. (p0, p1, p2, p3, p4, p5)
+- Oplà. Grazie. Tu ti fermi, gli altri mi schivavano. (p0, p1, p2, p3, p4, p5)
+- Regola della pista: chi vede uno a terra si ferma. Sempre. (p0, p1, p2, p3, p4, p5)
+- Certo. Vai. Io resto qui a fare la bandierina. (p0, p1, p2, p3, p4, p5)
+- Tranquillo, c’è posto. Un metro di qua, uno di là. (p0, p1, p2, p3, p4, p5)
+- Sto aspettando gli altri. Da stamattina. (p0, p1, p2, p3, p4, p5)
+- Dici? …Dietro il dosso non mi vede nessuno. Hai ragione. (p0, p1, p2, p3, p4, p5)
+- Mi fermo a bordo. Promesso. (p0, p1, p2, p3, p4, p5)
+- Tu! Tu sei uguale a… a uno. Uno uguale a te. (p0, p1, p2, p3, p4, p5)
+- La montagna gira. Diglielo tu di stare ferma. (p0, p1, p2, p3, p4, p5)
+- Alla neve! E a chi la… la… stende! (p0, p1, p2, p3, p4, p5)
+- Hai ragione. Scendo in cabina. La cabina non beve. (p0, p1, p2, p3, p4, p5)
+- Servus! Schöner Tag, oder? (p0, p1, p2, p3, p4, p5)
+- Super! Schöner Schnee, schöne Leute, schreckliche Handschuhe. (p0, p1, p2, p3, p4, p5)
+- Anche italiano, certo. Qui parliamo tutto, piano. (p0, p1, p2, p3, p4, p5)
+- Fino al rifugio. Chi arriva dopo paga. (p0, p1, p2, p3, p4, p5)
+- Hai gli sci belli. Vediamo se sono anche veloci? (p0, p1, p2, p3, p4, p5)
+- Saggio. Ho il cioccolato nelle gambe, oggi. (p0, p1, p2, p3, p4, p5)
+- Ma tu… ti cercano i carabinieri! C’è pure la foto. Venuta male. (p0, p1, p2, p3, p4, p5)
+- Io? Mai visto nessuno. Nemmeno me. (p0, p1, p2, p3, p4, p5)
+- Certo. Era uno coi tuoi stessi sci. (p0, p1, p2, p3, p4, p5)
+- Guarda chi c’è! Quello che si ferma! (p0, p1, p2, p3, p4, p5)
+- Ciao! Oggi le gambe funzionano, grazie a te. (p0, p1, p2, p3, p4, p5)
+- Ti riconosco dalle curve. Meno male. (p0, p1, p2, p3, p4, p5)
+- Ho una barretta in più. Tieni. (p0, p1, p2, p3, p4, p5)
+- Tu. Mi hai lasciato seduto nella neve. (p0, p1, p2, p3, p4, p5)
+- Tu. Ho ancora il livido a forma di te. (p0, p1, p2, p3, p4, p5)
+- Tu. Di nuovo. (p0, p1, p2, p3, p4, p5)
+- Ehi! Ma guardi dove vai? (p0, p1, p2, p3, p4, p5)
+- Io ero FERMO. Fermo! (p0, p1, p2, p3, p4, p5)
+- La pista è larga quaranta metri. Quaranta! (p0, p1, p2, p3, p4, p5)
+- E non mi spingere! Cioè, spingo io! (p0, p1, p2, p3, p4, p5)
+- Dillo ancora! Dillo più vicino! (p0, p1, p2, p3, p4, p5)
+- Lo vuoi vedere il mio skipass? È VALIDO! (p0, p1, p2, p3, p4, p5)
+- Scusa, dice. SCUSA. Va bene. Quasi. (p0, p1, p2, p3, p4, p5)
+- Mh. Dillo guardandomi. Ho gli occhiali, si vede poco. (p0, p1, p2, p3, p4, p5)
+- Ti fa ridere? A ME non fa ridere! (p0, p1, p2, p3, p4, p5)
+- COSA hai detto? (p0, p1, p2, p3, p4, p5)
+- Levati TU! Io ho pagato! (p0, p1, p2, p3, p4, p5)
+- Non parla. Fantastico. Uno che non parla. (p0, p1, p2, p3, p4, p5)
+- Basta! Tienimi i bastoni! (p0, p1, p2, p3, p4, p5)
+- Ah! In piena fronte! Uno a zero! (p0, p1, p2, p3, p4, p5)
+- …Ho la neve anche nei pensieri. Pari, va bene? (p0, p1, p2, p3, p4, p5)
+- …Hai ragione. Sto litigando con dei guanti a muffola. (p0, p1, p2, p3, p4, p5)
+- I bastoni li raccolgo io. (p0, p1, p2, p3, p4, p5)
+- Però… ho fatto due giri. In aria. Due! (p0, p1, p2, p3, p4, p5)
+- Va bene, va bene. Succede. Buona neve. (p0, p1, p2, p3, p4, p5)
+- Accettata. La prossima volta passa largo. (p0, p1, p2, p3, p4, p5)
+- La torta! Intera, possibilmente. (p0, p1, p2)
+- Cioccolata calda per il nonno. Con la panna sopra. (p0, p1, p2)
+- Dodici uova. Dodici devono arrivare. (p0, p1, p2)
+- Perfetta! Come l’hai portata? (p0, p1, p2)
+- È arrivata anche la panna! (p0, p1, p2)
+- Ho perso il gruppo. Mi porti giù? (p0, p1, p2)
+- È nera o è solo buia? Mi accompagni? (p0, p1, p2)
+- Mia moglie dice che è facile. Lei non c’è. (p0, p1, p2)
+- Grazie! Bacio la pianura. (p0, p1, p2)
+- Lo racconto a tutti! (p0, p1, p2)
+- La caviglia! Ha fatto un rumore da biscotto. (p0, p1, p2)
+- Il ginocchio dice basta. Mi porti giù? (p0, p1, p2)
+- Meglio dell’ambulanza! (p0, p1, p2)
+- Che curve! Quasi mi rifaccio male. (p0, p1, p2)
+- Toni dice che sai usare le lamine. Vediamo? (p0, p1, p2)
+- Ho messo due pali. Ci passi? (p0, p1, p2)
+- Però! Le lamine le hai davvero. (p0, p1, p2)
+- Lo rifacciamo più stretto? (p0, p1, p2)
+- Stasera fiaccolata. Manca chi apre la fila. (p0, p1, p2)
+- Bellissimo. Nessuno è finito nel bosco! (p0, p1, p2)
+- Il camoscio è tornato! Me lo fotografi? (p0, p1, p2)
+- Per il calendario mi manca febbraio. (p0, p1, p2)
+- Che foto! Febbraio è salvo. (p0, p1, p2)
+- Chi arriva dopo paga da bere? (p0, p1, p2)
+- Hai la faccia di uno che arriva secondo. (p0, p1, p2)
+- Va bene, pago io. (p0, p1, p2)
+- Era la sciolina. Sicuro. (p0, p1, p2)
+- Mi ha preso lo zaino! Quello col berretto! (p0, p1, p2)
+- I miei guanti nuovi! Fermalo! (p0, p1, p2)
+- Il mio zaino! C’è ancora il panino! (p0, p1, p2)
+- Ho fatto cinquanta punti. Tu? (p0, p1, p2)
+- Ok, sei di gomma. (p0, p1, p2)
+- Come non detto. (p0, p1, p2)
+- Chiederò a uno bravo. (p0, p1, p2)
+- Piano! Piano! Ho famiglia! (p0, p1, p2)
+- Tutto intero. Quasi tutto. (p0, p1, p2)
+- Aspetti! Non la vedo più! (p0, p1, p2)
+- Troppo rumore! Si è spostato più giù. (p0, p1, p2)
+- Hai frenato come una valanga. Riprova più giù. (p0, p1, p2)
+- Ahia! La gamba! (p0, p1, p2)
+- Più dolce, la prego! (p0, p1, p2)
+- Curve larghe! LARGHE! (p0, p1, p2)
+- Ehi! Le palle di neve no! (p0, p1, p2)
+- Atterraggio originale. (p0, p1, p2)
+- Era un trick o un ricovero? (p0, p1, p2)
+- Ahi! Quella era una curva o una lite?
+- Largo! Sono fragile, non congelato!
+- Dolce! Ho il brodo nello stomaco!
+- Ahi! Più tonda!
+- Largo, ho detto LARGO!
+- Le buche contale tu, io le sento!
+- Aaah! Il ginocchio! Aiuto!
+- Ehi! La birra!
+- Prost… ahia!
+- Il ballo è a destra!
+- Mi hai fatto la doccia!
+- Non… non ti fermi davvero?
+- Maestrooo!
+- Uffa, mi ero quasi alzato!
+- Lo dico alla mamma!
+- Grazie! La prossima volta tengo gli occhi aperti!
+
+## Testi nuovi (764)
+
+### carabinieri.js
+
+- pattuglia, carabinieri: Carabinieri. Si fermi.
+- pattuglia, carabinieri: Si fermi o sparo!
+- pattuglia, carabinieri: È lì, sulla pista.
+- pattuglia, carabinieri: Non si vede più.
+- pattuglia, carabinieri: Contatto perso.
+- pattuglia, carabinieri: Guardate nel bosco.
+- pattuglia, carabinieri: Basta, si fermi.
+- pattuglia, carabinieri: Vai tu, io non ce la faccio.
+- pattuglia, carabinieri: Serve un’altra pattuglia.
+- pattuglia, carabinieri: Così va bene. Mani in alto.
+- pattuglia, carabinieri: È finita. Mani in alto.
+
+### festa.js
+
+- ospite, fame: Buoni, i canederli.
+- ospite, fame: Noch a Runde?
+- ospite, male1: Ho bevuto troppo.
+- ospite, male2: Un attimo… esco.
+- ospite, male3: Adesso va meglio.
+- ospite, ciao: Se vuoi, c’è posto.
+- ospite, ciao: Ciao.
+- ospite, paura: State giù!
+
+### frasi.js
+
+- sciatore, gente, sfiorato: Ehi, piano.
+- sciatore, gente, sfiorato: Passa più largo.
+- sciatore, gente, sfiorato: C’è tutta la pista, eh.
+- sciatore, gente, sfiorato: Mi hai fatto prendere un colpo.
+- sciatore, principiante, sfiorato: Così mi fai cadere.
+- sciatore, principiante, sfiorato: Piano, sto imparando.
+- sciatore, principiante, sfiorato: Oddio. Piano.
+- sciatore, padre, sfiorato: Ci sono i bambini. Piano.
+- sciatore, padre, sfiorato: Occhio ai piccoli, per favore.
+- sciatore, sbruffone, sfiorato: Se vuoi passare, passa. Ma non così.
+- sciatore, sbruffone, sfiorato: Un metro in più, magari.
+- sciatore, anziano, sfiorato: La precedenza è di chi sta sotto.
+- sciatore, anziano, sfiorato: Chi arriva da dietro sta attento.
+- sciatore, turista, sfiorato: Langsam, bitte.
+- sciatore, turista, sfiorato: Vorsicht!
+- maestro scuola, sfiorato: Ho una classe. Passa largo.
+- maestro scuola, sfiorato: Qui sotto ci sono allievi. Rallenta.
+- allievo, sfiorato: Ehi.
+- sciatore, gente, sfiorato: Ancora tu. Stammi lontano.
+- sciatore, gente, sfiorato: È già la seconda volta.
+- sciatore, gente, sfiorato: Ma lo fai apposta?
+- sciatore, principiante, sfiorato: Di nuovo? Ti prego, passa di là.
+- sciatore, principiante, sfiorato: Ancora? Ma non mi vedi?
+- sciatore, padre, sfiorato: Te l’ho già detto. Ci sono i bambini.
+- sciatore, padre, sfiorato: Un’altra volta così e mi arrabbio.
+- sciatore, sbruffone, sfiorato: Hai un problema con me?
+- sciatore, sbruffone, sfiorato: Ancora? Guarda che poi ti vengo dietro.
+- sciatore, anziano, sfiorato: Due volte. Ai miei tempi ti toglievano lo skipass.
+- sciatore, anziano, sfiorato: Allora non hai capito la regola.
+- sciatore, turista, sfiorato: Schon wieder du? Pass doch auf.
+- sciatore, turista, sfiorato: Schon wieder. Das gibt’s doch nicht.
+- maestro scuola, sfiorato: Due volte. Lo skipass te lo faccio ritirare.
+- maestro scuola, sfiorato: Ti ho già visto prima. Rallenta.
+- allievo, sfiorato: Ehi.
+- sciatore, gente, sfiorato: Basta, chiamo i carabinieri.
+- sciatore, gente, sfiorato: Adesso telefono, così la smetti.
+- sciatore, principiante, sfiorato: Non ce la faccio più. Chiamo qualcuno.
+- sciatore, padre, sfiorato: Basta. Con i bambini no. Chiamo i carabinieri.
+- sciatore, sbruffone, sfiorato: Hai rotto le palle. Chiamo i carabinieri.
+- sciatore, anziano, sfiorato: E tre. Adesso ti faccio prendere io.
+- sciatore, turista, sfiorato: Jetzt reicht’s. Ich rufe die Polizei.
+- maestro scuola, sfiorato: Tre volte in mezzo agli allievi. Chiamo la pattuglia.
+- allievo, sfiorato: Ehi.
+- sciatore, gente, urtato: Ma mi hai visto o no?
+- sciatore, gente, urtato: Ero davanti io. Dovevi frenare tu.
+- sciatore, gente, urtato: Potevi farmi male sul serio.
+- sciatore, gente, urtato: Che cavolo fai?
+- sciatore, principiante, urtato: Ero quasi in fondo. Senza cadere.
+- sciatore, principiante, urtato: Mi fa male il polso. Grazie tante.
+- sciatore, padre, urtato: E se prendevi mio figlio?
+- sciatore, padre, urtato: Guarda dove vai. Sono qui coi bambini.
+- sciatore, sbruffone, urtato: Complimenti. Impara a frenare.
+- sciatore, sbruffone, urtato: Se non sai fermarti, resta sulla blu.
+- sciatore, anziano, urtato: Chi sta sotto ha la precedenza. Sempre.
+- sciatore, anziano, urtato: Con la mia età, una botta così non passa in due giorni.
+- sciatore, turista, urtato: Hast du keine Augen im Kopf?
+- sciatore, turista, urtato: Spinnst du? Ich war vor dir.
+- maestro scuola, urtato: Davanti a una classe. Vergognati.
+- allievo, urtato: Mi hai fatto cadere.
+- sciatore, gente, urtato: Di nuovo. Ma ce l’hai con me?
+- sciatore, gente, urtato: Due volte nello stesso giorno. Ma sei fuori?
+- sciatore, gente, urtato: Ancora tu. Adesso mi incazzo.
+- sciatore, principiante, urtato: Ancora tu? Lasciami in pace.
+- sciatore, padre, urtato: Ancora tu. Stai lontano da noi.
+- sciatore, sbruffone, urtato: Un’altra volta e ti butto giù io.
+- sciatore, anziano, urtato: Ancora tu. Mi ricordo la giacca, sai.
+- sciatore, turista, urtato: Schon wieder du! Das war Absicht.
+- maestro scuola, urtato: Sei un pericolo. Ti segnalo alla biglietteria.
+- allievo, urtato: Mi hai fatto cadere.
+- sciatore, gente, urtato: Basta. Chiamo i carabinieri.
+- sciatore, gente, urtato: Adesso la denuncia te la fai tutta.
+- sciatore, principiante, urtato: Io chiamo i carabinieri.
+- sciatore, padre, urtato: Adesso basta. Chiamo i carabinieri.
+- sciatore, sbruffone, urtato: No, stavolta la paghi. Carabinieri.
+- sciatore, anziano, urtato: Tre volte. Ora ci pensa il maresciallo.
+- sciatore, turista, urtato: Jetzt reicht’s. Polizei.
+- maestro scuola, urtato: Pattuglia sulla pista, subito.
+- allievo, urtato: Mi hai fatto cadere.
+- sciatore, gente, tuATerra: Tutto a posto?
+- sciatore, gente, tuATerra: Riesci ad alzarti?
+- sciatore, gente, tuATerra: Fai con calma. Guardo io dietro.
+- sciatore, gente, tuATerra: Ti fa male qualcosa?
+- sciatore, anziano, tuATerra: Non alzarti di colpo. Prima muovi le gambe.
+- sciatore, anziano, tuATerra: Piano. Senti se il ginocchio tiene.
+- sciatore, sbruffone, tuATerra: Bella botta. Ti alzi?
+- sciatore, turista, tuATerra: Alles gut? Tutto bene?
+- maestro scuola, tuATerra: Sci di traverso, poi ti tiri su.
+- sciatore, padre, tuATerra: Tutto bene? Serve una mano?
+- sciatore, principiante, tuATerra: Oddio. Tutto bene?
+- sciatore, gente, tuInPiedi: Bene. Riparti piano.
+- sciatore, gente, tuInPiedi: Meno male. Buona discesa.
+- sciatore, gente, tuInPiedi: Prendi fiato, prima.
+- sciatore, anziano, tuInPiedi: Ecco. Adesso due curve larghe, senza fretta.
+- sciatore, sbruffone, tuInPiedi: Dai, la prossima va meglio.
+- sciatore, turista, tuInPiedi: Super. Schönen Tag noch.
+- sciatore, gente, riconosce: Ah, sei tu. Un po’ più piano, adesso?
+- sciatore, gente, riconosce: La giacca me la ricordo. Occhio.
+- sciatore, sbruffone, riconosce: Guarda chi c’è. Hai imparato a frenare?
+- sciatore, anziano, riconosce: Ti tengo d’occhio, eh.
+- sciatore, padre, riconosce: State vicini a me. Arriva quello di prima.
+- sciatore, turista, riconosce: Ah. Du schon wieder.
+- maestro scuola, riconosce: Fate passare. Quello va forte.
+- sciatore, gente, riconosce: Stammi lontano, hai capito?
+- sciatore, gente, riconosce: Con te ho già dato.
+- sciatore, principiante, riconosce: Tu passa di là, per favore.
+- sciatore, sbruffone, riconosce: Prova ad avvicinarti ancora.
+- sciatore, anziano, riconosce: Tu, alla larga da me.
+- sciatore, padre, riconosce: Stai lontano dai bambini.
+- sciatore, turista, riconosce: Bleib weg von mir.
+- maestro scuola, riconosce: Tieniti lontano dalla classe.
+- sciatore, gente, riconosce: I carabinieri li ho già chiamati.
+- sciatore, gente, riconosce: Vai via. Ti stanno già cercando.
+- sciatore, turista, riconosce: Die Polizei kommt schon.
+- sciatore, gente, altroATerra: Tutto bene?
+- sciatore, gente, altroATerra: Ti fa male qualcosa?
+- sciatore, gente, altroATerra: Serve una mano?
+- sciatore, turista, altroATerra: Alles gut?
+- sciatore, anziano, altroATerra: Resta giù un attimo. Come va?
+- sciatore, gente, altroRisponde: Sì, sì. Dammi un minuto.
+- sciatore, gente, altroRisponde: Tutto intero, grazie.
+- sciatore, gente, altroRisponde: Ho solo preso una punta.
+- sciatore, gente, altroRisponde: Sì. Più che altro la figuraccia.
+- sciatore, turista, altroRisponde: Ja, ja. Alles gut.
+- allievo, altroRisponde: Sì. Ho la neve nei guanti.
+- sciatore, principiante, altroRisponde: Credo di sì. Come mi rialzo?
+- sciatore, gente, caduto: Tutto a posto. Ho preso una punta.
+- sciatore, gente, caduto: Lì sotto è ghiaccio.
+- sciatore, gente, caduto: Niente di rotto.
+- sciatore, principiante, caduto: Non girava più.
+- sciatore, principiante, caduto: Mi si sono incrociati gli sci.
+- sciatore, principiante, caduto: Basta, la prossima la faccio a piedi.
+- sciatore, sbruffone, caduto: Troppo peso indietro.
+- sciatore, sbruffone, caduto: Ecco. Davanti a tutti.
+- sciatore, turista, caduto: Nix passiert.
+- sciatore, anziano, caduto: Con le lamine nuove non mi trovo.
+- allievo, caduto: Mi si è girato lo sci.
+- sciatore, gente, passoDestra: A destra.
+- sciatore, gente, passoDestra: Passo a destra.
+- sciatore, turista, passoDestra: Rechts, bitte.
+- sciatore, gente, passoSinistra: A sinistra.
+- sciatore, gente, passoSinistra: Passo a sinistra.
+- sciatore, turista, passoSinistra: Links, bitte.
+- sciatore, sbruffone, superato: Ah, è così? Ci vediamo in fondo.
+- sciatore, sbruffone, superato: Però. Vediamo se tieni.
+- sciatore, sbruffone, ripassa: Ti aspetto in fondo.
+- sciatore, sbruffone, ripassa: Bella tirata.
+- sciatore, turista, seduto: Ich warte auf die anderen.
+- sciatore, gente, seduto: Aspetto gli altri.
+- sciatore, gente, seduto: Due minuti. Ho le caviglie a pezzi.
+- sciatore, gente, seduto: Mi alzo quando non passa nessuno.
+- sciatore, principiante, seduto: Aspetto che mi tornino le gambe.
+- sciatore, principiante, seduto: Vista da qui è più ripida.
+- sciatore, gente, riposa: Prendo fiato e riparto.
+- sciatore, gente, riposa: Mi bruciano le cosce.
+- sciatore, gente, riposa: Ieri ho sciato troppo. Oggi si paga.
+- sciatore, anziano, riposa: Una volta la facevo senza fermarmi.
+- sciatore, principiante, riposa: È lunga, questa pista.
+- sciatore, turista, riposa: Kurze Pause. Le gambe.
+- sciatore, turista, allaccia: Der Schuh drückt.
+- sciatore, gente, allaccia: Lo scarpone destro mi stringe.
+- sciatore, gente, allaccia: Mi si è aperto un gancio.
+- sciatore, gente, allaccia: Noleggiati stamattina. Un numero in meno.
+- sciatore, turista, guarda: Ich warte auf jemanden.
+- sciatore, gente, guarda: Aspetto un amico. È rimasto su.
+- sciatore, gente, guarda: Guardo da che parte c’è meno gente.
+- sciatore, gente, guarda: Vai pure, io aspetto qui.
+- sciatore, anziano, guarda: Con questa luce si vede fino al Giovo.
+- sciatore, gente, eccoti: Eccoti. Tutto bene?
+- sciatore, gente, eccoti: Ti stavamo aspettando.
+- sciatore, gente, eccoti: Sei indietro di tre curve.
+- sciatore, turista, eccoti: Da bist du ja.
+- sciatore, turista, eccoti: Alles gut?
+- sciatore, padre, eccoti: Eccoti. Stai più vicino, dai.
+- sciatore, gente, scusaRitardo: Sì. Sopra è ghiacciato, andavo piano.
+- sciatore, gente, scusaRitardo: Mi si era slacciato lo scarpone.
+- sciatore, gente, scusaRitardo: Voi correte, io guardo il panorama.
+- sciatore, turista, scusaRitardo: Ja. Oben war es eisig.
+- sciatore, turista, scusaRitardo: Der Schuh war offen.
+- allievo, scusaRitardo: Ho fatto due cadute.
+- allievo, scusaRitardo: Andavi troppo forte.
+- sciatore, gente, arrivi: Ci sei?
+- sciatore, gente, arrivi: Tutto bene lì dietro?
+- sciatore, gente, arrivi: Troppo forte?
+- sciatore, turista, arrivi: Kommst du?
+- sciatore, turista, arrivi: Geht’s?
+- sciatore, padre, arrivi: State vicini.
+- sciatore, padre, arrivi: Ci siete tutti?
+- sciatore, gente, partiamo: Andiamo?
+- sciatore, gente, partiamo: Io vado. Ci vediamo sotto.
+- sciatore, gente, partiamo: Pronti? Si scende.
+- sciatore, turista, partiamo: Gehen wir?
+- sciatore, turista, partiamo: Ich fahre vor.
+- sciatore, padre, partiamo: Andiamo. Dietro di me, uno alla volta.
+- sciatore, padre, partiamo: Pronti? Piano, eh.
+- sciatore, gente, filmo: Vai, ti riprendo da qui.
+- sciatore, gente, filmo: Passa vicino, che ti filmo.
+- sciatore, turista, filmo: Fahr los, ich filme.
+- maestro scuola, scuolaPiano: Piano! C’è una classe!
+- maestro scuola, scuolaPiano: Rallenta, qui stanno imparando!
+- maestro scuola, scuolaPiano: Passa dall’altra parte, grazie!
+- maestro scuola, scuolaPiano: Occhio alla fila!
+- maestro scuola, lezioneBimbi: Punte vicine, code larghe.
+- maestro scuola, lezioneBimbi: Guardate me, non gli sci.
+- maestro scuola, lezioneBimbi: Mani avanti, come sul manubrio.
+- maestro scuola, lezioneBimbi: Piano in curva. Così.
+- maestro scuola, lezioneGrandi: Peso sullo sci esterno.
+- maestro scuola, lezioneGrandi: Busto verso valle, girano le gambe.
+- maestro scuola, lezioneGrandi: Guardate due curve più avanti.
+- maestro scuola, lezioneGrandi: Prima il bastone, poi la curva.
+- maestro scuola, spiegaBimbi: Per frenare spingete i talloni in fuori. Tutti insieme.
+- maestro scuola, spiegaBimbi: Adesso facciamo quattro curve. Restate in fila.
+- maestro scuola, spiegaBimbi: Se avete paura, puntate verso il bordo e vi fermate.
+- maestro scuola, spiegaGrandi: State tutti indietro. Cercate la lingua dello scarpone.
+- maestro scuola, spiegaGrandi: La curva si chiude. Se la lasciate aperta, prendete velocità.
+- maestro scuola, spiegaGrandi: Qui sotto spiana. Provate a lasciar correre.
+- maestro scuola, aspettaBimbi: Fermi, ne manca uno. Aspettiamo.
+- maestro scuola, aspettaBimbi: Con calma, ti aspettiamo qui.
+- maestro scuola, aspettaGrandi: Fermi un attimo. Ne manca uno.
+- maestro scuola, aspettaGrandi: Con calma. Siamo qui sotto.
+- maestro scuola, corregge: Avevi il peso indietro. Schiena avanti e tiene.
+- maestro scuola, corregge: Hai guardato le punte. Guarda dove vuoi andare.
+- maestro scuola, corregge: Hai messo il peso dentro. Riprova sull’altro sci.
+- allievo, allievoCade: Maestro, aspetta!
+- allievo, allievoCade: Mi si sono incrociati gli sci.
+- sciatore, gente, allievoCade: Scusate, arrivo.
+- sciatore, gente, allievoCade: Ho perso l’esterno.
+- allievo, allievoRisponde: Va bene.
+- allievo, allievoRisponde: Così?
+- allievo, allievoRisponde: Ho le gambe stanche.
+- sciatore, gente, allievoRisponde: Ok, riprovo.
+- sciatore, gente, allievoRisponde: Adesso ho capito.
+- sciatore, gente, allievoRisponde: E se prendo velocità?
+- sciatore, gente, valanga: Valanga! Giù!
+- sciatore, gente, valanga: Via, viene giù tutto!
+- maestro scuola, valanga: Tutti al bordo! Subito!
+- sciatore, turista, valanga: Lawine! Weg hier!
+- allievo, valanga: Maestro!
+- due sciatori, NOTIZIE: Erano spari?
+- due sciatori, NOTIZIE: Sì. Io scendo e basta.
+- due sciatori, NOTIZIE: Hai sentito anche tu?
+- due sciatori, NOTIZIE: Sì. Via di qui, dai.
+- due sciatori, NOTIZIE: Hai visto a quanto andava?
+- due sciatori, NOTIZIE: Prima o poi prende qualcuno.
+- due sciatori, NOTIZIE: Ma chi è quello?
+- due sciatori, NOTIZIE: Non lo so. Sta’ sul bordo.
+- due sciatori, NOTIZIE: Hai visto che botta?
+- due sciatori, NOTIZIE: Sì. Però si muove.
+- due sciatori, NOTIZIE: Andiamo a vedere?
+- due sciatori, NOTIZIE: Aspetta. Si sta rialzando.
+- due sciatori, amici, SCAMBI: Com’è sotto?
+- due sciatori, amici, SCAMBI: Duro. Però tiene.
+- due sciatori, amici, SCAMBI: A che ora siete arrivati?
+- due sciatori, amici, SCAMBI: Alle nove. C’eravamo solo noi.
+- due sciatori, amici, SCAMBI: Quando si mangia?
+- due sciatori, amici, SCAMBI: Dopo questa. Al rifugio c’è già gente.
+- due sciatori, amici, SCAMBI: Ultima e poi pausa?
+- due sciatori, amici, SCAMBI: Ultima. Ho una fame.
+- due sciatori, amici, SCAMBI: Ne facciamo un’altra?
+- due sciatori, amici, SCAMBI: Una. Poi ho le gambe finite.
+- due sciatori, amici, SCAMBI: A che ora chiudono?
+- due sciatori, amici, SCAMBI: Alle quattro e mezza. Ce la facciamo.
+- due sciatori, amici, SCAMBI: Sotto com’è?
+- due sciatori, amici, SCAMBI: Molle. Tieni gli sci vicini.
+- due sciatori, amici, SCAMBI: Si vede poco.
+- due sciatori, amici, SCAMBI: Stai vicino ai pali.
+- due sciatori, amici, SCAMBI: Quanta ne mette?
+- due sciatori, amici, SCAMBI: Dicono venti centimetri. Domani si scia bene.
+- due sciatori, amici, SCAMBI: Hai la frontale?
+- due sciatori, amici, SCAMBI: Nello zaino. Aspetta che la prendo.
+- due sciatori, amici, SCAMBI: È la nera, questa?
+- due sciatori, amici, SCAMBI: Sì. Prima il ripido, poi si allarga.
+- due sciatori, amici, SCAMBI: L’hai già fatta?
+- due sciatori, amici, SCAMBI: No. Però a piedi è peggio.
+- due sciatori, amici, SCAMBI: Ci fermiamo qui?
+- due sciatori, amici, SCAMBI: Sì, se c’è posto fuori.
+- due sciatori, amici, SCAMBI: Chi paga?
+- due sciatori, amici, SCAMBI: Io ho pagato ieri.
+- due sciatori, amici, SCAMBI: Era lunedì.
+- due sciatori, amici, SCAMBI: C’è coda?
+- due sciatori, amici, SCAMBI: Due minuti. Scorre.
+- due sciatori, amici, SCAMBI: C’è coda?
+- due sciatori, amici, SCAMBI: No, si sale subito.
+- due sciatori, amici, SCAMBI: Da che parte passi?
+- due sciatori, amici, SCAMBI: A sinistra. C’è meno gente.
+- due sciatori, amici, SCAMBI: Ti fa ancora male il ginocchio?
+- due sciatori, amici, SCAMBI: Un po’. In piano non lo sento.
+- due sciatori, amici, SCAMBI: Sono nuovi, gli sci?
+- due sciatori, amici, SCAMBI: Noleggiati. Quasi quasi li compro.
+- due sciatori, amici, SCAMBI: Hai sentito gli altri?
+- due sciatori, amici, SCAMBI: Sono già giù. Ci aspettano in fondo.
+- due sciatori, amici, SCAMBI: Prima vai tu?
+- due sciatori, amici, SCAMBI: Vado io, ma non ridere.
+- due sciatori, amici, SCAMBI: Hai messo la crema?
+- due sciatori, amici, SCAMBI: Stamattina.
+- due sciatori, amici, SCAMBI: Rimettila. Hai il naso rosso.
+- due sciatori, coppia, SCAMBI: Hai dormito?
+- due sciatori, coppia, SCAMBI: Poco. Il letto dell’albergo è di marmo.
+- due sciatori, coppia, SCAMBI: Hai fame?
+- due sciatori, coppia, SCAMBI: Sì. Ma prima arriviamo in fondo.
+- due sciatori, coppia, SCAMBI: A che ora è il pullman?
+- due sciatori, coppia, SCAMBI: Alle cinque. C’è tempo.
+- due sciatori, coppia, SCAMBI: Hai freddo?
+- due sciatori, coppia, SCAMBI: Le mani. Dammi un attimo i tuoi guanti.
+- due sciatori, coppia, SCAMBI: Una cioccolata?
+- due sciatori, coppia, SCAMBI: Una in due. Io poi scio male.
+- due sciatori, coppia, SCAMBI: Dovevamo girare prima.
+- due sciatori, coppia, SCAMBI: Lo so. Scendiamo piano, di traverso.
+- due sciatori, coppia, SCAMBI: Vado troppo forte?
+- due sciatori, coppia, SCAMBI: Un po’. Aspettami alla prossima.
+- due sciatori, coppia, SCAMBI: Ti fanno male i piedi?
+- due sciatori, coppia, SCAMBI: Il destro. Lo scarpone è nuovo.
+- due sciatori, coppia, SCAMBI: Facciamo la rossa, dopo?
+- due sciatori, coppia, SCAMBI: Domani. Oggi mi piace questa.
+- due sciatori, coppia, SCAMBI: Hai chiuso la macchina?
+- due sciatori, coppia, SCAMBI: Sì. Me l’hai chiesto stamattina.
+- due sciatori, coppia, SCAMBI: Ti faccio una foto?
+- due sciatori, coppia, SCAMBI: Aspetta. Mi tolgo il casco.
+- due sciatori, coppia, SCAMBI: No, resta così.
+- due sciatori, famiglia, SCAMBI: Avete freddo?
+- due sciatori, famiglia, SCAMBI: Io le mani.
+- due sciatori, famiglia, SCAMBI: Muovi le dita. Poi ci scaldiamo dentro.
+- due sciatori, famiglia, SCAMBI: Avete fame?
+- due sciatori, famiglia, SCAMBI: Sì!
+- due sciatori, famiglia, SCAMBI: Allora fino al rifugio, e si mangia.
+- due sciatori, famiglia, SCAMBI: Siete stanchi?
+- due sciatori, famiglia, SCAMBI: Un po’.
+- due sciatori, famiglia, SCAMBI: Questa e basta. Bravi.
+- due sciatori, famiglia, SCAMBI: Chi ha sete?
+- due sciatori, famiglia, SCAMBI: Io.
+- due sciatori, famiglia, SCAMBI: Ci fermiamo. Prima gli sci in ordine.
+- due sciatori, famiglia, SCAMBI: Come si frena?
+- due sciatori, famiglia, SCAMBI: A spazzaneve.
+- due sciatori, famiglia, SCAMBI: Giusto. Talloni in fuori.
+- due sciatori, famiglia, SCAMBI: State dietro di me, va bene?
+- due sciatori, famiglia, SCAMBI: Sì. Però non correre.
+- due sciatori, famiglia, SCAMBI: Chi sta sotto passa per primo. Perché?
+- due sciatori, famiglia, SCAMBI: Perché non ci vede.
+- due sciatori, famiglia, SCAMBI: Esatto.
+- due sciatori, famiglia, SCAMBI: Tutto bene lì dietro?
+- due sciatori, famiglia, SCAMBI: Ho preso un sasso.
+- due sciatori, famiglia, SCAMBI: Fa’ vedere lo sci.
+- due sciatori, tedeschi, SCAMBI: Hast du Hunger?
+- due sciatori, tedeschi, SCAMBI: Ja. Eine noch, dann essen wir.
+- due sciatori, tedeschi, SCAMBI: Noch eine Abfahrt?
+- due sciatori, tedeschi, SCAMBI: Die letzte. Meine Beine sind müde.
+- due sciatori, tedeschi, SCAMBI: Siehst du was?
+- due sciatori, tedeschi, SCAMBI: Kaum. Bleib bei den Stangen.
+- due sciatori, tedeschi, SCAMBI: Links oder rechts?
+- due sciatori, tedeschi, SCAMBI: Links. Da ist weniger los.
+- due sciatori, tedeschi, SCAMBI: Alles gut bei dir?
+- due sciatori, tedeschi, SCAMBI: Ja. Kurze Pause, dann weiter.
+- due sciatori, tedeschi, SCAMBI: Wie ist der Schnee?
+- due sciatori, tedeschi, SCAMBI: Hart. Aber griffig.
+
+### imprese.js
+
+- committente, imprese: Più piano, per favore. Così non le sto dietro.
+- committente, imprese: Sto bene. Però andiamo più piano.
+- committente, imprese: Mi aspetta? Non la vedo più.
+- committente, imprese: Ehi, la birra.
+- committente, imprese: Ahi. Piano, c’è gente.
+- committente, imprese: Guarda dove vai, no?
+- committente, imprese: Me l’hai rovesciata addosso.
+- committente, imprese: Ti ha sentito. Si è spostato più giù.
+- committente, imprese: Hai frenato tardi, è scappato. Riprova più giù.
+- committente, imprese: Ahi, la gamba.
+- committente, imprese: Più piano, per favore.
+- committente, imprese: Curve più larghe.
+- committente, imprese: Ma mi tiri le palle di neve?
+- committente, imprese: Caduta. Questa non la conto.
+- committente, imprese: Tutto a posto? Riprova con calma.
+- committente, imprese: Ma non ti fermi?
+
+### incontri.js
+
+- passante, incontri: Scusa, insegno sci. Ti posso dare un consiglio?
+- passante, incontri: Inclini di {…} gradi. Con dieci in più gli sci girano da soli.
+- passante, incontri: Porta le ginocchia verso monte e tieni ferme le spalle.
+- passante, incontri: Inclina e poi aspetta. Non spingere via la neve.
+- passante, incontri: Nessun problema. Buona discesa.
+- passante, incontri: Belle curve. Sci da tanto?
+- passante, incontri: Ti guardavo da qui. Tieni bene la lamina.
+- passante, incontri: Allora impari in fretta. Io ci ho messo anni.
+- passante, incontri: Si vede. Buona giornata.
+- passante, incontri: Un’altra caduta? Forse le gambe sono stanche.
+- passante, incontri: Ho visto la caduta. Tutto a posto?
+- passante, incontri: Meglio così. Qui sotto è ghiacciato, vai piano.
+- passante, incontri: Bene. Se ti fermi un po’, poi scii meglio.
+- passante, incontri: Ok. Chiedevo soltanto.
+- passante, incontri: Andavi ai {…} all’ora. Qui c’è gente che impara.
+- passante, incontri: Va bene. Quando superi passa largo, chi sta sotto non ti vede.
+- passante, incontri: Grazie. Chi sta sotto ha la precedenza.
+- passante, incontri: Scusa, sei di qui? Non trovo la strada per il rifugio.
+- passante, incontri: Scusa, il rifugio da che parte è? Non capisco la cartina.
+- passante, incontri: Ah, da lì. La tenevo al contrario. Grazie.
+- passante, incontri: Tieni, il caffè te lo offro io.
+- passante, incontri: Grazie lo stesso. Chiedo più giù.
+- passante, incontri: Ho preso una botta al ginocchio. Mi aiuti ad alzarmi?
+- passante, incontri: Mi si è girato lo sci. Mi dai una mano?
+- passante, incontri: Grazie. Sono passati in dieci e non si è fermato nessuno.
+- passante, incontri: Ce la faccio. Scendo piano.
+- passante, incontri: Bella roba. Va bene, aspetto qualcun altro.
+- passante, incontri: Aspetto gli altri. Ti do fastidio?
+- passante, incontri: Due minuti e riparto.
+- passante, incontri: Hai ragione, da sopra non mi vedono.
+- passante, incontri: Mi metto a bordo. Grazie.
+- passante, incontri: Oh. Ne bevi una con me? Offro io.
+- passante, incontri: Dovevo berne una sola. Mi fai compagnia?
+- passante, incontri: Salute. Poi però scendo con la cabinovia.
+- passante, incontri: No, no. Hai ragione, scendo con la cabinovia.
+- passante, incontri: Servus. Schöner Tag heute, oder?
+- passante, incontri: Ja. Heute ist wenig los. Schönen Tag noch.
+- passante, incontri: Sì, certo. Dicevo che è una bella giornata.
+- passante, incontri: La mattina presto è ancora meglio, non c’è nessuno.
+- passante, incontri: Ti ho visto scendere. Facciamo a chi arriva prima in fondo?
+- passante, incontri: Vai forte. Ti va una gara fino in fondo?
+- passante, incontri: Va bene, sarà per la prossima.
+- passante, incontri: I carabinieri cercano qualcuno vestito come te.
+- passante, incontri: Io non voglio problemi. Vai via, però.
+- passante, incontri: Sarà. Sono appena passati di qui.
+- passante, incontri: Ciao, ci rivediamo. Grazie ancora per prima.
+- passante, incontri: Ehi, ti riconosco. Mi hai dato una mano.
+- passante, incontri: Ho una barretta in più, tienila tu.
+- passante, incontri: Ancora tu. Stavolta chiamo i carabinieri.
+- passante, incontri: Mi hai lasciato a terra e te ne sei andato.
+- passante, incontri: Di nuovo tu. È la seconda volta.
+- passante, incontri: Mi sei venuto addosso, prima. Neanche una parola.
+- passante, incontri: Ci siamo già visti. E non è andata bene.
+- passante, incontri: Adesso basta. Vieni qui.
+- passante, incontri: Così impari. Ciao.
+- passante, incontri: Ok, basta. Ma questa me la ricordo.
+- passante, incontri: …Hai ragione, stiamo esagerando.
+- passante, incontri: Raccolgo i bastoni e vado.
+- passante, incontri: Va be’. Non è morto nessuno.
+
+### palco.js
+
+- toni, palco: Sono Toni, insegno qui. Se passi dalla Saxner, ti faccio vedere una cosa.
+
+### panico.js
+
+- passante, GRIDA: State giù!
+- passante, GRIDA: Andiamo via di qui!
+- passante, GRIDA: È scoppiato qualcosa!
+- passante, GRIDA: State lontani!
+- passante, FILMA: Lo sto riprendendo.
+- passante, FILMA: Guarda lì. Guarda.
+- passante, RESA: Non sparare.
+- passante, RESA: Ok, ok. Sto giù.
+- passante, RESA: Non ho fatto niente.
+- passante, CHIAMA: Carabinieri? Qui in pista sparano.
+- passante, CHIAMA: C’è qualcuno che spara. Sì, adesso.
+- passante, CHIAMA: È scoppiato qualcosa in pista. Venite.
+- passante, CHIAMA: Sì, un’esplosione. Ci sono persone vicino.
+- passante, MALE: La gamba. Non la muovo.
+- passante, MALE: Mi ha preso la gamba.
+- passante, MALE: Il braccio… chiamate qualcuno.
+- passante, MALE: Mi ha preso il braccio.
+- passante, MALE: Mi hanno sparato…
+- passante, MALE: Aiuto. Chiamate i soccorsi.
+- passante, MALE: Ahia, il ginocchio.
+- passante, MALE: Aspetta, non riesco ad alzarmi.
+- passante, MALE: La spalla. Fa male.
+- passante, MALE: Non sento più niente…
+
+### sfide-gente.js
+
+- Ilse, sfida: Ti va una gara?
+- Ilse, sfida: Vai forte. Vediamo chi arriva prima?
+- Ilse, sfida: L’altra volta hai vinto tu. Rifacciamo?
+- Ilse, sfida: Ho rifatto le lamine. Mi dai la rivincita?
+- Ilse, sfida: L’ultima l’ho vinta io. Ci riprovi?
+- Ilse, sfida: Ci riprovi? Io sono pronta.
+- Ilse, sfida: Bella gara. Perdi tempo sul piano.
+- Ilse, sfida: Vinta io. Alla prossima.
+- Ilse, sfida: Hai vinto tu. Io ho sbagliato una curva.
+- Ilse, sfida: Oggi ne avevi di più. Ci rivediamo.
+- Ilse, sfida: Ok, un’altra volta.
+- Tobia, sfida: Ti va di provarci insieme?
+- Tobia, sfida: Ti ho visto saltare. Facciamo una sfida?
+- Tobia, sfida: L’altra volta hai vinto tu. Me la fai rifare?
+- Tobia, sfida: Mi sono allenato. Rivincita?
+- Tobia, sfida: L’ultima l’ho vinta io. Vuoi riprovare?
+- Tobia, sfida: Un’altra? Stavolta magari ce la fai.
+- Tobia, sfida: Questa mi è venuta bene.
+- Tobia, sfida: Vinta io. Però eri lì.
+- Tobia, sfida: Niente da dire, meglio tu.
+- Tobia, sfida: Ok, stavolta è tua.
+- Tobia, sfida: Va bene, vado io.
+- Herta, sfida: Facciamo una discesa insieme? A chi va meglio.
+- Herta, sfida: Ho settantadue anni. Vediamo se mi stai dietro.
+- Herta, sfida: L’altra volta è andata a te. Ne facciamo un’altra?
+- Herta, sfida: Rivincita? Oggi le gambe vanno.
+- Herta, sfida: L’altra volta frenavi troppo. Riproviamo?
+- Herta, sfida: Riproviamo. Più morbide, le curve.
+- Herta, sfida: Hai fretta di girare. Aspetta la curva.
+- Herta, sfida: Conosco ogni curva, qui. Aiuta.
+- Herta, sfida: Hai sciato bene. Meglio di me, oggi.
+- Herta, sfida: Complimenti. È un pezzo che non perdevo.
+- Herta, sfida: Va bene. Buona giornata.
+- Bruno, sfida: Oh, ti va una sfida?
+- Bruno, sfida: Una sfida, io e te. Ci stai?
+- Bruno, sfida: Me la devi, la rivincita.
+- Bruno, sfida: L’altra volta mi hai fregato. Rifacciamo.
+- Bruno, sfida: L’ultima volta ti è andata male. Riprovi?
+- Bruno, sfida: Ancora? Guarda che non ti faccio sconti.
+- Bruno, sfida: Vinto io. Tutto a posto?
+- Bruno, sfida: Vinto io. La prossima la fai tu.
+- Bruno, sfida: Però. Non me l’aspettavo.
+- Bruno, sfida: Va bene, stavolta hai vinto tu.
+- Bruno, sfida: Va bene. Io vado a mangiare.
+- Mirta, sfida: Ti va una sfida? Niente di serio.
+- Mirta, sfida: Hai due minuti? Facciamo una sfida.
+- Mirta, sfida: L’altra volta hai vinto tu. Rivincita?
+- Mirta, sfida: Rifacciamo? Stavolta sono pronta.
+- Mirta, sfida: L’ultima l’ho vinta io. Un’altra?
+- Mirta, sfida: Riproviamo? Magari oggi ti va meglio.
+- Mirta, sfida: Vinta. Dai, la prossima la fai tu.
+- Mirta, sfida: Questa è mia. Ci vediamo giù.
+- Mirta, sfida: Ok, ok, basta. Hai vinto.
+- Mirta, sfida: Uffa. Va bene, è tua.
+- Mirta, sfida: Va bene, sarà per dopo.
+- Zeno, sfida: Gli altri li hai battuti tutti. Vuoi provare con me?
+- Zeno, sfida: Mi hanno parlato di te. Vediamo se è vero.
+- Zeno, sfida: Rifacciamola. Voglio capire dove ho perso.
+- Zeno, sfida: Mi devi una rivincita.
+- Zeno, sfida: L’altra volta ti mancava poco. Riprovi?
+- Zeno, sfida: Riproviamo. Lascia correre di più gli sci.
+- Zeno, sfida: Buona gara. Ti manca poco.
+- Zeno, sfida: Freni prima di curvare. È lì che perdi.
+- Zeno, sfida: Meglio di me. Non succede spesso.
+- Zeno, sfida: Complimenti. Te la sei meritata.
+- Zeno, sfida: Quando vuoi. Sono sempre qui.
+- sfidante, sfida: Con me? Va bene, dai.
+- sfidante, sfida: Va bene. Quando vuoi.
+- sfidante, sfida: L’altra volta hai vinto tu. Rifacciamo.
+- sfidante, sfida: Ancora? Va bene.
+- sfidante, sfida: Vinto io. Però vai forte.
+- sfidante, sfida: Mi devi un tè.
+- sfidante, sfida: Hai vinto tu. Bella discesa.
+- sfidante, sfida: Troppo forte per me.
+- sfidante, sfida: Va bene, un’altra volta.
+
+### stranezze.js
+
+- maestro, stranezze: Grazie. Da solo non ne uscivo più.
+
+### trama.js
+
+- toni, trama: Aspetta un attimo. Ti ho visto scendere.
+- toni, trama: Scendi, sì. Ma gli sci li giri a forza.
+- toni, trama: Male no. Però gli sci li giri a forza.
+- toni, trama: Mi chiamo Toni. Ho insegnato qui per cinquant’anni.
+- toni, trama: La curva la fa la lamina. Se la tieni in presa, gira da sola.
+- toni, trama: Come vuoi. La mattina mi trovi qui.
+- toni, lezione: Ancora poco spigolo. Ginocchia dentro la curva.
+- toni, radio: Passa fra i pali. Inclina le gambe, le spalle stanno ferme.
+- toni, lezione: Se la senti grattare, sta scivolando. Più caviglia.
+- toni, radio: Adesso sono più stretti. Appoggiati e aspetta che lo sci giri.
+- toni, trama: Guarda la traccia. Due righe pulite. Così si fa.
+- toni, trama: Metà curve tenute, metà sbandate. Per oggi va bene.
+- toni, trama: Dal Blosegg alle case. Ci veniva tutta la valle.
+- toni, trama: Adesso Volpe la vuole chiudere. Ci fa un club privato.
+- toni, trama: Ha detto che se qualcuno lo batte, lascia perdere. Pensaci.
+- greta, trama: Sei tu che scii con Toni? Mi ha parlato di te.
+- greta, trama: Io sono Greta. Il baracchino della zuppa è mio.
+- greta, trama: Toni è bloccato con la schiena, giù in fondo. Gli porti il brodo?
+- greta, trama: Il thermos chiude male. Se vai a strappi, si rovescia.
+- greta, trama: Va bene. Se poi scendi di là, passa da me.
+- greta, radio: Curve larghe e tonde. Se freni di colpo, esce tutto.
+- greta, radio: Qui è più ripido. Comincia la curva presto e piano.
+- toni, trama: Grazie. È da stamattina che non riesco a piegarmi.
+- toni, trama: Ne manca un bel po’. Hai frenato di colpo, vero?
+- toni, trama: È ancora pieno. Allora le curve le stai imparando.
+- greta, trama: A lui l’ho detto di stare fermo una settimana. Non ascolta.
+- toni, trama: Greta invece non scia. In tanti anni non l’ho mai vista.
+- greta, trama: …No. Non fa per me.
+- fumagalli, trama: Scusi, per scendere in paese è questa?
+- fumagalli, trama: Una nera? Mi avevano detto che era facile.
+- fumagalli, trama: Sembra ripida. Io ho fatto due lezioni.
+- fumagalli, trama: Fumagalli, piacere. Sono qui in ferie, il gruppo è andato avanti.
+- fumagalli, trama: Mi accompagna giù? Le vado dietro, basta che vada piano.
+- fumagalli, trama: Capisco. Aspetto qui, magari tornano su.
+- fumagalli, radio: Ci sono. A questa velocità le sto dietro.
+- fumagalli, radio: Così va bene. Faccio le curve dove le fa lei.
+- fumagalli, radio: Chiudo la curva e rallento da solo. Funziona.
+- fumagalli, trama: Siamo giù. Grazie, da solo non ci arrivavo.
+- fumagalli, trama: Lassù mi ci ha mandato uno vestito di bianco. Un certo Volpe.
+- fumagalli, trama: Ha detto che la pista facile è riservata ai soci. Ma è vero?
+- fumagalli, trama: Di mestiere leggo contratti. Se vi serve una mano, ci sono.
+- sepp, trama: Grüß Gott. Du fährst mit Toni, oder?
+- sepp, trama: Luis. Guido il gatto delle nevi. Lei si chiama Brunhilde.
+- sepp, trama: Stasera ho un faro rotto e la pista bassa non la vedo.
+- sepp, trama: Scendi tu con la lampada, da una torcia all’altra. Io ti seguo.
+- sepp, trama: Gut. Dann warte ich auf das Ersatzteil.
+- sepp, radio: Non guardare le punte. Guarda la torcia dopo.
+- sepp, radio: Gut so. Augen nach vorn, occhi avanti.
+- sepp, radio: Adesso il bosco. Passi una torcia e cerchi già la prossima.
+- volpe, trama: Di notte, senza un faro. La pista la tenete così?
+- sepp, trama: La tengo da trent’anni. Tu chi saresti?
+- volpe, trama: Volpe. Da lunedì qui c’è un cancello, passano solo i soci.
+- volpe, trama: Era di tutti. Io ho una concessione firmata.
+- volpe, trama: Tu? Io correvo in Coppa. Tu quando hai cominciato, ieri?
+- volpe, trama: Allora mettila per iscritto. Domani sono alla festa, giù al prato.
+- fumagalli, trama: La sfida l’ho scritta. Se perde, rinuncia alla concessione.
+- fumagalli, trama: Volpe è in fondo al prato, con la sua gente.
+- fumagalli, trama: In mezzo ballano e non guardano. Bisogna passarci piano.
+- fumagalli, trama: Va bene. Intanto la rileggo.
+- fumagalli, radio: Curve corte, e occhio a chi balla.
+- volpe, trama: Alla fine ci sei. Rudi, leggi un po’ che cosa vogliono.
+- rudi, trama: Una gara. Se perdi, rinunci alla concessione.
+- volpe, trama: La Discesa intera, uno contro uno. Se vinco io, il cancello resta.
+- volpe, trama: Se vinci tu, firmo. Tanto non succede.
+- cardamone, trama: Maresciallo Cardamone. Ha due minuti?
+- cardamone, trama: Lei niente. È Volpe che mi interessa.
+- cardamone, trama: Riguarda Volpe. Resti fra noi.
+- cardamone, trama: Rudi, il suo meccanico, ogni giorno a quest’ora vede qualcuno.
+- cardamone, trama: Lo segua da lontano. Se si volta, stia fermo dov’è.
+- cardamone, trama: Peccato. Io in divisa non posso, mi conosce.
+- cardamone, radio: Quando rallenta lui, freni anche lei. Sci di traverso.
+- cardamone, radio: Bene così. Tenga la distanza.
+- cardamone, trama: Allora, con chi si è visto?
+- cardamone, trama: Berretto viola e telecamera. Allora è Milo.
+- cardamone, trama: Milo è sempre in giro con Toni. Che cosa vende a Volpe?
+- cardamone, trama: Per ora non dica niente a Toni. Voglio esserne sicuro.
+- greta, trama: Volpe ha scritto che in quel bosco non ci sono animali.
+- greta, trama: Io un camoscio lo vedo tutte le mattine.
+- greta, trama: Con una foto il Comune deve ricontrollare la concessione.
+- greta, trama: Avvicinati piano e fermati prima. Se freni forte, scappa.
+- greta, trama: Va bene. Di solito ripassa.
+- greta, radio: È al bordo del bosco, più giù. Rallenta molto prima.
+- greta, trama: Si vede benissimo. Questa la porto in Comune.
+- greta, trama: Hai frenato bene. Peso sullo sci a valle, come si deve.
+- greta, trama: No. Da ragazza, forse. Lascia stare.
+- greta, trama: A stare qui tutto il giorno si impara a guardare.
+- greta, trama: Non dirlo a Toni, per favore.
+- cardamone, trama: Venga, è Toni. È caduto provando la Discesa.
+- cardamone, trama: Il soccorso è bloccato al passo, c’è un pullman di traverso.
+- cardamone, trama: La slitta l’abbiamo. Serve qualcuno che la porti giù bene.
+- cardamone, trama: Capisco. Resto io con lui finché arrivano.
+- toni, trama: È il ginocchio. Lo so, alla mia età potevo farne a meno.
+- toni, trama: La slitta ti arriva dietro in ritardo. Comincia prima, e largo.
+- committente, lamenti: Ahi. Più tonda, che prendo il colpo.
+- committente, lamenti: Piano. Troppo stretta.
+- committente, lamenti: Rallenta un po’, mi fa male.
+- toni, radio: Così va bene. Senti il peso dietro e lascialo girare.
+- committente, lamenti: Ahi. Più tonda.
+- committente, lamenti: Più larga, per favore.
+- committente, lamenti: Le buche le sento tutte. Girale intorno.
+- toni, radio: Stai andando bene. Tieni questa velocità.
+- toni, trama: Grazie. Io la gara non la faccio più. Devi correre tu.
+- toni, trama: Ho un quaderno con tutta la Discesa, curva per curva.
+- greta, trama: Adesso pensa al ginocchio, Toni.
+- toni, trama: Nell’89 una ragazza stava vincendo. Cadde a due curve dalla fine.
+- toni, trama: Mi fermai ad aiutarla. Pettorale 7. Il nome non l’ho mai saputo.
+- greta, trama: …Devo tornare al baracchino.
+- speaker, missione: La sciolina. Fatta!
+- sepp, trama: Gli sci da gara di Volpe sono là sotto. Li guarda Rudi.
+- sepp, trama: Questa è sciolina da fondo. Tiene in salita, in discesa frena.
+- sepp, trama: Se Rudi si gira, ti fermi. Quando non guarda, vai avanti.
+- sepp, trama: Schon gut. Vielleicht besser so.
+- sepp, radio: Piano. Appena si gira, sci di traverso e fermo.
+- sepp, trama: Fatto. Con quella sotto non va più da nessuna parte.
+- sepp, trama: Però a cento all’ora, se uno sci si pianta, si fa male.
+- sepp, trama: Gut. Meglio. Se si vince, si vince sciando.
+- sepp, trama: Wie du willst. Aber wenn er stürzt, ist es deine Sache.
+- speaker, missione: Il video. Fatta!
+- milo, trama: Ciao, sono Milo. Faccio video per la scuola sci.
+- milo, trama: Ne vorrei uno su di te prima della gara. Un po’ di salti.
+- milo, trama: Hai tre minuti. Atterra pulito, se no non lo posso usare.
+- milo, trama: Nessun problema. Sono qui fino a stasera.
+- milo, radio: Prendi un trampolino, e in aria fai qualcosa.
+- milo, trama: Buona, questa viene bene.
+- milo, trama: Senti, Toni ce l’ha ancora quel quaderno? Lo tiene nella giacca?
+- milo, trama: Niente, era per… per il video. Due pagine da riprendere.
+- milo, trama: Ah, ok. Così, per sapere.
+- milo, trama: Devo andare. Ci vediamo.
+- toni, trama: Mi hanno preso il quaderno. Era Milo, è appena sceso di qui.
+- toni, trama: A sciare gliel’ho insegnato io. Non me l’aspettavo.
+- toni, trama: Io con le stampelle non posso. Mettiti basso e prendilo.
+- toni, trama: Lascia stare. Chiamo il maresciallo.
+- toni, radio: Sul piano stai basso, mani davanti.
+- toni, radio: Passa all’interno delle curve, la strada è più corta.
+- milo, trama: Basta, mi fermo. Dovevo portarlo a Volpe.
+- milo, trama: Sono indietro con l’affitto. Mi ha offerto tre mesi.
+- milo, trama: Aspetta. Lo senti anche tu, questo rumore?
+- milo, radio: Valanga! Dritto, non frenare!
+- milo, trama: È passata a dieci metri. Mi tremano le gambe.
+- cardamone, trama: Ho visto tutto da sopra. Il quaderno, per favore.
+- milo, trama: Grazie. A Toni glielo dico io, di persona.
+- cardamone, trama: Il quaderno è tornato. Per me può finire qui.
+- milo, trama: Giusto. Me lo merito.
+- cardamone, trama: Venga con me. Così mi racconta anche di Volpe.
+- toni, trama: Ci siamo. Due chilometri e mezzo, fino alle case.
+- toni, trama: Lui ti stacca sul piano. Lì devi stare basso.
+- toni, trama: Vuoi rifarla? Volpe dice che ci sta.
+- toni, trama: Lamina nelle curve, basso sul piano. Sai già tutto.
+- toni, trama: Prenditi il tempo che ti serve. Io aspetto qui.
+- volpe, trama: Ti faccio una proposta. Trecento monete e tu non parti.
+- volpe, trama: Come vuoi. Ci vediamo giù.
+- greta, trama: Tieni, mettiti questo. È il pettorale 7. Era il mio.
+- greta, trama: Nell’89 ero io. Dopo quella caduta non ho più sciato.
+- toni, radio: Tienila in lamina, non farla scappare.
+- toni, radio: Adesso spiana. Basso.
+- greta, radio: Curva lunga a destra. Entra larga, esci stretta.
+- toni, radio: Questo è il pezzo del quaderno. Lascia correre gli sci.
+- committente, urlo: Il ginocchio! Aiuto!
+- toni, trama: Hai vinto. Non pensavo di vederlo, un giorno così.
+- greta, trama: Il cancello non si mette. Oggi la zuppa la offro io.
+- volpe, trama: Ero a terra. Mi hai visto e hai tirato dritto.
+- volpe, trama: E sotto gli sci avevo sciolina da fondo. Complimenti.
+- volpe, trama: Io avrei fatto lo stesso. Non ne vado fiero.
+- toni, trama: La valle è salva. Io però nell’89 mi sono fermato.
+- volpe, trama: Hai sciato meglio tu. Firmo.
+- volpe, trama: Stavi vincendo. Perché ti sei fermato?
+- volpe, trama: Non è vero. Però grazie.
+- volpe, trama: Io non so se l’avrei fatto. Grazie.
+- toni, trama: Sotto gli sci ha della sciolina da fondo. Ne sai qualcosa?
+- volpe, trama: Ah, ecco perché. Va bene, siamo pari.
+- volpe, trama: Il cancello non lo metto. La concessione la restituisco.
+- greta, trama: Nell’89 uno si fermò anche per me. Aveva una giacca rossa.
+- toni, trama: Eri tu, il pettorale 7?
+- greta, trama: Sì. Non ti ho mai ringraziato. Vieni, mangiamo qualcosa.
+- volpe, trama: Ho vinto. Lunedì mettiamo il cancello.
+- fumagalli, trama: Un attimo. La concessione l’ho letta tutta.
+- fumagalli, trama: A pagina ventotto c’è scritto che il passaggio resta pubblico.
+- fumagalli, trama: Il cancello lo può mettere. Ma deve restare aperto.
+- volpe, trama: E lei chi è?
+- toni, trama: Uno che hai mandato sulla nera. E noi due domani ci alleniamo.
+- speaker, missione: Trecento monete. Fatta!
+- volpe, trama: Trecento, contale pure. Lunedì arriva il cancello.
+- toni, trama: Potevi dirmelo prima. Avrei cercato qualcun altro.
+- greta, trama: Il pettorale ridammelo, per favore.
+- toni, trama: Se cambi idea, lui la rivincita la accetta. Io sono qui.
+- committente, chiede: C’è una torta da portare giù intera. Ti va?
+- committente, chiede: Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?
+- committente, chiede: Al rifugio sotto mancano le uova. Le porti tu, piano?
+- committente, grazie: È arrivato tutto intero. Grazie.
+- committente, grazie: Non ne hai versato niente. Grazie davvero.
+- committente, chiede: Ho perso il gruppo e non conosco la pista. Mi porti giù?
+- committente, chiede: Qui è troppo ripido per me. Scendi piano, che ti seguo?
+- committente, chiede: Mi avevano detto che era facile. Mi accompagni giù?
+- committente, grazie: Grazie. Senza di te ero ancora lassù.
+- committente, grazie: Con qualcuno davanti è tutta un’altra cosa. Grazie.
+- committente, chiede: Ho preso una storta, la caviglia non regge.
+- committente, chiede: Il ginocchio non regge. Mi porti giù con la slitta?
+- committente, grazie: Grazie. Qui c’è già il medico che mi guarda.
+- committente, grazie: Non ho sentito neanche una buca. Grazie.
+- committente, chiede: Ho messo giù due porte per allenarmi. Vuoi provarle?
+- committente, chiede: Il tracciato è libero. Lo fai anche tu?
+- committente, grazie: Hai tenuto bene la linea.
+- committente, grazie: Pulito. La prossima volta le metto più strette.
+- committente, chiede: Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?
+- committente, grazie: Ci hanno seguito tutti fino in fondo. Grazie.
+- committente, chiede: Il camoscio è tornato al bordo del bosco. Me lo fotografi?
+- committente, chiede: Mi serve una foto del camoscio per il calendario. Ci provi?
+- committente, grazie: Questa va benissimo, si vede anche il pelo d’inverno.
+- committente, chiede: Facciamo una corsa fino in fondo? Chi perde paga da bere.
+- committente, chiede: Ti ho visto scendere, vai forte. Facciamo fino in fondo?
+- committente, grazie: Hai vinto tu. Pago io.
+- committente, grazie: Oggi andavi più forte. Pago io.
+- committente, chiede: Quello mi ha preso lo zaino! Lo fermi tu?
+- committente, chiede: Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?
+- committente, grazie: C’è ancora tutto dentro. Grazie.
+- committente, chiede: Ho appena fatto cinquanta punti. Ci provi anche tu?
+- committente, grazie: Meglio di me. Bei salti.

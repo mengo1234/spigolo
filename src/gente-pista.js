@@ -17,7 +17,7 @@ const liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 const verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
 const fra = (a, b) => a + Math.random() * (b - a)
 const uno = (l) => l[Math.random() * l.length | 0]
-const SU = new THREE.Vector3(0, 1, 0), NORMALE = new THREE.Vector3(), QA = new THREE.Quaternion(), QB = new THREE.Quaternion()
+const SU = new THREE.Vector3(0, 1, 0), NORMALE = new THREE.Vector3(), QA = new THREE.Quaternion(), QB = new THREE.Quaternion(), QC = new THREE.Quaternion()
 const PIU_RIPIDO = Math.tan(9.5 * Math.PI / 180), PIU_RIPIDO_INTORNO = Math.tan(11 * Math.PI / 180)
 // i bersagli fra le mosse di chi scia (vedi mosseSci in folla.js)
 const M = { destra: 0, sinistra: 1, uovo: 2, protesta: 9, puntaS: 11, puntaD: 12, plow: 13, condD: 14, condS: 15, alto: 16, busD: 17, busS: 18, plowD: 19, plowS: 20, frenaD: 21, frenaS: 22 }
@@ -203,7 +203,7 @@ export class AltriSciatori {
     Object.assign(n, { vivo: true, stato: 'scia', fermo: false, q: P, qi: q, s, liv, v, amp, onda, fase: Math.random() * 6.28, giu: 0, protesta: 0, t: 0, visto: null, basso: liv === 2 ? 0.55 : liv === 1 && n.i % 3 === 0 ? 0.3 : 0 })
     const C = CARATTERI[carattereDi(n)]; this.mente.sveglia(n); if (C.liv === liv) Object.assign(n, { v: fra(...C.v), amp: Math.min(P.w * 0.32, amp * C.ampia), onda: onda * C.corta, basso: n.tipo === 'velocista' ? 0.95 : n.basso })
     n.amp = Math.min(n.amp, n.onda * (n.liv === 0 ? 0.15 : 0.115)) // di traverso non si va più forte che in discesa
-    n.di = n.v; n.finito = false; n.linea = 0; n.tetto = null; n.verso = null; n.meta = null; n.scopo = null; n.debito = 0; n.va = null
+    n.di = n.v; n.finito = false; n.linea = 0; n.tetto = null; n.verso = null; n.meta = null; n.scopo = null; n.debito = 0; n.va = null; n.rx = n.rz = n.ry = 0
     n.corpo.scale.x = 1; if (n.fum) n.fum.visible = false
   }
 
@@ -285,14 +285,20 @@ export class AltriSciatori {
       if (n.parla > 0 && (n.parla -= dt) <= 0 && n.fum) n.fum.visible = false
       // chi è lontano pensa meno volte al secondo: fra un pensiero e l'altro va diritto dal punto dove si vede a quello che ha appena deciso
       const lontano = dist > vicino && !n.azione && !n.giu && !salto, ogni = dist > medio ? 0.2 : 0.066
-      if (lontano && n.va) { n.debito += dt; if (n.debito < ogni) { const a = n.va; if (n.stato !== 'fermo') { n.x += a[0] * dt; n.z += a[1] * dt; n.y += a[2] * dt; n.g.position.set(n.x, n.y + 0.03, n.z) } n.g.visible = dist < 260 * qualita.ora.gente; continue } h = Math.min(0.3, n.debito) } n.debito = 0
-      const x0 = n.x, z0 = n.z, y0 = n.y
+      if (lontano && n.va) { n.debito += dt; if (n.debito < ogni) { const a = n.va; if (n.stato !== 'fermo') { n.x += a[0] * dt; n.z += a[1] * dt; n.y += a[2] * dt; n.g.position.set(n.x, n.y + 0.03, n.z); n.g.quaternion.slerp(n.qb, Math.min(1, dt / Math.max(dt, ogni - n.debito + dt))) } n.g.visible = dist < 260 * qualita.ora.gente; continue } h = Math.min(0.3, n.debito) } n.debito = 0
+      const x0 = n.x, z0 = n.z, y0 = n.y, pensava = n.va; if (lontano) QC.copy(n.g.quaternion)
       if (n.azione) this.azione(n, h, d, dist) // spaventati e colpiti: src/panico.js
       else if (n.giu) this.caduto(n, h, d)
       else if (n.stato === 'fermo' || n.stato === 'parte') this.sta(n, h, d, dist)
       else this.scia(n, h, d, dist)
       if (!n.vivo) continue
-      if (lontano && n.vivo && Number.isFinite(y0) && Math.hypot(n.x - x0, n.z - z0) < 9) { const k = 1 / ogni; n.va = [(n.x - x0) * k, (n.z - z0) * k, (n.y - y0) * k]; n.x = x0; n.z = z0; n.y = y0; n.g.position.set(x0, y0 + 0.03, z0) } else n.va = lontano ? [0, 0, 0] : null
+      const salta = Math.hypot(n.x - x0, n.z - z0)
+      if (lontano && n.vivo && n.stato !== 'fermo' && Number.isFinite(y0) && salta < 9) { // se era rimasto indietro recupera un po' per volta, mai di scatto
+        const k = Math.min(1 / ogni, (n.vc * 1.5 + 2.5) / Math.max(0.01, salta)); n.va = [(n.x - x0) * k, (n.z - z0) * k, (n.y - y0) * k]; n.x = x0; n.z = z0; n.y = y0; n.g.position.set(x0, y0 + 0.03, z0); (n.qb ??= new THREE.Quaternion()).copy(n.g.quaternion); if (pensava) n.g.quaternion.copy(QC)
+      } else {
+        if (pensava && salta > 0.05 && salta < 9 && Number.isFinite(y0)) { n.rx = x0 - n.x; n.rz = z0 - n.z; n.ry = y0 - n.y } n.va = lontano ? [0, 0, 0] : null; if (lontano) (n.qb ??= new THREE.Quaternion()).copy(n.g.quaternion)
+        if (n.rx || n.rz) { const k = Math.exp(-h * 5); n.rx *= k; n.rz *= k; n.ry *= k; if (Math.abs(n.rx) + Math.abs(n.rz) < 0.02) n.rx = n.rz = n.ry = 0; else if (n.stato !== 'fermo' || dist > 25) { n.g.position.x += n.rx; n.g.position.z += n.rz; n.g.position.y += n.ry } }
+      }
       n.g.visible = dist < 260 * qualita.ora.gente; if (n.alto && !n.giu) n.g.position.y += n.alto
       // l'ombra solo a chi è vicino: lontano non si vede e costa
       const ombra = dist < 45
@@ -340,7 +346,7 @@ export class AltriSciatori {
     if (n.blend > 0 && n.stato === 'scia') n.blend = Math.max(0, n.blend - dt * Math.max(0.12, n.vc / 26))
 
     // la pista finisce: quella dopo, o di lato in fondo
-    if (n.stato === 'scia' && !n.finito && n.q.lunga - n.s < (n.q.seguiti.length ? 5 : 50) && !(this.prosegue(n))) { if (!this.soste && !n.q.fine.length) return this.spegni(n); this.finisce(n) }
+    if (n.stato === 'scia' && !n.finito && n.q.lunga - n.s < (n.q.seguiti.length ? 5 : 50) && !(this.prosegue(n))) { if (!this.fermiPronti) { if (!this.soste || n.q.lunga - n.s < 8) return this.spegni(n) } else if (!this.soste && !n.q.fine.length) return this.spegni(n); else this.finisce(n) } // le figure di chi sta fermo arrivano un attimo dopo le altre
     // ogni tanto si decide di aspettare: un posto libero, in piano, più avanti sul proprio bordo; chi va al rifugio si ferma lì
     if (n.stato !== 'scia' || (this.soste && !n.gruppo && !n.classe && !(n.fuga > 0))) {
       if (n.stato === 'scia' && !n.finito) {

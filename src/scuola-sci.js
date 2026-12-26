@@ -87,9 +87,10 @@ export class ScuolaSci {
     const M = G.lista.filter((n) => n.ruolo === 'maestro' && !n.vivo && !n.classe); if (!M.length) return
     for (const m of M) {
       if (this.lista.length >= AFFOLLA.classi) return; const tipo = m.scuola, C = CLASSI[tipo], A = G.lista.filter((n) => n.ruolo === 'allievo' && n.scuola === tipo && n.aula === m.aula && !n.vivo).slice(0, AFFOLLA.allievi), lunga = C.passo * (A.length + 1); if (A.length < 2) continue
-      const p = G.quanta.punto(d, { primo, min: primo ? 20 : 40, vista: [0, -lunga / 2, -lunga], va: (p) => p.s > lunga + 8 && G.percorsi[p.q].lunga - p.s > 130 && G.percorsi[p.q].c !== 'nera' && (tipo === 'grandi' || G.percorsi[p.q].c === 'blu' || Math.random() < 0.1) && !this.lista.some((c) => Math.hypot(c.maestro.x - p.x, c.maestro.z - p.z) < 70) }); if (!p || !G.semina(m, d, d.rotta, primo, { q: p.q, s: p.s })) continue
+      const p = G.quanta.punto(d, { primo, min: primo ? 20 : 40, vista: [0, -lunga / 4, -lunga / 2, -lunga * 0.75, -lunga], va: (p) => p.s > lunga + 8 && G.percorsi[p.q].lunga - p.s > 130 && G.percorsi[p.q].c !== 'nera' && (tipo === 'grandi' || G.percorsi[p.q].c === 'blu' || Math.random() < 0.1) && !this.lista.some((c) => Math.hypot(c.maestro.x - p.x, c.maestro.z - p.z) < 70) }); if (!p || !G.semina(m, d, d.rotta, primo, { q: p.q, s: p.s })) continue
       const K = new Classe(this, tipo, m, A); K.linea(); m.vc = C.v; m.scarto = m.linea; const o = G.dove(m, m.s); m.x = o[0]; m.z = o[1]
-      for (const n of A) { G.libera(n); G.parte(n, m.qi, m.s, C.liv); Object.assign(n, { amp: m.amp, onda: m.onda, fase: m.fase, scarto: 0, blend: 0 }) } K.avvia(); for (const n of A) G.posa(n, n.x, n.z, n.yaw); this.lista.push(K)
+      for (const n of A) { G.libera(n); G.parte(n, m.qi, m.s, C.liv); Object.assign(n, { amp: m.amp, onda: m.onda, fase: m.fase, scarto: 0, blend: 0 }) } K.avvia(); if (!primo && [m, ...A].some((n) => G.quanta.vede(d, n.x, n.z))) { K.spegni(); G.spegni(m); continue } // la serpentina la porta fuori dal dosso: sarà per un’altra volta
+      for (const n of A) G.posa(n, n.x, n.z, n.yaw); this.lista.push(K)
     }
   }
   passo(dt, d) {

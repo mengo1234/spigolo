@@ -55,7 +55,12 @@ for (const file of ['personaggi.js', ...readdirSync('src').filter(f => f.endsWit
       }
       if (k === 'PERSONE') for (const p of v.properties) cast.add(p.key.name)
       if (['GRADI','VIE','OGGETTI','ARMI','LANCI','PERCHE','TRICK','TRICK_TAVOLA','INDICA','LODI'].includes(k)) dati.set(k, v)
-      if (f === 'gente-pista' && /^(BATTUTE|PROTESTE|SCUOLA)/.test(k)) scrivi(n, k === 'SCUOLA' ? 'maestro scuola' : k.endsWith('BIMBI') ? 'allievo' : 'sciatore', k, k.startsWith('PROTESTE') ? 'seccato' : 'allegro', testi(v), k.startsWith('PROTESTE') ? 'parlato' : 'fumetto')
+      if (f === 'frasi' && k === 'FRASI') for (const p of v.properties) for (const q of p.value.properties) { // motivo → chi parla, oppure motivo → grado → chi parla
+        const gradi = q.value.type === 'ObjectExpression', chi = (x) => ({ maestro: 'maestro scuola', bimbo: 'allievo' }[x.key.name] ?? 'sciatore, ' + x.key.name)
+        for (const x of gradi ? q.value.properties : [q]) scrivi(x, chi(x), p.key.name, gradi ? 'fastidio ' + q.key.value : 'calmo', testi(x.value), 'fumetto')
+      }
+      if (f === 'frasi' && k === 'NOTIZIE') for (const q of elenco(v)) scrivi(q, 'due sciatori', 'NOTIZIE', 'calmo', testi(q), 'fumetto')
+      if (f === 'frasi' && k === 'SCAMBI') for (const p of v.properties) for (const q of elenco(p.value)) scrivi(q, 'due sciatori, ' + p.key.name, 'SCAMBI', 'calmo', testi(q), 'fumetto')
       if (f === 'panico' && ['GRIDA','FILMA','CHIAMA','MALE','RESA'].includes(k)) scrivi(n, 'passante', k, 'paura', testi(v), 'fumetto')
       if (k === 'FRASI' && ['voce','festa'].includes(f)) for (const p of v.properties) scrivi(p, f === 'festa' ? 'ospite' : 'maestro', p.key.name ?? p.key.value, f === 'festa' ? 'festa' : 'guida', testi(p.value), f === 'festa' ? 'fumetto' : 'varianti')
     }

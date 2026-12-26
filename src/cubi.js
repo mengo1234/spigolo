@@ -14,7 +14,7 @@ import { posata } from './pedane.js'
 import { Fronte, PallaInMano, Rotolone, RAGGIO, buco, materiaNeve, pallaPigiata, schianto } from './palle-neve.js'
 
 const caso = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v) }
-const SPLAT = ['Ehi. Ma sei serio?', 'Mi è finita nel collo.', 'Adesso te ne tiro una io.', 'Non fa ridere.', 'La smetti?', 'Ma quanti anni hai?']
+const SPLAT = ['Ehi. Ma sei serio?', 'Mi è finita nel collo.', 'Adesso te ne tiro una io.', 'Non fa ridere.', 'La smetti?', 'Ma quanti anni hai?', 'Guarda che te la rendo.', 'Ho la neve nel cappuccio.', 'Molto maturo.', 'E basta, dai.']
 
 // ───────── Le figurine: braccia in coordinate del disegno, come nei trick
 const FERMO = { bs: 'M60 46 L45 62 L42 78', bd: 'M60 46 L75 62 L78 78' }
@@ -132,8 +132,8 @@ export class Cubi {
     const loc = n.g.worldToLocal(new THREE.Vector3(n.x - ux, 0, n.z - uz)); loc.y = 0; loc.normalize(); m.g.position.set(loc.x * 0.2, 1.18, loc.z * 0.2); m.g.rotation.y = Math.atan2(loc.x, loc.z)
     const G = S.gente, cade = !n.fermo && !(n.giu > 0) && !n.sta && (n.v ?? 0) > 1
     if (cade && G?.butta) { G.butta(n, Math.random() < 0.5 ? -1 : 1, n.x - ux * 2.4, n.z - uz * 2.4); return 'cade' }
-    const testo = SPLAT[Math.random() * SPLAT.length | 0]
-    if (G && !n.bimbo && parlata.chiede(n, testo, 3.4, 3, 'una palla di neve addosso')) { if (n.fum) n.g.remove(n.fum); n.fum = fumetto(testo); n.fum.position.y = 2.35; n.g.add(n.fum); n.fumFino = this.t + 3.6; this.parlano ??= new Set(); this.parlano.add(n); G.detto = testo }
+    const nuove = SPLAT.filter((t) => !parlata.detta(t, true)), testo = nuove[Math.random() * nuove.length | 0]
+    if (G && testo && !n.bimbo && parlata.chiede(n, testo, 3.4, 3, 'una palla di neve addosso')) { if (n.fum) n.g.remove(n.fum); n.fum = fumetto(testo); n.fum.position.y = 2.35; n.g.add(n.fum); n.fumFino = this.t + 3.6; this.parlano ??= new Set(); this.parlano.add(n); G.detto = testo }
     return 'sporco'
   }
 
