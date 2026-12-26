@@ -1,6 +1,7 @@
 // Lo sciatore è una persona vera (modelli Microsoft Rocketbox, licenza MIT) vestita da sci.
 // Si muove sulle articolazioni calcolate dal tuo corpo: caviglie e mani arrivano esattamente lì.
 import * as THREE from 'three'
+import { giunti, ombraSnodata, snoda, torsione } from './giunti.js'
 import { insanguinabile, nuoveFerite } from './ferite.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
@@ -46,7 +47,7 @@ float piega(vec3 d,float tipo){
   float ax=abs(d.x), l=step(0.,d.x), s=l*2.-1., n=1.7*sin(d.x*27.+d.z*19.)*sin(d.y*17.+d.z*11.+1.3), h=0.;
   if(tipo<.5){
     float g=mix(uGin.y,uGin.x,l), u=mix(uFletti.y,uFletti.x,l), dietro=1.-smoothstep(-.03,.035,d.z-uFondo.x);
-    h+=g*(.0075*dietro*cresta(d.y*172.+n)*gob(d.y-mis2.x,.055)-.004*(1.-dietro)*gob(d.y-mis2.x,.05)*cresta((d.y+ax*.5)*96.+n));
+    h+=g*(.0105*dietro*cresta(d.y*172.+n)*gob(d.y-mis2.x,.055)-.004*(1.-dietro)*gob(d.y-mis2.x,.05)*cresta((d.y+ax*.5)*96.+n));
     h+=u*.0065*smoothstep(-.02,.05,d.z)*cresta((d.y+ax*.75)*118.+n)*gob(d.y-mis.z+.075,.06);
     h+=(.35+.65*g)*.0042*cresta((d.y-s*d.z*.35)*128.+n)*gob(d.y-mis2.y-.2,.05);
     // l'orlo si posa sullo scarpone: davanti rompe in due pieghe sul collo del piede, dietro si accascia, e il bordo ondeggia
@@ -57,7 +58,7 @@ float piega(vec3 d,float tipo){
     return h;
   }
   float t=(ax-mis.w)*.72+(mis.y-d.y)*.69, m=smoothstep(mis.w-.02,mis.w+.035,ax), g=mix(uGom.y,uGom.x,l), dentro=smoothstep(-.03,.03,d.z-uFondo.y);
-  h+=m*g*(.0068*dentro*cresta((t-.285)*150.+n)*gob(t-.285,.062)+.0028*cresta((t+.45*d.z)*92.+n)*gob(t-.17,.07));
+  h+=m*g*(.0098*dentro*cresta((t-.285)*150.+n)*gob(t-.285,.062)+.0042*cresta((t+.45*d.z)*92.+n)*gob(t-.17,.07));
   float b=1.-m, av=smoothstep(-.02,.05,d.z), giu=smoothstep(mis.x+.02,mis.x+.07,d.y)*(1.-smoothstep(mis.y-.2,mis.y-.1,d.y));
   h+=b*max(uBusto.x,0.)*av*.0085*cresta(d.y*112.+n)*gob(d.y-mis.x-.15,.085);
   float rado=.5+.5*sin(d.x*23.+d.y*9.+2.*sin(d.y*13.-d.x*8.)); // mai tutte uguali: nascono e muoiono
@@ -103,7 +104,7 @@ export class Atleta {
     this.colora = (c) => { const n = { ...C, ...c }; tinte.cG.value.set(n.giacca); tinte.cS.value.set(n.spalle); tinte.cP.value.set(n.pantaloni); tinte.cL.value.set(n.filo); this.tinteCollo.cS.value.set(n.pantaloni).multiplyScalar(0.5); this.tinteCollo.cL.value.set(n.filo) }
     this.tinteCollo = { cS: { value: new THREE.Color(C.pantaloni).multiplyScalar(0.5) }, cL: col(C.filo) } // lo scaldacollo segue la tuta
     mat.onBeforeCompile = (q) => {
-      insanguinabile(q, ferite, 'vD.xyz') // le macchie di sangue: src/ferite.js
+      snoda(q, this.snodi); insanguinabile(q, ferite, 'vD.xyz') // gomiti e ginocchia: src/giunti.js; le macchie di sangue: src/ferite.js
       Object.assign(q.uniforms, { uFletti: this.fletti, uVento: this.vento, uGom: this.gom, uGin: this.gin, uBusto: this.busto, uNeve: this.neve, uMolle: this.molle, uCosce: this.cosce, uFondo: { value: fondo }, ...tinte, uManica: (this.lungaManica ??= { value: 0.457 }), tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
         mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) }, mis2: { value: new THREE.Vector2(Mi.ginocchio, Mi.caviglia) } })
       q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; varying vec4 vD; uniform vec2 uVento; uniform vec2 uMolle; uniform vec3 uCosce[4]; uniform vec4 mis; uniform vec2 mis2;' + PIEGHE).replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -125,7 +126,7 @@ if(uVento.x>0. && disegno.w<1.5){
     : dietro*smoothstep(mis2.y+.14,mis2.y+.24,disegno.y)*(1.-smoothstep(mis2.x+.02,mis2.x+.2,disegno.y));
   float schiena=disegno.w>.5 ? dietro*smoothstep(mis.x+.08,mis.x+.24,disegno.y)*(1.-smoothstep(mis.y-.16,mis.y-.02,disegno.y))*(1.-smoothstep(mis.w-.07,mis.w,abs(disegno.x))) : 0.;
   transformed+=normal*uVento.x*(.018*molle*onda+schiena*(.012+.008*onda));
-}`).replace('#include <skinning_vertex>', `#include <skinning_vertex>
+}`).replace('// giacca', `
 // la giacca sta sopra le cosce, sempre: dove una coscia la bucherebbe, la stoffa le si appoggia
 if(disegno.w>.5 && disegno.w<1.5){
   float quanto=smoothstep(.0,.055,disegno.z)*(1.-smoothstep(mis.x+.24,mis.x+.42,disegno.y))*(1.-smoothstep(mis.w-.05,mis.w-.01,abs(disegno.x)));
@@ -240,7 +241,7 @@ float sopra(float a, float b){ float f=fwidth(b)+1e-6; return smoothstep(a-f, a+
           outgoingLight+=diffuseColor.rgb*(.12+.2*max(0.,dot(normal,normalize(vViewPosition))))*(.6+.25*pant)*mix(.55,1.,incavo);
           #include <opaque_fragment>`)
     }
-    const o = new THREE.SkinnedMesh(T.g, mat); o.userData.tuta = true; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; m.add(o); m.updateMatrixWorld(true)
+    const G = this.snodi = giunti(this.B, T.ossa), o = new THREE.SkinnedMesh(T.g, mat); o.customDepthMaterial = ombraSnodata(G); o.userData.tuta = true; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; m.add(o); m.updateMatrixWorld(true)
     const ossa = T.ossa.map((n) => this.B[n])
     o.bind(new THREE.Skeleton(ossa, ossa.map((b) => b.matrixWorld.clone().invert())), o.matrixWorld.clone()); this.maglia = o
   }
@@ -349,7 +350,9 @@ float sopra(float a, float b){ float f=fwidth(b)+1e-6; return smoothstep(a-f, a+
       // solo una parte (il resto la fa il gomito). Con la torsione intera la spalla si strozzava.
       const om = b.mezzo.clone().sub(S).normalize(), petto = W[s + '_Clavicle'].D, riposoOm = L[s + '_Forearm'].p.clone().sub(L[s + '_UpperArm'].p).normalize().applyQuaternion(petto)
       const dritto = Q().setFromUnitVectors(riposoOm, om).multiply(petto)
-      this.osso(s + '_UpperArm', dritto.slerp(ternaY(om, cb).multiply(R[s + 'om']), 0.3)); this.osso(s + '_Forearm', qa); this.osso(s + '_Hand', qa); W[s + '_Hand'].p = b.fine
+      const pieno = ternaY(om, cb).multiply(R[s + 'om']); this.osso(s + '_UpperArm', pieno)
+      // l'osso gira come vuole il gomito; la spalla resta quasi dritta, e in mezzo la manica si torce poco alla volta
+      const T = this.snodi.uTorci.value; this.giri ??= [0, 0]; this.giri[i] = torsione(pieno, dritto, L[s + '_Forearm'].p.clone().sub(L[s + '_UpperArm'].p).normalize(), this.giri[i]); T.setComponent(i, this.giri[i] * 0.7); this.osso(s + '_Forearm', qa); this.osso(s + '_Hand', qa); W[s + '_Hand'].p = b.fine
       this.braccia[i] = { gomito: b.mezzo, polso: b.fine }
     }
     this.dentro ??= this.maglia.matrixWorld.clone().invert().multiply(this.gruppo.matrixWorld)

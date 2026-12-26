@@ -7,6 +7,7 @@ const [w, h] = { t: [412, 915], d: [915, 412], g: [1280, 720] }[misura]
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 200000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--mute-audio'] })
 const p = await b.newPage(); p.setDefaultTimeout(120000); await p.setViewport({ width: w, height: h, deviceScaleFactor: 1, isMobile: misura !== 'g', hasTouch: misura !== 'g' }); const t0 = Date.now()
 let rotti = 0; p.on('pageerror', (e) => { if (rotti++ < 5) console.log('ERR', String(e.stack).split('\n').slice(0, 4).join(' | ')) })
+p.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text()) && rotti++ < 8) console.log('CONSOLE', m.text().slice(0, 700)) })
 await p.evaluateOnNewDocument(() => { const raf = requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => { if (f.name === 'ciclo') { window.__ciclo = f; if (window.__fermo) return 0 } return raf(f) } })
 await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5412}/`); await p.waitForFunction('document.body.dataset.vivo'); await p.evaluate(() => { try { __s.io.attrezzo = 'sci' } catch {} document.querySelector('#aperta').click() })
 await p.waitForFunction("document.body.dataset.schermo === 'scelta'"); await p.evaluate((g) => { [...document.querySelectorAll('.pezzo')][1].click(); setTimeout(() => document.querySelector('.via-s').click(), 300); void g }, misura)
@@ -41,6 +42,6 @@ await p.evaluate(async () => {
 })
 console.log('pronto', ((Date.now() - t0) / 1000).toFixed(0) + 's')
 for (const n of quali.split(',')) {
-  try { const dura = await p.evaluate((n) => gira(n), n); for (let i = 0; i < N; i++) { await p.screenshot({ path: `${DOVE}/${n}_${String(i).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 86 }); if (i < N - 1) await p.evaluate((s) => avanti(s), dura / (N - 1)) } if (n === 'arresto') console.log(await p.evaluate(() => STATO)); console.log(n, dura + ' s di scena', ((Date.now() - t0) / 1000).toFixed(0) + 's') } catch (e) { console.log('NO', n, String(e).slice(0, 300)) }
+  try { const dura = await p.evaluate((n) => gira(n), n); if (process.env.SPIA) { for (let k = 0; k < 6; k++) { await p.evaluate(() => avanti(0.5)); await new Promise((r) => setTimeout(r, 2500)); console.log(await p.evaluate((q) => { try { return JSON.stringify(eval(q)) } catch (e) { return String(e) } }, process.env.SPIA)); await p.screenshot({ path: `${DOVE}/spia_${k}.jpg`, type: 'jpeg', quality: 80 }) } continue } for (let i = 0; i < N; i++) { await p.screenshot({ path: `${DOVE}/${n}_${String(i).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 86 }); if (i < N - 1) await p.evaluate((s) => avanti(s), dura / (N - 1)) } if (n === 'arresto') console.log(await p.evaluate(() => STATO)); console.log(n, dura + ' s di scena', ((Date.now() - t0) / 1000).toFixed(0) + 's') } catch (e) { console.log('NO', n, String(e).slice(0, 300)) }
 }
 await b.close()

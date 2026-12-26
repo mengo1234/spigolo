@@ -15,3 +15,4 @@ body.film #fps { inset: calc(4px + var(--su, 0px)) auto auto calc(10px + var(--s
 body.seggiovia:not(.film) #salta { display: none } /* scesi, non c'è più niente da saltare */
 .cartina #film, .inPausa #film { display: none }
 @media (prefers-reduced-motion: reduce) { #film i { transition: none } }
+body.film #dialogo.radio { display: none } /* durante una scena la radio tace: parla chi si vede */

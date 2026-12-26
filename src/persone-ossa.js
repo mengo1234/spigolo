@@ -77,7 +77,7 @@ export class Posa {
       D[o] = m0; D[o + 1] = m1; D[o + 2] = m2; D[o + 3] = this.x + T[20] * k - (m0 * rx + m1 * ry + m2 * rz); D[o + 4] = m4; D[o + 5] = m5; D[o + 6] = m6; D[o + 7] = this.y + T[21] * k - (m4 * rx + m5 * ry + m6 * rz); D[o + 8] = m8; D[o + 9] = m9; D[o + 10] = m10; D[o + 11] = this.z + T[22] * k - (m8 * rx + m9 * ry + m10 * rz)
     }
     this._aria(riga); for (let j = 0; j < 2; j++) this._aiuto(D, o + j * 12, INDICE[j ? 'R_Clavicle' : 'L_Clavicle'], INDICE[j ? 'R_UpperArm' : 'L_UpperArm'], k)
-    comune.ossaT.value.needsUpdate = true
+    manda(riga)
   }
   /** Chi si sposta con tutto il gruppo (sci, seggiovia): da chiamare prima di scrivi() con l'oggetto che lo porta, così i capelli sentono la velocità. */
   marcia(g) { const e = g.matrixWorld.elements, t = comune.ora.value, m = this._m ??= { x: e[12], y: e[13], z: e[14], t, v: [0, 0, 0] }, dt = t - m.t; if (dt < .004) return; const v = [e[12] - m.x, e[13] - m.y, e[14] - m.z].map((x) => x / dt), l = Math.hypot(...v), k = Math.min(1, dt * 5); m.x = e[12]; m.y = e[13]; m.z = e[14]; m.t = t; if (l > 45 || dt > .5) return; const s = Math.hypot(e[0], e[1], e[2]) || 1; for (let a = 0; a < 3; a++) m.v[a] += ((v[0] * e[a * 4] + v[1] * e[a * 4 + 1] + v[2] * e[a * 4 + 2]) / s - m.v[a]) * k }
@@ -94,4 +94,11 @@ export class Posa {
   punto(o, osso, x = 0, y = 0, z = 0) { const i = typeof osso === 'string' ? INDICE[osso] : osso; ruota(T, 0, this.R, i * 4, x, y, z); const px = (this.P[i * 3] + T[0]) * this.scala, py = (this.P[i * 3 + 1] + T[1]) * this.scala, pz = (this.P[i * 3 + 2] + T[2]) * this.scala; qAsse(T, 4, 0, 1, 0, this.giro); if (this.piega || this.lato) { qAsse(T, 8, 1, 0, 0, this.piega); qPer(T, 12, T, 4, T, 8); qAsse(T, 8, 0, 0, 1, this.lato); qPer(T, 4, T, 12, T, 8) } ruota(T, 0, T, 4, px, py, pz); o.x = T[0] + this.x; o.y = T[1] + this.y; o.z = T[2] + this.z; return o }
 }
 /** Nasconde una riga (persona non disegnata in quel livello). */
-export function spegni(riga) { datiOssa.fill(0, riga * RIGA, (riga + 1) * RIGA); comune.ossaT.value.needsUpdate = true }
+export function spegni(riga) { datiOssa.fill(0, riga * RIGA, (riga + 1) * RIGA); manda(riga) }
+/** Alla scheda vanno solo le righe cambiate. Ogni riga scritta si segna qui, sempre: se uno segna la sua e un altro no, quello resta senza corpo. */
+let tutte = false // con una festa accesa cambiano quasi tutte: un viaggio solo, senza elenco
+export function manda(riga) {
+  const T = comune.ossaT.value; T.needsUpdate = true; T.onUpdate ??= () => { tutte = false }; if (tutte) return
+  const da = riga * RIGA; if (T.updateRanges.some((r) => r.start === da)) return
+  if (T.updateRanges.length < 20) T.addUpdateRange(da, RIGA); else { T.clearUpdateRanges(); tutte = true }
+}

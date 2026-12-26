@@ -52,7 +52,7 @@ export class Carabinieri {
   /** Le forme e i pesi: morbidi, come per la gente. */
   veste(u, dt, d) {
     const n = u.f ?? this.figura(u); if (!n) return; const G = this.gente, T = this.w ??= new Float32Array(SERVIZIO), l = Math.hypot(u.x - d.x, u.z - d.z); T.fill(0); let k = 7; u.y = this.T.altezza(u.x, u.z); n.g.visible = l < 260; n.t = (n.t ?? 0) + dt
-    if (n.parla > 0 && (n.parla -= dt) <= 0 && n.fum) n.fum.visible = false; n.arma.visible = u.mira > 0 || (this.arresto?.guardia === u); n.fiamma.visible = (n.lampo = (n.lampo ?? 0) - dt) > 0
+    if (n.parla > 0 && (n.parla -= dt) <= 0 && n.fum) n.fum.visible = false; n.arma.visible = u.mira > 0 || (this.arresto?.guardia === u && u.arrivato && n.w[P.mira] > 0.6); n.fiamma.visible = (n.lampo = (n.lampo ?? 0) - dt) > 0
     if (u.terra) { k = this.az.panico.aTerra(n, n.azione, dt, d, l, T); if (!n.azione) return; u.x = n.x; u.z = n.z }
     else if (u.tipo === 'moto') T[u.mira > 0 ? P.passeggero : P.guida] = 1
     else {
@@ -168,6 +168,7 @@ export class Carabinieri {
     if (!n) { const a = Math.PI - l * (0.5 + 0.13 * t), k = liscio(0, 1.1, t); metti(pos, -Math.cos(a) * 4.1, Math.sin(a) * -4.1, 1.45, k, 0.9); metti(mira, 0, 0, 1.05, k) } // tutti e tre, mani in alto
     else if (n === 1) { metti(pos, -1 + 0.12 * (t - 1.6), -l * 2.05, 1.3, 1, 0.7); metti(mira, -0.34, 0, 1.08) } // i polsi, le manette
     else { metti(pos, 2.35 - 0.16 * (t - 2.8), -l * 0.85, 1.5, 1, 0.8); metti(mira, 0, l * 0.12, 1.4) } // la tua faccia, e la sua dietro la spalla
+    if (n) for (const c of this.gente.lista) if (c.vivo && c.g.visible && Math.hypot(c.x - d.x, c.z - d.z) < 6) c.g.visible = false // chi passava di lì non si mette davanti alla camera (sparisce sullo stacco)
   }
 
   // ───────── Seggiovia, gare, chiusura, cartina
