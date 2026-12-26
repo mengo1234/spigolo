@@ -109,7 +109,7 @@ export class SciLasciati {
       const X = L / 2 + dx, Y = L / 2 + dy; if (fuori) { c.save(); c.translate(X, Y); c.rotate(Math.atan2(dy, dx)); c.beginPath(); c.moveTo(27, 0); c.lineTo(16, -9); c.lineTo(16, 9); c.fillStyle = '#fff'; c.fill(); c.restore() } segno(c, X, Y, 17, q.q.tipo === 'tavola', true, q.uno); metri(c, X, Y + (dy > 0 ? -30 : 30), m, 21)
     }
   }
-  grande(tela, mappa, x, z) { const f = mappa.schermo; if (f) for (const q of this.posti()) { const c = tela.getContext('2d'), k = Math.min(devicePixelRatio, 2), [a, b] = f([q.x, q.z]); segno(c, a, b, 15 * k, q.q.tipo === 'tavola', true, q.uno); metri(c, a, b + 27 * k, Math.hypot(q.x - x, q.z - z), 17 * k) } }
+  grande(tela, mappa, x, z) { const f = mappa.schermo; if (f) for (const q of this.posti()) { const c = tela.getContext('2d'), k = Math.min(devicePixelRatio, 2), [a, b] = f([q.x, q.z]); segno(c, a, b, 15 * k, q.q.tipo === 'tavola', true, q.uno); metri(c, a + 42 * k, b, Math.hypot(q.x - x, q.z - z), 17 * k) } }
 }
 function metri(c, x, y, m, alto) { const t = m > 995 ? `${(m / 1000).toFixed(1).replace('.', ',')} km` : `${Math.max(5, Math.round(m / 5) * 5)} m`; c.save(); c.font = `800 ${alto}px "Barlow Condensed", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = alto / 4; c.strokeStyle = '#fff'; c.fillStyle = BLU; c.strokeText(t, x, y); c.fillText(t, x, y); c.restore() }
 

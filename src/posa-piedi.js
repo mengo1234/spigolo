@@ -84,8 +84,8 @@ export function inAria(F, o) {
 export const PUGNO = { parte: 0.07, arriva: 0.15, resta: 0.2, fine: 0.46 }
 export function pugno(F, u, i, mira, forte = 1) {
   const l = i ? 1 : -1, carica = liscio(0, PUGNO.parte, u) * (1 - liscio(PUGNO.parte, PUGNO.arriva, u)), via = liscio(PUGNO.parte, PUGNO.arriva, u) ** 1.4 * (1 - liscio(PUGNO.resta, PUGNO.fine, u)), k = liscio(0, 0.05, u) * (1 - liscio(PUGNO.fine - 0.1, PUGNO.fine, u))
-  const y = mira[1], gira = l * (0.4 * carica - 0.85 * via * forte), c = Math.cos(-gira), s = Math.sin(-gira) // la spalla che colpisce va avanti: il busto gira dall'altra parte
-  F.fr = [F.fr[0] * (1 - k) + k * Math.sin(-l * -0.0 + gira * 1) * 1, F.fr[1], F.fr[2] * (1 - k) - k * Math.cos(gira)]
+  const y = mira[1], gira = l * (0.4 * carica - 0.85 * via * forte) // la spalla che colpisce va avanti: il busto gira dall'altra parte
+  F.fr = [F.fr[0] * (1 - k) + k * Math.sin(gira), F.fr[1], F.fr[2] * (1 - k) - k * Math.cos(gira)]
   F.su = misto(F.su, [-l * 0.1 * via, 1, -0.16 - 0.24 * via + 0.1 * carica], k); F.a[2] += (-0.17 * via + 0.05 * carica) * forte; F.a[1] -= 0.03 * carica + 0.045 * via; F.a[0] += -l * 0.02 * via
   misto(F.m[i], [l * 0.24, y - 0.12, 0.02], carica); misto(F.m[i], mira, via); misto(F.g[i], [l * 0.9, -0.35, 0.3], Math.max(carica, via)); F.te[1] += gira / R * -0.55 * k; return via
 }

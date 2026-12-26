@@ -25,12 +25,12 @@ export const SCENDI = 7.5 // m/s: più forte di così non ci si stacca
 
 export class InGiro {
   constructor({ mondo, giro: G, scena, comandi, extra, veste, segno, avviso, voce }) {
-    Object.assign(this, { M: mondo, G, scena, comandi, X: extra, veste, segno, avviso, voce, gesti: new Gesti(), chino: 0, fase: null, t: 0 })
+    Object.assign(this, { M: mondo, G, scena, comandi, X: extra, veste, segno, avviso, voce, gesti: new Gesti(), chino: 0, fase: null, t: 0, derubati: new Map() })
     this.P = new Pedone(mondo, G); this.pugni = new Pugni(this.P); this.lasciati = new SciLasciati(mondo.scena, mondo); this.lasciati.semina(extra.pista?.posti?.rastrelliera); this.lasciati.tonfo = (x, z, k) => { this.sbuffo(x, z, 4 + 10 * k); if (this.vicinoA(x, z)) this.suona('legno', k) }; this.lasciati.striscia = (p) => { if (Math.random() < 0.35) this.sbuffo(p.x, p.z, 1) }
     this.P.rialzo = (x, z) => { let h = 0; for (const p of this.presso) if (!p.dritto && !p.mano && p.alto <= 0 && p.sopra(x, z, 0.02)) h = Math.max(h, p.T.dorso); return h }; this.presso = []; this.eraP = [{}, {}]
     const mani = this.P.sopra, dopo = this.P.dopo; this.P.sopra = (F, p, dt) => { mani(F, p, dt); this.sopra(F, p, dt) }; this.P.dopo = (tu, dt) => { dopo(tu, dt); this.inSpalla(tu) }
     this.P.suoni = (che, k, d) => this.suona(che, k, d); this.P.tornano = () => this.richiama(); this.P.semplice = () => !!(extra.azione?.carabinieri.arresto || extra.azione?.armi.arma || extra.vivi?.mio && this.P.d.scena || dentro()?.zaino.ora)
-    this.P.offri((x, z) => this.attrezzi(x, z)); vivo.su('comando', (c) => { if (this.mano && c.giu && c.che === 'spara' && !this.fase && this.P.attivo) this.posa(4); else this.pugni.comando(c) }); const era = extra.gente?.azione; if (era) extra.gente.azione = (n, dt, d, l) => (n.azione?.furto && this.insegue(n, n.azione, dt, d, l) ? undefined : (era(n, dt, d, l), n.azione && this.pugni.spinge(n, dt)))
+    this.P.offri((x, z) => this.attrezzi(x, z)); vivo.su('comando', (c) => { if (this.mano && c.giu && c.che === 'spara' && !this.fase && this.P.attivo) this.posa(4); else this.pugni.comando(c) }); const era = extra.gente?.azione; if (era) extra.gente.azione = (n, dt, d, l) => (n.azione && (this.derubati.has(n) && this.siAlza(n), n.azione?.furto) && this.insegue(n, n.azione, dt, d, l) ? undefined : (era(n, dt, d, l), n.azione && this.pugni.spinge(n, dt)))
     this.E = Object.assign(document.createElement('div'), { id: 'attacca', className: 'blocco' }); this.E.innerHTML = '<span class="s"></span><svg class="ico" aria-hidden="true"><use href="#i-scarpone"/></svg><i></i>'; this.E.hidden = true; document.getElementById('sci')?.append(this.E)
   }
   get attivo() { return this.P.attivo }
@@ -73,7 +73,7 @@ export class InGiro {
   indossa(q) { const d = this.S.d, t = this.scena.tu; this.addosso = { id: q.id, tipo: q.tipo }; d.attrezzo = q.tipo; if (q.tipo === 'tavola') t.capoTavola = q.id; else t.attrezzi.veste({ sci: q.id }); d.carattere = carattere(q.id) }
   /** Portato altrove dalla cartina o dall'impianto: i tuoi sci arrivano con te. */
   richiama() { const q = this.lasciati.miei; this.fase = this.mano = null; this.pugni.azzera(); this.G.stacco = null; if (q) { const t = q.tipo; this.lasciati.togli(q); this.proprio({ tipo: t }) } this.P.spoglia(this.scena.tu, false); vivo.manda('piedi', { giu: false, x: this.P.d.x, z: this.P.d.z }) }
-  azzera() { this.fase = this.mano = null; this.P.dentro = false; this.P.via(); this.lasciati.azzera(); this.pugni.azzera(); this.addosso = null; this.E.hidden = true; this.comandi.piedi = null; this.comandi.offerta = null; for (const n of this.X.gente?.lista ?? []) if (n.azione?.furto) this.calma(n) }
+  azzera() { this.fase = this.mano = null; this.P.dentro = false; this.P.via(); this.lasciati.azzera(); this.pugni.azzera(); this.addosso = null; this.derubati.clear(); this.E.hidden = true; this.comandi.piedi = null; this.comandi.offerta = null; for (const n of this.X.gente?.lista ?? []) if (n.azione?.furto) this.calma(n) }
 
   /** Una direzione di traverso al pendio: gli sci posati non scappano. */
   lungo(x, z, r) { const M = this.M, gx = M.altezza(x + 1, z) - M.altezza(x - 1, z), gz = M.altezza(x, z + 1) - M.altezza(x, z - 1); if (Math.hypot(gx, gz) < 0.12) return r; const a = Math.atan2(-gx, gz) + Math.PI / 2; return Math.cos(a - r) >= 0 ? a : a + Math.PI }
@@ -104,10 +104,11 @@ export class InGiro {
     const G = this.X.gente; if (!G) return null; let m = null, l = 45; for (const n of G.lista) if (n.vivo && !n.azione && !n.servizio && !n.bimbo && !protetto(n)) { const k = Math.hypot(n.x - q.x, n.z - q.z); if (k < l && k > 2) { l = k; m = n } } return m && this.parteDietro(m, q.tipo, ritardo) ? m : null
   }
   parteDietro(n, tipo, ritardo = 0) { const p = this.X.azione?.panico; if (!p?.haForma(n)) { dice(n, uno(GRIDA[tipo]), 3); return false } const perso = n.azione?.perso, a = p.comincia(n, 'urla', { scontro: true, perso, senza: true }); if (!a) return false; Object.assign(a, { furto: tipo, fa: 'insegue', attesa: ritardo, dura: 24, vf: 0 }); dice(n, uno(GRIDA[tipo]), 3); return true }
+  /** Buttato giù e derubato: appena è in piedi ti corre dietro invece di scappare. */
+  siAlza(n) { const a = n.azione; if (a.terra) return; const t = this.derubati.get(n); this.derubati.delete(n); a.perso = { sci: true, asta: true }; this.parteDietro(n, t, 0.3) }
   calma(n) { const a = n.azione; if (!a) return; a.furto = null; a.fa = 'urla'; a.festa = true; a.t = 0; a.dura = 1.5 }
   /** Un passo di chi ti corre dietro. Torna vero se ci ha pensato lui. */
   insegue(n, a, dt, d, dist) {
-    if (a.terra) { if (a.t > 2.4 && a.furto && !a.rialza) { a.rialza = true; const t = a.furto, perso = a.perso; n.azione = { ...a, terra: false }; if (this.parteDietro(n, t, 0.5) && n.azione) n.azione.perso = perso; return true } return false }
     if (a.fa !== 'insegue') return false; a.t += dt; const G = this.X.gente, W = this.w ??= new Float32Array(a.w.length), v = Math.atan2(d.x - n.x, d.z - n.z); W.fill(0); if (n.parla > 0 && (n.parla -= dt) <= 0 && n.fum) n.fum.visible = false
     const via = a.t > a.attesa, tetto = via && !a.fine ? 4.3 : 0; a.vf += (tetto - a.vf) * Math.min(1, dt * 1.6); const passo = Math.min(a.vf * dt, Math.max(0, dist - 0.75)), x = n.x + Math.sin(n.yaw) * passo, z = n.z + Math.cos(n.yaw) * passo, y = n.yaw + giro(v - n.yaw) * Math.min(1, dt * 5); if (this.M.urto(x, z)) { const s = Math.random() < 0.5 ? 1 : -1; G.posa(n, n.x + Math.cos(n.yaw) * s * dt * 2, n.z - Math.sin(n.yaw) * s * dt * 2, y) } else G.posa(n, x, z, y)
     const k = Math.min(1, a.vf / 2.5), b = 0.5 + 0.5 * Math.sin(a.t * 11); W[POSE.fugaA] = k * b; W[POSE.fugaB] = k * (1 - b); W[POSE.urla] = (1 - k) * (0.8 + 0.2 * Math.sin(a.t * 9)); if ((a.grida = (a.grida ?? 3) - dt) < 0 && !a.fine) { a.grida = tra(3, 5); dice(n, uno(GRIDA[a.furto]), 2.4) }
@@ -135,7 +136,7 @@ export class InGiro {
   }
   avanti(dt, d) {
     const F = this.fase; F.t += dt; this.P.legato = 0.1
-    if (F.che === 'spalla') { if (F.t > 0.15 && !F.dato) { F.dato = true; const n = F.n, az = this.X.azione, e = { x: n.x, y: this.M.altezza(n.x, n.z) + 1.2, z: n.z, vx: F.fx * 2.4, vy: 0.6, vz: F.fz * 2.4, come: 'scontro', forza: 0.6, k: 0 }; this.preda = sceltaGente(n.i * 5 + 2).sci; this.dove = [n.x, n.z]; this.pugni.dato = true; az.panico.colpito(n, e, this.S); if (n.azione) { n.azione.male = 0; n.azione.perso = { sci: true, asta: true }; n.azione.furto = 'sci' } this.suona('botta', 0.8); this.reato(n.x, n.z, 2) }
+    if (F.che === 'spalla') { if (F.t > 0.15 && !F.dato) { F.dato = true; const n = F.n, az = this.X.azione, e = { x: n.x, y: this.M.altezza(n.x, n.z) + 1.2, z: n.z, vx: F.fx * 2.4, vy: 0.6, vz: F.fz * 2.4, come: 'scontro', forza: 0.6, k: 0 }; this.preda = sceltaGente(n.i * 5 + 2).sci; this.dove = [n.x, n.z]; this.pugni.dato = true; az.panico.colpito(n, e, this.S); if (n.azione) { n.azione.male = 0; n.azione.perso = { sci: true, asta: true }; this.derubati.set(n, 'sci') } this.suona('botta', 0.8); this.reato(n.x, n.z, 2) }
       if (F.t > 0.75) { const q = this.stendi(this.preda, 'sci', this.dove[0], this.dove[1], d.rotta); this.fase = null; this.monta(q) } return }
     if (F.che === 'china') { if (F.t > 0.4) { F.p.mano = true; F.p.sveglio = false; this.mano = { q: F.q, p: F.p }; this.lasciati.segna(); this.fase = { che: 'su', t: 0 }; this.suona('legno', 0.4) } return } if (F.che === 'su') { if (F.t > 0.35) this.fase = null; return }
     if (F.che === 'raddrizza') {

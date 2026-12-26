@@ -90,12 +90,14 @@ export class Pedone {
     this.guida(dt, L); return null
   }
 
+  /** Quello che ferma chi cammina: attorno a tronchi e pali si passa più stretti che con gli sci ai piedi. */
+  muro(x, z) { const u = this.M.urto(x, z); if (!u) return null; const r = Math.hypot(x - u[0], z - u[1]); return r > 0.55 && r < 1.72 ? null : u }
   /** Muri, tronchi, reti, persone: ci si ferma e si scivola di fianco. */
   urta(x0, z0, dt) {
-    const d = this.d, M = this.M; let u = M.urto(d.x, d.z)
+    const d = this.d, M = this.M; let u = this.muro(d.x, d.z)
     if (u) {
       const x = d.x, z = d.z; d.z = z0
-      if (M.urto(d.x, d.z)) { d.x = x0; d.z = z; if (M.urto(d.x, d.z)) { d.x = x0; d.z = z0; if (M.urto(x0, z0)) { const a = x0 - u[0], b = z0 - u[1], l = Math.hypot(a, b) || 1; d.x += a / l * dt * 2.5; d.z += b / l * dt * 2.5 } } }
+      if (this.muro(d.x, d.z)) { d.x = x0; d.z = z; if (this.muro(d.x, d.z)) { d.x = x0; d.z = z0; if (this.muro(x0, z0)) { const a = x0 - u[0], b = z0 - u[1], l = Math.hypot(a, b) || 1; d.x += a / l * dt * 2.5; d.z += b / l * dt * 2.5 } } }
       this.vx = (d.x - x0) / dt; this.vz = (d.z - z0) / dt; const v = Math.hypot(this.vx, this.vz), q = Math.hypot(x - x0, z - z0) / dt; if (v > q && v > 0) { this.vx *= q / v; this.vz *= q / v }
     }
     const dove = d.rotta, v = d.v; d.rotta = Math.atan2(this.vx, -this.vz); d.v = Math.hypot(this.vx, this.vz); if (M.barriere?.ferma(d, x0, z0, dt)) { this.vx = (d.x - x0) / dt; this.vz = (d.z - z0) / dt; const q = Math.hypot(this.vx, this.vz); if (q > 5) { this.vx *= 5 / q; this.vz *= 5 / q } } d.rotta = dove; d.v = v
@@ -143,10 +145,10 @@ export class Pedone {
   spoglia(tu, si) { if (this.nudo === si && this.nudoDi === tu) { if (si) for (const P of tu.piedi) P.userData.sci.visible = false; return } this.nudo = si; this.nudoDi = tu; for (const P of tu.piedi) P.userData.sci.visible = !si; const T = tu.tavola3d; if (T) T.gruppo.visible = !si; if (T?.addosso && !si) for (const P of tu.piedi) P.userData.sci.visible = false }
 
   inquadra(scena, dt) {
-    const d = this.d, M = this.M, alto = scena.verticale, corre = liscio(2.5, 5, d.v), giuCaduta = d.caduta ? 0.45 : 0, D = (alto ? 3.9 : 3.7) + 0.5 * corre, lato = (alto ? 0.2 : 0.46) * (1 - 0.4 * corre), a = this.yaw, e = limita(-0.16 + this.alza, -0.95, 0.62), fx = Math.sin(a), fz = -Math.cos(a), y = (this.corpoY ?? this.y) - (d.affondo ?? 0) * 0.8
+    const d = this.d, M = this.M, alto = scena.verticale, corre = liscio(2.5, 5, d.v), giuCaduta = d.caduta ? 0.45 : 0, D = (alto ? 3.9 : 3.7) + 0.5 * corre, lato = (alto ? 0.2 : 0.46) * (1 - 0.4 * corre) + (alto ? 0.3 : 0.55) * (this.spalla ?? 0), a = this.yaw, e = limita(-0.16 + this.alza, -0.95, 0.62), fx = Math.sin(a), fz = -Math.cos(a), y = (this.corpoY ?? this.y) - (d.affondo ?? 0) * 0.8
     this.cy = this.cy == null || scena.salta ? y : this.cy + (y - this.cy) * (1 - Math.exp(-dt * 7)); CENTRO.set(d.x - fz * lato, this.cy + 1.36 - giuCaduta, d.z + fx * lato)
-    let l = D; const ce = Math.cos(e), se = Math.sin(e); for (let q = 0.5; q <= D; q += 0.35) { const x = CENTRO.x - fx * ce * q, z = CENTRO.z - fz * ce * q; if (M.urto(x, z) && CENTRO.y - se * q < M.altezza(x, z) + 3.5) { l = Math.max(0.7, q - 0.3); break } } this.dist = this.dist == null || scena.salta || l < this.dist ? l : this.dist + (l - this.dist) * (1 - Math.exp(-dt * 3)) // un muro alle spalle: la camera si avvicina
-    const pos = V(CENTRO.x - fx * ce * this.dist, CENTRO.y - se * this.dist, CENTRO.z - fz * ce * this.dist), suolo = M.altezza(pos.x, pos.z) + 0.35; if (pos.y < suolo) pos.y = suolo
+    let l = D; const ce = Math.cos(e), se = Math.sin(e); for (let q = 0.5; q <= D; q += 0.35) { const x = CENTRO.x - fx * ce * q, z = CENTRO.z - fz * ce * q; if (this.muro(x, z) && CENTRO.y - se * q < M.altezza(x, z) + 3.5) { l = Math.max(1.5, q - 0.3); break } } this.dist = this.dist == null || scena.salta || l < this.dist ? l : this.dist + (l - this.dist) * (1 - Math.exp(-dt * 3)) // un muro alle spalle: la camera si avvicina
+    const pos = V(CENTRO.x - fx * ce * this.dist, CENTRO.y - se * this.dist + 0.35 * liscio(0, 1.8, D - this.dist), CENTRO.z - fz * ce * this.dist), suolo = M.altezza(pos.x, pos.z) + 0.35; if (pos.y < suolo) pos.y = suolo
     const mira = V(CENTRO.x + fx * ce * 4, CENTRO.y + se * 4, CENTRO.z + fz * ce * 4); scena.yaw = a; scena.allarga(dt, d.v * 1.6); d.regia?.(pos, mira); this.regia?.(pos, mira, dt); scena.fissa = !!d.ripresa?.(pos, mira); scena.inquadra(pos, mira, dt, this.quiete < 0.2 ? 60 : 16, 0); const giu = scena.molleggia(dt); scena.scuoti(d, giu)
   }
 }

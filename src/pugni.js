@@ -47,7 +47,7 @@ export class Pugni {
     if (this.neve < RACCOGLI + 0.25) { P.legato = Math.max(P.legato ?? 0, 0.05); if (!this.nata && this.neve > 0.26) { this.nata = true; this.palla.nasci(true, V(0, -0.25, 0)); this.graffia() } }
     if (this.tira >= LANCIO.parte && !this.partita && this.ho && this.tira < 1) { this.partita = true; this.parte() }
     const mira = !!az?.armi.miraOra || !!az?.granate.premuto; if (mira) { P.yaw += (az.armi.dx ?? 0) * 1.5 * dt; P.mira = P.yaw } else if (!this.occupate) { this.ferma = Math.max(0, (this.ferma ?? 0) - dt); if (!this.ferma || d.v > 1.2) P.mira = null }
-    P.guardia += ((this.u < PUGNO.fine || (this.ferma > 0 && this.dato) ? 1 : 0) - P.guardia) * (1 - Math.exp(-dt * (this.u < PUGNO.fine ? 26 : 7))); this.palla?.passo(dt)
+    P.spalla = (P.spalla ?? 0) + ((this.chi && this.u < 1.6 ? 1 : 0) - (P.spalla ?? 0)) * (1 - Math.exp(-dt * 7)); P.guardia += ((this.u < PUGNO.fine || (this.ferma > 0 && this.dato) ? 1 : 0) - P.guardia) * (1 - Math.exp(-dt * (this.u < PUGNO.fine ? 26 : 7))); this.palla?.passo(dt)
   }
 
   arriva() {
@@ -63,7 +63,7 @@ export class Pugni {
   barcolla(n, fx, fz) { const p = this.az.panico; if (n.servizio) return; p.comincia(n, 'accuccia', { scontro: true, dura: 1.6, pianta: true, alto: 1.4, spinto: [fx * 2.4, fz * 2.4], da: this.t }) }
   spinge(n, dt) { const a = n.azione, s = a?.spinto; if (!s) return; const k = Math.exp(-dt * 6); if (Math.hypot(...s) < 0.06) { a.spinto = null; return } const x = n.x + s[0] * dt, z = n.z + s[1] * dt; if (!this.P.M.urto(x, z)) this.S.gente.posa(n, x, z, n.yaw, n.tavola ? 0.065 : 0.035); s[0] *= k; s[1] *= k; n.corpo.rotation.x = -0.24 * Math.min(1, Math.hypot(...s) / 2) }
 
-  graffia() { const P = this.P, d = P.d, fx = P.scena?.fxAp, x = d.x + Math.sin(d.rotta) * 0.46, z = d.z - Math.cos(d.rotta) * 0.46, y = P.neve(x, z); P.suoni?.('neve', 0.8); if (!fx) return; fx.impronta?.premi(x - 0.07, y + 0.07, z, x + 0.07, y + 0.07, z, 0.1, 0.07, 0.12); fx.impronta?.aggiorna(); for (let i = 0; i < 16; i++) fx.sp.lancia(x + tra(-0.14, 0.14), y + 0.05, z + tra(-0.14, 0.14), tra(-0.6, 0.6), tra(0.4, 1.7), tra(-0.6, 0.6), i % 5 ? tra(0.01, 0.025) : 0.1, i % 5 ? GRANELLO : NUVOLA, y - 0.05) }
+  graffia() { const P = this.P, d = P.d, fx = P.scena?.fxAp, x = d.x + Math.sin(d.rotta) * 0.46, z = d.z - Math.cos(d.rotta) * 0.46, y = P.neve(x, z); P.suoni?.('neve', 0.8); if (!fx) return; fx.impronta?.premi(x - 0.07, y + 0.07, z, x + 0.07, y + 0.07, z, 0.07, 0.045, 0.085); fx.impronta?.aggiorna(); for (let i = 0; i < 16; i++) fx.sp.lancia(x + tra(-0.14, 0.14), y + 0.05, z + tra(-0.14, 0.14), tra(-0.6, 0.6), tra(0.4, 1.7), tra(-0.6, 0.6), i % 5 ? tra(0.01, 0.025) : 0.1, i % 5 ? GRANELLO : NUVOLA, y - 0.05) }
   /** La palla parte dalla mano: arco giusto per chi hai davanti, o dritta dove guardi. */
   parte() {
     const P = this.P, d = P.d, m = this.verso, o = this.dove?.clone() ?? V(d.x, P.y + 1.8, d.z), a = m ? Math.atan2(m.x - o.x, o.z - m.z) : P.yaw, forte = 17; let su = 3.2 + 9 * limita(P.alza, -0.4, 0.5), v = forte
@@ -72,7 +72,7 @@ export class Pugni {
 
   // ───────── Sul corpo
   sopra(F, p, dt) {
-    const P = this.P; this.velocita = P.d.v; if (this.neve < DURA) { this.st = this.palla ? this.palla.stretta : 0; const { giu } = raccoglie(F, this.neve, this.st); p.mani = giu > 0.5 ? ['neve', 'neve'] : ['sciolta', 'pallaNeve'] } else if (this.ho || this.tira < LANCIO.fine) { lancia(F, this.tira < LANCIO.fine ? this.tira : -1); p.mani = ['sciolta', this.ho ? 'pallaNeve' : 'tesa'] }
+    const P = this.P; this.velocita = P.d.v; if (this.neve < DURA) { this.st = this.nata ? this.palla.stretta : 0; const { giu } = raccoglie(F, this.neve, this.st); p.mani = giu > 0.5 ? ['neve', 'neve'] : ['sciolta', 'pallaNeve'] } else if (this.ho || this.tira < LANCIO.fine) { lancia(F, this.tira < LANCIO.fine ? this.tira : -1); p.mani = ['sciolta', this.ho ? 'pallaNeve' : 'tesa'] }
     if (P.guardia > 0.02 && !this.ho) p.mani = ['bastone', 'bastone']
     if (this.u < PUGNO.fine) { const m = this.chi, alto = F.a[1] + 0.44; let y = alto; if (m) y = limita(m.y + Math.min(1.5, m.alto * 0.84) - (P.corpoY ?? P.y), 0.9, 1.6); pugno(F, this.u, this.mano, [this.mano ? 0.02 : -0.02, y, -0.68], 1) }
   }
