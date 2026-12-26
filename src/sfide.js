@@ -219,7 +219,7 @@ export class Sfide {
       if (d.v > 3 && !d.caduta) this.attesa -= dt; if (this.attesa < 0 && d.v > 4 && !d.aria && !d.caduta) { if (!this.prepara()) this.attesa = this.aspetta ? 1 : 5 } return null
     }
     H.pausa = Math.max(H.pausa ?? 0, 15); const C = this.C
-    if (this.fase === 'chiama') { const a = H.scena?.compagnia?.di(this.chi); if (this.t > 0.7 && (!a || a.pronto)) this.prende(); else if (this.t > 6) this.via(); return null }
+    if (this.fase === 'chiama') { const a = H.scena?.compagnia?.di(this.chi); if (this.t > 0.7 && (!a || a.pronto)) this.prende(); else if (this.t > 18) this.via(); return null }
     const via = this.G?.via ?? C.via ?? this.viaOra, P = lungo(via, d.x, d.z, this.s); this.vl = (P.l - (this.l ?? P.l)) / dt * 0.25 + (this.vl ?? 0) * 0.75; if (Math.abs(this.vl) > 15) this.vl = 0; this.s = P.s; this.l = P.l; const w = via.w / 2
     if (this.fase === 'arriva' || this.fase === 'invita') {
       const l = limita(this.l + this.lato * 1.8, -w + 1, w - 1); C.va(Math.abs(l - this.l) < 1.5 ? this.l - this.lato * 1.8 : l, 4); const g = C.s - this.s
