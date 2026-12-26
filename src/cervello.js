@@ -134,5 +134,5 @@ export class Cervello {
     n.alto = 0; n.gira = 0; const k = (t - volo) / 0.4; n.molla = Math.max(0, 0.9 * (1 - k)); if (k >= 1) { n.salto = null; n.molla = 0 }
   }
   /** Chi perde l'equilibrio da solo: nessuna colpa tua, e si rialza ridendoci su. */
-  cade(n, tx, tz, dist) { const v = n.vc * 0.6; Object.assign(n, { yawGiu: n.yaw, fx: tx * v, fz: tz * v, giu: 0.001, lato: Math.random() < 0.5 ? -1 : 1, protesta: 0, prima: null, daSolo: uno(CADE), gesto: null, vs: 0, as: 0, salto: null, alto: 0, gira: 0 }); n.corpo.scale.x = n.lato; return null }
+  cade(n, tx, tz, dist) { const v = n.vc * 0.6; Object.assign(n, { yawGiu: n.yaw, fx: tx * v, fz: tz * v, giu: 0.001, lato: Math.random() < 0.5 ? -1 : 1, protesta: 0, prima: null, daSolo: uno(CADE), gesto: null, vs: 0, as: 0, salto: null, alto: 0, gira: 0 }); n.cade = this.G.comeCade(n, Math.atan2(tx, tz), v); n.corpo.scale.x = n.lato; return null }
 }
