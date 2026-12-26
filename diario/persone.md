@@ -81,3 +81,8 @@ A chi cuce capi suoi: `cuciCapo(B, pezzo, nome, scala)` è un generatore; un cap
 - A mani-bar: `presa()` in `persone.js` dà alla mano destra una matrice specchiata. Il boccale si raddrizza da solo; bombardino, vino e grappino nella destra hanno ancora le normali rovesciate e sotto il sole sbiadiscono.
 - `prove/calici-misure.mjs`: per il boccale controlla orlo, piede e raggio entro 1 mm e non più la birra dentro la parete, perché la birra in piano la calcola lo shader.
 - Restano col modello vecchio: il vassoio, i boccali fissi disegnati in `edile.js` (terrazze e verande) e il thermos della consegna in `scenografia.js`.
+
+**Tre prove dopo l'unione, finito** (chieste dalla chat che unisce; punto di partenza `claude/unione-ripresa`).
+- `divisa`: due difetti piccoli e veri. Da lontano il cinturone scendeva 0,9 mm sotto la giacca: ora sta sempre sopra. Il tasto rosso della radio era a 1,8 mm dal pollice: spostato verso il guanto, 1,1 mm al massimo.
+- `flessione-pista`: soglia da 250 a 220 mm. Nella pattinata le ginocchia passano a 230 mm, ma i calzoni lì sono larghi 153: restano circa 8 cm d'aria.
+- `scarpe-gente`: l'orlo copre ancora lo scarpone, con 8 mm di spazio. La prova misurava a 112 mm da terra, proprio dentro l'onda dell'orlo; ora misura a 118.

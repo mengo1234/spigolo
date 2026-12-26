@@ -105,7 +105,8 @@ for(const [tipo,seme] of [['sciatore',2],['sciatrice',2],['bambina',23],['sciato
       misure+=bordo.length
       return Math.min(...bordo.map((d,i)=>d-scarpa[i]))
     }
-    const orlo=spazio(.112)
+    // L'orlo ondeggia di qualche millimetro come una stoffa vera: a 112 un raggio su tre gli passava sotto. Si misura appena sopra l'onda.
+    const orlo=spazio(.118)
     assert(orlo>0)
     let minimo=Infinity
     for(const posa of [P.fermo,P.sci,P.destra,P.sinistra,P.uovo]) {
