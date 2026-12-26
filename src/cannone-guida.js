@@ -8,11 +8,12 @@ import { ALZO, PERNO, ventola } from './cannoni.js'
 import { scorta } from './scorta.js'
 import { protetto } from './armi.js'
 import { perLivello } from './qualita.js'
+import { Getto } from './getto.js'
 import { vivo } from './vivo.js'
 
-export const GETTO = { vicino: 2.6, bocca: 1.15, v: 19, freno: 0.55, cade: 3.4, m3: 1.35, granelli: 5, nuvole: 2, pennacchio: 5, alto: [0.02, 0.95], giro: 0.9, sale: 0.45, copre: 1.3, largo: 0.8 }
+export const GETTO = { vicino: 2.6, bocca: 1.15, v: 19, freno: 0.55, cade: 3.4, m3: 1.9, granelli: 5, nuvole: 2, pennacchio: 5, alto: [0.02, 0.95], giro: 0.9, sale: 0.45, copre: 1.3, largo: 0.8 }
 perLivello(GETTO, { leggera: { granelli: 2, nuvole: 1, pennacchio: 2 }, media: { granelli: 4, nuvole: 2, pennacchio: 3 }, ultra: { granelli: 8, nuvole: 3, pennacchio: 8 } })
-const caso = (a, b) => a + Math.random() * (b - a), V = new THREE.Vector3(), W = new THREE.Vector3()
+const caso = (a, b) => a + Math.random() * (b - a), V = new THREE.Vector3(), W = new THREE.Vector3(), B0 = new THREE.Vector3()
 
 export class Cannone {
   constructor(G) { this.G = G; this.e = null; this.pezzi = null; this.fuori = new Map(); this.sotto = new Map(); this.punto = { x: 0, y: 0, z: 0 }; this.forza = 0; this.t = 0 }
@@ -32,7 +33,7 @@ export class Cannone {
   }
   punta(c) { c.testa.rotation.set(-(c.alza - ALZO), c.gira, 0, 'YXZ') }
   prendi(e) { const G = this.G, d = G.d; this.e = e; this.c = this.apri(e); this.fase = 0; G.giro.mezzo = this; d.v = 0; document.body.classList.add('guida'); this.yaw = undefined; this.mucchio = 0; G.A?.suono?.nota?.(196, 0.3, 0.07) }
-  lascia() { if (!this.e) return; this.e = null; this.zitto(); this.forza = 0; const G = this.G; if (G.giro) G.giro.mezzo = null; if (G.d) G.d.mezzo = null; document.body.classList.remove('guida'); if (G.sc) G.sc.posaPrima = null }
+  lascia() { if (!this.e) return; this.e = null; this.getto?.spegni(); this.zitto(); this.forza = 0; const G = this.G; if (G.giro) G.giro.mezzo = null; if (G.d) G.d.mezzo = null; document.body.classList.remove('guida'); if (G.sc) G.sc.posaPrima = null }
   molla() { this.lascia() }
   get q() { return null }
 
@@ -41,7 +42,7 @@ export class Cannone {
     const G = this.G, d = G.d, k = G.c, c = this.c; dt = Math.min(dt, 0.05); if (!G.letto) G.colCorpo(m, k); G.letto = false; this.t += dt; this.fase += dt
     c.om += (k.sterzo * GETTO.giro - c.om) * Math.min(1, dt * 4); c.su += (k.gas * GETTO.sale - c.su) * Math.min(1, dt * 4); c.gira -= c.om * dt; c.alza = limita(c.alza + c.su * dt, ...GETTO.alto); this.punta(c) // la bocca pesa: parte e si ferma piano
     const vuole = k.su || (!document.body.dataset.leva && this.fase > 1) ? 1 : 0; this.forza += (vuole - this.forza) * Math.min(1, dt * (vuole ? 1.8 : 2.6)); if (this.forza < 0.02 && !vuole) this.forza = 0
-    d.v = 0; d.spigolo = d.giro = d.sbando = 0; d.mezzo = this; d.immune = Math.max(d.immune ?? 0, 0.3); if (this.forza > 0.05) this.spara(dt); this.voce()
+    d.v = 0; d.spigolo = d.giro = d.sbando = 0; d.mezzo = this; d.immune = Math.max(d.immune ?? 0, 0.3); if (this.forza > 0.05) this.spara(dt); else this.getto?.spegni(); this.voce()
   }
   bocca(out) { const c = this.c, a = Math.cos(c.alza); return out.set(Math.sin(c.gira) * a, Math.sin(c.alza), Math.cos(c.gira) * a) }
   spara(dt) {
@@ -49,11 +50,12 @@ export class Cannone {
     if (sp) for (let i = 0; i < GETTO.granelli + GETTO.nuvole; i++) { const nube = i >= GETTO.granelli, a = Math.random() * 6.283, r = caso(0.05, 0.34), l = caso(0, 0.5); sp.lancia(x + u.x * l + Math.cos(a) * r * u.z, y + Math.sin(a) * r, z + u.z * l - Math.cos(a) * r * u.x, u.x * v0 + caso(-1.3, 1.3), u.y * v0 + caso(-1, 1.2), u.z * v0 + caso(-1.3, 1.3), nube ? caso(0.4, 1.1) : 0.045, nube ? 1 : 0, y - 40, f, 0.45) }
     // la strada del getto: dove tocca terra si ammucchia
     let px = x, py = y, pz = z, vx = u.x * v0, vy = u.y * v0, vz = u.z * v0; const h = 0.06, via = this.via ??= []; let passi = 0; for (let i = 0; i < 90; i++) { const q = Math.exp(-GETTO.freno * h); vx *= q; vz *= q; vy = vy * q - GETTO.cade * h; px += vx * h; py += vy * h; pz += vz * h; const w = via[passi++] ??= [0, 0, 0, 0, 0, 0]; w[0] = px; w[1] = py; w[2] = pz; w[3] = vx; w[4] = vy; w[5] = vz; if (i % 3 === 0) this.colpisce(px, py, pz, vx, vz, dt, 0.35 + i * 0.016); if (py < this.M.altezza(px, pz)) break }
+    if (passi > 2) (this.getto ??= new Getto(this.M.scena, this.M.spruzzi?.m.material.uniforms.uSole.value ?? new THREE.Vector3(0.3, 0.8, 0.5))).segui(B0.set(x, y, z), via, passi, h, f, dt)
     // il pennacchio: nubi e fiocchi nati lungo tutta la strada del getto, più larghi e lenti man mano che si va lontano
-    if (sp && passi > 2) for (let i = 0; i < GETTO.pennacchio * 2 * f; i++) { const nube = i % 2 === 0, k = Math.min(passi - 1, passi * Math.random() ** 0.8 | 0), w = via[k], l = 0.12 + k * 0.022, a = Math.random() * 6.283, r = l * Math.sqrt(Math.random()); sp.lancia(w[0] + Math.cos(a) * r, w[1] + Math.sin(a) * r * 0.8, w[2] + Math.sin(a * 1.7) * r, w[3] + caso(-0.6, 0.6), w[4] + caso(-0.5, 0.7), w[5] + caso(-0.6, 0.6), nube ? 0.3 + k * 0.011 : caso(0.03, 0.07), nube ? 1 : 0, w[1] - 40, nube ? 0.8 * f : f, nube ? 0.75 : 0.5) }
+    if (sp && passi > 2) for (let i = 0; i < GETTO.pennacchio * 2 * f; i++) { const nube = i % 2 === 0, k = Math.min(passi - 1, passi * Math.random() ** 0.8 | 0), w = via[k], l = 0.12 + k * 0.022, a = Math.random() * 6.283, r = l * Math.sqrt(Math.random()); sp.lancia(w[0] + Math.cos(a) * r, w[1] + Math.sin(a) * r * 0.8, w[2] + Math.sin(a * 1.7) * r, w[3] + caso(-0.6, 0.6), w[4] + caso(-0.5, 0.7), w[5] + caso(-0.6, 0.6), nube ? 0.3 + k * 0.011 : caso(0.02, 0.05), nube ? 1 : 0, w[1] - 40, nube ? 0.4 * f : f, nube ? 0.75 : 0.5) }
     const P = this.punto; P.x = px; P.z = pz; P.y = py; const largo = GETTO.largo + 0.022 * Math.hypot(px - x, pz - z); this.mucchio += GETTO.m3 * f * dt; if (this.mucchio > 0.045) { // si ammucchia dove batte il cuore del getto e sfuma intorno; quando è troppo ripido frana da sé (neve-mossa.js)
       const n = this.mucchio, a = Math.random() * 6.283, l = largo * Math.sqrt(-0.9 * Math.log(1 - Math.random() * 0.95)), av = Math.hypot(vx, vz) || 1, lungo = l * Math.sin(a) * 1.35, lato = l * Math.cos(a); this.mucchio = 0; this.M.mossa?.versa(px + vx / av * lungo + vz / av * lato, pz + vz / av * lungo - vx / av * lato, n, caso(0.85, 1.35), 2.4)
-      if (!(this.batte > this.t)) { this.batte = this.t + 0.5; this.M.urti?.suona('neve', 0.12 * f, px, pz) } const Z = this.G.sc?.fxAp?.zolle; if (Z && Math.random() < 0.35) Z.lancia(px + caso(-largo, largo), py + 0.15, pz + caso(-largo, largo), vx * 0.12 + caso(-0.8, 0.8), caso(0.3, 1.2), vz * 0.12 + caso(-0.8, 0.8), caso(0.015, 0.05), 8) }
+      if (!(this.batte > this.t)) { this.batte = this.t + 0.5; this.M.urti?.suona('neve', 0.12 * f, px, pz) } const Z = this.G.sc?.fxAp?.zolle; if (Z && Math.random() < 0.35) Z.lancia(px + caso(-largo, largo), py + 0.15, pz + caso(-largo, largo), vx * 0.12 + caso(-0.8, 0.8), caso(0.3, 1.2), vz * 0.12 + caso(-0.8, 0.8), caso(0.012, 0.045), 8) }
     // dove batte la farina rimbalza e resta appesa: una corona bassa che si allarga
     if (sp) for (let i = 0; i < 3 * f; i++) { const a = Math.random() * 6.283, r = largo * caso(0.2, 1.3), v = caso(0.8, 2.6); sp.lancia(px + Math.cos(a) * r, py + 0.15, pz + Math.sin(a) * r, Math.cos(a) * v + vx * 0.15, caso(0.3, 1.5), Math.sin(a) * v + vz * 0.15, i ? caso(0.03, 0.06) : caso(0.35, 0.8), i ? 0 : 1, py - 0.6, 0.8, i ? 0.8 : 0.6) }
     if (sp && Math.random() < 0.7) sp.lancia(px + caso(-largo, largo), this.M.altezza(px, pz) + 0.2, pz + caso(-largo, largo), caso(-0.8, 0.8), caso(0.4, 1.4), caso(-0.8, 0.8), caso(0.4, 0.9), 1, py - 1); this.G.danni.spegneNeve(px, pz, largo)

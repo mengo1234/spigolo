@@ -85,11 +85,11 @@ export class CaricoRami {
   }
   /** Qui c'era un alberello e adesso c'è solo il moncone? */
   spezzato(x, z) { return this.stati.size > 0 && !!this.stati.get(this.chiave(Math.fround(x), Math.fround(z)))?.rotto }
-  /** L'albero che sta in (x, z), se è fra i vicini. */
-  trova(x, z, max = 0.6) { const [b, n] = this.B.vicini; for (let i = 0; i < n; i++) { const o = i * PASSO; if (b[o + 16] <= this.TIPI && Math.abs(b[o + 17] - x) < max && Math.abs(b[o + 18] - z) < max) return this.scheda(o) } return null }
+  /** L'albero in piedi in (x, z), se è fra i vicini: i tronchi già caduti non contano, se no si rispezzano da soli all'infinito. */
+  trova(x, z, max = 0.6) { const [b, n] = this.B.vicini; for (let i = 0; i < n; i++) { const o = i * PASSO; if (b[o + 16] <= this.TIPI && !this.conStato[i]?.c && Math.abs(b[o + 17] - x) < max && Math.abs(b[o + 18] - z) < max) return this.scheda(o) } return null }
 
   /** Uno scoppio: gli alberelli vicini si piegano o si spezzano, i grandi si scaricano. */
-  vampata(x, z, raggio, E) { const [b, n] = this.B.vicini; for (let i = 0, k = 0; i < n && k < 8; i++) { const o = i * PASSO; if (b[o + 16] > this.TIPI) continue; const dx = b[o + 17] - x, dz = b[o + 18] - z, d = Math.hypot(dx, dz) || 0.1; if (d > raggio) continue; k++; const s = this.scheda(o), e = E * (1 - d / raggio) ** 2; if (s.h < PIEGHEVOLE) this.alberello(s, e, dx / d, dz / d, Math.sqrt(e / 45)); else this.colpo(s, e, dx / d, dz / d, 4) } }
+  vampata(x, z, raggio, E) { const [b, n] = this.B.vicini; for (let i = 0, k = 0; i < n && k < 8; i++) { const o = i * PASSO; if (b[o + 16] > this.TIPI || this.conStato[i]?.c) continue; const dx = b[o + 17] - x, dz = b[o + 18] - z, d = Math.hypot(dx, dz) || 0.1; if (d > raggio) continue; k++; const s = this.scheda(o), e = E * (1 - d / raggio) ** 2; if (s.h < PIEGHEVOLE) this.alberello(s, e, dx / d, dz / d, Math.sqrt(e / 45)); else this.colpo(s, e, dx / d, dz / d, 4) } }
 
   // ───────── Gli alberelli
   spingi(s, dx, dz, w) { const g = s.a, mx = s.ax * s.w + dx * w, mz = s.az * s.w + dz * w, l = Math.hypot(mx, mz) || 1; if (Math.abs(g) < 0.05) { s.ax = mx / l; s.az = mz / l; s.w = l } else s.w += (s.ax * dx + s.az * dz) * w; s.w = Math.max(-9, Math.min(9, s.w)); this.svegli.add(s) }
@@ -115,7 +115,7 @@ export class CaricoRami {
       if (v > 0.8 && Math.hypot(x - S.x, z - S.z) > 1 + v * 0.05) { const k = S.k++ % 6; U.uScia.value[k].set(x, y + 0.75, z, t); U.uSciaV.value[k].set(w.x, w.y, 0.45 + 0.75 * w.z); S.x = x; S.z = z } } else U.uVa.value.z *= Math.exp(-4 * Math.max(0, dt))
     const [b, n] = this.B.vicini, T = this.TIPI, ora = new Map(), qui = this.attorno ??= []; let quanti = 0
     for (let i = 0; i < n; i++) {
-      const o = i * PASSO, dx = b[o + 17] - x, dz = b[o + 18] - z; if (dx > 5 || dx < -5 || dz > 5 || dz < -5) continue
+      const o = i * PASSO, dx = b[o + 17] - x, dz = b[o + 18] - z; if (dx > 5 || dx < -5 || dz > 5 || dz < -5 || this.conStato[i]?.c) continue
       const tipo = b[o + 16], h = b[o + 5]; if (tipo === T + 4 && dx * dx + dz * dz < 0.3) this.B.schiaccia(x, z, 0.55); if (tipo > T + 1 || b[o + 13] < -9e3) continue
       if (tipo <= T) { const a = qui[quanti] ??= {}; quanti++; a.x = b[o + 17]; a.z = b[o + 18]; a.y = b[o + 13]; a.h = h; a.o = o } // i tronchi a portata, per src/urti.js
       const su = (y + 0.9 - b[o + 13]) / h; if (su > 1.02 || su < -0.5) continue

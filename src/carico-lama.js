@@ -9,6 +9,7 @@ import { LAMA } from './gatti.js'
 export const CARICO = { quanti: 22, giri: 3, attrito: 0.62, regge: 2600, impasto: 9 }
 perLivello(CARICO, { leggera: { quanti: 8, giri: 2 }, media: { quanti: 14, giri: 2 }, ultra: { quanti: 34, giri: 4 } })
 const PIEGA = 1.5, SA = Math.sin(0.42), CA = Math.cos(0.42), A0 = -0.54, A1 = 0.96
+const PEZZI = new Set(['tubo', 'asse', 'lamiera', 'sci'])
 const M4 = new THREE.Matrix4(), INV = new THREE.Matrix4(), PRIMA = new THREE.Matrix4(), V = new THREE.Vector3(), W = new THREE.Vector3()
 const K = [0, 0, 0], N = [0, 0, 0], U = [0, 0, 0], T = [0, 0, 0]
 
@@ -33,10 +34,11 @@ export class CaricoLama {
   raccogli(x, z) {
     const M = this.G.M, L = this.vicini, max = CARICO.quanti; for (const o of L) o.via = true; const metti = (c, chi, di, giu = 0) => { const l = Math.hypot(c.p[0] - x, c.p[2] - z) - c.raggio * 0.6; if (l > 5.5) return; const q = L.find((q) => q.c === c); if (q) { q.via = false; q.l = l } else L.push({ c, chi, di, l, giu, sopra: 0, toccato: 0, via: false }) }
     for (const g of M.urti?.giu ?? []) metti(g.c, g, 'urti'); for (const q of M.persone?.sfuse?.tutte ?? []) if (q.c.massa > 0.8) metti(q.c, q, 'sfuse'); for (const e of M.boschi?.carico?.extra ?? []) if (e.c) metti(e.c, e, 'rami')
+    const K = M.urti?.schegge?.tipi; for (const k in K) if (PEZZI.has(k)) for (const p of K[k].pezzi) if (p) metti(p.c, p, 'schegge') // assi e lamiere dei muri sfondati, sci persi
     for (let i = L.length - 1; i >= 0; i--) if (L[i].via) L.splice(i, 1); if (L.length > max) { L.sort((a, b) => (b.sopra - a.sopra) || a.l - b.l); L.length = max }
   }
-  sveglia(o) { const M = this.G.M; o.c.dorme = false; o.c.quieto = 0; if (o.di === 'urti') { M.urti.corpi.add(o.chi); const R = o.chi.R; if (R) { R.x = o.c.p[0]; R.z = o.c.p[2]; R.t = M.urti.t } } else if (o.di === 'sfuse') M.persone.sfuse.svegli.add(o.chi); else M.boschi.carico.svegli.add(o.chi) }
-  disegna(o) { const M = this.G.M; if (o.di === 'urti') M.urti.posa(o.chi); else if (o.di === 'sfuse') { if (!o.chi.via) M.persone.sfuse.scrivi(o.chi) } else M.boschi.carico.riposa(o.chi) }
+  sveglia(o) { const M = this.G.M; o.c.dorme = false; o.c.quieto = 0; if (o.di === 'urti') { M.urti.corpi.add(o.chi); const R = o.chi.R; if (R) { R.x = o.c.p[0]; R.z = o.c.p[2]; R.t = M.urti.t } } else if (o.di === 'sfuse') M.persone.sfuse.svegli.add(o.chi); else if (o.di === 'schegge') M.urti.schegge.svegli.add(o.chi); else M.boschi.carico.svegli.add(o.chi) }
+  disegna(o) { const M = this.G.M; if (o.di === 'urti') M.urti.posa(o.chi); else if (o.di === 'sfuse') { if (!o.chi.via) M.persone.sfuse.scrivi(o.chi) } else if (o.di === 'schegge') M.urti.schegge.scrivi(o.chi); else M.boschi.carico.riposa(o.chi) }
 
   passo(q, dt, lama) {
     this.t += dt; if (dt <= 0) return; const P = q.visto.pala; P.updateWorldMatrix(true, false); M4.copy(P.matrixWorld).multiply(W0); if (this.di !== q) { this.di = q; this.prima.copy(M4); this.vicini.length = 0; this.cerca = 0 }

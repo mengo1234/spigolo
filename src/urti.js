@@ -267,12 +267,12 @@ export class Urti {
     this.sfonda(b, ux, uz, vn); return true
   }
   /** Un varco nella staccionata: le assi vicine al colpo volano via, i pali di fianco restano. */
-  sfonda(b, ux, uz, vn) {
-    const s = b.s, R = 1.05, y = this.h(b.px, b.pz), p = new THREE.Vector3(), tolti = []
+  sfonda(b, ux, uz, vn, R = 1.05) {
+    const s = b.s, ferro = s.tipo === 'ferro', y = this.h(b.px, b.pz), p = new THREE.Vector3(), tolti = []
     if (s.dentro) { s.dentro.updateWorldMatrix(true, false); s.dentro.traverse((o) => { const P = o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.geometry.attributes.position; if (!P || P.isInterleavedBufferAttribute || P.count > 400000) return; o.geometry.boundingSphere ?? o.geometry.computeBoundingSphere(); const B = o.geometry.boundingSphere; p.set(b.px, y + 0.6, b.pz); o.updateWorldMatrix(true, false); o.worldToLocal(p); if (p.distanceTo(B.center) > B.radius + R) return
       const I = o.geometry.index, prima = [], c = p.clone(), n = I ? I.count : P.count, a = new THREE.Vector3(); for (let i = 0; i < n; i += 3) { let dentro = 0; for (let k = 0; k < 3; k++) { a.fromBufferAttribute(P, I ? I.getX(i + k) : i + k); if (Math.hypot(a.x - c.x, a.z - c.z) < R && a.y > c.y - 0.75 && a.y < c.y + 0.85) dentro++ } if (dentro && I) { prima.push(i, I.getX(i), I.getX(i + 1), I.getX(i + 2)); I.setX(i, 0); I.setX(i + 1, 0); I.setX(i + 2, 0) } } if (prima.length) { I.needsUpdate = true; tolti.push([I, prima]) } }) }
-    const tx = -b.nz, tz = b.nx; for (let i = 0; i < 8; i++) this.schegge.lancia('asse', b.px + tx * tra(-0.8, 0.8), y + tra(0.35, 1.1), b.pz + tz * tra(-0.8, 0.8), ux * vn * tra(0.4, 0.9) + tra(-1, 1), tra(0.8, 3), uz * vn * tra(0.4, 0.9) + tra(-1, 1), { colore: '#8f6a42', scala: [tra(0.4, 1.3), 1.5, 0.7], gira: 0.7 })
-    this.suona('legno', 1, b.px, b.pz, true); this.conti.rotti++; (s.varchi ??= []).push([b.px, b.pz]); this.storia.push({ x: b.px, z: b.pz, t: this.t, spenti: [], copie: [], ost: [], torna: () => { s.varchi = null; for (const [I, a] of tolti) { for (let i = 0; i < a.length; i += 4) { I.setX(a[i], a[i + 1]); I.setX(a[i] + 1, a[i + 2]); I.setX(a[i] + 2, a[i + 3]) } I.needsUpdate = true } } })
+    const tx = -b.nz, tz = b.nx; for (let i = 0; i < (R > 1.5 ? 12 : 8); i++) this.schegge.lancia(ferro ? (i % 3 ? 'tubo' : 'lamiera') : 'asse', b.px + tx * tra(-0.8, 0.8) * R, y + tra(0.35, 1.1), b.pz + tz * tra(-0.8, 0.8) * R, ux * vn * tra(0.4, 0.9) + tra(-1, 1), tra(0.8, 3), uz * vn * tra(0.4, 0.9) + tra(-1, 1), { colore: ferro ? '#aeb5ba' : '#8f6a42', scala: ferro ? [1.4, tra(0.5, 1.4), 1.4] : [tra(0.4, 1.3), 1.5, tra(0.7, 1.3)], gira: 0.7 })
+    this.suona(ferro ? 'metallo' : 'legno', 1, b.px, b.pz, true); this.conti.rotti++; (s.varchi ??= []).push([b.px, b.pz]); this.storia.push({ x: b.px, z: b.pz, t: this.t, spenti: [], copie: [], ost: [], torna: () => { s.varchi = null; for (const [I, a] of tolti) { for (let i = 0; i < a.length; i += 4) { I.setX(a[i], a[i + 1]); I.setX(a[i] + 1, a[i + 2]); I.setX(a[i] + 2, a[i + 3]) } I.needsUpdate = true } } })
   }
 
   /** Un alberello spezzato: schegge chiare dal fusto e aghi. */

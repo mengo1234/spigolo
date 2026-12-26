@@ -3,6 +3,7 @@
 import { limita } from './corpo.js'
 import { protetto } from './armi.js'
 import { dice } from './gente-pista.js'
+import { GenteLama } from './gente-lama.js'
 import { vivo } from './vivo.js'
 import { NeveLama } from './neve-lama.js'
 import { CaricoLama, CARICO } from './carico-lama.js'
@@ -12,11 +13,11 @@ const caso = (a, b) => a + Math.random() * (b - a)
 const SEPOLTI = ['Ehi! Sono sepolto!', 'Aiuto, la neve!', 'Mi hai coperto tutto!', 'Hilfe! Ich stecke fest!', 'Guarda che ti denuncio!']
 
 export class Lama {
-  constructor(G) { this.G = G; this.b = LAMA_GATTO.prima; this.carico = 0; this.inPala = 0; this.scrolla = 0; this.apre = 0; this.versato = 0; this.sepolti = []; this.fresaSu = false; this.cose = new CaricoLama(G) }
+  constructor(G) { this.G = G; this.b = LAMA_GATTO.prima; this.carico = 0; this.inPala = 0; this.scrolla = 0; this.apre = 0; this.versato = 0; this.sepolti = []; this.fresaSu = false; this.cose = new CaricoLama(G); this.persone = new GenteLama(G) }
   get N() { return this.G.M.mossa }
   passo(q, dt, c, x0, z0) {
     const f = q.f, L = LAMA_GATTO, N = this.N; if (!N || q !== this.G.q) return; if (this.di !== q) { this.di = q; this.b = q.lama ?? L.prima; this.carico = this.inPala = 0 }
-    const guida = this.G.fase === 'guida', s = Math.sin(f.rotta), k = Math.cos(f.rotta), v = f.v, prima = this.b; const peso = this.cose.massa, scarica = guida && c.giu && (this.inPala > 0.02 || this.cose.pezzi > 0) && this.b > 0.45; if (!c.giu) this.vuota = false; if (scarica) this.vuota = true
+    const guida = this.G.fase === 'guida', s = Math.sin(f.rotta), k = Math.cos(f.rotta), v = f.v, prima = this.b; const peso = this.cose.massa + this.persone.massa, scarica = guida && c.giu && (this.inPala > 0.02 || this.cose.pezzi > 0 || this.persone.lista.length > 0) && this.b > 0.45; if (!c.giu) this.vuota = false; if (scarica) this.vuota = true
     if (guida && !scarica && !(this.vuota && c.giu)) this.b = limita(this.b + ((c.su ? 1 : 0) - (c.giu ? 1 : 0)) * L.svelta * (c.su ? limita(1.15 - peso / CARICO.regge, 0, 1) : 1) * dt, -0.18, L.su); q.lama = this.b; this.fresaSu = v < -0.2
     const px = f.x + s * L.avanti, pz = f.z - k * L.avanti
     // alzandosi porta con sé quello che ha davanti
@@ -61,7 +62,8 @@ export class Lama {
     for (const n of S.gente?.lista ?? []) if (n.vivo && !protetto(n) && !n.azione && Math.hypot(n.x - x, n.z - z) < r && !this.sepolti.some((q) => q.n === n)) { const primo = !this.sepolti.some((q) => q.t < 2.5); this.sepolti.push({ n, x: n.x, z: n.z, t: 0, fondo: limita(0.35 + m3 * 0.22, 0.4, LAMA_GATTO.vita) }); if (primo) dice(n, SEPOLTI[Math.random() * SEPOLTI.length | 0], 2.8, 2.35); vivo.manda('sepolto', { n, x: n.x, z: n.z }); vivo.manda('reato', { tipo: 'sepolto', x: n.x, z: n.z, gravita: 0.8 }) }
   }
   /** Dopo che la gente ha fatto il suo passo: chi è sepolto sta fermo lì dentro, si dimena, poi si tira fuori. */
-  gente(dt) {
+  gente(dt, S = this.G.S) {
+    if (this.persone.lista.length) this.persone.passo(dt, S, this)
     for (let i = this.sepolti.length - 1; i >= 0; i--) {
       const q = this.sepolti[i], n = q.n; q.t += dt; const T = LAMA_GATTO.libera, u = q.t / T; if (!n.vivo || n.azione || u >= 1) { this.sepolti.splice(i, 1); n.tregua = Math.max(n.tregua ?? 0, 2); if (u >= 1) this.sbuffa(q.x, this.G.M.altezza(q.x, q.z) + 0.3, q.z, 14, 1); continue }
       n.v = 0; n.vc = 0; n.x = q.x; n.z = q.z; const sale = u < 0.62 ? 0 : ((u - 0.62) / 0.38) ** 2, muove = Math.sin(q.t * 9) * 0.05 * (u > 0.15 ? 1 : 0), giu = q.fondo * Math.min(1, q.t * 5) * (1 - sale); n.g.position.set(q.x, this.G.M.altezza(q.x, q.z) + 0.035 - giu + Math.abs(muove) * 0.4, q.z); n.g.rotation.z += muove; if (Math.random() < dt * 5) this.sbuffa(q.x, this.G.M.altezza(q.x, q.z) + 0.1, q.z, 2, 0.6)

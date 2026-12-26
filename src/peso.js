@@ -2,6 +2,7 @@
 // davvero. Vale per chi scia (85 kg), per la motoslitta (340) e per il gatto (9000). Il terreno e gli edifici non si toccano: qui si aggiungono solo le superfici che mancavano.
 import * as THREE from 'three'
 import { limita } from './corpo.js'
+import { pezzo } from './zolle.js'
 import { SCIATORE } from './urti-conti.js'
 import { GATTO, SLITTA } from './fisica-mezzi.js'
 
@@ -35,6 +36,19 @@ class Tetto {
   }
 }
 
+/** Ghiaccio di lago visto di sopra: brina bianca a chiazze, crepe interne, sul taglio il verde-azzurro dello spessore. */
+function lastra() {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0 }); m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vQui, vVerso;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvQui=position*(1.+.0*length(modelMatrix[0]))+modelMatrix[3].xyz*.37; vVerso=normal;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vQui, vVerso; float hL(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); } float nL(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(hL(i),hL(i+vec2(1.,0.)),f.x),mix(hL(i+vec2(0.,1.)),hL(i+vec2(1.,1.)),f.x),f.y); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      { vec2 q=vQui.xz; float n=nL(q*3.)*.55+nL(q*8.)*.3+nL(q*23.)*.15, su=smoothstep(.55,.9,vVerso.y), crepa=smoothstep(.035,.0,abs(nL(q*2.3+9.)-.5))*.55+smoothstep(.03,.0,abs(nL(q*4.7+31.)-.5))*.35, brina=smoothstep(.42,.66,n);
+        vec3 taglio=mix(vec3(.30,.56,.62),vec3(.62,.80,.84),nL(vec2(q.x*9.+q.y*9.,vQui.y*60.))), sopra=mix(vec3(.46,.66,.74),vec3(.90,.94,.97),max(brina,crepa)); diffuseColor.rgb*=mix(taglio,sopra,su); }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(.16,.75,smoothstep(.45,.65,nL(vQui.xz*3.)*.6+nL(vQui.xz*8.)*.4));') }
+  return m
+}
+
 export class Peso {
   constructor(G) { this.G = G; this.M = G.M; this.tetti = new Map(); this.buchi = []; this.occhio = null }
   // ───────── Le superfici
@@ -65,12 +79,18 @@ export class Peso {
   /** Il ghiaccio si apre: acqua nera, e le lastre che galleggiano storte. */
   buco(x, z, r) {
     const g = new THREE.Group(), y = this.M.paesaggio.livello, punti = [], n = 15; for (let i = 0; i < n; i++) { const a = i / n * 6.283; punti.push(new THREE.Vector2(Math.cos(a) * r * caso(0.8, 1.16), Math.sin(a) * r * caso(0.8, 1.16))) }
-    this.acqua ??= new THREE.MeshStandardMaterial({ color: 0x03161b, roughness: 0.07, metalness: 0, envMapIntensity: 1 }); this.lastra ??= new THREE.MeshStandardMaterial({ color: 0xbfd4df, roughness: 0.34, metalness: 0 })
+    this.acqua ??= new THREE.MeshStandardMaterial({ color: 0x03161b, roughness: 0.07, metalness: 0, envMapIntensity: 1 }); this.lastra ??= lastra()
     const o = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(punti)).rotateX(-Math.PI / 2), this.acqua); o.position.y = 0.012; o.renderOrder = 1; g.add(o); const L = []
-    for (let i = 0; i < 9; i++) { const q = [], a = i * 2.4, d = r * Math.sqrt((i + 0.5) / 9) * 0.9, s = r * caso(0.17, 0.36), k = 4 + (Math.random() * 3 | 0); for (let j = 0; j < k; j++) { const b = j / k * 6.283 + caso(-0.25, 0.25); q.push(new THREE.Vector2(Math.cos(b) * s, Math.sin(b) * s * caso(0.7, 1.1))) } const m = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(q), { depth: 0.09, bevelEnabled: false }).rotateX(-Math.PI / 2), this.lastra); m.position.set(Math.cos(a) * d, -0.05, Math.sin(a) * d); m.rotation.set(caso(-0.24, 0.24), caso(0, 6), caso(-0.24, 0.24)); m.receiveShadow = true; g.add(m); L.push([m, m.rotation.x, m.rotation.z, Math.random() * 6]) }
+    for (let i = 0; i < 9; i++) { const q = [], a = i * 2.4, d = r * Math.sqrt((i + 0.5) / 9) * 0.9, s = r * caso(0.17, 0.36), k = 6 + (Math.random() * 5 | 0); for (let j = 0; j < k; j++) { const b = (j + caso(-0.3, 0.3)) / k * 6.283, l = s * caso(0.72, 1.12); q.push(new THREE.Vector2(Math.cos(b) * l, Math.sin(b) * l * 0.85)) } const m = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(q), { depth: 0.09, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.03, bevelSegments: 2 }).rotateX(-Math.PI / 2), this.lastra); m.position.set(Math.cos(a) * d, -0.05, Math.sin(a) * d); m.rotation.set(caso(-0.24, 0.24), caso(0, 6), caso(-0.24, 0.24)); m.receiveShadow = true; g.add(m); L.push([m, m.rotation.x, m.rotation.z, Math.random() * 6]) }
+    // il bordo rotto ha uno spessore, e da lì partono le crepe bianche; intorno l'acqua ha bagnato il ghiaccio
+    const p = [], c = [], I = [], punto = (r, a, y, w) => { p.push(Math.cos(a) * r, y, Math.sin(a) * r); c.push(1, 1, 1, w); return p.length / 3 - 1 }
+    for (let i = 0; i < 11; i++) { let a = i / 11 * 6.283 + caso(-0.2, 0.2), d = r * 0.92, w = caso(0.035, 0.07), prima = null; const fine = r * caso(1.5, 2.9), n = 7; for (let j = 0; j <= n; j++) { const l = w * (1 - j / n) + 0.004, u = d + (fine - d) * j / n, A = punto(u, a - l / u, 0.02, 0.85 * (1 - j / n)), B = punto(u, a + l / u, 0.02, 0.85 * (1 - j / n)); if (prima) I.push(prima[0], A, prima[1], prima[1], A, B); prima = [A, B]; a += caso(-0.09, 0.09) } }
+    const crepe = new THREE.BufferGeometry(); crepe.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); crepe.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); crepe.setIndex(I); this.crepa ??= new THREE.MeshBasicMaterial({ color: 0xdfeef6, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }); const K = new THREE.Mesh(crepe, this.crepa); K.renderOrder = 2; g.add(K)
+    const giro = punti.map((q) => q.clone().multiplyScalar(1.1)), orlo = new THREE.Shape(giro.map((q, i) => q.multiplyScalar(1 + 0.05 * Math.sin(i * 5.1)))); orlo.holes.push(new THREE.Path(punti.map((q) => q.clone().multiplyScalar(0.985)))); const B = new THREE.Mesh(new THREE.ExtrudeGeometry(orlo, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.03, bevelSegments: 2 }).rotateX(-Math.PI / 2), this.lastra); B.position.y = -0.082; B.receiveShadow = true; g.add(B)
+    for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, d = r * Math.sqrt(Math.random()) * 0.92, m = new THREE.Mesh(this.scaglia ??= pezzo(7, 2, 9), this.lastra); m.scale.set(caso(0.03, 0.11), caso(0.02, 0.05), caso(0.03, 0.1)); m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); g.add(m); L.push([m, 0, 0, Math.random() * 6]) }
     g.position.set(x, y, z); g.traverse((e) => { e.userData.senzaPiede = true }); this.M.scena.add(g); this.buchi.push({ g, L, x, z, r, t: 0 }); if (this.buchi.length > 5) this.chiudi(this.buchi.shift()); const s = this.G.A?.suono; if (s) { s.nota?.(90, 0.5, 0.2); s.nota?.(1700, 0.06, 0.12); s.soffio?.(s.grani, 'bandpass', 900, 0.3, 0.6) }
   }
-  chiudi(b) { this.M.scena.remove(b.g); b.g.traverse((o) => o.geometry?.dispose()) }
+  chiudi(b) { this.M.scena.remove(b.g); b.g.traverse((o) => { if (o.geometry !== this.scaglia) o.geometry?.dispose() }) }
 
   // ───────── Chi scia o cammina
   /** Una volta sola: chi scia sente anche il ghiaccio e i tetti. */

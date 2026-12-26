@@ -68,3 +68,21 @@ export const guidato = async (scena, tipo = 'sportiva0', sterzo = 0, lama = 0, r
   const { MezzoVisto, prepara } = await import('../src/mezzi-visti.js'), m = new MezzoVisto(scena, prepara(tipo, '4', +grado))
   m.segui({ x: 0, y: 0, z: 0, rotta: 0, rollio: +rollio, becco: +becco, sterzo: +sterzo, molla: 0, cingolo: 0.03, giri: [0.05, 0.12], aria: false, pattina: 0 }); if (m.tipo === 'gatto') m.alza(+lama)
 }
+
+/** Zolle e sassolini di neve posati in fila, da briciola a blocco: da guardare a un passo. */
+export const sassolini = async (scena) => {
+  const { Zolle } = await import('../src/zolle.js'), Z = new Zolle(scena, () => 0, 160); let i = 0
+  for (const [r, n] of [[0.012, 34], [0.025, 22], [0.045, 14], [0.08, 8], [0.14, 4]]) for (let k = 0; k < n; k++) { const u = (k + 0.5) / n; Z.lancia((u - 0.5) * 1.5 + 0.02 * Math.sin(k * 7), r * 0.4, (i - 2) * 0.24 + 0.05 * Math.sin(k * 5), 0, 0, 0, r, 1e6); Z.s[Z.i * 13 + 12] = 1 } void i++
+  let g = 0; for (let k = 1; k <= 82; k++) { const f = [34, 56, 70, 78, 82].findIndex((q) => k <= q); Z.s[k * 13 + 2] = (f - 2) * 0.27 + 0.05 * Math.sin(k * 5); g++ } void g
+  Z.aggiorna(0.2); Z.aggiorna(0.02)
+}
+/** Il getto del cannone sparaneve da solo, a regime. */
+export const getto = async (scena) => {
+  const { Getto } = await import('../src/getto.js'), T = await import('three'), { ventola } = await import('../src/cannoni.js'); void ventola; const via = []; let v = [17, 9, 0], p = [0, 2.6, 0]; const sole = new T.Vector3(0.4, 0.6, 0.6).normalize()
+  while (via.length < 90 && p[1] > 0) { const q = Math.exp(-0.55 * 0.06); v = [v[0] * q, v[1] * q - 3.4 * 0.06, 0]; p = p.map((e, i) => e + v[i] * 0.06); via.push([...p, ...v]) }
+  const G = new Getto(scena, sole); for (let i = 0; i < 120; i++) G.segui(new T.Vector3(0, 2.6, 0), via, via.length, 0.06, 1, 0.05)
+}
+/** Il ghiaccio del lago appena rotto da un mezzo. */
+export const buco = async (scena) => {
+  const { Peso } = await import('../src/peso.js'), T = await import('three'), P = new Peso({ M: { paesaggio: { livello: 0.12 }, scena } }); const g = new T.Mesh(new T.CircleGeometry(7, 40).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: 0x7fb4c4, roughness: 0.25 })); g.position.y = 0.11; scena.add(g); P.buco(0, 0, 2)
+}
