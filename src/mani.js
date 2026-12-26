@@ -13,7 +13,8 @@ export { pelle, stoffa }
 const DOVE = `${import.meta.env?.BASE_URL ?? '/'}mani/`
 let D = null, B = null, S = null, promessa = null
 export const pronte = () => !!S
-export const carica = () => promessa ??= Promise.all([fetch(DOVE + 'mani.json').then((r) => r.json()), fetch(DOVE + 'mani.bin').then((r) => r.arrayBuffer()), K.carica()]).then(([d, b]) => { B = b; D = d; S = new Posa(); sistema() })
+// alle mani bastano le ossa: aspettare la sartoria della gente teneva ferma la copertina due secondi
+export const carica = () => promessa ??= Promise.all([fetch(DOVE + 'mani.json').then((r) => r.json()), fetch(DOVE + 'mani.bin').then((r) => r.arrayBuffer()), K.caricaCorpi()]).then(([d, b]) => { B = b; D = d; S = new Posa(); sistema() })
 
 // ───────── Il sistema della mano, dalle ossa a riposo delle persone a quello del gioco
 const LATI = {}

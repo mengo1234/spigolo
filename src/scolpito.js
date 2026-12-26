@@ -44,4 +44,4 @@ export function pezzo(g, colore, luce, osso, [x, y, z] = [0, 0, 0], [a, b, c] = 
   g.deleteAttribute('uv'); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('dati', new THREE.BufferAttribute(D, 2)); return g
 }
 /** Si prepara quando il telefono non ha altro da fare; chi ne ha bisogno prima chiama la funzione che torna. */
-export function conCalma(fai) { let v = null; const ora = () => (v ??= fai()); (globalThis.requestIdleCallback ?? ((f) => setTimeout(f, 4000)))(ora, { timeout: 20000 }); return ora }
+export function conCalma(fai) { let v = null; const ora = () => (v ??= fai()); const quando = () => { if (v) return; if (globalThis.document?.body && !document.body.dataset.vivo) return void setTimeout(quando, 3000); (globalThis.requestIdleCallback ?? ((f) => setTimeout(f, 4000)))(ora, { timeout: 20000 }) }; setTimeout(quando, 3000); return ora } // mai mentre si apre la copertina: lì ogni attimo conta
