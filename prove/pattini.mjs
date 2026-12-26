@@ -163,7 +163,7 @@ function verifica(chi, indice) {
   // Nel passaggio dal corpo leggero al corpo vicino resta invisibile l'attrezzatura persa.
   n.azione = { perso: { sci: true, asta: true } }
   c.veste(n, chi, w, 3, 1 / 60)
-  assert(!o.sci[0].visible && o.sci[1].visible && o.aste[0].visible && !o.aste[1].visible)
+  assert(!o.sci[0].visible && !o.sci[1].visible && /* volano via tutti e due: src/urti.js */ o.aste[0].visible && !o.aste[1].visible)
 }
 
 const mosse = puntiDi(mosseServizio())

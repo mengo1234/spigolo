@@ -76,7 +76,11 @@ export class Granate {
       if (q.id !== 'granataNeve' && Math.random() < dt * 26) this.fumo.lancia(FUMO, q.x, q.y + 0.06, q.z, caso(-0.2, 0.2), 0.5, caso(-0.2, 0.2), 0.05, 0.6, 0.75)
       if (q.t > q.miccia) { this.volo.splice(i, 1); q.g.visible = false; q.g.removeFromParent(); if (q.id === 'botti') this.accendi(q); else this.scoppia(S, scena, az, q.x, q.y, q.z, q.id) }
     }
-    this.nevica(S, dt, scena, az); this.festaDiBotti(S, dt, az); this.scivola(S, dt, scena, az); if (this.pronto) this.fumo.passo(dt)
+    this.nevica(S, dt, scena, az); this.festaDiBotti(S, dt, az); this.scivola(S, dt, scena, az)
+  }
+  /** Lampo, onda e fumo si spengono sempre, anche se sei su un mezzo o dentro una scena. */
+  sfuma(dt) {
+    if (this.pronto) this.fumo.passo(dt)
     if (this.lampo?.visible) { this.lampoT += dt; const u = this.lampoT / 0.13; this.lampo.scale.setScalar(this.lampoR * (0.35 + u)); this.lampo.material.opacity = Math.max(0, 1 - u) * 0.9; if (u > 1) this.lampo.visible = false }
     if (this.onda?.visible) { this.ondaT += dt; const u = this.ondaT / 0.42, r = this.lampoR * (0.6 + 4.2 * u ** 0.6); this.onda.scale.set(r, 1, r); this.onda.material.opacity = 0.34 * Math.max(0, 1 - u); if (u > 1) this.onda.visible = false }
   }
@@ -86,11 +90,11 @@ export class Granate {
   /** Lo scoppio. `az` è l'azione: sa chi c'è intorno e come farlo cadere. */
   scoppia(S, scena, az, x, y, z, id) {
     this.crea(this.M.scena, this.M.scena) // un mezzo può scoppiare prima che qualcuno abbia lanciato niente
-    const neve = id === 'granataNeve', R0 = LANCI[id].raggio, sp = scena.fxAp.sp, d = S.d, dist = Math.hypot(d.x - x, (d.y ?? y) - y, d.z - z), F = this.fumo
+    const neve = id === 'granataNeve', R0 = LANCI[id].raggio, sp = scena.fxAp.sp, d = S.d, nevoso = this.M.brecce?.attorno?.(x, y, z) ?? 1,  dist = Math.hypot(d.x - x, (d.y ?? y) - y, d.z - z), F = this.fumo
     if (neve) this.suoni.neve(); else this.suoni.botto(dist); if (!neve) { this.lampo.position.set(x, y + 0.4, z); this.lampoR = 1.5; this.lampoT = 0; this.lampo.visible = !this.M.mezzi?.danni?.inc_?.caldo }
     this.onda.position.set(x, y + 0.35, z); { const h = (a, b) => this.M.altezza(x + a, z + b); this.onda.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(h(-3, 0) - h(3, 0), 6, h(0, -3) - h(0, 3)).normalize()) }  this.lampoR = 1.5; this.ondaT = 0; this.onda.visible = true
-    for (let k = 0; k < 150; k++) { const a = Math.random() * 6.283, q = Math.random() ** 0.7, su = caso(5, neve ? 9 : 19) * (1 - q * 0.62), r = q * caso(3, neve ? 9 : 7); sp.lancia(x + Math.cos(a) * 0.4, y + 0.1, z + Math.sin(a) * 0.4, Math.cos(a) * r, su, Math.sin(a) * r, k % 3 ? caso(0.03, 0.09) : caso(0.5, 1.25), k % 3 ? GRANELLO : NUVOLA, y - 0.1, 1) }
-    for (let k = 0; k < 36; k++) { const a = k / 36 * 6.283, r = caso(7, 12); sp.lancia(x + Math.cos(a), y + 0.15, z + Math.sin(a), Math.cos(a) * r, caso(0.4, 1.8), Math.sin(a) * r, caso(0.35, 0.8), NUVOLA, y - 0.1, 0.9) }
+    for (let k = 0; k < 150 * nevoso; k++) { const a = Math.random() * 6.283, q = Math.random() ** 0.7, su = caso(5, neve ? 9 : 19) * (1 - q * 0.62), r = q * caso(3, neve ? 9 : 7); sp.lancia(x + Math.cos(a) * 0.4, y + 0.1, z + Math.sin(a) * 0.4, Math.cos(a) * r, su, Math.sin(a) * r, k % 3 ? caso(0.03, 0.09) : caso(0.5, 1.25), k % 3 ? GRANELLO : NUVOLA, y - 0.1, 1) }
+    for (let k = 0; k < 36 * nevoso; k++) { const a = k / 36 * 6.283, r = caso(7, 12); sp.lancia(x + Math.cos(a), y + 0.15, z + Math.sin(a), Math.cos(a) * r, caso(0.4, 1.8), Math.sin(a) * r, caso(0.35, 0.8), NUVOLA, y - 0.1, 0.9) }
     const inc = neve || this.senzaSegno ? null : this.M.mezzi?.danni?.inc; if (inc) inc.scoppio(x, y, z, 0.85) // la palla di fuoco e il fumo nero sono quelli dei mezzi: src/incendio.js
     if (!neve) {
       if (!inc && !this.senzaSegno) {
@@ -99,7 +103,7 @@ export class Granate {
       for (let k = 0; k < 30; k++) { const a = Math.random() * 6.283, r = caso(0.3, 3), g = caso(0.13, 0.36), h = caso(0, 1); F.lancia(FUMO, x + Math.cos(a) * 0.8, y + 0.6 + h * 1.8, z + Math.sin(a) * 0.8, Math.cos(a) * r, caso(2, 6), Math.sin(a) * r, caso(0.8, 1.7), caso(2, 4.4), g * 1.04, g, g * 0.98, caso(0.12, 0.4)) }
       }
       for (let k = 0; k < 44; k++) { const a = Math.random() * 6.283, r = caso(3, 15); F.lancia(SCINTILLA, x, y + 0.3, z, Math.cos(a) * r, caso(2, 11), Math.sin(a) * r, caso(0.07, 0.15), caso(0.4, 1.1), 1, 0.6, 0.2) }
-      if (!this.senzaSegno) this.cratere(x, z, 1.9) // chi brucia lascia il suo segno: src/incendio.js
+      if (!this.senzaSegno && !inc?.scopre(x, y, z, 1) && nevoso === 1) this.cratere(x, z, 1.9) // chi brucia lascia il suo segno: src/incendio.js
     }
     d.scossa = Math.min(1.6, (d.scossa ?? 0) + (neve ? 0.4 : 1.6) / (1 + dist / 9)); if (!neve && dist < 16) this.suoni.ovatta(1 - dist / 16)
     // la spinta: più vicino, più forte; chi ha un muro in mezzo la sente meno

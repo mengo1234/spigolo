@@ -179,13 +179,15 @@ export class Cantiere {
   /** Dove gocciola una gronda: sotto, la neve resta scavata (lo fa appoggio.js). */
   goccia(a, b) { const e = this.M4.elements, g = ([x, z]) => [e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14]]; this.gocce.push([g(a), g(b)]) }
   /** Davanti a una porta o a una vetrata che arriva a terra si spala: niente cumuli. */
+  /** Quello che sta sui cardini: porte, portoni e scuri. breccia.js lo fa saltare via intero. [centro, la faccia che guarda fuori, larghezza, altezza]. */
+  cardine(x, y, z, w, h) { const e = this.M4.elements, l = Math.hypot(e[8], e[9], e[10]) || 1; (this.cardini ??= []).push([e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14], e[8] / l, e[9] / l, e[10] / l, w, h]) }
   soglia(x, y, z, w) { const e = this.M4.elements; if (e[1] * x + e[5] * y + e[9] * z + e[13] < 1.3) this.soglie.push([e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14], e[8], e[10], w / 2]) }
   sentiero(punti, largo = 1.6, gomme = false) { const e = this.M4.elements; this.sentieri.push({ p: punti.map(([x, z]) => [e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14]]), largo, gomme }) }
   /** Tutto quello che serve a fabbrica.js: numeri e basta, passano da un lavoratore alla pagina. */
   chiudi({ lato = 0.75, voxel = 0.24, suolo = 0.05 } = {}) {
     if (this.spiazzi) { attacchi(this, materiali()); this.spiazzi = null }
     const maglie = [...this.maglie.values()].filter((q) => q.n).map((q) => ({ tipo: q.tipo, g: q.g, v: q.v.slice(0, q.n), lato: q.larga ? 2.2 : q.g ? Math.max(1.5, lato) : lato, ombra: q.g !== 1 && q.tipo !== 'vetro' && !['lastra', 'orme', 'pesta'].includes(q.tipo) }))
-    return { maglie, cartelli: this.cartelli.map(([t, w, m, o]) => [t, w, [...m.elements], o]), fumi: this.fumi, gente: this.gente, attrezzi: this.attrezzi.map((q) => ({ ...q, m: [...q.m.elements] })), commesse: this.commesse, voxel, suolo, terra: { muri: this.muri, piani: this.piani, sentieri: this.sentieri, gocce: this.gocce, soglie: this.soglie, piedi: this.piedi, mobili: this.mobili ?? [], ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) } }
+    return { maglie, cartelli: this.cartelli.map(([t, w, m, o]) => [t, w, [...m.elements], o]), fumi: this.fumi, gente: this.gente, attrezzi: this.attrezzi.map((q) => ({ ...q, m: [...q.m.elements] })), commesse: this.commesse, voxel, suolo, terra: { muri: this.muri, piani: this.piani, sentieri: this.sentieri, gocce: this.gocce, soglie: this.soglie, piedi: this.piedi, mobili: this.mobili ?? [], cardini: this.cardini ?? [], ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) } }
   }
 }
 /** Dove i muri di una casa toccano la sua terrazza: l'angolo scuro e sporco e, a tratti, il cumulo di neve che ci spinge il vento. Davanti alle porte è spalato.
@@ -299,6 +301,7 @@ function apertura(C, M, q, f) {
   if (q.tipo === 'porta' || q.tipo === 'garage') {
     const m = asciutto(q.m ?? M.vecchio), dop = q.doppia ? 2 : 1, vert = m.vert === undefined ? m : { ...m, vert: true }, porta = q.tipo === 'porta', ferma = q.terra !== false && porta
     C.quad(vert, [x0, y, z + 0.02], [x1, y, z + 0.02], [x1, y1, z + 0.02], [x0, y1, z + 0.02], null, undefined, { anta: 1 })
+    for (let k = 0; k < dop; k++) C.cardine(x0 + (k + 0.5) * w / dop, y + h / 2, z + 0.05, w / dop - 0.03, h - 0.03)
     C.in(1, () => {
       if (!porta) for (let k = 1; k < 5; k++) C.lista([x0 + 0.03, y + h * k / 5, z + 0.035], [x1 - 0.03, y + h * k / 5, z + 0.035], 0.05, 0.03, m) // il portone a doghe del garage
       for (let k = 0; k < dop; k++) {
@@ -337,7 +340,7 @@ function apertura(C, M, q, f) {
   })
   if (q.ante) for (const l of [-1, 1]) {
     const lw = q.anta ?? Math.min(0.55, w / 2), ax = x + l * (w / 2 + lw / 2 + 0.05), m = asciutto(q.ante)
-    C.lista([ax, y - 0.05, sp + 0.03], [ax, y1 + 0.05, sp + 0.03], lw, 0.05, m)
+    C.lista([ax, y - 0.05, sp + 0.03], [ax, y1 + 0.05, sp + 0.03], lw, 0.05, m); C.cardine(ax, y + h / 2, sp + 0.055, lw + 0.01, h + 0.11)
     C.in(1, () => { for (const d of [-0.34, 0.34]) C.lista([ax - lw / 2 + 0.02, y + h / 2 + d * h, sp + 0.065], [ax + lw / 2 - 0.02, y + h / 2 + d * h, sp + 0.065], 0.09, 0.03, m); C.lista([ax - l * lw * 0.38, y + h * 0.2, sp + 0.06], [ax + l * lw * 0.38, y + h * 0.8, sp + 0.06], 0.07, 0.024, m) })
   }
 }
