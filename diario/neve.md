@@ -18,3 +18,4 @@
 - 26/12, **vento (chiesto da chi gioca) FATTO**: `src/vento.js`, lo accende `meteo.js` nella montagna aperta. Brezza sempre, con lingue di neve rasoterra e un filo di nebbiolina; folate che attraversano la pista, alzano sbuffi, scuotono gli alberi e a volte fanno un mulinello. Quanto tira lo decide `cielo.T.vento`.
   - Per tutti: `scena.meteoAp.vento.folata(1)` ne fa partire una; `VENTO.qui` (0-1) dice quanta ce n'è addosso, per bandiere, capelli e giacche. `VENTO.x, VENTO.z` è il verso.
 - 26/12, **valanga, secondo giro**: il fronte non è più una riga, davanti le lastre si spaccano e si alzano, colpi di neve per aria e polvere che esce dal muro (`uAvanti` in `spruzzi.js`).
+- 26/12, **punto 10 CHIUSO**, un giro solo. Fogli in `prove/fogli/neve-*.jpg`. Debole: la caduta costa ancora 1,5-3,5 ms di conti in più per l'impronta del corpo (`src/impronta.js`), da guardare sul telefono.
