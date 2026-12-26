@@ -1,5 +1,6 @@
 // Le persone del mondo aperto: chi c'è, con quanto dettaglio, cosa fa e come reagisce. Contratto in MONDO_VIVO.md («Persone»).
 // Un gruppo = una festa o una terrazza. Ogni persona ha una riga nella texture delle ossa; i livelli di dettaglio si danno il cambio sfumando.
+import { ARIA_VIVA } from './spruzzi.js'
 import { rialzati } from './rialzarsi.js'
 import { labbra } from './labbra-voce.js'
 import * as THREE from 'three'
@@ -122,7 +123,7 @@ export class Persone {
 
   // ───────── A ogni quadro
   passo(dt, camera, eroe) {
-    this.t += dt; const raf = NATURA.vento * (1.5 + 1.1 * Math.sin(this.t * .31) + .8 * Math.sin(this.t * .83 + 2)); K.aria(this.t, raf * .8, 0, -raf * .6); this.cose.guarda(camera.position, this.Q.casco); const b = battito(), Q = this.Q, coro = eCoro(b), hey = eHey(b), e = camera.matrixWorld.elements, cp = camera.position; this.tocca = false
+    this.t += dt; const raf = NATURA.vento * (1.5 + 1.1 * Math.sin(this.t * .31) + .8 * Math.sin(this.t * .83 + 2)); const soffio = ARIA_VIVA.campo?.soffio(camera.position.x, camera.position.z, 1.4); if (soffio) K.aria(this.t, soffio[0] + raf * .25, 0, soffio[2] - raf * .2); else K.aria(this.t, raf * .8, 0, -raf * .6); /* l'aria di quel posto (flusso.js), con un filo di brezza */ this.cose.guarda(camera.position, this.Q.casco); const b = battito(), Q = this.Q, coro = eCoro(b), hey = eHey(b), e = camera.matrixWorld.elements, cp = camera.position; this.tocca = false
     for (const g of this.gruppi) {
       g.G.updateWorldMatrix(true, false); const w = g.G.matrixWorld.elements, d = Math.hypot(w[12] - cp.x, w[14] - cp.z), de = Math.hypot(w[12] - eroe.x, w[14] - eroe.z); g.visto = Math.min(d, de)
       if (g.visto < Q.d3 * .8 && !g.pronto && !g.monta) { g.via = false; g.attiva() } else if (g.visto > Q.d3 && g.pronto) g.spegni(); else if (g.visto > Q.d3 && g.monta) g.via = true

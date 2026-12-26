@@ -150,8 +150,8 @@ float attornoAlBraccio(float v,float f){ return abs(atan(v*uIncavo.y-f*uIncavo.x
 float grinza(float a){ return pow(abs(sin(a)),.62)-.72; }
 float ventaglio(float s,float u,float g,float seme,vec3 d){
   float w=nuvola(d*24.+seme)*2.-1., w2=nuvola(d*61.+seme*1.7)*2.-1., vivo=.35+.9*nuvola(d*37.+seme*2.3), h=0.;
-  h+=g*.0082*vivo*grinza(s*(86.-44.*u)+1.7*w+.5*w2)*gob(s,.034+.05*u)*(1.-smoothstep(.34,.72,u));
-  float a=s*46.+1.3*w; h+=(.0009+.0058*g)*vivo*max(grinza(a+u*4.6),grinza(a-u*4.6+1.1))*gob(s,.075+.05*g)*smoothstep(.12,.34,u)*(1.-smoothstep(.62,.92,u));
+  h+=g*.0170*vivo*grinza(s*(70.-34.*u)+1.7*w+.5*w2)*gob(s,.034+.05*u)*(1.-smoothstep(.34,.72,u));
+  float a=s*38.+1.3*w; h+=(.0012+.0110*g)*vivo*max(grinza(a+u*4.6),grinza(a-u*4.6+1.1))*gob(s,.075+.05*g)*smoothstep(.12,.34,u)*(1.-smoothstep(.62,.92,u));
   h+=(.0009+.0006*g)*(.3+w*w)*grinza(s*31.+u*3.1+2.1*w)*gob(s,.19);
   return h;
 }
@@ -162,10 +162,10 @@ float altezza_(vec3 d,float tipo){
   { // la spalla: braccio giù, pieghe a V che cadono dal colmo; braccio su, la stoffa si ammucchia in alto e tira dall'ascella
     float al=mix(uAlza.y,uAlza.x,l), te=mix(uAlza.w,uAlza.z,l), v=(ax-mis.w)*.69-(mis.y-d.y)*.72, dz=d.z-asseF(max(t,-.03)), r=length(vec3(t,v,dz)), qui=1.-smoothstep(.10,.19,r);
     if(qui>.01){ float w=nuvola(d*22.+l*9.)*2.-1., w2=nuvola(d*57.+l*5.)*2.-1., vivo=.35+.9*nuvola(d*33.+l*3.), k=0.;
-      k+=al*al*.0074*vivo*grinza(t*88.+1.8*w+.5*w2)*gob(t-.004,.05)*smoothstep(-.02,.045,v);
-      vec2 q=vec2(t-.035,v+.062); k+=(.3*te+.7*al)*.0044*vivo*grinza(atan(q.y,q.x)*6.5+1.3*w)*smoothstep(.012,.05,length(q))*gob(length(q),.10);
-      k+=(1.-al)*.0026*vivo*grinza((t+.85*abs(dz))*56.+1.9*w)*gob(t-.075,.055)*smoothstep(-.05,.02,v);
-      k+=te*(1.-al)*.0050*vivo*grinza((t-.35*v)*96.+1.4*w)*gob(t-.006,.035)*smoothstep(.0,.035,dz);
+      k+=al*al*.0130*vivo*grinza(t*72.+1.8*w+.5*w2)*gob(t-.004,.05)*smoothstep(-.02,.045,v);
+      vec2 q=vec2(t-.035,v+.062); k+=(.35*te+.8*al)*.0105*vivo*grinza(atan(q.y,q.x)*4.6+1.6*w)*smoothstep(.012,.05,length(q))*gob(length(q),.13);
+      k+=(1.-al)*.0045*vivo*grinza((t+.85*abs(dz))*56.+1.9*w)*gob(t-.075,.055)*smoothstep(-.05,.02,v);
+      k+=te*(1.-al)*.0085*vivo*grinza((t-.35*v)*96.+1.4*w)*gob(t-.006,.035)*smoothstep(.0,.035,dz);
       h+=k*qui-.0013*gob(t-.012,.0024)*step(.12,ax)*qui; } }
   return m<.01?h:h+m*ventaglio(t-.285,attornoAlBraccio((ax-mis.w)*.69-(mis.y-d.y)*.72-asseV(t),d.z-asseF(t)),mix(uGom.y,uGom.x,l),l*7.,d);
 }`)
