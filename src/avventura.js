@@ -115,7 +115,7 @@ const traguardo = (gare, g) => { const oro = (gare.vinte[g.nome] ?? 0) >= 2; ret
 export function incontri(S, dt, A) {
   const d = S.d, x = S.giro ? d.x : centro(d.s) + d.x, z = S.giro ? d.z : -d.s
   const U = S.giro ? S.R?.mondo.urti : null; U?.passo(dt, d, A.suono, S.gente, S)
-  const n = S.gente?.passo(dt, { x, z, y: d.y, rotta: d.rotta, v: d.v, a: d.aria })
+  const n = S.gente?.passo(dt, { x, z, y: d.y, rotta: d.rotta, v: d.v, a: d.aria, caduta: !!d.caduta })
   if (n && U) U.persona(n, S, A); else if (n && !d.caduta && !(d.immune > 0)) {
     const lato = Math.random() < 0.5 ? -1 : 1
     S.gente.butta(n, -lato, x, z); A.suono.botta(); S.R?.extra?.vivi?.H.urtato(n)

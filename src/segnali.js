@@ -56,27 +56,34 @@ export class Segnali {
     for (const r of this.sorprese.parco) for (const [d, alto] of [[4, 2], [7.5, 2.6], [11, 2]]) { const x = r.x + r.tx * (2.75 + d), z = r.z + r.tz * (2.75 + d); M.push({ x, z, y: this.altezza(x, z) + alto, volo: true }) }
     M.push(...this.altre) // quelle dei percorsi segreti
     this.monete = M
-    this.mucchio = new Monete(this.scena, M.length); this.vicine = []; this.fila = -1; this.ultima = -9 // fila: quante ne hai prese di seguito
-    // l'alone ambrato sulla neve sotto ogni moneta: sul bianco è quello che si vede da lontano
-    const tela = document.createElement('canvas'); tela.width = tela.height = 64; const c = tela.getContext('2d'), sfuma = c.createRadialGradient(32, 32, 0, 32, 32, 32)
-    sfuma.addColorStop(0, 'rgba(255,150,0,.42)'); sfuma.addColorStop(0.6, 'rgba(255,160,0,.26)'); sfuma.addColorStop(0.8, 'rgba(255,185,20,.40)'); sfuma.addColorStop(1, 'rgba(255,190,0,0)'); c.fillStyle = sfuma; c.fillRect(0, 0, 64, 64)
-    const mappa = new THREE.CanvasTexture(tela); mappa.colorSpace = THREE.SRGBColorSpace
-    this.alone = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.5, 1.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: mappa, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), M.length)
+    this.mucchio = new Monete(this.scena, M.length); this.vicine = []; this.inVolo = []; this.fila = -1; this.ultima = -9 // fila: quante ne hai prese di seguito
+    // sotto ogni gettone la luce che l'oro rimanda sulla neve, a fili che si muovono, più calda in lontananza perché si trovi la fila
+    this.luce = { value: 0 }
+    this.alone = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.7, 1.7).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8, uniforms: { uT: this.luce },
+      vertexShader: 'varying vec2 vU; varying float vD,vF; void main(){ vU=position.xz/.85; vF=instanceMatrix[3].x+instanceMatrix[3].z; vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.); vD=-p.z; gl_Position=projectionMatrix*p; }',
+      fragmentShader: `varying vec2 vU; varying float vD,vF; uniform float uT;
+        void main(){ float r=length(vU), a=atan(vU.y,vU.x), t=uT*.7+vF, lontano=smoothstep(12.,45.,vD); if(r>1.) discard;
+          vec2 q=vU*3.1; float n=0.; for(int i=0;i<3;i++){ q+=.55*vec2(sin(q.y*1.7+t*.8+float(i)),cos(q.x*1.5-t*.7)); n+=1./(.6+9.*abs(sin(q.x+q.y))); } n=clamp(n*.42-.12,0.,1.); // fili di luce che si intrecciano, come sotto un bicchiere al sole
+          float al=smoothstep(1.,.25,r)*(.10+.62*n); al=mix(al,smoothstep(1.,.35,r)*.50,lontano); gl_FragColor=vec4(mix(vec3(1.,.70,.22),vec3(1.,.55,.05),lontano),al);
+          #include <colorspace_fragment>
+        }` }), M.length)
     this.alone.frustumCulled = false; this.alone.renderOrder = 1; this.scena.add(this.alone)
     const n = new THREE.Vector3(), su = new THREE.Vector3(0, 1, 0)
     for (const m of M) { const e = 0.7; n.set(this.altezza(m.x - e, m.z) - this.altezza(m.x + e, m.z), 2 * e, this.altezza(m.x, m.z - e) - this.altezza(m.x, m.z + e)).normalize(); m.piatto = new THREE.Quaternion().setFromUnitVectors(su, n); m.suolo = this.altezza(m.x, m.z) + 0.09 }
     this.p = new THREE.Object3D()
   }
 
+  /** Il giro di un gettone: rallenta quando ti mostra la faccia e corre quando è di taglio. */
+  giroDi(m, i) { const a = this.t * 1.9 + i * 0.5; return a - 0.32 * Math.sin(2 * a) }
   /** d: la discesa libera. Restituisce quante monete hai preso in questo istante. */
   passo(dt, d) {
-    this.t += dt
+    this.t += dt; this.luce.value = this.t
     let prese = 0
     const P = this.p, V = this.vicine; let k = 0; V.length = 0; this.mucchio.inizia(this.t); this.mucchio.uTu.value.set(d.x, d.y ?? 0, d.z) // alla scheda grafica solo le monete vicine
     this.monete.forEach((m, i) => {
       const l = Math.hypot(d.x - m.x, d.z - m.z)
       if (!m.presa && l < 1.7 && !d.caduta && Math.abs((d.y ?? m.y - 0.9) + 0.9 - m.y) < (m.volo ? 1.6 : 1.4)) {
-        this.fila = this.t - this.ultima < 1.6 ? this.fila + 1 : 0; this.ultima = m.presa = this.t; prese++; this.mucchio.scoppia((m.x - d.x) * 0.5 + Math.sin(d.rotta) * 0.7, m.y - (d.y ?? m.y - 0.9) + 0.35, (m.z - d.z) * 0.5 - Math.cos(d.rotta) * 0.7, this.fila)
+        this.fila = this.t - this.ultima < 1.6 ? this.fila + 1 : 0; this.ultima = m.presa = this.t; prese++; this.inVolo.push({ t: 0, x: m.x - d.x, y: m.y - (d.y ?? m.y - 0.9), z: m.z - d.z, giro: this.giroDi(m, i), fila: this.fila, lato: this.fila % 2 ? -1 : 1 })
       }
       if (m.presa && this.t - m.presa > 60 && l > 120) m.presa = 0
       if (m.presa || l > 260) return
@@ -84,9 +91,16 @@ export class Segnali {
     })
     for (const m of V) {
       const i = m.i, grande = 1 + Math.max(0, m.l - 60) / 260
-      P.position.set(m.x, m.y + 0.08 * Math.sin(this.t * 4 + i), m.z); P.rotation.set(0, this.t * 2.4 + i * 0.5, 0); P.scale.setScalar(grande); P.updateMatrix(); this.mucchio.metti(P.matrix, m.l)
-      P.position.set(m.x, m.suolo, m.z); P.quaternion.copy(m.piatto); P.scale.setScalar(grande * (m.volo ? 0.8 : 1 + 0.1 * Math.sin(this.t * 4 + i))); P.updateMatrix(); this.alone.setMatrixAt(k++, P.matrix)
+      const onda = this.t * 2.2 - i * 0.55, su = 0.5 + 0.5 * Math.sin(onda), attira = m.volo ? 0 : Math.max(0, 1 - m.l / 6) ** 2 // l'onda corre lungo la fila; da vicino si sporge verso di te
+      P.position.set(m.x + (d.x - m.x) * attira * 0.35, m.y + 0.10 * su ** 1.5 + 0.12 * attira, m.z + (d.z - m.z) * attira * 0.35); P.rotation.set(0.10 * Math.sin(onda + 0.8), this.giroDi(m, i), 0.09 * Math.cos(onda * 0.5), 'YXZ'); P.scale.setScalar(grande); P.updateMatrix(); this.mucchio.metti(P.matrix, m.l)
+      P.position.set(m.x, m.suolo, m.z); P.quaternion.copy(m.piatto); P.scale.setScalar(grande * (m.volo ? 0.8 : 1.08 - 0.14 * su)); P.updateMatrix(); this.alone.setMatrixAt(k++, P.matrix)
     }
+    // quelli appena presi: girano forte, salgono ad arco sopra la testa insieme a te e lì scoppiano
+    this.inVolo = this.inVolo.filter((q) => {
+      q.t += dt / 0.42; const s = Math.sin(d.rotta), c = -Math.cos(d.rotta), t = Math.min(1, q.t), e = t * t * (3 - 2 * t), arco = Math.sin(Math.PI * t), ax = s * 0.9 - c * 0.55 * q.lato * arco, az = c * 0.9 + s * 0.55 * q.lato * arco, x = q.x + (ax - q.x) * e, y = q.y + (2.15 - q.y) * (1 - (1 - t) ** 2.2), z = q.z + (az - q.z) * e
+      if (q.t >= 1) { this.mucchio.scoppia(ax, 2.15, az, q.fila); return false }
+      P.position.set(d.x + x, (d.y ?? 0) + y, d.z + z); P.rotation.set(0, q.giro + 15 * t * (2 - t), 0.25 * q.lato * arco, 'YXZ'); P.scale.setScalar((1 + 0.18 * arco) * (1 - 0.35 * t)); P.updateMatrix(); this.mucchio.metti(P.matrix, 3); return true
+    })
     this.mucchio.finisci(); this.alone.count = k; this.alone.instanceMatrix.needsUpdate = true
 
     const mostra = (b, x, z, su, max) => { const l = Math.hypot(d.x - x, d.z - z); b.visible = l > 14 && l < max; if (b.visible) { b.position.set(x, this.altezza(x, z) + su, z); b.userData.metri(l); b.material.opacity = Math.min(1, (max - l) / (max * 0.25) + 0.25) } }

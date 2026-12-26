@@ -110,7 +110,7 @@ export class Azione {
   }
   /** Sulla seggiovia: niente armi, i carabinieri ti perdono di vista. */
   salita(S, dt, A) { this.S = S; this.A = A; if (S.demo || S.passi) return; this.posaArmi(); this.vale = false; this.sangue.passo(dt); this.panico.passo(S, dt, 1); this.carabinieri.salita(S, dt, A); this.riquadro.passo(dt) }
-  posaArmi() { this.armi.premuto = this.granate.premuto = this.miraCorpo = false; this.armi.voglia = 0; if (this.armi.mirino) this.armi.mirino.visible = false; if (this.granate.inMano) this.granate.inMano.visible = false; if (this.granate.punti) { this.granate.punti.count = 0; this.granate.cerchio.visible = false } this.fucile.azzera() }
+  posaArmi() { this.armi.premuto = this.granate.premuto = this.miraCorpo = false; this.armi.voglia = this.armi.trattieni = 0; if (this.armi.mirino) this.armi.mirino.visible = false; if (this.granate.inMano) this.granate.inMano.visible = false; if (this.granate.punti) { this.granate.punti.count = 0; this.granate.cerchio.visible = false } this.fucile.azzera() }
   sospendi(S) { this.posaArmi(); this.armi.k = this.armi.kk = 0; if (S?.d) S.d.zoom = 0 }
   /** Quando si chiude il giro o si ricomincia: tutto come se niente fosse. */
   azzera() { this.sospendi(); this.armi.via(); this.granate.via(); this.ferite = 0; this.panico.calma(); this.festaColpita.via(); this.carabinieri.azzera(); this.riquadro.arma(); this.riquadro.passo(0) }

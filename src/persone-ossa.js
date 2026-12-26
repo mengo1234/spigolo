@@ -56,6 +56,11 @@ export class Posa {
   }
   /** Dita: chiusura 0 (tese) .. 1 (pugno); largo = il diametro di quello che tengono, così la presa non lo attraversa. */
   dita(lato, chiuse, pollice = chiuse, sparse = 0) { for (const { i, k, g, asse } of this.M[lato].f) { const a = k ? chiuse * (g === 0 ? 64 : g === 1 ? 84 : 50) * (1 + (k - 2.5) * .05) : pollice * (g === 0 ? 30 : 34); qAsse(this.q, i * 4, asse[0], asse[1], asse[2], a * Math.PI / 180); if (!g && k && sparse) this.gira(`${lato}_Finger${k}`, 0, (k - 2.4) * (lato === 'L' ? -1 : 1) * sparse * 9) } }
+  /** Dita una per una (src/mani.js): P = 21 gradi. 0..11 le tre falangi di indice, medio, anulare e mignolo; 12..15 quanto ognuno va verso il pollice; 16 pollice contro il palmo, 17 verso l'indice, 18..20 le sue falangi. */
+  presa(lato, P) {
+    const M = this.M[lato], { d, n } = M, k = Math.PI / 180, q = this.q; if (!M.apre) { const I = INDICE, r = this.r, a = I[lato + '_Finger4'] * 3, b = I[lato + '_Finger1'] * 3, v = [r[b] - r[a], r[b + 1] - r[a + 1], r[b + 2] - r[a + 2]], s = v[0] * d[0] + v[1] * d[1] + v[2] * d[2], y = v.map((x, i) => x - d[i] * s), l = Math.hypot(...y), c = (e, f) => [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]; for (let i = 0; i < 3; i++) y[i] /= l; M.apre = c(d, y); M.contro = c(y, n) }
+    for (const { i, k: f, g, asse } of M.f) { const o = i * 4; qAsse(q, o, asse[0], asse[1], asse[2], (f ? P[(f - 1) * 3 + g] : P[18 + g]) * k); if (g) continue; const { apre: a, contro: c } = M; qAsse(T, 0, a[0], a[1], a[2], (f ? P[11 + f] : P[17]) * k); qPer(T, 4, T, 0, q, o); if (f) for (let z = 0; z < 4; z++) q[o + z] = T[4 + z]; else { qAsse(T, 0, c[0], c[1], c[2], P[16] * k); qPer(T, 8, T, 0, T, 4); for (let z = 0; z < 4; z++) q[o + z] = T[8 + z] } }
+  }
   /** Rotazione locale di un osso da tre angoli in gradi (piega x, giro y, lato z), senza sommarsi a quella di prima. */
   metti(osso, x, y, z) { const i = typeof osso === 'number' ? osso * 4 : INDICE[osso] * 4, k = Math.PI / 360, a = Math.sin(x * k), b = Math.cos(x * k), c = Math.sin(y * k), d = Math.cos(y * k), e = Math.sin(z * k), f = Math.cos(z * k), q = this.q; q[i] = a * d * f + b * c * e; q[i + 1] = b * c * f - a * d * e; q[i + 2] = b * d * e - a * c * f; q[i + 3] = b * d * f + a * c * e }
   /** Il viso: tutto 0..1 tranne sguardo (gradi). */
@@ -71,9 +76,13 @@ export class Posa {
       const m0 = (1 - 2 * (y * y + z * z)) * k, m1 = 2 * (x * y - z * w) * k, m2 = 2 * (x * z + y * w) * k, m4 = 2 * (x * y + z * w) * k, m5 = (1 - 2 * (x * x + z * z)) * k, m6 = 2 * (y * z - x * w) * k, m8 = 2 * (x * z - y * w) * k, m9 = 2 * (y * z + x * w) * k, m10 = (1 - 2 * (x * x + y * y)) * k
       D[o] = m0; D[o + 1] = m1; D[o + 2] = m2; D[o + 3] = this.x + T[20] * k - (m0 * rx + m1 * ry + m2 * rz); D[o + 4] = m4; D[o + 5] = m5; D[o + 6] = m6; D[o + 7] = this.y + T[21] * k - (m4 * rx + m5 * ry + m6 * rz); D[o + 8] = m8; D[o + 9] = m9; D[o + 10] = m10; D[o + 11] = this.z + T[22] * k - (m8 * rx + m9 * ry + m10 * rz)
     }
-    for (let j = 0; j < 2; j++) this._aiuto(D, o + j * 12, INDICE[j ? 'R_Clavicle' : 'L_Clavicle'], INDICE[j ? 'R_UpperArm' : 'L_UpperArm'], k)
-    comune.ossaT.value.needsUpdate = true
+    this._aria(riga); for (let j = 0; j < 2; j++) this._aiuto(D, o + j * 12, INDICE[j ? 'R_Clavicle' : 'L_Clavicle'], INDICE[j ? 'R_UpperArm' : 'L_UpperArm'], k)
+    manda(riga)
   }
+  /** Chi si sposta con tutto il gruppo (sci, seggiovia): da chiamare prima di scrivi() con l'oggetto che lo porta, così i capelli sentono la velocità. */
+  marcia(g) { const e = g.matrixWorld.elements, t = comune.ora.value, m = this._m ??= { x: e[12], y: e[13], z: e[14], t, v: [0, 0, 0] }, dt = t - m.t; if (dt < .004) return; const v = [e[12] - m.x, e[13] - m.y, e[14] - m.z].map((x) => x / dt), l = Math.hypot(...v), k = Math.min(1, dt * 5); m.x = e[12]; m.y = e[13]; m.z = e[14]; m.t = t; if (l > 45 || dt > .5) return; const s = Math.hypot(e[0], e[1], e[2]) || 1; for (let a = 0; a < 3; a++) m.v[a] += ((v[0] * e[a * 4] + v[1] * e[a * 4 + 1] + v[2] * e[a * 4 + 2]) / s - m.v[a]) * k }
+  /** L'aria che sente la testa muovendosi: contraria al suo moto (cella 207 della riga: x y z, e in w la brina). La somma al vento la fa il disegno. */
+  _aria(riga) { const i = INDICE.Head, D = datiOssa, o = riga * RIGA + 207 * 4, t = comune.ora.value, h = this._h ??= { x: 0, y: 0, z: 0, t: -1, v: [0, 0, 0] }, px = D[i * 12 + riga * RIGA + 3] + D[i * 12 + riga * RIGA + 1] * 1.7, py = D[i * 12 + riga * RIGA + 7] + D[i * 12 + riga * RIGA + 5] * 1.7, pz = D[i * 12 + riga * RIGA + 11] + D[i * 12 + riga * RIGA + 9] * 1.7, dt = t - h.t; if (dt > .004) { if (dt < .3) { const k = Math.min(1, dt * 7), f = (a, b) => Math.max(-6, Math.min(6, (a - b) / dt)); h.v[0] += (f(px, h.x) - h.v[0]) * k; h.v[1] += (f(py, h.y) - h.v[1]) * k; h.v[2] += (f(pz, h.z) - h.v[2]) * k } h.x = px; h.y = py; h.z = pz; h.t = t } const m = this._m?.v; D[o] = -h.v[0] - (m?.[0] ?? 0); D[o + 1] = -h.v[1] - (m?.[1] ?? 0); D[o + 2] = -h.v[2] - (m?.[2] ?? 0); D[o + 3] = this.brina ?? 0 }
   /** L'osso d'aiuto della spalla: perno sulla spalla, rotazione a metà fra clavicola e braccio (vedi spalle_tonde in strumenti/gente/cuci.py). Usa T[0..3] = la rotazione della persona, lasciata da scrivi(). */
   _aiuto(D, o, c, b, k) {
     const { R, P, r } = this; c *= 4; const h = b * 4, g = R[c] * R[h] + R[c + 1] * R[h + 1] + R[c + 2] * R[h + 2] + R[c + 3] * R[h + 3] < 0 ? -1 : 1; let n = 0; for (let a = 0; a < 4; a++) { T[40 + a] = R[c + a] + R[h + a] * g; n += T[40 + a] ** 2 } n = 1 / Math.sqrt(n || 1); for (let a = 0; a < 4; a++) T[40 + a] *= n
@@ -85,4 +94,11 @@ export class Posa {
   punto(o, osso, x = 0, y = 0, z = 0) { const i = typeof osso === 'string' ? INDICE[osso] : osso; ruota(T, 0, this.R, i * 4, x, y, z); const px = (this.P[i * 3] + T[0]) * this.scala, py = (this.P[i * 3 + 1] + T[1]) * this.scala, pz = (this.P[i * 3 + 2] + T[2]) * this.scala; qAsse(T, 4, 0, 1, 0, this.giro); if (this.piega || this.lato) { qAsse(T, 8, 1, 0, 0, this.piega); qPer(T, 12, T, 4, T, 8); qAsse(T, 8, 0, 0, 1, this.lato); qPer(T, 4, T, 12, T, 8) } ruota(T, 0, T, 4, px, py, pz); o.x = T[0] + this.x; o.y = T[1] + this.y; o.z = T[2] + this.z; return o }
 }
 /** Nasconde una riga (persona non disegnata in quel livello). */
-export function spegni(riga) { datiOssa.fill(0, riga * RIGA, (riga + 1) * RIGA); comune.ossaT.value.needsUpdate = true }
+export function spegni(riga) { datiOssa.fill(0, riga * RIGA, (riga + 1) * RIGA); manda(riga) }
+/** Alla scheda vanno solo le righe cambiate. Ogni riga scritta si segna qui, sempre: se uno segna la sua e un altro no, quello resta senza corpo. */
+let tutte = false // con una festa accesa cambiano quasi tutte: un viaggio solo, senza elenco
+export function manda(riga) {
+  const T = comune.ossaT.value; T.needsUpdate = true; T.onUpdate ??= () => { tutte = false }; if (tutte) return
+  const da = riga * RIGA; if (T.updateRanges.some((r) => r.start === da)) return
+  if (T.updateRanges.length < 20) T.addUpdateRange(da, RIGA); else { T.clearUpdateRanges(); tutte = true }
+}

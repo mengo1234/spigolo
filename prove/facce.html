@@ -49,7 +49,7 @@ window.azioni = async (celle, colonne, w, h) => {
     const fino = gesto?.t ?? 0.9; for (let t = 0; t < fino; t += 1 / 30) { C.passo(1 / 30); A.passo(1 / 30, C, S.mondo, { x: x - 0.4, z: z - 2, y: 1.6 }) }
     const [d, alzo, fov, giu] = vista ?? [3.4, 0.05, 32, 0.95], a = (az ?? 165) * Math.PI / 180
     S.r.setPixelRatio(1); S.r.setSize(w, h, false); S.c.fov = fov; S.c.aspect = w / h; S.c.near = 0.05; S.c.updateProjectionMatrix(); S.c.up.set(0, 1, 0)
-    S.c.position.set(x + Math.sin(a) * d, y0 + giu + alzo * d, z + Math.cos(a) * d); S.c.lookAt(x, y0 + giu, z)
+    S.c.position.set(x + Math.sin(a) * d, y0 + giu + alzo * d, z + Math.cos(a) * d); S.c.lookAt(x, y0 + giu, z); if (vista?.[4]) { const q = A.s.testa.getWorldPosition(V()); q.y -= 0.03; S.c.position.set(q.x + Math.sin(a) * d, q.y + alzo * d, q.z + Math.cos(a) * d); S.c.lookAt(q) }
     S.mondo.aggiorna(S.c, S.sVista, S.t); S.r.render(S.s, S.c); g.drawImage(S.r.domElement, i % colonne * w, Math.floor(i / colonne) * h)
     g.font = '600 15px sans-serif'; g.fillStyle = '#fff'; g.fillText(`${id} ${stato?.fa ?? ''} ${gesto?.nome ?? ''}`, i % colonne * w + 6, Math.floor(i / colonne) * h + 17)
   }

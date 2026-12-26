@@ -20,8 +20,18 @@ await stato(() => { const d = __s.S.d; d.cade = true; d.immune = 0; d.v = 11; d.
 await dormi(800); await foto('a_caduta'); await dormi(5200); console.log('dopo la caduta', await stato(() => [!!__s.S.d.caduta, +__s.S.d.v.toFixed(1)]))
 // scontro con uno sciatore (sui computer lenti la gente arriva più tardi: si aspetta che ci sia)
 await p.waitForFunction('window.__s && __s.S.gente.pronti && __s.S.gente.lista.some((n) => n.vivo && !n.giu)')
-await stato(() => { const S = __s.S, n = S.gente.lista.find((n) => n.vivo && !n.giu); window.n = n; S.d.caduta = null; const fx = Math.sin(S.d.rotta), fz = -Math.cos(S.d.rotta); S.d.x = n.x - fx * 0.8; S.d.z = n.z - fz * 0.8; S.d.y = null; S.d.v = 9; S.d.immune = 0; n.tregua = 0; __s.scena.salta = true; __s.scena.ap.prepara(S.d.x, S.d.z) })
-await dormi(900); await foto('a_scontro'); console.log('scontro', await stato(() => [n.giu > 0, __s.S.d.caduta?.causa])); await dormi(2800); await foto('a_protesta'); console.log('protesta', await stato(() => [+n.giu.toFixed(1), !!n.fum?.visible]))
+// quello che va piano: preso piano resta in piedi, preso forte va a terra (panico.js) e cadi anche tu
+let maleScontro = 0
+for (const [nome, v, giu] of [['piano', 1.6, false], ['forte', 11, true]]) {
+  const r = await p.evaluate(async (v) => {
+    const { protetto } = await import('/src/armi.js'), S = __s.S, G = S.gente, n = G.lista.find((q) => q.vivo && !protetto(q) && q.stato === 'scia' && !q.azione && !q.giu && q.ruolo === 'scia'); if (!n) return null
+    window.n = n; S.d.caduta = null; const fx = Math.sin(S.d.rotta), fz = -Math.cos(S.d.rotta); let terra = false, tu = null, tocco = false
+    Object.assign(S.d, { x: n.x - fx * 1.6, z: n.z - fz * 1.6, y: null, v, immune: 0 }); n.tregua = 0; __s.scena.salta = true; __s.scena.ap.prepara(S.d.x, S.d.z); const x0 = n.x, z0 = n.z, t0 = performance.now()
+    while (performance.now() - t0 < 2500) { if (!n.azione && !n.giu && !tocco) { n.v = n.vc = n.di = 0.3; S.d.v = v } if (n.azione?.terra || n.giu > 0) terra = true; if (n.tregua > 0 || terra) tocco = true; tu ??= S.d.caduta?.causa ?? null; await new Promise(requestAnimationFrame) }
+    return { tocco, terra, tu, corsa: +Math.hypot(n.x - x0, n.z - z0).toFixed(1) }
+  }, v)
+  const bene = !!r && r.tocco && r.terra === giu; if (!bene) maleScontro++; console.log(bene ? 'ok ' : 'NO ', `scontro ${nome}`, JSON.stringify(r)); await foto(`a_scontro_${nome}`)
+}
 // sbilanciamento: peso tutto sullo sci interno in curva
 await dormi(4000)
 await p.waitForFunction('!__s.S.d.caduta && !__s.S.d.aria', { timeout: 15000 }).catch(() => {}); await stato(() => { const S = __s.S; S.d.immune = 0; S.d.v = 13; S.pilota = () => ({ ...dritto(), gambe: 16, angolazione: 14, caricoD: 0.95 }) })
@@ -46,4 +56,4 @@ await posto('a_pupazzo', (d) => { const s = __s.S.R.extra.sorprese.pupazzi[0]; r
 await posto('a_yeti', (d) => { const s = __s.S.R.extra.sorprese.yeti; return [s.x - s.tx * d, s.z - s.tz * d, Math.atan2(s.tx, -s.tz)] }, 9)
 console.log('yeti', await stato(() => [__s.S.R.extra.giochi.yeti.tane.length, __s.S.R.extra.giochi.yeti.stato]))
 console.log('quadro ms', await stato(() => __s.scena.media.toFixed(1)), '| triangoli', await stato(() => __s.scena.r.info.render.triangles))
-await b.close()
+await b.close(); if (maleScontro) process.exit(1)

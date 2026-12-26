@@ -15,11 +15,11 @@ function atlante(L = 128) {
   const rumore = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (caso(i, j) * (1 - a) + caso(i + 1, j) * a) * (1 - b) + (caso(i, j + 1) * (1 - a) + caso(i + 1, j + 1) * a) * b }
   const fbm = (x, y) => rumore(x, y) * 0.55 + rumore(x * 2.1 + 9, y * 2.1) * 0.28 + rumore(x * 4.6, y * 4.6 + 5) * 0.17
   const liscio = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
-  const granelli = Array.from({ length: 6 }, (_, k) => { const a = k * 2.4 + caso(k, 1), r = k ? 0.24 + 0.14 * caso(k, 2) : 0; return [Math.cos(a) * r, Math.sin(a) * r, k ? 0.36 + 0.2 * caso(k, 3) : 0.6] }) // attaccati: una briciola storta, non una stellina
+  const granelli = Array.from({ length: 19 }, (_, k) => { const a = 6.283 * caso(k, 1.7), r = 0.84 * caso(k + 3, 2.3) ** 0.8; return [Math.cos(a) * r, Math.sin(a) * r * 0.8, 0.06 + 0.2 * caso(k, 3) ** 3] }) // una manciata di grani staccati, grossi e fini: da vicino non è una macchia
   const forme = [
     (x, y) => { const r = Math.hypot(x, y); return liscio(0.05, 0.75, (1 - r) * 1.15 + (fbm(x * 3.2 + 3, y * 3.2) - 0.55) * 1.1) * liscio(1, 0.78, r) },
     (x, y) => { const r = Math.hypot(x, y); return liscio(0.08, 0.8, (1 - r) * 1.05 + (fbm(x * 4.4 + 21, y * 4.4 + 8) - 0.55) * 1.45) * liscio(1, 0.75, r) },
-    (x, y) => { let q = 0; for (const [gx, gy, r] of granelli) q = Math.max(q, liscio(r, r * 0.45, Math.hypot(x - gx, y - gy) * (0.9 + 0.2 * rumore(x * 5, y * 5)))); return q },
+    (x, y) => { let q = 0; for (const [gx, gy, r] of granelli) q = Math.max(q, liscio(r, r * 0.4, Math.hypot(x - gx, y - gy) * (0.8 + 0.5 * rumore(x * 14 + 5, y * 14)))); return q },
     (x, y) => liscio(1, 0.1, Math.hypot(x, y * 1.25)) * liscio(0.3, 0.85, fbm(x * 1.6 + 40, y * 7 + 3)),
   ]
   const d = new Uint8Array(L * 2 * L * 2 * 4)
@@ -55,30 +55,31 @@ export class Spruzzi {
     g.setAttribute('altro', new THREE.InterleavedBufferAttribute(this.buf, 3, 8)) // seme, tipo, quota della neve
     g.instanceCount = 0
     const m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, uniforms: { mappa: { value: (forma ??= atlante()) }, uSole: { value: sole }, uEroe: { value: new THREE.Vector3(0, -1e6, 0) } },
+      transparent: true, depthWrite: false, uniforms: { mappa: { value: (forma ??= atlante()) }, uSole: { value: sole }, uEroe: { value: new THREE.Vector3(0, -1e6, 0) }, uAvanti: { value: 0 } },
       vertexShader: /* glsl */`
-      attribute vec4 centro, moto; attribute vec3 altro; uniform vec3 uSole, uEroe;
+      attribute vec4 centro, moto; attribute vec3 altro; uniform vec3 uSole, uEroe; uniform float uAvanti;
       varying vec2 vUv, vGiro, vCella; varying float vA, vH, vContro, vTipo; varying vec3 vL;
       void main(){
         vec4 mv=viewMatrix*vec4(centro.xyz,1.); float d=max(.05,-mv.z), tipo=altro.y, seme=altro.x;
         float nuvola=step(.5,tipo)*step(tipo,1.5), lato=min(centro.w, d*mix(.2,.12,nuvola)); // mai un batuffolo che copre lo schermo: ogni pixel coperto si paga
         vec2 q=position.xy, asse=vec2(cos(seme*6.283),sin(seme*6.283)), sc=vec2(lato);
-        if(tipo<.5){ vec2 vv=(mat3(viewMatrix)*moto.xyz).xy; float l=length(vv); if(l>.5){ asse=vv/l; sc.x+=min(l*.011,lato*3.); } } // i granelli veloci lasciano la scia
+        if(tipo<.5){ vec2 vv=(mat3(viewMatrix)*moto.xyz).xy; float l=length(vv); if(l>4.*seme+.5){ asse=vv/l; sc.x+=min(l*.008,lato*1.2); } } // i granelli veloci lasciano la scia
         else if(tipo>1.5){ vec2 vv=(mat3(viewMatrix)*moto.xyz).xy; asse=normalize(vv+vec2(1e-3,0.)); sc=vec2(lato*2.2,lato*.55); }
         vec2 o=q*sc; o=vec2(asse.x*o.x-asse.y*o.y, asse.y*o.x+asse.x*o.y);
         vH=centro.y+(vec3(o,0.)*mat3(viewMatrix)).y-altro.z;
         float cella=tipo<.5?2.:(tipo>1.5?3.:(seme<.5?0.:1.));
-        vCella=vec2(mod(cella,2.),floor(cella/2.)); vUv=q*.5+.5; vGiro=asse; vTipo=tipo;
+        vCella=vec2(mod(cella,2.),floor(cella/2.)); vUv=q*(tipo<.5?vec2(fract(seme*7.)<.5?1.:-1.,fract(seme*13.)<.5?1.:-1.):vec2(1.))*.5+.5; vGiro=asse; vTipo=tipo;
         vA=moto.w*smoothstep(.5,mix(2.2,3.6,nuvola),d);
         vec4 io=viewMatrix*vec4(uEroe,1.); float di=-io.z; // la neve fra te e lo sciatore si fa trasparente: ti devi sempre vedere
         if(di>0.){ float sopra=1.-smoothstep(.04,.2, length((mv.xy/d-io.xy/di)*vec2(1.3,.7))-lato/d*.5); vA*=1.-.82*sopra*smoothstep(-.3,.7,di-d); }
         vL=normalize(mat3(viewMatrix)*uSole);
         vContro=pow(max(0.,dot(normalize(centro.xyz-cameraPosition),uSole)),5.);
         gl_Position=projectionMatrix*(mv+vec4(o*step(.025,vA),0.,0.)); // quello che non si vedrebbe non si disegna affatto
+        if(uAvanti>0.){ vec4 q=projectionMatrix*vec4(mv.xy,mv.z+min(uAvanti,d*.5),1.); gl_Position.z=q.z/q.w*gl_Position.w; } // la polvere della valanga: esce dal muro invece di restarci chiusa dentro
       }`,
       fragmentShader: /* glsl */`
       ${GLSL_ARIA}
-      uniform vec3 uScuro; uniform sampler2D mappa; varying vec2 vUv, vGiro, vCella; varying float vA, vH, vContro, vTipo; varying vec3 vL;
+      uniform vec3 uScuro; uniform float uAvanti; uniform sampler2D mappa; varying vec2 vUv, vGiro, vCella; varying float vA, vH, vContro, vTipo; varying vec3 vL;
       void main(){
         vec4 t=texture2D(mappa,(vCella+vUv*.984+.008)*.5);
         float a=t.a*vA*smoothstep(-.06,.2,vH+.05); if(a<.012) discard; // si spegne dove tocca la neve, senza tagli netti
@@ -87,6 +88,7 @@ export class Spruzzi {
         float luce=clamp(dot(n,vL)*.62+.52,0.,1.);
         vec3 c=mix(vec3(.66,.74,.91), vec3(1.,.985,.955), luce);
         if(vTipo<.5) c=mix(c,vec3(.93,.95,1.),.2);
+        if(uAvanti>0.) c=mix(vec3(.75,.82,.94),vec3(1.,.985,.955),luce)+vec3(.1,.08,.05)*vContro; else // tante nuvole una sull'altra: niente bordi accesi, farebbero una ragnatela
         c+=vec3(1.,.86,.62)*vContro*(1.-t.a*.6)*.55; // controsole la polvere si accende
         gl_FragColor=vec4(ariaNeve(c*uScuro),a);
       }`,

@@ -32,7 +32,7 @@ function mandibola(x, y, z, u, v, base) {
 }
 
 /** La forma di una persona: { largo, mento, mascella, naso, guance, occhi, labbra, fronte }, tutto attorno a zero. */
-function sagoma(p, F) {
+export function sagoma(p, F) {
   const a = Math.abs(p.x), s = Math.sign(p.x), viso = liscio(0.02, 0.08, p.z), y = p.y
   const giu = 1 - liscio(1.575, 1.65, y), su = liscio(1.555, 1.585, y)
   p.x *= 1 + (F.largo ?? 0) * su
@@ -207,8 +207,8 @@ function divisa({ tinta, fascia, falda = '#15181d', rigido = true, stella = null
   const L = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r * 0.1, y + 0.012)), 48).scale(1, 1, 1.2)
   if (rigido) { const p = L.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.05) p.setY(i, p.getY(i) + 0.13 * -p.getZ(i)) ; L.computeVertexNormals() }
   P.push(dipinta(L, tinta)); if (fascia) P.push(dipinta(new THREE.LatheGeometry([[1.025, 0.004], [1.04, 0.01], [1.04, 0.032], [1.025, 0.038]].map(([r, y]) => new THREE.Vector2(r * 0.1, y)), 48).scale(1, 1, 1.2), fascia))
-  const F = new THREE.CylinderGeometry(1, 1, 0.004, 40, 1, false, Math.PI - 1.12, 2.24), p = F.attributes.position // la falda: uno spicchio che scende in avanti
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), a = Math.atan2(x, -z), k = r < 0.5 ? 0.9 : 1, l = 0.046 * Math.cos(a * 1.3); p.setXYZ(i, Math.sin(a) * (0.1 * k + (r < 0.5 ? 0 : l * 0.35)), p.getY(i) + 0.002 - (r < 0.5 ? 0 : l * 0.5), -Math.cos(a) * (0.118 * k) - (r < 0.5 ? 0 : l)) } F.computeVertexNormals()
+  const F = new THREE.PlaneGeometry(1, 1, 44, 14), p = F.attributes.position // la falda: attaccata alla fascia per tutto l'arco, scende in avanti e torna indietro da sotto, così ha uno spessore
+  for (let i = 0; i < p.count; i++) { const a = p.getX(i) * 2.5, t = Math.min(1, (0.5 - p.getY(i)) * 2.1), sotto = p.getY(i) < 0, u = sotto ? Math.min(1, (p.getY(i) + 0.5) * 2.1) : t, l = 0.05 * Math.pow(Math.max(0, Math.cos(a * 1.2)), 0.7) * u; p.setXYZ(i, Math.sin(a) * (0.0985 + l * 0.4), 0.007 - l * 0.5 - (sotto ? 0.0028 : 0), -Math.cos(a) * (0.118 + l)) } F.computeVertexNormals()
   P.push(dipinta(F, falda)); if (stella) P.push(pezzo(new THREE.CircleGeometry(0.0115, 20), stella, 0, 0.058, -0.131, -0.35, Math.PI, 0))
   const M = new THREE.Matrix4().compose(V(0, 0.012, 0.004), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.1, 0, 0)), V(0.905, 1, 0.93)); return P.map((g) => g.applyMatrix4(M)) // un filo indietro: gli occhi si vedono
 }
@@ -317,6 +317,17 @@ const LUCIDI = new Set(['occhiali'])
 const TAGLIO = { maglia: [1.75, 0.05, 0.016], cappellino: [1.752, 0.026, 0], divisa: [1.74, 0.02, 0.004] }
 const chiCopre = (chi) => { for (const [t, q] of chi.addosso ?? []) if (t === 'divisa' || q.cappello) return t === 'divisa' || q.cappello === 'cappellino' ? (t === 'divisa' ? t : 'cappellino') : 'maglia' }
 
+/** Solo la bocca che si apre, coi suoi denti, sulla faccia che c'è già: per chi gioca (src/viso-mio.js). Restituisce le maglie da muovere. */
+export function conBocca(sciatore, base) {
+  let o = null; sciatore.atleta.gruppo.traverse((q) => { if (q.isSkinnedMesh && q.material.name === 'testa') o = q }); const g = o.geometry = testa({ id: `gioca:${base}`, base }, o.geometry); o.updateMorphTargets()
+  const M = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, side: THREE.DoubleSide, color: '#a39a90', envMapIntensity: 0.5 })
+  M.onBeforeCompile = (q) => { // la bocca è una grotta: poca luce davanti, buio in fondo, anche col sole in faccia
+    q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFuori;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFuori=smoothstep(.055,.118,position.z);')
+    q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFuori;').replace('#include <opaque_fragment>', 'outgoingLight*=mix(.08,.62,vFuori);\n#include <opaque_fragment>')
+  }
+  const m = new THREE.SkinnedMesh(denti(g), M); m.frustumCulled = false; o.parent.add(m); m.bind(o.skeleton, o.bindMatrix); m.updateMorphTargets(); return [o, m]
+}
+
 /** Mette a `sciatore` (quando è pronto) la faccia di `chi`. Restituisce { mosse: Float32Array, teste: [mesh] }. */
 export function daiVolto(sciatore, chi) {
   const A = sciatore.atleta; let testaM = null; A.gruppo.traverse((o) => { if (o.isSkinnedMesh && o.material.name === 'testa') testaM = o })
@@ -324,15 +335,16 @@ export function daiVolto(sciatore, chi) {
   const coperto = chiCopre(chi); unisciVolto(testaM.material, chi, coperto && TAGLIO[coperto])
   const teste = [testaM]
   { const m = new THREE.SkinnedMesh(denti(g), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, side: THREE.DoubleSide })); m.frustumCulled = false; testaM.parent.add(m); m.bind(testaM.skeleton, testaM.bindMatrix); m.updateMorphTargets(); teste.push(m) }
+  const vecchi = teste.vecchi = [] // barba, baffi e chiome di prima: restano solo se i corpi comuni non ci sono (corpo-attore.js li spegne)
   const cresce = (tipo, q, n) => { const G = guscio(chi, tipo, g, n, q.lunga), m = new THREE.SkinnedMesh(G, pelo(q.colore ?? chi.capelli, q.lunga, tipo)); m.frustumCulled = false; m.castShadow = false; testaM.parent.add(m); m.bind(testaM.skeleton, testaM.bindMatrix); m.updateMorphTargets(); teste.push(m) }
   const peli = (tipo, q, quante, largo) => { const m = new THREE.SkinnedMesh(ciocche(chi, tipo, g, quante, q.lunga, largo), ciocca(q.colore ?? chi.capelli)); m.frustumCulled = false; m.receiveShadow = true; testaM.parent.add(m); m.bind(testaM.skeleton, testaM.bindMatrix); m.updateMorphTargets(); teste.push(m) }
-  const cresceTutto = (tipo, q) => { cresce(tipo, { ...q, lunga: q.lunga * 0.5 }, 5); peli(tipo, q, tipo === 'barba' ? 1500 : 420) }
+  const cresceTutto = (tipo, q) => { const n = teste.length; cresce(tipo, { ...q, lunga: q.lunga * 0.5 }, 5); peli(tipo, q, tipo === 'barba' ? 1500 : 420); vecchi.push(...teste.slice(n)) }
   if (chi.barba?.lunga) cresceTutto('barba', chi.barba); if (chi.baffi?.lunga) cresceTutto('baffi', chi.baffi); if (chi.barba?.lunga && !chi.baffi) cresceTutto('baffi', { ...chi.barba, lunga: Math.min(0.012, chi.barba.lunga) })
   if (chi.rughe >= 0.5 && !chi.donna) peli('ciglia', { lunga: 0.0095, colore: '#' + colore(chi.capelli).multiplyScalar(0.8).getHexString() }, 130, 0.0022)
   if (chi.addosso) {
     for (const o of [...sciatore.testa.children]) if (!chi.casco) o.visible = false
-    const opachi = [], vetri = []; for (const [tipo, q] of chi.addosso) if (tipo === 'testa') { const c = cappello(q.cappello, q, 1), k = 1 + (chi.forma?.largo ?? 0); c.scale.set(k, 1, 1); c.traverse((o) => { o.castShadow = o.isMesh }); sciatore.testa.add(c) } else (LUCIDI.has(tipo) ? vetri : opachi).push(...FATTI[tipo](q))
-    for (const [L, r, k] of [[opachi, 0.86, 0], [vetri, 0.12, 0.55]]) if (L.length) { const o = new THREE.Mesh(mergeGeometries(L.map((q) => { q.deleteAttribute('uv'); return q.index ? q.toNonIndexed() : q })), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: r, metalness: k, side: THREE.DoubleSide })); o.castShadow = true; sciatore.testa.add(o) }
+    const opachi = [], vetri = [], pelosi = []; for (const [tipo, q] of chi.addosso) if (tipo === 'testa') { const c = cappello(q.cappello, q, 1), k = 1 + (chi.forma?.largo ?? 0); c.scale.set(k, 1, 1); c.traverse((o) => { o.castShadow = o.isMesh }); sciatore.testa.add(c) } else (LUCIDI.has(tipo) ? vetri : tipo === 'chioma' || tipo === 'treccia' ? pelosi : opachi).push(...FATTI[tipo](q))
+    for (const [L, r, k] of [[opachi, 0.86, 0], [vetri, 0.12, 0.55], [pelosi, 0.86, 0]]) if (L.length) { const o = new THREE.Mesh(mergeGeometries(L.map((q) => { q.deleteAttribute('uv'); return q.index ? q.toNonIndexed() : q })), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: r, metalness: k, side: THREE.DoubleSide })); o.castShadow = true; sciatore.testa.add(o); if (L === pelosi) vecchi.push(o) }
   }
   return teste
 }

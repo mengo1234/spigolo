@@ -94,8 +94,8 @@ export class Armi {
       if (y < h) { t = s - Math.max(0, h - y) * 0.8; tipo = 'neve'; chi = null; break }
       if (preciso && s < 130 && y < h + 7) { const F = this.M.foreste; this.M.foreste = VUOTO; const q = this.M.urto(x, z); this.M.foreste = F; if (q) { t = s; tipo = 'muro'; chi = q; break } }
     }
-    let ferma = null // un bambino sulla traiettoria: non si spara proprio
-    for (const q of this.L) { const s = cilindro(o.x, o.y, o.z, v.x, v.y, v.z, q.x, q.y, q.z, q.vietato ? q.r + 0.55 : q.r, q.alto + (q.vietato ? 1.7 : 0)); if (s < 0 || s > t + (q.vietato ? 5 : 0)) continue; if (q.vietato) { if (!ferma || s < ferma.t) ferma = { t: s } } else { t = s; tipo = q.tipo; chi = q.o; this.quota01 = limita((o.y + v.y * s - q.y) / q.alto, 0, 1) } }
+    let ferma = null // un bambino sulla traiettoria: non si spara proprio, nemmeno sopra la testa
+    for (const q of this.L) { const s = cilindro(o.x, o.y, o.z, v.x, v.y, v.z, q.x, q.y, q.z, q.vietato ? q.r + 0.9 : q.r, q.alto + (q.vietato ? 4 : 0)); if (s < 0 || s > t + (q.vietato ? 5 : 0)) continue; if (q.vietato) { if (!ferma || s < ferma.t) ferma = { t: s } } else { t = s; tipo = q.tipo; chi = q.o; this.quota01 = limita((o.y + v.y * s - q.y) / q.alto, 0, 1) } }
     const A = this.M.animali?.mira?.(o.x, o.y, o.z, v.x, v.y, v.z, t); if (A && A.dist < t) { t = A.dist; tipo = 'animale'; chi = A.rif; this.dove = A.parte }
     const P = this.M.persone?.mira?.(o.x, o.y, o.z, v.x, v.y, v.z, t); if (P && P.t < t && protetto(P.rif)) ferma = { t: P.t }; else if (P && P.t < t) { t = P.t; tipo = 'festa'; chi = P.rif; this.quota01 = limita((P.y - P.rif.y) / (P.rif.alto || 1.7), 0, 1) }
     return { tipo, chi, t, x: o.x + v.x * t, y: o.y + v.y * t, z: o.z + v.z * t, fermo: !!ferma && ferma.t < t + 5 }
@@ -104,7 +104,7 @@ export class Armi {
   /** Prima che il corpo prenda la posa: spalle, testa e braccia di chi mira. Chiamata da scena.js attraverso azione.js. */
   vesti(p) {
     const k = this.kk ?? 0; p.tiene = this.gruppo ? (...a) => this.tieni(p, ...a) : null; if (!k) return
-    const yaw = this.sx / R, m = (a, b) => a + (b - a) * k
+    const yaw = this.sx / R, m = (a, b) => a + (b - a) * k, via = liscio(0, 0.4, k); p.sparisce = [Math.max(via, p.sparisce?.[0] ?? 0), Math.max(via, p.sparisce?.[1] ?? 0)] // mirando le racchette rientrano nel pugno, e rispuntano dopo
     p.giroSpalle = m(p.giroSpalle ?? 0, -34 - yaw * 0.62); p.testaG = m(p.testaG ?? 0, yaw * 0.95 - 4); p.testaS = m(p.testaS ?? 0, -this.sy / R * 0.8 + 9); p.testaL = m(p.testaL ?? 0, this.gruppo?.userData.grossa ? 6 : 20); p.uovo = (p.uovo ?? 0) * (1 - k); p.spinge = 0; p.bustoAvanti = m(p.bustoAvanti ?? 30, Math.min(p.bustoAvanti ?? 30, 24)); p.punta = null
   }
   /** Quanto sta dietro il petto un'arma appesa: contro la giacca, o sopra lo zaino che hai adesso (il punto dove lui lega gli sci). */
@@ -126,7 +126,8 @@ export class Armi {
     const u = liscio(0.3, 1, kk), giro = Math.sin(Math.PI * u); g.quaternion.copy(qS).slerp(qM, u); g.position.copy(pS).lerp(pM, u).addScaledVector(assS, 0.24 * giro).addScaledVector(fronte, 0.05 * giro)
     const T = this.T, q = g.quaternion, su3 = V(0, 1, 0).applyQuaternion(q)
     T[1].k = liscio(0, 0.3, kk); T[1].p.copy(g.position); T[1].asse.copy(su3).addScaledVector(V(0, 0, 1).applyQuaternion(q), -0.28).normalize(); T[1].polo.copy(assS).multiplyScalar(0.8).addScaledVector(su, -0.75)
-    T[0].k = liscio(0.5, 0.95, kk); T[0].p.copy(U.avanti ?? V(0, 0, -0.22)).add(V(0, -0.022, 0)).applyQuaternion(q).add(g.position); T[0].asse.set(0, 0.12, -1).applyQuaternion(q).normalize(); T[0].polo.copy(su).multiplyScalar(-1).addScaledVector(assS, -0.35)
+    T[0].k = liscio(0.5, 0.95, kk); this.sotto ??= new THREE.Matrix4().makeBasis(V(-0.5, 0.866, 0), V(0, 0, -1), V(-0.866, -0.5, 0)); T[0].q ??= new THREE.Quaternion() // il palmo sotto l'astina, le dita su per il fianco, il pollice dall'altra parte
+    if (tu.dita?.pronte) tu.dita.per(0, 'canna', new THREE.Matrix4().compose(V(0, 0.015, 0).add(U.avanti ?? V(0, 0, -0.22)).applyQuaternion(q).add(g.position), q, V(1, 1, 1)).multiply(this.sotto), T[0]); T[0].polo.copy(su).multiplyScalar(-1).addScaledVector(assS, -0.35)
     return T
   }
 

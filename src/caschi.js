@@ -9,6 +9,7 @@
 import * as THREE from 'three'
 import { Banco, caso } from './banco.js'
 import { sostanza, tipografia } from './sostanze.js'
+import { fiamma } from './marche.js'
 
 /** I numeri della qualità. tela: lato lungo del disegno del guscio per i tre dettagli; giri e fette: quante facce ha il guscio. */
 export const QUALITA_CASCHI = { tela: [2048, 1024, 512], giri: [96, 48, 28], fette: [30, 16, 10], lente: [36, 18, 10], ricordi: 24 }
@@ -132,7 +133,9 @@ function tela(F, C, dettaglio) {
   if (T.cuoio) { x.setLineDash([9 * K, 5 * K]); for (const f of [0.24, 0.72]) for (const l of [-1, 1]) for (const d of [PI, 0]) linea(Array.from({ length: 30 }, (_, i) => { const s = Math.max(Math.asin(f) + 0.001, 0.25 + i / 29 * 1.05), a = Math.asin(Math.min(1, f / Math.sin(Math.min(s, PI / 2)))); return [d ? l * (PI - a) : l * a, s] }), 2.6, 'rgba(236,205,150,.85)'); linea(giri(() => 1.36), 3, 'rgba(236,205,150,.9)'); linea(giri(() => 1.4), 3, 'rgba(236,205,150,.9)'); x.setLineDash([]) }
   // il nome sui fianchi e dietro
   const chiaro = (c) => { const q = new THREE.Color(c); return q.r * 0.3 + q.g * 0.6 + q.b * 0.1 > 0.18 }, sopra = C.grafica === 'cresta' || C.finitura === 'carbonio' ? '#f4f6f8' : chiaro(C.base) ? '#12161b' : '#f4f6f8'
-  if (T.sigla) { const s = C.grafica === 'cresta' ? 1.24 : T.mentoniera ? 1.2 : T.fasce ? 1.05 : 1.27, h = T.fasce ? 0.016 : 0.0135; for (const a of [-1.62, 1.62]) scritta(T.sigla, a, s, h, sopra, { contorno: T.mentoniera || C.grafica === 'cresta' ? scuro : null }); scritta(T.sigla, PI - 0.0001, T.fasce ? 1.05 : 1.16, h * 0.7, sopra); scritta(T.sigla, -PI + 0.0001, T.fasce ? 1.05 : 1.16, h * 0.7, sopra) }
+  const sigla = C.sigla ?? T.sigla // chi ha una divisa ci scrive il suo nome, e davanti la fiamma
+  if (C.fiamma) { x.save(); x.translate(X(0), Y(1.13)); x.scale(1 / Math.sin(1.13) * W / (PI2 * 0.128) / 1000, H / (S_MAX * 0.124) / 1000); fiamma(x, 0, 0, 27, '#f3f5f7', '#b8121c'); x.restore() }
+  if (sigla) { const s = C.grafica === 'cresta' ? 1.24 : T.mentoniera ? 1.2 : T.fasce ? 1.05 : 1.27, h = C.siglaAlta ?? (T.fasce ? 0.016 : 0.0135); for (const a of [-1.62, 1.62]) scritta(sigla, a, s, h, sopra, { contorno: T.mentoniera || C.grafica === 'cresta' ? scuro : null }); scritta(sigla, PI - 0.0001, T.fasce ? 1.05 : 1.16, h * 0.7, sopra); scritta(sigla, -PI + 0.0001, T.fasce ? 1.05 : 1.16, h * 0.7, sopra) }
   // adesivi di chi ne ha viste tante
   for (let i = 0; i < (C.adesivi ?? 0); i++) { const [t, f, c] = ADESIVI[Math.floor(caso(i, seme) * 6 + i) % 6], a = [2.3, -2.3, 0.98, -0.98][i % 4], s = [1.22, 1.22, 1.2, 1.2][i % 4]; x.save(); x.translate(X(a), Y(s)); x.scale(1 / Math.sin(s) * W / (PI2 * 0.128) / 1000, H / (S_MAX * 0.124) / 1000); x.rotate((caso(i, 6) - 0.5) * 0.7); x.font = '800 13px "Barlow Condensed", sans-serif'; const w = x.measureText(t).width + 10; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(-w / 2 - 1.4, -10.4, w + 2.8, 20.8, 4); x.fill(); x.fillStyle = f; x.beginPath(); x.roundRect(-w / 2, -9, w, 18, 3); x.fill(); x.fillStyle = c; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 0, 0.8); x.restore() }
   // graffi sottili e colpi, soprattutto in alto e dietro

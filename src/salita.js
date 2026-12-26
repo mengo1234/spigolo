@@ -2,6 +2,7 @@
 // diverse), poi la cima: ci si alza e si scivola via senza stacchi, fino a quando comandi tu. Dentro ogni inquadratura la fune va alla sua
 // velocità vera: fra una e l'altra si salta avanti, con una dissolvenza. Intanto si prepara il terreno della cima (Aperto.fuochi).
 // `S` è giro.salita: { imp, s, velocita }. Con `intera: true` si fa tutta la linea (serve alle prove, che passano su ogni pilone).
+import { METTI, inStacco } from './stacco.js'
 import * as THREE from 'three'
 import { inTavolaAPiedi, siedi } from './tavola-scena.js'
 import { limita } from './corpo.js'
@@ -42,7 +43,7 @@ export function uscita(imp) {
 }
 
 // ───────── La scaletta delle inquadrature
-const SERIE = [['sedile', 'pilone', 'valle'], ['fianco', 'sedile', 'alto'], ['sotto', 'sedile', 'pilone'], ['pilone', 'alto', 'sedile'], ['valle', 'sedile', 'sotto'], ['alto', 'fianco', 'sedile']], DURA = { sedile: 2.7, pilone: 2.3, valle: 2.3, fianco: 2.2, alto: 2.4, sotto: 2.3 }
+const SERIE = [['faccia', 'pilone', 'sedile'], ['fianco', 'sedile', 'alto'], ['sotto', 'faccia', 'valle'], ['pilone', 'sedile', 'faccia'], ['valle', 'faccia', 'sotto'], ['alto', 'faccia', 'sedile']], DURA = { faccia: 2.7, sedile: 2.7, pilone: 2.3, valle: 2.3, fianco: 2.2, alto: 2.4, sotto: 2.3 }
 let turno = Math.floor(Math.random() * SERIE.length)
 function scaletta(imp) {
   const v = imp.corsa.v, L = imp.L, quali = SERIE[turno++ % SERIE.length].slice(0, L < 1000 ? 2 : 3), out = [{ tipo: 'partenza', da: 1.5, dura: 2.5 }]
@@ -86,12 +87,12 @@ const A_PIEDI = 5.2 // metri che si fanno a piedi scendendo dalla cabina
 function scivola(S, dt, d) {
   const K = S.imp.tipo === 'cabinovia', prima = S.scende; S.scende += dt
   if (K && S.q < A_PIEDI) S.vs = 2.3; else if (K && S.calza === undefined) S.calza = 0
-  if (S.calza < 0.5) { S.calza += dt; S.vs = 0.5 } else S.vs = Math.min(5, S.vs + (K && S.q < A_PIEDI ? 0 : 2.4) * dt)
+  if (S.calza < METTI) { S.calza += dt; S.vs = 0.01 } else S.vs = Math.min(5, S.vs + (K && S.q < A_PIEDI ? 0 : 2.4) * dt)
   S.q += S.vs * dt; const P = S.via.a(S.q), g = S.vs * P.curva
-  if (!S.sciando && (K ? S.calza >= 0.5 : S.scende > 0.75)) S.sciando = true
+  if (!S.sciando && (K ? S.calza >= METTI : S.scende > 0.75)) S.sciando = true
   d.metti(P.x, P.z, P.rot); d.v = S.vs; d.giro = g; d.spigolo = d.piega = limita(Math.atan(S.vs * g / 9.81) * 57.3 * 1.5, -24, 24)
   if (S.imp.mia) S.s = Math.min(S.imp.L + 2.2, S.s + 1.3 * dt)
-  return prima > 0 && (K ? S.calza >= 0.5 && S.q > 8 : S.scende > 2.5) ? 'cima' : null
+  return prima > 0 && (K ? S.calza >= METTI && S.q > 7 : S.scende > 2.5) ? 'cima' : null
 }
 /** Il pendolo: beccheggio b (avanti-indietro) e rollio r, spinti da accelerazione, piloni e refoli di vento. */
 function dondola(S, dt) {
@@ -111,11 +112,17 @@ const SEDE = { y: 0.625, z: 0.045, appesi: true }, SEDE_CABINA = { y: 0.61, z: 0
 /** Le braccia di chi è seduto: mani appena sopra le cosce, o sui bastoni puntati a terra. */
 function sedute(B, w, K) { const m = (a, b, l) => a.map((q, j) => q + (b[j] * (j ? 1 : l) - q) * w), [so, sg] = K ? [[0.2, -0.88, 0.3], [-0.12, 0.3, 0.95]] : [[0.34, -0.9, -0.14], [0.04, 0.16, 0.95]]; return { ...B, sopraS: m(B.sopraS, so, -1), sottoS: m(B.sottoS, sg, -1), sopraD: m(B.sopraD, so, 1), sottoD: m(B.sottoD, sg, 1) } }
 /** Come stai sul sedile (alzato 0) o in piedi sul nastro (1), con sci o tavola. Le prove (prove/sedile.mjs) misurano questa. */
-export function sedutoSu(scena, p, alzato = 0, K = false, scende = 0) {
-  const w = 1 - alzato
+export function sedutoSu(scena, p, alzato = 0, K = false, scende = 0, barra = 0) {
+  const w = 1 - alzato; if (barra > 0.01 && scena.tu.dita?.pronte) p = { ...p, tiene: (tu) => allaBarra(tu, barra), sparisce: [0, 0].map(() => smooth(0.3, 0.7, barra)) }
   siedi(scena, { ...p, piega: 98 - 74 * alzato, scalzo: K ? 1 : 0, bustoAvanti: 22 - (K ? 25 : 29) * w, rotta: 0, spigolo: 0, passi: [0, 1].map(() => (K ? 0.16 : 0.36) * w), sede: { w, ...(K ? SEDE_CABINA : SEDE) },
     braccia: sedute(p.braccia ?? BRACCIA, w, K) }, alzato, scende, K)
   if (K && scena.d?.attrezzo !== 'tavola') for (const i of [0, 1]) inRastrelliera(scena.tu, i)
+}
+/** Barra chiusa: le mani la stringono da sopra, larghe quanto le spalle (veicoli.js la mette a 76 cm da terra, 34 davanti al sedile). */
+const TIENE = [0, 1].map(() => ({ k: 0, p: V(0, 0, 0), q: new THREE.Quaternion(), polo: V(0, 0, 0), presa: 'barra' })), TB = new THREE.Matrix4(), BX = V(0, 0, 0), BY = V(0, 0, 0), BZ = V(0, 0, 0)
+function allaBarra(tu, k) {
+  for (const i of [0, 1]) { const l = i ? 1 : -1, T = TIENE[i]; BY.set(-l, 0, 0); BZ.set(0, 0.42, 0.9).normalize(); BX.crossVectors(BY, BZ); TB.makeBasis(BX, BY, BZ).setPosition(l * 0.2, 0.76, -0.34); tu.dita.per(i, 'barra', TB, T); T.k = smooth(0.55, 1, k); T.polo.set(l * 0.8, -0.6, 0.25) }
+  return TIENE
 }
 /** In cabina gli sci stanno fuori, in piedi nel portasci della porta. */
 function inRastrelliera(tu, i) { const P = tu.piedi[i], sci = P.userData.sci; I.copy(P.quaternion).invert(); sci.quaternion.copy(I).multiply(G.setFromEuler(E.set(Math.PI / 2, (i ? 1 : -1) * Math.PI / 2, -0.07, 'YXZ'))); sci.position.set(PORTASCI[0] + (i ? 0.004 : -0.004), PORTASCI[1] + tu.attrezzi.F.dietro, PORTASCI[2]).sub(P.position).applyQuaternion(I) }
@@ -127,7 +134,7 @@ export function guarda(scena, S, dt, posaIdeale) {
   // la tua seggiola (o cabina) sta attaccata alla fune con questo assetto: la disegna impianti.js
   const mia = (i.mia ??= { aggancia: true }); mia.s = s; mia.dondola = -(S.b ?? 0); mia.rolla = S.r ?? 0; mia.su = batte
   mia.barra = fermo ? 0 : 1 - smooth(5, 13, s) * (1 - smooth(L - 26, L - 10, s)); const quadro = S.scene ? S.scene[S.k].tipo : scatto(S, L, fermo), dentro = quadro === 'sedile'
-  mia.cupola = 1 - (K || dentro ? 0 : smooth(0.62 * L, 0.62 * L + 30, s) * (1 - smooth(L - 60, L - 30, s)))
+  mia.cupola = 1 - (K || dentro || quadro === 'faccia' ? 0 : smooth(0.62 * L, 0.62 * L + 30, s) * (1 - smooth(L - 60, L - 30, s)))
   M.compose(V(px + lx * DIST, y + batte, pz + lz * DIST), Q.setFromEuler(E.set(mia.dondola, yaw, mia.rolla)), UNO)
   const nel = (x, h, z) => V(x, h, z).applyMatrix4(M), posto = nel(POSTO, K ? PIANO_CABINA : -3.42, K ? INDIETRO_CABINA : 0), tu = scena.tu
   tu.gruppo.visible = !(K && dentro) // dentro la cabina non ci si guarda le proprie braccia da vicino
@@ -137,7 +144,7 @@ export function guarda(scena, S, dt, posaIdeale) {
     if (!K) sedutoSu(scena, posaIdeale(0), alzato, false, S.scende); else dallaCabina(scena, posaIdeale, S, alzato) // sci o tavola
     tu.gruppo.rotation.order = 'YXZ'; tu.gruppo.position.copy(posto); tu.gruppo.rotation.set(0, -P.rot, 0)
   } else { // in piedi sul nastro → seduto
-    const giu = ap.altezza(posto.x, posto.z); sedutoSu(scena, posaIdeale(0), alzato, K); posto.y += (Math.max(giu, posto.y - 0.35) - posto.y) * alzato * 0.8; if (s > L - 8 && !K) posto.y = Math.max(posto.y, giu + 0.05) // le code non entrano nella neve
+    const giu = ap.altezza(posto.x, posto.z); sedutoSu(scena, posaIdeale(0), alzato, K, 0, K ? 0 : 1 - mia.barra); posto.y += (Math.max(giu, posto.y - 0.35) - posto.y) * alzato * 0.8; if (s > L - 8 && !K) posto.y = Math.max(posto.y, giu + 0.05) // le code non entrano nella neve
     tu.gruppo.rotation.order = 'YXZ'; tu.gruppo.position.copy(posto); tu.gruppo.rotation.set(-mia.dondola * (1 - alzato), yaw + Math.PI, -mia.rolla * (1 - alzato))
   }
   tu.gruppo.updateMatrixWorld(); scena.posaPrima = scena.d?.attrezzo === 'tavola' ? null : tu.posa // la tavola raccorda da sé (tavola-posa.js)
@@ -147,8 +154,10 @@ export function guarda(scena, S, dt, posaIdeale) {
   if (S.quadro !== quadro) { if (S.quadro && !S.scene) scena.salta = true; S.quadro = quadro; S.tq = 0; S.fisso = null } S.tq = (S.tq ?? 0) + dt; const e = S.scene ? Math.min(1, S.tq / (S.scene[S.k].dura ?? 3)) : Math.min(1, S.tq / 16)
   let pos, mira, fov = scena.verticale ? 60 : 48, svelta = 60, rolla = 0
   if (dentro) { // dagli occhi: la testa segue il pendolo a metà, lo sguardo gira piano sul panorama
-    const giro = S.scene ? (S.k % 2 ? 1 : -1) * (0.62 - 0.95 * smooth(0, 1, e)) : 0.34 * Math.sin(S.tq * 0.32) * smooth(0, 3, S.tq), su = S.scene ? -0.2 + 0.1 * e : -0.14 + 0.05 * Math.sin(S.tq * 0.21) - 0.5 * (1 - smooth(1.2, 3.6, S.tq))
+    const giro = S.scene ? (S.k % 2 ? 1 : -1) * (0.62 - 0.95 * smooth(0, 1, e)) : 0.34 * Math.sin(S.tq * 0.32) * smooth(0, 3, S.tq), su = S.scene ? -0.78 + 0.76 * smooth(0.08, 0.72, e) /* prima gli sci nel vuoto, poi le cime */ : -0.14 + 0.05 * Math.sin(S.tq * 0.21) - 0.5 * (1 - smooth(1.2, 3.6, S.tq))
     pos = nel(POSTO, K ? -2.62 : -2.45, K ? -0.3 : 0.26); mira = pos.clone().add(V(Math.sin(yaw + giro) * 8, su * 8 + 8 * limita((i.quota(Math.min(L - 4, s + 24)) - y) / 24, -0.2, 0.5) * 0.8, Math.cos(yaw + giro) * 8)); fov = scena.verticale ? 72 : 60; svelta = 90; rolla = mia.rolla * 0.5
+  } else if (quadro === 'faccia') { // attaccata al veicolo, di fronte: il viso, gli sci che dondolano, la valle che scende dietro
+    pos = K ? nel(POSTO - 0.62 + 0.16 * e, -2.5, 0.62) : nel(POSTO + 1.7 - 0.8 * e, -2.42 + 0.1 * e, 2.3); mira = nel(POSTO, K ? -2.78 : -2.62, K ? INDIETRO_CABINA : 0.12); fov = K ? 62 : scena.verticale ? 58 : 44; svelta = 90; rolla = mia.rolla * 0.7
   } else if (quadro === 'dietro') { // da dietro e di fianco: la linea che sale e la cima che arriva
     pos = sopra(F(4.6 - e * 1.2, 0.5 + e * 0.9, -6.4 - e * 1.4), 1.6); mira = F(-0.4, -1.9, 5)
   } else if (quadro === 'pilone') { // la testa del pilone ti sfila accanto
@@ -159,7 +168,7 @@ export function guarda(scena, S, dt, posaIdeale) {
   } else if (quadro === 'valle') { // davanti e sopra, con la valle dietro le spalle di chi sale
     pos = sopra(F(2.9 - e * 1.6, 0.4 + e * 0.5, 7.4), 2); mira = F(-0.5, -2.5, -4); fov += 6
   } else if (quadro === 'fianco') { pos = sopra(F(5.8 - e * 0.5, -1.5 + e * 0.4, 5.4 - e * 5), 2); mira = F(0, -2.3, 0.3)
-  } else if (quadro === 'alto') { pos = sopra(F(12.5 - e * 2.5, 4 + e * 1.6, -11 + e * 2.5), 4); mira = F(-0.6, -1.6, 2.6)
+  } else if (quadro === 'alto') { pos = sopra(F(9 - e * 2.6, 2.6 + e * 1.4, -7.6 + e * 2.4), 3); mira = F(-0.5, -1.9, 1.6)
   } else if (quadro === 'arrivo') { // dietro le spalle, com'è mentre scii: da qui al comando non si stacca più
     ;({ pos, mira } = inseguitore(scena, S, dt, yaw, posto)); fov = scena.verticale ? 60 : 46; svelta = 14
   } else { pos = sopra(F(4.6, -1.1, 6.2), 1.6); mira = F(0, -2.6, -1.5) }
@@ -214,7 +223,10 @@ function scatto(S, L, fermo) {
 
 /** Il passo negli scarponi, con gli sci in spalla; `S.calza` li rimette a terra e ai piedi. */
 const DA = new THREE.Vector3(), QA = new THREE.Quaternion(), T = new THREE.Vector3(), G = new THREE.Quaternion(), I = new THREE.Quaternion(), IN_SPALLA = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.3, 0.06, 0))
-export function dallaCabina(scena, posaIdeale, S, k) { if (!inTavolaAPiedi(scena, S, posaIdeale(0), k)) cammina(scena.tu, posaIdeale, S, k) }
+export function dallaCabina(scena, posaIdeale, S, k) {
+  if (S.calza > 0) { const u = Math.max(0, 1 - S.calza / METTI), K = (S.rimette ??= { verso: -1, u: 1, entra: 1, colpi: [], riposo: null }); for (const [i, q] of [[0, 0.11], [1, 0.35]]) if (K.u > q && u <= q) K.colpi.push(i); K.u = u; inStacco(scena, K, null, 0); return } // si rimettono gli sci: src/stacco.js
+  if (!inTavolaAPiedi(scena, S, posaIdeale(0), k)) cammina(scena.tu, posaIdeale, S, k)
+}
 function cammina(tu, posaIdeale, S, k) {
   const c = smooth(0, 0.42, S.calza ?? 0), fase = S.q / 1.5 * 2 * Math.PI, va = (1 - c) * k, passo = [0, 1].map((i) => Math.sin(fase + i * Math.PI)), su = [0, 1].map((i) => Math.max(0, Math.cos(fase + i * Math.PI))), B = posaIdeale(0).braccia, m = (a, b) => a.map((q, j) => q + (b[j] - q) * (1 - c))
   tu.applica({ ...posaIdeale(0), scalzo: 1 - c, sede: { w: 1 - k, ...SEDE_CABINA }, piega: 98 - 74 * k + 10 * c, bustoAvanti: -3 + 13 * k + 14 * c, base: 1 - 0.35 * va, rotta: 0, spigolo: 0, giroSpalle: 5 * passo[0] * va, passi: passo.map((q) => 0.3 * q * va + 0.16 * (1 - k)), alzaS: 0.13 * su[0] * va, alzaD: 0.13 * su[1] * va,

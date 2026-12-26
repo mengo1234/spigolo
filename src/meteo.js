@@ -3,28 +3,30 @@
 import * as THREE from 'three'
 import { VELO } from './spruzzi.js'
 import { GLSL_ARIA } from './luce.js'
+import { Vento, VENTO } from './vento.js'
 
 const L = 22 // il cubo di fiocchi che ti segue, metri di lato
 
 export class Meteo {
-  constructor(scena, sole, spruzzi, mondo, n = 420) {
+  constructor(scena, sole, spruzzi, mondo, n = 420, quota = null) { // quota: la montagna aperta ha il vento vero, src/vento.js
+    this.vento = quota && new Vento(scena, sole, spruzzi, mondo, quota)
     this.sp = spruzzi; this.mondo = mondo; this.prima = null; this.vel = new THREE.Vector3(); this.folata = 2; this.durata = 0
     const g = new THREE.InstancedBufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3])
     const semi = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) semi[i] = Math.random()
     g.setAttribute('seme', new THREE.InstancedBufferAttribute(semi, 4)); g.instanceCount = n; this.g = g; this.n = n
-    this.u = { uTempo: { value: 0 }, uCorsa: { value: this.vel }, uSole: { value: sole } }
+    this.u = { uTempo: { value: 0 }, uCorsa: { value: this.vel }, uSole: { value: sole }, uSpinta: { value: new THREE.Vector3() }, uAria: { value: new THREE.Vector3() } }
     const m = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, uniforms: this.u,
       vertexShader: /* glsl */`
-      attribute vec4 seme; uniform float uTempo; uniform vec3 uCorsa, uSole; varying vec2 v; varying float a;
+      attribute vec4 seme; uniform float uTempo; uniform vec3 uCorsa, uSole, uSpinta, uAria; varying vec2 v; varying float a;
       void main(){
         float t=uTempo, f=seme.w*6.283;
         vec3 moto=vec3(.8+.5*sin(f), -.75-.6*seme.w, .35*cos(f*3.));
-        vec3 p=seme.xyz*${L}.+moto*t+vec3(sin(t*1.3+f*5.), 0., cos(t*1.1+f*7.))*.25;
+        vec3 p=seme.xyz*${L}.+moto*t+uSpinta+vec3(sin(t*1.3+f*5.), 0., cos(t*1.1+f*7.))*.25;
         p=mod(p-cameraPosition+${L / 2}., ${L}.)-${L / 2}.+cameraPosition;
         vec4 mv=viewMatrix*vec4(p,1.); float d=-mv.z, raggio=.006+.009*fract(seme.w*13.);
-        vec2 s=(mat3(viewMatrix)*(moto-uCorsa)).xy; float l=length(s); vec2 asse=l>.01?s/l:vec2(0.,1.);
+        vec2 s=(mat3(viewMatrix)*(moto+uAria-uCorsa)).xy; float l=length(s); vec2 asse=l>.01?s/l:vec2(0.,1.);
         float lungo=raggio+min(.5,max(0.,l-2.)*.012);
         vec2 o=asse*position.x*lungo+vec2(-asse.y,asse.x)*position.y*raggio;
         vec3 verso=normalize(p-cameraPosition);
@@ -47,6 +49,7 @@ export class Meteo {
     if (this.prima && dt > 0.001) { const v = this.vel; const k = 1 - Math.exp(-dt * 8); const dx = (p.x - this.prima.x) / dt, dy = (p.y - this.prima.y) / dt, dz = (p.z - this.prima.z) / dt
       if (Math.hypot(dx, dy, dz) > 60) v.set(0, 0, 0); else { v.x += (dx - v.x) * k; v.y += (dy - v.y) * k; v.z += (dz - v.z) * k } } // oltre i 60 m/s è un teletrasporto
     ;(this.prima ??= new THREE.Vector3()).copy(p)
+    if (this.vento) { const q = 9 * VENTO.qui, a = this.u.uAria.value.set(VENTO.x * q, 0.12 * q, VENTO.z * q); this.u.uSpinta.value.addScaledVector(a, dt); return this.vento.aggiorna(dt, camera, t) } // i fiocchi scappano con la folata
     // ───── le folate: un lembo di neve che corre sul terreno davanti a te
     if (!this.mondo) return
     if ((this.folata -= dt) < 0) { this.folata = 3.5 + 6 * Math.random(); this.durata = 0.9 + 1.2 * Math.random()

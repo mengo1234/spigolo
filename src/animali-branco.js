@@ -50,7 +50,7 @@ export class Branco {
       const a = Math.atan2(b.x - this.x, b.z - this.z), r = this.raggio + 5 * (b.i % 3); if (D > r + 6) { b.vuole = limita((D - r) * 0.35, 1.2, S.corre * 0.85); if ((b.presto ?? 0) <= 0) { b.presto = 0.3; this.punta(b, this.x + Math.sin(a) * r, this.z + Math.cos(a) * r) } } else if (D < r - 12) { b.vuole = 3; b.verso = a } else b.vuole = 0; if (!b.vuole) b.verso = h
     } else { // accosta: vengono avanti uniti, bassi, a scatti e soste, e si aprono a ventaglio nell'ultimo tratto
       const a = b.ang + giro(this.lupi[0].ang + (b.i - (this.quanti - 1) / 2) * (6.283 / this.quanti) - b.ang) * limita((this.da * 0.8 - D) / (this.da * 0.45), 0, 1), r = this.raggio + 1.5 * (b.i % 2); b.pausa -= dt; if (b.pausa < -2.2 - 0.5 * b.i % 1.4) b.pausa = 0.5 + 0.7 * Math.random()
-      if (b.presto <= 0) { b.presto = 0.25; this.punta(b, this.x + Math.sin(a) * r, this.z + Math.cos(a) * r) } b.vuole = b.pausa > 0 && D < 45 && D > r + 4 ? 0 : D > 45 ? 6.5 : D > r + 9 ? 3 : 1.5; agguato = D < r + 12 ? 1 : 0; basso = D < 40 ? 0.45 : 0
+      if (b.presto <= 0) { b.presto = 0.25; this.punta(b, this.x + Math.sin(a) * r, this.z + Math.cos(a) * r) } b.vuole = b.pausa > 0 && D < 45 && D > r + 4 ? 0 : D > 45 ? 6.5 : D > r + (this.t > 18 ? 2 : 6) ? 3 : 1.5; agguato = D < r + 9 ? 1 : 0; /* chi è rimasto indietro trotta */ basso = D < 40 ? 0.45 : 0
     }
     C.accucciato += (basso - C.accucciato) * Math.min(1, dt * 3); C.bocca += (bocca - C.bocca) * Math.min(1, dt * 8)
     C.ringhio += (ringhio - C.ringhio) * Math.min(1, dt * 6); C.agguato += (agguato * limita(2.6 - b.v, 0, 1) - C.agguato) * Math.min(1, dt * 3) // se deve correre si rialza

@@ -2,11 +2,12 @@
 // Un gruppo = una festa o una terrazza. Ogni persona ha una riga nella texture delle ossa; i livelli di dettaglio si danno il cambio sfumando.
 import * as THREE from 'three'
 import * as K from './persone-corpo.js'
-import { Posa, spegni } from './persone-ossa.js'
+import { Posa, manda, spegni } from './persone-ossa.js'
 import { vesti, tinteggia, dado } from './persone-guardaroba.js'
-import { Corpo, AZIONI, B, liscio } from './movimenti.js'
+import { Corpo, AZIONI, B, liscio, vaga } from './movimenti.js'
 import { Cose, Schizzi, Fumo } from './persone-cose.js'
 import { battito } from './schlager.js'
+import { NATURA } from './natura.js'
 import { vivo } from './vivo.js'
 
 /**
@@ -57,7 +58,7 @@ class Persona {
   constructor(gruppo, d, seme) {
     this.gruppo = gruppo; this.d = d; this.seme = seme; this.spec = vesti(d.tipo, seme, d); this.riga = -1; this.liv = 3; this.prima = 3; this.mix = 1; this.maglie = [null, null]; this.resto = Math.random() * .1; this.dist = 1e9; this.davanti = true
     this.corpo = new Corpo(new Posa(this.spec.forma, this.spec.scala * (d.scala ?? 1)), seme, d.energia ?? .35 + .6 * ((seme * 7919 % 97) / 97)); const c = this.corpo; c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.suolo = (x, z) => gruppo.suolo(x, z, this)
-    this.m = { b: 0, coro: false, hey: false, fa: d.fa2, bicchiere: -1, ...d.m }; this.rif = { id: contaId++, x: 0, y: 0, z: 0, r: .32, alto: 1.7, bambino: this.spec.bambino, stato: 'festa', rifugio: gruppo.nome }
+    this.corpo.posa.brina = !this.spec.nudo && ['sciatore', 'sciatrice', 'maestro', 'montanaro'].includes(d.tipo) && seme % 3 === 0 ? .30 + .35 * ((seme * 13 % 11) / 11) : 0; this.m = { b: 0, coro: false, hey: false, fa: d.fa2, bicchiere: -1, ...d.m }; this.m.libere ??= !d.recita && this.m.bicchiere < 0 && !(d.cose ?? []).some(([l]) => l !== 'T'); this.rif = { id: contaId++, x: 0, y: 0, z: 0, r: .32, alto: 1.7, bambino: this.spec.bambino, stato: 'festa', rifugio: gruppo.nome }
     this.t = (seme * 37 % 100); this.saluta = 0; this.riposoSaluto = 0; this.allarme = null; this.pieno = .55 + .45 * ((seme * 31 % 17) / 17); this.cose = []; this.s = d.s ?? 0; this.fermo = 0; this.vista = false; this.rientra = 0; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z; c.giro = QUI.g; c.y = c.suolo(c.x, c.z) }
   }
   /** Rimette la persona al suo posto, come se niente fosse. */
@@ -115,7 +116,7 @@ export class Persone {
 
   // ───────── A ogni quadro
   passo(dt, camera, eroe) {
-    this.t += dt; this.cose.guarda(camera.position, this.Q.casco); const b = battito(), Q = this.Q, coro = eCoro(b), hey = eHey(b), e = camera.matrixWorld.elements, cp = camera.position; this.tocca = false
+    this.t += dt; const raf = NATURA.vento * (1.5 + 1.1 * Math.sin(this.t * .31) + .8 * Math.sin(this.t * .83 + 2)); K.aria(this.t, raf * .8, 0, -raf * .6); this.cose.guarda(camera.position, this.Q.casco); const b = battito(), Q = this.Q, coro = eCoro(b), hey = eHey(b), e = camera.matrixWorld.elements, cp = camera.position; this.tocca = false
     for (const g of this.gruppi) {
       g.G.updateWorldMatrix(true, false); const w = g.G.matrixWorld.elements, d = Math.hypot(w[12] - cp.x, w[14] - cp.z), de = Math.hypot(w[12] - eroe.x, w[14] - eroe.z); g.visto = Math.min(d, de)
       if (g.visto < Q.d3 * .8 && !g.pronto && !g.monta) { g.via = false; g.attiva() } else if (g.visto > Q.d3 && g.pronto) g.spegni(); else if (g.visto > Q.d3 && g.monta) g.via = true
@@ -147,7 +148,7 @@ export class Persone {
     if ((this.giro = (this.giro ?? 0) + 1) % 90 === 0) for (const l of [0, 1]) { let n = 0; for (const p of this.ordine) if (p.maglie[l]) n++; const max = (l ? this.Q.medi * 1.6 : this.Q.vicini * 1.8) | 0; for (let i = this.ordine.length - 1; i >= 0 && n > max; i--) { const p = this.ordine[i]; if (p.maglie[l] && p.liv !== l && !(p.mix < 1)) { p.gruppo.G.remove(p.maglie[l]); p.maglie[l].geometry.dispose(); p.maglie[l] = null; n-- } } }
   }
   muovi(p, dt, b, coro, hey) {
-    const { corpo: c, m, gruppo: g, rif } = p, D = K.datiOssa, o = p.riga * K.RIGA + LIV; D[o] = p.liv; D[o + 1] = p.prima; D[o + 2] = p.mix; D[o + 3] = 1
+    const { corpo: c, m, gruppo: g, rif } = p, D = K.datiOssa, o = p.riga * K.RIGA + LIV; D[o] = p.liv; D[o + 1] = p.prima; D[o + 2] = p.mix; D[o + 3] = 1; manda(p.riga)
     for (const l of [0, 1]) if (p.maglie[l]) p.maglie[l].visible = p.davanti && (p.liv === l || p.mix < 1 && p.prima === l)
     p.resto += dt; p.t += dt; if (p.liv === 4 && p.mix >= 1) { if (p.vista) { p.vista = false; for (const q of p.cose) this.cose.nascondi(q.h) } this.torna(p, p.resto); p.resto = 0; return }
     const ogni = p.davanti ? this.Q.ogni[Math.min(3, p.liv)] : .16; if (p.resto < ogni) return; const h = Math.min(.12, p.resto); p.resto = 0
@@ -175,10 +176,11 @@ export class Persone {
   nelMondo(g, q) { return V.set(q.x, q.y, q.z).applyMatrix4(g.G.matrixWorld) }
   /** Segue la sua strada a passo d'uomo, si ferma alle soste, riparte. */
   cammina(p, dt) {
-    const { corpo: c, d, gruppo: g } = p, v = d.v ?? .95; if (p.fermo > 0) { p.fermo -= dt; c.vx *= .8; c.vz *= .8; return }
-    let k = 1; if (!d.senzaFila) { const e = g.eroe, dx = e.x - c.x, dz = e.z - c.z, dd = Math.hypot(dx, dz); if (dd < 1.5 && dx * Math.sin(c.giro) + dz * Math.cos(c.giro) > 0) k = 0 }
-    const s0 = p.s; p.s += v * dt * k; d.via.a(p.s, QUI); c.vx = k ? (QUI.x - c.x) / dt : 0; c.vz = k ? (QUI.z - c.z) / dt : 0; const vv = Math.hypot(c.vx, c.vz); if (vv > v * 1.6) { c.vx *= v * 1.6 / vv; c.vz *= v * 1.6 / vv } c.x += c.vx * dt; c.z += c.vz * dt; c.y = c.suolo(c.x, c.z); if (k) c.giro += gira(QUI.g - c.giro) * Math.min(1, dt * 6)
-    if (d.soste) { const L = d.via.lunga, a = ((s0 % L) + L) % L, z = a + v * dt * k; for (const [s, quanto] of d.soste) if (a < s && z >= s) p.fermo = quanto * (.7 + .6 * Math.random()) }
+    const { corpo: c, d, gruppo: g } = p, v0 = d.v ?? .95; let k = p.fermo > 0 ? 0 : 1; if (p.fermo > 0) p.fermo -= dt; if (k && !d.senzaFila) { const e = g.eroe, dx = e.x - c.x, dz = e.z - c.z, dd = Math.hypot(dx, dz); if (dd < 1.5 && dx * Math.sin(c.giro) + dz * Math.cos(c.giro) > 0) k = 0 }
+    // parte e si ferma con calma, e l'andatura cambia un po' da un passo all'altro
+    p.lancio = (p.lancio ?? k) + (k - (p.lancio ?? k)) * Math.min(1, dt * (k ? 2.4 : 3.6)); if (!k && p.lancio < .06) { p.lancio = 0; c.vx = c.vz = 0; return } k = 1; const v = v0 * p.lancio * (1 + (d.senzaFila ? 0 : .10 * vaga(p.t * .7, p.seme)))
+    const s0 = p.s; p.s += v * dt; d.via.a(p.s, QUI); c.vx = k ? (QUI.x - c.x) / dt : 0; c.vz = k ? (QUI.z - c.z) / dt : 0; const vv = Math.hypot(c.vx, c.vz); if (vv > v * 1.6) { c.vx *= v * 1.6 / vv; c.vz *= v * 1.6 / vv } c.x += c.vx * dt; c.z += c.vz * dt; c.y = c.suolo(c.x, c.z); if (k) c.giro += gira(QUI.g - c.giro) * Math.min(1, dt * 6)
+    if (d.soste) { const L = d.via.lunga, a = ((s0 % L) + L) % L, z = a + v * dt; for (const [s, quanto] of d.soste) if (a < s && z >= s) p.fermo = quanto * (.7 + .6 * Math.random()) }
   }
 
   // ───────── Paura, fuga, cadute

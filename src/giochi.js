@@ -122,9 +122,10 @@ export class Giochi {
     if (q && !d.caduta) {
       const m = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, a = Math.PI * 0.9 * m(0, 0.4, q) * (1 - m(1.35, 1.9, q)), c = Math.cos(a), s = Math.sin(a), k = a / Math.PI, y = d.y ?? 0
       for (const v of [pos, mira]) { const x = v.x - d.x, z = v.z - d.z; v.x = d.x + x * c - z * s; v.z = d.z + x * s + z * c }
-      pos.y += (Math.max(y + 1.3, this.altezza(pos.x, pos.z) + 1.3) - pos.y) * k
+      { const px = pos.x - d.x, pz = pos.z - d.z, l = Math.hypot(px, pz) || 1; pos.x += (px * 0.12 - pz / l * 1.5) * k; pos.z += (pz * 0.12 + px / l * 1.5) * k } // di fianco: tu a sinistra, la valanga dietro
+      pos.y += (Math.max(y + 0.7, this.altezza(pos.x, pos.z) + 0.65) - pos.y) * k
       // guarda il fronte che arriva, non i tuoi piedi
-      const F = T.V.posto((T.V.vivo.f ?? 0) + 12), yF = this.altezza(F.x, F.z) + 5, L = Math.hypot(F.x - pos.x, F.z - pos.z) || 1; mira.x += (pos.x + (F.x - pos.x) / L * 9 - mira.x) * k; mira.z += (pos.z + (F.z - pos.z) / L * 9 - mira.z) * k; mira.y += (pos.y + (yF - pos.y) / L * 5.6 - mira.y) * k
+      const F = T.V.posto((T.V.vivo.f ?? 0) + 12), yF = this.altezza(F.x, F.z) + 5, L = Math.hypot(F.x - pos.x, F.z - pos.z) || 1; mira.x += (pos.x + (F.x - pos.x) / L * 9 - mira.x) * k; mira.z += (pos.z + (F.z - pos.z) / L * 9 - mira.z) * k; mira.y += (pos.y + Math.min(0.1, (yF - pos.y) / L * 0.4) * 9 - mira.y) * k
     }
     if (f > 0.02) { const t = performance.now() / 1000; mira.x += Math.sin(t * 47) * 0.3 * f; mira.y += Math.sin(t * 61 + 1) * 0.34 * f; pos.y += Math.sin(t * 39 + 2) * 0.12 * f }
   }
