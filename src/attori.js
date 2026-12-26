@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Sciatore, posaIdeale, BRACCIA } from './sciatore.js'
 import { posaCaduta, corica } from './caduta.js'
 import { daiVolto, MOSSE } from './volti.js'
+import { compilaPrima } from './ombre.js'
 import { verso } from './comparse.js'
 import { CorpoAttore } from './corpo-attore.js'
 
@@ -145,7 +146,7 @@ const V1 = new THREE.Vector3(), UOVO = { sopraS: [-0.16, -0.62, 0.76], sottoS: [
 export class Compagnia {
   constructor(mondo) { this.mondo = mondo; this.attori = new Map(); this.quadro = 0; this.fine = 0; this.piantati = [] }
   /** Un attore per persona: si tiene, perché la gente torna. */
-  di(chi) { let a = this.attori.get(chi.id); if (!a) { this.attori.set(chi.id, (a = new Attore(chi, this.mondo))); if (this.fine) a.s.dettaglio(this.fine); a.fatto.then(() => { this.mondo.scena.add(a.s.gruppo); this.caldo?.(a.s.gruppo) }) } return a }
+  di(chi) { let a = this.attori.get(chi.id); if (!a) { this.attori.set(chi.id, (a = new Attore(chi, this.mondo))); if (this.fine) a.s.dettaglio(this.fine); a.fatto = a.fatto.then(async () => { const prova = a.pronto; a.pronto = false; a.s.gruppo.visible = false; this.mondo.scena.add(a.s.gruppo); await compilaPrima(a.s.gruppo).catch(() => {}); a.pronto = prova }) /* si mostra solo coi programmi pronti: prima la scheda grafica fermava tutto anche per secondi */ } return a }
   passo(dt, comparse, camera, tu, quante = 3) {
     this.quadro++; const L = comparse.filter((c) => c.visibile).map((c) => { c.lontano = Math.hypot(c.x - camera.position.x, c.z - camera.position.z); return c }).sort((a, b) => a.lontano - b.lontano), usati = new Set()
     let bastoni = 0
