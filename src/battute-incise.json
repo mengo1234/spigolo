@@ -3024,6 +3024,648 @@
     33.975,
     0.975
    ]
+  ],
+  "Sei tu la nuova vittima di Toni? Complimenti.": [
+   [
+    "greta-0",
+    0.0,
+    3.035
+   ]
+  ],
+  "Greta. Il mio baracchino è una slitta con una pentola.": [
+   [
+    "greta-0",
+    3.135,
+    3.545
+   ]
+  ],
+  "Toni ha la schiena bloccata. Gli serve il brodo. Tutto.": [
+   [
+    "greta-0",
+    6.78,
+    3.975
+   ]
+  ],
+  "Il thermos non ha il tappo. L’ha perso lui, nell’89.": [
+   [
+    "greta-0",
+    10.855,
+    3.725
+   ]
+  ],
+  "Il brodo aspetta. Le schiene meno.": [
+   [
+    "greta-0",
+    14.68,
+    2.365
+   ]
+  ],
+  "Curve larghe e tonde! Il brodo non ama gli strappi.": [
+   [
+    "greta-0",
+    17.145,
+    3.625
+   ]
+  ],
+  "Qui è più ripido. Entra piano, esci piano.": [
+   [
+    "greta-0",
+    20.87,
+    2.745
+   ]
+  ],
+  "Se le tenesse lui così, non vivrei di brodo.": [
+   [
+    "greta-0",
+    23.715,
+    2.695
+   ]
+  ],
+  "…Vero.": [
+   [
+    "greta-0",
+    26.51,
+    0.595
+   ]
+  ],
+  "Volpe giura che nel bosco non vive nessuno.": [
+   [
+    "greta-0",
+    27.205,
+    2.725
+   ]
+  ],
+  "Il nessuno ha quattro zampe e mi ruba le croste di pane.": [
+   [
+    "greta-1",
+    0.0,
+    3.185
+   ]
+  ],
+  "Con una foto, il cancello non lo può mettere. È la legge.": [
+   [
+    "greta-1",
+    3.285,
+    3.635
+   ]
+  ],
+  "Avvicinati piano. Fermati. Respira dopo.": [
+   [
+    "greta-1",
+    7.02,
+    3.305
+   ]
+  ],
+  "Lui torna. Il pane lo metto io.": [
+   [
+    "greta-1",
+    10.425,
+    2.215
+   ]
+  ],
+  "È al bordo del bosco, più giù. Arriva lento.": [
+   [
+    "greta-1",
+    12.74,
+    2.855
+   ]
+  ],
+  "Guarda che muso. Sembra Toni quando paga.": [
+   [
+    "greta-1",
+    15.695,
+    2.845
+   ]
+  ],
+  "Hai frenato bene. Pulito, come…": [
+   [
+    "greta-1",
+    18.64,
+    2.195
+   ]
+  ],
+  "Io cucino. Chi te l’ha detto?": [
+   [
+    "greta-1",
+    20.935,
+    1.805
+   ]
+  ],
+  "Come nessuno. Ho la zuppa sul fuoco.": [
+   [
+    "greta-1",
+    22.84,
+    2.425
+   ]
+  ],
+  "Vai. E non dire a Toni che me ne intendo.": [
+   [
+    "greta-1",
+    25.365,
+    2.665
+   ]
+  ],
+  "Lascia stare il quaderno. Ti fa male.": [
+   [
+    "greta-2",
+    0.0,
+    2.425
+   ]
+  ],
+  "…La zuppa.": [
+   [
+    "greta-2",
+    2.525,
+    0.755
+   ]
+  ],
+  "Pettorale 7. L’ho tenuto trentasette anni. Ora è tuo.": [
+   [
+    "greta-2",
+    3.38,
+    3.855
+   ]
+  ],
+  "Nell’89 ero io. Avevo quasi vinto. Tu finiscila.": [
+   [
+    "greta-2",
+    7.335,
+    3.865
+   ]
+  ],
+  "Curva lunga a destra. Entra larga, esci stretta!": [
+   [
+    "greta-2",
+    11.3,
+    3.295
+   ]
+  ],
+  "La valle resta aperta. Zuppa per tutti!": [
+   [
+    "greta-2",
+    14.695,
+    2.805
+   ]
+  ],
+  "Nell’89 qualcuno si fermò per me. Aveva una giacca rossa.": [
+   [
+    "greta-2",
+    17.6,
+    4.235
+   ]
+  ],
+  "Ce ne hai messo. Vieni, la zuppa è pronta.": [
+   [
+    "greta-2",
+    21.935,
+    2.755
+   ]
+  ],
+  "La zuppa oggi costa trecento.": [
+   [
+    "greta-2",
+    24.79,
+    1.965
+   ]
+  ],
+  "Che romantico. Un trattore e una candela.": [
+   [
+    "volpe-0",
+    0.0,
+    2.635
+   ]
+  ],
+  "Da lunedì qui c’è un cancello. Soci, spumante, silenzio.": [
+   [
+    "volpe-0",
+    2.735,
+    3.305
+   ]
+  ],
+  "Di tutti. Che parola umida.": [
+   [
+    "volpe-0",
+    6.14,
+    1.545
+   ]
+  ],
+  "Tu? Ho sciolina più vecchia di te.": [
+   [
+    "volpe-0",
+    7.785,
+    1.865
+   ]
+  ],
+  "Portami la sfida per iscritto. Alla mia festa. Se entri.": [
+   [
+    "volpe-0",
+    9.75,
+    4.035
+   ]
+  ],
+  "Sei entrato. E sai di birra. Rudi, leggi.": [
+   [
+    "volpe-0",
+    13.885,
+    3.185
+   ]
+  ],
+  "Una gara. La Discesa intera. Se vinco io, cancello.": [
+   [
+    "volpe-0",
+    17.17,
+    3.405
+   ]
+  ],
+  "Se vinci tu… no, scusa. Mi viene da ridere.": [
+   [
+    "volpe-0",
+    20.675,
+    3.205
+   ]
+  ],
+  "Facciamo prima. Trecento monete, e tu hai mal di pancia.": [
+   [
+    "volpe-0",
+    23.98,
+    3.705
+   ]
+  ],
+  "Che spreco di dignità. La mia, a stare qui.": [
+   [
+    "volpe-0",
+    27.785,
+    2.555
+   ]
+  ],
+  "Mi hai visto a terra. E hai tirato dritto.": [
+   [
+    "volpe-1",
+    0.0,
+    2.855
+   ]
+  ],
+  "E sugli sci avevo… formaggio. Fatti qualche domanda.": [
+   [
+    "volpe-1",
+    2.955,
+    3.925
+   ]
+  ],
+  "Io avrei fatto uguale. Non è un complimento.": [
+   [
+    "volpe-1",
+    6.98,
+    2.825
+   ]
+  ],
+  "Pulito. Mi secca dirlo. Pulito.": [
+   [
+    "volpe-1",
+    9.905,
+    2.115
+   ]
+  ],
+  "Ti sei fermato. Stavi vincendo. Perché?": [
+   [
+    "volpe-1",
+    12.12,
+    2.835
+   ]
+  ],
+  "Bugiardo. Grazie.": [
+   [
+    "volpe-1",
+    15.055,
+    1.405
+   ]
+  ],
+  "Me l’avevano detto. Non ci credevo.": [
+   [
+    "volpe-1",
+    16.56,
+    2.345
+   ]
+  ],
+  "Fonduta? …Va bene. Siamo pari.": [
+   [
+    "volpe-1",
+    19.005,
+    2.115
+   ]
+  ],
+  "Niente cancello. E il primo socio del club è il ragioniere.": [
+   [
+    "volpe-1",
+    21.22,
+    3.595
+   ]
+  ],
+  "Ho vinto. Cancello lunedì. Rudi, il nastro.": [
+   [
+    "volpe-1",
+    24.915,
+    3.015
+   ]
+  ],
+  "Ma chi è questo?": [
+   [
+    "volpe-2",
+    0.0,
+    0.815
+   ]
+  ],
+  "Trecento. Contale pure, io non sudo mai.": [
+   [
+    "volpe-2",
+    0.915,
+    2.595
+   ]
+  ],
+  "Controllo in pista": [
+   [
+    "pattuglia",
+    0.0,
+    2.305
+   ],
+   [
+    "pattuglia",
+    2.405,
+    1.455
+   ],
+   [
+    "pattuglia",
+    3.96,
+    1.755
+   ],
+   [
+    "pattuglia",
+    5.815,
+    1.385
+   ]
+  ],
+  "Servono rinforzi": [
+   [
+    "pattuglia",
+    7.3,
+    1.415
+   ],
+   [
+    "pattuglia",
+    8.815,
+    1.935
+   ],
+   [
+    "pattuglia",
+    10.85,
+    1.605
+   ],
+   [
+    "pattuglia",
+    12.555,
+    1.175
+   ]
+  ],
+  "Lei viene con noi": [
+   [
+    "pattuglia",
+    13.83,
+    1.085
+   ],
+   [
+    "pattuglia",
+    15.015,
+    1.235
+   ],
+   [
+    "pattuglia",
+    16.35,
+    1.765
+   ],
+   [
+    "pattuglia",
+    18.215,
+    1.365
+   ]
+  ],
+  "Pattuglia a valle": [
+   [
+    "pattuglia",
+    19.68,
+    1.285
+   ],
+   [
+    "pattuglia",
+    21.065,
+    1.785
+   ],
+   [
+    "pattuglia",
+    22.95,
+    1.275
+   ],
+   [
+    "pattuglia",
+    24.325,
+    1.595
+   ]
+  ],
+  "Prost! Offre la casa": [
+   [
+    "passanti",
+    0.0,
+    1.605
+   ],
+   [
+    "passanti",
+    1.705,
+    1.115
+   ],
+   [
+    "passanti",
+    2.92,
+    0.785
+   ],
+   [
+    "passanti",
+    3.805,
+    1.105
+   ]
+  ],
+  "Ehi! Ma guarda dove vai!": [
+   [
+    "passanti",
+    5.01,
+    1.645
+   ]
+  ],
+  "Sei matto?! Vai piano!": [
+   [
+    "passanti",
+    6.755,
+    1.835
+   ]
+  ],
+  "Ero davanti io: la precedenza è mia!": [
+   [
+    "passanti",
+    8.69,
+    2.205
+   ]
+  ],
+  "Ma dai, il mio ginocchio!": [
+   [
+    "passanti",
+    10.995,
+    1.375
+   ]
+  ],
+  "La pista è larga, eh!": [
+   [
+    "passanti",
+    12.47,
+    1.135
+   ]
+  ],
+  "Al rifugio offri tu, capito?": [
+   [
+    "passanti",
+    13.705,
+    1.595
+   ]
+  ],
+  "Maresciallo Cardamone. Lei non mi ha visto.": [
+   [
+    "cardamone-0",
+    0.0,
+    2.755
+   ]
+  ],
+  "È mimetica. In caserma funziona.": [
+   [
+    "cardamone-0",
+    2.855,
+    2.215
+   ]
+  ],
+  "Ecco. Lei ha un futuro.": [
+   [
+    "cardamone-0",
+    5.17,
+    1.505
+   ]
+  ],
+  "Rudi, il meccanico di Volpe, esce ogni giorno a quest’ora.": [
+   [
+    "cardamone-0",
+    6.775,
+    3.505
+   ]
+  ],
+  "Lo segua. Se si volta, lei è un albero.": [
+   [
+    "cardamone-0",
+    10.38,
+    2.845
+   ]
+  ],
+  "Resto qui. Mimetizzato.": [
+   [
+    "cardamone-0",
+    13.325,
+    1.695
+   ]
+  ],
+  "Quando rallenta, freni anche lei. Di traverso!": [
+   [
+    "cardamone-0",
+    15.12,
+    2.855
+   ]
+  ],
+  "Ottimo albero. Continui.": [
+   [
+    "cardamone-0",
+    18.075,
+    1.795
+   ]
+  ],
+  "Allora? Con chi si è visto?": [
+   [
+    "cardamone-0",
+    19.97,
+    1.555
+   ]
+  ],
+  "Un berretto viola… e una telecamera. Interessante.": [
+   [
+    "cardamone-0",
+    21.625,
+    3.975
+   ]
+  ],
+  "In paese ce n’è uno solo. O due. Uno è in lavatrice.": [
+   [
+    "cardamone-1",
+    0.0,
+    3.785
+   ]
+  ],
+  "Non lo dica a nessuno. Io lo dico solo al bar.": [
+   [
+    "cardamone-1",
+    3.885,
+    3.115
+   ]
+  ],
+  "Venga subito. È Toni. È caduto provando la Discesa.": [
+   [
+    "cardamone-1",
+    7.1,
+    3.965
+   ]
+  ],
+  "Il soccorso è fermo al Passo Giovo, c’è un pullman di traverso.": [
+   [
+    "cardamone-1",
+    11.165,
+    3.995
+   ]
+  ],
+  "La slitta c’è. Le gambe buone le ha lei.": [
+   [
+    "cardamone-1",
+    15.26,
+    2.455
+   ]
+  ],
+  "Gli tengo compagnia. Ma lui racconta.": [
+   [
+    "cardamone-1",
+    17.815,
+    2.655
+   ]
+  ],
+  "Buongiorno. Io invece passavo. Il quaderno, prego.": [
+   [
+    "cardamone-1",
+    20.57,
+    3.725
+   ]
+  ],
+  "Non ho visto niente. Mi viene sempre meglio.": [
+   [
+    "cardamone-1",
+    24.395,
+    3.105
+   ]
+  ],
+  "Venga, regista. In caserma c’è una luce bellissima.": [
+   [
+    "cardamone-1",
+    27.6,
+    3.535
+   ]
   ]
  },
  "coppie": {

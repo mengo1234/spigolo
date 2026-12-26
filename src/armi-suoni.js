@@ -1,4 +1,5 @@
 // I suoni dell'azione, tutti sintetizzati: lo schiocco, il tuono in petto e la valle che risponde; botti, urla, sirena, motori.
+import { vivo } from './vivo.js'
 const VOCI = {
   caccia: { schiocco: 0.95, petto: 0.9, f: 68, coda: 0.55, eco: 1 }, doppietta: { schiocco: 0.8, petto: 1.15, f: 52, coda: 0.75, eco: 0.95 },
   biathlon: { schiocco: 0.62, petto: 0.28, f: 120, coda: 0.16, eco: 0.45 }, pistola: { schiocco: 0.8, petto: 0.5, f: 92, coda: 0.24, eco: 0.6 }, botto: { schiocco: 0.75, petto: 1.7, f: 36, coda: 1.5, eco: 1.2 },
@@ -46,7 +47,7 @@ export class SuoniAzione {
   botto(d = 0) { this.sparo('botto', d); this.soffio(3000, 200, 1.4, 0.35 / (1 + d / 30), { quando: 0.12 + d / 340, attacco: 0.15 }) } // e la neve che ricade
   scoppietta(d = 0) { for (let i = 0; i < 7; i++) this.soffio(6000, 1200, 0.06, 0.2 / (1 + d / 40), { quando: Math.random() * 0.5, tipo: 'bandpass' }) }
   fischietto() { for (const q of [0, 0.22]) this.tono(2650, 2750, 0.17, 0.12, { tipo: 'square', quando: q, vibra: 0.03 }) }
-  manette() { for (const q of [0, 0.06, 0.12, 0.5, 0.56]) this.soffio(3800, 3000, 0.03, 0.3, { tipo: 'bandpass', q: 7, quando: q }) }
+  manette() { vivo.manda('manette'); for (const q of [0, 0.06, 0.12, 0.5, 0.56]) this.soffio(3800, 3000, 0.03, 0.3, { tipo: 'bandpass', q: 7, quando: q }) }
   radio() { this.soffio(1800, 1500, 0.35, 0.05, { tipo: 'bandpass', q: 3 }); this.tono(1250, 1250, 0.07, 0.04, { quando: 0.36 }) }
   /** Motori e sirena che restano: volumi 0–1. */
   fondo(sirena, moto, eli) {

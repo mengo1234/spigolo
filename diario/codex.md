@@ -41,3 +41,9 @@ A mani-bar: `src/voci-banco.js` usa il posto già scelto da Bancone, letto trami
 Le frasi d'ingresso e uscita hanno quattro varianti per persona. Il pacchetto del rifugio si prepara entro 24 metri. Il menu e i piatti usano le chiavi originali di locanda e dispensa. Riflessioni brevi della stanza, senza ritardo sul segnale diretto. Verificare che in partita i tempi di presa del piatto e del bicchiere lascino finire le battute e che l'uscita dal menu non spezzi il saluto. Alcune frasi del personale più lento suonano ancora lette.
 
 Il primo gruppo del banco comprende 130 battute in cinque pacchetti per formato, 26 per persona. Con il maestro, gli scambi ambientali e Toni sono 489 tagli in totale. In pista e terrazza `src/voci-vicine.js` assegna domanda e risposta secondo i timbri di entrambe le comparse. `prove/voci.mjs` controlla il banco precedente, l'ordine del nuovo banco, i dialoghi dei gruppi e gli ospiti spaventati.
+
+## Radio, missioni, brindisi
+
+A persone: intatti carabinieri e gente in pista. La radio di `src/voci-eventi.js` risponde ai fatti ricercato, arresto e brindisi del mondo vivo. Il nuovo evento manette parte in `src/armi-suoni.js` insieme allo scatto già sincronizzato con il fumetto. `src/main.js` si limita a collegare gli ascoltatori all'unica voce. Sono ancora da doppiare i singoli fumetti durante l'inseguimento.
+
+Greta, Egon e il maresciallo Cardamone hanno un timbro costante per le missioni. In `prove/ascolto.html` ci sono anche la radio e gli incontri. Le proteste di chi viene urtato usano la richiesta vocale già presente in avventura. Da verificare con un inseguimento vero, soprattutto quando un avviso urgente interrompe la pattuglia. Prova fiato su 5865f7f completata con 92 controlli superati, a schermo mobile simulato.

@@ -41,6 +41,16 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | banco-2.ogg, banco-2.m4a | Supertone, Supertonic 3 F4 | Open RAIL-M | Barista 2, saluti, ordinazioni e servizio |
 | banco-3.ogg, banco-3.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Oste 2, saluti, ordinazioni e servizio |
 | banco-4.ogg, banco-4.m4a | Supertone, Supertonic 3 F2 | Open RAIL-M | Barista 3, saluti, ordinazioni e servizio |
+| greta-0.ogg, greta-0.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Greta, battute 1–10 |
+| greta-1.ogg, greta-1.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Greta, battute 11–20 |
+| greta-2.ogg, greta-2.m4a | Supertone, Supertonic 3 F5 | Open RAIL-M | Greta, battute 21–29 |
+| volpe-0.ogg, volpe-0.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Volpe, battute 1–10 |
+| volpe-1.ogg, volpe-1.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Volpe, battute 11–20 |
+| volpe-2.ogg, volpe-2.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Volpe, battute 21–22 |
+| pattuglia.ogg, pattuglia.m4a | Supertone, Supertonic 3 M5 e F4 | Open RAIL-M | Pattuglia e radio |
+| passanti.ogg, passanti.m4a | Supertone, Supertonic 3 M1–M5, F2–F5 | Open RAIL-M | Proteste e brindisi |
+| cardamone-0.ogg, cardamone-0.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Maresciallo Cardamone, battute 1–10 |
+| cardamone-1.ogg, cardamone-1.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Maresciallo Cardamone, battute 11–19 |
 
 ## Provini privati, esclusi dal sito
 

@@ -8,7 +8,22 @@ import indice from '../src/battute-incise.json' with { type: 'json' }
 import { DIFETTI } from '../src/maestro.js'
 
 const ok = s => console.log('ok',s)
+const copione = JSON.parse(readFileSync(new URL('./testi-voce.json',import.meta.url)))
+const crediti = readFileSync(new URL('../CREDITI_AUDIO.md',import.meta.url),'utf8')
+assert.equal(new Set(copione.map(r=>r.id)).size,copione.length)
 const scene = indice.scene
+const tagli = [...Object.values(indice.frasi).flat(),...Object.values(scene).flat(2)]
+assert.equal(tagli.length,copione.length)
+for (const k of Object.keys(indice.frasi)) {
+  const parti = copione.filter(r=>r.chiave===k)
+  assert.deepEqual(parti.map(r=>r.pacco),indice.frasi[k].map(t=>t[0]),k)
+}
+for (const [zona,l] of Object.entries(scene)) {
+  const attori = copione.filter(r=>r.pacco===zona)
+  assert.equal(attori.length,2*l.length)
+  for(const [i,c] of indice.coppie[zona].entries()) assert.equal(c,attori[i*2].voce[0]+attori[i*2+1].voce[0])
+}
+ok(copione.length+' tagli, chiavi e ruoli allineati al copione')
 const pacchi = new Set()
 for (const [k,v] of Object.entries(indice.frasi)) {
   if (/^(maestro|ritmo)-/.test(v[0][0])) assert.ok(v.length >= 4,k)
@@ -28,6 +43,7 @@ for (const z of ['pista','terrazza']) {
   pacchi.add(z)
 }
 for (const nome of pacchi) for (const ext of ['ogg','m4a']) {
+  assert.ok(crediti.includes(nome+'.'+ext),nome)
   const b = readFileSync(new URL('../public/voci/' + nome + '.' + ext, import.meta.url))
   assert.equal(ext === 'ogg' ? b.toString('ascii',0,4) : b.toString('ascii',4,8), ext === 'ogg' ? 'OggS' : 'ftyp')
 }
@@ -211,3 +227,26 @@ assert.equal(coppia(S).timbri,'MM')
 gruppo.spaventati=true
 assert.equal(coppia(S).zona,'pista')
 ok('I timbri corrispondono alle persone presenti e la festa si ferma se scappano')
+
+const { Vivo } = await import('../src/vivo.js')
+const { ascoltaEventi } = await import('../src/voci-eventi.js')
+const { SuoniAzione } = await import('../src/armi-suoni.js')
+const mondo = new Vivo(), ordini=[]
+const ricevi = {di:(testo,o)=>ordini.push([testo,o.ambiente])}
+const esci = ascoltaEventi(ricevi,mondo)
+for(const stelle of [1,2,3,4,5,4,3]) mondo.manda('ricercato',{stelle})
+mondo.manda('manette')
+mondo.manda('arresto',{multa:10})
+mondo.manda('ricercato',{stelle:0})
+mondo.manda('brindisi')
+esci()
+mondo.manda('ricercato',{stelle:1})
+assert.deepEqual(ordini,[
+  ['Controllo in pista','radio'],['Servono rinforzi','radio'],
+  ['Lei viene con noi','valle'],['Pattuglia a valle','radio'],['Prost! Offre la casa','valle'],
+])
+const fineEventi=ascoltaEventi(ricevi)
+new SuoniAzione({}).manette()
+fineEventi()
+assert.equal(ordini.length,6)
+ok('Una sola radio al cambio di livello, manette sincronizzate e brindisi')

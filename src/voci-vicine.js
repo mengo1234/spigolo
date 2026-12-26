@@ -105,12 +105,12 @@ export class VociVicine {
     const precedenti = this.ultime.get(zona) ?? []
     const ruoli = this.coppie[zona]
     const abbinati = ruoli && timbri.length === 2
-    const inversi = timbri[1] + timbri[0]
+    const inversi = timbri.split('').reverse().join('')
     const possibili = lista.filter((x,i) => !precedenti.includes(x) && (!abbinati || ruoli[i] === timbri || ruoli[i] === inversi))
     if (!possibili.length) return
     const scena = possibili[Math.floor(Math.random() * possibili.length)]
     const scambia = abbinati && ruoli[lista.indexOf(scena)] !== timbri
-    this.ultime.set(zona, [scena,...precedenti].slice(0, Math.min(4, lista.length-1)))
+    this.ultime.set(zona, [scena,...precedenti].slice(0, Math.min(3, lista.length-1)))
     this.dici(scambia ? b : a, scena[0], S.d, camera)
     this.risposta = { b: scambia ? a : b, taglio: scena[1] }
   }

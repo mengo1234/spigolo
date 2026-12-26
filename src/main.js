@@ -11,6 +11,7 @@ import { morbida, quanto } from './scorri.js'
 import { ProvaRitardo } from './prova-ritardo.js'
 import { Scena } from './scena.js'
 import { Voce } from './voce.js'
+import { ascoltaEventi } from './voci-eventi.js'
 import { Suono } from './suono.js'
 import { disegnaSpecchio } from './specchio.js'
 import { posaIdeale, BRACCIA } from './sciatore.js'
@@ -65,6 +66,7 @@ const salva = () => memoria.scrivi(io), pro = new Progressi(io, salva), aiuto = 
 if (!nuovo) io.pratico ??= true
 const GARE = PISTE.map((p) => ({ id: p.id, tipo: 'gara', nome: p.nome, gara: p, intro: `${p.nome}. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.`, guarda: ['Accucciati per andare forte', 'Salta sulle rampe'] }))
 const suono = new Suono(), voce = new Voce(suono, () => dentro()?.locanda); voce.accesa = io.voce; voce.voluta = io.timbro
+ascoltaEventi(voce)
 document.querySelector('.fonti')?.append(' Voci generate con Supertonic 3 di Supertone.')
 const LIBERO = { id: 'libero', tipo: 'libero', nome: 'Racines aperta', intro: 'Scia dove vuoi. Segui la freccia.', guarda: ['Segui la freccia'] }
 let racines = null
