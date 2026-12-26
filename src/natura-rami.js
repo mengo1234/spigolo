@@ -21,10 +21,10 @@ export function neveSulRamo(F, neve, caso, P, u0, u1, w, h, seme, tappe, lati, g
       else for (let j = 0; j < n; j++) F.idx.push(anello + j, anello + (j + 1) % n, fine)
       continue
     }
-    const pieno = Math.sqrt(1 - Math.abs(2 * t - 1) ** 2.6)
+    const pieno = Math.sqrt(1 - Math.abs(2 * t - 1) ** 4)
     const gobba = pieno * (.76 + .49 * caso(seme + i, 5))
-    const r = .5 * w * pieno * (.79 + .42 * caso(seme, i + 2))
-    const sbalzo = deriva + .25 * (caso(seme + i, 9) - .5)
+    const r = .5 * w * pieno * (.62 + .70 * caso(seme, i + 2)) // larghezze diverse: la neve segue i rametti, qui si allarga e là manca
+    const sbalzo = deriva + .60 * (caso(seme + i, 9) - .5)
     const qui = F.fr.length
     for (let j = 0; j < n; j++) {
       const angolo = j * Math.PI * 2 / n

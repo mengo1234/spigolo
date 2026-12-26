@@ -4,12 +4,15 @@ import * as THREE from 'three'
 import { VELO } from './spruzzi.js'
 import { GLSL_ARIA } from './luce.js'
 import { Vento, VENTO } from './vento.js'
+import { Fiocchi } from './nevicata.js'
 
+const NEVE_CHE_CADE = 24000 // al livello più alto
 const L = 22 // il cubo di fiocchi che ti segue, metri di lato
 
 export class Meteo {
   constructor(scena, sole, spruzzi, mondo, n = 420, quota = null) { // quota: la montagna aperta ha il vento vero, src/vento.js
     this.vento = quota && new Vento(scena, sole, spruzzi, mondo, quota)
+    this.fiocchi = quota && new Fiocchi(scena, NEVE_CHE_CADE) // quando nevica davvero: src/nevicata.js
     this.sp = spruzzi; this.mondo = mondo; this.prima = null; this.vel = new THREE.Vector3(); this.folata = 2; this.durata = 0
     const g = new THREE.InstancedBufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3])
@@ -41,7 +44,7 @@ export class Meteo {
   }
 
   /** Quanti fiocchi, secondo il livello di qualità. */
-  quanti(n) { this.g.instanceCount = Math.min(this.n, n) }
+  quanti(n, nevicata = n * 9) { this.g.instanceCount = Math.min(this.n, n); this.fiocchi?.quanti(nevicata) }
 
   aggiorna(dt, camera, t) {
     this.u.uTempo.value = t % 1000
@@ -49,6 +52,7 @@ export class Meteo {
     if (this.prima && dt > 0.001) { const v = this.vel; const k = 1 - Math.exp(-dt * 8); const dx = (p.x - this.prima.x) / dt, dy = (p.y - this.prima.y) / dt, dz = (p.z - this.prima.z) / dt
       if (Math.hypot(dx, dy, dz) > 60) v.set(0, 0, 0); else { v.x += (dx - v.x) * k; v.y += (dy - v.y) * k; v.z += (dz - v.z) * k } } // oltre i 60 m/s è un teletrasporto
     ;(this.prima ??= new THREE.Vector3()).copy(p)
+    this.fiocchi?.aggiorna(dt, camera, t, this.mondo.nevicata?.cade ?? 0, this.vel, this.mondo.cielo?.T.vento ?? 1)
     if (this.vento) { const q = 9 * VENTO.qui, a = this.u.uAria.value.set(VENTO.x * q, 0.12 * q, VENTO.z * q); this.u.uSpinta.value.addScaledVector(a, dt); return this.vento.aggiorna(dt, camera, t) } // i fiocchi scappano con la folata
     // ───── le folate: un lembo di neve che corre sul terreno davanti a te
     if (!this.mondo) return

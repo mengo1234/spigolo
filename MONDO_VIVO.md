@@ -129,6 +129,20 @@ mondo.cielo.auto = false           // chi racconta una storia ferma il pomeriggi
 - **Chi vuole il buio chiama `ora`**: sole, luna, neve, foschia, finestre, insegne ed esposizione seguono insieme. Non scurire a parte luci, nebbia o materiali: si scurirebbe due volte.
 - Le finestre e le lampade leggono `LUCE.uGiorno` (y = finestre accese, w = notte 0-1). Il chiarore sulla neve attorno ai rifugi lo mette il cielo da solo.
 
+## La nevicata (`mondo.nevicata`, `src/nevicata.js`)
+Quando il tempo è `nevicata` o `bufera` la neve si accumula da sola, e quando smette se ne va piano. Quattro numeri da 0 a 1: `posata` (tetti, staccionate, tavoli, sassi, rami), `addosso` (persone, mezzi, animali), `pista` (la fresca sul battuto, fino a 17 cm), `fuori` (in più fuori pista, fino a 26 cm).
+```js
+mondo.nevicata.imposta({ posata: 1, addosso: 0.6, pista: 1, fuori: 1 })  // subito, senza aspettare
+mondo.nevicata.sotto(x, z, margine)                                      // metri di neve nuova in quel punto
+```
+- Un oggetto nuovo non deve fare niente: ci si posa da sola sulle facce in su. Sotto tetti di rifugi, stazioni e case del paese non nevica (li disegna `src/suolo.js`).
+- Un materiale che non deve imbiancarsi: terzo numero, `materiale.userData.insieme = [colori, piede, 0]`.
+- Chi scrive uno shader da sé (`insieme = [0, 0]`) legge `uFresca`: x posata, y pista, z quanta ne cade adesso, w fuori.
+- La fisica la legge `src/neve.js`: con la fresca si affonda, si frena, si fa polvere e il ghiaccio sparisce.
+- `nevicata.pesta(x, z)` pesta la neve in un punto, `pestata(x, z)` dice quanto lo è (0-1), `umida` quanto il sole l'ha bagnata. Chi scia arriva con `d.pestata` e `d.pesante`.
+- Il tasto «Tempo» della cartina ferma il tempo scelto (`TEMPO.scelto`, `src/aspetto.js`). Le storie mettono `cielo.auto = false` e comandano loro.
+- Prova: `node prove/nevicata.mjs` (i conti), `node prove/nevicata.mjs foto cartella` (le viste, e che nessun punto dello schermo resti senza valore).
+
 ## Stare nell'insieme (luce, neve, contatto)
 Ogni materiale di three.js riceve da solo stesso sole, stesso cielo, stessa aria, ombre di monti e nuvole, colori da cose vere e neve al piede (`src/luce.js`). Chi scrive un modello non deve fare niente. Le eccezioni:
 

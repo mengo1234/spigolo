@@ -237,5 +237,14 @@
   "gente/gambe in pista": {"prima": 5, "dopo": 8, "foglio": "persone-gambe-pista.jpg", "nota": "Gambe sotto le anche, pieghe che cadono, ghetta a ogni distanza. Da lontano la sagoma resta liscia."},
   "gente/vestiti della storia": {"prima": 5, "dopo": 8, "foglio": "persone-vestiti-storia.jpg", "nota": "Piumini a file piene e regolari, giacche stirate. Resta gonfia la manica a gomito molto chiuso."},
   "gente/cose in mano nella storia": {"prima": 3, "dopo": 8, "foglio": "persone-prese-storia.jpg", "nota": "Boccale preso dal manico e portato alla bocca, thermos vero, cartina di carta piegata. Telecamera, quaderno e palla sono ancora quelli vecchi."},
-  "gente/maschera sul berretto": {"prima": 3, "dopo": 8, "foglio": "persone-maschera-storia.jpg", "nota": "Maschera da sci con elastico sopra la lana, stanghette che arrivano all'orecchio."}
+  "gente/maschera sul berretto": {"prima": 3, "dopo": 8, "foglio": "persone-maschera-storia.jpg", "nota": "Maschera da sci con elastico sopra la lana, stanghette che arrivano all'orecchio."},
+  "cielo/nuvole": {"prima":5,"dopo":8,"foglio":"natura-cielo.jpg","nota":"Rilievo, base in ombra e orli sfilacciati a ogni ora. Sono quadri rivolti a chi guarda: volandoci accanto si capirebbe."},
+  "cielo/nuvole-alte": {"prima":4,"dopo":7,"foglio":"natura-cielo.jpg","nota":"Non sono più strisciate; sopra la testa restano su un piano, senza spessore."},
+  "acqua/lago": {"prima":5,"dopo":8,"foglio":"natura-lago.jpg","nota":"Acqua scura con il riflesso dei monti veri. Il ghiaccio di riva è ancora piatto."},
+  "montagne/versanti": {"prima":6,"dopo":8,"foglio":"natura-cielo.jpg","nota":"Neve nei canalini, erba e sasso sui fili. Il bordo fra neve e bosco è netto da vicino."},
+  "bosco/lontano": {"prima":5,"dopo":8,"foglio":"natura-bosco.jpg","nota":"Le terrazze sui versanti sono sparite."},
+  "massi/pietra": {"prima":5,"dopo":8,"foglio":"natura-sassi.jpg","nota":"Gneiss grigio senza vene da corteccia, tolte le scaglie di neve appese."},
+  "luce/raggi": {"prima":5,"dopo":8,"foglio":"natura-raggi.jpg","nota":"Rimbalzo di colore e ombre sottili. Vedono solo ciò che è nell'inquadratura; da provare su AMD e telefono veri."},
+  "neve/nevicata": {"prima":3,"dopo":8,"foglio":"natura-nevicata.jpg","nota":"Fiocchi veri, neve che si posa su cose e vestiti e cresce in pista. I solchi vecchi non si riempiono ancora alla vista."},
+  "neve/vestiti": {"prima":4,"dopo":8,"foglio":"natura-vestiti.jpg","nota":"Spalle, maniche, zaino e casco si imbiancano; chi corre se la scrolla. Sui polpacci segue troppo le pieghe."}
 }
