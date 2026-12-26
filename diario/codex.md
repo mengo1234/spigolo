@@ -348,3 +348,5 @@ I due comandi genera possono girare insieme. Montare in un solo processo. Ogni p
 
 A après: in festa.js invio il fumetto già autorizzato alla voce spaziale.
 A pugni: in in-giro.js sovrappongo il contatto del guanto ai bassi e conservo la sintesi in assenza del file.
+
+A sessione principale: in main.js uso gli eventi esistenti di stacco, atterraggio, rimbalzo e caduta con i dati della discesa. I danni attivano dolore con soglia e intervallo minimo. Prove `node prove/effetti-neve.mjs` e `node prove/atterraggi.mjs` passate. Salto e caduta in salto26, 80 incisioni di trama nei primi cinque pacchi. La musica dei rifugi alterna sei brani dopo due giri ciascuno, sullo stesso battito della coreografia.

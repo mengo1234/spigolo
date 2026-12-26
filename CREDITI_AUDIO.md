@@ -211,6 +211,11 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | neve26-panico-1.ogg, neve26-panico-1.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi panico |
 | neve26-panico-2.ogg, neve26-panico-2.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi panico |
 | neve26-festa-0.ogg, neve26-festa-0.m4a | Supertone, Supertonic 3 F4 | Open RAIL-M | Dialoghi festa |
+| neve26-trama-0.ogg, neve26-trama-0.m4a | Supertone, Supertonic 3 F5, M3 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-1.ogg, neve26-trama-1.m4a | Supertone, Supertonic 3 F5, M3 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-2.ogg, neve26-trama-2.m4a | Supertone, Supertonic 3 M3, M4 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-3.ogg, neve26-trama-3.m4a | Supertone, Supertonic 3 M2, M3, M4, M5 | Open RAIL-M | Dialoghi trama |
+| neve26-trama-4.ogg, neve26-trama-4.m4a | Supertone, Supertonic 3 F5, M5 | Open RAIL-M | Dialoghi trama |
 
 Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 
@@ -227,3 +232,9 @@ Lo stesso testo italiano è stato inciso con tre modelli, senza passare alcuna v
 ### Effetti di contatto e paura
 
 `public/voci/effetti26.ogg` e `public/voci/effetti26.m4a` contengono due colpi sul tessuto, tre fratture del ghiaccio e un grido senza parole. Effetti originali generati per Spigolo con OpenAI Sound, tagliati e montati a 48 kHz. Uso e distribuzione dell'output secondo le [condizioni di OpenAI](https://openai.com/policies/terms-of-use/). Nessun campione di terzi o voce clonata.
+
+`public/voci/salto26.ogg` e `public/voci/salto26.m4a` contengono stacco, fresca, battuta, caduta e due reazioni senza parole. Effetti originali generati per Spigolo con OpenAI Sound, montati a 48 kHz, nelle stesse condizioni di distribuzione descritte sopra.
+
+### Musica dei rifugi
+
+Sei brani originali di Spigolo in `src/schlager.js`, elaborati con Web Audio a 132 battiti al minuto. Giro di Racines, Ultima cabina, Neve alle tre, Salto del gallo, Tavoli in pista e Fino al Giovo. Nessuna registrazione o melodia di terzi.

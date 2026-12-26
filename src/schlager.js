@@ -18,17 +18,49 @@ const MOTIVO = [
   '74 77 . 74 82 _ 84 .', '81 . 84 . 81 77 . 72', '76 79 82 81 79 76 74 76', '77 _ _ _ . . . .',
 ].map((riga) => riga.split(' '))
 
+// Le cifre sono gradi della scala a partire dalla fondamentale dell'accordo.
+// Otto battute di domanda e otto di risposta, ciascuna con la sua chiusa.
+const REPERTORIO = [
+  null,
+  ['FBSFFBDFBFSFBDSF','0.244_2. 4.22.40. 20.24.20 0__..4..','4.467_64 442.024. 64.24672 0___..4.'],
+  ['DDBSDFSSBBFFDSSF','0_2.43.2 4.2.0_.. .22.410. 2_1_0_..','774.24.2 02.44_6. 74.42.10 2__0_...'],
+  ['FSFBDFSSFBDFBFSF','0.0.24.7 .4.24_.. 2.42.012 4__2.4..','2.247.64 2_00.42. 7_6.4242 0_4_0_..'],
+  ['BFSFBDSFFSDFBBSF','.024.420 2_..2_4. .44.21.2 0_.02_..','7_47.642 4.42.4.. 2.467_42 4_2_0_..'],
+  ['FDSSBFDFSFFBBDSF','04.2.02. 4_2..40. 02.412.4 2_0_.2..','44.7.42. 0_2.4_6. 7.64.242 0___4.0.'],
+]
+export const titoli = ['Giro di Racines','Ultima cabina','Neve alle tre','Salto del gallo','Tavoli in pista','Fino al Giovo']
+function spartito(i) {
+  if (!i) return { giro: GIRO, motivo: MOTIVO }
+  const [accordi, a, b] = REPERTORIO[i]
+  const giro = [...accordi].map(k=>({F:FA,D:REm,B:SIb,S:DO7})[k])
+  const scala = [65,67,69,70,72,74,76]
+  const righe = (a+' '+a+' '+b+' '+b).split(' ')
+  const motivo = righe.map((r,j)=>[...r].map(n=>{
+    if (n === '_' || n === '.') return n
+    const grado = [FA,null,null,SIb,DO7,REm].indexOf(giro[j]) + Number(n)
+    return scala[grado%7] + 12*Math.floor(grado/7)
+  }))
+  return { giro, motivo }
+}
+
 const DURATA = 256 * SEDICESIMO // le sedici battute del giro
 
 /** L'arrangiamento si scrive una volta sola in un contesto fuori linea (a pezzetti, per non fermare il gioco) e poi si suona
  *  in ciclo: in gara non si crea più una nota, c'è una sola sorgente che gira. */
-let disco = null
-export const incidi = () => (disco ??= (async () => {
-  const c = new OfflineAudioContext(1, Math.ceil(32000 * DURATA), 32000), o = new Orchestra(c)
+const dischi = new Map()
+export function incidi(i = 0) {
+  if (!dischi.has(i)) {
+    if (dischi.size >= 2) dischi.delete(dischi.keys().next().value)
+    dischi.set(i, registra(i))
+  }
+  return dischi.get(i)
+}
+async function registra(brano) {
+  const c = new OfflineAudioContext(1, Math.ceil(32000 * DURATA), 32000), o = new Orchestra(c, brano)
   for (let i = 0; i < 256; i++) { o.scrivi(i, i * SEDICESIMO); if (i % 3 === 2) await new Promise((r) => setTimeout(r, 12)) }
   o.lfo.stop(DURATA)
   return c.startRendering()
-})())
+}
 
 /** La festa come la sente chi scia: volume, ovattata da lontano, da che parte. */
 export class Schlager {
@@ -54,7 +86,24 @@ export class Schlager {
     this.forza = forza
     if (forza < 0.004 || !this.buf) return // zitta: la sorgente si ferma da sé
     // il disco gira a tempo con l'orologio comune (chi balla segue quello): se si sfasa, per esempio dopo una pausa, si rimette a posto
-    const giusto = (battito() % 64) * SEDICESIMO * 4
+    const beat = battito()
+    this.inizio ??= Math.floor(beat / 64)
+    const giro = Math.floor(beat / 64) - this.inizio
+    const brano = Math.floor(giro / 2) % titoli.length
+    // Prepara un solo disco durante la seconda strofa. Se il dispositivo
+    // rallenta, il precedente continua a girare senza interrompere il ballo.
+    const cerca = giro % 2 ? (brano + 1) % titoli.length : brano
+    if (cerca !== this.cercato) {
+      this.cercato = cerca
+      incidi(cerca).then(buf => {
+        if (this.cercato === cerca) this.prossimo = {brano:cerca, buf}
+      }).catch(() => { this.prossimo = null })
+    }
+    if (this.prossimo?.brano === brano && this.buf !== this.prossimo.buf) {
+      this.buf = this.prossimo.buf
+      this.ferma()
+    }
+    const giusto = (beat % 64) * SEDICESIMO * 4
     if (this.sorgente) {
       const va = (t - this.partita) % DURATA, scarto = Math.abs(va - giusto)
       if (Math.min(scarto, DURATA - scarto) < 0.09) return void this.sorgente.stop(t + 2) // se nessuno chiama più (pausa, uscita) si spegne da sé
@@ -70,8 +119,10 @@ export class Schlager {
 
 /** Gli strumenti, dentro un contesto qualsiasi. */
 class Orchestra {
-  constructor(c) {
+  constructor(c, brano) {
     this.c = c
+    this.brano = brano
+    Object.assign(this, spartito(brano))
     const stretta = c.createDynamicsCompressor(); stretta.threshold.value = -14; stretta.ratio.value = 4; stretta.release.value = 0.18
     this.bus = c.createGain(); this.bus.gain.value = 0.9
     this.bus.connect(stretta).connect(c.destination)
@@ -83,14 +134,29 @@ class Orchestra {
   }
 
   scrivi(passo, t) {
-    const s = passo % 16, battuta = Math.floor(passo / 16) % GIRO.length, [fondo, quinta, voci] = GIRO[battuta], ritornello = battuta >= 8
-    if (s % 4 === 0) this.cassa(t)
+    const s = passo % 16, battuta = Math.floor(passo / 16) % GIRO.length, [fondo, quinta, voci] = this.giro[battuta], ritornello = battuta >= 8
+    const salita = battuta === 7 && s >= 8
+    if (s % 4 === 0 && !salita) this.cassa(t)
+    if (salita) this.sbuffo(t, .08, .045+(s-8)*.023, 'bandpass', 750+130*(s-8), .9)
+    if (ritornello && s === 0 && battuta % 4 === 0) this.sbuffo(t, .63, .12, 'highpass', 5700, .6)
+    if (s % 4 === 2 && !salita) {
+      const basso = nota(s === 14 && this.brano%2 ? quinta : fondo)
+      this.onda(t, basso, .21, ritornello ? .27 : .16, 'triangle', 430)
+      if (ritornello) this.onda(t+.008, basso*2, .14, .085, 'sawtooth', 650)
+    }
+    if (ritornello && (s===3 || s===11) && battuta%2 === this.brano%2) {
+      for (const n of voci.slice(1)) {
+        const f = nota(n+12), o = this.osc('sawtooth', f*.965, t, t+.18)
+        o.frequency.linearRampToValueAtTime(f, t+.022)
+        o.connect(this.filtro('lowpass', 1650)).connect(this.env(t,.085,.18,this.bus,.014))
+      }
+    }
     if (s === 4 || s === 12) this.mani(t)
     if (s % 4 === 2) { this.piatto(t); for (const m of voci) this.onda(t, nota(m), 0.11, 0.05, 'sawtooth', 1900) } // il «pa» in levare
     if (s % 4 === 0) this.tuba(t, nota(s % 8 === 0 ? fondo : quinta)) // l'«um» sul battere
     if (ritornello && s % 2 === 1) this.piatto(t, 0.02)
     if (s % 2 === 0) { // il motivo
-      const riga = MOTIVO[battuta], k = s / 2, m = riga[k]
+      const riga = this.motivo[battuta], k = s / 2, m = riga[k]
       if (m !== '.' && m !== '_') { let lunga = 1; while (riga[k + lunga] === '_') lunga++; this.fisa(t, nota(+m), lunga * SEDICESIMO * 2) }
     }
     if (ritornello && battuta % 2 === 1 && s === 12) this.hey(t) // tutti insieme
