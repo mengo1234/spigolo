@@ -31,3 +31,13 @@ PORTA=5420 L=830 A=680 CHROME=/percorso/chrome node prove/persone-studio.mjs pro
 ```
 
 Le prime due foto mostrano carico e pollice da vicino. Le successive quattro fermano separazione, flessione e sgancio. Le ultime tre seguono il recupero. Sul Pixel provare anche il ciclo completo in terrazza, il passaggio fra livelli di dettaglio e la ripresa del movimento dopo un calo di frequenza.
+
+## Verifica delle anomalie viste nelle fotografie
+
+Nella sesta vista si vedevano due punte tagliate. Il pavimento piano della sala di posa nascondeva gli sci sulla falda inclinata del 18%. Il copione di studio ora ricostruisce la stessa pendenza fin sotto i piedi e torna al piano orizzontale per il recupero. Il test sugli sci misura il terreno del copione, indipendentemente dallo sfondo della foto.
+
+L'anello dietro il fianco nell'ottava vista era la ghetta dei pantaloni. Proiettando i vertici dal punto di vista della foto a 1,23 s ho trovato 339 vertici degli inserti dei calzoni finiti nel riquadro a sinistra della gamba. Il codice che evita alla giacca di alzarsi insieme al braccio agiva anche sugli inserti dello strato 13. La deformazione spostava alcuni punti di 17–96 cm secondo la posa e la taglia.
+
+A persone: in `src/persone-corpo.js` la funzione GLSL `capoBase` riconosce le cuciture dei pantaloni dal posto della tinta. Sia `snoda` sia `orla` in `src/orli.js` usano la parte del corpo corrispondente. Colore e ombra condividono la correzione. Restano le pieghe vive del ginocchio e il movimento del fondo dei calzoni.
+
+Durante il recupero, il personaggio con seme 7 alzava uno scarpone di 26 mm in un passo automatico di riequilibrio. Ora entrambi i piedi restano piantati fino alla svolta. `node prove/ghette-festa.mjs` controlla per le tre taglie i 2.528 vertici degli inserti a ogni quadro a 60 Hz. Verifica gli shader, riproduce il contributo della vecchia correzione del braccio e misura le quote delle suole rispetto ai piedi. Il massimo sollevamento della suola in appoggio è inferiore a 1 µm prima della svolta. La prova non ricostruisce ogni singola ondulazione del tessuto.
