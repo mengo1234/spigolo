@@ -9,7 +9,8 @@ import { stile } from './stile-pista.js'
 import { pesoTavola, guidaTavola, palmoTavola } from './curva-snowboard.js'
 import { inclinaBacino, distendiGambe } from './angolazione-sci.js'
 import { mosseSoccorso } from './figure-soccorso.js'
-import { corpo, specchio, tecnica } from './tecnica.js'
+import { tecnicaGesti } from './tecnica-gesti.js'
+import { specchio, tecnica } from './tecnica.js'
 import { passoPista, appoggioBastone } from './passo-pista.js'
 import { esceDiPista, cambioInPista, fineDissolvenza, preparaCambio, raccordaCambio } from './cambio-presa.js'
 import { impugnaPista, imbottisciPresa } from './presa-pista.js'
@@ -269,7 +270,7 @@ export class CorpiPista {
     // I pesi delle proteste sono quelli della sagoma originale. Allo specchio
     // vanno sia la posa di partenza sia quella che riceverà il gesto vicino.
     if (n.tavola && tecnica(n).goffo) { specchio(X); if (cambio) specchio(o.lontano) }
-    if (!n.giu && !a_) corpo(o, X, n, o.dt ?? 0) // la sua tecnica: gambe, bacino, spalle
+    if (!n.giu && !a_) tecnicaGesti(o, X, n, o.dt ?? 0) // la sua tecnica: gambe, bacino, spalle
     if (!n.giu && !a_) stile(o, X, n, o.dt ?? 0, this.giro / 60) // ognuno a modo suo
     if (!n.giu && !a_) pesoPista(o, X, o.dt ?? 0, n.y ?? 0, n.i, n.stato === 'fermo'); else o.peso = null
     if (cambio) raccordaCambio(o)
