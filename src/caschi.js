@@ -264,23 +264,47 @@ function orecchio(B, F, C, l) {
 
 /** Il cinturino: nasce dalle orecchie, passa sotto la mascella, la fibbia a calamita da una parte. */
 function sottogola(B, F, C) {
-  const cuoio = F.T.cuoio, n = B.tondo(14), w = 0.0078, y0 = F.T.morbide ? -0.09 : -0.09
-  if (C.mento) { // col collo nudo si vede tutto: un nastro solo che scende davanti alle orecchie e gira sotto il mento
-    const [mx, my, mz] = C.mento, giro = (u, h) => { const t = u * PI, c = Math.cos(t), q = Math.sin(t) ** 0.62; return [mx*q + (0.074 + 0.025*(1-q)**3) * potenza(c, 0.8) * (1 - 0.05 * q), y0 + (my - y0) * q, mz * q - 0.012 * (1 - q) + h * w * (0.68 + 0.32 * q)] }
-    B.con(cuoio ? '#4a2a14' : '#15181c', cuoio ? 'tessuto' : 'corda'); for (const lato of [0, 1]) B.griglia(B.tondo(40), 1, (u, v) => { const p = giro(u, v * 2 - 1); return [p[0] * (1 + lato * 0.03), p[1] - lato * 0.0018, p[2]] }, { metri: [0.24, 0.016], rovescia: !lato })
-    B.con(cuoio ? '#b08a4a' : '#22262b', cuoio ? 'zinco' : 'pvc'); const p = giro(0.3, 0), q = giro(0.36, 0); B.scatola([0.024, 0.0062, 0.018], [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2], [0, 0, Math.atan2(q[1] - p[1], q[0] - p[0])], 0.002); return
+  const cuoio = F.T.cuoio, y0 = -0.09
+  // Un nastro solo da un orecchio all'altro, steso sotto la mascella. Il giro è la sezione vera delle due teste
+  // (il più largo fra giocatore e maestro) col piano che va dai lobi alla gola: lungo i due bordi, ogni 10°, in mm.
+  const GIU = [-0.6936, -0.7204], AVANTI = [0.7204, -0.6936]
+  const BORDI = [[84, 80, 77.5, 79, 83, 88, 95, 104, 113, 116], [85, 83, 82.5, 85, 89, 94.5, 103.2, 114.2, 122.3, 124]]
+  const raggio = (g, k) => { const L = BORDI[k], q = Math.min(g, 180 - g) / 10, i = Math.min(8, Math.floor(q)), t = q - i, v = (j) => L[j < 0 ? 1 : j > 9 ? 18 - j : j], [A, D, E, H] = [v(i - 1), v(i), v(i + 1), v(i + 2)]; return D + 0.5 * t * (E - A + t * (2 * A - 5 * D + 4 * E - H + t * (3 * (D - E) + H - A))) }
+  /** g: gradi da un orecchio (0) all'altro (180); h: da −1 (gola) a 1 (mento); e: quanto sporge dalla pelle. */
+  const vestito = (g, h, e) => {
+    e += 0.0072 * sfuma(26, 46, Math.min(g, 180 - g)) // qui passa sopra lo scaldacollo, che è spesso 7 mm
+    const r0 = raggio(g, 0), r1 = raggio(g, 1), r = (r0 + (r1 - r0) * (h + 1) / 2) / 1000, x = Math.cos(g * PI / 180), q = Math.sin(g * PI / 180), k = (r1 - r0) / 15, l = Math.hypot(1, k)
+    const lungo = (a, b) => [x * a, GIU[0] * q * a + AVANTI[0] * b, GIU[1] * q * a + AVANTI[1] * b], p = lungo(r, h * 0.0075), n = lungo(1 / l, -k / l)
+    return { p: [p[0] + n[0] * e, y0 + 0.002 + p[1] + n[1] * e, p[2] + n[2] * e], n: V(...n) }
   }
-  // scende lungo la mascella appoggiato alla pelle e sparisce nello scaldacollo, sotto il mento
-  const p = (l, t, h, e) => { const a = 1.56 - 0.86 * t, y = y0 - 0.05 * t ** 0.85 + h * 0.62 * w, g = a - h * w * 6.5, r = testa(g, y) + 0.0016 + e + 0.006 * (1 - sfuma(0, 0.3, t)); return [l * Math.sin(g) * r, y, -Math.cos(g) * r] }
-  for (const l of [-1, 1]) {
-    B.con(cuoio ? '#4a2a14' : '#15181c', cuoio ? 'tessuto' : 'corda'); B.griglia(n, 3, (u, v) => { const k = Math.round(v * 3); return p(l, u, k === 0 || k === 3 ? (k ? 1 : -1) : k === 1 ? -0.86 : 0.86, k === 0 || k === 3 ? 0 : 0.0015) }, { metri: [0.1, 0.02], rovescia: l > 0 })
-    if (!B.grado || l < 0) continue
-    const m = p(l, 0.34, 0, 0.0028), q = p(l, 0.46, 0, 0.0028), d = V(q[0] - m[0], q[1] - m[1], q[2] - m[2]).normalize(), fuori = V(m[0], 0, m[2]).normalize(); fuori.addScaledVector(d, -fuori.dot(d)).normalize(); const e = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().makeBasis(d, V().crossVectors(fuori, d), fuori), 'YXZ')
-    B.con(cuoio ? '#b08a4a' : '#22262b', cuoio ? 'zinco' : 'pvc'); B.scatola([0.025, 0.019, 0.0062], m, [e.x, e.y, e.z], 0.0024); B.con(C.riga, 'pvc'); B.qui(m, [e.x, e.y, e.z], () => {
-      B.scatola([0.006, 0.011, 0.0072], [0.003, 0, 0], null, 0.0014)
-      fermo(B, cuoio)
-    })
+  // Col collo nudo si vede tutto il giro: scende davanti alle orecchie e passa sotto il mento, senza toccare le guance.
+  const nudo = (g, h, e) => {
+    const [mx, my, mz] = C.mento, giro = (k) => { const t = k * PI / 180, c = Math.cos(t), q = Math.max(0, Math.sin(t)) ** 0.62; return [mx * q + (0.074 + 0.025 * (1 - q) ** 3) * potenza(c, 0.8) * (1 - 0.05 * q), y0 + (my - y0) * q, mz * q - 0.012 * (1 - q), q] }
+    const p = giro(g), a = giro(Math.max(0.5, g - 1)), b = giro(Math.min(179.5, g + 1)), l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]
+    return { p: [p[0] + n[0] * e, p[1] + n[1] * e, p[2] - h * 0.0082 * (0.74 + 0.26 * p[3])], n: V(n[0], n[1], 0) }
   }
+  const steso = C.mento ? nudo : vestito, da = C.mento ? 0.6 : 6 // il capo sparisce sotto il paraorecchie
+  const PROFILO = [[-1.02, 0.0012], [-0.95, 0.0033], [0, 0.0036], [0.95, 0.0033], [1.02, 0.0012]]
+  B.con(cuoio ? '#4a2a14' : '#1b1f24', cuoio ? 'tessuto' : 'corda'); B.griglia(B.tondo(44), 4, (u, v) => steso(da + (180 - 2 * da) * u, ...PROFILO[Math.round(v * 4)]).p, { metri: [0.3, 0.018] })
+  if (C.mento) B.griglia(B.tondo(44), 1, (u, v) => steso(da + (180 - 2 * da) * u, 1.02 - 2.04 * v, 0.0011).p, { metri: [0.3, 0.018] }) // il rovescio, che col collo nudo si vede
+  if (!B.grado) return
+  const posa = (g, e, fai) => { const m = steso(g, 0, e), a = steso(g - 3, 0, e).p, b = steso(g + 3, 0, e).p, d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), n = m.n.addScaledVector(d, -m.n.dot(d)).normalize(), r = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().makeBasis(d, V().crossVectors(n, d), n), 'YXZ'); B.qui(m.p, [r.x, r.y, r.z], fai) }
+  // Il cuscinetto morbido dove il nastro tocca la gola: sborda dai due lati, coi capi tondi.
+  B.con(cuoio ? '#6b4526' : C.fodera, 'tessuto'); const morbido = B.tondo(18), traverso = B.grado === 2 ? 6 : 4
+  B.griglia(morbido, traverso, (u, v) => { const t = 2 * u - 1, w = 2 * v - 1, orlo = Math.sqrt(Math.max(0, 1 - Math.abs(t) ** 6)), piena = Math.max(0, (1 - Math.abs(w) ** 4) * orlo); return steso(90 + 27 * t, w * (0.35 + 1.05 * orlo), 0.0006 + 0.0046 * Math.sqrt(piena)).p }, { metri: [0.1, 0.022] })
+  // La fibbia a calamita sta di lato, sotto la guancia: si apre con una mano sola, anche coi guanti.
+  posa(38, 0.0042, () => {
+    B.con(cuoio ? '#b08a4a' : '#22262b', cuoio ? 'zinco' : 'pvc'); B.scatola([0.025, 0.0205, 0.0062], [0, 0, 0], null, 0.0024)
+    B.con(C.riga, 'pvc'); B.scatola([0.006, 0.0125, 0.0074], [0.003, 0, 0], null, 0.0014)
+    fermo(B, cuoio)
+  })
+  // Dall'altra parte il passante che regola la lunghezza, e il capo del nastro che avanza.
+  posa(143, 0.0042, () => {
+    B.con(cuoio ? '#b08a4a' : '#2a2f35', cuoio ? 'zinco' : 'pvc'); for (const s of [-1, 0, 1]) B.scatola([0.0026, 0.0205, 0.0034], [s * 0.006, 0, 0.0003], null, 0.001)
+    for (const s of [-1, 1]) B.scatola([0.0146, 0.0024, 0.0034], [0, s * 0.0092, 0.0003], null, 0.001)
+    if (B.grado < 2) return
+    B.con(cuoio ? '#4a2a14' : '#1b1f24', cuoio ? 'tessuto' : 'corda'); B.griglia(6, 2, (u, v) => [-0.004 - 0.026 * u, (2 * v - 1) * 0.0072, 0.0018 + 0.002 * Math.sin(PI * u)], { metri: [0.03, 0.016], rovescia: true })
+  })
 }
 
 /** Un fermo piccolo sul guscio, dritto rispetto alla superficie. */
@@ -309,7 +333,7 @@ function visierina(P, B, F, C, uv, st) {
 function mentoniera(B, C, F) {
   const pt = [], n = 24; for (let i = 0; i <= n; i++) { const q = i / n * 2 - 1, k = Math.abs(q), g = q * PI * 0.5, e = Math.cos(g); pt.push([0.112 * Math.sin(g), -0.074 - 0.03 * e ** 0.8, -0.03 - 0.142 * e ** 0.8]) }
   B.con('#c9ced4', 'alluminio'); B.tubo(pt, 0.0046, 12); B.con('#101215', 'gomma'); B.tubo(pt.slice(6, 19), 0.0072, 12); B.con(C.riga, 'pvc'); B.tubo(pt.slice(11, 14), 0.0076, 12)
-  for (const s of [0, n]) { const p = pt[s], l = s ? 1 : -1; B.con('#1b1e22', 'pvc'); B.scatola([0.007, 0.024, 0.036], [p[0] + l * 0.0005, p[1], p[2] + 0.012], [0, l * 0.12, 0], 0.003); if (B.grado) for (const z of [0.002, 0.022]) B.bullone(p[0] + l * 0.0045, p[1], p[2] + z, 0.0042, [0, l * PI / 2, 0]) }
+  for (const s of [0, n]) { const p = pt[s], l = s ? 1 : -1; B.con('#1b1e22', 'pvc'); B.scatola([0.007, 0.024, 0.036], [p[0] + l * 0.0005, p[1], p[2] + 0.012], [0, l * 0.12, 0], 0.003); if (B.grado) for (const z of [0.002, 0.022]) B.bullone(p[0] + l * (0.0043 + 0.12 * (z - 0.012)), p[1], p[2] + z, 0.004, [0, l * (PI / 2 - 0.12), 0]) }
 }
 
 const VISIERA = { colori: ['#1f4560', '#3f7ea6', '#5f6fb8'], velo: 0.9, specchio: 0.75, fondo: '#141a20' }

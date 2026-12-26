@@ -69,6 +69,9 @@ for l in Path('diario/comparse-neve.tsv').read_text(encoding='utf8').splitlines(
 # arriva via radio a metà della discesa.
 commissioni = [r for zona in ('trama','imprese') for r in gruppi[zona] if r['personaggio']=='committente']
 commissioni.append(dict(testo='Il ginocchio! Fermati!', lingua='it', umore='urlo'))
+# Chi si sente dire di no: tre risposte scritte in storia.js, fuori dall'elenco dei testi cambiati.
+commissioni += [dict(testo=t, lingua='it', umore='no') for t in
+                ('Va bene, non importa.', 'Ok. Chiedo a qualcun altro.', 'Capisco. Buona discesa.')]
 for n,(attore,timbro) in enumerate(cast):
     for j,r in enumerate(commissioni):
         k = f"p{n}/"+r['testo']
@@ -81,13 +84,18 @@ correzioni = {
     'Ammortizza le gobbe!': [
         'Sulle gobbe, gambe morbide!',
         'Lascia salire le ginocchia, assorbi la gobba.',
-        'Su quella gobba eri rigido. Sciogli le gambe!',
+        'Su quella gobba avevi le gambe dure. Scioglile!',
         'Le gambe fanno da molle. Riprova!'],
     'Troppo veloce!': [
         'Piano, chiudi un po’ la curva!',
         'Prendi troppa velocità. Gira di più!',
         'Rallenta un attimo, senti gli sci.',
         'Hai preso la rincorsa, eh? Adesso frena!'],
+    'Ghiaccio: frena prima!': [
+        'Qui c’è ghiaccio. La prossima volta frena prima!',
+        'Sul ghiaccio non si pianta la lamina di colpo!',
+        'Era una lastra. Sci piatti e gambe morbide!',
+        'Il ghiaccio non tiene. Frena sulla neve, prima!'],
 }
 for chiave, varianti in correzioni.items():
     for t in varianti:
@@ -95,6 +103,8 @@ for chiave, varianti in correzioni.items():
         gruppi['correzioni'].append(dict(id=f'npc26-{seme:08x}', chiave=chiave, voce='M1',
             personaggio='maestro', testo=t, lingua='it', ritmo=1.015, tempo=1.03,
             umore='guida', seme=seme, pacco='maestro-dossi'))
+# Prese rifatte dopo il riascolto: stesso testo, altro seme.
+bis = {'p4/Me l’hai rovesciata addosso.', 'p5/Ehi, la birra.', 'p4/Pulito. La prossima volta le metto più strette.'}
 pacchi = defaultdict(list)
 for zona in ['carabinieri','panico','festa','trama','sfide-gente','soccorso','frasi',*gruppi]:
     for r in gruppi.pop(zona,[]):
@@ -104,9 +114,15 @@ for zona in ['carabinieri','panico','festa','trama','sfide-gente','soccorso','fr
             r['tempo'] = 1.03
             r['id'] += '-regia'
             pezzi = re.split(r'(?<=[.!?]) +', r['testo'])
-            if len(pezzi)>1 and len(r['testo'])>=36:
+            # «Grazie davvero.» letto da solo diventa un farfuglio di sette secondi: resta attaccato alla frase.
+            if 'Grazie davvero.' in pezzi:
+                r['id'] += '-intera'
+            elif len(pezzi)>1 and len(r['testo'])>=36:
                 r['parti'] = [dict(testo=t, ritmo=r['ritmo']+(i%2)*.018, pausa=.21 if i<len(pezzi)-1 else 0)
                               for i,t in enumerate(pezzi)]
+        if zona == 'incarichi' and r['chiave'] in bis:
+            r['seme'] += 1
+            r['id'] += '-bis'
         if zona == 'cast' and nome.startswith('incontri-'):
             # L'alternativa per lo smarrito appartiene allo stesso pacco.
             elenco = [x['testo'] for g in pacchi.values() for x in g if x['pacco'].startswith('neve26-incontri-')]

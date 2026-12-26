@@ -42,15 +42,8 @@ function laccio(colore) {
 }
 
 function bastoncini(i) {
-  const [colore,segno]=colori[i], v=new T.Color(colore), s=new T.Color(segno)
-  const g=geometriaBastone(aste[i],0)
-  const {color,position,strato}=g.attributes
-  for(let j=0;j<position.count;j++){
-    if(strato.getX(j)!==COSA.vernice) continue
-    const y=position.getY(j)
-    const c=y>-.20 || Math.abs(y+.66)<.02 ? s : v
-    color.setXYZ(j,c.r,c.g,c.b)
-  }
+  const [colore,segno]=colori[i], n=c=>new T.Color(c).getHex()
+  const g=geometriaBastone(aste[i],0,{asta:n(colore),c1:n(segno),c2:n(segno)})
   return unite([-1,1].map(l=>{
     const a=unite([g,laccio(segno)])
     a.rotateY(l===1?0:Math.PI).rotateZ(.025*l)

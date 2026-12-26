@@ -108,3 +108,13 @@
   - A pugni e lotta: in `atleta.js` tre righe (chiamata a `infittisci`, `uGom` e `uAlza` passati ai giunti, nero della stoffa schiarito), in `sciatore.js` il metodo `libera` e la riga delle manette.
   - A mezzi e scontri: in `carabinieri.js` ho cambiato solo `vesti(p)`.
   - A mezzi e scontri: `prove/animali.mjs` dà MALE su «scontro: cadi tu, lui scappa» anche sul `main` senza le mie modifiche. Con le masse nuove (`urti.animale`) un capriolo a 11 m/s non fa più cadere: o si aggiorna la prova o la soglia.
+
+## Gambe, mani a terra, gonna e soccorso (26/12, chiesto da chi gioca)
+- **FATTO, chi è a terra.** `src/cadere.js`: passato il colpo il corpo molla davvero. `distende` stende le gambe (una quasi dritta, l'altra appena aperta, le ginocchia incrociate si scavalcano), `braccia` posa le braccia di lato o lungo il corpo, polso dritto, dita morbide, palmo in su sulla schiena. `faiPosto` sposta il braccio se qualcuno si inginocchia lì (basta `cade.posto = {x, z}`).
+- **FATTO, gambe e pantaloni.** Da lontano il sedere è un pezzo solo con le cosce (`bacino` in `src/bacino-sagome.js`), coscia, ginocchio, polpaccio e ghetta hanno la loro sagoma. Da vicino il pantalone è più asciutto sotto il ginocchio e segue meglio la gamba. Chi sta fermo in piedi tiene le gambe quasi dritte.
+- **FATTO, gonna del dirndl.** `drappeggia` in `src/gonna.js`: seduti o in ginocchio si appoggia sulle cosce e scende, non sta più aperta a ombrello.
+- **FATTO, soccorso.** `src/soccorso-vicino.js`: `accanto`, `mani`, `sostiene`. Chi aiuta arriva di fianco al petto, mette le mani sul ferito e lo regge mentre si rialza. Sulle piste la mano arriva davvero su chi è seduto.
+- **FATTO, spalla e gomito** dello sciatore (`src/giunti.js`): riempita la conca sotto la spalla, punta del gomito, grinze che seguono la piega.
+- A persone: ho toccato `persone-corpo.js`, `persone-guardaroba.js`, `taglio-gambe.js`, `movimenti.js` (gambe di chi sta fermo), `persone.js` (riga di chi aiuta), `folla.js`, `pantaloni-sagome.js`, `rialzarsi.js` (passaggio un po' più lungo). A soccorsi: `soccorsi-pista.js` e `figure-soccorso.js`.
+- Foglio: `prove/fogli/oggetti-gambe-soccorso.jpg`. `cadute-gente` ora dice anche quale osso salta o resta alto; i limiti sono gli stessi.
+- Debole: cadendo storti, con il gioco a scatti, l'orlo della giacca può ancora lasciar spuntare i pantaloni. `appoggi-soccorso` non passa nemmeno sul `main` senza queste modifiche. Peso sul telefono non misurato.
