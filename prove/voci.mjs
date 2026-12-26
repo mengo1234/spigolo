@@ -158,3 +158,16 @@ assert.equal(memoria.pronte.size,5)
 assert.equal(memoria.pronte.has('distanza-0'),false)
 assert.equal(memoria.pronte.has('maestro-0'),true)
 ok('Le zone più vecchie escono dalla RAM, le correzioni restano')
+
+const { legaLabbra, labbra } = await import('../src/labbra-voce.js')
+const detto = { t:.1, dura:1.6, testo:'Ah, sì!' }
+const onda = new Float32Array(48000)
+onda.fill(.14,24000,30000)
+const stacca = legaLabbra(detto,c,{sampleRate:24000,getChannelData:()=>onda},['prova',1,1])
+assert.equal(labbra(detto).apertura,1)
+c.currentTime=.5
+assert.equal(labbra(detto).apertura,0)
+assert.equal(labbra(detto).fase,.5)
+stacca()
+assert.equal(labbra(detto),null)
+ok('Le labbra seguono il taglio audio e si chiudono nelle pause')

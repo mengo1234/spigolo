@@ -31,6 +31,11 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | distanza-3.ogg, distanza-3.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Rifugio a 2,1–3 km |
 | distanza-4.ogg, distanza-4.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Rifugio a 3,1–4 km |
 | distanza-5.ogg, distanza-5.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Rifugio a 4,1–5 km |
+| toni-0.ogg, toni-0.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Toni, battute 1–10 |
+| toni-1.ogg, toni-1.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Toni, battute 11–20 |
+| toni-2.ogg, toni-2.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Toni, battute 21–30 |
+| toni-3.ogg, toni-3.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Toni, battute 31–40 |
+| toni-4.ogg, toni-4.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Toni, battute 41–50 |
 
 ## Provini privati, esclusi dal sito
 

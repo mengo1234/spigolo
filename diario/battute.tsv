@@ -483,24 +483,24 @@ maestro	guida	trick	parlato	RAZZO! Mani al cielo	trick.js:1
 maestro	guida	trick	parlato	GRAB! Tocca le ginocchia	trick.js:1
 maestro	guida	trick	parlato	AEREO! Un braccio su, uno giù	trick.js:1
 maestro	guida	trick	parlato	360! Braccia tutte da un lato	trick.js:1
-maestro	guida	Piega di più le gambe	varianti	Dai, giù un po’ con le ginocchia / Piega un pochino di più le gambe / Più morbido sulle gambe	voce.js:7
-maestro	guida	Alza il petto	varianti	Su il petto, guarda avanti / Petto un po’ più alto	voce.js:8
-maestro	guida	Mani su e avanti	varianti	Le mani davanti, come se portassi un vassoio / Su le mani, avanti	voce.js:9
-maestro	guida	Allarga i piedi	varianti	Apri un pochino i piedi	voce.js:10
-maestro	guida	Apri le ginocchia	varianti	Ginocchia un po’ più aperte	voce.js:11
-maestro	guida	Bacino dentro, spalle fuori	varianti	Porta il bacino dentro la curva, spalle fuori	voce.js:12
-maestro	guida	Il petto guarda a valle	varianti	Il petto guarda giù, verso valle	voce.js:13
-maestro	guida	Perfetto, senti questa posizione	varianti	Ecco, così! Senti come va bene / Bellissimo, tienila	voce.js:14
-maestro	guida	Che botta!	varianti	Ahi! Tutto intero? Su, in piedi / Che volo! Stai bene? Si riparte	voce.js:15
-maestro	guida	Scontro!	varianti	Ops! Occhio a chi hai davanti: ha la precedenza	voce.js:16
-maestro	guida	Peso fuori!	varianti	Sei caduto perché pesavi sullo sci interno. Carica quello fuori	voce.js:17
-maestro	guida	Busto dritto!	varianti	Ti sei sbilanciato col busto. Tienilo più fermo	voce.js:18
-maestro	guida	Piega le gambe!	varianti	Giù con le ginocchia, non con la schiena	voce.js:19
-maestro	guida	Atterra morbido!	varianti	Quando atterri, piega le ginocchia: fai la molla	voce.js:20
-maestro	guida	Trick mancato!	varianti	Peccato, per un pelo! La prossima ti riesce / Il trick è scappato. Su, riproviamo	voce.js:21
-maestro	guida	Trick!	varianti	Grande! / Che numero! / Spettacolo! / Wow, bellissimo!	voce.js:22
-maestro	guida	Si sale	varianti	Si sale! Goditi il panorama / Su in seggiovia, riposa le gambe	voce.js:23
-maestro	guida	Si riparte	varianti	Si riparte! / Via, andiamo	voce.js:24
+maestro	guida	Piega di più le gambe	varianti	Dai, giù un po’ con le ginocchia / Piega un pochino di più le gambe / Più morbido sulle gambe	voce.js:9
+maestro	guida	Alza il petto	varianti	Su il petto, guarda avanti / Petto un po’ più alto	voce.js:10
+maestro	guida	Mani su e avanti	varianti	Le mani davanti, come se portassi un vassoio / Su le mani, avanti	voce.js:11
+maestro	guida	Allarga i piedi	varianti	Apri un pochino i piedi	voce.js:12
+maestro	guida	Apri le ginocchia	varianti	Ginocchia un po’ più aperte	voce.js:13
+maestro	guida	Bacino dentro, spalle fuori	varianti	Porta il bacino dentro la curva, spalle fuori	voce.js:14
+maestro	guida	Il petto guarda a valle	varianti	Il petto guarda giù, verso valle	voce.js:15
+maestro	guida	Perfetto, senti questa posizione	varianti	Ecco, così! Senti come va bene / Bellissimo, tienila	voce.js:16
+maestro	guida	Che botta!	varianti	Ahi! Tutto intero? Su, in piedi / Che volo! Stai bene? Si riparte	voce.js:17
+maestro	guida	Scontro!	varianti	Ops! Occhio a chi hai davanti: ha la precedenza	voce.js:18
+maestro	guida	Peso fuori!	varianti	Sei caduto perché pesavi sullo sci interno. Carica quello fuori	voce.js:19
+maestro	guida	Busto dritto!	varianti	Ti sei sbilanciato col busto. Tienilo più fermo	voce.js:20
+maestro	guida	Piega le gambe!	varianti	Giù con le ginocchia, non con la schiena	voce.js:21
+maestro	guida	Atterra morbido!	varianti	Quando atterri, piega le ginocchia: fai la molla	voce.js:22
+maestro	guida	Trick mancato!	varianti	Peccato, per un pelo! La prossima ti riesce / Il trick è scappato. Su, riproviamo	voce.js:23
+maestro	guida	Trick!	varianti	Grande! / Che numero! / Spettacolo! / Wow, bellissimo!	voce.js:24
+maestro	guida	Si sale	varianti	Si sale! Goditi il panorama / Su in seggiovia, riposa le gambe	voce.js:25
+maestro	guida	Si riparte	varianti	Si riparte! / Via, andiamo	voce.js:26
 F1	curiosa	terrazza	ambiente	Hai visto dov’è finito il mio guanto?	prove/testi-voce.json
 M2	curiosa	terrazza	ambiente	Quello sul termosifone? È lì da ieri!	prove/testi-voce.json
 M4	sornione	terrazza	ambiente	Facciamo l’ultima?	prove/testi-voce.json
@@ -654,3 +654,53 @@ maestro	guida	il rifugio è a 4,8 chilometri	registrato	Il rifugio è a quattro 
 maestro	guida	il rifugio è a 4,9 chilometri	registrato	Il rifugio è a quattro virgola nove chilometri.	prove/testi-voce.json
 maestro	guida	il rifugio è a 5 chilometri	registrato	Il rifugio è a cinque chilometri.	prove/testi-voce.json
 maestro	paura	Lupi…	registrato	Piano... Li senti? I lupi.	prove/testi-voce.json
+toni	guida	Tu, sì, tu! Passa da me. Ti spiego a cosa servono le lamine.	registrato	Tu, sì, tu! Passa da me. Ti spiego a cosa servono le lamine.	prove/testi-voce.json
+toni	sornione	Fermo lì. Tu scii o sposti la neve?	registrato	Fermo lì. Tu scii o sposti la neve?	prove/testi-voce.json
+toni	felice	Certo. E io sono una ballerina.	registrato	Certo. E io sono una ballerina.	prove/testi-voce.json
+toni	sornione	Onesto. È già un inizio.	registrato	Onesto. È già un inizio.	prove/testi-voce.json
+toni	petto	Toni. Cinquant’anni di lamine. Le ginocchia, ottanta.	registrato	Toni. Cinquant’anni di lamine. Le ginocchia, ottanta.	prove/testi-voce.json
+toni	spiega	La curva la fa lo spigolo. Tu devi solo non disturbare.	registrato	La curva la fa lo spigolo. Tu devi solo non disturbare.	prove/testi-voce.json
+toni	spalle	Io sono qui. La neve, fino ad aprile.	registrato	Io sono qui. La neve, fino ad aprile.	prove/testi-voce.json
+toni	missione	Di più! Ginocchia dentro la curva!	registrato	Di più! Ginocchia dentro la curva!	prove/testi-voce.json
+toni	richiamo	Passa fra i pali. E inclina, non girare le spalle!	registrato	Passa fra i pali. E inclina, non girare le spalle!	prove/testi-voce.json
+toni	missione	Senti il binario? Se senti grattare, è formaggio.	registrato	Senti il binario? Se senti grattare, è formaggio.	prove/testi-voce.json
+toni	richiamo	Adesso più stretto. Aspetta che lo sci ti porti.	registrato	Adesso più stretto. Aspetta che lo sci ti porti.	prove/testi-voce.json
+toni	felice	Due binari puliti. Mi è entrato qualcosa nell’occhio.	registrato	Due binari puliti. Mi è entrato qualcosa nell’occhio.	prove/testi-voce.json
+toni	sornione	Metà lama e metà rastrello. Ma la metà buona è buona.	registrato	Metà lama e metà rastrello. Ma la metà buona è buona.	prove/testi-voce.json
+toni	indica	Una volta qui si correva la Discesa del Giovo.	registrato	Una volta qui si correva la Discesa del Giovo.	prove/testi-voce.json
+toni	spiega	Tutta la valle, dal Blosegg alle case. Senza pubblico pagante.	registrato	Tutta la valle, dal Blosegg alle case. Senza pubblico pagante.	prove/testi-voce.json
+toni	seccato	Ora la vuole Volpe, il campione. Per il suo club privato.	registrato	Ora la vuole Volpe, il campione. Per il suo club privato.	prove/testi-voce.json
+toni	dito	Serve qualcuno che lo batta. Non guardare dietro, parlo con te.	registrato	Serve qualcuno che lo batta. Non guardare dietro, parlo con te.	prove/testi-voce.json
+toni	felice	Brodo! L’unica medicina che non discute.	registrato	Brodo! L’unica medicina che non discute.	prove/testi-voce.json
+toni	sornione	Ne manca. Lo avete annaffiato, il larice?	registrato	Ne manca. Lo avete annaffiato, il larice?	prove/testi-voce.json
+toni	felice	Non ne manca una goccia. Hai le ginocchia di velluto.	registrato	Non ne manca una goccia. Hai le ginocchia di velluto.	prove/testi-voce.json
+toni	indica	Greta non scia. Ha paura. Vero, Greta?	registrato	Greta non scia. Ha paura. Vero, Greta?	prove/testi-voce.json
+toni	triste	Non guardarmi così. È il ginocchio nuovo. Quello vecchio sta bene.	registrato	Non guardarmi così. È il ginocchio nuovo. Quello vecchio sta bene.	prove/testi-voce.json
+toni	serio	La slitta ti segue in ritardo. Tu curva prima, e largo.	registrato	La slitta ti segue in ritardo. Tu curva prima, e largo.	prove/testi-voce.json
+toni	richiamo	Così. Senti il peso dietro? Non litigarci.	registrato	Così. Senti il peso dietro? Non litigarci.	prove/testi-voce.json
+toni	richiamo	Ho visto gente scendere peggio. Senza slitta.	registrato	Ho visto gente scendere peggio. Senza slitta.	prove/testi-voce.json
+toni	triste	Bel viaggio. La Discesa però adesso è tua.	registrato	Bel viaggio. La Discesa però adesso è tua.	prove/testi-voce.json
+toni	serio	Ho un quaderno. Ogni gobba, ogni curva, dal 1974.	registrato	Ho un quaderno. Ogni gobba, ogni curva, dal 1974.	prove/testi-voce.json
+toni	triste	Nell’89 una ragazza volava. Cadde a due curve dalla fine.	registrato	Nell’89 una ragazza volava. Cadde a due curve dalla fine.	prove/testi-voce.json
+toni	triste	Mi fermai. Il pettorale 7 non disse mai il suo nome.	registrato	Mi fermai. Il pettorale 7 non disse mai il suo nome.	prove/testi-voce.json
+toni	arrabbiato	Il quaderno. Non c’è più. Berretto viola, è sceso di qui!	registrato	Il quaderno. Non c’è più. Berretto viola, è sceso di qui!	prove/testi-voce.json
+toni	triste	Milo. Gli ho insegnato io a stare in piedi, a quel… regista.	registrato	Milo. Gli ho insegnato io a stare in piedi, a quel… regista.	prove/testi-voce.json
+toni	arrabbiato	Mettiti a uovo e vai! Io con le stampelle faccio il tifo.	registrato	Mettiti a uovo e vai! Io con le stampelle faccio il tifo.	prove/testi-voce.json
+toni	triste	Va bene. Tanto ha la telecamera pesante.	registrato	Va bene. Tanto ha la telecamera pesante.	prove/testi-voce.json
+toni	richiamo	Giù! A uovo! Mani davanti!	registrato	Giù! A uovo! Mani davanti!	prove/testi-voce.json
+toni	richiamo	Chiudi gli angoli: la strada corta è dentro!	registrato	Chiudi gli angoli: la strada corta è dentro!	prove/testi-voce.json
+toni	serio	Ci siamo. Due chilometri e mezzo, fino alle case di Racines.	registrato	Ci siamo. Due chilometri e mezzo, fino alle case di Racines.	prove/testi-voce.json
+toni	spiega	In piano, basso! È lì che ti scappa, il signorino.	registrato	In piano, basso! È lì che ti scappa, il signorino.	prove/testi-voce.json
+toni	sornione	Ancora la Discesa? Si può sempre finire in un altro modo.	registrato	Ancora la Discesa? Si può sempre finire in un altro modo.	prove/testi-voce.json
+toni	felice	Lama nelle curve, uovo in piano. Lo sai già. Respira.	registrato	Lama nelle curve, uovo in piano. Lo sai già. Respira.	prove/testi-voce.json
+toni	sornione	La montagna non scappa. Lui forse sì.	registrato	La montagna non scappa. Lui forse sì.	prove/testi-voce.json
+toni	richiamo	Lama! Tieni la linea!	registrato	Lama! Tieni la linea!	prove/testi-voce.json
+toni	richiamo	Adesso spiana: uovo!	registrato	Adesso spiana: uovo!	prove/testi-voce.json
+toni	richiamo	È il pezzo del quaderno. Fidati e lascia correre!	registrato	È il pezzo del quaderno. Fidati e lascia correre!	prove/testi-voce.json
+toni	felice	Primo! Cinquant’anni che aspetto di dirlo di qualcuno.	registrato	Primo! Cinquant’anni che aspetto di dirlo di qualcuno.	prove/testi-voce.json
+toni	serio	Hai vinto. Nell’89, io ho perso così. E dormo benissimo.	registrato	Hai vinto. Nell’89, io ho perso così. E dormo benissimo.	prove/testi-voce.json
+toni	seccato	Sotto i suoi sci c’è della fonduta. Mi guardi negli occhi?	registrato	Sotto i suoi sci c’è della fonduta. Mi guardi negli occhi?	prove/testi-voce.json
+toni	stupito	…Pettorale 7?	registrato	…Pettorale 7?	prove/testi-voce.json
+toni	sornione	Uno che hai mandato sulla pista sbagliata. Tu, domani, ti alleni.	registrato	Uno che hai mandato sulla pista sbagliata. Tu, domani, ti alleni.	prove/testi-voce.json
+toni	triste	Il pettorale lascialo lì. Sul palo.	registrato	Il pettorale lascialo lì. Sul palo.	prove/testi-voce.json
+toni	serio	La Discesa si corre ogni giorno. Se ti torna la pancia, sai dove sono.	registrato	La Discesa si corre ogni giorno. Se ti torna la pancia, sai dove sono.	prove/testi-voce.json

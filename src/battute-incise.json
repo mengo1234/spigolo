@@ -1824,6 +1824,356 @@
     52.57,
     2.025
    ]
+  ],
+  "Tu, sì, tu! Passa da me. Ti spiego a cosa servono le lamine.": [
+   [
+    "toni-0",
+    0.0,
+    4.525
+   ]
+  ],
+  "Fermo lì. Tu scii o sposti la neve?": [
+   [
+    "toni-0",
+    4.625,
+    2.775
+   ]
+  ],
+  "Certo. E io sono una ballerina.": [
+   [
+    "toni-0",
+    7.5,
+    1.715
+   ]
+  ],
+  "Onesto. È già un inizio.": [
+   [
+    "toni-0",
+    9.315,
+    1.575
+   ]
+  ],
+  "Toni. Cinquant’anni di lamine. Le ginocchia, ottanta.": [
+   [
+    "toni-0",
+    10.99,
+    3.115
+   ]
+  ],
+  "La curva la fa lo spigolo. Tu devi solo non disturbare.": [
+   [
+    "toni-0",
+    14.205,
+    3.305
+   ]
+  ],
+  "Io sono qui. La neve, fino ad aprile.": [
+   [
+    "toni-0",
+    17.61,
+    1.985
+   ]
+  ],
+  "Di più! Ginocchia dentro la curva!": [
+   [
+    "toni-0",
+    19.695,
+    2.265
+   ]
+  ],
+  "Passa fra i pali. E inclina, non girare le spalle!": [
+   [
+    "toni-0",
+    22.06,
+    2.895
+   ]
+  ],
+  "Senti il binario? Se senti grattare, è formaggio.": [
+   [
+    "toni-0",
+    25.055,
+    2.845
+   ]
+  ],
+  "Adesso più stretto. Aspetta che lo sci ti porti.": [
+   [
+    "toni-1",
+    0.0,
+    2.715
+   ]
+  ],
+  "Due binari puliti. Mi è entrato qualcosa nell’occhio.": [
+   [
+    "toni-1",
+    2.815,
+    2.835
+   ]
+  ],
+  "Metà lama e metà rastrello. Ma la metà buona è buona.": [
+   [
+    "toni-1",
+    5.75,
+    2.975
+   ]
+  ],
+  "Una volta qui si correva la Discesa del Giovo.": [
+   [
+    "toni-1",
+    8.825,
+    2.395
+   ]
+  ],
+  "Tutta la valle, dal Blosegg alle case. Senza pubblico pagante.": [
+   [
+    "toni-1",
+    11.32,
+    3.715
+   ]
+  ],
+  "Ora la vuole Volpe, il campione. Per il suo club privato.": [
+   [
+    "toni-1",
+    15.135,
+    3.525
+   ]
+  ],
+  "Serve qualcuno che lo batta. Non guardare dietro, parlo con te.": [
+   [
+    "toni-1",
+    18.76,
+    3.475
+   ]
+  ],
+  "Brodo! L’unica medicina che non discute.": [
+   [
+    "toni-1",
+    22.335,
+    2.505
+   ]
+  ],
+  "Ne manca. Lo avete annaffiato, il larice?": [
+   [
+    "toni-1",
+    24.94,
+    2.475
+   ]
+  ],
+  "Non ne manca una goccia. Hai le ginocchia di velluto.": [
+   [
+    "toni-1",
+    27.515,
+    2.865
+   ]
+  ],
+  "Greta non scia. Ha paura. Vero, Greta?": [
+   [
+    "toni-2",
+    0.0,
+    2.755
+   ]
+  ],
+  "Non guardarmi così. È il ginocchio nuovo. Quello vecchio sta bene.": [
+   [
+    "toni-2",
+    2.855,
+    3.805
+   ]
+  ],
+  "La slitta ti segue in ritardo. Tu curva prima, e largo.": [
+   [
+    "toni-2",
+    6.76,
+    3.545
+   ]
+  ],
+  "Così. Senti il peso dietro? Non litigarci.": [
+   [
+    "toni-2",
+    10.405,
+    2.655
+   ]
+  ],
+  "Ho visto gente scendere peggio. Senza slitta.": [
+   [
+    "toni-2",
+    13.16,
+    2.395
+   ]
+  ],
+  "Bel viaggio. La Discesa però adesso è tua.": [
+   [
+    "toni-2",
+    15.655,
+    2.225
+   ]
+  ],
+  "Ho un quaderno. Ogni gobba, ogni curva, dal 1974.": [
+   [
+    "toni-2",
+    17.98,
+    4.615
+   ]
+  ],
+  "Nell’89 una ragazza volava. Cadde a due curve dalla fine.": [
+   [
+    "toni-2",
+    22.695,
+    4.255
+   ]
+  ],
+  "Mi fermai. Il pettorale 7 non disse mai il suo nome.": [
+   [
+    "toni-2",
+    27.05,
+    3.125
+   ]
+  ],
+  "Il quaderno. Non c’è più. Berretto viola, è sceso di qui!": [
+   [
+    "toni-2",
+    30.275,
+    3.015
+   ]
+  ],
+  "Milo. Gli ho insegnato io a stare in piedi, a quel… regista.": [
+   [
+    "toni-3",
+    0.0,
+    3.815
+   ]
+  ],
+  "Mettiti a uovo e vai! Io con le stampelle faccio il tifo.": [
+   [
+    "toni-3",
+    3.915,
+    3.515
+   ]
+  ],
+  "Va bene. Tanto ha la telecamera pesante.": [
+   [
+    "toni-3",
+    7.53,
+    2.345
+   ]
+  ],
+  "Giù! A uovo! Mani davanti!": [
+   [
+    "toni-3",
+    9.975,
+    2.115
+   ]
+  ],
+  "Chiudi gli angoli: la strada corta è dentro!": [
+   [
+    "toni-3",
+    12.19,
+    2.425
+   ]
+  ],
+  "Ci siamo. Due chilometri e mezzo, fino alle case di Racines.": [
+   [
+    "toni-3",
+    14.715,
+    3.435
+   ]
+  ],
+  "In piano, basso! È lì che ti scappa, il signorino.": [
+   [
+    "toni-3",
+    18.25,
+    3.265
+   ]
+  ],
+  "Ancora la Discesa? Si può sempre finire in un altro modo.": [
+   [
+    "toni-3",
+    21.615,
+    3.445
+   ]
+  ],
+  "Lama nelle curve, uovo in piano. Lo sai già. Respira.": [
+   [
+    "toni-3",
+    25.16,
+    3.475
+   ]
+  ],
+  "La montagna non scappa. Lui forse sì.": [
+   [
+    "toni-3",
+    28.735,
+    2.205
+   ]
+  ],
+  "Lama! Tieni la linea!": [
+   [
+    "toni-4",
+    0.0,
+    1.335
+   ]
+  ],
+  "Adesso spiana: uovo!": [
+   [
+    "toni-4",
+    1.435,
+    1.105
+   ]
+  ],
+  "È il pezzo del quaderno. Fidati e lascia correre!": [
+   [
+    "toni-4",
+    2.64,
+    2.725
+   ]
+  ],
+  "Primo! Cinquant’anni che aspetto di dirlo di qualcuno.": [
+   [
+    "toni-4",
+    5.465,
+    3.215
+   ]
+  ],
+  "Hai vinto. Nell’89, io ho perso così. E dormo benissimo.": [
+   [
+    "toni-4",
+    8.78,
+    3.875
+   ]
+  ],
+  "Sotto i suoi sci c’è della fonduta. Mi guardi negli occhi?": [
+   [
+    "toni-4",
+    12.755,
+    3.115
+   ]
+  ],
+  "…Pettorale 7?": [
+   [
+    "toni-4",
+    15.97,
+    0.895
+   ]
+  ],
+  "Uno che hai mandato sulla pista sbagliata. Tu, domani, ti alleni.": [
+   [
+    "toni-4",
+    16.965,
+    4.125
+   ]
+  ],
+  "Il pettorale lascialo lì. Sul palo.": [
+   [
+    "toni-4",
+    21.19,
+    2.135
+   ]
+  ],
+  "La Discesa si corre ogni giorno. Se ti torna la pancia, sai dove sono.": [
+   [
+    "toni-4",
+    23.425,
+    4.335
+   ]
   ]
  }
 }

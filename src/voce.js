@@ -1,4 +1,6 @@
 import { Incisioni, canaleMusica, sottoVoce } from './incisioni.js'
+import { uscitaVoce } from './acustica-voci.js'
+import { legaLabbra } from './labbra-voce.js'
 import { VociVicine } from './voci-vicine.js'
 import incise from './battute-incise.json' with { type: 'json' }
 
@@ -146,8 +148,10 @@ export class Voce {
         if (this.ora !== q) return
         if (q.scade <= performance.now()) return this.fatto(q)
         if (tagli.every(([nome]) => this.banca.pronte.has(nome))) {
-          const traccia = this.banca.sequenza(tagli, this.suono.fine, () => this.fatto(q))
+          const ambiente = q.o.ambiente ?? (q.o.detto ? 'valle' : null)
+          const traccia = this.banca.sequenza(tagli, uscitaVoce(this.suono, ambiente), () => this.fatto(q))
           q.ferma = traccia.ferma
+          if (q.o.detto) q.slega = legaLabbra(q.o.detto, c, this.banca.pronte.get(tagli[0][0]), tagli[0])
           sottoVoce(c, true)
           return
         }
@@ -174,6 +178,7 @@ export class Voce {
   fatto(q) {
     if (this.ora !== q) return
     clearTimeout(q.timer)
+    q.slega?.()
     this.ora = null
     q.fine()
     this.avanti()
@@ -193,6 +198,7 @@ export class Voce {
     if (!q) return
     this.ora = null
     clearTimeout(q.timer)
+    q.slega?.()
     q.ferma?.()
     q.fine()
     if (this.suono?.c) sottoVoce(this.suono.c, false)

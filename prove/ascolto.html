@@ -32,7 +32,7 @@ input{width:100%;accent-color:#c6360b}
 <header><main><b>Spigolo / Racines</b><h1>Voci in pista</h1>
 <p>Ascolta il maestro e passa fra due persone che parlano. In cuffia puoi seguire la direzione delle voci.</p></main></header>
 <main>
-<nav aria-label="Scena"><button aria-pressed="true" data-z="terrazza">Terrazza</button><button aria-pressed="false" data-z="pista">Pista</button><button aria-pressed="false" data-z="maestro">Maestro</button><button aria-pressed="false" data-z="avvisi">In discesa</button><button aria-pressed="false" data-z="distanza">Rifugio</button></nav>
+<nav aria-label="Scena"><button aria-pressed="true" data-z="terrazza">Terrazza</button><button aria-pressed="false" data-z="pista">Pista</button><button aria-pressed="false" data-z="maestro">Maestro</button><button aria-pressed="false" data-z="avvisi">In discesa</button><button aria-pressed="false" data-z="distanza">Rifugio</button><button aria-pressed="false" data-z="toni">Toni</button></nav>
 <section>
 <h2 id="titolo">Conversazioni</h2>
 <select id="scelte" aria-label="Battuta"></select>
@@ -46,6 +46,7 @@ input{width:100%;accent-color:#c6360b}
 <small>Le nuove voci sono generate con Supertonic 3 di Supertone. I file sono locali. La sintesi del dispositivo serve per ascoltare la versione precedente del maestro.</small>
 </main>
 <script type="module">
+import { uscitaVoce } from '../src/acustica-voci.js'
 import { Incisioni } from '../src/incisioni.js'
 import { VociVicine } from '../src/voci-vicine.js'
 import { FRASI, segmenti } from '../src/voce.js'
@@ -134,7 +135,8 @@ el('#ora').onclick=async()=>{
     el('#frase').textContent=pezzi.map(t=>testi.filter(r=>r.chiave===t)[variante%dati.frasi[t].length].testo).join(' ')
     stato('Variante '+(variante+1)+' di '+n)
     variante=(variante+1)%n
-    traccia=banca.sequenza(tagli,suono.fine,()=>{})
+    const ambiente=zona==='toni'?(testi.find(t=>t.chiave===k).umore==='richiamo'?'radio':'valle'):null
+    traccia=banca.sequenza(tagli,uscitaVoce(suono,ambiente),()=>{})
     return
   }
   const scena=dati.scene[zona][i], turni=dialoghi()[i]
