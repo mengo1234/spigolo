@@ -24,7 +24,7 @@ export function ammacca(o, p, dir, prof, r) {
 
 export class Danni {
   constructor(G) { this.G = G; this.fuochi = []; vivo.su('botto', (e) => this.scoppiata(e.x, e.z, e.r ?? 8)) }
-  get fumo() { const g = this.G.S?.R?.extra?.azione?.granate; if (g && !g.pronto) g.crea(this.G.M.scena); return g?.fumo ?? null }
+  /* crea() accende tutta l'azione: senza, lampo e onda dello scoppio restano fermi a mezz'aria */ get fumo() { const az = this.G.S?.R?.extra?.azione; if (az?.scena && !az.fatto) az.crea(); const g = az?.granate; if (g && !g.pronto) g.crea(this.G.M.scena); return g?.fumo ?? null }
   /** Una botta: quanto toglie, e dove (punto e verso nel mondo) se si deve vedere. */
   botta(q, quanto, dove) {
     if (quanto <= 0) return; const prima = q.vita; q.vita = Math.max(0, q.vita - quanto)
@@ -52,10 +52,12 @@ export class Danni {
   }
   scoppia(f) {
     const q = f.q, az = this.G.S?.R?.extra?.azione, sc = this.G.sc ?? az?.scena, x = f.x, y = f.y + 0.4, z = f.z; if (this.G.q === q) this.G.scendi({ v: 6, dx: caso(-1, 1), dz: caso(-1, 1) }); q.brucia = false; q.bruciato = true; q.vita = 0; q.motore = false
-    if (az && sc?.fxAp) az.granate.scoppia(this.G.S, sc, this.G.A, x, y, z, 'granata'); else this.G.M.urti?.scoppio(x, z, 7, 9)
+    if (az && sc?.fxAp && this.fumo) az.granate.scoppia(this.G.S, sc, this.G.A, x, y, z, 'granata'); else this.G.M.urti?.scoppio(x, z, 7, 9)
     q.visto.telaio.traverse((o) => { if (!o.isMesh || o.userData.condivisa) return; o.material = o.material.clone(); o.material.color?.lerp(NERO, 0.86); o.material.roughness = 0.95 }); if (q.T.di === 'slitta' && !q.f.giu) { q.f.vy = 4; q.scosso = true; q.quieto = 0; q.f.ribalta(1); q.f.rollio = 0.3 } this.fuochi.push({ resti: true, t: 0, dura: 22, forza: 0.7, r: f.r * 0.8, x, y: f.y, z })
   }
   passo(dt, S, A) {
+    // il fumo è in comune con le granate, che lo fanno avanzare solo ad armi accese: se nessuno l'ha mosso dall'ultima volta, lo muove il mezzo
+    const c = S.R?.extra?.azione?.granate?.fumo; if (c) { if (c.passi === this.passi) c.passo(dt); this.passi = c.passi }
     const F = this.fuochi.length || this.G.lista.some((q) => q.f && q.vita < 0.5 && !q.perso) ? this.fumo : null; if (!F) return; const d = S.d
     for (const q of this.G.lista) if (q.f && !q.brucia && !q.perso && q.vita < 0.5 && (q.motore || q.vita < 0.25) && Math.hypot(q.f.x - d.x, q.f.z - d.z) < 90 && Math.random() < dt * (4 + 14 * (0.5 - q.vita))) { const s = Math.sin(q.f.rotta), c = Math.cos(q.f.rotta), a = q.T.di === 'gatto' ? 1.4 : 0.7, g = q.vita < 0.25 ? 0.12 : 0.42; F.lancia(FUMO, q.f.x + s * a, q.f.y + (q.T.di === 'gatto' ? 1.5 : 0.8), q.f.z - c * a, q.f.vx * 0.4 + caso(-0.3, 0.3), caso(0.8, 1.6), q.f.vz * 0.4 + caso(-0.3, 0.3), caso(0.3, 0.6), caso(1.2, 2.2), g) }
     for (let i = this.fuochi.length - 1; i >= 0; i--) {

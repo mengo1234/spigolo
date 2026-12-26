@@ -22,7 +22,7 @@ export class Fumo {
   }
   lancia(tipo, x, y, z, vx, vy, vz, dim, dura, r = 0.3, g = r, b = r, dopo = 0) { const k = (this.i = (this.i + 1) % N) * S; this.s.set([x, y, z, vx, vy, vz, dura + dopo, dura, dim, r, g, b, tipo], k); this.vivi = Math.max(this.vivi, this.i + 1) }
   passo(dt) {
-    const s = this.s; let n = 0, ultimo = 0; const L = this.ord ??= []; L.length = 0
+    this.passi = (this.passi ?? 0) + 1; const s = this.s; let n = 0, ultimo = 0; const L = this.ord ??= []; L.length = 0
     for (let i = 0; i < this.vivi; i++) {
       const k = i * S; if (s[k + 6] <= 0) continue; s[k + 6] -= dt; if (s[k + 6] <= 0) continue; ultimo = i + 1; if (s[k + 6] > s[k + 7]) continue; // parte più tardi
       const t = s[k + 12], f = Math.exp(-dt * (t === 2 ? 0.9 : 2.1)); s[k + 3] *= f; s[k + 5] *= f; s[k + 4] = s[k + 4] * f + (t === 2 ? -4.5 : 0.7) * dt; s[k] += s[k + 3] * dt; s[k + 1] += s[k + 4] * dt; s[k + 2] += s[k + 5] * dt

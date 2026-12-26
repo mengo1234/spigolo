@@ -55,9 +55,13 @@ export class CaricoLama {
       const c = o.c; if (o.tocca) { o.toccato = this.t; this.sveglia(o); if (o.tocca > c.massa * 1.6 && !(o.zitto > this.t)) { o.zitto = this.t + 0.35; this.G.M.urti?.suona(c.materia, limita(o.tocca / 900 + 0.12, 0, 0.9), c.p[0], c.p[2]) } }
       // mentre la lama sale da terra prende la neve con tutto quello che c'è dentro: il pezzo viene su in quel cuscino, tirato verso l'acciaio, poi è solo appoggiato
       const preso = this.t - o.toccato < 0.35; if (alza && !svuota) {
-        W.fromArray(c.p).applyMatrix4(INV); if (basso) o.preso = o.preso || Math.abs(W.x) < LAMA.mezza - 0.1 && W.z > LAMA.z - 0.3 && W.z < LAMA.z + 1.35 + Math.min(0.5, c.raggio * 0.2) && W.y < 1.5 && W.y > -0.7
+        W.fromArray(c.p).applyMatrix4(INV); if (basso) o.preso = o.preso || Math.abs(W.x) < LAMA.mezza - 0.1 && W.z > LAMA.z - 0.3 && W.z < LAMA.z + 1.35 + Math.min(0.5, c.raggio * 0.2) && W.y < (o.di === 'rami' ? 2.4 : 1.5) && W.y > -0.7
         if (o.preso) { const r = punti(c, o.di === 'rami').r, dy = limita((0.24 + r - W.y) * 3, 0, 1.3), dz = limita((LAMA.z + 0.2 + r - W.z) * 3, -1.6, 0); V.fromArray(c.p); this.va(V, dt, U); W.set(0, dy, dz); const l = W.length(); W.transformDirection(M4).multiplyScalar(l); const k = 1 - Math.exp(-dt * CARICO.impasto * limita(900 / c.massa, 0.4, 1)); for (let i = 0; i < 3; i++) { c.v[i] += (U[i] + W.getComponent(i) - c.v[i]) * k; c.w[i] *= 1 - k * 0.7 } c.v[1] += 9.81 * dt * 0.85; o.toccato = this.t; this.sveglia(o) }
       } else o.preso = false
+      if (o.di === 'rami' && preso && !svuota) { // un fusto spezzato non sta in piedi: si corica di traverso alla lama, dalla parte dove già pende
+        const g = c.gira(0, 1, 0); if (Math.abs(g[1]) > 0.3) { V.set(...g).transformDirection(INV); o.verso ??= Math.abs(V.x) > 0.08 ? Math.sign(V.x) : (W.fromArray(c.p).applyMatrix4(INV).x > 0 ? -1 : 1); W.set(-V.z * 0.6, 0, -o.verso * Math.sign(g[1])).transformDirection(M4); const k = dt * 5.5; for (let i = 0; i < 3; i++) c.w[i] += W.getComponent(i) * k; o.toccato = this.t; this.sveglia(o) }
+        // la chioma è impigliata nella neve spinta: il fusto non scappa di fianco, si porta verso il mezzo
+        const x = W.fromArray(c.p).applyMatrix4(INV).x; V.fromArray(c.p); this.va(V, dt, U); V.set(1, 0, 0).transformDirection(M4); const vuole = limita(-x * 1.6, -1.5, 1.5), ha = (c.v[0] - U[0]) * V.x + (c.v[1] - U[1]) * V.y + (c.v[2] - U[2]) * V.z, k = (vuole - ha) * (1 - Math.exp(-dt * 6)); for (let i = 0; i < 3; i++) c.v[i] += V.getComponent(i) * k }
       const su = preso && c.p[1] - this.G.M.altezza(c.p[0], c.p[2]) > 0.55 && lama.b > 0.3; o.sopra = su ? 1 : 0; if (su) { massa += c.massa; pezzi++; c.aTerra = false } else if (preso) spinge += c.massa
       if (o.tocca || preso) this.disegna(o)
     }
