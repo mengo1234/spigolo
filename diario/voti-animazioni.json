@@ -5,10 +5,16 @@
   "Sulla panca/parla":{"prima":5,"dopo":8,"foglio":"codex-npc-mangia.jpg","nota":"La cliente interrompe il gesto per bere dalla cannuccia. Controllare ancora la mano attorno al manico."},
   "Passeggeri/aggancio al sedile":{"prima":2,"dopo":8,"foglio":"codex-npc-blosegg.jpg","nota":"Anche a Blosegg i corpi raggiungono il sedile. Si avverte ancora il cambio di carico."},
   "Passeggeri/entrata in cabina":{"prima":3,"dopo":8,"foglio":"codex-portasci.jpg","nota":"Gli sci restano sul vano che viaggia con la porta. Controllare ancora la presa delle dita."},
-  "Passeggeri/passaggio degli sci":{"prima":3,"dopo":8,"foglio":"codex-portasci.jpg","nota":"Alla discesa gli sci passano dal vano alla mano e poi alla spalla. Il guanto resta chiuso."},
+  "Passeggeri/passaggio degli sci":{"prima":3,"dopo":8,"foglio":"codex-dita.jpg","nota":"Pollice e dita seguono il bordo lungo il percorso."},
   "NPC sulla neve/presa dello sci in volo":{"prima":4,"dopo":8,"foglio":"codex-gesti-pista.jpg","nota":"L’atleta richiama la gamba sotto il palmo e accompagna il rientro. Il puntale scende ancora di 16 mm sotto il piano di riferimento."},
   "NPC sulla neve/indicazione":{"prima":5,"dopo":8,"foglio":"codex-gesti-pista.jpg","nota":"Gomito più basso, braccio teso e dito che anticipa il lato. Serve anche una ripresa frontale ravvicinata."},
   "NPC sulla neve/esultanza":{"prima":6,"dopo":8,"foglio":"codex-gesti-pista.jpg","nota":"Le gambe si raccolgono in volo e le aste si aprono con tempi diversi."},
   "NPC sulla neve/saluto":{"prima":6,"dopo":8,"foglio":"codex-gesti-pista.jpg","nota":"La mano oscilla sopra la testa e il polso guida il bastoncino. Da rivedere su pendio ripido."},
-  "Scene di gruppo/coperta":{"prima":4,"dopo":8,"foglio":"codex-coperta.jpg","nota":"La presa precede il distacco dal gancio, poi i due lembi arrivano sotto le dita. Controllare ancora le frange da dietro."}
+  "Scene di gruppo/coperta":{"prima":4,"dopo":8,"foglio":"codex-coperta.jpg","nota":"La presa precede il distacco dal gancio, poi i due lembi arrivano sotto le dita. Controllare ancora le frange da dietro."},
+  "Premi/cascata dal baule":{"prima":4,"dopo":8,"foglio":"codex-baule.jpg","nota":"Le monete escono dal coperchio e mantengono il conio in volo."},
+  "NPC sulla neve/presa della tavola in volo":{"prima":4,"dopo":8,"foglio":"codex-grab.jpg","nota":"Presa al centro fra gli scarponi, da provare in prospettiva sulla neve."},
+  "NPC sulla neve/bastoni":{"prima":5,"dopo":8,"foglio":"codex-presa-pista.jpg","nota":"Continuità del polso e dei bastoni fra distanze diverse. Resta il gomito nel saluto."},
+  "Scene di gruppo/salto dal tetto":{"prima":4,"dopo":8,"foglio":"codex-tetto.jpg","nota":"Stabili gli scarponi nella raccolta, corretti orli e trasporto."},
+  "Giocatore/trasporto sci":{"prima":3,"dopo":8,"foglio":"codex-presa-sci.jpg","nota":"La mano raccoglie gli sci e li porta fino alla spalla. Restano da controllare i freni."},
+  "Giocatore/presa dei bastoni":{"prima":4,"dopo":8,"foglio":"codex-presa-bastoni.jpg","nota":"Presa sul manico e bastoni fuori dal fianco nella spinta e a uovo."}
 }

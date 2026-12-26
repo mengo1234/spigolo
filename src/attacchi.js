@@ -1,3 +1,6 @@
+import { forcella, linguetta, registro } from './attacchi-pin.js'
+import { brugola as brugolaSci } from './viti-attacchi.js'
+import { cremagliera, apriBraccio, fulcro, levaSagomata, levaSalita, pedale, pernoSalita, ponteSalita, puntale } from './attacchi-sci.js'
 // Gli attacchi da sci (gara, pista, fuoripista, salita, bambini) e da tavola, i bastoni, e l'attrezzo intero in una maglia sola.
 // Misure prese dallo scarpone: risalto davanti a z −0,186 (alto 19 mm), dietro a z 0,169 (30 mm), suola a quota SUOLA_SCI.
 import * as THREE from 'three'
@@ -22,37 +25,53 @@ function daSci(o, tipo, y, mezza, c1, c2) {
   const b = y + (gara ? 0.0095 : 0.006); for (const [z, x] of [[-0.272, 0], [-0.142, 0.021], [-0.142, -0.021], [0.108, 0.021], [0.108, -0.021], [0.284, 0.014], [0.284, -0.014]]) o.vite(x, b - 0.0004, z, 0.0046)
   // ── puntale: carcassa, labbro sopra il risalto, ganasce coi rulli, appoggio che scorre, finestrella della taratura
   const q = bimbo ? 0.004 : 0
-  taratura(o,largo,q,c2)
+  taratura(o,largo,q,c2,tipo)
   o.corpo([[-0.297, 0.013 * largo, b, b + 0.014], [-0.29, 0.022 * largo, b - 0.001, b + 0.027], [-0.27, 0.031 * largo, b - 0.001, 0.0745 - q], [-0.244, 0.0365 * largo, b - 0.001, 0.0855 - q], [-0.216, 0.0365 * largo, b - 0.001, 0.0865 - q], [-0.2, 0.033 * largo, b - 0.001, 0.0845 - q], [-0.1905, 0.0285 * largo, b + 0.004, 0.081 - q]], C.vernice, c1, { e: 0.42, lati: 20 })
   o.corpo([[-0.216, 0.026, ORLO, 0.0885 - q], [-0.194, 0.0275, ORLO, 0.0875 - q], [-0.18, 0.0255, ORLO, 0.0845 - q], [-0.1765, 0.0215, ORLO, 0.0805]], C.plastica, NERO, { e: 0.35, lati: 14 })
   o.corpo([[-0.268, 0.0115, 0.072 - q, 0.0762 - q], [-0.25, 0.0145, 0.076, 0.0872 - q], [-0.222, 0.0145, 0.08, 0.0888 - q], [-0.214, 0.012, 0.08, 0.0885 - q]], C.vernice, c2, { e: 0.35, lati: 12 })
-  if (L < 2) { o.scatola(0.0135, 0.0018, 0.0095, C.vetrino, 0xf2f4f6, 0, 0.0886 - q, -0.236); o.tondo([0, b + 0.012, -0.3005], [0, b + 0.012, -0.292], 0.0075, C.metallo, FERRO, 14); o.tondo([0, b + 0.012, -0.3012], [0, b + 0.012, -0.299], 0.003, C.gomma, 0x08090a, 4) }
+  if (L < 2) { if (L) o.scatola(0.0135, 0.0018, 0.0095, C.vetrino, 0xf2f4f6, 0, 0.0886 - q, -0.236); o.tondo([0, b + 0.012, -0.3005], [0, b + 0.012, -0.292], 0.0075, C.metallo, FERRO, 14); o.tondo([0, b + 0.012, -0.3012], [0, b + 0.012, -0.299], 0.003, C.gomma, 0x08090a, 4) }
   for (const s of [-1, 1]) {
     parete(o, [[s * 0.027, -0.212], [s * 0.0395, -0.201], [s * 0.0465, -0.182], [s * 0.0452, -0.161]], S0 + 0.003, ORLO + 0.004 - q, 0.0095, C.vernice, c1); parete(o, [[s * 0.0415, -0.203], [s * 0.0498, -0.186], [s * 0.0505, -0.17]], S0 + 0.009, ORLO - 0.004, 0.0035, C.vernice, c2)
     if (L < 2) o.tondo([s * 0.0425, S0 + 0.002, -0.1585], [s * 0.0425, ORLO + 0.002, -0.1585], 0.0042, C.metallo, FERRO, 10)
   }
-  o.scatola(0.058, S0 - 0.004 - b, 0.044, C.plastica, NERO, 0, (S0 - 0.004 + b) / 2, -0.158); o.scatola(0.062, 0.0042, 0.04, C.metallo, 0xaab0b7, 0, S0 - 0.0021, -0.158, 0, 0, 0, 0.0014); if (L < 1) for (let k = -2; k <= 2; k++) o.scatola(0.052, 0.0008, 0.002, C.plastica, 0x33383e, 0, S0 + 0.0002, -0.158 + k * 0.007)
+  o.scatola(0.058, S0 - 0.004 - b, 0.044, C.plastica, NERO, 0, (S0 - 0.004 + b) / 2, -0.158)
+  if (!L) puntale(o, tipo, q, c2, b)
+  else o.scatola(0.062, 0.0042, 0.04, C.metallo, 0xaab0b7, 0, S0 - 0.0021, -0.158, 0, 0, 0, 0.0014)
   // ── talloniera: binario dentato, pedale, torre, morso con le ali, leva con la fossetta per il bastone
-  o.scatola(0.042, 0.007, 0.17, C.metallo, 0x9fa6ad, 0, b + 0.0032, 0.206, 0, 0, 0, 0.0015); if (L < 1) for (let k = 0; k < 9; k++) o.scatola(0.012, 0.0015, 0.0025, C.gomma, 0x0c0d0f, 0, b + 0.0072, 0.262 + k * 0.0034)
+  o.scatola(0.042, 0.007, 0.17, C.metallo, 0x9fa6ad, 0, b + 0.0032, 0.206, 0, 0, 0, 0.0015)
+  if (!L) cremagliera(o,b)
   o.corpo([[0.1, 0.027, b, S0 - 0.004], [0.106, 0.031, b, S0 - 0.0006], [0.158, 0.031, b, S0 - 0.0006], [0.166, 0.028, b, S0 - 0.003]], C.plastica, NERO, { e: 0.3, lati: 12 })
   o.corpo([[0.176, 0.026 * largo, b + 0.005, 0.078], [0.186, 0.0325 * largo, b + 0.004, 0.094], [0.212, 0.0345 * largo, b + 0.004, 0.103], [0.24, 0.032 * largo, b + 0.004, 0.098], [0.262, 0.025 * largo, b + 0.005, 0.072], [0.272, 0.016 * largo, b + 0.006, 0.05]], C.vernice, c1, { e: 0.45, lati: 20 })
-  if (L < 2) { o.tondo([0, 0.062, 0.262], [0, 0.0585, 0.2755], 0.0105, C.metallo, FERRO, 16); o.tondo([0, 0.0588, 0.274], [0, 0.0582, 0.2765], 0.0042, C.gomma, 0x08090a, 4); o.scatola(0.012, 0.002, 0.011, C.vetrino, 0xf2f4f6, 0, 0.0985, 0.236, 0.3) }
+  if (!L) o.entro(0,.0582,.2765,.254,0,0,()=>brugolaSci(o,0,0,0,.0105,0,18,.015))
+  else if (L < 2) { o.tondo([0, 0.062, 0.262], [0, 0.0585, 0.2755], 0.0105, C.metallo, FERRO, 16); o.tondo([0, 0.0588, 0.274], [0, 0.0582, 0.2765], 0.0042, C.gomma, 0x08090a, 4); o.scatola(0.012, 0.002, 0.011, C.vetrino, 0xf2f4f6, 0, 0.0985, 0.236, 0.3) }
   talloniera(o,largo,c2)
-  const alza = (v) => { const y0 = 0.098, z0 = 0.226, a = -0.85, dy = v.y - y0, dz = v.z - z0; v.y = y0 + dy * Math.cos(a) + dz * Math.sin(a); v.z = z0 + dz * Math.cos(a) - dy * Math.sin(a) }
+  if (!L) fulcro(o,largo)
+  const alza = (v) => { const y0 = 0.098, z0 = 0.226, a = -0.41, dy = v.y - y0, dz = v.z - z0; v.y = y0 + dy * Math.cos(a) + dz * Math.sin(a); v.z = z0 + dz * Math.cos(a) - dy * Math.sin(a) }
   o.muovi = alza // quando ti stacchi il morso si alza e la leva va giù
+  if (!L) o.scatola(.044,.002,.013,C.gomma,NERO,0,.08704,.154,0,0,0,.00045)
   o.corpo([[0.1455, 0.018, 0.0868, 0.0915], [0.15, 0.0265, 0.0868, 0.0985], [0.168, 0.0315 * largo, 0.0868, 0.1085], [0.192, 0.0335 * largo, 0.088, 0.1165], [0.214, 0.031 * largo, 0.094, 0.1185], [0.228, 0.026, 0.1, 0.1165]], C.vernice, c1, { e: 0.42, lati: 18 })
   for (const s of [-1, 1]) parete(o, [[s * 0.0375, 0.158], [s * 0.0425, 0.17], [s * 0.0405, 0.19], [s * 0.033, 0.204]], 0.066, 0.1, 0.0085, C.vernice, c1)
-  o.entro(0, 0.1165, 0.232, 0.42, 0, 0, () => { // la leva
+  o.entro(0, 0.1165, 0.232, 0.13, 0, 0, () => { // la leva
     appoggio(o,largo)
+    if (!L) return levaSagomata(o,largo,c2,tipo)
     o.corpo([[-0.022, 0.0215, -0.004, 0.0045], [0, 0.0265 * largo, -0.0045, 0.0065], [0.05, 0.0265 * largo, -0.004, 0.0062], [0.074, 0.0235 * largo, -0.0035, 0.0055], [0.081, 0.016, -0.0025, 0.0035]], C.vernice, c2, { e: 0.36, lati: 16 }); o.metti(new THREE.CylinderGeometry(0.0098, 0.0112, 0.0022, L ? 12 : 20), C.gomma, 0x0d0f11, 0, 0.0062, 0.055); if (L < 2) for (const k of [-1, 0, 1]) o.scatola(0.03, 0.0016, 0.0032, C.gomma, 0x0d0f11, 0, 0.0066, 0.018 + k * 0.0075) })
   freni(o, b, mezza, c2, 0.128, 0.262)
 }
 /** I freni: chiusi stanno lungo i fianchi, sopra la lamina; senza scarpone scattano giù e fermano lo sci. */
 function freni(o, b, mezza, colore, z0, z1) {
-  const y0 = b + 0.012, gira = 0.92, fuori = 0.009, x1 = Math.max(mezza - 0.0035, 0.036)
-  o.muovi = (v) => { const dy = v.y - y0, dz = v.z - z0, k = Math.min(1, Math.max(0, (dz + 0.004) / 0.05)); v.y = y0 + dy * Math.cos(gira) - dz * Math.sin(gira); v.z = z0 + dz * Math.cos(gira) + dy * Math.sin(gira); v.x += Math.sign(v.x) * fuori * k }
+  const y0 = b + 0.012, gira = 0.92, fuori = 0.009, x1 = Math.max(mezza + 0.0105, 0.044)
+  o.muovi = v => {
+    const dy = v.y - y0, dz = v.z - z0, k = Math.min(1, Math.max(0, (dz + .004) / .05))
+    v.y = y0 + dy * Math.cos(gira) - dz * Math.sin(gira)
+    v.z = z0 + dz * Math.cos(gira) + dy * Math.sin(gira)
+    // A solette accostate il braccio destro scavalca il sinistro dell'altro sci.
+    // La piega arriva fino al pattino: anche le estremità larghe si
+    // incastrano durante l'accostamento, una dentro e l'altra fuori.
+    v.x += (Math.sign(v.x) * fuori + .0082) * k
+  }
+  if (!o.livello) pedale(o, y0, z0, z0 > .14, gira)
   for (const s of [-1, 1]) {
-    o.filo([[s * 0.012, y0 + 0.006, z0 + 0.004], [s * 0.03, y0 + 0.004, z0 + 0.004], [s * x1, y0 + 0.002, z0 + 0.03], [s * x1, y0 + 0.001, z1 - 0.05], [s * x1, y0, z1]], 0.0026, C.metallo, FERRO, { lati: 7, passi: 22, teso: 0.4 })
+    o.filo([[s * 0.012, y0, z0], [s * (x1 - .007), y0, z0], [s * x1, y0 + 0.002, z0 + 0.017], [s * x1, y0 + 0.001, z1 - 0.05], [s * x1, y0, z1]], 0.0026, C.metallo, FERRO, { lati: 7, passi: 22, teso: 0.4 })
     o.corpo([[z1 - 0.036, 0.0034, y0 - 0.005, y0 + 0.0042, s * x1], [z1 - 0.028, 0.0058, y0 - 0.0078, y0 + 0.0062, s * x1], [z1 + 0.006, 0.0062, y0 - 0.0092, y0 + 0.0066, s * x1], [z1 + 0.018, 0.0036, y0 - 0.006, y0 + 0.004, s * x1]], C.plastica, colore, { e: 0.5, lati: 10 })
   }
   o.muovi = null
@@ -68,12 +87,14 @@ function daSalita(o, y, mezza, c1, c2) {
     // sulla piastra e risale fino all'asse della bussola, anche a sci vuoto.
     const asse = S0 + 0.0105, h = asse - b
     o.entro(0, b, -0.168, 0, 0, 0, () => {
-      o.corpo([[-0.021, 0.005, -0.001, 0.011, s * 0.026],
+      o.corpo([[-0.020, 0.005, -0.001, 0.011, s * 0.026],
         [-0.014, 0.007, -0.002, 0.017, s * 0.027],
         [0.006, 0.007, -0.001, 0.015, s * 0.027],
-        [0.012, 0.005, 0, 0.009, s * 0.025]], C.vernice, c1, { e: 0.38, lati: 10 })
+        [0.011, 0.005, 0, 0.009, s * 0.025]], C.vernice, c1, { e: 0.38, lati: 10 })
+      o.muovi = apriBraccio(s,b)
       o.entro(0.030 * s, 0.006, 0, 0, 0, -s * 0.345, () => {
         const alto = (h - 0.006) / Math.cos(0.345)
+        if (!L) return forcella(o,alto,c2,s)
         o.corpo([[-0.021, 0.0045, -0.005, 0.019], [-0.009, 0.0064, -0.006, alto + 0.003],
           [0, 0.0068, -0.006, alto + 0.006], [0.006, 0.006, -0.006, alto + 0.004],
           [0.012, 0.0045, -0.005, 0.023]], C.vernice, c2, { e: 0.4, lati: 12 })
@@ -81,19 +102,33 @@ function daSalita(o, y, mezza, c1, c2) {
       o.tondo([s * 0.049, h, 0], [s * 0.0355, h, 0], 0.0036, C.metallo, FERRO, 10, 0.0022)
       if (L < 2) {
         o.tondo([s * 0.039, h, 0], [s * 0.053, h, 0], 0.0065, C.metallo, 0x484d54, 16)
-        o.tondo([s * 0.052, h, 0], [s * 0.054, h, 0], 0.0046, C.metallo, FERRO, 12)
-        o.tondo([s * 0.053, h, 0], [s * 0.0541, h, 0], 0.0022, C.gomma, NERO, 6)
-        o.tondo([s * 0.018, 0.008, -0.006], [s * 0.038, 0.008, -0.006], 0.0043, C.metallo, FERRO, 12)
+        if (!L) brugolaSci(o,s*.0544,h,0,.0049,s)
+        else {
+          o.tondo([s * 0.052, h, 0], [s * 0.054, h, 0], 0.0046, C.metallo, FERRO, 12)
+          o.tondo([s * 0.053, h, 0], [s * 0.0541, h, 0], 0.0022, C.gomma, NERO, 6)
+        }
       }
+      o.muovi = null
+      if (L < 2) pernoSalita(o,s)
     })
     o.filo([[s * 0.017, b + 0.008, -0.186], [s * 0.017, b + 0.009, -0.215]], 0.0052, C.metallo, 0x8d949b, { passi: 4 })
   }
-  o.entro(0, b + 0.012, -0.2, -0.5, 0, 0, () => o.corpo([[-0.062, 0.009, -0.0025, 0.0025], [-0.052, 0.0125, -0.003, 0.0035], [-0.012, 0.0145, -0.004, 0.0045], [0.004, 0.017, -0.004, 0.0045]], C.vernice, c2, { e: 0.35, lati: 12 }))
-  o.scatola(0.05, S0 - 0.0015 - b, 0.02, C.gomma, NERO, 0, (S0 - 0.0015 + b) / 2, -0.128, 0, 0, 0, 0.003)
+  levaSalita(o, b, () => !L ? linguetta(o,c2) : o.corpo([[-0.062, 0.009, -0.0025, 0.0025], [-0.052, 0.0125, -0.003, 0.0035], [-0.012, 0.0145, -0.004, 0.0045], [0.004, 0.017, -0.004, 0.0045]], C.vernice, c2, { e: 0.35, lati: 12 }))
+  // Gli stampi ridotti degli NPC usano la suola piana da 54,5 mm.
+  const piano = S0 + (L ? -.0015 : .00042)
+  if (!L) ponteSalita(o,b,piano,c2)
+  else o.scatola(0.05, piano - b, 0.02, C.gomma, NERO, 0, (piano + b) / 2, -0.128, 0, 0, 0, 0.003)
   // dietro
-  o.corpo([[0.168, 0.017, y - 0.001, b - 0.001], [0.176, 0.024, y - 0.001, b], [0.272, 0.024, y - 0.001, b], [0.28, 0.017, y - 0.001, b - 0.001]], C.vernice, c1, { e: 0.25, lati: 12 }); for (const [z, x] of [[0.184, 0.016], [0.184, -0.016], [0.266, 0.015], [0.266, -0.015]]) o.vite(x, b - 0.0004, z)
+  o.corpo([[0.168, 0.017, y - 0.001, b - 0.001], [0.176, 0.024, y - 0.001, b], [0.272, 0.024, y - 0.001, b], [0.28, 0.017, y - 0.001, b - 0.001]], C.vernice, c1, { e: 0.25, lati: 12 }); for (const [z, x] of [[0.184, 0.016], [0.184, -0.016], [0.266, 0.015], [0.266, -0.015]]) {
+    if (L) o.vite(x, b - 0.0004, z)
+    else brugolaSci(o,x,b+.00135,z,.0043,'su')
+  }
   o.metti(new THREE.LatheGeometry([[0, 0], [0.0225, 0], [0.0232, 0.008], [0.0205, 0.012], [0.0205, 0.05], [0.0185, 0.056], [0, 0.057]].map(([r, h]) => new THREE.Vector2(r, h)), L === 2 ? 10 : 24), C.vernice, c1, 0, b, 0.222)
-  o.scatola(0.032, 0.03, 0.026, C.vernice, c2, 0, S0 + 0.018, 0.206, 0, 0, 0, 0.005); for (const s of [-1, 1]) o.tondo([s * 0.0105, S0 + 0.018, 0.196], [s * 0.0105, S0 + 0.018, 0.171], 0.0024, C.metallo, FERRO, 8)
+  if (!L) registro(o,b,c2)
+  o.muovi = v => { v.z += .011 }
+  o.scatola(0.032, 0.03, 0.026, C.vernice, c2, 0, S0 + 0.018, 0.206, 0, 0, 0, 0.005); for (const s of [-1, 1]) o.tondo([s * 0.0105, S0 + 0.018, 0.196], [s * 0.0105, S0 + 0.018, 0.1665], 0.0024, C.metallo, FERRO, 8)
+  if (!L) for (const s of [-1,1]) o.tondo([s*.0105,.074,.195],[s*.0105,.074,.189],.0053,C.metallo,0x444c57,12,.0042)
+  o.muovi = null
   o.entro(0, b + 0.06, 0.225, 0.12, 0, 0, () => { o.scatola(0.036, 0.006, 0.046, C.vernice, c2, 0, 0.001, 0, 0, 0, 0, 0.0025); o.scatola(0.028, 0.0055, 0.034, C.plastica, NERO, 0, 0.0068, 0.002, -0.05, 0, 0, 0.0022) }) // gli alzatacchi ripiegati
   freni(o, b - 0.003, mezza, c2, 0.142, 0.262)
 }
@@ -205,7 +240,9 @@ function ferramenta(o, F, tipo, c1, c2, tavola) {
 /** Uno sci (con l'attacco) o una tavola (col cuscinetto per il piede libero e il laccio): una maglia sola, tre forme: punta, coda, e «aperto» per lo sci o «carica» per la tavola. */
 export function geometriaAttrezzo(id, livello = 0) {
   if (!id.startsWith('t-')) {
-    const D = SCI[id] ?? SCI.cresta, F = formaSci(id), y = F.alto * 1.055, o = new Officina(livello); daSci(o, F.attacco, y, F.larghi[1] / 2, D.c1, D.c2); ferramenta(o, F, F.attacco, D.c1, D.c2)
+    const D = SCI[id] ?? SCI.cresta, F = formaSci(id), y = F.alto * 1.055, o = new Officina(livello); daSci(o, F.attacco, y, F.larghi[1] / 2, D.c1, D.c2)
+    for (let i=1;i<o.T.length;i+=2) if(o.T[i]<7) o.T[i]+=10
+    ferramenta(o, F, F.attacco, D.c1, D.c2)
     return unite([lamina(F, { livello, fianco: D.fianco, ombre: [[-0.3, -0.12, 0.034], [0.09, 0.3, 0.032]] }), piegaCon(o.geometria(3), F)])
   }
   const D = TAVOLE[id] ?? TAVOLE['t-cresta'], F = formaTavola(id), y = taglio(F, 0.06).sp * 1.025, o = new Officina(livello), n = livello === 2 ? 2 : 3

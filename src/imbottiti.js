@@ -1,6 +1,8 @@
 // Sagoma da vicino dei passeggeri, costruita una volta per posa dall'operaio.
 // Mantiene la sartoria e l'atlante di folla.js. Le zone 0..4 seguono la
 // manica, 5..12 il guanto, 13..16 le cerniere. La destra aggiunge 32.
+import { IMPUGNATURA } from './presa-in-spalla.js'
+import { formaSci } from './attrezzi-grafiche.js'
 import { Quaternion, Vector3, Triangle } from 'three'
 
 const { sin, cos, abs, PI } = Math, TAU = 2 * PI
@@ -149,7 +151,7 @@ const mano = [
 function guanto(B, J, C, i, A) {
   const { griglia, Z, verso } = A, l = i ? -1 : 1
   const w = J.mani[i], direzione = w.clone().sub(J.gomiti[i]).normalize()
-  const q = verso(direzione, V(-l, .2, 0)), zona = n => Z('imbottito', i * 32 + n)
+  const q = verso(direzione, V(i && C.sciPortato ? -1 : -l, .2, 0)), zona = n => Z('imbottito', i * 32 + n)
   const posa = (v, x, y, z) => v.set(x, y, z).applyQuaternion(q).add(w)
   const ellisse = (t, pot) => Math.sign(t) * abs(t) ** pot
   griglia(B, polso.length - 1, 14, (k, j, v) => {
@@ -162,28 +164,65 @@ function guanto(B, J, C, i, A) {
     const larg = .048 + .003 * sin(k / 4 * PI) + .002 * sin(j / 6 * PI)
     posa(v, cos(a) * larg, -.022 + .006 * k, sin(a) * larg)
   }, (k, j) => zona(j === 1 || j === 4 ? 8 : 7), null, .58, false)
+  // Quando il paio è in spalla, il dorso segue la faccia dello sci.
+  // Il manicotto resta solidale all'avambraccio. Le stesse griglie aiutano
+  // a interpolare fino al pugno a riposo quando si siede in cabina.
+  const presa = i === 1 && J.palmoSci
+  const ditaZona = n => zona(i && C.sciPortato ? n + 4 : n)
+  const F = presa && formaSci(C.sciPortato), bordo = presa && F.larghi[1] / 2
+  const sullaLamina = (v, x, y, z) => v.set(x - IMPUGNATURA.x, y - IMPUGNATURA.y, z).applyQuaternion(J.spalla.q).add(presa)
   griglia(B, mano.length - 1, 14, (k, j, v) => {
     const [y, a, b] = mano[k], t = TAU * j / 14
-    posa(v, a * ellisse(cos(t), .78), y, -.004 + b * ellisse(sin(t), .88))
+    if (presa) {
+      // Un raccordo al polso e 2 cm di imbottitura sopra le lamine.
+      const h = y - .052, pelle = .004 + F.alto
+      const dx = .046 - (.046 - pelle) * b / .038 * ellisse(sin(t), .88)
+      sullaLamina(v, dx, IMPUGNATURA.y + h, a * ellisse(cos(t), .78))
+      if (y < .035) v.lerp(posa(V(), a * cos(t), y, b * sin(t)), (.035 - y) / .044)
+    } else posa(v, a * ellisse(cos(t), .78), y, -.004 + b * ellisse(sin(t), .88))
   }, (k, j) => zona(j < 7 ? 6 : k < 2 ? 5 : 7))
+  // La fascia cucita sotto le nocche collega le quattro dita al pollice.
+  // Segue la presa anche durante la pronazione, quando il manicotto gira
+  // con il radio. Sul sedile si riassorbe nello stesso pugno a riposo.
+  if (i && C.sciPortato) {
+    const rinforzo = [[-.045, .023, .009], [-.038, .034, .016], [-.021, .04, .021],
+      [-.017, .042, .022], [-.014, .042, .022], [.011, .044, .022],
+      [.018, .043, .021], [.023, .041, .018], [.029, .034, .009]]
+    griglia(B, rinforzo.length - 1, 12, (k, j, v) => {
+      const [y, a, b] = rinforzo[k], t = TAU * j / 12
+      const x = a * ellisse(cos(t), .71), z = b * ellisse(sin(t), .76)
+      if (presa) sullaLamina(v, .048 - z, y, x)
+      else posa(v, x, y + .058, z)
+    }, k => ditaZona(k === 3 ? 8 : k >= 6 ? 7 : 5))
+  }
   // Le falangi chiuse percorrono un arco dal dorso alla presa. La
   // posizione del centro resta quella dei due poli usati da PresaPaio.
-  const dita = [[.055, -.031], [.083, -.032], [.104, -.018], [.106, .007], [.095, .025], [.073, .033], [.06, .027]]
+  const dita = presa
+    ? [[.006, -.052], [bordo - .007, -.049], [bordo + .008, -.038], [bordo + .012, -.018],
+      [bordo + .011, .005], [bordo + .006, .024], [bordo - .006, .033]]
+    : [[.055, -.031], [.083, -.032], [.104, -.018], [.106, .007], [.095, .025], [.073, .033], [.06, .027]]
   for (let d = 0; d < 4; d++) {
     const X = (d - 1.5) * .0215 * l, h = [0, .001, -.003, -.009][d]
     griglia(B, dita.length - 1, 7, (k, j, v) => {
       const a = TAU * j / 7, [y, z] = dita[k], da = dita[Math.max(0, k - 1)], a0 = dita[Math.min(dita.length - 1, k + 1)]
       const b = Math.atan2(a0[1] - da[1], a0[0] - da[0]), r = k === dita.length - 1 ? .006 : .011
-      posa(v, X + r * cos(a), y + h - r * sin(a) * sin(b), z + r * sin(a) * cos(b))
-    }, k => zona(k < 2 ? 5 : k === 2 ? 7 : 6))
+      const u = X + r * cos(a), f = r * sin(a)
+      if (presa) sullaLamina(v, -z - f * cos(b) - h, y - f * sin(b), u)
+      else posa(v, u, y + h - f * sin(b), z + f * cos(b))
+    }, k => ditaZona(k < 2 ? 5 : k === 2 ? 7 : 6))
   }
   // Il pollice chiude la presa di traverso verso l'indice.
-  const pollice = [[-.027, .016, .012, .012], [-.038, .034, .024, .017], [-.035, .049, .035, .018],
-    [-.021, .059, .042, .016], [-.005, .063, .047, .014], [.004, .066, .047, .009], [.008, .067, .045, .002]]
+  const pollice = presa
+    ? [[-.027, -.041, -.042, .012], [-.033, -.042, -.03, .016], [-.033, -bordo - .01, -.02, .016],
+      [-.026, -bordo - .013, -.004, .015], [-.015, -bordo - .013, .011, .014],
+      [-.008, -bordo - .009, .021, .01], [-.004, -bordo - .007, .025, .003]]
+    : [[-.027, .016, .012, .012], [-.038, .034, .024, .017], [-.035, .049, .035, .018],
+      [-.021, .059, .042, .016], [-.005, .063, .047, .014], [.004, .066, .047, .009], [.008, .067, .045, .002]]
   griglia(B, pollice.length - 1, 8, (k, j, v) => {
     const [x, y, z, r] = pollice[k], a = TAU * j / 8, piega = k * .255
-    posa(v, x * l + cos(piega) * cos(a) * r, y - l * sin(piega) * cos(a) * r, z + sin(a) * r)
-  }, k => zona(k < 2 ? 7 : 5))
+    if (presa) sullaLamina(v, -z, y + r * sin(a), -x - cos(a) * r)
+    else posa(v, x * l + cos(piega) * cos(a) * r, y - l * sin(piega) * cos(a) * r, z + sin(a) * r)
+  }, k => ditaZona(k < 2 ? 7 : 5))
 }
 
 export function sopraDaVicino(B, J, C, A) {

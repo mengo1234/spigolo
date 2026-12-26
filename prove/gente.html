@@ -1,15 +1,15 @@
-<!doctype html><meta charset=utf8><style>body{margin:0;overflow:hidden}canvas{display:block}</style><canvas id=c></canvas>
+<!doctype html><meta charset=utf8><base href="../"><style>body{margin:0;overflow:hidden}canvas{display:block}</style><canvas id=c></canvas>
 <script type=module>
 // L'altra gente da vicino e nei suoi posti veri (tavoli, coda, seggiola, piste), con la luce del gioco. Si usa con prove/gente.mjs
 import * as THREE from 'three'
-import { Scena } from '../src/scena.js'
-import { centro } from '../src/mondo.js'
-import { folla, testaLeggera, materialeGente, genteViva, gruppoDiGente, CADUTA_ALTRI } from '../src/folla.js'
-import { AltriSciatori } from '../src/gente-pista.js'
-import { seggiola, genteSeduta, materialiVeicoli } from '../src/veicoli.js'
-import { creaRifugio } from '../src/rifugio.js'
-import { materiaGente } from '../src/attrezzi-gente.js'
-import { sciCabina } from '../src/veicoli.js'
+import { Scena } from '/src/scena.js'
+import { centro } from '/src/mondo.js'
+import { folla, testaLeggera, materialeGente, genteViva, gruppoDiGente, CADUTA_ALTRI } from '/src/folla.js'
+import { AltriSciatori } from '/src/gente-pista.js'
+import { seggiola, genteSeduta, materialiVeicoli } from '/src/veicoli.js'
+import { creaRifugio } from '/src/rifugio.js'
+import { materiaGente } from '/src/attrezzi-gente.js'
+import { sciCabina } from '/src/veicoli.js'
 const S = window.S = new Scena(document.getElementById('c')); S.bloccaQualita = true; S.scala = 1; S.vaiCasa()
 S.maestro.gruppo.visible = false; S.tu.gruppo.visible = false
 await S.mondo.pronto; await S.tu.pronto; await S.maestro.pronto

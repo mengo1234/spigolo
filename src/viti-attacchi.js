@@ -15,14 +15,14 @@ const TAVOLA = [
 const RIDOTTA = [TAVOLA[0],TAVOLA[2],TAVOLA[3],TAVOLA[4]]
 
 // Nel piano XY con apertura verso +Z. Le UV sono coordinate in metri sul disco.
-function tornisci(o,profilo,r,h,n) {
+function tornisci(o,profilo,r,h,n,gambo=0) {
   const sci=profilo===SCI, P=[],N=[],I=[],U=[],luce=[]
   for(const [j,[rho,quota,nr,nz,ao,cava]] of profilo.entries()) {
     for(let i=0;i<n;i++) {
       const t=i*Math.PI*2/n,c=Math.cos(t),s=Math.sin(t)
       const fianco=(Math.floor(i*6/n)+.5)*Math.PI/3
       const d=cava ? r*rho/Math.cos(t-fianco) : r*rho
-      P.push(d*c,d*s,quota*h)
+      P.push(d*c,d*s,!j && gambo ? -gambo : quota*h)
       U.push(d*c,(sci?1:-1)*d*s)
       N.push(nr*c,nr*s,nz)
       luce.push(ao)
@@ -39,9 +39,9 @@ function tornisci(o,profilo,r,h,n) {
   for(let i=0;i<luce.length;i++) for(let c=0;c<3;c++) o.C[da+3*i+c]*=luce[i]
 }
 
-export function brugola(o,x,y,z,r,verso,diametro=12) {
+export function brugola(o,x,y,z,r,verso,diametro=12,gambo=0) {
   o.entro(x,y,z,verso==='su' ? -Math.PI/2 : 0,verso==='su' ? 0 : verso*Math.PI/2,0,
-    ()=>tornisci(o,SCI,r,r,diametro))
+    ()=>tornisci(o,SCI,r,r,diametro,gambo))
 }
 
 export function brugolaTavola(o,x,y,z,r,h,rx=0,rz=0) {

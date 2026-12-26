@@ -1,6 +1,7 @@
 // L'altra gente: chi scia sulle piste, chi mangia ai rifugi, chi fa la coda o sale in seggiovia. Figure fatte apposta per stare
 // in tanti: poche migliaia di triangoli, i colori sui vertici (netti, a zone) e un solo atlante di dettagli (viso, cerniere,
 // cuciture, lente a specchio). La forma non dipende dai colori: la stessa maglia veste persone diverse.
+import { portaInSpalla } from './presa-in-spalla.js'
 import { lineamenti } from './lineamenti-imbarco.js'
 import { sopraDaVicino, raccordaAllaPanca } from './imbottiti.js'
 import { sciDelPasseggero } from './sci-portasci.js'
@@ -747,7 +748,8 @@ function tinta(P, zona) {
     case PARTE.maschera: return k === 0 ? colore(P.lente) : k === 1 ? colore('#17191e') : k === 2 ? colore('#23272e') : colore(B)
     case PARTE.berretto: return colore(k === 0 ? (A === P.casco ? B : P.casco) : k === 1 ? B : P.terzo)
     case PARTE.imbottito: {
-      const t = k & 31
+      const zona = k & 31, t = zona >= 9 && zona <= 11 ? zona - 4 : zona
+      if (t === 12) return scuro(P.secondo, .62)
       if (t <= 4) return tinta(P, Z('braccio', t))
       if (t === 5) return colore(P.guanti)
       if (t === 6) return scuro(P.guanti, .61)
@@ -780,6 +782,7 @@ function costruisci(posa, C, lod) {
   const J = scheletro(p)
   if (p.prima) { p.prima(J) }
   p.rifinisci?.(J)
+  if (J.spalla && !p.sciFuori) portaInSpalla(J, formaDi(C), piega2, BRACCIO, AVAMBRACCIO)
   const B = nuovoBanco(); figura(B, J, C, lod)
   if (C.bimbo) for (let i = 0; i < B.P.length; i++) B.P[i] *= 0.73
   return B
@@ -1025,10 +1028,11 @@ export function modella(serie, n, lod) {
       const cammina = m.rifinisci
       m.rifinisci = J => { cammina(J); const b = J.bastoni[0]; J.bastoni[1] = { p: b.p.clone().add(V(0, 0, .035)), d: b.d.clone() } }
     }
+    seduto.sciFuori = true // La coppia rimane nella maglia, ma sul sedile le braccia sono libere.
     seduto.rifinisci = J => { mosse[6].rifinisci(J); posa(J) }
     if (lod === 'vicino') {
       seduto.pancaImbarco = true
-      return conMosse({ ...CORPI[p.corpo], imbarco: 'cabina', variante: n }, [...mosse, seduto], 1)
+      return conMosse({ ...CORPI[p.corpo], imbarco: 'cabina', variante: n, sciPortato: p.attrezzi.sci }, [...mosse, seduto], 1)
     }
     return conMosse(CORPI[p.corpo], [...mosse, seduto], lod)
   }

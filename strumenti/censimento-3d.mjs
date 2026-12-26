@@ -158,6 +158,7 @@ aggiungi('src/acqua.js', 'acqua', 'filiArgine', 'Fili della recinzione sul lago'
 pezzi('cielo', 'volta')
 pezzi('orizzonte', 'montagne')
 pezzi('suolo', 'neve')
+aggiungi('src/onda.js', 'onda', 'Onda', 'Neve fresca spinta dagli sci')
 pezzi('scenografia', 'camoscio')
 pezzi('creature', 'volpe spiritelli balena')
 pezzi('yeti-corpo', 'yeti')

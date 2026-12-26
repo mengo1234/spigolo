@@ -9,12 +9,15 @@ const b=await puppeteer.launch({executablePath:process.env.CHROME??'C:/Program F
 try {
   const p=await b.newPage(),errori=[]
   p.on('pageerror',e=>errori.push(e.message))
+  p.on('console',m=>{if(/WebGL|GL_INVALID|INVALID_OPERATION/i.test(m.text()))console.log(m.text().slice(0,350))})
   p.on('console',m=>{ if(m.type()==='error'&&!m.text().includes('404')) errori.push(m.text()) })
   await p.goto('http://127.0.0.1:'+(process.env.PORTA??5410)+'/prove/marche.html?atlante')
   await p.waitForFunction('window.pronto')
   const v=await p.evaluate(async ({lato,sorgente})=>{
     const T=window.THREE, base=document.createElement('base')
     base.href=location.origin+'/'; document.head.prepend(base)
+    // Come in gioco, registra le uniformi della luce prima di creare i materiali.
+    await import('/src/luce.js')
     const {metti,qualita}=await import('/src/qualita.js')
     metti('ultra')
     const {Sciatore,posaIdeale}=await import('/src/sciatore.js')
