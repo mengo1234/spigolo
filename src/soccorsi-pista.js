@@ -76,14 +76,14 @@ export class Scena {
     if (n.tavola || !this.T.ha(n) || this.stato === 'via') return false; const chi = this.aiuto && this.aiuto !== n ? 'altro' : 'aiuto'; if (this[chi]) return false; this[chi] = n; const A = this.entra(n, 'china'), X = [n.x - this.tx * 0.6, n.z - this.tz * 0.6], attr = chi === 'aiuto' ? this.croce : null
     this.fai(A, ['china', 1.7, { yaw: Math.atan2(-this.tx, -this.tz), fine: () => { if (attr) attr.croce(n, X[0], X[1], this.tx, this.tz); if (n.serve !== 'pattuglia' && !divisa) this.G.mente.dice(n, 'altroATerra', 2, 2.6) } }], ['cammina', 9, { meta: this.accanto(chi) }], ['ginocchio', 1e9, { yaw: this.verso(chi) }]); this.dura = this.visto + fra(9, 14); this.ripete = this.visto + fra(4, 6); return true
   }
-  accanto(chi) { return chi === 'aiuto' ? this.a(-0.78, -this.lato * 0.42) : this.a(0.1, -this.lato * 1.0) }
+  accanto(chi) { return chi === 'aiuto' ? this.a(-0.78, -this.lato * 0.42) : this.a(1.05, this.lato * 0.45) } // il secondo sta ai piedi: di lato arriva il toboga
   verso(chi) { const p = this.accanto(chi); return Math.atan2(this.x + this.tx * 0.1 - p[0], this.z + this.tz * 0.1 - p[1]) }
 
   /** In piedi: glielo ha dato una mano chi c'è (o tu), o ce l'ha fatta da solo. */
   rialza(tu = false) {
     if (this.stato !== 'attesa') return; this.stato = 'via'; const F = this.attore(this.ferito), { G } = this, m = this.miei; if (tu) { this.ferito.grato = 1; this.ferito.conto = 0 }
     const lei = this.aiuto && this.attore(this.aiuto), va = [m.x + this.tx * 0.15, m.z + this.tz * 0.15]
-    this.fai(F, ['aspetta', lei || tu ? 0.7 : 0.2], ['piedi', 1.9, { yaw: tu ? Math.atan2(G.d.x - this.x, G.d.z - this.z) : F.yaw, fine: () => G.mente.dice(this.ferito, tu ? 'grazieMano' : lei ? 'grazieAltro' : 'caduto', 2, 2.6) }], ['piedi', 1.4], ['cammina', 5, { meta: va }], ['china', 1.6, { fine: () => { m.via = true; this.esce(F) } }])
+    this.fai(F, ['aspetta', lei || tu ? 0.7 : 0.2], ['piedi', 1.9, { yaw: tu ? Math.atan2(G.d.x - this.x, G.d.z - this.z) : lei ? Math.atan2(lei.n.x - this.x, lei.n.z - this.z) : F.yaw, fine: () => G.mente.dice(this.ferito, tu ? 'grazieMano' : lei ? 'grazieAltro' : 'caduto', 2, 2.6) }], ['piedi', 1.4], ['cammina', 5, { meta: va }], ['china', 1.6, { fine: () => { m.via = true; this.esce(F) } }])
     if (lei) this.torna(lei, true); if (this.altro) this.torna(this.attore(this.altro))
   }
   /** Chi aiutava torna su ai suoi sci. */
@@ -139,6 +139,7 @@ export class Scena {
     if (A.fa === 'aspetta' || A.fa === 'steso') { if (!A.vaA) A.yaw += 0.05 * dt * vaga(G.t * 0.3, n.i) }
     const g = giro(n.yaw, A.yaw), k = A.vaA && A.t > 1.7 ? g : limita(g, -3.2 * dt, 3.2 * dt); G.posa(n, x, z, n.yaw + k, 0.015 + A.sopra)
     if (dist < 150) this.posa_(A, this.figura(A), Math.min(1, dt * (A.fa === 'cammina' ? 9 : 4.5)))
+    if (n.fum?.visible) { const h = { aspetta: 1.45, steso: 1.15, ginocchio: 1.75, chiama: 1.75, china: 1.85, porge: 2.1 }[A.fa] ?? 2.3; n.fum.position.y += (h - n.fum.position.y) * Math.min(1, dt * 6) } // il fumetto resta sopra la testa
     n.tregua = Math.max(0, (n.tregua ?? 0) - dt); if (A.t > (A.dura ?? 1e9)) this.prossimo(A)
   }
 }
@@ -161,7 +162,7 @@ class Squadra {
     }
     if (![A, B].every((n) => n.vivo && !n.azione && !n.giu)) { const F = S?.attore(S.ferito); if (F) { S.stato = 'attesa'; S.male = false; if (F.vaA) { F.vaA = null; F.sopra = 0; S.fai(F, ['aspetta', 1e9]) } } return this.libera() } // qualcuno li ha travolti: chi era a terra resta lì, e ci pensa il prossimo che passa
     if (this.stato === 'scende') { // ognuno al suo posto: chi tira si ferma sotto, il toboga resta accanto a chi è a terra
-      for (const [n, s, lat] of [[A, S.s + 2.5, S.lat - S.lato * 1.25], [B, S.s - 2.2, S.lat - S.lato * 1.5]]) if (n.stato === 'scia' && !n.posto && s - n.s < 36) G.arrivaA(n, { q: S.q, s, lat, lato: S.lato, tx: S.tx, tz: S.tz, preso: n })
+      for (const [n, s, lat] of [[A, S.s + 2.5, S.lat - S.lato * 1.8], [B, S.s - 2.4, S.lat - S.lato * 1.2]]) if (n.stato === 'scia' && !n.posto && s - n.s < 36) G.arrivaA(n, { q: S.q, s, lat, lato: S.lato, tx: S.tx, tz: S.tz, preso: n })
       if (A.stato === 'fermo') A.quanto = 1e9; if (B.stato === 'fermo') B.quanto = 1e9
       if (A.stato === 'fermo' && B.stato === 'fermo') { this.stato = 'qui'; this.t = 0; const x = S.aiuto; G.mente.dice(B, 'soccorsoArriva', 2, 2.4); if (x) { S.dica = 2.6 } if (!S.altro) S.arriva(B, true) } else if (this.t > 90) return this.libera()
     }

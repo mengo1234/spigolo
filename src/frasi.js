@@ -144,7 +144,7 @@ export const NOTIZIE = [
 export const SCAMBI = {
   pattuglia: [
     [mattina, 'Fondo?', 'Duro in alto. Sotto tiene.'], [pranzo, 'Dopo passiamo dal rifugio?', 'Sì. Facciamo due parole con il gestore.'], [tardi, 'Ultimo giro e poi scendiamo.', 'Sì. Prima controlliamo il bordo.'], [nevica, 'Si vede poco.', 'Stiamo sul lato dei pali.'], [(c) => c.nera, 'Qui ieri tre cadute.', 'Restiamo un attimo.'],
-    [sempre, 'Tutto tranquillo.', 'Per ora.'], [sempre, 'Quello in rosso va un po’ forte.', 'Lo vedo. Se ripassa glielo dico.'], [sempre, 'La rete lì è giù.', 'La segnalo in centrale.'],
+    [sempre, 'Tutto tranquillo.', 'Per ora.'], [sempre, 'Qui prendono tutti velocità.', 'Restiamo in vista. Rallentano da soli.'], [sempre, 'Hai chiuso lo scarpone?', 'Da stamattina. Non sento più il piede.'],
   ],
   amici: [
     [mattina, 'Com’è sotto?', 'Duro. Però tiene.'], [mattina, 'A che ora siete arrivati?', 'Alle nove. C’eravamo solo noi.'], [pranzo, 'Quando si mangia?', 'Dopo questa. Al rifugio c’è già gente.'], [pranzo, 'Ultima e poi pausa?', 'Ultima. Ho una fame.'],

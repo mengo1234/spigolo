@@ -62,7 +62,7 @@ export async function prova(minuti = 1.5, seme = 11) {
         const g = n.g.position, salto = Math.hypot(g.x - q.gx, g.z - q.gz) > 3; if (n.vivo && (!q.vivo || salto) && inVista(d, n.x, n.z)) { o.compare++; (o.quali.compare ??= []).push([n.ruolo, n.stato, Math.hypot(n.x - d.x, n.z - d.z) | 0]) } if (q.vivo && (!n.vivo || salto) && inVista(d, q.x, q.z)) { o.sparisce++; (o.quali.sparisce ??= []).push([n.ruolo, q.st, Math.hypot(q.x - d.x, q.z - d.z) | 0]) } }
       for (const n of V) {
         if (!Number.isFinite(n.x + n.z + n.yaw)) { o.rotti++; continue } const q = prima.get(n), dist = Math.hypot(n.x - d.x, n.z - d.z)
-        if (n.giu && !q?.giu) o.cadute++; if (n.stato === 'fermo' && q?.st !== 'fermo' && q?.vivo) { o.soste++; if (n.q.w / 2 - Math.abs(A.lat(n, n.s)) > 4.5 && !n.capo && !n.recita) { o.inMezzo++; (o.quali.inMezzo ??= []).push([n.ruolo, n.s | 0, n.fai]) } }
+        if (n.giu && !q?.giu) o.cadute++; if (n.stato === 'fermo' && q?.st !== 'fermo' && q?.vivo) { o.soste++; if (n.q.w / 2 - Math.abs(A.lat(n, n.s)) > 4.5 && !n.capo && !n.recita && n.serve !== 'soccorso') { o.inMezzo++; (o.quali.inMezzo ??= []).push([n.ruolo, n.s | 0, n.fai]) } }
         const f = n.stato === 'scia' && !n.giu && !n.aiuta && !n.classe && !n.recita && n.vc < 0.4 ? (lento.get(n) ?? 0) + dt : 0; if (f > 8 && f - dt <= 8) { o.blocchi++; (o.quali.blocchi ??= []).push([n.ruolo, n.tipo, n.s | 0, n.q.lunga | 0, dist | 0]) } lento.set(n, f)
         if (N % 30 === 0 && n.stato === 'scia' && !n.giu && vicina(n.x, n.z).margine < -1.5) { o.fuori++; (o.quali.fuori ??= []).push([n.ruolo, n.s | 0, n.q.lunga | 0, +vicina(n.x, n.z).margine.toFixed(1)]) }
         prima.set(n, { vivo: true, x: n.x, z: n.z, gx: n.g.position.x, gz: n.g.position.z, st: n.stato, giu: n.giu })

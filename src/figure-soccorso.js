@@ -2,7 +2,8 @@
 // Gli sci qui non sono ai piedi: stanno piantati a croce più a monte o coricati lì accanto (soccorsi-pista.js), e quelli della figura finiscono sotto la neve.
 import { officina as O } from './folla.js'
 
-const { V, SUOLA, lato, euler, inclina, mano, piede } = O
+const { V, lato, euler, inclina, mano, piede } = O
+const SUOLA = O.SUOLA - 0.045 // la suola tocca la neve: sotto non ci sono gli sci
 export const S = { piedi: 0, seduto: 1, dolore: 2, supino: 3, ginocchio: 4, parla: 5, croceA: 6, croceB: 7, porge: 8, china: 9, passoA: 10, passoB: 11, chiama: 12 }
 export const QUANTE_S = Object.keys(S).length
 /** Sci e bastoni della figura: sotto la neve. */
