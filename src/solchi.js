@@ -40,9 +40,12 @@ export class Solchi {
   }
   /** Quante sezioni restano, secondo il livello di qualità. */
   lunga(n) { n = Math.min(this.n, n | 0); if (n === this.usa) return; this.svuota(); this.usa = n; this.indici() }
-  svuota() { this.P.array.fill(0); this.K.array.fill(0); this.P.needsUpdate = this.K.needsUpdate = true; this.testa = 0; this.tratto = null; this.vuoto = true; this.m.visible = this.k.visible = false }
+  svuota() { this.P.array.fill(0); this.K.array.fill(0); this.manda(0, this.n, this.n); this.testa = 0; this.tratto = null; this.vuoto = true; this.m.visible = this.k.visible = false }
   /** Gli sci si staccano dalla neve: il canale finisce lì, con la sua parete davanti. */
-  azzera(aperta = false) { if (this.tratto && aperta) { const da = (this.testa - 1 + this.usa) % this.usa; for (let i = 0; i <= DAVANTI + 2; i++) this.copia(this.dopo(i), da); this.manda(this.testa, DAVANTI + 3); this.testa = this.dopo(1); this.tratto = null } // aperta: qui comincia un'altra buca (chi cade), niente parete
+  azzera(aperta = false) {
+    if (this.tratto && aperta) { // qui comincia un'altra buca: niente parete, l'ultima sezione scende dritta sotto la neve e il nastro finisce in un punto (i due posti prima della coda restano com'erano)
+      const o = this.testa, q = this.dopo(1); this.copia(o, (o - 1 + this.usa) % this.usa); this.affonda(q, o); for (let i = 2; i <= DAVANTI; i++) this.punta(this.dopo(i), q)
+      this.manda(o, DAVANTI + 1); this.testa = this.dopo(3); this.tratto = null }
     if (this.tratto) { this.testa = (this.testa + DAVANTI + 2) % this.usa; this.tratto = null } }
 
   /**
@@ -55,7 +58,7 @@ export class Solchi {
     if (this.vuoto) { this.vuoto = false; this.m.visible = this.k.visible = true } // i programmi sono già pronti: scena.js li prepara anche per le cose nascoste
     const prima = this.testa
     if (!T) { T = this.tratto = { o: { ...o }, da: this.testa }; const D = o.davanti ?? 0.9
-      if (o.aperto) { const q = { ...o, x: o.x - o.dx * 0.35, z: o.z - o.dz * 0.35 }; this.chiusa(this.testa, q, 0); this.testa = this.dopo(1); this.sezione(this.dopo(1), q, 1, 0); this.schiaccia(this.testa, this.dopo(1)); this.testa = this.dopo(2) } else { // si esce da un'altra buca
+      if (o.aperto) { const q = { ...o, x: o.x - o.dx * 0.35, z: o.z - o.dz * 0.35 }; this.apre(q) } else { // si esce da un'altra buca
       this.chiusa(this.testa, o, -D - 0.12); this.testa = this.dopo(1) // si comincia con una parete: la neve era intera fino a qui
       for (const [a, k] of [[1, 0], [0.86, 0.7], [0.5, 1]]) { this.s += PASSO; this.sezione(this.testa, { ...o, x: o.x - o.dx * a * D, z: o.z - o.dz * a * D }, k, 0); this.testa = this.dopo(1) } } }
     const u = T.o, d = Math.hypot(o.x - u.x, o.z - u.z), quante = Math.floor(d / PASSO)
@@ -85,7 +88,7 @@ export class Solchi {
       const orlo = Math.max(filo + 0.004, o.orlo * (0.4 + 0.6 * forza) * (1 + 0.9 * v * o.fuori) * (1 + z)), a = D * (0.5 + 0.35 * z) + 0.008, r = 0.02 + 0.6 * Math.min(0.04, D) + Math.min(0.62, orlo * 2.1 / (1 + 0.8 * z)), jj = R * D * 0.14
       const pos = [S + a + r * 1.5, S + a + r * 0.95, S + a + r * 0.42, S + a, S + a * (0.4 + 0.25 * R * md), S + jj * gr, dentro, due ? dorso : dentro * 0.45, due ? dorso - 0.025 : 0]
       const alt = [-0.05, orlo * (0.5 + 0.3 * R * md) + su * 0.5, orlo + su, filo + 0.002 + su * 0.9, -D * (0.45 + 0.2 * R * md) + su * 0.7, -D + jj * 0.4 * (1 + fi) + su * 0.6, -D + su * 0.6, due ? filo + 0.004 : -D + Math.min(D * 0.8, dentro * 0.8) + su * 0.6, due ? -0.04 : -D + Math.min(D * 0.9, dentro * 1.1) + su * 0.6]
-      for (let j = 0; j < M; j++) { const i = lato ? C - 1 - j : j; Q[i] = v * pos[j]; H[i] = forza || j < 3 || (due && j === 8) ? alt[j] : filo + 0.006 + su }
+      for (let j = 0; j < M; j++) { const i = lato ? C - 1 - j : j; Q[i] = v * pos[j]; H[i] = forza || j < 3 ? alt[j] : filo + 0.006 + su }
       const t = (k * L + (lato ? 2 : 0)) * 3, K = this.K.array, E = [[S + a, alt[3] - 0.002], [due ? dorso : 0, filo + su * 0.9]]; if (lato) E.reverse()
       for (let e = 0; e < 2; e++) { const x = o.x + px * v * E[e][0], z = o.z + pz * v * E[e][0]; K[t + e * 3] = x; K[t + e * 3 + 1] = this.quota(x, z) + E[e][1]; K[t + e * 3 + 2] = z }
     }
@@ -97,7 +100,13 @@ export class Solchi {
   }
   /** La parete in fondo: tutta la sezione raccolta in un punto sotto la neve, `a` metri avanti. */
   chiusa(k, o, a) { const x = o.x + o.dx * a, z = o.z + o.dz * a; this.punto(k, x, this.quota(x, z) - 0.05, z) }
-  copia(k, da) { this.P.array.copyWithin(k * C * 3, da * C * 3, (da + 1) * C * 3); this.K.array.copyWithin(k * L * 3, da * L * 3, (da + 1) * L * 3) }
+  copia(k, da) { for (const A of [this.N, this.D]) A.array.copyWithin(k * C * 3, da * C * 3, (da + 1) * C * 3); this.P.array.copyWithin(k * C * 3, da * C * 3, (da + 1) * C * 3); this.K.array.copyWithin(k * L * 3, da * L * 3, (da + 1) * L * 3) }
+  /** Il canale che nasce dentro una buca: la prima sezione scende dritta sotto la neve, come un taglio pieno, e niente telo davanti all'apertura. */
+  apre(q) { const a = this.dopo(1), b = this.dopo(2); this.sezione(b, q, 1, 0); this.affonda(a, b); this.punta(this.testa, a); this.testa = this.dopo(3) }
+  /** Al posto k la stessa sezione di `da`, tre metri più giù; il coperchio lì si raccoglie in un punto. */
+  affonda(k, da) { const P = this.P.array, K = this.K.array; this.copia(k, da); for (let i = 0; i < C; i++) P[(k * C + i) * 3 + 1] -= 3; for (let i = 1; i < L; i++) for (let c = 0; c < 3; c++) K[(k * L + i) * 3 + c] = K[k * L * 3 + c] }
+  /** Al posto k un punto solo, attaccato alla sezione `da`. */
+  punta(k, da) { const P = this.P.array, K = this.K.array; for (let c = 0; c < 3; c++) { const p = P[(da * C + 6) * 3 + c], q = K[da * L * 3 + c]; for (let i = 0; i < C; i++) P[(k * C + i) * 3 + c] = p; for (let i = 0; i < L; i++) K[(k * L + i) * 3 + c] = q } }
   /** Il posto vuoto fra la testa e la coda: raccolto dove comincia la coda, così non si tende nessun telo. */
   schiaccia(k, e) { const P = this.P.array, q = (e * C + 6) * 3; this.punto(k, P[q], P[q + 1], P[q + 2]) }
   punto(k, x, y, z) { const P = this.P.array, K = this.K.array; for (let i = 0; i < C; i++) { const q = (k * C + i) * 3; P[q] = x; P[q + 1] = y; P[q + 2] = z } for (let i = 0; i < L; i++) { const q = (k * L + i) * 3; K[q] = x; K[q + 1] = y; K[q + 2] = z } }
@@ -106,13 +115,13 @@ export class Solchi {
     const P = this.P.array, N = this.N.array, n = this.usa
     for (let t = 0; t < quanti; t++) { const k = (da + t) % n, a = (k - 1 + n) % n, b = (k + 1) % n
       for (let i = 0; i < C; i++) {
-        const q = (k * C + i) * 3, A = (a * C + i) * 3, B = (b * C + i) * 3, l = (k * C + Math.max(0, i - 1)) * 3, r = (k * C + Math.min(C - 1, i + 1)) * 3
+        const q = (k * C + i) * 3, A = Math.abs(P[(a * C + i) * 3 + 1] - P[q + 1]) > 1.5 ? q : (a * C + i) * 3, B = Math.abs(P[(b * C + i) * 3 + 1] - P[q + 1]) > 1.5 ? q : (b * C + i) * 3, l = (k * C + Math.max(0, i - 1)) * 3, r = (k * C + Math.min(C - 1, i + 1)) * 3
         const ux = P[r] - P[l], uy = P[r + 1] - P[l + 1], uz = P[r + 2] - P[l + 2], vx = P[B] - P[A], vy = P[B + 1] - P[A + 1], vz = P[B + 2] - P[A + 2]
         let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const m = Math.hypot(x, y, z); if (m < 1e-7) { N[q] = 0; N[q + 1] = 1; N[q + 2] = 0; continue }
         const f = (y < 0 ? -1 : 1) / m; N[q] = x * f; N[q + 1] = y * f; N[q + 2] = z * f
       } }
   }
-  manda(da, quanti) {
-    for (const [a, c] of [[this.P, C], [this.N, C], [this.D, C], [this.K, L]]) { for (const [k, m] of da + quanti > this.usa ? [[da, this.usa - da], [0, da + quanti - this.usa]] : [[da, quanti]]) a.addUpdateRange(k * c * 3, m * c * 3); a.needsUpdate = true }
+  manda(da, quanti, usa = this.usa) { // sempre con i pezzi detti: se nello stesso fotogramma ce n'è anche uno solo, un aggiornamento intero non partirebbe
+    for (const [a, c] of [[this.P, C], [this.N, C], [this.D, C], [this.K, L]]) { for (const [k, m] of da + quanti > usa ? [[da, usa - da], [0, da + quanti - usa]] : [[da, quanti]]) a.addUpdateRange(k * c * 3, m * c * 3); a.needsUpdate = true }
   }
 }
