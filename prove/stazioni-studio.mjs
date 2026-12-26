@@ -48,6 +48,17 @@ Object.assign(scene, {
   'rinneralm-vetro': ['deposito', [2.4, 2.77, 17.6], [-.3, 3.16, 14], 47, 'Rinneralm'],
   'rinneralm-portoni': ['deposito', [12, 2.1, 9.7], [5, 2.23, 4.6], 51, 'Rinneralm'],
 })
+// La biglietteria è a x=31 nel locale dell'ingresso. Il sesto argomento
+// ferma la linea a un istante preciso per confrontare due fasi del gradino.
+Object.assign(scene, {
+  'scale-gemelle': ['ingresso', [26.50,1.58,11.86], [25.40,1.64,6.42], 55],
+  'scale-vetro': ['ingresso', [24.10,1.03,9.82], [24.64,.75,8.05], 49],
+  'scale-pettine': ['ingresso', [26.54,.59,9.03], [26.73,.27,7.77], 51],
+  'scale-passo-a': ['ingresso', [26.61,1.24,7.60], [26.78,.97,5.87], 51, 'Racines-Giovo', 7.61],
+  'scale-passo-b': ['ingresso', [26.61,1.24,7.60], [26.78,.97,5.87], 51, 'Racines-Giovo', 8.00],
+  'scale-sbarco': ['ingresso', [25.35,7.78,-6.58], [25.52,5.92,-2.62], 57],
+  'scale-vano': ['ingresso', [26.74,4.46,2.52], [26.74,6.18,-3.05], 58],
+})
 const [cartella = 'prove/uscite/stazioni', ...scelte] = process.argv.slice(2)
 const nomi = scelte.length ? scelte : base
 if (cartella === '--elenca') { console.log(Object.keys(scene).join(' ')); process.exit(0) }
@@ -171,7 +182,7 @@ try {
     const punto = (locali, nome, [x, y, z]) => nome === 'mondo'
       ? new T.Vector3(x, ap.quotaNeve(x, z, ap.piste.vicina(x, z).margine) + y, z)
       : locali[nome].localToWorld(new T.Vector3(x, y, z))
-    window.vedi = async ([nome, da, a, fov, linea = 'Racines-Giovo']) => {
+    window.vedi = async ([nome, da, a, fov, linea = 'Racines-Giovo', tempo = 7.5]) => {
       const { locali, imp, quartiere } = montate[linea]
       for (const [n, { gruppo }] of Object.entries(montate)) gruppo.visible = n === linea
       const P = punto(locali, nome, da), A = punto(locali, nome, a), monte = nome === 'monte' || nome === 'salone'
@@ -183,7 +194,7 @@ try {
       const R = Math.max(19, Math.min(60, P.distanceTo(A) * .9))
       Object.assign(sole.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: .1, far: 125 })
       sole.shadow.camera.updateProjectionMatrix()
-      ap.funi.guarda(camera); ap.funi.muoviLinea(imp, P.x, P.y, P.z, 7.5)
+      ap.funi.guarda(camera); ap.funi.muoviLinea(imp, P.x, P.y, P.z, tempo)
       quartiere.aggiorna(P.x, P.z, true); await finito(); quartiere.aggiorna(P.x, P.z, true)
       r.render(scena, camera)
       const gl = r.getContext()
