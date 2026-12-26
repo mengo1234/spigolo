@@ -397,7 +397,7 @@ export class Sciatore {
       this.impugna(i, polso, v, voluta, sciolto * (1 - k), p.sede?.appesi ? p.sede.w : 0); if (kT(i) > 0.02) this.afferra(i, polso, v, T[i], p); else if (!C && p.appeso?.[i] > 0.02) this.appendi(i, polso, p, limita(p.appeso[i], 0, 1))
       const b = this.bastoni[i], via = C ? C.cadute[i] : 0, appeso = kT(i) > 0.02 || !C && p.appeso?.[i] > 0.02, g = this.guanti[i].mano
       if (A) this.punti.manine[i].copy(g.position)
-      this.dita.vuole(i, p.mani?.[i] ?? (kT(i) > 0.3 ? T[i].presa ?? (i ? 'grilletto' : 'canna') : via > 0.3 || C?.nascosta ? (g.position.y < 0.22 ? 'neve' : 'sciolta') : (p.presa?.[i] ?? 0) > 0.4 ? 'sbarra' : appeso ? 'sciolta' : 'bastone')); this.dita.lacci(i, !via && !C?.nascosta, appeso)
+      this.dita.vuole(i, p.mani?.[i] ?? (kT(i) > 0.3 ? T[i].presa ?? (i ? 'grilletto' : 'canna') : via > 0.3 || C?.nascosta ? (g.position.y < 0.22 ? 'neve' : 'sciolta') : (p.presa?.[i] ?? 0) > 0.4 ? 'sbarra' : appeso ? 'sciolta' : 'bastone')); const q0 = p.sparisce?.[i] ?? 0; this.dita.lacci(i, !via && !C?.nascosta && q0 < 0.5, appeso); b.scale.setScalar(Math.max(1e-4, 1 - q0)) // si ritira nel pugno, e ne rispunta
       if (via > 0) { // il bastone sfuggito resta sulla neve, coricato
         const S = C.astaVia?.[i], mira = S ? vec(S.p) : V(l * 0.95, 0.045, -0.35 + limita(C.s * 0.12, 0, 0.8))
         b.position.lerp(mira, via); b.position.y += 0.35 * Math.sin(Math.PI * via)

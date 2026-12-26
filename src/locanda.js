@@ -42,6 +42,7 @@ body.inLocanda #sci>:is(.peso,.piega,#nomePista,#minimappa,#menu,.chiudi,.punteg
 /** I gradini di forza che si leggono al volo: uno, due o tre fulmini. */
 export const fulmini = (f) => DISEGNI.forza.repeat(f > 0.55 ? 3 : f > 0.22 ? 2 : 1)
 
+const XV = new THREE.Vector3(), YV = new THREE.Vector3(), ZV = new THREE.Vector3(), QV = new THREE.Quaternion(), MV = new THREE.Matrix4()
 export class Locanda {
   constructor({ fiato, zaino, banco, mondo, camera }) {
     Object.assign(this, { fiato, zaino, banco, mondo, attiva: false, corpo: new Corpo3(), scelta: new Scelta(), dopo: 0, camera, k: 0 }); this.dita = new ManiBanco(this); this.pezzi = new Map()
@@ -203,14 +204,20 @@ export class Locanda {
 
   /** La posa da disegnare. */
   posa(p) {
-    if (!this.k) return p; const c = this.corpo.caduto(1), D = this.dita; c.libere = this.fase !== 'lavoro'; const q = { ...p, caduto: c, spigolo: 0, rollio: 0, beccheggio: 0, tiene: c.libere ? D.tiene : null }
+    if (!this.k) return p; const c = this.corpo.caduto(1), D = this.dita; c.libere = true; const q = { ...p, caduto: c, spigolo: 0, rollio: 0, beccheggio: 0, tiene: this.fase === 'lavoro' ? this.portaVassoio : D.tiene }
     if (this.fase === 'lavoro' && this.V) { const w = this.V.t * 8.2, a = this.V.a; for (const i of [0, 1]) { const f = Math.sin(w + i * Math.PI); this.passi ??= [[0, 0, 0], [0, 0, 0]]; const b = this.passi[i], o = c.p[i]; b[0] = o[0]; b[1] = o[1] + 0.07 * Math.max(0, Math.cos(w + i * Math.PI)); b[2] = o[2] - 0.17 * f } q.caduto = { ...c, p: this.passi, m: [[c.m[0][0], c.m[0][1] + 0.17 * Math.sin(a), c.m[0][2]], [c.m[1][0], c.m[1][1] - 0.17 * Math.sin(a), c.m[1][2]]], su: [0.35 * a, c.su[1], c.su[2]] } }
     return q
   }
   segui(tu) {
     const M = tu.punti.manine; if (!M) return
     if (this.fase !== 'lavoro') this.dita.segui()
-    if (this.pila) { const G = this.pila.G; G.position.addVectors(M[0], M[1]).multiplyScalar(0.5); G.position.y += 0.03; G.position.z -= 0.03; G.rotation.set(0, 0, -(this.V?.a ?? 0)) }
+  }
+  /** Il vassoio si porta coi due palmi sotto: è lui che si inclina, e le mani gli vanno dietro. */
+  portaVassoio = (tu) => {
+    const G = this.pila?.G, V0 = this.V; if (!G || !V0) return null; const w = V0.t * 8.2; G.position.set(0.004 * Math.sin(w), 1.1 + 0.006 * Math.cos(w * 2), -0.4); G.rotation.set(0.02 * Math.sin(w * 2 + 1), 0, -V0.a)
+    this.sotto ??= [0, 1].map(() => ({ k: 1, p: new THREE.Vector3(), q: new THREE.Quaternion(), polo: new THREE.Vector3(), presa: 'vassoio' }))
+    for (const i of [0, 1]) { const l = i ? 1 : -1, T = this.sotto[i], z = ZV.set(l * 0.62, -0.1, 0.78).normalize(), x = XV.set(0, -l, 0).addScaledVector(z, l * z.y).normalize(); T.q.copy(G.quaternion).multiply(QV.setFromRotationMatrix(MV.makeBasis(x, YV.crossVectors(z, x), z))); T.p.set(l * 0.15, -0.0155, 0.03).applyQuaternion(G.quaternion).add(G.position); T.polo.set(l * 0.7, -0.75, 0.3) }
+    return this.sotto
   }
   /** La camera: di tre quarti, tu e l'oste, col rifugio dietro; da vicino mentre bevi. */
   ripresa(pos, mira) {

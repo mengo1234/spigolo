@@ -320,7 +320,12 @@ const chiCopre = (chi) => { for (const [t, q] of chi.addosso ?? []) if (t === 'd
 /** Solo la bocca che si apre, coi suoi denti, sulla faccia che c'è già: per chi gioca (src/viso-mio.js). Restituisce le maglie da muovere. */
 export function conBocca(sciatore, base) {
   let o = null; sciatore.atleta.gruppo.traverse((q) => { if (q.isSkinnedMesh && q.material.name === 'testa') o = q }); const g = o.geometry = testa({ id: `gioca:${base}`, base }, o.geometry); o.updateMorphTargets()
-  const m = new THREE.SkinnedMesh(denti(g), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, side: THREE.DoubleSide })); m.frustumCulled = false; o.parent.add(m); m.bind(o.skeleton, o.bindMatrix); m.updateMorphTargets(); return [o, m]
+  const M = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, side: THREE.DoubleSide, color: '#a39a90', envMapIntensity: 0.5 })
+  M.onBeforeCompile = (q) => { // la bocca è una grotta: poca luce davanti, buio in fondo, anche col sole in faccia
+    q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFuori;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFuori=smoothstep(.055,.118,position.z);')
+    q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFuori;').replace('#include <opaque_fragment>', 'outgoingLight*=mix(.08,.62,vFuori);\n#include <opaque_fragment>')
+  }
+  const m = new THREE.SkinnedMesh(denti(g), M); m.frustumCulled = false; o.parent.add(m); m.bind(o.skeleton, o.bindMatrix); m.updateMorphTargets(); return [o, m]
 }
 
 /** Mette a `sciatore` (quando è pronto) la faccia di `chi`. Restituisce { mosse: Float32Array, teste: [mesh] }. */

@@ -53,7 +53,24 @@ export const SCENE = {
   speck: async () => { await ordina('tagliere', 1.9); await mano(1, [-0.4, 0.06, -0.34]) },
 }
 // la merenda dallo zaino, mentre si scia: sec dopo averla chiesta
-const merenda = (id, sec) => async () => { await p.evaluate(([id, sec]) => { F.esci(); const S = F.S, Z = F.W.zaino; S.giro.vai(F.posto.tu[0] + 25, F.posto.tu[1] + 25, 0.4); S.d.v = 5; F.vai(0.2); F.disegna(2, 1 / 60, true); Z.dentro[id] = 1; Z.apri(id); while (Z.ora && Z.ora.t < sec) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } }, [id, sec]); await intorno(1, [-1.9, 0.5, 0.06]) }
-Object.assign(SCENE, { panino: merenda('panino', 2.2), panino2: merenda('panino', 3.4), barretta: merenda('barretta', 1.75), stecca: merenda('stecca', 2.25), thermos: merenda('thermos', 2.3), pesca: merenda('panino', 0.5) })
+const merenda = (id, sec) => async () => { await p.evaluate(([id, sec]) => { F.esci(); F.S.giro.salita = null; const S = F.S, Z = F.W.zaino; S.giro.vai(F.posto.tu[0] + 25, F.posto.tu[1] + 25, 0.4); S.d.v = 5; F.vai(0.2); F.disegna(2, 1 / 60, true); Z.ora = null; Z.dentro[id] = 1; Z.apri(id); while (Z.ora && Z.ora.t < sec) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } if (sec > 90) for (let i = 0; i < 20; i++) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } }, [id, sec]); await intorno(1, [-1.9, 0.5, 0.06]) }
+Object.assign(SCENE, { panino: merenda('panino', 2.2), panino2: merenda('panino', 3.4), barretta: merenda('barretta', 1.75), stecca: merenda('stecca', 2.25), thermos: merenda('thermos', 2.3), pesca: merenda('panino', 0.5), sparisce: merenda('panino', 0.14), dopo: merenda('barretta', 99) })
+// le stesse mani altrove: armi in spalla, lanci, vassoio, seggiovia, a terra
+const arma = (id, da, i = 1, mira = true) => async () => {
+  await p.evaluate((id) => { F.esci(); F.S.giro.vai(F.posto.tu[0] + 25, F.posto.tu[1] + 25, 0.4); F.S.d.v = 5; F.vai(0.2); F.Z = F.S.R.extra.azione; const v = F.passo; if (!F.armata) { F.armata = true; F.passo = (s) => { v(s); F.Z.puo = () => true; F.Z.passo(F.S, 1 / 60, __s.io) } } F.passo(); F.disegna(1); F.Z.granate.via(); F.Z.raccogli(id, F.S, __s.io) }, id)
+  for (let k = 0; k < 60; k++) { if (await p.evaluate(() => { F.vai(0.05); F.disegna(1, 1 / 30, true); const Z = F.Z, g = Z.granate.ho ? Z.granate.inMano : Z.armi.gruppo; return !!g?.children.length })) break; await new Promise((r) => setTimeout(r, 300)) }
+  await p.evaluate(async (mira) => { const { vivo } = await import('/src/vivo.js'); if (mira) vivo.manda('comando', { che: 'mira', giu: true, dx: 0, dy: 0 }); for (let t = 0; t < 1.3; t += 1 / 30) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } }, mira); await intorno(i, da)
+}
+const siede = (i, da) => async () => {
+  await p.evaluate(() => { F.esci(); const G = F.S.giro, M = F.sc.ap, imp = M.impianti.find((q) => q.tipo !== 'cabinovia' && q.L > 400); F.S.d.x = imp.valle[0] + 9; F.S.d.z = imp.valle[1] + 6; M.prepara(F.S.d.x, F.S.d.z); G.salita = { imp, s: 60, velocita: 4, intera: true, v: 4, t: 9 }; F.sc.salta = true; F.disegna(4) })
+  await p.evaluate(([i, da]) => { const sc = F.sc, vera = sc.inquadra; sc.inquadra = () => { sc.tu.gruppo.updateMatrixWorld(true); const m = F.manoVera(i); sc.c.position.copy(m).add(new F.V3(...da).applyQuaternion(sc.tu.gruppo.quaternion)); sc.c.up.set(0, 1, 0); sc.c.lookAt(m); sc.c.near = 0.03; sc.c.updateProjectionMatrix() }; F.disegna(3, 1e-3); delete sc.inquadra; if (sc.inquadra !== vera) sc.inquadra = vera; sc.c.near = 0.1 }, [i, da])
+}
+Object.assign(SCENE, {
+  fucile: arma('caccia', [1.1, 0.5, 0.05]), fucile2: arma('caccia', [-2.4, 0.5, 0.1], 0), doppietta: arma('doppietta', [0.6, 0.5, 0.12]), sparaneve: arma('neve', [1.1, 0.55, 0.08]),
+  granata: arma('granata', [-1.4, 0.36, 0.12], 1, false), bomba: arma('granataNeve', [-1.4, 0.4, 0.12], 1, false), botti: arma('botti', [-1.4, 0.45, 0.15], 1, false),
+  vassoio: async () => { await bar(); await p.evaluate(() => { F.vai(6, () => F.L.fase === 'menu'); F.L.lavora(); for (let t = 0; t < 1.6; t += 1 / 30) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } }); await intorno(1, [-1.2, 0.7, 0.32]) }, vassoio2: async () => { await intorno(0, [-1.9, 0.6, -0.1]) },
+  barra: siede(1, [-0.3, 0.3, -0.45]), barra2: siede(1, [0.5, 0.25, 0.1]),
+  caduta: async () => { await p.evaluate(async () => { F.esci(); const { cadi } = await import('/src/caduta.js'); F.S.giro.vai(F.posto.tu[0] + 25, F.posto.tu[1] + 25, 0.4); F.S.d.v = 8; F.vai(0.3); F.disegna(2); cadi(F.S.d, 'avanti'); for (let t = 0; t < 1.5; t += 1 / 30) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } }); await intorno(1, [-1.4, 0.6, 0.35]) },
+})
 for (const n of nomi.length ? nomi : Object.keys(SCENE)) { const t = Date.now(); try { await SCENE[n](); await p.screenshot({ path: `${dove}/${n}.jpg`, type: 'jpeg', quality: 92 }); console.log(n, ((Date.now() - t) / 1000).toFixed(0) + ' s'); if (process.env.DIMMI) console.log(JSON.stringify(await p.evaluate(process.env.DIMMI))) } catch (e) { console.log('NO', n, e.message.slice(0, 500)) } }
 await b.close()
