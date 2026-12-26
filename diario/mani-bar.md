@@ -27,3 +27,11 @@
   - `prove/apres-studio.mjs`: foto di una terrazza intera o della «fiera» con un arredo per tipo.
   - Fogli: `prove/fogli/apres-legno.jpg` e `apres-luci-griglia.jpg`. Ancora debole: aghi del festone piatti da vicino, brace squadrata, trecce delle sedie larghe.
   - Restano nel giro: piatti e bicchieri, macchina del caffè, piedi degli ospiti contro i sostegni, tavolo che crolla, fungo, alberello, acqua della tinozza, ombrelloni.
+- 26/12, giro «après», secondo argomento (finito): stufa a fungo, alberello, festone e brace rifatti in `src/arredi-fini.js` (`stufa`, `abetino`); tavolo che crolla con assi, traverse e piedini (`pancaPieghevole` e `pianoPieghevole` in `pieghevoli.js`); acqua della tinozza con onde vere (`acquaCalda` in `terrazza.js`).
+  - Piedi degli ospiti: in tutti i rifugi stanno fuori dai sostegni dei tavoli, a tutti e quattro i livelli di dettaglio. Prima 18 ospiti su 104 ci passavano dentro, fino a 45 mm. `prove/piedi-panca.mjs` adesso controlla anche questi tavoli.
+  - Piatto servito nel nuovo `src/piatto-vicino.js` (`porcellana`, `wurstel`, `crauti`, `senape`). Quello di prima aveva il fondo bucato e si vedeva la tovaglia. I canederli sono più fitti in `boccone-tavola.js`.
+  - A persone e oggetti: ho toccato `persone-cose.js` solo nelle righe `piatto`, `piattovuoto`, `wurstel`, `crauti`.
+  - `prove/tinozza.mjs`: l'acqua adesso è un anello fitto e non un cerchio, quindi la prova la cerca così. Le misure sono le stesse, più due: bordo fermo e onde sotto i 13 mm.
+  - `prove/sfuse.mjs mangia` segna ogni tanto oggetti dentro la struttura di qualche centimetro (casco, giacca, bombardino). Succede anche col codice di prima. I crauti nuovi all'inizio sprofondavano: corretto, tre prove su tre a posto.
+  - Peso di una terrazza intera, in triangoli, primo e secondo argomento insieme: Stubn 339 → 446 mila, Saxner 179 → 275, Kalcher 162 → 279. È uguale a tutti i livelli, leggera compresa. **Da provare sul telefono prima di pubblicare.**
+  - Fogli: `prove/fogli/apres-caldo-acqua.jpg`, `apres-piatti.jpg`, `apres-luci-griglia.jpg` (aggiornato). Resta nel giro: cassa e macchina del caffè del chiosco.

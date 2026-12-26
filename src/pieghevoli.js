@@ -107,6 +107,13 @@ function telaio(C,M,ferro,L,z0,H,panca,borchia) {
   }
 }
 
+/** I pezzi sciolti, per il tavolo che crolla (follie.js): una panca intera e il solo piano, centrati dove si è. */
+export const pancaPieghevole=(C,M,L,z,seme,testa,borchia)=>{
+  piano(C,M,M.arancioP,L/2-.30,L,.25,.472,.032,z,2,seme,testa)
+  telaio(C,M,{...M.verde,base:M.B.metallo,neve:0},L,z,.472-.032,true,borchia)
+}
+export const pianoPieghevole=(C,M,L,P,H,t,seme,testa)=>piano(C,M,M.arancioP,L/2-.28,L,P,H,t,0,3,seme,testa)
+
 export function pieghevoli(C,M,L,P,d,t,panche,seme,testa,borchia) {
   const ferro={...M.verde,base:M.B.metallo,neve:0}
   piano(C,M,M.arancioP,L/2-.28,L,P,.783,t,0,3,seme,testa)
