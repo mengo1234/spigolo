@@ -2,10 +2,11 @@
 // qualcuno che resta sempre indietro, uno che va avanti a filmare gli altri. Si fermano insieme a bordo pista, parlano, ripartono insieme.
 import { AFFOLLA } from './affollamento.js'
 import { CARATTERI, carattereDi } from './cervello.js'
-import { NOTIZIE, SCAMBI } from './frasi.js'
+import { NOTIZIE, POSTI, SCAMBI } from './frasi.js'
 import { parlata } from './parlata.js'
 
-const fra = (a, b) => a + Math.random() * (b - a), uno = (l) => l[Math.random() * l.length | 0], limita = (x, a, b) => Math.min(b, Math.max(a, x))
+const fra = (a, b) => a + Math.random() * (b - a), uno = (l) => l[Math.random() * l.length | 0], VALE = { incrocio: 5, muro: 5, fondo: 3.5, arrivo: 3.5, rifugio: 2.5, bordo: 1 }, sosta = (l) => { let t = 0; for (const p of l) t += VALE[p.perche] ?? 1; let r = Math.random() * t; return l.find((p) => (r -= VALE[p.perche] ?? 1) <= 0) ?? l[l.length - 1] }, // si aspetta dove aspettano tutti: agli incroci, sopra e sotto il muro
+  limita = (x, a, b) => Math.min(b, Math.max(a, x))
 /** Come si tengono: quanti metri dietro al primo, di fianco, quanto seguono la sua linea. */
 const MODI = {
   amici: { dietro: (k) => 5.5 + k * 6 + fra(-1, 1), lato: (k) => (k % 2 ? 1 : -1) * fra(1.4, 3), sfasa: 0.5, molla: 0.4 },
@@ -36,7 +37,7 @@ export class Compagnia {
   }
 
   /** Un posto a bordo pista più giù, in piano, dove aspettarsi. */
-  cercaMeta() { const c = this.capo, G = this.G; if (c.q.lunga - c.s < 150) return; const L = G.posti.filter((p) => p.q === c.qi && !p.preso && p.s - c.s > 120 && p.s - c.s < 460 && !this.S.lista.some((g) => g !== this && (g.posto ?? g.meta) && Math.hypot((g.posto ?? g.meta).x - p.x, (g.posto ?? g.meta).z - p.z) < 45)); if (L.length) { this.meta = uno(L); this.meta.preso = this } }
+  cercaMeta() { const c = this.capo, G = this.G; if (c.q.lunga - c.s < 150) return; const L = G.posti.filter((p) => p.q === c.qi && !p.preso && p.s - c.s > 120 && p.s - c.s < 460 && !this.S.lista.some((g) => g !== this && (g.posto ?? g.meta) && Math.hypot((g.posto ?? g.meta).x - p.x, (g.posto ?? g.meta).z - p.z) < 45)); if (L.length) { this.meta = sosta(L); this.meta.preso = this } }
   lascia() { for (const p of [this.meta, this.posto]) if (p?.preso === this) p.preso = null; this.meta = this.posto = null }
 
   aggiorna(dt, d) {
@@ -82,7 +83,8 @@ export class Compagnia {
   conversano(fermi) {
     const G = this.G, c = { ...G.clima(), ...G.attorno(this.capo), crocchio: fermi.length }, de = this.lingua === 'de', fam = this.tipo === 'famiglia', bimbi = fermi.filter((n) => n.bimbo), grandi = fermi.filter((n) => !n.bimbo); if (!grandi.length || (fam && !bimbi.length && grandi.length < 2)) return
     const L = [...(de || fam || this.tipo === 'pattuglia' ? [] : NOTIZIE.map((q) => [2, q])), ...(SCAMBI[de ? 'tedeschi' : fam && !bimbi.length ? 'coppia' : this.tipo].map((q) => [1, q]))].filter(([, q]) => q[0](c) && !parlata.detta(q[1]) && !parlata.detta(q[2])); if (!L.length) { this.parlato = 20; return }
-    const [peso, q] = L.find(([p]) => p === 2) ?? uno(L), io = uno(grandi), tu = fam && bimbi.length ? uno(bimbi) : uno(fermi.filter((n) => n !== io)); if (!tu || !dice(io, q[1], 2.5, 2.3, peso, peso > 1 ? 'quello che è appena successo' : 'fra loro')) return
+    const qui = de || this.tipo === 'pattuglia' ? [] : (POSTI[c.perche] ?? []).filter((q) => q[0].includes(fam ? 'f' : this.tipo[0]) && !parlata.detta(q[1])).map((q) => [1, q])
+    const [peso, q] = L.find(([p]) => p === 2) ?? (qui.length && Math.random() < 0.6 ? uno(qui) : uno(L)), io = uno(grandi), tu = fam && bimbi.length ? uno(bimbi) : uno(fermi.filter((n) => n !== io)); if (!tu || !dice(io, q[1], 2.5, 2.3, peso, peso > 1 ? 'quello che è appena successo' : 'fra loro')) return
     G.mente.fa(io, uno(['indicaS', 'indicaD', 'pollice']), 1.3); this.battute = [{ n: tu, testo: q[2], t: 2.4, nota: peso > 1 ? 'quello che è appena successo' : undefined }]; if (q[3]) this.battute.push({ n: io, testo: q[3], t: 2.4 }); this.parlato = fra(9, 17)
   }
 
@@ -115,7 +117,7 @@ export class Gruppi {
     const G = this.G, T = this.scegli(); if (!T) return false; const [tipo, membri] = T
     if (G.posti.length && Math.random() < (primo ? 0.45 : 0.4)) {
       const fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta), R = G.quanta.raggio, L = G.posti.filter((p) => { if (p.preso) return false; const dx = p.x - d.x, dz = p.z - d.z, l = Math.hypot(dx, dz); return l > (primo ? 20 : 40) && l < R && (dx * fx + dz * fz > 0 || primo) && !this.lista.some((g) => { const q = g.posto ?? g.meta ?? g.capo; return q && Math.hypot(q.x - p.x, q.z - p.z) < 45 }) && G.quanta.adatto(1, p.q) })
-      for (let k = 0; k < 5 && L.length; k++) { const p = L.splice(Math.random() * L.length | 0, 1)[0]; if (primo || !G.quanta.vede(d, p.x, p.z)) return this.siedono(d, primo, p, tipo, membri) }
+      for (let k = 0; k < 5 && L.length; k++) { const p = sosta(L); L.splice(L.indexOf(p), 1); if (primo || !G.quanta.vede(d, p.x, p.z)) return this.siedono(d, primo, p, tipo, membri) }
     }
     const p = G.quanta.punto(d, { primo, veloce: false, vista: [0, -22], va: (p) => p.s > 34 && G.quanta.adatto(tipo === 'famiglia' ? 0 : 1, p.q) && !this.lista.some((g) => g.capo && Math.hypot(g.capo.x - p.x, g.capo.z - p.z) < 34) }); if (!p) return false
     const c = membri[0]; if (!G.semina(c, d, d.rotta, primo, { q: p.q, s: p.s })) return false; const g = new Compagnia(this, tipo, membri); g.linea(c); const nati = [c]

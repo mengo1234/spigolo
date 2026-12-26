@@ -5,6 +5,7 @@ import { officina as O } from './folla.js'
 import { DIVISA, mosseServizio, P, preparaFigure, SERVIZIO } from './figure-azione.js'
 import { Caccia } from './inseguimento.js'
 import { Elicottero, Motoslitta } from './mezzi.js'
+import { orme } from './orme-mezzi.js'
 import { modello, vampa } from './armi-modelli.js'
 import { dice } from './gente-pista.js'
 import { cadi } from './caduta.js'
@@ -72,7 +73,7 @@ export class Carabinieri {
     const f = Math.min(1, dt * k), w = n.w, m = n.maglie[0].morphTargetInfluences; for (let i = 0; i < SERVIZIO; i++) { w[i] += (T[i] - w[i]) * f; if (i) m[i - 1] = w[i] } G.pesi(n, m); const o = l < 45; if (n.ombra !== o) { n.ombra = o; for (const q of n.maglie) q.castShadow = o }
     const c = this.az.scena?.c.position, chi = (this.agenti ??= [5, 12, 23].map((seme, i) => ({ nome: `agente${i}`, spec: divisa(seme), colori: COLORI_DIVISA, mosse: (this.punti ??= puntiDi(mosseServizio())) })))[n.i % 3]; if (c) this.veri.veste(n, chi, w, Math.hypot(u.x - c.x, u.y + 1 - c.y, u.z - c.z), dt) // da vicino il corpo con le ossa
   }
-  slitta() { let m = this.moto.find((q) => q.libera); if (!m) { m = new Motoslitta(this.M.scena, (x, z) => this.T.altezza(x, z)); this.moto.push(m) } m.libera = false; return m }
+  slitta() { let m = this.moto.find((q) => q.libera); if (!m) { m = new Motoslitta(this.M.scena, (x, z) => this.T.altezza(x, z)); m.orme = this.M.altezza ? orme(this.M) : null; this.moto.push(m) } m.libera = false; return m }
 
   /** Colpito da te. L'elicottero incassa e dopo un po' se ne va fumando; dalla motoslitta si cade, e lei prosegue da sola. */
   colpito(u, e, S) {
