@@ -16,3 +16,13 @@
 **Prove:** `node prove/gara-pali.mjs` (una gara vera prendendo in pieno i pali: tutte le porte contano), `node prove/urti.mjs` (conti), `PORTA=… node prove/colpi.mjs cartella [cose]` (filma i colpi a 10, 30 e 60 km/h, un foglio per cosa), `PORTE=riferimento,ramo node prove/peso-bosco.mjs` (quanto pesano gli alberi vicini, col cronometro della scheda grafica: è la misura buona; `confronto.mjs` balla di 10-20 ms quando il computer è occupato), `node prove/barriere.mjs`.
 
 **Quanto pesa (26/12, 1280x800, computer occupato):** con gli abeti addosso il bosco costa 5-6 ms in più di prima ad `alta` e 4-7 a `media`. La prima versione ne costava 11-19: ora gli aghi trasparenti si scartano prima dei conti della neve, i livelli nascosti escono subito dallo shader, si disegna dal più vicino. Se serve altro, il pezzo da togliere è `ricchi` in `alberi.js`.
+
+## Masse vere, materiali e reti (26/12, seconda passata)
+
+- **Spinta:** `Corpo.urta(punto, verso, velocità, massa)` dà l'impulso di chi arriva nel punto che tocca; niente può partire più svelto di chi lo colpisce. `calcola` restituisce anche `resta`: la velocità che rimane dopo l'energia spesa a rompere.
+- **Ferro** (`cede: 'snodo'` nella scheda): non si spezza, cede al piede e si corica (`corica`, `cede`). **Legno:** si rompe dove lo prendi, a fibre, chiaro dentro (`modo` con la virgola 25). **Plastica:** rottura netta che sbianca. **Lamiera, gomma, stoffa:** `AMMACCA` in `urti-conti.js` e `dannoI` nel vertex shader: la prima resta, la seconda torna, la terza si affloscia.
+- **Neve:** `passo(dt, altezza, neve)`: si affonda secondo peso e morbidezza, quasi nessun rimbalzo; il segno lo fa `src/impronta.js` (`segno`).
+- **Dopo:** i pezzi per terra restano oggetti (`giu`): ci si inciampa, si spostano, sbattono contro tronchi, gente, muri e altri pezzi (`strada`, `detriti`).
+- **Muri:** `muro` ferma dove si è, senza più spostare chi scia di qualche metro.
+- **Reti e corde:** `src/rete-viva.js` deforma maglia, funi e pali insieme; `barriere.js` (`prendi`, `tieni`, `strappa`) fa i conti. Tese fino a circa 40 all'ora di petto, poi i pali si sfilano, poi si strappa. Le corde di fine pista prima non si toccavano: ora frenano e cedono.
+- La neve posata al piede di un oggetto (`cumulo`) resta a terra quando l'oggetto parte: il default dei `segni` è 4.
