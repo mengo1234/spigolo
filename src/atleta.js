@@ -67,11 +67,13 @@ float piega(vec3 d,float tipo){
 }`
 
 // Fin dove sale lo scaldacollo sulla testa: sotto il mento davanti, fin dentro il casco dietro.
-const SCIARPA = '\nfloat sciarpa(vec3 p){ return 1.592+.108*(1.-smoothstep(-.045,.075,p.z)); }\n'
+// uGiu: tirato sotto il mento, per bere e mangiare.
+const SCIARPA = '\nuniform float uGiu; float sciarpa(vec3 p){ float d=1.-smoothstep(-.045,.075,p.z); return mix(1.592+.108*(d), 1.545+.075*(d), uGiu); }\n'
 
 export class Atleta {
   /** colori: { giacca, spalle, pantaloni, guanti, filo, scritta } */
   constructor(tipo, colori) {
+    this.tipo = tipo; this.sciarpaGiu = { value: 0 }; this.gola = { value: 0 }; this.bocca = { value: 0 } // il viso che beve e mangia: src/viso-mio.js
     const g = this.gruppo = new THREE.Group(), m = clone(MODELLI[tipo]); g.add(m); g.updateMatrixWorld(true)
     const B = this.B = {}; m.traverse((o) => { if (o.isBone) B[o.name] = o })
     this.tinta = { value: new THREE.Vector4(1, 0.05, 0.03, 0) }; this.scelta = { value: 0 }; this.fletti = { value: new THREE.Vector2() }; this.vento = { value: new THREE.Vector2() }
@@ -102,7 +104,7 @@ export class Atleta {
     this.tinteCollo = { cS: { value: new THREE.Color(C.pantaloni).multiplyScalar(0.5) }, cL: col(C.filo) } // lo scaldacollo segue la tuta
     mat.onBeforeCompile = (q) => {
       insanguinabile(q, ferite, 'vD.xyz') // le macchie di sangue: src/ferite.js
-      Object.assign(q.uniforms, { uFletti: this.fletti, uVento: this.vento, uGom: this.gom, uGin: this.gin, uBusto: this.busto, uNeve: this.neve, uMolle: this.molle, uCosce: this.cosce, uFondo: { value: fondo }, ...tinte, tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
+      Object.assign(q.uniforms, { uFletti: this.fletti, uVento: this.vento, uGom: this.gom, uGin: this.gin, uBusto: this.busto, uNeve: this.neve, uMolle: this.molle, uCosce: this.cosce, uFondo: { value: fondo }, ...tinte, uManica: (this.lungaManica ??= { value: 0.457 }), tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
         mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) }, mis2: { value: new THREE.Vector2(Mi.ginocchio, Mi.caviglia) } })
       q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; varying vec4 vD; uniform vec2 uVento; uniform vec2 uMolle; uniform vec3 uCosce[4]; uniform vec4 mis; uniform vec2 mis2;' + PIEGHE).replace('#include <begin_vertex>', `#include <begin_vertex>
 vD=disegno; transformed+=normal*piega(disegno.xyz,disegno.w);
@@ -132,7 +134,7 @@ if(disegno.w>.5 && disegno.w<1.5){
     transformed+=su*clamp(R*sqrt(max(0.,1.-c*c*.8))-s,0.,.24)*(1.-smoothstep(.72,1.12,c))*quanto*smoothstep(.12,.5,mix(uFletti.y,uFletti.x,float(1-i))); }
 }`)
       q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>
-uniform vec3 cG,cS,cP,cL; uniform vec4 tinta,mis; uniform vec2 mis2; uniform float scelta; uniform sampler2D scritta; uniform vec2 uNeve; varying vec4 vD;${PIEGHE}
+uniform vec3 cG,cS,cP,cL; uniform float uManica; uniform vec4 tinta,mis; uniform vec2 mis2; uniform float scelta; uniform sampler2D scritta; uniform vec2 uNeve; varying vec4 vD;${PIEGHE}
 float caso(vec3 p){ return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.5); }
 float nuvola(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0.,1.);
   return mix(mix(mix(caso(i),caso(i+e.yxx),f.x),mix(caso(i+e.xyx),caso(i+e.yyx),f.x),f.y),mix(mix(caso(i+e.xxy),caso(i+e.yxy),f.x),mix(caso(i+e.xyy),caso(i+e.yyy),f.x),f.y),f.z); }
@@ -152,7 +154,7 @@ float sopra(float a, float b){ float f=fwidth(b)+1e-6; return smoothstep(a-f, a+
           // lungo il braccio: 0 alla spalla, .285 al gomito, .537 al polso
           float t=(ax-mis.w)*.72+(mis.y-z)*.69, manica=sopra(mis.w-.004,ax)*step(-.03,t)*(1.-sopra(.1,abs((ax-mis.w)*.69-(mis.y-z)*.72))), busto=1.-manica;
           float davanti=step(-.012,f);
-          if(manica>.5 && t>.457) discard;                                                         // la punta della manica sta dentro il manicotto del guanto
+          if(manica>.5 && t>uManica) discard;                                                         // la punta della manica sta dentro il manicotto del guanto
           if(tipo<.5 && z>mis.x+.05) discard;                                                      // la vita dei pantaloni sta sempre sotto la giacca: non si disegna
           // ── giacca: carre' scuro su petto, spalle e attacco delle maniche, con il filetto chiaro
           float yl=mis.y-mix(.074,.108,davanti)+max(0.,ax-.05)*.34-max(0.,ax-.095)*.5;
@@ -253,14 +255,16 @@ float sopra(float a, float b){ float f=fwidth(b)+1e-6; return smoothstep(a-f, a+
     for (let i = 0; i < si.count; i++) for (let j = 0; j < 4; j++) if (/Hand|Finger/.test(S[si.getComponent(i, j)].name)) a[i] += sw.getComponent(i, j)
     o.geometry.setAttribute('mano', new THREE.BufferAttribute(a, 1))
     m.onBeforeCompile = (q) => {
-      Object.assign(q.uniforms, { uCasco: this.coperto, uFondoCollo: this.taglio, tinta: this.tinta, scelta: this.scelta, ...this.tinteCollo })
-      q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute float mano; uniform float uCasco; varying float vM; varying vec3 vB;' + SCIARPA)
+      Object.assign(q.uniforms, { uGiu: this.sciarpaGiu, uGola: this.gola, uBocca: this.bocca, uCasco: this.coperto, uFondoCollo: this.taglio, tinta: this.tinta, scelta: this.scelta, ...this.tinteCollo })
+      q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute float mano; uniform float uCasco,uGola; varying float vM; varying vec3 vB;' + SCIARPA)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           vM=mano; vB=position; transformed+=normal*.007*(1.-smoothstep(-.012,.004,position.y-sciarpa(position)));
+          { float su=(position.y-1.552-.02*uGola)/.014; transformed.z+=.0075*uGola*exp(-su*su-position.x*position.x*2600.)*step(.02,position.z); } // il pomo sale mentre manda giù
           { float dentro=uCasco*smoothstep(1.585,1.64,position.y)*(1.-smoothstep(.012,.05,position.z)); // nuca e orecchie stanno dentro il casco: non devono bucarlo
             transformed.x=mix(transformed.x,clamp(transformed.x*.86,-.06,.06),dentro); transformed.z=mix(transformed.z,transformed.z*.82+.004,dentro); }`)
-      q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 tinta; uniform float scelta,uCasco,uFondoCollo; uniform vec3 cS,cL; varying float vM; varying vec3 vB;' + SCIARPA)
+      q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 tinta; uniform float scelta,uCasco,uFondoCollo,uBocca; uniform vec3 cS,cL; varying float vM; varying vec3 vB;' + SCIARPA)
         .replace('#include <map_fragment>', `#include <map_fragment>
+          if(uBocca>.5&&vMapUv.x<.196&&vMapUv.y>.6&&vB.z>.03&&vB.y>1.575&&vB.y<1.65) discard; // dentro ci sono i denti veri
           if(vM>.5 || vB.y<uFondoCollo) discard; // sotto il colletto non si vede pelle
           float su=vB.y-sciarpa(vB), panno=1.-smoothstep(-.0012,.0012,su); // lo scaldacollo: maglina a coste, con il bordo ribattuto
           if(panno>0.){ float coste=.5+.5*sin(atan(vB.x,vB.z-.01)*150.), fine=1.-smoothstep(.3,1.,fwidth(vB.y)*900.);
@@ -277,6 +281,9 @@ float sopra(float a, float b){ float f=fwidth(b)+1e-6; return smoothstep(a-f, a+
     }
     m.customProgramCacheKey = () => 'testa'
   }
+
+  /** Fin dove arriva la manica lungo il braccio: 0,457 dentro il guanto, 0,528 al polso nudo. */
+  manica(t) { this.lungaManica.value = t }
 
   /** Accende la parte da correggere. */
   evidenzia(parte, forza, bene) { this.scelta.value = { gambe: 1, busto: 2, mani: 3, tutto: 5, gambaS: 6, gambaD: 7 }[parte] ?? 0; const t = this.tinta.value; bene ? t.set(0.06, 0.85, 0.3, forza) : t.set(1, 0.06, 0.03, forza) }

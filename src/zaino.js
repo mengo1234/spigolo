@@ -1,13 +1,16 @@
 // Lo zaino: si vede sulle spalle, tiene poche cose, e una mano ci pesca dentro la merenda mentre gli sci continuano ad andare.
 import * as THREE from 'three'
 import { CIBI, POSTI, posti, boccone } from './dispensa.js'
-import { modello } from './cibi.js'
+import { modello, morsicato } from './cibi.js'
+import { VisoMio } from './viso-mio.js'
 import { limita } from './corpo.js'
 
 const sfuma = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 // il braccio destro, dalla spalla: x a destra, y in su, z avanti
 const BOCCA = [[0.22, -0.42, 0.88], [-0.62, 0.78, -0.06]], DAVANTI = [[0.32, -0.66, 0.68], [-0.35, 0.42, 0.84]], DI_FIANCO = [[0.74, -0.5, 0.45], [0.3, 0.88, 0.36]] // fra un morso e l'altro sta di fianco: da dietro si vede cosa mangi
 const MORSO = 0.92
+// da dove si morde: il punto della cosa che arriva alle labbra (cala a ogni morso), e come sta la mano allora
+const PUNTA = { panino: (k) => [-0.066 + 0.1 * k, 0.034, 0], stecca: (k) => [0, 0.007, -0.086 + 0.085 * k], barretta: (k) => [0, 0.0095, -0.058 + 0.06 * k], thermos: () => [0, 0.2085, 0] }
 
 export class Zaino {
   constructor(fiato) { this.fiato = fiato; this.mano = new THREE.Group(); this.mano.visible = false; this.pezzi = new Map(); this.ora = null; this.cime = null; this.pieno = -1 }
@@ -15,45 +18,56 @@ export class Zaino {
   get quanti() { return posti(this.dentro) }
 
   /** Tira fuori quello che serve. Torna l'id, o null se è vuoto o hai già le mani occupate. */
-  apri(voglio = null) { if (this.ora) return null; const id = voglio && this.dentro[voglio] ? voglio : boccone(this.dentro, this.fiato.energia); if (!id) return null; this.fiato.togli(id); this.ora = { id, t: 0, dura: 1.25 + CIBI[id].secondi, morsi: 0 }; return id }
+  apri(voglio = null) { if (this.ora) return null; const id = voglio && this.dentro[voglio] ? voglio : boccone(this.dentro, this.fiato.energia); if (!id) return null; this.fiato.togli(id); this.ora = { id, t: 0, dura: 1.25 + CIBI[id].secondi, morsi: 0 }; this.ora.tot = Math.max(1, Math.ceil((this.ora.dura - 1.8) / MORSO)); (this.tu ? (this.viso = this.tu.viso ??= new VisoMio(this.tu)) : null)?.comincia(); return id }
   /** Interrotto (caduta, scena): quello che avevi in mano torna nello zaino. */
-  lascia() { if (this.ora && this.ora.t < 1.25 && this.quanti < POSTI) this.fiato.metti(this.ora.id); else if (this.ora) this.fiato.consuma(this.ora.id); this.ora = null; this.mano.visible = false }
+  lascia() { if (this.ora && this.ora.t < 1.25 && this.quanti < POSTI) this.fiato.metti(this.ora.id); else if (this.ora) this.fiato.consuma(this.ora.id); this.ora = null; this.mano.visible = false; this.viso?.finisce() }
 
   /** Torna 'morso' a ogni boccone e { finito: id } alla fine. */
   passo(dt, tu) {
-    this.addosso(tu); const O = this.ora; if (!O) return null
+    this.addosso(tu); const O = this.ora, Y = this.viso; if (Y && (O || !Y.fermo) && !Y.altrove) Y.passo(dt); this.dt = (this.dt ?? 0) + dt; this.sparita = limita((this.sparita ?? 0) + (O ? dt : -dt) / 0.24, 0, 1); if (!O) return null // la racchetta di quella mano: via mentre si mangia, di nuovo in pugno appena finito
     O.t += dt; if (this.mano.parent !== tu.gruppo) tu.gruppo.add(this.mano)
     if (O.t > 0.5 && !O.fuori) { O.fuori = true; this.mostra(O.id) }
-    if (O.t >= O.dura) { this.ora = null; this.mano.visible = false; this.fiato.consuma(O.id); return { finito: O.id } }
-    const n = Math.floor((O.t - 1.3) / MORSO); if (O.t > 1.3 && n >= O.morsi && O.t < O.dura - 0.5) { O.morsi = n + 1; const s = 1 - 0.16 * O.morsi; if (CIBI[O.id].tipo === 'zaino' && O.id !== 'thermos') this.mano.scale.set(1, 1, Math.max(0.35, s)); return 'morso' }
+    { const f = (O.t - 1.3) / MORSO, u = f - Math.floor(f), beve = O.id === 'thermos'; Y?.fai(O.t < 1.02 || O.t > O.dura - 0.25 ? null : O.morsi < O.tot && (u > 0.72 || f < 0) ? 'apre' : u < 0.12 && O.t < O.dura - 0.5 ? (beve ? 'beve' : 'apre') : beve && u < 0.4 ? 'beve' : 'mastica') }
+    if (O.t >= O.dura) { this.ora = null; this.mano.visible = false; Y?.finisce(); this.fiato.consuma(O.id); return { finito: O.id } }
+    const n = Math.floor((O.t - 1.3) / MORSO); if (O.t > 1.3 && n >= O.morsi && O.t < O.dura - 0.5) { O.morsi = n + 1; O.k = O.morsi / O.tot; morsicato(this.pezzi.get(O.id), O.k * 0.97); return 'morso' }
     return null
   }
-  mostra(id) { let m = this.pezzi.get(id); if (!m) { this.pezzi.set(id, (m = modello(id))); this.mano.add(m) } for (const [k, q] of this.pezzi) q.visible = k === id; this.mano.scale.setScalar(1); this.mano.visible = true }
+  mostra(id) { let m = this.pezzi.get(id); if (!m) { this.pezzi.set(id, (m = modello(id))); this.mano.add(m) } for (const [k, q] of this.pezzi) q.visible = k === id; morsicato(m, 0); this.mano.scale.setScalar(1); this.mano.visible = true }
 
   /** Dove deve andare il braccio perché la mano entri nello zaino, sopra la spalla: due aste (omero, avambraccio col pugno) fino al punto `mano` di zaini.js.
       Si misura sul fotogramma prima. avanti: dove guarda il petto [x, z] nel disegno; torna le due direzioni come le vuole la posa. */
   dietro([fx, fz]) {
     const { tu } = this, A = tu?.atleta, Z = tu?.zaino; if (!A?.lun || !Z?.mano || !A.W?.R_Clavicle) return null
-    const s = A.posto('R_UpperArm', 'R_Clavicle'), m = tu.gruppo.worldToLocal(Z.mano.getWorldPosition(V)).sub(s), a = A.lun.om, b = A.lun.av + 0.07, D = limita(m.length(), Math.abs(a - b) + 0.02, a + b - 0.01), n = m.clone().normalize()
+    const s = A.posto('R_UpperArm', 'R_Clavicle'), m = tu.gruppo.worldToLocal(Z.mano.getWorldPosition(V)).sub(s), a = A.lun.om, b = A.lun.av + 0.095, D = limita(m.length(), Math.abs(a - b) + 0.02, a + b - 0.01), n = m.clone().normalize()
     const k = (a * a + D * D - b * b) / (2 * D), h = Math.sqrt(Math.max(0, a * a - k * k)), g = new THREE.Vector3(-fz * 0.9 + fx * 0.25, 0.75, fx * 0.9 + fz * 0.25); g.addScaledVector(n, -g.dot(n)).normalize() // il gomito va in fuori e in su
     const o = n.clone().multiplyScalar(k).addScaledVector(g, h), v = n.multiplyScalar(D).sub(o), dir = (q) => { q.normalize(); return [-q.x * fz + q.z * fx, q.y, q.x * fx + q.z * fz] }
     return [dir(o), dir(v)]
   }
   /** Il braccio che pesca e porta alla bocca, sopra la posa che c'è. */
   posa(p, avanti = null) {
-    const O = this.ora; this.peso = 0; if (!O) return p
+    const O = this.ora; this.peso = 0; p.sparisce = this.sparita > 0 ? [0, sfuma(0, 1, this.sparita)] : null; if (!O) return p
     const t = O.t, k = sfuma(0, 0.28, t) * (1 - sfuma(O.dura - 0.3, O.dura, t)), cerca = 1 - sfuma(0.55, 0.95, t), su = sfuma(0.9, 1.25, t), f = t - 1.3, morso = f > 0 ? 0.5 + 0.5 * Math.cos((f / MORSO) * Math.PI * 2) : 1
     const r = (p.rotta ?? 0) * 0.65 * Math.PI / 180, DIETRO = (cerca > 0 && this.dietro(avanti ?? [-Math.sin(r), -Math.cos(r)])) || DAVANTI
     const verso = (i) => [0, 1, 2].map((j) => { const m = DI_FIANCO[i][j] + (BOCCA[i][j] - DI_FIANCO[i][j]) * morso, b = DAVANTI[i][j] + (m - DAVANTI[i][j]) * su; return b + (DIETRO[i][j] - b) * cerca })
     this.peso = k; p.braccia = { ...p.braccia }; for (const [i, n] of ['sopraD', 'sottoD'].entries()) { const q = verso(i); p.braccia[n] = p.braccia[n].map((v, j) => v + (q[j] - v) * k) }
     p.giroSpalle = (p.giroSpalle ?? 0) - 14 * cerca * k; p.testaS = (p.testaS ?? 0) + (O.id === 'thermos' ? 16 : 3) * su * morso * k; p.testaG = (p.testaG ?? 0) + 16 * cerca * k; p.uovo = (p.uovo ?? 0) * (1 - k); p.ciondola = [0, k]
+    // dallo zaino in poi la mano la guida la merenda: il morso arriva alle labbra
+    const prima = p.tiene, w = su * k; p.mani = [p.mani?.[0], t > 0.45 ? O.id : t > 0.2 ? 'tesa' : 'bastone']; if (w > 0.001) p.tiene = (tu, ...a) => [prima?.(tu, ...a)?.[0] ?? NIENTE, this.stringe(tu, O, w, morso)]
     return p
   }
-  /** Dopo la posa: la merenda segue la mano. */
+  /** La mano con la merenda: davanti al petto, e alla bocca a ogni morso. */
+  stringe(tu, O, k, morso) {
+    const dt = Math.min(0.2, this.dt ?? 0.016), H = (this.h ??= { p: new THREE.Vector3(), q: new THREE.Quaternion(), k: 0, polo: new THREE.Vector3(0.8, -0.75, 0.1), presa: '' }); this.dt = 0
+    if (!tu.dita.pronte || !this.viso?.labbra(LAB)) return NIENTE
+    const beve = O.id === 'thermos', b = sfuma(0.15, 0.9, morso), alza = beve ? 0.95 * b : 0, T = tu.dita.posto(1, O.id) // il palmo guarda il viso; da bere la mano sta di fianco e piega
+    if (beve) Q1.setFromEuler(EU.set(alza, 0.5, 0, 'XYZ')); else { const y = V.set(-0.3 * b - 0.1, 0.9 - 0.62 * b, 0.35 + 0.6 * b).normalize(), z = P1.set(0.75, -0.62, -0.1 + 0.2 * b).addScaledVector(y, -P1.dot(y)).normalize(); Q1.setFromRotationMatrix(M1.makeBasis(XX.crossVectors(y, z), y, z)) } // il morso esce dal pugno dalla parte del pollice, verso il viso
+    const fine = V.set(...PUNTA[O.id](O.k ?? 0)).applyMatrix4(T).applyQuaternion(Q1); if (beve) { const y = XX.setFromMatrixColumn(T, 1).applyQuaternion(Q1).normalize(), z = y.z; fine.addScaledVector(y.multiplyScalar(-z).setZ(1 - z * z).normalize(), 0.024) }
+     P1.copy(LAB).sub(fine); P1.x += 0.06 * (1 - b); P1.y -= 0.2 * (1 - b); P1.z -= 0.12 * (1 - b)
+    const w = this.nuova === O ? 1 - Math.exp(-dt * 16) : 1; this.nuova = O; H.p.lerp(P1, w); H.q.slerp(Q1, w); H.k = k; H.presa = O.id; return H
+  }
+  /** Dopo la posa: la merenda sta nella mano, come la mano la stringe. */
   segui(tu) {
-    if (!this.mano.visible) return; const m = tu.punti.manine?.[1], g = tu.punti.gomiti?.[1]; if (!m) return
-    const id = this.ora?.id, alto = id === 'thermos', ritto = id === 'stecca' || id === 'barretta'; this.mano.position.copy(m).add(V.set(0, alto ? -0.1 : ritto ? 0.085 : 0.045, alto ? 0 : -0.01)) // le tavolette escono dritte dal pugno
-    if (g) this.mano.rotation.set(alto ? 0.5 * sfuma(1.2, 1.5, this.ora.t) : ritto ? -1.25 : -0.35, Math.atan2(m.x - g.x, m.z - g.z) + Math.PI * 0.5, 0)
+    if (!this.mano.visible || !this.ora || !tu.dita?.pronte) return; const m = this.pezzi.get(this.ora.id); if (!m?.visible) return; const a = m.userData.accanto; if (a) a.visible = this.ora.t < 0.95 || this.ora.t > this.ora.dura - 0.3; tu.dita.dove(1, this.ora.id, M1); M1.decompose(this.mano.position, this.mano.quaternion, this.mano.scale)
   }
 
   /** Lo zaino addosso è quello di zaini.js: gli si dice quanto è pieno e quando aprirsi. Il termos sta nella sua tasca di fianco. */
@@ -68,4 +82,4 @@ export class Zaino {
     const su = !!this.guarda || !!this.ora && this.ora.t < 1.1; if (su !== this.eAperto) { this.eAperto = su; su ? Z.apri() : Z.chiudi() }
   }
 }
-const V = new THREE.Vector3()
+const V = new THREE.Vector3(), LAB = new THREE.Vector3(), P1 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), EU = new THREE.Euler(), M1 = new THREE.Matrix4(), NIENTE = { k: 0 }, XX = new THREE.Vector3()
