@@ -276,3 +276,41 @@ for(const id of Object.keys(TAVOLE)) for(const guardia of ['regular','goofy']) f
 }
 console.log(controlli,'incroci fra maglie in movimento,',appoggi,'appoggi, picco',corsa.toFixed(3),'m/s',urti,'attraversamenti')
 assert.equal(urti,0)
+
+// Con la tibia inclinata la linguetta rischiava di passare attraverso
+// la fascia, il contrafforte attraverso lo spoiler. Esegui lo skinning
+// di entrambe le ossa come nel disegno, in coordinate dell'attacco.
+import { Scarpa } from '../src/attrezzatura.js'
+import { gambaleAllacciato, piegaGambale } from '../src/gambe-tavola.js'
+let piegati=0
+for(const l of [0,1,2]) {
+  const lato=l===1?-1:1, rete=superficie(attaccoTavola(lato,l,0,1))
+  for (const id of Object.keys(DA_TAVOLA)) {
+    const s=new Scarpa(lato,undefined,true)
+    s.forma(id,l)
+    const m=s.maglia, base=m.geometry, originale=base.attributes.skinWeight
+    m.geometry=gambaleAllacciato(base)
+    assert.equal(base.attributes.skinWeight,originale)
+    assert.equal(m.geometry.attributes.position,base.attributes.position)
+    assert.equal(gambaleAllacciato(base),m.geometry)
+    assert.notEqual(m.geometry.attributes.skinWeight,originale)
+    s.position.y=SOTTOPIEDE
+    const g=base.clone(), p=g.attributes.position
+    for(const [x,y,z] of [[-.31,.95,.1],[0,.8,-.6],[.31,.45,-.84]]) {
+      piegaGambale(s.gamba,new Vector3(x,y,z).normalize(),s.perno)
+      s.updateMatrixWorld(true)
+      m.skeleton.update()
+      const v=V()
+      for(let i=0;i<p.count;i++) {
+        m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld)
+        if(base.attributes.position.getY(i)<.09) assert(Math.abs(v.y-SOTTOPIEDE-base.attributes.position.getY(i))<1e-6)
+        p.setXYZ(i,v.x,v.y,v.z)
+      }
+      const scarpa=superficie(g)
+      const n=intersezioni(rete,scarpa)+intersezioni(scarpa,rete)
+      assert.equal(n,0,`livello ${l} scarpone ${id} inclinato ${x} ${y} ${z}`)
+      piegati++
+    }
+  }
+}
+console.log(piegati,'gambali piegati senza attraversamenti')

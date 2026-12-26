@@ -1,6 +1,7 @@
 // La tavola addosso: lamina, attacchi con le fasce e scarponi morbidi (attacchi.js, scarponi.js), e il modo di metterli al posto degli sci.
 // Origine della tavola: al centro fra i piedi, sulla neve; la punta guarda −z. Origine dello scarpone: sotto il piede, la punta guarda −z.
 import * as THREE from 'three'
+import { gambaleAllacciato, piegaGambale } from './gambe-tavola.js'
 import { apriFasce } from './attacco-snowboard.js'
 import { limita } from './corpo.js'
 import { materiaAttrezzi } from './attrezzi-materia.js'
@@ -9,7 +10,7 @@ import { CAVIGLIA_TAVOLA, foglioScarpone } from './scarponi.js'
 import { SOTTOPIEDE, attaccoTavola, geometriaAttrezzo } from './attacchi.js'
 import { Scarpa, caratteri, flessione, prendiFoglio, segueNeve } from './attrezzatura.js'
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), R = Math.PI / 180, SU = V(0, 1, 0), v0 = V(), a0 = V(), q0 = new THREE.Quaternion(), DRITTO = V(0, 1, -0.2).normalize()
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), R = Math.PI / 180, v0 = V(), q0 = new THREE.Quaternion(), DRITTO = V(0, 1, -0.2).normalize()
 export const PASSO = 0.275, INDIETRO = 0.014 // dove stanno i piedi, dal centro; e di quanto il piede sta verso i talloni, così sporgono uguali punta e tacco
 /** Gradi degli attacchi: davanti +15, dietro −9 (a papera), come chi va anche in switch. */
 export const ATTACCHI = [15, -9]
@@ -34,7 +35,11 @@ export class Tavola {
       this.quale = k; this.foglio = prendiFoglio(id, l, this.foglio); this.mat.map = this.foglio.t; const L = this.lama, m = [...L.morphTargetInfluences]; L.geometry = una(k, () => geometriaAttrezzo(id, l)); L.updateMorphTargets(); L.morphTargetInfluences.splice(0, 3, ...m); L.visible = true
       this.attacchi.forEach((a, i) => { const s = i ? 1 : -1; const m = a.morphTargetInfluences?.slice(); a.geometry = una(`${s},${k}`, () => attaccoTavola(s, l, D.c1, D.c2, this.F.alto < 0.01)); a.updateMorphTargets(); if (m) a.morphTargetInfluences.splice(0, 3, ...m); a.visible = true })
     }
-    for (const s of this.scarponi) s.forma(idS, l); this.matS.map = foglioScarpone(idS)
+    for (const s of this.scarponi) {
+      s.forma(idS, l)
+      s.maglia.geometry = gambaleAllacciato(s.maglia.geometry)
+    }
+    this.matS.map = foglioScarpone(idS)
   }
   /** Mette la tavola ai piedi (o rimette gli sci). */
   metti(si) {
@@ -55,8 +60,9 @@ export class Tavola {
     const A = this.tu.atleta; let pieghe = 0
     for (const i of [0, 1]) { // il gambale morbido segue la tibia, e la caviglia fa le grinze
       const P = this.tu.piedi[i], s = this.scarponi[i].gamba, a = A ? A.gambe[i].caviglia : this.tu.punti.cav[i], k = A ? A.gambe[i].ginocchio : this.tu.punti.ginocchia[i]
-      q0.copy(P.quaternion).invert(); v0.copy(k).sub(a).applyQuaternion(q0).normalize().lerp(DRITTO, 0.12).normalize(); s.quaternion.setFromUnitVectors(SU, v0); a0.copy(a).sub(P.position).applyQuaternion(q0)
-      const t = (CAVIGLIA_TAVOLA.y - a0.y) / Math.max(0.4, v0.y); s.position.set(a0.x + v0.x * t, CAVIGLIA_TAVOLA.y, a0.z + v0.z * t - 0.003); pieghe += limita(Math.atan2(-v0.z, v0.y) / 0.6, 0, 1) / 2
+      q0.copy(P.quaternion).invert(); v0.copy(k).sub(a).applyQuaternion(q0).normalize().lerp(DRITTO, 0.12).normalize()
+      piegaGambale(s, v0, CAVIGLIA_TAVOLA)
+      pieghe += limita(Math.atan2(-v0.z, v0.y) / 0.6, 0, 1) / 2
     }
     this.matS.userData.U.uPieghe.value = 0.12 + 0.88 * pieghe
   }

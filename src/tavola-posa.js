@@ -5,6 +5,8 @@ import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { BRACCIA } from './sciatore.js'
 import { DURATA } from './caduta.js'
+import { accompagnaPresa, guidaPresa, presaLamina } from './presa-tavola.js'
+import { guidaGinocchia } from './gambe-tavola.js'
 import { faccia } from './tavola.js'
 import { INDIETRO, PASSO, Tavola, giroPiede } from './tavola-3d.js'
 
@@ -56,27 +58,35 @@ export class Posa {
       const k = dolce(0, 0.7, this.tPrima += dt), v = this.prima; if (k >= 1 || d?.caduta) this.prima = null
       else { const l = (a, b) => (a && (!b || a.w * (1 - k) > b.w) ? { ...a, w: a.w * (1 - k) } : b); f = { ...f, ...sfumaF(v, f, k), libero: l(v.libero, f.libero), avanti: l(v.avanti, null), diritto: k < 0.5 && v.diritto } }
     }
-    this.metti(p, f, F, d)
+    this.metti(p, f, F, d, dt)
   }
 
   /** In piedi sulla tavola. */
   assetto(p, d, dt, F, { monte = 0 } = {}) {
     const k = (v) => 1 - Math.exp(-dt * v), aria = d?.aria ? dolce(0.05, 0.3, d.aria) : 0, spinge = d?.piedeFuori ?? 0, tr = d?.trav ?? 0, v = d?.v ?? 0
     const e = limita((d?.spigolo ?? p.spigolo) * F, -58, 58) * (1 - aria), lean = limita((d?.piega ?? 0) * F * 0.85 + e * 0.14 + monte * F, -52, 52) * (1 - aria), punte = dolce(0, 30, e), tall = dolce(0, 30, -e)
-    const raccolta = p.raccolta ?? 0, carica = limita(d?.carica ?? 0, 0, 1), trick = d?.trick?.fatto && d.trick.t.presa ? d.trick : null, presa = trick ? PRESE[trick.t.presa] : null, w = presa ? dolce(0.0, 0.2, trick.aria - (trick.presaT ?? 0.02)) * (trick.giu ? Math.max(0, 1 - trick.giu / 0.18) : 1) * dolce(0, 0.3, p.tocca ?? 1) : 0
-    let piega = limita(p.piega + 6 + 10 * tall + 14 * carica + 24 * raccolta, 12, 112); piega = tra(piega, presa?.piega ?? 0, w); piega = tra(piega, 30, spinge)
+    // Allo stacco il comando di carica torna a zero in un fotogramma.
+    // Rilascia solo il carico della coda, senza filtrare la posa in ingresso.
+    const volo = d?.aria || 0
+    if (!volo) this.coda = limita(d?.carica ?? 0, 0, 1)
+    const carica = (this.coda ?? 0) * (1 - dolce(0, 0.20, volo))
+    const raccolta = p.raccolta ?? 0, trick = d?.trick?.fatto && d.trick.t.presa ? d.trick : null, presa = trick ? PRESE[trick.t.presa] : null, w = presa ? dolce(0.0, 0.28, trick.aria - (trick.presaT ?? 0.02)) * (trick.giu ? Math.max(0, 1 - trick.giu / 0.18) : 1) * dolce(0, 0.32, p.tocca ?? 1) : 0
+    // Anima riconosce i salti lunghi dopo 50 ms. Accompagna il solo
+    // contributo automatico di distensione mentre la tavola si stacca.
+    const scatto = p.dondolo && volo > 0.05 ? dolce(0.35, 0.75, volo + (p.tocca ?? 0)) * (1 - dolce(0.06, 0.26, volo)) * (1 - 0.50 * dolce(0.05, 0.19, volo)) : 0
+    let piega = limita(p.piega + 26 * scatto * (1 - (p.uovo ?? 0)) + 6 + 10 * tall + 14 * carica + 24 * raccolta, 12, 112); piega = tra(piega, presa?.piega ?? 0, w); piega = tra(piega, 30, spinge)
     const tib = (4 + piega * 0.34) * R, cos = piega * R - tib, dritte = TIBIA * Math.cos(tib) + COSCIA * Math.cos(cos), h = Math.sqrt(Math.max(0.09, dritte * dritte - (PASSO * 0.62) ** 2)), dietro = -TIBIA * Math.sin(tib) + COSCIA * Math.sin(cos)
     // la tavola: sulla lamina si alza dall'altra parte; per l'ollie la coda si carica; in volo ci si gioca
     const sl = Math.sin(Math.abs(e) * R), su = sl * this.T.larga - 0.005 * Math.min(1, sl / 0.3), SOPRA = this.T.sopra, // la lamina incide mezzo centimetro
-      pop = d?.aria ? Math.exp(-(((d.aria - 0.12) / 0.09) ** 2)) : 0, tira = 0.2 * raccolta * (1 - w) + 0.16 * w
-    const t = [22 * pop - 8 * raccolta * (1 - w), 0, -e]; if (w) for (let i = 0; i < 3; i++) t[i] = tra(t[i], presa.t[i], w)
+      pop = volo ? dolce(0, 0.12, volo) * (1 - dolce(0.12, 0.3, volo)) * dolce(0, 0.20, p.tocca ?? 1) : 0, tira = 0.2 * raccolta * (1 - w) + 0.16 * w
+    const t = [10 * pop - 8 * raccolta * (1 - w), 0, -e]; if (w) for (let i = 0; i < 3; i++) t[i] = tra(t[i], presa.t[i], w)
     const c = [0, su + tira, 0]
     // il bacino: sopra la tavola, verso le punte o seduto indietro; la caviglia sta un po' dietro il centro del piede
     const L = lean * R, sx = -TALLONE + 0.07 * punte - dietro * (0.62 + 0.3 * tall) - 0.02, avanti = -0.03 - 0.1 * carica * -1 + 0.05 * tr * 0 - 0.05 * dolce(6, 20, v) + 0.1 * (d?.fresca ?? 0) * dolce(2, 8, v) // in fresca il peso sta sul piede dietro
     const alto = SUOLA + SOPRA - 0.02 + h * (1 - 0.0 * w) + tira * 0.35
     const a = [sx * Math.cos(L) + alto * Math.sin(L), alto * Math.cos(L) - sx * Math.sin(L), avanti - 0.1 * spinge]
     // busto: piegato verso le punte, resta più dritto delle gambe; le spalle si aprono verso valle
-    const vx = (p.vita?.x ?? 0) * F, fa = limita(tra(((p.bustoAvanti ?? 26) * 0.62 + 6 + 17 * tall - 7 * punte + 10 * raccolta) - 10 * vx, presa?.inarca ? -10 : 46, w), -14, 78) * R, ps = L * 0.52 + fa
+    const vx = (p.vita?.x ?? 0) * F, fa = limita(tra((((p.bustoAvanti ?? 26) + 8 * scatto) * 0.62 + 6 + 17 * tall - 7 * punte + 10 * raccolta) - 10 * vx, presa?.inarca ? -10 : 46, w), -14, 78) * R, ps = L * 0.52 + fa
     const vuole = tra(limita(24 - (p.giroSpalle ?? 0) * F * 0.9 + 16 * (d?.raccolto ?? 0) + 30 * tr * 0, -40, 66), 50, spinge); this.apre += (vuole - this.apre) * (dt ? k(9) : 1); const ap = this.apre * R
     const busto = unito([Math.sin(ps), Math.cos(ps), -0.07 - 0.1 * dolce(5, 18, v) * (1 - aria) + 0.16 * carica]), fr = [Math.cos(ap), -Math.sin(ps) * 0.6, -Math.sin(ap)]
     const guarda = -(90 - this.apre) * 0.86; this.testa += (limita(guarda - (p.testaG ?? 0) * 0.4 * F, -78, 60) - this.testa) * (dt ? k(7) : 1)
@@ -136,7 +146,7 @@ export class Posa {
   }
 
   /** Dal fotogramma allo sciatore: specchia, lega i piedi alla tavola, prende la tavola con la mano. */
-  metti(p, f, F, d) {
+  metti(p, f, F, d, dt) {
     const S = (a) => V(a[0] * F, a[1], a[2]), D = F > 0 ? 0 : 1, I = 1 - D // D: quale piede (0 sinistro, 1 destro) sta davanti
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(f.t[0] * R, f.t[1] * R * F, f.t[2] * R * F, 'YXZ')), c = S(f.c); if (f.gira) q1.setFromAxisAngle(Y, f.gira * R * F)
     const SOPRA = this.T.sopra // la lamina non entra nella neve: se serve la tavola sale
@@ -156,17 +166,33 @@ export class Posa {
       piedi[I].add(caviglia.applyQuaternion(fissi[I]))
     }
     const o = { a: S(f.a), su: S(f.su), fr: S(f.fr), m: [], g: [], gi: [] }; for (const n of ['m', 'g', 'gi']) { o[n][D] = S(f[n][0]); o[n][I] = S(f[n][1]) }
-    if (f.mie && !f.w) this.tueBraccia(p, o)
+    let presa
+    if (f.mie) this.tueBraccia(p, o)
     if (f.w > 0) { // la mano arriva davvero alla lamina: se non basta il braccio, ci si china
-      const P = f.presa, j = P.mano ? I : D, mira = V(P.p[0] * F, 0.012, P.p[1]).applyQuaternion(q).add(c), su = o.su.clone().normalize(), x = V().crossVectors(o.fr, su).normalize()
-      for (let n = 0; n < 5; n++) { const sp = o.a.clone().addScaledVector(su, 0.46).addScaledVector(x, j ? 0.17 : -0.17), v = mira.clone().sub(sp), l = v.length() - 0.5; if (l <= 0) break; v.normalize(); o.a.addScaledVector(v, l * 0.45 * f.w); su.addScaledVector(v, l * 0.8 * f.w).normalize(); o.su.copy(su); o.fr.addScaledVector(su, -o.fr.dot(su)).normalize() }
-      o.m[j].lerp(mira, f.w); o.g[j].lerp(V(-F * 0.2, 0.2, P.mano ? 0.8 : -0.8), f.w); if (P.inarca) o.m[1 - j].lerp(V(F * 0.05, o.a.y + 1.05, P.mano ? -0.35 : 0.5), f.w)
+      const P = f.presa, j = P.mano ? I : D
+      const t = presaLamina(this.T.F, f, F, j, q, c, d?.fakie)
+      guidaPresa(this.tu, j, t, F, dt)
+      presa = j ? [{ k: 0 }, t] : [t, { k: 0 }]
+      const centroPrima = o.a.clone().addScaledVector(o.su, 0.47)
+      const mira = t.p, su = o.su.clone().normalize(), x = V().crossVectors(o.fr, su).normalize()
+      // Per la lamina dei talloni e le estremità ci si inclina di più
+      // col busto per non chiudere tutta la gamba sul tallone.
+      const rannicchia = P.p[0] > 0.1 || P.inarca, bacino = rannicchia ? 0.45 : 0.29, busto = rannicchia ? 0.8 : 1.3
+      for (let n = 0; n < 5; n++) { const sp = o.a.clone().addScaledVector(su, 0.46).addScaledVector(x, j ? 0.17 : -0.17), v = mira.clone().sub(sp), l = v.length() - 0.5; if (l <= 0) break; v.normalize(); o.a.addScaledVector(v, l * bacino * f.w); su.addScaledVector(v, l * busto * f.w).normalize(); o.su.copy(su); o.fr.addScaledVector(su, -o.fr.dot(su)).normalize() }
+      // La mano parte dal petto che sta già ruotando. Lasciarla ferma
+      // nello spazio durante questa fase invertiva il piano del gomito.
+      if (P.stende !== undefined) o.m[j].addScaledVector(centroPrima.sub(o.a).addScaledVector(o.su, -0.47), -0.6)
+      o.m[j].lerp(mira, f.w ** 8)
+      if (P.inarca) o.m[1 - j].lerp(V(F * 0.05, o.a.y + 1.05, P.mano ? -0.35 : 0.5), f.w)
     }
+    if (!d?.caduta && !f.diritto) guidaGinocchia(o, piedi, fissi, 1 - dolce(0.1, 0.5, Math.max(f.avanti?.w ?? 0, f.libero?.w ?? 0)), this.tu.atleta)
     if (f.gira) for (const v of [o.a, o.su, o.fr, ...o.m, ...o.g, ...o.gi, ...piedi, c]) v.applyQuaternion(q1)
     if (f.gira) { q.premultiply(q1); for (const v of fissi) v.premultiply(q1) }
     const A = (v) => [v.x, v.y, v.z], C = this.C ??= { k: 1, sganci: [0, 0], cadute: [0, 0], sc: [[0, 0, -1], [0, 0, -1]], as: [[0, -1, 0], [0, -1, 0]] }
-    Object.assign(C, { a: A(o.a), su: A(o.su), fr: A(o.fr), m: o.m.map(A), g: o.g.map(A), gi: o.gi.map(A), p: piedi.map(A), te: [f.te[0], f.te[1] * F], fissi, libere: !!d && !d.caduta && !f.w, t: d?.caduta ? d.caduta.t : 9, s: d?.caduta?.s ?? 0, lato: F, causa: d?.caduta?.causa })
-    this.T.metti(true); this.tu.applica({ ...p, spigolo: 0, spazza: 0, apre: 0, raccolta: 0, presa: null, caduto: C })
+    Object.assign(C, { a: A(o.a), su: A(o.su), fr: A(o.fr), m: o.m.map(A), g: o.g.map(A), gi: o.gi.map(A), p: piedi.map(A), te: [f.te[0], f.te[1] * F], fissi, libere: !!d && !d.caduta, t: d?.caduta ? d.caduta.t : 9, s: d?.caduta?.s ?? 0, lato: F, causa: d?.caduta?.causa })
+    const tiene = presa ? (...arg) => { p.tiene?.(...arg); return presa } : p.tiene
+    this.T.metti(true); this.tu.applica({ ...p, tiene, spigolo: 0, spazza: 0, apre: 0, raccolta: 0, presa: null, caduto: C })
+    if (presa) accompagnaPresa(this.tu, presa[0].k ? presa[0] : presa[1], dt)
     Object.assign(this.o, { aperti, centro: c, q, z: zeta, gira, rovescia: d?.fakie, curva: f.curva, galla: f.galla, carica: f.carica, scarico: f.scarico }); this.T.segui(this.o)
   }
 
