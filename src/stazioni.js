@@ -12,6 +12,7 @@ import { ponteValle } from './ponte-valle.js'
 import { finisciCassa, varchiOvovia, varchiSeggiovia } from './varchi-skipass.js'
 import { cancelliNastro } from './cancelli-nastro.js'
 import { fiancoCalice, rivestiRimessa } from './facciate-impianti.js'
+import { depositoCalice, terrapieno } from './depositi-veri.js'
 import { bilancieri, cisterna, coltre, ghiaccioli, gronda, ipe, liscio, montaGuscio, officina, parcheggio, pavimento, portale as portaleDiFerro, rivesti } from './finiture.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -474,42 +475,56 @@ function casetta(C, x, z, w, d, h, { muro = { k: 'intonaco', c: 0xe4e7ea }, tett
 
 // ───────── I gusci moderni (Enzian, Rinneralm, Calice a monte, cabinovia): fascia bombata, filo colorato, volta di vetro coi montanti
 const LABBRO = [[0.5, 3.25], [0.2, 3.32], [0.05, 3.6], [0, 4.05], [0.03, 4.5], [0.14, 4.92], [0.26, 5.1]], LATO = [[0.05, 3.62], [0, 4.05], [0.03, 4.5], [0.12, 4.86]]
-const VOLTA = { alta: [[0.36, 5.3], [0.55, 5.72], [0.88, 6.25], [1.35, 6.72], [1.9, 7.02], [2.45, 7.18]], bassa: [[0.36, 5.3], [0.6, 5.62], [0.98, 6.0], [1.42, 6.28], [1.85, 6.42]], lunga: [[0.36, 5.3], [0.48, 5.75], [0.75, 6.4], [1.15, 6.95], [1.6, 7.28], [2.05, 7.42]] }
+const VOLTA = { alta: [[0.36, 5.3], [0.42, 5.72], [0.56, 6.2], [0.8, 6.62], [1.1, 6.92], [1.4, 7.08]], bassa: [[0.36, 5.3], [0.48, 5.62], [0.72, 5.98], [1.04, 6.27], [1.4, 6.44]], lunga: [[0.36, 5.3], [0.42, 5.75], [0.58, 6.35], [0.86, 6.88], [1.2, 7.22], [1.55, 7.38]] }
 function guscio(C, V, zT, { fascia = C.bianco, filo = C.blu, volta = VOLTA.alta, neve = 1, giunti = 1.35, costola = C.pannello, bocca = [-5.2, 1.1, 5.1] } = {}) {
   const K = carena(C, V, { bocca })
   K.fascia(liscio(LABBRO, 2), fascia).fascia([[0.26, 5.1], [0.23, 5.13], [0.23, 5.27], [0.36, 5.3]], filo).fascia(volta, C.volta, 0, false); montaGuscio(C, K, LABBRO, { ogni: giunti * 1.6, scuro: fascia === C.antracite, sportelli: [[1, zT + 2, 0.9], [-1, zT + 2, 0.9], [1, K.a + 6.2, 0.6]] }); K.costole(volta, giunti, 0.032, costola, 0.012).filo(volta[2][0], volta[2][1], 0.02, costola, 0.01)
   // in cima il colmo di lamiera grecata, con la neve che ci resta sopra
   const [i, y] = volta.at(-1); K.fascia([[i - 0.1, y - 0.03], [i - 0.12, y + 0.1], [i, y + 0.13]], C.pannello2).tappo(i, y + 0.13, C.pannello2)
-  if (neve) K.fascia([[i + 0.12, y + 0.12], [i + 0.16, y + 0.12 + 0.13 * neve], [i + 0.34, y + 0.14 + 0.2 * neve]], C.neve).tappo(i + 0.34, y + 0.14 + 0.2 * neve, C.neve)
+  tettoGuscio(C, K, i, y + 0.13, neve)
   const aste = []; for (const z of [K.zc - 2, K.zc + 2.4]) aste.push([cil(0.02, 0.03, 1.5, 5), 0.3, y + 0.8, z]); C.minuto(aste, C.scuro) // anemometro e parafulmine
   interno(C, K, zT); macchine(C, K, zT, 4.66, y); return K
 }
-const dritto = [[1.9, -9.5, 0.7], [4.15, -5.6, 2.4], [4.15, 7.6, 2.6]], tondo = [[1.9, -9.5, 0.7], [4.15, -5.6, 2.4], [4.15, 4.8, 1.6], [2.9, 7.7, 1.6]]
+/** La pianta vista dal satellite: un rettangolo lungo con gli angoli tondi, da `a` (verso la linea) a `b`. */
+const pianta = (a, b, W = 4.15, r = 2.1) => [[W, a, r], [W, b, r]]
+/** In cima: lamiera grecata chiara e la neve a chiazze, che il vento porta via in mezzo. */
+function tettoGuscio(C, K, i, y, neve) {
+  const w = 2 * (K.W - i) - 0.3, z0 = K.a + i + 0.25, z1 = K.b - i - 0.25, L = z1 - z0, coste = []
+  for (let z = z0 + 0.9; z < z1 - 0.8; z += 0.42) coste.push([scatola(w, 0.045, 0.12), 0, y + 0.02, z]); C.add(coste, C.pannello2, false)
+  if (!neve) return; const s = 0.1 + 0.09 * neve, t = caso(L * 3.7 + y + neve) * 0.12
+  coltre(C, 0, y, z0 + L * (0.21 + t / 2), w, L * (0.42 + t), s, { seme: L + neve, sporge: 0.03 }); coltre(C, w * 0.06, y, z1 - L * 0.2, w * 0.88, L * 0.38, s * 0.8, { seme: L * 2 + neve, sporge: 0.02 })
+}
+/** Il passaggio coperto dei seggiolini: esce dalla coda del guscio, gira ed entra nella rimessa di fianco. */
+function passaggio(C, x1, { z = 7.4, m = C.bianco } = {}) {
+  const l = Math.sign(x1), P = [[l * 2.6, 4.3, z - 1.4], [l * 3.6, 4.3, z + 1.1], [l * 5.2, 4.3, z + 1.9], [x1, 4.3, z + 1.4]], r = 0.82
+  C.add([[gomiti(P, r, 1.3, 16)]], m); const q = P[2], s = C.suolo(q[0], q[2]); C.add([[cil(0.13, 0.15, 3.6 - s + 0.4, 14), q[0], (3.6 + s - 0.4) / 2, q[2]]], C.grigio); C.plinto(q[0], q[2], 0.8, 0.8, 0.25, 0.12)
+  coltre(C, (q[0] + x1) / 2, 4.3 + r * 0.93, z + 1.65, Math.abs(x1 - q[0]) + 0.5, r * 1.1, 0.2, { seme: x1, ry: 0 })
+}
 
 const STAZIONI = {
   Enzian: {
     valle(C) {
-      const K = guscio(C, dritto, 2.6); for (const l of [-1, 1]) K.nome(l, -3.4, 3.2, LATO, 'Enzian', `Seggiovia 8 posti${C.quote}`)
+      const K = guscio(C, pianta(-10.4, 10.4), 2.6); for (const l of [-1, 1]) K.nome(l, -3.4, 3.2, LATO, 'Enzian', `Seggiovia 8 posti${C.quote}`)
       puleggia(C, 0xc8ced4); rotaia(C, 2.6); lama(C, -0.4, 2.5); lama(C, -8.6, -7.0, 4.3, 1.3); uscita(C); imbarco(C, 8)
-      casotto(C, -7.2, 1.2); C.scala(0, 2.72, 0.4, 3.4); C.steccato([[5.4, -9], [5.4, 2], [5.4, 8.5]]); C.steccato([[-6.2, 4.8], [-6.2, 9]]); C.banco([[6.4, -8], [6.5, 8]], 1.5, 0.45)
+      casotto(C, 6.9, 0.6, { w: 2.5, d: 7.4 }); passaggio(C, 9.2, { z: 9.6 }); C.scala(0, 2.72, 0.4, 3.4); C.steccato([[5.4, -13], [5.4, -4.6]]); C.steccato([[-6.2, 4.8], [-6.2, 9]]); C.banco([[6.6, -12], [6.6, -5]], 1.5, 0.45)
     },
     monte(C) {
-      const K = guscio(C, tondo, 2.6, { neve: 2 }); for (const l of [-1, 1]) K.nome(l, -3.6, 2.6, LATO, 'Enzian', `Seggiovia 8 posti${C.quote}`)
+      const K = guscio(C, pianta(-10.6, 10.6), 2.6, { neve: 1.6 }); for (const l of [-1, 1]) K.nome(l, -3.6, 2.6, LATO, 'Enzian', `Seggiovia 8 posti${C.quote}`)
       puleggia(C, 0xc8ced4); rotaia(C, 2.6); lama(C, -1.2, 2.6, 3.45, 1.7); lama(C, -8.7, -7.4, 4.3, 1.3); uscita(C); sbarco(C)
-      casotto(C, 7.1, -3.2, { w: 2.8, d: 4 }); C.scala(0, 2.82, 0.4, 3.4); C.steccato([[-5.2, -9.5], [-5.2, 0], [-5.2, 8], [-1, 9.6]], 4); C.banco([[-6.3, -8], [-6.3, 8]], 1.8, 0.6)
+      casotto(C, -8.6, 2.6, { w: 3.0, d: 5.4 }); C.scala(0, 2.82, 0.4, 3.4); C.steccato([[-5.4, -10], [-5.4, -2]], 4); C.steccato([[8.2, -11], [8.2, -5]], 4); C.banco([[-6.6, -10], [-6.6, -2]], 1.8, 0.6)
     },
   },
   Rinneralm: {
     valle(C) {
-      const K = guscio(C, tondo, 2.6); for (const l of [-1, 1]) K.nome(l, -4.2, 3.6, LATO, 'Rinneralm', `Seggiovia 6 posti${C.quote}`)
+      const K = guscio(C, pianta(-9.6, 7.6), 2.6); for (const l of [-1, 1]) K.nome(l, -4.2, 3.6, LATO, 'Rinneralm', `Seggiovia 6 posti${C.quote}`)
       puleggia(C, 0xcf3a22); rotaia(C, 2.6); lama(C, -0.4, 2.5); lama(C, -8.6, -7.0, 4.3, 1.3); uscita(C); imbarco(C, 6)
-      casotto(C, -6.7, 0.8, { stile: 'bianco' }); C.scala(0, 2.72, 0.4, 3.4); C.steccato([[-6.2, 4.4], [-6.2, 10]]); C.steccato([[1.4, 9], [1.4, 15]])
+      casotto(C, 7.1, 0.2, { stile: 'bianco', w: 2.4, d: 6.8 }); passaggio(C, 9.4); C.scala(0, 2.72, 0.4, 3.4); C.steccato([[-6.2, -9], [-6.2, 0], [-6.2, 10]]); C.steccato([[1.4, 9], [1.4, 15]])
     },
     monte(C) { // la panoramica dalla cima: nome sulla testata, casotto bianco a sinistra, paravento di tavole a destra, telai grigi sotto
-      const K = guscio(C, tondo, 2.6, { neve: 0.6 }); for (const l of [-1, 1]) K.nome(l, -4, 3.4, LATO, 'Rinneralm', `Seggiovia 6 posti${C.quote}`); K.nome(0, -1.9, 1.9, LATO, 'Rinneralm', '', { tinta: '#1b2430' })
+      const K = guscio(C, pianta(-9.6, 7.9), 2.6, { neve: 0.6 }); for (const l of [-1, 1]) K.nome(l, -4, 3.4, LATO, 'Rinneralm', `Seggiovia 6 posti${C.quote}`); K.nome(0, -1.9, 1.9, LATO, 'Rinneralm', '', { tinta: '#1b2430' })
       puleggia(C, 0xcf3a22); rotaia(C, 2.6); lama(C, -2.2, 2.6, 3.45, 1.7); C.add([[cil(0.27, 0.3, 5.6, 18), 0, 1.4, -8]], C.grigio); C.plinto(0, -8, 1.5, 1.5); uscita(C); sbarco(C)
       const arco = []; for (const l of [-1, 1]) { arco.push([scatola(0.22, 4.4, 0.22), l * 4.5, 1.2, 6.2]); C.plinto(l * 4.5, 6.2, 0.7, 0.7, 0.25, 0.12) } arco.push([scatola(9.2, 0.24, 0.22), 0, 3.32, 6.2]); C.add(arco, C.grigio)
-      casotto(C, 7.6, 3.4, { stile: 'bianco', w: 2.9, d: 3.2, h: 3, sopralzo: garittaRinneralm }); C.paravento([[-5.6, -6], [-5.6, 2], [-7.4, 9]], 2.5); C.banco([[-6.8, -7], [-6.8, 1]], 1.8, 0.55)
+      casotto(C, -8.2, 3.0, { stile: 'bianco', w: 2.9, d: 3.2, h: 3, sopralzo: garittaRinneralm }); C.paravento([[7.2, -8], [7.2, 1], [8.8, 8]], 2.5); C.banco([[8.4, -8], [8.4, 0]], 1.8, 0.55)
     },
   },
   Saxner: { valle(C) { sax(C, 'valle') }, monte(C) { sax(C, 'monte') } },
@@ -534,19 +549,19 @@ const STAZIONI = {
       casotto(C, 7.9, 1.6, { stile: 'legno' }); C.steccato([[-6.6, 4], [-6.6, 11]]); C.banco([[-6.7, -9], [-6.7, 2]], 1.8, 0.55); C.blocco(X, zc, 0.4, L); C.blocco(-X, zc, 0.4, L)
     },
     monte(C) { // fascia antracite, filo azzurro, volta bassa e scura; sotto il casotto di larice e una colonna sola verso la linea
-      const K = guscio(C, tondo, 2.6, { fascia: C.antracite, filo: C.celeste, costola: C.scuro, volta: VOLTA.bassa, neve: 0.4 }); for (const l of [-1, 1]) K.nome(l, -3.2, 4.2, LATO, `Jaufen Lift  ${C.cima ?? ''}`.trim(), '', { tinta: '#f3f6f9', monte: '#2a9fd4' })
+      const K = guscio(C, pianta(-11, 7), 2.6, { fascia: C.antracite, filo: C.celeste, costola: C.scuro, volta: VOLTA.bassa, neve: 0.4 }); for (const l of [-1, 1]) K.nome(l, -3.2, 4.2, LATO, `Jaufen Lift  ${C.cima ?? ''}`.trim(), '', { tinta: '#f3f6f9', monte: '#2a9fd4' })
       puleggia(C, 0xe0a91a); rotaia(C, 2.6); lama(C, -0.6, 2.4, 3.45, 1.7); C.add([[cil(0.29, 0.31, 5.6, 20), 0, 1.4, -8]], C.grigio); C.plinto(0, -8, 1.6, 1.6); C.scala(0, -7.5, 0.4, 4.2); uscita(C); sbarco(C)
-      casotto(C, -7.2, 0.4, { stile: 'legno', w: 2.8, d: 4.6 }); C.steccato([[-5.6, 3.6], [-5.6, 9], [-2, 11]]); C.banco([[-6.6, 5], [-6.4, 9], [-2, 12]], 2.2, 0.7); C.reti([[5.4, 3], [7.5, 9], [12, 12]], '#d8261c', 1.5); C.paletto(-7.2, 10.5, 2.2); C.cartelli([[61, -7.2, 1.7, 10.58, 0, 0.8]])
+      C.steccato([[8.4, -9], [8.4, -1]]); C.banco([[-6.6, 6], [-6.4, 9], [-2, 12]], 1.8, 0.5); C.reti([[5.4, 3], [7.5, 9], [12, 12]], '#d8261c', 1.5); C.paletto(-7.2, 10.5, 2.2); C.cartelli([[61, -7.2, 1.7, 10.58, 0, 0.8]])
     },
   },
   'Racines-Giovo': {
     valle(C) {
-      const K = guscio(C, [[2.3, -13, 0.8], [4.8, -8.4, 2.8], [4.8, 12.6, 2.8]], 6.4, { bocca: [-8.2, 1.15, 5.1], giunti: 1.5, volta: VOLTA.lunga })
+      const K = guscio(C, pianta(-13, 12.6, 4.6, 2.3), 6.4, { bocca: [-8.2, 1.15, 5.1], giunti: 1.5, volta: VOLTA.lunga })
       for (const l of [-1, 1]) { K.nome(l, -6, 2, LATO, 'Ratschings-Jaufen', `Cabinovia 8 posti${C.quote}`); K.nome(l, 4.2, 9.2, LATO, 'Racines-Giovo', '') }
       cab(C); varchiCabinovia(C); massaTettoia(C, scatola, cil); C.steccato([[6.1, -11], [6.1, 15]]); C.steccato([[-6.3, -11], [-6.3, 2]]); C.reti([[5.6, -9], [5.6, 14]], '#d8261c', 1.9); casotto(C, -8.35, 5.4, { stile: 'bianco' }); C.scala(0, 7.0, 0.4, 3.4); C.banco([[7.1, -10], [7.1, 14]], 1.6, 0.45)
     },
     monte(C) { // dalla panoramica col drone: fianchi di vetro blu notte, colmo di lamiera, staccionate lungo l'uscita, tetto piano a L
-      const K = guscio(C, [[2.3, -13, 0.8], [4.8, -8.4, 2.8], [4.8, 8.8, 1.6], [3.6, 11.6, 1.2]], 6.4, { bocca: [-8.2, 1.15, 5.1], giunti: 1.5, neve: 0.8, volta: VOLTA.lunga })
+      const K = guscio(C, pianta(-13, 11.6, 4.6, 2.3), 6.4, { bocca: [-8.2, 1.15, 5.1], giunti: 1.5, neve: 0.8, volta: VOLTA.lunga })
       for (const l of [-1, 1]) K.nome(l, -6, 2, LATO, 'Ratschings-Jaufen', `Racines-Giovo${C.quote}`)
       cab(C); padiglione(C); C.steccato([[6.0, -24], [6.0, -11], [6.0, 0.5]], 4); C.steccato([[-6.0, -24], [-6.0, -15]], 4)
       const aste = [], teli = [[], [], []]; for (let k = 0; k < 5; k++) { const x = 12.6, z = -6 + k * 4.4, y = C.suolo(x, z); aste.push([gomiti([[x, y - 0.3, z], [x, y + 2.6, z], [x, y + 3.2, z + 0.5]], 0.018, 0.5, 5)]); teli[k % 3].push([griglia(1, 6, (i, j) => { const v = j / 6; return [x + 0.02 * Math.sin(v * 9), y + 0.9 + v * 2.25, z + (i ? 0.06 + 0.72 * Math.sin(Math.min(1, v * 1.15) * PI * 0.86) : 0.02)] })]) } C.minuto(aste, C.scuro, true); [C.giallo, C.rosso, C.celeste].forEach((c, k) => C.minuto(teli[k], c, true)) // le vele colorate sulla pista
@@ -557,15 +572,15 @@ const STAZIONI = {
 
 /** Saxner: cupola scura con due strisce bianche che salgono dalla testata, fascia bianca gonfia, filo turchese. */
 function sax(C, capo) {
-  const zT = 2.2, monte = capo === 'monte', V = [[1.6, -8.6, 1.2], [4.3, -5.2, 3.2], [4.3, 3.4, 2.4], [2.9, 7.2, 1.8]], K = carena(C, V, { bocca: [-5, 1.1, 5.0] })
-  const tubo = [[0.62, 3.25], [0.24, 3.3], [0.03, 3.6], [0, 4.0], [0.06, 4.42], [0.3, 4.78], [0.62, 4.92]], volta = [[0.5, 5.12], [0.68, 5.55], [1.02, 6.2], [1.5, 6.82], [2.05, 7.25], [2.5, 7.4]]
+  const zT = 2.2, monte = capo === 'monte', V = pianta(-9.8, monte ? 9.4 : 7.6, 4.3, 2.4), K = carena(C, V, { bocca: [-5, 1.1, 5.0] })
+  const tubo = [[0.62, 3.25], [0.24, 3.3], [0.03, 3.6], [0, 4.0], [0.06, 4.42], [0.3, 4.78], [0.62, 4.92]], volta = [[0.5, 5.12], [0.56, 5.55], [0.72, 6.15], [1.0, 6.72], [1.35, 7.12], [1.75, 7.3]]
   K.fascia(liscio(tubo, 2), C.bianco).fascia([[0.62, 4.92], [0.5, 4.95], [0.46, 5.1], [0.5, 5.12]], C.turchese).fascia(volta, C.volta, 0, false); montaGuscio(C, K, tubo, { ogni: 2.6, sportelli: [[1, 2.9, 0.8], [-1, 2.9, 0.8]] }); K.costole(volta, 1.6, 0.022, C.scuro, 0.01)
-  const [i, y] = volta.at(-1); K.fascia([[i - 0.06, y - 0.02], [i - 0.05, y + 0.1], [i + 0.08, y + 0.14]], C.pannello2).tappo(i + 0.08, y + 0.14, monte ? C.neve : C.pannello2)
+  const [i, y] = volta.at(-1); K.fascia([[i - 0.06, y - 0.02], [i - 0.05, y + 0.1], [i + 0.08, y + 0.14]], C.pannello2).tappo(i + 0.08, y + 0.14, C.pannello2); tettoGuscio(C, K, i + 0.08, y + 0.14, monte ? 1.3 : 0.7)
   for (const x of [-1.25, 1.25]) C.add([[griglia(volta.length, 1, (k, j) => { const [a, b] = volta[Math.min(k, volta.length - 1)], p = K.punto([(x + (j - 0.5) * 0.72) * K.W / (K.W - a), K.b], a, b, 0.05); if (k === volta.length) { p[1] += 0.2; p[2] -= 0.5 } return p })]], C.bianco, false)
   for (const l of [-1, 1]) K.nome(l, monte ? -4.2 : -3.6, monte ? 1.4 : 2, [[0.06, 3.55], [0, 4.0], [0.05, 4.42], [0.18, 4.66]], 'Saxner', `Seggiovia 6 posti${C.quote}`)
   interno(C, K, zT, 0.8, 4.6); macchine(C, K, zT, 4.64, 7.3); puleggia(C, 0xd8dde1); rotaia(C, zT); uscita(C, { da: -8.2, a: -12.2 })
   C.add([[cil(0.28, 0.28, 4.9, 20), 0, 1.0, 1.4], [cil(1.55, 0.28, 0.7, 24), 0, 3.12, 1.4]], C.bianco); C.add([[cil(0.27, 0.27, 5.6, 20), 0, 1.4, -7.2]], C.scuro); C.plinto(0, 1.4, 1.7, 1.7, 0.3, 0.2); C.plinto(0, -7.2, 1.5, 1.5, 0.3, 0.2)
-  if (monte) { sbarco(C); casotto(C, 7.4, 3.8, { stile: 'bianco', w: 2.9, d: 3 }); C.paravento([[-6.2, 0], [-6.8, 9]], 2.4); C.reti([[-5.6, -9], [-5.6, -1]], '#e8581c', 1.2); C.banco([[-6.8, -8], [-6.6, -1]], 1.8, 0.55) } else {
+  if (monte) { sbarco(C); casotto(C, 8.2, 7.4, { stile: 'bianco', w: 3.0, d: 4.4 }); C.paravento([[-6.2, 0], [-6.8, 9]], 2.4); C.reti([[-5.6, -9], [-5.6, -1]], '#e8581c', 1.2); C.banco([[-6.8, -8], [-6.6, -1]], 1.8, 0.55) } else {
     // il tubo bianco prosegue ad arco fino alla casetta bianca di fianco
     C.add([[gomiti([[4.0, 4.3, 1.5], [7.4, 4.3, 1.5], [7.4, 2.5, 1.5]], 0.62, 1.2, 14)]], C.bianco); casetta(C, 8.1, 1.4, 3.6, 7, 2.9, { verso: -1 }); C.scritta('Saxner SA6', '', 3.2, 6.22, 2.5, 3.0, -PI / 2, { fondo: '#eef1f4' })
     imbarco(C, 6); casotto(C, -6.8, 0.6, { stile: 'bianco', fascia: C.turchese }); C.transenne([[-6, 3.6], [-6, 9.5]]); C.reti([[4.9, 6], [4.9, 13]], '#e8581c', 1.2)
@@ -839,14 +854,15 @@ function vita(C, imp, capo) {
 /* Gli edifici accanto alle stazioni, con lato e misure presi dalle foto dal satellite e da Street View.
  * Le coordinate sono quelle della stazione: z negativa verso la linea. */
 export const ANNESSI = {
-  Enzian: { valle: { tipo: 'deposito', vetrataAlta: true, x: 17, z: 0, w: 20, d: 30, h: 5.2 } },
+  Enzian: { valle: { tipo: 'deposito', fermo: true, vetrataAlta: true, x: 16.1, z: -0.6, w: 14.8, d: 34, h: 5.2 } },
+  'Malga Calice': { monte: { tipo: 'calice', fermo: true, x: -17.7, z: -5.6, w: 25.5, d: 10, h: 3.7 } },
   'Racines-Giovo': { monte: { tipo: 'vetrata', accosto: true, x: -21.5, z: -13, w: 29, d: 31, h: 5.6 }, valle: { tipo: 'partenza', x: 0, z: 27, w: 84, d: 18, h: 9 } },
-  Rinneralm: { valle: { tipo: 'deposito', nome: 'Rinneralm', x: 11.4, z: -1, w: 10, d: 28, h: 4.6 } },
-  Saxner: { valle: { tipo: 'deposito', x: -13.5, z: 2, w: 9, d: 38, h: 3.6 } },
+  Rinneralm: { valle: { tipo: 'deposito', fermo: true, nome: 'Rinneralm', x: 15.6, z: -5, w: 13.6, d: 39.6, h: 4.6 } },
+  Saxner: { valle: { tipo: 'terrapieno', fermo: true, x: -16.1, z: -7.1, w: 8, d: 32, h: 3.6, giro: -9 * PI / 180 } },
 }
 /** I capannoni: pannelli grigi orizzontali, finestre a nastro, tetto piano con la neve. «vetrata» è il salone a monte della cabinovia. */
 export function annesso(D, sito) {
-  const C = cantiere(sito); if (D.tipo === 'partenza') return partenza(C, D); if (D.tipo === 'vetrata') return salone(C, D)
+  const C = cantiere(sito); if (D.tipo === 'partenza') return partenza(C, D); if (D.tipo === 'vetrata') return salone(C, D); if (D.tipo === 'calice') return depositoCalice(C, D, porta); if (D.tipo === 'terrapieno') return terrapieno(C, D, porta)
   const { w, d, h, x, z } = D
   let basso = 0; for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) basso = Math.min(basso, C.suolo(x + u * w, z + v * d)) // lo zoccolo scende fino al terreno più basso
   C.add([[scatola(w + 0.16, 1.4 - basso, d + 0.16), x, (basso - 0.7) / 2, z]], C.cemento)

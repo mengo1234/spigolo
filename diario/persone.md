@@ -91,3 +91,10 @@ A chi cuce capi suoi: `cuciCapo(B, pezzo, nome, scala)` è un generatore; un cap
 Tocchi in file di altri: `persone-corpo.js` (caricamento diviso: chi è vestito non aspetta la pelle, normali, profondità dei pantaloncini), `corpi-pista.js` (una riga, `K.carica(spec)`).
 Debole: gradino leggero di tono al polso, cavallo dei pantaloncini un po' ruvido, caricamento del corpo nudo circa 0,7 s, telefono mai provato.
 A mani-bar: `busto` e `braccia` da vicino sono più fitti e lisci, e la ricetta della pelle è cambiata; sotto il corpetto la pelle finisce a 1,30.
+
+**Corpo di donna, visi, capelli, barbe** (26/12, finito). `pelleDonna` in `src/corpo-nudo.js` è un corpo suo, non quello dell'uomo gonfiato: spalle e braccia più fini, vita, fianchi, seno e glutei come volumi raccordati, cosce e polpacci. Solo adulte: in `deforma` ogni forma da donna nuova è spenta se c'è `bambino`.
+Visi: `public/gente/c12.jpg` ridipinta con `strumenti/gente/viso_donna.py` (via riga nera, sopracciglia dipinte e chiazze), labbra piene, occhi più grandi, mascella e mento fini, ciglia vere legate alla palpebra (`ciglia` in `src/capelli.js`), rossetto diverso per ognuna. Capelli: `calotta` pettina ciocche dalla riga in giù, prima in cima si vedeva la testa dipinta. Vento (`soffia`): i ciuffi vicini vanno insieme e scorrono sulla pelle invece di entrarci; barbe e baffi si muovono in proporzione alla lunghezza.
+Fogli: `persone-corpi-costume.jpg`, `persone-visi-capelli.jpg`, `persone-barbe-vento.jpg` (coppie senza vento / con vento).
+Prove passate: `corpi`, `volti`, `divisa`, `gambe-pista`, `storia`, `abiti-banco`, build. `corpi` ha fallito una volta («tanti si vedono da vicino») mentre giravano altre prove, poi è passata due volte.
+Debole: le facce di base sono ancora due; attaccatura netta con la coda; la gonna del dirndl si spezza a spigoli quando si balla; ricci e frangia hanno ciocche larghe; telefono mai provato.
+A recupero Codex e scarponi: `prove/ghette.mjs` era rossa già prima, il gambale esce di circa 1,5 mm dai calzoni.

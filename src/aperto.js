@@ -153,6 +153,7 @@ export class Aperto {
         }
         return true
       }
+      if (D.fermo) { const [x, z] = this.accanto(imp, capo, D.x, D.z); return [{ capo, D, x, z }] } // misurato sull'impronta vera e fuori dalla linea di discesa: sta dove sta
       const lati = D.x ? [Math.sign(D.x), -Math.sign(D.x)] : [0], da = Math.abs(D.x)
       for (const lato of lati) for (let oltre = 0; oltre <= 24; oltre += 3) for (const lungo of [0, 8, -8, 16, -16]) {
         const dx = lato * (da + oltre), dz = D.z + (D.x ? lungo : Math.sign(D.z) * oltre)
@@ -173,7 +174,7 @@ export class Aperto {
     }
     this.spiazzi = new Map(); for (const i of this.impianti) for (const p of [i.valle, i.monte]) for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { const k = (Math.floor(p[0] / 64) + u) * 4096 + Math.floor(p[1] / 64) + v; this.spiazzi.set(k, [...(this.spiazzi.get(k) ?? []), p]) }
     for (const i of this.impianti) { fai(i.valle[0], i.valle[1], 12, 16); fai(i.monte[0], i.monte[1], 12, 16); const [mx, mz] = i.monte, q = this.grezza(mx, mz); if (i.tipo !== 'cabinovia' && this.grezza(mx + i.ux * 15, mz + i.uz * 15) > q + 0.1) fai(mx + i.ux * 9, mz + i.uz * 9, 10, 14, q) } // in cima si scende sempre in piano, mai contro un dosso
-    for (const i of this.impianti) for (const { D, x, z, capo } of i.annessi) if (D.tipo !== 'partenza') fai(x, z, Math.max(D.w, D.d) / 2 + 2, 10, this.grezza(...i[capo])) // il capannone sta al livello della sua stazione
+    for (const i of this.impianti) for (const { D, x, z, capo } of i.annessi) if (D.tipo === 'terrapieno') continue; else if (D.tipo !== 'partenza') fai(x, z, Math.max(D.w, D.d) / 2 + 2, 10, this.grezza(...i[capo])) // il capannone sta al livello della sua stazione
       else { // la biglietteria è lunga e sottile, al livello della strada: si spiana solo il suo rettangolo. Un cerchio portava giù di 7 m anche la cabinovia, che nel rilievo vero sta alla quota della terrazza lì accanto
         const h = this.grezza(x, z), v = capo === 'valle' ? -1 : 1, cos = i.uz * v, sin = i.ux * v, R = D.w / 2 + 12; this.paesaggio.piana(x, z, D.d / 2 + 6, 10)
         for (let j = Math.floor((z - R - M.z0) / M.passo); j <= Math.ceil((z + R - M.z0) / M.passo); j++) for (let k = Math.floor((x - R - M.x0) / M.passo); k <= Math.ceil((x + R - M.x0) / M.passo); k++) {
@@ -508,7 +509,7 @@ export class Aperto {
 
       // stazioni: l'asse z locale guarda fuori dalla linea
       for (const { capo, D, x, z } of imp.annessi) {
-        const v = capo === 'valle' ? -1 : 1, g = Math.atan2(imp.ux * v, imp.uz * v), c = Math.cos(g), s = Math.sin(g), y = this.altezza(x, z)
+        const v = capo === 'valle' ? -1 : 1, g = Math.atan2(imp.ux * v, imp.uz * v) + (D.giro ?? 0), c = Math.cos(g), s = Math.sin(g), y = D.tipo === 'terrapieno' ? this.altezza(...imp[capo]) : this.altezza(x, z)
         const o = annesso({ ...D, x: 0, z: 0, lato: Math.sign(D.x) }, { suolo: (a, b) => this.altezza(x + a * c + b * s, z - a * s + b * c) - y }); o.position.set(x, y, z); o.rotation.y = g; this.scena.add(o); (this.stazioni ??= []).push(o); iscrivi(o)
       }
       imp.quote = [imp.valle, imp.monte].map((p) => Math.round(this.altezza(p[0], p[1]) + this.M.h0))

@@ -59,12 +59,14 @@ export class MezzoVisto {
   }
   /** f: la fisica (fisica-mezzi.js). */
   segui(f, dt = 0) {
-    const g = this.g; g.position.set(f.x, f.y - (f.sotto ?? 0), f.z); g.quaternion.setFromAxisAngle(SU, Math.PI - f.rotta).multiply(Q1.setFromEuler(E.set(-f.becco, 0, f.rollio, 'XYZ')))
+    const g = this.g; g.position.set(f.x, f.y - (f.sotto ?? 0), f.z); g.quaternion.setFromAxisAngle(SU, Math.PI - f.rotta).multiply(Q1.setFromEuler(E.set(-f.becco, 0, f.rollio + this.pende(f, dt), 'XYZ')))
     const t = this.telaio; t.position.y = f.molla * (this.tipo === 'gatto' ? 1 : 0.5); if (this.tipo === 'slitta') { // si ribalta sul fianco, non sul centro
-      g.position.y += Math.sin(Math.min(Math.abs(f.rollio), 1.57)) * 0.48; t.rotation.x = f.aria ? 0 : -0.05 * (f.pattina ?? 0) + f.molla * 0.25; this.sterzo += (f.sterzo * 0.42 - this.sterzo) * (dt ? 1 - Math.exp(-dt * 14) : 1); this.manubrio.rotation.y = -this.sterzo * 1.15; for (const p of this.pattini) { p.rotation.y = -this.sterzo; p.position.y = limita(-f.molla * 0.6, -0.04, 0.09) }
+      g.position.y += Math.sin(Math.min(Math.abs(f.rollio), 1.57)) * 0.48; t.rotation.x = f.aria ? 0 : -0.05 * (f.pattina ?? 0) + f.molla * 0.25; this.sterzo += (f.sterzo * 0.42 - this.sterzo) * (dt ? 1 - Math.exp(-dt * 14) : 1); this.manubrio.rotation.y = -this.sterzo * 1.15; const k = dt ? 1 - Math.exp(-dt * 22) : 1; for (const p of this.pattini) { p.rotation.y = -this.sterzo; let y = f.aria || f.giu ? -0.07 : 0; if (!f.aria && !f.giu && f.T?.h) { V.set(p.position.x, 0, p.position.z).applyQuaternion(g.quaternion).add(g.position); y = f.T.h(V.x, V.z) - V.y } p.position.y += (limita(y - t.position.y, -0.11, 0.15) - p.position.y) * k } // ogni pattino ha la sua molla e segue la neve che ha sotto: in curva quello esterno non ci entra più
       this.uno ??= [0]; this.uno[0] = f.cingolo; this.gira(this.uno) } else this.gira(f.giri ?? (this.fermo ??= [0, 0]))
     g.updateMatrixWorld()
   }
+  /** La motoslitta sta distesa sul pendio anche di traverso (la fisica conta solo il ribaltarsi): quanto pende di lato. Il gatto ce l'ha già nel rollio. */
+  pende(f, dt) { if (this.tipo !== 'slitta') return 0; const vuole = f.aria || f.giu ? 0 : -Math.atan(f.pende?.[1] ?? 0) * Math.max(0, 1 - Math.abs(f.rollio) * 2); this.lato ??= vuole; return this.lato += (vuole - this.lato) * (dt ? 1 - Math.exp(-dt * 12) : 1) }
   /** La lama: quota del filo da terra in metri (un po' sale dritta, un po' si rovescia indietro e tiene la neve); `scrolla` 0 … 1: il colpo che la svuota. */
   alza(b, scrolla = 0) { this.lama = b; this.pala.position.y = LAMA.perno[1] + 0.3 * b; this.pala.rotation.x = -Math.asin(limita(0.86 * b / 1.6, -0.4, 0.86)) + scrolla * 0.85; if (this.pennello) this.pennello.rotation.x = b > 0.1 ? 0.22 : 0 }
   togli() { this.scena.remove(this.g); this.costole.dispose(); this.ruote?.dispose(); for (const q of this.punte ?? []) q.o.dispose() }

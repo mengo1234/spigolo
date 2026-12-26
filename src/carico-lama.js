@@ -34,11 +34,11 @@ export class CaricoLama {
   raccogli(x, z) {
     const M = this.G.M, L = this.vicini, max = CARICO.quanti; for (const o of L) o.via = true; const metti = (c, chi, di, giu = 0) => { const l = Math.hypot(c.p[0] - x, c.p[2] - z) - c.raggio * 0.6; if (l > 5.5) return; const q = L.find((q) => q.c === c); if (q) { q.via = false; q.l = l } else L.push({ c, chi, di, l, giu, sopra: 0, toccato: 0, via: false }) }
     for (const g of M.urti?.giu ?? []) metti(g.c, g, 'urti'); for (const q of M.persone?.sfuse?.tutte ?? []) if (q.c.massa > 0.8) metti(q.c, q, 'sfuse'); for (const e of M.boschi?.carico?.extra ?? []) if (e.c) metti(e.c, e, 'rami')
-    const K = M.urti?.schegge?.tipi; for (const k in K) if (PEZZI.has(k)) for (const p of K[k].pezzi) if (p) metti(p.c, p, 'schegge') // assi e lamiere dei muri sfondati, sci persi
+    for (const o of this.G.lama?.slitte.lista ?? []) metti(o.corpo, o, 'mezzi'); const K = M.urti?.schegge?.tipi; for (const k in K) if (PEZZI.has(k)) for (const p of K[k].pezzi) if (p) metti(p.c, p, 'schegge') // assi e lamiere dei muri sfondati, sci persi
     for (let i = L.length - 1; i >= 0; i--) if (L[i].via) L.splice(i, 1); if (L.length > max) { L.sort((a, b) => (b.sopra - a.sopra) || a.l - b.l); L.length = max }
   }
-  sveglia(o) { const M = this.G.M; o.c.dorme = false; o.c.quieto = 0; if (o.di === 'urti') { M.urti.corpi.add(o.chi); const R = o.chi.R; if (R) { R.x = o.c.p[0]; R.z = o.c.p[2]; R.t = M.urti.t } } else if (o.di === 'sfuse') M.persone.sfuse.svegli.add(o.chi); else if (o.di === 'schegge') M.urti.schegge.svegli.add(o.chi); else M.boschi.carico.svegli.add(o.chi) }
-  disegna(o) { const M = this.G.M; if (o.di === 'urti') M.urti.posa(o.chi); else if (o.di === 'sfuse') { if (!o.chi.via) M.persone.sfuse.scrivi(o.chi) } else if (o.di === 'schegge') M.urti.schegge.scrivi(o.chi); else M.boschi.carico.riposa(o.chi) }
+  sveglia(o) { const M = this.G.M; o.c.dorme = false; o.c.quieto = 0; if (o.di === 'urti') { M.urti.corpi.add(o.chi); const R = o.chi.R; if (R) { R.x = o.c.p[0]; R.z = o.c.p[2]; R.t = M.urti.t } } else if (o.di === 'sfuse') M.persone.sfuse.svegli.add(o.chi); else if (o.di === 'schegge') M.urti.schegge.svegli.add(o.chi); else if (o.di === 'mezzi') return; else M.boschi.carico.svegli.add(o.chi) }
+  disegna(o) { const M = this.G.M; if (o.di === 'urti') M.urti.posa(o.chi); else if (o.di === 'sfuse') { if (!o.chi.via) M.persone.sfuse.scrivi(o.chi) } else if (o.di === 'schegge') M.urti.schegge.scrivi(o.chi); else if (o.di === 'mezzi') { if (o.chi.corpo) this.G.lama.slitte.mostra(o.chi) } else M.boschi.carico.riposa(o.chi) }
 
   passo(q, dt, lama) {
     this.t += dt; if (dt <= 0) return; const P = q.visto.pala; P.updateWorldMatrix(true, false); M4.copy(P.matrixWorld).multiply(W0); if (this.di !== q) { this.di = q; this.prima.copy(M4); this.vicini.length = 0; this.cerca = 0 }
@@ -48,7 +48,7 @@ export class CaricoLama {
     const n = q.visto.neve, neve = n?.g.visible ? (x, v) => n.gonfia(x, v) : null, alza = lama.b > (this.b ?? lama.b) + 1e-4, svuota = lama.apre > 0.05, basso = lama.b < 0.5, sponda = lama.b > 0.3 && !svuota; this.b = lama.b
     for (const o of this.vicini) { o.tocca = 0; if (o.di === 'sfuse' && o.chi.via) o.toccato = 0 }
     for (let g = 0; g < CARICO.giri; g++) {
-      for (const o of this.vicini) if (!(o.di === 'sfuse' && o.chi.via)) { this.lama(o, dt, neve, sponda); this.scafo(q, o, dt) }
+      for (const o of this.vicini) if (!(o.di === 'sfuse' && o.chi.via)) { this.lama(o, dt, o.di === 'mezzi' ? null : neve, sponda) /* 260 chili nella neve ci affondano */; this.scafo(q, o, dt) }
       for (let i = 0; i < this.vicini.length; i++) for (let j = i + 1; j < this.vicini.length; j++) this.fra(this.vicini[i], this.vicini[j])
     }
     for (const o of this.vicini) {
@@ -64,17 +64,32 @@ export class CaricoLama {
         const x = W.fromArray(c.p).applyMatrix4(INV).x; V.fromArray(c.p); this.va(V, dt, U); V.set(1, 0, 0).transformDirection(M4); const vuole = limita(-x * 1.6, -1.5, 1.5), ha = (c.v[0] - U[0]) * V.x + (c.v[1] - U[1]) * V.y + (c.v[2] - U[2]) * V.z, k = (vuole - ha) * (1 - Math.exp(-dt * 6)); for (let i = 0; i < 3; i++) c.v[i] += V.getComponent(i) * k
         // spinto sta davanti alla lama, non sul cofano; alzato resta infilato nella neve che ha sotto finché non si rovescia
         W.fromArray(c.p).applyMatrix4(INV); const r = punti(c, true).r, vz = o.impiglia ? limita((LAMA.z + 0.22 + r - W.z) * 3, -1.6, 1.6) : Math.max(0, limita((LAMA.z + 0.4 + r - W.z) * 3, 0, 2)); if (o.impiglia || vz > 0) { const f = 1 - Math.exp(-dt * 8), vy = limita((0.3 + r - W.y) * 3, -1, 1.2); V.set(0, 0, 1).transformDirection(M4); const a = (c.v[0] - U[0]) * V.x + (c.v[1] - U[1]) * V.y + (c.v[2] - U[2]) * V.z; for (let i = 0; i < 3; i++) c.v[i] += V.getComponent(i) * (vz - a) * f; if (o.impiglia) { c.v[1] += 9.81 * dt * 0.8 + (U[1] + vy - c.v[1]) * f; for (let i = 0; i < 3; i++) c.w[i] *= 1 - f * 0.4; o.toccato = this.t; this.sveglia(o) } } } else if (o.di === 'rami') { if (svuota && (o.impiglia || o.scivola > this.t)) { if (o.impiglia) o.scivola = this.t + 1.6; V.set(0, 0, 1).transformDirection(M4); const a = c.v[0] * V.x + c.v[2] * V.z - q.f.vx * V.x - q.f.vz * V.z, k = Math.max(0, 1.7 - a) * (1 - Math.exp(-dt * 7)); c.v[0] += V.x * k; c.v[2] += V.z * k; this.sveglia(o) /* la neve che cola se lo porta giù davanti */ } o.impiglia = false }
+      // alzata, la lama sta inclinata all'indietro: calcinacci, assi e cartelli restano nella conca anche quando il gatto frena o torna indietro
+      if (o.di !== 'mezzi' && o.di !== 'rami' && !svuota && lama.b > 0.3 && (preso || o.sopra)) { W.fromArray(c.p).applyMatrix4(INV); const r = Math.min(0.5, punti(c, false).r); if (Math.abs(W.x) < LAMA.mezza + 0.1 && W.y > -0.3 && W.y < 1.8 && W.z < LAMA.z + 1.2 + r && W.z > LAMA.z - 0.5) {
+        const f = 1 - Math.exp(-dt * 12), vz = limita((LAMA.z + 0.26 + r - W.z) * 3, -1.8, 0); V.fromArray(c.p); this.va(V, dt, U); V.set(0, 0, 1).transformDirection(M4); c.v[0] += (U[0] + V.x * vz - c.v[0]) * f; c.v[2] += (U[2] + V.z * vz - c.v[2]) * f; if (U[1] > c.v[1]) c.v[1] += (U[1] - c.v[1]) * f; for (let i = 0; i < 3; i++) c.w[i] *= 1 - f * 0.5; o.toccato = this.t; this.sveglia(o) } }
+      if (o.di === 'mezzi') this.motoslitta(o, q, dt, preso, svuota, alza && !basso)
       const su = preso && c.p[1] - this.G.M.altezza(c.p[0], c.p[2]) > 0.55 && lama.b > 0.3; o.sopra = su ? 1 : 0; if (su) { massa += c.massa; pezzi++; c.aTerra = false } else if (preso) spinge += c.massa
       if (o.tocca || preso) this.disegna(o)
     }
     this.massa = massa; this.pezzi = pezzi; this.spinge += (spinge - this.spinge) * Math.min(1, dt * 5)
+  }
+  /** Una motoslitta spinta si gira di traverso e resta davanti all'acciaio invece di scavalcarlo; alzata, sta piantata nella neve che ha sotto finché non si rovescia. */
+  motoslitta(o, q, dt, preso, svuota, su) {
+    const c = o.c; V.set(0, 0, 1).transformDirection(M4); if (svuota) { if (o.impiglia) o.scivola = this.t + 1.4; o.impiglia = false; if (o.scivola > this.t) { const a = (c.v[0] - q.f.vx) * V.x + (c.v[2] - q.f.vz) * V.z, k = Math.max(0, 1.9 - a) * (1 - Math.exp(-dt * 7)); c.v[0] += V.x * k; c.v[2] += V.z * k; this.sveglia(o) } return }
+    if (!preso) return; if (su) o.impiglia = true; o.chi.infossa = 1
+    W.fromArray(c.p).applyMatrix4(INV); const x = W.x, y = W.y, z = W.z, [, ay, az] = c.mezzi, f = 1 - Math.exp(-dt * 8), tiene = o.impiglia, vz = limita((LAMA.z + 0.12 + c.mezzi[0] - z) * 4, tiene ? -1.6 : 0, 2.4), vx = limita((limita(x, -LAMA.mezza + az * 0.8, LAMA.mezza - az * 0.8) - x) * 2, -1.2, 1.2); V.fromArray(c.p); this.va(V, dt, U)
+    V.set(0, 0, 1).transformDirection(M4); if (tiene || vz > 0) { const a = (c.v[0] - U[0]) * V.x + (c.v[1] - U[1]) * V.y + (c.v[2] - U[2]) * V.z; for (let i = 0; i < 3; i++) c.v[i] += V.getComponent(i) * (vz - a) * f }
+    if (tiene || vx) { V.set(1, 0, 0).transformDirection(M4); const a = (c.v[0] - U[0]) * V.x + (c.v[2] - U[2]) * V.z; for (let i = 0; i < 3; i++) c.v[i] += V.getComponent(i) * (vx - a) * f * 0.6 }
+    if (tiene) { c.v[1] += 9.81 * dt * 0.8 + (U[1] + limita((0.12 + ay - y) * 3, -1, 1.2) - c.v[1]) * f; o.toccato = this.t; this.sveglia(o) } else if (y > ay + 0.25) c.v[1] -= Math.max(0, c.v[1] - U[1]) * f + 4 * dt // non ci sale sopra
+    const g = c.gira(0, 0, 1), h = c.gira(0, 1, 0); V.set(...g).transformDirection(INV); o.verso ??= Math.sign(V.x) || 1; W.set(-h[2] * 1.2, 0, h[0] * 1.2); W.y = limita((g[2] * M4.elements[0] - g[0] * M4.elements[2]) * o.verso, -1, 1) * 1.6 // dritta sui pattini, e di traverso
+    const k = dt * (tiene ? 16 : 9), smorza = 1 - f * (tiene ? 0.7 : 0.35); c.w[0] = (c.w[0] + W.x * k) * smorza; c.w[1] = (c.w[1] + W.y * k) * smorza; c.w[2] = (c.w[2] + W.z * k) * smorza
   }
   /** La velocità dell'acciaio nel punto v del mondo. */
   va(v, dt, out) { W.copy(v).applyMatrix4(PRIMA); out[0] = limita((v.x - W.x) / dt, -14, 14); out[1] = limita((v.y - W.y) / dt, -6, 6); out[2] = limita((v.z - W.z) / dt, -14, 14); return out }
   lama(o, dt, neve, sponda) {
     const c = o.c, L = punti(c, o.di === 'rami'), r = L.r; let fondo = 0, nx = 0, ny = 0, nz = 0
     for (const p of L) {
-      const g = c.gira(...p); V.set(c.p[0] + g[0], c.p[1] + g[1], c.p[2] + g[2]); W.copy(V).applyMatrix4(INV); const d = dallaLama(W.x, W.y, W.z, r, neve, sponda); if (d > r) continue
+      const g = c.gira(...p); V.set(c.p[0] + g[0], c.p[1] + g[1], c.p[2] + g[2]); W.copy(V).applyMatrix4(INV); const d = dallaLama(W.x, W.y, W.z, r, neve, sponda); if (d > r) continue; if (o.di === 'mezzi' && !o.impiglia) { T[1] = Math.min(0, T[1]); T[2] = Math.max(T[2], 0.3); const l = Math.hypot(...T); for (let i = 0; i < 3; i++) T[i] /= l } // tanto pesante non risale la curva dell'acciaio: va avanti
       W.set(...T).transformDirection(M4); N[0] = W.x; N[1] = W.y; N[2] = W.z; if (r - d > fondo) { fondo = r - d; nx = N[0]; ny = N[1]; nz = N[2] }
       for (let i = 0; i < 3; i++) K[i] = c.p[i] + g[i] - N[i] * r; V.fromArray(K); const J = c.urta(K, N, this.va(V, dt, U), Infinity, 0.04, neve ? CARICO.attrito + 0.2 : CARICO.attrito); o.tocca = Math.max(o.tocca, J, 1e-3)
     }

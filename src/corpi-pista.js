@@ -29,7 +29,7 @@ import { PIEDE, calzataMorbida } from './scarpe-gente.js'
 import { PIEDI_TAVOLA, angoloPiede, pianoSuola, geometriaGente, materiaGente, sceltaGente } from './attrezzi-gente.js'
 import { geometriaBastone } from './attacchi.js'
 import { SCI } from './attrezzi-grafiche.js'
-import { laccioGente } from './laccio-gente.js'
+import { laccioAppeso, laccioGente } from './laccio-gente.js'
 import { casco, occhiali } from './caschi.js'
 import { Carne } from './ferite-ossa.js'
 import { mosseSpavento, mosseSpaventoTavola } from './figure-azione.js'
@@ -83,7 +83,7 @@ function senzaSci(k, C) { const c = 's' + k + !!C.tavola; let L = MOSSE.get(c); 
 function paura(tavola, k) { const c = `p${+tavola}${k}`; let L = MOSSE.get(c); if (!L) { L = []; for (const m of tavola ? mosseSpaventoTavola() : mosseSpavento()) L.push(punti(m, L[0], k)); MOSSE.set(c, L) } return L }
 
 // ───────── L'attrezzatura: gli stessi sci, bastoni e tavole di chi gioca (attrezzi-gente.js), ognuno col suo disegno; due copie per persona, una chiamata
-const ASTE = new Map(), asta = (id, l) => { const k = `${id}${l}`; if (!ASTE.has(k)) ASTE.set(k, geometriaBastone(id, l)); return ASTE.get(k) }
+const ASTE = new Map(), asta = (id, l) => { const k = `${id}${l}`; if (!ASTE.has(k)) ASTE.set(k, geometriaBastone(id, l, null, true)); return ASTE.get(k) }
 /** Quelli che la persona ha già ai piedi da lontano: [forma fine, forma leggera] di sci (o tavola) e bastoni. */
 function modello(i, C) { const A = sceltaGente(i * 5 + 2, C.bimbo); return C.tavola ? A.tavola : A.sci }
 function attrezzi(i, C) { const id = modello(i, C); return { assi: ['vicino', 'medio'].map((l) => geometriaGente(id, l, {}, true)), aste: C.tavola ? null : [0, 2].map((l) => asta(id, l)), lacci: C.tavola ? null : [0, 1].map((l) => laccioGente(l, SCI[id]?.c1 ?? 0xd9dde2)) } }
@@ -321,9 +321,10 @@ export class CorpiPista {
     if (o.sci) {
       for (let i = 0; i < 2; i++) { q.fromArray(X, 51 + i * 4).normalize(); a.set(0, 0, AVANTI * o.k).applyQuaternion(q); a.x += X[45 + i * 3]; a.y += X[46 + i * 3]; a.z += X[47 + i * 3]; o.sci.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k)))
         const presa = o.prese?.[i]
-        if (presa?.attiva) { o.aste.setMatrixAt(i, M4.compose(presa.centro, presa.rotazione, c.setScalar(o.k))); if (o.lacci) o.lacci.setMatrixAt(i, M4.compose(presa.centro, presa.rotazione, c.set(i ? -o.k : o.k, o.k, o.k))); continue }
-        o.lacci?.setMatrixAt(i, NIENTE) // la mano ha lasciato la presa: il giro del polso non è più quello
-        P.punto(a, i ? I.R_Hand : I.L_Hand, 0, 0, 0); P.punto(t, i ? I.R_Finger2 : I.L_Finger2, 0, 0, 0); a.lerp(t, 0.9); a.lerp(c.fromArray(X, 59 + i * 3), 1 - X[74 + i]); b.fromArray(X, 65 + i * 3).normalize(); appoggioBastone(o, i, a, b); liberaPunta(o, n, a, b); q.setFromUnitVectors(c.set(0, -1, 0), b); o.aste.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k))) }
+        if (presa?.attiva) { o.aste.setMatrixAt(i, M4.compose(presa.centro, presa.rotazione, c.setScalar(o.k))); if (o.lacci) { o.lacci.setMatrixAt(i, M4.compose(presa.centro, presa.rotazione, c.set(i ? -o.k : o.k, o.k, o.k))); const s = (o.molli ??= [{}, {}])[i]; (s.q ??= Q_()).copy(presa.rotazione); s.molle = 0 } continue }
+        P.punto(a, i ? I.R_Hand : I.L_Hand, 0, 0, 0); P.punto(t, i ? I.R_Finger2 : I.L_Finger2, 0, 0, 0); a.lerp(t, 0.9); a.lerp(c.fromArray(X, 59 + i * 3), 1 - X[74 + i]); b.fromArray(X, 65 + i * 3).normalize(); appoggioBastone(o, i, a, b); liberaPunta(o, n, a, b); q.setFromUnitVectors(c.set(0, -1, 0), b); o.aste.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k)))
+        // la mano ha lasciato la presa: il nastro resta appeso al fermo
+        if (o.lacci) o.lacci.setMatrixAt(i, laccioAppeso(M4, a, q, o.k, i, -(n.alto || 0), (o.molli ??= [{}, {}])[i], o.dt ?? 1 / 60, .1 * Math.sin(this.giro * .07 + i + n.i))) }
       if (z?.perso?.sci) { o.sci.setMatrixAt(0, NIENTE); o.sci.setMatrixAt(1, NIENTE) } if (z?.perso?.asta) { o.aste.setMatrixAt(1, NIENTE); o.lacci?.setMatrixAt(1, NIENTE) } // volati via: src/urti.js
       o.sci.instanceMatrix.needsUpdate = o.aste.instanceMatrix.needsUpdate = true; if (o.lacci) o.lacci.instanceMatrix.needsUpdate = true
     } else { q.fromArray(X, 79).normalize(); a.fromArray(X, 76); o.tavola.setMatrixAt(0, M4.compose(a, q, UNO)); o.tavola.instanceMatrix.needsUpdate = true }

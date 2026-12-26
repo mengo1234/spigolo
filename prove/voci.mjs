@@ -715,14 +715,18 @@ for (const p of PISTE) {
 }
 const accompagna = new Voce(suono)
 const domande = Object.values(LAVORETTI).flatMap(q=>[...q.chiede,...q.grazie])
-const rifiuto = ['Peccato.', 'Come non detto.', 'Chiederò a uno bravo.']
+const rifiuto = ['Va bene, non importa.', 'Ok. Chiedo a qualcun altro.', 'Capisco. Buona discesa.']
 const ripresa = ['Riprendiamo da dove eravamo?', 'Quando vuoi. Sono qui.']
 const radio = [
-  'Piano! Piano! Ho famiglia!', 'Tutto intero. Quasi tutto.', 'Aspetti! Non la vedo più!',
-  'Troppo rumore! Si è spostato più giù.', 'Hai frenato come una valanga. Riprova più giù.',
-  'Ahia! La gamba!', 'Più dolce, la prego!', 'Curve larghe! LARGHE!',
-  'Ehi! Le palle di neve no!', 'Atterraggio originale.', 'Era un trick o un ricovero?',
+  'Più piano, per favore. Così non le sto dietro.', 'Sto bene. Però andiamo più piano.', 'Mi aspetta? Non la vedo più.',
+  'Ehi, la birra.', 'Ahi. Piano, c’è gente.', 'Guarda dove vai, no?', 'Me l’hai rovesciata addosso.',
+  'Ti ha sentito. Si è spostato più giù.', 'Hai frenato tardi, è scappato. Riprova più giù.',
+  'Ahi, la gamba.', 'Più piano, per favore.', 'Curve più larghe.', 'Ma mi tiri le palle di neve?',
+  'Caduta. Questa non la conto.', 'Tutto a posto? Riprova con calma.', 'Il ginocchio! Fermati!', 'Ma non ti fermi?',
 ]
+// L'elenco non deve restare indietro: ogni battuta qui sopra è ancora scritta nel gioco.
+const scritte = ['storia','imprese'].map(f=>readFileSync(new URL('../src/'+f+'.js',import.meta.url),'utf8')).join('')
+for (const t of [...rifiuto,...ripresa,...radio]) assert.ok(scritte.includes("'"+t+"'"),'non è più nel gioco: '+t)
 const castStoria=[...new Set(MISSIONI.map(m=>m.chi))].map(id=>PERSONE[id])
 const incaricati = PASSANTI.filter(chi=>indice.frasi[chi.id+'/'+domande[0]])
 assert.ok(incaricati.length)
