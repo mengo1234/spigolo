@@ -36,7 +36,7 @@ export class InGiro {
   }
   get attivo() { return this.P.attivo }
   /** Si può? Solo nel mondo aperto, mai a scuola, in gara o nei primi passi. */
-  puo(S) { return !!(S?.giro && !S.demo && !S.passi && !S.giro.salita && !S.fermati && !this.X.gare.attiva && !this.X.gare.griglia && !this.X.giochi.percorsi.attiva && !this.X.azione?.carabinieri.arresto) }
+  puo(S) { return !!(S?.giro && !S.demo && !S.passi && !S.giro.salita && !S.giro.mezzo && !S.fermati && !this.X.gare.attiva && !this.X.gare.griglia && !this.X.giochi.percorsi.attiva && !this.X.azione?.carabinieri.arresto) }
 
   // ───────── Lasciare e riprendere
   scendi() {

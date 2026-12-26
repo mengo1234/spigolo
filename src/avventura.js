@@ -1,4 +1,5 @@
 // Tiene insieme quello che succede oltre a sciare: gli altri sciatori, le gare in giro per Racines e le sorprese.
+import { Mezzi } from './guidare.js'
 import { AltriSciatori } from './gente-pista.js'
 import { GareAperte, PREMI, discese, percorso } from './gare-aperte.js'
 import { Sorprese } from './sorprese.js'
@@ -12,9 +13,10 @@ import { centro } from './mondo.js'
 import * as THREE from 'three'
 import { VENTO } from './oggetti.js'
 import { suonaMoneta } from './monete.js'
-import { gattoNevi } from './macchine.js'
+import { gatto } from './gatti.js'
+import { orme } from './orme-mezzi.js'
 import { scorta } from './scorta.js'
-import { arredaPista } from './arredo-pista.js'
+import { arredaPista, sulTorrente } from './arredo-pista.js'
 import { Giochi } from './giochi.js'
 import { calma } from './qualita.js'
 import { Guida, Rete } from './guida.js'
@@ -51,6 +53,7 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   await calma(); parcheggiaGatti(mondo, altezza, (x, z) => libero(x, z) && festa.posti.every((q) => Math.hypot(x - q.x, z - q.z) > 22))
   await calma(); const pista = arredaPista({ mondo, altezza, libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 5) && festa.posti.every((q) => Math.hypot(x - q.x, z - q.z) > q.w / 2 + 6) && sorprese.pupazzi.every((q) => Math.hypot(x - q.x, z - q.z) > 7) }) // motoslitte, rastrelliere, panchine: src/arredo-pista.js
   await calma(); mondo.urti = new Urti(mondo) // alberi, cartelli, paline, reti, persone: che cosa succede quando ci si va contro
+  mondo.mezzi = new Mezzi(mondo) // motoslitte e gatti da rubare e guidare: src/guidare.js
   // niente massi addosso alle sorprese, sugli atterraggi e sui gatti
   senzaMassi(mondo, [
     ...festa.posti.map((q) => [q.x, q.z, q.w / 2 + 3]),
@@ -76,11 +79,12 @@ function parcheggiaGatti(mondo, altezza, libero) {
       const x = cx + Math.cos(k * Math.PI / 8) * r, z = cz + Math.sin(k * Math.PI / 8) * r, m = mondo.piste.vicina(x, z).margine
       const gx = (altezza(x + 2.5, z) - altezza(x - 2.5, z)) / 5, gz = (altezza(x, z + 2.5) - altezza(x, z - 2.5)) / 5
       const lago = mondo.paesaggio && Math.hypot(x - mondo.paesaggio.centro[0], z - mondo.paesaggio.centro[1]) < 150 && mondo.paesaggio.riva(x, z) < 9
-      if (lago || m > -6 || Math.hypot(gx, gz) > 0.24 || !libero(x, z) || mondo.coperto(x, z) > 0.15 || mondo.paese?.occupato(x, z)) continue
+      if (lago || sulTorrente(mondo, x, z, 5) || m > -6 || Math.hypot(gx, gz) > 0.24 || !libero(x, z) || mondo.coperto(x, z) > 0.15 || mondo.paese?.occupato(x, z)) continue
 const n0 = posti.length, giro = Math.atan2(-gz, gx), y = altezza(x, z) - 0.05
       const assetto = new THREE.Quaternion().setFromUnitVectors(su, n.set(-gx, 1, -gz).normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(su, giro))
-      scorta(mondo.scena).unico({ x, z, y, giro, assetto, r: 3, tipo: 'macchine', fa: (B) => gattoNevi(B, ['#b3201b', '#d9a21c', '#1c4f9c', '#c2551a'][n0 % 4], n0 + 3) })
-      posti.push([x, z]); break cerca
+      const fermo = scorta(mondo.scena).unico({ x, z, y, giro, assetto, r: 3, tipo: 'macchine', fa: (B) => gatto(B, ...[['pista', '#b01f1a'], ['verricello', '#c8921a'], ['navetta', '#1d5c86'], ['pista', '#c2551a']][n0 % 4], `${n0 + 3}`) })
+      orme(mondo).arrivo(n0 % 4 === 2 ? 2 : 3, x, z, Math.sin(giro), Math.cos(giro), { dietro: n0 % 4 === 2 ? 1.6 : 3.7, lungo: 90, curva: n0 % 2 ? 0.02 : -0.02, buono: (a, b, s) => (s < 16 || libero(a, b)) && !mondo.urto(a, b) && !sulTorrente(mondo, a, b, 2.5) && mondo.coperto(a, b) < 0.15 })
+      const posto = [x, z]; posti.push(posto); (mondo.parcheggio ??= []).push({ nome: `gatto${n0 % 4}`, numero: `${n0 + 3}`, x, z, giro, spegni: () => { fermo.visible = false; posto[0] = 1e9 } }); break cerca
     }
   }
   const urto = mondo.urto.bind(mondo)
@@ -120,13 +124,14 @@ export function incontri(S, dt, A) {
   const d = S.d, x = S.giro ? d.x : centro(d.s) + d.x, z = S.giro ? d.z : -d.s
   const U = S.giro ? S.R?.mondo.urti : null; U?.passo(dt, d, A.suono, S.gente, S)
   const n = S.gente?.passo(dt, { x, z, y: d.y, rotta: d.rotta, v: d.v, a: d.aria, caduta: !!d.caduta })
-  if (n && U) U.persona(n, S, A); else if (n && !d.caduta && !(d.immune > 0)) {
+  if (n && S.giro?.mezzo) { /* chi guida non inciampa: ci pensa urti-mezzi.js */ } else if (n && U) U.persona(n, S, A); else if (n && !d.caduta && !(d.immune > 0)) {
     const lato = Math.random() < 0.5 ? -1 : 1
     S.gente.butta(n, -lato, x, z); A.suono.botta(); S.R?.extra?.vivi?.H.urtato(n)
     if (d.v > 4) cadi(d, 'scontro', lato)
   }
   if (S.gente?.detto) { A.voce.di(S.gente.detto, { forza: false, ritmo: 1.18 }); A.avviso(`«${S.gente.detto}»`, 'info', 2600); S.gente.detto = null }
   if (!S.giro) return
+  S.R.mondo.mezzi?.mondo(dt, S, A)
   VENTO.value += dt; S.R.mondo.animali?.passo(S, dt, A)
   const { gare, sorprese, festa } = S.R.extra
   const corsa = gare.griglia?.g ?? gare.attiva?.g ?? null

@@ -2,6 +2,7 @@
 // Ogni funzione è un generatore: costruisce attorno all'origine (il davanti guarda +z) e ogni tanto cede il passo, così si fa a fette mentre si scia.
 import { tipografia } from './sostanze.js'
 import { cerchio, targa } from './banco.js'
+import { cingolo } from './cingoli.js'
 import { logoIn, stampaMarca } from './stampe-marche.js'
 import { SCI, foglioAttrezzo, formaSci } from './attrezzi-grafiche.js'
 import { sceltaGente } from './attrezzi-gente.js'
@@ -104,22 +105,16 @@ export function* lancia(B) {
   B.con('#17191b', 'gomma', 0.3).curvo([[0.14, 0.93, -0.46], [0.15, 1.15, -0.45], [0.2, 1.4, -0.36], [0.16, 1.75, -0.30], [0.08, 2.08, -0.2]], 0.026, 10); B.curvo([[-0.12, 0.93, -0.46], [-0.13, 1.12, -0.45], [-0.18, 1.4, -0.35], [-0.1, 1.82, -0.28], [-0.05, 2.08, -0.18]], 0.018, 8)
 }
 
-/** I punti di un cingolo teso fra due ruote: [y, z] in senso orario, con la normale. */
-function cingolo(z0, z1, y0, y1, passo) {
-  const r = (y1 - y0) / 2, cy = (y0 + y1) / 2, R = r * 0.86, P = [], piano = z1 - z0; let resto = 0
-  const giro = [[piano, (s) => [y0, z0 + s, -1, 0]], [PI * r, (s) => { const a = -PI / 2 + s / r; return [cy + Math.sin(a) * r, z1 + Math.cos(a) * R, Math.sin(a), Math.cos(a)] }], [piano, (s) => [y1 - 0.045 * Math.sin(PI * s / piano) - 0.02 * Math.abs(Math.sin(PI * 3 * s / piano)), z1 - s, 1, 0]], [PI * r, (s) => { const a = PI / 2 + s / r; return [cy + Math.sin(a) * r, z0 + Math.cos(a) * R, Math.sin(a), Math.cos(a)] }]]
-  for (const [L, f] of giro) { let s = resto; for (; s < L; s += passo) P.push(f(s)); resto = s - L } return P
-}
-
 /** Il gatto delle nevi. Largo 4,3 m con la lama; la cabina guarda +z. */
-export function* gattoNevi(B, tinta = '#a81d1a', numero = '7') {
-  const NERO = '#1a1c1f', FERRO = '#8b9297', G = B.grado, G2 = G > 1
+export function* gattoNevi(B, tinta = '#a81d1a', numero = '7', solo = null) {
+  const NERO = '#1a1c1f', FERRO = '#8b9297', G = B.grado, G2 = G > 1, si = (p) => !solo || solo === p // solo: un pezzo per volta, per quello che si guida (src/mezzi-visti.js)
+  if (solo === 'costola') { B.con('#aeb4b9', 'alluminio', 0.45).scatola([0.98, 0.03, 0.075], [0, 0.055, 0], null, 0.008).scatola([0.96, 0.075, 0.016], [0, 0.1, 0], null, 0.004); return }
   // ── cingoli: nastri di gomma, costole d'alluminio con la lama, ruote gommate, ruota motrice
-  for (const l of [-1, 1]) {
+  if (si('corpo')) for (const l of [-1, 1]) {
     const X = l * 1.42, L = 0.98, P = cingolo(-1.75, 1.7, 0.02, 0.92, 0.172), n = P.length
     B.con('#17191b', 'gomma', 0.3); for (const dx of [-0.34, 0, 0.34]) B.griglia(4, G2 ? n : n >> 1, (u, v) => { const q = P[Math.round(v * n) % n], k = [[-0.09, 0], [-0.09, 0.022], [0.09, 0.022], [0.09, 0], [-0.09, 0]][Math.round(u * 4)]; return [X + dx + k[0], q[0] + q[2] * (k[1] + 0.02), q[1] + q[3] * (k[1] + 0.02)] }, { metri: [0.5, 7] })
     if (G2) yield
-    B.con('#aeb4b9', 'alluminio', 0.45); P.forEach(([y, z, ny, nz], i) => { if (!G2 && i % 2) return; const a = Math.atan2(nz, ny); B.qui([X, y + ny * 0.055, z + nz * 0.055], [a, 0, 0], () => { B.scatola([L, 0.03, 0.075], [0, 0, 0], null, 0.008); if (B.grado) B.scatola([L * 0.98, 0.075, 0.016], [0, 0.045, 0], null, 0.004) }) }); yield
+    B.con('#aeb4b9', 'alluminio', 0.45); if (!solo) P.forEach(([y, z, ny, nz], i) => { if (!G2 && i % 2) return; const a = Math.atan2(nz, ny); B.qui([X, y + ny * 0.055, z + nz * 0.055], [a, 0, 0], () => { B.scatola([L, 0.03, 0.075], [0, 0, 0], null, 0.008); if (B.grado) B.scatola([L * 0.98, 0.075, 0.016], [0, 0.045, 0], null, 0.004) }) }); yield
     for (let k = 0; k < 5; k++) { const z = -1.36 + k * 0.68; for (const dx of G2 ? [-0.18, 0.18] : [0.18]) { B.qui([X + dx * l, 0.36, z], [0, 0, -l * PI / 2], () => { B.con('#1c1e20', 'gomma', 0.3).tornio([[0.2, -0.07], [0.29, -0.075], [0.31, -0.05], [0.31, 0.05], [0.29, 0.075], [0.2, 0.07]], 22); B.con(tinta, 'vernice', 0.3).tornio([[0.2, 0.05], [0.16, 0.02], [0.08, 0.035], [0.08, 0.035], [0.07, 0.07], [0, 0.075]], 18); if (G2 && dx > 0) for (let b = 0; b < 5; b++) { const a = b / 5 * 2 * PI; B.bullone(Math.cos(a) * 0.12, 0.03, Math.sin(a) * 0.12, 0.014, [-PI / 2, 0, 0]) } }) } }
     for (const [z, r] of [[-1.78, 0.36], [1.72, 0.33]]) B.qui([X + 0.1 * l, 0.47, z], [0, 0, -l * PI / 2], () => { B.con('#3a3d40', 'vernice', 0.2).tornio([[0, 0.09], [0.1, 0.09], [0.12, 0.05], [r - 0.06, 0.03], [r - 0.05, 0.08], [r - 0.05, 0.08], [r, 0.075], [r, -0.09]], 22); if (G2) for (let b = 0; b < 12; b++) { const a = b / 12 * 2 * PI; B.scatola([0.06, 0.14, 0.05], [Math.cos(a) * r, 0, Math.sin(a) * r], [0, -a, 0], 0.01) } })
     // parafango: una lamiera piegata sopra il cingolo, con la pedana zigrinata
@@ -133,6 +128,7 @@ export function* gattoNevi(B, tinta = '#a81d1a', numero = '7') {
     yield
   }
   // ── telaio e carrozzeria
+  if (si('corpo')) {
   B.con('#26292c', 'vernice', 0.2).carena([{ z: -2.0, y0: 0.42, y1: 1.0, w0: 1.5, w1: 1.7, r: 0.06 }, { z: 1.9, y0: 0.42, y1: 1.0, w0: 1.5, w1: 1.7, r: 0.06 }])
   B.con(tinta, 'vernice', 0.85).carena([{ z: -0.62, y0: 1.0, y1: 1.62, w0: 1.86, w1: 1.86, r: 0.09 }, { z: 0.9, y0: 1.0, y1: 1.62, w0: 1.86, w1: 1.84, r: 0.1 }, { z: 1.5, y0: 1.0, y1: 1.52, w0: 1.8, w1: 1.7, r: 0.13 }, { z: 1.88, y0: 1.02, y1: 1.34, w0: 1.66, w1: 1.5, r: 0.14 }], { testate: [0.03, 0.08], k: 5 }); yield
   // muso: griglia, fari, targhetta
@@ -165,7 +161,9 @@ export function* gattoNevi(B, tinta = '#a81d1a', numero = '7') {
   for (const l of [-1, 1]) { B.con('#1f2326', 'gomma').scatola([0.13, 0.26, 0.04], [l * 0.68, 1.34, -2.105], null, 0.015); B.con('#c0241c', 'rifrangente').scatola([0.10, 0.105, 0.02], [l * 0.68, 1.405, -2.128], null, 0.008); B.con('#e08a1a', 'rifrangente').scatola([0.10, 0.085, 0.02], [l * 0.68, 1.285, -2.128], null, 0.008); if (G) { B.con(NERO, 'vernice', 0.2).scatola([0.17, 0.10, 0.09], [l * 0.52, 2.18, -1.99], [-0.35, 0, 0], 0.02); B.con('#eef4f8', 'rifrangente').scatola([0.145, 0.078, 0.01], [l * 0.52, 2.163, -2.035], [-0.35, 0, 0], 0.004) } if (G2) { for (const y of [1.12, 1.64]) B.bullone(l * 0.52, y, -2.105, 0.014, [0, PI, 0]); B.con('#0c0d0f', 'gomma').tubo([[l * 0.565, 1.08, -2.102], [l * 0.565, 1.63, -2.095]], 0.004, 4) } }
   if (G) { const z = T('strisce', 256, 32, (c) => { c.fillStyle = '#e9e6dc'; c.fillRect(0, 0, 256, 32); c.fillStyle = '#b3221c'; for (let k = -1; k < 9; k++) { c.beginPath(); c.moveTo(k * 32, 32); c.lineTo(k * 32 + 16, 32); c.lineTo(k * 32 + 48, 0); c.lineTo(k * 32 + 32, 0); c.fill() } }); B.con('#ffffff', 'rifrangente', 0.2).scatola([1.3, 0.09, 0.012], [0, 1.095, -2.108], [0, PI, 0], 0.003, { davanti: z }) }
   B.cappello([1.35, 1.0], [0, 1.80, -1.42], [-0.16, 0, 0], 0.12, 7); yield
+  }
   // ── lama: pala curva con coste dietro, alette, coltello d'acciaio, martinetti
+  if (si('lama')) {
   B.qui([0, 0.62, 2.95], [0.05, 0, 0], () => {
     const pala = (x, v) => { const a = (v - 0.42) * 1.75, k = Math.max(0, Math.abs(x) - 1.55); return [x, Math.sin(a) * 0.68 - 0.06, 0.42 - Math.cos(a) * 0.42 + k * 0.62 * (1 - 0.1 * v) - 0.12] }
     B.con(tinta, 'vernice', 0.55).griglia(G2 ? 26 : 12, G2 ? 10 : 5, (u, v) => pala((u - 0.5) * 4.3, v), { metri: [4.3, 1.2] }); B.griglia(G2 ? 26 : 12, G2 ? 10 : 5, (u, v) => { const p = pala((u - 0.5) * 4.3, v); return [p[0], p[1], p[2] - 0.035] }, { metri: [4.3, 1.2], rovescia: true })
@@ -173,11 +171,13 @@ export function* gattoNevi(B, tinta = '#a81d1a', numero = '7') {
     if (G2) for (const x of [-1.9, -1.15, -0.4, 0.4, 1.15, 1.9]) { B.con(tinta, 'vernice', 0.4); B.tubo(Array.from({ length: 6 }, (_, i) => { const p = pala(x, 0.06 + i * 0.17); return [p[0], p[1], p[2] - 0.07] }), 0.04, 6) }
     if (G2) for (let x = -1.8; x <= 1.81; x += 0.45) B.bullone(x, pala(x, 0.07)[1], pala(x, 0.07)[2] + 0.004, 0.018, [-0.7, 0, 0])
     B.con('#e9ebe8', 'pvc', 0.3).griglia(10, 1, (u, v) => { const p = pala((u - 0.5) * 1.9, 0.56 + v * 0.26); return [p[0], p[1], p[2] + 0.006] }, { zona: scritta('RACINES', 440, 79, tinta, '#f2f2ec', { corsivo: true }) })
-    B.con('#e4eaf4', 'neve').griglia(30, 8, (u, v) => { const x = (u - 0.5) * 4.0, p = pala(x, 0.04), e = Math.min(1, (2.0 - Math.abs(x)) * 2.2); return [x, -0.62 - 0.12 * v + e * (0.30 + 0.09 * Math.sin(x * 3.1) + 0.05 * Math.sin(x * 7.7)) * Math.cos(v * 1.57) ** 1.4 + 0.03 * Math.sin(x * 13 + v * 9), p[2] - 0.03 + v * 0.62] }, { metri: [4, 0.8], rovescia: true })
+    if (!solo) B.con('#e4eaf4', 'neve').griglia(30, 8, (u, v) => { const x = (u - 0.5) * 4.0, p = pala(x, 0.04), e = Math.min(1, (2.0 - Math.abs(x)) * 2.2); return [x, -0.62 - 0.12 * v + e * (0.30 + 0.09 * Math.sin(x * 3.1) + 0.05 * Math.sin(x * 7.7)) * Math.cos(v * 1.57) ** 1.4 + 0.03 * Math.sin(x * 13 + v * 9), p[2] - 0.03 + v * 0.62] }, { metri: [4, 0.8], rovescia: true })
   })
   B.con('#33373a', 'vernice', 0.2); for (const l of [-1, 1]) { B.tubo([[l * 0.55, 0.66, 1.75], [l * 0.62, 0.52, 2.72]], 0.07, 8); B.con('#2a2d30', 'vernice').tubo([[l * 0.3, 0.98, 1.8], [l * 0.42, 0.98, 2.3]], 0.05, 8); B.con('#d5dade', 'alluminio').tubo([[l * 0.42, 0.98, 2.3], [l * 0.52, 0.96, 2.72]], 0.026, 8); B.con(NERO, 'gomma').curvo([[l * 0.22, 0.95, 1.85], [l * 0.24, 1.15, 2.15], [l * 0.4, 1.05, 2.5]], 0.014, 5); B.con('#33373a', 'vernice', 0.2) }
   B.scatola([1.7, 0.2, 0.18], [0, 0.6, 2.62], null, 0.03); yield
+  }
   // ── fresa dietro: carter, albero coi denti, pettine di gomma che lascia le righe
+  if (si('fresa')) {
   B.con('#33373a', 'vernice', 0.2); for (const l of [-1, 1]) { B.tubo([[l * 0.5, 0.75, -1.95], [l * 0.55, 0.72, -2.7]], 0.06, 8); B.con('#d5dade', 'alluminio').tubo([[l * 0.35, 1.25, -2.05], [l * 0.4, 0.9, -2.65]], 0.026, 8); B.con('#33373a', 'vernice', 0.2) }
   B.con(tinta, 'vernice', 0.85).griglia(8, 8, (u, v) => { const a = 0.25 + v * 2.2; return [(u - 0.5) * 4.1, 0.42 + Math.sin(a) * 0.42, -2.88 + Math.cos(a) * 0.46] }, { metri: [4.1, 1.1] })
   const fianco = [...Array.from({ length: 11 }, (_, i) => { const a = 0.2 + i * 0.225; return [2.88 - Math.cos(a) * 0.48, 0.42 + Math.sin(a) * 0.45] }), [3.2, 0.24], [3.08, 0.14], [2.6, 0.14], [2.42, 0.3]].reverse()
@@ -185,20 +185,24 @@ export function* gattoNevi(B, tinta = '#a81d1a', numero = '7') {
   B.con('#5b6064', 'alluminio').tubo([[-2.02, 0.32, -2.88], [2.02, 0.32, -2.88]], 0.13, 12); if (G2) for (let k = 0; k < 40; k++) { const a = k * 2.4; B.scatola([0.05, 0.1, 0.03], [-1.95 + k * 0.1, 0.32 + Math.sin(a) * 0.17, -2.88 + Math.cos(a) * 0.17], [-a + PI / 2, 0, 0], 0.006) }
   B.con('#202326', 'gomma', 0.5).griglia(G2 ? 80 : 20, 4, (u, v) => { const x = (u - 0.5) * 4.1; return [x, 0.5 - v * 0.46 + (v > 0.7 && G2 ? 0.02 * Math.cos(x * 60) : 0), -3.24 - v * 0.46 - 0.05 * Math.sin(v * 3)] }, { metri: [4.1, 0.6] })
   B.cappello([3.7, 0.3], [0, 0.83, -2.9], null, 0.07, 9); yield
+  }
   // ── scritte sui fianchi e gradini
+  if (!si('corpo')) return
   B.con('#ffffff', 'vernice'); const nome = scritta('PISTE · PISTEN', 330, 62, tinta, '#f2f2ec', { corsivo: true }), num = T(`gatto${numero}`, 96, 96, (x) => { x.fillStyle = '#f2f2ec'; x.fillRect(0, 0, 96, 96); x.fillStyle = tinta; x.font = font(84); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(numero, 48, 53) })
   for (const l of [-1, 1]) { B.scatola([1.1, 0.2, 0.004], [l * 0.934, 1.3, 0.28], [0, l * PI / 2, 0], 0.001, { davanti: nome }); B.scatola([0.3, 0.3, 0.004], [l * 0.93, 1.33, -0.42 + 0.0], [0, l * PI / 2, 0], 0.001, { davanti: num }) }
   B.con('#5b6064', 'alluminio', 0.7); for (const l of [-1, 1]) for (const [y, x] of [[1.13, 1.95]]) B.scatola([0.12, 0.025, 0.42], [l * x, y - 0.18, 0.55], null, 0.006)
   // la neve smossa e pressata attorno
-  for (const [x, z, r] of [[-1.42, 2.35, 0.6], [1.42, 2.35, 0.62], [-2.0, 0.6, 0.5], [2.02, -0.5, 0.55], [-1.5, -2.2, 0.5], [1.4, -2.25, 0.5]]) B.cumulo(x, z, r, 0.1, 0)
+  if (!solo)   for (const [x, z, r] of [[-1.42, 2.35, 0.6], [1.42, 2.35, 0.62], [-2.0, 0.6, 0.5], [2.02, -0.5, 0.55], [-1.5, -2.2, 0.5], [1.4, -2.25, 0.5]]) B.cumulo(x, z, r, 0.1, 0)
 }
 
 /** La motoslitta del soccorso piste. */
-export function* motoslitta(B, tinta = '#b8281c') {
+export function* motoslitta(B, tinta = '#b8281c', solo = null) {
   const NERO = '#1a1c1f', G = B.grado, G2 = G > 1, curva = (K) => (t) => { t = Math.min(0.9999, Math.max(0, t)) * (K.length - 1); const i = Math.floor(t), f = t - i, a = K[Math.max(0, i - 1)], b = K[i], c = K[i + 1], d = K[Math.min(K.length - 1, i + 2)]; return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a))) }
+  if (solo === 'costola') { B.con('#17191b', 'gomma', 0.3).scatola([0.43, 0.042, 0.014], [0, 0.016, 0], null, 0.004); return }
+  if (!solo || solo === 'corpo') {
   // cingolo coi ramponi, pattini e ruote di rinvio
   const P = cingolo(-1.15, 0.12, 0.015, 0.36, 0.075), n = P.length
-  B.con('#17191b', 'gomma', 0.3).griglia(1, n, (u, v) => { const q = P[Math.round(v * n) % n]; return [(u - 0.5) * 0.44, q[0], q[1]] }, { metri: [0.44, 3], rovescia: true }); P.forEach(([y, z, ny, nz], i) => { if (i % 2 && !G2) return; B.qui([0, y + ny * 0.016, z + nz * 0.016], [Math.atan2(nz, ny), 0, 0], () => { B.scatola([0.43, 0.042, 0.014], [0, 0, 0], null, 0.004) }) })
+  B.con('#17191b', 'gomma', 0.3).griglia(1, n, (u, v) => { const q = P[Math.round(v * n) % n]; return [(u - 0.5) * 0.44, q[0], q[1]] }, { metri: [0.44, 3], rovescia: true }); if (!solo) P.forEach(([y, z, ny, nz], i) => { if (i % 2 && !G2) return; B.qui([0, y + ny * 0.016, z + nz * 0.016], [Math.atan2(nz, ny), 0, 0], () => { B.scatola([0.43, 0.042, 0.014], [0, 0, 0], null, 0.004) }) })
   for (const l of [-1, 1]) { B.con('#c9a21e', 'vernice', 0.2).curvo([[l * 0.17, 0.065, -1.12], [l * 0.17, 0.065, 0.02], [l * 0.17, 0.15, 0.19]], 0.017, 7); B.con('#8b9297', 'alluminio').curvo([[l * 0.17, 0.08, -0.85], [l * 0.17, 0.28, -0.55]], 0.014, 6).curvo([[l * 0.17, 0.08, -0.15], [l * 0.17, 0.30, 0.05]], 0.014, 6); for (const [z, y, r] of [[-1.03, 0.185, 0.115], [-0.62, 0.125, 0.07], [-0.22, 0.125, 0.07], [0.02, 0.24, 0.09]]) { B.con(NERO, 'gomma', 0.1).tornio([[r * 0.72, 0.022], [r * 0.94, 0.02], [r, 0.012], [r, -0.012], [r * 0.94, -0.02]], 20, [l * 0.225, y, z], [0, 0, -l * PI / 2]); B.con('#a9b0b5', 'alluminio').tornio([[0, 0.028], [r * 0.2, 0.027], [r * 0.24, 0.012], [r * 0.6, 0.008], [r * 0.74, 0.02]], 16, [l * 0.225, y, z], [0, 0, -l * PI / 2]); if (G2) for (let k = 0; k < 5; k++) { const a = k / 5 * 2 * PI; B.con('#101214', 'gomma').disco(r * 0.13, [l * 0.236, y + Math.sin(a) * r * 0.43, z + Math.cos(a) * r * 0.43], [0, l * PI / 2, 0], null, 10) } } } yield
   // tunnel d'alluminio, pedane bucate, paraneve
   B.con('#9da4a9', 'alluminio', 0.25).carena([{ z: -1.44, y0: 0.40, y1: 0.55, w0: 0.56, w1: 0.50, r: 0.025 }, { z: 0.2, y0: 0.40, y1: 0.57, w0: 0.56, w1: 0.50, r: 0.025 }], { testate: [0.006, 0.006] })
@@ -247,22 +251,27 @@ export function* motoslitta(B, tinta = '#b8281c') {
   B.con('#35485a', 'vetro', 0.10); for (const f of G2 ? [0.0025, -0.0025] : [0]) B.griglia(gu, gv, (u, v) => lastra(u, v, f), { metri: [0.8, 0.5], rovescia: f < 0 }); if (G) { B.con('#1a1c1f', 'gomma').tubo([...Array.from({ length: 11 }, (_, i) => lastra(0, i / 10)), ...Array.from({ length: 25 }, (_, i) => lastra((i + 0.5) / 25.5, 1)), ...Array.from({ length: 11 }, (_, i) => lastra(1, 1 - i / 10))], 0.0055, 6); B.con('#15171a', 'pvc', 0.3).griglia(gu, 2, (u, v) => { const p = lastra(u, v * 0.17, 0.006); return p }, { metri: [0.8, 0.06] }); if (G2) for (const u of [0.06, 0.27, 0.5, 0.73, 0.94]) { const p = lastra(u, 0.085, 0.008), q = (u - 0.5) * 2; B.bullone(p[0], p[1], p[2], 0.010, [-0.5, q * 0.85, 0]) } }
   // il cruscotto: consolle nera sotto il manubrio con i due strumenti
   B.con(NERO, 'pvc', 0.1).scatola([0.29, 0.075, 0.20], [0, 0.945, 0.115], [0.55, 0, 0], 0.03); if (G) B.con('#ffffff', 'vetro').qui([0, 0.992, 0.142], [0.55, 0, 0], () => B.qui([0, 0, 0], [-PI / 2, 0, 0], () => B.lastra(targa(0.24, 0.12, 0.03, 4), 0.012, { davanti: T('motoCruscotto', 120, 60, (x) => { x.scale(0.75, 0.75); x.fillStyle = '#0d0f12'; x.fillRect(0, 0, 160, 80); for (const [cx, t] of [[42, 'km/h'], [118, 'giri']]) { x.strokeStyle = '#c9d0d6'; x.lineWidth = 2; x.beginPath(); x.arc(cx, 40, 30, 0, 7); x.stroke(); for (let i = 0; i < 11; i++) { const a = 2.4 + i * 0.44; x.beginPath(); x.moveTo(cx + Math.cos(a) * 24, 40 + Math.sin(a) * 24); x.lineTo(cx + Math.cos(a) * 28, 40 + Math.sin(a) * 28); x.stroke() } x.strokeStyle = '#ff5a2a'; x.lineWidth = 3; x.beginPath(); x.moveTo(cx, 40); x.lineTo(cx - 17, 52); x.stroke(); x.fillStyle = '#c9d0d6'; x.font = font(11, 600); x.textAlign = 'center'; x.fillText(t, cx, 64) } x.fillStyle = '#6fe0a0'; x.fillRect(74, 36, 12, 7) }), orlo: ['#1a1c1f', 'pvc'] }))); yield
+  }
+  if (!solo || solo === 'manubrio') {
   // manubrio: tubo curvo, manopole, leva del freno, paramani
   B.con('#8b9297', 'alluminio').tubo([[0, 0.92, 0.12], [0, 1.09, 0.03]], 0.021, 9); B.con(NERO, 'gomma').scatola([0.16, 0.055, 0.05], [0, 1.095, 0.025], [0.3, 0, 0], 0.02); B.con('#23262a', 'vernice').curvo([[-0.41, 1.09, -0.12], [-0.27, 1.125, -0.03], [-0.09, 1.10, 0.03], [0.09, 1.10, 0.03], [0.27, 1.125, -0.03], [0.41, 1.09, -0.12]], 0.0125, 8, 4)
   for (const l of [-1, 1]) { B.con(NERO, 'gomma', 0.1).curvo([[l * 0.285, 1.122, -0.04], [l * 0.41, 1.09, -0.12]], (t) => 0.0185 + (G2 ? 0.0014 * Math.sin(t * 90) : 0), 10, 14); if (G) { B.con('#a9b0b5', 'alluminio').curvo([[l * 0.265, 1.12, 0.005], [l * 0.33, 1.115, 0.012], [l * 0.40, 1.095, -0.055]], 0.006, 6); B.con(l > 0 ? tinta : tinta, 'pvc', 0.25).griglia(10, 6, (u, v) => { const t = u; return [l * (0.20 + 0.235 * t), 1.115 - 0.035 * t + (v - 0.5) * 0.115 * Math.sin((0.12 + 0.88 * t) * PI * 0.93) ** 0.5, 0.055 - 0.115 * t * t + 0.018 * Math.sin(v * PI)] }, { metri: [0.25, 0.1], rovescia: l < 0 }) } } yield
+  }
   // sci di plastica con la lamina, fusello, doppi triangoli e ammortizzatore con la molla
-  for (const l of [-1, 1]) {
-    const X = l * 0.52, punta = (v) => Math.max(0, v - 0.66) / 0.34; B.con('#23262a', 'pvc', 0.2); for (const f of [0, 1]) B.griglia(G2 ? 10 : 4, G2 ? 26 : 10, (u, v) => { const q = (u - 0.5) * 2, s = punta(v), w = 0.085 * (1 - 0.45 * s ** 2) * (v < 0.05 ? 0.75 + 5 * v : 1); return [X + q * w, 0.028 + 0.22 * s ** 1.9 + (f ? 0.010 + 0.022 * (1 - q * q) + 0.012 * Math.exp(-((Math.abs(q) - 0.8) ** 2) * 60) : -0.004 * (1 - q * q)), 0.30 + v * 1.16] }, { metri: [0.17, 1.1], rovescia: !!f })
+  if (!solo || solo === 'corpo' || solo === 'pattino') for (const l of solo === 'pattino' ? [1] : [-1, 1]) {
+    const X = l * 0.52, punta = (v) => Math.max(0, v - 0.66) / 0.34; if (solo !== 'corpo') { B.con('#23262a', 'pvc', 0.2); for (const f of [0, 1]) B.griglia(G2 ? 10 : 4, G2 ? 26 : 10, (u, v) => { const q = (u - 0.5) * 2, s = punta(v), w = 0.085 * (1 - 0.45 * s ** 2) * (v < 0.05 ? 0.75 + 5 * v : 1); return [X + q * w, 0.028 + 0.22 * s ** 1.9 + (f ? 0.010 + 0.022 * (1 - q * q) + 0.012 * Math.exp(-((Math.abs(q) - 0.8) ** 2) * 60) : -0.004 * (1 - q * q)), 0.30 + v * 1.16] }, { metri: [0.17, 1.1], rovescia: !!f })
     B.con('#8b9297', 'alluminio').tubo([[X, 0.018, 0.55], [X, 0.018, 1.0]], 0.008, 6); B.con(tinta, 'gomma').curvo([[X, 0.055, 1.02], [X, 0.17, 1.16], [X, 0.255, 1.32], [X, 0.262, 1.43]], 0.0125, 8, 4)
-    B.con('#2a2d30', 'vernice', 0.1).scatola([0.055, 0.075, 0.18], [X, 0.075, 0.80], null, 0.018); B.con('#a9b0b5', 'alluminio').tubo([[X, 0.07, 0.81], [l * 0.485, 0.40, 0.73]], 0.021, 10); if (G2) B.bullone(X + l * 0.03, 0.078, 0.81, 0.014, [0, l * PI / 2, 0])
+    B.con('#2a2d30', 'vernice', 0.1).scatola([0.055, 0.075, 0.18], [X, 0.075, 0.80], null, 0.018); if (G2) B.bullone(X + l * 0.03, 0.078, 0.81, 0.014, [0, l * PI / 2, 0]) } if (solo === 'pattino') return
+    B.con('#a9b0b5', 'alluminio').tubo([[X, 0.07, 0.81], [l * 0.485, 0.40, 0.73]], 0.021, 10)
     B.con('#2a2d30', 'vernice', 0.15); for (const [y, z, h] of [[0.20, 0.90, 0.28], [0.20, 0.58, 0.28], [0.365, 0.86, 0.42], [0.365, 0.62, 0.42]]) B.tubo([[l * 0.49, y, 0.755], [l * 0.24, h, z]], 0.0125, 7); B.con('#8b9297', 'alluminio').tubo([[l * 0.48, 0.29, 0.79], [l * 0.2, 0.36, 0.72]], 0.009, 6)
     const a = [l * 0.455, 0.235, 0.755], b = [l * 0.295, 0.60, 0.70], q = (t) => a.map((k, i) => k + (b[i] - k) * t); B.con('#a9b0b5', 'alluminio').tubo([q(0), q(0.55)], 0.013, 8); B.con('#c9a21e', 'vernice').tubo([q(0.5), q(1)], 0.022, 10); if (G) { const N = G2 ? 90 : 30, dx = [Math.cos(0.41) * l, 0.0, 0]; B.con(tinta, 'vernice', 0.1).tubo(Array.from({ length: N }, (_, i) => { const t = i / (N - 1), g = t * 2 * PI * 7, p = q(0.12 + 0.70 * t); return [p[0] + Math.cos(g) * 0.033 * Math.abs(dx[0]), p[1] + Math.cos(g) * 0.033 * 0.40 * l, p[2] + Math.sin(g) * 0.033] }), 0.0055, 5) }
   } yield
+  if (solo && solo !== 'corpo') return
   // dietro: maniglione, fanale, cassetta del pronto soccorso legata con le cinghie, targhe
   B.con('#23262a', 'vernice', 0.5).curvo([[-0.24, 0.50, -1.32], [-0.25, 0.60, -1.52], [-0.12, 0.64, -1.58], [0.12, 0.64, -1.58], [0.25, 0.60, -1.52], [0.24, 0.50, -1.32]], 0.0145, 8); B.con('#8a1410', 'rifrangente').scatola([0.26, 0.035, 0.02], [0, 0.535, -1.455], null, 0.008)
   B.con('#d8d4c4', 'pvc', 0.55).scatola([0.40, 0.20, 0.27], [0, 0.665, -1.31], null, 0.035); B.con('#c9c4b2', 'pvc', 0.3).scatola([0.412, 0.02, 0.282], [0, 0.715, -1.31], null, 0.008); B.con('#ffffff', 'pvc').scatola([0.13, 0.13, 0.003], [0, 0.65, -1.446], [0, PI, 0], 0.001, { davanti: croce() }); if (G) for (const x of [-0.12, 0.12]) { B.con('#17191b', 'tessuto').scatola([0.028, 0.208, 0.280], [x, 0.666, -1.31], null, 0.004); B.con('#8b9297', 'zinco').scatola([0.036, 0.03, 0.008], [x, 0.70, -1.452], null, 0.003) }
   const tar = scritta('SOCCORSO PISTE', 300, 46, '#e9e6dc', '#8e1f1b'); for (const l of [-1, 1]) B.con('#ffffff', 'rifrangente', 0.1).qui([l * 0.268, 0.488, -0.62], [0, l * PI / 2, 0], () => B.qui([0, 0, 0], [0.176, 0, 0].map((v) => -v), () => B.scatola([0.56, 0.086, 0.003], [0, 0, 0.006], null, 0.001, { davanti: tar })))
-  B.cappello([0.37, 0.25], [0, 0.762, -1.31], null, 0.05, 3); B.cumulo(0, -0.5, 0.75, 0.05, 0.12, 4)
+  B.cappello([0.37, 0.25], [0, 0.762, -1.31], null, 0.05, 3); if (!solo) B.cumulo(0, -0.5, 0.75, 0.05, 0.12, 4)
 }
 const croce = () => T('croce', 64, 64, (x) => { x.fillStyle = '#1c7a46'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#f5f5f0'; x.fillRect(25, 10, 14, 44); x.fillRect(10, 25, 44, 14) }) // bianca su verde: pronto soccorso
 
