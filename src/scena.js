@@ -333,7 +333,7 @@ export class Scena {
     const libero = this.modo === 'libero', r = this.r, ora = performance.now()
     const ms = ora - (this.oraPrima ?? ora - 16); this.oraPrima = ora; if (ms < 400) this.media = this.media * 0.96 + ms * 0.04
     // La fluidità viene prima, e prima ancora il corpo, che deve comandare senza ritardo: qui si decide se scendere o salire. Si fa prima di disegnare, perché cambiando misura il quadro si svuota.
-    const calmo = this.guardia.libera && !document.body.classList.contains('sipario') // mentre si preparano pezzi nuovi i tempi non fanno testo: prima si scendeva di qualità per niente
+    const calmo = this.modo !== 'casa' && this.guardia.libera && !document.body.classList.contains('sipario') // mentre si preparano pezzi nuovi i tempi non fanno testo: prima si scendeva di qualità per niente
     if (!this.bloccaQualita && calmo) {
       const R = this.regola, prima = R.tacca
       if (R.passo(ms, { gpu: this.crono.leggi(), corpo: this.corpoMs ?? 0, sali: libero || this.modo === 'sci' }) !== prima) this.applica(false)

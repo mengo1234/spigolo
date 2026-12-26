@@ -15,9 +15,9 @@
 }
 
 /* ───── I blocchi ───── */
-:where(.grande, .tasti button, .lez, .fila button, .coppia button:not(.grande), .sotto button, .pezzo, .piede, .scelta [aria-checked=true], #ricomincia, #pausaScelta, .seggiovia #salta, details > summary, .traguardi li, .tessere div, .primo, #pezzo button, .scheda, #intoppo .foglio, .tondo, .chiudi, .libero #menu, .tasto, #compito.su, #trickCarta, #garaBox.su, #controlli li) { --s: 18px; --b: var(--b-neve) } /* senza peso: ognuno poi sceglie il suo colore e la misura dei tagli */
+:where(.grande, .tasti button, .lez, .fila button, .coppia button:not(.grande), .sotto button, .pezzo, .piede, .scelta [aria-checked=true], #ricomincia, #pausaScelta, .seggiovia #salta, details > summary, .traguardi li, .tessere div, .primo, #pezzo button, .scheda, #intoppo .foglio, .tondo, .chiudi, .libero #menu, .tasto, #compito.su, #trickCarta, #garaBox.su, #controlli li) { --s: 18px; --blocco: var(--b-neve) } /* senza peso: ognuno poi sceglie il suo colore e la misura dei tagli */
 :is(.grande, .tasti button, .lez, .fila button, .coppia button:not(.grande), .sotto button, .pezzo, .piede, .scelta [aria-checked=true], #ricomincia, #pausaScelta, .seggiovia #salta, details > summary, .traguardi li, .tessere div, .primo, #pezzo button, .scheda, #intoppo .foglio, .tondo, .chiudi, .libero #menu, .tasto, #compito.su, #trickCarta, #garaBox.su, #controlli li) {
-  position: relative; isolation: isolate; border-radius: 0; background: none; box-shadow: none; outline-offset: 4px; border: solid transparent; border-width: var(--s) var(--s) calc(var(--s) * 1.12); border-image: var(--b) 40 40 45 40 fill / 1 / 0 stretch }
+  position: relative; isolation: isolate; border-radius: 0; background: none; box-shadow: none; outline-offset: 4px; border: solid transparent; border-width: var(--s) var(--s) calc(var(--s) * 1.12); border-image: var(--blocco) 40 40 45 40 fill / 1 / 0 stretch }
 body :is(.chiudi, #menu, .tasto, #compito.su, #trickCarta, #garaBox.su, .seggiovia #salta, #pezzo button, .indietro-s) { position: absolute }
 :is(.grande, .tasti button, .lez, .fila button, .coppia button:not(.grande), .sotto button, .pezzo, .piede, #ricomincia, #pausaScelta, .seggiovia #salta, .scheda, .tondo, .tasto, #compito.su, #trickCarta, #garaBox.su)::after {
   content: ""; position: absolute; z-index: -1; pointer-events: none; width: auto; height: auto; inset: calc(var(--s) * -.72) calc(var(--s) * -.72) calc(var(--s) * -.46); border: 0; box-shadow: none; opacity: 1; scale: none; translate: none;
@@ -34,7 +34,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--oro) }
 /* ───── Le scritte ───── */
 :is(.logo h1, #attesa b, .entra b, .testa h2, .guida h2, #pausa h2, .grado h2, #intoppo h2, .voto1 h2, .voto1 .punti, .tachimetro b, #avviso, .anello b, .piega b, .spigolo b, .punteggio b, .punteggio span, #combo, .via-s, #riprendi, .cartello, #trickCarta b, #trickOra, #piegaOra, #compito b, #garaBox .crono, .disco, #controlli b, .pezzo b) { font-family: var(--st); font-weight: 400; -webkit-text-stroke: 0; paint-order: normal; text-shadow: none }
 :is(.testa h2, #pausa h2, .grado h2, #intoppo h2, .voto1 h2) { font-palette: --f-notte; color: var(--notte) }
-.grande { color: #fff; font-size: 30px; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); --s: 22px; --b: var(--b-ghiaccio); padding: 0 8px; min-height: 74px }
+.grande { color: #fff; font-size: 30px; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); --s: 22px; --blocco: var(--b-ghiaccio); padding: 0 8px; min-height: 74px }
 .tondo { --s: 20px; font-size: 24px; padding: 0 0 2px }
 
 /* ───── Caricamento ───── */
@@ -48,28 +48,28 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--oro) }
 .logo { top: calc(var(--su) + 5vh) } .stemma { margin-bottom: -1.2vmin; width: clamp(150px, 40vmin, 330px); filter: drop-shadow(0 6px 0 #0b1f2c) }
 .logo h1 { font-size: clamp(92px, 28vmin, 250px); line-height: .84; letter-spacing: 0; filter: drop-shadow(0 .035em 0 #0b1f2c) drop-shadow(0 .035em 0 #0b1f2c) drop-shadow(0 .05em .09em rgba(6, 21, 30, .4)) }
 .nastro { border: 0; border-radius: 0; rotate: none; box-shadow: none; background: none; padding: 0; margin-top: 2.6vmin; font-size: clamp(17px, 4.4vmin, 34px); letter-spacing: .34em; text-indent: .34em; text-shadow: 0 2px 0 #0b1f2c, 0 0 14px rgba(6, 21, 30, .55) }
-.grande.entra { --s: 40px; --b: var(--b-brace); border: solid transparent; border-width: var(--s) var(--s) calc(var(--s) * 1.12); border-radius: 0; font-size: clamp(76px, 23vmin, 140px); padding: 0; min-height: clamp(112px, 29vmin, 176px); max-width: 500px; margin-bottom: 26px; animation: none } .entra::after { --l: .2 }
+.grande.entra { --s: 40px; --blocco: var(--b-brace); border: solid transparent; border-width: var(--s) var(--s) calc(var(--s) * 1.12); border-radius: 0; font-size: clamp(76px, 23vmin, 140px); padding: 0; min-height: clamp(112px, 29vmin, 176px); max-width: 500px; margin-bottom: 26px; animation: none } .entra::after { --l: .2 }
 .entra b { line-height: 1; translate: 0 .02em; filter: drop-shadow(0 .04em 0 #7a1c03) } .entra .ico { display: none }
-.sotto button { --s: 17px; --b: var(--b-notte); padding: 0 2px } #sfidaCasa.fatta { --b: var(--b-bosco); background: none }
+.sotto button { --s: 17px; --blocco: var(--b-notte); padding: 0 2px } #sfidaCasa.fatta { --blocco: var(--b-bosco); background: none }
 
 /* ───── Fogli: la cima di ogni foglio è una cresta ───── */
 .aScuola #casa .foglio, #fine .foglio, #mio .foglio { border-radius: 0; box-shadow: none; -webkit-mask: var(--colle); mask: var(--colle); padding-top: 42px; background: linear-gradient(118deg, #fff 0 34%, transparent 34.1%), linear-gradient(64deg, #dfe9ef 0 26%, transparent 26.1%), var(--neve) }
-.testa h2 { font-size: 46px } .prossima { --b: var(--b-bosco); --s: 28px; padding: 0 4px } .prossima b { font-size: 31px } .prossima > .ico.via { width: 26px }
-.scelta {  border-radius: var(--tondo); background: #d3e0e8; box-shadow: none; padding: 5px } .scelta button { min-height: 50px } .scelta [aria-checked=true] { --s: 12px; padding-block: 0; --b: var(--b-notte); color: #fff }
+.testa h2 { font-size: 46px } .prossima { --blocco: var(--b-bosco); --s: 28px; padding: 0 4px } .prossima b { font-size: 31px } .prossima > .ico.via { width: 26px }
+.scelta {  border-radius: var(--tondo); background: #d3e0e8; box-shadow: none; padding: 5px } .scelta button { min-height: 50px } .scelta [aria-checked=true] { --s: 12px; padding-block: 0; --blocco: var(--b-notte); color: #fff }
 #elenco h3, #mio h3.t, #esito h3.t { background: none; color: var(--testo); border-radius: 0; padding: 0; font-size: 22px; letter-spacing: .04em; display: flex; align-items: center; gap: 10px } #elenco h3::before, #mio h3.t::before { content: ""; width: 15px; height: 15px; background: var(--brace); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%) }
 .lez { padding: 2px 0 0; --s: 17px } .disco { border: 0;  box-shadow: none; border-radius: 50%; font-size: 40px; padding-bottom: 2px }
 .stelline { color: #c4d3dc } .stelline .ico.su { filter: none }
-.tasti button { --s: 17px; padding: 2px 0 0; color: var(--testo) } .coppia button:not(.grande) { --s: 15px; color: var(--testo) } #avanti { --b: var(--b-brace) }
-.primo { --b: var(--b-oro); --s: 18px; padding: 0 2px } .primo.ok { --b: var(--b-neve) } .primo::after { content: none } .primo h3, .primo > small, .primo p, .primo .voce { color: var(--testo) }
-.tessere div { --s: 13px; padding: 0 } .traguardi li { --s: 14px; padding: 0 2px } .traguardi .fatto { --b: var(--b-bosco); color: #fff } .traguardi .fatto :is(b, .ico, small) { color: #fff } .traguardi.oro li:not(.fatto) { --b: var(--b-oro) } details > summary { --s: 13px; color: var(--testo) }
-.capo.addosso { outline: 0; --b: var(--b-bosco) } .capo.addosso :is(span, small, small .ico) { color: #fff !important } .capo.guardato { outline: 0; --b: var(--b-ghiaccio) } .tinta {  box-shadow: none; border: 0; border-radius: var(--tondo) }
-#pezzo ul {  border-radius: var(--tondo); background: rgba(8, 26, 38, .72) } #pezzo :is(i, u) { border-radius: 0; transform: skewX(-14deg) } #pezzo button { --b: var(--b-brace); --s: 18px; padding: 0 8px; color: #fff } #pezzo button.chiuso { --b: var(--b-notte); background: none }
+.tasti button { --s: 17px; padding: 2px 0 0; color: var(--testo) } .coppia button:not(.grande) { --s: 15px; color: var(--testo) } #avanti { --blocco: var(--b-brace) }
+.primo { --blocco: var(--b-oro); --s: 18px; padding: 0 2px } .primo.ok { --blocco: var(--b-neve) } .primo::after { content: none } .primo h3, .primo > small, .primo p, .primo .voce { color: var(--testo) }
+.tessere div { --s: 13px; padding: 0 } .traguardi li { --s: 14px; padding: 0 2px } .traguardi .fatto { --blocco: var(--b-bosco); color: #fff } .traguardi .fatto :is(b, .ico, small) { color: #fff } .traguardi.oro li:not(.fatto) { --blocco: var(--b-oro) } details > summary { --s: 13px; color: var(--testo) }
+.capo.addosso { outline: 0; --blocco: var(--b-bosco) } .capo.addosso :is(span, small, small .ico) { color: #fff !important } .capo.guardato { outline: 0; --blocco: var(--b-ghiaccio) } .tinta {  box-shadow: none; border: 0; border-radius: var(--tondo) }
+#pezzo ul {  border-radius: var(--tondo); background: rgba(8, 26, 38, .72) } #pezzo :is(i, u) { border-radius: 0; transform: skewX(-14deg) } #pezzo button { --blocco: var(--b-brace); --s: 18px; padding: 0 8px; color: #fff } #pezzo button.chiuso { --blocco: var(--b-notte); background: none }
 #fine .etichette span { border: 0;  border-radius: var(--tondo); box-shadow: none; padding: 6px 24px 8px } #fine .coppia { border-top: 0 } .barra div, .barra i { border-radius: 0 }
 
 /* ───── Preparazione ───── */
 .guida { border: 0; border-radius: 0; box-shadow: none; -webkit-mask: var(--colle); mask: var(--colle); padding-top: 44px; background: linear-gradient(118deg, #2b5668 0 34%, transparent 34.1%), linear-gradient(64deg, #0f2c3b 0 30%, transparent 30.1%), #16384b }
 .anello b:not(:empty) { border: 0; border-radius: 0; box-shadow: none; background: none; font-size: 66vmin; font-palette: --f-oro; filter: drop-shadow(0 1.6vmin 0 #06151e) }
-.chiudi, .libero #menu { --b: var(--b-notte); --s: 23px; width: 60px; height: 60px } .chiudi::before, .chiudi::after { left: 0; right: 0; height: 5px; border-radius: 0; inset-block: auto; top: calc(50% - 4px) } #menu i, #menu i::before, #menu i::after { border-radius: 0; transform: skewX(-24deg) } #menu i::before, #menu i::after { transform: none } #menu i { translate: 0 -1px }
+.chiudi, .libero #menu { --blocco: var(--b-notte); --s: 23px; width: 60px; height: 60px } .chiudi::before, .chiudi::after { left: 0; right: 0; height: 5px; border-radius: 0; inset-block: auto; top: calc(50% - 4px) } #menu i, #menu i::before, #menu i::after { border-radius: 0; transform: skewX(-24deg) } #menu i::before, #menu i::after { transform: none } #menu i { translate: 0 -1px }
 
 /* ───── In discesa: niente riquadri, i numeri sono scolpiti e stanno da soli ───── */
 #specchio { border: 0;  box-shadow: none; border-radius: var(--tondo) }
@@ -88,11 +88,11 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--oro) }
 .binario { height: clamp(24px, 5.8vmin, 36px); margin: 4px 0 0; border-radius: 0; box-shadow: none; background: linear-gradient(180deg, #3c6a80 0 46%, #16384b 46% 78%, #06151e 78%); clip-path: polygon(0 42%, 2.5% 16%, 8% 0, 30% 12%, 50% 17%, 70% 12%, 92% 0, 97.5% 16%, 100% 42%, 100% 58%, 97.5% 84%, 92% 100%, 70% 88%, 50% 83%, 30% 88%, 8% 100%, 2.5% 84%, 0 58%) }
 .binario::before { width: 4px; margin-left: -2px; top: 0; bottom: 0; background: #fff; opacity: .55; transform: skewX(-12deg) } #pesoE { border-radius: 0; background: linear-gradient(180deg, #a9f5c3 0 46%, #2fbf6c 46%) }
 #pesoI::after { border-radius: 0; box-shadow: none; width: clamp(34px, 8vmin, 50px); aspect-ratio: 1.5; background: conic-gradient(from 0deg, #cf3a10 0 25%, #8a2004 0 50%, #f4501f 0 75%, #ffb27d 0); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%) }
-#controlli li { --b: var(--b-brace); --s: 15px; padding: 0 2px } #controlli li.ok { --b: var(--b-bosco); background: none }
+#controlli li { --blocco: var(--b-brace); --s: 15px; padding: 0 2px } #controlli li.ok { --blocco: var(--b-bosco); background: none }
 
 .libero #minimappa { border: 6px solid #f3f7f9; border-color: #fff #c9d8e1 #a9bfcb #f3f7f9; border-radius: 50%; box-shadow: 0 0 0 2px #0d2433, 0 6px 0 1px #06151e, inset 0 3px 6px rgba(6, 21, 30, .45) }
 .libero #nomePista { border: 0;  background: rgba(8, 26, 38, .74); box-shadow: none; border-radius: 13px; padding: 8px 26px 10px } #nomePista.meta-su { padding: 7px 28px 9px 22px } #nomePista small i { border: 0; border-radius: 50%; width: 1em; height: 1em; outline: 0 }
-.seggiovia #salta { --b: var(--b-brace); --s: 20px; padding: 0 12px 2px } #garaBox.su { --b: var(--b-rosso); --s: 16px; padding: 0 6px } #garaBox .dato { border-radius: 0; transform: skewX(-10deg) }
+.seggiovia #salta { --blocco: var(--b-brace); --s: 20px; padding: 0 12px 2px } #garaBox.su { --blocco: var(--b-rosso); --s: 16px; padding: 0 6px } #garaBox .dato { border-radius: 0; transform: skewX(-10deg) }
 
 /* ───── Messaggi grandi: parole scolpite sulla pista, senza cartelli ───── */
 #avviso, #avviso.lieve { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0 .12em; line-height: .9; font-size: clamp(50px, 14vmin, 132px); font-palette: --f-brace; filter: drop-shadow(0 0 1.5px #0b1f2c) drop-shadow(0 0 1px #0b1f2c) drop-shadow(0 .05em 0 #0b1f2c) } body #avviso::before { content: none !important }
@@ -102,30 +102,30 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--oro) }
 @media (orientation: landscape) { #avviso { font-size: clamp(38px, 11.5vmin, 110px) } #avviso.lieve { font-size: clamp(27px, 7.6vmin, 64px) } #avviso.caduta { font-size: clamp(44px, 14vmin, 130px) } #avviso.conta { font-size: clamp(120px, 48vmin, 400px) } }
 .coriandoli i { border-radius: 0; clip-path: polygon(0 0, 100% 22%, 76% 100%) }
 
-#compito.su { --s: 24px; --b: var(--b-notte); padding: 0 0 2px } #compito.su.ok { --b: var(--b-bosco); background: none } #compito .punti i { border-radius: 0; border: 0; background: rgba(255, 255, 255, .3); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%) }
-#trickCarta { --s: 24px; --b: var(--b-ghiaccio); padding: 0 } #trickCarta b { font-palette: --f-notte; text-shadow: none } #trickCarta small { color: var(--testo) } #trickCarta svg { stroke: var(--notte) } #trickCarta circle { fill: var(--notte) } #trickCarta .sci { stroke: var(--brace) }
+#compito.su { --s: 24px; --blocco: var(--b-notte); padding: 0 0 2px } #compito.su.ok { --blocco: var(--b-bosco); background: none } #compito .punti i { border-radius: 0; border: 0; background: rgba(255, 255, 255, .3); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%) }
+#trickCarta { --s: 24px; --blocco: var(--b-ghiaccio); padding: 0 } #trickCarta b { font-palette: --f-notte; text-shadow: none } #trickCarta small { color: var(--testo) } #trickCarta svg { stroke: var(--notte) } #trickCarta circle { fill: var(--notte) } #trickCarta .sci { stroke: var(--brace) }
 #trickOra.su, #trickOra.ok, #piegaOra.su { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; filter: drop-shadow(0 .06em 0 #0b1f2c); font-size: clamp(40px, 11vmin, 84px) } #trickOra.ok { font-palette: --f-bosco } #piegaOra.su { font-palette: --f-oro; font-size: clamp(84px, 24vmin, 180px) }
 
 /* ───── Cartina, pausa, intoppo ───── */
 .cartina #cartina { background: linear-gradient(158deg, #29566c 0 24%, transparent 24.1%), linear-gradient(200deg, #1b465c 0 33%, transparent 33.1%), linear-gradient(180deg, #14364a, #081a26) }
 .mappa { border: 0;  box-shadow: none; border-radius: 26px } #striscia { border: 0;  box-shadow: none; background: var(--brace); border-radius: 12px; padding: 6px 24px 8px }
-.fila button { --s: 16px; padding: 0 0 5px; color: var(--testo) } .fila button.gara, .fila button.parco { background: none } .fila button.parco { --b: var(--b-ghiaccio); color: var(--testo) } .fila button.parco small { color: var(--testo) } .fila button.parco .ico { color: var(--brace) } #partenze :is(.storia, .lavoro, .lascia) svg {  border-radius: 50% }
-#chiudiCartina { --b: var(--b-brace) }
-#pausa { background: rgba(6, 21, 30, .74) } .scheda { --s: 40px; padding: 0; background: none; border-radius: 0; box-shadow: none } #intoppo .foglio { --s: 40px; padding: 0 } #pausa .grande { --b: var(--b-brace); --s: 26px; background: none; box-shadow: none; font-size: 48px }
+.fila button { --s: 16px; padding: 0 0 5px; color: var(--testo) } .fila button.gara, .fila button.parco { background: none } .fila button.parco { --blocco: var(--b-ghiaccio); color: var(--testo) } .fila button.parco small { color: var(--testo) } .fila button.parco .ico { color: var(--brace) } #partenze :is(.storia, .lavoro, .lascia) svg {  border-radius: 50% }
+#chiudiCartina { --blocco: var(--b-brace) }
+#pausa { background: rgba(6, 21, 30, .74) } .scheda { --s: 40px; padding: 0; background: none; border-radius: 0; box-shadow: none } #intoppo .foglio { --s: 40px; padding: 0 } #pausa .grande { --blocco: var(--b-brace); --s: 26px; background: none; box-shadow: none; font-size: 48px }
 .gesto, .faccia {  box-shadow: none; background: linear-gradient(112deg, #2c6078 0 46%, #16384b 46.2%); border-radius: 50% }
 #ricomincia, #pausaScelta { --s: 14px; background: none; box-shadow: none; padding: 0 } #intoppo { background: rgba(6, 21, 30, .8) }
 
 /* ───── La scelta e le levette ───── */
 #scelta::before { background: linear-gradient(180deg, rgba(8, 34, 50, .35), transparent 26%, rgba(6, 21, 30, .12) 40%, rgba(6, 21, 30, .85)) }
-.pezzo { --b: var(--b-notte); --s: 26px; padding: 0; opacity: .86 } .pezzo[aria-checked=true] { --b: var(--b-brace); background: none; box-shadow: none; opacity: 1 } .pezzo b { filter: drop-shadow(0 3px 0 rgba(6, 21, 30, .6)); font-size: clamp(30px, 4vh, 46px) } .pezzo[aria-checked=true]::after { content: "" }
-.via-s { --b: var(--b-bosco); --s: 28px; border: solid transparent; border-width: var(--s) var(--s) calc(var(--s) * 1.12); border-radius: 0; background: none; box-shadow: none; font-size: clamp(46px, 7vh, 74px) } .piede { --s: 20px; --b: var(--b-notte); padding: 0; background: none; box-shadow: none }
-.tasto { --s: calc(var(--b1, 66px) * .3); --b: var(--b-vetro); background: none; --l: .1 } .tasto { --s: 20px } .t-salto { --b: var(--b-brace) } .t-spara { --b: var(--b-rosso) } .tasto.giu { --b: var(--b-oro); background: none; scale: .95 } .bottoni { --lato: clamp(62px, 17vmin, 96px) } .tasto { width: var(--lato); height: var(--lato) } .t-salto { width: calc(var(--lato) * 1.34); height: calc(var(--lato) * 1.34) }
+.pezzo { --blocco: var(--b-notte); --s: 26px; padding: 0; opacity: .86 } .pezzo[aria-checked=true] { --blocco: var(--b-brace); background: none; box-shadow: none; opacity: 1 } .pezzo b { filter: drop-shadow(0 3px 0 rgba(6, 21, 30, .6)); font-size: clamp(30px, 4vh, 46px) } .pezzo[aria-checked=true]::after { content: "" }
+.via-s { --blocco: var(--b-bosco); --s: 28px; border: solid transparent; border-width: var(--s) var(--s) calc(var(--s) * 1.12); border-radius: 0; background: none; box-shadow: none; font-size: clamp(46px, 7vh, 74px) } .piede { --s: 20px; --blocco: var(--b-notte); padding: 0; background: none; box-shadow: none }
+.tasto { --s: calc(var(--b1, 66px) * .3); --blocco: var(--b-vetro); background: none; --l: .1 } .tasto { --s: 20px } .t-salto { --blocco: var(--b-brace) } .t-spara { --blocco: var(--b-rosso) } .tasto.giu { --blocco: var(--b-oro); background: none; scale: .95 } .bottoni { --lato: clamp(62px, 17vmin, 96px) } .tasto { width: var(--lato); height: var(--lato) } .t-salto { width: calc(var(--lato) * 1.34); height: calc(var(--lato) * 1.34) }
 .leva #leve .leva {  border-radius: 50%; border: 0; background: rgba(8, 26, 38, .5) } #leve .leva i {  box-shadow: none; background: conic-gradient(from 45deg, #b3c7d3 0 25%, #8ba6b6 0 50%, #f3f7f9 0 75%, #fff 0); border-radius: 50% }
 
 /* ───── Dialoghi, missioni, bar, zaino, armi ───── */
 #dialogo .scelte i, #dialogo .scelte i::before {  border-radius: 50% } #dialogo .scelte .no { --c: linear-gradient(112deg, #f0564b 0 46%, #c32520 46.2%) } #dialogo .scelte .parla { --c: linear-gradient(112deg, #2c6078 0 46%, #16384b 46.2%) } #dialogo .scelte .si { --c: linear-gradient(112deg, #40c07b 0 46%, #1a8a4e 46.2%) } #dialogo.radio .riga span { border-radius: 0 }
 #impresa {  border-radius: 13px; padding-inline: 1em; background: rgba(8, 26, 38, .78) } #impresa :is(svg, button, .quanto) { border-radius: 0 } #impresa .quanto { transform: skewX(-18deg) } .cartello { border: 0;  box-shadow: none; background: rgba(8, 26, 38, .82); border-radius: 30px; padding-inline: 1.6em; font-palette: --f-oro } .cartello :is(small, .mo, em) { font-family: var(--t); font-weight: 700 }
-body :is(#locanda, #sacca3) .fai button, body :is(#locanda, #sacca3) .via { border-radius: 0; border: solid transparent; border-width: 18px 18px 20px; border-image: var(--b, var(--b-notte)) 40 40 45 40 fill; background: none; box-shadow: none; padding: 0 } body :is(#locanda, #sacca3) .fai button.si { --b: var(--b-bosco); background: none } body :is(#locanda, #sacca3) .r > span {  border-radius: 12px; padding-inline: 14px }
+body :is(#locanda, #sacca3) .fai button, body :is(#locanda, #sacca3) .via { border-radius: 0; border: solid transparent; border-width: 18px 18px 20px; border-image: var(--blocco, var(--b-notte)) 40 40 45 40 fill; background: none; box-shadow: none; padding: 0 } body :is(#locanda, #sacca3) .fai button.si { --blocco: var(--b-bosco); background: none } body :is(#locanda, #sacca3) .r > span {  border-radius: 12px; padding-inline: 14px }
 body #armaBox { border-radius: 0; box-shadow: none; border: solid transparent; border-width: 20px 20px 23px; border-image: var(--b-notte) 40 40 45 40 fill; background: none; padding: 0 } body #armaBox .n {  border-radius: 12px; padding: 0 .4em } body #armaBox .altra {  border: 0; border-radius: var(--tondo) } body #ricercato i { border: 0; border-radius: 0; box-shadow: none; clip-path: polygon(22% 0, 78% 0, 100% 26%, 100% 100%, 0 100%, 0 26%) }
 #fps {  box-shadow: none; background: rgba(8, 26, 38, .62); border-radius: 12px; padding-inline: 12px }
 @media (max-width: 599px) and (orientation: portrait) { #fps { left: calc(50% - 5px); padding-inline: 8px } #fps .riga { max-width: 116px } #fps canvas { width: 44px } .alto { --g: 106px } .tachimetro { column-gap: 4px } }
@@ -139,8 +139,10 @@ body #armaBox { border-radius: 0; box-shadow: none; border: solid transparent; b
 #partenze .fila { flex-shrink: 0 } #partenze .fila button { padding: 0 2px 7px; min-height: 0 } #partenze .fila button span { min-height: 1.9em } #partenze { overflow-y: auto; scrollbar-width: none }
 .chiudi::before, .chiudi::after { left: -7px; right: -7px; height: 6px }
 .tondo > .ico { position: absolute; inset: -12px; width: 26px; height: 26px; margin: auto }
-/* telefono di traverso: gli fps stanno sotto, al centro, così non coprono il compito */
-@media (orientation: landscape) and (max-height: 520px) { [data-schermo=sci] #fps { top: auto; bottom: calc(6px + var(--giu, 0px)) } #compito { left: calc(140px + var(--sx)) } }
+/* telefono di traverso: gli fps stanno fra il compito e il menu */
+@media (orientation: landscape) and (max-height: 520px) { [data-schermo=sci] #fps { left: 65.5% } #compito { left: calc(140px + var(--sx)) } }
 @media (orientation: landscape) and (max-height: 520px) { .t-zaino { right: calc(var(--b) * 2.9); bottom: calc(var(--b) * .16) } .t-mira { bottom: calc(var(--b) * 1.42); right: 0 } .t-usa { right: calc(var(--b) * 1.02) } .t-spara { right: calc(var(--b) * 2.9); bottom: calc(var(--b) * 1.2) } }
 .coppia-s { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
 @media (orientation: portrait) { .cartina #cartina { grid-template-rows: minmax(24vh, 1fr) auto auto auto } #partenze .fila { gap: 8px } #partenze .fila button { flex: 0 0 auto; min-width: 124px; height: 68px; padding: 0 0 4px; gap: 1px; justify-content: center } #partenze .fila button span { min-height: 0; line-height: 1.05; white-space: nowrap } #partenze { gap: 6px } .pezzo b { font-size: clamp(22px, 3vh, 34px) } }
+.sipario #fps { display: none }
+.tasto > .ico { position: absolute; inset: -20px; margin: auto; width: calc(var(--lato) * .5); height: calc(var(--lato) * .5) } .t-salto > .ico { width: calc(var(--lato) * .7); height: calc(var(--lato) * .7) }

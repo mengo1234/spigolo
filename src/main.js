@@ -307,7 +307,8 @@ async function partenza() {
     R.extra.gare.livello = io.livello; R.extra.guida.spento = S.demo; R.extra.guida.chiave = null; R.extra.guida.corsa = null; S.meta = 0; if (!S.demo && !io.pratico) S.passi = new PrimiPassi(S.leva ? passiLeva(io.attrezzo === 'tavola', (k) => comandi.segno(k)) : io.attrezzo === 'tavola' ? PASSI_TAVOLA : undefined)
     R.extra.gare.lascia(); R.extra.gare.tregua = S.passi ? 60 : 6; S.gente = R.extra.gente; S.d.cade = !S.demo; S.d.caduta = null
   } else if (L.tipo === 'gara') { const P = L.gara, pr = profilo(P.tratti); S.d = new Discesa({ pendenza: 13 }); S.d.profilo = pr; S.d.terreno = terreno; scena.gara(P, S.d, pr); S.gente = genteGara = genteInPista(scena, P.lunga); S.d.cade = !S.demo; S.punti = 0; S.combo = 1; S.io = 0; S.gettoni = 0; S.porte = 0; S.voli = 0 } else if (L.tipo === 'profilo') { S.maestro = new MaestroProfilo(comune); scena.vaiProfilo() } else { S.maestro = new Maestro({ ...comune, fuoco: S.demo ? null : L.fuoco }); S.d = new Discesa({ pendenza: L.pendenza, pista: L.pista }); S.d.terreno = terreno; scena.pista(L, S.d); S.ritmo = []; S.girate = 0; S.lato = 0; S.frena = { t: 4, giu: false, ok: 0, n: 0 } }
-  S.durata = L.tipo === 'libero' ? Infinity : L.tipo === 'gara' ? 600 : S.demo ? 62 : L.durata; S.ultimaPosa = performance.now(); S.fase = 'scia'
+  S.durata = L.tipo === 'libero' ? Infinity : L.tipo === 'gara' ? 600 : S.demo ? 62 : L.durata; if (R) { const mia = S; S.fase = 'carica'; await new Promise((si) => { apriSipario = si }); if (S !== mia) return }
+  S.ultimaPosa = performance.now(); S.fase = 'scia' // si parte solo quando si vede
   avviso(L.guarda[0], 'info', 3500)
 }
 
@@ -492,12 +493,15 @@ function scegliMeta() {
   if (corsa) { const [x, z] = corsa.punti.at(-1); G.cerca(`giu:${corsa.nome}`, [{ x, z, y: scena.ap.grezza(x, z), nome: corsa.nome.replace(/^Collegamento /, ''), figura: 'sci' }]); return }
   const p = pro.p; G.cerca(`${dove}:${Object.keys(p.piste).length}:${Object.values(p.gare).join('')}:${Object.keys(p.vie).length}:${io.stelle?.length ?? 0}`, mete(dove, { extra: S.R.extra, mondo: scena.ap, piste: G.piste, pro: p, stelle: io.stelle }))
 }
-let prima = 0, sipario = 0
+let prima = 0, sipario = 0, apriSipario = null
 function ciclo(t) {
   requestAnimationFrame(ciclo)
   // Sugli schermi a 120 Hz si disegna a 60: la scheda grafica resta libera per leggere il corpo.
   if (t - prima < 10) return
-  if (sipario && document.body.dataset.schermo === 'sci' && (!--sipario || (sipario < 236 && scena?.guardia.libera))) { sipario = 0; document.body.classList.remove('sipario') }
+  if (sipario) { // prima la scheda grafica si prepara a gioco fermo, poi il gioco parte e dopo qualche fotogramma si apre
+    const via = document.body.dataset.schermo !== 'sci', pronta = scena?.guardia.libera
+    if (apriSipario && (via || !--sipario || (sipario < 236 && pronta))) { apriSipario(); apriSipario = null; sipario = 90 } else if (!apriSipario && (via || !--sipario || (sipario < 84 && pronta))) { sipario = 0; document.body.classList.remove('sipario') }
+  }
   fps.passo(t)
   const dt = limita((t - prima) / 1000, 0.001, 0.1) * (S?.giro ? S.R.extra.azione.tempo : 1); prima = t // mirando il tempo va un po' più piano
   if (!scena) return
