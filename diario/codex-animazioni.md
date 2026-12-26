@@ -1,6 +1,6 @@
 # Spigolo · Animazioni
 
-12 valutazioni su 241 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
+12 valutazioni su 245 controlli, incluse pose di raccordo e varianti. Il trattino indica una verifica ancora da fare. Si valuta da 1 a 10 dopo avere rivisto la sequenza. Controllare appoggi, peso, sguardi, presa, contatto e passaggi fra gesti.
 
 Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine.mjs`. Rigenerare con `node strumenti/censimento-animazioni.mjs`.
 
@@ -277,6 +277,17 @@ Riprese dei personaggi con `prove/gesti-npc.mjs`, scene complete con `prove/cine
 | rinculo | — | — | Da riprendere |
 | cambio arma | — | — | Da riprendere |
 | uso del premio | — | — | Da riprendere |
+
+## Premi
+
+[monete.js](../src/monete.js) · [giochi.js](../src/giochi.js) · [baule.js](../src/baule.js)
+
+| Movimento o posa | Prima | Dopo | Verifica |
+|---|---:|---:|---|
+| rotazione del gettone | — | — | Da riprendere |
+| raccolta | — | — | Da riprendere |
+| scoppio del gettone | — | — | Da riprendere |
+| cascata dal baule | — | — | Da riprendere |
 
 ## Scene con camera
 

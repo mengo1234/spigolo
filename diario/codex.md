@@ -207,3 +207,11 @@ A oggetti: [protezioni della segnaletica](codex-segnaletica.md), [bastoncini](co
 A rifugi: [giacche e coperta](codex-tessili.md), [bicchieri e vassoio](codex-calici.md), [terracotta e brace](codex-braci.md), [copricapi](codex-feltro.md). Nel [confronto della coperta](../prove/fogli/codex-coperta.jpg) si vedono la presa dal gancio, le mani davanti al petto e l'appoggio sulla schiena. La verifica in movimento deve includere le frange dietro le braccia.
 
 La [ripresa dopo un errore di rete](codex-rete3d.md) riguarda anche i vestiti. Su Pixel verificare al primo ingresso e in modalità aereo il passaggio alla tuta vicina, il costo delle nuove file all'imbarco, i vetri sovrapposti, le ombre sul materiale di pista e il cambio di dettaglio durante il movimento. L'esecuzione con grafica software in Cloud misura gli esiti funzionali. I suoi tempi non stimano la fluidità del telefono.
+
+## Strada del passo, lago e percorsi segreti
+
+A oggetti: nel [guardrail](codex-guardrail.md) il profilo piegato arriva ai montanti. I distanziatori seguono le normali della strada. Restano le collisioni originali. Nel [recinto](codex-argine.md) i tre sostegni intermedi servono nei punti in cui la neve arrivava quasi al filo a valle. I passaggi restano liberi.
+
+A in-giro: le [casette nel bosco](codex-gnomi.md) conservano il tracciato e le lanterne già in gioco. Gli undici [bauli](codex-baule.md) riusano il conio di Racines anche quando le monete raggiungono il giocatore. Posizioni e premi invariati.
+
+Il primo collaudo degli esterni su `f126507` comprende la build e le prove baule, argine, guardrail, gnomi, qualita, protezioni-cartelli, urti e natura-3d. Controllare sul Pixel i dettagli di passaggio nelle curve del passo e il costo delle parti vicine quando compaiono le monete.
