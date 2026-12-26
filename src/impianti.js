@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { materiaGente } from './attrezzi-gente.js'
 import { folla, materialeGente } from './folla.js'
-import { seggiola, cabina, morsa, morsaFissa, targaCabina, genteSeduta, genteCabina, sciCabina, vetroCabina, materialiVeicoli, colorati, perGrandezza, sfoltisci, gomiti, asta, PERNO, ALZATA, antaAperta, barraMossa } from './veicoli.js'
+import { seggiola, cabina, morsa, morsaFissa, targaCabina, genteSeduta, genteCabina, sciCabina, vetroCabina, materialiVeicoli, colorati, perGrandezza, sfoltisci, gomiti, asta, griglia, smussata, tornito, PERNO, ALZATA, antaAperta, barraMossa } from './veicoli.js'
 import { Figuranti } from './figuranti.js'
 import { MISURE } from './misure.js'
 import { RF, MEZZA_TRECCIA, materialeFune, corde, cavoAlto, teso, Treccia } from './funi.js'
@@ -15,7 +15,7 @@ import { stazione, giroDi, neveSmossa } from './stazioni.js'
 export { stazione, annesso, ANNESSI } from './stazioni.js'
 
 const PI = Math.PI, std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, ...o })
-const scatola = (w, h, d) => new THREE.BoxGeometry(w, h, d), cil = (r1, r2, h, k = 10) => new THREE.CylinderGeometry(r1, r2, h, k)
+const scatola = smussata, cil = (r1, r2, h, k = 10) => tornito(r1, r2, h, k), cassa = (w, h, d) => new THREE.BoxGeometry(w, h, d), canna = (r1, r2, h, k) => new THREE.CylinderGeometry(r1, r2, h, k)
 const ALTO = 12.6, BASSO = 8.4, PASSO = 62, DIST = 2.5 // altezza della fune sui piloni e sul primo dopo la stazione, campata, semi-interasse
 /** Quanto sta alta la fune in stazione: la cabina sfiora il marciapiede, il sedile arriva alle ginocchia. */
 export const inStazione = (imp) => (imp.tipo === 'cabinovia' ? 3.85 : 3.62)
@@ -24,9 +24,9 @@ export const inStazione = (imp) => (imp.tipo === 'cabinovia' ? 3.85 : 3.62)
 const ZINCO = 0x98a2aa, CHIARO = 0xb9c1c8, NERO = 0x15181c, GRIGLIA = 0x6c747b, CALCE = 0x96958e, GIALLO = 0xc9a21a, R = 0.215, PASSO_RUOTE = 0.5, RUOTE = 8
 /** Una ruota della rulliera: due flange di lega, la fascia di gomma con la gola consumata dalla fune, il disco coi fori d'alleggerimento, mozzo e ingrassatore. */
 function ruota(x, y, z, fuori) {
-  const giro = (p) => new THREE.LatheGeometry(p.map(([a, b]) => new THREE.Vector2(a, b)), 18).rotateZ(PI / 2), D = [[0.05, 0.026], [R - 0.075, 0.02], [R - 0.055, 0.042], [R + 0.014, 0.05], [R + 0.014, 0.036], [R - 0.01, 0.034]], p = [[giro([[R + 0.004, -0.037], [R - 0.004, 0], [R + 0.004, 0.037]]), NERO, x, y, z]]
+  const giro = (p) => new THREE.LatheGeometry(p.map(([a, b]) => new THREE.Vector2(a, b)), 28).rotateZ(PI / 2), D = [[0.05, 0.026], [R - 0.075, 0.02], [R - 0.055, 0.042], [R + 0.014, 0.05], [R + 0.014, 0.036], [R - 0.01, 0.034]], p = [[giro([[R + 0.004, -0.037], [R - 0.004, 0], [R + 0.004, 0.037]]), NERO, x, y, z]]
   p.push([giro(D.map(([a, b]) => [a, -b])), 0x8a939b, x, y, z], [giro([...D].reverse()), 0x8a939b, x, y, z], [cil(0.05, 0.055, 0.085, 9), 0x5d666e, x, y, z, 0, 0, PI / 2], [cil(0.014, 0.014, 0.1, 5), GIALLO, x + fuori * 0.01, y, z, 0, 0, PI / 2])
-  for (let k = 0; k < 5; k++) { const a = k * PI * 0.4; p.push([new THREE.CircleGeometry(0.03, 7).rotateY(fuori * PI / 2), 0x1d2226, x + fuori * 0.0265, y + Math.cos(a) * 0.1, z + Math.sin(a) * 0.1]) }
+  for (let k = 0; k < 5; k++) { const a = k * PI * 0.4; p.push([new THREE.CircleGeometry(0.03, 14).rotateY(fuori * PI / 2), 0x1d2226, x + fuori * 0.0265, y + Math.cos(a) * 0.1, z + Math.sin(a) * 0.1]) }
   return colorati(p)
 }
 /** Dice a ogni vertice come si muove: ruota = [y del perno, z del perno, verso di giro], snodo = [centro della coppia, centro del quattro, lato, 1 coppia · 0,5 quattro · 0 fermo]. */
@@ -41,7 +41,7 @@ function testa(giu) {
   tr.computeVertexNormals(); p.push([tr, ZINCO, 0, -0.86]); for (const e of [-1, 1]) { p.push([scatola(0.72, 0.5, 0.05), ZINCO, 0, -0.88, e * 0.2]); for (const a of [-0.3, -0.1, 0.1, 0.3]) for (const b of [-0.18, 0.18]) p.push([cil(0.024, 0.024, 0.04, 6), 0x5d646b, a, -0.88 + b, e * 0.238, PI / 2]) }
   p.push([asta([-2.75, 1.62, 0], [2.75, 1.62, 0], 0.075, 8), CHIARO], [asta([-0.95, 1.2, 0], [0.95, 1.2, 0], 0.035, 6), CHIARO], [cil(0.012, 0.02, 0.7, 5), ZINCO, 0, 2.0])
   // la neve ferma sulla traversa e sul telaio, più alta in mezzo
-  for (const [y, z, l, a, b] of [[-0.62, 0, 1.3, 0.1, 0.17], [1.69, 0, 1.9, 0.05, 0.07]]) { const g = new THREE.SphereGeometry(1, 10, 6, 0, 2 * PI, 0, PI / 2); p.push([g.scale(l, a, b), NEVE, y > 0 ? 0.3 : 0.25, y, z]) }
+  for (const [y, z, l, a, b] of [[-0.62, 0, 1.3, 0.1, 0.17], [1.69, 0, 1.9, 0.05, 0.07]]) { const g = new THREE.SphereGeometry(1, 20, 8, 0, 2 * PI, 0, PI / 2); p.push([g.scale(l, a, b), NEVE, y > 0 ? 0.3 : 0.25, y, z]) }
   p.push([scatola(0.3, 0.42, 0.18), CHIARO, 0.62, -0.34, 0.24], [gomiti([[0.62, -0.55, 0.24], [0.62, -0.66, 0.24], [0.2, -0.7, 0.24], [0.1, -1.05, 0.24]], 0.016, 0.08, 5), 0x23282e]) // la cassetta dei sensori e il suo cavo
   for (const s of [-1, 1]) {
     p.push([asta([s * 0.38, -0.7, 0], [s * 1.5, 1.62, 0], 0.06, 8), CHIARO], [new THREE.TorusGeometry(0.08, 0.018, 5, 10), ZINCO, s * DIST, 1.47])
@@ -49,7 +49,7 @@ function testa(giu) {
     // bilancieri: ogni ruota sta in coppia, le coppie a quattro, e il principale oscilla sul perno della traversa
     for (let i = 0; i < RUOTE; i++) { const cP = z(i - i % 2) + PASSO_RUOTE / 2, cQ = i < 4 ? -2 * PASSO_RUOTE : 2 * PASSO_RUOTE; muove(ruota(x, yR, z(i), s), cP, cQ, 1, z(i)) }
     for (let i = 0; i < RUOTE; i += 2) { const c = z(i) + PASSO_RUOTE / 2, cQ = i < 4 ? -2 * PASSO_RUOTE : 2 * PASSO_RUOTE, yP = yR + s0 * PERNO_COPPIA, pr = [[-0.33, 0.045], [-0.06, 0.05 + 0.07], [0.06, 0.05 + 0.07], [0.33, 0.045], [0.33, -0.045], [-0.33, -0.045]].map(([a, b]) => new THREE.Vector2(a, b * s0))
-      muove([[new THREE.ExtrudeGeometry(new THREE.Shape(s0 > 0 ? pr : [...pr].reverse()), { depth: 0.03, bevelEnabled: false }).rotateY(-PI / 2), ZINCO, in1 + 0.015, yR, c], [cil(0.052, 0.052, 0.12, 10), GIALLO, in1, yP, c, 0, 0, PI / 2], ...[0, 1].flatMap((k) => [[cil(0.036, 0.036, 0.16, 6), ZINCO, x - s * 0.06, yR, z(i + k), 0, 0, PI / 2], [cil(0.04, 0.04, 0.03, 6), 0x5d646b, in1 - s * 0.03, yR, z(i + k), 0, 0, PI / 2]])], c, cQ, 1) }
+      muove([[new THREE.ExtrudeGeometry(new THREE.Shape(s0 > 0 ? pr : [...pr].reverse()), { depth: 0.018, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2 }).rotateY(-PI / 2), ZINCO, in1 + 0.009, yR, c], [cil(0.052, 0.052, 0.12, 10), GIALLO, in1, yP, c, 0, 0, PI / 2], ...[0, 1].flatMap((k) => [[cil(0.036, 0.036, 0.16, 6), ZINCO, x - s * 0.06, yR, z(i + k), 0, 0, PI / 2], [cil(0.04, 0.04, 0.03, 6), 0x5d646b, in1 - s * 0.03, yR, z(i + k), 0, 0, PI / 2]])], c, cQ, 1) }
     for (const c of [-2 * PASSO_RUOTE, 2 * PASSO_RUOTE]) { const y = yR + s0 * 0.16; muove([[scatola(0.05, 0.13, 1.16), ZINCO, in2, y, c], [scatola(0.05, 0.2, 0.34), ZINCO, in2, y + s0 * 0.02, c], [cil(0.068, 0.068, 0.13, 10), GIALLO, in2, yR + s0 * PERNO_QUATTRO, c, 0, 0, PI / 2]], c, c, 0.5) }
     p.push([scatola(0.08, 0.19, 2.5), ZINCO, in3, yR + s0 * 0.31, 0], [scatola(0.09, 0.3, 0.5), ZINCO, in3, yR + s0 * 0.32, 0], [cil(0.12, 0.12, 0.24, 14), CHIARO, in3, yR + s0 * 0.34, 0, 0, 0, PI / 2], [cil(0.05, 0.05, 0.28, 6), 0x5d646b, in3, yR + s0 * 0.34, 0, 0, 0, PI / 2])
     p.push([scatola(0.16, Math.abs(-0.72 - (yR + s0 * 0.34)) + 0.18, 0.26), ZINCO, in3 - s * 0.13, (-0.72 + yR + s0 * 0.34) / 2, 0]) // la staffa che lega la rulliera alla traversa
@@ -58,7 +58,7 @@ function testa(giu) {
     const xc = s * 1.62; for (let k = -2.2; k <= 2.21; k += 0.2) p.push([scatola(0.6, 0.03, 0.1), GRIGLIA, xc, -0.6, k]); for (const dx of [-0.29, 0.29]) p.push([scatola(0.045, 0.08, 4.5), ZINCO, xc + dx, -0.63, 0])
     const xi = xc - s * 0.3; for (const e of [-2.2, -1.1, 1.1, 2.2]) p.push([asta([xi, -0.6, e], [xi, 0.5, e], 0.02, 5), ZINCO]); for (const y of [-0.05, 0.5]) p.push([asta([xi, y, -2.2], [xi, y, 2.2], 0.02, 5), ZINCO]); for (const e of [-1, 1]) p.push([gomiti([[xi, 0.5, e * 2.2], [xc + s * 0.3, 0.5, e * 2.2], [xc + s * 0.3, -0.6, e * 2.2]], 0.02, 0.12, 5), ZINCO])
     for (const e of [-0.9, 0.9]) p.push([asta([xc, -0.66, e], [s * 1.1, -0.95, e * 0.12], 0.03, 5), ZINCO])
-    { const g = new THREE.SphereGeometry(1, 8, 5, 0, 2 * PI, 0, PI / 2); p.push([g.scale(0.22, 0.07, 0.8), NEVE, xc, -0.59, s * 1.1]) }
+    { const g = new THREE.SphereGeometry(1, 18, 7, 0, 2 * PI, 0, PI / 2); p.push([g.scale(0.22, 0.07, 0.8), NEVE, xc, -0.59, s * 1.1]) }
   }
   for (let k = -1.25; k <= 1.26; k += 0.19) p.push([scatola(0.1, 0.03, 0.5), GRIGLIA, k, -0.6, 0.45]); p.push([scatola(2.7, 0.07, 0.04), ZINCO, 0, -0.63, 0.7]) // il passaggio fra le due
   return perGrandezza([segna(colorati(p), [0, 0, 0], [0, 0, 0, 0]), ...q])
@@ -67,21 +67,24 @@ function testa(giu) {
 export function geometrie() {
   const fusto = [], H = ALTO - 0.72, r = (y) => 0.45 - 0.2 * y / H
   fusto.push([cil(r(H), r(0), H, 24), ZINCO, 0, H / 2], [cil(0.7, 0.7, 0.07, 24), ZINCO, 0, 0.2], [cil(0.96, 1.02, 0.5, 20), CALCE, 0, -0.08], [cil(1.02, 1.05, 2.2, 14), CALCE, 0, -1.4], [cil(0.33, 0.33, 0.09, 20), ZINCO, 0, H - 0.05])
-  for (let k = 0; k < 12; k++) { const a = k * PI / 6; fusto.push([scatola(0.17, 0.3, 0.025), ZINCO, Math.cos(a) * 0.54, 0.38, -Math.sin(a) * 0.54, 0, a], [cil(0.03, 0.03, 0.14, 6), 0x5d646b, Math.cos(a + 0.26) * 0.62, 0.28, -Math.sin(a + 0.26) * 0.62]) }
+  for (let k = 0; k < 12; k++) { const a = k * PI / 6; fusto.push([scatola(0.13, 0.3, 0.025), ZINCO, Math.cos(a) * 0.50, 0.38, -Math.sin(a) * 0.50, 0, a], [cil(0.03, 0.03, 0.14, 6), 0x5d646b, Math.cos(a + 0.26) * 0.62, 0.28, -Math.sin(a + 0.26) * 0.62]) }
   for (const y of [H * 0.36, H * 0.7]) { for (const d of [-0.035, 0.035]) fusto.push([cil(r(y) + 0.09, r(y) + 0.09, 0.055, 24), CHIARO, 0, y + d]); for (let k = 0; k < 14; k++) fusto.push([cil(0.022, 0.022, 0.2, 5), 0x4d555c, Math.cos(k * PI / 7) * (r(y) + 0.055), y, Math.sin(k * PI / 7) * (r(y) + 0.055)]) }
   // la scala verso valle, con la guida di sicurezza in mezzo, e i cavi dei comandi dall'altra parte
   const zS = (y) => -(r(y) + 0.2); for (let y = 3.9; y < H; y += 0.3) fusto.push([scatola(0.4, 0.028, 0.03), GRIGLIA, 0, y, zS(y)]); for (const x of [-0.2, 0.2]) fusto.push([asta([x, 3.8, zS(3.8)], [x, H + 0.4, zS(H)], 0.022, 5), GRIGLIA]); fusto.push([asta([0, 3.8, zS(3.8) - 0.03], [0, H + 0.4, zS(H) - 0.03], 0.012, 4), CHIARO])
   for (let y = 4; y < H; y += 1.8) for (const x of [-0.2, 0.2]) fusto.push([asta([x, y, zS(y)], [x * 0.7, y, -r(y) * 0.8], 0.016, 4), GRIGLIA])
   fusto.push([asta([0.1, 0.4, r(0.4) + 0.02], [0.05, H - 0.1, r(H) + 0.02], 0.025, 5), 0x23282e], [scatola(0.34, 0.46, 0.2), CHIARO, 0.05, 2.9, r(2.9) + 0.1])
-  const materasso = colorati([[cil(0.56, 0.6, 1.9, 22), 0xffffff, 0, 1.35], [new THREE.TorusGeometry(0.55, 0.045, 5, 22), 0xffffff, 0, 2.29, 0, PI / 2], [cil(0.585, 0.595, 0.05, 22), 0x2a2020, 0, 0.95], [cil(0.572, 0.582, 0.05, 22), 0x2a2020, 0, 1.75]])
+  // il materasso: sei spicchi imbottiti cuciti fra loro, strozzati da tre cinghie con la fibbia, orlo rivoltato sopra e sotto
+  const CINGHIE = [0.78, 1.32, 1.88], materasso = colorati([[griglia(36, 36, (i, j) => {
+    const a = -i / 36 * 2 * PI, v = j / 36, y = 0.36 + v * 1.98, spicchio = Math.abs(Math.sin(a * 3)), cinta = Math.min(...CINGHIE.map((c) => Math.abs(y - c))), f = Math.min(v, 1 - v), R0 = 0.555 + 0.045 * (1 - v) + 0.03 * spicchio ** 0.45 * Math.min(1, cinta / 0.13) ** 0.6 + 0.006 * Math.sin(a * 11 + y * 9) * Math.min(1, cinta / 0.1), R1 = R0 * (1 - 0.16 * Math.max(0, 1 - f / 0.06) ** 2)
+    return [Math.cos(a) * R1, y, Math.sin(a) * R1, spicchio < 0.14 ? 0xd2d2d2 : 0xffffff] }), null], ...CINGHIE.flatMap((c) => [[new THREE.CylinderGeometry(0.609 - 0.0227 * (c - 0.78), 0.611 - 0.0227 * (c - 0.78), 0.06, 32, 1, true), 0x2a2020, 0, c], [scatola(0.11, 0.075, 0.03), 0x9a9a9a, 0.17, c, 0.59 - 0.0227 * (c - 0.78), 0, 0.28]])])
   // la neve attorno al plinto: un collare irregolare, più scuro dove tocca il ferro
   const anelli = [[0.5, 0.40, 0.74], [0.64, 0.42, 0.86], [0.82, 0.35, 0.95], [1.02, 0.23, 1], [1.28, 0.10, 1], [1.6, -0.04, 1], [2.1, -0.4, 1]], pos = [], col = [], idx = [], n = 30
   anelli.forEach(([q, h, c], i) => { for (let k = 0; k <= n; k++) { const a = k % n / n * 2 * PI, m = 1 + (i ? 0.14 * Math.sin(a * 2 + 1) + 0.09 * Math.sin(a * 5) : 0); pos.push(Math.cos(a) * q * m, h * (1 + 0.25 * Math.sin(a * 3 + 2)), Math.sin(a) * q * m); col.push(0.86 * c, 0.9 * c, 0.955 * c + 0.03 * (1 - c)) } })
   for (let i = 0; i + 1 < anelli.length; i++) for (let k = 0; k < n; k++) { const q = i * (n + 1) + k, w = q + n + 1; idx.push(q, q + 1, w, w, q + 1, w + 1) }
   const neve = new THREE.BufferGeometry(); neve.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); neve.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); neve.setIndex(idx); neve.computeVertexNormals()
   // da lontano: fusto, traversa, rulliere, passerelle, telaio e materasso come sagome
-  const L = [[cil(0.25, 0.45, H, 8), ZINCO, 0, H / 2], [scatola(2 * DIST - 0.4, 0.34, 0.32), ZINCO, 0, ALTO - 0.7], [scatola(5.5, 0.13, 0.13), CHIARO, 0, ALTO + 1.77], [cil(0.57, 0.62, 2, 8), 0xc4421c, 0, 1.3], [cil(1.0, 1.05, 1.2, 8), CALCE, 0, -0.4]]
-  for (const s of [-1, 1]) L.push([asta([s * 0.38, ALTO - 0.6, 0], [s * 1.5, ALTO + 1.77, 0], 0.07, 4), CHIARO], [scatola(0.1, 0.34, 4.1), 0x3a4148, s * DIST, ALTO - 0.06], [scatola(0.16, 0.16, 3), ZINCO, s * (DIST - 0.2), ALTO - 0.35], [scatola(0.6, 0.05, 4.4), GRIGLIA, s * 1.62, ALTO - 0.45], [scatola(0.05, 0.06, 4.4), ZINCO, s * 1.32, ALTO + 0.65])
+  const L = [[canna(0.25, 0.45, H, 8), ZINCO, 0, H / 2], [cassa(2 * DIST - 0.4, 0.34, 0.32), ZINCO, 0, ALTO - 0.7], [cassa(5.5, 0.13, 0.13), CHIARO, 0, ALTO + 1.77], [canna(0.57, 0.62, 2, 8), 0xc4421c, 0, 1.3], [canna(1.0, 1.05, 1.2, 8), CALCE, 0, -0.4]]
+  for (const s of [-1, 1]) L.push([asta([s * 0.38, ALTO - 0.6, 0], [s * 1.5, ALTO + 1.77, 0], 0.07, 4), CHIARO], [cassa(0.1, 0.34, 4.1), 0x3a4148, s * DIST, ALTO - 0.06], [cassa(0.16, 0.16, 3), ZINCO, s * (DIST - 0.2), ALTO - 0.35], [cassa(0.6, 0.05, 4.4), GRIGLIA, s * 1.62, ALTO - 0.45], [cassa(0.05, 0.06, 4.4), ZINCO, s * 1.32, ALTO + 0.65])
   return { lontano: colorati(L), fusto: colorati(fusto), testa: testa(1), testaGiu: testa(-1), materasso, neve }
 }
 /** Il materiale della testa: le ruote girano alla velocità della fune, i bilancieri cedono quando passa una morsa e la rulliera si piega

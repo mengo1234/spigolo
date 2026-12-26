@@ -97,7 +97,7 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 grana, vento; uniform float uTempo, uVento;
       #ifdef SERIE
-        attribute vec4 tintaI, stampaI; attribute vec2 pianoI;
+        attribute vec4 tintaI, stampaI; attribute vec4 pianoI; varying vec4 vTaglio; // pianoI: pendenza, e dove è spezzato (src/urti.js): 2 resta sotto, 3 sopra, 4 intero ma strappato, 5 e 6 i due lati
       #endif
       #ifdef PIEGHE
         attribute vec4 piegaI;
@@ -121,7 +121,9 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
         transformed=mix(curva(transformed,piegaI.xy),curva(transformed,piegaI.zw),grana.w);
       #endif
       #ifdef SERIE
-        if(mod(seg,8.)>3.5) transformed.y+=dot(pianoI,position.xz);
+        if(mod(seg,8.)>3.5) transformed.y+=dot(pianoI.xy,position.xz);
+        vTaglio=vec4(position,pianoI.w); if(pianoI.w>2.5 && mod(seg,8.)>3.5) transformed=vec3(0.); // la neve attorno al piede non vola via col palo
+        if(pianoI.w>1.5) vTaglio.xyz=vec3(pianoI.w>4.5 ? position.x-pianoI.z : position.y-pianoI.z, position.x+position.z*1.7, position.y);
       #endif
       vOnda=vec2(0.);
       { float am=dot(vento.xyz,vento.xyz); if(am>.00001){ vec3 dove=(modelMatrix*vec4(position,1.)).xyz; float f=uTempo*(so>8.5&&so<9.5?5.4:1.1)+vento.w*12.566+dot(dove,vec3(.31,.0,.27)); transformed+=vento.xyz*.5*uVento*(sin(f)+.38*sin(f*2.17+1.3)); vOnda=vec2(cos(f)+.8*cos(f*2.17+1.3),min(1.,sqrt(am)*3.))*uVento; } }
@@ -134,7 +136,14 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
       precision highp sampler2DArray;
       uniform sampler2DArray uGrana; uniform float uTrame, uForte; const float uSbuccia=.25; uniform vec3 uSoleM; varying vec3 vNm, vPm; varying vec4 vGr; flat varying float vSo; varying vec2 vOnda;
       ${V2(2, 'float METALLO')} ${V2(3, 'float RILIEVO')} ${V2(4, 'float PASSA')}
+      #ifdef SERIE
+        varying vec4 vTaglio;
+      #endif
       vec4 gr; float nevosa; vec2 incisa; int so;`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      #ifdef SERIE
+        if(vTaglio.w>1.5 && (vTaglio.w<3.5 || vTaglio.w>4.5)){ float d_=vTaglio.x, u_=vTaglio.y*(vTaglio.w>4.5 ? 0. : 1.)+vTaglio.z*(vTaglio.w>4.5 ? 1. : 0.); d_+=.05*sin(u_*61.)+.035*abs(fract(u_*23.)-.5)-.02+.02*sin(u_*190.); if(vTaglio.w<2.5 || (vTaglio.w>4.5 && vTaglio.w<5.5) ? d_>0. : d_<0.) discard; }
+      #endif`)
       .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
       // la stampa più vicina della sua grana: si cerca il bordo del colore e lo si ricalca netto, come se fosse tagliata nella pellicola
       vec4 stampaVicina(vec2 uv, vec4 c){

@@ -79,7 +79,7 @@ export class DiscesaLibera extends Discesa {
     this.x += Math.sin(this.rotta) * this.v * dt; this.z -= Math.cos(this.rotta) * this.v * dt
     // Ti giri di lato: gli sci si mettono di traverso a dove stai andando, tanto più quanto ti giri.
     if (!this.aria && Math.abs(this.derapata) > 0.05) { this.corsa = this.rotta; this.rotta += this.derapata * 1.52 }
-    const u = !this.aria && M.urto(this.x, this.z)
+    const u = M.urti ? M.urti.sciatore(this, x0, z0) : !this.aria && M.urto(this.x, this.z) // src/urti.js
     if (u) {
       const dx = this.x - u[0], dz = this.z - u[1], L = Math.hypot(dx, dz) || 1, R = Math.hypot(u[0] - this.x, u[1] - this.z) < 3 ? 1.9 : 7.7
       this.x = u[0] + dx / L * R; this.z = u[1] + dz / L * R; this.rotta += (Math.sign(giro(massima - this.rotta)) || 1) * 0.5
@@ -96,7 +96,8 @@ export class DiscesaLibera extends Discesa {
 DiscesaLibera.prototype.scivola = function (dt) {
   aTerra(this, dt)
   const x0 = this.x, z0 = this.z, x = x0 + Math.sin(this.rotta) * this.v * dt, z = z0 - Math.cos(this.rotta) * this.v * dt
-  if (this.mondo.urto(x, z)) this.v = 0; else { this.x = x; this.z = z }
+  if (this.mondo.urti) { this.x = x; this.z = z; if (this.mondo.urti.sciatore(this, x0, z0)) { this.v = 0; this.x = x0; this.z = z0 } }
+  else if (this.mondo.urto(x, z)) this.v = 0; else { this.x = x; this.z = z }
   this.mondo.barriere?.ferma(this, x0, z0, dt)
   this.s = -this.z; this.piega = 0; this.verticale(dt, 60)
 }

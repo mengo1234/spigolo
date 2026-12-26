@@ -19,7 +19,7 @@ export const VISTE = {
     .flatMap(([n, ...q]) => [['n', 0], ['e', 90], ['s', 180], ['o', 270]].map(([v, dir]) => [`m-${n}-${v}`, ['m', q, dir]]))),
   // la linea dell'orizzonte col teleobiettivo
   't1-orizzonte-n': ['m', ['Enzian'], 5, 11], 't2-orizzonte-no': ['m', ['Rinneralm'], 318, 11], 't3-orizzonte-o': ['m', ['Enzian'], 296, 11], 't4-orizzonte-ne': ['m', ['Enzian'], 28, 11], 't5-orizzonte-so': ['m', ['Enzian'], 246, 13], 't6-orizzonte-s': ['m', ['Rinneralm'], 200, 13],
-  '22-base-pilone': ['a', 'pilone', 5.2, 200, 1.7, 46], '23-base-cannone': ['a', 'cannone', 4.4, 30, 1.6, 46], '24b-massi': ['a', 'masso', 13, 150, 2.2, 52], '24-base-masso': ['a', 'masso', 4.6, 60, 1.6, 46], '25-base-albero': ['a', 'albero', 4.6, 160, 1.5, 50],
+  '22-base-pilone': ['a', 'pilone', 5.2, 200, 1.7, 46], '23-base-cannone': ['a', 'cannone', 4.4, 30, 1.6, 46], '26-ceppo': ['a', 'ceppo', 2.2, 60, 1.3, 46], '27-tronco': ['a', 'tronco', 5, 200, 2, 50], '27b-tronco': ['a', 'tronco', 4, 330, 2.2, 55], '28-albero-5m': ['a', 'albero', 6, 100, 1.8, 60], '29-albero-12m': ['a', 'albero', 12, 100, 1.8, 60], '24b-massi': ['a', 'masso', 13, 150, 2.2, 52], '24-base-masso': ['a', 'masso', 4.6, 60, 1.6, 46], '25-base-albero': ['a', 'albero', 4.6, 160, 1.5, 50],
 }
 const [, , cartella = 'prove/uscite/amalgama', scelti = ''] = process.argv, PORTA = process.env.PORTA ?? 5410, [W, H] = (process.env.LATO ?? '960x600').split('x').map(Number)
 mkdirSync(cartella, { recursive: true })
@@ -67,6 +67,7 @@ for (const [nome, V] of Object.entries(VISTE)) {
       if (V[1] === 'cannone') { const o = M.cannoni[1].lista[4]; q = [o.x, o.z] }
       if (V[1] === 'masso') { M.prepara(-1330, 900); let m = 0; for (const f of M.paesaggio.massiPer.values()) for (let k = 0; k < f.length; k += 7) if (f[k + 3] > 0.7 && f[k + 3] < 1.5 && Math.hypot(f[k] + 1330, f[k + 2] - 900) < 300 && f[k + 3] > m) { m = f[k + 3]; q = [f[k], f[k + 2]] } q ??= [-1330, 900] }
       if (V[1] === 'albero') { let m = 1e9; for (const f of M.foreste.values()) for (let k = 0; k < f.length; k += 5) { const d = Math.hypot(f[k] + 470, f[k + 2] + 430); if (d < m && f[k + 3] > 11) { m = d; q = [f[k], f[k + 2]] } } }
+      if (V[1] === 'ceppo' || V[1] === 'tronco') { let m = 1e9; for (const f of M.boschi.piante.values()) for (let k = 0; k < f.legna.length; k += 8) { const d = Math.hypot(f.legna[k] + 470, f.legna[k + 2] + 430); if (f.legna[k + 5] === (V[1] === 'ceppo' ? 7 : 8) && d < m) { m = d; q = [f.legna[k], f.legna[k + 2]] } } q ??= [-470, -430] }
       guarda(q[0], q[1], V[2], V[3], V[4], V[5])
     }
     M.prepara(x, z); await M.pronto; M.prepara(x, z); M.paesaggio.filari?.aggiorna(x, z, true); c.position.set(x, y, z); c.up.set(0, 1, 0); c.fov = fov; c.near = 0.3; c.far = 70000; c.updateProjectionMatrix(); c.lookAt(tx, ty, tz); c.updateMatrixWorld()
