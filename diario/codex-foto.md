@@ -6,6 +6,12 @@ Confronti del gioco e dei modelli, preparati durante i lavori di Codex e degli a
 
 ## Atleti e soccorso
 
+### Scarpone da sci degli altri atleti
+
+Confronto ravvicinato sulla maglia 3D del gioco. A sinistra lo scarpone di partenza a `6a94888`, a destra il prototipo di `codex/scafo-vicino`. La prova usa Blender Cycles a luce radente, con materiali di studio e pantalone escluso per vedere il gambetto. Nel browser sono ancora da verificare la luce del pendio, la copertura della ghetta e il passaggio al modello più lontano.
+
+[![Patta, ganci, perni e battistrada](../prove/fogli/codex-scafo-giallo.jpg)](../prove/fogli/codex-scafo-giallo.jpg)
+
 ### Ginocchia in pista
 
 Riprese WebGL in Ultra. A sinistra la base `6a94888`, a destra il lavoro riunito a `beaa8a0`. Sopra si vede il modello vicino a 1,54 m, sotto la sagoma leggera a 16 m ingrandita cambiando il campo della camera. Cambiano taglio di coscia e polpaccio, volume attorno al ginocchio e rinforzi. Restano da migliorare le pieghe sul retro e la continuità delle tinte degli scarponi fra i livelli.
