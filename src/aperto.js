@@ -23,6 +23,7 @@ import { GLSL_NEVE, tramaNeve } from './trame-neve.js'
 import { NEVE_FINE, regolaNatura } from './natura.js'
 import { regolaPaesaggio } from './paesaggio-misure.js'
 import { GLSL_GNEISS, tramaGneiss } from './pietra.js'
+import { NeveMossa } from './neve-mossa.js'
 
 /** Lascia che il browser disegni e ascolti prima di continuare. */
 export const respiro = () => calma()
@@ -76,7 +77,7 @@ export class Aperto {
     this.r = renderer; this.M = dati.M; this.q = dati.vicino; this.selva = dati.bosco
     const M = this.M; this.min = [M.x0, M.z0]; this.max = [M.x0 + (M.w - 1) * M.passo, M.z0 + (M.h - 1) * M.passo]
     this.scena = new THREE.Scene(); this.scena.fog = new THREE.FogExp2(new THREE.Color(0.36, 0.53, 0.83), 0.000085)
-    this.piste = new Piste(M.piste); this._p = {}
+    this.piste = new Piste(M.piste); this._p = {}; const p = {}; this.mossa = new NeveMossa((x, z) => this.quotaNeve(x, z, this.piste.vicina(x, z, p).margine)) // la neve spostata dai mezzi
     this.sole0 = SOLE; this.ultimo = new THREE.Vector3(1e9, 0, 0); this.pronto = this.costruisci(dati)
   }
 
@@ -109,7 +110,7 @@ export class Aperto {
     return cubica(riga(-1), riga(0), riga(1), riga(2), b)
   }
   /** La neve: liscia in pista, con cunette e accumuli fuori. */
-  altezza(x, z) { return this.quotaNeve(x, z, this.piste.vicina(x, z, this._p).margine) }
+  altezza(x, z) { return this.quotaNeve(x, z, this.piste.vicina(x, z, this._p).margine) + this.mossa.quanto(x, z) }
   /** Una formula sola per tutti: il terreno disegnato, gli sci, gli alberi e quello che si posa. */
   quotaNeve(x, z, margine) {
     const k = Math.floor(x / 4) * 8192 + Math.floor(z / 4), h = this.grezza(x, z) + (this.celleStrada?.has(k) ? 0 : this.cunette(x, z, margine)), T = this.tettoStrada?.get(k)

@@ -38,7 +38,9 @@ export class Tracce {
   }
 
   /** La quota della neve com'è disegnata (la maglia vicina ha un punto ogni 2,5 m), così il solco non affonda e non galleggia. */
-  quota(x, z) {
+  quota(x, z) { return this.pendio(x, z) + (this.mondo.mossa?.quanto(x, z) ?? 0) }
+  /** Lo stesso, senza la neve spostata (neve-mossa.js). */
+  pendio(x, z) {
     const M = this.mondo; if (!M.piste) return M.altezza(x, z)
     const L = 2.5, u = (x - M.min[0]) / L, v = (z - M.min[1]) / L, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j
     const h = (I, J) => { const k = I * 65536 + J; let q = this.quote.get(k); if (q === undefined) { if (this.quote.size > 4000) this.quote.clear(); const X = M.min[0] + I * L, Z = M.min[1] + J * L; q = M.grezza(X, Z) + M.cunette(X, Z, M.piste.vicina(X, Z, this._p ??= {}).margine); this.quote.set(k, q) } return q }
