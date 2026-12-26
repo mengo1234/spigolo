@@ -12,6 +12,7 @@ import { lunghezzaAsse } from './appoggio-rastrelliera.js'
 import { graficaRastrelliera, sci, tavola, QUANTI_SCI, QUANTE_TAVOLE } from './sci-fermi.js'
 import { Banco } from './banco.js'
 import { sostanza } from './sostanze.js'
+import { copertaVicina, preparaCoperta, giaccaPosata } from './tessili.js'
 import { guantiPosati } from './guanti-posati.js'
 import { ACCESSORI, puntaLontana } from './accessori-vicini.js'
 import { modellata } from './folla.js'
@@ -110,7 +111,7 @@ export const ADDOSSO = {
 }
 const M = new THREE.Matrix4(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
 const calici = caliciVicini(liquido, opaco)
-const vicine = { ...BRACI, ...calici, ...POSATE, ...ACCESSORI, telefono, palla: pallaVicina }
+const vicine = { coperta: copertaVicina, ...BRACI, ...calici, ...POSATE, ...ACCESSORI, telefono, palla: pallaVicina }
 let smalto
 async function rastrelliera(tipo) {
   const g = await modellata('rastrelliera', tipo)
@@ -120,6 +121,7 @@ async function rastrelliera(tipo) {
 }
 function modelloVicino(tipo) {
   if (tipo === 'scarpone') return scarponiPosati
+  if (/^giacca([0-2]|1L)$/.test(tipo)) return giaccaPosata
   if (/^guanti[0-2]$/.test(tipo)) return guantiPosati
   if (/^(snow|scio|sci[0-7]|tavola[0-3]|bastoncini[0-2])$/.test(tipo)) return rastrelliera
 }
@@ -159,11 +161,12 @@ export class Cose {
   vasca(tipo) {
     let v = this.vasche.get(tipo); if (v) return v
     const gruppi = new Map(), T = ADDOSSO[tipo], vicina = vicine[tipo], carica = modelloVicino(tipo)
-    const pezzi = banda => T ? T(this.fini[banda]) : !banda && vicina ? vicina() : FORME[tipo]()
+    const pezzi = banda => T ? T(this.fini[banda]) : !banda && vicina ? vicina() : FORME[tipo === 'giacca1L' ? 'giacca1' : tipo]()
     const conBanda = banda => pezzi(banda).map(q => [q[0], q[1], q[2], q[3], banda])
     const parti = T || vicina ? [...conBanda(0), ...conBanda(1)] : carica ? conBanda(1) : pezzi()
     for (const [g, m, pieno, intera, banda] of parti) { const k = m.uuid + (pieno ? 'p' : '') + (banda ?? '') + (intera ? Object.keys(g.attributes).sort().join() + !!g.index : ''); (gruppi.get(k) ?? gruppi.set(k, { m, pieno, intera, banda, l: [] }).get(k)).l.push(g) }
     const maglie = [...gruppi.values()].map(({ m, pieno, intera, banda, l }) => { if (!intera) l = l.map((g) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); if (m === vetro || m === metallo) g.deleteAttribute('color'); return g }); const o = new THREE.InstancedMesh(l.length > 1 ? mergeGeometries(l) : l[0], m, T ? Math.min(40, this.posti) : this.posti); o.frustumCulled = false; o.count = 0; o.castShadow = !m.transparent && banda !== 1; o.userData.condivisa = true; o.renderOrder = m.transparent ? 3 : 0; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(o); return { o, pieno, banda } })
+    if (tipo === 'coperta') preparaCoperta(maglie[0].o)
     v = { maglie, fine: !!vicina, liberi: [], n: 0, posti: maglie[0].o.instanceMatrix.count, bande: [0, 0] }; this.vasche.set(tipo, v)
     if (calici[tipo]) v.calice = tipo
     if (carica) Object.assign(v, { tipo, carica, inAttesa: true })
