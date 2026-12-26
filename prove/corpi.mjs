@@ -7,7 +7,7 @@ try {
   await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5433}/prove/gente.html`); await p.waitForFunction('window.pronto', { timeout: 120000 })
   const r = await p.evaluate(async () => {
     const { A, F, x0, y0, z0 } = window.palestra, C = A.corpi, K = await import('/src/persone-corpo.js'), aspetta = () => new Promise((s) => setTimeout(s, 4)), out = { quanti: C.Q.quanti, tieni: C.Q.tieni, massimo: 0, tenuti: 0, rotti: 0, viste: new Set(), doppi: 0 }
-    const d = { x: x0, z: z0, y: y0, rotta: 0, a: true, v: 0 }, posti = C.fonte.righe.length + C.pronti.size; await F.fermati()
+    const d = { x: x0, z: z0, y: y0, rotta: 0, a: true, v: 0 }, posti = C.fonte.righe.length + C.pronti.size; await F.fermati(); await K.carica() // i vestiti da vicino si cuciono solo quando servono: qui si aspettano
     const con = [], senza = []; let q = 0
     for (; q < 900; q++) { // chi guarda insegue gli sciatori e ogni tanto ne butta giù uno
       const vivi = A.lista.filter((n) => n.vivo).sort((a, b) => Math.hypot(a.x - d.x, a.z - d.z) - Math.hypot(b.x - d.x, b.z - d.z)), m = vivi[0]; if (m) { d.x += Math.max(-0.6, Math.min(0.6, m.x + 2.5 - d.x)); d.z += Math.max(-0.6, Math.min(0.6, m.z + 1 - d.z)) } if (q % 90 === 45) { const c = vivi[(q / 90 | 0) % vivi.length]; if (c) { d.x = c.x + 2.5; d.z = c.z + 1; for (const n of vivi.filter((n) => n !== c && n.stato === 'scia').slice(0, 7)) if (n.q === c.q) n.s = c.s + 3 + (n.i % 7) * 1.7 } } // un gruppetto passa vicino

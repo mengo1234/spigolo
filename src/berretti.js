@@ -9,6 +9,7 @@ import * as THREE from 'three'
 import { Banco, caso } from './banco.js'
 import { tipografia } from './sostanze.js'
 import { misura, occhiali, testa } from './caschi.js'
+import { colbacco, corna, tirolese } from './cappelli-festa.js'
 import { Pelle, fibra, pelo, pezzo, sbalzo, trameDa } from './copricapi.js'
 
 const PI = Math.PI, PI2 = PI * 2, lim = (x, a, b) => Math.min(b, Math.max(a, x)), sfuma = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
@@ -22,7 +23,7 @@ export const CAPPELLI = {
   pompon: { nome: 'berretto col pompon', maglia: true, disegno: 'righe', cima: 0.012, alto: 0.012, risvolto: 0.062, pompon: 0.036 },
   trecce: { nome: 'berretto alto a trecce', maglia: true, disegno: 'liscio', cima: 0.016, alto: 0.03, trecce: 14, risvolto: 0.058, pompon: 0.038 },
   marinaio: { nome: 'berretto da marinaio', maglia: true, disegno: 'liscio', cima: 0.006, risvolto: 0.052, corto: 0.022 },
-  morbido: { nome: 'berretto morbido', maglia: true, disegno: 'melange', cima: 0.013, alto: 0.02, dietro: 0.03, risvolto: 0 },
+  morbido: { nome: 'berretto morbido', maglia: true, disegno: 'melange', cima: 0.008, alto: 0.014, dietro: 0.022, risvolto: 0 },
   norvegese: { nome: 'berretto norvegese', maglia: true, disegno: 'fiocchi', cima: 0.014, risvolto: 0, orecchie: true, pompon: 0.026 },
   cappellino: { nome: 'cappellino' },
   fascia: { nome: 'fascia di maglia', maglia: true, disegno: 'greca' },
@@ -41,12 +42,12 @@ function raggio(a, s) {
   return (R(i, j) * (1 - v) + R(i, j + 1) * v) * (1 - u) + (R(i + 1, j) * (1 - v) + R(i + 1, j + 1) * v) * u
 }
 /** Un punto a distanza e dalla pelle. */
-const suTesta = (a, s, e = 0) => { const r = raggio(a, s) + e; return [Math.sin(s) * Math.sin(a) * r, Math.cos(s) * r, -Math.sin(s) * Math.cos(a) * r] }
+export const suTesta = (a, s, e = 0) => { const r = raggio(a, s) + e; return [Math.sin(s) * Math.sin(a) * r, Math.cos(s) * r, -Math.sin(s) * Math.cos(a) * r] }
 /** Da quota a radianti: dove la testa, in quella direzione, è alta y. */
-const versoY = (a, y) => { let s0 = 0.05, s1 = S1; for (let k = 0; k < 18; k++) { const s = (s0 + s1) / 2; Math.cos(s) * raggio(a, s) > y ? s0 = s : s1 = s } return s0 }
-const davanti = (a) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a)))
+export const versoY = (a, y) => { let s0 = 0.05, s1 = S1; for (let k = 0; k < 18; k++) { const s = (s0 + s1) / 2; Math.cos(s) * raggio(a, s) > y ? s0 = s : s1 = s } return s0 }
+export const davanti = (a) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a)))
 /** L'orlo dei berretti: sopra le sopracciglia, giù fino a metà orecchio, poi la nuca. */
-const orlo = (a, su = 0) => { const q = davanti(a); return 0.017 + su - 0.052 * sfuma(0.55, 1.45, q) - 0.014 * sfuma(1.7, 2.9, q) }
+export const orlo = (a, su = 0) => { const q = davanti(a); return 0.017 + su - 0.052 * sfuma(0.55, 1.45, q) - 0.014 * sfuma(1.7, 2.9, q) }
 
 // ───────── La maglia
 const PUNTI = 112, FERRI = 64, FASCIA = 48 // punti in un giro, righe dello schema; dalla riga FASCIA in giù c'è il risvolto
@@ -199,7 +200,10 @@ export function abbinaCappello(n, { tipo = null } = {}) {
   const c = (k) => caso(n * 1.7 + 5, k), scegli = (l, k) => l[Math.floor(c(k) * l.length) % l.length], base = scegli(TINTE, 2), lontani = TINTE.filter((t) => Math.abs(chiaro(t) - chiaro(base)) > 0.12), secondo = scegli(lontani, 3), terzo = scegli(TINTE.filter((t) => t !== base && t !== secondo), 4)
   return { tipo: tipo ?? scegli(['pompon', 'trecce', 'marinaio', 'marinaio', 'morbido', 'norvegese', 'cappellino', 'fascia'], 1), colori: { base, secondo, terzo, seme: Math.floor(c(6) * 90) } }
 }
+/** Quelli da festa stanno in src/cappelli-festa.js: non si pescano a caso, li mette solo il guardaroba. */
+const FESTA = { tirolese: [tirolese, '#2c4030', '#8c1d1a', '#d9b45a'], colbacco: [colbacco, '#5a3f2a', '#5c2a22', '#3a2718'], corna: [corna, '#eeeae2', '#1a1714', '#d9a0a0'] }
 export function cappello(tipo = 'pompon', colori = {}, dettaglio = 0) {
+  if (FESTA[tipo]) { const [f, base, secondo, terzo] = FESTA[tipo], G = new THREE.Group(); f(G, { base, secondo, terzo, ...colori }, dettaglio, colori.seme ?? 1); G.traverse((o) => { o.userData.finito = true }); Object.assign(G.userData, { tipo, dettaglio, libera: () => G.traverse((o) => o.geometry?.dispose()) }); return G }
   const k = CAPPELLI[tipo] ? tipo : 'pompon', T = CAPPELLI[k], D = DI_CASA[k], C = { base: D[0], secondo: D[1], terzo: D[2], ...colori }, G = new THREE.Group(), seme = colori.seme ?? 1
   if (k === 'cappellino') cappellino(G, T, C, dettaglio); else if (k === 'cappuccio') cappuccio(G, T, C, dettaglio); else (k === 'fascia' ? fascia : berretto)(G, T, C, dettaglio, seme)
   G.traverse((o) => { o.userData.finito = true }); Object.assign(G.userData, { tipo: k, dettaglio })

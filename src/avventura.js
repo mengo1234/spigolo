@@ -55,7 +55,7 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   senzaMassi(mondo, [
     ...festa.posti.map((q) => [q.x, q.z, q.w / 2 + 3]),
     ...sorprese.rampe.flatMap((r) => [0, 9, 18].map((d) => [r.x + r.tx * d, r.z + r.tz * d, 5])),
-    ...[...sorprese.stelle, ...sorprese.pupazzi].map((q) => [q.x, q.z, 4]), ...(sorprese.yeti ? [[sorprese.yeti.x, sorprese.yeti.z, 7]] : []), ...mondo.gatti.map(([x, z]) => [x, z, 6]), ...pista.tutti.map((q) => [q.x, q.z, 3]), ...giochi.percorsi.spazi(),
+    ...[...sorprese.stelle, ...sorprese.pupazzi].map((q) => [q.x, q.z, 4]), ...(sorprese.yeti?.tane ?? []).map((q) => [q.x, q.z, 7]), ...mondo.gatti.map(([x, z]) => [x, z, 6]), ...pista.tutti.map((q) => [q.x, q.z, 3]), ...giochi.percorsi.spazi(),
   ])
   mondo.animali = new Animali(mondo, { libero, occupa: (x, z) => giochi.percorsi.occupa(x, z), feste: festa.posti }) // caprioli, cervi, camosci, lupi…: src/animali.js
   // bandierine delle gare sulla cartina
@@ -115,7 +115,7 @@ const traguardo = (gare, g) => { const oro = (gare.vinte[g.nome] ?? 0) >= 2; ret
 export function incontri(S, dt, A) {
   const d = S.d, x = S.giro ? d.x : centro(d.s) + d.x, z = S.giro ? d.z : -d.s
   const U = S.giro ? S.R?.mondo.urti : null; U?.passo(dt, d, A.suono, S.gente, S)
-  const n = S.gente?.passo(dt, { x, z, y: d.y, rotta: d.rotta, v: d.v, a: d.aria })
+  const n = S.gente?.passo(dt, { x, z, y: d.y, rotta: d.rotta, v: d.v, a: d.aria, caduta: !!d.caduta })
   if (n && U) U.persona(n, S, A); else if (n && !d.caduta && !(d.immune > 0)) {
     const lato = Math.random() < 0.5 ? -1 : 1
     S.gente.butta(n, -lato, x, z); A.suono.botta(); S.R?.extra?.vivi?.H.urtato(n)
@@ -151,7 +151,6 @@ export function incontri(S, dt, A) {
   for (const e of sorprese.passo(dt, d)) {
     if (e.tipo === 'stella') { A.stelle([...sorprese.prese]); A.avviso(e.n === e.tot ? 'Tutte le stelle alpine! Sei il re di Racines' : `Stella alpina ${e.n} di ${e.tot}`, 'bene', 2600); A.suono.nota(1568, 0.14); A.suono.nota(2093, 0.3, 0.12, 0.1) }
     else if (e.tipo === 'pupazzo') { A.suono.botta(); A.avviso('Povero pupazzo!', 'info', 1600) }
-    else if (e.tipo === 'yeti') { A.avviso('Lo yeti!? Allora esiste…', 'info', 3200); A.suono.nota(196, 0.5, 0.2); A.voce.di('Hai visto? Lo yeti!', { forza: false }) }
   }
   const prese = S.R.extra.segnali.passo(dt, d)
   if (prese) { A.moneta(prese); A.fatto?.('moneta', prese); suonaMoneta(A.suono, S.R.extra.segnali.fila) }

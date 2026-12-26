@@ -7,6 +7,7 @@ import { posaIdeale, BRACCIA } from '../src/sciatore.js'
 import { posaCaduta, corica } from '../src/caduta.js'
 import { posaTrick, TRICK } from '../src/trick.js'
 import { centro } from '../src/mondo.js'
+import { vestiStacco } from '../src/stacco.js'
 const S = window.S = new Scena(document.getElementById('c')); S.bloccaQualita = true; S.scala = 1; S.vaiCasa()
 S.maestro.gruppo.visible = false
 await S.mondo.pronto; await S.tu.pronto; await S.maestro.pronto
@@ -15,7 +16,14 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const GIU = { sopraS: [-0.2, -0.98, 0.02], sottoS: [-0.05, -0.99, 0.1], sopraD: [0.2, -0.98, 0.02], sottoD: [0.05, -0.99, 0.1] }
 const UOVO = { sopraS: [-0.16, -0.62, 0.76], sottoS: [0.3, 0.3, 0.9], sopraD: [0.16, -0.62, 0.76], sottoD: [-0.3, 0.3, 0.9] }
 const base = () => ({ ...posaIdeale(0), rotta: 0 })
+const braccia = (g) => { const a = g * Math.PI / 180, sc = Math.sin(a), cc = Math.cos(a); return { sopraS: [-0.18, -0.96, 0.05], sottoS: [0.1, -cc, sc], sopraD: [0.18, -0.96, 0.05], sottoD: [-0.1, -cc, sc] } } // gomito piegato di g gradi
 export const POSE = {
+  gom45: () => ({ ...base(), piega: 20, bustoAvanti: 8, braccia: braccia(45) }),
+  gom90: () => ({ ...base(), piega: 20, bustoAvanti: 8, braccia: braccia(90) }),
+  gom130: () => ({ ...base(), piega: 20, bustoAvanti: 8, braccia: braccia(130) }),
+  suG: () => ({ ...base(), piega: 20, bustoAvanti: 8, braccia: { sopraS: [-0.5, 0.8, 0.3], sottoS: [0.35, 0.75, 0.55], sopraD: [0.9, 0.2, 0.3], sottoD: [0.1, 0.95, 0.25] } }),
+  gin60: () => ({ ...base(), piega: 60, bustoAvanti: 25 }),
+  gin90: () => ({ ...base(), piega: 90, bustoAvanti: 35 }),
   dritto: () => ({ ...base(), piega: 4, bustoAvanti: 2, braccia: GIU }),
   sci: () => base(),
   curva: () => ({ ...posaIdeale(48), rotta: 0 }),
@@ -38,7 +46,8 @@ const qui = () => { const s = S.casa; return [centro(s), -s] }
 window.metti = (chi, posa, extra = {}) => {
   const sc = S[chi], [x, z] = qui()
   S.tu.gruppo.visible = chi === 'tu'; S.maestro.gruppo.visible = chi === 'maestro'
-  const C = istante(posa), p = { ...(C ? posaCaduta(base(), C) : typeof posa === 'string' ? POSE[posa]() : posa), ...extra }
+  const C = istante(posa), p = { ...(C ? posaCaduta(base(), C) : typeof posa === 'string' ? (POSE[posa] ?? POSE.sci)() : posa), ...extra }
+  if (typeof posa === 'string' && posa.startsWith('s:')) { vestiStacco(S, +posa.slice(2), null); sc.colloca(x, z, S.mondo, 0); return }
   sc.applica(p); sc.colloca(x, z, S.mondo, 0)
   if (C) corica(sc.gruppo, C)
   if (p.quota) { sc.gruppo.position.y += p.quota; sc.gruppo.updateMatrixWorld() }
@@ -49,7 +58,7 @@ window.scatta = (az, y, dist, alzo = 0.15, fov = 30, w = 400, h = 500, dx = 0, d
   S.r.setPixelRatio(1); S.r.setSize(w, h, false)
   S.c.fov = fov; S.c.aspect = w / h; S.c.near = 0.05; S.c.updateProjectionMatrix(); S.c.up.set(0, 1, 0)
   let cx = x + dx, cy = y0 + y, cz = z + dz
-  if (typeof dx === 'string') { const sc = S.tu.gruppo.visible ? S.tu : S.maestro, q = (dx === 't' ? sc.testa : sc.guanti[+dx[1]].mano).getWorldPosition(V()); cx = q.x; cy = q.y + y; cz = q.z }
+  if (typeof dx === 'string') { const sc = S.tu.gruppo.visible ? S.tu : S.maestro, q = dx[0] === 'g' || dx[0] === 'o' ? sc.atleta.B[(+dx[1] ? 'R' : 'L') + (dx[0] === 'o' ? '_UpperArm' : '_Forearm')].getWorldPosition(V()) : (dx === 't' ? sc.testa : sc.guanti[+dx[1]].mano).getWorldPosition(V()); cx = q.x; cy = q.y + y; cz = q.z }
   S.c.position.set(cx + Math.sin(a) * dist, cy + alzo * dist, cz + Math.cos(a) * dist); S.c.lookAt(cx, cy, cz)
   S.mondo.aggiorna(S.c, S.sVista, S.t); S.r.render(S.s, S.c)
   return S.r.domElement

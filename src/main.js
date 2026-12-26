@@ -29,7 +29,9 @@ import { frenando } from './frenata.js'
 import { calma, indovina, sospendi } from './qualita.js'
 import { Fps } from './fps.js'
 import { riempiRacines, genteInPista, incontri } from './avventura.js'
+import { clac } from './stacco.js'
 import { vivi, affamato, smetti, dentro } from './sopravvivi.js'
+import { Cinema, inOnda } from './cinema.js'
 import { Palco } from './palco.js'
 import { ARMADIO, Progressi, MEDAGLIE, giornoDi } from './progressi.js'
 import { Aiuto } from './aiuto.js'
@@ -224,7 +226,8 @@ function intoppo(e, lezione) {
 let blocco = null
 async function veglia() { try { blocco = await navigator.wakeLock?.request('screen') } catch { /* lo schermo si spegnerà da solo */ } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S?.fase === 'scia') pausa('Hai lasciato l’app', false, 'pausa') } else if (S) veglia() })
-function chiudi() { smetti(); comandi.accendi(false); if (scena) scena.libera = null; ombra?.esci(); S?.R?.extra.gare.lascia(); S?.R?.extra.vivi.esci(); S?.R?.extra.azione.azzera(); compito.className = ''; coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); prova.metti(false); document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
+const cinema = new Cinema($('sci'))
+function chiudi() { cinema.via(); smetti(); comandi.accendi(false); if (scena) scena.libera = null; ombra?.esci(); S?.R?.extra.gare.lascia(); S?.R?.extra.vivi.esci(); S?.R?.extra.azione.azzera(); compito.className = ''; coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); prova.metti(false); document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
 
 // ───────── Preparazione: inquadratura e calibrazione, senza toccare lo schermo
 // `segno` sceglie la freccia sopra l'immagine e la figurina nell'anello.
@@ -539,6 +542,7 @@ function ciclo(t) {
     scrivi('tempo', orologio(S.lezione.tipo === 'gara' || S.giro ? S.tempo : Math.max(0, S.durata - S.tempo)))
     if (S.tempo >= S.durata) { termina(); return }
   }
+  cinema.passo(dt, S?.fase === 'scia' ? inOnda(S, dentro()) : null, scena)
   if (s === 'mio' || s === 'scelta') scena.passo(dt, posaIdeale(0)); else if (S?.fase !== 'pausa') scena.passo(dt, S?.fluida ? (S.lezione.tipo === 'profilo' ? posaProfilo(S.fluida) : S.R?.extra?.vivi?.inPiedi(posaDa(S.fluida), dt) ?? posaDa(S.fluida)) : posaIdeale(0))
 }
 
@@ -704,7 +708,7 @@ await Promise.race([document.fonts.load('700 40px "Barlow Condensed"'), new Prom
 await new Promise((r) => setTimeout(r, 60))
 try {
   const nuova = new Scena($('pista'), { livello: io.qualita, tacca: io.grafica?.tacca, adagio: true }); for (const _ of nuova.passi) await calma(4)
-  nuova.vaiCasa(); scena = nuova; scena.inPiedi = io; vestiti(); await calma(4)
+  nuova.vaiCasa(); scena = nuova; scena.suonoStacco = clac(suono); scena.inPiedi = io; vestiti(); await calma(4)
   if (io.grafica && io.grafica.gpu !== scena.macchina.gpu) { io.grafica = null; scena.regola.tacca = indovina(scena.macchina); scena.scegli(io.qualita ?? 'auto') } // stessa memoria, altra scheda grafica: si riparte da capo
   if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, pro, aiuto, mio, rifai, allaPartenza, incontri: azioni, get ombra() { return ombra }, LEZIONI, GARE, LIBERO, io, comandi, scelta }
   scena.suTacca = (tacca) => { io.grafica = { tacca, gpu: scena.macchina.gpu }; memoria.scrivi(io) }

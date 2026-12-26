@@ -124,7 +124,7 @@ export class Voce {
   }
 
   di(testo, o = {}) {
-    if ((!this.accesa && !o.prova) || !testo) return Promise.resolve()
+    if (!testo || (!this.accesa && !o.prova)) return Promise.resolve()
     const banco = chiaveBanco(testo, this.locanda?.(), incise.frasi)
     const priorita = o.priorita ?? (urgenza.test(testo) ? 5 : scuola.has(testo) ? 4 : o.forza === false ? 1 : 3)
     return new Promise(fine => {

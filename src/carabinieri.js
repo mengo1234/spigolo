@@ -52,7 +52,7 @@ export class Carabinieri {
   /** Le forme e i pesi: morbidi, come per la gente. */
   veste(u, dt, d) {
     const n = u.f ?? this.figura(u); if (!n) return; const G = this.gente, T = this.w ??= new Float32Array(SERVIZIO), l = Math.hypot(u.x - d.x, u.z - d.z); T.fill(0); let k = 7; u.y = this.T.altezza(u.x, u.z); n.g.visible = l < 260; n.t = (n.t ?? 0) + dt
-    if (n.parla > 0 && (n.parla -= dt) <= 0 && n.fum) n.fum.visible = false; n.arma.visible = u.mira > 0 || (this.arresto?.guardia === u); n.fiamma.visible = (n.lampo = (n.lampo ?? 0) - dt) > 0
+    if (n.parla > 0 && (n.parla -= dt) <= 0 && n.fum) n.fum.visible = false; n.arma.visible = u.mira > 0 || (this.arresto?.guardia === u && u.arrivato && n.w[P.mira] > 0.6); n.fiamma.visible = (n.lampo = (n.lampo ?? 0) - dt) > 0
     if (u.terra) { k = this.az.panico.aTerra(n, n.azione, dt, d, l, T); if (!n.azione) return; u.x = n.x; u.z = n.z }
     else if (u.tipo === 'moto') T[u.mira > 0 ? P.passeggero : P.guida] = 1
     else {
@@ -161,7 +161,15 @@ export class Carabinieri {
     p.braccia = Object.fromEntries(Object.keys(alte).map((k) => [k, m(m(B?.[k] ?? alte[k], alte[k], su), dietro[k], giu)])); p.bustoAvanti = (p.bustoAvanti ?? 30) + (12 + 10 * giu - (p.bustoAvanti ?? 30)) * su; p.testaS = (p.testaS ?? 0) * (1 - su) - 14 * giu; p.piega = (p.piega ?? 40) + (22 - (p.piega ?? 40)) * su
   }
   /** La camera gira piano davanti, bassa, e vi tiene tutti e tre. */
-  regia(d, pos, mira) { const Q = this.arresto; if (!Q || Q.fatto) return; const k = liscio(0, 1.1, Q.t), a = d.rotta + Math.PI - Q.lato * (0.5 + 0.13 * Q.t), r = 4.1, x = d.x - Math.sin(a) * r, z = d.z + Math.cos(a) * r, y0 = d.y ?? this.T.altezza(d.x, d.z), y = Math.max(y0 + 1.45, this.T.altezza(x, z) + 0.9); pos.x += (x - pos.x) * k; pos.y += (y - pos.y) * k; pos.z += (z - pos.z) * k; mira.x += (d.x - mira.x) * k; mira.y += (y0 + 1.05 - mira.y) * k; mira.z += (d.z - mira.z) * k }
+  regia(d, pos, mira) {
+    const Q = this.arresto; if (!Q || Q.fatto) return; const t = Q.t, y0 = d.y ?? this.T.altezza(d.x, d.z), fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta), l = Q.lato, n = t < DURA.mani + 0.1 ? 0 : t < DURA.mani + 1.35 ? 1 : 2
+    const metti = (v, av, di, h, k = 1, suolo = 0) => { const x = d.x + fx * av - fz * di, z = d.z + fz * av + fx * di, y = suolo ? Math.max(y0 + h, this.T.altezza(x, z) + suolo) : y0 + h; v.x += (x - v.x) * k; v.y += (y - v.y) * k; v.z += (z - v.z) * k }
+    if (n !== (Q.taglio ?? 0)) { Q.taglio = n; if (this.az.scena) this.az.scena.salta = true }
+    if (!n) { const a = Math.PI - l * (0.5 + 0.13 * t), k = liscio(0, 1.1, t); metti(pos, -Math.cos(a) * 4.1, Math.sin(a) * -4.1, 1.45, k, 0.9); metti(mira, 0, 0, 1.05, k) } // tutti e tre, mani in alto
+    else if (n === 1) { metti(pos, -1 + 0.12 * (t - 1.6), -l * 2.05, 1.3, 1, 0.7); metti(mira, -0.34, 0, 1.08) } // i polsi, le manette
+    else { metti(pos, 2.35 - 0.16 * (t - 2.8), -l * 0.85, 1.5, 1, 0.8); metti(mira, 0, l * 0.12, 1.4) } // la tua faccia, e la sua dietro la spalla
+    if (n) for (const c of this.gente.lista) if (c.vivo && c.g.visible && Math.hypot(c.x - d.x, c.z - d.z) < 6) c.g.visible = false // chi passava di lì non si mette davanti alla camera (sparisce sullo stacco)
+  }
 
   // ───────── Seggiovia, gare, chiusura, cartina
   salita(S, dt, A) { this.d = S.d; this.S = S; this.A = A; const C = this.caccia; if (!C.stelle && !C.unita.length) return this.suona(dt, S.d); C.passo(dt, { ...this.come(S.d), nascosto: 'su' }); this.fatti(S, A); for (const u of this.vestiti ?? []) if (!C.unita.includes(u)) this.lascia(u); this.vestiti = [...C.unita]; this.vesteTutti(dt, S.d); this.suona(dt, S.d) }

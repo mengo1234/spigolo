@@ -94,7 +94,7 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
   for (let i = 0; i < nor.length; i += 3) { if (!(i % 3072) && basta()) { yield; ora = performance.now() } const l = Math.hypot(nor[i], nor[i + 1], nor[i + 2]) || 1; nor[i] /= l; nor[i + 1] /= l; nor[i + 2] /= l }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1))
   yield; const M = new THREE.Mesh(g, neveAttorno(ap)); M.receiveShadow = true; M.renderOrder = -1; G.add(M)
-  if (sentieri.length) { const s = vialetti(sentieri, (x, z) => forma(x, z).y); s.position.set(o.x, o.y, o.z); s.rotation.y = o.rot; G.add(s) }
+  if (sentieri.length) { const s = yield* vialettiAPassi(sentieri, (x, z) => forma(x, z).y); s.position.set(o.x, o.y, o.z); s.rotation.y = o.rot; G.add(s) }
   return G
 }
 /** Neve ammucchiata al piede delle cose: è lo stesso manto del terreno (stesso materiale, stessa trama, stessa quota), solo più alto
@@ -156,14 +156,23 @@ export function scarpate(ap, file) {
     const m = new THREE.Mesh(g, neveAttorno(ap)); m.receiveShadow = true; m.renderOrder = -1; m.matrixAutoUpdate = false; g.computeBoundingSphere(); const s = g.boundingSphere; m.userData.centro = [s.center.x, s.center.z, s.radius]; return m
   })
 }
-/** Nastri con le impronte, stesi sulla neve. */
-export function vialetti(sentieri, quota) {
-  const p = [], u = [], c = [], I = []
-  for (const { p: punti, largo } of sentieri) {
-    const Q = []; let s = 0
+/** Nastri con le impronte, stesi sulla neve; con `gomme` sono i due solchi lisci di una macchina. */
+export function vialetti(...a) { const g = vialettiAPassi(...a); let q = g.next(); while (!q.done) q = g.next(); return q.value }
+function* vialettiAPassi(sentieri, quota) {
+  const p = [], u = [], c = [], I = []; let ora = performance.now()
+  for (const { p: punti, largo, gomme } of sentieri) {
+    const Q = []
     for (let i = 1; i < punti.length; i++) { const [a, b] = [punti[i - 1], punti[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 0.7)); for (let k = i === 1 ? 0 : 1; k <= n; k++) Q.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]) }
-    const b0 = p.length / 3
-    Q.forEach(([x, z], i) => { const [ax, az] = Q[Math.max(0, i - 1)], [bx, bz] = Q[Math.min(Q.length - 1, i + 1)], l = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / l, nz = (bx - ax) / l; if (i) s += Math.hypot(x - Q[i - 1][0], z - Q[i - 1][1]); for (let k = 0; k < 4; k++) { const t = (k / 3 - 0.5) * largo * 1.15, X = x + nx * t, Z = z + nz * t; p.push(X, quota(X, Z) + 0.03, Z); u.push(k / 3, s / 2.4); c.push(1, 1, 1, Math.min(1, i / 3, (Q.length - 1 - i) / 3)) } if (i) for (let k = 0; k < 3; k++) { const a = b0 + (i - 1) * 4 + k; I.push(a, a + 1, a + 5, a, a + 5, a + 4) } })
+    if (gomme) for (let giro = 0; giro < 3; giro++) for (let i = 1; i + 1 < Q.length; i++) for (const k of [0, 1]) Q[i][k] = (Q[i - 1][k] + 2 * Q[i][k] + Q[i + 1][k]) / 4 // una macchina non gira ad angolo
+    for (const [fuori, w, passo] of gomme ? [[-0.74, 0.44, 90], [0.74, 0.44, 90]] : [[0, largo * 1.15, 2.4]]) {
+      const b0 = p.length / 3; let s = 0
+      for (const [i, [x, z]] of Q.entries()) {
+        if (!(i % 6) && performance.now() - ora > 3) { yield; ora = performance.now() }
+        const [ax, az] = Q[Math.max(0, i - 1)], [bx, bz] = Q[Math.min(Q.length - 1, i + 1)], l = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / l, nz = (bx - ax) / l; if (i) s += Math.hypot(x - Q[i - 1][0], z - Q[i - 1][1])
+        for (let k = 0; k < 4; k++) { const t = (k / 3 - 0.5) * w + fuori, X = x + nx * t, Z = z + nz * t; p.push(X, quota(X, Z) + 0.03, Z); u.push(k / 3, s / passo); c.push(1, 1, 1, Math.min(1, i / 3, (Q.length - 1 - i) / 3)) }
+        if (i) for (let k = 0; k < 3; k++) { const a = b0 + (i - 1) * 4 + k; I.push(a, a + 1, a + 5, a, a + 5, a + 4) }
+      }
+    }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setIndex(I); g.computeVertexNormals()
   if (g.attributes.normal.getY(0) < 0) { for (let i = 0; i < I.length; i += 3) [I[i], I[i + 1]] = [I[i + 1], I[i]]; g.setIndex(I); g.computeVertexNormals() }

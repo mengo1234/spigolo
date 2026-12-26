@@ -18,6 +18,7 @@ import { Sciatore, posaIdeale } from './sciatore.js'
 import { limita } from './corpo.js'
 import { equilibra } from './vita.js'
 import { gira, guarda, lascia, raccorda } from './salita.js'
+import { inStacco } from './stacco.js'
 import { Anima } from './anima.js'
 import { qualita, metti, macchina, indovina, taccaDi, TACCHE, LIVELLI, Regolatore, Cronometro, calma, turno } from './qualita.js'
 import { ritaglia } from './ombre-lontane.js'
@@ -32,6 +33,7 @@ import { folla } from './folla.js'
 // Impianti e bordi pista: le misure del livello alto, che ogni livello allunga o accorcia.
 const PIENE = { ...MISURE }, regolaMisure = (k) => { for (const n of ['piloniVicini', 'piloniLontani', 'cabineVicine', 'seggioleVicine', 'veicoliLontani', 'minuterie', 'figuranti', 'palineVicine', 'palineLontane', 'reti', 'corde', 'cartelloni', 'treccia', 'cannoni', 'guardrail', 'paramassi']) MISURE[n] = PIENE[n] * k; MISURE.veicoliVicini = Math.min(23, Math.round(PIENE.veicoliVicini * k)) }
 
+const FILM = new THREE.Vector3()
 const passate = (Q) => Q.ao || Q.bagliore || Q.raggi || Q.sfocato
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
@@ -143,7 +145,7 @@ export class Scena {
     this.ap = mondo; this.scenaAp = mondo.scena; const sole = this.soleAp = mondo.volta.material.uniforms?.uSole?.value ?? V(-0.56, 0.47, 0.68).normalize()
     this.fxAp = new Effetti(mondo.scena, mondo, sole); this.fxAp.corpo = this.tu; mondo.fx = this.fxAp; mondo.spruzzi = this.fxAp.sp; mondo.scie = new Scie(mondo.scena, mondo, sole); mondo.boschi?.carico.collega(this.fxAp); // la scia degli altri: src/scie.js
     this.trAp = this.fxAp.tr // main.js alza la matita da qui
-    this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo, LIVELLI.ultra.fiocchi)
+    this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo, LIVELLI.ultra.fiocchi, (x, z) => this.fxAp.tr.quota(x, z))
   }
 
   /** Racines aperta: un'altra scena, con il suo cielo; lo sciatore ci si trasferisce. */
@@ -213,7 +215,7 @@ export class Scena {
     const rot = d.rotta, x = d.x, z = d.z, suolo = M.altezza(x, z), quota = d.y ?? suolo
     const p = raccorda(this, S, { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0, spazza: d.spazza ?? 0 }, dt); equilibra(this, d, p, posa, dt) // src/vita.js
     d.vesti?.(p) // armi in mano, braccio che lancia (src/azione.js)
-    const T = inTavola(this, d, p, posa, dt); if (!T) { const q = posaCaduta(posaTrick(p, posa, d.trick), d.caduta); this.tu.applica(d.ritocca?.(q, dt) ?? q) } // src/tavola-scena.js, sopravvivi.js
+    const K = inStacco(this, this.giro.stacco, p, dt), T = !K && inTavola(this, d, p, posa, dt); if (!T && !K) { const q = posaCaduta(posaTrick(p, posa, d.trick), d.caduta); this.tu.applica(d.ritocca?.(q, dt) ?? q) } // src/tavola-scena.js, sopravvivi.js
     this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); if (!T) corica(this.tu.gruppo, d.caduta); giraTrick(this.tu.gruppo, d.trick) // nella neve fresca sci e scarponi spariscono sotto
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
     if (!T) this.sbuffi(p, this.fxAp.sp, dt)
@@ -231,7 +233,7 @@ export class Scena {
     gira(this, dt, pos, mira, x, z) // appena scesi dalla seggiovia
     d.regia?.(pos, mira) // valanga e botti spostano la camera (giochi.js)
     this.fissa = !!d.ripresa?.(pos, mira) // rifugio e finale hanno la loro inquadratura (sopravvivi.js)
-    this.inquadra(pos, mira, dt, 9, d.spigolo * -0.0016 - (d.derapata ?? 0) * 0.018 + (d.rollio ?? 0)); this.scuoti(d, giu); if (!this.fissa) this.libera?.applica(this.c, V(x, quota + 1.1, z), (a, b) => M.altezza(a, b)) // camera-libera.js: non nelle scene
+    this.inquadra(pos, mira, dt, this.film?.nome === 'valanga' ? 24 : 9, d.spigolo * -0.0016 - (d.derapata ?? 0) * 0.018 + (d.rollio ?? 0)); this.scuoti(d, giu); if (!this.fissa) this.libera?.applica(this.c, V(x, quota + 1.1, z), (a, b) => M.altezza(a, b)) // camera-libera.js: non nelle scene
   }
 
   scia(dt, posa) {
@@ -319,7 +321,8 @@ export class Scena {
     if (this.modo === 'libero' && !this.salta) { this.pos.lerp(pos, Math.min(1, f * 1.6)); this.mira.lerp(mira, Math.min(1, f * 2.2)) } else if (this.salta || this.modo !== 'sci') { this.pos.lerp(pos, f); this.mira.lerp(mira, f) } else { // in discesa il ritardo vale solo di lato, non lungo la pista
       this.pos.set(this.pos.x + (pos.x - this.pos.x) * f, this.pos.y + (pos.y - this.pos.y) * Math.min(1, f * 1.8), pos.z); this.mira.set(this.mira.x + (mira.x - this.mira.x) * Math.min(1, f * 1.5), this.mira.y + (mira.y - this.mira.y) * Math.min(1, f * 1.8), mira.z)
     }
-    this.salta = false; this.c.position.copy(this.pos); this.c.up.set(Math.sin(-rollio), Math.cos(rollio), 0); this.c.lookAt(this.mira)
+    this.salta = false; this.c.position.copy(this.pos); this.c.up.set(Math.sin(-rollio), Math.cos(rollio), 0)
+    if (this.film) { FILM.copy(this.mira); this.film.trema(this.pos, FILM); this.c.lookAt(FILM) } else this.c.lookAt(this.mira) // nelle scene la camera è a mano: cinema.js
   }
 
   /** Una foto: il mondo aperto con la luce comune (src/luce.js), la Scuola con la sua di sempre; ai livelli alti con le passate di src/finitura.js. */
@@ -330,7 +333,8 @@ export class Scena {
     if (fuori) L.uPixel.value = Math.min(1.6, Math.max(0.25, 1400 / (this.c.projectionMatrix.elements[5] * L.uSchermo.value.y)))
     if (!passate(Q) || !this.finitura.pronta) return r.render(s, this.c)
     const su = fuori && Q.sfocato && this.giro?.salita && this.tu.gruppo.visible // sfondo sfocato solo in seggiovia
-    this.finitura.ritrae(s, this.c, Q, fuori, su ? Math.max(2, this.c.position.distanceTo(this.tu.gruppo.position)) : 0)
+    const scenaVera = fuori && Q.sfocato && this.film && !su && this.film.nome !== 'valanga' // nelle scene è a fuoco quello che si guarda
+    this.finitura.ritrae(s, this.c, Q, fuori, su ? Math.max(1.2, this.c.position.distanceTo(this.tu.gruppo.position)) : scenaVera ? Math.max(0.6, this.pos.distanceTo(this.mira)) : 0)
   }
 
   disegna(dt) {

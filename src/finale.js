@@ -32,7 +32,7 @@ const STILE = `#finale{position:fixed;inset:0;z-index:35;display:grid;place-cont
 #finale.su{opacity:1;visibility:visible;transition:opacity .9s}#finale .t{position:relative;font-weight:700;font-size:min(27vw,25vh,260px);line-height:.82;letter-spacing:-.01em;text-transform:uppercase;transform:scale(1.5);filter:blur(14px);opacity:0}#finale.su .t{transform:none;filter:none;opacity:1;transition:transform 1.5s cubic-bezier(.1,.7,.2,1),filter .9s,opacity .7s}
 #finale .t span{display:block}#finale .t span+span{color:#d3131b}#finale .t svg{position:absolute;inset:-6% -4%;width:108%;height:112%;fill:#07080c;opacity:0}#finale.su .t svg{opacity:1;transition:opacity .08s .72s}#finale .t path{transform-origin:50% 0;transform:scaleY(0)}#finale.su .t path{transform:none;transition:transform .22s .72s cubic-bezier(.3,0,.2,1)}
 #finale .m{display:flex;align-items:center;gap:.25em;margin-top:.55em;font-weight:700;font-size:min(9vw,54px);line-height:1;opacity:0;transform:translateY(20px)}#finale.su .m{opacity:.95;transform:none;transition:all .5s 1.15s}#finale .m .ico{width:1em;height:1em}#finale .m:empty{display:none}
-#pista{transition:filter .4s}body.grigio #pista{transition:filter 1.6s;filter:grayscale(.93) brightness(.8) contrast(1.05)}body.allaFine #sci>:not(#avviso){visibility:hidden!important}
+#pista{transition:filter .4s}body.grigio #pista{transition:filter 1.6s;filter:grayscale(.93) brightness(.8) contrast(1.05)}body.allaFine #sci>:not(#avviso,#film){visibility:hidden!important}
 @media (orientation:landscape){#finale .t span{display:inline-block}#finale .t span+span{margin-left:.22em}#finale .t{font-size:min(17vw,42vh,300px)}}@media (prefers-reduced-motion:reduce){#finale *{transition-duration:.01s!important}}`
 
 export class Finale {

@@ -5,7 +5,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Pro
 const p = await b.newPage(); await p.setViewport({ width: 480, height: 320 }); p.setDefaultTimeout(200000); p.setDefaultNavigationTimeout(200000)
 p.on('pageerror', (e) => console.log('ERR', e.message))
 await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo")
-await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci'"); await new Promise((r) => setTimeout(r, 8000))
+await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci'"); await new Promise((r) => setTimeout(r, 8000)); await p.waitForFunction("__s.S?.fase === 'scia'") // il sipario si apre quando la scheda grafica è pronta: fermando il gioco prima, ripartirebbe da solo sotto la prova
 await p.evaluate(() => { const S = __s.S, sc = __s.scena; S.fase = 'foto'; sc.vero = sc.passo.bind(sc); sc.passo = () => {}; sc.bloccaQualita = true; sc.rr = sc.r.render.bind(sc.r) })
 const nomi = await p.evaluate(() => __s.scena.ap.impianti.map((i) => i.nome))
 let male = 0

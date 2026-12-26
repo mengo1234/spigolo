@@ -1,9 +1,9 @@
-// Quello che si trova uscendo dalla pista: trampolini di neve, stelle alpine nascoste, lo yeti, i pupazzi.
+// Quello che si trova uscendo dalla pista: trampolini di neve, stelle alpine nascoste, i pupazzi. Lo yeti sta in yeti.js.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { VENTO, grumo, metti, solido, tinto, tubo } from './oggetti.js'
 import { bandiera, dipinto, pennellata, stampaVela } from './archi.js'
-import { formaPupazzo, formaStella } from './premi.js'
+import { formaPupazzo, formaStella, stellaVera } from './premi.js'
 import { sostanza } from './sostanze.js'
 import { recinto } from './recinti.js'
 import { scorta } from './scorta.js'
@@ -26,7 +26,6 @@ export class Sorprese {
     const altri = liberi.filter((q) => !this.rampe.some((r) => Math.hypot(r.x - q.x, r.z - q.z) < 25)).sort((a, b) => caso(a.k, 5) - caso(b.k, 5))
     this.stelle = altri.slice(0, 12).map((q, i) => this.stella(q, i))
     this.pupazzi = altri.slice(12, 22).map((q) => this.pupazzo(q))
-    this.yeti = altri[22] ? this.creaYeti(altri[22]) : null
   }
 
   /** Lo snowpark: cinque trampolini in fila a lato di una pista, sul tratto adatto più vicino a dove si parte. */
@@ -172,7 +171,7 @@ export class Sorprese {
     const F = (this.forme ??= {})
     F.fiore ??= formaStella(); F.oro ??= sostanza({ forte: 1.8 })
     F.fascio ??= fascio(); F.fusto ??= new THREE.CylinderGeometry(0.16, 0.6, 18, 10, 1, true).translate(0, 9, 0)
-    const g = new THREE.Mesh(F.fiore, F.oro); g.castShadow = true; g.userData.inAria = true
+    const g = stellaVera(new THREE.Mesh(F.fiore, F.oro)); g.castShadow = true; g.userData.inAria = true
     const tutto = new THREE.Group(), y = this.altezza(q.x, q.z), suolo = (x, z) => this.altezza(q.x + x, q.z + z) - y
     const giro = (r) => Array.from({ length: 25 }, (_, k) => [r * Math.cos(k / 24 * Math.PI * 2), r * Math.sin(k / 24 * Math.PI * 2)])
     tutto.add(g, new THREE.Mesh(F.fusto, F.fascio), dipinto([pennellata(suolo, giro(1.12), giro(1.48), '#ffb01a', 1, 0.08), pennellata(suolo, giro(1.72), giro(1.9), '#ffc838', 0.9, 0.08)]))
@@ -186,15 +185,6 @@ export class Sorprese {
     const pezzi = F.pupazzo.map(([forma, dove]) => { const m = new THREE.Mesh(forma, sostanza()); m.position.set(...dove); m.castShadow = true; m.receiveShadow = true; m.userData.senzaPiede = true; g.add(m); return m })
     g.position.set(q.x, this.altezza(q.x, q.z), q.z); g.rotation.y = Math.atan2(-q.tx, -q.tz); this.scena.add(g)
     return { ...q, o: g, pezzi: pezzi.map((m) => ({ m, p: m.position.clone(), r: m.rotation.clone() })), rotto: 0 }
-  }
-
-  creaYeti(q) {
-    const g = new THREE.Group(), Y = formaYeti()
-    const pezzo = (forma, x, y, z, dove = g) => { const m = new THREE.Mesh(forma, solido()); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; dove.add(m); return m }
-    pezzo(Y.corpo, 0, 0, 0); pezzo(Y.testa, 0, 2.32, 0.08)
-    const braccia = [-1, 1].map((l, i) => { const b = new THREE.Group(); b.position.set(l * 0.6, 1.9, 0); pezzo(Y.braccia[i], 0, 0, 0, b); g.add(b); return b })
-    g.position.set(q.x, this.altezza(q.x, q.z), q.z); this.scena.add(g)
-    return { ...q, o: g, braccia, visto: 0, x0: q.x, z0: q.z }
   }
 
   /** d: la discesa libera. Restituisce gli eventi di questo istante. */
@@ -217,21 +207,6 @@ export class Sorprese {
         q.m.position.set(q.p.x + lx * T, Math.max(0.1, q.p.y + (2 + caso(i, 9) * 2) * T - 4.9 * T * T), q.p.z + lz * T); q.m.rotation.x = q.r.x + T * (i + 1) * 2 })
       if (p.rotto > 45 && Math.hypot(d.x - p.x, d.z - p.z) > 80) { p.rotto = 0; for (const q of p.pezzi) { q.m.position.copy(q.p); q.m.rotation.copy(q.r) } }
     }
-    const y = this.yeti
-    if (y) {
-      const l = Math.hypot(d.x - y.o.position.x, d.z - y.o.position.z)
-      if (!y.visto && l < 34) { y.visto = 0.001; out.push({ tipo: 'yeti' }) }
-      if (y.visto) {
-        y.visto += dt
-        if (y.visto < 2.8) { y.o.rotation.y = Math.atan2(d.x - y.o.position.x, d.z - y.o.position.z); y.braccia[1].rotation.z = 2.5 + 0.5 * Math.sin(this.t * 11) } // saluta
-        else if (y.visto < 10) { // e scappa
-          const dx = y.o.position.x - d.x, dz = y.o.position.z - d.z, L = Math.hypot(dx, dz) || 1, x = y.o.position.x + dx / L * 7 * dt, z = y.o.position.z + dz / L * 7 * dt
-          y.o.position.set(x, this.altezza(x, z) + Math.abs(Math.sin(this.t * 9)) * 0.25, z); y.o.rotation.y = Math.atan2(dx, dz)
-          y.braccia.forEach((b, i) => { b.rotation.z = 0; b.rotation.x = Math.sin(this.t * 9 + i * Math.PI) * 1.2 })
-        } else y.o.visible = false
-        if (y.visto > 60 && Math.hypot(d.x - y.x0, d.z - y.z0) > 150) { y.visto = 0; y.o.visible = true; y.o.position.set(y.x0, this.altezza(y.x0, y.z0), y.z0); for (const b of y.braccia) b.rotation.set(0, 0, 0) }
-      }
-    }
     return out
   }
 }
@@ -244,41 +219,3 @@ function fascio() { // un chiarore, non un tubo: sfuma ai lati, in alto e quando
     fragmentShader: 'varying vec3 vN,vV; varying float vY,vA; uniform float uT; void main(){ vec3 v=normalize(vec3(vV.x,0.,vV.z)); float f=abs(dot(normalize(vN),v)), l=length(vV); float a=pow(f,2.4)*pow(1.-vY,1.4)*smoothstep(3.,14.,l)*(.62+.10*sin(vA*5.+uT*.9)*sin(vY*9.-uT*1.3))*smoothstep(0.,.05,vY+.02); gl_FragColor=vec4(mix(vec3(1.,.62,.02),vec3(1.,.82,.25),vY),a); }' })
 }
 
-/** Lo yeti: pelo a ciuffi, muso grigio-azzurro, occhi vivi, zanne, manone e piedoni. */
-function formaYeti() {
-  const su = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), n = new THREE.Vector3(), M = new THREE.Matrix4(), uno = new THREE.Vector3(1, 1, 1)
-  const pelo = (g, y0, y1) => tinto(g, (x, y) => (y < y0 ? '#b7c8e4' : y < y1 ? '#d7e1f1' : '#eef2f9'))
-  /** Ciuffi sparsi sulla superficie di un ovale, con le punte in giù. */
-  const ciuffi = (quanti, [cx, cy, cz], [rx, ry, rz], lungo, salta = () => false) => Array.from({ length: quanti }, (_, i) => {
-    const y = 1 - 2 * (i + 0.5) / quanti, r = Math.sqrt(1 - y * y), a = i * 2.39996, x = r * Math.cos(a), z = r * Math.sin(a)
-    if (salta(x, y, z)) return null
-    n.set(x / rx, y / ry - 2.6 * (1 - y * y * 0.6) / ry, z / rz).normalize()
-    const L = lungo * (0.7 + 0.7 * caso(i, quanti)), g = new THREE.ConeGeometry(L * 0.26, L, 5, 1, true)
-    g.applyMatrix4(M.compose(new THREE.Vector3(cx + x * rx * 0.97 + n.x * L * 0.3, cy + y * ry * 0.97 + n.y * L * 0.22, cz + z * rz * 0.97 + n.z * L * 0.3), q.setFromUnitVectors(su, n), uno))
-    const quota = cy + y * ry
-    return tinto(g, quota < 0.5 ? '#bccce6' : quota < 1.2 ? '#d5dfef' : i % 5 ? '#eef2f9' : '#dbe5f4')
-  }).filter(Boolean)
-  const ovale = (r, s, dove, y0, y1, seme) => pelo(metti(grumo(r, 0.1, seme, 24), dove, [0, 0, 0], s), y0, y1)
-  const palla = (r, dove, colore, s = null, k = 14) => tinto(metti(new THREE.SphereGeometry(r, k, Math.round(k * 0.7)), dove, [0, 0, 0], s), colore)
-  const zanna = (dove, giu, r, h, colore) => tinto(metti(new THREE.ConeGeometry(r, h, 6), dove, [giu, 0, 0]), colore)
-
-  const corpo = [ovale(0.66, [1, 1.15, 0.86], [0, 1.45, 0], 1.0, 1.65, 1), ...ciuffi(400, [0, 1.45, 0], [0.66, 0.76, 0.57], 0.145, (x, y, z) => z > 0.75 && Math.abs(x) < 0.45 && y < 0.45 && y > -0.6),
-    palla(0.4, [0, 1.32, 0.33], '#c3d2ea', [0.92, 1.12, 0.66], 20)]
-  for (const l of [-1, 1]) {
-    corpo.push(ovale(0.27, [1, 1.7, 1], [l * 0.31, 0.55, 0], 0.35, 0.75, 4), ...ciuffi(90, [l * 0.31, 0.55, 0], [0.27, 0.46, 0.27], 0.13), palla(0.22, [l * 0.34, 0.11, 0.14], '#7c92b2', [1.05, 0.55, 1.5]))
-    for (const k of [-1, 0, 1]) corpo.push(zanna([l * 0.34 + k * 0.11, 0.07, 0.47 - Math.abs(k) * 0.03], Math.PI / 2, 0.035, 0.13, '#2b3344'))
-  }
-  const testa = [ovale(0.4, [1.04, 1, 0.95], [0, 0.04, -0.02], -0.25, 0.1, 2), ...ciuffi(190, [0, 0.04, -0.02], [0.41, 0.4, 0.38], 0.105, (x, y, z) => z > 0.45 && y < 0.55),
-    palla(0.29, [0, -0.02, 0.2], '#8ba3c4', [1, 0.95, 0.72], 22), palla(0.075, [0, -0.02, 0.43], '#46597a', [1.35, 0.9, 1]),
-    palla(0.125, [0, -0.16, 0.355], '#1c2232', [1.15, 0.62, 0.6]), palla(0.06, [0, -0.2, 0.41], '#e0606e', [1.2, 0.5, 0.6])]
-  for (const l of [-1, 1]) testa.push(palla(0.067, [l * 0.115, 0.085, 0.37], '#ffffff'), palla(0.038, [l * 0.11, 0.083, 0.428], '#10131a'), palla(0.013, [l * 0.097, 0.1, 0.463], '#ffffff', null, 8),
-    tubo([l * 0.035, 0.155, 0.43], [l * 0.21, 0.2, 0.36], 0.042, '#eef2f9'), zanna([l * 0.065, -0.135, 0.43], Math.PI, 0.023, 0.08, '#ffffff'), palla(0.085, [l * 0.39, 0.04, 0.02], '#8ba3c4', [0.6, 1, 0.8]))
-  for (let k = -2; k <= 2; k++) testa.push(tinto(metti(new THREE.ConeGeometry(0.055, 0.24, 5), [k * 0.07, 0.45 - Math.abs(k) * 0.02, 0.05 - Math.abs(k) * 0.02], [0.35, 0, -k * 0.32]), '#eef2f9'))
-  const braccia = [-1, 1].map((l) => {
-    const B = [ovale(0.21, [1, 2.3, 1], [l * 0.09, -0.4, 0], -0.55, -0.2, 3 + l), ...ciuffi(120, [l * 0.09, -0.4, 0], [0.21, 0.48, 0.21], 0.13), palla(0.17, [l * 0.14, -0.92, 0.03], '#7c92b2', [1, 1.15, 0.9])]
-    for (const k of [-1, 0, 1]) B.push(zanna([l * 0.14 + k * 0.085, -1.11, 0.07], Math.PI, 0.03, 0.14, '#2b3344'))
-    B.push(tubo([l * 0.14 - l * 0.11, -0.9, 0.06], [l * 0.14 - l * 0.2, -1.0, 0.14], 0.045, '#7c92b2'))
-    return mergeGeometries(B)
-  })
-  return { corpo: mergeGeometries(corpo), testa: mergeGeometries(testa), braccia }
-}

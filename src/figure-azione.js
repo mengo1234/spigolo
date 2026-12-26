@@ -99,7 +99,7 @@ export async function preparaFigure(corpi, mosse, mappa, finito = () => false) {
 export const corpoDi = (i) => O.CORPI[i]
 /** La divisa: blu notte, banda rossa sottile sul petto, sulle maniche e lungo i pantaloni, casco bianco. Nessuno stemma. */
 export const DIVISA = (parte, k) => {
-  const Q = O.PARTE, BLU = '#14234a', SCURO = '#0c1630', ROSSO = '#c4141f', BIANCO = '#eef1f4'
+  const Q = O.PARTE, BLU = '#121d40', SCURO = '#0a1024', ROSSO = '#b8121c', BIANCO = '#eef1f4'
   switch (parte) {
     case Q.busto: { const b = k >> 1; return b === 0 ? SCURO : b === 4 ? ROSSO : BLU }
     case Q.braccio: return k === 1 ? ROSSO : k === 4 ? SCURO : BLU

@@ -53,10 +53,11 @@ export function muratura() {
         if(strato>7.5&&strato<8.5){ float f=uv.x*3.1-tempo*5.2+uv.y; vento=min(1.,uv.x*1.3); ondaM=vento*(.13*sin(f)+.05*sin(f*2.3+1.7)); objectNormal=normalize(objectNormal+vec3(cos(f)*.42*vento,0.,0.)*sign(objectNormal.z+.001)); }`),
       '#include <begin_vertex>', '#include <begin_vertex>\nif(vento>0.){ transformed.z+=ondaM; transformed.y-=.05*vento*(1.+sin(tempo*2.1+uv.y)); }')
     let f = sost(s.fragmentShader, '#include <common>', `#include <common>
-      uniform sampler2DArray tavole, rilievi; varying vec2 vUvM; varying float vStr;
+      uniform sampler2DArray tavole, rilievi; varying vec2 vUvM; varying float vStr; uniform float tempo;
       uniform int fogliPronti; const vec3 MEDIE[8]=vec3[8](${MEDIE.map((m) => `vec3(${m.map((v) => v.toFixed(3))})`)});
-      const int FO[13]=int[13](0,1,2,3,4,-1,-1,-1,-1,-1,5,6,7); // quale foglio per ogni strato
-      const float RUV[13]=float[13](.8,.86,.93,.93,.9,.78,.42,.93,.85,.5,.8,.84,.92); const float MET[13]=float[13](0.,0.,0.,0.,0.,0.,.55,0.,0.,0.,0.,0.,0.);`)
+      const int FO[16]=int[16](0,1,2,3,4,-1,-1,-1,-1,-1,5,6,7,-1,-1,-1); // quale foglio per ogni strato
+      const float RUV[16]=float[16](.8,.86,.93,.93,.9,.78,.42,.93,.85,.5,.8,.84,.92,.9,.05,.8); const float MET[16]=float[16](0.,0.,0.,0.,0.,0.,.55,0.,0.,0.,0.,0.,0.,0.,0.,0.);
+      vec3 fossetta(vec2 u){ vec2 g=vec2(u.x*8.,(u.y-.028)/.027); if(u.x>1.5||g.y<0.||g.y>3.) return vec3(0.); g.x+=.5*mod(floor(g.y),2.); vec2 c=fract(g)-.5; return vec3(c,1.-smoothstep(.26,.44,length(c))); } // i tondi pressati nel vetro del boccale`)
     f = sost(f, '#include <map_fragment>', `int st=int(vStr+.5), fo=FO[st]; float lungi=length(vViewPosition); bool legnoso=st==0||st==10; vec3 rnm=vec3(.5,.5,1.);
       { vec3 dis=texture(tavole,vec3(vUvM,float(max(fo,0)))).rgb, ril=texture(rilievi,vec3(vUvM,float(max(fo,0)))).rgb; if(fo>=fogliPronti) dis=MEDIE[max(fo,0)]; else if(fo>=0) rnm=ril; if(fo>=0){ if(legnoso){ float gl=dot(dis,vec3(.35,.5,.15)); dis=mix(vec3(gl)*vec3(1.1,1.,.86),dis,.5); } diffuseColor.rgb*=dis*mix(.42,1.,smoothstep(.1,.75,rnm.b)); } }`)
     f = sost(f, '#include <color_fragment>', `#include <color_fragment>
@@ -64,6 +65,17 @@ export function muratura() {
       if(st==0){ // ogni fila ha il suo tono (quello di ogni asse lo dà pezzi.js, giunta per giunta), e il legno vecchio perde un po' di colore
         float asse=floor(vUvM.y*${TAVOLE}.), ta=fract(sin(asse*12.9898)*43758.5453); diffuseColor.rgb*=.74+.52*ta;
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.5,.2)))*vec3(1.05,1.,.93),.12+.5*ta*ta*ta); }
+      if(st==13){ // la tela: fili di trama e ordito, cuciture lungo le stecche (x = quanto dista la cucitura) e orlo (y = quanto dista il fondo)
+        vec2 fw=fwidth(vUvM)*430.; float fili=(in3(vec3(vUvM.x*20.,vUvM.y*430.,1.))-.5)*(1.-smoothstep(.3,.9,fw.y))+(in3(vec3(vUvM.x*430.,vUvM.y*20.,9.))-.5)*(1.-smoothstep(.3,.9,fw.x)), cuc=min(abs(vUvM.x),abs(vUvM.y));
+        diffuseColor.rgb*=1.+.1*fili; diffuseColor.rgb*=.9+.1*smoothstep(.0,.05,cuc); diffuseColor.rgb*=.9+.16*in3(vPm*vec3(5.,1.3,5.)); // dove è doppia passa meno luce; aloni di pioggia
+        float px=fwidth(cuc)+1e-5, filo=1.-smoothstep(.0009,.0009+px,abs(cuc-.017)), lungo=abs(vUvM.x)<abs(vUvM.y)?vUvM.y:vUvM.x; diffuseColor.rgb*=1.-.24*filo*smoothstep(.2,.4,abs(fract(lungo*190.)-.5)*2.)*(1.-smoothstep(.004,.012,fwidth(lungo)*3.)); }
+      if(st==14){ // vetro pieno: al centro la birra è fonda, verso il bordo si schiarisce e il vetro fa il filo scuro
+        float nv=clamp(dot(normalize(vNm),normalize(cameraPosition-vPm)),0.,1.), alto=vUvM.y; vec3 c=diffuseColor.rgb, fo3=fossetta(vUvM);
+        c*=mix(vec3(1.7,1.6,1.5),vec3(1.02,.86,.62),smoothstep(.15,.95,nv)); c*=mix(.42,1.,smoothstep(.04,.34,nv)); c*=.82+.5*smoothstep(.0,.13,alto);
+        c*=1.+fo3.z*(-1.3*fo3.y-.7*fo3.x); 
+        if(lungi<4.){ float n=vUvM.x*26., col=floor(n), rr=ih(vec3(col,3.,7.)); vec2 b=vec2(fract(n)-.5,(alto*150.-tempo*(.5+rr))); float ce=floor(b.y), h2=ih(vec3(col,ce,1.)); float d=length(vec2(b.x*1.1+.5*(h2-.5),fract(b.y)-.5)); c+=(c*.9+vec3(.03,.025,.015))*step(.74,h2)*(1.-smoothstep(.06+.1*h2,.14+.12*h2,d))*(1.-smoothstep(2.,4.,lungi)); }
+        diffuseColor.rgb=mix(vec3(.5,.58,.6)*(.35+.65*nv),c,smoothstep(.008,.013,alto)); }
+      if(st==15&&lungi<5.){ vec2 us=vUvM; float bo=in3(vec3(us*520.,2.)), gr=in3(vec3(us*170.,5.)); diffuseColor.rgb*=.86+.16*bo+.1*gr-.22*smoothstep(.72,.95,gr*.6+bo*.4); }
       ${f.includes('vAO') ? `if(legnoso){ float esp=smoothstep(.4,1.,vAO)*smoothstep(.15,.85,in3(vPm*vec3(.8,1.7,.8))*.6+in3(vPm*vec3(3.,6.,3.))*.4); diffuseColor.rgb=mix(diffuseColor.rgb, (vec3(dot(diffuseColor.rgb,vec3(.34,.42,.24)))*1.12+.012)*vec3(1.03,1.,.95), .62*esp); }` : ''} // dove prende sole e pioggia il larice ingrigisce
       ${f.includes('vAO') ? `if(fo>=0&&lungi<${sporco}){ // le pareti si sporcano: colature sotto gronde e davanzali, schizzi e umido al piede del muro
         float par=(1.-smoothstep(.35,.7,abs(vNm.y)))*(1.-smoothstep(${sporco}*.5,${sporco},lungi)), corre=(vPm.x+vPm.z*.83)*(3.6+2.*in3(vec3(vPm.xz*.23,2.))), riga=in3(vec3(corre,vPm.y*.62,vPm.x-vPm.z))*.72+in3(vec3(corre*2.7,vPm.y*1.1,5.))*.28, cola=smoothstep(.58,.9,riga)*(.25+.75*in3(vPm*.9))*(.3+.7*(1.-smoothstep(.55,.95,vAO))); // più forti dove si è al riparo di una gronda o di un davanzale: di lì l'acqua cola
@@ -73,9 +85,20 @@ export function muratura() {
     f = sost(f, '#include <roughnessmap_fragment>', 'float roughnessFactor=RUV[st];'); f = sost(f, '#include <metalnessmap_fragment>', 'float metalnessFactor=MET[st];')
     f = sost(f, '#include <emissivemap_fragment>', 'if(st==9) totalEmissiveRadiance+=vColor.rgb*1.15;')
     // la neve al sole rimanda la luce in su, sulle pareti in ombra: così la pietra e le assi si leggono anche dietro casa
-    f = sost(f, '#include <aomap_fragment>', `{ vec3 nW=inverseTransformDirection(normal,viewMatrix); float su=.5-.5*nW.y; reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.95,.88)*(.05+.42*su*su)${f.includes('vAO') ? '*smoothstep(.2,1.,vAO)' : ''}; }\n#include <aomap_fragment>`)
+    f = sost(f, '#include <aomap_fragment>', `{ vec3 nW=inverseTransformDirection(normal,viewMatrix); float su=.5-.5*nW.y; reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.95,.88)*(.05+.42*su*su)${f.includes('vAO') ? '*smoothstep(.2,1.,vAO)' : ''}; }
+      if(st==14) reflectedLight.indirectDiffuse+=diffuseColor.rgb*.42;
+      #if NUM_DIR_LIGHTS > 0
+        if(st==13) reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*max(0.,-dot(normal,directionalLights[0].direction))*.075${f.includes('vAO') ? '*vAO' : ''}; // contro sole la tela si accende
+      #endif\n#include <aomap_fragment>`)
     f = sost(f, '#include <normal_fragment_maps>', `{ vec3 rn=vec3(rnm.xy*2.-1.,0.); rn.z=sqrt(max(.05,1.-dot(rn.xy,rn.xy))); vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 s0=dFdx(vUvM), s1=dFdy(vUvM);
       if(fo>=0){ vec3 a=cross(q1,normal), b=cross(normal,q0), T=a*s0.x+b*s1.x, B=a*s0.y+b*s1.y; float dd=max(dot(T,T),dot(B,B)); if(dd>0.){ dd=inversesqrt(dd); normal=normalize(T*dd*rn.x+B*dd*rn.y+normal*rn.z); } }
+      if(st==3&&lungi<11.){ // l'intonaco passato a mano: onde larghe della cazzuola e grana di sabbia
+        float qi=1.-smoothstep(4.,11.,lungi), hi=.0075*in3(vPm*vec3(5.,8.,5.))+.0034*in3(vPm*21.)+(lungi<4.?.0011*in3(vPm*95.):0.); vec3 r3=cross(q1,normal), r4=cross(normal,q0); float di=dot(q0,r3);
+        vec3 gi=sign(di)*(dFdx(hi)*r3+dFdy(hi)*r4); float li=abs(di)*.5, lh=length(gi); if(lh>li) gi*=li/lh; normal=normalize(abs(di)*normal-qi*gi); }
+      if(st>=13&&lungi<14.){ float hh;
+        if(st==13){ float cu=min(abs(vUvM.x),abs(vUvM.y)); hh=(1.-smoothstep(5.,14.,lungi))*(.012*in3(vPm*vec3(6.,2.,6.))+.0022*in3(vPm*vec3(17.,7.,17.)))+(1.-smoothstep(1.5,4.,lungi))*.0008*smoothstep(.028,.016,cu); } // grinze, ribattuta, trama
+        else if(st==14) hh=-.0028*fossetta(vUvM).z; else hh=.0022*in3(vec3(vUvM*170.,5.))+.0007*in3(vec3(vUvM*520.,2.));
+        vec3 r5=cross(q1,normal), r6=cross(normal,q0); float d5=dot(q0,r5); vec3 g5=sign(d5)*(dFdx(hh)*r5+dFdy(hh)*r6); float l5=abs(d5)*.7, m5=length(g5); if(m5>l5) g5*=l5/m5; normal=normalize(abs(d5)*normal-g5); }
       if(st==7&&lungi<${crosta}){ // la neve vera non è liscia: gobbe del vento, crosta, grani
         float qn=1.-smoothstep(${crosta}*.35,${crosta},lungi), hn=.05*in3(vPm*1.6)+.011*(1.-smoothstep(6.,15.,lungi))*in3(vPm*6.)+(lungi<8.?.003*in3(vPm*30.):0.); vec3 r1=cross(q1,normal), r2=cross(normal,q0); float de=dot(q0,r1);
         vec3 gr2=sign(de)*(dFdx(hn)*r1+dFdy(hn)*r2); float lim=abs(de)*.55, lg=length(gr2); if(lg>lim) gr2*=lim/lg; normal=normalize(abs(de)*normal-qn*gr2); } }`)
@@ -84,23 +107,37 @@ export function muratura() {
 }
 
 // ───────── I vetri: dentro c'è una stanza che scorre quando ti sposti, davanti le tende, sopra il cielo riflesso
-/** Quattro file: 0 stanze buie, 1 accese (quattro finestre), 2 e 3 le stesse per le vetrate grandi (due per fila). */
+/** In fondo alle sale nuove: il bancone con le bottiglie, oppure il camino acceso e la cantinetta. */
+function fondoSala(x, w, k, chiara, C) {
+  const da = k ? w * 0.46 : 0, l = w * 0.5, R = (c, a, b, u, v) => { x.fillStyle = c; x.fillRect(da + a, b, u, v) }
+  if (chiara) {
+    R('#4b3a2b', 10, 56, l - 20, 76); for (let f = 0; f < 3; f++) { R('#c9a066', 14, 78 + f * 25, l - 28, 3); for (let q = 0, u = 20; u < l - 34; q++, u += 9 + 7 * C(q + f * 31)) { const h = 11 + 8 * C(q * 3 + f); R(['#5d7d4e', '#7a2f22', '#c99a3a', '#e9e2d0', '#33505e'][Math.floor(C(q * 7 + f * 3) * 5)], u, 78 + f * 25 - h, 5, h); R('rgba(255,255,255,.35)', u + 1, 78 + f * 25 - h, 1.2, h) } }
+    R('#e8e1d4', 0, 146, l, 5); R('#6a7175', 4, 151, l - 8, 34); for (let u = 12; u < l - 10; u += 13) R('rgba(20,24,28,.35)', u, 153, 1.5, 32); R('#b9bdc0', l * 0.4, 124, 26, 22); R('#2b2e31', l * 0.4 + 4, 130, 18, 9)
+  } else {
+    R('#6f6a62', l * 0.12, 36, l * 0.34, 150); for (let q = 0; q < 40; q++) R(`rgba(${C(q) > 0.5 ? '235,228,214' : '30,26,22'},.16)`, l * 0.12 + C(q * 3) * l * 0.28, 38 + C(q * 5) * 140, 14 + 12 * C(q * 7), 8); R('#17110d', l * 0.16, 118, l * 0.26, 52)
+    for (let q = 0; q < 9; q++) { const u = da + l * (0.19 + 0.022 * q), h = 18 + 20 * C(q * 9); x.fillStyle = q % 2 ? '#ffb347' : '#ff7a1c'; x.beginPath(); x.moveTo(u - 7, 168); x.quadraticCurveTo(u - 5, 168 - h * 0.6, u, 168 - h); x.quadraticCurveTo(u + 6, 168 - h * 0.5, u + 7, 168); x.fill() }
+    R('#231a13', l * 0.56, 60, l * 0.4, 116); for (let a = 0; a < 7; a++) for (let b = 0; b < 6; b++) { x.fillStyle = C(a * 7 + b) > 0.25 ? '#5a2030' : '#c7a65a'; x.beginPath(); x.arc(da + l * 0.6 + a * l * 0.053, 74 + b * 18, 5, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.3)'; x.fillRect(da + l * 0.6 + a * l * 0.053 - 2, 71 + b * 18, 2, 2) }
+  }
+}
+/** Otto file, a coppie buia e accesa: 0-1 quattro finestre; 2-3 due sale rustiche; 4-5 due sale chiare, col bancone e le lampade tonde; 6-7 due sale di larice scuro, col camino e la cantinetta. */
+export const FILE_STANZE = 8
 function stanze() {
-  const c = tela(1024), x = c.getContext('2d'), S = 256
-  for (let r = 0; r < 4; r++) for (let k = 0, n = r < 2 ? 4 : 2; k < n; k++) {
-    const w = 1024 / n, X = k * w, Y = r * S, accesa = r % 2, grande = r > 1, C = (q) => caso(q * 1.7 + k * 5.3 + (r >> 1) * 11.9)
+  const c = tela(1024, 2048), x = c.getContext('2d'), S = 256
+  for (let r = 0; r < 8; r++) for (let k = 0, n = r < 2 ? 4 : 2; k < n; k++) {
+    const w = 1024 / n, X = k * w, Y = r * S, accesa = r % 2, grande = r > 1, chiara = r >> 1 === 2, scura = r >> 1 === 3, C = (q) => caso(q * 1.7 + k * 5.3 + (r >> 1) * 11.9)
     x.save(); x.beginPath(); x.rect(X, Y, w, S); x.clip(); x.translate(X, Y)
-    x.fillStyle = '#b98248'; x.fillRect(0, 0, w, S)
-    for (let u = 0, q = 0; u < w; u += 15 + 9 * C(q), q++) { const l = 0.05 + 0.2 * C(q * 3); x.fillStyle = C(q) > 0.5 ? `rgba(60,30,10,${l})` : `rgba(255,214,150,${l})`; x.fillRect(u, 0, 14, S); x.fillStyle = 'rgba(40,20,8,.5)'; x.fillRect(u, 0, 1.4, S) } // la boiserie
-    x.fillStyle = '#6b4322'; x.fillRect(0, 0, w, 34); for (let u = C(1) * 30; u < w; u += 52) { x.fillStyle = '#3d2512'; x.fillRect(u, 0, 15, 36) } x.fillStyle = 'rgba(30,14,6,.55)'; x.fillRect(0, 34, w, 7) // soffitto e travi
+    x.fillStyle = chiara ? '#cfc3ae' : scura ? '#7d5a3c' : '#b98248'; x.fillRect(0, 0, w, S)
+    for (let u = 0, q = 0; u < w; u += 15 + 9 * C(q), q++) { const l = (chiara ? 0.03 : 0.05) + (chiara ? 0.05 : 0.2) * C(q * 3); x.fillStyle = C(q) > 0.5 ? `rgba(60,30,10,${l})` : `rgba(255,214,150,${l})`; x.fillRect(u, 0, 14, S); x.fillStyle = chiara ? 'rgba(90,70,50,.12)' : 'rgba(40,20,8,.5)'; x.fillRect(u, 0, 1.4, S) } // la boiserie
+    x.fillStyle = chiara ? '#d9d2c4' : '#6b4322'; x.fillRect(0, 0, w, 34); for (let u = C(1) * 30; u < w; u += 52) { x.fillStyle = chiara ? '#b89a72' : '#3d2512'; x.fillRect(u, 0, chiara ? 6 : 15, 36) } x.fillStyle = 'rgba(30,14,6,.55)'; x.fillRect(0, 34, w, 7) // soffitto e travi
+    if (r > 3) fondoSala(x, w, k, chiara, C)
     // in fondo: una finestra dall'altra parte, quadretti, corna, la mensola coi piatti
-    for (let q = 0, u = 18 + 30 * C(2); u < w - 60; q++, u += 74 + 50 * C(q + 4)) {
+    for (let q = 0, u = 18 + 30 * C(2) + (r > 3 ? w * (k ? 0 : 0.52) : 0); u < (r > 3 && k ? w * 0.42 : w - 60); q++, u += 74 + 50 * C(q + 4)) {
       const t = C(q * 7 + 3); if (t < 0.34) { x.fillStyle = '#5a371b'; x.fillRect(u - 5, 62, 58, 66); x.fillStyle = '#cfe2f4'; x.fillRect(u, 67, 48, 56); x.fillStyle = '#5a371b'; x.fillRect(u + 22, 67, 4, 56); x.fillRect(u, 92, 48, 4); x.fillStyle = 'rgba(250,246,236,.85)'; x.fillRect(u, 67, 9, 56); x.fillRect(u + 39, 67, 9, 56) }
       else if (t < 0.6) { x.fillStyle = '#3a2412'; x.fillRect(u, 66, 40, 34); x.fillStyle = ['#7fa08a', '#8fa7c0', '#c9b287'][Math.floor(C(q) * 3)]; x.fillRect(u + 5, 71, 30, 24); x.fillStyle = '#e8e4da'; x.beginPath(); x.moveTo(u + 5, 92); x.lineTo(u + 17, 76); x.lineTo(u + 35, 95); x.lineTo(u + 5, 95); x.fill() }
       else if (t < 0.82) { x.fillStyle = '#4a2c14'; x.fillRect(u, 96, 58, 5); for (let e = 0; e < 5; e++) { x.fillStyle = ['#e9e2d2', '#7a2b20', '#e9e2d2', '#2f5a48', '#caa25a'][e]; if (e % 2) x.fillRect(u + 4 + e * 11, 78, 7, 18); else { x.beginPath(); x.arc(u + 8 + e * 11, 87, 8, 0, 7); x.fill() } } }
       else { x.strokeStyle = '#e4d6b8'; x.lineWidth = 4; for (const l of [-1, 1]) { x.beginPath(); x.moveTo(u + 22, 98); x.quadraticCurveTo(u + 22 + l * 26, 92, u + 22 + l * 24, 66); x.moveTo(u + 22 + l * 17, 90); x.lineTo(u + 22 + l * 34, 80); x.stroke() } x.fillStyle = '#4a2c14'; x.beginPath(); x.ellipse(u + 22, 104, 9, 12, 0, 0, 7); x.fill() }
     }
-    if (C(20) > 0.55) { const u = w * (0.1 + 0.6 * C(21)); x.fillStyle = '#4f7a63'; x.fillRect(u, 84, 74, 130); for (let a = 0; a < 4; a++) for (let b = 0; b < 7; b++) { x.fillStyle = `rgba(${210 + 30 * C(a + b * 4)},${226},${200},.24)`; x.beginPath(); x.arc(u + 11 + a * 17.5, 96 + b * 18, 6, 0, 7); x.fill() } x.fillStyle = '#3a5a49'; x.fillRect(u - 5, 78, 84, 8) } // la stufa di maiolica
+    if (C(20) > 0.55 && r < 4) { const u = w * (0.1 + 0.6 * C(21)); x.fillStyle = '#4f7a63'; x.fillRect(u, 84, 74, 130); for (let a = 0; a < 4; a++) for (let b = 0; b < 7; b++) { x.fillStyle = `rgba(${210 + 30 * C(a + b * 4)},${226},${200},.24)`; x.beginPath(); x.arc(u + 11 + a * 17.5, 96 + b * 18, 6, 0, 7); x.fill() } x.fillStyle = '#3a5a49'; x.fillRect(u - 5, 78, 84, 8) } // la stufa di maiolica
     // i tavoli apparecchiati, le panche con lo schienale, le sedie col cuore
     x.fillStyle = 'rgba(48,26,12,.92)'; x.fillRect(0, 168, w, 9); for (let u = 6; u < w; u += 21) x.fillRect(u, 176, 9, 50)
     for (let q = 0, m = grande ? 3 : 1; q < m; q++) {
@@ -108,7 +145,7 @@ function stanze() {
       x.fillStyle = ['#b8322a', '#f0e6d2', '#3f6a55'][Math.floor(C(q + 31) * 3)]; x.fillRect(cx - L, 184, 2 * L, 26); x.fillStyle = 'rgba(255,250,238,.75)'; x.fillRect(cx - L * 0.45, 184, L * 0.9, 34); x.fillStyle = '#5b3417'; x.fillRect(cx - L - 4, 181, 2 * L + 8, 6)
       for (let e = 0; e < 5; e++) { const u = cx - L * 0.8 + e * L * 0.38; if (C(e + q * 9 + 40) > 0.55) { x.fillStyle = '#f6c55a'; x.fillRect(u, 164, 9, 17); x.fillStyle = '#fff'; x.fillRect(u, 160, 9, 5) } else if (C(e * 3 + q + 50) > 0.4) { x.fillStyle = '#f4efe4'; x.beginPath(); x.ellipse(u + 5, 180, 12, 3.4, 0, 0, 7); x.fill() } }
       x.fillStyle = '#fff2b8'; x.fillRect(cx - 2, 166, 4, 14); x.fillStyle = '#ffd36a'; x.beginPath(); x.ellipse(cx, 162, 3, 5, 0, 0, 7); x.fill()
-      for (const l of [-1, 1]) { const u = cx + l * L * 0.62; x.fillStyle = '#4a2a12'; x.beginPath(); x.moveTo(u - 21, 256); x.lineTo(u - 17, 196); x.quadraticCurveTo(u, 184, u + 17, 196); x.lineTo(u + 21, 256); x.fill(); x.fillStyle = '#b98248'; x.beginPath(); x.moveTo(u, 219); x.bezierCurveTo(u - 13, 206, u - 5, 199, u, 207); x.bezierCurveTo(u + 5, 199, u + 13, 206, u, 219); x.fill() }
+      for (const l of [-1, 1]) { const u = cx + l * L * 0.62; x.fillStyle = chiara ? '#3b3f42' : scura ? '#6d4a2c' : '#4a2a12'; x.beginPath(); x.moveTo(u - 21, 256); x.lineTo(u - 17, 196); x.quadraticCurveTo(u, 184, u + 17, 196); x.lineTo(u + 21, 256); x.fill(); x.fillStyle = '#b98248'; x.beginPath(); x.moveTo(u, 219); x.bezierCurveTo(u - 13, 206, u - 5, 199, u, 207); x.bezierCurveTo(u + 5, 199, u + 13, 206, u, 219); x.fill() }
     }
     // di giorno le stanze spente restano in penombra; poi la lampada, che si accende sopra tutto
     x.fillStyle = accesa ? 'rgba(120,52,8,.2)' : 'rgba(20,20,26,.72)'; x.fillRect(0, 0, w, S)
@@ -123,16 +160,16 @@ function stanze() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t
 }
 function tende() {
-  const c = tela(1024), x = c.getContext('2d'), S = 256
+  const c = tela(1024, 2048), x = c.getContext('2d'), S = 256
   const piega = (x0, x1, y0, y1, col, stringi = 0.6, quadri = false) => { // un telo che si raccoglie verso il basso, con le pieghe
     const W = x1 - x0, P = (t, v) => x0 + W * t * (1 - stringi * v * v), n = 9
     for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; x.fillStyle = col; x.beginPath(); x.moveTo(P(a, 0), y0); for (let v = 0; v <= 1.001; v += 0.125) x.lineTo(P(b, v) + Math.sign(W), y0 + (y1 - y0) * v); for (let v = 1; v >= -0.001; v -= 0.125) x.lineTo(P(a, v), y0 + (y1 - y0) * v); x.fill(); for (let e = 0; e < 5; e++) { const c = i / n + e / n / 5, d = c + 1 / n / 5; x.fillStyle = `rgba(74,66,62,${(0.46 * (0.5 - 0.5 * Math.cos(2 * PI * (e + 0.5) / 5 + 0.7 * caso(i)))).toFixed(3)})`; x.beginPath(); x.moveTo(P(c, 0), y0); for (let v = 0; v <= 1.001; v += 0.125) x.lineTo(P(d, v) + Math.sign(W) * 0.6, y0 + (y1 - y0) * v); for (let v = 1; v >= -0.001; v -= 0.125) x.lineTo(P(c, v), y0 + (y1 - y0) * v); x.fill() } }
     if (quadri) for (let v = 0.04; v < 1; v += 0.11) { x.fillStyle = 'rgba(176,34,30,.42)'; x.beginPath(); x.moveTo(P(0, v), y0 + (y1 - y0) * v); x.lineTo(P(1, v), y0 + (y1 - y0) * v); x.lineTo(P(1, v + 0.05), y0 + (y1 - y0) * (v + 0.05)); x.lineTo(P(0, v + 0.05), y0 + (y1 - y0) * (v + 0.05)); x.fill() }
   }
   const pizzo = (X, W, y0, h, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(X, y0); x.lineTo(X + W, y0); x.lineTo(X + W, y0 + h); for (let u = W; u > 0; u -= 16) x.arc(X + u - 8, y0 + h, 8, 0, PI); x.lineTo(X, y0 + h); x.fill(); for (let u = 0; u < W; u += 16) { x.fillStyle = 'rgba(100,86,70,.2)'; x.fillRect(X + u, y0, 6, h) } for (let u = 8; u < W; u += 16) { x.clearRect(X + u - 1.5, y0 + h - 4, 4, 4) } }
-  for (let r = 0; r < 4; r++) for (let k = 0, n = r < 2 ? 4 : 2; k < n; k++) {
+  for (let r = 0; r < 8; r++) for (let k = 0, n = r < 2 ? 4 : 2; k < n; k++) {
     const w = 1024 / n, X = k * w, Y = r * S, p = 'rgba(247,243,234,.96)'; x.save(); x.beginPath(); x.rect(X, Y, w, S); x.clip()
-    if (r > 1) { if (k) { piega(X, X + 74, Y, Y + S, p, 0.35); piega(X + w, X + w - 74, Y, Y + S, p, 0.35) } }
+    if (r > 1) { if (r < 4 ? k : r > 5 && !k) { piega(X, X + 74, Y, Y + S, p, 0.35); piega(X + w, X + w - 74, Y, Y + S, p, 0.35) } }
     else if (k === 0) { piega(X, X + 104, Y, Y + S, p); piega(X + w, X + w - 104, Y, Y + S, p) }
     else if (k === 1) { pizzo(X, w, Y, 44, p); pizzo(X, w, Y + 142, 100, 'rgba(247,243,234,.9)'); x.fillStyle = 'rgba(120,84,40,.95)'; x.fillRect(X, Y + 139, w, 4) }
     else if (k === 2) { piega(X, X + 92, Y, Y + S, p, 0.5, true); piega(X + w, X + w - 92, Y, Y + S, p, 0.5, true); pizzo(X, w, Y, 30, 'rgba(200,60,52,.95)') }
@@ -153,7 +190,7 @@ export function vetri() {
     s.vertexShader = sost(sost(s.vertexShader, '#include <common>', '#include <common>\nvarying vec2 vUvV;'), '#include <begin_vertex>', '#include <begin_vertex>\nvUvV=uv;')
     let f = sost(s.fragmentShader, '#include <common>', '#include <common>\nuniform sampler2D stanze, tende; uniform samplerCube dintorni; uniform float quantoDintorni; varying vec2 vUvV; vec3 dentro, telo; float copre, vivo, brina;')
     f = sost(f, '#include <map_fragment>', `{
-      float riga=clamp(floor((1.-vUvV.y)*4.),0.,3.), n=riga<2.?4.:2.; vec2 passo=vec2(1./n,.25), cas=vec2(floor(vUvV.x*n),3.-riga), l=(vUvV-cas*passo)/passo;
+      float riga=clamp(floor((1.-vUvV.y)*8.),0.,7.), n=riga<2.?4.:2.; vec2 passo=vec2(1./n,.125), cas=vec2(floor(vUvV.x*n),7.-riga), l=(vUvV-cas*passo)/passo;
       vec3 P=-vViewPosition, px=dFdx(P), py=dFdy(P), N=normalize(cross(px,py)), R=normalize(P); if(dot(N,R)>0.) N=-N;
       vec2 ux=dFdx(vUvV), uy=dFdy(vUvV); float giu=max(.12,-dot(R,N)), E=dot(px,px), F=dot(px,py), G=dot(py,py), D=max(E*G-F*F,1e-14);
       vec3 L=R/giu+N; float dx=dot(L,px), dy=dot(L,py); vec2 sposta=((G*dx-F*dy)/D*ux+(E*dy-F*dx)/D*uy)/passo; // un metro dentro, in quadri della finestra
@@ -247,7 +284,20 @@ export function pesta() {
   x.putImageData(I, 0, 0); x.globalCompositeOperation = 'source-atop'
   for (let k = 0; k < 24; k++) { const a = caso(k * 5) * 6.28, X = caso(k * 3) * w, Y = caso(k * 7) * w; for (const s of [-1, 1]) impronta(x, X + Math.cos(a) * 16 * s + Math.sin(a) * 26 * s, Y + Math.sin(a) * 16 * s - Math.cos(a) * 26 * s, a + 0.12 * s, k, 512, 0.62) }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4
-  return new THREE.MeshStandardMaterial({ map: t, vertexColors: true, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 })
+  const m = new THREE.MeshStandardMaterial({ map: t, vertexColors: true, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 })
+  // Dove una cosa tocca terra (Cantiere.tocca e attacchi in edile.js): x del disegno da 99 a 101 = sotto una gamba, oltre 200 = lungo un muro, coi metri in x e la distanza dal muro in y.
+  m.customProgramCacheKey = () => 'pesta'; m.onBeforeCompile = (s) => { // trasparente: ombre.js non lo veste d'inverno, si compila così com'è
+    s.vertexShader = sost(sost(s.vertexShader, '#include <common>', '#include <common>\nvarying vec2 vCo;'), '#include <uv_vertex>', '#include <uv_vertex>\nvCo=uv;')
+    s.fragmentShader = sost(sost(s.fragmentShader, '#include <common>', '#include <common>\nvarying vec2 vCo; float ch(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); } float cn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(ch(i),ch(i+vec2(1,0)),f.x),mix(ch(i+vec2(0,1)),ch(i+vec2(1,1)),f.x),f.y); }'),
+      '#include <normal_fragment_begin>', `#ifdef USE_COLOR_ALPHA
+      if(vCo.x>50.){ float forza=vColor.a;
+        if(vCo.x<150.){ vec2 q=abs(vCo-vec2(100.,0.)); q*=q*q; float l=pow(q.x+q.y,.3333), o=1.-smoothstep(.22,1.,l); diffuseColor=vec4(.018,.018,.024,pow(o,1.25)*forza); }
+        else { float u=vCo.x-200., v=vCo.y, n=cn(vec2(u*1.7,v*2.))*.6+cn(vec2(u*7.,v*9.))*.4, o=1.-smoothstep(0.,.34+.2*n,v); // nell'angolo c'è sempre ombra, umido e sporco
+          diffuseColor=vec4(mix(vec3(.045,.04,.035),vec3(.018,.018,.024),o),min(.94,pow(o,1.3)*.8+.36*(1.-smoothstep(.1,.6,v+.45*(n-.5))))*forza); } }
+      #endif
+      #include <normal_fragment_begin>`)
+  }
+  return m
 }
 
 // ───────── Il fumo dei camini: quadretti che salgono, si allargano e si sciolgono, sempre girati verso chi guarda
