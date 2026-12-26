@@ -34,6 +34,9 @@ export class Guardia {
   /** Chi ha già preparato i programmi per conto suo lo dice qui. */
   pronti(lista) { for (const o of lista) for (const m of [o.material].flat()) if (m) this.stato(m).set(specie(o), 2) }
 
+  /** Cose che non si vedono ancora ma fra poco sì (il fuoco, quando ci si avvicina a un mezzo): in fila adesso, uno per fotogramma, così poi compaiono subito. */
+  prepara(lista, scena, camera) { const ora = this.ora; this.ora = scena; for (const o of lista) for (const m of [o.material].flat()) if (m) this.vede(m, o, camera, this.dove ?? null); this.ora = ora }
+
   /** Dopo ogni fotogramma: un materiale per volta (di più se tanto non si vede). */
   passo(quanti = 1) {
     const r = this.r
