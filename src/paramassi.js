@@ -10,6 +10,8 @@ const RUGGINE = [0x6e3f28, 0x7d4a2e, 0x5c3524], ZINCO = 0xa9b0b4, CAVO = 0x4b4a4
 const LAMA = [[0, 0.36], [0.05, 0.42], [0.05, 0.5], [0, 0.56], [0.05, 0.62], [0.05, 0.7], [0, 0.76]] // il profilo a doppia onda: [verso la strada, quota]
 
 /** p: punti [x, z] della linea; dentro: +1 se la strada sta a sinistra di chi va da un punto al prossimo, −1 se a destra. */
+/** Il guardrail a tramontana del piazzale del passo, dietro la Panorama-Hütte: ricalcato dall'alto, dal rifugio fin dove tocca la statale. */
+export const CIGLIO_GIOVO = [[1317.6, 1346.2], [1321.2, 1346.8], [1324.8, 1347.4], [1328.3, 1348.1], [1331.9, 1348.9], [1335.4, 1349.6], [1338.9, 1350.5], [1342.5, 1351.4], [1346.0, 1352.3], [1349.5, 1353.2]]
 export function guardrail(p, dentro, altezza, scena) {
   const pali = p.map(([x, z], i) => {
     const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1

@@ -10,8 +10,10 @@ const sorte = (i, j) => { let n = Math.imul(i | 0, 374761393) + Math.imul(j | 0,
 /** Un rumore morbido fra −1 e 1. */
 const onda = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = dolce(0, 1, x - i), v = dolce(0, 1, y - j); return 2 * misto(misto(sorte(i, j), sorte(i + 1, j), u), misto(sorte(i, j + 1), sorte(i + 1, j + 1), u), v) - 1 }
 const tondo = (d, r = 0.36) => { const t = 1 - Math.min(1, Math.max(0, d) / r); return Math.sqrt(Math.max(0, 1 - t * t)) }
+/** Dove due righe si chiudono in un punto restano triangoli senza area: non si disegnano. */
+const buoni = (p, I) => { const o = [], pari = (a, b) => Math.abs(p[a * 3] - p[b * 3]) + Math.abs(p[a * 3 + 1] - p[b * 3 + 1]) + Math.abs(p[a * 3 + 2] - p[b * 3 + 2]) < 1e-5; for (let i = 0; i < I.length; i += 3) if (!pari(I[i], I[i + 1]) && !pari(I[i + 1], I[i + 2]) && !pari(I[i], I[i + 2])) o.push(I[i], I[i + 1], I[i + 2]); return o }
 /** Da punti e triangoli alla maglia: liscia dove la neve è tonda, con lo spigolo vivo dove si è spezzata. */
-const posa = (C, M, pos, idx, spigolo = 0.95) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); C.metti(toCreasedNormals(g, spigolo), M.neve) }
+const posa = (C, M, pos, idx, spigolo = 0.95) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(buoni(pos, idx)); C.metti(toCreasedNormals(g, spigolo), M.neve) }
 const rete = (righe, n, su) => { const I = []; for (let j = 0; j + 1 < righe; j++) for (let i = 0; i + 1 < n; i++) { const p = j * n + i; su ? I.push(p, p + n, p + n + 1, p, p + n + 1, p + 1) : I.push(p, p + n + 1, p + n, p, p + 1, p + n + 1) } return I }
 
 /** Un cuscinetto di neve su davanzali, cappelli dei camini, tavoli: bordo basso, fianco tondo, cima bombata e un po' sbilenca. */

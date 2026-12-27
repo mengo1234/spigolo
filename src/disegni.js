@@ -220,11 +220,11 @@ export function orme() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4
   return new THREE.MeshStandardMaterial({ map: t, vertexColors: true, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })
 }
-/** La suola di uno scarpone: punta, tacco e l'orlo di neve spinta fuori. */
+/** Il passo di uno scarpone: una conca morbida e l'orlo di neve spinta fuori. */
 function impronta(x, X, Y, a, k, giro, forza = 1) {
   for (const dy of [-giro, 0, giro]) for (const dx of giro === 512 && x.canvas.width === 512 ? [-512, 0, 512] : [0]) {
-    x.save(); x.translate(X + dx, Y + dy); x.rotate(a); x.fillStyle = 'rgba(255,255,255,.5)'; x.beginPath(); x.ellipse(1.6, 1.8, 10.5, 21, 0, 0, 7); x.fill()
-    x.fillStyle = `rgba(${112 + 26 * caso(k)},${128 + 22 * caso(k)},${160},${(0.34 + 0.26 * caso(k * 9)) * forza})`; x.beginPath(); x.ellipse(0, -7, 8.6, 13, 0, 0, 7); x.ellipse(0, 14, 7, 7.6, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(84,98,130,.16)'; x.lineWidth = 2; for (const q of [-3, -1, 1]) { x.beginPath(); x.moveTo(-5, q * 4.4 - 5); x.lineTo(5, q * 4.4 - 5); x.stroke() } x.restore()
+    const conca = (u, v, w, l, c, f) => { x.save(); x.translate(u, v); x.scale(w, l); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(${c},${f})`); g.addColorStop(0.55, `rgba(${c},${f * 0.7})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore() }, c = `${118 + 26 * caso(k) | 0},${134 + 22 * caso(k) | 0},164`, f = (0.26 + 0.16 * caso(k * 9)) * forza // sfumata, senza il disegno della suola (chiesto dall'utente)
+    x.save(); x.translate(X + dx, Y + dy); x.rotate(a); conca(1.8, 2, 14, 25, '255,255,255', 0.4); conca(0, 0, 10.5, 21, c, f); conca(0, caso(k * 4) > 0.5 ? -8 : 11, 7.5, 9, c, f * 0.6); x.restore()
   }
 }
 /** Neve calpestata: chiazze bucate dal passaggio, orme in ogni verso, righe di sci. Si ripete ogni 3 m. */

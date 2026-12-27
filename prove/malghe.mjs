@@ -6,7 +6,7 @@ import { Cantiere, materiali } from '../src/edile.js'
 import { bancoSaxner, verandaSaxner } from '../src/malghe-veranda.js'
 import { STRATI } from '../src/disegni-misure.js'
 import { porticoMidls } from '../src/malghe-portico.js'
-import { bordoBelvedere, portaleBelvedere } from '../src/malghe-belvedere.js'
+import { portaleBelvedere } from '../src/malghe-belvedere.js'
 
 const A = new Vector3(), B = new Vector3(), C = new Vector3()
 function triangoli(maglie, prova) {
@@ -77,7 +77,7 @@ for (const [x, z, calice] of [[-0.897, 1.747], [-0.306, 1.71], [0.311, 1.796, tr
   else assert.ok(Math.abs(base - piano) < 0.001 && schiuma > base + 0.1, 'appoggio bicchiere a ' + x)
 }
 
-const portale = pezzo(portaleBelvedere), bordo = pezzo(bordoBelvedere)
+const portale = pezzo(portaleBelvedere)
 for (const x of [-1.62, 0, 1.62]) {
   for (const z of [-0.541, -0.07, 0.41, 0.77])
     assert.ok(quote(portale, x, z).some(y => Math.abs(y - 4.52) < 0.001), 'tetto continuo sopra la soglia')
@@ -88,13 +88,18 @@ for (const x of [-1.62, 0, 1.62]) {
     quota = alzata
   }
 }
-for (const x of [16, 20.4]) for (const z of [-2, 4])
-  assert.ok(quote(bordo, x, z).some(y => y > 4.09), 'appoggio del puntone sotto la terrazza')
+const edel = costruisci({ tipo: 'rifugio', nome: 'Edelweisshütte' })
+for (const [x, z] of [[-7.75, 2.35], [-3.85, -0.75], [0.1, -4.05], [4.1, -4.85]]) {
+  const ys = quote(edel.maglie, x, z)
+  assert.ok(ys.some(y => Math.abs(y - 0.57) < 0.01) && ys.some(y => Math.abs(y - 4.05) < 0.01) && ys.some(y => Math.abs(y - 4.55) < 0.02), 'colonna fra terrazza e ponte a ' + [x, z])
+}
+for (const [x, z] of [[-13.5, 0], [-7.5, 2.5], [0, -4], [7, -5.2], [12, -7]])
+  assert.ok(quote(edel.maglie, x, z, 'muratura').some(y => Math.abs(y - 4.55) < 0.02), 'tavolato del ponte a ' + [x, z])
 
 for (const [nome, ospiti, attrezzi, impronte, soglia] of [
   ['Midls Kostn', 13, 9, 4, [3.6, 8.5]],
   ['Saxnerhütte', 31, 19, 5, [-2.6, -0.56]],
-  ['Edelweisshütte', 28, 13, 4, []],
+  ['Edelweisshütte', 43, 13, 11, [-10.9, 2]],
 ]) {
   const d = costruisci({ tipo: 'rifugio', nome })
   assert.equal(d.gente.length, ospiti)

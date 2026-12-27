@@ -39,8 +39,9 @@ export function risolvi(e, quota) {
 }
 /** Il muro del piano k: che cosa c'è e di che materiale. */
 export const piano = (casa, p, k) => { const j = k - casa.sotto; return { tipo: j < 0 ? 'semi' : j === 0 ? p.terra : 'finestre', m: k >= p.legnoDa ? p.legno : j <= 0 && p.terraM ? p.terraM : p.muro } }
-/** I balconi come [lato, piano, quanta parte della facciata]: scritti 'F1', 'D2:0.5', 'G' (tutti i piani davanti). */
-export const balconiDi = (casa, p) => p.balconi.flatMap((b) => { const [, l, k, f, o] = b.match(/^([FDRS])(\d|\*)(?::([\d.]+))?(?:@(-?[\d.]+))?$/); return (k === '*' ? Array.from({ length: p.n - casa.sotto - 1 }, (_, i) => i + 1) : [+k]).filter((i) => i + casa.sotto <= p.n).map((i) => [l, i + casa.sotto, +(f ?? 1), +(o ?? 0)]) })
+/** Quello del sottotetto sta solo sul frontone: sul lato di gronda finirebbe in mezzo alla falda.
+ *  I balconi come [lato, piano, quanta parte della facciata]: scritti 'F1', 'D2:0.5', 'G' (tutti i piani davanti). */
+export const balconiDi = (casa, p) => p.balconi.flatMap((b) => { const [, l, k, f, o] = b.match(/^([FDRS])(\d|\*)(?::([\d.]+))?(?:@(-?[\d.]+))?$/); return (k === '*' ? Array.from({ length: p.n - casa.sotto - 1 }, (_, i) => i + 1) : [+k]).filter((i) => i + casa.sotto < p.n || (i + casa.sotto === p.n && (p.colmo === 'v' ? 'FR' : 'DS').includes(l) && alzata(p) > 1.75)).map((i) => [l, i + casa.sotto, +(f ?? 1), +(o ?? 0)]) })
 export const alzata = (p) => (p.piatto ? 0 : p.pend * (p.colmo === 'v' ? p.w : p.d) / 2)
 
 /** Le aperture di una facciata. */
@@ -86,16 +87,42 @@ function trovaPorta(casa, p) {
 
 /** Da un punto davanti a casa al bordo della strada più vicina, girando al più attorno a uno spigolo: [[u, v]…] o null se non c'è posto.
  *  `casa.vie` = i punti di strada attorno, [u, v, mezza larghezza], li mette paese.js. */
-export function allaStrada(casa, A, ripido = 0.42) {
+export function allaStrada(casa, A, ripido = 0.42, lungi = 34) {
   const pieno = (u, v) => casa.libero ? !casa.libero(u, v, 0.6) : casa.preso?.(u, v), corpo = (u, v) => coperto(casa, null, u, v, 0) || casa.parti.some((q) => { const c = Math.cos(q.g), s = Math.sin(q.g); return Math.abs((u - q.u) * c - (v - q.v) * s) < q.w / 2 + 0.9 && Math.abs((u - q.u) * s + (v - q.v) * c) < q.d / 2 + 0.9 })
   /** Quanto è lungo il tratto libero; -1 se sbatte. Vicino alla meta la strada stessa non conta. */
   const tratto = ([a, b], [c, d], fine) => { const L = Math.hypot(c - a, d - b), n = Math.ceil(L / 0.8); let h = casa.suolo(a, b); for (let k = 1; k <= n; k++) { const u = a + (c - a) * k / n, v = b + (d - b) * k / n, q = casa.suolo(u, v); if (corpo(u, v) || Math.abs(q - h) > ripido || (pieno(u, v) && !(fine && L * (1 - k / n) < 5.5))) return -1; h = q } return L }
   const p = casa.parti[0], spigoli = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const u = a * (p.w / 2 + 2.6), v = b * (p.d / 2 + 2.6), c = Math.cos(p.g), s = Math.sin(p.g); return [p.u + u * c + v * s, p.v - u * s + v * c] }); let m = null
   for (const [u, v, mezza] of casa.vie ?? []) for (const giro of [null, ...spigoli]) {
-    const B = giro ?? A, D = Math.hypot(u - B[0], v - B[1]), stima = D + (giro ? Math.hypot(giro[0] - A[0], giro[1] - A[1]) + 4 : 0); if (D < mezza + 1 || stima > 34 || (m && stima > m.l)) continue
+    const B = giro ?? A, D = Math.hypot(u - B[0], v - B[1]), stima = D + (giro ? Math.hypot(giro[0] - A[0], giro[1] - A[1]) + 4 : 0); if (D < mezza + 1 || stima > lungi || (m && stima > m.l)) continue
     const k = (D - mezza + 0.3) / D, E = [B[0] + (u - B[0]) * k, B[1] + (v - B[1]) * k]; if ((giro && tratto(A, giro) < 0) || tratto(B, E, true) < 0) continue; m = { l: stima, P: [A, ...(giro ? [giro] : []), E] }
   }
   return m?.P ?? null
+}
+/** Quando dritti non ci si arriva: la via più comoda fino alla strada, girando attorno a case, muri e salite. [[u, v]…] o null. */
+function aggira(casa, A) {
+  const vie = casa.vie ?? []; if (!vie.length || !casa.chiuso) return null
+  const S = 1.5, R = 32, N = 2 * R + 1, costo = new Float64Array(N * N).fill(1e9), da = new Int32Array(N * N).fill(-1), quota = new Float32Array(N * N).fill(NaN), coda = [], P = (k) => [A[0] + (k % N - R) * S, A[1] + (Math.floor(k / N) - R) * S]
+  const h = (k) => (Number.isNaN(quota[k]) ? (quota[k] = casa.suolo(...P(k))) : quota[k]), corpo = (u, v) => casa.parti.some((q) => { const c = Math.cos(q.g), s = Math.sin(q.g); return Math.abs((u - q.u) * c - (v - q.v) * s) < q.w / 2 + 1.1 && Math.abs((u - q.u) * s + (v - q.v) * c) < q.d / 2 + 1.1 })
+  const arrivo = (u, v) => vie.some(([a, b, m]) => Math.hypot(a - u, b - v) < m + 1.4), inizio = R * N + R; costo[inizio] = 0; coda.push([0, inizio]); let fine = -1
+  while (coda.length) {
+    let m = 0; for (let i = 1; i < coda.length; i++) if (coda[i][0] < coda[m][0]) m = i
+    const [c, k] = coda[m]; coda[m] = coda.at(-1); coda.pop(); if (c > costo[k]) continue; if (c > 130) break
+    if (k !== inizio && arrivo(...P(k))) { fine = k; break }
+    const i = k % N, j = Math.floor(k / N); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
+      if ((!a && !b) || i + a < 0 || i + a >= N || j + b < 0 || j + b >= N) continue; const q = k + a + b * N, l = S * Math.hypot(a, b), pend = Math.abs(h(q) - h(k)) / l; if (pend > 0.75) continue
+      const n = c + l * (1 + 14 * pend * pend); if (n >= costo[q]) continue; const [u, v] = P(q); if (corpo(u, v) || casa.chiuso(u, v)) continue; costo[q] = n; da[q] = k; coda.push([n, q])
+    }
+  }
+  if (fine < 0) return null; let L = []; for (let k = fine; k >= 0; k = da[k]) L.unshift(P(k))
+  for (let g = 0; g < 4; g++) for (let i = 1; i + 1 < L.length; i++) L[i] = [0, 1].map((k) => (L[i - 1][k] + 2 * L[i][k] + L[i + 1][k]) / 4) // si cammina in curva, non a scacchi
+  return L.filter((_, i) => i % 2 === 0 || i === L.length - 1)
+}
+/** La porta di casa e il vialetto spalato fino alla strada: { porta, via: [[u, v]…] o null, largo }. Lo chiede paese.js quando le strade sono decise,
+ *  così sa dove aprire la neve ai cigli; `monta` ci disegna il vialetto. Un albergo spala largo. */
+export function uscio(casa) {
+  const p = casa.parti[0], porta = casa.stile.rustico || p.terra === 'stalla' ? null : trovaPorta(casa, p); if (!porta) return { porta }
+  const A = sulLato(p, porta.l, porta.x, 2.4 + Math.max(0, porta.giu)), via = allaStrada(casa, A) ?? aggira(casa, A)
+  return { porta, via: via && [sulLato(p, porta.l, porta.x, 0.5 + Math.max(0, porta.giu)), ...via], largo: p.w * p.d > 380 || casa.tipo === 'albergo' ? 2.6 : 1.3 }
 }
 /** Dove si lascia la macchina: davanti al garage o, se non c'è, su un fianco da cui si arriva alla strada. { u, v, g (giro nella casa), auto, P (i solchi) } o null.
  *  La sceglie paese.js quando strade e case sono tutte posate; qui sotto `monta` disegna i solchi. */
@@ -110,7 +137,7 @@ export function sosta(casa) {
 }
 /** Monta la casa nel cantiere, che ha già l'origine sul suo pavimento. */
 export function* monta(C, casa) {
-  const M = materiali(), principale = casa.parti[0], porta = casa.stile.rustico || principale.terra === 'stalla' ? null : trovaPorta(casa, principale)
+  const M = materiali(), principale = casa.parti[0], U = casa.uscio ?? uscio(casa), porta = U.porta
   for (const p of casa.parti) {
     const u0 = p.colmo === 'u', balconi = balconiDi(casa, p), lati = LATI(p), al = alzata(p), h = p.n * p.hp, seme = casa.seme + p.u, po = p.primo ? porta : null
     const ap = Object.fromEntries([...'FDRS'].map((l) => [l, aperture(M, casa, p, l, balconi, po)])), legno = M[p.legnoScuro]
@@ -133,7 +160,7 @@ export function* monta(C, casa) {
     C.impronta(p.u, p.v, p.w, p.d, p.g, false, -60); yield
   }
   if (porta) { // il vialetto pestato che esce dalla porta
-    const P = (f, dx = 0) => sulLato(principale, porta.l, porta.x + dx, f), s = caso(casa.seme, 5) - 0.5; const via = allaStrada(casa, P(2.4 + Math.max(0, porta.giu), s)); C.sentiero([P(0.5 + Math.max(0, porta.giu)), ...(via ?? [P(2.6, s), P(5.2, s * 4)])], via ? 1.3 : 1.5)
+    const P = (f, dx = 0) => sulLato(principale, porta.l, porta.x + dx, f), s = caso(casa.seme, 5) - 0.5; C.sentiero(U.via ?? [P(0.5 + Math.max(0, porta.giu)), P(2.6, s), P(5.2, s * 4)], U.largo)
   }
   if (casa.sosta) C.sentiero(casa.sosta.P, 2.6, true)
   if (ATTORNO[casa.nome]) { yield; ATTORNO[casa.nome](C, M, casa) }

@@ -85,5 +85,29 @@
 - **Mirino**: parte da dove guardi, la levetta lo muove a velocità, in fondo accelera, sul bersaglio rallenta (`aggancio`). Grilletti con scatto e riarmo.
 - **Mani** (`tremito.js`): due motori per neve, lamina, ghiaccio, raschiata; botte, rinculo e puntali sopra; grilletti se il pad li ha. In pausa: Sensibilità e Vibrazione.
 - Prove: `levetta.mjs` (conti), `comandi.mjs`.
+
+## Rotture, fuoco e unione di tutte le chat (sessione principale, 27/12 notte)
+- **Ogni materiale si rompe a modo suo** (`breccia.js`, `schegge.js`): mattoni sotto l'intonaco, pietre, assi a schegge, vetro a lastre e briciole, lamiera che si piega, asfalto con la terra sotto. I frammenti hanno bordi scheggiati veri.
+- **Fuoco** (`incendio.js`, `rogo.js`): attacca il legno, si allarga, annerisce; fumo denso. Dopo un botto forte la neve si scioglie fino all'erba (`scopre`).
+- **Mezzi pesanti sulla gente** (`investire.js`): solo adulti, segue l'interruttore del sangue. Bambini, allievi e maestri mai.
+- **Lo scatto alla prima esplosione** veniva dalle foto degli specchi nei vetri (`fabbrica.js`), che chiedevano programmi della scheda grafica diversi da quelli dello schermo: da 3,9 s a 0,1 s. `guardia.js` tiene d'occhio chi cambia materiale.
+- Prova: `mezzi.mjs materie g` (con `PROFILO=1` dice dove va il tempo).
+- Restano deboli: un pezzo di tavolo rotto può entrare nel pavimento di una decina di centimetri; bottiglie e lampade del bar non reagiscono.
+
+## Solchi dei mezzi, ruote del gatto e mucchi (sessione principale, 27/12 notte)
+- `solchi-mezzi.js`: motoslitta e gatto scavano canali veri (gli stessi di `solchi.js`), più fondi nella farina; `orme-mezzi.js` stampa i tasselli sul fondo. Con la fresa giù niente canali: resta il battuto.
+- Sci delle motoslitte a 0,56 m dal centro: la stessa misura in `slitte.js`, `macchine.js`, `mezzi-visti.js`, `solchi-mezzi.js`.
+- Gatto (`gatti.js`): `motrice`, `rullo` e `ruota` sono pezzi loro e girano con la strada fatta.
+- Mucchi: `briciole-mucchi.js` mette i pezzi rotti su quello che è smosso e non pressato; nello shader della neve `vD.y` da 6 a 7 dice quanto è sciolta.
 - **Palla di neve** (`raccolta.js`, `lancio.js`): ci si accovaccia, le mani scavano verso di sé e il solco resta (`impronta.premi` sotto ogni mano: due dita in pista, una spanna nella fresca, un graffio sul ghiaccio), le zolle restano sugli orli; poi due strette svelte e la palla è fatta, 1,2 secondi in tutto. Il lancio parte dal piede: passo, anche, spalle, gomito, polso, e il braccio finisce di traverso al corpo.
 - **Mirare** (`armi.js`, `tieni` e `vesti`): il calcio sta davanti alla spalla vera, preso dal petto e non dal braccio (col braccio spalla e fucile si inseguivano e il gomito saliva da solo); gomito giù, guancia verso l'arma, il rinculo lo prende il busto. Imbracciando, la mano prende il fucile quando arriva al fianco, mai dietro la schiena. Prova: `armi.mjs gioco:spalla`.
+
+## La neve addosso ai mezzi (`src/neve-mezzi.js`, `src/sostanze.js`)
+- Ogni mezzo sa quanta neve ha addosso (`MezzoVisto.incrosta`, 0 … 1): `carica()` la fa crescere coi metri fatti nella farina e in parte la toglie correndo sul duro.
+- Pezzi veri che girano con le ruote: croste su gomme e cerchi, corona e rullo; lastre pressate fra una costola e l'altra del nastro, ognuna si riempie e si stacca per conto suo; un mucchietto sugli sci.
+- Sulla carrozzeria la dà il materiale: `sostanza({ addosso: Vector4(quanta, fin dove sale, coda, muso) })`. Prima spruzzi, poi croste con uno spessore, in fondo un po' sporche. Sta ferma sul mezzo (coordinate del pezzo, non del mondo). Il materiale non è condiviso: si butta con il mezzo.
+- `SolchiMezzi.coda()` è il pennacchio dal cingolo, `baffi()` gli schizzi dagli sci con la lama di neve in curva.
+- 27/12, sessione principale, a piedi. `src/calpestio.js`: chi cammina poggia sui triangoli veri degli edifici in un raggio di 8,5 m (si preparano un po' per volta, in anticipo su dove si va). `piano(x, z, y)` dà il pavimento sotto, `spingi(p, y)` tiene fuori da muri, ringhiere e tavoli, `nastro()` è il gradino della scala mobile che porta su o giù. Vale per tutte le terrazze e le scale, non solo in stazione: chi costruisce un edificio non deve fare niente.
+- Mentre `Pedone` chiede gli urti, `mondo.aPiedi` è vero: le sagome grossolane di case, rifugi e feste si saltano, perché ci sono i muri veri. Chi aggiunge un altro giro di urti grossolani faccia lo stesso.
+- Salto vero: ginocchia, stacco, atterraggio; di corsa 2,9 m lungo e 56 cm alto, nella fresca un metro. Troppo in alto si cade. Corsa: 16 s in pista, 6 s nella neve alta, poi si va al passo finché non torna il fiato (`corto`); costa stanchezza anche in `fiato.js`.
+- Il tasto si chiama "Togli gli sci" / "Rimetti gli sci": croce in basso sul joystick, F, e il bottone sul telefono quando si è quasi fermi.
