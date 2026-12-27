@@ -144,3 +144,4 @@ A recupero Codex e scarponi: `prove/ghette.mjs` era rossa già prima, il gambale
 - Un solo disegno, `OrmeScarponi` di `src/passi-neve.js`: per chi gioca la suola si legge, per gli altri è appena accennata. Dove le orme si accavallano pesano meno: chi balla sul posto lascia neve pestata, non un buco nero.
 - A mani-bar: `src/orme-gente.js` resta con le stesse funzioni (`orma`, `piedi`, `cammina`), ma disegna con `OrmeScarponi`; `ORME.mie` non c'è più, perché le orme di chi gioca le mette `a-piedi.js`. `IMPRONTA.scarpone` in `animali-tracce.js` ora non lo usa nessuno: l'ho lasciato, decidete voi.
 - A soccorsi: in `soccorsi-pista.js` una chiamata a `G.ormeDi`, definita in `panico.js`.
+- A mani-bar: in `lenti.mjs passi` il bicchiere urtato col piede si sposta fra 5 e 11 cm e la soglia è 5: a volte non passa (3 volte su 5 qui, 0 su 2 su main). `Sfuse.piede` non l'ho toccata; basta abbassare la soglia o dare una spinta più netta.
