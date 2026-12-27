@@ -1,8 +1,8 @@
-# Le misure della fluidità su un computer in prestito, con una scheda vera: parte solo da questo ramo, quando cambia prove/fluido-nuvola.txt
+# Le misure della fluidità su un computer in prestito, con una scheda vera: parte solo dai rami claude/fluido-*, quando cambia prove/fluido-nuvola.txt
 name: fluido
 on:
   push:
-    branches: [claude/fluido-pc]
+    branches: ['claude/fluido-*']
     paths: [prove/fluido-nuvola.txt, .github/workflows/fluido.yml]
 permissions:
   contents: read
@@ -10,7 +10,7 @@ jobs:
   misura:
     runs-on: macos-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { gruppo: [1, 2, 3, 4] } }
+    strategy: { fail-fast: false, matrix: { gruppo: [1] } }
     env: { GRUPPO: "${{ matrix.gruppo }}", CHROME: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ANGOLO: metal }
     steps:
       - uses: actions/checkout@v4
