@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { Corpo, SCIATORE } from './urti-conti.js'
 import { avanza } from './appoggi.js'
-import { lenti } from './rotti.js'
+import { crepata, lenti, lentiDi, partiDi, sciolta } from './rotti.js'
 import { assesta, fermo, forgia, involucro, pezzi, vesti } from './gusci.js'
 import { pavimentoRotto } from './breccia.js'
 import { perLivello } from './qualita.js'
@@ -26,9 +26,12 @@ const ROBA = {
 }
 const nota = new Map()
 /** Un oggetto rotto pesa e tocca come quello intero. */
-const sano = (tipo) => tipo.startsWith('rotto/') ? tipo.slice(6) : tipo
+const sano = (tipo) => /^(rotto|crepa)\//.test(tipo) ? tipo.slice(6) : tipo
+const guai = new WeakMap() // lenti addosso a qualcuno: 1 crepata, 2 saltata via; e com'erano
+/** Quella lente non c'è più: chi copia il casco (casco-via.js, testa-nuda.js) la salta. */
+export const persa = (o) => guai.get(o)?.n === 2
 /** Che roba è: 'sci4' è uno sci, 'casco7' un casco; i berretti di lana hanno nomi loro. */
-export function roba(tipo) { let r = nota.get(tipo); if (r === undefined && tipo.includes('/')) { r = tipo.startsWith('lente/') ? ROBA.lente : { ...roba(sano(tipo)), rompe: 0, intero: null }; nota.set(tipo, r) } if (r === undefined) { const n = tipo === 'giacca1L' ? 'giacca' : tipo.replace(/\d+$/, ''); r = ROBA[n] ?? (/^(palla|zaino)/.test(n) ? null : ROBA.lana); nota.set(tipo, r) } return r }
+export function roba(tipo) { let r = nota.get(tipo); if (r === undefined && tipo.includes('/')) { r = tipo.startsWith('lente/') ? ROBA.lente : tipo.startsWith('crepa/') ? roba(sano(tipo)) : { ...roba(sano(tipo)), rompe: 0, intero: null }; nota.set(tipo, r) } if (r === undefined) { const n = tipo === 'giacca1L' ? 'giacca' : tipo.replace(/\d+$/, ''); r = ROBA[n] ?? (/^(palla|zaino)/.test(n) ? null : ROBA.lana); nota.set(tipo, r) } return r }
 
 const sposta = (x, y, z, rx = 0, ry = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, 0)).setPosition(x, y, z)
 /** Quello che sta sopra a un'altra cosa parte per conto suo: il cibo dal piatto, i bicchieri dal vassoio. */
@@ -61,7 +64,7 @@ class Chiazze {
 
 export class Sfuse {
   /** cose: il disegnatore di persone-cose.js; schizzi: le sue gocce; gruppi(): chi ha pedane e tavoli dove le cose possono fermarsi. */
-  constructor({ mondo, cose, schizzi, gruppi = () => [] }) { Object.assign(this, { M: mondo, cose, schizzi, gruppi, tutte: [], svegli: new Set(), t: 0, chiazze: new Chiazze(mondo.scena), scatole: new Map(), gusci: new Map(), conti: { volate: 0, rotte: 0 } }); this.terreno = (x, z) => mondo.altezza(x, z) }
+  constructor({ mondo, cose, schizzi, gruppi = () => [] }) { Object.assign(this, { M: mondo, cose, schizzi, gruppi, tutte: [], svegli: new Set(), rotte: new Map(), teste: new WeakMap(), t: 0, chiazze: new Chiazze(mondo.scena), scatole: new Map(), gusci: new Map(), conti: { volate: 0, rotte: 0 } }); this.terreno = (x, z) => mondo.altezza(x, z) }
   /** Quanto è grande davvero: mezze misure e centro, dalla sua forma. */
   scatola(tipo) {
     tipo = sano(tipo); let b = this.scatole.get(tipo); if (b) return b; const B = new THREE.Box3(); for (const { o, banda } of this.cose.vasca(tipo).maglie) { if (banda === 0) continue; o.geometry.computeBoundingBox(); B.union(o.geometry.boundingBox) }
@@ -85,12 +88,12 @@ export class Sfuse {
    * Una cosa parte da dov'è: m la sua matrice nel mondo, v la velocità (metri al secondo), w quanto gira. o: una maglia sua (il casco di uno sciatore), al posto del tipo.
    * Torna la cosa sfusa, o null se non è roba che cade.
    */
-  lancia(tipo, m, v, w = null, { pieno = 1, o = null, scatola = null, R: suo = null, origine = null } = {}) {
+  lancia(tipo, m, v, w = null, { pieno = 1, o = null, scatola = null, R: suo = null, origine = null, seRotto = null } = {}) {
     if (!o && INSIEME[tipo]) { let primo = null; const base = m.clone(); INSIEME[tipo].forEach(([t, dove], i) => { const q = this.lancia(t, M2.multiplyMatrices(base, dove).clone(), i ? [v[0] * tra(0.75, 1.15) + tra(-0.5, 0.5), v[1] + tra(0.2, 0.9), v[2] * tra(0.75, 1.15) + tra(-0.5, 0.5)] : v, null, { pieno: tra(0.5, 1), origine }); primo ??= q }); return primo }
-    let R = suo ?? roba(tipo); if (o && R?.intero) R = { ...R, rompe: 0 }; if (!R || R.resto && this.svegli.size >= MISURE.svegli) return null; const h = o ? null : this.cose.prendi(tipo); if (!h && !o) return null
-    if (this.tutte.length >= MISURE.tutti) { const q = this.tutte.find((q) => !q.R.mobile); if (q) this.togli(q) } if (this.svegli.size >= MISURE.svegli) { let q = null; for (const s of this.svegli) if (s.R.resto) { q = s; break } if (q) this.togli(q) } // chi è in volo non si ferma a mezz'aria: sparisce una scheggia
+    const R = suo ?? roba(tipo); if (!R || R.resto && this.svegli.size >= MISURE.svegli) return null; const h = o ? null : this.cose.prendi(tipo); if (!h && !o) return null
+    if (this.tutte.length >= MISURE.tutti) { const q = this.tutte.find((q) => !q.R.mobile); if (q) this.togli(q) } if (this.svegli.size >= MISURE.svegli) { let q = null; for (const s of this.svegli) if (s.R.resto) { q = s; if (s.R !== ROBA.lente) break } if (q) this.togli(q) } // chi è in volo non si ferma a mezz'aria: sparisce una scheggia
     const B = scatola ?? this.scatola(tipo), scala = new THREE.Vector3(), g = 2 + 1.1 * Math.hypot(...v); m.decompose(P, Q, scala); const centro = B.c.clone().multiply(scala), p = V.copy(centro).applyQuaternion(Q).add(P)
-    const q = { tipo, h, o, R, origine, centro, scala, pieno: R.liquido ? pieno : 0, nato: this.t, chiazza: false, lontano: false, c: new Corpo({ p: p.toArray(), q: Q.toArray(), v: [...v], w: w ?? [tra(-g, g), tra(-g, g), tra(-g, g)], mezzi: B.m.map((k, i) => k * Math.abs(scala.getComponent(i))), massa: R.massa, materia: R.di, aria: R.aria ?? 0.08 }) }
+    const q = { tipo, h, o, R, origine, seRotto, centro, scala, pieno: R.liquido ? pieno : 0, nato: this.t, chiazza: false, lontano: false, c: new Corpo({ p: p.toArray(), q: Q.toArray(), v: [...v], w: w ?? [tra(-g, g), tra(-g, g), tra(-g, g)], mezzi: B.m.map((k, i) => k * Math.abs(scala.getComponent(i))), massa: R.massa, materia: R.di, aria: R.aria ?? 0.08 }) }
     if (R.mobile) q.c.veri = () => pezzi(triangoli(o, B.c)) // solo se qualcosa gli arriva vicino
     else vesti(q.c, o ? involucro(triangoli(o, B.c)) : this.guscio(tipo), scala.toArray())
     this.tutte.push(q); this.svegli.add(q); this.conti.volate++; this.scrivi(q); return q
@@ -128,11 +131,42 @@ export class Sfuse {
   }
   /** Il telefono e gli occhiali non vanno in pezzi: allo schermo vengono le crepe, le lenti saltano fuori dalla montatura. */
   guasta(q, v) {
-    const { tipo, R } = q, h = q.h && this.cose.prendi('rotto/' + tipo); if (!h) return; this.cose.lascia(q.h); q.h = h; q.tipo = 'rotto/' + tipo; q.R = roba(q.tipo); this.scrivi(q); this.conti.rotte++
+    if (q.o) { const L = lentiDi(q.o).filter((o) => o.visible); q.R = { ...q.R, rompe: 0 }; if (L.length) this.conti.rotte++; for (const o of L) { this.salta(o, q.c.v, v > ROBA.casco.rompe * 1.35, q.origine); o.visible = false } if (L.length) q.seRotto?.(); return }
+    const tipo = sano(q.tipo), { R } = q, h = q.h && this.cose.prendi('rotto/' + tipo); if (!h) return; this.cose.lascia(q.h); q.h = h; q.tipo = 'rotto/' + tipo; q.R = roba(q.tipo); if (q.origine?.tipo) q.origine.tipo = q.tipo; /* quando torna sul tavolo è ancora rotto */ this.scrivi(q); this.conti.rotte++
     const m = M.clone(), [x, y, z] = q.c.p, u = q.c.v, L = R.intero === 'lente' ? lenti(this.cose, tipo, v > R.rompe * 1.35) : []; this.M.urti?.suona(L.length ? 'plastica' : 'vetro', limita(0.12 + v * 0.03, 0, 0.45), x, z, true)
     if (!L.length) for (let i = 0; i < 7; i++) this.schizzi.butta(x, y + 0.01, z, tra(-0.9, 0.9), tra(0.4, 1.5), tra(-0.9, 0.9), '#dfeaf0', tra(0.0007, 0.0018), y - 0.01, 1.2)
     const f = V.set(0, 0.15, 1).transformDirection(m).toArray(); for (const [i, t] of L.entries()) { const s = L.length > 1 ? (i ? 1 : -1) * 0.5 : 0, k = tra(0.7, 1.3) + v * 0.08; this.lancia(t, m.clone().setPosition(m.elements[12] + f[0] * 0.012, m.elements[13] + f[1] * 0.012 + 0.004, m.elements[14] + f[2] * 0.012), [u[0] * 0.5 + f[0] * k + s * m.elements[0], Math.max(0.5, f[1] * k) + tra(0, 0.5), u[2] * 0.5 + f[2] * k + s * m.elements[2]], null, { origine: q.origine }) }
   }
+  /** Una lente parte dal viso, o dal casco, in cui sta: o è la sua maglia, v la velocità di chi la porta. */
+  salta(o, v, forte = false, origine = null) {
+    o.updateWorldMatrix(true, false); const m = o.matrixWorld.clone(), e = m.elements, f = V.set(0, 0.2, -1).transformDirection(m).toArray(), P_ = partiDi(o.geometry, forte)
+    for (const [i, k] of P_.entries()) { const G = new THREE.Group(), g = sciolta(o.geometry, k), c = new THREE.Mesh(g, o.material), s = P_.length > 1 ? (i ? 9 : -9) * 0.06 : 0; c.renderOrder = o.renderOrder; c.castShadow = true; c.frustumCulled = false; c.userData.condivisa = true; G.add(c); this.M.scena.add(G); const via = tra(0.8, 1.6)
+      const q = this.lancia('lente', m.clone().setPosition(e[12] + f[0] * 0.015, e[13] + f[1] * 0.015, e[14] + f[2] * 0.015), [v[0] * 0.8 + f[0] * via + s * e[0], (v[1] ?? 0) * 0.5 + tra(0.7, 1.7), v[2] * 0.8 + f[2] * via + s * e[2]], null, { o: G, scatola: misura(G), origine }); if (!q) this.M.scena.remove(G) }
+  }
+  /** Una botta sulla faccia di uno che ha maschera, occhiali o visiera. gruppi: le sue teste, in tutte le finezze; forza: da 0,5 la lente si crepa, da 1 salta via, da 1,5 in due pezzi. Torna true se qualcosa si è rotto. */
+  viso(gruppi, forza, v = [0, 0, 0], chi = null) {
+    if (forza < 0.5) return false; if (chi) this.porta(gruppi, chi); const n = forza < 1 ? 1 : 2; let fatto = false, partita = false; const T = gruppi.filter(Boolean), davanti = T.filter((g) => g.visible)
+    for (const g of T) for (const o of lentiDi(g)) { const q = guai.get(o) ?? { n: 0, m: o.material }; if (q.n >= n) continue; if (n === 1) o.material = crepata(q.m, o.geometry); else { if (davanti.includes(g) && o.visible) { this.salta(o, v, forza > 1.5); partita = true } o.visible = false } q.n = n; guai.set(o, q); fatto = true; const e = o.matrixWorld.elements; q.p = [e[12], e[13], e[14]] }
+    if (fatto) { const g = davanti[0] ?? T[0], e = g.matrixWorld.elements; this.M.urti?.suona(partita ? 'plastica' : 'vetro', limita(0.2 + forza * 0.15, 0, 0.5), e[12], e[14], true); for (let i = 0; i < 5; i++) this.schizzi.butta(e[12], e[13], e[14], v[0] * 0.4 + tra(-1, 1), tra(0.3, 1.4), v[2] * 0.4 + tra(-1, 1), '#dfeaf0', tra(0.0007, 0.0018), e[13] - 2, 0.9); this.conti.rotte++; if (chi) { this.rotte.set(chi, n); this.teste.set(gruppi, { chi, n }) } } return fatto
+  }
+  /** Quello che si rompe resta rotto per tutta la partita: chi (una persona) porta queste teste, e le sue lenti sono come le aveva lasciate. Da chiamare quando si vuole, costa solo quando cambia qualcosa. */
+  porta(gruppi, chi) {
+    const n = this.rotte.get(chi) ?? 0, s = this.teste.get(gruppi); if ((s?.n ?? 0) === n && (!n || s.chi === chi)) return; this.teste.set(gruppi, { chi, n })
+    for (const g of gruppi) if (g) for (const o of lentiDi(g)) { const q = guai.get(o) ?? { m: o.material }; q.n = n; o.material = n === 1 ? crepata(q.m, o.geometry) : q.m; o.visible = n < 2; guai.set(o, q) }
+  }
+  /** Qualcuno ha rimesso tutto visibile: le lenti perse restano perse. */
+  rivedi(gruppi) { for (const g of gruppi) if (g) for (const o of lentiDi(g)) if (persa(o)) o.visible = false }
+  /** Lo stesso per la gente dei rifugi, che in testa ha gli oggetti di persone-cose.js: q è uno dei suoi (q.rotto dice come si chiama adesso). */
+  addosso(q, forza, v, p) {
+    if (roba(q.tipo)?.intero !== 'lente' || !q.h?.visto || !q.mondo || forza < 0.5) return; const n = forza < 1 ? 'crepa/' : 'rotto/', via = n === 'rotto/'; if (q.rotto === n + q.tipo || q.rotto?.startsWith('rotto/')) return
+    const h = this.cose.prendi(n + q.tipo); if (!h) return; const banda = q.h.banda; this.cose.lascia(q.h); q.h = h; q.rotto = n + q.tipo; this.segna(p, q, n); this.cose.metti(h, q.mondo, 1, banda === 1); const e = q.mondo.elements; this.conti.rotte++; this.M.urti?.suona(via ? 'plastica' : 'vetro', 0.35, e[12], e[14], true)
+    if (via) for (const [i, t] of lenti(this.cose, q.tipo, forza > 1.5).entries()) this.lancia(t, q.mondo.clone().setPosition(e[12] + e[8] * 0.015, e[13] + 0.003, e[14] + e[10] * 0.015), [v[0] * 0.8 + e[8] * tra(0.8, 1.6) + (i - 0.5) * e[0], tra(0.7, 1.7), v[2] * 0.8 + e[10] * tra(0.8, 1.6) + (i - 0.5) * e[2]])
+  }
+  /** Lo stesso per uno dei rifugi: p è la persona. Anche quello che gli è caduto e che ha raccolto (q.sfusa) resta com'è. */
+  portaAddosso(p) {
+    for (const q of p.cose) { if (!roba(q.tipo)?.intero) continue; if (q.sfusa?.tipo.startsWith('rotto/')) this.segna(p, q); const n = this.rotte.get(p.d)?.[q.tipo] ?? null; if ((q.rotto ?? null) === n) continue; const h = this.cose.prendi(n ?? q.tipo); if (h) { this.cose.lascia(q.h); q.h = h; q.rotto = n } }
+  }
+  segna(p, q, come = 'rotto/') { const S = this.rotte.get(p.d) ?? {}; S[q.tipo] = come + q.tipo; this.rotte.set(p.d, S) }
   /** Quello che c'era dentro: gocce, e una chiazza dove finisce. */
   rovescia(q, quanto) {
     const { p, v } = q.c, R = q.R, giu = this.sotto(...p), y = giu ?? this.M.altezza(p[0], p[2]), n = Math.round(12 * quanto * Math.min(1, R.massa + 0.4)); for (let i = 0; i < n; i++) this.schizzi.butta(p[0], p[1], p[2], v[0] * 0.5 + tra(-1.3, 1.3), v[1] * 0.3 + tra(0.4, 2), v[2] * 0.5 + tra(-1.3, 1.3), R.schiuma && i % 3 === 0 ? R.schiuma : R.liquido, tra(0.005, 0.011), y)
@@ -210,6 +244,6 @@ export class Sfuse {
     for (const q of L) if (!q.c.dorme && !q.via) this.svegli.add(q)
   }
   inOrdine(g, q) { if (q.posto?.h !== q.h) { const c = this.scatola(q.tipo).c; q.posto = { ...fermo(this.guscio(q.tipo), M2.copy(q.m).multiply(M.makeTranslation(c.x, c.y, c.z))), h: q.h, q: { g, q } } } return q.posto }
-  azzera() { for (const q of [...this.tutte]) this.togli(q) }
+  azzera() { for (const q of [...this.tutte]) this.togli(q); this.rotte.clear(); for (const g of this.gruppi()) for (const p of g.gente ?? []) this.portaAddosso(p) }
   via() { this.azzera(); this.chiazze.togli() }
 }

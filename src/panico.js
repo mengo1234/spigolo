@@ -33,7 +33,7 @@ export function slitta(q, dt, altezza) {
 export class Panico {
   constructor({ azione, gente, mondo, sangue, suoni }) {
     Object.assign(this, { az: azione, gente, M: mondo, sangue, suoni, t: 0, livello: 0, forme: new Map(), attesi: [], colpiti: 0, sporchi: new Set(), persi: [] })
-    if (!gente) return; gente.corpi.salta = (n, o, L) => this.az.veri.saltaCasco(n, { caschi: o.teste }, L); gente.corpi.eredita = (n, o) => this.az.veri.eredita(n, o)
+    if (!gente) return; gente.corpi.salta = (n, o, L) => this.az.veri.saltaCasco(n, { caschi: o.teste }, L); gente.corpi.viso = (n, o) => this.az.veri.viso(n, o, o.teste); gente.corpi.eredita = (n, o) => this.az.veri.eredita(n, o)
     gente.azione = (n, dt, d, dist) => this.vive(n, dt, d, dist); gente.forme = { paura: { get: (k) => this.forme.get(k) } }
     // finché c'è paura i bambini e la scuola di sci non si fanno vedere
     const semina = gente.semina.bind(gente), scuola = gente.scuola.bind(gente); gente.semina = (n, ...r) => (this.nonDaBambini && protetto(n) ? false : semina(n, ...r)); gente.scuola = (...r) => { if (!this.nonDaBambini) scuola(...r) }

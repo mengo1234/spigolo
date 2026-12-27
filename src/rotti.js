@@ -1,9 +1,10 @@
 // Quello che cadendo forte si guasta ma resta un oggetto: il telefono con lo schermo in frantumi, la maschera, gli occhiali e il casco senza la lente, e la lente che
 // salta via per conto suo. Le maglie sono quelle dell'oggetto intero (persone-cose.js): qui si toglie, si taglia o si crepa, niente si ricostruisce.
-// Nomi: 'rotto/casco3' è il casco senza lente, 'lente/casco3' la sua lente, 'lente/casco3/a' e '/b' le due metà, 'lente/sole1/s' e '/d' quelle di un paio di occhiali.
+// La stessa lente, addosso a qualcuno, prima si crepa e poi salta: vedi `lentiDi` e `crepata`, che usa sfuse.js.
+// Nomi: 'crepa/casco3' è il casco con la lente crepata, 'rotto/casco3' è il casco senza lente, 'lente/casco3' la sua lente, 'lente/casco3/a' e '/b' le due metà, 'lente/sole1/s' e '/d' quelle di un paio di occhiali.
 import * as THREE from 'three'
 
-const diLente = (m) => m.customProgramCacheKey?.() === 'lente', PI = Math.PI
+const diLente = (m) => !!m.customProgramCacheKey?.().startsWith('lente'), PI = Math.PI
 /** Numeri a caso sempre uguali: le crepe si disegnano una volta e valgono per tutti. */
 const dado = (s) => () => (s = (s * 48271) % 2147483647) / 2147483647
 
@@ -29,7 +30,34 @@ const spacco = (x, y) => x - 0.014 - 0.16 * (y + 0.028) - 0.0045 * Math.asin(Mat
 const PARTI = { s: (x) => -x, d: (x) => x, a: spacco, b: (x, y) => -spacco(x, y) }
 
 /** Come si chiamano le lenti che escono da un oggetto: una, le due metà se la botta è forte, o le due degli occhiali tondi. */
-export function lenti(cose, tipo, forte = false) { const q = cose.vasca(tipo).maglie.find(({ o }) => diLente(o.material)); if (!q) return []; const n = 'lente/' + tipo; return doppia(q.o.geometry) ? [n + '/s', n + '/d'] : forte ? [n + '/a', n + '/b'] : [n] }
+export function lenti(cose, tipo, forte = false) { const q = cose.vasca(tipo).maglie.find(({ o }) => diLente(o.material)); if (!q) return []; return partiDi(q.o.geometry, forte).map((k) => 'lente/' + tipo + (k && '/' + k)) }
+
+/** I nomi delle parti in cui esce una lente. */
+export const partiDi = (g, forte) => doppia(g) ? ['s', 'd'] : forte ? ['a', 'b'] : ['']
+const pronte = new Map()
+/** Una lente sciolta, intera o una sua parte, col suo spessore. Si prepara una volta per ogni forma. */
+export function sciolta(g, parte = '') { const k = g.uuid + parte; let q = pronte.get(k); if (!q) { q = orlata(parte ? taglia(g, PARTI[parte]) : g, 0.0018); pronte.set(k, q); g.addEventListener('dispose', () => pronte.delete(k)) } return q }
+/** Le maglie di lente dentro un casco o una maschera che qualcuno ha in testa. */
+export function lentiDi(G) { const L = []; G.traverse((o) => { if (o.isMesh && diLente(o.material)) L.push(o) }); return L }
+
+const crepate = new WeakMap(); let ragnatela
+/** Rosso: la crepa; verde e blu: di quanto è storta la scheggia. Lo stesso disegno dello schermo, sul punto dove è arrivata la botta. */
+function crepe() {
+  if (ragnatela !== undefined) return ragnatela; if (typeof document === 'undefined') return (ragnatela = null)
+  const { pezzi, crepe } = schegge(), W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), P = ([a, b]) => [(a / LX + 0.5) * W, (0.5 - b / LY) * H], [cx, cy] = P(COLPO), byte = (v) => Math.round(Math.max(0, Math.min(1, 0.5 + v * 2.6)) * 255)
+  x.fillStyle = 'rgb(0,128,128)'; x.fillRect(0, 0, W, H); for (const { L, p } of pezzi) { x.fillStyle = x.strokeStyle = `rgb(0,${byte(p[0])},${byte(p[1])})`; x.lineWidth = 1; x.beginPath(); for (const q of L) x.lineTo(...P(q)); x.closePath(); x.fill(); x.stroke() }
+  x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; for (const [k, v] of [[2.4, 90], [1.1, 165]]) for (const [a, b, s] of crepe) { x.strokeStyle = `rgb(${v},0,0)`; x.lineWidth = k * s; x.beginPath(); x.moveTo(...P(a)); x.lineTo(...P(b)); x.stroke() }
+  const g = x.createRadialGradient(cx, cy, 0, cx, cy, 13); g?.addColorStop(0, 'rgb(210,0,0)'); g?.addColorStop(1, 'rgb(0,0,0)'); x.fillStyle = g; x.fillRect(cx - 14, cy - 14, 28, 28)
+  ragnatela = new THREE.CanvasTexture(c); ragnatela.anisotropy = 4; return ragnatela
+}
+/** La stessa lente con le crepe: ogni scheggia riflette un po' per conto suo, i tagli sono bianchi. */
+export function crepata(m, g) {
+  let q = crepate.get(m); if (q) return q; const t = crepe(); if (!t) return m; let largo = 0; for (const O = g.attributes.orlo, i = { k: 0 }; i.k < O.count; i.k++) largo = Math.max(largo, Math.abs(O.getX(i.k))) // le lenti tonde sono strette: il disegno ci sta tutto lo stesso
+  q = m.clone(); q.onBeforeCompile = (s, r) => {
+    m.onBeforeCompile(s, r); s.uniforms.uCrepe = { value: t }; s.uniforms.uLargo = { value: 0.5 / (largo || 1) }; const era = s.fragmentShader
+    s.fragmentShader = era.replace('varying vec3 vO,', 'uniform sampler2D uCrepe; uniform float uLargo; varying vec3 vO,').replace('float cos_=', 'vec3 cr=texture2D(uCrepe,vec2(vO.x*uLargo+.5,vO.y)).rgb; { vec3 tx=normalize(cross(N,vec3(.02,1.,.03))), ty=cross(tx,N); N=normalize(N+(tx*(cr.g-.5)+ty*(cr.b-.5))*.34); } float cos_=').replace('outgoingLight=col;', 'col=mix(col,vec3(.80,.86,.92)*(.55+.45*r),smoothstep(.12,.75,cr.r)*.9); a=max(a,cr.r*.95); outgoingLight=col;')
+  }; q.customProgramCacheKey = () => 'lente-crepa'; crepate.set(m, q); return q
+}
 
 // ───────── Lo schermo
 const LX = 144, LY = 67, COLPO = [47, -19] // millimetri, come telefono-vicino.js
@@ -65,10 +93,10 @@ function crepato(acceso) {
 }
 
 // ───────── Per persone-cose.js: di che maglie è fatto un pezzo rotto
-const pronte = new Map()
 /** [{ g, m, banda, ombra, ordine }]. `cose` serve per trovare l'oggetto intero, da cui viene tutto. */
 export function rotti(cose, tipo) {
   const [che, di, parte] = tipo.split('/'), L = cose.vasca(di).maglie, come = ({ o, banda }, g = o.geometry, m = o.material) => ({ g, m, banda, ombra: o.castShadow, ordine: o.renderOrder })
+  if (che === 'crepa') return L.map((q) => diLente(q.o.material) ? come(q, q.o.geometry, crepata(q.o.material, q.o.geometry)) : come(q))
   if (che === 'rotto') return L.filter(({ o }) => !diLente(o.material)).map((q) => { if (q.banda === 0 && q.o.material.emissiveIntensity < 1 && q.o.material.emissive?.r === 1) { const { g, m } = crepato(q.o.material); return come(q, g, m) } return come(q) })
-  return L.filter(({ o }) => diLente(o.material)).map((q) => { const k = q.o.geometry.uuid + (parte ?? ''); let g = pronte.get(k); if (!g) { g = orlata(parte ? taglia(q.o.geometry, PARTI[parte]) : q.o.geometry, 0.0018); pronte.set(k, g); g.addEventListener('dispose', () => pronte.delete(k)) } return { ...come(q, g), ombra: true } })
+  return L.filter(({ o }) => diLente(o.material)).map((q) => ({ ...come(q, sciolta(q.o.geometry, parte)), ombra: true }))
 }
