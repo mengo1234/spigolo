@@ -368,3 +368,32 @@ Aggiornamento · 1.656 incisioni aggiunte (4.331 tagli in totale), indice e cred
 Ultimo audio montato in 8954d2c. Verificati 4.331 tagli e i rispettivi crediti e file, 1.656 nuove incisioni. Il ramo non è stato unito né pubblicato. Le prove audio di Chromium sui sei brani e sui 16 effetti sono passate. I tentativi di avventura, salite, fiato e comandi in Chromium software hanno raggiunto il timeout anche separando gli scenari. Fiato conti è passato. Servono build finale, test di gioco su PC e ascolto sul Pixel. Nessun processo lasciato attivo.
 
 Claude può ripartire con i comandi genera 0, genera 1 e monta descritti sopra. Il generatore ora prepara altre 344 prese per due correzioni del maestro e 56 testi di missione per sei interpreti, ancora da montare. I WAV parziali della cartella esterna non sono su GitHub, il copione li rigenera. Poi eseguire `node prove/voci.mjs`, `node strumenti/censimento-voci.mjs | node prove/copione-neve.mjs`, `node prove/allegria.mjs`, `node prove/effetti-neve.mjs`, `node prove/misure-neve.mjs`, `npx vite build` e `node prove/voci-offline.mjs`. Campione di riferimento approvato e accelerato del 3% in prove/ascolto/toni-parlato.mp3. Gli ultimi pacchi non sono stati ascoltati frase per frase.
+
+## 27 dicembre · Attacchi della gente, nubi alte e cappelli di pelo
+
+Ramo `codex/3d-giro26`, partito da `5a434b15`, aggiornato a `37928f67`. Lavoro individuale. Prima di ogni nuovo gruppo eseguire anche `node strumenti/sovrapposizioni.mjs` dopo il fetch e `novita.sh`. Verifica su GitHub i file di tutte le PR aperte, comprese le bozze, e i commit esclusivi dei rami Claude. Accetta anche una lista di percorsi da controllare prima di modificarli.
+
+A persone: in `berretti.js` i dialoghi selezionano la finezza del colbacco e delle corna in base al corpo e alla distanza. In `cappelli-festa.js` ho curvato le ciocche, cucito le coste e i lacci, trapuntato la fodera e lavorato le corna e gli orli delle orecchie. Nessun intervento sulle trecce, sui cappucci o sui capelli della PR 45. Da controllare soprattutto il pelo chiaro sulla neve e le tinte grigia e miele in partita.
+
+A oggetti: in `attrezzi-gente.js` gli stampi Ultra ed Estrema usano la ferramenta del giocatore con piastra e gomma adattate alla suola piana. La prova in `prove/ultra-giro26.mjs` controlla ogni disegno, il ritorno alla qualità precedente, la lunghezza di ogni spigolo e la presa sullo scarpone. In `agganci-sagome.js` ho rifatto la leva e i perni della talloniera e il cricchetto inclinato. I limiti di 152 e 250 triangoli sono rispettati. Restano spigoli sulle sagome medie. Nessun intervento sulle rotture della PR 44.
+
+In `cielo.js` la vista attraversa base e cima, più uno strato intermedio sui profili maggiori. La densità filtra il disco solare. Da verificare contro l'orizzonte con meteo variabile. Nessun cambio al riconoscimento del corpo.
+
+Il censimento associa cinque risorse del corpo, le voci rimaste senza modello e i percorsi storici dei fogli. Restano avvisi su moduli da classificare. Le PR 35, 45 e 48 scrivono in `diario/voti-3d.json`. Le schede nuove sono in `diario/voti-giro26.json` e vengono lette solo se il foglio precedente è ancora quello indicato. Riunire le schede quando il registro sarà libero.
+
+### Verifiche
+
+`prove/giro26.mjs` e `prove/giro26.html` riprendono in studio le geometrie e lo shader del gioco a condizioni fisse. Fogli [attacchi](../prove/fogli/giro26-attacchi.jpg), [sagome](../prove/fogli/giro26-sagome.jpg), [pelo](../prove/fogli/giro26-pelo.jpg), [cappelli](../prove/fogli/giro26-copricapi.jpg) e [cielo](../prove/fogli/giro26-cielo.jpg). Per il cielo sono due posizioni distanti 1,5 km. Il fondale e la luce di studio sono controllati.
+
+Tempi in ms su Chromium SwiftShader, mediana di cinque disegni a 840 × 560 con lettura sincrona di un pixel. Numeri del banco software condiviso, molto variabili. Durante l'ultima ripresa Ultra degli attacchi girava anche la compilazione. Ripetere su Radeon 890M e Pixel 10 Pro XL, soprattutto nelle code agli impianti.
+
+| Modello | Prima | Dopo |
+|---|---:|---:|
+| Sci 20 cm Ultra | 3551,8 | 5998,8 |
+| Tavola 20 cm Ultra | 4419,0 | 7023,7 |
+| Sci 2 m sagoma media | 131,9 | 107,3 |
+| Tavola 2 m sagoma media | 246,9 | 433,5 |
+| Colbacco 20 cm | 1884,9 | 1873,6 |
+| Corna 20 cm | 2047,5 | 1817,1 |
+| Cielo prima posizione | 166,0 | 177,0 |
+| Cielo seconda posizione | 177,6 | 179,1 |
