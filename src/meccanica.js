@@ -100,8 +100,21 @@ function materiale() {
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nfloat ang=mod(giri.x*uTempo,6.2831853); if(giri.y<.5) objectNormal=volta(objectNormal,asse,ang);')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLi=giri.y>.5?position:position-perno; vCorre=giri.y>.5?(giri.y>1.5?perno.x:dot(position,asse))-mod(giri.x*uTempo,1.):-99.; if(giri.y<.5) transformed=perno+volta(transformed-perno,asse,ang);')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vLi; varying float vCorre;
-      float hG(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
-      float nG(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hG(i),hG(i+vec3(1,0,0)),f.x),mix(hG(i+vec3(0,1,0)),hG(i+vec3(1,1,0)),f.x),f.y),mix(mix(hG(i+vec3(0,0,1)),hG(i+vec3(1,0,1)),f.x),mix(hG(i+vec3(0,1,1)),hG(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
+      // I quattro angoli del piano xz condividono la stessa quota.
+      // hG usa dot(p,p.zyx+31.32): i termini xz si calcolano una sola volta.
+      vec4 pianoG(vec4 x, vec4 z, float y, vec4 xz){
+        vec4 d=xz+y*(y+31.32);
+        return fract((x+d+y+d)*(z+d));
+      }
+      float nG(vec3 p){
+        vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+        vec3 a=fract(i*.1031), b=fract((i+1.)*.1031);
+        vec4 x=vec4(a.x,b.x,a.x,b.x), z=vec4(a.z,a.z,b.z,b.z);
+        vec4 xz=x*(z+31.32)+z*(x+31.32);
+        vec4 q=mix(pianoG(x,z,a.y,xz),pianoG(x,z,b.y,xz),f.y);
+        vec2 l=mix(q.xz,q.yw,f.x);
+        return mix(l.x,l.y,f.z);
+      }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float smalto=smoothstep(.12,.25,abs(diffuseColor.r-diffuseColor.b));
         float gomma=1.-smoothstep(.012,.03,dot(diffuseColor.rgb,vec3(.33)));
