@@ -184,6 +184,10 @@ Prove: `prove/lumi.mjs` (veloce), `prove/lumi-studio.mjs` (foto spenti e accesi)
 
 **Di notte.** La neve che si scarica dai rami e il fumo restavano bianchi come a mezzogiorno: ora passano da `ariaNeve`. Sopra le scritte dei sette alberghi ci sono i faretti (`luciInsegna` in `src/casa.js`).
 
+**La riga blu sulla neve davanti alle case.** La neve attorno agli edifici sta un dito sopra il prato per non farsi bucare; restava alta 11 cm anche dove era già trasparente, e l'ombra di contatto dello schermo ci disegnava il bordo. In `src/appoggio.js` ora si abbassa insieme alla trasparenza (`alza`). Vale anche per i rifugi. `prove/amalgama-punto.js` ora tira un raggio ed elenca le superfici che incontra.
+
+**Hotel Seeber.** Scritta chiara su due assi scure, più in alto delle fioriere (sesto valore di `scritta` in `src/case-segni.js`).
+
 A rifugi e paese: in `src/paese.js` c'è solo il blocco che chiama `lampioni` prima di `segniATerra`.
 A chi fa foto: `FAI=/prove/amalgama-chi.js` in `prove/amalgama.mjs` colora la neve secondo chi la costruisce (il codice al volo non passa più la regola di sicurezza della pagina); `FAI='/prove/amalgama-punto.js?0.6,0.5'` dice chi disegna quel punto.
 Prova: `prove/caduta-studio.mjs`; viste `c-via`, `c-maso`, `c-pensione`, `c-seeber`, `c-circolo`.
