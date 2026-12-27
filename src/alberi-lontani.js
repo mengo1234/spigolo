@@ -36,8 +36,8 @@ export function fotografa(r, forme, materiale, rumore, H = 288) {
   return { colori, normali, scatta, larghi, L, H }
 }
 
-/** pezzi: le parti di shader condivise con alberi.js (SOGLIE, ARIA, LUCE, PUNTINI) e quante specie ci sono. */
-export function materialeLontano(foto, u, { SOGLIE, ARIA: VELO, LUCE, PUNTINI, TIPI, uSole }) {
+/** pezzi: le parti di shader condivise con alberi.js (SOGLIE, ARIA, LUCE, PUNTINI, VELATO) e quante specie ci sono. */
+export function materialeLontano(foto, u, { SOGLIE, ARIA: VELO, LUCE, PUNTINI, VELATO, TIPI, uSole }) {
   const m = new THREE.MeshLambertMaterial({ map: foto.colori.texture, alphaTest: 0.42, ...BORDI, side: THREE.DoubleSide }), f = (x) => x.toFixed(4)
   u.uNorm = { value: foto.normali.texture }; m.userData.u = u; m.userData.insieme = [0, 0]
   m.onBeforeCompile = (s) => {
@@ -62,6 +62,7 @@ export function materialeLontano(foto, u, { SOGLIE, ARIA: VELO, LUCE, PUNTINI, T
         varying vec3 vDestra,vVerso; varying vec2 vSoglie, vDove; varying vec4 vLato; varying vec3 vCaso; varying float vTinta,vVelo,vLungi; uniform sampler2D uNorm; uniform vec3 uSole; vec2 doveA_, doveB_, dx_, dy_; float lato_;`)
       .replace('#include <opaque_fragment>', LUCE)
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + PUNTINI)
+      .replace('#include <alphatest_fragment>', '#include <alphatest_fragment>' + VELATO)
       .replace('#include <map_fragment>', `
         { vec2 p=vDove; bool fine_=vLungi<.2; float cala_=1.-vLungi*5.; /* oltre cento metri niente conti fini: ci si arriva a zero piano */ if(vCaso.x>=0. && fine_){ // la sagoma di quest'albero: gli stessi conti dei rami vicini, letti all'indietro
             float y_=p.y; for(int k=0;k<3;k++) y_=p.y-cala_*max(y_,0.)*.055*sin(y_*6.+vCaso.z);
