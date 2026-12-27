@@ -11,6 +11,7 @@ import { DINTORNI, muratura, vetri, stampe, orme, pesta, fumo, insegne, foglioAr
 import { ADESSO, fissa, quandoSiSa } from './edifici-livelli.js'
 import { inverno, compilaPrima } from './ombre.js'
 import { LUCE } from './luce.js'
+import { inPari } from './anticipo.js'
 import { folla, genteViva } from './folla.js'
 import { geometriaGente, portata, posati } from './attrezzi-gente.js'
 
@@ -83,7 +84,7 @@ function specchia(r, scena, camera) {
   if (scatto || !ADESSO.specchio || !camera.isPerspectiveCamera || camera.userData.occhio) return
   PUNTO.setFromMatrixPosition(camera.matrixWorld); const o = this.geometry.boundingSphere; if (!o) return
   const ora = LUCE.uGiorno.value.x; if (dove && dove.distanceTo(PUNTO) < 22 && Math.abs(Math.log(ora / conLuce)) < 0.45) return
-  PUNTOCASA.copy(o.center).applyMatrix4(this.matrixWorld); if (PUNTOCASA.distanceTo(PUNTO) > o.radius + 30) return
+  PUNTOCASA.copy(o.center).applyMatrix4(this.matrixWorld); if (PUNTOCASA.distanceTo(PUNTO) > o.radius + 30 || !inPari()) return // le sei fotografie guardano dappertutto: prima salgono le forme, un poco per volta (src/anticipo.js)
   scatto = true; conLuce = ora; dove = PUNTO.clone(); accoda(() => fotografa(r, scena, dove.clone()))
 }
 const PUNTOCASA = new THREE.Vector3()

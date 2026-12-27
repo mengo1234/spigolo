@@ -75,10 +75,10 @@ export class Sfuse {
   guscio(tipo) { const k = this.nome(tipo), F = this.gusci.get(k); if (F) return F; const f = this.fucina?.k === k ? this.fucina.f : this.forgia(tipo); let q = f.next(); while (!q.done) q = f.next(); this.gusci.set(k, q.value); return q.value }
   nome(tipo) { tipo = sano(tipo); return this.cose.vasca(tipo).inAttesa ? tipo + '…' : tipo } // finché il modello vicino non è arrivato vale la forma leggera
   forgia(tipo) {
-    tipo = sano(tipo); const v = this.cose.vasca(tipo), c = this.scatola(tipo).c, T = [], fine = !v.inAttesa && v.maglie.some((q) => q.banda === 0)
-    for (const { o, banda } of v.maglie) if (banda === undefined || banda === (fine ? 0 : 1)) triangoliDi(o.geometry, null, c, T)
+    tipo = sano(tipo); const v = this.cose.vasca(tipo), c = this.scatola(tipo).c, fine = !v.inAttesa && v.maglie.some((q) => q.banda === 0)
+    const forme = v.maglie.filter(({ banda }) => banda === undefined || banda === (fine ? 0 : 1)).map(({ o }) => o.geometry), come = roba(tipo)?.resto ? { vertici: 24, parti: 1 } : undefined
     if (v.accesi === undefined) { v.accesi = 0; for (const { o } of v.maglie) o.visible = false } // preparata, ma ancora di nessuno
-    return forgia(T, roba(tipo)?.resto ? { vertici: 24, parti: 1 } : undefined)
+    return (function* () { const quanti = (G) => (G.index ?? G.attributes.position).count * 3, T = new Float64Array(forme.reduce((n, G) => n + quanti(G), 0)); let k = 0; for (const G of forme) { const A = G.attributes.position, I = G.index; for (let i = 0, n = I ? I.count : A.count; i < n; i++) { const j = I ? I.getX(i) : i; T[k++] = A.getX(j) - c.x; T[k++] = A.getY(j) - c.y; T[k++] = A.getZ(j) - c.z; if (i % 6000 === 5999) yield } yield } return yield* forgia(T, come) })()
   }
   /** Le forme di quello che c'è in giro si preparano prima che cada qualcosa, un paio di millesimi per fotogramma. */
   prepara(ms = 1.5) {
