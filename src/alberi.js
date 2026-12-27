@@ -1,6 +1,7 @@
 // Il bosco di Racines d'inverno: abete rosso (tre forme), larice spoglio, cirmolo e alberelli.
 // Tre livelli di dettaglio che si sfumano uno nell'altro, tutti nati dallo stesso albero: modelli veri vicino, gli stessi con un quarto delle facce a media distanza,
 // lontano un cartello per albero con la foto di quello vero da otto lati (src/alberi-lontani.js).
+import { alleSpalle } from './alle-spalle.js'
 import * as THREE from 'three'
 import { GLSL_ARIA } from './luce.js'
 import { BORDI } from './paesaggio-misure.js'
@@ -645,6 +646,7 @@ export class Bosco {
     this.sotto = [ombra(ist(piccolo, bimbi, 220)), ombra(ist(cespuglio(), giu, 160)), ombra(ist(ceppo(), giu, 40)), ombra(ist(caduto(), giu, 24)), ist(zolla(), giu, 260), ombra(ist(moncone(), giu, 24))]
     for (const o of [...this.modelli, ...this.leggeri, ...this.sotto, ...this.ricchi]) o.geometry.setAttribute('pendio', new THREE.InstancedBufferAttribute(new Float32Array(o.instanceMatrix.count * 2), 2).setUsage(THREE.DynamicDrawUsage))
     this.carico = new CaricoRami(this, [...this.modelli, ...this.leggeri, ...this.sotto, ...this.ricchi], TIPI) // la neve su ogni albero toccato, chi si piega e chi si spezza: src/neve-rami.js
+    alleSpalle([...this.modelli, ...this.leggeri, ...this.sotto], () => this.occhio)
     this.materiali = { quasi, abeti, bimbi, la, giu }; this.cascata = new Cascata(this.scena)
     this.accendiRametti(); this.fotografa(alti) // la foto del cartello è quella dell'albero vero: il passaggio non si vede
   }
@@ -808,19 +810,23 @@ export class Bosco {
       const st = stampi[s], i = quanti[s]; if (i >= st.instanceMatrix.count) return
       st.instanceMatrix.array.set(buf.subarray(o, o + 16), i * 16); st.instanceColor.array.set(buf.subarray(o + 19, o + 22), i * 3); const g = st.geometry.attributes.pendio; if (g) { g.array[i * 2] = buf[o + 22]; g.array[i * 2 + 1] = buf[o + 23] } if (C) C.posto(o / 24, s, i); quanti[s]++
     }
-    const mezzi = [], presso = [] // gli alberi vicini, dal più vicino: quello che sta dietro resta coperto e non si colora
+    const mezzi = [], presso = [], bassi = [] // gli alberi vicini, dal più vicino: quello che sta dietro resta coperto e non si colora
     for (let k = 0; k < n; k++) {
       const o = k * 24, tipo = buf[o + 16], dx = buf[o + 17] - x, dz = buf[o + 18] - z, d = Math.hypot(dx, dz)
       const visto = mezzo >= 3 || dx * fx + dz * fz > d * cos - 11
       if (tipo === TIPI && visto && d * sfasa(buf[o + 17], buf[o + 18]) < ADDOSSO_A[1] + 3.5) metti(TIPI * 2 + this.sotto.length + tipo, o)
-      if (tipo >= TIPI) { if (d < Math.min(30, SOTTOBOSCO[1]) || (d < SOTTOBOSCO[1] + 4 && visto)) metti(TIPI + tipo, o); continue }
+      if (tipo >= TIPI) { if (d < Math.min(30, SOTTOBOSCO[1]) || (d < SOTTOBOSCO[1] + 4 && visto)) bassi.push([o, tipo, visto]); continue }
       const u = d * sfasa(buf[o + 17], buf[o + 18]) // la distanza che conta per lui
       if (u < VICINO[1] + 4) presso.push([d, o, tipo, visto, u])
-      if (u > VICINO[0] - 4 && u < MEDIO[1] + 4 && (visto || d < 42)) mezzi.push([d, o, tipo])
+      if (u > VICINO[0] - 4 && u < MEDIO[1] + 4 && (visto || d < 42)) mezzi.push([d, o, tipo, visto])
     }
-    mezzi.sort((a, b) => a[0] - b[0]); for (const [, o, tipo] of mezzi) metti(TIPI + tipo, o)
-    presso.sort((a, b) => a[0] - b[0])
-    for (const [, o, tipo, visto, u] of presso) { if (u < ADDOSSO_A[1] + 3.5 && visto) metti(TIPI * 2 + this.sotto.length + tipo, o); metti(tipo, o) }
+    mezzi.sort((a, b) => a[0] - b[0]); presso.sort((a, b) => a[0] - b[0])
+    for (const davanti of [true, false]) { // prima quelli nel campo visivo; quelli alle spalle fanno solo ombra (src/alle-spalle.js)
+      for (const [o, tipo, visto] of bassi) if (visto === davanti) metti(TIPI + tipo, o)
+      for (const [, o, tipo, visto] of mezzi) if (visto === davanti) metti(TIPI + tipo, o)
+      for (const [, o, tipo, visto, u] of presso) if (visto === davanti) { if (u < ADDOSSO_A[1] + 3.5 && visto) metti(TIPI * 2 + this.sotto.length + tipo, o); metti(tipo, o) }
+      if (davanti) stampi.forEach((st, s) => { st.userData.davanti = quanti[s] })
+    }
     stampi.forEach((st, s) => {
       st.count = quanti[s]; st.visible = quanti[s] > 0
       for (const a of [st.instanceMatrix, st.instanceColor, st.geometry.attributes.pendio]) { if (!a) continue; a.clearUpdateRanges(); a.addUpdateRange(0, quanti[s] * a.itemSize); a.needsUpdate = true }
@@ -844,7 +850,7 @@ export class Bosco {
 
   /** A ogni fotogramma: un pezzo di bosco nuovo se serve, e si rismista quando chi guarda si sposta o si gira. */
   aggiorna(camera, t) {
-    const { x, z } = camera.position
+    const { x, z } = camera.position; this.occhio = camera
     if (t !== undefined) { ARIA_BOSCO.uTempo.value = t; this.cascata.passo(t, camera, this.vicini); this.carico.camera = camera; this.carico.passo(t) }
     if (!this.messo || Math.hypot(x - this.messo.x, z - this.messo.z) > 60) { this.servono(x, z); (this.messo ??= new THREE.Vector3()).set(x, 0, z) }
     this.inCoda()

@@ -1,0 +1,61 @@
+# Fluidità su PC e Mac (27 dicembre 2026)
+
+## Dove si è misurato
+- **PC di casa** (GPD): Ryzen AI 9 HX 370, 15,6 GB di memoria, Radeon 890M integrata (l'unica scheda), schermo 2560×1600 a 60 Hz. Chrome usa quella, Direct3D 11. È servito solo per la caduta e per i blocchi.
+- **Mac di GitHub** (`.github/workflows/fluido.yml`): M1 virtuale. È lentissimo, quindi contano i confronti, non gli fps. Main 7a6bfa03 e questo ramo a turno sulla stessa macchina, `prove/giro-fluido.mjs`. Nelle caselle: mediana [minimo-massimo].
+
+## Cosa si è trovato
+1. **Chrome cadeva su Windows entrando in pista.** `override-colors` in `@font-palette-values --f-tuta` (spigolo.css), arrivato coi colori nuovi del 27. Cade in Chrome 159 mentre libera la memoria dei caratteri. I quattro colori ora stanno nel file del carattere (`strumenti/scolpito.py`), scritte uguali al punto. **Mai più `override-colors`.** Tre ingressi su tre riusciti con la sola cura.
+2. **Pagina ferma 10-25 secondi in pista.** Il programma della gente (`materiale()` in persone-corpo.js, 243 mila lettere) su Windows si prepara in 32 s da solo e 44-78 s mentre si gioca. `Scena.compila` aspettava 8 secondi e poi lo pretendeva. Ora chi è ancora in cottura si lascia stare e lo finisce la guardia. Le ferite ne sono quasi metà: si parte senza (`CON_FERITE`) e quello intero arriva dopo (`Persone.intera`).
+3. **La scheda è il limite.** Tolti conti che non si vedono: neve, alberi alle spalle, posti vuoti delle vasche, maglie dietro i monti o fuori vista, ultima passata senza `isnan`, carte delle ombre senza immagine a colori.
+4. **Scatti.** Corpi e vestiti cuciti da un operaio (`sarto.worker.js`), forme che salgono poco per volta (`anticipo.js`), programmi e immagini finiti a coda vuota (`guardia.js`), raggio a piombo veloce (`a-piombo.js`).
+
+## Prima → dopo
+
+### Estrema 2560×1440
+
+| Posto | misure | fps | 1% peggiore | processore ms | scheda ms | chiamate | milioni di triangoli |
+|---|---|---|---|---|---|---|---|
+| saxner | 3/3 | 5,2 [4,9-6,2] → 4,8 [4,7-6,5] | 1,3 [1,0-1,3] → 1,6 [1,1-1,8] | 53 → 90 | 148 [138-151] → 119 [117-120] | 443 → 318 | 3,3 → 2,6 |
+| bosco | 3/3 | 3,2 [2,2-3,5] → 2,7 [1,1-3,0] | 0,9 [0,3-1,0] → 0,8 [0,5-0,9] | 100 → 122 | 243 [235-260] → 213 [211-215] | 523 → 502 | 7,1 → 5,4 |
+| paese | 9/11 | 1,8 [1,0-4,2] → 3,7 [2,7-5,8] | 0,3 [0,1-1,6] → 1,2 [0,5-3,2] | 159 → 100 | 207 [196-233] → 163 [157-173] | 404 → 312 | 6,3 → 4,5 |
+| terrazza | 3/3 | 0,1 [0,1-0,5] → 1,6 [0,2-2,3] | 0,1 [0,1-0,3] → 0,8 [0,1-1,1] | 783 → 206 | 404 [376-432] → 178 [168-188] | 849 → 545 | 4,8 → 3,8 |
+| stazione | 11/11 | 3,2 [1,3-4,0] → 3,7 [0,5-4,2] | 0,6 [0,1-1,2] → 0,6 [0,1-1,9] | 72 → 78 | 245 [241-258] → 211 [206-219] | 522 → 430 | 5,0 → 3,6 |
+| seggiovia | 3/3 | 2,0 [2,0-2,4] → 1,4 [0,6-2,1] | 1,0 [0,5-1,7] → 0,9 [0,2-1,2] | 261 → 284 | 400 [397-413] → 322 [318-351] | 547 → 398 | 5,0 → 4,1 |
+| festa | 2/3 | 0,9 [0,5-1,3] → 0,7 [0,4-1,1] | 0,6 [0,3-0,9] → 0,7 [0,1-0,7] | 829 → 468 | 416 [205-627] → 352 [198-443] | 460 → 406 | 4,5 → 4,1 |
+| lago | 3/3 | 2,5 [2,5-3,6] → 4,5 [4,4-6,0] | 0,7 [0,2-1,0] → 1,7 [1,4-2,4] | 114 → 93 | 165 [164-174] → 137 [131-143] | 608 → 467 | 3,2 → 2,7 |
+| ghiaccio | 2/3 | 1,9 [1,3-2,6] → 1,5 [1,2-2,8] | 0,7 [0,7-0,8] → 0,4 [0,4-0,7] | 197 → 299 | 230 [184-275] → 152 [148-159] | 729 → 577 | 4,2 → 3,7 |
+| nevicata | 2/3 | 3,2 [2,6-3,8] → 3,7 [3,5-3,9] | 1,0 [0,7-1,3] → 1,5 [1,0-1,7] | 158 → 156 | 178 [175-180] → 143 [139-146] | 951 → 809 | 5,6 → 4,3 |
+| notte | 3/3 | 5,8 [4,1-6,5] → 6,0 [4,0-8,4] | 0,8 [0,8-1,2] → 1,5 [0,8-2,6] | 39 → 69 | 137 [128-153] → 108 [105-125] | 446 → 298 | 3,2 → 2,5 |
+| cadute | 3/3 | 6,7 [4,4-7,2] → 6,8 [5,1-7,1] | 1,6 [1,1-3,5] → 1,6 [0,8-2,1] | 38 → 49 | 135 [121-140] → 119 [111-120] | 509 → 438 | 3,1 → 2,9 |
+| dialogo | 3/3 | 5,3 [3,2-6,2] → 6,3 [3,8-7,9] | 0,7 [0,3-1,2] → 1,5 [1,1-1,7] | 70 → 54 | 118 [99-121] → 101 [97-103] | 553 → 863 | 4,4 → 4,6 |
+| veloce | 3/3 | 4,2 [0,7-5,0] → 3,1 [2,2-7,9] | 1,0 [0,1-1,1] → 0,9 [0,4-2,2] | 164 → 109 | 158 [122-213] → 117 [105-134] | 1004 → 849 | 5,3 → 4,4 |
+| valle | 3/3 | 3,0 [1,6-3,8] → 4,7 [2,7-5,1] | 0,6 [0,5-0,9] → 1,7 [1,0-1,8] | 133 → 80 | 208 [180-228] → 181 [180-189] | 634 → 477 | 5,1 → 4,3 |
+
+### Estrema 3840×2160
+
+| Posto | misure | fps | 1% peggiore | processore ms | scheda ms | chiamate | milioni di triangoli |
+|---|---|---|---|---|---|---|---|
+| saxner | 3/3 | 4,7 [4,6-5,6] → 5,5 [5,4-6,4] | 0,7 [0,7-1,5] → 2,1 [1,2-2,6] | 56 → 42 | 154 [151-162] → 131 [125-139] | 407 → 373 | 3,1 → 2,6 |
+| bosco | 3/3 | 3,2 [0,5-3,2] → 3,4 [3,1-3,5] | 1,4 [0,4-2,2] → 1,6 [0,8-2,6] | 84 → 47 | 291 [291-326] → 268 [258-271] | 572 → 543 | 7,4 → 5,7 |
+
+- Il tempo della scheda cala in tutti i posti. Gli fps di posti con sei misure sono dentro il rumore; stazione e paese ne hanno di più e salgono.
+- In terrazza e festa i fotogrammi per misura sono pochissimi: quei numeri valgono poco.
+- Immagine: `prove/fogli/fluido-prima-dopo.jpg`. L'ultima passata cambia circa un valore di colore su diecimila, quasi sempre di 1 su 255.
+- Sul PC di casa, in pista, dopo le cure: 6-23 fps nell'ultima prova, scheda circa 43 ms al livello Alta. Estrema a 60 non ci arriva, né in 2K né in 4K.
+
+## Provato e scartato
+- Riscrivere le ferite leggendole una per volta: 29 s invece di 32.
+- Disegnare prima i vicini; saltare le matrici degli oggetti fermi; scaldare i programmi delle fotografie per i vetri.
+- Per la caduta non c'entravano: suoni, operai, Path2D, gente del paese, forma dei caratteri.
+
+## Resta debole
+- Il sangue su chi si ferisce nei primi minuti può comparire tardi; la gente da vicino arriva circa 40 s dopo l'ingresso (una misura sola).
+- Fermate fino a 6 s sulla copertina, la prima volta.
+- Circa 5 s arrivando a festa o terrazza, durante le fotografie per i vetri (`fotografa` in fabbrica.js).
+- Sul Mac la scheda a volte perde il contesto (festa, terrazza, 4K) e resta nero: in src non c'è codice che lo riprenda.
+- Memoria: sul PC di casa ne restano liberi 20-800 MB.
+- Non provati: telefono vero, Scuola di sci a mano, combinazioni con l'upscaling su questa scheda dopo le cure, «Prova» sul PC di casa.
+- Fallivano già su main: `storia` (3 su 48), `giacche-pista`, `contatto-sci`, `cavalletto`, `gesto-vassoio`.
+
+Strumenti nuovi: `prove/avvio-pc.mjs` (entra in pista da solo e dice se cade; `SPIA=1` dice quale programma tiene ferma la pagina), `prove/peso-programma.mjs` (quanto ci mette un programma, pezzo per pezzo).

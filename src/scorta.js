@@ -1,6 +1,7 @@
 // La scorta: chi decide, per ogni oggetto di gare e piste, se disegnarlo pezzo per pezzo, senza minuterie o come sagoma.
 // Gli esemplari unici (un arco, un gatto) si costruiscono a fette quando ci si avvicina; le serie (paline, cartelli, cestini) stanno in una maglia sola per livello.
 import * as THREE from 'three'
+import { serieNelCampo } from './fuori-dal-campo.js'
 import { ARREDO, sostanza } from './sostanze.js'
 import { Banco } from './banco.js'
 
@@ -42,7 +43,7 @@ export class Scorta {
     s.o = [0, 1, 2].map((g) => {
       let f; if (s.forma) f = s.forma(g); else { const B = this.banco(g); for (const _ of s.fa(B) ?? []); f = B.forma(); if (B.piedi) s.piedi = B.piedi } const n = Math.max(1, s.fisso ? s.quanti[2 - g] : Math.min(s.quanti[2 - g], s.lista.length) + 6 /* posto per i pezzi spezzati: src/urti.js */), A = (nome, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(THREE.DynamicDrawUsage); f.setAttribute(nome, a) }
       A('tintaI', 4); A('stampaI', 4); A('pianoI', 4); if (s.pieghe) { A('piegaI', 4); A('frustaI', 4) } else A('dannoI', 4)
-      const o = new THREE.InstancedMesh(f, sostanza({ serie: true, pieghe: s.pieghe }), n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.frustumCulled = false; o.castShadow = g > 0; o.receiveShadow = true; o.count = 0; o.visible = false; o.userData.senzaPiede = true; this.scena.add(o); return o
+      const o = new THREE.InstancedMesh(f, sostanza({ serie: true, pieghe: s.pieghe }), n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); serieNelCampo([o], { largo: 1.3, piu: 1 }); o.castShadow = g > 0; o.receiveShadow = true; o.count = 0; o.visible = false; o.userData.senzaPiede = true; this.scena.add(o); return o
     })
   }
   scrivi(o, n, e) {

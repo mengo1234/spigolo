@@ -24,6 +24,16 @@ export function ritaglia(luce, Q, tranquillo) {
   s.radius = Q.morbida; s.bias = -0.0002; s.normalBias = 0.035 * (R / Q.ombra) / (48 / 2048)
 }
 
+const fatte = new WeakSet()
+export const CARTE = { colore: false } // per le misure: true = come le fa three.js
+/** three.js dà a ogni carta anche un'immagine a colori che nessuno legge (a 6144 punti di lato sono 150 MB, riscritti a ogni fotogramma): si toglie e resta la profondità, che è l'ombra. Se la carta si rifà, si rifà anche questo. */
+function soloProfondita(r, carta) {
+  const fb = !CARTE.colore && carta?.depthTexture && r.properties.get(carta).__webglFramebuffer; if (!fb || fatte.has(fb)) return
+  const gl = r.getContext(), t = r.properties.get(carta.texture).__webglTexture, prima = r.getRenderTarget(), attacca = (q) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, q, 0)
+  r.setRenderTarget(carta); attacca(null); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) gl.deleteTexture(t); else attacca(t) // una scheda che non la vuole senza colori se la tiene
+  r.setRenderTarget(prima); fatte.add(fb)
+}
+
 export class OmbreLontane {
   constructor(ap, sole) {
     this.ap = ap; this.sole = sole; this.luce = ap.sole; this.lontana = secondaLuce(ap.scena); this.lato = 0; this.accesa = false
@@ -54,6 +64,8 @@ export class OmbreLontane {
     const guarda = (o) => { if (o.isMesh && o.castShadow && !o.isSkinnedMesh && !(o.isInstancedMesh && o.instanceMatrix.usage === THREE.DynamicDrawUsage)) { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() > 2.5) o.layers.enable(STRATO) } for (const c of o.children) guarda(c) }
     for (const c of this.ap.scena.children) if (!c.userData.senzaPiede && c.visible) guarda(c)
   }
+  /** Le due carte sono sola profondità. */
+  alleggerisci(r) { soloProfondita(r, this.luce.shadow.map); soloProfondita(r, this.lontana.shadow.map) }
   aggiorna(camera, x, y, z, subito) {
     const S = this.sole; camera.getWorldDirection(this.avanti).setY(0).normalize()
     const k = this.luce.shadow.camera.right / 3; stendi(this.luce, S, 130, x + this.avanti.x * k, y, z + this.avanti.z * k)

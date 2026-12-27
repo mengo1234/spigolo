@@ -30,7 +30,7 @@ export class Carabinieri {
   get lento() { return this.arresto && this.arresto.t < 1 ? 0.55 : 1 }
 
   /** Le forme si preparano una volta sola, quando prendi la prima arma: così al primo sparo sono già pronte. */
-  prepara() { if (this.preparo) return; this.preparo = true; const C = [0, 1, 2].map((i) => [CORPI[i], { ...O.CORPI[[0, 2, 1][i]], zaino: false }]); preparaFigure(C, mosseServizio, this.forme, () => this.gente?.chiusa === true).then(() => (this.pronti = true)) }
+  prepara() { if (this.preparo) return; this.preparo = true; const C = [0, 1, 2].map((i) => [CORPI[i], { ...O.CORPI[[0, 2, 1][i]], zaino: false }]); preparaFigure(C, 'servizio', this.forme, () => this.gente?.chiusa === true).then(() => (this.pronti = true)) }
 
   // ───────── Chi ha visto
   testimoni(x, z) { let n = 0; for (const p of this.gente?.lista ?? []) if (p.vivo) { const l = Math.hypot(p.x - x, p.z - z); if (l < 90) n += 1; else if (l < 250) n += 0.35 } const R = this.M.persone?.vicine?.(x, z, 90, []) ?? []; n += Math.min(3, R.length * 0.5); return n }
