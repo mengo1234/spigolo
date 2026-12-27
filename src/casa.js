@@ -167,7 +167,7 @@ export function* monta(C, casa) {
   yield; C.in(2, () => cortile(C, M, casa, principale, porta))
 }
 /** Sopra la scritta di un albergo: i faretti a collo d'oca, che di sera la schiariscono. */
-function luciInsegna(C, M, w, y, alto = 0.62) {
+export function luciInsegna(C, M, w, y, alto = 0.62) {
   const su = y + alto
   C.in(1, () => { for (const q of w > 4.5 ? [-0.43, 0, 0.43] : [-0.3, 0.3]) { const x = q * w, G = [[0.06, su], [0.2, su + 0.13], [0.4, su + 0.12], [0.5, su + 0.02]]
     C.tondo([x, su, 0.05], [x, su, 0.075], 0.05, M.ferroA, 14); for (let k = 1; k < 4; k++) C.tondo([x, G[k - 1][1], G[k - 1][0]], [x, G[k][1], G[k][0]], 0.012, M.ferroA, 8)

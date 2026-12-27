@@ -8,6 +8,7 @@ import { abeteWald, fioriKalcher, genziana, tavolaWasser } from './malghe-intagl
 import { porticoMidls } from './malghe-portico.js'
 import { colmoWald, imbottiWald, vetroOculo } from './wald-testata.js'
 import { edelweiss } from './edelweiss.js'
+import { luciInsegna } from './casa.js'
 import { loggiaTenne, pilastroTenne, raccordiTenne, targaTenne } from './tenne-logge.js'
 import { bancoSaxner, verandaSaxner } from './malghe-veranda.js'
 import { bastioneEnzian, fioriera } from './enzian-bastione.js'
@@ -297,7 +298,7 @@ function* midls(M) {
   corpo(C, M, { x: 0.6, z: 4.4, w: 10.2, d: 8.2, y: 0.8, h: 2.45, pend: 0.32, zoccolo: 0.2, fasce: [{ a: 2.4, m: M.scuro }, { m: M.scuroV, sp: 0.07 }], ap: { f: [fin({ x: -3.9 }), fin({ x: -2.4, croce: [1, 1] }), fin({ x: -0.5, w: 1.03, sopra: true }), porta(3, { m: M.scuro })], s: fila(2, 3, fin({})), d: fila(2, 3, fin({})) }, copri: { manto: M.scandoleScure, sporto: 0.95, sf: 1.7, sfr: 0.6, sp: 0.42, legno: M.scuro, seme: 8 } })
   yield
   C.entro(0.6, 0.23, 8.5, 0, () => {
-    C.scritta('MIDLS KOSTN', 4.4, 0, 3.45, 0.12, { colore: '#f6f3ec', alto: 0.16, stile: 'rilievo', serif: true })
+    C.scritta('MIDLS KOSTN', 3.7, 0.12, 3.45, 0.12, { colore: '#f6f3ec', alto: 0.16, stile: 'rilievo', serif: true }); luciInsegna(C, M, 3.7, 3.45, 0.42) // fra i due puntoni, coi faretti sopra
   })
   C.entro(0.6, 0, 8.5, 0, () => porticoMidls(C, M))
   yield
