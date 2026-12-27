@@ -16,7 +16,7 @@ import { insanguinabile, nuoveFerite } from './ferite.js'
 import { posaCaduta } from './caduta.js'
 import { calma } from './qualita.js'
 import { PIEDI_TAVOLA, attacco, attaccoMorbido, cella, coloriGente, facce, riempiFoglio, sceltaGente, suFoglio } from './attrezzi-gente.js'
-import { COSA, FORME_SCI, FORME_TAVOLA } from './attrezzi-forme.js'
+import { COSA, FORME_SCI, FORME_TAVOLA, JUNIOR_IN_SCALA } from './attrezzi-forme.js'
 import { forma, fondoOrecchio, pelleOrecchio, OCCHIALI } from './caschi.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Y = V(0, 1, 0), R = Math.PI / 180
@@ -434,7 +434,7 @@ function stendi(B, ff, dove, parte, c, segno) {
 }
 /** Uno sci: l'origine è sulla neve sotto la caviglia, la punta verso +z. */
 function sci(B, pos, q, lod, C) {
-  const F = formaDi(C); stendi(B, [...facce(F, lod), ...attacco(F, lod, 0.037)], (v) => { v.z += 0.03; return v.applyQuaternion(q).add(pos) }, 'sci', PRIMA_SCI, DISEGNO_SCI)
+  const F = C.bimbo ? JUNIOR_IN_SCALA : formaDi(C); stendi(B, [...facce(F, lod), ...attacco(F, lod, 0.037)], (v) => { v.z += 0.03; return v.applyQuaternion(q).add(pos) }, 'sci', PRIMA_SCI, DISEGNO_SCI)
 }
 /** Tavola da snowboard lungo +z. Gli attacchi stanno sotto i piedi; se la si porta in mano, al loro posto sulla tavola. */
 function tavola(B, J, C, lod) {

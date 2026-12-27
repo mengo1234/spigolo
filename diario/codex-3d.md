@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Valutazioni in `diario/voti-3d.json` e `diario/voti-giro26.json`.
 
-**293 di 1416 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**311 di 1432 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Sono collegati 68 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
@@ -253,11 +253,11 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | tuta | La Discesa (discesa) | [trama.js](../src/trama.js) | — | — | — |
 | tuta | Cordata (cordata) | [trama.js](../src/trama.js) | — | — | — |
 | sci | Cresta (cresta) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
-| sci | Laguna (laguna) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
-| sci | Folletto (folletto) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| sci | Laguna (laguna) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | 7 | 8 | [Scende da 172 a 166 cm sul figurante con la giacca arancione. Presa in salto ricalibrata. Controllare ancora gli attrezzi staccati nella caduta.](../prove/fogli/giro26-misure-sci-16m.jpg) |
+| sci | Folletto (folletto) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | 5 | 8 | [La misura della scuola si applica una sola volta. 119 cm nel caso fotografato contro gli 89 cm di prima. La sagoma lontana usa ancora una statura media.](../prove/fogli/giro26-misure-sci.jpg) |
 | sci | Brace (brace) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
 | sci | Larice (larice) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
-| sci | Viola (viola) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
+| sci | Viola (viola) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | 6 | 8 | [Lo sci segue la statura e la suola della sciatrice. In foto scende da 174 a 154 cm. Resta il cambio di sagoma oltre la fascia intermedia.](../prove/fogli/giro26-misure-sci.jpg) |
 | sci | Fuorivia (fuorivia) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
 | sci | Cristallo (cristallo) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
 | sci | Nuvola (nuvola) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
@@ -845,6 +845,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | animale | marmotta | [animali-specie.js](../src/animali-specie.js) · [marmotta.dat](../public/animali/marmotta.dat) · [animali-dettagli.js](../src/animali-dettagli.js) · [animali-profili.js](../src/animali-profili.js) | — | — | — |
 | animale | aquila | [animali-specie.js](../src/animali-specie.js) · [aquila.dat](../public/animali/aquila.dat) · [animali-piume.js](../src/animali-piume.js) | 6 | 8 | [Remiganti distinte e zampe più leggibili. Verificare il passaggio dal battito alla planata.](../prove/fogli/codex-animali-ali.jpg) |
 | animale | gracchio | [animali-specie.js](../src/animali-specie.js) · [gracchio.dat](../public/animali/gracchio.dat) · [animali-piume.js](../src/animali-piume.js) | 6 | 8 | [Remiganti distinte e zampe più leggibili. Verificare il passaggio dal battito alla planata.](../prove/fogli/codex-animali-ali.jpg) |
+| bosco | ricco | [alberi.js](../src/alberi.js) | — | — | — |
 | bosco | abete | [alberi.js](../src/alberi.js) · [natura-rami.js](../src/natura-rami.js) · [alberi-lontani.js](../src/alberi-lontani.js) | 4 | 8 | [La cima è unita al tronco. Da rifinire le punte di neve sul ramo più vicino.](../prove/fogli/codex-rami-webgl.jpg) |
 | bosco | larice | [alberi.js](../src/alberi.js) · [natura-rami.js](../src/natura-rami.js) · [alberi-lontani.js](../src/alberi-lontani.js) | 5 | 8 | [La corteccia mantiene il volume fra i rami. I ramoscelli più fini scintillano.](../prove/fogli/codex-rami-webgl.jpg) |
 | bosco | cembro | [alberi.js](../src/alberi.js) · [natura-rami.js](../src/natura-rami.js) · [alberi-lontani.js](../src/alberi-lontani.js) | 4 | 8 | [Giunti continui fino alla forcella. Da rivedere le superfici della neve viste dal basso.](../prove/fogli/codex-rami-webgl.jpg) |
@@ -1542,3 +1543,23 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | stazione | finestre-nastro | [stazioni.js](../src/stazioni.js) | 3 | 8 | [Vetro scuro con telaio, ante e davanzale al posto dei riquadri bianchi](../prove/fogli/rifugi-26-stazione-finestre.jpg) |
 | bosco | posizioni | [alberi.dat](../public/racines/alberi.dat) · [aperto.js](../src/aperto.js) | 3 | 9 | [Ogni albero dove sta davvero: rilievo laser della Provincia e foto aerea 2023. Le specie restano decise dalla quota.](../prove/fogli/rifugi-27-alberi-montagna.jpg) |
 | piste | tracciati | [mappa.json](../public/racines/mappa.json) · [aperto.js](../src/aperto.js) | 5 | 8 | [Nel bosco centro e larghezza seguono il corridoio vero. Sui prati alti resta la larghezza fissa.](../prove/fogli/rifugi-28-piste-vere.jpg) |
+
+## Esterni, luci e paesaggio
+
+| Tipo | Modello | Fonte | Prima | Dopo | Verifica |
+|---|---|---|---:|---:|---|
+| esterni | insegne dei rifugi | [lettere.js](../src/lettere.js) | 5 | 9 | [Lettere scolpite con lo smusso su tavole sagomate. I faretti non fanno ancora luce sul muro.](../prove/fogli/rifugi-insegne-vetri.jpg) |
+| esterni | stanze dietro i vetri | [sostanze.js](../src/sostanze.js) | 4 | 8.5 | [Dieci stanze costruite in 3D, in scala e con la profondità. Molto di sbieco le righe del pavimento si piegano un poco.](../prove/fogli/rifugi-insegne-vetri.jpg) |
+| esterni | striscione e bandierine | [striscione.js](../src/striscione.js) | 3 | 8.5 | [Tela appesa al cavo coi moschettoni, la muove il vento del posto.](../prove/fogli/striscione-vento.jpg) |
+| esterni | facciata a valle | [facciata-valle.js](../src/facciata-valle.js) | 6 | 8.5 | [Finestre a nastro con le tende a lamelle, scossalina, pluviali, lampade. Gli uffici dietro restano semplici.](../prove/fogli/stazioni-esterni.jpg) |
+| esterni | vele a monte | [stazioni.js](../src/stazioni.js) | 4 | 8.5 | [Vele a goccia con stecca e base, mosse dal vento.](../prove/fogli/stazioni-esterni.jpg) |
+| bosco | specie | [alberi.js](../src/alberi.js) | 4 | 7 | [Specie dalla foto all'infrarosso e dalla carta dei boschi della Provincia; latifoglie lungo torrente, strada e siepi. Manca la forma di una latifoglia spoglia: per ora è il larice.](../prove/fogli/rifugi-30-specie.jpg) |
+| piste | prati-alti | [mappa.json](../public/racines/mappa.json) | 5 | 9 | [Larghezza e centro dal registro ufficiale delle piste, dal terreno spianato visto dal laser e dai cespugli nella foto. Isole fuori pista rispettate.](../prove/fogli/rifugi-29-piste-alte.jpg) |
+| esterni | steccati e ringhiere | [steccati-paese.js](../src/steccati-paese.js) | 4 | 8.5 | [Pali e mezzi tronchi uno diverso dall'altro, stanghe sfalsate e inchiodate, neve a mucchi. Da lontano resta la versione semplice.](../prove/fogli/steccati-portali.jpg) |
+| esterni | transenne e casotti | [stazioni.js](../src/stazioni.js) | 4 | 8.5 | [Transenne coi piedi e le sbarre tonde, casotto di tavole vere coi cantonali.](../prove/fogli/steccati-portali.jpg) |
+| percorsi | portali | [percorsi-porte.js](../src/percorsi-porte.js) | 4 | 8 | [Corteccia, anelli sulla testa segata, sassi scolpiti, tabella di tavole. Il fusto è liscio di profilo: la corteccia è disegnata, non scavata.](../prove/fogli/steccati-portali.jpg) |
+| rifugi | braciere Rinneralm | [arredi-fini.js](../src/arredi-fini.js) | 3 | 8.5 | [Fuoco a lingue, tizzoni, cappa e piastre imbullonate. La fiamma non illumina ancora la gente attorno.](../prove/fogli/steccati-portali.jpg) |
+| esterni | bandiere | [bandiere.js](../src/bandiere.js) | 3 | 8.5 | [Stoffa cucita che pende con la calma, si apre con la brezza e si tende in bufera. Quella di un'asta non tocca mai l'asta né si attorciglia.](../prove/fogli/bandiere-vento.jpg) |
+| festa | lampadine e pali | [festa.js](../src/festa.js) | 4 | 8 | [Vetro dipinto col portalampada, pali di larice con la corteccia. Le lampadine non colorano ancora le assi sotto.](../prove/fogli/bandiere-vento.jpg) |
+| rifugi | finestre di notte | [lumi.js](../src/lumi.js) | 2 | 8.5 | [Stanze calde che si leggono da fuori, qualche finestra dorme. Prima spente o bruciate a macchie.](../prove/fogli/notte-lumi.jpg) |
+| rifugi | fuochi, lanterne e stufe | [focolare.js](../src/focolare.js) · [lanterne.js](../src/lanterne.js) · [fiamme.js](../src/fiamme.js) | 3 | 8 | [Schiariscono neve, muri e gente e il fuoco trema. Non fanno ombre proprie.](../prove/fogli/notte-lumi.jpg) |

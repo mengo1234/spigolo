@@ -10,5 +10,8 @@
   "consolle-festa/consolle": {"precedente":"codex-palco-festa.jpg","dopo":8,"foglio":"giro26-consolle.jpg","nota":"I piatti sono collegati al mixer con due cavi appoggiati e spinotti distinti. Restano da verificare il costo delle prese da vicino sulle GPU reali e i collegamenti ai diffusori."},
   "gente/giacca": {"precedente":"codex-tute-ultra.jpg","dopo":8,"foglio":"giro26-giacche.jpg","nota":"Sprone continuo sul braccio piegato e tensioni diagonali sul dorso. La sagoma di riserva ha ancora spalle squadrate."},
   "gente/piumino": {"precedente":"codex-tute-ultra.jpg","dopo":8,"foglio":"giro26-giacche.jpg","nota":"Camere più larghe sul busto e sul gomito. Resta rigida la zona del collo. Confronto a distanza in giro26-giacche-16m.jpg."},
-  "gente/calzoni": {"precedente":"codex-tute-ultra.jpg","dopo":8,"foglio":"giro26-pantaloni.jpg","nota":"Coscia e stinco distesi, compressione dietro al ginocchio e ghetta ferma sullo scarpone. In massima flessione il raccordo sotto la tasca è ancora irregolare."}
+  "gente/calzoni": {"precedente":"codex-tute-ultra.jpg","dopo":8,"foglio":"giro26-pantaloni.jpg","nota":"Coscia e stinco distesi, compressione dietro al ginocchio e ghetta ferma sullo scarpone. In massima flessione il raccordo sotto la tasca è ancora irregolare."},
+  "sci/folletto": {"prima":5,"dopo":8,"foglio":"giro26-misure-sci.jpg","nota":"La misura della scuola si applica una sola volta. 119 cm nel caso fotografato contro gli 89 cm di prima. La sagoma lontana usa ancora una statura media."},
+  "sci/viola": {"prima":6,"dopo":8,"foglio":"giro26-misure-sci.jpg","nota":"Lo sci segue la statura e la suola della sciatrice. In foto scende da 174 a 154 cm. Resta il cambio di sagoma oltre la fascia intermedia."},
+  "sci/laguna": {"prima":7,"dopo":8,"foglio":"giro26-misure-sci-16m.jpg","nota":"Scende da 172 a 166 cm sul figurante con la giacca arancione. Presa in salto ricalibrata. Controllare ancora gli attrezzi staccati nella caduta."}
 }
