@@ -1,8 +1,9 @@
-# quinta prova: gli alberi in più modi, con la foto di ognuno
+# sesta prova: gli alberi alle spalle fanno solo ombra
+export SOLO="spalle,ombre vicine,un quarto"
 case $GRUPPO in
-1) export POSTI=bosco ;;
-2) export POSTI=paese ;;
-3) export POSTI=seggiovia ;;
-4) export POSTI=bosco LIVELLO=alta ;;
+1) export POSTI=bosco,lago ;;
+2) export POSTI=paese,festa ;;
+3) export POSTI=seggiovia,terrazza ;;
+4) export POSTI=bosco,saxner LIVELLO=alta ;;
 esac
-node prove/giro-fluido.mjs modi
+node prove/giro-fluido.mjs pesi spalle; node prove/giro-fluido.mjs foto spalle
