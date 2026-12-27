@@ -51,7 +51,9 @@ import { DIFETTI_TAVOLA } from './maestro-tavola.js'
 import { PASSI_TAVOLA, passiLeva } from './passi-leva.js'
 import './comandi.css'
 import './blocchi.css'
-import './spigolo.css' // il vestito: per ultimo
+import './spigolo.css' // il vestito
+import { Ritmo } from './ritmo.js'
+import { pulisci } from './pulito.js' // lo schermo pulito: per ultimo
 
 const $ = (id) => document.getElementById(id)
 const ico = (nome, classe = '') => `<svg class="ico ${classe}" aria-hidden="true"><use href="#i-${nome}"/></svg>`
@@ -159,7 +161,7 @@ $('indietro').onclick = () => casa()
 $('menu').onclick = () => $('minimappa').onclick()
 $('demo').onclick = () => avvia(LEZIONI.find((l) => l.id === 'spigolo'), true)
 for (const b of document.querySelectorAll('[data-esci]')) b.onclick = () => { if (S?.fase === 'scia' && S.tempo > 12) termina(); else casa(S?.lezione.tipo !== 'libero') }
-$('riprendi').onclick = () => riprendi(); $('finisci').onclick = () => (S?.tempo > 8 ? termina() : casa())
+$('riprendi').onclick = () => riprendi(); $('finisci').onclick = $('esci').onclick = () => (S?.tempo > 8 ? termina() : casa())
 $('aCasa').onclick = () => casa(true); $('iCasa').onclick = () => casa()
 
 const posa = new Posa({ suPosa: vista }), fps = new Fps(posa, () => scena?.crono?.ms)
@@ -506,11 +508,11 @@ function scegliMeta() {
   if (corsa) { const [x, z] = corsa.punti.at(-1); G.cerca(`giu:${corsa.nome}`, [{ x, z, y: scena.ap.grezza(x, z), nome: corsa.nome.replace(/^Collegamento /, ''), figura: 'sci' }]); return }
   const p = pro.p; G.cerca(`${dove}:${Object.keys(p.piste).length}:${Object.values(p.gare).join('')}:${Object.keys(p.vie).length}:${io.stelle?.length ?? 0}`, mete(dove, { extra: S.R.extra, mondo: scena.ap, piste: G.piste, pro: p, stelle: io.stelle }))
 }
+const ritmo = new Ritmo()
 let prima = 0, sipario = 0, apriSipario = null
 function ciclo(t) {
   requestAnimationFrame(ciclo)
-  // Sugli schermi a 120 Hz si disegna a 60: la scheda grafica resta libera per leggere il corpo.
-  if (t - prima < 10) return
+  if (!ritmo.tocca(t, !!S?.leva && !!scena && !scena.macchina.telefono && scena.regola.tacca >= scena.regola.max, scena?.crono.ms)) return
   if (sipario) { // prima la scheda grafica si prepara a gioco fermo, poi il gioco parte e dopo qualche fotogramma si apre
     const via = document.body.dataset.schermo !== 'sci', pronta = scena?.guardia.libera
     if (apriSipario && (via || !--sipario || (sipario < 236 && pronta))) { apriSipario(); apriSipario = null; sipario = 90 } else if (!apriSipario && (via || !--sipario || (sipario < 84 && pronta))) { sipario = 0; document.body.classList.remove('sipario') }
@@ -576,7 +578,7 @@ $('salta').onclick = () => { if (S?.giro?.salita) saltaSalita(S.giro.salita) }
 /** Nome della pista, quota e cartina: cinque volte al secondo bastano. */
 function racconta(dt) {
   if ((S.ogni -= dt) > 0) return
-  S.ogni = 0.2
+  S.ogni = 0.2; if (S.leva) pulisci(S, comandi.el)
   const sal = S.giro.salita, p = !sal && S.giro.pista(), t = $('nomePista'), M = scena.ap
   const x = sal ? M.puntoFune(sal.imp, sal.s) : [S.d.x, S.d.z], quota = Math.round((sal ? M.quotaFune(sal.imp, sal.s) : M.altezza(S.d.x, S.d.z)) + M.M.h0)
   const qui = t.lastElementChild; metti('tinta', p ? '#' + TINTA[p.c].toString(16).padStart(6, '0') : 'transparent', (c) => { qui.firstChild.style.background = c })
@@ -653,7 +655,7 @@ function sali(el) {
 }
 
 function termina() {
-  const s = S; s.fase = 'fine'; ombra?.esci(); s.R?.extra.gare.lascia(); compito.className = ''; posa.spegni(); suono.ferma(); document.body.classList.remove('inPausa'); const L = s.lezione, E = $('esito')
+  const s = S; s.fase = 'fine'; ombra?.esci(); s.R?.extra.gare.lascia(); compito.className = ''; posa.spegni(); suono.ferma(); document.body.classList.remove('inPausa', 'cartina'); const L = s.lezione, E = $('esito')
   let voto, frase, sotto = '', html = ''
   const tessera = (figura, valore, nome) => `<div>${ico(figura)}<b>${valore}</b><small>${nome}</small></div>`
   const barra = (n, v) => `<div class="barra ${v < 50 ? 'male' : v < 75 ? 'medio' : ''}"><span>${n}</span><div><i style="width:${v}%"></i></div><b>${v}</b></div>`

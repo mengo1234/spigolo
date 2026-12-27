@@ -101,7 +101,7 @@ const PROVE = {
   async menu() {
     const { p, ok, ev, foto, inPista, fine } = await apri('menu', { w: 412, h: 915, dita: true, io: { pratico: true, modo: 'joystick', attrezzo: 'sci', scelto: true } })
     ok('la copertina ha un tasto solo', await ev(() => [...document.querySelectorAll('#casa button')].filter((b) => b.getClientRects().length).map((b) => b.id).join()) === 'aperta')
-    await p.tap('#aperta'); await inPista(); await ev(() => corri(2)); await p.tap('#menu'); await attendi(200); await ev(() => document.getElementById('opzScelta').scrollIntoView()); await p.tap('#opzScelta'); await attendi(300)
+    await p.tap('#aperta'); await inPista(); await ev(() => corri(2)); await p.tap('#minimappa'); await attendi(200); await ev(() => document.getElementById('opzScelta').scrollIntoView()); await p.tap('#opzScelta'); await attendi(300)
     const dove = await ev(() => { const { x, z } = __s.S.d; return [x, z] }); await p.tap('.p-tavola'); await attendi(300); await foto('cambia'); await p.tap('.via-s'); await attendi(300)
     const ora = await ev(() => { corri(1); const d = __s.S.d; return [__s.S.fase, d.attrezzo, d.x, d.z, __s.scena.posaT?.T.addosso, __s.scena.modo] }); ok('sci → tavola dal menu, senza spostarsi', ora[0] === 'scia' && ora[1] === 'tavola' && Math.hypot(ora[2] - dove[0], ora[3] - dove[1]) < 25 && ora[4] === true && ora[5] === 'libero', ora)
     const pad = await ev(() => { const a = document.body.dataset.leva; padFinto('DualSense Wireless Controller (Vendor: 054c)'); __pad.axes[0] = 0.8; corri(0.1); const b = document.body.dataset.leva; return [a, b, document.querySelector('.bottoni').getClientRects().length] }); ok('attacchi un pad: cambiano i segni e spariscono i tasti a schermo', pad.join() === 'tocco,ps,0', pad)
