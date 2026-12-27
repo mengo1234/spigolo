@@ -3,9 +3,23 @@ import { Matrix4, Quaternion, Vector3 } from 'three'
 import { taglio, flette, FLETTE } from './attrezzi-forme.js'
 
 const verticale = new Vector3(0, 1, 0)
+export function primaDelLancio(P, t) {
+  const sci = P.userData.sci
+  const a = sci.userData.aggancio ??= { q: new Quaternion(), p: new Vector3() }
+  a.t = t
+  a.q.multiplyQuaternions(P.quaternion, sci.quaternion)
+  a.p.copy(sci.position).applyQuaternion(P.quaternion).add(P.position)
+}
+
 export function lancioSci(sci, C, S, via, dove, qs, gira) {
   let a = sci.userData.lancio
   if (!a || C.t < a.t) {
+    // L'ultima posa visibile comprende la correzione anatomica del rig.
+    const prec = sci.userData.aggancio
+    if (prec && C.t >= prec.t && C.t - prec.t < .15) {
+      dove.copy(prec.p)
+      qs.copy(prec.q)
+    }
     a = sci.userData.lancio = { t: C.t, p: dove.clone(), q: qs.clone(), angolo: S.giro }
     a.fine = gira.clone()
   }
@@ -52,7 +66,7 @@ export function posaSciLibero(P, F, mondo, via) {
       dy = Math.max(dy, mondo.altezza(p.x, p.z) - p.y)
     }
   }
-  centro.y += dy * (dy > 0 ? Math.min(1, via * 6) : mix)
+  centro.y += dy * (dy > 0 ? Math.min(1, via * 24) : mix)
   sci.position.copy(P.worldToLocal(centro))
   sci.quaternion.copy(P.getWorldQuaternion(inv).invert()).multiply(q)
   sci.updateMatrixWorld(true)

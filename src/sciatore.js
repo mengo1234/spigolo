@@ -1,6 +1,6 @@
 // Lo sciatore 3D. Lo scheletro è ricostruito dalle misure del corpo, con i piedi sempre sugli sci;
 // giacca e pantaloni sono superfici continue ricalcolate a ogni fotogramma, quindi si piegano senza giunture.
-import { lancioSci, posaSciLibero } from './sci-in-caduta.js'
+import { primaDelLancio, lancioSci, posaSciLibero } from './sci-in-caduta.js'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { limita } from './corpo.js'
@@ -528,7 +528,9 @@ export class Sciatore {
     const C = p.caduto
     if (C?.sciVia && !this.tavola3d?.addosso) {
       for (let i = 0; i < 2; i++) {
-        if (C.sciVia[i]?.libero && C.sganci[i] > 0) posaSciLibero(this.piedi[i], this.attrezzi.F, mondo, C.sganci[i])
+        if (!C.sciVia[i]?.libero) continue
+        if (!C.sganci[i]) primaDelLancio(this.piedi[i], C.t)
+        else posaSciLibero(this.piedi[i], this.attrezzi.F, mondo, C.sganci[i])
       }
     }
     oscillaLana(this.testa,dt,p.vento)

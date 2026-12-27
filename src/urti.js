@@ -16,7 +16,8 @@ import { RamiRotti } from './rami-rotti.js'
 import { Sassolini } from './sassolini.js'
 import { formaPalina } from './bordi.js'
 import { vivo } from './vivo.js'
-import { sceltaGente, geometriaGente, materiaGente } from './attrezzi-gente.js'
+import { materiaGente } from './attrezzi-gente.js'
+import { lanciaSci, sciDi } from './sci-sganciati.js'
 import { geometriaBastone } from './attacchi.js'
 import { laccioSteso } from './laccio-gente.js'
 import { unite } from './attrezzi-forme.js'
@@ -344,21 +345,34 @@ export class Urti {
   ruzzola(n, vx, vz, gente) { const v = Math.hypot(vx, vz) || 0.1, k = Math.min(1, 6 / v); gente.butta(n, Math.random() < 0.5 ? -1 : 1, n.x - vx / v * 2.4, n.z - vz / v * 2.4); n.fx = vx * k; n.fz = vz * k }
   /** Quello che resta sulla neve dopo un volo. */
   perde(n, e, v) {
-    const suoi = SCI[sceltaGente((n.i ?? 0) * 5 + 2).sci], esa = (c) => '#' + (c ?? 0xc9ced2).toString(16).padStart(6, '0'); if (n.azione) n.azione.perso = { sci: v > 2.2 && !n.tavola, asta: v > 2.2 }
+    const id = sciDi(n), suoi = SCI[id], esa = (c) => '#' + (c ?? 0xc9ced2).toString(16).padStart(6, '0')
+    const perso = n.azione && (n.azione.perso ??= {}), sci = perso && v > 2.2 && !n.tavola && !perso.sci && n.forma !== 'soccorso'
+    const asta = perso && v > 2.2 && !perso.asta
+    // Un secondo colpo può arrivare quando il primo attacco è già aperto.
+    const sganciati = perso?.via
+    if (sci) { perso.sci = true; perso.via = [true, true] }
+    if (asta) perso.asta = true
     const y = this.h(n.x, n.z), via = (nome, su, k, o) => this.schegge.lancia(nome, n.x + tra(-0.3, 0.3), y + su, n.z + tra(-0.3, 0.3), e.vx * k + tra(-1, 1), 1 + v * 0.3 * Math.random(), e.vz * k + tra(-1, 1), o), T = ['#c0392b', '#1f5fa8', '#e0a020', '#20262c', '#2f8f5b'][(n.i ?? 0) % 5]
     const F = this.M.persone?.sfuse; if (F && n.azione && this.lontano(n.x, n.z) < 40) { // da vicino vola roba vera: i suoi sci, i suoi bastoncini, il telefono, e di rado il casco
-      const id = sceltaGente((n.i ?? 0) * 5 + 2, n.bimbo).sci, pezzo = (g, su, k, giu) => { const o = new THREE.Mesh(g, materiaGente()); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.userData.condivisa = true; this.M.scena.add(o); g.computeBoundingBox(); V.set(0, 0, 0); Q.setFromAxisAngle(SU, tra(-0.5, 0.5) - (n.yaw ?? 0)); if (giu) Q.multiply(Q2.setFromAxisAngle(A.set(1, 0, 0), tra(-0.6, 0.6))); return F.lancia(giu ? 'bastoncini0' : 'sci0', new THREE.Matrix4().compose(V.set(n.x + tra(-0.25, 0.25), y + su, n.z + tra(-0.25, 0.25)), Q, A.set(1, 1, 1)), [e.vx * k + tra(-0.9, 0.9), 1.2 + v * 0.3 * Math.random(), e.vz * k + tra(-0.9, 0.9)], null, { o, scatola: misura(o) }) }
-      if (n.azione.perso.sci) for (let i = 0; i < 2; i++) pezzo(n.ossuto?.sci?.[0]?.geometry ?? geometriaGente(id, 'vicino'), 0.12 + 0.1 * i, tra(0.35, 0.8), false); // tutti e due: uno solo restava appeso allo scarpone
-      if (n.azione.perso.asta) pezzo(ASTE.get(id) ?? ASTE.set(id, unite([geometriaBastone(id, 0), laccioSteso(SCI[id]?.c1 ?? 0xd9dde2)])).get(id), 0.9, tra(0.4, 1.1), true)
+      if (sci) for (let i = 0; i < 2; i++) if (!sganciati?.[i]) {
+        const k = tra(0.35, 0.8)
+        lanciaSci(this, n, i, [e.vx * k + tra(-0.9, 0.9), 1.2 + v * 0.3 * Math.random(), e.vz * k + tra(-0.9, 0.9)])
+      }
+      if (asta) {
+        const g = ASTE.get(id) ?? ASTE.set(id, unite([geometriaBastone(id, 0), laccioSteso(SCI[id]?.c1 ?? 0xd9dde2)])).get(id)
+        const o = new THREE.Mesh(g, materiaGente()), k = tra(0.4, 1.1)
+        o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.userData.condivisa = true; this.M.scena.add(o)
+        Q.setFromAxisAngle(SU, tra(-0.5, 0.5) - (n.yaw ?? 0)).multiply(Q2.setFromAxisAngle(A.set(1, 0, 0), tra(-0.6, 0.6)))
+        F.lancia('bastoncini0', new THREE.Matrix4().compose(V.set(n.x + tra(-0.25, 0.25), y + 0.9, n.z + tra(-0.25, 0.25)), Q, A.setScalar(1)), [e.vx * k + tra(-0.9, 0.9), 1.2 + v * 0.3 * Math.random(), e.vz * k + tra(-0.9, 0.9)], null, { o, scatola: misura(o) })
+      }
       if (n.tel?.visible) { n.tel.visible = false; F.lancia('telefono', new THREE.Matrix4().makeTranslation(n.x, y + 1.4, n.z), [e.vx + tra(-1, 1), 2, e.vz + tra(-1, 1)]) } if (v > 5 && Math.random() < 0.05 * (v - 4) && !(this.caschi?.length)) n.azione.perso.casco = 'vuole'; if (v > 3) n.azione.perso.lente = v / 6 * tra(0.2, 1.3); return
     }
-    if (n.azione && v > 3.4 && !n.tavola && !n.servizio) via('sci', 0.15, tra(0.5, 0.9), { colore: esa(suoi?.c2), gira: 0.7 }); if (v > 2.4) via('bastone', 0.8, tra(0.4, 1.1), { colore: esa(suoi?.asta) }); if (v > 5) via('cappello', 1.6, 1.1, { colore: T })
+    if (sci && v > 3.4 && !n.servizio) via('sci', 0.15, tra(0.5, 0.9), { colore: esa(suoi?.c2), gira: 0.7 }); if (v > 2.4) via('bastone', 0.8, tra(0.4, 1.1), { colore: esa(suoi?.asta) }); if (v > 5) via('cappello', 1.6, 1.1, { colore: T })
   }
   /** L'attacco si apre mentre cade (cedimento.js): lo sci parte da dov'è, con la corsa che aveva. */
   sciVia(n, i, c) {
-    const F = this.M.persone?.sfuse, o = n.corpoVero ?? n.ossuto, g = Array.isArray(o?.sci) ? o.sci[i].geometry : o?.sci?.geometry; if (!F || !g || n.tavola || this.lontano(n.x, n.z) > 45) return
-    const m = new THREE.Mesh(g, materiaGente()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.condivisa = true; this.M.scena.add(m); if (!g.boundingBox) g.computeBoundingBox(); c.dovSci(i, V, Q); V.y += 0.03
-    F.lancia('sci0', new THREE.Matrix4().compose(V, Q, A.setScalar(o.k ?? 1)), [c.vx * tra(0.7, 1.05) + tra(-0.8, 0.8), Math.max(0, c.vy) + tra(0.6, 1.8), c.vz * tra(0.7, 1.05) + tra(-0.8, 0.8)], null, { o: m, scatola: misura(m) })
+    if (!this.M.persone?.sfuse || n.tavola || n.forma === 'soccorso' || n.azione?.perso?.sci || this.lontano(n.x, n.z) > 45) return
+    lanciaSci(this, n, i, [c.vx * tra(0.7, 1.05) + tra(-0.8, 0.8), Math.max(0, c.vy) + tra(0.6, 1.8), c.vz * tra(0.7, 1.05) + tra(-0.8, 0.8)], c)
   }
   /** Chi ruzzola prende dentro gli altri e quello che trova sulla strada. */
   catena(gente, S) {
