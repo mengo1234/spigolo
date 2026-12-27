@@ -173,3 +173,17 @@ A impianti: in `src/facciata-valle.js` gli arredi di sala e noleggio usano `C.st
 A chi aggiunge una lampada: basta un `C.lume` accanto.
 A chi fa foto di notte: `prove/amalgama.mjs` ora lascia finire la dissolvenza dei lumi; prima li fotografava a un quarto della luce.
 Prove: `prove/lumi.mjs` (veloce), `prove/lumi-studio.mjs` (foto spenti e accesi).
+
+## Il paese da vicino (27 dicembre 2026)
+
+**Neve caduta dai tetti** (`src/caduta-tetti.js`). Il mucchio era fatto di lastre inclinate e punte, i blocchi di prismi a cinque lati: a tre metri si vedevano i poligoni. Ora sono grumi tondi che si saldano (`grumi`) e i pezzi interi sono quelli di `src/zolle.js`, mezzi affondati. `CADUTA.tondi` = quanto è fitta la loro maglia, per livello.
+
+**Lampioni.** In paese ce n'erano quattro, spenti e col braccio verso le case. `lampioni(…)` in `src/marciapiedi.js` ne mette uno ogni trentuno metri dove ci sono case, mai in mezzo a una via o contro un muro, tutti con `C.lume` e il braccio sulla strada.
+
+**Muri.** L'ombra negli angoli stava solo ai vertici, e fra una finestra e l'altra i triangoli lunghi disegnavano spicchi chiari. Le pareti grandi ora hanno un punto ogni 1,1 m e l'ombra è la media di cinque (`muri` e `morbido` in `src/occlusione.js`).
+
+**Di notte.** La neve che si scarica dai rami e il fumo restavano bianchi come a mezzogiorno: ora passano da `ariaNeve`. Sopra le scritte dei sette alberghi ci sono i faretti (`luciInsegna` in `src/casa.js`).
+
+A rifugi e paese: in `src/paese.js` c'è solo il blocco che chiama `lampioni` prima di `segniATerra`.
+A chi fa foto: `FAI=/prove/amalgama-chi.js` in `prove/amalgama.mjs` colora la neve secondo chi la costruisce (il codice al volo non passa più la regola di sicurezza della pagina); `FAI='/prove/amalgama-punto.js?0.6,0.5'` dice chi disegna quel punto.
+Prova: `prove/caduta-studio.mjs`; viste `c-via`, `c-maso`, `c-pensione`, `c-seeber`, `c-circolo`.

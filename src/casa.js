@@ -154,7 +154,7 @@ export function* monta(C, casa) {
       if (p.piatto) piatto(C, M, p, h)
       for (const [l, k, f, o] of balconi) { const [L, cx, cz, g] = lati[l], w = Math.min(L - 0.3, L * f - (f < 1 ? 0 : 0.3)); C.entro(cx, 0, cz, g, () => balcone(C, M, { taglio: p.taglio, x: o * L, y: k * p.hp, w, p: p.sbalzo, tipo: p.ringhiera === 'assi' && w > 15 ? 'pannello' : p.ringhiera, m: M[p.ringhieraM], legno, fiori: p.fiori, pali: p.pali && k === casa.sotto + 1 ? 0.01 : 0, alto: 1.02 })) }
       for (const l of p.croci ?? '') if (l !== ' ') croci(C, M, lati[l], p, ap[l], casa)
-      if (p.scritta) { const [t, l, k, w = 5, col = '#4a2d18'] = p.scritta, [L, cx, cz, g] = lati[l]; void L; C.entro(cx, 0, cz, g, () => C.scritta(t, w, 0, (k + casa.sotto) * p.hp - 0.32, 0.09, { colore: col, serif: true })) }
+      if (p.scritta) { const [t, l, k, w = 5, col = '#4a2d18'] = p.scritta, [L, cx, cz, g] = lati[l]; void L; C.entro(cx, 0, cz, g, () => { const y = (k + casa.sotto) * p.hp - 0.32; C.scritta(t, w, 0, y, 0.09, { colore: col, serif: true }); luciInsegna(C, M, w, y) }) }
       if (po) { soglia(C, M, lati[po.l], po, p, balconi); C.entro(lati[po.l][1], 0, lati[po.l][2], lati[po.l][3], () => C.in(1, () => ingresso(C, M, po, po.k * p.hp, 1 + casa.seme % 97, casa.seme))) }
     })
     C.impronta(p.u, p.v, p.w, p.d, p.g, false, -60); yield
@@ -165,6 +165,14 @@ export function* monta(C, casa) {
   if (casa.sosta) C.sentiero(casa.sosta.P, 2.6, true)
   if (ATTORNO[casa.nome]) { yield; ATTORNO[casa.nome](C, M, casa) }
   yield; C.in(2, () => cortile(C, M, casa, principale, porta))
+}
+/** Sopra la scritta di un albergo: i faretti a collo d'oca, che di sera la schiariscono. */
+function luciInsegna(C, M, w, y) {
+  const n = w > 6.5 ? 3 : 2, su = y + 0.62
+  C.in(1, () => { for (let i = 0; i < n; i++) { const x = ((i + 0.5) / n - 0.5) * w, G = [[0.06, su], [0.2, su + 0.13], [0.4, su + 0.12], [0.5, su + 0.02]]
+    C.tondo([x, su, 0.05], [x, su, 0.075], 0.05, M.ferroA, 14); for (let k = 1; k < 4; k++) C.tondo([x, G[k - 1][1], G[k - 1][0]], [x, G[k][1], G[k][0]], 0.012, M.ferroA, 8)
+    C.tondo([x, su + 0.03, 0.51], [x, su - 0.07, 0.47], 0.03, M.ferroA, 14, 0.085); C.tondo([x, su - 0.066, 0.471], [x, su - 0.074, 0.468], 0.062, M.luce, 14) } })
+  for (const s of n > 2 ? [-0.3, 0.3] : [0]) C.lume(s * w, su + 0.1, 0.75, w * (n > 2 ? 0.42 : 0.6), '#ffe0b4', { forza: 1.5 })
 }
 /** Il pennello e le cose da niente su una facciata: cornici, cantonali, fascia fra i piani, meridiana, contatore, parabola. */
 function facciata(C, M, casa, p, l, ap, balconi, porta) {

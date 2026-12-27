@@ -2,6 +2,7 @@
 // Tre livelli di dettaglio che si sfumano uno nell'altro, tutti nati dallo stesso albero: modelli veri vicino, gli stessi con un quarto delle facce a media distanza,
 // lontano un cartello per albero con la foto di quello vero da otto lati (src/alberi-lontani.js).
 import * as THREE from 'three'
+import { GLSL_ARIA } from './luce.js'
 import { BORDI } from './paesaggio-misure.js'
 import { neveSulRamo, ramettoLegno } from './natura-rami.js'
 import { NATURA } from './natura.js'
@@ -873,13 +874,13 @@ class Cascata {
           float giu=mix(4.4*t*t/(1.+.42*t), 1.5*t*t/(1.+.9*t), polvere); p.y-=giu; p.xz+=vec2(.8,-.6)*t*mix(.12,.75,polvere)+position.xz*t*mix(.1,.5,polvere);
           vA=smoothstep(0.,.08,uEta-dati.x*.55)*(1.-smoothstep(mix(1.2,1.6,polvere),mix(1.7,3.1,polvere),t))*mix(.95,.30,polvere);
           vec4 m=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*m; gl_PointSize=min(160.,uPunto*dati.y*mix(.16,.62*(1.+t*.6),polvere)/max(.5,-m.z)); if(vA<=.001) gl_Position=vec4(2.,2.,2.,1.); }`,
-      fragmentShader: 'varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(.80,.87,.98,vA*smoothstep(1.,.25,d)); \n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n }',
+      fragmentShader: `${GLSL_ARIA} varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(ariaNeve(vec3(.87,.91,.97)),vA*smoothstep(1.,.25,d)); }`, // di sera e di notte si spegne con la neve a terra
     }))
     this.o.frustumCulled = false; this.o.visible = false; this.o.renderOrder = 4; scena.add(this.o); this.da = -9; this.poi = 6
   }
   passo(t, camera, [buf, n]) {
     if (t < this.da) { this.da = -9; this.poi = t + 4 }
-    const eta = t - this.da; this.u.uEta.value = eta; this.o.visible = eta < 3.7 && !NATURA.notte // col buio la tendina, che non prende luce, sarebbe una macchia bianca
+    const eta = t - this.da; this.u.uEta.value = eta; this.o.visible = eta < 3.7
     if (t < this.poi || eta < 4 || !NATURA.cascate || !n) return
     this.poi = t + 1.2; const e = camera.matrixWorld.elements, { x, z } = camera.position
     for (let giro = 0; giro < 14; giro++) { // un abete a tiro, davanti a chi guarda

@@ -16,7 +16,7 @@ import { PIANTA } from './chiesa.js'
 import { Macchine } from './auto.js'
 import { fianco } from './passeggio.js'
 import { vivo } from './vivo.js'
-import { pezzi, segniATerra, rampa } from './marciapiedi.js'
+import { pezzi, lampioni, segniATerra, rampa } from './marciapiedi.js'
 import { GentePaese } from './gente-paese.js'
 import { Traffico } from './traffico.js'
 import { ADESSO } from './edifici-livelli.js'
@@ -795,6 +795,11 @@ export class Paese {
     const T = this.traffico; vivo.su('sparo', (e) => T.spavento(e.x, e.z, 130)); vivo.su('botto', (e) => T.spavento(e.x, e.z, 170)); vivo.su('paura', (e) => T.spavento(e.x, e.z, Math.min(90, e.r ?? 60)))
     T.suona = (c) => { const s = this.mondo.festa?.audio, d = Math.hypot(c.x - T.px[0], c.z - T.px[1]), v = 0.1 / (1 + (d / 14) ** 2), k = 0.9 + 0.22 * (c.seme % 5) / 5; if (v > 0.004) for (const f of [392, 494]) s?.nota?.(f * k, c.bus ? 0.55 : 0.32, v); vivo.manda('clacson', { x: c.x, z: c.z }) }
     for (const { che, dato, ...c } of pezzi(vie[0], vie[0].largo / 2, (x, z) => this.suolo(x, z))) this.quartiere.aggiungi(c, che, dato)
+    { // i lampioni delle altre vie, solo dove ci sono case; `muro` tiene mezzo metro dagli edifici
+      const case_ = [...this.quartiere.isolati.values()].flatMap((q) => q.case.filter((c) => c.che === 'casa').map((c) => c.c))
+      this.lampioni = lampioni(vie, case_, (x, z) => this.suolo(x, z), (x, z) => !this.muro(x, z) && !this.spiazzi.some(([a, b, w, d]) => Math.hypot(x - a, z - b) < Math.max(w, d) / 2 + 1))
+      for (const { che, dato, ...c } of this.lampioni) { this.quartiere.aggiungi(c, che, dato); piedi.push([c.x, c.z, 0.09]) }
+    }
     this.gruppo.add(segniATerra(vie[0], vie[0].largo / 2, (x, z) => this.suolo(x, z), { x: 262.2, verso: -1 }))
     this.steccati = new SteccatiPaese(this.gruppo, campate, paline)
     this.mondo.contatti?.aggiungi(piedi) // conca e ombra al piede di paline e steccati

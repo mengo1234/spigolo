@@ -45,7 +45,22 @@ export function pezzi(via, m, suolo) {
   const [[sx]] = STRISCE, dietro = -(m + MARCIAPIEDE.largo + 0.12)
   arredo(sx - 2.9, dietro, 'strisce', -1); arredo(sx + 2.9, m + 0.75, 'strisce', 1)
   arredo(288, dietro, 'parcheggio', 1); arredo(240, dietro, 'trenta', -1)
-  arredo(271, dietro - 0.2, 'sale', 0.0001); for (const x of [252, 277, 302, 326]) arredo(x, dietro - 0.1, 'lampione', 1)
+  arredo(271, dietro - 0.2, 'sale', 0.0001); for (const x of [252, 277, 302, 326]) arredo(x, dietro - 0.1, 'lampione', -1)
+  return fuori
+}
+
+/** Gli altri lampioni del paese: uno ogni `passo` metri dove ci sono case, ora da una parte ora dall'altra, mai in mezzo a un'altra via o contro un muro.
+ *  case_: [{ x, z }] · libero(x, z): lì non c'è niente. Torna i pezzi per Quartiere.aggiungi. */
+export function lampioni(vie, case_, suolo, libero, passo = 31) {
+  const messi = [], fuori = []; for (const x of [252, 277, 302, 326]) { const P = passoPasso(vie[0], x - 3, x + 3); if (P.length) messi.push([P[P.length >> 1].x, P[P.length >> 1].z]) } // quelli del marciapiede
+  const strade = vie.map((v) => ({ m: v.largo / 2, P: passoPasso(v, -1e9, 1e9, 2) }))
+  strade.forEach(({ m, P }, n) => P.forEach((q, i) => {
+    if (i % 2 || i < 3 || i > P.length - 4 || messi.some(([a, b]) => Math.hypot(q.x - a, q.z - b) < passo) || !case_.some((c) => Math.hypot(c.x - q.x, c.z - q.z) < 23)) return
+    for (const l of messi.length % 2 ? [1, -1] : [-1, 1]) {
+      const x = q.x + q.nx * l * (m + 0.95), z = q.z + q.nz * l * (m + 0.95); if (!libero(x, z) || strade.some((s, k) => s.P.some((o) => (k !== n || Math.abs(o.s - q.s) > 12) && Math.hypot(o.x - x, o.z - z) < s.m + 0.7))) continue
+      messi.push([x, z]); fuori.push({ x, y: suolo(x, z), z, w: 1.5, d: 1.5, giro: Math.atan2(q.nz * l, -q.nx * l), che: 'cartello', dato: { tipo: 'lampione' } }); return // il braccio (+x) guarda la strada
+    }
+  }))
   return fuori
 }
 
@@ -73,7 +88,7 @@ export function* cartello(C, { tipo }) {
   if (tipo === 'lampione') { // palo rastremato zincato, braccio curvo, testa piatta a led verso la strada
     C.tondo([0, -0.4, 0], [0, 0.95, 0], 0.085, palo, 16); C.tondo([0, 0.95, 0], [0, 6.3, 0], 0.068, palo, 14, 0.045); C.tondo([0, 0.93, 0], [0, 0.98, 0], 0.095, palo, 16); C.in(1, () => { C.scatola(0.075, 0.34, 0.02, nero, 0, 0.55, 0.08); for (const y of [0.42, 0.68]) C.tondo([0, y, 0.088], [0, y, 0.095], 0.008, palo, 6) })
     const A = [[0, 6.3], [0.04, 6.62], [0.2, 6.86], [0.5, 6.98], [1.15, 7.02]]; for (let k = 1; k < A.length; k++) C.tondo([A[k - 1][0], A[k - 1][1], 0], [A[k][0], A[k][1], 0], 0.042, palo, 10, 0.038)
-    C.scatola(0.72, 0.07, 0.28, M.antracite, 1.42, 7.03, 0); C.scatola(0.5, 0.012, 0.2, M.luce, 1.46, 6.992, 0); C.scatola(0.66, 0.08, 0.24, M.neve, 1.42, 7.09, 0); return
+    C.lume(1.46, 6.6, 0, 6.5, '#ffdcae', { giu: 1, forza: 3 }); C.scatola(0.72, 0.07, 0.28, M.antracite, 1.42, 7.03, 0); C.scatola(0.5, 0.012, 0.2, M.luce, 1.46, 6.992, 0); C.scatola(0.66, 0.08, 0.24, M.neve, 1.42, 7.09, 0); return
   }
   const h = tipo === 'parcheggio' ? 2.35 : 2.3; C.tondo([0, -0.5, 0], [0, h + 0.72, 0], 0.03, palo, 12); C.tondo([0, h + 0.72, 0], [0, h + 0.735, 0], 0.033, nero, 12)
   C.in(1, () => { for (const y of [h + 0.12, h + 0.48]) { C.scatola(0.09, 0.035, 0.09, retro, 0, y, 0); C.scatola(0.42, 0.03, 0.02, retro, 0, y, 0.035) } })
