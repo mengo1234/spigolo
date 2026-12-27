@@ -62,7 +62,7 @@ export function inTavolaAPiedi(scena, S, p, alzato) {
 }
 
 /** Neve e traccia. `fx`: gli effetti della scena; torna la forza del colpo, come Effetti.scia. */
-export function sciaTavola(fx, tavola, dt, d, centro, dir, uovo = 0) { fx.strada(dt, d, centro); fx.smuovi(dt, d, centro); const f = solcaTavola(fx, tavola, dt, d, centro, dir, uovo); fx.sp.scorre(); return f }
+export function sciaTavola(fx, tavola, dt, d, centro, dir, uovo = 0) { fx.mondo.nevicata?.legno?.scivola(d, [centro], 0.14); fx.strada(dt, d, centro); fx.smuovi(dt, d, centro); const f = solcaTavola(fx, tavola, dt, d, centro, dir, uovo); fx.sp.scorre(); return f }
 function solcaTavola(fx, tavola, dt, d, centro, dir, uovo) {
   const { mezza: MEZZA, larga: LARGA } = tavola, sp = fx.sp, v = d.v, fr = d.fresca ?? 0, gelo = d.gelo ?? 0, e = limita(Math.abs(d.spigolo) / 50, 0, 1), corsa = d.corsa ?? Math.atan2(dir.x, -dir.z), cx = Math.sin(corsa), cz = -Math.cos(corsa)
   const beta = Math.abs(Math.sin(d.rotta - corsa)), sk = d.sbando ?? 0, lato = Math.sign(d.spigolo) || 1, C = [centro]

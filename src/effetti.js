@@ -95,13 +95,14 @@ export class Effetti {
    * d: la discesa; piedi: due punti nel mondo; dir: dove puntano gli sci; uovo: quanto sei raccolto.
    * Torna la forza del colpo (0 se niente), per la macchina da presa.
    */
-  scia(dt, d, piedi, dir, uovo = 0) { this.sp.contatto?.piedi(d, piedi, dir); this.strada(dt, d, piedi[0]); this.smuovi(dt, d, piedi[0]); const f = this.solca(dt, d, piedi, dir, uovo); this.sp.scorre(); return f }
+  scia(dt, d, piedi, dir, uovo = 0) { this.mondo.nevicata?.legno?.scivola(d, piedi, 0.05); this.sp.contatto?.piedi(d, piedi, dir); this.strada(dt, d, piedi[0]); this.smuovi(dt, d, piedi[0]); const f = this.solca(dt, d, piedi, dir, uovo); this.sp.scorre(); return f }
   /**
    * La neve che si rompe, per sci e tavola: il botto dell'atterraggio, le zolle delle frenate e delle curve strette, il corpo che striscia, i rami vicini che si scaricano.
    * La forma viene dal tonfo (atterraggio.js): in pista una corona bassa di schegge e grumi, nella farina una colonna che sale, resta appesa e ricade.
    */
   smuovi(dt, d, p) {
     if (this.solchi?.fine && this.impronta) this.solchi.ritira((x, z) => this.impronta.fondo(x, z)); this.dt = dt; if (!this.ondaOra) this.onda?.via(); this.ondaOra = false // chi non la muove più (salto, caduta) non se la porta dietro
+    const N = this.mondo.nevicata; if (N?.cade > 0.02) { this.solchi?.riempi(N.scesa); this.tr.riempi(N.scesa) } // la neve che cade riempie i solchi
     const Z = this.zolle, T = d.tonfo, v = d.v, fr = d.fresca ?? 0, corsa = d.corsa ?? d.rotta, cx = Math.sin(corsa), cz = -Math.cos(corsa), gelo = d.gelo ?? 0
     if (d.caduta && !this.giu) { const k = limita(v / 15, 0.12, 0.8); d.scossa = Math.max(d.scossa ?? 0, k); this.rami(p, 4 + 4 * k, k) } // il botto di chi cade scuote la vista e gli alberi vicini
     if (T?.nuovo) { T.nuovo = false; this.tonfo(T, p, cx, cz, v) }

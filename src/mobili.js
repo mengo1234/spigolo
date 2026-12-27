@@ -33,6 +33,7 @@ export class Mobili {
   constructor(mondo) { this.M = mondo; this.gruppi = []; this.via = []; this.t = 0; this.conti = { mossi: 0, rotti: 0 } }
   /** R: un edificio montato (fabbrica.js) che ha lasciato scritto i suoi mobili. */
   aggiungi(R) {
+    R = R.children.find((o) => o.visible && o.userData.terra && o.userData.terra === R.userData.terra) ?? R // i rifugi (rifugio.js) tengono il modello dentro un gruppo: le maglie sono lì
     const L = R.userData.terra?.mobili; if (!L?.length || this.gruppi.some((g) => g.R === R)) return; R.updateWorldMatrix(true, false)
     this.gruppi.push({ R, x: R.matrixWorld.elements[12], z: R.matrixWorld.elements[14], pezzi: L.filter((o) => TIPI[o.tipo]).map((o) => { const T = TIPI[o.tipo], m = new THREE.Matrix4().multiplyMatrices(R.matrixWorld, M1.fromArray(o.e)), e = m.elements, [a, b] = T.pianta(o); return { o, T, R, m, inv: m.clone().invert(), locale: new THREE.Matrix4().fromArray(o.e).invert(), x: e[12], y: e[13], z: e[14], a, b, alto: o.alto ?? T.alto, raggio: Math.hypot(a, b), via: null } }) })
   }
@@ -98,7 +99,7 @@ export class Mobili {
       if (Math.abs(q.y - y) > 0.7 || su > q.alto) continue; const e = q.inv.elements, u = e[0] * d.x + e[8] * d.z + e[12] + e[4] * q.y, w = e[2] * d.x + e[10] * d.z + e[14] + e[6] * q.y, fu = q.a + 0.27 - Math.abs(u), fw = q.b + 0.27 - Math.abs(w); if (fu <= 0 || fw <= 0) continue
       const m = q.m.elements, asse = fu < fw ? [m[0] * Math.sign(u), m[2] * Math.sign(u)] : [m[8] * Math.sign(w), m[10] * Math.sign(w)]; let [nx, nz] = asse; if (ux * nx + uz * nz > 0.05) continue
       const pieno = limita(-(ux * nx + uz * nz), 0, 1), vn = d.v * pieno, massa = q.o.massa ?? q.T.massa(q.o), nome = q.T.di ?? 'legno'
-      U.suona(nome, limita(vn / 12, 0.05, 1), d.x, d.z, vn > (q.T.rompe ?? 99)); U.sbuffo(d.x, y + 0.2, d.z, nx, nz, 3 + vn | 0)
+      U.suona(nome, limita(vn / 12, 0.05, 1), d.x, d.z, vn > (q.T.rompe ?? 99), { x: q.x, z: q.z, base: q.y, alto: q.alto, largo: Math.min(1.3, Math.max(q.a, q.b)) }); U.sbuffo(d.x, y + 0.2, d.z, nx, nz, 3 + vn | 0)
       if (vn < 1.6 || this.bimbo(q)) { d.x = x0; d.z = z0; const tx = ux + nx * pieno, tz = uz + nz * pieno, l = Math.hypot(tx, tz) || 1, r = d.v * (1 - pieno) + 0.5; U.velocita(d, tx / l * r + nx * 0.6, tz / l * r + nz * 0.6); if (vn > 1) U.suChi(d, vn, nx, nz); return true }
       const mio = SCIATORE * 0.8, J = 1.12 * vn * mio * massa / (mio + massa), persa = Math.min(d.v * 0.95, J / SCIATORE), h = q.y + Math.min(0.62, q.alto * 0.75)
       this.stacca(q, { J: [-nx * J, J * 0.10, -nz * J], K: [d.x - nx * 0.25, h, d.z - nz * 0.25], v: [0, 0, 0], forte: vn }); d.v = Math.max(0.5, d.v - persa); U.suChi(d, persa, nx, nz, 'scontro', massa < 45); return true
