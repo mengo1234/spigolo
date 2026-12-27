@@ -27,6 +27,7 @@ export const LUCE = {
   uCase: { value: Array.from({ length: 4 }, () => V4(0, 0, 0, 0)) }, // di notte: x, y, z, raggio del chiarore attorno ai rifugi
   uPresa: { value: V4(0, 0, 0, 0) }, // 1 = mondo aperto, vignetta, grana, saturazione
   uSchermo: { value: new THREE.Vector2(1, 1) },
+  uScarto: { value: 0 }, // con l'ingrandimento (src/nitidezza.js) trame e disegni si leggono fini come l'immagine finale, non come quella di partenza: 0 = pari
   uFresca: { value: V4(0, 0, 0, 0) }, // la nevicata (src/nevicata.js): posata sulle cose, fresca in pista, quanta ne cade, fresca fuori pista
   uGrigio: { value: 0 }, // quanto è coperto il cielo: 1 = niente sole, ombre senza azzurro
   uSpoglie: { value: Array.from({ length: 6 }, () => V4(0, 0, 0, 0)) }, // dove la neve è appena stata scrollata via: x, quota del piede, z, raggio (src/scrollata.js)
@@ -266,7 +267,11 @@ else C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.slice(0, inizio) + /*
 
 // ───── Dalla luce allo schermo. La neve al sole tiene il disegno (spalla morbida), le ombre restano aperte e appena azzurre.
 cambia('tonemapping_pars_fragment', 'vec3 CustomToneMapping( vec3 color ) { return color; }', /* glsl */`
-uniform vec4 uPresa; uniform vec2 uSchermo;
+uniform vec4 uPresa; uniform vec2 uSchermo; uniform float uScarto;
+#undef texture2D
+vec4 texture2D( sampler2D t, vec2 p ) { return texture( t, p, uScarto ); }
+vec4 texture2D( sampler2D t, vec2 p, float b ) { return texture( t, p, b + uScarto ); }
+#define fwidth( x ) ( fwidth( x ) * exp2( uScarto ) )
 vec3 curva_( vec3 x ) { // dritta in mezzo, piede corto, spalla lunga (Uchimura)
 	const float m=.20, l=.42, c=1.16; const float l0=l*(1.-m), S0=m+l0, S1=m+l0, C2=1./(1.-S1);
 	vec3 w0=1.-smoothstep(0.,m,x), w2=step(m+l0,x), w1=1.-w0-w2;

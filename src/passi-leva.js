@@ -4,7 +4,7 @@ import { faccia } from './tavola.js'
 
 const T = (d) => d.attrezzo === 'tavola'
 /** Una levetta che si muove da sola: `x, y` dove andare, `segno` il tasto al centro se non è una levetta. */
-const leva = (x, y, extra = '') => `<svg class="levetta" viewBox="0 0 120 120" aria-hidden="true"><circle class="buca" cx="60" cy="60" r="46"/>${x || y ? `<path class="verso" d="M60 14l9 13H51z" transform="rotate(${Math.atan2(x, y) * 57.3} 60 60)"/>` : ''}<g class="pomo" style="--x:${x * 26}px;--y:${-y * 26}px"><circle cx="60" cy="64" r="26" fill="#0b2a52" opacity=".45"/><circle cx="60" cy="60" r="26"/><circle cx="54" cy="53" r="9" opacity=".5"/></g>${extra}</svg>`
+const leva = (x, y, extra = '') => `<svg class="levetta" viewBox="0 0 120 120" aria-hidden="true"><circle class="buca" cx="60" cy="60" r="46"/>${x || y ? `<path class="verso" d="M60 14l9 13H51z" transform="rotate(${Math.atan2(x, y) * 57.3} 60 60)"/>` : ''}<g class="pomo" style="--x:${x * 26}px;--y:${-y * 26}px"><circle cx="60" cy="64" r="26" fill="#1e2b3f" opacity=".45"/><circle cx="60" cy="60" r="26"/><circle cx="54" cy="53" r="9" opacity=".5"/></g>${extra}</svg>`
 export function passiLeva(tavola, segno) {
   const come = globalThis.document?.body.dataset.leva, tasto = (k) => `<span class="grosso">${segno(k)}</span>`
   return [
