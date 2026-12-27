@@ -217,7 +217,6 @@
   "scarponi/lacci": {"prima":5,"dopo":8,"foglio":"codex-scarponi-tavola-webgl.jpg","nota":"Gli incroci passano a quote diverse. Da ricontrollare sui modelli più scuri."},
   "attrezzi-gente/attacco": {"prima":4,"dopo":7,"foglio":"codex-gusci-pista.jpg","nota":"Le ganasce ora hanno spalle sfaccettate e ali laterali. Il perno della talloniera si perde a distanza."},
   "attrezzi-gente/attaccoMorbido": {"prima":4,"dopo":7,"foglio":"codex-gusci-pista.jpg","nota":"Fasce curve, sponda raccordata sul perno e schienale concavo. Controllare ancora la fibbia inclinata."},
-  "cielo/nuvole": {"prima":5,"dopo":8,"foglio":"natura-cielo.jpg","nota":"Rilievo, base in ombra e orli sfilacciati a ogni ora. Sono quadri rivolti a chi guarda: volandoci accanto si capirebbe."},
   "cielo/nuvole-alte": {"prima":4,"dopo":7,"foglio":"natura-cielo.jpg","nota":"Non sono più strisciate; sopra la testa restano su un piano, senza spessore."},
   "acqua/lago": {"prima":5,"dopo":8,"foglio":"natura-lago.jpg","nota":"Acqua scura con il riflesso dei monti veri. Il ghiaccio di riva è ancora piatto."},
   "montagne/versanti": {"prima":6,"dopo":8,"foglio":"natura-cielo.jpg","nota":"Neve nei canalini, erba e sasso sui fili. Il bordo fra neve e bosco è netto da vicino."},
@@ -279,8 +278,11 @@
   "rifugi/Edelweisshütte fuori": {"prima": 5, "dopo": 9, "foglio": "rifugi-dic-8-edelweiss-prima-dopo.jpg", "nota": "Ponte di larice a ventaglio, vetrate piegate, terrazza bassa, passerella e portale come dal satellite. Stimati i sostegni e il posto esatto del portale."},
   "paese/macchine": {"prima": 6, "dopo": 8, "foglio": "rifugi-20-macchine.jpg", "nota": "Targhe italiane inventate, cerchi e passaruota tondi, sale e fango sulla vernice opaca. I modelli di partenza restano semplici negli interni."},
   "paese/strada": {"prima": 6, "dopo": 8, "foglio": "rifugi-21-paese.jpg", "nota": "Marciapiede, strisce, fermata, lampioni, cartelli, sale e bagnato; gente che va in biglietteria, al pulmino e a spasso."},
-  "paese/vialetti": {"prima": 4, "dopo": 8, "foglio": "rifugi-22-vialetti.jpg", "nota": "Dalle porte si esce su un passaggio spalato fino alla strada; senza strada vicina restano pochi metri."},
   "interni macchine e parcheggi": {"prima": 5, "dopo": 8, "foglio": "rifugi-23-interni-macchine.jpg", "nota": "abitacoli veri con oggetti, vetri che riflettono il paese, nessuna macchina sulla strada"},
-  "paese/vialetti": {"prima": 5, "dopo": 8, "foglio": "prove/fogli/rifugi-24-vialetti-e-strade.jpg", "nota": "Porfido bagnato, neve pestata, sponde a zolle; prima strisce grigie sfocate bucate dal terreno"},
-  "paese/bordo-strada": {"prima": 5, "dopo": 7.5, "foglio": "prove/fogli/rifugi-24-vialetti-e-strade.jpg", "nota": "Poltiglia, ghiaino e banco dello spazzaneve; prima un cordone liscio"}
+  "paese/vialetti": {"prima": 5, "dopo": 8, "foglio": "rifugi-24-vialetti-e-strade.jpg", "nota": "Porfido bagnato, neve pestata, sponde a zolle; prima strisce grigie sfocate bucate dal terreno"},
+  "paese/bordo-strada": {"prima": 5, "dopo": 7.5, "foglio": "prove/fogli/rifugi-24-vialetti-e-strade.jpg", "nota": "Poltiglia, ghiaino e banco dello spazzaneve; prima un cordone liscio"},
+  "cielo/nuvole": {"prima": 5, "dopo": 8, "foglio": "natura-nuvole-2.jpg", "nota": "Vapore rado e velature tirate dal vento, col cielo che ci passa dentro; pochi cumuli leggeri. Tolti i blocchi pieni. Restano quadri rivolti a chi guarda: volandoci accanto si capirebbe."},
+  "luce/riflessi": {"prima": 3, "dopo": 8, "foglio": "natura-riflessi.jpg", "nota": "Ghiaccio, lago e vernici specchiano quello che è sullo schermo; il resto viene dal cielo calcolato. Da provare su AMD e telefono veri."},
+  "bosco/sottobosco": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Neve con aghi uno per uno e buche della neve scesa dai rami, al posto della macchia marrone. Mancano pigne e rametti in rilievo."},
+  "bosco/sfumature": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Niente puntini fra un dettaglio e l'altro. Dove l'antialiasing manca del tutto il cambio è a scatti di un quarto."}
 }

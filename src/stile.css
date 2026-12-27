@@ -57,12 +57,10 @@ body:not(.aScuola) #casa .foglio { position: absolute; left: 0; right: 0; bottom
 .grande.entra { max-width: 520px; margin: 0 auto 22px; min-height: clamp(104px, 27vmin, 160px); border-radius: 50px; border: 4px solid #fff; font-size: clamp(54px, 15vmin, 96px); animation: respira 1.9s ease-in-out infinite }
 .grande.entra::after { top: 9px; border-radius: 60px } .entra .ico { width: .7em; height: .7em; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .25)) }
 @keyframes respira { 50% { transform: scale(1.045) } }
-.fonti { font-size: 12px; line-height: 1.35; color: #fff; text-shadow: 0 1px 4px #0f1620, 0 0 8px #0f1620 }
 
 /* ───── Scuola sci ───── */
 #aula { display: none } .aScuola #aula { display: block } .aScuola .entra, .aScuola .logo, .aScuola #casa .neve { display: none }
 .aScuola #casa .foglio { position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--su) + 17vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 16px max(16px, calc(50% - 390px)) calc(18px + var(--giu)); background: var(--neve); border-radius: 32px 32px 0 0; box-shadow: 0 -10px 50px rgba(25, 37, 54, .35) }
-.aScuola .fonti { color: var(--tenue); text-shadow: none; margin-top: 16px; text-align: center }
 .testa { display: flex; align-items: center; gap: 14px; margin-bottom: 14px } .testa h2 { font-size: 36px; text-transform: uppercase; color: var(--notte) }
 .prossima { justify-content: flex-start; text-align: left; text-transform: none; background: linear-gradient(180deg, #35d17c, #128746); box-shadow: 0 7px 0 #085a2e, 0 13px 24px rgba(25, 37, 54, .25), inset 0 3px 0 rgba(255, 255, 255, .35); padding-block: 16px } .prossima:active { box-shadow: 0 2px 0 #085a2e }
 .prossima > span { flex: 1; min-width: 0 } .prossima b { display: block; font-size: 30px } .prossima small { display: block; font: 500 15px/1.25 var(--c); margin-top: 4px; opacity: .95 } .prossima > .ico { width: 54px; height: 54px } .prossima > .ico.via { width: 30px; height: 30px }
@@ -80,8 +78,8 @@ body:not(.aScuola) #casa .foglio { position: absolute; left: 0; right: 0; bottom
 .tasti.due { grid-template-columns: repeat(2, 1fr); margin-top: 18px }
 .tasti button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px 2px 8px; border-radius: 20px; background: linear-gradient(180deg, #fff, #eceff4); box-shadow: 0 5px 0 #bfc7d4; color: var(--notte) }
 .tasti button:active { translate: 0 4px; box-shadow: 0 1px 0 #bfc7d4 } .tasti .ico { width: 34px; height: 34px } .tasti small { font: 700 16px/1 var(--t) }
-#opzVoce .muta { display: none } #opzVoce[aria-pressed=false] { color: #9199a6 } #opzVoce[aria-pressed=false] .muta { display: inline } #opzVoce[aria-pressed=false] .onde { display: none } #opzVoce[aria-pressed=true] { color: var(--bene) }
-#opzSangue .muta { display: none } #opzSangue[aria-pressed=false] { color: #9199a6 } #opzSangue[aria-pressed=false] .muta { display: inline } #opzSangue[aria-pressed=true] { color: #c01824 }
+
+
 
 /* ───── Preparazione: la guida all'inquadratura ───── */
 #prepara { background: var(--fondo) }
@@ -119,7 +117,7 @@ body:not(.aScuola) #casa .foglio { position: absolute; left: 0; right: 0; bottom
 #conti { position: fixed; z-index: 30; margin: 0; max-width: min(330px, 86vw); padding: 8px 10px; border-radius: 12px; background: rgba(24, 34, 50, .88); color: #fff; font-size: 14px; pointer-events: none }
 #conti p { margin: 0; white-space: pre-line; font-variant-numeric: tabular-nums }
 #conti button { margin-top: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #fff; color: #182232; font: inherit; font-weight: 700; pointer-events: auto }
-.cartina #conti { display: none }  #opzRitardo[aria-pressed=true] { color: var(--bene) }
+.cartina #conti { display: none } 
 .dati { grid-row: 1; color: #fff }
 .tachimetro { --v: 0; position: relative; width: var(--g); aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 35%, #47638e, #1e2b3f 72%) padding-box, conic-gradient(from 225deg, #35d583, #ffd24a calc(var(--v) * 200deg), #f79e3a calc(var(--v) * 270deg), rgba(255, 255, 255, .25) 0 270deg, transparent 0) border-box; border: calc(var(--g) * .085) solid transparent; box-shadow: 0 0 0 3px #fff, var(--rilievo) }
 .tachimetro b { font-size: calc(var(--g) * .5); line-height: .86; font-variant-numeric: tabular-nums; text-shadow: 0 3px 0 rgba(0, 0, 0, .35) } .tachimetro small { font: 700 calc(var(--g) * .12)/1 var(--t); opacity: .85 }
@@ -242,7 +240,7 @@ body:has(#compito.su) :is(#avviso:not(.caduta), .pillole, #trickCarta) { opacity
 .fila button .ico { width: 34px; height: 34px; color: var(--stoffa) } .fila button span { font-size: 20px; line-height: 1; min-height: 2em; display: flex; align-items: center; justify-content: center; text-wrap: balance; overflow-wrap: break-word; max-width: 100% } .fila button small { font: 700 16px/1.1 var(--t); color: var(--tenue); white-space: nowrap }
 .fila button.gara { background: linear-gradient(180deg, #fff, #ffeceb) } .fila button.gara .ico { color: var(--rossa) } .fila button.gara small b { color: var(--bene); font-size: 17px }
 .fila button.parco { background: linear-gradient(180deg, #8d55f0, #5423b8); color: #fff; box-shadow: 0 5px 0 #2c0f6e } .fila button.parco .ico { color: #ffd94d } .fila button.parco small { color: #e6dbff }
-#cartina .tasti { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px } #cartina .tasti button { min-height: 76px; padding-inline: 2px } #cartina .tasti small { font-size: clamp(12.5px, 3.3vw, 16px) } #opzSangue { color: #c8202a } #opzSangue[aria-pressed=false] { color: #9199a6 }
+#cartina .tasti { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px } #cartina .tasti button { min-height: 76px; padding-inline: 2px } #cartina .tasti small { font-size: clamp(12.5px, 3.3vw, 16px) }
 .fila button.oro .ico { color: #f0a800 } .fila button.argento .ico { color: #9aa2af } .fila button.bronzo .ico { color: #c9753a }
 #chiudiCartina { min-height: 76px; font-size: 34px } #chiudiCartina .ico { width: .7em; height: .7em }
 @media (orientation: landscape) {

@@ -14,8 +14,8 @@ import { Nevicata } from './nevicata.js'
 // nubi: quanto cielo coprono i cumuli · veli: cirri · grigio: strato uniforme · foschia: metri a cui l'aria si mangia due terzi del colore
 // valle: lo stesso, per il velo in fondovalle · neve: fiocchi che cadono · vento: folate e pennacchi sulle creste
 export const TEMPI = {
-  sereno: { nubi: 0.16, veli: 0.22, grigio: 0, foschia: 260e3, valle: 60e3, neve: 0, vento: 0.8 },
-  variabile: { nubi: 0.42, veli: 0.32, grigio: 0.03, foschia: 170e3, valle: 40e3, neve: 0, vento: 1 },
+  sereno: { nubi: 0.16, veli: 0.62, grigio: 0, foschia: 260e3, valle: 60e3, neve: 0, vento: 0.8 },
+  variabile: { nubi: 0.42, veli: 0.70, grigio: 0.03, foschia: 170e3, valle: 40e3, neve: 0, vento: 1 },
   velato: { nubi: 0.12, veli: 1, grigio: 0.3, foschia: 90e3, valle: 26e3, neve: 0, vento: 0.7 },
   coperto: { nubi: 0.72, veli: 0.5, grigio: 0.85, foschia: 17e3, valle: 9e3, neve: 0.12, vento: 0.9 },
   nevicata: { nubi: 0.8, veli: 0, grigio: 1, foschia: 1500, valle: 2600, neve: 0.7, vento: 0.8 },
@@ -28,6 +28,7 @@ const ESPOSTA = 0.96, NEVE = 0.8, lum = (c) => c[0] * 0.2126 + c[1] * 0.7152 + c
 const mescola = (a, b, t) => a + (b - a) * t
 /** I tempi vanno mescolati per «quanto si vede», non per metri: da 260 m a 110 km si passa per i valori di mezzo. */
 const fra = (n, a, b, t) => (n === 'foschia' || n === 'valle' ? Math.exp(mescola(Math.log(a), Math.log(b), t)) : mescola(a, b, t))
+const GUARDA = [[0, 0.4], [25, 0.35], [70, 0.25]] // dove guarda l'occhio per abituarsi: metri davanti, quanto conta
 
 export class Cielo {
   constructor(ap, sole) {
@@ -79,7 +80,23 @@ export class Cielo {
     const v = LUCE.uNubiDove.value, w = 5 + 4 * this.T.vento; v.x += dt * w * 0.8; v.y -= dt * w * 0.6
     LUCE.uPresa.value.z = Math.max(0, Math.round(ASPETTO.grana * 5)) + (t * 7 % 1) // la grana si muove, come nella pellicola
     this.vm.uniforms.uTempo.value = t; this.ap.volta.position.copy(camera.position); this.nuvole.aggiorna(t, camera, this.T, this.sole, v, LUCE.uNubiDove.value.z)
+    this.abitua(dt, camera, x, y, z)
     if (LUCE.uGiorno.value.w > 0.01 && (this.conta = (this.conta ?? 0) + 1) % 20 === 1) this.lumi(x, z)
+  }
+
+  /** Quanto il punto sta all'ombra di una nuvola, 0-1: gli stessi conti di `ombreGrandi` in luce.js. */
+  ombraNuvola(x, y, z) {
+    const Q = LUCE.uNubiQ.value, D = LUCE.uNubiDove.value, t = LUCE.uNubi.value.image, S = this.sole; if (!(Q.z > 0) || !t?.data || S.y < 0.02) return 0
+    const n = t.width, h = (D.z - y) / Math.max(S.y, 0.12), u = (x + S.x * h + D.x) * D.w, v = (z + S.z * h + D.y) * D.w, leggi = (a, b, c) => t.data[(Math.floor((b - Math.floor(b)) * n) * n + Math.floor((a - Math.floor(a)) * n)) * 4 + c] / 255
+    const a = leggi(u, v, 0), b = LUCE.uFine.value > 1.5 ? leggi((0.37 * u - 0.93 * v) * 0.43 + 0.37, (0.93 * u + 0.37 * v) * 0.43 + 0.37, 1) : a
+    return Q.z * liscio(Q.x, Q.y, a * 0.68 + b * 0.32)
+  }
+  /** L'occhio si abitua: all'ombra di un versante, sotto una nuvola o nel bosco fitto si apre un po', al sole si richiude. Come una macchina fotografica: in un paio di secondi. */
+  abitua(dt, camera, x, y, z) {
+    const e = camera.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, vx = -e[8] / l, vz = -e[10] / l; let o = 0
+    for (const [d, p] of GUARDA) { const a = x + vx * d, b = z + vz * d, q = d ? this.ap.altezza(a, b) : y; o += p * Math.max(this.monti.ombraIn(a, q, b), this.ombraNuvola(a, q, b), 0.42 * Math.max(0, this.ap.coperto(a, b))) }
+    const mira = 1 + 0.42 * o * (1 - this.T.grigio) * (1 - this.notte), lontano = Math.hypot(x - (this.occhioX ?? 1e9), z - (this.occhioZ ?? 0)) > 60; this.occhioX = x; this.occhioZ = z
+    this.occhio = lontano ? mira : this.occhio + (mira - this.occhio) * (1 - Math.exp(-dt * (mira > this.occhio ? 0.9 : 1.8)))
   }
 
   /** Dove stanno sole e luna, e chi dei due fa luce. */
@@ -145,7 +162,7 @@ export class Cielo {
   volta() {
     const m = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false, defines: { NUBI: 2 },
-      uniforms: { uSole: { value: this.sole }, uTempo: { value: 0 }, uFoto: { value: 0 }, uSoleC: { value: new THREE.Vector3() }, uSoleVero: { value: new THREE.Vector3() }, uDisco: { value: 1 }, uLunaV: { value: new THREE.Vector3() }, uStelle: { value: 0 }, uVeli: { value: 0 }, ...Object.fromEntries(['uCieloT', 'uSoleV', 'uSoleA', 'uNubi', 'uNubiDove', 'uNubiQ', 'uCubo', 'uRay', 'uAria', 'uRimbalzo'].map((n) => [n, LUCE[n]])) },
+      uniforms: { uSole: { value: this.sole }, uTempo: { value: 0 }, uFoto: { value: 0 }, uSoleC: { value: new THREE.Vector3() }, uSoleVero: { value: new THREE.Vector3() }, uDisco: { value: 1 }, uLunaV: { value: new THREE.Vector3() }, uStelle: { value: 0 }, uVeli: { value: 0 }, ...Object.fromEntries(['uFine', 'uCieloT', 'uSoleV', 'uSoleA', 'uNubi', 'uNubiDove', 'uNubiQ', 'uCubo', 'uRay', 'uAria', 'uRimbalzo'].map((n) => [n, LUCE[n]])) },
       vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=(projectionMatrix*modelViewMatrix*vec4(position,1.)).xyww; }', // in fondo a tutto
       fragmentShader: /* glsl */`
       varying vec3 d; uniform vec3 uSole, uSoleC, uSoleVero, uLunaV, uCubo[6], uRay, uRimbalzo; uniform vec4 uAria; uniform float uTempo, uDisco, uStelle, uVeli, uFoto;
@@ -166,24 +183,50 @@ export class Cielo {
           c+=vec3(.55,.66,.85)*uStelle*(pow(max(l,0.),900.)*.05+pow(max(l,0.),60.)*.012);
         }
         float D=min(dot(r,uSole)*.5+.5,1.), avanti=.55+1.7*pow(D,10.)+2.8*pow(D,60.);                    // verso il sole le nuvole si accendono
+        float visibilita=1.;
         #if NUBI > 0
         if(uVeli>.01 && y>.01){ // cirri: ciuffi e fibre a sette chilometri, sparsi, mai a raggiera
           float L=quanto(y,7000.); vec2 p=(r.xz*L+uNubiDove.xy*2.4)/52000.;
-          vec2 pi=(texture2D(uNubi,p*.23+.13).rg-.5)*.10; float zona=smoothstep(.50,.78,texture2D(uNubi,p*.31+.55).g*.8+texture2D(uNubi,p*.9).r*.2+.10*uVeli);
-          float f=texture2D(uNubi,p*mat2(.86,.5,-.5,.86)+pi).b, v=smoothstep(.36,.80,f)*zona*.8+uVeli*uVeli*.32*smoothstep(.25,.6,texture2D(uNubi,p*.8+pi).r);
+          vec2 pi=(texture2D(uNubi,p*.23+.13).rg-.5)*.10; float zona=smoothstep(.40,.74,texture2D(uNubi,p*.31+.55).g*.8+texture2D(uNubi,p*.9).r*.2+.12*uVeli);
+          float f=texture2D(uNubi,p*mat2(.86,.5,-.5,.86)+pi).b, f2=texture2D(uNubi,p*mat2(.42,.21,-.10,.62)+pi*.7+.31).b, v=max(smoothstep(.36,.80,f)*zona*.8,smoothstep(.46,.86,f2)*smoothstep(.38,.66,texture2D(uNubi,p*.17+.21).g)*.62)+uVeli*uVeli*.32*smoothstep(.25,.6,texture2D(uNubi,p*.8+pi).r);
           float T=exp(-L*uRay.y*.55); c=mix(c,(uSoleC*.115*avanti+uCubo[2]*.20)*T+fondo*(1.-T),clamp(v*uVeli*1.1,0.,.86)*smoothstep(.01,.12,y));
         }
-        // i cumuli attorno all'orizzonte sono quadri veri (src/nuvole.js); qui solo quelli sopra la testa, su un piano
-        vec2 V=uNubiDove.xy;
-        float alta=smoothstep(.36,.66,y);   // più in basso il piano si vede di striscio e le nuvole sembravano strisciate
-        if(alta>.0){
-          float base=uNubiDove.z-cameraPosition.y, L=quanto(y,base); vec2 q=cameraPosition.xz+r.xz*L, so=uSole.xz/max(uSole.y,.3);
-          float n=nubeSopra(q)+(texture2D(uNubi,(q+V*1.3)/2600.).a-.5)*.15+(texture2D(uNubi,(q+V*1.7)/800.).a-.5)*.045, de=smoothstep(uNubiQ.x-.01,uNubiQ.y+.13,n); de=de*de*(3.-2.*de)*alta;
-          if(de>.004){ float pieno=max(0.,n-uNubiQ.x), dietro=max(0.,nubeSopra(q+so*260.)-uNubiQ.x)*3.4+max(0.,nubeSopra(q+so*620.)-uNubiQ.x)*2.2, lum=exp(-dietro-pieno*2.6)*.86+.14;
-            c=mix(c,uSoleC*lum*(.17*avanti+.06)+uCubo[2]*.18+uRimbalzo*.10,de*.95); }
+        // Tra i cumuli di orizzonte e lo zenit attraversiamo una colonna
+        // di vapore. Stessa quota e deriva delle ombre proiettate sulla neve.
+        float trasmissione=1., alta=smoothstep(.36,.66,y);
+        if(alta>0.){
+          float base=uNubiDove.z-cameraPosition.y;
+          vec2 q=cameraPosition.xz+r.xz*quanto(y,base);
+          vec2 vista=r.xz/y, luce=uSole.xz/max(uSole.y,.3), vento=uNubiDove.xy;
+          // Il canale rosso contiene la struttura dei cumuli. La stessa
+          // trama fornisce i tre tagli senza chiamare il filtro delle ombre.
+          vec2 uv=(q+vento)*uNubiDove.w;
+          float n=textureLod(uNubi,uv,1.5).r;
+          float bordo=textureLod(uNubi,(q+vento*1.3)/2600.,0.).a-.5;
+          float fondoNube=n+.14*bordo-uNubiQ.x;
+          if(fondoNube>-.095){
+            // La sommità si restringe. Due campioni obliqui danno
+            // parallasse muovendo la testa, anche senza vento.
+            float spessore=190.+340.*smoothstep(-.075,.23,fondoNube);
+            vec2 cima=q+vista*spessore;
+            float alto=textureLod(uNubi,(cima+vento)*uNubiDove.w,1.5).r-uNubiQ.x-.055;
+            float mezzo=(fondoNube+alto)*.5+.02;
+            if(uFine>1.5) mezzo=mix(mezzo,textureLod(uNubi,(mix(q,cima,.48)+vento)*uNubiDove.w,1.).r-uNubiQ.x+.01,.68);
+            float trama=textureLod(uNubi,(q+vento*1.7)/800.,0.).a-.5;
+            float massa=dot(vec3(.26,.5,.24),max(vec3(0.),vec3(fondoNube,mezzo,alto)+.048*trama));
+            float tau=massa*(10.+3./y)*smoothstep(-.095,.035,fondoNube);
+            trasmissione=mix(1.,exp(-tau),alta);
+            float ombra=max(0.,textureLod(uNubi,uv+luce*spessore*.72*uNubiDove.w,1.5).r-uNubiQ.x);
+            float diretto=exp(-6.2*ombra-4.1*massa);
+            float orlo=exp(-tau*.72)*smoothstep(.0,.32,tau);
+            vec3 diffusa=uCubo[2]*(.11+.12*diretto)+uRimbalzo*.085;
+            vec3 sole=uSoleC*((.14+.86*diretto)*(.17*avanti+.06)+.09*orlo*avanti);
+            c=mix(diffusa+sole,c,trasmissione);
+            visibilita=trasmissione*trasmissione;
+          }
         }
         #endif
-        c+=uSoleC*uDisco*smoothstep(.999962,.999985,s)*60.*(1.-step(.5,uFoto));                             // il disco: mezzo grado, come il vero
+        c+=uSoleC*uDisco*visibilita*smoothstep(.999962,.999985,s)*60.*(1.-step(.5,uFoto));                             // il disco: mezzo grado, come il vero
         if(uFoto>.5){ gl_FragColor=vec4(min(c,vec3(6.)),1.); return; }
         gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
