@@ -30,19 +30,48 @@ function gambe(p, mor) {
   const h = su * giu * m * (.0120 * G(y, .505, .09) * (.30 + .70 * die) * piega(y / (.050 * mor) * (1 - .2 * Math.cos(an)) + n * .5) + .0125 * G(y, .225, .08) * piega(y / (.050 * mor) + .7 * Math.sin(an + s) + n * .5) + .005 * G(y, .215, .07) + .0110 * G(r, .07, .10) * piega(th * 1.6 / mor + r * 5 + n * .4) + .0080 * G(y, .70, .13) * piega((y + .8 * x * (z > 0 ? 1 : -1)) / (.095 * mor) + n * .6) + .0062 * G(y, .36, .08) * piega((y - .5 * x) / (.075 * mor) + n * .6)), so = S(.775, .83, y)
   return h - so * (Math.max(0, h) + .005 * (1 - S(.90, .96, y))) // sotto la giacca i calzoni stanno piatti, se no spuntano
 }
-// Il piumino: file regolari, tutte tonde e piene uguali; di vivo ci sono solo le grinze corte che partono dal filo e la piuma un po' più rada qua e là.
-const FILE = [.838, .897, .958, 1.018, 1.080, 1.140, 1.202, 1.262, 1.323, 1.383, 1.443, 1.51], GIRI = [-.06, .004, .062, .118, .175, .231, .288, .344, .401, .457, .513, .60]
+// Il guscio resta teso sopra la spalla e la punta del gomito.
+// Sul lato interno il tessuto si raccoglie in due pieghe oblique,
+// sopra la ghetta forma una sacca che si chiude sul polso.
+function guscio(p) {
+  const x = Math.abs(p[0]), y = p[1], z = p[2]
+  const br = S(.165, .235, x - Math.max(0, y - 1.4) * .5)
+  let h = busto(p, 1)
+  if (br > 0) {
+    const q = [x - SP[0], y - SP[1], z], l = dot(q, ASSE)
+    const r = più(q, ASSE, -l), esterno = dot(r, FUORI)
+    const dentro = S(-.035, .045, r[2]), u = l + .32 * esterno
+    const gomito = .011 * G(l,.29,.084) * (1 - dentro)
+      + dentro * (.012 * G(u,.245,.023) - .005 * G(u,.281,.022) + .010 * G(u,.315,.026))
+    const polso = .011 * G(l - .28*r[2],.438,.046) * (1 - S(.465,.508,l))
+    h += br * (gomito + polso + .006 * G(l,.12,.08) - .008 * G(l,.365,.105))
+  }
+  if (br < 1) {
+    const costato = S(.025,.145,x), basso = G(y + .18*x,.998,.08)
+    const diagonale = y - .52*x + (z < 0 ? .045 : 0)
+    h += (1 - br) * costato * (.010 * basso + .008 * G(diagonale,1.165,.038)
+      - .004 * G(diagonale,1.214,.024) + .007 * G(y,1.347,.081))
+  }
+  return h
+}
+
+// Camere ampie sul petto, più corte dove la manica deve flettersi.
+// La quota delle cuciture si alza verso il centro della schiena.
+const FILE = [.838,.899,.979,1.065,1.148,1.247,1.354,1.443,1.51]
+const GIRI = [-.06,.004,.094,.18,.253,.313,.39,.455,.513,.60]
 const trapunta = (q, G, arco, seme) => { let i = 0; while (i < G.length - 2 && q > G[i + 1]) i++; const a = G[i], b = G[i + 1], u = Math.min(1, Math.max(0, (q - a) / (b - a))), d = Math.min(q - a, b - q), k = seme * 17 + i, pi = .90 + .16 * S(-.5, .5, rumore(arco * 9 + k * 5, k, 1.5)), dolce = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(2 * Math.pow(u, 1.10) - 1), 2.4)), .78)
-  return dolce * .0135 * pi + .0013 * Math.exp(-Math.max(0, d) / .014) * piega(arco / (.046 + .010 * h1(k + 3)) + 1.2 * rumore(arco * 8, k, 7)) * S(0, .006, d) + dolce * .0008 * rumore(arco * 22, q * 22, k) }
+  return dolce * Math.min(.021, (b-a)*.235) * pi + .0013 * Math.exp(-Math.max(0, d) / .014) * piega(arco / (.046 + .010 * h1(k + 3)) + 1.2 * rumore(arco * 8, k, 7)) * S(0, .006, d) + dolce * .0008 * rumore(arco * 22, q * 22, k) }
 function piuma(p) {
   const s = p[0] < 0 ? -1 : 1, x = Math.abs(p[0]), y = p[1], br = S(.165, .235, x - Math.max(0, y - 1.4) * .5), q = [x - SP[0], y - SP[1], p[2]], l = dot(q, ASSE), r = più(q, ASSE, -l), an = Math.atan2(dot(r, FUORI), r[2] * .97), ab = Math.atan2(p[0], p[2]), n = rumore(p[0] * 7, y * 7, p[2] * 7), fine = S(.822, .842, y) * (1 - S(1.485, 1.515, y)) * (1 - S(.500, .515, l) * br)
-  const t = br < 1 ? trapunta(y + .003 * Math.cos(ab * 2) + .0015 * n, FILE, ab * .17, 1) : 0, m = br > 0 ? trapunta(l + .002 * Math.sin(an * 2) + .0015 * n, GIRI, an * .062, s > 0 ? 2 : 3) : 0
-  return .0085 * fine + fine * ((1 - br) * t + br * m - .0075 * G(br, .5, .16) * (y < 1.47 ? 1 : 0)) + .16 * br * busto(p, 2.2) }
+  const t = br < 1 ? trapunta(y - .023 * Math.cos(ab * 2) * G(y,1.245,.19) + .0015 * n, FILE, ab * .17, 1) : 0, m = br > 0 ? trapunta(l + .014 * Math.sin(an) * G(l,.28,.18) + .0015 * n, GIRI, an * .062, s > 0 ? 2 : 3) : 0
+  const fianco = S(.10,.18,x) * G(y,1.13,.185)
+  const gomito = G(l,.285,.075) * S(-.04,.04,r[2])
+  return .0085 * fine + fine * ((1 - br) * t * (1 - .52*fianco) + br * m * (1 - .55*gomito) - .0075 * G(br, .5, .16) * (y < 1.47 ? 1 : 0)) + .16 * br * busto(p, 2.2) }
 /** La manica di partenza è larga come un camice: si stringe fra spalla e polso, di più sull'avambraccio. */
 const magra = (p, k) => { const x = Math.abs(p[0]), t = dot([x - SP[0], p[1] - SP[1], p[2]], ASSE) / LB; return k * S(.165, .235, x - Math.max(0, p[1] - 1.4) * .5) * S(.10, .42, t) * (1 - S(.84, .96, t)) }
 // come è tagliato ogni capo: pieghe, quanto è largo il ferro da stiro, passo massimo della maglia (m), quanto rientra la fodera
 const TAGLIO = {
-  giacca: { f: (p) => busto(p, 1) - magra(p, .0075), ferro: .019, giri: 3, passo: .0125, fine: .00085, zip: true, tasche: [[.104, .104, .134, .236], [.400, .104, .368, .236], [.3355, .284, .332, .412]], polsi: true },
+  giacca: { f: guscio, ferro: .019, giri: 3, passo: .0125, fine: .00085, zip: true, tasche: [[.104, .104, .134, .236], [.400, .104, .368, .236], [.3355, .284, .332, .412]], polsi: true },
   piumino: { da: 'giacca', f: (p) => piuma(p) - magra(p, .0050), ferro: .024, giri: 4, passo: .0112, fine: .0014, zip: true, tesa: true, tasche: [[.104, .104, .134, .236], [.400, .104, .368, .236]] },
   maglione: { f: (p) => busto(p, 1.5) * .8 + .006 * (1 - S(1.36, 1.44, p[1])) * S(.862, .875, p[1]), passo: .0125, fine: .0009, ferro: .016 }, calzoni: { f: (p) => gambe(p, 1), ferro: .009, passo: .0125, fine: .0010 },
 }

@@ -58,6 +58,7 @@ try {
       W.fill(0); A.muovi(n,gambe && i===12 ? .8 : 0,0,0,gambe && i===6 ? .9 : 0); C.giro=0
       n.stoffa=F.corporatura(n.i,n.taglia)
       if(!C.pronti.has(n)) await C.cuci(n)
+      await C.pronti.get(n).rifinisci()
       const prova = []
       for(let j=0;j<3;j++){
         const d=j===0?1.54:16
@@ -65,7 +66,7 @@ try {
           for(let k=0;k<26;k++){C.veste(n,n.stoffa,d,1/60);C.fine()}
           const o=n.corpoVero
           if(!o.P.P.every(Number.isFinite)) throw Error("posizione non finita "+i)
-          if(o.L!==j||!o.maglie[j]?.visible) throw Error('livello errato per '+i)
+          if(o.L!==j||!o.maglie[j]?.visible) throw Error('livello '+o.L+' invece di '+j+' per '+i)
           prova.push([j,o.maglie[j].geometry.index.count/3])
         } else {
           C.svesti(n)
