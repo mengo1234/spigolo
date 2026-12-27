@@ -359,6 +359,7 @@ export class Scena {
     const N = this.nitida, grande = !!N.foto; if (grande) { L.uSchermo.value.set(N.w, N.h); if (this.eraFuori !== fuori) N.vale = false; this.eraFuori = fuori } else r.getDrawingBufferSize(L.uSchermo.value)
     L.uScarto.value = grande && N.tempo ? Math.log2(N.w / N.W) : 0
     if (fuori && !((this.conta = (this.conta ?? 0) + 1) & 31)) { senzaPiede(this.tu.gruppo); primaDelCoperchio(this.tu.gruppo) } // sci, tavola e bastoncini arrivano quando sono pronti: la neve del posto non gli si attacca
+    if (fuori) this.ap.ombre.alleggerisci(r)
     if (fuori) L.uPixel.value = Math.min(1.6, Math.max(0.25, 1400 / (this.c.projectionMatrix.elements[5] * (grande ? N.H : L.uSchermo.value.y))))
     const tu = grande && this.tu.gruppo.visible ? this.tu.gruppo.position : null; if (tu) (fuori ? this.ap : this.mondo).normale(tu.x, tu.z, this.sottoTu ??= V()) // chi scia, sullo schermo, si muove con la camera
     if (!passate(Q) || !this.finitura.pronta) {

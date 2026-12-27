@@ -5,12 +5,15 @@ import * as THREE from 'three'
 import { LUCE } from './luce.js'
 
 const VERTICE = 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }'
-const passata = (uniforms, fragmentShader) => { const m = new THREE.ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: 'varying vec2 v;\n' + SANO + fragmentShader, depthTest: false, depthWrite: false, toneMapped: false }); m.userData.insieme = [0, 0]; return m }
+const passata = (uniforms, fragmentShader, sano = SANO) => { const m = new THREE.ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: 'varying vec2 v;\n' + sano + fragmentShader, depthTest: false, depthWrite: false, toneMapped: false }); m.userData.insieme = [0, 0]; return m }
 const u = (value) => ({ value }), V2 = () => u(new THREE.Vector2())
 const PROFONDITA = /* glsl */`uniform highp sampler2D tFondo; uniform vec4 uLente; // vicino, lontano, tangenti di mezzo campo
   float metri(vec2 p){ float z=texture2D(tFondo,p).r; return uLente.x*uLente.y/(uLente.y-z*(uLente.y-uLente.x)); }`
 // un punto senza valore (una normale nulla, una radice di un numero negativo) non deve allargarsi in un quadrato nero
 const SANO = 'vec3 sano(vec3 c,float m){ return any(isnan(c)) || any(isinf(c)) ? vec3(0.) : clamp(c,vec3(0.),vec3(m)); }\n'
+// Lo stesso controllo, guardando i bit. Dove c'è isnan il Mac compila tutto il programma coi conti lenti, e una potenza costa molte volte tanto: l'ultima passata
+// scende da 20 a 4 ms. Nelle altre passate resta isnan: lì non si guadagna niente di misurabile, e coi conti veloci qualche raggio del rimbalzo cambierebbe strada
+const SVELTO = 'vec3 sano(vec3 c,float m){ return any(greaterThanEqual(floatBitsToUint(c)&0x7fffffffu,uvec3(0x7f800000u))) ? vec3(0.) : clamp(c,vec3(0.),vec3(m)); }\n'
 const CASO = 'fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))'
 const LISCIO = THREE.MathUtils.smoothstep
 
@@ -117,7 +120,7 @@ export class Finitura {
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         } else gl_FragColor=vec4(1.-(1.-c)*(1.-clamp(b+g,0.,1.))+(${CASO}-.5)/255.,1.);
-      }`); this.mFine.toneMapped = true
+      }`, SVELTO); this.mFine.toneMapped = true
     this.gamma = !!r.getContext().getExtension('EXT_color_buffer_float')
   }
   /** I programmi si preparano prima, a parte: finché non sono pronti si disegna senza passate. */
