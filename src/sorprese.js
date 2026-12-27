@@ -15,7 +15,7 @@ const caso = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5
 
 export class Sorprese {
   constructor({ scena, altezza, piste, vicina, coperto, rifugi, libero = () => true, centro = [0, 0], salvate = [], evita = [], alberi = () => [] }) {
-    Object.assign(this, { scena, altezza, vicina, coperto, alberi })
+    Object.assign(this, { scena, altezza, vicina, coperto, alberi, libero })
     this.prese = new Set(salvate); this.t = 0
     const liberi = this.bordi(piste, rifugi)
     this.box = []
@@ -107,9 +107,10 @@ export class Sorprese {
         const [ax, az] = p.p[i], [bx, bz] = p.p[i + 1], L = Math.hypot(bx - ax, bz - az); let t = resto
         for (; t < L; t += 150) {
           k++
-          const lato = caso(k, 1) < 0.5 ? -1 : 1, fuori = p.w / 2 + 7 + caso(k, 2) * 9
-          const x = ax + (bx - ax) * t / L + (bz - az) / L * lato * fuori, z = az + (bz - az) * t / L - (bx - ax) / L * lato * fuori
-          const m = this.vicina(x, z).margine
+          const lato = caso(k, 1) < 0.5 ? -1 : 1, largo = p.l ? p.l[i] + (p.l[i + 1] - p.l[i]) * t / L : p.w, oltre = 7 + caso(k, 2) * 9
+          // dal bordo vero in fuori: dove due piste si toccano si va avanti finché la neve non è più battuta; se di qua non c'è posto, dall'altra parte
+          let x, z, m = 9
+          for (const v of [lato, -lato]) for (let f = largo / 2 + oltre; m > -oltre && f < largo / 2 + oltre + 25; f += 4) { x = ax + (bx - ax) * t / L + (bz - az) / L * v * f; z = az + (bz - az) * t / L - (bx - ax) / L * v * f; m = this.vicina(x, z).margine }
           if (m > -4.5 || this.coperto(x, z) > 0.25 || rifugi.some((r) => Math.hypot(r.p[0] - x, r.p[1] - z) < 30) || out.some((q) => Math.hypot(q.x - x, q.z - z) < 40)) continue
           let tx = (bx - ax) / L, tz = (bz - az) / L
           if (this.altezza(x + tx * 6, z + tz * 6) > this.altezza(x - tx * 6, z - tz * 6)) { tx = -tx; tz = -tz }
@@ -127,8 +128,8 @@ export class Sorprese {
     return { ...q, tx: -gx / G, tz: -gz / G }
   }
 
-  /** Un albero vero nella rincorsa o nell'atterraggio: il trampolino va altrove, l'albero resta dov'è. */
-  alberato(q) { for (const [x, z] of this.alberi(q.x - 40, q.z - 40, 80)) if (this.corridoio(x, z, 3.5, [q])) return true; return false }
+  /** Un albero vero, un pilone, una stazione o un rifugio nella rincorsa o nell'atterraggio: il trampolino va altrove. */
+  alberato(q) { for (const [x, z] of this.alberi(q.x - 40, q.z - 40, 80)) if (this.corridoio(x, z, 3.5, [q])) return true; for (let u = -34; u < 18; u++) for (const v of [-1.5, 0, 1.5]) if (!this.libero(q.x + q.tx * u + q.tz * v, q.z + q.tz * u - q.tx * v)) return true; return false }
 
   /** Il corridoio di ogni trampolino, dalla rincorsa all'atterraggio: qui niente reti, alberi, arbusti e rocce. */
   corridoio(x, z, largo = 3, rampe = this.rampe) {
