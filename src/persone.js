@@ -135,6 +135,13 @@ export class Persone {
     this.via = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 130, 'sparo')), vivo.su('paura', (e) => this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => { if (e.chi === 'gente' && e.rif) this.butta(e.rif, e) })]; const via = SCELTA?.suCambio?.(() => this.qualita(livelloDi())); if (typeof via === 'function') this.via.push(via)
   }
   /** Cambia livello mentre si gioca: un nome della tabella o dei numeri sciolti. Le trame si ricaricano solo se cambia la loro misura. */
+  /** Il programma della gente è il più lungo del gioco, e i conti delle ferite (ferite-ossa.js) ne sono quasi metà: su Windows ci metteva più di un minuto e la gente arrivava tardi.
+   *  Si parte senza; quello intero si prepara da parte su un materiale gemello, e quando è pronto prende il posto dell'altro. Nessuno se ne accorge: chi non è ferito esce uguale. */
+  leggera() { delete this.mat.m.defines.CON_FERITE; this.mat.m.needsUpdate = true }
+  async intera(prepara) {
+    const m = this.mat.m; if ('CON_FERITE' in m.defines) return; const g = new THREE.MeshStandardMaterial().copy(m), o = new THREE.Mesh(this.provino[0].geometry, g); g.defines = { ...m.defines, CON_FERITE: '' }; g.onBeforeCompile = m.onBeforeCompile; g.customProgramCacheKey = m.customProgramCacheKey; o.receiveShadow = true
+    this.gemella = g; await prepara([o]); m.defines.CON_FERITE = ''; m.needsUpdate = true
+  }
   /** Anche sci e bastoncini della gente: stesso motivo di provino (persone-corpo.js). */
   async provaSci() {
     const m = materiaGente(); await Promise.race([m.userData.pronta, new Promise((r) => setTimeout(r, 1500))]); const g = new THREE.BufferGeometry(); for (const [n, q] of [['position', 3], ['normal', 3], ['color', 3], ['uv', 2]]) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(q * 3), q))
@@ -356,6 +363,6 @@ export class Persone {
     if (this.lanciNeve.lascia(this, q.h, a, V.y)) return
     // Se tutte le istanze sono occupate resta lo spruzzo originale.
     p.corpo.posa.punto(VA, 'R_Hand', 0, 0, 0); this.nelMondo(g, VA); this.schizzi.butta(V.x, V.y, V.z, Math.sin(a) * 6, 2.6, Math.cos(a) * 6, '#f6f9fd', .045, V.y - 1.0, 2) }
-  togli() { for (const f of this.via) f(); for (const g of this.gruppi) if (g.pronto) g.spegni(); this.gruppi.length = 0; this.sfuse.via(); this.cose.togli(); this.schizzi.togli(); this.fumo.togli(); this.mat.m.dispose(); this.mat.d.dispose() }
+  togli() { for (const f of this.via) f(); for (const g of this.gruppi) if (g.pronto) g.spegni(); this.gruppi.length = 0; this.sfuse.via(); this.cose.togli(); this.schizzi.togli(); this.fumo.togli(); this.mat.m.dispose(); this.gemella?.dispose(); this.mat.d.dispose() }
 }
 const FUORI = { boccale: .052, bombardino: .042, grappino: .032, vino: .022, magnum: .055, slitta: .03, forchetta: .022, coltello: .022, telefono: .024, vassoio: .030, sigaretta: .004, palla: .050, cucchiaio: .022 }, LUNGO = { forchetta: .150, coltello: .150, cucchiaio: .150, telefono: .092, vassoio: .10, sigaretta: .150, vino: .10, magnum: .09, slitta: .10, grappino: .11 }

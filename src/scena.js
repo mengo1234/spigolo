@@ -157,7 +157,7 @@ export class Scena {
     this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); await mondo.rilievo.pronto; mondo.prepara(x, z); await respiro()
     this.applica(true)
     if (mondo.persone?.provino) { // i due materiali più pesanti (la gente e i suoi attrezzi) partono per primi, e non li aspetta nessuno
-      const prepara = (L) => this.r.compileAsync({ traverse: (f) => L.forEach(f), traverseVisible() {} }, this.c, mondo.scena); prepara([...mondo.persone.provino]).then(() => mondo.persone.provaSci()).then(prepara).then(() => { this.gentePronta = performance.now() }).catch((e) => console.warn('[programmi]', e))
+      const prepara = (L) => this.r.compileAsync({ traverse: (f) => L.forEach(f), traverseVisible() {} }, this.c, mondo.scena); if (!this.macchina.telefono) mondo.persone.leggera(); prepara([...mondo.persone.provino]).then(() => mondo.persone.provaSci()).then(prepara).then(() => { this.gentePronta = performance.now(); return respiro(3000) }).then(() => mondo.persone.intera(prepara)).catch((e) => console.warn('[programmi]', e))
     }
     await this.carica(await this.compila([mondo.scena, this.tu.gruppo], mondo.scena))
     folla().then((F) => F.muoviti()).then(() => respiro(300)).then(() => this.compila([mondo.scena, ...(mondo.persone?.provino ?? [])], mondo.scena, { pausa: 40 })).then((l) => this.carica(l)).catch((e) => console.warn('[programmi]', e)) // gli altri sciatori arrivano dopo
