@@ -58,4 +58,4 @@ export function* fermata(C) {
 }
 
 /** Le bandiere delle nazioni di chi viene a sciare, nell'ordine in cui stanno sulla terrazza: le stampe sono in bandiere.js. */
-export const NAZIONI = ['italia', 'europa', 'belgio', 'celeste', 'austria', 'svizzera', 'germania', 'olanda']
+export const NAZIONI = ['italia', 'europa', 'belgio', 'celeste', 'austria', 'svizzera', 'germania', 'austria']
