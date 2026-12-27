@@ -47,7 +47,7 @@ const mergiato = (L, d, h, seme) => griglia(Math.round(L / 0.3), 5, (i, j) => { 
 
 /** Il piano terra: il muro di prima, con una nicchia vera dove stanno le vetrine del noleggio. */
 export function negozio(C, { x, z, w, d, davanti, su = 0 }, scatola, intonaco, antracite) {
-  const a = x - 8.2, b = x + 7.35, y0 = 0.14, y1 = 2.72, P = 2.6, m = (a + b) / 2, L = b - a, fondo = davanti - P, D = C.dentro, A = 3.6 + su
+  const a = x - 8.2, b = x + 7.35, y0 = 0.14, y1 = 2.72, P = 2.6, m = (a + b) / 2, L = b - a, fondo = davanti - P, D = C.stanza, A = 3.6 + su
   C.add([[scatola(w, A, d - P, 0.05), x, A / 2, z - P / 2], [scatola(a - x + w / 2, A, P, 0.05), (a + x - w / 2) / 2, A / 2, davanti - P / 2], [scatola(x + w / 2 - b, A, P, 0.05), (b + x + w / 2) / 2, A / 2, davanti - P / 2],
     [box(L, A - y1, P), m, (A + y1) / 2, davanti - P / 2]], intonaco)
   C.add([[box(L, y0 + 0.4, P), m, (y0 - 0.4) / 2, davanti - P / 2]], C.cemento, false)
@@ -62,10 +62,10 @@ export function negozio(C, { x, z, w, d, davanti, su = 0 }, scatola, intonaco, a
   // dentro: le rastrelliere piene di sci contro la parete, le mensole cogli scarponi e i caschi, il banco
   const file = SCI.map(() => []), boot = [], caschi = [[], []], legno = [], ferri = []
   for (let u = a + 0.25, k = 0; u < b - 0.2; u += 0.125, k++) { const r = (u - a) / L; if (r > 0.33 && r < 0.66) continue; if (sorte(k * 3 + 1) < 0.12) continue; file[Math.floor(sorte(k >> 1) * SCI.length)].push([sci(1.55 + 0.25 * sorte(k)), u, y0 + 0.12, fondo + 0.16, -0.05]) }
-  file.forEach((q, i) => C.minuto(q, T('lucidoD', SCI[i])))
+  file.forEach((q, i) => C.minuto(q, T('lucidoS', SCI[i])))
   for (const [c, l] of [[a + L * 0.165, L * 0.33], [b - L * 0.17, L * 0.34]]) ferri.push([box(l, 0.05, 0.05), c, y0 + 1.25, fondo + 0.09], [box(l, 0.07, 0.3), c, y0 + 0.08, fondo + 0.2])
   for (let q = 0; q < 4; q++) { const y = y0 + 0.35 + q * 0.5; legno.push([box(L * 0.32, 0.03, 0.36), m, y, fondo + 0.23]); for (let k = 0; k < 11; k++) { const u = m - L * 0.15 + k * L * 0.03; if (q < 3) { for (const s of [-1, 1]) boot.push([scarpone(), u + s * 0.07, y + 0.015, fondo + 0.22]) } else caschi[k % 2].push([new THREE.SphereGeometry(0.115, 10, 6, 0, 2 * PI, 0, PI * 0.6), u, y + 0.03, fondo + 0.22]) } }
-  C.minuto(boot, T('lucidoD', 0x2c3138)); C.minuto(caschi[0], T('lucidoD', 0xe9edf1)); C.minuto(caschi[1], T('lucidoD', 0xb3282a)); C.minuto(ferri, D(C.antracite))
+  C.minuto(boot, T('lucidoS', 0x2c3138)); C.minuto(caschi[0], T('lucidoS', 0xe9edf1)); C.minuto(caschi[1], T('lucidoS', 0xb3282a)); C.minuto(ferri, D(C.antracite))
   C.add([[box(2.6, 0.95, 0.6), a + 3.1, y0 + 0.5, davanti - 1.35], [box(2.2, 0.42, 0.42), b - 3.0, y0 + 0.24, davanti - 1.2]], D(C.larice2), false); legno.push([box(2.72, 0.05, 0.7), a + 3.1, y0 + 1.0, davanti - 1.35]); C.minuto(legno, D(C.larice3))
   C.minuto([[box(0.44, 0.28, 0.03), a + 2.7, y0 + 1.24, davanti - 1.35, 0, 0.3], [box(0.05, 0.12, 0.05), a + 2.7, y0 + 1.08, davanti - 1.35]], D(C.antracite))
   C.add([-0.36, 0, 0.36].map((k) => [box(L * 0.28, 0.03, 0.18), m + k * L * 0.92, y1 - 0.03, davanti - 1.3]), C.luce, false)
@@ -73,7 +73,7 @@ export function negozio(C, { x, z, w, d, davanti, su = 0 }, scatola, intonaco, a
 
 /** Il piano alto: due sale lunghe quanto la facciata, davanti e dietro, divise dal corpo dei servizi. */
 export function salaAlta(C, { px, pw, zc, pd, su = 0 }, scatola) {
-  const D = C.dentro, y0 = 4.05 + su, y1 = 7.35 + su, P = 5.2, Y = (y0 + y1) / 2, H = y1 - y0
+  const D = C.stanza, y0 = 4.05 + su, y1 = 7.35 + su, P = 5.2, Y = (y0 + y1) / 2, H = y1 - y0
   C.add([[scatola(pw - 1.2, H + 0.3, pd - 2 * P), px, Y + 0.15, zc]], D(T('legno', 0xd9b483))); C.add([[box(pw, 0.05, pd), px, y0 + 0.03, zc]], D(C.cemento2), false)
   C.add([1, -1].map((l) => [new THREE.PlaneGeometry(pw, H), px, Y, zc + l * (pd / 2 - 0.03), 0, l > 0 ? 0 : PI]).concat([1, -1].map((l) => [new THREE.PlaneGeometry(pd, H), px + l * (pw / 2 - 0.03), Y, zc, 0, l * PI / 2])), LASTRA, false)
   const colonne = [], gialli = [], luci = [], stuoie = [], tavoli = [], gambe = [], sedie = [], porte = [], assi = []

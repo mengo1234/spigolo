@@ -251,6 +251,8 @@ export function cantiere(sito = {}) {
     avvisi(lista) { targhe.push(...lista.map(([tipo, x, y, z, ry, lato = 0.22]) => ({ tipo, x, y, z, ry, lato }))) },
     /** La stessa tinta per i pezzi al coperto: senza neve sopra. */
     dentro: (m) => (CLASSE[m.k + 'D'] ? { k: m.k + 'D', c: m.c } : m),
+    /** Al chiuso e con la luce accesa: di sera la stanza si vede da fuori. */
+    stanza: (m) => (CLASSE[m.k + 'S'] ? { k: m.k + 'S', c: m.c } : m),
     paletto(x, z, h = 2.3, m = C.legno2) { // di legno è un palo vero; di ferro un tubo col tappo e il manicotto a terra
       const y = C.suolo(x, z), legno = m.k === 'legno'; C.minuto(legno ? [[fusto([x, y - 0.4, z], [x + 0.015, y + h, z], 0.057, 0.049, { seme: x * 3 + z, lati: 14, storto: 0.008 })]] : [[cil(0.045, 0.045, h + 0.5, 18), x, y + h / 2 - 0.25, z], [cil(0.047, 0.05, 0.03, 18), x, y + h + 0.012, z], [cil(0.066, 0.07, 0.16, 18), x, y + 0.06, z]], m, true)
       C.minuto([[berretto(legno ? 0.05 : 0.048, 0.06, x + z), x + (legno ? 0.015 : 0), y + h + (legno ? 0 : 0.026), z]], C.neve); C.piede(x, z, 0.15, 0.15) },
