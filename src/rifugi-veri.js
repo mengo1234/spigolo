@@ -6,9 +6,8 @@ import { casaOspiti, chiudiVeranda } from './malghe-ospiti.js'
 import { abeteWald, fioriKalcher, genziana, tavolaWasser } from './malghe-intagli.js'
 import { porticoMidls } from './malghe-portico.js'
 import { colmoWald, imbottiWald, vetroOculo } from './wald-testata.js'
-import { bordoBelvedere, portaleBelvedere } from './malghe-belvedere.js'
+import { edelweiss } from './edelweiss.js'
 import { loggiaTenne, pilastroTenne, raccordiTenne, targaTenne } from './tenne-logge.js'
-import { insegnaEdelweiss } from './insegna-edelweiss.js'
 import { bancoSaxner, verandaSaxner } from './malghe-veranda.js'
 import { bastioneEnzian, fioriera } from './enzian-bastione.js'
 import { fronteRinneralm } from './rinneralm-facciata.js'
@@ -416,38 +415,6 @@ function* wasserfaller(M) {
   panca(C, M, 7, 5, 2.4, 0.57, -0.06, M.vecchioP); fungo(C, M, 4, 14); botte(C, M, 11.3, 9.2); lavagna(C, M, 0.9, 15.9, 0.57, 0.2); slitta(C, M, 9.6, 4.9, 0.203, -0.06, true, [-0.015, -0.008]); steccato(C, M, [[13.6, 17], [18.4, 16.4], [20.4, 9]], 0.05); rastrelliera(C, M, 8.5, 17.9, 5, 8); sciPiantati(C, M, -2.6, 17.7, 8, 0.4, 9, 0.1); inPiedi(C, [[3, 18.2, 2.8, 0.1], [4.4, 18.6, -2.2, 0.1], [-4.4, 21, -1.4, 0.1]], 6); bandiera(C, M, 12.6, 17.4, 7.5)
   yield
   C.sentiero([[3, 17.4], [0, 21], [-4.6, 19.8]], 1.9)
-  return C.chiudi()
-}
-
-// ───────── Edelweisshütte: il rifugio nuovo infilato nel pendio, muri di massi, padiglione di vetro scuro col tetto-terrazza e i puntoni d'acciaio
-function* edelweiss(M) {
-  const C = new Cantiere(), roccia = M.pietraScura, H = 3.5
-  yield
-  C.entro(-2, 0, 3.5, PI - 0.3, () => { // qui +z guarda a ovest, verso la valle, come l'edificio vero
-    // il padiglione
-    corpo(C, M, { x: 0, z: 0, w: 25, d: 8.6, h: H, pend: 0, copri: null, base: { ...M.cemento, neve: 0 }, zoccolo: 0, giu: 4, fasce: [{ m: M.cemento }], ap: { f: [[-8.1, 5, true], [0, 4, false], [8.1, 2, true]].map(([x, k, viva]) => ({ x, y: 0.12, w: 7.7, h: 2.95, tipo: 'vetrata', croce: [5, 1], telaio: M.telaioScuro, p: 0.35, fine: 0.06, sala: [k, 0, 1, viva] })), d: [{ x: 0, y: 0.12, w: 7.6, h: 2.95, tipo: 'vetrata', croce: [4, 1], telaio: M.telaioScuro, luce: true }] } })
-    C.scatola(26.6, 0.5, 10.6, M.cemento, 0, H + 0.78, 0.5); C.quad(M.vecchioP, [-13.3, H + 1.04, 5.8], [13.3, H + 1.04, 5.8], [13.3, H + 1.04, -4.8], [-13.3, H + 1.04, -4.8])
-    // dietro l'edificio sta dentro il monte: il prato arriva al bordo del tetto (il terreno lo alza `dietro` in paese.js)
-    // la terrazza che sporge, su puntoni inclinati, e quella più bassa
-    C.impronta(16.4, 1, 7, 8); C.scatola(8, 0.42, 9.6, M.cemento, 17, H + 0.8, 0.8); C.quad(M.vecchioP, [13.3, H + 1.03, 5.6], [21, H + 1.03, 5.6], [21, H + 1.03, -4], [13.3, H + 1.03, -4])
-    C.scatola(8.6, 0.34, 6.4, M.cemento, 17, 0.4, 2.6); C.quad(M.vecchioP, [12.7, 0.58, 5.8], [21.3, 0.58, 5.8], [21.3, 0.58, -0.6], [12.7, 0.58, -0.6]); parapetto(C, M, [[12.7, 5.7], [21.2, 5.7], [21.2, -0.5]], 0.58, { tipo: 'vetro', alto: 1.05 })
-    for (const z of [-2, 4]) for (const [a, b] of [[13.4, 16], [13.4, 20.4]]) C.tondo([a, -3, z - 0.6], [b, H + 0.6, z], 0.13, M.ferro, 8); for (const [a, b] of [[13, 15.4], [13, 20]]) C.tondo([a, -4.5, 2.8], [b, 0.25, 4.6], 0.12, M.ferro, 8)
-    parapetto(C, M, [[-13.2, 5.7], [21, 5.7], [21, -3.9]], H + 1.05, { tipo: 'vetro', alto: 1.1 }); parapetto(C, M, [[-13.2, -4.7], [-13.2, 5.7]], H + 1.05, { tipo: 'vetro', alto: 1.1 })
-    C.in(1, () => { for (let x = -12; x < 21; x += 2.3) C.scatola(0.09, 0.14, 0.09, M.giallo, x, H + 2.22, 5.7) })
-    for (let k = 0; k < 13; k++) tavolo(C, M, { x: -10.8 + (k % 7) * 4.4, z: k < 7 ? 3.6 : 0.2, y: H + 1.05, seme: k + 3, gente: 0.3, m: M.rovere })
-    for (const x of [-8.6, 0.4, 9]) ombrellone(C, M, x, 1.9, { y: H + 1.05, m: M.telaCrema })
-    // l'ingresso: portale scuro fra due muri di massi, la trave col nome
-    corpo(C, M, { x: -16.6, z: 0.6, w: 7.4, d: 7, h: 3.9, pend: 0, copri: null, base: M.cemento, fasce: [{ m: M.antracite }], ap: { f: [{ x: 0, y: 0, w: 3.6, h: 2.75, tipo: 'vetrata', croce: [3, 1], telaio: M.telaioScuro, p: 0.9, luce: true }] } })
-    C.entro(-16.6, 0, 4.1, 0, () => { C.asta([-3.4, 4.05, 0.2], [3.4, 4.05, 0.2], 0.5, 0.62, M.vecchio); insegnaEdelweiss(C, M); for (const l of [-2.6, 2.6]) C.scatola(0.5, 3.2, 0.5, M.antracite, l, 2.1, 0.25) })
-    C.entro(-16.6, 0, 4.1, 0, () => portaleBelvedere(C, M))
-    bordoBelvedere(C, M)
-    camino(C, M, -11.4, -1.6, 4, 6.4, { lato: 1.2, m: M.antracite })
-    const massi = (x0, x1, z, h, seme) => { for (let x = x0, k = 0; x < x1; k++) for (let y = -0.6, j = 0; y < h; j++) { const s = 0.62 + 0.5 * caso(k * 7 + j * 3 + seme); if (j === 0) x += s * 0.8; const g = new THREE.IcosahedronGeometry(s, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const f = 0.84 + 0.3 * caso(Math.round(p.getX(i) * 9) + Math.round(p.getY(i) * 7) * 3 + Math.round(p.getZ(i) * 5) * 5 + k); p.setXYZ(i, p.getX(i) * f * 1.15, p.getY(i) * f * 0.8, p.getZ(i) * f * 0.8) } g.computeVertexNormals(); C.metti(g, M.T('pietra', [0xb8b2a8, 0x9b9790, 0xc6bfb2][(k + j) % 3]), x + (j % 2) * 0.4, y + s * 0.6, z - y * 0.22, 0, caso(k + j) * 0.6); y += s * 1.12 } }
-    massi(-26, -20.6, 4.2, 3.8, 1); C.impronta(-23.4, 1.6, 5.6, 5)
-    // il tetto coperto di terra e neve che raccorda al monte
-    C.entro(-17.5, 0, -3, 0, () => coltre(C, M, { a0: -9.5, a1: 5.2, b0: -5, b1: 6.6, base: (a, z) => 4.35 - 0.25 * Math.max(0, z - 2) * 0 + 0.06 * Math.sin(a), sp: 0.6, seme: 6 })); C.scatola(14.4, 4.3, 5.6, M.pietraScura, -19.6, 2.1, -5)
-    C.sentiero([[-16.6, 5.4], [-16, 9], [-12, 12], [-3, 11]], 2.2); inPiedi(C, [[-14.4, 7, 2.6, 0.1], [-18.4, 7.6, 0.8, 0.1]], 9); rastrelliera(C, M, -8, 7.4, 5, 6); lavagna(C, M, -13.9, 5.4, 0.1, 0.4); for (const x of [-14.2, -19]) { C.scatola(0.7, 0.75, 0.7, M.antracite, x, 0.45, 4.75); rami(C, M, x - 0.45, x + 0.45, 0.9, 4.75) } bandiera(C, M, -11.6, 8.4, 8)
-  })
   return C.chiudi()
 }
 

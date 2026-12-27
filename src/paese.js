@@ -25,7 +25,7 @@ const POSTI = {
   Waldhütte: { p: [-170, 441], g: -30, raggio: 19, piazzale: [13, -7, 11], alta: 10 },
   'Midls Kostn': { p: [-158, -956], g: -25, alta: 17 },
   'Wasserfaller Alm': { p: [-606, 782], g: -63, raggio: 19, piazzale: [14, -9, 16], alta: 11.5 },
-  Edelweisshütte: { p: [1237, 1446], g: 59, alta: 10, dietro: [-2, 3.5, Math.PI - 0.3, 5.9, 12.5, 24, 3.85] }, // dietro: il prato che arriva al bordo del tetto [centro x, z, giro, dal muro, mezza larghezza, fin dove, quota]
+  Edelweisshütte: { p: [1232.4, 1450], g: 230, alta: 10, piazzale: [12, -8, 5], piane: [[-22, -10, 4.5, 5, 7], [9, -4, 5, 9, 1.4], [-19.5, 2.5, 6, 6, 4.4], [-5, 1.5, 11.5, 8, 3.4]], dietro: [-8, -8, 0.12, -0.9, 5, 12, 4.35] }, // dietro: il prato che arriva al bordo del tetto [centro x, z, giro, dal muro, mezza larghezza, fin dove, quota]
   'Panorama-Hütte': { p: [1318.7, 1356.6], g: 116, piazzale: [8, -6, 7], alta: 8.6 },
   Jaufenalm: { p: [564.2, 1836.3], g: -60, piazzale: [10, -6, 17.5], rastrelli: [-0.66, 18], alta: 13 },
   Enzianhütte: { p: [-139.5, 1556], g: -8, alta: 14.5 },
