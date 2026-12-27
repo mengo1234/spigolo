@@ -54,7 +54,7 @@ export class Vetrina {
       for (const i of [0, 1]) { const s = i ? 1 : -1, a = maglia(una(`a${s},${id},${l}`, () => attaccoTavola(s, l, D.c1, D.c2, F.alto < 0.01))); a.position.set(0, F.alto * 1.025, s * PASSO); a.rotation.y = -(90 - ATTACCHI[i]) * R; p.add(a) }
       p.rotation.x = P2; p.position.y = F.dietro; corpo.add(p)
     } else { // gli scarponi: il paio, leggermente aperto
-      this.matS ??= materiaAttrezzi(null, { neve: 0, consumo: 0.2 }); this.matS.map = foglioScarpone(id); this.matS.userData.U.uPieghe.value = 0.12; this.matS.userData.U.uSnodo.value.set(0.186, 0.048, fila === 'morbidi' ? 0 : 1); this.alto = 0.36; this.largo = 0.47
+      this.matS ??= materiaAttrezzi(null, { neve: 0, consumo: 0.2, scritte: true }); this.matS.userData.U.uScritte.value = foglioScarpone(id); this.matS.userData.U.uPieghe.value = 0.12; this.matS.userData.U.uSnodo.value.set(0.186, 0.048, fila === 'morbidi' ? 0 : 1); this.alto = 0.36; this.largo = 0.47
       for (const s of [-1, 1]) { const o = new Scarpa(s, this.matS, fila === 'morbidi'); o.forma(id, l, false); o.position.set(s * 0.09, 0, s * 0.02); o.rotation.y = -s * 0.2; corpo.add(o); o.ganci(1) }
     }
     if (vecchio) lasciaFoglio(vecchio); this.g.add(corpo); this.scena.salta = true
