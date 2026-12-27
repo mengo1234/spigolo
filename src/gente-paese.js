@@ -90,9 +90,10 @@ export class GentePaese {
   avanti(p) { const m = p.m; m.via = m.vuole = null; m.f = 0; m.n = (m.n ?? -1) + 1; if (!m.piano || m.n >= m.piano.length) { m.piano = this.giornata(p); m.n = 0 } }
   recita(p, dt, eng) {
     const c = p.corpo, m = p.m, d = p.d; m.f = (m.f ?? 0) + dt
+    if (!m.entrato) { m.entrato = m.attende = true; return this.sparisce(p) } // ventidue persone vestite nello stesso fotogramma si sentono: entrano una alla volta
     if (d.capo !== undefined) this.segue(p, dt)
     else {
-      if (!m.piano) { const T = p.gruppo.capo.t; if (this.uno === T) { AZIONI.sta(c, p.t, VUOTO); return } this.uno = T; this.inizio(p) } /* le strade si cercano una per fotogramma */ const s = m.piano[m.n]; if (s.k === 'assente') { if (s.da !== 'bordo' || this.nascosto(c.x + this.ox, c.z + this.oz)) this.sparisce(p); else { AZIONI.sta(c, p.t, VUOTO); this.avanti(p) } } else this[s.k](p, s, dt)
+      if (!m.piano) this.inizio(p); const s = m.piano[m.n]; if (s.k === 'assente') { if (s.da !== 'bordo' || this.nascosto(c.x + this.ox, c.z + this.oz)) this.sparisce(p); else { AZIONI.sta(c, p.t, VUOTO); this.avanti(p) } } else this[s.k](p, s, dt)
     }
     if (p.rif.stato === 'festa') { d.x = c.x; d.z = c.z; d.y = c.y; d.giro = c.giro } // dopo uno spavento torna dov'era
     if (d.sci) this.sci(p, eng)
@@ -162,7 +163,9 @@ export class GentePaese {
   /** Il passo «assente»: entra e non si vede più, finché non tocca a lui uscire. */
   sparisce(p) { p.rif.stato = 'via'; p.m.fuori = 0 }
   assente(p, dt) {
-    const m = p.m, c = p.corpo; if (m.fuori === undefined) return false; m.fuori += dt; const g = p.gruppo; if (g.calma < 24) return true
+    const m = p.m, c = p.corpo; if (m.fuori === undefined) return false; m.fuori += dt; const g = p.gruppo, T = g.capo.t
+    if (m.attende) { if (p.d.capo !== undefined) m.attende = false; else { if (T < (this.turno ?? 0)) return true; this.turno = T + 0.12; m.attende = false; this.inizio(p); if (m.piano[m.n].k !== 'assente') return this.appare(p, c.x + this.ox, c.z + this.oz, c.giro); m.fuori = 0 } }
+    if (g.calma < 24) return true
     if (p.d.capo !== undefined) { const q = g.gente[p.d.capo]; if (q.rif.stato !== 'festa' || q.m.f < 0.6 + 0.4 * (p.seme % 3)) return true; return this.appare(p, q.corpo.x + this.ox, q.corpo.z + this.oz, q.corpo.giro) }
     const s = m.piano[m.n]; if (m.fuori < s.t) return true
     if (s.da === 'bus') { const b = this.pulmino(); if (!b?.porte || b.v > 0.1 || p.gruppo.capo.t < (this.scesi ?? 0)) return true; this.scesi = p.gruppo.capo.t + 1.7; const [a, z] = this.portiera(b, -1); this.avanti(p); return this.appare(p, a, z, Math.atan2(-b.fz, b.fx)) }
