@@ -418,7 +418,7 @@ const DAVANTI = `
 const TAGLIO = `
   if(vFronda<-.1 && pu>7.*abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),normalize(vViewPosition)))-.35) discard;`
 // il pieno in mezzo ai rami si ritira verso il tronco mentre ci si avvicina, prima in basso; in cima, lontana metri dagli occhi, resta. Niente puntini: sparisce dietro ai rami
-const ADDOSSO = 'float ritira_=1.; if(fronda<-.5){ ritira_=max(fronda<-.8 ? smoothstep(4.5,12.,lontananza) : smoothstep(6.,20.,lontananza), fronda<-.8 ? smoothstep(.25,1.,position.y)*.55 : 0.); vSoglie.x*=smoothstep(.12,.42,ritira_); }'
+const ADDOSSO = 'float ritira_=1.; if(fronda<-.5){ ritira_=max(fronda<-.8 ? smoothstep(4.5,12.,lontananza) : uArbusto>.5 ? smoothstep(2.5,8.,lontananza) : smoothstep(6.,20.,lontananza), fronda<-.8 ? smoothstep(.25,1.,position.y)*.55 : 0.); vSoglie.x*=smoothstep(.12,.42,ritira_); }'
 // Vento, sole e tempo sono gli stessi per tutto il bosco. uVento: 0 fermo, 1 brezza.
 export const ARIA_BOSCO = { uTempo: { value: 0 }, uVento: { value: 1 }, uSole: { value: new THREE.Vector3(-0.56, 0.47, 0.68).normalize() },
   uVa: { value: new THREE.Vector3() }, uScia: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -1e4, 0, -99)) }, uSciaV: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, // dove va chi passa (verso x, z e quanto forte) e dove è appena passato (x, y, z, quando): lo scrive src/neve-rami.js
@@ -554,7 +554,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7], foto = false
           vec4 a_=texture2D(uPolvere,vCasa.xz*.05+vMapUv*2.3), b_=texture2D(uPolvere,vCasa.xz*.07+vMapUv*17.); /* attaccata al ciuffo: proiettata dall'alto faceva righe */ float n_=.5*a_.r+.3*b_.b+.2*b_.r, su_=dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz);
           if(vAlto<.02+.34*(n_-.32)) discard;
           float basso_=1.-smoothstep(.02,.12+.40*a_.g,vAlto); grana_=b_.b; float ago_=dot(colto.rgb,vec3(.333)), dove_=smoothstep(.36,.62,.75*a_.r+.25*a_.b+.12*su_+.22*basso_-vManca*.6); // dove la neve si è fermata; lì imbianca gli aghi che prendono luce, non i vuoti fra uno e l'altro
-          posata_=clamp(max(basso_*(.55+.45*smoothstep(.02,.16,ago_)),dove_*(.30+.70*smoothstep(.04,.20,ago_))*(vFronda<-.05 ? .45 : .72)),0.,1.); }
+          posata_=clamp(max(basso_*(.55+.45*smoothstep(.02,.16,ago_)),dove_*(.30+.70*smoothstep(.04,.20,ago_))*(vFronda<-.05 ? .3 : vFronda>.41 && vFronda<.45 ? .42 : .72)),0.,1.); } // le chiome intere la neve ce l'hanno già disegnata
         diffuseColor*=colto;`.replaceAll('RX', RAMO[0].toFixed(5)).replaceAll('RW', RAMO[2].toFixed(5)))
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.77,.825)*(.86+.28*(grana_-.3)),posata_);') // la neve sugli arbusti non prende la tinta degli aghi
       // da lontano gli aghi e i rametti non si assottigliano fino a sparire

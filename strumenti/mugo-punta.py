@@ -25,23 +25,47 @@ def punta(seme, secco):
     p = im.convert('RGBa').resize((W, H), Image.LANCZOS).convert('RGBA'); a = p.split()[3]
     # sotto l'alfa vuota resta la tinta degli aghi: nelle versioni piccole l'orlo non diventa scuro
     pieno = Image.new('RGBA', p.size, (84, 82, 66, 255)); pieno.alpha_composite(p); pieno.putalpha(a.point(lambda v: min(255, int(v * 1.15)))); return pieno
-def cespuglio(seme, w=124, h=104, k=4):
-    """Il mugo intero visto di fianco: punte fitte dal fondo al davanti, più scure dentro, con la neve ferma sulle spalle."""
-    r = random.Random(seme); im = Image.new('RGBA', (w * k, h * k), (0, 0, 0, 0)); P = [punta(seme * 7 + i, .2) for i in range(4)]
-    cima = lambda x: .93 * (1 - abs(x) ** 2.6) * (.82 + .1 * math.sin(x * 5 + seme) + .08 * math.sin(x * 11 + seme * 2))
-    for fila in range(5):
-        for _ in range(34 - fila * 2):
-            x = r.uniform(-.93, .93); su = cima(x) * (1 - fila * .17) * r.uniform(.72, 1); lungo = r.uniform(.30, .42) * h * k; s = lungo / H
-            q = P[r.randrange(4)].resize((max(1, int(W * s * 1.25)), int(lungo)), Image.LANCZOS); f = (.50 + .11 * fila) * r.uniform(.88, 1.12)
-            q = Image.merge('RGBA', [c.point(lambda v, f=f: int(min(255, v * f))) for c in q.split()[:3]] + [q.split()[3]]).rotate(-x * 52 + r.gauss(0, 11), expand=True, resample=Image.BICUBIC)
-            X, Y = int((x * .43 + .5) * w * k - q.width / 2), int((1 - su) * h * k); im.alpha_composite(q, (max(0, min(X, w * k - q.width)), max(0, min(Y, h * k - q.height))))
-        # la neve si ferma sulla fila e la prossima ci cresce davanti
-        n = Image.new('L', im.size, 0); d = ImageDraw.Draw(n)
-        for _ in range(7):
-            x = r.uniform(-.7, .7); y = (1 - cima(x) * (1 - fila * .17) * r.uniform(.72, .9)) * h * k; a = r.uniform(5, 12) * k
-            for _ in range(9): u, v, s = r.gauss(0, a * .6), r.gauss(0, a * .16), a * r.uniform(.2, .5); d.ellipse([(x * .43 + .5) * w * k + u - s, y + v - s * .5, (x * .43 + .5) * w * k + u + s, y + v + s * .5], fill=235)
-        n = ImageChops.multiply(n.filter(ImageFilter.GaussianBlur(.9 * k)), im.split()[3]); im.paste(Image.new('RGBA', im.size, (196 + fila * 6, 204 + fila * 5, 218 + fila * 4, 255)), (0, 0), n)
-    p = im.convert('RGBa').resize((w, h), Image.LANCZOS).convert('RGBA'); a = p.split()[3]; pieno = Image.new('RGBA', p.size, (78, 77, 64, 255)); pieno.alpha_composite(p); pieno.putalpha(a); return pieno
+def sfuma(im, w, h, tinta):
+    """Riduce e riempie sotto l'alfa vuota, così nelle versioni piccole l'orlo non cambia colore."""
+    p = im.convert('RGBa').resize((w, h), Image.LANCZOS).convert('RGBA'); a = p.split()[3]; pieno = Image.new('RGBA', p.size, tinta + (255,)); pieno.alpha_composite(p); pieno.putalpha(a); return pieno
+def posa(im, q, X, Y, giro, f):
+    q = Image.merge('RGBA', [c.point(lambda v, f=f: int(min(255, v * f))) for c in q.split()[:3]] + [q.split()[3]]).rotate(giro, expand=True, resample=Image.BICUBIC)
+    im.alpha_composite(q, (int(max(0, min(X - q.width / 2, im.width - q.width))), int(max(0, min(Y - q.height / 2, im.height - q.height)))))
+def neve(im, macchie, r, tinta, sfoca):
+    n = Image.new('L', im.size, 0); d = ImageDraw.Draw(n)
+    for x, y, a, piatta in macchie:
+        for _ in range(10): u, v, s = r.gauss(0, a * .7), r.gauss(0, a * .7 * piatta), a * r.uniform(.15, .42); d.ellipse([x + u - s, y + v - s * piatta, x + u + s, y + v + s * piatta], fill=int(r.uniform(150, 235)))
+    n = ImageChops.multiply(n.filter(ImageFilter.GaussianBlur(sfoca)), im.split()[3]); im.paste(Image.new('RGBA', im.size, tinta + (255,)), (0, 0), n)
+def cespuglio(seme, w=124, h=104, k=5):
+    """Il mugo intero visto di fianco: una cupola piena, punte corte e fitte più scure dentro, neve a spolvero sulle spalle."""
+    r = random.Random(seme); im = Image.new('RGBA', (w * k, h * k), (0, 0, 0, 0)); P = [punta(seme * 7 + i, .2) for i in range(5)]
+    cima = lambda x: .90 * max(0, 1 - abs(x) ** 2.2) ** .62 * (.86 + .08 * math.sin(x * 5 + seme) + .06 * math.sin(x * 13 + seme * 2))
+    for fila in range(7):
+        for i in range(46):
+            x = -.90 + 1.8 * (i + r.random()) / 46; su = cima(x) * (1 - fila * .135) * r.uniform(.86, 1.02); lungo = r.uniform(.17, .25) * h * k; q = P[r.randrange(5)].resize((max(1, int(W * lungo / H * 1.5)), int(lungo)), Image.LANCZOS)
+            posa(im, q, (x * .47 + .5) * w * k, (1 - su) * h * k + lungo * .5, -x * 58 + r.gauss(0, 14), (.52 + .085 * fila) * r.uniform(.86, 1.14))
+        neve(im, [((x * .47 + .5) * w * k, (1 - cima(x) * (1 - fila * .135) * r.uniform(.78, .95)) * h * k, r.uniform(2.5, 6.5) * k, .42) for x in [r.uniform(-.8, .8) for _ in range(9)]], r, (188 + fila * 5, 197 + fila * 4, 212 + fila * 3), .7 * k)
+    return sfuma(im, w, h, (78, 77, 64))
+def dall_alto(seme, w=60, k=8):
+    """Lo stesso visto dalla seggiovia: punte a raggiera, dal bordo al centro."""
+    r = random.Random(seme); im = Image.new('RGBA', (w * k, w * k), (0, 0, 0, 0)); P = [punta(seme * 5 + i, .2) for i in range(5)]; orlo = lambda a: .80 + .10 * math.sin(a * 3 + seme) + .08 * math.sin(a * 7 + seme * 2)
+    for fila in range(6):
+        R = 1 - fila * .17
+        for i in range(int(34 * R) + 5):
+            a = (i + r.random()) / (int(34 * R) + 5) * 6.2832; q_ = R * orlo(a) * r.uniform(.8, 1.02) * .40 * w * k; lungo = r.uniform(.20, .28) * w * k; q = P[r.randrange(5)].resize((max(1, int(W * lungo / H * 1.6)), int(lungo)), Image.LANCZOS)
+            posa(im, q, w * k / 2 + math.cos(a) * q_, w * k / 2 + math.sin(a) * q_, -math.degrees(a) - 90 + r.gauss(0, 16), (.56 + .09 * fila) * r.uniform(.86, 1.14))
+        neve(im, [(w * k / 2 + math.cos(a) * R * .3 * w * k, w * k / 2 + math.sin(a) * R * .3 * w * k, r.uniform(1.6, 4) * k, .8) for a in [r.uniform(0, 6.28) for _ in range(6)]], r, (196 + fila * 5, 204 + fila * 4, 218 + fila * 3), .6 * k)
+    return sfuma(im, w, w, (78, 77, 64))
+def ontano_alto(seme, w=60, k=8):
+    """L'ontano spoglio dall'alto: steli a raggiera che si biforcano, bruni, con poca brina."""
+    r = random.Random(seme); im = Image.new('RGBA', (w * k, w * k), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    def ramo(x, y, a, l, s, n):
+        for i in range(6):
+            X, Y = x + math.cos(a) * l / 6, y + math.sin(a) * l / 6; f = r.uniform(.8, 1.15); c = (150, 150, 152) if r.random() < .12 else (int(98 * f), int(84 * f), int(72 * f)); d.line([(x, y), (X, Y)], fill=c + (255,), width=max(2, int(s))); x, y = X, Y; a += r.gauss(0, .13)
+            if n and i > 1 and r.random() < .75: ramo(x, y, a + r.choice((-1, 1)) * r.uniform(.4, .8), l * .5, s * .65, n - 1)
+    for i in range(30): ramo(w * k / 2 + r.gauss(0, 2 * k), w * k / 2 + r.gauss(0, 2 * k), i / 30 * 6.2832 + r.gauss(0, .1), r.uniform(.24, .43) * w * k, 1.1 * k, 2)
+    return sfuma(im, w, w, (98, 86, 76))
 if __name__ == '__main__':
     A = 'public/alberi/atlante.webp'; o = Image.open(A).convert('RGBA')
-    o.paste(punta(5, .16), (1924, 1024)); o.paste(punta(12, .3), (1924, 1280)); o.paste(cespuglio(3), (1538, 1324)); o.paste(cespuglio(8), (1538, 1430)); o.save(A, quality=92, exact=True)
+    for im, dove in [(punta(5, .16), (1924, 1024)), (punta(12, .3), (1924, 1280)), (cespuglio(3), (1538, 1324)), (cespuglio(8), (1538, 1430)), (dall_alto(3), (1986, 2)), (dall_alto(8), (1986, 66)), (ontano_alto(4), (1986, 130)), (ontano_alto(9), (1986, 194))]: o.paste(im, dove)
+    o.save(A, quality=92, exact=True)

@@ -51,10 +51,19 @@ function paglia(F, quanti, piani = 2) {
   }
   tinge(F, da, PAGLIA)
 }
-/** L'ontano verde senza foglie: un ventaglio di steli grigio-bruni. */
-function ontano(piani) { const F = new PEZZI_BOSCO.Forma(97); F.sagoma(PEZZI_BOSCO.cespuglio, piani, 1, 1.5, 0.4, 0.95, 0.2); tinge(F, 0, STELI); if (piani > 2) paglia(F, 3); return F.chiudi() }
 
-const Q = (x, y, w, h) => [x / 2048, 1 - (y + h) / 1536, w / 2048, h / 1536], PUNTE = [Q(1924, 1024, 120, 256), Q(1924, 1280, 120, 256)], INTERI = [Q(1538, 1324, 124, 104), Q(1538, 1430, 124, 104)], FRONDA = 0.48
+const Q = (x, y, w, h) => [x / 2048, 1 - (y + h) / 1536, w / 2048, h / 1536], PUNTE = [Q(1924, 1024, 120, 256), Q(1924, 1280, 120, 256)], INTERI = [Q(1538, 1324, 124, 104), Q(1538, 1430, 124, 104)], DALL_ALTO = [Q(1986, 2, 60, 60), Q(1986, 66, 60, 60)], ONTANO_ALTO = [Q(1986, 130, 60, 60), Q(1986, 194, 60, 60)], FRONDA = 0.48, CHIOMA = 0.43
+/** La chioma vista dall'alto, stesa su una cupola: dà il volume da lontano e riempie quello che i piani in piedi, dalla seggiovia, mostrano di taglio. */
+function cupola(F, R, largo, alto, giu, luce, lati = 4, fronda = CHIOMA) {
+  const q = Array.from({ length: lati + 1 }, (_, j) => Array.from({ length: lati + 1 }, (_, i) => {
+    const a = i / lati * 2 - 1, b = j / lati * 2 - 1, d = Math.min(1.3, Math.hypot(a, b)); return F.v(a * largo, giu + (alto - giu) * (1 - d * d * 0.85), b * largo, R, i / lati, j / lati, a * 0.9, 0.75, b * 0.9, luce * (1.08 - 0.34 * d * d), fronda) }))
+  for (let j = 0; j < lati; j++) for (let i = 0; i < lati; i++) F.quad(q[j][i], q[j][i + 1], q[j + 1][i], q[j + 1][i + 1])
+}
+/** L'ontano verde senza foglie: un ventaglio di steli grigio-bruni. Da vicino bastano i piani in piedi, da lontano c'è anche la raggiera dall'alto. */
+function ontano(piani, alto = -1) {
+  const F = new PEZZI_BOSCO.Forma(97); F.sagoma(PEZZI_BOSCO.cespuglio, piani, 1, 1.5, 0.4, 0.95, 0.2); tinge(F, 0, STELI); if (piani > 2) paglia(F, 3)
+  if (alto >= 0) { const da = conta(F); cupola(F, ONTANO_ALTO[alto], 0.6, 0.44, 0.24, 0.9, 2); tinge(F, da, [0.9, 0.84, 0.86]) } return F.chiudi()
+}
 /** Una punta di ramo lunga `l` dal punto P verso V: due fogli incrociati, appena curvi verso l'alto. */
 function punta(F, P, V, l, giro, luce, fogli = 2, tratti = 2) {
   const v = new THREE.Vector3(...V).normalize(), a = new THREE.Vector3(0, 1, 0).cross(v); if (a.lengthSq() < 1e-4) a.set(1, 0, 0); a.normalize(); const b = v.clone().cross(a), R = PUNTE[Math.floor(F.r() * 2)], r = Math.hypot(P[0], P[2]) || 1
@@ -78,14 +87,18 @@ function mugo(seme) {
     // la neve sta bassa fra le punte: gli aghi le escono intorno e ne rompono l'orlo
     if (i % 5 < 3) { const q = P(0.8), w = 0.17 + 0.09 * F.r(); F.cuscino((v) => [q[0] + c * w * (v - 0.6), q[1] + 0.17 + 0.03 * v, q[2] + s * w * (v - 0.6)], 0, 1, w * 0.95, w * 0.3, i * 7 + seme, 3, 5, 0.3) }
   }
-  paglia(F, 7); F.ombraDa(); for (let k = 0; k < 2; k++) F.sagoma([INTERI[k], 0.95, -0.08, 0.92], 1, 1, 0.5, seme + k * 1.5, 0.7, -0.7); return F.chiudi()
+  // il cuore: punte corte e scure che chiudono i vuoti fra un ramo e l'altro, basse sull'orlo
+  for (let i = 0; i < 64; i++) {
+    const da = conta(F), a = i * 2.399 + F.r(), r = 0.1 + 0.66 * Math.sqrt((i + 0.5) / 64), c = Math.cos(a), s = Math.sin(a)
+    punta(F, [c * r, 0.1 + 0.42 * (1 - r) + 0.06 * F.r(), s * r], [c * (0.35 + r) + (F.r() - 0.5) * 0.9, 0.55 + 0.5 * F.r(), s * (0.35 + r) + (F.r() - 0.5) * 0.9], 0.2 + 0.1 * F.r(), F.r() * 3, 0.46 + 0.3 * F.r(), i % 3 ? 1 : 2, 1); tinge(F, da, aghi(F.r()))
+  }
+  paglia(F, 7); F.ombraDa(); for (let k = 0; k < 2; k++) F.sagoma([INTERI[k], 0.95, 0.08, 1], 1, 1, 0.62, seme + k * 1.5, 0.8, -0.7); return F.chiudi()
 }
 /** Lo stesso da più in là: il cespuglio intero su piani incrociati e, davanti, punte sciolte che ne rompono il profilo. */
 function sagoma(seme, piani, punte) {
   const { Forma } = PEZZI_BOSCO, F = new Forma(seme)
-  for (let k = 0; k < piani; k++) F.sagoma([INTERI[k % 2], 0.95, -0.02, 1.12], 1, 1.08 - 0.1 * (k % 2), 0.8, seme + k * Math.PI / piani, 0.9, FRONDA)
-  // due falde quasi sdraiate: chi guarda dall'alto o dalla seggiovia vede una chioma piena, non i piani di taglio
-  for (let k = 0; k < 2; k++) { const g = seme + 0.8 + k * Math.PI, c = Math.cos(g), s = Math.sin(g); F.quad(...[[-1, 0], [1, 0], [-1, 1], [1, 1]].map(([u, v]) => F.v(c * u * 0.66 - s * (0.62 - 0.66 * v), 0.24 + 0.36 * v, s * u * 0.66 + c * (0.62 - 0.66 * v), INTERI[k], (u + 1) / 2, 0.04 + 0.94 * v, -s * (1 - v) * 0.6, 0.9, c * (1 - v) * 0.6, 0.72 + 0.2 * v, FRONDA))) }
+  for (let k = 0; k < piani; k++) F.sagoma([INTERI[k % 2], 0.95, -0.02, 1.12], 1, 1.08 - 0.1 * (k % 2), 0.8, seme + k * Math.PI / piani, 0.9, CHIOMA)
+  { const da = conta(F); cupola(F, DALL_ALTO[seme % 2], 1.02, 0.66, -0.02, 0.9, punte ? 4 : 3); tinge(F, da, AGHI[1]) }
   for (let i = 0; i < punte; i++) {
     const da = conta(F), a = i * 2.399 + F.r() * 0.7, r = 0.08 + 0.74 * Math.sqrt((i + 0.5) / punte), c = Math.cos(a), s = Math.sin(a)
     punta(F, [c * r, 0.62 - 0.72 * r * r + 0.14 * F.r(), s * r], [c * r * 1.1 + (F.r() - 0.5) * 0.7, 0.9, s * r * 1.1 + (F.r() - 0.5) * 0.7], 0.2 + 0.1 * F.r(), F.r() * 3, 0.62 + 0.34 * F.r(), 1, 1); tinge(F, da, aghi(F.r()))
@@ -111,8 +124,8 @@ export class Mughi {
       ap.scena.add(o); return o
     }
     this.vicini = [ist(mugo(5), vicino, 16, true), ist(mugo(17), vicino, 16, true), ist(ontano(4), vicino, 14, true)]
-    this.medi = [ist(sagoma(3, 4, 34), medio, 420, false), ist(ontano(3), medio, 160, false)]
-    this.pezzi = [...this.vicini, ...this.medi]; this.forme = [sagoma(3, 2, 0), ontano(2)]; this.regola()
+    this.medi = [ist(sagoma(3, 4, 34), medio, 420, false), ist(ontano(3, 0), medio, 160, false)]
+    this.pezzi = [...this.vicini, ...this.medi]; this.forme = [sagoma(4, 3, 0), ontano(2, 1)]; this.regola()
   }
   /** Il livello decide fin dove arrivano i cespugli di mezzo (32 m sul telefono, 42 e oltre sul computer) e quanti ne stanno da vicino. */
   regola() {
@@ -130,7 +143,7 @@ export class Mughi {
       if (ap.M.rifugi.some((r) => Math.hypot(r.p[0] - x, r.p[1] - z) < 30)) continue
       if (ap.impianti.some((q) => { const dx = x - q.valle[0], dz = z - q.valle[1], t = dx * q.ux + dz * q.uz; return t > -40 && t < q.L + 40 && Math.abs(dx * q.uz - dz * q.ux) < (t < 40 || t > q.L - 40 ? 34 : 4.5) })) continue
       const gx = (ap.grezza(x + 1.5, z) - ap.grezza(x - 1.5, z)) / 3, gz = (ap.grezza(x, z + 1.5) - ap.grezza(x, z - 1.5)) / 3, ripido = Math.hypot(gx, gz); if (ripido > 1.1) continue
-      const c = caso(a, b + 57), ontano = caso(a + 9, b + 41) < 0.4 + 0.45 * smooth(0.45, 0.7, rumore(x / 38 + 3, z / 38)), alto = ontano ? 0.8 + 0.9 * c : (0.62 + 0.95 * c * c) * (0.7 + 0.45 * f) * (0.8 + 0.4 * rumore(x / 19, z / 19 + 50))
+      const c = caso(a, b + 57), ontano = caso(a + 9, b + 41) < 0.16 + 0.5 * smooth(0.5, 0.72, rumore(x / 38 + 3, z / 38)), alto = ontano ? 0.8 + 0.9 * c : (0.62 + 0.95 * c * c) * (0.7 + 0.45 * f) * (0.8 + 0.4 * rumore(x / 19, z / 19 + 50))
       out.push(x, ap.quotaNeve(x, z, p.margine) - 0.14 - 0.2 * alto, z, alto, alto * (ontano ? 1 : 0.95 + 0.42 * caso(a + 2, b + 6)), caso(b, a) * 6.283, 0.62 + 0.3 * caso(a + 71, b), gx, gz, ontano ? 1 : 0)
     }
     return new Float32Array(out)
