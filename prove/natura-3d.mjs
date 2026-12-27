@@ -16,7 +16,7 @@ class Studio extends Bosco {
 const mondo = {
   scena: new THREE.Scene(), min: [-80, -80], max: [80, 80], nx: 1, nz: 1, M: { h0: 1940, rifugi: [] },
   piste: { vicina(x, z, p) { p.margine = -12 } },
-  alberiRilevati: (x0, z0, lato) => Array.from({ length: 500 }, (_, i) => [x0 + (i * .618034 % 1) * lato, z0 + (i + .5) / 500 * lato, 6 + i * .7549 % 1 * 11]), impianti: [], paesaggio: { centro: [1e6, 1e6], riva: () => 99, U: { uRumore: { value: { image: { data: null } } } } }, coperto: () => .6, cunette: () => 0,
+  alberiRilevati: (x0, z0, lato) => Array.from({ length: 500 }, (_, i) => [x0 + (i * .618034 % 1) * lato, z0 + (i + .5) / 500 * lato, 6 + i * .7549 % 1 * 11, [0, 0, 1, 0, 2][i % 5]]), impianti: [], paesaggio: { centro: [1e6, 1e6], riva: () => 99, U: { uRumore: { value: { image: { data: null } } } } }, coperto: () => .6, cunette: () => 0,
   bosco: () => .77, grezza: x => .2 * x, quotaNeve: x => .2 * x + .25,
 }
 const carica = THREE.TextureLoader.prototype.load
