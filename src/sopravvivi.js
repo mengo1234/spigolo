@@ -46,7 +46,7 @@ class Vita {
   }
   /** Dove si arriva a un rifugio: da ogni pista che gli passa vicino e non sta più in basso, così non si gira in tondo. */
   arrivi(rete) {
-    return this.posti.flatMap((p) => {
+    return this.posti.filter((p) => !p.rotto).flatMap((p) => {
       const y = this.mondo.grezza(...p.tu), m = (x, z) => ({ x, z, y: this.mondo.grezza(x, z), nome: nomeRifugio(p.nome), figura: 'casa', p }), D = new Map(); for (const i of rete.attorno(...p.tu, 100)) { if (rete.P[i] < 0 || rete.Q[i] < y - 1) continue; const l = Math.hypot(rete.X[i] - p.tu[0], rete.Z[i] - p.tu[1]), q = D.get(rete.P[i]); if (!q || l < q[0]) D.set(rete.P[i], [l, i]) }
       return D.size ? [...D.values()].map(([, i]) => m(rete.X[i], rete.Z[i])) : [m(...p.tu)]
     })
@@ -83,7 +83,7 @@ class Vita {
     if (fiato.energia < RISERVA && fiato.energia > 0 && !fuori && !vivo.padrone && (this.cuore = (this.cuore ?? 0) - dt) <= 0) { this.cuore = 1.05; this.gioco.scivola(74, 42, 0.13, 0.3, 'sine'); this.gioco.scivola(66, 38, 0.15, 0.2, 'sine', 0.24) } // a riserva si sente il cuore
     if (fuori || vivo.padrone) return
     // il rifugio: ci si ferma sul cerchio, e chi è stanco viene aiutato a frenare
-    const [p, D] = banco.vicino(d.x, d.z); if (p && banco.qui === p && !d.caduta && !d.aria) {
+    const [p, D] = banco.vicino(d.x, d.z); if (p && banco.qui === p && !p.rotto && !d.caduta && !d.aria) {
       const vuole = this.cerca || fiato.energia < 0.5; if (locanda.lasciato === p && locanda.dopo > 0 && !(D > 25)) { if (D > 14) locanda.dopo = Math.min(locanda.dopo, 1) } else {
         if (D < (fiato.energia < RISERVA ? 30 : 17) && vuole) { const a = Math.atan2(p.tu[0] - d.x, d.z - p.tu[1]) - (d.corsa ?? d.rotta), w = Math.atan2(Math.sin(a), Math.cos(a)); svolta(d, Math.max(-1.6, Math.min(1.6, w)) * dt * 1.7); d.v += (Math.min(d.v, 2.4 + D * 0.32) - d.v) * (1 - Math.exp(-dt * 3)) }
         if (D < (vuole ? 5 : 3) && d.v < (vuole ? 6 : 3.4)) { const va = () => { if (!locanda.attiva) locanda.entra({ S, A, scena: this.scena, io: this.io, posto: p }) }; if (!S.giro.stacco && !S.giro.staccati(1, va)) va(); return } // sci in spalla, poi dentro

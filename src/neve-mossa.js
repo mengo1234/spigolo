@@ -6,7 +6,7 @@ import * as THREE from 'three'
 export const CELLA = 0.5, N = 16, V = N + 1, LATO = CELLA * N, AREA = CELLA * CELLA
 export const REGOLE = { alto: 3.6, fondo: -0.55, regge: 0.8, pressata: 1.05, lontano: 110, riposo: 100, svanisce: 0.93 } // metri, metri, pendenza della neve smossa e di quella pressata, metri, secondi, quanto resta a ogni secondo
 const caso = (i, j) => { const n = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return n - Math.floor(n) }
-const ORDINE = -27, NIENTE = 0.004 // dopo il coperchio dei solchi (−28), prima del pendio (0)
+const ORDINE = -27, NIENTE = 0.004, VELO = 0.03 // dopo il coperchio dei solchi (−28), prima del pendio (0)
 const chiave = (a, b) => (a + 4096) * 8192 + b + 4096
 
 /**
@@ -152,9 +152,9 @@ export class NeveMossa {
       for (let j = 0; j < E; j++) for (let i = 0; i < E; i++) { const x = (q.a * N + i - 1) * CELLA, z = (q.b * N + j - 1) * CELLA; const c = this.quanto(x, z), I = q.a * N + i - 1, J = q.b * N + j - 1; H[j * E + i] = this.vista(x, z); Q[j * E + i] = c > 0.05 ? c + (caso(I, J) - 0.45) * Math.min(0.13, c * 0.3) * (1 - this.duro(I, J)) : c } // la neve appena versata è a blocchi, quella pressata è liscia
       for (let j = 0; j < V; j++) for (let i = 0; i < V; i++) {
         const e = (j + 1) * E + i + 1, k = (q.posto * V * V + j * V + i) * 3, d = Q[e]; let min = d, max = d; for (const o of [1, -1, E, -E, E + 1, E - 1, -E + 1, -E - 1]) { min = Math.min(min, Q[e + o]); max = Math.max(max, Q[e + o]) }
-        const buco = d < -NIENTE, accanto = min < -NIENTE, pieno = d > NIENTE
+        const buco = d < -VELO * 0.6, accanto = min < -VELO * 0.6, pieno = d > NIENTE, sotto = accanto ? 0 : VELO * Math.max(0, 1 - d / 0.09) ** 2 // dov'è un velo il mucchio passa sotto il pendio: il bordo segue la sua forma, non i quadretti
         P[k] = K[k] = (q.a * N + i) * CELLA; P[k + 2] = K[k + 2] = (q.b * N + j) * CELLA
-        P[k + 1] = H[e] + (buco || pieno ? d : accanto ? 0.006 : max > NIENTE ? -0.025 : -3) // la neve intatta la disegna il pendio
+        P[k + 1] = H[e] + (buco ? d : accanto ? Math.max(0.006, d) : pieno ? d - sotto : max > NIENTE ? -VELO : -3) // la neve intatta la disegna il pendio
         K[k + 1] = H[e] + (buco ? 0.012 + Math.min(0.05, Math.max(0, -d - 0.1) * 0.25) /* al centro più alto: il pendio, disegnato a triangoli più larghi, non spunta */ : accanto ? 0.002 : -3.5) // il coperchio finisce sempre prima: niente fessure
         const gx = (H[e + 1] + Q[e + 1] - H[e - 1] - Q[e - 1]) / (2 * CELLA), gz = (H[e + E] + Q[e + E] - H[e - E] - Q[e - E]) / (2 * CELLA), l = 1 / Math.hypot(gx, 1, gz); W[k] = -gx * l; W[k + 1] = l; W[k + 2] = -gz * l
         const poca = Math.min(1, Math.max(0, (Math.max(max, -min) - 0.02) / 0.10)), R = this.margine?.(P[k], P[k + 2]), mar = R ? Math.max(-4, Math.min(4, R.margine)) : 6; D[k] = R ? R.lat ?? 0.013 : 0.013; D[k + 1] = mar + (6 - mar) * poca; D[k + 2] = 0 // 6 = neve smossa: qui la roccia non affiora; dove è mossa appena restano le righe del gatto
