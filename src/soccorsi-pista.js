@@ -147,7 +147,7 @@ export class Scena {
   posa_(A, T, f) { const w = A.w, n = A.n, m = n.maglie[0].morphTargetInfluences; for (let i = 0; i < QUANTE_S; i++) { w[i] += (T[i] - w[i]) * f; if (i) m[i - 1] = w[i] } this.G.pesi(n, m) }
   muove(n, dt, d, dist) {
     const A = n.attore, G = this.G; A.t += dt; let x = n.x, z = n.z
-    if (A.fa === 'cammina') { const dx = A.meta[0] - x, dz = A.meta[1] - z, l = Math.hypot(dx, dz), v = Math.min(l, 1.05 * dt * Math.min(1, A.t * 2)); if (l > 0.03) { x += dx / l * v; z += dz / l * v; A.passi += v; A.yaw = Math.atan2(dx, dz) } if (l < 0.06) A.t = 1e9 }
+    if (A.fa === 'cammina') { const dx = A.meta[0] - x, dz = A.meta[1] - z, l = Math.hypot(dx, dz), v = Math.min(l, 1.05 * dt * Math.min(1, A.t * 2)); if (l > 0.03) { x += dx / l * v; z += dz / l * v; A.passi += v; A.yaw = Math.atan2(dx, dz); G.ormeDi?.(n, x, z, 1.05) } if (l < 0.06) A.t = 1e9 }
     if (A.vaA) { const u = Math.min(1, A.t / 1.7), e = u * u * (3 - 2 * u); x = A.vaA.da[0] + (A.vaA.a()[0] - A.vaA.da[0]) * e; z = A.vaA.da[1] + (A.vaA.a()[1] - A.vaA.da[1]) * e; A.sopra = 0.24 * Math.min(1, e * 2); A.yaw = A.vaA.yaw() }
     if (A.fa === 'aspetta' || A.fa === 'steso') { if (!A.vaA) A.yaw += 0.05 * dt * vaga(G.t * 0.3, n.i) }
     const g = giro(n.yaw, A.yaw), k = A.vaA && A.t > 1.7 ? g : limita(g, -3.2 * dt, 3.2 * dt); G.posa(n, x, z, n.yaw + k, 0.015 + A.sopra)
