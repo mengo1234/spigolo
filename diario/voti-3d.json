@@ -283,5 +283,7 @@
   "fianchi": {"prima": 5, "dopo": 7, "foglio": "prove/fogli/persone-vestiti-fianchi.jpg", "nota": "Linea unica dalla vita alla coscia"},
   "impianti/stazioni dall'alto": {"prima": 5, "dopo": 8, "foglio": "impianti-satellite.jpg", "nota": "Gusci, depositi e garitte con forma e posto veri. Il deposito del Calice sta 5 metri più a nord per non chiudere una pista."},
   "natura/arbusti fuoripista": {"prima": 2, "dopo": 9, "foglio": "fuoripista-inverno.jpg", "nota": "Punte disegnate ago per ago, piede che sfuma nella neve, da lontano chiome piene anche viste dall'alto. A 10-14 metri i mughi più bassi mostrano ancora le punte un po' staccate."},
+  "impianti/stazioni dall'alto": {"prima": 5, "dopo": 8, "foglio": "impianti-satellite.jpg", "nota": "Gusci, depositi e garitte con forma e posto veri. Il deposito del Calice sta 5 metri più a nord per non chiudere una pista."},
+  "natura/arbusti fuoripista": {"prima": 2, "dopo": 8, "foglio": "fuoripista-inverno.jpg", "nota": "Mughi, ontani e paglia d'inverno, si piegano al passaggio. Da vicinissimo gli aghi sono petali larghi."},
   "natura/torre di legno": {"prima": 1, "dopo": 8, "foglio": "fuoripista-inverno.jpg", "nota": "C'era una casa. Altezza stimata; non ci si sale."}
 }
