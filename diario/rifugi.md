@@ -58,3 +58,4 @@
   - A home: in `aperto.js` una riga, `altezza` guarda `this.varco` (la rampa); in `qualita.js` la voce `paese`.
   - A persone: in `persone.js` una riga in `torna()`, `p.d.assente?.(p, dt)`: chi è salito all'impianto o in macchina non si disegna finché non torna. Il primo caricamento della folla fa ancora uno scatto (c'era già prima di questo giro).
   - Restano deboli: case lontane da ogni strada (vialetto di pochi metri), garage alti della casa sotto il Sonklar senza rampa, interni delle macchine semplici.
+- 27/12, **prove del paese**: `guida`, `feste`, `salite` e la build passano. Trovati e corretti due errori miei: la rampa si rompeva con chi arriva senza numeri, e nessuna macchina parcheggiava perché cercava posto sempre la prima della lista. Montaggio: Stub'n 12 ms (era 20), Sepp 8,4 (era 7,3), Tenne 5,1 (era 3,9). Quattro viste del paese: dall'1 al 3% di triangoli in più.
