@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 export async function vista(s, scena) {
   const R = s.r, gl = R.getContext(), vero = R.renderBufferDirect, L = [], F = new THREE.Frustum(), PV = new THREE.Matrix4(), M = new THREE.Matrix4(), S = new THREE.Sphere()
-  const nome = (o, m) => { const via = []; for (let a = o; a && a !== scena; a = a.parent) if (a.name || a.userData.famiglia) via.unshift(a.name || a.userData.famiglia); return `${via.slice(0, 2).join('/') || '—'} · ${m.name || m.type.replace('Mesh', '').replace('Material', '')}${m.transparent ? ' trasp' : ''} · ${o.isInstancedMesh ? 'serie' : o.isSkinnedMesh ? 'ossa' : o.type}` }
+  const nome = (o, m) => { const via = []; for (let a = o; a && a !== scena; a = a.parent) if (a.name || a.userData.famiglia) via.unshift(a.name || a.userData.famiglia); return `${window.__nascite?.get(o) || via.slice(0, 2).join('/') || '—'} · ${m.name || m.type.replace('Mesh', '').replace('Material', '')}${m.transparent ? ' trasp' : ''} · ${o.isInstancedMesh ? 'serie' : o.isSkinnedMesh ? 'ossa' : o.type}` }
   R.renderBufferDirect = function (cam, sc, g, m, o, gr) {
     const t0 = R.info.render.triangles, c0 = R.info.render.calls, ombra = !!cam.isOrthographicCamera, q = !ombra && sc === scena ? gl.createQuery() : null
     if (q) gl.beginQuery(gl.ANY_SAMPLES_PASSED, q); vero.call(this, cam, sc, g, m, o, gr); if (q) gl.endQuery(gl.ANY_SAMPLES_PASSED)
@@ -12,7 +12,7 @@ export async function vista(s, scena) {
     if (!ombra && !cam.isOrthographicCamera) {
       F.setFromProjectionMatrix(PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); if (!g.boundingSphere) g.computeBoundingSphere()
       if (o.isInstancedMesh) { for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); S.copy(g.boundingSphere).applyMatrix4(M).applyMatrix4(o.matrixWorld); if (F.intersectsSphere(S)) v.dentro++ } }
-      S.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); v.vicino = S.center.distanceTo(cam.position); v.r = S.radius
+      S.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); v.vicino = S.center.distanceTo(cam.position); v.r = S.radius; v.p = [S.center.x | 0, S.center.z | 0].join(',')
     }
   }
   R.info.autoReset = false; R.info.reset(); s.ritrae(); R.renderBufferDirect = vero; gl.flush()
@@ -24,6 +24,7 @@ export async function vista(s, scena) {
     const fuori = v.n ? v.t * (1 - v.dentro / v.n) : 0; w.c += v.c; w.t += v.t; w.geo.add(v.g); w.mat.add(v.m); if (!v.taglia) w.libere += v.c; w.vic = Math.min(w.vic, v.vicino); if (!v.visto) { w.cn += v.c; w.tn += v.t } else w.tf += fuori
     T.scena[0] += v.c; T.scena[1] += v.t; if (!v.visto) { T.scena[2] += v.c; T.scena[3] += v.t } else T.scena[4] += fuori
   }
-  const grandi = L.filter((v) => !v.ombra).sort((a, b) => b.t - a.t).slice(0, 26).map((v) => [v.k, v.t, v.c, v.visto, v.n, v.dentro, +v.vicino.toFixed(0), +v.r?.toFixed(0), v.taglia])
-  return { T, righe: [...G].map(([k, w]) => ({ k, ...w, geo: w.geo.size, mat: w.mat.size })), grandi }
+  const grandi = L.filter((v) => !v.ombra).sort((a, b) => b.t - a.t).slice(0, 40).map((v) => [v.k, v.t, v.c, v.visto, v.n, v.dentro, +v.vicino.toFixed(0), +v.r?.toFixed(0), v.taglia, v.p])
+  const visti = new Set(L.filter((v) => v.visto).map((v) => v.id + v.g))
+  return { T, nascosti: new Set(L.filter((v) => v.q && !visti.has(v.id + v.g)).map((v) => v.id + v.g)), righe: [...G].map(([k, w]) => ({ k, ...w, geo: w.geo.size, mat: w.mat.size })), grandi }
 }

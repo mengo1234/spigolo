@@ -1,5 +1,6 @@
-# oggetti, prima prova: che cosa si disegna senza che si veda
+# oggetti, seconda prova: chi crea quello che non si vede, e quanto si guadagna al massimo a non disegnarlo
+# nascite
 G="node prove/giro-fluido.mjs"
 case $GRUPPO in
-1) POSTI=seggiovia,festa,paese $G vista x; POSTI=seggiovia,festa SOLO=gente,"chi scia","alberi vicini","alberi medi","alberi lontani",cielo,"neve per terra","ombre vicine" $G pesi parti ;;
+1) for n in seggiovia festa; do POSTI=$n $G vista x; for i in 1 2; do POSTI=$n SOLO="non visti","tutte le","tutto senza","un quarto" $G pesi parti$i; done; done ;;
 esac
