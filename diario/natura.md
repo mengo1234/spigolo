@@ -76,3 +76,24 @@ A persone: le giacche si imbiancano da sole (`MOSSO` in `src/luce.js`); i volti 
 A casa: un numero nuovo nei livelli, `nevicata` (quanti fiocchi), in `src/qualita.js`; un tasto nuovo nella cartina, `opzTempo`.
 
 A rifugi e mobili: `aggiungi` in `src/mobili.js` cerca le maglie nel modello vero, un gruppo sotto quello del rifugio; prima i mobili non si staccavano più. In `src/suolo.js` la carta di chi è al coperto si rifà anche quando un rifugio finisce di montarsi: prima la neve restava sotto le tettoie finché non ci si spostava. Foglio `prove/fogli/natura-bufera.jpg`.
+
+
+## Riflessi, luce nell'ombra, bosco più pulito
+
+**Riflessi veri** (`mSpecchi` in `src/finitura.js`). Dove una cosa è lucida parte un raggio che cammina sullo schermo e riporta quello che incontra: gli abeti e la riva nel lago, lo sciatore sul ghiaccio, la neve sulle carrozzerie. Si lavora a mezza misura e solo sui punti lucidi: dove non c'è niente che specchia la passata si ferma alla prima lettura. Quanti passi fa sta in `specchi`: 28 sul PC, 10 sul Pixel 10 Pro XL, spenti sui telefoni deboli. Limite: si specchia solo quello che è già sullo schermo; il resto lo fa come prima il riflesso calcolato del cielo e dei monti.
+
+**L'occhio si abitua.** Sotto una nuvola, all'ombra di un versante o nel bosco fitto l'immagine si apre piano, al sole si richiude: la neve in ombra non è più grigia e piatta.
+
+**Bosco.** Via la retinatura: rami davanti allo sciatore, cambi di dettaglio e rami vicini ora sfumano con i quattro campioni di ogni punto, senza puntini. L'orlo dei cuscini di neve è morbido. Il tronco in mezzo alla chioma è in ombra. I larici sono meno fitti e meno gialli. In controsole i versanti non diventano verde oliva.
+
+**Sottobosco.** Prima la neve sotto gli alberi era una macchia marrone, come fango. Ora è neve, con aghi caduti uno per uno a chiazze e le buche della neve scesa dai rami.
+
+**Raggi di sole** fra gli alberi anche sul Pixel 10 Pro XL, con metà dei passi.
+
+**Nuvole rifatte.** Prima erano otto, piccole e tutte con la stessa base piatta. Ora sono ventiquattro forme, cresciute bolla su bolla come un cavolfiore e illuminate da sei lati (`strumenti/nuvole.py`): cumuli grandi e piccoli, torri dritte e inclinate, banchi, strati a rotoli, un cumulonembo con l'incudine, strade di nuvole, nubi con la neve che cade e non arriva, banchi bassi sulle valli, cappucci e lenticolari sulle cime, pecorelle, onde, cirri, brandelli. Stanno a famiglie (`FAMIGLIE` in `src/nuvole.js`): una madre e attorno le figlie. Sono bianche solo dove il sole batte in pieno; conche, fianchi e base restano grigi, e da lontano l'aria le vela. Anche i cirri sono un po' di più. Quelle alte, di ghiaccio, sono più basse, velate e senza orlo netto. La carta è di tre misure: intera sul PC, `-medie` sui telefoni forti, `-piccole` su quelli deboli. Restano un disegno solo.
+
+A ghiaccio: in `src/aperto.js` la lastra nuda è più liscia (`roughness`) e scrive quanto specchia; `lastra.js` e `lastra-disegno.js` non sono cambiati.
+
+A mughi: in `src/mughi.js` il cespuglio vicino sparisce solo quando quello di mezzo è già comparso.
+
+A casa: due numeri nei livelli, `specchi` (nuovo) e `raggi` acceso anche ad «alta», in `src/qualita.js`. Prova: `node prove/riflessi.mjs`.

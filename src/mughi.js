@@ -117,7 +117,7 @@ export class Mughi {
       }
     }
     this.blocchi = [...blocchi.values()]
-    const vicino = materialeBosco([-2, -1], VICINI), medio = materialeBosco([VICINI[0], (VICINI[0] + VICINI[1]) / 2], MEDI); this.matLontano = materialeBosco(MEDI.map((d) => d - 5), [NATURA.alberiLontani * LONTANO[0], NATURA.alberiLontani * LONTANO[1]]); this.materiali = [vicino, medio, this.matLontano]; for (const m of this.materiali) m.userData.u.uArbusto.value = 1 // si piegano quando ci passi
+    const vicino = materialeBosco([-2, -1], [(VICINI[0] + VICINI[1]) / 2, VICINI[1]]), medio = materialeBosco([VICINI[0], (VICINI[0] + VICINI[1]) / 2], MEDI); this.matLontano = materialeBosco(MEDI.map((d) => d - 5), [NATURA.alberiLontani * LONTANO[0], NATURA.alberiLontani * LONTANO[1]]); this.materiali = [vicino, medio, this.matLontano]; for (const m of this.materiali) m.userData.u.uArbusto.value = 1 // si piegano quando ci passi
     const ist = (g, m, n, ombra) => {
       const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.receiveShadow = true; o.castShadow = ombra; o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); g.setAttribute('pendio', new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2)); g.setAttribute('spoglio', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3)); o.di = []
       const da = g.userData.ombra; if (da) { o.onBeforeShadow = () => g.setDrawRange(da, Infinity); o.onAfterShadow = () => g.setDrawRange(0, Infinity) }

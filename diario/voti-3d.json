@@ -217,7 +217,6 @@
   "scarponi/lacci": {"prima":5,"dopo":8,"foglio":"codex-scarponi-tavola-webgl.jpg","nota":"Gli incroci passano a quote diverse. Da ricontrollare sui modelli più scuri."},
   "attrezzi-gente/attacco": {"prima":4,"dopo":7,"foglio":"codex-gusci-pista.jpg","nota":"Le ganasce ora hanno spalle sfaccettate e ali laterali. Il perno della talloniera si perde a distanza."},
   "attrezzi-gente/attaccoMorbido": {"prima":4,"dopo":7,"foglio":"codex-gusci-pista.jpg","nota":"Fasce curve, sponda raccordata sul perno e schienale concavo. Controllare ancora la fibbia inclinata."},
-  "cielo/nuvole": {"prima":5,"dopo":8,"foglio":"natura-cielo.jpg","nota":"Rilievo, base in ombra e orli sfilacciati a ogni ora. Sono quadri rivolti a chi guarda: volandoci accanto si capirebbe."},
   "cielo/nuvole-alte": {"prima":4,"dopo":7,"foglio":"natura-cielo.jpg","nota":"Non sono più strisciate; sopra la testa restano su un piano, senza spessore."},
   "acqua/lago": {"prima":5,"dopo":8,"foglio":"natura-lago.jpg","nota":"Acqua scura con il riflesso dei monti veri. Il ghiaccio di riva è ancora piatto."},
   "montagne/versanti": {"prima":6,"dopo":8,"foglio":"natura-cielo.jpg","nota":"Neve nei canalini, erba e sasso sui fili. Il bordo fra neve e bosco è netto da vicino."},
@@ -285,5 +284,9 @@
   "natura/arbusti fuoripista": {"prima": 2, "dopo": 9, "foglio": "fuoripista-inverno.jpg", "nota": "Punte disegnate ago per ago, piede che sfuma nella neve, da lontano chiome piene anche viste dall'alto. A 10-14 metri i mughi più bassi mostrano ancora le punte un po' staccate."},
   "impianti/stazioni dall'alto": {"prima": 5, "dopo": 8, "foglio": "impianti-satellite.jpg", "nota": "Gusci, depositi e garitte con forma e posto veri. Il deposito del Calice sta 5 metri più a nord per non chiudere una pista."},
   "natura/arbusti fuoripista": {"prima": 2, "dopo": 8, "foglio": "fuoripista-inverno.jpg", "nota": "Mughi, ontani e paglia d'inverno, si piegano al passaggio. Da vicinissimo gli aghi sono petali larghi."},
-  "natura/torre di legno": {"prima": 1, "dopo": 8, "foglio": "fuoripista-inverno.jpg", "nota": "C'era una casa. Altezza stimata; non ci si sale."}
+  "natura/torre di legno": {"prima": 1, "dopo": 8, "foglio": "fuoripista-inverno.jpg", "nota": "C'era una casa. Altezza stimata; non ci si sale."},
+  "cielo/nuvole": {"prima": 5, "dopo": 8, "foglio": "natura-nuvole-2.jpg", "nota": "Ventiquattro forme a famiglie, ombre grigie, base piatta, incudine all'orizzonte. Restano quadri rivolti a chi guarda: volandoci accanto si capirebbe."},
+  "luce/riflessi": {"prima": 3, "dopo": 8, "foglio": "natura-riflessi.jpg", "nota": "Ghiaccio, lago e vernici specchiano quello che è sullo schermo; il resto viene dal cielo calcolato. Da provare su AMD e telefono veri."},
+  "bosco/sottobosco": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Neve con aghi uno per uno e buche della neve scesa dai rami, al posto della macchia marrone. Mancano pigne e rametti in rilievo."},
+  "bosco/sfumature": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Niente puntini fra un dettaglio e l'altro. Dove l'antialiasing manca del tutto il cambio è a scatti di un quarto."}
 }

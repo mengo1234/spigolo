@@ -1,85 +1,204 @@
-# I cumuli di Racines: volumi di vapore veri (bolle su bolle, base piatta, bordi rosi), attraversati dalla luce da sei lati.
+# I cumuli di Racines: volumi di vapore veri, attraversati dalla luce da sei lati.
+# Una nuvola cresce come un cavolfiore: bolle grandi, su ognuna bolle più piccole, su quelle altre ancora; poi il vento rode i fianchi e sfilaccia la base.
 # Ogni nuvola diventa due riquadri: quanta luce manda verso chi guarda se il sole sta a destra, a sinistra, sopra (primo) o sotto, dietro, davanti (secondo).
 # Il gioco li mescola secondo dove sta il sole (src/nuvole.js), così le stesse nuvole valgono dall'alba alla luna.
-# Uso: python3 strumenti/nuvole.py public/cielo/nuvole.webp [quante=8] [passo=1: 2 = prova veloce]
+# Uso: python3 strumenti/nuvole.py public/cielo/nuvole.webp [quali=0,1,…] [passo=1: 2 = prova veloce]     (serve numba: pip install numba)
 import sys
 import numpy as np
+from numba import njit, prange
 from PIL import Image
 
-OUT = sys.argv[1]; QUANTE = int(sys.argv[2]) if len(sys.argv) > 2 else 8; Q = int(sys.argv[3]) if len(sys.argv) > 3 else 1
-W, H, D = 512 // Q, 256 // Q, 192 // Q   # larga, alta, profonda: il lato lungo vale 2 unità
+OUT = sys.argv[1]; Q = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+W, H, D = 640 // Q, 320 // Q, 240 // Q   # larga, alta, profonda: il lato lungo vale 2 unità
 F = np.float32
+# torri: quante bolle madri · largo, alto, fondo: quanto si allargano · r: la bolla madre · figli: quante bolle nascono da ognuna · base: 1 piatta, 0 sfilacciata · rode: quanto la mangia il vento
+STAMPI = [
+    dict(torri=13, largo=0.86, alto=.50, r=.17, figli=15, base=1, rode=.55, seme=3),     # cumulo pieno
+    dict(torri=17, largo=0.97, alto=.28, r=.13, figli=14, base=1, rode=.65, seme=11),    # banco largo e basso
+    dict(torri=15, largo=0.60, alto=.74, r=.19, figli=17, base=1, rode=.45, seme=23),    # torre che cresce
+    dict(torri=11, largo=0.95, alto=.22, r=.10, figli=12, base=.7, rode=1.0, seme=31),   # fila di batuffoli
+    dict(torri=16, largo=0.88, alto=.40, r=.15, figli=16, base=1, rode=.60, seme=47),    # due teste
+    dict(torri=9, largo=0.77, alto=.20, r=.10, figli=9, base=.15, rode=1.7, seme=59),    # brandello
+    dict(torri=20, largo=1.00, alto=.44, r=.15, figli=15, base=1, rode=.55, seme=61),    # nuvolone
+    dict(torri=8, largo=0.90, alto=.16, r=.085, figli=8, base=.05, rode=2.1, seme=79),   # sfilaccio
+    dict(torri=24, largo=1.00, alto=.46, r=.085, figli=14, base=1, rode=.70, seme=83, guglie=1),    # un banco da cui salgono le guglie
+    dict(torri=6, largo=.60, alto=.24, r=.15, figli=15, base=1, rode=.75, seme=97),      # cumulo piccolo di bel tempo
+    dict(torri=14, largo=.52, alto=.78, r=.16, figli=16, base=1, rode=.55, seme=101, piega=.42),    # torre che il vento inclina
+    dict(torri=30, largo=1.08, alto=.14, r=.105, figli=10, base=.75, rode=.95, seme=113), # strato a rotoli
+    dict(torri=46, largo=1.06, alto=.30, r=.045, figli=8, base=.0, rode=1.1, seme=127, sparse=1, denso=.6),   # pecorelle, alte
+    dict(lente=[(0, .36, .84, .090), (.07, .425, .60, .070), (-.12, .315, .64, .050), (.16, .49, .30, .036)], base=0, rode=.20, seme=131, grana=.34, denso=.32),   # lenticolare: l'onda del vento dietro le creste
+    dict(lente=[(-.08, .36, .86, .050), (.22, .42, .52, .034)], base=0, rode=.25, seme=137, grana=.40, denso=.32),       # lenticolare sottile
+    dict(torri=12, largo=.88, alto=.36, r=.13, figli=14, base=.85, rode=1.0, seme=149),   # cumulo che si disfa
+    dict(torri=17, largo=.50, alto=.72, r=.17, figli=16, base=1, rode=.50, seme=151, lente=[(.10, .78, .70, .085), (.03, .70, .50, .110), (.26, .83, .50, .045)], piega=.12),   # cumulonembo: in cima l'incudine
+    dict(fili=(26, .62, -.34, .0), base=0, rode=.5, seme=163, grana=.55, denso=.10),      # cirri a uncino
+    dict(fili=(44, 1.15, .05, .0), base=0, rode=.6, seme=167, grana=.7, denso=.07),       # cirri a fibre
+    dict(lente=[(0, .17, .93, .070), (-.30, .21, .52, .060), (.36, .19, .50, .055)], base=.6, rode=.9, seme=173, grana=.9, denso=.5),   # banco basso, di valle
+    dict(lente=[(0, .20, .60, .150), (.05, .33, .34, .070)], base=.3, rode=.45, seme=179, grana=.6, denso=.6),   # cappuccio posato su una cima
+    dict(torri=15, largo=1.0, alto=.2, r=.15, figli=14, base=1, rode=.75, seme=181, strada=1),     # strada di nuvole che si allontana
+    dict(torri=10, largo=.72, alto=.26, r=.13, figli=14, base=0, rode=.9, seme=191, alza=.40, fili=(60, .10, -.25, .42)),   # cumulo con la neve che cade e non arriva a terra
+    dict(lente=[(-.80 + .2 * i, .34 + .035 * np.sin(i * 1.9), .125 + .02 * np.cos(i * 2.7), .030 + .008 * np.sin(i * 1.3)) for i in range(9)] + [(-.62 + .21 * i, .47, .10, .022) for i in range(6)], base=0, rode=.7, seme=193, grana=.6, denso=.5),   # onde: rotoli in fila
+]
 
-def passa(n, s, caso):
-    """Rumore morbido 3D a passo s (in celle), ottenuto allargando un reticolo a caso con una curva liscia lungo i tre assi."""
-    a = caso.random([max(2, int(np.ceil(m / s)) + 3) for m in n]).astype(F)
-    for k, m in enumerate(n):
-        x = np.arange(m) / s; i = x.astype(int); t = (x - i).astype(F); t = t * t * t * (t * (t * 6 - 15) + 10)
-        f = [1, 1, 1]; f[k] = m; t = t.reshape(f); a = np.take(a, i, k) * (1 - t) + np.take(a, i + 1, k) * t
-    return a
+@njit(cache=True, fastmath=True)
+def h3(i, j, k, s):
+    n = (i * 374761393 + j * 668265263 + k * 1440662683 + s * 1274126177) & 0xffffffff
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xffffffff
+    return n ^ (n >> 16)
 
-def bolle(n, s, caso):
-    """1 al centro di ogni bolla, 0 fra una e l'altra: celle di Worley."""
-    g = [int(np.ceil(m / s)) + 2 for m in n]; c = caso.random(g + [3]).astype(F); d = np.full(n, 9, F)
-    ass = [np.arange(m) / s + 1 for m in n]; I = [a.astype(int) for a in ass]; R = [(a - i).astype(F) for a, i in zip(ass, I)]
-    for a in (-1, 0, 1):
-        for b in (-1, 0, 1):
-            for e in (-1, 0, 1):
-                J = [np.clip(i + o, 0, m - 1) for i, o, m in zip(I, (a, b, e), g)]; p = c[np.ix_(*J)]
-                d = np.minimum(d, (a + p[..., 0] - R[0][:, None, None]) ** 2 + (b + p[..., 1] - R[1][None, :, None]) ** 2 + (e + p[..., 2] - R[2][None, None, :]) ** 2)
-    return 1 - np.minimum(1, np.sqrt(d))
+@njit(cache=True, fastmath=True)
+def grad(h, x, y, z):
+    h &= 15; u = x if h < 8 else y; v = y if h < 4 else (x if h == 12 or h == 14 else z)
+    return (u if h & 1 == 0 else -u) + (v if h & 2 == 0 else -v)
 
-def nuvola(k):
-    caso = np.random.default_rng(100 + k * 7); n = (H, W, D)
-    y = np.linspace(0, 1, H, dtype=F)[:, None, None]; x = np.linspace(-1, 1, W, dtype=F)[None, :, None]; z = np.linspace(-.75, .75, D, dtype=F)[None, None, :]
-    # le torri: poche grandi al centro, tante piccole attorno; ognuna sale dalla stessa base
-    larga, alta = [(.60, .58), (.72, .40), (.50, .74), (.76, .30), (.66, .47), (.40, .40), (.78, .46), (.62, .26)][k % 8]
-    campo = np.full(n, -9, F)
-    quante = [34, 30, 34, 26, 32, 14, 40, 20][k % 8]; posti = caso.normal(0, 1, (quante, 2)); posti -= posti.mean(0)
-    for j in range(quante):
-        g = caso.random() ** 1.6; cx = np.clip(posti[j, 0] * .42, -.95, .95) * larga; cz = np.clip(posti[j, 1] * .24, -.6, .6) * larga; lontano = min(1, abs(cx) / larga)
-        r = (.10 + .20 * (1 - g)) * (1 - .45 * lontano) * (.7 + .5 * larga); su = .12 + (alta - r - .12) * caso.random() ** .8 * (1 - lontano ** 1.5) * (1 if j > 8 else .9)
-        d = np.sqrt((x - cx) ** 2 + ((y * 1.0 - su) * 1.05) ** 2 + (z - cz) ** 2); campo = np.maximum(campo, 1 - d / r) if j % 3 else np.logaddexp(campo * 5, (1 - d / r) * 5) / 5
-        # sotto ogni torre c'è il suo piede, più largo: fa la base unita
-        d = np.sqrt(((x - cx) / 1.5) ** 2 + ((y - .13) * 1.9) ** 2 + ((z - cz) / 1.35) ** 2); campo = np.maximum(campo, 1 - d / (r * .82))
-    s = H / 256
-    storto = (passa(n, 46 * s, caso) - .5) * .7 + (passa(n, 22 * s, caso) - .5) * .4
-    cavolo = bolle(n, 40 * s, caso) * .50 + bolle(n, 19 * s, caso) * .30 + bolle(n, 9 * s, caso) * .20
-    sfila = passa(n, 11 * s, caso) * .5 + passa(n, 5.5 * s, caso) * .32 + passa(n, 2.8 * s, caso) * .18
-    alto = np.clip((y - .10) / .28, 0, 1); rode = (k % 8 in (5, 7)) * .10 + (cavolo * alto + (1 - sfila) * (1 - alto) * .8 + sfila * .16 - .30)
-    f = campo + storto * .42 - (.62 - rode * 1.35) * .62
-    piatta = np.clip((y - .07 - (passa(n, 60 * s, caso) - .5) * .05 - (1 - sfila) * .09) / .10, 0, 1) # la base è piana ma sfrangiata
-    dens = np.clip(f * 3.4, 0, 1) * piatta * (.55 + .45 * np.clip(f * 1.4, 0, 1))
-    # niente tagli ai lati del riquadro
-    orlo = np.minimum(1, (1 - np.abs(x)) / .10) * np.minimum(1, (.75 - np.abs(z)) / .08) * np.minimum(1, (1 - y) / .06); dens *= np.clip(orlo, 0, 1)
-    return dens.astype(F)
+@njit(cache=True, fastmath=True)
+def rumore(x, y, z, s):
+    i, j, k = int(np.floor(x)), int(np.floor(y)), int(np.floor(z)); x -= i; y -= j; z -= k
+    u = x * x * x * (x * (x * 6 - 15) + 10); v = y * y * y * (y * (y * 6 - 15) + 10); w = z * z * z * (z * (z * 6 - 15) + 10); t = 0.0
+    for a in range(2):
+        for b in range(2):
+            for c in range(2): t += grad(h3(i + a, j + b, k + c, s), x - a, y - b, z - c) * (u if a else 1 - u) * (v if b else 1 - v) * (w if c else 1 - w)
+    return t
 
-def luci(dens):
-    """Per ognuno dei sei versi: quanta luce arriva in ogni punto (con i rimbalzi dentro il vapore) e quanta ne esce verso chi guarda, che sta davanti (z = -)."""
-    passo = 2.0 / W; sig = 62 * passo; tau = dens * sig
-    vista = np.cumsum(tau, 2) - tau * .5; T = np.exp(-vista); peso = T * (1 - np.exp(-tau)); alfa = 1 - np.exp(-tau.sum(2))
-    esce = []
-    for asse, verso in ((1, -1), (1, 1), (0, -1), (0, 1), (2, -1), (2, 1)): # il sole a destra, a sinistra, sopra, sotto, dietro, davanti
-        t = np.flip(np.cumsum(np.flip(tau, asse), asse), asse) if verso < 0 else np.cumsum(tau, asse)
-        # la luce che ha già rimbalzato penetra di più e non sa più da dove veniva
-        L = sum(a * np.exp(-t * b) for a, b in ((.50, 1.0), (.28, .32), (.16, .10), (.06, .025)))
-        # sul bordo sottile manca il primo rimbalzo: è quello che disegna i cavolfiori scuri negli incavi e chiari sulle teste
-        polvere = 1 - np.exp(-(vista * 1.6 + t * .8 + .22)); L = L * (.42 + .58 * polvere)
-        esce.append((L * peso).sum(2) / np.maximum(peso.sum(2), 1e-4))
+@njit(cache=True, fastmath=True)
+def onde(x, y, z, f, giri, s):
+    t = 0.0; a = 1.0; n = 0.0
+    for g in range(giri): t += a * rumore(x * f, y * f, z * f, s + g); n += a; a *= .55; f *= 2.07
+    return t / n * 1.5
+
+@njit(parallel=True, cache=True, fastmath=True)
+def bolle(P, H, W, D, passo, y0, z0):
+    """Quanto si è dentro alla bolla più vicina (metri della scatola, negativo fuori)."""
+    f = np.full((H, W, D), -.12, np.float32)
+    for j in prange(H):
+        y = y0 + j * passo
+        for q in range(P.shape[0]):
+            cx, cy, cz, r = P[q]; m = r + .12; dy = y - cy
+            if abs(dy) >= m: continue
+            i0 = max(0, int((cx - m + 1) / passo)); i1 = min(W, int((cx + m + 1) / passo) + 2); k0 = max(0, int((cz - m - z0) / passo)); k1 = min(D, int((cz + m - z0) / passo) + 2)
+            for i in range(i0, i1):
+                dx = -1 + i * passo - cx; e = dx * dx + dy * dy
+                if e >= m * m: continue
+                for k in range(k0, k1):
+                    dz = z0 + k * passo - cz; v = r - np.sqrt(e + dz * dz)
+                    if v > f[j, i, k]: f[j, i, k] = v
+    return f
+
+@njit(parallel=True, cache=True, fastmath=True)
+def vapore(f, passo, z0, base, rode, grana, s):
+    H, W, D = f.shape
+    for j in prange(H):
+        y = j * passo
+        for i in range(W):
+            x = -1 + i * passo
+            for k in range(D):
+                v = f[j, i, k]
+                if v <= -.119: f[j, i, k] = 0.; continue
+                z = z0 + k * passo; su = min(1., max(0., (y - .10) / .30))
+                piano = (y - .075 - .035 * onde(x, 0., z, 3.1, 3, s + 40) - .030 * onde(x, y, z, 13., 3, s + 50)) * base + (1 - base) * 9.
+                if min(v, piano) < -.085: f[j, i, k] = 0.; continue
+                g = onde(x, y, z, 5.5, 2, s); c = onde(x + g * .05, y + g * .04, z, 15., 5, s + 9); cre = (1 - 2 * abs(onde(x, y, z, 24., 3, s + 20))) * grana; g *= grana; c *= grana
+                fianco = 1 - su * .75
+                v += .034 * g + c * (.032 + .026 * rode * fianco) + .024 * grana * onde(x, y, z, 9.3, 2, s + 30) + cre * .012 * su - .030 * rode * fianco * (.5 + abs(g))
+                morbido = .016 + .045 * (1 - grana) + .050 * fianco * (.35 + .65 * min(1.6, rode)); d = min(1., max(0., v / morbido)); d = d * d * (3 - 2 * d)
+                velo = max(0., min(1., (v + .055) / .06)) * max(0., c + .12 * g - .02) * (.10 + .30 * rode) * fianco     # il vapore che si stacca dai fianchi
+                d = max(d, min(.35, velo)); b = min(1., max(0., piano / (.035 + .045 * (1 - base)))); d *= b * b * (3 - 2 * b)
+                orlo = min(1., (1 - abs(x)) / .06) * min(1., (z - z0) / .05) * min(1., (-z0 - z) / .05) * min(1., (H * passo - y) / .05)
+                f[j, i, k] = d * max(0., orlo) * (.30 + .70 * min(1., max(0., v) / .05))
+    return f
+
+@njit(parallel=True, cache=True, fastmath=True)
+def luci(t, W):
+    """Per ognuno dei sei versi: quanta luce arriva in ogni punto (coi rimbalzi dentro il vapore) e quanta ne esce verso chi guarda, che sta davanti (z = -)."""
+    H, W, D = t.shape; esce = np.zeros((6, H, W), np.float32); alfa = np.zeros((H, W), np.float32)
+    lati = np.zeros((6, H, W, D), np.float32)
+    for j in prange(H):
+        for k in range(D):
+            a = 0.
+            for i in range(W): a += t[j, i, k]; lati[1, j, i, k] = a
+            a = 0.
+            for i in range(W - 1, -1, -1): a += t[j, i, k]; lati[0, j, i, k] = a
+        for i in range(W):
+            a = 0.
+            for k in range(D): a += t[j, i, k]; lati[5, j, i, k] = a
+            a = 0.
+            for k in range(D - 1, -1, -1): a += t[j, i, k]; lati[4, j, i, k] = a
+    for i in prange(W):
+        for k in range(D):
+            a = 0.
+            for j in range(H): a += t[j, i, k]; lati[3, j, i, k] = a
+            a = 0.
+            for j in range(H - 1, -1, -1): a += t[j, i, k]; lati[2, j, i, k] = a
+    for j in prange(H):
+        for i in range(W):
+            T = 1.; n = 0.; vista = 0.
+            for k in range(D):
+                q = t[j, i, k]
+                if q < 1e-5: continue
+                p = T * (1 - np.exp(-q)); vista += q; T *= np.exp(-q); n += p
+                for s in range(6):
+                    # la luce viene da un cono, non da una riga: si mescola un po' di quella che arriva da sopra e dai lati
+                    a = lati[s, j, i, k] - q * .5; o = .80 * a + .20 * min(lati[2, j, i, k], min(lati[0, j, i, k], lati[1, j, i, k]))
+                    L = .46 * np.exp(-o) + .27 * np.exp(-o * .30) + .18 * np.exp(-o * .085) + .09 * np.exp(-o * .02)
+                    L *= .46 + .54 * (1 - np.exp(-(vista * 1.3 + a * .7 + .25))); esce[s, j, i] += L * p
+                if T < .003: break
+            alfa[j, i] = 1 - T
+            for s in range(6): esce[s, j, i] /= max(n, 1e-4)
     return esce, alfa
 
-righe = []
-for k in range(QUANTE):
-    d = nuvola(k); L, a = luci(d); L = [np.flipud(q) for q in L]; a = np.flipud(a); print(k, 'pieno %.2f' % a.mean(), 'luci', ['%.2f' % (q[a > .5].mean()) for q in L], flush=True)
-    a = np.clip((a - .015) / .95, 0, 1)
+def cavolfiore(p):
+    c = np.random.default_rng(p['seme']); madri = []; alza = p.get('alza', .20 * (p['base'] < .9)) # i brandelli stanno a mezz'aria, non hanno una base comune
+    for q in range(p.get('torri', 0)): # le torri stanno a gruppi: teste vicine e un vuoto, mai una fila regolare
+        a = np.clip(c.normal(0, .50) + (.24 if q % 3 else -.34) * c.random(), -.84, .84); lontano = abs(a); r = p['r'] * (.62 + .62 * c.random()) * (1 - .45 * lontano ** 1.4)
+        if p.get('sparse'): a = c.uniform(-.86, .86); r = p['r'] * c.uniform(.5, 1.2); madri.append((a * p['largo'], alza + p['alto'] * c.random(), c.uniform(-.5, .5), r)); continue
+        if p.get('strada'): a = -.70 + 1.56 * (q / (p['torri'] - 1)) ** .8; r = p['r'] * (1.05 - .72 * q / p['torri']) * c.uniform(.75, 1.15); madri.append((a, .07 + r * .5 + .10 * q / p['torri'], c.normal(0, .06), r)); continue
+        if p.get('guglie'): r *= .75 + .8 * (q % 4 == 0)
+        su = .06 + alza + r * .55 + max(0, p['alto'] - r * 1.4) * c.random() ** 1.1 * (1 - lontano ** 1.3); madri.append((a * p['largo'], su, np.clip(c.normal(0, .20), -.42, .42) * p['largo'], r))
+        n = int(max(0, su - alza - r * .6) / (r * .75)) # sotto una testa alta c'è il suo gambo, sempre più largo
+        for g in range(n): madri.append((a * p['largo'] + c.normal(0, .25) * r, su - (g + 1) * r * .75, c.normal(0, .3) * r, r * (1.05 + .10 * g)))
+    if p.get('guglie'): madri += [(x, .11, c.normal(0, .12), .10 * c.uniform(.8, 1.2)) for x in np.linspace(-.80, .80, 15)]
+    if p.get('piega'): madri = [(x + p['piega'] * (y - .2), y, z, r) for x, y, z, r in madri]
+    tutte = list(madri); giro = madri
+    for g, (k, quota) in enumerate(((.50, 1.), (.46, .62), (.44, .40))):
+        nuove = []
+        for x, y, z, r in giro:
+            for _ in range(int(p['figli'] * quota)):
+                d = c.normal(0, 1, 3); d /= np.linalg.norm(d); d[1] = abs(d[1]) * .9 if c.random() < .72 else d[1]; d[2] -= .15; d /= np.linalg.norm(d)
+                q = r * k * (.55 + .75 * c.random()); e = r * (.80 + .22 * c.random()); nuove.append((x + d[0] * e, max(.05 + alza, y + d[1] * e), z + d[2] * e, q))
+        giro = nuove; tutte += nuove
+        if len(tutte) > 26000: break
+    if 'fili' in p: # fibre di ghiaccio: ognuna parte da un ciuffo e il vento la tira, sempre più sottile. quante, quanto lunghe, di quanto scendono, da che quota
+        n, lunga, cala, quota = p['fili']
+        for _ in range(n):
+            x, y, z = (c.uniform(-.55, .55) * p['largo'], quota, c.uniform(-.2, .2)) if quota else (c.uniform(-.92, .75), c.uniform(.40, .74) if cala < 0 else c.uniform(.18, .70), c.uniform(-.45, .45))
+            L = lunga * c.uniform(.45, 1.1); g = c.uniform(.6, 1.3); r = c.uniform(.012, .026) * (1.1 if quota else 1.25); m = int(max(24, L / .006)); storto = c.normal(0, .05)
+            for k in np.linspace(0, 1, m if not quota else 70): tutte.append((x + (L * k if not quota else .10 * k * k), y + cala * g * k ** (1.8 if not quota else 1) + storto * np.sin(k * 3) * (not quota), z + .04 * np.sin(k * 5 + g * 9), r * (1.15 - k) * (.7 + .5 * c.random())))
+    return np.array([t for t in tutte if t[3] > .006], np.float32)
+
+quali = [int(q) for q in sys.argv[2].split(',')] if len(sys.argv) > 2 and sys.argv[2] else range(len(STAMPI))
+righe = []; passo = 2.0 / W; z0 = -D * passo / 2
+for k in quali:
+    p = STAMPI[k]
+    P = cavolfiore(p) if 'torri' in p or 'fili' in p else []; f = bolle(P, H, W, D, passo, 0., z0) if len(P) else np.full((H, W, D), -.12, F)
+    if 'lente' in p: # piatti di vapore uno sull'altro, lisci e affilati ai lati, gonfi sopra
+        y, x, z = np.ogrid[0:H, 0:W, 0:D]; y = (y * passo).astype(F); x = (x * passo - 1).astype(F); z = (z * passo + z0).astype(F)
+        for cx, cy, a, b in p['lente']: v = y - cy - .05 * (x - cx) ** 2; f = np.maximum(f, b * (1 - np.sqrt(((x - cx) / a) ** 2 + (v / np.where(v > 0, b * 1.25, b * .7)) ** 2 + (z / (a * .55)) ** 2)))
+        f = np.maximum(f, -.12).astype(F)
+    t = vapore(f, passo, z0, F(p['base']), F(p['rode']), F(p.get('grana', 1)), p['seme']); t *= 105 * passo * p.get('denso', 1) # quelle alte sono di ghiaccio: ci passa la luce
+    L, a = luci(t, W); L = [np.flipud(q) for q in L]; a = np.flipud(a); print(k, len(P), 'bolle, pieno %.2f' % a.mean(), 'luci', ['%.2f' % (q[a > .5].mean()) for q in L], flush=True)
+    a = np.clip((a - .012) / .97, 0, 1)
     # fuori dalla nuvola il colore continua quello del bordo, se no i contorni diventano neri rimpicciolendo
     def allarga(q):
         m = (a > .04).astype(F); v = q * m
-        for g in range(5):
+        for g in range(6):
             r = 2 ** g; S = lambda b: sum(np.roll(np.roll(b, i * r, 0), j * r, 1) for i in (-1, 0, 1) for j in (-1, 0, 1)); mm = S(m); v = np.where(m > 0, v, S(v) / np.maximum(mm, 1e-3)); m = np.maximum(m, (mm > 0).astype(F))
         return v
     R = lambda c: np.stack([np.sqrt(np.clip(allarga(q), 0, 1)) for q in c] + [a], 2); righe.append((R(L[:3]), R(L[3:])))
-# atlante: due colonne di nuvole; a sinistra il primo riquadro di tutte, a destra il secondo
-B = np.concatenate([np.concatenate([p for p, _ in righe], 0), np.concatenate([s for _, s in righe], 0)], 1)
+# atlante: otto nuvole per colonna; di ognuna a sinistra il primo riquadro, a destra il secondo
+B = np.concatenate([np.concatenate([np.concatenate(r, 1) for r in righe[c:c + 8]], 0) for c in range(0, len(righe), 8)], 1)
 im = Image.fromarray((B * 255 + .5).astype(np.uint8), 'RGBA')
-im.save(OUT, quality=86, alpha_quality=92, method=6, exact=True) if OUT.endswith('webp') else im.save(OUT); print(im.size)
+if OUT.endswith('webp'):
+    im.save(OUT, quality=84, alpha_quality=90, method=6, exact=True)
+    for nome, k in (('-medie', .75), ('-piccole', .5)): # telefoni forti e telefoni deboli
+        m = np.stack([np.asarray(Image.fromarray(B[..., c].astype(F)).resize((int(B.shape[1] * k), int(B.shape[0] * k)), Image.BOX)) for c in range(4)], 2); Image.fromarray((np.clip(m, 0, 1) * 255 + .5).astype(np.uint8)).save(OUT.replace('.webp', nome + '.webp'), quality=84, alpha_quality=90, method=6, exact=True)
+else: im.save(OUT)
+print(im.size)

@@ -14,8 +14,8 @@ import { Nevicata } from './nevicata.js'
 // nubi: quanto cielo coprono i cumuli · veli: cirri · grigio: strato uniforme · foschia: metri a cui l'aria si mangia due terzi del colore
 // valle: lo stesso, per il velo in fondovalle · neve: fiocchi che cadono · vento: folate e pennacchi sulle creste
 export const TEMPI = {
-  sereno: { nubi: 0.16, veli: 0.22, grigio: 0, foschia: 260e3, valle: 60e3, neve: 0, vento: 0.8 },
-  variabile: { nubi: 0.42, veli: 0.32, grigio: 0.03, foschia: 170e3, valle: 40e3, neve: 0, vento: 1 },
+  sereno: { nubi: 0.16, veli: 0.40, grigio: 0, foschia: 260e3, valle: 60e3, neve: 0, vento: 0.8 },
+  variabile: { nubi: 0.42, veli: 0.50, grigio: 0.03, foschia: 170e3, valle: 40e3, neve: 0, vento: 1 },
   velato: { nubi: 0.12, veli: 1, grigio: 0.3, foschia: 90e3, valle: 26e3, neve: 0, vento: 0.7 },
   coperto: { nubi: 0.72, veli: 0.5, grigio: 0.85, foschia: 17e3, valle: 9e3, neve: 0.12, vento: 0.9 },
   nevicata: { nubi: 0.8, veli: 0, grigio: 1, foschia: 1500, valle: 2600, neve: 0.7, vento: 0.8 },
@@ -28,6 +28,7 @@ const ESPOSTA = 0.96, NEVE = 0.8, lum = (c) => c[0] * 0.2126 + c[1] * 0.7152 + c
 const mescola = (a, b, t) => a + (b - a) * t
 /** I tempi vanno mescolati per «quanto si vede», non per metri: da 260 m a 110 km si passa per i valori di mezzo. */
 const fra = (n, a, b, t) => (n === 'foschia' || n === 'valle' ? Math.exp(mescola(Math.log(a), Math.log(b), t)) : mescola(a, b, t))
+const GUARDA = [[0, 0.4], [25, 0.35], [70, 0.25]] // dove guarda l'occhio per abituarsi: metri davanti, quanto conta
 
 export class Cielo {
   constructor(ap, sole) {
@@ -79,7 +80,23 @@ export class Cielo {
     const v = LUCE.uNubiDove.value, w = 5 + 4 * this.T.vento; v.x += dt * w * 0.8; v.y -= dt * w * 0.6
     LUCE.uPresa.value.z = Math.max(0, Math.round(ASPETTO.grana * 5)) + (t * 7 % 1) // la grana si muove, come nella pellicola
     this.vm.uniforms.uTempo.value = t; this.ap.volta.position.copy(camera.position); this.nuvole.aggiorna(t, camera, this.T, this.sole, v, LUCE.uNubiDove.value.z)
+    this.abitua(dt, camera, x, y, z)
     if (LUCE.uGiorno.value.w > 0.01 && (this.conta = (this.conta ?? 0) + 1) % 20 === 1) this.lumi(x, z)
+  }
+
+  /** Quanto il punto sta all'ombra di una nuvola, 0-1: gli stessi conti di `ombreGrandi` in luce.js. */
+  ombraNuvola(x, y, z) {
+    const Q = LUCE.uNubiQ.value, D = LUCE.uNubiDove.value, t = LUCE.uNubi.value.image, S = this.sole; if (!(Q.z > 0) || !t?.data || S.y < 0.02) return 0
+    const n = t.width, h = (D.z - y) / Math.max(S.y, 0.12), u = (x + S.x * h + D.x) * D.w, v = (z + S.z * h + D.y) * D.w, leggi = (a, b, c) => t.data[(Math.floor((b - Math.floor(b)) * n) * n + Math.floor((a - Math.floor(a)) * n)) * 4 + c] / 255
+    const a = leggi(u, v, 0), b = LUCE.uFine.value > 1.5 ? leggi((0.37 * u - 0.93 * v) * 0.43 + 0.37, (0.93 * u + 0.37 * v) * 0.43 + 0.37, 1) : a
+    return Q.z * liscio(Q.x, Q.y, a * 0.68 + b * 0.32)
+  }
+  /** L'occhio si abitua: all'ombra di un versante, sotto una nuvola o nel bosco fitto si apre un po', al sole si richiude. Come una macchina fotografica: in un paio di secondi. */
+  abitua(dt, camera, x, y, z) {
+    const e = camera.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, vx = -e[8] / l, vz = -e[10] / l; let o = 0
+    for (const [d, p] of GUARDA) { const a = x + vx * d, b = z + vz * d, q = d ? this.ap.altezza(a, b) : y; o += p * Math.max(this.monti.ombraIn(a, q, b), this.ombraNuvola(a, q, b), 0.42 * Math.max(0, this.ap.coperto(a, b))) }
+    const mira = 1 + 0.42 * o * (1 - this.T.grigio) * (1 - this.notte), lontano = Math.hypot(x - (this.occhioX ?? 1e9), z - (this.occhioZ ?? 0)) > 60; this.occhioX = x; this.occhioZ = z
+    this.occhio = lontano ? mira : this.occhio + (mira - this.occhio) * (1 - Math.exp(-dt * (mira > this.occhio ? 0.9 : 1.8)))
   }
 
   /** Dove stanno sole e luna, e chi dei due fa luce. */
