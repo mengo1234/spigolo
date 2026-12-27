@@ -291,6 +291,7 @@ export class Scena {
   scuoti(d, giu) {
     const q = d.aria || d.caduta ? 0 : liscio(8, 24, d.v) * (0.011 + 0.022 * (d.sbando ?? 0) + 0.02 * Math.abs(d.derapata ?? 0) + 0.012 * (d.fresca ?? 0) + 0.045 * Math.min(1, d.perde ?? 0)) + (this.trema ?? 0), t = this.t, p = this.c.position
     p.y += giu + q * (0.6 * Math.sin(t * 71) + 0.4 * Math.sin(t * 43 + 1.7)); p.x += q * 0.6 * Math.sin(t * 57 + 0.6); p.z += q * 0.6 * Math.sin(t * 49 + 2.2)
+    const w = d.raffica ?? 0; if (w > 0.02) { p.x += w * (0.045 * Math.sin(t * 5.1) + 0.018 * Math.sin(t * 13.7 + 1)); p.y += w * 0.02 * Math.sin(t * 7.3 + 2); p.z += w * (0.045 * Math.sin(t * 4.3 + 1.2) + 0.018 * Math.sin(t * 11.9)) } // la raffica: src/bufera.js
   }
 
   /** Il puntale che entra nella neve ne alza uno sbuffo. */
