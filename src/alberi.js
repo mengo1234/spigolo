@@ -396,7 +396,7 @@ function zolla() {
   ciuffo(0, 0, 0.36, 0.3); ciuffo(0.42, 0.16, 0.25, 1.1); ciuffo(-0.3, 0.34, 0.29, 2); ciuffo(-0.12, -0.44, 0.22, 0.8)
   const giro = (r, y, o) => Array.from({ length: 6 }, (_, i) => { const a = i / 5 * 6.283, q = r * (0.8 + 0.4 * caso(i % 5, o)); return F.v(0.36 + Math.cos(a) * q, y, -0.3 + Math.sin(a) * q * 0.8, SCORZA, 0.1 + i * 0.04, 0.3 + o * 0.05, Math.cos(a), 0.5 + o, Math.sin(a), 1.25, 0.04) }) // un sasso basso e grigio
   const a = giro(0.16, -0.07, 0), b = giro(0.11, 0.12, 1), su = F.v(0.36, 0.17, -0.3, SCORZA, 0.3, 0.36, 0, 1, 0, 1.3, 0.04); for (let i = 0; i < 5; i++) { F.quad(a[i + 1], a[i], b[i + 1], b[i]); F.idx.push(b[i + 1], b[i], su) }
-  return F.chiudi()
+  return (F.tinge(0, 0.93, 0.85, 1), F.chiudi())
 }
 
 // ───────── I materiali: uno solo per tutti, con la sfumatura a puntini fra un livello e l'altro
@@ -602,6 +602,7 @@ export function materiaRamo() {
 }
 
 /** Le forme una per una, per le pagine di prova. */
+export const PEZZI_BOSCO = { Forma, CIUFFO, SCORZA, ramettoLegno, cespuglio: SAGOMA.cespuglio, erba: SAGOMA.erba } // per src/mughi.js
 export const FORME_BOSCO = { abete, larice, cembro, alberello, cespuglio, ceppo, caduto, zolla, moncone }
 
 // ───────── Il bosco del mondo aperto
