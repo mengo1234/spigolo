@@ -1,5 +1,6 @@
-# passate e ombre, seconda prova: l'ultima passata costa 20 ms, di che cosa sono fatti?
+# passate e ombre, terza prova: il controllo dei punti senza valore fatto sui bit invece che con isnan
 G="node prove/giro-fluido.mjs"
-SOLO=fine POSTI=paese,saxner,paese $G pesi fine
-SOLO=fine POSTI=terrazza,saxner $G pesi fine2
-SOLO="mio profondità,mio quadro" POSTI=festa,paese,saxner,terrazza $G pesi mio
+SOLO="mio" POSTI=paese,saxner,festa,paese,saxner $G pesi mio
+SOLO=fine POSTI=paese,saxner $G pesi fine
+SOLO="mio isnan" POSTI=lago,notte,seggiovia $G pesi mio2
+SOLO=doppia POSTI=paese $G pesi doppia

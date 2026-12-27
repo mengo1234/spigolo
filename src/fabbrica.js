@@ -11,7 +11,6 @@ import { DINTORNI, muratura, vetri, stampe, orme, pesta, fumo, insegne, foglioAr
 import { ADESSO, fissa, quandoSiSa } from './edifici-livelli.js'
 import { inverno, compilaPrima } from './ombre.js'
 import { LUCE } from './luce.js'
-import { QUADRO } from './ombre-quadro.js'
 import { folla, genteViva } from './folla.js'
 import { geometriaGente, portata, posati } from './attrezzi-gente.js'
 
@@ -98,9 +97,9 @@ function fotografa(r, scena, p) {
     scena.traverseVisible((o) => { if (o.userData.fino || o.userData.vetro || o.userData.gruppo === 1 || o.isSprite) spenti.push(o) }); for (const o of spenti) o.visible = false // ai pezzi minuti lo specchio non ci arriva
     const visti = DINTORNI.cubo.value; DINTORNI.cubo.value = BUIO; r.setRenderTarget(t, k); r.render(scena, occhio.children[k]); r.setRenderTarget(prima); DINTORNI.cubo.value = visti // le macchine riflettono questa stessa fotografia: mentre la si scatta non la possono leggere
     for (const o of spenti) o.visible = true; t.texture.generateMipmaps = mip; LUCE.uLineare.value = tono; r.shadowMap.autoUpdate = ombra; r.shadowMap.needsUpdate = chiede
-    if (k < 5) setTimeout(() => accoda(faccia(k + 1)), 90); else { scatto = QUADRO.tutti = false; DINTORNI.quanto.value ||= 0.01; sfuma() }
+    if (k < 5) setTimeout(() => accoda(faccia(k + 1)), 90); else { scatto = false; DINTORNI.quanto.value ||= 0.01; sfuma() }
   }
-  let attesa = 40; const via = () => { if (QUADRO.piena || !attesa--) accoda(faccia(0)); else setTimeout(via, 30) }; QUADRO.tutti = true; via() // nella fotografia si vedono anche le ombre alle spalle: prima la carta si disegna intera
+  accoda(faccia(0))
 }
 const sfuma = () => { DINTORNI.quanto.value = Math.min(1, DINTORNI.quanto.value + 0.08); if (DINTORNI.quanto.value < 1) setTimeout(sfuma, 40) }
 class Edificio {

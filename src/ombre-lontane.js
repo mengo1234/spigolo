@@ -4,7 +4,6 @@ import * as THREE from 'three'
 import { LUCE } from './luce.js'
 import { ASPETTO } from './aspetto.js'
 import { CHI, LATI } from './alberi-lontani.js'
-import { soloNelQuadro, soloProfondita } from './ombre-quadro.js'
 
 export const STRATO = 3 // chi sta in questo strato fa ombra anche da lontano (oggetto.layers.enable(STRATO))
 const A = new THREE.Vector3(), B = new THREE.Vector3(), SU = new THREE.Vector3(0, 1, 0)
@@ -25,9 +24,19 @@ export function ritaglia(luce, Q, tranquillo) {
   s.radius = Q.morbida; s.bias = -0.0002; s.normalBias = 0.035 * (R / Q.ombra) / (48 / 2048)
 }
 
+const fatte = new WeakSet()
+export const CARTE = { colore: false } // per le misure: true = come le fa three.js
+/** three.js dà a ogni carta anche un'immagine a colori che nessuno legge (a 6144 punti di lato sono 150 MB, riscritti a ogni fotogramma): si toglie e resta la profondità, che è l'ombra. Se la carta si rifà, si rifà anche questo. */
+function soloProfondita(r, carta) {
+  const fb = !CARTE.colore && carta?.depthTexture && r.properties.get(carta).__webglFramebuffer; if (!fb || fatte.has(fb)) return
+  const gl = r.getContext(), t = r.properties.get(carta.texture).__webglTexture, prima = r.getRenderTarget(), attacca = (q) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, q, 0)
+  r.setRenderTarget(carta); attacca(null); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) gl.deleteTexture(t); else attacca(t) // una scheda che non la vuole senza colori se la tiene
+  r.setRenderTarget(prima); fatte.add(fb)
+}
+
 export class OmbreLontane {
   constructor(ap, sole) {
-    this.ap = ap; this.sole = sole; this.luce = ap.sole; soloNelQuadro(ap.sole, ap); this.lontana = secondaLuce(ap.scena); this.lato = 0; this.accesa = false
+    this.ap = ap; this.sole = sole; this.luce = ap.sole; this.lontana = secondaLuce(ap.scena); this.lato = 0; this.accesa = false
     this.dove = new THREE.Vector3(1e9, 0, 0); this.verso = new THREE.Vector3(); this.avanti = new THREE.Vector3(); this.ombre = new Map()
   }
   /** Q.lontane 0 = spente (nessun programma da rifare: lo dice un numero allo shader). La carta si alloca solo a gioco fermo o la prima volta. */
