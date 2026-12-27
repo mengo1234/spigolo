@@ -10,6 +10,7 @@ import { OmbraMonti } from './ombre-lontane.js'
 import { tramaCielo } from './cielo-trame.js'
 import { Nuvole } from './nuvole.js'
 import { Nevicata } from './nevicata.js'
+import { passoLumi } from './lumi.js'
 
 // nubi: quanto cielo coprono i cumuli · veli: cirri · grigio: strato uniforme · foschia: metri a cui l'aria si mangia due terzi del colore
 // valle: lo stesso, per il velo in fondovalle · neve: fiocchi che cadono · vento: folate e pennacchi sulle creste
@@ -82,6 +83,7 @@ export class Cielo {
     this.vm.uniforms.uTempo.value = t; this.ap.volta.position.copy(camera.position); this.nuvole.aggiorna(t, camera, this.T, this.sole, v, LUCE.uNubiDove.value.z)
     this.abitua(dt, camera, x, y, z)
     if (LUCE.uGiorno.value.w > 0.01 && (this.conta = (this.conta ?? 0) + 1) % 20 === 1) this.lumi(x, z)
+    passoLumi(dt, camera)
   }
 
   /** Quanto il punto sta all'ombra di una nuvola, 0-1: gli stessi conti di `ombreGrandi` in luce.js. */

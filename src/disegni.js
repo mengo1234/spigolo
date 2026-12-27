@@ -126,7 +126,7 @@ export function vetri() {
   return conOpera(m, 'vetri', (s) => {
     s.uniforms.stanze = { value: vetrina.stanze }; s.uniforms.tende = { value: vetrina.tende }; s.uniforms.pronte = vetrina.pronte; s.uniforms.dintorni = DINTORNI.cubo; s.uniforms.quantoDintorni = DINTORNI.quanto; s.uniforms.tempo = TEMPO; s.uniforms.passiStanza = PASSI
     s.vertexShader = sost(sost(s.vertexShader, '#include <common>', '#include <common>\nattribute vec4 color; varying vec2 vUvV; flat varying vec4 vMetro;'), '#include <begin_vertex>', '#include <begin_vertex>\nvUvV=uv; vMetro=color;')
-    let f = sost(s.fragmentShader, '#include <common>', '#include <common>\nuniform sampler2D stanze, tende; uniform samplerCube dintorni; uniform float quantoDintorni, pronte, tempo, passiStanza; varying vec2 vUvV; flat varying vec4 vMetro; vec3 dentro, telo; float copre, vivo, brina;')
+    let f = sost(s.fragmentShader, '#include <common>', '#include <common>\nuniform sampler2D stanze, tende; uniform samplerCube dintorni; uniform float quantoDintorni, pronte, tempo, passiStanza; varying vec2 vUvV; flat varying vec4 vMetro; vec3 dentro, telo; float copre, vivo, brina, sveglia;')
     f = sost(f, '#include <map_fragment>', `{
       float riga=clamp(floor((1.-vUvV.y)*8.),0.,7.), n=riga<2.?4.:2.; vec2 passo=vec2(1./n,.125), cas=vec2(floor(vUvV.x*n),7.-riga), l=(vUvV-cas*passo)/passo;
       vec3 P=-vViewPosition, px=dFdx(P), py=dFdy(P), N=normalize(cross(px,py)), R=normalize(P); if(dot(N,R)>0.) N=-N;
@@ -148,15 +148,19 @@ export function vetri() {
       // il fuoco nel camino e le candele tremano
       float foco=riga>5.&&cas.x<.5?exp(-dot((h-vec2(.505,.42))*vec2(9.,7.),(h-vec2(.505,.42))*vec2(9.,7.))):0.; dentro*=1.+(.014+.2*foco)*(sin(tempo*11.+cas.x*3.)*.5+sin(tempo*17.3+1.7)*.3+sin(tempo*6.1)*.4);
       vec2 lt=clamp(l+sposta*.07,.004,.996), ct=riga<2.?vec2((cas.x+lt.x)*.25,.5+.5*lt.y):vec2(.5*lt.x+((riga<4.&&cas.x>.5)||(riga>5.&&cas.x<.5)?0.:.5),.5*lt.y);
-      vec2 kt=riga<2.?vec2(1.,4.):vec2(1.,4.); vec4 te=textureGrad(tende,ct,ux*kt,uy*kt); telo=te.rgb; copre=te.a*step(.9,pronte); dentro*=smoothstep(.9,1.,pronte); vivo=mod(riga,2.);
+      vec2 kt=riga<2.?vec2(1.,4.):vec2(1.,4.); vec4 te=textureGrad(tende,ct,ux*kt,uy*kt); telo=te.rgb; copre=te.a*step(.9,pronte); dentro*=smoothstep(.9,1.,pronte); vivo=mod(riga,2.); sveglia=vivo>.5?1.:step(.42,fract(sin(dot(floor(vMetro.rgb*60.)+vec3(cas*7.,riga),vec3(12.99,78.23,37.7)))*43758.5));
       // la brina cresce dagli angoli in basso, a felci
       vec2 b=vec2(min(l.x,1.-l.x),l.y); float fe=in3(vec3(vPm*7.))*.5+in3(vec3(vPm*23.))*.3+in3(vec3(vPm*61.))*.2; brina=smoothstep(.16,.02,length(b*vec2(1.,1.25))-.2*(fe-.5)-.03)*(.35+.65*smoothstep(.35,.65,fe));
       diffuseColor.rgb=mix(telo*.7+vec3(.012)*(1.-copre),vec3(.8,.86,.93),brina*.75); dentro*=1.-brina*.8; }`)
-    f = sost(f, '#include <emissivemap_fragment>', 'totalEmissiveRadiance=(vivo>.5?pow(dentro,vec3(1.22))*vec3(1.3,.97,.66):dentro*.4)*(1.-copre*.95)+telo*(vivo>.5?vec3(.17,.12,.065):vec3(.012));')
+    f = sost(f, '#include <emissivemap_fragment>', `totalEmissiveRadiance=(vivo>.5?pow(dentro,vec3(1.22))*vec3(1.3,.97,.66):dentro*.4)*(1.-copre*.95)+telo*(vivo>.5?vec3(.17,.12,.065):vec3(.012));
+      #ifdef USE_FOG
+      if(uGiorno.w>.01){ // di notte l'occhio è aperto: la lampada non deve bruciare la stanza, e quasi tutte sono abitate; qualcuna dorme
+        vec3 q=pow(dentro,vec3(1.38))*vec3(1.30,.84,.42)*mix(.02,1.5,sveglia)*(1.-copre*.92)+(telo+.04*copre)*vec3(.62,.36,.15)*sveglia; q*=1./(1.+2.9*dot(q,vec3(.3,.5,.2))); totalEmissiveRadiance=mix(totalEmissiveRadiance,q,uGiorno.w); }
+      #endif`)
     f = sost(f, '#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor=vec3(.1); material.specularColorBlended=vec3(.1);')
     // sul vetro, davanti a tutto: neve, bosco e monti che ha di fronte
     f = sost(f, '#include <opaque_fragment>', `{ vec3 vv=normalize(vViewPosition); float ra=pow(1.-clamp(dot(normal,vv),0.,1.),5.), Fr=(.075+.9*ra)*quantoDintorni*(1.-.7*brina); vec3 rw=inverseTransformDirection(reflect(-vv,normalize(normal+.006*vec3(in3(vPm*2.)-.5,in3(vPm*2.+9.)-.5,0.))),viewMatrix); outgoingLight=mix(outgoingLight,textureCube(dintorni,vec3(-rw.x,rw.yz)).rgb,Fr); }\n#include <opaque_fragment>`)
-    s.fragmentShader = f
+    s.fragmentShader = '#define LUCE_SUA\n' + f // luce.js: di notte la stanza accesa la regola questo disegno
   })
 }
 

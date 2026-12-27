@@ -166,6 +166,7 @@ function vetri(C, M, x, y, z, r) {
 }
 /** Lanterna da muro di ferro battuto: piastra, braccio a ricciolo, anello, tettuccio a due falde e fondo sagomato. Il muro è a z. */
 export function lanterna(C, M, x, y, z) {
+  C.lume?.(x, y, z + 0.30, 1.35, '#ffcb8c', { forza: 1.7 })
   C.in(1, () => {
     const F = tono(M.ferroA, 1.25, 0), filo = tono(M.ferroA, 2.1, 0), Z = z + 0.22, top = y + 0.30, col = C.tinta(F)
     C.smussa([x, y + 0.06, z + 0.006], [x, y + 0.34, z + 0.006], 0.05, 0.012, F, 0.004, [0, 0, 1]); for (const h of [0.09, 0.31]) C.tondo([x, y + h, z + 0.010], [x, y + h, z + 0.017], 0.007, filo, 8)

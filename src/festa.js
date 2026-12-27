@@ -1,6 +1,7 @@
 // L'après-ski: in tre rifugi si fa festa, ognuna a modo suo. Qui sta dove si fa, la musica, le luci e quello che si anima;
 // gli arredi e chi c'è stanno in terrazza.js, i corpi in persone.js, i gesti in movimenti.js.
 import { lanterne, guardaSole } from './lanterne.js'
+import { accendi } from './lumi.js'
 import * as THREE from 'three'
 import { attese } from './folla.js'
 import { fumetto } from './gente-pista.js'
@@ -157,6 +158,7 @@ function monta(festa, q) {
   let male = -1; if (q.grande && q.dietro) { const dx = q.dietro[0] - q.x, dz = q.dietro[1] - q.z, u = dx * cr - dz * sr, v = dx * sr + dz * cr; const yM = neveVista(mondo, { x: q.dietro[0], z: q.dietro[1], y: q.y, rot: q.rot, w: 1, d: 1 }, 1.5)(0, 0); male = S.uno('sciatore', 'male', u, v, q.dietroYaw - q.rot, { y: yM, suolo: () => yM, m: { fase: 0 } }) }
   // lanterne: una per palo, verso l'interno, e una per tavolo dove il piano è libero e nessuno ci balla
   const appese = F.pali.map(([x, z]) => [x - Math.sign(x) * .16, 2.02, z - Math.sign(z) * .04, .4, 0]); for (const p of S.piani) if (p.y > .7 && p.d >= .5) for (const u of [0, .34, -.34, .62, -.62, .9, -.9]) { const x = p.x + u * Math.cos(p.giro), z = p.z - u * Math.sin(p.giro); if (Math.abs(u) < p.w / 2 - .08 && !S.fermi.some((f) => Math.hypot(f.x - x, f.z - z) < .19) && !S.gente.some((g) => g.sul && Math.hypot(g.x - p.x, g.z - p.z) < 1.3 || g.recita && Math.hypot(g.x - x, g.z - z) < 1)) { appese.push([x, .783, z, p.giro + .3, .783]); break } }
+  accendi(G, [...(q.grande ? [[0, 3.5, -D / 2 + 2.6, 2.6, '#ffe0c0', { forza: 1.5, giu: 1 }]] : []), ...appese.filter((p) => p[1] > 1.3).map(([x, y, z]) => [x, y + .1, z, 1.7, '#ffca88', { forza: 1.6, trema: .35 }]), [0, 3.6, 0, 3.4, tranquilla ? '#ffd9a0' : '#ffd0b4', { forza: .75 }]]) // i lumi ai pali e, in mezzo, tutte le lampadine insieme
   const aloni = lanterne(G, appese, F.lampade, (i) => (tranquilla ? CALDA : COLORI_LUCE[i % 6]))
   const fisa = S.gente.findIndex((p) => p.fisarmonica), mantice = fisa >= 0 ? fisarmonica() : null; if (mantice) G.add(mantice.f)
   const brindisi = S.gente.map((p, i) => (p.fa === 'brinda' ? i : -1)).filter((i) => i >= 0), dentro = (x, z) => Math.abs(x) <= W / 2 + .02 && Math.abs(z) <= D / 2 + .02

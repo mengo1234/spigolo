@@ -54,7 +54,7 @@ const stampato = (M, m, neve = 0) => ({ base: M.B.stampe, c: new THREE.Color(m.c
 // ───────── Il cantiere
 /** Raccoglie i pezzi per materiale. Tre gruppi: 0 la struttura, 1 i particolari (spariscono da lontano, senza ombra), 2 gli arredi. */
 export class Cantiere {
-  constructor() { this.maglie = new Map(); this.M4 = new THREE.Matrix4(); this.pila = []; this.gente = []; this.attrezzi = []; this.cartelli = []; this.scolpite = []; this.fumi = []; this.drappi = []; this.gruppo = 0; this.n = 0; this.nc = 0; this.muri = []; this.piani = []; this.sentieri = []; this.gocce = []; this.soglie = []; this.battuti = []; this.piedi = []; this.commesse = []; this.zitto = 0 }
+  constructor() { this.maglie = new Map(); this.M4 = new THREE.Matrix4(); this.pila = []; this.gente = []; this.attrezzi = []; this.cartelli = []; this.scolpite = []; this.fumi = []; this.drappi = []; this.lumi = []; this.gruppo = 0; this.n = 0; this.nc = 0; this.muri = []; this.piani = []; this.sentieri = []; this.gocce = []; this.soglie = []; this.battuti = []; this.piedi = []; this.commesse = []; this.zitto = 0 }
   /** Lascia scritto che cosa c'è qui, nel sistema di adesso: pezzi.js lo rifà per davvero quando ci si avvicina. */
   segna(o) { if (!this.zitto && this.gruppo < 2) { const e = this.M4.elements; o.e = [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10], e[12], e[13], e[14]]; o.n = ++this.nc; this.commesse.push(o) } }
   /** Quello che `fai` monta non lascia commesse. */
@@ -148,8 +148,10 @@ export class Cantiere {
   ritaglia(m, nome, a, b, c, d, [u0, u1, v0, v1] = [0, 1, 0, 1]) { this.quad(m, a, b, c, d, ritaglio(nome, u0, u1, v0, v1)) }
   /** Una bandiera di stoffa (bandiere.js): l'angolo in alto dal lato dell'asta, larga e alta, il nome della stampa. */
   drappo(x, y, z, w, h, d) { const e = this.M4.elements; this.drappi.push({ p: [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]], w, h, d }) }
+  /** Qui c'è un lume che di notte schiarisce attorno (lumi.js). */
+  lume(x, y, z, raggio, colore, come) { const e = this.M4.elements; this.lumi.push([e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14], raggio, colore, come]) }
   /** Da qui esce il fumo; con `vampa` qui c'è invece una fiamma alta tanto (fiamme.js). */
-  fuma(x, y, z, vampa = 0) { const e = this.M4.elements; this.fumi.push([e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14], vampa]) }
+  fuma(x, y, z, vampa = 0) { if (vampa) this.lume(x, y + vampa * 0.5, z, 1.5 + 0.9 * vampa, '#ffba72', { trema: 1, forza: 2.4 }); const e = this.M4.elements; this.fumi.push([e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14], vampa]) }
   /** Scatola diritta (o girata), col lato lungo che decide la vena. */
   scatola(w, h, d, m, x, y, z, rx = 0, ry = 0, rz = 0) {
     const t = m.base.userData.tipo
@@ -199,7 +201,7 @@ export class Cantiere {
     const maglie = [...this.maglie.values()].filter((q) => q.n).map((q) => ({ tipo: q.tipo, g: q.g, v: q.v.slice(0, q.n), lato: q.larga ? 2.2 : q.g ? Math.max(1.5, lato) : lato, ombra: q.g !== 1 && q.tipo !== 'vetro' && !['lastra', 'orme', 'pesta'].includes(q.tipo) }))
     const elenco = (L) => L.map(([t, w, m, o]) => [t, w, [...m.elements], o])
     return { maglie, cartelli: elenco(this.cartelli), scolpite: elenco(this.scolpite), // le scolpite sono già nelle maglie: l'elenco dice solo che cosa c'è scritto e dove
-      fumi: this.fumi, drappi: this.drappi, gente: this.gente, attrezzi: this.attrezzi.map((q) => ({ ...q, m: [...q.m.elements] })), commesse: this.commesse, voxel, suolo, terra: { muri: this.muri, piani: this.piani, sentieri: this.sentieri, battuti: this.battuti, gocce: this.gocce, soglie: this.soglie, piedi: this.piedi, mobili: this.mobili ?? [], terrazze: this.terrazze ?? [], cardini: this.cardini ?? [], ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) } }
+      fumi: this.fumi, drappi: this.drappi, lumi: this.lumi, gente: this.gente, attrezzi: this.attrezzi.map((q) => ({ ...q, m: [...q.m.elements] })), commesse: this.commesse, voxel, suolo, terra: { muri: this.muri, piani: this.piani, sentieri: this.sentieri, battuti: this.battuti, gocce: this.gocce, soglie: this.soglie, piedi: this.piedi, mobili: this.mobili ?? [], terrazze: this.terrazze ?? [], cardini: this.cardini ?? [], ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) } }
   }
 }
 /** Dove i muri di una casa toccano la sua terrazza: l'angolo scuro e sporco e, a tratti, il cumulo di neve che ci spinge il vento. Davanti alle porte è spalato.
@@ -721,7 +723,7 @@ export function slitta(C, M, x, z, y = 0.57, giro = 0, dritta = false, pendenza)
 }
 /** Il fungo che scalda la terrazza. */
 export function fungo(C, M, x, z, y = 0.57) {
-  C.entro(x, y, z, caso(x * 3 + z) * 6, () => C.in(2, () => { C.mobile('fungo'); stufa(C, M) }))
+  C.entro(x, y, z, caso(x * 3 + z) * 6, () => { C.lume?.(0, 1.95, 0, 1.7, '#ffc896', { giu: 1, forza: 1.0 }); C.in(2, () => { C.mobile('fungo'); stufa(C, M) }) })
 }
 /** Pelle di pecora buttata su una panca: sul sedile e giù dal bordo. */
 export function pelle(C, M, x, y, z, giro = 0) { C.entro(x, y, z, giro, () => C.in(2, () => { C.ritaglia(M.stampaA, 'pelle', [-0.26, 0.012, 0.2], [0.26, 0.012, 0.2], [0.26, 0.012, -0.19], [-0.26, 0.012, -0.19], [0, 1, 0.3, 1]); C.ritaglia(M.stampaA, 'pelle', [-0.26, -0.17, 0.225], [0.26, -0.17, 0.225], [0.26, 0.012, 0.2], [-0.26, 0.012, 0.2], [0, 1, 0, 0.3]) })) }

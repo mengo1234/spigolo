@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { DISTANZE } from './edile.js'
 import { costruisci } from './officina-case.js'
 import { fiamme } from './fiamme.js'
+import { accendi } from './lumi.js'
 import { drappi as stoffe } from './bandiere.js'
 import { DINTORNI, muratura, vetri, stampe, orme, pesta, fumo, insegne, foglioArrivato, TEMPO, pronti, scalda } from './disegni.js'
 import { ADESSO, fissa, quandoSiSa } from './edifici-livelli.js'
@@ -76,14 +77,14 @@ function* programmi(maglie) {
   }
 }
 // ───────── Quello che si specchia nei vetri: sei fotografie piccole di quello che c'è intorno, una per volta, quando ci si avvicina a una casa
-let occhio = null, dove = null, scatto = false
+let occhio = null, dove = null, scatto = false, conLuce = 1 // conLuce: quanta ce n'era alla fotografia. Se cala la sera mentre si sta fermi in terrazza, si rifà
 const PUNTO = new THREE.Vector3()
 function specchia(r, scena, camera) {
   if (scatto || !ADESSO.specchio || !camera.isPerspectiveCamera || camera.userData.occhio) return
   PUNTO.setFromMatrixPosition(camera.matrixWorld); const o = this.geometry.boundingSphere; if (!o) return
-  if (dove && dove.distanceTo(PUNTO) < 22) return
+  const ora = LUCE.uGiorno.value.x; if (dove && dove.distanceTo(PUNTO) < 22 && Math.abs(Math.log(ora / conLuce)) < 0.45) return
   PUNTOCASA.copy(o.center).applyMatrix4(this.matrixWorld); if (PUNTOCASA.distanceTo(PUNTO) > o.radius + 30) return
-  scatto = true; dove = PUNTO.clone(); accoda(() => fotografa(r, scena, dove.clone()))
+  scatto = true; conLuce = ora; dove = PUNTO.clone(); accoda(() => fotografa(r, scena, dove.clone()))
 }
 const PUNTOCASA = new THREE.Vector3()
 const BUIO = new THREE.CubeTexture()
@@ -104,8 +105,8 @@ const sfuma = () => { DINTORNI.quanto.value = Math.min(1, DINTORNI.quanto.value 
 class Edificio {
   constructor(lavoro) { this.id = ++conto; this.lavoro = lavoro; this.R = new THREE.Group(); this.basi = []; this.fini = null; this.celle = []; this.inv = new THREE.Matrix4(); this.R.userData.distanza = (d, x, z) => this.distanza(d, x, z); this.R.userData.butta = () => this.butta() }
   /** Insegne, fumo, gente e misure: uguali nella base di fretta e in quella finita. */
-  * contorno({ cartelli, fumi, drappi, gente, attrezzi, terra }) {
-    const R = this.R; R.userData.terra = terra; this.prima = null
+  * contorno({ cartelli, fumi, drappi, lumi, gente, attrezzi, terra }) {
+    const R = this.R; accendi(R, lumi); R.userData.terra = terra; this.prima = null
     if (cartelli.length) { const s = yield* insegne(cartelli.map(([t, w, m, o]) => [t, w, new THREE.Matrix4().fromArray(m), o])); s.userData.gruppo = 0; R.add(s); yield }
     for (const q of attrezzi ?? []) { const t = performance.now(); q.coppia ? portata(q.id, q) : geometriaGente(q.id, q.livello, q.colori); if (performance.now() - t > 0.8) yield } // ogni modello nuovo di sci o tavola in un passo suo: farli tutti insieme fermava il disegno
     if (attrezzi?.length) { const s = posati(attrezzi.map((q) => ({ ...q, m: new THREE.Matrix4().fromArray(q.m) }))); s.userData.gruppo = 2; R.add(s); yield }

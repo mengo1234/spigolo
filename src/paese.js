@@ -422,7 +422,7 @@ function facciate() {
   }
   mk.putImageData(n, 0, 0)
   const tex = (img, colore) => { const t = new THREE.CanvasTexture(img); if (colore) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t }
-  const luci = document.createElement('canvas'); luci.width = W; luci.height = H; luci.getContext('2d').drawImage(cl, 0, 0, W, H) // le luci bastano a metà risoluzione (meno memoria)
+  const luci = document.createElement('canvas'); luci.width = W; luci.height = H; { const k = luci.getContext('2d'); k.fillStyle = '#000'; k.fillRect(0, 0, W, H); k.drawImage(cl, 0, 0, W, H) /* sul nero: da trasparente la scheda grafica leggeva il colore pieno del muro, e di notte le case brillavano intere */ } // le luci bastano a metà risoluzione (meno memoria)
   return { map: tex(c, true), normalMap: tex(m), emissiveMap: tex(luci, true) }
 }
 

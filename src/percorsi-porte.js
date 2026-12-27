@@ -1,5 +1,6 @@
 // Le porte dei percorsi segreti: tronchi scortecciati, tettuccio di neve, insegna intagliata, medaglione e lanterne accese.
 // All'uscita un arco più piccolo e il baule del premio, da cui le monete ti saltano addosso.
+import { accendi } from './lumi.js'
 import * as THREE from 'three'
 import { baule } from './baule.js'
 export { Zampillo } from './baule.js'
@@ -38,7 +39,7 @@ const vetro = (luce) => zona(`lume${luce}`, 64, 88, (x, w, h) => {
 })
 /** Una lanterna di ferro con i vetri accesi. */
 export function lanterna(T, [x, y, z], luce = '#ffd27a', k = 1) {
-  const w = 0.13 * k, h = 0.34 * k
+  const w = 0.13 * k, h = 0.34 * k; (T.lumi ??= []).push([x, y, z, 1.5 * k, luce, { forza: 1.3 }])
   for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) T.solidi.push(scatola(0.03 * k, h, 0.03 * k, '#1c1f26', [x + a * w, y, z + b * w]))
   const ferro = '#1c1f26', giro = (P, c) => tinto(new THREE.LatheGeometry(P.map(([a, b]) => new THREE.Vector2(a * k, b * k)), 4).rotateY(Math.PI / 4).translate(x, y, z).toNonIndexed(), c)
   // tettuccio a padiglione con la gronda, comignolo, anello, piastra sotto coi piedini, traversine sui vetri; dentro la candela
@@ -89,7 +90,7 @@ export function portale({ V, G, altezza }) {
     for (const l of [-1, 1]) T.solidi.push(tronco([l * 0.75, cima + 0.1, 0.02], [l * 0.5, c - 0.55, 0.02], 0.05, l + 31)); T.teli.push(...doppio(medaglione(V), 1.62, 1.62, [0, c, 0], 0.1)) }
   // le orme di vernice che ci portano, dalla pista alla porta
   for (let z = -20; z < -1.5; z += 3.2) { const k = 1.05; for (const l of [-1, 1]) dipinti.push(striscia(suolo, [[0, z + 1.3], [l * k, z]], [[0, z + 0.65], [l * k, z - 0.65]], V.colore, 0.13)) }
-  o.add(fondi(T.solidi), new THREE.Mesh(mergeGeometries(T.teli), stampa()), colorante(fondi(dipinti, COLORANTE ??= new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), false))); o.updateMatrixWorld(true); G.add(o)
+  accendi(o, T.lumi); o.add(fondi(T.solidi), new THREE.Mesh(mergeGeometries(T.teli), stampa()), colorante(fondi(dipinti, COLORANTE ??= new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), false))); o.updateMatrixWorld(true); G.add(o)
 }
 
 const oro = '#ffc21a'
@@ -109,7 +110,7 @@ export function uscita({ V, G, altezza }) {
   o.add(baule(fondi(B), bx, by))
   T.solidi.push(cumulo(0.9, [bx, by - 0.1, 1.7], 0.3, 4))
   V.baule = [...mondo(bx, 1.6), by + altezza(...mondo(0, 0)) + 0.7]
-  o.add(fondi(T.solidi), new THREE.Mesh(mergeGeometries(T.teli), stampa())); o.updateMatrixWorld(true); G.add(o)
+  o.add(fondi(T.solidi), new THREE.Mesh(mergeGeometries(T.teli), stampa())); accendi(o, T.lumi); o.updateMatrixWorld(true); G.add(o)
 }
 
 /** Le tracce di chi ci è già passato, e i paletti del colore del percorso dove non ci sono gli alberi a fare da corridoio. */

@@ -76,6 +76,7 @@ function tavola(W, H) {
 }
 /** Due faretti a collo d'oca sopra l'insegna. */
 function faretti(C, M, W, y) {
+  C.lume?.(0, y + 0.12, 0.42, Math.max(0.8, W * 0.36), '#ffd9a6', { giu: 1, forza: 1.7 }) // i due fanno un chiarore solo
   for (const l of [-1, 1]) { const x = l * W * 0.27
     C.tondo([x, y + 0.05, -0.02], [x, y + 0.05, 0.012], 0.034, M.ferroA, 10); C.tondo([x, y + 0.05, 0], [x, y + 0.2, 0.09], 0.0085, M.ferroA, 6); C.tondo([x, y + 0.2, 0.09], [x, y + 0.23, 0.2], 0.0085, M.ferroA, 6); C.tondo([x, y + 0.23, 0.2], [x, y + 0.19, 0.27], 0.0085, M.ferroA, 6)
     C.tondo([x, y + 0.2, 0.265], [x, y + 0.11, 0.245], 0.024, M.ferroA, 12, 0.066); C.tondo([x, y + 0.125, 0.25], [x, y + 0.108, 0.246], 0.044, M.luce, 10) }
