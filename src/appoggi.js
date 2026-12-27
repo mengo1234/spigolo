@@ -83,6 +83,12 @@ export class Zuppa {
   avanti(ms = 1e9) { if (this.pronta) return true; const t = performance.now(); while (!this.lavoro.next().done) if (performance.now() - t > ms) return false; this.lavoro = null; this.visti = new Uint32Array(this.n); this.giro = 0; this.pronti = new Map(); return (this.pronta = true) } // S, visti, pronti: per gusci.js
   /** Con calma, prima che serva: l'indice e poi i quadretti uno a uno. Vero quando non resta niente da fare. */
   anticipa(ms) { if (this.finita) return true; const t = performance.now(); if (!this.avanti(ms)) return false; while (this.prossimo < this.fatti.length) { if (performance.now() - t > ms) return false; this.quadretto(this.prossimo++) } return (this.finita = true) }
+  /** L'indice e i quadretti attorno a (x, z), a fette: dove qualcosa sta per cadere. Vero quando sono pronti. */
+  scalda(x, z, r, ms) {
+    const t = performance.now(), L = LATO * QUADRO; if (!this.avanti(ms)) return false
+    for (let q = Math.max(0, Math.floor((x - r) / L) - this.q0), qb = Math.min(this.nq - 1, Math.floor((x + r) / L) - this.q0); q <= qb; q++) for (let w = Math.max(0, Math.floor((z - r) / L) - this.w0), wb = Math.min(this.nw - 1, Math.floor((z + r) / L) - this.w0); w <= wb; w++) { const h = q * this.nw + w; if (this.fatti[h]) continue; if (performance.now() - t > ms) return false; this.quadretto(h) }
+    return true
+  }
   *prepara() {
     this.R.updateWorldMatrix(true, false); const { nq, nw, q0, w0, alto, basso } = this, L = LATO * QUADRO, pieno = new Uint8Array(nq * nw), quanti = new Uint32Array(nq * nw + 1), M4 = new THREE.Matrix4()
     this.vale = new Uint8Array(this.ni * this.nj); for (const [px, pz, r] of this.posti) for (let i = Math.max(0, Math.floor((px - r) / LATO) - this.i0), ib = Math.min(this.ni - 1, Math.floor((px + r) / LATO) - this.i0); i <= ib; i++) for (let j = Math.max(0, Math.floor((pz - r) / LATO) - this.j0), jb = Math.min(this.nj - 1, Math.floor((pz + r) / LATO) - this.j0); j <= jb; j++) {

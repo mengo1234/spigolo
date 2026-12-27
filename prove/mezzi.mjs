@@ -159,11 +159,11 @@ const SCENE = {
   // si arriva a un rifugio e subito salta tutto: quanto dura il fotogramma peggiore, senza contare il disegno (RIFUGI=quanti)
   arrivo: async () => {
     for (let n = 0; n < +(process.env.RIFUGI ?? 3); n++) {
-      const che = await p.evaluate(async (n) => {
+      const che = await p.evaluate(async (n, attesa) => {
         const M = T.M, q = M.festa.posti[n * 2 % M.festa.posti.length], prima = new Set(M.mobili.gruppi.map((g) => g.R)), A = (T.A = { q, i: 0, vero: T.sc.disegna, t: [] }); T.fissa = null; T.X.azione.crea(); T.metti(q.x + 14, q.z + 14, 0, 0); T.sc.disegna = () => {}
         const fine = performance.now() + 6e4; while (performance.now() < fine && !A.g) { T.d.v = 0; T.passo(); A.i++; await new Promise((r) => setTimeout(r, 6)); A.g = M.mobili.gruppi.find((g) => g.pezzi.length > 4 && !prima.has(g.R) && Math.hypot(g.x - q.x, g.z - q.z) < 45 && M.persone?.sfuse) }
-        if (!A.g) { T.sc.disegna = A.vero; return null } A.o = [...A.g.pezzi].sort((a, b) => a.y - b.y).find((o) => !M.mobili.bimbo(o)); A.pronta = A.g.Z?.pronta ?? false; return q.nome
-      }, n); if (!che) { console.log('arrivo', n, 'nessun mobile'); continue }
+        if (!A.g) { T.sc.disegna = A.vero; return null } A.o = [...A.g.pezzi].sort((a, b) => a.y - b.y).find((o) => !M.mobili.bimbo(o)); for (let k = 0; k < attesa; k++) { T.d.v = 0; T.passo(); if (k % 4 === 0) await new Promise((r) => setTimeout(r, 2)) } A.pronta = A.g.Z?.pronta ?? false; return q.nome
+      }, n, +(process.env.ATTESA ?? 0)); if (!che) { console.log('arrivo', n, 'nessun mobile'); continue }
       const spia = await registra(); await p.evaluate(() => { const { A, d, X, S, sc } = T, o = A.o, a = performance.now(); X.azione.granate.scoppia(S, sc, X.azione, o.x + 1.2, o.y + 0.2, o.z + 0.6, 'granata'); A.botto = performance.now() - a; d.v = 0; T.passo(); A.t.push(performance.now() - a) }); await chiConsuma(spia)
       console.log('arrivo', n, await p.evaluate(async () => { const { A, M } = T, o = A.o, t = A.t
         for (let k = 0; k < 120; k++) { const a = performance.now(); T.d.v = 0; T.passo(); t.push(performance.now() - a); await new Promise((r) => setTimeout(r, 2)) } T.sc.disegna = A.vero

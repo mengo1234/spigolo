@@ -47,7 +47,7 @@ export function misura(G) { const B = new THREE.Box3(), b = new THREE.Box3(), gi
 
 /** I triangoli di una maglia, rispetto al centro c. */
 function triangoliDi(G, m, c, T) { const A = G.attributes.position, I = G.index; for (let i = 0, n = I ? I.count : A.count; i < n; i++) { V.fromBufferAttribute(A, I ? I.getX(i) : i); if (m) V.applyMatrix4(m); T.push(V.x - c.x, V.y - c.y, V.z - c.z) } }
-const triangoli = (G, c) => { const T = [], giu = (n, k) => { if (n.isMesh) triangoliDi(n.geometry, k, c, T); for (const f of n.children) { f.updateMatrix(); giu(f, k.clone().multiply(f.matrix)) } }; giu(G, new THREE.Matrix4()); return T }
+export const triangoli = (G, c) => { const T = [], giu = (n, k) => { if (n.isMesh) triangoliDi(n.geometry, k, c, T); for (const f of n.children) { f.updateMatrix(); giu(f, k.clone().multiply(f.matrix)) } }; giu(G, new THREE.Matrix4()); return T }
 
 /** Le chiazze di quello che si rovescia: sulla neve scavano un po' e restano del colore della birra. */
 class Chiazze {
