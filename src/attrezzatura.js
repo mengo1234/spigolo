@@ -5,7 +5,7 @@ import { materiaAttrezzi } from './attrezzi-materia.js'
 import { SCI, foglioAttrezzo, formaSci } from './attrezzi-grafiche.js'
 import { CAVIGLIA_TAVOLA, SNODO_SCI, SUOLA_SCI, foglioScarpone, geometriaScarpone } from './scarponi.js'
 import { geometriaAttrezzo, geometriaBastone } from './attacchi.js'
-import { FLETTE, flette } from './attrezzi-forme.js'
+import { FLETTE, flette, formaInScala } from './attrezzi-forme.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), limita = (v, a, b) => Math.min(b, Math.max(a, v)), p0 = V(), p1 = V(), n0 = V()
 /** Quanti punti ha il disegno per il lungo, secondo il livello. */
@@ -49,7 +49,7 @@ export class Scarpa extends THREE.Group {
 
 export class Attrezzatura {
   constructor(tu, { sci = 'cresta', scarponi = 's-cresta' } = {}) {
-    this.livello = 0; this.id = sci; this.idS = scarponi; this.F = formaSci(sci); const bianco = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); bianco.needsUpdate = true
+    this.livello = 0; this.id = sci; this.idS = scarponi; this.F = formaInScala(formaSci(sci)); const bianco = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); bianco.needsUpdate = true
     this.mat = materiaAttrezzi(bianco); this.matS = materiaAttrezzi(bianco, { scritte: true }); this.matS.userData.U.uSnodo.value.set(SNODO_SCI.y, SNODO_SCI.z, 1)
     this.piedi = [0, 1].map((i) => {
       const P = new THREE.Group(), sci = P.userData.sci = new THREE.Group(), lama = P.userData.lama = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); lama.castShadow = lama.receiveShadow = true; lama.visible = false; lama.frustumCulled = false; lama.morphTargetInfluences = [0, 0, 0]; lama.userData.fatto = true; sci.add(lama)
@@ -63,8 +63,8 @@ export class Attrezzatura {
   monta() {
     const { id, idS, livello: l } = this, k = `${id},${l}`
     if (this.quale !== k) {
-      this.quale = k; this.F = formaSci(id); this.foglio = prendiFoglio(id, l, this.foglio); this.mat.map = this.foglio.t
-      const g = una(`${id},${l}`, () => geometriaAttrezzo(id, l)), b = una(`b,${id},${l}`, () => geometriaBastone(id, l)); for (const P of this.piedi) { const L = P.userData.lama, m = [...L.morphTargetInfluences]; L.geometry = g; L.updateMorphTargets(); L.morphTargetInfluences.splice(0, 3, ...m); L.visible = true } for (const q of this.bastoni) { q.children[0].geometry = b; q.children[0].visible = true }
+      this.quale = k; this.F = formaInScala(formaSci(id)); this.foglio = prendiFoglio(id, l, this.foglio); this.mat.map = this.foglio.t
+      const g = una(`${id},${l}`, () => geometriaAttrezzo(id, l, true)), b = una(`b,${id},${l}`, () => geometriaBastone(id, l)); for (const P of this.piedi) { const L = P.userData.lama, m = [...L.morphTargetInfluences]; L.geometry = g; L.updateMorphTargets(); L.morphTargetInfluences.splice(0, 3, ...m); L.visible = true } for (const q of this.bastoni) { q.children[0].geometry = b; q.children[0].visible = true }
     }
     for (const P of this.piedi) P.userData.scarpa.forma(idS, l); this.matS.userData.U.uScritte.value = foglioScarpone(idS)
   }

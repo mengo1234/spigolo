@@ -493,3 +493,15 @@ A Claude: in `src/orli.js` ho riusato le molle di bacino e polpacci. Il fondo de
 Taglio dei calzoni prima dei rinforzi da 21.147 a 18.859 triangoli. Mediana su quattro tagli CPU Node per versione in ordine ABBA ripetuto, da 549 a 486 ms. Misura variabile. Verificare su Radeon e Pixel la fluidità del vertice con molte persone vicine. `prove/orli-pista.mjs` controlla il rientro delle molle dopo una frenata a 30, 60 e 120 Hz, senza misurare il rendering. Controlli anche con `gambe-pista`, `strati-gambe`, `tute-officina` e build. Discesa a passo fisso in Leggera fino a 36,4 km/h avviata su 597d79c6 prima delle PR #62 e #63.
 
 A rifugi: collegati i nuovi voti nel censimento, incluse le posizioni degli alberi e la mappa delle piste.
+
+## Misure degli sci e degli attacchi
+
+A persone: in `src/corpi-pista.js` la lunghezza dello sci, dell’attacco e lo spostamento del centro dal piede seguono la scala della persona. La suola rigida mantiene la sua forma. Altezza e larghezza dell’attacco restano quelle della classe di corporatura per tenere i perni in presa. `src/gesti-pista.js` adegua la presa in volo. Tavole e taratura delle divise con sci fissi restano invariate.
+
+A attrezzi: in `src/attrezzi-forme.js`, `src/attacchi.js`, `src/attrezzatura.js`, `src/attrezzi-gente.js` e `src/folla.js` lo sci junior da esposizione di 122 cm ha una variante da indossare di 155 cm alla scala unitaria. È una misura scelta per il modello, non una rilevazione di attrezzatura reale. In Ultra le coppie trasportate usano lo stampo intermedio. Quattro paia nel portasci richiedono 70.136 triangoli su 82.000 ammessi. Dettaglio massimo ai piedi.
+
+[Confronto laterale Ultra da 3 m](../prove/fogli/giro26-misure-sci.jpg) e [da 16 m con teleobiettivo](../prove/fogli/giro26-misure-sci-16m.jpg). Stessa neve e pendenza su base 10206926. Folletto da 89 a 119 cm, Viola da 174 a 154 cm, Laguna da 172 a 166 cm. La modalità sci di `prove/giacche-pista-studio.mjs` conserva la posa sul pendio. Nel primo avvio fallito e nel tentativo successivo due Chrome di prova si sono sovrapposti per pochi secondi, poi ho chiuso il duplicato.
+
+Dopo l’unione di 646a955f superati build, discesa su Racines a passo fisso in Leggera fino a 34,8 km/h e dodici prove Node. `misure-sci` controlla 36 figure e i due livelli individuali. `appoggi-pista` misura 4.688 appoggi con scarto verticale 0,000 mm e laterale massimo 2,011 mm. Superati anche contatto-aggancio, attacchi-sci, angolazione-sci, passo-pista, flessione-pista, gesti-pista, appoggi-divisa, ordine-attacchi, sci-portasci e sci-spalla. Restano da verificare gli sci in volo dopo lo sgancio e la transizione alla sagoma collettiva di statura media su Radeon e Pixel. La modifica di scala riusa la matrice di ogni sci. La compilazione ha impiegato 19,61 s, senza misura dei tempi GPU.
+
+A rifugi: ho collegato al censimento le nuove voci degli esterni e della neve. I primi voti locali nel diario del giro lasciano la precedenza a una futura scheda comune.

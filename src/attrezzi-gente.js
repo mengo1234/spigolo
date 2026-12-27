@@ -10,7 +10,7 @@ import { ordinaAttacchi } from './ordine-attacchi.js'
 import { registraGente } from './registro-gente.js'
 import { ganasce, fasce } from './agganci-sagome.js'
 import * as THREE from 'three'
-import { COSA, taglio, unite } from './attrezzi-forme.js'
+import { COSA, formaInScala, taglio, unite } from './attrezzi-forme.js'
 import { SCI, TAVOLE, foglioAttrezzo, formaSci, formaTavola } from './attrezzi-grafiche.js'
 import { materiaAttrezzi } from './attrezzi-materia.js'
 import { SOTTOPIEDE, attaccoTavola, geometriaAttrezzo, geometriaBastone } from './attacchi.js'
@@ -156,8 +156,8 @@ function adattaPiastra(g, salita) {
 }
 
 /** La geometria piena (attacchi.js) coi punti del foglio comune: gira la punta verso +z e, se si vuole, cambia i colori. */
-function piena(id, livello, colori, registro) {
-  const D = (eTavola(id) ? TAVOLE : SCI)[id], g = geometriaAttrezzo(id, livello), c = cella(id), U = g.attributes.uv, T = g.attributes.strato, C = g.attributes.color
+function piena(id, livello, colori, registro, suPersona) {
+  const D = (eTavola(id) ? TAVOLE : SCI)[id], g = geometriaAttrezzo(id, livello, suPersona), c = cella(id), U = g.attributes.uv, T = g.attributes.strato, C = g.attributes.color
   if (!livello && !eTavola(id)) adattaPiastra(g, formaSci(id).attacco === 'alpinismo')
   if (registro) registraGente(g, registro)
   g.morphAttributes = {}
@@ -171,20 +171,30 @@ function piena(id, livello, colori, registro) {
 // Il primo piano Ultra condivide lo stampo del giocatore. La chiave
 // distingue gli stampi anche quando si cambia qualità dalla cartina.
 const primoPiano = livello => livello === 'vicino' && qualita.ora.finezza >= 2
-const LIVELLI = { compatto: -2, vicino: -1, medio: 0, lontano: 1, puntino: 2 }
+const LIVELLI = { compatto: -2, trasporto: -1, vicino: -1, medio: 0, lontano: 1, puntino: 2 }
 /** La geometria di uno sci solo o di una tavola, punta verso +z. livello: 'vicino' (tutti i particolari), 'compatto' (stesso stampo alleggerito), 'medio' (circa 230 triangoli), 'lontano', 'puntino'. Non si modifica: è in comune. */
 export function geometriaGente(id, livello = 'medio', colori = {}, calzato = false) {
+  return costruisciAttrezzo(id, livello, colori, calzato, false)
+}
+
+/** L'istanza del corpo in pista applica già la scala della persona. */
+export function geometriaPista(id, livello) {
+  return costruisciAttrezzo(id, livello, {}, true, true)
+}
+
+function costruisciAttrezzo(id, livello, colori, calzato, suPersona) {
   // Gli attrezzi portati conservano l'assetto da trasporto. Quando sono ai piedi,
   // spoiler alzato e attacchi aperti verso le punte anche cambiando distanza.
   const indosso = calzato && (eTavola(id) || livello === 'medio' || livello === 'vicino')
-  const t = eTavola(id), D = (t ? TAVOLE : SCI)[id] ?? SCI.cresta, K = { fianco: D.fianco, c1: D.c1, c2: D.c2, ...colori }, base = `${id},${livello},${Number(primoPiano(livello))},${K.fianco},${K.c1},${K.c2},`, k = base + Number(indosso); if (FATTE.has(k)) return FATTE.get(k)
-  const F = t ? formaTavola(id) : formaSci(id), l = LIVELLI[livello] ?? 0
+  const junior = suPersona && SCI[id]?.forma === 'bimbo'
+  const t = eTavola(id), D = (t ? TAVOLE : SCI)[id] ?? SCI.cresta, K = { fianco: D.fianco, c1: D.c1, c2: D.c2, ...colori }, base = `${junior ? "junior," : ""}${id},${livello},${Number(primoPiano(livello))},${K.fianco},${K.c1},${K.c2},`, k = base + Number(indosso); if (FATTE.has(k)) return FATTE.get(k)
+  const F = t ? formaTavola(id) : junior ? formaInScala(formaSci(id)) : formaSci(id), l = LIVELLI[livello] ?? 0
   let g
   if (l < 0) {
     const stampo = primoPiano(livello) ? 0 : -l
     // La tavola indossata mantiene le due chiusure complete, ma la
     // lamina sotto i piedi usa il profilo vicino anche in Ultra.
-    g = piena(id, t && indosso ? -l : stampo, K, !t && indosso && F.attacco)
+    g = piena(id, t && indosso ? -l : stampo, K, !t && indosso && F.attacco, junior)
     if (t) g = unite([pulita(g), ...[1, -1].map((s) => {
       const su = pianoSuola(id) - F.alto * 1.03
       const a = attaccoTavola(s, stampo, K.c1, K.c2, F.alto < .01, su)
@@ -210,7 +220,13 @@ const spostata = (g, m) => { const o = pulita(g); o.setAttribute('position', g.a
 const M = (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1))
 /** Quello che si porta: una tavola, oppure i due sci soletta contro soletta (con i bastoni accanto). Punta verso +z, le solette nel piano x = 0. */
 export function portata(id, { livello = 'medio', colori, bastoni = false } = {}) {
-  const k = `portata,${id},${livello},${Number(primoPiano(livello))},${JSON.stringify(colori ?? 0)},${bastoni}`; if (FATTE.has(k)) return FATTE.get(k); const g = geometriaGente(id, livello, colori); let o = g
+  // Due sci accostati nel vano usano lo stampo intermedio anche in
+  // Ultra. Il dettaglio massimo resta sul singolo sci ai piedi.
+  const taglio = !eTavola(id) && livello === 'vicino' ? 'trasporto' : livello
+  const k = `portata,${id},${taglio},${Number(primoPiano(taglio))},${JSON.stringify(colori ?? 0)},${bastoni}`
+  if (FATTE.has(k)) return FATTE.get(k)
+  const g = geometriaGente(id, taglio, colori)
+  let o = g
   if (!eTavola(id)) { const p = [spostata(g, M(0.004, 0, 0, 0, 0, -Math.PI / 2)), spostata(g, M(-0.004, 0, 0, 0, 0, Math.PI / 2))]; if (bastoni) { const b = pulita(geometriaBastone(id, livello === 'vicino' ? 1 : 2)); for (const s of [1, -1]) p.push(spostata(b, M(s * 0.03, 0.075, 0.55, Math.PI / 2 + s * 0.012))) } o = unite(p) }
   o.computeBoundingSphere(); FATTE.set(k, o); return o
 }

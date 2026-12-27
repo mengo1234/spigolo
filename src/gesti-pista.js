@@ -152,7 +152,7 @@ function inVolo(o, X, n, mix) {
     X[4] = interpola(X[4], .57, w)
     X[5] = interpola(X[5], .80, w)
     // La destra va sul bordo esterno, appena davanti all'attacco.
-    v.set(-.120 * k, .066 * k, .355 * k).applyQuaternion(q)
+    v.set(-.120 * k, .066 * k, .355 * o.P.scala).applyQuaternion(q)
     sposta(X, 1, (X[48] + v.x - X[12]) * w, (X[49] + v.y - X[13]) * w, (X[50] + v.z - X[14]) * w)
     X[18] = interpola(X[18], -.48 * k, w)
     X[19] = interpola(X[19], .72 * k, w)
