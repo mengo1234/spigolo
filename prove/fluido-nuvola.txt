@@ -1,9 +1,9 @@
-# sesta prova: gli alberi alle spalle fanno solo ombra
-export SOLO="spalle,ombre vicine,un quarto"
+# settima prova: immagine uguale davvero? e quale combinazione di livello e upscaling rende di più
+G="node prove/giro-fluido.mjs"; P=saxner,bosco,paese,seggiovia
+prova() { POSTI=$P LIVELLO=$1 SU=$2 $G giro $1-$2 7; POSTI=bosco,saxner LIVELLO=$1 SU=$2 $G foto $1-$2; }
 case $GRUPPO in
-1) export POSTI=bosco,lago ;;
-2) export POSTI=paese,festa ;;
-3) export POSTI=seggiovia,terrazza ;;
-4) export POSTI=bosco,saxner LIVELLO=alta ;;
+1) POSTI=paese,seggiovia SOLO=spalle $G pesi spalle; POSTI=paese,lago SOLO=neve $G pesi neve ;;
+2) prova estrema spento; prova estrema qualita; prova estrema prestazioni ;;
+3) prova ultra spento; prova ultra qualita; prova ultra prestazioni ;;
+4) prova alta spento; prova alta qualita; prova alta prestazioni ;;
 esac
-node prove/giro-fluido.mjs pesi spalle; node prove/giro-fluido.mjs foto spalle
