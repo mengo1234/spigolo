@@ -110,6 +110,11 @@ A recupero Codex e scarponi: `prove/ghette.mjs` era rossa già prima, il gambale
 - Resta debole: le facce di base sono due; a media distanza i capelli lunghi sono ancora a strisce; ricci e frangia larghi; la gonna del dirndl fa qualche spigolo quando ballano. Mai provato su un telefono vero.
 - Prove: `volti`, `abiti-banco`, `divisa`, `scarpe-gente`, `calici-misure`, `strati-gambe`, `gambe-pista`, `pantaloni-sagome`, `giacche-pista`, `capelli-berretti`, `berretti-misure`, `storia`, `corpi`, le quattro qui sopra e build passano.
 
-**Capelli da lontano e riprese più indietro** (27/12, in corso, chiesto da chi gioca).
-- `src/telo-capelli.js`: lunghi, caschetto, coda, chignon e trecce oltre i 5 metri sono un telo chiuso con le colonne cucite fra loro.
-- A casa: ho arretrato i primi piani in `regia.js`, `locanda.js`, `carabinieri.js`, `finale.js` e `salita.js`. Solo distanze, nient'altro.
+**Capelli da lontano, riprese più indietro, grafica alta nelle scene** (27/12, finito, chiesto da chi gioca).
+- `src/telo-capelli.js`: lunghi, caschetto, coda, chignon e trecce oltre i 5 metri sono un telo chiuso (`TELI` in `persone-corpo.js`), senza strisce e più leggero di prima. Ho riabbassato i limiti di `capelli-vicini`, `chioma-lunga` e `ciocche-dialoghi`.
+- Nelle scene (dialoghi, banco, arresto, seggiovia, finale) la grafica sale di un livello e poi torna: `Regolatore.inScena` in `qualita.js`, acceso da `scena.bella` in `main.js`. Se la macchina non regge rientra subito e la volta dopo prova con meno. Sul telefono sale solo la finezza dell'immagine; un livello scelto a mano resta quello.
+- `folto()` in `chiome.js`: chi recita ha tutti i peli anche sul telefono. Allo stacco di ripresa niente dissolvenza a puntini.
+- Difetto corretto in `palco.js`: nei dialoghi la distanza di chi parla si misurava dalla camera di gioco, non da quella della scena (`regia.vista`), e in primo piano poteva restare la versione semplice.
+- A casa: ho arretrato i primi piani in `regia.js`, `locanda.js`, `carabinieri.js`, `finale.js` e `salita.js`, di più in verticale. Solo distanze e punto guardato.
+- A qualita: `inScena` sta dentro il tuo `Regolatore`; la tacca salvata (`sicura`) resta quella fuori dalle scene.
+- Ancora debole: sul telefono vero il costo delle scene non è misurato; le facce di base restano due.

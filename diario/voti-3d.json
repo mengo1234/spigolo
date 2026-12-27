@@ -265,5 +265,7 @@
   "trecce": {"prima": 5, "dopo": 8, "foglio": "prove/fogli/persone-trecce-cappuccio.jpg", "nota": "Nascono dai capelli"},
   "cappuccio-abbassato": {"prima": 4, "dopo": 8, "foglio": "prove/fogli/persone-trecce-cappuccio.jpg", "nota": "Stoffa simulata, cuciture e orlo"},
   "vestiti-donna": {"prima": 3, "dopo": 7, "foglio": "prove/fogli/persone-vestiti-fianchi.jpg", "nota": "La stoffa cade dal petto e dietro"},
-  "fianchi": {"prima": 5, "dopo": 7, "foglio": "prove/fogli/persone-vestiti-fianchi.jpg", "nota": "Linea unica dalla vita alla coscia"}
+  "fianchi": {"prima": 5, "dopo": 7, "foglio": "prove/fogli/persone-vestiti-fianchi.jpg", "nota": "Linea unica dalla vita alla coscia"},
+  "persone-capelli-lontani": {"prima": 3, "dopo": 7, "foglio": "persone-capelli-lontani.jpg", "nota": "Oltre i 5 metri lunghi, caschetto, coda, chignon e trecce sono un telo chiuso, senza strisce né buchi. Le punte del caschetto sono ancora un po' squadrate."},
+  "riprese-vicine": {"prima": 4, "dopo": 8, "foglio": "riprese-piu-larghe.jpg", "nota": "Dialoghi, banco, arresto e seggiovia da più indietro, di più col telefono in piedi. La tua spalla copre ancora un angolo nelle riprese da dietro."}
 }

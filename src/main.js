@@ -570,6 +570,7 @@ function ciclo(t) {
     if (S.tempo >= S.durata) { termina(); return }
   }
   cinema.passo(dt, S?.fase === 'scia' ? inOnda(S, dentro()) : null, scena)
+  if (scena) scena.bella = S?.fase === 'scia' && !!((cinema.nome && cinema.nome !== 'valanga') || S.R?.extra?.vivi?.H?.dialogo || dentro()?.locanda?.attiva) // nelle scene la grafica sale: Regolatore.inScena
   if (s === 'mio' || s === 'scelta') scena.passo(dt, posaIdeale(0)); else if (S?.fase !== 'pausa') scena.passo(dt, S?.fluida ? (S.lezione.tipo === 'profilo' ? posaProfilo(S.fluida) : S.R?.extra?.vivi?.inPiedi(posaDa(S.fluida), dt) ?? posaDa(S.fluida)) : posaIdeale(0))
 }
 

@@ -72,18 +72,18 @@ export class Regia {
     let dx = fb.x - fa.x, dz = fb.z - fa.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; let sx = -dz * this.lato, sz = dx * this.lato // di fianco
     const zoom = Math.min(0.1, this.scatto * 0.018); let fov = 34 // i primi piani sono a mezzo busto: la faccia intera addosso allo schermo era troppo
     const prova = () => {
-      if (piano === 'primo') { const d = (alto ? 2.75 : 2.4) - zoom; P.set(fa.x + (dx * 0.88 + sx * 0.47) * d, fa.y + 0.02, fa.z + (dz * 0.88 + sz * 0.47) * d); M.set(fa.x, fa.y - (alto ? 0.31 : 0.2), fa.z); fov = 34 }
-      else if (piano === 'spalla') { const d = alto ? 1.55 : 1.5; P.set(fb.x + dx * d + sx * 0.68, fb.y + 0.24, fb.z + dz * d + sz * 0.68); M.set(fa.x + sx * (alto ? 0.05 : 0.2), fa.y - (alto ? 0.3 : 0.16), fa.z + sz * (alto ? 0.05 : 0.2)); fov = alto ? 42 : 30 }
-      else if (piano === 'tu') { const d = alto ? 2.9 : 2.6; P.set(fb.x + (-dx * 0.9 + sx * 0.42) * d, fb.y + 0.02, fb.z + (-dz * 0.9 + sz * 0.42) * d); M.set(fb.x, fb.y - (alto ? 0.31 : 0.2), fb.z); fov = 34 }
+      if (piano === 'primo') { const d = (alto ? 3.4 : 2.55) - zoom; P.set(fa.x + (dx * 0.88 + sx * 0.47) * d, fa.y + 0.02, fa.z + (dz * 0.88 + sz * 0.47) * d); M.set(fa.x, fa.y - (alto ? 0.38 : 0.2), fa.z); fov = 34 }
+      else if (piano === 'spalla') { const d = alto ? 1.9 : 1.6, w = alto ? 1 : 0.7 /* di lato, se no la tua schiena copre chi parla */; P.set(fb.x + dx * d + sx * w, fb.y + 0.24, fb.z + dz * d + sz * w); M.set(fa.x + sx * (alto ? 0.05 : 0.2), fa.y - (alto ? 0.3 : 0.16), fa.z + sz * (alto ? 0.05 : 0.2)); fov = alto ? 42 : 30 }
+      else if (piano === 'tu') { const d = alto ? 3.5 : 2.75; P.set(fb.x + (-dx * 0.9 + sx * 0.42) * d, fb.y + 0.02, fb.z + (-dz * 0.9 + sz * 0.42) * d); M.set(fb.x, fb.y - (alto ? 0.38 : 0.2), fb.z); fov = 34 }
       else { // i due insieme; col telefono in piedi si guarda di sbieco, da dietro la tua spalla, così ci stanno tutti e due
-        const mx = (fa.x + fb.x) / 2, mz = (fa.z + fb.z) / 2, largo = piano === 'totale', d = (largo ? 5.7 : 3.9) * (alto ? 1.2 : 1), k = alto ? 0.5 : 0.97, q = alto ? 0.92 : 0.24; P.set(mx + (sx * k + dx * q) * d, Math.max(fa.y, fb.y) + (largo ? 0.5 : 0.12), mz + (sz * k + dz * q) * d); M.set(mx, (fa.y + fb.y) / 2 - (alto ? 0.62 : 0.4), mz); fov = alto ? 46 : 34 }
+        const mx = (fa.x + fb.x) / 2, mz = (fa.z + fb.z) / 2, largo = piano === 'totale', d = (largo ? 5.8 : 4) * (alto ? 1.32 : 1), k = alto ? 0.5 : 0.97, q = alto ? 0.92 : 0.24; P.set(mx + (sx * k + dx * q) * d, Math.max(fa.y, fb.y) + (largo ? 0.5 : 0.12), mz + (sz * k + dz * q) * d); M.set(mx, (fa.y + fb.y) / 2 - (alto ? 0.62 : 0.4), mz); fov = alto ? 46 : 34 }
     }
     prova()
     // niente muri, alberi, pali o neve davanti all'obiettivo: se il posto è occupato si passa dall'altra parte, e ci si resta
     if (this.scatto <= dt && this.occupato(mondo, P, M)) { const gira = () => { this.lato *= -1; sx *= -1; sz *= -1; prova() }; gira(); if (this.occupato(mondo, P, M)) gira() }
     const h = mondo.altezza(P.x, P.z) + 0.42; if (P.y < h) P.y = h
     const t = this.t; P.x += Math.sin(t * 0.9) * 0.006; P.y += Math.sin(t * 1.3 + 1) * 0.005 // a mano, appena
-    camera.position.copy(P); camera.up.set(0, 1, 0); camera.lookAt(M); this.fov = fov; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix() } camera.updateMatrixWorld()
+    this.vista ??= { position: new THREE.Vector3() }; this.vista.position.copy(P); camera.position.copy(P); camera.up.set(0, 1, 0); camera.lookAt(M); this.fov = fov; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix() } camera.updateMatrixWorld()
   }
   occupato(mondo, p, m) {
     const dx = m.x - p.x, dz = m.z - p.z, l2 = dx * dx + dz * dz || 1

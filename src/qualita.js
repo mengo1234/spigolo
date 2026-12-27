@@ -92,14 +92,26 @@ export class Regolatore {
   constructor({ tacca = 3, min = 0, max = TACCHE.length - 1, minCorpo = 0, bersaglio = 16.7 } = {}) {
     Object.assign(this, { tacca, min, max, minCorpo, bersaglio }); this.t = 0; this.quadri = []; this.gpu = []; this.agio = 0; this.assesta = 1; this.riposo = 0; this.prova = null
     this.attesa = new Map() // per tacca: quanto aspettare prima di riprovarla, e fino a quando
+    this.scena = null; this.slancio = 2 // nelle scene si sale di tante tacche: vedi inScena
     this.corpoBase = 0; this.corpoMale = 0; this.inutili = 0; this.stabile = 0
   }
   /** minCorpo: fin dove si può scendere se a soffrire è il riconoscimento, anche con un livello scelto a mano. */
-  fissa(tacca, min = tacca, max = tacca, minCorpo = 0) { Object.assign(this, { min, max, minCorpo }); this.sposta(Math.min(max, Math.max(min, tacca))); this.prova = null }
+  fissa(tacca, min = tacca, max = tacca, minCorpo = 0) { this.scena = null; Object.assign(this, { min, max, minCorpo }); this.sposta(Math.min(max, Math.max(min, tacca))); this.prova = null }
   sposta(n) { if (n === this.tacca) return; this.tacca = n; this.quadri.length = this.gpu.length = 0; this.agio = this.corpoMale = this.stabile = 0; this.assesta = 0.7 }
 
-  /** La tacca di cui ci si fida: quella appena provata non conta finché non ha retto. */
-  get sicura() { return this.prova ? this.prova.a - 1 : this.tacca }
+  /**
+   * Nelle scene (dialoghi, banco, arresto, seggiovia) la camera è ferma e non si scia: la grafica sale di `slancio` tacche, e alla fine torna dov'era.
+   * Se la macchina non ce la fa si rientra subito alla tacca di prima, e la scena dopo ci prova con una in meno. Un livello scelto a mano resta quello.
+   */
+  inScena(si, tetto = this.max) {
+    if (si === !!this.scena) return this.tacca
+    if (si) { const da = this.sicura, a = this.min === 0 ? Math.min(tetto, this.max, da + this.slancio) : da; this.prova = null; this.scena = { da, su: a > this.tacca }; if (this.scena.su) this.sposta(a) }
+    else { const { da, su } = this.scena; this.scena = null; if (su) { this.riposo = Math.max(this.riposo, this.t + 3); this.sposta(da) } }
+    return this.tacca
+  }
+
+  /** La tacca di cui ci si fida: quella appena provata non conta finché non ha retto, e quella di una scena mai. */
+  get sicura() { return this.scena?.su ? this.scena.da : this.prova ? this.prova.a - 1 : this.tacca }
 
   /** Quanto ci mette il riconoscimento quando la grafica riposa: è il metro per capire se gli stiamo rubando tempo. */
   corpoLibero(ms) { if (ms > 0) this.corpoBase = this.corpoBase ? Math.min(this.corpoBase * 1.02, this.corpoBase * 0.9 + ms * 0.1) : ms }
@@ -111,6 +123,7 @@ export class Regolatore {
   }
 
   scendi(passi, perche) {
+    if (this.scena?.su && this.tacca > this.scena.da) { this.slancio = Math.max(0, this.slancio - 1); this.scena.su = false; this.sposta(this.scena.da); return } // era la scena di troppo, non il livello
     const da = this.tacca, fallita = this.prova?.a === da; if (fallita) passi = 1 // la tacca di prima andava bene: si torna lì
     const a = Math.min(da, Math.max(perche === 'corpo' ? this.minCorpo : this.min, da - passi))
     if (a === da) return
@@ -135,7 +148,7 @@ export class Regolatore {
     this.corpoOra = corpo
     // ───── il corpo prima di tutto
     if (corpo > 0) {
-      this.conCorpo = this.tacca // dove si stava con la fotocamera accesa: la volta dopo si riparte da qui
+      this.conCorpo = this.sicura // dove si stava con la fotocamera accesa: la volta dopo si riparte da qui
       const base = this.corpoBase || (this.corpoBase = Math.min(corpo, 24)), lento = corpo > Math.max(base * 1.3, base + 5) && corpo > 20
       if (corpo < base) this.corpoBase += (corpo - base) * Math.min(1, dt * 0.4)
       if (this.eraCorpo && this.t - this.eraCorpo.t > 3.5) { // scendere è servito? Se no il collo di bottiglia è altrove
@@ -156,7 +169,7 @@ export class Regolatore {
     const comodo = sali && m < B * 1.08 && lunghi <= 2 && (!g || g < B * 0.65) && (!corpo || corpo < Math.max(this.corpoBase * 1.15, this.corpoBase + 2.5))
     this.agio = comodo ? this.agio + dt : Math.max(0, this.agio - dt * 3)
     const su = this.tacca + 1, chiusa = this.attesa.get(su)
-    if (su <= this.max && this.t > this.riposo && !(chiusa?.fino > this.t) && this.agio > (g && g < B * 0.3 ? 5 : 10)) { this.sposta(su); this.prova = { a: su } }
+    if (!this.scena && su <= this.max && this.t > this.riposo && !(chiusa?.fino > this.t) && this.agio > (g && g < B * 0.3 ? 5 : 10)) { this.sposta(su); this.prova = { a: su } }
     return this.tacca
   }
 }
