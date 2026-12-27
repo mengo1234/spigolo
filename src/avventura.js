@@ -12,7 +12,8 @@ import { cadi } from './caduta.js'
 import { Festa } from './festa.js'
 import { centro } from './mondo.js'
 import * as THREE from 'three'
-import { VENTO } from './oggetti.js'
+import { SOFFIO, VENTO } from './oggetti.js'
+import { VENTO as ARIA } from './vento.js'
 import { suonaMoneta } from './monete.js'
 import { gatto } from './gatti.js'
 import { orme } from './orme-mezzi.js'
@@ -136,7 +137,8 @@ export function incontri(S, dt, A) {
   if (S.gente?.detto) { A.voce.di(S.gente.detto, { forza: false, ritmo: 1.18 }); A.avviso(`«${S.gente.detto}»`, 'info', 2600); S.gente.detto = null }
   if (!S.giro) return
   S.R.mondo.mezzi?.mondo(dt, S, A)
-  VENTO.value += dt; S.R.mondo.animali?.passo(S, dt, A)
+  VENTO.value += dt; { const v = SOFFIO.value, k = 1 - Math.exp(-dt * 1.8); v.x += (Math.min(1.1, ARIA.brezza ?? 0.3) - v.x) * k; v.y += (Math.min(1, ARIA.qui ?? 0) - v.y) * k }
+  S.R.mondo.animali?.passo(S, dt, A)
   const { gare, sorprese, festa } = S.R.extra
   const corsa = gare.griglia?.g ?? gare.attiva?.g ?? null
   if (S.gente && corsa !== S.chiusa) { // in gara la pista è tua: chi ci scia sopra lascia il posto, chi arriva passa altrove

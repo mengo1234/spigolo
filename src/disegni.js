@@ -105,106 +105,62 @@ export function muratura() {
 }
 
 // ───────── I vetri: dentro c'è una stanza che scorre quando ti sposti, davanti le tende, sopra il cielo riflesso
-/** In fondo alle sale nuove: il bancone con le bottiglie, oppure il camino acceso e la cantinetta. */
-function fondoSala(x, w, k, chiara, C) {
-  const da = k ? w * 0.46 : 0, l = w * 0.5, R = (c, a, b, u, v) => { x.fillStyle = c; x.fillRect(da + a, b, u, v) }
-  if (chiara) {
-    R('#4b3a2b', 10, 56, l - 20, 76); for (let f = 0; f < 3; f++) { R('#c9a066', 14, 78 + f * 25, l - 28, 3); for (let q = 0, u = 20; u < l - 34; q++, u += 9 + 7 * C(q + f * 31)) { const h = 11 + 8 * C(q * 3 + f); R(['#5d7d4e', '#7a2f22', '#c99a3a', '#e9e2d0', '#33505e'][Math.floor(C(q * 7 + f * 3) * 5)], u, 78 + f * 25 - h, 5, h); R('rgba(255,255,255,.35)', u + 1, 78 + f * 25 - h, 1.2, h) } }
-    R('#e8e1d4', 0, 146, l, 5); R('#6a7175', 4, 151, l - 8, 34); for (let u = 12; u < l - 10; u += 13) R('rgba(20,24,28,.35)', u, 153, 1.5, 32); R('#b9bdc0', l * 0.4, 124, 26, 22); R('#2b2e31', l * 0.4 + 4, 130, 18, 9)
-  } else {
-    R('#6f6a62', l * 0.12, 36, l * 0.34, 150); for (let q = 0; q < 40; q++) R(`rgba(${C(q) > 0.5 ? '235,228,214' : '30,26,22'},.16)`, l * 0.12 + C(q * 3) * l * 0.28, 38 + C(q * 5) * 140, 14 + 12 * C(q * 7), 8); R('#17110d', l * 0.16, 118, l * 0.26, 52)
-    for (let q = 0; q < 9; q++) { const u = da + l * (0.19 + 0.022 * q), h = 18 + 20 * C(q * 9); x.fillStyle = q % 2 ? '#ffb347' : '#ff7a1c'; x.beginPath(); x.moveTo(u - 7, 168); x.quadraticCurveTo(u - 5, 168 - h * 0.6, u, 168 - h); x.quadraticCurveTo(u + 6, 168 - h * 0.5, u + 7, 168); x.fill() }
-    R('#231a13', l * 0.56, 60, l * 0.4, 116); for (let a = 0; a < 7; a++) for (let b = 0; b < 6; b++) { x.fillStyle = C(a * 7 + b) > 0.25 ? '#5a2030' : '#c7a65a'; x.beginPath(); x.arc(da + l * 0.6 + a * l * 0.053, 74 + b * 18, 5, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.3)'; x.fillRect(da + l * 0.6 + a * l * 0.053 - 2, 71 + b * 18, 2, 2) }
-  }
-}
-/** Otto file, a coppie buia e accesa: 0-1 quattro finestre; 2-3 due sale rustiche; 4-5 due sale chiare, col bancone e le lampade tonde; 6-7 due sale di larice scuro, col camino e la cantinetta. */
+// Le stanze sono costruite in 3D e illuminate fuori dal gioco (strumenti/stanze.py, tende.py): un foglio solo, col colore e, nell'alfa, quanto è lontano ogni punto.
+// Otto file, a coppie spenta e accesa: 0-1 quattro finestre (stube, dispensa, camera, tavolata); 2-3 due stube grandi; 4-5 due sale chiare, col bancone
+// o le vetrate sui monti; 6-7 due sale di larice scuro, col camino o la cantinetta.
 export const FILE_STANZE = 8
-function stanze() {
-  const c = tela(1024, 2048), x = c.getContext('2d'), S = 256
-  for (let r = 0; r < 8; r++) for (let k = 0, n = r < 2 ? 4 : 2; k < n; k++) {
-    const w = 1024 / n, X = k * w, Y = r * S, accesa = r % 2, grande = r > 1, chiara = r >> 1 === 2, scura = r >> 1 === 3, C = (q) => caso(q * 1.7 + k * 5.3 + (r >> 1) * 11.9)
-    x.save(); x.beginPath(); x.rect(X, Y, w, S); x.clip(); x.translate(X, Y)
-    x.fillStyle = chiara ? '#cfc3ae' : scura ? '#7d5a3c' : '#b98248'; x.fillRect(0, 0, w, S)
-    for (let u = 0, q = 0; u < w; u += 15 + 9 * C(q), q++) { const l = (chiara ? 0.03 : 0.05) + (chiara ? 0.05 : 0.2) * C(q * 3); x.fillStyle = C(q) > 0.5 ? `rgba(60,30,10,${l})` : `rgba(255,214,150,${l})`; x.fillRect(u, 0, 14, S); x.fillStyle = chiara ? 'rgba(90,70,50,.12)' : 'rgba(40,20,8,.5)'; x.fillRect(u, 0, 1.4, S) } // la boiserie
-    x.fillStyle = chiara ? '#d9d2c4' : '#6b4322'; x.fillRect(0, 0, w, 34); for (let u = C(1) * 30; u < w; u += 52) { x.fillStyle = chiara ? '#b89a72' : '#3d2512'; x.fillRect(u, 0, chiara ? 6 : 15, 36) } x.fillStyle = 'rgba(30,14,6,.55)'; x.fillRect(0, 34, w, 7) // soffitto e travi
-    if (r > 3) fondoSala(x, w, k, chiara, C)
-    // in fondo: una finestra dall'altra parte, quadretti, corna, la mensola coi piatti
-    for (let q = 0, u = 18 + 30 * C(2) + (r > 3 ? w * (k ? 0 : 0.52) : 0); u < (r > 3 && k ? w * 0.42 : w - 60); q++, u += 74 + 50 * C(q + 4)) {
-      const t = C(q * 7 + 3); if (t < 0.34) { x.fillStyle = '#5a371b'; x.fillRect(u - 5, 62, 58, 66); x.fillStyle = '#cfe2f4'; x.fillRect(u, 67, 48, 56); x.fillStyle = '#5a371b'; x.fillRect(u + 22, 67, 4, 56); x.fillRect(u, 92, 48, 4); x.fillStyle = 'rgba(250,246,236,.85)'; x.fillRect(u, 67, 9, 56); x.fillRect(u + 39, 67, 9, 56) }
-      else if (t < 0.6) { x.fillStyle = '#3a2412'; x.fillRect(u, 66, 40, 34); x.fillStyle = ['#7fa08a', '#8fa7c0', '#c9b287'][Math.floor(C(q) * 3)]; x.fillRect(u + 5, 71, 30, 24); x.fillStyle = '#e8e4da'; x.beginPath(); x.moveTo(u + 5, 92); x.lineTo(u + 17, 76); x.lineTo(u + 35, 95); x.lineTo(u + 5, 95); x.fill() }
-      else if (t < 0.82) { x.fillStyle = '#4a2c14'; x.fillRect(u, 96, 58, 5); for (let e = 0; e < 5; e++) { x.fillStyle = ['#e9e2d2', '#7a2b20', '#e9e2d2', '#2f5a48', '#caa25a'][e]; if (e % 2) x.fillRect(u + 4 + e * 11, 78, 7, 18); else { x.beginPath(); x.arc(u + 8 + e * 11, 87, 8, 0, 7); x.fill() } } }
-      else { x.strokeStyle = '#e4d6b8'; x.lineWidth = 4; for (const l of [-1, 1]) { x.beginPath(); x.moveTo(u + 22, 98); x.quadraticCurveTo(u + 22 + l * 26, 92, u + 22 + l * 24, 66); x.moveTo(u + 22 + l * 17, 90); x.lineTo(u + 22 + l * 34, 80); x.stroke() } x.fillStyle = '#4a2c14'; x.beginPath(); x.ellipse(u + 22, 104, 9, 12, 0, 0, 7); x.fill() }
-    }
-    if (C(20) > 0.55 && r < 4) { const u = w * (0.1 + 0.6 * C(21)); x.fillStyle = '#4f7a63'; x.fillRect(u, 84, 74, 130); for (let a = 0; a < 4; a++) for (let b = 0; b < 7; b++) { x.fillStyle = `rgba(${210 + 30 * C(a + b * 4)},${226},${200},.24)`; x.beginPath(); x.arc(u + 11 + a * 17.5, 96 + b * 18, 6, 0, 7); x.fill() } x.fillStyle = '#3a5a49'; x.fillRect(u - 5, 78, 84, 8) } // la stufa di maiolica
-    // i tavoli apparecchiati, le panche con lo schienale, le sedie col cuore
-    x.fillStyle = 'rgba(48,26,12,.92)'; x.fillRect(0, 168, w, 9); for (let u = 6; u < w; u += 21) x.fillRect(u, 176, 9, 50)
-    for (let q = 0, m = grande ? 3 : 1; q < m; q++) {
-      const cx = w * ((q + 0.5) / m) + 16 * (C(q + 30) - 0.5), L = grande ? 66 : 82
-      x.fillStyle = ['#b8322a', '#f0e6d2', '#3f6a55'][Math.floor(C(q + 31) * 3)]; x.fillRect(cx - L, 184, 2 * L, 26); x.fillStyle = 'rgba(255,250,238,.75)'; x.fillRect(cx - L * 0.45, 184, L * 0.9, 34); x.fillStyle = '#5b3417'; x.fillRect(cx - L - 4, 181, 2 * L + 8, 6)
-      for (let e = 0; e < 5; e++) { const u = cx - L * 0.8 + e * L * 0.38; if (C(e + q * 9 + 40) > 0.55) { x.fillStyle = '#f6c55a'; x.fillRect(u, 164, 9, 17); x.fillStyle = '#fff'; x.fillRect(u, 160, 9, 5) } else if (C(e * 3 + q + 50) > 0.4) { x.fillStyle = '#f4efe4'; x.beginPath(); x.ellipse(u + 5, 180, 12, 3.4, 0, 0, 7); x.fill() } }
-      x.fillStyle = '#fff2b8'; x.fillRect(cx - 2, 166, 4, 14); x.fillStyle = '#ffd36a'; x.beginPath(); x.ellipse(cx, 162, 3, 5, 0, 0, 7); x.fill()
-      for (const l of [-1, 1]) { const u = cx + l * L * 0.62; x.fillStyle = chiara ? '#3b3f42' : scura ? '#6d4a2c' : '#4a2a12'; x.beginPath(); x.moveTo(u - 21, 256); x.lineTo(u - 17, 196); x.quadraticCurveTo(u, 184, u + 17, 196); x.lineTo(u + 21, 256); x.fill(); x.fillStyle = '#b98248'; x.beginPath(); x.moveTo(u, 219); x.bezierCurveTo(u - 13, 206, u - 5, 199, u, 207); x.bezierCurveTo(u + 5, 199, u + 13, 206, u, 219); x.fill() }
-    }
-    // di giorno le stanze spente restano in penombra; poi la lampada, che si accende sopra tutto
-    x.fillStyle = accesa ? 'rgba(120,52,8,.2)' : 'rgba(20,20,26,.72)'; x.fillRect(0, 0, w, S)
-    const b = x.createLinearGradient(0, 120, 0, S); b.addColorStop(0, 'rgba(16,8,4,0)'); b.addColorStop(1, `rgba(16,8,4,${accesa ? 0.5 : 0.62})`); x.fillStyle = b; x.fillRect(0, 0, w, S)
-    for (let q = 0, m = grande ? 3 : 1; q < m; q++) {
-      const cx = w * ((q + 0.5) / m) + 16 * (C(q + 30) - 0.5), cy = 84 + 14 * C(q + 60), R = accesa ? 150 : 74, g = x.createRadialGradient(cx, cy + 12, 0, cx, cy + 12, R)
-      g.addColorStop(0, `rgba(255,224,150,${accesa ? 0.95 : 0.7})`); g.addColorStop(0.22, `rgba(255,190,96,${accesa ? 0.5 : 0.24})`); g.addColorStop(1, 'rgba(255,160,60,0)'); x.globalCompositeOperation = 'lighter'; x.fillStyle = g; x.fillRect(0, 0, w, S); x.globalCompositeOperation = 'source-over'
-      x.fillStyle = '#23150a'; x.fillRect(cx - 1, 0, 2, cy - 16); x.fillStyle = accesa ? '#ffe9b4' : '#e9b765'; x.beginPath(); x.moveTo(cx - 7, cy - 16); x.lineTo(cx + 7, cy - 16); x.lineTo(cx + 25, cy + 8); x.lineTo(cx - 25, cy + 8); x.fill(); x.fillStyle = '#fffbe8'; x.beginPath(); x.ellipse(cx, cy + 9, 13, 4, 0, 0, 7); x.fill()
-    }
-    x.restore()
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t
-}
-function tende() {
-  const c = tela(1024, 2048), x = c.getContext('2d'), S = 256
-  const piega = (x0, x1, y0, y1, col, stringi = 0.6, quadri = false) => { // un telo che si raccoglie verso il basso, con le pieghe
-    const W = x1 - x0, P = (t, v) => x0 + W * t * (1 - stringi * v * v), n = 9
-    for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; x.fillStyle = col; x.beginPath(); x.moveTo(P(a, 0), y0); for (let v = 0; v <= 1.001; v += 0.125) x.lineTo(P(b, v) + Math.sign(W), y0 + (y1 - y0) * v); for (let v = 1; v >= -0.001; v -= 0.125) x.lineTo(P(a, v), y0 + (y1 - y0) * v); x.fill(); for (let e = 0; e < 5; e++) { const c = i / n + e / n / 5, d = c + 1 / n / 5; x.fillStyle = `rgba(74,66,62,${(0.46 * (0.5 - 0.5 * Math.cos(2 * PI * (e + 0.5) / 5 + 0.7 * caso(i)))).toFixed(3)})`; x.beginPath(); x.moveTo(P(c, 0), y0); for (let v = 0; v <= 1.001; v += 0.125) x.lineTo(P(d, v) + Math.sign(W) * 0.6, y0 + (y1 - y0) * v); for (let v = 1; v >= -0.001; v -= 0.125) x.lineTo(P(c, v), y0 + (y1 - y0) * v); x.fill() } }
-    if (quadri) for (let v = 0.04; v < 1; v += 0.11) { x.fillStyle = 'rgba(176,34,30,.42)'; x.beginPath(); x.moveTo(P(0, v), y0 + (y1 - y0) * v); x.lineTo(P(1, v), y0 + (y1 - y0) * v); x.lineTo(P(1, v + 0.05), y0 + (y1 - y0) * (v + 0.05)); x.lineTo(P(0, v + 0.05), y0 + (y1 - y0) * (v + 0.05)); x.fill() }
-  }
-  const pizzo = (X, W, y0, h, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(X, y0); x.lineTo(X + W, y0); x.lineTo(X + W, y0 + h); for (let u = W; u > 0; u -= 16) x.arc(X + u - 8, y0 + h, 8, 0, PI); x.lineTo(X, y0 + h); x.fill(); for (let u = 0; u < W; u += 16) { x.fillStyle = 'rgba(100,86,70,.2)'; x.fillRect(X + u, y0, 6, h) } for (let u = 8; u < W; u += 16) { x.clearRect(X + u - 1.5, y0 + h - 4, 4, 4) } }
-  for (let r = 0; r < 8; r++) for (let k = 0, n = r < 2 ? 4 : 2; k < n; k++) {
-    const w = 1024 / n, X = k * w, Y = r * S, p = 'rgba(247,243,234,.96)'; x.save(); x.beginPath(); x.rect(X, Y, w, S); x.clip()
-    if (r > 1) { if (r < 4 ? k : r > 5 && !k) { piega(X, X + 74, Y, Y + S, p, 0.35); piega(X + w, X + w - 74, Y, Y + S, p, 0.35) } }
-    else if (k === 0) { piega(X, X + 104, Y, Y + S, p); piega(X + w, X + w - 104, Y, Y + S, p) }
-    else if (k === 1) { pizzo(X, w, Y, 44, p); pizzo(X, w, Y + 142, 100, 'rgba(247,243,234,.9)'); x.fillStyle = 'rgba(120,84,40,.95)'; x.fillRect(X, Y + 139, w, 4) }
-    else if (k === 2) { piega(X, X + 92, Y, Y + S, p, 0.5, true); piega(X + w, X + w - 92, Y, Y + S, p, 0.5, true); pizzo(X, w, Y, 30, 'rgba(200,60,52,.95)') }
-    else { pizzo(X, w, Y, 52, p); x.fillStyle = '#5b3417'; x.beginPath(); x.moveTo(X + 58, Y + 248); x.quadraticCurveTo(X + 128, Y + 150, X + 198, Y + 248); x.lineTo(X + 188, Y + 248); x.quadraticCurveTo(X + 128, Y + 166, X + 68, Y + 248); x.fill(); for (let q = 0; q < 7; q++) { const a = PI * (q + 0.7) / 7.4, u = X + 128 - Math.cos(a) * 66, v = Y + 246 - Math.sin(a) * 50; x.fillStyle = '#f7f0dc'; x.fillRect(u - 2, v - 16, 4, 16); x.fillStyle = '#ffe08a'; x.beginPath(); x.ellipse(u, v - 20, 3, 5, 0, 0, 7); x.fill() } } // l'arco con le candele
-    x.restore()
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.premultiplyAlpha = true; t.anisotropy = 4; return t
-}
 let vetrina = null
-function* faiVetri() { if (!vetrina) { const a = stanze(); yield; const b = tende(); yield; vetrina = { stanze: a, tende: b } } }
+/** I due fogli arrivano dalla rete: finché non ci sono (`pronte` 0) dietro ai vetri c'è penombra. */
+function* faiVetri() {
+  if (vetrina) return
+  const base = `${import.meta.env?.BASE_URL ?? '/'}interni/`, pronte = { value: 0 }, carica = (f) => { const t = new THREE.TextureLoader().load(base + f, () => { pronte.value += 0.5 }, undefined, () => console.warn('[vetri] manca ' + f)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t }
+  vetrina = { stanze: carica(fissa() > 1024 ? 'stanze.webp' : 'stanze-piccole.webp'), tende: carica('tende.webp'), pronte }
+}
 /** Quello che c'è davvero intorno, fotografato una faccia per volta quando si arriva (fabbrica.js): `quanto` 0 finché non è pronto. */
 export const DINTORNI = { cubo: { value: null }, quanto: { value: 0 } }
+/** Quanti passi fa lo sguardo dentro la stanza: 0 sui telefoni deboli (immagine ferma), 16 sui PC. */
+const PASSI = { get value() { return PASSI_STANZA[ADESSO.nome] ?? 8 } }, PASSI_STANZA = { leggera: 0, media: 5, alta: 7, ultra: 10 }
 export function vetri() {
   DINTORNI.cubo.value ??= new THREE.CubeTexture()
   const m = new THREE.MeshStandardMaterial({ roughness: 0.05, metalness: 0, emissive: 0xffffff, emissiveIntensity: 1, envMapIntensity: 1.7 })
   return conOpera(m, 'vetri', (s) => {
-    s.uniforms.stanze = { value: vetrina.stanze }; s.uniforms.tende = { value: vetrina.tende }; s.uniforms.dintorni = DINTORNI.cubo; s.uniforms.quantoDintorni = DINTORNI.quanto
-    s.vertexShader = sost(sost(s.vertexShader, '#include <common>', '#include <common>\nvarying vec2 vUvV;'), '#include <begin_vertex>', '#include <begin_vertex>\nvUvV=uv;')
-    let f = sost(s.fragmentShader, '#include <common>', '#include <common>\nuniform sampler2D stanze, tende; uniform samplerCube dintorni; uniform float quantoDintorni; varying vec2 vUvV; vec3 dentro, telo; float copre, vivo, brina;')
+    s.uniforms.stanze = { value: vetrina.stanze }; s.uniforms.tende = { value: vetrina.tende }; s.uniforms.pronte = vetrina.pronte; s.uniforms.dintorni = DINTORNI.cubo; s.uniforms.quantoDintorni = DINTORNI.quanto; s.uniforms.tempo = TEMPO; s.uniforms.passiStanza = PASSI
+    s.vertexShader = sost(sost(s.vertexShader, '#include <common>', '#include <common>\nattribute vec4 color; varying vec2 vUvV; flat varying vec4 vMetro;'), '#include <begin_vertex>', '#include <begin_vertex>\nvUvV=uv; vMetro=color;')
+    let f = sost(s.fragmentShader, '#include <common>', '#include <common>\nuniform sampler2D stanze, tende; uniform samplerCube dintorni; uniform float quantoDintorni, pronte, tempo, passiStanza; varying vec2 vUvV; flat varying vec4 vMetro; vec3 dentro, telo; float copre, vivo, brina, sveglia;')
     f = sost(f, '#include <map_fragment>', `{
       float riga=clamp(floor((1.-vUvV.y)*8.),0.,7.), n=riga<2.?4.:2.; vec2 passo=vec2(1./n,.125), cas=vec2(floor(vUvV.x*n),7.-riga), l=(vUvV-cas*passo)/passo;
       vec3 P=-vViewPosition, px=dFdx(P), py=dFdy(P), N=normalize(cross(px,py)), R=normalize(P); if(dot(N,R)>0.) N=-N;
       vec2 ux=dFdx(vUvV), uy=dFdy(vUvV); float giu=max(.12,-dot(R,N)), E=dot(px,px), F=dot(px,py), G=dot(py,py), D=max(E*G-F*F,1e-14);
       vec3 L=R/giu+N; float dx=dot(L,px), dy=dot(L,py); vec2 sposta=((G*dx-F*dy)/D*ux+(E*dy-F*dx)/D*uy)/passo; // un metro dentro, in quadri della finestra
-      // la stanza è una scatola: si cerca dove lo sguardo tocca il fondo, un fianco, il soffitto o il pavimento
-      float K=riga<2.?.6:.74, fondo=riga<2.?2.3:3.2; vec2 mezza=vec2(.5/K), q=l-.5, muro=(mezza-q*sign(sposta))/(abs(sposta)+1e-4); float tl=min(muro.x,muro.y), t=min(fondo,tl); vec2 h=(q+sposta*t)*K+.5; float scuro=1.;
-      if(tl<fondo){ if(muro.x<muro.y){ h=vec2(.03+.3*t/fondo,clamp(h.y,.36,.98)); scuro=mix(.85,.5,t/fondo); } else if(sposta.y>0.){ h=vec2(h.x,.985-.09*fract(t*1.4)); scuro=.7; } else { h=vec2(h.x,.03+.05*t/fondo); scuro=.55; } }
-      h=clamp(h,.006,.994); dentro=textureGrad(stanze,(cas+h)*passo,ux*K,uy*K).rgb*scuro; vec4 te=textureGrad(tende,(cas+clamp(l+sposta*.07,.004,.996))*passo,ux,uy);
-      telo=te.rgb; copre=te.a; vivo=mod(riga,2.);
+      if(vMetro.r<.99){ vec3 No=normalize(vNormal), To=normalize(cross(mat3(viewMatrix)*vec3(0.,1.,0.),No)); if(dot(No,R)>0.) No=-No; vec3 Lo=R/max(.12,-dot(R,No))+No; Lo/=1.+.95*length(Lo); sposta=vec2(dot(Lo,To)*vMetro.r*(vMetro.b<.4?-4.:4.),dot(Lo,cross(normalize(vNormal),To))*vMetro.g*4.); } // la finestra dice le sue misure: conto esatto, senza gradini
+      // l'immagine è presa da 3 metri fuori: lungo lo sguardo il punto ci corre dritto se si va a passi uguali di s=t/(3+t). Si cammina finché si è dietro a quello che c'è disegnato
+      vec2 K=riga<2.?vec2(.6):vec2(.74); float sf=.667; if(vMetro.r<.99) K=clamp(K/(4.*vMetro.rg*(riga<2.?vec2(1.1,1.15):vec2(3.9,2.15))),vec2(.42),vec2(1.)); // in scala vera, larga o stretta che sia la finestra
+      vec2 q=l-.5, H0=.5+K*q, H1=.5+K*(q*(1.-sf)+3.*sf*sposta), dH=H1-H0; vec2 gx=ux*K, gy=uy*K; float fini=max(length(ux/passo),length(uy/passo));
+      #define FOGLIO(h) (cas+vec2(1.-abs(1.-mod(abs(h.x),2.)),h.y)*vec2(.994)+.003)*passo
+      float s0=0., s1=1., e0=0., nP=fini>.03||passiStanza<1.?0.:passiStanza; vec2 h=mix(H0,H1,.8);
+      if(nP>0.){ float eP=1.; // le distanze nel foglio sono quelle della stanza vuota, morbide apposta (strumenti/stanze.py): di sbieco non si strappa niente
+        #define FONDO_A(q_) { vec2 g=mix(H0,H1,q_); g.y=clamp(g.y,0.,1.); d=(1.-textureGrad(stanze,FOGLIO(g),gx,gy).a)*6.; d=d/(3.+d)/sf; }
+        for(int i=1;i<=20;i++){ float a=float(i)/nP, d; if(a>1.001) break; FONDO_A(a) float e=d-a; if(e<=0.){ s1=a; e0=e; break; } s0=a; eP=e; }
+        for(int i=0;i<3;i++){ float a=mix(s0,s1,clamp(eP/(eP-e0+1e-5),.08,.92)), d; FONDO_A(a) float e=d-a; if(e<=0.){ s1=a; e0=e; } else { s0=a; eP=e; } }
+        h=mix(H0,H1,s1); }
+      float oltre=max(0.,abs(h.x-.5)-.5)+max(0.,abs(h.y-.5)-.5)*1.6; h.y=clamp(h.y,0.,1.);
+      dentro=textureGrad(stanze,FOGLIO(h),gx,gy).rgb*exp(-1.1*oltre);
+      // il fuoco nel camino e le candele tremano
+      float foco=riga>5.&&cas.x<.5?exp(-dot((h-vec2(.505,.42))*vec2(9.,7.),(h-vec2(.505,.42))*vec2(9.,7.))):0.; dentro*=1.+(.014+.2*foco)*(sin(tempo*11.+cas.x*3.)*.5+sin(tempo*17.3+1.7)*.3+sin(tempo*6.1)*.4);
+      vec2 lt=clamp(l+sposta*.07,.004,.996), ct=riga<2.?vec2((cas.x+lt.x)*.25,.5+.5*lt.y):vec2(.5*lt.x+((riga<4.&&cas.x>.5)||(riga>5.&&cas.x<.5)?0.:.5),.5*lt.y);
+      vec2 kt=riga<2.?vec2(1.,4.):vec2(1.,4.); vec4 te=textureGrad(tende,ct,ux*kt,uy*kt); telo=te.rgb; copre=te.a*step(.9,pronte); dentro*=smoothstep(.9,1.,pronte); vivo=mod(riga,2.); sveglia=vivo>.5?1.:step(.42,fract(sin(dot(floor(vMetro.rgb*60.)+vec3(cas*7.,riga),vec3(12.99,78.23,37.7)))*43758.5));
       // la brina cresce dagli angoli in basso, a felci
       vec2 b=vec2(min(l.x,1.-l.x),l.y); float fe=in3(vec3(vPm*7.))*.5+in3(vec3(vPm*23.))*.3+in3(vec3(vPm*61.))*.2; brina=smoothstep(.16,.02,length(b*vec2(1.,1.25))-.2*(fe-.5)-.03)*(.35+.65*smoothstep(.35,.65,fe));
       diffuseColor.rgb=mix(telo*.7+vec3(.012)*(1.-copre),vec3(.8,.86,.93),brina*.75); dentro*=1.-brina*.8; }`)
-    f = sost(f, '#include <emissivemap_fragment>', 'totalEmissiveRadiance=dentro*(1.-copre*.95)*(vivo>.5?.62:.4)+telo*(vivo>.5?vec3(.17,.12,.065):vec3(.012));')
+    f = sost(f, '#include <emissivemap_fragment>', `totalEmissiveRadiance=(vivo>.5?pow(dentro,vec3(1.22))*vec3(1.3,.97,.66):dentro*.4)*(1.-copre*.95)+telo*(vivo>.5?vec3(.17,.12,.065):vec3(.012));
+      #ifdef USE_FOG
+      if(uGiorno.w>.01){ // di notte l'occhio è aperto: la lampada non deve bruciare la stanza, e quasi tutte sono abitate; qualcuna dorme
+        vec3 q=pow(dentro,vec3(1.38))*vec3(1.30,.84,.42)*mix(.02,1.5,sveglia)*(1.-copre*.92)+(telo+.04*copre)*vec3(.62,.36,.15)*sveglia; q*=1./(1.+2.9*dot(q,vec3(.3,.5,.2))); totalEmissiveRadiance=mix(totalEmissiveRadiance,q,uGiorno.w); }
+      #endif`)
     f = sost(f, '#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor=vec3(.1); material.specularColorBlended=vec3(.1);')
     // sul vetro, davanti a tutto: neve, bosco e monti che ha di fronte
     f = sost(f, '#include <opaque_fragment>', `{ vec3 vv=normalize(vViewPosition); float ra=pow(1.-clamp(dot(normal,vv),0.,1.),5.), Fr=(.075+.9*ra)*quantoDintorni*(1.-.7*brina); vec3 rw=inverseTransformDirection(reflect(-vv,normalize(normal+.006*vec3(in3(vPm*2.)-.5,in3(vPm*2.+9.)-.5,0.))),viewMatrix); outgoingLight=mix(outgoingLight,textureCube(dintorni,vec3(-rw.x,rw.yz)).rgb,Fr); }\n#include <opaque_fragment>`)
-    s.fragmentShader = f
+    s.fragmentShader = '#define LUCE_SUA\n' + f // luce.js: di notte la stanza accesa la regola questo disegno
   })
 }
 

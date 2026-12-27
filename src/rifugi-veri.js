@@ -1,6 +1,7 @@
 // I quattordici rifugi di Racines-Giovo, uno per uno, modellati guardando gli edifici veri (Street View, foto pubbliche, satellite)
 // sulle piante di OpenStreetMap. Nessuna immagine è stata copiata: forme, colori e materiali sono rifatti qui.
 // +z è il davanti, 0,57 il piano di terrazze e pavimenti; il terreno sta attorno a 0,1.
+import { focolare } from './focolare.js'
 import * as THREE from 'three'
 import { casaOspiti, chiudiVeranda } from './malghe-ospiti.js'
 import { abeteWald, fioriKalcher, genziana, tavolaWasser } from './malghe-intagli.js'
@@ -139,7 +140,7 @@ function* saxner(M) {
   C.entro(-12.7, 0, -5.3, -PI / 2, () => C.scritta('Saxnerhütte', 4.4, 0, 3.02, 0.03, { colore: '#5a2a10', serif: true, stile: 'rilievo' }))
   yield
   // il tratto bianco più sporgente a destra della porta, con la panca
-  C.entro(3.6, 0, -0.52, 0, () => { faccia(C, M, { w: 5.3, y0: 0.57, cima: [[-2.65, 3.3], [2.65, 3.3]], fasce: [{ m: M.intonaco }], ap: [{ x: -1.1, y: 1.45, w: 1.05, h: 1.1, cornice: M.legno, telaio: M.telaioLegno, p: 0.12, fiori: 1 }, { x: 1.2, y: 1.45, w: 1.05, h: 1.1, cornice: M.legno, telaio: M.telaioLegno, p: 0.12, fiori: 1 }] }); C.quad(M.intonaco, [-2.65, 0.57, -0.3], [-2.65, 0.57, 0], [-2.65, 3.3, 0], [-2.65, 3.3, -0.3]); C.quad(M.intonaco, [2.65, 0.57, 0], [2.65, 0.57, -0.3], [2.65, 3.3, -0.3], [2.65, 3.3, 0]); C.scatola(4.6, 0.08, 0.42, M.mieleP, 0, 1.02, 0.3); for (const u of [-2, 0, 2]) C.scatola(0.1, 0.42, 0.36, M.vecchio, u, 0.78, 0.3) })
+  C.entro(3.6, 0, -0.41, 0, () => { faccia(C, M, { w: 5.3, y0: 0.57, cima: [[-2.65, 3.3], [2.65, 3.3]], fasce: [{ m: M.intonaco }], ap: [{ x: -1.1, y: 1.45, w: 1.05, h: 1.1, cornice: M.legno, telaio: M.telaioLegno, p: 0.12, fiori: 1 }, { x: 1.2, y: 1.45, w: 1.05, h: 1.1, cornice: M.legno, telaio: M.telaioLegno, p: 0.12, fiori: 1 }] }); C.quad(M.intonaco, [-2.65, 0.57, -0.3], [-2.65, 0.57, 0], [-2.65, 3.3, 0], [-2.65, 3.3, -0.3]); C.quad(M.intonaco, [2.65, 0.57, 0], [2.65, 0.57, -0.3], [2.65, 3.3, -0.3], [2.65, 3.3, 0]); C.scatola(4.6, 0.08, 0.42, M.mieleP, 0, 1.02, 0.3); for (const u of [-2, 0, 2]) C.scatola(0.1, 0.42, 0.36, M.vecchio, u, 0.78, 0.3) })
   yield
   C.entro(-2.55, 0, -0.55, 0, () => { tabella(C, M, 'Saxnerhütte', 1.5, 0, 2.86, 0.12, { serif: true, stile: 'incisa', fondo: '#ecca92', colore: '#3c1c0a', legno: M.chiaro }); lanterna(C, M, 0.9, 2.2, 0.03); menuMuro(C, M, -0.92, 1.62, 0.05, 'menu2', 0.44) })
   yield
@@ -574,7 +575,7 @@ function* rinneralm(M) {
       C.asta([-W - 0.5, 5.07, 8.12], [W + 0.5, 5.07, 8.12], 0.3, 0.05, M.zinco); C.asta([-W - 0.5, 4.02, 8.2], [W + 0.5, 4.02, 8.2], 0.09, 0.22, M.antracite); C.asta([-W - 0.5, 3.86, 8.16], [W + 0.5, 3.86, 8.16], 0.05, 0.12, M.vecchio)
       for (let k = 0; k <= 12; k++) { const x = -W + k * (2 * W) / 12; C.asta([x, 3.67, -0.1], [x, 3.67, 7.9], 0.1, 0.16, M.vecchio) } } // le travi che reggono la balconata
     for (const l of [-1, 1]) C.scatola(0.24, 1.15, 8, M.intonaco, l * (W + 0.4), 4.55, 4.1); cuscino(C, M, 2 * W + 1, 0.1, 0.26, 0, 5.12, 8.1)
-    for (let x = -15.6; x <= 16; x += 6.24) { C.tondo([x, 0.1, 7.2], [x, 3.85, 7.2], 0.16, M.ferro, 14); C.in(1, () => { C.scatola(0.52, 0.04, 0.52, M.ferro, x, 0.6, 7.2); C.scatola(0.46, 0.05, 0.46, M.ferro, x, 3.79, 7.2); for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) C.tondo([x + i * 0.2, 0.62, 7.2 + j * 0.2], [x + i * 0.2, 0.655, 7.2 + j * 0.2], 0.026, M.zinco, 6); for (const z of [2.2, 5]) { C.tondo([x + 2.2, 3.7, z], [x + 2.2, 3.76, z], 0.13, M.zinco, 12, 0.13, false); C.tondo([x + 2.2, 3.71, z], [x + 2.2, 3.76, z], 0.11, M.luce, 12) } }) }
+    for (let x = -15.6; x <= 16; x += 6.24) { C.tondo([x, 0.1, 7.2], [x, 3.85, 7.2], 0.16, M.ferro, 14); C.in(1, () => { C.scatola(0.52, 0.04, 0.52, M.ferro, x, 0.6, 7.2); C.scatola(0.46, 0.05, 0.46, M.ferro, x, 3.79, 7.2); for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) C.tondo([x + i * 0.2, 0.62, 7.2 + j * 0.2], [x + i * 0.2, 0.655, 7.2 + j * 0.2], 0.026, M.zinco, 6); C.lume(x + 2.2, 3.6, 3.6, 2.6, '#ffe2bd', { giu: 1, forza: 1.3 }); for (const z of [2.2, 5]) { C.tondo([x + 2.2, 3.7, z], [x + 2.2, 3.76, z], 0.13, M.zinco, 12, 0.13, false); C.tondo([x + 2.2, 3.71, z], [x + 2.2, 3.76, z], 0.11, M.luce, 12) } }) }
     fronteRinneralm(C, M, W, Z1, alto, Rv)
     // fianchi e retro
     for (const l of [-1, 1]) C.entro(l * W, 0, -1.5, l * PI / 2, () => { const a = l > 0 ? 7.7 : 7, ap = [{ x: 0, y: 0.8, w: 7, h: 2.3, tipo: 'vetrata', croce: [5, 1], telaio: M.telaioScuro, sala: [l > 0 ? 5 : 4, 0, 1, true] }, { x: l * -5, y: 4.6, w: 5, h: 1.7, tipo: 'vetrata', croce: [3, 1], telaio: M.telaioScuro, sala: [l > 0 ? 3 : 2, 0, 1, l > 0] }]; C.in(1, () => { zoccolatura(C, M.antracite, 19, 0.1, 0.72, ap, { passo: 1.35 }); giunti(C, M.intonaco, 19, 0.74, 3.98, ap, { passo: 2.4, righe: [2.05], fori: true }) }); faccia(C, M, { w: 19, y0: 0.1, cima: [[-9.5, a], [9.5, a]], fasce: [{ a: 4, m: M.intonaco }, { m: Rv, sp: 0.06 }], ap }) })
@@ -604,13 +605,13 @@ function* rinneralm(M) {
   // il portale scuro attorno al fuoco: quattro gambe grosse e piegate, il telaio in alto che sale verso uno spigolo solo
   C.entro(-9.4, 0.57, 9.8, 0, () => { const bruno = M.T('metallo', 0x35292a, { neve: 0.5 }), P = [[-3.1, 2.4], [3.1, 2.4], [3.1, -2.4], [-3.1, -2.4]], Q = [[-1.75, 3.7, 1.45], [1.75, 4.95, 1.45], [1.75, 4.1, -1.45], [-1.75, 3.55, -1.45]]
     P.forEach(([x, z], k) => { const q = Q[k]; C.smussa([x, 0, z], q, 0.46, 0.5, bruno, 0.02, [0, 0, 1]); C.smussa(q, Q[(k + 1) % 4], 0.4, 0.44, bruno, 0.02, [0, 1, 0]); C.scatola(0.8, 0.05, 0.8, M.ferro, x, 0.025, z); C.in(1, () => { C.tocca(x, z, 0.36, 0.36, { y: 0.006 }); for (const a of [-0.31, 0.31]) for (const b of [-0.31, 0.31]) C.tondo([x + a, 0.05, z + b], [x + a, 0.09, z + b], 0.03, M.zinco, 6) }) })
-    C.tondo([0, 0, 0], [0, 0.55, 0], 0.9, M.ferro, 14); C.tondo([0, 0.55, 0], [0, 0.6, 0], 0.75, M.buio, 14); C.tondo([0, 3.2, 0], [0, 4.4, 0], 0.5, M.ferro, 10, 0.25) })
+    focolare(C, M, Q) })
   yield
   tavoli(C, M, [-17, -4.4, 3.4, 7, 10.6, 14.2, 17.8].flatMap((x) => [[x, 5.4], [x, 8.6], [x, 11.8], [x, 15]]).filter(([x, z]) => !(x > -6 && x < 3 && z > 13)), { m: M.scuroP, gente: 0.24, seme: 4 }); tavoli(C, M, [[-13, 15], [-9.4, 15]], { m: M.scuroP, gente: 0.4, seme: 9 })
   yield
   for (const [x, z] of [[5.2, 7], [12.4, 7], [8.8, 13.4], [16, 13.4]]) ombrellone(C, M, x, z, { aperto: true, m: M.tela, r: 2, h: 2.8 })
   yield
-  for (const [x, z] of [[-6.2, 7.2], [5.2, 10.2], [12.4, 10.2], [-14.6, 11]]) fungo(C, M, x, z); lavagna(C, M, 2.8, 16.8, 0.57, -0.3); C.sentiero([[-1, 18.4], [-1.6, 22], [1, 26]], 3); rastrelliera(C, M, -12, 19, 6, 2); rastrelliera(C, M, 7, 19, 6, 5); rastrelliera(C, M, 14.5, 19, 5, 9); sciPiantati(C, M, -7, 19.2, 8, 0.4, 5, 0.1); inPiedi(C, [[-1, 19.4, 2.7, 0.1], [1.4, 19, -2.6, 0.1], [0, 11, 0.4, 0.57], [-3, 13, 1.7, 0.57]], 3); bandiera(C, M, 21.4, 17, 5.4); bandiera(C, M, 21.4, 14.4, 5.4, [M.verde, M.bianco, M.rosso].slice(0, 3))
+  for (const [x, z] of [[-6.2, 7.2], [5.2, 10.2], [12.4, 10.2], [-14.6, 11]]) fungo(C, M, x, z); lavagna(C, M, 2.8, 16.8, 0.57, -0.3); C.sentiero([[-1, 18.4], [-1.6, 22], [1, 26]], 3); rastrelliera(C, M, -12, 19, 6, 2); rastrelliera(C, M, 7, 19, 6, 5); rastrelliera(C, M, 14.5, 19, 5, 9); sciPiantati(C, M, -7, 19.2, 8, 0.4, 5, 0.1); inPiedi(C, [[-1, 19.4, 2.7, 0.1], [1.4, 19, -2.6, 0.1], [0, 11, 0.4, 0.57], [-3, 13, 1.7, 0.57]], 3); bandiera(C, M, 21.4, 17, 5.4); bandiera(C, M, 21.4, 14.4, 5.4, 'italia')
   return C.chiudi()
 }
 
@@ -758,7 +759,7 @@ function* stubn(M) {
     C.in(1, () => {
       for (let x = -4.4; x < 4.6; x += 0.8) C.scatola(0.12, 0.15, 0.24, M.miele, x, 3.08, 0.09)
       for (const x of [-4.25, 2.6]) lanterna(C, M, x, 2.0, 0.025); menuMuro(C, M, 0.42, 1.3, 0.02, 'menu', 0.5)
-      C.asta([0, 5.02, 0.24], [0, 4.94, 0.62], 0.035, 0.035, M.ferroA); C.tondo([0, 4.94, 0.62], [0, 4.82, 0.62], 0.05, M.ferroA, 8, 0.14, false); C.scatola(0.12, 0.05, 0.12, M.luce, 0, 4.84, 0.62)
+      C.asta([0, 5.02, 0.24], [0, 4.94, 0.62], 0.035, 0.035, M.ferroA); C.tondo([0, 4.94, 0.62], [0, 4.82, 0.62], 0.05, M.ferroA, 8, 0.14, false); C.scatola(0.12, 0.05, 0.12, M.luce, 0, 4.84, 0.62); C.lume(0, 4.75, 0.62, 2.2, '#ffd6a0', { giu: 1, forza: 1.5 })
     })
   })
   yield

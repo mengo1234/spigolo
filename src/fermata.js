@@ -57,15 +57,5 @@ export function* fermata(C) {
   C.impronta(-W / 2 + lc / 2, 0, lc, D); C.impronta((X + W / 2) / 2, -D / 2 + 0.2, W / 2 - X, 0.5); C.impronta(xm + 0.2, 0.5, W / 2 - X + 0.5, D + 0.9, 0, true, 0.07)
 }
 
-/** Le bandiere delle nazioni di chi viene a sciare: strisce nel verso in cui pendono (v = in piedi, o = coricate), più quello che ci sta sopra. */
-const BANDIERE = [['v', 0x1f8a4c, 0xf2f2ee, 0xc9262e], ['v', 0x20459c, 0x20459c, 0x20459c, 'stelle'], ['v', 0x17181a, 0xf0c21c, 0xc9262e], ['v', 0x8fb8dc, 0xf2f2ee, 0x8fb8dc], ['v', 0xc9262e, 0xf2f2ee, 0xc9262e], ['v', 0xc9262e, 0xc9262e, 0xc9262e, 'croce'], ['v', 0x17181a, 0xc9262e, 0xf0c21c], ['v', 0xc9262e, 0xf2f2ee, 0xc9262e]]
-/** La bandiera k appesa a un'asta alta `alto`: quadrilateri [a, b, c, d, colore] col piede in (0, 0, 0), telo verso +x. */
-export function bandieraNazione(k, alto = 8.2) {
-  const [, a, b, c, extra] = BANDIERE[k % BANDIERE.length], Q = [], L = 1.25, A = 3.5, ny = 7, onda = (u, v) => 0.13 * (0.35 + v) * Math.sin(u * 3.1 + v * 4.2 + k * 1.7), P = (u, v, s = 0) => [0.07 + u * L * (1 - 0.05 * v), alto - 0.18 - v * A - 0.05 * u * v, onda(u, v) + s]
-  const doppio = (p, q, r, t, col) => { Q.push([p, q, r, t, col]); Q.push([t, r, q, p, col]) }
-  for (let j = 0; j < ny; j++) for (let i = 0; i < 6; i++) doppio(P(i / 6, (j + 1) / ny), P((i + 1) / 6, (j + 1) / ny), P((i + 1) / 6, j / ny), P(i / 6, j / ny), [a, b, c][Math.floor(i / 2)])
-  const toppa = (u, v, du, dv, col) => { for (const s of [0.012, -0.012]) { const q = [P(u - du, v + dv, s), P(u + du, v + dv, s), P(u + du, v - dv, s), P(u - du, v - dv, s)]; Q.push([...(s > 0 ? q : q.reverse()), col]) } }
-  if (extra === 'stelle') for (let i = 0; i < 12; i++) { const t = i * PI / 6; toppa(0.5 + 0.29 * Math.cos(t), 0.4 + 0.104 * Math.sin(t), 0.035, 0.0125, 0xf6d22c) }
-  if (extra === 'croce') { toppa(0.5, 0.4, 0.3, 0.036, 0xf4f4f0); toppa(0.5, 0.4, 0.1, 0.108, 0xf4f4f0) }
-  return Q
-}
+/** Le bandiere delle nazioni di chi viene a sciare, nell'ordine in cui stanno sulla terrazza: le stampe sono in bandiere.js. */
+export const NAZIONI = ['italia', 'europa', 'belgio', 'celeste', 'austria', 'svizzera', 'germania', 'austria']

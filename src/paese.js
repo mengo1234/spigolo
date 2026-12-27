@@ -23,8 +23,10 @@ import { ADESSO } from './edifici-livelli.js'
 import { Quartiere } from './quartiere.js'
 import { materiali } from './edile.js'
 import { strade, materialiStrade, Tela, granito } from './strade.js'
+import { SteccatiPaese, STANGHE, LATO } from './steccati-paese.js'
 import { costaEnzian } from './costa-enzian.js'
-import { FERMATA, tettoFermata, bandieraNazione } from './fermata.js'
+import { FERMATA, tettoFermata, NAZIONI } from './fermata.js'
+import { drappi } from './bandiere.js'
 
 /** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome; rastrelli [angolo dal davanti, metri]: da dove si cerca posto per le rastrelliere. */
 const POSTI = {
@@ -420,7 +422,7 @@ function facciate() {
   }
   mk.putImageData(n, 0, 0)
   const tex = (img, colore) => { const t = new THREE.CanvasTexture(img); if (colore) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return t }
-  const luci = document.createElement('canvas'); luci.width = W; luci.height = H; luci.getContext('2d').drawImage(cl, 0, 0, W, H) // le luci bastano a metà risoluzione (meno memoria)
+  const luci = document.createElement('canvas'); luci.width = W; luci.height = H; { const k = luci.getContext('2d'); k.fillStyle = '#000'; k.fillRect(0, 0, W, H); k.drawImage(cl, 0, 0, W, H) /* sul nero: da trasparente la scheda grafica leggeva il colore pieno del muro, e di notte le case brillavano intere */ } // le luci bastano a metà risoluzione (meno memoria)
   return { map: tex(c, true), normalMap: tex(m), emissiveMap: tex(luci, true) }
 }
 
@@ -576,7 +578,7 @@ export class Paese {
   margine(x, z) { return this.mondo.piste.vicina(x, z, this._p).margine }
 
   /** Le case vicine si montano strada facendo. */
-  aggiorna(x, z, tutto) { this.quartiere.aggiorna(x, z, tutto); this.macchine.aggiorna(x, z); this.grumi?.aggiorna(x, z); if (!this.viottolo && this.mondo.matNeve) this.gruppo.add(this.viottolo = viottolo(this.mondo, VIOTTOLO, 2, (a, b) => this.suolo(a, b))) }
+  aggiorna(x, z, tutto) { this.quartiere.aggiorna(x, z, tutto); this.macchine.aggiorna(x, z); this.grumi?.aggiorna(x, z); this.steccati?.aggiorna(x, z); if (!this.viottolo && this.mondo.matNeve) this.gruppo.add(this.viottolo = viottolo(this.mondo, VIOTTOLO, 2, (a, b) => this.suolo(a, b))) }
   /** A ogni fotogramma: il traffico. */
   passa(t, x, z) { this.gente ??= new GentePaese(this); this.traffico.muovi(t, x, z, this.macchine, ADESSO.nome, this.gente.passa(t, x, z)) }
   occupa(x, z, r) { for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) this.celle.add(i * 8192 + j) }
@@ -727,16 +729,17 @@ export class Paese {
   }
   /** Le otto bandiere sul bordo della terrazza, dove finisce la pista: il filo è quello vero, qualche metro più vicino alla stazione: nel gioco la pista finisce prima. */
   bandiere() {
-    const quota = this.suolo(284, -1300)
+    const quota = this.suolo(284, -1300), stoffe = []
     for (let k = 0; k < 8; k++) {
       let x = 285.5 + k * 2.4, z = -1308; for (let n = 0; n < 40 && this.suolo(x, z) < quota - 0.75 && this.margine(x, z + 0.8) < -1; n++) z += 0.4
       if (this.suolo(x, z) < quota - 2.2) continue
       const { T } = this.zona(x, z), y = this.suolo(x, z), P = posa(x, z, -0.42), ferro = col(0xb9bec4)
-      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, b = a + Math.PI / 3, p = (t, h, r) => P(r * Math.sin(t), y + h, r * Math.cos(t)); T.quad(p(a, -0.6, 0.06), p(b, -0.6, 0.06), p(b, 8.3, 0.035), p(a, 8.3, 0.035), ferro) }
+      for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, b = a + Math.PI / 6, p = (t, h, r) => P(r * Math.sin(t), y + h, r * Math.cos(t)); T.quad(p(a, -0.6, 0.06), p(b, -0.6, 0.06), p(b, 8.3, 0.035), p(a, 8.3, 0.035), ferro) }
       scatola(T, P, 0, y + 8.36, 0, 0.12, 0.12, 0.12, col(0xd9a825)); scatola(T, P, 0.66, y + 8.06, 0, 1.3, 0.04, 0.04, ferro)
-      for (const [a, b, c, d, h] of bandieraNazione(k)) T.quad(...[a, b, c, d].map(([u, v, w]) => P(u, y + v, w)), col(h))
+      stoffe.push({ p: P(0.07, y + 8.02, 0), w: 1.25, h: 3.5, d: NAZIONI[k], giro: P.giro ?? -0.42, braccio: true })
       this.occupa(x, z, 3); this.mondo.contatti?.aggiungi([[x, z, 0.09]])
     }
+    if (stoffe.length) this.gruppo.add(drappi(stoffe))
   }
 
   /** La chiesetta sotto il passo: muri crema con gli angoli rosati, tetto di scandole grigie e la torretta rossa. */
@@ -768,12 +771,12 @@ export class Paese {
       c.uscio = uscio(c); const V = c.uscio.via ?? []; for (let i = 1; i < V.length; i++) { const n = Math.ceil(Math.hypot(V[i][0] - V[i - 1][0], V[i][1] - V[i - 1][1]) / 1.5); for (let k = 0; k < n; k++) battuti.push(nelMondo(c, V[i - 1][0] + (V[i][0] - V[i - 1][0]) * k / n, V[i - 1][1] + (V[i][1] - V[i - 1][1]) * k / n)) }
       for (const [P, r] of [[c.uscio.via, Math.max(2.1, c.uscio.largo / 2 + 1)], [c.sosta?.P, 2.6]]) if (P) varchi.push([...nelMondo(c, ...P.at(-1)), r]) }
     const passo = (x, z) => varchi.some(([a, b, r]) => Math.hypot(a - x, b - z) < r)
-    const piedi = [], vetta = (x, z, y) => { piedi.push([x, z, 0.06]); const { T } = this.zona(x, z), P = posa(x, z, 0); scatola(T, P, 0, y + 0.8, 0, 0.09, 1.6, 0.09, col(0xe0601c)); scatola(T, P, 0, y + 1.5, 0, 0.11, 0.22, 0.11, col(0x17181a), true) }
+    const piedi = [], paline = [], campate = [], vetta = (x, z, y) => { piedi.push([x, z, 0.06]); const { T } = this.zona(x, z), P = posa(x, z, 0); paline.push([x, y, z]); scatola(T, P, 0, y + 0.7, 0, 0.055, 1.4, 0.055, col(0xd9601f)); scatola(T, P, 0, y + 1.5, 0, 0.057, 0.2, 0.057, col(0x17181a), true) }
     const steccato = ([ax, az], [bx, bz]) => { // due stanghe e il paletto, come quelli dei prati di Racines
       const L = Math.hypot(bx - ax, bz - az), g = Math.atan2(-(bz - az), bx - ax), { T } = this.zona(ax, az)
       const ya = this.suolo(ax, az), yb = this.suolo(bx, bz), c = Math.cos(g), sn = Math.sin(g)
-      piedi.push([ax, az, 0.07]); scatola(T, posa(ax, az, g), 0, ya + 0.5, 0, 0.13, 1.05, 0.13, col(0x6b5138))
-      for (const h of [0.42, 0.78]) { const P = (u, y, v) => [ax + u * c + v * sn, y + h + ya + (yb - ya) * (u / L), az - u * sn + v * c]; scatola(T, P, L / 2, 0, 0, L, 0.09, 0.05, col(0x8a6c4c), true) }
+      piedi.push([ax, az, 0.07]); campate.push([ax, ya, az, bx, yb, bz]); scatola(T, posa(ax, az, g), 0, ya + 0.5, 0, 0.095, 1.05, 0.095, col(0x7a6a57)) // da vicino ci pensa steccati-paese.js
+      for (const h of STANGHE) { const P = (u, y, v) => [ax + u * c + v * sn, y + h + ya + (yb - ya) * (u / L), az - u * sn + v * c]; scatola(T, P, L / 2, 0, LATO + 0.012, L, 0.05, 0.034, col(0x8a7760), true) }
     }
     this.scarpate = []; const vie = []
     const cigli = []; this.cigli = cigli
@@ -793,6 +796,7 @@ export class Paese {
     T.suona = (c) => { const s = this.mondo.festa?.audio, d = Math.hypot(c.x - T.px[0], c.z - T.px[1]), v = 0.1 / (1 + (d / 14) ** 2), k = 0.9 + 0.22 * (c.seme % 5) / 5; if (v > 0.004) for (const f of [392, 494]) s?.nota?.(f * k, c.bus ? 0.55 : 0.32, v); vivo.manda('clacson', { x: c.x, z: c.z }) }
     for (const { che, dato, ...c } of pezzi(vie[0], vie[0].largo / 2, (x, z) => this.suolo(x, z))) this.quartiere.aggiungi(c, che, dato)
     this.gruppo.add(segniATerra(vie[0], vie[0].largo / 2, (x, z) => this.suolo(x, z), { x: 262.2, verso: -1 }))
+    this.steccati = new SteccatiPaese(this.gruppo, campate, paline)
     this.mondo.contatti?.aggiungi(piedi) // conca e ombra al piede di paline e steccati
   }
   /** Una chiazza senza neve (erba d'inverno, ghiaia, asfalto pulito), sfumata nel bianco intorno. */

@@ -25,6 +25,7 @@ export const LUCE = {
   uEspo: { value: 1 }, // l'esposizione di adesso, per chi scrive colori già da schermo
   uNeveLuce: { value: V3(1, 1, 1) }, // la tinta della neve in aria (spruzzi, fiocchi) rispetto al giorno pieno
   uCase: { value: Array.from({ length: 4 }, () => V4(0, 0, 0, 0)) }, // di notte: x, y, z, raggio del chiarore attorno ai rifugi
+  uLumi: { value: Array.from({ length: 8 }, () => V4(0, 0, 0, 0)) }, uLumiC: { value: Array.from({ length: 8 }, () => V4(0, 0, 0, 0)) }, // fuochi, lanterne e faretti più vicini, di notte: x, y, z, raggio (0 = finiti) · colore, solo in giù (src/lumi.js)
   uPresa: { value: V4(0, 0, 0, 0) }, // 1 = mondo aperto, vignetta, grana, saturazione
   uSchermo: { value: new THREE.Vector2(1, 1) },
   uScarto: { value: 0 }, // con l'ingrandimento (src/nitidezza.js) trame e disegni si leggono fini come l'immagine finale, non come quella di partenza: 0 = pari
@@ -73,7 +74,7 @@ cambia('fog_vertex', 'vFogDepth = - mvPosition.z;', `vFogDepth = - mvPosition.z;
 	vPosa = position * length( modelMatrix[ 0 ].xyz );
 #endif`) // MOSSO: chi si muove tiene la neve ferma addosso, non nel mondo
 cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float vFogDepth; varying vec3 vFoschiaDir;
-	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ]; uniform sampler2D uMonti, uSuolo, uPolvere; uniform vec3 uMateria; uniform float uSpecchia; uniform vec4 uFresca, uSpoglie[ 6 ], uOrmeDove; uniform sampler2D uOrme; uniform float uAddosso;
+	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ], uLumi[ 8 ], uLumiC[ 8 ]; uniform sampler2D uMonti, uSuolo, uPolvere; uniform vec3 uMateria; uniform float uSpecchia; uniform vec4 uFresca, uSpoglie[ 6 ], uOrmeDove; uniform sampler2D uOrme; uniform float uAddosso;
 #ifdef MOSSO
 	varying vec3 vPosa;
 #endif
@@ -103,6 +104,16 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 		return s + uRimbalzo * ( .5 - .5 * n.y ) * ( .3 + .7 * aperta );
 	}
 	vec3 luceCase( vec3 P, vec3 n ) { vec3 t = vec3( 0.0 ); for ( int i = 0; i < 4; i ++ ) { vec3 v = uCase[ i ].xyz - P; float d2 = dot( v, v ), r = max( uCase[ i ].w, .01 ); t += vec3( 1.0, .60, .26 ) * ( .35 + .65 * max( 0.0, dot( n, v ) / sqrt( d2 + 1.0 ) ) ) * step( .02, uCase[ i ].w ) / ( 1.0 + d2 / ( r * r ) * ( 1.0 + d2 / ( r * r ) ) ); } return t; }
+	vec3 luceLumi( vec3 P, vec3 n ) {
+		vec3 t = vec3( 0.0 );
+		for ( int i = 0; i < 8; i ++ ) {
+			vec4 l = uLumi[ i ]; if ( l.w <= 0.0 ) break;
+			vec3 v = l.xyz - P; float d2 = dot( v, v ), q = d2 / ( l.w * l.w ); if ( q > 30.0 ) continue;
+			vec4 c = uLumiC[ i ]; v /= sqrt( d2 + .004 ); float fin = 1.0 - q / 30.0;
+			t += c.rgb * ( ( .10 + .90 * max( 0.0, dot( n, v ) ) ) * mix( 1.0, smoothstep( -.05, .45, v.y ), c.w ) * fin * fin / ( 1.0 + q * ( 1.0 + q * .35 ) ) );
+		}
+		return t;
+	}
 	/** Colori da cose vere e piede nella neve. c: colore, ru: ruvidezza, me: metallo, n: faccia (nello spazio della camera). */
 	float insCoperto = 0.0; // quanto la neve nasconde una scritta o un adesivo
 	void insieme_( inout vec3 c, inout float ru, inout float me, inout vec3 n ) {
@@ -207,7 +218,9 @@ const prima = (ru, me) => /* glsl */`
 		#ifndef MANTO
 			if ( insCoperto > 0.0 ) diffuseColor.a *= 1.0 - insCoperto; else if ( insCoperto < 0.0 ) diffuseColor.a = max( diffuseColor.a, - insCoperto * .94 * ( 1.0 - smoothstep( 20.0, 50.0, vFogDepth ) ) );   // sul vetro la neve non è trasparente; lontano le funi sottili restano sottili
 		#endif
-		#ifdef USE_EMISSIVEMAP
+		#ifdef LUCE_SUA // i vetri: di giorno come il resto, senza bruciare; di notte sanno loro quanto
+			totalEmissiveRadiance *= mix( uGiorno.x * min( 1.0, .9 / max( .001, max( totalEmissiveRadiance.r, totalEmissiveRadiance.g ) ) ), 1.0, uGiorno.w );
+		#elif defined( USE_EMISSIVEMAP )
 			totalEmissiveRadiance *= uGiorno.y;
 		#else
 			totalEmissiveRadiance *= max( totalEmissiveRadiance.r, totalEmissiveRadiance.g ) > .9 ? uGiorno.y : uGiorno.x;
@@ -245,7 +258,7 @@ cambia('lights_fragment_begin', `		directLight.color *= ( directLight.visible &&
 C.lights_fragment_begin = C.lights_fragment_begin.replace(/(#if !defined\( LUCE_DUE \) \|\| UNROLLED_LOOP_INDEX == 0\s*RE_Direct\([^;]*;)/, '$1\n\t\t#endif')
 cambia('lights_fragment_begin', 'vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );', `vec3 irradiance = getAmbientLightIrradiance( ambientLightColor );
 	#ifdef USE_FOG
-	if ( uInsieme > .5 ) { vec3 insN = normalize( geometryNormal * mat3( viewMatrix ) ); irradiance = luceCielo( insN, insGrande ) * insAO; if ( uGiorno.w > .01 ) irradiance += luceCase( cameraPosition + vFoschiaDir, insN ) * uGiorno.w; }
+	if ( uInsieme > .5 ) { vec3 insN = normalize( geometryNormal * mat3( viewMatrix ) ); irradiance = luceCielo( insN, insGrande ) * insAO; if ( uGiorno.w > .01 ) { vec3 insP = cameraPosition + vFoschiaDir; irradiance += luceCase( insP, insN ) * uGiorno.w + luceLumi( insP, insN ); } }
 	#endif`)
 cambia('lights_fragment_maps', 'irradiance += getIBLIrradiance( geometryNormal );', `
 			#ifdef USE_FOG
