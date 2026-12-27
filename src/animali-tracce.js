@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { limita, liscio } from './animali-corpo.js'
 
-export const IMPRONTA = { zoccolo: 0, zampa: 1, lepre: 2, uccello: 3, solco: 4, goccia: 5, pozza: 6, tana: 7 }
+export const IMPRONTA = { zoccolo: 0, zampa: 1, lepre: 2, uccello: 3, solco: 4, goccia: 5, pozza: 6, tana: 7, scarpone: 3.7 } // lo scarpone (orme-gente.js) sta prima delle gocce: sopra il 4,5 il disegno non è più scavato
 const QUANTE = 900
 
 /** L'ombra di contatto: sotto la pancia e attorno a ogni zampa la luce del cielo arriva meno. Senza, un animale all'ombra sembra sospeso. */
@@ -43,10 +43,10 @@ export class Ombre {
 }
 
 export class Tracce {
-  constructor(scena, sole, suolo) {
-    this.suolo = suolo; this.i = 0; this.n = 0; this.da = 1e9; this.a = -1
+  constructor(scena, sole, suolo, quante = QUANTE) {
+    this.suolo = suolo; this.quante = quante; this.i = 0; this.n = 0; this.da = 1e9; this.a = -1
     const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, -1, 1, 0, -1, -1, 0, 1, 1, 0, 1], 3)); g.setIndex([0, 2, 1, 1, 2, 3])
-    this.A = new THREE.InstancedBufferAttribute(new Float32Array(QUANTE * 4), 4); this.B = new THREE.InstancedBufferAttribute(new Float32Array(QUANTE * 4), 4); this.C = new THREE.InstancedBufferAttribute(new Float32Array(QUANTE * 2), 2)
+    this.A = new THREE.InstancedBufferAttribute(new Float32Array(quante * 4), 4); this.B = new THREE.InstancedBufferAttribute(new Float32Array(quante * 4), 4); this.C = new THREE.InstancedBufferAttribute(new Float32Array(quante * 2), 2)
     for (const a of [this.A, this.B, this.C]) a.setUsage(THREE.DynamicDrawUsage)
     g.setAttribute('dove', this.A); g.setAttribute('cosa', this.B); g.setAttribute('pende', this.C); g.instanceCount = 0
     const m = new THREE.ShaderMaterial({
@@ -55,7 +55,7 @@ export class Tracce {
       uniforms: { uSole: { value: sole.clone() } },
       vertexShader: /* glsl */`
         attribute vec4 dove, cosa; attribute vec2 pende; varying vec2 vQ; varying vec4 vC; varying vec3 vN, vF, vLa; varying float vLontano;
-        void main(){ float s=sin(dove.w), c=cos(dove.w), R=cosa.x*(cosa.y>4.5?1.3:cosa.y>3.5?1.5:2.1); vec2 q=position.xz; vQ=q*R/cosa.x; vC=cosa;
+        void main(){ float s=sin(dove.w), c=cos(dove.w), R=cosa.x*(cosa.y>4.5?1.3:cosa.y>3.9?1.5:2.1); vec2 q=position.xz; vQ=q*R/cosa.x; vC=cosa;
           vec2 p=vec2(c*q.x+s*q.y,-s*q.x+c*q.y)*R; vec3 w=vec3(dove.x+p.x,dove.y+dot(pende,p)+.014,dove.z+p.y);
           vN=normalize(vec3(-pende.x,1.,-pende.y)); vF=normalize(vec3(s,dot(pende,vec2(s,c)),c)); vLa=normalize(cross(vN,vF));
           vec4 v=viewMatrix*vec4(w,1.); vLontano=-v.z; gl_Position=projectionMatrix*v; }`,
@@ -69,8 +69,11 @@ export class Tracce {
           else if(t<1.5){ h=ov(w,vec2(0.,-.34),vec2(.50,.36)); float x=abs(w.x); h=max(h,ov(vec2(x,w.y),vec2(.22,.50),vec2(.19,.27))); h=max(h,ov(vec2(x,w.y),vec2(.60,.12),vec2(.18,.26))); h=max(h,.8*ov(vec2(x,w.y),vec2(.23,.86),vec2(.05,.10))); }
           else if(t<2.5) h=ov(w,vec2(0.,0.),vec2(.42,.98));
           else if(t<3.5){ float l=0.; for(int i=-1;i<2;i++){ float a=float(i)*.52; vec2 d=vec2(sin(a),cos(a)); float s=clamp(dot(w,d),0.,.95); l=max(l,1.-smoothstep(.05,.13,length(w-d*s))); } l=max(l,1.-smoothstep(.05,.13,length(w-vec2(0.,clamp(w.y,-.7,0.))))); h=l; }
+          else if(t<3.9){ vec2 p=q+(w-q)*.22; float x=abs(p.x), l=mix(.27,.345,smoothstep(-.35,.35,p.y)); // punta tonda, arco, tacco, tasselli
+            float d=length(vec2(p.x,max(0.,abs(p.y)-.98+l)))-l, arco=1.-.45*smoothstep(.19,.06,abs(p.y+.24)), t1=.90+.10*smoothstep(-.25,.35,cos(p.y*33.+x*4.)), t2=.94+.06*smoothstep(-.3,.3,cos(x*30.)); h=(1.-smoothstep(-.09,.05,d))*arco*t1*t2*1.05; }
           else h=ov(w,vec2(0.),vec2(.62,1.));
           float buca=1.-smoothstep(.55,1.45,length(w*vec2(1.25,1.))), eo=(length(w*vec2(1.2,1.))-1.42)*2.9, orlo=exp(-eo*eo); // nella neve alta la zampa scava un pozzetto con l'orlo smosso
+          if(t>3.5&&t<3.9){ buca=1.-smoothstep(.62,1.12,length(w*vec2(1.7,.92))); eo=(length(w*vec2(1.6,.9))-1.22)*3.4; orlo=exp(-eo*eo)*1.2; return -h*(.30+.12*vC.z)-buca*vC.z*.62+orlo*(.012+vC.z*.16)*(.45+.9*nn(q*3.1+vC.w*11.)); } // lo scarpone: il buco segue il piede, l'orlo è neve smossa
           return -h*(.35+.35*vC.z)-buca*vC.z*1.05+orlo*vC.z*.16*(.5+.8*nn(q*2.)); }
         void main(){
           float lontano=1.-smoothstep(38.,60.,vLontano), fitto=max(fwidth(vQ.x),fwidth(vQ.y)); if(lontano<=0.) discard;
@@ -90,7 +93,7 @@ export class Tracce {
   }
   /** r: mezza lunghezza in metri; verso: rotta (0 = +z); fondo 0–1: quanto è alta la neve (per il sangue: quanto copre). Torna il posto. */
   metti(tipo, x, z, r, verso = 0, fondo = 0.2) {
-    const i = this.i; this.i = (i + 1) % QUANTE; this.n = Math.max(this.n, i + 1); const e = Math.max(0.12, r), S = this.suolo, y = S(x, z)
+    const i = this.i; this.i = (i + 1) % this.quante; this.n = Math.max(this.n, i + 1); const e = Math.max(0.12, r), S = this.suolo, y = S(x, z)
     this.A.setXYZW(i, x, y, z, verso); this.B.setXYZW(i, r, tipo, fondo, (Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1); this.C.setXY(i, (S(x + e, z) - S(x - e, z)) / (2 * e), (S(x, z + e) - S(x, z - e)) / (2 * e)); this.segna(i); return i
   }
   /** Una macchia che cresce. */

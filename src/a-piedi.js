@@ -12,6 +12,7 @@ import { posaDi } from './tavola-scena.js'
 import { NUVOLA, GRANELLO } from './spruzzi.js'
 import { perLivello } from './qualita.js'
 import { Passi, andatura, fotogramma, inAria, liscio, misto, aTerraPer, cadenza } from './posa-piedi.js'
+import { ORME } from './orme-gente.js'
 import { passoScarponi, avanzaScarponi } from './passo-scarponi.js'
 import { dolce, fondi } from './attacco.js'
 
@@ -102,6 +103,7 @@ export class Pedone {
     else if (d.y - h > 0.45) { this.volo = 1e-4; this.vy = 0 } else d.y = h
     this.botta = Math.max(0, this.botta - dt * 3.4); d.v = v; d.max = Math.max(d.max ?? 0, v); d.s = -d.z; d.ripido = Math.atan(G) * 57.3
     if (!this.volo) avanzaScarponi(this, dt, this.stato(), (i, f, q) => this.posato(i, f, q), cadenza, aTerraPer)
+    if (!this.volo) this.sposta(dt)
     this.guida(dt, L); return null
   }
 
@@ -129,9 +131,11 @@ export class Pedone {
     const a = M.min, b = M.max; if (a) { d.x = limita(d.x, a[0] + 30, b[0] - 30); d.z = limita(d.z, a[1] + 30, b[1] - 30) }
   }
 
+  /** Il piede che avanza raso terra si porta via quello che trova: cocci, bicchieri, posate (Sfuse.piede). */
+  sposta(dt) { const F = this.M.persone?.sfuse; if (!F?.tutte.length) return; this.era ??= [{}, {}]; for (const i of [0, 1]) { const f = this.passi.p[i], e = this.era[i]; if (!f.giu && f.su < 0.11 && e.x !== undefined) F.piede(f.x, this.neve(f.x, f.z) + f.su, f.z, Math.PI - f.r, (f.x - e.x) / dt, (f.z - e.z) / dt, false); e.x = f.x; e.z = f.z } }
   /** Un piede che si posa: l'orma, lo sbuffo, lo scricchiolio. */
   posato(i, f, v) {
-    const d = this.d, S = this.scena, fx = S?.fxAp; this.toccati = (this.toccati ?? 0) + 1; this.suoni?.('passo', limita(0.3 + v * 0.13, 0, 1), d); if (!fx) return
+    const d = this.d, S = this.scena, fx = S?.fxAp; this.toccati = (this.toccati ?? 0) + 1; this.suoni?.('passo', limita(0.3 + v * 0.13, 0, 1), d); { const P = this.M.persone; P?.sfuse?.piede(f.x, this.neve(f.x, f.z), f.z, Math.PI - f.r, this.vx, this.vz, true); if (ORME.mie) P?.orme?.orma(f.x, f.z, this.neve(f.x, f.z), Math.PI - f.r, 1, limita(0.15 + (d.fresca ?? 0) * 0.6, 0.15, 0.75)) } if (!fx) return
     const legno = this.M.nevicata?.legno?.piede(d, i, f, v), y = legno ? this.neve(f.x, f.z) : fx.impronta?.quota(f.x, f.z) ?? this.neve(f.x, f.z), sx = Math.sin(f.r), sz = -Math.cos(f.r), giu = 0.012 + 0.014 * Math.min(1, v / 4) + (d.affondo ?? 0), duro = d.gelo ?? 0
     if (legno) { const P = this.M.nevicata.posata; for (let n = Math.round(MIE.granelli * 0.4 * P); n > 0; n--) fx.sp.lancia(f.x + tra(-0.07, 0.07), y + 0.02, f.z + tra(-0.07, 0.07), this.vx * tra(0.1, 0.5) + tra(-0.4, 0.4), tra(0.15, 0.6), this.vz * tra(0.1, 0.5) + tra(-0.4, 0.4), tra(0.006, 0.014), GRANELLO, y); return } // sul legno l'orma la fa src/orme-legno.js
     if (MIE.orme && fx.impronta && duro < 0.7) { fx.impronta.premi(f.x - sx * 0.085, y + 0.055, f.z - sz * 0.085, f.x + sx * 0.13, y + 0.055, f.z + sz * 0.13, 0.062, giu * (1 - 0.8 * duro), giu + 0.01); fx.impronta.aggiorna() }

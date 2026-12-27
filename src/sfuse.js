@@ -9,11 +9,12 @@ import { assesta, fermo, forgia, involucro, pezzi, vesti } from './gusci.js'
 import { pavimentoRotto } from './breccia.js'
 import { perLivello } from './qualita.js'
 
-export const MISURE = { svegli: 64, tutti: 170, cocci: 7 }
-perLivello(MISURE, { leggera: { svegli: 22, tutti: 56, cocci: 3 }, media: { svegli: 38, tutti: 100, cocci: 5 }, ultra: { svegli: 90, tutti: 240, cocci: 9 } })
+const PORTANO = /^(piatto|vassoio|tagliere)/ // hanno qualcosa sopra
+export const MISURE = { svegli: 64, tutti: 170, cocci: 7, terra: 130, riposti: 500 }
+perLivello(MISURE, { leggera: { svegli: 22, tutti: 56, cocci: 3, terra: 60 }, media: { svegli: 38, tutti: 100, cocci: 5, terra: 90 }, ultra: { svegli: 90, tutti: 240, cocci: 9, terra: 190 } })
 
 const tra = (a, b) => a + (b - a) * Math.random(), limita = (v, a, b) => Math.min(b, Math.max(a, v)), PI = Math.PI
-const V = new THREE.Vector3(), P = new THREE.Vector3(), S = new THREE.Vector3(), Q = new THREE.Quaternion(), M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), EU = new THREE.Euler(), C = new THREE.Color(), limitaMassa = (q) => limita(26 / (q.R.massa + 6), 0.2, 0.9)
+const V = new THREE.Vector3(), P = new THREE.Vector3(), S = new THREE.Vector3(), Q = new THREE.Quaternion(), QG = new THREE.Quaternion(), M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), EU = new THREE.Euler(), C = new THREE.Color(), limitaMassa = (q) => limita(26 / (q.R.massa + 6), 0.2, 0.9)
 
 /** massa in chili; di: materia (urti-conti.js); rompe: metri al secondo oltre cui si spacca sul legno; liquido e schiuma: di che colore si rovescia; intero: non va in pezzi, resta senza la lente o con lo schermo crepato (rotti.js). */
 const ROBA = {
@@ -64,7 +65,7 @@ class Chiazze {
 
 export class Sfuse {
   /** cose: il disegnatore di persone-cose.js; schizzi: le sue gocce; gruppi(): chi ha pedane e tavoli dove le cose possono fermarsi. */
-  constructor({ mondo, cose, schizzi, gruppi = () => [] }) { Object.assign(this, { M: mondo, cose, schizzi, gruppi, tutte: [], svegli: new Set(), rotte: new Map(), teste: new WeakMap(), t: 0, chiazze: new Chiazze(mondo.scena), scatole: new Map(), gusci: new Map(), conti: { volate: 0, rotte: 0 } }); this.terreno = (x, z) => mondo.altezza(x, z) }
+  constructor({ mondo, cose, schizzi, gruppi = () => [] }) { Object.assign(this, { M: mondo, cose, schizzi, gruppi, tutte: [], svegli: new Set(), rotte: new Map(), teste: new WeakMap(), riposti: [], t: 0, chiazze: new Chiazze(mondo.scena), scatole: new Map(), gusci: new Map(), conti: { volate: 0, rotte: 0 } }); this.terreno = (x, z) => mondo.altezza(x, z) }
   /** Quanto è grande davvero: mezze misure e centro, dalla sua forma. */
   scatola(tipo) {
     tipo = sano(tipo); let b = this.scatole.get(tipo); if (b) return b; const B = new THREE.Box3(); for (const { o, banda } of this.cose.vasca(tipo).maglie) { if (banda === 0) continue; o.geometry.computeBoundingBox(); B.union(o.geometry.boundingBox) }
@@ -90,13 +91,20 @@ export class Sfuse {
    */
   lancia(tipo, m, v, w = null, { pieno = 1, o = null, scatola = null, R: suo = null, origine = null, seRotto = null } = {}) {
     if (!o && INSIEME[tipo]) { let primo = null; const base = m.clone(); INSIEME[tipo].forEach(([t, dove], i) => { const q = this.lancia(t, M2.multiplyMatrices(base, dove).clone(), i ? [v[0] * tra(0.75, 1.15) + tra(-0.5, 0.5), v[1] + tra(0.2, 0.9), v[2] * tra(0.75, 1.15) + tra(-0.5, 0.5)] : v, null, { pieno: tra(0.5, 1), origine }); primo ??= q }); return primo }
-    const R = suo ?? roba(tipo); if (!R || R.resto && this.svegli.size >= MISURE.svegli) return null; const h = o ? null : this.cose.prendi(tipo); if (!h && !o) return null
-    if (this.tutte.length >= MISURE.tutti) { const q = this.tutte.find((q) => !q.R.mobile); if (q) this.togli(q) } if (this.svegli.size >= MISURE.svegli) { let q = null; for (const s of this.svegli) if (s.R.resto) { q = s; if (s.R !== ROBA.lente) break } if (q) this.togli(q) } // chi è in volo non si ferma a mezz'aria: sparisce una scheggia
+    const R = suo ?? roba(tipo); if (!R) return null; const folla = this.svegli.size >= MISURE.svegli, h = o ? null : this.cose.prendi(tipo); if (!h && !o) return null
+    const resti = !!R.resto; if (this.quanti(resti) >= (resti ? MISURE.terra : MISURE.tutti)) { let q = null, l = -1; for (const s of this.tutte) { if (s.R.mobile || !!s.R.resto !== resti) continue; const k = this.occhio ? Math.hypot(s.c.p[0] - this.occhio.x, s.c.p[2] - this.occhio.z) : -s.nato; if (!q || k > l) { q = s; l = k } } if (q) this.riponi(q) } if (folla && !R.resto) { let q = null; for (const s of this.svegli) if (s.R.resto) { q = s; if (s.R !== ROBA.lente) break } if (q) this.adagia(q) } // troppa roba in volo: una scheggia è già per terra
     const B = scatola ?? this.scatola(tipo), scala = new THREE.Vector3(), g = 2 + 1.1 * Math.hypot(...v); m.decompose(P, Q, scala); const centro = B.c.clone().multiply(scala), p = V.copy(centro).applyQuaternion(Q).add(P)
     const q = { tipo, h, o, R, origine, seRotto, centro, scala, pieno: R.liquido ? pieno : 0, nato: this.t, chiazza: false, lontano: false, c: new Corpo({ p: p.toArray(), q: Q.toArray(), v: [...v], w: w ?? [tra(-g, g), tra(-g, g), tra(-g, g)], mezzi: B.m.map((k, i) => k * Math.abs(scala.getComponent(i))), massa: R.massa, materia: R.di, aria: R.aria ?? 0.08 }) }
     if (R.mobile) q.c.veri = () => pezzi(triangoli(o, B.c)) // solo se qualcosa gli arriva vicino
     else vesti(q.c, o ? involucro(triangoli(o, B.c)) : this.guscio(tipo), scala.toArray())
-    this.tutte.push(q); this.svegli.add(q); this.conti.volate++; this.scrivi(q); return q
+    this.tutte.push(q); this.conti.volate++; if (folla && R.resto) this.adagia(q); else { this.svegli.add(q); this.scrivi(q) } return q
+  }
+  /** Posa un coccio o una lente dove sarebbe caduto: di piatto, non sopra gli altri. */
+  adagia(q) {
+    const c = q.c, m = c.mezzi, k = m.indexOf(Math.min(...m)), [x0, y0, z0] = c.p, corsa = 0.12 + 0.3 * Math.random(); let x, z, a, y
+    for (let i = 0; i < 9; i++) { x = x0 + c.v[0] * corsa + tra(-0.06, 0.06) * (i + 1); z = z0 + c.v[2] * corsa + tra(-0.06, 0.06) * (i + 1); a = this.sotto(x, y0, z); y = a ?? this.M.altezza(x, z); if (!this.tutte.some((s) => s !== q && Math.abs(s.c.p[0] - x) < s.c.raggio + c.raggio && Math.abs(s.c.p[2] - z) < s.c.raggio + c.raggio && Math.abs(s.c.p[1] - y) < s.c.raggio + 0.05)) break }
+    const e = 0.15, N = P.set(0, 1, 0); if (a === null) N.set(this.M.altezza(x - e, z) - this.M.altezza(x + e, z), 2 * e, this.M.altezza(x, z - e) - this.M.altezza(x, z + e)).normalize()
+    Q.setFromUnitVectors(V.set(k === 0 ? 1 : 0, k === 1 ? 1 : 0, k === 2 ? 1 : 0), N); const su = m[k] + 0.0006; Q.premultiply(QG.setFromAxisAngle(N, Math.random() * 6.283)); c.q = Q.toArray(); c.p = [x + N.x * su, y + N.y * su, z + N.z * su]; c.v = [0, 0, 0]; c.w = [0, 0, 0]; c.dorme = true; c.aTerra = true; c.entrato = 0; this.svegli.delete(q); this.scrivi(q)
   }
   scrivi(q) { const c = q.c; Q.fromArray(c.q); P.copy(q.centro).applyQuaternion(Q).negate().add(V.fromArray(c.p)); M.compose(P, Q, q.scala); if (q.o) { M.decompose(q.o.position, q.o.quaternion, q.o.scale); q.o.updateMatrixWorld(true) } else this.cose.metti(q.h, M, q.pieno > 0.05 ? q.pieno : 0.04, q.lontano) }
   togli(q) { const i = this.tutte.indexOf(q); if (i < 0) return; this.tutte.splice(i, 1); this.svegli.delete(q); if (!q.R.mobile) this.sveglia(q.c.p[0], q.c.p[2], q.c.raggio, q); if (q.h) this.cose.lascia(q.h); if (q.o) { q.o.parent?.remove(q.o); q.fine?.() } q.via = true }
@@ -123,6 +131,7 @@ export class Sfuse {
   // ───────── Si rompe, si rovescia
   rompi(q, v) {
     if (q.R.intero) return this.guasta(q, v)
+    if (!q.R.resto) { q.seRotto?.(); if (q.origine?.tipo) this.perduta(q.origine) }
     const { p, v: u } = q.c, coccio = q.R.di === 'coccio', grande = q.tipo === 'magnum' ? 1.5 : q.tipo === 'boccale' ? 1 : q.tipo === 'grappino' ? 0.42 : 0.72, n = Math.max(2, Math.round(MISURE.cocci * (coccio ? 0.8 : grande))), m = new THREE.Matrix4(); this.conti.rotte++; this.suona(q, limita(0.35 + v * 0.07, 0, 1), true)
     const pezzo = (tipo, k, forza) => { const a = Math.random() * 6.283, r = q.c.raggio * 0.55, f = forza * tra(0.4, 1.3); Q.setFromEuler(EU.set(tra(-3, 3), tra(-3, 3), tra(-3, 3))); this.lancia(tipo, m.compose(P.set(p[0] + Math.cos(a) * r, p[1] + 0.02 + Math.random() * r, p[2] + Math.sin(a) * r), Q, S.setScalar(k)), [u[0] * 0.45 + Math.cos(a) * f, 0.4 + Math.random() * f * 1.1, u[2] * 0.45 + Math.sin(a) * f]) }
     const spinta = 0.7 + v * 0.22; for (let i = 0; i < n; i++) pezzo(coccio ? 'coccio' + i % 3 : 'scheggiav' + i % 3, grande * tra(0.7, 1.2), spinta); if (!coccio && q.tipo !== 'grappino') { pezzo('fondov', grande, spinta * 0.4); if (q.tipo === 'boccale') pezzo('manicov', 1, spinta * 0.8) }
@@ -132,7 +141,7 @@ export class Sfuse {
   /** Il telefono e gli occhiali non vanno in pezzi: allo schermo vengono le crepe, le lenti saltano fuori dalla montatura. */
   guasta(q, v) {
     if (q.o) { const L = lentiDi(q.o).filter((o) => o.visible); q.R = { ...q.R, rompe: 0 }; if (L.length) this.conti.rotte++; for (const o of L) { this.salta(o, q.c.v, v > ROBA.casco.rompe * 1.35, q.origine); o.visible = false } if (L.length) q.seRotto?.(); return }
-    const tipo = sano(q.tipo), { R } = q, h = q.h && this.cose.prendi('rotto/' + tipo); if (!h) return; this.cose.lascia(q.h); q.h = h; q.tipo = 'rotto/' + tipo; q.R = roba(q.tipo); if (q.origine?.tipo) q.origine.tipo = q.tipo; /* quando torna sul tavolo è ancora rotto */ this.scrivi(q); this.conti.rotte++
+    const tipo = sano(q.tipo), { R } = q, h = q.h && this.cose.prendi('rotto/' + tipo); if (!h) return; this.cose.lascia(q.h); q.h = h; q.tipo = 'rotto/' + tipo; q.R = roba(q.tipo); if (q.origine?.tipo) { q.origine.tipo = q.tipo; if (q.origine.f) q.origine.f.tipo = q.tipo } /* quando torna sul tavolo è ancora rotto */ this.scrivi(q); this.conti.rotte++
     const m = M.clone(), [x, y, z] = q.c.p, u = q.c.v, L = R.intero === 'lente' ? lenti(this.cose, tipo, v > R.rompe * 1.35) : []; this.M.urti?.suona(L.length ? 'plastica' : 'vetro', limita(0.12 + v * 0.03, 0, 0.45), x, z, true)
     if (!L.length) for (let i = 0; i < 7; i++) this.schizzi.butta(x, y + 0.01, z, tra(-0.9, 0.9), tra(0.4, 1.5), tra(-0.9, 0.9), '#dfeaf0', tra(0.0007, 0.0018), y - 0.01, 1.2)
     const f = V.set(0, 0.15, 1).transformDirection(m).toArray(); for (const [i, t] of L.entries()) { const s = L.length > 1 ? (i ? 1 : -1) * 0.5 : 0, k = tra(0.7, 1.3) + v * 0.08; this.lancia(t, m.clone().setPosition(m.elements[12] + f[0] * 0.012, m.elements[13] + f[1] * 0.012 + 0.004, m.elements[14] + f[2] * 0.012), [u[0] * 0.5 + f[0] * k + s * m.elements[0], Math.max(0.5, f[1] * k) + tra(0, 0.5), u[2] * 0.5 + f[2] * k + s * m.elements[2]], null, { origine: q.origine }) }
@@ -164,8 +173,11 @@ export class Sfuse {
   }
   /** Lo stesso per uno dei rifugi: p è la persona. Anche quello che gli è caduto e che ha raccolto (q.sfusa) resta com'è. */
   portaAddosso(p) {
-    for (const q of p.cose) { if (!roba(q.tipo)?.intero) continue; if (q.sfusa?.tipo.startsWith('rotto/')) this.segna(p, q); const n = this.rotte.get(p.d)?.[q.tipo] ?? null; if ((q.rotto ?? null) === n) continue; const h = this.cose.prendi(n ?? q.tipo); if (h) { this.cose.lascia(q.h); q.h = h; q.rotto = n } }
+    for (const q of p.cose) { if (this.rotte.get(p.d)?.[q.lato + q.tipo]) { this.senza(p, q); continue } if (!roba(q.tipo)?.intero) continue; if (q.sfusa?.tipo.startsWith('rotto/')) this.segna(p, q); const n = this.rotte.get(p.d)?.[q.tipo] ?? null; if ((q.rotto ?? null) === n) continue; const h = this.cose.prendi(n ?? q.tipo); if (h) { this.cose.lascia(q.h); q.h = h; q.rotto = n } }
   }
+  /** Il bicchiere che aveva in mano è in pezzi: chi era resta a mani vuote, e invece di bere parla. */
+  perso(p, q) { const S = this.rotte.get(p.d) ?? {}; S[q.lato + q.tipo] = 'perso'; this.rotte.set(p.d, S); this.senza(p, q) }
+  senza(p, q) { q.via = q.persa = true; this.cose.nascondi(q.h); const m = p.m, i = q.lato === 'L' ? 0 : 1; if ((m.bicchiere ?? 1) === i) m.bicchiere = -1; if (m.fa === 'beve') m.fa = 'parla'; else if (m.fa === 'canta') m.fa = 'ride'; p.senzaVetro = true }
   segna(p, q, come = 'rotto/') { const S = this.rotte.get(p.d) ?? {}; S[q.tipo] = come + q.tipo; this.rotte.set(p.d, S) }
   /** Quello che c'era dentro: gocce, e una chiazza dove finisce. */
   rovescia(q, quanto) {
@@ -182,8 +194,20 @@ export class Sfuse {
   spingi(q, v) { const c = q.c, l = Math.hypot(...v) / Math.max(1, q.c.raggio * 3); for (let i = 0; i < 3; i++) { c.v[i] += v[i]; c.w[i] += tra(-l, l) } c.dorme = false; c.quieto = 0; this.svegli.add(q); if (!q.R.mobile) this.sveglia(c.p[0], c.p[2], c.raggio, q) }
   /** Le cose ancora ferme sui tavoli vicino a (x, z): [gruppo, cosa]. */
   posate(x, z, r) { const L = []; for (const g of this.gruppi()) if (g.pronto && g.posate) for (const q of g.posate) if (q.h && Math.abs(q.x - x) < r && Math.abs(q.z - z) < r && Math.hypot(q.x - x, q.z - z) < r) L.push([g, q]); return L }
-  /** Una cosa sul tavolo (o appoggiata) parte. */
-  smuovi(g, q, v, w = null) { if (!q.h) return null; this.cose.lascia(q.h); q.h = null; g.smosso = true; this.sveglia(q.x, q.z, 0.12); return this.lancia(q.tipo, q.m, v, w, { pieno: q.pieno, origine: q }) }
+  /** Una cosa sul tavolo (o appoggiata) parte, e con lei quello che ci sta sopra. */
+  smuovi(g, q, v, w = null) { if (!q.h) return null; this.cose.lascia(q.h); q.h = null; g.smosso = true; this.sveglia(q.x, q.z, 0.12); const s = this.lancia(q.tipo, q.m, v, w, { pieno: q.pieno, origine: q }); for (const k of this.sopra(g, q)) this.smuovi(g, k, [v[0] * tra(0.8, 1), v[1] + tra(0.1, 0.4), v[2] * tra(0.8, 1)]); return s }
+  /** Quello che sta nel piatto, o sul vassoio. */
+  sopra(g, q) { return PORTANO.test(q.tipo) ? g.posate.filter((k) => k !== q && !PORTANO.test(k.tipo) && k.y > q.y - 0.02 && k.y < q.y + 0.2 && Math.hypot(k.x - q.x, k.z - q.z) < 0.1) : [] }
+  /** Un bicchiere o un piatto rotto non torna sul tavolo per tutta la partita, e nemmeno quello che c'era nel piatto. */
+  perduta(o) { const via = (k) => { k.via = true; if (k.f) k.f.via = true }; via(o); for (const g of this.gruppi()) if (g.posate?.includes(o)) for (const k of this.sopra(g, o)) { if (k.h) this.smuovi(g, k, [tra(-0.3, 0.3), 0.3, tra(-0.3, 0.3)]); via(k) } }
+  quanti(resti) { let n = 0; for (const q of this.tutte) if (!!q.R.resto === resti) n++; return n }
+  /** I cocci lontani lasciano il posto a quelli vicini, ma non spariscono: si ritrovano dov'erano. */
+  riponi(q) { const resta = q.R.resto && q.c.dorme && !q.fine; this.togli(q); if (resta) { this.riposti.push(q); if (this.riposti.length > MISURE.riposti) this.riposti.shift() } }
+  ritrova(occhio) {
+    let posto = MISURE.terra - this.quanti(true), tolti = false; if (posto <= 0) return
+    for (let i = 0; i < this.riposti.length && posto > 0; i++) { const q = this.riposti[i]; if (Math.hypot(q.c.p[0] - occhio.x, q.c.p[2] - occhio.z) > 32) continue; if (q.o) this.M.scena.add(q.o); else if (!(q.h = this.cose.prendi(q.tipo))) continue; q.via = false; q.lontano = true; this.tutte.push(q); this.scrivi(q); this.riposti[i] = null; tolti = true; posto-- }
+    if (tolti) this.riposti = this.riposti.filter(Boolean)
+  }
   // Tra i 45 e i 75 metri un oggetto caduto può essere ancora nella scena.
   // Recupera solo i pezzi di quel posto, lasciando a terra i cocci e le cose perse di mano.
   riordina(g, occhio) {
@@ -192,6 +216,7 @@ export class Sfuse {
       // Un oggetto è rotolato fino a chi guarda: rimanda solo quel posto.
       if (this.tutte.some(s => s.origine === q && Math.hypot(s.c.p[0] - occhio.x, s.c.p[2] - occhio.z) < 7)) { g.smosso = true; continue }
       for (let i = this.tutte.length - 1; i >= 0; i--) if (this.tutte[i].origine === q) this.togli(this.tutte[i])
+      if (q.via) continue // era un piatto, o un bicchiere, ed è in pezzi: il suo posto resta vuoto
       q.h = this.cose.prendi(q.tipo)
       if (q.h) this.cose.apparecchia(q.h, q.m, q.pieno)
       else g.smosso = true
@@ -205,9 +230,27 @@ export class Sfuse {
     for (const g of this.gruppi()) if (g.pronto && g.posate) for (const q of g.posate) if (q.h && presa(q.x, q.y + 0.03, q.z, 0.1)) { const s = this.smuovi(g, q, v); if (s?.R.rompe) this.rompi(s, 9) }
     for (const q of [...this.tutte]) if (!q.R.resto && presa(...q.c.p, Math.max(0.08, q.c.raggio * 0.8))) { this.spingi(q, q.R.mobile ? v.map((k) => k * 0.05) : v); if (q.R.rompe) this.rompi(q, 9) }
   }
+  /**
+   * Un piede vicino a (x, y, z), punta verso g (0 = +z), che si muove a (vx, vz). giu: si è appena posato e porta il peso.
+   * Quello che incontra lo spinge via; sotto la suola il vetro scricchiola, e un bicchiere intero si rompe.
+   */
+  piede(x, y, z, g, vx, vz, giu, k = 1) {
+    if (!this.tutte.length) return 0; const s = Math.sin(g), c = Math.cos(g), v = Math.hypot(vx, vz), ux = v > 0.05 ? vx / v : s, uz = v > 0.05 ? vz / v : c; let n = 0, vetro = 0
+    for (const q of [...this.tutte]) {
+      const b = q.c, dx = b.p[0] - x, dz = b.p[2] - z; if (Math.abs(dx) > 0.42 || Math.abs(dz) > 0.42 || q.R.mobile || q.fisso || Math.abs(b.p[1] - y) > 0.12 + b.raggio || this.t < (q.pestata ?? 0)) continue
+      const a = limita(dx * s + dz * c, -0.1 * k, 0.1 * k), ex = dx - s * a, ez = dz - c * a, l = Math.hypot(ex, ez), R = 0.05 * k + Math.min(0.09, b.raggio * 0.75); if (l > R) continue
+      q.pestata = this.t + 0.16; n++; const diVetro = q.R.di === 'vetro' || q.R.di === 'coccio'; if (diVetro) vetro++
+      if (giu && q.R.rompe && l < R * 0.8 && k > 0.8) { this.scrivi(q); this.rompi(q, q.R.rompe + 0.6); if (q.via || q.R.intero) continue }
+      const fuori = tra(0.25, 0.6) * (giu ? 1.3 : 1), f = Math.min(3.2, v * tra(0.3, 0.7)) * (q.R.resto ? 1 : 0.4 / (0.4 + q.R.massa)), ox = l > 0.004 ? ex / l : c, oz = l > 0.004 ? ez / l : -s
+      this.spingi(q, [ux * f + ox * fuori, tra(0.12, 0.4) + f * 0.12, uz * f + oz * fuori])
+    }
+    if (n && this.t > (this.scricchia ?? 0)) { this.scricchia = this.t + 0.07; this.M.urti?.suona(vetro ? 'vetro' : 'plastica', limita((giu ? 0.14 : 0.06) + 0.03 * vetro, 0, 0.35), x, z, giu && vetro > 0); if (giu && vetro) for (let i = 0; i < 3; i++) this.schizzi.butta(x + tra(-0.05, 0.05), y + 0.01, z + tra(-0.05, 0.05), tra(-0.7, 0.7), tra(0.2, 0.8), tra(-0.7, 0.7), '#e8f1f4', tra(0.0008, 0.002), y, 0.7) }
+    this.pestati = (this.pestati ?? 0) + n; return n
+  }
   /** Chi scia ci passa sopra: le cose saltano via, il vetro scricchiola e si rompe. */
   calcia(d) {
-    if (!this.tutte.length || d.v < 0.8 || d.aria) return; const suolo = this.M.altezza(d.x, d.z), ux = Math.sin(d.rotta), uz = -Math.cos(d.rotta); for (const q of [...this.tutte]) { const [x, y, z] = q.c.p; if (q.R.mobile) { this.ingombro(q, d, ux, uz, suolo); continue } if (Math.abs(x - d.x) > 0.6 || Math.abs(z - d.z) > 0.6 || Math.abs(y - suolo) > 0.8 || this.t < (q.calciata ?? 0)) continue; q.calciata = this.t + 0.4
+    if (!this.tutte.length || d.v < 0.8 || d.aria) return; const aPiedi = !!d.piedi?.attivo, suolo = this.M.altezza(d.x, d.z), ux = Math.sin(d.rotta), uz = -Math.cos(d.rotta); for (const q of [...this.tutte]) { const [x, y, z] = q.c.p; if (q.R.mobile) { this.ingombro(q, d, ux, uz, suolo); continue } if (aPiedi) continue // le cose piccole le toccano i piedi, uno per uno
+       if (Math.abs(x - d.x) > 0.6 || Math.abs(z - d.z) > 0.6 || Math.abs(y - suolo) > 0.8 || this.t < (q.calciata ?? 0)) continue; q.calciata = this.t + 0.4
       const lato = Math.sign((x - d.x) * uz * -1 + (z - d.z) * ux) || 1, f = Math.min(9, d.v) * 12 / (12 + q.R.massa * 4); if (q.R.rompe && d.v > (q.R.intero ? q.R.rompe : 2.5)) { this.rompi(q, d.v); if (q.via) continue } this.spingi(q, [ux * f * tra(0.2, 0.6) - uz * lato * f * 0.2, 0.3 + f * 0.12, uz * f * tra(0.2, 0.6) + ux * lato * f * 0.2]); this.suona(q, limita(f * 0.05, 0.05, 0.5)) }
   }
 
@@ -232,7 +275,7 @@ export class Sfuse {
       if (c.dorme && q.R.resto && c.entrato > 0.003) { this.togli(q); continue } // una scheggia nata dentro il legno non resta lì
       this.scrivi(q); if (c.dorme) this.svegli.delete(q)
     }
-    if (occhio && (this.guarda = (this.guarda ?? 0) - dt) < 0) { this.guarda = 0.4; for (const q of [...this.tutte]) { const l = Math.hypot(q.c.p[0] - occhio.x, q.c.p[2] - occhio.z), eta = this.t - q.nato; if (q.R.mobile) continue; if (l > 75 && eta > 25 || q.R.resto && eta > 90 && l > 12) { this.togli(q); continue } const f = l > 7; if (q.h && f !== q.lontano && q.h.v.maglie.some((m) => m.banda !== undefined)) { q.lontano = f; this.scrivi(q) } }
+    if (occhio && (this.guarda = (this.guarda ?? 0) - dt) < 0) { this.guarda = 0.4; this.occhio = { x: occhio.x, z: occhio.z }; if (this.riposti.length) this.ritrova(occhio); for (const q of [...this.tutte]) { const l = Math.hypot(q.c.p[0] - occhio.x, q.c.p[2] - occhio.z), eta = this.t - q.nato; if (q.R.mobile) continue; if (l > 75 && eta > 25 || q.R.resto && l > 45 && (q.c.dorme || eta > 20)) { this.riponi(q); continue } const f = l > 7; if (q.h && f !== q.lontano && q.h.v.maglie.some((m) => m.banda !== undefined)) { q.lontano = f; this.scrivi(q) } }
       for (const g of this.gruppi()) if (g.smosso && g.pronto && g.calma > 60 && g.visto > 45) this.riordina(g, occhio) } // con calma e senza nessuno che guarda, qualcuno riapparecchia
   }
   /** Le cose piccole si muovono tutte insieme, così ognuna sa dove sono le altre. Quelle ancora in ordine sui tavoli reggono un colpetto; uno più forte le fa partire. */
@@ -240,10 +283,10 @@ export class Sfuse {
     const L = this.tutte.filter((q) => !q.R.mobile && !q.fisso); if (!L.some((q) => !q.c.dorme)) return
     const F = []; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const { c } of L) if (!c.dorme) { const r = c.raggio + 1.2; x0 = Math.min(x0, c.p[0] - r); x1 = Math.max(x1, c.p[0] + r); z0 = Math.min(z0, c.p[2] - r); z1 = Math.max(z1, c.p[2] + r) }
     for (const g of this.gruppi()) if (g.pronto && g.posate) for (const q of g.posate) if (q.h && q.x > x0 && q.x < x1 && q.z > z0 && q.z < z1) F.push(this.inOrdine(g, q))
-    assesta(L.map((q) => q.c), dt, { attorno: (c) => this.attorno(c.p[0], c.p[2], c.raggio), fermi: F, urtato: ({ g, q }, v) => { if (this.tutte.length < MISURE.tutti && this.svegli.size < MISURE.svegli) this.smuovi(g, q, v.map((k) => k * 0.5)) } })
+    assesta(L.map((q) => q.c), dt, { attorno: (c) => this.attorno(c.p[0], c.p[2], c.raggio), fermi: F, urtato: ({ g, q }, v) => { if (this.quanti(false) < MISURE.tutti && this.svegli.size < MISURE.svegli) this.smuovi(g, q, v.map((k) => k * 0.5)) } })
     for (const q of L) if (!q.c.dorme && !q.via) this.svegli.add(q)
   }
   inOrdine(g, q) { if (q.posto?.h !== q.h) { const c = this.scatola(q.tipo).c; q.posto = { ...fermo(this.guscio(q.tipo), M2.copy(q.m).multiply(M.makeTranslation(c.x, c.y, c.z))), h: q.h, q: { g, q } } } return q.posto }
-  azzera() { for (const q of [...this.tutte]) this.togli(q); this.rotte.clear(); for (const g of this.gruppi()) for (const p of g.gente ?? []) this.portaAddosso(p) }
+  azzera() { for (const q of [...this.tutte]) this.togli(q); this.riposti.length = 0; this.rotte.clear(); for (const g of this.gruppi()) for (const p of g.gente ?? []) this.portaAddosso(p) }
   via() { this.azzera(); this.chiazze.togli() }
 }
