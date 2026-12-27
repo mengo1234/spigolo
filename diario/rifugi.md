@@ -64,3 +64,12 @@
   - *Parcheggi*: 68 macchine su 159 toccavano la strada o ci affondavano le ruote. Ora `sede(x, z)` in `paese.js` dice quanto si è lontani dal ciglio, le file arretrano fuori dal marciapiede e il terreno sotto i parcheggi è un piano (`parchi()`). Tinte da 12 a 36, e due macchine vicine non hanno mai lo stesso modello e colore.
   - A sessione principale: in `fabbrica.js` una modifica piccola, `fotografa` toglie il cubo dei riflessi mentre lo ridisegna (dava errori WebGL); il formato delle maglie è lo stesso. In `folla.js` la serie `guida` ha berretti e occhiali da sole.
   - A impianti: le finestre a nastro della stazione a valle, viste dalla strada, sono rettangoli bianchi pieni. C'erano già prima di questo pezzo.
+- **Vialetti e bordi strada, finiti** (`prove/fogli/rifugi-24-vialetti-e-strade.jpg`, chiesto da chi gioca).
+  - *Strade*: `src/ciglio.js` nuovo. Bordo con poltiglia, ghiaino, bagnato e rivoli, banco dello spazzaneve a zolle, e pezzi di neve sparsi intorno a chi guarda (`Grumi`, al massimo 900, quantità da `qualita.ora.paese`).
+  - *Vialetti*: porfido bagnato dove la pala ha raschiato, neve pestata altrove, sponde a zolle. Sparite le lastre bianche di terreno che bucavano il fondo. Il sentiero fino al ponte è un vialetto uguale: `viottolo(ap, punti, largo, quota)` in `appoggio.js`, usabile da tutti.
+  - Il porfido è una scelta mia: d'inverno il fondo vero non si vede, né dal satellite né da Street View.
+- **Alberi del paese dove stanno davvero, finiti** (`prove/fogli/rifugi-25-alberi-veri.jpg`, chiesto da chi gioca). `src/alberi-paese.js`: 17 fasce e una cinquantina di alberi soli letti a occhio dal satellite, più gli ontani sul torrente. Nel riquadro del paese il bosco non mette più piante a caso.
+  - `paese.perPiante(x, z, r)` dice se una pianta ci può stare (strade, muri, parcheggi, acqua).
+  - A oggetti, natura: tocchi piccoli in `alberi.js` (`semina`), `mughi.js` (`semina`, `servite`) e `acqua.js` (tolto il rio che tagliava il prato d'arrivo: dal satellite non c'è).
+  - Le latifoglie vere (ontani, aceri) sono larici o arbusti: il bosco non ha un albero spoglio.
+  - *Statale davanti allo Sporthotel*: faceva una S per scansare l'albergo; ora il tracciato segue il satellite e la via che scende dal paese arriva fino all'incrocio (prima si fermava nella neve).

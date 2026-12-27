@@ -3,6 +3,10 @@
 import { iscrivi } from './breccia.js'
 import { STRATI } from './disegni-misure.js'
 import * as THREE from 'three'
+import { Grumi } from './ciglio.js'
+import { viottolo } from './appoggio.js'
+import { VIOTTOLO } from './passeggio.js'
+import { inPaese } from './alberi-paese.js'
 import { inverno } from './ombre.js'
 import { segnaStrade } from './impianti.js'
 import { CASE_VERE as TUTTE } from './case-vere.js'
@@ -170,6 +174,9 @@ export function tracciati() {
   const letti = STRADE.map(([t, largo, ...q]) => { const punti = []; for (let k = 0; k < q.length; k += 2) punti.push(mappa(t, q[k], q[k + 1])); return [largo, punti] }), laterali = letti.filter(([l]) => l < 7)
   // la strada della valle è una sola: i riquadri di mappa si sovrappongono di qualche metro, qui si raccordano
   const valle = []; for (const [, punti] of letti.filter(([l]) => l === 7)) { const x = punti[0][0]; while (valle.length && valle.at(-1)[0] > x - 22) valle.pop(); valle.push(...punti.filter((q) => !valle.length || q[0] > x + 18)) }
+  // davanti allo Sporthotel la spezzata passava dentro l'albergo e, scostata, faceva una S: qui il mezzo della strada com'è dal satellite, e la via che ci scende arriva fin lì
+  const k0 = valle.findIndex((q) => q[0] > 319), k1 = valle.findIndex((q) => q[0] > 462); valle.splice(k0, k1 - k0, [322, -1352], [335, -1346.8], [350, -1341], [366, -1337], [386, -1335], [406, -1335.6], [426, -1337.8], [446, -1341.3])
+  for (const [, punti] of laterali) for (const [e, i] of [[punti[0], 0], [punti.at(-1), punti.length]]) if (Math.hypot(e[0] - 419.8, e[1] + 1347.9) < 6) punti.splice(i, 0, [420.6, -1339.4])
   return (TRACCIATI = [
     fa(valle, 7), ...laterali.map(([largo, punti]) => fa(punti, largo)),
     ...STATALE.map((q) => fa(q, 7.5)),
@@ -547,7 +554,7 @@ export class Paese {
     const matF = inverno(new THREE.MeshStandardMaterial({ ...facciate(), vertexColors: true, roughness: 0.85, emissive: 0xffffff, emissiveIntensity: 0.8 }))
     const matT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.05 })
     const matS = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 })
-    const vie = materialiStrade()
+    const vie = materialiStrade(); this.grumi = new Grumi(this.gruppo, vie.via); for (const [a, b] of this.cigli) this.grumi.passo(a, b); delete this.cigli
     const matR = new THREE.MeshStandardMaterial({ map: manto(), vertexColors: true, roughness: 0.8, envMapIntensity: 0.6 })
     for (const Z of this.zone.values()) for (const [M, mat, ombra] of [[Z.F, matF, true], [Z.T, matT, true], [Z.S, matS, false], [Z.R, matR, true]]) {
       if (!M.p.length) continue
@@ -569,7 +576,7 @@ export class Paese {
   margine(x, z) { return this.mondo.piste.vicina(x, z, this._p).margine }
 
   /** Le case vicine si montano strada facendo. */
-  aggiorna(x, z, tutto) { this.quartiere.aggiorna(x, z, tutto); this.macchine.aggiorna(x, z) }
+  aggiorna(x, z, tutto) { this.quartiere.aggiorna(x, z, tutto); this.macchine.aggiorna(x, z); this.grumi?.aggiorna(x, z); if (!this.viottolo && this.mondo.matNeve) this.gruppo.add(this.viottolo = viottolo(this.mondo, VIOTTOLO, 2, (a, b) => this.suolo(a, b))) }
   /** A ogni fotogramma: il traffico. */
   passa(t, x, z) { this.gente ??= new GentePaese(this); this.traffico.muovi(t, x, z, this.macchine, ADESSO.nome, this.gente.passa(t, x, z)) }
   occupa(x, z, r) { for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) this.celle.add(i * 8192 + j) }
@@ -769,7 +776,9 @@ export class Paese {
       for (const h of [0.42, 0.78]) { const P = (u, y, v) => [ax + u * c + v * sn, y + h + ya + (yb - ya) * (u / L), az - u * sn + v * c]; scatola(T, P, L / 2, 0, 0, L, 0.09, 0.05, col(0x8a6c4c), true) }
     }
     this.scarpate = []; const vie = []
+    const cigli = []; this.cigli = cigli
     strade(tracciati(), {
+      grumo: (a, b) => cigli.push([a, b]),
       profilo: (v) => { if (vie.push(v) === 1) this.mondo.varco = rampa(v, v.largo / 2) }, pulito: (x, z) => [...PIAZZE, ...PARCHI].some(([a, b, w, d, g]) => { const r = g * Math.PI / 180, dx = x - a, dz = z - b; return Math.abs(dx * Math.cos(r) - dz * Math.sin(r)) < w / 2 + 2.4 && Math.abs(dx * Math.sin(r) + dz * Math.cos(r)) < d / 2 + 2.4 }),
       fianco: (id, x, s, z) => (id === 0 ? fianco(x, s) : Math.hypot(x - 243, z + 1346) < 10 ? 'aperto' : null), varco: passo, // il marciapiede e il varco del ponte sono sulla strada della valle
       passa: (...a) => this.mondo.passaStrada(...a), scarpata: (l) => this.scarpate.push(l),
@@ -806,6 +815,14 @@ export class Paese {
     if (!this.tratte) { this.tratte = new Map(); for (const v of this.vieStese ?? []) for (let k = 0; k < v.p.length - 1; k++) { if (!v.ok[k] && !v.ok[k + 1]) continue; const i0 = Math.floor(v.p[k][0] / 16) * 8192 + Math.floor(v.p[k][1] / 16); let c = this.tratte.get(i0); if (!c) this.tratte.set(i0, (c = [])); c.push([v, k]) } }
     let m = [99, 0]; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [v, k] of this.tratte.get((Math.floor(a / 16) + i) * 8192 + Math.floor(b / 16) + j) ?? []) { const [x, z] = v.p[k], X = v.p[k + 1][0] - x, Z = v.p[k + 1][1] - z, t = Math.max(0, Math.min(1, ((a - x) * X + (b - z) * Z) / (X * X + Z * Z || 1))), d = Math.hypot(a - x - X * t, b - z - Z * t) - v.largo / 2; if (d < m[0]) m = [d, v.y[k] + (v.y[k + 1] - v.y[k]) * t] }
     return m
+  }
+  /** Qui può stare un albero vero (`src/alberi-paese.js`)? A ridosso della strada sì, sull'asfalto, contro un muro, in un parcheggio o nell'acqua no. */
+  perPiante(x, z, r = 2.4) {
+    if (this.sede(x, z)[0] < r || VIOTTOLO.some(([a, b]) => Math.hypot(x - a, z - b) < 3.4 + r)) return false
+    for (const e of this.edifici) { const dx = x - e.x, dz = z - e.z; if (Math.abs(dx * e.c - dz * e.s) < e.w + r + 0.8 && Math.abs(dx * e.s + dz * e.c) < e.d + r + 0.8) return false }
+    for (const [a, b, w, d, g] of PARCHI) { const t = g * Math.PI / 180, dx = x - a, dz = z - b, c = Math.cos(t), s = Math.sin(t); if (Math.abs(dx * c - dz * s) < w / 2 + r && Math.abs(dx * s + dz * c) < d / 2 + r) return false }
+    this.rii ??= (this.mondo.paesaggio?.D?.J?.torrenti ?? []).flatMap((q) => q.slice(1).map((b, i) => [q[i], b])).filter(([a]) => inPaese(a[0], a[1]))
+    return this.rii.every(([[a, b, w], [c, d]]) => { const X = c - a, Z = d - b, t = Math.max(0, Math.min(1, ((x - a) * X + (z - b) * Z) / (X * X + Z * Z || 1))); return Math.hypot(x - a - X * t, z - b - Z * t) > w * 0.45 + r * 0.5 })
   }
   /** Una macchina in (a, b) girata di G sta tutta fuori dalla strada, marciapiede compreso? */
   fuoriStrada(a, b, G, o = 1.5) { const P = posa(a, b, G); return [[-0.95, -2.35], [0.95, -2.35], [0.95, 2.35], [-0.95, 2.35], [0.95, 0], [-0.95, 0]].every(([u, l]) => { const [i, , j] = P(u, 0, l); return this.sede(i, j)[0] > o }) }
