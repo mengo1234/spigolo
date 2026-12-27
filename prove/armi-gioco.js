@@ -23,6 +23,17 @@ export async function GIOCO(nota, quali) {
       const canna = new V(0, 0, -1).applyQuaternion(g.quaternion).applyQuaternion(__s.scena.tu.gruppo.quaternion); nota(canna.angleTo(z.armi.dir) < 0.08, 'la canna guarda dove va il colpo', `${(canna.angleTo(z.armi.dir) * 57.3).toFixed(1)}°`)
       nota(z.tempo < 0.85 && z.tempo > 0.3, 'mirando il tempo rallenta un po’', z.tempo.toFixed(2)); giri(15); nota(z.tempo > 0.95, 'ma non per sempre', z.tempo.toFixed(2)); const v = d.v; posa(); giri(1); nota(z.armi.kk < 0.02 && v > 3, 'si mira sciando, e poi l’arma torna sulla schiena', `${(v * 3.6).toFixed(0)} km/h`)
     },
+    async spalla() { // il calcio appoggia davanti alla spalla senza bucarla, il gomito resta giù, e prendendo l'arma la mano non passa dietro la schiena
+      const storti = [], tu = __s.scena.tu, V = z.armi.bocca.constructor; let dentro = 9, fuori = 0, dietro = 0
+      const guarda = (nome) => { const g = z.armi.gruppo, B = tu.atleta.braccia[1], av = new V(0, 0, -1).applyQuaternion(g.quaternion), c = g.localToWorld(g.userData.calcio.clone()); tu.gruppo.worldToLocal(c); c.sub(B.spalla); const avanti = c.dot(av); dentro = Math.min(dentro, avanti); fuori = Math.max(fuori, c.length()); if (B.gomito.y > B.spalla.y - 0.05 || avanti < 0.03 || c.length() > 0.24) storti.push(`${nome} ${avanti.toFixed(2)} ${c.length().toFixed(2)} ${(B.spalla.y - B.gomito.y).toFixed(2)}`) }
+      for (const id of ['caccia', 'doppietta', 'biathlon']) {
+        pulito(); await dai(id); giri(0.4, null, true); mira(); for (let i = 0; i < 30; i++) { giri(1 / 60, null, true); const B = tu.atleta.braccia[1]; if (z.armi.kk > 0.02 && z.armi.kk < 0.9) dietro = Math.max(dietro, B.polso.z - B.spalla.z) }
+        for (const [nome, x, y] of [['dritto', 0, 0], ['destra', 0.7, 0], ['sinistra', -0.7, 0], ['alto', 0, 0.5], ['basso', 0, -0.5]]) { mira(x, y); giri(0.7, null, true); guarda(`${id} ${nome}`) }
+        mira(); giri(0.5, null, true); comando('spara', true); for (let i = 0; i < 8; i++) { giri(1 / 60, null, true); guarda(`${id} rinculo`) } comando('spara', false); posa(); giri(0.6)
+      }
+      nota(!storti.length, 'il calcio sta sulla spalla, il gomito giù: dritto, ai lati, in alto, in basso e nel rinculo', storti.length ? storti.slice(0, 6).join(' · ') : `davanti almeno ${(dentro * 100).toFixed(0)} cm, mai oltre ${(fuori * 100).toFixed(0)}`)
+      nota(dietro < 0.12, 'imbracciando la mano non finisce dietro la schiena', `${(dietro * 100).toFixed(0)} cm`)
+    },
     async sparo() {
       for (const [id, n] of [['caccia', 5], ['doppietta', 6], ['biathlon', 10], ['neve', 14]]) { pulito(); await dai(id); comando('spara', true); giri(0.1, null, true); comando('spara', false); const presto = miei(); mira(0, 0.6); giri(0.9, null, true); let c = 0; for (; c < 40 && z.armi.arma; c++) { via(6); spara(); giri(0.9, null, true) } nota(!presto && miei() === n && !z.armi.arma, `${id}: ${n} colpi e poi basta`, `spari ${miei()}${presto ? ', uno senza mirare' : ''}`) }
       nota(quanti('reato') === 0, 'lo sparaneve non è un reato')
