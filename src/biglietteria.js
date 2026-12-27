@@ -13,6 +13,7 @@ export const SALA = { x0: -11, x1: 8, xs: -2.6, zf: 10, zr: -10, muro: 6.2, scal
 export function* biglietteria(C) {
   const M = materiali(), { x0, x1, xs, zf, muro, scala, h } = SALA, ferro = M.zinco, bianco = M.T('intonaco', 0xf6f5f1), bordo = h - 0.85, larice = M.T('legno', 0xb8743a, { vert: true, neve: 0 }), marmo = M.T('conci', 0xb9b7b0, { neve: 0.25 })
   // la lastra: fronte bianco liscio, faretti sotto, parapetto di vetro sul bordo
+  for (let x = x0 + 2; x < x1; x += 4.2) C.lume(x, bordo - 0.15, (muro + zf) / 2, 2.3, '#ffe6c8', { giu: 1, forza: 1.25 })
   C.in(1, () => { for (let x = x0 + 1.2; x < x1; x += 1.7) for (let z = muro + 0.9; z < zf; z += 1.5) C.tondo([x, bordo - 0.012, z], [x, bordo + 0.02, z], 0.08, M.luce, 8, 0.08) })
   for (let x = x0 + 0.1; x < x1 - 0.2; x += 1.9) { const b = Math.min(x + 1.86, x1 - 0.1); C.quad(M.lastra, [x, h + 0.1, zf - 0.1], [b, h + 0.1, zf - 0.1], [b, h + 1.02, zf - 0.1], [x, h + 1.02, zf - 0.1]); C.scatola(0.04, 1.05, 0.05, ferro, x, h + 0.5, zf - 0.14) }
   C.asta([x0, h + 1.06, zf - 0.12], [x1, h + 1.06, zf - 0.12], 0.05, 0.05, ferro)

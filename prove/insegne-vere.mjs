@@ -27,7 +27,7 @@ for (const {n} of rifugi) {
   const lavoro = VERI[n](materiali())
   let passo
   do { passo = lavoro.next() } while (!passo.done)
-  const parole = passo.value.cartelli.map(([testo,largo,matrice]) => {
+  const parole = [...passo.value.cartelli, ...passo.value.scolpite].map(([testo,largo,matrice]) => {
     assert.ok(largo > 0 && matrice.every(Number.isFinite))
     return nomeRifugio(testo).toUpperCase()
   })

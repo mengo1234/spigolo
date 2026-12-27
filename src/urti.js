@@ -35,7 +35,7 @@ const COLORE = { legno: '#a9763f', metallo: '#aab2b8', plastica: '#e9e7e0', stof
 export class Urti {
   constructor(mondo) {
     Object.assign(this, { M: mondo, S: scorta(mondo.scena), corpi: new Set(), giu: new Set(), mosse: new Set(), ammaccati: new Set(), storia: [], t: 0, conti: { sfiorati: 0, piegati: 0, staccati: 0, rotti: 0 }, giaPreso: new Map() })
-    this.h = (x, z) => mondo.altezza(x, z); const qui = {}; this.neve = (x, z) => { const k = limita((-0.5 - (mondo.piste?.vicina(x, z, qui).margine ?? 0)) / 3, 0, 1) * (1 - (mondo.battuto?.(x, z) ?? 0)) * (mondo.lontanoDaStazioni?.(x, z) ?? 1); return k * k * (3 - 2 * k) } // quanto è soffice: come neveSotto in src/neve.js
+    this.h = (x, z) => mondo.altezza(x, z); const qui = {}; this.neve = (x, z) => { const k = limita((-0.5 - (mondo.piste?.vicina(x, z, qui).margine ?? 0)) / 3, 0, 1) * (1 - (mondo.battuto?.(x, z) ?? 0)) * (mondo.lontanoDaStazioni?.(x, z) ?? 1) * (1 - (mondo.calpestato?.(x, z) ?? 0)); return k * k * (3 - 2 * k) } // quanto è soffice: come neveSotto in src/neve.js
     this.schegge = new Schegge(mondo.scena); this.frantumi = new Frantumi(mondo.scena); this.minuzie = new Minuzie(mondo.scena); this.rami = new RamiRotti(this, this.minuzie); this.sassi = new Sassolini(this, this.minuzie) // rami spezzati, ghiaia e sassi
     this.minuzie.batte = (x, y, z, v) => this.suona('pietra', Math.min(0.4, v * 0.04), x, z)
     // le paline che volano via: la stessa forma di bordi.js, pronta prima che serva

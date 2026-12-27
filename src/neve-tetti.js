@@ -20,6 +20,12 @@ const rete = (righe, n, su) => { const I = []; for (let j = 0; j + 1 < righe; j+
 export function cuscino(C, M, w, h, d, x, y, z, giro = 0) {
   C.entro(x, y, z, giro, () => {
     const F = C.foglio(M.neve), col = [M.neve.c.r, M.neve.c.g, M.neve.c.b, 1], A = [[-1, -1], [-1, 1], [1, 1], [1, -1]], m = Math.min(w, d), r = Math.min(0.46 * m, 1.1 * h), O = [0, 0], s = w * 7.1 + x * 3.3 + z * 5.7 + y
+    if (m > 0.42) { // quelli grandi (pilastri, camini) si vedono da vicino: una cupola tonda e un po' sbilenca, col bordo che ondeggia
+      const N = 20, J = 6, pos = [], idx = []
+      for (let j = 0; j <= J; j++) for (let i = 0; i < N; i++) { const a = i / N * 2 * Math.PI, c = Math.cos(a), t = Math.sin(a), e = j / J * Math.PI / 2, q = Math.cos(e) ** 0.62, u = 1 / (Math.abs(c) ** 5 + Math.abs(t) ** 5) ** 0.2, R = q * u * (1 - 0.05 * (1 + Math.sin(a * 3 + s)) * (j ? 1 : 0.6)); pos.push(c * R * w / 2 + 0.05 * w * Math.sin(s) * Math.sin(e), h * Math.sin(e) ** 0.8 * (0.94 + 0.13 * Math.sin(c * R * 2.3 + s) * Math.cos(t * R * 2 + s * 2)), t * R * d / 2) }
+      for (let j = 0; j < J; j++) for (let i = 0; i < N; i++) { const p = j * N + i, n = j * N + (i + 1) % N; idx.push(p, p + N, n + N, p, n + N, n) }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); C.metti(g, M.neve); return
+    }
     const storto = A.map((_, k) => [1 + 0.26 * (caso(s + k * 2.3) - 0.5), 0.16 * r * (caso(s + k * 4.1) - 0.2)])
     const giri = (m > 0.3 ? [[0, 0, 0.25], [0.3, 0.72, 0.75], [1, 1, 1]] : [[0, 0, 0.3], [0.7, 1, 1]]).map(([q, e, l]) => A.map(([a, b], k) => { const n = [a * (1 - l) * 0.8, 0.3 + l, b * (1 - l) * 0.8], v = Math.hypot(...n), [alto, rientro] = storto[k]; return [[a * (w / 2 - r * q - rientro), h * e * (e > 0 ? alto : 1), b * (d / 2 - r * q - rientro)], n.map((c) => c / v)] }))
     const q4 = (a, b, c, e) => { C.tri(F, col, a[0], b[0], c[0], a[1], b[1], c[1], O, O, O); C.tri(F, col, a[0], c[0], e[0], a[1], c[1], e[1], O, O, O) }
@@ -50,7 +56,7 @@ function zolla(C, M, p, { a, b, ra, rb, T, seme, su }) {
   pos.push(...p(a, b, T * 1.03)); for (let j = 0; j < 4; j++) for (let i = 0; i < n; i++) { const k = (i + 1) % n, q = j * n; su ? I.push(q + i, q + n + i, q + n + k, q + i, q + n + k, q + k) : I.push(q + i, q + n + k, q + n + i, q + i, q + k, q + n + k) }
   for (let i = 0; i < n; i++) su ? I.push(4 * n + i, 5 * n, 4 * n + (i + 1) % n) : I.push(4 * n + i, 4 * n + (i + 1) % n, 5 * n); posa(C, M, pos, I, 0.7)
 }
-const SASSO = new THREE.IcosahedronGeometry(1, 0)
+const SASSO = new THREE.IcosahedronGeometry(1, 1)
 /** Le briciole: quello che si è sbriciolato quando la neve si è rotta. */
 function briciole(C, M, p, dove, seme) {
   C.in(1, () => { for (const [i, [a, b, r]] of dove.entries()) { const g = SASSO.clone(), P = g.attributes.position, s = seme * 5.3 + i * 1.7; for (let k = 0; k < P.count; k++) { const f = 0.72 + 0.5 * sorte(Math.round(P.getX(k) * 9) + i * 7, Math.round(P.getY(k) * 9) * 31 + Math.round(P.getZ(k) * 9)); P.setXYZ(k, P.getX(k) * r * f * 1.25, P.getY(k) * r * f * 0.8, P.getZ(k) * r * f) } g.computeVertexNormals(); C.metti(g, M.neve, ...p(a, b, r * 0.25), 0.3 * caso(s), caso(s + 1) * 6, 0.3 * caso(s + 2)) } })

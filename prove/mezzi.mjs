@@ -46,6 +46,9 @@ const SCENE = {
       T.metti(...(([x, , z]) => [x + 3.5, z + 3.5])(T.qui(g.gente[0])), 0, 0); T.fissa = T.fuori(9); await T.svelto(1, () => { T.d.v = 0 }); await T.vai(.3, () => { T.d.v = 0 }); return JSON.stringify({ gente: g.gente.length, tipi: g.gente.map((p) => p.spec.tipo + (p.cop?.haC ? '+' : '') + (p.spec.portato ? 'g' : '')), porte: P.riparo.porte(g) })
     }, process.env.CASA ?? 'stadl'))
     await scatta('nevica-0prima')
+    if (process.env.SCAPPA) { // uno sparo in terrazza: chi scappa prende vie diverse e non si ammassa. Per ogni istante: quanti fuggono, quanti stanno a meno di 45 cm da un altro, la distanza più corta
+      await p.evaluate(() => { const b = T.qui(T.g.gente[0]); T.S0 = b; T.M.persone.spavento(b[0] + 3.5, b[2] + 3.5, 30, 'sparo') })
+      for (let i = 0; i < 10; i++) { console.log('fuga ' + await p.evaluate(async () => { await T.svelto(.6, () => { T.d.v = 0 }); const L = T.g.gente.filter((q) => q.rif.stato === 'fugge').map((q) => T.qui(q)); let k = 0, m = 9; L.forEach((a, i) => { let d = 9; L.forEach((b, j) => { if (i !== j) d = Math.min(d, Math.hypot(a[0] - b[0], a[2] - b[2])) }); if (d < .45) k++; m = Math.min(m, d) }); return JSON.stringify([L.length, k, +m.toFixed(2)]) })); await scatta(`fuga-${i}`) } return }
     const conta = () => p.evaluate(() => { const c = {}; for (const q of T.g.gente) { const k = q.dentro ? 'dentro' : q.rif.stato === 'entra' ? 'entra' : q.cop.fa ?? (q.cop.su > .5 ? 'cappuccio' : q.cop.gi < .5 ? 'senza' : 'giubbotto'); c[k] = (c[k] ?? 0) + 1 } return JSON.stringify([+T.M.nevicata.cade.toFixed(2), c, 'neve', +(T.g.gente.reduce((s, q) => s + (q.corpo.posa._orli?.neve ?? 0), 0) / T.g.gente.length).toFixed(2)]) })
     await p.evaluate(() => { T.M.cielo.meteo('nevicata', 3); T.M.cielo.T.foschia = 5000 })
     for (const che of (process.env.CHE ?? 'cappuccio,giubbotto').split(',')) { await p.evaluate(() => { T.fissa = T.fuori(9) })

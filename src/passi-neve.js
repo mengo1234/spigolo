@@ -5,8 +5,8 @@
 import * as THREE from 'three'
 import { perLivello } from './qualita.js'
 
-const MIE = { quante: 260 }
-perLivello(MIE, { leggera: { quante: 140 }, media: { quante: 200 }, ultra: { quante: 420 } })
+const MIE = { quante: 3000 } // una partita intera: un'orma sono quattro punti, e lontano non si disegna
+perLivello(MIE, { leggera: { quante: 1500 }, media: { quante: 2200 }, ultra: { quante: 5000 } })
 const MEZZA = 0.158, COPRE = 0.35, PESTA = 0.2 // mezza suola, metri · quanta neve caduta (`scesa`) basta a ricoprire un'orma · due orme più vicine di così sono la stessa
 const caso = (n) => { const v = Math.sin(n * 91.7 + 3.1) * 43758.5453; return v - Math.floor(v) - 0.5 }, P = new THREE.Vector3(), D = new THREE.Vector3()
 
@@ -59,7 +59,7 @@ export class OrmeScarponi {
     const S = this.quota, e = 0.14, q = this.sopra(x, z), i = q ?? (this.i = this.i % this.quante, this.i++); if (q === null) this.n = Math.min(this.tetto, Math.max(this.n ?? 0, i + 1))
     if (this.chi[i] !== undefined && this.dove.get(this.chi[i]) === i) this.dove.delete(this.chi[i]); this.dove.set(this.chi[i] = Math.floor(x / PESTA) * 65536 + Math.floor(z / PESTA), i)
     const h = S(x, z), m = Math.max(0.12, MEZZA * k); this.A.setXYZW(i, x, y !== null && y > h && y < h + 1.5 ? y : h, z, Math.atan2(sx, sz)); this.B.setXYZW(i, Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43.7585) % 1, forza / (1 + 0.6 * Math.max(0, this.fitte - (q === null ? 0 : 1))), this.scesa(), segno); this.C.setXYZ(i, (S(x + m, z) - S(x - m, z)) / (2 * m), (S(x, z + m) - S(x, z - m)) / (2 * m), k)
-    for (const a of [this.A, this.B, this.C]) a.needsUpdate = true; this.g.instanceCount = this.n; this.m.visible = true; return true
+    for (const a of [this.A, this.B, this.C]) { a.addUpdateRange(i * a.itemSize, a.itemSize); a.needsUpdate = true } this.g.instanceCount = this.n; this.m.visible = true; return true
   }
   /** Il posto dell'orma che c'è già qui sotto, o null; in `fitte` quante ce ne sono attorno: dove si accavallano ognuna pesa meno, è neve pestata. */
   sopra(x, z) {

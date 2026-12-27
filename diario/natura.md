@@ -18,6 +18,8 @@
 - riflessi del lago (`src/acqua.js`, `specchio()`): i raggi camminano sul rilievo vero una volta sola, all'apertura; poi costa cinque letture per punto, solo sull'acqua, a ogni livello.
 Leggera e media tengono i primi due spenti. Costi misurati solo in software: scheda AMD e telefono vanno provati sul vero.
 
+**Stazione a monte.** Le vele colorate erano rettangoli fermi: ora sono a goccia, con stecca e base, e le muove il vento (`vele` in `src/striscione.js`).
+
 Prove nuove: `prove/raggi-banco.html` e `prove/raggi-foto.mjs` (raggi spenti e accesi, con i tempi), `prove/nuvole-banco.html` e `prove/nuvole-foto.mjs` (le nuvole da sole, pochi secondi).
 
 A neve: in `src/aperto.js` ho cambiato solo le ampiezze della neve ventata (`zona_`) e l'erba che affiora (`densa`, `fili`); gobbe, piste e solchi scavati non sono toccati.
@@ -107,3 +109,63 @@ Foglio: `prove/fogli/natura-puliti.jpg`.
 
 A rifugi e paese: in `src/disegni.js` ho abbassato solo le forze di colature, umido e legno ingrigito (tre righe dopo «le pareti si sporcano»). Non rialzatele.
 A impianti: in `src/materia.js`, `src/stazioni.js` e `src/veicoli.js` ho toccato solo le forze dello sporco, non le forme né la neve posata.
+
+## Rifugi e stazioni da fuori (27 dicembre 2026)
+
+**Insegne.** Le scritte erano stampe piatte. Ora sono lettere vere: scatolate con lo smusso, o scavate nel legno, su tavole sagomate coi bulloni e i faretti a collo d'oca. Le forme vengono da caratteri liberi (`strumenti/lettere.py` → `src/lettere-forme.js`), le costruisce `src/lettere.js`. Dove il segno manca, è corsivo o è più basso di 6 cm, resta la stampa di prima. Le stazioni usano le stesse lettere, col marchio in rilievo.
+
+**Dentro i vetri.** Dietro le finestre c'erano disegni. Adesso ci sono dieci stanze costruite in 3D e illuminate fuori dal gioco, spente e accese (`strumenti/stanze.py`): stube con la stufa, banco, camera, sale col camino. Il vetro le sposta secondo dove sei e le tiene in scala vera; il fuoco e le candele tremano. Le tende sono cucite allo stesso modo (`strumenti/tende.py`). Pesano meno di un MB, sui telefoni si carica il foglio piccolo.
+
+**Striscione.** Via il telo rosso piatto: `src/striscione.js` fa una tela appesa a un cavo coi moschettoni, con occhielli, orlo cucito e pieghe. La muove il vento vero del posto, e con lui le bandierine.
+
+**Stazione a valle.** I rettangoli bianchi sopra i portoni sono diventati finestre a nastro con telaio, tende a lamelle ognuna alla sua altezza e davanzale innevato. In più zoccolo di lastre, giunti nell'intonaco, scossalina, pluviali, faretti e lampade.
+
+**Case d'intonaco.** Attorno alle finestre senza cornice c'è il riquadro chiaro in rilievo delle case tirolesi. La neve su pilastri e camini è una cupola tonda, non più un tronco di piramide.
+
+**Saxner.** Le due finestre coi fiori avevano il muro della casa davanti al vetro: avancorpo spostato di 11 cm.
+
+**Stazione a monte.** Le vele colorate erano rettangoli fermi: ora sono a goccia, con stecca e base, e le muove il vento (`vele` in `src/striscione.js`).
+
+Prove nuove: `prove/striscione-studio.mjs`, e in `prove/stazioni-studio.mjs` le viste `nastro`, `fronte`, `blo-`, `was-`, `sax-`, `enz-`.
+
+A rifugi e paese: `C.scritta(...)` si chiama come prima ma fa lettere in rilievo. In `src/disegni.js` non ci sono più le tele di stanze e tende: per cambiarle si usano gli strumenti. In `src/rifugi-veri.js` ho toccato solo il numero dell'avancorpo della Saxner.
+A impianti: in `src/neve-tetti.js` è cambiato solo `cuscino`, e solo sopra i 42 cm.
+A rifugi e paese: le finestre a nastro della stazione a valle le avevamo rifatte in due. Unendo è rimasta `pelleFacciata` in `src/facciata-valle.js`: ha già telaio, ante e davanzale come le vostre, più le tende a lamelle e la neve.
+
+## Steccati, paletti, portali e braciere (27 dicembre 2026)
+
+**Steccati.** Erano cilindri tutti uguali con la neve a nastro. `src/legno-tondo.js` fa fusti irregolari, mezzi tronchi spaccati, stanghe sfalsate, chiodi, berretti e mucchi di neve; lo usano stazioni, rifugi e paese. Nel paese quelli vicini sono in `src/steccati-paese.js` (un disegno per tipo), da lontano resta la versione semplice dentro la maglia delle case.
+
+**Transenne, paletti, casotti.** Piedi piegati e sbarre tonde; il casotto di legno è fatto di tavole una per una, prima la vena era una chiazza.
+
+**Portali dei percorsi segreti.** `src/scorza.js`: corteccia, testa segata, sasso e tavola disegnati dal materiale, senza immagini. `fondi()` di `src/oggetti.js` passa da solo a quel materiale se c'è un pezzo con la «scorza». Lanterne coi vetri accesi e il tettuccio, medaglione su una fetta di tronco.
+
+**Rinneralm.** Il braciere (`src/focolare.js`) ha bordo arrotolato, cenere, ceppi, tizzoni e una fiamma vera (`src/fiamme.js`). Aste, pomelli e palline a pochi lati in chiesa, case, reti e depositi sono più tondi.
+
+Prove: `prove/porte-studio.mjs`, viste `m-steccato`, `m-palina`, `m-festa` in `prove/amalgama.mjs`. `prove/natura-3d.mjs` era ferma dagli alberi laser: ora ha un rilievo finto.
+Foglio: `prove/fogli/steccati-portali.jpg`.
+
+A rifugi e paese: in `src/paese.js` c'è solo il gancio per gli steccati vicini, in `src/fabbrica.js` il fumo con un quarto numero diventa fiamma, in `src/rifugi-veri.js` ho cambiato solo il braciere della Rinneralm.
+A impianti: in `src/stazioni.js` ho rifatto `steccato`, `transenne`, `paletto` e le tavole di `casotto`; si chiamano come prima.
+
+**Bandiere.** Erano di tre tipi: due scatole che ondeggiavano sempre uguali e, sulla terrazza della stazione, otto teli fermi cuciti nella maglia del paese. Ora c'è una stoffa sola, `src/bandiere.js`: pende con la calma, si apre con la brezza, si tende in bufera, tutto sulla scheda grafica e in un disegno per gruppo. `drappi([{ p, w, h, d, braccio, giro }])` per metterne altre; dentro un cantiere `C.drappo(...)`. Le vele a goccia e i teloni di gare e snowpark leggono il vento vero da `SOFFIO` in `src/oggetti.js` (lo aggiorna `src/avventura.js`).
+
+**Festa.** Lampadine di vetro col portalampada e pali di larice con la corteccia.
+
+A feste e persone: in `src/festa.js` sono cambiati solo pali, lampadine e bandiere; `sventola` non c'è più.
+A gare e parco: in `src/sostanze.js` è cambiata solo la riga che muove le stoffe.
+A rifugi e paese: `bandiera(C, M, x, z, h, stampa)` prende il nome della stampa al posto dei colori.
+Foglio: `prove/fogli/bandiere-vento.jpg`; prova: `prove/bandiere-studio.mjs`.
+
+## La notte si accende (27 dicembre 2026)
+
+**Cosa non andava.** Di notte il fuoco e le lanterne non schiarivano niente. I vetri dei rifugi erano spenti o a macchie bianche coi bordi netti: la regola comune abbassava tutto tranne i punti più chiari. Le case del paese brillavano intere, e un po' anche di giorno: il foglio delle finestre accese era trasparente invece che nero, e la scheda grafica ci leggeva il colore pieno del muro.
+
+**Lumi** (`src/lumi.js`). `accendi(oggetto, [[x, y, z, raggio, colore, { giu, trema, forza }]])`, dentro un cantiere `C.lume(...)`. Se ne possono mettere centinaia: contano solo i più vicini (3, 6 o 8 secondo `finezza`), si danno il cambio in dissolvenza e di giorno il conto non si fa. Stanno nel gancio comune di `luce.js`, quindi valgono per neve, muri e gente. Ce li hanno già braciere, lanterne da muro, faretti delle insegne, stufe a fungo, feste, portali, lampione, biglietteria e tettoia della stazione.
+
+**Vetri.** Di notte la stanza accesa si regola da sola (`LUCE_SUA` in `luce.js`), qualche finestra dorme. Il riflesso si rifà anche quando cambia la luce, non solo quando ci si sposta.
+
+A rifugi e paese: in `src/paese.js` è cambiato solo il fondo del foglio delle luci. In `rifugi-veri.js`, `casa.js`, `edelweiss.js`, `tettoia-valle.js` e `biglietteria.js` solo righe `C.lume(...)` accanto a lampade che c'erano già.
+A feste: in `src/lanterne.js` gli aloni delle lampadine sono più piccoli e una su quattro tinge le assi.
+A chi aggiunge una lampada: basta un `C.lume` accanto.
+Prove: `prove/lumi.mjs` (veloce), `prove/lumi-studio.mjs` (foto spenti e accesi).

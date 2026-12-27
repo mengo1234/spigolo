@@ -36,7 +36,7 @@ export function depositoCalice(C, D, porta) {
   nastro(C, x0 + 12.4, 2.35, z + 0.03, 4.2, 0.8); porta(C, x0 + 15.7, 0.25, z + 0.02, 1.0, 2.1, C.grigio); nastro(C, x0 + 18.1, 2.35, z + 0.03, 2.6, 0.8); portone(C, w / 2 - corto / 2, 0.2, z, 3.2, 2.6, C.grigio)
   C.minuto([x0 + 5.3, x0 + 15.7, w / 2 - corto / 2].map((u) => [box(0.3, 0.1, 0.16), u, 3.12, z + 0.1]), C.luce)
   gronda(C, [x0 - 0.3, h, zf + 0.66], [x0 + lungo + 0.2, h, zf + 0.66], C.suolo(x0, zf + 0.6), [0, -1]); C.avvisi([[57, x0 + 15.7, 1.75, z + 0.09, 0, 0.24], [55, x0 + 9.7, 1.6, z + 0.04, 0, 0.2]])
-  C.minuto([[cil(0.03, 0.03, 2.4, 6), w / 2 - 1, h + 1.2, -d * 0.3], [cil(0.2, 0.2, 0.8, 14), x0 + 6, h + 0.6, -d * 0.2], [cil(0.31, 0.31, 0.08, 14), x0 + 6, h + 1.02, -d * 0.2]], C.grigio)
+  C.minuto([[cil(0.03, 0.03, 2.4, 10), w / 2 - 1, h + 1.2, -d * 0.3], [cil(0.2, 0.2, 0.8, 14), x0 + 6, h + 0.6, -d * 0.2], [cil(0.31, 0.31, 0.08, 14), x0 + 6, h + 1.02, -d * 0.2]], C.grigio)
   C.cumulo(0, -d / 2 - 0.7, w, 2.6, 0.9); C.cumulo(x0 - 0.7, -1, 2.4, d, 0.7); C.reti([[x0 - 2, zf + 3], [x0 - 2, zf + 0.5], [x0 - 2, -zf]], '#e8581c', 1.3); C.blocco(0, 0, w, d)
   return C.chiudi()
 }
@@ -54,7 +54,7 @@ export function terrapieno(C, D, porta) {
     }
     C.add(P, C.turchese, false); C.minuto(K, C.scuro); C.add(F, C.grigio); C.minuto([[box(0.16, 0.1, 0.3), ...G(D0 * 0.45, 2.6, 0.1)]], C.luce)
     ghiaccioli(C, [xf - l * 0.16, H, z - D0 / 2], [xf - l * 0.16, H, z + D0 / 2], a, 0.36)
-    const pali = [], y = H + 0.3; for (let u = -D0 / 2 + 0.3; u < D0 / 2; u += 1.6) pali.push([cil(0.024, 0.024, 1.1, 7), x - l * L / 2 + l * 0.12, y + 0.55, z + u]); for (const q of [0.55, 1.08]) pali.push([box(0.04, 0.04, D0 - 0.5), x - l * L / 2 + l * 0.12, y + q, z]); C.minuto(pali, C.grigio, true) // il parapetto sul ciglio
+    const pali = [], y = H + 0.3; for (let u = -D0 / 2 + 0.3; u < D0 / 2; u += 1.6) pali.push([cil(0.024, 0.024, 1.1, 12), x - l * L / 2 + l * 0.12, y + 0.55, z + u]); for (const q of [0.55, 1.08]) pali.push([box(0.04, 0.04, D0 - 0.5), x - l * L / 2 + l * 0.12, y + q, z]); C.minuto(pali, C.grigio, true) // il parapetto sul ciglio
     C.blocco(x, z, L, D0)
   })
   porta(C, -l * 1.6, 0.1, d / 2 + 0.02, 1.0, 2.1, C.turchese); C.cumulo(l * 2.2, -31.4, 4, 2.6, 0.8)

@@ -12,7 +12,8 @@ import { cadi } from './caduta.js'
 import { Festa } from './festa.js'
 import { centro } from './mondo.js'
 import * as THREE from 'three'
-import { VENTO } from './oggetti.js'
+import { SOFFIO, VENTO } from './oggetti.js'
+import { VENTO as ARIA } from './vento.js'
 import { suonaMoneta } from './monete.js'
 import { gatto } from './gatti.js'
 import { orme } from './orme-mezzi.js'
@@ -24,6 +25,7 @@ import { Guida, Rete } from './guida.js'
 import { Azione } from './azione.js'
 import { Animali } from './animali.js'
 import { Urti } from './urti.js'
+import { neveCalpestata } from './neve-calpestata.js'
 
 const scarto = (t) => `${t < 0 ? '−' : '+'}${Math.abs(t).toFixed(1).replace('.', ',')}`
 const secondi = (t) => `${t.toFixed(1).replace('.', ',')} s`
@@ -54,6 +56,7 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   await calma(); giochi.arreda({ altezza, libero, gare, sorprese, mappa, percorsi, gente })
   await calma(); parcheggiaGatti(mondo, altezza, (x, z) => libero(x, z) && festa.posti.every((q) => Math.hypot(x - q.x, z - q.z) > 22))
   await calma(); const pista = arredaPista({ mondo, altezza, libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 5) && festa.posti.every((q) => Math.hypot(x - q.x, z - q.z) > q.w / 2 + 6) && sorprese.pupazzi.every((q) => Math.hypot(x - q.x, z - q.z) > 7) }) // motoslitte, rastrelliere, panchine: src/arredo-pista.js
+  { const qui = {}; mondo.calpestato = neveCalpestata(pista.posti.rastrelliera, { margine: (x, z) => mondo.piste.vicina(x, z, qui).margine, altezza, chiuso: (x, z) => !!mondo.urto(x, z) }) }
   await calma(); mondo.urti = new Urti(mondo) // alberi, cartelli, paline, reti, persone: che cosa succede quando ci si va contro
   mondo.mezzi = new Mezzi(mondo) // motoslitte e gatti da rubare e guidare: src/guidare.js
   // niente massi addosso alle sorprese, sulle rincorse, sugli atterraggi e sui gatti
@@ -134,7 +137,8 @@ export function incontri(S, dt, A) {
   if (S.gente?.detto) { A.voce.di(S.gente.detto, { forza: false, ritmo: 1.18 }); A.avviso(`«${S.gente.detto}»`, 'info', 2600); S.gente.detto = null }
   if (!S.giro) return
   S.R.mondo.mezzi?.mondo(dt, S, A)
-  VENTO.value += dt; S.R.mondo.animali?.passo(S, dt, A)
+  VENTO.value += dt; { const v = SOFFIO.value, k = 1 - Math.exp(-dt * 1.8); v.x += (Math.min(1.1, ARIA.brezza ?? 0.3) - v.x) * k; v.y += (Math.min(1, ARIA.qui ?? 0) - v.y) * k }
+  S.R.mondo.animali?.passo(S, dt, A)
   const { gare, sorprese, festa } = S.R.extra
   const corsa = gare.griglia?.g ?? gare.attiva?.g ?? null
   if (S.gente && corsa !== S.chiusa) { // in gara la pista è tua: chi ci scia sopra lascia il posto, chi arriva passa altrove

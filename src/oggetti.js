@@ -2,8 +2,11 @@
 // su un'unica tela, bandiere che sventolano, vernice sulla neve. Ogni oggetto costa una o due chiamate di disegno.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { conScorza, scorzato } from './scorza.js'
 
 export const VENTO = { value: 0 }
+/** Quanto tira adesso: brezza, folata (0–1). Lo porta avanti avventura.js dal vento vero: le stoffe si muovono piano col sereno e sbattono in bufera. */
+export const SOFFIO = { value: new THREE.Vector2(0.3, 0) }
 
 let _solido = null, _vernice = null
 /** Plastica, metallo e neve colorati vertice per vertice. */
@@ -30,6 +33,7 @@ export function tinto(geo, colore) {
 }
 
 export function fondi(pezzi, materiale = solido(), ombra = true) {
+  if (materiale === _solido && pezzi.some((g) => g.attributes.scorza)) { conScorza(pezzi); materiale = scorzato() } // c'è del legno o del sasso vero: scorza.js
   const m = new THREE.Mesh(mergeGeometries(pezzi), materiale)
   for (const g of pezzi) g.dispose()
   m.castShadow = ombra; m.receiveShadow = true
@@ -95,9 +99,9 @@ export function stampa() {
   zona('avvio', 4, 4, () => {})
   _stampa = new THREE.MeshBasicMaterial({ map: mappa, color: 0xe4e4e4, alphaTest: 0.4 })
   _stampa.onBeforeCompile = (s) => {
-    s.uniforms.uT = VENTO
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 vento; uniform float uT;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat fase=uT*5.2+position.y*2.4+position.x*.9+position.z*.7; transformed+=vento*(sin(fase)+.4*sin(fase*2.1+1.3));')
+    s.uniforms.uT = VENTO; s.uniforms.uSoffio = SOFFIO
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 vento; uniform float uT; uniform vec2 uSoffio;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat fase=uT*5.2+position.y*2.4+position.x*.9+position.z*.7; transformed+=vento*((.45+.9*uSoffio.x+.9*uSoffio.y)*(sin(fase)+.4*sin(fase*2.1+1.3))+uSoffio.y*(.5+.45*sin(fase*4.3+.7)));')
   }
   return _stampa
 }

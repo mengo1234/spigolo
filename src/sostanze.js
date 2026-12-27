@@ -3,7 +3,7 @@
 // Così un arco intero, con corde, cuciture, bulloni e scritte, costa una chiamata di disegno. Le trame le calcola strumenti/sostanze.py.
 import { perLivello } from './qualita.js'
 import * as THREE from 'three'
-import { VENTO } from './oggetti.js'
+import { SOFFIO, VENTO } from './oggetti.js'
 
 /** I numeri della qualità per gli oggetti di pista: si cambiano con regolaArredo({ … }), anche mentre si scia. */
 export const ARREDO = {
@@ -99,9 +99,9 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
   const bianco = tipografia().bianco
   const senzaStampa = `vec2(${(bianco.u0 + bianco.u1) / 2},${(bianco.v0 + bianco.v1) / 2})`
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uTrame, uVento, uTempo: VENTO, uGrana: { value: trame() }, uSoleM: SOLE, uForte: { value: forte } }); if (addosso) s.uniforms.uIncrosta = { value: addosso }
+    Object.assign(s.uniforms, { uTrame, uVento, uTempo: VENTO, uSoffio: SOFFIO, uGrana: { value: trame() }, uSoleM: SOLE, uForte: { value: forte } }); if (addosso) s.uniforms.uIncrosta = { value: addosso }
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec4 grana, vento; uniform float uTempo, uVento;
+      attribute vec4 grana, vento; uniform float uTempo, uVento; uniform vec2 uSoffio;
       #ifdef SERIE
         attribute vec4 tintaI, stampaI; attribute vec4 pianoI; varying vec4 vTaglio; varying float vFibra; // pianoI: pendenza, e dove è spezzato (src/urti.js): 2 resta sotto, 3 sopra, 4 intero ma strappato, 5 e 6 i due lati; virgola 25 = legno, si rompe a fibre
       #endif
@@ -148,7 +148,7 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
         vFibra=position.z; if(pianoI.w>4.5 && fract(pianoI.w)>.1) vTaglio.y=position.z;
       #endif
       vOnda=vec2(0.);
-      { float am=dot(vento.xyz,vento.xyz); if(am>.00001){ vec3 dove=(modelMatrix*vec4(position,1.)).xyz; float f=uTempo*(so>8.5&&so<9.5?5.4:1.1)+vento.w*12.566+dot(dove,vec3(.31,.0,.27)); transformed+=vento.xyz*.5*uVento*(sin(f)+.38*sin(f*2.17+1.3)); vOnda=vec2(cos(f)+.8*cos(f*2.17+1.3),min(1.,sqrt(am)*3.))*uVento; } }
+      { float am=dot(vento.xyz,vento.xyz); if(am>.00001){ vec3 dove=(modelMatrix*vec4(position,1.)).xyz; float f=uTempo*(so>8.5&&so<9.5?5.4:1.1)+vento.w*12.566+dot(dove,vec3(.31,.0,.27)); float so2=.45+.9*uSoffio.x+.9*uSoffio.y; transformed+=vento.xyz*.5*uVento*(so2*(sin(f)+.38*sin(f*2.17+1.3))+uSoffio.y*(.7+.45*sin(f*4.3+.7))); vOnda=vec2(cos(f)+.8*cos(f*2.17+1.3)+uSoffio.y*cos(f*4.3+.7),min(1.,sqrt(am)*3.))*uVento*so2; } }
       { mat3 mm=mat3(modelMatrix); vec4 pm=vec4(transformed,1.);
       #ifdef USE_INSTANCING
         mm=mm*mat3(instanceMatrix); pm=instanceMatrix*pm;
