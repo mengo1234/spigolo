@@ -1,8 +1,8 @@
-# il processo grafico di Chrome fa conti o aspetta la scheda? A immagine minuscola resta solo il processore
-G="node prove/giro-fluido.mjs"; export PORTA=5410 CAMPIONA=1 POSTI=saxner,bosco,paese
+# quante condutture usa un fotogramma: su Mac Chrome ne tiene meno di 96
+G="node prove/giro-fluido.mjs"; export PORTA=5410 POSTI=saxner,bosco,paese,terrazza,stazione,seggiovia,festa,lago,veloce,valle,dialogo
 case $GRUPPO in
-1) MISURA=320x180 LIVELLI=alta $G traccia x;;
-2) MISURA=2560x1440 LIVELLI=alta+prestazioni $G traccia x;;
-3) MISURA=320x180 LIVELLI=media $G traccia x;;
-4) MISURA=1920x1080 LIVELLI=media+prestazioni $G traccia x;;
+1) LIVELLO=alta $G condutture x;;
+2) LIVELLO=alta SU=prestazioni $G condutture x;;
+3) LIVELLO=media $G condutture x;;
+4) LIVELLO=estrema $G condutture x;;
 esac
