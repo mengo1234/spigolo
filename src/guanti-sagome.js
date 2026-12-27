@@ -77,15 +77,15 @@ function dito(P,v,k,a,numero) {
 
 // Il pollice attraversa le falangi dall'altra parte del manico. Le
 // sezioni sono perpendicolari alla curva della falange, anche sulla punta.
-const pollice=[
+const falangePollice=[
   [-19,-53,8,12,.68],[-29,-40,19,17,.4],[-34,-17,24,17,.12],
   [-31,-8,32,16,0],[-22,4,42,14,0],[-12,14,42,12,0],[-6,21,39,.7,0]
 ]
 const polliceCorto=[
-  ...pollice.slice(0,4),[-24,0,38,14,0],[-18,9,36,10,0],[-8,17,30,4,0]
+  ...falangePollice.slice(0,4),[-24,0,38,14,0],[-18,9,36,10,0],[-8,17,30,4,0]
 ]
 function opponente(P,semplice) {
-  const curva=semplice ? polliceCorto:pollice
+  const curva=semplice ? polliceCorto:falangePollice
   const centri=curva.map(([x,y,z,,f])=>V(x*P.lato+f*P.radice,y+P.doppio*Math.max(0,(y+12)/45),z))
   const asse=V(), fascia=V(), fianco=V()
   return (k,j,v)=>{
@@ -106,9 +106,9 @@ export function guantoSagoma(B,P,griglia,zona,lod) {
   // Allontanandosi, un solo volume segue lo stesso punto di presa.
   if (lod) {
     griglia(B,3,6,(k,j,v)=>{
-      const a=j*TAU/6, r=k===1||k===2 ? 1:.02
-      const y=[-61,-30,P.doppio+16,P.doppio+42][k]
-      P.punto(v,42*r*cos(a)+P.radice*[1,.45,0,0][k],y,39*r*sin(a))
+      const a=j*TAU/6, r=[.72,1,1,.2][k]
+      const y=[-61,-30,P.doppio+24,P.doppio+42][k]
+      P.punto(v,42*r*pieno(cos(a),.85)+P.radice*[1,.45,0,0][k],y,39*r*pieno(sin(a),.85))
     },zona)
     return
   }
@@ -138,4 +138,27 @@ export function chiudiManopola(B,lati,d) {
     n.fromArray(B.N,i).addScaledVector(d,-.45).normalize().toArray(B.N,i)
   }
   for(let j=1;j<lati-1;j++)B.I.push(sopra(0),sopra(j+1),sopra(j))
+}
+
+// La mano senza bastone: dita raccolte e punta smussata, che piega verso il
+// palmo. Quota dal polso, mezza larghezza delle nocche, mezzo spessore, piega.
+const LIBERA=[
+  [[-8,33,27,0],[24,40,28,0],[56,47,28,2],[86,45,26,9],[106,35,20,19],[112,8,5,24]],
+  // I due poli, a -10 e 114 mm sull'asse, sono il riferimento di presa-portasci.js.
+  [[-10,0,0,0],[44,47,30,1],[97,41,25,7],[114,0,0,0]],
+  [[-6,34,28,0],[66,50,31,4],[110,18,11,17]],
+]
+export function manoLibera(w,q,lod) {
+  const n=[8,6,4][lod]
+  return (k,j,v)=>{
+    const [y,largo,spesso,piega]=LIBERA[lod][k], a=-PI/2+TAU*j/n
+    v.set((spesso*pieno(cos(a),.8)+piega)*.001,y*.001,largo*pieno(sin(a),.8)*.001).applyQuaternion(q).add(w)
+  }
+}
+const MEZZO=[[-36,9,10],[-20,17,18],[20,17,18],[38,6,7]]
+export function pollice(c,q) {
+  return (k,j,v)=>{
+    const [y,x,z]=MEZZO[k], a=-PI/2+TAU*j/6
+    v.set(x*cos(a)*.001,y*.001,z*sin(a)*.001).applyQuaternion(q).add(c)
+  }
 }

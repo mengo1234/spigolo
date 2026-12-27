@@ -28853,20 +28853,20 @@
   "seme": 1826490754
  },
  {
-  "id": "premio-08",
-  "chiave": "La fonduta. Fatta!",
+  "id": "premio-sciolina",
+  "chiave": "La sciolina. Fatta!",
   "voce": "F3",
   "personaggio": "speaker",
-  "testo": "Fonduta sugli sci. Questa mi mancava!",
+  "testo": "Sotto il naso di Rudi. Che freddezza!",
   "umore": "felice",
   "lingua": "it",
   "ritmo": 1.09,
   "pacco": "premi",
-  "seme": 3126601138
+  "seme": 260612
  },
  {
   "id": "premio-09b",
-  "chiave": "Facciamo il video. Fatta!",
+  "chiave": "Il video. Fatta!",
   "voce": "F3",
   "personaggio": "speaker",
   "testo": "È fatta! Milo ha il suo video!",
@@ -28926,7 +28926,7 @@
  },
  {
   "id": "premio-14",
-  "chiave": "Mal di pancia. Fatta!",
+  "chiave": "Trecento monete. Fatta!",
   "voce": "F3",
   "personaggio": "speaker",
   "testo": "Trecento monete… e un bel mal di pancia.",
@@ -31304,18 +31304,6 @@
   "pacco": "neve26-carabinieri-0"
  },
  {
-  "id": "npc26-24f98656",
-  "chiave": "agente/Guardate nel bosco.",
-  "voce": "M5",
-  "personaggio": "pattuglia",
-  "testo": "Guardate nel bosco.",
-  "lingua": "it",
-  "ritmo": 1.035,
-  "umore": "carabinieri",
-  "seme": 620332630,
-  "pacco": "neve26-carabinieri-0"
- },
- {
   "id": "npc26-b63c4759",
   "chiave": "agente/Basta, si fermi.",
   "voce": "M5",
@@ -33337,18 +33325,6 @@
   "pacco": "neve26-trama-6"
  },
  {
-  "id": "npc26-4e324124",
-  "chiave": "La sciolina. Fatta!",
-  "voce": "F3",
-  "personaggio": "speaker",
-  "testo": "La sciolina. Fatta!",
-  "lingua": "it",
-  "ritmo": 1.071,
-  "umore": "missione",
-  "seme": 1311916324,
-  "pacco": "neve26-trama-6"
- },
- {
   "id": "npc26-e5f7fef8",
   "chiave": "Gli sci da gara di Volpe sono là sotto. Li guarda Rudi.",
   "voce": "M4",
@@ -33454,18 +33430,6 @@
   "ritmo": 1.035,
   "umore": "trama",
   "seme": 2316509790,
-  "pacco": "neve26-trama-7"
- },
- {
-  "id": "npc26-41bc55fc",
-  "chiave": "Il video. Fatta!",
-  "voce": "F3",
-  "personaggio": "speaker",
-  "testo": "Il video. Fatta!",
-  "lingua": "it",
-  "ritmo": 1.035,
-  "umore": "missione",
-  "seme": 1102861820,
   "pacco": "neve26-trama-7"
  },
  {
@@ -34210,18 +34174,6 @@
   "ritmo": 1.035,
   "umore": "trama",
   "seme": 1485663095,
-  "pacco": "neve26-trama-11"
- },
- {
-  "id": "npc26-4445d067",
-  "chiave": "Trecento monete. Fatta!",
-  "voce": "F3",
-  "personaggio": "speaker",
-  "testo": "Trecento monete. Fatta!",
-  "lingua": "it",
-  "ritmo": 1.0619999999999998,
-  "umore": "missione",
-  "seme": 1145426023,
   "pacco": "neve26-trama-11"
  },
  {
@@ -55780,6 +55732,6792 @@
   "umore": "sfida",
   "seme": 900562523,
   "pacco": "inviti-jonas-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-3633a5f0",
+  "chiave": "Ammortizza le gobbe!",
+  "voce": "M1",
+  "personaggio": "maestro",
+  "testo": "Sulle gobbe, gambe morbide!",
+  "lingua": "it",
+  "ritmo": 1.015,
+  "tempo": 1.03,
+  "umore": "guida",
+  "seme": 909354480,
+  "pacco": "maestro-dossi"
+ },
+ {
+  "id": "npc26-11bbef91",
+  "chiave": "Ammortizza le gobbe!",
+  "voce": "M1",
+  "personaggio": "maestro",
+  "testo": "Lascia salire le ginocchia, assorbi la gobba.",
+  "lingua": "it",
+  "ritmo": 1.015,
+  "tempo": 1.03,
+  "umore": "guida",
+  "seme": 297529233,
+  "pacco": "maestro-dossi"
+ },
+ {
+  "id": "npc26-88e5499c",
+  "chiave": "Ammortizza le gobbe!",
+  "voce": "M1",
+  "personaggio": "maestro",
+  "testo": "Su quella gobba avevi le gambe dure. Scioglile!",
+  "lingua": "it",
+  "ritmo": 1.015,
+  "tempo": 1.03,
+  "umore": "guida",
+  "seme": 2296727964,
+  "pacco": "maestro-dossi"
+ },
+ {
+  "id": "npc26-e5c71529",
+  "chiave": "Ammortizza le gobbe!",
+  "voce": "M1",
+  "personaggio": "maestro",
+  "testo": "Le gambe fanno da molle. Riprova!",
+  "lingua": "it",
+  "ritmo": 1.015,
+  "tempo": 1.03,
+  "umore": "guida",
+  "seme": 3855029545,
+  "pacco": "maestro-dossi"
+ },
+ {
+  "id": "npc26-f079fe15",
+  "chiave": "Troppo veloce!",
+  "voce": "M1",
+  "personaggio": "maestro",
+  "testo": "Piano, chiudi un po’ la curva!",
+  "lingua": "it",
+  "ritmo": 1.015,
+  "tempo": 1.03,
+  "umore": "guida",
+  "seme": 4034526741,
+  "pacco": "maestro-dossi"
+ },
+ {
+  "id": "npc26-cdfccb9d",
+  "chiave": "Troppo veloce!",
+  "voce": "M1",
+  "personaggio": "maestro",
+  "testo": "Prendi troppa velocità. Gira di più!",
+  "lingua": "it",
+  "ritmo": 1.015,
+  "tempo": 1.03,
+  "umore": "guida",
+  "seme": 3455896477,
+  "pacco": "maestro-dossi"
+ },
+ {
+  "id": "npc26-4e46d80f",
+  "chiave": "Troppo veloce!",
+  "voce": "M1",
+  "personaggio": "maestro",
+  "testo": "Rallenta un attimo, senti gli sci.",
+  "lingua": "it",
+  "ritmo": 1.015,
+  "tempo": 1.03,
+  "umore": "guida",
+  "seme": 1313265679,
+  "pacco": "maestro-dossi"
+ },
+ {
+  "id": "npc26-8498731c",
+  "chiave": "Troppo veloce!",
+  "voce": "M1",
+  "personaggio": "maestro",
+  "testo": "Hai preso la rincorsa, eh? Adesso frena!",
+  "lingua": "it",
+  "ritmo": 1.015,
+  "tempo": 1.03,
+  "umore": "guida",
+  "seme": 2224583452,
+  "pacco": "maestro-dossi"
+ },
+ {
+  "id": "npc26-fb507647",
+  "chiave": "Ghiaccio: frena prima!",
+  "voce": "M1",
+  "personaggio": "maestro",
+  "testo": "Qui c’è ghiaccio. La prossima volta frena prima!",
+  "lingua": "it",
+  "ritmo": 1.015,
+  "tempo": 1.03,
+  "umore": "guida",
+  "seme": 4216354375,
+  "pacco": "maestro-dossi"
+ },
+ {
+  "id": "npc26-a2192091",
+  "chiave": "Ghiaccio: frena prima!",
+  "voce": "M1",
+  "personaggio": "maestro",
+  "testo": "Sul ghiaccio non si pianta la lamina di colpo!",
+  "lingua": "it",
+  "ritmo": 1.015,
+  "tempo": 1.03,
+  "umore": "guida",
+  "seme": 2719555729,
+  "pacco": "maestro-dossi"
+ },
+ {
+  "id": "npc26-2e4cf29b",
+  "chiave": "Ghiaccio: frena prima!",
+  "voce": "M1",
+  "personaggio": "maestro",
+  "testo": "Era una lastra. Sci piatti e gambe morbide!",
+  "lingua": "it",
+  "ritmo": 1.015,
+  "tempo": 1.03,
+  "umore": "guida",
+  "seme": 776794779,
+  "pacco": "maestro-dossi"
+ },
+ {
+  "id": "npc26-ea293396",
+  "chiave": "Ghiaccio: frena prima!",
+  "voce": "M1",
+  "personaggio": "maestro",
+  "testo": "Il ghiaccio non tiene. Frena sulla neve, prima!",
+  "lingua": "it",
+  "ritmo": 1.015,
+  "tempo": 1.03,
+  "umore": "guida",
+  "seme": 3928568726,
+  "pacco": "maestro-dossi"
+ },
+ {
+  "id": "npc26-9fe43d3a-regia",
+  "chiave": "p0/Ahi. Più tonda, che prendo il colpo.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ahi. Più tonda, che prendo il colpo.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "lamenti",
+  "seme": 2682535226,
+  "pacco": "incarichi-luca-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ahi.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Più tonda, che prendo il colpo.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-6d13ad0e-regia",
+  "chiave": "p0/Piano. Troppo stretta.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Piano. Troppo stretta.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "lamenti",
+  "seme": 1830006030,
+  "pacco": "incarichi-luca-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-68403f04-regia",
+  "chiave": "p0/Rallenta un po’, mi fa male.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Rallenta un po’, mi fa male.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "lamenti",
+  "seme": 1749040900,
+  "pacco": "incarichi-luca-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-39e3298d-regia",
+  "chiave": "p0/Ahi. Più tonda.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ahi. Più tonda.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "lamenti",
+  "seme": 971188621,
+  "pacco": "incarichi-luca-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b92f940b-regia",
+  "chiave": "p0/Più larga, per favore.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Più larga, per favore.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "lamenti",
+  "seme": 3106903051,
+  "pacco": "incarichi-luca-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-9646576e-regia",
+  "chiave": "p0/Le buche le sento tutte. Girale intorno.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Le buche le sento tutte. Girale intorno.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "lamenti",
+  "seme": 2521192302,
+  "pacco": "incarichi-luca-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Le buche le sento tutte.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Girale intorno.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-06b09297-regia",
+  "chiave": "p0/Il ginocchio! Aiuto!",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Il ginocchio! Aiuto!",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "urlo",
+  "seme": 112235159,
+  "pacco": "incarichi-luca-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-aaf1d645-regia",
+  "chiave": "p0/C’è una torta da portare giù intera. Ti va?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "C’è una torta da portare giù intera. Ti va?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "chiede",
+  "seme": 2867975749,
+  "pacco": "incarichi-luca-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "C’è una torta da portare giù intera.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ti va?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-028a9aef-regia",
+  "chiave": "p0/Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 42638063,
+  "pacco": "incarichi-luca-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mio nonno aspetta giù.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Gli porti la cioccolata, senza versarla?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-4a3fe3d0-regia",
+  "chiave": "p0/Al rifugio sotto mancano le uova. Le porti tu, piano?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Al rifugio sotto mancano le uova. Le porti tu, piano?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 1245701072,
+  "pacco": "incarichi-luca-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Al rifugio sotto mancano le uova.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Le porti tu, piano?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-91dbcb43-regia",
+  "chiave": "p0/È arrivato tutto intero. Grazie.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "È arrivato tutto intero. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "grazie",
+  "seme": 2447100739,
+  "pacco": "incarichi-luca-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-cb3218da-regia",
+  "chiave": "p0/Ho perso il gruppo e non conosco la pista. Mi porti giù?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ho perso il gruppo e non conosco la pista. Mi porti giù?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 3409058010,
+  "pacco": "incarichi-luca-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho perso il gruppo e non conosco la pista.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi porti giù?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-6697be37-regia",
+  "chiave": "p0/Qui è troppo ripido per me. Scendi piano, che ti seguo?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Qui è troppo ripido per me. Scendi piano, che ti seguo?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 1721220663,
+  "pacco": "incarichi-luca-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Qui è troppo ripido per me.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Scendi piano, che ti seguo?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-df4f4a24-regia",
+  "chiave": "p0/Mi avevano detto che era facile. Mi accompagni giù?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Mi avevano detto che era facile. Mi accompagni giù?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 3746515492,
+  "pacco": "incarichi-luca-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi avevano detto che era facile.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi accompagni giù?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-e7a7f909-regia",
+  "chiave": "p0/Grazie. Senza di te ero ancora lassù.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Grazie. Senza di te ero ancora lassù.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 3886545161,
+  "pacco": "incarichi-luca-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Senza di te ero ancora lassù.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-07c4c2a7-regia",
+  "chiave": "p0/Con qualcuno davanti è tutta un’altra cosa. Grazie.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Con qualcuno davanti è tutta un’altra cosa. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "grazie",
+  "seme": 130335399,
+  "pacco": "incarichi-luca-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Con qualcuno davanti è tutta un’altra cosa.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-c4d984f9-regia",
+  "chiave": "p0/Ho preso una storta, la caviglia non regge.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ho preso una storta, la caviglia non regge.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "chiede",
+  "seme": 3302589689,
+  "pacco": "incarichi-luca-neve26-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c47c9930-regia",
+  "chiave": "p0/Il ginocchio non regge. Mi porti giù con la slitta?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Il ginocchio non regge. Mi porti giù con la slitta?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 3296500016,
+  "pacco": "incarichi-luca-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il ginocchio non regge.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi porti giù con la slitta?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-bc340ec1-regia",
+  "chiave": "p0/Grazie. Qui c’è già il medico che mi guarda.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Grazie. Qui c’è già il medico che mi guarda.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "grazie",
+  "seme": 3157528257,
+  "pacco": "incarichi-luca-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Qui c’è già il medico che mi guarda.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-73c5ae91-regia",
+  "chiave": "p0/Non ho sentito neanche una buca. Grazie.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Non ho sentito neanche una buca. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 1942335121,
+  "pacco": "incarichi-luca-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Non ho sentito neanche una buca.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-80de6b74-regia",
+  "chiave": "p0/Ho messo giù due porte per allenarmi. Vuoi provarle?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ho messo giù due porte per allenarmi. Vuoi provarle?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 2162060148,
+  "pacco": "incarichi-luca-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho messo giù due porte per allenarmi.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vuoi provarle?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-1a3b3025-regia",
+  "chiave": "p0/Il tracciato è libero. Lo fai anche tu?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Il tracciato è libero. Lo fai anche tu?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 440086565,
+  "pacco": "incarichi-luca-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il tracciato è libero.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Lo fai anche tu?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-00068bdb-regia",
+  "chiave": "p0/Hai tenuto bene la linea.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Hai tenuto bene la linea.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "grazie",
+  "seme": 429019,
+  "pacco": "incarichi-luca-neve26-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-fe8a67bd-regia",
+  "chiave": "p0/Pulito. La prossima volta le metto più strette.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Pulito. La prossima volta le metto più strette.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "grazie",
+  "seme": 4270483389,
+  "pacco": "incarichi-luca-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Pulito.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "La prossima volta le metto più strette.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-c644ff9f-regia",
+  "chiave": "p0/Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 3326410655,
+  "pacco": "incarichi-luca-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Stasera c’è la fiaccolata e manca chi apre.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vai tu davanti?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-06505ed2-regia",
+  "chiave": "p0/Ci hanno seguito tutti fino in fondo. Grazie.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ci hanno seguito tutti fino in fondo. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 105930450,
+  "pacco": "incarichi-luca-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ci hanno seguito tutti fino in fondo.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-dfc96012-regia",
+  "chiave": "p0/Il camoscio è tornato al bordo del bosco. Me lo fotografi?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Il camoscio è tornato al bordo del bosco. Me lo fotografi?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 3754516498,
+  "pacco": "incarichi-luca-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il camoscio è tornato al bordo del bosco.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Me lo fotografi?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-dd90b5c0-regia",
+  "chiave": "p0/Mi serve una foto del camoscio per il calendario. Ci provi?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Mi serve una foto del camoscio per il calendario. Ci provi?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 3717248448,
+  "pacco": "incarichi-luca-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi serve una foto del camoscio per il calendario.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ci provi?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-80bebee6-regia",
+  "chiave": "p0/Questa va benissimo, si vede anche il pelo d’inverno.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Questa va benissimo, si vede anche il pelo d’inverno.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "grazie",
+  "seme": 2159984358,
+  "pacco": "incarichi-luca-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-4e012717-regia",
+  "chiave": "p0/Facciamo una corsa fino in fondo? Chi perde paga da bere.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Facciamo una corsa fino in fondo? Chi perde paga da bere.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 1308698391,
+  "pacco": "incarichi-luca-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Facciamo una corsa fino in fondo?",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Chi perde paga da bere.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-f3d27297-regia",
+  "chiave": "p0/Ti ho visto scendere, vai forte. Facciamo fino in fondo?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ti ho visto scendere, vai forte. Facciamo fino in fondo?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 4090655383,
+  "pacco": "incarichi-luca-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ho visto scendere, vai forte.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Facciamo fino in fondo?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-2f1309f6-regia",
+  "chiave": "p0/Hai vinto tu. Pago io.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Hai vinto tu. Pago io.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 789776886,
+  "pacco": "incarichi-luca-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-ea6f3fe2-regia",
+  "chiave": "p0/Oggi andavi più forte. Pago io.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Oggi andavi più forte. Pago io.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "grazie",
+  "seme": 3933159394,
+  "pacco": "incarichi-luca-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-73937163-regia",
+  "chiave": "p0/Quello mi ha preso lo zaino! Lo fermi tu?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Quello mi ha preso lo zaino! Lo fermi tu?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "chiede",
+  "seme": 1939042659,
+  "pacco": "incarichi-luca-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Quello mi ha preso lo zaino!",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Lo fermi tu?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-44c1ec43-regia",
+  "chiave": "p0/Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "chiede",
+  "seme": 1153559619,
+  "pacco": "incarichi-luca-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi ha portato via i guanti dal tavolo.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Riesci a prenderlo?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-57fe2df9-regia",
+  "chiave": "p0/C’è ancora tutto dentro. Grazie.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "C’è ancora tutto dentro. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 1476275705,
+  "pacco": "incarichi-luca-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-39747c14-regia",
+  "chiave": "p0/Ho appena fatto cinquanta punti. Ci provi anche tu?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ho appena fatto cinquanta punti. Ci provi anche tu?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 963935252,
+  "pacco": "incarichi-luca-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho appena fatto cinquanta punti.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ci provi anche tu?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-029d592b-regia",
+  "chiave": "p0/Meglio di me. Bei salti.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Meglio di me. Bei salti.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 43866411,
+  "pacco": "incarichi-luca-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-3e369205-regia",
+  "chiave": "p0/Più piano, per favore. Così non le sto dietro.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Più piano, per favore. Così non le sto dietro.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "imprese",
+  "seme": 1043763717,
+  "pacco": "incarichi-luca-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Più piano, per favore.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Così non le sto dietro.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-24bfd57e-regia",
+  "chiave": "p0/Sto bene. Però andiamo più piano.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Sto bene. Però andiamo più piano.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 616551806,
+  "pacco": "incarichi-luca-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b7b283ff-regia",
+  "chiave": "p0/Mi aspetta? Non la vedo più.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Mi aspetta? Non la vedo più.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "imprese",
+  "seme": 3081929727,
+  "pacco": "incarichi-luca-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-60a7b58a-regia",
+  "chiave": "p0/Ehi, la birra.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ehi, la birra.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "imprese",
+  "seme": 1621603722,
+  "pacco": "incarichi-luca-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-f8de5e5a-regia",
+  "chiave": "p0/Ahi. Piano, c’è gente.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ahi. Piano, c’è gente.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 4175322714,
+  "pacco": "incarichi-luca-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-a5a193ad-regia",
+  "chiave": "p0/Guarda dove vai, no?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Guarda dove vai, no?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 2778829741,
+  "pacco": "incarichi-luca-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b509f225-regia",
+  "chiave": "p0/Me l’hai rovesciata addosso.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Me l’hai rovesciata addosso.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 3037327909,
+  "pacco": "incarichi-luca-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-aecbdfd8-regia",
+  "chiave": "p0/Ti ha sentito. Si è spostato più giù.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ti ha sentito. Si è spostato più giù.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 2932596696,
+  "pacco": "incarichi-luca-neve26-3",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ha sentito.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Si è spostato più giù.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-158c9a2f-regia",
+  "chiave": "p0/Hai frenato tardi, è scappato. Riprova più giù.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Hai frenato tardi, è scappato. Riprova più giù.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "imprese",
+  "seme": 361536047,
+  "pacco": "incarichi-luca-neve26-3",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Hai frenato tardi, è scappato.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Riprova più giù.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-5df99ec2-regia",
+  "chiave": "p0/Ahi, la gamba.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ahi, la gamba.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 1576640194,
+  "pacco": "incarichi-luca-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-066fec4c-regia",
+  "chiave": "p0/Più piano, per favore.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Più piano, per favore.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 107998284,
+  "pacco": "incarichi-luca-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-6b6dda14-regia",
+  "chiave": "p0/Curve più larghe.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Curve più larghe.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 1802361364,
+  "pacco": "incarichi-luca-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-bffa5bc2-regia",
+  "chiave": "p0/Ma mi tiri le palle di neve?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ma mi tiri le palle di neve?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 3220855746,
+  "pacco": "incarichi-luca-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-82ae1a3b-regia",
+  "chiave": "p0/Caduta. Questa non la conto.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Caduta. Questa non la conto.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 2192448059,
+  "pacco": "incarichi-luca-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-54b96b9c-regia",
+  "chiave": "p0/Tutto a posto? Riprova con calma.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Tutto a posto? Riprova con calma.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "imprese",
+  "seme": 1421437852,
+  "pacco": "incarichi-luca-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2831b492-regia",
+  "chiave": "p0/Ma non ti fermi?",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Ma non ti fermi?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 674346130,
+  "pacco": "incarichi-luca-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "testo": "Il ginocchio! Fermati!",
+  "lingua": "it",
+  "umore": "urlo",
+  "chiave": "p0/Il ginocchio! Fermati!",
+  "voce": "M2",
+  "personaggio": "luca",
+  "seme": 3950683856,
+  "id": "npc26-eb7aa6d0-regia",
+  "pacco": "incarichi-luca-neve26-3",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-0a63e1f3-regia",
+  "chiave": "p1/Ahi. Più tonda, che prendo il colpo.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ahi. Più tonda, che prendo il colpo.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "lamenti",
+  "seme": 174318067,
+  "pacco": "incarichi-marta-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ahi.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Più tonda, che prendo il colpo.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-f79e47f1-regia",
+  "chiave": "p1/Piano. Troppo stretta.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Piano. Troppo stretta.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "lamenti",
+  "seme": 4154345457,
+  "pacco": "incarichi-marta-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-3152225a-regia",
+  "chiave": "p1/Rallenta un po’, mi fa male.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Rallenta un po’, mi fa male.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "lamenti",
+  "seme": 827466330,
+  "pacco": "incarichi-marta-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-21145ea3-regia",
+  "chiave": "p1/Ahi. Più tonda.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ahi. Più tonda.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "lamenti",
+  "seme": 554983075,
+  "pacco": "incarichi-marta-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-aa33c322-regia",
+  "chiave": "p1/Più larga, per favore.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Più larga, per favore.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "lamenti",
+  "seme": 2855519010,
+  "pacco": "incarichi-marta-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c1fe2364-regia",
+  "chiave": "p1/Le buche le sento tutte. Girale intorno.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Le buche le sento tutte. Girale intorno.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "lamenti",
+  "seme": 3254657892,
+  "pacco": "incarichi-marta-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Le buche le sento tutte.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Girale intorno.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-fa05bbd8-regia",
+  "chiave": "p1/Il ginocchio! Aiuto!",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Il ginocchio! Aiuto!",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "urlo",
+  "seme": 4194679768,
+  "pacco": "incarichi-marta-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1d5f69be-regia",
+  "chiave": "p1/C’è una torta da portare giù intera. Ti va?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "C’è una torta da portare giù intera. Ti va?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "chiede",
+  "seme": 492792254,
+  "pacco": "incarichi-marta-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "C’è una torta da portare giù intera.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ti va?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-1a274ea5-regia",
+  "chiave": "p1/Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 438783653,
+  "pacco": "incarichi-marta-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mio nonno aspetta giù.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Gli porti la cioccolata, senza versarla?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-2f057ddc-regia",
+  "chiave": "p1/Al rifugio sotto mancano le uova. Le porti tu, piano?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Al rifugio sotto mancano le uova. Le porti tu, piano?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 788889052,
+  "pacco": "incarichi-marta-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Al rifugio sotto mancano le uova.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Le porti tu, piano?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-6cbb9034-regia",
+  "chiave": "p1/È arrivato tutto intero. Grazie.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "È arrivato tutto intero. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 1824231476,
+  "pacco": "incarichi-marta-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-cb6f198d-regia",
+  "chiave": "p1/Ho perso il gruppo e non conosco la pista. Mi porti giù?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ho perso il gruppo e non conosco la pista. Mi porti giù?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 3413055885,
+  "pacco": "incarichi-marta-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho perso il gruppo e non conosco la pista.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi porti giù?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-d1d47cd0-regia",
+  "chiave": "p1/Qui è troppo ripido per me. Scendi piano, che ti seguo?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Qui è troppo ripido per me. Scendi piano, che ti seguo?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 3520363728,
+  "pacco": "incarichi-marta-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Qui è troppo ripido per me.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Scendi piano, che ti seguo?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-bf4a159b-regia",
+  "chiave": "p1/Mi avevano detto che era facile. Mi accompagni giù?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Mi avevano detto che era facile. Mi accompagni giù?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 3209303451,
+  "pacco": "incarichi-marta-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi avevano detto che era facile.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi accompagni giù?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-3b0e318f-regia",
+  "chiave": "p1/Grazie. Senza di te ero ancora lassù.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Grazie. Senza di te ero ancora lassù.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 990785935,
+  "pacco": "incarichi-marta-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Senza di te ero ancora lassù.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-3093815c-regia",
+  "chiave": "p1/Con qualcuno davanti è tutta un’altra cosa. Grazie.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Con qualcuno davanti è tutta un’altra cosa. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 814973276,
+  "pacco": "incarichi-marta-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Con qualcuno davanti è tutta un’altra cosa.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-d030c3f4-regia",
+  "chiave": "p1/Ho preso una storta, la caviglia non regge.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ho preso una storta, la caviglia non regge.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 3492856820,
+  "pacco": "incarichi-marta-neve26-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-a479c68f-regia",
+  "chiave": "p1/Il ginocchio non regge. Mi porti giù con la slitta?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Il ginocchio non regge. Mi porti giù con la slitta?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 2759444111,
+  "pacco": "incarichi-marta-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il ginocchio non regge.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi porti giù con la slitta?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-a868bea4-regia",
+  "chiave": "p1/Grazie. Qui c’è già il medico che mi guarda.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Grazie. Qui c’è già il medico che mi guarda.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 2825436836,
+  "pacco": "incarichi-marta-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Qui c’è già il medico che mi guarda.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-247dda9b-regia",
+  "chiave": "p1/Non ho sentito neanche una buca. Grazie.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Non ho sentito neanche una buca. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "grazie",
+  "seme": 612227739,
+  "pacco": "incarichi-marta-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Non ho sentito neanche una buca.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-e5e4f578-regia",
+  "chiave": "p1/Ho messo giù due porte per allenarmi. Vuoi provarle?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ho messo giù due porte per allenarmi. Vuoi provarle?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 3856987512,
+  "pacco": "incarichi-marta-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho messo giù due porte per allenarmi.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vuoi provarle?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-4d83442f-regia",
+  "chiave": "p1/Il tracciato è libero. Lo fai anche tu?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Il tracciato è libero. Lo fai anche tu?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 1300448303,
+  "pacco": "incarichi-marta-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il tracciato è libero.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Lo fai anche tu?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-1e911e97-regia",
+  "chiave": "p1/Hai tenuto bene la linea.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Hai tenuto bene la linea.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 512827031,
+  "pacco": "incarichi-marta-neve26-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-ead6d7d8-regia",
+  "chiave": "p1/Pulito. La prossima volta le metto più strette.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Pulito. La prossima volta le metto più strette.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "grazie",
+  "seme": 3939948504,
+  "pacco": "incarichi-marta-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Pulito.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "La prossima volta le metto più strette.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-f23d1ee8-regia",
+  "chiave": "p1/Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 4064091880,
+  "pacco": "incarichi-marta-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Stasera c’è la fiaccolata e manca chi apre.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vai tu davanti?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-f4983da9-regia",
+  "chiave": "p1/Ci hanno seguito tutti fino in fondo. Grazie.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ci hanno seguito tutti fino in fondo. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 4103617961,
+  "pacco": "incarichi-marta-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ci hanno seguito tutti fino in fondo.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-f2ea46a6-regia",
+  "chiave": "p1/Il camoscio è tornato al bordo del bosco. Me lo fotografi?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Il camoscio è tornato al bordo del bosco. Me lo fotografi?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 4075439782,
+  "pacco": "incarichi-marta-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il camoscio è tornato al bordo del bosco.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Me lo fotografi?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-f0b39374-regia",
+  "chiave": "p1/Mi serve una foto del camoscio per il calendario. Ci provi?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Mi serve una foto del camoscio per il calendario. Ci provi?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 4038300532,
+  "pacco": "incarichi-marta-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi serve una foto del camoscio per il calendario.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ci provi?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-9462f77f-regia",
+  "chiave": "p1/Questa va benissimo, si vede anche il pelo d’inverno.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Questa va benissimo, si vede anche il pelo d’inverno.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 2489513855,
+  "pacco": "incarichi-marta-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-4e5c2640-regia",
+  "chiave": "p1/Facciamo una corsa fino in fondo? Chi perde paga da bere.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Facciamo una corsa fino in fondo? Chi perde paga da bere.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 1314661952,
+  "pacco": "incarichi-marta-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Facciamo una corsa fino in fondo?",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Chi perde paga da bere.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-4491b070-regia",
+  "chiave": "p1/Ti ho visto scendere, vai forte. Facciamo fino in fondo?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ti ho visto scendere, vai forte. Facciamo fino in fondo?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 1150398576,
+  "pacco": "incarichi-marta-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ho visto scendere, vai forte.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Facciamo fino in fondo?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-b59ee309-regia",
+  "chiave": "p1/Hai vinto tu. Pago io.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Hai vinto tu. Pago io.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 3047088905,
+  "pacco": "incarichi-marta-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-028fa71f-regia",
+  "chiave": "p1/Oggi andavi più forte. Pago io.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Oggi andavi più forte. Pago io.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "grazie",
+  "seme": 42968863,
+  "pacco": "incarichi-marta-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-ad951547-regia",
+  "chiave": "p1/Quello mi ha preso lo zaino! Lo fermi tu?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Quello mi ha preso lo zaino! Lo fermi tu?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "chiede",
+  "seme": 2912228679,
+  "pacco": "incarichi-marta-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Quello mi ha preso lo zaino!",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Lo fermi tu?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-8f4a405b-regia",
+  "chiave": "p1/Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 2404008027,
+  "pacco": "incarichi-marta-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi ha portato via i guanti dal tavolo.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Riesci a prenderlo?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-64e76a38-regia",
+  "chiave": "p1/C’è ancora tutto dentro. Grazie.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "C’è ancora tutto dentro. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "grazie",
+  "seme": 1692887608,
+  "pacco": "incarichi-marta-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-66e7836c-regia",
+  "chiave": "p1/Ho appena fatto cinquanta punti. Ci provi anche tu?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ho appena fatto cinquanta punti. Ci provi anche tu?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 1726448492,
+  "pacco": "incarichi-marta-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho appena fatto cinquanta punti.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ci provi anche tu?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-7eb8e85e-regia",
+  "chiave": "p1/Meglio di me. Bei salti.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Meglio di me. Bei salti.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 2126047326,
+  "pacco": "incarichi-marta-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2a6a2260-regia",
+  "chiave": "p1/Più piano, per favore. Così non le sto dietro.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Più piano, per favore. Così non le sto dietro.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 711598688,
+  "pacco": "incarichi-marta-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Più piano, per favore.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Così non le sto dietro.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-17a692bf-regia",
+  "chiave": "p1/Sto bene. Però andiamo più piano.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Sto bene. Però andiamo più piano.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 396792511,
+  "pacco": "incarichi-marta-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-fcd05f64-regia",
+  "chiave": "p1/Mi aspetta? Non la vedo più.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Mi aspetta? Non la vedo più.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 4241514340,
+  "pacco": "incarichi-marta-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-f2654f03-regia",
+  "chiave": "p1/Ehi, la birra.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ehi, la birra.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 4066725635,
+  "pacco": "incarichi-marta-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-e649cb16-regia",
+  "chiave": "p1/Ahi. Piano, c’è gente.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ahi. Piano, c’è gente.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 3863595798,
+  "pacco": "incarichi-marta-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-5914bae2-regia",
+  "chiave": "p1/Guarda dove vai, no?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Guarda dove vai, no?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 1494530786,
+  "pacco": "incarichi-marta-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-ec1bef7b-regia",
+  "chiave": "p1/Me l’hai rovesciata addosso.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Me l’hai rovesciata addosso.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 3961253755,
+  "pacco": "incarichi-marta-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-f973abd2-regia",
+  "chiave": "p1/Ti ha sentito. Si è spostato più giù.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ti ha sentito. Si è spostato più giù.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 4185107410,
+  "pacco": "incarichi-marta-neve26-3",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ha sentito.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Si è spostato più giù.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-69b97ff1-regia",
+  "chiave": "p1/Hai frenato tardi, è scappato. Riprova più giù.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Hai frenato tardi, è scappato. Riprova più giù.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 1773764593,
+  "pacco": "incarichi-marta-neve26-3",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Hai frenato tardi, è scappato.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Riprova più giù.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-cf3b644b-regia",
+  "chiave": "p1/Ahi, la gamba.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ahi, la gamba.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 3476776011,
+  "pacco": "incarichi-marta-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1573bb65-regia",
+  "chiave": "p1/Più piano, per favore.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Più piano, per favore.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 359906149,
+  "pacco": "incarichi-marta-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-01d5f2bc-regia",
+  "chiave": "p1/Curve più larghe.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Curve più larghe.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 30798524,
+  "pacco": "incarichi-marta-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-33b01200-regia",
+  "chiave": "p1/Ma mi tiri le palle di neve?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ma mi tiri le palle di neve?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 867176960,
+  "pacco": "incarichi-marta-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-0ee453f9-regia",
+  "chiave": "p1/Caduta. Questa non la conto.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Caduta. Questa non la conto.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 249844729,
+  "pacco": "incarichi-marta-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-a9d930eb-regia",
+  "chiave": "p1/Tutto a posto? Riprova con calma.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Tutto a posto? Riprova con calma.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 2849583339,
+  "pacco": "incarichi-marta-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-30c6c3bc-regia",
+  "chiave": "p1/Ma non ti fermi?",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Ma non ti fermi?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 818332604,
+  "pacco": "incarichi-marta-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "testo": "Il ginocchio! Fermati!",
+  "lingua": "it",
+  "umore": "urlo",
+  "chiave": "p1/Il ginocchio! Fermati!",
+  "voce": "F5",
+  "personaggio": "marta",
+  "seme": 1912032303,
+  "id": "npc26-71f74c2f-regia",
+  "pacco": "incarichi-marta-neve26-3",
+  "ritmo": 0.975,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-7dd9bf0c-regia",
+  "chiave": "p2/Ahi. Più tonda, che prendo il colpo.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ahi. Più tonda, che prendo il colpo.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "lamenti",
+  "seme": 2111422220,
+  "pacco": "incarichi-samuel-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ahi.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Più tonda, che prendo il colpo.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-913a4354-regia",
+  "chiave": "p2/Piano. Troppo stretta.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Piano. Troppo stretta.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "lamenti",
+  "seme": 2436514644,
+  "pacco": "incarichi-samuel-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c827385d-regia",
+  "chiave": "p2/Rallenta un po’, mi fa male.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Rallenta un po’, mi fa male.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "lamenti",
+  "seme": 3358013533,
+  "pacco": "incarichi-samuel-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1a4efa34-regia",
+  "chiave": "p2/Ahi. Più tonda.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ahi. Più tonda.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "lamenti",
+  "seme": 441383476,
+  "pacco": "incarichi-samuel-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-8d5407bc-regia",
+  "chiave": "p2/Più larga, per favore.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Più larga, per favore.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "lamenti",
+  "seme": 2371094460,
+  "pacco": "incarichi-samuel-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2b75829f-regia",
+  "chiave": "p2/Le buche le sento tutte. Girale intorno.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Le buche le sento tutte. Girale intorno.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "lamenti",
+  "seme": 729121439,
+  "pacco": "incarichi-samuel-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Le buche le sento tutte.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Girale intorno.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-36e8fbad-regia",
+  "chiave": "p2/Il ginocchio! Aiuto!",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Il ginocchio! Aiuto!",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "urlo",
+  "seme": 921238445,
+  "pacco": "incarichi-samuel-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-0c9e9217-regia",
+  "chiave": "p2/C’è una torta da portare giù intera. Ti va?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "C’è una torta da portare giù intera. Ti va?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "chiede",
+  "seme": 211718679,
+  "pacco": "incarichi-samuel-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "C’è una torta da portare giù intera.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ti va?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-21920f9e-regia",
+  "chiave": "p2/Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 563220382,
+  "pacco": "incarichi-samuel-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mio nonno aspetta giù.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Gli porti la cioccolata, senza versarla?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-9209e22d-regia",
+  "chiave": "p2/Al rifugio sotto mancano le uova. Le porti tu, piano?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Al rifugio sotto mancano le uova. Le porti tu, piano?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 2450121261,
+  "pacco": "incarichi-samuel-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Al rifugio sotto mancano le uova.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Le porti tu, piano?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-a2294609-regia",
+  "chiave": "p2/È arrivato tutto intero. Grazie.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "È arrivato tutto intero. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "grazie",
+  "seme": 2720613897,
+  "pacco": "incarichi-samuel-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d9cb2791-regia",
+  "chiave": "p2/Ho perso il gruppo e non conosco la pista. Mi porti giù?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ho perso il gruppo e non conosco la pista. Mi porti giù?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "chiede",
+  "seme": 3653969809,
+  "pacco": "incarichi-samuel-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho perso il gruppo e non conosco la pista.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi porti giù?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-c122005d-regia",
+  "chiave": "p2/Qui è troppo ripido per me. Scendi piano, che ti seguo?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Qui è troppo ripido per me. Scendi piano, che ti seguo?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 3240231005,
+  "pacco": "incarichi-samuel-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Qui è troppo ripido per me.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Scendi piano, che ti seguo?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-0d06c8bf-regia",
+  "chiave": "p2/Mi avevano detto che era facile. Mi accompagni giù?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Mi avevano detto che era facile. Mi accompagni giù?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 218548415,
+  "pacco": "incarichi-samuel-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi avevano detto che era facile.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi accompagni giù?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-97c653a1-regia",
+  "chiave": "p2/Grazie. Senza di te ero ancora lassù.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Grazie. Senza di te ero ancora lassù.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "grazie",
+  "seme": 2546357153,
+  "pacco": "incarichi-samuel-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Senza di te ero ancora lassù.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-7b2978b4-regia",
+  "chiave": "p2/Con qualcuno davanti è tutta un’altra cosa. Grazie.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Con qualcuno davanti è tutta un’altra cosa. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "grazie",
+  "seme": 2066315444,
+  "pacco": "incarichi-samuel-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Con qualcuno davanti è tutta un’altra cosa.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-ff483706-regia",
+  "chiave": "p2/Ho preso una storta, la caviglia non regge.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ho preso una storta, la caviglia non regge.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 4282922758,
+  "pacco": "incarichi-samuel-neve26-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-16351bab-regia",
+  "chiave": "p2/Il ginocchio non regge. Mi porti giù con la slitta?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Il ginocchio non regge. Mi porti giù con la slitta?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 372579243,
+  "pacco": "incarichi-samuel-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il ginocchio non regge.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi porti giù con la slitta?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-86ce53ee-regia",
+  "chiave": "p2/Grazie. Qui c’è già il medico che mi guarda.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Grazie. Qui c’è già il medico che mi guarda.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 2261668846,
+  "pacco": "incarichi-samuel-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Qui c’è già il medico che mi guarda.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-cef67b60-regia",
+  "chiave": "p2/Non ho sentito neanche una buca. Grazie.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Non ho sentito neanche una buca. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 3472259936,
+  "pacco": "incarichi-samuel-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Non ho sentito neanche una buca.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-58e86a89-regia",
+  "chiave": "p2/Ho messo giù due porte per allenarmi. Vuoi provarle?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ho messo giù due porte per allenarmi. Vuoi provarle?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 1491626633,
+  "pacco": "incarichi-samuel-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho messo giù due porte per allenarmi.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vuoi provarle?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-a708e5d4-regia",
+  "chiave": "p2/Il tracciato è libero. Lo fai anche tu?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Il tracciato è libero. Lo fai anche tu?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 2802378196,
+  "pacco": "incarichi-samuel-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il tracciato è libero.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Lo fai anche tu?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-2f6a9ca6-regia",
+  "chiave": "p2/Hai tenuto bene la linea.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Hai tenuto bene la linea.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 795516070,
+  "pacco": "incarichi-samuel-neve26-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c4703a92-regia",
+  "chiave": "p2/Pulito. La prossima volta le metto più strette.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Pulito. La prossima volta le metto più strette.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "grazie",
+  "seme": 3295689362,
+  "pacco": "incarichi-samuel-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Pulito.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "La prossima volta le metto più strette.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-bcf40094-regia",
+  "chiave": "p2/Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 3170107540,
+  "pacco": "incarichi-samuel-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Stasera c’è la fiaccolata e manca chi apre.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vai tu davanti?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-2af2a380-regia",
+  "chiave": "p2/Ci hanno seguito tutti fino in fondo. Grazie.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ci hanno seguito tutti fino in fondo. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 720544640,
+  "pacco": "incarichi-samuel-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ci hanno seguito tutti fino in fondo.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-97cc109f-regia",
+  "chiave": "p2/Il camoscio è tornato al bordo del bosco. Me lo fotografi?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Il camoscio è tornato al bordo del bosco. Me lo fotografi?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 2546733215,
+  "pacco": "incarichi-samuel-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il camoscio è tornato al bordo del bosco.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Me lo fotografi?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-9595c54d-regia",
+  "chiave": "p2/Mi serve una foto del camoscio per il calendario. Ci provi?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Mi serve una foto del camoscio per il calendario. Ci provi?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 2509620557,
+  "pacco": "incarichi-samuel-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi serve una foto del camoscio per il calendario.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ci provi?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-bb451031-regia",
+  "chiave": "p2/Questa va benissimo, si vede anche il pelo d’inverno.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Questa va benissimo, si vede anche il pelo d’inverno.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 3141865521,
+  "pacco": "incarichi-samuel-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-5cf8185c-regia",
+  "chiave": "p2/Facciamo una corsa fino in fondo? Chi perde paga da bere.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Facciamo una corsa fino in fondo? Chi perde paga da bere.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 1559763036,
+  "pacco": "incarichi-samuel-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Facciamo una corsa fino in fondo?",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Chi perde paga da bere.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-5467ccfd-regia",
+  "chiave": "p2/Ti ho visto scendere, vai forte. Facciamo fino in fondo?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ti ho visto scendere, vai forte. Facciamo fino in fondo?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "chiede",
+  "seme": 1416088829,
+  "pacco": "incarichi-samuel-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ho visto scendere, vai forte.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Facciamo fino in fondo?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-d33ae7ac-regia",
+  "chiave": "p2/Hai vinto tu. Pago io.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Hai vinto tu. Pago io.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "grazie",
+  "seme": 3543852972,
+  "pacco": "incarichi-samuel-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-f29c35bc-regia",
+  "chiave": "p2/Oggi andavi più forte. Pago io.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Oggi andavi più forte. Pago io.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "grazie",
+  "seme": 4070323644,
+  "pacco": "incarichi-samuel-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-06ad828f-regia",
+  "chiave": "p2/Quello mi ha preso lo zaino! Lo fermi tu?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Quello mi ha preso lo zaino! Lo fermi tu?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 112034447,
+  "pacco": "incarichi-samuel-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Quello mi ha preso lo zaino!",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Lo fermi tu?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-1ae48fd7-regia",
+  "chiave": "p2/Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 451186647,
+  "pacco": "incarichi-samuel-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi ha portato via i guanti dal tavolo.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Riesci a prenderlo?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-238f9f9e-regia",
+  "chiave": "p2/C’è ancora tutto dentro. Grazie.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "C’è ancora tutto dentro. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 596615070,
+  "pacco": "incarichi-samuel-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-9410bf01-regia",
+  "chiave": "p2/Ho appena fatto cinquanta punti. Ci provi anche tu?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ho appena fatto cinquanta punti. Ci provi anche tu?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 2484125441,
+  "pacco": "incarichi-samuel-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho appena fatto cinquanta punti.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ci provi anche tu?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-e8950624-regia",
+  "chiave": "p2/Meglio di me. Bei salti.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Meglio di me. Bei salti.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "grazie",
+  "seme": 3902080548,
+  "pacco": "incarichi-samuel-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-04cccf2a-regia",
+  "chiave": "p2/Più piano, per favore. Così non le sto dietro.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Più piano, per favore. Così non le sto dietro.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "imprese",
+  "seme": 80531242,
+  "pacco": "incarichi-samuel-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Più piano, per favore.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Così non le sto dietro.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-50ce6719-regia",
+  "chiave": "p2/Sto bene. Però andiamo più piano.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Sto bene. Però andiamo più piano.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 1355704089,
+  "pacco": "incarichi-samuel-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-3334072c-regia",
+  "chiave": "p2/Mi aspetta? Non la vedo più.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Mi aspetta? Non la vedo più.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 859047724,
+  "pacco": "incarichi-samuel-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-8c107b3c-regia",
+  "chiave": "p2/Ehi, la birra.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ehi, la birra.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 2349890364,
+  "pacco": "incarichi-samuel-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d7b24927-regia",
+  "chiave": "p2/Ahi. Piano, c’è gente.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ahi. Piano, c’è gente.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 3618785575,
+  "pacco": "incarichi-samuel-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-95f9fa97-regia",
+  "chiave": "p2/Guarda dove vai, no?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Guarda dove vai, no?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 2516187799,
+  "pacco": "incarichi-samuel-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-156ef57c-regia",
+  "chiave": "p2/Me l’hai rovesciata addosso.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Me l’hai rovesciata addosso.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 359593340,
+  "pacco": "incarichi-samuel-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-13f80a29-regia",
+  "chiave": "p2/Ti ha sentito. Si è spostato più giù.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ti ha sentito. Si è spostato più giù.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 335022633,
+  "pacco": "incarichi-samuel-neve26-3",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ha sentito.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Si è spostato più giù.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-ffa46c76-regia",
+  "chiave": "p2/Hai frenato tardi, è scappato. Riprova più giù.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Hai frenato tardi, è scappato. Riprova più giù.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 4288965750,
+  "pacco": "incarichi-samuel-neve26-3",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Hai frenato tardi, è scappato.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Riprova più giù.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-b14e5074-regia",
+  "chiave": "p2/Ahi, la gamba.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ahi, la gamba.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 2974699636,
+  "pacco": "incarichi-samuel-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-32147ffb-regia",
+  "chiave": "p2/Più piano, per favore.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Più piano, per favore.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 840204283,
+  "pacco": "incarichi-samuel-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-ac5eb6a1-regia",
+  "chiave": "p2/Curve più larghe.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Curve più larghe.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 2891888289,
+  "pacco": "incarichi-samuel-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-6e5cf3e2-regia",
+  "chiave": "p2/Ma mi tiri le palle di neve?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ma mi tiri le palle di neve?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 1851585506,
+  "pacco": "incarichi-samuel-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-5308b21b-regia",
+  "chiave": "p2/Caduta. Questa non la conto.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Caduta. Questa non la conto.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 1393078811,
+  "pacco": "incarichi-samuel-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-674be6d6-regia",
+  "chiave": "p2/Tutto a posto? Riprova con calma.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Tutto a posto? Riprova con calma.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "imprese",
+  "seme": 1733027542,
+  "pacco": "incarichi-samuel-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-0b9c672b-regia",
+  "chiave": "p2/Ma non ti fermi?",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Ma non ti fermi?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 194799403,
+  "pacco": "incarichi-samuel-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "testo": "Il ginocchio! Fermati!",
+  "lingua": "it",
+  "umore": "urlo",
+  "chiave": "p2/Il ginocchio! Fermati!",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "seme": 391334026,
+  "id": "npc26-1753488a-regia",
+  "pacco": "incarichi-samuel-neve26-3",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-e2c91f3b-regia",
+  "chiave": "p3/Ahi. Più tonda, che prendo il colpo.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ahi. Più tonda, che prendo il colpo.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "lamenti",
+  "seme": 3804831547,
+  "pacco": "incarichi-otto-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ahi.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Più tonda, che prendo il colpo.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-0120d555-regia",
+  "chiave": "p3/Piano. Troppo stretta.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Piano. Troppo stretta.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "lamenti",
+  "seme": 18928981,
+  "pacco": "incarichi-otto-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-9ba259fd-regia",
+  "chiave": "p3/Rallenta un po’, mi fa male.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Rallenta un po’, mi fa male.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "lamenti",
+  "seme": 2611108349,
+  "pacco": "incarichi-otto-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-082ef1e4-regia",
+  "chiave": "p3/Ahi. Più tonda.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ahi. Più tonda.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "lamenti",
+  "seme": 137294308,
+  "pacco": "incarichi-otto-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-94df2c6b-regia",
+  "chiave": "p3/Più larga, per favore.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Più larga, per favore.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "lamenti",
+  "seme": 2497653867,
+  "pacco": "incarichi-otto-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-765a8a6b-regia",
+  "chiave": "p3/Le buche le sento tutte. Girale intorno.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Le buche le sento tutte. Girale intorno.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "lamenti",
+  "seme": 1985645163,
+  "pacco": "incarichi-otto-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Le buche le sento tutte.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Girale intorno.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-c0caae1c-regia",
+  "chiave": "p3/Il ginocchio! Aiuto!",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Il ginocchio! Aiuto!",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "urlo",
+  "seme": 3234508316,
+  "pacco": "incarichi-otto-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b1a75112-regia",
+  "chiave": "p3/C’è una torta da portare giù intera. Ti va?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "C’è una torta da portare giù intera. Ti va?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 2980532498,
+  "pacco": "incarichi-otto-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "C’è una torta da portare giù intera.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ti va?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-33a8a72a-regia",
+  "chiave": "p3/Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 866690858,
+  "pacco": "incarichi-otto-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mio nonno aspetta giù.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Gli porti la cioccolata, senza versarla?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-fda400df-regia",
+  "chiave": "p3/Al rifugio sotto mancano le uova. Le porti tu, piano?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Al rifugio sotto mancano le uova. Le porti tu, piano?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 4255383775,
+  "pacco": "incarichi-otto-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Al rifugio sotto mancano le uova.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Le porti tu, piano?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-55de6180-regia",
+  "chiave": "p3/È arrivato tutto intero. Grazie.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "È arrivato tutto intero. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "grazie",
+  "seme": 1440637312,
+  "pacco": "incarichi-otto-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d3015a38-regia",
+  "chiave": "p3/Ho perso il gruppo e non conosco la pista. Mi porti giù?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ho perso il gruppo e non conosco la pista. Mi porti giù?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 3540081208,
+  "pacco": "incarichi-otto-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho perso il gruppo e non conosco la pista.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi porti giù?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-7cf6be44-regia",
+  "chiave": "p3/Qui è troppo ripido per me. Scendi piano, che ti seguo?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Qui è troppo ripido per me. Scendi piano, che ti seguo?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 2096545348,
+  "pacco": "incarichi-otto-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Qui è troppo ripido per me.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Scendi piano, che ti seguo?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-6794ebfe-regia",
+  "chiave": "p3/Mi avevano detto che era facile. Mi accompagni giù?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Mi avevano detto che era facile. Mi accompagni giù?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 1737812990,
+  "pacco": "incarichi-otto-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi avevano detto che era facile.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi accompagni giù?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-41f8e7d9-regia",
+  "chiave": "p3/Grazie. Senza di te ero ancora lassù.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Grazie. Senza di te ero ancora lassù.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 1106831321,
+  "pacco": "incarichi-otto-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Senza di te ero ancora lassù.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-46e947b1-regia",
+  "chiave": "p3/Con qualcuno davanti è tutta un’altra cosa. Grazie.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Con qualcuno davanti è tutta un’altra cosa. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 1189693361,
+  "pacco": "incarichi-otto-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Con qualcuno davanti è tutta un’altra cosa.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-e1360cf5-regia",
+  "chiave": "p3/Ho preso una storta, la caviglia non regge.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ho preso una storta, la caviglia non regge.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 3778415861,
+  "pacco": "incarichi-otto-neve26-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-7ca738ea-regia",
+  "chiave": "p3/Il ginocchio non regge. Mi porti giù con la slitta?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Il ginocchio non regge. Mi porti giù con la slitta?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 2091333866,
+  "pacco": "incarichi-otto-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il ginocchio non regge.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi porti giù con la slitta?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-98059f75-regia",
+  "chiave": "p3/Grazie. Qui c’è già il medico che mi guarda.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Grazie. Qui c’è già il medico che mi guarda.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "grazie",
+  "seme": 2550505333,
+  "pacco": "incarichi-otto-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Qui c’è già il medico che mi guarda.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-93d97394-regia",
+  "chiave": "p3/Non ho sentito neanche una buca. Grazie.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Non ho sentito neanche una buca. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "grazie",
+  "seme": 2480501652,
+  "pacco": "incarichi-otto-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Non ho sentito neanche una buca.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-3745887b-regia",
+  "chiave": "p3/Ho messo giù due porte per allenarmi. Vuoi provarle?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ho messo giù due porte per allenarmi. Vuoi provarle?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 927303803,
+  "pacco": "incarichi-otto-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho messo giù due porte per allenarmi.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vuoi provarle?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-fa27ed20-regia",
+  "chiave": "p3/Il tracciato è libero. Lo fai anche tu?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Il tracciato è libero. Lo fai anche tu?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 4196920608,
+  "pacco": "incarichi-otto-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il tracciato è libero.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Lo fai anche tu?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-3b6a7514-regia",
+  "chiave": "p3/Hai tenuto bene la linea.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Hai tenuto bene la linea.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "grazie",
+  "seme": 996832532,
+  "pacco": "incarichi-otto-neve26-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-dabbf609-regia",
+  "chiave": "p3/Pulito. La prossima volta le metto più strette.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Pulito. La prossima volta le metto più strette.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 3669751305,
+  "pacco": "incarichi-otto-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Pulito.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "La prossima volta le metto più strette.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-821a9d1d-regia",
+  "chiave": "p3/Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 2182782237,
+  "pacco": "incarichi-otto-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Stasera c’è la fiaccolata e manca chi apre.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vai tu davanti?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-d2adbc05-regia",
+  "chiave": "p3/Ci hanno seguito tutti fino in fondo. Grazie.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ci hanno seguito tutti fino in fondo. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 3534601221,
+  "pacco": "incarichi-otto-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ci hanno seguito tutti fino in fondo.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-b0784ad5-regia",
+  "chiave": "p3/Il camoscio è tornato al bordo del bosco. Me lo fotografi?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Il camoscio è tornato al bordo del bosco. Me lo fotografi?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 2960673493,
+  "pacco": "incarichi-otto-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il camoscio è tornato al bordo del bosco.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Me lo fotografi?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-b2219f07-regia",
+  "chiave": "p3/Mi serve una foto del camoscio per il calendario. Ci provi?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Mi serve una foto del camoscio per il calendario. Ci provi?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 2988547847,
+  "pacco": "incarichi-otto-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi serve una foto del camoscio per il calendario.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ci provi?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-a50e2556-regia",
+  "chiave": "p3/Questa va benissimo, si vede anche il pelo d’inverno.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Questa va benissimo, si vede anche il pelo d’inverno.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "grazie",
+  "seme": 2769167702,
+  "pacco": "incarichi-otto-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-563265f5-regia",
+  "chiave": "p3/Facciamo una corsa fino in fondo? Chi perde paga da bere.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Facciamo una corsa fino in fondo? Chi perde paga da bere.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 1446143477,
+  "pacco": "incarichi-otto-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Facciamo una corsa fino in fondo?",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Chi perde paga da bere.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-e9b372e4-regia",
+  "chiave": "p3/Ti ho visto scendere, vai forte. Facciamo fino in fondo?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ti ho visto scendere, vai forte. Facciamo fino in fondo?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "chiede",
+  "seme": 3920851684,
+  "pacco": "incarichi-otto-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ho visto scendere, vai forte.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Facciamo fino in fondo?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-432071ad-regia",
+  "chiave": "p3/Hai vinto tu. Pago io.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Hai vinto tu. Pago io.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 1126199725,
+  "pacco": "incarichi-otto-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-10ebd1bf-regia",
+  "chiave": "p3/Oggi andavi più forte. Pago io.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Oggi andavi più forte. Pago io.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 283890111,
+  "pacco": "incarichi-otto-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d23c9a55-regia",
+  "chiave": "p3/Quello mi ha preso lo zaino! Lo fermi tu?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Quello mi ha preso lo zaino! Lo fermi tu?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "chiede",
+  "seme": 3527187029,
+  "pacco": "incarichi-otto-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Quello mi ha preso lo zaino!",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Lo fermi tu?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-dbf85f31-regia",
+  "chiave": "p3/Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 3690487601,
+  "pacco": "incarichi-otto-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi ha portato via i guanti dal tavolo.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Riesci a prenderlo?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-1a01a4a1-regia",
+  "chiave": "p3/C’è ancora tutto dentro. Grazie.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "C’è ancora tutto dentro. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "grazie",
+  "seme": 436315297,
+  "pacco": "incarichi-otto-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c1143c87-regia",
+  "chiave": "p3/Ho appena fatto cinquanta punti. Ci provi anche tu?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ho appena fatto cinquanta punti. Ci provi anche tu?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 3239328903,
+  "pacco": "incarichi-otto-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho appena fatto cinquanta punti.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ci provi anche tu?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-9e27cbaf-regia",
+  "chiave": "p3/Meglio di me. Bei salti.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Meglio di me. Bei salti.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 2653408175,
+  "pacco": "incarichi-otto-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1a0703b1-regia",
+  "chiave": "p3/Più piano, per favore. Così non le sto dietro.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Più piano, per favore. Così non le sto dietro.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 436667313,
+  "pacco": "incarichi-otto-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Più piano, per favore.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Così non le sto dietro.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-69405c26-regia",
+  "chiave": "p3/Sto bene. Però andiamo più piano.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Sto bene. Però andiamo più piano.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 1765825574,
+  "pacco": "incarichi-otto-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-72c1a749-regia",
+  "chiave": "p3/Mi aspetta? Non la vedo più.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Mi aspetta? Non la vedo più.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "imprese",
+  "seme": 1925293897,
+  "pacco": "incarichi-otto-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1445fd4b-regia",
+  "chiave": "p3/Ehi, la birra.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ehi, la birra.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "imprese",
+  "seme": 340131147,
+  "pacco": "incarichi-otto-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c3b2a095-regia",
+  "chiave": "p3/Ahi. Piano, c’è gente.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ahi. Piano, c’è gente.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "imprese",
+  "seme": 3283263637,
+  "pacco": "incarichi-otto-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-63dbaf26-regia",
+  "chiave": "p3/Guarda dove vai, no?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Guarda dove vai, no?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 1675341606,
+  "pacco": "incarichi-otto-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-46eb94dc-regia",
+  "chiave": "p3/Me l’hai rovesciata addosso.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Me l’hai rovesciata addosso.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 1189844188,
+  "pacco": "incarichi-otto-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-4ed702dd-regia",
+  "chiave": "p3/Ti ha sentito. Si è spostato più giù.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ti ha sentito. Si è spostato più giù.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 1322713821,
+  "pacco": "incarichi-otto-neve26-3",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ha sentito.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Si è spostato più giù.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-8906f556-regia",
+  "chiave": "p3/Hai frenato tardi, è scappato. Riprova più giù.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Hai frenato tardi, è scappato. Riprova più giù.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 2298934614,
+  "pacco": "incarichi-otto-neve26-3",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Hai frenato tardi, è scappato.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Riprova più giù.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-291bd603-regia",
+  "chiave": "p3/Ahi, la gamba.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ahi, la gamba.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 689690115,
+  "pacco": "incarichi-otto-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2b9f542c-regia",
+  "chiave": "p3/Più piano, per favore.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Più piano, per favore.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 731862060,
+  "pacco": "incarichi-otto-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-cc71e2f7-regia",
+  "chiave": "p3/Curve più larghe.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Curve più larghe.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 3430015735,
+  "pacco": "incarichi-otto-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-e881c6de-regia",
+  "chiave": "p3/Ma mi tiri le palle di neve?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ma mi tiri le palle di neve?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 3900819166,
+  "pacco": "incarichi-otto-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d5d58727-regia",
+  "chiave": "p3/Caduta. Questa non la conto.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Caduta. Questa non la conto.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 3587540775,
+  "pacco": "incarichi-otto-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-90bcc15f-regia",
+  "chiave": "p3/Tutto a posto? Riprova con calma.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Tutto a posto? Riprova con calma.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 2428289375,
+  "pacco": "incarichi-otto-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-19fc6cfb-regia",
+  "chiave": "p3/Ma non ti fermi?",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Ma non ti fermi?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 435973371,
+  "pacco": "incarichi-otto-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "testo": "Il ginocchio! Fermati!",
+  "lingua": "it",
+  "umore": "urlo",
+  "chiave": "p3/Il ginocchio! Fermati!",
+  "voce": "M5",
+  "personaggio": "otto",
+  "seme": 2269765259,
+  "id": "npc26-8749de8b-regia",
+  "pacco": "incarichi-otto-neve26-3",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-f3a5fb4d-regia",
+  "chiave": "p4/Ahi. Più tonda, che prendo il colpo.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ahi. Più tonda, che prendo il colpo.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "lamenti",
+  "seme": 4087741261,
+  "pacco": "incarichi-nives-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ahi.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Più tonda, che prendo il colpo.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-3d7ab3a1-regia",
+  "chiave": "p4/Piano. Troppo stretta.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Piano. Troppo stretta.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "lamenti",
+  "seme": 1031451553,
+  "pacco": "incarichi-nives-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-80b4f3ad-regia",
+  "chiave": "p4/Rallenta un po’, mi fa male.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Rallenta un po’, mi fa male.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "lamenti",
+  "seme": 2159342509,
+  "pacco": "incarichi-nives-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-0df34aa5-regia",
+  "chiave": "p4/Ahi. Più tonda.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ahi. Più tonda.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "lamenti",
+  "seme": 234048165,
+  "pacco": "incarichi-nives-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-a293773f-regia",
+  "chiave": "p4/Più larga, per favore.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Più larga, per favore.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "lamenti",
+  "seme": 2727573311,
+  "pacco": "incarichi-nives-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-441b3e97-regia",
+  "chiave": "p4/Le buche le sento tutte. Girale intorno.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Le buche le sento tutte. Girale intorno.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "lamenti",
+  "seme": 1142636183,
+  "pacco": "incarichi-nives-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Le buche le sento tutte.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Girale intorno.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-154b84b9-regia",
+  "chiave": "p4/Il ginocchio! Aiuto!",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Il ginocchio! Aiuto!",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "urlo",
+  "seme": 357270713,
+  "pacco": "incarichi-nives-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-4e159cfa-regia",
+  "chiave": "p4/C’è una torta da portare giù intera. Ti va?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "C’è una torta da portare giù intera. Ti va?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 1310039290,
+  "pacco": "incarichi-nives-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "C’è una torta da portare giù intera.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ti va?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-37f07457-regia",
+  "chiave": "p4/Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 938505303,
+  "pacco": "incarichi-nives-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mio nonno aspetta giù.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Gli porti la cioccolata, senza versarla?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-52692231-regia",
+  "chiave": "p4/Al rifugio sotto mancano le uova. Le porti tu, piano?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Al rifugio sotto mancano le uova. Le porti tu, piano?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 1382621745,
+  "pacco": "incarichi-nives-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Al rifugio sotto mancano le uova.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Le porti tu, piano?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-8575158d-regia",
+  "chiave": "p4/È arrivato tutto intero. Grazie.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "È arrivato tutto intero. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "grazie",
+  "seme": 2239042957,
+  "pacco": "incarichi-nives-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-9d8ba216-regia",
+  "chiave": "p4/Ho perso il gruppo e non conosco la pista. Mi porti giù?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ho perso il gruppo e non conosco la pista. Mi porti giù?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 2643173910,
+  "pacco": "incarichi-nives-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho perso il gruppo e non conosco la pista.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi porti giù?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-81c600f8-regia",
+  "chiave": "p4/Qui è troppo ripido per me. Scendi piano, che ti seguo?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Qui è troppo ripido per me. Scendi piano, che ti seguo?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 2177237240,
+  "pacco": "incarichi-nives-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Qui è troppo ripido per me.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Scendi piano, che ti seguo?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-d3e68d09-regia",
+  "chiave": "p4/Mi avevano detto che era facile. Mi accompagni giù?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Mi avevano detto che era facile. Mi accompagni giù?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 3555101961,
+  "pacco": "incarichi-nives-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi avevano detto che era facile.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi accompagni giù?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-742f6803-regia",
+  "chiave": "p4/Grazie. Senza di te ero ancora lassù.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Grazie. Senza di te ero ancora lassù.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 1949263875,
+  "pacco": "incarichi-nives-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Senza di te ero ancora lassù.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-8d5472db-regia",
+  "chiave": "p4/Con qualcuno davanti è tutta un’altra cosa. Grazie.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Con qualcuno davanti è tutta un’altra cosa. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "grazie",
+  "seme": 2371121883,
+  "pacco": "incarichi-nives-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Con qualcuno davanti è tutta un’altra cosa.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-c0b1275d-regia",
+  "chiave": "p4/Ho preso una storta, la caviglia non regge.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ho preso una storta, la caviglia non regge.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 3232835421,
+  "pacco": "incarichi-nives-neve26-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c8d55e1d-regia",
+  "chiave": "p4/Il ginocchio non regge. Mi porti giù con la slitta?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Il ginocchio non regge. Mi porti giù con la slitta?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 3369426461,
+  "pacco": "incarichi-nives-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il ginocchio non regge.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi porti giù con la slitta?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-ba8b70c5-regia",
+  "chiave": "p4/Grazie. Qui c’è già il medico che mi guarda.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Grazie. Qui c’è già il medico che mi guarda.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "grazie",
+  "seme": 3129700549,
+  "pacco": "incarichi-nives-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Qui c’è già il medico che mi guarda.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-a198c768-regia",
+  "chiave": "p4/Non ho sentito neanche una buca. Grazie.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Non ho sentito neanche una buca. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 2711144296,
+  "pacco": "incarichi-nives-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Non ho sentito neanche una buca.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-9888aa95-regia",
+  "chiave": "p4/Ho messo giù due porte per allenarmi. Vuoi provarle?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ho messo giù due porte per allenarmi. Vuoi provarle?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 2559093397,
+  "pacco": "incarichi-nives-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho messo giù due porte per allenarmi.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vuoi provarle?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-c86659dc-regia",
+  "chiave": "p4/Il tracciato è libero. Lo fai anche tu?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Il tracciato è libero. Lo fai anche tu?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 3362150876,
+  "pacco": "incarichi-nives-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il tracciato è libero.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Lo fai anche tu?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-2d95617b-regia",
+  "chiave": "p4/Hai tenuto bene la linea.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Hai tenuto bene la linea.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "grazie",
+  "seme": 764764539,
+  "pacco": "incarichi-nives-neve26-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-406ec5d3-regia",
+  "chiave": "p4/Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 1081001427,
+  "pacco": "incarichi-nives-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Stasera c’è la fiaccolata e manca chi apre.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vai tu davanti?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-2c5e602c-regia",
+  "chiave": "p4/Ci hanno seguito tutti fino in fondo. Grazie.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ci hanno seguito tutti fino in fondo. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "grazie",
+  "seme": 744382508,
+  "pacco": "incarichi-nives-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ci hanno seguito tutti fino in fondo.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-3c884552-regia",
+  "chiave": "p4/Il camoscio è tornato al bordo del bosco. Me lo fotografi?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Il camoscio è tornato al bordo del bosco. Me lo fotografi?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 1015563602,
+  "pacco": "incarichi-nives-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il camoscio è tornato al bordo del bosco.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Me lo fotografi?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-3ed19080-regia",
+  "chiave": "p4/Mi serve una foto del camoscio per il calendario. Ci provi?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Mi serve una foto del camoscio per il calendario. Ci provi?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 1053921408,
+  "pacco": "incarichi-nives-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi serve una foto del camoscio per il calendario.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ci provi?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-84022712-regia",
+  "chiave": "p4/Questa va benissimo, si vede anche il pelo d’inverno.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Questa va benissimo, si vede anche il pelo d’inverno.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 2214733586,
+  "pacco": "incarichi-nives-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-18b89ddb-regia",
+  "chiave": "p4/Facciamo una corsa fino in fondo? Chi perde paga da bere.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Facciamo una corsa fino in fondo? Chi perde paga da bere.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "chiede",
+  "seme": 414752219,
+  "pacco": "incarichi-nives-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Facciamo una corsa fino in fondo?",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Chi perde paga da bere.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-1483cc58-regia",
+  "chiave": "p4/Ti ho visto scendere, vai forte. Facciamo fino in fondo?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ti ho visto scendere, vai forte. Facciamo fino in fondo?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 344181848,
+  "pacco": "incarichi-nives-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ho visto scendere, vai forte.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Facciamo fino in fondo?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-7f7a1759-regia",
+  "chiave": "p4/Hai vinto tu. Pago io.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Hai vinto tu. Pago io.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 2138707801,
+  "pacco": "incarichi-nives-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-a8c2ef04-regia",
+  "chiave": "p4/Oggi andavi più forte. Pago io.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Oggi andavi più forte. Pago io.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 2831347460,
+  "pacco": "incarichi-nives-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-eaa552e1-regia",
+  "chiave": "p4/Quello mi ha preso lo zaino! Lo fermi tu?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Quello mi ha preso lo zaino! Lo fermi tu?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 3936703201,
+  "pacco": "incarichi-nives-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Quello mi ha preso lo zaino!",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Lo fermi tu?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-8bc0ef31-regia",
+  "chiave": "p4/Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "chiede",
+  "seme": 2344677169,
+  "pacco": "incarichi-nives-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi ha portato via i guanti dal tavolo.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Riesci a prenderlo?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-cc568d6d-regia",
+  "chiave": "p4/C’è ancora tutto dentro. Grazie.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "C’è ancora tutto dentro. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 3428224365,
+  "pacco": "incarichi-nives-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-cb873825-regia",
+  "chiave": "p4/Ho appena fatto cinquanta punti. Ci provi anche tu?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ho appena fatto cinquanta punti. Ci provi anche tu?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 3414636581,
+  "pacco": "incarichi-nives-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho appena fatto cinquanta punti.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ci provi anche tu?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-7eb7252e-regia",
+  "chiave": "p4/Meglio di me. Bei salti.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Meglio di me. Bei salti.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "grazie",
+  "seme": 2125931822,
+  "pacco": "incarichi-nives-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-3889ec01-regia",
+  "chiave": "p4/Più piano, per favore. Così non le sto dietro.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Più piano, per favore. Così non le sto dietro.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 948562945,
+  "pacco": "incarichi-nives-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Più piano, per favore.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Così non le sto dietro.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-bf1775ea-regia",
+  "chiave": "p4/Sto bene. Però andiamo più piano.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Sto bene. Però andiamo più piano.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 3205985770,
+  "pacco": "incarichi-nives-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-16854842-regia",
+  "chiave": "p4/Mi aspetta? Non la vedo più.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Mi aspetta? Non la vedo più.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 377833538,
+  "pacco": "incarichi-nives-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-11f2eafd-regia",
+  "chiave": "p4/Ehi, la birra.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ehi, la birra.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 301132541,
+  "pacco": "incarichi-nives-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d54db4fa-regia",
+  "chiave": "p4/Ahi. Piano, c’è gente.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ahi. Piano, c’è gente.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 3578639610,
+  "pacco": "incarichi-nives-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b65a8583-regia",
+  "chiave": "p4/Guarda dove vai, no?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Guarda dove vai, no?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 3059385731,
+  "pacco": "incarichi-nives-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-7c96b621-regia",
+  "chiave": "p4/Ti ha sentito. Si è spostato più giù.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ti ha sentito. Si è spostato più giù.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 2090251809,
+  "pacco": "incarichi-nives-neve26-3",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ha sentito.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Si è spostato più giù.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-69e7b486-regia",
+  "chiave": "p4/Hai frenato tardi, è scappato. Riprova più giù.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Hai frenato tardi, è scappato. Riprova più giù.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 1776792710,
+  "pacco": "incarichi-nives-neve26-3",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Hai frenato tardi, è scappato.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Riprova più giù.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-2cacc1b5-regia",
+  "chiave": "p4/Ahi, la gamba.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ahi, la gamba.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 749519285,
+  "pacco": "incarichi-nives-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1dd30f78-regia",
+  "chiave": "p4/Più piano, per favore.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Più piano, per favore.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 500371320,
+  "pacco": "incarichi-nives-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-4d31c165-regia",
+  "chiave": "p4/Curve più larghe.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Curve più larghe.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 1295106405,
+  "pacco": "incarichi-nives-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b48dc999-regia",
+  "chiave": "p4/Ma mi tiri le palle di neve?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ma mi tiri le palle di neve?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 3029191065,
+  "pacco": "incarichi-nives-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-89d98860-regia",
+  "chiave": "p4/Caduta. Questa non la conto.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Caduta. Questa non la conto.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 2312734816,
+  "pacco": "incarichi-nives-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-4017b552-regia",
+  "chiave": "p4/Tutto a posto? Riprova con calma.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Tutto a posto? Riprova con calma.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 1075295570,
+  "pacco": "incarichi-nives-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1c21d7ba-regia",
+  "chiave": "p4/Ma non ti fermi?",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Ma non ti fermi?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "imprese",
+  "seme": 471979962,
+  "pacco": "incarichi-nives-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "testo": "Il ginocchio! Fermati!",
+  "lingua": "it",
+  "umore": "urlo",
+  "chiave": "p4/Il ginocchio! Fermati!",
+  "voce": "F1",
+  "personaggio": "nives",
+  "seme": 3138631807,
+  "id": "npc26-bb13b87f-regia",
+  "pacco": "incarichi-nives-neve26-3",
+  "ritmo": 0.969,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-1648d30b-regia",
+  "chiave": "p5/Ahi. Più tonda, che prendo il colpo.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ahi. Più tonda, che prendo il colpo.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "lamenti",
+  "seme": 373871371,
+  "pacco": "incarichi-jonas-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ahi.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Più tonda, che prendo il colpo.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-d79dadd1-regia",
+  "chiave": "p5/Piano. Troppo stretta.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Piano. Troppo stretta.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "lamenti",
+  "seme": 3617435089,
+  "pacco": "incarichi-jonas-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-a9cc1a7c-regia",
+  "chiave": "p5/Rallenta un po’, mi fa male.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Rallenta un po’, mi fa male.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "lamenti",
+  "seme": 2848725628,
+  "pacco": "incarichi-jonas-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-656ec904-regia",
+  "chiave": "p5/Ahi. Più tonda.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ahi. Più tonda.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "lamenti",
+  "seme": 1701759236,
+  "pacco": "incarichi-jonas-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c1e5d499-regia",
+  "chiave": "p5/Più larga, per favore.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Più larga, per favore.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "lamenti",
+  "seme": 3253064857,
+  "pacco": "incarichi-jonas-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-63c9be12-regia",
+  "chiave": "p5/Le buche le sento tutte. Girale intorno.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Le buche le sento tutte. Girale intorno.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "lamenti",
+  "seme": 1674165778,
+  "pacco": "incarichi-jonas-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Le buche le sento tutte.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Girale intorno.",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-99945979-regia",
+  "chiave": "p5/Il ginocchio! Aiuto!",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Il ginocchio! Aiuto!",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "urlo",
+  "seme": 2576636281,
+  "pacco": "incarichi-jonas-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-89d1d78e-regia",
+  "chiave": "p5/C’è una torta da portare giù intera. Ti va?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "C’è una torta da portare giù intera. Ti va?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 2312230798,
+  "pacco": "incarichi-jonas-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "C’è una torta da portare giù intera.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ti va?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-5f375492-regia",
+  "chiave": "p5/Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Mio nonno aspetta giù. Gli porti la cioccolata, senza versarla?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 1597461650,
+  "pacco": "incarichi-jonas-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mio nonno aspetta giù.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Gli porti la cioccolata, senza versarla?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-473948b2-regia",
+  "chiave": "p5/Al rifugio sotto mancano le uova. Le porti tu, piano?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Al rifugio sotto mancano le uova. Le porti tu, piano?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 1194936498,
+  "pacco": "incarichi-jonas-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Al rifugio sotto mancano le uova.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Le porti tu, piano?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-087fba75-regia",
+  "chiave": "p5/È arrivato tutto intero. Grazie.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "È arrivato tutto intero. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "grazie",
+  "seme": 142588533,
+  "pacco": "incarichi-jonas-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-edbc57ce-regia",
+  "chiave": "p5/Ho perso il gruppo e non conosco la pista. Mi porti giù?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ho perso il gruppo e non conosco la pista. Mi porti giù?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "chiede",
+  "seme": 3988543438,
+  "pacco": "incarichi-jonas-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho perso il gruppo e non conosco la pista.",
+    "ritmo": 0.975,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi porti giù?",
+    "ritmo": 0.993,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-46ef3690-regia",
+  "chiave": "p5/Qui è troppo ripido per me. Scendi piano, che ti seguo?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Qui è troppo ripido per me. Scendi piano, che ti seguo?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 1190082192,
+  "pacco": "incarichi-jonas-neve26-0",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Qui è troppo ripido per me.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Scendi piano, che ti seguo?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-c3892639-regia",
+  "chiave": "p5/Mi avevano detto che era facile. Mi accompagni giù?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Mi avevano detto che era facile. Mi accompagni giù?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 3280545337,
+  "pacco": "incarichi-jonas-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi avevano detto che era facile.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi accompagni giù?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-d8ec540a-regia",
+  "chiave": "p5/Grazie. Senza di te ero ancora lassù.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Grazie. Senza di te ero ancora lassù.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 3639366666,
+  "pacco": "incarichi-jonas-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Senza di te ero ancora lassù.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-ca69c5af-regia",
+  "chiave": "p5/Con qualcuno davanti è tutta un’altra cosa. Grazie.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Con qualcuno davanti è tutta un’altra cosa. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "grazie",
+  "seme": 3395929519,
+  "pacco": "incarichi-jonas-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Con qualcuno davanti è tutta un’altra cosa.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-a43294df-regia",
+  "chiave": "p5/Ho preso una storta, la caviglia non regge.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ho preso una storta, la caviglia non regge.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 2754778335,
+  "pacco": "incarichi-jonas-neve26-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-d8baf52d-regia",
+  "chiave": "p5/Il ginocchio non regge. Mi porti giù con la slitta?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Il ginocchio non regge. Mi porti giù con la slitta?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 3636131117,
+  "pacco": "incarichi-jonas-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il ginocchio non regge.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Mi porti giù con la slitta?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-debd342f-regia",
+  "chiave": "p5/Grazie. Qui c’è già il medico che mi guarda.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Grazie. Qui c’è già il medico che mi guarda.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 3736941615,
+  "pacco": "incarichi-jonas-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Qui c’è già il medico che mi guarda.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-864a47ed-regia",
+  "chiave": "p5/Non ho sentito neanche una buca. Grazie.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Non ho sentito neanche una buca. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 2253015021,
+  "pacco": "incarichi-jonas-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Non ho sentito neanche una buca.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-8dd8c016-regia",
+  "chiave": "p5/Ho messo giù due porte per allenarmi. Vuoi provarle?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ho messo giù due porte per allenarmi. Vuoi provarle?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 2379792406,
+  "pacco": "incarichi-jonas-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho messo giù due porte per allenarmi.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vuoi provarle?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-efb4d959-regia",
+  "chiave": "p5/Il tracciato è libero. Lo fai anche tu?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Il tracciato è libero. Lo fai anche tu?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 4021606745,
+  "pacco": "incarichi-jonas-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il tracciato è libero.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Lo fai anche tu?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-436800b8-regia",
+  "chiave": "p5/Hai tenuto bene la linea.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Hai tenuto bene la linea.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 1130889400,
+  "pacco": "incarichi-jonas-neve26-1",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-9c035d53-regia",
+  "chiave": "p5/Pulito. La prossima volta le metto più strette.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Pulito. La prossima volta le metto più strette.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 2617466195,
+  "pacco": "incarichi-jonas-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Pulito.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "La prossima volta le metto più strette.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-047dd02b-regia",
+  "chiave": "p5/Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Stasera c’è la fiaccolata e manca chi apre. Vai tu davanti?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 75354155,
+  "pacco": "incarichi-jonas-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Stasera c’è la fiaccolata e manca chi apre.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Vai tu davanti?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-aefcf7d8-regia",
+  "chiave": "p5/Ci hanno seguito tutti fino in fondo. Grazie.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ci hanno seguito tutti fino in fondo. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "grazie",
+  "seme": 2935814104,
+  "pacco": "incarichi-jonas-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ci hanno seguito tutti fino in fondo.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Grazie.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-61c19769-regia",
+  "chiave": "p5/Il camoscio è tornato al bordo del bosco. Me lo fotografi?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Il camoscio è tornato al bordo del bosco. Me lo fotografi?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "chiede",
+  "seme": 1640077161,
+  "pacco": "incarichi-jonas-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Il camoscio è tornato al bordo del bosco.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Me lo fotografi?",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-639842bb-regia",
+  "chiave": "p5/Mi serve una foto del camoscio per il calendario. Ci provi?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Mi serve una foto del camoscio per il calendario. Ci provi?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "chiede",
+  "seme": 1670922939,
+  "pacco": "incarichi-jonas-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi serve una foto del camoscio per il calendario.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ci provi?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-e0b49a04-regia",
+  "chiave": "p5/Questa va benissimo, si vede anche il pelo d’inverno.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Questa va benissimo, si vede anche il pelo d’inverno.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "grazie",
+  "seme": 3769932292,
+  "pacco": "incarichi-jonas-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-688f6803-regia",
+  "chiave": "p5/Facciamo una corsa fino in fondo? Chi perde paga da bere.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Facciamo una corsa fino in fondo? Chi perde paga da bere.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "chiede",
+  "seme": 1754228739,
+  "pacco": "incarichi-jonas-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Facciamo una corsa fino in fondo?",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Chi perde paga da bere.",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-d3aafa30-regia",
+  "chiave": "p5/Ti ho visto scendere, vai forte. Facciamo fino in fondo?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ti ho visto scendere, vai forte. Facciamo fino in fondo?",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "chiede",
+  "seme": 3551197744,
+  "pacco": "incarichi-jonas-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ho visto scendere, vai forte.",
+    "ritmo": 0.981,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Facciamo fino in fondo?",
+    "ritmo": 0.999,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-959d0929-regia",
+  "chiave": "p5/Hai vinto tu. Pago io.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Hai vinto tu. Pago io.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 2510096681,
+  "pacco": "incarichi-jonas-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-30488376-regia",
+  "chiave": "p5/Oggi andavi più forte. Pago io.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Oggi andavi più forte. Pago io.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "grazie",
+  "seme": 810058614,
+  "pacco": "incarichi-jonas-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-44c9c24a-regia",
+  "chiave": "p5/Quello mi ha preso lo zaino! Lo fermi tu?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Quello mi ha preso lo zaino! Lo fermi tu?",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "chiede",
+  "seme": 1154073162,
+  "pacco": "incarichi-jonas-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Quello mi ha preso lo zaino!",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Lo fermi tu?",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-3021b7a6-regia",
+  "chiave": "p5/Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Mi ha portato via i guanti dal tavolo. Riesci a prenderlo?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 807516070,
+  "pacco": "incarichi-jonas-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Mi ha portato via i guanti dal tavolo.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Riesci a prenderlo?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-8f253e23-regia",
+  "chiave": "p5/C’è ancora tutto dentro. Grazie.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "C’è ancora tutto dentro. Grazie.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "grazie",
+  "seme": 2401582627,
+  "pacco": "incarichi-jonas-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-e47e33d2-regia",
+  "chiave": "p5/Ho appena fatto cinquanta punti. Ci provi anche tu?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ho appena fatto cinquanta punti. Ci provi anche tu?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "chiede",
+  "seme": 3833476050,
+  "pacco": "incarichi-jonas-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ho appena fatto cinquanta punti.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Ci provi anche tu?",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-72f860d4-regia",
+  "chiave": "p5/Meglio di me. Bei salti.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Meglio di me. Bei salti.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "grazie",
+  "seme": 1928880340,
+  "pacco": "incarichi-jonas-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-5cbfa8eb-regia",
+  "chiave": "p5/Più piano, per favore. Così non le sto dietro.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Più piano, per favore. Così non le sto dietro.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 1556064491,
+  "pacco": "incarichi-jonas-neve26-2",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Più piano, per favore.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Così non le sto dietro.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-fc64c6a4-regia",
+  "chiave": "p5/Sto bene. Però andiamo più piano.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Sto bene. Però andiamo più piano.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 4234462884,
+  "pacco": "incarichi-jonas-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-2d8d6056-regia",
+  "chiave": "p5/Mi aspetta? Non la vedo più.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Mi aspetta? Non la vedo più.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 764239958,
+  "pacco": "incarichi-jonas-neve26-2",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-bbb0d539-regia",
+  "chiave": "p5/Ahi. Piano, c’è gente.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ahi. Piano, c’è gente.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 3148928313,
+  "pacco": "incarichi-jonas-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-3a855843-regia",
+  "chiave": "p5/Guarda dove vai, no?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Guarda dove vai, no?",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 981817411,
+  "pacco": "incarichi-jonas-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-7485d75d-regia",
+  "chiave": "p5/Me l’hai rovesciata addosso.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Me l’hai rovesciata addosso.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "imprese",
+  "seme": 1954928477,
+  "pacco": "incarichi-jonas-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-5b4436a4-regia",
+  "chiave": "p5/Ti ha sentito. Si è spostato più giù.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ti ha sentito. Si è spostato più giù.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "imprese",
+  "seme": 1531197092,
+  "pacco": "incarichi-jonas-neve26-3",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Ti ha sentito.",
+    "ritmo": 0.969,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Si è spostato più giù.",
+    "ritmo": 0.987,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-65b8a5d7-regia",
+  "chiave": "p5/Hai frenato tardi, è scappato. Riprova più giù.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Hai frenato tardi, è scappato. Riprova più giù.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 1706599895,
+  "pacco": "incarichi-jonas-neve26-3",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Hai frenato tardi, è scappato.",
+    "ritmo": 0.957,
+    "pausa": 0.21
+   },
+   {
+    "testo": "Riprova più giù.",
+    "ritmo": 0.975,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-ce04cfb3-regia",
+  "chiave": "p5/Ahi, la gamba.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ahi, la gamba.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "imprese",
+  "seme": 3456421811,
+  "pacco": "incarichi-jonas-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-7ea5acde-regia",
+  "chiave": "p5/Più piano, per favore.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Più piano, per favore.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 2124786910,
+  "pacco": "incarichi-jonas-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-57e31d42-regia",
+  "chiave": "p5/Curve più larghe.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Curve più larghe.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 1474501954,
+  "pacco": "incarichi-jonas-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-48ad74d4-regia",
+  "chiave": "p5/Ma mi tiri le palle di neve?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ma mi tiri le palle di neve?",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 1219327188,
+  "pacco": "incarichi-jonas-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-75f9352d-regia",
+  "chiave": "p5/Caduta. Questa non la conto.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Caduta. Questa non la conto.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "imprese",
+  "seme": 1979266349,
+  "pacco": "incarichi-jonas-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-cd1d1aaa-regia",
+  "chiave": "p5/Tutto a posto? Riprova con calma.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Tutto a posto? Riprova con calma.",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 3441236650,
+  "pacco": "incarichi-jonas-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-74bc541b-regia",
+  "chiave": "p5/Ma non ti fermi?",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ma non ti fermi?",
+  "lingua": "it",
+  "ritmo": 0.957,
+  "umore": "imprese",
+  "seme": 1958499355,
+  "pacco": "incarichi-jonas-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "testo": "Il ginocchio! Fermati!",
+  "lingua": "it",
+  "umore": "urlo",
+  "chiave": "p5/Il ginocchio! Fermati!",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "seme": 1374987791,
+  "id": "npc26-51f4a60f-regia",
+  "pacco": "incarichi-jonas-neve26-3",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-164ad0e3",
+  "chiave": "agente/Cercate nel bosco.",
+  "voce": "M5",
+  "personaggio": "pattuglia",
+  "testo": "Cercate nel bosco.",
+  "lingua": "it",
+  "ritmo": 1.0439999999999998,
+  "umore": "carabinieri",
+  "seme": 374001891,
+  "pacco": "neve26-carabinieri-0"
+ },
+ {
+  "id": "npc26-9d241fdc-regia-intera",
+  "chiave": "p0/Non ne hai versato niente. Grazie davvero.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "testo": "Non ne hai versato niente. Grazie davvero.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "grazie",
+  "seme": 2636390364,
+  "pacco": "incarichi-luca-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-9f7dc827-regia-intera",
+  "chiave": "p1/Non ne hai versato niente. Grazie davvero.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "testo": "Non ne hai versato niente. Grazie davvero.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "grazie",
+  "seme": 2675820583,
+  "pacco": "incarichi-marta-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-8bd48dcf-regia-intera",
+  "chiave": "p2/Non ne hai versato niente. Grazie davvero.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "testo": "Non ne hai versato niente. Grazie davvero.",
+  "lingua": "it",
+  "ritmo": 0.981,
+  "umore": "grazie",
+  "seme": 2345962959,
+  "pacco": "incarichi-samuel-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-831a26ca-regia-intera",
+  "chiave": "p3/Non ne hai versato niente. Grazie davvero.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "testo": "Non ne hai versato niente. Grazie davvero.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "grazie",
+  "seme": 2199529162,
+  "pacco": "incarichi-otto-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-c38effa0-regia-intera",
+  "chiave": "p4/Non ne hai versato niente. Grazie davvero.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Non ne hai versato niente. Grazie davvero.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "grazie",
+  "seme": 3280928672,
+  "pacco": "incarichi-nives-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-f83519b9-regia-bis",
+  "chiave": "p4/Pulito. La prossima volta le metto più strette.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Pulito. La prossima volta le metto più strette.",
+  "lingua": "it",
+  "ritmo": 0.963,
+  "umore": "grazie",
+  "seme": 4164229562,
+  "pacco": "incarichi-nives-neve26-1",
+  "tempo": 1.03,
+  "parti": [
+   {
+    "testo": "Pulito.",
+    "ritmo": 0.963,
+    "pausa": 0.21
+   },
+   {
+    "testo": "La prossima volta le metto più strette.",
+    "ritmo": 0.981,
+    "pausa": 0
+   }
+  ]
+ },
+ {
+  "id": "npc26-5dfd3e8c-regia-bis",
+  "chiave": "p4/Me l’hai rovesciata addosso.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "testo": "Me l’hai rovesciata addosso.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "imprese",
+  "seme": 1576877709,
+  "pacco": "incarichi-nives-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-b1bddcd4-regia-intera",
+  "chiave": "p5/Non ne hai versato niente. Grazie davvero.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Non ne hai versato niente. Grazie davvero.",
+  "lingua": "it",
+  "ritmo": 0.975,
+  "umore": "grazie",
+  "seme": 2982010068,
+  "pacco": "incarichi-jonas-neve26-0",
+  "tempo": 1.03
+ },
+ {
+  "id": "npc26-f35ae4fb-regia-bis",
+  "chiave": "p5/Ehi, la birra.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "testo": "Ehi, la birra.",
+  "lingua": "it",
+  "ritmo": 0.969,
+  "umore": "imprese",
+  "seme": 4082820348,
+  "pacco": "incarichi-jonas-neve26-3",
+  "tempo": 1.03
+ },
+ {
+  "testo": "Va bene, non importa.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p0/Va bene, non importa.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "seme": 1862968819,
+  "id": "npc26-6f0aa5f3-regia",
+  "pacco": "incarichi-luca-neve26-4",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "testo": "Ok. Chiedo a qualcun altro.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p0/Ok. Chiedo a qualcun altro.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "seme": 224429500,
+  "id": "npc26-0d6085bc-regia",
+  "pacco": "incarichi-luca-neve26-4",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "testo": "Capisco. Buona discesa.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p0/Capisco. Buona discesa.",
+  "voce": "M2",
+  "personaggio": "luca",
+  "seme": 1637719388,
+  "id": "npc26-619d9d5c-regia",
+  "pacco": "incarichi-luca-neve26-4",
+  "ritmo": 0.975,
+  "tempo": 1.03
+ },
+ {
+  "testo": "Va bene, non importa.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p1/Va bene, non importa.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "seme": 3071375765,
+  "id": "npc26-b7117995-regia",
+  "pacco": "incarichi-marta-neve26-4",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "testo": "Ok. Chiedo a qualcun altro.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p1/Ok. Chiedo a qualcun altro.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "seme": 2115444997,
+  "id": "npc26-7e172105-regia",
+  "pacco": "incarichi-marta-neve26-4",
+  "ritmo": 0.969,
+  "tempo": 1.03
+ },
+ {
+  "testo": "Capisco. Buona discesa.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p1/Capisco. Buona discesa.",
+  "voce": "F5",
+  "personaggio": "marta",
+  "seme": 1921108597,
+  "id": "npc26-7281ca75-regia",
+  "pacco": "incarichi-marta-neve26-4",
+  "ritmo": 0.969,
+  "tempo": 1.03
+ },
+ {
+  "testo": "Va bene, non importa.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p2/Va bene, non importa.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "seme": 370091675,
+  "id": "npc26-160f269b-regia",
+  "pacco": "incarichi-samuel-neve26-4",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "testo": "Ok. Chiedo a qualcun altro.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p2/Ok. Chiedo a qualcun altro.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "seme": 4190957867,
+  "id": "npc26-f9ccf12b-regia",
+  "pacco": "incarichi-samuel-neve26-4",
+  "ritmo": 0.969,
+  "tempo": 1.03
+ },
+ {
+  "testo": "Capisco. Buona discesa.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p2/Capisco. Buona discesa.",
+  "voce": "M4",
+  "personaggio": "samuel",
+  "seme": 1441140459,
+  "id": "npc26-55e60eeb-regia",
+  "pacco": "incarichi-samuel-neve26-4",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "testo": "Va bene, non importa.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p3/Va bene, non importa.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "seme": 3296953859,
+  "id": "npc26-c4838603-regia",
+  "pacco": "incarichi-otto-neve26-4",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "testo": "Ok. Chiedo a qualcun altro.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p3/Ok. Chiedo a qualcun altro.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "seme": 2150377836,
+  "id": "npc26-802c296c-regia",
+  "pacco": "incarichi-otto-neve26-4",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "testo": "Capisco. Buona discesa.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p3/Capisco. Buona discesa.",
+  "voce": "M5",
+  "personaggio": "otto",
+  "seme": 1282221372,
+  "id": "npc26-4c6d253c-regia",
+  "pacco": "incarichi-otto-neve26-4",
+  "ritmo": 0.969,
+  "tempo": 1.03
+ },
+ {
+  "testo": "Va bene, non importa.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p4/Va bene, non importa.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "seme": 3997853561,
+  "id": "npc26-ee4a6779-regia",
+  "pacco": "incarichi-nives-neve26-4",
+  "ritmo": 0.963,
+  "tempo": 1.03
+ },
+ {
+  "testo": "Ok. Chiedo a qualcun altro.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p4/Ok. Chiedo a qualcun altro.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "seme": 1275244169,
+  "id": "npc26-4c02ae89-regia",
+  "pacco": "incarichi-nives-neve26-4",
+  "ritmo": 0.981,
+  "tempo": 1.03
+ },
+ {
+  "testo": "Capisco. Buona discesa.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p4/Capisco. Buona discesa.",
+  "voce": "F1",
+  "personaggio": "nives",
+  "seme": 2049015400,
+  "id": "npc26-7a217e68-regia",
+  "pacco": "incarichi-nives-neve26-4",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "testo": "Va bene, non importa.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p5/Va bene, non importa.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "seme": 1178292112,
+  "id": "npc26-463b4f90-regia",
+  "pacco": "incarichi-jonas-neve26-4",
+  "ritmo": 0.969,
+  "tempo": 1.03
+ },
+ {
+  "testo": "Ok. Chiedo a qualcun altro.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p5/Ok. Chiedo a qualcun altro.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "seme": 1327496895,
+  "id": "npc26-4f1ffebf-regia",
+  "pacco": "incarichi-jonas-neve26-4",
+  "ritmo": 0.957,
+  "tempo": 1.03
+ },
+ {
+  "testo": "Capisco. Buona discesa.",
+  "lingua": "it",
+  "umore": "no",
+  "chiave": "p5/Capisco. Buona discesa.",
+  "voce": "M3",
+  "personaggio": "jonas",
+  "seme": 425188814,
+  "id": "npc26-1957ddce-regia",
+  "pacco": "incarichi-jonas-neve26-4",
+  "ritmo": 0.981,
   "tempo": 1.03
  }
 ]

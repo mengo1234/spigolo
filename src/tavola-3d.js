@@ -21,7 +21,7 @@ const FORME = new Map(), una = (k, f) => { if (!FORME.has(k)) FORME.set(k, f());
 export class Tavola {
   constructor(tu) {
     this.tu = tu; tu.tavola3d = this; const g = this.gruppo = new THREE.Group(), bianco = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); bianco.needsUpdate = true
-    this.mat = materiaAttrezzi(bianco); this.matS = materiaAttrezzi(bianco); const maglia = () => { const m = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); m.castShadow = m.receiveShadow = true; m.visible = false; m.userData.fatto = true; g.add(m); return m }
+    this.mat = materiaAttrezzi(bianco); this.matS = materiaAttrezzi(bianco, { scritte: true }); const maglia = () => { const m = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); m.castShadow = m.receiveShadow = true; m.visible = false; m.userData.fatto = true; g.add(m); return m }
     this.lama = maglia(); this.lama.frustumCulled = false; this.lama.morphTargetInfluences = [0, 0, 0]; this.attacchi = [maglia(), maglia()]
     this.scarponi = [0, 1].map((i) => new Scarpa(i ? 1 : -1, this.matS, true))
     this.addosso = false; this.livello = tu.fine ?? 0; this.id = 't-cresta'; this.idS = 'm-duna'; this.misure(); caratteri.then(() => { this.pronta = true; this.monta() })
@@ -40,7 +40,7 @@ export class Tavola {
       s.forma(idS, l)
       s.maglia.geometry = gambaleAllacciato(s.maglia.geometry)
     }
-    this.matS.map = foglioScarpone(idS)
+    this.matS.userData.U.uScritte.value = foglioScarpone(idS)
   }
   /** Mette la tavola ai piedi (o rimette gli sci). */
   metti(si) {

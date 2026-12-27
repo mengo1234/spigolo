@@ -196,7 +196,7 @@ export function geometriaSci(id, lato, livello = 0, o = new Officina(livello)) {
   if (D.linguettone) { telo(o, S, (u, v) => [2.7 + u * 8.3, P2 - 0.62 + v * 1.24], 40, 14, (u) => 0.0024 + 0.0016 * Math.max(0, Math.sin(u * 46)) * dolce(0.2, 0.35, u) * (1 - dolce(0.85, 0.95, u)), C.guscio, D.linguettone) }
   const fianco = (s, c) => (u, v) => { const b = c(u, v); return [b[0], s > 0 ? b[1] : Math.PI - b[1]] }
   // la scritta sul guscio, fuori, sotto le leve: più su la coprirebbe la ghetta
-  telo(o, S, (u, v) => [2.95 + u * 3.55, -0.47 + v * 0.47], 18, 6, 0.0032, C.stampa, 0xffffff, { orlo: 0.0002, uv: (u, v) => [1 - u, riga3(0, v)] })
+  telo(o, S, (u, v) => [2.95 + u * 3.55, -0.47 + v * 0.47], 18, 6, 0.0032, C.stampa, D.scritta[1], { chiusi: [0, 0, 0, 0], uv: (u, v) => [1 - u, riga3(0, v)] })
   if (D.nervi) for (const s of [-1, 1]) for (let q = 0; q < 5; q++) telo(o, S, fianco(s, (u, v) => [2.5 + q * 0.95 + v * 0.17 + u * 0.7, -0.02 + u * 0.30]), 14, 3, 0.0019, C.guscio, D.guscio, { orlo: 0.0022 }) // costole sottili, stampate nel guscio
   if (D.linguettone) for (const s of [-1, 1]) telo(o, S, fianco(s, (u, v) => [2.6 + u * 5.6, -0.5 + v * (0.34 + 0.5 * u * u)]), 24, 8, 0.0018, C.guscio, D.linguettone, { orlo: 0.004 }) // fascia bassa di colore
   if (D.tondo) for (const s of [-1, 1]) for (const [t, a, q] of [[3.0, 0.24, 0.0105], [4.35, 0.36, 0.0078], [5.6, 0.40, 0.0098]]) o.sopra(S.qui(t, s > 0 ? a : Math.PI - a, 0), () => o.metti(new THREE.CylinderGeometry(q * 0.93, q, 0.0052, [26, 18, 8][livello]), C.vernice, D.gambale, 0, -0.0006, 0)) // bolli tondi
@@ -225,8 +225,8 @@ export function geometriaSci(id, lato, livello = 0, o = new Officina(livello)) {
   telo(o, K, (u, v) => [1.1 + u * 4.6, Math.PI * 1.5 - (0.5 - v) * 0.92 * (1 - 0.18 * u)], 20, 14, 0.0058, C.plastica, D.scuro)
   if (D.cammina) o.sopra(K.qui(2.3, Math.PI * 1.5, 0.007), () => { o.scatola(0.02, 0.006, 0.052, C.vernice, D.acceso, 0, 0.003, 0, 0, 0, 0, 0.002); o.scatola(0.012, 0.004, 0.018, C.metallo, 0xb8bec4, 0, 0.0065, 0.014, 0, 0, 0, 0.0015) })
   else for (const t of [1.55, 2.3]) o.sopra(K.qui(t, Math.PI * 1.5, 0.0062), () => { o.metti(new THREE.CylinderGeometry(0.0068, 0.0075, 0.003, 14), C.metallo, 0xc3c8ce, 0, 0.0015, 0); o.metti(new THREE.CylinderGeometry(0.0034, 0.0034, 0.0006, 6), C.gomma, 0x0a0b0d, 0, 0.0031, 0) })
-  if (!D.tondo) telo(o, K, (u, v) => [3.28 + u * 0.98, -1.0 + v * 1.18], 5, 14, 0.0072, C.stampa, 0xffffff, { orlo: 0.0002, uv: (u, v) => [v, riga3(1, u)] }) // il nome anche sul gambale
-  if (livello < 2) telo(o, S, (u, v) => [6.62 + u * 1.12, -0.44 + v * 0.27], 8, 4, 0.0034, C.stampa, 0xffffff, { orlo: 0.0002, uv: (u, v) => [1 - u, riga3(2, v)] }) // durezza, pianta e misura, in piccolo verso il tallone
+  if (!D.tondo) telo(o, K, (u, v) => [3.28 + u * 0.98, -1.0 + v * 1.18], 5, 14, 0.0072, C.stampa, D.scritta[2] ?? D.scritta[1], { chiusi: [0, 0, 0, 0], uv: (u, v) => [v, riga3(1, u)] }) // il nome anche sul gambale
+  if (livello < 2) telo(o, S, (u, v) => [6.62 + u * 1.12, -0.44 + v * 0.27], 10, 6, 0.0046, C.stampa, D.scritta[1], { chiusi: [0, 0, 0, 0], uv: (u, v) => [1 - u, riga3(2, v)] }) // durezza, pianta e misura, in piccolo verso il tallone
   // snodi
   snodi(o, K, D, telo)
   for (const a of [0, Math.PI]) o.sopra(K.qui(1.75, a, 0.0035), () => { o.metti(new THREE.CylinderGeometry(0.0098, 0.0106, 0.0034, 22), C.metallo, 0xb4bac1, 0, 0.0018, 0); o.metti(new THREE.CylinderGeometry(0.0074, 0.0074, 0.0040, 18), C.metallo, 0x8d949c, 0, 0.0022, 0); o.metti(new THREE.CylinderGeometry(0.0036, 0.0036, 0.0008, 6), C.gomma, 0x0a0b0d, 0, 0.0043, 0) })
@@ -322,7 +322,7 @@ export function geometriaTavola(id, lato, livello = 0) {
     }
   }
   // la scritta di fianco, sul tallone, ricamata
-  telo(o, S, (u, v) => [3.55 + u * 2.6, -0.2 + v * 0.42], 14, 5, 0.0032, C.stampa, 0xffffff, { orlo: 0.0002, uv: (u, v) => [1 - u, riga3(0, v)] })
+  telo(o, S, (u, v) => [3.55 + u * 2.6, -0.2 + v * 0.42], 14, 5, 0.0032, C.stampa, D.scritta[1], { chiusi: [0, 0, 0, 0], uv: (u, v) => [1 - u, riga3(0, v)] })
   if (D.cuoio && livello < 2) for (const t of [2.2, 2.9]) telo(o, S, (u, v) => [t + u * 0.12, -0.1 + v * (Math.PI + 0.2)], 2, 30, 0.0022, C.cuoio, D.scuro, { orlo: 0.0012 }) // doppia cucitura sul puntale, in rilievo
   tomaia(o, S, D, telo)
   if (livello < 2) luceScarpa(o)
