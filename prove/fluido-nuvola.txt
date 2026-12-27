@@ -1,9 +1,9 @@
-# che cosa pesa ai livelli che un PC con la scheda integrata usa davvero (Alta e Media), e quanto rende l'upscaling a ogni livello
+# con l'upscaling i bordi si puliscono sommando i fotogrammi: bastano 2 campioni per punto invece di 4?
 G="node prove/giro-fluido.mjs"; export PORTA=5410
 case $GRUPPO in
-1) export LIVELLO=alta POSTI=saxner,bosco; $G pesi alta-a;;
-2) export LIVELLO=alta POSTI=paese,seggiovia; $G pesi alta-b;;
-3) export LIVELLO=media POSTI=saxner,bosco,paese; $G pesi media;;
-4) export POSTI=saxner,bosco,paese,seggiovia; for L in leggera media alta; do for U in spento qualita prestazioni; do echo "■ $L $U"; LIVELLO=$L SU=$U $G giro $L-$U 10; done; done;;
-5) export POSTI=saxner,bosco,paese,seggiovia; for L in ultra estrema; do for U in spento qualita prestazioni; do echo "■ $L $U"; LIVELLO=$L SU=$U $G giro $L-$U 10; done; done;;
+1) LIVELLO=alta SU=qualita POSTI=bosco,saxner $G campioni x;;
+2) LIVELLO=alta SU=qualita POSTI=paese,seggiovia $G campioni x;;
+3) LIVELLO=estrema SU=qualita POSTI=bosco,paese $G campioni x;;
+4) LIVELLO=media SU=qualita POSTI=bosco,saxner $G campioni x;;
+5) LIVELLO=alta SU=prestazioni POSTI=bosco,paese $G campioni x;;
 esac

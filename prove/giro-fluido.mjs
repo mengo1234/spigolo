@@ -3,6 +3,7 @@
 //   node prove/giro-fluido.mjs giro nome [secondi]  misura i posti e scrive prove/uscite/fluido/nome-<misura>.json · MISURA=2560x1440|3840x2160, POSTI=saxner,bosco…, LIVELLO, SU=spento|qualita…, SPRECHI=1 rifà anche i conti inutili di una volta (il «prima»)
 //   node prove/giro-fluido.mjs foto nome            una foto per posto, a gioco fermo, sempre dalla stessa vista
 //   node prove/giro-fluido.mjs pesi nome            a gioco fermo spegne una cosa alla volta, a fotogrammi alternati, e dice quanti ms della scheda pesa (POSTI)
+//   node prove/giro-fluido.mjs campioni nome        con l'upscaling: 4 campioni per punto contro 2, tempi e immagini (POSTI, SU)
 //   node prove/giro-fluido.mjs ombre nome           chi si disegna nella carta delle ombre vicine, famiglia per famiglia (POSTI)
 //   node prove/giro-fluido.mjs vista nome            che cosa si disegna senza che si veda, famiglia per famiglia (POSTI; prove/fuori-vista.js)
 //   node prove/giro-fluido.mjs testa nome           girando la testa in otto direzioni l'immagine resta quella di prima? (POSTI)
@@ -79,6 +80,15 @@ const NELLA_PAGINA = async () => {
     } finally { delete performance.now; c.quaternion.copy(era); c.updateMatrixWorld(true); s.passo = passo }
     if (gl.isContextLost()) throw new Error('la scheda ha perso il disegno: serve una pagina nuova (ricarica)'); return out
   }
+  /** Con l'upscaling: 4 campioni per punto contro 2, sullo stesso fotogramma fermo e girando la testa allo stesso modo. Tempi alternati (aspettando la scheda), differenze fra le immagini, e quanto cambia la stessa foto rifatta. */
+  F.campioni = async (n) => {
+    await F.fermo(n); await dormi(3000); const R = s.r, c = s.c, passo = s.passo, giro = s.disegna, N = s.nitida, W = R.domElement.width, H = R.domElement.height; s.passo = () => {}; await dormi(300); s.disegna = () => {}; const era = c.quaternion.clone(), uno = new Uint8Array(4)
+    const metti = (k) => { s.finitura.campioni = k; if (N.foto && N.foto.samples !== k) { N.foto.samples = k; N.foto.dispose() } s.ritrae(); s.ritrae() }, chiusa = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, uno)
+    const scatta = (k, mossa) => { metti(k); N.vale = false; N.i = 0; c.quaternion.copy(era); for (let i = 0; i < 40; i++) { if (mossa) { c.rotateY(0.0025); c.updateMatrixWorld() } s.ritrae() } const v = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, v); const u = R.domElement.toDataURL('image/png'); c.quaternion.copy(era); c.updateMatrixWorld(); return { v, u } }
+    const diversi = (a, b) => { let t = 0, m = 0; for (let i = 0; i < a.length; i++) if ((i & 3) < 3) { const d = Math.abs(a[i] - b[i]); t += d; if (d > 24) m++ } const q = a.length * 0.75; return [t / q, m / q * 100] }
+    const tempi = { 4: [], 2: [] }; for (let g = 0; g < 6; g++) for (const k of g & 1 ? [2, 4] : [4, 2]) { metti(k); chiusa(); const t = performance.now(); for (let i = 0; i < 8; i++) { s.ritrae(); chiusa() } tempi[k].push((performance.now() - t) / 8) }
+    const out = { tempi, usa: [s.finitura.foto?.width, s.finitura.foto?.height, W, H], foto: {} }; for (const m of [0, 1]) { const a = scatta(4, m), b = scatta(2, m), d = scatta(4, m), q = m ? 'girando' : 'fermo'; out[q] = { 'quattro contro due': diversi(a.v, b.v), 'quattro rifatta': diversi(a.v, d.v) }; out.foto[q + '-4'] = a.u; out.foto[q + '-2'] = b.u }
+    metti(4); s.passo = passo; s.disegna = giro; return out }
   F.foto = async (n) => { await F.fermo(n); s.ritrae(); return s.r.domElement.toDataURL('image/jpeg', 0.92) }
   F.ombre = async (n) => {
     const R = s.r; await F.fermo(n); const passo = s.passo; s.passo = () => {}; await dormi(300); const out = []
@@ -172,6 +182,7 @@ if (che === 'apri') {
     console.log('■  le ombre'); for (const w of [...q.righe].sort((a, b) => b.to - a.to).slice(0, 16)) console.log(`· ${String(w.co).padStart(4)} ch ${M(w.to)} M · ${w.k}`)
     console.log('■  i disegni più grandi (triangoli, visto, istanze, nel campo, distanza, raggio, taglio)'); for (const g of q.grandi) console.log('·  ', g.join(' | '))
   }
+  if (che === 'campioni') for (const n of scelti) { const o = await p.evaluate((q) => __giro.campioni(q), n); for (const k in o.foto) writeFileSync(`${DOVE}/campioni-${LIVELLO}-${SU}-${n}-${k}.png`, Buffer.from(o.foto[k].split(',')[1], 'base64')); delete o.foto; const me = (v) => [...v].sort((x, y) => x - y)[v.length >> 1].toFixed(1); console.log(`■ campioni ${LIVELLO} ${SU} ${n}: con 4 ${me(o.tempi[4])} ms, con 2 ${me(o.tempi[2])} ms`, JSON.stringify(o)) }
   if (che === 'foto') for (const n of scelti) { const u = await p.evaluate((q) => __giro.foto(q), n); writeFileSync(`${DOVE}/${nome}-${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')); console.log('foto', n) }
   if (che === 'conti') for (const n of scelti) { // dove lavora il processore: le funzioni che pesano di più, in ms per fotogramma
     await p.evaluate((q) => __giro.vai(q), n); await new Promise((r) => setTimeout(r, 6000)); await cd.send('Profiler.enable'); await cd.send('Profiler.setSamplingInterval', { interval: 500 }); await cd.send('Profiler.start'); const q = await p.evaluate((t) => __giro.conta(t), 10), { profile: P } = await cd.send('Profiler.stop')
