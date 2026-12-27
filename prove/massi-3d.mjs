@@ -172,7 +172,7 @@ if (verifica) {
     regolaNatura(ap, livello.natura)
     const V = NATURA.massiVicini
     m.massiPer.set(0, Float32Array.from(nomi.flatMap((_, t) => [40, -.3, 40, 1, .6, .05, t])))
-    for (const [gruppo, fattore] of [.84, .86, 1.61].entries()) {
+    for (const [gruppo, fattore] of [.45, .47, 1.21].entries()) {
       m.aggiornaMassi(40 + fattore * V, 40, true)
       m.gruppi.forEach((o, j) => {
         assert.equal(o.count, Math.floor(j / 3) === gruppo ? 1 : 0, nome)
