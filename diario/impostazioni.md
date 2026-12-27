@@ -12,3 +12,18 @@ Una schermata sola (`src/impostazioni.js`, `src/impostazioni.css`), dall'ingrana
 Una riga nuova: nome, valori, quello di adesso, che cosa fare; se si salva in `io.opz` va anche in `DI_FABBRICA` e `AMMESSI`.
 
 Prove: `node prove/impostazioni.mjs` (a tavolino), `PORTA=… node prove/impostazioni-gioco.mjs [foto]` (`VISTA=pc|piedi|traverso`, `PARTE=righe|resto`).
+
+## Prova la scheda
+
+Grafica → «Prova» (`src/prova-scheda.js`), solo in pista: col gioco fermo disegna la stessa vista a ogni livello, misura i millisecondi della scheda grafica e consiglia il livello più alto sotto 12,5 ms, cioè 60 al secondo con un quarto di margine per i posti affollati. Poi toglie una cosa alla volta (ombre, luci, bosco, risoluzione) e dice quanto pesa. Si ferma al primo livello oltre 40 ms: una scheda debole non deve aspettare. Alla fine, anche se la si lascia a metà, tutto torna com'era.
+
+- «Copia il resoconto» mette negli appunti scheda, schermo e numeri. Non parte niente da solo.
+- Estrema si prova prima con l'upscaling in qualità e poi piena.
+- Sui PC che disegnano più fitto dello schermo (oltre 1,3 volte) la foto ha 2 campioni per punto invece di 4: a 1080p in Estrema sono circa 110 MB in meno.
+- Debole: si misura una vista sola, quella dove ci si ferma. Nel resoconto non c'è quanto pesano gente e impianti.
+
+Prove: `node prove/prova-scheda.mjs`, `PORTA=… node prove/prova-scheda-gioco.mjs [foto]`. Chiamate e triangoli per famiglia: `PORTA=… LIVELLI=estrema LUOGHI=0 node prove/costo-quadro.mjs 16`.
+
+## Sagome: sedere e cosce
+
+Il bacino era un pezzo a parte e pendeva come una scodella sopra le cosce. Ora la parte alta delle gambe segue la forma intera (`sullaForma` in `src/bacino-sagome.js`), la stoffa cade tesa dal gluteo a dietro la coscia, e gambe e bacino prendono la luce dalla stessa forma. Foglio: `prove/fogli/sedere-sagome.jpg`.

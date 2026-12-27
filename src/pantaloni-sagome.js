@@ -1,7 +1,7 @@
 // Pantaloni delle sagome. Un profilo per taglio, con topologia costante
 // e cuciture coerenti fra le pose di folla.js. Le misure sono in metri.
 import { Vector3 } from 'three'
-import { appoggia, fianchi } from './bacino-sagome.js'
+import { appoggia, fianchi, sullaForma, versoForma } from './bacino-sagome.js'
 const V = (x,y,z) => new Vector3(x,y,z)
 const sat = x => Math.max(0, Math.min(1,x))
 const liscia = x => sat(x)**2 * (3 - 2*sat(x))
@@ -25,6 +25,7 @@ const campioni = tagli.map((quote,l) => Array.from({length:lati[l]+1},(_,j)=>{
   return [Math.cos(a),-Math.sin(a)]
 }))
 
+const ALTA=.3 // fin qui la gamba è la pelle del bacino: stessa forma, stessa luce
 export function pantalone(J,C,i,lod,tab) {
   const H=J.anche[i].clone().addScaledVector(J.su,.03), K=J.ginocchia[i], f=J.piedi[i]
   // Medesimo asse e arretramento del gambale costruito da scarpa().
@@ -123,7 +124,8 @@ export function pantalone(J,C,i,lod,tab) {
       .addScaledVector(d<0 ? coscia : stinco,sposta)
     // La parte alta segue la stessa forma del bacino: il gluteo scende
     // nella coscia senza scalino. Il primo anello resta nascosto sotto.
-    if(u<.47) appoggia(F,v,perno.copy(K).addScaledVector(coscia,da),u===0 ? -.014 : u<.2 ? -.002 : .002,i,.075,u<.2 ? .05 : u<.3 ? .018 : 0)
+    if(u<ALTA) sullaForma(F,v,perno.copy(K).addScaledVector(coscia,da),u===0 ? [-.004,-.022,-.034][lod] : [.001,-.001,-.004][lod],i) // con pochi lati gli spigoli non devono bucare la giacca
+    else if(u<.47) appoggia(F,v,perno.copy(K).addScaledVector(coscia,da),.002,i,.075,0)
     if(u>.75) {
       const t=liscia((u-.75)/.23)
       const rimbocco=(.010*b-.004*esterno)*t
@@ -133,5 +135,6 @@ export function pantalone(J,C,i,lod,tab) {
         .addScaledVector(gambo,prof*t).addScaledVector(dopo,-prof*t)
     }
   }
-  return {tagli:taglio,lati:lati[lod],punto}
+  const luce=(h,j,v,n)=>taglio[h]<ALTA ? versoForma(F,v,n) : null
+  return {tagli:taglio,lati:lati[lod],punto,luce}
 }
