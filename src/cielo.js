@@ -14,8 +14,8 @@ import { Nevicata } from './nevicata.js'
 // nubi: quanto cielo coprono i cumuli · veli: cirri · grigio: strato uniforme · foschia: metri a cui l'aria si mangia due terzi del colore
 // valle: lo stesso, per il velo in fondovalle · neve: fiocchi che cadono · vento: folate e pennacchi sulle creste
 export const TEMPI = {
-  sereno: { nubi: 0.16, veli: 0.22, grigio: 0, foschia: 260e3, valle: 60e3, neve: 0, vento: 0.8 },
-  variabile: { nubi: 0.42, veli: 0.32, grigio: 0.03, foschia: 170e3, valle: 40e3, neve: 0, vento: 1 },
+  sereno: { nubi: 0.16, veli: 0.40, grigio: 0, foschia: 260e3, valle: 60e3, neve: 0, vento: 0.8 },
+  variabile: { nubi: 0.42, veli: 0.50, grigio: 0.03, foschia: 170e3, valle: 40e3, neve: 0, vento: 1 },
   velato: { nubi: 0.12, veli: 1, grigio: 0.3, foschia: 90e3, valle: 26e3, neve: 0, vento: 0.7 },
   coperto: { nubi: 0.72, veli: 0.5, grigio: 0.85, foschia: 17e3, valle: 9e3, neve: 0.12, vento: 0.9 },
   nevicata: { nubi: 0.8, veli: 0, grigio: 1, foschia: 1500, valle: 2600, neve: 0.7, vento: 0.8 },
