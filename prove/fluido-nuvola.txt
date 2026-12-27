@@ -1,8 +1,5 @@
-# nona prova: festa e seggiovia, pezzo per pezzo; e dove lavora il processore
+# la gente, com'era: quanto ferma il gioco chi costruisce corpi e vestiti
 G="node prove/giro-fluido.mjs"
-case $GRUPPO in
-1) POSTI=seggiovia $G pesi parti ;;
-2) POSTI=festa $G pesi parti ;;
-3) POSTI=festa,seggiovia $G conti x ;;
-4) POSTI=paese,saxner,terrazza $G conti x ;;
-esac
+POSTI=festa,paese,saxner node prove/scatti-gente.mjs prima-1 25
+POSTI=festa,paese,saxner $G conti x
+$G ricarica x 1 >/dev/null; POSTI=festa,paese,saxner node prove/scatti-gente.mjs prima-2 25
