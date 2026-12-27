@@ -11,7 +11,7 @@ import { DINTORNI, muratura, vetri, stampe, orme, pesta, fumo, insegne, foglioAr
 import { ADESSO, fissa, quandoSiSa } from './edifici-livelli.js'
 import { inverno, compilaPrima } from './ombre.js'
 import { LUCE } from './luce.js'
-import { inPari } from './anticipo.js'
+import { inPari, scaldaFoto } from './anticipo.js'
 import { folla, genteViva } from './folla.js'
 import { geometriaGente, portata, posati } from './attrezzi-gente.js'
 
@@ -92,13 +92,13 @@ const BUIO = new THREE.CubeTexture()
 function fotografa(r, scena, p) {
   if (!occhio) { const t = new THREE.WebGLCubeRenderTarget(ADESSO.specchio, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); t.texture.colorSpace = THREE.SRGBColorSpace; t.isXRRenderTarget = true /* stessi programmi dello schermo, come in finitura.js: se no la prima fotografia ne prepara altrettanti e ferma tutto per secondi */; occhio = new THREE.CubeCamera(0.6, 4000, t); for (const c of occhio.children) c.userData.occhio = true; DINTORNI.cubo.value = t.texture }
   const t = occhio.renderTarget; occhio.position.copy(p); occhio.updateMatrixWorld(true); if (occhio.coordinateSystem !== r.coordinateSystem) { occhio.coordinateSystem = r.coordinateSystem; occhio.updateCoordinateSystem() }
-  const faccia = (k) => () => {
+  const faccia = (k) => () => scaldaFoto(r, () => scatta(k, (occhio.prova ??= Object.assign(new THREE.WebGLCubeRenderTarget(4, { type: THREE.HalfFloatType, colorSpace: THREE.SRGBColorSpace }), { isXRRenderTarget: true }))) /* in un francobollo a parte: quella di prima intanto si vede ancora nei vetri */, () => { scatta(k); if (k < 5) setTimeout(() => accoda(faccia(k + 1)), 90); else { scatto = false; DINTORNI.quanto.value ||= 0.01; sfuma() } })
+  const scatta = (k, su = t) => {
     const prima = r.getRenderTarget(), tono = LUCE.uLineare.value, ombra = r.shadowMap.autoUpdate, chiede = r.shadowMap.needsUpdate, mip = t.texture.generateMipmaps, spenti = []
-    LUCE.uLineare.value = 1; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = false; t.texture.generateMipmaps = k === 5 && mip
+    LUCE.uLineare.value = 1; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = false; t.texture.generateMipmaps = k === 5 && mip && su === t
     scena.traverseVisible((o) => { if (o.userData.fino || o.userData.vetro || o.userData.gruppo === 1 || o.isSprite) spenti.push(o) }); for (const o of spenti) o.visible = false // ai pezzi minuti lo specchio non ci arriva
-    const visti = DINTORNI.cubo.value; DINTORNI.cubo.value = BUIO; r.setRenderTarget(t, k); r.render(scena, occhio.children[k]); r.setRenderTarget(prima); DINTORNI.cubo.value = visti // le macchine riflettono questa stessa fotografia: mentre la si scatta non la possono leggere
+    const visti = DINTORNI.cubo.value; DINTORNI.cubo.value = BUIO; r.setRenderTarget(su, k); r.render(scena, occhio.children[k]); r.setRenderTarget(prima); DINTORNI.cubo.value = visti // le macchine riflettono questa stessa fotografia: mentre la si scatta non la possono leggere
     for (const o of spenti) o.visible = true; t.texture.generateMipmaps = mip; LUCE.uLineare.value = tono; r.shadowMap.autoUpdate = ombra; r.shadowMap.needsUpdate = chiede
-    if (k < 5) setTimeout(() => accoda(faccia(k + 1)), 90); else { scatto = false; DINTORNI.quanto.value ||= 0.01; sfuma() }
   }
   accoda(faccia(0))
 }
