@@ -51,6 +51,9 @@ const CLASSI = {
 }
 // le cupole: vetro vero, si vedono le macchine e la luce che passa; di taglio riflette il cielo
 CLASSI.cupola = vetrata({ vertexColors: true, metalness: 0.55, roughness: 0.06, opacity: 0.4, envMapIntensity: 1.6 })
+// I pannelli del salone hanno già uno spessore. Una sola superficie
+// per attraversamento, anche dal piazzale davanti alle due file di vetri.
+CLASSI.salone = vetrata({ vertexColors: true, side: THREE.FrontSide, metalness: .48, roughness: .085, opacity: .31, envMapIntensity: 1.35 })
 /** Le finestre degli edifici: non si entra, ma dietro si indovina una stanza (soffitto chiaro, qualche lampada accesa, il buio in fondo) e davanti il cielo. */
 CLASSI.vetro.onBeforeCompile = (s) => {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPst, vNst;').replace('#include <project_vertex>', '#include <project_vertex>\nvPst=(modelMatrix*vec4(transformed,1.)).xyz; vNst=normalize(mat3(modelMatrix)*objectNormal);')
@@ -893,7 +896,7 @@ function vita(C, imp, capo) {
 export const ANNESSI = {
   Enzian: { valle: { tipo: 'deposito', fermo: true, vetrataAlta: true, x: 16.1, z: -0.6, w: 14.8, d: 34, h: 5.2 } },
   'Malga Calice': { monte: { tipo: 'calice', fermo: true, x: -17.7, z: -5.6, w: 25.5, d: 10, h: 3.7 } },
-  'Racines-Giovo': { monte: { tipo: 'vetrata', accosto: true, x: -21.5, z: -13, w: 29, d: 31, h: 5.6 }, valle: { tipo: 'partenza', x: 0, z: 27, w: 84, d: 18, h: 9 } },
+  'Racines-Giovo': { monte: { tipo: 'vetrata', x: -27, z: -12, w: 16, d: 19, h: 5.9 }, valle: { tipo: 'partenza', x: 0, z: 27, w: 84, d: 18, h: 9 } },
   Rinneralm: { valle: { tipo: 'deposito', fermo: true, nome: 'Rinneralm', x: 15.6, z: -5, w: 13.6, d: 39.6, h: 4.6 } },
   Saxner: { valle: { tipo: 'terrapieno', fermo: true, x: -16.1, z: -7.1, w: 8, d: 32, h: 3.6, giro: -9 * PI / 180 } },
 }
@@ -920,38 +923,149 @@ export function annesso(D, sito) {
  *  file di lastre, tetto piano col parapetto bianco. Si vede attraverso: binari blu, cabine in fila, travi e lampade. */
 let FERME = null // la cabina ferma in deposito: forme e materiali una volta sola
 function salone(C, D) {
-  const { w, d, h, x, z } = D, X = w / 2, Z = d / 2, lato = D.lato ?? -1, telaio = [], fini = [], vetri = [], y0 = 0.75, y1 = h - 0.45
-  let basso = 0; for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) basso = Math.min(basso, C.suolo(x + u * w, z + v * d))
-  C.add([[scatola(w + 0.2, 0.3 - basso + 0.7, d + 0.2), x, (basso - 0.7 + 0.12) / 2 - 0.02, z]], C.cemento)
-  for (const l of [-1, 1]) C.add([[scatola(0.3, y0, d + 0.2), x + l * X, y0 / 2, z], [scatola(w + 0.2, y0, 0.3), x, y0 / 2, z + l * Z]], C.cemento)
-  const yP = pavimento(C, { x, z, w: w - 0.2, d: d - 0.2 }, 0.62); C.minuto([-1, 1].flatMap((l) => [[scatola(0.1, 0.006, d - 3), x + l * (X - 1.2), yP + 0.004, z], [scatola(w - 2.4, 0.006, 0.1), x, yP + 0.004, z + l * (Z - 1.5)]]), C.dentro(C.giallo))
-  // pilastri ogni sei metri, correnti fra le lastre, montanti sottili
-  const nz = 5, nx = 5
-  for (const l of [-1, 1]) {
-    for (let k = 0; k <= nz; k++) telaio.push([scatola(0.24, h, 0.24), x + l * X, h / 2, z - Z + k * d / nz]); for (let k = 1; k < nx; k++) telaio.push([scatola(0.24, h, 0.24), x - X + k * w / nx, h / 2, z + l * Z])
-    vetri.push([scatola(0.03, y1 - y0, d - 0.2), x + l * X, (y0 + y1) / 2, z], [scatola(w - 0.2, y1 - y0, 0.03), x, (y0 + y1) / 2, z + l * Z])
-    for (let k = 0; k <= 5; k++) { const y = y0 + k * (y1 - y0) / 5; (k % 5 ? fini : telaio).push([scatola(0.12, k % 5 ? 0.06 : 0.14, d), x + l * X, y, z], [scatola(w, k % 5 ? 0.06 : 0.14, 0.12), x, y, z + l * Z]) }
-    for (let k = 1; k < nz * 4; k++) if (k % 4) fini.push([scatola(0.09, y1 - y0, 0.05), x + l * X, (y0 + y1) / 2, z - Z + k * d / (nz * 4)]); for (let k = 1; k < nx * 4; k++) if (k % 4) fini.push([scatola(0.05, y1 - y0, 0.09), x - X + k * w / (nx * 4), (y0 + y1) / 2, z + l * Z])
+  const { w, d, h, x, z } = D, X = w / 2, Z = d / 2, lato = D.lato ?? -1
+  const yP = pavimento(C, { x, z, w: w + 0.08, d: d + 0.08 }, 0.62)
+  const y0 = Math.max(0.74, yP + 0.4), y1 = h - 0.42
+  // Platea sotto il piano di calpestio. Il bordo scende sotto la neve anche
+  // dove il piazzale spianato si raccorda al pendio, sullo spigolo a valle.
+  let fondo = -0.5
+  for (const l of [-1, 1]) for (let k = -10; k <= 10; k++) {
+    fondo = Math.min(fondo, C.suolo(x + l * X, z + Z * k / 10) - 0.35, C.suolo(x + X * k / 10, z + l * Z) - 0.35)
   }
-  C.add(telaio, C.chiaro); C.minuto(fini, C.grigio); C.add(vetri, C.cupola, false)
-  // il tetto: travi, lastra, parapetto bianco, neve dentro, sfiati
-  const travi = [], lampade = []; for (let k = 0; k <= nz; k++) travi.push([scatola(w, 0.34, 0.18), x, h - 0.5, z - Z + k * d / nz]); for (let k = 0; k < nz; k++) for (const u of [-0.3, 0, 0.3]) { lampade.push([scatola(2.6, 0.05, 0.16), x + u * w, h - 0.72, z - Z + (k + 0.5) * d / nz]); if (!u) C.lume(x, h - 1, z - Z + (k + 0.5) * d / nz, 3.4, '#ffecd4', { giu: 1, forza: 1.1 }) } C.add(travi, C.chiaro, false); C.add(lampade, C.luce, false)
-  C.add([[scatola(w + 0.5, 0.3, d + 0.5), x, h - 0.15, z]], C.pannello2); for (const l of [-1, 1]) C.add([[scatola(0.3, 0.75, d + 0.6), x + l * (X + 0.12), h + 0.2, z], [scatola(w + 0.6, 0.75, 0.3), x, h + 0.2, z + l * (Z + 0.12)]], C.bianco)
-  C.add([[scatola(w - 0.1, 0.3, d - 0.1, 0.1), x, h + 0.14, z]], C.neve); C.add([[cil(0.35, 0.35, 0.8, 12), x - 6, h + 0.6, z - 7], [cil(0.35, 0.35, 0.8, 12), x + 5, h + 0.6, z + 8], [scatola(2.2, 0.9, 1.6), x + 3, h + 0.65, z - 6]], C.grigio)
-  // i binari blu con le cabine parcheggiate: sagome leggere, appese alla guida
-  const guide = [], cabine = []
-  for (let k = 0; k < 5; k++) { const u = x - X + 3.6 + k * (w - 7) / 4; guide.push([scatola(0.16, 0.26, d - 5), u, h - 0.95, z]); for (let q = 0; q < 8; q++) if ((k * 3 + q * 5) % 7 !== 0) cabine.push([u - 0.16, h - 1.12, z - Z + 4.2 + q * (d - 8.4) / 7]) }
-  for (const l of [-1, 1]) guide.push([scatola(w - 6.8, 0.26, 0.16), x, h - 0.95, z + l * (Z - 2.5)]); C.add(guide, C.blu, false)
-  for (const c of cabine) c[1] = Math.min(c[1], 3.72 + 0.12)
-  // ogni cabina pende dalla guida con un carrello: due guance ai lati della trave, quattro rotelle sull'ala, il bilancino fino alla morsa
-  const bielle = [], rotelle = [], gr = h - 0.95; for (const [u0, q, v] of cabine) { const u = u0 + 0.16, H = gr + 0.02 - (q + 0.3); bielle.push([scatola(0.07, H - 0.22, 0.1), u, q + 0.3 + (H - 0.22) / 2, v], [scatola(0.3, 0.05, 0.34), u, gr - 0.2, v]); for (const l of [-1, 1]) { bielle.push([scatola(0.018, 0.4, 0.34), u + l * 0.14, gr - 0.02, v]); for (const s of [-1, 1]) rotelle.push([cil(0.05, 0.05, 0.04, 16), u + l * 0.105, gr + 0.18, v + s * 0.1, 0, 0, PI / 2]) } }
-  C.add(bielle, C.dentro(C.grigio), false); C.minuto(rotelle, C.dentro(C.nero))
-  FERME ??= { F: { ...sgrossata(cabina), morsa: sgrossata(morsa) }, m: { ...materialiVeicoli(), vetro: vetroCabina() } }; parcheggio(C.G, cabine, FERME.F, FERME.m)
+  C.add([[scatola(w + 0.12, yP - 0.04 - fondo, d + 0.12), x, (fondo + yP - 0.04) / 2, z]], C.cemento2)
+  const telaio = [], alluminio = [], guarnizioni = [], fini = [], vetri = [], scuri = [], bianchi = [], blu = [], zoccolo = []
+  // Stesso sistema di facciata su quattro lati. Il vetro arretra dietro ai
+  // pressori di alluminio. La seconda fila più alta libera la visuale sulle vetture.
+  const nz = 4, montanti = [-X, -6, -3, 0, 3, 6, X]
+  function facciata(fianco, l) {
+    const r = fianco ? X : Z, L = fianco ? d : w
+    const campi = fianco ? Array.from({ length: nz + 1 }, (_, i) => -Z + i * d / nz) : montanti
+    const p = (u, y, a) => fianco ? [x + l * (r + a), y, z + u] : [x + u, y, z + l * (r + a)]
+    const barra = (lista, u, y, a, b, m, s) => lista.push([fianco ? scatola(s, m, b) : scatola(b, m, s), ...p(u, y, a)])
+    const fila = (lista, y, a, m, s) => barra(lista, 0, y, a, L, m, s)
+    const portone = !fianco && l === 1
+    // Il davanzale si ferma ai due stipiti della serranda. In mezzo, la
+    // piastra battipiede si abbassa fino alla soglia a filo del pavimento.
+    for (const [a,b] of portone ? [[-X,3.16],[5.84,X]] : [[-L/2,L/2]]) {
+      const m = (a+b)/2
+      barra(zoccolo, m, (fondo + y0) / 2, 0, b-a, y0 - fondo, 0.26)
+      barra(scuri, m, y0 - 0.06, 0.135, b-a, 0.07, 0.032)
+      barra(alluminio, m, y0, 0.045, b-a, 0.07, 0.32)
+    }
+    fila(vetri, (y1 + y0) / 2, -0.045, y1 - y0, 0.024)
+    for (const t of [0, 0.153, 0.51, 0.695, 0.85, 1]) {
+      const y = y0 + t * (y1 - y0)
+      fila(telaio, y, -0.03, t === 0 || t === 1 ? 0.118 : 0.052, 0.13)
+      fila(guarnizioni, y, 0.041, 0.078, 0.016)
+      fila(fini, y, 0.058, 0.046, 0.022)
+    }
+    for (let k = 0; k < campi.length; k++) {
+      const a = campi[k]
+      if (fianco || k && k < campi.length - 1) {
+        barra(telaio, a, h / 2, -0.03, 0.19, h, 0.27)
+        barra(alluminio, a, (y1 + y0) / 2, 0.123, 0.123, y1 - y0, 0.047)
+        barra(scuri, a, y0 + 0.097, 0.12, 0.24, 0.18, 0.084)
+        barra(guarnizioni, a, y0 / 2, 0.128, 0.022, y0 - 0.09, 0.014)
+      }
+      if (!k) continue
+      const b = campi[k - 1], m = (a + b) / 2, n = fianco ? 3 : 2
+      // Portone sezionale vetrato sul binario esterno, guide a vista.
+      if (portone && a === 6) {
+        for (const v of [b + 0.16, a - 0.16]) {
+          barra(scuri, v, (yP + y1) / 2, 0.10, 0.086, y1 - yP, 0.11)
+          barra(alluminio, v, (yP + y1) / 2, 0.17, 0.053, y1 - yP, 0.044)
+        }
+        barra(zoccolo, m, (yP + fondo) / 2, 0.15, a - b - 0.32, yP - fondo, 0.36)
+        barra(scuri, m, yP + 0.025, 0.067, a - b - 0.35, 0.05, 0.12)
+        barra(alluminio, m, (yP + y0) / 2 + 0.01, 0.09, a - b - 0.38, y0 - yP - 0.062, 0.07)
+        barra(fini, m, yP + 0.17, 0.13, a - b - 0.39, 0.043, 0.021)
+        barra(blu, m, y1 - 0.14, 0.14, a - b, 0.27, 0.28)
+        barra(alluminio, m, y0 + 0.17, 0.09, a - b - 0.38, 0.31, 0.07)
+        continue
+      }
+      for (let i = 1; i < n; i++) {
+        const u = b + (a - b) * i / n
+        barra(guarnizioni, u, (y1 + y0) / 2, -0.002, 0.066, y1 - y0, 0.09)
+        barra(fini, u, (y1 + y0) / 2, 0.06, 0.043, y1 - y0, 0.04)
+      }
+      if (fianco && (k === 1 || k === nz)) {
+        const i = k === 1 ? a : b, j = k === 1 ? b : a
+        alluminio.push([asta(p(i, y0 + 0.14, -0.18), p(j, y1 - 0.13, -0.18), 0.036, 8)])
+        for (const [u, y] of [[i, y0 + 0.14], [j, y1 - 0.13]]) barra(scuri, u, y, -0.166, 0.22, 0.25, 0.064)
+      }
+    }
+    // La veletta aggetta sopra le vetrate. Il canale in ombra e il bordo
+    // verniciato restano visibili dal basso, anche senza la minuteria.
+    fila(scuri, y1 + 0.064, 0.016, 0.15, 0.24)
+    fila(blu, h - 0.32, 0.209, 0.088, 0.24)
+    fila(bianchi, h + 0.15, 0.12, 0.86, 0.28)
+    fila(alluminio, h + 0.567, 0.135, 0.059, 0.371)
+    for (let k = 1; k < campi.length - 1; k++) barra(fini, campi[k], h + 0.12, 0.26, 0.025, 0.807, 0.023)
+  }
+  for (const l of [-1, 1]) {
+    facciata(true, l); facciata(false, l)
+    for (const s of [-1, 1]) {
+      bianchi.push([scatola(0.265, 0.86, 0.265), x + l * (X + 0.125), h + 0.15, z + s * (Z + 0.125)])
+      alluminio.push([scatola(0.21, y1 - y0, 0.21), x + l * (X + 0.02), (y0 + y1) / 2, z + s * (Z + 0.02)])
+    }
+  }
+  C.add(zoccolo, C.cemento); C.add(telaio, C.grigio); C.add(alluminio, C.chiaro)
+  C.add(scuri, C.antracite); C.add(bianchi, C.bianco); C.add(blu, C.blu)
+  C.minuto(guarnizioni, C.scuro); C.minuto(fini, C.chiaro); C.add(vetri, T('salone', 0x7394a9), false)
+  C.minuto([-1, 1].flatMap((l) => [[scatola(0.1, 0.006, d - 3), x + l * (X - 1.2), yP + 0.004, z], [scatola(w - 2.4, 0.006, 0.1), x, yP + 0.004, z + l * (Z - 1.5)]]), C.dentro(C.giallo))
+  // Travi portanti fra i pilastri, corpi illuminanti e parapetto innevato.
+  const travi = [], lampade = []
+  for (let k = 0; k <= nz; k++) {
+    const v = z - Z + k * d / nz
+    travi.push([scatola(w, 0.31, 0.18), x, h - 0.45, v])
+    if (k === nz) continue
+    for (const u of [-3, 0, 3]) lampade.push([scatola(0.16, 0.08, 2.6), x + u, h - 0.334, v + d / nz / 2])
+    C.lume(x, h - 1, v + d / nz / 2, 3.4, '#ffecd4', { giu: 1, forza: 1.1 })
+  }
+  C.add(travi, C.chiaro, false); C.add(lampade, C.luce, false)
+  C.add([[scatola(w + 0.45, 0.3, d + 0.45), x, h - 0.15, z]], C.pannello2)
+  C.add([[scatola(w - 0.1, 0.3, d - 0.1, 0.1), x, h + 0.14, z]], C.neve)
+  C.add([[cil(0.35, 0.35, 0.8, 12), x - 6, h + 0.6, z - 7], [cil(0.35, 0.35, 0.8, 12), x + 5, h + 0.6, z + 8], [scatola(2.2, 0.9, 1.6), x + 3, h + 0.65, z - 6]], C.grigio)
+  depositoCabine(C, D, yP)
   // Panorama 75. Panche di larice con schienale, lungo il vetro rivolto alla stazione.
   for (let k = 0; k < 4; k++) panchina(C, x - lato * (X + 0.75), z - 6 + k * 3.4, -lato * PI / 2, 2.4)
-  C.scritta('Racines-Giovo', 'Ratschings-Jaufen', 7, x, h + 0.16, z + Z + 0.3, 0, { tinta: '#1b2430' })
-  C.banco([[x - X - 0.6, z - Z], [x - X - 0.6, z + Z]], 1.7, 0.6); C.banco([[x - X, z - Z - 0.6], [x + X, z - Z - 0.6]], 1.7, 0.6); C.piede(x, z, w, d)
+  C.scritta('Racines-Giovo', 'Ratschings-Jaufen', 4.65, x, h + 0.145, z + Z + 0.29, 0, { tinta: '#1b2430' })
+  C.banco([[x - X - 0.6, z - Z], [x - X - 0.6, z + Z]], 1.7, 0.6)
+  C.banco([[x - X, z - Z - 0.6], [x + X, z - Z - 0.6]], 1.7, 0.6)
+  C.blocco(x, z, w, d)
   return C.chiudi(MISURE.minuterie, 1.6)
+}
+
+/** Quattro binari a doppio T. Le rotelle dei carrelli corrono sull'ala
+ * inferiore e il tirante raggiunge la piastra sopra la morsa della cabina. */
+function depositoCabine(C, D, yP) {
+  const { x, z, d, h } = D
+  const guide = [], cabine = [], bielle = [], rotelle = [], sostegni = []
+  const gr = h - 0.82, q = yP + 3.86 // il pattino più basso sta 3,732 m sotto la fune
+  for (let k = 0; k < 4; k++) {
+    const u = x + (k - 1.5) * 3 + 0.1
+    guide.push([scatola(0.05, 0.24, d - 5), u, gr, z])
+    for (const l of [-1, 1]) guide.push([scatola(0.24, 0.028, d - 5), u, gr + l * 0.116, z])
+    for (const j of [-1, 0, 1]) sostegni.push([scatola(0.17, 0.1, 0.17), u, gr + 0.17, z + j * d / 4])
+    for (let j = 0; j < 5; j++) if ((3 * k + 5 * j) % 7 !== 0) cabine.push([u - 0.18, q, z + (j - 2) * (d - 8.4) / 4])
+  }
+  for (const l of [-1, 1]) {
+    const v = z + l * (d / 2 - 2.5)
+    guide.push([scatola(9.26, 0.26, 0.16), x + 0.1, gr, v])
+    for (const u of [-4.4, 4.6]) sostegni.push([scatola(0.16, 0.41, 0.16), x + u, gr + 0.334, v])
+  }
+  for (const [u0, , v] of cabine) {
+    const u = u0 + 0.18, base = q + 0.33, cima = gr - 0.2
+    bielle.push([scatola(0.09, cima - base, 0.1), u, (base + cima) / 2, v], [scatola(0.31, 0.04, 0.34), u, cima, v])
+    for (const l of [-1, 1]) {
+      bielle.push([scatola(0.022, 0.17, 0.34), u + l * 0.14, cima + 0.10, v])
+      for (const s of [-1, 1]) rotelle.push([cil(0.05, 0.05, 0.068, 10), u + l * 0.097, gr - 0.052, v + s * 0.1, 0, 0, PI / 2])
+    }
+  }
+  C.add(guide, C.blu, false); C.add(sostegni, C.grigio, false)
+  C.add(bielle, C.dentro(C.grigio), false); C.minuto(rotelle, C.dentro(C.nero))
+  FERME ??= { F: { ...sgrossata(cabina), morsa: sgrossata(morsa) }, m: { ...materialiVeicoli(), vetro: vetroCabina() } }
+  parcheggio(C.G, cabine, FERME.F, FERME.m, 8, 4, D)
 }
 
 /** La partenza della cabinovia come nelle foto: zoccolo bianco, terrazza col parapetto di vetro, piano tutto vetrato,
