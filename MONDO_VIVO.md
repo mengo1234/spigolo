@@ -173,7 +173,7 @@ Ogni materiale di three.js riceve da solo stesso sole, stesso cielo, stessa aria
 - Prove: `node prove/amalgama.mjs cartella [viste]` scatta le viste fisse (`ORA=18 METEO=nevicata LIVELLO=leggera`); `node prove/appoggi.mjs` cerca ciò che galleggia o è sepolto e deve finire a zero.
 
 ## Misura
-- Scorre sangue, ma i bambini e i gruppi della scuola di sci non si possono mirare né colpire: se si spara, escono di scena. Nessuna tortura, nessuno smembramento.
+- Scorre sangue, ma i bambini e i gruppi della scuola di sci non si possono mirare né colpire: se si spara, escono di scena. Nessuna tortura, nessun premio. Arti che si staccano e ferite aperte (chieste il 26/12) solo sugli adulti, solo da vicinissimo o con uno scoppio, solo col sangue acceso.
 - Niente stemmi, marchi o persone vere. I carabinieri si capiscono dalla divisa blu con la banda rossa.
 - Nessun vicolo cieco: senza monete, senza forze o in arresto si riparte sempre (da un rifugio; dopo un arresto dalla stazione a valle più vicina), con la guida che dice dove andare.
 - Il quadro resta entro i 60 al secondo del Pixel 10 Pro XL: poche animazioni vicine, il resto semplificato, niente memoria nuova a ogni quadro.
