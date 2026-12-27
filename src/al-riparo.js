@@ -61,7 +61,7 @@ export class AlRiparo {
   porte(g) {
     if (g.porte && (g.porte.length || this.t < g.porteFra)) return g.porte; g.porteFra = this.t + 6; const L = [], w = g.G.matrixWorld.elements, V = (x, z) => { const dx = x - w[12], dz = z - w[14], l = w[0] * w[0] + w[2] * w[2]; return [(dx * w[0] + dz * w[2]) / l, (dx * w[8] + dz * w[10]) / l] }
     for (const c of this.P.mondo?.case ?? []) { if (!c.terra?.soglie || Math.hypot(c.p[0] - w[12], c.p[1] - w[14]) > 45) continue; const k = Math.cos(c.rot), s = Math.sin(c.rot)
-      for (const [x, z, nx, nz] of c.terra.soglie) { const [a, b] = V(c.p[0] + x * k + z * s, c.p[1] - x * s + z * k), [e, f] = V(c.p[0] + (x + nx) * k + (z + nz) * s, c.p[1] - (x + nx) * s + (z + nz) * k); if (Math.hypot(a, b) < 24) L.push([a, b, e - a, f - b]) } }
+      const ante = c.terra.soglie.filter(([x, z]) => c.terra.cardini?.some((k) => k[7] > 1.7 && k[6] < 1.6 && Math.hypot(k[0] - x, k[2] - z) < 1.1)); for (const [x, z, nx, nz] of ante.length ? ante : c.terra.soglie) { /* si entra dalle porte, non dalle vetrate */ const [a, b] = V(c.p[0] + x * k + z * s, c.p[1] - x * s + z * k), [e, f] = V(c.p[0] + (x + nx) * k + (z + nz) * s, c.p[1] - (x + nx) * s + (z + nz) * k); if (Math.hypot(a, b) < 24) L.push([a, b, e - a, f - b]) } }
     return (g.porte = L)
   }
   /** Una persona nuova nasce già come il tempo vuole. */
