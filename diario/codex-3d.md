@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Valutazioni in `diario/voti-3d.json` e `diario/voti-giro26.json`.
 
-**311 di 1432 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**313 di 1432 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Sono collegati 68 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
@@ -1167,8 +1167,8 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | stazioni | tavolato | [stazioni.js](../src/stazioni.js) | — | — | — |
 | stazioni | baracca | [stazioni.js](../src/stazioni.js) | — | — | — |
 | stazioni | padiglione | [stazioni.js](../src/stazioni.js) | — | — | — |
-| stazioni | salone | [stazioni.js](../src/stazioni.js) | — | — | — |
-| stazioni | binari | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazioni | salone | [stazioni.js](../src/stazioni.js) | 1 | 8 | [Assente nella mappa giocabile. Volume stimato 16 × 19 m fuori da Blosegg e 2b, pareti trasparenti, portone e panche. Non verificato sul posto.](../prove/fogli/giro26-salone-monte.jpg) |
+| stazioni | binari | [stazioni.js](../src/stazioni.js) | 5 | 8 | [Nel salone ripristinato si vedono le quattro vie, i carrelli, i tiranti e 17 cabine sospese. Estremità delle guide ancora semplificate.](../prove/fogli/giro26-salone-dentro.jpg) |
 | veicoli | braccio | [veicoli.js](../src/veicoli.js) | — | — | — |
 | veicoli | molla | [veicoli.js](../src/veicoli.js) | — | — | — |
 | veicoli | sedile | [veicoli.js](../src/veicoli.js) | — | — | — |

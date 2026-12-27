@@ -31,6 +31,11 @@ scene.insegnona = ['ingresso', [14, 2.6, 30], [6, 4.2, 8], 46]
 scene.stecc = ['monte', [8.4, 1.6, -3], [6.0, .75, -7], 46, 'Racines-Giovo']; scene.transenne = ['valle', [-8.6, 1.6, 12], [-5.6, .6, 8], 46, 'Wasserfalleralm']; scene.casottoB = ['valle', [-9, 2, 4], [-6.1, 1.4, -2], 50, 'Blosegg']
 const base = Object.keys(scene)
 Object.assign(scene, {
+  'salone-monte': ['monte', [-34,4,20], [-23,-1,-12], 54],
+  'salone-arrivo': ['monte', [-31,13,35], [-13,0,-6], 53],
+  'salone-vetri': ['salone', [12.20,1.65,5.50], [4.44,1.75,5.30], 47],
+  'salone-panche': ['salone', [2.95,1.66,8], [4.42,1.67,-1], 52],
+  'salone-portale': ['salone', [4.8,1.68,16], [3.5,2.65,8.75], 58],
   'tetto-alto': ['valle', [14, 34, -62], [10, 0, 6], 45],
   'tetto-pista': ['valle', [17, 1.9, -24], [16, 2.2, 0], 62],
   'tetto-angolo': ['valle', [8, 1.8, -19], [16.5, 2, 0], 68],
@@ -233,7 +238,6 @@ try {
       sole.shadow.camera.updateProjectionMatrix()
       ap.funi.guarda(camera); ap.funi.muoviLinea(imp, P.x, P.y, P.z, tempo)
       quartiere.aggiorna(P.x, P.z, true); await finito(); quartiere.aggiorna(P.x, P.z, true)
-      if (nome === 'salone') r.render(scena, camera) // le cabine ferme si scambiano al primo disegno
       r.render(scena, camera)
       const gl = r.getContext()
       if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR) throw Error('Errore WebGL')

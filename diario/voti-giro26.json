@@ -1,4 +1,6 @@
 {
+  "stazioni/salone": {"prima":1,"dopo":8,"foglio":"giro26-salone-monte.jpg","nota":"Assente nella mappa giocabile. Volume stimato 16 × 19 m fuori da Blosegg e 2b, pareti trasparenti, portone e panche. Non verificato sul posto."},
+  "stazioni/binari": {"prima":5,"dopo":8,"foglio":"giro26-salone-dentro.jpg","nota":"Nel salone ripristinato si vedono le quattro vie, i carrelli, i tiranti e 17 cabine sospese. Estremità delle guide ancora semplificate."},
   "attrezzi-gente/attacco": {"precedente":"codex-gusci-pista.jpg","dopo":8,"foglio":"giro26-attacchi.jpg","nota":"Stampo completo in Ultra, regolazione della slitta e dei tamponi. Restano spigoli sul pedale della sagoma media."},
   "attrezzi-gente/attaccoMorbido": {"precedente":"codex-gusci-pista.jpg","dopo":8,"foglio":"giro26-sagome.jpg","nota":"Cricchetto con spalle e lingua sollevata. Il risalto della fibbia media è ancora squadrato."},
   "cielo/nuvole-alte": {"precedente":"natura-cielo.jpg","dopo":8,"foglio":"giro26-cielo.jpg","nota":"Densità lungo la visuale e attenuazione del sole. Da verificare la transizione ai cumuli lontani in movimento."},
