@@ -217,7 +217,6 @@
   "scarponi/lacci": {"prima":5,"dopo":8,"foglio":"codex-scarponi-tavola-webgl.jpg","nota":"Gli incroci passano a quote diverse. Da ricontrollare sui modelli più scuri."},
   "attrezzi-gente/attacco": {"prima":4,"dopo":7,"foglio":"codex-gusci-pista.jpg","nota":"Le ganasce ora hanno spalle sfaccettate e ali laterali. Il perno della talloniera si perde a distanza."},
   "attrezzi-gente/attaccoMorbido": {"prima":4,"dopo":7,"foglio":"codex-gusci-pista.jpg","nota":"Fasce curve, sponda raccordata sul perno e schienale concavo. Controllare ancora la fibbia inclinata."},
-  "cielo/nuvole": {"prima":5,"dopo":8,"foglio":"natura-cielo.jpg","nota":"Rilievo, base in ombra e orli sfilacciati a ogni ora. Sono quadri rivolti a chi guarda: volandoci accanto si capirebbe."},
   "cielo/nuvole-alte": {"prima":4,"dopo":7,"foglio":"natura-cielo.jpg","nota":"Non sono più strisciate; sopra la testa restano su un piano, senza spessore."},
   "acqua/lago": {"prima":5,"dopo":8,"foglio":"natura-lago.jpg","nota":"Acqua scura con il riflesso dei monti veri. Il ghiaccio di riva è ancora piatto."},
   "montagne/versanti": {"prima":6,"dopo":8,"foglio":"natura-cielo.jpg","nota":"Neve nei canalini, erba e sasso sui fili. Il bordo fra neve e bosco è netto da vicino."},
@@ -268,5 +267,9 @@
   "natura/rocce fuoripista": {"prima": 3, "dopo": 9, "foglio": "fuoripista-rocce.jpg", "nota": "Affioramenti e massi scolpiti, creste a blocchi, sassi veri sui pendii. Da vicinissimo in piena ombra la pietra resta scura."},
   "natura/neve posata": {"prima": 4, "dopo": 9, "foglio": "fuoripista-rocce.jpg", "nota": "Lame del vento, grana e cristalli su tetti, impianti e rocce. Per la forma sui tetti vedi impianti/neve sui tetti."},
   "impianti/mucchi sotto le gronde": {"prima": 0, "dopo": 9, "foglio": "mucchi-gronda.jpg", "nota": "Uno per ogni lastra scivolata, con zolle e blocchi. Non fermano chi ci passa; vicino ai passaggi sono più lisci."},
-  "impianti/neve sui tetti": {"prima": 5, "dopo": 9, "foglio": "tetti-neve.jpg", "nota": "Lastre di spessore diverso, bordi rotti a gradini, crepe, pezzi fermi in gronda, scandole vere sotto. A luce radente le onde del vento si vedono ancora un po' troppo."}
+  "impianti/neve sui tetti": {"prima": 5, "dopo": 9, "foglio": "tetti-neve.jpg", "nota": "Lastre di spessore diverso, bordi rotti a gradini, crepe, pezzi fermi in gronda, scandole vere sotto. A luce radente le onde del vento si vedono ancora un po' troppo."},
+  "cielo/nuvole": {"prima": 5, "dopo": 8, "foglio": "natura-nuvole-2.jpg", "nota": "Vapore rado e velature tirate dal vento, col cielo che ci passa dentro; pochi cumuli leggeri. Tolti i blocchi pieni. Restano quadri rivolti a chi guarda: volandoci accanto si capirebbe."},
+  "luce/riflessi": {"prima": 3, "dopo": 8, "foglio": "natura-riflessi.jpg", "nota": "Ghiaccio, lago e vernici specchiano quello che è sullo schermo; il resto viene dal cielo calcolato. Da provare su AMD e telefono veri."},
+  "bosco/sottobosco": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Neve con aghi uno per uno e buche della neve scesa dai rami, al posto della macchia marrone. Mancano pigne e rametti in rilievo."},
+  "bosco/sfumature": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Niente puntini fra un dettaglio e l'altro. Dove l'antialiasing manca del tutto il cambio è a scatti di un quarto."}
 }

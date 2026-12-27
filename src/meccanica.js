@@ -100,14 +100,43 @@ function materiale() {
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nfloat ang=mod(giri.x*uTempo,6.2831853); if(giri.y<.5) objectNormal=volta(objectNormal,asse,ang);')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLi=giri.y>.5?position:position-perno; vCorre=giri.y>.5?(giri.y>1.5?perno.x:dot(position,asse))-mod(giri.x*uTempo,1.):-99.; if(giri.y<.5) transformed=perno+volta(transformed-perno,asse,ang);')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vLi; varying float vCorre;
-      float hG(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
-      float nG(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hG(i),hG(i+vec3(1,0,0)),f.x),mix(hG(i+vec3(0,1,0)),hG(i+vec3(1,1,0)),f.x),f.y),mix(mix(hG(i+vec3(0,0,1)),hG(i+vec3(1,0,1)),f.x),mix(hG(i+vec3(0,1,1)),hG(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
+      // I quattro angoli del piano xz condividono la stessa quota.
+      // hG usa dot(p,p.zyx+31.32): i termini xz si calcolano una sola volta.
+      vec4 pianoG(vec4 x, vec4 z, float y, vec4 xz){
+        vec4 d=xz+y*(y+31.32);
+        return fract((x+d+y+d)*(z+d));
+      }
+      float nG(vec3 p){
+        vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+        vec3 a=fract(i*.1031), b=fract((i+1.)*.1031);
+        vec4 x=vec4(a.x,b.x,a.x,b.x), z=vec4(a.z,a.z,b.z,b.z);
+        vec4 xz=x*(z+31.32)+z*(x+31.32);
+        vec4 q=mix(pianoG(x,z,a.y,xz),pianoG(x,z,b.y,xz),f.y);
+        vec2 l=mix(q.xz,q.yw,f.x);
+        return mix(l.x,l.y,f.z);
+      }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        float gomma=1.-smoothstep(.012,.03,dot(diffuseColor.rgb,vec3(.33))), vicino=1.-smoothstep(6.,20.,length(vViewPosition)), unto=smoothstep(.56,.8,nG(vLi*4.3)), polvere=nG(vLi*vec3(3.1,9.,3.1)),
-          graffio=smoothstep(.74,.80,nG(vLi*vec3(61.,140.,61.)))*smoothstep(.52,.74,nG(vLi*6.7+9.))*vicino; // schegge piccole, e solo dove i ferri sbattono
-        diffuseColor.rgb*=mix(1.,.5,unto*.6*(1.-gomma))*(.86+.24*nG(vLi*17.)); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.45+vec3(.07,.072,.075),graffio*.75*(1.-gomma)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.31,.32),.13*smoothstep(.45,.8,polvere)*(1.-gomma)); diffuseColor.rgb+=gomma*vec3(.03,.032,.034)*nG(vLi*30.);
+        float smalto=smoothstep(.12,.25,abs(diffuseColor.r-diffuseColor.b));
+        float gomma=1.-smoothstep(.012,.03,dot(diffuseColor.rgb,vec3(.33)));
+        float vicino=1.-smoothstep(6.,20.,length(vViewPosition)), unto=0.;
+        float grana=.86+.24*nG(vLi*17.);
+        if(gomma<1.){
+          unto=smoothstep(.56,.8,nG(vLi*4.3));
+          diffuseColor.rgb*=mix(1.,.5,unto*.6*(1.-gomma))*grana;
+          // La seconda maschera serve solo sui frammenti già graffiati.
+          if(vicino>0.){
+            float graffio=smoothstep(.74,.80,nG(vLi*vec3(61.,140.,61.)));
+            if(graffio>0.){
+              graffio*=smoothstep(.52,.74,nG(vLi*6.7+9.))*vicino;
+              diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.45+vec3(.07,.072,.075),graffio*.75*(1.-gomma));
+            }
+          }
+          float polvere=nG(vLi*vec3(3.1,9.,3.1));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.31,.32),.13*smoothstep(.45,.8,polvere)*(1.-gomma));
+        }else diffuseColor.rgb*=grana;
+        if(gomma>0.) diffuseColor.rgb+=gomma*vec3(.03,.032,.034)*nG(vLi*30.);
         if(vCorre>-50.){ float d=fract(vCorre*25.), lw=fwidth(vCorre*25.); diffuseColor.rgb*=mix(1.,mix(.45,1.7,smoothstep(.35,.5,abs(d-.5)*1.4)),1.-smoothstep(.3,.8,lw)); }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.5,.2,unto),.86,gomma);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-gomma;')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.5,.2,unto),.86,gomma)+smalto*.055;').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=(1.-gomma)*(1.-smalto*.82);')
   }
   m.customProgramCacheKey = () => 'giranti'; return m
 }
@@ -117,10 +146,21 @@ function materiale() {
 export const giriPuleggia = (C) => -C.vFune / RP
 /** La puleggia grande: cerchio a cassone con la gola di gomma a settori, razze a doppio T alleggerite, mozzo flangiato, disco del freno e, se è motrice, la corona dentata del motore di riserva. */
 export function puleggia(C, colore = 0xd8a818, motrice = C.motrice) {
-  const y = C.fune(-3.4), R = RP, p = [], w = giriPuleggia(C), k = 48
-  p.push([giroDi([[R - 0.3, -0.15], [R + 0.075, -0.15], [R + 0.075, -0.09], [R - 0.01, -0.052], [R - 0.05, -0.045]], k), colore], [giroDi([[R - 0.05, 0.045], [R - 0.01, 0.052], [R + 0.075, 0.09], [R + 0.075, 0.15], [R - 0.3, 0.15]], k), colore], [giroDi([[R - 0.3, 0.15], [R - 0.3, -0.15]], k), colore])
-  p.push([giroDi([[R - 0.05, -0.05], [R - 0.012, -0.04], [R - 0.03, 0], [R - 0.012, 0.04], [R - 0.05, 0.05]], k), NERO]) // la gomma della gola
-  for (let i = 0; i < 24; i++) { const a = i * PI / 12, c = Math.cos(a), s = -Math.sin(a); p.push([scat(0.02, 0.092, 0.014), 0x3b4147, c * (R - 0.022), 0, s * (R - 0.022), 0, a], [cil(0.02, 0.02, 0.32, 5), LISCIO, c * (R - 0.12), 0, s * (R - 0.12)]) } // i giunti fra i settori e i bulloni che li stringono
+  const y = C.fune(-3.4), R = RP, p = [], w = giriPuleggia(C), k = 56
+  p.push([corona(giroDi([[R - 0.3, -0.15], [R + 0.075, -0.15], [R + 0.075, -0.09], [R - 0.01, -0.052], [R - 0.05, -0.045]], k)), colore], [corona(giroDi([[R - 0.05, 0.045], [R - 0.01, 0.052], [R + 0.075, 0.09], [R + 0.075, 0.15], [R - 0.3, 0.15]], k)), colore], [corona(giroDi([[R - 0.3, 0.15], [R - 0.3, -0.15]], k)), colore])
+  p.push([corona(giroDi([[R - 0.05, -0.05], [R - 0.012, -0.04], [R - 0.03, 0], [R - 0.012, 0.04], [R - 0.05, 0.05]], k)), NERO]) // la gomma della gola
+  // Rondelle a filo sulla vernice. Il centro resta dietro la testa esagonale.
+  const rondella = new THREE.CircleGeometry(.034, 8)
+  rondella.setIndex([1,2,3, 1,3,4, 1,4,5, 1,5,6, 1,6,7, 1,7,8])
+  rondella.userData.fine = true
+  const bullone = cil(.023, .023, .332, 6).toNonIndexed()
+  bullone.computeVertexNormals()
+  for (let i = 0; i < 24; i++) {
+    const a = i * PI / 12, c = Math.cos(a), s = -Math.sin(a), x = c * (R - .12), z = s * (R - .12)
+    p.push([scat(.02, .092, .014), 0x3b4147, c * (R - .022), 0, s * (R - .022), 0, a],
+      [bullone, LISCIO, x, 0, z, 0, a])
+    for (const l of [-1, 1]) p.push([rondella, GHISA, x, l * .1506, z, -l * PI / 2])
+  }
   const L = R - 0.72, m = 0.44 + L / 2, anima = new THREE.Shape([[-L / 2, -0.13], [L / 2, -0.1], [L / 2, 0.1], [-L / 2, 0.13]].map((q) => new THREE.Vector2(...q)))
   for (const [x, r] of [[-0.55, 0.075], [-0.12, 0.068], [0.3, 0.06], [0.68, 0.05]]) { const h = new THREE.Path(); h.absarc(x, 0, r, 0, 2 * PI); anima.holes.push(h) }
   const lama = new THREE.ExtrudeGeometry(anima, { depth: 0.03, bevelEnabled: false, curveSegments: 5 }).translate(0, 0, -0.015)
@@ -256,8 +296,18 @@ export function rulli(C, da, n, passo = -0.42, { R = 0.17, sopra = true } = {}) 
   const g = giroDi([[R + .002, -.032], [R - .004, 0], [R + .002, .032]], 30)
   for (const superficie of [g, f, f2]) corona(superficie)
   const cuore = disco(R - .048, .032, .034, 5, 20)
+  // Lato pista verso −y. Paraolio incassato nel mozzo, dado sporgente
+  // e asse cavo sul lato nascosto dal sostegno.
+  const flangia = giroDi([[.033,-.027],[.043,-.024],[.027,.028]], 8)
+  const tenuta = giroDi([[.023,-.028],[.034,-.027]], 8)
+  const asse = new THREE.CylinderGeometry(.028, .028, .22, 8, 1, true)
+  const dado = incassato(cil(.026, .026, .015, 6), true).toNonIndexed()
+  dado.computeVertexNormals()
+  const segno = riscontro(.05, -.0175)
+  segno[2] = .047 // tra flangia e finestra del disco
   const pezzi = [[g, NERO], [f, ZINCO], [f2, ZINCO], [cuore, ZINCO],
-    [cil(.036, .043, .056, 10), GHISA], [cil(.028, .028, .24, 7), LISCIO, 0, .08], riscontro(R, -.029)]
+    [flangia, GHISA], [tenuta, NERO], [asse, LISCIO, 0, .09],
+    [dado, LISCIO, 0, -.034], riscontro(.078, -.042), segno]
   for (const l of [-1, 1]) for (let k = 0; k < n; k++) {
     const z = da + k * passo, y = C.fune(z) + (sopra ? 1 : -1) * (.027 + R)
     C.gira(pezzi, [l * DIST, y, z], [-l, 0, 0], (sopra ? 1 : -1) * C.vFune / R)

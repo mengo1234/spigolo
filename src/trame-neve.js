@@ -33,6 +33,9 @@ export const GLSL_NEVE = /* glsl */`
   // la lettura grezza e la pendenza che se ne ricava: chi usa due volte lo stesso punto legge una volta sola
   vec4 neveCruda(vec2 p, float metri){ return texture2D(uNeve,vec2(dot(p,vec2(.8,-.6)),dot(p,vec2(.6,.8)))/metri)-.50196; }
   vec2 neveDa(vec4 t, float soffice){ vec2 g=mix(t.rg,t.ba,soffice)*2.; return vec2(g.x*.8+g.y*.6,-g.x*.6+g.y*.8); }
+  // i tonfi: dove la neve caduta dai rami ha bucato il manto. xy: pendenza, z: quanto è fondo. Una buca per casella, storta, con l'orlo spinto in fuori
+  vec3 tonfi(vec2 p, float lato, float quanti){ vec2 q=p/lato, c=floor(q); vec4 h=fract(sin(vec4(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3)),dot(c,vec2(419.2,371.9)),dot(c,vec2(71.3,157.7))))*43758.5453); if(h.w>quanti) return vec3(0.);
+    float R=.10+.13*h.z; vec2 d=q-c-.5-(h.xy-.5)*(1.-3.6*R); float g=atan(d.y,d.x), r=length(d)/(R*(1.+.16*sin(g*3.+h.x*6.)+.09*sin(g*7.+h.y*6.))), f=exp(-r*r*1.9), o=(r-1.28)/.30, b=exp(-o*o)*.34; return vec3(normalize(d+1e-5)*(3.8*r*f-2.*o/.30*b)*(.30+.25*h.w/quanti),f); }
   vec2 neveTrama(vec2 p, float metri, float soffice){
     vec4 t=texture2D(uNeve,vec2(dot(p,vec2(.8,-.6)),dot(p,vec2(.6,.8)))/metri)-.50196; vec2 g=mix(t.rg,t.ba,soffice)*2.;
     return vec2(g.x*.8+g.y*.6,-g.x*.6+g.y*.8); }`
