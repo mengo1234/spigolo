@@ -188,6 +188,10 @@ Prove: `prove/lumi.mjs` (veloce), `prove/lumi-studio.mjs` (foto spenti e accesi)
 
 **Hotel Seeber.** Scritta chiara su due assi scure, più in alto delle fioriere (sesto valore di `scritta` in `src/case-segni.js`).
 
+**Case scostate dalle piste.** `impronte` in `src/paese.js` sposta le case vere che cadono su una pista. Con le piste ufficiali una stalla era finita sul piazzale della Kalcheralm e un'altra dentro la vicina. Ora si prova un metro alla volta, fino a 16, mai su un'altra casa o su un piazzale di rifugio. `FAI=/prove/case-spostate.js` le elenca: da riguardare dopo ogni cambio delle piste.
+
+A rifugi e paese: l'albergo vero di 94 m a est della stazione a valle (345.8, −1295.8) non viene costruito: tocca il cerchio di 40 m che protegge la biglietteria. Era così anche prima.
+
 A rifugi e paese: in `src/paese.js` c'è solo il blocco che chiama `lampioni` prima di `segniATerra`.
 A chi fa foto: `FAI=/prove/amalgama-chi.js` in `prove/amalgama.mjs` colora la neve secondo chi la costruisce (il codice al volo non passa più la regola di sicurezza della pagina); `FAI='/prove/amalgama-punto.js?0.6,0.5'` dice chi disegna quel punto.
 Prova: `prove/caduta-studio.mjs`; viste `c-via`, `c-maso`, `c-pensione`, `c-seeber`, `c-circolo`.

@@ -307,7 +307,7 @@ function impronte(mondo) {
     let posto = libero(x, z, w, d, giro) ? [x, z] : null
     if (!posto) {
       const altre = [...piazzali, ...[...messe].filter(([k]) => k !== vera).map(([, q]) => q)].filter((q) => Math.hypot(q[0] - x, q[1] - z) < 90 && !tocca(posa(x, z, giro), w, d, q)) // chi si tocca già nel vero resta com'è
-      for (let r = 1; r <= 24 && !posto; r++) for (let k = 0; k < 16 && !posto; k++) { const a = x + r * Math.cos(k * Math.PI / 8), b = z + r * Math.sin(k * Math.PI / 8); if (libero(a, b, w, d, giro) && !altre.some((q) => tocca(posa(a, b, giro), w, d, q))) posto = [a, b] }
+      for (let r = 1; r <= 16 && !posto; r++) for (let k = 0; k < 16 && !posto; k++) { const a = x + r * Math.cos(k * Math.PI / 8), b = z + r * Math.sin(k * Math.PI / 8); if (libero(a, b, w, d, giro) && !altre.some((q) => tocca(posa(a, b, giro), w, d, q))) posto = [a, b] }
     }
     if (posto) messe.set(vera, [posto[0], posto[1], w, d, g]); else messe.delete(vera)
     if (posto) out.push({ x: posto[0], z: posto[1], x0: x, z0: z, w, d, giro, piani, tipo, parti })
