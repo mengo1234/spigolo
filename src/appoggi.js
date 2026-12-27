@@ -1,7 +1,7 @@
 // Dove le cose si toccano davvero. Un oggetto che cade non conosce più solo il piano che ha sotto il centro: ogni suo punto sporgente (presi dalla maglia vera)
 // guarda i triangoli veri di pedane, pali, muri, banconi e ringhiere, la neve sotto di sé, e gli altri oggetti caduti. Niente passa dentro niente.
 //   forma(G, centro)  → { punti, pezzi }: i punti sporgenti e le scatole (una per asse, gamba, spicchio…) di un oggetto, rispetto al suo centro
-//   Zuppa             → i triangoli fermi di un edificio attorno ai suoi mobili, a caselle
+//   Zuppa             → i triangoli fermi di un edificio attorno ai suoi mobili, a caselle fatte solo dove serve
 //   avanza(c, dt, A)  → un passo di un Corpo (urti-conti.js) in mezzo a tutto questo
 import * as THREE from 'three'
 import { STRATI } from './disegni-misure.js'
@@ -56,44 +56,95 @@ function assi(L) {
 export const ferme = (R) => { if (!R.children.some((o) => o.isMesh)) R = R.children.find((o) => o.isGroup && o.children.some((q) => q.isMesh)) ?? R /* qualche rifugio ha i suoi muri un piano più dentro */; const L = R.children.filter((o) => o.isMesh && !o.isInstancedMesh && o.geometry.index && o.geometry.attributes.position && !o.material?.transparent && !o.userData.fino && !o.userData.senzaUrto); for (const o of R.parent?.children ?? []) if (o !== R && o.userData.urto && o.isMesh) L.push(o); return L }
 /** Un edificio si monta prima in fretta e poi finito: quando cambiano le maglie i triangoli vanno ripresi. */
 export const firma = (R) => { let s = 0; for (const o of ferme(R)) s = (s * 31 + o.geometry.id) % 1e9; return s }
-/** I triangoli fermi di un edificio, solo dove serve: vicino ai mobili e fino a poco sopra le teste. */
+/** I triangoli fermi di un edificio, solo dove serve: vicino ai mobili e fino a poco sopra le teste.
+ *  Un rifugio ne ha più di centomila. Prima si fa solo l'indice (quali triangoli passano in quale quadretto di LATO × QUADRO metri: pochi millesimi, a fette);
+ *  caselle e bordi vivi si calcolano quadretto per quadretto, quando qualcosa ci cade o con calma prima. Chi chiede una casella la trova sempre pronta. */
+const QUADRO = 2, FUORI = 0.12
+/** Numeri → numeri, senza creare niente: una tabella sola, che si svuota cambiando giro. */
+class Tabella {
+  constructor() { this.giro = 0; this.cresci(1 << 14) }
+  cresci(n) { const { K, V, G, giro } = this; this.K = new Float64Array(n); this.V = new Int32Array(n); this.G = new Uint32Array(n); this.quanti = 0; if (K) for (let i = 0; i < K.length; i++) if (G[i] === giro) { const o = this.posto(K[i]); this.metti(o, K[i], V[i]) } }
+  svuota() { this.giro++; this.quanti = 0 }
+  /** Dove sta la chiave k, o il primo buco dove metterla: piena(o) dice quale dei due. */
+  posto(k) { const n = this.K.length - 1, a = k % 4294967291; let o = Math.imul(a ^ Math.floor(k / 65536), 0x9e3779b1) >>> 7 & n; while (this.G[o] === this.giro && this.K[o] !== k) o = o + 1 & n; return o }
+  piena(o) { return this.G[o] === this.giro }
+  metti(o, k, v) { this.G[o] = this.giro; this.K[o] = k; this.V[o] = v; if (++this.quanti * 2 > this.K.length) this.cresci(this.K.length * 2) }
+}
+let PUNTI, SEGNI, PRIMI = new Int32Array(8192)
 export class Zuppa {
   /** R: l'edificio montato; posti: [[x, z, raggio]] nel mondo; alto e basso: fra che quote. */
-  constructor(R, posti, { basso, alto, piani = [] }) { Object.assign(this, { R, posti, basso, alto, piani, B: [], F: [], scatole: [], da: [], celle: new Map(), spigoli: new Map(), n: 0, pronta: false, firma: firma(R) }); this.lavoro = this.prepara() }
-  /** Un po' per volta (millisecondi), o tutto insieme se serve subito. */
-  avanti(ms = 1e9) { if (this.pronta) return true; const t = performance.now(); while (!this.lavoro.next().done) if (performance.now() - t > ms) return false; this.pronta = true; this.T = Float32Array.from(this.F); this.S = Float32Array.from(this.scatole); this.F = this.scatole = null; this.visti = new Uint32Array(this.n); this.giro = 0; this.pronti = new Map(); return true } // S, visti, pronti: per gusci.js
+  constructor(R, posti, { basso, alto, piani = [] }) {
+    Object.assign(this, { R, posti, basso, alto, piani, B: [], indici: [], n: 0, pronta: false, finita: false, prossimo: 0, firma: firma(R) })
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z, r] of posti) { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); z0 = Math.min(z0, z - r); z1 = Math.max(z1, z + r) }
+    const L = LATO * QUADRO; this.q0 = Math.floor(x0 / L); this.w0 = Math.floor(z0 / L); this.nq = posti.length ? Math.floor(x1 / L) - this.q0 + 1 : 0; this.nw = posti.length ? Math.floor(z1 / L) - this.w0 + 1 : 0; this.i0 = this.q0 * QUADRO; this.j0 = this.w0 * QUADRO; this.ni = this.nq * QUADRO; this.nj = this.nw * QUADRO
+    this.celle = new Array(this.ni * this.nj).fill(null); this.spigoli = new Array(this.ni * this.nj).fill(null); this.fatti = new Uint8Array(this.nq * this.nw); this.lunghi = new Map(); this.lavoro = this.prepara()
+  }
+  /** L'indice, un po' per volta (millisecondi), o tutto insieme se serve subito: sono pochi millesimi. */
+  avanti(ms = 1e9) { if (this.pronta) return true; const t = performance.now(); while (!this.lavoro.next().done) if (performance.now() - t > ms) return false; this.lavoro = null; this.visti = new Uint32Array(this.n); this.giro = 0; this.pronti = new Map(); return (this.pronta = true) } // S, visti, pronti: per gusci.js
+  /** Con calma, prima che serva: l'indice e poi i quadretti uno a uno. Vero quando non resta niente da fare. */
+  anticipa(ms) { if (this.finita) return true; const t = performance.now(); if (!this.avanti(ms)) return false; while (this.prossimo < this.fatti.length) { if (performance.now() - t > ms) return false; this.quadretto(this.prossimo++) } return (this.finita = true) }
   *prepara() {
-    const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], e = new THREE.Vector3(), f = new THREE.Vector3(), segni = new Map(), chiave = (p) => `${Math.round(p.x * 400)},${Math.round(p.y * 400)},${Math.round(p.z * 400)};`; this.R.updateWorldMatrix(true, false); let conta = 0
-    for (const o of ferme(this.R)) for (let copia = 0; copia < (o.isInstancedMesh ? o.count : 1); copia++) {
-      const P = o.geometry.attributes.position, I = o.geometry.index, G = o.geometry.attributes.strato; o.updateMatrix(); const m = o.parent.matrixWorld.clone().multiply(o.matrix); if (o.isInstancedMesh) m.multiply(new THREE.Matrix4().fromArray(o.instanceMatrix.array, copia * 16))
-      for (let i = 0; i < I.count; i += 3) {
-        if (++conta % 400 === 0) yield; const a = I.array[i], b = I.array[i + 1], c = I.array[i + 2]; if (a === b || b === c) continue
-        v[0].fromBufferAttribute(P, a).applyMatrix4(m); if (v[0].y > this.alto + 6 || !this.vicino(v[0], 9)) continue; v[1].fromBufferAttribute(P, b).applyMatrix4(m); v[2].fromBufferAttribute(P, c).applyMatrix4(m)
-        const x0 = Math.min(v[0].x, v[1].x, v[2].x), x1 = Math.max(v[0].x, v[1].x, v[2].x), z0 = Math.min(v[0].z, v[1].z, v[2].z), z1 = Math.max(v[0].z, v[1].z, v[2].z), y0 = Math.min(v[0].y, v[1].y, v[2].y), y1 = Math.max(v[0].y, v[1].y, v[2].y); if (y0 > this.alto || y1 < this.basso || this.asse(v, y0, y1)) continue
-        if (G) { const s = G.getX(a); if (s === STRATI.pesta || s === STRATI.orme || s === STRATI.neve && y1 - y0 < 0.2) continue } // la neve posata cede: ferma solo un muro di neve
-        e.subVectors(v[1], v[0]).cross(f.subVectors(v[2], v[0])); const l = e.length(); if (l < 2e-6) continue; e.divideScalar(l); const k = this.n++; this.F.push(v[0].x, v[0].y, v[0].z, v[1].x, v[1].y, v[1].z, v[2].x, v[2].y, v[2].z, e.x, e.y, e.z, y1); this.scatole.push(x0, y0, z0, x1, y1, z1); this.da.push([I.array, i])
-        for (let q = Math.floor((x0 - 0.12) / LATO); q <= Math.floor((x1 + 0.12) / LATO); q++) for (let w = Math.floor((z0 - 0.12) / LATO); w <= Math.floor((z1 + 0.12) / LATO); w++) {
-          const cx = (q + 0.5) * LATO, cz = (w + 0.5) * LATO; if (!this.posti.some((p) => Math.hypot(cx - p[0], cz - p[1]) < p[2])) continue
-          if (x1 - x0 > 2 && z1 - z0 > 2 && Math.abs(e.y) < 0.97 && Math.abs((cx - v[0].x) * e.x + (cz - v[0].z) * e.z) > (0.5 * LATO * 1.42 + 0.12) + Math.abs(e.y) * (y1 - y0)) continue; const h = q * 100003 + w; (this.celle.get(h) ?? this.celle.set(h, []).get(h)).push(k)
-        }
-        // i bordi vivi, interi: per quando è un palo o una ringhiera a entrare nel mezzo di un tavolo. Quelli fra due facce in piano, o dentro il pavimento, non contano
-        for (let j = 0; j < 3; j++) {
-          const A = v[j], B = v[(j + 1) % 3]; if (Math.max(A.y, B.y) < this.basso || Math.min(A.y, B.y) > this.alto || this.piatto(A, B)) continue; const ka = chiave(A), kb = chiave(B); if (ka === kb) continue; const K = ka < kb ? ka + kb : kb + ka, gia = segni.get(K)
-          if (gia) { if (gia.N.dot(e) > 0.985) gia.via = true; continue } segni.set(K, { a: A.toArray(), b: B.toArray(), N: e.clone(), k, via: false })
-        }
+    this.R.updateWorldMatrix(true, false); const { nq, nw, q0, w0, alto, basso } = this, L = LATO * QUADRO, pieno = new Uint8Array(nq * nw), quanti = new Uint32Array(nq * nw + 1), M4 = new THREE.Matrix4()
+    this.vale = new Uint8Array(this.ni * this.nj); for (const [px, pz, r] of this.posti) for (let i = Math.max(0, Math.floor((px - r) / LATO) - this.i0), ib = Math.min(this.ni - 1, Math.floor((px + r) / LATO) - this.i0); i <= ib; i++) for (let j = Math.max(0, Math.floor((pz - r) / LATO) - this.j0), jb = Math.min(this.nj - 1, Math.floor((pz + r) / LATO) - this.j0); j <= jb; j++) {
+      const c = i * this.nj + j; if (this.vale[c] === 3) continue; const x = (this.i0 + i + 0.5) * LATO - px, z = (this.j0 + j + 0.5) * LATO - pz, d = Math.sqrt(x * x + z * z) - r, v = d < -0.36 ? 3 : d < 0 ? 2 : d < 0.36 ? 1 : 0; if (v > this.vale[c]) { this.vale[c] = v; pieno[(i / QUADRO | 0) * nw + (j / QUADRO | 0)] = 1 } } yield // 3: tutta dentro; 2: il centro; 1: solo un angolo
+    const maglie = ferme(this.R), tutti = maglie.reduce((s, o) => s + (o.isInstancedMesh ? o.count : 1) * (o.geometry.index.count / 3 | 0), 0); let T = new Float32Array(tutti * 13), S = new Float32Array(tutti * 6), da = new Uint32Array(tutti), di = new Uint16Array(tutti), n = 0, conta = 0; yield
+    for (const o of maglie) for (let copia = 0; copia < (o.isInstancedMesh ? o.count : 1); copia++) {
+      const P = o.geometry.attributes.position, I = o.geometry.index.array, tot = o.geometry.index.count, G = o.geometry.attributes.strato, liscia = !P.normalized && !P.isInterleavedBufferAttribute && P.itemSize === 3, p = P.array; o.updateMatrix(); const m = o.parent.matrixWorld.clone().multiply(o.matrix); if (o.isInstancedMesh) m.multiply(M4.fromArray(o.instanceMatrix.array, copia * 16))
+      const e = m.elements, W = new Float64Array(P.count * 3), quale = this.indici.push(I) - 1
+      for (let k = 0, u = 0; k < P.count; k++, u += 3) { if (++conta % 4000 === 0) yield; const x = liscia ? p[u] : P.getX(k), y = liscia ? p[u + 1] : P.getY(k), z = liscia ? p[u + 2] : P.getZ(k); W[u] = e[0] * x + e[4] * y + e[8] * z + e[12]; W[u + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; W[u + 2] = e[2] * x + e[6] * y + e[10] * z + e[14] }
+      for (let i = 0; i < tot; i += 3) {
+        if (++conta % 2500 === 0) yield; const ia = I[i], ib = I[i + 1], ic = I[i + 2]; if (ia === ib || ib === ic) continue
+        const a = ia * 3, b = ib * 3, c = ic * 3, ay = W[a + 1], by = W[b + 1], cy = W[c + 1], y0 = Math.min(ay, by, cy), y1 = Math.max(ay, by, cy); if (y0 > alto || y1 < basso) continue
+        const ax = W[a], az = W[a + 2], bx = W[b], bz = W[b + 2], cx = W[c], cz = W[c + 2], x0 = Math.min(ax, bx, cx), x1 = Math.max(ax, bx, cx), z0 = Math.min(az, bz, cz), z1 = Math.max(az, bz, cz)
+        const qa = Math.max(0, Math.floor((x0 - FUORI) / L) - q0), qb = Math.min(nq - 1, Math.floor((x1 + FUORI) / L) - q0), wa = Math.max(0, Math.floor((z0 - FUORI) / L) - w0), wb = Math.min(nw - 1, Math.floor((z1 + FUORI) / L) - w0); let serve = false; for (let q = qa; q <= qb && !serve; q++) for (let w = wa; w <= wb; w++) if (pieno[q * nw + w]) { serve = true; break } if (!serve) continue
+        if (this.asse((ax + bx + cx) / 3, (ay + by + cy) / 3, (az + bz + cz) / 3, y0, y1)) continue
+        if (G) { const s = G.getX(ia); if (s === STRATI.pesta || s === STRATI.orme || s === STRATI.neve && y1 - y0 < 0.2) continue } // la neve posata cede: ferma solo un muro di neve
+        const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az, nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.sqrt(nx * nx + ny * ny + nz * nz); if (l < 2e-6) continue
+        const t = n * 13, s = n * 6; T[t] = ax; T[t + 1] = ay; T[t + 2] = az; T[t + 3] = bx; T[t + 4] = by; T[t + 5] = bz; T[t + 6] = cx; T[t + 7] = cy; T[t + 8] = cz; T[t + 9] = nx / l; T[t + 10] = ny / l; T[t + 11] = nz / l; T[t + 12] = y1; S[s] = x0; S[s + 1] = y0; S[s + 2] = z0; S[s + 3] = x1; S[s + 4] = y1; S[s + 5] = z1; da[n] = i; di[n++] = quale
+        for (let q = qa; q <= qb; q++) for (let w = wa; w <= wb; w++) quanti[q * nw + w]++
       }
     }
-    for (const q of segni.values()) { if (++conta % 200 === 0) yield; if (q.via) continue; const g = this.B.length, [ax, ay, az] = q.a, [bx, by, bz] = q.b, n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / (LATO * 0.5))), viste = new Set(); this.B.push([...q.a, ...q.b, q.k])
-      for (let s = 0; s <= n; s++) { const x = ax + (bx - ax) * s / n, z = az + (bz - az) * s / n; if (!this.vicino({ x, z }, 0)) continue; const h = Math.floor(x / LATO) * 100003 + Math.floor(z / LATO); if (viste.has(h)) continue; viste.add(h); (this.spigoli.get(h) ?? this.spigoli.set(h, []).get(h)).push(g) } }
+    yield; this.n = n; this.T = T.slice(0, n * 13); T = null; yield; this.S = S = S.slice(0, n * 6); this.da = da.slice(0, n); this.di = di.slice(0, n); yield
+    let somma = 0; for (let q = 0; q < quanti.length; q++) { const k = quanti[q]; quanti[q] = somma; somma += k } const dove = quanti.slice(), chi = new Uint32Array(somma)
+    for (let k = 0; k < n; k++) { if (++conta % 8000 === 0) yield; const s = k * 6, qa = Math.max(0, Math.floor((S[s] - FUORI) / L) - q0), qb = Math.min(nq - 1, Math.floor((S[s + 3] + FUORI) / L) - q0), wa = Math.max(0, Math.floor((S[s + 2] - FUORI) / L) - w0), wb = Math.min(nw - 1, Math.floor((S[s + 5] + FUORI) / L) - w0); for (let q = qa; q <= qb; q++) for (let w = wa; w <= wb; w++) { const h = q * nw + w; if (dove[h] < quanti[h + 1]) chi[dove[h]++] = k } } // la scatola qui è già arrotondata: chi per un pelo ne tocca uno in più non deve uscire dal suo posto
+    this.capi = quanti; this.fine = dove; this.chi = chi
+  }
+  /** Caselle e bordi di un quadretto. */
+  quadretto(h) {
+    if (this.fatti[h]) return; this.fatti[h] = 1; const { T, S, nj, i0, j0, vale, chi } = this, da = this.capi[h], a = this.fine[h]; if (da === a) return
+    const I0 = (h / this.nw | 0) * QUADRO, J0 = h % this.nw * QUADRO, X0 = (i0 + I0) * LATO, Z0 = (j0 + J0) * LATO, X1 = X0 + LATO * QUADRO, Z1 = Z0 + LATO * QUADRO, punti = (PUNTI ??= new Tabella()), segni = (SEGNI ??= new Tabella()), x9 = Math.floor(X0 * 400) - 4e4, z9 = Math.floor(Z0 * 400) - 4e4, y9 = Math.floor(this.basso * 400) - 2e4
+    punti.svuota(); segni.svuota(); let primi = 0; const punto = (o) => { const x = Math.round(T[o] * 400) - x9, y = Math.round(T[o + 1] * 400) - y9, z = Math.round(T[o + 2] * 400) - z9, c = (x * 131072 + y) * 131072 + z, w = punti.posto(c); if (punti.piena(w)) return punti.V[w]; const k = punti.quanti; punti.metti(w, c, k); return k }
+    for (let u = da; u < a; u++) {
+      const k = chi[u], o = k * 13, s = k * 6, x0 = S[s], z0 = S[s + 2], x1 = S[s + 3], z1 = S[s + 5], nx = T[o + 9], ny = T[o + 10], nz = T[o + 11], sbieco = x1 - x0 > 2 && z1 - z0 > 2 && Math.abs(ny) < 0.97, largo = 0.5 * LATO * 1.42 + FUORI + Math.abs(ny) * (S[s + 4] - S[s + 1])
+      const ia = Math.max(I0, Math.floor((x0 - FUORI) / LATO) - i0), ib = Math.min(I0 + QUADRO - 1, Math.floor((x1 + FUORI) / LATO) - i0), ja = Math.max(J0, Math.floor((z0 - FUORI) / LATO) - j0), jb = Math.min(J0 + QUADRO - 1, Math.floor((z1 + FUORI) / LATO) - j0)
+      for (let i = ia; i <= ib; i++) for (let j = ja; j <= jb; j++) { const c = i * nj + j; if (vale[c] < 2 || sbieco && Math.abs(((i0 + i + 0.5) * LATO - T[o]) * nx + ((j0 + j + 0.5) * LATO - T[o + 2]) * nz) > largo) continue; (this.celle[c] ??= []).push(k) }
+      // i bordi vivi, interi: per quando è un palo o una ringhiera a entrare nel mezzo di un tavolo. Quelli fra due facce in piano, o dentro il pavimento, non contano
+      for (let j = 0; j < 3; j++) {
+        const A = o + j * 3, B = o + (j + 1) % 3 * 3; if (Math.min(T[A], T[B]) > X1 || Math.max(T[A], T[B]) < X0 || Math.min(T[A + 2], T[B + 2]) > Z1 || Math.max(T[A + 2], T[B + 2]) < Z0 || Math.max(T[A + 1], T[B + 1]) < this.basso || Math.min(T[A + 1], T[B + 1]) > this.alto) continue
+        const ka = punto(A), kb = punto(B); if (ka === kb) continue; const K = ka < kb ? ka * 1048576 + kb : kb * 1048576 + ka, w = segni.posto(K); if (!segni.piena(w)) { if (primi === PRIMI.length) { const P = PRIMI; PRIMI = new Int32Array(P.length * 2); PRIMI.set(P) } PRIMI[primi] = k * 3 + j; segni.metti(w, K, primi++); continue } const u = segni.V[w], gia = PRIMI[u]; if (gia < 0) continue
+        const g = (gia / 3 | 0) * 13; if (T[g + 9] * nx + T[g + 10] * ny + T[g + 11] * nz > 0.985) PRIMI[u] = -1
+      }
+    }
+    for (let q = 0; q < primi; q++) { // nell'ordine dei triangoli: chi si appoggia dà lo stesso risultato comunque si arrivi qui
+      const K = PRIMI[q]; if (K < 0) continue; const k = K / 3 | 0, j = K % 3, A = k * 13 + j * 3, B = k * 13 + (j + 1) % 3 * 3, ax = T[A], ay = T[A + 1], az = T[A + 2], bx = T[B], by = T[B + 1], bz = T[B + 2]; if (this.piatto(ax, ay, az, bx, by, bz)) continue
+      let g = this.lunghi.get(K) ?? -1; const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / (LATO * 0.5))); for (let s = 0; s <= n; s++) {
+        const x = ax + (bx - ax) * s / n, z = az + (bz - az) * s / n, i = Math.floor(x / LATO) - i0, l = Math.floor(z / LATO) - j0; if (i < I0 || i >= I0 + QUADRO || l < J0 || l >= J0 + QUADRO) continue; const c = i * nj + l; if (!vale[c] || vale[c] < 3 && !this.vicino(x, z)) continue
+        if (g < 0) { g = this.B.push([ax, ay, az, bx, by, bz, k]) - 1; this.lunghi.set(K, g) } const C = (this.spigoli[c] ??= []); if (!C.includes(g)) C.push(g)
+      }
+    }
   }
   /** Tutto dentro il piano di una pedana (le fessure fra le assi)? */
-  piatto(A, B) { for (const q of this.piani) { const t = q.inv, su = (p) => Math.abs(p.y - q.y) < 0.05 && Math.abs(t[0] * p.x + t[4] * p.y + t[8] * p.z + t[12]) < q.w / 2 - 0.04 && Math.abs(t[2] * p.x + t[6] * p.y + t[10] * p.z + t[14]) < q.d / 2 - 0.04; if (su(A) || su(B)) return Math.abs(A.y - q.y) < 0.05 && Math.abs(B.y - q.y) < 0.05 } return false }
+  piatto(ax, ay, az, bx, by, bz) { for (const q of this.piani) { const t = q.inv, su = (x, y, z) => Math.abs(y - q.y) < 0.05 && Math.abs(t[0] * x + t[4] * y + t[8] * z + t[12]) < q.w / 2 - 0.04 && Math.abs(t[2] * x + t[6] * y + t[10] * z + t[14]) < q.d / 2 - 0.04; if (su(ax, ay, az) || su(bx, by, bz)) return Math.abs(ay - q.y) < 0.05 && Math.abs(by - q.y) < 0.05 } return false }
   /** Una faccia delle assi di una pedana: ci pensa già il piano, liscio. Da sola fa inciampare le cose che strisciano nelle fessure. */
-  asse(v, y0, y1) { const x = (v[0].x + v[1].x + v[2].x) / 3, y = (v[0].y + v[1].y + v[2].y) / 3, z = (v[0].z + v[1].z + v[2].z) / 3; for (const q of this.piani) { if (y1 > q.y + 0.02 || y0 < q.y - 0.3) continue; const t = q.inv; if (Math.abs(t[0] * x + t[4] * y + t[8] * z + t[12]) < q.w / 2 - 0.03 && Math.abs(t[2] * x + t[6] * y + t[10] * z + t[14]) < q.d / 2 - 0.03) return true } return false }
-  vicino(p, r) { for (const q of this.posti) if (Math.hypot(p.x - q[0], p.z - q[1]) < q[2] + r) return true; return false }
+  asse(x, y, z, y0, y1) { for (const q of this.piani) { if (y1 > q.y + 0.02 || y0 < q.y - 0.3) continue; const t = q.inv; if (Math.abs(t[0] * x + t[4] * y + t[8] * z + t[12]) < q.w / 2 - 0.03 && Math.abs(t[2] * x + t[6] * y + t[10] * z + t[14]) < q.d / 2 - 0.03) return true } return false }
+  vicino(x, z) { for (const q of this.posti) if (Math.hypot(x - q[0], z - q[1]) < q[2]) return true; return false }
   /** Il triangolo k c'è ancora? (il mobile di cui faceva parte può essere già partito) */
-  vivo(k) { const [A, i] = this.da[k]; return A[i] !== A[i + 1] }
-  casella(x, z) { return this.celle.get(Math.floor(x / LATO) * 100003 + Math.floor(z / LATO)) }
+  vivo(k) { const A = this.indici[this.di[k]], i = this.da[k]; return A[i] !== A[i + 1] }
+  casella(x, z) { return this.facce(Math.floor(x / LATO), Math.floor(z / LATO)) }
+  /** I triangoli (o i bordi vivi, in B) che passano nella casella i, j: null se non ce n'è. Il quadretto che non era ancora stato fatto si fa adesso. */
+  facce(i, j) { const c = this.quale(i, j); return c < 0 ? null : this.celle[c] }
+  bordi(i, j) { const c = this.quale(i, j); return c < 0 ? null : this.spigoli[c] }
+  quale(i, j) { i -= this.i0; j -= this.j0; if (i < 0 || j < 0 || i >= this.ni || j >= this.nj) return -1; if (!this.pronta) this.avanti(); const h = (i / QUADRO | 0) * this.nw + (j / QUADRO | 0); if (!this.fatti[h]) this.quadretto(h); return i * this.nj + j }
   /** Un punto va da q a p: chiama f(nx, ny, nz, quanto è entrato, k) per ogni faccia attraversata. ultimo: le facce che toccava già. */
   tocca(p, q, ultimo, f) {
     const L = this.casella(p[0], p[2]); if (!L) return; const T = this.T, stesso = (o) => ultimo.some((q) => { const u = q * 13; return o === u || T[o + 9] * T[u + 9] + T[o + 10] * T[u + 10] + T[o + 11] * T[u + 11] > 0.985 && Math.abs((T[o] - T[u]) * T[u + 9] + (T[o + 1] - T[u + 1]) * T[u + 10] + (T[o + 2] - T[u + 2]) * T[u + 11]) < 0.02 }) // anche il triangolo accanto, sullo stesso piano
@@ -137,6 +188,31 @@ function bordoIn(c, S, ax, ay, az, bx, by, bz, ux, uy, uz) {
   }
   if (meglio) meglio[1] = c.gira(...meglio[1]); return meglio
 }
+/** Dal mondo alle coordinate di un corpo, per sfiora e vicini: si prepara una volta e vale finché il corpo non gira. */
+const GIRO = new Float64Array(9), F0 = new Float64Array(6), prendiGiro = (c) => { const q = c.q, x = q[0], y = q[1], z = q[2], w = q[3]; GIRO[0] = 1 - 2 * (y * y + z * z); GIRO[1] = 2 * (x * y + w * z); GIRO[2] = 2 * (x * z - w * y); GIRO[3] = 2 * (x * y - w * z); GIRO[4] = 1 - 2 * (x * x + z * z); GIRO[5] = 2 * (y * z + w * x); GIRO[6] = 2 * (x * z + w * y); GIRO[7] = 2 * (y * z - w * x); GIRO[8] = 1 - 2 * (x * x + y * y) }
+/** Quel bordo passa almeno vicino a una delle scatole? Il conto secco di bordoIn, senza creare niente: quasi sempre la risposta è no, e bordoIn non serve. Un pelo più largo, così non scarta mai chi tocca. */
+function sfiora(c, S, ax, ay, az, bx, by, bz) {
+  const p = c.p, r0 = GIRO[0], r1 = GIRO[1], r2 = GIRO[2], r3 = GIRO[3], r4 = GIRO[4], r5 = GIRO[5], r6 = GIRO[6], r7 = GIRO[7], r8 = GIRO[8]
+  ax -= p[0]; ay -= p[1]; az -= p[2]; bx -= p[0]; by -= p[1]; bz -= p[2]; const x0 = r0 * ax + r1 * ay + r2 * az, y0 = r3 * ax + r4 * ay + r5 * az, z0 = r6 * ax + r7 * ay + r8 * az, x1 = r0 * bx + r1 * by + r2 * bz, y1 = r3 * bx + r4 * by + r5 * bz, z1 = r6 * bx + r7 * by + r8 * bz
+  for (let k = 0; k < S.length; k++) {
+    const { c: C, A, m } = S[k]; let t0 = 0, t1 = 1, fuori = false
+    for (let i = 0; i < 3; i++) { const a = A[i], M = m[i] + 1e-6, P = (x0 - C[0]) * a[0] + (y0 - C[1]) * a[1] + (z0 - C[2]) * a[2], d = (x1 - C[0]) * a[0] + (y1 - C[1]) * a[1] + (z1 - C[2]) * a[2] - P; if (Math.abs(d) < 1e-8) { if (Math.abs(P) > M) { fuori = true; break } continue } let u = (-M - P) / d, v = (M - P) / d; if (u > v) { const w = u; u = v; v = w } if (u > t0) t0 = u; if (v < t1) t1 = v; if (t0 > t1) { fuori = true; break } }
+    if (!fuori) return true
+  }
+  return false
+}
+/** I bordi fermi che possono entrare in c in questo passo, ognuno con le sole scatole che può raggiungere. */
+function vicini(c, z, R, gioco, bordi) {
+  const p = c.p, R2 = R * R, p0 = p[0], p1 = p[1], p2 = p[2], giro = (z.giroB = (z.giroB ?? 0) + 1), ia = Math.floor((p0 - R) / LATO), ib = Math.floor((p0 + R) / LATO), ja = Math.floor((p2 - R) / LATO), jb = Math.floor((p2 + R) / LATO)
+  for (let i = ia; i <= ib; i++) for (let j = ja; j <= jb; j++) {
+    const L = z.bordi(i, j); if (!L) continue; if (!z.vistiB || z.vistiB.length < z.B.length) { const V = z.vistiB; z.vistiB = new Uint32Array(z.B.length * 2); if (V) z.vistiB.set(V) } const visti = z.vistiB
+    for (let u = 0; u < L.length; u++) {
+      const k = L[u]; if (visti[k] === giro) continue; visti[k] = giro; const b = z.B[k], b0 = b[0], b1 = b[1], b2 = b[2], dx = b[3] - b0, dy = b[4] - b1, dz = b[5] - b2, D = dx * dx + dy * dy + dz * dz, t = limita(((p0 - b0) * dx + (p1 - b1) * dy + (p2 - b2) * dz) / D, 0, 1), ex = b0 + dx * t - p0, ey = b1 + dy * t - p1, ez = b2 + dz * t - p2; if (ex * ex + ey * ey + ez * ez >= R2 || !z.vivo(b[6])) continue
+      const fx = b0 - p0, fy = b1 - p1, fz = b2 - p2; for (let r = 0; r < 3; r++) { const g = r * 3; F0[r] = GIRO[g] * fx + GIRO[g + 1] * fy + GIRO[g + 2] * fz; F0[r + 3] = GIRO[g] * dx + GIRO[g + 1] * dy + GIRO[g + 2] * dz } const f0 = F0[0], f1 = F0[1], f2 = F0[2], d0 = F0[3], d1 = F0[4], d2 = F0[5]
+      let S = null; for (let h = 0; h < c.pezzi.length; h++) { const s = c.pezzi[h], C = s.c, t = limita(((C[0] - f0) * d0 + (C[1] - f1) * d1 + (C[2] - f2) * d2) / D, 0, 1), x = f0 + d0 * t - C[0], y = f1 + d1 * t - C[1], w = f2 + d2 * t - C[2]; if (Math.sqrt(x * x + y * y + w * w) < (s.r ??= Math.hypot(...s.m)) + gioco) (S ??= []).push(s) } if (S) bordi.push([b, S])
+    }
+  }
+}
 /** I dodici bordi delle scatole di un corpo, nelle sue coordinate: coppie di punti. */
 const LATI = []; for (let i = 0; i < 8; i++) for (const b of [1, 2, 4]) if (!(i & b)) LATI.push([i, i | b])
 const bordiDi = (s) => (s.bordi ??= [s].flatMap((s) => { const v = (i) => [0, 1, 2].map((k) => s.c[k] + A3(s, k, i)), A3 = (s, k, i) => (i & 1 ? 1 : -1) * s.m[0] * s.A[0][k] + (i & 2 ? 1 : -1) * s.m[1] * s.A[1][k] + (i & 4 ? 1 : -1) * s.m[2] * s.A[2][k]; return LATI.map(([a, b]) => [v(a), v(b)]) }))
@@ -163,13 +239,11 @@ export function avanza(c, dt, A) {
   const piani = A.piani.filter((q) => { const l = q.inv, x = l[0] * p[0] + l[8] * p[2] + l[12] + l[4] * p[1], z = l[2] * p[0] + l[10] * p[2] + l[14] + l[6] * p[1]; return Math.abs(x) < q.w / 2 + R && Math.abs(z) < q.d / 2 + R && Math.abs(p[1] - q.y) < R + 2 && !A.rotto?.(p[0], q.y, p[2]) })
   const altri = A.corpi.filter((q) => q !== c && q.pezzi && Math.hypot(q.p[0] - p[0], q.p[1] - p[1], q.p[2] - p[2]) < q.raggio + R + 0.3)
   // i bordi fermi che possono entrare in me: si cercano una volta per passo
-  const bordi = [], coppie = [], gioco = 0.05 + svelto * dt; if (c.pezzi) for (const z of A.zuppe) { const visti = new Set(); for (let i = Math.floor((p[0] - R) / LATO); i <= Math.floor((p[0] + R) / LATO); i++) for (let j = Math.floor((p[2] - R) / LATO); j <= Math.floor((p[2] + R) / LATO); j++) for (const k of z.spigoli.get(i * 100003 + j) ?? []) {
-    if (visti.has(k)) continue; visti.add(k); const b = z.B[k], dx = b[3] - b[0], dy = b[4] - b[1], dz = b[5] - b[2], t = limita(((p[0] - b[0]) * dx + (p[1] - b[1]) * dy + (p[2] - b[2]) * dz) / (dx * dx + dy * dy + dz * dz), 0, 1); if (Math.hypot(b[0] + dx * t - p[0], b[1] + dy * t - p[1], b[2] + dz * t - p[2]) < R && z.vivo(b[6])) { // solo le scatole che quel bordo può raggiungere in questo passo
-      const f = c.torna(b[0] - p[0], b[1] - p[1], b[2] - p[2]), d = c.torna(dx, dy, dz), D = dx * dx + dy * dy + dz * dz, S = c.pezzi.filter((s) => { const t = limita(((s.c[0] - f[0]) * d[0] + (s.c[1] - f[1]) * d[1] + (s.c[2] - f[2]) * d[2]) / D, 0, 1); return Math.hypot(f[0] + d[0] * t - s.c[0], f[1] + d[1] * t - s.c[1], f[2] + d[2] * t - s.c[2]) < Math.hypot(...s.m) + gioco }); if (S.length) bordi.push([b, S]) } } }
+  const bordi = [], coppie = [], gioco = 0.05 + svelto * dt; if (c.pezzi) prendiGiro(c); if (c.pezzi) for (const z of A.zuppe) vicini(c, z, R, gioco, bordi)
   // chi parte già infilato in qualcosa (l'ombrellone nel foro del tavolo) si sfila: quel bordo conta solo da quando ne è uscito
-  if (c.pezzi && (!c.esenti || c.esenti.size)) { const prima = c.esenti, E = (c.esenti = new Set()); for (const [b, S] of bordi) if (!prima || prima.has(b)) { const t = bordoIn(c, S, b[0], b[1], b[2], b[3], b[4], b[5], 0, 0, 0); if (t && t[2] > (prima ? 0.002 : 0.03)) E.add(b) } if (E.size) for (let i = bordi.length - 1; i >= 0; i--) if (E.has(bordi[i][0])) bordi.splice(i, 1) }
+  if (c.pezzi && (!c.esenti || c.esenti.size)) { const prima = c.esenti, E = (c.esenti = new Set()); for (const [b, S] of bordi) if ((!prima || prima.has(b)) && sfiora(c, S, b[0], b[1], b[2], b[3], b[4], b[5])) { const t = bordoIn(c, S, b[0], b[1], b[2], b[3], b[4], b[5], 0, 0, 0); if (t && t[2] > (prima ? 0.002 : 0.03)) E.add(b) } if (E.size) for (let i = bordi.length - 1; i >= 0; i--) if (E.has(bordi[i][0])) bordi.splice(i, 1) }
   // gli altri oggetti: solo le parti che si possono toccare
-  for (const B of altri) { const C = c.pezzi ?? [{ c: [0, 0, 0], m: mezzi }], dove = (o, s) => { const r = o.gira(...s.c); return [o.p[0] + r[0], o.p[1] + r[1], o.p[2] + r[2], Math.hypot(...s.m)] }, mie = C.map((s) => dove(c, s)), sue = B.pezzi.map((s) => dove(B, s)), tocco = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < a[3] + b[3] + gioco + Math.hypot(...B.v) * dt
+  for (const B of altri) { const C = c.pezzi ?? [{ c: [0, 0, 0], m: mezzi }], dove = (o, s) => { const r = o.gira(...s.c); return [o.p[0] + r[0], o.p[1] + r[1], o.p[2] + r[2], (s.r ??= Math.hypot(...s.m))] }, mie = C.map((s) => dove(c, s)), sue = B.pezzi.map((s) => dove(B, s)), tocco = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < a[3] + b[3] + gioco + Math.hypot(...B.v) * dt
     const S = B.pezzi.filter((_, i) => mie.some((a) => tocco(a, sue[i]))); if (S.length) coppie.push({ B, S, lati: c.pezzi ? S.map((s) => [s, c.pezzi.filter((_, i) => tocco(mie[i], sue[B.pezzi.indexOf(s)]))]) : [] }) }
   let tocca = 0, neve = 0, perso = false; c.veglia = Math.hypot(...v) + Math.hypot(...w) * 0.3 > 1.6 || !c.aTerra ? 0 : (c.veglia ?? 0) + dt; const stanca = Math.min(9, Math.max(0, c.veglia - 0.8) * 3) // un mucchio di cose si assesta, non trema per sempre
   for (let g = 0; g < n; g++) {
@@ -185,9 +259,9 @@ export function avanza(c, dt, A) {
       for (const { B, S } of coppie) { const V = c.punto(...PZ), O = B.punto(...PZ), t = inScatole(B, S, PZ[0], PZ[1], PZ[2], (V[0] - O[0]) * H * 1.5, (V[1] - O[1]) * H * 1.5, (V[2] - O[2]) * H * 1.5); if (t) C.push({ P: [...PZ], N: t[0], giu: t[1], duro: true, B }) }
     }
     if (c.pezzi) {
-      const V = [0, 0, 0], urto = (t, B, b) => { if (!t) return; if (t[2] >= 0.4) perso = true; else C.push({ P: t[0], N: [-t[1][0], -t[1][1], -t[1][2]], giu: t[2], duro: true, B, b }) }, scorre = (x, y, z, B) => { const u = c.punto(x, y, z), o = B ? B.punto(x, y, z) : V; return [(o[0] - u[0]) * H * 1.5, (o[1] - u[1]) * H * 1.5, (o[2] - u[2]) * H * 1.5] }
-      for (const [b, S] of bordi) { const t = bordoIn(c, S, b[0], b[1], b[2], b[3], b[4], b[5], ...scorre(limita(p[0], Math.min(b[0], b[3]), Math.max(b[0], b[3])), limita(p[1], Math.min(b[1], b[4]), Math.max(b[1], b[4])), limita(p[2], Math.min(b[2], b[5]), Math.max(b[2], b[5])))); urto(t, undefined, b) }
-      for (const { B, lati } of coppie) for (const [q, S] of lati) for (const [f, h] of bordiDi(q)) { const r = B.gira(...f), s = B.gira(...h), x = B.p[0], y = B.p[1], z = B.p[2]; urto(bordoIn(c, S, x + r[0], y + r[1], z + r[2], x + s[0], y + s[1], z + s[2], ...scorre(x + (r[0] + s[0]) / 2, y + (r[1] + s[1]) / 2, z + (r[2] + s[2]) / 2, B)), B) }
+      prendiGiro(c); const V = [0, 0, 0], urto = (t, B, b) => { if (!t) return; if (t[2] >= 0.4) perso = true; else C.push({ P: t[0], N: [-t[1][0], -t[1][1], -t[1][2]], giu: t[2], duro: true, B, b }) }, scorre = (x, y, z, B) => { const u = c.punto(x, y, z), o = B ? B.punto(x, y, z) : V; return [(o[0] - u[0]) * H * 1.5, (o[1] - u[1]) * H * 1.5, (o[2] - u[2]) * H * 1.5] }
+      for (const [b, S] of bordi) { if (!sfiora(c, S, b[0], b[1], b[2], b[3], b[4], b[5])) continue; const t = bordoIn(c, S, b[0], b[1], b[2], b[3], b[4], b[5], ...scorre(limita(p[0], Math.min(b[0], b[3]), Math.max(b[0], b[3])), limita(p[1], Math.min(b[1], b[4]), Math.max(b[1], b[4])), limita(p[2], Math.min(b[2], b[5]), Math.max(b[2], b[5])))); urto(t, undefined, b) }
+      for (const { B, lati } of coppie) for (const [q, S] of lati) for (const [f, h] of bordiDi(q)) { const r = B.gira(...f), s = B.gira(...h), x = B.p[0], y = B.p[1], z = B.p[2]; if (sfiora(c, S, x + r[0], y + r[1], z + r[2], x + s[0], y + s[1], z + s[2])) urto(bordoIn(c, S, x + r[0], y + r[1], z + r[2], x + s[0], y + s[1], z + s[2], ...scorre(x + (r[0] + s[0]) / 2, y + (r[1] + s[1]) / 2, z + (r[2] + s[2]) / 2, B)), B) }
     }
     c.tocchi = C // cosa sta toccando: per chi guarda da fuori (suoni, prove)
     if (C.length) {
@@ -228,7 +302,7 @@ export function attraversa(T, M, A, { scavo = 0 } = {}) {
   const mio = new Float32Array(n / 3 * 13); for (let i = 0; i < n / 3; i++) { const o = i * 13; for (let k = 0; k < 9; k++) mio[o + k] = W[i * 9 + k]; e.set(W[i * 9 + 3] - W[i * 9], W[i * 9 + 4] - W[i * 9 + 1], W[i * 9 + 5] - W[i * 9 + 2]).cross(f.set(W[i * 9 + 6] - W[i * 9], W[i * 9 + 7] - W[i * 9 + 1], W[i * 9 + 8] - W[i * 9 + 2])).normalize(); mio[o + 9] = e.x; mio[o + 10] = e.y; mio[o + 11] = e.z }
   const incontra = (F, o, p, g) => { for (let k = 0; k < 3; k++) { if (Math.min(F[o + k], F[o + 3 + k], F[o + 6 + k]) > Math.max(p[k], p[k + 3]) + g || Math.max(F[o + k], F[o + 3 + k], F[o + 6 + k]) < Math.min(p[k], p[k + 3]) - g) return false } return true }
   for (const z of A.zuppe) {
-    const L = new Set(), S = new Set(); for (let q = Math.floor((a[0] - 0.4) / LATO); q <= Math.floor((b[0] + 0.4) / LATO); q++) for (let g = Math.floor((a[2] - 0.4) / LATO); g <= Math.floor((b[2] + 0.4) / LATO); g++) { const h = q * 100003 + g; for (const k of z.celle.get(h) ?? []) if (!L.has(k) && z.vivo(k)) L.add(k); for (const k of z.spigoli.get(h) ?? []) if (z.vivo(z.B[k][6])) S.add(k) }
+    const L = new Set(), S = new Set(); for (let q = Math.floor((a[0] - 0.4) / LATO); q <= Math.floor((b[0] + 0.4) / LATO); q++) for (let g = Math.floor((a[2] - 0.4) / LATO); g <= Math.floor((b[2] + 0.4) / LATO); g++) { for (const k of z.facce(q, g) ?? []) if (!L.has(k) && z.vivo(k)) L.add(k); for (const k of z.bordi(q, g) ?? []) if (z.vivo(z.B[k][6])) S.add(k) }
     const T1 = [...L].map((k) => [z.T, k * 13]).filter(([F, o]) => incontra(F, o, [...a, ...b], 0.4)), visti = new Set()
     for (let i = 0; i < n; i += 3) for (let j = 0; j < 3; j++) { const x = (i + j) * 3, y = (i + (j + 1) % 3) * 3, p = [W[x], W[x + 1], W[x + 2], W[y], W[y + 1], W[y + 2]], k = [p.slice(0, 3), p.slice(3)].map((q) => q.map((w) => Math.round(w * 500)).join()).sort().join(' '); if (visti.has(k)) continue; visti.add(k); const V = T1.filter(([F, o]) => incontra(F, o, p, 0.4)); if (V.length) quanto(V, p, 'struttura') }
     const T2 = Array.from({ length: n / 3 }, (_, i) => [mio, i * 13]); for (const k of S) quanto(T2, z.B[k], 'palo o bordo')

@@ -30,6 +30,10 @@ await p.evaluate(async () => {
 const scatta = async (nome) => writeFileSync(`${DOVE}/${nome}.jpg`, Buffer.from((await p.evaluate(() => { T.sc.disegna(0); return T.sc.r.domElement.toDataURL('image/jpeg', 0.92) })).split(',')[1], 'base64'))
 const film = async (nome, s, cosa) => { let k = 0; for (let i = 0; i < s * 30; i += +ogni) { await p.evaluate(async (n, i, cosa) => { const f = new Function('t', 'T', cosa); for (let j = 0; j < n; j++) { f((i + j) / 30, T); j < n - 1 ? await T.svelto(1 / 30) : T.passo() } }, +ogni, i, cosa); await scatta(`${nome}-${String(k++).padStart(3, '0')}`) } }
 
+/** PROFILO=1: chi consuma il tempo nell'urto. */
+const registra = async () => { if (!process.env.PROFILO) return null; const spia = await p.createCDPSession(); await spia.send('Profiler.enable'); await spia.send('Profiler.start'); return spia }
+const chiConsuma = async (spia) => { if (!spia) return; const { profile: F } = await spia.send('Profiler.stop'), N = new Map(F.nodes.map((n) => [n.id, n])), su = new Map(), tot = new Map(); for (const n of F.nodes) for (const c of n.children ?? []) su.set(c, n.id); F.samples.forEach((id, k) => { const visti = new Set(); for (let j = id; j; j = su.get(j)) { const { functionName: f, url, lineNumber: l } = N.get(j).callFrame, nome = `${f || '?'} ${url.split('/').pop().split('?')[0]}:${l + 1}`; if (!visti.has(nome)) { visti.add(nome); tot.set(nome, (tot.get(nome) ?? 0) + F.timeDeltas[k] / 1000) } } }); console.log([...tot].sort((x, y) => y[1] - x[1]).slice(0, 45).map(([n, t]) => `${Math.round(t)} ms ${n}`).join('\n')) }
+
 const SCENE = {
   // nevica al rifugio: chi si alza il cappuccio, chi si mette il giubbotto, chi entra, la neve addosso che si scrolla; poi smette
   nevica: async () => {
@@ -148,6 +152,21 @@ const SCENE = {
       await p.evaluate(async () => { T.L.y = -0.7; await T.svelto(3) }); await p.evaluate(() => T.vai(0.05)); await scatta(`lama-${caso}-7`); console.log(await dì(), await p.evaluate(() => JSON.stringify({ slitta: T.slitta && { corpo: !!T.slitta.corpo, giu: T.slitta.f.giu, vita: T.slitta.vita }, uno: T.n1 && { vivo: T.n1.vivo, lotta: T.n1.lotta?.R.fase, stato: T.n1.stato }, ospite: T.ospite && T.ospite.rif.stato })))
     }
   },
+  // si arriva a un rifugio e subito salta tutto: quanto dura il fotogramma peggiore, senza contare il disegno (RIFUGI=quanti)
+  arrivo: async () => {
+    for (let n = 0; n < +(process.env.RIFUGI ?? 3); n++) {
+      const che = await p.evaluate(async (n) => {
+        const M = T.M, q = M.festa.posti[n * 2 % M.festa.posti.length], prima = new Set(M.mobili.gruppi.map((g) => g.R)), A = (T.A = { q, i: 0, vero: T.sc.disegna, t: [] }); T.fissa = null; T.X.azione.crea(); T.metti(q.x + 14, q.z + 14, 0, 0); T.sc.disegna = () => {}
+        const fine = performance.now() + 6e4; while (performance.now() < fine && !A.g) { T.d.v = 0; T.passo(); A.i++; await new Promise((r) => setTimeout(r, 6)); A.g = M.mobili.gruppi.find((g) => g.pezzi.length > 4 && !prima.has(g.R) && Math.hypot(g.x - q.x, g.z - q.z) < 45 && M.persone?.sfuse) }
+        if (!A.g) { T.sc.disegna = A.vero; return null } A.o = [...A.g.pezzi].sort((a, b) => a.y - b.y).find((o) => !M.mobili.bimbo(o)); A.pronta = A.g.Z?.pronta ?? false; return q.nome
+      }, n); if (!che) { console.log('arrivo', n, 'nessun mobile'); continue }
+      const spia = await registra(); await p.evaluate(() => { const { A, d, X, S, sc } = T, o = A.o, a = performance.now(); X.azione.granate.scoppia(S, sc, X.azione, o.x + 1.2, o.y + 0.2, o.z + 0.6, 'granata'); A.botto = performance.now() - a; d.v = 0; T.passo(); A.t.push(performance.now() - a) }); await chiConsuma(spia)
+      console.log('arrivo', n, await p.evaluate(async () => { const { A, M } = T, o = A.o, t = A.t
+        for (let k = 0; k < 120; k++) { const a = performance.now(); T.d.v = 0; T.passo(); t.push(performance.now() - a); await new Promise((r) => setTimeout(r, 2)) } T.sc.disegna = A.vero
+        const f = [...t].sort((a, b) => b - a), dy = M.altezza(o.x + 6, o.z + 5); T.fissa = { da: [o.x + 6, Math.max(dy + 1, o.y + 2.6), o.z + 5], a: [o.x, o.y + 0.6, o.z] }; await T.vai(0.1)
+        return JSON.stringify({ rifugio: A.q.nome, attesa: A.i, eraPronta: A.pronta, triangoli: A.g.Z?.n, mossi: M.mobili.conti.mossi, sfuse: M.persone.sfuse.tutte.length, svegli: M.persone.sfuse.svegli.size, botto: Math.round(A.botto), 'botto e primo': Math.round(t[0]), peggiore: Math.round(f[0]), quando: t.indexOf(f[0]), poi: f.slice(1, 5).map(Math.round), mediana: +f[60].toFixed(1) }) })); await scatta(`arrivo-${n}`)
+    }
+  },
   // il chiosco del bar: piano lo ferma, spingendo cede, di slancio si spacca; la motoslitta apre un buco; una carica lo butta giù. CASI=piano,slancio,slitta,scoppio
   chiosco: async () => {
     for (const caso of (process.env.CASI ?? 'piano,slancio,slitta,scoppio').split(',')) {
@@ -159,11 +178,11 @@ const SCENE = {
         const lato = via.v ? [1, 0] : [0, 1]; T.occhio = (l, d, su, giu = 1) => { const [x, z] = T.mondo(via.u * l + lato[0] * d, via.v * l + lato[1] * d), [a, e] = T.mondo(0, -0.4); T.fissa = { da: [x, Math.max(M.altezza(x, z) + 0.8, C.B.G.position.y + su), z], a: [a, C.B.G.position.y + giu, e] } }
         if (caso !== 'scoppio') { const o = T.q = Z.lista.find((o) => (caso === 'slitta' ? o.nome.startsWith('sportiva') : o.nome.startsWith('gatto')) && !o.guidato && !o.perso && o.vita > 0.6 && !o.usato); o.usato = true; const L = caso === 'slitta' ? 26 : caso === 'piano' ? 6.4 : 12, [x, z] = T.mondo(via.u * L, via.v * L); await T.prendi(o, { x, z, r: Math.atan2(b.x - x, z - b.z) }) }
         T.occhio(6.5, 6, 2.6, 1.2); await T.vai(0.1); return JSON.stringify({ posto: b.nome, via, fatto: C.pronta, muri: T.muri, n: C.pezzi.length }) }, caso)); await scatta(`chiosco-${caso}-0`)
-      const spia = process.env.PROFILO && await p.createCDPSession(); if (spia) { await spia.send('Profiler.enable'); await spia.send('Profiler.start') } // PROFILO=1: chi consuma il tempo nell'urto
+      const spia = await registra()
       for (let i = 1; i <= 9; i++) {
         await p.evaluate(async (caso, i) => { const C = T.M.chiosco, passo = async (s) => { const P0 = T.passo; const d0 = T.sc.disegna; let td = 0; T.sc.disegna = function (...a) { const t = performance.now(), r = d0.apply(this, a); td += performance.now() - t; return r }; T.passo = () => { td = 0; const t = performance.now(), prima = C.rotto; P0(); const conti = Math.round(performance.now() - t - td); if (C.rotto) { T.max = Math.max(T.max, Math.round(td)); if (!prima) T.rompe = conti; else T.conti = Math.max(T.conti ?? 0, conti) } }; await T.svelto(s); T.passo = P0; T.sc.disegna = d0 }
           if (caso === 'scoppio') { if (i === 1) { const [x, z] = T.mondo(0.4, 1.6); T.X.azione.granate.scoppia(T.S, T.sc, T.X.azione, x, T.M.altezza(x, z) + 0.2, z, 'granata') } } else T.L.y = caso === 'piano' && i < 6 ? 0.4 : 1
-          if (caso === 'slitta' && !C.rotto) { for (let k = 0; k < 150 && !C.rotto; k++) { if (i === 1 && k < 3 && T.q) { const f = T.q.f, v = 15; f.vx = Math.sin(f.rotta) * v; f.vz = -Math.cos(f.rotta) * v } await passo(1 / 30) } await passo(0.1) } else if (caso === 'slancio' && i === 1) { for (let k = 0; k < 240 && !C.rotto; k++) await passo(1 / 30); await passo(0.12) } else await passo(i < 5 ? 0.3 : i < 8 ? 0.6 : 1.6); if (i === 7) T.L.y = 0; if (i === 9) T.occhio(-2.2, 3.4, 2.1, 0.3); await T.vai(0.05) }, caso, i); if (spia && i === 1) { const { profile: F } = await spia.send('Profiler.stop'), N = new Map(F.nodes.map((n) => [n.id, n])), su = new Map(), tot = new Map(); for (const n of F.nodes) for (const c of n.children ?? []) su.set(c, n.id); F.samples.forEach((id, k) => { const visti = new Set(); for (let j = id; j; j = su.get(j)) { const { functionName: f, url, lineNumber: l } = N.get(j).callFrame, nome = `${f || '?'} ${url.split('/').pop().split('?')[0]}:${l + 1}`; if (!visti.has(nome)) { visti.add(nome); tot.set(nome, (tot.get(nome) ?? 0) + F.timeDeltas[k] / 1000) } } }); console.log([...tot].sort((x, y) => y[1] - x[1]).slice(0, 45).map(([n, t]) => `${Math.round(t)} ms ${n}`).join('\n')) }
+          if (caso === 'slitta' && !C.rotto) { for (let k = 0; k < 150 && !C.rotto; k++) { if (i === 1 && k < 3 && T.q) { const f = T.q.f, v = 15; f.vx = Math.sin(f.rotta) * v; f.vz = -Math.cos(f.rotta) * v } await passo(1 / 30) } await passo(0.1) } else if (caso === 'slancio' && i === 1) { for (let k = 0; k < 240 && !C.rotto; k++) await passo(1 / 30); await passo(0.12) } else await passo(i < 5 ? 0.3 : i < 8 ? 0.6 : 1.6); if (i === 7) T.L.y = 0; if (i === 9) T.occhio(-2.2, 3.4, 2.1, 0.3); await T.vai(0.05) }, caso, i); if (i === 1) await chiConsuma(spia)
         await scatta(`chiosco-${caso}-${i}`); console.log(i, await dì()) }
     }
   },
