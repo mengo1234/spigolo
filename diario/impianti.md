@@ -112,7 +112,13 @@ Che cosa resta debole: da vicinissimo, in piena ombra, la pietra resta scura e p
 
 A rifugi: `coltre` e `cuscino` si importano ancora da `src/edile.js`, con la stessa firma. `src/casa.js` e `src/rifugi-veri.js` non sono stati toccati.
 
-Che cosa resta debole: a luce radente le onde del vento sui tetti ripidi si vedono un po' troppo; la neve caduta dal tetto non fa ancora un mucchio a terra.
+Che cosa resta debole: a luce radente le onde del vento sui tetti ripidi si vedono un po' troppo.
+
+## I mucchi sotto le gronde
+
+`src/caduta-tetti.js`: dove dal tetto manca una lastra, a terra c'è il suo mucchio, grande quanto quello che manca. Zolle, fessure azzurre, blocchi smussati e qualche pezzo rotolato più in là. Non cade su terrazze, soglie, vialetti e strade. Il cantiere lo segna con `C.caduta`; il dato viaggia nel secondo punto della linea di gronda (`gocce`). Meno dello 0,5% di triangoli e due o tre disegni in più nelle viste provate.
+
+Che cosa resta debole: ci si passa attraverso, come nelle dune già presenti contro i muri; accanto ai passaggi i mucchi restano bassi e più lisci.
 
 A natura: in `src/aperto.js` il pietrisco è riscritto e gli strati della roccia si allargano da 35 a 120 metri; `src/massi.js` usa le forme scolpite se ci sono, e cambia modello prima (soglie aggiornate in `prove/massi-3d.mjs`); `affioramenti` è nei livelli di `src/qualita.js`.
 A rifugi: in `src/disegni.js` lo strato `neve` prende la pelle da `src/neve-sopra.js`; forma della coltre e ghiaccioli non li ho toccati. La voce `crosta` di `src/edifici-livelli.js` non serve più a nessuno.
