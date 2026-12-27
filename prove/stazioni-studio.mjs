@@ -24,6 +24,7 @@ const scene = {
   insieme: ['monte', [13, 10, 48], [-9, 3.3, 1], 48],
 }
 // Le nuove viste si chiedono esplicitamente, così il giro della cabinovia resta leggero.
+scene['nastro'] = ['ingresso', [-22, 2.2, 18.2], [-13, 3.8, 8], 48]; scene['fronte'] = ['ingresso', [2, 2, 26], [-6, 4, 8], 60]
 const base = Object.keys(scene)
 Object.assign(scene, {
   'tetto-alto': ['valle', [14, 34, -62], [10, 0, 6], 45],

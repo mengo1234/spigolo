@@ -2,11 +2,12 @@
 // pubbliche, dalle panoramiche a 360° e dal satellite (solo guardate: qui è tutto geometria nostra).
 // Coordinate di stazione: le funi corrono lungo z, la linea parte verso z negativa, il giro dei veicoli sta a z positiva;
 // a valle si sale a x = −2,5, a monte si arriva a x = +2,5.
+import { lettere3D, misura, sagoma3D } from './lettere.js'
 import { GLSL_NEVE_SOPRA, conNeveSopra, luccica } from './neve-sopra.js'
 import * as THREE from 'three'
 import { massa } from './biglietteria.js'
 import { massaTettoia, TAPPETI } from './tettoia-valle.js'
-import { negozio, salaAlta, torrente } from './facciata-valle.js'
+import { negozio, pelleFacciata, salaAlta, torrente } from './facciata-valle.js'
 import { scrittaVetrata } from './segno-racines.js'
 import { garittaRinneralm } from './garitta-rinneralm.js'
 import { ponteValle } from './ponte-valle.js'
@@ -122,6 +123,19 @@ function insegna(testo, sotto, { fondo = null, tinta = '#14336b', sotto: tenue =
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
 }
 
+const CIME = [['#d3222a', [[0, 1], [0.3, 0.1], [0.52, 0.1], [0.56, 1], [0.38, 1], [0.39, 0.45], [0.2, 1]]], ['#2076c8', [[0.58, 1], [0.6, 0.38], [0.82, 0.05], [1.1, 1], [0.88, 1], [0.76, 0.6], [0.74, 1]]]]
+/** Le insegne delle stazioni a lettere scatolate, col marchio in rilievo e i distanziali: stessi posti e misure del disegno di insegna(). Sui vetri e sotto i 2 metri restano adesive. */
+function scatolata(C, testo, sotto, w, x, y, z, ry, { fondo = null, tinta: t = '#14336b', sotto: tenue = '#3a5f9e', monte = null, vetrata = false } = {}) {
+  if (vetrata || w < 2) return false
+  const T0 = monte ? testo : testo.toUpperCase(), k = w / 1024, X = (u) => (u - 512) * k, Y = (v) => (100 - v) * k, aria = 0.022, L = misura(T0, 'marca', aria); if (!L || (sotto && !misura(sotto, 'dritta'))) return false
+  const px = Math.min(monte ? 140 : 122, 780 / L), largo = L * px, mx = 580 - largo / 2 - 150, my = sotto ? 26 : 48, d = Math.min(0.09, Math.max(0.022, px * k * 0.1)), pezzo = (g, c, dz = 0.03) => C.add([[g.translate(0, 0, dz), x, y, z, 0, ry, 0]], T('lucido', c), false)
+  pezzo(lettere3D(T0, 'marca', px * k, X(580), Y(sotto ? 78 : 100), d, undefined, aria), t); if (sotto) pezzo(lettere3D(sotto, 'dritta', Math.min(48, 960 / misura(sotto, 'dritta')) * k, X(540), Y(164), d * 0.5, 0.003), tenue)
+  if (monte) { pezzo(sagoma3D([[[-40, -100], [34, -14], [60, -50], [80, -28], [130, -100]]], k, X(mx), Y(my), d), monte); pezzo(sagoma3D([Array.from({ length: 22 }, (_, i) => [-8 + 17 * Math.cos(i / 11 * PI), -4 + 17 * Math.sin(i / 11 * PI)])], k, X(mx), Y(my), d), '#e8a31c') }
+  else for (const [c, p] of CIME) pezzo(sagoma3D([p.map(([a, b]) => [a, -b])], 98 * k, X(mx), Y(my), d), c)
+  if (fondo) C.add([[scatola(w, w * 200 / 1024, 0.045, 0.02), x + 0.005 * Math.sin(ry), y, z + 0.005 * Math.cos(ry), 0, ry, 0]], T('lucido', fondo), false)
+  return true
+}
+
 // ───────── Il cantiere: si aggiungono pezzi, alla fine si fondono per materiale
 export function cantiere(sito = {}) {
   const G = new THREE.Group(), casse = new Map(), appoggi = [], giranti = new Giranti(), targhe = [], tratti = [], muri = (G.userData.muri = []), C = {
@@ -159,6 +173,7 @@ export function cantiere(sito = {}) {
       return G
     },
     scritta(testo, sotto, w, x, y, z, ry, stile) {
+      if (scatolata(C, testo, sotto, w, x, y, z, ry, stile)) return
       const o = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 200 / 1024), new THREE.MeshStandardMaterial({ map: insegna(testo, sotto, stile), roughness: 0.4, transparent: !stile?.fondo }))
       o.position.set(x, y, z); o.rotation.y = ry; G.add(o)
     },
@@ -544,7 +559,7 @@ const STAZIONI = {
       C.add([-7, -3.4, 0.2].map((z) => [scatola(2 * X - 0.3, 0.32, 0.22), 0, 5.55, z]), C.larice2)
       puleggia(C, 0xe0a91a); rotaia(C, -0.6); C.add([[scatola(0.32, 0.3, 11), 0.9, 4.75, -4], [scatola(0.32, 0.3, 11), -0.9, 4.75, -4], [scatola(1.5, 0.12, 2.6), 0, 4.95, -3.4]], C.giallo); sottoPiano(C, C.motrice, 4.9); lama(C, -7.6, -6.2, 4.5, 1.2); lama(C, -0.4, 0.5, 4.5, 1.2)
       uscita(C, { da: -8.6, a: -12.8 }); imbarco(C, 4, { zN: 5.4, zC: 7.4 })
-      const stile = { tinta: '#1b2a3a', monte: '#1b8c96' }; C.scritta('Jaufen Lift', '', 7.4, 0, 5.2, z1 + 0.09, 0, stile); C.scritta('Jaufen Lift', '', 4, 0, 5.72, z0 - 0.09, PI, stile)
+      const stile = { tinta: '#f3f1ea', monte: '#2ba5ae' }; C.scritta('Jaufen Lift', '', 7.4, 0, 5.2, z1 + 0.09, 0, stile); C.scritta('Jaufen Lift', '', 4, 0, 5.72, z0 - 0.09, PI, stile)
       casotto(C, 7.9, 1.6, { stile: 'legno' }); C.steccato([[-6.6, 4], [-6.6, 11]]); C.banco([[-6.7, -9], [-6.7, 2]], 1.8, 0.55); C.blocco(X, zc, 0.4, L); C.blocco(-X, zc, 0.4, L)
     },
     monte(C) { // fascia antracite, filo azzurro, volta bassa e scura; sotto il casotto di larice e una colonna sola verso la linea
@@ -921,16 +936,16 @@ function salone(C, D) {
 function partenza(C, D) {
   // misure dal satellite: circa 85 m di fronte in tutto; a ovest (+x) l'ala col tetto a falde, il corpo vetrato a est
   const { d, z } = D, ala = 22, w = D.w - ala, x = D.x - ala / 2, davanti = z + d / 2, su = 2.6 // il piano vetrato sta al livello della neve dietro, dove si sale in cabinovia: un piano intero sopra la strada
-  const intonaco = T('intonaco', 0xe9e7e2), antracite = T('lucido', 0x2a2e33), cielo = T('cielo', 0x6f93b3)
+  const intonaco = T('intonaco', 0xe9e7e2), antracite = T('lucido', 0x2a2e33)
   const larice = [0xa9713f, 0x8f5f35, 0xba8550].map((c) => T('legno', c))
   // zoccolo: intonaco, portoni scuri, finestre a nastro e le bacheche delle piste
   negozio(C, { x, z, w, d, davanti, su }, scatola, intonaco, antracite); C.add([[scatola(w + 1.2, 0.45, d + 3.4, 0.08), x, 3.82 + su, z + 1.6]], intonaco)
-  const buio = [], luci = []
+  const buio = []
   for (const [u, lu] of [[-26, 4.6], [-18.5, 4.2], [-12.8, 3.4], [15.5, 5.2], [23, 4.4]]) buio.push([scatola(lu, 2.7, 0.14), x + u, 1.35, davanti + 0.03])
   const liste = [], telai = []; for (const [g, bx0] of buio) { const lu = g.parameters.width; for (let y = 0.42; y < 2.6; y += 0.3) liste.push([scatola(lu - 0.1, 0.025, 0.03), bx0, y, davanti + 0.115]); for (let k = 1; k < 4; k++) liste.push([scatola(0.02, 2.6, 0.025), bx0 - lu / 2 + k * lu / 4, 1.35, davanti + 0.112]); for (const l of [-1, 1]) telai.push([scatola(0.12, 2.86, 0.2), bx0 + l * (lu / 2 + 0.05), 1.42, davanti + 0.06]); telai.push([scatola(lu + 0.24, 0.12, 0.2), bx0, 2.78, davanti + 0.06], [scatola(0.5, 0.05, 0.06), bx0, 1.05, davanti + 0.14]) }
   C.minuto(liste, C.pannello2); C.minuto(telai, C.grigio)
-  for (let u = -w / 2 + 2; u < w / 2 - 3; u += 2.9) luci.push([scatola(2.5, 1.25, 0.1), x + u + 1.2, 4.75, davanti + 0.02])
-  C.add(buio, antracite); C.add(luci, cielo, false)
+  pelleFacciata(C, { x, w, davanti, su, buchi: [...buio.map(([g, c]) => [c - g.parameters.width / 2 - 0.1, c + g.parameters.width / 2 + 0.1]), [x - 8.3, x + 7.45]].sort((a, b) => a[0] - b[0]) })
+  C.add(buio, antracite)
   // piano alto, arretrato: tutto vetro con i montanti scuri; a un capo il rivestimento di larice
   const zc = z - 1.1, pd = d - 2.2, pw = w * 0.82, px = x - w * 0.09
   salaAlta(C, { px, pw, zc, pd, su }, scatola)

@@ -14,6 +14,7 @@ import { Mobili } from './mobili.js'
 import { Brecce } from './breccia.js'
 import { Crolli } from './crolli.js'
 import { compilaPrima } from './ombre.js'
+import { striscione, bandierine } from './striscione.js'
 
 /** Quali rifugi fanno festa. La prima è quella grande, accanto alla cabinovia di partenza. */
 const FESTE = [
@@ -81,35 +82,24 @@ export function neveVista(mondo, q, oltre = 12) {
   const legge = (Q) => (u, v) => { const a = (u - x0) / passo, b = (v - z0) / passo, i = Math.floor(a), j = Math.floor(b); if (i < 0 || j < 0 || i >= nx - 1 || j >= nz - 1) return terra(u, v); const f = a - i, g = b - j, k = j * nx + i; return (Q[k] * (1 - f) + Q[k + 1] * f) * (1 - g) + (Q[k + nx] * (1 - f) + Q[k + nx + 1] * f) * g }
   const neve = legge(H); neve.cima = legge(A); return neve // cima: la cosa più alta sopra quel punto (i tetti)
 }
-function scrittaGrande(testo, sotto, largo) {
-  const c = document.createElement('canvas'); c.width = 768; c.height = 192; const x = c.getContext('2d')
-  x.fillStyle = '#b3161d'; x.fillRect(0, 0, 768, 192); x.strokeStyle = '#fff5df'; x.lineWidth = 8; x.strokeRect(10, 10, 748, 172)
-  x.fillStyle = '#fff5df'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 104px "Barlow Condensed", sans-serif'; x.fillText(testo, 384, sotto ? 78 : 100, 700)
-  if (sotto) { x.fillStyle = '#ffd76a'; x.font = '700 40px "Barlow Condensed", sans-serif'; x.fillText(sotto, 384, 152, 700) }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
-  const o = new THREE.Mesh(new THREE.PlaneGeometry(largo, largo / 4), new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.25 }))
-  return o
-}
-
-
 const matLuce = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), matFilo = new THREE.MeshStandardMaterial({ color: 0x1d2025, roughness: .8 }), matCose = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72, side: THREE.DoubleSide })
 const COLORI_LUCE = ['#ff3b30', '#ffd21f', '#35e06a', '#2fa8ff', '#ff4fd0', '#ffffff'].map((c) => new THREE.Color(c).multiplyScalar(1.7)), CALDA = new THREE.Color('#ffd9a0').multiplyScalar(1.5), SCI = ['#d8232a', '#1668d0', '#f2b01e', '#10a37f', '#7b2d8e', '#ff6a1a', '#eef1f4']
 /** Fili di lampadine e bandierine fra i pali: una maglia per i fili, una per le lampadine, una per le stoffe. */
 function festoni(G, W, D, grande, tranquilla) {
-  const filo = [], stoffa = [], lampade = [], pali = [], tocca = (l, a, b, c, col) => { for (const p of [a, b, c]) l.push(...p, col.r, col.g, col.b) }
+  const filo = [], lembi = [], lampade = [], pali = []
   const X = W / 2 - .2, Z = D / 2 - .2, alto = grande ? 4.4 : 3.35; for (const [x, z] of [[-X, -Z], [X, -Z], [-X, Z], [X, Z]]) pali.push([x, z, alto + (grande ? .9 : .25)])
   const tira = (a, b, pancia, bandierine) => {
     const L = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(4, Math.round(L / .42)), p = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - pancia * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t], dx = (b[0] - a[0]) / L, dz = (b[2] - a[2]) / L
     for (let i = 0; i < n; i++) { const u = p(i / n), v = p((i + 1) / n), m = p((i + .5) / n), r = .006; for (const [ox, oy, oz] of [[0, r, 0], [-dz * r, 0, dx * r]]) { filo.push(u[0] - ox, u[1] - oy, u[2] - oz, v[0] - ox, v[1] - oy, v[2] - oz, v[0] + ox, v[1] + oy, v[2] + oz, u[0] - ox, u[1] - oy, u[2] - oz, v[0] + ox, v[1] + oy, v[2] + oz, u[0] + ox, u[1] + oy, u[2] + oz) }
-      if (bandierine) { C.set(SCI[(i * 3) % 7]); const w = .13, k = .05 * Math.sin(i * 2.1); tocca(stoffa, [m[0] - dx * w, m[1], m[2] - dz * w], [m[0] + dx * w, m[1], m[2] + dz * w], [m[0] - dz * k, m[1] - .29, m[2] + dx * k], C) } else lampade.push([m[0], m[1] - .045, m[2]]) }
+      if (bandierine) { C.set(SCI[(i * 3) % 7]); lembi.push({ p: m, d: [dx, dz], c: C.clone() }) } else lampade.push([m[0], m[1] - .045, m[2]]) }
   }
   if (grande) { tira([-X, 4.4, Z], [X, 4.4, Z], .7); tira([-X, 4.4, -Z], [-X, 4.4, Z], .45); tira([X, 4.4, -Z], [X, 4.4, Z], .45); tira([-X, 4.5, -Z], [X, 4.5, Z], .85); tira([X, 4.5, -Z], [-X, 4.5, Z], .85); tira([-X, 3.6, Z], [X, 3.6, Z], .35, true) }
   else { tira([-X, 3.35, Z], [X, 3.35, Z], .4); tira([-X, 3.35, -Z], [-X, 3.35, Z], .35); tira([X, 3.35, -Z], [X, 3.35, Z], .35); if (!tranquilla) { tira([-X, 3.2, -Z], [X, 3.3, Z], .55, true); tira([X, 3.2, -Z], [-X, 3.3, Z], .55, true) } else tira([-X, 3.25, -Z], [X, 3.3, Z], .5) }
   const gf = new THREE.BufferGeometry(); gf.setAttribute('position', new THREE.Float32BufferAttribute(filo, 3)); gf.computeVertexNormals(); const f = new THREE.Mesh(gf, matFilo); G.add(f)
-  if (stoffa.length) { const n = stoffa.length / 6, p = new Float32Array(n * 3), c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p.set(stoffa.slice(i * 6, i * 6 + 3), i * 3); c.set(stoffa.slice(i * 6 + 3, i * 6 + 6), i * 3) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); const o = new THREE.Mesh(g, matCose); o.castShadow = true; G.add(o) }
+  let stoffe = null; if (lembi.length) G.add(stoffe = bandierine(lembi))
   const luci = new THREE.InstancedMesh(new THREE.SphereGeometry(.034, 8, 6).scale(1, 1.25, 1), matLuce, lampade.length); lampade.forEach((p, i) => { luci.setMatrixAt(i, M4.makeTranslation(...p)); luci.setColorAt(i, tranquilla ? CALDA : COLORI_LUCE[i % 6]) }); luci.frustumCulled = false; G.add(luci)
   const palo = new THREE.InstancedMesh(new THREE.CylinderGeometry(.045, .062, 1, 9).translate(0, .5, 0), new THREE.MeshStandardMaterial({ color: 0x6b4a30, roughness: .85 }), pali.length); pali.forEach(([x, z, h], i) => palo.setMatrixAt(i, M4.makeScale(1, h, 1).setPosition(x, 0, z))); palo.castShadow = true; palo.userData.urto = true; G.add(palo)
-  return { luci, n: lampade.length, pali, lampade }
+  return { luci, n: lampade.length, pali, lampade, stoffe }
 }
 /** Le bandiere del Tirolo (bianco sopra, rosso sotto), che sventolano: una maglia sola. */
 function bandiere(G, punti) {
@@ -135,7 +125,8 @@ function monta(festa, q) {
   G.position.set(q.x, q.y, q.z); G.rotation.y = q.rot; G.updateMatrixWorld(true)
   const cr = Math.cos(q.rot), sr = Math.sin(q.rot), mondoDa = (u, v) => [q.x + u * cr + v * sr, q.z - u * sr + v * cr], libero = (u, v, margine = -1) => { const [x, z] = mondoDa(u, v); return mondo.piste.vicina(x, z).margine < margine && !mondo.paese?.occupato(x, z) && Math.abs(suolo(u, v)) < 3.2 }
   const F = festoni(G, W, D, q.grande, tranquilla), sventola = bandiere(G, (q.grande ? F.pali : F.pali.slice(2, 3)).map(([x, z, h]) => [x, h - .1, z]))
-  if (S.cosa.insegna) { const [testo, sotto, largo] = S.cosa.insegna, o = scrittaGrande(testo, sotto, largo); o.position.set(0, q.grande ? 5.05 : 3.1, -D / 2 + .12); G.add(o) }
+  let telo = null
+  if (S.cosa.insegna) { const [testo, sotto, largo] = S.cosa.insegna, x = W / 2 - .2, y = q.grande ? 5.16 : 3.5; telo = striscione({ testo, sotto: sotto || 'Griaß enk · Benvenuti', largo, pali: [[-x, y, -D / 2 + .2], [x, y, -D / 2 + .2]], tinte: { Kalcheralm: 'verde', Saxnerhütte: 'blu' }[q.nome] ?? 'rosso' }); G.add(telo) }
   // il lato libero dove stanno i bambini, l'angelo di neve e gli sci da infilare: fuori pista e in piano
   const inCasa = (x, z) => { const c = q.casa, [m, da, a] = c?.piazzale ?? [10.5, -5, 11]; if (!c) return false; const k = Math.cos(c.rot), n = Math.sin(c.rot), dx = x - c.p[0], dz = z - c.p[1], lx = dx * k - dz * n, lz = dx * n + dz * k; return Math.abs(lx) < m + .6 && lz > da - 1 && lz < a + .6 }
   const buono = (u, v) => { const [x, z] = mondoDa(u, v); return libero(u, v) && !gelato(mondo, x, z) && !inCasa(x, z) }
@@ -164,7 +155,7 @@ function monta(festa, q) {
   // dove si poggiano i piedi: pedana, palco, neve; chi balla su un tavolo o su una panca resta su quel piano
   const suoloDi = (x, z, p) => { if (p?.d.suolo && p.rif?.stato === 'festa') return p.d.suolo(x, z, p); if (p?.d.sul || p?.d.fa === 'dj' || p?.d.fa === 'fisa') { if (p.rif?.stato === 'festa' && !p.m.giu) return p.d.y ?? 0 } if (p?.d.fa === 'siede' && p.rif?.stato === 'festa') return p.d.y ?? 0; return dentro(x, z) ? 0 : suolo(x, z) }
   const bolle = new Map(Object.entries(FRASI).map(([k, l]) => [k, l.map((t) => { const f = fumetto(t); f.material.depthTest = true; f.material.sizeAttenuation = false; f.visible = false; G.add(f); return f })]))
-  const scena = { G, S, aloni, gente: S.gente, luci: F.luci, lampadine: F.n, sventola, bolle, battuta: -1, male, tranquilla, coriandoli: q.grande ? coriandoli(G) : null, mantice, sciTavola: null, fermi: null }
+  const scena = { G, S, telo, stoffe: F.stoffe, aloni, gente: S.gente, luci: F.luci, lampadine: F.n, sventola, bolle, battuta: -1, male, tranquilla, coriandoli: q.grande ? coriandoli(G) : null, mantice, sciTavola: null, fermi: null }
   scena.gruppo = persone.gruppo({
     G, nome: q.nome, gente: S.gente, suolo: suoloDi, ostacoli: S.ostacoli, musica: true, seme: q.nome.length * 7, scene: {
       nasce(g, P) { for (const f of S.quandoNasce) f(g); scena.fermi = g.posate = S.fermi.map((f) => { const h = P.cose.prendi(f.tipo), m = new THREE.Matrix4().multiplyMatrices(G.matrixWorld, M4.compose(P3.set(f.x, f.y, f.z), Q.setFromEuler(EU.set(f.su ?? 0, f.giro, f.rollio ?? 0, 'YXZ')), S3)); EU.order = 'XYZ'; if (h) P.cose.apparecchia(h, m, f.pieno ?? 1); const e = m.elements; return { h, tipo: f.tipo, m, pieno: f.pieno ?? 1, x: e[12], y: e[13], z: e[14] } }); g.smosso = false; g.pedana = { w: W, d: D }; g.piani = S.piani; if (S.sci) scena.sciTavola = { h: P.cose.prendi('sci'), b: S.sci.gente.map(() => P.cose.prendi('grappino')) } },
@@ -284,7 +275,7 @@ export class Festa {
 
   anima(q, b, dt, dist) {
     const S = q.scena, B = Math.floor(b), zitta = this.tace > 0
-    S.sventola(b * 60 / 132)
+    S.sventola(b * 60 / 132); const ora = this.prima / 1000; S.telo?.userData.passo(ora); S.stoffe?.userData.passo(ora)
     if (B !== S.battuta) { // a ogni colpo di cassa le lucine cambiano colore
       S.battuta = B
       if (!S.tranquilla && !zitta) { for (let i = 0; i < S.lampadine; i++) S.luci.setColorAt(i, COLORI_LUCE[(i + B) % 6]); S.luci.instanceColor.needsUpdate = true; if (eHey(b)) this.spara(S) }
