@@ -1,10 +1,9 @@
-# terza prova: la neve senza i conti per zero (stessa immagine?), e la tela senza i suoi campioni
+# quarta prova: gli alberi, prima la profondità e poi il colore
 G="node prove/giro-fluido.mjs"
-export SOLO="neve"
 case $GRUPPO in
-1) export POSTI=saxner,paese ;;
-2) export POSTI=stazione,ghiaccio ;;
-3) export POSTI=lago,nevicata,bosco ;;
-4) export POSTI=saxner,bosco; $G giro tela-a 8; TELA=liscia $G ricarica tela-liscia 8; $G foto tela-liscia; $G ricarica tela-b 8; $G foto tela-b; exit ;;
+1) export POSTI=bosco SOLO="fondo: tutti,fondo: alberi" ;;
+2) export POSTI=paese,seggiovia SOLO="fondo: tutti,fondo: alberi" ;;
+3) export POSTI=bosco SOLO="fondo: tutti,neve per terra,un quarto,metà" SU=qualita ;;
+4) export POSTI=saxner,bosco SOLO="fondo: tutti,neve per terra,un quarto,metà,campioni" LIVELLO=alta ;;
 esac
-$G pesi neve; $G foto neve
+$G pesi fondo; $G foto fondo
