@@ -172,12 +172,13 @@ function una({ p, largo }, id, q, altra, aggancia) {
   const alza = p.map((_, k) => { let t = 0; for (const s of [-0.95, -0.5, 0, 0.5, 0.95]) t = Math.max(t, q.suolo(...su(k, 1, s * m)) + 0.09 - y0[k]); return t > 1.3 ? 0 : t })
   for (let k = 0; k < n; k++) y0[k] += Math.max(alza[k], 0.7 * Math.max(alza[k - 1] ?? 0, alza[k + 1] ?? 0), 0.35 * Math.max(alza[k - 2] ?? 0, alza[k + 2] ?? 0))
   q.profilo?.({ p, largo, y: y0, ok }) // per chi ci deve guidare sopra (traffico.js)
-  if (q.passa) for (let k = 0; k < n; k++) if (ok[k]) q.passa(...p[k], ...N[k], m, y0[k])
+  const largoLi = (k) => (q.fianco?.(id, p[k][0], -1) === 'marciapiede' ? 0.95 : 0) // il marciapiede allarga la strada da una parte sola
+  if (q.passa) for (let k = 0; k < n; k++) if (ok[k]) q.passa(...su(k, -1, largoLi(k)), ...N[k], m + largoLi(k), y0[k])
   // che cosa c'è ai due lati: a valle (parapetto), a monte (muretto e scarpata), in piano (neve spalata)
   const lati = [-1, 1].map((s) => {
     const diff = p.map((_, k) => q.suolo(...su(k, s, m + 7.5)) - y0[k]) // oltre la fascia spianata
     const liscio = diff.map((_, k) => { let t = 0, c = 0; for (let j = Math.max(0, k - 2); j <= Math.min(n - 1, k + 2); j++) { t += diff[j]; c++ } return t / c })
-    const tipo = liscio.map((d, k) => (q.piazza(...su(k, s, m + 0.8)) ? 'piazza' : altra(...su(k, s, m + 0.7), id) ? 'aperto' : q.casa(...su(k, s, m + 1.2)) ? 'aperto' : d < -1.6 ? 'valle' : d > 2 ? 'monte' : 'piano'))
+    const tipo = liscio.map((d, k) => q.fianco?.(id, p[k][0], s, p[k][1]) ?? (q.piazza(...su(k, s, m + 0.8)) ? 'piazza' : altra(...su(k, s, m + 0.7), id) ? 'aperto' : q.casa(...su(k, s, m + 1.2)) ? 'aperto' : d < -1.6 ? 'valle' : d > 2 ? 'monte' : 'piano'))
     for (let k = 1; k + 1 < n; k++) if ((tipo[k] === 'valle' || tipo[k] === 'monte') && tipo[k - 1] !== tipo[k] && tipo[k + 1] !== tipo[k]) tipo[k] = 'piano' // niente muri lunghi un passo
     return { s, tipo, diff: liscio }
   })
@@ -206,6 +207,9 @@ function una({ p, largo }, id, q, altra, aggancia) {
       if (t === 'aperto') P = [[0, -0.005, BIANCO], [0.2, -0.03, ORLO], [0.4, -0.06, ORLO], [0.6, -0.1, ORLO], [0.7, -0.15, ORLO], [0.8, -0.2, ORLO]]
       else if (t === 'piazza') { const e = q.suolo(...su(k, s, m)) + 0.12 - y; P = [0, 0.02, 0.04, 0.06, 0.08, 0.1].map((d, i) => [d, e - 0.02 * i, ORLO]) } // sul piazzale l'asfalto continua
       else if (t === 'piano') P = [[0, -0.005, ORLO], [0.24 + 0.16 * caso(k, 5), alto * 0.42, NEVE], [0.62 + 0.22 * caso(k, 6), alto * (0.78 + 0.2 * caso(k, 7)), NEVE], [1.08 + 0.2 * onda, alto * (0.74 + 0.22 * caso(k, 8)), NEVE], [1.5, alto * 0.36 + 0.55 * Math.max(-0.1, Math.min(0.9, g(1.5) - y)), NEVE], [largo2, Math.min(0.9, g(largo2) - y - 0.12), NEVE]]
+      else if (t === 'marciapiede' && q.pulito?.(...su(k, s, m + 2.6))) { const e = g(2.3) + 0.09 - y; P = [[0, -0.005, ORLO], [0.05, -0.05, ORLO], [1.6, -0.05, ORLO], [1.72, -0.04, ORLO], [2.3, e, ORLO], [2.9, g(2.9) + 0.05 - y, ORLO]] } // fermata e parcheggi: niente neve in mezzo
+      else if (t === 'marciapiede') P = [[0, -0.005, ORLO], [0.05, -0.05, ORLO], [1.6, -0.05, ORLO], [1.72, 0.1 + 0.12 * mosso, NEVE], [2.35, 0.16 + alto * 1.1, NEVE], [3.5, Math.min(0.9, g(3.5) - y - 0.1), NEVE]] // sotto le lastre (marciapiedi.js) e poi la neve spalata dietro
+      else if (t === 'varco') { const e = g(2.6) - y; P = [[0, -0.005, ORLO], [0.3, -0.07, ORLO], ...[0.6, 0.9, 1.4, 2].map((d) => [d, Math.min(e + 0.6, g(d) - y) - 0.09, NEVE])] } // sotto la rampa (marciapiedi.js)
       else if (t === 'valle') P = [[0, -0.005, ORLO], [0.2, 0.12, ORLO], [0.34, 0.17, NEVE], [0.45, 0.08, NEVE], [0.5, -0.05, NEVE], [0.55, -0.15, ORLO]]
       else { const wh = alzato(diff[k]); P = [[0, -0.005, ORLO], [0.35, 0.16 * mosso, NEVE], [0.72, 0.02, ORLO], [1.3, wh + 0.04, NEVE], [2.2, Math.max(wh, wh * 0.5 + (g(2.2) - y) * 0.5 + 0.1), NEVE], [3.6, g(3.6) - y - 0.12, NEVE]] }
       const ids = P.map(([d, dy, c], i) => { const [a, b] = su(k, s, m + d); return A.punto(a, y + dy, b, 0.785 + 0.175 * Math.min(1, d / 3.4), v * 2, c) })
@@ -246,7 +250,7 @@ function una({ p, largo }, id, q, altra, aggancia) {
     }
     // le paline da neve sulla statale, gli steccati in paese
     for (const [l, { s, tipo }] of lati.entries()) {
-      if (tipo[k] === 'aperto' || tipo[k] === 'piazza') continue
+      if (['aperto', 'piazza', 'marciapiede', 'varco'].includes(tipo[k])) continue
       if (main && k % 6 === l * 3) q.palo(...su(k, s, m + (tipo[k] === 'valle' ? 0.75 : tipo[k] === 'monte' ? 0.6 : 0.95)), y - 0.1)
       else if (!main && valle && tipo[k] === 'piano' && tipo[k - 1] === 'piano' && ok[k - 1] && caso(Math.floor(k / 9), id * 3 + s) > 0.55) q.steccato(su(k - 1, s, m + 1.75), su(k, s, m + 1.75))
     }
