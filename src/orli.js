@@ -34,8 +34,58 @@ export function molleggia(s, D, o, I, t) {
 export const ORLI = /* glsl */`
 void orla(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
   if (chi.w > 63.5 || dot(a, a) < 1e-9) return; float tipo = mod(chi.w + .1, 32.) - .1, z = floor(chi.z + .5), strato = z > 254.5 ? 9. : capoBase(mod(z, 16.)), w = 0., dentro = .004, giro = 0., onda = 1.; bool testa = false; vec4 m; float x = abs(position.x), y = position.y;
-  if (strato < 2.5) { if (x > .34 || y > 1.06) return; w = smoothstep(1.06, .80, y); w *= w * (strato < .5 ? 1. : strato < 1.5 ? .6 : .55); m = cella(216); giro = m.w; }
-  else if (strato < 3.5) { if (y > .36) return; w = smoothstep(.36, .10, y); w *= w; m = cella(position.x < 0. ? 219 : 218); }
+  // Zip, linguette e tasche condividono il movimento del pannello.
+  if (strato == 13. && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.)) strato = 0.;
+  bool guscio = strato < .5 && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.);
+  bool calzone = strato == 3. && chi.x >= 25. && chi.x < 30.;
+  if (strato < 2.5) {
+    if (x > .34 || y > 1.06) return;
+    w = 1. - smoothstep(.80, 1.06, y);
+    w *= w * (strato < .5 ? 1. : strato < 1.5 ? .6 : .55);
+    m = cella(216); giro = m.w;
+    if (guscio) {
+      // Il bordo abbraccia il bacino. Davanti risale con la coscia,
+      // dietro il lembo è più lungo. Al centro della zip pesa ogni anca.
+      float lato = smoothstep(-.072,.072,position.x);
+      float angolo = mix(cella(213).w,cella(212).w,lato);
+      float piega = smoothstep(.16,1.56,angolo);
+      float fronte = smoothstep(-.038,.106,position.z);
+      float bordo = 1. - smoothstep(.795,1.045,y);
+      float alza = piega * fronte;
+      float coda = 1. - smoothstep(-.116,.035,position.z);
+      vec3 p = position;
+      p.x *= 1. + bordo * (.021 + .033 * piega);
+      p.y += bordo * (.077 * alza - .014 * coda - .007);
+      p.z += bordo * (.039 * alza + .008 * fronte + .002 * coda);
+      // Il bacino porta l'elastico. Verso il petto si torna alla posa
+      // originale, così la cerniera e gli inserti seguono la stessa curva.
+      vec3 bacino = osso(0,int(chi.y+.5),p);
+      t = mix(t,bacino,bordo * (.29 + .31 * piega + .32 * fronte));
+      w *= .40; giro *= .52; onda = .58; dentro = .002;
+    }
+  }
+  else if (strato < 3.5) {
+    if (y > .46) {
+      // Tenere la cintura sul bacino quando la coscia sale. Il pannello
+      // scorre sotto la giacca senza trascinare il ginocchio o il sedere.
+      if (calzone && y > .57 && position.z > -.06) {
+        float piega = smoothstep(.18,1.35,cella(position.x < 0. ? 213 : 212).w);
+        float k = piega * smoothstep(.57,.85,y) * smoothstep(-.06,.105,position.z);
+        vec3 cintura = position;
+        cintura.xz *= .94;
+        t = mix(t,osso(0,int(chi.y+.5),cintura),.54*k);
+      }
+      return;
+    }
+    w = 1. - smoothstep(.10,.36,y);
+    w *= w; m = cella(position.x < 0. ? 219 : 218);
+    if (calzone) {
+      // Le ghette restano serrate sullo scarpone. Il tessuto libero
+      // sopra al gambetto segue l'inerzia di ciascuna gamba.
+      w = .52 * smoothstep(.142,.224,y) * (1. - smoothstep(.245,.46,y));
+      dentro = .002; onda = .57;
+    }
+  }
   else if (strato > 4.5 && strato < 5.5) { if (y > .96 || x > .5) return; w = smoothstep(.96, .46, y); w *= w * 2.3; m = cella(216); giro = m.w * .7; dentro = .03; onda = 1.8; }
   else if (strato > 6.5 && strato < 7.5 && chi.x > 44.5 && chi.x < 49.5) { float su = cella(221).x, s = clamp((uvp.x - ${U0}) / ${LARGO}, 0., 1.), q = clamp((uvp.y - ${V0}) / ${FONDO}, 0., 1.); m = cella(217); // alzato: il bordo sbatte, la nuca si gonfia, al colletto è cucito
     w = mix(smoothstep(-.03, -.17, position.z), (.16 + .60 * smoothstep(.34, 0., q) + .42 * smoothstep(.22, .55, q)) * smoothstep(1., .72, q) * sin(3.14159 * s), su); if (su > .5) giro = m.w * smoothstep(1., .6, q); onda = mix(.35, 1.05, su); dentro = mix(.008, .0035, su); testa = su > .5; }
@@ -44,5 +94,16 @@ void orla(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
   vec3 d = m.xyz * w * vec3(1., .5, 1.) + giro * min(w, 1.) * vec3(r.z, 0., -r.x) + aria * w * .0007;
   // al vento l'orlo sbatte: due onde che corrono intorno
   float e = w * onda * min(.0095, .0004 + f * .00085), p1 = an * 4. + ora * (3. + f * .75) + chi.y * 1.7, p2 = an * 7. - ora * (4.5 + f * 1.1) + chi.y, h = e * (sin(p1) + .55 * sin(p2)), dh = e * (4. * cos(p1) + 3.85 * cos(p2));
+  if (guscio || calzone) {
+    // Componente radiale comune a fodera e faccia esterna. Usare le
+    // normali opposte dei due strati qui aprirebbe la cucitura.
+    vec3 locale = vec3(position.x - (calzone ? sign(position.x)*.11 : 0.),0.,position.z);
+    vec3 radiale = normalize(vec3(dot(a.xyz,locale),dot(b.xyz,locale),dot(c.xyz,locale)) + 1e-7);
+    d *= min(1., (calzone ? .009 : .014) / max(length(d),.00001));
+    t += d + radiale * max(h, -dentro - dot(d,radiale));
+    vec3 tang = vec3(cos(an),0.,-sin(an));
+    nn = normalize(n - vec3(dot(a.xyz,tang),dot(b.xyz,tang),dot(c.xyz,tang)) * dh / (calzone ? .09 : .18));
+    return;
+  }
   float dn = dot(d, n); t += d - n * dn + n * max(dn + h, -dentro); vec3 g = vec3(cos(an), 0., -sin(an)); nn = normalize(n - vec3(dot(a.xyz, g), dot(b.xyz, g), dot(c.xyz, g)) * dh / (strato > 2.5 && strato < 3.5 ? .09 : .18)); }
 `
