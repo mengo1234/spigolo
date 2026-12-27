@@ -320,5 +320,7 @@
   "paese/alberi": {"prima": 4, "dopo": 8, "foglio": "rifugi-25-alberi-veri.jpg", "nota": "Rive del torrente, siepi e alberi soli come dal satellite; le latifoglie sono larici"},
   "stazione/finestre-nastro": {"prima": 3, "dopo": 8, "foglio": "rifugi-26-stazione-finestre.jpg", "nota": "Vetro scuro con telaio, ante e davanzale al posto dei riquadri bianchi"},
   "bosco/posizioni": {"prima": 3, "dopo": 9, "foglio": "rifugi-27-alberi-montagna.jpg", "nota": "Ogni albero dove sta davvero: rilievo laser della Provincia e foto aerea 2023. Le specie restano decise dalla quota."},
-  "piste/tracciati": {"prima": 5, "dopo": 8, "foglio": "rifugi-28-piste-vere.jpg", "nota": "Nel bosco centro e larghezza seguono il corridoio vero. Sui prati alti resta la larghezza fissa."}
+  "piste/tracciati": {"prima": 5, "dopo": 8, "foglio": "rifugi-28-piste-vere.jpg", "nota": "Nel bosco centro e larghezza seguono il corridoio vero. Sui prati alti resta la larghezza fissa."},
+  "bosco/specie": {"prima": 4, "dopo": 7, "foglio": "rifugi-30-specie.jpg", "nota": "Specie dalla foto all'infrarosso e dalla carta dei boschi della Provincia; latifoglie lungo torrente, strada e siepi. Manca la forma di una latifoglia spoglia: per ora è il larice."},
+  "piste/prati-alti": {"prima": 5, "dopo": 9, "foglio": "rifugi-29-piste-alte.jpg", "nota": "Larghezza e centro dal registro ufficiale delle piste, dal terreno spianato visto dal laser e dai cespugli nella foto. Isole fuori pista rispettate."}
 }
