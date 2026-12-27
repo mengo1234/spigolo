@@ -14,8 +14,11 @@ class Studio extends Bosco {
   }
 }
 const mondo = {
-  scena: new THREE.Scene(), min: [-80, -80], max: [80, 80], nx: 1, nz: 1, M: { h0: 1940 },
+  scena: new THREE.Scene(), min: [-80, -80], max: [80, 80], nx: 1, nz: 1,
   piste: { vicina(x, z, p) { p.margine = -12 } },
+  // il rilievo laser finto: un albero ogni quattro metri circa, alto da 9 a 24 metri
+  * alberiRilevati(x0, z0, lato) { const c = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v) }; for (let i = 0; i < lato / 4; i++) for (let j = 0; j < lato / 4; j++) { const k = i * 311 + j * 17 + x0 * 3 + z0; if (c(k) < .77) yield [x0 + (i + c(k + 1)) * 4, z0 + (j + c(k + 2)) * 4, 9 + 15 * c(k + 3)] } },
+  impianti: [], M: { h0: 1940, rifugi: [] }, coperto: () => .77, paesaggio: { centro: [9999, 9999], riva: () => 99 },
   bosco: () => .77, grezza: x => .2 * x, quotaNeve: x => .2 * x + .25,
 }
 const carica = THREE.TextureLoader.prototype.load

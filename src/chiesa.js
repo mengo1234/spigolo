@@ -69,7 +69,7 @@ function camposanto(C, M, muretti, croci) {
     C.scatola(0.5, 0.9, 0.34, M.pietraChiara, 0, -0.22, 0); cuscino(C, M, 0.48, 0.1, 0.32, 0, 0.22, 0)
     if (ferro) { // ferro battuto: il cerchio attorno all'incrocio, le punte a goccia e il tettuccio di rame
       C.asta([0, 0.2, 0], [0, 1.32, 0], 0.045, 0.03, M.ferro, [0, 0, 1]); C.asta([-0.3, 0.92, 0], [0.3, 0.92, 0], 0.045, 0.03, M.ferro, [0, 0, 1])
-      C.in(1, () => { C.metti(new THREE.TorusGeometry(0.17, 0.013, 5, 18), M.ferro, 0, 0.92, 0); for (const [a, b] of [[-0.32, 0.92], [0.32, 0.92]]) C.metti(new THREE.OctahedronGeometry(0.045), M.ferro, a, b, 0); for (const s of [-1, 1]) C.asta([0, 1.36, 0], [s * 0.24, 1.2, 0], 0.16, 0.014, M.rame); C.metti(new THREE.SphereGeometry(0.05, 8, 6), M.vermiglioMet, 0.1, 0.34, 0.12) })
+      C.in(1, () => { C.metti(new THREE.TorusGeometry(0.17, 0.013, 8, 28), M.ferro, 0, 0.92, 0); for (const [a, b] of [[-0.32, 0.92], [0.32, 0.92]]) C.metti(new THREE.IcosahedronGeometry(0.045, 2), M.ferro, a, b, 0); for (const s of [-1, 1]) C.asta([0, 1.36, 0], [s * 0.24, 1.2, 0], 0.16, 0.014, M.rame); C.metti(new THREE.SphereGeometry(0.05, 14, 10), M.vermiglioMet, 0.1, 0.34, 0.12) })
     } else { C.asta([0, 0.2, 0], [0, 1.2, 0], 0.15, 0.1, M.pietraChiara, [0, 0, 1]); C.asta([-0.29, 0.86, 0], [0.29, 0.86, 0], 0.14, 0.1, M.pietraChiara, [0, 0, 1]); cuscino(C, M, 0.56, 0.07, 0.11, 0, 0.93, 0); cuscino(C, M, 0.15, 0.07, 0.11, 0, 1.2, 0) }
   }))
 }

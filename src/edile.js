@@ -700,7 +700,7 @@ export function rastrelliera(C, M, x, z, L = 4, seme = 3, giro = 0) {
 }
 /** Bandiera sull'asta: il telo lo muove il vento nello shader (u va dall'asta alla punta). */
 export function bandiera(C, M, x, z, h = 7, colori = [M.bianco, M.rosso], y = 0) {
-  C.piede(x, z, 0.06); C.tondo([x, y - 0.4, z], [x, y + h, z], 0.05, M.bianco, 7, 0.035); C.metti(new THREE.IcosahedronGeometry(0.08, 1), M.ottone, x, y + h + 0.05, z)
+  C.piede(x, z, 0.06); C.tondo([x, y - 0.4, z], [x, y + h, z], 0.05, M.bianco, 14, 0.035); C.metti(new THREE.IcosahedronGeometry(0.08, 3), M.ottone, x, y + h + 0.05, z)
   const f = caso(x * 3 + z) * 6
   colori.forEach((m, k) => { const n = 6, H = 0.95 / colori.length, y0 = y + h - 0.15 - k * H, t = { base: M.B.drappo, c: m.c, vert: false, neve: 0, mosso: 0 }; for (let i = 0; i < n; i++) { const P = (j, q) => [x + 0.04 + j / n * 1.45, q - 0.12 * (j / n) ** 2, z], a = P(i, y0 - H), b = P(i + 1, y0 - H), c = P(i + 1, y0), d = P(i, y0), u = i / n, v = (i + 1) / n; C.quad(t, a, b, c, d, [[u, f], [v, f], [v, f], [u, f]]); C.quad(t, b, a, d, c, [[v, f], [u, f], [u, f], [v, f]]) } })
 }

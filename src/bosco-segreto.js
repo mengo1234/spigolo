@@ -40,7 +40,7 @@ export function creaBosco({ V, G, altezza, polvere }) {
   for (let s = 22, k = 0; s < V.lunga - 18; s += serpe ? 34 : 23, k++) {
     if (Math.abs(s - (V.tronco ?? -99)) < 8) continue
     const S = { solidi: [], teli: [] }, l = (k % 2 ? 1 : -1) * (m + (serpe ? 2 : 1.35)), v = -Math.sign(l)
-    S.solidi.push(tronco([0, -0.5, 0], [0, 2.35, 0], 0.085, k, false, 7), tubo([0, 2.2, 0], [v * 0.45, 2.28, 0], 0.025, '#1c1f26', 5), cumulo(0.13, [0, 2.36, 0], 0.55, k), cumulo(0.34, [0, 0, 0], 0.45, k)); lanterna(S, [v * 0.45, 1.98, 0], serpe ? '#c9a2ff' : '#ffd27a', 1.05); sulPosto(S, s, l)
+    S.solidi.push(tronco([0, -0.5, 0], [0, 2.35, 0], 0.085, k, false, 7), tubo([0, 2.2, 0], [v * 0.45, 2.28, 0], 0.025, '#1c1f26', 10), cumulo(0.13, [0, 2.36, 0], 0.55, k), cumulo(0.34, [0, 0, 0], 0.45, k)); lanterna(S, [v * 0.45, 1.98, 0], serpe ? '#c9a2ff' : '#ffd27a', 1.05); sulPosto(S, s, l)
   }
   // i dossi: due bandierine al ciglio e il tronco che li regge
   for (const [c] of V.dossi ?? []) {
@@ -52,7 +52,7 @@ export function creaBosco({ V, G, altezza, polvere }) {
     const S = { solidi: [], teli: [] }, g = zona('giu', 160, 96, (x) => { x.fillStyle = '#ffd24a'; x.fillRect(0, 0, 160, 96); x.strokeStyle = '#10233c'; x.lineWidth = 8; x.strokeRect(4, 4, 152, 88); x.fillStyle = '#10233c'; x.font = '800 66px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('GIÙ!', 66, 52); x.beginPath(); x.moveTo(120, 30); x.lineTo(142, 30); x.lineTo(142, 52); x.lineTo(152, 52); x.lineTo(131, 76); x.lineTo(110, 52); x.lineTo(120, 52); x.fill() })
     S.solidi.push(tronco([-m - 2.6, 2.55, 0.3], [m + 3, 2.1, -0.3], 0.33, 8, true, 14)); for (const [x, r] of [[-m - 1.6, 1.15], [m + 1.9, 1.05]]) S.solidi.push(cumulo(r * 1.25, [x, 0.6, 0], 1.25, 4), tronco([x, -0.4, 0.2], [x, 2.05, 0], 0.4, x, false))
     for (let k = 0; k < 9; k++) { const x = -m + k * m / 4, y = 2.33 - 0.03 * k; S.solidi.push(tubo([x, y, 0], [x + 0.25, y + 0.55 + 0.3 * caso(k, 2), 0.6 * (caso(k, 1) - 0.5)], 0.035, '#4a2f1c', 5), tinto(metti(new THREE.ConeGeometry(0.045, 0.3 + 0.25 * caso(k, 5), 5), [x + 0.1, y - 0.5, 0], [Math.PI, 0, 0]), '#cfe6fb')) }
-    S.teli.push(pannello(g, 1.7, 1.02, [0, 2.95, -0.36], Math.PI)); for (const x of [-0.6, 0.6]) S.solidi.push(tubo([x, 2.4, -0.3], [x, 3.4, -0.33], 0.03, '#3a2412', 5)); sulPosto(S, V.tronco, 0)
+    S.teli.push(pannello(g, 1.7, 1.02, [0, 2.95, -0.36], Math.PI)); for (const x of [-0.6, 0.6]) S.solidi.push(tubo([x, 2.4, -0.3], [x, 3.4, -0.33], 0.03, '#3a2412', 10)); sulPosto(S, V.tronco, 0)
     for (const l of [-1, 1]) { const p = V.posto(V.tronco, l * (m + 2)); V.ostacoli.push([p.x, p.z, 1.5]) }
     for (let k = 0; k < 6; k++) V.monete.push([V.tronco - 5 + k * 3.4, 0, 0.75])
   }

@@ -215,7 +215,7 @@ export function tornelli(z = 7.6) {
   const p = []
   for (const x of [-3.1, -1.9, -0.6, 0.6, 1.9, 3.1]) {
     p.push([box(0.2, 1.02, 0.36), 0x8b949c, x, 0.51, z], [box(0.22, 0.2, 0.4), 0x1a2029, x, 1.1, z], [box(0.08, 0.05, 0.02), 0x35e06a, x, 1.12, z + 0.21], [box(0.14, 0.09, 0.02), 0x2f7fd6, x, 0.86, z + 0.19])
-    if (x < 3) for (const y of [0.55, 0.85]) p.push([cil(0.022, 0.022, 0.8, 6), 0xd7dde3, x + 0.5, y, z - 0.1, 0, 0.25, PI / 2])
+    if (x < 3) for (const y of [0.55, 0.85]) p.push([cil(0.022, 0.022, 0.8, 10), 0xd7dde3, x + 0.5, y, z - 0.1, 0, 0.25, PI / 2])
   }
   const o = new THREE.Mesh(colorati(p), palo()); o.castShadow = o.receiveShadow = true; return o
 }
@@ -256,8 +256,8 @@ export function cartelliPiloni(piloni) {
 export function cannoni() {
   const ALU = 0xb8c0c8, BLU = 0x1657b8, GIALLO = 0xe8b216, NERO = 0x14171b, CALCE = 0x8f8f8a
   const lancia = colorati([[cil(0.45, 0.55, 0.5, 10), CALCE, 0, 0, 0], [cil(0.11, 0.13, 1.7, 8), ALU, 0, 1.05, 0], [cil(0.34, 0.36, 1.35, 12), BLU, 0, 0.95, 0],
-    [cil(0.045, 0.085, 8.2, 8), ALU, 0, 5.55, 1.25, 0.31], [cil(0.02, 0.02, 4.4, 5), ALU, 0, 3.45, 0.2, 0.19], [cil(0.1, 0.07, 0.34, 8), NERO, 0, 9.45, 2.52, 0.31],
-    [box(0.34, 0.5, 0.26), GIALLO, 0.34, 0.6, -0.14], [cil(0.02, 0.02, 1.1, 5), NERO, 0.3, 0.3, -0.1, 0, 0, 1.1]])
+    [cil(0.045, 0.085, 8.2, 14), ALU, 0, 5.55, 1.25, 0.31], [cil(0.02, 0.02, 4.4, 9), ALU, 0, 3.45, 0.2, 0.19], [cil(0.1, 0.07, 0.34, 16), NERO, 0, 9.45, 2.52, 0.31],
+    [box(0.34, 0.5, 0.26), GIALLO, 0.34, 0.6, -0.14], [cil(0.02, 0.02, 1.1, 8), NERO, 0.3, 0.3, -0.1, 0, 0, 1.1]])
   const ventola = colorati([[cil(0.5, 0.6, 0.5, 10), CALCE, 0, 0, 0], [cil(0.14, 0.18, 2.7, 10), ALU, 0, 1.5, 0], [cil(0.42, 0.45, 1.7, 12), BLU, 0, 1.05, 0],
     [box(0.16, 0.5, 0.16), NERO, -0.6, 3.0, 0], [box(0.16, 0.5, 0.16), NERO, 0.6, 3.0, 0], [box(1.36, 0.14, 0.2), NERO, 0, 2.78, 0],
     [new THREE.CylinderGeometry(0.56, 0.6, 1.15, 16, 1, true), GIALLO, 0, 3.22, 0.05, 1.38], [new THREE.TorusGeometry(0.57, 0.05, 6, 18), NERO, 0, 3.33, 0.62, -0.19], [new THREE.TorusGeometry(0.6, 0.045, 6, 18), GIALLO, 0, 3.11, -0.52, -0.19],

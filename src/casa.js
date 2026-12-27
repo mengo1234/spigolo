@@ -223,9 +223,9 @@ const ATTORNO = {
       C.quad(S, [T[1][0], T[1][1], -0.05], [T[0][0], T[0][1], -0.05], [T[4][0], T[4][1], -0.05], [T[2][0], T[2][1], -0.05])
       for (const l of [-1, 1]) { C.asta([l * 0.44, 0.7, 0.2], [l * 0.95, 2.6, 0.24], 0.5, 0.07, L); C.asta([l * 1.22, 2.36, 0.22], [0, 3.32, 0.22], 0.85, 0.07, M.scandoleScure); C.asta([l * 1.2, 2.45, 0.22], [0, 3.41, 0.22], 0.8, 0.13, M.neve) }
       C.scatola(0.14, 1.75, 0.08, L, 0, 1.85, 0.06); C.scatola(1.36, 0.13, 0.08, L, 0, 2.34, 0.07)
-      const P = M.T('tinta', 0xd9c7ab, { neve: 0 }), B = M.T('tinta', 0xeae4d6, { neve: 0 }); for (const l of [-1, 1]) { C.tondo([l * 0.1, 2.24, 0.16], [l * 0.6, 2.37, 0.13], 0.045, P, 6, 0.03); C.tondo([l * 0.05, 1.72, 0.17], [l * 0.03, 1.36, 0.22], 0.062, P, 6, 0.045); C.tondo([l * 0.03, 1.36, 0.22], [0, 1.08, 0.14], 0.045, P, 6, 0.03) }
-      C.tondo([0, 1.75, 0.16], [0, 2.26, 0.17], 0.09, P, 8, 0.12); C.tondo([0, 1.62, 0.17], [0, 1.82, 0.17], 0.12, B, 8, 0.1); C.metti(new THREE.SphereGeometry(0.075, 8, 6), P, 0.02, 2.42, 0.2); C.scatola(0.24, 0.09, 0.02, M.ottone, 0, 2.66, 0.12)
-      C.scatola(0.9, 0.16, 0.22, M.vecchio, 0, 0.72, 0.2); for (let k = 0; k < 7; k++) C.metti(new THREE.IcosahedronGeometry(0.07, 0), k % 3 ? M.rosso : M.abete, -0.36 + k * 0.12, 0.85 + 0.03 * (k % 2), 0.22)
+      const P = M.T('tinta', 0xd9c7ab, { neve: 0 }), B = M.T('tinta', 0xeae4d6, { neve: 0 }); for (const l of [-1, 1]) { C.tondo([l * 0.1, 2.24, 0.16], [l * 0.6, 2.37, 0.13], 0.045, P, 10, 0.03); C.tondo([l * 0.05, 1.72, 0.17], [l * 0.03, 1.36, 0.22], 0.062, P, 10, 0.045); C.tondo([l * 0.03, 1.36, 0.22], [0, 1.08, 0.14], 0.045, P, 10, 0.03) }
+      C.tondo([0, 1.75, 0.16], [0, 2.26, 0.17], 0.09, P, 12, 0.12); C.tondo([0, 1.62, 0.17], [0, 1.82, 0.17], 0.12, B, 12, 0.1); C.metti(new THREE.SphereGeometry(0.075, 14, 10), P, 0.02, 2.42, 0.2); C.scatola(0.24, 0.09, 0.02, M.ottone, 0, 2.66, 0.12)
+      C.scatola(0.9, 0.16, 0.22, M.vecchio, 0, 0.72, 0.2); for (let k = 0; k < 7; k++) C.metti(new THREE.IcosahedronGeometry(0.07, 2), k % 3 ? M.rosso : M.abete, -0.36 + k * 0.12, 0.85 + 0.03 * (k % 2), 0.22)
     }))
   },
   /** La casa bianca accanto: la terrazza piena sopra il portico delle auto. */

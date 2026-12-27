@@ -76,14 +76,14 @@ export function portale({ V, G, altezza }) {
     T.solidi.push(cumulo(0.75, [l * (m + 0.1), b + 0.05, 0.1], 0.55, l + 3), cumulo(0.36, [l * (m - 0.12), cima + 0.38, 0], 0.5, l + 7))
     for (let k = 0; k < 4; k++) T.solidi.push(sasso(0.2 + 0.07 * (k % 3), [l * m + Math.cos(k * 1.7) * 0.6, b + 0.05, Math.sin(k * 1.7) * 0.6], k + 3 + l, k % 2 ? '#6d7078' : '#83868f'))
     // la corda, la lanterna e il nastro del colore del percorso
-    T.solidi.push(tubo([l * (m - 0.75), cima - 0.2, 0], [l * (m - 0.75), cima - 0.85, 0], 0.014, '#2a2f3a', 4)); lanterna(T, [l * (m - 0.75), cima - 1.1, 0], '#ffd27a', 1.35)
+    T.solidi.push(tubo([l * (m - 0.75), cima - 0.2, 0], [l * (m - 0.75), cima - 0.85, 0], 0.014, '#2a2f3a', 8)); lanterna(T, [l * (m - 0.75), cima - 1.1, 0], '#ffd27a', 1.35)
     for (let k = 0; k < 3; k++) T.solidi.push(tinto(metti(new THREE.TorusGeometry(0.283, 0.026, 10, 28), [l * (m - 0.03), b + 1.15 + k * 0.13, 0], [Math.PI / 2, 0, 0]), k === 1 ? '#ffffff' : V.colore))
     const px = l * (m + 5), py = suolo(px, -5)
     T.solidi.push(tronco([px, py - 0.3, -5], [px, py + 1.9, -5], 0.1, l + 9, false, 7)); festoni(T, [l * (m + 0.2), cima - 0.4, -0.15], [px, py + 1.85, -5], [V.colore, '#ffffff', '#ffb52e'])
   }
   T.solidi.push(tronco([-m - 0.8, cima, 0], [m + 0.8, cima + 0.06, 0], 0.24, 11, true, 12), tronco([-m + 0.1, cima - 0.62, 0], [m - 0.1, cima - 0.58, 0], 0.12, 12, true, 8))
   T.teli.push(...doppio(insegna(V), 4.6, 1.05, [0, cima - 1.28, 0], 0.07)); for (const [k, y] of [0.36, 0, -0.36].entries()) T.solidi.push(tavola(4.86, 0.352, 0.11, '#6a4627', [0.03 * (k - 1), cima - 1.28 + y, 0], k + 2)); for (const l of [-1, 1]) for (const q of [-1, 1]) T.solidi.push(tavola(0.12, 1.12, 0.05, '#2b2e33', [l * 1.9, cima - 1.28, q * 0.085], l + 5, false))
-  for (const l of [-1, 1]) T.solidi.push(tubo([l * 1.9, cima - 0.55, 0], [l * 1.9, cima - 0.75, 0], 0.02, '#2a2f3a', 4))
+  for (const l of [-1, 1]) T.solidi.push(tubo([l * 1.9, cima - 0.55, 0], [l * 1.9, cima - 0.75, 0], 0.02, '#2a2f3a', 8))
   { // una fetta di tronco grosso coi suoi anelli, la figura dipinta sopra, la neve posata sull'orlo
     const c = cima + 0.98; T.solidi.push(tronco([0, c, -0.09], [0, c, 0.09], 0.9, 6, true, 40, 0), tinto(new THREE.TorusGeometry(0.885, 0.085, 10, 26, 1.7).rotateZ(Math.PI / 2 - 0.85).scale(1, 1, 1.15).translate(0, c + 0.035, 0), '#f3f7fd'))
     for (const l of [-1, 1]) T.solidi.push(tronco([l * 0.75, cima + 0.1, 0.02], [l * 0.5, c - 0.55, 0.02], 0.05, l + 31)); T.teli.push(...doppio(medaglione(V), 1.62, 1.62, [0, c, 0], 0.1)) }
@@ -98,7 +98,7 @@ export function uscita({ V, G, altezza }) {
   for (const l of V.nascosta ? [] : [-1, 1]) { // le vie nascoste hanno solo il baule, con una lanterna accanto
     const b = suolo(l * m, 0), cima = b + 3.3
     T.solidi.push(tronco([l * m, b - 0.4, 0], [l * m, cima, 0], 0.17, l + 20), cumulo(0.24, [l * m, cima, 0], 0.55, l), cumulo(0.5, [l * m, b, 0], 0.5, l + 2)); lanterna(T, [l * (m - 0.42), cima - 0.75, 0], '#9dffb0', 1.1)
-    T.solidi.push(tubo([l * m, cima - 0.4, 0], [l * (m - 0.42), cima - 0.4, 0], 0.03, '#1c1f26', 5), tubo([l * (m - 0.42), cima - 0.4, 0], [l * (m - 0.42), cima - 0.5, 0], 0.012, '#1c1f26', 4))
+    T.solidi.push(tubo([l * m, cima - 0.4, 0], [l * (m - 0.42), cima - 0.4, 0], 0.03, '#1c1f26', 10), tubo([l * (m - 0.42), cima - 0.4, 0], [l * (m - 0.42), cima - 0.5, 0], 0.012, '#1c1f26', 4))
   }
   if (V.nascosta) lanterna(T, [m - 0.1, suolo(m - 0.1, 1.3) + 0.24, 1.3], '#ffd27a', 1.2); else festoni(T, [-m, suolo(-m, 0) + 3.2, 0], [m, suolo(m, 0) + 3.2, 0], ['#16a352', '#ffffff', '#ffb52e', V.colore])
   // il baule, aperto e pieno
@@ -134,7 +134,7 @@ export function traccia({ V, G, altezza }, salta = () => false) {
   for (let s = 16, k = 0; s < V.lunga - 16; s += 24, k++) for (const l of [-1, 1]) {
     if (salta(s)) continue
     const p = V.posto(s, l * (V.P.mezza - 0.3)), y = altezza(p.x, p.z); if (V.ostacoli.some((o) => Math.hypot(o[0] - p.x, o[1] - p.z) < o[2] + 0.6)) continue
-    S.push(tubo([p.x, y - 0.3, p.z], [p.x, y + 1.75, p.z], 0.028, '#d8b878', 6), tubo([p.x, y + 1.42, p.z], [p.x, y + 1.8, p.z], 0.05, V.colore, 7), cumulo(0.16, [p.x, y, p.z], 0.5, k), tinto(metti(new THREE.BoxGeometry(0.42, 0.26, 0.015), [p.x - p.tz * l * 0.24, y + 1.28, p.z + p.tx * l * 0.24], [0, Math.atan2(p.tx, p.tz), 0]), V.colore))
+    S.push(tubo([p.x, y - 0.3, p.z], [p.x, y + 1.75, p.z], 0.028, '#d8b878', 12), tubo([p.x, y + 1.42, p.z], [p.x, y + 1.8, p.z], 0.05, V.colore, 14), cumulo(0.16, [p.x, y, p.z], 0.5, k), tinto(metti(new THREE.BoxGeometry(0.42, 0.26, 0.015), [p.x - p.tz * l * 0.24, y + 1.28, p.z + p.tx * l * 0.24], [0, Math.atan2(p.tx, p.tz), 0]), V.colore))
   }
   G.add(fondi(S))
 }

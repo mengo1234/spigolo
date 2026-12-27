@@ -56,7 +56,7 @@ function zolla(C, M, p, { a, b, ra, rb, T, seme, su }) {
   pos.push(...p(a, b, T * 1.03)); for (let j = 0; j < 4; j++) for (let i = 0; i < n; i++) { const k = (i + 1) % n, q = j * n; su ? I.push(q + i, q + n + i, q + n + k, q + i, q + n + k, q + k) : I.push(q + i, q + n + k, q + n + i, q + i, q + k, q + n + k) }
   for (let i = 0; i < n; i++) su ? I.push(4 * n + i, 5 * n, 4 * n + (i + 1) % n) : I.push(4 * n + i, 4 * n + (i + 1) % n, 5 * n); posa(C, M, pos, I, 0.7)
 }
-const SASSO = new THREE.IcosahedronGeometry(1, 0)
+const SASSO = new THREE.IcosahedronGeometry(1, 1)
 /** Le briciole: quello che si è sbriciolato quando la neve si è rotta. */
 function briciole(C, M, p, dove, seme) {
   C.in(1, () => { for (const [i, [a, b, r]] of dove.entries()) { const g = SASSO.clone(), P = g.attributes.position, s = seme * 5.3 + i * 1.7; for (let k = 0; k < P.count; k++) { const f = 0.72 + 0.5 * sorte(Math.round(P.getX(k) * 9) + i * 7, Math.round(P.getY(k) * 9) * 31 + Math.round(P.getZ(k) * 9)); P.setXYZ(k, P.getX(k) * r * f * 1.25, P.getY(k) * r * f * 0.8, P.getZ(k) * r * f) } g.computeVertexNormals(); C.metti(g, M.neve, ...p(a, b, r * 0.25), 0.3 * caso(s), caso(s + 1) * 6, 0.3 * caso(s + 2)) } })
