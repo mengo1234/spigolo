@@ -1,8 +1,4 @@
-# nona prova: festa e seggiovia, pezzo per pezzo; e dove lavora il processore
-G="node prove/giro-fluido.mjs"
-case $GRUPPO in
-1) POSTI=seggiovia $G pesi parti ;;
-2) POSTI=festa $G pesi parti ;;
-3) POSTI=festa,seggiovia $G conti x ;;
-4) POSTI=paese,saxner,terrazza $G conti x ;;
-esac
+# scatti, prima prova: che cosa riempie i fotogrammi peggiori, e chi crea memoria
+export LIVELLO=alta MISURA=1280x720
+node prove/scatti-fluido.mjs peggiori 15
+POSTI=festa,paese,veloce node prove/scatti-fluido.mjs memoria 10
