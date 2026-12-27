@@ -44,7 +44,7 @@ const fatti = await p.evaluate(async () => {
   await premi('grafica', 'risoluzione', 1); q.meta = tela() === [innerWidth, innerHeight].map((v) => Math.floor(v * devicePixelRatio * 0.5)).join('x'); await premi('grafica', 'risoluzione', 4); q.piena = tela() === [innerWidth, innerHeight].map((v) => Math.floor(v * devicePixelRatio)).join('x')
   await premi('grafica', 'upscaling', 1); await s.nitida.prepara(); unPasso(); q.upscaling = s.ingrandita && Math.abs(s.nitida.W / s.nitida.w - 2) < 0.02 && tela() === `${s.nitida.W}x${s.nitida.H}`
   await premi('grafica', 'ombre', 3); q.ombre = s.qualita.ora.ombra === 2048 && s.qualita.livello === 'leggera'
-  await premi('grafica', 'chiaro', 2); q.chiaro = Math.abs(s.r.toneMappingExposure / s.ap.cielo.esposizione - 1.2) < 1e-6; await premi('comandi', 'inverti', 1); q.inverti = __s.comandi.inverti === true; await premi('suono', 'musica', -10)
+  await premi('grafica', 'chiaro', 2); q.chiaro = Math.abs(s.r.toneMappingExposure / (s.ap.cielo.esposizione * (s.ap.cielo.occhio ?? 1)) - 1.2) < 1e-6; await premi('comandi', 'inverti', 1); q.inverti = __s.comandi.inverti === true; await premi('suono', 'musica', -10)
   return q
 }); for (const k in fatti) ok(`fa quello che dice: ${k}`, fatti[k]); await p.evaluate(() => { document.querySelector('[data-pagina=grafica]').click(); unPasso() }); await foto('cambiate')
 const salvate = (await io()).opz; ok('si salvano', salvate.risoluzione === 1 && salvate.upscaling === 'prestazioni' && salvate.ombre === 'alta' && salvate.musica === 0 && salvate.inverti, JSON.stringify(salvate))

@@ -509,7 +509,7 @@ export function vetrata(o, brina = false) {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMio;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMio=position;')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMio; ${RUMORE}`).replace('#include <color_fragment>', `#include <color_fragment>
         vec2 vq=vec2(vMio.x*1.3+vMio.z,vMio.y); float gelo=smoothstep(-2.62,-3.06,vMio.y-.3*(gV(vq*7.)-.5))*(.35+.65*gV(vq*34.)), alone=smoothstep(.55,.9,gV(vq*vec2(3.1,2.3)))*.12, riga=smoothstep(.95,.985,gV(vec2(vq.x*4.+vq.y*31.,vq.y*2.)))*.22;
-        float sporco=clamp(gelo*.62+alone+riga,0.,.8); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.86,.92),sporco); diffuseColor.a=mix(diffuseColor.a,.9,sporco);`)
+        float sporco=clamp((gelo*.62+alone+riga)*.6,0.,.6); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.86,.92),sporco); diffuseColor.a=mix(diffuseColor.a,.9,sporco);`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.8,sporco);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-sporco;')
     }
   }
@@ -528,7 +528,7 @@ export function materialiVeicoli() {
         varying vec3 vMio; ${RUMORE}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
         float giroV=vMio.x*1.3+vMio.z, sale=smoothstep(-2.75,-3.7,vMio.y)*(.35+.65*gV(vec2(giroV*7.,vMio.y*5.))), cola=smoothstep(.62,.9,gV(vec2(giroV*16.,vMio.y*.9)))*.5, graffio=smoothstep(.93,.97,gV(vec2(giroV*3.+vMio.y*22.,vMio.y*3.)))*smoothstep(-2.6,-3.1,vMio.y);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.63,.66),clamp(sale*.5+cola*.1,0.,1.)); diffuseColor.rgb*=1.-graffio*.35;`)
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.63,.66),clamp(sale*.16+cola*.03,0.,1.)); diffuseColor.rgb*=1.-graffio*.08;`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+sale*.4+cola*.12,0.,1.);')
     }
     m.customProgramCacheKey = () => 'vissuta'; return m

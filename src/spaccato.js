@@ -42,8 +42,8 @@ export function spaccato(sopra = false) {
   }
   m.customProgramCacheKey = () => 'spaccato'; fatti.set(sopra, m); return m
 }
-/** Una maglia da niente, invisibile: così il programma è pronto prima del primo botto. */
-export function provino() { const g = new THREE.BoxGeometry(0.01, 0.01, 0.01), n = g.attributes.position.count; g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); g.setAttribute('grana', new THREE.BufferAttribute(new Float32Array(n * 4), 4)); const o = new THREE.Mesh(g, spaccato()); o.castShadow = o.receiveShadow = true; o.visible = false; return o }
+/** Due maglie da niente, invisibili: così i programmi sono pronti prima del primo botto. Devono avere gli stessi attributi degli orli e dei pezzi veri (niente uv), se no per guardia.js sono un altro materiale e il muro rotto resta di carta per qualche fotogramma. */
+export function provino() { const g = new THREE.BoxGeometry(0.01, 0.01, 0.01), n = g.attributes.position.count; g.deleteAttribute('uv'); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); g.setAttribute('grana', new THREE.BufferAttribute(new Float32Array(n * 4), 4)); const G = new THREE.Group(); for (const sopra of [false, true]) { const o = new THREE.Mesh(g, spaccato(sopra)); o.castShadow = o.receiveShadow = true; o.visible = false; G.add(o) } return G }
 
 const caso = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v) }, tra = (a, b) => a + (b - a) * Math.random()
 /** Quanto e dove si sposta un punto della rottura: conchiglie larghe, spigoli, e il minuto. Vale per tutti i pezzi, così gli orli combaciano. */

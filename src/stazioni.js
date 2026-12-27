@@ -124,7 +124,7 @@ function insegna(testo, sotto, { fondo = null, tinta = '#14336b', sotto: tenue =
 
 // ───────── Il cantiere: si aggiungono pezzi, alla fine si fondono per materiale
 export function cantiere(sito = {}) {
-  const G = new THREE.Group(), casse = new Map(), appoggi = [], giranti = new Giranti(), targhe = [], tratti = [], muri = (G.userData.muri = []), C = {
+  const G = new THREE.Group(), casse = new Map(), appoggi = [], giranti = new Giranti(), targhe = [], tratti = [], muri = (G.userData.muri = []), stazione = (G.userData.stazione = true), C = {
     G, appoggi, corda: sito.corda ?? (() => 3.7), suolo: sito.suolo ?? (() => 0), fune: sito.fune ?? sito.corda ?? (() => 3.7), passo: sito.passo ?? (() => 1), vFune: sito.vFune ?? 4.6, rampa: sito.rampa ?? 8.4, ...TINTE,
     /** Pezzi che girano (meccanica.js): attorno a `dove`, sull'asse `asse`, a `giri` radianti al secondo di linea. */
     gira(...q) { giranti.metti(...q) }, cinghia(...q) { giranti.cinghia(...q) },
@@ -176,11 +176,12 @@ export function cantiere(sito = {}) {
     mucchio(n, m, punto, pieno) { if (sito.manto) (G.userData.mucchi ??= []).push({ n, m, punto, pieno }); else C.add([[griglia(n, m, punto)]], C.neve, false) },
     cumulo(x, z, w, d, h, seme = x * 3.1 + z) {
       // a raggiera: gli anelli stanno fitti sul bordo, dove si vede, e l'orlo muore tondo nella neve invece che a spigoli
-      const n = w + d > 7 ? 36 : 26, R = [0, 0.32, 0.56, 0.73, 0.86, 0.95, 1.05], H = [1, 1, 0.9, 0.56, 0.24, 0.07, -0.05]
+      const n = w + d > 7 ? 40 : 30, R = [0, 0.3, 0.5, 0.66, 0.82, 0.98, 1.16, 1.38], H = [1, 1, 0.9, 0.68, 0.42, 0.2, 0.07, 0], ultimo = R.length - 1
       C.mucchio(R.length - 1, n, (i, j) => {
         const a = -(j % n) / n * 2 * PI, c = Math.cos(a), s = Math.sin(a), r = R[i] / (Math.abs(c) ** 2.8 + Math.abs(s) ** 2.8) ** (1 / 2.8) * (1 + 0.09 * Math.sin(a * 3 + seme) + 0.055 * Math.sin(a * 7 + seme * 2) + 0.03 * Math.sin(a * 13 + seme * 5))
         const px = x + c * r * w / 2, pz = z + s * r * d / 2
-        return [px, C.suolo(px, pz) - (i > 5 ? 0.06 : 0) + h * H[i] * (0.84 + 0.16 * Math.sin(px * 3.1 + seme) * Math.cos(pz * 2.7)), pz]
+        const vento = 0.8 + 0.2 * Math.sin(a + seme), onda = 0.82 + 0.16 * Math.sin(px * 3.1 + seme) * Math.cos(pz * 2.7) + 0.09 * Math.sin(px * 6.7 + pz * 5.3 + seme) // da una parte ne porta di più il vento
+        return [px, C.suolo(px, pz) - (i === ultimo && !sito.manto ? 0.06 : 0) + h * H[i] * onda * (i > 1 ? vento : 1), pz]
       }, (i) => H[i])
     },
     /** La neve spinta dal gatto lungo un bordo. */
@@ -300,7 +301,7 @@ function carena(C, V, { bocca = [-5.4, 1.15, 5.1], piatto = false } = {}) {
     P, W, H, zc, a, b, punto,
     /** I punti della pianta dove cadono i giunti di `costole`, spostati di `fuori` lungo il giro. */
     giunti(ogni, fuori = 0) { const L = lungo.at(-1), n = Math.round(L / ogni); return Array.from({ length: n }, (_, k) => presso(Math.max(0, Math.min(L, (k + 0.5) * L / n + fuori)))) },
-    fascia(righe, m, f = 0, ombra = true) { const sporca = m.k === 'lucido', T0 = new THREE.Color(m.c), T1 = new THREE.Color(); let g = griglia(P.length - 1, righe.length - 1, (i, j) => { const p = punto(P[P.length - 1 - i], ...righe[j], f); if (sporca) p.push(T1.copy(T0).multiplyScalar(1 - (0.03 + 0.13 * caso(i * 7.3 + a) ** 2) * (1 - j / righe.length)).getHex()); return p }) /* le colature di neve sciolta e sale */; if (piatto) { g = g.toNonIndexed(); g.computeVertexNormals() } C.add([[g]], m, ombra); return K },
+    fascia(righe, m, f = 0, ombra = true) { const sporca = m.k === 'lucido', T0 = new THREE.Color(m.c), T1 = new THREE.Color(); let g = griglia(P.length - 1, righe.length - 1, (i, j) => { const p = punto(P[P.length - 1 - i], ...righe[j], f); if (sporca) p.push(T1.copy(T0).multiplyScalar(1 - (0.01 + 0.04 * caso(i * 7.3 + a) ** 2) * (1 - j / righe.length)).getHex()); return p }) /* le colature di neve sciolta e sale */; if (piatto) { g = g.toNonIndexed(); g.computeVertexNormals() } C.add([[g]], m, ombra); return K },
     tappo(i, y, m) {
       const q = P.map((p) => punto(p, i, y)), z0 = a + i + 0.01, z1 = b - i - 0.01, asse = (z) => Math.max(z0, Math.min(z1, z)), pos = []
       for (let k = 0; k + 1 < q.length; k++) { const A = q[k], B = q[k + 1], za = asse(A[2]), zb2 = asse(B[2]); pos.push(0, A[1], za, ...A, ...B); if (Math.abs(za - zb2) > 1e-3) pos.push(0, A[1], za, ...B, 0, B[1], zb2) }

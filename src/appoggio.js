@@ -3,9 +3,16 @@
 import * as THREE from 'three'
 import { cadutaAPassi } from './caduta-tetti.js'
 import { materiale } from './fabbrica.js'
+import { perLivello } from './qualita.js'
 import { blocco } from './ciglio.js'
 
 const PI = Math.PI, liscio = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
+/** Quanto è fine la neve ai piedi delle cose: `fine` = metri fra due punti a ridosso dei muri, `volte` = in quante parti si può dividere al massimo un quadro; `lati` e `giri` = i cumuli attorno a pali e massi. */
+export const MANTO = { fine: 0.14, volte: 4, lati: 36, giri: 9 }
+perLivello(MANTO, { leggera: { fine: 0.21, volte: 2, lati: 24, giri: 7 }, media: { fine: 0.18, volte: 3, lati: 30, giri: 8 }, ultra: { fine: 0.105, volte: 5, lati: 48, giri: 12 } })
+const dado = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296 }
+/** Rumore liscio da 0 a 1: le gobbe della neve, senza il passo regolare dei seni. */
+const zolle = (x, z) => { const i = Math.floor(x), j = Math.floor(z); let a = x - i, b = z - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); return (dado(i, j) * (1 - a) + dado(i + 1, j) * a) * (1 - b) + (dado(i, j + 1) * (1 - a) + dado(i + 1, j + 1) * a) * b }
 /** Distanza (negativa dentro) da un rettangolo girato { x, z, w, d, g }: w e d sono i mezzi lati. */
 export function dalMuro(r, x, z) {
   const c = Math.cos(r.g), s = Math.sin(r.g), dx = x - r.x, dz = z - r.z, u = Math.abs(dx * c - dz * s) - r.w, v = Math.abs(dx * s + dz * c) - r.d
@@ -17,16 +24,17 @@ function dalSegmento(p, x, z) {
   return m
 }
 /** La quota del terreno com'è disegnato (la maglia fine dei tasselli, 2,5 m, tagliata lungo la stessa diagonale). */
-function disegnato(ap) {
-  const passo = 2.5, noti = new Map(), nodo = (i, j) => { const k = i * 65536 + j; let h = noti.get(k); if (h === undefined) noti.set(k, (h = ap.altezza(ap.min[0] + i * passo, ap.min[1] + j * passo))); return h }
+export function disegnato(ap, passo = 2.5) { // 1,25 = la maglia di quando ci si è accanto
+  const noti = new Map(), nodo = (i, j) => { const k = i * 65536 + j; let h = noti.get(k); if (h === undefined) noti.set(k, (h = ap.altezza(ap.min[0] + i * passo, ap.min[1] + j * passo))); return h }
   return (x, z) => { const u = (x - ap.min[0]) / passo, v = (z - ap.min[1]) / passo, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return a + b < 1 ? nodo(i, j) * (1 - a - b) + nodo(i + 1, j) * a + nodo(i, j + 1) * b : nodo(i + 1, j + 1) * (a + b - 1) + nodo(i, j + 1) * (1 - a) + nodo(i + 1, j) * (1 - b) }
 }
 /** Lo stesso manto del terreno, con l'ombra ai piedi dei muri nei vertici e i bordi che sfumano. */
-function neveAttorno(ap) {
+export function neveAttorno(ap) {
   if (ap.matAttorno) return ap.matAttorno
   const m = ap.materialeNeve(); m.vertexColors = true; m.transparent = true; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2
   // nella neve portata dal vento non spuntano né sassi né erba: solo dove il manto sfuma in quello del pendio
   const prima = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { prima?.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', '{ float ap_=diffuseColor.a, sf_=texture2D(uRumore,vM.xz/1.9).g*.6+texture2D(uRumore,vM.zx/.47).r*.4; diffuseColor.a=clamp(ap_+(sf_-.5)*4.4*ap_*(1.-ap_),0.,1.); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.86,.89),uFresca.x*.45); }\n#include <roughnessmap_fragment>') // il bordo si sfrangia, non segue i triangoli
+    s.fragmentShader = s.fragmentShader.replace('float dosso=', 'float dosso=(1.-smoothstep(.3,.85,vColor.a))*').replace('float campo=', 'float campo=(1.-smoothstep(.3,.85,vColor.a))*') // e nemmeno ciuffi e pietrisco
     s.fragmentShader = s.fragmentShader.replace('if(aspro>.075){', 'aspro=0.; if(aspro>.075){') } // neve riportata: per quanto ripida, sotto non affiora roccia
   m.customProgramCacheKey = () => 'neveAttorno'; return (ap.matAttorno = m)
 }
@@ -64,15 +72,17 @@ let ZOLLE = null
 /** Tutta in una volta. */
 export function appoggia(...a) { const g = appoggiaAPassi(...a); let q = g.next(); while (!q.done) q = g.next(); return q.value }
 /** A passi di pochi millesimi, uno per fotogramma. La neve attorno a un edificio, già nelle coordinate del mondo. `o` = { x, y, z, rot }; terra = { muri, piani, sentieri, bordo, pend }. */
-export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce = [], soglie = [], bordo = 1.1, pend = 0.62, taglio = false }, { passo = 0.42, orlo = 9, cumulo = 0.42, piano = 0.0, spalati = false } = {}) {
+export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce = [], soglie = [], battuti = [], bordo = 1.1, pend = 0.62, taglio = false }, { passo = 0.42, orlo = 9, cumulo = 0.42, piano = 0.0, spalati = false } = {}) {
   const G = new THREE.Group(), tutti = [...muri, ...piani], ck = Math.cos(o.rot), sk = Math.sin(o.rot), terreno = disegnato(ap), via = ap.paese?.asfalto, p = {}
   const mondo = (x, z) => [o.x + x * ck + z * sk, o.z - x * sk + z * ck]
+  const sopra = 0.035 + 0.1 * Math.max(0, passo - 0.42) // fra due punti radi il terreno buca il manto: si sta un dito più su (non dov'è battuta: lì gradini e scarponi sono già alla quota giusta)
   const vx = 0.8 * ck + 0.6 * sk, vz = 0.8 * sk - 0.6 * ck // il vento di qui (lo stesso di contatti.js), nelle coordinate dell'edificio
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9
   for (const r of tutti) { const c = Math.abs(Math.cos(r.g)), s = Math.abs(Math.sin(r.g)), a = r.w * c + r.d * s, b = r.w * s + r.d * c; x0 = Math.min(x0, r.x - a); x1 = Math.max(x1, r.x + a); z0 = Math.min(z0, r.z - b); z1 = Math.max(z1, r.z + b) }
   x0 -= orlo; x1 += orlo; z0 -= orlo; z1 += orlo
-  const nx = Math.ceil((x1 - x0) / passo), nz = Math.ceil((z1 - z0) / passo), N = (nx + 1) * (nz + 1), P = new Float32Array(N * 3), C = new Float32Array(N * 4), D = new Float32Array(N * 3), tolto = new Uint8Array(N), I = []
+  const nx = Math.ceil((x1 - x0) / passo), nz = Math.ceil((z1 - z0) / passo), N = (nx + 1) * (nz + 1), P = new Float32Array(N * 3), C = new Float32Array(N * 4), D = new Float32Array(N * 3), tolto = new Uint8Array(N), I = [], Q = new Float32Array(N * 3) // Q: x e z della casa e distanza dal muro, per infittire
   const davanti = (x, z) => { let m = 0; for (const [a, b, u, v, l] of soglie) { const dx = x - a, dz = z - b, f = dx * u + dz * v; if (f < -0.7 || f > 3) continue; m = Math.max(m, (1 - liscio(l + 0.15, l + 1.7, Math.abs(dx * v - dz * u))) * (1 - liscio(1.7, 3, f))) } return m } // spalato davanti alle porte
+  const inPiano = (x, z) => { let m = 0; for (const [a, b, r] of battuti) m = Math.max(m, 1 - liscio(r, r + 1.1, Math.hypot(x - a, z - b))); return m } // dove si sta fermi o è posato qualcosa
   // quanto un punto è chiuso fra i corpi: sul bordo di un muro vero metà attorno è libera; dove due corpi si toccano (il portico e la sua terrazza) no, e lì la neve non si ammucchia
   const chiuso = (x, z) => {
     const V = muri.filter((r) => dalMuro(r, x, z) < 0.9); let e = 0
@@ -82,31 +92,58 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
   const forma = (x, z) => {
     const [X, Z] = mondo(x, z), h = terreno(X, Z) - o.y; let dm = 1e9, dp = 1e9; for (const r of muri) dm = Math.min(dm, dalMuro(r, x, z)); for (const r of piani) dp = Math.min(dp, dalMuro(r, x, z)); const dt = Math.min(dm, dp), dentro = liscio(-1.3, -0.45, dp) // sulle pedane la neve entra dal bordo e finisce in niente
     let ds = 1e9; for (const s of sentieri) ds = Math.min(ds, dalSegmento(s.p, x, z) - s.largo / 2)
-    const onda = 0.55 + 0.45 * Math.sin(x * 0.7 + z * 0.31) * Math.sin(z * 0.53 - x * 0.23), pulito = dt < 3.4 ? davanti(x, z) : 0, pestata = Math.max(1 - liscio(-0.1, 0.9, ds), pulito)
+    const vicino = dm < 4.5, grande = vicino ? zolle(X * 0.42, Z * 0.42) * 0.7 + zolle(X * 1.15 + 9, Z * 1.15) * 0.3 : 0.5, media = vicino ? zolle(X * 1.9, Z * 1.9 + 5) : 0.5, onda = 0.3 + 1.45 * liscio(0.2, 0.82, grande), pulito = Math.max(dt < 3.4 ? davanti(x, z) : 0, inPiano(x, z)), pestata = Math.max(1 - liscio(-0.1, 0.9, ds), pulito)
     let spiazzo = -1e9; for (const r of tutti) { const q = Math.max(0, dalMuro(r, x, z) - bordo); spiazzo = Math.max(spiazzo, piano + r.y - q * (r.pend ?? pend) * liscio(0, 1.4, q)) }
     // il piano dello spiazzo, poi una scarpata che raggiunge il terreno
     const base = Math.max(h, spiazzo)
     // la neve portata dal vento: dietro la casa una duna lunga che sale sul muro, davanti il vento scava un fosso e lascia una cresta più in là
     let riparo = 0; if (dm < 4.5 && dm > -0.6) { let su = 1e9; for (const r of muri) su = Math.min(su, dalMuro(r, x - vx * 1.3, z - vz * 1.3)); riparo = Math.max(-1, Math.min(1, (dm - su) / 1.3)) }
-    const a = Math.max(0, dm - 0.05), duna = riparo > 0 ? (1 + 1.15 * riparo) * Math.exp(-((a / (0.75 + 0.95 * riparo)) ** 1.35)) : (1 + 0.62 * riparo) * Math.exp(-a / 0.5) - 0.22 * riparo * Math.exp(-(((a - 1.5) / 0.5) ** 2))
+    // la spalla è tonda in alto e si spegne lunga; alta e larga cambiano lungo il muro, e contro il muro resta il dito di vuoto lasciato dal calore
+    const a = Math.max(0, dm - 0.05), piega = 0.78 + 0.5 * media, duna = riparo > 0 ? (0.95 + 1.15 * riparo) * Math.exp(-((a / ((0.72 + 1.0 * riparo) * piega)) ** 1.55)) : (0.95 + 0.42 * riparo) * Math.exp(-((a / (0.62 * piega)) ** 1.45)) - 0.2 * riparo * Math.exp(-(((a - 1.5) / 0.5) ** 2))
+    const colma = 2 * cumulo, monte = vicino ? colma * (1 - Math.exp(-Math.max(0, cumulo * onda * duna) / colma)) : 0, grana = vicino ? Math.max(-0.35 * monte, ((0.11 * (media - 0.5) + 0.04 * (zolle(X * 5.3, Z * 5.3) - 0.5)) * Math.exp(-a / 1.1) + 0.12 * liscio(0.7, 0.93, zolle(X * 2.7 + 31, Z * 2.7)) * Math.exp(-(((a - 0.75) / 0.6) ** 2)) /* i pezzi cascati dal tetto */) * Math.min(1, monte * 9)) - Math.min(0.055, monte * 0.4) * Math.exp(-((Math.max(0, dm) / 0.1) ** 2)) : 0
     // ai lati di chi passa resta la neve spalata, a blocchi
     const spalata = ds > 0 && ds < 1.6 && dt > -0.2 ? 0.36 * Math.exp(-(((ds - 0.55) / 0.36) ** 2)) * (0.55 + 0.45 * Math.sin(x * 2.9 + z * 1.7) * Math.sin(z * 3.3 - x * 1.1)) : 0
-    const mucchio = (dm < 4.5 ? cumulo * onda * duna * (1 - pestata) * dentro * (dm < 0.4 ? liscio(-1.2, -0.12, dm) * (1 - liscio(0.6, 0.9, chiuso(x, z))) : 1) : 0) + spalata * (1 - pulito), suStrada = dt > 0 && via?.has(Math.floor(X / 4) * 8192 + Math.floor(Z / 4)), strada = suStrada && dt > 1.5 // sulla pedana e contro il muro comanda la casa, non la strada
+    const mucchio = (dm < 4.5 ? (monte + grana) * (1 - pestata) * dentro * (dm < 0.4 ? liscio(-1.2, -0.12, dm) * (1 - liscio(0.6, 0.9, chiuso(x, z))) : 1) : 0) + spalata * (1 - pulito), suStrada = dt > 0 && via?.has(Math.floor(X / 4) * 8192 + Math.floor(Z / 4)), strada = suStrada && dt > 1.5 // sulla pedana e contro il muro comanda la casa, non la strada
     // sull'asfalto il mucchio cala e finisce sotto con un orlo morbido, non a denti
-    return { X, Z, y: strada ? h - 0.8 : suStrada ? h + 0.12 + 0.75 * mucchio - 0.55 * liscio(0.05, 1.3, dt) - 0.3 * pestata : base + 0.02 + mucchio - 0.05 * pestata, dm, dt, pestata, strada, vale: Math.max(liscio(0.0, 0.07, base + mucchio - h), Math.exp(-Math.max(0, dm - 0.4) / 0.7), pestata * 0.7) * (1 - liscio(orlo - 2.2, orlo - 0.6, dt)) * dentro * liscio(-1.4, -0.35, dt) }
+    return { X, Z, y: strada ? h - 0.8 : suStrada ? h + 0.12 + 0.75 * mucchio - 0.55 * liscio(0.05, 1.3, dt) - 0.3 * pestata : base + 0.02 + sopra * (1 - liscio(3, 5, dt)) * (1 - pestata) + mucchio - 0.05 * pestata, dm, dt, pestata, strada, vale: Math.max(liscio(0.0, 0.07, base + mucchio - h), 1 - liscio(1.5, 3.1, dm), pestata * 0.7) * (1 - liscio(orlo - 2.2, orlo - 0.6, dt)) * dentro * liscio(-1.4, -0.35, dt) }
+  }
+  const punto = (f, P, C, D, k) => {
+    P[k * 3] = f.X; P[k * 3 + 1] = f.y + o.y - (spalati ? 0.12 * f.pestata : 0); P[k * 3 + 2] = f.Z; ap.piste.vicina(f.X, f.Z, p); D[k * 3] = p.lat; D[k * 3 + 1] = Math.max(-4, Math.min(4, p.margine)); D[k * 3 + 2] = 0
+    const d = Math.max(0, f.dm), b = 1 - 0.15 * Math.exp(-d / 0.4) - 0.1 * Math.exp(-d / 0.09), q = f.pestata * 0.12; C[k * 4] = b * (1 - q); C[k * 4 + 1] = b * (1 - q * 0.93); C[k * 4 + 2] = (b * 0.98 + 0.02) * (1 - q * 0.78); C[k * 4 + 3] = Math.min(1, f.vale)
   }
   let ora = performance.now(); const basta = () => performance.now() - ora > 3
   for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) {
     if (!(i % 16) && basta()) { yield; ora = performance.now() }
     let x = x0 + i * passo, z = z0 + j * passo
     if (taglio) for (const r of piani) { const q = dalMuro(r, x, z); if (q > 0 && q < passo * 1.02) { const c = Math.cos(r.g), s = Math.sin(r.g), dx = x - r.x, dz = z - r.z, u = Math.max(-r.w, Math.min(r.w, dx * c - dz * s)), v = Math.max(-r.d, Math.min(r.d, dx * s + dz * c)); x = r.x + u * c + v * s; z = r.z - u * s + v * c } } // sul ciglio di un muro la neve finisce netta
-    const f = forma(x, z); P[k * 3] = f.X; P[k * 3 + 1] = f.y + o.y - (spalati ? 0.12 * f.pestata : 0); P[k * 3 + 2] = f.Z; tolto[k] = f.strada || f.vale < 0.01 || f.dt < -1.4 ? 1 : 0
-    ap.piste.vicina(f.X, f.Z, p); D[k * 3] = p.lat; D[k * 3 + 1] = Math.max(-4, Math.min(4, p.margine))
-    const b = 1 - 0.42 * Math.exp(-Math.max(0, f.dm) / 0.55), q = f.pestata * 0.12; C[k * 4] = b * (1 - q); C[k * 4 + 1] = b * (1 - q * 0.93); C[k * 4 + 2] = (b * 0.84 + 0.16) * (1 - q * 0.78); C[k * 4 + 3] = Math.min(1, f.vale)
+    const f = forma(x, z); punto(f, P, C, D, k); tolto[k] = f.strada || f.vale < 0.01 || f.dt < -1.4 ? 1 : 0; Q[k * 3] = x; Q[k * 3 + 1] = z; Q[k * 3 + 2] = f.strada ? 99 : f.dm
   }
-  for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) if (i < nx && j < nz) { if (!(i % 64) && basta()) { yield; ora = performance.now() } const a = k, b = k + nx + 1, c = b + 1, d = k + 1; if (taglio && Math.max(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) - Math.min(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) > 1.1) continue; if (!(tolto[a] && tolto[b] && tolto[c] && tolto[d])) I.push(a, b, d, d, b, c) }
+  // A ridosso dei muri ogni quadro si divide in K × K: lì la neve si guarda da un metro. Sul lato di un quadro intero i punti nuovi stanno sulla sua riga: nessuna fessura.
+  const K = Math.min(MANTO.volte, Math.max(1, Math.round(passo / MANTO.fine))), largo = passo > 0.8 ? 0.5 : 1.05, p1 = [], c1 = [], d1 = [], nuovi = new Map(), fitto = new Uint8Array(N), salta = new Uint8Array(N)
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const a = j * (nx + 1) + i, b = a + nx + 1, c = b + 1, d = a + 1; if (tolto[a] && tolto[b] && tolto[c] && tolto[d]) { salta[a] = 1; continue }
+    if (taglio && Math.max(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) - Math.min(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) > 1.1) { salta[a] = 1; continue }
+    if (K > 1) { const m = [a, b, c, d].map((q) => Q[q * 3 + 2]), giu = Math.min(...m), su = Math.max(...m); if (giu < largo && su > -0.3 && su < 90) fitto[a] = 1 }
+  }
+  const pieno = (i, j) => i >= 0 && j >= 0 && i < nx && j < nz && fitto[j * (nx + 1) + i], T1 = { P: new Float32Array(3), C: new Float32Array(4), D: new Float32Array(3) }
+  const nodo = (i, j, u, v) => { // u, v: 0 … K dentro il quadro i, j
+    if (u === K) { i++; u = 0 } if (v === K) { j++; v = 0 } const a = j * (nx + 1) + i; if (!u && !v) return a
+    const k = (j * K + v) * (nx * K + 1) + i * K + u; let n = nuovi.get(k); if (n !== undefined) return n; nuovi.set(k, (n = N + p1.length / 3))
+    const s = u / K, t = v / K, d = u ? a + 1 : a, b = v ? a + nx + 1 : a, e = b + (u ? 1 : 0), W = [(1 - s) * (1 - t), s * (1 - t), (1 - s) * t, s * t], V = [a, d, b, e], mescola = (A, l, q) => A[V[0] * l + q] * W[0] + A[V[1] * l + q] * W[1] + A[V[2] * l + q] * W[2] + A[V[3] * l + q] * W[3]
+    if ((!v && !(pieno(i, j) && pieno(i, j - 1))) || (!u && !(pieno(i, j) && pieno(i - 1, j)))) { for (let q = 0; q < 3; q++) { p1.push(mescola(P, 3, q)); d1.push(mescola(D, 3, q)) } for (let q = 0; q < 4; q++) c1.push(mescola(C, 4, q)) } else { punto(forma(mescola(Q, 3, 0), mescola(Q, 3, 1)), T1.P, T1.C, T1.D, 0); p1.push(...T1.P); c1.push(...T1.C); d1.push(...T1.D) }
+    return n
+  }
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const a = j * (nx + 1) + i, b = a + nx + 1; if (salta[a]) continue; if (basta()) { yield; ora = performance.now() }
+    if (!fitto[a]) { I.push(a, b, a + 1, a + 1, b, b + 1); continue }
+    for (let v = 0; v < K; v++) for (let u = 0; u < K; u++) { const A = nodo(i, j, u, v), B = nodo(i, j, u, v + 1), E = nodo(i, j, u + 1, v + 1), F = nodo(i, j, u + 1, v); I.push(A, B, F, F, B, E) }
+  }
   // la riga sotto la gronda: un solco bagnato con gli orli rialzati e gelati, mai dritto
-  const p2 = [], c2 = [], d2 = []
+  const posata = (x, z) => { // la forma, ma alla quota della maglia com'è disegnata: dove è rada il solco sbucava a scaglie
+    const f = forma(x, z), u = (x - x0) / passo, v = (z - z0) / passo, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= nx || j >= nz) return f; const a = j * (nx + 1) + i; if (fitto[a]) return f
+    const s = u - i, t = v - j, A = P[a * 3 + 1], B = P[(a + nx + 1) * 3 + 1], E = P[(a + nx + 2) * 3 + 1], F = P[(a + 1) * 3 + 1]; f.y = (s + t < 1 ? A * (1 - s - t) + F * s + B * t : E * (s + t - 1) + B * (1 - s) + F * (1 - t)) - o.y; return f
+  }
+  const p2 = p1, c2 = c1, d2 = d1 // in coda ai punti fini
   for (const [a, b] of gocce) {
     if (b[2]) continue // quello che è venuto giù dal tetto: sotto, con cadutaAPassi
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 0.22)), tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L; let prima = -1
@@ -114,8 +151,8 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
       if (basta()) { yield; ora = performance.now() }
       const s = L * i / n, sb = 0.07 * Math.sin(s * 1.9 + a[0]) + 0.035 * Math.sin(s * 5.3), f0 = forma(a[0] + tx * s - tz * sb, a[1] + tz * s + tx * sb), vale = f0.dt > 0.5 && !f0.strada ? Math.min(1, i / 3, (n - i) / 3) * (0.72 + 0.28 * Math.sin(s * 3.7 + a[1])) : 0
       if (vale <= 0.02) { prima = -1; continue }
-      const q = N + p2.length / 3; for (const [o_, h, l, al] of [[-0.34, 0.02, 1, 0], [-0.15, 0.075, 0.97, 0.95], [-0.05, 0.028, 0.6, 1], [0.05, 0.026, 0.56, 1], [0.15, 0.07, 0.97, 0.95], [0.34, 0.02, 1, 0]]) { const u = o_ * (0.85 + 0.3 * Math.sin(s * 7.1 + o_ * 9)) + sb, f = forma(a[0] + tx * s - tz * u, a[1] + tz * s + tx * u), k = l + (1 - l) * 0.5 * (0.5 + 0.5 * Math.sin(s * 23.1)); p2.push(f.X, f.y + o.y + h, f.Z); c2.push(k * 0.97, k * 0.985, Math.min(1, k * 1.06), al * vale); ap.piste.vicina(f.X, f.Z, p); d2.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0) }
-      if (prima >= 0) for (let k = 0; k < 5; k++) I.push(prima + k, q + k, prima + k + 1, prima + k + 1, q + k, q + k + 1); prima = q
+      const q = N + p2.length / 3; for (const [o_, h, l, al] of [[-0.34, 0.02, 1, 0], [-0.15, 0.075, 0.97, 0.95], [-0.05, 0.028, 0.6, 1], [0.05, 0.026, 0.56, 1], [0.15, 0.07, 0.97, 0.95], [0.34, 0.02, 1, 0]]) { const u = o_ * (0.85 + 0.3 * Math.sin(s * 7.1 + o_ * 9)) + sb, f = posata(a[0] + tx * s - tz * u, a[1] + tz * s + tx * u), k = l + (1 - l) * 0.5 * (0.5 + 0.5 * Math.sin(s * 23.1)); p2.push(f.X, f.y + o.y + h, f.Z); c2.push(k * 0.97, k * 0.985, Math.min(1, k * 1.06), al * vale); ap.piste.vicina(f.X, f.Z, p); d2.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0) }
+      if (prima >= 0) for (let k = 0; k < 5; k++) I.push(prima + k, prima + k + 1, q + k, prima + k + 1, q + k + 1, q + k) /* a faccia in su */; prima = q
     }
   }
   const caduta = yield* cadutaAPassi(o, gocce, forma); if (caduta) G.add(caduta)
@@ -133,28 +170,36 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
     if (spalati) { const t = yield* spalatiAPassi(ap, sentieri.filter((q) => !q.gomme), forma, o.y); if (t) G.add(t) } }
   return G
 }
+/** Un dosso di neve ad anelli attorno a una cosa in (x, z) di raggio r: aggiunge punti, tinte e dati di pista a P, C, D. `vento` (0–0,4) = quanta neve c'è comunque anche dalla parte riparata; `dolce` = da che punto (0–1) comincia a morire nel terreno; `orlo` = quota del bordo sul terreno: sotto zero, se no le ombre fini vedono il gradino e disegnano un arco. */
+export function dosso(ap, terreno, { x, z, r, alto = 0.4, largo = 1.6, zoccolo, vento = 0, dolce = 0.7, orlo = -0.012 }, LATI, GIRI, P, C, D, p = {}) {
+  const centro = terreno(x, z), giro = x * 0.7 + z * 1.3
+  GIRI.forEach((t, j) => { for (let i = 0; i < LATI; i++) {
+    const a = i / LATI * 6.2832, c = Math.cos(a), s = Math.sin(a), contro = 0.5 + 0.5 * (c * -0.8 + s * 0.6) // il vento da ponente ammucchia da una parte e scava dall'altra
+    const R = r * 0.8 + t * largo * (0.72 + 0.5 * contro + 0.16 * Math.sin(a * 2 + giro) + 0.36 * (zolle(c * 1.7 + giro, s * 1.7 - giro) - 0.3)), X = x + c * R, Z = z + s * R
+    const h = alto * (0.45 + vento + (0.75 - vento) * contro + 0.42 * (zolle(X * 1.6, Z * 1.6) - 0.5)) * Math.exp(-((t / 0.46) ** 1.7)) * (1 - liscio(dolce, 1, t)) * (1 - 0.3 * (1 - liscio(0, 0.13, t))) + (0.05 * (zolle(X * 3.1, Z * 3.1) - 0.5) + 0.022 * (zolle(X * 7.3, Z * 7.3) - 0.5)) * Math.min(1, alto * 4) * (1 - liscio(0.35, 0.9, t))
+    const T = terreno(X, Z), piena = zoccolo ? centro + zoccolo[1] - Math.max(0, R - zoccolo[0]) * 0.95 - T : 0, Y = Math.max(h, piena * (1 - liscio(0.9, 1, t)))
+    P.push(X, T + 0.012 + (orlo - 0.012) * t + Y, Z); const b = 1 - 0.22 * (1 - liscio(0, 0.2, t)); C.push(b, b, 0.97 * b + 0.03, Math.max(1 - liscio(0.42, 0.97, t), liscio(0.02, 0.10, Y)) * (1 - liscio(0.9, 1, t)))
+    ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
+  } })
+}
+export const anelli = (n) => Array.from({ length: n }, (_, j) => (j / (n - 1)) ** 1.35) // più fitti contro l'oggetto
+/** Le due facce di ogni quadro fra gli anelli, a partire dal vertice b0. */
+export function maglieDosso(I, b0, LATI, n) { for (let j = 0; j + 1 < n; j++) for (let i = 0; i < LATI; i++) { const a = b0 + j * LATI + i, b = b0 + j * LATI + (i + 1) % LATI, c = a + LATI, d = b + LATI; I.push(a, b, c, b, d, c) } }
+
 /** Neve ammucchiata al piede delle cose: è lo stesso manto del terreno (stesso materiale, stessa trama, stessa quota), solo più alto
  *  vicino all'oggetto, e verso fuori sfuma fino a sparire. Così non c'è un bordo che lo stacca.
  *  posti: [{ x, z, r (raggio dell'oggetto), alto = .4, largo = 1.6, zoccolo: [raggio, altezza] di un basamento da coprire anche a valle, chiuso: copre il centro anche se il profilo si stringe }]. Torna una maglia per ogni zona di 200 m, da aggiungere alla scena. */
 export function cumuli(ap, posti) {
-  const zone = new Map(), terreno = disegnato(ap), LATI = 22, GIRI = [0, 0.1, 0.24, 0.42, 0.64, 0.84, 1], p = {}
+  const zone = new Map(), terreno = disegnato(ap), LATI = MANTO.lati, GIRI = anelli(MANTO.giri), p = {}
   for (const q of posti) { const k = Math.floor(q.x / 200) + ',' + Math.floor(q.z / 200); if (!zone.has(k)) zone.set(k, []); zone.get(k).push(q) }
   return [...zone.values()].map((L) => {
     const P = [], C = [], D = [], I = []
-    for (const { x, z, r, alto = 0.4, largo = 1.6, zoccolo, chiuso } of L) {
-      const b0 = P.length / 3, centro = terreno(x, z), giro = x * 0.7 + z * 1.3
-      GIRI.forEach((t, j) => { for (let i = 0; i < LATI; i++) {
-        const a = i / LATI * 6.2832, c = Math.cos(a), s = Math.sin(a), contro = 0.5 + 0.5 * (c * -0.8 + s * 0.6) // il vento da ponente ammucchia da una parte e scava dall'altra
-        const R = r * 0.8 + t * largo * (0.8 + 0.5 * contro + 0.16 * Math.sin(a * 2 + giro) + 0.10 * Math.sin(a * 3 - giro * 2)), X = x + c * R, Z = z + s * R
-        const h = alto * (0.45 + 0.75 * contro + 0.15 * Math.sin(a * 3 + giro)) * (1 - liscio(0.02, 0.95, t)) * (1 - 0.25 * (1 - liscio(0, 0.12, t)))
-        const T = terreno(X, Z), piena = zoccolo ? centro + zoccolo[1] - Math.max(0, R - zoccolo[0]) * 0.95 - T : 0, Y = Math.max(h, piena * (1 - liscio(0.9, 1, t)))
-        P.push(X, T + 0.012 + Y, Z); const b = 1 - 0.20 * (1 - liscio(0, 0.22, t)); C.push(b, b, 0.86 * b + 0.14, Math.max(1 - liscio(0.42, 0.97, t), liscio(0.02, 0.10, Y)) * (1 - liscio(0.9, 1, t)))
-        ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
-      } })
+    for (const q of L) {
+      const { chiuso } = q, b0 = P.length / 3; dosso(ap, terreno, q, LATI, GIRI, P, C, D, p)
       // Ai piedi dei massi anche il cerchio interno può sbucare dalla roccia.
       // Chiudilo a ventaglio verso l'alto usando gli stessi vertici.
       if (chiuso) for (let i = 1; i < LATI - 1; i++) I.push(b0, b0 + i + 1, b0 + i)
-      for (let j = 0; j + 1 < GIRI.length; j++) for (let i = 0; i < LATI; i++) { const a = b0 + j * LATI + i, b = b0 + j * LATI + (i + 1) % LATI, c = a + LATI, d = b + LATI; I.push(a, b, c, b, d, c) }
+      maglieDosso(I, b0, LATI, GIRI.length)
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('dati', new THREE.Float32BufferAttribute(D, 3)); g.setIndex(I); g.computeVertexNormals()
     const m = new THREE.Mesh(g, neveAttorno(ap)); m.receiveShadow = true; m.renderOrder = -1; m.matrixAutoUpdate = false; g.computeBoundingSphere(); const s = g.boundingSphere; m.userData.centro = [s.center.x, s.center.z, s.radius]; return m
@@ -163,12 +208,12 @@ export function cumuli(ap, posti) {
 /** I mucchi disegnati da chi costruisce una stazione (forma sua), rifatti col manto del terreno: stessa trama, stessa luce, bordi che sfumano. */
 export function mucchi(ap, S) {
   const L = S.userData.mucchi; if (!L) return null
-  const P = [], C = [], D = [], I = [], terreno = disegnato(ap), c = Math.cos(S.rotation.y), s = Math.sin(S.rotation.y), p = {}
+  const P = [], C = [], D = [], I = [], terreno = disegnato(ap, 1.25), c = Math.cos(S.rotation.y), s = Math.sin(S.rotation.y), p = {}
   for (const { n, m, punto, pieno } of L) {
     const b0 = P.length / 3, giu = [punto(0, 0), punto(0, 1), punto(1, 0)], gira = (giu[1][2] - giu[0][2]) * (giu[2][0] - giu[0][0]) - (giu[1][0] - giu[0][0]) * (giu[2][2] - giu[0][2]), g2 = [punto(n - 1, 1), punto(n - 1, 2), punto(n, 1)], verso = gira || (g2[1][2] - g2[0][2]) * (g2[2][0] - g2[0][0]) - (g2[1][0] - g2[0][0]) * (g2[2][2] - g2[0][2])
     for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) {
-      const [x, y, z] = punto(i, j), X = S.position.x + x * c + z * s, Z = S.position.z - x * s + z * c, Y = S.position.y + y, T = terreno(X, Z), k = pieno(i, j)
-      P.push(X, Math.max(Y, T + 0.012), Z); C.push(1, 1, 1, liscio(0.02, 0.6, k) * liscio(0, 0.05, Y - T + 0.03)); ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
+      const [x, y, z] = punto(i, j), X = S.position.x + x * c + z * s, Z = S.position.z - x * s + z * c, Y = S.position.y + y, T = terreno(X, Z), su = Y - ap.altezza(X, Z), k = pieno(i, j) // su: quanto sta sopra la neve; si riporta sul terreno disegnato, se no fra un nodo e l'altro sprofonda e si vede il taglio
+      P.push(X, T + (k > 0 ? Math.max(su, 0.004) : Math.min(su, -0.012)), Z); C.push(1, 1, 1, Math.max(liscio(0.02, 0.6, k) * liscio(0, 0.05, su + 0.03), liscio(0.02, 0.1, su))); ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
     }
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = b0 + i * (m + 1) + j, b = a + 1, d = a + m + 1, e = d + 1; if (verso > 0) I.push(a, b, d, b, e, d); else I.push(a, d, b, b, d, e) }
   }

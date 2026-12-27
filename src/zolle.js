@@ -31,7 +31,8 @@ export function pezzo(seme = 1, fine = 5, quanti = 15) {
   }
   g.computeVertexNormals(); return g
 }
-const RUMORE = /* glsl */`float hG(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+/** Rumore a tre dimensioni: xyz la pendenza, w il valore. */
+export const RUMORE = /* glsl */`float hG(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       vec4 nG(vec3 x){ vec3 i=floor(x), f=fract(x), u=f*f*(3.-2.*f), d=6.*f*(1.-f); float a=hG(i),b=hG(i+vec3(1,0,0)),c=hG(i+vec3(0,1,0)),e=hG(i+vec3(1,1,0)),g=hG(i+vec3(0,0,1)),h=hG(i+vec3(1,0,1)),k=hG(i+vec3(0,1,1)),l=hG(i+vec3(1,1,1));
         float k1=b-a,k2=c-a,k3=g-a,k4=a-b-c+e,k5=a-c-g+k,k6=a-b-g+h,k7=-a+b+c-e+g-h-k+l; // valore e pendenza insieme: niente quadretti
         return vec4(d*vec3(k1+k4*u.y+k6*u.z+k7*u.y*u.z,k2+k5*u.z+k4*u.x+k7*u.z*u.x,k3+k6*u.x+k5*u.y+k7*u.x*u.y),a+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z); }`

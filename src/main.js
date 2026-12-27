@@ -501,7 +501,7 @@ function scegliMeta() {
   if (corsa) { const [x, z] = corsa.punti.at(-1); G.cerca(`giu:${corsa.nome}`, [{ x, z, y: scena.ap.grezza(x, z), nome: corsa.nome.replace(/^Collegamento /, ''), figura: 'sci' }]); return }
   const p = pro.p; G.cerca(`${dove}:${Object.keys(p.piste).length}:${Object.values(p.gare).join('')}:${Object.keys(p.vie).length}:${io.stelle?.length ?? 0}`, mete(dove, { extra: S.R.extra, mondo: scena.ap, piste: G.piste, pro: p, stelle: io.stelle }))
 }
-const ritmo = new Ritmo(), opzioni = new Impostazioni({ io, salva, suono, voce, comandi, ritmo, fps, prova, scena: () => scena, sangue: (si) => racines?.then((R) => R.extra.azione.sanguina(si)).catch(() => {}), camera: () => { if (S && !S.demo && posa.flusso) { posa.spegni(); posa.accendi(io.lato).then(() => posa.prepara()).catch((e) => intoppo(e, S.lezione)) } } })
+const ritmo = new Ritmo(), opzioni = new Impostazioni({ inPista: () => !!S, io, salva, suono, voce, comandi, ritmo, fps, prova, scena: () => scena, sangue: (si) => racines?.then((R) => R.extra.azione.sanguina(si)).catch(() => {}), camera: () => { if (S && !S.demo && posa.flusso) { posa.spegni(); posa.accendi(io.lato).then(() => posa.prepara()).catch((e) => intoppo(e, S.lezione)) } } })
 opzioni.applica()
 let prima = 0, lento = 1, sipario = 0, apriSipario = null
 function ciclo(t) {
@@ -549,6 +549,7 @@ function ciclo(t) {
     if (S.tempo >= S.durata) { termina(); return }
   }
   cinema.passo(dt, S?.fase === 'scia' ? inOnda(S, dentro()) : null, scena)
+  if (scena) scena.bella = S?.fase === 'scia' && !!((cinema.nome && cinema.nome !== 'valanga') || S.R?.extra?.vivi?.H?.dialogo || dentro()?.locanda?.attiva) // nelle scene la grafica sale: Regolatore.inScena
   if (s === 'mio' || s === 'scelta') scena.passo(dt, posaIdeale(0)); else if (S?.fase !== 'pausa') scena.passo(dt, S?.fluida ? (S.lezione.tipo === 'profilo' ? posaProfilo(S.fluida) : S.R?.extra?.vivi?.inPiedi(posaDa(S.fluida), dt) ?? posaDa(S.fluida)) : posaIdeale(0))
 }
 
@@ -716,7 +717,7 @@ try {
   const nuova = new Scena($('pista'), { ...opzioni.perScena, tacca: io.grafica?.tacca, adagio: true }); for (const _ of nuova.passi) await calma(4)
   nuova.vaiCasa(); scena = nuova; opzioni.grafica(); scena.suonoStacco = clac(suono); scena.inPiedi = io; vestiti(); await calma(4)
   if (io.grafica && io.grafica.gpu !== scena.macchina.gpu) { io.grafica = null; scena.regola.tacca = indovina(scena.macchina); scena.scegli(io.qualita ?? 'auto') } // stessa memoria, altra scheda grafica: si riparte da capo
-  if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, pro, aiuto, mio, rifai, allaPartenza, incontri: azioni, get ombra() { return ombra }, LEZIONI, GARE, LIBERO, io, comandi, scelta }
+  if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, pro, aiuto, mio, rifai, allaPartenza, incontri: azioni, get ombra() { return ombra }, LEZIONI, GARE, LIBERO, io, comandi, scelta, opzioni }
   scena.suTacca = (tacca) => { io.grafica = { tacca, gpu: scena.macchina.gpu }; memoria.scrivi(io) }
   siApre(); await scena.copertina(); requestAnimationFrame((t) => { ciclo(t); document.body.dataset.vivo = 1 })
   // mentre guardi la copertina la montagna arriva; dove c'è forza da vendere si prepara già

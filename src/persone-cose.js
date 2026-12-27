@@ -27,6 +27,7 @@ import { POSATE } from './posate-vicine.js'
 import { telefono } from './telefono-vicino.js'
 import { scarponiPosati } from './scarponi-posati.js'
 import { sera } from './lanterne.js'
+import { rotti } from './rotti.js'
 const C = new THREE.Color(), PI = Math.PI
 const opaco = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .05 }), metallo = new THREE.MeshStandardMaterial({ color: 0xd4d8dc, roughness: .22, metalness: .95 })
 const vetro = new THREE.MeshPhysicalMaterial({ color: 0x4c585c, roughness: .04, metalness: 0, transparent: true, opacity: .20, depthWrite: false, side: THREE.DoubleSide, specularIntensity: .42 })
@@ -144,6 +145,14 @@ function modelloVicino(tipo) {
   if (/^(snow|scio|sci[0-7]|tavola[0-3]|bastoncini[0-2])$/.test(tipo)) return rastrelliera
 }
 
+
+/** La lana sotto il cappuccio alzato: chi mette il berretto (persone.js) lo accorcia un poco, e da lì cima e pompon si schiacciano sulla testa. La fascia resta intera. */
+const premuti = new Map()
+function sottoCappuccio(m) {
+  let c = premuti.get(m); if (c) return c; c = m.clone(); const era = m.onBeforeCompile, chiave = m.customProgramCacheKey?.() ?? ''
+  c.onBeforeCompile = (S, r) => { era?.call(m, S, r); S.vertexShader = S.vertexShader.replace('#include <project_vertex>', '#ifdef USE_INSTANCING\nfloat preme = smoothstep(.0, .1, 1. - length(instanceMatrix[1].xyz) / max(1e-6, length(instanceMatrix[0].xyz)));\nif (preme > .001) { float su = max(0., transformed.y - .085); transformed.y -= preme * su * (1. - .030 / (.030 + su)); transformed.xz *= 1. - preme * .35 * smoothstep(.12, .20, position.y); }\n#endif\n#include <project_vertex>') }
+  c.customProgramCacheKey = () => chiave + 'premuto'; premuti.set(m, c); return c
+}
 export class Cose {
   constructor(scena, posti = 96) { this.scena = scena; this.posti = posti; this.vasche = new Map(); this.fini = [1, 2]; this.fermi = [] }
   // Scelta identica all'apertura e quando si riapparecchia dopo un urto.
@@ -184,12 +193,17 @@ export class Cose {
   }
   vasca(tipo) {
     let v = this.vasche.get(tipo); if (v) return v
+    if (tipo.includes('/')) { // un pezzo rotto (rotti.js): le maglie dell'oggetto intero, senza la lente o con lo schermo crepato
+      const posti = Math.min(16, this.posti), maglie = rotti(this, tipo).map(({ g, m, banda, ombra, ordine }) => { const o = new THREE.InstancedMesh(g, m, posti); o.frustumCulled = o.visible = false; o.count = 0; o.castShadow = ombra; o.userData.condivisa = true; o.renderOrder = ordine; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(o); return { o, banda } })
+      v = { maglie, fine: true, liberi: [], n: 0, posti, bande: [0, 0], accesi: 0 }; this.vasche.set(tipo, v); return v
+    }
     const gruppi = new Map(), T = ADDOSSO[tipo], vicina = vicine[tipo], carica = modelloVicino(tipo)
     const pezzi = banda => T ? T(this.fini[banda]) : !banda && vicina ? vicina() : FORME[tipo === 'giacca1L' ? 'giacca1' : tipo]()
     const conBanda = banda => pezzi(banda).map(q => [q[0], q[1], q[2], q[3], banda])
     const parti = T || vicina ? [...conBanda(0), ...conBanda(1)] : carica ? conBanda(1) : pezzi()
     for (const [g, m, pieno, intera, banda] of parti) { const k = m.uuid + (pieno ? 'p' : '') + (banda ?? '') + (intera ? Object.keys(g.attributes).sort().join() + !!g.index : ''); (gruppi.get(k) ?? gruppi.set(k, { m, pieno, intera, banda, l: [] }).get(k)).l.push(g) }
     const maglie = [...gruppi.values()].map(({ m, pieno, intera, banda, l }) => { if (!intera) l = l.map((g) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); if (m === vetro || m === metallo) g.deleteAttribute('color'); return g }); const o = new THREE.InstancedMesh(l.length > 1 ? mergeGeometries(l) : l[0], m, T ? Math.min(40, this.posti) : this.posti); o.frustumCulled = false; o.count = 0; o.castShadow = !m.transparent && banda !== 1; o.userData.condivisa = true; o.renderOrder = m.transparent ? 3 : 0; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(o); return { o, pieno, banda } })
+    if (tipo.startsWith('berretto')) for (const { o } of maglie) o.material = sottoCappuccio(o.material)
     if (tipo === 'coperta') preparaCoperta(maglie[0].o)
     v = { maglie, fine: !!vicina, liberi: [], n: 0, posti: maglie[0].o.instanceMatrix.count, bande: [0, 0] }; this.vasche.set(tipo, v)
     if (calici[tipo]) v.calice = tipo

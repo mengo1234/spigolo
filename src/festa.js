@@ -167,7 +167,7 @@ function monta(festa, q) {
   const scena = { G, S, aloni, gente: S.gente, luci: F.luci, lampadine: F.n, sventola, bolle, battuta: -1, male, tranquilla, coriandoli: q.grande ? coriandoli(G) : null, mantice, sciTavola: null, fermi: null }
   scena.gruppo = persone.gruppo({
     G, nome: q.nome, gente: S.gente, suolo: suoloDi, ostacoli: S.ostacoli, musica: true, seme: q.nome.length * 7, scene: {
-      nasce(g, P) { for (const f of S.quandoNasce) f(g); scena.fermi = g.posate = S.fermi.map((f) => { const h = P.cose.prendi(f.tipo), m = new THREE.Matrix4().multiplyMatrices(G.matrixWorld, M4.compose(P3.set(f.x, f.y, f.z), Q.setFromEuler(EU.set(f.su ?? 0, f.giro, f.rollio ?? 0, 'YXZ')), S3)); EU.order = 'XYZ'; if (h) P.cose.apparecchia(h, m, f.pieno ?? 1); const e = m.elements; return { h, tipo: f.tipo, m, pieno: f.pieno ?? 1, x: e[12], y: e[13], z: e[14] } }); g.smosso = false; g.pedana = { w: W, d: D }; g.piani = S.piani; if (S.sci) scena.sciTavola = { h: P.cose.prendi('sci'), b: S.sci.gente.map(() => P.cose.prendi('grappino')) } },
+      nasce(g, P) { for (const f of S.quandoNasce) f(g); scena.fermi = g.posate = S.fermi.map((f) => { const h = f.via ? null : P.cose.prendi(f.tipo), m = new THREE.Matrix4().multiplyMatrices(G.matrixWorld, M4.compose(P3.set(f.x, f.y, f.z), Q.setFromEuler(EU.set(f.su ?? 0, f.giro, f.rollio ?? 0, 'YXZ')), S3)); EU.order = 'XYZ'; if (h) P.cose.apparecchia(h, m, f.pieno ?? 1); const e = m.elements; return { h, f, tipo: f.tipo, via: f.via, m, pieno: f.pieno ?? 1, x: e[12], y: e[13], z: e[14] } }); g.smosso = false; g.pedana = { w: W, d: D }; g.piani = S.piani; if (S.sci) scena.sciTavola = { h: P.cose.prendi('sci'), b: S.sci.gente.map(() => P.cose.prendi('grappino')) } },
       muore(g, P) { for (const q of scena.fermi ?? []) if (q.h) P.cose.lascia(q.h); scena.fermi = g.posate = null; if (scena.sciTavola) { P.cose.lascia(scena.sciTavola.h); for (const b of scena.sciTavola.b) if (b) P.cose.lascia(b); scena.sciTavola = null } },
       passo(g, dt, b, P) { festa.regia(q, scena, g, dt, b, P, brindisi, fisa) },
       panico() { festa.grida(scena, 'paura', S.gente[2].x, 2.3, S.gente[2].z, 1.6, Math.random() * 3 | 0) },
@@ -205,7 +205,7 @@ export class Festa {
     const urto = mondo.urto.bind(mondo), altezza = mondo.altezza.bind(mondo)
     mondo.altezza = (x, z) => { const q = this.dentro; if (q && Math.abs(x - q.x) < 14 && Math.abs(z - q.z) < 14) { const [u, v] = nelPosto(q, x, z); const o = this.salendo ? 1 : 0; if (Math.abs(u) < q.w / 2 + 0.55 * o && Math.abs(v) < q.d / 2 + 1.15 * o) return q.y } return altezza(x, z) }
     mondo.urto = (x, z) => {
-      for (const q of this.posti) {
+      if (!mondo.aPiedi) for (const q of this.posti) { // chi cammina tocca le cose vere: calpestio.js
         if (Math.abs(x - q.x) > 14 || Math.abs(z - q.z) > 14) continue
         const [u, v] = nelPosto(q, x, z), c = Math.cos(q.rot), s = Math.sin(q.rot), fu = q.w / 2 + 0.5 - Math.abs(u), fv = q.d / 2 + 1.1 - Math.abs(v)
         if (fu <= 0 || fv <= 0) continue
@@ -335,7 +335,7 @@ export class Festa {
 
   /** La gente seduta alle terrazze degli altri rifugi (folla.js la mette in attesa): stesso motore, stessi corpi. */
   arrivano() {
-    for (let i = attese.length - 1; i >= 0; i--) { const a = attese[i]; let su = a.G; while (su.parent) su = su.parent; if (su !== this.mondo.scena) continue; attese.splice(i, 1); a.G.updateWorldMatrix(true, false); const e = a.G.matrixWorld.elements, c = this.mondo.case.find((c) => Math.hypot(c.p[0] - e[12], c.p[1] - e[14]) < 26), nome = c?.n ?? 'rifugio', gente = aTavola(a.posti, nome); this.terrazze.set(nome, gente.map((p) => ({ x: p.x, z: p.z, giro: p.giro, quota: p.y + e[13] }))); this.persone.gruppo({ G: a.G, nome, gente, piani: pianiDi(gente), seme: nome.length * 11 + 5, suolo: (x, z, p) => (p && Math.hypot(x - p.d.x, z - p.d.z) < 2.5 ? (p.d.fa === 'siede' ? p.d.y : sottoIPiedi(this.mondo, c, e, p)) : this.mondo.altezza(e[12] + x * e[0] + z * e[8], e[14] + x * e[2] + z * e[10]) - e[13]) }) }
+    for (let i = attese.length - 1; i >= 0; i--) { const a = attese[i]; let su = a.G; while (su.parent) su = su.parent; if (su !== this.mondo.scena) continue; attese.splice(i, 1); a.G.updateWorldMatrix(true, false); const e = a.G.matrixWorld.elements, c = this.mondo.case.find((c) => Math.hypot(c.p[0] - e[12], c.p[1] - e[14]) < 26), nome = c?.n ?? 'rifugio', gente = aTavola(a.posti, nome); this.terrazze.set(nome, gente.map((p) => ({ x: p.x, z: p.z, giro: p.giro, quota: p.y + e[13] }))); this.persone.gruppo({ G: a.G, nome, gente, piani: pianiDi(gente), seme: nome.length * 11 + 5, suolo: (x, z, p) => (p && Math.hypot(x - p.d.x, z - p.d.z) < 2.5 ? (p.d.fa === 'siede' ? p.d.y : sottoIPiedi(this.mondo, c, e, p)) : pavimento(this.mondo, c, e[12] + x * e[0] + z * e[8], e[14] + x * e[2] + z * e[10]) - e[13]) }) }
   }
 
   /** La gara di ballo e il bicchiere offerto a chi si ferma davanti alla festa. d: la discesa del giocatore; A: le azioni di main.js. Una riga in avventura.js. */
@@ -370,6 +370,11 @@ function riempi(S, W, D, q, quanti) {
 }
 /** Chi sta in piedi fuori dalla terrazza poggia su quello che c'è davvero: la neve, il lastricato, il mucchio spalato. Si misura una volta (due, se il piazzale arriva dopo). */
 const RAGGIO = new THREE.Raycaster(), GIU = new THREE.Vector3(0, -1, 0)
+/** Il piano su cui si cammina in un punto del mondo: la neve, o la terrazza e le soglie del rifugio se lì sotto ci sono. */
+export function pavimento(mondo, c, X, Z) {
+  let y = mondo.altezza(X, Z); const R = c?.o?.children[0]; if (!R || !c.terra) return y; const k = Math.cos(c.rot), s = Math.sin(c.rot), dx = X - c.p[0], dz = Z - c.p[1], u = dx * k - dz * s, v = dx * s + dz * k
+  for (const r of c.terra.terrazze ?? []) if (u > r.x0 - .1 && u < r.x1 + .1 && v > r.z0 - .1 && v < r.z1 + .1) y = Math.max(y, R.position.y + r.y); return y
+}
 function sottoIPiedi(mondo, c, e, p) {
   const d = p.d, fatto = c?.neve ? 2 : 1; if (d.misurato >= fatto) return d.y; d.misurato = fatto
   const X = e[12] + d.x * e[0] + d.z * e[8], Z = e[14] + d.x * e[2] + d.z * e[10], Y = e[13] + d.y; let y = mondo.altezza(X, Z)

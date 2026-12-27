@@ -589,7 +589,7 @@ export class Paese {
     for (let i = Math.floor((x - r) / 32); i <= Math.floor((x + r) / 32); i++) for (let j = Math.floor((z - r) / 32); j <= Math.floor((z + r) / 32); j++) { const k = i * 8192 + j; let q = this.muri.get(k); if (!q) this.muri.set(k, (q = [])); q.push(e) }
   }
   /** Contro un muro: il punto da cui allontanarsi (sull'asse lungo della casa). */
-  urto(x, z) { return this.muro(x, z) ?? this.macchine?.urto(x, z) ?? this.traffico?.urto(x, z) ?? null }
+  urto(x, z) { return (this.mondo.aPiedi ? null : this.muro(x, z)) ?? this.macchine?.urto(x, z) ?? this.traffico?.urto(x, z) ?? null }
   muro(x, z) {
     const q = this.muri.get(Math.floor(x / 32) * 8192 + Math.floor(z / 32)); if (!q) return null
     for (const e of q) {

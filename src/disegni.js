@@ -77,11 +77,11 @@ export function muratura() {
         if(lungi<4.){ float n=vUvM.x*26., col=floor(n), rr=ih(vec3(col,3.,7.)); vec2 b=vec2(fract(n)-.5,(alto*150.-tempo*(.5+rr))); float ce=floor(b.y), h2=ih(vec3(col,ce,1.)); float d=length(vec2(b.x*1.1+.5*(h2-.5),fract(b.y)-.5)); c+=(c*.9+vec3(.03,.025,.015))*step(.74,h2)*(1.-smoothstep(.06+.1*h2,.14+.12*h2,d))*(1.-smoothstep(2.,4.,lungi)); }
         diffuseColor.rgb=mix(vec3(.5,.58,.6)*(.35+.65*nv),c,smoothstep(.008,.013,alto)); }
       if(st==15&&lungi<5.){ vec2 us=vUvM; float bo=in3(vec3(us*520.,2.)), gr=in3(vec3(us*170.,5.)); diffuseColor.rgb*=.86+.16*bo+.1*gr-.22*smoothstep(.72,.95,gr*.6+bo*.4); }
-      ${f.includes('vAO') ? `if(legnoso){ float esp=smoothstep(.4,1.,vAO)*smoothstep(.15,.85,in3(vPm*vec3(.8,1.7,.8))*.6+in3(vPm*vec3(3.,6.,3.))*.4); diffuseColor.rgb=mix(diffuseColor.rgb, (vec3(dot(diffuseColor.rgb,vec3(.34,.42,.24)))*1.12+.012)*vec3(1.03,1.,.95), .62*esp); }` : ''} // dove prende sole e pioggia il larice ingrigisce
+      ${f.includes('vAO') ? `if(legnoso){ float esp=smoothstep(.4,1.,vAO)*smoothstep(.15,.85,in3(vPm*vec3(.8,1.7,.8))*.6+in3(vPm*vec3(3.,6.,3.))*.4); diffuseColor.rgb=mix(diffuseColor.rgb, (vec3(dot(diffuseColor.rgb,vec3(.34,.42,.24)))*1.12+.012)*vec3(1.03,1.,.95), .40*esp); }` : ''} // dove prende sole e pioggia il larice ingrigisce
       ${f.includes('vAO') ? `if(fo>=0&&lungi<${sporco}){ // le pareti si sporcano: colature sotto gronde e davanzali, schizzi e umido al piede del muro
         float par=(1.-smoothstep(.35,.7,abs(vNm.y)))*(1.-smoothstep(${sporco}*.5,${sporco},lungi)), corre=(vPm.x+vPm.z*.83)*(3.6+2.*in3(vec3(vPm.xz*.23,2.))), riga=in3(vec3(corre,vPm.y*.62,vPm.x-vPm.z))*.72+in3(vec3(corre*2.7,vPm.y*1.1,5.))*.28, cola=smoothstep(.58,.9,riga)*(.25+.75*in3(vPm*.9))*(.3+.7*(1.-smoothstep(.55,.95,vAO))); // più forti dove si è al riparo di una gronda o di un davanzale: di lì l'acqua cola
         float umido=(1.-smoothstep(.5,.95,vAO))*(.45+.55*in3(vPm*vec3(2.6,1.1,2.6)));
-        diffuseColor.rgb*=mix(vec3(1.),st==3?vec3(.76,.735,.69):vec3(.66,.63,.6),par*cola)*(st==3?.84+.2*in3(vPm*.8)*in3(vPm*3.1+4.):1.); diffuseColor.rgb*=mix(vec3(1.),st==3?vec3(.74,.69,.6):vec3(.62,.57,.52),par*umido*.85); }` : ''}`)
+        diffuseColor.rgb*=mix(vec3(1.),st==3?vec3(.925,.918,.90):vec3(.87,.86,.845),par*cola)*(st==3?.95+.07*in3(vPm*.8)*in3(vPm*3.1+4.):1.); diffuseColor.rgb*=mix(vec3(1.),st==3?vec3(.90,.88,.845):vec3(.82,.795,.77),par*umido*.85); }` : ''}`)
     f = f.replace(/posata\*=vColor\.a;/, (f.includes('vAO') ? 'posata*=vColor.a*smoothstep(.5,.8,vAO);' : 'posata*=vColor.a;') + ' if(st==7) posata=1.; if(st==1){ float velo=in3(vPm*1.1)*.55+in3(vPm*3.7)*.3+in3(vPm*11.)*.15; posata*=.2+.68*smoothstep(-.08,.2,velo-.43+.55*(.72-rnm.b)); }') // sulle scandole scoperte resta un velo: negli scalini e nelle fughe, a chiazze sul piano // sotto le gronde la neve non arriva; la coltre dei tetti e' tutta neve, anche sui fianchi (src/neve-sopra.js)
     f = sost(f, '#include <roughnessmap_fragment>', 'float roughnessFactor=RUV[st];'); f = sost(f, '#include <metalnessmap_fragment>', 'float metalnessFactor=MET[st];')
     f = sost(f, '#include <emissivemap_fragment>', 'if(st==9) totalEmissiveRadiance+=vColor.rgb*1.15;')
@@ -268,11 +268,11 @@ export function orme() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4
   return new THREE.MeshStandardMaterial({ map: t, vertexColors: true, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })
 }
-/** La suola di uno scarpone: punta, tacco e l'orlo di neve spinta fuori. */
+/** Il passo di uno scarpone: una conca morbida e l'orlo di neve spinta fuori. */
 function impronta(x, X, Y, a, k, giro, forza = 1) {
   for (const dy of [-giro, 0, giro]) for (const dx of giro === 512 && x.canvas.width === 512 ? [-512, 0, 512] : [0]) {
-    x.save(); x.translate(X + dx, Y + dy); x.rotate(a); x.fillStyle = 'rgba(255,255,255,.5)'; x.beginPath(); x.ellipse(1.6, 1.8, 10.5, 21, 0, 0, 7); x.fill()
-    x.fillStyle = `rgba(${112 + 26 * caso(k)},${128 + 22 * caso(k)},${160},${(0.34 + 0.26 * caso(k * 9)) * forza})`; x.beginPath(); x.ellipse(0, -7, 8.6, 13, 0, 0, 7); x.ellipse(0, 14, 7, 7.6, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(84,98,130,.16)'; x.lineWidth = 2; for (const q of [-3, -1, 1]) { x.beginPath(); x.moveTo(-5, q * 4.4 - 5); x.lineTo(5, q * 4.4 - 5); x.stroke() } x.restore()
+    const conca = (u, v, w, l, c, f) => { x.save(); x.translate(u, v); x.scale(w, l); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(${c},${f})`); g.addColorStop(0.55, `rgba(${c},${f * 0.7})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore() }, c = `${118 + 26 * caso(k) | 0},${134 + 22 * caso(k) | 0},164`, f = (0.26 + 0.16 * caso(k * 9)) * forza // sfumata, senza il disegno della suola (chiesto dall'utente)
+    x.save(); x.translate(X + dx, Y + dy); x.rotate(a); conca(1.8, 2, 14, 25, '255,255,255', 0.4); conca(0, 0, 10.5, 21, c, f); conca(0, caso(k * 4) > 0.5 ? -8 : 11, 7.5, 9, c, f * 0.6); x.restore()
   }
 }
 /** Neve calpestata: chiazze bucate dal passaggio, orme in ogni verso, righe di sci. Si ripete ogni 3 m. */

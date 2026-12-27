@@ -1,6 +1,7 @@
 // Le impostazioni, tutte in una schermata: grafica, suono, comandi, gioco. Si apre dalla cartina, dalla pausa e dalla copertina, e dietro si vede subito che cosa cambia.
 // Ogni riga è una tabella di valori: ‹ e › passano da uno all'altro, a dito, col mouse, con le frecce e col joystick. Quello che non si tocca resta automatico.
 // Si salva in `io.opz`; qualità, voce, sangue, tempo e levette restano dove sono sempre state, così i salvataggi vecchi valgono ancora.
+import { provaScheda, scritto, BUDGET } from './prova-scheda.js'
 import './impostazioni.css'
 import { FATTORI } from './risoluzione.js'
 import { GRUPPI, LIVELLI, personali } from './qualita.js'
@@ -69,6 +70,7 @@ export class Impostazioni {
     return {
       grafica: [
         ['Qualità', { ...suo('qualita', Object.fromEntries(Object.entries(QUALITA).filter(([v]) => v !== 'estrema' || !tel)), 'auto', () => this.grafica(true)), nota: () => (io.qualita in LIVELLI ? '' : `Adesso: ${QUALITA[this.scena()?.nomeQualita] ?? '…'}`) }],
+        ['Prova la scheda', { k: 'scheda', prova: 'Prova', valori: () => [], ora: () => null, ferma: () => !this.inPista?.(), metti: () => this.provaLaScheda(), nota: () => (this.inPista?.() ? 'Trova la grafica giusta, mezzo minuto' : 'Prima entra in pista') }],
         ['Risoluzione', mio('risoluzione', () => SCALE.filter((v) => v <= (tel ? 1 : 2)).map((v) => [v, v ? cento(v) : 'Automatica']), undefined, punti)],
         ['Upscaling', mio('upscaling', () => per({ spento: 'Spento', prestazioni: 'Prestazioni', bilanciato: 'Bilanciato', qualita: 'Qualità', nativo: 'Nativo' }), undefined, () => ({ spento: '', prestazioni: 'Molto più fluido', bilanciato: 'Più fluido', qualita: 'Più nitido', nativo: 'Bordi puliti, più pesante' })[o.upscaling])],
         ['Nitidezza', { ...mio('filo', () => [[0.4, 'Morbida'], [1, 'Normale'], [1.4, 'Forte']]), ferma: () => o.upscaling === 'spento', nota: () => (o.upscaling === 'spento' ? 'Solo con l’upscaling' : '') }],
@@ -111,6 +113,7 @@ export class Impostazioni {
   }
   chiudi() { clearInterval(this.battito); document.body.dataset.schermo = this.prima; this.torna?.() }
   disegna() {
+    this.inProva = null
     for (const b of this.el.querySelectorAll('[data-pagina]')) b.ariaSelected = b.dataset.pagina === this.pagina
     if (this.pagina === 'info') { this.vive = []; this.dove.innerHTML = `<dl>${INFO.map(([t, c]) => `<dt>${t}</dt><dd>${c}</dd>`).join('')}</dl>`; this.dove.scrollTop = 0; return }
     this.vive = this.righe()[this.pagina].map(([nome, r]) => {
@@ -124,10 +127,24 @@ export class Impostazioni {
     via.onclick = () => { if (!via.classList.contains('sicuro')) { via.classList.add('sicuro'); via.textContent = 'Sicuro? Tocca ancora'; return } this.ripristina() }
     this.dove.replaceChildren(...this.vive.map((q) => q.e), via); this.dove.scrollTop = 0; this.scrivi()
   }
+  // ───────── La prova della scheda (src/prova-scheda.js)
+  async provaLaScheda() {
+    const s = this.scena(), mia = this.inProva = {}, dove = this.dove; if (!s || !this.inPista()) return
+    const vivo = () => this.inProva === mia && document.body.dataset.schermo === 'impostazioni' && dove.contains(foglio), foglio = document.createElement('div'); foglio.className = 'scheda-prova'
+    foglio.innerHTML = '<b class="ora">Provo la scheda…</b><i class="barra"></i>'; this.vive = []; dove.replaceChildren(foglio); dove.scrollTop = 0
+    const q = await provaScheda(s, this.o, { ...this.perProva, vivo, avanti: (nome, k) => { foglio.querySelector('.ora').textContent = nome; foglio.style.setProperty('--k', k) } }).catch((e) => { console.error(e); return undefined })
+    s.r.domElement && this.grafica(true); if (!vivo()) return; if (!q) { this.disegna(); return }
+    const max = Math.max(...q.esiti.map((e) => e.ms), 1), ms = (v) => v.toFixed(1).replace('.', ','), pesi = Object.entries(q.pesi).sort((a, b) => b[1] - a[1]), testo = scritto(q, { hz: this.ritmo.schermo }), ris = this.o.risoluzione
+    foglio.innerHTML = `<b class="ora">Consigliata: ${q.migliore.nome}</b><small class="gpu"></small>${q.esiti.map((e) => `<div class="esito${e === q.migliore ? ' scelto' : ''}" style="--k:${e.ms / max}"><span>${e.nome}</span><i></i><em>${ms(e.ms)} ms</em></div>`).join('')}<small>Sotto ${ms(BUDGET)} ms resta fluido anche dove c’è più gente.</small><small>Pesano di più: ${pesi.slice(0, 2).map(([n, v]) => `${n.toLowerCase()} (${ms(v)} ms)`).join(', ')}</small><div class="coppia-prova"><button class="usa">Usa ${q.migliore.nome}</button><button class="copia">Copia il resoconto</button></div><button class="torna">Indietro</button>`
+    foglio.querySelector('.gpu').textContent = q.macchina.gpu; this.ultimaProva = q
+    foglio.querySelector('.usa').onclick = () => { this.io.qualita = q.migliore.livello; this.o.upscaling = q.migliore.upscaling; this.grafica(true); this.salva(); this.disegna() }
+    foglio.querySelector('.copia').onclick = async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(testo); b.textContent = 'Copiato' } catch { const t = document.createElement('textarea'); t.readOnly = true; t.value = testo; b.replaceWith(t); t.focus(); t.select() } } // senza il permesso di copiare si lascia il testo già scelto
+    foglio.querySelector('.torna').onclick = () => this.disegna()
+  }
   cambia(r, v) { r.metti(v); this.salva(); this.scrivi() }
   scrivi() {
     for (const { r, e } of this.vive) {
-      const nota = r.nota?.() ?? '', s = e.querySelector('small'); if (s.textContent !== nota) s.textContent = nota; if (r.prova) continue
+      const nota = r.nota?.() ?? '', s = e.querySelector('small'); if (s.textContent !== nota) s.textContent = nota; if (r.prova) { const no = !!r.ferma?.(); e.classList.toggle('ferma', no); e.querySelector('.prova').disabled = no; continue }
       const V = r.valori(), i = V.findIndex(([v]) => v === r.ora()), o = e.querySelector('output'), t = V[i]?.[1] ?? '—', ferma = !!r.ferma?.(); if (o.textContent !== t) o.textContent = t
       e.classList.toggle('ferma', ferma); e.classList.toggle('mia', !ferma && r.ora() !== DI_FABBRICA[r.k] && r.k in DI_FABBRICA && r.k !== 'contatore'); e.style.setProperty('--k', V.length > 1 ? i / (V.length - 1) : 0)
       e.querySelector('.meno').ariaDisabled = ferma || i <= 0; e.querySelector('.piu').ariaDisabled = ferma || i >= V.length - 1
