@@ -128,16 +128,26 @@ export class Tu extends Colpito {
   amico = null
   prende(e, chi) {
     const P = this.L.P, d = P.d, c = this.c, R = this.R; if (!P.attivo || d.caduta || this.occupato || P.volo) return 0; this.chi = chi
-    if (!this.attivo) { if (I.Pelvis === undefined) return 0; this.attivo = true; this.x0 = d.x; this.z0 = d.z; this.y0 = P.neve(d.x, d.z); c.x = c.z = 0; c.y = c.suolo(0, 0); c.giro = PI - d.rotta; c.nuovo = true; c.cade = c.leva = null; R.A = null; R.giu = R.lev = false; R.cede = null; R.vx = P.vx; R.vz = P.vz; R.barcolla = 0; R.va('sta'); c.riposo(); c.vx = c.vz = 0; c.quadro(1 / 60, -1); this.k = 0 }
+    if (!this.attivo) { if (I.Pelvis === undefined) return 0; this.attivo = true; this.x0 = d.x; this.z0 = d.z; this.y0 = P.neve(d.x, d.z); c.x = c.z = 0; c.y = c.suolo(0, 0); c.giro = PI - d.rotta; c.nuovo = true; c.cade = c.leva = null; R.A = null; R.giu = R.lev = false; R.cede = null; R.vx = P.vx; R.vz = P.vz; R.barcolla = 0; R.va('sta'); c.riposo(); c.vx = c.vz = 0; c.quadro(1 / 60, -1); this.eredita(P.passi); this.k = 0 }
     const lato = Math.sign(Math.sin(gira(Math.atan2(-e.x, -e.z) - c.giro))) || 1, giu = R.prende({ ...e, lato, fermo: 0.05 }); if (e.dove === 'testa') this.L.testaMia.colpo(e.che, e.x, e.z); this.presa = 0; if (R.vita < 0.9) this.tregua = 5; ferisci(d, { dove: e.dove === 'testa' ? 'viso' : 'busto', quanto: e.che === 'jab' ? 0.14 : 0.24, lato: -lato, sangue: e.dove === 'testa' && e.che !== 'jab' && R.vita < 0.75 }); this.L.scossa(e, 1); this.L.suoni(e.dove === 'testa' ? 'testa' : 'pancia', e.che === 'jab' ? 0.6 : 0.95, this); this.L.suoni('verso', giu ? 1 : 0.6, this); vivo.manda('colpito', { chi: 'tu', rif: d, x: d.x, y: (d.y ?? 0) + 1.4, z: d.z, vx: e.x * 2, vz: e.z * 2, come: 'pugno', giu }); this.L.trema(giu ? 1 : 0.7, giu ? 260 : 140); return 0.06
   }
+  /** I piedi restano dove li aveva il passo: quello a terra regge, quello in aria finisce la sua discesa. Poi i passi per non cadere li sceglie il corpo, uno alla volta. */
+  eredita(W) {
+    const c = this.c; W.fase = 0.08 // al ritorno si riparte coi due piedi a terra
+    for (const i of [0, 1]) { const f = W.p[i], g = c.piedi[i], qui = c.casa(i, {}); g.x = g.x1 = f.x - this.x0; g.z = g.z1 = f.z - this.z0; g.g = g.g1 = PI - f.r; g.y = g.y1 = c.terra(g.x, g.z) + (f.giu ? 0 : f.su); if (!f.giu) c.passo(i, qui.x, qui.z, qui.g, 0.2, 0.03) }
+  }
+  /** I piedi li muove questo corpo, non il passo (pugni.js). */
+  get comanda() { return this.attivo && !this.finito }
   terra(v) { super.terra(v); this.L.trema(0.9, 220); this.L.scossa({ x: 0, z: 0, giu: true }, 1) }
   fine() { this.finito = true; return true }
   /** Dopo il passo del pedone: il corpo con i muscoli dice dove sei. */
   passo(dt) {
     const P = this.L.P, d = P.d, R = this.R, c = this.c; if (!this.attivo) { this.tregua = Math.max(0, (this.tregua ?? 0) - dt); if (!this.tregua) R.vita = Math.min(R.pieno, R.vita + dt * 0.12); return } if (!P.attivo || d.caduta) return this.smetti(true)
-    if (!this.finito) { P.legato = 0.12; P.mira = null; c.x += d.x - (this.ux ?? d.x); c.z += d.z - (this.uz ?? d.z); if (R.lev || c.leva) R.ritmo = Math.max(R.ritmo, 1.35); R.passo(dt); d.x = this.ux = c.x + this.x0; d.z = this.uz = c.z + this.z0; d.y = P.neve(d.x, d.z); d.rotta = PI - c.giro; P.vx = P.vz = 0; d.v = 0; this.k = Math.min(1, this.k + dt * 14); c.quadro(dt, -1) } else { this.k -= dt * 5; c.x = d.x - this.x0; c.z = d.z - this.z0; c.quadro(dt, -1); if (this.k <= 0) this.smetti() }
-    for (const i of [0, 1]) { const f = P.passi.p[i], g = c.piedi[i]; if (!this.finito) { f.x = g.x + this.x0; f.z = g.z + this.z0; f.r = PI - g.g; f.giu = g.t >= 1; f.t = 1; f.su = 0; f.becco = 0 } } if (this.finito && !this.reso) { this.reso = true; P.vx = R.vx * 0.6; P.vz = R.vz * 0.6 }
+    if (!this.finito) { P.legato = 0.12; P.mira = null; c.x += d.x - (this.ux ?? d.x); c.z += d.z - (this.uz ?? d.z); if (R.lev || c.leva) R.ritmo = Math.max(R.ritmo, 1.35); R.passo(dt); d.x = this.ux = c.x + this.x0; d.z = this.uz = c.z + this.z0; d.y = P.neve(d.x, d.z); d.rotta = PI - c.giro; P.vx = P.vz = 0; d.v = 0; this.k = Math.min(1, this.k + dt * 14); c.quadro(dt, -1) } else { this.k -= dt * 5; c.x = d.x - this.x0; c.z = d.z - this.z0; c.quadro(dt, -1); if (this.k <= 0) return this.smetti() /* da qui i piedi sono già del passo */ }
+    if (!this.finito) for (const i of [0, 1]) { // steso o mentre si rialza nessun piede è piantato
+      const f = P.passi.p[i], g = c.piedi[i], era = f.giu; f.x = g.x + this.x0; f.z = g.z + this.z0; f.r = PI - g.g; f.giu = g.t >= 1 && !R.giu; f.t = 1; f.su = R.giu ? 0 : Math.max(0, g.y - c.terra(g.x, g.z)); f.becco = 0; if (f.giu && !era) P.posato(i, f, Math.hypot(c.vx, c.vz))
+    }
+    if (this.finito && !this.reso) { this.reso = true; P.vx = R.vx * 0.6; P.vz = R.vz * 0.6 }
   }
   smetti() { this.attivo = this.finito = this.reso = false; this.ux = undefined; this.k = 0; this.c.cade = this.c.leva = null; this.R.A = null; this.R.giu = false }
   /** Dalle ossa al fotogramma dello sciatore (x a destra, y in su, −z avanti). */
