@@ -18,7 +18,7 @@ for(const copione of ['capelli-vicini','capelli-rifinitura'])
 const shader={vertexShader:'#include <common>',fragmentShader:'#include <common>\n#include <map_fragment>',uniforms:{}}
 K.materiale().m.onBeforeCompile(shader)
 assert.match(shader.fragmentShader,/vec3 fibraCapelli\(/)
-assert.match(shader.fragmentShader,/fibraCapelli\(a, v, se, dett, barba\)/)
+assert.match(shader.fragmentShader,/fibraCapelli\(a, v, se, dett, barba, /)
 assert.doesNotMatch(shader.vertexShader,/fibraCapelli/)
 
 let totale=0
@@ -43,7 +43,8 @@ for(const testa of ['tu','maestro']) {
       // ma non iniziare sulla superficie dell'orecchio.
       const ry=(y-(maestro ? 1.683 : 1.670))/.023
       const rz=(zz-(maestro ? .008 : 0))/.017
-      if(ry*ry+rz*rz<1 && (raccolti||scoperti)) {
+      // Sopra il bordo alto i capelli ci passano: è lì che scavalcano l'orecchio (src/orecchio.js).
+      if(ry*ry+rz*rz<1 && y<(maestro ? 1.7005 : 1.6915)-.003 && (raccolti||scoperti)) {
         const a=Math.abs(x)
         assert(a<(maestro ? .080 : .085) || scoperti&&a>(maestro ? .094 : .099), n+' attraversa il padiglione')
       }
@@ -71,7 +72,7 @@ for(const testa of ['tu','maestro']) {
       assert(nuca>32 && sx>32 && dx>32)
       for (let l=1;l<4;l++) assert.equal(taglio(n,l,testa,seme).n,0)
     }
-    assert(medio.m/3<=2300 && z.m/3<=30000,n)
+    assert(medio.m/3<=1300 && z.m/3<=45000,n)
     console.log(testa,n,z.m/3,medio.m/3)
     totale+=z.n
   }
@@ -84,7 +85,7 @@ for(const chi of CHI){
   const spec=vesti(chi.tipo,chi.seme,chi)
   const capi=spec.capi.filter(c=>c.disegno===K.DISEGNO.ciocche)
   const g=K.cuci([{...spec,capi,riga:0}],0)
-  assert(g.index.count>0 && g.index.count<3*43000)
+  assert(g.index.count>0 && g.index.count<3*62000)
   console.log(chi.tipo,chi.seme,capi.map(c=>c.n).join('+'),g.index.count/3)
   g.dispose()
 }

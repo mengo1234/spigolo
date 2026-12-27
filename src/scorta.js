@@ -26,19 +26,21 @@ export class Scorta {
     for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const q = this.caselle.get((a + i) * 1000 + b + j); if (q) for (const v of q) if (!(v.e && this.soloMuti) && Math.abs(v.x - x) < v.r && Math.abs(v.z - z) < v.r && Math.hypot(v.x - x, v.z - z) < v.r && (!v.o || v.o.visible)) return [v.x, v.z] }
     return null
   }
-  costruisci(u, g) { const B = new Banco(g, u.suolo); for (const _ of u.fa(B)); this.finito(u, g, B) }
-  finito(u, g, B) { if (!B.n) { u.livelli[g] = new THREE.Group(); return } const m = B.maglia(g > 0); m.visible = false; m.userData.senzaPiede = true; u.livelli[g] = m; u.o.add(m); u.ora = -1 }
+  costruisci(u, g) { const B = this.banco(g, u.suolo); for (const _ of u.fa(B)); this.finito(u, g, B) }
+  /** Un banco per cose piantate nella neve del mondo: i collari li fa src/colletti.js. */
+  banco(g, suolo) { const B = new Banco(g, suolo); B.manto = true; return B }
+  finito(u, g, B) { if (B.piedi) u.piedi = B.piedi; if (!B.n) { u.livelli[g] = new THREE.Group(); return } const m = B.maglia(g > 0); m.visible = false; m.userData.senzaPiede = true; u.livelli[g] = m; u.o.add(m); u.ora = -1 }
   mostra(u, g) { while (g > 0 && !u.livelli[g]) g--; if (u.ora === g) return; u.ora = g; u.livelli.forEach((m, i) => { if (m) m.visible = i === g }) }
 
   /** Una serie di esemplari uguali: fa(B) costruisce il modello, poi .metti({ x, z, giro, … }) quante volte serve. */
   modello(nome, fa, { tipo = 'pezzi', pieghe = false, quanti = [48, 140, 600], fisso = false } = {}) {
     let s = this.serie.get(nome); if (s) return s
-    s = { nome, fa, tipo, quanti, pieghe, fisso, lista: [], o: null, conti: [0, 0, 0], metti: (q) => { const e = { y: 0, giro: 0, scala: 1, colore: '#ffffff', cima: 0, stampa: null, gx: 0, gz: 0, acceso: true, storto: 0, verso: 0, ...q, s }; C.set(e.colore); e.rgb = [C.r, C.g, C.b]; s.lista.push(e); this.ultimo = null; return e } }
+    s = { nome, fa, tipo, quanti, pieghe, fisso, lista: [], o: null, conti: [0, 0, 0], metti: (q) => { const e = { y: 0, giro: 0, scala: 1, colore: '#ffffff', cima: 0, stampa: null, gx: 0, gz: 0, acceso: true, storto: 0, verso: 0, ...q, s }; C.set(e.colore); e.rgb = [C.r, C.g, C.b]; e.casa = [e.x, e.z, e.giro, e.y] /* dov'era piantato: la neve resta lì anche se vola via */; s.lista.push(e); this.ultimo = null; return e } }
     this.serie.set(nome, s); return s
   }
   apri(s) { // la maglia nasce quando si sa quanti sono
     s.o = [0, 1, 2].map((g) => {
-      let f; if (s.forma) f = s.forma(g); else { const B = new Banco(g); for (const _ of s.fa(B) ?? []); f = B.forma() } const n = Math.max(1, s.fisso ? s.quanti[2 - g] : Math.min(s.quanti[2 - g], s.lista.length) + 6 /* posto per i pezzi spezzati: src/urti.js */), A = (nome, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(THREE.DynamicDrawUsage); f.setAttribute(nome, a) }
+      let f; if (s.forma) f = s.forma(g); else { const B = this.banco(g); for (const _ of s.fa(B) ?? []); f = B.forma(); if (B.piedi) s.piedi = B.piedi } const n = Math.max(1, s.fisso ? s.quanti[2 - g] : Math.min(s.quanti[2 - g], s.lista.length) + 6 /* posto per i pezzi spezzati: src/urti.js */), A = (nome, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(THREE.DynamicDrawUsage); f.setAttribute(nome, a) }
       A('tintaI', 4); A('stampaI', 4); A('pianoI', 4); if (s.pieghe) { A('piegaI', 4); A('frustaI', 4) } else A('dannoI', 4)
       const o = new THREE.InstancedMesh(f, sostanza({ serie: true, pieghe: s.pieghe }), n); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.frustumCulled = false; o.castShadow = g > 0; o.receiveShadow = true; o.count = 0; o.visible = false; o.userData.senzaPiede = true; this.scena.add(o); return o
     })
@@ -73,7 +75,7 @@ export class Scorta {
       this.mostra(u, d > ARREDO[D[2]] ? 0 : g); u.livelli[Math.max(0, u.ora)].visible = d < ARREDO[D[2]]; if (d >= ARREDO[D[2]]) u.ora = -1
       if (d < ARREDO.attesa && u.o.visible) for (const q of [1, 2]) if (!u.livelli[q]) { const v = d + (q === 2 ? 60 : 0); if (v < voto) { voto = v; meglio = [u, q] } break }
     }
-    if (!this.coda && meglio) { const [u, q] = meglio, B = new Banco(q, u.suolo); this.coda = { u, livello: q, B, g: u.fa(B)[Symbol.iterator]() } }
+    if (!this.coda && meglio) { const [u, q] = meglio, B = this.banco(q, u.suolo); this.coda = { u, livello: q, B, g: u.fa(B)[Symbol.iterator]() } }
     for (const s of this.serie.values()) this.aggiornaSerie(s, x, z)
   }
 }

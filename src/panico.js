@@ -1,5 +1,6 @@
 // La paura: ognuno reagisce a modo suo (urla, si accuccia, filma, telefona, scappa), la paura passa da uno all'altro e poi si calma.
 // E chi viene colpito: cade nel verso giusto, scivola quanto vuole il pendio, resta giù, si siede o se ne va zoppicando.
+import { traLaGente } from './passo-gente.js'
 import * as THREE from 'three'
 import { protetto } from './armi.js'
 import { corpoDi, mosseSpavento, mosseSpaventoTavola, P, preparaFigure, QUANTE } from './figure-azione.js'
@@ -36,8 +37,8 @@ export function slitta(q, dt, altezza) {
 export class Panico {
   constructor({ azione, gente, mondo, sangue, suoni }) {
     Object.assign(this, { az: azione, gente, M: mondo, sangue, suoni, t: 0, livello: 0, forme: new Map(), attesi: [], colpiti: 0, sporchi: new Set(), persi: [] })
-    if (!gente) return; gente.corpi.salta = (n, o, L) => this.az.veri.saltaCasco(n, { caschi: o.teste }, L); gente.corpi.eredita = (n, o) => this.az.veri.eredita(n, o)
-    gente.azione = (n, dt, d, dist) => this.vive(n, dt, d, dist); gente.forme = { paura: { get: (k) => this.forme.get(k) } }
+    if (!gente) return; gente.corpi.salta = (n, o, L) => this.az.veri.saltaCasco(n, { caschi: o.teste }, L); gente.corpi.viso = (n, o) => this.az.veri.viso(n, o, o.teste); gente.corpi.eredita = (n, o) => this.az.veri.eredita(n, o)
+    gente.azione = (n, dt, d, dist) => { this.vive(n, dt, d, dist); const a = n.azione; if (a && !a.terra && a.v > 0.3 && dist < 45 && a.fa !== 'cade' && (a.stile === 1 || a.senza || a.perso?.sci)) mondo.persone?.orme?.cammina(n, n.x, n.z, a.v, n.bimbo ? 0.75 : 1) }; // senza sci lascia orme, e sposta i vetri (orme-gente.js) gente.forme = { paura: { get: (k) => this.forme.get(k) } }
     // finché c'è paura i bambini e la scuola di sci non si fanno vedere
     const semina = gente.semina.bind(gente), scuola = gente.scuola.bind(gente); gente.semina = (n, ...r) => (this.nonDaBambini && protetto(n) ? false : semina(n, ...r)); gente.scuola = (...r) => { if (!this.nonDaBambini) scuola(...r) }
     const parte = gente.parte.bind(gente); gente.parte = (n, ...r) => { parte(n, ...r); if (this.sporchi.delete(n)) this.sangue.pulisci(n.maglie[0]); const o = n.corpoVero ?? this.gente.corpi?.pronti.get(n); if (n.maglie[0].material) o?.carne?.lava() }
@@ -92,6 +93,17 @@ export class Panico {
     if (protetto(n) || n.servizio || n.azione?.terra || !this.haForma(n)) return false; if (n.stato === 'fermo' && n.fai === 'seduto') return false
     const c = Math.cos(n.yaw), s = Math.sin(n.yaw), [vx, vz] = u.spinta, lx = vx * c - vz * s, lz = vx * s + vz * c, a = this.comincia(n, 'barcolla', { scontro: true, urto: { ...u, danno: 0 }, dura: caso(1.3, 1.9), senza: n.azione?.senza }); if (!a) return false
     a.bar = { x: 0, z: 0, vx: limita(lx * 1.7, -3.4, 3.4), vz: limita(lz * 1.7, -3.4, 3.4) }; a.passoX = lx * 0.7; a.passoZ = lz * 0.7; a.v = Math.max(0, a.v + lz * 0.6); return true
+  }
+  /** Si butta di lato: si carica, spinge, arriva piegato e si volta a guardare. (scansa-gente.js decide se e quando.) */
+  schiva(n, { x, z, manca, passo, forte = 0.5, dice: testo = null }) {
+    if (protetto(n) || n.servizio || n.azione?.terra || !this.haForma(n)) return false; if (n.stato === 'fermo') n.fai = n.fai === 'seduto' ? null : n.fai; this.comincia(n, 'schiva', { muto: true, dura: 1.9 + 0.5 * Math.random(), senza: n.azione?.senza }); const a = n.azione; if (a?.fa !== 'schiva') return false
+    a.salta = { x, z, manca, passo, fatto: 0 }; a.forte = forte; if (testo) dice(n, testo, 1.8, 2.35, 3, 'gli arrivi addosso'); return true
+  }
+  scatta(n, a, dt, d, T) {
+    const J = a.salta, t = a.t, resta = J.manca - J.fatto, v = resta <= 0 ? 0 : J.passo * Math.min(1, t / 0.12) * Math.min(1, 0.25 + resta / 0.35), m = Math.min(resta, v * dt), c = Math.cos(n.yaw), s = Math.sin(n.yaw), diFianco = J.x * c - J.z * s, avanti = J.x * s + J.z * c
+    if (m > 0) { J.fatto += m; J.arriva = t; if (a.pianta) this.gente.posa(n, n.x + J.x * m, n.z + J.z * m, n.yaw, n.tavola ? 0.065 : 0.035); else { this.avanza(n, a, dt, a.v); a.linea += diFianco * m } const sp = this.M.spruzzi; if (sp && Math.random() < dt * 60) sp.lancia(n.x, n.y + 0.04, n.z, J.x * v * 0.5 + caso(-0.6, 0.6), caso(0.4, 1.5), J.z * v * 0.5 + caso(-0.6, 0.6), caso(0.012, 0.045), 0, n.y - 0.06) }
+    const via = resta > 0 ? Math.min(1, t / 0.1) : Math.max(0, 1 - (t - (J.arriva ?? 0)) / 0.45), basso = resta > 0 ? 0.25 : 0.5 * via // parte teso, arriva sulle ginocchia
+    T[diFianco > 0 ? P.sinistra : P.destra] += via * Math.abs(diFianco) * 0.95; if (avanti < 0) T[P.indietro] += via * -avanti * 0.5; else T[P.avanti] += via * avanti * 0.5; T[P.bassa] += basso * via; T[P.fermo] += Math.max(0, 1 - via); if (resta <= 0) this.gira(n, Math.atan2(d.x - n.x, d.z - n.z), dt * 3.4)
   }
   /** Quello che fa la molla del corpo, e i passi per non cadere. */
   traballa(n, a, dt) {
@@ -186,6 +198,7 @@ export class Panico {
       if (a.v > 0.05 && a.fa !== 'fugge' && a.fa !== 'zoppica' && a.fa !== 'barcolla') { a.v = Math.max(0, a.v - dt * 6.5); this.avanza(n, a, dt, a.v); T[a.v > 2 ? P.sinistra : P.fermo] = Math.min(1, a.v / 5) } // chi scia prima frena
       const w = 1 - Math.min(1, a.v / 4), s = Math.sin(t * 9 * a.ritmo), via = this.da ? Math.atan2(this.da[0] - n.x, this.da[1] - n.z) : 0
       if (a.fa === 'barcolla') { this.traballa(n, a, dt); if (a.pianta) T[P.fermo] = 1; if (!n.ossuto && !n.corpoVero) { T[P.indietro] += limita(-a.bar.z * 1.4, 0, 0.5); T[P.avanti] += limita(a.bar.z * 1.4, 0, 0.5) } }
+      else if (a.fa === 'schiva') this.scatta(n, a, dt, d, T)
       else if (a.fa === 'sgrida') { T[P.fermo] += w; if (!n.ossuto && !n.corpoVero) { const b = 0.2 + 0.2 * s; T[P.maniSu] += w * b; T[P.fermo] -= w * b } this.gira(n, Math.atan2(d.x - n.x, d.z - n.z), dt * 4) }
       else if (a.fa === 'urla') { T[P.urla] += w * (0.85 + 0.15 * s); this.gira(n, via, dt * 3) }
       else if (a.fa === 'accuccia') { const b = 0.5 + 0.5 * Math.sin(t * 0.8 + n.i); T[P.testa] += w * b; T[P.bassa] += w * (1 - b); n.corpo.position.x = 0.006 * Math.sin(t * 31) } // trema
@@ -203,6 +216,7 @@ export class Panico {
   /** Finita una reazione viene la prossima: chi è ancora vicino al pericolo scappa, gli altri si calmano. */
   poi(n, a, dist) {
     if (n.tel) n.tel.visible = false
+    if (a.fa === 'schiva') { if (this.livello >= 0.12 || Math.random() < 0.12 + 0.4 * a.forte * a.forte) return void this.comincia(n, 'fugge', { senza: a.senza, stile: a.senza ? 1 : 2 }); if (dist < 30 && Math.random() < 0.5) return this.sgrida(n, { ...a, urto: { parte: 'spalla' } }); return this.calmato(n, a) }
     if (a.urto && this.livello < 0.12) { if (a.fa === 'barcolla' && dist < 18 && Math.random() < 0.55) return this.sgrida(n, a); return this.calmato(n, a) }
     if (a.festa || (this.livello < 0.12 && dist > 25)) return this.calmato(n, a); this.comincia(n, a.fa === 'fugge' ? 'fugge' : Math.random() < 0.16 && a.fa !== 'accuccia' ? 'accuccia' : 'fugge', { senza: a.senza, stile: a.senza ? 1 : Math.random() < 0.4 ? 0 : 2 })
   }
@@ -218,6 +232,9 @@ export class Panico {
   /** Scappa sciando: chi a uovo, chi con le braccia per aria, chi pattinando coi bastoni, chi voltandosi indietro. */
   fuga(n, a, dt, d, dist, T) {
     const G = this.gente, zoppo = a.fa === 'zoppica', t = a.t, [ax, az] = n.q.p(n.s), [bx, bz] = n.q.p(n.s + 4), pend = (this.M.altezza(ax, az) - this.M.altezza(bx, bz)) / 4, tetto = zoppo ? 1.9 + Math.max(0, pend) * 3 : (7.5 + Math.max(0, pend) * 17) * a.ritmo * (a.stile === 1 ? 0.85 : 1); if (n.fai === 'seduto') n.fai = null
+    // in mezzo agli altri: dietro a chi va piano, o di fianco se c'è posto; nessuno corre addosso a chi gli sta davanti
+    { const sx = Math.sin(n.yaw), sz = Math.cos(n.yaw), L = this.vicini ??= []; let k = 0; for (const o of G.lista) if (o !== n && o.vivo && Math.abs(o.x - n.x) < 22 && Math.abs(o.z - n.z) < 22) { const q = L[k] ??= {}; k++; q.x = o.x / 1.9; q.z = o.z / 1.9; const w = (o.azione?.v ?? (o.stato === 'scia' ? o.vc : 0) ?? 0) / 1.9; q.vx = Math.sin(o.yaw) * w; q.vz = Math.cos(o.yaw) * w; q.pri = o.i } L.length = k // sugli sci ci vuole quasi il doppio dello spazio
+      const mezza = Math.max(1, n.q.w / 2 - 1.5), R = traLaGente({ x: n.x / 1.9, z: n.z / 1.9, pri: n.i }, sx, sz, a.v / 1.9, L, (l) => Math.abs(a.linea + l * 1.9) > mezza, { corre: true }); if (a.linea !== undefined) a.linea = limita(a.linea + limita(R.lato * 1.9 * 1.6, -2.6, 2.6) * dt, -mezza, mezza); if (R.v * 1.9 < a.v - 0.05) a.v += (R.v * 1.9 - a.v) * Math.min(1, dt * 3.2) }
     a.v += (tetto - a.v) * Math.min(1, dt * (a.v < 3 ? 1.1 : 0.55)); const c = this.avanza(n, a, dt, a.v), curva = c * Math.min(1, a.v / 7) * (zoppo ? 0.15 : 0.9), resto = 1 - Math.abs(curva)
     T[P.destra] += Math.max(0, -curva); T[P.sinistra] += Math.max(0, curva)
     if (zoppo) { const b = 0.5 + 0.5 * Math.sin(t * 4.2), g = a.urto && a.urto.parte !== 'gamba' ? 0.4 : 1; T[P.zoppoA] = b * g; T[P.zoppoB] = (1 - b) * g; T[P.destra] = T[P.sinistra] = 0; this.sgocciola(n, a, dt, a.lieve ? 0.8 : 2.6); if (a.urto && t > a.smette && this.livello < 0.12) { a.pianta = false; this.calmato(n, a); return false } }

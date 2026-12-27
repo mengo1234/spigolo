@@ -12,7 +12,7 @@ import { graffi, CIMA, SUOLO, TINTA as TINTA_PISTA, sostanza, tipografia } from 
 import { pontiNeve } from './arredo.js'
 import { MISURE } from './misure.js'
 import { scorta } from './scorta.js'
-import { lungoLaStrada, guardrail } from './paramassi.js'
+import { CIGLIO_GIOVO, lungoLaStrada, guardrail } from './paramassi.js'
 
 const caso = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v) }
 const PASSO = 5
@@ -67,8 +67,7 @@ export function segnaPiste({ scena, altezza, piste, vicina, sgombro = () => true
   for (const o of orli) for (const q of o.fini ?? []) quadri.avvisa('fine', q.x, q.z, q.giro)
   for (const q of lungoLaStrada({ strade, altezza, vicina, occupato })) { scena.add(q.o); mucchi.push(q) }
   const hut = rifugi.find((r) => r.nome === 'Panorama-Hütte'); if (hut) { // il guardrail dietro il piazzale della Panorama-Hütte
-    const c = Math.cos(hut.rot), s = Math.sin(hut.rot), p = Array.from({ length: 10 }, (_, k) => { const u = -15 + k * 3.4, v = -9.2 + Math.max(0, Math.abs(u) - 11) * 0.5; return [hut.x + u * c + v * s, hut.z - u * s + v * c] })
-    const o = guardrail(p, -1, altezza, scena); scena.add(o); mucchi.push({ o, x: hut.x, z: hut.z, r: 20, d: 'guardrail' })
+    const o = guardrail(CIGLIO_GIOVO, -1, altezza, scena); scena.add(o); mucchi.push({ o, x: hut.x, z: hut.z, r: 20, d: 'guardrail' })
   }
   return Object.assign(new Paline(scena, altezza, pali, mucchi, ponti), { quadri })
 }
@@ -110,7 +109,7 @@ export function formaPalina(grado) {
   B.con('#1c1e21', 'gomma', 0.25).tornio([[0.0275, 0.075], [0.0325, 0.08], [0.0335, 0.13], ...(F ? [0.142, 0.162, 0.182, 0.202].flatMap((y) => [[0.0305, y], [0.0352, y + 0.006], [0.0352, y + 0.010], [0.0305, y + 0.016]]) : [[0.034, 0.21]]), [0.0320, 0.228], [0.0325, 0.31], [0.0312, 0.322], [0.0265, 0.325]], n)
   if (F) { B.con('#8b9297', 'zinco').tornio([[0.0325, 0.262], [0.0338, 0.264], [0.0338, 0.278], [0.0325, 0.280]], n).scatola([0.016, 0.018, 0.012], [0.038, 0.271, 0], null, 0.003); B.qui([0.038, 0.271, 0.006], [], () => B.bullone(0, 0, 0, 0.0055)); B.tubo([[0.038, 0.271, -0.016], [0.038, 0.271, 0.004]], 0.003, 6) }
   B.con('#1c1e21', 'gomma', 0, { peso: 1 }).tornio([[0.045, -0.35], [0.045, 0.08], [0.036, 0.125], [0.028, 0.13]], n); B.con('#ffffff', 'neve', 0, { peso: 1 }); B.t.peso = 1
-  const c = B.v.bind(B); B.v = (...a) => { B.t.peso = 1; return c(...a) }; B.cumulo(0, 0, 0.44, 0.08, 0.034, 3, SUOLO, grado > 1 ? 2 : 1); return B.forma()
+  B.manto = true; const c = B.v.bind(B); B.v = (...a) => { B.t.peso = 1; return c(...a) }; B.cumulo(0, 0, 0.44, 0.08, 0.034, 3, SUOLO, grado > 1 ? 2 : 1); return B.forma()
 }
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3(), asse = new THREE.Vector3(), SU = new THREE.Vector3(0, 1, 0), col = new THREE.Color()

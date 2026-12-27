@@ -21,7 +21,7 @@ export class Barriere {
           for (let k = 0; k < pezzi; k++) {
             const q = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], A = q(k / pezzi), B = q((k + 1) / pezzi)
             if (libero(...A) || libero(...B) || libero((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)) continue
-            const s = { ax: A[0], az: A[1], bx: B[0], bz: B[1], tipo: m.tipo, alto: m.alto ?? 1.2, maglia: m.maglia, dentro: o }; this.lista.push(s)
+            const s = { ax: A[0], az: A[1], bx: B[0], bz: B[1], tipo: m.tipo, alto: m.alto ?? 1.2, maglia: m.maglia, dentro: o, casa: !!o.userData.stazione }; this.lista.push(s)
             for (let I = Math.floor((Math.min(A[0], B[0]) - 1) / CASELLA); I <= Math.floor((Math.max(A[0], B[0]) + 1) / CASELLA); I++) for (let J = Math.floor((Math.min(A[1], B[1]) - 1) / CASELLA); J <= Math.floor((Math.max(A[1], B[1]) + 1) / CASELLA); J++) { const c = chiave(I, J); (this.celle.get(c) ?? this.celle.set(c, []).get(c)).push(s) }
           }
         }
@@ -33,6 +33,7 @@ export class Barriere {
     const V = this.celle.get(chiave(Math.floor(x / CASELLA), Math.floor(z / CASELLA))); if (!V) return null
     let meglio = null, min = RAGGIO
     for (const s of V) {
+      if (this.aPiedi && s.casa) continue // chi cammina tocca i muri veri della stazione: calpestio.js
       const dx = s.bx - s.ax, dz = s.bz - s.az, D = dx * dx + dz * dz || 1e-6, L = Math.sqrt(D), t = limita(((x - s.ax) * dx + (z - s.az) * dz) / D, 0, 1), px = s.ax + dx * t, pz = s.az + dz * t
       const prima = ((x0 - s.ax) * dz - (z0 - s.az) * dx) / L, ora = ((x - s.ax) * dz - (z - s.az) * dx) / L, passa = prima * ora < 0 && ((k) => k > -0.02 && k < 1.02)(((x0 + (x - x0) * prima / (prima - ora) - s.ax) * dx + (z0 + (z - z0) * prima / (prima - ora) - s.az) * dz) / D)
       const d = passa ? -Math.abs(ora) : Math.hypot(x - px, z - pz); if (d >= min || y > this.altezza(px, pz) + s.alto || s.varchi?.some(([a, b]) => Math.hypot(a - px, b - pz) < 0.95)) continue

@@ -166,11 +166,11 @@ export class Carabinieri {
   /** La camera gira piano davanti, bassa, e vi tiene tutti e tre. */
   regia(d, pos, mira) {
     const Q = this.arresto; if (!Q || Q.fatto) return; const t = Q.t, y0 = d.y ?? this.T.altezza(d.x, d.z), fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta), l = Q.lato, n = t < DURA.mani + 0.1 ? 0 : t < DURA.mani + 1.35 ? 1 : 2
-    const metti = (v, av, di, h, k = 1, suolo = 0) => { const x = d.x + fx * av - fz * di, z = d.z + fz * av + fx * di, y = suolo ? Math.max(y0 + h, this.T.altezza(x, z) + suolo) : y0 + h; v.x += (x - v.x) * k; v.y += (y - v.y) * k; v.z += (z - v.z) * k }
+    const m = this.az.scena?.verticale ? 1.16 : 1.04 /* col telefono in piedi un altro passo indietro */, metti = (v, av, di, h, k = 1, suolo = 0) => { if (suolo) { av *= m; di *= m } const x = d.x + fx * av - fz * di, z = d.z + fz * av + fx * di, y = suolo ? Math.max(y0 + h, this.T.altezza(x, z) + suolo) : y0 + h; v.x += (x - v.x) * k; v.y += (y - v.y) * k; v.z += (z - v.z) * k }
     if (n !== (Q.taglio ?? 0)) { Q.taglio = n; if (this.az.scena) this.az.scena.salta = true }
-    if (!n) { const a = Math.PI - l * (0.5 + 0.13 * t), k = liscio(0, 1.1, t); metti(pos, -Math.cos(a) * 4.1, Math.sin(a) * -4.1, 1.45, k, 0.9); metti(mira, 0, 0, 1.05, k) } // tutti e tre, mani in alto
-    else if (n === 1) { metti(pos, -1 + 0.12 * (t - 1.6), -l * 2.05, 1.3, 1, 0.7); metti(mira, -0.34, 0, 1.08) } // i polsi, le manette
-    else { metti(pos, 2.35 - 0.16 * (t - 2.8), -l * 0.85, 1.5, 1, 0.8); metti(mira, 0, l * 0.12, 1.4) } // la tua faccia, e la sua dietro la spalla
+    if (!n) { const a = Math.PI - l * (0.5 + 0.13 * t), k = liscio(0, 1.1, t); metti(pos, -Math.cos(a) * 4.6, Math.sin(a) * -4.6, 1.5, k, 0.9); metti(mira, 0, 0, 1.05, k) } // tutti e tre, mani in alto
+    else if (n === 1) { metti(pos, -1.45 + 0.12 * (t - 1.6), -l * 3.2, 1.4, 1, 0.7); metti(mira, -0.34, 0, 1.08) } // i polsi, le manette
+    else { metti(pos, 3.7 - 0.16 * (t - 2.8), -l * 1.3, 1.54, 1, 0.8); metti(mira, 0, l * 0.12, 1.34) } // la tua faccia, e la sua dietro la spalla
     if (n) for (const c of this.gente.lista) if (c.vivo && c.g.visible && Math.hypot(c.x - d.x, c.z - d.z) < 6) c.g.visible = false // chi passava di lì non si mette davanti alla camera (sparisce sullo stacco)
   }
 

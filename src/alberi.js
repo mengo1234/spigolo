@@ -7,6 +7,7 @@ import { neveSulRamo, ramettoLegno } from './natura-rami.js'
 import { NATURA } from './natura.js'
 import { CaricoRami } from './neve-rami.js'
 import { fotografa, materialeLontano } from './alberi-lontani.js'
+import { alberiVeri } from './alberi-paese.js'
 
 const TASS = 160, PASSO = 5.1, LIMITE = 2070
 // Dove un livello lascia il posto al successivo, metri: chi arriva è pieno (a metà fascia) prima che l'altro cominci a sparire, così nessun albero diventa trasparente.
@@ -96,9 +97,9 @@ class Forma {
   cuscino(P, u0, u1, w, h, seme, tappe = 4, lati = 5, giu = 0) { // più larga e più bassa del suo peso: l'orlo poi si sfrangia fra gli aghi (nello shader), e resta una coperta, non una pillola
     neveSulRamo(this, NEVE, caso, P, u0, u1, w * 1.45, h * 1.02, seme, tappe, lati, giu + 0.16)
   }
-  /** La neve al piede, stretta contro la corteccia (non riceve l'ombra dell'albero: larga, sul pendio si stacca dal manto): un colletto soffiato contro il tronco, più alto da una parte, che scende ripido e sparisce sotto il manto a un palmo dalla corteccia (fronda da 3,44 al tronco a 3,58 sull'orlo); più largo di così sembra un piattino. */
+  /** La neve al piede, stretta contro la corteccia (non riceve l'ombra dell'albero: larga, sul pendio si stacca dal manto): un colletto soffiato contro il tronco, più alto da una parte, che scende ripido nel dosso di src/colletti.js (fronda da 3,44 al tronco a 3,58 sull'orlo): solo la crosta, il largo lo fa il dosso con la neve del terreno. */
   colletto(r, largo, alto, giri = 14) {
-    const q = [[1.02, 1.25], [1.22, 1.05], [1.5, 0.62], [1.9, 0.18], [2.4, -0.5]].map(([k, h, m]) => Array.from({ length: giri + 1 }, (_, i) => { const a = (i % giri) / giri * 6.283185, c = Math.cos(a), z = Math.sin(a), R = m ? largo * k * (1 + 0.16 * Math.sin(a * 2 + 1) + 0.09 * Math.sin(a * 5)) : r * k, y = h * alto * (h > 0 ? 1 + 0.45 * Math.sin(a + 0.7) + 0.14 * Math.sin(a * 3) : 1); return this.v(c * R, y, z * R, NEVE, 0.5 + c * k * 0.2, 0.5 + z * k * 0.2, c * 0.55, 1, z * 0.55, 0.80, 3.44 + 0.14 * (k - 1.02) / 1.38) }))
+    const q = [[1.015, 0.95], [1.09, 0.82], [1.2, 0.42], [1.34, 0.05], [1.5, -0.5]].map(([k, h, m]) => Array.from({ length: giri + 1 }, (_, i) => { const a = (i % giri) / giri * 6.283185, c = Math.cos(a), z = Math.sin(a), R = m ? largo * k * (1 + 0.16 * Math.sin(a * 2 + 1) + 0.09 * Math.sin(a * 5)) : r * k, y = h * alto * (h > 0 ? 1 + 0.45 * Math.sin(a + 0.7) + 0.14 * Math.sin(a * 3) : 1); return this.v(c * R, y, z * R, NEVE, 0.5 + c * k * 0.2, 0.5 + z * k * 0.2, c * 0.55, 1, z * 0.55, 0.80, 3.44 + 0.14 * (k - 1.015) / 0.485) }))
     for (let j = 0; j + 1 < q.length; j++) for (let i = 0; i < giri; i++) this.quad(q[j][i], q[j][i + 1], q[j + 1][i], q[j + 1][i + 1])
   }
   /** Tinge gli ultimi vertici da `da` in poi: serve a cavare il legno chiaro dalla trama della neve. */
@@ -627,6 +628,8 @@ const TIPI = 5 // abete alto, abete stretto, abete largo, larice, cirmolo (il se
 /** Quanto è largo un albero rispetto alla sua altezza. */
 const stazza = (tipo, x, z) => (tipo < 3 ? 0.82 : 0.92) + 0.22 * caso(x, z)
 
+/** Quanto un punto è lontano dalla fune di un impianto, di traverso. */
+const lungoFune = (q, x, z) => { const dx = x - q.valle[0], dz = z - q.valle[1], t = dx * q.ux + dz * q.uz; return t > -20 && t < q.L + 20 ? Math.abs(dx * q.uz - dz * q.ux) : 1e9 }
 export class Bosco {
   constructor(mondo) {
     this.M = mondo; this.scena = mondo.scena
@@ -706,6 +709,11 @@ export class Bosco {
       let alt = (6 + 13.5 * Math.pow(caso(cx, cz + 41), 1.25)) * cresce * (0.78 + 0.3 * smooth(0.25, 0.85, den))
       if (tipo === 4) alt *= 0.66; else if (tipo === 2) alt *= 0.82
       out.push(x, y, z, alt, giro); tipi.push(tipo, tinta * (tipo === 3 ? 1.08 : 1), gx, gz)
+    }
+    // in paese, gli alberi dove stanno davvero (src/alberi-paese.js)
+    for (const [x, z, tipo, alto] of alberiVeri(x0, z0, TASS)) {
+      M.piste.vicina(x, z, p); if (p.margine > -4 || !M.paese?.perPiante(x, z) || M.coperto(x, z) > 0.45 || M.impianti.some((q) => Math.hypot(x - q.valle[0], z - q.valle[1]) < 26 || lungoFune(q, x, z) < 7)) continue
+      const h = M.grezza(x, z); out.push(x, M.quotaNeve(x, z, p.margine) - 0.25, z, alto, caso(x, z) * 6.283); tipi.push(tipo, 0.78 + 0.36 * caso(z, x), (M.grezza(x + 3, z) - h) / 3, (M.grezza(x, z + 3) - h) / 3)
     }
     this.foreste.set(k, new Float32Array(out)); this.piante.set(k, { tipi: new Float32Array(tipi), giovani: new Float32Array(giovani), cespi: new Float32Array(cespi), legna: new Float32Array(legna), zolle: new Float32Array(zolle) })
   }

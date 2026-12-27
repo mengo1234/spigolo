@@ -91,7 +91,7 @@ export class Cervello {
     // ───── tu: dove saremo fra poco?
     let guarda = null
     if (dist < 55 && !d.a) {
-      const alle = av < 0, vede = av > -0.9 * Math.abs(fi) ? dist < 34 : dist < C.dietro * (tv > 6 ? 1 : 0.6), I = this.io(n, lat, mezza, v, av, fi, va, vl), ora = this.immagina(I, 0, v, n.vs), spazio = C.spazio + 0.05 * Math.abs(va - v) + 0.7 * conto // chi ti conosce già ti gira più largo
+      const alle = av < 0, vede = av > -0.9 * Math.abs(fi) ? dist < 34 : dist < C.dietro * (tv > 6 ? 1 : 0.6) * (d.mezzo?.q ? 1.7 : 1), I = this.io(n, lat, mezza, v, av, fi, va, vl), ora = this.immagina(I, 0, v, n.vs), mezzo = d.mezzo?.q ? (d.mezzo.q.T.di === 'gatto' ? 2 : 0.6) : 0, spazio = C.spazio + mezzo + 0.05 * Math.abs(va - v) + 0.7 * conto // chi ti conosce già ti gira più largo
       if (ora.meno < spazio && vede && (ora.quando < 2.8 || dist < 5)) {
         if ((n.visto_ += dt * 1.5) > C.pronto && !(C.duro && alle && ora.quando > 1.25)) { // il testardo aspetta l'ultimo momento
           if (!n.tieni || !n.piano) { n.piano = this.scegli(n, I, spazio); n.tieni = 0.5; if (Math.random() < C.sbaglia * 0.5) { n.piano = { ...n.piano, s: -n.piano.s }; n.tieni = 0.9; n.sbilancia = 1; this.fa(n, 'sbraccia', 1.2) } }

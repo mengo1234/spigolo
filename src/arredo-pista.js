@@ -30,7 +30,7 @@ export function arredaPista({ mondo, altezza: h, libero }) {
 
   // ai rifugi: sci in rastrelliera, il cestino accanto, gli slittini in fila e una panchina
   for (const [i, c] of mondo.case.entries()) {
-    const [cx, cz] = c.p, R = (c.raggio ?? 12) * 0.8, q = cerca(cx, cz, R, R + 24, c.rot, { r: 1.9 }); if (!q) continue
+    const [cx, cz] = c.p, [di, R] = c.rastrelli ?? [0, (c.raggio ?? 12) * 0.8], q = cerca(cx, cz, R, R + 24, c.rot + di, { r: 1.9 }); if (!q) continue
     const g = q.a, L = (d, k = 0) => [q.x + Math.cos(g) * d + Math.sin(g) * k, q.z - Math.sin(g) * d + Math.cos(g) * k]; metti('rastrelliera', q.x, q.z, g, [[-0.8, 0.1, 0.8], [0.8, 0.1, 0.8]])
     for (const d of [3.4, -3.4]) { const [x, z] = L(d); if (buono(x, z, { r: 1.9 })) { metti('rastrelliera', x, z, g + 0.06 * Math.sign(d), [[-0.8, 0.1, 0.8], [0.8, 0.1, 0.8]]); break } }
     for (const d of [-2.3, 2.3, 5.6, -5.6]) { const [x, z] = L(d, 0.3); if (buono(x, z, { r: 0.5, vicino: 1.9 })) { metti('cestino', x, z, g, [[0, 0, 0.5]], { steso: false }); break } }

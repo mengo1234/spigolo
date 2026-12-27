@@ -62,7 +62,7 @@ export class Incendio {
           float vivo=dens*vL.z; if(vivo<.012) discard;
           float filo=texture2D(mappa,vec2(vU.x*1.5+s+(a-.5),y*.8-corre*1.25)).g; float caldo=clamp(dens*1.02-y*.80+.04+(c-.5)*.75-(1.-filo)*.75,0.,1.); // dal rosso scuro dei bordi al giallo quasi bianco del cuore
           vec3 col=mix(vec3(.50,.045,.008),vec3(1.,.23,.018),smoothstep(0.,.34,caldo)); col=mix(col,vec3(1.,.46,.06),smoothstep(.26,.58,caldo)); col=mix(col,vec3(1.,.74,.30),smoothstep(.60,1.,caldo));
-          float copre=smoothstep(.0,.75,vivo)*mix(.80,1.,caldo); gl_FragColor=vec4(ariaFuoco(col)*copre,copre*mix(.60,.92,caldo));
+          float copre=smoothstep(.0,.95,vivo)*mix(.42,.95,smoothstep(0.,.55,caldo)); gl_FragColor=vec4(ariaFuoco(col)*copre,copre*mix(.10,.72,smoothstep(.05,.7,caldo))); // il bordo rosso si somma a quello che c'è dietro: se lo coprisse, ogni lingua avrebbe il contorno
         }` })); this.fuoco.renderOrder = 7 }
     { const [g, A] = lama(SBUFFI, ['posto', 'come', 'tinta']); this.B = A; this.P = Array.from({ length: SBUFFI }, () => ({ t: 1, dura: 0 })); this.ordine = []
       this.fumo = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...PREMOLTO, uniforms: { mappa: { value: mappa }, uSole: { value: M.volta?.material.uniforms?.uSole?.value ?? new THREE.Vector3(0.4, 0.6, 0.3).normalize() } },

@@ -1,6 +1,7 @@
 // La torre di legno nel bosco sopra la partenza Rinneralm («MondoAvventuraMontagna, la vista degli scoiattoli»): tronchi grigi di sole,
 // una scala a zigzag, in cima una terrazza lunga che si allarga verso valle, sotto due passerelle che escono fra gli abeti.
 // Forma e posto guardati dal satellite e dalla panoramica invernale col drone; le quote sono stimate sugli alberi attorno.
+import { mucchi } from './appoggio.js'
 import * as THREE from 'three'
 import { cantiere } from './stazioni.js'
 import { coltre as coltreFine, ghiaccioli } from './finiture.js'
@@ -46,9 +47,11 @@ function palco(C, x, y, z0, z1, larga, seme) {
 
 /** Vicina con ogni tavola; oltre i 170 metri la stessa forma con un decimo dei pezzi. */
 export function torreScoiattoli(ap) {
-  const { x, z, giro } = TORRE, L = new THREE.LOD(); L.addLevel(torre(ap, false), 0); const magra = torre(ap, true), via = []; magra.traverse((o) => { if (o.material?.colorWrite === false) via.push(o) }); for (const o of via) o.removeFromParent() // da lontano niente sagoma per l'ombra
+  const { x, z, giro } = TORRE, L = new THREE.LOD(), vicina = torre(ap, false); L.addLevel(vicina, 0); const magra = torre(ap, true), via = []; magra.traverse((o) => { if (o.material?.colorWrite === false) via.push(o) }); for (const o of via) o.removeFromParent() // da lontano niente sagoma per l'ombra
   L.addLevel(magra, 170)
-  L.position.set(x, ap.altezza(x, z), z); L.rotation.y = giro; ap.scena.add(L); return L
+  L.position.set(x, ap.altezza(x, z), z); L.rotation.y = giro; ap.scena.add(L)
+  const neve = mucchi(ap, { position: L.position, rotation: L.rotation, userData: vicina.userData }); if (neve) ap.scena.add(neve) // i mucchi ai piedi dei tronchi, dello stesso manto del terreno
+  return L
 }
 function torre(ap, lontano) {
   const { x: X, z: Z, giro } = TORRE, c = Math.cos(giro), s = Math.sin(giro), y0 = ap.altezza(X, Z), C = cantiere({ suolo: (a, b) => ap.altezza(X + a * c + b * s, Z - a * s + b * c) - y0, manto: true })

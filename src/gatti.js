@@ -37,12 +37,43 @@ function costola(B, ricca = true) {
   B.qui([0, 0.056, 0], null, () => B.lastra([[-h, 0], [h, 0], [h, 0.022], [h - 0.07, 0.066], [0.05, 0.078], [-0.05, 0.078], [-h + 0.07, 0.066], [-h, 0.022]], 0.013, { r: 0.002 }))
   if (B.grado > 1 && ricca) { B.con('#8c9398', 'zinco', 0.2); for (const x of [-0.5, -0.27, 0, 0.27, 0.5]) B.scatola([0.05, 0.012, 0.062], [x, 0.063, 0], null, 0.003); B.con('#5d6469', 'alluminio', 0.15); for (const x of [-0.115, 0.115]) B.scatola([0.02, 0.085, 0.05], [x, -0.012, 0], [0, 0, x > 0 ? -0.2 : 0.2], 0.005) }
 }
-/** Una ruota gommata, con l'asse lungo x e il lato bello verso +x. */
-function ruota(B) {
-  B.qui([0, 0, 0], [0, 0, -PI / 2], () => { const r = RUOTE.r; B.con(GOMMA, 'gomma', 0.28).tornio([[r * 0.62, -0.085], [r * 0.80, -0.095], [r * 0.94, -0.085], [r * 0.985, -0.06], [r, -0.03], [r, 0.03], [r * 0.985, 0.06], [r * 0.94, 0.085], [r * 0.80, 0.095], [r * 0.62, 0.085]], 34)
-    B.con('#c3c8cb', 'vernice', 0.22).tornio([[r * 0.62, 0.088], [r * 0.60, 0.092], [r * 0.56, 0.075], [r * 0.53, 0.03], [r * 0.40, 0.012], [r * 0.30, 0.03], [r * 0.24, 0.032], [r * 0.24, 0.032], [r * 0.22, 0.075], [r * 0.17, 0.085], [0, 0.088]], 30); B.con(GRAFITE, 'vernice').tornio([[0, -0.05], [r * 0.62, -0.06]], 20)
-    if (B.grado > 1) { B.con('#4a5055', 'vernice'); for (let k = 0; k < 6; k++) { const a = k / 6 * PI2 + 0.26; B.tornio([[0, 0.0175], [0.021, 0.0172], [0.023, 0.012]], 12, [Math.cos(a) * r * 0.42, 0, Math.sin(a) * r * 0.42]) } for (let k = 0; k < 6; k++) { const a = k / 6 * PI2; B.bullone(Math.cos(a) * r * 0.265, 0.03, Math.sin(a) * r * 0.265, 0.013, [-PI / 2, 0, 0]) } } })
+/** Un cerchione forato: labbro, razze larghe con l'orlo rialzato e i vuoti veri in mezzo, mozzo coi dadi. Asse y, il bello verso +y; dentro il raggio r. */
+function cerchione(B, r, y, colore, razze = 8) {
+  B.con(colore, 'vernice', 0.16).tornio([[r, y + 0.012], [r * 0.985, y + 0.02], [r * 0.94, y + 0.006], [r * 0.9, y - 0.028], [r * 0.84, y - 0.034], [r * 0.835, y - 0.046]], 40)
+  for (let k = 0; k < razze; k++) { const a = k / razze * PI2, w = PI / razze // ogni razza si allarga verso il labbro; i bordi piegati in giù fanno da costola
+    B.griglia(6, 4, (u, v) => { const q = (u - 0.5) * 2, R = r * (0.40 + 0.45 * v), g = w * (0.40 + 0.34 * Math.abs(2 * v - 0.9) ** 1.7), b = Math.max(0, Math.abs(q) - 0.7) / 0.3; return [Math.cos(a + q * g) * R, y - 0.036 + 0.026 * (1 - v) ** 1.5 - 0.022 * b * b, Math.sin(a + q * g) * R] }, { rovescia: true, metri: [0.08, 0.12] }) }
+  B.tornio([[r * 0.43, y - 0.03], [r * 0.42, y - 0.006], [r * 0.38, y], [r * 0.30, y], [r * 0.28, y + 0.012], [r * 0.27, y + 0.035], [r * 0.22, y + 0.044], [0, y + 0.046]], 30); B.con('#101214', 'gomma').tornio([[0, y - 0.085], [r * 0.9, y - 0.08]], 24)
+  if (B.grado > 1) { for (let k = 0; k < razze; k++) { const a = (k + 0.5) / razze * PI2; B.bullone(Math.cos(a) * r * 0.345, y, Math.sin(a) * r * 0.345, 0.014, [-PI / 2, 0, 0]) } B.con(ACCIAIO, 'zinco').tornio([[r * 0.13, y + 0.045], [r * 0.125, y + 0.056], [0, y + 0.058]], 18) }
 }
+/** Una ruota gommata, con l'asse lungo x e il lato bello verso +x: spalla rotonda col cordolo, battistrada a tasselli, cerchione forato, neve rimasta nell'incavo. */
+function ruota(B) {
+  B.qui([0, 0, 0], [0, 0, -PI / 2], () => { const r = RUOTE.r, G2 = B.grado > 1
+    B.con(GOMMA, 'gomma', 0.2).tornio([[r * 0.655, 0.07], [r * 0.665, 0.088], [r * 0.70, 0.097], [r * 0.735, 0.0985], [r * 0.745, 0.103], [r * 0.765, 0.103], [r * 0.775, 0.0985], [r * 0.85, 0.097], [r * 0.915, 0.088], [r * 0.955, 0.07], [r * 0.968, 0.045], [r * 0.972, 0], [r * 0.968, -0.045], [r * 0.955, -0.07], [r * 0.915, -0.088], [r * 0.8, -0.097], [r * 0.66, -0.085]].reverse(), G2 ? 44 : 30)
+    const n = G2 ? 30 : 18; for (let k = 0; k < n; k++) for (const l of [-1, 1]) { const a = (k + (l > 0 ? 0.5 : 0)) / n * PI2; B.scatola([0.020, 0.074, PI2 * r / n * 0.60], [Math.cos(a) * r * 0.975, l * 0.041, Math.sin(a) * r * 0.975], [0, -a, 0], G2 ? 0.005 : 0) } // tasselli sfalsati, due file
+    if (G2) for (let k = 0; k < 24; k++) { const a = k / 24 * PI2; B.scatola([0.034, 0.008, 0.012], [Math.cos(a) * r * 0.9, 0.093, Math.sin(a) * r * 0.9], [0, -a, -0.32], 0.002) }
+    cerchione(B, r * 0.665, 0.072, '#d2d6d8', 8); B.con('#e9eef5', 'neve').tornio([[r * 0.60, 0.022], [r * 0.57, 0.040], [r * 0.52, 0.030], [r * 0.50, 0.006]], 26) })
+}
+/** La ruota motrice, dietro: due corone di plastica gialla coi denti che spingono le costole, sei razze aperte, e l'albero che le unisce. Asse x. */
+function motrice(B, l = 1) {
+  const r = 0.385, G2 = B.grado > 1, GIALLO = '#d08a17', N = 13; B.qui([0, 0, 0], [0, 0, -PI / 2], () => {
+    for (const y of [-0.24, 0.24]) {
+      B.con(GIALLO, 'pvc', 0.14).tornio([[r - 0.095, y - 0.03], [r - 0.085, y - 0.045], [r - 0.02, y - 0.05], [r - 0.006, y - 0.04], [r, y - 0.02], [r, y + 0.02], [r - 0.006, y + 0.04], [r - 0.02, y + 0.05], [r - 0.085, y + 0.045], [r - 0.095, y + 0.03], [r - 0.095, y - 0.03]], G2 ? 52 : 26)
+      for (let k = 0; k < 6; k++) { const a = k / 6 * PI2; for (const f of [-1, 1]) B.griglia(4, 4, (u, v) => { const q = (u - 0.5) * 2, R = 0.10 + (r - 0.185) * v + 0.004, w = 0.062 - 0.022 * Math.sin(v * PI); return [Math.cos(a) * R - Math.sin(a) * q * w, y + f * (0.026 - 0.010 * q * q), Math.sin(a) * R + Math.cos(a) * q * w] }, { rovescia: f > 0, metri: [0.1, 0.2] }) ; for (const q of [-1, 1]) B.griglia(1, 4, (u, v) => { const R = 0.10 + (r - 0.185) * v + 0.004, w = 0.062 - 0.022 * Math.sin(v * PI); return [Math.cos(a) * R - Math.sin(a) * q * w, y + (u - 0.5) * 0.032, Math.sin(a) * R + Math.cos(a) * q * w] }, { rovescia: q < 0, metri: [0.03, 0.2] }) }
+      B.tornio([[0.085, y - 0.045], [0.125, y - 0.04], [0.135, y - 0.02], [0.135, y + 0.02], [0.125, y + 0.04], [0.085, y + 0.045]], 28)
+      for (let b = 0; b < N; b++) { const a = b / N * PI2; B.scatola([0.075, 0.088, 0.070], [Math.cos(a) * (r + 0.008), y, Math.sin(a) * (r + 0.008)], [0, -a, 0], G2 ? 0.022 : 0.008); if (G2) B.scatola([0.05, 0.07, 0.036], [Math.cos(a) * (r + 0.044), y, Math.sin(a) * (r + 0.044)], [0, -a, 0], 0.014) }
+      if (G2) for (let b = 0; b < 8; b++) { const a = b / 8 * PI2; B.bullone(Math.cos(a) * 0.108, y + (y > 0 ? 0.043 : -0.043), Math.sin(a) * 0.108, 0.013, [y > 0 ? -PI / 2 : PI / 2, 0, 0]) }
+    }
+    B.con('#5a6167', 'vernice', 0.1).tornio([[0, 0.45], [0.05, 0.448], [0.078, 0.435], [0.085, 0.41], [0.085, -0.41], [0.078, -0.435], [0, -0.45]].reverse(), 26); B.con('#e9eef5', 'neve'); for (const y of [-0.24, 0.24]) for (const k of [0, 2, 3, 5]) { const a = (k + 0.5) / 6 * PI2, R = r - 0.105; B.scatola([0.035, 0.05, 0.13], [Math.cos(a) * R, y, Math.sin(a) * R], [0, -a, 0], 0.016) } }); void l
+}
+/** Il rullo di rinvio, davanti: gommato, cerchione grigio forato, e il perno del tendicingolo. Asse x. */
+function rullo(B) {
+  const r = 0.375; B.qui([0, 0, 0], [0, 0, -PI / 2], () => { for (const f of [-1, 1]) B.qui([0, f * 0.24, 0], f > 0 ? null : [PI, 0, 0], () => {
+    B.con(GOMMA, 'gomma', 0.25).tornio([[r * 0.74, 0.05], [r * 0.76, 0.062], [r * 0.9, 0.064], [r * 0.965, 0.052], [r * 0.985, 0.03], [r * 0.985, -0.03], [r * 0.965, -0.052], [r * 0.9, -0.064], [r * 0.74, -0.05]].reverse(), B.grado > 1 ? 44 : 26)
+    if (B.grado > 1) for (let k = 0; k < 26; k++) { const a = k / 26 * PI2; B.scatola([0.012, 0.085, 0.035], [Math.cos(a) * r * 0.988, 0, Math.sin(a) * r * 0.988], [0, -a, 0], 0.004) }
+    cerchione(B, r * 0.745, 0.045, '#8d959b', 7) }); B.con('#5a6167', 'vernice', 0.1).tornio([[0, 0.45], [0.06, 0.445], [0.075, 0.42], [0.075, -0.42], [0.06, -0.445], [0, -0.45]].reverse(), 22) })
+}
+/** Le due ruote grandi alle punte del cingolo: dove stanno e quanto sono grandi. */
+export const PUNTE = { y: 0.49, motrice: { z: -1.96, r: 0.42 }, rullo: { z: 1.87, r: 0.375 } }
 
 // ── la cabina: i punti d'angolo di un fianco (x positiva), usati da montanti, vetri e porte
 const C = { a0: [0.86, 1.56, 1.86], a1: [0.79, 2.63, 1.16], b0: [1.00, 1.52, 0.72], b1: [0.86, 2.72, 0.62], c0: [0.99, 1.52, -0.12], c1: [0.85, 2.71, -0.10], d0: [0.95, 1.60, -0.42], d1: [0.80, 2.66, -0.38] }
@@ -66,16 +97,16 @@ function interno(B) {
 /** Il gatto. tipo: pista, verricello, navetta. */
 export function* gatto(B, tipo = 'pista', tinta = TINTE[tipo], numero = '4', solo = null) {
   const G = B.grado, G2 = G > 1, si = (p) => !solo || solo === p, nav = tipo === 'navetta'
-  if (solo === 'costola') return void costola(B); if (solo === 'ruota') return void ruota(B); if (solo === 'vetri') return void vetri(B)
+  if (solo === 'costola') return void costola(B); if (solo === 'ruota') return void ruota(B); if (solo === 'motrice') return void motrice(B); if (solo === 'rullo') return void rullo(B); if (solo === 'vetri') return void vetri(B)
   if (si('corpo')) {
     // ── cingoli: cinque nastri di gomma, le costole, le ruote a coppie, rullo davanti e ruota motrice dietro
     const P = cingolo(...CINGOLO.giro), n = P.length
     for (const l of [-1, 1]) {
       B.con(GOMMA, 'gomma', 0.3); for (const dx of G2 ? [-0.5, -0.27, 0, 0.27, 0.5] : [-0.38, 0.0, 0.38]) B.griglia(4, G2 ? n : n >> 1, (u, v) => { const q = P[Math.round(v * n) % n], k = [[-0.082, 0], [-0.082, 0.02], [0.082, 0.02], [0.082, 0], [-0.082, 0]][Math.round(u * 4)]; return [l * CINGOLO.x + dx + k[0], q[0] + q[2] * (k[1] + 0.018), q[1] + q[3] * (k[1] + 0.018)] }, { metri: [0.5, 8] })
       if (!solo) { P.forEach(([y, z, ny, nz], i) => { if (G || i % 2) B.qui([l * CINGOLO.x, y, z], [Math.atan2(nz, ny), 0, 0], () => costola(B, Math.abs(ny) < 0.95)) }); yield; for (const z of RUOTE.z) for (const s of G ? [-1, 1] : [1]) B.qui([l * CINGOLO.x + s * RUOTE.dx, RUOTE.y, z], [0, s > 0 ? 0 : PI, 0], () => ruota(B)) } yield
-      for (const [z, r, motrice] of [[-1.96, 0.385, true], [1.87, 0.375, false]]) B.qui([l * CINGOLO.x, 0.49, z], [0, 0, -PI / 2], () => { B.con(motrice ? '#d08a17' : GRAFITE, 'pvc', 0.2); for (const y of [-0.24, 0.24]) B.tornio([[0.09, y - 0.03], [r - 0.09, y - 0.022], [r - 0.07, y - 0.05], [r, y - 0.05], [r, y - 0.05], [r, y + 0.05], [r, y + 0.05], [r - 0.07, y + 0.05], [r - 0.09, y + 0.022], [0.09, y + 0.03]], 26); B.con('#5a6167', 'vernice', 0.1).tornio([[0, -0.44], [0.085, -0.43], [0.095, -0.4], [0.095, 0.4], [0.085, 0.43], [0, 0.44]], 18); if (G2 && motrice) for (const y of [-0.24, 0.24]) for (let b = 0; b < 13; b++) { const a = b / 13 * PI2; B.con('#d08a17', 'pvc', 0.2).scatola([0.055, 0.075, 0.06], [Math.cos(a) * (r + 0.012), y, Math.sin(a) * (r + 0.012)], [0, -a, 0], 0.016) } })
+      if (!solo) { B.qui([l * CINGOLO.x, PUNTE.y, PUNTE.motrice.z], null, () => motrice(B)); B.qui([l * CINGOLO.x, PUNTE.y, PUNTE.rullo.z], null, () => rullo(B)); yield }
       // i bracci delle ruote e la trave del carrello
-      B.con(GRAFITE, 'vernice', 0.25).scatola([0.13, 0.2, 3.3], [l * CINGOLO.x, 0.6, -0.05], null, 0.02); if (G2) for (const z of RUOTE.z) B.tubo([[l * CINGOLO.x, 0.6, z - 0.26], [l * CINGOLO.x, RUOTE.y, z]], 0.05, 10).tubo([[l * (CINGOLO.x - 0.2), RUOTE.y, z], [l * (CINGOLO.x + 0.2), RUOTE.y, z]], 0.034, 10); yield
+      B.con(GRAFITE, 'vernice', 0.25).scatola([0.13, 0.2, 3.3], [l * CINGOLO.x, 0.6, -0.05], null, 0.02); if (G) for (const z of RUOTE.z) { B.con(GRAFITE, 'vernice', 0.2).carena([{ z: z - 0.33, y0: 0.53, y1: 0.67, w0: 0.15, w1: 0.15, r: 0.03 }, { z: z - 0.2, y0: 0.50, y1: 0.63, w0: 0.13, w1: 0.13, r: 0.03 }, { z: z + 0.07, y0: RUOTE.y - 0.055, y1: RUOTE.y + 0.055, w0: 0.11, w1: 0.11, r: 0.03 }]).tubo([[l * (CINGOLO.x - 0.2), RUOTE.y, z], [l * (CINGOLO.x + 0.2), RUOTE.y, z]], 0.036, 14); B.con(ACCIAIO, 'zinco', 0.1).tubo([[l * (CINGOLO.x - 0.1), 0.6, z - 0.26], [l * (CINGOLO.x + 0.1), 0.6, z - 0.26]], 0.042, 14); B.con(GOMMA, 'gomma', 0.1).tubo([[l * CINGOLO.x, 0.52, z - 0.03], [l * CINGOLO.x, 0.45, z - 0.01]], 0.036, 12) } yield
       // sopra il cingolo: una pedana sottile di lamiera forata, col bordo di gomma e i paraspruzzi
       const y = (z) => 1.125 - Math.max(0, z - 1.5) ** 2 * 0.42 - Math.max(0, -1.75 - z) ** 2 * 0.7, x0 = 0.84, x1 = 2.06
       B.con(GRAFITE, 'vernice', 0.42).griglia(3, G2 ? 22 : 8, (u, v) => { const z = 2.12 - v * 4.35; return [l * (x0 + u * (x1 - x0)), y(z), z] }, { rovescia: l > 0 ? false : true, metri: [1.2, 4.3] }); B.griglia(1, G2 ? 22 : 8, (u, v) => { const z = 2.12 - v * 4.35; return [l * x1, y(z) - u * 0.06, z] }, { rovescia: l > 0 ? false : true, metri: [0.06, 4.3] }).griglia(1, 8, (u, v) => { const z = 2.12 - v * 4.35; return [l * (x1 - u * (x1 - x0)), y(z) - 0.03, z] }, { rovescia: l > 0 ? false : true, metri: [1.2, 4.3] })

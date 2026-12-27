@@ -76,7 +76,7 @@ export const fotogramma = () => ({ k: 1, a: [0, 1, 0], su: [0, 1, 0], fr: [0, 0,
 // ───────── Le mosse sopra l'andatura
 /** Il salto: t secondi in aria, vy la velocità in su. */
 export function inAria(F, o) {
-  const k = liscio(0, 0.12, o.volo), su = limita(o.vy / 3, -1, 1), a = F.a[1]
-  F.p[0] = misto(F.p[0], [-0.13, SUOLA + 0.17 + 0.05 * su, -0.2], k); F.p[1] = misto(F.p[1], [0.13, SUOLA + 0.07 - 0.02 * su, 0.12 + 0.1 * Math.max(0, su)], k)
+  const k = liscio(0, 0.12, o.volo), su = limita(o.vy / 3, -1, 1), a = F.a[1], r = o.slancio ?? 0, giu = liscio(0, -1, su)
+  F.p[0] = misto(F.p[0], [-0.13, SUOLA + 0.17 + 0.05 * su + 0.12 * r * (1 - giu), -0.2 - 0.2 * r], k); F.p[1] = misto(F.p[1], [0.13, SUOLA + 0.07 - 0.02 * su + 0.13 * r * (1 - giu), 0.12 + 0.1 * Math.max(0, su) + 0.24 * r * (1 - giu)], k) /* con la rincorsa si apre la falcata, poi si cercano i piedi */
   F.sc[0] = misto(F.sc[0], [-0.1, 0.05, -1], k); F.sc[1] = misto(F.sc[1], [0.1, -0.35, -0.95], k); misto(F.m[0], [-0.42, a + 0.14 + 0.1 * su, -0.24], k); misto(F.m[1], [0.44, a + 0.1 + 0.1 * su, -0.12], k)
 }
