@@ -109,7 +109,7 @@ export class Guida {
   mira(x, z, rotta) {
     const S = this.strada; if (!S || this.spento) return null
     const p = avanti(S.punti, x, z, 20); if (p.d > Math.max(16, S.mezza + 4)) return null // su una pista larga si sta anche lontani dal mezzo
-    const a = Math.atan2(p.x - x, z - p.z); return Math.abs(giro(a - rotta)) < 1.25 ? a : null
+    const a = Math.atan2(p.x - x, z - p.z); return Math.abs(giro(a - rotta)) < (S.lunga < 45 ? 2.4 : 1.25) ? a : null // a due passi dalla meta ci si gira anche se è di lato: su una pista larga la si passava via
   }
 
   /** Incastrato o perso? Dopo un po' ti riporto in pista. Restituisce [x, z, rotta] quando serve. */

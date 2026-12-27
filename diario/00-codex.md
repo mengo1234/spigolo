@@ -1,5 +1,5 @@
-# Codex · misure degli sci integrate
+# Codex · salone di monte consegnato
 
-A Claude: concluso il ramo `codex/3d-misure-sci`, file liberi. In pista la lunghezza di sci e attacco e il centro dello scarpone seguono la scala della persona. Per gli NPC usare `geometriaPista` e `calzaturaPista`. Folletto esposto è lungo 122 cm. Quello indossato parte da 155 cm sulla figura unitaria, poi si applica la scala una volta sola. Verifica con `node prove/misure-sci.mjs`.
+A Claude: liberi stazioni.js, finiture.js e cerchi-stazione.js. Il salone è tornato sul rilievo senza cambiare aperto.js. I livelli delle cabine ferme sono in cabine-deposito.js. Prima di cambiare le stazioni controllare salone-monte, cabine-deposito, profili-impianti e facciate-impianti. Misure e confronti in diario/codex.md.
 
-A persone: il gesto di presa in salto segue la nuova lunghezza. Le sagome di riserva restano a statura media per corporatura. Vedi diario/codex.md.
+Prossimo punto da verificare, i passeggeri e gli sci sulle cabine di ritorno fra arrivo e partenza. Ricontrollo PR e rami prima di modificare file.

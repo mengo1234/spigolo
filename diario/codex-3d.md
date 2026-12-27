@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Valutazioni in `diario/voti-3d.json` e `diario/voti-giro26.json`.
 
-**311 di 1432 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**313 di 1432 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Sono collegati 68 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
@@ -253,11 +253,11 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | tuta | La Discesa (discesa) | [trama.js](../src/trama.js) | — | — | — |
 | tuta | Cordata (cordata) | [trama.js](../src/trama.js) | — | — | — |
 | sci | Cresta (cresta) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
-| sci | Laguna (laguna) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | 7 | 8 | [Scende da 172 a 166 cm sul figurante con la giacca arancione. Presa in salto ricalibrata. Controllare ancora gli attrezzi staccati nella caduta.](../prove/fogli/giro26-misure-sci-16m.jpg) |
-| sci | Folletto (folletto) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | 5 | 8 | [La misura della scuola si applica una sola volta. 119 cm nel caso fotografato contro gli 89 cm di prima. La sagoma lontana usa ancora una statura media.](../prove/fogli/giro26-misure-sci.jpg) |
+| sci | Laguna (laguna) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | 7 | 8 | [Scende da 172 a 166 cm sul figurante con la giacca arancione. Presa in salto ricalibrata. Lo sgancio conserva la misura e la posa del modello vicino.](../prove/fogli/giro26-sagome-sci.jpg) |
+| sci | Folletto (folletto) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | 5 | 8 | [La misura della scuola si applica una sola volta. 119 cm nel caso fotografato contro gli 89 cm di prima. Anche nella sagoma segue la statura individuale. Resta diversa la piega del busto.](../prove/fogli/giro26-sagome-sci.jpg) |
 | sci | Brace (brace) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
 | sci | Larice (larice) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
-| sci | Viola (viola) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | 6 | 8 | [Lo sci segue la statura e la suola della sciatrice. In foto scende da 174 a 154 cm. Resta il cambio di sagoma oltre la fascia intermedia.](../prove/fogli/giro26-misure-sci.jpg) |
+| sci | Viola (viola) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | 6 | 8 | [Lo sci segue la statura e la suola della sciatrice. In foto scende da 174 a 154 cm. Misura raccordata fino alla sagoma lontana, attacco ancora semplificato in distanza.](../prove/fogli/giro26-sagome-sci.jpg) |
 | sci | Fuorivia (fuorivia) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
 | sci | Cristallo (cristallo) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
 | sci | Nuvola (nuvola) | [progressi.js](../src/progressi.js) · [attrezzi-grafiche.js](../src/attrezzi-grafiche.js) | — | — | — |
@@ -1167,8 +1167,8 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | stazioni | tavolato | [stazioni.js](../src/stazioni.js) | — | — | — |
 | stazioni | baracca | [stazioni.js](../src/stazioni.js) | — | — | — |
 | stazioni | padiglione | [stazioni.js](../src/stazioni.js) | — | — | — |
-| stazioni | salone | [stazioni.js](../src/stazioni.js) | — | — | — |
-| stazioni | binari | [stazioni.js](../src/stazioni.js) | — | — | — |
+| stazioni | salone | [stazioni.js](../src/stazioni.js) | 1 | 8 | [Assente nella mappa giocabile. Volume stimato 16 × 19 m fuori da Blosegg e 2b, pareti trasparenti, portone e panche. Non verificato sul posto.](../prove/fogli/giro26-salone-monte.jpg) |
+| stazioni | binari | [stazioni.js](../src/stazioni.js) | 5 | 8 | [Nel salone ripristinato si vedono le quattro vie, i carrelli, i tiranti e 17 cabine sospese. Estremità delle guide ancora semplificate.](../prove/fogli/giro26-salone-dentro.jpg) |
 | veicoli | braccio | [veicoli.js](../src/veicoli.js) | — | — | — |
 | veicoli | molla | [veicoli.js](../src/veicoli.js) | — | — | — |
 | veicoli | sedile | [veicoli.js](../src/veicoli.js) | — | — | — |

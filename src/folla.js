@@ -55,6 +55,17 @@ function disegnaAtlante(x, visi) {
     rinforziSagoma(x, false)
     for (let i = 0; i < w; i += 5) riga([i, h - 14, i, h], 1.5, '#c0c0c0'); riga([0, h - 15, w, h - 15], 2, '#8a8a8a') // elastico in fondo
     cerniera([w / 2, 0, w / 2, h]); x.fillStyle = '#333'; x.fillRect(w / 2 - 3, h * 0.1, 6, 16)
+    // Il canale alfa del tessuto opaco conserva la bordatura. Lo filtra
+    // il mipmap della stessa trama, senza texture o cuciture geometriche.
+    x.save()
+    x.globalCompositeOperation = 'destination-out'
+    for (const u of [.25, .75]) for (const verso of [-1, 1]) {
+      const bordo = [u*w + verso*34, h*.29, u*w + verso*42, h*.58, u*w + verso*38, h*.80, u*w + verso*30, h*.905]
+      riga(bordo, 4, 'rgba(0,0,0,.18)')
+      riga(bordo, 2, 'rgba(0,0,0,.62)')
+    }
+    riga([0,h*.91,w,h*.91], 2, 'rgba(0,0,0,.50)')
+    x.restore()
     // un segno di montagna sul petto, inventato
     x.fillStyle = '#d4d4d4'; x.beginPath(); x.moveTo(w * 0.585, h * 0.27); x.lineTo(w * 0.6, h * 0.22); x.lineTo(w * 0.61, h * 0.25); x.lineTo(w * 0.618, h * 0.235); x.lineTo(w * 0.632, h * 0.27); x.closePath(); x.fill()
   }
@@ -364,12 +375,12 @@ import { pantalone } from './pantaloni-sagome.js'
 /** Gli anelli del busto: orlo, pancia, fascia a punta sul petto, carré col filetto. Fissi: li colora la fantasia. */
 function tagliBusto(lod) {
   const v = (base, k) => (a) => base + k * Math.abs(Math.cos(a)), carre = (d) => (a) => 0.775 - 0.045 * Math.max(0, Math.sin(a)) ** 3 - d
-  const fascia0 = v(0.43, 0.075), fascia1 = v(0.575, 0.075), K = (t) => () => t
+  const fascia0 = v(0.495, -0.102), fascia1 = v(0.66, -0.13), K = (t) => () => t
   return lod === 0 ? [K(0), K(0.085), K(0.2), K(0.32), fascia0, fascia1, carre(0.03), carre(0), K(0.84), K(0.91), K(0.965), K(1)]
-    : lod === 1 ? [K(0), K(0.085), fascia0, fascia1, carre(0.03), carre(0), K(0.91), K(1)] : [K(0), K(0.2), fascia0, fascia1, carre(0), K(1)]
+    : lod === 1 ? [K(0), K(0.085), fascia0, fascia1, carre(0.03), carre(0), K(0.91), K(1)] : [K(0), K(0.085), fascia0, fascia1, carre(0), K(1)]
 }
 // a che fascia appartiene ogni intervallo di anelli (0 orlo, 1 pancia, 2 fascia, 3 petto, 4 filetto, 5 carré)
-const BANDE_BUSTO = [[0, 1, 1, 1, 2, 3, 4, 5, 5, 5, 5], [0, 1, 2, 3, 4, 5, 5], [1, 1, 2, 3, 5]]
+const BANDE_BUSTO = [[0, 1, 1, 1, 2, 3, 4, 5, 5, 5, 5], [0, 1, 2, 3, 4, 5, 5], [0, 1, 2, 3, 5]]
 const linee = new WeakMap()
 /** Il busto di questa posa: la linea di mezzo, il lato e i raggi a ogni quota t e angolo a (−π/2 = schiena, π/2 = petto). */
 function lineaBusto(J, C) {
@@ -427,6 +438,7 @@ function scarpa(B, J, C, i, lod) {
 
 // ───────── Attrezzi: forme e disegni di attrezzi-gente.js; qui stanno sul primo disegno, chi li porta li sposta sul suo (vesti, materialePersona)
 const formaDi = (C) => FORME_SCI[C.donna ? 'tuttofare' : C.zaino ? 'libero' : C.sciarpa ? 'slalom' : C.berretto ? 'pista' : C.bimbo ? 'pista' : 'gigante']
+export const formaSciSagoma = C => C.bimbo ? JUNIOR_IN_SCALA : formaDi(C)
 const PRIMA_SCI = cella('cresta'), PRIMA_TAVOLA = cella('t-cresta'), DISEGNO_SCI = 1.25, DISEGNO_TAVOLA = 1.3 // valori di `lucido`: dicono di chi è il disegno
 const uvF = (c, [l, t], soletta) => { const [x, y] = suFoglio(c, l, t, soletta); return [x / LATO, 1 - (LATO + y) / ALTO] }
 function stendi(B, ff, dove, parte, c, segno) {
@@ -434,7 +446,7 @@ function stendi(B, ff, dove, parte, c, segno) {
 }
 /** Uno sci: l'origine è sulla neve sotto la caviglia, la punta verso +z. */
 function sci(B, pos, q, lod, C) {
-  const F = C.bimbo ? JUNIOR_IN_SCALA : formaDi(C); stendi(B, [...facce(F, lod), ...attacco(F, lod, 0.037)], (v) => { v.z += 0.03; return v.applyQuaternion(q).add(pos) }, 'sci', PRIMA_SCI, DISEGNO_SCI)
+  const F = formaSciSagoma(C); stendi(B, [...facce(F, lod), ...attacco(F, lod, 0.037)], (v) => { v.z += 0.03; return v.applyQuaternion(q).add(pos) }, 'sci', PRIMA_SCI, DISEGNO_SCI)
 }
 /** Tavola da snowboard lungo +z. Gli attacchi stanno sotto i piedi; se la si porta in mano, al loro posto sulla tavola. */
 function tavola(B, J, C, lod) {
@@ -981,15 +993,21 @@ function materialePersona(P) {
   m.userData.uViso = uViso // chi da vicino ha la barba la tiene anche da lontano: corpi-pista.js
   m.onBeforeCompile = (s) => {
     preparaSagoma(s)
+    s.uniforms.uFiletto = { value: colore(P.fantasia === 0 || P.divisa ? P.giacca : P.fantasia === 3 ? P.secondo : P.terzo) }
     s.uniforms.uTinte = uTinte; s.uniforms.uViso = uViso; s.uniforms.uDisegni = uDisegni
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float tinta; uniform vec3 uTinte[${ZONE.length}]; uniform float uViso; uniform vec2 uDisegni[2]; varying vec3 vTinta, vRiposo;`)
       .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n if (lucido < -0.5) vMapUv.x += uViso; else if (lucido > 1.22 && lucido < 1.28) vMapUv += uDisegni[0]; else if (lucido > 1.28 && lucido < 1.35) vMapUv += uDisegni[1];\n#endif')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTinta = uTinte[int(tinta + 0.5)]; vRiposo = position;')
     insanguinabile(s, ferite, 'vRiposo') // prima della tinta, che così resta sotto la macchia
     stoffaSagoma(s, true)
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTinta, vRiposo;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vTinta;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uFiletto; varying vec3 vTinta, vRiposo;').replace('#include <color_fragment>', `#include <color_fragment>
+      diffuseColor.rgb *= vTinta;
+      if (vL>.24 && vL<.26) {
+        diffuseColor.rgb = mix(diffuseColor.rgb, uFiletto, opacity - diffuseColor.a);
+        diffuseColor.a = opacity;
+      }`)
   }
-  m.customProgramCacheKey = () => 'gente-tavolozza-6'
+  m.customProgramCacheKey = () => 'gente-tavolozza-7'
   return m
 }
 

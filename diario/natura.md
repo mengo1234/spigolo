@@ -173,3 +173,25 @@ A impianti: in `src/facciata-valle.js` gli arredi di sala e noleggio usano `C.st
 A chi aggiunge una lampada: basta un `C.lume` accanto.
 A chi fa foto di notte: `prove/amalgama.mjs` ora lascia finire la dissolvenza dei lumi; prima li fotografava a un quarto della luce.
 Prove: `prove/lumi.mjs` (veloce), `prove/lumi-studio.mjs` (foto spenti e accesi).
+
+## Il paese da vicino (27 dicembre 2026)
+
+**Neve caduta dai tetti** (`src/caduta-tetti.js`). Il mucchio era fatto di lastre inclinate e punte, i blocchi di prismi a cinque lati: a tre metri si vedevano i poligoni. Ora sono grumi tondi che si saldano (`grumi`) e i pezzi interi sono quelli di `src/zolle.js`, mezzi affondati. `CADUTA.tondi` = quanto è fitta la loro maglia, per livello.
+
+**Lampioni.** In paese ce n'erano quattro, spenti e col braccio verso le case. `lampioni(…)` in `src/marciapiedi.js` ne mette uno ogni trentuno metri dove ci sono case, mai in mezzo a una via o contro un muro, tutti con `C.lume` e il braccio sulla strada.
+
+**Muri.** L'ombra negli angoli stava solo ai vertici, e fra una finestra e l'altra i triangoli lunghi disegnavano spicchi chiari. Le pareti grandi ora hanno un punto ogni 1,1 m e l'ombra è la media di cinque (`muri` e `morbido` in `src/occlusione.js`).
+
+**Di notte.** La neve che si scarica dai rami e il fumo restavano bianchi come a mezzogiorno: ora passano da `ariaNeve`. Sopra le scritte dei sette alberghi ci sono i faretti (`luciInsegna` in `src/casa.js`).
+
+**La riga blu sulla neve davanti alle case.** La neve attorno agli edifici sta un dito sopra il prato per non farsi bucare; restava alta 11 cm anche dove era già trasparente, e l'ombra di contatto dello schermo ci disegnava il bordo. In `src/appoggio.js` ora si abbassa insieme alla trasparenza (`alza`). Vale anche per i rifugi. `prove/amalgama-punto.js` ora tira un raggio ed elenca le superfici che incontra.
+
+**Hotel Seeber.** Scritta chiara su due assi scure, più in alto delle fioriere (sesto valore di `scritta` in `src/case-segni.js`).
+
+**Case scostate dalle piste.** `impronte` in `src/paese.js` sposta le case vere che cadono su una pista. Con le piste ufficiali una stalla era finita sul piazzale della Kalcheralm e un'altra dentro la vicina. Ora si prova un metro alla volta, fino a 16, mai su un'altra casa o su un piazzale di rifugio. `FAI=/prove/case-spostate.js` le elenca: da riguardare dopo ogni cambio delle piste.
+
+A rifugi e paese: l'albergo vero di 94 m a est della stazione a valle (345.8, −1295.8) non viene costruito: tocca il cerchio di 40 m che protegge la biglietteria. Era così anche prima.
+
+A rifugi e paese: in `src/paese.js` c'è solo il blocco che chiama `lampioni` prima di `segniATerra`.
+A chi fa foto: `FAI=/prove/amalgama-chi.js` in `prove/amalgama.mjs` colora la neve secondo chi la costruisce (il codice al volo non passa più la regola di sicurezza della pagina); `FAI='/prove/amalgama-punto.js?0.6,0.5'` dice chi disegna quel punto.
+Prova: `prove/caduta-studio.mjs`; viste `c-via`, `c-maso`, `c-pensione`, `c-seeber`, `c-circolo`.

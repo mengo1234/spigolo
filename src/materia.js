@@ -92,7 +92,7 @@ export function corpo(due = false, ao = false) {
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=vMat.x*(1.-posata);')
       .replace('#include <opaque_fragment>', luccica('posata', 'vPm', 'length(vViewPosition)') + `
         #ifdef USE_FOG
-        if(uGiorno.w>.01){ float acceso=fract(vMat.z*255./16.+.01); if(acceso>.32) outgoingLight+=diffuseColor.rgb*.62*(1.-posata)*uGiorno.w; else if(acceso>.15) outgoingLight+=diffuseColor.rgb*vec3(1.,.76,.47)*(.30+.16*su)*uGiorno.w; } // la stanza accesa: più chiaro quello che guarda le lampade
+        if(uGiorno.w>.01){ float acceso=fract(vMat.z*255./16.+.01); if(acceso>.32) outgoingLight+=mix(vec3(.46,.42,.35),diffuseColor.rgb*.62,smoothstep(.09,.14,dot(diffuseColor.rgb,vec3(.21,.72,.07))))*(1.-posata)*uGiorno.w; /* le lettere scure di sera diventano bianche, come le insegne giorno-notte */ else if(acceso>.15) outgoingLight+=diffuseColor.rgb*vec3(1.,.76,.47)*(.30+.16*su)*uGiorno.w; } // la stanza accesa: più chiaro quello che guarda le lampade
         #endif
         #include <opaque_fragment>`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>

@@ -1,6 +1,6 @@
 // L'insieme: venticinque viste sempre uguali di Racines aperta, per giudicare se le cose stanno insieme come in una foto.
 // node prove/amalgama.mjs cartella [nomi o prefissi separati da virgola]   (server acceso)
-// LIVELLO=ultra usa i numeri di quel livello (src/qualita.js) · ORA=17.5 e METEO=nevicata cambiano il cielo · MISURA=1 dice i tempi · PARTE=0/2 fa solo una vista su due (per dividersi il lavoro) · LATO=960x600 · FAI='M.sole.castShadow=false' prova qualcosa subito prima dello scatto
+// LIVELLO=ultra usa i numeri di quel livello (src/qualita.js) · ORA=17.5 e METEO=nevicata cambiano il cielo · MISURA=1 dice i tempi · PARTE=0/2 fa solo una vista su due (per dividersi il lavoro) · LATO=960x600 · FAI=/prove/amalgama-chi.js chiama quel modulo (M, scena, camera) subito prima dello scatto
 import puppeteer from 'puppeteer-core'
 import { mkdirSync } from 'node:fs'
 
@@ -10,7 +10,7 @@ export const VISTE = {
   'c1-cima-saxner': ['c', 'Saxner', 'Saxner II'], 'c2-cima-rinneralm': ['c', 'Rinneralm'], 'c3-cima-enzian': ['c', 'Enzian'], 'c4-cima-racines': ['c', 'Racines-Giovo', '', 75], 'c5-cima-wasserfaller': ['c', 'Wasserfalleralm'], 'c6-cima-calice': ['c', 'Malga Calice'], 'c7-cima-blosegg': ['c', 'Blosegg'],
   '01-pista-saxner': ['p', -1105, 1010, 2.2, 30, -4, 62], '02-pista-valle': ['p', -420, -330, 2.2, 20, -6, 62], '03-pista-alta': ['p', 632, 1033, 2.2, 320, -6, 62], '04-pista-nera': ['p', 198, 770, 2.2, 335, -8, 62],
   '05-bosco': ['p', -545, -500, 1.8, 60, 2, 62, 1.2], '06-bosco-controsole': ['p', -555, -470, 1.8, 215, 6, 62, 1.2], '07-margine-bosco': ['p', -300, -250, 1.9, 285, 0, 55, 1.5],
-  '08-rifugio-kalcher': ['r', 'Kalcheralm', 26, 35, 2.2, 55], '09-rifugio-saxner': ['r', 'Saxnerhütte', 28, -30, 2.2, 55], '10-rifugio-rinner': ['r', 'Bergrestaurant Rinneralm', 34, 25, 3, 55], '11-muro-rifugio': ['r', 'Waldhütte', 13, 40, 1.6, 50],
+  '08-rifugio-kalcher': ['r', 'Kalcheralm', 26, 8, 2.2, 55], '09-rifugio-saxner': ['r', 'Saxnerhütte', 28, -30, 2.2, 55], '10-rifugio-rinner': ['r', 'Bergrestaurant Rinneralm', 34, 25, 3, 55], '11-muro-rifugio': ['r', 'Waldhütte', 13, 40, 1.6, 50],
   '12-stazione-valle': ['s', 'Racines-Giovo', 'valle', 38, 150, 3, 58], '13-stazione-monte': ['s', 'Saxner', 'monte', 24, 60, 2.4, 58],
   '14-paese': ['p', 150, -1500, 9, 165, -4, 60], '15-strada-paese': ['p', 330, -1405, 1.8, 285, 2, 60], '16-lago': ['p', 545, 540, 6, 285, -8, 62], '17-passo': ['p', 1330, 1500, 2.4, 325, -1, 70],
   '31-stazione-vicina': ['s', 'Racines-Giovo', 'valle', 17, 130, 2.6, 60], '32-stazione-saxner': ['s', 'Saxner', 'monte', 15, 100, 2.6, 60], '30-in-su': ['p', 545, 540, 2, 20, 38, 78], '18-cresta': ['p', -1500, 1290, 2.5, 292, 0, 70], '19-panorama-nord': ['p', 860, 1325, 6, 350, -2, 75], '20-panorama-est': ['p', 860, 1325, 6, 75, 0, 75], '21-dall-alto': ['p', 19, 514, 60, 345, -14, 75],
@@ -26,6 +26,7 @@ mkdirSync(cartella, { recursive: true })
 // QUI="x,z,distanza,giro,altezza,campo;…" fotografa un punto qualsiasi
 VISTE['m-steccato'] = ['st', 0, .3, 4.5, 40, 1.6, 50]; VISTE['m-steccato2'] = ['st', 0, .7, 4, 150, 1.6, 50]; VISTE['m-palina'] = ['st', 3, .75, 3.4, 30, 1.6, 50]; VISTE['m-palina2'] = ['st', 3, .15, 3.4, 210, 1.6, 50]
 VISTE['m-nazioni'] = ['p', 288, -1288, 1.8, 14, 11, 60] // le otto bandiere sulla terrazza della stazione
+VISTE['c-lampione'] = ['la', 0.45, 19, 200, 1.8, 62]; VISTE['c-via'] = ['p', 262, -1366, 1.8, 98, 2, 62]; VISTE['c-maso'] = ['ca', 799.3, -1487.8, 12, -8, 1.9, 66]; VISTE['c-pensione'] = ['ca', 786.2, -1507.8, 15, -12, 2, 68]; VISTE['c-seeber'] = ['ca', 298.8, -1434.3, 27, 24, 2.2, 58]; VISTE['c-circolo'] = ['ca', 445.4, -1460.9, 20, -28, 1.9, 56] // case del paese da vicino
 VISTE['m-noleggio'] = ['p', 285, -1351, 2, 166, 3, 62]; VISTE['m-gnomi'] = ['p', -588.8, -91.9, 1.9, -22, -5, 62] // di notte (ORA=21): il negozio della stazione dalla strada e le lanterne del sentiero
 VISTE['m-festa'] = ['fe', 'Ratsch', 1, 8, 1.8, 46]; VISTE['m-festa2'] = ['fe', 'Ratsch', -3, 2.4, 1.9, 60] // lo striscione della festa, dentro il gioco
 ;(process.env.QUI ?? '').split(';').filter(Boolean).forEach((q, k) => { VISTE[`qui${k}`] = ['q', ...q.split(',').map(Number)] })
@@ -59,6 +60,8 @@ for (const [nome, V] of Object.entries(VISTE)) {
     if (V[0] === 'st') { const L = M.paese.steccati.serie[V[1]].L, q = L[Math.floor(V[2] * L.length)]; guarda(q.x, q.z, V[3], V[4], V[5], V[6]) } // steccati (0) e paline (3) del paese
     if (V[0] === 'fe') { const q = S.R.extra.festa.posti.find((o) => o.nome.startsWith(V[1])), s = Math.sin(q.rot), k = Math.cos(q.rot), P = (u, v) => [q.x + u * k + v * s, q.z - u * s + v * k]; [x, z] = P(V[2], V[3]); y = Math.max(q.y, M.altezza(x, z)) + V[4]; [tx, tz] = P(0, -q.d / 2); ty = q.y + 3.4; fov = V[5] }
     if (V[0] === 'r') { const q = M.case.find((o) => o.n === V[1]); guarda(q.p[0], q.p[1], V[2], 180 - q.rot / rad + V[3], V[4], V[5], 2.4) } // dal davanti, girando di V[3] gradi
+    if (V[0] === 'la') { const L = M.paese.lampioni, q = L[Math.floor(V[1] * L.length)]; console.warn('lampioni nuovi:', L.length); guarda(q.x, q.z, V[2], V[3], V[4], V[5], 3) } // un lampione delle vie del paese
+    if (V[0] === 'ca') { let q; for (const i of M.paese.quartiere.lista) for (const { c: e, che } of i.case) if (che === 'casa' && (!q || Math.hypot(e.x - V[1], e.z - V[2]) < Math.hypot(q.x - V[1], q.z - V[2]))) q = e; guarda(q.x, q.z, V[3], 180 - q.giro / rad + V[4], V[5], V[6], 3.4); M.paese.aggiorna(x, z, true) } // una casa del paese dal davanti
     if (V[0] === 's') { const i = M.impianti.find((o) => o.nome === V[1]), q = i[V[2]]; guarda(q[0], q[1], V[3], V[4], V[5], V[6], 2.6) }
     if (V[0] === 'c') { // dietro a chi è appena sceso dalla seggiovia, verso la partenza della pista
       const i = M.impianti.find((o) => o.nome.startsWith(V[1])) ?? M.impianti[0], m = i.monte, d = (q) => Math.min(...q.p.slice(0, 40).map((a) => Math.hypot(a[0] - m[0], a[1] - m[1]))), P = [...M.M.piste].sort((a, b) => d(a) - d(b)), q = P.find((o) => V[2] && (o.nome ?? o.n ?? '').includes(V[2])) ?? P[0]
@@ -79,6 +82,7 @@ for (const [nome, V] of Object.entries(VISTE)) {
     M.prepara(x, z); await M.pronto; M.prepara(x, z); M.paesaggio.filari?.aggiorna(x, z, true); c.position.set(x, y, z); c.up.set(0, 1, 0); c.fov = fov; c.near = 0.3; c.far = 70000; c.updateProjectionMatrix(); c.lookAt(tx, ty, tz); c.updateMatrixWorld()
     const L = Math.hypot(tx - x, ty - y, tz - z), f = Math.min(9, L), qui = { x: x + (tx - x) / L * f, y: y + (ty - y) / L * f, z: z + (tz - z) / L * f }
     for (let k = 0; k < 6 || (M.boschi?.coda?.length && k < 900); k++) M.aggiorna(c, qui, 40 + k * 0.016)
+    for (const V of S.R.extra?.giochi?.percorsi?.lista ?? []) { let m = 1e9; for (let i = 0; i <= V.n; i += 5) m = Math.min(m, Math.hypot(x - V.X[i], z - V.Z[i])); if (m < 330 && V.gruppo) V.gruppo.visible = true } // i percorsi segreti compaiono con lo sciatore: qui si muove solo la camera
     { const { passoLumi } = await import('/src/lumi.js'); for (let k = 0; k < 30; k++) passoLumi(0.05, c) } // i lumi della notte finiscono la dissolvenza prima dello scatto
     M.ombre?.aggiorna(c, qui.x, qui.y, qui.z, true); M.suolo?.aggiorna(qui.x, qui.z, true)
     const scatta = () => (sc.ritrae ? sc.ritrae() : sc.r.render(M.scena, c)), gl = sc.r.getContext(), px = new Uint8Array(4)
@@ -86,7 +90,7 @@ for (const [nome, V] of Object.entries(VISTE)) {
     for (let k = 0; k < 260; k++) M.contatti.aggiorna(qui.x, qui.z); M.contatti.aggiorna(qui.x, qui.z, true); scatta() // i segni di contatto si trovano da soli, un pezzetto per volta
     const out = { x: Math.round(x), z: Math.round(z), tri: sc.r.info.render.triangles, chiamate: sc.r.info.render.calls }
     if (MISURA) { const giri = []; for (let k = 0; k < 7; k++) { const t = performance.now(); scatta(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); giri.push(performance.now() - t) } giri.sort((a, b2) => a - b2); out.ms = Math.round(giri[2]) }
-    if (FAI) await new (async () => {}).constructor('M', 'sc', 'c', FAI)(M, sc, c)
+    if (FAI) await (await import(FAI)).default(M, sc, c) // un modulo servito dal progetto: la pagina non accetta codice al volo
     scatta(); out.foto = sc.r.domElement.toDataURL('image/jpeg', 0.92); return out
   }, [V, process.env.ORA, process.env.METEO, process.env.MISURA, process.env.FAI])
   ;(await import('node:fs')).writeFileSync(`${cartella}/${nome}.jpg`, Buffer.from(r.foto.split(',')[1], 'base64'))
