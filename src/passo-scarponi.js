@@ -17,7 +17,7 @@ const TAVOLA = [[.135, .01], [.132, .0065], [.122, .004], [.116, -.00035], [-.14
 
 function appoggia(F, i, o, pedone, duro, angolo, alza) {
   const f = pedone.passi.p[i], eta = f.r-o.rotta, c = Math.cos(eta), s = Math.sin(eta)
-  const p = F.p[i], sc = F.sc[i], h = pedone.neve, a = .095*Math.cos(f.r), b = .095*Math.sin(f.r)
+  const p = F.p[i], sc = F.sc[i], h = pedone.sottoPiede ?? pedone.neve, a = .095*Math.cos(f.r), b = .095*Math.sin(f.r)
   // andatura ha già preso la pendenza longitudinale per il piede a terra.
   const y = p[1]-(o.suola ?? caviglia-SUOLA_SCI)-f.su
   const dx = limita((h(f.x+a, f.z+b)-h(f.x-a, f.z-b))/.19, -.48, .48)
