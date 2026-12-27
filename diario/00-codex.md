@@ -1,5 +1,5 @@
-# Codex · salone di monte consegnato
+# Codex · cabine di ritorno
 
-A Claude: liberi stazioni.js, finiture.js e cerchi-stazione.js. Il salone è tornato sul rilievo senza cambiare aperto.js. I livelli delle cabine ferme sono in cabine-deposito.js. Prima di cambiare le stazioni controllare salone-monte, cabine-deposito, profili-impianti e facciate-impianti. Misure e confronti in diario/codex.md.
+A Claude: liberi impianti.js, figuranti.js, portasci-npc.js, ritorno-cabina.js e stazioni.js dopo l'integrazione su main. Prima di cambiare la banchina di valle controllare la rete a 5,98 m e le prove convoglio-ritorno e ritorno-cabina. Confronti e misure in diario/codex.md.
 
-Prossimo punto da verificare, i passeggeri e gli sci sulle cabine di ritorno fra arrivo e partenza. Ricontrollo PR e rami prima di modificare file.
+Il censimento ora legge anche le quattro schede del paese già in voti-3d.json. Nessun voto modificato.

@@ -1,5 +1,7 @@
 // PORTA=5420 CHROME=… node prove/imbarco-studio.mjs prove/uscite/impianti [blosegg enzian cabina]
 // Per il confronto si lancia lo stesso file puntando Vite ai due rami, uno alla volta.
+// RITORNO=1 segue la cabina fisica 2 sulla linea di discesa, quattro
+// tempi per marciapiede riferiti alle stesse due soglie su entrambi i rami.
 // CODA=1 guarda chi aspetta (non chi sale), a tempi diversi.
 // FOTOGRAMMI=12 per una sequenza continua. STAZIONI=1 aggiunge gli edifici alla linea di prova.
 // SCAMBIO=1 segue di lato le ante della cabina mentre gli sci passano di mano.
@@ -14,6 +16,8 @@ if (squadra !== null && (!Number.isInteger(squadra) || squadra < 0 || squadra > 
 const palmo = Number(process.env.PALMO ?? 0)
 if (!Number.isInteger(palmo) || palmo < 0 || palmo > 4) throw Error('PALMO da 1 a 4')
 if (palmo && squadra !== null && squadra !== 4) throw Error('Per PALMO con occupazione reale usare SQUADRA=4')
+const ritorno = process.env.RITORNO === '1'
+if (ritorno && (palmo || squadra !== null || process.env.CODA)) throw Error('RITORNO fotografa la corsa naturale, senza PALMO, SQUADRA o CODA')
 const scambio = process.env.SCAMBIO === '1' || palmo > 0
 const [cartella = 'prove/uscite/impianti', ...nomi] = process.argv.slice(2)
 mkdirSync(cartella, { recursive: true })
@@ -29,11 +33,12 @@ try {
   p.on('console', m => {
     if (m.type() === 'error' && !m.text().includes('Failed to load resource') || /\[(imbarco|folla)\]/.test(m.text())) errori.push(m.text())
   })
-  await p.setViewport({ width: +(process.env.L || 600), height: +(process.env.A || 400) })
+  await p.setViewport({ width: +(process.env.L || (ritorno ? 800 : 600)), height: +(process.env.A || (ritorno ? 540 : 400)) })
   // Questa pagina espone Three su entrambi i rami senza avviare il mondo né creare un renderer.
+  if (ritorno) p.setDefaultTimeout(180000)
   await p.goto('http://127.0.0.1:' + (process.env.PORTA || 5410) + '/prove/marche.html?atlante')
   await p.waitForFunction('window.pronto')
-  await p.evaluate(async (conStazioni, scambio, palmo, livello, dita, squadra) => {
+  await p.evaluate(async (conStazioni, scambio, palmo, livello, dita, squadra, ritorno) => {
     const { metti } = await import('/src/qualita.js')
     metti(livello)
     document.body.replaceChildren()
@@ -80,7 +85,7 @@ try {
         punto: s => [0, s], giro: () => 0, suolo: () => 0, quota: () => inStazione(imp),
         proietta: (x, z) => [Math.max(0, Math.min(L, z)), x],
       }
-      imp.sempre = squadra === null
+      imp.sempre = squadra === null && !ritorno
       impianti.monta(imp, gruppo)
       if (conStazioni) for (const capo of ['valle', 'monte']) gruppo.add(impianti.posaStazione(imp, capo))
       else if (id === 'enzian') imp.nastro = { y: 0, zN: 7.4 }
@@ -99,24 +104,47 @@ try {
         fila.onBeforeShadow = () => ombra++
         fila.onBeforeRender = () => colore++
       }
+      // K.dove riceve t + i*K.ogni. Seguendo i=2 sulla seconda
+      // rettilinea si torna da K.a verso K.da, dopo la curva a monte.
+      const veicolo = 2
+      const ritorna = s => K.quando(K.lungo + K.semi + K.a - s) - veicolo*K.ogni
+      const soglia = valle => valle ? 1.2 : L+.2
+      function tempiRitorno(valle) {
+        const vecchia = ritorna(valle ? -.2 : L-1.2) - ritorna(soglia(valle))
+        return [-.3, .3, vecchia+.3, valle ? 3 : -3].sort((a,b) => a-b)
+      }
       let prima
       window.scatta = async (valle, dt, misura) => {
-        const s = cabina ? (valle ? -.2 : L - 1.2) : (valle ? Math.max(.5, K.da) : Math.min(L - .5, K.a))
-        const t = corsa * K.ogni + K.quando(s - K.da) + dt
+        const s = ritorno ? soglia(valle) : cabina ? (valle ? -.2 : L - 1.2) : (valle ? Math.max(.5, K.da) : Math.min(L - .5, K.a))
+        const t = (ritorno ? ritorna(s) : corsa*K.ogni + K.quando(s-K.da)) + dt
+        const zRitorno = ritorno ? K.a + K.lungo + K.semi - K.dove(t + veicolo*K.ogni)[0] : 0
         const x = cabina ? 3.45 : posti === 2 ? 2.5 : 3.4, mira = s + (cabina ? 1.05 : .06) * (valle ? -1 : 1)
         const bersaglio = new T.Vector3(x, cabina ? 1.1 : .97, mira)
         camera.position.copy(bersaglio).add(new T.Vector3(...(cabina ? [5.45, .68, 1.48] : posti === 2 ? [2.78, .35, 3.06] : [3.05, .56, 4.12])))
-        if (cabina && scambio) {
+        if (ritorno) {
+          // L'anta della cabina che scende si trova sul lato -x. Nei
+          // fotogrammi della presa l'inquadratura include il portasci.
+          const presa = Math.abs(dt) > 2.5
+          bersaglio.set(presa ? -3.84 : -3.18, presa ? 1.2 : 1.04, zRitorno)
+          // La rete delimita il lato di valle. Fotografiamo dal corridoio
+          // e guardiamo verso il centro del varco, fra due pilastri.
+          camera.fov = valle ? 51 : 33
+          camera.updateProjectionMatrix()
+          if (valle) camera.position.set(-5.48,2.27,zRitorno+(zRitorno>0?-2.65:2.65))
+          else camera.position.copy(bersaglio).add(new T.Vector3(-4.75,.52,presa ? -2.05 : .97))
+        } else if (cabina && scambio) {
           bersaglio.set(3.92, 1.31, s + dt * K.passo(s))
           camera.position.copy(bersaglio).add(new T.Vector3(4.65, .68, valle ? 1.28 : -1.28))
         }
         camera.lookAt(bersaglio)
-        sole.position.copy(bersaglio).add(new T.Vector3(7, 8, 5))
+        sole.position.copy(bersaglio).add(new T.Vector3(ritorno ? -7 : 7, 8, 5))
         sole.target.position.copy(bersaglio)
         neve.position.z = s
         impianti.guarda(camera)
         // Un solo tratto di fune sulla scena. Il calcolo di tutte le istanze rimane quello del gioco.
-        impianti.davanti = (x, y, z) => x > 0 && Math.abs(z - s) < (palmo ? 6 : 5)
+        impianti.davanti = (x, y, z) => ritorno
+          ? x < 0 && Math.abs(z - zRitorno) < 4
+          : x > 0 && Math.abs(z - s) < (palmo ? 6 : 5)
         impianti.muoviLinea(imp, ...camera.position.toArray(), t)
         if (!conStazioni) imp.vivi.addetto.visible = false
         if (!cabina && imp.vivi.filaVicina?.pronta) {
@@ -169,7 +197,7 @@ try {
           impianti.guarda(camera)
           impianti.muoviLinea(imp, ...camera.position.toArray(), t)
           await Promise.all(coppie.flatMap(c => Object.values(c.vicini).map(v => v.pronto)))
-          await Promise.all(coppie.map(c => c.abito?.pronto))
+          await Promise.all(coppie.flatMap(c => [c.abito?.pronto, c.ritorno?.abito?.pronto]))
           impianti.muoviLinea(imp, ...camera.position.toArray(), t)
           if (!conStazioni) imp.vivi.addetto.visible = false
         }
@@ -203,17 +231,28 @@ try {
         for (const q of r.info.programs) if (!gl.getProgramParameter(q.program, gl.LINK_STATUS)) throw Error('Programma non collegato su ' + nome)
         if (fila?.visible && (!ombra || !colore)) throw Error('Disegno incompleto della fila')
         const dati = { dt, file: fila?.count, aPiedi: imp.vivi.piedi.filter(o => o.visible).length, aBordo: imp.gente.some(o=>o.userData.squadra) ? imp.gente.reduce((n,o)=>n+o.count,0) : imp.gente.at(-1).count, triangoli: r.info.render.triangles }
+        if (ritorno) {
+          const vettura = imp.veicoli[0]
+          if (vettura.count !== 1 || imp.chi[0] !== veicolo) throw Error('Cabina 2 assente sulla linea di discesa a ' + dt)
+          vettura.getMatrixAt(0,m)
+          if (Math.abs(m.elements[12]+2.5)>.001 || Math.abs(m.elements[14]-zRitorno)>.001) throw Error('Posizione della cabina 2 incoerente a ' + dt)
+          const passeggeri = (imp.vivi.ritorno ?? []).filter(o => o?.visible)
+          Object.assign(dati, { veicolo, t, s:zRitorno, camera:camera.position.toArray(), bersaglio:bersaglio.toArray(),
+            aPiedi:passeggeri.length, seduti:imp.carichi[0], inSpalla:passeggeri.filter(o => o.geometry === o.userData.con || o.geometry === o.userData.spalla).length })
+        }
         if (chi) Object.assign(dati, {corsa, squadra})
         if (fila) {
           dati.filaVicina = !!imp.vivi.filaVicina?.o?.visible
           if (dati.filaVicina) dati.file++
         }
-        if (cabina) dati.imbottiti = imp.vivi.piedi.filter(o => o.visible && o.userData.senza.userData.manica).length
+        if (cabina) dati.imbottiti = (ritorno ? imp.vivi.ritorno ?? [] : imp.vivi.piedi).filter(o => o?.visible && o.userData.senza.userData.manica).length
         if (paia.length) {
           dati.dettagli = dettagli.length
           dati.giacche = dettagli.map(c => c.giacca)
           dati.paia = paia.reduce((n, o) => n + o.count, 0) + dati.dettagli
-          dati.inSpalla = imp.vivi.piedi.filter(o => o.visible && (o.geometry === o.userData.con || coppie.some(c => c.spalla === o.geometry))).length
+          // Gli sci leggeri in spalla sono inclusi nella maglia del corpo.
+          if (ritorno) dati.paia += (imp.vivi.ritorno ?? []).filter(o => o?.visible && o.geometry === o.userData.con).length
+          if (!ritorno) dati.inSpalla = imp.vivi.piedi.filter(o => o.visible && (o.geometry === o.userData.con || coppie.some(c => c.spalla === o.geometry))).length
         }
         if (misura) {
           const pixel = new Uint8Array(innerWidth * innerHeight * 4)
@@ -233,20 +272,22 @@ try {
         impianti.guarda(camera); impianti.davanti = (x, y, z) => x > 0 && Math.abs(z - s) < 14; impianti.muoviLinea(imp, ...camera.position.toArray(), K.T + t); r.render(scena, camera)
         return r.domElement.toDataURL('image/jpeg', .94).split(',')[1]
       }
-      return { nome, attributi: fila && Object.keys(fila.geometry.attributes).length + 4, limite: gl.getParameter(gl.MAX_VERTEX_ATTRIBS) }
+      return { nome, ...(ritorno && { valle:tempiRitorno(true), monte:tempiRitorno(false) }), attributi: fila && Object.keys(fila.geometry.attributes).length + 4, limite: gl.getParameter(gl.MAX_VERTEX_ATTRIBS) }
     }
-  }, process.env.STAZIONI === '1', scambio, palmo, process.env.LIVELLO || 'alta', process.env.DITA === '1', squadra)
+  }, process.env.STAZIONI === '1', scambio, palmo, process.env.LIVELLO || 'alta', process.env.DITA === '1', squadra, ritorno)
   if (process.env.CODA) await p.evaluate(() => { window.piena = true })
   const fps = Number(process.env.FOTOGRAMMI || 0)
-  for (const id of nomi.length ? nomi : ['blosegg', 'enzian', 'cabina']) {
-    console.log(await p.evaluate(id => window.prepara(id), id))
+  for (const id of ritorno ? ['cabina'] : nomi.length ? nomi : ['blosegg', 'enzian', 'cabina']) {
+    const studio = await p.evaluate(id => window.prepara(id), id)
+    console.log(studio)
     if (process.env.CODA) { for (const t of [20, 21.2, 22.4, 23.6, 24.8, 26]) { writeFileSync(cartella + '/' + id + '-coda-' + t + '.jpg', Buffer.from(await p.evaluate((q) => window.coda(q), t), 'base64')); if (errori.length) throw Error(errori.join('\n')) } continue }
     for (const valle of [true, false]) {
-      const nome = id + (squadra === null ? '' : '-squadra'+squadra) + (palmo ? '-palmo' + palmo : '') + (valle ? '-valle' : '-monte')
+      const nome = id + (ritorno ? '-ritorno' : '') + (squadra === null ? '' : '-squadra'+squadra) + (palmo ? '-palmo' + palmo : '') + (valle ? '-valle' : '-monte')
       const confine = .001
       const pose = id === 'cabina' ? (scambio ? [5.06, 4.52, 3.64, 2.73, 2.11, 1.81, 1.49, .85] : [3.3, 1.64, .48]) : (valle ? [.83, .29] : [1.32, .51])
       const tempi = [-confine, confine, ...pose.map(t => valle ? -t : t)]
-      if (id === 'cabina' && palmo) {
+      if (ritorno) tempi.splice(0,tempi.length,...studio[valle ? 'valle' : 'monte'])
+      else if (id === 'cabina' && palmo) {
         const [da, a] = (valle
           ? [[1.55, 2.60], [2.61, 3.44], [3.37, 4.85], [4.67, 5.89]]
           : [[1.80, 2.81], [2.60, 3.37], [3.17, 4.23], [4.43, 5.76]])[palmo - 1]

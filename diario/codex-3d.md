@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Valutazioni in `diario/voti-3d.json` e `diario/voti-giro26.json`.
 
-**313 di 1432 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**317 di 1436 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Sono collegati 68 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
@@ -1521,6 +1521,10 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | paese | vialetti | [paese.js](../src/paese.js) | 5 | 8 | [Porfido bagnato, neve pestata, sponde a zolle; prima strisce grigie sfocate bucate dal terreno](../prove/fogli/rifugi-24-vialetti-e-strade.jpg) |
 | paese | bordo-strada | [ciglio.js](../src/ciglio.js) | 5 | 7.5 | [Poltiglia, ghiaino e banco dello spazzaneve; prima un cordone liscio](../prove/fogli/rifugi-24-vialetti-e-strade.jpg) |
 | paese | alberi | [alberi-paese.js](../src/alberi-paese.js) | 4 | 8 | [Rive del torrente, siepi e alberi soli come dal satellite; le latifoglie sono larici](../prove/fogli/rifugi-25-alberi-veri.jpg) |
+| paese | neve sotto i tetti | [caduta-tetti.js](../src/caduta-tetti.js) | 4 | 8 | [Mucchi tondi con pezzi interi mezzi affondati, al posto delle lastre a spigoli.](../prove/fogli/paese-da-vicino.jpg) |
+| paese | strade di notte | [marciapiedi.js](../src/marciapiedi.js) | 3 | 8 | [46 lampioni in più, bracci verso la strada, luce su neve e asfalto. Niente ombre proprie.](../prove/fogli/paese-da-vicino.jpg) |
+| paese | muri | [casa.js](../src/casa.js) | 6 | 8 | [Ombra uniforme fra le finestre, senza spicchi a triangolo.](../prove/fogli/paese-da-vicino.jpg) |
+| paese | scritte degli alberghi | [case-segni.js](../src/case-segni.js) | 4 | 7.5 | [Faretti sopra le sette scritte; al Seeber lettere chiare fuori dalle fioriere. Guardata da vicino solo questa.](../prove/fogli/paese-da-vicino.jpg) |
 | gente | interni macchine e parcheggi | [abitacolo.js](../src/abitacolo.js) · [abitacoli.json](../public/auto/abitacoli.json) · [abitacoli.bin](../public/auto/abitacoli.bin) | 5 | 8 | [abitacoli veri con oggetti, vetri che riflettono il paese, nessuna macchina sulla strada](../prove/fogli/rifugi-23-interni-macchine.jpg) |
 
 ## Persone nella scena
