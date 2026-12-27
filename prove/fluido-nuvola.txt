@@ -1,8 +1,8 @@
-# il massimo di questa macchina, e la registrazione di Chrome: chi aspetta chi
-G="node prove/giro-fluido.mjs"; export PORTA=5410
+# il processo grafico di Chrome fa conti o aspetta la scheda? A immagine minuscola resta solo il processore
+G="node prove/giro-fluido.mjs"; export PORTA=5410 CAMPIONA=1 POSTI=saxner,bosco,paese
 case $GRUPPO in
-1) $G chiudi || true; sleep 3; node prove/soffitto.mjs;;
-2) POSTI=saxner,paese LIVELLI=alta,alta+prestazioni $G traccia x;;
-3) POSTI=saxner,bosco LIVELLI=leggera,media+prestazioni $G traccia x;;
-4) MISURA=1920x1080 POSTI=saxner,paese LIVELLI=leggera,alta+prestazioni $G traccia x;;
+1) MISURA=320x180 LIVELLI=alta $G traccia x;;
+2) MISURA=2560x1440 LIVELLI=alta+prestazioni $G traccia x;;
+3) MISURA=320x180 LIVELLI=media $G traccia x;;
+4) MISURA=1920x1080 LIVELLI=media+prestazioni $G traccia x;;
 esac
