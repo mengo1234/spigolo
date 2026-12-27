@@ -1,9 +1,8 @@
-# i vertici una volta sola (src/una-copia.js): memoria, chi li chiede indietro, le prove del gioco, i tempi
-G="node prove/giro-fluido.mjs"; export PORTA=5410; D=prove/uscite/fluido
+# il massimo di questa macchina, e la registrazione di Chrome: chi aspetta chi
+G="node prove/giro-fluido.mjs"; export PORTA=5410
 case $GRUPPO in
-1) LIVELLO=alta POSTI=saxner,paese,festa,valle $G memoria x;;
-2) $G chiudi || true; for V in pc piedi; do for T in prova-scheda-gioco impostazioni-gioco; do VISTA=$V node prove/$T.mjs > $D/$T-$V.txt 2>&1; echo "■ $T $V uscita $?"; grep -E "^NO|Error" $D/$T-$V.txt | head -12; tail -1 $D/$T-$V.txt; done; done; exit 0;;
-3) for i in 1 2 3; do LIVELLO=alta POSTI=saxner,bosco,paese,seggiovia,festa $G giro adesso-$i 10; done;;
-4) git fetch -q --depth 1 origin a339a64eabf82998daee9699e46dbac7f2d83088; git worktree add -q ../prima FETCH_HEAD; cp -cR node_modules ../prima/node_modules; (cd ../prima && nohup npx vite --port 5411 --strictPort > /tmp/prima.log 2>&1 &); sleep 6
-  export PORTA=5411; node prove/scatti-fluido.mjs va 5411; POSTI=nessuno $G ricarica vuota 1 | grep -E "pronta|Error"; for i in 1 2 3; do LIVELLO=alta POSTI=saxner,bosco,paese,seggiovia,festa $G giro prima-$i 10; done;;
+1) $G chiudi || true; sleep 3; node prove/soffitto.mjs;;
+2) POSTI=saxner,paese LIVELLI=alta,alta+prestazioni $G traccia x;;
+3) POSTI=saxner,bosco LIVELLI=leggera,media+prestazioni $G traccia x;;
+4) MISURA=1920x1080 POSTI=saxner,paese LIVELLI=leggera,alta+prestazioni $G traccia x;;
 esac

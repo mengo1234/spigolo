@@ -10,7 +10,7 @@ jobs:
   misura:
     runs-on: macos-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { gruppo: [1] } }
+    strategy: { fail-fast: false, matrix: { gruppo: [1, 2, 3, 4] } }
     env: { GRUPPO: "${{ matrix.gruppo }}", CHROME: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ANGOLO: metal }
     steps:
       - uses: actions/checkout@v4
