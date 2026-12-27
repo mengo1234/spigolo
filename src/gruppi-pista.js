@@ -27,12 +27,12 @@ export class Compagnia {
     n.di = n.v; n.tetto = n === this.lento ? c.v * 0.8 : Math.max(c.v * 1.35, C.v[1]) // chi resta indietro ci mette del suo
   }
   /** Quanto gli manca al suo posto nella fila (+ è indietro), anche se il primo è già sulla pista dopo. */
-  manca(n) { const c = this.capo, V = this.svolta; return n.qi === c.qi ? c.s - n.dietro - n.s : V && V.da === n.qi ? n.q.lunga - n.s + c.s - V.s - n.dietro : 0 }
+  manca(n) { const c = this.capo, V = this.svolta; if (!c) return 0; return n.qi === c.qi ? c.s - n.dietro - n.s : V && V.da === n.qi ? n.q.lunga - n.s + c.s - V.s - n.dietro : 0 }
   /** Il passo che vuole tenere uno del gruppo. */
   passo(n, cede) {
     if (n === this.capo) { let m = 0; for (const o of this.membri) if (o !== n && o !== this.regista) m = Math.max(m, this.manca(o)); return m > 26 ? cede * limita(1.25 - m / 100, 0.5, 1) : cede } // il primo rallenta se gli altri si staccano
     if (n === this.regista && this.film) return cede
-    const e = this.manca(n), v = limita(this.capo.vc + limita(e * this.M.molla * 0.6, -2.5, 6), 0.4, n.tetto ?? cede); if (v > 1 || cede < 1) { n.adagio = 0; return v } n.adagio = (n.adagio ?? 0) + 1 / 60
+    const e = this.manca(n), v = limita((this.capo ?? n).vc + limita(e * this.M.molla * 0.6, -2.5, 6), 0.4, n.tetto ?? cede); if (v > 1 || cede < 1) { n.adagio = 0; return v } n.adagio = (n.adagio ?? 0) + 1 / 60
     return n.adagio > 3 ? Math.min(cede, 1.6) : v // non si aspetta in mezzo alla pista: si va avanti pianissimo
   }
 

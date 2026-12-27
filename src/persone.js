@@ -7,6 +7,7 @@ import { ARIA_VIVA } from './spruzzi.js'
 import { Caduta } from './cadere.js'
 import { accanto, sostiene } from './soccorso-vicino.js'
 import { rialzati } from './rialzarsi.js'
+import { AlRiparo, preparaGiubbotto } from './al-riparo.js'
 import { labbra } from './labbra-voce.js'
 import * as THREE from 'three'
 import * as K from './persone-corpo.js'
@@ -74,7 +75,7 @@ const QUI = { x: 0, z: 0, g: 0 }, POSTO = {}
 
 class Persona {
   constructor(gruppo, d, seme) {
-    this.gruppo = gruppo; this.d = d; this.seme = seme; this.spec = vesti(d.tipo, seme, d); this.riga = -1; this.liv = 3; this.prima = 3; this.mix = 1; this.maglie = [null, null]; this.resto = Math.random() * .1; this.dist = 1e9; this.davanti = true
+    this.gruppo = gruppo; this.d = d; this.seme = seme; this.spec = preparaGiubbotto(vesti(d.tipo, seme, d), seme, d); this.riga = -1; this.liv = 3; this.prima = 3; this.mix = 1; this.maglie = [null, null]; this.resto = Math.random() * .1; this.dist = 1e9; this.davanti = true
     this.corpo = new Corpo(new Posa(this.spec.forma, this.spec.scala * (d.scala ?? 1)), seme, d.energia ?? .35 + .6 * ((seme * 7919 % 97) / 97)); const c = this.corpo; c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.suolo = (x, z) => gruppo.suolo(x, z, this)
     calza(c, this.spec, gruppo)
     this.corpo.posa.brina = !this.spec.nudo && ['sciatore', 'sciatrice', 'maestro', 'montanaro'].includes(d.tipo) && seme % 3 === 0 ? .30 + .35 * ((seme * 13 % 11) / 11) : 0; this.m = { b: 0, coro: false, hey: false, fa: d.fa2, bicchiere: -1, ...d.m }; this.m.libere ??= !d.recita && this.m.bicchiere < 0 && !(d.cose ?? []).some(([l]) => l !== 'T'); this.rif = { id: contaId++, x: 0, y: 0, z: 0, r: .32, alto: 1.7, bambino: this.spec.bambino, stato: 'festa', rifugio: gruppo.nome }
@@ -96,7 +97,7 @@ export class Gruppo {
       await K.carica(); if (this.via) return
       while (C.righe.length < this.dati.length) { if (!C.libera(this)) { this.monta = false; return } }
       let t0 = performance.now(); const fiato = async () => { if (performance.now() - t0 > 5) { await respiro(); t0 = performance.now() } }
-      for (let i = 0; i < this.dati.length; i++) { const p = new Persona(this, this.dati[i], this.dati[i].seme ?? this.seme * 131 + i * 17 + 3); p.riga = C.righe.pop(); tinteggia(p.spec, p.riga); spegni(p.riga); this.gente.push(p); await fiato(); if (this.via) return this.spegni() }
+      for (let i = 0; i < this.dati.length; i++) { const p = new Persona(this, this.dati[i], this.dati[i].seme ?? this.seme * 131 + i * 17 + 3); p.riga = C.righe.pop(); tinteggia(p.spec, p.riga); spegni(p.riga); C.riparo.nasce(p); this.gente.push(p); await fiato(); if (this.via) return this.spegni() }
       for (const p of this.gente) { const m = p.m; if (p.d.davanti !== undefined) m.davanti = this.gente[p.d.davanti].corpo; if (p.d.vicini) m.vicini = p.d.vicini.map((k) => (k === null ? null : this.gente[k].corpo)); if (p.d.vicino !== undefined) m.vicino = this.gente[p.d.vicino].corpo }
       const tutti = this.gente.map((p) => ({ ...p.spec, riga: p.riga }))
       for (const l of [3, 2]) { const g = K.cuciPiano(tutti, l); let r; while (!(r = g.next()).done) await fiato(); if (this.via) { r.value.dispose(); return this.spegni() } const o = new THREE.Mesh(r.value, C.mat.m); o.customDepthMaterial = C.mat.d; o.frustumCulled = false; o.receiveShadow = l === 2; o.userData.condivisa = true; o.visible = false; this.maglia[l] = o; this.G.add(o); await respiro() }
@@ -120,7 +121,7 @@ function orpelli(p) {
 
 export class Persone {
   constructor(mondo, livello = livelloDi()) {
-    this.lanciNeve = new LanciNeve()
+    this.lanciNeve = new LanciNeve(); this.riparo = new AlRiparo(this)
     this.mondo = mondo; this.scena = mondo.scena; this.Q = {}; this.qualita(livello); this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.provino = [new THREE.Mesh(K.provino(), this.mat.m)]; this.provino[0].receiveShadow = true; this.cose = new Cose(this.scena); this.cose.fini = this.Q.caschi; this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.sfuse = new Sfuse({ mondo, cose: this.cose, schizzi: this.schizzi, gruppi: () => this.gruppi }); this.ordine = []; this.coda = []; this.t = 0; this.conti = [0, 0, 0, 0]
     this.via = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 130, 'sparo')), vivo.su('paura', (e) => this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => { if (e.chi === 'gente' && e.rif) this.butta(e.rif, e) })]; const via = SCELTA?.suCambio?.(() => this.qualita(livelloDi())); if (typeof via === 'function') this.via.push(via)
   }
@@ -141,7 +142,7 @@ export class Persone {
 
   // ───────── A ogni quadro
   passo(dt, camera, eroe) {
-    this.lanciNeve.passo(this, dt)
+    this.lanciNeve.passo(this, dt); this.riparo.passo(dt)
     this.t += dt; const raf = NATURA.vento * (1.5 + 1.1 * Math.sin(this.t * .31) + .8 * Math.sin(this.t * .83 + 2)); const soffio = ARIA_VIVA.campo?.soffio(camera.position.x, camera.position.z, 1.4); if (soffio) K.aria(this.t, soffio[0] + raf * .25, 0, soffio[2] - raf * .2); else K.aria(this.t, raf * .8, 0, -raf * .6); /* l'aria di quel posto (flusso.js), con un filo di brezza */ this.cose.guarda(camera.position, this.Q.casco); const b = battito(), Q = this.Q, coro = eCoro(b), hey = eHey(b), e = camera.matrixWorld.elements, cp = camera.position; this.tocca = false
     for (const g of this.gruppi) {
       g.G.updateWorldMatrix(true, false); const w = g.G.matrixWorld.elements, d = Math.hypot(w[12] - cp.x, w[14] - cp.z), de = Math.hypot(w[12] - eroe.x, w[14] - eroe.z); g.visto = Math.min(d, de)
@@ -179,8 +180,9 @@ export class Persone {
     p.resto += dt; p.t += dt; if (p.liv === 4 && p.mix >= 1) { if (p.vista) { p.vista = false; for (const q of p.cose) this.cose.nascondi(q.h) } this.torna(p, p.resto); p.resto = 0; return }
     const ogni = p.davanti ? this.Q.ogni[Math.min(3, p.liv)] : .16; if (p.resto < ogni && !p.nuovo) return; const h = Math.max(.002, Math.min(.12, p.resto)); p.resto = 0; p.nuovo = false // appena diventa vicino si rifà subito: gomiti, pieghe e orli da lontano non si calcolano
     m.b = b; m.coro = coro && g.musica && !g.spaventati; m.hey = hey && g.musica && !g.spaventati; c.fermi = false; c.punte = 0; c.fretta = 1; if (!m.hey) c.aria = 0
-    const st = rif.stato; if (st === 'festa') this.vive(p, h) ; else if (st === 'giu') Urto.giu(this, p, h); else this.scappa(p, h)
+    const st = rif.stato; if (st === 'festa') { if (!this.riparo.pensa(p, h)) this.vive(p, h) } else if (st === 'entra') this.riparo.entra(p, h, AZIONI); else if (st === 'giu') Urto.giu(this, p, h); else this.scappa(p, h)
     if (rif.stato === 'festa' && m.bicchiere >= 0 && p.d.fa !== 'siede' && !p.d.recita) gestoSorso(c, p.t, m, p, p.d.fa)
+    this.riparo.gesto(p, h)
     const voce = st === 'festa' && labbra(rif)
     if (voce) c.T[B.bocca] = .74 * voce.apertura
     c.quadro(h, p.riga); this.aggiornaRif(p); this.posaCose(p, h); this.tocca = true
@@ -256,7 +258,7 @@ export class Persone {
     m.come = p.reaz; AZIONI.paura(c, p.t, m); if (p.reaz !== 'filma' && p.tf > p.poi) { p.reaz = 'fugge'; rif.stato = 'fugge'; p.vf = 3.1; p.tf = 0 } else if (calma > 20 + p.seme % 9 && !this.mondo.mobili?.manca(p)) { rif.stato = 'riparo'; p.ritorno = true; p.tf = 0 }
   }
   /** Fuori scena: i bambini tornano per ultimi, gli altri quando è tutto finito. */
-  torna(p, dt) { p.tf += dt; const g = p.gruppo; if (g.calma > 46 + p.seme % 9 && !this.mondo.mobili?.manca(p)) p.aCasa() }
+  torna(p, dt) { p.tf += dt; const g = p.gruppo; if (p.dentro) return this.riparo.esce(p, dt); if (g.calma > 46 + p.seme % 9 && !this.mondo.mobili?.manca(p)) p.aCasa() }
   butta(rif, { vx = 0, vy = 0, vz = 0, come = 'sparo', forza = 1 } = {}) { if (!rif || rif.bambino || rif.stato === 'giu' || rif.stato === 'via') return false; for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) if (p.rif === rif) { const a = -g.angolo, k = Math.cos(a), s = Math.sin(a); this.crolla(p, (vx * k + vz * s) * forza, vy * forza, (-vx * s + vz * k) * forza, come); if (g.calma > 5) { const w = g.G.matrixWorld.elements; if (come === 'scontro' || come === 'palla') this.spavento(rif.x, rif.z, 3.4, come); else this.spavento(w[12], w[14], 40, come) } /* una spinta spaventa chi è lì accanto, uno sparo tutta la terrazza */ for (const q of g.gente) if (q !== p && q.rif.stato !== 'giu' && !q.rif.bambino && !q.amico && Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) < 7) { q.allarme = null; q.reaz = 'aiuta'; q.rif.stato = 'paura'; q.amico = p; q.m.lato = null; q.tf = 0; q.poi = 99; q.da = g.da ?? { x: 0, y: 1, z: 0 }; q.corpo.siede = 0; break } return true } return false }
   crolla(p, vx, vy, vz, come) {
     const c = p.corpo; let v = Math.hypot(vx, vz); if (v < .4) { const a = c.giro + PI; vx = Math.sin(a) * .8; vz = Math.cos(a) * .8; v = .8 } const max = come === 'botto' ? 7 : 4.2; if (v > max) { vx *= max / v; vz *= max / v; v = max }

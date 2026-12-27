@@ -16,7 +16,7 @@ function leggi(testo) {
 const verso = (P, i, j, q = 1) => { const a = P[j][Math.max(0, i - q)], b = P[j][Math.min(M, i + q)], c = P[Math.max(0, j - q)][i], d = P[Math.min(N, j + q)][i]; return uni(cro([d[0] - c[0], d[1] - c[1], d[2] - c[2]], [b[0] - a[0], b[1] - a[1], b[2] - a[2]])) }
 
 function taglia(I, livello, piuma) {
-  const P = leggi(piuma ? PIUMINO : GIACCA), g = new Nastri(), passo = livello ? 4 : 1, I_ = [], J_ = [], buio = []; for (let i = 0; i <= M; i += passo) I_.push(i); for (let j = 0; j <= N; j += passo) J_.push(j)
+  const P = leggi(piuma ? PIUMINO : GIACCA), g = new Nastri(), passo = [1, 4, 4, 8][livello], I_ = [], J_ = [], buio = []; for (let i = 0; i <= M; i += passo) I_.push(i); for (let j = 0; j <= N; j += passo) J_.push(j)
   const punto = (p, i, j, tinta) => {
     buio.push(7 + 16 * (1 + Math.round(13 * P.luce[(j * (M + 1) + i) * 2 + tinta] / 255))) // nei bit alti dello strato: quanto è chiaro quel punto
     g.P.push(p[0], p[1], p[2]); g.N.push(0, 0, 0); g.T.push(tinta); g.U.push(U0 + LARGO * i / M, V0 + FONDO * j / N)
@@ -38,5 +38,5 @@ function taglia(I, livello, piuma) {
 }
 
 export function cappucciGiacca(indice) {
-  return [0, 1].map((l) => { const guscio = taglia(indice, l, false); guscio.trapunta = taglia(indice, l, true); return guscio })
+  return [0, 1, 2, 3].map((l) => { const guscio = taglia(indice, l, false); guscio.trapunta = taglia(indice, l, true); return guscio })
 }

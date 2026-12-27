@@ -31,6 +31,30 @@ const scatta = async (nome) => writeFileSync(`${DOVE}/${nome}.jpg`, Buffer.from(
 const film = async (nome, s, cosa) => { let k = 0; for (let i = 0; i < s * 30; i += +ogni) { await p.evaluate(async (n, i, cosa) => { const f = new Function('t', 'T', cosa); for (let j = 0; j < n; j++) { f((i + j) / 30, T); j < n - 1 ? await T.svelto(1 / 30) : T.passo() } }, +ogni, i, cosa); await scatta(`${nome}-${String(k++).padStart(3, '0')}`) } }
 
 const SCENE = {
+  // nevica al rifugio: chi si alza il cappuccio, chi si mette il giubbotto, chi entra, la neve addosso che si scrolla; poi smette
+  nevica: async () => {
+    console.log(await p.evaluate(async (casa) => {
+      const M = T.M, P = M.persone, G = () => P.gruppi.filter((g) => g.pronto && g.nome !== 'banco' && g.gente.length > 8).sort((a, b) => b.gente.length - a.gente.length)
+      const c = M.case.find((c) => c.n.toLowerCase().includes(casa)) ?? M.case[0]; T.metti(c.p[0] + 14, c.p[1] + 10, 0, 0); const q = T.sc.disegna; for (let i = 0; i < 1500 && !G()[0]; i++) { T.d.v = 0; T.sc.disegna = i % 8 ? () => {} : q; T.passo(); await new Promise((r) => setTimeout(r, 8)) } T.sc.disegna = q
+      const g = T.g = G()[0]; if (!g) return 'nessun gruppo'; const w = g.G.matrixWorld.elements; T.w = [w[12], w[13], w[14], g.angolo]; T.qui = (p) => { const e = g.G.matrixWorld.elements, x = p.corpo.x, y = p.corpo.y, z = p.corpo.z; return [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]] }
+      T.su = (p, l = 3, alto = 1.5, a = 0) => () => { const [x, y, z] = T.qui(p), r = (p.corpo.giro ?? 0) + g.angolo + a; return { da: [x + Math.sin(r) * l, y + alto, z + Math.cos(r) * l], a: [x, y + 1.25, z] } }
+      T.fuori = (l) => { const b = T.qui(g.gente[0]); return { da: [b[0] + l, b[1] + l * .45, b[2] + l * .8], a: [b[0], b[1] + 1, b[2]] } }
+      T.metti(...(([x, , z]) => [x + 3.5, z + 3.5])(T.qui(g.gente[0])), 0, 0); T.fissa = T.fuori(9); await T.svelto(1, () => { T.d.v = 0 }); await T.vai(.3, () => { T.d.v = 0 }); return JSON.stringify({ gente: g.gente.length, tipi: g.gente.map((p) => p.spec.tipo + (p.cop?.haC ? '+' : '') + (p.spec.portato ? 'g' : '')), porte: P.riparo.porte(g) })
+    }, process.env.CASA ?? 'stadl'))
+    await scatta('nevica-0prima')
+    const conta = () => p.evaluate(() => { const c = {}; for (const q of T.g.gente) { const k = q.dentro ? 'dentro' : q.rif.stato === 'entra' ? 'entra' : q.cop.fa ?? (q.cop.su > .5 ? 'cappuccio' : q.cop.gi < .5 ? 'senza' : 'giubbotto'); c[k] = (c[k] ?? 0) + 1 } return JSON.stringify([+T.M.nevicata.cade.toFixed(2), c, 'neve', +(T.g.gente.reduce((s, q) => s + (q.corpo.posa._orli?.neve ?? 0), 0) / T.g.gente.length).toFixed(2)]) })
+    await p.evaluate(() => { T.M.cielo.meteo('nevicata', 3); T.M.cielo.T.foschia = 5000 })
+    for (const che of (process.env.CHE ?? 'cappuccio,giubbotto').split(',')) { await p.evaluate(() => { T.fissa = T.fuori(9) })
+      const si = await p.evaluate(async (che) => { const r = await T.vai(26, () => { T.d.v = 0; T.p = T.g.gente.find((q) => q.cop.fa === che && q.cop.f < .12 && q.dist < 25); return !!T.p }); if (T.p) T.fissa = T.su(T.p, 2.5, 1.55, .5); return r !== null && T.p.spec.tipo }, che); console.log(che, si, await conta())
+      if (si) for (let i = 0; i < 9; i++) { await p.evaluate(async (s) => { await T.vai(s, () => { T.d.v = 0 }) }, che === 'giubbotto' ? .36 : .15); await scatta(`${che}-${i}`) }
+    }
+    const via = await p.evaluate(async () => { const r = await T.vai(20, () => { T.d.v = 0; T.p = T.g.gente.find((q) => q.rif.stato === 'entra'); T.fissa = T.fuori(9); return !!T.p }); if (T.p) T.fissa = T.su(T.p, 4, 2, 2.6); return r !== null }); console.log('entra', via, await conta(), await p.evaluate(() => JSON.stringify(T.g.gente.filter((q) => !q.dentro).map((q) => [q.d.fa, q.rif.stato, +q.d.y.toFixed(2), +q.corpo.y.toFixed(2)]))))
+    if (via) for (let i = 0; i < 6; i++) { await p.evaluate(async () => { await T.vai(1.1, () => { T.d.v = 0 }) }); await scatta(`entra-${i}`) }
+    await p.evaluate(async () => { T.fissa = T.fuori(9); await T.vai(30, () => { T.d.v = 0 }) }); console.log('dopo', await conta()); await scatta('nevica-1sotto')
+    await p.evaluate(async () => { const q = T.p = T.g.gente.filter((q) => !q.dentro && q.cop.su > .9).sort((a, b) => a.dist - b.dist)[0] ?? T.g.gente.find((q) => !q.dentro); T.fissa = T.su(q, 1.7, 1.75, .5); await T.vai(.3, () => { T.d.v = 0 }) }); await scatta('nevica-2vicino')
+    await p.evaluate(async () => { const q = T.p; q.cop.fa = 'scrolla'; q.cop.f = 0; q.corpo.posa._orli.neve = .85; T.fissa = T.su(q, 2, 1.6, .3) }); for (let i = 0; i < 6; i++) { await p.evaluate(async () => { await T.vai(.25, () => { T.d.v = 0 }) }); await scatta(`scrolla-${i}`) }
+    await p.evaluate(async () => { T.M.cielo.meteo('sereno', 2); T.fissa = T.fuori(9); await T.vai(20, () => { T.d.v = 0 }) }); console.log('smette', await conta()); await p.evaluate(async () => { await T.vai(30, () => { T.d.v = 0 }) }); console.log('fine', await conta()); await scatta('nevica-3fine')
+  },
   // un mucchio, una rampa e uno scavo messi a mano: come si vedono e se combaciano col pendio
   mucchio: async () => {
     await p.evaluate(async () => { const P = T.P = T.pista(220, 0), N = T.M.mossa, s = Math.sin(P.r), c = Math.cos(P.r), a = (av, la) => [P.x + s * av + c * la, P.z - c * av + s * la]; T.metti(...a(-14, 0), P.r, 0); T.vista(P.x, P.z, P.r, -9, 6, 3.2); await T.svelto(1.5)

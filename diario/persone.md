@@ -109,3 +109,11 @@ A recupero Codex e scarponi: `prove/ghette.mjs` era rossa già prima, il gambale
 - A mani-bar: la barista ha capelli, trecce e corpetto nuovi senza cambiare niente da parte vostra.
 - Resta debole: le facce di base sono due; a media distanza i capelli lunghi sono ancora a strisce; ricci e frangia larghi; la gonna del dirndl fa qualche spigolo quando ballano. Mai provato su un telefono vero.
 - Prove: `volti`, `abiti-banco`, `divisa`, `scarpe-gente`, `calici-misure`, `strati-gambe`, `gambe-pista`, `pantaloni-sagome`, `giacche-pista`, `capelli-berretti`, `berretti-misure`, `storia`, `corpi`, le quattro qui sopra e build passano.
+
+## Quando nevica (27/12)
+- `src/al-riparo.js`: ognuno decide una volta per nevicata: entra dalla porta (chi l'ha entro 20 m), si infila il giubbotto, si alza il cappuccio (anche sopra il berretto). Chi non si vede lo si ritrova già coperto. Quando smette: cappucci giù, chi era dentro esce.
+- `src/cappuccio-su.js`: cappuccio che si alza e giubbotto che si infila, tutto nel vertice sulla stoffa di `cappuccio-giacca.js`. Casella 221 della riga delle ossa = [cappuccio, giubbotto, neve addosso, portato + .22 col berretto].
+- `src/manto-gente.js`: la neve addosso. Si posa su quello che guarda in su, cade a grumi con l'accelerazione vera di testa e spalle, col vento della corsa, scrollandosi o abbassando il cappuccio.
+- `src/orli.js`: il cappuccio alzato è appeso alla testa: resta indietro quando ci si gira, si gonfia, il bordo sbatte.
+- `src/festa.js` `pavimento()`: chi cammina su una terrazza sta sulle assi, non sulla neve sotto.
+- Prova: `prove/mezzi.mjs nevica` (CASA=, CHE=cappuccio,giubbotto).
