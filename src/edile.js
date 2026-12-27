@@ -10,10 +10,11 @@ import { piantato, lasciati } from './attrezzi-gente.js'
 import { cavallettoSci, appoggioCoppia } from './cavalletto-sci.js'
 import { pieghevoli } from './pieghevoli.js'
 import { botte, legnaia, lavagna, tondo, sedia, lanterna, festone, lucine, abetino, stufa } from './arredi-fini.js'
+import { nevaio, coltre, cuscino, fermaneve } from './neve-tetti.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { caso, TAVOLE, STRATI, METRI, ritaglio } from './disegni-misure.js'
 
-export { caso }
+export { caso, coltre, cuscino }
 const PI = Math.PI, V = (a) => new THREE.Vector3(...a)
 
 /** Fin dove si vedono i particolari (telai, davanzali, ghiaccioli), gli arredi (tavoli, sci, lavagne) e il fumo dei camini, in metri. Li può cambiare il livello di grafica. */
@@ -355,67 +356,7 @@ export function rami(C, M, x0, x1, y, z) {
   const n = Math.max(1, Math.round((x1 - x0) / 1.05)), l = (x1 - x0) / n, h = Math.min(0.46, l * 0.5 + 0.08)
   for (let k = 0; k < n; k++) { const a = x0 + k * l, b = a + l, g = caso(a * 3 + y) > 0.5 ? [0, 1, 0, 1] : [1, 0, 0, 1]; C.ritaglia(M.stampa, 'cassetta', [a, y - 0.13, z + 0.07], [b, y - 0.13, z + 0.07], [b, y + h - 0.13, z + 0.16], [a, y + h - 0.13, z + 0.16], g); C.ritaglia(M.stampa, 'ramaglia', [a, y - 0.02, z], [b, y - 0.02, z], [b, y + h * 0.55, z - 0.1], [a, y + h * 0.55, z - 0.1]) }
 }
-/** Un cuscinetto di neve su davanzali, cappelli dei camini, tavoli: bordo basso, fianco tondo e cima bombata. */
-export function cuscino(C, M, w, h, d, x, y, z, giro = 0) {
-  C.entro(x, y, z, giro, () => {
-    const F = C.foglio(M.neve), col = [M.neve.c.r, M.neve.c.g, M.neve.c.b, 1], A = [[-1, -1], [-1, 1], [1, 1], [1, -1]], m = Math.min(w, d), r = Math.min(0.46 * m, 1.1 * h), O = [0, 0]
-    const giri = (m > 0.3 ? [[0, 0, 0.25], [0.3, 0.72, 0.75], [1, 1, 1]] : [[0, 0, 0.3], [0.7, 1, 1]]).map(([q, e, s]) => A.map(([a, b]) => { const n = [a * (1 - s) * 0.8, 0.3 + s, b * (1 - s) * 0.8], k = Math.hypot(...n); return [[a * (w / 2 - r * q), h * e, b * (d / 2 - r * q)], n.map((v) => v / k)] }))
-    const q4 = (a, b, c, e) => { C.tri(F, col, a[0], b[0], c[0], a[1], b[1], c[1], O, O, O); C.tri(F, col, a[0], c[0], e[0], a[1], c[1], e[1], O, O, O) }
-    for (let j = 0; j + 1 < giri.length; j++) for (let k = 0; k < 4; k++) q4(giri[j][k], giri[j][(k + 1) % 4], giri[j + 1][(k + 1) % 4], giri[j + 1][k])
-    q4(...giri.at(-1))
-  })
-}
-
 // ───────── Tetti
-/** La coltre di neve su una falda (o su due): `base(a,b)` quota sotto, `punto(a,b,y)` nello spazio; lo spessore cala a quarto di tondo sui bordi liberi. */
-export function coltre(C, M, { a0, a1, b0, b1, base, punto = (a, b, y) => [a, y, b], sp = 0.4, seme = 0, liberi = [1, 1, 1, 1], fino = null, dir = 1 }) {
-  const fitti = (p, q, l0, l1, passo) => { const o = []; for (const d of [0, 0.03, 0.12, 0.3]) { if (l0) o.push(p + d); if (l1) o.push(q - d) } const n = Math.max(1, Math.round((q - p) / passo)); for (let i = 0; i <= n; i++) o.push(p + (q - p) * i / n); return [...new Set(o.map((v) => +v.toFixed(3)))].filter((v) => v >= p - 1e-3 && v <= q + 1e-3).sort((i, j) => i - j) }
-  const A = fitti(a0, a1, liberi[0], liberi[1], fino ? 2.1 : 1.5), B = fitti(b0, b1, liberi[2], liberi[3], fino ? 0.5 : 1.25), pos = [], idx = []
-  const orlo = (d) => { const t = 1 - Math.min(1, Math.max(0, d) / 0.34); return Math.sqrt(Math.max(0, 1 - t * t)) }
-  for (const b of B) for (const a0v of A) {
-    const k = fino ? fino(a0v, b) : 1 + 0.008 * Math.sin(b * 1.3 + seme + (a0v > 0 ? 2 : 0)) + 0.005 * Math.sin(b * 2.9 + seme), a = a0v * k // la neve sciolta in basso: il bordo si ritira a onde lunghe
-    const e = Math.min(liberi[0] ? orlo(a0v - a0) : 1, liberi[1] ? orlo(a1 - a0v) : 1, liberi[2] ? orlo(b - b0) : 1, liberi[3] ? orlo(b1 - b) : 1)
-    const gonfio = 1 + 0.2 * Math.sin(a * 0.55 + seme) * Math.sin(b * 0.43 + seme * 2.1) + 0.1 * Math.sin(a * 1.7 + b * 1.1 + seme)
-    pos.push(...punto(a, b, base(a, b) - 0.03 + e * sp * gonfio))
-  }
-  const n = A.length; for (let j = 0; j + 1 < B.length; j++) for (let i = 0; i + 1 < n; i++) { const p = j * n + i; dir > 0 ? idx.push(p, p + n, p + n + 1, p, p + n + 1, p + 1) : idx.push(p, p + n + 1, p + n, p, p + 1, p + n + 1) }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); C.metti(g, M.neve)
-}
-/** La neve di un tetto, a falde: `falde` = [{ m: larghezza della falda dal colmo, p: (a, b, y) => punto }] (una o due, col colmo in comune), da `b0` a `b1` lungo il colmo.
- *  Il bordo non è mai dritto: si divide in lastre, e ognuna o sporge gonfia oltre la gronda, o si è spezzata netta, o è scivolata giù e lascia vedere il tetto.
- *  Torna per ogni falda le lastre [b0, b1, fin dove arriva], che servono ai ghiaccioli e alle scandole scoperte. */
-export function nevaio(C, M, { falde, b0, b1, sp = 0.42, seme = 1, ritiro = 1, testate = [1, 1], scivola = 0.22, piana = false }) {
-  const r = (k) => caso(seme * 7.3 + k * 3.91), L = b1 - b0, fette = falde.map((f, q) => {
-    const o = []; let b = b0; for (let k = 0; b < b1 - 0.01; k++) {
-      const i = k + q * 40, l = 0.9 + 3.4 * r(i) ** 1.4, fine = b1 - b - l < 0.8 ? b1 : b + l, t = r(i + 7), capo = b === b0 || fine === b1
-      const sporge = t < 0.5 ? 0.1 + 0.16 * r(i + 11) : t < 0.8 ? -0.02 + 0.1 * r(i + 11) : -0.06 - 0.3 * r(i + 11), giu = !capo && t > 1 - scivola * 0.7 && f.m > 3 && L > 7 // una lastra intera è venuta giù
-      if (piana) o.push({ da: b, a: fine, E: f.m + 0.12 + 0.09 * r(i + 11), rotta: 0 }) // su una falda quasi piatta la neve non scivola: un bordo solo, a onde
-      else o.push({ da: b, a: fine, E: giu ? f.m * (0.34 + 0.3 * r(i + 13)) : ritiro < 1 ? f.m * ritiro * (0.9 + 0.13 * r(i + 11)) : f.m + sporge, rotta: giu || t >= 0.8 || ritiro < 1 ? 1 : 0 }); b = fine
-    } return o })
-  const B = new Set([b0, b0 + 0.05, b0 + 0.16, b0 + 0.36, b1 - 0.36, b1 - 0.16, b1 - 0.05, b1]); for (let k = 1, n = Math.max(1, Math.round(L / 1.3)); k < n; k++) B.add(b0 + L * k / n)
-  // fra due lastre ancora intere il bordo cambia piano piano (mezzo passo di qua e di là); lo stacco netto resta solo dove la neve si è rotta davvero
-  const LENTO = 0.4, dolce = (a, b) => !a.rotta && !b.rotta
-  for (const o of fette) o.forEach((z, k) => { if (k) for (const d of dolce(o[k - 1], z) ? [-0.4, -0.2, 0, 0.2, 0.4] : [-0.3, -0.1, 0.02, 0.14, 0.34]) B.add(z.da + d) })
-  const st = [...B].map((v) => +v.toFixed(3)).sort((a, b) => a - b).filter((v, i, A) => v >= b0 - 1e-3 && v <= b1 + 1e-3 && (!i || v - A[i - 1] > 0.012)), orlo = (d) => { const t = 1 - Math.min(1, Math.max(0, d) / 0.36); return Math.sqrt(Math.max(0, 1 - t * t)) }
-  const profilo = (f, q, b) => { // vicino a uno stacco i due profili si fondono, e il labbro va storto
-    const Z = fette[q], i = Math.max(0, Z.findIndex((o) => b <= o.a)), z = Z[i], piano = (j) => dolce(Z[j - 1], Z[j]), s = i > 0 && b - z.da < (piano(i) ? LENTO : 0.35) ? [Z[i - 1], z, b - z.da, i] : i + 1 < Z.length && z.a - b < (piano(i + 1) ? LENTO : 0.31) ? [z, Z[i + 1], b - z.a, i + 1] : null, lento = s && piano(s[3]), t = s && Math.min(1, Math.max(0, lento ? (s[2] + LENTO) / (2 * LENTO) : (s[2] + 0.1) / 0.24)), k = s && t * t * (3 - 2 * t)
-    if (!s) return sagoma(f, q, b, z).map(([a, y]) => f.p(a, b, y)); const A = sagoma(f, q, b, s[0]), D = sagoma(f, q, b, s[1]), vicino = lento ? 0 : Math.max(0, 1 - Math.abs(s[2]) / 0.34)
-    return A.map((p, j) => { const a = p[0] + (D[j][0] - p[0]) * k, y = p[1] + (D[j][1] - p[1]) * k; return f.p(a, b + 0.13 * vicino * Math.sin(a * 2.1 + seme * 3 + s[3]), y) })
-  }
-  const sagoma = (f, q, b, z) => {
-    const e = Math.min(testate[0] ? orlo(b - b0) : 1, testate[1] ? orlo(b1 - b) : 1), onda = (a) => 1 + 0.17 * Math.sin(a * 0.6 + seme + q) * Math.sin(b * 0.47 + seme * 2.1) + 0.09 * Math.sin(a * 1.7 + b * 1.2 + seme) + 0.05 * Math.sin(b * 3.1 + seme)
-    const E = z.E + (z.rotta ? 0.05 * Math.sin(b * 4.3 + seme) : 0.035 * Math.sin(b * 1.9 + seme) + 0.02 * Math.sin(b * 5.3)), T = sp * e, P = []; for (const t of [0, 0.28, 0.52, 0.74, 0.9]) P.push([(E - 0.62 * T) * t, T * onda(E * t) - 0.02])
-    const o = onda(E), S = Math.max(0, E - f.m) * 0.35 // oltre la gronda la neve si piega
-    if (z.rotta) P.push([E - 0.3 * T, T * o * 0.98], [E - 0.05, T * o * 0.95], [E, T * o * 0.86], [E + 0.012, T * 0.5], [E - 0.004, T * 0.16], [E - 0.03, -0.03])
-    else P.push([E - 0.42 * T, T * o * 0.96 - S * 0.3], [E - 0.17 * T, T * o * 0.82 - S * 0.6], [E - 0.03 * T, T * 0.56 - S * 0.9], [E, T * 0.3 - S], [E - 0.07 * T, T * 0.06 - S], [Math.min(E - 0.16, f.m - 0.02), -0.03])
-    return P
-  }
-  const righe = st.map((b) => falde.length > 1 ? [...profilo(falde[0], 0, b)].reverse().concat(profilo(falde[1], 1, b).slice(1)) : profilo(falde[0], 0, b)), n = righe[0].length, idx = [], p0 = righe[0][0], p1 = righe[1][0], pn = righe[0][Math.floor(n / 2) + (falde.length > 1 ? 1 : 2)], pm = righe[0][Math.floor(n / 2)]
-  // da che parte guarda: il pezzo in cima deve guardare in su
-  const u = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], v = [pn[0] - pm[0], pn[1] - pm[1], pn[2] - pm[2]], su = u[2] * v[0] - u[0] * v[2] > 0
-  for (let j = 0; j + 1 < righe.length; j++) for (let i = 0; i + 1 < n; i++) { const p = j * n + i; su ? idx.push(p, p + n, p + n + 1, p, p + n + 1, p + 1) : idx.push(p, p + n + 1, p + n, p, p + 1, p + n + 1) }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(righe.flat(2), 3)); g.setIndex(idx); g.computeVertexNormals(); C.metti(g, M.neve); return fette
-}
 /** I ghiaccioli di una gronda: colonie dove l'acqua gocciola di più, con uno lungo in mezzo e gli altri che calano ai lati, e lunghi tratti senza. */
 function ghiaccioli(C, M, x0, x1, dove, seme, quanti = 0.5) {
   C.in(1, () => {
@@ -450,7 +391,7 @@ export function tetto(C, M, { w, d, y, pend = 0.42, sporto = 0.95, sf = 1.1, sfr
     if (neve > 0.3 && y < 9 && w > 3) C.goccia([l * (m + 0.12), z0 + 0.35], [l * (m + 0.12), z1 - 0.35])
     if (ghiaccio && neve > 0.95) ghiaccioli(C, M, z0 + 0.3, z1 - 0.3, (z, h) => [l * (m + (gronda ? 0.18 : 0.06)), giu + (gronda ? 0.02 : S - 0.12) - h, z], seme + l, ghiaccio)
     if (s > 1) C.segna({ k: 'gronda', l, m, y: giu + S, pend, z0: z0 + 0.02, z1: z1 - 0.02, col, L })
-    if (neve < 0.95) { const f = m * 0.86; C.tondo([l * f, q(f) + S + 0.14, z0 + 0.3], [l * f, q(f) + S + 0.14, z1 - 0.3], 0.03, M.ferro, 5) } // il tubo fermaneve
+    if (neve < 0.95) { fermaneve(C, M, (a, z, y) => [l * a, q(a) + S + y, z], { a: m * 0.86, b0: z0 + 0.3, b1: z1 - 0.3, seme: seme + l }) } // il tubo fermaneve
   }
   // le terzere che escono sotto lo sporto, con le saette
   for (const x of w > 8 ? [0, -w / 4, w / 4, -w / 2 + 0.1, w / 2 - 0.1] : [0, -w / 2 + 0.1, w / 2 - 0.1]) for (const [a, b, f] of [[d / 2 - 0.1, z1 - 0.14, 1], [-d / 2 + 0.1, z0 + 0.14, -1]]) {

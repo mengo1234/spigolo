@@ -17,7 +17,7 @@ export const GLSL_NEVE_SOPRA = /* glsl */`
     float onda=clamp(.60+(a.r+a.a)*.55+(b.b-b.r)*.75*v2,0.,1.);
     tinta=mix(vec3(.775,.812,.868),vec3(.905,.913,.926),onda);               // nei solchi piu' vecchia e azzurrina, sulle creste fresca
     vec3 gg=an.y>max(an.x,an.z)?vec3(g.x,0.,g.y):an.x>an.z?vec3(0.,g.y,g.x):vec3(g.x,g.y,0.);
-    return normalize(n-gg*mix(.36,.72,piano)); }
+    return normalize(n-gg*mix(.32,.40,piano)); }
   float neveCristalli(vec3 p, vec3 versoL, vec3 versoV, float dst){          // versi nel mondo
     float presso=1.-smoothstep(6.,22.,dst); if(presso<.01) return 0.; float l=floor(log2(max(1.,dst*.45))); vec3 c=floor(p*170./exp2(l));
     vec3 h=fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5453);
