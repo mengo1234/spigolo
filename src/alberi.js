@@ -436,13 +436,13 @@ const GRANDE = '2048.,1536.'
 
 export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7], foto = false) { // foto: scrive colore o normale invece della luce, per src/alberi-lontani.js
   const m = new THREE.MeshLambertMaterial({ map: texture(), vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.34, ...BORDI })
-  const u = m.userData.u = { uEntra: { value: new THREE.Vector2(...entra) }, uEsce: { value: new THREE.Vector2(...esce) }, uRicco: { value: 0 } }; if (foto) u.uCosa = { value: 0 }
+  const u = m.userData.u = { uEntra: { value: new THREE.Vector2(...entra) }, uEsce: { value: new THREE.Vector2(...esce) }, uRicco: { value: 0 }, uArbusto: { value: 0 } }; if (foto) u.uCosa = { value: 0 }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u, ARIA_BOSCO)
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float fronda, ramo; attribute vec2 pendio; attribute vec3 spoglio, moto; varying float vFronda,vVelo,vAlto,vManca; varying vec3 vCasa;
       // quanta neve manca qui: tre altezze, quattro spicchi, otto passi (src/neve-rami.js); moto: di quanto è piegato l'albero e verso dove
       float mancaA(vec3 p){ float q=p.y<.33?spoglio.x:p.y<.62?spoglio.y:spoglio.z; if(q<.5) return 0.; float s=floor(fract(atan(p.z,p.x)/6.2831853+1.)*4.); q=floor(q/(s<.5?1.:s<1.5?8.:s<2.5?64.:512.)+.001); return (q-8.*floor(q/8.))/7.; }
-       varying vec2 vSoglie; uniform vec2 uEntra,uEsce; uniform float uTempo,uVento; uniform float uBotte; uniform vec4 uChi, uSoffio, uScosse[8], uScia[6]; uniform vec3 uVa, uSciaV[6]; uniform vec2 uSoffioV;`)
+       varying vec2 vSoglie; uniform vec2 uEntra,uEsce; uniform float uTempo,uVento,uArbusto; uniform float uBotte; uniform vec4 uChi, uSoffio, uScosse[8], uScia[6]; uniform vec3 uVa, uSciaV[6]; uniform vec2 uSoffioV;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         // .5 = legno che segue il ramo o mazzetto del cirmolo
         vCasa=position*14.; vFronda=fronda==.5 ? -.03 : fronda; vManca=abs(fronda)<.1 || (fronda>3.4 && fronda<3.6) ? 0. : mancaA(position);
@@ -467,6 +467,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7], foto = false
           if(lontananza<40.){
             float grande=length(instanceMatrix[1].xyz), largo_=length(instanceMatrix[0].xyz), r=length(position.xz)*largo_, cede=fronda>3.4 && fronda<3.6 ? 0. : fronda>=.5 ? smoothstep(.25,1.6,r) : fronda<-.02 ? 0. : abs(fronda)<.1 ? 0. : smoothstep(.0,.5,position.y);
             if(fronda<-.1) cede=smoothstep(.25,1.6,r)*.8;
+            if(uArbusto>.5) cede=smoothstep(.0,.8,position.y); // un arbusto cede tutto, dal ceppo in su: src/mughi.js
             vec3 M=(instanceMatrix*vec4(transformed,1.)).xyz, spinta=vec3(0.);
             // un albero urtato trema e si calma, i rami più della cima del tronco
             if(uBotte>.5) for(int k=0;k<8;k++){ float eta=uTempo-uScosse[k].z-position.y*.32; /* la botta sale lungo il tronco */ if(eta>=0. && eta<3.5 && distance(pie.xz,uScosse[k].xy)<.4){ float s=uScosse[k].w*exp(-eta*1.7); spinta+=vec3(sin(eta*15.+position.y*4.),.5*sin(eta*19.+r*3.),cos(eta*13.+position.y*5.))*s*(.05*position.y*position.y*grande*.12+.11*cede); } }
@@ -474,7 +475,13 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7], foto = false
             // il soffio della valanga li piega tutti dalla stessa parte: la cima di più, e frustano
             if(uSoffio.w>0.){ float s=uSoffio.w*(1.-smoothstep(.45,1.,distance(pie.xz,uSoffio.xy)/uSoffio.z)); spinta+=vec3(uSoffioV.x,-.22,uSoffioV.y)*s*(.8+.2*sin(uTempo*11.+pie.x)+.1*sin(uTempo*23.+pie.z+position.y*5.))*(.2*position.y*position.y*grande+.22*cede); }
             // chi passa sposta i rami: si aprono di lato e si richiudono dietro
-            if(uChi.w>0. && distance(pie.xz,uChi.xz)<9.){
+            if(uArbusto>.5){ if(uChi.w>0. && distance(pie.xz,uChi.xz)<16.){ // ci si passa sopra: gli sci lo schiacciano sulla neve e lo aprono, poi si rialza, va oltre e si calma
+              vec2 v=M.xz-uChi.xz; float d=length(v), sci_=uChi.y-.70, preme_=(1.-smoothstep(.30,1.25,d))*step(sci_,M.y+.1), somma_=0., molla_=0., terra_=0.; vec2 verso_=vec2(0.);
+              for(int k=0;k<6;k++){ float eta=uTempo-uScia[k].w; if(eta>0. && eta<2.4){ float f=1.-smoothstep(.35,1.45,distance(M.xz,uScia[k].xz)); if(f>0. && uScia[k].y-.75<M.y+.1){ float s=f*exp(-eta*2.9)*cos(eta*(5.6+1.4*sin(position.x*23.+pie.x*7.))); molla_+=s*f; verso_+=uSciaV[k].xy*f; terra_+=(uScia[k].y-.70)*f; somma_+=f; } } }
+              if(somma_>0.){ molla_/=somma_; verso_/=somma_; terra_/=somma_; }
+              float su_=max(0.,M.y-mix(somma_>0. ? terra_ : sci_,sci_,preme_)), giu_=mix(molla_,1.,preme_); vec2 via_=mix(verso_*.75,v/max(d,.08)*.55+uVa.xy*.7,preme_);
+              spinta+=vec3(via_.x*.8*su_,-su_*(giu_>0. ? .93 : .45)+.04*fract(position.x*31.+position.z*17.)*preme_,via_.y*.8*su_)*vec3(giu_)*mix(cede,1.,.5*preme_); } }
+            else if(uChi.w>0. && distance(pie.xz,uChi.xz)<9.){
               vec3 v=M-uChi.xyz, piega_=vec3(0.), coda_=vec3(0.); v.y*=.62; float d=length(v), preso_=0., somma_=0.;
               if(d<uChi.w){ float k=1.-d/uChi.w; k=k*(2.-k); preso_=k; piega_=(vec3(v.x,0.,v.z)/max(d,.05)*.80+vec3(uVa.x,0.,uVa.y)*.75*uVa.z+vec3(0.,.24,0.))*k*uChi.w*.85; } // di lato e in avanti, nel verso di chi passa
               // passato lui, il ramo molla: torna, va oltre, e si calma in un paio di secondi, ognuno col suo passo
