@@ -399,3 +399,22 @@ Tempi in ms su Chromium SwiftShader, mediana di cinque disegni a 840 × 560 con 
 | Cielo seconda posizione | 177,6 | 179,1 |
 
 Passano il censimento con `--check`, `agganci-sagome`, `ultra-giro26`, `contatto-aggancio`, `morbidi-gente`, `feltro`, `berretti-misure`, `qualita` e la compilazione Vite. Con `PASSO_FISSO=1 QUALITA=leggera PORTA=5420 node prove/discesa-giro26.mjs` la demo di Racines scende di 40,8 m in pianta in sei secondi simulati e il fotogramma finale mostra 35 km/h. Il contatore interno a passo fisso non misura la fluidità. In Ultra a tempo reale Chromium software supera 450 s di attesa dopo la copertina. Prima del rilascio restano la verifica in movimento ad alta qualità e la riduzione del costo degli attacchi, soprattutto per la tavola. Al controllo su 37928f67 nessun percorso condiviso con le cinque PR aperte e i sette rami Claude con commit in arrivo. Anche il ramo di impostazioni senza PR è stato controllato.
+
+## 27 dicembre · Attacchi Ultra, costo e consegna su main
+
+Base GitHub verificata `f85c9ba8`. Il ramo di unione di Claude contiene già `b42ed03d`. Il confronto con la PR 50 conferma che il meteo e l'esposizione toccano righe del cielo diverse dalle mie. La prova di unione con `claude/unione-nevicata` riesce. La PR 50 ha un conflitto in scena.js già con main, indipendente da questi modelli. Nessuna bozza di Claude importata.
+
+A persone: in `prove/figurante-pista.mjs` il corpo fittizio riceve il riferimento alla persona usato da `daVicino` dopo il commit `ee9acc9b`. Il codice delle animazioni rimane invariato.
+
+A oggetti: la variante del materiale per la folla esclude il ritaglio delle scritte, già eliminate nella costruzione delle scarpe, e legge il foglio soltanto per dorso e soletta. In Ultra ed Estrema gli sci disegnano prima gli elementi alti. La tavola calzata mantiene entrambi gli attacchi completi e alleggerisce la lamina, passando da 28.960 a 26.924 triangoli per t-cresta. La prova `ordine-attacchi` verifica il verso e il numero delle facce degli sci e la conservazione della ferramenta delle tavole.
+
+Confronto con b42ed03d nella stessa sessione di Chromium SwiftShader a 360 × 240, ordine prima/dopo/dopo/prima, mediana di tre letture per blocco, media dei due blocchi. Render isolati con lettura sincrona di un pixel. I numeri non misurano il frame rate di una discesa su GPU.
+
+| Ultra | Prima (ms) | Dopo (ms) |
+|---|---:|---:|
+| Sci 20 cm | 1043,1 | 981,7 |
+| Sci 2 m | 255,3 | 217,1 |
+| Tavola 20 cm | 1540,9 | 1395,4 |
+| Tavola 2 m | 456,3 | 449,7 |
+
+La differenza sulla tavola a due metri è piccola rispetto alla variabilità. Sul Pixel e sulla Radeon restano da misurare soprattutto i gruppi di sciatori all'imbarco. La verifica visiva va ripetuta anche durante il cambio di distanza.

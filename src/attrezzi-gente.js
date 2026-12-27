@@ -6,6 +6,7 @@
 //   sceltaGente(n)                                  → che cosa usa la persona numero n (sempre uguale)
 //   posati([{ id, m, livello }])                    → tanti attrezzi fermi in una maglia sola (rastrelliere)
 import { qualita } from './qualita.js'
+import { ordinaAttacchi } from './ordine-attacchi.js'
 import { registraGente } from './registro-gente.js'
 import { ganasce, fasce } from './agganci-sagome.js'
 import * as THREE from 'three'
@@ -48,7 +49,11 @@ let materia = null
 /** Il materiale di tutti gli attrezzi degli altri: uno solo. */
 export function materiaGente() {
   if (materia) return materia; const k = document.createElement('canvas'), S = 2, x = k.getContext('2d'); k.width = FOGLIO[0] * S; k.height = FOGLIO[1] * S; x.fillStyle = '#8c939b'; x.fillRect(0, 0, k.width, k.height); const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
-  materia = materiaAttrezzi(t, { neve: 0.16, consumo: 0.7 }); materia.userData.pronta = document.fonts.load('italic 700 40px "Barlow Condensed"').catch(() => {}).then(() => riempiFoglio(x, 0, 0, S)).then(() => (t.needsUpdate = true)); return materia
+  materia = materiaAttrezzi(t, { neve: 0.16, consumo: 0.7 })
+  // Il foglio della folla è opaco. geometriaPaio rimuove le facce di stampa.
+  // Escludere discard permette alla GPU di saltare i frammenti già coperti.
+  materia.defines.ATTREZZI_OPACHI = 1
+  materia.userData.pronta = document.fonts.load('italic 700 40px "Barlow Condensed"').catch(() => {}).then(() => riempiFoglio(x, 0, 0, S)).then(() => (t.needsUpdate = true)); return materia
 }
 
 // ───────── Le forme leggere: facce a quattro angoli, punta verso +z, soletta a quota zero sotto il centro dello scarpone
@@ -177,7 +182,9 @@ export function geometriaGente(id, livello = 'medio', colori = {}, calzato = fal
   let g
   if (l < 0) {
     const stampo = primoPiano(livello) ? 0 : -l
-    g = piena(id, stampo, K, !t && indosso && F.attacco)
+    // La tavola indossata mantiene le due chiusure complete, ma la
+    // lamina sotto i piedi usa il profilo vicino anche in Ultra.
+    g = piena(id, t && indosso ? -l : stampo, K, !t && indosso && F.attacco)
     if (t) g = unite([pulita(g), ...[1, -1].map((s) => {
       const su = pianoSuola(id) - F.alto * 1.03
       const a = attaccoTavola(s, stampo, K.c1, K.c2, F.alto < .01, su)
@@ -190,6 +197,7 @@ export function geometriaGente(id, livello = 'medio', colori = {}, calzato = fal
   // Quando lo stesso sci compare a terra e calzato, soltanto posizione
   // e normale cambiano. Indice, disegno e materiali condividono i buffer.
   const gemello = !t && livello === 'vicino' && FATTE.get(base + Number(!indosso))
+  if (!t && !gemello && primoPiano(livello)) ordinaAttacchi(g)
   if (gemello) {
     g.setIndex(gemello.index)
     for (const nome of ['uv', 'color', 'strato']) g.setAttribute(nome, gemello.attributes[nome])

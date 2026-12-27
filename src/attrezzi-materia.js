@@ -39,7 +39,13 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5, scritte = fal
       ${sottraiMarca}
       vec2 p=an.y>.55?vO.xz:an.x>.6?vec2(vO.y,vO.z):vec2(vO.x,vO.y); // la faccia più piatta, in metri
       
-      #ifdef ALPHA_TO_COVERAGE
+      #ifdef ATTREZZI_OPACHI
+      // Solo dorso e soletta usano l'atlante. Il resto usa il colore
+      // del vertice. Le derivate restano fuori dal ramo divergente.
+      vec2 uvDx=dFdx(vMapUv), uvDy=dFdy(vMapUv);
+      vec4 disegno=vec4(1.);
+      if(cosa==0||cosa==3) disegno=textureGrad(map,vMapUv,uvDx,uvDy);
+      #elif defined(ALPHA_TO_COVERAGE)
       vec4 disegno=texture2D(uScritte,vMapUv);
       #else
       vec4 disegno=texture2D(map,vMapUv);
@@ -95,6 +101,7 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5, scritte = fal
         #endif
       } else if(cosa==10){ // guscio dello scarpone: plastica lucida, segnata in punta, sul tallone e in basso
         gRuv=.31; gSma=.6; float basso=1.-smoothstep(.06,.15,vO.y), urti=clamp(basso+smoothstep(.10,.17,abs(vO.z)),0.,1.), gr=us.r*vic*uConsumo*(.3+1.*urti); float lu=dot(base,vec3(.3,.6,.1)); base=mix(base,lu>.4?base*.42:base*.7+.2,gr); base*=1.-.16*basso*us.g*vic; gRuv+=.3*gr; gSma*=1.-.7*gr;
+      #ifndef ATTREZZI_OPACHI
       } else if(cosa==12){ copre=clamp((disegno.a-.5)/netto+.5,0.,1.); // il bordo è largo un pixel sullo schermo, a qualunque distanza
         #ifdef ALPHA_TO_COVERAGE
         if(copre<.02) discard;
@@ -103,6 +110,7 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5, scritte = fal
         #endif
         if(vColor.r+vColor.g+vColor.b>2.99) base=disegno.rgb/max(disegno.a,.5); // l'inchiostro è il colore del pezzo; se manca, quello del foglio
          gRuv=.45; gSma=.3; base=mix(base,base*.6+.1,us.r*vic*uConsumo);
+      #endif
       } else if(cosa==13){ gRuv=.85; float h=vMapUv.x*7.+vMapUv.y*2.; base*=.72+.28*mix(1.,abs(sin(h*22.))*.6+.4*abs(cos(vMapUv.x*160.-vMapUv.y*6.283)),vic); // laccio intrecciato
       } else { gRuv=.12; gSma=1.; float t=fract(vO.z*420.); base*=.82+.18*step(.35,t); }
       ${finituraAttacco}
