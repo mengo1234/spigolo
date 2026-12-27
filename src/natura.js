@@ -15,5 +15,5 @@ export const NATURA = {
 }
 export const NEVE_FINE = { value: 1 }
 export function regolaNatura(mondo, valori = {}) {
-  Object.assign(NATURA, valori); NEVE_FINE.value = NATURA.neveFine; mondo?.boschi?.distanze(); mondo?.paesaggio?.regolaMassi?.(); mondo?.contatti?.regola()
+  Object.assign(NATURA, valori); NEVE_FINE.value = NATURA.neveFine; mondo?.boschi?.distanze(); mondo?.mughi?.regola(); mondo?.paesaggio?.regolaMassi?.(); mondo?.contatti?.regola()
 }

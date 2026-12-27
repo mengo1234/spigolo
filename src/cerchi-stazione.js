@@ -16,7 +16,7 @@ export function disco(r, mozzo, spessore, n, lati) {
   for (let i = 0; i < n; i++) {
     const centro = (r + mozzo) / 2
     const u = (r - mozzo) * .28, v = centro * Math.sin(Math.PI / n) * .52
-    fori.push(anello(centro, u, v, i * TAU / n, 6))
+    fori.push(anello(centro, u, v, i * TAU / n, lati === 20 ? 10 : 6))
   }
   const pos = [], ind = [], lontano = []
   const punti = [...esterno, ...fori.flat()], m = punti.length, h = spessore / 2
@@ -28,7 +28,9 @@ export function disco(r, mozzo, spessore, n, lati) {
       uscita.push(a, b, c, m + c, m + b, m + a)
   }
   piani(ind, fori)
-  piani(lontano, [])
+  // Da lontano le gomme da trenta scendono a dieci, e il disco da venti con loro.
+  if (lati === 20) { const q = 2; for (let i = q; i < lati - q; i += q) lontano.push(0, i + q, i, m, m + i, m + i + q) }
+  else piani(lontano, [])
   // La parete dei fori ha normali proprie, il bordo resta netto.
   for (const foro of fori) {
     const k = pos.length / 3
@@ -60,7 +62,7 @@ export function corona(g) {
   const passo = g.parameters.points.length, n = g.parameters.segments
   const ind = g.userData.lontano = []
   for (let i = 0; i < n;) {
-    const j = i + (i % (n === 14 ? 7 : 4) === 1 ? 2 : 1)
+    const j = i + (n === 20 ? 2 : n === 30 ? 3 : i % (n === 14 ? 7 : 4) === 1 ? 2 : 1)
     for (let k = 0; k < passo - 1; k++) {
       const a = i * passo + k, b = j * passo + k
       ind.push(a, b, a + 1, b + 1, a + 1, b)

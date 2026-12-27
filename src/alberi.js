@@ -396,7 +396,7 @@ function zolla() {
   ciuffo(0, 0, 0.36, 0.3); ciuffo(0.42, 0.16, 0.25, 1.1); ciuffo(-0.3, 0.34, 0.29, 2); ciuffo(-0.12, -0.44, 0.22, 0.8)
   const giro = (r, y, o) => Array.from({ length: 6 }, (_, i) => { const a = i / 5 * 6.283, q = r * (0.8 + 0.4 * caso(i % 5, o)); return F.v(0.36 + Math.cos(a) * q, y, -0.3 + Math.sin(a) * q * 0.8, SCORZA, 0.1 + i * 0.04, 0.3 + o * 0.05, Math.cos(a), 0.5 + o, Math.sin(a), 1.25, 0.04) }) // un sasso basso e grigio
   const a = giro(0.16, -0.07, 0), b = giro(0.11, 0.12, 1), su = F.v(0.36, 0.17, -0.3, SCORZA, 0.3, 0.36, 0, 1, 0, 1.3, 0.04); for (let i = 0; i < 5; i++) { F.quad(a[i + 1], a[i], b[i + 1], b[i]); F.idx.push(b[i + 1], b[i], su) }
-  return F.chiudi()
+  return (F.tinge(0, 0.93, 0.85, 1), F.chiudi())
 }
 
 // ───────── I materiali: uno solo per tutti, con la sfumatura a puntini fra un livello e l'altro
@@ -496,7 +496,9 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7], foto = false
               spinta+=(piega_+coda_/max(1.,somma_)*(1.-preso_))*cede; }
             // i rami bassi si posano sulla neve invece di entrarci
             M+=spinta;
-            if(fronda>=.5 && !(fronda>3.4 && fronda<3.6)){ float a=M.y-pie.y-.25-dot(pendio,M.xz-pie.xz), sotto=.10+.05*sin(position.x*90.+position.z*70.)+.10*smoothstep(.3,1.2,r); if(a<sotto+.30) M.y+=sotto+.30*exp((a-sotto-.30)/.30)-a; }
+            if(fronda>=.5 && !(fronda>3.4 && fronda<3.6)){ vec3 fusto_=instanceMatrix[1].xyz/grande; float corica_=1.-smoothstep(.55,.85,abs(fusto_.y)); vec3 asse_=pie+fusto_*dot(M-pie,fusto_);
+              float a=mix(M.y-pie.y-.25-dot(pendio,M.xz-pie.xz),M.y-asse_.y+grande*.10,corica_), sotto=.10+.05*sin(position.x*90.+position.z*70.)+.10*smoothstep(.3,1.2,r);
+              if(a<sotto+.30){ float su_=sotto+.30*exp((a-sotto-.30)/.30)-a; M.y+=su_; if(corica_>.01){ vec2 via_=M.xz-asse_.xz; M.xz+=via_/max(length(via_),.05)*su_*.6*corica_; } } } // un albero steso poggia sui rami di sotto, che si schiacciano e si aprono di lato: il piano è sotto il fusto, non al suo piede
             vec3 dm=M-(instanceMatrix*vec4(transformed,1.)).xyz; transformed+=vec3(dot(dm,instanceMatrix[0].xyz)/(largo_*largo_),dot(dm,instanceMatrix[1].xyz)/(grande*grande),dot(dm,instanceMatrix[2].xyz)/(largo_*largo_)); }
           // le sagome intere seguono il pendio in basso, così non restano mezze sepolte a monte e sospese a valle
           if(fronda<-.1){ vec3 q=(instanceMatrix*vec4(position,1.)).xyz-instanceMatrix[3].xyz; transformed.y+=dot(pendio,q.xz)/length(instanceMatrix[1].xyz)*(1.-smoothstep(.0,.55,position.y)); } }`)
@@ -600,6 +602,7 @@ export function materiaRamo() {
 }
 
 /** Le forme una per una, per le pagine di prova. */
+export const PEZZI_BOSCO = { Forma, CIUFFO, SCORZA, ramettoLegno, cespuglio: SAGOMA.cespuglio, erba: SAGOMA.erba } // per src/mughi.js
 export const FORME_BOSCO = { abete, larice, cembro, alberello, cespuglio, ceppo, caduto, zolla, moncone }
 
 // ───────── Il bosco del mondo aperto

@@ -61,11 +61,11 @@ export function scalaRifugio(C, M, { SASSO, cuscino }, a, b, z, y, piano, recint
       const basso = pianoAl(n-1), dist = lungo-.117
       for (const v of [-1,1]) {
         const x = v*(mezzo + (pilastro ? .09 : .05)), alto = recinto.alto ?? 1
-        const metallo = tubo || recinto.tipo === 'vetro'
+        const metallo = tubo || recinto.tipo === 'vetro' || recinto.tipo === 'sasso', ferro = tubo ? M.inox : recinto.tipo === 'sasso' ? recinto.legno : M.ferro
         const p = [x, y+alto, pilastro || .02], q = [x, basso+alto-.04, dist]
         if (metallo) {
-          tuboPiegato(C,M,p,q,tubo ? M.inox : M.ferro)
-          C.tondo([x,basso,dist],[x,q[1]-.074,dist],.027,tubo ? M.inox : M.ferro,12,.027,false)
+          tuboPiegato(C,M,p,q,ferro)
+          C.tondo([x,basso,dist],[x,q[1]-.074,dist],.027,ferro,12,.027,false)
           for (const h of [.31,.63]) C.tondo([x,p[1]-h,0],[x,q[1]-h,dist],.012,M.zinco,6,.012,false)
         } else {
           C.smussa([x,basso,dist],[x,q[1],dist],.097,.098,recinto.legno,.006)

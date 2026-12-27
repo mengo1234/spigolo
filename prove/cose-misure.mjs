@@ -10,7 +10,7 @@ const ingombri = {
   coltello: [-70, -5, -3, 128, 9, 3],
   cucchiaio: [-80, -16, -6, 79, 16, 6],
   telefono: [-76, -37, -6, 76, 37, 5],
-  boccale: [-40, -62, -41, 78, 85, 41],
+  boccale: [-42, -62, -42, 80, 79, 42], // il boccale rifatto il 26 dicembre: un filo più largo, orlo più basso
   bombardino: [-30, -50, -31, 56, 118, 31],
   grappino: [-19, -30, -19, 19, 32, 19],
   vino: [-33, -90, -34, 33, 85, 34],

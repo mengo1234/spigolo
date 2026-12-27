@@ -59,9 +59,9 @@ export const firma = (R) => { let s = 0; for (const o of ferme(R)) s = (s * 31 +
 /** I triangoli fermi di un edificio, solo dove serve: vicino ai mobili e fino a poco sopra le teste. */
 export class Zuppa {
   /** R: l'edificio montato; posti: [[x, z, raggio]] nel mondo; alto e basso: fra che quote. */
-  constructor(R, posti, { basso, alto, piani = [] }) { Object.assign(this, { R, posti, basso, alto, piani, B: [], F: [], da: [], celle: new Map(), spigoli: new Map(), n: 0, pronta: false, firma: firma(R) }); this.lavoro = this.prepara() }
+  constructor(R, posti, { basso, alto, piani = [] }) { Object.assign(this, { R, posti, basso, alto, piani, B: [], F: [], scatole: [], da: [], celle: new Map(), spigoli: new Map(), n: 0, pronta: false, firma: firma(R) }); this.lavoro = this.prepara() }
   /** Un po' per volta (millisecondi), o tutto insieme se serve subito. */
-  avanti(ms = 1e9) { if (this.pronta) return true; const t = performance.now(); while (!this.lavoro.next().done) if (performance.now() - t > ms) return false; this.pronta = true; this.T = Float32Array.from(this.F); this.F = null; return true }
+  avanti(ms = 1e9) { if (this.pronta) return true; const t = performance.now(); while (!this.lavoro.next().done) if (performance.now() - t > ms) return false; this.pronta = true; this.T = Float32Array.from(this.F); this.S = Float32Array.from(this.scatole); this.F = this.scatole = null; this.visti = new Uint32Array(this.n); this.giro = 0; this.pronti = new Map(); return true } // S, visti, pronti: per gusci.js
   *prepara() {
     const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], e = new THREE.Vector3(), f = new THREE.Vector3(), segni = new Map(), chiave = (p) => `${Math.round(p.x * 400)},${Math.round(p.y * 400)},${Math.round(p.z * 400)};`; this.R.updateWorldMatrix(true, false); let conta = 0
     for (const o of ferme(this.R)) for (let copia = 0; copia < (o.isInstancedMesh ? o.count : 1); copia++) {
@@ -71,7 +71,7 @@ export class Zuppa {
         v[0].fromBufferAttribute(P, a).applyMatrix4(m); if (v[0].y > this.alto + 6 || !this.vicino(v[0], 9)) continue; v[1].fromBufferAttribute(P, b).applyMatrix4(m); v[2].fromBufferAttribute(P, c).applyMatrix4(m)
         const x0 = Math.min(v[0].x, v[1].x, v[2].x), x1 = Math.max(v[0].x, v[1].x, v[2].x), z0 = Math.min(v[0].z, v[1].z, v[2].z), z1 = Math.max(v[0].z, v[1].z, v[2].z), y0 = Math.min(v[0].y, v[1].y, v[2].y), y1 = Math.max(v[0].y, v[1].y, v[2].y); if (y0 > this.alto || y1 < this.basso || this.asse(v, y0, y1)) continue
         if (G) { const s = G.getX(a); if (s === STRATI.pesta || s === STRATI.orme || s === STRATI.neve && y1 - y0 < 0.2) continue } // la neve posata cede: ferma solo un muro di neve
-        e.subVectors(v[1], v[0]).cross(f.subVectors(v[2], v[0])); const l = e.length(); if (l < 2e-6) continue; e.divideScalar(l); const k = this.n++; this.F.push(v[0].x, v[0].y, v[0].z, v[1].x, v[1].y, v[1].z, v[2].x, v[2].y, v[2].z, e.x, e.y, e.z, y1); this.da.push([I.array, i])
+        e.subVectors(v[1], v[0]).cross(f.subVectors(v[2], v[0])); const l = e.length(); if (l < 2e-6) continue; e.divideScalar(l); const k = this.n++; this.F.push(v[0].x, v[0].y, v[0].z, v[1].x, v[1].y, v[1].z, v[2].x, v[2].y, v[2].z, e.x, e.y, e.z, y1); this.scatole.push(x0, y0, z0, x1, y1, z1); this.da.push([I.array, i])
         for (let q = Math.floor((x0 - 0.12) / LATO); q <= Math.floor((x1 + 0.12) / LATO); q++) for (let w = Math.floor((z0 - 0.12) / LATO); w <= Math.floor((z1 + 0.12) / LATO); w++) {
           const cx = (q + 0.5) * LATO, cz = (w + 0.5) * LATO; if (!this.posti.some((p) => Math.hypot(cx - p[0], cz - p[1]) < p[2])) continue
           if (x1 - x0 > 2 && z1 - z0 > 2 && Math.abs(e.y) < 0.97 && Math.abs((cx - v[0].x) * e.x + (cz - v[0].z) * e.z) > (0.5 * LATO * 1.42 + 0.12) + Math.abs(e.y) * (y1 - y0)) continue; const h = q * 100003 + w; (this.celle.get(h) ?? this.celle.set(h, []).get(h)).push(k)

@@ -186,9 +186,9 @@ export function festone(C, M, a, b, n = Math.max(1, Math.round(Math.hypot(b[0] -
     for (let k = 0; k < n; k++) {
       const P = (t) => { const q = (k + t) / n; return [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q - 0.06 - 0.21 * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * q] }
       tubo(C, tono(M.abete, 0.5, 0), arco(10, P), 0.012, 5)
-      for (let i = 0; i < passi; i++) for (let w = 0; w < 7; w++) {
-        const s = a[0] * 3 + k * 41 + i * 5.3 + w * 1.7, t = (i + caso(s)) / passi, p = P(t), g = w / 7 * GIRO + i * 1.1 + 0.7 * caso(s * 3), r = 0.085 + 0.055 * caso(s * 7), n0 = lato.map((v, j) => v * Math.cos(g) + (j === 1 ? Math.sin(g) : 0)), v = unita(n0.map((q, j) => q + d[j] * (w % 2 ? 0.9 : -0.9))), T0 = unita(piena([0, 0, 0], d, n0)), qq = w % 3 ? 0.9 : 0.2, T1 = unita(piena([0, 0, 0], v, T0)), T = unita(T0.map((q, j) => q * qq + T1[j] * (1 - qq))), l = 0.055 + 0.02 * caso(s * 5)
-        const Q = (e, o) => p.map((q, j) => q + v[j] * e * r * 1.25 + T[j] * o * l); C.ritaglia(verde, w % 3 ? 'ramo' : 'ramo2', Q(0, -1), Q(1, -1), Q(1, 1), Q(0, 1), [0.12, 1, 0.08, 0.92]); C.ritaglia(verde, 'ramo', Q(0, 1), Q(1, 1), Q(1, -1), Q(0, -1), [0.12, 1, 0.08, 0.92])
+      for (let i = 0; i < passi; i++) for (let w = 0; w < 7; w++) { // tutti nello stesso verso, coricati uno sull'altro come le code d'abete legate al filo
+        const s = a[0] * 3 + k * 41 + i * 5.3 + w * 1.7, t = (i + caso(s)) / passi, p = P(t), g = w / 7 * GIRO + i * 0.9 + 0.5 * caso(s * 3), r = 0.135 + 0.05 * caso(s * 7), n0 = lato.map((v, j) => v * Math.cos(g) + (j === 1 ? Math.sin(g) : 0)), v = unita(n0.map((q, j) => q * (0.42 + 0.3 * caso(s * 2)) + d[j] * 0.85)), T = unita(piena([0, 0, 0], d, n0)), l = 0.034 + 0.012 * caso(s * 5)
+        const Q = (e, o) => p.map((q, j) => q + n0[j] * 0.012 + v[j] * e * r + T[j] * o * l), m = caso(s * 11) > 0.88 ? { ...verde, neve: 0.5 } : verde; C.ritaglia(m, w % 3 ? 'ramo' : 'ramo2', Q(0, -1), Q(1, -1), Q(1, 1), Q(0, 1), [0.05, 1, 0.08, 0.92]); C.ritaglia(m, 'ramo', Q(0, 1), Q(1, 1), Q(1, -1), Q(0, -1), [0.05, 1, 0.08, 0.92])
       }
       for (let i = 0, m = Math.round(passi * 0.55); i < m; i++) { const s = k * 17 + i * 3.1, p = P((i + 0.5) / m), g = caso(s) * GIRO, o = lato.map((v, j) => v * Math.cos(g) + (j === 1 ? Math.sin(g) * 0.9 - 0.2 : 0)); lampadina(C, luce[i % 5 === 2 ? 2 : 0], M, p.map((q, j) => q + o[j] * 0.078), 0.013, o, false) }
     }
@@ -232,14 +232,54 @@ export function tovaglia(C, M, L, larga, y, rossa, seme = 1) {
   for (let k = 0; k < nz; k++) { telo(C, m, 6, 1, (i, j) => [[-X + 2 * X * i / 6, y, Z(k + j)], [0, 1, 0], [-X + 2 * X * i / 6, Z(k + j)]], banda(k)); for (const l of [-1, 1]) for (const e of [1, -1]) telo(C, m, 1, 5, (j, i) => { const o = giu * i / 5, z = Z(k + j), f = 0.16 * o * Math.max(0, Math.sin(z * 21 + seme + l)) + 0.004 * Math.min(1, o * 60), d = 0.16 * o * 21 * Math.cos(z * 21 + seme + l) * (Math.sin(z * 21 + seme + l) > 0 ? 1 : 0); return [[l * (X + f) - (e < 0 ? l * 0.0008 : 0), y - o, z * (1 - 0.03 * o / giu)], unita([l * e, i ? 0.05 : 0.5 * (e > 0 ? 1 : 0), -d * e * 0.8]), [o + X, z]] }, banda(k)) }
 }
 
+// ───────── Abete nel mastello
+/** Dodici palchi di rami larghi che si coprono l'un l'altro, il cuore scuro che nasconde il fusto, neve sulle punte, lampadine e una stella di legno. */
+export function abetino(C, M, h, vaso, seme) {
+  const m = tono(vaso, 1, 0), N = 16, verde = { ...M.stampa, c: M.stampa.c.clone().setRGB(1.2, 1.3, 1.1), neve: 0 }, bianco = { ...verde, neve: 0.55 }, buio = tono(M.abete, 0.3, 0)
+  C.tocca(0, 0, 0.2, 0.2, { sfuma: 0.12 }); for (let k = 0; k < N; k++) { const a = (k + 0.5) / N * GIRO, w = GIRO / N * 0.485, V = fibra(seme + k), c = tinta(C, m, 0.8 + 0.4 * caso(seme + k * 1.7)), P = (u, y, r) => [Math.sin(a + u * w) * r, y, Math.cos(a + u * w) * r], n = [Math.sin(a), 0, Math.cos(a)]; telo(C, m, 1, 1, (i, j) => [P(i * 2 - 1, j ? 0.40 : 0, j ? 0.278 : 0.218), n, V(j * 0.4, i)], c); telo(C, m, 1, 1, (i, j) => [P(i * 2 - 1, 0.40, j ? 0.255 : 0.278), [0, 1, 0], V(j * 0.02, i)], c); telo(C, m, 1, 1, (i, j) => [P(i * 2 - 1, j ? 0.40 : 0.34, 0.255), n.map((q) => -q), V(j * 0.06, i)], c) }
+  giro(C, buio, [[0.217, 0], [0.274, 0.392]], N); for (const [y, r] of [[0.075, 0.2325], [0.29, 0.2645]]) giro(C, tono(M.ferro, 1.15, 0), [[r, y], [r + 0.0045, y + 0.001], [r + 0.0045, y + 0.001], [r + 0.0095, y + 0.034], [r + 0.0095, y + 0.034], [r + 0.005, y + 0.035]], N * 2)
+  giro(C, M.neve, [[0.25, 0.355], [0.21, 0.385], [0.12, 0.398], [0.001, 0.402]], 18)
+  const base = 0.46, cima = 0.36 + h, giri = 17, R = (t) => h * (0.345 - 0.265 * t ** 0.95) // il raggio al palco t
+  giro(C, buio, [[R(0) * 0.36, base - 0.03], [R(0.35) * 0.32, base + (cima - base) * 0.35], [R(0.8) * 0.2, base + (cima - base) * 0.8], [0.004, cima]], 9); C.tondo([0, 0.38, 0], [0, base, 0], 0.034, M.scuro, 9)
+  for (let p = 0; p < giri; p++) { const t = p / (giri - 1), n = Math.round(10 - 4 * t), q = base + (cima - 0.1 - base) * t
+    for (let k = 0; k < n; k++) { const s0 = seme + p * 7 + k * 3.3, a = (k + 0.5 * (p % 2)) / n * GIRO + 0.4 * (caso(s0) - 0.5), l = R(t) * (0.86 + 0.26 * caso(s0 * 2)), s = Math.sin(a), c = Math.cos(a), w = Math.max(0.06, l * 0.40), giu = l * (0.42 + 0.10 * t), tw = 0.4 * (caso(s0 * 3) - 0.5), P = (r, f, e) => [s * r + c * f, q + e + f * tw, c * r - s * f], r0 = l * 0.16, m1 = l * 0.6, ramo = k % 3 ? 'ramo' : 'ramo2', mat = caso(s0 * 5) > 0.78 ? bianco : verde
+      C.ritaglia(mat, ramo, P(r0, -w, 0), P(m1, -w, -giu * 0.35 - w * 0.2), P(m1, w, -giu * 0.35 - w * 0.2), P(r0, w, 0), [0.05, 0.55, 0, 1]); C.ritaglia(mat, ramo, P(m1, -w, -giu * 0.35 - w * 0.2), P(l, -w * 0.9, -giu - w * 0.15 + 0.012), P(l, w * 0.9, -giu - w * 0.15 + 0.012), P(m1, w, -giu * 0.35 - w * 0.2), [0.55, 1, 0, 1])
+      C.ritaglia(verde, 'ramo2', P(r0, 0, -w * 0.7), P(l * 0.94, 0, -giu - w * 0.75), P(l * 0.94, 0, -giu + w * 0.3), P(r0, 0, w * 0.55))
+      if (!((k * 2 + p) % 5)) C.in(1, () => lampadina(C, tono(M.luce, 1, 0), M, P(l * 0.86, w * 0.1, -giu * 0.78 - w * 0.16 + 0.006), 0.0095, [s, 0.5, c], false)) } }
+  for (let k = 0; k < 3; k++) { const a = k * PI / 3, c = Math.cos(a), s = Math.sin(a), l = h * 0.06, y0 = cima - 0.14; C.ritaglia(verde, 'ramo2', [-c * l, y0, -s * l], [-c * l * 0.4, cima + 0.05, -s * l * 0.4], [c * l * 0.4, cima + 0.05, s * l * 0.4], [c * l, y0, s * l]) }
+}
+
+// ───────── Il fungo che scalda
+/** Mobiletto d'acciaio con lo sportello, asta, bruciatore con la rete arroventata, cappello bombato. Alto 2,2 metri, largo 86 centimetri. */
+export function stufa(C, M) {
+  const I = tono(M.inox, 0.8, 0), nero = tono(M.ferroA, 1.1, 0), scuro = tono(M.ferroA, 0.45, 0), N = 36
+  C.tocca(0, 0, 0.24, 0.24, { sfuma: 0.14 })
+  giro(C, nero, [[0.262, 0], [0.268, 0.006], [0.268, 0.036], [0.262, 0.042], [0.236, 0.044]], N); giro(C, I, [[0.236, 0.044], [0.236, 0.735], [0.236, 0.735], [0.231, 0.752], [0.218, 0.764], [0.198, 0.770], [0.198, 0.770], [0.12, 0.786], [0.052, 0.812], [0.040, 0.84]], N)
+  const F = (a, y, r = 0.2375) => [Math.sin(a) * r, y, Math.cos(a) * r] // lo sportello: segue il tondo del mobiletto, col suo taglio attorno
+  const pezzo = (m, a0, a1, y0, y1, r) => telo(C, m, 8, 1, (i, j) => { const a = a0 + (a1 - a0) * i / 8; return [F(a, j ? y1 : y0, r), [Math.sin(a), 0, Math.cos(a)], [a * 0.2, j]] }); pezzo(scuro, -0.62, 0.62, 0.075, 0.705, 0.2366); pezzo(tono(M.inox, 0.86, 0), -0.603, 0.603, 0.079, 0.701, 0.2385)
+  C.minuti(() => { for (let k = 0; k < 6; k++) pezzo(scuro, -0.26, 0.26, 0.13 + k * 0.024, 0.140 + k * 0.024, 0.2392); tubo(C, nero, [F(0.44, 0.42, 0.236), F(0.44, 0.425, 0.262), F(0.44, 0.45, 0.268), F(0.44, 0.50, 0.268), F(0.44, 0.525, 0.262), F(0.44, 0.53, 0.236)], 0.006, 7); for (const y of [0.16, 0.62]) C.tondo(F(-0.625, y - 0.03, 0.241), F(-0.625, y + 0.03, 0.241), 0.006, nero, 8) })
+  giro(C, I, [[0.0285, 0.83], [0.0285, 1.84]], 16); for (const y of [0.835, 1.32, 1.80]) giro(C, nero, [[0.0285, y], [0.037, y + 0.004], [0.037, y + 0.030], [0.0285, y + 0.034]], 16)
+  giro(C, I, [[0.030, 1.822], [0.062, 1.832], [0.090, 1.852], [0.100, 1.876], [0.101, 1.930], [0.101, 1.930], [0.088, 1.938], [0.070, 1.938]], 28)
+  C.tondo([0, 1.892, 0.098], [0, 1.892, 0.128], 0.019, nero, 14, 0.0165); C.scatola(0.004, 0.028, 0.004, tono(M.vermiglio, 1, 0), 0, 1.892, 0.129)
+  // la rete che scotta: arancio vivo in basso, più spenta in cima, e fuori la gabbia
+  const f = { ...M.brace, c: M.brace.c.clone().setRGB(0.40, 0.055, 0.010) }; giro(C, f, [[0.073, 1.938, 1.35], [0.079, 1.975, 1.6], [0.085, 2.02, 1.15], [0.091, 2.065, 0.7], [0.097, 2.112, 0.35]], 28)
+  C.in(1, () => { for (let k = 0; k < 20; k++) { const a = k / 20 * GIRO, s = Math.sin(a), c = Math.cos(a); tubo(C, scuro, [[s * 0.083, 1.934, c * 0.083], [s * 0.109, 2.116, c * 0.109]], 0.0021, 4) } for (const [y, r] of [[1.952, 0.0855], [1.985, 0.090], [2.018, 0.0948], [2.051, 0.0995], [2.084, 0.104], [2.112, 0.108]]) tubo(C, scuro, arco(28, (t) => [Math.sin(t * GIRO) * r, y, Math.cos(t * GIRO) * r]), 0.0021, 4) })
+  giro(C, nero, [[0.112, 2.110], [0.113, 2.122], [0.06, 2.146], [0.02, 2.158]], 28)
+  giro(C, tono(M.inox, 0.6, 0), [[0.02, 2.160], [0.20, 2.146], [0.33, 2.116], [0.405, 2.080], [0.418, 2.070]].reverse(), 48, { fuori: -1 }); giro(C, I, [[0.418, 2.070], [0.4245, 2.071], [0.427, 2.077], [0.4245, 2.083], [0.417, 2.085], [0.417, 2.085], [0.34, 2.124], [0.21, 2.163], [0.09, 2.183], [0.001, 2.188]], 48)
+  telo(C, M.neve, 30, 5, (i, j) => { const a = i / 30 * GIRO, L = 0.30 + 0.028 * Math.sin(a * 2 + 1) + 0.016 * Math.sin(a * 5), q = [1, 0.985, 0.92, 0.7, 0.35, 0.03][j], r = L * q, sotto = 2.188 - 0.36 * r * r - 0.10 * r, y = sotto + [-0.002, 0.012, 0.024, 0.032, 0.036, 0.037][j], n = unita([Math.sin(a) * [1, 1, 0.7, 0.35, 0.2, 0][j], [0.1, 0.5, 1, 1, 1, 1][j], Math.cos(a) * [1, 1, 0.7, 0.35, 0.2, 0][j]]); return [[Math.sin(a) * r, y, Math.cos(a) * r], n, [r, a]] }) // la neve posata sul cappello
+  C.tondo([0, 2.183, 0], [0, 2.238, 0], 0.012, nero, 12, 0.008)
+  for (const l of [-1, 1]) { const a = PI + l * 0.42, P = F(a, 0.05, 0.262), o = [Math.cos(a), 0, -Math.sin(a)]; C.tondo(P.map((q, k) => q - o[k] * 0.014), P.map((q, k) => q + o[k] * 0.014), 0.05, scuro, 18); C.tondo(P.map((q, k) => q - o[k] * 0.0155), P.map((q, k) => q + o[k] * 0.0155), 0.024, tono(M.zinco, 0.7, 0), 12) }
+}
+
 // ───────── Griglia
 /** Il braciere da griglia: catino smaltato col bordo, brace sotto, graticola di tondini, ripiano di legno con pinza e senape, i würstel che si rosolano. */
 export function braceria(C, M) {
   const smalto = tono(M.nero ?? M.ferroA, 1.5, 0), acc = tono(M.inox, 0.78, 0), ferro = tono(M.ferroA, 1.3, 0), S = (a, r, y) => [Math.sin(a) * r, y, Math.cos(a) * r]
   giro(C, smalto, [[0.001, 0.585], [0.13, 0.588], [0.24, 0.622], [0.33, 0.69], [0.392, 0.775], [0.416, 0.842], [0.418, 0.862], [0.426, 0.868], [0.436, 0.868], [0.441, 0.873], [0.438, 0.879], [0.424, 0.880]], 60); giro(C, tono(M.ferroA, 0.55, 0), [[0.424, 0.880], [0.408, 0.872], [0.400, 0.82], [0.33, 0.79], [0.001, 0.785]], 60)
   { // la brace: pezzi rotti, neri fuori e accesi nelle crepe, coperti qua e là di cenere
-    const nero = M.T('tinta', 0x1f1c1c, { neve: 0 }), cenere = M.T('tinta', 0x8d8781, { neve: 0 }), vivo = [0xff5a0c, 0xff8a22, 0xd93a08].map((c) => M.T('luce', c, { neve: 0 }))
-    for (let k = 0; k < 46; k++) { const a = k * 2.399, r = 0.355 * Math.sqrt((k + 0.5) / 46), d = 0.026 + 0.016 * caso(k * 3), h = 0.792 + 0.028 * caso(k * 5), o = S(a, r, 0), P = (i, q, y) => { const g = i / 5 * GIRO + k, e = d * q * (0.75 + 0.5 * caso(i % 5 + k * 7)); return [o[0] + Math.sin(g) * e, y, o[2] + Math.cos(g) * e] }; for (let i = 0; i < 5; i++) { C.quad((i + k) % 3 ? vivo[k % 3] : nero, P(i, 1, h - 0.012), P(i + 1, 1, h - 0.012), P(i + 1, 0.8, h + 0.012), P(i, 0.8, h + 0.012)); C.quad(k % 4 ? ((i + k) % 2 ? nero : cenere) : vivo[(i + k) % 3], P(i, 0.8, h + 0.012), P(i + 1, 0.8, h + 0.012), P(i + 1, 0.05, h + 0.02), P(i, 0.05, h + 0.02)) } }
+    const L = M.T('luce', 0xffffff, { neve: 0 }), S1 = [[0.30, 0.035, 0.002], [0.46, 0.085, 0.006], [0.16, 0.012, 0.001]], cenere = [[0.003, 0.0026, 0.0025], [0.022, 0.020, 0.019], [0.012, 0.0035, 0.002]]
+    giro(C, { ...L, c: L.c.clone().setRGB(0.05, 0.004, 0.001) }, [[0.34, 0.7935], [0.001, 0.7865]].reverse().map(([r, y]) => [r, y]), 24); for (let k = 0; k < 74; k++) { const a = k * 2.399, r = 0.325 * Math.sqrt((k + 0.5) / 74), d = 0.027 + 0.014 * caso(k * 3), h = 0.797 + 0.022 * caso(k * 5), o = S(a, r, 0), vivo = S1[k % 3], sopra = cenere[Math.floor(caso(k * 1.7) * 2.99)]
+      telo(C, L, 7, 3, (i, j) => { const g = i / 7 * GIRO + k, e = d * [1.02, 1, 0.68, 0.02][j] * (0.72 + 0.5 * caso(i % 7 + k * 7)) * (1 + 0.3 * Math.cos(g * 2 + k)), y = h + [-0.016, 0.001, 0.0145, 0.0175][j] + 0.004 * caso(i % 7 + k * 3 + j) * (j < 3), q = [1, 0.62, 0.12, 0][j] * (0.6 + 0.8 * caso(i % 7 * 3 + k)); return [[o[0] + Math.sin(g) * e, y, o[2] + Math.cos(g) * e], unita([Math.sin(g), 0.3 + j, Math.cos(g)]), [0, 0], [...sopra.map((v, z) => Math.min(1, v * (1 - Math.min(1, q)) + vivo[z] * q)), 0]] }) }
   }
   const R = 0.402, giu = 0.8815; tubo(C, acc, arco(40, (t) => S(t * GIRO, R, giu)), 0.0045, 6); for (const q of [-0.17, 0.17]) { const l = Math.sqrt(R * R - q * q); tubo(C, acc, [[q, giu - 0.006, -l], [q, giu - 0.006, l]], 0.004, 5) }
   for (let k = -12; k <= 12; k++) { const q = k * 0.0315, l = Math.sqrt(Math.max(0, R * R - q * q)); if (l > 0.03) tubo(C, acc, [[-l, giu, q], [0, giu, q], [l, giu, q]], 0.0031, 5) }

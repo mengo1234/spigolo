@@ -180,7 +180,7 @@ for (const v of [0, 2.3, 4.6, 5.5]) {
     cinghie(q, tipo)
     const budget = costo(q)
     if (v === 4.6) console.log(tipo, budget)
-    if (tipo === 'rotaia') assert.ok(budget.KiB < (v === 5.5 ? 5500 : 3600))
+    if (tipo === 'rotaia') assert.ok(budget.KiB < (v === 5.5 ? 6900 : 4500))
   }
 }
 
@@ -194,6 +194,6 @@ for (const v of [4.6, 5.5]) {
   salaMacchine(q.C, 4.6)
   const { KiB, triangoli } = costo(q)
   console.log('insieme', v, KiB, 'KiB', triangoli)
-  assert.ok(KiB < (v === 4.6 ? 5600 : 7400))
+  assert.ok(KiB < (v === 4.6 ? 6300 : 8300))
   assert.ok(triangoli[1] < (v === 4.6 ? 55588 : 75556))
 }

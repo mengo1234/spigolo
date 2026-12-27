@@ -97,11 +97,17 @@ export class Cubi {
   }
   posa() { this.ho = null; this.beve = 0; this.mostra(); this.mirino.visible = false; for (const m of Object.values(this.mani)) m.visible = false }
 
+  /** Dove sta andando davvero uno sciatore: da come si è spostato, non da dove punta il muso (in curva gli sci guardano altrove, e la palla passava di fianco). */
+  corsa(n) {
+    const V = this.visti ??= new WeakMap(), s = n.giu ? 0 : n.vero ?? n.v ?? 0; let q = V.get(n); if (!q) V.set(n, (q = { x: n.x, z: n.z, t: this.t, v: [0, 0], buono: false })); const dt = this.t - q.t
+    if (dt > 0.25 || dt < 0) q.buono = false; else if (dt > 1e-4) { const vx = (n.x - q.x) / dt, vz = (n.z - q.z) / dt; if (vx * vx + vz * vz < 900) { const k = q.buono ? 1 - Math.exp(-dt * 18) : 1; q.v[0] += (vx - q.v[0]) * k; q.v[1] += (vz - q.v[1]) * k; q.buono = true } else q.buono = false }
+    q.x = n.x; q.z = n.z; q.t = this.t; if (!q.buono) { q.v[0] = Math.sin(n.yaw ?? 0) * s; q.v[1] = Math.cos(n.yaw ?? 0) * s } return q.v
+  }
   /** Chi si può colpire: sciatori, pupazzi. Il più vicino a dove guardi. */
   bersaglio(d) {
     const fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta); let meglio = null, voto = 1e9
     const prova = (o, x, y, z, vx = 0, vz = 0) => { const dx = x - d.x, dz = z - d.z, l = Math.hypot(dx, dz); if (l < 2.5 || l > 38) return; const a = Math.abs(Math.atan2(dx * fz - dz * fx, dx * fx + dz * fz)); if (a > 0.5) return; const v = l + a * 45; if (v < voto) { voto = v; meglio = { o, x, y, z, vx, vz, l } } }
-    for (const n of this.gente()) if (n.vivo && n.g?.visible && !(n.giu > 0 && n.giu < 2.6)) { const s = n.giu ? 0 : n.vero ?? n.v ?? 0; prova(n, n.x, (n.y ?? this.altezza(n.x, n.z)) + 1.05, n.z, Math.sin(n.yaw ?? 0) * s, Math.cos(n.yaw ?? 0) * s) }
+    for (const n of this.gente()) if (n.vivo && n.g?.visible && !(n.giu > 0 && n.giu < 2.6)) { const [vx, vz] = this.corsa(n); prova(n, n.x, (n.y ?? this.altezza(n.x, n.z)) + 1.05, n.z, vx, vz) }
     for (const p of this.sorprese?.pupazzi ?? []) if (!p.rotto) prova(p, p.x, this.altezza(p.x, p.z) + 0.9, p.z)
     return meglio
   }

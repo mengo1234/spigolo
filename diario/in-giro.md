@@ -53,6 +53,16 @@
 - `vivo`: evento `piedi` `{ giu, x, z }` quando si scende (vero) o si torna sugli sci (falso); reato `furto` (gravità 1 dalla rastrelliera, 2 se è uno spintone) e `rissa`.
 - Gli attrezzi lasciati hanno la loro fisica (`src/sci-fisica.js`): sci, tavola e bastoncini scorrono per il lungo, tengono di traverso, si pestano, si calciano, volano con le granate (evento `botto`). I due sci si possono dividere: ognuno prende la sua bandierina e si va a riprenderli uno per volta. `S.R.extra.inGiro.lasciati.vivi()` è la lista dei pezzi, `pezzo.colpo(vx, vz, x, z, su)` li sposta: chi fa mezzi e gatti può investirli così.
 
+## Botte a piedi: colpi, corpi, sangue (levette, 26/12 sera)
+- **I colpi** (`src/colpi.js`, `src/pugni.js`): jab, diretto, gancio, colpo al corpo, spinta, e il calcio a chi è a terra. Peso dal piede dietro, un passo per arrivare a tiro, pugno chiuso con le nocche dritte che si ferma sulla pelle. Se chi è a terra è due passi più in là ci si avvicina e poi si calcia; chi ti affronta da vicino si aggancia da solo.
+- **Le braccia**: in caduta e nei pugni il gomito non si chiude oltre i 120 gradi (`sciatore.js`) e sta dalla parte chiesta anche quando la spalla vera si sposta (`J.poli` in `atleta.js`). Prima la manica si accartocciava.
+- **Chi le prende** (`src/reazione.js`, `src/corpo-attivo.js`, `src/lotta.js`): si muove prima la parte colpita, poi passi di recupero, mani sul punto che fa male, poi si riprende, affronta, si scusa, scappa o cede. Cinque modi di cadere, coi muscoli che tengono finché possono. Vale anche per chi gioca, quando le prende.
+- **Continuando si uccide** (`src/pestaggio.js`): solo chi è già a terra, mai in piedi. Sangue a gocce, sul viso e sulla neve, senza esagerare; si spegne con la stessa scelta del resto. I carabinieri non muoiono a pugni.
+- **Mascherina e casco volano** (`src/testa-nuda.js`) e restano sulla neve; sotto ci sono testa e capelli. Anche i tuoi: si riprendono passandoci sopra.
+- **Righe toccate in casa d'altri**: `urti.js` (`perde`: partono tutti e due gli sci, uno solo restava appeso allo scarpone), `corpo-vero.js` (nasconde tutti e due), `percorsi-segreti.js` (a piedi non si viene più riportati sul sentiero dopo 4,5 secondi fermi).
+- Bambini, allievi e maestri mai: passa tutto da `protetto`. Prova: `pugni.mjs`.
+- Resta debole: non è stato provato su un telefono vero; con la qualità leggera si azzuffano al massimo in due alla volta, gli altri usano la caduta semplice; chi sta in tavola e chi è nei rifugi reagisce con le stesse mosse, guardato meno da vicino.
+
 ## Gobbe, controllo e posti d'attesa (sessione principale, 26/12 sera)
 - **Le piste si rovinano con le ore**: alle 9 velluto, a mezzogiorno onde, dalle 14 campi di gobbe sui tratti ripidi. Stessa formula per terreno, luce e fisica (`gobbe.js`), quindi gli sci stanno sempre sulla neve che si vede.
 - **Passarci sopra**: il fianco che sale frena (meno con le gambe piegate e in curva), dalla cima si stacca, spingendo in cima si salta più alto, gli sci limano la cima e la neve finisce nella conca. Dritti a 60 all'ora si cade in circa sei secondi; curvando si resta in piedi.
@@ -67,3 +77,13 @@
 - **Motoslitte e gatti** si rubano e si guidano: `diario/mezzi.md` dice che cosa c'è e dove. Fogli `mezzi-*.jpg` e tre filmati in `prove/fogli/film/` (furto, gatto che spinge neve, rampa saltata).
 - Il fuoco scioglie la neve fino alla terra (erba, sassi, fuliggine, ghiaccio sul bordo); un albero sotto i cingoli si piega e va in pezzi, e i pezzi si caricano con la lama; la fresa lascia la pista a righe.
 - Restano fermi i muri delle case e il cemento delle stazioni. Non si caricano le motoslitte né chi sta sui terrazzi. Non è mai stato provato su un telefono vero.
+
+## Levette da gioco grande (26/12 notte)
+- **Sinistra**: avanti ci si abbassa e si corre di più, senza uovo; l'uovo è la levetta schiacciata (di nuovo, o indietro, si apre). Indietro è sempre spazzaneve, dosato dal pollice; con la presa tenuta (RB) ci si mette di traverso. Più si va forte più il centro della levetta è fine.
+- **Tasti**: A salta e basta, B racchetta (`Battuta` in `racchette.js`: il ritmo del dito diventa il ritmo delle braccia, massimo 2,3 colpi al secondo e circa 30 km/h in piano), con la tavola spinge il piede; X zaino, Y parla, LB cambia arma, LT mira, RT spara, croce su usa la cosa che hai in mano.
+- **Trick coi tasti** (`trick-tasti.js`, `trick-leva.js`): sopra gli 0,7 secondi di volo compaiono da due a cinque tasti; giusti pagano doppio, fino a un terzo di sbagli si atterra barcollando, oltre si cade e la gravità (`cadi(d, causa, lato, grave)`) decide se ci si siede o si vola. Chi non preme niente fa un salto normale.
+- **Mirino**: parte da dove guardi, la levetta lo muove a velocità, in fondo accelera, sul bersaglio rallenta (`aggancio`). Grilletti con scatto e riarmo.
+- **Mani** (`tremito.js`): due motori per neve, lamina, ghiaccio, raschiata; botte, rinculo e puntali sopra; grilletti se il pad li ha. In pausa: Sensibilità e Vibrazione.
+- Prove: `levetta.mjs` (conti), `comandi.mjs`.
+- **Palla di neve** (`raccolta.js`, `lancio.js`): ci si accovaccia, le mani scavano verso di sé e il solco resta (`impronta.premi` sotto ogni mano: due dita in pista, una spanna nella fresca, un graffio sul ghiaccio), le zolle restano sugli orli; poi due strette svelte e la palla è fatta, 1,2 secondi in tutto. Il lancio parte dal piede: passo, anche, spalle, gomito, polso, e il braccio finisce di traverso al corpo.
+- **Mirare** (`armi.js`, `tieni` e `vesti`): il calcio sta davanti alla spalla vera, preso dal petto e non dal braccio (col braccio spalla e fucile si inseguivano e il gomito saliva da solo); gomito giù, guancia verso l'arma, il rinculo lo prende il busto. Imbracciando, la mano prende il fucile quando arriva al fianco, mai dietro la schiena. Prova: `armi.mjs gioco:spalla`.
