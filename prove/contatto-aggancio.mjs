@@ -8,7 +8,7 @@ import { formaSci } from '../src/attrezzi-grafiche.js'
 import { cuci, INDICE } from '../src/persone-corpo.js'
 import { vesti } from '../src/persone-guardaroba.js'
 import { Posa } from '../src/persone-ossa.js'
-import { scarponiPista } from '../src/corpi-pista.js'
+import { calzaturaPista } from '../src/corpi-pista.js'
 
 const V=()=>new Vector3(), r=new Ray(), a=V(), inv=new Matrix4()
 const punti=new Map()
@@ -70,12 +70,12 @@ for(let i=0;i<16;i++){
   o.k=bambino?.73:1
   o.P=new Posa(spec.forma,spec.scala*(bambino?1:.96));o.C.bimbo=bambino
   const id=sceltaGente(i*5+2,bambino).sci, q=pianoSuola(id)
-  const capo=scarponiPista(spec.forma,o.P.scala,o.k,false)
+  const capo=calzaturaPista(spec.forma,o.P.scala,o.k,false)
   const g=cuci([{forma:spec.forma,riga:0,capi:[capo]}],0)
   const {position:p,ossa4,pesi4}=g.attributes, salita=formaSci(id).attacco==='alpinismo'
   const attivo=attacco(id,true), portato=attacco(id,false)
   const fer=o.sci
-  fer.userData.forme=['vicino','medio'].map(l=>geometriaGente(id,l,{},true))
+  fer.userData.forme=['vicino','medio'].map(l=>geometriaGente(id,l,{},true,true))
   o.ferri.push(fer)
   const piedi=[INDICE.L_Foot, INDICE.R_Foot].map(osso=>{
     const centro=V().fromArray(o.P.r,osso*3)

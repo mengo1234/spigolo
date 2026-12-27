@@ -19,6 +19,15 @@ export const FORME_SCI = {
   salita: { rigido: 0.55, avanti: 0.93, dietro: 0.76, larghi: [0.12, 0.087, 0.107], tocca: [0.7, 0.71], alza: [0.074, 0.014], ponte: 0.004, alto: 0.0125, piena: [2.4, 7], intaglio: true, attacco: 'alpinismo' },
   bimbo: { rigido: 0.3, avanti: 0.68, dietro: 0.54, larghi: [0.106, 0.069, 0.09], tocca: [0.54, 0.5], alza: [0.07, 0.014], ponte: 0.002, alto: 0.0135, piena: [2.3, 5], attacco: 'bimbo' },
 }
+// Folletto da 122 cm è il pezzo esposto a misura reale. Per corpi che
+// scalano insieme agli sci serve invece il cartamodello a statura unitaria.
+// 155 cm sulla figura adulta, 99–121 cm in scuola. Restano invariati
+// lunghezza delle spatole rialzate, centro dello scarpone e ferramenta.
+export const JUNIOR_IN_SCALA = {
+  ...FORME_SCI.bimbo, avanti: .86, dietro: .69, tocca: [.72, .65],
+}
+export const inScala = forma => forma === FORME_SCI.bimbo ? JUNIOR_IN_SCALA : forma
+
 /** Le tavole. centro degli attacchi in z = 0; quelle direzionali hanno più tavola davanti che dietro. */
 export const FORME_TAVOLA = {
   ognidove: { rigido: 0.6, avanti: 0.795, dietro: 0.765, larghi: [0.299, 0.254, 0.297], tocca: [0.58, 0.565], alza: [0.07, 0.062], ponte: 0.006, alto: 0.0118, piena: [2.5, 2.7] },

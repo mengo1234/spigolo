@@ -5,7 +5,7 @@ import { cremagliera, apriBraccio, fulcro, levaSagomata, levaSalita, pedale, per
 // Misure prese dallo scarpone: risalto davanti a z −0,186 (alto 19 mm), dietro a z 0,169 (30 mm), suola a quota SUOLA_SCI.
 import * as THREE from 'three'
 import { modellaBastone } from './bastoni-forme.js'
-import { COSA, Officina, lamina, piegaCon, taglio, unite } from './attrezzi-forme.js'
+import { COSA, Officina, inScala, lamina, piegaCon, taglio, unite } from './attrezzi-forme.js'
 import { SCI, TAVOLE, formaSci, formaTavola } from './attrezzi-grafiche.js'
 import { SUOLA_SCI, superficieMorbida, telo } from './scarponi.js'
 import { taratura, talloniera, appoggio, cinghia, puntalini } from './attacchi-finiture.js'
@@ -238,9 +238,9 @@ function ferramenta(o, F, tipo, c1, c2, tavola) {
   else for (const z of [-T * 0.98, K * 0.98]) for (const s of [-1, 1]) { const x = s * largo(z) * 0.55; o.metti(new THREE.CylinderGeometry(0.0055, 0.0062, 0.0014, 14), C.metallo, FERRO, x, cima(z) + 0.0002, z); o.metti(new THREE.CylinderGeometry(0.0026, 0.0026, 0.0003, 8), C.metallo, 0x70767d, x, cima(z) + 0.001, z) } // le borchie che tengono insieme gli strati sulle spatole
 }
 /** Uno sci (con l'attacco) o una tavola (col cuscinetto per il piede libero e il laccio): una maglia sola, tre forme: punta, coda, e «aperto» per lo sci o «carica» per la tavola. */
-export function geometriaAttrezzo(id, livello = 0) {
+export function geometriaAttrezzo(id, livello = 0, suPersona = false) {
   if (!id.startsWith('t-')) {
-    const D = SCI[id] ?? SCI.cresta, F = formaSci(id), y = F.alto * 1.055, o = new Officina(livello); daSci(o, F.attacco, y, F.larghi[1] / 2, D.c1, D.c2)
+    const D = SCI[id] ?? SCI.cresta, F = suPersona ? inScala(formaSci(id)) : formaSci(id), y = F.alto * 1.055, o = new Officina(livello); daSci(o, F.attacco, y, F.larghi[1] / 2, D.c1, D.c2)
     for (let i=1;i<o.T.length;i+=2) if(o.T[i]<7) o.T[i]+=10
     ferramenta(o, F, F.attacco, D.c1, D.c2)
     return unite([lamina(F, { livello, fianco: D.fianco, ombre: [[-0.3, -0.12, 0.034], [0.09, 0.3, 0.032]] }), piegaCon(o.geometria(3), F)])

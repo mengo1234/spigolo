@@ -7,7 +7,7 @@ import { geometriaGente, sceltaGente, DISEGNI } from '../src/attrezzi-gente.js'
 import { cuci, INDICE } from '../src/persone-corpo.js'
 import { vesti } from '../src/persone-guardaroba.js'
 import { Posa } from '../src/persone-ossa.js'
-import { scarponiPista, QUALITA_PISTA, CorpiPista } from '../src/corpi-pista.js'
+import { calzaturaPista, QUALITA_PISTA, CorpiPista } from '../src/corpi-pista.js'
 
 const V = () => new Vector3(), su = new Vector3(0, 1, 0), v = V()
 const r = new Ray(V(), new Vector3(0, -1, 0)), t = new Triangle()
@@ -35,8 +35,8 @@ function misura(g, z, lato) {
 function stampo(id, l, tavola) {
   const chiave = id + l
   if (quote.has(chiave)) return quote.get(chiave)
-  const portato = geometriaGente(id, l), g = geometriaGente(id, l, {}, true)
-  assert.equal(g, geometriaGente(id, l, {}, true))
+  const portato = geometriaGente(id, l), g = geometriaGente(id, l, {}, true, true)
+  assert.equal(g, geometriaGente(id, l, {}, true, true))
   assert.equal(portato, geometriaGente(id, l))
   assert.equal(portato.index.count, g.index.count)
   if (tavola) assert.notEqual(g, portato)
@@ -64,7 +64,7 @@ function stampo(id, l, tavola) {
 }
 
 function suole(spec, o, l) {
-  const capo = scarponiPista(spec.forma, o.P.scala, o.k, o.C.tavola)
+  const capo = calzaturaPista(spec.forma, o.P.scala, o.k, o.C.tavola)
   const g = cuci([{ forma: spec.forma, riga: 0, capi: [capo] }], l)
   const { position, ossa4, pesi4 } = g.attributes
   const suole = piedi.map(osso => {
@@ -89,7 +89,7 @@ function prova(i, tavola, tipo) {
   o.P = new Posa(spec.forma, spec.scala * (bimbo ? 1 : .96))
   const id = sceltaGente(i * 5 + 2, bimbo)[tavola ? 'tavola' : 'sci']
   const fer = tavola ? o.tavola : o.sci
-  fer.userData.forme = ['vicino', 'medio'].map(l => geometriaGente(id, l, {}, true))
+  fer.userData.forme = ['vicino', 'medio'].map(l => geometriaGente(id, l, {}, true, true))
   o.ferri.push(fer)
   const dati = ['vicino', 'medio'].map(l => stampo(id, l, tavola))
   const punti = [0, 1].map(l => suole(spec, o, l))
