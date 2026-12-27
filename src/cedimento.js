@@ -135,6 +135,7 @@ export class Cedimento {
   /** I punti nel sistema di chi porta il corpo, al posto di quelli della mossa. */
   scrivi(X) {
     const F = this.fine, e = F ? 1 - liscio(0, F.quanto, F.t) : 1; if (e <= 0) return; let da
+    if (!F && this.t < 0.1 && this.X0.length === X.length) X.set(this.X0) // si parte da com'era messo davvero: chi era ancora a terra e viene urtato di nuovo non passa per la posa in piedi
     if (F?.X) da = F.X; else {
       da = this.fatta?.length === X.length ? this.fatta : (this.fatta = new Float32Array(X.length)); da.set(X); const { p, taglia: k } = this; this.corpo.updateWorldMatrix(true, false); INV.copy(this.corpo.matrixWorld).invert(); const L = this.lo ??= Array.from({ length: N }, V); for (let i = 0; i < N; i++) L[i].set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]).applyMatrix4(INV)
       const met = (i, a) => a.toArray(da, i), petto = (o) => { u.copy(L[SS]).add(L[SD]).multiplyScalar(0.5); v.copy(L[AS]).add(L[AD]).multiplyScalar(0.5); s.copy(u).sub(v).normalize(); x.copy(L[SS]).sub(L[SD]); x.addScaledVector(s, -x.dot(s)).normalize(); f.crossVectors(x, s); return base(o, x, s, f) }

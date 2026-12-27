@@ -1,6 +1,6 @@
 // Il giro della fluidità: il gioco vero in una finestra visibile, posto per posto, coi tempi di ogni fotogramma (processore e scheda separati).
 //   node prove/giro-fluido.mjs apri                 apre Chrome e tiene la montagna pronta (si lascia acceso; PORTA, SPIA=9333)
-//   node prove/giro-fluido.mjs giro nome [secondi]  misura i posti e scrive prove/uscite/fluido/nome-<misura>.json · MISURA=2560x1440|3840x2160, POSTI=saxner,bosco…, LIVELLO, SU=spento|qualita…
+//   node prove/giro-fluido.mjs giro nome [secondi]  misura i posti e scrive prove/uscite/fluido/nome-<misura>.json · MISURA=2560x1440|3840x2160, POSTI=saxner,bosco…, LIVELLO, SU=spento|qualita…, SPRECHI=1 rifà anche i conti inutili di una volta (il «prima»)
 //   node prove/giro-fluido.mjs foto nome            una foto per posto, a gioco fermo, sempre dalla stessa vista
 //   node prove/giro-fluido.mjs pesi nome            a gioco fermo spegne una cosa alla volta, a fotogrammi alternati, e dice quanti ms della scheda pesa (POSTI)
 //   node prove/giro-fluido.mjs tabella prima dopo   la tabella per il diario
@@ -101,7 +101,7 @@ if (che === 'apri') {
   const [b, p] = await aggancia()
   if (che === 'chiudi') { await b.close(); process.exit(0) }
   if (che === 'ricarica') { const t = Date.now(); await pronta(p); console.log('pronta in', ((Date.now() - t) / 1000).toFixed(0), 's') }
-  const cd = await p.createCDPSession(); await p.bringToFront(); await cd.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false }); await new Promise((r) => setTimeout(r, 400)); await p.evaluate((l, su) => __giro.regola(l, su), LIVELLO, SU)
+  const cd = await p.createCDPSession(); await p.bringToFront(); await cd.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false }); await new Promise((r) => setTimeout(r, 400)); await p.evaluate((l, su) => __giro.regola(l, su), LIVELLO, SU); await p.evaluate(async (tutto) => { const m = __s.scena.ap.matNeve, { SPALLE } = await import('/src/alle-spalle.js'); SPALLE.spento = tutto; if (!!m.defines?.TUTTO !== tutto) { m.defines = { ...m.defines }; if (tutto) m.defines.TUTTO = 1; else delete m.defines.TUTTO; m.needsUpdate = true } }, !!E.SPRECHI)
   const scelti = E.POSTI?.split(',') ?? POSTI
   if (che === 'giro' || che === 'ricarica') {
     const dati = await p.evaluate(() => __giro.dati()), out = { dati, livello: LIVELLO, su: SU, posti: {} }; console.log(JSON.stringify(dati)); const nomeFile = `${DOVE}/${nome}-${W}x${H}.json`

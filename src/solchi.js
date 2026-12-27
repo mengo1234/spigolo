@@ -5,6 +5,7 @@
 // ricompaiono da sole quando il canale vecchio finisce.
 import * as THREE from 'three'
 import { limita } from './corpo.js'
+import { sottopelle } from './neve-mossa.js'
 
 const C = 18, M = C / 2, L = 4, PASSO = 0.2, DAVANTI = 5 // punti di una sezione, del coperchio, metri fra due sezioni, sezioni vive davanti ai piedi
 const ORDINE = -30 // il canale; chi scia −29, il coperchio −28
@@ -27,9 +28,9 @@ export class Solchi {
     this.indici()
     this.m = new THREE.Mesh(g, materia); this.m.receiveShadow = this.m.castShadow = true; this.m.renderOrder = ORDINE
     const invisibile = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); invisibile.userData.insieme = [0, 0]
-    this.k = new THREE.Mesh(c, invisibile); this.k.renderOrder = ORDINE + 2
+    this.k = new THREE.Mesh(c, invisibile); this.k.renderOrder = ORDINE + 2; sottopelle(this.k, c) // di striscio, oltre un dosso, il coperchio sporge: sotto ci vuole neve, non il vuoto
     for (const o of [this.m, this.k]) { o.frustumCulled = false; o.visible = false; o.matrixAutoUpdate = false; o.userData.senzaPiede = true; scena.add(o) }
-    this.q = new Float32Array(C); this.h = new Float32Array(C); this.scesa = 0; this.visto = new Float32Array(n); this.giro = 0 // quanta neve era già caduta quando si è scavato lì
+    this.q = new Float32Array(C); this.h = new Float32Array(C); this.scesa = 0; this.visto = new Float32Array(n); this.portata = new Uint8Array(n); this.giro = 0 // quanta neve era già caduta quando si è scavato lì
   }
 
   /** L'anello: l'ultima sezione si lega alla prima. */
@@ -43,15 +44,26 @@ export class Solchi {
     this.scesa = scesa; if (this.vuoto || this.fine) return
     const P = this.P.array, D = this.D.array
     for (let g = 0; g < 2; g++) {
-      const k = this.giro = (this.giro + 1) % this.usa, dietro = (this.testa - k + this.usa) % this.usa, da = scesa - this.visto[k]; if (dietro < 14 || dietro > this.usa - DAVANTI - 4 || da < 0.004) continue // quello vivo no
+      const k = this.giro = (this.giro + 1) % this.usa, dietro = (this.testa - k + this.usa) % this.usa, da = scesa - this.visto[k]; if (dietro < 14 || dietro > this.usa - DAVANTI - 4 || da < 0.004 || this.portata[k]) continue // quello vivo no
       const a = k * C * 3, b = a + (C - 1) * 3; this.visto[k] = scesa; if (Math.hypot(P[a] - P[b], P[a + 2] - P[b + 2]) < 0.05) continue // i punti che chiudono
       const resta = Math.exp(-da / 0.22)
       for (let i = 0; i < C; i++) { const q = a + i * 3, y = this.quota(P[q], P[q + 2]), h = P[q + 1] - y; if (h < -1.2) break; P[q + 1] = y + h * resta; D[q + 2] *= resta }
       this.normali(k, 1); this.manda(k, 1)
     }
   }
+  /** Quanta neve riportata c'è sul terreno (i dossi di colletti.js, i cumuli): `sopra` la mette effetti.js. Le pareti del canale arrivano fin lassù, il fondo resta dov'è. */
+  in_piu(x, z) { return this.sopra ? Math.max(0, this.sopra(x, z)) : 0 }
+  /** Da adesso quello che esce dall'anello non si perde: lo tiene memoria-neve.js. */
+  ricorda(Memoria) {
+    const M = this.memoria = new Memoria({ quale: 'canale', pelle: [1], lungo: 20, giunta: 1, margine: 30, quota: this.quota, maglie: [this.m, this.k], attributi: [[this.P, C * 3, 0, 'position'], [this.N, C * 3, 0, 'normal'], [this.D, C * 3, 0, 'dati'], [this.K, L * 3, 1, 'position']],
+      indici: [(k, g) => { for (let j = 0; j < C - 1; j++) { const a = k * C + j, b = a + C; g.push(a, a + 1, b, b, a + 1, b + 1) } }, (k, c) => { const i = k * L, l = i + L; c.push(i, i + 1, l, l, i + 1, l + 1, i + 2, i + 3, l + 2, l + 2, i + 3, l + 3) }] })
+    M.chiudi = ([P, , D, K], capi) => { for (const [k, v] of [[1, 0], [2, 20]]) if (capi & k) { // la sezione in cima si raccoglie in un punto a filo di neve
+      const a = v * C * 3, b = a + (C - 1) * 3, x = (P[a] + P[b]) / 2, z = (P[a + 2] + P[b + 2]) / 2, y = this.quota(x, z) + this.in_piu(x, z) - 0.05
+      for (let i = 0; i < C; i++) { P[a + i * 3] = x; P[a + i * 3 + 1] = y; P[a + i * 3 + 2] = z; D[a + i * 3 + 1] = 6 } for (let i = 0; i < L; i++) { const q = (v * L + i) * 3; K[q] = x; K[q + 1] = y; K[q + 2] = z } } }
+    M.riempi = (q, A, resta) => { if (q === 0) for (let i = 0; i < A.length; i += 3) { const y = this.quota(A[i], A[i + 2]), h = A[i + 1] - y; if (h > -1.2 && !(this.in_piu(A[i], A[i + 2]) > 0.01)) A[i + 1] = y + h * resta } else if (q === 2) for (let i = 2; i < A.length; i += 3) A[i] *= resta }
+  }
   /** Quante sezioni restano, secondo il livello di qualità. */
-  lunga(n) { n = Math.min(this.n, n | 0); if (n === this.usa) return; this.svuota(); this.usa = n; this.indici() }
+  lunga(n) { n = Math.min(this.n, n | 0); if (this.memoria) n -= n % 20; if (n === this.usa) return; if (!this.vuoto) this.memoria?.salvaTutto(this.usa, this.visto); this.svuota(); this.usa = n; this.indici() }
   svuota() { this.fine = null; this.P.array.fill(0); this.K.array.fill(0); this.manda(0, this.n, this.n); this.testa = 0; this.tratto = null; this.vuoto = true; this.m.visible = this.k.visible = false }
   /** Gli sci si staccano dalla neve: il canale finisce lì, con la sua parete davanti. */
   azzera(aperta = false) {
@@ -68,7 +80,7 @@ export class Solchi {
     let T = this.tratto; if (o.prof < (T ? 0.006 : 0.015) && !(o.mucchio > 0.03)) return this.azzera()
     if (T && Math.hypot(o.x - T.o.x, o.z - T.o.z) > 3) { this.azzera(); T = null }
     if (this.vuoto) { this.vuoto = false; this.m.visible = this.k.visible = true } // i programmi sono già pronti: scena.js li prepara anche per le cose nascoste
-    const prima = this.testa
+    this.memoria?.salva(this.testa, this.usa, this.visto); const prima = this.testa
     if (!T) { T = this.tratto = { o: { ...o }, da: this.testa }; const D = o.davanti ?? 0.9
       if (o.aperto) { const q = { ...o, x: o.x - o.dx * 0.35, z: o.z - o.dz * 0.35 }; this.apre(q) } else { // si esce da un'altra buca
       this.chiusa(this.testa, o, -D - 0.12); this.testa = this.dopo(1) // si comincia con una parete: la neve era intera fino a qui
@@ -96,23 +108,27 @@ export class Solchi {
     this.visto[k] = this.scesa
     const px = -o.dz, pz = o.dx, D = o.prof * forza, R = o.rotta, w = o.largo * (0.55 + 0.45 * forza), S = o.mezzo + w, s = (o.s ?? this.s) / PASSO, H = this.h, Q = this.q, P = this.P.array, A = this.D.array, mar = this.margine(o.x, o.z)
     const dentro = Math.max(0, o.mezzo - w), due = dentro * 1.5 > D + 0.04, filo = Math.min(0.024, 0.007 + D * 0.3), dorso = dentro - D * 0.6 - 0.012 // filo: quanto sta sopra la neve il coperchio
+    const V = this.v_ ??= [0, 0]; let colmo = 0
     const st = o.stretto ?? 0; for (let lato = 0; lato < 2; lato++) {
-      const v = lato ? 1 : -1, gr = onda(s * 0.31, lato + 3), md = onda(s * 0.83, lato + 5), fi = caso(Math.floor(s), lato + 9) * 2 - 1, z = limita(R * (0.42 * gr + 0.26 * md + (0.04 + 0.55 * st) * fi), -0.68, 1), sb = st * 0.016 * (caso(Math.floor(s) * 1.7, lato + 21) * 2 - 1), su = monte * (1 + 0.45 * z) // sb: il ciglio sbocconcellato
-      const orlo = Math.max(filo + 0.004, o.orlo * (0.4 + 0.6 * forza) * (1 + 0.9 * v * o.fuori) * (1 + z)), a = D * (0.5 + 0.35 * z) + 0.008, r = (0.02 + 0.6 * Math.min(0.04, D) + Math.min(0.62, (orlo * 2.1 + su * 1.7) / (1 + 0.8 * z))) * (1 - 0.5 * (o.stretto ?? 0)) /* sul battuto la lamina alza un filo di briciole, non un argine */, jj = R * D * 0.14
+      const v = lato ? 1 : -1, ciglio = this.in_piu(o.x + px * v * (S + 0.06), o.z + pz * v * (S + 0.06)),  gr = onda(s * 0.31, lato + 3), md = onda(s * 0.83, lato + 5), fi = caso(Math.floor(s), lato + 9) * 2 - 1, z = limita(R * (0.42 * gr + 0.26 * md + (0.04 + 0.55 * st) * fi), -0.68, 1), sb = st * 0.016 * (caso(Math.floor(s) * 1.7, lato + 21) * 2 - 1), su = monte * (1 + 0.45 * z) // sb: il ciglio sbocconcellato
+      const orlo = 0.16 * ciglio * forza * (1 + z) + Math.max(filo + 0.004, o.orlo * (0.4 + 0.6 * forza) * (1 + 0.9 * v * o.fuori) * (1 + z)), a = D * (0.5 + 0.35 * z) + 0.008 + ciglio * forza * (0.42 + 0.3 * z), r = (0.02 + 0.6 * Math.min(0.04, D) + Math.min(0.62, (orlo * 2.1 + su * 1.7) / (1 + 0.8 * z))) * (1 - 0.5 * (o.stretto ?? 0)) /* sul battuto la lamina alza un filo di briciole, non un argine */, jj = R * D * 0.14
       const pos = [S + a + r * 1.5, S + a + r * 0.95 + sb * 1.6, S + a + r * 0.42 + sb, S + a + sb * 0.3, S + a * (0.4 + 0.25 * R * md), S + jj * gr, dentro, due ? dorso : dentro * 0.45, due ? dorso - 0.025 : 0]
       const alt = [-0.05, orlo * (0.5 + 0.3 * R * md) + su * 0.5, orlo + su, filo + 0.002 + su * 0.9, -D * (0.45 + 0.2 * R * md) + su * 0.7, -D + jj * 0.4 * (1 + fi) + su * 0.6, -D + su * 0.6, due ? filo + 0.004 : -D + Math.min(D * 0.8, dentro * 0.8) + su * 0.6, due ? -0.04 : -D + Math.min(D * 0.9, dentro * 1.1) + su * 0.6]
       for (let j = 0; j < M; j++) { const i = lato ? C - 1 - j : j; Q[i] = v * pos[j]; H[i] = forza || j < 3 ? alt[j] : filo + 0.006 + su }
       const t = (k * L + (lato ? 2 : 0)) * 3, K = this.K.array, E = [[S + a, alt[3] - 0.002], [due ? dorso : 0, filo + su * 0.9]]; if (lato) E.reverse()
-      for (let e = 0; e < 2; e++) { const x = o.x + px * v * E[e][0], z = o.z + pz * v * E[e][0]; K[t + e * 3] = x; K[t + e * 3 + 1] = this.quota(x, z) + E[e][1]; K[t + e * 3 + 2] = z }
+      for (let e = 0; e < 2; e++) { const x = o.x + px * v * E[e][0], z = o.z + pz * v * E[e][0]; K[t + e * 3] = x; const u = this.in_piu(x, z); colmo = Math.max(colmo, u); K[t + e * 3 + 1] = this.quota(x, z) + E[e][1] + u * 1.08; K[t + e * 3 + 2] = z }
+      V[lato] = ciglio
     }
     for (let i = 0; i < C; i++) {
       const j = i < M ? i : C - 1 - i, q = (k * C + i) * 3, x = o.x + px * Q[i], z = o.z + pz * Q[i]
-      P[q] = x; P[q + 1] = this.quota(x, z) + H[i]; P[q + 2] = z
-      A[q] = 0.013; A[q + 1] = j < 2 && !o.viva ? mar : 6; A[q + 2] = j < 4 ? 0 : (due && j > 6 ? 0 : Math.min(1.5, D * 3.6) * (j === 4 ? 0.5 : 1)) // sul fondo arriva meno cielo; 6 = neve smossa, vedi aperto.js
+      const su_ = V[0] || V[1] || colmo ? this.in_piu(x, z) * (j < 4 || (due && j > 6) ? 1 : 1 - forza * (j === 4 ? 0.55 : 1)) : 0
+      P[q] = x; P[q + 1] = this.quota(x, z) + H[i] + su_; P[q + 2] = z
+      A[q] = 0.013; A[q + 1] = j < 2 && !o.viva && mar > 1 ? mar : 6; A[q + 2] = j < 4 ? 0 : (due && j > 6 ? 0 : Math.min(1.5, D * 3.6) * (j === 4 ? 0.5 : 1)) // sul fondo arriva meno cielo; 6 = neve smossa, vedi aperto.js
     }
+    this.portata[k] = Math.max(V[0], V[1], colmo) > 0.015 ? 1 : 0
   }
   /** La parete in fondo: tutta la sezione raccolta in un punto sotto la neve, `a` metri avanti. */
-  chiusa(k, o, a) { const x = o.x + o.dx * a, z = o.z + o.dz * a; this.punto(k, x, this.quota(x, z) - 0.05, z) }
+  chiusa(k, o, a) { const x = o.x + o.dx * a, z = o.z + o.dz * a; this.punto(k, x, this.quota(x, z) + this.in_piu(x, z) - 0.05, z) }
   copia(k, da) { for (const A of [this.N, this.D]) A.array.copyWithin(k * C * 3, da * C * 3, (da + 1) * C * 3); this.P.array.copyWithin(k * C * 3, da * C * 3, (da + 1) * C * 3); this.K.array.copyWithin(k * L * 3, da * L * 3, (da + 1) * L * 3) }
   /** La buca in cui finisce il canale si allarga mentre frana: il canale arretra con lei, se no ci resta dentro un pezzo di muro. buca(x, z): quanto è fonda lì. */
   ritira(buca) {

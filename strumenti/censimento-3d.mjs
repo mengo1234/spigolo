@@ -552,6 +552,30 @@ for (const nome of ['braccio','gamba','lembo','torace','ventre']) {
   aggiungi('public/carne/' + nome + '.bin', 'carne', nome)
   collega('carne/' + nome, 'src/carne.js')
 }
+gruppo('Esterni dei rifugi e paese')
+elenco('rifugi-veri', 'rifugi', ['Flecknerhütte fuori', 'Jaufenalm fuori'])
+aggiungi('src/edelweiss.js', 'rifugi', 'Edelweisshütte fuori')
+aggiungi('src/auto.js', 'paese', 'macchine')
+aggiungi('src/strade.js', 'paese', 'strada')
+aggiungi('src/paese.js', 'paese', 'vialetti')
+aggiungi('src/ciglio.js', 'paese', 'bordo-strada')
+aggiungi('src/alberi-paese.js', 'paese', 'alberi')
+// Chiave storica senza prefisso nel registro comune.
+aggiungi('src/abitacolo.js', 'gente', 'interni macchine e parcheggi')
+collega('gente/interni macchine e parcheggi', 'public/auto/abitacoli.json', 'public/auto/abitacoli.bin')
+gruppo('Persone nella scena')
+aggiungi('src/capelli.js','gente','trecce')
+aggiungi('src/cappuccio-giacca.js','gente','cappuccio-abbassato')
+elenco('persone-corpo','gente',['vestiti-donna','fianchi'])
+aggiungi('src/telo-capelli.js','gente','persone-capelli-lontani')
+aggiungi('src/regia.js','gente','riprese-vicine')
+aggiungi('src/passi-neve.js','gente','impronte-scarponi')
+aggiungi('src/orme-gente.js','gente','impronte-tutti')
+gruppo('Stazione e tracciati nel bosco')
+aggiungi('src/stazioni.js','stazione','finestre-nastro')
+aggiungi('public/racines/alberi.dat','bosco','posizioni')
+aggiungi('public/racines/mappa.json','piste','tracciati')
+for (const id of ['bosco/posizioni','piste/tracciati']) collega(id,'src/aperto.js')
 const fonti = new Set([...righe.values()].flatMap(r => [r.fonte, ...(r.altre ?? [])]))
 const pubbliche = readdirSync('public', { recursive: true }).map(f => 'public/' + f.replaceAll('\\', '/'))
   .filter(f => /\.(bin|gltf|glb|obj|ply|fbx|stl|dat|dae|usdz)$/.test(f) ||
@@ -589,7 +613,7 @@ for (const [id, nuova] of Object.entries(dati('diario/voti-giro26.json'))) {
 for (const [id, {prima, dopo, foglio, nota}] of Object.entries(voti)) {
   assert(righe.has(id), 'Voto senza modello ' + id)
   // Zero iniziale indica un oggetto assente nella versione precedente.
-  for (const n of prima === 0 ? [dopo] : [prima, dopo ?? prima]) assert(Number.isInteger(n) && n >= 1 && n <= 10, id)
+  for (const n of prima === 0 ? [dopo] : [prima, dopo ?? prima]) assert(Number.isFinite(n) && Number.isInteger(2 * n) && n >= 1 && n <= 10, id)
   assert(nota && existsSync('prove/fogli/' + foglio), id)
 }
 const valutati = Object.values(voti).filter(v => !v.archivio).length

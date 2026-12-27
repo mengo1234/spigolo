@@ -41,7 +41,7 @@ export class Gobbe {
   cartaUso() {
     const M = this.ap, [x0, z0] = M.min, w = Math.ceil((M.max[0] - x0) / MAGLIA) + 1, h = Math.ceil((M.max[1] - z0) / MAGLIA) + 1, D = new Uint8Array(w * h), uso = this.uso = usoPiste(M.piste.lista, (x, z) => M.grezza(x, z)), meglio = new Map()
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      const x = x0 + i * MAGLIA, z = z0 + j * MAGLIA; meglio.clear(); for (const s of M.piste.celle.get(Math.floor(x / 60) * 4096 + Math.floor(z / 60)) ?? []) { const dx = x - s.ax, dz = z - s.az, t = limita(dx * s.tx + dz * s.tz, 0, s.L), m = s.w / 2 - Math.hypot(dx - s.tx * t, dz - s.tz * t); if (m > (meglio.get(s.i) ?? -45)) meglio.set(s.i, m) }
+      const x = x0 + i * MAGLIA, z = z0 + j * MAGLIA; meglio.clear(); for (const s of M.piste.celle.get(Math.floor(x / 60) * 4096 + Math.floor(z / 60)) ?? []) { const dx = x - s.ax, dz = z - s.az, t = limita(dx * s.tx + dz * s.tz, 0, s.L), m = (s.w + s.cala * t) / 2 - Math.hypot(dx - s.tx * t, dz - s.tz * t); if (m > (meglio.get(s.i) ?? -45)) meglio.set(s.i, m) }
       let a = 0, b = 0; for (const [k, m] of meglio) { const p = (m + 45) ** 4; a += p * uso[k]; b += p } D[j * w + i] = Math.round((b ? a / b : 0.5) / PIENO * 255)
     }
     this.U_ = { D, w, h }; const T = new DataTexture(D, w, h, RedFormat, UnsignedByteType); T.magFilter = T.minFilter = LinearFilter; T.unpackAlignment = 1; T.needsUpdate = true; GOBBE.uUso.value = T; GOBBE.uUsoDa.value = [x0 - MAGLIA / 2, z0 - MAGLIA / 2]; GOBBE.uUsoDim.value = [w * MAGLIA, h * MAGLIA]

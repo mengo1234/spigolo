@@ -7,7 +7,7 @@ import { ARIA_VIVA } from './spruzzi.js'
 import { Caduta } from './cadere.js'
 import { accanto, sostiene } from './soccorso-vicino.js'
 import { rialzati } from './rialzarsi.js'
-import { AlRiparo, preparaGiubbotto } from './al-riparo.js'
+import { AlRiparo, posataSulTavolo, preparaGiubbotto } from './al-riparo.js'
 import { labbra } from './labbra-voce.js'
 import * as THREE from 'three'
 import * as K from './persone-corpo.js'
@@ -255,7 +255,7 @@ export class Persone {
     if (!passa) {
       const corre = v > 2.2, L = this.attorno(p), R = traLaGente({ x: c.x, z: c.z, pri: p.seme }, dx, dz, v, L, (l) => this.chiuso(p, c.x + dx * .55 + dz * l, c.z + dz * .55 - dx * l), { fine: d, corre }), l = p.piegato = (p.piegato ?? 0) + (R.lato - (p.piegato ?? 0)) * Math.min(1, dt * 5)
       p.fila = R.v < .12 ? (p.fila ?? 0) + dt : 0; v = p.fila > 3.5 ? Math.min(v, .5) : corre ? Math.max(R.v, v * .22) : R.v /* chi aspetta da troppo chiede permesso e passa piano */
-      const a = dx + dz * l * 1.5, b = dz - dx * l * 1.5, m = Math.hypot(a, b) || 1; dx = a / m; dz = b / m; const [sx, sz] = addosso(c, L), s = Math.hypot(sx, sz); if (s > 1e-3) { const k = Math.min(1, 1.3 * dt / s); c.x += sx * k; c.z += sz * k }
+      const a = dx + dz * l * 1.5, b = dz - dx * l * 1.5, m = Math.hypot(a, b) || 1; dx = a / m; dz = b / m; const [sx, sz] = addosso(c, L), s = Math.hypot(sx, sz); if (s > 1e-3) { const k = Math.min(1, (corre ? 2.6 : 1.3) * dt / s); c.x += sx * k; c.z += sz * k }
     }
     p.vero = (p.vero ?? 0) + (v - (p.vero ?? 0)) * Math.min(1, dt * (v < (p.vero ?? 0) ? 7 : 4)); let nx = c.x + dx * p.vero * dt, nz = c.z + dz * p.vero * dt
     if (!passa) for (const o of g.ostacoli) { const s = Math.sin(o.giro ?? 0), k = Math.cos(o.giro ?? 0), ux = (nx - o.x) * k - (nz - o.z) * s, uz = (nx - o.x) * s + (nz - o.z) * k, fx = o.w / 2 + .3 - Math.abs(ux), fz = o.d / 2 + .3 - Math.abs(uz); if (fx <= 0 || fz <= 0) continue; const q = Math.min(Math.min(fx, fz), 3.2 * dt); let a = 0, b = 0; if (fx < fz) a = Math.sign(ux) || 1; else b = Math.sign(uz) || 1; nx += (a * k + b * s) * q; nz += (-a * s + b * k) * q; if (fx < fz) { const t = Math.sign(-dx * s * -1 + dz * k) || 1; nx += s * t * v * dt * .7; nz += k * t * v * dt * .7 } else { const t = Math.sign(dx * k - dz * s) || 1; nx += k * t * v * dt * .7; nz -= s * t * v * dt * .7 } }
@@ -337,7 +337,8 @@ export class Persone {
         const e = M.elements
         for (let i = 0; i < 3; i++) e[12 + i] += .011 * e[4 + i]
       }
-      if (q.tipo === 'forchetta' && p.d?.fa === 'siede') serviBoccone(this.cose, p, M)
+      if (p.cop?.posa?.q === q) posataSulTavolo(M, p.cop.posa, c.y + (p.m.tavolo ?? .783), c.k)
+      if (q.tipo === 'forchetta' && p.d?.fa === 'siede') { if (p.cop?.posa) { if (p.boccone) this.cose.nascondi(p.boccone) } else serviBoccone(this.cose, p, M) }
       const pieno = /boccale|bombardino|vino|grappino/.test(q.tipo) ? p.pieno : 1; if (pieno < 1 || p.m.bicchiere >= 0) { const alza = M.elements[5] / c.k; if (alza < .72 && c.X[B.tx] < 0) { p.pieno -= dt * .10; if (p.pieno < .12) p.pieno = 1 } const vel = Math.hypot(M.elements[12] - (q.x ?? M.elements[12]), M.elements[13] - (q.y ?? M.elements[13]), M.elements[14] - (q.z ?? M.elements[14])) / Math.max(dt, .008); if (vel > 1.5 && p.dist < 14 && Math.random() < .3) { V.set(M.elements[12], M.elements[13] + .07, M.elements[14]).applyMatrix4(g.G.matrixWorld); this.schizzi.butta(V.x, V.y, V.z, (Math.random() - .5) * .9, .7 + Math.random() * .8, (Math.random() - .5) * .9, Math.random() < .5 ? '#fff4dc' : '#e0a040', .005 + Math.random() * .004, V.y - 1.1) } q.x = M.elements[12]; q.y = M.elements[13]; q.z = M.elements[14] }
       this.cose.metti(q.h, (q.mondo ??= new THREE.Matrix4()).multiplyMatrices(g.G.matrixWorld, M), pieno, (q.h.v.fine || q.lato === 'T' || q.lato === 'Z') && p.dist > this.Q.casco * (q.h.banda ? 1 : 1.15))
     }

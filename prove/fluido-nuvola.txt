@@ -1,9 +1,10 @@
-# settima prova: immagine uguale davvero? e quale combinazione di livello e upscaling rende di più
-G="node prove/giro-fluido.mjs"; P=saxner,bosco,paese,seggiovia
-prova() { POSTI=$P LIVELLO=$1 SU=$2 $G giro $1-$2 7; POSTI=bosco,saxner LIVELLO=$1 SU=$2 $G foto $1-$2; }
+# ottava prova: tutto il giro, prima e dopo sulla stessa macchina; il 4K; le prove nel browser
+G="node prove/giro-fluido.mjs"
+giri() { for k in 1 2; do SPRECHI=1 $G giro prima$k-$GRUPPO 10; $G giro dopo$k-$GRUPPO 10; done; }
 case $GRUPPO in
-1) POSTI=paese,seggiovia SOLO=spalle $G pesi spalle; POSTI=paese,lago SOLO=neve $G pesi neve ;;
-2) prova estrema spento; prova estrema qualita; prova estrema prestazioni ;;
-3) prova ultra spento; prova ultra qualita; prova ultra prestazioni ;;
-4) prova alta spento; prova alta qualita; prova alta prestazioni ;;
+1) POSTI=bosco,lago SOLO=spalle $G pesi spalle; POSTI=lago,saxner SOLO=neve $G pesi neve; POSTI=saxner,bosco,paese MISURA=3840x2160 $G giro quattrok 10 ;;
+2) export POSTI=saxner,bosco,paese,terrazza,stazione,seggiovia,festa,lago; giri ;;
+3) export POSTI=ghiaccio,nevicata,notte,cadute,dialogo,veloce,valle; giri ;;
+4) $G chiudi; for v in pc piedi; do for t in prova-scheda-gioco impostazioni-gioco; do VISTA=$v node prove/$t.mjs > prove/uscite/fluido/$t-$v.txt 2>&1; echo "■ $t $v esce $? · $(grep -c '^ok' prove/uscite/fluido/$t-$v.txt) bene"; grep -E '^NO|Error' prove/uscite/fluido/$t-$v.txt | sed 's/^/■ /' | head -8; done; done ;;
 esac
+true

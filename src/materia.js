@@ -12,6 +12,8 @@ export const CLASSE = {
   lucidoD: [0.15, 0.34, 0, 0, true], metalloD: [0.6, 0.42, 1, 0], opacoD: [0, 0.88, 6, 0], cementoD: [0, 0.9, 2, 0], // al chiuso: la neve non ci arriva
   sasso: [0, 1, 4, 1], roccia: [0, 1, 4, 1], manto: [0, 0.93, 9, 0], luce: [0, 0.6, 5, 0], acqua: [0.3, 0.14, 6, 0], stoffa: [0, 0.75, 7, 1, true],
 }
+// le stesse cose in una stanza con la luce accesa: di giorno uguali, di sera si rischiarano da sole (il quarto in più nel genere)
+for (const k of ['lucido', 'metallo', 'opaco', 'cemento', 'legno', 'intonaco', 'stoffa']) { const [m, r, g, , due] = CLASSE[k]; CLASSE[k + 'S'] = [m, r, g + 0.25, 0, due] }
 const lungo = new THREE.Vector3(), caso = (n) => { const v = Math.sin(n * 91.7 + 4.1) * 43758.5453; return v - Math.floor(v) }
 let pezzo = 0
 /** Scrive classe e direzione su un pezzo già posato; `asse` = 0, 1, 2 (la x, y o z del pezzo prima di girarlo), `giro` la sua rotazione. */
@@ -87,7 +89,11 @@ export function corpo(due = false, ao = false) {
         ${GLSL_ARSO_COLORE}`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(clamp(vMat.y+ruvida+.16*(macchia-.5),.05,1.),.93,posata);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=vMat.x*(1.-posata);')
-      .replace('#include <opaque_fragment>', luccica('posata', 'vPm', 'length(vViewPosition)') + '#include <opaque_fragment>')
+      .replace('#include <opaque_fragment>', luccica('posata', 'vPm', 'length(vViewPosition)') + `
+        #ifdef USE_FOG
+        if(uGiorno.w>.01&&fract(vMat.z*255./16.)>.15) outgoingLight+=diffuseColor.rgb*vec3(1.,.76,.47)*(.30+.16*su)*uGiorno.w; // la stanza accesa: più chiaro quello che guarda le lampade
+        #endif
+        #include <opaque_fragment>`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         normal=normalize(normal+(viewMatrix*vec4(storta*(1.-posata),0.)).xyz); if(posata>.01) normal=normalize(mix(normal,(viewMatrix*vec4(nPosata,0.)).xyz,posata));
         { float s=dot(smussa,vec4(1.)); if(s>.002){ // verso il bordo la normale si apre: è il filo di luce che hanno tutti gli spigoli veri

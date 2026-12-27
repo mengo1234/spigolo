@@ -8,7 +8,6 @@ import { Cielo } from './cielo.js'
 import { OmbreLontane } from './ombre-lontane.js'
 import { Suolo } from './suolo.js'
 import { Bosco } from './alberi.js'
-import { inPaese } from './alberi-paese.js'
 import { Mughi } from './mughi.js'
 import { sottoTorre, torreScoiattoli } from './torre-scoiattoli.js'
 import { Impianti, annesso, ANNESSI, inStazione } from './impianti.js'
@@ -28,6 +27,7 @@ import { qualita, calma } from './qualita.js'
 import { Paesaggio, scaricaPaesaggio, GLSL_ROCCIA } from './paesaggio.js'
 import { Contatti, GLSL_CONTATTI } from './contatti.js'
 import { Colletti } from './colletti.js'
+import { Manto } from './manto.js'
 import { GLSL_NEVE, tramaNeve } from './trame-neve.js'
 import { NEVE_FINE, regolaNatura } from './natura.js'
 import { regolaPaesaggio } from './paesaggio-misure.js'
@@ -51,10 +51,10 @@ export async function scaricaRacines() {
     const g = await fetch(base + nome).then((r) => r.arrayBuffer()), primi = new Uint8Array(g, 0, 2)
     return primi[0] === 0x1f && primi[1] === 0x8b ? new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : g
   }
-  const [M, b, alberi, paesaggio] = await Promise.all([fetch(base + 'mappa.json').then((r) => r.json()), scarica('rilievo.dat'), scarica('bosco.dat'), scaricaPaesaggio(base)])
+  const [M, b, selva, piante, paesaggio] = await Promise.all([fetch(base + 'mappa.json').then((r) => r.json()), scarica('rilievo.dat'), scarica('bosco.dat'), scarica('alberi.dat'), scaricaPaesaggio(base)])
   const d = new Uint16Array(b)
   const leggi = (da, w, h) => { const q = new Float32Array(w * h); for (let j = 0; j < h; j++) { let s = 0; for (let i = 0; i < w; i++) { s = (s + d[da + j * w + i]) & 0xffff; q[j * w + i] = s / 10 + 500 - M.h0 } } return q }
-  return { M, vicino: leggi(0, M.w, M.h), bosco: new Uint8Array(alberi), paesaggio } // le montagne lontane stanno in paesaggio.dat
+  return { M, vicino: leggi(0, M.w, M.h), bosco: new Uint8Array(selva), piante: new Uint8Array(piante), paesaggio } // le montagne lontane stanno in paesaggio.dat
 }
 
 /** La rete delle piste: quanto sei lontano dal centro della più vicina, e da che parte scende. */
@@ -63,7 +63,7 @@ export class Piste {
     this.lista = piste; this.celle = new Map()
     piste.forEach((p, i) => { for (let k = 0; k + 1 < p.p.length; k++) {
       const [ax, az] = p.p[k], [bx, bz] = p.p[k + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.2) continue
-      const s = { ax, az, tx: (bx - ax) / L, tz: (bz - az) / L, L, w: p.w, i }, m = p.w / 2 + 16
+      const s = { ax, az, tx: (bx - ax) / L, tz: (bz - az) / L, L, w: p.l?.[k] ?? p.w, cala: p.l ? (p.l[k + 1] - p.l[k]) / L : 0, i }, m = Math.max(s.w, s.w + s.cala * L) / 2 + 16 // `l`: la larghezza vera punto per punto (strumenti/piste-laser.py)
       for (let cx = Math.floor((Math.min(ax, bx) - m) / 60); cx <= Math.floor((Math.max(ax, bx) + m) / 60); cx++) for (let cz = Math.floor((Math.min(az, bz) - m) / 60); cz <= Math.floor((Math.max(az, bz) + m) / 60); cz++) {
         const key = cx * 4096 + cz; let c = this.celle.get(key); if (!c) this.celle.set(key, (c = [])); c.push(s)
       }
@@ -75,8 +75,8 @@ export class Piste {
     Object.assign(out, this.vuoto)
     const c = this.celle.get(Math.floor(x / 60) * 4096 + Math.floor(z / 60)); if (!c) return out
     for (const s of c) {
-      const dx = x - s.ax, dz = z - s.az, t = Math.min(s.L, Math.max(0, dx * s.tx + dz * s.tz)), ex = dx - s.tx * t, ez = dz - s.tz * t, d = Math.hypot(ex, ez), m = s.w / 2 - d
-      if (m > out.margine) { out.margine = m; out.lat = d * Math.sign(ex * s.tz - ez * s.tx || 1); out.i = s.i; out.tx = s.tx; out.tz = s.tz; out.w = s.w }
+      const dx = x - s.ax, dz = z - s.az, t = Math.min(s.L, Math.max(0, dx * s.tx + dz * s.tz)), ex = dx - s.tx * t, ez = dz - s.tz * t, d = Math.hypot(ex, ez), w = s.w + s.cala * t, m = w / 2 - d
+      if (m > out.margine) { out.margine = m; out.lat = d * Math.sign(ex * s.tz - ez * s.tx || 1); out.i = s.i; out.tx = s.tx; out.tz = s.tz; out.w = w }
     }
     return out
   }
@@ -85,7 +85,7 @@ export class Piste {
 const sottoStrada = (T, x, z) => { let t = 1e9; for (const [a, b, nx, nz, m, y] of T) { const dx = x - a, dz = z - b; if (Math.abs(dx * nz - dz * nx) > 2.7) continue; const e = Math.max(0, Math.abs(dx * nx + dz * nz) - m - 1.4); t = Math.min(t, y - 0.12 + e * 1.2 + e * e * 0.3) } return t }
 export class Aperto {
   constructor(renderer, dati) {
-    this.r = renderer; this.M = dati.M; this.q = dati.vicino; this.selva = dati.bosco
+    this.r = renderer; this.M = dati.M; this.q = dati.vicino; this.selva = dati.bosco; this.rilevate = dati.piante
     const M = this.M; this.min = [M.x0, M.z0]; this.max = [M.x0 + (M.w - 1) * M.passo, M.z0 + (M.h - 1) * M.passo]
     this.scena = new THREE.Scene(); this.scena.fog = new THREE.FogExp2(new THREE.Color(0.36, 0.53, 0.83), 0.000085)
     this.piste = new Piste(M.piste); this._p = {}; const p = {}; this.mossa = new NeveMossa((x, z) => this.quotaNeve(x, z, this.piste.vicina(x, z, p).margine) + (this.gobbe?.alza(x, z) ?? 0)) // la neve spostata dai mezzi
@@ -96,7 +96,7 @@ export class Aperto {
   async costruisci(dati) {
     regolaNatura(null, qualita.ora.natura); regolaPaesaggio(null, qualita.ora.paesaggio) // le misure del livello prima di costruire
     const M = this.M, passi = [
-      () => { this.paesaggio = new Paesaggio(this, dati.paesaggio); this.contatti = new Contatti(this); this.colletti = new Colletti(this) }, // rocce, montagne lontane, lago e torrenti; conche, cumuli e ombra al piede delle cose
+      () => { this.paesaggio = new Paesaggio(this, dati.paesaggio); this.contatti = new Contatti(this); this.colletti = new Colletti(this); this.manto = new Manto(this) }, // rocce, montagne lontane, lago e torrenti; conche, cumuli e ombra al piede delle cose
       () => {
         this.funi = new Impianti(new THREE.Group(), () => 0) // ne uso materiali e forme
         this.impianti = M.impianti.map((d) => { const ux = d.monte[0] - d.valle[0], uz = d.monte[1] - d.valle[1], L = Math.hypot(ux, uz); return { ...d, L, ux: ux / L, uz: uz / L } })
@@ -213,8 +213,7 @@ export class Aperto {
     }
   }
 
-  /** Quanto è fitto il bosco qui (0–1): sotto il limite degli alberi, fuori da piste, impianti e spiazzi. */
-  /** Quanto è bosco (0–1) secondo i contorni di OpenStreetMap, o −1 se fuori dalla zona scaricata. */
+  /** Quanto è coperto dalle chiome (0–1), dal rilievo laser (strumenti/alberi-laser.py; più lontano dai contorni di OpenStreetMap), o −1 se fuori dalla zona scaricata. */
   coperto(x, z) {
     const B = this.M.bosco, i = (x - B.x0) / B.passo, j = (z - B.z0) / B.passo
     if (i < 0 || j < 0 || i >= B.w - 1 || j >= B.w - 1) return -1
@@ -222,15 +221,25 @@ export class Aperto {
     return ((q[k] * (1 - u) + q[k + 1] * u) * (1 - v) + (q[k + B.w] * (1 - u) + q[k + B.w + 1] * u) * v) / 255
   }
 
+  /** Gli alberi veri in un riquadro, uno per uno: [x, z, altezza], dal rilievo laser della Provincia di Bolzano e dalla foto aerea del 2023. */
+  * alberiRilevati(x0, z0, lato) {
+    const A = this.M.alberi, q = this.rilevate; if (!A || !q) return // le prove che montano solo un pezzo di mondo
+    const n = A.w * A.h, s = A.passo, i0 = Math.max(0, Math.floor((x0 - A.x0) / s)), i1 = Math.min(A.w - 1, Math.floor((x0 + lato - A.x0) / s)), j1 = Math.min(A.h - 1, Math.floor((z0 + lato - A.z0) / s))
+    for (let j = Math.max(0, Math.floor((z0 - A.z0) / s)); j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const k = j * A.w + i; if (!q[k]) continue
+      const o = q[n + k], x = A.x0 + (i + ((o >> 4) + 0.5) / 16) * s, z = A.z0 + (j + ((o & 15) + 0.5) / 16) * s
+      if (x >= x0 && z >= z0 && x < x0 + lato && z < z0 + lato) yield [x, z, q[k] * 0.18, q[2 * n + k] ?? 0]
+    }
+  }
+
+  /** Quanto è fitto il bosco qui (0–1): fuori da piste, impianti e spiazzi. */
   bosco(x, z, h, margine) {
     if (margine > -4 || sottoTorre(x, z) || this.paese?.occupato(x, z) || (Math.abs(x - this.paesaggio.centro[0]) < 110 && this.paesaggio.riva(x, z) < 8)) return 0
     const vero = this.coperto(x, z)
     for (const i of this.impianti) { const dx = x - i.valle[0], dz = z - i.valle[1], t = dx * i.ux + dz * i.uz; if (t > -22 && t < i.L + 22 && Math.abs(dx * i.uz - dz * i.ux) < 10) return 0 }
     for (const i of this.impianti) if (Math.hypot(x - i.valle[0], z - i.valle[1]) < 34 || Math.hypot(x - i.monte[0], z - i.monte[1]) < 34) return 0 // spiazzo delle stazioni
     for (const r of this.M.rifugi) if (Math.abs(x - r.p[0]) < 30 && Math.abs(z - r.p[1]) < 30) return 0
-    // dentro il bosco vero qualche radura; fuori, solo qualche pianta isolata sotto i 2100 m
-    const radure = 0.72 + 0.28 * smooth(0.3, 0.55, rumore(x / 47, z / 47 + 7)), sparsi = !inPaese(x, z) && h + this.M.h0 < 2100 && rumore(x / 90 + 3, z / 90) > 0.68 ? 0.05 : 0
-    return Math.max(vero * radure * 0.95, sparsi) * smooth(-4, -11, margine)
+    return Math.max(0, vero) * 0.95 * smooth(-4, -11, margine) // le radure e le piante isolate sono quelle vere
   }
 
   // ───────── Luce e cielo
@@ -286,7 +295,7 @@ export class Aperto {
           vec3 nm=normalize(mix(normalize(vN),normalize(vec3(-ril.x,1.,-ril.y)),medio)); float smossa=smoothstep(5.,6.,vD.y), ripido=(1.-nm.y)*(1.-smossa);   // smossa: le pareti dei canali scavati dagli sci (solchi.js) sono neve, non roccia
           vec3 goL=gobbeLontane_(vM.xz,length(nm.xz)/max(.2,nm.y),uGobbe*bt*smoothstep(1.,4.,marg)*smoothstep(95.,140.,dst)*(1.-smoothstep(380.,900.,dst))), go=vGo*(1.-smoothstep(95.,140.,dst))+goL;   // le gobbe: vicino i vertici veri, lontano il disegno
           vec4 ru=texture2D(uRumore,vM.xz/53.);
-          float aspro=max(max(0.,carta.r*1.067-.067)*(.9+smoothstep(.1,.24,ripido)*.9), smoothstep(.215,.32,ripido+(ru.r-.5)*.15-acc*.10*medio)*smoothstep(0.,.063,carta.r));
+          float aspro=max(max(0.,carta.r*1.067-.067)*(.9+smoothstep(.1,.24,ripido)*.9), smoothstep(.215,.32,ripido+(ru.r-.5)*.15-acc*.10*medio)*smoothstep(0.,.063,carta.r)); aspro*=1.-smossa;
           float presso=1.-smoothstep(150.,560.,dst);
           if(aspro>.075){ vec4 q1=ru3(vM,nm,1./53.), q2=ru3(vM,nm,1./13.);
             aspro+=((q1.g-.5)*.8+(q2.b-.5)*.45)*smoothstep(0.,.2,aspro);      // contorni frastagliati
@@ -360,7 +369,7 @@ export class Aperto {
           diffuseColor.rgb=mix(diffuseColor.rgb,colSasso,roccia);
           float selva=dst<600. ? vD.z : mix(vD.z,smoothstep(.35,.65,texture2D(uBosco,(vM.xz-uBoscoDa+(ru.rb-.5)*12.)/uBoscoDim).r)*smoothstep(.02,.35,vD.z)*(1.-smoothstep(-5.5,-3.,marg)),smoothstep(600.,1200.,dst));   // lontano: contorni veri del bosco (paesaggio.js)
           diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.44,.5,.56),vec3(.075,.080,.062),smoothstep(700.,1250.,dst)),selva*smoothstep(90.,420.,dst));  // da lontano il suolo del bosco e' scuro
-          diffuseColor.rgb*=1.-.14*vD.z; vec3 buche_=vec3(0.); float cade_=smoothstep(.06,.40,vD.z)*(1.-smossa)*(1.-bt)*(1.-roccia)*(1.-smoothstep(.1,.9,uFresca.w))*(1.-smoothstep(16.,42.,dst)); if(cade_>.01){ vec4 a1=texture2D(uRumore,vM.xz/1.9), a2=texture2D(uRumore,vM.zx/.31); vec4 a3=texture2D(uRumore,vM.xz/.083+a2.rb*.6); float aghi=smoothstep(.50,.74,a1.g*.62+a2.a*.38), punti_=smoothstep(.62,.76,a3.g*.7+a3.b*.3+(a1.b-.5)*.22+aghi*.08)*(1.-smoothstep(4.,13.,dst)); diffuseColor.rgb*=1.-vec3(.05,.085,.13)*aghi*cade_; diffuseColor.rgb*=1.-vec3(.42,.50,.60)*punti_*aghi*cade_;
+          diffuseColor.rgb*=1.-.14*vD.z; diffuseColor.rgb*=1.-clamp(vD.y-6.,0.,.5); vec3 buche_=vec3(0.); float cade_=smoothstep(.06,.40,vD.z)*(1.-smossa)*(1.-bt)*(1.-roccia)*(1.-smoothstep(.1,.9,uFresca.w))*(1.-smoothstep(16.,42.,dst)); if(cade_>.01){ vec4 a1=texture2D(uRumore,vM.xz/1.9), a2=texture2D(uRumore,vM.zx/.31); vec4 a3=texture2D(uRumore,vM.xz/.083+a2.rb*.6); float aghi=smoothstep(.50,.74,a1.g*.62+a2.a*.38), punti_=smoothstep(.62,.76,a3.g*.7+a3.b*.3+(a1.b-.5)*.22+aghi*.08)*(1.-smoothstep(4.,13.,dst)); diffuseColor.rgb*=1.-vec3(.05,.085,.13)*aghi*cade_; diffuseColor.rgb*=1.-vec3(.42,.50,.60)*punti_*aghi*cade_;
             { float tk=cade_*smoothstep(.10,.45,vD.z)*(1.-smoothstep(12.,30.,dst)); if(tk>.01){ buche_=(tonfi(vM.xz,1.35,.62)+tonfi(vM.zx+3.7,.52,.48).yxz*vec3(.8,.8,.6))*tk; diffuseColor.rgb*=1.-vec3(.20,.15,.09)*min(1.,buche_.z); } } vec2 q0=vM.xz/.46, c0=floor(q0), h0=fract(sin(vec2(dot(c0,vec2(127.1,311.7)),dot(c0,vec2(269.5,183.3))))*43758.5453), p0=(fract(q0)-.5)*.46-(h0-.5)*.24; float g0=h0.x*37.7, lu=.025+.085*h0.y, fi=fwidth(vM.x)+fwidth(vM.z); vec2 d0=vec2(cos(g0),sin(g0)); float l0=length(p0-d0*clamp(dot(p0,d0),-lu,lu)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.125,.08),step(.38,fract(h0.x*7.13+h0.y*3.7))*(1.-smoothstep(.0022,.0022+fi*.8+.001,l0))*min(1.,.006/(fi+.0005))*cade_*.85); }   // sotto gli alberi: aghi caduti a chiazze e rametti; una nevicata li copre
           // la neve sciolta dei mucchi: grumi di quaranta, quindici e cinque centimetri, uguali anche sui fianchi ripidi; fra l'uno e l'altro c'è ombra
           float sciolta_=clamp(vD.y-6.,0.,1.)*(1.-smoothstep(60.,140.,dst)); vec3 grumi_=vec3(0.); if(sciolta_>.01){ vec3 p0=vM; float px=length(fwidth(vM)); vec4 a=nG(p0*2.6), b=nG(p0.zxy*6.8+3.), c=nG(p0*19.+7.), e=nG(p0.yzx*62.); float kb=1.-smoothstep(.05,.16,px), kc=1.-smoothstep(.016,.055,px), ke=1.-smoothstep(.005,.018,px);

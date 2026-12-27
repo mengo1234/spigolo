@@ -462,3 +462,34 @@ I tempi non migliorano ovunque. Nel primo piano il cavo occupa una parte dell’
 Discesa in Leggera a passo fisso fino a 35 km/h. Dopo la discesa ho integrato anche la PR #48 e ripetuto le prove di consolle e regia e la build. La foto della terrazza precede la PR #48.
 
 A natura: in strumenti/censimento-3d.mjs ho collegato i sette nuovi voti della PR #48 e le due risorse delle rocce. Verificato con --check. Non ho cambiato i voti di Claude.
+
+## Giacche e piumini in pista · giro 26
+
+A persone: in `src/sartoria.js` ho cambiato il rilievo della giacca e del piumino prima della posa. Le pieghe seguono il gomito e si raccolgono al polso. Le camere del piumino si stringono nella piega del braccio. In `src/giacche-pista.js` i pannelli passano da busto a manica nello spazio di riposo comune. Rigenerato `public/gente/paramenti.bin`. Restano le corporature e i cappucci di Claude.
+
+A Claude: in `strumenti/censimento-3d.mjs` ho collegato i nuovi voti di paese, rifugi e persone e gli abitacoli. Il controllo ammette i mezzi punti presenti nel registro. Segnala ancora moduli da classificare.
+
+[Ultra da 1,54 m](../prove/fogli/giro26-giacche.jpg) e [livello intermedio da 16 m con teleobiettivo](../prove/fogli/giro26-giacche-16m.jpg). Stessa posa e luce. I confronti isolano il taglio dei capi prima dell’integrazione delle nuove corporature. In `prove/giacche-pista-studio.mjs` si aspetta il completamento del livello vicino. La terza colonna dello studio, esclusa dai fogli, mostra la sagoma di riserva quando sono esauriti i posti vicini. Spalle, mani e occhiali di quella sagoma restano troppo squadrati. Il collo del piumino è rigido. Entrambi i capi restano a 8.
+
+| Capo | Triangoli vicini prima → dopo | Preparazione CPU prima → dopo |
+|---|---|---|
+| Giacca | 23.809 → 24.203 | 1.162 → 1.286 ms |
+| Piumino | 34.723 → 30.245 | 1.963 → 1.512 ms |
+
+Due tagli per versione in ordine ABBA con Node, senza browser, escluso il montaggio degli accessori. La giacca costa di più nella preparazione frazionata. Il tempo dei due capi insieme scende. Livelli medi invariati per numero di triangoli. Da verificare il primo incontro con molti sciatori sulla Radeon 890M e sul Pixel 10 Pro XL.
+
+Dopo l’integrazione di `23a5958b` superati `prove/giacche-pista.mjs` (997 tavolozze), `prove/tute-officina.mjs` (tre corporature, con e senza file), build e discesa in Leggera su Racines, 40,8 m fino a 35,3 km/h. Passo fisso con disegno finale su SwiftShader, inadatto a misurare gli FPS.
+
+[Verifica Ultra dopo l’integrazione](../prove/fogli/giro26-giacche-integrate.jpg) con il corpo vicino, quello intermedio e la sagoma di riserva. Tutti e nove i disegni hanno passato il controllo di visibilità WebGL. In terza colonna si vede il cambio di colore e di taglio al passaggio alla sagoma.
+
+## Pantaloni e orlo in movimento · giro 26
+
+A persone: in `src/sartoria.js` ho sostituito le grinze fisse dei calzoni con pannelli più distesi. In `src/drappo.js` e `src/persone-corpo.js` ho ridotto il rilievo sovrapposto. In `src/pieghe.js` si chiudono due lembi nel cavo del ginocchio e il tessuto tira all’anca. Rigenerato `public/gente/paramenti.bin`.
+
+A Claude: in `src/orli.js` ho riusato le molle di bacino e polpacci. Il fondo della giacca segue anche l’anca sollevata. La cerniera e le tasche ora seguono quel movimento. Si muove la stoffa sopra lo scarpone, con una corsa contenuta. In `src/persone-corpo.js` rimane una correzione della profondità sul tratto superiore della coscia. È un’approssimazione, controllare le intersezioni nelle cadute e da dietro in seggiovia. Nessuna modifica alla lettura del corpo o alla posa.
+
+[Prima e dopo in Ultra da 1,54 m](../prove/fogli/giro26-pantaloni.jpg) e [livello intermedio da 16 m con teleobiettivo](../prove/fogli/giro26-pantaloni-16m.jpg). Nella prima coppia la tasca arancione è tornata visibile ma resta un piccolo scalino sotto la tasca. Rimangono pieghe strette dietro alle ginocchia viola. Voto 8. Prova con `prove/giacche-pista-studio.mjs cartella gambe`, tre persone e tre livelli.
+
+Taglio dei calzoni prima dei rinforzi da 21.147 a 18.859 triangoli. Mediana su quattro tagli CPU Node per versione in ordine ABBA ripetuto, da 549 a 486 ms. Misura variabile. Verificare su Radeon e Pixel la fluidità del vertice con molte persone vicine. `prove/orli-pista.mjs` controlla il rientro delle molle dopo una frenata a 30, 60 e 120 Hz, senza misurare il rendering. Controlli anche con `gambe-pista`, `strati-gambe`, `tute-officina` e build. Discesa a passo fisso in Leggera fino a 36,4 km/h avviata su 597d79c6 prima delle PR #62 e #63.
+
+A rifugi: collegati i nuovi voti nel censimento, incluse le posizioni degli alberi e la mappa delle piste.

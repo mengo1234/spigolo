@@ -14,8 +14,9 @@ class Studio extends Bosco {
   }
 }
 const mondo = {
-  scena: new THREE.Scene(), min: [-80, -80], max: [80, 80], nx: 1, nz: 1, M: { h0: 1940 },
+  scena: new THREE.Scene(), min: [-80, -80], max: [80, 80], nx: 1, nz: 1, M: { h0: 1940, rifugi: [] },
   piste: { vicina(x, z, p) { p.margine = -12 } },
+  alberiRilevati: (x0, z0, lato) => Array.from({ length: 500 }, (_, i) => [x0 + (i * .618034 % 1) * lato, z0 + (i + .5) / 500 * lato, 6 + i * .7549 % 1 * 11, [0, 0, 1, 0, 2][i % 5]]), impianti: [], paesaggio: { centro: [1e6, 1e6], riva: () => 99, U: { uRumore: { value: { image: { data: null } } } } }, coperto: () => .6, cunette: () => 0,
   bosco: () => .77, grezza: x => .2 * x, quotaNeve: x => .2 * x + .25,
 }
 const carica = THREE.TextureLoader.prototype.load
@@ -25,8 +26,9 @@ try {
 } finally { THREE.TextureLoader.prototype.load = carica }
 const bosco = mondo.boschi
 const campioni = [...bosco.ricchi, ...bosco.modelli, bosco.sotto[0]]
-const prima = [45786, 39436, 36278, 5194, 4286, 4372, 740, 2788, 1394]
-const nomi = ['alto+', 'stretto+', 'largo+', 'alto', 'stretto', 'largo', 'larice', 'cirmolo', 'piccolo']
+// tetto di ogni stampo. Dal 27/12 anche larice, cirmolo e alberello hanno la versione da addosso, e quella ricca entra più tardi (9 metri al massimo): un bosco fitto intero pesa come prima, e lo misura prove/alberi-peso.mjs
+const tetto = [48000, 40000, 44000, 14000, 19000, 11000, 6000, 5000, 5200, 4700, 5200, 3000]
+const nomi = ['alto+', 'stretto+', 'largo+', 'larice+', 'cirmolo+', 'piccolo+', 'alto', 'stretto', 'largo', 'larice', 'cirmolo', 'piccolo']
 const somma = a => a.reduce((x, y) => x + y, 0)
 const dopo = []
 const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3()
@@ -65,12 +67,11 @@ for (const [k, mesh] of campioni.entries()) {
   }
   for (const altro of lati.values()) assert(lati.has(altro), 'Neve aperta da sotto')
   assert(volume > 0 && neve > 0)
-  dopo.push(I.length / 3)
-  console.log(nomi[k], prima[k], '→', dopo[k], 'triangoli,', p.count, 'vertici, tronco', altezza.toFixed(2))
+  dopo.push(I.length / 3); assert(dopo[k] <= tetto[k], nomi[k] + ': troppi triangoli, ' + dopo[k])
+  console.log(nomi[k], tetto[k], '→', dopo[k], 'triangoli,', p.count, 'vertici, tronco', altezza.toFixed(2))
 }
-for (const [k, o] of bosco.leggeri.entries()) { const n = o.geometry.index.count / 3, tetto = [1800, 1600, 1600, 1700, 2250][k]; console.log(nomi[k + 3], 'da media distanza', n); assert(n > 400 && n <= tetto) } // lo stesso albero con meno facce: src/alberi.js, FormaMezza
-assert(somma(dopo) <= somma(prima), 'Controllare il peso complessivo')
-console.log('Un esemplare per stampo vicino', somma(prima), '→', somma(dopo))
+for (const [k, o] of bosco.leggeri.entries()) { const n = o.geometry.index.count / 3, tetto = [1800, 1600, 1600, 1700, 2250][k]; console.log(nomi[k + 6], 'da media distanza', n); assert(n > 400 && n <= tetto) } // lo stesso albero con meno facce: src/alberi.js, FormaMezza
+console.log('Un esemplare per stampo vicino', somma(tetto), '→', somma(dopo))
 
 // Verifica il bosco piantato davvero, anche passando da una fascia di dettaglio
 // all'altra. La neve scaricata su un settore deve restare tale dovunque.
@@ -95,14 +96,14 @@ for (const [nome, livello] of Object.entries(LIVELLI)) {
         assert.equal(o.geometry.attributes.spoglio.getX(k), sett)
         return o
       })
-      if (d === 1) assert(stampi.includes(tipo < 3 ? bosco.ricchi[tipo] : tipo === 5 ? bosco.sotto[0] : bosco.modelli[tipo]))
+      if (d === 1) assert(stampi.includes(bosco.ricchi[tipo]))
       if (d > livello.natura.alberiVicini && tipo < 5) assert(stampi.includes(bosco.leggeri[tipo]))
     }
   }
   assert.equal(tipi.size, 6)
   bosco.smista(0, 0, 0, -1, Math.PI / 3)
   const peso = list => somma(campioni.map((o, i) => o.count * list[i]))
-  console.log(nome, n, 'istanze raccolte, sei tipi verificati. Triangoli vicini', peso(prima), '→', peso(dopo))
+  console.log(nome, n, 'istanze raccolte, sei tipi verificati. Triangoli vicini', peso(tetto), '→', peso(dopo))
 }
 const shader = { ...THREE.ShaderLib.lambert, uniforms: {} }
 bosco.materiali.quasi.onBeforeCompile(shader)
