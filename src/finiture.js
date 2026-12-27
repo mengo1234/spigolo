@@ -166,7 +166,13 @@ export function officina(C, { x, z, w, d }, y0) {
     for (let r = 0; r < 3; r++) { const q = y + 0.18 + r * (y0 - 0.6) / 3; ferro.push([box(1.62, 0.03, 0.52), c, q, v - 0.55]); for (let i = 0; i < 4; i++) { const a = sorte(k * 31 + r * 7 + i); if (a > 0.2) casse[Math.floor(a * 2.99)].push([box(0.28 + 0.08 * a, 0.16 + 0.12 * sorte(i + r * 5 + k), 0.36), c - 0.6 + i * 0.4, q + 0.1 + 0.04 * a, v - 0.55]) } }
   }
   legno.push([box(0.7, 0.05, 2.4), u + 0.2, y + 0.9, z + d * 0.12]); for (const e of [-1.1, 1.1]) for (const g of [-0.28, 0.28]) ferro.push([box(0.05, 0.88, 0.05), u + 0.2 + g, y + 0.44, z + d * 0.12 + e]); ferro.push([box(0.16, 0.16, 0.22), u + 0.1, y + 1.0, z + d * 0.12 - 0.8], [cil(0.012, 0.26, 6), u - 0.04, y + 1.0, z + d * 0.12 - 0.8, PI / 2])
-  for (const [a, b] of [[0, 0], [0.62, 0.1], [0.28, 0.6]]) { blu.push([cil(0.29, 0.86, 24), u + 0.15 - a, y + 0.44, z - d * 0.12 + b]); for (const q of [0.3, 0.58, 0.86]) blu.push([new THREE.TorusGeometry(0.292, 0.009, 5, 24), u + 0.15 - a, y + q, z - d * 0.12 + b, PI / 2]) }
+  // La lamiera dei fusti è stampata a rilievo. I due bordi di ogni
+  // nervatura finiscono sui 24 spigoli del fusto, senza la metà interna del toro.
+  const nervatura = new THREE.LatheGeometry([new THREE.Vector2(.29, -.009), new THREE.Vector2(.301, 0), new THREE.Vector2(.29, .009)], 24)
+  for (const [a, b] of [[0, 0], [0.62, 0.1], [0.28, 0.6]]) {
+    blu.push([cil(0.29, 0.86, 24), u + 0.15 - a, y + 0.44, z - d * 0.12 + b])
+    for (const q of [0.3, 0.58, 0.86]) blu.push([nervatura, u + 0.15 - a, y + q, z - d * 0.12 + b])
+  }
   for (let k = 0; k < 6; k++) neri.push([new THREE.TorusGeometry(0.155, 0.045, 8, 22), u + 0.1 - (k > 3 ? 0.46 : 0), y + 0.05 + (k > 3 ? k - 4 : k) * 0.09, z + d * 0.3, PI / 2])
   for (let k = 0; k < 7; k++) legno.push([box(1.2, 0.022, 0.1), x - w * 0.22, y + 0.14, z + d * 0.33 - 0.36 + k * 0.12]); for (const e of [-0.5, 0, 0.5]) legno.push([box(0.09, 0.1, 0.8), x - w * 0.22 + e, y + 0.07, z + d * 0.33]); casse[2].push([box(0.5, 0.36, 0.7), x - w * 0.22 - 0.26, y + 0.335, z + d * 0.33], [box(0.48, 0.42, 0.66), x - w * 0.22 + 0.27, y + 0.365, z + d * 0.33], [box(0.6, 0.3, 0.5), x - w * 0.22 - 0.1, y + 0.67, z + d * 0.33 + 0.05]); neri.push([box(1.06, 0.004, 0.02), x - w * 0.22, y + 0.58, z + d * 0.33 + 0.355])
   C.minuto(ferro, D(C.grigio)); C.minuto(legno, D(C.asse)); C.minuto(neri, D(C.nero)); C.minuto(blu, D(C.celeste)); C.minuto(giallo, D(C.giallo)); [C.rosso, C.pannello, C.asse3].forEach((m, k) => casse[k].length && C.minuto(casse[k], D(m)))

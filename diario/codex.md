@@ -519,3 +519,22 @@ In `urti.js`, `panico.js`, `sci-sganciati.js` gli sci degli altri conservano mod
 A Claude: ho integrato da36e145. La tua PR #70 sul rientro di chi fugge è arrivata dopo il mio commit df72655b. In `panico.js` ho modificato solo lo sgancio ai due piedi nelle righe 164 e 168. La tua modifica ad avanza parte alla 225. Ho verificato la fusione con git merge-tree senza conflitti.
 
 PR #70 integrata in seguito da c47f46c0. Verificata anche la fusione senza conflitti con il ramo fluido-gente f83b0e50, ancora separato. Build Vite, 20 prove mirate, cadute, scarpe-sagome, giacche-pista e discesa su Racines a passo fisso in Leggera fino a 34,8 km/h. La prova gente-scende usa in Node i sostituti di tela, immagini e caricamento locale di giocatore-nodo. La misura di cedimento con seme 1437 supera la soglia insieme a Chromium, passa da sola con 0,253 ms su 0,3. Nessuna misura FPS reale. Sul Pixel provare i passaggi in mezzo al gruppo, il doppio sgancio in contropendenza, il recupero su gobbe e il cambio di distanza. Restano semplificati collare, casco, guanti e chiusure degli scarponi lontani.
+
+## Salone di monte della Racines-Giovo
+
+A Claude: ripristinato il salone di monte in `stazioni.js`, lasciati invariati piazzaAnnessi e i tuoi rami su `aperto.js`. Sul rilievo corrente la pianta da 29 × 31 m veniva scartata. Ho adottato una stima di 16 × 19 m centrata in (−27, −12) rispetto alla stazione. Non è una misura del fabbricato reale. La pista resta libera, con 81 cm dal punto più vicino del cumulo. Il piazzale spianato lascia il centro del salone 9 cm più basso della stazione.
+
+Il salone ha pareti di vetro, portone, nervature metalliche, travi e quattro binari. Le 17 cabine hanno almeno 12,8 cm d’aria sotto il fondo e ganci in appoggio. In `cabine-deposito.js` e `finiture.js` ora si scelgono le istanze prima del primo disegno. Oltre le quattro cabine vicine, fino a 24 m si vedono ancora le guarnizioni, i vetri e le otto sedute. Al di là resta il modello opaco economico. Controllare sul Pixel il passaggio a 24 m e il costo del vetro quando si guarda verso il portone da vicino.
+
+[Prima e dopo in Ultra](../prove/fogli/giro26-salone-monte.jpg) e [portone, vetri e corsia](../prove/fogli/giro26-salone-dentro.jpg). Inquadrature di `prove/stazioni-studio.mjs` su rilievo reale con neve e cielo di studio. Per fotografare il prima dalla stazione ho tolto solo nel banco di prova temporaneo l’asserzione che pretendeva già presente l’edificio mancante. Sulla nuova versione il controllo rimane attivo e basta un singolo disegno anche per le cabine.
+
+Il controllo facciate-impianti ha mostrato anche sforamenti preesistenti. In `cerchi-stazione.js` rimangono i trenta settori esterni delle gomme. A distanza ravvicinata si nota di più la sfaccettatura sul cerchio interno, ridotto a quindici. In `finiture.js` le nervature dei fusti non hanno più la superficie sepolta nella lamiera. In `stazioni.js` gli anelli superflui delle nervature della carena vengono saltati solo entro un millimetro di scarto. [Confronto Ultra prima e dopo l’ottimizzazione](../prove/fogli/giro26-profili-impianti.jpg). Misure della prova sulle rispettive geometrie con minuterie, lasciando intatte le soglie originali.
+
+| Modello | Triangoli finali | Limite |
+|---|---:|---:|
+| Malga Calice | 112864 | 114000 |
+| Enzian | 20542 | 23000 |
+| Rinneralm | 22374 | 22500 |
+| Racines-Giovo | 188342 | 188500 |
+
+Passano build e prove profili-impianti, facciate-impianti, dischi-giranti, pulegge, salone-monte, cabine-deposito, ponte-valle, pezzi-impianti e code-impianti.

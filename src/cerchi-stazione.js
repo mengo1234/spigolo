@@ -16,7 +16,7 @@ export function disco(r, mozzo, spessore, n, lati) {
   for (let i = 0; i < n; i++) {
     const centro = (r + mozzo) / 2
     const u = (r - mozzo) * .28, v = centro * Math.sin(Math.PI / n) * .52
-    fori.push(anello(centro, u, v, i * TAU / n, lati === 20 ? 10 : 6))
+    fori.push(anello(centro, u, v, i * TAU / n, lati === 20 ? 8 : 6))
   }
   const pos = [], ind = [], lontano = []
   const punti = [...esterno, ...fori.flat()], m = punti.length, h = spessore / 2
@@ -61,7 +61,7 @@ export function riscontro(r, y) {
   return [g, 0xf1ae2f, r * .19, y]
 }
 
-// A distanza restano dodici meridiani. Le superfici accostate
+// A distanza restano dieci meridiani sulle ruote da trenta. Le superfici accostate
 // usano tutte la stessa successione senza spostare i vertici.
 export function corona(g) {
   const passo = g.parameters.points.length, n = g.parameters.segments
@@ -73,6 +73,28 @@ export function corona(g) {
       ind.push(a, b, a + 1, b + 1, a + 1, b)
     }
     i = j
+  }
+  // Sulle gomme e sui rulli teniamo i 30 meridiani del battistrada e
+  // delle spalle. Il canale del cerchio e gli anelli rientrati di almeno
+  // 20 mm ne usano 15. Tutte le sezioni conservano vertici e normali, anche
+  // quelli richiamati soltanto dal livello a distanza.
+  if (n === 30) {
+    const raggi = g.parameters.points.map(p => p.x), esterno = Math.max(...raggi)
+    const salti = raggi.map(r => passo === 2 || esterno - r >= .02 ? 2 : 1)
+    if (salti.includes(2)) {
+      const vicino = []
+      for (let k = 0; k < passo - 1; k++) {
+        const a = salti[k], b = salti[k + 1]
+        // Avanza sull'anello il cui prossimo vertice è più vicino
+        // in angolo. Al cambio di passo si formano tre triangoli per settore.
+        for (let i = 0, j = 0; i < n || j < n;) {
+          const s = i * passo + k, t = j * passo + k + 1
+          if (i + a <= j + b) { vicino.push(s, s + a * passo, t); i += a }
+          else { vicino.push(t + b * passo, t, s); j += b }
+        }
+      }
+      g.setIndex(vicino)
+    }
   }
   return g
 }

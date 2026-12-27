@@ -313,6 +313,38 @@ function contorno(V, passo = 1) {
   for (let i = 1; i < Q.length; i++) { const a = Q[i - 1], b = Q[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1e-3) continue; const n = Math.ceil(L / passo); for (let k = 1; k <= n; k++) R.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]) }
   return R
 }
+/** Le nervature seguono già un guscio campionato. Sui tratti quasi diritti
+ * i gomiti aggiungono molti anelli sovrapposti. Conserva una sezione se
+ * anche un solo punto del suo perimetro si discosta di oltre 1 mm dalla
+ * corda corrispondente. Normali, raggi e sezioni di estremità restano quelli
+ * del tubo originale. Al momento della fusione posa() copia solo gli indici usati. */
+export function profiloCarena(punti, r, raggio, lati) {
+  const g = gomiti(punti, r, raggio, lati), p = g.attributes.position
+  const passo = lati + 1, indici = []
+  const a = new THREE.Vector3(), d = new THREE.Vector3(), v = new THREE.Vector3()
+  function tratto(i, j) {
+    let limite = .001 ** 2, taglio = -1
+    for (let k = 0; k < lati && j > i + 1; k++) {
+      a.fromBufferAttribute(p, i * passo + k)
+      d.fromBufferAttribute(p, j * passo + k).sub(a)
+      const l2 = d.lengthSq()
+      for (let t = i + 1; t < j; t++) {
+        v.fromBufferAttribute(p, t * passo + k).sub(a)
+        const f = l2 ? Math.min(1, Math.max(0, v.dot(d) / l2)) : 0
+        const scarto = v.addScaledVector(d, -f).lengthSq()
+        if (scarto > limite) { taglio = t; limite = scarto }
+      }
+    }
+    if (taglio !== -1) { tratto(i, taglio); tratto(taglio, j); return }
+    for (let k = 0; k < lati; k++) {
+      const u = i * passo + k, w = j * passo + k
+      indici.push(u, u + 1, w, w, u + 1, w + 1)
+    }
+  }
+  tratto(0, p.count / passo - 1)
+  return g.setIndex(indici)
+}
+
 /** V = mezza pianta [x, z, raggio] dalla bocca (z negativa) al fondo. bocca = [z dove il labbro comincia ad alzarsi, di quanto, fin dove in quota]. */
 function carena(C, V, { bocca = [-5.4, 1.15, 5.1], piatto = false } = {}) {
   const P = contorno(V), W = Math.max(...V.map((v) => v[0])), a = V[0][1], b = V.at(-1)[1], zc = (a + b) / 2, H = (b - a) / 2, [zb, su, ym] = bocca, yb = 3.25
@@ -339,8 +371,8 @@ function carena(C, V, { bocca = [-5.4, 1.15, 5.1], piatto = false } = {}) {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); C.add([[g]], m); return K
     },
     /** Nervature e giunti: tubicini lungo le righe, a passo costante sul giro. */
-    costole(righe, ogni, r, m, f = 0.01) { const p = [], L = lungo.at(-1), n = Math.round(L / ogni); for (let k = 0; k < n; k++) { const q = presso((k + 0.5) * L / n); p.push([gomiti(righe.map(([i, y]) => punto(q, i, y, f)), r, 0.02, 4)]) } C.minuto(p, m); return K },
-    filo(i, y, r, m, f = 0) { C.minuto([[gomiti(P.map((p) => punto(p, i, y, f)), r, 0.01, 5)]], m); return K },
+    costole(righe, ogni, r, m, f = 0.01) { const p = [], L = lungo.at(-1), n = Math.round(L / ogni); for (let k = 0; k < n; k++) { const q = presso((k + 0.5) * L / n); p.push([profiloCarena(righe.map(([i, y]) => punto(q, i, y, f)), r, 0.02, 4)]) } C.minuto(p, m); return K },
+    filo(i, y, r, m, f = 0) { C.minuto([[profiloCarena(P.map((p) => punto(p, i, y, f)), r, 0.01, 5)]], m); return K },
     /** Una scritta stesa sul fianco del guscio (lato ±1), o sulla testata di fondo (lato 0: da x a x). */
     nome(lato, da, al, righe, testo, sotto, stile) {
       const n = 10
