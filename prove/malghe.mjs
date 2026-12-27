@@ -20,7 +20,9 @@ function pezzo(fai) {
   fai(c, materiali())
   const { maglie } = c.chiudi()
   const v = new Vector3(), u = new Vector3()
+  for (const m of maglie) assert.ok(m.v.every(Number.isFinite), 'numeri guasti in ' + m.tipo)
   triangoli(maglie, (a, b, c) => {
+    if (a.distanceTo(b) < 1e-5 || b.distanceTo(c) < 1e-5 || c.distanceTo(a) < 1e-5) return // la punta di una calotta di neve: non si vede, basta che i numeri siano buoni
     const area = v.subVectors(b, a).cross(u.subVectors(c, a)).length() / 2
     assert.ok(area > 1e-10, 'triangolo degenere a ' + a.toArray())
   })

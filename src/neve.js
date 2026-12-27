@@ -26,7 +26,7 @@ export function ghiaccio(M, x, z, margine) {
 
 /** Aggiorna d.fresca (0 battuto, 1 fuoripista), d.gelo, d.fonda (metri di fresca) e d.affondo (metri che stai sotto). */
 export function neveSotto(d, M, p, dt, chi) {
-  const fr = limita((-0.5 - p.margine) / 3, 0, 1) * (1 - (M.battuto?.(d.x, d.z) ?? 0)) * (M.lontanoDaStazioni?.(d.x, d.z) ?? 1) // spianata attorno alle stazioni; sui percorsi segreti la neve è già pestata
+  const fr = limita((-0.5 - p.margine) / 3, 0, 1) * (1 - (M.battuto?.(d.x, d.z) ?? 0)) * (M.lontanoDaStazioni?.(d.x, d.z) ?? 1) * (1 - (M.calpestato?.(d.x, d.z) ?? 0)) // spianata attorno alle stazioni; sui percorsi segreti la neve è già pestata
   const nuova = M.nevicata?.sotto(d.x, d.z, p.margine) ?? 0 // quella appena caduta (src/nevicata.js): anche in pista si affonda un poco
   d.fresca = Math.max(fr * fr * (3 - 2 * fr), 0.62 * liscio(0.015, 0.16, nuova))
   d.gelo = fr > 0.05 ? 0 : ghiaccio(M, d.x, d.z, p.margine) * (1 - liscio(0.01, 0.07, nuova))

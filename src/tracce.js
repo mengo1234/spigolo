@@ -52,12 +52,20 @@ export class Tracce {
   }
 
   /** Quanti pezzi di traccia restano, secondo il livello di qualità (fino al posto riservato). */
-  lunga(n) { this.usa = Math.min(this.n, Math.round(n)); this.ult = null; this.era++; this.k = this.k % this.usa + (this.k >= this.usa ? this.usa : 0); this.g.setDrawRange(0, Math.min(this.k, this.usa) * 2 * (C - 1) * 6) }
+  lunga(n) {
+    n = Math.min(this.n, Math.round(n)); if (this.memoria) { n -= n % 20; if (n !== this.usa) { this.memoria.salvaTutto(Math.min(this.k, this.usa), this.visto); this.k = 0; this.P.array.fill(0) } }
+    this.usa = n; this.ult = null; this.era++; this.k = this.k % this.usa + (this.k >= this.usa ? this.usa : 0); this.g.setDrawRange(0, Math.min(this.k, this.usa) * 2 * (C - 1) * 6) }
 
   /** Alza la matita: la traccia di prima resta dov'è. */
   azzera() { this.ult = null }
+  /** Da adesso le tracce più vecchie dell'anello non si perdono: le tiene memoria-neve.js. */
+  ricorda(Memoria) {
+    const M = this.memoria = new Memoria({ quale: 'tracce', lungo: 20, giunta: 0, margine: 30, quota: (x, z) => this.quota(x, z), maglie: [this.mesh], attributi: [[this.P, 4 * C * 3, 0, 'position'], [this.T, 4 * C * 4, 0, 'tinta'], [this.S, 4 * C * 3, 0, 'striscia']],
+      indici: [(k, g) => { for (let s = k * 2; s < k * 2 + 2; s++) for (let j = 0; j < C - 1; j++) { const a = s * 2 * C + j, b = a + C; g.push(a, a + 1, b, b, a + 1, b + 1) } }] })
+    M.riempi = (q, A, resta) => { if (q === 1) for (let i = 3; i < A.length; i += 4) A[i] *= resta }
+  }
   /** Neve di nuovo intatta. */
-  svuota() { this.ult = null; this.era++; this.k = 0; this.g.setDrawRange(0, 0); this.quote.clear(); this.casella = null }
+  svuota() { if (this.memoria) { this.memoria.scorda(); this.P.array.fill(0) } this.ult = null; this.era++; this.k = 0; this.g.setDrawRange(0, 0); this.quote.clear(); this.casella = null }
 
   /** Dove si è già passati il segno nuovo pesa meno: un solco sopra l'altro confonde la neve, non la fa sempre più blu. */
   gia(x, z) {
@@ -119,6 +127,7 @@ export class Tracce {
    * (per più sciatori nello stesso disegno); senza, è quella di chi gioca.
    */
   aggiungi(piedi, dir, o, penna = this) {
+    if (this.k > this.usa - 40) this.memoria?.salva(this.k % this.usa, this.usa, this.visto)
     const p = piedi[0]; let u = penna.ult; const d = u ? Math.hypot(p.x - u.x, p.z - u.z) : 0
     if (u && (d > SALTO || u.era !== this.era || this.k - u.slot >= this.usa)) u = null // spostati di colpo: si ricomincia da qui
     const fai = (q, v, w) => { const r = q.map((f) => this.sezione(f, v, w)); if (!r[1]) r[1] = r[0].map((f) => [...f.slice(0, 6), 0, f[7]]); return r } // la tavola lascia un solco solo

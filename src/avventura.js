@@ -25,6 +25,7 @@ import { Guida, Rete } from './guida.js'
 import { Azione } from './azione.js'
 import { Animali } from './animali.js'
 import { Urti } from './urti.js'
+import { neveCalpestata } from './neve-calpestata.js'
 
 const scarto = (t) => `${t < 0 ? '−' : '+'}${Math.abs(t).toFixed(1).replace('.', ',')}`
 const secondi = (t) => `${t.toFixed(1).replace('.', ',')} s`
@@ -55,6 +56,7 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   await calma(); giochi.arreda({ altezza, libero, gare, sorprese, mappa, percorsi, gente })
   await calma(); parcheggiaGatti(mondo, altezza, (x, z) => libero(x, z) && festa.posti.every((q) => Math.hypot(x - q.x, z - q.z) > 22))
   await calma(); const pista = arredaPista({ mondo, altezza, libero: (x, z) => libero(x, z) && !giochi.percorsi.occupa(x, z, 5) && festa.posti.every((q) => Math.hypot(x - q.x, z - q.z) > q.w / 2 + 6) && sorprese.pupazzi.every((q) => Math.hypot(x - q.x, z - q.z) > 7) }) // motoslitte, rastrelliere, panchine: src/arredo-pista.js
+  { const qui = {}; mondo.calpestato = neveCalpestata(pista.posti.rastrelliera, { margine: (x, z) => mondo.piste.vicina(x, z, qui).margine, altezza, chiuso: (x, z) => !!mondo.urto(x, z) }) }
   await calma(); mondo.urti = new Urti(mondo) // alberi, cartelli, paline, reti, persone: che cosa succede quando ci si va contro
   mondo.mezzi = new Mezzi(mondo) // motoslitte e gatti da rubare e guidare: src/guidare.js
   // niente massi addosso alle sorprese, sulle rincorse, sugli atterraggi e sui gatti

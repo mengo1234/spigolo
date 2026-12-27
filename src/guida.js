@@ -7,16 +7,16 @@ const giro = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 export class Rete {
   /** piste: [{ p: [[x, z]…], w }], impianti: [{ nome, valle, monte, L }], quota(x, z), uscita(imp) → [x, z, rotta] */
   constructor({ piste, impianti, quota, uscita }) {
-    const X = [], Z = [], Q = [], P = [], archi = [], aggiungi = (x, z, p) => { X.push(x); Z.push(z); Q.push(quota(x, z)); P.push(p); archi.push([]); return X.length - 1 }
+    const X = [], Z = [], Q = [], P = [], archi = [], mezza = [], aggiungi = (x, z, p) => { X.push(x); Z.push(z); Q.push(quota(x, z)); P.push(p); archi.push([]); return X.length - 1 }
     const unisci = (a, b, costo) => { const d = Math.hypot(X[a] - X[b], Z[a] - Z[b]), su = Q[b] - Q[a]; if (su <= 0.035 * d + 0.4) archi[b].push([a, (costo ?? d) + Math.max(0, su) * 12]) } // archi all'indietro: da b si torna ad a
     piste.forEach((q, k) => {
       let prima = -1
       for (let i = 0; i < q.p.length; i++) {
         const [x, z] = q.p[i], [u, v] = q.p[i + 1] ?? q.p[i], L = Math.hypot(u - x, v - z), n = i + 1 < q.p.length ? Math.max(1, Math.round(L / 20)) : 1
-        for (let j = 0; j < n; j++) { const c = aggiungi(x + (u - x) * j / n, z + (v - z) * j / n, k); if (prima >= 0) { unisci(prima, c); unisci(c, prima) } prima = c }
+        for (let j = 0; j < n; j++) { const c = aggiungi(x + (u - x) * j / n, z + (v - z) * j / n, k); mezza[c] = (q.l?.[i] ?? q.w) / 2; if (prima >= 0) { unisci(prima, c); unisci(c, prima) } prima = c }
       }
     })
-    Object.assign(this, { X, Z, Q, P, archi }); this.celle = new Map()
+    Object.assign(this, { X, Z, Q, P, archi, mezza }); this.celle = new Map()
     const n = X.length; for (let i = 0; i < n; i++) this.semina(i)
     for (let a = 0; a < n; a++) for (const b of this.attorno(X[a], Z[a], 32)) if (P[a] !== P[b]) { const d = Math.hypot(X[a] - X[b], Z[a] - Z[b]); if (d < 9 + (piste[P[a]].w + piste[P[b]].w) / 4 && Math.abs(Q[a] - Q[b]) < 0.45 * d + 1.5) unisci(a, b, d + 4) }
     this.impianti = impianti.map((imp) => {
@@ -58,7 +58,7 @@ export class Rete {
     if (!imp) punti.push([meta.x, meta.z])
     if (punti.length > 1) { const [a, b] = punti, ux = b[0] - a[0], uz = b[1] - a[1], t = ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz || 1); if (t > 0) punti.splice(0, 1, [a[0] + ux * Math.min(1, t), a[1] + uz * Math.min(1, t)]) }
     for (let i = 1; i < punti.length; i++) lunga += Math.hypot(punti[i][0] - punti[i - 1][0], punti[i][1] - punti[i - 1][1])
-    return { punti, imp, meta, lunga: lunga + Math.hypot(punti[0][0] - x, punti[0][1] - z) }
+    return { punti, imp, meta, mezza: this.mezza[n] ?? 0, lunga: lunga + Math.hypot(punti[0][0] - x, punti[0][1] - z) }
   }
 }
 
@@ -108,7 +108,7 @@ export class Guida {
   /** La mano leggera: se non stai curvando tu, ai bivi gli sci prendono la strada giusta. */
   mira(x, z, rotta) {
     const S = this.strada; if (!S || this.spento) return null
-    const p = avanti(S.punti, x, z, 20); if (p.d > 16) return null
+    const p = avanti(S.punti, x, z, 20); if (p.d > Math.max(16, S.mezza + 4)) return null // su una pista larga si sta anche lontani dal mezzo
     const a = Math.atan2(p.x - x, z - p.z); return Math.abs(giro(a - rotta)) < 1.25 ? a : null
   }
 

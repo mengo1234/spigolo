@@ -195,7 +195,7 @@ export function cantiere(sito = {}) {
     mucchio(n, m, punto, pieno) { if (sito.manto) (G.userData.mucchi ??= []).push({ n, m, punto, pieno }); else C.add([[griglia(n, m, punto)]], C.neve, false) },
     cumulo(x, z, w, d, h, seme = x * 3.1 + z) {
       // a raggiera: gli anelli stanno fitti sul bordo, dove si vede, e l'orlo muore tondo nella neve invece che a spigoli
-      const n = w + d > 7 ? 40 : 30, R = [0, 0.3, 0.5, 0.66, 0.82, 0.98, 1.16, 1.38], H = [1, 1, 0.9, 0.68, 0.42, 0.2, 0.07, 0], ultimo = R.length - 1
+      const n = w + d > 7 ? 40 : 30, R = [0, 0.3, 0.5, 0.66, 0.82, 1, 1.24, 1.6], H = [1, 1, 0.9, 0.68, 0.41, 0.18, 0.05, 0], ultimo = R.length - 1
       C.mucchio(R.length - 1, n, (i, j) => {
         const a = -(j % n) / n * 2 * PI, c = Math.cos(a), s = Math.sin(a), r = R[i] / (Math.abs(c) ** 2.8 + Math.abs(s) ** 2.8) ** (1 / 2.8) * (1 + 0.09 * Math.sin(a * 3 + seme) + 0.055 * Math.sin(a * 7 + seme * 2) + 0.03 * Math.sin(a * 13 + seme * 5))
         const px = x + c * r * w / 2, pz = z + s * r * d / 2

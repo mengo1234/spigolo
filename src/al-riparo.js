@@ -63,7 +63,13 @@ export function gestoScrolla(c, f, libere, seme) {
   if (i < 0) return; const s = i ? -1 : 1, o = i ? B.R : B.L, k = liscio(.40, .54, f) * (1 - liscio(.88, 1, f)), u = .5 + .5 * Math.cos(liscio(.52, .90, f) * Math.PI * 4) // due passate, dal collo alla spalla
   const [bx, by, bz] = sulBusto(c, i); c.mano(i, lerp(bx, -s * lerp(.215, .10, u), k), lerp(by, lerp(1.445, 1.535, u), k), lerp(bz, lerp(.075, .055, u), k) + .06 * Math.sin(Math.PI * k), 0); if (k > .2) { c.gomito(i, s * .5, -.6, .9); c.palmo(i, 0, -.5, -.8, -s * .8, .3, .2); c.dita(i, .15, .2) } T[B.ty] += -s * -10 * k; T[B.sy] += s * 6 * k
 }
-const PUNTO = new THREE.Vector3()
+const PUNTO = new THREE.Vector3(), POSATE = ['forchetta', 'coltello', 'cucchiaio'], POSA = .26 // quanto dura posare, in parti del gesto
+/** La posata appoggiata sul tavolo: `M` è la matrice in mano, `c` lo stato del cappuccio (c.posa.w quanto è posata). */
+export function posataSulTavolo(M, S, alto, k) {
+  const e = M.elements, w = S.w; if (!(w > 0)) { S.m = null; return }
+  if (!S.m) { const l = Math.hypot(e[0], e[2]) || 1, x = e[0] / l * k, z = e[2] / l * k; S.m = [x, 0, z, 0, z, 0, -x, 0, 0, k, 0, 0, e[12], alto + .006, e[14], 1] } // distesa, nel verso in cui la teneva
+  for (let i = 0; i < 15; i++) e[i] += (S.m[i] - e[i]) * w
+}
 
 export class AlRiparo {
   constructor(persone) { this.vive = new PorteVive(); this.P = persone; this.nevica = false; this.t = 0; this.volta = 0 }
@@ -100,7 +106,14 @@ export class AlRiparo {
     if (v === 'entra') { c.vuole = null; p.lasciate = false; p.corpo.siede = 0; p.saluta = 0; p.tf = 0; if (via) { this.sparisce(p); return true } p.rif.stato = 'entra'; p.passa = 0; return true }
     if (via) { c.vuole = null; if (v === 'copre') { c.gi = 1; if (c.alza) c.su = 1 } else if (v === 'giu') { c.su = 0; if (p.spec.portato) c.gi = 0 } this.scrivi(p); return false }
     if (v === 'copre' && c.gi < 1) { if (!this.libere(p, 2) || p.d.via) { c.fra = 3; if (!p.d.via && !p.cose.some((q) => q.lato !== 'T' && q.lato !== 'Z' && !q.via)) c.vuole = null; return false } c.fa = 'giubbotto'; c.f = 0; return false }
-    c.vuole = null; if (v === 'copre' && c.alza && c.su < 1) { c.fa = 'cappuccio'; c.f = 0 } else if (v === 'giu') { c.fa = 'giu'; c.f = 0 } return false
+    const posa = this.daPosare(p); if (posa === false && (v === 'giu' || c.alza && c.su < 1)) { c.fra = 2.5; return false } // mani piene e nessun tavolo: si aspetta
+    c.vuole = null; c.posa = null; if (v === 'copre' && c.alza && c.su < 1) c.fa = 'cappuccio'; else if (v === 'giu') c.fa = 'giu'; else return false
+    c.f = posa ? -POSA : 0; if (posa) c.posa = { q: posa, i: posa.lato === 'R' ? 1 : 0 }; return false
+  }
+  /** Con tutte e due le mani occupate: la posata da appoggiare sul tavolo prima del gesto, `false` se non c'è dove posare, `null` se una mano è già libera. */
+  daPosare(p) {
+    const m = p.cose.filter((q) => !q.via && (q.lato === 'L' || q.lato === 'R' || q.lato === 'X' && q.tipo !== 'coperta' && q.tipo !== 'boccone')); if (!m.some((q) => q.lato === 'X') && m.length < 2) return null
+    const L = m.filter((q) => POSATE.includes(q.tipo)); return p.d.fa === 'siede' && L.length ? L.find((q) => (q.lato === 'R' ? 1 : 0) === (p.seme & 1)) ?? L[0] : false
   }
   /** Le mani che non reggono niente. */
   libere(p, quante = 0) { const o = [true, true]; for (const q of p.cose) if (!q.via && (q.lato === 'L' || q.lato === 'R')) o[q.lato === 'R' ? 1 : 0] = false; else if (!q.via && q.lato === 'X') o[0] = o[1] = false; if (!FERMI.includes(p.d.fa)) return quante ? false : [false, false]; return quante ? (o[0] ? 1 : 0) + (o[1] ? 1 : 0) >= quante : o }
@@ -108,9 +121,12 @@ export class AlRiparo {
   gesto(p, dt) {
     const c = p.cop, O = p.corpo.posa._orli; if (!c) return; this.stacca(p, O)
     if (!c.fa && !c.vuole && O?.neve > .5 && p.dist < 45 && p.davanti && p.rif.stato === 'festa' && !p.d.recita && (c.scrolla = (c.scrolla ?? 2 + 9 * Math.random()) - dt) < 0) { c.scrolla = 14 + 26 * Math.random(); if (FERMI.includes(p.d.fa) && !(p.saluta > 0)) { c.fa = 'scrolla'; c.f = 0 } }
-    if (!c.fa) return; const C = p.corpo; c.f += dt / DURA[c.fa] * (.88 + .3 * caso(p.seme * 2.3)); const f = Math.min(1, c.f)
-    if (c.fa === 'scrolla') { gestoScrolla(C, f, this.libere(p), p.seme); if (f > .08 && f < .9) scuoti(O, dt * (f < .5 ? 1.6 : .9)) } else if (c.fa === 'giubbotto') { scuoti(O, dt * 1.2); gestoGiubbotto(C, f); c.gi = Math.max(.01, liscio(.08, .97, f) * .5 + Math.min(1, Math.max(0, (f - .08) / .89)) * .5) } else { const o = this.libere(p); if (!o[0] && !o[1]) o[p.seme & 1] = true; /* con le posate in mano ne basta una */ gestoCappuccio(C, f, o, c.fa === 'giu'); if (c.fa === 'giu' && f > .25) scuoti(O, dt * 3.2); const k = liscio(.27, .72, c.fa === 'giu' ? 1 - f : f); c.su = k }
-    if (f >= 1) { const era = c.fa; c.fa = null; if (era === 'scrolla') return; if (era === 'giubbotto') { c.gi = 1; if (c.alza) { c.vuole = 'copre'; c.fra = .25 } } else c.su = era === 'giu' ? 0 : 1 } this.scrivi(p)
+    if (!c.fa) return; const C = p.corpo; c.f += dt / DURA[c.fa] * (.88 + .3 * caso(p.seme * 2.3)); const g = c.f, fine = c.posa ? 1 + POSA : 1, f = Math.min(1, Math.max(0, g))
+    if (c.posa) { // la mano scende accanto al piatto, lascia la posata, e alla fine torna a prenderla lì
+      const i = c.posa.i, o = i ? B.R : B.L, T = C.T, w = liscio(-POSA, -.06, g) * (1 - liscio(1.06, fine, g)); T[o] = lerp(T[o], (i ? -1 : 1) * .23, w); T[o + 1] = lerp(T[o + 1], ((p.m.tavolo ?? .783) + .035) / C.k, w); T[o + 2] = lerp(T[o + 2], Math.max(.30, T[o + 2]), w); c.posa.w = liscio(-.07, .01, g) * (1 - liscio(.99, 1.07, g))
+    }
+    if (c.fa === 'scrolla') { gestoScrolla(C, f, this.libere(p), p.seme); if (f > .08 && f < .9) scuoti(O, dt * (f < .5 ? 1.6 : .9)) } else if (c.fa === 'giubbotto') { scuoti(O, dt * 1.2); gestoGiubbotto(C, f); c.gi = Math.max(.01, liscio(.08, .97, f) * .5 + Math.min(1, Math.max(0, (f - .08) / .89)) * .5) } else { const o = this.libere(p); if (c.posa) o[c.posa.i] = true; else if (!o[0] && !o[1]) o[p.seme & 1] = true; /* con le posate in mano ne basta una */ gestoCappuccio(C, f, o, c.fa === 'giu'); if (c.fa === 'giu' && f > .25) scuoti(O, dt * 3.2); const k = liscio(.27, .72, c.fa === 'giu' ? 1 - f : f); c.su = k }
+    if (g >= fine) { const era = c.fa; c.fa = null; c.posa = null; if (era === 'scrolla') return; if (era === 'giubbotto') { c.gi = 1; if (c.alza) { c.vuole = 'copre'; c.fra = .25 } } else c.su = era === 'giu' ? 0 : 1 } this.scrivi(p)
   }
   /** La neve che si stacca cade a grumi, da dove stava: testa e spalle. */
   stacca(p, O) {

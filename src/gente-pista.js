@@ -1,6 +1,7 @@
 // Gli altri sciatori: seguono le piste ognuno al suo livello, ti schivano se possono, e se li centri cadono e protestano.
 // Ogni tanto si fermano sul bordo, dove spiana: a riprendere fiato, a sistemarsi lo scarpone, ad aspettare qualcuno. Mai sul ripido e mai in mezzo.
 // Qui ci si muove e ci si disegna. Chi pensa è cervello.js; quanti sono e dove nascono affollamento.js; i gruppi gruppi-pista.js; le classi scuola-sci.js; le parole frasi.js e parlata.js.
+import { passaFraIRami } from './palchi.js'
 import { vivo } from './vivo.js'
 import { qualita } from './qualita.js'
 import * as THREE from 'three'
@@ -325,6 +326,7 @@ export class AltriSciatori {
         else if (pensava && salta > 0.05 && salta < 9 && Number.isFinite(y0)) { n.rx = x0 - n.x; n.rz = z0 - n.z; n.ry = y0 - n.y } n.va = lontano ? [0, 0, 0] : null; if (lontano) (n.qb ??= new THREE.Quaternion()).copy(n.g.quaternion)
         if (n.rx || n.rz) { const k = Math.exp(-h * 5); n.rx *= k; n.rz *= k; n.ry *= k; if (Math.abs(n.rx) + Math.abs(n.rz) < 0.02) n.rx = n.rz = n.ry = 0; else if (n.stato !== 'fermo' || dist > 25) { n.g.position.x += n.rx; n.g.position.z += n.rz; n.g.position.y += n.ry } }
       }
+      if (dist < 60 && !n.giu) passaFraIRami(n, n.x, n.y, n.z, dist) // i rami si aprono anche per loro: src/palchi.js
       this.sfuma(n, dist); if (n.alto && !n.giu) n.g.position.y += n.alto
       // l'ombra solo a chi è vicino: lontano non si vede e costa
       const ombra = dist < 45
