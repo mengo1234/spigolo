@@ -118,8 +118,11 @@ A recupero Codex e scarponi: `prove/ghette.mjs` era rossa già prima, il gambale
 - `src/festa.js` `pavimento()`: chi cammina su una terrazza sta sulle assi, non sulla neve sotto.
 - Prova: `prove/mezzi.mjs nevica` (CASA=, CHE=cappuccio,giubbotto).
 
-### Da fare prima di pubblicare (27/12, 05:30)
-L'unione è costruita ma NON ancora vista partire: sul PC cade la pagina di qualunque versione, anche quella online, con Chrome, Edge e il browser dell'app (caduta nella composizione dei caratteri). Riavviato il PC: `prove/memoria.mjs` (deve arrivare a `gente:true`), `prove/mezzi.mjs nevica`, `apiedi`, poi giro del browser e pubblicazione.
+**La porta del rifugio si apre davvero** (27/12, finito, chiesto da chi gioca).
+- `src/porta-viva.js`: le facce dell'anta si prendono dalla maglia della casa (stessi vertici, un indice suo) e girano sui cardini, con l'andito dietro; poi tornano a posto. Chi entra o esce chiede il turno con `turno()`: uno alla volta, gli altri aspettano. Prova: `prove/porte-vive.mjs` (18 porte).
+- Chi fa un ingresso nuovo: basta `C.soglia` + `C.cardine` (li mette da sola l'apertura `porta`). Le vetrate non si attraversano più.
+- Il berretto si schiaccia sotto il cappuccio alzato. `neve-tetti.js`: niente triangoli senza area.
+- Prove nel browser su questo PC: Chrome cade mentre compone le scritte sui cartelli, anche sul sito vecchio. Si lancia `node --import ./prove/muto.mjs prove/<nome>.mjs`: spegne solo quelle scritte nel browser di prova.
 **Capelli da lontano, riprese più indietro, grafica alta nelle scene** (27/12, finito, chiesto da chi gioca).
 - `src/telo-capelli.js`: lunghi, caschetto, coda, chignon e trecce oltre i 5 metri sono un telo chiuso (`TELI` in `persone-corpo.js`), senza strisce e più leggero di prima. Ho riabbassato i limiti di `capelli-vicini`, `chioma-lunga` e `ciocche-dialoghi`.
 - Nelle scene (dialoghi, banco, arresto, seggiovia, finale) la grafica sale di un livello e poi torna: `Regolatore.inScena` in `qualita.js`, acceso da `scena.bella` in `main.js`. Se la macchina non regge rientra subito e la volta dopo prova con meno. Sul telefono sale solo la finezza dell'immagine; un livello scelto a mano resta quello.
