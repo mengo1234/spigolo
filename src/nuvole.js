@@ -12,7 +12,7 @@ const MISURA = [1, 1.2, 0.82, 0.95, 1.1, 0.7, 1.3, 0.85, 1.25, 0.6, 0.85, 1.4, 1
 const FAMIGLIE = [
   { madri: [0, 6, 4, 2, 10, 8, 15, 6], figlie: [3, 5, 7, 9, 1, 9, 15, 5], su: 0, da: 1300, a: 4400 }, // cumuli
   { madri: [1, 9, 15, 0, 9, 3, 8, 9], figlie: [5, 7, 9, 5, 3, 7, 9, 5], su: 60, da: 800, a: 1700 }, // cumuli piccoli, di bel tempo
-  { madri: [11, 1, 11, 3], figlie: [3, 11, 7, 1], su: 350, da: 2200, a: 4200 }, // banchi e strati a rotoli
+  { madri: [1, 11, 6, 1], figlie: [3, 5, 7, 1], su: 350, da: 2200, a: 4200 }, // banchi e strati a rotoli
   { madri: [12], figlie: [12, 12, 7, 12], su: 2300, da: 2400, a: 4200, piatta: 0.55 }, // pecorelle
   { madri: [13, 14], figlie: [14, 14, 13], su: 1700, da: 1900, a: 4200, piatta: 0.7 }, // lenticolari, dietro le creste
   { madri: [17, 18], figlie: [18, 17], su: 4300, da: 3600, a: 6500, piatta: 0.5 }, // cirri, i più alti
@@ -64,9 +64,9 @@ export class Nuvole {
         vec3 fondo=cieloVerso(vec3(r.x,max(r.y,.02),r.z));
         float s=max(dot(r,uSoleVero),0.), avanti=1.+1.1*pow(s,10.)+2.6*pow(s,60.);
         float su=smoothstep(.0,.34,vAlta+(g1-.45)*.25), gobbe=mix(.34,1.05,smoothstep(.03,.52,a.b));                          // col sole alle spalle il rilievo resta: le conche sono più scure, la base è in ombra
-        vec3 sole=mix(uSoleC,vec3(dot(uSoleC,vec3(.3,.5,.2))),.45*smoothstep(.15,.45,uSoleVero.y));
+        vec3 sole=mix(uSoleC,vec3(dot(uSoleC,vec3(.3,.5,.2))),.45*smoothstep(.15,.45,uSoleVero.y)); float basso=1.-smoothstep(.10,.40,uSoleVero.y); sole*=mix(vec3(1.),vec3(.66,.56,.46),basso);   // col sole basso l'occhio è già aperto: più colore, meno bianco
         float chi=dot(a.rgb,vA)+dot(b,vB)*gobbe*mix(.46,1.,su); chi*=mix(.50,1.,smoothstep(.06,.46,chi))*mix(.80,1.,su); chi*=1.28/(1.+chi*.62);   // bianca solo dove il sole batte in pieno: conche, fianchi e base restano grigi
-        vec3 c=sole*chi*.405*avanti+uCubo[2]*(.09+.30*a.b)*(.62+.38*su)+uRimbalzo*(.02+.10*b.r);
+        vec3 c=sole*chi*.405*avanti+uCubo[2]*(.09+.30*a.b)*(.62+.38*su)*(1.-.28*basso)+uRimbalzo*(.02+.10*b.r);
         vec3 T=exp(-vL*(uRay+uAria.x)*1.35); c=c*T+fondo*(1.-T); de*=smoothstep(.012,.035,r.y);
         gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
