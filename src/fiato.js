@@ -40,10 +40,18 @@ export class Fiato {
 
   /** Quante volte il consumo normale, adesso. */
   sforzo(d, dt) {
+    if (d.piedi?.attivo) return this.camminando(d.piedi, d, dt)
     const y = d.y ?? null, su = y !== null && this.y !== null && !d.aria && d.v > 0.8 ? limita((y - this.y) / Math.max(dt, 1e-3) / d.v, 0, 0.5) : 0; this.y = y
     if (d.v < 0.6) return 0.25
     const v = d.v / 11, q = 0.52 + 0.3 * Math.min(2.6, v * v) + 0.5 * (d.raccolto ?? 0) * Math.min(1, v) + 0.75 * (d.fresca ?? 0) + 5 * su + 0.22 * Math.min(1, Math.abs(d.spigolo ?? 0) / 45) + 0.25 * Math.min(1, d.sbando ?? 0) + 0.3 * (d.racchette?.forza ?? 0)
     return q * (1 - 0.28 * this.v.caldo) // chi ha qualcosa di caldo in corpo consuma meno
+  }
+
+  /** A piedi: al passo quasi niente, di corsa parecchio, e nella neve alta o in salita si pagano le gambe. Un salto costa come qualche metro di corsa. */
+  camminando(P, d, dt) {
+    const n = P.saltati ?? 0; P.saltati = 0; this.y = null; const salti = n * 0.9 / Math.max(dt, 1e-3) * 0.6; if (P.nastro && d.v < 0.4) return 0.25; if (d.v < 0.4 || d.caduta) return 0.25 + salti
+    const v = d.v / 3.1, q = 0.35 + 0.62 * v * v, su = Math.max(0, limita(P.salita ?? 0, -1, 1)), fonda = (d.fresca ?? 0) * (0.5 + Math.min(1, (d.affondo ?? 0) / 0.35))
+    return (q * (1 + 1.5 * fonda) + 3.4 * su * v) * (1 - 0.28 * this.v.caldo) + salti
   }
 
   dai(quanta) { this.v.energia = limita(this.v.energia + quanta, 0, 1); if (this.v.energia > 0) this.sfinito = 0; this.guarda() }
@@ -56,7 +64,7 @@ export class Fiato {
     if (salita) { this.y = null; const r = Math.min(dt * 0.0045, 0.07 - this.seduto); if (r > 0) { this.seduto += r; V.energia = Math.min(1, V.energia + r) } } // seduti si riprende fiato: una corsa vale quasi un minuto di sci
     else {
       this.seduto = 0; if (d.caduta && !this.giu) V.energia -= 0.032
-      this.giu = !!d.caduta; this.affanno = d.male?.affanno ?? 0; if (d.male?.fatica) { V.energia -= d.male.fatica; d.male.fatica = 0 }
+      this.giu = !!d.caduta; this.affanno = Math.max(d.male?.affanno ?? 0, d.piedi?.attivo ? 0.9 * (d.piedi.corto ?? 0) : 0); if (d.male?.fatica) { V.energia -= d.male.fatica; d.male.fatica = 0 }
       V.energia = Math.max(fuori ? Math.min(V.energia, 0.03) : 0, V.energia - dt * BASE * this.sforzo(d, dt))
     }
     this.guarda(); if (V.energia <= 0 && !salita) this.sfinito += dt; else this.sfinito = 0

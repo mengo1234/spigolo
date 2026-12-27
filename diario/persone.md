@@ -110,6 +110,19 @@ A recupero Codex e scarponi: `prove/ghette.mjs` era rossa già prima, il gambale
 - Resta debole: le facce di base sono due; a media distanza i capelli lunghi sono ancora a strisce; ricci e frangia larghi; la gonna del dirndl fa qualche spigolo quando ballano. Mai provato su un telefono vero.
 - Prove: `volti`, `abiti-banco`, `divisa`, `scarpe-gente`, `calici-misure`, `strati-gambe`, `gambe-pista`, `pantaloni-sagome`, `giacche-pista`, `capelli-berretti`, `berretti-misure`, `storia`, `corpi`, le quattro qui sopra e build passano.
 
+## Quando nevica (27/12)
+- `src/al-riparo.js`: ognuno decide una volta per nevicata: entra dalla porta (chi l'ha entro 20 m), si infila il giubbotto, si alza il cappuccio (anche sopra il berretto). Chi non si vede lo si ritrova già coperto. Quando smette: cappucci giù, chi era dentro esce.
+- `src/cappuccio-su.js`: cappuccio che si alza e giubbotto che si infila, tutto nel vertice sulla stoffa di `cappuccio-giacca.js`. Casella 221 della riga delle ossa = [cappuccio, giubbotto, neve addosso, portato + .22 col berretto].
+- `src/manto-gente.js`: la neve addosso. Si posa su quello che guarda in su, cade a grumi con l'accelerazione vera di testa e spalle, col vento della corsa, scrollandosi o abbassando il cappuccio.
+- `src/orli.js`: il cappuccio alzato è appeso alla testa: resta indietro quando ci si gira, si gonfia, il bordo sbatte.
+- `src/festa.js` `pavimento()`: chi cammina su una terrazza sta sulle assi, non sulla neve sotto.
+- Prova: `prove/mezzi.mjs nevica` (CASA=, CHE=cappuccio,giubbotto).
+
+**La porta del rifugio si apre davvero** (27/12, finito, chiesto da chi gioca).
+- `src/porta-viva.js`: le facce dell'anta si prendono dalla maglia della casa (stessi vertici, un indice suo) e girano sui cardini, con l'andito dietro; poi tornano a posto. Chi entra o esce chiede il turno con `turno()`: uno alla volta, gli altri aspettano. Prova: `prove/porte-vive.mjs` (18 porte).
+- Chi fa un ingresso nuovo: basta `C.soglia` + `C.cardine` (li mette da sola l'apertura `porta`). Le vetrate non si attraversano più.
+- Il berretto si schiaccia sotto il cappuccio alzato. `neve-tetti.js`: niente triangoli senza area.
+- Prove nel browser su questo PC: Chrome cade mentre compone le scritte sui cartelli, anche sul sito vecchio. Si lancia `node --import ./prove/muto.mjs prove/<nome>.mjs`: spegne solo quelle scritte nel browser di prova.
 **Capelli da lontano, riprese più indietro, grafica alta nelle scene** (27/12, finito, chiesto da chi gioca).
 - `src/telo-capelli.js`: lunghi, caschetto, coda, chignon e trecce oltre i 5 metri sono un telo chiuso (`TELI` in `persone-corpo.js`), senza strisce e più leggero di prima. Ho riabbassato i limiti di `capelli-vicini`, `chioma-lunga` e `ciocche-dialoghi`.
 - Nelle scene (dialoghi, banco, arresto, seggiovia, finale) la grafica sale di un livello e poi torna: `Regolatore.inScena` in `qualita.js`, acceso da `scena.bella` in `main.js`. Se la macchina non regge rientra subito e la volta dopo prova con meno. Sul telefono sale solo la finezza dell'immagine; un livello scelto a mano resta quello.
@@ -129,5 +142,5 @@ A recupero Codex e scarponi: `prove/ghette.mjs` era rossa già prima, il gambale
 **Impronte per tutti** (27/12, finito). Foglio `impronte-tutti.jpg`.
 - Le lasciano sulla neve tutti quelli che camminano o scappano: gente dei rifugi, chi fa a botte, sciatori senza sci, chi soccorre a piedi. Chi sta in piedi fermo sulla neve ha già sotto le sue orme e la strada da cui è arrivato. Sul legno ci pensa `orme-legno.js`, sull'asfalto niente.
 - Un solo disegno, `OrmeScarponi` di `src/passi-neve.js`: per chi gioca la suola si legge, per gli altri è appena accennata. Dove le orme si accavallano pesano meno: chi balla sul posto lascia neve pestata, non un buco nero.
-- A mani-bar: questo ramo contiene già il vostro (PR 44). `src/orme-gente.js` resta con le stesse funzioni (`orma`, `piedi`, `cammina`), ma disegna con `OrmeScarponi`; `ORME.mie` non c'è più, perché le orme di chi gioca le mette `a-piedi.js`. `IMPRONTA.scarpone` in `animali-tracce.js` non serviva più e l'ho tolto.
+- A mani-bar: `src/orme-gente.js` resta con le stesse funzioni (`orma`, `piedi`, `cammina`), ma disegna con `OrmeScarponi`; `ORME.mie` non c'è più, perché le orme di chi gioca le mette `a-piedi.js`. `IMPRONTA.scarpone` in `animali-tracce.js` ora non lo usa nessuno: l'ho lasciato, decidete voi.
 - A soccorsi: in `soccorsi-pista.js` una chiamata a `G.ormeDi`, definita in `panico.js`.

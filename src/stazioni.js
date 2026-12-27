@@ -124,7 +124,7 @@ function insegna(testo, sotto, { fondo = null, tinta = '#14336b', sotto: tenue =
 
 // ───────── Il cantiere: si aggiungono pezzi, alla fine si fondono per materiale
 export function cantiere(sito = {}) {
-  const G = new THREE.Group(), casse = new Map(), appoggi = [], giranti = new Giranti(), targhe = [], tratti = [], muri = (G.userData.muri = []), C = {
+  const G = new THREE.Group(), casse = new Map(), appoggi = [], giranti = new Giranti(), targhe = [], tratti = [], muri = (G.userData.muri = []), stazione = (G.userData.stazione = true), C = {
     G, appoggi, corda: sito.corda ?? (() => 3.7), suolo: sito.suolo ?? (() => 0), fune: sito.fune ?? sito.corda ?? (() => 3.7), passo: sito.passo ?? (() => 1), vFune: sito.vFune ?? 4.6, rampa: sito.rampa ?? 8.4, ...TINTE,
     /** Pezzi che girano (meccanica.js): attorno a `dove`, sull'asse `asse`, a `giri` radianti al secondo di linea. */
     gira(...q) { giranti.metti(...q) }, cinghia(...q) { giranti.cinghia(...q) },

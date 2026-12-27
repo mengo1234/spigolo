@@ -31,7 +31,7 @@ export class Quartiere {
     const G = yield* edificio({ tipo: 'isolato', case: lista }, subito); G.position.set(q.x, q.y, q.z); G.userData.quota = (x, z) => this.ap.altezza(x, z); yield
     for (const c of lista) if (c.che === 'biglietteria') { montaScale(G, c, this.ap); yield; montaQuadri(G, c, this.ap); yield } else if (c.che === 'tettoia') { const k = Math.cos(c.giro), s = Math.sin(c.giro); montaScale(G, { x: c.x + SCALA.x * k + SCALA.z * s, y: c.y + SCALA.y, z: c.z - SCALA.x * s + SCALA.z * k, giro: c.giro }, this.ap); yield }
     q.o = new THREE.Group(); q.o.add(G); q.G = G
-    if (G.userData.terra.muri.length) { q.neve = yield* appoggiaAPassi(this.ap, { x: q.x, y: q.y, z: q.z, rot: 0 }, G.userData.terra, { passo: 1, orlo: 6, cumulo: 0.5 }); q.o.add(q.neve) }
+    if (G.userData.terra.muri.length) { q.neve = yield* appoggiaAPassi(this.ap, { x: q.x, y: q.y, z: q.z, rot: 0 }, G.userData.terra, { passo: 1, orlo: 6, cumulo: 0.5, spalati: true }); q.o.add(q.neve) }
     this.gruppo.add(q.o); q.pronto = true; this.ap.mobili?.aggiungi(G)
   }
   mostra(q, si) { if (q.su === si) return; q.su = si; if (q.o) q.o.visible = si; for (const { c } of q.case) c.nascondi?.(si) }
