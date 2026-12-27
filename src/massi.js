@@ -74,7 +74,7 @@ export const MASSI = {
       const f = this.semina(i, j)
       for (let k = 0; k < f.length; k += 7) {
         const d = Math.hypot(f[k] - x, f[k + 2] - z); if (d > R || (f[k + 3] < 0.9 && d > 150)) continue
-        const t = f[k + 6] + (d < V * Math.min(1, 0.25 + f[k + 3] * 0.6) && n[f[k + 6]] < 40 ? 0 : d < V * (0.9 + f[k + 3] * 0.7) && n[f[k + 6] + 3] < 200 ? 3 : 6), g = this.gruppi[t]; if (n[t] >= g.instanceMatrix.count) continue
+        const t = f[k + 6] + (d < V * Math.min(0.6, 0.14 + f[k + 3] * 0.32) && n[f[k + 6]] < 40 ? 0 : d < V * (0.6 + f[k + 3] * 0.6) && n[f[k + 6] + 3] < 200 ? 3 : 6), g = this.gruppi[t]; if (n[t] >= g.instanceMatrix.count) continue
         // coricato un poco col pendio, mezzo sepolto; «suolo» dice alla neve fin dove risalire
         const s = f[k + 3], [gx, gz, y] = this.sotto(f, k); o.position.set(f[k], f[k + 1], f[k + 2]); o.rotation.set(f[k + 5], f[k + 4], f[k + 5] * 0.6); o.quaternion.premultiply(Q.setFromUnitVectors(su, nn.set(-gx * 0.55, 1, -gz * 0.55).normalize())); o.scale.setScalar(s); o.updateMatrix()
         g.geometry.attributes.suolo.setXYZ(n[t], gx, gz, y); g.setMatrixAt(n[t]++, o.matrix)

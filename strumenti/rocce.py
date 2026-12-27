@@ -40,7 +40,7 @@ def busta(F, C):
     if F['nome'] == 'gradoni':    # gradoni che escono da un pendio di 45 gradi: +z e' valle
         gobba = .56 * (1 - liscio(.75, 1.42, np.abs(x))) * (1 - liscio(.75, 1.25, np.abs(z))) - .16 - .4 * liscio(1.05, 1.5, np.maximum(np.abs(x), np.abs(z) * 1.18)); return gobba * 1.15 - (y + z * .95)
     if F['nome'] == 'pinnacoli':
-        punte = sum(h * np.minimum(.36 + .12 * a + .10 * b, np.maximum(0, 1 - np.hypot((x - a) / r, (z - b) / (r * .8)))) for a, b, h, r in [(-.55, .1, 1.9, .70), (.12, -.12, 3.2, .82), (.72, .12, 1.15, .6), (-1.0, -.1, .7, .45), (.4, .55, .7, .5)]); return punte - .38 - .45 * liscio(.85, 1.35, np.hypot(x * .95, z * 1.15)) - (y + z * .32)
+        cresta = 1.12 * (1 - liscio(.62, 1.3, np.abs(x + .05 + .2 * z))) * (1 - liscio(.22, .95, np.abs(z + .1 * np.sin(x * 4)))) * (1 - .30 * liscio(-.2, .9, x)) + .13 * np.sin(x * 6.1 + 1) * (1 - liscio(.5, 1.1, np.abs(x))); return cresta - .30 - .45 * liscio(.85, 1.35, np.hypot(x * .95, z * 1.15)) - (y + z * .32)
     if F['nome'] == 'dorso':
         gobba = .62 * (1 - liscio(.45, 1.5, np.hypot(x * .92, z * 1.08))) - .1 - .4 * liscio(1.0, 1.5, np.hypot(x * .9, z * 1.1)); return gobba - (y + z * .42)
     return None
@@ -57,7 +57,7 @@ def blocchi(F, P, r):
             L = lx * (.35 + 1.5 * r.random() ** 1.4); zs = -2.6 + r.random() * lz
             while zs < 2.6:
                 W = lz * (.6 + 1.0 * r.random()); c = np.array([xs + L / 2, (a + b) / 2, zs + W / 2]); m = np.array([L / 2, (b - a) / 2, W / 2]); zs += W
-                cm = B.T @ c; v = float(busta(F, cm)) + (r.random() - .5) * .16
+                cm = B.T @ c; v = float(busta(F, cm)) + (r.random() - .5) * (.42 if F['nome'] == 'pinnacoli' else .16)
                 if v < 0 or abs(cm[0]) > 1.9 or abs(cm[2]) > 1.8 or cm[1] < -1.9: continue
                 m = m * (1 + np.array([.06, .0, .06]) * r.random(3)) - .006; c = c + (r.random(3) - .5) * np.array([.07, .015, .07])
                 g = (r.random(3) - .5) * np.array([.10, .16, .10]); R = np.array([[1, -g[2], g[1]], [g[2], 1, -g[0]], [-g[1], g[0], 1]]) @ B; cm = B.T @ c
@@ -69,7 +69,7 @@ def blocchi(F, P, r):
                 d[s] = np.minimum(d[s], k)
             xs += L
     # il cuore chiude le fughe in fondo: le fratture sono profonde, ma non si vede attraverso
-    cuore = -busta(F, P).astype(np.float32) * .72 + .085; return np.maximum(np.minimum(d, cuore), -busta(F, P).astype(np.float32) - .24)   # niente resta in piedi da solo fuori dalla sagoma
+    cuore = -busta(F, P).astype(np.float32) * .72 + (.30 if F['nome'] == 'pinnacoli' else .085); return np.maximum(np.minimum(d, cuore), -busta(F, P).astype(np.float32) - (.34 if F['nome'] == 'pinnacoli' else .24))   # niente resta in piedi da solo fuori dalla sagoma
 
 def macigno(F, P, r):
     """Un masso caduto: un pezzo di quella roccia, tagliato da piani, con gli strati che sporgono e una spaccatura."""
