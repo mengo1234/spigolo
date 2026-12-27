@@ -17,7 +17,7 @@ function verifica(serie,n,lod) {
   const pista=serie==='scia'||serie==='fermo'
   const mosse=pista ? sarto.mosse(tavola,serie==='fermo') : null
   const gambe=g.index.array.filter(i=>zone[i]>>6===sarto.PARTE.gamba)
-  const primo=3*6*[12,8,4][lod] // bacino
+  const primo=6*[9*18,5*10,3*6][lod] // bacino (src/bacino-sagome.js)
   const passo=tagli[lod]*lati[lod]*6
   assert.equal(passo/3,cifre[lod])
   assert.equal(gambe.length,primo+2*passo)
