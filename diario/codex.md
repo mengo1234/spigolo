@@ -397,3 +397,5 @@ Tempi in ms su Chromium SwiftShader, mediana di cinque disegni a 840 × 560 con 
 | Corna 20 cm | 2047,5 | 1817,1 |
 | Cielo prima posizione | 166,0 | 177,0 |
 | Cielo seconda posizione | 177,6 | 179,1 |
+
+Passano il censimento con `--check`, `agganci-sagome`, `ultra-giro26`, `contatto-aggancio`, `morbidi-gente`, `feltro`, `berretti-misure`, `qualita` e la compilazione Vite. Con `PASSO_FISSO=1 QUALITA=leggera PORTA=5420 node prove/discesa-giro26.mjs` la demo di Racines scende di 40,8 m in pianta in sei secondi simulati e il fotogramma finale mostra 35 km/h. Il contatore interno a passo fisso non misura la fluidità. In Ultra a tempo reale Chromium software supera 450 s di attesa dopo la copertina. Prima del rilascio restano la verifica in movimento ad alta qualità e la riduzione del costo degli attacchi, soprattutto per la tavola. Al controllo su 37928f67 nessun percorso condiviso con le cinque PR aperte e i sette rami Claude con commit in arrivo. Anche il ramo di impostazioni senza PR è stato controllato.
