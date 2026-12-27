@@ -1,7 +1,10 @@
-# la gente: chi tiene fermo il gioco adesso, quanta memoria usa, e se i corpi arrivano (al primo giro la pagina è sparita alla sesta ricarica: chi è stato?)
+# la gente: la pagina sparisce alla sesta ricarica anche col codice di prima? poi le foto, e il sarto nel gioco pubblicato
 G="node prove/giro-fluido.mjs"; PRIMA=7ab995d0034668e41a524ce95318a0685c9cb165; ORA=$(git rev-parse HEAD)
 git fetch -q --depth 1 origin $PRIMA
-memoria() { echo "■ memoria $1: $(ps -axo rss,command | grep -i '[C]hrome Helper' | awk '{s+=$1; if ($1>m) m=$1} END {printf "%d MB in tutto, il più grosso %d", s/1024, m/1024}') · libera $(vm_stat | awk '/free|inactive/ {gsub("\\.","",$NF); s+=$NF} END {print int(s*16384/1048576)}') MB"; }
-prova() { git checkout -q $1 -- src; sleep 4; POSTI=nessuno $G ricarica x | grep pronta; memoria $2-pronta; POSTI=saxner,festa,festa,paese node prove/scatti-gente.mjs $2 25; memoria $2-fine; }
-prova $ORA ora-1; prova $PRIMA prima-1; prova $ORA ora-2; prova $PRIMA prima-2; prova $PRIMA prima-3; prova $ORA ora-3
-grep -aE "sarto|officina|ERR|rash" prove/uscite/fluido/chrome.log | head | sed 's/^/· /'
+prova() { git checkout -q $1 -- src; sleep 4; echo "■ $2: $(POSTI=nessuno $G ricarica x 2>&1 | grep -E 'pronta|Error')"; }
+prova $ORA ora-1; POSTI=festa node prove/scatti-gente.mjs ora 40; POSTI=festa,terrazza $G foto ora
+prova $PRIMA prima-1; POSTI=festa node prove/scatti-gente.mjs prima 40; POSTI=festa,terrazza $G foto prima
+for i in 2 3 4 5 6 7; do prova $PRIMA prima-$i; done
+git checkout -q $ORA -- src; $G chiudi; sleep 3
+npx vite build > /dev/null 2>&1; (npx vite preview --port 5420 --strictPort --host 127.0.0.1 > /dev/null 2>&1 &); sleep 4
+node prove/sarto-pubblicato.mjs
