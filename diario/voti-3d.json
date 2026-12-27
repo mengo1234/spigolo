@@ -335,5 +335,9 @@
   "esterni/bandiere": {"prima": 3, "dopo": 8.5, "foglio": "bandiere-vento.jpg", "nota": "Stoffa cucita che pende con la calma, si apre con la brezza e si tende in bufera. Quella di un'asta non tocca mai l'asta né si attorciglia."},
   "festa/lampadine e pali": {"prima": 4, "dopo": 8, "foglio": "bandiere-vento.jpg", "nota": "Vetro dipinto col portalampada, pali di larice con la corteccia. Le lampadine non colorano ancora le assi sotto."},
   "rifugi/finestre di notte": {"prima": 2, "dopo": 8.5, "foglio": "notte-lumi.jpg", "nota": "Stanze calde che si leggono da fuori, qualche finestra dorme. Prima spente o bruciate a macchie."},
-  "rifugi/fuochi, lanterne e stufe": {"prima": 3, "dopo": 8, "foglio": "notte-lumi.jpg", "nota": "Schiariscono neve, muri e gente e il fuoco trema. Non fanno ombre proprie."}
+  "rifugi/fuochi, lanterne e stufe": {"prima": 3, "dopo": 8, "foglio": "notte-lumi.jpg", "nota": "Schiariscono neve, muri e gente e il fuoco trema. Non fanno ombre proprie."},
+  "paese/neve sotto i tetti": {"prima": 4, "dopo": 8, "foglio": "paese-da-vicino.jpg", "nota": "Mucchi tondi con pezzi interi mezzi affondati, al posto delle lastre a spigoli."},
+  "paese/strade di notte": {"prima": 3, "dopo": 8, "foglio": "paese-da-vicino.jpg", "nota": "46 lampioni in più, bracci verso la strada, luce su neve e asfalto. Niente ombre proprie."},
+  "paese/muri": {"prima": 6, "dopo": 8, "foglio": "paese-da-vicino.jpg", "nota": "Ombra uniforme fra le finestre, senza spicchi a triangolo."},
+  "paese/scritte degli alberghi": {"prima": 4, "dopo": 7.5, "foglio": "paese-da-vicino.jpg", "nota": "Faretti sopra le sette scritte; al Seeber lettere chiare fuori dalle fioriere. Guardata da vicino solo questa."}
 }

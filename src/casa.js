@@ -154,7 +154,7 @@ export function* monta(C, casa) {
       if (p.piatto) piatto(C, M, p, h)
       for (const [l, k, f, o] of balconi) { const [L, cx, cz, g] = lati[l], w = Math.min(L - 0.3, L * f - (f < 1 ? 0 : 0.3)); C.entro(cx, 0, cz, g, () => balcone(C, M, { taglio: p.taglio, x: o * L, y: k * p.hp, w, p: p.sbalzo, tipo: p.ringhiera === 'assi' && w > 15 ? 'pannello' : p.ringhiera, m: M[p.ringhieraM], legno, fiori: p.fiori, pali: p.pali && k === casa.sotto + 1 ? 0.01 : 0, alto: 1.02 })) }
       for (const l of p.croci ?? '') if (l !== ' ') croci(C, M, lati[l], p, ap[l], casa)
-      if (p.scritta) { const [t, l, k, w = 5, col = '#4a2d18'] = p.scritta, [L, cx, cz, g] = lati[l]; void L; C.entro(cx, 0, cz, g, () => { const y = (k + casa.sotto) * p.hp - 0.32; C.scritta(t, w, 0, y, 0.09, { colore: col, serif: true }); luciInsegna(C, M, w, y) }) }
+      if (p.scritta) { const [t, l, k, w = 5, col = '#4a2d18', tavola] = p.scritta, [L, cx, cz, g] = lati[l]; void L; C.entro(cx, 0, cz, g, () => { const y = (k + casa.sotto) * p.hp - 0.32; if (tavola) for (const s of [-0.24, 0.24]) C.scatola(w + 0.5, 0.47, 0.05, M[p.legnoScuro], 0, y + s, 0.045) /* due assi scure dietro alle lettere chiare */; C.scritta(t, w, 0, y, tavola ? 0.12 : 0.09, { colore: col, serif: true }); luciInsegna(C, M, w, y) }) }
       if (po) { soglia(C, M, lati[po.l], po, p, balconi); C.entro(lati[po.l][1], 0, lati[po.l][2], lati[po.l][3], () => C.in(1, () => ingresso(C, M, po, po.k * p.hp, 1 + casa.seme % 97, casa.seme))) }
     })
     C.impronta(p.u, p.v, p.w, p.d, p.g, false, -60); yield
