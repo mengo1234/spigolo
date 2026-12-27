@@ -8,7 +8,8 @@
 //   .scoppio(x, z, raggio, forza)
 import * as THREE from 'three'
 import { misura } from './sfuse.js'
-import { forma } from './appoggi.js'
+import { forma, triangoli } from './appoggi.js'
+import { forgia, vesti } from './gusci.js'
 import { perLivello } from './qualita.js'
 import { vivo } from './vivo.js'
 
@@ -102,8 +103,9 @@ export class Rovina {
     const R = new THREE.Group(); yield* vesti(resta, R)
     const P = []; for (const q of [...G, ...oggetti]) {
       const g = yield* vesti(q.parti, new THREE.Group()); if (q.insegna) { const o = B.insegna.clone(false); o.geometry = B.insegna.geometry.clone().translate(...B.insegna.position.toArray()); o.position.set(0, 0, 0); o.quaternion.identity(); g.add(o) }
-      const S = misura(g); yield; const F = forma(yield* sagoma(q), S.c, MISURE.scatole); yield; const [a, b, c] = S.m, kg = q.vetro && lungo(q.box) < 0.5 ? 0.9 : q.cosa ? limita(a * b * c * 8 * 520, 0.2, 32) : limita(q.parti.reduce((s, p) => { const [x, y, z] = lato(p.box); return s + (p.legno ? x * y * z * 480 : 0) }, 0), 0.6, 85)
-      P.push({ g, S, F, box: q.box, kg, vetro: q.vetro && kg < 1, cosa: q.cosa, insegna: q.insegna, palo: !q.cosa && lato(q.box)[1] > 2.2, terra: q.box[1] < 0.22, su: q.box[4], vicini: [] })
+      const S = misura(g); yield; const G = yield* sagoma(q), F = forma(G, S.c, MISURE.scatole); yield; const [a, b, c] = S.m, kg = q.vetro && lungo(q.box) < 0.5 ? 0.9 : q.cosa ? limita(a * b * c * 8 * 520, 0.2, 32) : limita(q.parti.reduce((s, p) => { const [x, y, z] = lato(p.box); return s + (p.legno ? x * y * z * 480 : 0) }, 0), 0.6, 85)
+      const vetro = q.vetro && kg < 1; let I = null; if (vetro) { const T = triangoli(G); for (let i = 0; i < T.length; i += 3) { T[i] -= S.c.x; T[i + 1] -= S.c.y; T[i + 2] -= S.c.z } I = yield* forgia(T) } // le bottiglie si toccano fra loro col loro involucro
+      P.push({ g, S, F, I, box: q.box, kg, vetro, cosa: q.cosa, insegna: q.insegna, palo: !q.cosa && lato(q.box)[1] > 2.2, terra: q.box[1] < 0.22, su: q.box[4], vicini: [] })
     }
     for (let i = 0; i < P.length; i++) { yield; for (let j = i + 1; j < P.length; j++) if (lontani(P[i].box, P[j].box) < (P[i].insegna || P[j].insegna ? 0.12 : 0.035)) { P[i].vicini.push(P[j]); P[j].vicini.push(P[i]) } } this.pezzi = P; this.resti = R; void vie
   }
@@ -139,9 +141,9 @@ export class Rovina {
   }
   /** Stacca un pezzo: d'ora in poi è un corpo. */
   stacca(q, vel, gira = null) {
-    if (q.via) return; const F = this.M.persone?.sfuse; if (!F) return; q.g.removeFromParent(); this.M.scena.add(q.g); const R = { massa: q.kg, di: q.vetro ? 'vetro' : q.cosa ? 'coccio' : 'legno', aria: 0.08 }; if (q.vetro) R.rompe = 3.6; else R.mobile = true
+    if (q.via) return; const F = this.M.persone?.sfuse; if (!F) return; q.g.removeFromParent(); this.M.scena.add(q.g); const R = { massa: q.kg, di: q.vetro ? 'vetro' : q.cosa ? 'coccio' : 'legno', aria: 0.08 }; R.mobile = true; if (q.vetro) R.rompe = 3.6 // «mobile» anche il vetro, mentre si lancia: così la sua forma non si ricalcola
     const s = F.lancia(q.vetro ? 'vino' : 'mobile', this.B.G.matrixWorld, vel, gira, { o: q.g, scatola: q.S, R, pieno: 0 }); if (!s) { q.via = { via: true }; q.g.removeFromParent(); return }
-    s.c.punti = q.F.punti; s.c.pezzi = q.F.pezzi; s.c.raggio = q.F.raggio; q.via = s; this.conti.pezzi++; if (q.vetro) this.conti.vetri++
+    if (q.vetro) R.mobile = false; s.c.veri = null; /* le scatole di ogni asse bastano: rifarle dai triangoli del tetto fermava il gioco mezzo secondo */ s.c.punti = q.F.punti; s.c.pezzi = q.F.pezzi; s.c.raggio = q.F.raggio; if (q.I) vesti(s.c, q.I); q.via = s; this.conti.pezzi++; if (q.vetro) this.conti.vetri++
   }
   /** I pezzi ancora in piedi che stanno in una zona partono con una spinta: dove(box, q) dice di sì; vel(q) la velocità. Torna i chili. */
   parte(dove, vel) { let kg = 0; for (const q of this.pezzi) if (!q.via && dove(q)) { this.stacca(q, vel(q)); kg += q.kg } if (kg) this.regge(); return kg }
