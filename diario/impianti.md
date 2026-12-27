@@ -116,11 +116,15 @@ Che cosa resta debole: a luce radente le onde del vento sui tetti ripidi si vedo
 
 ## I trampolini
 
-Trentuno, e da cinque non si saltava: davanti c'erano due rocce, un albero, una corda e la rete dello snowpark.
+Trentuno, e davanti ad alcuni c'era qualcosa. Prima delle piste nel corridoio vero erano cinque: due rocce, un albero, una corda e la rete dello snowpark. Con le piste nuove ne restavano due, una roccia e un albero.
 
 - **Il corridoio.** `sorprese.corridoio(x, z)`, da 34 metri prima del ciglio a 20 dopo. Lì non nascono massi, affioramenti, arbusti e alberelli, e le reti a bordo pista si interrompono. La rete dello snowpark ha un varco dove passa la rincorsa di un altro trampolino.
 - **Gli alberi veri restano.** Quelli del rilievo laser non si tolgono: il trampolino che ne avrebbe uno davanti prende il posto successivo.
-- **Le prove.** `prove/salti.mjs` controlla anche la rincorsa e l'atterraggio di tutti; sul codice di prima trova i cinque sbarrati. `prove/avventura.mjs` contava nove secondi d'orologio e sulle macchine lente segnava zero anche dove si vola: ora aspetta il salto e, se non c'è, fallisce.
+- **Le prove.** `prove/salti.mjs` controlla anche la rincorsa e l'atterraggio di tutti; sul codice di prima trova quelli sbarrati. `prove/avventura.mjs` contava nove secondi d'orologio e sulle macchine lente segnava zero anche dove si vola: ora aspetta il salto e, se non c'è, fallisce.
+
+Che cosa resta debole: oltre i 20 metri dopo il ciglio gli alberi veri restano, quindi dove il bosco è vicino bisogna curvare o frenare.
+
+Foglio: `prove/fogli/trampolini-rincorse.jpg`.
 
 A natura: `src/mughi.js` salta il corridoio (`ap.corridoio`), e `mondo.bosco` vale zero lì dentro.
 A segnaletica: in `src/avventura.js` lo `sgombro` passato a `segnaPiste` esclude il corridoio; `src/bordi.js` non è toccato.
