@@ -194,7 +194,9 @@ export class Cose {
       v.inAttesa = false
     }).catch(e => console.warn(v.tipo + ' in versione leggera', e.message))
   }
-  vasca(tipo) {
+  vasca(tipo) { const pronta = this.vasche.get(tipo); if (pronta) return pronta; const g = this.vascaPiano(tipo); let q = g.next(); while (!q.done) q = g.next(); return q.value }
+  /** La stessa vasca a passi: modellare un berretto o uno zaino costa anche due decimi di secondo. */
+  * vascaPiano(tipo) {
     let v = this.vasche.get(tipo); if (v) return v
     if (tipo.includes('/')) { // un pezzo rotto (rotti.js): le maglie dell'oggetto intero, senza la lente o con lo schermo crepato
       const posti = Math.min(16, this.posti), maglie = rotti(this, tipo).map(({ g, m, banda, ombra, ordine }) => { const o = new THREE.InstancedMesh(g, m, posti); o.frustumCulled = o.visible = false; o.count = 0; o.castShadow = ombra; o.userData.condivisa = true; o.renderOrder = ordine; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(vascaDi(o, tipo)); return { o, banda } })
@@ -203,7 +205,8 @@ export class Cose {
     const gruppi = new Map(), T = ADDOSSO[tipo], vicina = vicine[tipo], carica = modelloVicino(tipo)
     const pezzi = banda => T ? T(this.fini[banda]) : !banda && vicina ? vicina() : FORME[tipo === 'giacca1L' ? 'giacca1' : tipo]()
     const conBanda = banda => pezzi(banda).map(q => [q[0], q[1], q[2], q[3], banda])
-    const parti = T || vicina ? [...conBanda(0), ...conBanda(1)] : carica ? conBanda(1) : pezzi()
+    const parti = []; if (T || vicina) { parti.push(...conBanda(0)); yield; parti.push(...conBanda(1)); yield } else parti.push(...(carica ? conBanda(1) : pezzi()))
+    if ((v = this.vasche.get(tipo))) return v // nel frattempo è servita a qualcun altro, che l'ha finita subito
     for (const [g, m, pieno, intera, banda] of parti) { const k = m.uuid + (pieno ? 'p' : '') + (banda ?? '') + (intera ? Object.keys(g.attributes).sort().join() + !!g.index : ''); (gruppi.get(k) ?? gruppi.set(k, { m, pieno, intera, banda, l: [] }).get(k)).l.push(g) }
     const maglie = [...gruppi.values()].map(({ m, pieno, intera, banda, l }) => { if (!intera) l = l.map((g) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); if (m === vetro || m === metallo) g.deleteAttribute('color'); return g }); const o = new THREE.InstancedMesh(l.length > 1 ? mergeGeometries(l) : l[0], m, T ? Math.min(40, this.posti) : this.posti); o.frustumCulled = false; o.count = 0; o.castShadow = !m.transparent && banda !== 1; o.userData.condivisa = true; o.renderOrder = m.transparent ? 3 : 0; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(vascaDi(o, tipo)); return { o, pieno, banda } })
     if (tipo.startsWith('berretto')) for (const { o } of maglie) o.material = sottoCappuccio(o.material)

@@ -15,32 +15,36 @@ const TANTI = VERSI(320), POCHI = VERSI(46)
 
 // ───────── La forma
 const estremo = (P, n, x, y, z) => { let m = -1e9, k = 0; for (let i = 0; i < n; i++) { const d = P[i * 3] * x + P[i * 3 + 1] * y + P[i * 3 + 2] * z; if (d > m) { m = d; k = i } } return k }
+/** Ogni quante ricerche si può dire basta: con una maglia da trentamila vertici sessantaquattro in fila fermavano il gioco per decine di millesimi. */
+const pausa = (n, al) => Math.max(1, Math.min(al, Math.floor(40000 / n)))
 /** I vertici che contano: quelli che sporgono di più, finché quel che resta fuori è meno di un millimetro. r: quanto resta fuori. */
 function* sfronda(P, quanti, N = 320) {
-  const n = P.length / 3, U = N === 320 ? TANTI : POCHI, E = new Int32Array(N), h = new Float64Array(N), ora = new Float64Array(N).fill(-1e9), lista = []
-  for (let i = 0; i < N; i++) { if (i % 64 === 63 && n > 500) yield; const x = U[i * 3], y = U[i * 3 + 1], z = U[i * 3 + 2], k = (E[i] = estremo(P, n, x, y, z)); h[i] = P[k * 3] * x + P[k * 3 + 1] * y + P[k * 3 + 2] * z }
+  const n = P.length / 3, U = N === 320 ? TANTI : POCHI, E = new Int32Array(N), h = new Float64Array(N), ora = new Float64Array(N).fill(-1e9), lista = [], ogni = pausa(n, 64)
+  for (let i = 0; i < N; i++) { if (i % ogni === ogni - 1 && n > 500) yield; const x = U[i * 3], y = U[i * 3 + 1], z = U[i * 3 + 2], k = (E[i] = estremo(P, n, x, y, z)); h[i] = P[k * 3] * x + P[k * 3 + 1] * y + P[k * 3 + 2] * z }
   const prendi = (k) => { lista.push(k); for (let i = 0; i < N; i++) { const d = P[k * 3] * U[i * 3] + P[k * 3 + 1] * U[i * 3 + 1] + P[k * 3 + 2] * U[i * 3 + 2]; if (d > ora[i]) ora[i] = d } }
   let r = 0; prendi(E[0]); for (;;) { let m = 0, i0 = 0; for (let i = 0; i < N; i++) if (h[i] - ora[i] > m) { m = h[i] - ora[i]; i0 = i } r = m; if (m < 0.0008 || lista.length >= quanti) break; prendi(E[i0]) }
   const V = new Float64Array(lista.length * 3); lista.forEach((k, i) => { for (let j = 0; j < 3; j++) V[i * 3 + j] = P[k * 3 + j] }); return { P: V, r }
 }
 /** I vertici una volta sola: una maglia li ripete sei volte. */
-function unici(L) { const visti = new Set(), R = []; for (let i = 0; i < L.length; i += 3) { const k = (Math.round(L[i] * 4000) + 32768) * 4294967296 + (Math.round(L[i + 1] * 4000) + 32768) * 65536 + Math.round(L[i + 2] * 4000) + 32768; if (!visti.has(k)) { visti.add(k); R.push(L[i], L[i + 1], L[i + 2]) } } return Float64Array.from(R) }
+function* unici(L) { const visti = new Set(), R = []; for (let i = 0; i < L.length; i += 3) { const k = (Math.round(L[i] * 4000) + 32768) * 4294967296 + (Math.round(L[i + 1] * 4000) + 32768) * 65536 + Math.round(L[i + 2] * 4000) + 32768; if (!visti.has(k)) { visti.add(k); R.push(L[i], L[i + 1], L[i + 2]) } if (i % 9000 === 8997) yield } return Float64Array.from(R) }
 const facce = (V) => { try { return new ConvexHull().setFromPoints(Array.from({ length: V.length / 3 }, (_, i) => new Vector3(V[i * 3], V[i * 3 + 1], V[i * 3 + 2]))).faces } catch { return [] } }
 function volume(V) { let v = 0; for (const f of facce(V)) { let e = f.edge.next; const a = f.edge.head().point; do { const b = e.head().point, c = e.next.head().point; v += a.dot(b.clone().cross(c)) / 6; e = e.next } while (e.next !== f.edge) } return Math.abs(v) }
 /** Una punta sottile può sfuggire fra un verso e l'altro: si guarda oltre ogni faccia, e chi ne esce entra nel guscio. */
 function* completa(P, S, quanti) {
-  const n = P.length / 3; let V = S.P, r = 0; for (let giro = 0; giro < 4; giro++) {
-    const nuovi = new Map(), Q = facce(V); let passi = 0; r = 0; yield; for (const f of Q) { if (++passi % 48 === 0 && n > 500) yield; const N = f.normal, k = estremo(P, n, N.x, N.y, N.z), d = P[k * 3] * N.x + P[k * 3 + 1] * N.y + P[k * 3 + 2] * N.z - f.constant; if (d > r) r = d; if (d > 0.0008) nuovi.set(k, Math.max(d, nuovi.get(k) ?? 0)) }
+  const n = P.length / 3, ogni = pausa(n, 48); let V = S.P, r = 0; for (let giro = 0; giro < 4; giro++) {
+    const nuovi = new Map(), Q = facce(V); let passi = 0; r = 0; yield; for (const f of Q) { if (++passi % ogni === 0 && n > 500) yield; const N = f.normal, k = estremo(P, n, N.x, N.y, N.z), d = P[k * 3] * N.x + P[k * 3 + 1] * N.y + P[k * 3 + 2] * N.z - f.constant; if (d > r) r = d; if (d > 0.0008) nuovi.set(k, Math.max(d, nuovi.get(k) ?? 0)) }
     if (!nuovi.size || V.length / 3 >= quanti || giro === 3) break; const L = [...nuovi].sort((a, b) => b[1] - a[1]).slice(0, Math.min(quanti - V.length / 3, 14)), W = new Float64Array(V.length + L.length * 3); W.set(V); L.forEach(([k], i) => { for (let j = 0; j < 3; j++) W[V.length + i * 3 + j] = P[k * 3 + j] }); V = W
   } return { P: V, r: Math.min(r, 0.003) }
 }
 const radi = (L) => { const t = Math.max(1, Math.ceil(L.length / 3 / 900)); if (t === 1) return L; const R = []; for (let i = 0; i < L.length; i += t * 3) R.push(L[i], L[i + 1], L[i + 2]); return R } // per scegliere dove dividere basta un campione
+/** I triangoli di qua e di là da un taglio. Si contano prima: con gli elenchi che crescono erano megabyte buttati a ogni fotogramma. */
+function taglia(L, k, m) { const di = (i) => (L[i + k] + L[i + 3 + k] + L[i + 6 + k]) / 3 < m; let n = 0; for (let i = 0; i < L.length; i += 9) if (di(i)) n += 9; const X = new Float64Array(n), Y = new Float64Array(L.length - n); let x = 0, y = 0; for (let i = 0; i < L.length; i += 9) if (di(i)) for (let j = 0; j < 9; j++) X[x++] = L[i + j]; else for (let j = 0; j < 9; j++) Y[y++] = L[i + j]; return [X, Y] }
 /** T: triangoli, nove numeri l'uno. Un oggetto cavo o fatto di due (scarponi, guanti, sci con l'attacco) si divide finché ci si guadagna. */
 export function* forgia(T, { vertici = 84, parti = 4 } = {}) {
   const fatti = [], dividi = function* (L, posti) {
-    const U = unici(L), S = yield* completa(U, yield* sfronda(U, vertici >> 1), vertici); if (posti > 1 && L.length > 90) { const V = volume((yield* sfronda(S.P, 24, 46)).P); let meglio = null
+    const U = yield* unici(L), S = yield* completa(U, yield* sfronda(U, vertici >> 1), vertici); if (posti > 1 && L.length > 90) { const V = volume((yield* sfronda(S.P, 24, 46)).P); let meglio = null
       const a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; for (let i = 0; i < L.length; i++) { const k = i % 3; a[k] = Math.min(a[k], L[i]); b[k] = Math.max(b[k], L[i]) }
-      for (let k = 0; k < 3; k++) { if (b[k] - a[k] < 0.05) continue; for (const t of [0.5, 0.33, 0.67]) { const m = a[k] + (b[k] - a[k]) * t, X = [], Y = []; for (let i = 0; i < L.length; i += 9) { const q = (L[i + k] + L[i + 3 + k] + L[i + 6 + k]) / 3 < m ? X : Y; for (let j = 0; j < 9; j++) q.push(L[i + j]) } if (X.length < 36 || Y.length < 36) continue; yield; const v = volume((yield* sfronda(radi(X), 24, 46)).P) + volume((yield* sfronda(radi(Y), 24, 46)).P); if (!meglio || v < meglio.v) meglio = { v, X, Y } } }
+      for (let k = 0; k < 3; k++) { if (b[k] - a[k] < 0.05) continue; for (const t of [0.5, 0.33, 0.67]) { const m = a[k] + (b[k] - a[k]) * t, [X, Y] = taglia(L, k, m); if (X.length < 36 || Y.length < 36) continue; yield; const v = volume((yield* sfronda(radi(X), 24, 46)).P) + volume((yield* sfronda(radi(Y), 24, 46)).P); if (!meglio || v < meglio.v) meglio = { v, X, Y } } }
       if (meglio && meglio.v < V * 0.74) { const n = posti >> 1; yield* dividi(meglio.X, n); yield* dividi(meglio.Y, posti - n); return } }
     fatti.push(S) }
   yield* dividi(T, parti); let raggio = 0.01; for (const g of fatti) for (let i = 0; i < g.P.length; i += 3) raggio = Math.max(raggio, Math.hypot(g.P[i], g.P[i + 1], g.P[i + 2]) + g.r); return { gusci: fatti, raggio }
