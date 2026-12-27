@@ -52,5 +52,5 @@ export class PorteVive {
   /** Chi vuole passare si mette in fila: torna quanti ha davanti. Quando tocca a lui la porta si apre. */
   turno(D, p) { let k = D.fila.indexOf(p); if (k < 0) k = D.fila.push(p) - 1; if (!k) D.vuole = TIENE; return k }
   passato(D, p) { const k = D.fila.indexOf(p); if (k >= 0) D.fila.splice(k, 1) }
-  passo(dt) { for (const [k, D] of this.di) { if (D.fila.length) D.fila = D.fila.filter((p) => p.anta === D && (p.rif.stato === 'entra' || p.dentro)); D.passo(dt); if (!D.ante && !D.fila.length) this.di.delete(k) } }
+  passo(dt) { for (const [k, D] of this.di) { if (D.fila.length) D.fila = D.fila.filter((p) => p.anta === D && (p.rif.stato === 'entra' || p.dentro)); D.passo(dt); if (!D.ante && (D.E.buttato || !D.E.R.parent)) this.di.delete(k) } }
 }

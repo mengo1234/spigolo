@@ -13,12 +13,12 @@ for (const nome of NOMI) {
   if (terra.cardini.length) dice(ante.length, nome + ': nessun ingresso con la porta')
   for (const [x, z] of ante) {
     v.set(x, 0, z).applyMatrix4(R.matrixWorld); const D = V.vicina(v.x, v.z), qui = `${nome} ${x.toFixed(1)},${z.toFixed(1)}`; dice(D, qui + ': anta non trovata'); if (!D) continue
-    const prima = maglie.map((_, k) => Uint32Array.from(R.children[k].geometry.index.array)), uno = { rif: { stato: 'entra' }, anta: D }, due = { rif: { stato: 'entra' }, anta: D }
+    for (let k = 0; k < 90; k++) V.passo(1 / 60); dice(V.vicina(v.x, v.z) === D, qui + ': la porta cambia mentre la gente arriva'); const prima = maglie.map((_, k) => Uint32Array.from(R.children[k].geometry.index.array)), uno = { rif: { stato: 'entra' }, anta: D }, due = { rif: { stato: 'entra' }, anta: D }
     dice(V.turno(D, uno) === 0 && V.turno(D, due) === 1, qui + ': la fila non tiene il turno'); let t = 0; while (!D.aperta && t < 3) { V.turno(D, uno); V.passo(1 / 60); t += 1 / 60 }
     const facce = D.ante.reduce((s, a) => s + a.posti.length, 0); dice(D.aperta && t < 1.2, qui + ': non si apre'); dice(facce > 30, `${qui}: anta di sole ${facce} facce`)
     for (let k = 0; k < 60; k++) { V.turno(D, uno); V.passo(1 / 60) } let fuori = 0, tutti = 0; for (const { m, mio } of D.ante) for (const k of mio) { v.fromBufferAttribute(m.geometry.attributes.position, k).applyMatrix4(m.matrix).sub(D.c); tutti++; if (v.dot(D.n) > 0.16) fuori++ } dice(!fuori, `${qui}: ${fuori}/${tutti} punti dell'anta girano verso l'esterno`)
     V.passato(D, uno); uno.anta = undefined; dice(V.turno(D, due) === 0, qui + ': il secondo non passa'); due.anta = undefined; for (let k = 0; k < 240; k++) V.passo(1 / 60)
-    dice(!D.ante && !V.di.size && !R.children.some((o) => o.userData.anta), qui + ': la porta non si richiude'); dice(prima.every((I, k) => I.every((q, j) => q === R.children[k].geometry.index.array[j])), qui + ': la casa non torna come prima'); porte++
+    dice(!D.ante && !R.children.some((o) => o.userData.anta), qui + ': la porta non si richiude'); dice(prima.every((I, k) => I.every((q, j) => q === R.children[k].geometry.index.array[j])), qui + ': la casa non torna come prima'); porte++
   }
 }
 console.log(porte, 'porte provate'); dice(porte > 12, 'poche porte')
