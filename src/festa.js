@@ -149,7 +149,7 @@ function monta(festa, q) {
   // chi va e viene sulla neve lungo la pedana, dove il pendio lo permette
   for (const [z, t, o] of [[D / 2 + 2.6, 'sciatore', 0], [D / 2 + 4.4, 'sciatrice', 9]]) { let ok = true; for (let u = -W / 2 - 1; u <= W / 2 + 1; u += 1) ok &&= libero(u, z, -.6); if (!ok) continue; const via = new Via([[-W / 2 - .5, z], [0, z + .15], [W / 2 + .5, z], [W / 2 + .7, z + .9], [0, z + 1.05], [-W / 2 - .7, z + .9]]); S.uno(t, 'cammina', 0, 0, 0, { via, s: o, v: .95 + o * .01, soste: [[W * .6, 3], [W * 1.5, 5]] }) }
   // chi si infila gli sci: seduto sul bordo della pedana, chino sugli scarponi
-  if (libero(-W * .22, D / 2 + .8, -.6)) S.uno('sciatrice', 'siede', -W * .22, D / 2 - .16, 0, { fa2: 'scarponi', y: Math.max(-.42, suolo(-W * .22, D / 2 + .5)), m: { quota: Math.min(.42, -suolo(-W * .22, D / 2 + .5)), tavolo: .5 } })
+  for (const f of [-.22, .22, -.36, .36, 0]) { const x = W * f, giu = -suolo(x, D / 2 + .5); if (giu < .28 || !libero(x, D / 2 + .8, -.6)) continue; S.uno('sciatrice', 'siede', x, D / 2 - .16, 0, { fa2: 'scarponi', y: Math.max(-.42, -giu), m: { quota: Math.min(.42, giu), tavolo: .5 } }); break } // dove la neve arriva a filo non c'è bordo su cui sedersi
   // dietro il rifugio, uno che ha alzato troppo il gomito
   if (S.vassoiSi) corsaVassoi(S, W, suolo, (u, v) => libero(u, v, -.8))
   if (persone.Q.folla) riempi(S, W, D, q, tranquilla ? 0 : q.grande ? persone.Q.folla : persone.Q.folla >> 1)
