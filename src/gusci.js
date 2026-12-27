@@ -61,7 +61,11 @@ export function pezzi(T) {
     for (const g of involucro(l, { vertici: 28, parti: l.length > 700 ? 8 : 1 }).gusci) R.push({ ...g, A })
   } return R
 }
-const veri = (c) => (c.scatoloni ??= (c.veri?.() ?? c.pezzi.map((s) => { const P = new Float64Array(24); for (let i = 0; i < 8; i++) for (let k = 0; k < 3; k++) P[i * 3 + k] = s.c[k] + (i & 1 ? 1 : -1) * s.m[0] * s.A[0][k] + (i & 2 ? 1 : -1) * s.m[1] * s.A[1][k] + (i & 4 ? 1 : -1) * s.m[2] * s.A[2][k]; return { P, r: 0, A: s.A } })).map((g) => Object.assign(guscioDi(g.P, g.r), { A: g.A })))
+const aScatole = (c) => c.pezzi.map((s) => { const P = new Float64Array(24); for (let i = 0; i < 8; i++) for (let k = 0; k < 3; k++) P[i * 3 + k] = s.c[k] + (i & 1 ? 1 : -1) * s.m[0] * s.A[0][k] + (i & 2 ? 1 : -1) * s.m[1] * s.A[1][k] + (i & 4 ? 1 : -1) * s.m[2] * s.A[2][k]; return { P, r: 0, A: s.A } })
+const pronte = (L) => L.map((g) => Object.assign(guscioDi(g.P, g.r), { A: g.A }))
+/** La forma esatta di un mobile caduto costa: se ne prepara una per passo. Chi aspetta il suo turno usa le scatole con cui tocca già il terreno. */
+let turno = 1
+const veri = (c) => { if (c.scatoloni) return c.scatoloni; if (c.veri && c.pezzi && turno-- <= 0) return (c.grezzi ??= pronte(aScatole(c))); return (c.scatoloni = pronte(c.veri?.() ?? aScatole(c))) }
 /** Porta i vertici nel mondo. */
 function posiziona(gusci, p, q) {
   const [x, y, z, w] = q, a = 1 - 2 * (y * y + z * z), b = 2 * (x * y - w * z), c = 2 * (x * z + w * y), d = 2 * (x * y + w * z), e = 1 - 2 * (x * x + z * z), f = 2 * (y * z - w * x), g = 2 * (x * z - w * y), h = 2 * (y * z + w * x), i = 1 - 2 * (x * x + y * y)
@@ -151,8 +155,8 @@ function bordo(k) { const e = k.inv, l = e[0] * e[0] + e[8] * e[8], P = new Floa
 // ───────── I triangoli fermi attorno a un oggetto, una volta per fotogramma
 function vicini(c, zuppe, g) {
   const L = [], b = c.b; for (const z of zuppe) {
-    if (!z.T) continue; const { S, visti } = z, giro = ++z.giro, x0 = b[0] - g, x1 = b[3] + g, y0 = b[1] - g, y1 = b[4] + g, z0 = b[2] - g, z1 = b[5] + g
-    for (let i = Math.floor(x0 / LATO); i <= Math.floor(x1 / LATO); i++) for (let j = Math.floor(z0 / LATO); j <= Math.floor(z1 / LATO); j++) { const C = z.celle.get(i * 100003 + j); if (!C) continue; for (const k of C) { if (visti[k] === giro) continue; visti[k] = giro; const o = k * 6; if (S[o] > x1 || S[o + 3] < x0 || S[o + 1] > y1 || S[o + 4] < y0 || S[o + 2] > z1 || S[o + 5] < z0 || !z.vivo(k)) continue; let m = z.pronti.get(k); if (!m) { const p = k * 13; z.pronti.set(k, (m = { T: Float64Array.from(z.T.subarray(p, p + 9)), n: [z.T[p + 9], z.T[p + 10], z.T[p + 11]], b: S.subarray(o, o + 6), prima: null })) } L.push(m) } }
+    if (!z.pronta) z.avanti(); const { S, visti } = z, giro = ++z.giro, x0 = b[0] - g, x1 = b[3] + g, y0 = b[1] - g, y1 = b[4] + g, z0 = b[2] - g, z1 = b[5] + g
+    for (let i = Math.floor(x0 / LATO); i <= Math.floor(x1 / LATO); i++) for (let j = Math.floor(z0 / LATO); j <= Math.floor(z1 / LATO); j++) { const C = z.facce(i, j); if (!C) continue; for (const k of C) { if (visti[k] === giro) continue; visti[k] = giro; const o = k * 6; if (S[o] > x1 || S[o + 3] < x0 || S[o + 1] > y1 || S[o + 4] < y0 || S[o + 2] > z1 || S[o + 5] < z0 || !z.vivo(k)) continue; let m = z.pronti.get(k); if (!m) { const p = k * 13; z.pronti.set(k, (m = { T: Float64Array.from(z.T.subarray(p, p + 9)), n: [z.T[p + 9], z.T[p + 10], z.T[p + 11]], b: S.subarray(o, o + 6), prima: null })) } L.push(m) } }
   } return L
 }
 
@@ -180,7 +184,7 @@ function spinge(k, D, j) { const { a, b } = k, { n, Ea, Eb } = D, i = j / a.mass
 
 /** corpi: tutte le cose piccole, anche chi dorme. amb: attorno(c) → come in appoggi.js; fermi: [{ gusci, b, q }] le cose in ordine; urtato(q, v, c): una di quelle è stata colpita. */
 export function assesta(corpi, dt, amb) {
-  const vivi = corpi.filter((c) => !c.dorme); if (!vivi.length) return; for (const c of corpi) { c.vivo = !c.dorme; if (c.dorme) c.corre = 0 } vivi.forEach((c, i) => { c.ordine = i }); dt = Math.min(dt, 0.05); const n = Math.max(1, Math.ceil(dt / (vivi.length < 16 && vivi.some((c) => lungo(c.v) + lungo(c.w) * c.raggio > 1.5) ? PASSO : PASSO * 2) - 0.01)), H = dt / n
+  turno = 1;   const vivi = corpi.filter((c) => !c.dorme); if (!vivi.length) return; for (const c of corpi) { c.vivo = !c.dorme; if (c.dorme) c.corre = 0 } vivi.forEach((c, i) => { c.ordine = i }); dt = Math.min(dt, 0.05); const n = Math.max(1, Math.ceil(dt / (vivi.length < 16 && vivi.some((c) => lungo(c.v) + lungo(c.w) * c.raggio > 1.5) ? PASSO : PASSO * 2) - 0.01)), H = dt / n
   for (const c of corpi) if (!c.dorme || c.visto !== c.p[0] + c.p[1] * 7 + c.p[2] * 13) { posiziona(c.gusci, c.p, c.q); c.b = tutto(c.gusci); c.visto = c.p[0] + c.p[1] * 7 + c.p[2] * 13; c.assi = null }
   // chi può toccare chi, in tutto il fotogramma
   const coppie = [], grossi = new Set(); for (const [i, c] of vivi.entries()) {
@@ -192,7 +196,7 @@ export function assesta(corpi, dt, amb) {
     for (const q of amb.fermi ?? []) if (!lontane(c.b, q.b, g)) coppie.push({ a: c, b: null, gb: q.gusci, q, memo: new Map() })
     for (let j = 0; j < corpi.length; j++) { const o = corpi[j]; if (o === c || o.vivo && o.ordine < i) continue; if (!lontane(c.b, o.b, g + (o.corre ?? 0) + lungo(o.v) * dt)) coppie.push({ a: c, b: o, gb: o.gusci, piccolo: true, memo: new Map() }) }
   }
-  for (const B of grossi) { posiziona(B.scatoloni, B.p, B.q); for (const g of B.scatoloni) g.assi = g.A.map((a) => B.gira(...a)) }
+  for (const B of grossi) { const L = B.scatoloni ?? B.grezzi; posiziona(L, B.p, B.q); for (const g of L) g.assi = g.A.map((a) => B.gira(...a)) }
   for (let passo = 0; passo < n; passo++) {
     for (const c of vivi) { const f = Math.exp(-H * c.aria), { v, w } = c; v[1] -= 9.81 * H; for (let i = 0; i < 3; i++) { v[i] *= f; w[i] *= Math.exp(-H * 0.25) } const W = lungo(w); if (W > 28) for (let i = 0; i < 3; i++) w[i] *= 28 / W; if (passo) { posiziona(c.gusci, c.p, c.q); c.b = tutto(c.gusci); suo(c) } c.arriva = (lungo(v) + lungo(w) * c.raggio) * H * 1.15 + 0.002; c.tocca = 0; c.sullaNeve = 0; c.entrato = 0; c.murato = 0 }
     usati = 0; const C = [], metti = (k) => { if (k.d > 0.004 + 0.6 * k.a.arriva + 2 * Math.max(0, k.vn) * H) { usati--; return } C.push(k); // troppo lontano per arrivarci in questo passo
@@ -225,7 +229,7 @@ export function assesta(corpi, dt, amb) {
       c.veglia = lungo(v) + lungo(w) * 0.3 > 1.6 || !c.tocca ? 0 : (c.veglia ?? 0) + H; if (c.tocca) { const stanca = Math.min(12, Math.max(0, c.veglia - 0.6) * 4), neve = c.sullaNeve, vv = lungo(v), scava = c.scavo * 22, f = Math.exp(-H * (stanca + (neve ? 1.4 + 0.9 * scava : 1.6))), z = vv > 1e-4 ? Math.max(0, 1 - (neve ? (0.9 + 0.22 * vv) * (1 + scava) : 0.3) * H / vv) : 0; for (let i = 0; i < 3; i++) { w[i] *= f; v[i] *= z * Math.exp(-H * stanca) } } }
     // chi si è avvicinato troppo (girando, o perché era già dentro) si scosta, senza prendere velocità
     for (let giro = 0; giro < 6; giro++) for (const k of C) {
-      const { a, b, N } = k, P = porta(a, k.la, PA), Q = b ? porta(b, k.lb, PB) : k.lb, d = (P[0] - Q[0]) * N[0] + (P[1] - Q[1]) * N[1] + (P[2] - Q[2]) * N[2]; if (giro === 5) { if (k.duro) { a.fondo = Math.max(a.fondo, -d); if (k.mosso) b.fondo = Math.max(b.fondo, -d); else if (b?.pezzi && d < -0.001) { const s = Math.min(0.02, -d); for (let x = 0; x < 3; x++) b.p[x] -= N[x] * s; const u = b.v[0] * N[0] + b.v[1] * N[1] + b.v[2] * N[2]; if (u > 0) for (let x = 0; x < 3; x++) b.v[x] -= N[x] * u; posiziona(b.scatoloni, b.p, b.q) } } } // stretto fra il mobile e la terra: è il mobile che si alza
+      const { a, b, N } = k, P = porta(a, k.la, PA), Q = b ? porta(b, k.lb, PB) : k.lb, d = (P[0] - Q[0]) * N[0] + (P[1] - Q[1]) * N[1] + (P[2] - Q[2]) * N[2]; if (giro === 5) { if (k.duro) { a.fondo = Math.max(a.fondo, -d); if (k.mosso) b.fondo = Math.max(b.fondo, -d); else if (b?.pezzi && d < -0.001) { const s = Math.min(0.02, -d); for (let x = 0; x < 3; x++) b.p[x] -= N[x] * s; const u = b.v[0] * N[0] + b.v[1] * N[1] + b.v[2] * N[2]; if (u > 0) for (let x = 0; x < 3; x++) b.v[x] -= N[x] * u; posiziona(b.scatoloni ?? b.grezzi, b.p, b.q) } } } // stretto fra il mobile e la terra: è il mobile che si alza
       if (d >= PELLE * 0.5) continue
       const { m, Ea, Eb } = k.D[0], j = Math.min(0.012, (PELLE * 0.5 - d) * 0.55) / m, i = j / a.massa; for (let x = 0; x < 3; x++) a.p[x] += N[x] * i; gira(a.q, Ea[0] * j, Ea[1] * j, Ea[2] * j); if (k.mosso) { const h = j / b.massa; for (let x = 0; x < 3; x++) b.p[x] -= N[x] * h; gira(b.q, -Eb[0] * j, -Eb[1] * j, -Eb[2] * j) }
     }
