@@ -1,5 +1,5 @@
 // Foto degli edifici con un browser che resta acceso: la prima volta si aspetta il gioco, poi ogni foto costa pochi secondi.
-// node prove/scatta.mjs cartella 'nome:cosa;…'   (server acceso; PORTA, CHROME, ANGOLO, LIVELLO, LATO=900x675; R=1 ricarica la pagina; JS=codice da eseguire prima)
+// node prove/scatta.mjs cartella 'nome:cosa;…'   (server acceso; PORTA, CHROME, ANGOLO, LIVELLO, LATO=900x675; R=1 ricarica la pagina; JS=codice da eseguire prima, DOPO=dopo le foto)
 //   GRAFICA=ultra seleziona anche la qualità del mondo e le passate finali. LIVELLO da solo regola soltanto gli edifici.
 //   ISOLATA=1 usa una pagina temporanea di un browser già aperto (VETRO). La chiude anche in caso di errore.
 //   casa=x,z,lato,dist[,spostato[,alto[,mira[,gira]]]]   la casa del paese più vicina a x,z (metri della mappa), lato F D R S, da dist metri
@@ -67,4 +67,5 @@ for (const v of (elenco ?? '').split(';').filter(Boolean)) {
   }, che, q, RIF, !!E.GRAFICA)
   writeFileSync(`${cartella}/${nome}.jpg`, Buffer.from(r.u.split(',')[1], 'base64')); console.log(nome, `${Math.round(r.tri / 1e3)}k/${r.chiamate}`, ((Date.now() - t) / 1000).toFixed(1), 's')
 }
+if (E.DOPO) console.log(JSON.stringify(await p.evaluate(E.DOPO)))
 }

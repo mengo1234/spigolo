@@ -33,7 +33,7 @@ function punti(mossa, prima) {
 export function puntiDi(mosse) { const L = []; for (const m of mosse) L.push(punti(m, L[0])); return L }
 
 // ───────── L'attrezzatura: gli stessi sci e bastoni di chi gioca (attrezzi-gente.js), ognuno una maglia sola
-const ASTE = new Map(), attrezzi = (id, tinte) => { if (!ASTE.has(id)) ASTE.set(id, geometriaBastone(id, 0)); return { sci: geometriaGente(id, 'vicino', tinte, true), asta: ASTE.get(id) } }
+const ASTE = new Map(), attrezzi = (id, tinte) => { if (!ASTE.has(id)) ASTE.set(id, geometriaBastone(id, 0, null, true)); return { sci: geometriaGente(id, 'vicino', tinte, true), asta: ASTE.get(id) } }
 
 /** Casco e mascherina di src/caschi.js in una finezza: le maglie sono in comune, la vernice è tinta su chi la vuole sua. */
 const CAPI = new Map()

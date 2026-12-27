@@ -63,7 +63,7 @@ export class Mezzi {
   }
   sali(q) {
     const G = this.giro, d = this.d; if (!d || G.salita || G.stacco || d.caduta || d.aria || q.perso) return false
-    this.sveglia(q); const f = q.f, sin = Math.sin(f.rotta), cos = Math.cos(f.rotta), dx = d.x - f.x, dz = d.z - f.z; this.lato = dx * cos + dz * sin > 0 ? 1 : -1 // da che parte si sale
+    this.sveglia(q); if (q.corpo) this.lama.slitte.posa(q); const f = q.f, sin = Math.sin(f.rotta), cos = Math.cos(f.rotta), dx = d.x - f.x, dz = d.z - f.z; this.lato = dx * cos + dz * sin > 0 ? 1 : -1 // da che parte si sale
     const furto = !!q.chi; if (q.chi) this.autisti.scaccia(q, this.lato)
     const via = () => { d.piedi?.via(); this.q = q; G.mezzo = this; this.fase = 'sale'; this.t = 0; this.parte = { x: d.x, z: d.z }; document.body.classList.add('guida'); q.preso = true; if (f.giu) this.fase = 'raddrizza'
       if (!q.mio) { q.mio = true; vivo.manda('reato', { tipo: 'furto', x: f.x, z: f.z, gravita: furto ? 1.5 : 0.7 }) } return null }
@@ -150,7 +150,7 @@ export class Mezzi {
   }
   /** Un mezzo senza nessuno alla guida: scivola, si ferma, si ribalta, e lo si può spingere. */
   daSolo(q, dt) {
-    const f = q.f, x0 = f.x, z0 = f.z; if (f.giu) { const l = Math.sign(f.rollio) || 1, a = l * (q.T.di === 'gatto' ? 0 : 1.5); f.rollio += (a - f.rollio) * Math.min(1, dt * 5); const v = Math.hypot(f.vx, f.vz); if (v > 0.1) { const k = Math.max(0, v - dt * 5.5) / v; f.vx *= k; f.vz *= k; f.x += f.vx * dt; f.z += f.vz * dt; f.rotta += l * v * 0.12 * dt; this.urti.passo(q, x0, z0, dt, false) } f.y = this.T.h(f.x, f.z); f.eventi.length = 0; f.pende[0] *= 0.9; f.becco += (Math.atan((this.T.h(f.x + Math.sin(f.rotta), f.z - Math.cos(f.rotta)) - f.y)) - f.becco) * Math.min(1, dt * 5); q.visto.segui(f, dt); return }
+    if (q.corpo) return this.lama.slitte.passo(q, dt) /* sulla lama del gatto */; const f = q.f, x0 = f.x, z0 = f.z; if (f.giu) { const l = Math.sign(f.rollio) || 1, a = l * (q.T.di === 'gatto' ? 0 : 1.5); f.rollio += (a - f.rollio) * Math.min(1, dt * 5); const v = Math.hypot(f.vx, f.vz); if (v > 0.1) { const k = Math.max(0, v - dt * 5.5) / v; f.vx *= k; f.vz *= k; f.x += f.vx * dt; f.z += f.vz * dt; f.rotta += l * v * 0.12 * dt; this.urti.passo(q, x0, z0, dt, false) } f.y = this.T.h(f.x, f.z); f.eventi.length = 0; f.pende[0] *= 0.9; f.becco += (Math.atan((this.T.h(f.x + Math.sin(f.rotta), f.z - Math.cos(f.rotta)) - f.y)) - f.becco) * Math.min(1, dt * 5); q.visto.segui(f, dt); return }
     if (q.quieto && Math.hypot(f.vx, f.vz) < 0.02 && !q.brucia && !f.aria && (q.quieto += dt) > 1 && !q.scosso) return
     q.scosso = false; this.urti.salva(q, dt); const g = q.chi && q.chi.fa ? q.chi.fa : null; f.passo(Math.min(dt, 0.05), { gas: g?.gas ?? 0, sterzo: g?.sterzo ?? 0, freno: !g, carico: 0 }); if (Math.hypot(f.x - x0, f.z - z0) > 1e-4) { this.urti.passo(q, x0, z0, dt, false); this.orma(q, f, 1); q.quieto = 0 } else q.quieto = (q.quieto ?? 0) + dt || 1e-3
     for (const e of f.eventi.splice(0)) if (e.tipo !== 'ribalta') this.urti.tonfo(q, limita(e.forza / 9, 0.1, 1)); if (this.peso.passo(q, dt)) q.perso = true; q.visto.segui(f, dt)

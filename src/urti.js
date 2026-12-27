@@ -5,6 +5,7 @@
 import * as THREE from 'three'
 import { cadi } from './caduta.js'
 import { protetto } from './armi.js'
+import { Frantumi } from './frantumi.js'
 import { Schegge, MISURE } from './schegge.js'
 import { AMMACCA, calcola, controFermo, Corpo, effetto, LARGO, molla, MORBIDO, pienezza, scambio, SCHEDE, SCIATORE } from './urti-conti.js'
 import { suonaRami, suonaUrto } from './urti-suoni.js'
@@ -17,6 +18,8 @@ import { formaPalina } from './bordi.js'
 import { vivo } from './vivo.js'
 import { sceltaGente, geometriaGente, materiaGente } from './attrezzi-gente.js'
 import { geometriaBastone } from './attacchi.js'
+import { laccioSteso } from './laccio-gente.js'
+import { unite } from './attrezzi-forme.js'
 import { misura } from './sfuse.js'
 import { Scontri } from './scontro.js'
 import { daSpinta } from './scontro-conti.js'
@@ -33,7 +36,7 @@ export class Urti {
   constructor(mondo) {
     Object.assign(this, { M: mondo, S: scorta(mondo.scena), corpi: new Set(), giu: new Set(), mosse: new Set(), ammaccati: new Set(), storia: [], t: 0, conti: { sfiorati: 0, piegati: 0, staccati: 0, rotti: 0 }, giaPreso: new Map() })
     this.h = (x, z) => mondo.altezza(x, z); const qui = {}; this.neve = (x, z) => { const k = limita((-0.5 - (mondo.piste?.vicina(x, z, qui).margine ?? 0)) / 3, 0, 1) * (1 - (mondo.battuto?.(x, z) ?? 0)) * (mondo.lontanoDaStazioni?.(x, z) ?? 1); return k * k * (3 - 2 * k) } // quanto è soffice: come neveSotto in src/neve.js
-    this.schegge = new Schegge(mondo.scena); this.minuzie = new Minuzie(mondo.scena); this.rami = new RamiRotti(this, this.minuzie); this.sassi = new Sassolini(this, this.minuzie) // rami spezzati, ghiaia e sassi
+    this.schegge = new Schegge(mondo.scena); this.frantumi = new Frantumi(mondo.scena); this.minuzie = new Minuzie(mondo.scena); this.rami = new RamiRotti(this, this.minuzie); this.sassi = new Sassolini(this, this.minuzie) // rami spezzati, ghiaia e sassi
     this.minuzie.batte = (x, y, z, v) => this.suona('pietra', Math.min(0.4, v * 0.04), x, z)
     // le paline che volano via: la stessa forma di bordi.js, pronta prima che serva
     this.palineVia = this.S.modello('palina', null, { quanti: [8, 12, 12], fisso: true }); this.palineVia.forma = (g) => formaPalina(g > 0 ? 2 : 0); this.S.apri(this.palineVia)
@@ -337,7 +340,7 @@ export class Urti {
     const F = this.M.persone?.sfuse; if (F && n.azione && this.lontano(n.x, n.z) < 40) { // da vicino vola roba vera: i suoi sci, i suoi bastoncini, il telefono, e di rado il casco
       const id = sceltaGente((n.i ?? 0) * 5 + 2, n.bimbo).sci, pezzo = (g, su, k, giu) => { const o = new THREE.Mesh(g, materiaGente()); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.userData.condivisa = true; this.M.scena.add(o); g.computeBoundingBox(); V.set(0, 0, 0); Q.setFromAxisAngle(SU, tra(-0.5, 0.5) - (n.yaw ?? 0)); if (giu) Q.multiply(Q2.setFromAxisAngle(A.set(1, 0, 0), tra(-0.6, 0.6))); return F.lancia(giu ? 'bastoncini0' : 'sci0', new THREE.Matrix4().compose(V.set(n.x + tra(-0.25, 0.25), y + su, n.z + tra(-0.25, 0.25)), Q, A.set(1, 1, 1)), [e.vx * k + tra(-0.9, 0.9), 1.2 + v * 0.3 * Math.random(), e.vz * k + tra(-0.9, 0.9)], null, { o, scatola: misura(o) }) }
       if (n.azione.perso.sci) for (let i = 0; i < 2; i++) pezzo(n.ossuto?.sci?.[0]?.geometry ?? geometriaGente(id, 'vicino'), 0.12 + 0.1 * i, tra(0.35, 0.8), false); // tutti e due: uno solo restava appeso allo scarpone
-      if (n.azione.perso.asta) pezzo(ASTE.get(id) ?? ASTE.set(id, geometriaBastone(id, 0)).get(id), 0.9, tra(0.4, 1.1), true)
+      if (n.azione.perso.asta) pezzo(ASTE.get(id) ?? ASTE.set(id, unite([geometriaBastone(id, 0), laccioSteso(SCI[id]?.c1 ?? 0xd9dde2)])).get(id), 0.9, tra(0.4, 1.1), true)
       if (n.tel?.visible) { n.tel.visible = false; F.lancia('telefono', new THREE.Matrix4().makeTranslation(n.x, y + 1.4, n.z), [e.vx + tra(-1, 1), 2, e.vz + tra(-1, 1)]) } if (v > 5 && Math.random() < 0.05 * (v - 4) && !(this.caschi?.length)) n.azione.perso.casco = 'vuole'; return
     }
     if (n.azione && v > 3.4 && !n.tavola && !n.servizio) via('sci', 0.15, tra(0.5, 0.9), { colore: esa(suoi?.c2), gira: 0.7 }); if (v > 2.4) via('bastone', 0.8, tra(0.4, 1.1), { colore: esa(suoi?.asta) }); if (v > 5) via('cappello', 1.6, 1.1, { colore: T })
@@ -365,6 +368,7 @@ export class Urti {
     if (this.corpi.size) for (const g of [...this.corpi]) { this.strada(g, dt, gente, S); avanza(g.c, dt, this.attorno(g.c)); this.segno(g, dt); this.posa(g); if (g.c.botta > 1.4) { this.suona(g.c.materia, Math.min(0.8, g.c.botta * 0.07), g.c.p[0], g.c.p[2]); if (g.c.botta > 2.5) this.sbuffo(g.c.p[0], this.h(g.c.p[0], g.c.p[2]), g.c.p[2], 0, 0, 3) } if (g.c.dorme) this.corpi.delete(g) }
     this.minuzie.passo(dt, this.sassi.vista, this.neve); this.sassi.passo(dt, d)
     if (this.schegge.svegli.size) { for (const p of this.schegge.svegli) if (p.c.massa > 0.4) { p.penna ??= {}; this.segno(p, dt) } this.schegge.passo(dt, this.h, this.neve) } // anche i rottami lasciano il solco
+    this.frantumi.passo(dt, this.M.persone?.sfuse?.terreno ?? this.h, this.neve, this.sottoMe ??= (x, y, z) => this.M.persone?.sfuse?.sotto(x, y, z) ?? null)
     if (S) this.scontri.passo(dt, d, gente, S)
     if (this.premuto) { this.premuto = false; this.M.fx?.impronta?.aggiorna(1.4) }
     if (gente?.lista.length && S) this.catena(gente, S)
@@ -379,6 +383,6 @@ export class Urti {
   }
   /** Lontano dagli occhi tutto torna al suo posto. */
   torna(R) { for (const e of R.spenti) { e.acceso = true; if (e.mossa) { for (const { q, x, y, z } of e.mossa.tutti) { q.x = x; q.y = y; q.z = z; q.Q = null; q.mossa = null } } e.Q = null } for (const [s, k] of R.copie) { const i = s.lista.indexOf(k); if (i >= 0) s.lista.splice(i, 1) } for (const g of R.pezzi ?? []) { this.corpi.delete(g); this.giu.delete(g) } for (const [o, r] of R.ost) o.r = r; R.torna?.(); for (const s of new Set(R.copie.map(([s]) => s))) this.rifai(s) }
-  azzera() { this.M.mobili?.azzera(); this.M.persone?.sfuse?.azzera(); this.caschi = []; for (const R of this.storia) this.torna(R); this.storia.length = 0; this.corpi.clear(); this.giu.clear(); this.ammaccati.clear(); this.schegge.togli(); this.minuzie.togli() }
+  azzera() { this.M.mobili?.azzera(); this.M.persone?.sfuse?.azzera(); this.caschi = []; for (const R of this.storia) this.torna(R); this.storia.length = 0; this.corpi.clear(); this.giu.clear(); this.ammaccati.clear(); this.schegge.togli(); this.frantumi.togli(); this.minuzie.togli() }
 }
 export { protetto, scambio }

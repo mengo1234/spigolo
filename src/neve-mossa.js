@@ -121,7 +121,7 @@ export class NeveMossa {
     this.x = x; this.z = z; this.t += dt; if (!this.T.size && !this.spenti?.length) return
     const fine = performance.now() + tempo
     const L = this.lista_ ??= []; L.length = 0; for (const q of this.vivi) L.push(q) // frana() ne risveglia altri: si fanno al prossimo giro
-    for (const q of L) { this.vivi.delete(q); this.frana(q); if (performance.now() > fine) break }
+    let fatti = 0; for (const q of L) { this.vivi.delete(q); this.frana(q); if (++fatti >= 4 && performance.now() > fine) break } // almeno quattro riquadri anche su chi è lento: se no restano punte
     if ((this.ogni += dt) > 1) { this.ogni = 0
       for (const q of [...this.T.values()]) { if (this.t - q.t < REGOLE.riposo || Math.hypot((q.a + 0.5) * LATO - x, (q.b + 0.5) * LATO - z) < REGOLE.lontano) continue
         let m = 0; for (let k = 0; k < N * N; k++) { q.d[k] *= REGOLE.svanisce; m = Math.max(m, Math.abs(q.d[k])) } if (m < 0.012) this.elimina(q); else this.attorno(q) } }

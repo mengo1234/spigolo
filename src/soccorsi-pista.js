@@ -59,7 +59,7 @@ class Attrezzi {
 export class Scena {
   constructor(T, n, { q, s, lat, male = false, suo = true }) {
     const G = T.G, V_ = G.percorsi[q], o = V_.qui(s, []); Object.assign(this, { T, G, q, V: V_, s, lat, tx: o[2], tz: o[3], male, suo, lato: Math.sign(lat) || 1, t: 0, visto: 0, attori: [], ferito: n, aiuto: null, altro: null, stato: 'attesa', tuo: 0, dura: fra(8, 14), voci: fra(1.5, 3) })
-    this.miei = T.attrezzi(); this.croce = T.attrezzi(); const F = this.entra(n, 'aspetta'); this.x = n.x; this.z = n.z; F.yaw = Math.atan2(this.tx, this.tz) + fra(-0.5, 0.5); n.fai = 'seduto'
+    this.miei = T.attrezzi(); this.croce = T.attrezzi(); const F = this.entra(n, 'aspetta'); this.x = n.x; this.z = n.z; F.yaw = this.yawF = Math.atan2(this.tx, this.tz) + fra(-0.35, 0.35); n.fai = 'seduto'
     const p = this.a(-0.35, this.lato * 1.15); this.miei.sparsi(n, p[0], p[1], this.tx, this.tz, n.i + T.conto); T.conto += 0.37
   }
   /** Un punto rispetto a chi è a terra: + a valle, + di lato (come lat). */
@@ -87,8 +87,10 @@ export class Scena {
     if (!this.T.ha(n) || this.stato === 'via') return false; const chi = this.aiuto && this.aiuto !== n ? 'altro' : 'aiuto'; if (this[chi]) return false; this[chi] = n; const A = this.entra(n, 'china'), X = [n.x - this.tx * 0.6, n.z - this.tz * 0.6], attr = chi === 'aiuto' ? this.croce : null, giu = this.traverso(n); attr?.aiPiedi(n, n.x, n.z, giu)
     this.fai(A, ['china', 1.7, { yaw: giu, fine: () => { if (attr) attr.croce(n, X[0], X[1], this.tx, this.tz); if (n.serve !== 'pattuglia' && !divisa) this.G.mente.dice(n, 'altroATerra', 2, 2.6) } }], ['cammina', 9, { meta: this.accanto(chi) }], ['ginocchio', 1e9, { yaw: this.verso(chi) }]); this.dura = this.visto + fra(9, 14); this.ripete = this.visto + fra(4, 6); return true
   }
-  accanto(chi) { return chi === 'aiuto' ? this.a(-0.78, -this.lato * 0.42) : this.a(1.05, this.lato * 0.45) } // il secondo sta ai piedi: di lato arriva il toboga
-  verso(chi) { const p = this.accanto(chi); return Math.atan2(this.x + this.tx * 0.1 - p[0], this.z + this.tz * 0.1 - p[1]) }
+  accanto(chi) { return chi === 'aiuto' ? this.fianco(0.68) : this.a(1.05, this.lato * 0.45) } // il secondo sta ai piedi: di lato arriva il toboga
+  /** Di fianco a chi è seduto nella neve, all'altezza della spalla: il sedere sta 40 cm dietro ai suoi piedi, dalla parte dove guarda (figure-soccorso.js). */
+  fianco(l) { const s = Math.sin(this.yawF), c = Math.cos(this.yawF), d = this.male ? 0.26 : 0.42, k = -this.lato * l * Math.sign(this.tz * c + this.tx * s || 1); return [this.x - s * d + c * k, this.z - c * d - s * k] }
+  verso(chi) { const p = this.accanto(chi); if (chi === 'aiuto') { const q = this.fianco(0); return Math.atan2(q[0] - p[0], q[1] - p[1]) } return Math.atan2(this.x + this.tx * 0.1 - p[0], this.z + this.tz * 0.1 - p[1]) }
 
   /** In piedi: glielo ha dato una mano chi c'è (o tu), o ce l'ha fatta da solo. */
   rialza(tu = false) {

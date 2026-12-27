@@ -1,6 +1,7 @@
 // Le tracce degli sci, che restano: non un disegno sopra la neve ma la neve stessa scurita e schiarita
 // (colore × 2 × tinta, dove 0,5 lascia com'è), così vanno d'accordo con ombre, pendii e foschia.
 // Ogni solco ha i bordi alzati, la parete al sole e quella in ombra; in conduzione è netto, in derapata largo e raschiato.
+import { LUCE } from './luce.js'
 import * as THREE from 'three'
 import { GOBBE } from './gobbe.js'
 
@@ -17,11 +18,11 @@ export class Tracce {
     this.P = attr('position', 3); this.T = attr('tinta', 4); this.S = attr('striscia', 3) // u, metri lungo la traccia, quanto è raschiata
     g.setIndex(new THREE.BufferAttribute(idx, 1)); g.setDrawRange(0, 0)
     const m = new THREE.ShaderMaterial({
-      uniforms: { uGobbe: GOBBE.uGobbe }, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+      uniforms: { uGobbe: GOBBE.uGobbe, uFresca: LUCE.uFresca }, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
       blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
       vertexShader: 'attribute vec4 tinta; attribute vec3 striscia; varying vec4 T; varying vec3 S; varying float D; void main(){ T=tinta; S=striscia; vec4 p=modelViewMatrix*vec4(position,1.); D=-p.z; p.xyz*=1.-.004*smoothstep(50.,220.,D); gl_Position=projectionMatrix*p; }' /* lontano la neve ha meno punti: un filo più vicino all\'occhio, se no la traccia ci sparisce sotto */,
       fragmentShader: /* glsl */`
-      varying vec4 T; varying vec3 S; varying float D; uniform float uGobbe;
+      varying vec4 T; varying vec3 S; varying float D; uniform float uGobbe; uniform vec4 uFresca;
       float hh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
       float nn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
       void main(){
@@ -32,6 +33,7 @@ export class Tracce {
           c+=(nn(vec2(S.x*9.,S.y*.9))-.5)*.16*S.z*vicino;                              // le righe della raschiata
           c+=step(1.,abs(S.x))*smoothstep(.55,.85,nn(vec2(S.x*7.,S.y*6.5)))*.09*vicino; // zollette sull'orlo
         }
+        c=mix(c,vec3(.5+(dot(c,vec3(.3333))-.5)*.65),smoothstep(0.,.5,uFresca.z)); // mentre nevica la luce arriva da tutto il cielo: niente ombre azzurre nel solco
         gl_FragColor=vec4(mix(vec3(.5),c,a),1.);
       }`,
     })

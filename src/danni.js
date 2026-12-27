@@ -66,7 +66,7 @@ export class Danni {
   scoppia(f) {
     const q = f.q, az = this.G.S?.R?.extra?.azione, sc = this.G.sc ?? az?.scena, x = f.x, y = f.y + 0.4, z = f.z; if (this.G.q === q) this.G.scendi({ v: 6, dx: caso(-1, 1), dz: caso(-1, 1) }); q.brucia = false; q.bruciato = true; q.vita = 0; q.motore = false
     if (az && sc?.fxAp && this.fumo) { az.granate.senzaSegno = true; az.granate.scoppia(this.G.S, sc, this.G.A, x, y, z, 'granata'); az.granate.senzaSegno = false } else this.G.M.urti?.scoppio(x, z, 7, 9)
-    this.arde(q); q.arde.uBr.value = Math.max(q.arde.uBr.value, 0.8); this.inc.scoppio(x, y, z, q.T.di === 'gatto' ? 1.7 : 1); this.aPezzi(q, x, y, z); if (q.T.di === 'slitta' && !q.f.giu) { q.f.vy = 4; q.scosso = true; q.quieto = 0; q.f.ribalta(1); q.f.rollio = 0.3 } this.fuochi.push({ resti: q, t: 0, dura: 34, forza: 0.8, r: f.r * 0.8, x, y: f.y, z, macchia: f.macchia, largo: f.largo })
+    this.arde(q); q.arde.uBr.value = Math.max(q.arde.uBr.value, 0.8); this.inc.scoppio(x, y, z, q.T.di === 'gatto' ? 1.7 : 1); this.aPezzi(q, x, y, z); if (q.T.di === 'slitta' && !q.f.giu) { q.f.vy = 4; q.scosso = true; q.quieto = 0; q.f.ribalta(1); q.f.rollio = 0.3 } this.fuochi.push({ resti: q, t: 0, dura: 34, forza: 0.8, r: f.r * 0.8, x, y: f.y, z, macchia: f.macchia, largo: Math.max(0.6, f.largo ?? 0) })
   }
   /** Quello che lo scoppio strappa via: vetri, un pattino, il manubrio, la fresa, lamiere bruciate. */
   aPezzi(q, x, y, z) {

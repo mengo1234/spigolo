@@ -9,10 +9,12 @@ import { STRATI, METRI, TAVOLE } from './disegni-misure.js'
 import { perLivello } from './qualita.js'
 import { Rogo, brucia } from './rogo.js'
 import { segna } from './arso.js'
+import { GRANA, Rotto, spaccato } from './spaccato.js'
+import { sasso, zolla } from './frantumi.js'
 import { SCINTILLA } from './fumo.js'
 
-export const MISURE = { pezzi: 26, insieme: 90, brecce: 7, briciole: 1 } // briciole: quante schegge, polvere e faville
-perLivello(MISURE, { leggera: { pezzi: 9, insieme: 24, brecce: 4, briciole: 0.35 }, media: { pezzi: 16, insieme: 50, brecce: 6, briciole: 0.65 }, ultra: { pezzi: 40, insieme: 150, brecce: 12, briciole: 1.6 } })
+export const MISURE = { pezzi: 26, insieme: 90, brecce: 7, briciole: 1, passo: 0.045, fibra: 0.0105 } // briciole: quante schegge, polvere e faville; passo, fibra: quanto è fitto un bordo rotto (m)
+perLivello(MISURE, { leggera: { pezzi: 9, insieme: 24, brecce: 4, briciole: 0.35, passo: 0.1, fibra: 0.03 }, media: { pezzi: 16, insieme: 50, brecce: 6, briciole: 0.65, passo: 0.065, fibra: 0.017 }, ultra: { pezzi: 40, insieme: 150, brecce: 12, briciole: 1.6, passo: 0.034, fibra: 0.0085 } })
 
 /** Gli edifici montati: li iscrive fabbrica.js. */
 export const EDIFICI = new Set()
@@ -23,7 +25,7 @@ const LEGNO = { spesso: 0.034, peso: 520, tiene: 5200, assi: true, di: 'legno', 
 const TIPI = {
   [STRATI.legno]: LEGNO, [STRATI.trave]: { ...LEGNO, spesso: 0.09, tiene: 9000 }, [STRATI.testa]: LEGNO, [STRATI.scandole]: { ...LEGNO, spesso: 0.022, tiene: 3600, lungo: 0.7 },
   [STRATI.pietra]: { spesso: 0.2, peso: 2300, tiene: 26000, grana: 0.36, di: 'coccio', dentro: [0.42, 0.39, 0.35, 0.7], suono: 'coccio' }, [STRATI.sasso]: { spesso: 0.18, peso: 2300, tiene: 26000, grana: 0.34, di: 'coccio', dentro: [0.42, 0.39, 0.35, 0.7], suono: 'coccio' },
-  [STRATI.intonaco]: { spesso: 0.14, peso: 1500, tiene: 19000, grana: 0.3, di: 'coccio', dentro: [0.52, 0.28, 0.19, 0.8], suono: 'coccio' }, [STRATI.conci]: { spesso: 0.18, peso: 2200, tiene: 26000, grana: 0.4, di: 'coccio', dentro: [0.45, 0.42, 0.37, 0.7], suono: 'coccio' },
+  [STRATI.intonaco]: { spesso: 0.14, peso: 1500, tiene: 19000, grana: 0.3, di: 'coccio', dentro: [0.36, 0.135, 0.075, 0.9], suono: 'coccio', mattoni: true }, [STRATI.conci]: { spesso: 0.18, peso: 2200, tiene: 26000, grana: 0.4, di: 'coccio', dentro: [0.45, 0.42, 0.37, 0.7], suono: 'coccio' },
   [STRATI.tinta]: { ...LEGNO, spesso: 0.03, assi: true }, [STRATI.metallo]: { spesso: 0.006, peso: 7800, tiene: 14000, grana: 0.55, di: 'metallo', dentro: [0.5, 0.5, 0.5, 0.2], suono: 'metallo' }, [STRATI.neve]: { spesso: 0.16, peso: 260, tiene: 900, grana: 0.34, di: 'neve', dentro: [0.93, 0.95, 1, 1], suono: 'neve' },
   vetro: { spesso: 0.005, peso: 2500, tiene: 260, grana: 0.16, di: 'vetro', dentro: [0.8, 0.9, 0.9, 0.3], suono: 'vetro' },
 }
@@ -31,13 +33,17 @@ const TIPI = {
 TIPI.lamiera = { spesso: 0.05, peso: 420, tiene: 11000, grana: 0.62, di: 'metallo', dentro: [0.75, 0.72, 0.6, 0.55], suono: 'metallo' } // pannello coibentato: due fogli e la schiuma in mezzo
 TIPI.ferro = { spesso: 0.012, peso: 7800, tiene: 15000, grana: 0.5, di: 'metallo', dentro: [0.4, 0.4, 0.4, 0.2], suono: 'metallo' }
 TIPI.cemento = { spesso: 0.22, peso: 2400, tiene: 34000, grana: 0.4, di: 'coccio', dentro: [0.5, 0.49, 0.47, 0.6], suono: 'coccio' }
-TIPI.asfalto = { spesso: 0.09, peso: 2300, tiene: 15000, grana: 0.42, di: 'coccio', dentro: [0.09, 0.085, 0.08, 0.85], suono: 'coccio', fondo: [0.13, 0.105, 0.08], scavo: 0.16 }
+TIPI.asfalto = { spesso: 0.09, peso: 2300, tiene: 15000, grana: 0.42, di: 'coccio', dentro: [0.09, 0.085, 0.08, 0.85], suono: 'coccio', fondo: [0.17, 0.125, 0.085], scavo: 0.27 }
+/** Il dentro di ogni materia, per i bordi rotti: grana, colore, la pelle sottile che ha davanti, quanto è frastagliata la rottura (m). */
+for (const [D, gen, amp, pelle] of [[LEGNO, 'legno', 0], [TIPI[STRATI.intonaco], 'mattone', 0.022, [0.62, 0.57, 0.49]], [TIPI.cemento, 'pietra', 0.034], [TIPI.asfalto, 'asfalto', 0.026], [TIPI.lamiera, 'metallo', 0.008], [TIPI.ferro, 'metallo', 0.004], [TIPI[STRATI.metallo], 'metallo', 0.003], ...[STRATI.pietra, STRATI.sasso, STRATI.conci].map((k) => [TIPI[k], 'pietra', 0.036])]) D.rotto = { gen: GRANA[gen], amp, pelle, col: D.dentro.slice(0, 3) }
+for (const D of Object.values(TIPI)) if (D.assi) D.rotto = LEGNO.rotto
 const DA_GENERE = ['lamiera', 'ferro', 'cemento', STRATI.legno, STRATI.sasso, null, 'lamiera', null, STRATI.intonaco]
 /** Di che cosa è fatta una faccia: il numero dello strato, un nome, o null se non si rompe. */
 function natura(o, i) {
   const u = o.userData, g = o.geometry.attributes; if (u.tipo) return u.tipo === 'vetro' ? 'vetro' : u.tipo === 'muratura' ? (g.strato ? g.strato.getX(i) : 0) : null; if (u.strada) return u.strada
   if (g.mat?.itemSize === 4) { const k = DA_GENERE[Math.round(g.mat.getZ(i) * 255 / 16)]; return k ?? null } const m = o.material; if (!m?.isMeshStandardMaterial || m.map) return null; return m.transparent || m.transmission > 0 ? 'vetro' : null
 }
+const MURO = new Set([STRATI.pietra, STRATI.intonaco, STRATI.conci, STRATI.sasso]) // uno scuro è a quattro centimetri dal muro: si rompono ognuno a modo suo
 const tipoDi = (_, strato) => TIPI[strato] ?? LEGNO
 
 // ───────── I tagli: poligoni convessi, un vertice = { q: [u, v, w], a: gli altri attributi }
@@ -73,6 +79,12 @@ function blocchi(r, grana) {
   } return L
 }
 
+/** Il foro in un muro di laterizio: un mattone per volta, a giunti sfalsati; ogni tanto due restano attaccati. u va in su, v di lato. */
+const MATTONE = [0.15, 0.3], mattone = (i, j) => [i * MATTONE[0], (j + (i & 1) * 0.5) * MATTONE[1]]
+function mattoni(r) {
+  const L = [], [H, B] = MATTONE, n = Math.ceil(r / H) + 1; for (let i = -n; i <= n; i++) { let j = -n; while (j <= n) { const [u, v] = mattone(i, j), d = Math.random() < 0.22 ? 2 : 1, m = v + (d - 1) * B / 2; if (Math.hypot(u, m) < r * tra(0.8, 1.1)) { const s = tra(-0.012, 0.012); L.push(cella([[u - H / 2, v - B / 2], [u + H / 2, v - B / 2 + s], [u + H / 2, v + B * (d - 0.5) + s], [u - H / 2, v + B * (d - 0.5)]])) } j += d } } return L
+}
+
 // ───────── Leggere una maglia e scriverne una nuova
 /** Le facce che toccano una scatola (coordinate dell'edificio), lette dai numeri nudi: le maglie hanno centomila triangoli e quasi tutti sono altrove. f(i): posto della faccia nell'indice. */
 function vicine(g, x0, y0, z0, x1, y1, z1, f) {
@@ -105,6 +117,8 @@ const maglieDi = (E) => E.maglie ?? (E.sciolto ? giro(E.R) : casa(E.R))
 export function iscrivi(R, maglie = null) { const b = new THREE.Box3(); if (maglie) for (const o of maglie) { o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox) } const E = { R, maglie, sciolto: !maglie, inv: new THREE.Matrix4(), box: maglie ? [...b.min.toArray(), ...b.max.toArray()] : null }; EDIFICI.add(E); return E }
 function scatola(E) { const b = new THREE.Box3(); for (const o of giro(E.R)) { o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox) } return (E.box = [...b.min.toArray(), ...b.max.toArray()]) }
 const BUCHI = []
+/** Quanto è larga una striscia: sotto i due centimetri di un telaio tagliato non resta un filo appeso in aria. */
+const largo = (p) => { let l = 0, ax = 0, ay = 0, az = 0; const o = p[0].q; for (let i = 0; i < p.length; i++) { const u = p[i].q, v = p[(i + 1) % p.length].q; l = Math.max(l, Math.hypot(v[0] - u[0], v[1] - u[1], v[2] - u[2])); const x = u[0] - o[0], y = u[1] - o[1], z = u[2] - o[2], X = v[0] - o[0], Y = v[1] - o[1], Z = v[2] - o[2]; ax += y * Z - z * Y; ay += z * X - x * Z; az += x * Y - y * X } return Math.hypot(ax, ay, az) / 2 / Math.max(l, 1e-4) }
 const delMobile = (L, P, i) => L.some((q) => { V.fromBufferAttribute(P, i); if (V.y < q.y + 0.03 || V.y > q.y + q.alto + 0.1) return false; V.applyMatrix4(q.m); return Math.abs(V.x) < q.a + 0.06 && Math.abs(V.z) < q.b + 0.06 })
 /** Lì sotto il pavimento non c'è più (coordinate del mondo). */
 export const pavimentoRotto = (x, y, z) => BUCHI.some((b) => Math.abs(y - b.y) < 0.7 && Math.hypot(x - b.x, z - b.z) < b.r)
@@ -125,7 +139,7 @@ export class Brecce {
         if (mobili.length && delMobile(mobili, P, I[i])) return
         a.fromBufferAttribute(P, I[i]); b.fromBufferAttribute(P, I[i + 1]); d.fromBufferAttribute(P, I[i + 2]); T.set(a, b, d); T.getNormal(n); const area = T.getArea(); if (area < 0.004) return; T.closestPointToPoint(c, q); const l = q.distanceTo(c); if (l > r || (verso && n.dot(verso) > -0.35)) return; const piano = n.dot(a), davanti = n.dot(c) - piano; if (davanti < -0.25) return
         const strato = natura(o, I[i]); if (strato === null || strato === STRATI.neve || (strato > 11 && strato !== STRATI.sasso)) return
-        let s = L.find((k) => k.n.dot(n) > 0.97 && Math.abs(k.piano - piano) < 0.16 && (k.strato === 'vetro') === (strato === 'vetro')); if (!s) L.push((s = { n: n.clone(), piano, area: 0, l: 1e9, p: new THREE.Vector3(), voti: {}, strato })); s.area += Math.min(area, 4)
+        let s = L.find((k) => k.n.dot(n) > 0.97 && Math.abs(k.piano - piano) < 0.16 && (k.strato === 'vetro') === (strato === 'vetro') && MURO.has(k.strato) === MURO.has(strato)); if (!s) L.push((s = { n: n.clone(), piano, area: 0, l: 1e9, p: new THREE.Vector3(), voti: {}, strato })); s.area += Math.min(area, 4)
         s.voti[strato] = (s.voti[strato] ?? 0) + Math.min(area, 4); if (l < s.l) { s.l = l; s.p.copy(q) }
         if (U && (!s.u || area > s.ua)) { const e1 = b.clone().sub(a), e2 = d.clone().sub(a), u0 = U.getX(I[i]), v0 = U.getY(I[i]), du1 = U.getX(I[i + 1]) - u0, dv1 = U.getY(I[i + 1]) - v0, du2 = U.getX(I[i + 2]) - u0, dv2 = U.getY(I[i + 2]) - v0, D = du1 * dv2 - du2 * dv1; if (Math.abs(D) > 1e-7) { s.u = e1.multiplyScalar(dv2 / D).addScaledVector(e2, -dv1 / D).normalize().clone(); s.ua = area } } else if (S && !s.u) s.u = new THREE.Vector3(S.getX(I[i]), S.getY(I[i]), S.getZ(I[i])) // da che parte corrono le assi
       })
@@ -134,24 +148,26 @@ export class Brecce {
   }
 
   /** Apre un foro. s: la superficie; centro: nelle coordinate dell'edificio; r: raggio; spinta(P): la velocità di un pezzo che parte da lì (mondo). */
-  apri(E, s, centro, r, spinta, { arso = 0, fuoco = null } = {}) { // arso: quanto sono anneriti i pezzi; fuoco: il punto dello scoppio (mondo), chi gli stava vicino è più nero
+  apri(E, s, centro, r, spinta, { arso = 0, fuoco = null, celle = null, giu = null } = {}) { // arso: quanto sono anneriti i pezzi; fuoco: il punto dello scoppio (mondo), chi gli stava vicino è più nero
     const t0 = performance.now(), D = tipoDi(s.strato === 'vetro' ? 'vetro' : '', s.strato), n = s.n, t = (D.assi && s.u ? s.u.clone() : new THREE.Vector3(Math.abs(n.y) > 0.9 ? 1 : 0, Math.abs(n.y) > 0.9 ? 0 : 1, 0)); t.addScaledVector(n, -t.dot(n)).normalize(); if (Math.abs(n.y) < 0.5 && D.assi && Math.abs(t.y) > 0.12 && Math.abs(t.y) < 0.99) { t.set(0, 1, 0); if (Math.abs(s.u.y) < 0.71) t.cross(n); t.addScaledVector(n, -t.dot(n)).normalize() } // una catasta o un'asse di sbieco: il foro resta dritto
-     const b = n.clone().cross(t), F = { c: centro.clone(), t, b, n, r, fondo: Math.max(0.16, D.spesso * 1.5), su: 0.16, arso, fuoco: fuoco && fuoco.clone().applyMatrix4(E.inv.copy(E.R.matrixWorld).invert()), volati: [] }
-    if (D.assi) { const k = F.c.dot(b); F.c.addScaledVector(b, Math.round(k / ASSE) * ASSE - k) } // le file combaciano con quelle disegnate
-    F.celle = D.assi ? assi(r, D.lungo) : blocchi(r, Math.max(D.grana, r / 4.2)); if (!F.celle.length) return null; F.D = D; F.fatte = new Set(); F.R = Math.max(...F.celle.flatMap((c) => [Math.hypot(c.u0, c.v0), Math.hypot(c.u1, c.v1), Math.hypot(c.u0, c.v1), Math.hypot(c.u1, c.v0)]))
+     const b = n.clone().cross(t), F = { c: centro.clone(), t, b, n, r, fondo: giu ?? Math.max(0.16, D.spesso * 1.5), su: 0.16, intero: !!celle,  arso, fuoco: fuoco && fuoco.clone().applyMatrix4(E.inv.copy(E.R.matrixWorld).invert()), volati: [] }
+    if (D.assi && !celle) { const k = F.c.dot(b); F.c.addScaledVector(b, Math.round(k / ASSE) * ASSE - k) } // le file combaciano con quelle disegnate
+    F.celle = celle ?? (D.assi ? assi(r, D.lungo) : D.mattoni ? mattoni(r) : blocchi(r, Math.max(D.grana, r / 4.2)));
+    if (D === TIPI.vetro) { const L = this.lastre(E, F, (o) => o.userData.tipo === 'vetro' || natura(o, 0) === 'vetro'); F.celle = F.celle.filter((c) => c.poly.every(([u, v]) => L.some((q) => inCella(q, u, v, 0.004))) || Math.random() < 0.42) } // vicino al telaio restano le punte
+     if (!F.celle.length) return null; F.D = D; F.fatte = new Set(); F.R = Math.max(...F.celle.flatMap((c) => [Math.hypot(c.u0, c.v0), Math.hypot(c.u1, c.v1), Math.hypot(c.u0, c.v1), Math.hypot(c.u1, c.v0)]))
     let Z = this.rotti.get(E); if (!Z) { this.rotti.set(E, (Z = { E, brecce: [], fori: new Map(), t: this.t })); this.rovescio(E, Z); this.stanze(E, Z) } Z.brecce.push(F); Z.t = this.t
     const pezzi = F.celle.map(() => new Map()), vicino = [...maglieDi(E), ...(Z.stanze ? [Z.stanze] : [])].filter((o) => o.visible || !o.userData.fino); for (const o of vicino) this.taglia(Z, F, o, pezzi); this.ultimo = E
     E.R.updateWorldMatrix(true, false); const W = E.R.matrixWorld, cm = F.c.clone().applyMatrix4(W), nm = n.clone().transformDirection(W); F.mondo = cm
     if (nm.y > 0.8) BUCHI.push({ x: cm.x, y: cm.y, z: cm.z, r: r * 0.8, Z }); else if (Math.abs(nm.y) < 0.5 && s.strato !== 'vetro') (Z.passaggi ??= []).push({ x: cm.x, z: cm.z, r: r + 0.35 })
-    this.lancia(E, F, pezzi, spinta); this.briciole(F, cm, nm, arso || fuoco ? 1 : 0.6); this.conti.brecce++; this.conti.ms = Math.round(performance.now() - t0); return F
+    if (D.mattoni && !celle) this.nudi(E, Z, F); this.lancia(E, F, pezzi, spinta); this.briciole(F, cm, nm, celle ? 0.25 : arso || fuoco ? 1 : 0.6); if (!celle && D !== TIPI.vetro && Math.abs(nm.y) < 0.5) (this.gocce ??= []).push({ F, E, t: 0 }); this.conti.brecce++; this.conti.ms = Math.round(performance.now() - t0); return F
   }
   /** Toglie da una maglia quello che sta nel foro; il resto dei triangoli tagliati finisce in una maglia accanto. pezzi: per cella, le facce tolte per maglia. */
   taglia(Z, F, o, pezzi) {
     F.fatte.add(o); const g = o.geometry, S = g.boundingSphere ?? (g.computeBoundingSphere(), g.boundingSphere); if (S.center.distanceTo(F.c) > S.radius + F.R) return
-    const I = g.index.array, L = lettore(g, F), a = [0, 0, 0], b = [0, 0, 0], c = [0, 0, 0], R = F.R, giu = -F.fondo, su = F.su, resto = new Penna(L.K), tolti = [], P0 = g.attributes.position, mobili = (F.mobili ??= this.mobili(Z.E, F.c, R))
+    const I = g.index.array, L = lettore(g, F), a = [0, 0, 0], b = [0, 0, 0], c = [0, 0, 0], R = F.R, giu = -F.fondo, su = F.su, resto = new Penna(L.K), tolti = [], P0 = g.attributes.position, S1 = g.attributes.strato ?? null, S0 = F.D.assi || F.intero || F.D === TIPI.vetro ? g.attributes.strato : null, mobili = (F.mobili ??= this.mobili(Z.E, F.c, R))
     const mx = Math.abs(F.t.x) * R + Math.abs(F.b.x) * R + Math.abs(F.n.x) * F.fondo, my = Math.abs(F.t.y) * R + Math.abs(F.b.y) * R + Math.abs(F.n.y) * F.fondo, mz = Math.abs(F.t.z) * R + Math.abs(F.b.z) * R + Math.abs(F.n.z) * F.fondo
     vicine(g, F.c.x - mx, F.c.y - my, F.c.z - mz, F.c.x + mx, F.c.y + my, F.c.z + mz, (i) => {
-      L.posto(I[i], a); L.posto(I[i + 1], b); L.posto(I[i + 2], c); if (Math.min(a[2], b[2], c[2]) > su || Math.max(a[2], b[2], c[2]) < giu || (mobili.length && delMobile(mobili, P0, I[i]))) return
+      L.posto(I[i], a); L.posto(I[i + 1], b); L.posto(I[i + 2], c); if (Math.min(a[2], b[2], c[2]) > su || Math.max(a[2], b[2], c[2]) < giu || (mobili.length && delMobile(mobili, P0, I[i])) || (S0 && MURO.has(Math.round(S0.getX(I[i]))))) return
       const u0 = Math.min(a[0], b[0], c[0]), u1 = Math.max(a[0], b[0], c[0]), v0 = Math.min(a[1], b[1], c[1]), v1 = Math.max(a[1], b[1], c[1]); if (u0 > R || u1 < -R || v0 > R || v1 < -R) return
       let fuori = null, prese = 0, P = null; const apri = () => (P ??= [0, 1, 2].map((k) => ({ q: [...[a, b, c][k]], a: L.resto(I[i + k]) })))
       for (let k = 0; k < F.celle.length; k++) {
@@ -159,7 +175,7 @@ export class Brecce {
         for (const p of fuori) { let q = p; const via = []; for (const [x, y, d] of C.lati) { const [dentro, f] = dividi(q, x, y, 0, d); if (f) via.push(f); q = dentro; if (!q) break } if (q) for (const [w, d] of [[1, su], [-1, -giu]]) { const [dentro, f] = dividi(q, 0, 0, w, d); if (f) via.push(f); q = dentro; if (!q) break } if (q) { prese++; const m = pezzi?.[k]; if (m) (m.get(o) ?? m.set(o, []).get(o)).push(q); poi.push(...via) } else poi.push(p) }
         fuori = poi; if (!fuori.length) break
       }
-      if (!prese) return; tolti.push(i, I[i], I[i + 1], I[i + 2]); I[i + 1] = I[i + 2] = I[i]; for (const p of fuori) resto.poligono(p, (v) => this.mondoDi(F, v.q))
+      if (!prese) return; tolti.push(i, I[i], I[i + 1], I[i + 2]); I[i + 1] = I[i + 2] = I[i]; for (const p of fuori) if (p === P || S1 === null || MURO.has(Math.round(S1.getX(I[i]))) || largo(p) > 0.011 || largo(P) < 0.03) resto.poligono(p, (v) => this.mondoDi(F, v.q))
     })
     if (!tolti.length) return; g.index.needsUpdate = true; const f = Z.fori.get(o) ?? Z.fori.set(o, { tolti: [], extra: [] }).get(o); f.tolti.push(tolti)
     if (resto.p.length) { const m = new THREE.Mesh(resto.chiudi(), o.material); m.castShadow = o.castShadow; m.receiveShadow = true; m.onBeforeRender = o.onBeforeRender; m.renderOrder = o.renderOrder; m.userData = { breccia: true, senzaUrto: true }; o.add(m); f.extra.push(m) }
@@ -175,42 +191,114 @@ export class Brecce {
       const tutte = [...m].flatMap(([o, L]) => (o.userData.fino || o.userData.stanza || o.material.colorWrite === false ? [] : L.map((p) => [o, p]))), G = new THREE.Group(), B = new THREE.Box3(), centro = new THREE.Vector3(); for (const L of m.values()) for (const p of L) for (const v of p) B.expandByPoint(V.fromArray(v.q))
       const davanti = tutte.filter(([, p]) => { V.fromArray(p[1].q).sub(N(p[0].q)); const e = V.clone().cross(N2(p[2].q).sub(N(p[0].q))); return e.z > 0.55 * e.length() }), fondo = davanti.reduce((s, [o, p]) => Math.min(s, ...p.map((v) => v.q[2] - spesso(o))), 9); B.min.z = Math.min(B.min.z, fondo); B.getCenter(centro)
       const nero = F.fuoco ? limita(1.15 - Math.hypot(...[0, 1, 2].map((i) => F.c.getComponent(i) + F.t.getComponent(i) * centro.x + F.b.getComponent(i) * centro.y - F.fuoco.getComponent(i))) / 2.1, 0, 0.9) : F.arso
+      // il dentro del pezzo: se la cella era tutta muro, un masso solo coi fianchi sgranati; se no, i lati uno per uno
+      const T = D.rotto, dentro = T && new Rotto(), cen = [centro.x, centro.y, centro.z], chiaro = 1 - nero * 0.72, pieno = T && !D.assi && davanti.length && davanti.reduce((s, [, p]) => s + cella(p.map((v) => [v.q[0], v.q[1]])).area, 0) > C.area * 0.95
+      if (pieno) dentro.masso(C.poly, davanti.reduce((s, [, p]) => s + p[0].q[2], 0) / davanti.length, D.spesso, cen, T, chiaro, MISURE.passo)
       for (const [o, L] of m) {
         if (o.userData.stanza || o.material.colorWrite === false) continue // la sagoma dell'ombra si buca e basta
         const penna = new Penna(altri(o.geometry).map((k) => [k, o.geometry.attributes[k]])), dn = penna.da.normal, dc = penna.da.color, a4 = (o.geometry.attributes.normal?.itemSize ?? 3), giraN = (a, k = 1) => { if (dn === undefined) return a; const x = a[dn], y = a[dn + 1], z = a[dn + 2]; a[dn] = k * (x * F.t.x + y * F.t.y + z * F.t.z); a[dn + 1] = k * (x * F.b.x + y * F.b.y + z * F.b.z); a[dn + 2] = k * (x * F.n.x + y * F.n.y + z * F.n.z); return a }, fuma = (a) => { if (nero > 0.02 && dc !== undefined) { const k = 1 - nero * tra(0.75, 1), g = (a[dc] + a[dc + 1] + a[dc + 2]) / 3; for (let i = 0; i < 3; i++) a[dc + i] = (a[dc + i] * (1 - nero * 0.6) + g * nero * 0.6) * Math.max(0.07, k); if (penna.K[penna.K.findIndex(([q]) => q === 'color')][1] === 4) a[dc + 3] *= 1 - nero } return a }, sposta = (v) => [v.q[0] - centro.x, v.q[1] - centro.y, v.q[2] - centro.z]
         const rotto = (a) => { if (dc !== undefined) for (let i = 0; i < 3; i++) a[dc + i] += (D.dentro[i] - a[dc + i]) * D.dentro[3]; return a }; void a4 // dentro il legno è chiaro anche se fuori è nero
         for (const p of L) penna.poligono(p, sposta, (a) => fuma(giraN(a)))
-        if (!o.userData.fino) {
-          const mie = davanti.filter(([q]) => q === o).map(([, p]) => p); for (const p of mie) penna.poligono([...p].reverse(), (v) => [v.q[0] - centro.x, v.q[1] - centro.y, v.q[2] - spesso(o) - centro.z], (a) => fuma(rotto(giraN(a, -1))))
-          for (const l of this.bordi(C, mie)) { const [A, Bv, nx, ny] = l, q = [A, Bv, Bv, A].map((v, i) => ({ q: [v.q[0], v.q[1], i < 2 ? v.q[2] : v.q[2] - spesso(o)], a: v.a })), N0 = (a) => { rotto(a); if (dn !== undefined) { a[dn] = nx; a[dn + 1] = ny; a[dn + 2] = 0 } return a }; penna.poligono(q.reverse(), sposta, N0)
+        const vetroso = D === TIPI.vetro && o.userData.tipo === 'vetro'; if (!o.userData.fino) {
+          const mie = davanti.filter(([q]) => q === o).map(([, p]) => p); for (const p of pieno ? [] : mie) penna.poligono([...p].reverse(), (v) => [v.q[0] - centro.x, v.q[1] - centro.y, v.q[2] - spesso(o) - centro.z], (a) => fuma(rotto(giraN(a, -1))))
+          for (const l of this.bordi(C, mie)) { const [A, Bv, nx, ny] = l, q = [A, Bv, Bv, A].map((v, i) => ({ q: [v.q[0], v.q[1], i < 2 ? v.q[2] : v.q[2] - spesso(o)], a: v.a })), N0 = (a) => { rotto(a); if (dn !== undefined) { a[dn] = nx; a[dn + 1] = ny; a[dn + 2] = 0 } return a }, w0 = A.q[2], sp = spesso(o), capo = D.assi && !F.intero && Math.abs(nx) > 0.6; if (!pieno) penna.poligono(q.reverse(), sposta, N0); else q.reverse(); if (capo) dentro.fibre(A.q, Bv.q, w0, sp, nx, ny, cen, T.col, chiaro, 0.17, MISURE.fibra)
             // lo stesso bordo dalla parte del muro che resta, se lì non c'è un altro pezzo tolto
-            const um = (A.q[0] + Bv.q[0]) / 2 + nx * 0.02, vm = (A.q[1] + Bv.q[1]) / 2 + ny * 0.02; if (!F.celle.some((c) => c !== C && inCella(c, um, vm))) (orlo.get(o) ?? orlo.set(o, []).get(o)).push([[...q].reverse(), nx, ny, rotto]) }
+            const um = (A.q[0] + Bv.q[0]) / 2 + nx * 0.02, vm = (A.q[1] + Bv.q[1]) / 2 + ny * 0.02; if (!F.celle.some((c) => c !== C && inCella(c, um, vm))) (orlo.get(o) ?? orlo.set(o, []).get(o)).push([[...q].reverse(), nx, ny, rotto, w0, sp, vetroso]) }
         }
         if (penna.p.length) { const x = new THREE.Mesh(penna.chiudi(), o.material); x.castShadow = o.castShadow && !o.userData.fino; x.receiveShadow = true; x.onBeforeRender = o.onBeforeRender; x.position.copy(centro); G.add(x) }
       }
+      if (dentro && !dentro.vuoto) { const x = dentro.chiudi(); x.castShadow = true; x.position.copy(centro); G.add(x) }
       const misura = B.getSize(new THREE.Vector3()).multiplyScalar(0.5); if (!sf || !davanti.length || !G.children.length || lontano?.has(m) || misura.x + misura.y < 0.05) { G.traverse((x) => x.geometry?.dispose()); continue }
       const dove = centro.clone().applyMatrix4(base), v = spinta(dove), massa = limita(C.area * D.spesso * D.peso, 0.15, 60), giro = 1.5 + Math.hypot(...v) * (D.assi ? 0.5 : 0.8); while (this.volanti.length >= MISURE.insieme) { const q = this.volanti.shift(); if (!q.via) sf.togli(q) }
       this.M.scena.add(G); const q = sf.lancia('maceria', base, v, [tra(-giro, giro), tra(-giro, giro), tra(-giro, giro)], { o: G, R: { massa, di: D.di === 'neve' ? 'cibo' : D.di, aria: D.assi ? 0.1 : 0.04, resto: true }, scatola: { c: centro, m: [Math.max(0.01, misura.x), Math.max(0.01, misura.y), Math.max(0.008, misura.z)] } }); if (!q) { this.M.scena.remove(G); continue }
       q.fine = () => { G.traverse((x) => x.geometry?.dispose()) }; this.volanti.push(q); F.volati.push(q); volati++
     }
-    const Z = this.rotti.get(E); for (const [o, L] of orlo) { const penna = new Penna(altri(o.geometry).map((k) => [k, o.geometry.attributes[k]])), dn = penna.da.normal; for (const [p, nx, ny, rotto] of L) penna.poligono([...p].reverse(), (v) => this.mondoDi(F, v.q), (a) => { rotto(a); if (dn !== undefined) for (let i = 0; i < 3; i++) a[dn + i] = -(nx * F.t.getComponent(i) + ny * F.b.getComponent(i)); return a }); const x = new THREE.Mesh(penna.chiudi(), o.material); x.receiveShadow = true; x.onBeforeRender = o.onBeforeRender; x.userData = { breccia: true, senzaUrto: true }; o.add(x); Z.fori.get(o)?.extra.push(x) }
+    const Z = this.rotti.get(E), T = D.rotto, labbra = new Rotto(), buio = F.fuoco || F.arso ? 0.5 : 1; for (const [o, L] of orlo) { const penna = new Penna(altri(o.geometry).map((k) => [k, o.geometry.attributes[k]])), dn = penna.da.normal; for (const [p, nx, ny, rotto, w0, sp, vetroso] of L) if (T && !D.assi && !vetroso) labbra.labbro(p[1].q, p[0].q, w0, sp, nx, ny, T, buio); else { if (T && D.assi && !F.intero && Math.abs(nx) > 0.6) labbra.fibre(p[1].q, p[0].q, w0, sp, -nx, -ny, [0, 0, 0], T.col, buio, 0.2, MISURE.fibra); penna.poligono([...p].reverse(), (v) => this.mondoDi(F, v.q), (a) => { rotto(a); if (dn !== undefined) for (let i = 0; i < 3; i++) a[dn + i] = -(nx * F.t.getComponent(i) + ny * F.b.getComponent(i)); return a }) } if (!penna.p.length) continue; const x = new THREE.Mesh(penna.chiudi(), o.material); x.receiveShadow = true; x.onBeforeRender = o.onBeforeRender; x.userData = { breccia: true, senzaUrto: true }; o.add(x); Z.fori.get(o)?.extra.push(x) }
+    if (!labbra.vuoto) this.attacca(Z, labbra.chiudi(false, (q) => this.mondoDi(F, q)))
     if (D.fondo) this.fondo(Z, F); this.conti.pezzi += volati
   }
+  /** Una maglia in più che sta sull'edificio finché non si ripara. */
+  attacca(Z, o) { o.receiveShadow = true; o.userData = { breccia: true, senzaUrto: true }; const su = Z.fori.keys().next().value; if (su) { su.add(o); Z.fori.get(su).extra.push(o) } }
   /** Quello che non è un pezzo intero: schegge e segatura dal legno, polvere e calcinacci dalla pietra, faville e lamierini dal metallo, granelli dal vetro. */
   briciole(F, p, n, quanto) {
-    const K = this.M.urti?.schegge, inc = this.rogo.danni?.inc, k = MISURE.briciole * quanto * limita(F.r, 0.35, 1.6), D = F.D, W = (v) => v.clone(), punto = () => { const C = F.celle[Math.random() * F.celle.length | 0], u = (C.u0 + C.u1) / 2, v = (C.v0 + C.v1) / 2; return new THREE.Vector3(...this.mondoDi(F, [u, v, 0])).applyMatrix4(this.ultimo.R.matrixWorld) }; void W
-    const via = (nome, quante, col, scala, forza, su) => { for (let i = 0; i < quante; i++) { const q = punto(), a = tra(0.2, 1) * forza * (Math.random() < 0.25 ? -0.5 : 1); K?.lancia(nome, q.x + n.x * 0.1, q.y, q.z + n.z * 0.1, n.x * a + tra(-1.6, 1.6), n.y * a * 0.6 + tra(0.3, su), n.z * a + tra(-1.6, 1.6), { colore: col[Math.random() * col.length | 0], scala: scala(), gira: 2 }) } }
-    const sbuffa = (quanti, tono, copre, r0, r1, vita, vel) => { if (inc) for (let i = 0; i < quanti; i++) { const q = punto(), a = tra(0.3, 1) * vel; inc.sbuffo(q.x + n.x * 0.2, q.y + 0.1, q.z + n.z * 0.2, n.x * a + tra(-0.7, 0.7), n.y * a * 0.5 + tra(0, 0.7), n.z * a + tra(-0.7, 0.7), r0, tra(0.7, 1) * r1, tra(0.6, 1) * vita, tono * tra(0.85, 1.1), copre) } }
-    if (D.assi) { const c = F.arso > 0.5 ? ['#17130f', '#211a14', '#0f0d0b'] : ['#c79a63', '#b98a52', '#d9b27c', '#8d6a45', '#e2c08d']; via('asse', 16 * k, c, () => [tra(0.1, 0.42), tra(0.25, 0.7), tra(0.06, 0.2)], 5, 4.5); sbuffa(4 * k, F.arso > 0.5 ? 0.12 : 0.36, 0.4, 0.25, 1.1, 2.2, 1.6) }
-    else if (D.di === 'coccio') { const c = '#' + new THREE.Color(...D.dentro.slice(0, 3)).multiplyScalar(1.15).getHexString(); via('coccio', 20 * k, [c, '#9b948a', '#b9b2a5', '#7d776e'], () => { const s = tra(0.35, 1.5); return [s, s * tra(1, 2.2), s] }, 4, 3.6); sbuffa(13 * k, 0.47, 0.78, 0.35, 2.3, 5.5, 2.6) }
-    else if (D.di === 'metallo') { via('lamiera', 6 * k, ['#9aa0a4', '#7c8286', '#c3c7c9'], () => [tra(0.2, 0.7), 1, tra(0.2, 0.7)], 5, 4); this.rogo.danni?.faville?.(p.x, p.y, p.z, 40 * k); sbuffa(3 * k, 0.2, 0.5, 0.2, 0.9, 1.8, 1.4) }
-    else if (D.di === 'vetro') via('coccio', 14 * k, ['#dfeef2', '#c4dde4', '#eef7f9'], () => { const s = tra(0.12, 0.4); return [s, 0.3, s] }, 5, 2.5)
+    const U = this.M.urti, K = U?.schegge, T = U?.frantumi, inc = this.rogo.danni?.inc, k = MISURE.briciole * quanto * limita(F.r, 0.35, 1.6), D = F.D, W = this.ultimo.R.matrixWorld, nero = F.fuoco || F.arso > 0.5
+    const punto = () => { const C = F.celle[Math.random() * F.celle.length | 0]; return new THREE.Vector3(...this.mondoDi(F, [tra(C.u0, C.u1), tra(C.v0, C.v1), 0])).applyMatrix4(W) }, uno = (L) => L[Math.random() * L.length | 0]
+    // il minuto: tanto piccolo e qualche pezzo grosso; un quarto cade dalla parte da cui è venuto il colpo
+    const via = (nomi, quante, col, scala, forza, su) => { if (T) for (let i = 0; i < quante; i++) { const q = punto(), a = tra(0.15, 1) ** 1.4 * forza * (Math.random() < 0.28 ? -0.45 : 1); T.lancia(uno(nomi), q.x + n.x * 0.1, q.y, q.z + n.z * 0.1, n.x * a + tra(-1.9, 1.9), n.y * a * 0.7 + tra(0.2, su), n.z * a + tra(-1.9, 1.9), scala(Math.random() ** 2.2), uno(col)) } }
+    const sbuffa = (quanti, tono, copre, r0, r1, vita, vel, tinta, sale = 0.3) => { if (inc) for (let i = 0; i < quanti; i++) { const q = punto(), a = tra(0.3, 1) * vel; inc.sbuffo(q.x + n.x * 0.2, q.y + 0.1, q.z + n.z * 0.2, n.x * a + tra(-0.7, 0.7), n.y * a * 0.5 + tra(0, 0.7), n.z * a + tra(-0.7, 0.7), r0, tra(0.7, 1) * r1, tra(0.6, 1) * vita, tono * tra(0.8, 1.15), copre, tinta, sale) } }
+    if (D.assi) {
+      const c = nero ? ['#17130f', '#2a211a', '#8d6a45', '#0f0d0b', '#b98a52'] : ['#c79a63', '#b98a52', '#d9b27c', '#8d6a45', '#e2c08d']
+      via(['scheggia', 'scheggiaB'], 95 * k, c, (g) => { const l = 0.05 + 0.5 * g; return [l, tra(0.25, 0.9) * (0.35 + l), tra(0.2, 0.8) * (0.3 + l)] }, 6.5, 5); if (K) for (let i = 0; i < 5 * k; i++) { const q = punto(), a = tra(1, 5); K.lancia('asse', q.x, q.y, q.z, n.x * a, tra(1, 4), n.z * a, { colore: uno(c), scala: [tra(0.2, 0.55), tra(0.4, 0.9), tra(0.12, 0.4)], gira: 2 }) }
+      sbuffa(5 * k, 0.13, 0.42, 0.25, 1.2, 2.6, 1.8, [1, 0.84, 0.62])
+    } else if (D.mattoni) {
+      via(['coccio', 'coccioB'], 62 * k, ['#9a4a30', '#b05a3a', '#82402b', '#a65238', '#c0704c'], (g) => 0.007 + 0.062 * g, 5, 4.2); via(['crosta'], 42 * k, ['#efe9dc', '#e2dac9', '#f5f1e8', '#cfc7b6'], (g) => { const l = 0.012 + 0.1 * g; return [l, 0.02 + 0.2 * l, l * tra(0.6, 1)] }, 4.4, 3.8); via(['calcinaccio'], 34 * k, ['#b8b0a2', '#a49c8f'], (g) => 0.005 + 0.02 * g, 4.5, 4)
+      sbuffa(11 * k, 0.19, 0.72, 0.35, 2.4, 6, 2.6, [1, 0.87, 0.77]); sbuffa(5 * k, 0.15, 0.4, 0.8, 3.4, 10, 0.9, [1, 0.9, 0.82], 0.12)
+    } else if (D.fondo) {
+      via(['asfalto'], 52 * k, ['#3a3b3e', '#2c2d30', '#484a4d'], (g) => { const l = 0.015 + 0.12 * g; return [l, l * tra(0.5, 0.9), l * tra(0.6, 1)] }, 3.4, 6.5); via(['sasso'], 80 * k, ['#8b857b', '#6f6a62', '#a39c90', '#544f48'], (g) => 0.006 + 0.035 * g, 4.2, 6); via(['zolla'], 30 * k, ['#4a3828', '#5b4632'], (g) => 0.01 + 0.05 * g, 3.4, 5.5)
+      sbuffa(10 * k, 0.12, 0.6, 0.4, 2.2, 5, 2.4, [1, 0.88, 0.74]); sbuffa(4 * k, 0.1, 0.35, 0.9, 3, 9, 0.8, [1, 0.9, 0.8], 0.12)
+    } else if (D.di === 'coccio') {
+      const c = '#' + new THREE.Color(...D.dentro.slice(0, 3)).multiplyScalar(1.15).getHexString(); via(['sasso'], 105 * k, [c, '#9b948a', '#b9b2a5', '#7d776e', '#5f5a53'], (g) => 0.007 + 0.09 * g, 5, 4.2)
+      sbuffa(11 * k, 0.17, 0.72, 0.35, 2.4, 6, 2.6, [1, 0.96, 0.9]); sbuffa(5 * k, 0.14, 0.4, 0.8, 3.3, 10, 0.9, [1, 0.96, 0.9], 0.12)
+    } else if (D.di === 'metallo') {
+      via(['riccio'], 30 * k, ['#9aa0a4', '#7c8286', '#c3c7c9', '#5d6265'], (g) => { const l = 0.04 + 0.34 * g; return [l, l, l * tra(0.4, 1)] }, 6, 4.6); if (K) for (let i = 0; i < 3 * k; i++) { const q = punto(); K.lancia('lamiera', q.x, q.y, q.z, n.x * 4, tra(1, 4), n.z * 4, { colore: '#9aa0a4', scala: [tra(0.4, 0.9), 1, tra(0.4, 0.9)], gira: 2 }) }
+      this.rogo.danni?.faville?.(p.x, p.y, p.z, 60 * k); sbuffa(4 * k, 0.09, 0.5, 0.2, 1.1, 2.4, 1.5, [1, 1, 1], 0.8)
+    } else if (D.di === 'vetro') {
+      via(['vetroLungo', 'vetroLargo', 'vetroPunta'], 150 * k, ['#e6f3f5', '#d2e8ec', '#f4fbfc', '#bfdde3'], (g) => { const l = 0.012 + 0.15 * g; return [l, 1, l * tra(0.5, 1.1)] }, 7, 3.4); via(['scheggia'], 9 * k, ['#c79a63', '#8d6a45'], (g) => [0.06 + 0.3 * g, 0.4, 0.4], 5, 3)
+    }
+  }
+  /** Le facce del muro nel piano del foro, come celle: per sapere dove c'è davvero parete e dove no. */
+  lastre(E, F, buona, strato = null) {
+    const L = [], R = F.R ?? F.r * 1.7, q = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], d = [F.t, F.b].map((v) => [Math.abs(v.x) * R, Math.abs(v.y) * R, Math.abs(v.z) * R]), m = [0, 1, 2].map((i) => d[0][i] + d[1][i] + 0.05)
+    for (const o of maglieDi(E)) { if (!buona(o) || o.userData.fino || !o.geometry.index) continue; const g = o.geometry, I = g.index.array, K = lettore(g, F), S = g.attributes.strato; vicine(g, F.c.x - m[0], F.c.y - m[1], F.c.z - m[2], F.c.x + m[0], F.c.y + m[1], F.c.z + m[2], (i) => { if (strato !== null && S && Math.round(S.getX(I[i])) !== strato) return; for (let k = 0; k < 3; k++) if (Math.abs(K.posto(I[i + k], q[k])[2]) > 0.045) return; const c = cella(q.map((v) => [v[0], v[1]])); if (c.area > 1e-4) L.push(c) }) } return L
+  }
+  /** Attorno al buco l'intonaco si stacca e si vedono i mattoni. */
+  nudi(E, Z, F) {
+    F.R = F.r * 1.9; const L = this.lastre(E, F, (o) => o.userData.tipo === 'muratura', STRATI.intonaco); F.R = Math.max(...F.celle.flatMap((c) => [Math.hypot(c.u0, c.v0), Math.hypot(c.u1, c.v1), Math.hypot(c.u0, c.v1), Math.hypot(c.u1, c.v0)])); if (!L.length) return
+    const p = [], n = [], c = [], gr = [], [H, B] = MATTONE, r = F.r * 1.75, N = Math.ceil(r / H) + 1, f = Math.random() * 6.28, orlo = (u, v) => { const a = Math.atan2(v, u); return F.r * (1.32 + 0.2 * Math.sin(a * 3 + f) + 0.12 * Math.sin(a * 7 + f * 2)) }, muro = (u, v) => L.some((q) => inCella(q, u, v, 0.002)), aperto = (u, v) => F.celle.some((q) => inCella(q, u, v, 0.002))
+    const quad = (P, w, col, gen = GRANA.intonaco) => { for (let i = 0; i < 6; i++) gr.push(1, 0, 0, gen); const q = P.map(([u, v]) => this.mondoDi(F, [u, v, w])); for (const i of [0, 1, 2, 0, 2, 3]) { p.push(...q[i]); n.push(F.n.x, F.n.y, F.n.z); const [u, v] = P[i], k = Math.max(F.fuoco ? 0.3 : 0.8, Math.min(1, 0.25 + 0.8 * (Math.hypot(u, v) / F.r - 0.8))); c.push(col[0] * k, col[1] * k, col[2] * k) } }
+    for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
+      const [u, v] = mattone(i, j); if (Math.hypot(u, v) > orlo(u, v) || aperto(u, v)) continue; const g = [[u - H / 2, v - B / 2], [u - H / 2, v + B / 2], [u + H / 2, v + B / 2], [u + H / 2, v - B / 2]]; if (!g.every(([a, b]) => muro(a, b))) continue
+      const w = tra(-0.012, 0.012), t = tra(0.72, 1.25); quad(g, 0.0035, [0.3, 0.27, 0.225]); quad([[u - H / 2 + 0.008, v - B / 2 + 0.008], [u - H / 2 + 0.008, v + B / 2 - 0.008 + w * 0.3], [u + H / 2 - 0.008, v + B / 2 - 0.008], [u + H / 2 - 0.008, v - B / 2 + 0.008 + w * 0.3]], 0.0065, [0.36 * t, 0.135 * t * tra(0.9, 1.15), 0.075 * t], GRANA.mattone)
+      // il filo dell'intonaco rimasto: chiaro in basso, in ombra in alto
+      for (const [k, a, b] of [[[u + H, v], 2, 3], [[u - H, v], 1, 0], [[u, v + B], 1, 2], [[u, v - B], 0, 3]]) if (Math.hypot(...k) > orlo(...k)) { const [A, C] = [g[a], g[b]], su = k[0] > u + 0.01, giu = k[0] < u - 0.01, dv = k[1] === v ? 0 : Math.sign(k[1] - v), s = 0.016, col = su ? [0.05, 0.043, 0.038] : giu ? [0.72, 0.68, 0.6] : [0.3, 0.28, 0.25]; quad(su || giu ? [A, C, [C[0] + (su ? -s : s), C[1]], [A[0] + (su ? -s : s), A[1]]] : [A, C, [C[0], C[1] - dv * s], [A[0], A[1] - dv * s]], 0.0085, col) }
+    }
+    if (!p.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('grana', new THREE.Float32BufferAttribute(gr, 4)); g.computeBoundingSphere(); this.attacca(Z, new THREE.Mesh(g, spaccato(true)))
+  }
+  /** Porte, portoni e scuri vicini a uno scoppio saltano dai cardini tutti interi. */
+  cardini(E, x, y, z, forza, fai) {
+    const W = E.R.matrixWorld, L = E.R.userData.terra?.cardini ?? []; let n = 0; for (const [i, [a, b, c, nx, ny, nz, w, h]] of L.entries()) {
+      if (n >= Math.max(2, MISURE.brecce / 2)) break; if (E.saltate?.has(i)) continue; const P = new THREE.Vector3(a, b, c).applyMatrix4(W), N = new THREE.Vector3(nx, ny, nz).transformDirection(W), dx = P.x - x, dy = P.y - y, dz = P.z - z, l = Math.hypot(dx, dy, dz); if (l > 4.6 * forza * (h > 1.7 ? 1 : 0.85) || l < 0.9 || Math.random() < (l / (4.6 * forza)) ** 3) continue
+      if (N.x * dx + N.z * dz > 0.3) continue; (E.saltate ??= new Set()).add(i); n++; const f = forza * 9 / (0.8 + l), D = h > 1.7 // la porta va dentro casa, lo scuro si strappa e vola di lato
+      fai(() => { if (!E.buttato) this.apri(E, { strato: STRATI.legno, n: new THREE.Vector3(nx, ny, nz), u: new THREE.Vector3(0, 1, 0), area: w * h }, new THREE.Vector3(a, b, c), Math.min(w, h) / 2, () => D ? [dx / l * f - N.x * 2, tra(0.6, 1.8), dz / l * f - N.z * 2] : [dx / l * f * 0.7 + N.x * tra(2, 4), tra(1, 3), dz / l * f * 0.7 + N.z * tra(2, 4)], { fuoco: new THREE.Vector3(x, y, z), giu: D ? null : 0.045, celle: [cella([[-h / 2 - 0.05, -w / 2 - 0.035], [h / 2 + 0.05, -w / 2 - 0.035], [h / 2 + 0.05, w / 2 + 0.035], [-h / 2 - 0.05, w / 2 + 0.035]])] }) })
+    }
+  }
+  /** Quanta neve c'è da alzare in quel punto: poca sulla strada e sui pavimenti, metà contro una casa. */
+  attorno(x, y, z) { let k = 1; for (const E of this.vicini(x, z, 2.5)) { const c = new THREE.Vector3(x, y, z).applyMatrix4(E.inv.copy(E.R.matrixWorld).invert()), L = this.superfici(E, c, 1.6); if (L.some((s) => Math.abs(s.n.y) > 0.8 && s.l < 0.9)) return 0.08; if (L.length) k = 0.3 } return k }
+  /** Per qualche secondo dall'orlo del buco viene ancora giù qualcosa. */
+  sgocciola(dt) {
+    const T = this.M.urti?.frantumi, inc = this.rogo.danni?.inc; for (let i = this.gocce.length - 1; i >= 0; i--) {
+      const g = this.gocce[i], { F, E } = g; g.t += dt; if (g.t > 3.6 || E.buttato) { this.gocce.splice(i, 1); continue } if (Math.random() > dt * 26 * MISURE.briciole * (1 - g.t / 3.6) ** 1.6) continue
+      const a = tra(-1.2, 1.2), u = new THREE.Vector3(0, 1, 0), q = F.c.clone().addScaledVector(u, F.r * Math.cos(a) * 0.95).addScaledVector(F.n.clone().cross(u).normalize(), F.r * Math.sin(a)).applyMatrix4(E.R.matrixWorld), D = F.D, grande = Math.random() ** 3; T?.lancia(D.assi ? 'scheggia' : D.di === 'metallo' ? 'riccio' : D.mattoni && Math.random() < 0.4 ? 'crosta' : D.mattoni ? 'coccio' : D.fondo ? 'asfalto' : 'sasso', q.x, q.y, q.z, tra(-0.3, 0.3), 0, tra(-0.3, 0.3), D.assi ? [0.1 + 0.3 * grande, 0.4, 0.4] : D.di === 'metallo' ? 0.06 + 0.1 * grande : [0.01 + 0.05 * grande, 0.01 + 0.03 * grande, 0.01 + 0.05 * grande], D.assi ? '#8d6a45' : D.mattoni ? (Math.random() < 0.5 ? '#a65238' : '#e2dac9') : D.di === 'metallo' ? '#7c8286' : '#9b948a')
+      if (!D.assi && D.di !== 'metallo' && Math.random() < 0.3) inc?.sbuffo(q.x, q.y - 0.1, q.z, 0, -0.9, 0, 0.12, 0.7, 2, 0.15, 0.4, [1, 0.92, 0.84], -0.4)
+    }
   }
   /** Sotto l'asfalto c'è la ghiaia: il fondo della buca, più giù e più scuro verso il centro. */
   fondo(Z, F) {
-    const p = [], c = [], { D, r } = F, punto = (u, v) => { const k = Math.hypot(u, v) / r, q = this.mondoDi(F, [u, v, -D.spesso - D.scavo * Math.max(0, 1 - k * k)]); p.push(...q); const s = 0.75 + 0.5 * Math.random(); c.push(D.fondo[0] * s, D.fondo[1] * s, D.fondo[2] * s) }
-    for (const C of F.celle) { const m = [0, 1].map((i) => C.poly.reduce((s, q) => s + q[i], 0) / C.poly.length); for (let i = 0; i < C.poly.length; i++) { punto(...m); punto(...C.poly[i]); punto(...C.poly[(i + 1) % C.poly.length]) } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); const o = new THREE.Mesh(g, (Brecce.ghiaia ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8 }))); o.receiveShadow = true; o.userData = { breccia: true, senzaUrto: true }; const su = Z.fori.keys().next().value; if (su) { su.add(o); Z.fori.get(su).extra.push(o) }
+    const p = [], n = [], c = [], gr = [], { D, r } = F, o3 = (a) => new THREE.Vector3(...this.mondoDi(F, a)), zero = o3([0, 0, 0]), dir = (a) => o3(a).sub(zero).normalize()
+    // la buca: terra smossa, più fonda e più umida nel mezzo, con sassi e zolle. La forma è una funzione, così le normali sono lisce
+    const onda = (u, v) => Math.sin(u * 9.1 + 1.3) * Math.sin(v * 8.3 + 0.7) * 0.5 + Math.sin(u * 21 + v * 7) * Math.sin(v * 19 - u * 5) * 0.32 + Math.sin(u * 47 - v * 13) * Math.sin(v * 43 + u * 17) * 0.18
+    const giu = (u, v) => { const k = limita(1 - (u * u + v * v) / (r * r), 0, 1); return -D.spesso - D.scavo * k ** 0.8 + 0.055 * onda(u, v) * Math.min(1, k * 4) }
+    const punto = (u, v) => { const e = 0.03, N = dir([-(giu(u + e, v) - giu(u - e, v)) / (2 * e), -(giu(u, v + e) - giu(u, v - e)) / (2 * e), 1]); p.push(...this.mondoDi(F, [u, v, giu(u, v)])); n.push(N.x, N.y, N.z); gr.push(1, 0, 0, GRANA.terra); const k = Math.hypot(u, v) / r, s = (0.42 + 0.75 * limita(k, 0, 1)) * (1 + 0.45 * onda(u * 2.3, v * 2.1)) * tra(0.82, 1.18); c.push(D.fondo[0] * s, D.fondo[1] * s, D.fondo[2] * s) }
+    const fitto = (A, B, C, l) => { if (!l) { punto(...A); punto(...B); punto(...C); return } const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], x = m(A, B), y = m(B, C), z = m(C, A); fitto(A, x, z, l - 1); fitto(x, B, y, l - 1); fitto(z, y, C, l - 1); fitto(x, y, z, l - 1) }
+    for (const C of F.celle) { const m = [0, 1].map((i) => C.poly.reduce((s, q) => s + q[i], 0) / C.poly.length); for (let i = 0; i < C.poly.length; i++) fitto(m, C.poly[i], C.poly[(i + 1) % C.poly.length], 2) }
+    // pietrisco dentro la buca e croste d'asfalto rivoltate sull'orlo
+    const posa = (g, u, v, h, [l, alto, largo], pende, tono, gen) => { // una forma vera (frantumi.js) messa nel piano del foro: x e z nel piano, y in fuori
+      const P0 = g.attributes.position, N0 = g.attributes.normal, C0 = g.attributes.color, a = Math.random() * 6.283, cs = Math.cos(a), sn = Math.sin(a), ru = Math.hypot(u, v) || 1, Q0 = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-u / ru * pende, 1, -v / ru * pende).normalize()), w = new THREE.Vector3(), gira = (x, y, z) => w.set(x * cs - z * sn, y, x * sn + z * cs).applyQuaternion(Q0)
+      for (let i = 0; i < P0.count; i++) { gira(P0.getX(i) * l, P0.getY(i) * alto, P0.getZ(i) * largo); p.push(...this.mondoDi(F, [u + w.x, v + w.z, h + w.y])); gira(N0.getX(i), N0.getY(i), N0.getZ(i)); const N = dir([w.x, w.z, w.y]); n.push(N.x, N.y, N.z); const t = C0.getX(i); c.push(tono[0] * t, tono[1] * t, tono[2] * t); gr.push(1, 0, 0, gen) }
+    }, ghiaia = (Brecce.ghiaia ??= [sasso(3, 1), sasso(19, 1), sasso(41, 1)]), croste = (Brecce.croste ??= [zolla(5, 0.3, 14), zolla(33, 0.3, 14)])
+    for (let i = 0; i < 70 * MISURE.briciole; i++) { const a = Math.random() * 6.283, k = Math.random() ** 0.6 * 0.86, u = Math.cos(a) * k * r, v = Math.sin(a) * k * r, t = tra(0.16, 0.34); const g = tra(0.016, 0.062); posa(ghiaia[i % 3], u, v, giu(u, v) + g * 0.15, [g, g, g], 0, [t, t * 0.95, t * 0.86], GRANA.pietra) }
+    for (let i = 0; i < 16 * MISURE.briciole; i++) { const a = Math.random() * 6.283, k = tra(1.02, 1.55) * r, g = tra(0.06, 0.2) * (k > r * 1.3 ? 0.55 : 1); posa(croste[i % 2], Math.cos(a) * k, Math.sin(a) * k, 0.02 + g * 0.12, [g, D.spesso * 1.3, g], tra(0.1, 0.5), [0.058, 0.058, 0.062], GRANA.asfalto) }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('grana', new THREE.Float32BufferAttribute(gr, 4)); g.computeBoundingSphere(); this.attacca(Z, new THREE.Mesh(g, spaccato(true)))
   }
   /** I lati di una cella, a tratti, dove sotto c'era davvero la superficie: [vertice, vertice, fuori x, fuori y]. */
   bordi(C, facce) {
@@ -219,25 +307,37 @@ export class Brecce {
       for (let k = 0; k < n; k++) { const P = (t) => [a + (c - a) * t, b + (d - b) * t], m = P((k + 0.5) / n), f = piatte.find((q) => inCella(q.c, m[0] - nx * 0.004, m[1] - ny * 0.004, 0.002)); if (!f) continue; const W = (u) => { const v = f.p[0]; return { q: [u[0], u[1], v.q[2]], a: v.a } }; L.push([W(P(k / n)), W(P((k + 1) / n)), nx, ny]) }
     }); return L
   }
+  /** La neve ammucchiata contro le pareti sta anche dalla parte di dentro: finché la casa è chiusa non si vede, poi si toglie. */
+  spala(E, stanze) {
+    const m = new THREE.Matrix4(), inv = E.R.matrixWorld.clone().invert(); this.M.case?.find((c) => c.terra === E.R.userData.terra)?.neve?.traverse((o) => {
+      if (!o.isMesh || !o.geometry.index || o.userData.spalata) return; o.userData.spalata = true; o.updateWorldMatrix(true, false); m.multiplyMatrices(inv, o.matrixWorld); const P = o.geometry.attributes.position, giu = 2.6; let n = 0
+      const torna = m.clone().invert(), dentro = (i) => { V.fromBufferAttribute(P, i).applyMatrix4(m); for (const r of stanze) { const a = V.x - r.x, b = V.z - r.z, g = Math.cos(r.g ?? 0), h = Math.sin(r.g ?? 0); let u = a * g - b * h, w = a * h + b * g; const du = r.w - Math.abs(u), dw = r.d - Math.abs(w); if (du < -0.02 || dw < -0.02) continue
+        if (Math.min(du, dw) > 0.5) V.y -= giu; else { if (du < dw) u = Math.sign(u) * (r.w - 0.03); else w = Math.sign(w) * (r.d - 0.03); V.x = r.x + u * g + w * h; V.z = r.z - u * h + w * g } // la prima fila si ferma nello spessore del muro, le altre vanno sotto il pavimento
+        V.applyMatrix4(torna); P.setXYZ(i, V.x, V.y, V.z); return true } return false }
+      for (let i = 0; i < P.count; i++) if (dentro(i)) n++; if (n) P.needsUpdate = true // sotto il pavimento: fuori la neve resta appoggiata al muro
+    })
+  }
   /** Dentro: una stanza a pianterreno per ogni corpo della casa, con le assi per terra, la boiserie e l'intonaco. Si monta solo quando si apre il primo buco. Stesso materiale dei muri: niente da preparare. */
   stanze(E, Z) {
     const L = (E.R.userData.terra?.muri ?? []).filter((r) => r.w > 1.4 && r.d > 1.4), casa = maglieDi(E).find((o) => o.userData.tipo === 'muratura' && !o.userData.gruppo) ?? maglieDi(E).find((o) => o.userData.tipo === 'muratura'); if (!L.length || !casa) return
-    // una terrazza ha la sua impronta come una casa, ma a due metri d'altezza non ha muri: lì niente stanza
-    const vere = L.filter((r) => { const G = casa.geometry, P = G.attributes.position, I = G.index.array, c = Math.cos(r.g ?? 0), s = Math.sin(r.g ?? 0), lati = [0, 0, 0, 0], h = (r.y ?? 0) + 2; for (let i = 0; i < I.length; i += 3) { if (I[i] === I[i + 1]) continue; const y0 = P.getY(I[i]), y1 = P.getY(I[i + 1]), y2 = P.getY(I[i + 2]); if (Math.min(y0, y1, y2) > h || Math.max(y0, y1, y2) < h) continue; const x = (P.getX(I[i]) + P.getX(I[i + 1]) + P.getX(I[i + 2])) / 3 - r.x, z = (P.getZ(I[i]) + P.getZ(I[i + 1]) + P.getZ(I[i + 2])) / 3 - r.z, a = x * c - z * s, b = x * s + z * c; if (Math.abs(a) > r.w + 0.4 || Math.abs(b) > r.d + 0.4) continue; const l = Math.hypot(P.getX(I[i]) - P.getX(I[i + 1]), P.getZ(I[i]) - P.getZ(I[i + 1])) + Math.hypot(P.getX(I[i]) - P.getX(I[i + 2]), P.getZ(I[i]) - P.getZ(I[i + 2])); if (r.w - Math.abs(a) < 0.45) lati[a > 0 ? 0 : 1] += l; if (r.d - Math.abs(b) < 0.45) lati[b > 0 ? 2 : 3] += l } return lati.filter((q) => q > 1.5).length >= 3 }); if (!vere.length) return
+    // una terrazza ha la sua impronta come una casa, ma a due metri d'altezza non ha muri e sopra non ha un tetto: lì niente stanza
+    const copre = (L, ax, az, bx, bz, cx, cz) => { const D = (bx - ax) * (cz - az) - (cx - ax) * (bz - az); if (Math.abs(D) < 1e-4) return; for (const q of L) { if (q[2]) continue; const u = ((q[0] - ax) * (cz - az) - (cx - ax) * (q[1] - az)) / D, v = ((bx - ax) * (q[1] - az) - (q[0] - ax) * (bz - az)) / D; if (u >= 0 && v >= 0 && u + v <= 1) q[2] = 1 } }
+    const vere = L.filter((r) => { const G = casa.geometry, P = G.attributes.position, I = G.index.array, c = Math.cos(r.g ?? 0), s = Math.sin(r.g ?? 0), lati = [0, 0, 0, 0], h = (r.y ?? 0) + 2, punti = Array.from({ length: 25 }, (_, k) => { const a = ((k % 5) - 2) * 0.42 * r.w, b = (Math.floor(k / 5) - 2) * 0.42 * r.d; return [r.x + a * c + b * s, r.z - a * s + b * c, 0] }); for (let i = 0; i < I.length; i += 3) { if (I[i] === I[i + 1]) continue; const y0 = P.getY(I[i]), y1 = P.getY(I[i + 1]), y2 = P.getY(I[i + 2]); if (Math.min(y0, y1, y2) > h) copre(punti, P.getX(I[i]), P.getZ(I[i]), P.getX(I[i + 1]), P.getZ(I[i + 1]), P.getX(I[i + 2]), P.getZ(I[i + 2])); if (Math.min(y0, y1, y2) > h || Math.max(y0, y1, y2) < h) continue; const x = (P.getX(I[i]) + P.getX(I[i + 1]) + P.getX(I[i + 2])) / 3 - r.x, z = (P.getZ(I[i]) + P.getZ(I[i + 1]) + P.getZ(I[i + 2])) / 3 - r.z, a = x * c - z * s, b = x * s + z * c; if (Math.abs(a) > r.w + 0.4 || Math.abs(b) > r.d + 0.4) continue; const l = Math.hypot(P.getX(I[i]) - P.getX(I[i + 1]), P.getZ(I[i]) - P.getZ(I[i + 1])) + Math.hypot(P.getX(I[i]) - P.getX(I[i + 2]), P.getZ(I[i]) - P.getZ(I[i + 2])); if (r.w - Math.abs(a) < 0.45) lati[a > 0 ? 0 : 1] += l; if (r.d - Math.abs(b) < 0.45) lati[b > 0 ? 2 : 3] += l } return lati.filter((q) => q > 1.5).length >= 3 && punti.filter((q) => q[2]).length > 15 }); if (!vere.length) return
+    this.spala(E, vere); { const W = E.R.matrixWorld; Z.piante = vere.map((r) => { const g = r.g ?? 0, a = V.set(r.x, 0, r.z).applyMatrix4(W).toArray(), b = V.set(r.x + Math.cos(g), 0, r.z - Math.sin(g)).applyMatrix4(W); return { c: [a[0], a[2], r.w - 0.14, r.d - 0.14], g: [b.x - a[0], b.z - a[2]] } }) }
     const p = [], n = [], u = [], c = [], s = [], ao = [], idx = [], K = Object.entries(casa.geometry.attributes), alt = E.R.userData.quota, W = E.R.matrixWorld, su = 2.62
     const pannello = (P, U, V2, N, lu, lv, strato, col, ombra) => { // un quadro a riquadri da un metro: gli angoli restano più scuri del mezzo
       const nu = Math.max(1, Math.round(lu / 1.1)), nv = Math.max(1, Math.round(lv / 0.9)), k0 = p.length / 3, m = METRI[Object.keys(STRATI).find((k) => STRATI[k] === strato)] ?? 1
-      for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const a = lu * i / nu, b = lv * j / nv, q = Math.min(a, lu - a, 1.4) / 1.4 * 0.5 + Math.min(b, lv - b, 1) * 0.5; p.push(P[0] + U[0] * a + V2[0] * b, P[1] + U[1] * a + V2[1] * b, P[2] + U[2] * a + V2[2] * b); n.push(...N); u.push(strato === STRATI.legno && Math.abs(N[1]) < 0.5 ? b / m : a / m, strato === STRATI.legno && Math.abs(N[1]) < 0.5 ? a / m : b / m); const t = ombra * (0.72 + 0.5 * q); c.push(col[0] * t, col[1] * t, col[2] * t, 1); s.push(strato); ao.push(0.3 + 0.4 * q) }
+      for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const a = lu * i / nu, b = lv * j / nv, q = Math.min(a, lu - a, 1.4) / 1.4 * 0.5 + Math.min(b, lv - b, 1) * 0.5; p.push(P[0] + U[0] * a + V2[0] * b, P[1] + U[1] * a + V2[1] * b, P[2] + U[2] * a + V2[2] * b); n.push(...N); u.push(strato === STRATI.legno && Math.abs(N[1]) < 0.5 ? b / m : a / m, strato === STRATI.legno && Math.abs(N[1]) < 0.5 ? a / m : b / m); const t = ombra * (0.72 + 0.5 * q); c.push(col[0] * t, col[1] * t, col[2] * t, 0); s.push(strato); ao.push(0.3 + 0.4 * q) }
       for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = k0 + j * (nu + 1) + i, b = a + 1, d = a + nu + 1, e = d + 1; idx.push(a, b, e, a, e, d) }
     }
     for (const r of vere) {
-      const g = Math.cos(r.g ?? 0), h = Math.sin(r.g ?? 0), D = (a, b) => [r.x + a * g + b * h, r.z - a * h + b * g], A = r.w - 0.16, B = r.d - 0.16; let y = 0.1; if (alt) for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) { const [x, z] = D(-A + 2 * A * i / 6, -B + 2 * B * j / 6); V.set(x, 0, z).applyMatrix4(W); y = Math.max(y, alt(V.x, V.z) - W.elements[13] + 0.05) } y = Math.min(y, 1.1)
+      const g = Math.cos(r.g ?? 0), h = Math.sin(r.g ?? 0), D = (a, b) => [r.x + a * g + b * h, r.z - a * h + b * g], A = r.w - 0.16, B = r.d - 0.16; let y = 0.1; if (alt) for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) { const [x, z] = D(-A + 2 * A * i / 12, -B + 2 * B * j / 12); V.set(x, 0, z).applyMatrix4(W); y = Math.max(y, alt(V.x, V.z) - W.elements[13] + 0.14) } y = Math.min(y, 1.7)
       const X = [g, 0, -h], ZZ = [h, 0, g], meno = (v) => v.map((q) => -q), P = (a, y, b) => { const [x, z] = D(a, b); return [x, y, z] }, legno = [0.62, 0.45, 0.3], calce = [0.82, 0.76, 0.66]
       pannello(P(-A, y, B), X, meno(ZZ), [0, 1, 0], 2 * A, 2 * B, STRATI.legno, [0.5, 0.36, 0.24], 0.8); pannello(P(-A, y + su, -B), X, ZZ, [0, -1, 0], 2 * A, 2 * B, STRATI.legno, legno, 0.55)
       for (const [o, U, N, l] of [[[-A, -B], X, ZZ, 2 * A], [[A, B], meno(X), meno(ZZ), 2 * A], [[-A, B], meno(ZZ), X, 2 * B], [[A, -B], ZZ, meno(X), 2 * B]]) { pannello(P(o[0], y, o[1]), U, [0, 1, 0], N, l, 1.05, STRATI.legno, legno, 0.75); pannello(P(o[0], y + 1.05, o[1]), U, [0, 1, 0], N, l, su - 1.05, STRATI.intonaco, calce, 0.75); pannello(P(o[0], y - 1.9, o[1]).map((v, i) => v + U[i] * l), meno(U), [0, 1, 0], meno(N), l, 1.88, STRATI.sasso, [0.42, 0.4, 0.38], 0.5) }
     }
     const geo = new THREE.BufferGeometry(), dati = { position: [p, 3], normal: [n, 3], uv: [u, 2], color: [c, 4], strato: [s, 1], ao: [ao, 1] }; for (const [k] of K) { const d = dati[k]; if (d) geo.setAttribute(k, new THREE.Float32BufferAttribute(d[0], d[1])) } geo.setIndex(idx); geo.computeBoundingSphere()
-    const o = new THREE.Mesh(geo, casa.material); o.receiveShadow = true; o.onBeforeRender = casa.onBeforeRender; o.userData = { breccia: true, stanza: true, senzaUrto: true }; E.R.add(o); Z.stanze = o
+    const o = new THREE.Mesh(geo, casa.material); o.receiveShadow = o.castShadow = true; o.onBeforeRender = casa.onBeforeRender; o.userData = { breccia: true, stanza: true, senzaUrto: true }; E.R.add(o); Z.stanze = o
   }
   /** Il rovescio della casa, scuro: si vede solo da un buco. Usa gli stessi triangoli, così si apre insieme al muro. */
   rovescio(E, Z) {
@@ -252,11 +352,11 @@ export class Brecce {
   scoppio(x, y, z, forza = 1) {
     let n = 0; const fai = (f) => { if (n++) this.lavori.push(f); else f() } // la prima superficie subito, le altre una per fotogramma: l'occhio non lo vede, il telefono sì
     for (const E of this.vicini(x, z, 4.5 * forza)) {
-      const c = new THREE.Vector3(x, y, z).applyMatrix4(E.inv.copy(E.R.matrixWorld).invert()); let fatte = 0
+      const c = new THREE.Vector3(x, y, z).applyMatrix4(E.inv.copy(E.R.matrixWorld).invert()); let fatte = 0, vetri = 0; if (forza >= 0.5) this.cardini(E, x, y, z, forza, (f) => this.lavori.push(f))
       for (const s of this.superfici(E, c, 4.2 * forza)) { if (s.strato !== 'vetro' && s.area < 0.8) continue // le faccette di un ceppo o di una modanatura non sono una parete
-        const D = tipoDi(s.strato === 'vetro' ? 'vetro' : '', s.strato), r = s.strato === 'vetro' ? Math.min(1.5, 3.6 * forza - s.l * 0.6) : Math.sqrt(Math.max(0, forza)) * (D.assi ? 1.75 : D.di === 'metallo' ? 0.9 : 1.15) * (1 - s.l / (2.6 * forza)); if (r < 0.3 || fatte >= 5 || this.quante(E) >= MISURE.brecce) continue
+        const D = tipoDi(s.strato === 'vetro' ? 'vetro' : '', s.strato), r = s.strato === 'vetro' ? Math.min(1.5, 3.6 * forza - s.l * 0.6) : Math.sqrt(Math.max(0, forza)) * (D.assi ? 1.75 : D.di === 'metallo' ? 0.9 : 1.15) * (1 - s.l / (2.6 * forza)); if (r < 0.3 || (s.strato === 'vetro' ? vetri >= 4 : fatte >= 5 || this.quante(E) >= MISURE.brecce)) continue; if (s.strato === 'vetro') vetri++
         fai(() => { if (!E.buttato) this.apri(E, s, s.p.clone(), r, (P) => { const dx = P.x - x, dy = P.y - y, dz = P.z - z, l = Math.hypot(dx, dy, dz) || 0.1, f = forza * (D.assi ? 11 : D.di === 'vetro' ? 9 : 6.5) / (0.55 + l) * tra(0.55, 1.15), nm = s.n.clone().transformDirection(E.R.matrixWorld), su = nm.y > 0.6 ? tra(3, 7.5) * forza : tra(0.8, 3.2) * forza, v = [dx / l * f * 0.8 + tra(-1, 1), Math.abs(dy / l * f) * 0.4 + su, dz / l * f * 0.8 + tra(-1, 1)]
-          const n = v[0] * nm.x + v[2] * nm.z; if (n < 0 && Math.abs(nm.y) < 0.5 && Math.random() < 0.5) { const k = n * tra(1.35, 1.8); v[0] -= nm.x * k; v[2] -= nm.z * k } return v }, { fuoco: new THREE.Vector3(x, y, z) }); if (forza >= 0.6 && s.strato !== 'vetro') this.incendia(E, s, r, x, y, z, forza) }); if (!fatte++) this.rumore(D, x, y, z, forza) }
+          const n = v[0] * nm.x + v[2] * nm.z; if (n < 0 && Math.abs(nm.y) < 0.5 && Math.random() < 0.5) { const k = n * tra(1.35, 1.8); v[0] -= nm.x * k; v[2] -= nm.z * k } return v }, { fuoco: new THREE.Vector3(x, y, z) }); if (forza >= 0.6 && s.strato !== 'vetro') this.incendia(E, s, r, x, y, z, forza) }); if (s.strato === 'vetro' ? vetri === 1 : !fatte++) this.rumore(D, x, y, z, forza) }
     } return n
   }
   /** Dopo un botto: il muro resta nero di fuliggine, e se è di legno prende fuoco sull'orlo del buco, dentro casa e sui pezzi volati. */
@@ -265,7 +365,7 @@ export class Brecce {
     const t = Math.abs(n.y) > 0.75 ? new THREE.Vector3(1, 0, 0) : n.clone().cross(new THREE.Vector3(0, 1, 0)).normalize(); for (const [a, b] of [[-1, 0.15], [0.9, 0.3], [0.1, 1]].slice(0, 2 + (Math.random() < 0.5))) { const c = p.clone().addScaledVector(t, a * (r + 0.12)).addScaledVector(n, 0.15); if (Math.abs(n.y) > 0.75) c.addScaledVector(n.clone().cross(t), b * (r + 0.12)); else c.y += b * (r + 0.1); const q = this.rogo.cerca(E, c, 0.7); if (q) this.rogo.accendi(E, q.p, q.n, { forza: 0.25 * forza }) }
     const F = this.rotti.get(E)?.brecce.at(-1); for (const q of F?.volati.filter((q) => !q.via).slice(0, 3) ?? []) this.rogo.tizzone(q)
   }
-  quante(E) { return this.rotti.get(E)?.brecce.length ?? 0 }
+  quante(E) { return this.rotti.get(E)?.brecce.reduce((n, F) => n + (F.intero || F.D === TIPI.vetro ? 0 : 1), 0) ?? 0 }
   /** Un mezzo contro un muro. E: joule, largo: mezza larghezza di chi spinge. Torna quanti joule se ne sono andati (0: il muro tiene). */
   sfonda(x, y, z, ux, uz, energia, largo = 1.1) {
     const v = new THREE.Vector3(ux, 0, uz); for (const E of this.vicini(x, z, 1.6)) {
@@ -279,18 +379,34 @@ export class Brecce {
   aperto(x, z) { for (const Z of this.rotti.values()) for (const p of Z.passaggi ?? []) if (Math.hypot(p.x - x, p.z - z) < p.r) return true; return false }
 
   /** Ogni tanto: le maglie che un edificio ha montato dopo prendono gli stessi buchi; chi è lontano da un pezzo si ripara. */
+  /** Una casa sta nel pendio: a monte la neve entrerebbe dalla parete. Attorno a una casa aperta il terreno si disegna con un materiale uguale, ma bucato sotto la stanza. */
+  scava(d) {
+    const G = this.M.gruppoNeve; if (!G || !this.M.matNeve) return; const L = []; for (const Z of this.rotti.values()) for (const q of Z.piante ?? []) L.push(q); if (!L.length && !this.cavo?.usato) return
+    const K = (this.cavo ??= { usato: false, di: new Map(), U: { uStanze: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, uVersi: { value: Array.from({ length: 4 }, () => new THREE.Vector2(1, 0)) } } }), { U } = K
+    const cavo = (base, o) => {
+      let c = K.di.get(base); if (c) return c; const m = base.clone(); m.userData = { ...base.userData }; m.onBeforeCompile = (s, r) => { base.onBeforeCompile.call(m, s, r); Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec4 uStanze[4]; uniform vec2 uVersi[4];\nvoid main() { for(int i=0;i<4;i++){ vec2 q=vM.xz-uStanze[i].xy; if(abs(dot(q,uVersi[i]))<uStanze[i].z&&abs(dot(q,vec2(-uVersi[i].y,uVersi[i].x)))<uStanze[i].w) discard; }') }; const nome = 'cava' + K.di.size; m.customProgramCacheKey = () => nome
+      K.di.set(base, (c = { m, base, pronto: !this.compila })); if (this.compila) { const p = new THREE.Mesh(o.geometry, m); p.receiveShadow = true; this.compila(p).then(() => {}, () => {}).then(() => { c.pronto = true }) } return c
+    }
+    L.sort((a, b) => Math.hypot(a.c[0] - d.x, a.c[1] - d.z) - Math.hypot(b.c[0] - d.x, b.c[1] - d.z)); for (let i = 0; i < 4; i++) { U.uStanze.value[i].set(...(L[i]?.c ?? [0, 0, 0, 0])); U.uVersi.value[i].set(...(L[i]?.g ?? [1, 0])) }
+    K.usato = L.length > 0; const vede = (o) => {
+      if (!o.isMesh || !o.material) return; const suo = [...K.di.values()].find((c) => c.m === o.material), S = o.geometry.boundingSphere ?? (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere), tocca = L.some((q, i) => i < 4 && Math.hypot(V.copy(S.center).applyMatrix4(o.matrixWorld).x - q.c[0], V.z - q.c[1]) < S.radius + q.c[2] + q.c[3])
+      if (tocca && !suo) { const c = cavo(o.material, o); if (c.pronto) o.material = c.m } else if (!tocca && suo) o.material = suo.base
+    }
+    for (const o of G.children) vede(o); for (const h of this.M.case ?? []) if (h.neve && Math.hypot(h.p[0] - d.x, h.p[1] - d.z) < 400) h.neve.traverse(vede)
+  }
   passo(dt, d) {
-    this.t += dt; this.rogo.passo(dt); if (this.lavori.length) return void this.lavori.shift()(); if (!this.rotti.size || (this.conta = (this.conta ?? 0) - dt) > 0) return; this.conta = 0.12
+    if ((this.scavo = (this.scavo ?? 0) - dt) <= 0) { this.scavo = 0.2; this.scava(d) }
+    this.t += dt; this.rogo.passo(dt); if (this.gocce?.length) this.sgocciola(dt); if (this.lavori.length) return void this.lavori.shift()(); if (!this.rotti.size || (this.conta = (this.conta ?? 0) - dt) > 0) return; this.conta = 0.12
     for (const [E, Z] of this.rotti) {
       const e = Z.brecce[0]?.mondo ?? d, l = Math.hypot(e.x - d.x, e.z - d.z); if (E.buttato || (l > 320 && this.t - Z.t > 90)) { this.ripara(E); continue } if (l > 160) continue
       const o = maglieDi(E).find((o) => (o.visible || !o.userData.fino) && Z.brecce.some((F) => !F.fatte.has(o))); if (o) { for (const F of Z.brecce) if (!F.fatte.has(o)) this.taglia(Z, F, o, null); if (!o.userData.fino) { for (const x of Z.dietro ?? []) x.parent?.remove(x); Z.dietro = null; this.rovescio(E, Z) } return }
     }
   }
   ripara(E) {
-    const Z = this.rotti.get(E); if (!Z) return; this.rotti.delete(E); this.rogo.via(E); for (let i = BUCHI.length - 1; i >= 0; i--) if (BUCHI[i].Z === Z) BUCHI.splice(i, 1); for (const x of Z.dietro ?? []) x.parent?.remove(x); if (Z.stanze) { E.R.remove(Z.stanze); Z.stanze.geometry.dispose() }
+    const Z = this.rotti.get(E); if (!Z) return; this.rotti.delete(E); E.saltate = null; this.rogo.via(E); for (let i = BUCHI.length - 1; i >= 0; i--) if (BUCHI[i].Z === Z) BUCHI.splice(i, 1); for (const x of Z.dietro ?? []) x.parent?.remove(x); if (Z.stanze) { E.R.remove(Z.stanze); Z.stanze.geometry.dispose() }
     for (const [o, f] of Z.fori) { for (const m of f.extra) { o.remove(m); m.geometry.dispose() } if (E.buttato) continue; const I = o.geometry.index; for (const T of f.tolti.reverse()) for (let i = 0; i < T.length; i += 4) { I.array[T[i]] = T[i + 1]; I.array[T[i] + 1] = T[i + 2]; I.array[T[i] + 2] = T[i + 3] } I.needsUpdate = true }
   }
   finisci() { while (this.lavori.length) this.lavori.shift()() }
-  azzera() { this.lavori.length = 0; this.rogo.via(); for (const E of [...this.rotti.keys()]) this.ripara(E); const sf = this.M.persone?.sfuse; for (const q of this.volanti) if (!q.via) sf?.togli(q); this.volanti.length = 0 }
+  azzera() { this.lavori.length = 0; if (this.gocce) this.gocce.length = 0; this.rogo.via(); for (const E of [...this.rotti.keys()]) this.ripara(E); const sf = this.M.persone?.sfuse; for (const q of this.volanti) if (!q.via) sf?.togli(q); this.volanti.length = 0 }
 }
 const VA = new THREE.Vector3(), VB = new THREE.Vector3(), N = (q) => VA.fromArray(q), N2 = (q) => VB.fromArray(q); void N3; void Q

@@ -11,19 +11,19 @@ function inVista(nome, x, y, z, distanza = 1.65) {
 
 // Il primo vetro dev'essere quello sul fondo della mansarda. Una parete
 // piena o un palo che taglia la finestra principale farebbero fallire il test.
-for (const [x, gronda, z] of [[-35.5, 9.9, .5], [-26.4, 10.3, .5], [-16.4, 9.7, 1],
-  [-6.6, 10.9, 1.4], [11.6, 11.1, 1.6], [23.6, 9.7, -1.8], [33.6, 9.5, -1.4]]) {
-  const piano = (gronda - 4.65) / 2
+for (const [x, gronda, z, base = 4.65] of [[-29.4, 9.9, 2.1], [-20.4, 10.3, 2.6], [-5.9, 10.9, 1.4], [4.55, 9.6, 1],
+  [12.55, 9.8, 1], [32.2, 9.9, -3.2], [-26.6, 14.7, -11.7, 10.15], [-16.6, 15, -11.4, 10.15], [6.6, 14.8, -11.7, 10.15]]) {
+  const piano = (gronda - base) / 2
   for (const l of [-1, 1]) {
     const u = x + l * .32
-    inVista('prima loggia ' + x, u, 4.65 + piano * .6, z - 1.34)
-    inVista('seconda loggia ' + x, u, 4.65 + piano * 1.6, z - 1.34)
+    inVista('prima loggia ' + x, u, base + piano * .6, z - 1.34)
+    inVista('seconda loggia ' + x, u, base + piano * 1.6, z - 1.34)
     inVista('mansarda ' + x, u, gronda + 1.37, z - 1.33)
   }
 }
 
 // Tra il blocco piano e le logge il cielo non deve filtrare in mezzo.
-for (const x of [-.95, 5.95]) for (const y of [4.65, 7.1, 9.5]) inVista('giunto ' + x, x, y, -.82)
+for (const x of [.28, 8.45, 16.71]) for (const y of [4.65, 7.1, 9.5]) inVista('giunto ' + x, x, y, -.82)
 
 // Gli spigoli dei pilastri rastremati devono restare fuori dal varco.
 // Alle due altezze il raggio termina sulla superficie di ciascuna anta.

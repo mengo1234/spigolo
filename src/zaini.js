@@ -212,7 +212,9 @@ function cuci(G, Z, C, pieno, lod) {
   if (Z.tascaAlta) { cerniera([[m + 0.86, y1 - 0.062], [m + 0.4, y1 - 0.040], [m, y1 - 0.034], [m - 0.4, y1 - 0.040], [m - 0.86, y1 - 0.062]], 34, 0.06) }
   if (Z.tascaDavanti) { tasca(m - 0.80, m + 0.80, yB - 0.01, yB + H * 0.44, 0.026, due, 0, [34, 26], 8); grande = sporge; cerniera([[m + 0.62, yB + H * 0.445], [m, yB + H * 0.462], [m - 0.62, yB + H * 0.445]], 30, 0.06) }
   if (Z.onda) { tasca(m - 0.70, m + 0.62, yB - 0.02, y1 - 0.12, 0.011, due, 0, [34, 30], 4.5); grande = sporge; cerniera([[m + 0.62, y1 - 0.10], [m + 0.30, y1 - 0.2], [m + 0.5, y0 + 0.2], [m + 0.15, y0 + 0.09]], 44, 0.04) }
-  if (Z.strisce) for (const k of [0, 1]) { B.con('#e8edf0', 7); B.nastro(riga([[m + 0.80, y0 + 0.165 + k * 0.026], [m, y0 + 0.125 + k * 0.026], [m - 0.80, y0 + 0.165 + k * 0.026]], 30, (a, y) => (grande?.(a, y) ?? 0) + 0.0012), 0.013, 0.0012, { tondo: 0.1, lati: 3 }) }
+  // Le strisce che riflettono sono di gomma cucita: tirate, non seguono ogni grinza della tasca.
+  const tira = (r) => { for (let q = 0; q < 8; q++) { const v = r.map((x) => ({ p: x.p.clone(), n: x.n.clone() })); for (let i = 1; i < r.length - 1; i++) { r[i].p.copy(v[i].p).multiplyScalar(2).add(v[i - 1].p).add(v[i + 1].p).multiplyScalar(0.25); r[i].n.copy(v[i].n).multiplyScalar(2).add(v[i - 1].n).add(v[i + 1].n).normalize() } } return r }
+  if (Z.strisce) for (const k of [0, 1]) { B.con('#e8edf0', 7); B.nastro(tira(riga([[m + 0.80, y0 + 0.165 + k * 0.026], [m, y0 + 0.125 + k * 0.026], [m - 0.80, y0 + 0.165 + k * 0.026]], 30, (a, y) => (grande?.(a, y) ?? 0) + 0.0022)), 0.013, 0.0012, { tondo: 0.1, lati: 3 }) }
   // Bordo elastico e compressione seguono sia il fianco che la
   // superficie della tasca. Una fettuccia a quota fissa finirebbe nel
   // tessuto col termos dentro e resterebbe tesa nel vuoto senza carico.

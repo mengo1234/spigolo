@@ -4,12 +4,13 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { limita } from './corpo.js'
 import { NeveAddosso } from './neve-addosso.js'
+import { LUCE, materia } from './luce.js'
 import { Atleta, atletiPronti } from './atleta.js'
 import { materiali } from './attrezzi.js'
 import { orientaBastone } from './presa-bastoni.js'
 import { oscillaLana } from './inerzia-lana.js'
 import { ManiAddosso, carica as caricaMani, POLSO, PUGNO } from './mani-addosso.js'
-import { casco, occhiali } from './caschi.js'
+import { casco, occhiali, BRINA } from './caschi.js'
 import { Zaino, ZAINI_DI } from './zaini.js'
 import { Attrezzatura, passoRigido } from './attrezzatura.js'
 import { manette } from './manette.js'
@@ -147,6 +148,7 @@ const inPugno = (su, v) => { const s = su.clone().normalize(), z = v.clone().neg
 
 export class Sciatore {
   constructor(tipo = 'tu') {
+    this.mio = tipo !== 'maestro'
     const C = COLORI[tipo], g = this.gruppo = new THREE.Group()
     const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.62, normalMap: tessuto(), normalScale: new THREE.Vector2(0.55, 0.55), ...o })
     const liscio = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.28, clearcoat: 0.7, clearcoatRoughness: 0.2, ...o })
@@ -219,6 +221,16 @@ export class Sciatore {
   }
 
   /** Neve addosso [corpo, gambe, bagnato]: i conti sono in neve-addosso.js. `chi`: la fisica di chi scia (velocità, affondo, sbandata), la mette la scena. */
+  /** La neve che ti cade addosso (src/nevicata.js): fermo o in seggiovia si posa su spalle e casco, in corsa il vento la porta via, cadendo si scrolla. */
+  nevicaSu(dt, o) {
+    const c = LUCE.uFresca.value.z, prima = this.posata ?? 0, mira = LUCE.uAddosso.value * (1 - 0.72 * limita((o.v - 5) / 14, 0, 1))
+    this.posata = o.caduto ? Math.max(0, prima - dt * 0.25) : mira > prima ? Math.min(mira, prima + dt * (0.004 + 0.02 * c)) : Math.max(mira, prima - dt * (0.012 + 0.0035 * o.v))
+    const k = LUCE.uAddosso.value > 0.002 ? limita(this.posata / LUCE.uAddosso.value, 0, 1) : 0
+    if (!this.miei || (this.contaMiei = (this.contaMiei ?? 0) + 1) % 120 === 0) { this.miei = new Set(); this.gruppo.traverse((q) => { for (const m of Array.isArray(q.material) ? q.material : q.material ? [q.material] : []) if (!m.transparent && !m.isShaderMaterial) this.miei.add(materia(m)) }) }
+    for (const u of this.miei) u.value.z = k
+    if (this.mio) BRINA.value = 0.12 + 0.52 * this.posata // e sul casco
+  }
+
   innevato(p) {
     const C = p.caduto, fr = limita(p.fresca ?? 0, 0, 1)
     if (p.tempo === undefined) return [C ? limita((C.t - 0.3) / 0.7, 0, 1) * 0.8 : 0, 0.7 * fr]
@@ -227,7 +239,7 @@ export class Sciatore {
       const su = U.petto.clone().sub(U.anche).normalize(), verso = (a) => { const f = su.clone().cross(a); return [-f.y, a.y] }
       Object.assign(o, { petto: U.petto.y, anche: U.anche.y, testa: U.testa.y, mani: Math.min(U.manine[0].y, U.manine[1].y), verso: verso(U.assS), verso2: verso(U.assB) })
     }
-    N.passo(dt, o); return [N.corpo, N.gambe, N.bagnato]
+    N.passo(dt, o); this.nevicaSu(dt, o); return [N.corpo, N.gambe, N.bagnato]
   }
 
   /** p: { piega, spigolo, angolazione, bustoAvanti, giroSpalle, avanti, braccia, rotta } in gradi, + = destra.
@@ -405,7 +417,7 @@ export class Sciatore {
       const stretto = p.pugno?.[i]; if (stretto) { voluta.set(...stretto); voluta.addScaledVector(v, -voluta.dot(v)) } // a pugno chiuso il polso non si piega: nocche dritte sull'avambraccio (src/pugni.js)
       const molle = stretto ? 1 : (C?.sciolto ?? 0) * k
       const punta = limita((Math.max(p.punta?.[i] ?? 0, p.spinge ?? 0) - .42) * 2.5, 0, 1)
-      this.impugna(i, polso, v, voluta, Math.max(sciolto * (1 - k), molle), p.sede?.appesi ? p.sede.w : molle, punta, p.uovo ?? 0, p.paliAutomatici)
+      this.impugna(i, polso, v, voluta, Math.max(sciolto * (1 - k), molle), p.sede?.appesi ? p.sede.w : molle, punta, p.uovo ?? 0, p.paliAutomatici, !!stretto)
       if (kT(i) > 0.02) this.afferra(i, polso, v, T[i], p); else if (!C && p.appeso?.[i] > 0.02) this.appendi(i, polso, p, limita(p.appeso[i], 0, 1))
       const b = this.bastoni[i], via = C ? C.cadute[i] : 0, appeso = kT(i) > 0.02 || !C && p.appeso?.[i] > 0.02, g = this.guanti[i].mano
       if (A) this.punti.manine[i].copy(g.position)
@@ -450,11 +462,11 @@ export class Sciatore {
   }
 
   /** Mette guanto e bastone: il bastone segue il braccio (il polso si piega solo fin dove può) e non entra nella neve. */
-  impugna(i, polso, avambraccio, voluta, sciolto = 0, appeso = 0, punta = 0, uovo = 0, automatici = false) { // appeso: in seggiovia il puntale pende sotto gli scarponi
+  impugna(i, polso, avambraccio, voluta, sciolto = 0, appeso = 0, punta = 0, uovo = 0, automatici = false, vuoto = false) { // appeso: in seggiovia il puntale pende sotto gli scarponi
     const v = avambraccio, asta = voluta.normalize(), P = this.dita.posto(i, 'bastone')
     asta.y += 0.5 * Math.max(0, v.y) * (1 - sciolto); asta.x += 0.3 * v.x * (1 - sciolto); asta.normalize()
     const tuo = this.atleta?.tipo === 'tu'
-    if (tuo) orientaBastone(i, polso, v, asta, P, LUNGA, appeso, punta, uovo, this.atleta.gambe[i], automatici)
+    if (tuo && !vuoto) orientaBastone(i, polso, v, asta, P, LUNGA, appeso, punta, uovo, this.atleta.gambe[i], automatici)
     else {
       const pugno = polso.clone().addScaledVector(v, PUGNO)
       const c = asta.dot(v), tetto = limita(c, -0.62, 0.45); asta.addScaledVector(v, (tetto - c) * (1 - sciolto)).normalize()

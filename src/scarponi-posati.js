@@ -29,6 +29,6 @@ export async function scarponiPosati() {
   campo('uv', Int16Array, 2, true)
   campo('strato', Float32Array, 2, false)
   g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, offset, indici), 1))
-  materiale ??= materiaAttrezzi(foglioScarpone('s-cresta'), { neve: .23, consumo: .73 })
+  materiale ??= materiaAttrezzi(foglioScarpone('s-cresta'), { neve: .23, consumo: .73, scritte: true })
   return [[g, materiale, 0, true]]
 }

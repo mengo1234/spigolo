@@ -1,6 +1,7 @@
 // Pantaloni delle sagome. Un profilo per taglio, con topologia costante
 // e cuciture coerenti fra le pose di folla.js. Le misure sono in metri.
 import { Vector3 } from 'three'
+import { appoggia, fianchi } from './bacino-sagome.js'
 const V = (x,y,z) => new Vector3(x,y,z)
 const sat = x => Math.max(0, Math.min(1,x))
 const liscia = x => sat(x)**2 * (3 - 2*sat(x))
@@ -8,10 +9,10 @@ const liscia = x => sat(x)**2 * (3 - 2*sat(x))
 // Quota nell'atlante, raggio laterale e profondità. La fascia centrale
 // della rotula e la piega del polpaccio sopravvivono ai tagli ridotti.
 const misure = [
-  [0,.082,.096], [.1,.097,.113], [.22,.095,.105], [.34,.087,.094],
-  [.41,.081,.090], [.46,.078,.084], [.50,.076,.082], [.55,.078,.085],
-  [.61,.070,.075], [.72,.076,.081], [.84,.074,.079], [.92,.080,.086],
-  [.985,.076,.082], [1,.048,.056],
+  [0,.074,.088], [.1,.092,.110], [.22,.098,.115], [.34,.089,.101],
+  [.41,.081,.092], [.46,.076,.087], [.50,.074,.085], [.55,.074,.083],
+  [.61,.069,.075], [.72,.076,.082], [.84,.070,.076], [.92,.079,.086],
+  [.985,.081,.088], [1,.048,.056],
 ]
 const tagli = [
   [0,.1,.22,.34,.41,.46,.5,.55,.61,.72,.84,.92,.985,1],
@@ -53,7 +54,7 @@ export function pantalone(J,C,i,lod,tab) {
   const lato=i ? -1 : 1
   const gambo=V().crossVectors(asse,su).normalize()
   const fianco=V().crossVectors(su,gambo)
-  const taglio=tagli[lod]
+  const taglio=tagli[lod], F=fianchi(J,C), perno=V()
   const sezioni=taglio.map(t=>{
     // Un anello alla rotula, con un raccordo sopra e uno sotto a ogni distanza.
     const u=t
@@ -81,7 +82,8 @@ export function pantalone(J,C,i,lod,tab) {
       rx+=.006*tensione*cresta*(.86+.25*esterno)
       rz+=.008*piega*cresta*dietro*spazio
     }
-    if(u===.72)rz+=.008*dietro
+    if(u===.72)rz+=.016*dietro // il polpaccio
+    if(u===.61)rz+=.006*dietro
     if(u===.61 || u===.5)rz+=.004*fronte*piega
     if(lod===1 && (u===.61 || u===.84)){rx+=.002; rz+=.003}
     if(u>.75 && u<1){
@@ -119,6 +121,9 @@ export function pantalone(J,C,i,lod,tab) {
       .addScaledVector(dopo,Math.min(1,fine)*prof)
       .addScaledVector(davanti,mezzo*cima)
       .addScaledVector(d<0 ? coscia : stinco,sposta)
+    // La parte alta segue la stessa forma del bacino: il gluteo scende
+    // nella coscia senza scalino. Il primo anello resta nascosto sotto.
+    if(u<.47) appoggia(F,v,perno.copy(K).addScaledVector(coscia,da),u===0 ? -.014 : u<.2 ? -.002 : .002,i,.075,u<.2 ? .05 : u<.3 ? .018 : 0)
     if(u>.75) {
       const t=liscia((u-.75)/.23)
       const rimbocco=(.010*b-.004*esterno)*t
