@@ -24,6 +24,7 @@ import { equilibra } from './vita.js'
 import { gira, guarda, lascia, raccorda } from './salita.js'
 import { inStacco } from './stacco.js'
 import { Anima } from './anima.js'
+import { Nitidezza, QUALITA_INGRANDITA } from './nitidezza.js'
 import { qualita, metti, macchina, indovina, taccaDi, TACCHE, LIVELLI, Regolatore, Cronometro, calma, turno } from './qualita.js'
 import { ritaglia } from './ombre-lontane.js'
 import { grana } from './grana.js'
@@ -51,7 +52,7 @@ export class Scena {
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap
     this.r.toneMapping = THREE.CustomToneMapping; this.r.toneMappingExposure = 0.76
     this.r.debug.checkShaderErrors = import.meta.env.DEV // in produzione non si aspetta il compilatore per leggere errori che non ci sono
-    this.macchina = macchina(this.r.getContext()); this.crono = new Cronometro(this.r.getContext()); this.regola = new Regolatore(); this.lavori = []; this.guardia = new Guardia(this.r); this.finitura = new Finitura(this.r); this.qualita = qualita
+    this.macchina = macchina(this.r.getContext()); this.crono = new Cronometro(this.r.getContext()); this.regola = new Regolatore(); this.lavori = []; this.guardia = new Guardia(this.r); this.finitura = new Finitura(this.r); this.nitida = new Nitidezza(this.r); this.ingrandisce = scelta.ingrandisce !== false; this.qualita = qualita
     this.regola.tacca = scelta.tacca ?? indovina(this.macchina); metti(TACCHE[this.regola.tacca].nome)
     this.s = new THREE.Scene(); this.c = new THREE.PerspectiveCamera(52, 1, 0.2, 6000)
     this.passi = this.nasce(scelta); if (!scelta.adagio) for (const _ of this.passi);
@@ -62,34 +63,40 @@ export class Scena {
     this.fx = new Effetti(this.s, this.mondo, SOLE); this.meteo = new Meteo(this.s, SOLE, this.fx.sp, this.mondo, 640); this.trMa = new Tracce(this.s, this.mondo, SOLE, 420); this.velo = velo(); yield; this.giu = 0; this.giuV = 0
     this.modo = 'casa'; this.t = 0; this.scala = 1; this.media = 16
     this.pos = V(); this.mira = V(); this.gradi = 13; this.anima = new Anima(); this.salta = true; this.casa = 210; this.evid = { parte: null, f: 0 }
-    this.scegli(scelta.livello ?? 'auto'); yield
+    this.scegli(scelta.livello ?? 'auto'); this.ingrandimento(this.ingrandisce); yield
     apriOfficina(); chiCompila((o) => this.compila([o], this.scenaAp ?? this.s).then((l) => this.carica(l)))
     addEventListener('resize', () => { this.scala = this.finezza(); this.dimensiona() })
   }
 
   dimensiona() {
     const w = innerWidth, h = innerHeight
-    this.r.setPixelRatio(this.scala); this.r.setSize(w, h, false);
+    const su = this.ingrandita; this.r.setPixelRatio(su ? this.finale() : this.scala); this.r.setSize(w, h, false)
+    if (su) { const { x: W, y: H } = this.r.getDrawingBufferSize(LUCE.uSchermo.value); this.nitida.misura(Math.min(W, Math.round(w * this.scala)), Math.min(H, Math.round(h * this.scala)), W, H, qualita.livello !== 'leggera') } else this.nitida.libera()
     this.c.aspect = w / h; this.verticale = h > w; this.c.fov = this.verticale ? 62 : 48; this.c.updateProjectionMatrix(); this.salta = true
   }
 
   // ───────── Qualità (src/qualita.js decide, qui si applica)
-  get nomeQualita() { return qualita.nome }
-  finezza() { const T = TACCHE[this.regola.tacca], Q = LIVELLI[T.nome]; return Math.max(0.6, Math.min(this.macchina.telefono ? devicePixelRatio : Math.max(devicePixelRatio, Q.oltre ?? 0), Q.scala, Math.sqrt(Q.punti * 1e6 / (innerWidth * innerHeight))) * T.k) }
+  get nomeQualita() { return qualita.livello }
+  finezza() { const T = TACCHE[this.regola.tacca], Q = LIVELLI[T.nome], su = this.ingrandita; return Math.max(0.6, Math.min(this.macchina.telefono || su ? devicePixelRatio : Math.max(devicePixelRatio, Q.oltre ?? 0), Q.scala, Math.sqrt(Q.punti * 1e6 / (innerWidth * innerHeight))) * T.k) }
+  /** Con l'ingrandimento (src/nitidezza.js): quanti punti si mostrano. Sul telefono fino ai suoi; sui monitor da PC anche di più, e il browser li riduce: bordi e rami più netti. */
+  finale() { const T = TACCHE[this.regola.tacca], Q = LIVELLI[T.nome]; return Math.max(this.scala, Math.min(devicePixelRatio * (this.macchina.telefono ? 1 : Q.oltre ?? 1), this.scala / T.k * QUALITA_INGRANDITA, Math.sqrt(Q.mostra * 1e6 / (innerWidth * innerHeight)))) }
+  /** Alla tacca più bassa niente: lì conta solo andare. */
+  get ingrandita() { return this.ingrandisce && this.nitida.pronta && this.regola.tacca > 0 }
+  ingrandimento(si) { this.ingrandisce = si; if (si) this.nitida.prepara().then(() => this.applica()); this.applica() }
   /** 'auto' o un livello scelto a mano: allora si tocca solo la finezza (e di più solo se soffre il riconoscimento del corpo). */
   /** Durante il conto alla rovescia, a scena ferma: spazio al riconoscimento del corpo. */
   perIlCorpo(ms) { const R = this.regola, prima = R.tacca; if (R.perIlCorpo(ms) !== prima) this.applica(true) }
   scegli(nome) {
     const R = this.regola; if (LIVELLI[nome] && !LIVELLI[this.scelta]) this.trovata = R.sicura // la tacca che l'automatico aveva trovato: ci si torna
     this.scelta = nome
-    if (LIVELLI[nome]) R.fissa(taccaDi(nome), taccaDi(nome, 0.8), taccaDi(nome)); else { R.fissa(this.trovata ?? R.sicura, 0, TACCHE.length - 1); this.trovata = null }
+    if (LIVELLI[nome]) R.fissa(taccaDi(nome), taccaDi(nome, 0.8), taccaDi(nome)); else { R.fissa(this.trovata ?? R.sicura, 0, this.macchina.telefono ? taccaDi('ultra') : TACCHE.length - 1); this.trovata = null }
     this.applica(true)
   }
   /** I numeri del livello arrivano a chi disegna. Tranquillo: siamo fermi e si può fare tutto adesso; se no un pezzetto per fotogramma. */
   applica(tranquillo = false) {
-    const T = TACCHE[this.regola.tacca]; if (qualita.nome !== T.nome) metti(T.nome)
-    const Q = qualita.ora, M = this.mondo, A = this.ap, scala = this.finezza()
-    if (Math.abs(scala - this.scala) > 0.01 || !this.pronto_) { const s = this.salta, f = this.c.fov, gia = this.pronto_; this.scala = scala; this.dimensiona(); this.salta = s || !gia; this.pronto_ = true; if (gia && !s) { this.c.fov = f; this.c.updateProjectionMatrix() } }
+    const T = TACCHE[this.regola.tacca]; if (qualita.livello !== T.nome) metti(T.nome)
+    const Q = qualita.ora, M = this.mondo, A = this.ap, scala = this.finezza(), su = this.ingrandita && T.nome // acceso, e per quale livello
+    if (Math.abs(scala - this.scala) > 0.01 || !this.pronto_ || su !== this.eraSu) { this.eraSu = su; const s = this.salta, f = this.c.fov, gia = this.pronto_; this.scala = scala; this.dimensiona(); this.salta = s || !gia; this.pronto_ = true; if (gia && !s) { this.c.fov = f; this.c.updateProjectionMatrix() } }
     if (this.livelloMesso === T.nome && !tranquillo) return
     this.livelloMesso = T.nome
     if (passate(Q)) this.finitura.prepara(); else if (tranquillo) this.finitura.libera()
@@ -153,7 +160,7 @@ export class Scena {
     this.fxAp = new Effetti(mondo.scena, mondo, sole); this.fxAp.corpo = this.tu; mondo.fx = this.fxAp; mondo.spruzzi = this.fxAp.sp; mondo.scie = new Scie(mondo.scena, mondo, sole); mondo.boschi?.carico.collega(this.fxAp); // la scia degli altri: src/scie.js
     this.trAp = this.fxAp.tr // main.js alza la matita da qui
     mondo.mossa.monta(mondo.scena, mondo.matNeve, (x, z) => this.trAp.pendio(x, z), ((q) => (x, z) => mondo.piste.vicina(x, z, q))({}))
-    this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo, LIVELLI.ultra.fiocchi, (x, z) => this.fxAp.tr.quota(x, z))
+    this.meteoAp = new Meteo(mondo.scena, sole, this.fxAp.sp, mondo, LIVELLI.estrema.fiocchi, (x, z) => this.fxAp.tr.quota(x, z))
   }
 
   /** Racines aperta: un'altra scena, con il suo cielo; lo sciatore ci si trasferisce. */
@@ -341,13 +348,21 @@ export class Scena {
   /** Una foto: il mondo aperto con la luce comune (src/luce.js), la Scuola con la sua di sempre; ai livelli alti con le passate di src/finitura.js. */
   ritrae() {
     const fuori = this.modo === 'libero', s = fuori ? this.ap.scena : this.s, r = this.r, L = LUCE, Q = qualita.ora
-    L.uInsieme.value = L.uPresa.value.x = fuori ? 1 : 0; r.toneMappingExposure = fuori ? this.ap.cielo.esposizione : 0.76; L.uEspo.value = r.toneMappingExposure; r.getDrawingBufferSize(L.uSchermo.value)
+    L.uInsieme.value = L.uPresa.value.x = fuori ? 1 : 0; r.toneMappingExposure = fuori ? this.ap.cielo.esposizione : 0.76; L.uEspo.value = r.toneMappingExposure
+    const N = this.nitida, grande = !!N.foto; if (grande) { L.uSchermo.value.set(N.w, N.h); if (this.eraFuori !== fuori) N.vale = false; this.eraFuori = fuori } else r.getDrawingBufferSize(L.uSchermo.value)
+    L.uScarto.value = grande && N.tempo ? Math.log2(N.w / N.W) : 0
     if (fuori && !((this.conta = (this.conta ?? 0) + 1) & 31)) { senzaPiede(this.tu.gruppo); primaDelCoperchio(this.tu.gruppo) } // sci, tavola e bastoncini arrivano quando sono pronti: la neve del posto non gli si attacca
-    if (fuori) L.uPixel.value = Math.min(1.6, Math.max(0.25, 1400 / (this.c.projectionMatrix.elements[5] * L.uSchermo.value.y)))
-    if (!passate(Q) || !this.finitura.pronta) return r.render(s, this.c)
+    if (fuori) L.uPixel.value = Math.min(1.6, Math.max(0.25, 1400 / (this.c.projectionMatrix.elements[5] * (grande ? N.H : L.uSchermo.value.y))))
+    const tu = grande && this.tu.gruppo.visible ? this.tu.gruppo.position : null; if (tu) (fuori ? this.ap : this.mondo).normale(tu.x, tu.z, this.sottoTu ??= V()) // chi scia, sullo schermo, si muove con la camera
+    if (!passate(Q) || !this.finitura.pronta) {
+      if (!grande) return r.render(s, this.c)
+      N.sposta(this.c); r.setRenderTarget(N.foto); r.render(s, this.c); return N.mostra(this.c, N.foto.texture, N.foto.depthTexture, tu, this.sottoTu)
+    }
     const su = fuori && Q.sfocato && this.giro?.salita && this.tu.gruppo.visible // sfondo sfocato solo in seggiovia
     const scenaVera = fuori && Q.sfocato && this.film && !su && this.film.nome !== 'valanga' // nelle scene è a fuoco quello che si guarda
-    this.finitura.ritrae(s, this.c, Q, fuori, su ? Math.max(1.2, this.c.position.distanceTo(this.tu.gruppo.position)) : scenaVera ? Math.max(0.6, this.pos.distanceTo(this.mira)) : 0)
+    if (grande) N.sposta(this.c)
+    this.finitura.ritrae(s, this.c, Q, fuori, su ? Math.max(1.2, this.c.position.distanceTo(this.tu.gruppo.position)) : scenaVera ? Math.max(0.6, this.pos.distanceTo(this.mira)) : 0, grande ? N.quadro : null)
+    if (grande) N.mostra(this.c, N.quadro.texture, this.finitura.foto.depthTexture, tu, this.sottoTu)
   }
 
   disegna(dt) {

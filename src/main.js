@@ -114,12 +114,14 @@ function casa(scuola = false) {
   const sf = pro.sfida(); $('sfidaCasa').innerHTML = `${ico(sf.fatta ? 'coppa' : sf.figura)}<span><small>${sf.fatta ? 'Sfida di oggi: fatta!' : 'Sfida di oggi'}</small><b>${sf.nome}</b></span>`
   $('sfidaCasa').classList.toggle('fatta', sf.fatta); $('sfidaCasa').onclick = () => entra(); $('mioCasa').onclick = () => mio(); $('mioNome').textContent = pro.nomeGrado
   $('aperta').onclick = () => entra(); if (scena) scena.inPiedi = io; $('giretto').onclick = () => avvia(LIBERO, true)
-  $('opzVoce').ariaPressed = io.voce; $('opzSangue').ariaPressed = io.sangue !== false; nomeFotocamera(); nomeQualita()
+  $('opzVoce').ariaPressed = io.voce; $('opzSangue').ariaPressed = io.sangue !== false; nomeFotocamera(); nomeQualita(); nomeNitida()
 }
 // La qualità della grafica: automatica, o un livello scelto a mano. Ogni tocco passa al successivo.
-const QUALITA = { auto: 'Automatica', leggera: 'Leggera', media: 'Media', alta: 'Alta', ultra: 'Ultra' }
+const QUALITA = { auto: 'Automatica', leggera: 'Leggera', media: 'Media', alta: 'Alta', ultra: 'Ultra', estrema: 'Estrema' }
 const nomeQualita = () => { $('opzQual').querySelector('small').textContent = QUALITA[io.qualita] ?? QUALITA.auto }
-$('opzQual').onclick = () => { const k = Object.keys(QUALITA); io.qualita = k[(k.indexOf(io.qualita ?? 'auto') + 1) % k.length]; memoria.scrivi(io); nomeQualita(); scena?.scegli(io.qualita); scena?.disegna() }
+$('opzQual').onclick = () => { const k = Object.keys(QUALITA).filter((q) => q !== 'estrema' || !scena?.macchina.telefono); io.qualita = k[(k.indexOf(io.qualita ?? 'auto') + 1) % k.length]; memoria.scrivi(io); nomeQualita(); scena?.scegli(io.qualita); scena?.disegna() }
+const nomeNitida = () => { const b = $('opzNitida'); b.ariaPressed = io.nitida !== false; b.querySelector('small').textContent = io.nitida !== false ? 'Upscaling' : 'Senza' }
+$('opzNitida').onclick = () => { io.nitida = io.nitida === false; memoria.scrivi(io); nomeNitida(); scena?.ingrandimento(io.nitida) }
 // public/attrezzi/armadio.webp: una fotografia per capo, in quest'ordine (la fa prove/caschi.mjs ritratti)
 const RITRATTI = [...ARMADIO.testa, ...ARMADIO.occhiali].map((q) => q.id)
 /** La pagina dello sciatore: grado, sfida, traguardi e armadio. Si torna da dove si era venuti. */
@@ -512,7 +514,7 @@ const ritmo = new Ritmo()
 let prima = 0, sipario = 0, apriSipario = null
 function ciclo(t) {
   requestAnimationFrame(ciclo)
-  if (!ritmo.tocca(t, !!S?.leva && !!scena && !scena.macchina.telefono && scena.regola.tacca >= scena.regola.max, scena?.crono.ms)) return
+  if (!ritmo.tocca(t, !!scena && !scena.macchina.telefono && !posa.attiva, scena?.crono.ms)) return
   if (sipario) { // prima la scheda grafica si prepara a gioco fermo, poi il gioco parte e dopo qualche fotogramma si apre
     const via = document.body.dataset.schermo !== 'sci', pronta = scena?.guardia.libera
     if (apriSipario && (via || !--sipario || (sipario < 236 && pronta))) { apriSipario(); apriSipario = null; sipario = 90 } else if (!apriSipario && (via || !--sipario || (sipario < 84 && pronta))) { sipario = 0; document.body.classList.remove('sipario') }
@@ -717,7 +719,7 @@ casa(); if (window.tocco) entra() // il tasto toccato mentre il gioco arrivava
 await Promise.race([document.fonts.load('700 40px "Barlow Condensed"'), new Promise((r) => setTimeout(r, 1500))]) // le scritte nella scena vogliono il carattere
 await new Promise((r) => setTimeout(r, 60))
 try {
-  const nuova = new Scena($('pista'), { livello: io.qualita, tacca: io.grafica?.tacca, adagio: true }); for (const _ of nuova.passi) await calma(4)
+  const nuova = new Scena($('pista'), { livello: io.qualita, ingrandisce: io.nitida, tacca: io.grafica?.tacca, adagio: true }); for (const _ of nuova.passi) await calma(4)
   nuova.vaiCasa(); scena = nuova; scena.suonoStacco = clac(suono); scena.inPiedi = io; vestiti(); await calma(4)
   if (io.grafica && io.grafica.gpu !== scena.macchina.gpu) { io.grafica = null; scena.regola.tacca = indovina(scena.macchina); scena.scegli(io.qualita ?? 'auto') } // stessa memoria, altra scheda grafica: si riparte da capo
   if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, pro, aiuto, mio, rifai, allaPartenza, incontri: azioni, get ombra() { return ombra }, LEZIONI, GARE, LIBERO, io, comandi, scelta }
