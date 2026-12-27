@@ -4,9 +4,14 @@
 import * as THREE from 'three'
 import { ADESSO } from './edifici-livelli.js'
 import { modellata, officina as O } from './folla.js'
+import { DINTORNI } from './disegni.js'
+import { forme, materiaDentro, cose, finestre, FINESTRE } from './abitacolo.js'
 
 const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
-const COLORI = [0xaeb4ba, 0x0d0f12, 0x5b656d, 0x8f1414, 0x143a78, 0x24292f, 0xe9e9e6, 0x123d31, 0xf1f1ee, 0x3a4c5c, 0x7d8286, 0x55161f]
+const COLORI = [ // tinte da listino, una famiglia per riga: due vicine non pescano dalla stessa
+  [0xe9e9e6, 0xf1f1ee, 0xdcd9d0], [0xaeb4ba, 0x7d8286, 0x9a9d98], [0x5b656d, 0x3f454b, 0x24292f], [0x0d0f12, 0x15181d], [0xa01616, 0x8f1414, 0xb3261c], [0x55161f, 0x3f1a2c],
+  [0x143a78, 0x1f56a3, 0x0f2447], [0x5f8fb8, 0x3a6f94, 0x3a4c5c], [0x123d31, 0x2d5140, 0x4c5a3a], [0x7f9180, 0x5e7d78, 0x1e5c63], [0xb8a88a, 0x8d7a5e, 0x5a4632], [0xb4551d, 0xc98a1a, 0x9c3f1c],
+], SPESSO = [0, 0, 1, 1, 2, 2, 3, 4, 4, 5, 6, 6, 7, 7, 8, 9, 10, 11]
 /** Quante ce ne sono in giro, nell'ordine di macchine.json (compatta, due volumi, berlina, familiare, suv, furgoncino, pick-up, fuoristrada). */
 const QUALE = [0, 0, 1, 1, 1, 1, 2, 3, 3, 3, 4, 4, 5, 5, 6, 7], VIA = 480
 /** Per livello di qualità: fin dove il modello pieno, quanti al massimo, fin dove quello di mezzo. */
@@ -16,7 +21,8 @@ const RUOTA = 2, TARGA = 4, TARGHE = 18, IN_MOTO = 18, GUIDA = [[0, 57], [1, 62]
 let file
 const radice = () => (import.meta.env?.BASE_URL ?? '/') + 'auto/', immagine = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
 const foglio = async (nome, colori) => { const t = new THREE.Texture(await immagine.loadAsync(`${radice()}${nome}.webp`)); t.flipY = false; if (colori) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ADESSO.filtro; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return t }
-const carica = () => (file ??= Promise.all(['json', 'bin'].map((e) => fetch(`${radice()}macchine.${e}`).then((r) => { if (!r.ok) throw new Error(`macchine.${e}: ${r.status}`); return e === 'json' ? r.json() : r.arrayBuffer() }))).then(async ([d, b]) => {
+const carica = () => (file ??= Promise.all(['macchine.json', 'macchine.bin', 'abitacoli.json', 'abitacoli.bin'].map((e) => fetch(radice() + e).then((r) => { if (!r.ok) throw new Error(`${e}: ${r.status}`); return e.endsWith('json') ? r.json() : r.arrayBuffer() }))).then(async ([d, b, dd, db]) => {
+  const dentro = forme(dd, db)
   let o = 0; const M = d.map((m) => ({ ...m, livelli: m.livelli.map(({ v, i, vetri }) => {
     const p = new Int16Array(b, o, v * 4); o += v * 8; const n = new Int16Array(b, o, v * 4); o += v * 8; const t = new Uint16Array(b, o, v * 2); o += v * 4; const I = new Uint16Array(b, o, i); o += i * 2 + (i % 2) * 2
     const P = new Float32Array(v * 3), c = new Float32Array(v * 4) // c: di che è fatto, spessore della neve, e per le ruote il centro (y, z)
@@ -33,7 +39,7 @@ const carica = () => (file ??= Promise.all(['json', 'bin'].map((e) => fetch(`${r
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(t, 2, true)); g.setAttribute('fatto', new THREE.BufferAttribute(c, 4)); g.setIndex(new THREE.BufferAttribute(I, 1))
     g.addGroup(0, i - vetri, 0); if (vetri) g.addGroup(i - vetri, vetri, 1); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, m.alto / 2, 0), Math.hypot(m.lungo, m.largo, m.alto) / 2 + 0.1); return g
   }) }))
-  await Promise.all(M.map(async (m) => { const [t, q] = await Promise.all([foglio(m.nome, true), foglio(m.nome + '-dati')]); m.materiali = materiali(t, q, m.assi, m.ruote, tergi(m)) })); return M
+  await Promise.all(M.map(async (m) => { const [t, q] = await Promise.all([foglio(m.nome, true), foglio(m.nome + '-dati')]); m.dentro = dentro.find((a) => a.nome === m.nome); m.materiali = materiali(t, q, m.assi, m.ruote, tergi(m), m.dentro); m.dentro.materiale = materiaDentro(m.dentro, m.alto, SPECCHIATA, RIFLESSI) })); return M
 }))
 /** Lettere e cifre a tratto, su una casella di 40 × 80: così la targa è uguale su ogni telefono, qualunque carattere abbia. */
 const O_ = 'M20 2Q34 2 34 20V60Q34 78 20 78Q6 78 6 60V20Q6 2 20 2', SEI = 'M28 2Q6 26 6 54Q6 78 20 78Q34 78 34 56Q34 34 20 34Q10 34 7 48', TRATTI = {
@@ -43,12 +49,13 @@ const O_ = 'M20 2Q34 2 34 20V60Q34 78 20 78Q6 78 6 60V20Q6 2 20 2', SEI = 'M28 2
   0: O_, 1: 'M10 18L23 2V78', 2: 'M6 20Q6 2 20 2Q34 2 34 20Q34 34 22 48L6 78H35', 3: 'M7 2H33L19 32Q34 32 34 54Q34 78 19 78Q6 78 5 62', 4: 'M26 78V2L4 56H37', 5: 'M32 2H9L7 36Q14 30 21 30Q34 30 34 53Q34 78 19 78Q7 78 5 64', 6: SEI, 7: 'M5 2H35L15 78', 8: 'M20 2Q32 2 32 20Q32 37 20 37Q8 37 8 20Q8 2 20 2M20 37Q35 37 35 58Q35 78 20 78Q5 78 5 58Q5 37 20 37',
 }
 /** Targhe italiane com'è fatta quella vera (due lettere, tre cifre, due lettere, bande blu, bugnatura), ma inventate: una delle quattro lettere è
- *  sempre I, O, Q o U, che sulle targhe vere non ci sono mai, quindi nessuna può essere di qualcuno. */
+ *  sempre I, O, Q o U, che sulle targhe vere non ci sono mai, quindi nessuna può essere di qualcuno. Lo
+ *  shader unisce la metà sinistra di una con la destra di un'altra (324 targhe da 18): perciò la lettera che non esiste sta sempre a destra. */
 function targhe() {
   const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'), VERE = 'ABCDEFGHJKLMNPRSTVWXYZ', MAI = 'IOQU', da = (l, a, b) => l[Math.floor(caso(a, b) * l.length)]
   const segno = (q, x, y, k, w, colore) => { g.save(); if (q === 9 || q === '9') { g.translate(x + 40 * k, y + 80 * k); g.scale(-k, -k); q = 6 } else { g.translate(x, y); g.scale(k, k) } g.strokeStyle = colore; g.lineWidth = w; g.lineJoin = 'round'; g.lineCap = 'butt'; g.stroke(new Path2D(TRATTI[q])); g.restore() }
   for (let k = 0; k < TARGHE; k++) {
-    const x = (k % 2) * 512, y = Math.floor(k / 2) * 112, finta = Math.floor(caso(k, 4) * 4), L = [0, 1, 2, 3].map((i) => (i === finta ? da(MAI, k, 21) : da(VERE, k * 7 + i, 23))), N = [0, 1, 2].map((i) => Math.floor(caso(k * 3 + i, 5) * 10)), t = [L[0], L[1], null, ...N, null, L[2], L[3]]
+    const x = (k % 2) * 512, y = Math.floor(k / 2) * 112, finta = 2 + Math.floor(caso(k, 4) * 2), L = [0, 1, 2, 3].map((i) => (i === finta ? da(MAI, k, 21) : da(VERE, k * 7 + i, 23))), N = [0, 1, 2].map((i) => Math.floor(caso(k * 3 + i, 5) * 10)), t = [L[0], L[1], null, ...N, null, L[2], L[3]]
     g.fillStyle = '#111214'; g.fillRect(x, y, 512, 112); g.save(); g.beginPath(); g.roundRect(x + 4, y + 4, 504, 104, 9); g.clip()
     const f = g.createLinearGradient(0, y, 0, y + 112); f.addColorStop(0, '#f1f3f0'); f.addColorStop(1, '#dfe2df'); g.fillStyle = f; g.fillRect(x, y, 512, 112); g.fillStyle = '#17408f'; g.fillRect(x, y, 46, 112); g.fillRect(x + 466, y, 46, 112)
     for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.fillStyle = '#f2c81c'; g.beginPath(); g.arc(x + 26 + 13 * Math.cos(a), y + 34 + 13 * Math.sin(a), 2.1, 0, 7); g.fill() }
@@ -64,12 +71,18 @@ function tergi({ livelli: [g] }) {
   const { position: P, normal: N, fatto: F } = g.attributes, v = new THREE.Vector3(9, 0, 0); for (let k = 0; k < P.count; k++) if (F.getX(k) === 1 && N.getZ(k) > 0.25 && Math.abs(N.getX(k)) < 0.6 && P.getZ(k) > 0) { if (P.getY(k) < v.x) { v.x = P.getY(k); v.y = P.getZ(k) } v.z = Math.max(v.z, Math.abs(P.getX(k))) }
   return v
 }
+/** Quello che lamiera, vetri e specchietti riflettono: il paese vero, dalle sei fotografie che scattano i vetri delle case (fabbrica.js); finché non ci
+ *  sono, il cielo della scena con una riga di monti e boschi e la neve per terra. sfoca: 0 vetro, 1 lamiera opaca. */
+DINTORNI.cubo.value ??= new THREE.CubeTexture()
+const RIFLESSI = { dintorni: DINTORNI.cubo, quantoDintorni: DINTORNI.quanto }, SPECCHIATA = `uniform samplerCube dintorni; uniform float quantoDintorni;
+  vec3 specchiata(vec3 c, vec3 v, vec3 n, float sfoca){ vec3 r=inverseTransformDirection(reflect(-v,n),viewMatrix); float a=atan(r.z,r.x), m=.17+.07*sin(a*3.+1.)+.045*sin(a*7.+2.)+.02*sin(a*31.)+.008*sin(a*67.+2.*sin(a*23.)); float monti=smoothstep(m+.012+.1*sfoca,m-.012-.1*sfoca,r.y)*smoothstep(-.06,.0,r.y); vec3 finta=mix(c*mix(.55,1.,smoothstep(-.03,.03,r.y)),vec3(.035,.045,.06)+c*.12,monti*.85)*1.45;
+    if(quantoDintorni<=0.) return finta; vec3 vera=textureLod(dintorni,vec3(-r.x,r.yz),sfoca*6.).rgb; return mix(finta,vera,quantoDintorni); }`
 /** Due materiali con lo stesso shader: i pieni e, solo da vicino, i vetri trasparenti con l'abitacolo dietro. */
-function materiali(tinte, dati, assi, ruote, perni) {
+function materiali(tinte, dati, assi, ruote, perni, stanza) {
   // I centri sono già misurati dal generatore. Le vecchie tabelle in cache
   // hanno solo gli assi, con il perno trasversale originale a 68 cm.
   const avantreno = new THREE.Vector3(ruote?.[0][0] ?? -.68, ruote?.[1][0] ?? .68, 1 / (assi[0][1] - assi[1][1]))
-  const u = { tinte: { value: tinte }, dati: { value: dati }, targhe: (TARGHE_ ??= { value: targhe() }), assi: { value: new THREE.Vector4(assi[0][1], assi[1][1], assi[0][0], assi[0][2]) }, avantreno: { value: avantreno }, tergi: { value: perni } }
+  const u = { tinte: { value: tinte }, dati: { value: dati }, targhe: (TARGHE_ ??= { value: targhe() }), assi: { value: new THREE.Vector4(assi[0][1], assi[1][1], assi[0][0], assi[0][2]) }, avantreno: { value: avantreno }, tergi: { value: perni }, ...RIFLESSI, ...finestre(stanza) }
   return [false, true].map((vetri) => {
     const m = new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 1, clearcoat: 1, clearcoatRoughness: 0.035, side: vetri ? THREE.FrontSide : THREE.DoubleSide, transparent: vetri, depthWrite: !vetri })
     m.onBeforeCompile = (s) => {
@@ -89,7 +102,7 @@ function materiali(tinte, dati, assi, ruote, perni) {
           }`)
         .replace('#include <begin_vertex>', `vec3 transformed=position;
           if(gira){ vec2 q=position.yz-fatto.zw; transformed.yz=fatto.zw+vec2(cR*q.x-sR*q.y,sR*q.x+cR*q.y); if(fatto.w>0.){ vec2 h=vec2(position.x-perno,transformed.z-fatto.w); transformed.xz=vec2(perno,fatto.w)+vec2(cS*h.x+sS*h.y,cS*h.y-sS*h.x); } }
-          if(fatto.x>4.5) transformed.y+=neve.x>0.?fatto.y*neve.x*.1:-.06;
+          if(fatto.x>4.5){ if(neve.x>0.) transformed.y+=fatto.y*neve.x*.1; else transformed=vec3(0.,.5,0.); }
           // Coordinate del battistrada prima del rotolamento e della sterzata.
           float centroX=position.x<0. ? avantreno.x : avantreno.y;
           vTin=instanceColor; vChe=vec4(fatto.x,neve,position.x-centroX); vPos=position; vFog=uv;
@@ -98,10 +111,10 @@ function materiali(tinte, dati, assi, ruote, perni) {
           uniform sampler2D tinte, dati, targhe; uniform vec4 assi; uniform vec3 tergi; varying vec3 vTin, vPos; varying vec4 vChe, vLuci; varying vec2 vFog;
           float hA(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
           float nA(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hA(i),hA(i+vec3(1,0,0)),f.x),mix(hA(i+vec3(0,1,0)),hA(i+vec3(1,1,0)),f.x),f.y),mix(mix(hA(i+vec3(0,0,1)),hA(i+vec3(1,0,1)),f.x),mix(hA(i+vec3(0,1,1)),hA(i+vec3(1,1,1)),f.x),f.y),f.z); }
-          // quello che la carrozzeria specchia: il cielo della scena, una fascia scura di monti e boschi, la neve per terra
-          vec3 specchiata(vec3 c, vec3 v, vec3 n){ vec3 r=inverseTransformDirection(reflect(-v,n),viewMatrix); float a=atan(r.z,r.x), m=.17+.07*sin(a*3.+1.)+.045*sin(a*7.+2.)+.02*sin(a*31.); float monti=smoothstep(m+.03,m-.03,r.y)*smoothstep(-.06,.0,r.y); return mix(c*mix(.24,1.,smoothstep(-.03,.03,r.y)),vec3(.035,.045,.06)+c*.12,monti*.85)*1.45; }`)
+          ${SPECCHIATA} ${FINESTRE}`)
         .replace('#include <color_fragment>', `float che=floor(vChe.x+.5), bianco=step(4.5,che), eVetro=(che==1.)?1.:0.; vec3 qA=vPos+vChe.z*31.; float dentroA=(gl_FrontFacing||che>1.5)?0.:1.;
-          vec4 dA=vec4(texture2D(dati,vFog).rgb,1.); vec3 tA=texture2D(tinte,vFog).rgb; float vernice=che<.5?dA.b:0.; tA=mix(tA,tA*vTin*1.18,vernice); if(che==0.) tA*=mix(.75,1.,vernice);
+          vec4 dA=vec4(texture2D(dati,vFog).rgb,1.); vec3 tA=texture2D(tinte,vFog).rgb; float vernice=che<.5?dA.b:0.; tA=mix(tA,tA*vTin*1.18,vernice); if(che==0.) tA*=mix(.75,1.,vernice); if(che==0.&&vPos.y>scatola_.x+.03&&vPos.z<parabrezza.x&&vPos.z>min(lunotto.x,lunotto.z)-.05){ vec3 nO=cross(dFdx(vPos),dFdy(vPos)); if(dot(nO,vec3(vPos.x*1.6,vPos.y-scatola_.x,0.))<0.){ tA=(nO.y<-.6*length(nO)?vec3(.6,.59,.56):vec3(.3,.295,.285))*(.93+.14*nA(qA*500.)); vernice=0.; dA=vec4(.95,0.,0.,1.); dentroA=0.; } } // il cielo di stoffa e i montanti, dalla parte di chi sta dentro
+         
           float n1=nA(qA*5.), n2=nA(qA*23.), nz=n1*.55+n2*.45;
           // il sale: una fascia bassa, i ventagli dietro le ruote, il velo sulla coda
           float dF=vPos.z-assi.x, dR=vPos.z-assi.y, ven=max(exp(-pow((dF+.42)/.34,2.)),exp(-pow((dR+.40)/.32,2.))*.8)*step(.55,abs(vPos.x)), coda=smoothstep(assi.y-.55,assi.y-1.,vPos.z);
@@ -115,8 +128,8 @@ function materiali(tinte, dati, assi, ruote, perni) {
           sale=clamp(max(sale,velo_)+.35*velo_+schizzi,0.,.95);
           if(che==1.){ tA=vec3(.012,.016,.018); float arco=1.;
             if(vPos.z>tergi.y-1.1&&vPos.y>tergi.x-.02&&abs(vPos.x)<tergi.z&&vPos.z>0.&&vPos.z<tergi.y+.05){ float su=length(vec2(vPos.y-tergi.x,vPos.z-tergi.y)); vec2 pa=vec2(vPos.x-tergi.z*.52,su), pb=vec2(vPos.x+tergi.z*.12,su); float R=tergi.z*.86; arco=smoothstep(-.012,.012,min(length(pa),length(pb))-R)+smoothstep(.012,-.012,min(length(pa),length(pb))-R*.16); }
-            sale=sporca*mix(.05+.05*n2,.24+.22*n1+.12*righe,clamp(arco,0.,1.)); } dA=che==1.?vec4(.25,0.,0.,1.):che==3.?vec4(.12,.1,0.,1.):che==4.?vec4(.45,0.,0.,1.):dA;
-          if(che==4.){ float kA=floor(vChe.z*${TARGHE - 0.01}); tA=texture2D(targhe,vec2((mod(kA,2.)+vFog.x)*.5,1.-(floor(kA/2.)+1.-vFog.y)*56./512.)).rgb; sale*=.5; }
+            sale=sporca*mix(.012+.02*n2,.05+.13*n1*n1+.10*righe+.10*smoothstep(scatola_.x+.16,scatola_.x,vPos.y),clamp(arco,0.,1.)); } dA=che==1.?vec4(.25,0.,0.,1.):che==3.?vec4(.12,.1,0.,1.):che==4.?vec4(.45,0.,0.,1.):dA;
+          if(che==4.){ float kA=floor(fract(vChe.z*(vFog.x<.455?7.31:23.17))*${TARGHE - 0.01}); tA=textureGrad(targhe,vec2((mod(kA,2.)+vFog.x)*.5,1.-(floor(kA/2.)+1.-vFog.y)*56./512.),dFdx(vFog)*vec2(.5,56./512.),dFdy(vFog)*vec2(.5,56./512.)).rgb; sale*=.5; }
           // neve incrostata nei passaruota e sulle gomme
           float crosta=(1.-bianco)*step(.5,abs(vPos.x))*((che==2.)?smoothstep(.62,.78,n1*.6+n2*.5)*.8*smoothstep(assi.w*.86,assi.w*.97,length(vPos.yz-vec2(assi.z,vPos.z>0.?assi.x:assi.y))):0.);
           if(che==2. && length(vViewPosition)<10. && length(vLuci.xy)>.90*assi.w){
@@ -135,13 +148,13 @@ function materiali(tinte, dati, assi, ruote, perni) {
             crosta*=mix(1.,.08+solco*.65,gomma);
           }
           if(bianco>.5) tA=vec3(.84,.885,.95)*(.95+.08*nz);
-          diffuseColor.rgb=mix(mix(tA,vec3(.30,.288,.268)*(.8+.4*n2),sale*.85),vec3(.8,.84,.9),crosta)*(1.-.85*dentroA);`)
+          diffuseColor.rgb=mix(mix(tA,vec3(.30,.288,.268)*(.8+.4*n2),sale*.85),vec3(.8,.84,.9),crosta)*(1.-mix(.85,.55,step(che,.5))*dentroA);`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=bianco>.5?.94:mix(max(dA.r,vernice*.55),.93,max(sqrt(sale),crosta));').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=(bianco>.5||che==1.)?0.:max(dA.g,vernice*.16)*(1.-sale)*(1.-crosta)*(1.-dentroA);')
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           if(che==3.&&vLuci.z>0.){ float bi=min(tA.r,min(tA.g,tA.b)), ro=max(0.,tA.r-tA.g*1.6); totalEmissiveRadiance+=vPos.z>0.?vec3(1.,.95,.84)*bi*bi*7.*vLuci.z:vec3(1.,.03,.02)*ro*(1.2+5.*vLuci.w)*vLuci.z; }`)
-        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat*=max(vernice*.62,max(eVetro*.9,che==3.?.8:0.))*(1.-min(1.,sale*1.35))*(1.-dentroA)*(1.-bianco); material.clearcoatRoughness=clamp(.09+vernice*.10+.55*sale+.06*n2,.05,.7);')
-        .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n#if defined( RE_IndirectSpecular )\n clearcoatRadiance=specchiata(clearcoatRadiance,geometryViewDir,geometryClearcoatNormal); if(dA.g>.6&&che<2.5){ radiance=specchiata(radiance,geometryViewDir,normal); radiance=mix(radiance,vec3(dot(radiance,vec3(.3,.5,.2))),.6); } \n#endif')
-      if (vetri) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float rifl=clamp(max(clearcoatSpecularDirect.g+clearcoatSpecularIndirect.g,0.)*1.6,0.,1.), velo=mix(vPos.z<assi.y+1.1?.66:.36,.9,sale); diffuseColor.a=velo+(1.-velo)*rifl; outgoingLight=(totalDiffuse*velo+(clearcoatSpecularDirect+clearcoatSpecularIndirect)*material.clearcoat)/max(diffuseColor.a,.02);\n#include <opaque_fragment>`)
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat*=max(vernice*.85,max(eVetro,che==3.?.8:0.))*(1.-min(1.,sale*1.35))*(1.-dentroA)*(1.-bianco); material.clearcoatRoughness=clamp(.03+vernice*.05+.6*sale+.04*n2,.03,.7);')
+        .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n#if defined( RE_IndirectSpecular )\n clearcoatRadiance=specchiata(clearcoatRadiance,geometryViewDir,geometryClearcoatNormal,eVetro>.5?.0:material.clearcoatRoughness); if(dA.g>.6&&che<2.5){ radiance=specchiata(radiance,geometryViewDir,normal,material.roughness); radiance=mix(radiance,vec3(dot(radiance,vec3(.3,.5,.2))),.6); } \n#endif')
+      if (vetri) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float dietroV=smoothstep(scatola_.w+.05,scatola_.w-.05,vPos.z), velo=mix(mix(.07,fract(vChe.z*5.31)>.62?.74:.2,dietroV),.92,sale); vec3 spec_=(clearcoatSpecularDirect+clearcoatSpecularIndirect)*material.clearcoat*2.4; float rifl=clamp(dot(spec_,vec3(.33))*.6,0.,.9); diffuseColor.a=velo+(1.-velo)*rifl; outgoingLight=(totalDiffuse*velo+spec_)/max(diffuseColor.a,.02);\n#include <opaque_fragment>`)
     }
     m.customProgramCacheKey = () => 'macchine' + vetri; return m
   })
@@ -150,14 +163,20 @@ function materiali(tinte, dati, assi, ruote, perni) {
 const sotto = () => { const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 q; void main(){ vec2 d=smoothstep(vec2(1.),vec2(.45,.62),abs(q)); gl_FragColor=vec4(.02,.03,.06,.7*d.x*d.y); }' }); return [g, m] }
 
 const POSA = new THREE.Matrix4(), SEDUTO = new THREE.Matrix4(), SFERA = new THREE.Sphere(), PUNTO = new THREE.Vector3()
-const aspetto = (seme) => ({ k: QUALE[Math.floor(caso(seme, 9) * QUALE.length)], c: new THREE.Color(COLORI[Math.floor(caso(seme, 7) * COLORI.length)]), neve: caso(seme, 3) > 0.4 ? 0.45 + 0.75 * caso(seme, 5) : 0, s: caso(seme, 11) })
+/** Modello e colore: si tirano a sorte più volte e si tiene l'accoppiata meno vista tra le macchine `vicine` ({ k, tinta, d }). */
+const aspetto = (seme, vicine = []) => {
+  const p = base(seme); let meglio = 1e9, che = 0
+  for (let t = 0; t < 14; t++) { const k = QUALE[Math.floor(caso(seme, 9 + t * 31) * QUALE.length)], tinta = SPESSO[Math.floor(caso(seme, 7 + t * 17) * SPESSO.length)]; let v = 0; for (const o of vicine) { const q = 1 / (2 + o.d); v += (o.k === k ? q : 0) + (o.tinta === tinta ? q * 1.4 : 0) + (o.k === k && o.tinta === tinta ? q * 6 : 0) } if (v < meglio - 1e-6) { meglio = v; p.k = k; p.tinta = tinta; che = t } }
+  const F = COLORI[p.tinta]; p.c.set(F[Math.floor(caso(seme, 5 + che) * F.length)]); return p
+}
+const base = (seme) => ({ k: QUALE[Math.floor(caso(seme, 9) * QUALE.length)], tinta: 0, c: new THREE.Color(), neve: caso(seme, 3) > 0.4 ? 0.45 + 0.75 * caso(seme, 5) : 0, s: caso(seme, 11) })
 
 export class Macchine {
   constructor(gruppo) { this.gruppo = gruppo; this.posti = []; this.celle = new Map(); this.da = [1e9, 1e9] }
   /** Un posto: { m: Matrix4 (posa e misura), seme }. */
-aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = { ...aspetto(seme), m, x: e[12], z: e[14], moto: [0, 0, 0, 0] }, k = Math.floor(p.x / 16) * 8192 + Math.floor(p.z / 16); this.posti.push(p); let q = this.celle.get(k); if (!q) this.celle.set(k, (q = [])); q.push(p) } }
+aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = { ...aspetto(seme, this.posti.map((o) => ({ k: o.k, tinta: o.tinta, d: Math.hypot(o.x - e[12], o.z - e[14]) })).filter((o) => o.d < 17)), m, x: e[12], z: e[14], moto: [0, 0, 0, 0] }, k = Math.floor(p.x / 16) * 8192 + Math.floor(p.z / 16); this.posti.push(p); let q = this.celle.get(k); if (!q) this.celle.set(k, (q = [])); q.push(p) } }
   /** Una macchina che andrà per strada: posa da riempire a ogni passo, moto = [giro ruote, sterzo, luci, freno]. */
-  nuova(seme, come = null) { const a = aspetto(seme); if (come) { a.k = come.k; a.c.set(come.tinta); a.neve = 0; a.s = 0.15 } return { ...a, neve: !come && caso(seme, 13) > 0.75 ? 0.3 : 0, s: 0.35 + 0.65 * a.s, m: new THREE.Matrix4(), x: 0, z: 0, moto: [0, 0, 1, 0], modello: this.modelli[a.k], chi: [Math.floor(caso(seme, 15) * 4), caso(seme, 17) > 0.6 ? 4 + Math.floor(caso(seme, 19) * 2) : -1] } }
+  nuova(seme, come = null) { const a = aspetto(seme, this.uscite ?? []); if (!come) this.uscite = [{ k: a.k, tinta: a.tinta, d: 0 }, ...(this.uscite ?? []).map((o) => ({ ...o, d: o.d + 3 }))].slice(0, 7); if (come) { a.k = come.k; a.c.set(come.tinta); a.neve = 0; a.s = 0.15 } return { ...a, neve: !come && caso(seme, 13) > 0.75 ? 0.3 : 0, s: 0.35 + 0.65 * a.s, m: new THREE.Matrix4(), x: 0, z: 0, moto: [0, 0, 1, 0], modello: this.modelli[a.k], chi: [Math.floor(caso(seme, 15) * 4), caso(seme, 17) > 0.6 ? 4 + Math.floor(caso(seme, 19) * 2) : -1] } }
   /** Contro una macchina ferma: il punto da cui allontanarsi, sull'asse lungo. */
   urto(x, z) {
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of this.celle.get((Math.floor(x / 16) + i) * 8192 + Math.floor(z / 16) + j) ?? []) {
@@ -172,8 +191,11 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
     this.da = [x, z]; const [pieno, quante, medio] = QUANTO[ADESSO.nome] ?? QUANTO.media, L = this.maglie.map((q) => q.map(() => [])), ombre = []
     const vicine = this.posti.map((p) => [Math.hypot(p.x - x, p.z - z), p]).filter(([d]) => d < VIA).sort((a, c) => a[0] - c[0])
     vicine.forEach(([d, p], i) => { const l = d < pieno && i < quante ? 0 : d < medio ? 1 : 2; L[p.k][l].push(p); if (l < 2) L[p.k][3].push(p); if (d < 120) ombre.push(p) })
-    L.forEach((q, k) => q.forEach((lista, l) => this.riempi(this.maglie[k][l], lista))); const o = this.sotto; o.ferme = o.count = ombre.length; o.visible = !!o.count; ombre.forEach((p, i) => o.setMatrixAt(i, this.pianta(p))); o.instanceMatrix.needsUpdate = true
+    L.forEach((q, k) => { q.forEach((lista, l) => this.riempi(this.maglie[k][l], lista)); const o = this.dentro[k]; o.ferme = Math.min(q[0].length, o.posti); for (let i = 0; i < o.ferme; i++) this.arreda(o, i, q[0][i]); this.mostra(o, o.ferme) }); const o = this.sotto; o.ferme = o.count = ombre.length; o.visible = !!o.count; ombre.forEach((p, i) => o.setMatrixAt(i, this.pianta(p))); o.instanceMatrix.needsUpdate = true
   }
+  /** L'abitacolo della i-esima: la posa, che cosa c'è dentro, il seme dei colori, gli strumenti accesi. */
+  arreda(o, i, p) { p.cose ??= cose(p.s * 977 + p.k, this.modelli[p.k].dentro, { ferma: !p.chi, accanto: p.chi?.[1] > 0 }); o.setMatrixAt(i, p.m); o.abita.setXYZW(i, p.cose, p.s, p.chi ? 1 : 0, 0) }
+  mostra(o, n) { o.count = n; o.visible = n > 0; o.instanceMatrix.needsUpdate = o.abita.needsUpdate = true }
   scrivi(o, i, p) { o.setMatrixAt(i, p.m); o.setColorAt(i, p.c); o.neve.setXY(i, p.neve, p.s); o.moto.setXYZW(i, ...p.moto) }
   riempi(o, lista) {
     o.ferme = Math.min(lista.length, o.posti); for (let i = 0; i < o.ferme; i++) this.scrivi(o, i, lista[i]); o.count = o.ferme; if (o.ferme) o.computeBoundingSphere(); else o.boundingSphere = new THREE.Sphere(new THREE.Vector3(), -1); o.base = o.boundingSphere.clone(); this.chiudi(o, o.ferme)
@@ -186,10 +208,10 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
     const metti = (o, p) => { const i = o.ferme + (uso.get(o) ?? 0); if (i >= o.posti + IN_MOTO) return; uso.set(o, i - o.ferme + 1); this.scrivi(o, i, p); (o.boundingSphere ??= new THREE.Sphere()).copy(uso.get(o) > 1 ? o.boundingSphere : o.base).union(SFERA.set(PUNTO.set(p.x, p.m.elements[13] + 0.7, p.z), 3.2)) }
     let ombre = this.sotto.ferme ?? 0
     for (const p of lista) {
-      const d = Math.hypot(p.x - x, p.z - z), l = d < pieno ? 0 : d < medio * 1.3 ? 1 : 2; metti(this.maglie[p.k][l], p); if (l < 2) metti(this.maglie[p.k][3], p)
+      const d = Math.hypot(p.x - x, p.z - z), l = d < pieno ? 0 : d < medio * 1.3 ? 1 : 2; metti(this.maglie[p.k][l], p); if (!l) { const o = this.dentro[p.k], i = o.ferme + (uso.get(o) ?? 0); if (i < o.posti + IN_MOTO) { uso.set(o, i - o.ferme + 1); this.arreda(o, i, p) } } if (l < 2) metti(this.maglie[p.k][3], p)
       if (d < 120) this.sotto.setMatrixAt(ombre++, this.pianta(p)); if (d < Math.max(pieno, 22) && this.modelli[p.k].volante) { dentro[p.chi[0]].push([p, 1]); if (p.chi[1] > 0) dentro[p.chi[1]].push([p, -1]) }
     }
-    const prima = this.usate ?? new Set(); this.usate = new Set(uso.keys()); for (const o of new Set([...prima, ...this.usate])) this.chiudi(o, o.ferme + (uso.get(o) ?? 0))
+    const prima = this.usate ?? new Set(); this.usate = new Set(uso.keys()); for (const o of new Set([...prima, ...this.usate])) if (o.abita) this.mostra(o, o.ferme + (uso.get(o) ?? 0)); else this.chiudi(o, o.ferme + (uso.get(o) ?? 0))
     if (this.sotto.visible = ombre > 0) { this.sotto.count = ombre; this.sotto.instanceMatrix.needsUpdate = true }
     dentro.forEach((q, i) => { if (q.length) this.persona(i); const o = this.gente[i]; if (!o?.isMesh) return; o.visible = q.length > 0; o.count = Math.min(q.length, 6); q.slice(0, 6).forEach(([p, lato], j) => { const [a, b, c] = this.modelli[p.k].volante; o.setMatrixAt(j, POSA.copy(p.m).multiply(SEDUTO.makeScale(0.93, 0.93, 0.93).setPosition(a * lato, b - 1.09, c - 0.37))) }); if (q.length) o.instanceMatrix.needsUpdate = true })
   }
@@ -206,6 +228,7 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
       const t = l ? n[k] : Math.min(n[k], 12), N = t + IN_MOTO, o = new THREE.InstancedMesh(g, materiali, N); o.posti = t; o.ferme = 0; o.base = new THREE.Sphere(new THREE.Vector3(), -1); o.setColorAt(0, new THREE.Color()); o.neve = new THREE.InstancedBufferAttribute(new Float32Array(N * 2), 2); o.moto = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); g.setAttribute('neve', o.neve); g.setAttribute('moto', o.moto)
       o.castShadow = o.ombra = l === 3; o.receiveShadow = true; if (l === 3) { o.onBeforeShadow = () => { o.count = o.quante }; o.onAfterShadow = () => { o.count = 0 } } o.count = 0; o.visible = false; this.gruppo.add(o); return o
     }))
+    this.dentro = M.map(({ dentro: d }, k) => { const t = Math.min(n[k], 12), N = t + IN_MOTO, o = new THREE.InstancedMesh(d.g, d.materiale, N); o.posti = t; o.ferme = 0; o.abita = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); d.g.setAttribute('abita', o.abita); o.frustumCulled = false; o.receiveShadow = true; o.userData.vetro = true; this.mostra(o, 0); this.gruppo.add(o); return o })
     this.sotto = new THREE.InstancedMesh(...sotto(), this.posti.length + IN_MOTO); this.sotto.frustumCulled = false; this.sotto.visible = false; this.sotto.renderOrder = 1; this.gruppo.add(this.sotto)
   }
 }
