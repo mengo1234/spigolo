@@ -19,6 +19,7 @@ const NELLA_PAGINA = async () => {
   { // i tempi: ogni fotogramma ha la sua misura della scheda, che arriva qualche fotogramma dopo
     s.crono.via = s.crono.stop = () => {}; s.crono.leggi = () => 0
     const vero = s.disegna.bind(s), coda = []
+    F.ferme = () => { while (coda.length) gl.deleteQuery(coda.shift()[0]) } // una misura che non torna più bloccava tutte quelle dopo
     s.disegna = (dt) => { const q = F.via && X && coda.length < 12 ? gl.createQuery() : null; if (q) gl.beginQuery(X.TIME_ELAPSED_EXT, q); const c0 = performance.now(); vero(dt); F.dis = performance.now() - c0; if (q) { gl.endQuery(X.TIME_ELAPSED_EXT); coda.push([q, F.q.length]) }
       while (coda.length && gl.getQueryParameter(coda[0][0], gl.QUERY_RESULT_AVAILABLE)) { const [a, i] = coda.shift(); if (F.q[i] && !gl.getParameter(X.GPU_DISJOINT_EXT)) F.q[i].g = gl.getQueryParameter(a, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(a) }
       if (F.via) { const I = s.r.info; F.q.push({ d: F.dis, ch: I.render.calls, tr: I.render.triangles, pr: I.programs.length }) } }
@@ -74,7 +75,7 @@ const NELLA_PAGINA = async () => {
   }
   F.regola = (l, su) => { s.bloccaQualita = true; s.scegli(l); if (s.ingrandisce !== su) s.ingrandimento(su) }
   F.dati = () => { const T = s.r.domElement, i = s.r.info; return { gpu: s.macchina.gpu, cronometro: !!X, tela: [T.width, T.height], disegna: s.nitida.foto ? [s.nitida.w, s.nitida.h] : [T.width, T.height], dpr: devicePixelRatio, finestra: [innerWidth, innerHeight], geometrie: i.memory.geometries, immagini: i.memory.textures, js: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6), campioni: s.finitura.campioni, tela4: gl.getContextAttributes().antialias } }
-  F.conta = async (secondi) => { F.q = []; prima = 0; F.via = true; await dormi(secondi * 1000); F.via = false; await dormi(300); return F.q }
+  F.conta = async (secondi) => { F.q = []; F.ferme?.(); prima = 0; F.via = true; await dormi(secondi * 1000); F.via = false; await dormi(300); return F.q }
 }
 // ───── fuori dalla pagina
 const pct = (v, q) => { const a = [...v].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(a.length * q))] ?? 0 }, media = (v) => v.reduce((a, b) => a + b, 0) / (v.length || 1)
