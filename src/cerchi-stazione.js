@@ -24,12 +24,17 @@ export function disco(r, mozzo, spessore, n, lati) {
   // coperta dal perno, mantenendo invece tutti i fori di alleggerimento.
   for (const y of [-h, h]) for (const v of punti) pos.push(v.x, y, v.y)
   function piani(uscita, ritagli) {
-    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(esterno, ritagli))
+    // I vertici di due asole opposte possono diventare collineari
+    // passando a Float32. Escludi i triangoli di area nulla sulla GPU.
+    const piano = punti.map(v => new THREE.Vector2(Math.fround(v.x), Math.fround(v.y)))
+    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(esterno, ritagli)) {
+      if (THREE.ShapeUtils.area([piano[a], piano[b], piano[c]]) === 0) continue
       uscita.push(a, b, c, m + c, m + b, m + a)
+    }
   }
   piani(ind, fori)
   // Da lontano le gomme da trenta scendono a dieci, e il disco da venti con loro.
-  if (lati === 20) { const q = 2; for (let i = q; i < lati - q; i += q) lontano.push(0, i + q, i, m, m + i, m + i + q) }
+  if (lati === 20) { const q = 2; for (let i = q; i < lati - q; i += q) lontano.push(0, i, i + q, m, m + i + q, m + i) }
   else piani(lontano, [])
   // La parete dei fori ha normali proprie, il bordo resta netto.
   for (const foro of fori) {
@@ -62,7 +67,7 @@ export function corona(g) {
   const passo = g.parameters.points.length, n = g.parameters.segments
   const ind = g.userData.lontano = []
   for (let i = 0; i < n;) {
-    const j = i + (n === 20 ? 2 : n === 30 ? 3 : i % (n === 14 ? 7 : 4) === 1 ? 2 : 1)
+    const j = i + (n === 20 || n === 56 ? 2 : n === 30 ? 3 : i % (n === 14 ? 7 : 4) === 1 ? 2 : 1)
     for (let k = 0; k < passo - 1; k++) {
       const a = i * passo + k, b = j * passo + k
       ind.push(a, b, a + 1, b + 1, a + 1, b)

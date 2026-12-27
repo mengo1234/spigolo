@@ -418,3 +418,26 @@ Confronto con b42ed03d nella stessa sessione di Chromium SwiftShader a 360 × 24
 | Tavola 2 m | 456,3 | 449,7 |
 
 La differenza sulla tavola a due metri è piccola rispetto alla variabilità. Sul Pixel e sulla Radeon restano da misurare soprattutto i gruppi di sciatori all'imbarco. La verifica visiva va ripetuta anche durante il cambio di distanza.
+
+### Giro 26 · giranti e garitta Rinneralm
+
+Gli attacchi Ultra sono su main in d4f691e3. Pages ha distribuito spigolo-18e9d5a9c3d8. Il pilota ha percorso 40,8 m in modalità Leggera a passo fisso. Il controllo online con viewport mobile è scaduto aspettando il menu. Non ho verificato fotocamera e riavvio offline.
+
+Ho controllato anche le bozze e i rami Claude. La facciata e il tetto generale, il paese e i rifugi sono in lavorazione altrove. Ho lasciato intatti stazioni.js, edile.js e i moduli condivisi degli edifici.
+
+- In src/garitta-rinneralm.js i fissaggi hanno rilievo, i collari seguono il pluviale e la griglia ha lamelle inclinate. Posizione e forma di questi dettagli sono stimate. I telai coprono i lati eliminati. La prova del casotto conta 1322 triangoli di base e 1090 ravvicinati.
+- In src/meccanica.js la puleggia ha bulloni esagonali con rondelle a filo e smalto distinto dal metallo. I rulli hanno dado, tenuta e due segni di controllo. In src/cerchi-stazione.js ho corretto il verso delle due facce del disco lontano ed escluso le facce di area nulla dopo la conversione in Float32.
+- Prove con dischi-giranti, garitta-rinneralm, pulegge e facciate-impianti. Malga Calice 113424 triangoli, Racines-Giovo 188168. Le soglie dei test restano invariate.
+- prove/giranti-studio.html e .mjs riprendono i pezzi isolati a 20 e 55 cm, 2 e 20 m con preset Ultra. Materiale della meccanica di gioco, materiali neutri sulla garitta. I due istanti dei giranti distano 20 ms. Fogli giro26-giranti.jpg e giro26-garitta.jpg. Voti separati in diario/voti-giro26.json per evitare sovrapposizioni col diario condiviso.
+
+Confronto con d4f691e3 nella stessa finestra di Chromium, 840 × 560, SwiftShader e lettura sincrona di un pixel. Media di due mediane di tre disegni per versione, ordine prima/dopo/dopo/prima. Ho ridotto i calcoli ripetuti per la grana dello smalto dopo una prima lettura sfavorevole sulla puleggia.
+
+| Modello | 20 cm prima → dopo (ms) | 2 m prima → dopo (ms) | 20 m prima → dopo (ms) |
+|---|---|---|---|
+| Rullo | 304,0 → 294,4 | 79,4 → 67,3 | 13,1 → 13,7 |
+| Puleggia | 296,8 → 286,4 | 213,5 → 213,5 | 63,6 → 62,2 |
+| Garitta | 614,0 → 601,8 | 491,4 → 442,6 | 60,5 → 61,1 |
+
+I piccoli aumenti da lontano rientrano nella dispersione delle letture. La prova in discesa ha raggiunto 35 km/h a passo fisso in Leggera prima dell'ultima ottimizzazione dello shader. Ho verificato la versione finale dello shader nello studio Ultra. Restano da misurare la stazione affollata e il passaggio a sette metri su Radeon 890M e Pixel 10 Pro XL.
+
+A natura: ho collegato in strumenti/censimento-3d.mjs i tre nuovi voti della PR #50 per riflessi, sottobosco e sfumature. Nessun voto di Claude modificato. Indice rigenerato e verificato con --check.
