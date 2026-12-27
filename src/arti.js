@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { INDICE as I, PADRE, PESO, RIGA, datiOssa, datiTinte, comune } from './persone-corpo.js'
 import { RITOCCHI, manda, spegni } from './persone-ossa.js'
 import { perLivello } from './qualita.js'
+import { pezzo } from './carne.js'
 
 export const PEZZI = { insieme: 6 }
 perLivello(PEZZI, { leggera: { insieme: 2 }, media: { insieme: 4 }, ultra: { insieme: 10 } })
@@ -38,16 +39,8 @@ RITOCCHI.fa = (P, riga) => {
 /** Tutto quello che sta oltre l'osso i finisce in un punto: la mano (o lo scarpone) sparisce dentro il moncone. */
 function raccogli(o, i, p) { for (const j of sotto(i)) if (j !== i) { const k = o + j * 12; for (let r = 0; r < 3; r++) { const v = r ? (r === 1 ? p.y : p.z) : p.x; datiOssa[k + r * 4] *= PUNTO; datiOssa[k + r * 4 + 1] *= PUNTO; datiOssa[k + r * 4 + 2] *= PUNTO; datiOssa[k + r * 4 + 3] = v } } }
 
-// ───────── Dove si è spezzato: carne scura e bagnata, l'osso chiaro in mezzo, l'orlo irregolare
-let carne = null, forma = null
-function tappo(grosso) {
-  carne ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0 }); if (!forma) {
-    const P = [], C = [], X = [], N = 18, G = [[0, 0.30, 1], [0.24, 0.31, 1], [0.27, 0.10, 0], [0.62, 0.20, 0], [0.90, 0.02, 0], [1.02, -0.30, 0], [0.86, -0.72, 0]], caso = (n) => { const x = Math.sin(n * 91.7 + 3.1) * 43758.5; return x - Math.floor(x) }
-    for (let g = 0; g < G.length; g++) for (let i = 0; i < N; i++) { const w = i / N * 6.2832, [r, y, osso] = G[g], s = osso ? 1 : 1 + 0.16 * (caso(g * 31 + i) - 0.5), k = caso(g * 7 + i * 3); P.push(Math.cos(w) * r * s, y + (osso ? 0.05 * (k - 0.5) : 0.16 * (k - 0.5)), Math.sin(w) * r * s); if (osso) C.push(0.62, 0.50, 0.38); else C.push(0.20 + 0.14 * k, 0.010 + 0.014 * k, 0.010 + 0.010 * k) }
-    for (let g = 0; g < G.length - 1; g++) for (let i = 0; i < N; i++) { const u = g * N + i, v = g * N + (i + 1) % N; X.push(u, v, u + N, v, v + N, u + N) } forma = new THREE.BufferGeometry(); forma.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); forma.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); forma.setIndex(X); forma.computeVertexNormals()
-  }
-  const m = new THREE.Mesh(forma, carne); m.scale.setScalar(grosso); m.castShadow = true; m.frustumCulled = false; return m
-}
+// ───────── Dove si è spezzato: la stessa carne delle altre ferite (carne.js), osso, muscolo e orlo strappato
+const tappo = (grosso) => { const m = pezzo(grosso > 0.055 ? 'gamba' : 'braccio'); m.scale.setScalar(grosso * 1.04); return m }
 
 /** Una maglia con la sola parte dell'arto, legata alla riga nuova. */
 function ritaglia(g, riga, nuova, ossa) {

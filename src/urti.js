@@ -42,16 +42,24 @@ export class Urti {
     this.palineVia = this.S.modello('palina', null, { quanti: [8, 12, 12], fisso: true }); this.palineVia.forma = (g) => formaPalina(g > 0 ? 2 : 0); this.S.apri(this.palineVia)
     this.scontri = new Scontri(this); this.S.urti = this; if (mondo.segni) mondo.segni.urti = this
     if (mondo.barriere) mondo.barriere.urti = this
+    vivo.su('botto', (e) => { if (Number.isFinite(e.x + e.z) && this.lontano(e.x, e.z) < 60) this.M.nevicata?.scuoti?.(e.x, e.z, { alto: 2.6, largo: Math.min(4, e.r ?? 3), forza: 1 }) }) // un'esplosione spoglia tutto quello che ha intorno
     vivo.su('frasca', (e) => { if (this.suono) suonaRami(this.suono, e.forza, this.lontano(e.x, e.z), e.blocchi) }); vivo.su('tonfo', (e) => this.suona(e.materia, Math.min(0.7, e.v * 0.08), e.x, e.z)); vivo.su('schianto', (e) => this.schianto(e))
   }
   lontano(x, z) { return this.d ? Math.hypot(this.d.x - x, this.d.z - z) : 99 }
-  suona(materia, forza, x, z, rotto) { suonaUrto(this.suono, materia, forza, this.lontano(x, z), rotto) }
+  suona(materia, forza, x, z, rotto, cosa) { suonaUrto(this.suono, materia, forza, this.lontano(x, z), rotto); if (materia !== 'neve') this.scrolla(materia, forza, x, z, cosa) }
+  /** La neve posata su quello che si urta cade (src/scrollata.js). cosa: { base, alto, largo } se chi chiama lo sa; se no si guarda che cosa c'è lì. */
+  scrolla(materia, forza, x, z, cosa) {
+    const N = this.M.nevicata; if (!N?.scuoti || N.posata < 0.03 || this.lontano(x, z) > 60 || this.M.boschi?.carico?.trova?.(x, z, 0.5)) return // gli alberi hanno la loro
+    let o = cosa; if (!o) { let l = 1.2; for (const q of this.S.vicini(x, z)) { const w = Math.hypot(q.x - x, q.z - z) - (q.r ?? 0), e = q.e; if (w < l && e?.s) { l = w; const m = this.misure(e.s); o = { base: e.y, alto: limita(m.alto, 0.25, 4), largo: limita(Math.max(m.mezzi[0], m.mezzi[2]), 0.12, 1.4), x: q.x, z: q.z } } } }
+    o ??= materia === 'corpo' ? { alto: 1.65, largo: 0.28 } : {}; const d = this.d, v = d && this.lontano(x, z) < 3 ? Math.min(8, d.v) : 0, a = d?.corsa ?? d?.rotta ?? 0
+    N.scuoti(o.x ?? x, o.z ?? z, { ...o, forza, vx: Math.sin(a) * v, vz: -Math.cos(a) * v })
+  }
   sbuffo(x, y, z, vx, vz, n, dim = 1) { const sp = this.M.spruzzi; if (!sp) return; for (let i = 0; i < n; i++) { const nube = i % 3 === 0; sp.lancia(x + tra(-0.2, 0.2), y + tra(0, 0.25), z + tra(-0.2, 0.2), vx * tra(0, 0.5) + tra(-1.2, 1.2), tra(0.5, 2.6), vz * tra(0, 0.5) + tra(-1.2, 1.2), nube ? tra(0.14, 0.34) * dim : tra(0.02, 0.05), nube ? 1 : 0, y - 0.1, 0.9, nube ? 0.7 : 1) } }
 
   // ───────── Quello che sente chi scia
   /** persa: metri al secondo tolti di colpo; (nx, nz): da che parte ti spinge. */
   suChi(d, persa, nx, nz, causa = 'urto', passa = false) { // passa: la cosa ha ceduto, non ti ferma
-    d.scossa = Math.max(d.scossa ?? 0, limita(0.04 + persa * 0.11, 0, 1)); if (d.caduta) return 'giu'
+    d.scossa = Math.max(d.scossa ?? 0, limita(0.04 + persa * 0.11, 0, 1)); this.M.nevicata?.scrollata?.daDosso(d, persa / 6); if (d.caduta) return 'giu'
     const come = effetto(persa, d.aiuto ?? 0), dove = d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta, lato = Math.sign(Math.cos(dove) * nx + Math.sin(dove) * nz) || 1; if (come === 'niente') return come
     if (come === 'lancia') { const v = d.v; if (cadi(d, causa, lato)) { if (passa) { d.v = v; d.caduta.secco = 1.15 } return come } d.eventi?.push({ tipo: 'urto' }) }
     const k = come === 'sbilancia' ? 0.08 + 0.10 * persa : 0.55 + 0.16 * persa; d.torce = limita((d.torce ?? 0) + lato * Math.min(1.5, k), -1.7, 1.7) // la botta ti gira, ma ci mette un attimo: lo fa `passo`
@@ -78,7 +86,7 @@ export class Urti {
     this.M.persone?.sfuse?.calcia(d); if (d.v > 2) this.schegge.calcia(d.x, this.h(d.x, d.z), d.z, ux * d.v, uz * d.v)
     M.senzaAlberi = this.S.soloMuti = true; const u = M.urto(d.x, d.z); M.senzaAlberi = this.S.soloMuti = false
     if (u && this.muro(d, x0, z0, ux, uz, u)) return null
-    if (u && d.v > 2) { const l = Math.hypot(d.x - u[0], d.z - u[1]) || 1; this.suona('legno', Math.min(1, d.v / 14), d.x, d.z); d.scossa = Math.max(d.scossa ?? 0, limita(d.v * 0.06, 0, 0.9)); this.sbuffo(d.x, this.h(d.x, d.z) + 0.3, d.z, (d.x - u[0]) / l * 2, (d.z - u[1]) / l * 2, 6) }
+    if (u && d.v > 2) { const l = Math.hypot(d.x - u[0], d.z - u[1]) || 1; this.suona('legno', Math.min(1, d.v / 14), d.x, d.z, false, { alto: 2.6, largo: 0.8 }); d.scossa = Math.max(d.scossa ?? 0, limita(d.v * 0.06, 0, 0.9)); this.sbuffo(d.x, this.h(d.x, d.z) + 0.3, d.z, (d.x - u[0]) / l * 2, (d.z - u[1]) / l * 2, 6) }
     return u
   }
   /** Un muro, un pilone, una roccia: ci si ferma lì, si scivola di fianco se si arriva di striscio, si cade se si arriva forte. Falso se ci si è già dentro. */
@@ -89,7 +97,7 @@ export class Urti {
     let l = Math.hypot(nx, nz); if (l < 0.4) { nx = d.x - u[0]; nz = d.z - u[1]; l = Math.hypot(nx, nz) || 1 } nx /= l; nz /= l; if (ux * nx + uz * nz > -0.02) { nx = -ux; nz = -uz }
     const v = d.v, pieno = limita(-(ux * nx + uz * nz), 0, 1), c = controFermo({ v, pieno }), tx = ux + nx * pieno, tz = uz + nz * pieno, L = Math.hypot(tx, tz) || 1; d.x = x0; d.z = z0; if (libero(x0 + nx * 0.04, z0 + nz * 0.04)) { d.x += nx * 0.04; d.z += nz * 0.04 }
     this.velocita(d, tx / L * c.vt + nx * c.indietro, tz / L * c.vt + nz * c.indietro); if (d.v < 1.2 && !d.caduta) { d.rotta = Math.atan2(tx / L + nx * 0.35, -(tz / L + nz * 0.35)); d.v = 1.3 }
-    if (v * pieno > 1 && !this.presoDaPoco('muro', 0.4)) { const y = this.h(d.x, d.z); this.suona(M.paesaggio?.urto?.(u[0], u[1]) ? 'pietra' : 'legno', Math.min(1, v * pieno / 12), d.x, d.z); this.sbuffo(d.x - nx * 0.4, y + 0.4, d.z - nz * 0.4, nx * 2, nz * 2, 4 + v * pieno | 0); this.suChi(d, c.persa, nx, nz) }
+    if (v * pieno > 1 && !this.presoDaPoco('muro', 0.4)) { const y = this.h(d.x, d.z); this.suona(M.paesaggio?.urto?.(u[0], u[1]) ? 'pietra' : 'legno', Math.min(1, v * pieno / 12), d.x, d.z, false, { alto: 2.6, largo: 0.8 }); this.sbuffo(d.x - nx * 0.4, y + 0.4, d.z - nz * 0.4, nx * 2, nz * 2, 4 + v * pieno | 0); this.suChi(d, c.persa, nx, nz) }
     return true
   }
   /** I pezzi per terra o ancora in volo: chi ci passa contro li sposta col suo peso, e ci lascia un po' di velocità; quelli bassi si scavalcano con un sobbalzo. */
@@ -344,6 +352,12 @@ export class Urti {
       if (n.tel?.visible) { n.tel.visible = false; F.lancia('telefono', new THREE.Matrix4().makeTranslation(n.x, y + 1.4, n.z), [e.vx + tra(-1, 1), 2, e.vz + tra(-1, 1)]) } if (v > 5 && Math.random() < 0.05 * (v - 4) && !(this.caschi?.length)) n.azione.perso.casco = 'vuole'; return
     }
     if (n.azione && v > 3.4 && !n.tavola && !n.servizio) via('sci', 0.15, tra(0.5, 0.9), { colore: esa(suoi?.c2), gira: 0.7 }); if (v > 2.4) via('bastone', 0.8, tra(0.4, 1.1), { colore: esa(suoi?.asta) }); if (v > 5) via('cappello', 1.6, 1.1, { colore: T })
+  }
+  /** L'attacco si apre mentre cade (cedimento.js): lo sci parte da dov'è, con la corsa che aveva. */
+  sciVia(n, i, c) {
+    const F = this.M.persone?.sfuse, o = n.corpoVero ?? n.ossuto, g = Array.isArray(o?.sci) ? o.sci[i].geometry : o?.sci?.geometry; if (!F || !g || n.tavola || this.lontano(n.x, n.z) > 45) return
+    const m = new THREE.Mesh(g, materiaGente()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.condivisa = true; this.M.scena.add(m); if (!g.boundingBox) g.computeBoundingBox(); c.dovSci(i, V, Q); V.y += 0.03
+    F.lancia('sci0', new THREE.Matrix4().compose(V, Q, A.setScalar(o.k ?? 1)), [c.vx * tra(0.7, 1.05) + tra(-0.8, 0.8), Math.max(0, c.vy) + tra(0.6, 1.8), c.vz * tra(0.7, 1.05) + tra(-0.8, 0.8)], null, { o: m, scatola: misura(m) })
   }
   /** Chi ruzzola prende dentro gli altri e quello che trova sulla strada. */
   catena(gente, S) {

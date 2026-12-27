@@ -42,7 +42,7 @@ class Colpito {
   colpisce(e) { const w = this.verso(e.x, e.z); return this.L.tu.prende({ ...e, x: w[0], z: w[1] }, this) }
   carica() { this.L.suoni('fiato', 0.5, this) }
   scatta(e) { }
-  botto(v, amico) { this.L.suoni(amico ? 'stoffa' : 'muro', Math.min(1, v / 2), this) }
+  botto(v, amico) { if (!amico) { const p = this.punto('petto', {}); this.L.P.M?.urti?.scrolla('legno', Math.min(1, v / 5), p.x, p.z) } this.L.suoni(amico ? 'stoffa' : 'muro', Math.min(1, v / 2), this) }
   terra(v) { this.L.cade(this, v); this.capo?.batte(v) }
   trattiene(dt) { const P = this.L.P; P.frena = 0.12 }
 }
@@ -93,7 +93,7 @@ class InPista extends Colpito {
   via() { this.morto = true; this.stacca(); this.L.gente.spegni(this.n) }
   /** Non si rialza: il corpo diventa nostro, così in pista ne resta uno libero per gli altri. */
   spento() { const C = this.L.gente.corpi, n = this.n; if (n.corpoVero !== this.o) return; this.mio = true; C.pronti.delete(n); C.usati-- }
-  stacca() { const n = this.n, o = this.o; this.L.P.M.mezzi?.investe.arti.sana(o.P); this.botte?.via(); this.capo?.riapre(); if (this.mio) { this.mio = false; const C = this.L.gente.corpi; C.pronti.set(n, o); C.usati++ } n.lotta = null; this.morto = true; if (this.L.turno === this) this.L.turno = null; o.g.position.set(0, 0, 0); for (const m of [o.sci, o.aste, o.tavola].flat().filter(Boolean)) { m.visible = true; m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.setScalar(1) } if (n.corpoVero === o) this.L.gente.corpi.svesti(n) }
+  stacca() { const n = this.n, o = this.o; this.L.P.M.mezzi?.investe.arti.sana(o.P); this.botte?.via(); this.capo?.riapre(); { const P = o.P; P.x = P.y = P.z = P.giro = P.piega = P.lato = 0 } /* torna nel posto di chi lo porta: se no si disegna dov'era caduto, metri più in là */ if (this.mio) { this.mio = false; const C = this.L.gente.corpi; C.pronti.set(n, o); C.usati++ } n.lotta = null; this.morto = true; if (this.L.turno === this) this.L.turno = null; o.g.position.set(0, 0, 0); for (const m of [o.sci, o.aste, o.tavola].flat().filter(Boolean)) { m.visible = true; m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.setScalar(1) } if (n.corpoVero === o) this.L.gente.corpi.svesti(n) }
   /** Rende il corpo a chi lo muoveva prima. */
   lascia(bene) { const n = this.n, o = this.o; this.stacca(); if (n.servizio) { if (n.ossuto === o) n.corpo.add(o.g); if (bene) { n.azione = this.azione; n.rialza?.() } } }
 }

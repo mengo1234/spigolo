@@ -1,5 +1,6 @@
 // Due persone che si scontrano: solo conti, niente disegno (prove/scontri.mjs li controlla senza browser).
 // Da velocità, pesi, direzione, altezza e scarto di lato escono la spinta, il giro, chi cade, come e quanto si fa male.
+import { spaventa, visoPaura } from './spavento-mosse.js'
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), verso = (a) => Math.atan2(Math.sin(a), Math.cos(a)), liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 
 export const PRESA = 0.64, SFIORA = 1.0 // metri fra i due assi: fin qui ci si prende col corpo, fin qui con spalle, gomiti e bastoni
@@ -71,7 +72,13 @@ const TIENE = { testa: [0.66, 0.05, 0.12], costole: [0.27, 0.13, 0.13], spalla: 
 
 /** Chi barcolla, cade, si tiene dove fa male, sgrida o chiede aiuto. a: la sua azione (panico.js); k: la taglia. */
 export function vivacizza(X, a, k = 1) {
-  if (!a) return; const t = a.t, U = a.urto, S = a.semi ??= Array.from({ length: 12 }, () => Math.random() * 2 - 1); assi(X)
+  mossa(X, a, k); if (!a) return; if (!a.terra && !a.urto) spaventa(X, a, k); if (a.cede?.fine && !a.terra) a.cede.scrivi(X)
+  // da una reazione all'altra senza scatti: si parte da com'era un attimo fa
+  const D = a.prec, q = D ? liscio(0, 0.42, a.t) : 1; if (q < 1 && !a.terra && D.length === X.length) { for (const i of QUATERNI) { if (i + 3 >= X.length) continue; let d = 0; for (let j = 0; j < 4; j++) d += X[i + j] * D[i + j]; if (d < 0) for (let j = 0; j < 4; j++) D[i + j] *= -1 } for (let i = 0; i < X.length; i++) if (i < 59 || i > 75) X[i] = D[i] + (X[i] - D[i]) * q } else if (D) a.prec = null
+  if (a.ultima?.length !== X.length) a.ultima = new Float32Array(X.length); a.ultima.set(X) // da vicino e da lontano i corpi hanno pose di misura diversa
+}
+function mossa(X, a, k) {
+  if (!a) return; if (a.cede && a.terra) return a.cede.scrivi(X); const t = a.t, U = a.urto, S = a.semi ??= Array.from({ length: 12 }, () => Math.random() * 2 - 1); assi(X)
   if (a.fa === 'barcolla' && a.bar) { // tutto il busto pende e torna, il bacino va dall'altra parte, le braccia cercano l'aria
     const { x: bx, z: bz } = a.bar, e = Math.min(1, Math.hypot(bx, bz) * 2.2), hy = X[1]; for (const i of [9, 12, 15, 18, 59, 62]) { const h = X[i + 1] - hy; X[i] += h * bx; X[i + 2] += h * bz } X[3] += bx; X[5] += bz; X[0] -= bx * 0.13 * k; X[2] -= bz * 0.13 * k; X[1] -= 0.05 * e * k; assi(X)
     for (const i of [0, 1]) { const l = i ? -1 : 1, g = t * (10 + S[i]) + S[i + 2] * 3; for (const [q, m] of [[9, 1], [15, 0.5], [59, X[74 + i]]]) { X[q + i * 3] += l * (0.17 + 0.07 * Math.sin(g)) * e * k * m; X[q + 1 + i * 3] += (0.13 + 0.12 * Math.cos(g)) * e * k * m; X[q + 2 + i * 3] += 0.1 * Math.sin(g) * e * k * m } } return
@@ -96,8 +103,10 @@ export function vivacizza(X, a, k = 1) {
   if (a.fa === 'sgrida') { const w = Math.min(1, t * 3, Math.max(0, a.dura - t) * 2.5), g = Math.sin(t * 11), modo = Math.abs(S[3]) < 0.4; if (modo) for (const i of [0, 1]) mano(X, i, (0.42 + 0.06 * g) * k, (i ? -1 : 1) * 0.34 * k, 0.36 * k, w); else { mano(X, 1, (0.6 + 0.08 * g) * k, -0.24 * k, (0.34 + 0.06 * g) * k, w); mano(X, 0, 0.08 * k, 0.24 * k, 0.05 * k, w) } } // il pugno, o le braccia aperte
   if (a.terra) for (const i of [9, 12, 21, 24, 27, 30]) { const m = (i > 20 && i < 27 ? 0.07 : 0.05) * k; if (X[i + 1] < m) X[i + 1] = m }
 }
+const QUATERNI = [33, 37, 41, 51, 55, 79]
 const FACCIA = { bocca: 0, sorriso: 0, occhi: 0, stupore: 0, broncio: 0, sx: 0, sy: 0 }
 /** Il viso di chi ha preso una botta: sorpreso nell'urto, poi stringe gli occhi; se sgrida, urla. */
-export function smorfia(a) {
+export function smorfia(a) { const F = faccia(a); if (!a.terra && !a.urto) visoPaura(a, F); if (a.terra && a.cede && a.cede.cosciente < 0.12) { F.occhi = 1; F.bocca = 0.22; F.stupore = F.broncio = 0 } return F }
+function faccia(a) {
   const t = a.t, F = FACCIA, U = a.urto; F.sorriso = 0; F.stupore = F.occhi = F.broncio = F.bocca = 0; if (a.fa === 'sgrida') { F.broncio = 1; F.bocca = 0.35 + 0.35 * Math.sin(t * 13) } else if (a.terra && !(a.male && t > 0.9)) { F.stupore = Math.max(0, 1 - t / 2); F.bocca = 0.7 * F.stupore; F.broncio = 1 - F.stupore } else if (a.male) { const m = 0.5 + 0.5 * Math.sin(t * 1.9); F.occhi = 0.45 + 0.5 * m; F.broncio = 1; F.bocca = a.aiuto > 0.3 ? 0.6 : 0.15 + 0.35 * m } else if (U) { F.stupore = 0.8; F.bocca = 0.4 } else { F.stupore = 0.8; F.broncio = 0.6; F.bocca = 0.3 } return F
 }
