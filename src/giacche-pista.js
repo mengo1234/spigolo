@@ -25,7 +25,9 @@ void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, 
   // del busto ha centro a u=.25, il dietro a .75, i fianchi a 0 e .5.
   float x = 1.-4.*abs(fract(vUvp.x+.25)-.5);
   float lato = 1.-abs(x);
-  float sp = manica ? .24-t : t-.775+.045*pow(max(x,0.),3.);
+  // Il carré abbraccia le spalle, scende all’ascella e risale sulla schiena.
+  float curva = lato*lato;
+  float sp = manica ? .265-t+.060*x : t-.80+.162*curva+.046*max(x,0.);
   float daOrlo = manica ? .87-t : t-.085;
   float px = max(.0002, fwidth(sp)*.55);
   float carre = smoothstep(-px,px,sp);
@@ -35,10 +37,11 @@ void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, 
   float bordo = smoothstep(-px,px,sp+(manica?.07:.030))-carre;
   if (modello>=0) {
     // Colori di folla.tinta. Le fantasie 2, 4 e 5 cambiano al petto.
-    float p = manica ? .24-t : t-.43-.075*lato;
-    float q = manica ? .58-t : p-.145;
+    float p = manica ? sp : t-.495+.102*curva;
+    float q = manica ? .60-t+.066*x : t-.66+.13*curva;
     float b = smoothstep(-px,px,p), c = smoothstep(-px,px,q);
-    float fianco = smoothstep(.625-px,.625+px,lato);
+    float taglio=lato-.60+.14*abs(t-.38)-.092*smoothstep(.15,.55,t);
+    float fianco = smoothstep(-px,px,taglio);
     if(modello==1) tela=mix(mix(base,filo,bordo),spalla,carre);
     if(modello==2) {
       tela = manica ? mix(base,spalla,bordo) :
@@ -54,6 +57,25 @@ void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, 
       d=min(d,abs(sp+(manica?.07:.030)));
     vec3 elastico=manica && (modello==1||modello==3) ? spalla : base;
     tela=mix(tela,modello==4&&!manica?spalla:elastico*(manica?.50:.55),orlo);
+    // Due pezze di tessuto da zaino proteggono gomito e avambraccio.
+    // Sul busto il rinforzo si restringe sopra la cintura. Conserva
+    // le tinte della stessa persona anche dove cambia il livello di dettaglio.
+    float linea=manica ? t-.565+.108*x : taglio-.094;
+    float rinforzo=smoothstep(-px,px,linea)*(1.-orlo);
+    float vivo=1.-smoothstep(.013-px,.013+px,abs(linea+.025));
+    vec3 scuro = mix(tela*.35, vec3(.012,.019,.032),.42);
+    vec3 contrasto = modello==0 ? base : (modello==3 ? spalla : filo);
+    if(manica) {
+      // Manica raglan, con un tassello chiaro tra bicipite e gomito.
+      float sprone=smoothstep(-px,px,sp);
+      if(modello==2 || modello==5) tela=mix(tela,spalla,sprone);
+      tela=mix(tela,scuro,rinforzo*.90);
+      tela=mix(tela,contrasto,vivo*.91);
+    } else {
+      tela=mix(tela,scuro,rinforzo*.74);
+      tela=mix(tela,contrasto,vivo*.62*(1.-carre)*(1.-orlo));
+    }
+    d=min(d,abs(linea));
     col=mix(tela,col,zip);
   }
   float mm = d*(manica?570.:745.);
@@ -75,7 +97,7 @@ void giaccaNeve(inout vec3 col, vec3 base, vec3 spalla, vec3 filo, int modello, 
   col = mix(col,min(vec3(.84),col*1.49+.046),punto*.77*fascia);
   // Distinguere il rivestimento del piumino dalla saia. La marezzatura
   // è quella che ha già campionato la stoffa, filtrata prima dei riflessi.
-  float materiale = piuma ? .724 : (nylon ? .792 : .862);
+  float materiale = piuma ? .785 : (nylon ? .834 : .876);
   float n = mix(.5, grana, 1.-smoothstep(.65,3.,millimetri));
   float piega = (crespo-.5)*(1.-smoothstep(3.,11.,millimetri));
   gRuvido = clamp(materiale+.08*telaFitta+.076*(n-.5)-.082*piega,.65,.95);
@@ -143,6 +165,13 @@ export function rinforziSagoma(ctx, manica) {
   }
   if(manica) {
     for(const x of [0,128]) {
+      // Il pannello scuro dietro al gomito continua sulla manica
+      // della sagoma. La base dell’atlante contiene già il colore.
+      ctx.fillStyle='rgba(12,21,31,.31)'
+      for(let i=0;i<128;i+=2){
+        const y=145+Math.round(20*(Math.abs(i-64)/32-1))
+        ctx.fillRect(x+i,y,2,224-y)
+      }
       piega(x+34,8,2,68,29,.28)
       piega(x+4,108,110,24,8,.35)
       piega(x+25,142,100,-13,7,.28)
