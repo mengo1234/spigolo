@@ -31,7 +31,8 @@ export class Cedimento {
     for (let i = 0; i < 2; i++) if (this.aste[i]) { u.fromArray(X, 65 + i * 3).normalize(); met(BS + i, v.fromArray(X, 59 + i * 3).addScaledVector(u, ASTA * k)) } else for (let j = 0; j < 3; j++) p[(BS + i) * 3 + j] = p[(MS + i) * 3 + j]
     // la velocità di ognuno: la corsa di tutti, più il colpo che prende soprattutto lì vicino
     const o = this.o = new Float64Array(p); let somma = 0, tot = 0; const pesi = PESO.map((m, i) => { if (!colpo) return 0; const d = Math.hypot(p[i * 3] - colpo.x, p[i * 3 + 1] - colpo.y, p[i * 3 + 2] - colpo.z), g = Math.exp(-((d / (colpo.raggio ?? 0.42)) ** 2)); somma += g * m; tot += m; return g }), cresce = colpo ? Math.min(2.6, tot / Math.max(0.01, somma)) : 0
-    for (let i = 0; i < N; i++) { const g = colpo ? 0.35 + 0.65 * pesi[i] * cresce : 0, h = i >= CS ? 0.3 : 1; o[i * 3] -= (vx + (colpo ? colpo.vx * g * h : 0)) * PASSO; o[i * 3 + 1] -= (colpo ? colpo.vy * g * h : 0) * PASSO; o[i * 3 + 2] -= (vz + (colpo ? colpo.vz * g * h : 0)) * PASSO }
+    this.normale(); const vy = corpo.matrixWorld.elements[13] - suolo(corpo.matrixWorld.elements[12], corpo.matrixWorld.elements[14]) < 0.4 ? this.gx * vx + this.gz * vz : 0 // chi scendeva corre lungo il pendio: in orizzontale prenderebbe il volo
+    for (let i = 0; i < N; i++) { const g = colpo ? 0.35 + 0.65 * pesi[i] * cresce : 0, h = i >= CS ? 0.3 : 1; o[i * 3] -= (vx + (colpo ? colpo.vx * g * h : 0)) * PASSO; o[i * 3 + 1] -= (vy + (colpo ? colpo.vy * g * h : 0)) * PASSO; o[i * 3 + 2] -= (vz + (colpo ? colpo.vz * g * h : 0)) * PASSO }
     const forte = Math.hypot(vx, vz) + (colpo ? Math.hypot(colpo.vx, colpo.vz) : 0) * 1.4; this.sgancia = [0, 1].map((i) => (this.S[i] < Math.min(0.94, 0.25 + forte * 0.07) ? 0.12 + this.S[i + 2] * 0.6 : 99)); this.molla = [0, 1].map((i) => 0.25 + this.S[i + 4] * 1.1) // quando lascia il bastone
     x.set(vx + (colpo?.vx ?? 0), 0, vz + (colpo?.vz ?? 0)); if (x.lengthSq() < 0.01) x.set(this.S[6] - 0.5, 0, this.S[7] - 0.5); x.normalize(); this.dx = x.x; this.dz = x.z; this.zoppa = parte === 'gamba' ? (lato > 0 ? 0 : 1) : -1; this.qT = null; this.testa0 = new THREE.Quaternion(); this.X0 = X.slice(); this.normale(); this.teste(X)
   }
@@ -47,6 +48,7 @@ export class Cedimento {
     for (let i = 0; i < 14; i++) { const j = i * 3, m = PESO[i]; mx += (p[j] - o[j]) * m; my += (p[j + 1] - o[j + 1]) * m; mz += (p[j + 2] - o[j + 2]) * m; mm += m } mx /= mm; my /= mm; mz /= mm; const V1 = Math.hypot(mx, my, mz) / PASSO; this.v = V1
     const fr = this.colpi > 3 ? (V1 < 1.5 ? 0.982 : 0.993) : 0.9985, max = 30 * PASSO // si smorza il moto di ognuno rispetto agli altri, non la corsa di tutti
     for (let i = 0; i < n; i++) { const j = i * 3; let a = mx + (p[j] - o[j] - mx) * fr, b = my + (p[j + 1] - o[j + 1] - my) * fr, c = mz + (p[j + 2] - o[j + 2] - mz) * fr; const ra = a - mx, rb = b - my, rc = c - mz, rl = Math.hypot(ra, rb, rc), rm = 7 * PASSO; if (rl > rm) { const e = rm / rl; a = mx + ra * e; b = my + rb * e; c = mz + rc * e } /* nessun arto è una frusta */ const l = Math.hypot(a, b, c); if (l > max) { a *= max / l; b *= max / l; c *= max / l } o[j] = p[j]; o[j + 1] = p[j + 1]; o[j + 2] = p[j + 2]; p[j] += a; p[j + 1] += b - g; p[j + 2] += c }
+    const da = this.prima ??= new Float64Array(N * 3); da.set(o) // dov'era davvero ogni punto: `o` poi cambia, quando la neve lo rimette fuori
     const fb = this.davanti(z, AS, AD, AS, VI), bx = fb.x, by = fb.y, bz = fb.z, fc = this.davanti(w, SS, SD, VI, SS), cx = fc.x, cy = fc.y, cz = fc.z; this.prono = cx * this.nx + cy * this.ny + cz * this.nz < 0
     const tono = this.cosciente * (this.a ? Math.max(0.1, Math.exp(-(t - this.a) * 2.2)) : 1)
     // i riflessi: le mani vanno dove si sta per cadere, il mento rientra; in aria ci si raccoglie
@@ -71,8 +73,15 @@ export class Cedimento {
       }
     }
     // dopo i vincoli: chi è sbalzato molto più in fretta del corpo resta indietro: nessuno scatto
-    let svelto = false; for (let i = 0; i < 14; i++) { const j = i * 3, a = p[j] - o[j] - mx, b = p[j + 1] - o[j + 1] - my, c = p[j + 2] - o[j + 2] - mz, l = Math.hypot(a, b, c), m = 6.6 * PASSO; if (l > m) { const e = (l - m) / l; p[j] -= a * e; p[j + 1] -= b * e; p[j + 2] -= c * e; svelto = true } }
-    if (svelto) for (let q = 0; q < 3; q++) for (const [a, b, l] of OSSA) this.lega(a, b, l * k, l * k)
+    const freno = (max) => {
+      let ax = 0, ay = 0, az = 0, si = false; for (let i = 0; i < 14; i++) { const j = i * 3, m = PESO[i] / mm; ax += (p[j] - da[j]) * m; ay += (p[j + 1] - da[j + 1]) * m; az += (p[j + 2] - da[j + 2]) * m }
+      for (let i = 0; i < 14; i++) { const j = i * 3, a = p[j] - da[j] - ax, b = p[j + 1] - da[j + 1] - ay, c = p[j + 2] - da[j + 2] - az, l = Math.hypot(a, b, c), m = max * PASSO; if (l > m) { const e = (l - m) / l; p[j] -= a * e; p[j + 1] -= b * e; p[j + 2] -= c * e; si = true } } return si
+    }
+    if (freno(6.2)) { for (let q = 0; q < 3; q++) for (const [a, b, l] of OSSA) this.lega(a, b, l * k, l * k); freno(6.5); for (let i = 0; i < 14; i++) { const j = i * 3, q = h[j + 1] + gx * (p[j] - h[j]) + gz * (p[j + 2] - h[j + 2]) + RAGGIO[i] * k / ny - 0.05 - p[j + 1]; if (q > 0) p[j + 1] += q } } // le ossa, tirando, non lo rilanciano; e sotto la neve non si va
+    { // gli sci puntati nella neve non fanno da catapulta: un rimbalzo piccolo sì, metri di volo no. Chi volava già (uno scoppio, un dosso) continua
+      let ax = 0, ay = 0, az = 0; for (let i = 0; i < 14; i++) { const j = i * 3, m = PESO[i] / mm; ax += (p[j] - da[j]) * m; ay += (p[j + 1] - da[j + 1]) * m; az += (p[j + 2] - da[j + 2]) * m }
+      const su = ax * nx + ay * ny + az * nz, max = Math.max((1.5 + 0.05 * V1) * PASSO, mx * nx + my * ny + mz * nz), e = su - max; if (e > 0) for (let i = 0; i < n; i++) { const j = i * 3; p[j] -= nx * e; p[j + 1] -= ny * e; p[j + 2] -= nz * e }
+    }
     if (!this.a && this.colpi >= 1) this.a = t || PASSO; this.t += PASSO
   }
   /** Chi è cosciente e si è fatto male: la mano sulla ferita, le ginocchia che salgono, il busto che gira; qualcuno si trascina. */
@@ -87,7 +96,7 @@ export class Cedimento {
     if (trascina > 0.02) { // a pancia in giù, un braccio avanti e poi l'altro: il corpo si tira dietro le gambe
       const lx = p[SS * 3] - p[AS * 3] + p[SD * 3] - p[AD * 3], lz = p[SS * 3 + 2] - p[AS * 3 + 2] + p[SD * 3 + 2] - p[AD * 3 + 2], l = Math.hypot(lx, lz) || 1, ux = lx / l, uz = lz / l
       if (!this.prono) { const a = S[12] > 0.5 ? 0 : 1, g = trascina * 26 * PASSO * PASSO; for (const [i, s_] of [[SS + a, 1], [AS + a, 0.8], [KS + a, 0.8]]) { p[i * 3 + 1] += g * s_; p[i * 3] += (a ? 1 : -1) * -uz * g * -0.9 * s_; p[i * 3 + 2] += (a ? 1 : -1) * ux * g * -0.9 * s_ } }
-      else for (let i = 0; i < 2; i++) { if (this.monco && this.monco.osso === 'braccio' && this.monco.i === i) continue; const w = (T * 0.55 + i * 0.5) % 1, avanti = w < 0.4, M = MS + i, Z = SS + i, e = 0.42 * k; if (avanti) this.tira(M, p[Z * 3] + ux * e, this.quota(p[Z * 3] + ux * e, p[Z * 3 + 2] + uz * e) + 0.05 + 0.13 * Math.sin(w / 0.4 * Math.PI), p[Z * 3 + 2] + uz * e, 190 * trascina, 0.05); else { const g = trascina * 3.4 * PASSO * PASSO * Math.sin((w - 0.4) / 0.6 * Math.PI); for (let r = 0; r < 14; r++) if (r !== M) { p[r * 3] += ux * g; p[r * 3 + 2] += uz * g } const c = (KS + 1 - i) * 3; p[c] += ux * g * 3; p[c + 2] += uz * g * 3 } } // la gamba opposta spinge
+      else for (let i = 0; i < 2; i++) { if (this.monco && this.monco.osso === 'braccio' && this.monco.i === i) continue; const w = (T * 0.55 + i * 0.5) % 1, avanti = w < 0.4, M = MS + i, Z = SS + i, e = 0.42 * k; if (avanti) this.tira(M, p[Z * 3] + ux * e, this.quota(p[Z * 3] + ux * e, p[Z * 3 + 2] + uz * e) + 0.05 + 0.13 * Math.sin(w / 0.4 * Math.PI), p[Z * 3 + 2] + uz * e, 190 * trascina, 0.05); else { const g = trascina * 3.4 * PASSO * PASSO * Math.sin((w - 0.4) / 0.6 * Math.PI) * Math.max(0, 1 - this.v / 0.45) /* striscia, non scivola: in discesa non prende velocità */; for (let r = 0; r < 14; r++) if (r !== M) { p[r * 3] += ux * g; p[r * 3 + 2] += uz * g } const c = (KS + 1 - i) * 3; p[c] += ux * g * 3; p[c + 2] += uz * g * 3 } } // la gamba opposta spinge
       this.tira(TE, p[TE * 3] + ux * 0.06, p[TE * 3 + 1] + 0.12, p[TE * 3 + 2] + uz * 0.06, 90 * trascina, 0.03); return
     }
     const l = this.lato > 0 ? 0 : 1, altra = 1 - l, avanti = (m, a, b, c, d = 0.13) => this.tira(m, a + cx * d * k, Math.max(b + cy * d * k, this.quota(a, c) + 0.05), c + cz * d * k, 260 * dentro, 0.06)

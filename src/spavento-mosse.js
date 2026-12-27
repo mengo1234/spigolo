@@ -54,7 +54,7 @@ export function spaventa(X, a, k = 1) {
   // le ginocchia vanno avanti sopra le punte, non in fuori, quando ci si abbassa da fermi
   if (!scia && !a.tavola) for (const i of [0, 1]) { const b = 21 + i * 3, w = 0.85 * e * fermo; X[b] += (X[27 + i * 3] * 1.08 - X[b]) * w; X[b + 2] += (max(X[2], X[29 + i * 3]) + 0.34 * k - X[b + 2]) * w }
   // lo sparo: la testa rientra nelle spalle, le ginocchia cedono, le mani salgono alle orecchie
-  if (a.sobbalzo !== undefined) { const q = t - a.sobbalzo, w = q < 0 ? 0 : liscio(0, 0.07, q) * Math.exp(-max(0, q - 0.09) * 4.2); if (w > 0.02) { const giu = 0.13 * w * k * (a.fa === 'accuccia' ? 0.3 : 1); X[1] -= giu; for (const b of [10, 13, 16, 19, 60, 63]) X[b] -= giu; busto(X, x, 0.3 * w); gq(X, 41, x, 0.3 * w); gq(X, 41, f, 0.2 * S[10] * w); if (a.fa !== 'telefona' && a.fa !== 'filma') for (const i of [0, 1]) mano(X, i, 0.6 * k, 0.15 * k, 0.07 * k, w * (S[11] > (i ? 0.3 : -0.6) ? 0.85 : 0.3), 0.2 * k) } }
+  if (a.sobbalzo !== undefined) { const q = t - a.sobbalzo, w = q < 0 ? 0 : liscio(0, 0.09, q) * Math.exp(-max(0, q - 0.09) * 4.2), wm = q < 0 ? 0 : liscio(0.02, 0.26, q) * Math.exp(-max(0, q - 0.26) * 3.4) /* le mani hanno più strada della testa: arrivano dopo */; if (w > 0.002 || wm > 0.002) { const giu = 0.13 * w * k * (a.fa === 'accuccia' ? 0.3 : 1); X[1] -= giu; for (const b of [10, 13, 16, 19, 60, 63]) X[b] -= giu; busto(X, x, 0.3 * w); gq(X, 41, x, 0.3 * w); gq(X, 41, f, 0.2 * S[10] * w); if (a.fa !== 'telefona' && a.fa !== 'filma') for (const i of [0, 1]) mano(X, i, 0.6 * k, 0.15 * k, 0.07 * k, wm * (S[11] > (i ? 0.3 : -0.6) ? 0.85 : 0.3), 0.2 * k) } }
 }
 /** Il passo pattinato: uno sci spinge di taglio, l'altro scivola, il bacino va da una parte all'altra. */
 function pattina(X, w, p, k, spinge) {
