@@ -34,6 +34,7 @@ import { casco, occhiali } from './caschi.js'
 import { Carne } from './ferite-ossa.js'
 import { mosseSpavento, mosseSpaventoTavola } from './figure-azione.js'
 import { smorfia, vivacizza } from './scontro-conti.js'
+import { sdraia } from './arti-fini.js'
 import { cappello } from './berretti.js'
 
 /**
@@ -243,13 +244,15 @@ export class CorpiPista {
   anima(n, o, dist, dt) {
     const cambio = cambioInPista(n)
     o.mix = Math.min(1, Math.max(0, o.mix + (o.esce ? -dt : dt) * (cambio ? 3 : 5))); if (o.esce && !o.mix) return this.svesti(n)
-    const Q = this.Q, L = o.maglie[0] && dist < Q.fine * (o.L ? 0.9 : 1.1) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV, cose = cambio ? o.mix >= fineDissolvenza : o.mix > 0.5
+    const Q = this.Q, L = o.maglie[0] && dist < this.daVicino(o) * (o.L ? 0.9 : 1.1) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV, cose = cambio ? o.mix >= fineDissolvenza : o.mix > 0.5
     const copertura = cambio ? Math.min(1,o.mix/fineDissolvenza) : o.mix
     o.L = L; o.visto = this.giro; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = copertura; D[k + 3] = 1; if (o.maglie[0]) o.maglie[0].visible = !L; o.maglie[1].visible = !!L; n.maglie[0].parent.visible = copertura < 1
     for (const m of o.ferri) { m.visible = cose; m.geometry = m.userData.forme[dist < Q.fine * 1.2 ? 0 : 1] } o.teste[0].visible = cose && dist < Q.fine * 1.2; o.teste[1].visible = cose && !o.teste[0].visible; if (o.zaini) { o.zaini[0].visible = cose && dist < Q.fine * 1.2; o.zaini[1].visible = cose && !o.zaini[0].visible }
     const ombra = n.ombra !== false; if (o.ombra !== ombra) { o.ombra = ombra; for (const m of o.maglie) if (m) m.castShadow = ombra }
     o.dt = dt; this.posa(o, n.maglie[0].morphTargetInfluences, n.forma === 'soccorso' ? senzaSci(o.k, o.C) : n.forma === 'paura' ? paura(n.tavola, o.k) : mosse(n.tavola, n.forma === 'ferma', o.k), n); const perso = n.azione?.perso; if (perso?.casco === 'vuole') this.salta?.(n, o, o.teste[0].visible ? 0 : 1); this.viso?.(n, o); if (perso?.casco === 'via') for (const T of o.teste) T.visible = false
   }
+  /** Fin dove si vede la maglia più fine. Chi è ferito a fondo la porta anche col livello leggero, e da un po' più lontano: è lì che si guarda. */
+  daVicino(o) { const a = o.n.azione; return a?.monco || a?.aperto ? Math.max(4.5, this.Q.fine * 1.6) : this.Q.fine }
   svesti(n) { const o = n.corpoVero; if (!o) return; o.g.visible = false; o.g.removeFromParent(); n.corpoVero = null; this.usati--; n.maglie[0].parent.visible = true }
 
   /** A fine giro: si cuce un pezzetto del corpo che serve di più, e si buttano quelli che non servono da un po'. */
@@ -259,6 +262,7 @@ export class CorpiPista {
       if (this.pronti.size >= tieni) { let v = null; for (const o of this.pronti.values()) if (!o.n.corpoVero && (!v || o.visto < v.visto)) v = o; if (v) this.butta(v) }
       if (this.pronti.size < tieni) { const n = this.attesa; this.lavoro = this.cuci(n).catch((e) => { this.guasti++; console.warn('[corpi in pista]', e) }).finally(() => { this.lavoro = null }) }
     }
+    if (!this.urgente) for (const o of [...this.pronti.values()].sort((a, b) => !!(b.n.azione?.monco || b.n.azione?.aperto) - !!(a.n.azione?.monco || a.n.azione?.aperto))) if (o.n.corpoVero === o && preso(o.n) && !o.maglie[0] && !o.finito && this.daVicino(o)) { this.urgente = o; o.finito = true; Promise.resolve(o.rifinisci()).finally(() => { this.urgente = null }); break } // chi è appena caduto lo si guarda da vicino: non aspetta dietro agli altri
     this.fretta = !!(this.attesa && preso(this.attesa)); this.attesa = null; this.vicino = 1e9
   }
   /** Quanti millisecondi alla volta si cuce. Se c'è qualcuno a terra che aspetta il suo corpo si va più svelti, anche a finire quello di prima. */
@@ -268,12 +272,12 @@ export class CorpiPista {
     const A = attrezzi(n.i, C), P = n.panni ?? panniPista(n.i,n.taglia), spec = abito(n, P, C), riga = S.righe.pop(), mento = n.maglie?.[0]?.material.userData.uViso; if (mento && spec.capi.some((c) => /barba(piena|lunga|corta)|pizzetto/.test(c.n))) mento.value = .75
     const k = C.bimbo ? 0.73 : 1; tinteggia(spec, riga); spegni(riga); await respiro()
     const o = { n, C, riga, spec, k, P: Object.assign(new Posa(spec.forma, spec.scala), { brina: n.i % 2 ? .25 + .06 * (n.i % 7) : 0 }), X: new Float32Array(N), g: new THREE.Group(), maglie: [null, null], ferri: [], teste: [], mix: 0, L: 1, visto: this.giro, capo: misuraCapo(spec.forma), cav: [V(), V()], qp: [Q_(), Q_()] }, mia = (m) => { m.frustumCulled = false; m.userData.condivisa = true; o.g.add(m); return m }
-    const via = () => this.chiuso || this.pronti.get(n) !== o, maglia = async (l) => { if (!l) await K.carica(spec); const f = K.cuciPiano([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > (l ? this.ritmo : Q.ms)) { do await respiro(); while (!l && this.fretta && this.lavoro); if (!l && via()) return; t0 = performance.now() } if (!l && via()) return r.value.dispose(); cavallo(r.value); if (l === 1 && !C.tavola) imbottisciPresa(r.value,o.P); const m = o.maglie[l] = mia(new THREE.Mesh(colletto(r.value, spec.forma, l), S.mat.m)); m.customDepthMaterial = S.mat.d; m.castShadow = m.receiveShadow = true; await respiro() }; await maglia(1)
+    const via = () => this.chiuso || this.pronti.get(n) !== o, maglia = async (l) => { if (!l) await K.carica(spec); const f = K.cuciPiano([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > (l ? this.ritmo : this.urgente === o ? Math.max(5, Q.ms) : Q.ms)) { do await respiro(); while (!l && (this.urgente ? this.urgente !== o : this.fretta && this.lavoro)); if (!l && via()) return; t0 = performance.now() } if (!l && via()) return r.value.dispose(); cavallo(r.value); if (l === 1 && !C.tavola) imbottisciPresa(r.value,o.P); const m = o.maglie[l] = mia(new THREE.Mesh(colletto(r.value, spec.forma, l), S.mat.m)); m.customDepthMaterial = S.mat.d; m.castShadow = m.receiveShadow = true; await respiro() }; await maglia(1)
     const copie = (forme, quante) => { const m = mia(new THREE.InstancedMesh(forme[0], materiaGente(), quante)); m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.forme = forme; o.ferri.push(m); return m }
     if (C.tavola) o.tavola = copie(A.assi, 1); else { o.sci = copie(A.assi, 2); o.aste = copie(A.aste, 2); o.lacci = copie(A.lacci, 2) } await respiro()
     for (const f of Q.caschi) { const T = testa(P, C, f); T.scale.setScalar(o.capo[1] * spec.scala); T.visible = false; o.g.add(T); o.teste.push(T); await respiro() }
     if (C.zaino) { o.schiena = misuraSchiena(spec.forma); o.zaini = []; for (const f of Q.caschi) { const [g, m] = zaino(P, C, f); const M = mia(new THREE.Mesh(g, m)); M.castShadow = M.receiveShadow = true; o.zaini.push(M); await respiro() } }
-    o.carne = new Carne(riga, () => o.maglie[1]); o.g.visible = false; if (this.chiuso) return this.libera(o); this.pronti.set(n, o); if (Q.fine) this.fini = (this.fini ?? Promise.resolve()).then(() => via() || maglia(0)).catch((e) => console.warn('[corpi in pista]', e)) // si fa vedere subito con la maglia media; quella da vicino si cuce con comodo, senza tenere in fila chi è appena caduto
+    o.carne = new Carne(riga, () => o.maglie[1]); o.g.visible = false; if (this.chiuso) return this.libera(o); this.pronti.set(n, o); o.rifinisci = () => (o.finendo ??= via() || o.maglie[0] ? Promise.resolve() : maglia(0).catch((e) => console.warn('[corpi in pista]', e))); if (Q.fine) this.fini = (this.fini ?? Promise.resolve()).then(() => o.rifinisci()) // si fa vedere subito con la maglia media; quella da vicino si cuce con comodo, senza tenere in fila chi è appena caduto
   }
   butta(o) { this.pronti.delete(o.n); this.libera(o) }
   libera(o) { for (const m of o.maglie) m?.geometry.dispose(); for (const m of o.ferri) m.dispose(); for (const T of o.teste) for (const G of T.children) G.userData.libera?.(); spegni(o.riga); this.fonte.righe.push(o.riga) }
@@ -282,7 +286,7 @@ export class CorpiPista {
   /** Il corpo nella mossa: w sono i pesi delle mosse di folla.js (la prima è la base). */
   posa(o, w, FF, n) {
     const X = o.X, P = o.P, k = P.scala, I = K.INDICE, sopra = P.P, f0 = FF[0]; X.set(f0); for (let i = 0; i < w.length; i++) { const u = w[i], f = FF[i + 1]; if (f && (u > 0.003 || u < -0.003)) for (let j = 0; j < N; j++) X[j] += (f[j] - f0[j]) * u }
-    const z = n.azione, a_ = n.forma === 'soccorso' || !!z; if (z) vivacizza(X, z, o.k)
+    const z = n.azione, a_ = n.forma === 'soccorso' || !!z; if (z) vivacizza(X, z, o.k); sdraia(o, !!z?.terra)
     if (o.forma !== n.forma) { if (o.forma && o.fatta && (n.forma === 'soccorso' || o.forma === 'soccorso')) { (o.da ??= new Float32Array(N)).set(o.fatta); o.scioglie = 1 } o.forma = n.forma }
     const cambio = !a_ && cambioInPista(n) && (o.mix < 1 || w[9] > 0 || w[10] > 0)
     if (cambio) preparaCambio(o, w, FF)

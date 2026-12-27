@@ -72,7 +72,7 @@ def scheggia(b, ang, semi, forte):
     """Il profilo di un osso rotto, attorno: punte e cali netti."""
     k = np.interp((ang % (2 * np.pi)) / (2 * np.pi) * semi, np.arange(semi + 1), np.r_[(q := b.r.uniform(0, 1, semi) ** 1.6), q[0]]); return (k * forte).astype(np.float32)
 
-def moncone(seme, ossa, n=190):
+def moncone(seme, ossa, n=236):
     b = Banco(n, (-1.18, -.62, -1.18), (1.18, 1.12, 1.18), seme); X, Y, Z = b.X, b.Y, b.Z; R = np.sqrt(X * X + Z * Z); A = np.arctan2(Z, X); n1, n2, n3 = b.rumore(.5), b.rumore(.14), b.rumore(.05)
     # muscoli: una decina di ventri, ognuno tagliato a un'altezza sua, a fasci
     s = b.r.uniform(-.8, .8, (400, 2)); s = s[np.hypot(*s.T) < .72]; t = [s[0]]
@@ -100,7 +100,7 @@ def moncone(seme, ossa, n=190):
     for _ in range(5):
         g, q, l = b.r.uniform(0, 6.28), b.r.uniform(.35, .66), b.r.uniform(.22, .5); x, z = np.cos(g) * q, np.sin(g) * q; w = b.r.uniform(-.14, .14, 2); P = [(x * (1 + .55 * (k / 6) ** 2 * l * 2) + w[0] * (k / 6) ** 2, -.12 + (l + .25) * np.sin(k / 6 * 1.9) * .85, z * (1 + .55 * (k / 6) ** 2 * l * 2) + w[1] * (k / 6) ** 2) for k in range(7)]; d, u = b.tubo(P, np.linspace(.05, .022, 7)); b.metti(d - .008 * n3, lambda p: misto(TENDINE, (.32, .03, .025), .35 + .6 * b.campiona(n2, p)), .6, .25)
     grumi(b, 9, lambda: (lambda g, q: (np.cos(g) * q, b.r.uniform(-.08, .04), np.sin(g) * q))(b.r.uniform(0, 6.28), b.r.uniform(.1, .7)), n2)
-    return b.esce(5200, lambda v: v[:, 1] > -.56)
+    return b.esce(16000, lambda v: v[:, 1] > -.56)
 def grumi(b, quanti, dove, n2):
     d = np.full(b.dim, 9., np.float32)
     for _ in range(quanti): d = np.minimum(d, b.palla(dove(), b.r.uniform(.05, .12, 3)))
@@ -136,7 +136,7 @@ def torace(seme):
     for zc in (-.48, 0., .48): d = np.maximum(np.abs(Y - giu + .27 + .03 * n4) - .03, np.abs(Z - zc - .20 * X) - .15); buco = .52 + .16 * n4 + .10 * n2 + .05 * n3 - np.abs(X + .06 * n1); b.metti(np.maximum(d, buco) * .7, fb, .72, .1)
     for _ in range(9): # filamenti tesi e penzolanti
         g = b.r.uniform(0, 6.28); x, z = np.cos(g) * .86, np.sin(g) * .86; q = b.r.uniform(.35, .65); P = [(x * (1 - k * (1 - q)), -.3 * (x * (1 - k * (1 - q))) ** 2 - .16 - .42 * k - .12 * np.sin(k * 3), z * (1 - k * (1 - q)) + .05 * np.sin(k * 5)) for k in np.linspace(0, 1, 7)]; d, _ = b.tubo(P, np.linspace(.04, .012, 7)); b.metti(d - .006 * n3, lambda p: misto((.42, .12, .09), (.20, .012, .012), .5 + .5 * b.campiona(n2, p)), .75, .3)
-    grumi(b, 16, lambda: (b.r.uniform(-.7, .6), b.r.uniform(-.62, -.45), b.r.uniform(-.7, .7)), n2); return b.esce(10500, tieni_conca)
+    grumi(b, 16, lambda: (b.r.uniform(-.7, .6), b.r.uniform(-.62, -.45), b.r.uniform(-.7, .7)), n2); return b.esce(22000, tieni_conca)
 
 def ventre(seme):
     b = Banco(210, (-1.36, -1.3, -1.36), (1.36, .52, 1.36), seme); X, Y, Z = b.X, b.Y, b.Z; n1, n2, n3, n4 = b.rumore(.55), b.rumore(.16), b.rumore(.055), b.rumore(.28); giu, vuoto, R = conca(b, .92, n1, n2); strati(b, giu, vuoto, R, .15, n1, n2, n3, (0, 0, 1))
@@ -162,11 +162,11 @@ def ventre(seme):
     gr, gc = grasso(b, .085); om = np.maximum(np.abs(Y + .30 + .22 * (X ** 2 + Z ** 2) + .09 * n4) - .035, np.maximum(b.palla((.42, -.35, .30), (.52, .6, .46)), -(.35 + n2 * .9 + .3 * n4) * .10)); b.metti(om * .7 - gr * .5, gc, .75, .6)
     for _ in range(8):
         g = b.r.uniform(0, 6.28); x, z = np.cos(g) * .9, np.sin(g) * .9; q = b.r.uniform(.45, .7); P = [(x * (1 - k * (1 - q)), -.3 * (x * (1 - k * (1 - q))) ** 2 - .2 - .30 * k - .1 * np.sin(k * 3), z * (1 - k * (1 - q)) + .05 * np.sin(k * 5)) for k in np.linspace(0, 1, 7)]; d, _ = b.tubo(P, np.linspace(.045, .012, 7)); b.metti(d - .006 * n3, lambda p: misto((.42, .12, .09), (.20, .012, .012), .5 + .5 * b.campiona(n2, p)), .75, .35)
-    grumi(b, 12, lambda: (b.r.uniform(-.7, .7), b.r.uniform(-.5, -.3), b.r.uniform(-.7, .5)), n2); return b.esce(11000, tieni_conca)
+    grumi(b, 12, lambda: (b.r.uniform(-.7, .7), b.r.uniform(-.5, -.3), b.r.uniform(-.7, .5)), n2); return b.esce(22000, tieni_conca)
 
 def brandello(seme):
     b = Banco(90, (-1.1, -.6, -.7), (1.1, .6, .7), seme); n1, n2, n3 = b.rumore(.6), b.rumore(.2), b.rumore(.07); d = b.palla((0, 0, 0), (.85, .26, .42)) - .13 * n1 - .06 * n2 - .02 * n3; b.metti(d, fibre(b, (1, .1, 0), 1.1), .75); gr, gc = grasso(b, .14); b.metti(np.maximum(d - .03, -(b.Y - .10 + .12 * n1)) - gr * .4, gc, .6)
-    P = [(.5 + .09 * k, .05 * np.sin(k), .10 * np.sin(k * .8)) for k in range(6)]; b.metti(b.tubo(P, np.linspace(.09, .03, 6))[0], TENDINE, .6); return b.esce(520)
+    P = [(.5 + .09 * k, .05 * np.sin(k), .10 * np.sin(k * .8)) for k in range(6)]; b.metti(b.tubo(P, np.linspace(.09, .03, 6))[0], TENDINE, .6); return b.esce(2400)
 
 PEZZI = {'braccio': lambda: moncone(5, [(.30, .12, .20, .62, .05), (-.36, -.16, .17, .42, .08)]), 'gamba': lambda: moncone(11, [(.06, .34, .27, .66, .13), (-.44, -.02, .105, .40, .04)]), 'torace': lambda: torace(23), 'ventre': lambda: ventre(31), 'lembo': lambda: brandello(3)}
 def scrivi(dove, nome, v, f, n, C, o, L, M):

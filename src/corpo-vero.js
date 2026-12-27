@@ -18,6 +18,7 @@ import { geometriaBastone } from './attacchi.js'
 import { casco, occhiali } from './caschi.js'
 import { misuraCapo } from './persone.js'
 import { smorfia, vivacizza } from './scontro-conti.js'
+import { sdraia } from './arti-fini.js'
 import { POSTI_ATLANTE } from './marche.js'
 import { BARBE, CHIOME } from './capelli.js'
 
@@ -100,7 +101,7 @@ export class CorpiVeri {
   posa(o, w, chi = {}) {
     const X = o.X, F = o.mosse, P = o.P, k = P.scala, I = K.INDICE; let s = 1; for (let i = 1; i < w.length; i++) s -= w[i]; for (let j = 0; j < N; j++) X[j] = F[0][j] * s; for (let i = 1; i < w.length; i++) if (w[i] > 0.003 || w[i] < -0.003) { const f = F[i], u = w[i]; if (f) for (let j = 0; j < N; j++) X[j] += f[j] * u }
     ripristinaPiedi(X, O.SUOLA)
-    vivacizza(X, o.az)
+    vivacizza(X, o.az); sdraia(o, !!o.az?.terra)
     P.azzera(); su.fromArray(X, 3).normalize(); fr.fromArray(X, 6); fr.addScaledVector(su, -fr.dot(su)).normalize(); sx.crossVectors(su, fr); base(qT, sx, su, fr); ab.fromArray(X, 71); ab.addScaledVector(su, -ab.dot(su)).normalize(); base(qB, ab, su, a.crossVectors(ab, su)); qP.copy(qB).slerp(qT, 0.3)
     P.avanti(); for (const [n, u] of [['Pelvis', 0], ['Spine', 0.25], ['Spine1', 0.65], ['Spine2', 1]]) fissa(P, I[n], q.copy(qP).slerp(qT, u)); q.fromArray(X, 41).normalize(); fissa(P, I.Neck, qB.copy(qT).slerp(q, 0.5)); fissa(P, I.Head, q)
     // il bacino va dove dice la mossa, ma scende se le gambe non arrivano ai piedi
