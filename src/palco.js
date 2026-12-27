@@ -34,7 +34,7 @@ export class Palco {
     this.tu = { x: 0, z: 0, occhio: (v) => { const t = scena.tu.testa; t.updateWorldMatrix(true, false); return v.setFromMatrixPosition(t.matrixWorld) } }
     this.segna(mappa)
     // se si esce dal mondo aperto a metà dialogo, non resta niente sullo schermo della scuola
-    new MutationObserver(() => { if (!['sci', 'mio'].includes(document.body.dataset.schermo) && (this.H.dialogo || this.H.storia.ora)) { this.H.interrompi(); this.regia.mostra(null); this.regia.scriviCompito(null); this.voce.zitto?.() } }).observe(document.body, { attributes: true, attributeFilter: ['data-schermo'] })
+    new MutationObserver(() => { if (!['sci', 'mio', 'impostazioni'].includes(document.body.dataset.schermo) && (this.H.dialogo || this.H.storia.ora)) { this.H.interrompi(); this.regia.mostra(null); this.regia.scriviCompito(null); this.voce.zitto?.() } }).observe(document.body, { attributes: true, attributeFilter: ['data-schermo'] })
   }
 
   /** Dal gioco, a ogni passo in cui si scia. */

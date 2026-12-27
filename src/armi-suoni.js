@@ -61,7 +61,7 @@ export class SuoniAzione {
   }
   /** Dopo un botto vicino le orecchie fischiano e il mondo arriva ovattato. */
   ovatta(k) {
-    const s = this.s, c = this.c; if (!c || !s.fine) return; if (!this.o) { this.o = c.createBiquadFilter(); this.o.type = 'lowpass'; this.o.frequency.value = 20000; s.g.disconnect(); s.g.connect(this.o); this.o.connect(s.fine) }
+    const s = this.s, c = this.c; if (!c || !s.fine) return; if (!this.o) { this.o = c.createBiquadFilter(); this.o.type = 'lowpass'; this.o.frequency.value = 20000; const g = s.insieme ?? s.g; g.disconnect(); g.connect(this.o); this.o.connect(s.fine) }
     const t = c.currentTime, f = this.o.frequency; f.cancelScheduledValues(t); f.setValueAtTime(420 + 2500 * (1 - k), t); f.exponentialRampToValueAtTime(20000, t + 1 + 2.6 * k); this.tono(3900, 3850, 1.6 + 1.6 * k, 0.05 * k, { attacco: 0.1 })
   }
 }

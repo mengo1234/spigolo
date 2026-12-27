@@ -162,7 +162,7 @@ export class Cielo {
   volta() {
     const m = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false, defines: { NUBI: 2 },
-      uniforms: { uSole: { value: this.sole }, uTempo: { value: 0 }, uFoto: { value: 0 }, uSoleC: { value: new THREE.Vector3() }, uSoleVero: { value: new THREE.Vector3() }, uDisco: { value: 1 }, uLunaV: { value: new THREE.Vector3() }, uStelle: { value: 0 }, uVeli: { value: 0 }, ...Object.fromEntries(['uCieloT', 'uSoleV', 'uSoleA', 'uNubi', 'uNubiDove', 'uNubiQ', 'uCubo', 'uRay', 'uAria', 'uRimbalzo'].map((n) => [n, LUCE[n]])) },
+      uniforms: { uSole: { value: this.sole }, uTempo: { value: 0 }, uFoto: { value: 0 }, uSoleC: { value: new THREE.Vector3() }, uSoleVero: { value: new THREE.Vector3() }, uDisco: { value: 1 }, uLunaV: { value: new THREE.Vector3() }, uStelle: { value: 0 }, uVeli: { value: 0 }, ...Object.fromEntries(['uFine', 'uCieloT', 'uSoleV', 'uSoleA', 'uNubi', 'uNubiDove', 'uNubiQ', 'uCubo', 'uRay', 'uAria', 'uRimbalzo'].map((n) => [n, LUCE[n]])) },
       vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=(projectionMatrix*modelViewMatrix*vec4(position,1.)).xyww; }', // in fondo a tutto
       fragmentShader: /* glsl */`
       varying vec3 d; uniform vec3 uSole, uSoleC, uSoleVero, uLunaV, uCubo[6], uRay, uRimbalzo; uniform vec4 uAria; uniform float uTempo, uDisco, uStelle, uVeli, uFoto;
@@ -183,6 +183,7 @@ export class Cielo {
           c+=vec3(.55,.66,.85)*uStelle*(pow(max(l,0.),900.)*.05+pow(max(l,0.),60.)*.012);
         }
         float D=min(dot(r,uSole)*.5+.5,1.), avanti=.55+1.7*pow(D,10.)+2.8*pow(D,60.);                    // verso il sole le nuvole si accendono
+        float visibilita=1.;
         #if NUBI > 0
         if(uVeli>.01 && y>.01){ // cirri: ciuffi e fibre a sette chilometri, sparsi, mai a raggiera
           float L=quanto(y,7000.); vec2 p=(r.xz*L+uNubiDove.xy*2.4)/52000.;
@@ -190,17 +191,42 @@ export class Cielo {
           float f=texture2D(uNubi,p*mat2(.86,.5,-.5,.86)+pi).b, f2=texture2D(uNubi,p*mat2(.42,.21,-.10,.62)+pi*.7+.31).b, v=max(smoothstep(.36,.80,f)*zona*.8,smoothstep(.46,.86,f2)*smoothstep(.38,.66,texture2D(uNubi,p*.17+.21).g)*.62)+uVeli*uVeli*.32*smoothstep(.25,.6,texture2D(uNubi,p*.8+pi).r);
           float T=exp(-L*uRay.y*.55); c=mix(c,(uSoleC*.115*avanti+uCubo[2]*.20)*T+fondo*(1.-T),clamp(v*uVeli*1.1,0.,.86)*smoothstep(.01,.12,y));
         }
-        // i cumuli attorno all'orizzonte sono quadri veri (src/nuvole.js); qui solo quelli sopra la testa, su un piano
-        vec2 V=uNubiDove.xy;
-        float alta=smoothstep(.36,.66,y);   // più in basso il piano si vede di striscio e le nuvole sembravano strisciate
-        if(alta>.0){
-          float base=uNubiDove.z-cameraPosition.y, L=quanto(y,base); vec2 q=cameraPosition.xz+r.xz*L, so=uSole.xz/max(uSole.y,.3);
-          float n=nubeSopra(q)+(texture2D(uNubi,(q+V*1.3)/2600.).a-.5)*.15+(texture2D(uNubi,(q+V*1.7)/800.).a-.5)*.045, de=smoothstep(uNubiQ.x-.01,uNubiQ.y+.13,n); de=de*de*(3.-2.*de)*alta;
-          if(de>.004){ float pieno=max(0.,n-uNubiQ.x), dietro=max(0.,nubeSopra(q+so*260.)-uNubiQ.x)*3.4+max(0.,nubeSopra(q+so*620.)-uNubiQ.x)*2.2, lum=exp(-dietro-pieno*2.6)*.86+.14;
-            c=mix(c,uSoleC*lum*(.17*avanti+.06)+uCubo[2]*.18+uRimbalzo*.10,de*.95); }
+        // Tra i cumuli di orizzonte e lo zenit attraversiamo una colonna
+        // di vapore. Stessa quota e deriva delle ombre proiettate sulla neve.
+        float trasmissione=1., alta=smoothstep(.36,.66,y);
+        if(alta>0.){
+          float base=uNubiDove.z-cameraPosition.y;
+          vec2 q=cameraPosition.xz+r.xz*quanto(y,base);
+          vec2 vista=r.xz/y, luce=uSole.xz/max(uSole.y,.3), vento=uNubiDove.xy;
+          // Il canale rosso contiene la struttura dei cumuli. La stessa
+          // trama fornisce i tre tagli senza chiamare il filtro delle ombre.
+          vec2 uv=(q+vento)*uNubiDove.w;
+          float n=textureLod(uNubi,uv,1.5).r;
+          float bordo=textureLod(uNubi,(q+vento*1.3)/2600.,0.).a-.5;
+          float fondoNube=n+.14*bordo-uNubiQ.x;
+          if(fondoNube>-.095){
+            // La sommità si restringe. Due campioni obliqui danno
+            // parallasse muovendo la testa, anche senza vento.
+            float spessore=190.+340.*smoothstep(-.075,.23,fondoNube);
+            vec2 cima=q+vista*spessore;
+            float alto=textureLod(uNubi,(cima+vento)*uNubiDove.w,1.5).r-uNubiQ.x-.055;
+            float mezzo=(fondoNube+alto)*.5+.02;
+            if(uFine>1.5) mezzo=mix(mezzo,textureLod(uNubi,(mix(q,cima,.48)+vento)*uNubiDove.w,1.).r-uNubiQ.x+.01,.68);
+            float trama=textureLod(uNubi,(q+vento*1.7)/800.,0.).a-.5;
+            float massa=dot(vec3(.26,.5,.24),max(vec3(0.),vec3(fondoNube,mezzo,alto)+.048*trama));
+            float tau=massa*(10.+3./y)*smoothstep(-.095,.035,fondoNube);
+            trasmissione=mix(1.,exp(-tau),alta);
+            float ombra=max(0.,textureLod(uNubi,uv+luce*spessore*.72*uNubiDove.w,1.5).r-uNubiQ.x);
+            float diretto=exp(-6.2*ombra-4.1*massa);
+            float orlo=exp(-tau*.72)*smoothstep(.0,.32,tau);
+            vec3 diffusa=uCubo[2]*(.11+.12*diretto)+uRimbalzo*.085;
+            vec3 sole=uSoleC*((.14+.86*diretto)*(.17*avanti+.06)+.09*orlo*avanti);
+            c=mix(diffusa+sole,c,trasmissione);
+            visibilita=trasmissione*trasmissione;
+          }
         }
         #endif
-        c+=uSoleC*uDisco*smoothstep(.999962,.999985,s)*60.*(1.-step(.5,uFoto));                             // il disco: mezzo grado, come il vero
+        c+=uSoleC*uDisco*visibilita*smoothstep(.999962,.999985,s)*60.*(1.-step(.5,uFoto));                             // il disco: mezzo grado, come il vero
         if(uFoto>.5){ gl_FragColor=vec4(min(c,vec3(6.)),1.); return; }
         gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>

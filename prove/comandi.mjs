@@ -116,7 +116,7 @@ const PROVE = {
   // ── cambiare idea dal menu di pausa; un pad che si attacca; il giretto e la scuola restano come prima
   async menu() {
     const { p, ok, ev, foto, inPista, fine } = await apri('menu', { w: 412, h: 915, dita: true, io: { pratico: true, modo: 'joystick', attrezzo: 'sci', scelto: true } })
-    ok('la copertina ha un tasto solo', await ev(() => [...document.querySelectorAll('#casa button')].filter((b) => b.getClientRects().length).map((b) => b.id).join()) === 'aperta')
+    const cop = await ev(() => { const T = [...document.querySelectorAll('#casa button')].filter((b) => b.getClientRects().length); __s.comandi.vai(0, 1); const primo = document.activeElement.id; document.activeElement.blur(); return [T.map((b) => b.id).sort().join(), T.filter((b) => b.classList.contains('grande')).length, primo] }); ok('la copertina ha un tasto solo per entrare, più l’ingranaggio, e i comandi partono da «Entra»', cop[0] === 'aperta,impoCasa' && cop[1] === 1 && cop[2] === 'aperta', cop)
     await p.tap('#aperta'); await inPista(); await ev(() => corri(2)); await p.tap('#minimappa'); await attendi(200); await ev(() => document.getElementById('opzScelta').scrollIntoView()); await p.tap('#opzScelta'); await attendi(300)
     const dove = await ev(() => { const { x, z } = __s.S.d; return [x, z] }); await p.tap('.p-tavola'); await attendi(300); await foto('cambia'); await p.tap('.via-s'); await attendi(300)
     const ora = await ev(() => { corri(1); const d = __s.S.d; return [__s.S.fase, d.attrezzo, d.x, d.z, __s.scena.posaT?.T.addosso, __s.scena.modo] }); ok('sci → tavola dal menu, senza spostarsi', ora[0] === 'scia' && ora[1] === 'tavola' && Math.hypot(ora[2] - dove[0], ora[3] - dove[1]) < 25 && ora[4] === true && ora[5] === 'libero', ora)
