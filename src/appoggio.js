@@ -40,16 +40,17 @@ function neveAttorno(ap) {
 /** Tutta in una volta. */
 export function appoggia(...a) { const g = appoggiaAPassi(...a); let q = g.next(); while (!q.done) q = g.next(); return q.value }
 /** A passi di pochi millesimi, uno per fotogramma. La neve attorno a un edificio, già nelle coordinate del mondo. `o` = { x, y, z, rot }; terra = { muri, piani, sentieri, bordo, pend }. */
-export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce = [], soglie = [], bordo = 1.1, pend = 0.62, taglio = false }, { passo = 0.42, orlo = 9, cumulo = 0.42, piano = 0.0, spalati = false } = {}) {
+export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce = [], soglie = [], battuti = [], bordo = 1.1, pend = 0.62, taglio = false }, { passo = 0.42, orlo = 9, cumulo = 0.42, piano = 0.0, spalati = false } = {}) {
   const G = new THREE.Group(), tutti = [...muri, ...piani], ck = Math.cos(o.rot), sk = Math.sin(o.rot), terreno = disegnato(ap), via = ap.paese?.asfalto, p = {}
   const mondo = (x, z) => [o.x + x * ck + z * sk, o.z - x * sk + z * ck]
-  const sopra = 0.035 + 0.1 * Math.max(0, passo - 0.42) // fra due punti radi il terreno buca il manto: si sta un dito più su
+  const sopra = 0.035 + 0.1 * Math.max(0, passo - 0.42) // fra due punti radi il terreno buca il manto: si sta un dito più su (non dov'è battuta: lì gradini e scarponi sono già alla quota giusta)
   const vx = 0.8 * ck + 0.6 * sk, vz = 0.8 * sk - 0.6 * ck // il vento di qui (lo stesso di contatti.js), nelle coordinate dell'edificio
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9
   for (const r of tutti) { const c = Math.abs(Math.cos(r.g)), s = Math.abs(Math.sin(r.g)), a = r.w * c + r.d * s, b = r.w * s + r.d * c; x0 = Math.min(x0, r.x - a); x1 = Math.max(x1, r.x + a); z0 = Math.min(z0, r.z - b); z1 = Math.max(z1, r.z + b) }
   x0 -= orlo; x1 += orlo; z0 -= orlo; z1 += orlo
   const nx = Math.ceil((x1 - x0) / passo), nz = Math.ceil((z1 - z0) / passo), N = (nx + 1) * (nz + 1), P = new Float32Array(N * 3), C = new Float32Array(N * 4), D = new Float32Array(N * 3), tolto = new Uint8Array(N), I = [], Q = new Float32Array(N * 3) // Q: x e z della casa e distanza dal muro, per infittire
   const davanti = (x, z) => { let m = 0; for (const [a, b, u, v, l] of soglie) { const dx = x - a, dz = z - b, f = dx * u + dz * v; if (f < -0.7 || f > 3) continue; m = Math.max(m, (1 - liscio(l + 0.15, l + 1.7, Math.abs(dx * v - dz * u))) * (1 - liscio(1.7, 3, f))) } return m } // spalato davanti alle porte
+  const inPiano = (x, z) => { let m = 0; for (const [a, b, r] of battuti) m = Math.max(m, 1 - liscio(r, r + 1.1, Math.hypot(x - a, z - b))); return m } // dove si sta fermi o è posato qualcosa
   // quanto un punto è chiuso fra i corpi: sul bordo di un muro vero metà attorno è libera; dove due corpi si toccano (il portico e la sua terrazza) no, e lì la neve non si ammucchia
   const chiuso = (x, z) => {
     const V = muri.filter((r) => dalMuro(r, x, z) < 0.9); let e = 0
@@ -59,7 +60,7 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
   const forma = (x, z) => {
     const [X, Z] = mondo(x, z), h = terreno(X, Z) - o.y; let dm = 1e9, dp = 1e9; for (const r of muri) dm = Math.min(dm, dalMuro(r, x, z)); for (const r of piani) dp = Math.min(dp, dalMuro(r, x, z)); const dt = Math.min(dm, dp), dentro = liscio(-1.3, -0.45, dp) // sulle pedane la neve entra dal bordo e finisce in niente
     let ds = 1e9; for (const s of sentieri) ds = Math.min(ds, dalSegmento(s.p, x, z) - s.largo / 2)
-    const vicino = dm < 4.5, grande = vicino ? zolle(X * 0.42, Z * 0.42) * 0.7 + zolle(X * 1.15 + 9, Z * 1.15) * 0.3 : 0.5, media = vicino ? zolle(X * 1.9, Z * 1.9 + 5) : 0.5, onda = 0.3 + 1.45 * liscio(0.2, 0.82, grande), pulito = dt < 3.4 ? davanti(x, z) : 0, pestata = Math.max(1 - liscio(-0.1, 0.9, ds), pulito)
+    const vicino = dm < 4.5, grande = vicino ? zolle(X * 0.42, Z * 0.42) * 0.7 + zolle(X * 1.15 + 9, Z * 1.15) * 0.3 : 0.5, media = vicino ? zolle(X * 1.9, Z * 1.9 + 5) : 0.5, onda = 0.3 + 1.45 * liscio(0.2, 0.82, grande), pulito = Math.max(dt < 3.4 ? davanti(x, z) : 0, inPiano(x, z)), pestata = Math.max(1 - liscio(-0.1, 0.9, ds), pulito)
     let spiazzo = -1e9; for (const r of tutti) { const q = Math.max(0, dalMuro(r, x, z) - bordo); spiazzo = Math.max(spiazzo, piano + r.y - q * (r.pend ?? pend) * liscio(0, 1.4, q)) }
     // il piano dello spiazzo, poi una scarpata che raggiunge il terreno
     const base = Math.max(h, spiazzo)
@@ -72,7 +73,7 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
     const spalata = ds > 0 && ds < 1.6 && dt > -0.2 ? 0.36 * Math.exp(-(((ds - 0.55) / 0.36) ** 2)) * (0.55 + 0.45 * Math.sin(x * 2.9 + z * 1.7) * Math.sin(z * 3.3 - x * 1.1)) : 0
     const mucchio = (dm < 4.5 ? (monte + grana) * (1 - pestata) * dentro * (dm < 0.4 ? liscio(-1.2, -0.12, dm) * (1 - liscio(0.6, 0.9, chiuso(x, z))) : 1) : 0) + spalata * (1 - pulito), suStrada = dt > 0 && via?.has(Math.floor(X / 4) * 8192 + Math.floor(Z / 4)), strada = suStrada && dt > 1.5 // sulla pedana e contro il muro comanda la casa, non la strada
     // sull'asfalto il mucchio cala e finisce sotto con un orlo morbido, non a denti
-    return { X, Z, y: strada ? h - 0.8 : suStrada ? h + 0.12 + 0.75 * mucchio - 0.55 * liscio(0.05, 1.3, dt) - 0.3 * pestata : base + 0.02 + sopra * (1 - liscio(3, 5, dt)) + mucchio - 0.05 * pestata, dm, dt, pestata, strada, vale: Math.max(liscio(0.0, 0.07, base + mucchio - h), 1 - liscio(1.5, 3.1, dm), pestata * 0.7) * (1 - liscio(orlo - 2.2, orlo - 0.6, dt)) * dentro * liscio(-1.4, -0.35, dt) }
+    return { X, Z, y: strada ? h - 0.8 : suStrada ? h + 0.12 + 0.75 * mucchio - 0.55 * liscio(0.05, 1.3, dt) - 0.3 * pestata : base + 0.02 + sopra * (1 - liscio(3, 5, dt)) * (1 - pestata) + mucchio - 0.05 * pestata, dm, dt, pestata, strada, vale: Math.max(liscio(0.0, 0.07, base + mucchio - h), 1 - liscio(1.5, 3.1, dm), pestata * 0.7) * (1 - liscio(orlo - 2.2, orlo - 0.6, dt)) * dentro * liscio(-1.4, -0.35, dt) }
   }
   const punto = (f, P, C, D, k) => {
     P[k * 3] = f.X; P[k * 3 + 1] = f.y + o.y; P[k * 3 + 2] = f.Z; ap.piste.vicina(f.X, f.Z, p); D[k * 3] = p.lat; D[k * 3 + 1] = Math.max(-4, Math.min(4, p.margine)); D[k * 3 + 2] = 0
