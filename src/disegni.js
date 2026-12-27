@@ -43,7 +43,7 @@ function conOpera(m, nome, opera) {
 }
 const sost = (s, dove, che) => s.replace(dove, () => che)
 export function muratura() {
-  const sporco = `${ADESSO.sporco}.`, crosta = `${ADESSO.crosta}.`
+  const sporco = `${ADESSO.sporco}.`
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })
   return conOpera(m, 'muratura', (s) => {
     const T = leTrame(); s.uniforms.tavole = { value: T.colori }; s.uniforms.rilievi = { value: T.rilievi }; s.uniforms.fogliPronti = T.pronti; s.uniforms.tempo = TEMPO
@@ -82,7 +82,7 @@ export function muratura() {
         float par=(1.-smoothstep(.35,.7,abs(vNm.y)))*(1.-smoothstep(${sporco}*.5,${sporco},lungi)), corre=(vPm.x+vPm.z*.83)*(3.6+2.*in3(vec3(vPm.xz*.23,2.))), riga=in3(vec3(corre,vPm.y*.62,vPm.x-vPm.z))*.72+in3(vec3(corre*2.7,vPm.y*1.1,5.))*.28, cola=smoothstep(.58,.9,riga)*(.25+.75*in3(vPm*.9))*(.3+.7*(1.-smoothstep(.55,.95,vAO))); // più forti dove si è al riparo di una gronda o di un davanzale: di lì l'acqua cola
         float umido=(1.-smoothstep(.5,.95,vAO))*(.45+.55*in3(vPm*vec3(2.6,1.1,2.6)));
         diffuseColor.rgb*=mix(vec3(1.),st==3?vec3(.925,.918,.90):vec3(.87,.86,.845),par*cola)*(st==3?.95+.07*in3(vPm*.8)*in3(vPm*3.1+4.):1.); diffuseColor.rgb*=mix(vec3(1.),st==3?vec3(.90,.88,.845):vec3(.82,.795,.77),par*umido*.85); }` : ''}`)
-    if (f.includes('vAO')) f = f.replace(/posata\*=vColor\.a;/, 'posata*=vColor.a*smoothstep(.5,.8,vAO);') // sotto le gronde la neve non arriva
+    f = f.replace(/posata\*=vColor\.a;/, (f.includes('vAO') ? 'posata*=vColor.a*smoothstep(.5,.8,vAO);' : 'posata*=vColor.a;') + ' if(st==7) posata=1.; if(st==1){ float velo=in3(vPm*1.1)*.55+in3(vPm*3.7)*.3+in3(vPm*11.)*.15; posata*=.2+.68*smoothstep(-.08,.2,velo-.43+.55*(.72-rnm.b)); }') // sulle scandole scoperte resta un velo: negli scalini e nelle fughe, a chiazze sul piano // sotto le gronde la neve non arriva; la coltre dei tetti e' tutta neve, anche sui fianchi (src/neve-sopra.js)
     f = sost(f, '#include <roughnessmap_fragment>', 'float roughnessFactor=RUV[st];'); f = sost(f, '#include <metalnessmap_fragment>', 'float metalnessFactor=MET[st];')
     f = sost(f, '#include <emissivemap_fragment>', 'if(st==9) totalEmissiveRadiance+=vColor.rgb*1.15;')
     // la neve al sole rimanda la luce in su, sulle pareti in ombra: così la pietra e le assi si leggono anche dietro casa
@@ -99,10 +99,7 @@ export function muratura() {
       if(st>=13&&lungi<14.){ float hh;
         if(st==13){ float cu=min(abs(vUvM.x),abs(vUvM.y)); hh=(1.-smoothstep(5.,14.,lungi))*(.012*in3(vPm*vec3(6.,2.,6.))+.0022*in3(vPm*vec3(17.,7.,17.)))+(1.-smoothstep(1.5,4.,lungi))*.0008*smoothstep(.028,.016,cu); } // grinze, ribattuta, trama
         else if(st==14) hh=-.0028*fossetta(vUvM).z; else hh=.0022*in3(vec3(vUvM*170.,5.))+.0007*in3(vec3(vUvM*520.,2.));
-        vec3 r5=cross(q1,normal), r6=cross(normal,q0); float d5=dot(q0,r5); vec3 g5=sign(d5)*(dFdx(hh)*r5+dFdy(hh)*r6); float l5=abs(d5)*.7, m5=length(g5); if(m5>l5) g5*=l5/m5; normal=normalize(abs(d5)*normal-g5); }
-      if(st==7&&lungi<${crosta}){ // la neve vera non è liscia: gobbe del vento, crosta, grani
-        float qn=1.-smoothstep(${crosta}*.35,${crosta},lungi), hn=.05*in3(vPm*1.6)+.011*(1.-smoothstep(6.,15.,lungi))*in3(vPm*6.)+(lungi<8.?.003*in3(vPm*30.):0.); vec3 r1=cross(q1,normal), r2=cross(normal,q0); float de=dot(q0,r1);
-        vec3 gr2=sign(de)*(dFdx(hn)*r1+dFdy(hn)*r2); float lim=abs(de)*.55, lg=length(gr2); if(lg>lim) gr2*=lim/lg; normal=normalize(abs(de)*normal-qn*gr2); } }`)
+        vec3 r5=cross(q1,normal), r6=cross(normal,q0); float d5=dot(q0,r5); vec3 g5=sign(d5)*(dFdx(hh)*r5+dFdy(hh)*r6); float l5=abs(d5)*.7, m5=length(g5); if(m5>l5) g5*=l5/m5; normal=normalize(abs(d5)*normal-g5); } }`)
     s.fragmentShader = f
   })
 }

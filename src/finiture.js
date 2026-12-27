@@ -7,6 +7,8 @@ import { griglia, gomiti, asta, sfoltisci } from './veicoli.js'
 const PI = Math.PI, box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cil = (r, h, k = 12, r2 = r) => new THREE.CylinderGeometry(r, r2, h, k)
 const sorte = (n) => { const v = Math.sin(n * 91.7 + 2.3) * 43758.5453; return v - Math.floor(v) }
 const onda = (a, b, s) => Math.sin(a * 1.7 + s) * Math.cos(b * 1.3 - s * 2.1) * 0.6 + Math.sin(a * 3.9 - s * 1.3 + b * 2.3) * 0.4
+/** Un rumore morbido fra −1 e 1: dove la neve si è posata di più e dove il vento l'ha portata via. */
+const mosso = (x, y) => { const i = Math.floor(x), j = Math.floor(y), l = (t) => t * t * (3 - 2 * t), u = l(x - i), v = l(y - j), h = (a, b) => sorte(a * 1.31 + b * 57.7); return 2 * ((h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v) - 1 }
 const GELO = { k: 'cupola', c: 0xc2d8e6 }, GUARNIZIONE = { k: 'opacoD', c: 0x2a3036 }
 
 /** La neve su un tetto piano o a una falda: gonfia in mezzo, tonda sul bordo, che sporge e ricade a tratti. y è il piano su cui posa. */
@@ -14,9 +16,9 @@ export function coltre(C, x, y, z, w, d, sp, { seme = 1, rx = 0, rz = 0, sporge 
   const passi = (L) => { const n = Math.max(3, Math.min(22, Math.round(L / 0.55))), r = Math.min(0.42, L * 0.2), p = [0, 0, 0.12, 0.3, 0.6, 1].map((t) => -L / 2 + t * r); for (let k = 1; k < n; k++) p.push(-L / 2 + r + (L - 2 * r) * k / n); for (const t of [1, 0.6, 0.3, 0.12, 0, 0]) p.push(L / 2 - t * r); return [p, r] }
   const [U, ru] = passi(w), [V, rv] = passi(d), nu = U.length - 1, nv = V.length - 1, tondo = (t) => Math.sqrt(1 - (1 - Math.min(1, Math.max(0, t))) ** 2)
   C.add([[griglia(nv, nu, (j, i) => {
-    const u = U[i], v = V[j], giu = i === 0 || j === 0 || i === nu || j === nv, k = tondo((w / 2 - Math.abs(u)) / ru) * tondo((d / 2 - Math.abs(v)) / rv), fuori = sporge * (0.8 + 0.22 * onda(u * 0.8, v * 0.8, seme * 2)) * (1 - k)
+    const u = U[i], v = V[j], giu = i === 0 || j === 0 || i === nu || j === nv, k = tondo((w / 2 - Math.abs(u)) / ru) * tondo((d / 2 - Math.abs(v)) / rv), fuori = (sporge * (0.8 + 0.22 * onda(u * 0.8, v * 0.8, seme * 2)) + 0.07 * mosso(u / 0.7 + seme, v / 0.7 + 3)) * (1 - k)
     const eu = Math.sign(u) * (Math.abs(u) > w / 2 - ru ? 1 : 0), ev = Math.sign(v) * (Math.abs(v) > d / 2 - rv ? 1 : 0), dentro = giu ? -0.13 : 0
-    return [u + eu * (fuori + dentro), giu ? -0.015 : k < 0.01 ? -0.085 - 0.02 * onda(u, v, seme + 4) : sp * k * (0.94 + 0.16 * onda(u, v, seme)), v + ev * (fuori + dentro)]
+    return [u + eu * (fuori + dentro), giu ? -0.015 : k < 0.01 ? -0.085 - 0.02 * onda(u, v, seme + 4) : sp * k * (0.95 + 0.13 * onda(u, v, seme) + 0.24 * mosso(u / 1.6 + seme * 3.1, v / 1.4 - seme) + 0.13 * Math.min(1, w / 4) * u / (w / 2)), v + ev * (fuori + dentro)]
   }), x, y, z, rx, 0, rz]], C.neve)
 }
 

@@ -106,7 +106,7 @@ function senzaMassi(mondo, spazi) {
     for (let k = 0; k < g.length; k += 7) if (!spazi.some(([x, z, r]) => Math.hypot(g[k] - x, g[k + 2] - z) < r + g[k + 3])) out.push(...g.subarray(k, k + 7))
     f = new Float32Array(out); fatti.set(chiave, f); P.massiPer.set(chiave, f); return f
   }
-  P.massiPer.clear()
+  P.massiPer.clear(); P.spazi = spazi; P.affioraPer?.clear(); P.pietre?.clear(); if (P.giroPietre) P.giroPietre.x = 1e9 // gli affioramenti (src/rocce.js) stanno alla larga dagli stessi posti
 }
 
 /** Qualche sciatore anche sulle piste delle gare di partenza. */
