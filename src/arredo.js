@@ -85,7 +85,7 @@ export function pontiNeve({ altezza, vicina, bosco, occupato, impianti, piste })
   const pend = (x, z) => { const e = 5; return [(altezza(x + e, z) - altezza(x - e, z)) / (2 * e), (altezza(x, z + e) - altezza(x, z - e)) / (2 * e)] }, buoni = []
   const lontano = (x, z) => impianti.every((i) => { const dx = x - i.valle[0], dz = z - i.valle[1], L = Math.hypot(i.monte[0] - i.valle[0], i.monte[1] - i.valle[1]), ux = (i.monte[0] - i.valle[0]) / L, uz = (i.monte[1] - i.valle[1]) / L, t = dx * ux + dz * uz; return t < -60 || t > L + 60 || Math.abs(dx * uz - dz * ux) > 34 })
   for (const p of piste) for (let i = 2; i + 1 < p.p.length; i += 3) for (const l of [-1, 1]) {
-    const [x, z] = p.p[i], [bx, bz] = p.p[i + 1], L = Math.hypot(bx - x, bz - z) || 1, d = p.w / 2 + 34, X = x - (bz - z) / L * l * d, Z = z + (bx - x) / L * l * d
+    const [x, z] = p.p[i], [bx, bz] = p.p[i + 1], L = Math.hypot(bx - x, bz - z) || 1, d = (p.l?.[i] ?? p.w) / 2 + 34, X = x - (bz - z) / L * l * d, Z = z + (bx - x) / L * l * d
     const [gx, gz] = pend(X, Z), s = Math.hypot(gx, gz); if (s < 0.55 || s > 1.15 || altezza(X, Z) < altezza(x, z) + 9 || bosco(X, Z) > 0.12 || vicina(X, Z).margine > -20 || !lontano(X, Z)) continue
     buoni.push([s - Math.abs(s - 0.8), X, Z])
   }
