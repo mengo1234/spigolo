@@ -104,8 +104,11 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
     // ai lati di chi passa resta la neve spalata, a blocchi
     const spalata = ds > 0 && ds < 1.6 && dt > -0.2 ? 0.36 * Math.exp(-(((ds - 0.55) / 0.36) ** 2)) * (0.55 + 0.45 * Math.sin(x * 2.9 + z * 1.7) * Math.sin(z * 3.3 - x * 1.1)) : 0
     const mucchio = (dm < 4.5 ? (monte + grana) * (1 - pestata) * dentro * (dm < 0.4 ? liscio(-1.2, -0.12, dm) * (1 - liscio(0.6, 0.9, chiuso(x, z))) : 1) : 0) + spalata * (1 - pulito), suStrada = dt > 0 && via?.has(Math.floor(X / 4) * 8192 + Math.floor(Z / 4)), strada = suStrada && dt > 1.5 // sulla pedana e contro il muro comanda la casa, non la strada
+    const vale = Math.max(liscio(0.0, 0.07, base + mucchio - h), 1 - liscio(1.5, 3.1, dm), pestata * 0.7) * (1 - liscio(orlo - 2.2, orlo - 0.6, dt)) * dentro * liscio(-1.4, -0.35, dt)
+    // dove il manto sfuma torna alla quota del terreno: rialzato ma trasparente non si vedeva, però l'ombra di contatto (occlusione dello schermo) ci tirava una riga scura
+    const alza = sopra * (1 - liscio(3, 5, dt)) * (1 - pestata) * liscio(0.1, 0.75, vale)
     // sull'asfalto il mucchio cala e finisce sotto con un orlo morbido, non a denti
-    return { X, Z, y: strada ? h - 0.8 : suStrada ? h + 0.12 + 0.75 * mucchio - 0.55 * liscio(0.05, 1.3, dt) - 0.3 * pestata : base + 0.02 + sopra * (1 - liscio(3, 5, dt)) * (1 - pestata) + mucchio - 0.05 * pestata, dm, dt, pestata, strada, vale: Math.max(liscio(0.0, 0.07, base + mucchio - h), 1 - liscio(1.5, 3.1, dm), pestata * 0.7) * (1 - liscio(orlo - 2.2, orlo - 0.6, dt)) * dentro * liscio(-1.4, -0.35, dt) }
+    return { X, Z, y: strada ? h - 0.8 : suStrada ? h + 0.12 + 0.75 * mucchio - 0.55 * liscio(0.05, 1.3, dt) - 0.3 * pestata : base + 0.02 + alza + mucchio - 0.05 * pestata, dm, dt, pestata, strada, vale }
   }
   const punto = (f, P, C, D, k) => {
     P[k * 3] = f.X; P[k * 3 + 1] = f.y + o.y - (spalati ? 0.12 * f.pestata : 0); P[k * 3 + 2] = f.Z; ap.piste.vicina(f.X, f.Z, p); D[k * 3] = p.lat; D[k * 3 + 1] = Math.max(-4, Math.min(4, p.margine)); D[k * 3 + 2] = 0
