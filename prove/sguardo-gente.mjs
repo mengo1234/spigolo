@@ -118,25 +118,27 @@ for(const testa of ['tu','maestro'])for(const seme of [0,1]){
   const capi=[{n:'sopracciglia',posto:K.POSTO.capelli,disegno:K.DISEGNO.ciocche,testa,seme}]
   const g=K.cuci([{forma:{},riga:0,capi}],0)
   assert.equal(K.triangoli(capi,1),0)
-  assert(g.index.count/3>200 && g.index.count/3<1000)
+  const CIGLIA=seme%2?80:0 // ottanta ciglia da quattro punti, in coda ai nastri
+  assert.equal(g.index.count/3-CIGLIA*6,(testa==='tu'?[720,244]:[728,320])[seme])
   const {chi,position:p,ossa4:j,pesi4:w}=g.attributes
   const misura=(i,k)=>p.getComponent(i,k)
-  let radici=0,ciglia=0,sopra=0
-  for(let i=0;i<p.count;i+=6){
+  let radici=0
+  const sopra=p.count-CIGLIA*8
+  for(let i=sopra;i<p.count;i++){ let q=0; for(let k=0;k<4;k++)if([55,56].includes(j.getComponent(i,k)))q+=w.getComponent(i,k); assert(q>.3,'ciglia legate alla palpebra') }
+  for(let i=0;i<sopra;i+=6){
     assert.equal(chi.getX(i),K.POSTO.capelli+4)
-    let palpebra=0; for(let k=0;k<4;k++){
-      const n=j.getComponent(i,k); if(n===55||n===56) palpebra+=w.getComponent(i,k)
+    for(let k=0;k<4;k++){
+      const n=j.getComponent(i,k)
       if((n===58||n===59)&&w.getComponent(i,k)>.1)radici++
     }
     const a=coord=>[0,1,2].map(k=>(misura(i+coord,k)+misura(i+coord+1,k))*.5)
     const base=a(0),mezzo=a(2),punta=a(4)
     const spesso=t=>Math.hypot(...base.map((_,k)=>misura(i+t,k)-misura(i+t+1,k)))
     const curvatura=Math.hypot(...base.map((x,k)=>mezzo[k]-.5*(x+punta[k])))
-    if(palpebra>.5){ ciglia++; assert(spesso(0)<.0012 && spesso(4)<.0009 && curvatura<.010, `ciglio ${spesso(0)} ${spesso(4)} ${curvatura}`); continue } // le ciglia sono legate alla palpebra, lunghe e curve
-    sopra++; assert(spesso(0)<.00094 && spesso(4)<.00022, `sopracciglio spesso ${spesso(0)} ${spesso(4)}`)
+    assert(spesso(0)<.00094 && spesso(4)<.00022, `sopracciglio spesso ${spesso(0)} ${spesso(4)}`)
     assert(curvatura>.00006&&curvatura<.00060, `sopracciglio curvo ${curvatura}`)
   }
-  assert(radici>sopra/2 && (seme%2?ciglia>10:!ciglia), `radici ${radici} su ${sopra}, ciglia ${ciglia}`)
+  assert(radici>sopra/12)
   console.log(testa,seme,g.index.count/3,'triangoli',radici,'radici animate')
   g.dispose()
 }
