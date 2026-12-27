@@ -325,5 +325,9 @@
   "esterni/vele a monte": { "prima": 4, "dopo": 8.5, "foglio": "stazioni-esterni.jpg", "nota": "Vele a goccia con stecca e base, mosse dal vento." },
   "stazione/finestre-nastro": {"prima": 3, "dopo": 8, "foglio": "rifugi-26-stazione-finestre.jpg", "nota": "Vetro scuro con telaio, ante e davanzale al posto dei riquadri bianchi"},
   "bosco/posizioni": {"prima": 3, "dopo": 9, "foglio": "rifugi-27-alberi-montagna.jpg", "nota": "Ogni albero dove sta davvero: rilievo laser della Provincia e foto aerea 2023. Le specie restano decise dalla quota."},
-  "piste/tracciati": {"prima": 5, "dopo": 8, "foglio": "rifugi-28-piste-vere.jpg", "nota": "Nel bosco centro e larghezza seguono il corridoio vero. Sui prati alti resta la larghezza fissa."}
+  "piste/tracciati": {"prima": 5, "dopo": 8, "foglio": "rifugi-28-piste-vere.jpg", "nota": "Nel bosco centro e larghezza seguono il corridoio vero. Sui prati alti resta la larghezza fissa."},
+  "esterni/steccati e ringhiere": {"prima": 4, "dopo": 8.5, "foglio": "steccati-portali.jpg", "nota": "Pali e mezzi tronchi uno diverso dall'altro, stanghe sfalsate e inchiodate, neve a mucchi. Da lontano resta la versione semplice."},
+  "esterni/transenne e casotti": {"prima": 4, "dopo": 8.5, "foglio": "steccati-portali.jpg", "nota": "Transenne coi piedi e le sbarre tonde, casotto di tavole vere coi cantonali."},
+  "percorsi/portali": {"prima": 4, "dopo": 8, "foglio": "steccati-portali.jpg", "nota": "Corteccia, anelli sulla testa segata, sassi scolpiti, tabella di tavole. Il fusto è liscio di profilo: la corteccia è disegnata, non scavata."},
+  "rifugi/braciere Rinneralm": {"prima": 3, "dopo": 8.5, "foglio": "steccati-portali.jpg", "nota": "Fuoco a lingue, tizzoni, cappa e piastre imbullonate. La fiamma non illumina ancora la gente attorno."}
 }

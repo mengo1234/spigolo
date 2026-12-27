@@ -446,7 +446,7 @@ function casotto(C, x, z, { stile = 'pannelli', w = 2.5, d = 3.4, h = 2.75, fasc
   if (stile === 'legno') { // tavole vere una per una, ognuna col suo tono e un filo fuori squadra; i cantonali chiudono gli spigoli
     const T0 = [C.larice2, T('legno', 0x987350), T('legno', 0x8d7458), T('legno', 0xa87d4e)], mazzi = [[], [], [], []]; let n = Math.abs(x * 7 + z * 3)
     for (let y = 0.21; y < h - 0.05; y += 0.172) for (const [lx, lz, L] of [[0, 1, w], [0, -1, w], [l0, 0, d], [-l0, 0, d]]) {
-      if (lx !== -l0 && y > 1.1 && y < h - 0.3) continue; const e = 0.012 + 0.005 * caso(++n), g = 0.006 * (caso(n * 3) - 0.5)
+      if (lx !== -l0 && y > 1.1 && y < h - 0.32) continue; const e = 0.012 + 0.005 * caso(++n), g = 0.006 * (caso(n * 3) - 0.5)
       mazzi[Math.floor(caso(n * 5) * 4)].push([scatola(L - 0.01, 0.166, 0.028, 0.006), ...P(lx * (w / 2 + e), y, lz * (d / 2 + e), lx * PI / 2), g])
     }
     mazzi.forEach((L, i) => C.minuto(L, T0[i])); C.add([-1, 1].flatMap((a) => [-1, 1].map((b) => [scatola(0.1, h - 0.14, 0.1, 0.01), ...P(a * (w / 2 + 0.005), h / 2 + 0.05, b * (d / 2 + 0.005))])), C.larice3, false)

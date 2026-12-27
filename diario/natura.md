@@ -131,3 +131,19 @@ Prove nuove: `prove/striscione-studio.mjs`, e in `prove/stazioni-studio.mjs` le 
 A rifugi e paese: `C.scritta(...)` si chiama come prima ma fa lettere in rilievo. In `src/disegni.js` non ci sono più le tele di stanze e tende: per cambiarle si usano gli strumenti. In `src/rifugi-veri.js` ho toccato solo il numero dell'avancorpo della Saxner.
 A impianti: in `src/neve-tetti.js` è cambiato solo `cuscino`, e solo sopra i 42 cm.
 A rifugi e paese: le finestre a nastro della stazione a valle le avevamo rifatte in due. Unendo è rimasta `pelleFacciata` in `src/facciata-valle.js`: ha già telaio, ante e davanzale come le vostre, più le tende a lamelle e la neve.
+
+## Steccati, paletti, portali e braciere (27 dicembre 2026)
+
+**Steccati.** Erano cilindri tutti uguali con la neve a nastro. `src/legno-tondo.js` fa fusti irregolari, mezzi tronchi spaccati, stanghe sfalsate, chiodi, berretti e mucchi di neve; lo usano stazioni, rifugi e paese. Nel paese quelli vicini sono in `src/steccati-paese.js` (un disegno per tipo), da lontano resta la versione semplice dentro la maglia delle case.
+
+**Transenne, paletti, casotti.** Piedi piegati e sbarre tonde; il casotto di legno è fatto di tavole una per una, prima la vena era una chiazza.
+
+**Portali dei percorsi segreti.** `src/scorza.js`: corteccia, testa segata, sasso e tavola disegnati dal materiale, senza immagini. `fondi()` di `src/oggetti.js` passa da solo a quel materiale se c'è un pezzo con la «scorza». Lanterne coi vetri accesi e il tettuccio, medaglione su una fetta di tronco.
+
+**Rinneralm.** Il braciere (`src/focolare.js`) ha bordo arrotolato, cenere, ceppi, tizzoni e una fiamma vera (`src/fiamme.js`). Aste, pomelli e palline a pochi lati in chiesa, case, reti e depositi sono più tondi.
+
+Prove: `prove/porte-studio.mjs`, viste `m-steccato`, `m-palina`, `m-festa` in `prove/amalgama.mjs`. `prove/natura-3d.mjs` era ferma dagli alberi laser: ora ha un rilievo finto.
+Foglio: `prove/fogli/steccati-portali.jpg`.
+
+A rifugi e paese: in `src/paese.js` c'è solo il gancio per gli steccati vicini, in `src/fabbrica.js` il fumo con un quarto numero diventa fiamma, in `src/rifugi-veri.js` ho cambiato solo il braciere della Rinneralm.
+A impianti: in `src/stazioni.js` ho rifatto `steccato`, `transenne`, `paletto` e le tavole di `casotto`; si chiamano come prima.
