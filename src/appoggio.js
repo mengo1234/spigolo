@@ -1,6 +1,7 @@
 // Come gli edifici poggiano a terra: la neve attorno ai muri (piatta sotto, ammucchiata contro le pareti, scavata davanti
 // alle porte), la scarpata che scende dove il pendio cala, i vialetti pestati e l'ombra morbida al piede dei muri.
 import * as THREE from 'three'
+import { cadutaAPassi } from './caduta-tetti.js'
 import { materiale } from './fabbrica.js'
 
 const PI = Math.PI, liscio = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -75,6 +76,7 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
   // la riga sotto la gronda: un solco bagnato con gli orli rialzati e gelati, mai dritto
   const p2 = [], c2 = [], d2 = []
   for (const [a, b] of gocce) {
+    if (b[2]) continue // quello che è venuto giù dal tetto: sotto, con cadutaAPassi
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 0.22)), tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L; let prima = -1
     for (let i = 0; i <= n; i++) {
       if (basta()) { yield; ora = performance.now() }
@@ -84,6 +86,7 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
       if (prima >= 0) for (let k = 0; k < 5; k++) I.push(prima + k, q + k, prima + k + 1, prima + k + 1, q + k, q + k + 1); prima = q
     }
   }
+  const caduta = yield* cadutaAPassi(o, gocce, forma); if (caduta) G.add(caduta)
   yield; const unisci = (A, b) => { if (!b.length) return A; const r = new Float32Array(A.length + b.length); r.set(A); r.set(b, A.length); return r }
   const g = new THREE.BufferGeometry(), pos = unisci(P, p2), nor = new Float32Array(pos.length), idx = pos.length < 196608 ? new Uint16Array(I) : new Uint32Array(I); g.setAttribute('color', new THREE.BufferAttribute(unisci(C, c2), 4)); g.setAttribute('dati', new THREE.BufferAttribute(unisci(D, d2), 3)); yield; ora = performance.now()
   for (let i = 0; i < idx.length; i += 3) { // le normali, anche loro a fettine
