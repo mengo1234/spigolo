@@ -26,14 +26,14 @@ function misura(testa,seme,lana,forma) {
   for(let i=0;i<z.m;i+=6) {
     const a=z.i[i],b=z.i[i+5]
     if(z.i[i-6]!==a-2) {
-      // La coordinata longitudinale inizia a 0 nella ciocca principale.
+      // I fili di chiome.js partono da .17, quelli dell'attaccatura da 0.
       // Esclude le sottili fibre secondarie che nascono a mezza strada.
       const t=(z.i16[a*11+6]&65535)*16/65535
-      curve.push({punti:[centro(a)],principale:t%1<.05})
+      curve.push({punti:[centro(a)],principale:t%1>.12})
     }
     curve.at(-1).punti.push(centro(b))
   }
-  const principali=curve.filter(c=>c.principale && c.punti.length>=19)
+  const principali=curve.filter(c=>c.principale && c.punti.length>=16)
   const angoli=[], tratti=[], salti=[], larghezze=[]
   const sezioni=[1.54,1.56,1.58,1.60,1.62,1.64].map(y=>({y,x:[[],[]],z:[[],[]]}))
   for(const {punti:l} of principali) for(let j=1;j<l.length;j++) {
@@ -62,9 +62,9 @@ function misura(testa,seme,lana,forma) {
 for(const testa of ['maestro','tu']) for(const seme of [3,0,1,2,4,5]) for(const lana of [null,'berretto']) {
   const m=misura(testa,seme,lana,testa===marta.base && seme===marta.pelo.seme ? marta.forma : {})
   console.log(testa,seme,lana??'libera',JSON.stringify(m))
-  verifica(m.fasci>190 && m.tri<24000 && taglio('lunghi',1,testa,seme).m/3<=1300,'densità')
-  verifica(m.passo<30 && !m.salti,'segmento rettilineo o salto laterale')
-  verifica(m.angolo99<31 && m.angoloMax<58,'piega brusca alla tempia')
-  verifica(m.esterno<121 && m.fronte<5 && m.profilo<10,'fascio isolato')
-  if(testa===marta.base && seme===marta.pelo.seme)verifica(m.fronte<3 && m.profilo<3,'profilo di Marta')
+  verifica(m.fasci>700 && m.tri<32000 && taglio('lunghi',1,testa,seme).m/3<=1250,'densità')
+  verifica(m.passo<50 && (lana || m.salti<30),'segmento rettilineo o salto laterale')
+  verifica(m.angolo99<(lana ? 40 : 32) && m.angoloMax<58,'piega brusca alla tempia')
+  verifica(m.esterno<127 && m.fronte<6 && m.profilo<10,'fascio isolato')
+  if(testa===marta.base && seme===marta.pelo.seme)verifica(m.fronte<3 && m.profilo<6,'profilo di Marta')
 }

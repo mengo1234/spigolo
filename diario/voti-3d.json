@@ -276,5 +276,9 @@
   "corpi-in-costume": {"prima": 3, "dopo": 8, "foglio": "prove/fogli/persone-corpi-costume.jpg", "nota": "Corpi rifatti in un pezzo solo, donna con forme sue, pelle uguale al viso; restano il gradino al polso e il cavallo dei pantaloncini"},
   "visi-capelli-donna": {"prima": 4, "dopo": 8, "foglio": "prove/fogli/persone-visi-capelli.jpg", "nota": "Pelle ridipinta, lineamenti piu dolci, ciglia a peli, ciocche pettinate dalla riga; restano poche forme di viso di base e attaccatura un po netta con la coda"},
   "barbe-vento": {"prima": 5, "dopo": 8, "foglio": "prove/fogli/persone-barbe-vento.jpg", "nota": "Barbe piene e lunghe si piegano a ciocche con vento e movimento della testa; col vento forte sotto il labbro si vede la pelle"},
-  "rifugi/Edelweisshütte fuori": {"prima": 5, "dopo": 9, "foglio": "rifugi-dic-8-edelweiss-prima-dopo.jpg", "nota": "Ponte di larice a ventaglio, vetrate piegate, terrazza bassa, passerella e portale come dal satellite. Stimati i sostegni e il posto esatto del portale."}
+  "rifugi/Edelweisshütte fuori": {"prima": 5, "dopo": 9, "foglio": "rifugi-dic-8-edelweiss-prima-dopo.jpg", "nota": "Ponte di larice a ventaglio, vetrate piegate, terrazza bassa, passerella e portale come dal satellite. Stimati i sostegni e il posto esatto del portale."},
+  "trecce": {"prima": 5, "dopo": 8, "foglio": "prove/fogli/persone-trecce-cappuccio.jpg", "nota": "Nascono dai capelli"},
+  "cappuccio-abbassato": {"prima": 4, "dopo": 8, "foglio": "prove/fogli/persone-trecce-cappuccio.jpg", "nota": "Stoffa simulata, cuciture e orlo"},
+  "vestiti-donna": {"prima": 3, "dopo": 7, "foglio": "prove/fogli/persone-vestiti-fianchi.jpg", "nota": "La stoffa cade dal petto e dietro"},
+  "fianchi": {"prima": 5, "dopo": 7, "foglio": "prove/fogli/persone-vestiti-fianchi.jpg", "nota": "Linea unica dalla vita alla coscia"}
 }
