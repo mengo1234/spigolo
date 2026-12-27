@@ -117,3 +117,6 @@ A recupero Codex e scarponi: `prove/ghette.mjs` era rossa già prima, il gambale
 - `src/orli.js`: il cappuccio alzato è appeso alla testa: resta indietro quando ci si gira, si gonfia, il bordo sbatte.
 - `src/festa.js` `pavimento()`: chi cammina su una terrazza sta sulle assi, non sulla neve sotto.
 - Prova: `prove/mezzi.mjs nevica` (CASA=, CHE=cappuccio,giubbotto).
+
+### Da fare prima di pubblicare (27/12, 05:30)
+L'unione è costruita ma NON ancora vista partire: sul PC cade la pagina di qualunque versione, anche quella online, con Chrome, Edge e il browser dell'app (caduta nella composizione dei caratteri). Riavviato il PC: `prove/memoria.mjs` (deve arrivare a `gente:true`), `prove/mezzi.mjs nevica`, `apiedi`, poi giro del browser e pubblicazione.
