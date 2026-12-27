@@ -72,7 +72,7 @@ export function dotazione(z, fine = 0) {
     const a=i*2*Math.PI/n, s=Math.sin(a), c=Math.cos(a)
     const r=raggi.map(q=>{
       const v=q[i%n], media=(q[(i+n-1)%n]+v*2+q[(i+1)%n])/4
-      return Math.max(v-.002, Math.min(v+.002,media))
+      return Math.max(fine ? v+.0005 : v-.002, Math.min(v+.002,media)) // nella versione da lontano la giacca ha facce larghe: il cinturone non scende mai sotto la stoffa
     })
     const w=vicino(V(s*r[1],Y,c*r[1]))
     const pendenza=(r[0]-r[2])/(fine ? .068 : .048)
@@ -191,7 +191,7 @@ export function dotazione(z, fine = 0) {
     for (let k=0;k<5;k++) bordo(Q,wq,0,.014-k*.005,.011,.027,.0022)
     vite(Q,wq,0,-.016,.011,.0027)
   }
-  metti(scatola(.006,.024,.014,.002),su(Q,.021,0,0),3,wq)
+  metti(scatola(.007,.024,.014,.002),su(Q,.0212,0,0),3,wq)
   for(const [m,osso,x,y] of [[M,w,.018,.086],[Q,wq,0,-.030]]) {
     metti(new THREE.CylinderGeometry(.0044,.0044,.008,8),su(m,x,y,0),2,osso)
   }

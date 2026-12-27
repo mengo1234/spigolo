@@ -6,7 +6,7 @@ import { NATURA } from './natura.js'
 import { PAESAGGIO, BORDI } from './paesaggio-misure.js'
 import { tramaFilari } from './paesaggio-trame.js'
 
-const LATO = 800, PX = 22, PZ = 17 // lato dei riquadri; una fila ogni PX × PZ metri
+const LATO = 800, PX = 22, PZ = 17, GC = Math.cos(0.61), GS = Math.sin(0.61) // lato dei riquadri; una fila ogni PX × PZ metri, su una griglia girata: dritta seguiva i pendii della valle e il bosco pareva a terrazze
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const caso = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n) }
 const b8 = (x) => Math.max(0, Math.min(255, Math.round(x)))
@@ -37,16 +37,17 @@ export class Filari {
           float cresce=max(smoothstep(uSoglie.x,uSoglie.y,piano),segno.z)*(1.-smoothstep(uSoglie.z,uSoglie.w,piano));
           vDestra=vec3(verso.y,0.,-verso.x); float china=clamp(atan(occhio.y,piano)*.6,-.25,.6), lato=position.x*segno.y*51.;
           vec3 transformed=posto.xyz+vDestra*lato+vec3(-verso.x*sin(china),cos(china),-verso.y*sin(china))*position.y*posto.w*cresce;
-          transformed.y+=dot(pend,vDestra.xz)*lato*step(.01,cresce)-(1.-cresce)*2.;
+          transformed.y+=(dot(pend,vDestra.xz)+(terra.w-.5)*.42)*lato*step(.01,cresce)-(1.-cresce)*2.;
           vN=normalize(normalize(vec3(-pend.x,1.,-pend.y))*.8+vec3(verso.x,0.,verso.y)*.3); vS=vec4(terra.zw,segno.w,position.y);
           if(cresce<=.01) transformed=vec3(0.,-9999.,0.);`)
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vN, vDestra; varying vec4 vS; uniform float uNeve; uniform vec4 uSoglie; float lato_;')
         .replace('#include <map_fragment>', `vec4 t=texture2D(map,vMapUv); lato_=t.b*2.-1.;
-          float via=smoothstep(uSoglie.y*1.3,uSoglie.w*.8,length(vViewPosition)); t.rg=mix(t.rg,vec2(.34+.3*vS.z,.22),via*.75); float su=mix(vS.w,.5,via*.8);   // da lontano le file non devono fare righe
-          vec3 verde=mix(vec3(.010,.014,.010),vec3(.072,.078,.042),t.r)*(.72+.56*su);
+          float via=smoothstep(uSoglie.y*1.3,uSoglie.w*.8,length(vViewPosition)); t.r=mix(t.r,.32+.3*vS.z,via*.40); t.g=mix(t.g,.05,via*.80); float su=mix(vS.w,.62,via*.5);   // da lontano le file non devono fare righe
+          vec3 verde=mix(vec3(.013,.019,.014),vec3(.056,.068,.040),t.r)*(.58+.62*su)*(.66+.68*vS.y);           // ogni gruppo ha il suo verde: più scuro, più giallo
+          verde=mix(verde,verde.grb*vec3(1.15,.95,.8),.16*fract(vS.y*7.3));
           verde=mix(verde,mix(vec3(.03,.022,.016),vec3(.17,.115,.066),t.r),vS.z);           // i larici spogli
           float vicino=1.-smoothstep(uSoglie.y*.95,uSoglie.y*1.9,length(vViewPosition)); verde*=1.+vicino*.45;   // passaggio dolce dai cartelli dei singoli alberi, più innevati
-          diffuseColor=vec4(mix(verde,vec3(.62,.68,.78),t.g*mix(uNeve,.35,vicino)*(1.-.5*vS.z)),t.a);`)
+          diffuseColor=vec4(mix(verde,vec3(.62,.68,.78),t.g*mix(uNeve,.35,vicino)*(1.-.5*vS.z)),t.a); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.66,.73),uFresca.x*(.10+.36*smoothstep(.25,.75,t.r*.6+vS.w*.5)));`)
         .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(vN+vDestra*lato_*.75+vec3(0.,.25*su,0.),0.)).xyz);')
         
     }
@@ -59,14 +60,15 @@ export class Filari {
     const dentro = (x, z) => x > ap.min[0] + 6 && x < ap.max[0] - 6 && z > ap.min[1] + 6 && z < ap.max[1] - 6
     const fitto = (x, z) => { if (!dentro(x, z)) return ap.coperto(x, z); const h = ap.grezza(x, z); ap.piste.vicina(x, z, p); return ap.bosco(x, z, h, p.margine) }
     const alto = (x, z) => (dentro(x, z) ? ap.grezza(x, z) : W.quotaLontana(x, z)), L = W.LW, om = W.D.ombra
-    for (let cz = Math.floor(z0 / PZ); cz * PZ < z0 + LATO; cz++, yield) for (let cx = Math.floor(x0 / PX); cx * PX < x0 + LATO; cx++) {
-      const x = (cx + 0.15 + 0.7 * caso(cx, cz)) * PX, z = (cz + 0.15 + 0.7 * caso(cz + 17, cx)) * PZ
+    const mx = x0 + LATO / 2, mz = z0 + LATO / 2, U = (mx * GC + mz * GS) / PX, V = (mz * GC - mx * GS) / PZ, nu = LATO * 0.7 / PX, nv = LATO * 0.7 / PZ // il riquadro nella griglia girata
+    for (let cz = Math.floor(V - nv); cz < V + nv; cz++, yield) for (let cx = Math.floor(U - nu); cx < U + nu; cx++) {
+      const u = (cx + 1.15 * caso(cx, cz)) * PX, v = (cz + 1.25 * caso(cz + 17, cx)) * PZ, x = u * GC - v * GS, z = u * GS + v * GC
       if (x < x0 || z < z0 || x >= x0 + LATO || z >= z0 + LATO || fitto(x, z) < 0.45) continue
       const pieno = Math.min(fitto(x - 13, z), fitto(x + 13, z), fitto(x, z - 13), fitto(x, z + 13)) > 0.4
       const y = alto(x, z), gx = (alto(x + 9, z) - alto(x - 9, z)) / 18, gz = (alto(x, z + 9) - alto(x, z - 9)) / 18; if (Math.hypot(gx, gz) > 1.45) continue
       const quota = y + M.h0, c = caso(cx + 7, cz + 31), alt = (14 + 10 * caso(cx + 41, cz + 11)) * (1 - 0.42 * smooth(1880, 2080, quota)) * (pieno ? 1 : 0.86)
       const k = Math.min(L - 1, Math.max(0, Math.round((z - W.L0) / W.LP))) * L + Math.min(L - 1, Math.max(0, Math.round((x - W.L0) / W.LP)))
-      posto.push(x, y - 1.2, z, alt)
+      posto.push(x, y - 1.2 - (pieno ? 6 * caso(cx + 77, cz + 3) : 0), z, alt) // chi più affondato e chi meno: cime tutte alla stessa altezza disegnavano le curve di livello
       terra.push(b8(gx * 50 + 128), b8(gz * 50 + 128), om[k], b8(255 * caso(cx + 3, cz + 5)))
       segno.push(pieno ? Math.floor(c * 2.999) : 3, b8((pieno ? 28 + 6 * c : 13) * 5), dentro(x, z) ? 0 : 255, b8(255 * smooth(0.8, 0.95, caso(Math.floor(x / 70), Math.floor(z / 70))) * 0.75))
       y0 = Math.min(y0, y); y1 = Math.max(y1, y + alt)

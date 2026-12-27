@@ -6,6 +6,8 @@ import * as THREE from 'three'
 import { caso, nuvole, F, scolpisci, scolpisciPiano, velo as veloPieno, tornio as tornioPieno, pallina as pallinaPiena, pezzo, filo as filoPieno, materia, fondiMaterie, poni, ricco } from './scultura.js'
 import { FORME, VETRO, DENTRO } from './profili-bar.js'
 import { CIBI } from './dispensa.js'
+import { caffeChiosco } from './caffe-chiosco.js'
+import { cassaChiosco } from './cassa-chiosco.js'
 import { spinaChiosco } from './spina-chiosco.js'
 export { SPINA, leva } from './spina-chiosco.js'
 
@@ -193,19 +195,9 @@ const COSE = {
   /** Le tre spine. La leva di sinistra rimane una maglia a parte per l'oste. */
   spina(D, G, K, S) { spinaChiosco(D,S,K0) },
   /** La macchina del caffè sul ripiano dietro, coi gruppi, la lancia del vapore e le tazzine in cima. */
-  caffe(D) {
-    const x = 0.95, y = RIPIANO, z = -1.33, I = metallo(0.14), R = S_ROSSO; D.push(poni(materia(pezzo(0.56, 0.2, 0.3, 0.03), R, { ruvido: 0.16 }), [x, y + 0.24, z]), poni(materia(pezzo(0.58, 0.035, 0.32, 0.012), INOX, I), [x, y + 0.355, z]), poni(materia(pezzo(0.56, 0.05, 0.31, 0.012), INOX, I), [x, y + 0.045, z + 0.02]), poni(materia(pezzo(0.5, 0.11, 0.05, 0.01), '#15171a', { ruvido: 0.4 }), [x, y + 0.115, z - 0.1])); for (const a of [-0.25, 0.25]) for (const b of [-0.1, 0.12]) D.push(poni(materia(tornio([[0.016, 0], [0.014, 0.022]], { lati: 16, duro: true }), '#101113', { ruvido: 0.5 }), [x + a, y, z + b]))
-    for (const l of [-0.13, 0.13]) { D.push(poni(materia(tornio([[0.034, 0], [0.036, 0.004], [0.036, 0.03], [0.042, 0.034], [0.042, 0.06], [0.001, 0.062]], { lati: 36, giri: 40 }), INOX, I), [x + l, y + 0.12, z + 0.15]), poni(materia(filo([[0, 0, 0.03], [0, -0.003, 0.08], [0, -0.012, 0.16]], 0.0115, 14, 18), '#0e0f11', { ruvido: 0.35 }), [x + l, y + 0.14, z + 0.15]), poni(materia(tornio([[0.0005, 0], [0.026, 0], [0.029, 0.05], [0.031, 0.052], [0.027, 0.05], [0.024, 0.006], [0.0005, 0.005]], { lati: 28, giri: 28 }), '#f3efe4', { ruvido: 0.14 }), [x + l, y + 0.071, z + 0.15])) }
-    D.push(poni(materia(tornio([[0.0005, 0], [0.03, 0], [0.032, 0.006], [0.027, 0.007], [0.026, 0.0035], [0.0005, 0.003]], { lati: 36, duro: true }), (a, b, c) => { const q = Math.atan2(c, a), r = Math.hypot(a, c); return r > 0.0265 ? [0.7, 0.72, 0.75] : Math.abs(Math.sin(q * 6)) < 0.12 && r > 0.019 || Math.abs(q - 0.8) < 0.09 ? [0.02, 0.02, 0.02] : [0.85, 0.84, 0.8] }, { ruvido: 0.2 }), [x, y + 0.27, z + 0.151], [PI / 2, 0, 0]), poni(materia(filo([[0.24, 0.17, 0.14], [0.27, 0.16, 0.19], [0.275, 0.07, 0.2], [0.268, 0.02, 0.21]], 0.0045, 10, 30), INOX, I), [x, y, z]))
-    for (let i = 0; i < 14; i++) D.push(poni(materia(tornio([[0.0005, 0.002], [0.018, 0.002], [0.026, 0.02], [0.029, 0.046], [0.027, 0.046], [0.024, 0.02], [0.0005, 0.006]], { lati: 26, giri: 26 }), i % 5 ? '#f3efe4' : '#a3201f', { ruvido: 0.14 }), [x - 0.23 + (i % 7) * 0.075, y + 0.373, z - 0.06 + 0.075 * Math.floor(i / 7)]))
-  },
+  caffe(D, G, K, S) { caffeChiosco(D, S, { velo, filo, tornio }, [0.95, RIPIANO, -1.33]) },
   /** La vecchia cassa coi tasti tondi. */
-  cassa(D, G, K, S) {
-    const p = [1.27, 1.052, -0.13], g = [0, 0.18 + PI, 0], M = []; M.push(materia(pezzo(0.25, 0.07, 0.24, 0.008), S.trave, { tipo: 'legno', ruvido: 0.5, seme: 8 }).translate(0, 0.035, 0), materia(velo((u, v) => { const a = v * PI * 0.62, x = (u - 0.5) * 0.23; return [x, 0.07 + 0.15 * Math.sin(a) ** 0.8, 0.11 - 0.16 * (1 - Math.cos(a))] }, 24, 24, false), (x, y, z) => { const k = 0.7 + 0.5 * nuvole(x * 60, y * 60, z * 60, 3), r = Math.sin(x * 160) * Math.sin(y * 160) > 0.5 ? 0.75 : 1; return [0.52 * k * r, 0.36 * k * r, 0.13 * k * r] }, { ...metallo(0.32), doppio: true })); const fregio = (x, y, z) => { const k = 0.7 + 0.5 * nuvole(x * 60, y * 60, z * 60, 3), r = Math.sin((x + z) * 190) * Math.sin(y * 190) > 0.35 ? 0.7 : 1; return [0.52 * k * r, 0.36 * k * r, 0.13 * k * r] }
-    for (const l of [-1, 1]) M.push(materia(velo((u, v) => { const a = u * PI * 0.62; return [l * 0.1165, 0.07 + 0.15 * Math.sin(a) ** 0.8 * v, 0.11 - 0.16 * (1 - Math.cos(a))] }, 24, 4, false), fregio, { ...metallo(0.32), doppio: true })); M.push(materia(pezzo(0.238, 0.142, 0.01, 0.004), fregio, metallo(0.32)).translate(0, 0.139, -0.103), materia(pezzo(0.15, 0.07, 0.006, 0.003), '#a87a2c', metallo(0.25)).translate(0, 0.142, -0.109)); M.push(materia(pezzo(0.17, 0.05, 0.02, 0.006), '#8a6426', metallo(0.3)).translate(0, 0.243, -0.045), materia(pezzo(0.145, 0.032, 0.004, 0.002), '#efe8d4', { ruvido: 0.4 }).translate(0, 0.243, -0.0335))
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { const a = (0.2 + r * 0.17) * PI * 0.62; M.push(poni(materia(tornio([[0.002, -0.008], [0.002, 0.006], [0.0095, 0.007], [0.0098, 0.0105], [0.0005, 0.011]], { lati: 18, duro: true }), (x, y, z) => (Math.hypot(x, z) > 0.0085 || y < 0.006 ? [0.5, 0.36, 0.14] : c === 5 ? [0.5, 0.05, 0.05] : [0.86, 0.83, 0.74]), { ruvido: 0.25 }), [-0.085 + c * 0.034, 0.07 + 0.15 * Math.sin(a) ** 0.8, 0.11 - 0.16 * (1 - Math.cos(a))], [0.95 - r * 0.2, 0, 0])) }
-    for (const q of M) D.push(poni(q, p, g))
-  },
+  cassa(D, G, K, S) { cassaChiosco(D, S, { velo, filo, tornio }, [1.27, 1.052, -0.13], [0, 0.18 + PI, 0]) },
   /** Il cestino di vimini col pane. */
   *pane(D, G, K, S) {
     const p = [-0.66, 1.052, -0.2]; for (let j = 0; j < 9; j++) { const y = 0.006 + j * 0.0095, r = 0.1 + 0.0036 * j; D.push(poni(materia(filo(Array.from({ length: 40 }, (_, i) => { const a = i / 39 * TAU; return [Math.cos(a) * (r + 0.0045 * Math.sin(a * 14 + (j & 1) * PI)) * 1.18, y, Math.sin(a) * (r + 0.0045 * Math.sin(a * 14 + (j & 1) * PI)) * 0.86] }), 0.0046, 7, 110), (x, y2, z) => { const k = 0.65 + 0.5 * nuvole(x * 40, y2 * 90 + j, z * 40, 2); return [0.52 * k, 0.31 * k, 0.13 * k] }, { ruvido: 0.7 }), p)) } for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; D.push(poni(materia(filo([[Math.cos(a) * 0.118, 0, Math.sin(a) * 0.086], [Math.cos(a) * 0.16, 0.093, Math.sin(a) * 0.117]], 0.0034, 6, 4), '#a8743a', { ruvido: 0.7 }), p)) }

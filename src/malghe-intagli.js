@@ -101,13 +101,13 @@ export function abeteWald(C, M, z) {
 
 /** Genziana in ferro tra le finestre. Foglie e petali piegati, in tinta
  * con le lettere della facciata, senza sovrapporsi ai davanzali. */
-export function genziana(C, M, x, y) {
+export function genziana(C, M, x, y, sc = 1) { // sc: quanto è grande, 1 = alta 1,24 m
   const ferro = M.T('metallo', 0x262222, { mosso: 0.025, neve: 0 })
   C.in(1, () => C.entro(x, y, 0, 0, () => {
     const filo = (punti, l = 1, z = 0.019) => {
       for (let k = 1; k < punti.length; k++) {
         const [u, v] = punti[k - 1], [s, t] = punti[k]
-        C.lista([l * u, v, z], [l * s, t, z], 0.023, 0.018, ferro)
+        C.lista([l * u * sc, v * sc, z], [l * s * sc, t * sc, z], 0.023 * (0.4 + 0.6 * sc), 0.018, ferro)
       }
     }
     filo([[0, -0.626], [0, -0.24], [0, 0.243]])
@@ -117,6 +117,6 @@ export function genziana(C, M, x, y) {
       filo([[0, 0.61], [0.247, 0.135], [0, 0.08]], l, 0.023)
       filo([[0, -0.32], [0.118, 0.103]], l, 0.022)
     }
-    for (const v of [-0.558, 0.218]) C.tondo([0, v, 0], [0, v, 0.035], 0.018, ferro, 7)
+    for (const v of [-0.558, 0.218]) C.tondo([0, v * sc, 0], [0, v * sc, 0.035], 0.018 * sc, ferro, 7)
   }))
 }

@@ -38,13 +38,20 @@ function misura(h, nome) {
   const vetro = parti.find(q => q.o.material.transparent).o
   assert.ok(!vetro.material.depthWrite)
   const { position: P } = vetro.geometry.attributes
-  const dentro = profilo(vetro.geometry, bordo, n)
+  const dentro = nome === 'boccale' ? null : profilo(vetro.geometry, bordo, n)
   let minimo = Infinity, maxY = -Infinity, labbro = 0
   for (let i = 0; i < P.count; i++) {
     const y = P.getY(i) * 1000
     minimo = Math.min(minimo, y)
     maxY = Math.max(maxY, y)
     if (y >= bordo - .05) labbro = Math.max(labbro, Math.hypot(P.getX(i), P.getZ(i)) * 1000)
+  }
+  // Il boccale con le lenti non è un tornio solo e la birra la mette in piano lo shader:
+  // qui contano orlo, piede e raggio, entro un millimetro da quelli usati nel sorso.
+  if (nome === 'boccale') {
+    assert.ok(Math.abs(minimo + base) < 1 && Math.abs(maxY - bordo) < 1 && Math.abs(labbro - r) < 1, `${minimo} ${maxY} ${labbro}`)
+    assert.equal(parti.filter(q => q.pieno).length, 2)
+    return
   }
   assert.ok(Math.abs(minimo + base) < .001 && Math.abs(maxY - bordo) < .001 && Math.abs(labbro - r) < .01)
   const liquido = parti.find(q => q.pieno).o

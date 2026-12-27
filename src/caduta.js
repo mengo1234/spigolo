@@ -25,9 +25,10 @@ export const PERCHE = {
   placcato: 'Placcato!',
 }
 
-export function cadi(d, causa, lato) {
+/** `grave` 0..1, se c'è, dice quanto male è andata: poco è un sederata, tutto è un volo. */
+export function cadi(d, causa, lato, grave) {
   if (!d.cade || d.caduta || d.immune > 0) return false
-  d.caduta = { t: 0, causa, lato: lato ?? (Math.sign(d.spigolo) || 1), s: 0, v0: d.v }; scegliModo(d, d.caduta); d.rischio = 0; d.aria = 0; d.spinta = 0; d.daAtterrare = 0
+  d.caduta = { t: 0, causa, lato: lato ?? (Math.sign(d.spigolo) || 1), s: 0, v0: d.v, grave }; scegliModo(d, d.caduta); d.rischio = 0; d.aria = 0; d.spinta = 0; d.daAtterrare = 0
   d.eventi.push({ tipo: 'caduta', causa })
   return true
 }
@@ -302,6 +303,8 @@ const PESI = {
   controlamina: (v, m, r, f) => ({ ...FORTI(v, m, r, f), tuffo: 2, rotola: 1, seduta: 1.4 * va(0.6 - f, 0, 0.3), scorpione: 1.4 * (1 - m) * va(f, 0.3, 0.5), faccia: 1.5 * m }),
   brillo: () => ({ inciampo: 2, seduta: 1.4, fianco: 1 }),
 }
+/** Il trick sbagliato di poco e quello sbagliato tutto. */
+const LEGGERA = (m) => ({ seduta: 2, anca: 2, inciampo: 1.4, fianco: 1, faccia: 0.6 * m }), PESSIMA = (v, m) => ({ volo: 2, schienata: 2 * (1 - m), capriola: 1.5, stella: v > 8 ? 2 : 0.6, scorpione: 1.2 * (1 - m), rotola: 0.8 })
 const RIALZI = { fianco: DAL_FIANCO, dondolo: DONDOLO, ginocchio: [GINOCCHIO, SPINGE, IN_PIEDI], bastoni: BASTONI, stordito: STORDITO, carponi: CARPONI }
 /** Come si rialza chi è finito così: senza sci si può inginocchiare e andare a quattro zampe, con gli sci no. */
 const rialzi = (fine, sciVia, stordito) => stordito ? ['stordito', 'dondolo'] : fine === 'pancia' ? ['ginocchio', 'carponi'] : fine === 'fianco' ? (sciVia ? ['carponi', 'dondolo', 'ginocchio'] : ['fianco', 'bastoni']) : sciVia ? ['dondolo', 'stordito', 'carponi'] : ['bastoni', 'fianco']
@@ -314,8 +317,8 @@ function pesca(pesi, usati, caso) { const L = Object.entries(pesi).filter(([, p]
 export function scegliModo(d, c, modo = d.modo) {
   const P = PESI[c.causa]; if (!P) return
   const v = c.v0 ?? d.v ?? 8, m = limita(d.fresca ?? 0, 0, 1), U = d.cadute ??= [], r = d.mondo?.altezza && d.z !== undefined ? limita((Math.hypot(d.mondo.altezza(d.x + 2, d.z) - d.mondo.altezza(d.x - 2, d.z), d.mondo.altezza(d.x, d.z + 2) - d.mondo.altezza(d.x, d.z - 2)) / 4 - 0.2) / 0.4, 0, 1) : 0.3
-  const T0 = d.tonfo?.t < 0.3 ? d.tonfo : null, B = c.B = botta({ causa: c.causa, vn: T0?.vn, v, storto: T0?.storto ?? 0, soffice: T0?.soffice ?? m, ripido: r, gambe: T0?.gambe }), f = B.forza
-  c.seme = Math.random(); c.modo = modo ?? pesca(P(v, m, r, f, B), U.slice(-2).map((q) => q[0]), Math.random())
+  const T0 = d.tonfo?.t < 0.3 ? d.tonfo : null, B = c.B = botta({ causa: c.causa, vn: T0?.vn, v, storto: T0?.storto ?? 0, soffice: T0?.soffice ?? m, ripido: r, gambe: T0?.gambe }), G = c.grave; if (G !== undefined) B.forza = limita(G < 0.5 ? B.forza * 0.45 : Math.max(B.forza, 0.2 + 0.7 * G) * (0.7 + 0.5 * G), 0, G < 0.5 ? 0.3 : 1.3); const f = B.forza
+  c.seme = Math.random(); c.modo = modo ?? pesca(G !== undefined && G < 0.5 ? LEGGERA(m) : G > 0.84 ? PESSIMA(v, m) : P(v, m, r, f, B), U.slice(-2).map((q) => q[0]), Math.random())
   const T = MODI[c.modo], forte = limita((f - 0.16) / 0.5, 0, 1) // gli attacchi si aprono con la botta, non per caso: uno scivolone non sgancia niente
   c.sci = T.perde ? [0, 1] : T.tieni ? [] : [0, 1].filter((j) => dado(c, j) < 0.95 * forte); if (T.fine === 'pancia' && !T.svelto) c.sci = [0, 1] // da pancia sotto ci si inginocchia: gli sci sono via
   c.asta = [0, 1].filter((j) => dado(c, 2 + j) < 0.8 * forte)

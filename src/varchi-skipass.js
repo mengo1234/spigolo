@@ -59,35 +59,36 @@ function lettore(C,x,y,z,cabina) {
 
 // Il pannello del varco come quelli veri: profilo d'alluminio a spigoli tondi tutt'attorno, le due facce incassate, la fascia bassa di
 // gomma che prende i colpi degli sci e, in rilievo, il segno della tessera che parla col lettore. (u lungo z, v in alto)
-const tondo = (b,h,r,s) => {
-  const q = new THREE.Shape(), a = b/2, c = h/2, n = fine()?5:2
+const tondo = (b,h,r,s,n=3) => {
+  if (!fine()) return new THREE.BoxGeometry(s,h,b)
+  const q = new THREE.Shape(), a = b/2, c = h/2
   q.moveTo(-a+r,-c); for (const [x,y,g] of [[a-r,-c+r,-PI/2],[a-r,c-r,0],[-a+r,c-r,PI/2],[-a+r,-c+r,PI]]) q.absarc(x,y,r,g,g+PI/2,false)
   return new THREE.ExtrudeGeometry(q,{depth:s,bevelEnabled:false,curveSegments:n}).translate(0,0,-s/2).rotateY(PI/2)
 }
 function pannelloVarco(C,x,y,z,sp,h,l,cabina) {
-  const anello = [], ra = .055, c = h/2, a = l/2, n = 4
+  const anello = [], ra = .055, c = h/2, a = l/2, n = fine()?3:2
   for (const [u,v,g] of [[a-ra,-c+ra,-PI/2],[a-ra,c-ra,0],[-a+ra,c-ra,PI/2],[-a+ra,-c+ra,PI]]) for (let k=0;k<=n;k++) anello.push([u+ra*Math.cos(g+k*PI/2/n),v+ra*Math.sin(g+k*PI/2/n)])
   // il profilo: una C arrotondata che gira attorno alla lastra
-  const sez = [[-.018,-.5],[.002,-.5],[.009,-.36],[.009,.36],[.002,.5],[-.018,.5]], pos = [], ind = [], N = anello.length, m = sez.length
+  const sez = fine() ? [[-.018,-.5],[.002,-.5],[.009,-.36],[.009,.36],[.002,.5],[-.018,.5]] : [[-.018,-.5],[.009,-.5],[.009,.5],[-.018,.5]], pos = [], ind = [], N = anello.length, m = sez.length
   anello.forEach(([u,v],i) => { const [p,q] = anello[(i+N-1)%N], [r,s] = anello[(i+1)%N], L = Math.hypot(r-p,s-q), nu = (s-q)/L, nv = -(r-p)/L; for (const [f,e] of sez) pos.push(e*(sp+.012),v+nv*f,-(u+nu*f)) })
-  for (let i=0;i<N;i++) for (let j=0;j<m-1;j++) { const A = i*m+j, B = ((i+1)%N)*m+j; ind.push(A,A+1,B,B,A+1,B+1) }
+  for (let i=0;i<N;i++) for (let j=0;j<m-1;j++) { const A = i*m+j, B = ((i+1)%N)*m+j; ind.push(A,B,A+1,B,B+1,A+1) }
   const g = new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(ind)
   const profilo = g.toNonIndexed(); profilo.computeVertexNormals(); profilo.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(profilo.attributes.position.count*2),2))
   C.minuto([[profilo,x,y,z]],inox,true)
   C.minuto([[tondo(l-.02,h-.02,ra-.01,sp-.006),x,y,z]],cabina?C.dentro(C.pannello2):C.dentro(C.bianco),true)
   const nero = [], blu = [], chiaro = [], viti = [], f = sp/2
   nero.push([tondo(l-.07,h*.24,.02,sp+.004),x,y-c+.035+h*.12,z])
-  blu.push([lastra(sp+.002,.022,l-.12),x,y+c-.075,z])
-  for (let k=0;k<4;k++) nero.push([lastra(sp+.012,.008,l-.11),x,y-c+.075+k*h*.05,z]) // costole salvacolpi
+  blu.push([new THREE.BoxGeometry(sp+.002,.022,l-.12),x,y+c-.075,z])
+  if (fine()) for (let k=0;k<4;k++) nero.push([lastra(sp+.012,.008,l-.11),x,y-c+.075+k*h*.05,z]) // costole salvacolpi
   const k = cabina?1.15:1, yc = y+c*.30
   for (const s of [-1,1]) {
     const q = x+s*(f+.0015)
     // tessera, linee e onde del lettore, in un tondo blu
-    blu.push([new THREE.CylinderGeometry(.125*k,.125*k,.003,28),q,yc,z,0,0,PI/2])
-    chiaro.push([tondo(.115*k,.072*k,.01,.003),q+s*.002,yc-.035*k,z+.012])
-    nero.push([lastra(.003,.012*k,.115*k),q+s*.0035,yc-.022*k,z+.012])
-    for (const [i,R] of [.030,.054,.078].entries()) chiaro.push([new THREE.TorusGeometry(R*k,.0055,4,fine()?14:7,PI*.5).rotateZ(PI*.25).rotateY(PI/2),q+s*.001,yc+.002*k+i*.002,z+.012])
-    if (fine()) for (const u of [-1,1]) for (const v of [-1,1]) viti.push([perno(.009,.005,8),q,y+v*(c-.04),z+u*(a-.045),0,0,PI/2])
+    blu.push([new THREE.CircleGeometry(.125*k,fine()?22:14),q+s*.0005,yc,z,0,s*PI/2])
+    chiaro.push([tondo(.115*k,.072*k,.01,.003,2),q+s*.002,yc-.035*k,z+.012])
+    nero.push([new THREE.BoxGeometry(.003,.012*k,.115*k),q+s*.0035,yc-.022*k,z+.012])
+    for (const [i,R] of (fine()?[.030,.054,.078]:[.040,.074]).entries()) chiaro.push([new THREE.RingGeometry(R*k-.0055,R*k+.0055,fine()?7:4,1,PI*.25,PI*.5),q+s*.002,yc+.002*k+i*.002,z+.012,0,s*PI/2])
+    if (fine()) for (const u of [-1,1]) for (const v of [-1,1]) viti.push([new THREE.CircleGeometry(.009,6),q+s*.0012,y+v*(c-.04),z+u*(a-.045),0,s*PI/2])
   }
   C.minuto(nero,tinta('opacoD',0x2a3038)); C.minuto(blu,azzurroScuro); C.minuto(chiaro,C.dentro(C.bianco)); C.minuto(viti,inox)
 }

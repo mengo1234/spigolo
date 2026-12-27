@@ -28,6 +28,9 @@ export const LUCE = {
   uPresa: { value: V4(0, 0, 0, 0) }, // 1 = mondo aperto, vignetta, grana, saturazione
   uSchermo: { value: new THREE.Vector2(1, 1) },
   uScarto: { value: 0 }, // con l'ingrandimento (src/nitidezza.js) trame e disegni si leggono fini come l'immagine finale, non come quella di partenza: 0 = pari
+  uFresca: { value: V4(0, 0, 0, 0) }, // la nevicata (src/nevicata.js): posata sulle cose, fresca in pista, quanta ne cade, fresca fuori pista
+  uGrigio: { value: 0 }, // quanto è coperto il cielo: 1 = niente sole, ombre senza azzurro
+  uAddosso: { value: 0 }, // e quella su spalle, cappelli e veicoli
   uLineare: { value: 0 }, // 1 = si disegna in alta gamma, lo sviluppo lo fa src/finitura.js alla fine
 }
 
@@ -58,10 +61,19 @@ export const GLSL_NUBI = /* glsl */`
 		float a = textureLod( uNubi, u, 1.5 ).r; return a * .68 + ( uFine > 1.5 ? textureLod( uNubi, mat2( .37, .93, -.93, .37 ) * u * .43 + .37, 1. ).g : a ) * .32; // un'ombra è morbida: niente filtro fine
 	}`
 
-cambia('fog_pars_vertex', 'varying float vFogDepth;', 'varying float vFogDepth; varying vec3 vFoschiaDir;')
-cambia('fog_vertex', 'vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z; vFoschiaDir = mvPosition.xyz * mat3( viewMatrix );')
+cambia('fog_pars_vertex', 'varying float vFogDepth;', `varying float vFogDepth; varying vec3 vFoschiaDir;
+#ifdef MOSSO
+	varying vec3 vPosa;
+#endif`)
+cambia('fog_vertex', 'vFogDepth = - mvPosition.z;', `vFogDepth = - mvPosition.z; vFoschiaDir = mvPosition.xyz * mat3( viewMatrix );
+#ifdef MOSSO
+	vPosa = position * length( modelMatrix[ 0 ].xyz );
+#endif`) // MOSSO: chi si muove tiene la neve ferma addosso, non nel mondo
 cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float vFogDepth; varying vec3 vFoschiaDir;
-	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ]; uniform sampler2D uMonti, uSuolo, uPolvere; uniform vec2 uMateria;
+	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ]; uniform sampler2D uMonti, uSuolo, uPolvere; uniform vec3 uMateria; uniform vec4 uFresca; uniform float uAddosso;
+#ifdef MOSSO
+	varying vec3 vPosa;
+#endif
 	float insAO = 1.0, insGrande = 1.0; vec3 insBase = vec3( 0.0 );
 	${GLSL_CIELO}
 	${GLSL_NUBI}
@@ -109,10 +121,27 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 			#endif
 			c = mix( c, v, k ); if ( me < .5 && ru > .12 ) ru = mix( ru, max( ru, .34 ), k );
 		}
+		// la neve appena caduta: prima qualche fiocco sulle facce in su, poi una coperta che si sfrangia ai bordi; sul lato del vento si attacca anche ai muri
+		#ifdef MOSSO
+			float nevica_ = uAddosso * uMateria.z; vec3 Q = vPosa;
+		#else
+			float nevica_ = uMateria.y > 0.0 ? uFresca.x * uMateria.z : 0.0; vec3 Q = P;
+		#endif
+		if ( nevica_ > .004 && N.y > - .35 ) {
+			vec4 g = texture2D( uPolvere, Q.xz * .83 + Q.y * vec2( .37, .29 ) ), f = texture2D( uPolvere, Q.xz * 4.7 + Q.y * vec2( 2.3, 3.1 ) );
+			float su = N.y + .30 * max( 0.0, dot( N.xz, vec2( - .8, .6 ) ) ) * ( 1.0 - max( 0.0, N.y ) ) + ( g.g - .5 ) * .34 + ( f.r - .5 ) * .30 + ( f.b - .5 ) * .16, soglia = mix( 1.24, .44, sqrt( nevica_ ) ), orlo = .07;
+			#ifdef MOSSO
+				soglia = mix( 1.24, .66, sqrt( nevica_ ) ); orlo = .15;   // sulla stoffa tiene meno, e ai bordi è una spolverata
+			#endif
+			float nv = smoothstep( soglia - orlo, soglia + orlo, su );
+			if ( nv > 0.0 && uSuoloDove.w != 0.0 ) { vec2 u = ( P.xz - uSuoloDove.xy ) / abs( uSuoloDove.w ); if ( max( abs( u.x ), abs( u.y ) ) < .49 ) { vec4 t = texture2D( uSuolo, vec2( u.x * .5 + .75, u.y + .5 ) ); nv *= 1.0 - t.a * smoothstep( .35, .9, t.r + uSuoloDove.z - P.y ); } }   // al coperto non nevica
+			c = mix( c, vec3( .80, .83, .88 ) * ( .93 + .14 * f.g ), nv * .97 ); ru = mix( ru, .93, nv ); me *= 1.0 - nv;
+			n = normalize( mix( n, ( viewMatrix * vec4( normalize( N + vec3( f.r - .5, .9, f.b - .5 ) ), 0.0 ) ).xyz, nv * .55 ) );
+		}
 		if ( uMateria.y > 0.0 && uSuoloDove.w > 0.0 ) {
 			vec2 u = ( P.xz - uSuoloDove.xy ) / uSuoloDove.w; float b = 1.0 - smoothstep( .42, .49, max( abs( u.x ), abs( u.y ) ) );
 			if ( b > 0.0 ) {
-				vec4 t = texture2D( uSuolo, u + .5 ); float h = P.y - uSuoloDove.z - t.r;
+				vec4 t = texture2D( uSuolo, vec2( u.x * .5 + .25, u.y + .5 ) ); float h = P.y - uSuoloDove.z - t.r;
 				if ( h < 2.2 && h > - 3.0 ) {
 					vec3 S = normalize( vec3( t.g, 1.0, t.b ) ); float steso = smoothstep( .70, .90, abs( N.y ) ); vec2 q = steso > .5 ? P.xz * .6 : vec2( P.x + P.z, P.y * 1.7 + P.x * .4 ); vec4 g = texture2D( uPolvere, q * .43 ), f = texture2D( uPolvere, q * 2.7 );
 					float contro = max( 0.0, dot( N.xz, vec2( - .8, .6 ) ) );                                    // la faccia che prende il vento ne tiene di più
@@ -244,7 +273,7 @@ cambia('tonemapping_fragment', 'gl_FragColor.rgb = toneMapping( gl_FragColor.rgb
 
 /** Neve in aria (spruzzi, fiati, fiocchi): colori già da schermo, che di sera e di notte si spengono con la neve a terra. `ariaNeve(c)` dentro lo shader. */
 export const GLSL_ARIA = /* glsl */`uniform vec3 uNeveLuce; uniform float uInsieme, uEspo;
-  vec3 ariaNeve(vec3 c){ c*=mix(vec3(1.),min(vec3(1.),uNeveLuce),uInsieme); return uLineare>.5 ? pow(c,vec3(2.2))/max(.05,uEspo) : c; }`
+  vec3 ariaNeve(vec3 c){ c*=mix(vec3(1.),min(vec3(1.),uNeveLuce),uInsieme); return uLineare>.5 ? pow(max(c,vec3(0.)),vec3(2.2))/max(.05,uEspo) : c; }`
 
 // ───────── Il gancio: ogni materiale, mentre si prepara, riceve i numeri della luce
 const PRO = THREE.Material.prototype, propri = new WeakMap(), chiavi = new WeakMap()
@@ -255,20 +284,22 @@ export function aggancia(m, s) {
   s.uniforms.uMateria = materia(m); for (const k in LUCE) s.uniforms[k] ??= LUCE[k] // chi ne ha già uno suo (le catene lontane, le loro ombre) se lo tiene
   if (m.isMeshBasicMaterial || m.isSpriteMaterial && m.toneMapped) s.fragmentShader = '#define PIATTO\n' + s.fragmentShader
   if (nudo(m)) s.fragmentShader = '#define MANTO\n' + s.fragmentShader
+  else if (mosso(m)) { s.vertexShader = '#define MOSSO\n' + s.vertexShader; s.fragmentShader = '#define MOSSO\n' + s.fragmentShader }
   if (m.isMeshLambertMaterial) s.fragmentShader = '#define CHIOMA\n' + s.fragmentShader // alberi e fronde: hanno già le loro macchie
   if (m.isMeshStandardMaterial || m.isMeshLambertMaterial) s.fragmentShader = '#if NUM_DIR_LIGHT_SHADOWS > 1\n#define LUCE_DUE\n#endif\n' + s.fragmentShader
 }
 const nudo = (m) => { const v = m.userData?.insieme; return !!v && !v[0] && !v[1] }
+const mosso = (m) => { const v = m.userData?.insieme; return !!v && v[0] > 0 && !v[1] }
 const numeri = new WeakMap()
-/** Quanto un materiale segue i colori comuni e quanto si sporca di neve al piede. */
+/** Quanto un materiale segue i colori comuni, quanto si sporca di neve al piede e quanta neve ci si posa quando nevica (terzo numero, 1 se manca). */
 export function materia(m) {
-  let u = numeri.get(m); if (!u) numeri.set(m, (u = { value: new THREE.Vector2(1, 1) }))
-  const v = m.userData?.insieme; if (v) u.value.set(v[0], v[1]); else if (m.isShaderMaterial || m.transparent) u.value.set(m.transparent ? 0.6 : 0, 0)
+  let u = numeri.get(m); if (!u) numeri.set(m, (u = { value: new THREE.Vector3(1, 1, 1) }))
+  const v = m.userData?.insieme; if (v) u.value.set(v[0], v[1], v[2] ?? (m.transparent ? 0 : 1)); else if (m.isShaderMaterial || m.transparent) u.value.set(m.transparent ? 0.6 : 0, 0, 0)
   return u
 }
 /** Fuori dall'attacco a terra (chi si muove: sciatori, sci, veicoli). Si può chiamare quando si vuole, anche a scena avviata. */
 export function senzaPiede(o, colori = 1) {
-  o.traverse?.((q) => { for (const m of Array.isArray(q.material) ? q.material : q.material ? [q.material] : []) { if (!m.userData.insieme) { m.userData.insieme = [colori, 0]; materia(m) } } })
+  o.traverse?.((q) => { for (const m of Array.isArray(q.material) ? q.material : q.material ? [q.material] : []) { if (!m.userData.insieme) { m.userData.insieme = [colori, 0]; materia(m); m.needsUpdate = true } } })
   if (o.isMaterial) { o.userData.insieme = [colori, 0]; materia(o) }
   return o
 }
@@ -278,7 +309,7 @@ Object.defineProperty(PRO, 'onBeforeCompile', {
   get() {
     let g = chiavi.get(this); if (g) return g
     const m = this, suo = propri.get(m)
-    g = function (s, r) { suo?.call(m, s, r); aggancia(m, s) }; g.toString = () => 'insieme:' + (nudo(m) ? 'manto:' : '') + (suo ? suo.toString() : '') // three.js riconosce i materiali uguali da qui
+    g = function (s, r) { suo?.call(m, s, r); aggancia(m, s) }; g.toString = () => 'insieme:' + (nudo(m) ? 'manto:' : mosso(m) ? 'mosso:' : '') + (suo ? suo.toString() : '') // three.js riconosce i materiali uguali da qui
     chiavi.set(m, g); return g
   },
 })

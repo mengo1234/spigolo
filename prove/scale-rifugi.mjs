@@ -6,7 +6,7 @@ import { STRATI } from '../src/disegni-misure.js'
 import { suoli } from './slitte-terra.mjs'
 
 // Intercetta gli argomenti effettivi anche se cambia il singolo rifugio.
-let accesso
+const accessi = []
 const gancio = registerHooks({ load(url, contesto, poi) {
   const r = poi(url, contesto)
   if (url.endsWith('/scale-rifugi.js')) return { ...r, source: r.source.toString().replace(
@@ -26,20 +26,19 @@ const raggio = new T.Ray(new T.Vector3(), new T.Vector3(0,-1,0)), punto = new T.
 let viste = 0
 
 for (const nome of Object.keys(VERI)) {
-  accesso = null
+  accessi.length = 0
   globalThis.rilevaScala = (C,...dati) => {
-    assert.equal(accesso,null)
-    assert.deepEqual(C.M4,new T.Matrix4())
     // Lascia in vista gli arredi originari senza la scala. Qui misuriamo
     // se il loro ingombro interferisce con i nuovi volumi.
-    accesso = dati
+    accessi.push([dati, C.M4.clone()]) // la scala può essere girata: sotto si misura nel suo sistema
     C.n += 3
     C.nc += 3
   }
   const edificio = costruisci({tipo:'rifugio',nome})
   delete globalThis.rilevaScala
-  if (!accesso) continue
-  const C = new Cantiere()
+  if (nome !== 'Enzianhütte') assert(accessi.length <= 1)
+  for (const [accesso, M4] of accessi) {
+  const C = new Cantiere(), inverso = M4.clone().invert()
   scalaRifugio(C,...accesso)
   assert.equal(C.n,3)
   assert.equal(C.nc,3)
@@ -59,8 +58,8 @@ for (const nome of Object.keys(VERI)) {
     liberi.push(spazio(d-.076,d+.076,z+(pilastro ? pilastro+.02 : .14),z+1,quota+.12,y+1))
   }
   for (const {v} of edificio.maglie) for (let k=0; k<v.length; k+=39) {
-    if (Math.max(v[k+2],v[k+15],v[k+28])<z-.5 || Math.min(v[k+2],v[k+15],v[k+28])>z+1) continue
-    punti.forEach((p,j) => p.fromArray(v,k+j*13))
+    punti.forEach((p,j) => p.fromArray(v,k+j*13).applyMatrix4(inverso))
+    if (Math.max(P.a.z,P.b.z,P.c.z)<z-.5 || Math.min(P.a.z,P.b.z,P.c.z)>z+1) continue
     assert(liberi.every(q => !q.intersectsTriangle(P)), 'ostacolo nel varco ' + nome + ' ' + P.a.toArray())
   }
   const s = new Set(), lati = new Set(), facce = []
@@ -91,7 +90,8 @@ for (const nome of Object.keys(VERI)) {
   assert.equal(lati.size,ringhiera ? 2 : 0)
   assert(s.has(STRATI.metallo) && s.has(STRATI.neve))
   assert(s.has(piano.base.userData.tipo==='legno' ? STRATI.legno : STRATI.sasso))
-  const H = suolo && nome !== 'capanna' ? suolo(nome,edificio.terra) : null
+  const Hc = suolo && nome !== 'capanna' ? suolo(nome,edificio.terra) : null
+  const H = Hc && ((u,w) => { punto.set(u,0,w).applyMatrix4(M4); return Hc(punto.x,punto.z) })
   const cime = new Set(), terreno = []
   if (H && ['Kalcheralm','Saxnerhütte',"Ratschingser Stub'n"].includes(nome)) {
     const ingombro = spazio(a-.14,b+.14,z,z+gradini*passo+.003,quota-.2,y+2)
@@ -126,9 +126,10 @@ for (const nome of Object.keys(VERI)) {
   assert(finali.reduce((a,b)=>a+b,0)<3200)
   console.log(nome, (b-a).toFixed(1)+' m', [...cime], 'mm, triangoli 0/1', maglie.map(m=>m.v.length/39), 'AO', finali, H ? 'mm scoperti '+terreno+'; scarto ultimo '+delta : '')
   if (H) {
-    assert(Math.abs(delta)<15)
+    assert(Math.abs(delta)<15, "ultimo gradino fuori quota " + nome + " " + delta)
     assert(terreno.every(m => m>0), 'pedata sepolta ' + nome + ' ' + terreno)
   }
   if (nome!=='capanna') viste++
+  }
 }
-assert.equal(viste,10)
+assert.equal(viste,11)

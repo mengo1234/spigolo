@@ -20,7 +20,7 @@ void battito(inout vec4 a, inout vec4 b, inout vec4 c) {
     if (bulbo) gMimica = ang;
     // Alla chiusura il bulbo rientra sotto il bordo. I due lembi
     // si incontrano senza la seconda apertura del cranio maestro.
-    vec3 asse = bulbo ? avanti * .0016 : vec3(cella(39).y, cella(40).y, cella(41).y) * (.0012 * pal);
+    vec3 asse = bulbo ? avanti * .0016 : vec3(cella(39).y, cella(40).y, cella(41).y) * (.0024 * pal);
     a.w -= asse.x * chiudi;
     b.w -= asse.y * chiudi;
     c.w -= asse.z * chiudi;

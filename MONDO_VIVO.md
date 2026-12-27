@@ -35,14 +35,17 @@ Chi ha bisogno di un gesto non legge né la fotocamera né i tasti: ascolta `viv
 
 | `che` | corpo | joystick |
 |---|---|---|
-| `mira` | braccia tese avanti, come se tenessi il fucile | grilletto sinistro, tasto mirino |
+| `mira` | braccia tese avanti, come se tenessi il fucile | grilletto sinistro, tasto mirino. Le levette aggiungono `svelta: true`: `dx, dy` sono già il punto esatto, non vanno ammorbiditi |
 | `spara` | mentre miri, tira indietro una mano | grilletto destro, tasto sparo |
 | `parla` | alza una mano e salutala | triangolo o Y, tasto fumetto |
 | `si`, `no` | pollice della scelta: piegati a destra o a sinistra e tieni | croce destra o sinistra, tocco sulla scelta |
 | `zaino` | mano alla schiena | quadrato o X, tasto zaino |
-| `usa` | gesto dell'oggetto che hai in mano | cerchio o B, tasto oggetto |
+| `usa` | gesto dell'oggetto che hai in mano | a piedi, vicino a un mezzo e alla guida: cerchio o B; sugli sci: croce su, o grilletto destro se non hai un'arma; E; tasto oggetto |
+| `cambia` | – | L1 o LB, G: passa dall'arma alla cosa da lanciare e viceversa |
 | `attacchi` | da fermi, chinati con le mani agli scarponi per 1,6 s | F, croce giù, pulsante verde: togliersi e rimettersi gli sci, raccogliere, rubare, o quello che offre `mondo.pedone.offri` |
-| `resa` | tutte e due le mani in alto, tieni | tieni premuto `usa` |
+| `resa` | tutte e due le mani in alto, tieni | tieni premuto `usa` (sugli sci: croce su) |
+
+Il resto del pad: A o croce salta (tieni e molla), sugli sci B o cerchio racchetta (con la tavola spinge il piede; `comandi.mestiere` decide quando premi), R1 o RB tiene la presa in volo e a piedi fa correre, la levetta sinistra schiacciata è l'uovo, la destra schiacciata guarda dietro. Mentre ci sono i tasti dei trick a schermo (`comandi.combo.vive`) i quattro tasti colorati vanno a loro e non escono comandi. Per far tremare le mani: `comandi.trema(forza, ms)`, mai `playEffect` o `navigator.vibrate` diretti (`src/tremito.js` mescola tutto e rispetta la scelta in pausa).
 
 Il joystick manda i suoi comandi da `src/comandi.js`; quelli del corpo li manda il modulo che li inventa, passando da `src/gesti.js`. In prova si simulano con `vivo.manda('comando', …)`.
 
@@ -125,6 +128,20 @@ mondo.cielo.auto = false           // chi racconta una storia ferma il pomeriggi
 - `mondo` qui è il mondo aperto (`scena.ap`). Il sole sorge verso le 6:50 e tramonta verso le 17:40; luce d'oro dalle 16:30, crepuscolo fino alle 18:40, poi notte piena con luna e finestre accese.
 - **Chi vuole il buio chiama `ora`**: sole, luna, neve, foschia, finestre, insegne ed esposizione seguono insieme. Non scurire a parte luci, nebbia o materiali: si scurirebbe due volte.
 - Le finestre e le lampade leggono `LUCE.uGiorno` (y = finestre accese, w = notte 0-1). Il chiarore sulla neve attorno ai rifugi lo mette il cielo da solo.
+
+## La nevicata (`mondo.nevicata`, `src/nevicata.js`)
+Quando il tempo è `nevicata` o `bufera` la neve si accumula da sola, e quando smette se ne va piano. Quattro numeri da 0 a 1: `posata` (tetti, staccionate, tavoli, sassi, rami), `addosso` (persone, mezzi, animali), `pista` (la fresca sul battuto, fino a 17 cm), `fuori` (in più fuori pista, fino a 26 cm).
+```js
+mondo.nevicata.imposta({ posata: 1, addosso: 0.6, pista: 1, fuori: 1 })  // subito, senza aspettare
+mondo.nevicata.sotto(x, z, margine)                                      // metri di neve nuova in quel punto
+```
+- Un oggetto nuovo non deve fare niente: ci si posa da sola sulle facce in su. Sotto tetti di rifugi, stazioni e case del paese non nevica (li disegna `src/suolo.js`).
+- Un materiale che non deve imbiancarsi: terzo numero, `materiale.userData.insieme = [colori, piede, 0]`.
+- Chi scrive uno shader da sé (`insieme = [0, 0]`) legge `uFresca`: x posata, y pista, z quanta ne cade adesso, w fuori.
+- La fisica la legge `src/neve.js`: con la fresca si affonda, si frena, si fa polvere e il ghiaccio sparisce.
+- `nevicata.pesta(x, z)` pesta la neve in un punto, `pestata(x, z)` dice quanto lo è (0-1), `umida` quanto il sole l'ha bagnata. Chi scia arriva con `d.pestata` e `d.pesante`.
+- Il tasto «Tempo» della cartina ferma il tempo scelto (`TEMPO.scelto`, `src/aspetto.js`). Le storie mettono `cielo.auto = false` e comandano loro.
+- Prova: `node prove/nevicata.mjs` (i conti), `node prove/nevicata.mjs foto cartella` (le viste, e che nessun punto dello schermo resti senza valore).
 
 ## Stare nell'insieme (luce, neve, contatto)
 Ogni materiale di three.js riceve da solo stesso sole, stesso cielo, stessa aria, ombre di monti e nuvole, colori da cose vere e neve al piede (`src/luce.js`). Chi scrive un modello non deve fare niente. Le eccezioni:
