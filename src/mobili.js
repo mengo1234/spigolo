@@ -3,7 +3,8 @@
 // diventano un corpo vero (urti-conti.js, sfuse.js) col suo peso. Quando torna la calma qualcuno li rimette in piedi.
 import * as THREE from 'three'
 import { SCIATORE } from './urti-conti.js'
-import { misura } from './sfuse.js'
+import { misura, triangoli } from './sfuse.js'
+import { pezziPiano } from './gusci.js'
 import { forma, firma, Zuppa } from './appoggi.js'
 import { perLivello } from './qualita.js'
 
@@ -25,9 +26,9 @@ const TIPI = {
   rastrelliera: { massa: () => 70, dentro: (o) => scatola(o.L / 2 + 0.4, -0.3, 1.16, 0.55), pianta: (o) => [o.L / 2, 0.12], alto: 1, corpo: (o) => [[0, 0.5, 0], [o.L / 2 + 0.2, 0.5, 0.45]] },
 }
 
-/** In quante scatole si divide al massimo un mobile per gli urti, quanti millisecondi al quadro per preparare i triangoli attorno, e quanti mobili al quadro stacca uno scoppio. */
-const CONTATTI = { scatole: 14, ms: 1.2, onda: 4 }
-perLivello(CONTATTI, { leggera: { scatole: 7, ms: 0.5, onda: 2 }, media: { scatole: 10, ms: 0.8, onda: 3 }, ultra: { scatole: 18, ms: 1.6, onda: 5 } })
+/** In quante scatole si divide al massimo un mobile per gli urti, quanti millisecondi al quadro per preparare i triangoli attorno, quanti mobili al quadro stacca uno scoppio, e quanti millisecondi se qualcosa sta già cadendo e i triangoli non sono pronti. */
+const CONTATTI = { scatole: 14, ms: 1.2, onda: 2, subito: 6 }
+perLivello(CONTATTI, { leggera: { scatole: 7, ms: 0.5, onda: 1 }, media: { scatole: 10, ms: 0.8, onda: 1 }, ultra: { scatole: 18, ms: 1.6, onda: 3 } })
 
 export class Mobili {
   constructor(mondo) { this.M = mondo; this.gruppi = []; this.via = []; this.onda = []; this.t = 0; this.conti = { mossi: 0, rotti: 0 } }
@@ -39,6 +40,15 @@ export class Mobili {
   }
   /** I triangoli fermi (pavimenti, pali, muri, ringhiere, tavoli ancora in piedi) degli edifici vicini a (x, z). Se l'indice non è pronto si finisce subito (pochi millesimi): caselle e bordi si fanno poi solo dove si tocca. */
   zuppe(x, z, r) { const L = []; for (const g of this.gruppi) if (g.pezzi.some((q) => Math.abs(q.x - x) < 7 + r && Math.abs(q.z - z) < 7 + r)) { const Z = this.zuppa(g); Z.avanti(); L.push(Z) } return L }
+  /** Chi cade ha già i triangoli su cui fermarsi? Se no si preparano adesso, a fette, e le cose restano a mezz'aria per quei pochi fotogrammi: succede solo a un edificio appena raggiunto. */
+  pronti(L) {
+    if (!L.size) return true; let ok = true; for (const g of this.gruppi) {
+      if (g.Z?.pronta && g.Z.firma === this.firma(g)) { g.attesa = 0; continue } let serve = false; for (const s of L) { const [x, , z] = s.c.p, r = 7 + s.c.raggio; if (Math.abs(g.x - x) < 60 && Math.abs(g.z - z) < 60 && g.pezzi.some((q) => Math.abs(q.x - x) < r && Math.abs(q.z - z) < r)) { serve = true; break } }
+      if (serve && (g.attesa = (g.attesa ?? 0) + 1) < 20 && !this.zuppa(g).avanti(CONTATTI.subito)) ok = false
+    } return ok
+  }
+  /** Lo stesso attorno a un punto: per chi sta per far cadere qualcosa lì. Vero quando è pronto. */
+  scalda(x, z, r, ms) { for (const g of this.gruppi) if (g.pezzi.some((q) => Math.abs(q.x - x) < 6 + r && Math.abs(q.z - z) < 6 + r) && !this.zuppa(g).scalda(x, z, r, ms)) return false; return true }
   /** Una volta per fotogramma basta. */
   firma(g) { if (g.visto !== this.t) { g.visto = this.t; g.firma = firma(g.R) } return g.firma }
   zuppa(g) {
@@ -83,7 +93,7 @@ export class Mobili {
       const f = !rotto && T.corpo?.(o), B = f ? { c: new THREE.Vector3(...f[0]), m: f[1] } : misura(G), u = rotto ? [v[0] + tra(-1.2, 1.2), v[1] + tra(0.3, 1.6), v[2] + tra(-1.2, 1.2)] : [...v]
       const s = F.lancia('mobile', q.m, u, rotto ? null : [0, 0, 0], { o: G, scatola: B, R: { massa: rotto ? massa / pezzi.length : massa, di: T.di ?? 'legno', mobile: true, aria: o.tipo === 'ombrellone' && o.aperto ? 0.5 : 0.06 } }); if (!s) { G.parent.remove(G); continue }
       if (!rotto && T.angoli) s.c.angoli = T.angoli(o).map((a) => [a[0] - B.c.x, a[1] - B.c.y, a[2] - B.c.z]), s.c.raggio = Math.max(...s.c.angoli.map((a) => Math.hypot(...a)))
-      const Y = forma(G, B.c, CONTATTI.scatole); s.c.punti = Y.punti; s.c.pezzi = Y.pezzi; s.c.raggio = Y.raggio // tocca con la sua forma vera, non con la scatola
+      const Y = forma(G, B.c, CONTATTI.scatole); s.c.punti = Y.punti; s.c.pezzi = Y.pezzi; s.c.raggio = Y.raggio; s.c.passi = () => pezziPiano(triangoli(G, B.c)) // tocca con la sua forma vera, non con la scatola
       if (J) s.c.spingi(J.map((j) => j / pezzi.length), ...(rotto ? s.c.p : K)); L.push(s)
     }
     // quello che ci stava sopra e chi ci stava seduto o ci ballava vanno giù con lui
@@ -110,9 +120,14 @@ export class Mobili {
   scoppio(x, z, raggio, forza) {
     for (const q of [...this.vicini(x, z, raggio)].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))) { const dx = q.x - x, dz = q.z - z, l = Math.hypot(dx, dz) || 0.2, k = 1 - l / (raggio + q.raggio), massa = q.o.massa ?? q.T.massa(q.o), v = forza * k * limita(26 / (massa + 6), 0.28, 1.1); if (k <= 0.05 || v < 1.1 || this.bimbo(q)) continue
       this.onda.push([q, { J: [dx / l * v * massa, v * massa * 0.75, dz / l * v * massa], K: [q.x - dx / l * 0.3 + tra(-0.3, 0.3), q.y + 0.1, q.z - dz / l * 0.3 + tra(-0.3, 0.3)], v: [dx / l * v * 0.5, v * 0.5, dz / l * v * 0.5], forte: forza * k }]) }
-    this.arriva()
+  } // si comincia al prossimo fotogramma: in quello del botto c'è già tanto altro
+  /** Prima che un mobile parta si preparano i triangoli dove cadrà, a fette: intanto resta dov'è. */
+  arriva() {
+    const t = performance.now(), resta = () => CONTATTI.subito - (performance.now() - t); for (let n = 0; this.onda.length && n < CONTATTI.onda && resta() > 0;) {
+      const [q, colpo] = this.onda[0], g = this.gruppi.find((g) => g.R === q.R); if (g && !q.via && (this.fermi = (this.fermi ?? 0) + 1) < 24 && !this.zuppa(g).scalda(q.x, q.z, q.raggio + 0.8, resta())) return
+      this.fermi = 0; this.onda.shift(); if (g && !q.via) { this.stacca(q, colpo); n++ }
+    }
   }
-  arriva() { for (let n = 0; this.onda.length && n < CONTATTI.onda;) { const [q, colpo] = this.onda.shift(); if (!q.via && this.gruppi.some((g) => g.R === q.R)) { this.stacca(q, colpo); n++ } } }
 
   /** Manca il posto a questa persona? (il suo tavolo è ancora per terra) */
   manca(p) { if (!this.via.length || !(p.d.fa === 'siede' || p.d.sul)) return false; W.set(p.d.x, 0, p.d.z).applyMatrix4(p.gruppo.G.matrixWorld); return this.via.some((q) => q.T.sopra && Math.hypot(q.x - W.x, q.z - W.z) < q.raggio + 0.7) }

@@ -131,17 +131,31 @@ const SCENE = {
   // si arriva a un rifugio e subito salta tutto: quanto dura il fotogramma peggiore, senza contare il disegno (RIFUGI=quanti)
   arrivo: async () => {
     for (let n = 0; n < +(process.env.RIFUGI ?? 3); n++) {
-      const che = await p.evaluate(async (n) => {
+      const che = await p.evaluate(async (n, attesa) => {
         const M = T.M, q = M.festa.posti[n * 2 % M.festa.posti.length], prima = new Set(M.mobili.gruppi.map((g) => g.R)), A = (T.A = { q, i: 0, vero: T.sc.disegna, t: [] }); T.fissa = null; T.X.azione.crea(); T.metti(q.x + 14, q.z + 14, 0, 0); T.sc.disegna = () => {}
         const fine = performance.now() + 6e4; while (performance.now() < fine && !A.g) { T.d.v = 0; T.passo(); A.i++; await new Promise((r) => setTimeout(r, 6)); A.g = M.mobili.gruppi.find((g) => g.pezzi.length > 4 && !prima.has(g.R) && Math.hypot(g.x - q.x, g.z - q.z) < 45 && M.persone?.sfuse) }
-        if (!A.g) { T.sc.disegna = A.vero; return null } A.o = [...A.g.pezzi].sort((a, b) => a.y - b.y).find((o) => !M.mobili.bimbo(o)); A.pronta = A.g.Z?.pronta ?? false; return q.nome
-      }, n); if (!che) { console.log('arrivo', n, 'nessun mobile'); continue }
+        if (!A.g) { T.sc.disegna = A.vero; return null } A.o = [...A.g.pezzi].sort((a, b) => a.y - b.y).find((o) => !M.mobili.bimbo(o)); for (let k = 0; k < attesa; k++) { T.d.v = 0; T.passo(); if (k % 4 === 0) await new Promise((r) => setTimeout(r, 2)) } A.pronta = A.g.Z?.pronta ?? false; return q.nome
+      }, n, +(process.env.ATTESA ?? 0)); if (!che) { console.log('arrivo', n, 'nessun mobile'); continue }
       const spia = await registra(); await p.evaluate(() => { const { A, d, X, S, sc } = T, o = A.o, a = performance.now(); X.azione.granate.scoppia(S, sc, X.azione, o.x + 1.2, o.y + 0.2, o.z + 0.6, 'granata'); A.botto = performance.now() - a; d.v = 0; T.passo(); A.t.push(performance.now() - a) }); await chiConsuma(spia)
       console.log('arrivo', n, await p.evaluate(async () => { const { A, M } = T, o = A.o, t = A.t
         for (let k = 0; k < 120; k++) { const a = performance.now(); T.d.v = 0; T.passo(); t.push(performance.now() - a); await new Promise((r) => setTimeout(r, 2)) } T.sc.disegna = A.vero
         const f = [...t].sort((a, b) => b - a), dy = M.altezza(o.x + 6, o.z + 5); T.fissa = { da: [o.x + 6, Math.max(dy + 1, o.y + 2.6), o.z + 5], a: [o.x, o.y + 0.6, o.z] }; await T.vai(0.1)
         return JSON.stringify({ rifugio: A.q.nome, attesa: A.i, eraPronta: A.pronta, triangoli: A.g.Z?.n, mossi: M.mobili.conti.mossi, sfuse: M.persone.sfuse.tutte.length, svegli: M.persone.sfuse.svegli.size, botto: Math.round(A.botto), 'botto e primo': Math.round(t[0]), peggiore: Math.round(f[0]), quando: t.indexOf(f[0]), poi: f.slice(1, 5).map(Math.round), mediana: +f[60].toFixed(1) }) })); await scatta(`arrivo-${n}`)
     }
+  },
+  // una granata contro il muro di un rifugio, un fotogramma dopo l'altro: il buco compare intero e i pezzi volano (CASA=nome, QUADRI=quali)
+  muro: async () => {
+    const quadri = (process.env.QUADRI ?? '0,4,8,11,14,24,60,500').split(',').map(Number)
+    console.log('muro', await p.evaluate(async (casa) => {
+      const { EDIFICI } = await import('/src/breccia.js'), M = T.M, q = M.festa.posti.find((q) => q.nome.includes(casa)) ?? M.festa.posti[0]; T.X.azione.crea(); T.fissa = null; T.metti(q.x + 14, q.z + 14, 0, 0)
+      const fine = performance.now() + 5e4; let E = null; while (performance.now() < fine && !E) { T.d.v = 0; T.passo(); await new Promise((r) => setTimeout(r, 4)); E = [...EDIFICI].find((e) => e.box && Math.hypot(e.R.matrixWorld.elements[12] - q.x, e.R.matrixWorld.elements[14] - q.z) < 40) } if (!E) return 'nessuna casa'
+      for (let i = 0; i < 90; i++) { T.d.v = 0; T.passo(); if (i % 5 === 0) await new Promise((r) => setTimeout(r, 2)) }
+      const b = E.box, W = E.R.matrixWorld, P = E.R.position.constructor, inv = W.clone().invert(); let m = null // il muro più grande a un metro e venti dalla neve: le fondamenta stanno sotto
+      for (let k = 0; k <= 8; k++) for (const [x, z] of [[b[0] + (b[3] - b[0]) * k / 8, b[5] - 2], [b[0] + (b[3] - b[0]) * k / 8, b[2] + 2], [b[0] + 2, b[2] + (b[5] - b[2]) * k / 8], [b[3] - 2, b[2] + (b[5] - b[2]) * k / 8]]) { const c = new P(x, 0, z).applyMatrix4(W); c.y = M.altezza(c.x, c.z) + 1.2; for (const s of M.brecce.superfici(E, c.applyMatrix4(inv), 3)) { const q = s.p.clone().addScaledVector(s.n, 0.5).applyMatrix4(W), su = q.y - M.altezza(q.x, q.z); if (s.strato !== 'vetro' && Math.abs(s.n.y) < 0.2 && su > 0.8 && su < 2 && (!m || s.area > m.area)) m = s } }
+      if (!m) return 'nessun muro'; const g = m.p.clone().addScaledVector(m.n, 0.5).applyMatrix4(W), n = m.n.clone().transformDirection(W), lato = new P(n.z, 0, -n.x), o = g.clone().addScaledVector(n, 7).addScaledVector(lato, 3); T.fissa = { da: [o.x, Math.max(M.altezza(o.x, o.z) + 1.2, g.y + 0.6), o.z], a: [g.x, g.y + 0.1, g.z] }; await T.vai(0.1); T.muro = { g, E, n: 0 }; return E.R.name + ' ' + m.strato + ' ' + m.area.toFixed(1)
+    }, process.env.CASA ?? 'Saxner')); await scatta('muro-prima'); await p.evaluate(() => { const { g } = T.muro; T.muro.b = T.M.brecce.conti.brecce; T.X.azione.granate.scoppia(T.S, T.sc, T.X.azione, g.x, g.y, g.z, 'granata') })
+    const orlo = () => p.evaluate(() => { const L = []; T.muro.E.R.traverse((o) => { if (!o.isMesh || !o.geometry.attributes.grana) return; let v = true; for (let q = o; q; q = q.parent) v &&= q.visible; let n = 0; const f = o.onBeforeRender; o.onBeforeRender = (...a) => { n++; return f?.apply(o, a) }; L.push([o, v, () => n, f]) }); T.sc.disegna(0); return L.map(([o, v, n, f]) => { o.onBeforeRender = f; const S = o.geometry.boundingSphere; return [v, n(), o.geometry.attributes.position.count, o.layers.mask, o.material.visible, o.material.version, o.parent.userData.tipo, S && S.radius.toFixed(2), [...(S?.center ?? [])].map((v) => v.toFixed(1)).join('/')].join(' ') }).join(' | ') })
+    for (const q of quadri) { console.log(q, await p.evaluate((q) => { const Q = T.muro, vero = T.sc.disegna; T.sc.disegna = () => {}; while (Q.n < q - 1) { T.d.v = 0; T.passo(); Q.n++ } T.sc.disegna = vero; if (Q.n < q) { T.d.v = 0; T.passo(); Q.n++ } return JSON.stringify({ buchi: T.M.brecce.conti.brecce - Q.b, inCoda: T.M.brecce.lavori.length + !!T.M.brecce.corrente, svegli: T.M.persone.sfuse.svegli.size }) }, q)); await scatta(`muro-${q}`); if (process.env.ORLO) console.log('  orlo', await orlo()) }
   },
   // il chiosco del bar: piano lo ferma, spingendo cede, di slancio si spacca; la motoslitta apre un buco; una carica lo butta giù. CASI=piano,slancio,slitta,scoppio
   chiosco: async () => {
