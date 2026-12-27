@@ -9,6 +9,7 @@ import { OmbreLontane } from './ombre-lontane.js'
 import { Suolo } from './suolo.js'
 import { Bosco } from './alberi.js'
 import { Mughi } from './mughi.js'
+import { sottoTorre, torreScoiattoli } from './torre-scoiattoli.js'
 import { Impianti, annesso, ANNESSI, inStazione } from './impianti.js'
 import { provini } from './materia.js'
 import { sostegni, quotaFune } from './linea.js'
@@ -99,7 +100,7 @@ export class Aperto {
       },
       () => this.piazzaAnnessi(), () => posaRifugi(M.rifugi), () => this.paesaggio.ricuci(), () => this.spiana(),
       () => this.paesaggio.scava(), () => this.paesaggio.carta(),
-      () => this.luci(), () => this.volta_(), () => this.terreno(), () => this.piantaBosco(), () => this.risalite(), () => this.rifugi(),
+      () => this.luci(), () => this.volta_(), () => this.terreno(), () => this.piantaBosco(), () => this.risalite(), () => torreScoiattoli(this), () => this.rifugi(),
       () => { this.paese = new Paese(this); const S = scarpate(this, this.paese.scarpate); this.cumuli.push(...S); this.scena.add(...S) }, () => this.paesaggio.costruisci(),
       () => { this.pianoValle = this.stazioni?.find(o => o.userData.pianoValle)?.userData.pianoValle() },
       () => { this.suolo = new Suolo(this); this.rilievo = new Rilievo(this); this.rilievo.scalda() },
@@ -219,7 +220,7 @@ export class Aperto {
   }
 
   bosco(x, z, h, margine) {
-    if (margine > -4 || this.paese?.occupato(x, z) || (Math.abs(x - this.paesaggio.centro[0]) < 110 && this.paesaggio.riva(x, z) < 8)) return 0
+    if (margine > -4 || sottoTorre(x, z) || this.paese?.occupato(x, z) || (Math.abs(x - this.paesaggio.centro[0]) < 110 && this.paesaggio.riva(x, z) < 8)) return 0
     const vero = this.coperto(x, z)
     for (const i of this.impianti) { const dx = x - i.valle[0], dz = z - i.valle[1], t = dx * i.ux + dz * i.uz; if (t > -22 && t < i.L + 22 && Math.abs(dx * i.uz - dz * i.ux) < 10) return 0 }
     for (const i of this.impianti) if (Math.hypot(x - i.valle[0], z - i.valle[1]) < 34 || Math.hypot(x - i.monte[0], z - i.monte[1]) < 34) return 0 // spiazzo delle stazioni

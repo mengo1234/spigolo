@@ -3,7 +3,8 @@
  *  coi loro depositi (dalla quarta riga in giù): disegnate anche come case, facevano capannoni che non esistono. */
 export const TOLTE = [[-627.6, 781.2], [50.7, 429.8], [53.1, 438.3], [-1434, 1434], [792.4, -1436], [34.2, -1385], [89, -1397], [59.3, -1402], [256.5, -1315.2], [269.2, -1301.4],
   [6.3, 512.4], [-265.5, -936.9], [-691.2, 748.3], [-758.1, 299.5], [-756.8, 315.3], [-1528.6, 1248.9], [-1527.4, 1260.5], [1263.1, 162.2],
-  [1326.2, 1062.2], [164.5, 399.4], [173.3, 386.8], [757.9, 1319.2], [-126.6, 505.5], [-111.8, 507.2], [-195.8, 1296.5]]
+  [1326.2, 1062.2], [164.5, 399.4], [173.3, 386.8], [757.9, 1319.2], [-126.6, 505.5], [-111.8, 507.2], [-195.8, 1296.5],
+  [186, 310]] // l'ultima è la torre di legno nel bosco: src/torre-scoiattoli.js
 
 /** Come sono fatte le case di qui, tipo per tipo. Lettere dei lati: F davanti (+v), R dietro, D destra (+u), S sinistra.
  *  Balconi: 'F1' = primo piano davanti; 'F*' = tutti i piani; 'D2:0.5@-0.2' = largo mezza facciata, spostato a sinistra di un quinto.
