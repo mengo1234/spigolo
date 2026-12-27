@@ -410,16 +410,15 @@ function texture() {
 
 const PUNTINI = /* glsl */`
   float pu=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-  if(pu>=vSoglie.x || pu<vSoglie.y) discard;`
+  float svela_=min(vSoglie.x,1.-vSoglie.y), orla_=1.; if(svela_*4.+pu<1.) discard;`
 // un ramo fra chi guarda e chi scia si fa trasparente, in un tondo attorno a chi scia: nel bosco si vede sempre dove si va
 const DAVANTI = `
-  float svela_=1., orla_=1.;
-  if(uChi.w>0.){ vec3 o_=(viewMatrix*vec4(uChi.xyz,1.)).xyz; if(o_.z<-1.5 && o_.z>-16.){ float d_=length(vViewPosition.xy/max(vViewPosition.z,.05)-o_.xy/o_.z)*-o_.z; if(uAlVolante<.5 || distance(-vViewPosition,o_)>8.) svela_=1.-.75*smoothstep(3.4,1.3,d_)*smoothstep(.5,1.8,-vViewPosition.z-o_.z); } }`
+  if(uChi.w>0.){ vec3 o_=(viewMatrix*vec4(uChi.xyz,1.)).xyz; if(o_.z<-1.5 && o_.z>-16.){ float d_=length(vViewPosition.xy/max(vViewPosition.z,.05)-o_.xy/o_.z)*-o_.z; if(uAlVolante<.5 || distance(-vViewPosition,o_)>8.) svela_*=1.-.75*smoothstep(3.4,1.3,d_)*smoothstep(.5,1.8,-vViewPosition.z-o_.z); } }`
 // quanto resta lo dicono i quattro campioni di ogni punto dello schermo, non i puntini: un velo, non una retina
 const VELATO = '\ndiffuseColor.a*=orla_; if(svela_<.999){ diffuseColor.a*=min(1.,floor(svela_*4.+pu)*.25); if(diffuseColor.a<.02) discard; }'
 // un piano visto di taglio è solo una riga scura: si dirada prima di arrivarci
 const TAGLIO = `
-  if(vFronda<-.1 && pu>7.*abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),normalize(vViewPosition)))-.35) discard;`
+  if(vFronda<-.1) svela_*=clamp(7.*abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),normalize(vViewPosition)))-.35,0.,1.); if(svela_*4.+pu<1.) discard;`
 // il pieno in mezzo ai rami si ritira verso il tronco mentre ci si avvicina, prima in basso; in cima, lontana metri dagli occhi, resta. Niente puntini: sparisce dietro ai rami
 const ADDOSSO = 'float ritira_=1.; if(fronda<-.5){ ritira_=max(fronda<-.8 ? smoothstep(4.5,12.,lontananza) : smoothstep(6.,20.,lontananza), fronda<-.8 ? smoothstep(.25,1.,position.y)*.55 : 0.); vSoglie.x*=smoothstep(.12,.42,ritira_); }'
 // Vento, sole e tempo sono gli stessi per tutto il bosco. uVento: 0 fermo, 1 brezza.
@@ -533,7 +532,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7], foto = false
             if(vFronda>3.9){ // un cuscino: si sbriciola dai bordi mentre si scarica, e l'orlo non è mai una riga dritta
               vec2 l_=vec2((vMapUv.x-.7539)/.0547,(vMapUv.y-.2552)/.0729); vec2 b_=min(l_,1.-l_); float orlo_=min(max(0.,b_.x-.165)*3.0,max(0.,b_.y-.13)*3.2), n_=.55*g2.r+.35*g2.b+.5*g1.r-.42+(length(vViewPosition)<9. ? (texture2D(uPolvere,piano_*5.3).a-.42)*.85*(1.-smoothstep(5.,9.,length(vViewPosition))) : 0.), aghi_=texture2D(map,vec2(RX+fract(l_.x*1.3+l_.y*.4)*RW,.36+fract(l_.y*1.6)*.5)).a;
               if(vManca>.93) discard; float qui_=min((orlo_-.03-(.62*n_+.17*(1.-aghi_))*(1.-.6*smoothstep(12.,30.,length(vViewPosition)))-vManca*1.15),(vAlto-.22-.3*n_)*1.5);
-              { float taglio_=dot(normalize(vNormal),normalize(vViewPosition)); qui_=min(qui_,(taglio_-(.10+.62*max(0.,n_-.12)+.10*g2.b)*(1.-smoothstep(16.,34.,length(vViewPosition))))*.8); orla_=clamp(qui_/max(fwidth(qui_),1e-4)+.5,0.,1.); if(orla_<.02) discard; } /* il profilo lo fa la polvere, non lo spigolo delle facce */ if(length(vViewPosition)<1.1 && pu>length(vViewPosition)*1.6-.75) discard;
+              { float taglio_=dot(normalize(vNormal),normalize(vViewPosition)); qui_=min(qui_,(taglio_-(.10+.62*max(0.,n_-.12)+.10*g2.b)*(1.-smoothstep(16.,34.,length(vViewPosition))))*.8); orla_=clamp(qui_/max(fwidth(qui_),1e-4)+.5,0.,1.); if(orla_<.02) discard; } /* il profilo lo fa la polvere, non lo spigolo delle facce */ svela_*=clamp(length(vViewPosition)*1.6-.75,0.,1.);
               soffice_=.35*g2.b+.3*g2.r; }
             colto.rgb=vec3(.76,.785,.835)*(.84+.32*(g2.b-.3)+.08*(g1.r-.5)); if(vFronda>3.4 && vFronda<3.6){ vec4 o_=texture2D(uPolvere,vCasa.xz*.55), p_=texture2D(uPolvere,vCasa.xz*2.3); if(.5*o_.r+.3*p_.b+.2*p_.r<mix(.12,.70,smoothstep(3.46,3.57,vFronda))) discard; colto.rgb*=vec3(.90,.93,.98); } /* il colletto al piede: l'orlo si sbriciola nel manto */ if(cusc_) colto.rgb*=(.93+.12*smoothstep(.0,.5,g2.r))*(gl_FrontFacing ? 1. : .62); }
           else if(vFronda>.5){
@@ -549,7 +548,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7], foto = false
         diffuseColor*=colto;`.replaceAll('RX', RAMO[0].toFixed(5)).replaceAll('RW', RAMO[2].toFixed(5)))
       // da lontano gli aghi e i rametti non si assottigliano fino a sparire
       .replace('#include <alphatest_fragment>', `bool nudo_=vMapUv.x>.8124 && vMapUv.x<.9376 && vMapUv.y<.3334; diffuseColor.a*=rovescio && !nudo_ ? .60 : (nudo_ ? 1.75 : 1.)+.28*max(0.,log2(max(length(dFdx(uvA*vec2(${GRANDE}))),length(dFdy(uvA*vec2(${GRANDE}))))));
-        if(abs(vFronda)<.05 && length(vCasa.xz)>.75 && pu>smoothstep(.45,1.5,length(vViewPosition))) discard; // anche il legno di un ramo che punta verso gli occhi: tagliato dal piano vicino diventava un ventaglio scuro. Il tronco resta
+        if(abs(vFronda)<.05 && length(vCasa.xz)>.75) svela_*=smoothstep(.45,1.5,length(vViewPosition)); // anche il legno di un ramo che punta verso gli occhi: tagliato dal piano vicino diventava un ventaglio scuro. Il tronco resta
         if(vFronda>.5 && !(vMapUv.x>.7512 && vMapUv.x<.8112 && vMapUv.y>.25 && vMapUv.y<.334)) diffuseColor.a*=smoothstep(.5,2.1,length(vViewPosition)); // un ramo a un palmo dagli occhi si assottiglia ago per ago invece di riempire lo schermo
         #include <alphatest_fragment>${VELATO}
         if(rovescio) diffuseColor.rgb=vFronda<1.5 ? diffuseColor.rgb*vec3(1.35,1.32,1.12) : min(diffuseColor.rgb*.7,vec3(.045,.06,.055)+diffuseColor.rgb*.12);`)
@@ -656,7 +655,7 @@ export class Bosco {
   /** Il cartello di ogni specie: l'albero vero fotografato da otto lati (src/alberi-lontani.js), appena l'atlante è arrivato. */
   fotografa(forme) {
     const mat = materialeBosco([-2, -1], [1e7, 2e7], true), foto = fotografa(this.M.r, forme, mat, this.M.paesaggio?.U?.uRumore?.value, NATURA.alberiLontani > 1500 ? 384 : 288); this.colori = foto.colori; this.normali = foto.normali
-    this.matLontano = materialeLontano(foto, { uEntra: { value: new THREE.Vector2(...arriva(MEDIO)) }, uEsce: { value: new THREE.Vector2(...LONTANO) } }, { SOGLIE, ARIA, LUCE, PUNTINI, TIPI, uSole: ARIA_BOSCO.uSole })
+    this.matLontano = materialeLontano(foto, { uEntra: { value: new THREE.Vector2(...arriva(MEDIO)) }, uEsce: { value: new THREE.Vector2(...LONTANO) } }, { SOGLIE, ARIA, LUCE, PUNTINI, VELATO, TIPI, uSole: ARIA_BOSCO.uSole })
     this.pronto = (async () => { await Promise.race([caricato, new Promise((r) => setTimeout(r, 8000))]); foto.scatta(); mat.dispose() })()
   }
 

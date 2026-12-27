@@ -1,10 +1,11 @@
-// I cumuli attorno all'orizzonte: nuvole vere, scolpite nel vapore e illuminate da sei lati da strumenti/nuvole.py, messe al loro posto fra 8 e 42 km.
+// I cumuli attorno all'orizzonte: nuvole vere, cresciute bolla su bolla e illuminate da sei lati da strumenti/nuvole.py, messe al loro posto fra 8 e 42 km.
+// Stanno a gruppi, come nel cielo: una madre e attorno le figlie più piccole, i banchi e i brandelli che il vento le strappa.
 // Il vento le porta, crescono e si sciolgono; dove sta il sole decide quale lato è acceso. Un disegno solo per tutte, dietro a ogni cosa e davanti al cielo.
 import * as THREE from 'three'
 import { LUCE, GLSL_CIELO } from './luce.js'
 import { ASPETTO } from './aspetto.js'
 
-const QUANTE = 72, STAMPI = 8, R = 42000, caso = (i, s) => { const n = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return n - Math.floor(n) }
+const GRUPPI = 48, FIGLIE = 2, QUANTE = GRUPPI * (1 + FIGLIE), STAMPI = 8, R = 42000, MISURA = [1, 1.2, 0.82, 0.95, 1.1, 0.7, 1.3, 0.85], MADRI = [0, 6, 4, 2, 1, 0, 4, 6], DIETRO = [3, 5, 7, 1, 5, 0, 3, 7], caso = (i, s) => { const n = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return n - Math.floor(n) }
 
 export class Nuvole {
   constructor(volta) { // volta: il materiale del cielo, di cui si usano gli stessi numeri
@@ -12,17 +13,21 @@ export class Nuvole {
     g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, -1, 1, 0, 1, 1, 0], 3)); g.setIndex([0, 1, 2, 2, 1, 3])
     this.posto = new THREE.InstancedBufferAttribute(new Float32Array(QUANTE * 4), 4).setUsage(THREE.DynamicDrawUsage); this.segno = new THREE.InstancedBufferAttribute(new Float32Array(QUANTE * 4), 4).setUsage(THREE.DynamicDrawUsage)
     g.setAttribute('posto', this.posto); g.setAttribute('segno', this.segno); g.instanceCount = 0
-    this.lista = Array.from({ length: QUANTE }, (_, i) => ({ x: (i % 9 + 0.1 + 0.8 * caso(i, 1)) / 9 * 2 * R, z: ((i / 9 | 0) + 0.1 + 0.8 * caso(i, 2)) / 8 * 2 * R, larga: 1000 + 3600 * caso(i, 3) ** 2, stampo: Math.floor(caso(i, 4) * STAMPI), verso: caso(i, 5) < 0.5 ? -1 : 1, soglia: ((i * 29) % QUANTE + 0.5) / QUANTE, fase: caso(i, 6) * 6.283, passo: 0.006 + 0.006 * caso(i, 7), su: (caso(i, 8) - 0.5) * 260 }))
+    this.lista = Array.from({ length: QUANTE }, (_, i) => {
+      const g = i / (1 + FIGLIE) | 0, k = i % (1 + FIGLIE), madre = 1300 + 3300 * caso(g, 3) ** 1.7, s = (k ? DIETRO : MADRI)[Math.floor(caso(i, 4) * 8)], a = caso(i, 9) * 6.283, via = k ? madre * (0.9 + 1.5 * caso(i, 10)) : 0
+      return { x: (g % 8 + 0.1 + 0.8 * caso(g, 1)) / 8 * 2 * R + Math.cos(a) * via, z: ((g / 8 | 0) + 0.1 + 0.8 * caso(g, 2)) / 6 * 2 * R + Math.sin(a) * via, larga: madre * (k ? 0.30 + 0.45 * caso(i, 11) : 1) * MISURA[s], stampo: s, verso: caso(i, 5) < 0.5 ? -1 : 1, soglia: ((g * 29) % GRUPPI + 0.5) / GRUPPI, fase: caso(i, 6) * 6.283, passo: 0.006 + 0.006 * caso(i, 7), su: (caso(g, 8) - 0.5) * 260 + (k ? caso(i, 12) * 160 : 0), segno: Math.floor(caso(i, 13) * 97) / 100 }
+    })
     this.u = { mappa: { value: null }, uSoleC: volta.uniforms.uSoleC, uSoleVero: volta.uniforms.uSoleVero, uSoleL: { value: new THREE.Vector3() }, uTempoN: { value: 0 }, uNubi: LUCE.uNubi, ...Object.fromEntries(['uCieloT', 'uSoleV', 'uSoleA', 'uCubo', 'uRay', 'uAria', 'uRimbalzo'].map((n) => [n, LUCE[n]])) }
     const m = this.m = new THREE.ShaderMaterial({ uniforms: this.u, depthWrite: false, fog: false, side: THREE.DoubleSide,
       // si fonde col cielo ma resta fra le cose opache, così vetri e fumo le stanno davanti
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
       vertexShader: /* glsl */`
       attribute vec4 posto, segno; uniform vec3 uSoleL; varying vec2 vP, vS; varying vec3 vD, vA, vB; varying float vQuanta, vL, vAlta; varying vec2 vFase;
-      void main(){ // posto: dove (x, base, z) e mezza larghezza · segno: stampo, verso, quanta ce n'è, distanza
+      void main(){ // posto: dove (x, base, z) e mezza larghezza · segno: stampo (e nei decimali un numero solo suo), verso, quanta ce n'è, distanza
+        float suo=fract(segno.x+.001), quale=floor(segno.x+.001);
         vec3 c=posto.xyz-cameraPosition; vec2 k=normalize(c.xz); vec3 destra=vec3(-k.y,0.,k.x); float s=position.x*segno.y;
-        vec3 p=c+destra*position.x*posto.w+vec3(0.,(position.y-.10)*posto.w,0.); vD=p; vL=segno.w; vQuanta=segno.z; vAlta=position.y; vFase=fract(posto.w*vec2(.0137,.0211));
-        vec2 t=vec2((s*.5+.5)*.494+.003, 1.-(segno.x+1.-(.006+.988*position.y))/${STAMPI}.); vP=t; vS=t+vec2(.5,0.);
+        vec3 p=c+destra*position.x*posto.w+vec3(0.,(position.y-.10)*posto.w*(.84+.34*suo),0.); vD=p; vL=segno.w; vQuanta=segno.z; vAlta=position.y; vFase=fract(suo*vec2(7.3,11.9));
+        vec2 t=vec2((s*.5+.5)*.494+.003, 1.-(quale+1.-(.006+.988*position.y))/${STAMPI}.); vP=t; vS=t+vec2(.5,0.);
         vec3 l=vec3(dot(uSoleL,destra)*segno.y,uSoleL.y,-dot(uSoleL.xz,k)), q=l*l; // il sole visto dalla nuvola: destra, su, verso chi guarda
         vA=vec3(l.x>0.?q.x:0.,l.x>0.?0.:q.x,l.y>0.?q.y:0.); vB=vec3(l.y>0.?0.:q.y,l.z>0.?0.:q.z,l.z>0.?q.z:0.);
         gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*p,1.)).xyww; }`,
@@ -33,11 +38,11 @@ export class Nuvole {
         vec4 a=texture2D(mappa,vP); float via=1.-vQuanta;
         // gli orli si sfilacciano e ribollono piano: due grane che scorrono in versi diversi mangiano dove la nuvola è sottile, il corpo resta fermo
         vec2 f=vP*vec2(2.,8.)+vFase; float g1=texture2D(uNubi,f*.55+vec2(uTempoN*.0011,0.)).a, g2=texture2D(uNubi,f*1.7-vec2(uTempoN*.0016,uTempoN*.0009)).a, g3=texture2D(uNubi,f*4.3+vec2(uTempoN*.0021,.3)).a;
-        vec4 n=texture2D(mappa,vP,1.3), m=textureLod(mappa,vP,4.4); float campo=.40*a.a+.25*n.a+.35*m.a;                   // la copia sfocata dà all'orlo una fascia larga, dentro e fuori dalla sagoma
-        campo-=((g1-.42)*.80+(g2-.45)*.55+(g3-.45)*.30)*(1.-smoothstep(.62,1.,campo))*smoothstep(.0,.10,campo);
-        float de=smoothstep(via*.55+.10,min(1.,via*.55+.74),campo); if(de<.004) discard; // sciogliendosi si ritira dai bordi
+        vec4 n=texture2D(mappa,vP,1.3), m=textureLod(mappa,vP,4.4); float campo=.70*a.a+.18*n.a+.12*m.a;                   // la copia sfocata lascia attorno un filo di vapore
+        campo-=((g1-.42)*.46+(g2-.45)*.34+(g3-.45)*.22)*(1.-smoothstep(.62,1.,campo))*smoothstep(.0,.10,campo);
+        float de=smoothstep(via*.55+.03,min(1.,via*.55+.70),campo); if(de<.004) discard; // sciogliendosi si ritira dai bordi
         a.rgb=mix(m.rgb,mix(n.rgb,a.rgb,a.a),smoothstep(.0,.5,n.a));
-        vec3 b=mix(textureLod(mappa,vS,4.4).rgb,texture2D(mappa,vS).rgb,smoothstep(.0,.5,n.a)); a.rgb*=a.rgb; b*=b; vec3 r=normalize(vD); a.rgb*=1.+(g1-.5)*.34+(g2-.5)*.30; b*=1.+(g1-.5)*.22;   // e la luce ha la stessa grana
+        vec3 b=mix(textureLod(mappa,vS,4.4).rgb,texture2D(mappa,vS).rgb,smoothstep(.0,.5,n.a)); a.rgb*=a.rgb; b*=b; vec3 r=normalize(vD); a.rgb*=1.+(g1-.5)*.16+(g2-.5)*.12; b*=1.+(g1-.5)*.12;   // e la luce ha la stessa grana
         vec3 fondo=cieloVerso(vec3(r.x,max(r.y,.02),r.z));
         float s=max(dot(r,uSoleVero),0.), avanti=1.+1.1*pow(s,10.)+2.6*pow(s,60.);
         float su=smoothstep(.0,.34,vAlta+(g1-.45)*.25), gobbe=mix(.42,1.08,smoothstep(.02,.50,a.b));                          // col sole alle spalle il rilievo resta: le conche sono più scure, la base è in ombra
@@ -49,7 +54,7 @@ export class Nuvole {
         #include <colorspace_fragment>
         gl_FragColor=vec4(gl_FragColor.rgb*de,de); }` })
     const o = this.o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 1001; o.matrixAutoUpdate = false; o.visible = false; o.userData.senzaPiede = true
-    new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}cielo/nuvole.webp`, (t) => { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; this.u.mappa.value = t; this.pronta = true })
+    new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}cielo/nuvole${ASPETTO.finezza < 1 ? '-piccole' : ''}.webp`, (t) => { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; this.u.mappa.value = t; this.pronta = true })
   }
   /** T: il tempo che fa · sole: chi fa luce adesso · vento: quanta strada hanno fatto (metri) · base: a che quota stanno. */
   aggiorna(t, camera, T, sole, vento, base) {
@@ -60,7 +65,7 @@ export class Nuvole {
       const q = Math.min(1, Math.max(0, (quante - n.soglia) * 6)); if (q <= 0) continue
       const x = gira(n.x - vento.x, c.x), z = gira(n.z - vento.y, c.z), d = Math.hypot(x, z); if (d > R || d < 8000) continue
       const f = (a, b) => { const k = Math.min(1, Math.max(0, (d - a) / (b - a))); return k * k * (3 - 2 * k) }, vita = 0.72 + 0.28 * Math.sin(t * n.passo + n.fase), quanta = q * vita * chiaro * f(8000, 13000) * (1 - f(34000, R)); if (quanta < 0.02) continue
-      l.push([d, c.x + x, base + n.su - d * d / 12.7e6, c.z + z, n.larga * (0.85 + 0.15 * vita) * (1 + d / 60000), n.stampo, n.verso, quanta])
+      l.push([d, c.x + x, base + n.su - d * d / 12.7e6, c.z + z, n.larga * (0.85 + 0.15 * vita) * (1 + d / 60000), n.stampo + n.segno, n.verso, quanta])
     }
     l.sort((a, b) => b[0] - a[0]); l.forEach((q, i) => { this.posto.setXYZW(i, q[1], q[2], q[3], q[4]); this.segno.setXYZW(i, q[5], q[6], q[7], q[0]) })
     this.g.instanceCount = l.length; this.posto.needsUpdate = this.segno.needsUpdate = true; this.o.visible = l.length > 0
