@@ -90,7 +90,7 @@ Fogli: `prove/fogli/impianti-satellite.jpg`, `fuoripista-inverno.jpg`, `mughi-pa
 - **Neve posata.** `src/neve-sopra.js` è uno strato solo per tetti, impianti, cumuli delle stazioni e rocce: lame del vento, grana, cristalli, solchi più azzurri. Sulle rocce è sottile, buca e si sbriciola sul bordo; al piede segue il dosso.
 - **Pendii.** Al posto delle macchie marroni ritagliate ci sono sassi uno per uno, con luce propria e neve più sottile attorno. Le pareti lontane non mostrano più la piastrella ripetuta.
 
-Costo al livello alto, stesse inquadrature con le rocce in vista: da +11% a +31% di triangoli e da 4 a 20 disegni in più o in meno (per esempio 981→1168 mila e 1784→1988 mila). Sul telefono vero non è misurato.
+Costo al livello alto, stesse inquadrature con le rocce in vista: da +11% a +31% di triangoli e da 4 a 16 disegni in più (per esempio 981→1168 mila e 1784→1988 mila). Sul telefono vero non è misurato.
 
 Che cosa resta debole: da vicinissimo, in piena ombra, la pietra resta scura e poco leggibile; le forme sono sei e in una parete lunga l'occhio attento le riconosce; la neve posata non cambia ancora forma sui tetti, cambia solo la pelle.
 
