@@ -83,3 +83,19 @@ A urti: in `src/urti.js`, all'inizio di `alberi()`, due righe per la frenata nei
 A rifugi: `TOLTE` in `src/case-segni.js` ha 16 impronte in più: stazioni, depositi e la torre.
 
 Fogli: `prove/fogli/impianti-satellite.jpg`, `fuoripista-inverno.jpg`, `mughi-passaggio.jpg`.
+
+## Rocce del fuoripista e neve posata
+
+- **Rocce scolpite.** `strumenti/rocce.py` spacca, consuma e innerva sei forme (tre massi, tre affioramenti) e ne cuoce rilievo, ombra, neve e spigoli in una carta sola (`public/rocce/`, 1,2 MB). `src/rocce.js` le veste di gneiss e le posa: sui salti ripidi, sulle creste e dove il rilievo vero dice roccia; dove il satellite è coperto da neve o ombra decide il buon senso (mai su piste, strade, case, funi, acqua). Ci si sbatte contro.
+- **Neve posata.** `src/neve-sopra.js` è uno strato solo per tetti, impianti, cumuli delle stazioni e rocce: lame del vento, grana, cristalli, solchi più azzurri. Sulle rocce è sottile, buca e si sbriciola sul bordo; al piede segue il dosso.
+- **Pendii.** Al posto delle macchie marroni ritagliate ci sono sassi uno per uno, con luce propria e neve più sottile attorno. Le pareti lontane non mostrano più la piastrella ripetuta.
+
+Costo al livello alto, stesse inquadrature con le rocce in vista: da +11% a +31% di triangoli e da 4 a 20 disegni in più o in meno (per esempio 981→1168 mila e 1784→1988 mila). Sul telefono vero non è misurato.
+
+Che cosa resta debole: da vicinissimo, in piena ombra, la pietra resta scura e poco leggibile; le forme sono sei e in una parete lunga l'occhio attento le riconosce; la neve posata non cambia ancora forma sui tetti, cambia solo la pelle.
+
+A natura: in `src/aperto.js` il pietrisco è riscritto e gli strati della roccia si allargano da 35 a 120 metri; `src/massi.js` usa le forme scolpite se ci sono, e cambia modello prima (soglie aggiornate in `prove/massi-3d.mjs`); `affioramenti` è nei livelli di `src/qualita.js`.
+A rifugi: in `src/disegni.js` lo strato `neve` prende la pelle da `src/neve-sopra.js`; forma della coltre e ghiaccioli non li ho toccati. La voce `crosta` di `src/edifici-livelli.js` non serve più a nessuno.
+A eventi: in `src/avventura.js` gli spazi liberi degli eventi tengono lontani anche gli affioramenti.
+
+Foglio: `prove/fogli/fuoripista-rocce.jpg`.
