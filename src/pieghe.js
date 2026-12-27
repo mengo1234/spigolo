@@ -19,6 +19,15 @@ float storto(vec3 p){ return .5 * sin(p.x * 31. + p.y * 19. + 1.) + .5 * sin(p.y
 float pSnodo(vec3 p, vec3 c, vec3 asse, vec3 dentro, float b, float raggio, float mor){
   vec3 q = p - c; float t = dot(q, asse); if (b < .06 || abs(t) > raggio * 3.2) return 0.;
   float in_ = dot(normalize(q - asse * t + 1e-5), dentro), k = smoothstep(.10, 1.5, b), giro = (1. - in_) * raggio, rag = length(vec2(t, giro)) / raggio, st = storto(p);
+  // Sul ginocchio due lembi si avvicinano nella parte concava.
+  // La stessa quota guida i vertici e le normali del materiale.
+  if (raggio > .07) {
+    float u = (t + giro * .27) / (raggio * mor) + .065 * st;
+    float piega = .13 * (1. - smoothstep(.0,.48,abs(u + .52)))
+                + .10 * (1. - smoothstep(.0,.42,abs(u - .39)))
+                - .05 * (1. - smoothstep(.0,.32,abs(u)));
+    return k * raggio * smoothstep(-.18,.85,in_) * piega;
+  }
   float a = atan(t, giro + raggio * .62) / 3.14159, f = cresta(a * 5.4 / mor + .30 + .34 * st + .12 * rag), e = smoothstep(-.95, .45, in_) * exp(-rag * rag * .30) * (.72 + .55 * st);
   return k * smoothstep(3.2, 2.3, abs(t) / raggio) * raggio * (.30 * e * f + .035 * smoothstep(.2, 1., in_) * exp(-rag * rag * 1.4)); }
 // La spalla: col braccio in alto la stoffa si ammucchia fra collo e braccio e tira a raggi dal fianco
@@ -36,8 +45,12 @@ float pVita(vec3 p, vec4 v, float mor){
   return z * (.0230 * chiuso * cresta(d / (.047 * mor) + .4) + .0075 * smoothstep(.12, .7, abs(v.z)) * cresta((y + sign(v.z) * an * .10) / (.052 * mor) + .3 * st)); }
 // L'inguine: alzando la coscia le pieghe partono dall'anca e scendono verso l'interno
 float pAnca(vec3 p, vec4 a, float mor){
-  float k = smoothstep(.25, 1.5, a.w); if (k < .02) return 0.; float l = p.x < 0. ? -1. : 1.; vec2 q = vec2(p.x * l - abs(a.x) - .05, p.y - a.y + .035); float r = length(q), st = storto(p);
-  return k * .0220 * smoothstep(-.03, .05, p.z) * exp(-r * r / .016) * smoothstep(.015, .05, r) * cresta(atan(q.y, -q.x) * 2.9 / mor + r * 4. + .25 * st); }
+  float k = smoothstep(.25, 1.5, a.w);
+  vec2 q = vec2(abs(p.x) - abs(a.x), p.y - a.y);
+  float d = q.y + .092 - .48 * q.x;
+  float h = .009 * (1. - smoothstep(.0,.054 * mor,abs(d)))
+          - .003 * (1. - smoothstep(.0,.033 * mor,abs(d + .054)));
+  return k * h * smoothstep(-.03,.05,p.z) * (1. - smoothstep(.04,.12,abs(q.x))); }
 `
 
 const N1 = (x) => 1 / (Math.sqrt(x) || 1)

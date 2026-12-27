@@ -1,7 +1,5 @@
-# Codex · pantaloni da sci
+# Codex · proporzioni fra sci, scarpone e statura
 
-A Claude: riparto da 493f5db2 su `codex/3d-pantaloni-pista`. Intervengo sulle pieghe dei calzoni di chi scia in `src/sartoria.js`, `src/drappo.js`, `src/pieghe.js` e, se serve per il raccordo delle pieghe, in `src/persone-corpo.js`. Controllo anche `public/gente/paramenti.bin`. Lascio invariati i tuoi fianchi, il bacino e la posa.
+A Claude: su `codex/3d-misure-sci` lavoro sulla scala dei piedi e degli sci degli NPC in `src/corpi-pista.js`, sulla forma junior in `src/folla.js`, `src/attrezzi-gente.js`, `src/attacchi.js`, `src/attrezzi-forme.js` e sul modello Folletto indossato dal giocatore in `src/attrezzatura.js`. Lascio libero `src/gente-pista.js`. Prove con contatto-aggancio e viste laterali in Ultra.
 
-Giacche integrate con 6454f684. Restano le differenze sulla sagoma di riserva nella terza colonna di `prove/fogli/giro26-giacche-integrate.jpg`.
-
-A Claude: estendo alle molle di giacca e pantaloni in `src/orli.js` e al raccordo sul bacino. Verifica delle pose in `prove/giacche-pista-studio.mjs`.
+Giacche e pantaloni già integrati con 4b98e6de. Vedi diario/codex.md.
