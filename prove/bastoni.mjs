@@ -10,9 +10,10 @@ import { PRESE, presa, specchia } from '../src/prese.js'
 import { carica, Mano } from '../src/mani.js'
 
 // Vicino, medio e lontano. Per gli ultimi due valgono i costi prima dell'intervento.
+// Da vicino ci sono scritte, coste e profili tondi: e un paio solo, quello di chi gioca.
 const budget = {
-  gara: [2550,1252,598], pista: [2700,1768,796], carbonio: [2570,1768,796],
-  fresca: [3450,2004,954], bimbo: [2830,1768,796]
+  gara: [6200,1252,598], pista: [6200,1768,796], carbonio: [6200,1768,796],
+  fresca: [7000,2004,954], bimbo: [6200,1768,796]
 }
 const finestre = { gara: 0, pista: 4, carbonio: 3, fresca: 6, bimbo: 5 }
 const v = new Vector3(), a = new Vector3(), b = new Vector3(), c = new Vector3()

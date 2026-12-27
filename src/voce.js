@@ -188,7 +188,8 @@ export class Voce {
     const chiave = interprete + '/' + riga.suona.replace(/[«»“”]/g, '')
     const parti = misuraDetta(chiave,incise.frasi)
     if (parti.length && !parti[0].endsWith('/tante')) return parti.map(k=>incise.sottotitoli[k]).join(' ')
-    return incise.sottotitoli?.[chiave] ?? incise.sottotitoli?.[riga.suona] ?? riga.testo
+    // Chi ha la sua presa dice proprio il testo: la scritta della presa generica sarebbe un'altra frase.
+    return incise.sottotitoli?.[chiave] ?? (incise.frasi[chiave] ? riga.testo : incise.sottotitoli?.[riga.suona]) ?? riga.testo
   }
 
   di(testo, o = {}) {

@@ -13,6 +13,7 @@ import { raccordaCorsa, lasciaGesto } from './partenze-corsa.js'
 import { corsaInCurva, talloneInCurva } from './corsa-in-curva.js'
 import { passo, appoggio } from './passi-veri.js'
 import { levata } from './rialzarsi.js'
+import { mani as maniAlFerito } from './soccorso-vicino.js'
 export const B = { bx: 0, by: 1, bz: 2, brx: 3, bry: 4, brz: 5, sx: 6, sy: 7, sz: 8, tx: 9, ty: 10, tz: 11, L: 12, R: 26, spL: 40, spR: 41, bocca: 42, sorriso: 43, occhi: 44, stupore: 45, broncio: 46, gx: 47, gy: 48, largo: 49, ginocchia: 50, aperti: 51, mL: 52, mR: 53, ditaL: 54, ditaR: 55, su: 56 }
 const N = 57
 // quanto in fretta ogni parte raggiunge il bersaglio: il bacino guida, mani e testa seguono in ritardo (sovrapposizione)
@@ -35,7 +36,7 @@ export class Corpo {
   /** Il punto di partenza di ogni azione: in piedi, rilassati, braccia lungo i fianchi, il respiro. */
   riposo() {
     const T = this.T; T.fill(0); for (const [o, s] of [[B.L, 1], [B.R, -1]]) { T[o] = s * .262; T[o + 1] = .905; T[o + 2] = .06; T[o + 3] = s * .35; T[o + 4] = -.25; T[o + 5] = -1; T[o + 6] = s * .04; T[o + 7] = -1; T[o + 8] = .22; T[o + 9] = -s; T[o + 10] = 0; T[o + 11] = -.15; T[o + 12] = .32; T[o + 13] = .25 }
-    T[B.ginocchia] = .012; T[B.largo] = .012 + .018 * caso(this.seme * 4.4); T[B.aperti] = 12; T[B.sorriso] = .15; this.siede = 0; this.presto = 0; this.ginocchio = 0; this.protegge = false; this.panca = null; this.avanti = .42; this.piediSu = 0
+    T[B.ginocchia] = .005; T[B.largo] = .012 + .018 * caso(this.seme * 4.4); T[B.aperti] = 12; T[B.sorriso] = .15; this.siede = 0; this.presto = 0; this.ginocchio = 0; this.protegge = false; this.panca = null; this.avanti = .42; this.piediSu = 0
   }
   mano(l, x, y, z, m = 0) { const o = l ? B.R : B.L; this.T[o] = x; this.T[o + 1] = y; this.T[o + 2] = z; this.T[l ? B.mR : B.mL] = m }
   gomito(l, x, y, z) { const o = (l ? B.R : B.L) + 3; this.T[o] = x; this.T[o + 1] = y; this.T[o + 2] = z }
@@ -103,9 +104,10 @@ export class Corpo {
     // il bacino scende quanto basta perché le gambe arrivino ai piedi
     for (let i = 0; i < 2; i++) { const f = this.piedi[i], dx = f.x - this.x, dz = f.z - this.z; QX[i] = (dx * c + dz * s) / k; QZ[i] = (-dx * s + dz * c) / k; QY[i] = (f.y - this.y) / k - X[B.su] + (this.aria ? X[B.su] * this.aria : 0); if (this.va) { const p = f.punta * PI / 180, d = levaSuola(this, p); QZ[i] += d * (1 - cos(p)); QY[i] += d * sin(p) } /* il piede rotola: sul tallone quando arriva, sulla punta quando parte */ if (gin > .01) { QX[i] = lerp(QX[i], (i ? -1 : 1) * (i === dietro ? .11 : .17), gin); QZ[i] = lerp(QZ[i], i === dietro ? -.43 : .25, gin); QY[i] += .06 * sin(PI * gin) } if (this.crollo) { const s = i ? -1 : 1, w = this.crollo; QX[i] = lerp(QX[i], s * (.13 + .05 * sin(this.s + i * 2)), w); QY[i] = lerp(QY[i], .05 + .16 * (.5 + .5 * sin(this.s * 3 + i * 2.6)), w); QZ[i] = lerp(QZ[i], .02 + .10 * sin(this.s * 2 + i), w) } }
     // L'anca vera (il bacino gira e pende) e la caviglia vera (il piede rotola): il ginocchio non arriva mai dritto di schianto, e il limite dell'una o dell'altra gamba subentra piano
-    const lg = (P.L.coscia + P.L.stinco) * (.985 - .011 * danza), pel = I.Pelvis * 3; P.bx = X[B.bx]; P.bz = X[B.bz]; const giu = X[B.by] - X[B.ginocchia]; P.by = giu
-    if (!this.siede) { let som = Math.exp(-giu / MOLLE); for (let i = 0; i < 2; i++) { const f = this.piedi[i], th = (i ? I.R_Thigh : I.L_Thigh) * 3, a = gira(f.g - this.giro), b = (f.punta + (this.punte || 0)) * PI / 180, h = P.L.caviglia; ruotaV(P.q, I.Pelvis * 4, P.r[th] - P.r[pel], P.r[th + 1] - P.r[pel + 1], P.r[th + 2] - P.r[pel + 2])
-        const ox = QX[i] + sin(a) * h * sin(b) - P.r[pel] - P.bx - VV[0], oz = QZ[i] + cos(a) * h * sin(b) - P.r[pel + 2] - P.bz - VV[2], max = Math.sqrt(Math.max(.04, lg * lg - ox * ox - oz * oz)) + QY[i] + h * cos(b) - P.r[pel + 1] - VV[1] + (f.t < 1 ? .30 * (f.t < .5 ? sin(PI * f.t) : 1 - liscio(.6, 1, f.t)) * Math.max(.4, this.va) : 0); som += Math.exp(-max / MOLLE) } P.by = -MOLLE * Math.log(som) }
+    const posato = this.va < .02 && !danza && this.piedi[0].t >= 1 && this.piedi[1].t >= 1 ? 1 : 0, fermo = this.posato = this.nuovo ? posato : posato ? Math.min(1, (this.posato || 0) + dt / .9) : Math.max(0, (this.posato || 0) - dt / .35), molle = MOLLE * (1 - .6 * fermo) // chi sta fermo in piedi ha le gambe quasi dritte, non accovacciate
+    const lg = (P.L.coscia + P.L.stinco) * (.985 + .013 * fermo - .011 * danza), pel = I.Pelvis * 3; P.bx = X[B.bx]; P.bz = X[B.bz]; const giu = X[B.by] - X[B.ginocchia]; P.by = giu
+    if (!this.siede) { let som = Math.exp(-giu / molle); for (let i = 0; i < 2; i++) { const f = this.piedi[i], th = (i ? I.R_Thigh : I.L_Thigh) * 3, a = gira(f.g - this.giro), b = (f.punta + (this.punte || 0)) * PI / 180, h = P.L.caviglia; ruotaV(P.q, I.Pelvis * 4, P.r[th] - P.r[pel], P.r[th + 1] - P.r[pel + 1], P.r[th + 2] - P.r[pel + 2])
+        const ox = QX[i] + sin(a) * h * sin(b) - P.r[pel] - P.bx - VV[0], oz = QZ[i] + cos(a) * h * sin(b) - P.r[pel + 2] - P.bz - VV[2], max = Math.sqrt(Math.max(.04, lg * lg - ox * ox - oz * oz)) + QY[i] + h * cos(b) - P.r[pel + 1] - VV[1] + (f.t < 1 ? .30 * (f.t < .5 ? sin(PI * f.t) : 1 - liscio(.6, 1, f.t)) * Math.max(.4, this.va) : 0); som += Math.exp(-max / molle) } P.by = -molle * Math.log(som) }
     // Quando il pericolo passa accompagna anche le mani in discesa.
     if (this.protegge) this.riparo = Math.min(1, (this.riparo || 0) + dt / .16) // le braccia salgono in fretta, ma non in un fotogramma solo
     else if (this.riparo) this.riparo = Math.max(0, this.riparo - dt / .46)
@@ -245,10 +247,11 @@ export const AZIONI = {
   fisa(c, t, m) { c.riposo(); vivo(c, t); const T = c.T, b = m.b, w = m.apre = .5 + .5 * cos(PI * b), l = sin(b * PI * .5); T[B.ginocchia] = .03 + .03 * colpo(b); T[B.sz] = l * 6; T[B.bx] = l * .04; T[B.sx] = -3; T[B.tz] = -l * 7; for (const i of [0, 1]) { const s = i ? -1 : 1; c.mano(i, s * (.235 + .055 * w), 1.12, .27); c.palmo(i, -s * .35, -.15, .9, -s, 0, -.2); c.dita(i, .35 + .12 * sin(b * TAU * 2 + i), .3); c.gomito(i, s, -.7, -.3) } canta(c, b, m.coro ? 1 : .4); T[B.sorriso] = .8 },
   /** Lo sci dei bicchierini: tutti insieme lo alzano alla bocca (m.fase) e bevono. m.sci riceve quota, inclinazione e distanza. */
   scigrappa(c, t, m) { c.riposo(); vivo(c, t * .7); const T = c.T, f = m.fase, su = liscio(.25, .38, f) * (1 - liscio(.62, .76, f)), be = liscio(.38, .46, f) * (1 - liscio(.56, .62, f)); const y = m.alto = lerp(1.12, 1.50, su); m.bevi = be; const p = c.locale(H2, c.x, c.y + y, c.z); for (const i of [0, 1]) { const s = i ? -1 : 1; c.mano(i, s * .135, y / c.k - .045, .285 - .05 * su, 1); c.palmo(i, -s * .1, .15, .95, 0, 1, -.1); c.dita(i, .45, .3); c.gomito(i, s, -.8, -.1) } T[B.spL] = T[B.spR] = 12 * su; T[B.tx] = -16 * be; T[B.sx] = -4 * be; T[B.bocca] = be * .5 + (f < .25 || f > .78 ? .4 : 0); T[B.sorriso] = f > .76 || f < .25 ? 1 : .2; if (f > .8) ridi(c, t, .7); T[B.ginocchia] += .02 * colpo(m.b) },
-  /** In ginocchio accanto a chi e' caduto. */
+  /** In ginocchio accanto a chi e' caduto. m.ferito = il suo Corpo: le mani vanno davvero su di lui. */
   soccorre(c, t, m) {
     c.riposo(); vivo(c, t * 1.6); const T = c.T, j = c.seme & 1, u = frac(t / 5.2 + c.s), scuote = liscio(.04, .10, u) * (1 - liscio(.30, .38, u)), cerca = liscio(.62, .68, u) * (1 - liscio(.86, .94, u)), onda = sin(t * 11) * scuote; c.ginocchio = 1
-    T[B.by] = .53 - c.posa.L.bacino; T[B.bz] = .02; T[B.sx] = 36 - 14 * cerca + 2.5 * onda; T[B.brx] = 9; T[B.tx] = 14 - 12 * cerca; T[B.ty] = 0; T[B.sy] += (j ? -1 : 1) * 6; T[B.stupore] = .7; T[B.broncio] = .8; T[B.bocca] = Math.max(.10, (.15 + .4 * abs(sin(t * 8.3))) * Math.max(scuote, cerca))
+    T[B.by] = .53 - c.posa.L.bacino; T[B.bz] = .02; T[B.sx] = 36 - 14 * cerca + 2.5 * onda; T[B.brx] = 9; T[B.tx] = 14 - 12 * cerca; T[B.ty] = 0; T[B.sy] += (j ? -1 : 1) * 6; if (m.ferito && maniAlFerito(c, t, m, B)) return
+    T[B.stupore] = .7; T[B.broncio] = .8; T[B.bocca] = Math.max(.10, (.15 + .4 * abs(sin(t * 8.3))) * Math.max(scuote, cerca))
     posa1(c, 1 - j, 1, [.17, .36 + .014 * onda, .50 + .022 * onda], [-.15, -.45, .85], [0, -.95, -.3], [.35, .3], [1, -.3, -.4]); posa1(c, j, 1, [.05, lerp(.34, .42, cerca), lerp(.53, .47, cerca)], [-.35, -.35, .85], [-.1, -.95, -.3], [.18, .15], [1, -.25, -.35]); T[B.mL] = T[B.mR] = 1
     if (cerca > .5) { posa1(c, j, cerca, [.11, 1.02, .40], [.05, .95, .25], [0, -.1, 1], [.1, .1], [1, -.7, .1]); T[B.ty] += (caso(Math.floor(t / 5.2 + c.s) * 3.1) - .5) * 80 }
     if (m.da) c.guarda(m.da.x, m.da.y ?? 1, m.da.z, .75 * cerca)
