@@ -5,7 +5,7 @@
 import { Camera, Layers, Mesh, MeshBasicMaterial, Scene, Vector3 } from 'three'
 
 const POCO = 1.2e6, OGNI = 20, QUI = new Vector3(), niente = new MeshBasicMaterial({ visible: false }), tutti = new Layers()
-const peso = (g) => { let n = 0; for (const k in g.attributes) { const a = g.attributes[k]; n += a.isInterleavedBufferAttribute ? a.count * 4 : a.array?.byteLength ?? 0 } return n }
+const peso = (g) => { let n = 0; for (const k in g.attributes) { const a = g.attributes[k]; n += a.isInterleavedBufferAttribute ? a.count * 4 : a.pesoTolto ?? a.array?.byteLength ?? 0 } return n }
 let uno = null
 /** Tutto quello che c'è intorno è già sulla scheda? (Se nessuno anticipa, sì.) */
 export const inPari = () => !uno || !uno.fila.length && uno.visto === uno.scena

@@ -26,6 +26,7 @@ import { gira, guarda, lascia, raccorda } from './salita.js'
 import { inStacco } from './stacco.js'
 import { Anima } from './anima.js'
 import { Nitidezza } from './nitidezza.js'
+import { unaCopia } from './una-copia.js'
 import { FATTORI, misura } from './risoluzione.js'
 import { qualita, metti, macchina, indovina, taccaDi, TACCHE, LIVELLI, Regolatore, Cronometro, calma, turno } from './qualita.js'
 import { ritaglia } from './ombre-lontane.js'
@@ -55,7 +56,7 @@ export class Scena {
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap
     this.r.toneMapping = THREE.CustomToneMapping; this.r.toneMappingExposure = 0.76
     this.r.debug.checkShaderErrors = import.meta.env.DEV // in produzione non si aspetta il compilatore per leggere errori che non ci sono
-    this.macchina = macchina(this.r.getContext()); this.crono = new Cronometro(this.r.getContext()); this.regola = new Regolatore(); this.lavori = []; this.guardia = new Guardia(this.r); this.anticipo = this.macchina.telefono ? null : new Anticipo(this.r); this.finitura = new Finitura(this.r); this.nitida = new Nitidezza(this.r); this.ingrandisce = scelta.ingrandisce ?? 'spento'; this.risoluzione = scelta.risoluzione ?? 0; this.chiaro = 1; this.campo = 0; this.qualita = qualita
+    this.macchina = macchina(this.r.getContext()); if (!this.macchina.telefono) unaCopia(this.r); this.crono = new Cronometro(this.r.getContext()); this.regola = new Regolatore(); this.lavori = []; this.guardia = new Guardia(this.r); this.anticipo = this.macchina.telefono ? null : new Anticipo(this.r); this.finitura = new Finitura(this.r); this.nitida = new Nitidezza(this.r); this.ingrandisce = scelta.ingrandisce ?? 'spento'; this.risoluzione = scelta.risoluzione ?? 0; this.chiaro = 1; this.campo = 0; this.qualita = qualita
     this.regola.tacca = scelta.tacca ?? indovina(this.macchina); metti(TACCHE[this.regola.tacca].nome)
     this.s = new THREE.Scene(); this.c = new THREE.PerspectiveCamera(52, 1, 0.2, 6000)
     this.passi = this.nasce(scelta); if (!scelta.adagio) for (const _ of this.passi);
