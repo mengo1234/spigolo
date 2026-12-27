@@ -87,7 +87,7 @@ export class Impostazioni {
       comandi: [
         ['Sguardo', suo('sensi', SENSIBILITA, 'media', () => this.applica())],
         ['Su e giù', mio('inverti', () => [[false, 'Normale'], [true, 'Invertito']], () => this.applica())],
-        ['Vibrazione', suo('trema', FORZE, 'forte', () => { this.applica(); this.comandi.tremito.colpo(0.7, 0.7, 260) })],
+        ['Vibrazione', suo('trema', Object.fromEntries(Object.entries(FORZE).reverse()), 'forte', () => { this.applica(); this.comandi.tremito.colpo(0.7, 0.7, 260) })],
         ['Fotocamera', { k: 'lato', valori: () => [['user', 'Davanti'], ['environment', 'Dietro']], ora: () => (io.lato === 'environment' ? 'environment' : 'user'), metti: (v) => { io.lato = v; this.camera() } }],
         ['Numeri del ritardo', { k: 'ritardo', valori: () => [[false, 'No'], [true, 'Sì']], ora: () => !!io.ritardo, metti: (v) => { io.ritardo = v; this.prova.metti(v) } }],
       ],
