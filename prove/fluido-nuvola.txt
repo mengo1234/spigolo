@@ -1,8 +1,6 @@
-# oggetti, sesta prova: girando la testa l'immagine resta quella? La terza misura della seggiovia, e un giro in movimento
-export MURO=1 GIRI=11
-G="node prove/giro-fluido.mjs"
+# oggetti, settima prova: chi sparisce girando la testa in seggiovia
+# nascite
+export NASCITE=1 MURO=1
 case $GRUPPO in
-1) for n in seggiovia paese festa; do POSTI=$n $G testa x; POSTI=lago ATTESA=1 $G ricarica x 1 > /dev/null; done
-   for i in 1 2; do POSTI=seggiovia SOLO="tutto come prima","monti" $G pesi seggiovia$i; done
-   POSTI=veloce,seggiovia,festa $G giro mosso 10 ;;
+1) POSTI=seggiovia node prove/giro-fluido.mjs testa x ;;
 esac
