@@ -78,6 +78,7 @@ for (const [nome, V] of Object.entries(VISTE)) {
     M.prepara(x, z); await M.pronto; M.prepara(x, z); M.paesaggio.filari?.aggiorna(x, z, true); c.position.set(x, y, z); c.up.set(0, 1, 0); c.fov = fov; c.near = 0.3; c.far = 70000; c.updateProjectionMatrix(); c.lookAt(tx, ty, tz); c.updateMatrixWorld()
     const L = Math.hypot(tx - x, ty - y, tz - z), f = Math.min(9, L), qui = { x: x + (tx - x) / L * f, y: y + (ty - y) / L * f, z: z + (tz - z) / L * f }
     for (let k = 0; k < 6 || (M.boschi?.coda?.length && k < 900); k++) M.aggiorna(c, qui, 40 + k * 0.016)
+    { const { passoLumi } = await import('/src/lumi.js'); for (let k = 0; k < 30; k++) passoLumi(0.05, c) } // i lumi della notte finiscono la dissolvenza prima dello scatto
     M.ombre?.aggiorna(c, qui.x, qui.y, qui.z, true); M.suolo?.aggiorna(qui.x, qui.z, true)
     const scatta = () => (sc.ritrae ? sc.ritrae() : sc.r.render(M.scena, c)), gl = sc.r.getContext(), px = new Uint8Array(4)
     scatta(); scatta()

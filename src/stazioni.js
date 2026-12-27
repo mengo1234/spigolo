@@ -60,7 +60,9 @@ CLASSI.vetro.onBeforeCompile = (s) => {
       vec3 cielo=rr.y>0.?mix(vec3(.72,.8,.9),vec3(.2,.4,.72),smoothstep(0.,.6,rr.y)):vec3(.62,.69,.8); float fr=.13+.87*pow(1.-max(0.,-dot(vv,nn)),4.);
       float ora_=1.;
       #ifdef USE_FOG
-      ora_=uGiorno.x; fondo=mix(fondo,vec3(.62,.42,.20)*(.35+.65*q.y)*step(.35,hW(stanza+3.)),uGiorno.w*.8); // di giorno riflette il cielo, di sera dentro c'è la luce accesa
+      ora_=uGiorno.x; { float acc=step(.28,hW(vec2(stanza.x*.5-.25*mod(stanza.x,2.),stanza.y)+3.)), lamp=smoothstep(.34,.0,length((q-vec2(.5,.95))*vec2(1.,2.6))), banda=smoothstep(.02,.0,abs(q.y-.12))*.5; // di sera: soffitto chiaro, la lampada, la parete che si spegne verso il basso, le sagome dei mobili
+        vec3 notte=vec3(.30,.205,.105)*(.30+.55*smoothstep(0.,1.,q.y))+vec3(.55,.42,.26)*lamp; notte*=1.-.62*step(q.y,.30+.10*hW(stanza+9.))*step(.12,q.x)*step(q.x,.20+.7*hW(stanza+5.)); notte+=banda*vec3(.05,.035,.02); notte*=.8+.35*smoothstep(.485,.5,abs(q.x-.5));
+        fondo=mix(fondo,notte*mix(.07,1.,acc),uGiorno.w); } // di giorno riflette il cielo, di sera dentro c'è la luce accesa
       #endif
       outgoingLight=mix(fondo*(.6+diffuseColor.rgb*2.),cielo*.85*ora_,fr)+reflectedLight.directSpecular*.6; }
 #include <opaque_fragment>`)
