@@ -1,4 +1,4 @@
-# passate e ombre, quarta prova: l'ultima passata coi conti veloci, e il rumore coi conti di prima, in tre modi
+# passate e ombre, ultima prova: le due correzioni tenute, spente una per una, su tutti i tipi di posto
 G="node prove/giro-fluido.mjs"
-SOLO="mio bit" POSTI=paese,lago,seggiovia,paese $G pesi mio
-SOLO="mio bit" POSTI=saxner,terrazza $G pesi mio2
+SOLO="mio" POSTI=paese,seggiovia,lago,stazione $G pesi mio
+SOLO="mio" POSTI=paese,seggiovia,notte,ghiaccio $G pesi mio2

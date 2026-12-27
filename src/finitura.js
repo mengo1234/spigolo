@@ -5,13 +5,15 @@ import * as THREE from 'three'
 import { LUCE } from './luce.js'
 
 const VERTICE = 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }'
-const passata = (uniforms, fragmentShader) => { const m = new THREE.ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: 'varying vec2 v;\n' + SANO + fragmentShader, depthTest: false, depthWrite: false, toneMapped: false }); m.userData.insieme = [0, 0]; return m }
+const passata = (uniforms, fragmentShader, sano = SANO) => { const m = new THREE.ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: 'varying vec2 v;\n' + sano + fragmentShader, depthTest: false, depthWrite: false, toneMapped: false }); m.userData.insieme = [0, 0]; return m }
 const u = (value) => ({ value }), V2 = () => u(new THREE.Vector2())
 const PROFONDITA = /* glsl */`uniform highp sampler2D tFondo; uniform vec4 uLente; // vicino, lontano, tangenti di mezzo campo
   float metri(vec2 p){ float z=texture2D(tFondo,p).r; return uLente.x*uLente.y/(uLente.y-z*(uLente.y-uLente.x)); }`
-// un punto senza valore (una normale nulla, una radice di un numero negativo) non deve allargarsi in un quadrato nero. Si guardano i bit: con isnan e isinf il
-// Mac compila tutto il programma coi conti lenti e precisi, dove una potenza costa molte volte tanto
+// un punto senza valore (una normale nulla, una radice di un numero negativo) non deve allargarsi in un quadrato nero
 const SANO = 'vec3 sano(vec3 c,float m){ return any(isnan(c)) || any(isinf(c)) ? vec3(0.) : clamp(c,vec3(0.),vec3(m)); }\n'
+// Lo stesso controllo, guardando i bit. Dove c'è isnan il Mac compila tutto il programma coi conti lenti, e una potenza costa molte volte tanto: l'ultima passata
+// scende da 20 a 4 ms. Dove i raggi partono a caso (rimbalzo, specchi) resta isnan: lì non si guadagna niente, e coi conti veloci qualche raggio cambierebbe strada
+const SVELTO = 'vec3 sano(vec3 c,float m){ return any(greaterThanEqual(floatBitsToUint(c)&0x7fffffffu,uvec3(0x7f800000u))) ? vec3(0.) : clamp(c,vec3(0.),vec3(m)); }\n'
 const CASO = 'fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))'
 const LISCIO = THREE.MathUtils.smoothstep
 
@@ -88,7 +90,7 @@ export class Finitura {
     this.mGiu = passata({ tDa: da, uPasso: V2(), uSoglia: u(0) }, /* glsl */`uniform sampler2D tDa; uniform vec2 uPasso; uniform float uSoglia;
       vec3 l(vec2 o){ vec3 c=sano(texture2D(tDa,v+o*uPasso).rgb,60.);
         if(uSoglia>0.){ float m=max(c.r,max(c.g,c.b)); c*=smoothstep(uSoglia,uSoglia*2.4,m)/(1.+m*.12/uSoglia); } else if(uSoglia<0.) c*=3.*smoothstep(.945,1.,min(c.r,c.g)); return c; }
-      void main(){ gl_FragColor=vec4(max(vec3(0.),(l(vec2(0.))*4.+l(vec2(1.,1.))+l(vec2(-1.,1.))+l(vec2(1.,-1.))+l(vec2(-1.,-1.)))/8.),1.); }`)
+      void main(){ gl_FragColor=vec4(max(vec3(0.),(l(vec2(0.))*4.+l(vec2(1.,1.))+l(vec2(-1.,1.))+l(vec2(1.,-1.))+l(vec2(-1.,-1.)))/8.),1.); }`, SVELTO)
     this.mSu = passata({ tDa: da, tFine: u(null), uPasso: V2() }, /* glsl */`uniform sampler2D tDa,tFine; uniform vec2 uPasso;
       vec3 l(float x,float y){ return texture2D(tDa,v+vec2(x,y)*uPasso).rgb; }
       void main(){ vec3 c=(l(-1.,0.)+l(1.,0.)+l(0.,1.)+l(0.,-1.))*2.+l(-.7,-.7)+l(.7,-.7)+l(-.7,.7)+l(.7,.7); gl_FragColor=vec4(texture2D(tFine,v).rgb+c/12.*.85,1.); }`)
@@ -102,7 +104,7 @@ export class Finitura {
       float m(vec4 t){ return (t.g*255.+t.b)*.5; }
       void main(){ vec4 foto=texture2D(tFoto,v); vec3 c=sano(foto.rgb,60.); float d=metri(v);
         if(uSpecchi>0. && foto.a<.975){ vec4 q=texture2D(tSpecchi,v); if(q.a>.004){ vec3 h=q.rgb/q.a; float k=(1.-foto.a)*min(1.,q.a)*uSpecchi; c=uQuanto.w>.5?mix(c,h,k):sqrt(mix(c*c,h*h,k)); } }
-        if(uFuoco.x>0.){ float r=cerchio(d), w=1., g=caso_(gl_FragCoord.xy)*6.2832;
+        if(uFuoco.x>0.){ float r=cerchio(d), w=1., g=${CASO}*6.2832;
           for(int k=1;k<30;k++){ float a=float(k)*2.39996+g, l=sqrt(float(k)/30.); vec2 p=v+vec2(cos(a),sin(a))*l*uPasso*11.; float zp=metri(p), rp=zp>d ? min(cerchio(zp),r) : cerchio(zp); float q=smoothstep(l-.12,l+.05,rp); c+=sano(texture2D(tFoto,p).rgb,12.)*q; w+=q; } c/=w; }
         if(uQuanto.x>0. && d<95.){ vec2 s=vec2(0.); float w=1e-4;                                  // fra i quattro vicini conta chi sta alla stessa distanza: niente aloni sui bordi
           for(int i=0;i<4;i++){ vec4 t=texture2D(tAngoli,v+uPunto*vec2(i<2?-.5:.5,(i==0||i==2)?-.5:.5)); float k=1./(.02+abs(m(t)-d)/d*12.); s+=t.ra*k; w+=k; }
@@ -117,8 +119,8 @@ export class Finitura {
         if(uQuanto.w>.5){ gl_FragColor=vec4(c+b+g,1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
-        } else gl_FragColor=vec4(1.-(1.-c)*(1.-clamp(b+g,0.,1.))+(caso_(gl_FragCoord.xy)-.5)/255.,1.);
-      }`); this.mFine.toneMapped = true
+        } else gl_FragColor=vec4(1.-(1.-c)*(1.-clamp(b+g,0.,1.))+(${CASO}-.5)/255.,1.);
+      }`, SVELTO); this.mFine.toneMapped = true
     this.gamma = !!r.getContext().getExtension('EXT_color_buffer_float')
   }
   /** I programmi si preparano prima, a parte: finché non sono pronti si disegna senza passate. */
