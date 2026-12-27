@@ -64,10 +64,11 @@ export class Nuvole {
         vec3 fondo=cieloVerso(vec3(r.x,max(r.y,.02),r.z));
         float s=max(dot(r,uSoleVero),0.), avanti=1.+1.1*pow(s,10.)+2.6*pow(s,60.);
         float su=smoothstep(.0,.34,vAlta+(g1-.45)*.25), gobbe=mix(.34,1.05,smoothstep(.03,.52,a.b));                          // col sole alle spalle il rilievo resta: le conche sono più scure, la base è in ombra
-        vec3 sole=mix(uSoleC,vec3(dot(uSoleC,vec3(.3,.5,.2))),.45*smoothstep(.15,.45,uSoleVero.y)); float basso=1.-smoothstep(.10,.40,uSoleVero.y); sole*=mix(vec3(1.),vec3(.66,.56,.46),basso);   // col sole basso l'occhio è già aperto: più colore, meno bianco
+        vec3 sole=mix(uSoleC,vec3(dot(uSoleC,vec3(.3,.5,.2))),.45*smoothstep(.15,.45,uSoleVero.y)); float basso=1.-smoothstep(.10,.40,uSoleVero.y); sole*=mix(vec3(1.),vec3(.62,.565,.51),basso);   // col sole basso l'occhio è già aperto: più colore, meno bianco
         float chi=dot(a.rgb,vA)+dot(b,vB)*gobbe*mix(.46,1.,su); chi*=mix(.50,1.,smoothstep(.06,.46,chi))*mix(.80,1.,su); chi*=1.28/(1.+chi*.62);   // bianca solo dove il sole batte in pieno: conche, fianchi e base restano grigi
         vec3 c=sole*chi*.405*avanti+uCubo[2]*(.09+.30*a.b)*(.62+.38*su)*(1.-.28*basso)+uRimbalzo*(.02+.10*b.r);
-        vec3 T=exp(-vL*(uRay+uAria.x)*1.35); c=c*T+fondo*(1.-T); de*=smoothstep(.012,.035,r.y);
+        c=mix(c,vec3(dot(c,vec3(.2126,.7152,.0722))),mix(.62,.34,basso)); // il vapore è grigio: del cielo e della neve prende appena la tinta
+        vec3 T=exp(-vL*(uRay+uAria.x)*1.15); c=c*T+fondo*(1.-T); de*=smoothstep(.012,.035,r.y);
         gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

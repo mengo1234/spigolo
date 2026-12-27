@@ -2,7 +2,7 @@
 // la lettura del corpo. Conta a ogni fotogramma ma scrive due volte e mezzo al secondo. Un tocco lo riduce al solo numero, e se lo ricorda.
 import { qualita } from './qualita.js'
 
-const CHIAVE = 'spigolo-fps', ITALIANO = { leggera: 'Leggera', media: 'Media', alta: 'Alta', ultra: 'Ultra' }
+const CHIAVE = 'spigolo-fps', ITALIANO = { leggera: 'Leggera', media: 'Media', alta: 'Alta', ultra: 'Ultra', estrema: 'Estrema' }
 export class Fps {
   constructor(posa, scheda = () => 0) {
     this.posa = posa; this.scheda = scheda; this.t = []; this.da = 0; this.storia = []; this.primo = 0
@@ -20,7 +20,7 @@ export class Fps {
     const f = Math.round(1000 / ms), colore = f >= 55 ? 'bene' : f >= 35 ? 'medio' : 'male'; this.b.textContent = f; if (this.e.dataset.come !== colore) this.e.dataset.come = colore
     if (this.e.classList.contains('chiuso')) return
     const min = Math.round(1000 / Math.max(...S.slice(-13).map((q) => q[1]))), gpu = this.scheda(), P = this.posa
-    const voci = [`${ms.toFixed(1)} ms`, `min ${min}`, gpu > 0.1 && `GPU ${gpu.toFixed(1)} ms`, ITALIANO[qualita.nome] ?? qualita.nome, P?.attiva && P.fps > 0.5 && `corpo ${Math.round(P.fps)}/s · ${Math.round(P.ms)} ms`].filter(Boolean)
+    const voci = [`${ms.toFixed(1)} ms`, `min ${min}`, gpu > 0.1 && `GPU ${gpu.toFixed(1)} ms`, ITALIANO[qualita.livello], P?.attiva && P.fps > 0.5 && `corpo ${Math.round(P.fps)}/s · ${Math.round(P.ms)} ms`].filter(Boolean)
     this.riga.innerHTML = voci.map((v) => `<span>${v}</span>`).join(''); this.disegna(S)
   }
   disegna(S) {
