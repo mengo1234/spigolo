@@ -299,7 +299,7 @@ export class Urti {
   schianto({ x, y, z, dx, dz, v, h }) { for (let i = 0; i < 7; i++) this.schegge.lancia('coccio', x, y, z, dx * v * tra(0.2, 0.8) + tra(-1.5, 1.5), tra(1, 3.5), dz * v * tra(0.2, 0.8) + tra(-1.5, 1.5), { colore: '#d9b98a', scala: [tra(0.8, 1.8), 0.7, 0.35] }) }
   /** Uno scoppio, una palla: tutto quello che sta entro `raggio` prende la sua parte. forza: metri al secondo al centro per una cosa di dieci chili. */
   scoppio(x, z, raggio, forza) {
-    this.M.mobili?.scoppio(x, z, raggio, forza)
+    this.M.mobili?.scoppio(x, z, raggio, forza); this.M.chiosco?.scoppio(x, z, raggio, forza)
     for (const v of this.S.vicini(x, z)) { const e = v.e, K = e && v.r && SCHEDE[e.s.nome]; if (!K) continue; const dx = v.x - x, dz = v.z - z, l = Math.hypot(dx, dz) || 1, k = 1 - l / raggio; if (k <= 0) continue; const ux = dx / l, uz = dz / l, c = calcola(K, { v: forza * k * 1.6, pieno: 1 }); if (c.grado < 2) this.piega(e, ux, uz, c); else if (c.grado === 2 && K.cede === 'snodo') this.corica(e, { ux, uz, v: Math.min(12, forza * k) }); else this.parte(e, { ux, uz, via: Math.min(12, c.via + 60 * k / K.massa), rotto: c.grado === 3 }) }
     for (const g of this.giu) { const [a, , b] = g.c.p, l = Math.hypot(a - x, b - z); if (l < raggio) { this.corpi.add(g); g.c.spingi([(a - x) / (l || 1) * forza * 4, forza * 3, (b - z) / (l || 1) * forza * 4], a, g.c.p[1] - 0.1, b) } }
   }
