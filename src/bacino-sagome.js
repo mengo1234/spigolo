@@ -1,26 +1,61 @@
-// Il bacino delle sagome (folla.js): un pezzo solo che scende dalla vita, fa i glutei e il cavallo e avvolge l'attacco delle due cosce.
-// Prima era un tubo chiuso a palla infilato fra le gambe, e da dietro si vedeva. Qui la forma è una pelle tesa sopra bacino, glutei e cosce fuse insieme:
-// per ogni direzione si cerca dove finisce. Il numero dei punti non cambia mai, così le pose si mescolano. Misure in metri.
+// Bacino, glutei e attacco delle cosce delle sagome (folla.js). Una forma sola, descritta come campo: bacino, glutei e cosce fusi morbidi, come sotto la stoffa.
+// Ci si appoggiano tre pelli: il bacino, la parte alta delle gambe (pantaloni-sagome.js) e il fondo della giacca. Così la coscia continua il gluteo senza scalino
+// e l'orlo scende sopra al sedere invece di finirci dentro. Il numero dei punti non cambia mai, così le pose si mescolano. Misure in metri.
 import { Vector3 } from 'three'
-const LAT = [9, 5, 3], LON = [18, 10, 6], Zz = new Vector3(), X = new Vector3(), O = new Vector3()
-const min = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25 }
-/** orlo: { rx, rz, giu } mezza larghezza, mezza profondità e quota sotto l’anca dell’orlo della giacca. */
-export function bacino(B, J, C, lod, griglia, zona, uv, orlo) {
-  const n = LAT[lod], m = LON[lod], k = C.largo > 1 ? 1.12 : C.donna ? .955 : 1, su = J.su; X.copy(J.assB).addScaledVector(su, -J.assB.dot(su)).normalize(); Zz.crossVectors(X, su); O.copy(J.anca).addScaledVector(su, -.012)
-  // le cosce viste dal bacino: attacco, direzione, e due palle per i glutei che restano dietro anche quando la gamba si piega
-  const G = [0, 1].map((i) => { const h = J.anche[i].clone().addScaledVector(su, .012).sub(O), d = J.ginocchia[i].clone().sub(J.anche[i]).normalize(), piega = Math.max(0, d.dot(Zz)); return { h: [h.dot(X), h.dot(su), h.dot(Zz)], d: [d.dot(X), d.dot(su), d.dot(Zz)], g: [(i ? -1 : 1) * .074 * k, -.040 - .020 * piega, -.030 - .012 * piega] } })
-  const campo = (x, y, z) => {
-    const ax = x / (.158 * k), ay = (y - .05) / .125, az = (z + .004) / (.112 * k), r = Math.sqrt(ax * ax + ay * ay + az * az); let f = (r - 1) * .115 * k
-    for (const { h, d, g } of G) {
-      const a = x - h[0], b = y - h[1], c = z - h[2], t = Math.max(0, Math.min(.21, a * d[0] + b * d[1] + c * d[2])), l = Math.hypot(a - d[0] * t, b - d[1] * t, c - d[2] * t)
-      f = min(f, l - (.104 - .155 * t * t / .21 - .020 * t) * k, .055); f = min(f, Math.hypot(x - g[0], (y - g[1]) * .94, z - g[2]) - .086 * k, .070)
+const LAT = [9, 5, 3], LON = [18, 10, 6], P = new Vector3(), D = new Vector3(), W = new Vector3()
+const liscio = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, min = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25 }
+const pronti = new WeakMap()
+/** La forma di questa posa. campo(x, y, z, quale, tasca): quanto si è fuori (negativo = dentro); quale 0|1 = solo quella gamba, 2 = tutte e due. */
+export function fianchi(J, C) {
+  let F = pronti.get(J); if (F) return F
+  const k = C.largo > 1 ? 1.12 : C.donna ? .955 : 1, su = J.su, X = J.assB.clone().addScaledVector(su, -J.assB.dot(su)).normalize(), Z = new Vector3().crossVectors(X, su), O = J.anca.clone().addScaledVector(su, -.012)
+  const G = [0, 1].map((i) => { const h = J.anche[i].clone().addScaledVector(su, .012).sub(O), d = J.ginocchia[i].clone().sub(J.anche[i]), l = d.length(); d.normalize(); const piega = Math.max(0, d.dot(Z)), s = i ? -1 : 1; return { l, h: [h.dot(X), h.dot(su), h.dot(Z)], d: [d.dot(X), d.dot(su), d.dot(Z)], g: [s * .066 * k, -.034 - .030 * piega, -.040 + .004 * piega] } })
+  const campo = (x, y, z, quale = 2, tasca = false) => {
+    const ax = x / (.156 * k), ay = (y - .05) / .130, az = (z + .004) / (.114 * k), r = Math.sqrt(ax * ax + ay * ay + az * az); let f = (r - 1) * .118 * k
+    for (let i = 0; i < 2; i++) {
+      if (quale !== 2 && quale !== i) continue
+      const { h, d, g, l } = G[i], a = x - h[0], b = y - h[1], c = z - h[2], t = Math.max(0, Math.min(tasca ? .20 : l * .8, a * d[0] + b * d[1] + c * d[2])), n = Math.hypot(a - d[0] * t, b - d[1] * t, c - d[2] * t)
+      f = min(f, n - (.099 - .040 * t / l - (tasca ? .006 * liscio(.05, .12, t) + .055 * (t / .20) ** 3 : 0)) * k, .070)
+      f = min(f, Math.hypot(x - g[0], (y - g[1]) * .82, z - g[2]) - .084 * k, .110) // il gluteo: largo e basso, scende nella coscia
     }
     return f
   }
+  pronti.set(J, F = { campo, O, X, su, Z, piega: Math.max(...G.map((g) => Math.hypot(Math.max(0, g.d[2]), .7 * g.d[0]))) }); return F
+}
+/** Porta v sulla pelle: se è più dentro di `fuori` esce lungo la direzione che lo allontana da c. massimo = quanto può uscire, rientra = quanto può tornare in dentro se sporge. */
+export function appoggia(F, v, c, fuori, quale = 2, massimo = .07, rientra = 0) {
+  D.subVectors(v, c); const l = D.length(); if (l < 1e-5) return v; D.divideScalar(l); let s = 0
+  for (let q = 0; q < 8; q++) { P.copy(v).addScaledVector(D, s).sub(F.O); const m = fuori - F.campo(P.dot(F.X), P.dot(F.su), P.dot(F.Z), quale), era = s; s = Math.min(massimo, Math.max(-Math.min(rientra, l * .8), s + m)); if (Math.abs(s - era) < 1e-4) break }
+  return v.addScaledVector(D, s)
+}
+/** Quanto deve salire l'orlo, angolo per angolo, perché la coscia piegata ci stia sotto: fino alla piega dell'anca, come una giacca vera che si appoggia in grembo.
+ *  grezzo(a) = il punto dell'orlo prima di posarsi. La linea si allarga e si liscia: la stoffa resta tesa fra una coscia e l'altra, senza denti. */
+const GIRO = 36, ALTEZZA = .19
+export function alzaOrlo(J, C, grezzo) {
+  const F = fianchi(J, C); if (J.seduto) return; let A = new Float32Array(GIRO)
+  const p = liscio(.34, .62, F.piega), basta = -.030 + .046 * p // in piedi la stoffa cede un po' e non sale
+  for (let j = 0; j < GIRO; j++) {
+    const a = j / GIRO * Math.PI * 2, w = liscio(-.30, .45 - .15 * p, Math.sin(a)); if (!w) continue
+    const v = grezzo(a).sub(F.O), x = v.dot(F.X), y = v.dot(F.su), z = v.dot(F.Z); let s = 0; while (s < ALTEZZA && F.campo(x, y + s, z) < basta) s += .008
+    A[j] = s * w
+  }
+  const B = A.map((_, j) => { let m = 0; for (let q = -5; q <= 5; q++) m = Math.max(m, A[(j + q + GIRO) % GIRO] * (1 - .014 * q * q)); return m * liscio(-.55, .55, Math.sin(j / GIRO * Math.PI * 2)) }); A = B // dai fianchi in là scende piano: dietro niente punta
+  for (let g = 0; g < 4; g++) A = A.map((q, j) => (A[(j + GIRO - 1) % GIRO] + 2 * q + A[(j + 1) % GIRO]) / 4)
+  F.alza = (a) => { const q = ((a / (Math.PI * 2)) % 1 + 1) % 1 * GIRO, j = Math.floor(q), t = q - j; return A[j % GIRO] * (1 - t) + A[(j + 1) % GIRO] * t }
+}
+/** Il fondo della giacca: dietro scende un po' di più, davanti sale fino alla piega dell'anca, e tutto l'orlo si posa sopra glutei e cosce. */
+export function orloGiacca(J, C, t, a, v, c, e = 0) {
+  if (t > .62) return v; const F = fianchi(J, C), alto = 1 - liscio(0, .44, t), s = Math.sin(a), dietro = Math.max(0, -s), sale = J.seduto ? 0 : F.alza?.(a) ?? 0
+  const su = J.seduto ? 0 : sale * (1 - liscio(0, .62, t)) - alto * .034 * dietro; W.copy(c).addScaledVector(F.su, su); v.addScaledVector(F.su, su)
+  // la giacca cade dritta: in vita la stoffa resta staccata dal corpo invece di stringere e riaprirsi a campana
+  if (!J.seduto) { D.subVectors(v, W); const r = D.length() || 1; v.addScaledVector(D, .024 * liscio(.02, .26, t) * (1 - liscio(.36, .62, t)) * (.55 + .45 * Math.abs(Math.cos(a))) / r) }
+  return appoggia(F, v, W, .012 + .006 * alto + e, 2, J.seduto ? .03 : .12, .30 * sale * alto) // salendo si stringe al corpo, se no si apre a gonnellina
+}
+export function bacino(B, J, C, lod, griglia, zona, uv) {
+  const n = LAT[lod], m = LON[lod], F = fianchi(J, C)
   griglia(B, n, m, (i, j, v) => {
     const b = -Math.PI / 2 + (i / n) ** .9 * (Math.PI / 2 + .75), a = -Math.PI / 2 + j / m * Math.PI * 2, x = Math.cos(b) * Math.cos(a), y = Math.sin(b), z = Math.cos(b) * Math.sin(a)
-    let da = .02, di = .36; for (let q = 0; q < 13; q++) { const c = (da + di) / 2; if (campo(x * c, y * c, z * c) < 0) da = c; else di = c } // la forma è stellata: una bisezione basta
-    let px = x * da, pz = z * da; const py = y * da, sotto = orlo && py - .012 > -orlo.giu - .015 ? Math.hypot(px / (orlo.rx - .014), pz / (orlo.rz - .014)) : 0; if (sotto > 1) { px /= sotto; pz /= sotto } // sotto la giacca non deve bucarla
-    v.copy(O).addScaledVector(X, px).addScaledVector(su, py).addScaledVector(Zz, pz)
+    let da = .02, di = .36; for (let q = 0; q < 13; q++) { const c = (da + di) / 2; if (F.campo(x * c, y * c, z * c, 2, true) < 0) da = c; else di = c } // la forma è stellata: una bisezione basta
+    v.copy(F.O).addScaledVector(F.X, x * da).addScaledVector(F.su, y * da).addScaledVector(F.Z, z * da)
   }, zona, uv)
 }
