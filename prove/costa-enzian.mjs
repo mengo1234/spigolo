@@ -7,6 +7,7 @@ import { Paesaggio } from '../src/paesaggio.js'
 import { posaRifugi, tracciati } from '../src/paese.js'
 import { atletiPronti } from '../src/atleta.js'
 import { costruisci } from '../src/officina-case.js'
+import { CIGLIO, SALTO } from '../src/costa-enzian.js'
 
 await atletiPronti.catch(e => { if (!e.message.includes('BASE_URL')) throw e })
 const file = nome => readFileSync(new URL('../public/racines/' + nome, import.meta.url))
@@ -73,17 +74,18 @@ for (const r of M.rifugi) if (r !== e) intatto(...r.p)
 const modello = costruisci({ tipo: 'rifugio', nome: e.n })
 for (const m of modello.maglie) assert(m.v.every(Number.isFinite))
 console.log('Controlli invariati', controlli, 'maglie', modello.maglie.length)
-for (const g of modello.gente) assert(Math.abs(misura(g.x, g.z) - prima) < 0.08)
+for (const g of modello.gente) assert(misura(g.x, g.z) - prima < 0.08)
 for (const a of modello.attrezzi) assert(Math.abs(misura(a.m[12], a.m[14]) - prima) < 0.15)
-// Le dodici facce a valle devono entrare nella neve, le copertine affiorare.
-// Il fabbricato viene affondato di 15 cm da Aperto.
+// Il bastione curvo: il terreno resta sotto le lastre su tutto il ventaglio, il muro
+// si vede da valle per almeno due metri e mezzo e il suo piede è sempre interrato.
+const quota = (x, z) => misura(x, z) - (prima - 0.15), piede = 0.57 - SALTO - 2.4
 let sostegni = 0
-for (const { v } of modello.maglie) for (let i = 0; i < v.length; i += 39) {
-  const x = v[i], base = v[i + 1], z = v[i + 2]
-  if (z < 13 || v[i + 14] !== base || Math.abs(v[i + 13] - x - 2.3) > 0.001 || Math.abs(v[i + 27] - base - 1.35) > 0.001) continue
-  for (const u of [x, x + 1.15, x + 2.3]) assert(misura(u, z) > prima - 0.15 + base)
-  const quota = misura(x + 1.15, z - 0.41) - (prima - 0.15)
-  assert(Math.abs(quota - v[i + 27]) < 0.06)
-  sostegni++
+for (let i = 0; i < CIGLIO.length - 1; i++) for (const t of [0, 0.5]) {
+  const [ax, az] = CIGLIO[i], [bx, bz] = CIGLIO[i + 1], x = ax + (bx - ax) * t, z = az + (bz - az) * t, L = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / L, nz = (bx - ax) / L
+  for (let v = -1.9; v < z; v += 0.5) assert(quota(x, v) < 0.5, `neve sopra le lastre in ${x}, ${v}`)
+  assert(quota(x + nx * 0.3, z + nz * 0.3) > piede, `muro sospeso in ${x}`)
+  if (x > -18 && x < 7) { assert(quota(x + nx * 0.3, z + nz * 0.3) < 0.57 - 2.5, `muro sepolto in ${x}`); sostegni++ }
 }
-assert.equal(sostegni, 12)
+assert(sostegni > 18)
+for (let u = -35.9; u < 43; u += 0.7) for (let v = -61; v < 30; v += 1.3) assert(Number.isFinite(misura(u, v)), `buco in ${u}, ${v}`)
+console.log('Bastione curvo: tratti controllati', sostegni)

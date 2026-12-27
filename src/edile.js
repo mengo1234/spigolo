@@ -41,7 +41,7 @@ export function materiali() {
   })
   return (BASI = M)
 }
-const SASSO = { uuid: 'sasso', userData: { tipo: 'sasso', metri: METRI.sasso, strato: STRATI.sasso } } // un blocco solo: niente fughe disegnate sopra
+export const SASSO = { uuid: 'sasso', userData: { tipo: 'sasso', metri: METRI.sasso, strato: STRATI.sasso } } // un blocco solo: niente fughe disegnate sopra
 const asciutti = new WeakMap()
 /** Lo stesso legno al riparo: su telai, porte e cornici la neve non si posa. */
 const asciutto = (m) => { let q = asciutti.get(m); if (!q) asciutti.set(m, (q = { ...m, neve: 0 })); return q }

@@ -8,7 +8,7 @@ const scene={
  'vere-wasser': ['Wasserfaller Alm',[1.5,2.6,33],[-4,3,0],58],
  'vere-saxner': ['Saxnerhütte',[2,5,31],[-1,2,0],58],
  'vere-midls': ['Midls Kostn',[-5,3.2,31],[-1,4.5,0],58],
- 'vere-enzian': ['Enzianhütte',[-15,3.4,27],[-1,2.6,2],52], 'vere-enzian-muro': ['Enzianhütte',[-9,1.9,15.5],[-5.5,1.0,10.4],55], 'vere-summit': ['Bergrestaurant Rinneralm',[-22,3,24],[-7,3.4,6],55],
+ 'vere-enzian': ['Enzianhütte',[-22,2.6,5.5],[-7.5,2.9,-1.5],52], 'vere-enzian-muro': ['Enzianhütte',[-19,-4.5,24],[-5.5,1.2,6],50], 'vere-enzian-alto': ['Enzianhütte',[-4,34,22],[-5,0,0],50], 'vere-enzian-nord': ['Enzianhütte',[-24,5,-22],[-5,3,-2],45], 'vere-summit': ['Bergrestaurant Rinneralm',[-22,3,24],[-7,3.4,6],55],
  'vere-wald': ['Waldhütte',[-13,3,26],[-2,2.4,0],55],
  'panorama-foto': ['Panorama-Hütte',[-6.65, 1.55, 14.06],[-1.03, 2.4, 2.88],39],
  'panorama-scritta': ['Panorama-Hütte',[-3.33, 1.92, 6.93],[-1.42, 2.98, 2.98],31],

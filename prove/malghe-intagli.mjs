@@ -53,15 +53,17 @@ const fiore = rilievo(C => genziana(C, M, 0, 0), ({ x, y, z }) => {
   assert.ok(Math.abs(x) < 0.31 && Math.abs(y) < 0.65 && z >= 0)
 })
 const { terra, cartelli } = costruisci({ tipo: 'rifugio', nome: 'Enzianhütte' })
-assert.equal(terra.soglie.length, 1)
-terra.soglie[0].forEach((q, k) => assert.ok(Math.abs(q - [-1.8, 1.4, 0, 1, 0.6][k]) < 1e-6))
-assert.deepEqual(terra.muri.map(({ x, z, w, d, g }) => [x, z, w, d, g].map(q => +q.toFixed(3))),
-  [[-2, -5, 5.9, 6.4, 0], [-0.3, 5.9, 9.7, 4.5, 0]])
+// Casa girata come nel satellite: la porta sotto le lettere guarda a ponente, l'altra è quella dell'annesso.
+assert.equal(terra.soglie.length, 2)
+terra.soglie[0].forEach((q, k) => assert.ok(Math.abs(q - [-8.143, -0.302, -0.959, 0.284, 0.575][k]) < 1e-3))
+assert.deepEqual(terra.muri.slice(0, 2).map(({ x, z, w, d, g }) => [x, z, w, d, g].map(q => +q.toFixed(2))),
+  [[-4.46, -3.01, 4.3, 6.45, 0.29], [-10.95, -4.68, 3.1, 1.45, -1.28]])
+assert.ok(terra.muri.slice(2).every(q => q.y === -6)) // il ventaglio non riporta neve oltre il ciglio
 const [nome, w, matrice, o] = cartelli[0]
 assert.equal(nome, 'ENZIANHÜTTE')
 assert.equal(o.sotto, '2.000 M')
-assert.ok(matrice[13] + w * o.alto / 2 < 4.87 - 0.65)
-assert.ok(matrice[13] - w * o.alto / 2 > 2.72)
+assert.ok(matrice[13] + w * o.alto / 2 < 3.98 - 0.32) // sotto la genziana
+assert.ok(matrice[13] - w * o.alto / 2 > 2.72) // sopra la porta
 
 const tabella = new Cantiere()
 tavolaWasser(tabella, M)
