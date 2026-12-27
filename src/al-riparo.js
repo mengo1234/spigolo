@@ -3,6 +3,7 @@
 // il gesto lo fa solo chi hai davanti. Quando smette i cappucci scendono, chi era dentro esce e torna al suo posto. La stoffa la muove cappuccio-su.js.
 import { B, liscio } from './movimenti.js'
 import * as THREE from 'three'
+import { PorteVive } from './porta-viva.js'
 import { nevica, scuoti } from './manto-gente.js'
 import { copri, DISEGNO, POSTO } from './persone-corpo.js'
 
@@ -51,9 +52,9 @@ export function gestoScrolla(c, f, libere, seme) {
 const PUNTO = new THREE.Vector3()
 
 export class AlRiparo {
-  constructor(persone) { this.P = persone; this.nevica = false; this.t = 0; this.volta = 0 }
+  constructor(persone) { this.vive = new PorteVive(); this.P = persone; this.nevica = false; this.t = 0; this.volta = 0 }
   passo(dt) {
-    const n = this.P.mondo?.nevicata?.cade ?? 0; this.t += dt; nevica(n, dt)
+    const n = this.P.mondo?.nevicata?.cade ?? 0; this.t += dt; nevica(n, dt); this.vive.passo(dt)
     const era = this.nevica; if (n > .30) this.nevica = true; else if (n < .08) this.nevica = false; if (era !== this.nevica) this.volta++
   }
   /** Le porte del rifugio a cui appartiene il gruppo, nel sistema del gruppo: [x, z, verso fuori x, z]. */
@@ -104,15 +105,21 @@ export class AlRiparo {
       S.butta(PUNTO.x, PUNTO.y, PUNTO.z, l * 1.1, .25 * Math.random(), (Math.random() - .5) * 1.0, '#f3f7fd', .0035 + .009 * Math.random() ** 2, w[13] + p.corpo.y, 1.3) }
   }
   sparisce(p) { p.dentro = true; p.rif.stato = 'via'; p.tf = 0; p.cop.gi = p.spec.portato ? 0 : 1; p.cop.su = 0; this.scrivi(p) }
-  /** Cammina fino alla porta e ci passa dentro. */
+  /** L'anta vera della porta di questa persona (porta-viva.js), se c'è. */
+  anta(p) { if (p.anta === undefined) { const q = p.porta; PUNTO.set(q[0], 0, q[1]).applyMatrix4(p.gruppo.G.matrixWorld); p.anta = this.vive.vicina(PUNTO.x, PUNTO.z) } return p.anta?.rotta ? null : p.anta }
+  /** Cammina fino alla porta, aspetta il suo turno, che l'anta si apra, e ci passa dentro. */
   entra(p, dt, AZIONI) {
-    const P = this.P, c = p.corpo, q = p.porta; p.tf += dt; if (p.gruppo.calma < 1) { P.reagisce(p); return }
-    const fuori = [q[0] + q[2] * .75, q[1] + q[3] * .75], meta = p.passa ? [q[0] - q[2] * .55, q[1] - q[3] * .55] : fuori, d = P.versoPunto(p, meta[0], meta[1], 1.25 + .3 * caso(p.seme), dt, !!p.passa || p.tf < .8); AZIONI.cammina(c, p.t, p.m)
-    if (!p.passa && d < .35) p.passa = 1; else if (p.passa && d < .25 || p.tf > 40) this.sparisce(p)
+    const P = this.P, c = p.corpo, q = p.porta; p.tf += dt; if (p.gruppo.calma < 1) { this.rinuncia(p); P.reagisce(p); return }
+    const A = this.anta(p), k = !A || p.passa || Math.hypot(q[0] - c.x, q[1] - c.z) > 3.6 ? 0 : this.vive.turno(A, p), libera = !A || k === 0 && A.aperta; if (A && p.passa) this.vive.turno(A, p)
+    const m = .78 + .62 * k, l = k ? (k & 1 ? .34 : -.3) : 0, x = p.passa ? q[0] - q[2] * .75 : q[0] + q[2] * m + q[3] * l, z = p.passa ? q[1] - q[3] * .75 : q[1] + q[3] * m - q[2] * l, d0 = Math.hypot(x - c.x, z - c.z)
+    if (!p.passa && d0 < .38) { if (libera) { p.passa = 1; p.soglia = c.y } else { c.vx = c.vz = 0; c.giro += Math.atan2(Math.sin(Math.atan2(-q[2], -q[3]) - c.giro), Math.cos(Math.atan2(-q[2], -q[3]) - c.giro)) * Math.min(1, dt * 5); p.vero = 0; AZIONI.sta(c, p.t, p.m); if (p.tf > 70) { this.rinuncia(p); this.sparisce(p) } return } } // aspetta il suo turno, voltato verso la porta
+    const d = P.versoPunto(p, x, z, 1.25 + .3 * caso(p.seme), dt, !!p.passa || p.tf < .8); if (p.passa) c.y = p.soglia; AZIONI.cammina(c, p.t, p.m)
+    if (p.passa && d < .25 || p.tf > 70) { this.rinuncia(p); this.sparisce(p) }
   }
+  rinuncia(p) { if (p.anta) this.vive.passato(p.anta, p); p.anta = undefined }
   /** Chi era dentro torna fuori dalla porta, a piedi, quando non nevica più. */
   esce(p, dt) {
-    const c = p.cop; if (c.volta !== this.volta) this.decide(p); if (c.vuole !== 'esce' || (c.fra -= dt) > 0) return; c.vuole = null; p.dentro = false; const q = p.porta
-    if (!q || p.dist > 90) return p.aCasa(); const C = p.corpo; C.x = q[0] + q[2] * .3; C.z = q[1] + q[3] * .3; C.y = C.suolo(C.x, C.z); C.giro = Math.atan2(q[2], q[3]); C.nuovo = true; C.siede = 0; p.vero = 0; p.lasciate = false; p.rif.stato = 'riparo'; p.ritorno = true; p.tf = 0
+    const c = p.cop; if (c.volta !== this.volta) this.decide(p); if (c.vuole !== 'esce' || (c.fra -= dt) > 0) return; const q = p.porta, A = q && p.dist < 60 ? this.anta(p) : null; if (A && (this.vive.turno(A, p) || !A.aperta)) return; c.vuole = null; p.dentro = false; if (A) A.vuole = 1.3; this.rinuncia(p)
+    if (!q || p.dist > 90) return p.aCasa(); const C = p.corpo; const s = A ? -.35 : .3; C.x = q[0] + q[2] * s; C.z = q[1] + q[3] * s; C.y = C.suolo(q[0] + q[2] * .6, q[1] + q[3] * .6); C.giro = Math.atan2(q[2], q[3]); C.nuovo = true; C.siede = 0; p.vero = 0; p.lasciate = false; p.rif.stato = 'riparo'; p.ritorno = true; p.tf = 0
   }
 }
