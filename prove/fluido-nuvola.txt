@@ -1,6 +1,4 @@
-# passate e ombre, terza prova: il controllo dei punti senza valore fatto sui bit invece che con isnan
+# passate e ombre, quarta prova: l'ultima passata coi conti veloci, e il rumore coi conti di prima, in tre modi
 G="node prove/giro-fluido.mjs"
-SOLO="mio" POSTI=paese,saxner,festa,paese,saxner $G pesi mio
-SOLO=fine POSTI=paese,saxner $G pesi fine
-SOLO="mio isnan" POSTI=lago,notte,seggiovia $G pesi mio2
-SOLO=doppia POSTI=paese $G pesi doppia
+SOLO="mio bit" POSTI=paese,lago,seggiovia,paese $G pesi mio
+SOLO="mio bit" POSTI=saxner,terrazza $G pesi mio2

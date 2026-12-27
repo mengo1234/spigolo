@@ -291,6 +291,9 @@ else C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.slice(0, inizio) + /*
 // ───── Dalla luce allo schermo. La neve al sole tiene il disegno (spalla morbida), le ombre restano aperte e appena azzurre.
 cambia('tonemapping_pars_fragment', 'vec3 CustomToneMapping( vec3 color ) { return color; }', /* glsl */`
 uniform vec4 uPresa; uniform vec2 uSchermo; uniform float uScarto;
+#ifndef caso_
+#define caso_( p ) fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))))
+#endif
 #undef texture2D
 vec4 texture2D( sampler2D t, vec2 p ) { return texture( t, p, uScarto ); }
 vec4 texture2D( sampler2D t, vec2 p, float b ) { return texture( t, p, b + uScarto ); }
@@ -308,7 +311,7 @@ vec3 CustomToneMapping( vec3 color ) {
 	float l=dot(x,vec3(.2126,.7152,.0722)), L=curva_(vec3(l)).x; vec3 c=mix(curva_(x), min(vec3(1.),x*(L/max(l,1e-4))), .35);   // un po' per canale, un po' tenendo la tinta
 	float g=dot(c,vec3(.2126,.7152,.0722)); c=max(vec3(0.),mix(vec3(g),c,uPresa.w));
 	c*=mix(vec3(.985,.997,1.02),vec3(1.012,1.002,.982),smoothstep(.12,.7,g));                                  // un soffio: ombre fredde, luci calde
-	float n=fract(52.9829189*fract(dot(gl_FragCoord.xy+floor(fract(uPresa.z*64.)*64.)*5.588,vec2(.06711056,.00583715))))-.5;
+	float n=caso_(gl_FragCoord.xy+floor(fract(uPresa.z*64.)*64.)*5.588)-.5;
 	return max(vec3(0.),c+n*floor(uPresa.z)*.0011*(1.2-g)); }`)
 
 // un numero, non un altro programma: con l'alta gamma la curva e i colori dello schermo si saltano qui e si applicano una volta sola alla fine

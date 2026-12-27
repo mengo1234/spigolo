@@ -11,7 +11,7 @@ const PROFONDITA = /* glsl */`uniform highp sampler2D tFondo; uniform vec4 uLent
   float metri(vec2 p){ float z=texture2D(tFondo,p).r; return uLente.x*uLente.y/(uLente.y-z*(uLente.y-uLente.x)); }`
 // un punto senza valore (una normale nulla, una radice di un numero negativo) non deve allargarsi in un quadrato nero. Si guardano i bit: con isnan e isinf il
 // Mac compila tutto il programma coi conti lenti e precisi, dove una potenza costa molte volte tanto
-const SANO = 'vec3 sano(vec3 c,float m){ return any(greaterThanEqual(floatBitsToUint(c)&0x7fffffffu,uvec3(0x7f800000u))) ? vec3(0.) : clamp(c,vec3(0.),vec3(m)); }\n'
+const SANO = 'vec3 sano(vec3 c,float m){ return any(isnan(c)) || any(isinf(c)) ? vec3(0.) : clamp(c,vec3(0.),vec3(m)); }\n'
 const CASO = 'fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))'
 const LISCIO = THREE.MathUtils.smoothstep
 
@@ -102,7 +102,7 @@ export class Finitura {
       float m(vec4 t){ return (t.g*255.+t.b)*.5; }
       void main(){ vec4 foto=texture2D(tFoto,v); vec3 c=sano(foto.rgb,60.); float d=metri(v);
         if(uSpecchi>0. && foto.a<.975){ vec4 q=texture2D(tSpecchi,v); if(q.a>.004){ vec3 h=q.rgb/q.a; float k=(1.-foto.a)*min(1.,q.a)*uSpecchi; c=uQuanto.w>.5?mix(c,h,k):sqrt(mix(c*c,h*h,k)); } }
-        if(uFuoco.x>0.){ float r=cerchio(d), w=1., g=${CASO}*6.2832;
+        if(uFuoco.x>0.){ float r=cerchio(d), w=1., g=caso_(gl_FragCoord.xy)*6.2832;
           for(int k=1;k<30;k++){ float a=float(k)*2.39996+g, l=sqrt(float(k)/30.); vec2 p=v+vec2(cos(a),sin(a))*l*uPasso*11.; float zp=metri(p), rp=zp>d ? min(cerchio(zp),r) : cerchio(zp); float q=smoothstep(l-.12,l+.05,rp); c+=sano(texture2D(tFoto,p).rgb,12.)*q; w+=q; } c/=w; }
         if(uQuanto.x>0. && d<95.){ vec2 s=vec2(0.); float w=1e-4;                                  // fra i quattro vicini conta chi sta alla stessa distanza: niente aloni sui bordi
           for(int i=0;i<4;i++){ vec4 t=texture2D(tAngoli,v+uPunto*vec2(i<2?-.5:.5,(i==0||i==2)?-.5:.5)); float k=1./(.02+abs(m(t)-d)/d*12.); s+=t.ra*k; w+=k; }
@@ -117,7 +117,7 @@ export class Finitura {
         if(uQuanto.w>.5){ gl_FragColor=vec4(c+b+g,1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
-        } else gl_FragColor=vec4(1.-(1.-c)*(1.-clamp(b+g,0.,1.))+(${CASO}-.5)/255.,1.);
+        } else gl_FragColor=vec4(1.-(1.-c)*(1.-clamp(b+g,0.,1.))+(caso_(gl_FragCoord.xy)-.5)/255.,1.);
       }`); this.mFine.toneMapped = true
     this.gamma = !!r.getContext().getExtension('EXT_color_buffer_float')
   }
