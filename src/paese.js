@@ -3,6 +3,9 @@
 import { iscrivi } from './breccia.js'
 import { STRATI } from './disegni-misure.js'
 import * as THREE from 'three'
+import { Grumi } from './ciglio.js'
+import { viottolo } from './appoggio.js'
+import { VIOTTOLO } from './passeggio.js'
 import { inverno } from './ombre.js'
 import { segnaStrade } from './impianti.js'
 import { CASE_VERE as TUTTE } from './case-vere.js'
@@ -547,7 +550,7 @@ export class Paese {
     const matF = inverno(new THREE.MeshStandardMaterial({ ...facciate(), vertexColors: true, roughness: 0.85, emissive: 0xffffff, emissiveIntensity: 0.8 }))
     const matT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.05 })
     const matS = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 })
-    const vie = materialiStrade()
+    const vie = materialiStrade(); this.grumi = new Grumi(this.gruppo, vie.via); for (const [a, b] of this.cigli) this.grumi.passo(a, b); delete this.cigli
     const matR = new THREE.MeshStandardMaterial({ map: manto(), vertexColors: true, roughness: 0.8, envMapIntensity: 0.6 })
     for (const Z of this.zone.values()) for (const [M, mat, ombra] of [[Z.F, matF, true], [Z.T, matT, true], [Z.S, matS, false], [Z.R, matR, true]]) {
       if (!M.p.length) continue
@@ -569,7 +572,7 @@ export class Paese {
   margine(x, z) { return this.mondo.piste.vicina(x, z, this._p).margine }
 
   /** Le case vicine si montano strada facendo. */
-  aggiorna(x, z, tutto) { this.quartiere.aggiorna(x, z, tutto); this.macchine.aggiorna(x, z) }
+  aggiorna(x, z, tutto) { this.quartiere.aggiorna(x, z, tutto); this.macchine.aggiorna(x, z); this.grumi?.aggiorna(x, z); if (!this.viottolo && this.mondo.matNeve) this.gruppo.add(this.viottolo = viottolo(this.mondo, VIOTTOLO, 2, (a, b) => this.suolo(a, b))) }
   /** A ogni fotogramma: il traffico. */
   passa(t, x, z) { this.gente ??= new GentePaese(this); this.traffico.muovi(t, x, z, this.macchine, ADESSO.nome, this.gente.passa(t, x, z)) }
   occupa(x, z, r) { for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) this.celle.add(i * 8192 + j) }
@@ -769,7 +772,9 @@ export class Paese {
       for (const h of [0.42, 0.78]) { const P = (u, y, v) => [ax + u * c + v * sn, y + h + ya + (yb - ya) * (u / L), az - u * sn + v * c]; scatola(T, P, L / 2, 0, 0, L, 0.09, 0.05, col(0x8a6c4c), true) }
     }
     this.scarpate = []; const vie = []
+    const cigli = []; this.cigli = cigli
     strade(tracciati(), {
+      grumo: (a, b) => cigli.push([a, b]),
       profilo: (v) => { if (vie.push(v) === 1) this.mondo.varco = rampa(v, v.largo / 2) }, pulito: (x, z) => [...PIAZZE, ...PARCHI].some(([a, b, w, d, g]) => { const r = g * Math.PI / 180, dx = x - a, dz = z - b; return Math.abs(dx * Math.cos(r) - dz * Math.sin(r)) < w / 2 + 2.4 && Math.abs(dx * Math.sin(r) + dz * Math.cos(r)) < d / 2 + 2.4 }),
       fianco: (id, x, s, z) => (id === 0 ? fianco(x, s) : Math.hypot(x - 243, z + 1346) < 10 ? 'aperto' : null), varco: passo, // il marciapiede e il varco del ponte sono sulla strada della valle
       passa: (...a) => this.mondo.passaStrada(...a), scarpata: (l) => this.scarpate.push(l),

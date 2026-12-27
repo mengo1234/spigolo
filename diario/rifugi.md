@@ -64,3 +64,7 @@
   - *Parcheggi*: 68 macchine su 159 toccavano la strada o ci affondavano le ruote. Ora `sede(x, z)` in `paese.js` dice quanto si è lontani dal ciglio, le file arretrano fuori dal marciapiede e il terreno sotto i parcheggi è un piano (`parchi()`). Tinte da 12 a 36, e due macchine vicine non hanno mai lo stesso modello e colore.
   - A sessione principale: in `fabbrica.js` una modifica piccola, `fotografa` toglie il cubo dei riflessi mentre lo ridisegna (dava errori WebGL); il formato delle maglie è lo stesso. In `folla.js` la serie `guida` ha berretti e occhiali da sole.
   - A impianti: le finestre a nastro della stazione a valle, viste dalla strada, sono rettangoli bianchi pieni. C'erano già prima di questo pezzo.
+- **Vialetti e bordi strada, finiti** (`prove/fogli/rifugi-24-vialetti-e-strade.jpg`, chiesto da chi gioca).
+  - *Strade*: `src/ciglio.js` nuovo. Bordo con poltiglia, ghiaino, bagnato e rivoli, banco dello spazzaneve a zolle, e pezzi di neve sparsi intorno a chi guarda (`Grumi`, al massimo 900, quantità da `qualita.ora.paese`).
+  - *Vialetti*: porfido bagnato dove la pala ha raschiato, neve pestata altrove, sponde a zolle. Sparite le lastre bianche di terreno che bucavano il fondo. Il sentiero fino al ponte è un vialetto uguale: `viottolo(ap, punti, largo, quota)` in `appoggio.js`, usabile da tutti.
+  - Il porfido è una scelta mia: d'inverno il fondo vero non si vede, né dal satellite né da Street View.

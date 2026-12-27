@@ -105,7 +105,7 @@ function materiale() {
   m.customProgramCacheKey = () => 'segni-a-terra'; return m
 }
 
-/** Strisce, arresto, fermata, tombini, bagnato e sale sulla strada della valle; il sentiero fino al ponte. `suolo` per quello che sta sulla neve. */
+/** Strisce, arresto, fermata, tombini, bagnato e sale sulla strada della valle. Il sentiero fino al ponte è un vialetto spalato come gli altri (`viottolo` in appoggio.js). */
 export function segniATerra(via, m, suolo, fermata) {
   const p = [], c = [], P = passoPasso(via, 150, 420), colmo = (d) => 0.05 * (1 - Math.min(1, Math.abs(d) / m))
   const a = (x) => { let k = 0; while (k < P.length - 2 && P[k + 1].x < x) k++; const q = P[k], r = P[k + 1], t = Math.max(0, Math.min(1, (x - q.x) / (r.x - q.x || 1))); return { ...q, x: q.x + (r.x - q.x) * t, y: q.y + (r.y - q.y) * t, z: q.z + (r.z - q.z) * t } }
@@ -116,8 +116,6 @@ export function segniATerra(via, m, suolo, fermata) {
   if (fermata) { const q = a(fermata.x), l = fermata.verso * Math.sign(q.tx) > 0 ? 1 : -1; const d0 = l * (m - 0.35), d1 = l * 0.55; for (const [u, v] of [[-7, -6.85], [6.85, 7]]) riga(1, q, u, v, Math.min(d0, d1), Math.max(d0, d1)); for (let k = -7; k < 7; k += 2) riga(1, q, k, k + 1.3, d1 - 0.07, d1 + 0.07) }
   for (const [x, d] of [[251.5, 1.9], [268, -1.6], [289, 1.7], [311, -1.8], [222, 1.6], [352, -1.7]]) riga(4, a(x), -0.32, 0.32, d - 0.32, d + 0.32, 0.01)
   for (let k = 0; k < 74; k++) { const x = 156 + 258 * caso(k, 1), q = a(x), ruota = [-2.15, -0.75, 0.75, 2.15][k % 4], l = 0.8 + 2.6 * caso(k, 2); if (k % 3) riga(2, q, -l, l, ruota - 0.3 - 0.35 * caso(k, 4), ruota + 0.3 + 0.35 * caso(k, 5), 0.005); else { const s = k % 2 ? 1 : -1, d = s * (m - 0.9); riga(3, q, -l, l, d - 0.7, d + 0.7, 0.006) } }
-  // il sentiero: segue la neve, largo due metri
-  for (let k = 1; k < VIOTTOLO.length; k++) { const [ax, az] = VIOTTOLO[k - 1], [bx, bz] = VIOTTOLO[k], L = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / L, nz = (bx - ax) / L, n = Math.round(L / 0.5); for (let j = 0; j < n; j++) { const F = (t, l) => { const x = ax + (bx - ax) * t + nx * l, z = az + (bz - az) * t + nz * l; return [x, suolo(x, z) + 0.05, z] }; const N = 6; for (let i = 0; i < N; i++) { const l0 = -1.15 + 2.3 * i / N, l1 = -1.15 + 2.3 * (i + 1) / N, A = [F(j / n, l0), F(j / n, l1), F((j + 1) / n, l1), F((j + 1) / n, l0)], U = [i / N, (i + 1) / N, (i + 1) / N, i / N]; for (const h of [0, 1, 2, 0, 2, 3]) { p.push(...A[h]); c.push(5, U[h], 0.5) } } } }
   // tutte le facce in su
   for (let i = 0; i < p.length; i += 9) if ((p[i + 5] - p[i + 2]) * (p[i + 6] - p[i]) - (p[i + 3] - p[i]) * (p[i + 8] - p[i + 2]) < 0) for (const A of [p, c]) for (let k = 0; k < 3; k++) { const t = A[i + 3 + k]; A[i + 3 + k] = A[i + 6 + k]; A[i + 6 + k] = t }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('che', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); g.computeBoundingSphere()

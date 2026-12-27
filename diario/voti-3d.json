@@ -280,5 +280,7 @@
   "paese/macchine": {"prima": 6, "dopo": 8, "foglio": "rifugi-20-macchine.jpg", "nota": "Targhe italiane inventate, cerchi e passaruota tondi, sale e fango sulla vernice opaca. I modelli di partenza restano semplici negli interni."},
   "paese/strada": {"prima": 6, "dopo": 8, "foglio": "rifugi-21-paese.jpg", "nota": "Marciapiede, strisce, fermata, lampioni, cartelli, sale e bagnato; gente che va in biglietteria, al pulmino e a spasso."},
   "paese/vialetti": {"prima": 4, "dopo": 8, "foglio": "rifugi-22-vialetti.jpg", "nota": "Dalle porte si esce su un passaggio spalato fino alla strada; senza strada vicina restano pochi metri."},
-  "interni macchine e parcheggi": {"prima": 5, "dopo": 8, "foglio": "rifugi-23-interni-macchine.jpg", "nota": "abitacoli veri con oggetti, vetri che riflettono il paese, nessuna macchina sulla strada"}
+  "interni macchine e parcheggi": {"prima": 5, "dopo": 8, "foglio": "rifugi-23-interni-macchine.jpg", "nota": "abitacoli veri con oggetti, vetri che riflettono il paese, nessuna macchina sulla strada"},
+  "paese/vialetti": {"prima": 5, "dopo": 8, "foglio": "prove/fogli/rifugi-24-vialetti-e-strade.jpg", "nota": "Porfido bagnato, neve pestata, sponde a zolle; prima strisce grigie sfocate bucate dal terreno"},
+  "paese/bordo-strada": {"prima": 5, "dopo": 7.5, "foglio": "prove/fogli/rifugi-24-vialetti-e-strade.jpg", "nota": "Poltiglia, ghiaino e banco dello spazzaneve; prima un cordone liscio"}
 }
