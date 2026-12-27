@@ -12,7 +12,7 @@ const PROFONDITA = /* glsl */`uniform highp sampler2D tFondo; uniform vec4 uLent
 // un punto senza valore (una normale nulla, una radice di un numero negativo) non deve allargarsi in un quadrato nero
 const SANO = 'vec3 sano(vec3 c,float m){ return any(isnan(c)) || any(isinf(c)) ? vec3(0.) : clamp(c,vec3(0.),vec3(m)); }\n'
 // Lo stesso controllo, guardando i bit. Dove c'è isnan il Mac compila tutto il programma coi conti lenti, e una potenza costa molte volte tanto: l'ultima passata
-// scende da 20 a 4 ms. Dove i raggi partono a caso (rimbalzo, specchi) resta isnan: lì non si guadagna niente, e coi conti veloci qualche raggio cambierebbe strada
+// scende da 20 a 4 ms. Nelle altre passate resta isnan: lì non si guadagna niente di misurabile, e coi conti veloci qualche raggio del rimbalzo cambierebbe strada
 const SVELTO = 'vec3 sano(vec3 c,float m){ return any(greaterThanEqual(floatBitsToUint(c)&0x7fffffffu,uvec3(0x7f800000u))) ? vec3(0.) : clamp(c,vec3(0.),vec3(m)); }\n'
 const CASO = 'fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))'
 const LISCIO = THREE.MathUtils.smoothstep
@@ -90,7 +90,7 @@ export class Finitura {
     this.mGiu = passata({ tDa: da, uPasso: V2(), uSoglia: u(0) }, /* glsl */`uniform sampler2D tDa; uniform vec2 uPasso; uniform float uSoglia;
       vec3 l(vec2 o){ vec3 c=sano(texture2D(tDa,v+o*uPasso).rgb,60.);
         if(uSoglia>0.){ float m=max(c.r,max(c.g,c.b)); c*=smoothstep(uSoglia,uSoglia*2.4,m)/(1.+m*.12/uSoglia); } else if(uSoglia<0.) c*=3.*smoothstep(.945,1.,min(c.r,c.g)); return c; }
-      void main(){ gl_FragColor=vec4(max(vec3(0.),(l(vec2(0.))*4.+l(vec2(1.,1.))+l(vec2(-1.,1.))+l(vec2(1.,-1.))+l(vec2(-1.,-1.)))/8.),1.); }`, SVELTO)
+      void main(){ gl_FragColor=vec4(max(vec3(0.),(l(vec2(0.))*4.+l(vec2(1.,1.))+l(vec2(-1.,1.))+l(vec2(1.,-1.))+l(vec2(-1.,-1.)))/8.),1.); }`)
     this.mSu = passata({ tDa: da, tFine: u(null), uPasso: V2() }, /* glsl */`uniform sampler2D tDa,tFine; uniform vec2 uPasso;
       vec3 l(float x,float y){ return texture2D(tDa,v+vec2(x,y)*uPasso).rgb; }
       void main(){ vec3 c=(l(-1.,0.)+l(1.,0.)+l(0.,1.)+l(0.,-1.))*2.+l(-.7,-.7)+l(.7,-.7)+l(-.7,.7)+l(.7,.7); gl_FragColor=vec4(texture2D(tFine,v).rgb+c/12.*.85,1.); }`)
