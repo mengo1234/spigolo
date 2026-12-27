@@ -162,7 +162,7 @@ function quadro(B, a, b, c, d, zona, lucido = 0, uv = null) {
   B.I.push(i[0], i[1], i[2], i[0], i[2], i[3])
 }
 /** Tubo lungo centro(t) con raggi [di lato, davanti]; `tagli` = i t degli anelli (anche diversi per ogni direzione), `assi(t)` = il lato. */
-function tubo(B, { tagli, lati, centro, raggi, assi, zona, uv, lucido = 0, giro = -Math.PI / 2 }) {
+function tubo(B, { tagli, lati, centro, raggi, assi, zona, uv, lucido = 0, giro = -Math.PI / 2, posa }) {
   const n = tagli.length - 1, t_ = V(), s = V(), f = V()
   const T = typeof tagli[0] === 'function' ? tagli : tagli.map((t) => () => t)
   griglia(B, n, lati, (i, j, v) => {
@@ -170,7 +170,7 @@ function tubo(B, { tagli, lati, centro, raggi, assi, zona, uv, lucido = 0, giro 
     t_.subVectors(centro(Math.min(1, t + 0.04)), centro(Math.max(0, t - 0.04))).normalize()
     s.copy(typeof assi === 'function' ? assi(t) : assi); s.addScaledVector(t_, -s.dot(t_)).normalize(); f.crossVectors(s, t_)
     const [rx, rz] = raggi(t, a)
-    v.copy(centro(t)).addScaledVector(s, Math.cos(a) * rx).addScaledVector(f, Math.sin(a) * rz)
+    v.copy(centro(t)).addScaledVector(s, Math.cos(a) * rx).addScaledVector(f, Math.sin(a) * rz); posa?.(t, a, v, centro(t))
   }, zona, uv && ((i, j) => uv(j / lati, T[i](giro + j / lati * Math.PI * 2))), lucido)
 }
 /** Ellissoide orientato. */
@@ -357,7 +357,7 @@ export function misureTeste(lod = 0) {
 // ───────── Il corpo
 const BUSTO = [[0, 0.188, 0.142], [0.14, 0.182, 0.136], [0.33, 0.162, 0.118], [0.52, 0.164, 0.12], [0.72, 0.19, 0.128], [0.84, 0.196, 0.118], [0.92, 0.15, 0.098], [0.97, 0.094, 0.082], [1, 0.07, 0.07]]
 const MANICA = [[0, 0.03, 0.035], [0.07, 0.07, 0.076], [0.16, 0.078, 0.082], [0.34, 0.066, 0.069], [0.52, 0.058, 0.061], [0.62, 0.062, 0.064], [0.86, 0.049, 0.051], [1, 0.045, 0.047]]
-import { bacino } from './bacino-sagome.js'
+import { bacino, orloGiacca, alzaOrlo } from './bacino-sagome.js'
 import { pantalone } from './pantaloni-sagome.js'
 /** Gli anelli del busto: orlo, pancia, fascia a punta sul petto, carré col filetto. Fissi: li colora la fantasia. */
 function tagliBusto(lod) {
@@ -376,13 +376,15 @@ function lineaBusto(J, C) {
   const assi = (t) => J.assB.clone().lerp(J.sx, limita((t - 0.15) / 0.6, 0, 1)).normalize()
   const raggi = (t, a) => { const [rx, rz] = tab(BUSTO, t), g = 1 + (C.piuma && t < 0.93 ? 0.085 * Math.abs(Math.sin(t * 7 * Math.PI)) + 0.02 : 0), l = t < 0.6 ? C.largo : 1 + (C.largo - 1) * 0.5, petto = C.donna && Math.sin(a) > 0 ? 0.018 * Math.exp(-(((t - 0.66) / 0.1) ** 2)) * Math.sin(a) : 0; return [rx * g * l * (C.donna ? 0.94 : 1), rz * g * l + petto] }
   /** Il punto della giacca a quota t e angolo a, spostato di e verso fuori. */
-  const punto = (t, a, e = 0) => { const u = centro(Math.min(1, t + 0.04)).sub(centro(Math.max(0, t - 0.04))).normalize(), x = assi(t); x.addScaledVector(u, -x.dot(u)).normalize(); const f = V().crossVectors(x, u), [rx, rz] = raggi(t, a); return centro(t).addScaledVector(x, Math.cos(a) * (rx + e)).addScaledVector(f, Math.sin(a) * (rz + e)) }
+  const grezzo = (t, a, e = 0) => { const u = centro(Math.min(1, t + 0.04)).sub(centro(Math.max(0, t - 0.04))).normalize(), x = assi(t); x.addScaledVector(u, -x.dot(u)).normalize(); const f = V().crossVectors(x, u), [rx, rz] = raggi(t, a); return centro(t).addScaledVector(x, Math.cos(a) * (rx + e)).addScaledVector(f, Math.sin(a) * (rz + e)) }
+  alzaOrlo(J, C, (a) => grezzo(0, a))
+  const punto = (t, a, e = 0) => orloGiacca(J, C, t, a, grezzo(t, a, e), centro(t), e)
   linee.set(J, (L = { centro, assi, raggi, punto })); return L
 }
 function busto(B, J, C, lod) {
   const L = lineaBusto(J, C), lati = [18, 10, 6][lod], tagli = tagliBusto(lod), bande = BANDE_BUSTO[lod]
   tubo(B, {
-    tagli, lati, centro: L.centro, assi: L.assi, raggi: L.raggi,
+    tagli, lati, centro: L.centro, assi: L.assi, raggi: L.raggi, posa: (t, a, v, c) => orloGiacca(J, C, t, a, v, c),
     // di fianco (le due colonne ai lati) la fantasia può cambiare colore
     zona: (i, j) => { const a = -Math.PI / 2 + (j + 0.5) / lati * Math.PI * 2; return Z('busto', bande[i] * 2 + (Math.abs(Math.cos(a)) > 0.86 ? 1 : 0)) },
     uv: (u, t) => uvQ(C.piuma ? Q.piuma : Q.giacca, u, t),
@@ -496,7 +498,7 @@ const testeImbarco = [PARTE.viso, PARTE.capelli, PARTE.berretto, PARTE.casco, PA
 function figura(B, J, C, lod) {
   appoggiaAste(J)
   busto(B, J, C, lod)
-  bacino(B, J, C, lod, griglia, Z('gamba'), (k, j) => uvQ(Q.gamba, .12 + .10 * Math.abs(Math.sin(j)), .93), { rx: BUSTO[0][1] * C.largo * (C.donna ? 0.94 : 1), rz: BUSTO[0][2] * C.largo, giu: J.seduto ? 0.01 : C.largo > 1 ? 0.11 : 0.06 })
+  bacino(B, J, C, lod, griglia, Z('gamba'), (k, j) => uvQ(Q.gamba, .12 + .10 * Math.abs(Math.sin(j)), .93))
   for (const i of [0, 1]) { gamba(B, J, C, i, lod); braccio(B, J, C, i, lod); scarpa(B, J, C, i, lod) }
   testaCompleta(B, J, C, lod)
   if (C.zaino && !J.senzaZaino) zaino(B, J, C, lod)
