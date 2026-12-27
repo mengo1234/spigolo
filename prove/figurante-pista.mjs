@@ -36,6 +36,7 @@ export function sciatore(i, liv, tavola = false, tipo = 'sciatore') {
   const spec = vesti(tipo, i), maglie = [{ morphTargetInfluences: new Float32Array(28), parent: {} }]
   const n = { i, liv, tipo: liv === 2 ? 'esperto' : 'tranquillo', tavola, stato: 'scia', forma: 'scia', g: new Group(), vc: 3, spinta: 0, curva: 0, y: 0, maglie }
   const o = {
+    n,
     k: 1, C: { tavola }, P: new Posa(spec.forma, spec.scala * .96), X: new Float32Array(83),
     g: new Group(), mix: 1, maglie: [{}, {}], ferri: [], teste: [new Group(), new Group()], capo: [.12, 1],
     riga: 0, cav: [V(), V()], qp: [new Quaternion(), new Quaternion()],

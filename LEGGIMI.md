@@ -57,7 +57,7 @@ npm run build    # dist/, funziona anche senza rete dopo la prima apertura (serv
 
 ## Il gioco
 
-In copertina c’è solo «Entra», che porta nel mondo aperto di Racines. La Scuola sci (le lezioni) e le impostazioni sono nel menu del gioco, con la cartina. Dentro la mappa: otto gare con archi e porte, lo snowpark (cinque salti a lato di una pista), trampolini fuori pista, altri sciatori, stelle alpine, pupazzi e uno yeti. Si cade per urti, scontri, sbilanciamenti, atterraggi duri e trick mancati (`src/caduta.js`, `src/avventura.js`).
+In copertina c’è solo «Entra», che porta nel mondo aperto di Racines. La Scuola sci (le lezioni) è nel menu del gioco, con la cartina; le impostazioni si aprono dall'ingranaggio in copertina, dalla cartina e dalla pausa (`diario/impostazioni.md`), e lì in «Info» ci sono i crediti. Dentro la mappa: otto gare con archi e porte, lo snowpark (cinque salti a lato di una pista), trampolini fuori pista, altri sciatori, stelle alpine, pupazzi e uno yeti. Si cade per urti, scontri, sbilanciamenti, atterraggi duri e trick mancati (`src/caduta.js`, `src/avventura.js`).
 
 **Stanchezza e rifugi** (`src/sopravvivi.js`): sciando le forze calano, in una dozzina di minuti. Si vede dal corpo: fiato corto, braccia basse, inciampi, sempre più piano. Ci si ferma al banco di uno dei 14 rifugi e si paga con le monete; chi non ne ha riceve un tè o porta i piatti. Quattro cose stanno nello zaino e si mangiano sciando con una mano alla schiena. Chi beve troppo sbanda. Chi resta senza forze trova la notte e i lupi, poi si sveglia al rifugio più vicino con qualche moneta in meno. `node prove/fiato.mjs conti` simula giornate intere, `node prove/fiato.mjs` prova tutto nel gioco.
 

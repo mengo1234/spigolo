@@ -467,13 +467,18 @@ export function cappello(tipo = 'pompon', colori = {}, dettaglio = 0) {
  * prende il suo posto quando il punto di maglia è più piccolo di un pixel. */
 export function cappelloDialogo(q) {
   const d = qualita.ora.corpo
-  if (!CAPPELLI[q.cappello]?.maglia) return cappello(q.cappello,q,1)
+  const pelliccia = q.cappello === 'colbacco' || q.cappello === 'corna'
+  if (!pelliccia && !CAPPELLI[q.cappello]?.maglia) return cappello(q.cappello,q,1)
   if (d>=2) return cappello(q.cappello,q,2)
   const g = new THREE.LOD()
   const vicino = cappello(q.cappello,q,d)
   const lontano = cappello(q.cappello,q,2)
   g.addLevel(vicino,0)
-  if (q.cappello === 'norvegese') {
+  if (pelliccia) {
+    // Solo il primo piano richiede il pelo di guardia e i punti singoli.
+    if (!d) g.addLevel(cappello(q.cappello,q,1),1.85,.12)
+    g.addLevel(lontano,8,.12)
+  } else if (q.cappello === 'norvegese') {
     // Le trecce pendono fino alla spalla e continuano a vedersi oltre 8 m.
     if (!d) g.addLevel(cappello(q.cappello,q,1),8,.12)
     g.addLevel(lontano,30,.12)

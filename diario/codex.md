@@ -368,3 +368,76 @@ Aggiornamento · 1.656 incisioni aggiunte (4.331 tagli in totale), indice e cred
 Ultimo audio montato in 8954d2c. Verificati 4.331 tagli e i rispettivi crediti e file, 1.656 nuove incisioni. Il ramo non è stato unito né pubblicato. Le prove audio di Chromium sui sei brani e sui 16 effetti sono passate. I tentativi di avventura, salite, fiato e comandi in Chromium software hanno raggiunto il timeout anche separando gli scenari. Fiato conti è passato. Servono build finale, test di gioco su PC e ascolto sul Pixel. Nessun processo lasciato attivo.
 
 Claude può ripartire con i comandi genera 0, genera 1 e monta descritti sopra. Il generatore ora prepara altre 344 prese per due correzioni del maestro e 56 testi di missione per sei interpreti, ancora da montare. I WAV parziali della cartella esterna non sono su GitHub, il copione li rigenera. Poi eseguire `node prove/voci.mjs`, `node strumenti/censimento-voci.mjs | node prove/copione-neve.mjs`, `node prove/allegria.mjs`, `node prove/effetti-neve.mjs`, `node prove/misure-neve.mjs`, `npx vite build` e `node prove/voci-offline.mjs`. Campione di riferimento approvato e accelerato del 3% in prove/ascolto/toni-parlato.mp3. Gli ultimi pacchi non sono stati ascoltati frase per frase.
+
+## 27 dicembre · Attacchi della gente, nubi alte e cappelli di pelo
+
+Ramo `codex/3d-giro26`, partito da `5a434b15`, aggiornato a `37928f67`. Lavoro individuale. Prima di ogni nuovo gruppo eseguire anche `node strumenti/sovrapposizioni.mjs` dopo il fetch e `novita.sh`. Verifica su GitHub i file di tutte le PR aperte, comprese le bozze, e i commit esclusivi dei rami Claude. Accetta anche una lista di percorsi da controllare prima di modificarli.
+
+A persone: in `berretti.js` i dialoghi selezionano la finezza del colbacco e delle corna in base al corpo e alla distanza. In `cappelli-festa.js` ho curvato le ciocche, cucito le coste e i lacci, trapuntato la fodera e lavorato le corna e gli orli delle orecchie. Nessun intervento sulle trecce, sui cappucci o sui capelli della PR 45. Da controllare soprattutto il pelo chiaro sulla neve e le tinte grigia e miele in partita.
+
+A oggetti: in `attrezzi-gente.js` gli stampi Ultra ed Estrema usano la ferramenta del giocatore con piastra e gomma adattate alla suola piana. La prova in `prove/ultra-giro26.mjs` controlla ogni disegno, il ritorno alla qualità precedente, la lunghezza di ogni spigolo e la presa sullo scarpone. In `agganci-sagome.js` ho rifatto la leva e i perni della talloniera e il cricchetto inclinato. I limiti di 152 e 250 triangoli sono rispettati. Restano spigoli sulle sagome medie. Nessun intervento sulle rotture della PR 44.
+
+In `cielo.js` la vista attraversa base e cima, più uno strato intermedio sui profili maggiori. La densità filtra il disco solare. Da verificare contro l'orizzonte con meteo variabile. Nessun cambio al riconoscimento del corpo.
+
+Il censimento associa cinque risorse del corpo, le voci rimaste senza modello e i percorsi storici dei fogli. Restano avvisi su moduli da classificare. Le PR 35, 45 e 48 scrivono in `diario/voti-3d.json`. Le schede nuove sono in `diario/voti-giro26.json` e vengono lette solo se il foglio precedente è ancora quello indicato. Riunire le schede quando il registro sarà libero.
+
+### Verifiche
+
+`prove/giro26.mjs` e `prove/giro26.html` riprendono in studio le geometrie e lo shader del gioco a condizioni fisse. Fogli [attacchi](../prove/fogli/giro26-attacchi.jpg), [sagome](../prove/fogli/giro26-sagome.jpg), [pelo](../prove/fogli/giro26-pelo.jpg), [cappelli](../prove/fogli/giro26-copricapi.jpg) e [cielo](../prove/fogli/giro26-cielo.jpg). Per il cielo sono due posizioni distanti 1,5 km. Il fondale e la luce di studio sono controllati.
+
+Tempi in ms su Chromium SwiftShader, mediana di cinque disegni a 840 × 560 con lettura sincrona di un pixel. Numeri del banco software condiviso, molto variabili. Durante l'ultima ripresa Ultra degli attacchi girava anche la compilazione. Ripetere su Radeon 890M e Pixel 10 Pro XL, soprattutto nelle code agli impianti.
+
+| Modello | Prima | Dopo |
+|---|---:|---:|
+| Sci 20 cm Ultra | 3551,8 | 5998,8 |
+| Tavola 20 cm Ultra | 4419,0 | 7023,7 |
+| Sci 2 m sagoma media | 131,9 | 107,3 |
+| Tavola 2 m sagoma media | 246,9 | 433,5 |
+| Colbacco 20 cm | 1884,9 | 1873,6 |
+| Corna 20 cm | 2047,5 | 1817,1 |
+| Cielo prima posizione | 166,0 | 177,0 |
+| Cielo seconda posizione | 177,6 | 179,1 |
+
+Passano il censimento con `--check`, `agganci-sagome`, `ultra-giro26`, `contatto-aggancio`, `morbidi-gente`, `feltro`, `berretti-misure`, `qualita` e la compilazione Vite. Con `PASSO_FISSO=1 QUALITA=leggera PORTA=5420 node prove/discesa-giro26.mjs` la demo di Racines scende di 40,8 m in pianta in sei secondi simulati e il fotogramma finale mostra 35 km/h. Il contatore interno a passo fisso non misura la fluidità. In Ultra a tempo reale Chromium software supera 450 s di attesa dopo la copertina. Prima del rilascio restano la verifica in movimento ad alta qualità e la riduzione del costo degli attacchi, soprattutto per la tavola. Al controllo su 37928f67 nessun percorso condiviso con le cinque PR aperte e i sette rami Claude con commit in arrivo. Anche il ramo di impostazioni senza PR è stato controllato.
+
+## 27 dicembre · Attacchi Ultra, costo e consegna su main
+
+Base GitHub verificata `f85c9ba8`. Il ramo di unione di Claude contiene già `b42ed03d`. Il confronto con la PR 50 conferma che il meteo e l'esposizione toccano righe del cielo diverse dalle mie. La prova di unione con `claude/unione-nevicata` riesce. La PR 50 ha un conflitto in scena.js già con main, indipendente da questi modelli. Nessuna bozza di Claude importata.
+
+A persone: in `prove/figurante-pista.mjs` il corpo fittizio riceve il riferimento alla persona usato da `daVicino` dopo il commit `ee9acc9b`. Il codice delle animazioni rimane invariato.
+
+A oggetti: la variante del materiale per la folla esclude il ritaglio delle scritte, già eliminate nella costruzione delle scarpe, e legge il foglio soltanto per dorso e soletta. In Ultra ed Estrema gli sci disegnano prima gli elementi alti. La tavola calzata mantiene entrambi gli attacchi completi e alleggerisce la lamina, passando da 28.960 a 26.924 triangoli per t-cresta. La prova `ordine-attacchi` verifica il verso e il numero delle facce degli sci e la conservazione della ferramenta delle tavole.
+
+Confronto con b42ed03d nella stessa sessione di Chromium SwiftShader a 360 × 240, ordine prima/dopo/dopo/prima, mediana di tre letture per blocco, media dei due blocchi. Render isolati con lettura sincrona di un pixel. I numeri non misurano il frame rate di una discesa su GPU.
+
+| Ultra | Prima (ms) | Dopo (ms) |
+|---|---:|---:|
+| Sci 20 cm | 1043,1 | 981,7 |
+| Sci 2 m | 255,3 | 217,1 |
+| Tavola 20 cm | 1540,9 | 1395,4 |
+| Tavola 2 m | 456,3 | 449,7 |
+
+La differenza sulla tavola a due metri è piccola rispetto alla variabilità. Sul Pixel e sulla Radeon restano da misurare soprattutto i gruppi di sciatori all'imbarco. La verifica visiva va ripetuta anche durante il cambio di distanza.
+
+### Giro 26 · giranti e garitta Rinneralm
+
+Gli attacchi Ultra sono su main in d4f691e3. Pages ha distribuito spigolo-18e9d5a9c3d8. Il pilota ha percorso 40,8 m in modalità Leggera a passo fisso. Il controllo online con viewport mobile è scaduto aspettando il menu. Non ho verificato fotocamera e riavvio offline.
+
+Ho controllato anche le bozze e i rami Claude. La facciata e il tetto generale, il paese e i rifugi sono in lavorazione altrove. Ho lasciato intatti stazioni.js, edile.js e i moduli condivisi degli edifici.
+
+- In src/garitta-rinneralm.js i fissaggi hanno rilievo, i collari seguono il pluviale e la griglia ha lamelle inclinate. Posizione e forma di questi dettagli sono stimate. I telai coprono i lati eliminati. La prova del casotto conta 1322 triangoli di base e 1090 ravvicinati.
+- In src/meccanica.js la puleggia ha bulloni esagonali con rondelle a filo e smalto distinto dal metallo. I rulli hanno dado, tenuta e due segni di controllo. In src/cerchi-stazione.js ho corretto il verso delle due facce del disco lontano ed escluso le facce di area nulla dopo la conversione in Float32.
+- Prove con dischi-giranti, garitta-rinneralm, pulegge e facciate-impianti. Malga Calice 113424 triangoli, Racines-Giovo 188168. Le soglie dei test restano invariate.
+- prove/giranti-studio.html e .mjs riprendono i pezzi isolati a 20 e 55 cm, 2 e 20 m con preset Ultra. Materiale della meccanica di gioco, materiali neutri sulla garitta. I due istanti dei giranti distano 20 ms. Fogli giro26-giranti.jpg e giro26-garitta.jpg. Voti separati in diario/voti-giro26.json per evitare sovrapposizioni col diario condiviso.
+
+Confronto con d4f691e3 nella stessa finestra di Chromium, 840 × 560, SwiftShader e lettura sincrona di un pixel. Media di due mediane di tre disegni per versione, ordine prima/dopo/dopo/prima. Ho ridotto i calcoli ripetuti per la grana dello smalto dopo una prima lettura sfavorevole sulla puleggia.
+
+| Modello | 20 cm prima → dopo (ms) | 2 m prima → dopo (ms) | 20 m prima → dopo (ms) |
+|---|---|---|---|
+| Rullo | 304,0 → 294,4 | 79,4 → 67,3 | 13,1 → 13,7 |
+| Puleggia | 296,8 → 286,4 | 213,5 → 213,5 | 63,6 → 62,2 |
+| Garitta | 614,0 → 601,8 | 491,4 → 442,6 | 60,5 → 61,1 |
+
+I piccoli aumenti da lontano rientrano nella dispersione delle letture. La prova in discesa ha raggiunto 35 km/h a passo fisso in Leggera prima dell'ultima ottimizzazione dello shader. Ho verificato la versione finale dello shader nello studio Ultra. Restano da misurare la stazione affollata e il passaggio a sette metri su Radeon 890M e Pixel 10 Pro XL.
+
+A natura: ho collegato in strumenti/censimento-3d.mjs i tre nuovi voti della PR #50 per riflessi, sottobosco e sfumature. Nessun voto di Claude modificato. Indice rigenerato e verificato con --check.
