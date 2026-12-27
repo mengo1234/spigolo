@@ -16,7 +16,7 @@ const LISCIO = THREE.MathUtils.smoothstep
 
 export class Finitura {
   constructor(r) {
-    this.r = r; this.w = 0; this.pronta = false
+    this.r = r; this.w = 0; this.pronta = false; this.campioni = 4 // campioni per punto della foto: due bastano quando si disegna già più fitto dello schermo
     this.tela = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)), null); this.tela.frustumCulled = false
     this.scena = new THREE.Scene(); this.scena.add(this.tela); this.occhio = new THREE.Camera(); this.A = new THREE.Vector3(); this.D = new THREE.Vector2()
     const nero = this.nero = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); nero.needsUpdate = true
@@ -130,9 +130,9 @@ export class Finitura {
   bersaglio(w, h, o = {}) { return new THREE.WebGLRenderTarget(Math.max(2, w | 0), Math.max(2, h | 0), { depthBuffer: false, ...o }) }
   /** Le immagini di lavoro, della misura giusta; si rifanno solo se cambia. alta: luce vera oltre il bianco (16 bit), se no 8 bit già pronti per lo schermo. */
   misura(alta, quanto) {
-    const { x: w, y: h } = quanto ?? this.r.getDrawingBufferSize(this.D); if (this.foto && w === this.w && h === this.h && alta === this.alta) return
+    const { x: w, y: h } = quanto ?? this.r.getDrawingBufferSize(this.D); if (this.foto && w === this.w && h === this.h && alta === this.alta && this.foto.samples === this.campioni) return
     this.libera(); this.w = w; this.h = h; this.alta = alta
-    const f = this.foto = this.bersaglio(w, h, { depthBuffer: true, samples: 4, type: alta ? THREE.HalfFloatType : THREE.UnsignedByteType }); f.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType)
+    const f = this.foto = this.bersaglio(w, h, { depthBuffer: true, samples: this.campioni, type: alta ? THREE.HalfFloatType : THREE.UnsignedByteType }); f.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType)
     f.texture.colorSpace = THREE.SRGBColorSpace; if (!alta) f.texture.internalFormat = 'RGBA8'; f.isXRRenderTarget = true // three.js ci scrive come sullo schermo: stessi programmi
     const mezza = (k, o) => this.bersaglio(w >> k, h >> k, o), luce = { type: alta ? THREE.HalfFloatType : THREE.UnsignedByteType }, punti = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }
     this.angoli = [mezza(1, punti), mezza(1, punti)]; this.rimbalzi = [mezza(2, { ...punti, ...luce }), mezza(2, { ...punti, ...luce })]; this.raggi = mezza(2, luce); this.specchi = [mezza(1, luce), mezza(1, luce)]; this.giu = [1, 2, 3, 4, 5].map((k) => mezza(k, luce)); this.su = [1, 2, 3, 4].map((k) => mezza(k, luce))
