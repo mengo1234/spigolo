@@ -1,6 +1,6 @@
 // L'insieme: venticinque viste sempre uguali di Racines aperta, per giudicare se le cose stanno insieme come in una foto.
 // node prove/amalgama.mjs cartella [nomi o prefissi separati da virgola]   (server acceso)
-// LIVELLO=ultra usa i numeri di quel livello (src/qualita.js) · ORA=17.5 e METEO=nevicata cambiano il cielo · MISURA=1 dice i tempi · PARTE=0/2 fa solo una vista su due (per dividersi il lavoro) · LATO=960x600 · FAI='M.sole.castShadow=false' prova qualcosa subito prima dello scatto
+// LIVELLO=ultra usa i numeri di quel livello (src/qualita.js) · ORA=17.5 e METEO=nevicata cambiano il cielo · MISURA=1 dice i tempi · PARTE=0/2 fa solo una vista su due (per dividersi il lavoro) · LATO=960x600 · FAI=/prove/amalgama-chi.js chiama quel modulo (M, scena, camera) subito prima dello scatto
 import puppeteer from 'puppeteer-core'
 import { mkdirSync } from 'node:fs'
 
@@ -26,7 +26,7 @@ mkdirSync(cartella, { recursive: true })
 // QUI="x,z,distanza,giro,altezza,campo;…" fotografa un punto qualsiasi
 VISTE['m-steccato'] = ['st', 0, .3, 4.5, 40, 1.6, 50]; VISTE['m-steccato2'] = ['st', 0, .7, 4, 150, 1.6, 50]; VISTE['m-palina'] = ['st', 3, .75, 3.4, 30, 1.6, 50]; VISTE['m-palina2'] = ['st', 3, .15, 3.4, 210, 1.6, 50]
 VISTE['m-nazioni'] = ['p', 288, -1288, 1.8, 14, 11, 60] // le otto bandiere sulla terrazza della stazione
-VISTE['c-maso'] = ['ca', 799.3, -1487.8, 21, 28, 1.9, 56]; VISTE['c-pensione'] = ['ca', 786.2, -1507.8, 23, -26, 2, 56]; VISTE['c-seeber'] = ['ca', 298.8, -1434.3, 27, 24, 2.2, 58]; VISTE['c-circolo'] = ['ca', 445.4, -1460.9, 20, -28, 1.9, 56] // case del paese da vicino
+VISTE['c-via'] = ['p', 262, -1366, 1.8, 98, 2, 62]; VISTE['c-maso'] = ['ca', 799.3, -1487.8, 15, 16, 1.9, 66]; VISTE['c-pensione'] = ['ca', 786.2, -1507.8, 15, -12, 2, 68]; VISTE['c-seeber'] = ['ca', 298.8, -1434.3, 27, 24, 2.2, 58]; VISTE['c-circolo'] = ['ca', 445.4, -1460.9, 20, -28, 1.9, 56] // case del paese da vicino
 VISTE['m-noleggio'] = ['p', 285, -1351, 2, 166, 3, 62]; VISTE['m-gnomi'] = ['p', -588.8, -91.9, 1.9, -22, -5, 62] // di notte (ORA=21): il negozio della stazione dalla strada e le lanterne del sentiero
 VISTE['m-festa'] = ['fe', 'Ratsch', 1, 8, 1.8, 46]; VISTE['m-festa2'] = ['fe', 'Ratsch', -3, 2.4, 1.9, 60] // lo striscione della festa, dentro il gioco
 ;(process.env.QUI ?? '').split(';').filter(Boolean).forEach((q, k) => { VISTE[`qui${k}`] = ['q', ...q.split(',').map(Number)] })
@@ -89,7 +89,7 @@ for (const [nome, V] of Object.entries(VISTE)) {
     for (let k = 0; k < 260; k++) M.contatti.aggiorna(qui.x, qui.z); M.contatti.aggiorna(qui.x, qui.z, true); scatta() // i segni di contatto si trovano da soli, un pezzetto per volta
     const out = { x: Math.round(x), z: Math.round(z), tri: sc.r.info.render.triangles, chiamate: sc.r.info.render.calls }
     if (MISURA) { const giri = []; for (let k = 0; k < 7; k++) { const t = performance.now(); scatta(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); giri.push(performance.now() - t) } giri.sort((a, b2) => a - b2); out.ms = Math.round(giri[2]) }
-    if (FAI) await new (async () => {}).constructor('M', 'sc', 'c', FAI)(M, sc, c)
+    if (FAI) await (await import(FAI)).default(M, sc, c) // un modulo servito dal progetto: la pagina non accetta codice al volo
     scatta(); out.foto = sc.r.domElement.toDataURL('image/jpeg', 0.92); return out
   }, [V, process.env.ORA, process.env.METEO, process.env.MISURA, process.env.FAI])
   ;(await import('node:fs')).writeFileSync(`${cartella}/${nome}.jpg`, Buffer.from(r.foto.split(',')[1], 'base64'))
