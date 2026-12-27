@@ -2,9 +2,9 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Valutazioni in `diario/voti-3d.json` e `diario/voti-giro26.json`.
 
-**263 di 1385 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**273 di 1395 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
-Sono collegati 63 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
+Sono collegati 65 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
 Per i gettoni, confrontare separatamente la medaglia del mondo aperto (`monete/moneta`), l’anello con cristallo delle piste guidate (`mondo/gettoni`) e il pagamento sul banco (`mani-banco/gettone`).
 
@@ -423,7 +423,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | oste | getto | [oste.js](../src/oste.js) | — | — | — |
 | oste | coltello | [oste.js](../src/oste.js) | — | — | — |
 | oste | speck | [oste.js](../src/oste.js) | — | — | — |
-| consolle-festa | consolle | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Piano di metallo, giunti, sei assi e maniglie. Mancano ancora i cavi e il passaggio per le prese.](../prove/fogli/codex-palco-festa.jpg) |
+| consolle-festa | consolle | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [I piatti sono collegati al mixer con due cavi appoggiati e spinotti distinti. Restano da verificare il costo delle prese da vicino sulle GPU reali e i collegamenti ai diffusori.](../prove/fogli/giro26-consolle.jpg) |
 | consolle-festa | bancoMixer | [consolle-festa.js](../src/consolle-festa.js) | 3 | 8 | [Quattro canali sotto le mani. Il livello delle spie segue il battito.](../prove/fogli/codex-palco-festa.jpg) |
 | consolle-festa | piatto | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Giradischi con solchi e contrappeso. Il disco ruota quando il DJ mette la musica.](../prove/fogli/codex-palco-festa.jpg) |
 | consolle-festa | diffusore | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Membrane profilate, griglia, maniglie, prese posteriori e piedini. Resta da controllare la risposta in controluce.](../prove/fogli/codex-palco-festa.jpg) |
@@ -696,7 +696,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | stazione monte | Malga Calice | [stazioni.js](../src/stazioni.js) | 8 | 9 | [Guscio scuro a pannelli con guarnizioni, rivetti e sportelli al posto della riga bianca spezzata.](../prove/fogli/impianti-vicino-1.jpg) |
 | seggiovia | Malga Calice · 4 posti | [veicoli.js](../src/veicoli.js) | — | — | — |
 | stazione valle | Rinneralm | [stazioni.js](../src/stazioni.js) · [facciate-impianti.js](../src/facciate-impianti.js) | 8 | 9 | [Pannelli staccati con le viti, sala comandi con banco, schermi e armadio.](../prove/fogli/impianti-seggiovie.jpg) |
-| stazione monte | Rinneralm | [stazioni.js](../src/stazioni.js) · [garitta-rinneralm.js](../src/garitta-rinneralm.js) | 8 | 8 | [La guardiola a due livelli emerge dietro la pensilina e apre la vista sullo sbarco. Altezze stimate dalle fotografie.](../prove/fogli/codex-rinneralm-sbarco.jpg) |
+| stazione monte | Rinneralm | [stazioni.js](../src/stazioni.js) · [garitta-rinneralm.js](../src/garitta-rinneralm.js) | 8 | 8 | [Collari sul pluviale, viti a taglio e griglia a lamelle. La posizione della griglia è stimata. Restano da verificare riflessi e contatto con la pensilina in stazione.](../prove/fogli/giro26-garitta.jpg) |
 | seggiovia | Rinneralm · 6 posti | [veicoli.js](../src/veicoli.js) | — | — | — |
 | stazione valle | Enzian | [stazioni.js](../src/stazioni.js) · [facciate-impianti.js](../src/facciate-impianti.js) | 9 | 9 | [Rimessa grecata col pavimento di cemento. Calcestruzzo con bolle piccole e vena delle tavole.](../prove/fogli/impianti-vicino-2.jpg) |
 | stazione monte | Enzian | [stazioni.js](../src/stazioni.js) | 8 | — | [La copertura scura si stacca bene dal panorama. La garitta ripete il modello del Rinneralm.](../prove/fogli/codex-impianto-5.jpg) |
@@ -714,16 +714,19 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | veicoli | barra | [veicoli.js](../src/veicoli.js) | — | — | — |
 | veicoli | cupola | [veicoli.js](../src/veicoli.js) | — | — | — |
 | veicoli | ante | [veicoli.js](../src/veicoli.js) | — | — | — |
+| impianti | stazioni dall'alto | [stazioni.js](../src/stazioni.js) | 5 | 8 | [Gusci, depositi e garitte con forma e posto veri. Il deposito del Calice sta 5 metri più a nord per non chiudere una pista.](../prove/fogli/impianti-satellite.jpg) |
+| impianti | mucchi sotto le gronde | [caduta-tetti.js](../src/caduta-tetti.js) | 0 | 9 | [Uno per ogni lastra scivolata, con zolle e blocchi. Non fermano chi ci passa; vicino ai passaggi sono più lisci.](../prove/fogli/mucchi-gronda.jpg) |
+| impianti | neve sui tetti | [neve-tetti.js](../src/neve-tetti.js) | 5 | 9 | [Lastre di spessore diverso, bordi rotti a gradini, crepe, pezzi fermi in gronda, scandole vere sotto. A luce radente le onde del vento si vedono ancora un po' troppo.](../prove/fogli/tetti-neve.jpg) |
 | impianti | pilone | [impianti.js](../src/impianti.js) | — | — | — |
 | impianti | testaGiu | [impianti.js](../src/impianti.js) | — | — | — |
 | impianti | testa | [impianti.js](../src/impianti.js) | — | — | — |
 | impianti | materasso | [impianti.js](../src/impianti.js) | — | — | — |
 | funi | fune | [funi.js](../src/funi.js) | — | — | — |
-| meccanica | puleggia | [meccanica.js](../src/meccanica.js) · [cerchi-stazione.js](../src/cerchi-stazione.js) · [cinghie.js](../src/cinghie.js) · [freni-puleggia.js](../src/freni-puleggia.js) | 6 | 8 | [Gola, corona, pinze e cablaggi distinti dalla ruota. Verificare i riflessi in rotazione.](../prove/fogli/codex-pulegge.jpg) |
+| meccanica | puleggia | [meccanica.js](../src/meccanica.js) · [cerchi-stazione.js](../src/cerchi-stazione.js) · [cinghie.js](../src/cinghie.js) · [freni-puleggia.js](../src/freni-puleggia.js) | 6 | 8 | [Testa dei bulloni, rondelle e smalto separato dal metallo. Le rondelle sono ancora a filo e il bordo si distingue a tratti.](../prove/fogli/giro26-giranti.jpg) |
 | meccanica | armadio | [meccanica.js](../src/meccanica.js) · [cerchi-stazione.js](../src/cerchi-stazione.js) · [cinghie.js](../src/cinghie.js) · [freni-puleggia.js](../src/freni-puleggia.js) | — | — | — |
 | meccanica | salaMacchine | [meccanica.js](../src/meccanica.js) · [cerchi-stazione.js](../src/cerchi-stazione.js) · [cinghie.js](../src/cinghie.js) · [freni-puleggia.js](../src/freni-puleggia.js) | — | — | — |
 | meccanica | rotaia | [meccanica.js](../src/meccanica.js) · [cerchi-stazione.js](../src/cerchi-stazione.js) · [cinghie.js](../src/cinghie.js) · [freni-puleggia.js](../src/freni-puleggia.js) | — | — | — |
-| meccanica | rulli | [meccanica.js](../src/meccanica.js) · [cerchi-stazione.js](../src/cerchi-stazione.js) · [cinghie.js](../src/cinghie.js) · [freni-puleggia.js](../src/freni-puleggia.js) | 6 | 8 | [Ruote con mozzi e rondelle centrali lungo la rampa.](../prove/fogli/codex-pulegge.jpg) |
+| meccanica | rulli | [meccanica.js](../src/meccanica.js) · [cerchi-stazione.js](../src/cerchi-stazione.js) · [cinghie.js](../src/cinghie.js) · [freni-puleggia.js](../src/freni-puleggia.js) | 6 | 8 | [Dado esagonale, tenuta e tacca sul disco rotante. Da controllare la leggibilità dei segni oltre i sette metri.](../prove/fogli/giro26-giranti.jpg) |
 | meccanica | motoreABasso | [meccanica.js](../src/meccanica.js) · [cerchi-stazione.js](../src/cerchi-stazione.js) · [cinghie.js](../src/cinghie.js) · [freni-puleggia.js](../src/freni-puleggia.js) | — | — | — |
 
 ## Pista, gare e parco
@@ -860,12 +863,19 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | acqua | Pali della recinzione sul lago | [acqua.js](../src/acqua.js) · [argine.js](../src/argine.js) | 4 | 8 | [Collari, occhielli e tiranti con punti di fissaggio visibili.](../prove/fogli/codex-argine.jpg) |
 | acqua | Fili della recinzione sul lago | [acqua.js](../src/acqua.js) · [argine.js](../src/argine.js) | 4 | 8 | [Collari, occhielli e tiranti con punti di fissaggio visibili.](../prove/fogli/codex-argine.jpg) |
 | cielo | volta | [cielo.js](../src/cielo.js) | — | — | — |
-| cielo | nuvole | [nuvole.js](../src/nuvole.js) | 5 | 8 | [Rilievo, base in ombra e orli sfilacciati a ogni ora. Sono quadri rivolti a chi guarda: volandoci accanto si capirebbe.](../prove/fogli/natura-cielo.jpg) |
+| cielo | nuvole | [nuvole.js](../src/nuvole.js) | 5 | 8 | [Vapore rado e velature tirate dal vento, col cielo che ci passa dentro; pochi cumuli leggeri. Tolti i blocchi pieni. Restano quadri rivolti a chi guarda: volandoci accanto si capirebbe.](../prove/fogli/natura-nuvole-2.jpg) |
 | cielo | nuvole-alte | [cielo.js](../src/cielo.js) | 4 | 8 | [Densità lungo la visuale e attenuazione del sole. Da verificare la transizione ai cumuli lontani in movimento.](../prove/fogli/giro26-cielo.jpg) |
 | montagne | versanti | [paesaggio.js](../src/paesaggio.js) | 6 | 8 | [Neve nei canalini, erba e sasso sui fili. Il bordo fra neve e bosco è netto da vicino.](../prove/fogli/natura-cielo.jpg) |
 | bosco | lontano | [alberi-lontani.js](../src/alberi-lontani.js) | 5 | 8 | [Le terrazze sui versanti sono sparite.](../prove/fogli/natura-bosco.jpg) |
+| natura | arbusti fuoripista | [mughi.js](../src/mughi.js) | 2 | 9 | [Punte disegnate ago per ago, piede che sfuma nella neve, da lontano chiome piene anche viste dall'alto. A 10-14 metri i mughi più bassi mostrano ancora le punte un po' staccate.](../prove/fogli/fuoripista-inverno.jpg) |
+| natura | torre di legno | [torre-scoiattoli.js](../src/torre-scoiattoli.js) | 1 | 8 | [C'era una casa. Altezza stimata; non ci si sale.](../prove/fogli/fuoripista-inverno.jpg) |
+| natura | neve posata | [neve-sopra.js](../src/neve-sopra.js) | 4 | 9 | [Lame del vento, grana e cristalli su tetti, impianti e rocce. Per la forma sui tetti vedi impianti/neve sui tetti.](../prove/fogli/fuoripista-rocce.jpg) |
+| natura | rocce fuoripista | [rocce.js](../src/rocce.js) · [massi.js](../src/massi.js) · [rocce.bin](../public/rocce/rocce.bin) · [rocce.json](../public/rocce/rocce.json) | 3 | 9 | [Affioramenti e massi scolpiti, creste a blocchi, sassi veri sui pendii. Da vicinissimo in piena ombra la pietra resta scura.](../prove/fogli/fuoripista-rocce.jpg) |
 | massi | pietra | [pietra.js](../src/pietra.js) | 5 | 8 | [Gneiss grigio senza vene da corteccia, tolte le scaglie di neve appese.](../prove/fogli/natura-sassi.jpg) |
 | luce | raggi | [finitura.js](../src/finitura.js) | 5 | 8 | [Rimbalzo di colore e ombre sottili. Vedono solo ciò che è nell'inquadratura; da provare su AMD e telefono veri.](../prove/fogli/natura-raggi.jpg) |
+| luce | riflessi | [luce.js](../src/luce.js) | 3 | 8 | [Ghiaccio, lago e vernici specchiano quello che è sullo schermo; il resto viene dal cielo calcolato. Da provare su AMD e telefono veri.](../prove/fogli/natura-riflessi.jpg) |
+| bosco | sottobosco | [aperto.js](../src/aperto.js) | 4 | 8 | [Neve con aghi uno per uno e buche della neve scesa dai rami, al posto della macchia marrone. Mancano pigne e rametti in rilievo.](../prove/fogli/natura-bosco-2.jpg) |
+| bosco | sfumature | [alberi.js](../src/alberi.js) | 4 | 8 | [Niente puntini fra un dettaglio e l'altro. Dove l'antialiasing manca del tutto il cambio è a scatti di un quarto.](../prove/fogli/natura-bosco-2.jpg) |
 | neve | nevicata | [nevicata.js](../src/nevicata.js) | 3 | 8 | [Fiocchi veri, neve che si posa su cose e vestiti e cresce in pista.](../prove/fogli/natura-nevicata.jpg) |
 | neve | vestiti | [neve-addosso.js](../src/neve-addosso.js) | 4 | 8 | [Spalle, maniche, zaino e casco si imbiancano; chi corre se la scrolla. Sui polpacci segue troppo le pieghe.](../prove/fogli/natura-vestiti.jpg) |
 | orizzonte | montagne | [orizzonte.js](../src/orizzonte.js) · [orizzonte.dat](../public/racines/orizzonte.dat) | — | — | — |

@@ -217,7 +217,6 @@
   "scarponi/lacci": {"prima":5,"dopo":8,"foglio":"codex-scarponi-tavola-webgl.jpg","nota":"Gli incroci passano a quote diverse. Da ricontrollare sui modelli più scuri."},
   "attrezzi-gente/attacco": {"prima":4,"dopo":7,"foglio":"codex-gusci-pista.jpg","nota":"Le ganasce ora hanno spalle sfaccettate e ali laterali. Il perno della talloniera si perde a distanza."},
   "attrezzi-gente/attaccoMorbido": {"prima":4,"dopo":7,"foglio":"codex-gusci-pista.jpg","nota":"Fasce curve, sponda raccordata sul perno e schienale concavo. Controllare ancora la fibbia inclinata."},
-  "cielo/nuvole": {"prima":5,"dopo":8,"foglio":"natura-cielo.jpg","nota":"Rilievo, base in ombra e orli sfilacciati a ogni ora. Sono quadri rivolti a chi guarda: volandoci accanto si capirebbe."},
   "cielo/nuvole-alte": {"prima":4,"dopo":7,"foglio":"natura-cielo.jpg","nota":"Non sono più strisciate; sopra la testa restano su un piano, senza spessore."},
   "acqua/lago": {"prima":5,"dopo":8,"foglio":"natura-lago.jpg","nota":"Acqua scura con il riflesso dei monti veri. Il ghiaccio di riva è ancora piatto."},
   "montagne/versanti": {"prima":6,"dopo":8,"foglio":"natura-cielo.jpg","nota":"Neve nei canalini, erba e sasso sui fili. Il bordo fra neve e bosco è netto da vicino."},
@@ -261,5 +260,16 @@
   "boccale-borraccia": {"prima": 5, "dopo": 8, "foglio": "prove/fogli/persone-bevute-gioco.jpg", "nota": "Vetro con lenti e gocce, birra in piano, schiuma, borraccia col tappo appeso; restano vecchi il vassoio e i boccali fissi delle terrazze"},
   "corpi-in-costume": {"prima": 3, "dopo": 8, "foglio": "prove/fogli/persone-corpi-costume.jpg", "nota": "Corpi rifatti in un pezzo solo, donna con forme sue, pelle uguale al viso; restano il gradino al polso e il cavallo dei pantaloncini"},
   "visi-capelli-donna": {"prima": 4, "dopo": 8, "foglio": "prove/fogli/persone-visi-capelli.jpg", "nota": "Pelle ridipinta, lineamenti piu dolci, ciglia a peli, ciocche pettinate dalla riga; restano poche forme di viso di base e attaccatura un po netta con la coda"},
-  "barbe-vento": {"prima": 5, "dopo": 8, "foglio": "prove/fogli/persone-barbe-vento.jpg", "nota": "Barbe piene e lunghe si piegano a ciocche con vento e movimento della testa; col vento forte sotto il labbro si vede la pelle"}
+  "barbe-vento": {"prima": 5, "dopo": 8, "foglio": "prove/fogli/persone-barbe-vento.jpg", "nota": "Barbe piene e lunghe si piegano a ciocche con vento e movimento della testa; col vento forte sotto il labbro si vede la pelle"},
+  "impianti/stazioni dall'alto": {"prima": 5, "dopo": 8, "foglio": "impianti-satellite.jpg", "nota": "Gusci, depositi e garitte con forma e posto veri. Il deposito del Calice sta 5 metri più a nord per non chiudere una pista."},
+  "natura/arbusti fuoripista": {"prima": 2, "dopo": 9, "foglio": "fuoripista-inverno.jpg", "nota": "Punte disegnate ago per ago, piede che sfuma nella neve, da lontano chiome piene anche viste dall'alto. A 10-14 metri i mughi più bassi mostrano ancora le punte un po' staccate."},
+  "natura/torre di legno": {"prima": 1, "dopo": 8, "foglio": "fuoripista-inverno.jpg", "nota": "C'era una casa. Altezza stimata; non ci si sale."},
+  "natura/rocce fuoripista": {"prima": 3, "dopo": 9, "foglio": "fuoripista-rocce.jpg", "nota": "Affioramenti e massi scolpiti, creste a blocchi, sassi veri sui pendii. Da vicinissimo in piena ombra la pietra resta scura."},
+  "natura/neve posata": {"prima": 4, "dopo": 9, "foglio": "fuoripista-rocce.jpg", "nota": "Lame del vento, grana e cristalli su tetti, impianti e rocce. Per la forma sui tetti vedi impianti/neve sui tetti."},
+  "impianti/mucchi sotto le gronde": {"prima": 0, "dopo": 9, "foglio": "mucchi-gronda.jpg", "nota": "Uno per ogni lastra scivolata, con zolle e blocchi. Non fermano chi ci passa; vicino ai passaggi sono più lisci."},
+  "impianti/neve sui tetti": {"prima": 5, "dopo": 9, "foglio": "tetti-neve.jpg", "nota": "Lastre di spessore diverso, bordi rotti a gradini, crepe, pezzi fermi in gronda, scandole vere sotto. A luce radente le onde del vento si vedono ancora un po' troppo."},
+  "cielo/nuvole": {"prima": 5, "dopo": 8, "foglio": "natura-nuvole-2.jpg", "nota": "Vapore rado e velature tirate dal vento, col cielo che ci passa dentro; pochi cumuli leggeri. Tolti i blocchi pieni. Restano quadri rivolti a chi guarda: volandoci accanto si capirebbe."},
+  "luce/riflessi": {"prima": 3, "dopo": 8, "foglio": "natura-riflessi.jpg", "nota": "Ghiaccio, lago e vernici specchiano quello che è sullo schermo; il resto viene dal cielo calcolato. Da provare su AMD e telefono veri."},
+  "bosco/sottobosco": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Neve con aghi uno per uno e buche della neve scesa dai rami, al posto della macchia marrone. Mancano pigne e rametti in rilievo."},
+  "bosco/sfumature": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Niente puntini fra un dettaglio e l'altro. Dove l'antialiasing manca del tutto il cambio è a scatti di un quarto."}
 }

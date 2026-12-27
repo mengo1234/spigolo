@@ -418,3 +418,47 @@ Confronto con b42ed03d nella stessa sessione di Chromium SwiftShader a 360 × 24
 | Tavola 2 m | 456,3 | 449,7 |
 
 La differenza sulla tavola a due metri è piccola rispetto alla variabilità. Sul Pixel e sulla Radeon restano da misurare soprattutto i gruppi di sciatori all'imbarco. La verifica visiva va ripetuta anche durante il cambio di distanza.
+
+### Giro 26 · giranti e garitta Rinneralm
+
+Gli attacchi Ultra sono su main in d4f691e3. Pages ha distribuito spigolo-18e9d5a9c3d8. Il pilota ha percorso 40,8 m in modalità Leggera a passo fisso. Il controllo online con viewport mobile è scaduto aspettando il menu. Non ho verificato fotocamera e riavvio offline.
+
+Ho controllato anche le bozze e i rami Claude. La facciata e il tetto generale, il paese e i rifugi sono in lavorazione altrove. Ho lasciato intatti stazioni.js, edile.js e i moduli condivisi degli edifici.
+
+- In src/garitta-rinneralm.js i fissaggi hanno rilievo, i collari seguono il pluviale e la griglia ha lamelle inclinate. Posizione e forma di questi dettagli sono stimate. I telai coprono i lati eliminati. La prova del casotto conta 1322 triangoli di base e 1090 ravvicinati.
+- In src/meccanica.js la puleggia ha bulloni esagonali con rondelle a filo e smalto distinto dal metallo. I rulli hanno dado, tenuta e due segni di controllo. In src/cerchi-stazione.js ho corretto il verso delle due facce del disco lontano ed escluso le facce di area nulla dopo la conversione in Float32.
+- Prove con dischi-giranti, garitta-rinneralm, pulegge e facciate-impianti. Malga Calice 113424 triangoli, Racines-Giovo 188168. Le soglie dei test restano invariate.
+- prove/giranti-studio.html e .mjs riprendono i pezzi isolati a 20 e 55 cm, 2 e 20 m con preset Ultra. Materiale della meccanica di gioco, materiali neutri sulla garitta. I due istanti dei giranti distano 20 ms. Fogli giro26-giranti.jpg e giro26-garitta.jpg. Voti separati in diario/voti-giro26.json per evitare sovrapposizioni col diario condiviso.
+
+Confronto con d4f691e3 nella stessa finestra di Chromium, 840 × 560, SwiftShader e lettura sincrona di un pixel. Media di due mediane di tre disegni per versione, ordine prima/dopo/dopo/prima. Ho ridotto i calcoli ripetuti per la grana dello smalto dopo una prima lettura sfavorevole sulla puleggia.
+
+| Modello | 20 cm prima → dopo (ms) | 2 m prima → dopo (ms) | 20 m prima → dopo (ms) |
+|---|---|---|---|
+| Rullo | 304,0 → 294,4 | 79,4 → 67,3 | 13,1 → 13,7 |
+| Puleggia | 296,8 → 286,4 | 213,5 → 213,5 | 63,6 → 62,2 |
+| Garitta | 614,0 → 601,8 | 491,4 → 442,6 | 60,5 → 61,1 |
+
+I piccoli aumenti da lontano rientrano nella dispersione delle letture. La prova in discesa ha raggiunto 35 km/h a passo fisso in Leggera prima dell'ultima ottimizzazione dello shader. Ho verificato la versione finale dello shader nello studio Ultra. Restano da misurare la stazione affollata e il passaggio a sette metri su Radeon 890M e Pixel 10 Pro XL.
+
+A natura: ho collegato in strumenti/censimento-3d.mjs i tre nuovi voti della PR #50 per riflessi, sottobosco e sfumature. Nessun voto di Claude modificato. Indice rigenerato e verificato con --check.
+
+### Giro 26 · consolle dello Stub’n
+
+A rifugi: ho lavorato solo in src/consolle-festa.js per la terrazza. Restano invariati terrazza.js, festa.js, l’animazione dei piatti, gli urti e il posizionamento del DJ. Le prese hanno collarino, marcatura del canale e guaina. La parte inferiore della curva si appoggia al piano. Rimosse le facce inferiori coperte dai supporti dei comandi e dai dischi sottostanti. Le calotte dei comandi non accumulano neve.
+
+In prove/consolle-festa.mjs ho aggiunto il controllo del contatto e delle quattro estremità. Triangoli del banco da 1924 + 6098 a 1604 + 6190. Con prove/regia-piatti.mjs ho controllato 240 fasi, giro completo, pausa e allontanamento. La prova della terrazza intera con prove/apres-studio.mjs in Ultra a 840 × 560 passa da 459872 a 459328 triangoli nelle viste vicine, sempre 64 chiamate. Il foglio giro26-consolle.jpg mostra le stesse viste di a9fc1e61. A 20 m sono 445508 triangoli e 70 chiamate contro 446052 e 70.
+
+Tempi in ms del solo modello in studio a 360 × 240 con ombre e lettura sincrona su Chromium SwiftShader. Ordine prima/dopo/dopo/prima, media delle due mediane di tre disegni. L’ordine di disegno privilegia ora gli apparecchi davanti al piano.
+
+| Vista | Prima | Dopo |
+|---|---:|---:|
+| Presa a 20 cm | 942,9 | 1041,1 |
+| Mixer | 1073,9 | 1057,8 |
+| Banco a 2 m | 734,4 | 677,9 |
+| Vista da 20 m | 193,6 | 232,4 |
+
+I tempi non migliorano ovunque. Nel primo piano il cavo occupa una parte dell’immagine prima vuota, da lontano la lettura oscilla. Verificare su Radeon 890M e Pixel 10 Pro XL con festa e luci accese. I cavi collegano solo i piatti al mixer. Per arrivare ai diffusori mobili occorre seguire gli spostamenti delle casse.
+
+Discesa in Leggera a passo fisso fino a 35 km/h. Dopo la discesa ho integrato anche la PR #48 e ripetuto le prove di consolle e regia e la build. La foto della terrazza precede la PR #48.
+
+A natura: in strumenti/censimento-3d.mjs ho collegato i sette nuovi voti della PR #48 e le due risorse delle rocce. Verificato con --check. Non ho cambiato i voti di Claude.

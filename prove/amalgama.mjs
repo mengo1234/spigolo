@@ -13,7 +13,7 @@ export const VISTE = {
   '08-rifugio-kalcher': ['r', 'Kalcheralm', 26, 35, 2.2, 55], '09-rifugio-saxner': ['r', 'Saxnerhütte', 28, -30, 2.2, 55], '10-rifugio-rinner': ['r', 'Bergrestaurant Rinneralm', 34, 25, 3, 55], '11-muro-rifugio': ['r', 'Waldhütte', 13, 40, 1.6, 50],
   '12-stazione-valle': ['s', 'Racines-Giovo', 'valle', 38, 150, 3, 58], '13-stazione-monte': ['s', 'Saxner', 'monte', 24, 60, 2.4, 58],
   '14-paese': ['p', 150, -1500, 9, 165, -4, 60], '15-strada-paese': ['p', 330, -1405, 1.8, 285, 2, 60], '16-lago': ['p', 545, 540, 6, 285, -8, 62], '17-passo': ['p', 1330, 1500, 2.4, 325, -1, 70],
-  '18-cresta': ['p', -1500, 1290, 2.5, 292, 0, 70], '19-panorama-nord': ['p', 860, 1325, 6, 350, -2, 75], '20-panorama-est': ['p', 860, 1325, 6, 75, 0, 75], '21-dall-alto': ['p', 19, 514, 60, 345, -14, 75],
+  '31-stazione-vicina': ['s', 'Racines-Giovo', 'valle', 17, 130, 2.6, 60], '32-stazione-saxner': ['s', 'Saxner', 'monte', 15, 100, 2.6, 60], '30-in-su': ['p', 545, 540, 2, 20, 38, 78], '18-cresta': ['p', -1500, 1290, 2.5, 292, 0, 70], '19-panorama-nord': ['p', 860, 1325, 6, 350, -2, 75], '20-panorama-est': ['p', 860, 1325, 6, 75, 0, 75], '21-dall-alto': ['p', 19, 514, 60, 345, -14, 75],
   // i monti lontani: otto punti (fondovalle, rifugi, cime degli impianti) e quattro direzioni ciascuno
   ...Object.fromEntries([['valle', 150, -1500, 9], ['saxner', -1555, 1259, 7], ['enzian', 'Enzian'], ['rinner', 'Rinneralm'], ['giovo', 'Racines-Giovo'], ['calice', 'Malga Calice'], ['wasser', 'Wasserfalleralm'], ['flecknerhuette', 'Flecknerhütte']]
     .flatMap(([n, ...q]) => [['n', 0], ['e', 90], ['s', 180], ['o', 270]].map(([v, dir]) => [`m-${n}-${v}`, ['m', q, dir]]))),

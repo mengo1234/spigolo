@@ -2,6 +2,7 @@
 // pubbliche, dalle panoramiche a 360° e dal satellite (solo guardate: qui è tutto geometria nostra).
 // Coordinate di stazione: le funi corrono lungo z, la linea parte verso z negativa, il giro dei veicoli sta a z positiva;
 // a valle si sale a x = −2,5, a monte si arriva a x = +2,5.
+import { GLSL_NEVE_SOPRA, conNeveSopra, luccica } from './neve-sopra.js'
 import * as THREE from 'three'
 import { massa } from './biglietteria.js'
 import { massaTettoia, TAPPETI } from './tettoia-valle.js'
@@ -66,7 +67,7 @@ let SAGOMA = null
 /** La neve ammucchiata: stesso bianco e stesse ombre azzurre di quella del terreno, con un po' di grana. */
 export function neveSmossa() {
   const m = std({ metalness: 0, roughness: 0.85, envMapIntensity: 0.55 })
-  m.onBeforeCompile = (s) => {
+  m.onBeforeCompile = (s) => { conNeveSopra(s)
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMondo;').replace('#include <project_vertex>', `#include <project_vertex>
       { vec4 w=vec4(transformed,1.);
       #ifdef USE_INSTANCING
@@ -75,12 +76,10 @@ export function neveSmossa() {
       vMondo=(modelMatrix*w).xyz; }`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vMondo;
-      float hN(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
-      float gN(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hN(i),hN(i+vec2(1,0)),f.x),mix(hN(i+vec2(0,1)),hN(i+vec2(1,1)),f.x),f.y); }`)
+      ${GLSL_NEVE_SOPRA}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      { float d=length(vViewPosition), k=1.-smoothstep(10.,45.,d); if(k>.01){ vec2 q=vMondo.xz*2.6; float e=.08, g=gN(q); vec2 r=vec2(gN(q+vec2(e,0.))-g,gN(q+vec2(0.,e))-g)/e*.16; q*=3.1; g=gN(q); r+=vec2(gN(q+vec2(e,0.))-g,gN(q+vec2(0.,e))-g)/e*.1;
-        normal=normalize(normal-(viewMatrix*vec4(r.x,0.,r.y,0.)).xyz*k); } }`)
-      .replace('#include <opaque_fragment>', '#ifdef USE_FOG\nif(uInsieme<.5)\n#endif\noutgoingLight+=vec3(.015,.035,.07)*(1.-smoothstep(0.,.45,dot(reflectedLight.directDiffuse,vec3(.33))));\n#include <opaque_fragment>')
+      { vec3 tinta_, nn_=neveSopra(vMondo,inverseTransformDirection(normal,viewMatrix),length(vViewPosition),tinta_); normal=normalize((viewMatrix*vec4(nn_,0.)).xyz); diffuseColor.rgb*=tinta_/vec3(.86,.875,.90); }`)
+      .replace('#include <opaque_fragment>', luccica('1.', 'vMondo', 'length(vViewPosition)') + '#ifdef USE_FOG\nif(uInsieme<.5)\n#endif\noutgoingLight+=vec3(.015,.035,.07)*(1.-smoothstep(0.,.45,dot(reflectedLight.directDiffuse,vec3(.33))));\n#include <opaque_fragment>')
   }
   m.customProgramCacheKey = () => 'neve-smossa'; return m
 }
@@ -301,7 +300,7 @@ function carena(C, V, { bocca = [-5.4, 1.15, 5.1], piatto = false } = {}) {
     P, W, H, zc, a, b, punto,
     /** I punti della pianta dove cadono i giunti di `costole`, spostati di `fuori` lungo il giro. */
     giunti(ogni, fuori = 0) { const L = lungo.at(-1), n = Math.round(L / ogni); return Array.from({ length: n }, (_, k) => presso(Math.max(0, Math.min(L, (k + 0.5) * L / n + fuori)))) },
-    fascia(righe, m, f = 0, ombra = true) { const sporca = m.k === 'lucido', T0 = new THREE.Color(m.c), T1 = new THREE.Color(); let g = griglia(P.length - 1, righe.length - 1, (i, j) => { const p = punto(P[P.length - 1 - i], ...righe[j], f); if (sporca) p.push(T1.copy(T0).multiplyScalar(1 - (0.03 + 0.13 * caso(i * 7.3 + a) ** 2) * (1 - j / righe.length)).getHex()); return p }) /* le colature di neve sciolta e sale */; if (piatto) { g = g.toNonIndexed(); g.computeVertexNormals() } C.add([[g]], m, ombra); return K },
+    fascia(righe, m, f = 0, ombra = true) { const sporca = m.k === 'lucido', T0 = new THREE.Color(m.c), T1 = new THREE.Color(); let g = griglia(P.length - 1, righe.length - 1, (i, j) => { const p = punto(P[P.length - 1 - i], ...righe[j], f); if (sporca) p.push(T1.copy(T0).multiplyScalar(1 - (0.01 + 0.04 * caso(i * 7.3 + a) ** 2) * (1 - j / righe.length)).getHex()); return p }) /* le colature di neve sciolta e sale */; if (piatto) { g = g.toNonIndexed(); g.computeVertexNormals() } C.add([[g]], m, ombra); return K },
     tappo(i, y, m) {
       const q = P.map((p) => punto(p, i, y)), z0 = a + i + 0.01, z1 = b - i - 0.01, asse = (z) => Math.max(z0, Math.min(z1, z)), pos = []
       for (let k = 0; k + 1 < q.length; k++) { const A = q[k], B = q[k + 1], za = asse(A[2]), zb2 = asse(B[2]); pos.push(0, A[1], za, ...A, ...B); if (Math.abs(za - zb2) > 1e-3) pos.push(0, A[1], za, ...B, 0, B[1], zb2) }

@@ -76,3 +76,34 @@ A persone: le giacche si imbiancano da sole (`MOSSO` in `src/luce.js`); i volti 
 A casa: un numero nuovo nei livelli, `nevicata` (quanti fiocchi), in `src/qualita.js`; un tasto nuovo nella cartina, `opzTempo`.
 
 A rifugi e mobili: `aggiungi` in `src/mobili.js` cerca le maglie nel modello vero, un gruppo sotto quello del rifugio; prima i mobili non si staccavano più. In `src/suolo.js` la carta di chi è al coperto si rifà anche quando un rifugio finisce di montarsi: prima la neve restava sotto le tettoie finché non ci si spostava. Foglio `prove/fogli/natura-bufera.jpg`.
+
+
+## Riflessi, luce nell'ombra, bosco più pulito
+
+**Riflessi veri** (`mSpecchi` in `src/finitura.js`). Dove una cosa è lucida parte un raggio che cammina sullo schermo e riporta quello che incontra: gli abeti e la riva nel lago, lo sciatore sul ghiaccio, la neve sulle carrozzerie. Si lavora a mezza misura e solo sui punti lucidi: dove non c'è niente che specchia la passata si ferma alla prima lettura. Quanti passi fa sta in `specchi`: 28 sul PC, 10 sul Pixel 10 Pro XL, spenti sui telefoni deboli. Limite: si specchia solo quello che è già sullo schermo; il resto lo fa come prima il riflesso calcolato del cielo e dei monti.
+
+**L'occhio si abitua.** Sotto una nuvola, all'ombra di un versante o nel bosco fitto l'immagine si apre piano, al sole si richiude: la neve in ombra non è più grigia e piatta.
+
+**Bosco.** Via la retinatura: rami davanti allo sciatore, cambi di dettaglio e rami vicini ora sfumano con i quattro campioni di ogni punto, senza puntini. L'orlo dei cuscini di neve è morbido. Il tronco in mezzo alla chioma è in ombra. I larici sono meno fitti e meno gialli. In controsole i versanti non diventano verde oliva.
+
+**Sottobosco.** Prima la neve sotto gli alberi era una macchia marrone, come fango. Ora è neve, con aghi caduti uno per uno a chiazze e le buche della neve scesa dai rami.
+
+**Raggi di sole** fra gli alberi anche sul Pixel 10 Pro XL, con metà dei passi.
+
+**Nuvole rifatte.** Prima erano otto, piccole e tutte con la stessa base piatta. Un primo giro a «cavolfiore», con cumuli pieni e un nuvolone con l'incudine, sembrava finto: troppo denso. Ora sono ventiquattro forme di vapore rado (`strumenti/nuvole.py`): parte da poche bolle, poi l'aria le attraversa, le buca e le tira (`velo`), e la densità (`denso`) lascia passare il cielo. Cirri, velature, pecorelle, lenticolari, banchi bassi, sfilacci e pochi cumuli leggeri, a famiglie (`FAMIGLIE` in `src/nuvole.js`), con le ombre grigie. I cirri della volta (`src/cielo.js`) hanno zone più larghe e una seconda mano di fibre lunghe. La carta è di tre misure: intera sul PC, `-medie` sui telefoni forti, `-piccole` su quelli deboli. Restano un disegno solo.
+
+A ghiaccio: in `src/aperto.js` la lastra nuda è più liscia (`roughness`) e scrive quanto specchia; `lastra.js` e `lastra-disegno.js` non sono cambiati.
+
+A mughi: in `src/mughi.js` il cespuglio vicino sparisce solo quando quello di mezzo è già comparso.
+
+A casa: due numeri nei livelli, `specchi` (nuovo) e `raggi` acceso anche ad «alta», in `src/qualita.js`. Prova: `node prove/riflessi.mjs`.
+
+## 27 dicembre · Rifugi, stazioni e cabine più puliti
+
+Giuseppe li vedeva sporchi nella trama, e aveva ragione: sulla stessa parete lo sporco si sommava da più parti (materia delle stazioni, angoli chiusi,
+colature e umido delle case, passata comune della luce, sale e graffi delle cabine). Ora ognuna è scesa a un quarto o meno: resta un filo d'usura
+sotto le gronde e negli angoli. Le venature del legno, i giunti e l'ombra negli angoli non sono cambiati.
+Foglio: `prove/fogli/natura-puliti.jpg`.
+
+A rifugi e paese: in `src/disegni.js` ho abbassato solo le forze di colature, umido e legno ingrigito (tre righe dopo «le pareti si sporcano»). Non rialzatele.
+A impianti: in `src/materia.js`, `src/stazioni.js` e `src/veicoli.js` ho toccato solo le forze dello sporco, non le forme né la neve posata.

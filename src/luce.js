@@ -33,6 +33,7 @@ export const LUCE = {
   uSpoglie: { value: Array.from({ length: 6 }, () => V4(0, 0, 0, 0)) }, // dove la neve è appena stata scrollata via: x, quota del piede, z, raggio (src/scrollata.js)
   uOrme: { value: vuota }, uOrmeDove: { value: V4(0, 0, 1, 0) }, // impronte e scie sul legno innevato: centro x z, lato, accese (src/orme-legno.js)
   uAddosso: { value: 0 }, // e quella su spalle, cappelli e veicoli
+  uSpecchia: { value: 0 }, // 1 = nel quarto canale va quanto ogni punto specchia: lo legge src/finitura.js, che ci manda i raggi
   uLineare: { value: 0 }, // 1 = si disegna in alta gamma, lo sviluppo lo fa src/finitura.js alla fine
 }
 
@@ -72,7 +73,7 @@ cambia('fog_vertex', 'vFogDepth = - mvPosition.z;', `vFogDepth = - mvPosition.z;
 	vPosa = position * length( modelMatrix[ 0 ].xyz );
 #endif`) // MOSSO: chi si muove tiene la neve ferma addosso, non nel mondo
 cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float vFogDepth; varying vec3 vFoschiaDir;
-	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ]; uniform sampler2D uMonti, uSuolo, uPolvere; uniform vec3 uMateria; uniform vec4 uFresca, uSpoglie[ 6 ], uOrmeDove; uniform sampler2D uOrme; uniform float uAddosso;
+	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ]; uniform sampler2D uMonti, uSuolo, uPolvere; uniform vec3 uMateria; uniform float uSpecchia; uniform vec4 uFresca, uSpoglie[ 6 ], uOrmeDove; uniform sampler2D uOrme; uniform float uAddosso;
 #ifdef MOSSO
 	varying vec3 vPosa;
 #endif
@@ -118,7 +119,7 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 				vec2 q = abs( N.y ) > .7 ? P.xz : vec2( abs( N.x ) > abs( N.z ) ? P.z : P.x, P.y );
 				vec4 g = texture2D( uPolvere, q * .37 ), h = texture2D( uPolvere, q * vec2( 1.9, .16 ) + .31 );
 				float verticale = 1.0 - smoothstep( .3, .6, abs( N.y ) );
-				v *= 1.0 + vicino * ( ( g.r - .5 ) * .20 + ( g.b - .5 ) * .10 - verticale * smoothstep( .56, .80, h.g ) * .13 );
+				v *= 1.0 + vicino * ( ( g.r - .5 ) * .10 + ( g.b - .5 ) * .07 - verticale * smoothstep( .56, .80, h.g ) * .02 );
 				ru = clamp( ru + vicino * ( g.a - .5 ) * .16 * step( .12, ru ), .04, 1.0 );
 			}
 			#endif
@@ -183,6 +184,15 @@ cambia('fog_fragment', 'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogF
 // l'aria si mette sulla luce vera, prima che diventi colore dello schermo
 C.opaque_fragment += `
 #ifdef USE_FOG
+	#if defined( STANDARD ) && defined( OPAQUE )
+		if ( uSpecchia > .5 && uInsieme > .5 && vFogDepth < 260.0 ) { // ghiaccio, acqua, vernici, metalli, plastiche lucide: ognuno col suo riflesso, più forte di striscio
+			float sV = 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), s5 = sV * sV; s5 *= s5 * sV; float sF = mix( .04, .85, material.metalness ), sK = ( sF + ( 1.0 - sF ) * s5 ) * ( 1.0 - smoothstep( .10, .46, material.roughness ) );
+			#ifdef USE_CLEARCOAT
+				sK = max( sK, ( .04 + .96 * s5 ) * material.clearcoat * ( 1.0 - smoothstep( .10, .46, material.clearcoatRoughness ) ) );
+			#endif
+			gl_FragColor.a = 1.0 - min( .96, sK ) * step( .03, sK );
+		}
+	#endif
 	if ( uInsieme > .5 ) {
 		#ifdef PIATTO
 			gl_FragColor.rgb *= uGiorno.z * mix( vec3( 1.0 ), uCubo[ 2 ] / max( .001, dot( uCubo[ 2 ], vec3( .3333 ) ) ), .25 );

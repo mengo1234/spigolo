@@ -137,6 +137,9 @@ for (const {nome, tipo, posti} of mappa.impianti) {
 }
 elenco('stazioni', 'annesso', 'ANNESSI')
 pezzi('veicoli', 'morsa morsaFissa barra cupola ante')
+aggiungi('src/stazioni.js', 'impianti', "stazioni dall'alto")
+aggiungi('src/caduta-tetti.js', 'impianti', 'mucchi sotto le gronde')
+aggiungi('src/neve-tetti.js', 'impianti', 'neve sui tetti')
 pezzi('impianti', 'pilone testaGiu testa materasso')
 pezzi('funi', 'fune')
 pezzi('meccanica', 'puleggia armadio salaMacchine rotaia rulli motoreABasso')
@@ -180,8 +183,15 @@ aggiungi('src/nuvole.js', 'cielo', 'nuvole')
 aggiungi('src/cielo.js', 'cielo', 'nuvole-alte')
 aggiungi('src/paesaggio.js', 'montagne', 'versanti')
 aggiungi('src/alberi-lontani.js', 'bosco', 'lontano')
+aggiungi('src/mughi.js', 'natura', 'arbusti fuoripista')
+aggiungi('src/torre-scoiattoli.js', 'natura', 'torre di legno')
+aggiungi('src/neve-sopra.js', 'natura', 'neve posata')
+aggiungi('src/rocce.js', 'natura', 'rocce fuoripista')
 aggiungi('src/pietra.js', 'massi', 'pietra')
 aggiungi('src/finitura.js', 'luce', 'raggi')
+aggiungi('src/luce.js', 'luce', 'riflessi')
+aggiungi('src/aperto.js', 'bosco', 'sottobosco')
+aggiungi('src/alberi.js', 'bosco', 'sfumature')
 aggiungi('src/nevicata.js', 'neve', 'nevicata')
 aggiungi('src/neve-addosso.js', 'neve', 'vestiti')
 pezzi('orizzonte', 'montagne')
@@ -291,6 +301,7 @@ for (const nome of Object.keys(FORME)) {
     collega('in mano/'+nome,'src/rastrelliera-vicina.js','src/sci-fermi.js','src/appoggio-rastrelliera.js')
   }
 }
+collega('natura/rocce fuoripista', 'src/massi.js', 'public/rocce/rocce.bin', 'public/rocce/rocce.json')
 collega('in mano/scarpone', 'src/scarponi-posati.js', 'public/attrezzi/scarponi-posati.bin')
 
 gruppo('Arredi del banco, servizio e festa')
@@ -544,7 +555,7 @@ for (const nome of ['braccio','gamba','lembo','torace','ventre']) {
 const fonti = new Set([...righe.values()].flatMap(r => [r.fonte, ...(r.altre ?? [])]))
 const pubbliche = readdirSync('public', { recursive: true }).map(f => 'public/' + f.replaceAll('\\', '/'))
   .filter(f => /\.(bin|gltf|glb|obj|ply|fbx|stl|dat|dae|usdz)$/.test(f) ||
-    /^public\/(armi|atleti|attrezzi|auto|gente|mani|mezzi|racines)\/.*\.json$/.test(f))
+    /^public\/(armi|atleti|attrezzi|auto|gente|mani|mezzi|racines|rocce)\/.*\.json$/.test(f))
 for (const f of pubbliche) assert(fonti.has(f), 'Risorsa 3D senza voce ' + f)
 
 // Secondo passaggio indipendente dai cataloghi. Evidenzia anche moduli nuovi

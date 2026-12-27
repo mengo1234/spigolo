@@ -1,5 +1,6 @@
 // La consolle dello Stub'n. Il DJ sta a -Z, il pubblico a +Z.
 // Cantiere accorpa i pezzi per materiale. Le minuterie usano il gruppo 1.
+import { CatmullRomCurve3, CylinderGeometry, TubeGeometry, Vector3 } from 'three'
 const PI = Math.PI
 function finiture(M) {
   const tono = (c, tipo = 'tinta') => M.T(tipo, c, { neve: 0, mosso: .012 })
@@ -18,7 +19,13 @@ function piastra(C,m,x,y,z,w,h,d,r) {
   C.smussa([x,y-h/2,z],[x,y+h/2,z],w,d,m,r)
 }
 function disco(C,m,x,y,z,r,h,n=24,r2=r) {
-  C.tondo([x,y,z],[x,y+h,z],r,m,n,r2)
+  // Ogni pezzo poggia sul piano o sul disco precedente. Lasciamo
+  // aperto il fondo a contatto, conservando il tappo esterno.
+  C.tondo([x,y,z],[x,y+h,z],r,m,n,r2,false)
+  const foglio=C.foglio(m), col=C.tinta(m).map((w,i)=>i<3?Math.min(1,w*1.35):0)
+  const N=[0,1,0], centro=[x,y+h,z]
+  const punto=i=>[x+r2*Math.sin(i*2*PI/n), y+h, z+r2*Math.cos(i*2*PI/n)]
+  for(let i=0;i<n;i++) C.tri(foglio,col,centro,punto(i),punto(i+1),N,N,N,[0,0],[.02,0],[0,.02])
 }
 function segno(C,m,x,y,z,w,d) {
   C.quad(m,[x-w,y,z-d],[x-w,y,z+d],[x+w,y,z+d],[x+w,y,z-d])
@@ -97,15 +104,46 @@ function piatto(C,F,s) {
     for(const k of [-1,1])disco(C,F.inox,x+k*.196,1.016,.202,.005,.002,8)
   })
 }
+// Il lato delle connessioni guarda il pubblico. I cavi appoggiano
+// sul piano a quota .970, dietro le mani e fuori dai dischi mobili.
+function collega(C,F,s) {
+  const x = .455*s, u = .21*s, y = .998, colore = s < 0 ? F.ambra : F.azzurro
+  for (const [a,z] of [[x,.224],[u,.226]]) {
+    const manicotto = (m,da,aZ,r,r2=r) => C.tondo([a,y,z+da],[a,y,z+aZ],r,m,12,r2,false)
+    manicotto(F.lamiera,-.003,.002,.015,.014)
+    manicotto(F.inox,.002,.006,.014,.010)
+    manicotto(colore,.006,.011,.010)
+    manicotto(F.vernice,.011,.027,.010,.009)
+    manicotto(F.lamiera,.027,.029,.009,.009)
+    manicotto(F.vernice,.029,.032,.009,.008)
+    manicotto(F.gomma,.032,.043,.008,.004)
+  }
+  const curva = new CatmullRomCurve3([
+    [x,y,.266],[x,y,.277],[.432*s,.987,.301],
+    [.375*s,.974,.309],[.30*s,.974,.306],
+    [.233*s,.985,.30],[u,y,.279],[u,y,.268]
+  ].map(p => new Vector3(...p)))
+  const guaina = new TubeGeometry(curva, 23, .004, 6, false)
+  // Schiaccia il fondo a contatto col piano anche dove la spline scende
+  // sotto i punti di controllo. Lascia un decimo di millimetro fra le superfici.
+  const p = guaina.attributes.position
+  for (let i=0; i<p.count; i++) p.setY(i, Math.max(.9701, p.getY(i)))
+  C.metti(guaina,F.gomma)
+}
+
 export function consolle(C,M) {
   const F=finiture(M)
-  C.scatola(1.95,.92,.58,M.nero,0,.46,0)
+  // Testa della vite conica, con sola calotta esterna. Il retro è nel legno.
+  const vite = new CylinderGeometry(.005, .006, .0025, 8)
+  const fondo = vite.groups[2].start
+  vite.setIndex(Array.from(vite.index.array.slice(0,fondo)))
+  vite.clearGroups()
   // Assi originali, con un giunto scuro sotto il piano e profili in metallo.
   for(let k=0;k<6;k++){
     const x=-.80+k*.32
     C.smussa([x,.07,.30],[x,.85,.30],.302,.027,k%2?M.scuroV:M.vecchioV,.005)
     C.in(1,()=>{for(const y of [.107,.816])for(const a of [-.106,.106])
-      C.tondo([x+a,y,.3135],[x+a,y,.316],.006,F.alluminio,8)})
+      C.metti(vite.clone(),F.alluminio,x+a,y,.31475,PI/2)})
   }
   for(const s of [-1,1]){
     C.smussa([s*.974,.018,.30],[s*.974,.916,.30],.036,.042,F.lamiera,.006)
@@ -115,10 +153,16 @@ export function consolle(C,M) {
     C.tondo([s*.988,.678,-.099],[s*.988,.678,.099],.014,F.alluminio,10)
   }
   for(const y of [.042,.88])C.smussa([-.975,y,.30],[.975,y,.30],.044,.045,F.lamiera,.006)
-  piastra(C,F.lamiera,0,.937,0,2.02,.034,.66,.035)
-  piastra(C,F.inox,0,.961,0,2.018,.018,.657,.034)
   bancoMixer(C,F)
-  for(const s of [-1,1])piatto(C,F,s)
+  for(const s of [-1,1]){
+    piatto(C,F,s)
+    C.in(1,()=>collega(C,F,s))
+  }
+  // Disegna prima gli apparecchi opachi. Il test di profondità può
+  // scartare i frammenti di piano e mobile già nascosti dai piatti.
+  piastra(C,F.inox,0,.961,0,2.018,.018,.657,.034)
+  piastra(C,F.lamiera,0,.937,0,2.02,.034,.66,.035)
+  C.scatola(1.95,.92,.58,M.nero,0,.46,0)
 }
 
 // Il mobile mantiene sagoma, riferimento e ingombro della simulazione di urto.
