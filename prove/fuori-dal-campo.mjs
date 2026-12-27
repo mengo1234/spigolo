@@ -1,0 +1,30 @@
+// node prove/fuori-dal-campo.mjs — quello che si dà per nascosto è nascosto davvero? Monti finti, palle a caso, e contro ogni palla nascosta tanti raggi verso i suoi punti: nessuno deve arrivare.
+import * as THREE from 'three'
+import { DietroIMonti, CAMPO, serieNelCampo } from '../src/fuori-dal-campo.js'
+let seme = 7; const caso = () => (seme = (seme * 16807) % 2147483647) / 2147483647
+const quota = (x, z) => 160 * Math.sin(x / 410) * Math.cos(z / 370) + 45 * Math.sin(x / 97 + 1) * Math.sin(z / 131) + 1.5 * Math.sin(x / 9) * Math.sin(z / 7)
+const ap = { min: [-2400, -2400], max: [2400, 2400], quotaNeve: quota, grezza: quota, scena: new THREE.Scene() }, D = new DietroIMonti(ap), cam = new THREE.PerspectiveCamera(60, 1.7, 0.4, 7e4)
+let nascoste = 0, possibili = 0, sbagliate = 0, tempo = 0, passi = 0
+const libero = (e, p) => { const L = e.distanceTo(p), n = Math.ceil(L / 2); for (let i = 1; i < n; i++) { const t = i / n; if (quota(e.x + (p.x - e.x) * t, e.z + (p.z - e.z) * t) > e.y + (p.y - e.y) * t) return false } return true }
+for (let giro = 0; giro < 14; giro++) {
+  const x = (caso() - 0.5) * 3000, z = (caso() - 0.5) * 3000; cam.position.set(x, quota(x, z) + 2 + caso() * 14, z)
+  while (!D.C) D.passo(cam); D.lavoro = null; D.da.x = 1e9; const t = performance.now(); let n = 0; do { D.passo(cam); n++ } while (D.lavoro); tempo += performance.now() - t; passi += n
+  cam.position.x += (caso() - 0.5) * 6; cam.position.z += (caso() - 0.5) * 6; cam.position.y += (caso() - 0.5) * 3 // ci si è mossi da quando si è fatto il conto
+  cam.updateMatrixWorld(); ap.scena.onBeforeRender(null, ap.scena, cam); if (!D.vale) throw new Error('il conto doveva valere ancora')
+  for (let k = 0; k < 400; k++) {
+    const a = (caso() - 0.5) * 4600, b = (caso() - 0.5) * 4600, r = 2 + caso() ** 3 * 120, c = new THREE.Vector3(a, quota(a, b) + caso() * 25, b), p = new THREE.Vector3(); let visto = false
+    for (let i = 0; i < 60 && !visto; i++) { p.randomDirection().multiplyScalar(r).add(c); visto = p.y > quota(p.x, p.z) && libero(cam.position, p) } if (!visto) possibili++
+    if (D.nasconde(c, r)) { nascoste++; if (visto) sbagliate++ }
+  }
+}
+console.log(`palle nascoste ${nascoste} su ${possibili} che non si vedono · sbagliate ${sbagliate} · conto ${(tempo / 14).toFixed(2)} ms in ${(passi / 14).toFixed(0)} fotogrammi`)
+// le serie: le istanze nel campo restano tutte fra le prime, e nessuna si perde
+const o = serieNelCampo([new THREE.InstancedMesh(new THREE.SphereGeometry(1, 4, 3), new THREE.MeshBasicMaterial(), 300)], { ordina: true })[0], nome = new THREE.InstancedBufferAttribute(new Float32Array(300), 1), M = new THREE.Matrix4(), F = new THREE.Frustum(), S = new THREE.Sphere(); o.geometry.setAttribute('nome', nome)
+for (let i = 0; i < 300; i++) { nome.array[i] = i; o.setMatrixAt(i, M.makeTranslation(i, 5 * i, caso() * 9)); o.setMatrixAt(i, M.makeTranslation((caso() - 0.5) * 200 + cam.position.x, cam.position.y, (caso() - 0.5) * 200 + cam.position.z).setPosition(cam.position.x + (caso() - 0.5) * 200, cam.position.y, cam.position.z + (caso() - 0.5) * 200)) } o.instanceMatrix.needsUpdate = true
+const posto = new Map(); for (let i = 0; i < 300; i++) posto.set(i, o.instanceMatrix.array.slice(i * 16, i * 16 + 16).join()); let perse = 0, media = 0, mosse = 0
+for (let g = 0; g < 200; g++) {
+  cam.rotation.y = g * 0.07; cam.updateMatrixWorld(); F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); ap.scena.onBeforeRender(null, ap.scena, cam); const v = o.instanceMatrix.version, si = o.intersectsFrustum(F), d = o.userData.davanti; if (o.instanceMatrix.version !== v) mosse++; media += d / 200
+  for (let i = 0; i < 300; i++) { o.getMatrixAt(i, M); S.center.setFromMatrixPosition(M); S.radius = 1; if (F.intersectsSphere(S) && (!si || i >= d)) perse++; if (posto.get(nome.array[i]) !== o.instanceMatrix.array.slice(i * 16, i * 16 + 16).join()) perse++ }
+}
+console.log(`serie: perse ${perse} · disegnate in media ${media.toFixed(0)} su 300 · rimescolate ${mosse} volte in 200 fotogrammi`)
+if (sbagliate || perse || !nascoste) { console.log('NO'); process.exit(1) } console.log('OK', CAMPO.serie >= 0)

@@ -5,6 +5,7 @@ import { iscrivi } from './breccia.js'
 import { nomeRifugio } from './insegne.js'
 import './luce.js'
 import { Cielo } from './cielo.js'
+import { DietroIMonti } from './fuori-dal-campo.js'
 import { OmbreLontane } from './ombre-lontane.js'
 import { Suolo } from './suolo.js'
 import { Bosco } from './alberi.js'
@@ -106,7 +107,7 @@ export class Aperto {
       () => this.luci(), () => this.volta_(), () => this.terreno(), () => this.piantaBosco(), () => this.risalite(), () => torreScoiattoli(this), () => this.rifugi(),
       () => { this.paese = new Paese(this); const S = scarpate(this, this.paese.scarpate); this.cumuli.push(...S); this.scena.add(...S) }, () => this.paesaggio.costruisci(),
       () => { this.pianoValle = this.stazioni?.find(o => o.userData.pianoValle)?.userData.pianoValle() },
-      () => { this.suolo = new Suolo(this); this.rilievo = new Rilievo(this); this.rilievo.scalda() },
+      () => { this.suolo = new Suolo(this); this.rilievo = new Rilievo(this); this.rilievo.scalda(); this.campo = new DietroIMonti(this) },
     ]
     for (const f of passi) { const t = import.meta.env.DEV && performance.now(); const g = f(); if (g?.next) while (!g.next().done) await respiro(); if (t) (this.tempi ??= []).push([String(f).slice(6, 46), Math.round(performance.now() - t)]); if (this.tasselli) this.suPezzo?.(this); await respiro() }
     await this.boschi.pronto
@@ -640,6 +641,6 @@ export class Aperto {
     this.boschi.tocca(x, y, z, t); this.boschi.aggiorna(camera, t); this.mughi.aggiorna(x, z); this.mughi.folto = this.mughi.tocca(x, y, z, t)
     if (passo > 14) for (const m of this.cumuli) { const [a, b, r] = m.userData.centro; m.visible = Math.hypot(a - x, b - z) < 190 + r }
     this.funi.guarda(camera); this.aggiornaRifugi(x, z); this.muoviImpianti(x, z, t, y); this.segni?.muovi(x, y, z, t); this.barriere?.muovi(t); this.paese?.passa(t, x, z); this.paesaggio.aggiorna(x, z, t); this.contatti.aggiorna(x, z); this.colletti.aggiorna(x, z)
-    this.ombre.aggiorna(camera, x, y, z); this.suolo.aggiorna(x, z); this.rilievo.aggiorna()
+    this.campo.passo(camera); this.ombre.aggiorna(camera, x, y, z); this.suolo.aggiorna(x, z); this.rilievo.aggiorna()
   }
 }

@@ -1,6 +1,7 @@
 // Le rocce scolpite (strumenti/rocce.py): tre massi e tre affioramenti, ognuno a tre distanze, con direzioni, ombra, neve e spigoli in una carta sola.
 // Gli affioramenti danno corpo alle pareti e alle creste, che nel terreno sono solo pendio dipinto. Sono metodi di Paesaggio (src/paesaggio.js).
 import * as THREE from 'three'
+import { serieNelCampo } from './fuori-dal-campo.js'
 import { GLSL_GNEISS, tramaGneiss } from './pietra.js'
 import { GLSL_NEVE, tramaNeve } from './trame-neve.js'
 import { GLSL_ROCCIA } from './paesaggio.js'
@@ -79,7 +80,7 @@ export function stampi(mondo, dati, forme, quanti) {
   const M = maglieRocce(dati), m = (dati.materiale ??= materialeRocce(mondo, dati)); m.userData.insieme = [0, 0]
   return [0, 1, 2].flatMap((l) => forme.map((k) => {
     const n = quanti[l], g = M[k][l], o = new THREE.InstancedMesh(g, m, n); g.setAttribute('suolo', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('curva', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-    o.count = 0; o.visible = false; o.castShadow = l < 2; o.receiveShadow = true; o.frustumCulled = false; mondo.scena.add(o); return o
+    o.count = 0; o.visible = false; o.castShadow = l < 2; o.receiveShadow = true; mondo.scena.add(serieNelCampo([o], { largo: 1.3, piu: 0.8, ordina: true })[0]); return o
   }))
 }
 

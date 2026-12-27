@@ -1,8 +1,8 @@
-# oggetti, terza prova: quali pezzi visibili pesano, e se conviene disegnare prima i vicini
+# oggetti, quarta prova: dietro i monti e serie fuori dal campo, spenti e accesi; i pezzi che si vedono, uno per uno
 # nascite
-export NASCITE=1
+export NASCITE=1 MURO=1
 G="node prove/giro-fluido.mjs"
 case $GRUPPO in
-1) POSTI=festa $G vista x; POSTI=festa SOLO="ordine","»","non visti","ombre vicine" $G pesi festa1; POSTI=festa SOLO="ordine","non visti: tutti" $G pesi festa2
-   POSTI=seggiovia $G ricarica x 2; POSTI=seggiovia SOLO="ordine","»","non visti","ombre vicine" $G pesi seggiovia1; POSTI=seggiovia SOLO="ordine","non visti: tutti" $G pesi seggiovia2 ;;
+1) POSTI=festa $G vista x; POSTI=festa GIRI=15 SOLO="campo e","campo","monti","non visti: tutti" $G pesi festa1; POSTI=festa SOLO="campo e","pezzo" $G pesi festa2
+   POSTI=seggiovia $G ricarica x 2; POSTI=seggiovia $G vista x; POSTI=seggiovia GIRI=15 SOLO="campo e","campo","monti","non visti: tutti" $G pesi seggiovia1; POSTI=seggiovia SOLO="campo e","pezzo" $G pesi seggiovia2 ;;
 esac
