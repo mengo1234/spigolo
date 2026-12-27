@@ -1,10 +1,9 @@
-# ultima verifica, seconda metà: foto prima e dopo, 4K su macchine separate, e la stazione da sola
-G="node prove/giro-fluido.mjs"; P=7a6bfa031c727f19df7cc1ece35f75c692f8fcd4; D=prove/uscite/fluido
-git fetch -q --depth 1 origin $P; git worktree add -q ../prima $P; cp -cR node_modules ../prima/node_modules; (cd ../prima && nohup npx vite --port 5411 --strictPort > /tmp/prima.log 2>&1 &); sleep 6
-va() { PORTA=$1; export PORTA; node prove/scatti-fluido.mjs va $1; POSTI=nessuno $G ricarica vuota 1 | grep -E "pronta|Error"; }
+# che cosa pesa ai livelli che un PC con la scheda integrata usa davvero (Alta e Media), e quanto rende l'upscaling a ogni livello
+G="node prove/giro-fluido.mjs"; export PORTA=5410
 case $GRUPPO in
-1) export POSTI=saxner,bosco,paese,festa; va 5411; $G foto prima; va 5410; $G foto adesso; va 5411; $G foto prima2;;
-2) export POSTI=saxner,bosco MISURA=3840x2160 PORTA=5410; for i in 1 2 3; do $G giro adesso-$i 12; done;;
-3) export POSTI=saxner,bosco; va 5411; export MISURA=3840x2160; for i in 1 2 3; do $G giro prima-$i 12; done;;
-*) export POSTI=stazione,paese ATTESA=15 PORTA=5410; for i in 1 2 3 4; do $G giro adesso-$i 15; va 5411; $G giro prima-$i 15; va 5410; done;;
+1) export LIVELLO=alta POSTI=saxner,bosco; $G pesi alta-a;;
+2) export LIVELLO=alta POSTI=paese,seggiovia; $G pesi alta-b;;
+3) export LIVELLO=media POSTI=saxner,bosco,paese; $G pesi media;;
+4) export POSTI=saxner,bosco,paese,seggiovia; for L in leggera media alta; do for U in spento qualita prestazioni; do echo "■ $L $U"; LIVELLO=$L SU=$U $G giro $L-$U 10; done; done;;
+5) export POSTI=saxner,bosco,paese,seggiovia; for L in ultra estrema; do for U in spento qualita prestazioni; do echo "■ $L $U"; LIVELLO=$L SU=$U $G giro $L-$U 10; done; done;;
 esac
