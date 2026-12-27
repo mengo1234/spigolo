@@ -318,7 +318,7 @@ function* midls(M) {
     copri: { manto: M.scandoleScure, sporto: 1.6, sf: 2.2, sfr: 1.4, sp: 0.6, legno: oro, seme: 1 },
   }); void T
   yield
-  davanti(C, 1, -9.6, 0, 18.4, () => { balcone(C, M, { y: 3.3, w: 13.6, p: 1.25, m: oro, legno: oro, fiori: 0.7, pali: 5.9, taglio: 'barocco' }); balcone(C, M, { y: 6.1, w: 13.6, p: 1.25, m: oro, legno: oro, fiori: 0.5, taglio: 'barocco' }); balcone(C, M, { y: 8.85, w: 5.4, p: 1.0, m: oro, legno: oro, taglio: 'barocco' }); C.scritta('BLOSEGG', 2.7, 0, 10.2, 0.14, { colore: '#4a2a12', alto: 0.17, serif: true, stile: 'rilievo' }) })
+  davanti(C, 1, -9.6, 0, 18.4, () => { balcone(C, M, { y: 3.3, w: 13.6, p: 1.25, m: oro, legno: oro, fiori: 0.7, pali: 5.9, taglio: 'barocco' }); balcone(C, M, { y: 6.1, w: 13.6, p: 1.25, m: oro, legno: oro, fiori: 0.5, taglio: 'barocco' }); balcone(C, M, { y: 8.85, w: 5.4, p: 1.0, m: oro, legno: oro, taglio: 'barocco' }); C.scritta('BLOSEGG', 2.7, 0, 10.2, 0.14, { colore: '#4a2a12', alto: 0.17, serif: true, stile: 'rilievo' }); luciInsegna(C, M, 2.7, 10.2, 0.45) })
   yield
   C.entro(1, 0, -9.6, PI / 2, () => C.entro(0, 0, 7.9, 0, () => { for (const y of [3.3, 6.1]) balcone(C, M, { x: 3, y, w: 9, p: 1.15, m: oro, legno: oro, fiori: 0.6, taglio: 'barocco' }) }))
   yield
@@ -460,7 +460,7 @@ function* jaufenalm(M) {
   yield
   C.entro(0, 0, 0, 0, () => {
     C.entro(0, 0, D / 2, 0, () => {
-      angoli(W, 5.77); balcone(C, M, { y: 3.3, w: 8.9, p: 1.35, m: slavato, legno: grigio, fiori: 1, taglio: 'fessure' }); C.scritta('Jaufenalm', 3.2, 0, 6.12, 0.18, { colore: '#3a2417', serif: true, alto: 0.17, stile: 'rilievo' })
+      angoli(W, 5.77); balcone(C, M, { y: 3.3, w: 8.9, p: 1.35, m: slavato, legno: grigio, fiori: 1, taglio: 'fessure' }); C.scritta('Jaufenalm', 3.2, 0, 6.12, 0.18, { colore: '#3a2417', serif: true, alto: 0.17, stile: 'rilievo' }); luciInsegna(C, M, 3.2, 6.12, 0.45)
       for (const x of [-4.3, -2.35, 2.85, 4.3]) C.asta([x, 2.3, 0.02], [x, 3.12, 1.0], 0.13, 0.14, grigio)
       for (let k = 0; k < 9; k++) { const a = PI * (k + 0.5) / 9, c = Math.cos(a), q = Math.sin(a); C.entro(1.6 + c * 0.77, 2.45 + q * 0.42, 0.03, 0, () => C.asta([c * -0.16, q * -0.16, 0], [c * 0.16, q * 0.16, 0], 0.22, 0.12, M.conci, [0, 0, 1])) } // l'arco di conci sopra la porta
       menuMuro(C, M, 2.68, 1.3, 0.02, 'menu', 0.6); lanterna(C, M, 0.45, 2.0, 0.02); panca(C, M, -1.9, 0.42, 2.4, 0.57, 0, M.grigioP); alberello(C, M, 3.0, 0.7, 0.57, 1.1); slitta(C, M, 4.2, 0.12, 0.57, 0, true)
