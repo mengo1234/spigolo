@@ -112,7 +112,8 @@ def scolpisci(F):
     # il livello di appoggio si porta in su lungo la colonna
     porta = np.zeros(d.shape, np.float32); c = np.zeros((d.shape[0], d.shape[2]), np.float32)
     for j in range(d.shape[1]): c = np.where(pieno[:, j], 0, np.where(giu[:, j] <= 2, np.maximum(c, regge[:, j]), c)); porta[:, j] = c
-    largo = F['vol'][0]; spesso = (.022 + .050 * liscio(.25, .85, porta)) * liscio(.12, .42, porta) * (.65 + .7 * rumore(P, 1.6, S + 21)) / PASSO
+    largo = F['vol'][0]; spesso = (.010 + .052 * liscio(.22, .85, porta)) * liscio(.12, .42, porta) * (.35 + .8 * rumore(P, 1.6, S + 21) + .5 * rumore(P * np.array([1, .3, 2.6], np.float32), 4.2, S + 22)) * liscio(.24, .46, rumore(P, 3.1, S + 23) * .7 + rumore(P, 8.5, S + 24) * .3 + .22 * liscio(.45, .9, porta)) / PASSO   # soffiata: sottile, a onde, con la pietra che buca
+   
     libera = liscio(8, 26, alto + giu); neve = (~pieno) & (giu * 1. <= spesso * libera)
     sotto = pieno & (nd.maximum_filter(neve, (1, 9, 1), origin=(0, 4 - 1, 0)) if False else nd.binary_dilation(neve, iterations=4)); corpo = nd.gaussian_filter((neve | sotto).astype(np.float32), 1.7)
     n = -(corpo - .47) * 1.7 * 2.5 * PASSO; via = nd.gaussian_filter(neve.astype(np.float32), 3.) > .10; n = np.where(via, n, .05)
@@ -170,7 +171,7 @@ def cuoci(k):
         g /= np.linalg.norm(g, axis=1, keepdims=True) + 1e-9; m = np.stack([leggi(Gn[i], x) for i in range(3)], -1); m /= np.linalg.norm(m, axis=1, keepdims=True) + 1e-9; q = liscio(.0, .02, leggi(d, x) - leggi(n, x))[:, None]; g = g + (m - g) * q; g /= np.linalg.norm(g, axis=1, keepdims=True) + 1e-9   # la neve e' liscia
         ao = np.ones(len(x), np.float32)
         for A, s, p in zip(sf, (4., 11., 24.), (.45, .6, .5)): ao *= 1 - p * np.clip(leggi(A, x + g * s * .9) * 2.6 - .28, 0, 1)
-        neve = liscio(-.006, .006, leggi(d, x) - leggi(n, x)); cv = np.clip(.5 + leggi(curva, x) / PASSO * -.55, 0, 1)
+        neve = liscio(-.016, .016, leggi(d, x) - leggi(n, x)); cv = np.clip(.5 + leggi(curva, x) / PASSO * -.55, 0, 1)
         carte = np.zeros((lato, lato, 6), np.float32); carte[c] = np.concatenate([g * .5 + .5, ao[:, None], neve[:, None], cv[:, None]], 1)
         _, (iy, ix) = nd.distance_transform_edt(~c, return_indices=True); carte = carte[iy, ix]
         lati.append((v2 * PASSO + o, uv, t2, carte))

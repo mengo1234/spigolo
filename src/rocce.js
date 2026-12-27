@@ -5,6 +5,7 @@ import { GLSL_GNEISS, tramaGneiss } from './pietra.js'
 import { GLSL_NEVE, tramaNeve } from './trame-neve.js'
 import { GLSL_ROCCIA } from './paesaggio.js'
 import { NATURA, NEVE_FINE } from './natura.js'
+import { GLSL_NEVE_SOPRA, conNeveSopra, luccica } from './neve-sopra.js'
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const caso = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n) }
@@ -39,14 +40,14 @@ export function maglieRocce({ J, b }) {
 export function materialeRocce(mondo, { direzioni, tinte }) {
   const U = mondo.paesaggio.U, m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, envMapIntensity: 0.55 }); m.shadowSide = THREE.BackSide; m.defines = { USE_UV: '' }
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uRoccia: U.uRoccia, uRumore: U.uRumore, uGneiss: { value: tramaGneiss() }, uNeve: { value: tramaNeve() }, uNeveFine: NEVE_FINE, uDirezioni: { value: direzioni }, uTinte: { value: tinte } })
+    conNeveSopra(s); Object.assign(s.uniforms, { uRoccia: U.uRoccia, uRumore: U.uRumore, uGneiss: { value: tramaGneiss() }, uNeve: { value: tramaNeve() }, uNeveFine: NEVE_FINE, uDirezioni: { value: direzioni }, uTinte: { value: tinte } })
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 suolo; varying vec3 vM, vL, vPiano, vTonda; varying float vSu; varying mat3 vG;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         mat4 MM=modelMatrix*instanceMatrix; float gr_=length(MM[0].xyz); vG=mat3(MM)/gr_; vec3 dove_=MM[3].xyz; vTonda=vG*normal;
         vM=(MM*vec4(position,1.)).xyz; vL=position*gr_+fract(dove_*.137)*17.;                 // gli strati della trama seguono quelli scolpiti
         vPiano=normalize(vec3(-suolo.x,1.,-suolo.y)); vSu=(vM.y-suolo.z-dot(suolo.xy,vM.xz-dove_.xz))*vPiano.y;`)
       .replace('#include <shadowmap_vertex>', '#if defined(USE_SHADOWMAP)\nworldPosition.xyz+=normalize(vG*normal)*.08;\n#endif\n#include <shadowmap_vertex>')
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uDirezioni, uTinte; varying vec3 vM, vL, vPiano, vTonda; varying float vSu; varying mat3 vG;\n${GLSL_ROCCIA}\n${GLSL_GNEISS}\n${GLSL_NEVE}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uDirezioni, uTinte; varying vec3 vM, vL, vPiano, vTonda; varying float vSu; varying mat3 vG;\n${GLSL_ROCCIA}\n${GLSL_GNEISS}\n${GLSL_NEVE}\n${GLSL_NEVE_SOPRA}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 nl=normalize(texture2D(uDirezioni,vUv).xyz*2.-1.), tin=texture2D(uTinte,vUv).xyz, nw=normalize(vG*nl), dn, d2, d3=vec3(0.); float lon=length(vViewPosition), presso=1.-smoothstep(7.,24.,lon);
         vec2 s1=strato(vL,nl,1./3.4,dn), s2=strato(vL*vec3(.30,1.7,.30)+3.7,nl,1./1.5,d2), st=s1*.66+s2*.34;   // la seconda e' stirata: le fasce chiare e scure dello gneiss
@@ -57,17 +58,18 @@ export function materialeRocce(mondo, { direzioni, tinte }) {
         sasso_*=1.+clamp(spigolo_*2.2,-.55,.75);                                              // spigoli battuti piu' chiari, fughe scure
         sasso_=mix(sasso_,sasso_*vec3(1.22,.98,.74),smoothstep(.50,.72,rr.g*.6+r3.r*.4)*.4);   // colate di ruggine
         // la neve scolpita ha il bordo netto e sbriciolato; attorno una spolverata sugli appigli
-        float nv=smoothstep(.40,.60,tin.y+(r3.g-.5)*.35*(1.-abs(tin.y*2.-1.))+ruvido*.3*(1.-abs(tin.y*2.-1.)));
+        float bordo_=1.-abs(tin.y*2.-1.), briciole=(r3.g-.5)*.7+ruvido*.8+(texture2D(uRumore,vM.xz/.43+vM.y*.7).a-.5)*.7*presso, nv=smoothstep(.40,.60,tin.y+briciole*bordo_);
         nv=max(nv,smoothstep(.80,.93,nw.y*.86+ruvido*.55+(rr.a-.5)*.22)*.94); nv=max(nv,smoothstep(.70,.84,s2.x*.42+max(0.,nw.y)*.66+(r3.a-.5)*.30)*.9*smoothstep(.22,.55,nw.y));
         nv=max(nv,smoothstep(.86,1.,nw.y*.7+.12*max(0.,dot(nw.xz,vec2(-.8,.6)))+ruvido*.8+uFresca.x*.62)*step(.004,uFresca.x));
-        vec2 pelle=neveTrama(vM.xz,13.,.8)*.4; vec3 nNeve=normalize(mix(nw,normalize(vTonda),.8)*1.6+vec3(-pelle.x,.5,-pelle.y));
+        vec2 pelle=neveTrama(vM.xz,13.,.8)*.4; vec3 cNeve, nNeve=neveSopra(vM,normalize(mix(nw,normalize(vTonda),.65)+vec3(0.,.2,0.)),lon,cNeve);
         float su=vSu+(r3.g-.5)*.20+(rr.r-.5)*.34, sale=1.-smoothstep(.02,.16,su-.26*max(0.,dot(normalize(vec3(nw.x,.001,nw.z)),vec3(-.8,0.,.6))));
         nNeve=normalize(mix(nNeve,normalize(vPiano+nw*.35-vec3(pelle.x,0.,pelle.y)),sale)); nv=max(nv,sale);
         float umido=(1.-nv)*smoothstep(.02,.35,tin.y), ombra_=mix(tin.x,1.,max(max(sale,nv*.45),mezza*.55));
-        diffuseColor.rgb=mix(sasso_*(1.-.35*umido)*mix(.72,1.,ombra_)*mix(.7,1.,smoothstep(.0,.7,vSu)),vec3(.87,.885,.912)*(.96+.07*rr.r)*mix(.86,1.,ombra_),nv);`)
+        diffuseColor.rgb=mix(sasso_*(1.-.35*umido)*mix(.72,1.,ombra_)*mix(.7,1.,smoothstep(.0,.7,vSu)),cNeve*mix(.84,1.,ombra_),nv); float posata=nv;`)
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(mix(normalize(nw+vG*(dn*1.3+d2*.6+d3.zyx*vec3(-1.,1.,1.)*1.2)),nNeve,nv),0.)).xyz);')
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=ombra_; reflectedLight.indirectSpecular*=ombra_*.8; reflectedLight.directDiffuse*=mix(.8,1.,ombra_);')
   }
+  const prima = m.onBeforeCompile; m.onBeforeCompile = (s) => { prima(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', luccica('posata', 'vM', 'lon') + '#include <opaque_fragment>') }
   m.customProgramCacheKey = () => 'rocce'; return m
 }
 
