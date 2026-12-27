@@ -19,6 +19,7 @@ import { bilancieri, cisterna, coltre, ghiaccioli, gronda, ipe, liscio, montaGus
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { folla, gruppoDiGente, materialeGente } from './folla.js'
+import { vele } from './striscione.js'
 import { gomiti, asta, griglia, vetrata, cabina, materialiVeicoli, sgrossata, morsa, vetroCabina } from './veicoli.js'
 import { MISURE } from './misure.js'
 import { rete, portale, marchio, quadretti } from './arredo.js'
@@ -127,8 +128,8 @@ const CIME = [['#d3222a', [[0, 1], [0.3, 0.1], [0.52, 0.1], [0.56, 1], [0.38, 1]
 /** Le insegne delle stazioni a lettere scatolate, col marchio in rilievo e i distanziali: stessi posti e misure del disegno di insegna(). Sui vetri e sotto i 2 metri restano adesive. */
 function scatolata(C, testo, sotto, w, x, y, z, ry, { fondo = null, tinta: t = '#14336b', sotto: tenue = '#3a5f9e', monte = null, vetrata = false } = {}) {
   if (vetrata || w < 2) return false
-  const T0 = monte ? testo : testo.toUpperCase(), k = w / 1024, X = (u) => (u - 512) * k, Y = (v) => (100 - v) * k, aria = 0.022, L = misura(T0, 'marca', aria); if (!L || (sotto && !misura(sotto, 'dritta'))) return false
-  const px = Math.min(monte ? 140 : 122, 780 / L), largo = L * px, mx = 580 - largo / 2 - 150, my = sotto ? 26 : 48, d = Math.min(0.09, Math.max(0.022, px * k * 0.1)), pezzo = (g, c, dz = 0.03) => C.add([[g.translate(0, 0, dz), x, y, z, 0, ry, 0]], T('lucido', c), false)
+  const T0 = monte ? testo : testo.toUpperCase(), k = w / 1024, X = (u) => (u - 512) * k, Y = (v) => (100 - v) * k, aria = 0.045, L = misura(T0, 'marca', aria); if (!L || (sotto && !misura(sotto, 'dritta'))) return false
+  const px = Math.min(monte ? 140 : 122, 780 / L), largo = L * px, mx = 580 - largo / 2 - 150, my = sotto ? 26 : 48, d = Math.min(0.09, Math.max(0.018, px * k * 0.075)), pezzo = (g, c, dz = 0.03) => C.add([[g.translate(0, 0, dz), x, y, z, 0, ry, 0]], T('lucido', c), false)
   pezzo(lettere3D(T0, 'marca', px * k, X(580), Y(sotto ? 78 : 100), d, undefined, aria), t); if (sotto) pezzo(lettere3D(sotto, 'dritta', Math.min(48, 960 / misura(sotto, 'dritta')) * k, X(540), Y(164), d * 0.5, 0.003), tenue)
   if (monte) { pezzo(sagoma3D([[[-40, -100], [34, -14], [60, -50], [80, -28], [130, -100]]], k, X(mx), Y(my), d), monte); pezzo(sagoma3D([Array.from({ length: 22 }, (_, i) => [-8 + 17 * Math.cos(i / 11 * PI), -4 + 17 * Math.sin(i / 11 * PI)])], k, X(mx), Y(my), d), '#e8a31c') }
   else for (const [c, p] of CIME) pezzo(sagoma3D([p.map(([a, b]) => [a, -b])], 98 * k, X(mx), Y(my), d), c)
@@ -578,7 +579,7 @@ const STAZIONI = {
       const K = guscio(C, pianta(-13, 11.6, 4.6, 2.3), 6.4, { bocca: [-8.2, 1.15, 5.1], giunti: 1.5, neve: 0.8, volta: VOLTA.lunga })
       for (const l of [-1, 1]) K.nome(l, -6, 2, LATO, 'Ratschings-Jaufen', `Racines-Giovo${C.quote}`)
       cab(C); padiglione(C); C.steccato([[6.0, -24], [6.0, -11], [6.0, 0.5]], 4); C.steccato([[-6.0, -24], [-6.0, -15]], 4)
-      const aste = [], teli = [[], [], []]; for (let k = 0; k < 5; k++) { const x = 12.6, z = -6 + k * 4.4, y = C.suolo(x, z); aste.push([gomiti([[x, y - 0.3, z], [x, y + 2.6, z], [x, y + 3.2, z + 0.5]], 0.018, 0.5, 5)]); teli[k % 3].push([griglia(1, 6, (i, j) => { const v = j / 6; return [x + 0.02 * Math.sin(v * 9), y + 0.9 + v * 2.25, z + (i ? 0.06 + 0.72 * Math.sin(Math.min(1, v * 1.15) * PI * 0.86) : 0.02)] })]) } C.minuto(aste, C.scuro, true); [C.giallo, C.rosso, C.celeste].forEach((c, k) => C.minuto(teli[k], c, true)) // le vele colorate sulla pista
+      C.G.add(vele(['#f0b323', '#c8262c', '#2f86c5', '#f0b323', '#c8262c'].map((c, k) => { const z = -6 + k * 4.4; return { p: [12.6, C.suolo(12.6, z), z], c, g: 0.3 + 0.12 * k } }))) // le vele colorate sulla pista
     },
   },
   Blosegg: { valle(C) { blo(C, 'valle') }, monte(C) { blo(C, 'monte') } },
@@ -984,9 +985,9 @@ function partenza(C, D) {
   C.add([-1, 1].map((l) => [scatola(0.7, 1.9, 5.4, 0.05), D.x + l * (lungo / 2 + 0.2), -0.2, zf]), C.cemento)
   const bx = ponteValle(C, D, ax, zf, scatola)
   torrente(C, { x: D.x, lungo, zf, bx })
-  C.scritta('Noleggio · Skiverleih', '', 5.2, x - 0.42, 3.12, davanti + 0.03, 0, { tinta: '#1b2430' })
+  C.scritta('Noleggio · Skiverleih', '', 7.8, x - 0.42, 3.14, davanti + 0.03, 0, { tinta: '#1b2430' })
   C.scritta('Ratschings-Jaufen', 'Cabinovia · Scuola sci · Biglietti', 10.5, x + w * 0.22, 3.86 + su, davanti + 3.34, 0)
-  C.scritta('Ski School · Ratschings Racines', 'Scuola sci e snowboard', 8, px, 5.6 + su, zc - pd / 2 - 0.12, PI)
+  C.scritta('Ski School · Ratschings Racines', 'Scuola sci e snowboard', 8, px, 5.6 + su, zc - pd / 2 - 0.12, PI, { tinta: '#f4f6fa', sotto: '#dfe8f4' }) // bianca: dietro c'è il vetro scuro
   // il totem col nome all'ingresso del piazzale
   const tx0 = x - w * 0.3 + 6 // resta all’ingresso originario del piazzale
   C.add([[scatola(0.5, 6.2, 0.5, 0.05), tx0, 3.1, davanti + 7]], C.grigio); C.add([[scatola(3.6, 2.1, 0.3, 0.12), tx0, 6.4, davanti + 7]], intonaco)

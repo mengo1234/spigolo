@@ -18,6 +18,8 @@
 - riflessi del lago (`src/acqua.js`, `specchio()`): i raggi camminano sul rilievo vero una volta sola, all'apertura; poi costa cinque letture per punto, solo sull'acqua, a ogni livello.
 Leggera e media tengono i primi due spenti. Costi misurati solo in software: scheda AMD e telefono vanno provati sul vero.
 
+**Stazione a monte.** Le vele colorate erano rettangoli fermi: ora sono a goccia, con stecca e base, e le muove il vento (`vele` in `src/striscione.js`).
+
 Prove nuove: `prove/raggi-banco.html` e `prove/raggi-foto.mjs` (raggi spenti e accesi, con i tempi), `prove/nuvole-banco.html` e `prove/nuvole-foto.mjs` (le nuvole da sole, pochi secondi).
 
 A neve: in `src/aperto.js` ho cambiato solo le ampiezze della neve ventata (`zona_`) e l'erba che affiora (`densa`, `fili`); gobbe, piste e solchi scavati non sono toccati.
@@ -121,6 +123,8 @@ A impianti: in `src/materia.js`, `src/stazioni.js` e `src/veicoli.js` ho toccato
 **Case d'intonaco.** Attorno alle finestre senza cornice c'è il riquadro chiaro in rilievo delle case tirolesi. La neve su pilastri e camini è una cupola tonda, non più un tronco di piramide.
 
 **Saxner.** Le due finestre coi fiori avevano il muro della casa davanti al vetro: avancorpo spostato di 11 cm.
+
+**Stazione a monte.** Le vele colorate erano rettangoli fermi: ora sono a goccia, con stecca e base, e le muove il vento (`vele` in `src/striscione.js`).
 
 Prove nuove: `prove/striscione-studio.mjs`, e in `prove/stazioni-studio.mjs` le viste `nastro`, `fronte`, `blo-`, `was-`, `sax-`, `enz-`.
 

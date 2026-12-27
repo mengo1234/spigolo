@@ -98,3 +98,36 @@ export function bandierine(lembi) {
   const o = new THREE.Mesh(g, m); o.castShadow = true; o.frustumCulled = false; o.userData.passo = (t) => { U.tempo.value = t % 1000; const v = U.aria.value; v.x += (Math.min(1.1, VENTO.brezza ?? 0.3) - v.x) * 0.04; v.y += (Math.min(1, VENTO.qui ?? 0) - v.y) * 0.05 }
   return o
 }
+/** Le vele pubblicitarie a goccia piantate nella neve: stecca che si piega in cima, tela infilata sulla stecca, base a croce. Una maglia sola, la muove il vento. `poste` = [{ p: [x, y, z] a terra, c: '#colore', g: giro }…]. */
+export function vele(poste) {
+  const P = [], N = [], K = [], S = [], col = new THREE.Color(), nero = new THREE.Color('#1d2126')
+  const stecca = (v) => [0.5 * Math.pow(Math.max(0, v - 0.45) / 0.55, 2.2), 0.55 + 2.75 * v - 0.16 * Math.pow(Math.max(0, v - 0.7) / 0.3, 2)] // [in fuori, in alto]
+  poste.forEach(({ p, c, g = 0 }, i) => {
+    const D = [Math.sin(g), Math.cos(g)], n = [D[1], -D[0]], base = new THREE.Color(c), RI = 22, CO = 7
+    const punto = (u, v) => { const [f, h] = stecca(v), l = 0.74 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.16 + v * 0.8)), 0.75) * Math.min(1, (1 - v) * 3.2 + 0.04) * Math.min(1, v * 7 + 0.35); return [f + u * l, h] }
+    const metti = (u, v, k) => { const [a, h] = punto(u, v); P.push(p[0] + D[0] * a, p[1] + h, p[2] + D[1] * a); N.push(n[0], 0, n[1]); K.push(k.r, k.g, k.b); S.push(u, i * 1.9 + v * 2.2, v, 1) }
+    for (let r = 0; r < RI; r++) for (let q = 0; q < CO; q++) { // l'orlo scuro sulla stecca; le fasce stampate le fa il materiale, dritte
+      const u0 = q / CO, u1 = (q + 1) / CO, a = r / RI, b = (r + 1) / RI
+      col.copy(q === 0 ? nero : base)
+      const k = col.clone(); for (const [u, v] of [[u0, a], [u1, a], [u1, b], [u0, a], [u1, b], [u0, b]]) metti(u, v, k)
+    }
+    const fermo = (a, b, c2, m) => { const e = b.map((x, j) => x - a[j]), f = c2.map((x, j) => x - a[j]), w = new THREE.Vector3(...e).cross(new THREE.Vector3(...f)).normalize(); for (const x of [a, b, c2]) { P.push(...x); N.push(w.x, w.y, w.z); K.push(m.r, m.g, m.b); S.push(0, 0, 0, 0) } }
+    const tubo = (A, B, r, m) => { const d = new THREE.Vector3(B[0] - A[0], B[1] - A[1], B[2] - A[2]).normalize(), x = new THREE.Vector3(0.3, 0.2, 0.9).cross(d).normalize(), y = d.clone().cross(x), o = (Q, k) => { const t = k / 6 * Math.PI * 2, s = Math.sin(t) * r, z = Math.cos(t) * r; return [Q[0] + x.x * z + y.x * s, Q[1] + x.y * z + y.y * s, Q[2] + x.z * z + y.z * s] }; for (let k = 0; k < 6; k++) { fermo(o(A, k), o(A, k + 1), o(B, k + 1), m); fermo(o(A, k), o(B, k + 1), o(B, k), m) } }
+    const su = (v) => { const [f, h] = stecca(v); return [p[0] + D[0] * f, p[1] + h, p[2] + D[1] * f] }
+    tubo([p[0], p[1] - 0.3, p[2]], su(0), 0.02, nero); for (let k = 0; k < 12; k++) tubo(su(k / 12), su((k + 1) / 12), 0.014 - k * 0.0006, nero)
+    for (const [a, b] of [D, n]) tubo([p[0] - a * 0.42, p[1] + 0.03, p[2] - b * 0.42], [p[0] + a * 0.42, p[1] + 0.03, p[2] + b * 0.42], 0.022, nero)
+  })
+  const geo = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', P, 3], ['normal', N, 3], ['color', K, 3], ['lembo', S, 4]]) geo.setAttribute(k, new THREE.Float32BufferAttribute(v, n))
+  const U = { tempo: { value: 0 }, aria: { value: new THREE.Vector2(0.3, 0) } }, m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, side: THREE.DoubleSide })
+  m.customProgramCacheKey = () => 'vele'; m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, U)
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 lembo; uniform float tempo; uniform vec2 aria; varying vec3 vLembo;')
+      .replace('#include <beginnormal_vertex>', 'float fV=.3+aria.x+1.4*aria.y, wV=tempo*(4.+3.*aria.x)-lembo.x*4.6+lembo.y, aV=.045*fV; vec3 objectNormal=normal; if(lembo.w>.5){ vec3 lungo=vec3(-normal.z,0.,normal.x); objectNormal=normalize(normal-lungo*lembo.x*aV*(-4.6*cos(wV))*1.35); }')
+      .replace('#include <begin_vertex>', 'vLembo=vec3(lembo.xz,lembo.w); vec3 transformed=position+(lembo.w>.5?normal*(sin(wV)*aV*lembo.x+.05*lembo.x*(1.-lembo.x)):vec3(0.));')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLembo;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nif(vLembo.z>.5&&vLembo.x>.143){ float tV=vLembo.y-vLembo.x*.16, eV=fwidth(tV)+1e-4; if(tV<.3) diffuseColor.rgb*=.72; float bV=smoothstep(.3-eV,.3+eV,tV)*(1.-smoothstep(.38-eV,.38+eV,tV))+smoothstep(.42-eV,.42+eV,tV)*(1.-smoothstep(.45-eV,.45+eV,tV)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88),bV); }')
+  }
+  const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true
+  o.onBeforeRender = () => { U.tempo.value = performance.now() / 1000 % 1000; const v = U.aria.value; v.x += (Math.min(1.1, VENTO.brezza ?? 0.3) - v.x) * 0.04; v.y += (Math.min(1, VENTO.qui ?? 0) - v.y) * 0.05 } // si muove solo quando si vede
+  return o
+}

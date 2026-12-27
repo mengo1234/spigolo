@@ -84,6 +84,6 @@ const nuda = new Cantiere(); nuda.scritta = () => {}
 tavolaWasser(nuda, M)
 const davanti = (D) => { let m = -Infinity; for (const { v } of D.maglie) for (let j = 0; j < v.length; j += 13) if (Math.abs(v[j]) < 1.53) m = Math.max(m, v[j + 2]); return m }
 assert.ok(davanti(nuda.chiudi()) < posa[14])
-assert.ok(davanti(dati) > posa[14] + 0.01)
+assert.ok(davanti(dati) > posa[14] + 0.001) // incise: escono di un millimetro e mezzo
 assert.ok(alto < 4.2 && basso > 3.4) // fra cassetta dei fiori e tavolato
 console.log('Rilievi integri. Abete', pino, 'triangoli, genziana', fiore, 'triangoli. Insegna tra le finestre, muri e soglia invariati.')
