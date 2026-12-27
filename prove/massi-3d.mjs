@@ -10,6 +10,7 @@ import { Paesaggio } from '../src/paesaggio.js'
 import { tramaGneiss } from '../src/pietra.js'
 import { regolaNatura, NATURA } from '../src/natura.js'
 import { LIVELLI } from '../src/qualita.js'
+import { MANTO } from '../src/appoggio.js'
 
 const [dove, prima] = process.argv.slice(2)
 if (dove) mkdirSync(dove, { recursive: true })
@@ -117,7 +118,7 @@ function maglia(g, cumulo) {
     aperti++
     assert(cumulo && g.attributes.color.getW(i) === 0 && g.attributes.color.getW(j) === 0, 'Foro nel manto')
   }
-  assert.equal(aperti, cumulo ? 22 : 0)
+  assert.equal(aperti, cumulo ? MANTO.lati : 0)
 }
 const verifica = !dove || !!prima
 if (verifica) {
@@ -150,7 +151,7 @@ for (const [tipo, nome] of nomi.entries()) {
     const cumulo = m.piedi.get(0)[0].geometry
     if (verifica) maglia(cumulo, true)
     render.geometry = pietra
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < MANTO.lati; i++) {
       punto.fromBufferAttribute(cumulo.attributes.position, i)
       raggio.set(punto, asse)
       // Una faccia posteriore sopra al punto indica che si trova nella roccia.

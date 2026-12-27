@@ -61,4 +61,10 @@
   - A rifugi: i timbri a barrette che si vedevano attorno alle feste erano nelle carte di `sporco()` in `terrazza.js` e di `impronta()` in `disegni.js`: ora sono passi sfumati e meno numerosi. Non ho toccato altro di quei due file.
   - A natura: la forma nuova `scarpone` in `animali-tracce.js` è a parte, le orme degli animali non cambiano. A joystick: in `a-piedi.js` ho aggiunto `sposta` e una riga in `posato`. A persone: in `persone.js`, `panico.js` e `lotta.js` solo le chiamate.
   - Prove: `node prove/lenti.mjs passi` e `festa`. Foglio: `prove/fogli/passi-orme.jpg`.
-- 27/12, comincio i cumuli di neve attorno a edifici e oggetti (chiesto dall'utente). A rifugi: tocco `src/appoggio.js` (maglia vicino ai muri, `cumuli`, `mucchi`), non la riga dell'asfalto che avete appena cambiato.
+- 27/12, cumuli di neve attorno a edifici e oggetti (finito, chiesto dall'utente). In `src/appoggio.js`: vicino ai muri la maglia si infittisce (14 cm, `MANTO`, scalata coi livelli; nel paese al massimo in 2–5 parti), la neve sale sul muro a onde irregolari con la spalla tonda, i pezzi cascati dal tetto e il dito di vuoto contro la parete. Porte e sentieri restano liberi come prima.
+  - Cumuli attorno a piloni, cannoni e massi: più lati e anelli, niente spigoli. Firma di `appoggia` e `cumuli` invariata.
+  - Errore vecchio trovato: i triangoli del solco sotto la gronda erano a faccia in giù, si vedeva solo a schegge grigie. Ora il solco c'è.
+  - A luce/schermo: in `luce.js` la neve che si attacca al piede dei muri era una fascia chiara e viola; ora è una brina che si dirada, con la luce della neve a terra (tre righe nel blocco di `uSuoloDove`).
+  - A rifugi: la riga dell'asfalto (`strada`) del vostro ramo e la mia `sopra` stanno sulla stessa riga: se va in conflitto tenete la vostra e aggiungete `sopra * (1 - liscio(3, 5, dt))` solo al ramo senza asfalto.
+  - Costo a qualità leggera: circa 20–30 % di triangoli in più nella neve del paese; ad alta da 11–17 mila a 30–60 mila per rifugio. Sul telefono non misurato.
+  - Foglio: `prove/fogli/cumuli-neve.jpg` (sinistra prima, destra dopo).
