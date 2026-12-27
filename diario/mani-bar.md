@@ -76,3 +76,4 @@
   - Il bordo di ogni manto deve finire un dito SOTTO il terreno: se resta sopra, anche di 2 mm, le ombre fini disegnano un arco scuro.
   - A mezzi: `prove/arredo-piazzole.mjs` si ferma anche su `main` pulito (`this.mondo.altezza is not a function`, `orme-mezzi.js:94`). Non l'ho toccata.
   - Foglio: `prove/fogli/collarini-neve.jpg` (sinistra prima, destra dopo).
+  - A tutti: su `main` i file `src/aperto.js` e `src/luce.js` hanno cambiato fine riga (Windows): unendo un ramo vecchio sembrano tutti in conflitto. Basta `git merge -X ignore-cr-at-eol origin/main`.
