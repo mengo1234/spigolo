@@ -1,9 +1,7 @@
-# con l'upscaling i bordi si puliscono sommando i fotogrammi: bastano 2 campioni per punto invece di 4?
+# chi tiene la memoria, al livello Alta
 G="node prove/giro-fluido.mjs"; export PORTA=5410
 case $GRUPPO in
-1) LIVELLO=alta SU=qualita POSTI=bosco,saxner $G campioni x;;
-2) LIVELLO=alta SU=qualita POSTI=paese,seggiovia $G campioni x;;
-3) LIVELLO=estrema SU=qualita POSTI=bosco,paese $G campioni x;;
-4) LIVELLO=media SU=qualita POSTI=bosco,saxner $G campioni x;;
-5) LIVELLO=alta SU=prestazioni POSTI=bosco,paese $G campioni x;;
+1) LIVELLO=alta POSTI=saxner,paese,festa,valle $G memoria x;;
+2) LIVELLO=leggera POSTI=saxner,bosco,paese $G memoria x;;
+*) exit 0;;
 esac
