@@ -119,7 +119,7 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 				vec2 q = abs( N.y ) > .7 ? P.xz : vec2( abs( N.x ) > abs( N.z ) ? P.z : P.x, P.y );
 				vec4 g = texture2D( uPolvere, q * .37 ), h = texture2D( uPolvere, q * vec2( 1.9, .16 ) + .31 );
 				float verticale = 1.0 - smoothstep( .3, .6, abs( N.y ) );
-				v *= 1.0 + vicino * ( ( g.r - .5 ) * .20 + ( g.b - .5 ) * .10 - verticale * smoothstep( .56, .80, h.g ) * .13 );
+				v *= 1.0 + vicino * ( ( g.r - .5 ) * .10 + ( g.b - .5 ) * .07 - verticale * smoothstep( .56, .80, h.g ) * .02 );
 				ru = clamp( ru + vicino * ( g.a - .5 ) * .16 * step( .12, ru ), .04, 1.0 );
 			}
 			#endif
