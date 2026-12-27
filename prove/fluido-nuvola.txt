@@ -1,9 +1,10 @@
-# seconda prova: di che cosa è fatto il resto, e i livelli a confronto
+# terza prova: la neve senza i conti per zero (stessa immagine?), e la tela senza i suoi campioni
 G="node prove/giro-fluido.mjs"
+export SOLO="neve"
 case $GRUPPO in
 1) export POSTI=saxner,paese ;;
-2) export POSTI=bosco,festa ;;
-3) export POSTI=terrazza,stazione ;;
-4) export POSTI=saxner,bosco; for l in alta ultra estrema; do LIVELLO=$l $G giro $l 8; LIVELLO=$l $G foto $l; done; SU=qualita $G giro estrema-su 8; SU=qualita $G foto estrema-su; MISURA=3840x2160 $G giro estrema 8; exit ;;
+2) export POSTI=stazione,ghiaccio ;;
+3) export POSTI=lago,nevicata,bosco ;;
+4) export POSTI=saxner,bosco; $G giro tela-a 8; TELA=liscia $G ricarica tela-liscia 8; $G foto tela-liscia; $G ricarica tela-b 8; $G foto tela-b; exit ;;
 esac
-$G pesi prima; $G foto prima
+$G pesi neve; $G foto neve

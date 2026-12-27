@@ -258,6 +258,12 @@ export class Aperto {
         varying vec3 vM,vD,vN; uniform vec3 uSole; varying vec3 vGo; uniform float uGobbe; ${GRUMI}
         float hh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
         uniform float uDettaglio;
+        // SE: quello che verrebbe moltiplicato per zero non si calcola. TUTTO lo calcola lo stesso: serve a prove/giro-fluido.mjs per vedere che l'immagine è la stessa
+        #ifdef TUTTO
+        #define SE(c) if(true)
+        #else
+        #define SE(c) if(c)
+        #endif
         uniform sampler2D uMappa, uBosco; uniform vec2 uMappaDa, uMappaDim, uLago; uniform float uBoscoDa, uBoscoDim;
         ${GLSL_ROCCIA}
         // rumore dai tre lati: sulle pareti la proiezione dall'alto si stirerebbe in strisce
@@ -274,8 +280,8 @@ export class Aperto {
           float marg=carta.g*10.-6., dstm=carta.b*48.-24.;
           float dst=length(vViewPosition); marg+=(texture2D(uRumore,vM.xz/9.).r-.5)*mix(.9,2.2,smoothstep(20.,120.,dst))+(texture2D(uRumore,vM.xz/2.7).g-.5)*.6;   // il ciglio lo fa il gatto, non il righello
           float lat=vD.x, bt=smoothstep(-.7,1.,marg);
-          float macchie_=chiazze_(vM.xz,17.), fr=1.-smoothstep(-2.8,-.6,marg), ciglio=exp(-pow((marg+.9)/.8,2.)), qui=1.-smoothstep(25.,110.,dst);   // neve fresca, e la neve spinta sul ciglio
-          float nuova_=bt*smoothstep(.12,.62,uFresca.y*1.15+(texture2D(uRumore,vM.xz/21.).r-.5)*.30+(texture2D(uRumore,vM.xz/3.7).g-.5)*.16)*step(.004,uFresca.y); fr=max(fr,nuova_*.85);   // la nevicata (src/nevicata.js): in pista copre a chiazze e poi del tutto, fuori sotterra erba e sassi
+          float macchie_=0.; SE(dst<150.) macchie_=chiazze_(vM.xz,17.); float fr=1.-smoothstep(-2.8,-.6,marg), ciglio=exp(-pow((marg+.9)/.8,2.)), qui=1.-smoothstep(25.,110.,dst);   // neve fresca, e la neve spinta sul ciglio
+          float nuova_=0.; SE(uFresca.y>=.004 && bt>0.) nuova_=bt*smoothstep(.12,.62,uFresca.y*1.15+(texture2D(uRumore,vM.xz/21.).r-.5)*.30+(texture2D(uRumore,vM.xz/3.7).g-.5)*.16)*step(.004,uFresca.y); fr=max(fr,nuova_*.85);   // la nevicata (src/nevicata.js): in pista copre a chiazze e poi del tutto, fuori sotterra erba e sassi
           vec4 ril=rilievo_(vM.xz); float medio=ril.w*smoothstep(45.,170.,dst), acc=ril.z*ril.w;   // da lontano la forma la dà la carta dei versanti, non i vertici radi
           vec3 nm=normalize(mix(normalize(vN),normalize(vec3(-ril.x,1.,-ril.y)),medio)); float smossa=smoothstep(5.,6.,vD.y), ripido=(1.-nm.y)*(1.-smossa);   // smossa: le pareti dei canali scavati dagli sci (solchi.js) sono neve, non roccia
           vec3 goL=gobbeLontane_(vM.xz,length(nm.xz)/max(.2,nm.y),uGobbe*bt*smoothstep(1.,4.,marg)*smoothstep(95.,140.,dst)*(1.-smoothstep(380.,900.,dst))), go=vGo*(1.-smoothstep(95.,140.,dst))+goL;   // le gobbe: vicino i vertici veri, lontano il disegno
@@ -313,12 +319,12 @@ export class Aperto {
           diffuseColor.rgb*=mix(vec3(.955,.968,.99),vec3(1.025,1.015,1.),fr);             // la fresca e' piu' bianca del battuto
           float riparo=max(smoothstep(.12,.5,vD.z+(ru.b-.5)*.5),1.-smoothstep(150.,230.,length(vM.xz-vec2(470.,-1400.))));                               // 0 dorsale spazzata dal vento, 1 neve soffice al riparo del bosco
           // lastre di ghiaccio: poche, piccole e solo sul ripido, dove le lamine hanno portato via la neve (gli stessi conti di neve.js)
-          float geloV=0.; if(bt>.01&&dst<420.){ float ripG=length(vN.xz/max(.2,vN.y)+vGo.yz); geloV=bt*smoothstep(.95,1.07,texture2D(uRumore,vM.xz*vec2(.0045,.0068)).a+(texture2D(uRumore,vM.xz/vec2(410.,530.)).g-.5)*.42+(texture2D(uRumore,vM.xz/17.).b-.5)*.14+(texture2D(uRumore,vM.xz/3.1).g-.5)*.06+(smoothstep(.14,.36,ripG)-.6)*.3)*smoothstep(1.,3.,marg)*(1.-smoothstep(220.,420.,dst))*(1.-smossa); } geloV*=1.-nuova_; float gelo=geloV; ${GLSL_LASTRA_COLORE}
+          float geloV=0.; if(bt>.01&&dst<420.){ float ripG=length(vN.xz/max(.2,vN.y)+vGo.yz); float g0_=texture2D(uRumore,vM.xz*vec2(.0045,.0068)).a; SE(g0_>.5 && marg>1. && smossa<1.) geloV=bt*smoothstep(.95,1.07,g0_+(texture2D(uRumore,vM.xz/vec2(410.,530.)).g-.5)*.42+(texture2D(uRumore,vM.xz/17.).b-.5)*.14+(texture2D(uRumore,vM.xz/3.1).g-.5)*.06+(smoothstep(.14,.36,ripG)-.6)*.3)*smoothstep(1.,3.,marg)*(1.-smoothstep(220.,420.,dst))*(1.-smossa); } geloV*=1.-nuova_; float gelo=geloV; ${GLSL_LASTRA_COLORE}
           // la pista a fine giornata: conche raschiate e lucide, cime di neve smossa; da lontano, dove i vertici non ci sono più, restano le macchie
-          float usata=bt*uGobbe*(1.-.75*nuova_), conca=smoothstep(.03,-.2,go.x)*usata, cima=smoothstep(0.,.22,go.x)*usata, fianco=-dot(go.yz,normalize(uSole.xz+vec2(1e-4)))*bt, grumi=smoothstep(.46,.72,texture2D(uRumore,vM.xz/3.9).g*.6+texture2D(uRumore,vM.zx/1.7).r*.4)*usata*(1.-smoothstep(60.,150.,dst));
+          float usata=bt*uGobbe*(1.-.75*nuova_), conca=smoothstep(.03,-.2,go.x)*usata, cima=smoothstep(0.,.22,go.x)*usata, fianco=-dot(go.yz,normalize(uSole.xz+vec2(1e-4)))*bt, grumi=0.; SE(usata>0. && dst<150.) grumi=smoothstep(.46,.72,texture2D(uRumore,vM.xz/3.9).g*.6+texture2D(uRumore,vM.zx/1.7).r*.4)*usata*(1.-smoothstep(60.,150.,dst));
           diffuseColor.rgb*=mix(vec3(1.),vec3(.68,.77,.9),conca)*mix(vec3(1.),vec3(1.05,1.04,1.02),max(cima,grumi*.5))*(1.+clamp(fianco*.8,-.3,.18));   // in fondo alle conche arriva meno cielo, il fianco verso il sole ne prende di più: si leggono anche in ombra
           gelo=max(max(gelo*(1.-cima),las),conca*.38);
-          diffuseColor.rgb*=1.-usata*.05*smoothstep(110.,220.,dst)*smoothstep(.40,.70,texture2D(uRumore,vM.xz/17.).g);
+          SE(usata>0. && dst>110.) diffuseColor.rgb*=1.-usata*.05*smoothstep(110.,220.,dst)*smoothstep(.40,.70,texture2D(uRumore,vM.xz/17.).g);
           vec4 cruda=vec4(0.); if(dst<150.) cruda=neveCruda(vM.xz,13.);
           if(fr*qui>.002){
             vec2 cu=neveDa(cruda,max(riparo,.62-.6*macchie_)); diffuseColor.rgb*=1.+fr*qui*vec3(.22,.15,.06)*clamp(dot(cu,vec2(-.62,.55)),-.3,.3);      // le conche fra un accumulo e l'altro, azzurrine
@@ -329,17 +335,18 @@ export class Aperto {
           diffuseColor.rgb*=1.+via*.035*passata*(.35+.65*lontano);
           diffuseColor.rgb*=mix(vec3(1.),vec3(1.03,1.018,.995),via*lontano);
           diffuseColor.rgb*=mix(vec3(1.),vec3(.965,.972,.985),(1.-via)*lontano*(1.-.5*vD.z))*(1.+fr*medio*acc*vec3(.07,.055,.03));
-          diffuseColor.rgb*=1.-(1.-via)*lontano*.065*smoothstep(.42,.75,texture2D(uRumore,vM.xz/190.).b)*vec3(1.,.75,.45);
+          SE(via<1. && lontano>0.) diffuseColor.rgb*=1.-(1.-via)*lontano*.065*smoothstep(.42,.75,texture2D(uRumore,vM.xz/190.).b)*vec3(1.,.75,.45);
           diffuseColor.rgb*=1.-(1.-smoothstep(0.,max(.9,fwidth(marg)*1.7),abs(marg+.45)))*.08*lontano*vec3(1.,.8,.45);
           // sui dossi ventati la neve e' sottile: spuntano sassi e ciuffi d'erba secca
-          if(dst<160. && fr>.5){ vec4 r5=texture2D(uRumore,vM.xz/2.3), r6=texture2D(uRumore,vM.xz/37.), r9=texture2D(uRumore,vM.zx/.62);   // stesso disegno in src/alberi.js, ventata()
-            float dosso=smoothstep(.58,.74,r6.r*.7+r6.b*.3)*smoothstep(.02,.05,ripido)*(1.-smoothstep(.16,.24,ripido))*(1.-smoothstep(.1,.3,vD.z))*(1.-smoothstep(90.,160.,dst))*(1.-smoothstep(-5.9,-5.4,marg))*smoothstep(-60.,60.,vM.y);
+          float posto_=smoothstep(.02,.05,ripido)*(1.-smoothstep(.16,.24,ripido))*(1.-smoothstep(.1,.3,vD.z))*(1.-smoothstep(90.,160.,dst))*(1.-smoothstep(-5.9,-5.4,marg))*smoothstep(-60.,60.,vM.y), dosso=0.;
+          if(dst<160. && fr>.5){ SE(posto_>0.){ vec4 r6=texture2D(uRumore,vM.xz/37.); dosso=smoothstep(.58,.74,r6.r*.7+r6.b*.3)*posto_; } }
+          if(dst<160. && fr>.5) SE(dosso>0.){ vec4 r5=texture2D(uRumore,vM.xz/2.3), r9=texture2D(uRumore,vM.zx/.62);   // stesso disegno in src/alberi.js, ventata()
             float v5=r5.a*.55+r5.g*.45+dosso*.10, densa=smoothstep(.53,.74,v5+(r9.g-.5)*.20)*dosso, fili=max(texture2D(uRumore,vec2(vM.x+vM.z*.45,vM.z*.22)/.21).g,texture2D(uRumore,vec2(vM.z-vM.x*.6,vM.x*.24)/.17).a),
               vicino9=1.-smoothstep(10.,38.,dst), rada=smoothstep(.50,.80,mix(texture2D(uRumore,vM.xz/2.3,3.).a,texture2D(uRumore,vM.xz/9.+.3).g,.5)+dosso*.12)*dosso, ciuffi=smoothstep(.46,.72,texture2D(uRumore,vec2(vM.x+vM.z*.4,vM.z*.35-vM.x*.2)/.83).g*.55+r9.a*.45), spunta=mix(rada*(.10+.62*ciuffi),densa*(.08+.80*ciuffi)*(.55+.9*smoothstep(.40,.75,fili)),vicino9); spunta=min(spunta,.85)*(1.-smoothstep(.15,.95,uFresca.w+(r9.a-.5)*.5)*.94); spoglio=spunta;   // steli che bucano la neve, radi ai bordi e fitti al centro: una macchia piena sembrava una mimetica
             diffuseColor.rgb*=mix(vec3(1.),vec3(.90,.875,.83),smoothstep(.44,.66,v5)*dosso*.8);      // sotto un velo di neve si intuisce il prato
             diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.36,.27,.14),vec3(.17,.135,.085),smoothstep(.35,.65,r9.a))*(.7+.6*r9.r),spunta*.92); }
           // il pietrisco sotto le rocce: punte scure che bucano la neve
-          float px=fwidth(vM.x)+fwidth(vM.z); if(carta.a>.02 && dst<220.){ vec4 r7=texture2D(uRumore,vM.xz/3.1), r8=texture2D(uRumore,vM.zx/1.3);
+          float px=fwidth(vM.x)+fwidth(vM.z); if(carta.a>.02 && dst<220.) SE(ru.a>.42 && bt<1.){ vec4 r7=texture2D(uRumore,vM.xz/3.1), r8=texture2D(uRumore,vM.zx/1.3);
             float campo=smoothstep(.56,.80,texture2D(uRumore,vM.xz/23.).a+(r7.g-.5)*.22)*smoothstep(.02,.3,carta.a)*smoothstep(.42,.62,ru.a)*(1.-bt)*(1.-smoothstep(130.,220.,dst))*(1.-.92*smoothstep(.2,1.,uFresca.w+(r8.r-.5)*.6));
             if(campo>.01){ float velo=0.; vec3 ps=vec3(0.); vec4 sS=vec4(0.);   // sassi uno per uno, di tre misure: ognuno ha la sua faccia, il lato in ombra e la neve che gli si assottiglia attorno
               for(int k=0;k<3;k++){ float L=k==0?1.05:k==1?.46:.21; if(px>L*.30) break; vec2 q=vM.xz/L+float(k)*vec2(7.3,3.1), c0=floor(q);
@@ -382,11 +389,11 @@ export class Aperto {
             float diretta=dot(reflectedLight.directDiffuse,vec3(.33)), accesa=smoothstep(.12,.5,diretta)*(1.-roccia)*(1.-spoglio)*(1.-lasLuce);
             // i cristalli: ognuno con la sua faccetta; di più nella fresca. Nei livelli alti la faccetta cresce con la distanza, così luccica anche lontano
             float passo=log2(max(1.,max(length(dFdx(vM.xz)),length(dFdy(vM.xz)))*110.)), l0=floor(passo), br=0., quanti=.8-.18*(1.-smoothstep(-2.8,-.6,vD.y));
-            for(int k=0;k<2;k++){
+            SE(accesa>0. && dst<(uDettaglio>1.5?120.:18.)) for(int k=0;k<2;k++){
               float l=l0+float(k), peso=k==0?1.-fract(passo):fract(passo); if(uDettaglio<1.5){ l=0.; peso=.5*(1.-smoothstep(5.,18.,dst)); }
-              vec2 cel=floor(vM.xz*140./exp2(l))+l*17.; float r1=hh(cel), r2=hh(cel+91.7);
+              vec2 cel=floor(vM.xz*140./exp2(l))+l*17.; float c_=step(quanti+.012*min(l,6.),hh(cel+13.1))*peso; SE(c_>0.){ float r1=hh(cel), r2=hh(cel+91.7);
               vec3 gm=normalize(vec3(r1-.5,.62,r2-.5));
-              br+=pow(max(dot((viewMatrix*vec4(gm,0.)).xyz,H),0.),uDettaglio>1.5?120.:260.)*step(quanti+.012*min(l,6.),hh(cel+13.1))*peso; }
+              br+=pow(max(dot((viewMatrix*vec4(gm,0.)).xyz,H),0.),uDettaglio>1.5?120.:260.)*c_; } }
             if(uDettaglio>1.5) br*=1.-smoothstep(35.,120.,dst);
             outgoingLight+=vec3(1.,.95,.86)*br*(uDettaglio>1.5?22.:9.)*accesa; }
           { vec3 V=normalize(vViewPosition);   // controsole la luce entra nella neve e ne esce appena oltre il bordo: orli e creste si accendono invece di finire di colpo
