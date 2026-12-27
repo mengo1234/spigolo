@@ -35,7 +35,7 @@ export class Azione {
   }
   /** Quello che sa la pagina: la memoria (`io`), la scena, come si salva. */
   collega({ io, scena, salva, vestiti }) { this.io = io; this.scena = scena; this.salva = salva; this.vestiti = vestiti; io.sangue ??= true; this.sangue.accendi(io.sangue); this.riquadro.prepara() }
-  sanguina(si) { this.io.sangue = si; this.sangue.accendi(si); if (!si) this.mozzati.azzera(); this.riquadro.menu() }
+  sanguina(si) { this.io.sangue = si; this.sangue.accendi(si); if (!si) this.mozzati.azzera() }
   /** Qui dentro si può fare sul serio? */
   puo(S) { return !!(S?.giro && !S.demo && !S.passi && !S.giro.salita && !this.gare.attiva && !this.gare.griglia) }
   quota(x, z) { return this.festaColpita.quota(x, z, this.scena?.trAp?.quota?.(x, z) ?? this.M.altezza(x, z)) }

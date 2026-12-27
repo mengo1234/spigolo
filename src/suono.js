@@ -1,5 +1,6 @@
 import { EffettiNeve } from './effetti-neve.js'
 import { VENTO } from './vento.js'
+import { canaleMusica } from './incisioni.js'
 // Vento, sci sulla neve e segnali, con un banco di effetti e strati generati al volo.
 // La neve ha quattro voci: il fruscio di chi scivola, il sibilo della lamina che incide, il gracchiare di chi
 // derapa o frena, il tonfo ovattato della neve fresca. Il vento sale con la velocità e va a raffiche.
@@ -14,8 +15,10 @@ export class Suono {
       if (Math.random() < 260 / R) q = 0.5 + Math.random() ** 2 * 2.2 // un granello grosso che salta
       e[i] = (Math.random() * 2 - 1) * (0.12 + q); q *= 0.994
     }
-    const fine = c.createDynamicsCompressor(); fine.threshold.value = -12; fine.ratio.value = 4; fine.connect(c.destination); this.fine = fine
-    this.g = c.createGain(); this.g.gain.value = 1; this.g.connect(fine); this.buf = liscio; this.grani = grani
+    const fine = c.createDynamicsCompressor(); fine.threshold.value = -12; fine.ratio.value = 4; this.fine = fine
+    // quattro manopole: tutto, le voci, gli effetti, la musica. `insieme` è quello che le orecchie ovattate coprono (src/armi-suoni.js)
+    const manopola = (dove) => { const g = c.createGain(); g.connect(dove); return g }
+    this.tutto = manopola(c.destination); fine.connect(this.tutto); this.vocale = manopola(fine); this.insieme = manopola(fine); this.g = manopola(this.insieme); this.musica = manopola(this.insieme); canaleMusica(c, this.musica); this.alza(); this.buf = liscio; this.grani = grani
     this.effetti = new EffettiNeve(this)
     const voce = (buf, tipi, uscita = this.g) => {
       const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = 0.85 + Math.random() * 0.3
@@ -32,6 +35,8 @@ export class Suono {
     this.cassa = voce(grani, [['bandpass', 230, 1.6], ['lowpass', 900, 0.7]]) // la tavola è larga e vuota: quando gratta suona come una cassa
     this.voci = [this.vento, this.fischio, this.neve, this.lama, this.raschia, this.farina, this.cassa]
   }
+  /** I volumi, da 0 a 1. L'orecchio non sente in linea retta: a metà corsa deve sembrare metà. */
+  alza(v = this.volumi ?? {}) { this.volumi = v; if (!this.c) return; for (const [chi, k] of [['tutto', 'tutto'], ['vocale', 'voci'], ['g', 'effetti'], ['musica', 'musica']]) this[chi].gain.setTargetAtTime((v[k] ?? 1) ** 1.7, this.c.currentTime, 0.03) }
   /** d: la discesa, se c'è (volo, frenata, neve fresca). */
   scia(v, spigolo, sbando, d = null) {
     if (!this.c) return
