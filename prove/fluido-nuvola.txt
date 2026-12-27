@@ -1,10 +1,8 @@
-# ottava prova: tutto il giro, prima e dopo sulla stessa macchina; il 4K; le prove nel browser
+# nona prova: festa e seggiovia, pezzo per pezzo; e dove lavora il processore
 G="node prove/giro-fluido.mjs"
-giri() { for k in 1 2; do SPRECHI=1 $G giro prima$k-$GRUPPO 10; $G giro dopo$k-$GRUPPO 10; done; }
 case $GRUPPO in
-1) POSTI=bosco,lago SOLO=spalle $G pesi spalle; POSTI=lago,saxner SOLO=neve $G pesi neve; POSTI=saxner,bosco,paese MISURA=3840x2160 $G giro quattrok 10 ;;
-2) export POSTI=saxner,bosco,paese,terrazza,stazione,seggiovia,festa,lago; giri ;;
-3) export POSTI=ghiaccio,nevicata,notte,cadute,dialogo,veloce,valle; giri ;;
-4) $G chiudi; for v in pc piedi; do for t in prova-scheda-gioco impostazioni-gioco; do VISTA=$v node prove/$t.mjs > prove/uscite/fluido/$t-$v.txt 2>&1; echo "■ $t $v esce $? · $(grep -c '^ok' prove/uscite/fluido/$t-$v.txt) bene"; grep -E '^NO|Error' prove/uscite/fluido/$t-$v.txt | sed 's/^/■ /' | head -8; done; done ;;
+1) POSTI=seggiovia $G pesi parti ;;
+2) POSTI=festa $G pesi parti ;;
+3) POSTI=festa,seggiovia $G conti x ;;
+4) POSTI=paese,saxner,terrazza $G conti x ;;
 esac
-true

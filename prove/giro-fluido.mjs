@@ -3,6 +3,7 @@
 //   node prove/giro-fluido.mjs giro nome [secondi]  misura i posti e scrive prove/uscite/fluido/nome-<misura>.json · MISURA=2560x1440|3840x2160, POSTI=saxner,bosco…, LIVELLO, SU=spento|qualita…, SPRECHI=1 rifà anche i conti inutili di una volta (il «prima»)
 //   node prove/giro-fluido.mjs foto nome            una foto per posto, a gioco fermo, sempre dalla stessa vista
 //   node prove/giro-fluido.mjs pesi nome            a gioco fermo spegne una cosa alla volta, a fotogrammi alternati, e dice quanti ms della scheda pesa (POSTI)
+//   node prove/giro-fluido.mjs conti nome            dove lavora il processore, funzione per funzione (POSTI)
 //   node prove/giro-fluido.mjs tabella prima dopo   la tabella per il diario
 //   node prove/giro-fluido.mjs chiudi
 import puppeteer from 'puppeteer-core'
@@ -52,7 +53,7 @@ const NELLA_PAGINA = async () => {
   /** Tutto fermo in un posto: chi scia non si muove, la camera nemmeno. */
   F.fermo = async (n) => { await F.vai(n); const g = [S.d.x, S.d.z, S.d.rotta], sale = !!S.giro.salita; ogni = () => { if (!sale) { S.d.x = g[0]; S.d.z = g[1]; S.d.rotta = g[2] } S.d.v = 0 }; if (!sale) S.pilota = fermo; const t0 = performance.now(); while (performance.now() - t0 < 3500 || (!s.guardia.libera && performance.now() - t0 < 12000)) await dormi(100) }
   F.foto = async (n) => { await F.fermo(n); s.ritrae(); return s.r.domElement.toDataURL('image/jpeg', 0.92) }
-  F.pesi = async (n, giri = 9) => {
+  F.pesi = async (n, giri = 7) => {
     const { SPALLE } = await import('/src/alle-spalle.js'), { qualita } = await import('/src/qualita.js'), Q = qualita.ora, R = s.r, f = s.finitura; await F.fermo(n); const passo = s.passo; s.passo = () => {}; await dormi(300)
     const punto = new Uint8Array(4), una = async () => { if (!X) { const c = performance.now(); R.info.autoReset = false; R.info.reset(); s.ritrae(); const cpu = performance.now() - c; R.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, punto); return [performance.now() - c, cpu, R.info.render.triangles, R.info.render.calls] } // dove il browser non dice i tempi della scheda si aspetta che abbia finito
       const q = gl.createQuery(); gl.beginQuery(X.TIME_ELAPSED_EXT, q); const c = performance.now(); R.info.autoReset = false; R.info.reset(); s.ritrae(); const cpu = performance.now() - c; gl.endQuery(X.TIME_ELAPSED_EXT); gl.flush(); const t0 = performance.now(); while (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE) && performance.now() - t0 < 3000) await dormi(1); const g = gl.getParameter(X.GPU_DISJOINT_EXT) ? 0 : gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(q); return [g, cpu, R.info.render.triangles, R.info.render.calls] }
@@ -81,7 +82,7 @@ function conti(q) {
   q = q.slice(2).filter((o) => o.t > 0); const t = q.map((o) => o.t), g = q.map((o) => o.g).filter((v) => v > 0), peggiori = [...t].sort((a, b) => b - a).slice(0, Math.max(1, Math.round(t.length / 100)))
   return { quadri: q.length, fps: 1000 / media(t), peggio1: 1000 / media(peggiori), max: Math.max(...t), lunghi: t.filter((v) => v > 34).length, cpu: pct(q.map((o) => o.c), 0.5), cpu99: pct(q.map((o) => o.c), 0.99), gpu: pct(g, 0.5), gpu99: pct(g, 0.99), chiamate: pct(q.map((o) => o.ch), 0.5), triangoli: pct(q.map((o) => o.tr), 0.5), programmi: q.at(-1)?.pr }
 }
-const aggancia = async () => { const b = await puppeteer.connect({ browserURL: `http://127.0.0.1:${SPIA}`, defaultViewport: null, protocolTimeout: 300000 }), p = (await b.pages()).find((q) => q.url().includes(`:${PORTA}`)); return [b, p] }
+const aggancia = async () => { const b = await puppeteer.connect({ browserURL: `http://127.0.0.1:${SPIA}`, defaultViewport: null, protocolTimeout: 1200000 }), p = (await b.pages()).find((q) => q.url().includes(`:${PORTA}`)); return [b, p] }
 export async function pronta(p) {
   await p.evaluateOnNewDocument(() => localStorage.setItem('spigolo', JSON.stringify({ pratico: true, scelto: true, modo: 'joystick', attrezzo: 'sci', voce: false, qualita: 'estrema', opz: { upscaling: 'spento' } })))
   if (E.TELA === 'liscia') await p.evaluateOnNewDocument(() => { const f = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { return f.call(this, t, o && t === 'webgl2' ? { ...o, antialias: false } : o) } }) // la tela senza i suoi campioni: la scena ha già quelli di finitura.js
@@ -89,7 +90,7 @@ export async function pronta(p) {
   await p.evaluate(() => { __s.scena.bloccaQualita = true; document.getElementById('giretto').click() }); await p.waitForFunction('__s.S?.fase === "scia" && !document.body.classList.contains("sipario") && __s.S.gente?.pronti', { timeout: 280000 }); await p.evaluate(NELLA_PAGINA)
 }
 if (che === 'apri') {
-  const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: false, defaultViewport: null, protocolTimeout: 300000, args: [`--remote-debugging-port=${SPIA}`, '--start-fullscreen', '--ignore-gpu-blocklist', '--force_high_performance_gpu', ...(E.ANGOLO ? [`--use-angle=${E.ANGOLO}`] : []), '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] })
+  const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: false, defaultViewport: null, protocolTimeout: 1200000, args: [`--remote-debugging-port=${SPIA}`, '--start-fullscreen', '--ignore-gpu-blocklist', '--force_high_performance_gpu', ...(E.ANGOLO ? [`--use-angle=${E.ANGOLO}`] : []), '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] })
   const p = (await b.pages())[0]; p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => { if (m.type() === 'error') console.log('·', m.text().slice(0, 500)) })
   const cd = await p.createCDPSession(); await cd.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false })
   const t = Date.now(); await pronta(p); console.log('pronta in', ((Date.now() - t) / 1000).toFixed(0), 's', JSON.stringify(await p.evaluate(() => __giro.dati()))); await new Promise((r) => b.on('disconnected', r)); process.exit(0)
@@ -109,6 +110,12 @@ if (che === 'apri') {
       console.log(`${n.padEnd(10)} fps ${c.fps.toFixed(1).padStart(5)} · 1% ${c.peggio1.toFixed(1).padStart(5)} · max ${c.max.toFixed(0).padStart(4)} ms · cpu ${c.cpu.toFixed(1).padStart(5)} (${c.cpu99.toFixed(0)}) · scheda ${c.gpu.toFixed(1).padStart(6)} (${c.gpu99.toFixed(0)}) · ${c.chiamate} ch · ${(c.triangoli / 1e6).toFixed(2)} M · ${c.js} MB`) }
   }
   if (che === 'foto') for (const n of scelti) { const u = await p.evaluate((q) => __giro.foto(q), n); writeFileSync(`${DOVE}/${nome}-${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')); console.log('foto', n) }
+  if (che === 'conti') for (const n of scelti) { // dove lavora il processore: le funzioni che pesano di più, in ms per fotogramma
+    await p.evaluate((q) => __giro.vai(q), n); await new Promise((r) => setTimeout(r, 6000)); await cd.send('Profiler.enable'); await cd.send('Profiler.setSamplingInterval', { interval: 500 }); await cd.send('Profiler.start'); const q = await p.evaluate((t) => __giro.conta(t), 10), { profile: P } = await cd.send('Profiler.stop')
+    const N = new Map(P.nodes.map((o) => [o.id, o])), F = new Map(), T = new Map(), su = new Map(); for (const o of P.nodes) for (const f of o.children ?? []) su.set(f, o.id); const nome = (o) => `${o.callFrame.functionName || '(senza nome)'} ${o.callFrame.url.split('/').pop().split('?')[0]}:${o.callFrame.lineNumber + 1}`
+    P.samples.forEach((id, i) => { const ms = P.timeDeltas[i] / 1000, a = nome(N.get(id)); F.set(a, (F.get(a) ?? 0) + ms); const visti = new Set(); for (let k = id; k; k = su.get(k)) { const b = nome(N.get(k)); if (!visti.has(b)) { visti.add(b); T.set(b, (T.get(b) ?? 0) + ms) } } })
+    const cima = (M, quanti) => [...M].filter(([k]) => !/^\((idle|program|root)/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, quanti).map(([k, v]) => `■   ${(v / q.length).toFixed(2).padStart(6)}  ${k}`).join('\n')
+    console.log(`■ ${n}: ${q.length} fotogrammi\n■  da sole:\n${cima(F, 22)}\n■  con quello che chiamano:\n${cima(T, 34)}`) }
   if (che === 'pesi') { const T = {}; for (const n of scelti) { await p.evaluate((l) => { window.__soloPesi = l }, E.SOLO?.split(',') ?? null); const o = T[n] = await p.evaluate((q) => __giro.pesi(q), n); console.log('uguali?', n, JSON.stringify(await p.evaluate(() => __giro.uguali))); console.log(`\n■ ${n} (${Object.values(o)[0][0].toFixed(1)} ms)`); for (const [k, [a, c, cpu, tr, ch]] of Object.entries(o).sort((x, y) => (y[1][0] - y[1][1]) - (x[1][0] - x[1][1]))) console.log(`  ${k.padEnd(24)} scheda ${(a - c).toFixed(1).padStart(6)} ms · processore ${cpu.toFixed(1).padStart(5)} ms · ${(tr / 1e6).toFixed(2)} M · ${ch} ch`) } writeFileSync(`${DOVE}/${nome}-pesi-${W}x${H}.json`, JSON.stringify(T, null, 1)) }
   b.disconnect(); process.exit(0)
 }
