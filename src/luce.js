@@ -149,7 +149,7 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 			float nv = smoothstep( soglia - orlo, soglia + orlo, su );
 			if ( nv > 0.0 && uSuoloDove.w != 0.0 ) { vec2 u = ( P.xz - uSuoloDove.xy ) / abs( uSuoloDove.w ); if ( max( abs( u.x ), abs( u.y ) ) < .49 ) { vec4 t = texture2D( uSuolo, vec2( u.x * .5 + .75, u.y + .5 ) ); nv *= 1.0 - t.a * smoothstep( .35, .9, t.r + uSuoloDove.z - P.y ); } }   // al coperto non nevica
 			#ifndef MOSSO
-				if ( preme_ > 0.0 ) nv *= 1.0 - smoothstep( .18, .62, preme_ + ( f.g - .5 ) * .35 ) * ( .97 - .30 * nevica_ * f.a );   // sotto il piede torna il legno, bagnato, con qualche briciola
+				if ( preme_ > 0.0 ) nv *= 1.0 - smoothstep( .18, .62, preme_ + ( f.g - .5 ) * .35 ) * ( .98 - .16 * nevica_ * f.a );   // sotto il piede torna il legno, bagnato, con qualche briciola
 			#endif
 			if ( uMateria.z < 0.0 ) { insCoperto = nv; return; }   // scritte, adesivi, macchie: la neve ci va sopra, e si vede quella della cosa che sta dietro
 			c = mix( c, vec3( .80, .83, .88 ) * ( .93 + .14 * f.g ), nv * .97 ); insCoperto = - nv; nv_ = nv; ru = mix( ru, .93, nv ); me *= 1.0 - nv;

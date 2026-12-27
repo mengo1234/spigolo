@@ -89,6 +89,7 @@ export class Pedone {
     const presa = (this.volo ? 1.2 : (9.5 - 3 * fr) * (1 - 0.74 * d.gelo) * limita(1.25 - G * 0.9, 0.4, 1)), k = 1 - Math.exp(-dt * presa), tx = Math.sin(verso) * tetto, tz = -Math.cos(verso) * tetto, ax = this.vx, az = this.vz
     this.vx += (tx - this.vx) * k; this.vz += (tz - this.vz) * k
     if (!this.volo) { const tiene = 0.62 + 0.5 * fr - 0.46 * d.gelo - 0.08 * liscio(3, 5, d.v), slitta = Math.max(0, G - tiene) * g * dt; if (G > 0.01 && !P) { this.vx -= gx / G * slitta; this.vz -= gz / G * slitta } this.slitta = limita(slitta / dt / 2 + d.gelo * Math.hypot(tx - this.vx, tz - this.vz) * 0.2, 0, 1) }
+    if (!P) M.nevicata?.bufera?.piede(this, dt)
     let v = Math.hypot(this.vx, this.vz); if (!tetto && v < 0.05) { this.vx = this.vz = v = 0 }
     // da che parte guarda il corpo: dove va; se mira o tira pugni, dove guardi tu
     if (!P) { const guarda = this.mira ?? (v > 0.25 ? tetto ? verso : Math.atan2(this.vx, -this.vz) : null), prima = d.rotta; if (guarda !== null) d.rotta += giro(guarda - d.rotta) * (1 - Math.exp(-dt * (this.mira != null ? 16 : 11 - 4 * liscio(2, 5, v)))); const w = giro(d.rotta - prima) / dt; this.gira += (limita(w * v * 0.035, -0.22, 0.22) - this.gira) * Math.min(1, dt * 8) }
@@ -109,6 +110,7 @@ export class Pedone {
   mobile(x, z) { for (const q of this.M.mobili?.vicini?.(x, z, 0.3) ?? []) { const e = q.m.elements, X = x - q.x, Z = z - q.z, u = X * e[0] + Z * e[2], w = X * e[8] + Z * e[10]; if (Math.abs(u) < q.a + 0.2 && Math.abs(w) < q.b + 0.2) return [q.x, q.z] } return null }
   muro(x, z) {
     const M = this.M, T = M.terrazze?.trova(x, z, this.d.y ?? null); let u; if (T) { M.terrazze.su = true; if (M.terrazze.parapetto(T)) return M.terrazze.su = false, [x, z] }
+    if (!T && !M.festa?.dentro) { const q = M.festa?.sotto(x, z, 0.25); if (q) return [q.x, q.z] } // il bordo alto della pedana: non ci si infila sotto
     if (M.festa?.dentro) M.tu = this.d; try { u = M.urto(x, z) } finally { M.tu = null; if (M.terrazze) M.terrazze.su = false }
     if (T || M.festa?.dentro) return u ?? this.mobile(x, z); if (!u) return null; const r = Math.hypot(x - u[0], z - u[1]); return r > 0.55 && r < 1.72 ? null : u }
   /** Muri, tronchi, reti, persone: ci si ferma e si scivola di fianco. */

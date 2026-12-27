@@ -133,7 +133,7 @@ export class Giro {
     }
     const K = this.stacco; if (K) { this.d.immune = Math.max(this.d.immune ?? 0, 0.6); if (!K.passo(dt, this.d)) return null; this.stacco = null; return K.fine?.() ?? null }
     if (this.d.piedi) return this.d.piedi.passo(m, dt) // src/a-piedi.js
-    this.d.passo(m, dt); this.riposo -= dt
+    this.d.passo(m, dt); this.M.nevicata?.bufera?.scia(this.d, dt); this.riposo -= dt
     if (this.riposo < 0 && !this.d.aria) for (const imp of this.M.impianti) if (Math.hypot(this.d.x - imp.valle[0], this.d.z - imp.valle[1]) < 13) { if (imp.tipo === 'cabinovia' && this.staccati(1, () => this.sali(imp))) return null; return this.sali(imp) } // in cabina gli sci si portano in mano
     return null
   }

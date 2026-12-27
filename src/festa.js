@@ -219,12 +219,13 @@ export class Festa {
   }
 
   /** La quota delle assi, se (x, z) sta su una terrazza; altrimenti null. */
-  pedana(x, z) { for (const q of this.posti) if (q.scena && Math.abs(x - q.x) < 14 && Math.abs(z - q.z) < 14) { const [u, v] = nelPosto(q, x, z); if (Math.abs(u) < q.w / 2 && Math.abs(v) < q.d / 2) return q.y } return null }
-  /** A piedi si sale e si scende dalla terrazza, se il gradino è umano. */
+  pedana(x, z) { return this.sotto(x, z)?.y ?? null }
+  sotto(x, z, bordo = 0) { for (const q of this.posti) if (q.scena && Math.abs(x - q.x) < 14 && Math.abs(z - q.z) < 14) { const [u, v] = nelPosto(q, x, z); if (Math.abs(u) < q.w / 2 + bordo && Math.abs(v) < q.d / 2 + bordo) return q } return null }
+  /** A piedi si sale e si scende dalla terrazza, se il gradino è umano; dove è più alto ci si arriva saltando. */
   cammina(d) {
     let q = this.dentro; const dove = (q, o) => { const [u, v] = nelPosto(q, d.x, d.z); return Math.abs(u) < q.w / 2 + 0.55 * o && Math.abs(v) < q.d / 2 + 1.15 * o }
     if (q) { if (dove(q, 0)) this.salendo = false; if (!q.scena || !dove(q, 1)) this.dentro = null; return }
-    for (const p of this.posti) if (p.scena && Math.abs(p.x - d.x) < 14 && Math.abs(p.z - d.z) < 14 && dove(p, 1) && Math.abs(p.y - this.mondo.altezza(d.x, d.z)) < 0.6) { this.dentro = p; this.salendo = true; return }
+    for (const p of this.posti) if (p.scena && Math.abs(p.x - d.x) < 14 && Math.abs(p.z - d.z) < 14 && dove(p, 1) && Math.abs(p.y - Math.max(d.y ?? -1e9, this.mondo.altezza(d.x, d.z))) < 0.65) { this.dentro = p; this.salendo = true; return }
   }
   /** Quello che sulla pedana non si sposta: palco, tinozza, banco, braciere, pali; e i bambini, che non si toccano mai. */
   fisso(q, u, v, x, z) {
