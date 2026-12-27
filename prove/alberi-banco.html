@@ -30,5 +30,7 @@ window.arbusti = async (lista) => {
   const { Mughi } = await import('../src/mughi.js'), m = new Mughi({ scena: s, boschi: B, M: { rifugi: [] } }); B.M.spruzzi ??= { lancia: () => { window.polvere = (window.polvere ?? 0) + 1 } }
   const f = new Float32Array(lista.flatMap(([x, z, h, w, t], i) => [x, -0.14 - 0.2 * h, z, h, w, i * 1.9, 0.8, 0, 0, t])); m.attorno = lista.map((_, i) => [f, i * 10]); const n = [0, 0, 0]
   lista.forEach((a, i) => { const s = a[4] ? 2 : i & 1; m.posa(m.vicini[s], n[s]++, f, i * 10) }); m.vicini.forEach((o, i) => { o.count = n[i] }); m.medi.forEach((o) => { o.count = 0; o.visible = false }); return (window.mughi = m) }
+/** La sagoma di chi passa, alta come una persona. */
+{ const g = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: 0xc8452a }), pezzo = (geo, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o) }; pezzo(new THREE.CapsuleGeometry(0.21, 0.42, 6, 14), 0, 1.12, 0); pezzo(new THREE.SphereGeometry(0.14, 16, 12), 0.04, 1.62, 0); for (const l of [-1, 1]) pezzo(new THREE.CapsuleGeometry(0.085, 0.62, 5, 10), 0, 0.42, l * 0.12); g.visible = false; s.add(g); window.omino = (x, y, z) => { g.position.set(x, y, z); g.visible = x > -9e3 } }
 window.B = B; window.pronto = true
 </script>

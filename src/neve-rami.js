@@ -127,7 +127,7 @@ export class CaricoRami {
       if (tipo === T + 1) { if (da === undefined) { vivo.manda('frasca', { x: b[o + 17], z: b[o + 18], forza: 0.3 }); U.uScosse.value[this.n++ % 8].set(b[o + 17], b[o + 18], t, 0.4) } continue }
       const s = this.scheda(o); if (s.rotto) continue; const f = 1 - d / R; this.sfiora(s, x, y, z, v, 0.25 + 0.75 * f, Math.min(1.2, passo))
       if (da === undefined) { const forza = Math.min(1, 0.15 + v / 16) * (0.4 + 0.6 * f); U.uScosse.value[this.n++ % 8].set(s.x, s.z, t, forza * 0.8); vivo.manda('frasca', { x: s.x, z: s.z, forza }) }
-      if (h < PIEGHEVOLE && passo > 0) this.spingi(s, mx / passo, mz / passo, v * f * dt * 5 / h)
+      if (h < PIEGHEVOLE && passo > 0) this.spingi(s, mx / passo, mz / passo, v * f * dt * 15 / h)
     }
     qui.length = quanti; this.dentro = ora
   }

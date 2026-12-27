@@ -228,25 +228,25 @@ function larice(leggero, mezzo = false) {
 function cembro(leggero, mezzo = false) {
   const F = new (mezzo ? FormaMezza : Forma)(71), N = leggero ? 14 : 0
   if (!leggero) for (let i = 0, R = 25; i < R; i++) { // i rami escono dal tronco, si piegano e risalgono; gli aghi stanno a mazzetti verso la punta
-    const t = (i + 0.7 * F.r()) / R, pancia = Math.pow(Math.sin(Math.PI * (0.20 + 0.70 * t)), 0.6), a = i * 2.399 + F.r() * 0.7, L = 0.285 * pancia * (0.72 + 0.42 * F.r()), y = 0.20 + 0.66 * t, c = Math.cos(a), s = Math.sin(a), storto = (F.r() - 0.5) * 0.5
+    const t = (i + 0.7 * F.r()) / R, pancia = Math.pow(Math.sin(Math.PI * (0.20 + 0.70 * t)), 0.6), a = i * 2.399 + F.r() * 0.7, L = 0.285 * pancia * (0.72 + 0.42 * F.r()) * (1 - 0.35 * Math.max(0, t - 0.6) / 0.4), y = 0.20 + 0.66 * t, c = Math.cos(a), s = Math.sin(a), storto = (F.r() - 0.5) * 0.5
     const su = 0.05 + 0.75 * t, punto = (u) => [c * L * u - s * storto * L * u * u, y + L * (su * u + 0.42 * u * u * u - 0.16 * u), s * L * u + c * storto * L * u * u]
     const num = i < 9 ? i + 1 : 0; if (num) { const r = 0.0118 * (1.1 - 0.6 * t); F.rami[num] = { a, y, L, R: r, r: 0, giu: 0.16, su, punta: 0.42, lineare: true, ciuffi: true }; if (!mezzo) mozzo(F, punto, 0.16 + 0.10 * caso(num, 71), r * 0.96, num) }
     const mazzi = []; F.palco({ i: i + 1, num, a, y, L, t, P: punto, mazzi })
     F.arco(punto, 0, 1, 0.0118 * (1.1 - 0.6 * t), 0.0022, i < 10 ? 6 : 3, i < 10 ? 6 : 4, 0.6, 0.72)
     for (const [u, l, k] of [[0.38, 1, 0.62], [0.48, -1, 0.68], [0.57, 1, 0.70], [0.65, -1, 0.74], [0.73, 1.5, 0.70], [0.79, -1.5, 0.72], [0.85, 0.8, 0.76], [0.91, -0.8, 0.74], [0.96, 1.3, 0.66], [1, 0, 0.80]]) {
-      const q = punto(u), d = 0.145 * k * (0.82 + 0.4 * F.r()) * (1 - 0.18 * t), w = l * (0.7 + 0.5 * F.r()), r = 0.046 * Math.abs(l), dx = c - s * w, dz = s + c * w
-      const A = [q[0] + dx * r, q[1] + r * 0.4, q[2] + dz * r]
+      const q = punto(u), d0 = 0.145 * k * (0.82 + 0.4 * F.r()) * (1 - 0.18 * t), w = l * (0.7 + 0.5 * F.r()), r = 0.046 * Math.abs(l), dx = c - s * w, dz = s + c * w
+      const A = [q[0] + dx * r, q[1] + r * 0.4, q[2] + dz * r], d = Math.min(d0, (1.03 - 0.7 * Math.hypot(q[0], q[2]) - q[1] - r * 0.4) / 1.25)
       const vy = .62 + .5 * t + .25 * F.r(), M = { da: q, A, V: [dx * .75, vy, dz * .75], d, luce: (.62 + .52 * u) * (.94 + .13 * t), l }; mazzi.push(M)
       if (l && i < 14) ramettoLegno(F, SCORZA, q, [A[0] + dx * .018, A[1] + vy * .024, A[2] + dz * .018], .0036, .69)
-      F.r(); FRONDE.ciuffo(F, A, M.V, d, M.luce, i + u * 10, mezzo ? 2 : 4, mezzo ? 2 : 3)
+      F.r(); FRONDE.ciuffo(F, A, M.V, d, M.luce, i + u * 10, mezzo ? 2 : 3, 2)
       if (caso(i * 5, u * 100) < .46) {
         const P = v => [A[0] + dx * d * (v * .54 - .02), A[1] + d * (.17 + .20 * v), A[2] + dz * d * (v * .54 - .02)]
-        M.cuscino = P; F.cuscino(P, 0, 1, d * .50, d * .27, i * 7 + u * 31, i < 10 ? 5 : 4, i < 10 ? 7 : 5, .1)
+        M.cuscino = P; F.cuscino(P, 0, 1, d * .50, d * .27, i * 7 + u * 31, 3, i < 10 ? 5 : 4, .1)
       }
     }
     F.palco()
   }
-  if (!leggero) for (const [y, d] of [[0.82, 0.17], [0.88, 0.15], [0.94, 0.12]]) FRONDE.ciuffo(F, [0, y, 0], [0.12, 1, 0.05], d, 1.05, y * 9, mezzo ? 2 : 5, mezzo ? 2 : 3)
+  if (!leggero) for (const [y, d] of [[0.80, 0.16], [0.86, 0.13], [0.92, 0.09]]) FRONDE.ciuffo(F, [0, y, 0], [0.12, 1, 0.05], d, 1.05, y * 9, mezzo ? 2 : 5, mezzo ? 2 : 3)
   for (let i = 0; i < N; i++) {
     const t = (i + F.r()) / N, pancia = Math.pow(Math.sin(Math.PI * (0.17 + 0.69 * t)), 0.62)
     const a = i * 2.399 + F.r() * 0.6, r = 0.27 * pancia * (0.45 + 0.6 * F.r()), d = (0.25 - 0.06 * t) * (0.8 + 0.45 * F.r()) * (leggero ? 0.62 : 0.9)
@@ -515,7 +515,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7], foto = false
         if(vFronda<-.02 && vFronda>-.04 && vMapUv.y>.3334) colto.rgb*=mix(vec3(2.5,2.35,2.05),vec3(1.28,1.26,1.18),smoothstep(-.55,.55,dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz))); // i ciuffi del cirmolo: da sotto li rischiara il manto
         if(vFronda>.02 && vFronda<.06) colto.rgb=vec3(dot(colto.rgb,vec3(.4,.5,.1)))*vec3(1.15,1.12,1.06)+.03; // i sassi delle zolle
         piede_=abs(vFronda)<.02 ? 1.-smoothstep(.0,vFronda>.005 ? .16 : .07,vAlto-colto.r*(vFronda>.005 ? .22 : .8)-.04*sin(atan(vNormal.z,vNormal.x)*3.)) : 0.; colto.rgb=mix(colto.rgb,vFronda>.005 ? vec3(.40,.45,.55) : vec3(.60,.63,.69),piede_*(vFronda>.005 ? .6 : .75)); // la neve soffiata resta attaccata al piede della corteccia
-        if(vero_ && vAlto<-.22) discard; float sepolto_=vero_ ? .16*(1.-smoothstep(-.10,.15,vAlto)) : vFronda>.5 ? 1.-smoothstep(.0,.20,vAlto-colto.g*.5+.05) : 0.; colto.rgb=mix(colto.rgb,vec3(.50,.57,.70),sepolto_); // i rami bassi entrano nella neve e ne escono imbiancati, senza un taglio netto
+        if(vero_ && vAlto<-.22) discard; float sepolto_=vero_ ? 0. : vFronda>.5 ? 1.-smoothstep(.0,.20,vAlto-colto.g*.5+.05) : 0.; colto.rgb=mix(colto.rgb,vec3(.50,.57,.70),sepolto_); // i rami bassi entrano nella neve e ne escono imbiancati, senza un taglio netto
         #ifdef USE_FOG
         if(uInsieme>.5 && !rovescio){ // la neve sta a cuscini sui rami, più fitta verso le punte alte: le righe bianche del disegno, da sole, sembrano nervature
           vec3 W=cameraPosition+vFoschiaDir, Q=vCasa; /* la neve segue l'albero, non il mondo: così è la stessa anche nella foto del cartello */ vec2 piano_=cusc_ ? vec2(Q.x+Q.y*.62+Q.z*.3,Q.z+Q.y*.75-Q.x*.3) : vec2(Q.x+Q.z*.35,Q.z-Q.x*.35+Q.y*.9); vec4 g1=texture2D(uPolvere,piano_*.31), g2=uFine>.5 ? texture2D(uPolvere,piano_*1.7) : g1.gbar; if(cusc_ && uFine>.5 && length(vViewPosition)<12.){ vec3 N_=abs(inverseTransformDirection(normalize(vNormal),viewMatrix)); N_=N_*N_*N_; N_/=N_.x+N_.y+N_.z; g2=texture2D(uPolvere,W.xz*1.7)*N_.y+texture2D(uPolvere,W.zy*1.7)*N_.x+texture2D(uPolvere,W.xy*1.7)*N_.z; } /* sui fianchi ripidi la grana guarda di lato: niente strisce */ float riga=smoothstep(.10,.32,min(colto.r,colto.b));

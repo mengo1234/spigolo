@@ -84,9 +84,9 @@ export class Palchi {
     for (const r of rami) {
       const via = r.f.num && ((s.via ?? 0) >> (r.f.num - 1)) & 1; if (via) { r.appeso = r.f.num && ((s.appesi ?? 0) >> (r.f.num - 1)) & 1 } const manca = 1 - s.q[this.settore(r.f)], om = r.appeso ? 4.2 : r.om * (0.72 + 0.28 * manca), smorza = r.appeso ? 0.9 : 2 * om * (0.17 - 0.05 * manca); let toccato = false
       if (!via || r.appeso) for (let c = 0; c < n; c++) {
-        const w2 = om * om; r.vg += (-w2 * r.g - smorza * r.vg) * h; r.vs += (-w2 * r.s - smorza * r.vs) * h; r.g += r.vg * h; r.s += r.vs * h
+        const w2 = om * om, aria = 1 / (1 + (Math.abs(r.vg) + Math.abs(r.vs)) * r.L * 0.55 * h); r.vg *= aria; r.vs *= aria /* gli aghi fanno vela */; r.vg += (-w2 * r.g - smorza * r.vg) * h; r.vs += (-w2 * r.s - smorza * r.vs) * h; r.g += r.vg * h; r.s += r.vs * h
         if (chi && !r.appeso) for (const b of chi) { if (this.spinge(p, r, b, (c + 1) / n, h)) toccato = true } }
-      if (toccato) { if (!r.tocco) botta++; r.tocco = 0.12 } else { r.tocco = Math.max(0, r.tocco - dt); if (!r.tocco) r.libero = 0 }
+      if (toccato) { if (!r.tocco) botta++; r.tocco = 0.12 } else { r.tocco = Math.max(0, r.tocco - dt) }
       r.g = limita(r.g, -1.35, 1.35); r.s = limita(r.s, -0.9, 1.3); p.moto = Math.max(p.moto, Math.abs(r.g) + Math.abs(r.s), (Math.abs(r.vg) + Math.abs(r.vs)) * 0.12); const o = (p.k * TANTI + r.f.i) * 4; D[o] = r.g; D[o + 1] = r.s
     }
     if (botta) this.C.sfrega?.(s, botta, chi)
@@ -94,16 +94,17 @@ export class Palchi {
   settore(f) { const u = f.y < 0.33 ? 0 : f.y < 0.62 ? 1 : 2; return u * 4 + Math.floor(((f.a / G2) % 1 + 1) % 1 * 4) }
   /** Il corpo b (a metà strada `m` del fotogramma) contro il ramo r: lo porta avanti di lato, lo fa salire sulle spalle, finché scappa. */
   spinge(p, r, b, m, h) {
-    if (r.libero === b.chi) return false; const { s } = p, bx = b.daX + (b.x - b.daX) * m - s.x, bz = b.daZ + (b.z - b.daZ) * m - s.z, R = b.R + 0.07; let preso = false
+    const { s } = p, andato = r.libero === b.chi, bx = b.daX + (b.x - b.daX) * m - s.x, bz = b.daZ + (b.z - b.daZ) * m - s.z, R = b.R + 0.07; const mano = r.g, corsa = (2.5 + b.v * 1.7) * h / r.L; let preso = false, vicino = false // corsa: la punta non va mai più svelta di così, anche se lo prendi vicino al tronco
     for (let i = 0; i < 5; i++) {
       const q = r.P[i], a = q[1] + r.g * q[3], w = q[0] * Math.cos(r.s * q[3]), y = s.y + q[2] + q[0] * Math.sin(r.s * q[3]) - b.y; if (y < 0.05 || y > b.alto + 0.10) continue
-      const c = Math.cos(a), z = Math.sin(a), dx = c * w - bx, dz = z * w - bz, d = Math.hypot(dx, dz); if (d > R) continue
+      const c = Math.cos(a), z = Math.sin(a), dx = c * w - bx, dz = z * w - bz, d = Math.hypot(dx, dz); if (andato) { vicino ||= d < R + 0.12; continue } if (d > R) continue
       const lato = -z * dx + c * dz, va = -z * b.vx + c * b.vz, verso = Math.abs(va) > 0.4 ? Math.sign(va) : Math.sign(lato) || 1 // nel verso in cui va il corpo: il ramo gli resta davanti
-      const serve = Math.max(0, R - lato * verso) * 0.9, leva = Math.max(0.25, w) * q[3], sulle = limita((y - (b.alto - 0.55)) / 0.5, 0, 1), giro = Math.min(serve / leva, 9 * h + Math.abs(va) * h * 1.3 / leva)
-      if (Math.abs(r.g + verso * giro) > (sulle > 0.3 ? 0.55 : 0.95) || r.s > 0.6) { r.libero = b.chi; r.vg = limita(r.vg, -5, 5); return preso } // non si piega di più: gli scivola addosso e torna indietro
-      r.g += verso * giro * (1 - 0.65 * sulle); r.vg = limita(va / leva, -6, 6) * (1 - 0.5 * sulle); if (sulle > 0) { const su = Math.min((b.alto + 0.10 - y) / leva, 7 * h) * sulle; r.s += su; r.vs = Math.max(r.vs, 0.6 * sulle) } else if (y < 0.45) r.s -= Math.min(0.05, h * 1.5); preso = true
+      const serve = Math.max(0, R - lato * verso) * 0.9, leva = Math.max(0.25, w) * q[3], sulle = limita((y - (b.alto - 0.55)) / 0.5, 0, 1), giro = Math.min(serve, (1.4 + Math.abs(va) * 1.35) * h) / leva // lo raggiunge appena più svelto di come passa: niente scatti
+      const fondo = sulle > 0.3 ? 0.55 : 0.95; if (lato * verso < -0.25 * R || r.s > 0.6) { r.libero = b.chi; return preso } // è già passato: gli scivola dietro e torna, e finché gli è addosso non lo riprende
+      if (r.g * verso > fondo) { r.vg = 0; preso = true; continue } // non si piega di più: resta premuto finché l'altro non è passato
+      r.g += verso * Math.min(giro, 0.05 + fondo - r.g * verso) * (1 - 0.65 * sulle); r.g = limita(r.g, mano - corsa, mano + corsa); r.vg = limita(va / leva, -5, 5) * (1 - 0.5 * sulle); if (sulle > 0) { const su = Math.min(b.alto + 0.10 - y, (1.4 + b.v * 0.5) * h) / leva * sulle; r.s += su; r.vs = Math.max(r.vs, 0.6 * sulle) } else if (y < 0.45) r.s -= Math.min(0.05, h * 1.5); preso = true
     }
-    return preso
+    if (andato && !vicino) r.libero = 0; return preso
   }
 
   /** Il vento di qui, letto su una griglia di sedici per sedici: un quarto per volta, basta e avanza. */
