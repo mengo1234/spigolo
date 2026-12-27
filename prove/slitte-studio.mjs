@@ -75,7 +75,7 @@ try {
       await finito()
       livelli()
       const asfalto = nome === 'Panorama-Hütte'
-      const [x,y,z,g,dx,dz] = asfalto ? [2.215,.1714,4.518,-.33,-.03312,.0108]
+      const [x,y,z,g,dx,dz] = asfalto ? [2.215,.2603,4.518,-.33,0,0]
         : nome === 'Wasserfaller Alm' ? [9.6,.203,4.9,-.06,-.015,-.008] : [0,.095,0,0,0,0]
       suolo.position.set(x,y,z)
       suolo.rotation.set(-Math.atan(dz),g,Math.atan(dx),'YZX')

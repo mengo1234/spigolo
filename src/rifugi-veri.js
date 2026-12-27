@@ -455,25 +455,25 @@ function* edelweiss(M) {
 function* panorama(M) {
   const C = new Cantiere(), lam = M.T('metallo', 0xb4bfc6, { neve: 0.5 }), a = M.T('legno', 0xe6bc72, { vert: true }), ao = M.T('legno', 0xe0b46c), fin = (o) => ({ y: 0.95, w: 0.95, h: 1.05, telaio: M.bianco, cornice: ao, ante: M.verdone, croce: [2, 2], ...o })
   yield
-  C.entro(0.4, 0, -1.6, -0.33, () => {
+  C.entro(0.4, 0.13, -1.6, -0.33, () => { // tutto alla quota dell'asfalto del piazzale
     corpo(C, M, { x: 1.3, w: 5.9, d: 9.6, h: 2.6, pend: 0, copri: null, zoccolo: 0.15, fasce: [{ m: a }], ap: { f: finestrePanorama(fin), s: [porta(1.8, { m: ao }), fin({ x: -1.4 })], d: fila(2, 3.6, fin({})), r: [fin({ x: 0 })] } })
     for (const f of [0, PI]) C.entro(0, 0, 0, f, () => C.entro(0, 0, 4.8, 0, () => faccia(C, M, { w: 8.6, y0: 3.1, cima: [[-4.3, 3.17], [0, 4.55], [4.3, 3.17]], fasce: [{ m: a, sp: 0.05 }] })))
     tetto(C, M, { w: 8.6, d: 9.6, y: 3.17, pend: 0.32, sporto: 0.7, sf: 1.5, sfr: 0.7, manto: lam, legno: ao, sp: 0.26, neve: 0.45, seme: 3, saette: false })
     for (const l of [-1, 1]) for (let z = -5.3; z < 6.25; z += 0.55) C.asta([l * 0.04, 4.71, z], [l * 4.98, 3.13, z], 0.05, 0.05, lam) // le coste della lamiera
     C.entro(0, 0, 4.8, 0, () => frontePanorama(C, M, ao))
     // il portico: pali, tavole con la carta e il listino
-    for (const z of [-4.7, -1.6, 1.6, 4.7]) C.scatola(0.16, 3, 0.16, ao, -4.2, 1.6, z); C.asta([-4.2, 3.05, -4.8], [-4.2, 3.05, 4.8], 0.16, 0.18, ao); C.scatola(2.8, 0.2, 9.6, M.vecchioP, -3, 0.45, 0); C.entro(0, 0, 4.8, 0, () => panca(C, M, -3, 0.4, 1.8, 0.12, 0, M.mieleP)); slitta(C, M, 3.7, 5.2, 0.1714, 0, true, [-0.03312, 0.0108]); lavagna(C, M, 3.6, 6.4, 0.05, 0.4); C.impronta(-3, 0, 2.6, 9.6)
+    for (const z of [-4.7, -1.6, 1.6, 4.7]) C.scatola(0.16, 3, 0.16, ao, -4.2, 1.6, z); C.asta([-4.2, 3.05, -4.8], [-4.2, 3.05, 4.8], 0.16, 0.18, ao); C.scatola(2.8, 0.2, 9.6, M.vecchioP, -3, 0.45, 0); C.entro(0, 0, 4.8, 0, () => panca(C, M, -3, 0.4, 1.8, 0.12, 0, M.mieleP)); slitta(C, M, 3.7, 5.2, 0.1303, 0, true); lavagna(C, M, 3.6, 6.4, 0.05, 0.4); C.impronta(-3, 0, 2.6, 9.6)
     C.entro(-1.68, 0, -3.25, -PI / 2, () => { bacheca(C, M, ao) })
     C.tondo([4.9, 0.3, -3], [4.9, 1.9, -3], 0.62, M.azzurro, 16); C.metti(new THREE.SphereGeometry(0.62, 14, 6, 0, 7, 0, 1.5).scale(1, 0.4, 1), M.neve, 4.9, 1.88, -3)
     tavoli(C, M, [[-1.8, 7.4], [1.6, 7.4], [4.6, 7.2, 0.1]], { tipo: 'birra', y: 0.12, gente: 0.45, seme: 9 })
     C.in(2, () => { for (const s of [-0.3, 0, 0.3]) C.tondo([-1.4, 0.85, 10 + s], [1.4, 0.85, 10 + s], 0.16, M.vecchio, 8); for (const l of [-1, 1]) C.tondo([l, 0.1, 10], [l, 0.75, 10], 0.24, M.vecchio, 9); cuscino(C, M, 2.8, 0.13, 0.9, 0, 0.98, 10) })
-    C.sentiero([[1.2, 5.6], [0.4, 9], [-2, 12]], 2.4); C.sentiero([[-3, 5.4], [-2.4, 9]], 1.5)
+    C.sentiero([[1.2, 5.6], [0.4, 9], [-2, 12]], 2.4); C.sentiero([[-3, 5.4], [-2.4, 9]], 1.5); C.sentiero([[3.7, 4.9], [3.7, 7]], 1.3)
   })
   yield
   // il cartello marrone del passo su due pali a strisce
-  C.entro(-7.6, 0, 6.2, 0.4, () => segnaleGiovo(C, M))
+  C.entro(-7.6, 0.13, 6.2, 0.4, () => segnaleGiovo(C, M))
   yield
-  sciPiantati(C, M, 6, 7.6, 6, 0.4, 4, 0.1); inPiedi(C, [[4.4, 9, 2.4, 0.1], [-3.4, 9.2, 1.4, 0.1]], 8); bandiera(C, M, 8.4, 3.4, 6.5)
+  C.entro(-7.2, 0.13, 1.4, 1.2, () => sciPiantati(C, M, 0, 0, 6, 0.4, 4, 0.1)); inPiedi(C, [[4.4, 9, 2.4, 0.13], [-3.4, 9.2, 1.4, 0.13]], 8); bandiera(C, M, 5.6, 5.6, 6.5)
   return C.chiudi()
 }
 
@@ -561,11 +561,12 @@ function* enzian(M) {
     C.scritta('ENZIANHÜTTE', 1.95, 1.36, 3.24, 0.026, { colore: '#211e1d', alto: 0.24, sotto: '2.000 M' })
     lanterna(C, M, 2.38, 2.35, 0.02); menuMuro(C, M, 0.56, 1.35, 0.02, 'menu', 0.4)
     C.scatola(0.5, 0.36, 0.42, M.vecchio, 0.62, 0.76, 0.32); rami(C, M, 0.34, 0.9, 1.0, 0.32)
-    panca(C, M, -2.5, 3.3, 2.3, 0.1, 0, M.legno); slitta(C, M, -5.4, 3.2, 0.1, 0, true)
+    panca(C, M, -2.5, 3.3, 2.3, 0.1, 0, M.legno);
     fioriera(C, M, 1.05, 4.3, -PI / 2, 1.1)
   })
   yield
   yield* bastioneEnzian(C, M)
+  casa(() => slitta(C, M, 1.35, D / 2 + 0.3, 0.57, 0, true))
   yield
   // i tavoli seguono la casa: due fila contro la facciata, gli altri a ventaglio verso il ciglio
   const g = giro - PI / 2

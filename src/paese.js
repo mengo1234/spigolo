@@ -26,7 +26,7 @@ const POSTI = {
   'Midls Kostn': { p: [-158, -956], g: -25, alta: 17 },
   'Wasserfaller Alm': { p: [-606, 782], g: -63, raggio: 19, piazzale: [14, -9, 16], alta: 11.5 },
   Edelweisshütte: { p: [1237, 1446], g: 59, alta: 10, dietro: [-2, 3.5, Math.PI - 0.3, 5.9, 12.5, 24, 3.85] }, // dietro: il prato che arriva al bordo del tetto [centro x, z, giro, dal muro, mezza larghezza, fin dove, quota]
-  'Panorama-Hütte': { p: [1316, 1349], g: 30, piazzale: [8, -6, 7], alta: 8.6 },
+  'Panorama-Hütte': { p: [1318.7, 1356.6], g: 116, piazzale: [8, -6, 7], alta: 8.6 },
   Jaufenalm: { p: [565, 1832], g: -35, alta: 13 },
   Enzianhütte: { p: [-139.5, 1556], g: -8, alta: 14.5 },
   'Bergrestaurant Rinneralm': { p: [68, 408], g: -10, raggio: 31, piazzale: [23, -17, 22], alta: 15.5 },
@@ -130,9 +130,9 @@ const PARCHI = [
   [-262, -1456, 26, 11, -5, 0.6], [358, -1433, 22, 9, 25, 0.6], [1244, 1419, 22, 14, 30, 0.8],
 ]
 
-// piazzali in piano allo stesso livello della strada: [x, z, largo, fondo, giro, [punto che dà la quota], pendenza lungo il largo]
+// piazzali in piano allo stesso livello della strada: [x, z, largo, fondo, giro, [punto che dà la quota], pendenza lungo il largo, da dove comincia a pendere]
 const PIAZZE = [
-  [1324.3, 1358.4, 29, 19.5, 30, [1316, 1349], -0.035], // davanti alla Panorama-Hütte, al passo
+  [1324.3, 1358.4, 29, 19.5, 30, [1318.7, 1356.6], -0.05, 4.5], // la Panorama-Hütte e il suo parcheggio al passo: in piano sotto la casa e i tavoli, poi scende con la statale
   [459.4, -1448.7, 21, 29, -60, [458, -1445], 0], // Via Colle, davanti alla Haus der Vereine
   [225.6, -1333, 21, 13.4, -20, [240, -1343], 0], // la strada sotto la Ratschingser Stub'n, un piano più in basso della sua terrazza
   [244, -1342, 31, 7.4, 2.5, [273.4, -1329.5], 0], // davanti alla biglietteria della cabinovia
@@ -206,7 +206,7 @@ export function livella(mondo) {
 /** I piazzali: un piano appena inclinato, raccordato al pendio in pochi metri senza scavare sotto le case. */
 function piazze(mondo) {
   const M = mondo.M, P = {}
-  for (const [x, z, w, d, g, rif, pende] of PIAZZE) {
+  for (const [x, z, w, d, g, rif, pende, da] of PIAZZE) {
     const h0 = mondo.grezza(...rif), c = Math.cos(g * Math.PI / 180), s = Math.sin(g * Math.PI / 180), R = Math.hypot(w, d) / 2 + 14
     for (let u = -w / 2 - 4; u <= w / 2 + 4; u += 2) for (let v = -d / 2 - 4; v <= d / 2 + 4; v += 2) mondo.celleStrada.add(Math.floor((x + u * c + v * s) / 4) * 8192 + Math.floor((z - u * s + v * c) / 4)) // spalato: niente cunette del vento
     for (let j = Math.ceil((z - R - M.z0) / M.passo); j <= (z + R - M.z0) / M.passo; j++) for (let i = Math.ceil((x - R - M.x0) / M.passo); i <= (x + R - M.x0) / M.passo; i++) {
@@ -214,7 +214,7 @@ function piazze(mondo) {
       const X = M.x0 + i * M.passo, Z = M.z0 + j * M.passo, a = (X - x) * c - (Z - z) * s, b = (X - x) * s + (Z - z) * c, k = Math.hypot(Math.max(0, Math.abs(a) - w / 2 - 3), Math.max(0, Math.abs(b) - d / 2 - 3)), n = j * M.w + i // tre metri di piano in più dell'asfalto
       if (k > 9 || mondo.piste.vicina(X, Z, P).margine > -7) continue
       if (k > 0.5 && CASE_VERE.some(([p, q, e, f, t]) => { const C = Math.cos(t * Math.PI / 180), S = Math.sin(t * Math.PI / 180), dx = X - p, dz = Z - q; return Math.abs(dx * C - dz * S) < e / 2 + 1 && Math.abs(dx * S + dz * C) < f / 2 + 1 })) continue
-      const t = Math.max(0, k - 1) / 8; mondo.q[n] += (h0 + Math.max(-w / 2, Math.min(w / 2, a)) * pende - mondo.q[n]) * (1 - t * t * (3 - 2 * t))
+      const t = Math.max(0, k - 1) / 8; mondo.q[n] += (h0 + (da === undefined ? Math.max(-w / 2, Math.min(w / 2, a)) : Math.max(0, Math.min(w / 2, a) - da)) * pende - mondo.q[n]) * (1 - t * t * (3 - 2 * t))
     }
   }
 }
