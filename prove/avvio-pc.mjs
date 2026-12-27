@@ -12,7 +12,7 @@ let peso = '', chiede = false; const pesa = async () => { if (chiede) return; ch
 let caduta = false; const p = (await b.pages())[0]; p.on('error', (e) => { caduta = true; console.log(ora(), 'PAGINA CADUTA', e.message) }); p.on('pageerror', (e) => console.log(ora(), 'ERRORE', String(e.message).slice(0, 300))); p.on('console', (m) => { if (m.type() === 'error' || /context|memory/i.test(m.text())) console.log(ora(), m.type(), m.text().slice(0, process.env.PARLA ? 1500 : 260)) })
 b.on('disconnected', () => { console.log(ora(), 'CHROME CHIUSO') })
 if (process.env.PARLA) { const f = await p.createCDPSession(); await f.send('Fetch.enable', { patterns: [{ urlPattern: '*__spia' }] }); f.on('Fetch.requestPaused', (e) => { appendFileSync(`prove/uscite/pc/comandi${process.env.NOME ?? ''}.txt`, (e.request.postData ?? '') + '\n'); f.send('Fetch.fulfillRequest', { requestId: e.requestId, responseCode: 200, body: '' }).catch(() => {}) }) }
-if (livello) await p.evaluateOnNewDocument((q) => localStorage.setItem('spigolo', JSON.stringify({ pratico: true, scelto: true, modo: 'joystick', attrezzo: 'sci', qualita: q })), livello)
+if (livello) await p.evaluateOnNewDocument((q, o) => localStorage.setItem('spigolo', JSON.stringify({ pratico: true, scelto: true, modo: 'joystick', attrezzo: 'sci', qualita: q, ...o })), livello, JSON.parse(process.env.OPZIONI ?? '{}'))
 if (process.env.PARLA) await p.evaluateOnNewDocument((TOGLI, TUTTI, QUANDO, FOTO, SPEGNI, SCRITTE) => { // gli ultimi comandi alla scheda prima della caduta: solo quelli grossi, e un segno a ogni fotogramma con dentro disegni
   const P = WebGL2RenderingContext.prototype, dice = (...a) => console.error('SPIA', performance.now().toFixed(0), ...a); let tot = 0, dis = 0, inst = 0, quadro = 0
   const peso = (x) => typeof x === 'number' ? x : x?.byteLength ?? 0
@@ -54,6 +54,7 @@ if (process.env.SENZA) await p.evaluateOnNewDocument((S) => {
   { const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'font'), muta = S.includes('solo-arial') ? (f) => f.replace(/px .*/, 'px Arial') : S.includes('solo-barlow') ? (f) => f.replace(/px .*/, 'px "Barlow Condensed"') : S.includes('senza-barlow') ? (f) => f.replace(/"Barlow Condensed", ?/, '').replace(/"Barlow Condensed"/, 'sans-serif') : null
     if (muta) Object.defineProperty(CanvasRenderingContext2D.prototype, 'font', { ...d, set(x) { d.set.call(this, muta(String(x))) } }) }
   if (S.includes('spazio')) Object.defineProperty(CanvasRenderingContext2D.prototype, 'letterSpacing', { set() {}, get() { return '0px' } })
+  if (S.includes('tracciati')) for (const k of ['stroke', 'fill', 'clip']) { const v = CanvasRenderingContext2D.prototype[k]; CanvasRenderingContext2D.prototype[k] = function (...a) { if (a[0] instanceof Path2D) return; return v.apply(this, a) } }
   if (S.includes('voce')) window.speechSynthesis && Object.defineProperty(window, 'speechSynthesis', { value: undefined })
 }, process.env.SENZA)
 await p.evaluateOnNewDocument(() => addEventListener('webglcontextlost', () => console.error('SCHEDA PERSA: webglcontextlost'), true))
