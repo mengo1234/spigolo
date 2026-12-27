@@ -65,7 +65,7 @@ for (const [nome, V] of Object.entries(VISTE)) {
     if (V[0] === 'la') { const L = M.paese.lampioni, q = L[Math.floor(V[1] * L.length)]; console.warn('lampioni nuovi:', L.length); guarda(q.x, q.z, V[2], V[3], V[4], V[5], 3) } // un lampione delle vie del paese
     if (V[0] === 'ca') { let q; for (const i of M.paese.quartiere.lista) for (const { c: e, che } of i.case) if (che === 'casa' && (!q || Math.hypot(e.x - V[1], e.z - V[2]) < Math.hypot(q.x - V[1], q.z - V[2]))) q = e; guarda(q.x, q.z, V[3], 180 - q.giro / rad + V[4], V[5], V[6], 3.4); M.paese.aggiorna(x, z, true) } // una casa del paese dal davanti
     if (V[0] === 'in') { // la scritta di un albergo, di fronte, girando di V[3] gradi
-      const { risolvi, LATI } = await import('/src/casa.js'); let e; for (const i of M.paese.quartiere.lista) for (const { c, che } of i.case) if (che === 'casa' && !e) { const q = risolvi(c, (a, b) => M.altezza(a, b)); if (q.nome === V[1]) e = q }
+      const { LATI } = await import('/src/casa.js'); let e; for (const i of M.paese.quartiere.lista) for (const { c, che } of i.case) if (che === 'casa' && c.nome === V[1]) e = c
       const p = e.parti.find((q) => q.scritta), [, l, k] = p.scritta, [, cx, cz, g] = LATI(p)[l], gira = (u, v, a) => [u * Math.cos(a) + v * Math.sin(a), v * Math.cos(a) - u * Math.sin(a)], [a, b] = gira(cx, cz, p.g), [u, v] = gira(a + p.u, b + p.v, e.giro)
       guarda(e.x + u, e.z + v, V[2], 180 - (e.giro + p.g + g) / rad + V[3], V[4], V[5]); ty = e.y + (k + e.sotto) * p.hp - 1.6; M.paese.aggiorna(x, z, true)
     }
