@@ -43,7 +43,15 @@ Prima «nevicata» era solo nebbia con quattro puntini. Adesso nevica: fiocchi v
 
 **Come cambia la sciata.** La fresca in pista copre le righe del gatto e il ghiaccio, ci si affonda qualche centimetro, si frena un po' (58 → 50 km/h sulla stessa discesa), gli sci scavano i solchi e alzano la polvere come fuori pista. Quando smette, la pista torna battuta in qualche minuto; fuori la neve resta più a lungo.
 
-**La neve si ricorda.** Dove passi resta pestata: sulla propria traccia si scorre meglio e ci si affonda meno, di fianco no; se intanto nevica ancora la traccia si riempie. Appena caduta è farina, leggera, e resta un velo per aria; poi il sole la bagna: frena di più e fa grumi invece che fumo. Buttarsi troppo avanti col busto manda sotto le punte.
+**La neve si ricorda.** Dove passi resta pestata: sulla propria traccia si scorre meglio e ci si affonda meno, di fianco no; se intanto nevica ancora la traccia si riempie, anche alla vista (`riempi` in `solchi.js` e `tracce.js`). Appena caduta è farina, leggera, e resta un velo per aria; poi il sole la bagna: frena di più e fa grumi invece che fumo. Buttarsi troppo avanti col busto manda sotto le punte.
+
+**Ci sbatti contro e la neve cade** (`src/scrollata.js`). Muri, cartelli, tavoli, staccionate, botti, gente, barriere: a ogni colpo la neve si stacca da quella cosa, che lì resta spoglia, e scende in tre modi: zollette e grani subito, altri grani per un secondo, e un velo di farina che va col vento. Cade anche a chi il colpo lo prende. Un'esplosione spoglia tutto attorno. Sotto un tetto, col sereno o appena scrollata non cade niente. I rami tengono la loro (`src/neve-rami.js`).
+
+**Tutto si innevava, tranne i trasparenti**: il censimento ne ha trovati 97 (scritte dei cartelli, adesivi, vetri, funi). Ora la neve copre anche loro.
+
+**Impronte sul legno** (`src/orme-legno.js`). Sulle terrazze la neve è un velo: lo scarpone la toglie con la forma della suola, l'orlo si alza e sotto torna il legno bagnato; sci e tavola lasciano strisce. Col sereno la neve portata sotto le suole resta nei primi passi, sempre meno, e si scioglie. Nevicando le orme si riempiono. È una carta che gira attorno a chi gioca, caricata a pezzetti; senza orme è spenta. Prova: `node prove/orme-legno.mjs`.
+
+**A piedi sulle terrazze** (`src/terrazze-piedi.js`). Prima il bordo respingeva. Ora si sale dai varchi, un gradino alla volta; parapetto, tavoli e muri fermano.
 
 **Il tasto «Tempo»** nella cartina: tempo vario, sereno, nevica, bufera, nebbia. Resta quello scelto.
 
@@ -53,8 +61,18 @@ Prima «nevicata» era solo nebbia con quattro puntini. Adesso nevica: fiocchi v
 
 A neve: in `src/neve.js` si aggiunge la neve nuova a `d.fresca` e `d.fonda` e si toglie `d.gelo`; in `src/aperto.js` la copertura della pista (`nuova_`). Senza neve caduta i conti sono identici a prima.
 
+A urti e botte: in `src/urti.js` `suona` fa anche cadere la neve; una riga in `src/mobili.js`, `src/armi.js`, `src/lotta.js` e `src/a-piedi.js`.
+
+A rifugi: `terrazza` in `src/edile.js` annota le sue misure per chi ci cammina; `urtoMuri` in `src/appoggio.js` la salta per chi è già sopra.
+
+A chi tocca la sciata e la camera: una riga in `src/libero.js` (`Giro.passo`), una in `src/a-piedi.js` e una in `src/scena.js` (`scuoti`) fanno sentire il vento della bufera; col tempo normale non cambiano niente.
+
+A persone a piedi: in `src/a-piedi.js` la quota e i muri tengono conto delle terrazze; `src/passo-scarponi.js` sa se si è sul legno; in `src/festa.js` due funzioni in più, `pedana` e `cammina`.
+
 A rifugi: in `src/appoggio.js` il manto attorno agli edifici sfuma anche verso l'interno dei muri; sotto una tettoia aperta (Kalcheralm) si vedeva tagliato a triangoli.
 
 A persone: le giacche si imbiancano da sole (`MOSSO` in `src/luce.js`); i volti e gli interni vanno esclusi con il terzo numero di `insieme`, se serve.
 
 A casa: un numero nuovo nei livelli, `nevicata` (quanti fiocchi), in `src/qualita.js`; un tasto nuovo nella cartina, `opzTempo`.
+
+A rifugi e mobili: `aggiungi` in `src/mobili.js` cerca le maglie nel modello vero, un gruppo sotto quello del rifugio; prima i mobili non si staccavano più. In `src/suolo.js` la carta di chi è al coperto si rifà anche quando un rifugio finisce di montarsi: prima la neve restava sotto le tettoie finché non ci si spostava. Foglio `prove/fogli/natura-bufera.jpg`.

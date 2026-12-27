@@ -42,7 +42,7 @@ class Colpito {
   colpisce(e) { const w = this.verso(e.x, e.z); return this.L.tu.prende({ ...e, x: w[0], z: w[1] }, this) }
   carica() { this.L.suoni('fiato', 0.5, this) }
   scatta(e) { }
-  botto(v, amico) { this.L.suoni(amico ? 'stoffa' : 'muro', Math.min(1, v / 2), this) }
+  botto(v, amico) { if (!amico) { const p = this.punto('petto', {}); this.L.P.M?.urti?.scrolla('legno', Math.min(1, v / 5), p.x, p.z) } this.L.suoni(amico ? 'stoffa' : 'muro', Math.min(1, v / 2), this) }
   terra(v) { this.L.cade(this, v); this.capo?.batte(v) }
   trattiene(dt) { const P = this.L.P; P.frena = 0.12 }
 }

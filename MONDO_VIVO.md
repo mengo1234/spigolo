@@ -140,8 +140,19 @@ mondo.nevicata.sotto(x, z, margine)                                      // metr
 - Chi scrive uno shader da sé (`insieme = [0, 0]`) legge `uFresca`: x posata, y pista, z quanta ne cade adesso, w fuori.
 - La fisica la legge `src/neve.js`: con la fresca si affonda, si frena, si fa polvere e il ghiaccio sparisce.
 - `nevicata.pesta(x, z)` pesta la neve in un punto, `pestata(x, z)` dice quanto lo è (0-1), `umida` quanto il sole l'ha bagnata. Chi scia arriva con `d.pestata` e `d.pesante`.
+- **Un colpo fa cadere la neve**: chi fa sbattere qualcosa chiama già `urti.suona(materia, forza, x, z)`, e basta quello. Se sai com'è fatta la cosa aggiungi in fondo `{ base, alto, largo }`. Senza suono: `mondo.nevicata.scuoti(x, z, { base, alto, largo, forza, vx, vz })`. Lì la neve sparisce davvero e ricresce nevicando.
+- **Un fuoco acceso** scioglie la neve attorno: `mondo.nevicata.scrollata.calore(x, y, z, r)`, da ripetere almeno ogni due secondi finché arde; `y` è la quota da terra, ne vale uno per volta.
+- **Impronte e scie sul legno** (`src/orme-legno.js`, `mondo.nevicata.legno`): scarponi, sci, tavola e gente le lasciano da soli su terrazze e gradini, con ogni tempo se c'è un velo di neve o se la neve è sotto le suole. Per altre cose: `striscia(x0, z0, x1, z1, quota, mezzaLarghezza, quanto 0..1)`.
+- **Le terrazze dei rifugi si calpestano a piedi** (`src/terrazze-piedi.js`): `mondo.terrazze.trova(x, z, quota)` dice se c'è un piano, e a che altezza. Si sale dai varchi di `terrazza` (`edile.js`).
+- **Scritte, adesivi e vetri** (materiali trasparenti): quelli con una trama sono disegni appoggiati, e la neve li copre; quelli senza sono vetri, funi e teli, e la neve ci si posa sopra. Per decidere tu: `userData.insieme = [colori, piede, neve]`, con neve −1, 0 o 1. Censimento di tutti i materiali: `node prove/neve-ovunque.mjs`.
 - Il tasto «Tempo» della cartina ferma il tempo scelto (`TEMPO.scelto`, `src/aspetto.js`). Le storie mettono `cielo.auto = false` e comandano loro.
 - Prova: `node prove/nevicata.mjs` (i conti), `node prove/nevicata.mjs foto cartella` (le viste, e che nessun punto dello schermo resti senza valore).
+
+### La bufera (`mondo.nevicata.bufera`, `src/bufera.js`)
+Si accende da sola con `mondo.cielo.meteo('bufera')`. Il vento frena, spinge e sposta chi scia e chi cammina; a ogni raffica porta via cose leggere dai tavoli, qualche berretto, e rovescia sdraio, lavagne, slitte, tavolini e ombrelloni aperti. Dietro una casa si è al riparo.
+- `bufera.in(x, z)` dà `[vx, vz, metri al secondo]` in quel punto (sempre lo stesso vettore: copialo se ti serve). `bufera.forza` 0-1, `d.raffica` 0-1 quanto la sente chi gioca.
+- Le cose sfuse (`persone.sfuse`) sono spinte dal vento finché si muovono: chi ha `aria` alta in `ROBA` corre lontano. Un mobile nuovo si rovescia se il suo tipo sta in `VOLA`. Vicino ai bambini e a chi è seduto non si muove niente di pesante.
+- Quanto porta via lo decide il livello (`PORTA`). Prova: `node prove/bufera.mjs` (i conti), `node prove/bufera.mjs foto cartella`.
 
 ## Stare nell'insieme (luce, neve, contatto)
 Ogni materiale di three.js riceve da solo stesso sole, stesso cielo, stessa aria, ombre di monti e nuvole, colori da cose vere e neve al piede (`src/luce.js`). Chi scrive un modello non deve fare niente. Le eccezioni:
