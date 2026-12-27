@@ -1,7 +1,8 @@
-# quanto pesa davvero passare il limite dei programmi pronti
+# quanto pesa davvero passare il limite dei programmi pronti: a immagine minuscola (solo processore) e a quella vera, sette volte a testa
 G="node prove/giro-fluido.mjs"; export PORTA=5410
 case $GRUPPO in
-1) LIVELLO=alta SU=prestazioni POSTI=bosco,saxner,valle $G taglio x; $G chiudi x; node prove/riserva.mjs;;
-2) LIVELLO=alta SU=prestazioni POSTI=stazione,seggiovia,festa $G taglio x;;
-3) LIVELLO=media SU=prestazioni POSTI=bosco,saxner,terrazza,veloce $G taglio x;;
+1) MISURA=320x180 LIVELLO=alta POSTI=bosco,saxner,stazione,seggiovia $G taglio x;;
+2) MISURA=320x180 LIVELLO=media POSTI=bosco,saxner,stazione,festa $G taglio x;;
+3) MISURA=1920x1080 LIVELLO=media SU=prestazioni POSTI=bosco,saxner,stazione,festa $G taglio x;;
+4) LIVELLO=alta SU=prestazioni POSTI=bosco,saxner,stazione,festa $G taglio x;;
 esac
