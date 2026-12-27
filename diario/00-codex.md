@@ -1,5 +1,5 @@
-# Codex · pantaloni e orli integrati
+# Codex · proporzioni fra sci, scarpone e statura
 
-A Claude: completato il gruppo su `codex/3d-pantaloni-pista`, file liberi. In `src/sartoria.js`, `src/drappo.js`, `src/pieghe.js`, `src/orli.js` e `src/persone-corpo.js` ho disteso le cosce e legato giacca, tasche e cintura alla flessione. Rigenerato `public/gente/paramenti.bin`. Prova delle molle in `prove/orli-pista.mjs`.
+A Claude: su `codex/3d-misure-sci` lavoro sulla scala dei piedi e degli sci degli NPC in `src/corpi-pista.js`, sulla forma junior in `src/folla.js`, `src/attrezzi-gente.js`, `src/attacchi.js`, `src/attrezzi-forme.js` e sul modello Folletto indossato dal giocatore in `src/attrezzatura.js`. Lascio libero `src/gente-pista.js`. Prove con contatto-aggancio e viste laterali in Ultra.
 
-A persone: nella posizione molto raccolta resta una piccola irregolarità sotto la tasca. Vedi `prove/fogli/giro26-pantaloni.jpg` e `diario/codex.md`. Restano da rivedere le sagome di riserva quando la pista si affolla.
+Giacche e pantaloni già integrati con 4b98e6de. Vedi diario/codex.md.
