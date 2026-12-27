@@ -100,24 +100,24 @@ const SPALLA = [.21, 1.428, 0], MANO = [.588, 1.046, .081]
 /** Campo di deformazione della corporatura: vale per i punti e per le ossa, così il corpo resta attaccato allo scheletro.
  *  f: { donna 0..1, petto 0..1, robusto -.4..1, bambino 0..1, spalle -1..1, naso, mandibola, guance, mento, occhi: -1..1 } */
 export function deforma(p, f) {
-  let [x, y, z] = p; const cade = f.cade || 0, s = x < 0 ? -1 : 1, d = f.donna || 0, r = f.robusto || 0, b = f.bambino || 0; x = Math.abs(x)
+  let [x, y, z] = p; const cade = f.cade || (f.sotto ? f.sotto * S(.83, .90, y) : 0), s = x < 0 ? -1 : 1, d = f.donna || 0, r = f.robusto || 0, b = f.bambino || 0; x = Math.abs(x)
   const br = y > .74 && y < 1.53 && !(f.nudo && y < .99 && x < .4) ? S(.165, .235, x - Math.max(0, y - 1.4) * .5) * (f.nudo && x < .4 ? S(.99, 1.05, y) : 1) : 0, testa = S(1.50, 1.56, y) * (1 - br), gam = 1 - S(.80, .90, y)
   if (br > 0) {   // il braccio si assottiglia o ingrossa attorno al suo asse
     const ux = .378, uy = -.382, uz = .081, L = ux * ux + uy * uy + uz * uz, t = Math.max(-.1, Math.min(1.35, ((x - SPALLA[0]) * ux + (y - SPALLA[1]) * uy + (z - SPALLA[2]) * uz) / L)), ax = SPALLA[0] + ux * t, ay = SPALLA[1] + uy * t, az = SPALLA[2] + uz * t, k = 1 + br * (1 - S(.85, 1, t)) * (-.12 * d + .16 * r - .05 * b) + br * S(.9, 1, t) * (-.08 * d - .06 * b)
     x = ax + (x - ax) * k; y = ay + (y - ay) * k; z = az + (z - az) * k
   }
-  const tr = (1 - br) * S(.80, .90, y) * (1 - testa)
+  const tr = (1 - br) * S(.80, .90, y) * (1 - testa), uo = f.nudo || b ? 0 : 1 - d // l'uomo vestito: un accenno di vita e l'orlo che non fa campana
   if (tr > 0) {
-    const vita = C(y, 1.12, .10), fianchi = C(y, .92, .10), torace = C(y, 1.33, .12), pancia = C(y, 1.06, .15), k = 1 + tr * (d * (-.15 * (1 - .55 * cade) * vita + (b ? .055 : .075 - .125 * cade) * fianchi - .06 * torace) + r * (.15 + .10 * pancia)), kz = 1 + tr * (d * (-.10 * (1 - .75 * cade) * vita + (.06 - .16 * cade) * fianchi - .07 * torace) + r * .13)
+    const vita = C(y, 1.12, .10), fianchi = C(y, .92, .10), torace = C(y, 1.33, .12), pancia = C(y, 1.06, .15), k = 1 + tr * (d * (-.15 * (1 - .55 * cade) * vita + (b ? .055 : .075 - .125 * cade) * fianchi - .06 * torace) - uo * (.050 * vita + .045 * fianchi) + r * (.15 + .10 * pancia)), kz = 1 + tr * (d * (-.10 * (1 - .75 * cade) * vita + (.06 - .16 * cade) * fianchi - .07 * torace) + r * .13)
     x *= k; z *= kz; if (z > 0) z += tr * S(.02, .08, z) * (r > 0 ? r * .115 * pancia : 0)
     // giacche, piumini e maglioni non fasciano: la stoffa va tesa da un seno all'altro e dal punto più sporgente scende dritta
     if (z > 0 && d && !b && cade) { const pe = f.petto ?? .5, su = S(1.445, 1.285, y), giu = 1 - S(1.275, 1.10 - .12 * cade, y) * .96, lar = 1 - S(.070, .185, x), va = 1 - (.16 - .10 * cade) * Math.exp(-((x / .026) ** 2)) * C(y, 1.29, .07); z += tr * d * S(.0, .075, z) * (.064 - .020 * cade + .024 * pe) * su * giu * lar * va }
-    else if (z > 0 && d && !b && !f.nudo) { const pe = f.petto ?? .5, qx = (x - .079) / (x < .079 ? .080 : .086), qy = (y - 1.272) / (y < 1.272 ? .078 : .118), w = Math.pow(1 - S(.0, 1.14, Math.hypot(qx, qy)), .82); z += tr * d * (b ? 0 : 1) * S(.02, .08, z) * (.054 + .030 * pe) * w; x += tr * d * (b ? 0 : 1) * S(.02, .08, z) * .010 * w * S(.06, .13, x) }
+    else if (z > 0 && d && !b && !f.nudo) { const pe = f.petto ?? .5, qx = (x - .079) / (x < .079 ? .080 : .086), qy = (y - 1.272) / (y < 1.272 ? .086 : .150), w = Math.pow(1 - S(.0, 1.14, Math.hypot(qx, qy)), 1.05); z += tr * d * (b ? 0 : 1) * S(.02, .08, z) * (.054 + .030 * pe) * w; x += tr * d * (b ? 0 : 1) * S(.02, .08, z) * .010 * w * S(.06, .13, x) }
   }
   if (z < 0 && d && !b && !f.nudo && y < 1.08) { // il sedere: i calzoni lo seguono morbidi, giacca e gonna si appoggiano al punto più sporgente e da lì cadono dritte
     const di = S(.0, .085, -z) * (1 - br)
-    if (cade || f.gonna) z -= di * d * (f.gonna ? .038 : .026) * S(f.gonna ? 1.015 : 1.07, f.gonna ? .885 : .90, y) * (1 - S(.085, .235, x)) * (1 - .10 * Math.exp(-((x / .03) ** 2)))
-    else if (y > .70) z -= di * d * .044 * Math.pow(1 - S(.0, 1.12, Math.hypot((x - .076) / (x < .076 ? .100 : .108), (y - .890) / (y < .890 ? .112 : .150))), .85) * (1 - .7 * S(.17, .25, -z))
+    if (f.cade || f.gonna) z -= di * d * (f.gonna ? .038 : .026) * S(f.gonna ? 1.015 : 1.07, f.gonna ? .885 : .90, y) * (1 - S(.085, .235, x)) * (1 - .10 * Math.exp(-((x / .03) ** 2)))
+    else if (y > .70) z -= di * d * (.044 - .022 * cade) * Math.pow(1 - S(.0, 1.12, Math.hypot((x - .076) / (x < .076 ? .100 : .108), (y - .890) / (y < .890 ? .112 : .150))), .85) * (1 - .7 * S(.17, .25, -z))
   }
   if (gam > 0) { const t = Math.max(0, Math.min(1, (.895 - y) / .8)), ax = .088 + .029 * t, k = 1 + gam * (S(.12, .4, y)) * (-.05 * d + .13 * r + (.05 + .06 * (b ? 0 : 1)) * d * S(.54, .80, y)); x = ax + (x - ax) * k; z *= k }
   if (y > 1.44 && x < .2 && br < 1) {   // collo e viso
@@ -151,12 +151,12 @@ const CADE = { giacca: .85, piumino: 1, maglione: .45, dotazione: .85 }
 export function cuci(persone, livello) { const g = cuciPiano(persone, livello); let r; do r = g.next(); while (!r.done); return r.value }
 /** Come cuci, ma si ferma dopo ogni pezzo: chi la chiama decide quando andare avanti (niente scatti mentre si gioca). */
 export function* cuciPiano(persone, livello) {
-  let nv = 0, ni = 0; const serve = (c) => (c.da ?? 0) <= livello; if (livello < 2) for (const { capi } of persone) for (const c of capi) if (serve(c) && TAGLI[c.n]) yield* taglioPiano(c.n, livello, c.testa, c.seme); for (const { capi } of persone) for (const c of capi) if (serve(c)) { const l = prendi1(c, livello); nv += l.n; ni += l.m }
+  let nv = 0, ni = 0; const presi = new Map(), serve = (c) => (c.da ?? 0) <= livello; if (livello < 2) for (const { capi } of persone) for (const c of capi) if (serve(c) && TAGLI[c.n]) yield* taglioPiano(c.n, livello, c.testa, c.seme); for (const { capi } of persone) for (const c of capi) if (serve(c)) { const l = prendi1(c, livello); presi.set(c, l); nv += l.n; ni += l.m }
   const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), chi = new Uint8Array(nv * 4), uv = new Uint16Array(nv * 2), oss = new Uint8Array(nv * 4), pes = new Uint8Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), p = [0, 0, 0], sc = D.scala / 32767; let v = 0, i = 0
-  for (const { capi, forma: sua, riga } of persone) for (const c of capi) {
-    const forma = sua.donna && (CADE[c.n] || c.n === 'dirndl') ? { ...sua, cade: CADE[c.n], gonna: c.n === 'dirndl' } : sua
+  for (const { capi, forma: sua, riga } of persone) { const sopra = Math.max(0, ...capi.map(c => CADE[c.n] ?? 0)); for (const c of capi) {
+    const forma = sua?.donna && (CADE[c.n] || c.n === 'dirndl' || c.n === 'calzoni' && sopra) ? { ...sua, cade: CADE[c.n], gonna: c.n === 'dirndl', sotto: c.n === 'calzoni' ? sopra : 0 } : sua
     if (!serve(c)) continue
-    const z = prendi1(c, livello), { v0, n, i0, m } = z, B = z, st = c.stringi
+    const z = presi.get(c), { v0, n, i0, m } = z, B = z, st = c.stringi
     for (let k = 0; k < n; k++) {
       if (k % 1500 === 1499) yield; const o = (v0 + k) * 22, h = o >> 1, q = v + k; p[0] = B.i16[h] * sc; p[1] = B.i16[h + 1] * sc; p[2] = B.i16[h + 2] * sc; const fuori = (c.n === 'cappuccio' && livello < 2 ? 0 : c.gonfia || 0) - (c.n === 'piumino' && livello ? .007 : 0) + (st && Math.abs(p[0]) < .28 ? st[2] * S(st[0], st[1], p[1]) : 0) - (c.sotto ? (.032 + .009 * livello) * S(c.sotto[0], c.sotto[0] + .07, p[1]) * (1 - S(c.sotto[1] - .06, c.sotto[1], p[1])) : 0); if (fuori) for (let a = 0; a < 3; a++) p[a] += B.i8[o + 6 + a] / 127 * fuori
       if (c.cima && p[1] > c.cima) p[1] = c.cima; if (c.fondo && p[1] < c.fondo && Math.abs(p[0]) < .3) { p[1] = c.fondo; p[0] *= .8; p[2] *= .8 }   // costume a vita bassa; camicia che finisce dentro la cintura
@@ -185,7 +185,7 @@ export function* cuciPiano(persone, livello) {
     if (c.taglia) { const alto = (k) => B.i16[(v0 + B.i[i0 + k]) * 11 + 1] * sc > c.taglia; for (let k = 0; k < m; k += 3) if (alto(k) && alto(k + 1) && alto(k + 2)) idx[i + k + 1] = idx[i + k + 2] = idx[i + k] } // quello che sta sotto la giacca non serve, e piegandosi spunterebbe
     if (c.sfila) { const basso = (k) => B.i16[(v0 + B.i[i0 + k]) * 11 + 1] * sc < c.sfila; for (let k = 0; k < m; k += 3) if (basso(k) && basso(k + 1) && basso(k + 2)) idx[i + k + 1] = idx[i + k + 2] = idx[i + k] } // e lo stesso per la pelle sotto il corpetto
     v += n; i += m; yield
-  }
+  } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('chi', new THREE.BufferAttribute(chi, 4)); g.setAttribute('uvp', new THREE.BufferAttribute(uv, 2, true)); g.setAttribute('ossa4', new THREE.BufferAttribute(oss, 4)); g.setAttribute('pesi4', new THREE.BufferAttribute(pes, 4, true)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g
 }
 export const triangoli = (capi, livello) => capi.reduce((s, c) => (c.da ?? 0) > livello ? s : s + prendi1(c, livello).m / 3, 0)
@@ -229,7 +229,7 @@ void riga3(int o, int y, float w, inout vec4 a, inout vec4 b, inout vec4 c){ a +
 vec3 nostro(vec3 v){ return v * mat3(modelMatrix) / dot(modelMatrix[0].xyz, modelMatrix[0].xyz); }
 // le ciocche: il vento del luogo più quello che si fa muovendosi (casella 207 della riga), di più in punta e dove i capelli sono lunghi
 vec3 soffia(){ if (abs(mod(chi.w + .1, 32.) - 20.1) > .5) return vec3(0.); float s = uvp.y * 16., m = floor(s) / 15., v = fract(s), k = m * v * sqrt(v) * .17 * (1. - floor(chi.z / 16.) / 15.); if (k < .0004) return vec3(0.); vec4 q = texelFetch(ossaT, ivec2(207, int(chi.y + .5)), 0); vec3 a = nostro(vento) + q.xyz; float f = length(a) + .001, se = dot(position, vec3(34., 9., 27.)) + floor(uvp.x * 32.) * .16 + chi.y * 1.7; // i ciuffi vicini vanno insieme
-  float o = ora * (2.2 + min(f, 14.) * .9), on = sin(o + se - v * 5.) * .6 + sin(o * 1.73 + se * 1.9 - v * 8.) * .4; vec3 d = a / f, tr = normalize(vec3(-d.z, .35, d.x) + .001); vec3 sp = (d + vec3(0., .25, 0.)) * k * (1. - exp(-f * .10)) * (1. + .22 * on) + tr * k * on * min(.32, .05 + f * .03); if (chi.x > 9.5 && chi.x < 14.5) sp += vec3(sin(ora * 1.3 + se), 0., cos(ora * 1.1 + se)) * k * .035; float dn = dot(sp, normal.xyz); return sp - normal.xyz * min(0., dn) * .72; } // contro la pelle non ci entrano: ci scorrono sopra
+  float o = ora * (2.2 + min(f, 14.) * .9), on = sin(o + se - v * 5.) * .6 + sin(o * 1.73 + se * 1.9 - v * 8.) * .4; vec3 d = a / f, tr = normalize(vec3(-d.z, .35, d.x) + .001); vec3 sp = (d + vec3(0., .25, 0.)) * k * (1. - exp(-f * .10)) * (1. + .22 * on) + tr * k * on * min(.32, .05 + f * .03); if (chi.x > 9.5 && chi.x < 14.5) sp += vec3(sin(ora * 1.3 + se), 0., cos(ora * 1.1 + se)) * k * .035; vec3 fu = normalize(position - vec3(0., clamp(position.y, 1.3, 1.70), .015)); /* la stessa per i due lembi del pelo, se no col vento si allarga */ return sp - fu * min(0., dot(sp, fu)) * .72; } // contro la pelle non ci entrano: ci scorrono sopra
 vec4 cella(int x){ return texelFetch(ossaT, ivec2(x, int(chi.y + .5)), 0); }
 // Lo strato 13 descrive la finitura di zip, tasche e ghette. Usiamo il
 // posto della tinta per muovere i dettagli dei calzoni insieme alle gambe.
@@ -252,8 +252,8 @@ void snoda(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn){
       vec4 pc = vec4(g.xyz, 1.); float l = dot(q, asse), fuori = max(0., -dot(normalize(q - asse * l + 1e-5), de.xyz)); vec3 f = -vec3(dot(m0.xyz, de.xyz), dot(m1.xyz, de.xyz), dot(m2.xyz, de.xyz)) * st;
       d += f * smoothstep(.3, 1.7, g.w) * exp(-l * l / (ra * ra * .8)) * fuori * fuori * ra * .20; t = mix(t, vec3(dot(m0, pc), dot(m1, pc), dot(m2, pc)) + d, entra); nn = mix(nn, e, entra); }
     if (da) t += normalize(nn) * length(a.xyz) * pSnodo(position, g.xyz, asse, de.xyz, g.w, ra, mor); }
-  // l'ala: a braccio alzato il fianco del busto non lo segue (osso 11 = petto, 10 = schiena)
-  if (capo && strato != 3. && abs(position.x) < .27 && !(strato > 4.5 && strato < 5.5 && position.y < 1.06)) { /* la gonna non è il fianco: col braccio in alto resta alle gambe */ vec4 sp = cella(196 + is); float u = smoothstep(-.35, .6, sp.w); if (u > .01) { vec2 q = vec2(abs(position.x) - abs(sp.x), position.y - sp.y); float k = u * .85 * smoothstep(-.05, -.13, q.y) * smoothstep(.045, -.02, q.x + .12 * min(0., q.y + .13)); int y = int(chi.y + .5);
+  // l'ala: a braccio alzato il fianco del busto non lo segue (osso 11 = petto, 10 = schiena). Sotto la vita non vale più: l'orlo è del bacino e delle cosce
+  if (capo && strato != 3. && abs(position.x) < .27 && !(strato > 4.5 && strato < 5.5 && position.y < 1.06)) { /* la gonna non è il fianco: col braccio in alto resta alle gambe */ vec4 sp = cella(196 + is); float u = smoothstep(-.35, .6, sp.w); if (u > .01) { vec2 q = vec2(abs(position.x) - abs(sp.x), position.y - sp.y); float k = u * .85 * smoothstep(.88, 1.08, position.y) * smoothstep(-.05, -.13, q.y) * smoothstep(.045, -.02, q.x + .12 * min(0., q.y + .13)); int y = int(chi.y + .5);
     vec4 p1 = vec4(position, 1.), b0 = mix(texelFetch(ossaT, ivec2(30, y), 0), texelFetch(ossaT, ivec2(33, y), 0), smoothstep(1.10, 1.30, position.y)), b1 = mix(texelFetch(ossaT, ivec2(31, y), 0), texelFetch(ossaT, ivec2(34, y), 0), smoothstep(1.10, 1.30, position.y)), b2 = mix(texelFetch(ossaT, ivec2(32, y), 0), texelFetch(ossaT, ivec2(35, y), 0), smoothstep(1.10, 1.30, position.y));
     t = mix(t, vec3(dot(b0, p1), dot(b1, p1), dot(b2, p1)), k); nn = mix(nn, vec3(dot(b0.xyz, n), dot(b1.xyz, n), dot(b2.xyz, n)), k); } }
   if (da) { float h = 0.; if (strato > 2.5 && strato < 3.5) h = pAnca(position, cella(212 + is), mor) * smoothstep(.86, .80, position.y); else if (abs(position.x) < .34) h = pSpalla(position, cella(196 + is), mor) * smoothstep(.34, .29, abs(position.x)) + pVita(position, cella(214), mor) * smoothstep(.24, .20, abs(position.x)); t += normalize(nn) * length(a.xyz) * h; } }
@@ -302,7 +302,7 @@ const COLORE = /* glsl */`
   if (strato < 12) gNorm = texture(rilievo, vec3(vUvp, float(strato))).xyz; gOcc = strato == 11 ? 1. : gNorm.z; if (strato < 8) { float cuci = max(smoothstep(.34, .16, gOcc), smoothstep(.72, .92, length(gNorm.xy * 2. - 1.))); gOcc = mix(gOcc, .72, cuci); gNorm.xy = mix(gNorm.xy, vec2(.5), cuci); if (vChi.x > 44.5 && vChi.x < 49.5) { gOcc = .92; gNorm = vec3(.5, .5, 1.); } else if (strato == 1) { gOcc = max(gOcc, .75); gNorm.xy = mix(gNorm.xy, vec2(.5), .45); } else if (tipo != 2 && vCav > -5.) { gOcc = mix(gOcc, 1., .5); gNorm.xy = mix(gNorm.xy, vec2(.5), .60); } else if (tipo == 15) { gOcc = mix(gOcc, 1., .85); gNorm.xy = mix(gNorm.xy, vec2(.5), .92); } } /* il piumino da vicino è cucito dalla sartoria sulla forma della giacca: della sua mappa resta poco */ /* nelle cuciture della mappa non c'è niente di cotto: niente puntini neri */
   bool bagno = strato == 3 && grezza(54.).a > .5 && vRest.y > .60; if (bagno) { gNorm = vec3(.5, .5, 1.); gOcc = 1.; } // i pantaloncini da bagno non hanno le cuciture dei calzoni
   gStoffa = 0.; bool telo = vChi.x > 44.5 && vChi.x < 46.5, sarto = vCav > -5. && !telo;
-  if (!gl_FrontFacing && sarto && vCav < 1.05 && strato < 3 && abs(vRest.x) > .13 && abs(vRest.x) < .52 && vRest.y < 1.45) discard; // a gomito chiuso o ascella tirata un lembo della manica si rovescia: il rovescio non si deve vedere
+  if (!gl_FrontFacing && sarto && vCav < 1.05 && strato < 3 && abs(vRest.x) > .13 && abs(vRest.x) < .52 && vRest.y < 1.45 && vRest.y > .97) discard; // a gomito chiuso o ascella tirata un lembo della manica si rovescia: il rovescio non si deve vedere. Sotto le maniche è il dentro della giacca: senza, ci si vedeva attraverso
   if (strato == 13) { // quello che la sartoria cuce sopra: zip, cursori, linguette. x di traverso 0..1, y in millimetri lungo la striscia
     float che = floor(vUvp.x * 8.), x = clamp((fract(vUvp.x * 8.) - .02) / .96, 0., 1.), y = vUvp.y * 2000., a = abs(x - .5); vec4 t0 = tinta(0.), t1 = tinta(1.), t2 = tinta(2.); vec3 fo = mix(t0.rgb, t1.rgb, step(1.318, vRest.y)); float px = max(fwidth(y), .001); gStoffa = 1.;
     if (che < .5) { float den = smoothstep(.135, .125, a), na = smoothstep(.17, .155, a) * (1. - den), pu = smoothstep(.03, .02, abs(a - .33)) * step(.38, fract(y / 3.4)) * (1. - smoothstep(1., 2.4, px)), z = fract(y / 2.6 + step(.5, x) * .5), dn = smoothstep(.12, .24, z) * smoothstep(.88, .76, z), fi = 1. - smoothstep(.7, 1.6, px);

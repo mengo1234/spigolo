@@ -144,7 +144,7 @@ for (const id of Object.keys(cast)) {
   if (dove && riprese[id]) disegna(m, inPosa(m, 0, .72, .28), id, ...riprese[id])
   if (!verifica) continue
   const [vicino, lontano] = triangoli
-  assert(vicino > lontano && vicino < 36000 && lontano < 2400, id + ' dettaglio vicino e medio')
+  assert(vicino > lontano && vicino < 45000 && lontano < 2600, id + ' dettaglio vicino e medio')
   for (const [liv, g] of m.capelli.entries()) {
     const {position, pesi4, chi, uvp} = g.attributes
     for (const a of Object.values(g.attributes)) assert(a.array.every(Number.isFinite))
@@ -157,7 +157,7 @@ for (const id of Object.keys(cast)) {
       const somma = pesi4.getX(i) + pesi4.getY(i) + pesi4.getZ(i) + pesi4.getW(i)
       assert(Math.abs(somma-1) < 1e-6, id + ' pesi delle ossa')
       if (chi.getX(i) < K.POSTO.barba) continue
-      assert(Math.floor(uvp.getY(i)*16) <= 3, id + ' vento sulla barba')
+      assert(Math.floor(uvp.getY(i)*16) <= 11, id + ' vento sulla barba')
       alza = Math.max(alza, sorriso.getY(i) - fermo.getY(i))
       scende = Math.max(scende, fermo.getY(i) - aperta.getY(i))
     }

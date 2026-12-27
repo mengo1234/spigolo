@@ -98,3 +98,14 @@ Fogli: `persone-corpi-costume.jpg`, `persone-visi-capelli.jpg`, `persone-barbe-v
 Prove passate: `corpi`, `volti`, `divisa`, `gambe-pista`, `storia`, `abiti-banco`, build. `corpi` ha fallito una volta («tanti si vedono da vicino») mentre giravano altre prove, poi è passata due volte.
 Debole: le facce di base sono ancora due; attaccatura netta con la coda; la gonna del dirndl si spezza a spigoli quando si balla; ricci e frangia hanno ciocche larghe; telefono mai provato.
 A recupero Codex e scarponi: `prove/ghette.mjs` era rossa già prima, il gambale esce di circa 1,5 mm dai calzoni.
+
+**Capelli, barbe, trecce, cappucci, vestiti addosso e fianchi, finito** (27/12, chiesto da chi gioca; fogli `persone-barbe-baffi.jpg`, `persone-orecchie.jpg`, `persone-trecce-cappuccio.jpg`, `persone-vestiti-fianchi.jpg`).
+- File nuovi: `src/chiome.js` (capelli, barbe e baffi a fili sottili), `src/orecchio.js` (basetta e capelli attorno all'orecchio), `src/costume.js`, `src/dirndl.js`, `src/cappuccio-stoffa.js`, `src/cappuccio-forma.js`. L'ultimo è generato da `node strumenti/gente/cappuccio.mjs` (30 secondi): non si tocca a mano.
+- Trecce: le tre ciocche partono larghe sulla testa e si stringono entrando nell'intreccio.
+- Vestiti da donna: `CADE` in `src/persone-corpo.js` dice quanto un capo cade dal petto e dal sedere invece di fasciarli. I calzoni sotto rientrano insieme alla giacca.
+- Vento: i due lembi di un pelo ora si spostano insieme. Prima, col vento forte, le barbe lunghe diventavano strisce larghe.
+- Per il telefono: `FOLTO` in `src/chiome.js`, con `perLivello`. A livello media i peli da vicino sono circa la metà e un poco più larghi (Toni 43 mila triangoli invece di 98 mila), a leggera ancora meno.
+- A chi unisce: `capelli-vicini`, `chioma-lunga`, `ciocche-dialoghi` e `sguardo-gente` sono aggiornate e passano. Ho alzato alcuni limiti: triangoli da vicino (45 mila per taglio) e a media distanza (lunghi 1250, trecce 1900, tutta la testa 2600), forza del vento sulle barbe lunghe, e i passi e gli angoli dei capelli lunghi. A media distanza sono circa 400 triangoli in più a persona: con meno ciocche i capelli lunghi si bucavano. La palpebra è a .0024 come chiesto.
+- A mani-bar: la barista ha capelli, trecce e corpetto nuovi senza cambiare niente da parte vostra.
+- Resta debole: le facce di base sono due; a media distanza i capelli lunghi sono ancora a strisce; ricci e frangia larghi; la gonna del dirndl fa qualche spigolo quando ballano. Mai provato su un telefono vero.
+- Prove: `volti`, `abiti-banco`, `divisa`, `scarpe-gente`, `calici-misure`, `strati-gambe`, `gambe-pista`, `pantaloni-sagome`, `giacche-pista`, `capelli-berretti`, `berretti-misure`, `storia`, `corpi`, le quattro qui sopra e build passano.

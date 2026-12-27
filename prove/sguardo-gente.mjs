@@ -31,7 +31,7 @@ for(const mat of [m,d]){
   mat.onBeforeCompile(shader)
   assert.match(shader.vertexShader,/battito\(a,b,c\);/)
   assert.match(shader.vertexShader,/avanti \* \.0016/)
-  assert.match(shader.vertexShader,/\.0012 \* pal/)
+  assert.match(shader.vertexShader,/\.0024 \* pal/)
   if(mat===m){
     assert.match(shader.fragmentShader,/col = irideGente/)
     assert.match(shader.fragmentShader,/arcoGente\(vUvp/)
@@ -78,7 +78,7 @@ function prova(q,lato){
       }
       if(Z>.040&&Y>1.63){
         if(occhio[i])z[i]-=.0016*chiudi
-        else for(let j=0;j<4;j++) if([55,56].includes(J.getComponent(i,j))) y[i]-=.0012*chiudi*W.getComponent(i,j)
+        else for(let j=0;j<4;j++) if([55,56].includes(J.getComponent(i,j))) y[i]-=.0024*chiudi*W.getComponent(i,j)
       }
       x[i]=(x[i]-p.r[h])*passo+l/2
       y[i]=(y[i]-p.r[h+1])*passo+d/2
@@ -118,11 +118,15 @@ for(const testa of ['tu','maestro'])for(const seme of [0,1]){
   const capi=[{n:'sopracciglia',posto:K.POSTO.capelli,disegno:K.DISEGNO.ciocche,testa,seme}]
   const g=K.cuci([{forma:{},riga:0,capi}],0)
   assert.equal(K.triangoli(capi,1),0)
-  assert.equal(g.index.count/3,(testa==='tu'?[720,244]:[728,320])[seme])
+  assert.equal(g.index.count/3,(testa==='tu'?[2184,1440]:[2216,1776])[seme])
   const {chi,position:p,ossa4:j,pesi4:w}=g.attributes
   const misura=(i,k)=>p.getComponent(i,k)
   let radici=0
-  for(let i=0;i<p.count;i+=6){
+  // I peli delle sopracciglia hanno tre punti (sei vertici). Le ciglia, solo nei semi dispari, ne hanno quattro e qui non si misurano.
+  const ix=g.index.array,peli=[]
+  for(let k=0,a=0;k<ix.length;k+=6) if(ix[k+6]!==ix[k]+2){ if(ix[k]+4-a===6) peli.push(a); a=ix[k]+4 }
+  assert(peli.length>150)
+  for(const i of peli){
     assert.equal(chi.getX(i),K.POSTO.capelli+4)
     for(let k=0;k<4;k++){
       const n=j.getComponent(i,k)
@@ -135,7 +139,7 @@ for(const testa of ['tu','maestro'])for(const seme of [0,1]){
     const curvatura=Math.hypot(...base.map((x,k)=>mezzo[k]-.5*(x+punta[k])))
     assert(curvatura>.00006&&curvatura<.00060)
   }
-  assert(radici>p.count/12)
+  assert(radici>peli.length*.5)
   console.log(testa,seme,g.index.count/3,'triangoli',radici,'radici animate')
   g.dispose()
 }
