@@ -354,6 +354,12 @@ export class Urti {
     }
     if (n.azione && v > 3.4 && !n.tavola && !n.servizio) via('sci', 0.15, tra(0.5, 0.9), { colore: esa(suoi?.c2), gira: 0.7 }); if (v > 2.4) via('bastone', 0.8, tra(0.4, 1.1), { colore: esa(suoi?.asta) }); if (v > 5) via('cappello', 1.6, 1.1, { colore: T })
   }
+  /** L'attacco si apre mentre cade (cedimento.js): lo sci parte da dov'è, con la corsa che aveva. */
+  sciVia(n, i, c) {
+    const F = this.M.persone?.sfuse, o = n.corpoVero ?? n.ossuto, g = Array.isArray(o?.sci) ? o.sci[i].geometry : o?.sci?.geometry; if (!F || !g || n.tavola || this.lontano(n.x, n.z) > 45) return
+    const m = new THREE.Mesh(g, materiaGente()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.condivisa = true; this.M.scena.add(m); if (!g.boundingBox) g.computeBoundingBox(); c.dovSci(i, V, Q); V.y += 0.03
+    F.lancia('sci0', new THREE.Matrix4().compose(V, Q, A.setScalar(o.k ?? 1)), [c.vx * tra(0.7, 1.05) + tra(-0.8, 0.8), Math.max(0, c.vy) + tra(0.6, 1.8), c.vz * tra(0.7, 1.05) + tra(-0.8, 0.8)], null, { o: m, scatola: misura(m) })
+  }
   /** Chi ruzzola prende dentro gli altri e quello che trova sulla strada. */
   catena(gente, S) {
     for (const n of gente.lista) { const a = n.azione; if (!n.vivo || !a?.terra || a.t > 5) continue; const v = Math.hypot(a.vx ?? 0, a.vz ?? 0); if (v < 1.8) continue; const ux = a.vx / v, uz = a.vz / v
