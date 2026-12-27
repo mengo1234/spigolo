@@ -339,7 +339,13 @@ function apertura(C, M, q, f) {
   }
   const [nx, ny] = q.croce ?? (w > 1.5 ? [Math.round(w / 0.75), 1] : [2, 1]), grande = q.tipo === 'vetrata' || w > 1.7
   if (q.tipo === 'vetrata') for (let k = 0, n = Math.max(1, Math.round(w / (h * 1.8))); k < n; k++) caselle(x0 + k * w / n, x0 + (k + 1) * w / n, y, y1, true, k + 1) // la sala è una sola dietro a più vetri
-  else caselle(x0, x1, y, y1, grande, 1)
+  else if (q.piombi) { // i vetri di una chiesa: buio dietro, tessere di colore ai bordi, il reticolo di piombo
+    C.quad(M.buio, [x0, y, z], [x1, y, z], [x1, y1, z], [x0, y1, z]); const b = 0.13, T = [M.T('lastra', 0x9c3a26, { neve: 0 }), M.T('lastra', 0x2c5a8c, { neve: 0 }), M.T('lastra', 0xc08a2c, { neve: 0 })], L = (m, a, c, e, d) => C.quad(m, [a, c, z + 0.015], [e, c, z + 0.015], [e, d, z + 0.015], [a, d, z + 0.015])
+    L(M.lastra, x0 + b, y + b, x1 - b, y1 - b); const nv = Math.round(h / 0.3), nu = Math.round(w / 0.3)
+    for (let k = 0; k < nv; k++) for (const [a, c] of [[x0, x0 + b], [x1 - b, x1]]) L(T[k % 3], a, y + k * h / nv, c, y + (k + 1) * h / nv)
+    for (let k = 0; k < nu; k++) for (const [a, c] of [[y, y + b], [y1 - b, y1]]) L(T[(k + 1) % 3], x0 + b + k * (w - 2 * b) / nu, a, x0 + b + (k + 1) * (w - 2 * b) / nu, c)
+    C.in(1, () => { for (const xx of [x0 + b, x1 - b, ...Array.from({ length: nu - 1 }, (_, k) => x0 + (k + 1) * w / nu)]) C.lista([xx, y, z + 0.02], [xx, y1, z + 0.02], 0.014, 0.012, M.ferroA); for (let k = 1; k < nv; k++) C.lista([x0, y + k * h / nv, z + 0.021], [x1, y + k * h / nv, z + 0.021], 0.014, 0.012, M.ferroA) })
+  } else caselle(x0, x1, y, y1, grande, 1)
   const t = q.fine ?? 0.075, F = () => {
     const zz = z + 0.05
     bar([x0, y + t / 2, zz], [x1, y + t / 2, zz], t, 0.09); bar([x0, y1 - t / 2, zz], [x1, y1 - t / 2, zz], t, 0.09); for (const xx of [x0 + t / 2, x1 - t / 2]) bar([xx, y, zz], [xx, y1, zz], t, 0.09)

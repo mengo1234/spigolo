@@ -9,10 +9,10 @@ export const PIANTA = { x0: -10, x1: 8, l: 11.4, h: 7.6, al: 6.6, r: 4.3, cu: -7
 
 export function* chiesa(C, { giu, muretti, croci }) {
   const M = materiali(), { x0, x1, l, h, al, r, cu, cv, lato, ht, punta, guglia } = PIANTA, muro = M.panna, L = x1 - x0, xc = (x0 + x1) / 2, tegola = M.scandoleArdesia
-  const finestre = [-0.31, 0, 0.31].map((t) => ({ x: t * L, y: 2.5, w: 1.25, h: 3.7, arco: 1, p: 0.34, telaio: M.telaio, croce: [2, 5], fine: 0.06, bordo: 0.2, soglia: M.pietraChiara }))
+  const finestre = [-0.31, 0, 0.31].map((t) => ({ x: t * L, y: 2.5, w: 1.25, h: 3.7, arco: 1, p: 0.34, telaio: M.telaio, croce: [2, 5], fine: 0.06, bordo: 0.2, piombi: true, soglia: M.pietraChiara }))
   // la navata: il colmo corre lungo u, il portale guarda a levante
   corpo(C, M, { x: xc, giro: PI / 2, w: l, d: L, y: 0, h, pend: al / (l / 2), giu, zoccolo: 0.7, base: M.pietraChiara, quota: null, fasce: [{ a: null, m: muro }],
-    ap: { f: [{ x: 0, y: 0.02, w: 1.9, h: 3, arco: 1, tipo: 'porta', m: M.vecchio, doppia: true, vetro: false }, { x: 0, y: 6.6, w: 1.3, h: 1.3, arco: 1, p: 0.3, telaio: M.telaio, davanzale: false }], r: [], d: finestre, s: finestre.slice(1) },
+    ap: { f: [{ x: 0, y: 0.02, w: 1.9, h: 3, arco: 1, tipo: 'porta', m: M.vecchio, doppia: true, vetro: false }, { x: 0, y: 6.6, w: 1.3, h: 1.3, arco: 1, p: 0.3, telaio: M.telaio, davanzale: false, piombi: true }], r: [], d: finestre, s: finestre.slice(1) },
     copri: { pend: al / (l / 2), sporto: 0.4, sf: 0.35, sfr: 0.2, manto: tegola, neve: 0.62, sp: 0.22, legno: M.scuro, saette: false, travetti: 0.8, ghiaccio: 0, pluviali: false } })
   C.entro(x1, 0, 0, PI / 2, () => { C.scatola(3.2, 0.16, 1.5, M.lastre, 0, -0.06, 0.75); C.scatola(3.9, 0.16, 2.2, M.lastre, 0, -0.2, 1.1); for (const s of [-1, 1]) C.asta([s * 1.12, 0, 0.05], [s * 1.12, 2.1, 0.05], 0.22, 0.12, M.pietraChiara); lanterna(C, M, 1.7, 2.2, 0.02) })
   yield
@@ -20,9 +20,10 @@ export function* chiesa(C, { giu, muretti, croci }) {
   const N = 10, P = (k, R, y) => { const a = PI / 2 + k / N * PI; return [x0 + R * Math.cos(a), y, R * Math.sin(a)] }, col = C.tinta({ ...muro, mosso: 0 }), ha = h - 0.9
   for (let k = 0; k < N; k++) {
     const a = P(k + 1, r, 0), b = P(k, r, 0), w = Math.hypot(a[0] - b[0], a[2] - b[2]), g = Math.atan2((a[0] + b[0]) / 2 - x0, (a[2] + b[2]) / 2)
-    C.entro((a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2, g, () => { faccia(C, M, { w: w + 0.02, y0: 0.7, cima: [[-w / 2, ha], [w / 2, ha]], fasce: [{ a: null, m: muro }], ap: k === 2 || k === 4 || k === 7 ? [{ x: 0, y: 2.6, w: 0.85, h: 3, arco: 1, p: 0.3, telaio: M.telaio, croce: [2, 4], fine: 0.05 }] : [] }); C.quad(M.pietraChiara, [-w / 2 - 0.02, -giu, 0.07], [w / 2 + 0.02, -giu, 0.07], [w / 2 + 0.02, 0.72, 0.07], [-w / 2 - 0.02, 0.72, 0.07]) })
+    C.entro((a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2, g, () => { faccia(C, M, { w: w + 0.02, y0: 0.7, cima: [[-w / 2, ha], [w / 2, ha]], fasce: [{ a: null, m: muro }], ap: k === 2 || k === 4 || k === 7 ? [{ x: 0, y: 2.6, w: 0.85, h: 3, arco: 1, p: 0.3, telaio: M.telaio, croce: [2, 4], fine: 0.05, piombi: true }] : [] }); C.quad(M.pietraChiara, [-w / 2 - 0.02, -giu, 0.07], [w / 2 + 0.02, -giu, 0.07], [w / 2 + 0.02, 0.72, 0.07], [-w / 2 - 0.02, 0.72, 0.07]) })
     const q = P(k + 1, r + 0.4, ha - 0.25), s = P(k, r + 0.4, ha - 0.25), top = [x0, ha + 4.1, 0]
     C.quad(tegola, q, s, top, top); C.quad(M.scuro, s, q, [q[0], q[1] - 0.16, q[2]], [s[0], s[1] - 0.16, s[2]])
+    { const y = q[1] - 0.16, d = P(k, r - 0.06, y), e = P(k + 1, r - 0.06, y); C.quad(M.vecchio, [s[0], y, s[2]], [q[0], y, q[2]], e, d) } // il sottotetto: senza, da sotto si vedeva attraverso le scandole
   }
   coltre(C, M, { a0: 0, a1: N, b0: 0.15, b1: 0.72, sp: 0.2, seme: 4, liberi: [0, 0, 0, 1], base: () => 0, punto: (a, b, y) => { const p = P(a, (r + 0.4) * b, 0); return [p[0], ha + 4.1 - 4.35 * b + 0.04 + y, p[2]] }, dir: 1 })
   void col; yield
