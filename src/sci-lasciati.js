@@ -86,6 +86,8 @@ export class SciLasciati {
     for (const [j, p] of n.paio.pezzi.entries()) p.colpo(c.vx * 0.4 + (j ? 1 : -1) * k * -0.7, c.vz * 0.4 + (j ? 1 : -1) * s * 0.7, p.x + s * 0.3 * (j ? 1 : -1), p.z, 0.8); this.tonfo?.(n.x, n.z, 1)
   }
   botto({ x, z, r = 3, forza = 1 }) { for (const p of this.vivi()) { const a = p.x - x, b = p.z - z, l = Math.hypot(a, b), k = 1 - l / (r * 1.5); if (k > 0 && !p.mano) p.colpo(a / (l || 1) * 9 * k * forza, b / (l || 1) * 9 * k * forza, x + (Math.random() - 0.5), z + (Math.random() - 0.5), 5 * k * forza) } for (const q of [...this.altri]) if (q.dritto) { const a = q.x - x, b = q.z - z, l = Math.hypot(a, b); if (l < r * 1.3) this.abbatti(q, a / (l || 1) * 4 * forza, b / (l || 1) * 4 * forza) } }
+  /** Quello che chi scia deve girare (cervello.js): gli attrezzi a terra, visti come uno fermo. */
+  ingombri() { const L = (this.terra ??= []); L.length = 0; for (const q of this.miei ? [this.miei, ...this.altri] : this.altri) for (const p of q.paio?.pezzi ?? []) if (!p.mano) { const o = (p.ingombro ??= { vivo: true, stato: 'fermo', giu: 0, vc: 0, yaw: 0, i: -1 }); o.x = p.x; o.z = p.z; L.push(o) } return L }
   vivi() { const L = this.pezzi; L.length = 0; for (const q of this.miei ? [this.miei, ...this.altri] : this.altri) if (q.paio) L.push(...q.paio.tutti); return L }
   /** Il paio (e il pezzo) più vicino che si può prendere: { q, p }. */
   vicino(x, z, r = 2.2) { let m = null, l = r; for (const q of this.miei ? [this.miei, ...this.altri] : this.altri) for (const p of q.paio ? q.paio.pezzi : [q]) { if (p.mano || q.cade) continue; const k = Math.hypot(p.x - x, p.z - z) - (q.mio ? 0.8 : 0); if (k < l) { l = k; m = { q, p } } } return m }

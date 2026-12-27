@@ -119,8 +119,9 @@ export class Cervello {
     // ───── gli altri: chi sta a monte lascia passare chi sta a valle, e chi è a terra si gira al largo
     if ((n.turno = ((n.turno ?? n.i) + 1) % 3) === 0) {
       n.davanti = null; let presto = 2.8; const nx = Math.sin(n.yaw) * v, nz = Math.cos(n.yaw) * v, largo = C.liv === 2 ? 1.9 : 1.6
-      for (const o of G.lista) {
-        const ox = o.x - n.x, oz = o.z - n.z; if (o === n || !o.vivo || !(Math.abs(ox) < 40 && Math.abs(oz) < 40) || (n.classe && o.classe === n.classe)) continue
+      const terra = G.perTerra ?? [], gente = G.lista.length // sci e tavole lasciati sulla neve: ci si gira attorno come a chi sta fermo
+      for (let i = 0; i < gente + terra.length; i++) {
+        const o = i < gente ? G.lista[i] : terra[i - gente], ox = o.x - n.x, oz = o.z - n.z; if (o === n || !o.vivo || !(Math.abs(ox) < 40 && Math.abs(oz) < 40) || (n.classe && o.classe === n.classe)) continue
         const ov = o.giu || o.stato === 'fermo' ? 0 : o.vc, ux = Math.sin(o.yaw) * ov - nx, uz = Math.cos(o.yaw) * ov - nz, a = ox * tx + oz * tz; if (a < -1.2) continue // chi è dietro ci pensa lui
         if (o.classe && a < 38 && Math.abs(ox * tz - oz * tx) < 22) n.scolari = o.classe // una classe: si passa dall'altra parte, larghi
         if ((o.giu > 0.4 || o.recita?.ferito === o && o.recita.chiama) && a > (o.recita ? 6 : 3) && a < 26 && !n.serve && !n.aiuta && !o.soccorso && !o.classe && !o.azione && C.liv > 0 && !C.duro && !n.gruppo && !n.classe && !n.finito && n.stato === 'scia' && !(n.fuga > 0) && Math.abs(ox * tz - oz * tx) < 9) { n.aiuta = 11; n.aiutaA = o; n.segnala = 0; n.chiesto = false; o.soccorso = n }
