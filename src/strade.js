@@ -178,7 +178,7 @@ function una({ p, largo }, id, q, altra, aggancia) {
   const lati = [-1, 1].map((s) => {
     const diff = p.map((_, k) => q.suolo(...su(k, s, m + 7.5)) - y0[k]) // oltre la fascia spianata
     const liscio = diff.map((_, k) => { let t = 0, c = 0; for (let j = Math.max(0, k - 2); j <= Math.min(n - 1, k + 2); j++) { t += diff[j]; c++ } return t / c })
-    const tipo = liscio.map((d, k) => q.fianco?.(id, p[k][0], s, p[k][1]) ?? (q.piazza(...su(k, s, m + 0.8)) ? 'piazza' : altra(...su(k, s, m + 0.7), id) ? 'aperto' : q.casa(...su(k, s, m + 1.2)) ? 'aperto' : d < -1.6 ? 'valle' : d > 2 ? 'monte' : 'piano'))
+    const tipo = liscio.map((d, k) => q.fianco?.(id, p[k][0], s, p[k][1]) ?? (q.varco?.(...su(k, s, m + 0.3)) && Math.abs(d) < 2 ? 'aperto' : q.piazza(...su(k, s, m + 0.8)) ? 'piazza' : altra(...su(k, s, m + 0.7), id) ? 'aperto' : q.casa(...su(k, s, m + 1.2)) ? 'aperto' : d < -1.6 ? 'valle' : d > 2 ? 'monte' : 'piano'))
     for (let k = 1; k + 1 < n; k++) if ((tipo[k] === 'valle' || tipo[k] === 'monte') && tipo[k - 1] !== tipo[k] && tipo[k + 1] !== tipo[k]) tipo[k] = 'piano' // niente muri lunghi un passo
     return { s, tipo, diff: liscio }
   })

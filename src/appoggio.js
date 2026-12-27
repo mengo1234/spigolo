@@ -32,7 +32,7 @@ function neveAttorno(ap) {
 /** Tutta in una volta. */
 export function appoggia(...a) { const g = appoggiaAPassi(...a); let q = g.next(); while (!q.done) q = g.next(); return q.value }
 /** A passi di pochi millesimi, uno per fotogramma. La neve attorno a un edificio, già nelle coordinate del mondo. `o` = { x, y, z, rot }; terra = { muri, piani, sentieri, bordo, pend }. */
-export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce = [], soglie = [], bordo = 1.1, pend = 0.62, taglio = false }, { passo = 0.42, orlo = 9, cumulo = 0.42, piano = 0.0 } = {}) {
+export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce = [], soglie = [], bordo = 1.1, pend = 0.62, taglio = false }, { passo = 0.42, orlo = 9, cumulo = 0.42, piano = 0.0, spalati = false } = {}) {
   const G = new THREE.Group(), tutti = [...muri, ...piani], ck = Math.cos(o.rot), sk = Math.sin(o.rot), terreno = disegnato(ap), via = ap.paese?.asfalto, p = {}
   const mondo = (x, z) => [o.x + x * ck + z * sk, o.z - x * sk + z * ck]
   const vx = 0.8 * ck + 0.6 * sk, vz = 0.8 * sk - 0.6 * ck // il vento di qui (lo stesso di contatti.js), nelle coordinate dell'edificio
@@ -95,7 +95,8 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
   for (let i = 0; i < nor.length; i += 3) { if (!(i % 3072) && basta()) { yield; ora = performance.now() } const l = Math.hypot(nor[i], nor[i + 1], nor[i + 2]) || 1; nor[i] /= l; nor[i + 1] /= l; nor[i + 2] /= l }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1))
   yield; const M = new THREE.Mesh(g, neveAttorno(ap)); M.receiveShadow = true; M.renderOrder = -1; G.add(M)
-  if (sentieri.length) { const s = yield* vialettiAPassi(sentieri, (x, z) => forma(x, z).y); s.position.set(o.x, o.y, o.z); s.rotation.y = o.rot; G.add(s) }
+  if (sentieri.length) { const s = yield* vialettiAPassi(sentieri, (x, z) => forma(x, z).y); s.position.set(o.x, o.y, o.z); s.rotation.y = o.rot; G.add(s)
+    if (spalati) { const t = yield* spalatiAPassi(ap, sentieri.filter((q) => !q.gomme), forma, o.y); if (t) G.add(t) } }
   return G
 }
 /** Neve ammucchiata al piede delle cose: è lo stesso manto del terreno (stesso materiale, stessa trama, stessa quota), solo più alto
@@ -159,6 +160,32 @@ export function scarpate(ap, file) {
     let su = 0; const N = g.attributes.normal; for (let k = 0; k < N.count; k++) su += N.getY(k); if (su < 0) { for (let k = 0; k < I.length; k += 3) [I[k], I[k + 1]] = [I[k + 1], I[k]]; g.setIndex(I); g.computeVertexNormals() }
     const m = new THREE.Mesh(g, neveAttorno(ap)); m.receiveShadow = true; m.renderOrder = -1; m.matrixAutoUpdate = false; g.computeBoundingSphere(); const s = g.boundingSphere; m.userData.centro = [s.center.x, s.center.z, s.radius]; return m
   })
+}
+/** Il vialetto spalato: fondo battuto e grigio di ghiaia, in piano di traverso, e ai due lati la neve buttata con la pala, a mucchi. È lo stesso manto del terreno. */
+function* spalatiAPassi(ap, sentieri, forma, oy) {
+  const P = [], C = [], D = [], I = [], pr = {}; let ora = performance.now()
+  const bocche = sentieri.map((q) => q.p.at(-1)) // dove un vialetto entra in un altro il mucchio si apre
+  for (const { p: punti, largo } of sentieri) {
+    const Q = []; for (let i = 1; i < punti.length; i++) { const [a, b] = [punti[i - 1], punti[i]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.55)); for (let k = i === 1 ? 0 : 1; k <= n; k++) Q.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]) }
+    for (let g = 0; g < 4; g++) for (let i = 1; i + 1 < Q.length; i++) for (const k of [0, 1]) Q[i][k] = (Q[i - 1][k] + 2 * Q[i][k] + Q[i + 1][k]) / 4
+    const m = largo / 2, n = Q.length, N = Q.map((_, i) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l] })
+    let H = []; for (let i = 0; i < n; i++) { if (performance.now() - ora > 3) { yield; ora = performance.now() } let h = -1e9; for (const t of [-m, 0, m]) h = Math.max(h, forma(Q[i][0] + N[i][0] * t, Q[i][1] + N[i][1] * t).y); H.push(h) }
+    for (let g = 0; g < 2; g++) H = H.map((h, i) => Math.max(h, ((H[i - 1] ?? h) + h + (H[i + 1] ?? h)) / 3))
+    const b0 = P.length / 3; for (let i = 0; i < n; i++) {
+      if (performance.now() - ora > 3) { yield; ora = performance.now() }
+      const [x, z] = Q[i], s = i * 0.55, capo = Math.min(1, i / 2, (n - 1 - i) / 3), mosso = (l) => 0.62 + 0.24 * Math.sin(s * 1.7 + l * 2.1 + x) + 0.2 * Math.sin(s * 4.1 - l + z)
+      const riga = []; for (const l of [-1, 1]) { let apre = 1; for (const b of bocche) if (b !== punti.at(-1)) apre = Math.min(apre, liscio(0.7, 1.7, Math.hypot(b[0] - x - N[i][0] * l * (m + 0.4), b[1] - z - N[i][1] * l * (m + 0.4)))); const alto = 0.4 * mosso(l) * capo * apre, e = 0.16 * Math.sin(s * 2.6 + l * 3); const L = [[m + 1.15 + e, -0.03, 0, 1], [m + 0.8 + e, alto * 0.45, 0.9, 1], [m + 0.46 + e * 0.6, alto, 1, 1], [m + 0.2 + e * 0.3, alto * 0.86, 1, 0.985], [m + 0.03, 0.05, 1, 0.62], [m * 0.5, 0.035, 0.97, 0.5 + 0.13 * Math.sin(s * 2.3 + l * 4) * Math.sin(s * 0.9 + x)]]; riga.push(...(l < 0 ? L : L.reverse()).map((q) => [q[0] * l, ...q.slice(1)])) }
+      for (const [t, dy, al, lu] of riga) {
+        const f = forma(x + N[i][0] * t, z + N[i][1] * t), dentro = Math.abs(t) <= m + 0.04, k = Math.min(1, Math.max(0, (Math.abs(t) - m) / 1.1)); P.push(f.X, oy + (dentro ? H[i] : Math.max(f.y, H[i] * (1 - k) + f.y * k)) + dy, f.Z)
+        const sasso = dentro ? 1 : 0; C.push(lu, lu * (1 - 0.035 * sasso), lu * (1 - 0.1 * sasso), al * (f.strada ? 0 : 1) * (f.dt < -0.3 ? 0 : 1) * Math.min(1, dentro ? 0.25 + capo : capo * 1.4)); ap.piste.vicina(f.X, f.Z, pr); D.push(pr.lat, Math.max(-4, Math.min(4, pr.margine)), 0)
+      }
+      if (i) for (let k = 0; k < 11; k++) { const a = b0 + (i - 1) * 12 + k, b = a + 12; I.push(a, a + 1, b, b, a + 1, b + 1) }
+    }
+  }
+  if (!I.length) return null
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('dati', new THREE.Float32BufferAttribute(D, 3)); g.setIndex(I); g.computeVertexNormals(); yield
+  let su = 0; const V = g.attributes.normal; for (let k = 0; k < V.count; k++) su += V.getY(k); if (su < 0) { for (let k = 0; k < I.length; k += 3) [I[k], I[k + 1]] = [I[k + 1], I[k]]; g.setIndex(I); g.computeVertexNormals() }
+  const M = new THREE.Mesh(g, neveAttorno(ap)); M.receiveShadow = true; M.renderOrder = 0; return M
 }
 /** Nastri con le impronte, stesi sulla neve; con `gomme` sono i due solchi lisci di una macchina. */
 export function vialetti(...a) { const g = vialettiAPassi(...a); let q = g.next(); while (!q.done) q = g.next(); return q.value }
