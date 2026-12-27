@@ -6,6 +6,7 @@ import { vivo } from './vivo.js'
 import { qualita } from './qualita.js'
 import * as THREE from 'three'
 import { folla, CADUTA_ALTRI, FERMO } from './folla.js'
+import { misuraSagoma, formaSagoma, posaSagoma } from './misure-sagome.js'
 import { gestoLontano } from './cambio-presa.js'
 import { CorpiPista } from './corpi-pista.js'
 import { Cervello, CARATTERI, carattereDi } from './cervello.js'
@@ -143,17 +144,24 @@ export class AltriSciatori {
     g.add(tronco); g.visible = false; this.scena.add(g)
     const C = this.F.corporatura(i, corpo)
     this.lista.push({ g, corpo: tronco, maglie, i, taglia: corpo, forma: 'scia', tavola: !!C.tavola, bimbo: !!C.bimbo, ruolo, stato: 'scia', vivo: false, attivo: true, giu: 0, q: null, pesi: new Float32Array(QUANTE_FERMO), t: 0, ritmo: 0.78 + ((i * 0.618) % 1) * 0.5, conto: 0, grato: 0, x: 0, z: 0, ...altro })
-    if (altro?.divisa) { const n = this.lista.at(-1); n.panni = inDivisa(i, altro.divisa); const m = stoffaDivisa(n.panni); for (const o of maglie) o.material = m } return true
+    if (altro?.divisa) { const n = this.lista.at(-1); n.panni = inDivisa(i, altro.divisa); const m = stoffaDivisa(n.panni); for (const o of maglie) o.material = m }
+    misuraSagoma(this.lista.at(-1), C)
+    return true
   }
 
   /** La maglia di chi scia o quella di chi è fermo: stessa persona, mosse diverse. */
   vestiForma(n, forma) {
     if (n.forma === forma) return
     n.forma = forma; if (n.corpo.rotation.z) { n.corpo.rotation.z = 0; n.corpo.position.set(0, 0, 0) } // interrotto a metà di un ruzzolone
-    n.maglie.forEach((o, k) => { o.geometry = this.F.figura(n.i, k, n.taglia, this.forme?.[forma] ?? this.soccorsi.forme[forma] ?? forma === 'ferma')[0]; o.updateMorphTargets() }); if (n.C) this.piede(n)
+    n.maglie.forEach((o, k) => { o.geometry = this.F.figura(n.i, k, n.taglia, this.forme?.[forma] ?? this.soccorsi.forme[forma] ?? forma === 'ferma')[0]; o.updateMorphTargets() })
+    formaSagoma(n)
+    if (n.C) this.piede(n)
   }
 
-  pesi(n, w) { for (const o of [n.maglie[1], n.maglie[2]]) o.morphTargetInfluences.splice(0, w.length, ...w) }
+  pesi(n, w) {
+    for (const o of [n.maglie[1], n.maglie[2]]) o.morphTargetInfluences.splice(0, w.length, ...w)
+    posaSagoma(n, w)
+  }
 
   /** La posa di chi scia: in curva (`curva` + a destra), caduto (`giu` secondi) o in piedi che protesta.
    *  `punta` (−1 sinistra, +1 destra) pianta il bastone; `plow` = spazzaneve; `uovo` = raccolto. `altro` aggiunge i fondamentali
