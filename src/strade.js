@@ -189,6 +189,7 @@ function una({ p, largo }, id, q, altra, aggancia) {
     const liscio = diff.map((_, k) => { let t = 0, c = 0; for (let j = Math.max(0, k - 2); j <= Math.min(n - 1, k + 2); j++) { t += diff[j]; c++ } return t / c })
     const tipo = liscio.map((d, k) => q.fianco?.(id, p[k][0], s, p[k][1]) ?? (q.varco?.(...su(k, s, m + 0.3)) && Math.abs(d) < 2 ? 'aperto' : q.piazza(...su(k, s, m + 0.8)) ? 'piazza' : altra(...su(k, s, m + 0.7), id) ? 'aperto' : q.casa(...su(k, s, m + 1.2)) ? 'aperto' : d < -1.6 ? 'valle' : d > 2 ? 'monte' : 'piano'))
     for (let k = 1; k + 1 < n; k++) if ((tipo[k] === 'valle' || tipo[k] === 'monte') && tipo[k - 1] !== tipo[k] && tipo[k + 1] !== tipo[k]) tipo[k] = 'piano' // niente muri lunghi un passo
+    for (let k = 0, da = 0; k <= n; k++) if (k === n || tipo[k] !== tipo[da]) { if (tipo[da] === 'monte' && k - da < 5 && da && k < n) for (let j = da; j < k; j++) if (liscio[j] < 3.4) tipo[j] = 'piano'; da = k } // un moncone di muro a monte in mezzo al prato non lo fa nessuno: lì basta la neve
     return { s, tipo, diff: liscio }
   })
   // agli incroci, ai vialetti e ai piazzali il mucchio cala fino a terra in tre o quattro passi: tagliato di netto faceva una punta a spigoli

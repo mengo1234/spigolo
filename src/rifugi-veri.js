@@ -317,7 +317,7 @@ function* midls(M) {
     copri: { manto: M.scandoleScure, sporto: 1.6, sf: 2.2, sfr: 1.4, sp: 0.6, legno: oro, seme: 1 },
   }); void T
   yield
-  davanti(C, 1, -9.6, 0, 18.4, () => { balcone(C, M, { y: 3.3, w: 13.6, p: 1.25, m: oro, legno: oro, fiori: 0.7, pali: 5.9, taglio: 'barocco' }); balcone(C, M, { y: 6.1, w: 13.6, p: 1.25, m: oro, legno: oro, fiori: 0.5, taglio: 'barocco' }); balcone(C, M, { y: 8.85, w: 5.4, p: 1.0, m: oro, legno: oro, taglio: 'barocco' }); C.scritta('BLOSEGG', 3.4, 0, 11.05, 0.14, { colore: '#4a2a12', alto: 0.17, serif: true, stile: 'rilievo' }) })
+  davanti(C, 1, -9.6, 0, 18.4, () => { balcone(C, M, { y: 3.3, w: 13.6, p: 1.25, m: oro, legno: oro, fiori: 0.7, pali: 5.9, taglio: 'barocco' }); balcone(C, M, { y: 6.1, w: 13.6, p: 1.25, m: oro, legno: oro, fiori: 0.5, taglio: 'barocco' }); balcone(C, M, { y: 8.85, w: 5.4, p: 1.0, m: oro, legno: oro, taglio: 'barocco' }); C.scritta('BLOSEGG', 2.7, 0, 10.2, 0.14, { colore: '#4a2a12', alto: 0.17, serif: true, stile: 'rilievo' }) })
   yield
   C.entro(1, 0, -9.6, PI / 2, () => C.entro(0, 0, 7.9, 0, () => { for (const y of [3.3, 6.1]) balcone(C, M, { x: 3, y, w: 9, p: 1.15, m: oro, legno: oro, fiori: 0.6, taglio: 'barocco' }) }))
   yield
