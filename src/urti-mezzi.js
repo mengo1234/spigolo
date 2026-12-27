@@ -106,7 +106,7 @@ export class UrtiMezzi {
     if (C.rotto) { if (v < 0.15) return; const kg = C.travolge(prova, ux, uz, v, f.y + K.alto); if (kg) { this.spende(f, v, v * K.massa / (K.massa + kg * (G ? 4 : 1.5))); if (!U.presoDaPoco('assi', 0.18)) { U.suona('legno', limita(0.3 + v / 8, 0, 1), f.x, f.z, true); C.frantumi(f.x + ux * 2.6, f.z + uz * 2.6, ux, uz, v * 0.6) } } return }
     const t = C.tocca(prova); if (!t) return; const [px, pz, nx, nz] = t, vn = -(ux * nx + uz * nz) * v; if (vn <= 0 && v > 0.3) return
     const spinge = G && q === this.G.q && Math.abs(this.G.c.gas) > 0.2 ? SPINTA : 0, E = 0.5 * K.massa * vn * vn
-    if (G) { C.fatica += (E > 3000 && !U.presoDaPoco('colpoChiosco', 0.6) ? E * 0.25 : 0) + spinge * dt * 1.1 }
+    if (G) { C.fatica += (E > 3000 && !U.presoDaPoco('colpoChiosco', 0.6) ? E * 0.25 : 0) + spinge * dt * 2.2 }
     if (G && E + spinge + C.fatica > TENUTA.serve && C.apri()) { C.frantumi(px, pz, ux, uz, Math.max(2, v)); C.gente(f.x, f.z, ux, uz, Math.max(1.5, v)); this.spende(f, v, Math.sqrt(Math.max(0.35, v * v - 2 * Math.max(0, TENUTA.serve - spinge) * 0.85 / K.massa))); this.colpo(q, limita(v, 2, 6), px, pz, ux, uz, 'legno'); C.travolge(prova, ux, uz, Math.max(1.4, v), f.y + K.alto); return }
     if (!G && vn > TENUTA.slitta) { C.colpo(px, pz, 0.55, ux, uz, vn); C.frantumi(px, pz, ux, uz, vn * 0.4) } else if (!U.presoDaPoco('geme', 0.35)) { C.geme(ux, uz, vn / (G ? 2.2 : 8) + (spinge ? 0.35 : 0)); U.suona('legno', limita(0.2 + vn / 5, 0, 0.8), px, pz) }
     this.contro(q, x0, z0, nx, nz, ux, uz, v, px, pz, 'legno')

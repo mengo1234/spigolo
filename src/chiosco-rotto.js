@@ -173,10 +173,10 @@ export class Rovina {
   inclina(a, b) { const B = this.B; Q.setFromEuler(EU.set(a, 0, b)); for (const o of [B.casa, B.dentro, B.vetri, B.carte, B.fuoco]) o.quaternion.copy(Q); B.insegna.quaternion.copy(Q); B.insegna.position.copy(this.posto ??= B.insegna.position.clone()).applyQuaternion(Q); this.storto = a !== 0 || b !== 0 }
   passo(dt, x, z) {
     this.t += dt; if (!this.rotto) {
-      const Z = this.M.mezzi?.q; if (Z?.f && this.lontano(Z.f.x, Z.f.z) < Math.max(MISURE.vicino, Math.abs(Z.f.v) * 7)) this.prepara(); if (Z?.f && this.t > (this.via ?? 0) && this.lontano(Z.f.x, Z.f.z) < 16) this.scappano(Z.f); this.fatica = Math.max(0, this.fatica - dt * 900)
+      const Z = this.M.mezzi?.q; if (Z?.f && this.lontano(Z.f.x, Z.f.z) < Math.max(MISURE.vicino, Math.abs(Z.f.v) * 7) || this.lontano(x, z) < MISURE.vicino) this.prepara(); /* anche a piedi: una granata non avvisa */ if (Z?.f && this.t > (this.via ?? 0) && this.lontano(Z.f.x, Z.f.z) < 16) this.scappano(Z.f); this.fatica = Math.max(0, this.fatica - dt * 900)
       if (this.trema > 0.004 || this.piega[0] || this.piega[1] || this.storto) { this.trema = this.trema > 0.004 ? this.trema * Math.exp(-dt * 3.2) : 0; const k = 0.022 * this.trema * Math.sin(this.t * 31); this.inclina(this.piega[0] + this.lato[0] * k, this.piega[1] + this.lato[1] * k) } return
     }
-    this.nascondi(); const g = this.B.oste.gruppo; if (g) g.calma = Math.min(g.calma, 9) // finché è per terra nessuno torna a servire
+    this.nascondi(); const o = this.B.oste, g = o.gruppo; if (g?.pronto) g.calma = Math.min(g.calma, 9); else if (g) { o.via(); o.n = null } // finché è per terra nessuno torna a servire, nemmeno se ci si allontana e si torna
     if (this.crolla && this.crolla > 0 && (this.crolla -= dt) <= 0) { this.crolla = -1; this.neve(); this.U?.suona('legno', 1, this.B.qui.x, this.B.qui.z, true); this.cadono = this.pezzi.filter((q) => !q.via && (q.su > 1.15 || q.palo)) }
     if (this.cadono?.length) { for (const q of this.cadono) this.stacca(q, [tra(-0.35, 0.35), tra(-0.4, 0), tra(-0.35, 0.35)], [tra(-0.5, 0.5), tra(-0.2, 0.2), tra(-0.5, 0.5)]); this.cadono = null; this.regge() }
     if (this.t > TENUTA.torna && this.lontano(x, z) > TENUTA.lontano) this.rimetti()
