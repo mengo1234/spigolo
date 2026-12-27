@@ -26,6 +26,8 @@ mkdirSync(cartella, { recursive: true })
 // QUI="x,z,distanza,giro,altezza,campo;…" fotografa un punto qualsiasi
 VISTE['m-steccato'] = ['st', 0, .3, 4.5, 40, 1.6, 50]; VISTE['m-steccato2'] = ['st', 0, .7, 4, 150, 1.6, 50]; VISTE['m-palina'] = ['st', 3, .75, 3.4, 30, 1.6, 50]; VISTE['m-palina2'] = ['st', 3, .15, 3.4, 210, 1.6, 50]
 VISTE['m-nazioni'] = ['p', 288, -1288, 1.8, 14, 11, 60] // le otto bandiere sulla terrazza della stazione
+VISTE['c-maso'] = ['ca', 799.3, -1487.8, 21, 28, 1.9, 56]; VISTE['c-pensione'] = ['ca', 786.2, -1507.8, 23, -26, 2, 56]; VISTE['c-seeber'] = ['ca', 298.8, -1434.3, 27, 24, 2.2, 58]; VISTE['c-circolo'] = ['ca', 445.4, -1460.9, 20, -28, 1.9, 56] // case del paese da vicino
+VISTE['m-noleggio'] = ['p', 285, -1351, 2, 166, 3, 62]; VISTE['m-gnomi'] = ['p', -588.8, -91.9, 1.9, -22, -5, 62] // di notte (ORA=21): il negozio della stazione dalla strada e le lanterne del sentiero
 VISTE['m-festa'] = ['fe', 'Ratsch', 1, 8, 1.8, 46]; VISTE['m-festa2'] = ['fe', 'Ratsch', -3, 2.4, 1.9, 60] // lo striscione della festa, dentro il gioco
 ;(process.env.QUI ?? '').split(';').filter(Boolean).forEach((q, k) => { VISTE[`qui${k}`] = ['q', ...q.split(',').map(Number)] })
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 400000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
@@ -58,6 +60,7 @@ for (const [nome, V] of Object.entries(VISTE)) {
     if (V[0] === 'st') { const L = M.paese.steccati.serie[V[1]].L, q = L[Math.floor(V[2] * L.length)]; guarda(q.x, q.z, V[3], V[4], V[5], V[6]) } // steccati (0) e paline (3) del paese
     if (V[0] === 'fe') { const q = S.R.extra.festa.posti.find((o) => o.nome.startsWith(V[1])), s = Math.sin(q.rot), k = Math.cos(q.rot), P = (u, v) => [q.x + u * k + v * s, q.z - u * s + v * k]; [x, z] = P(V[2], V[3]); y = Math.max(q.y, M.altezza(x, z)) + V[4]; [tx, tz] = P(0, -q.d / 2); ty = q.y + 3.4; fov = V[5] }
     if (V[0] === 'r') { const q = M.case.find((o) => o.n === V[1]); guarda(q.p[0], q.p[1], V[2], 180 - q.rot / rad + V[3], V[4], V[5], 2.4) } // dal davanti, girando di V[3] gradi
+    if (V[0] === 'ca') { let q; for (const i of M.paese.quartiere.lista) for (const { c: e, che } of i.case) if (che === 'casa' && (!q || Math.hypot(e.x - V[1], e.z - V[2]) < Math.hypot(q.x - V[1], q.z - V[2]))) q = e; guarda(q.x, q.z, V[3], 180 - q.giro / rad + V[4], V[5], V[6], 3.4); M.paese.aggiorna(x, z, true) } // una casa del paese dal davanti
     if (V[0] === 's') { const i = M.impianti.find((o) => o.nome === V[1]), q = i[V[2]]; guarda(q[0], q[1], V[3], V[4], V[5], V[6], 2.6) }
     if (V[0] === 'c') { // dietro a chi è appena sceso dalla seggiovia, verso la partenza della pista
       const i = M.impianti.find((o) => o.nome.startsWith(V[1])) ?? M.impianti[0], m = i.monte, d = (q) => Math.min(...q.p.slice(0, 40).map((a) => Math.hypot(a[0] - m[0], a[1] - m[1]))), P = [...M.M.piste].sort((a, b) => d(a) - d(b)), q = P.find((o) => V[2] && (o.nome ?? o.n ?? '').includes(V[2])) ?? P[0]
@@ -78,6 +81,7 @@ for (const [nome, V] of Object.entries(VISTE)) {
     M.prepara(x, z); await M.pronto; M.prepara(x, z); M.paesaggio.filari?.aggiorna(x, z, true); c.position.set(x, y, z); c.up.set(0, 1, 0); c.fov = fov; c.near = 0.3; c.far = 70000; c.updateProjectionMatrix(); c.lookAt(tx, ty, tz); c.updateMatrixWorld()
     const L = Math.hypot(tx - x, ty - y, tz - z), f = Math.min(9, L), qui = { x: x + (tx - x) / L * f, y: y + (ty - y) / L * f, z: z + (tz - z) / L * f }
     for (let k = 0; k < 6 || (M.boschi?.coda?.length && k < 900); k++) M.aggiorna(c, qui, 40 + k * 0.016)
+    for (const V of S.R.extra?.giochi?.percorsi?.lista ?? []) { let m = 1e9; for (let i = 0; i <= V.n; i += 5) m = Math.min(m, Math.hypot(x - V.X[i], z - V.Z[i])); if (m < 330 && V.gruppo) V.gruppo.visible = true } // i percorsi segreti compaiono con lo sciatore: qui si muove solo la camera
     { const { passoLumi } = await import('/src/lumi.js'); for (let k = 0; k < 30; k++) passoLumi(0.05, c) } // i lumi della notte finiscono la dissolvenza prima dello scatto
     M.ombre?.aggiorna(c, qui.x, qui.y, qui.z, true); M.suolo?.aggiorna(qui.x, qui.z, true)
     const scatta = () => (sc.ritrae ? sc.ritrae() : sc.r.render(M.scena, c)), gl = sc.r.getContext(), px = new Uint8Array(4)

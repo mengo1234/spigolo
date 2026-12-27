@@ -127,7 +127,7 @@ export class VociVicine {
       this.ultimaRisata = i = scelte[Math.floor(Math.random()*scelte.length)]
       this.prossimaRisata = t + 16 + Math.random()*14
     } else this.tifo = null
-    this.dici(p,['allegri26',i*1.7,[1.44,1.35,1.53,.91][i]],S.d,camera)
+    if (!this.dici(p,['allegri26',i*1.7,[1.44,1.35,1.53,.91][i]],S.d,camera)) return false
     this.inVoce.allegria = true
     this.inVoce.scuola = !palco
     this.ritardo = 3.5
@@ -189,7 +189,7 @@ export class VociVicine {
       this.silenzio = c.currentTime + 4
       this.ultimoTesto = testo
       this.risposta = null
-      this.dici(p, taglio, S.d, camera)
+      if (!this.dici(p, taglio, S.d, camera)) return
       Object.assign(this.inVoce,{fumetto:true,agente})
       this.ritardo = 3
       if (ruolo === 'istruttore') {
@@ -201,6 +201,8 @@ export class VociVicine {
             const taglio = lista.find(t=>t!==this.ultimaRisposta)
             this.risposta = { b, taglio }
             this.ultimaRisposta = taglio
+            // L'allievo sta in un pacchetto suo: si prepara mentre parla il maestro.
+            this.banca.carica(taglio[0])
           }
         }
       }
@@ -212,8 +214,8 @@ export class VociVicine {
       const { b, taglio, scambio, gruppo } = this.risposta
       this.risposta = null
       if (distanza(b,S.d) < 26 && libero(b) && b.vivo !== false && (!scambio || disponibile(b,gruppo))) {
-        this.dici(b, taglio, S.d, camera)
-        Object.assign(this.inVoce,{scambio,gruppo})
+        // Se il pacchetto non è arrivato in tempo, o è già uscito dalla memoria, non si risponde.
+        if (this.dici(b, taglio, S.d, camera)) Object.assign(this.inVoce,{scambio,gruppo})
       }
       this.ritardo = 5 + Math.random() * 6
       return
@@ -240,14 +242,16 @@ export class VociVicine {
     const scena = possibili[Math.floor(Math.random() * possibili.length)]
     const scambia = abbinati && ruoli[lista.indexOf(scena)] !== timbri
     this.ultime.set(zona, [scena,...precedenti].slice(0, Math.min(3, lista.length-1)))
-    this.dici(scambia ? b : a, scena[0], S.d, camera)
+    if (!this.dici(scambia ? b : a, scena[0], S.d, camera)) return
     Object.assign(this.inVoce,{scambio:true,gruppo})
     this.risposta = { b: scambia ? a : b, taglio: scena[1], scambio:true, gruppo }
   }
 
+  // Falso se la traccia non è in memoria: resta zitto, il gioco va avanti.
   dici(p, taglio, d, camera) {
-    const { c } = this.banca.suono, fine = this.banca.suono.vocale ?? this.banca.suono.fine, q = proiezione(p,d,camera)
     const fonte = this.banca.crea(taglio)
+    if (!fonte) return false
+    const { c } = this.banca.suono, fine = this.banca.suono.vocale ?? this.banca.suono.fine, q = proiezione(p,d,camera)
     const filtro = c.createBiquadFilter(), stereo = c.createStereoPanner?.() ?? c.createGain()
     filtro.type = 'lowpass'; filtro.frequency.value = q.taglio
     if (stereo.pan) stereo.pan.value = q.pan
@@ -260,5 +264,6 @@ export class VociVicine {
       filtro.disconnect(); stereo.disconnect()
       if (this.inVoce?.fonte === fonte) { this.inVoce = null; if (this.risposta) this.ritardo = .19 + Math.random() * .23 }
     })
+    return true
   }
 }

@@ -28,6 +28,7 @@ import { occludi, inverno } from './ombre.js'
 import { piantato, lasciati, posati } from './attrezzi-gente.js'
 import { corpo, vesti, CLASSE } from './materia.js'
 import { bordi } from './spigoli.js'
+import { accendi } from './lumi.js'
 import { Giranti, puleggia, sottoPiano, salaMacchine, rotaia, rulli, motoreABasso, armadio } from './meccanica.js'
 
 const PI = Math.PI, DIST = 2.5
@@ -132,7 +133,7 @@ const CIME = [['#d3222a', [[0, 1], [0.3, 0.1], [0.52, 0.1], [0.56, 1], [0.38, 1]
 function scatolata(C, testo, sotto, w, x, y, z, ry, { fondo = null, tinta: t = '#14336b', sotto: tenue = '#3a5f9e', monte = null, vetrata = false } = {}) {
   if (vetrata || w < 2) return false
   const T0 = monte ? testo : testo.toUpperCase(), k = w / 1024, X = (u) => (u - 512) * k, Y = (v) => (100 - v) * k, aria = 0.045, L = misura(T0, 'marca', aria); if (!L || (sotto && !misura(sotto, 'dritta'))) return false
-  const px = Math.min(monte ? 140 : 122, 780 / L), largo = L * px, mx = 580 - largo / 2 - 150, my = sotto ? 26 : 48, d = Math.min(0.09, Math.max(0.018, px * k * 0.075)), pezzo = (g, c, dz = 0.03) => C.add([[g.translate(0, 0, dz), x, y, z, 0, ry, 0]], T('lucido', c), false)
+  const px = Math.min(monte ? 140 : 122, 780 / L), largo = L * px, mx = 580 - largo / 2 - 150, my = sotto ? 26 : 48, d = Math.min(0.09, Math.max(0.018, px * k * 0.075)), pezzo = (g, c, dz = 0.03) => C.add([[g.translate(0, 0, dz), x, y, z, 0, ry, 0]], T('lucidoL', c), false)
   pezzo(lettere3D(T0, 'marca', px * k, X(580), Y(sotto ? 78 : 100), d, undefined, aria), t); if (sotto) pezzo(lettere3D(sotto, 'dritta', Math.min(48, 960 / misura(sotto, 'dritta')) * k, X(540), Y(164), d * 0.5, 0.003), tenue)
   if (monte) { pezzo(sagoma3D([[[-40, -100], [34, -14], [60, -50], [80, -28], [130, -100]]], k, X(mx), Y(my), d), monte); pezzo(sagoma3D([Array.from({ length: 22 }, (_, i) => [-8 + 17 * Math.cos(i / 11 * PI), -4 + 17 * Math.sin(i / 11 * PI)])], k, X(mx), Y(my), d), '#e8a31c') }
   else for (const [c, p] of CIME) pezzo(sagoma3D([p.map(([a, b]) => [a, -b])], 98 * k, X(mx), Y(my), d), c)
@@ -142,7 +143,7 @@ function scatolata(C, testo, sotto, w, x, y, z, ry, { fondo = null, tinta: t = '
 
 // ───────── Il cantiere: si aggiungono pezzi, alla fine si fondono per materiale
 export function cantiere(sito = {}) {
-  const G = new THREE.Group(), casse = new Map(), appoggi = [], giranti = new Giranti(), targhe = [], tratti = [], muri = (G.userData.muri = []), stazione = (G.userData.stazione = true), C = {
+  const G = new THREE.Group(), casse = new Map(), appoggi = [], giranti = new Giranti(), targhe = [], tratti = [], lumi = [], muri = (G.userData.muri = []), stazione = (G.userData.stazione = true), C = {
     G, appoggi, corda: sito.corda ?? (() => 3.7), suolo: sito.suolo ?? (() => 0), fune: sito.fune ?? sito.corda ?? (() => 3.7), passo: sito.passo ?? (() => 1), vFune: sito.vFune ?? 4.6, rampa: sito.rampa ?? 8.4, ...TINTE,
     /** Pezzi che girano (meccanica.js): attorno a `dove`, sull'asse `asse`, a `giri` radianti al secondo di linea. */
     gira(...q) { giranti.metti(...q) }, cinghia(...q) { giranti.cinghia(...q) },
@@ -157,7 +158,10 @@ export function cantiere(sito = {}) {
     /** Un tratto lungo (le rive del torrente) col dettaglio suo: `fini` finché si è entro `fin` metri da (x, z), poi `magri`. Tutti e due = [[pezzi, tinta]…]. */
     tratto(x, z, fin, fini, magri) { tratti.push({ x, z, fin, fini, magri }) },
     /** Fonde tutto: i pezzi grossi prendono l'occlusione, le minuterie spariscono oltre una certa distanza. */
+    /** Una lampada che di notte schiarisce quello che ha attorno (lumi.js); stesse voci di C.lume nei rifugi. */
+    lume(x, y, z, raggio = 1.6, colore = '#ffe2bd', come = {}) { lumi.push([x, y, z, raggio, colore, come]) },
     chiudi(fin = MISURE.minuterie, lato = 0.9) {
+      if (lumi.length) accendi(G, lumi)
       const vicino = new THREE.Group(), neve = new THREE.Group(); G.add(neve) // la neve e i vetri stanno a parte: l'occlusione dei muri li sporcherebbe
       for (const { m, ombra, fine, g } of casse.values()) {
         const o = new THREE.Mesh(mergeGeometries(g), fine ? inverno(m) : m); o.castShadow = ombra && m !== CLASSI.cristallo; o.receiveShadow = true; o.userData.lato = lato; if (m === CLASSI.cupola) o.castShadow = false; (m === CLASSI.neve || m === CLASSI.vetro || m === CLASSI.cupola ? neve : fine ? vicino : G).add(o)
@@ -496,7 +500,7 @@ function casetta(C, x, z, w, d, h, { muro = { k: 'intonaco', c: 0xe4e7ea }, tett
   rivesti(C, { x, z, w, d, s, h, u: -w * 0.18, tetto: !parapetto, verso })
   const v = [], t = [], g = [], n = Math.max(2, Math.round(d / 1.25)); for (let k = 0; k < n; k++) v.push([scatola(0.08, h - 1.4, d / n - 0.14), x + verso * (w / 2 + 0.01), s + h / 2 + 0.3, z - d / 2 + (k + 0.5) * d / n]); for (let k = 0; k <= n; k++) t.push([scatola(0.12, h - 1.2, 0.08), x + verso * (w / 2 + 0.02), s + h / 2 + 0.3, z - d / 2 + k * d / n * 0.999])
   for (let k = 1; k < d / 0.4; k++) g.push([scatola(0.014, h, 0.02), x - verso * (w / 2 + 0.003), s + h / 2, z - d / 2 + k * 0.4]); for (let k = 1; k < w / 0.4; k++) g.push([scatola(0.02, h, 0.014), x - w / 2 + k * 0.4, s + h / 2, z - d / 2 - 0.003])
-  C.add(v, C.vetro, false); C.minuto(t, C.chiaro); C.minuto(g, C.avorio); porta(C, x - w * 0.18, s + 0.08, z + d / 2 + 0.01, 1.0, 2.1, C.antracite); C.minuto([[scatola(0.3, 0.12, 0.14), x - w * 0.18, s + 2.4, z + d / 2 + 0.08]], C.luce); C.add([[scatola(w + 0.03, 0.5, d + 0.03), x, s + 0.32, z]], C.pannello2, false); C.minuto([[cil(0.04, 0.04, h, 8), x + w / 2 + 0.05, s + h / 2, z + d / 2 - 0.12]], C.chiaro)
+  C.add(v, C.vetro, false); C.minuto(t, C.chiaro); C.minuto(g, C.avorio); porta(C, x - w * 0.18, s + 0.08, z + d / 2 + 0.01, 1.0, 2.1, C.antracite); C.minuto([[scatola(0.3, 0.12, 0.14), x - w * 0.18, s + 2.4, z + d / 2 + 0.08]], C.luce); C.lume(x - w * 0.18, s + 2.25, z + d / 2 + 0.4, 1.7, '#ffdcae', { giu: 1, forza: 1.3 }); C.add([[scatola(w + 0.03, 0.5, d + 0.03), x, s + 0.32, z]], C.pannello2, false); C.minuto([[cil(0.04, 0.04, h, 8), x + w / 2 + 0.05, s + h / 2, z + d / 2 - 0.12]], C.chiaro)
   { // il retro: porta di servizio di lamiera, finestrella alta, griglia dell'aria, lampada, quadro con la guaina
     const zr = z - d / 2, u = x + w * 0.2, q = (dx, y, sp, ...a) => [x + dx, s + y, zr - sp, ...a], lam = []; for (let k = 0; k < 7; k++) lam.push([scatola(0.5, 0.012, 0.03), ...q(-w * 0.27, h - 0.72 + k * 0.055, 0.03)])
     C.minuto([[scatola(0.94, 2.05, 0.05), u, s + 1.1, zr - 0.02]], C.pannello); C.minuto([[scatola(0.07, 2.14, 0.09), u - 0.5, s + 1.12, zr - 0.03], [scatola(0.07, 2.14, 0.09), u + 0.5, s + 1.12, zr - 0.03], [scatola(1.07, 0.07, 0.09), u, s + 2.18, zr - 0.03], [scatola(0.62, 0.46, 0.03), ...q(-w * 0.27, h - 0.55, 0.01)], ...[0.5, 1.7].map((y) => [cil(0.016, 0.016, 0.14, 6), u + 0.46, s + y, zr - 0.07])], C.grigio)
@@ -707,7 +711,7 @@ function varchiCabinovia(C) {
   C.add([[cil(0.18, 0.18, 1.75, 12), -8.89, 1.02, z]], C.giallo)
   for (let k = 0; k < 18; k++) C.minuto([[scatola(4.56, 0.055, 0.31), -6.99, 3.345, z + (k - 8.5) * 0.316]], k % 3 ? C.asse : C.asse3)
   for (const q of [-1, 1]) {
-    C.minuto([[scatola(0.8, 0.035, 0.13), x, 3.3, z + q * 1.8]], C.luce)
+    C.minuto([[scatola(0.8, 0.035, 0.13), x, 3.3, z + q * 1.8]], C.luce); C.lume(x, 3.1, z + q * 1.8, 2.2, '#ffecd4', { giu: 1, forza: 1.2 })
     C.minuto([[cil(0.187, 0.187, 0.043, 12), -8.89, 1.02 + q * 0.79, z]], gomma)
   }
   varchiOvovia(C, x, z)
@@ -811,7 +815,7 @@ function padiglione(C) {
     }
     gomma.push([scatola(3.1, 0.046, 0.06), x, 2.69, z1 - 0.083])
     guide.push([scatola(3.08, 0.018, 0.12), x, 0.036, z1 - 0.024], [scatola(1.26, 0.2, 0.18), x, 3.65, zc])
-    C.minuto([[scatola(1.2, 0.05, 0.16), x, 3.53, zc]], C.luce)
+    C.minuto([[scatola(1.2, 0.05, 0.16), x, 3.53, zc]], C.luce); C.lume(x, 3.3, zc, 2.2, '#ffecd4', { giu: 1, forza: 1.2 })
     // Solo la faccia superiore. Il pavé segue la neve anche se la piazzola scende.
     for (let j = 0; j < 5; j++) for (let i = 0; i < 10; i++) {
       const u = x + (i - 4.5) * 0.31, z = z1 + 0.167 + j * 0.26, g = new THREE.PlaneGeometry(0.303, 0.253).rotateX(-PI / 2)
@@ -931,7 +935,7 @@ function salone(C, D) {
   }
   C.add(telaio, C.chiaro); C.minuto(fini, C.grigio); C.add(vetri, C.cupola, false)
   // il tetto: travi, lastra, parapetto bianco, neve dentro, sfiati
-  const travi = [], lampade = []; for (let k = 0; k <= nz; k++) travi.push([scatola(w, 0.34, 0.18), x, h - 0.5, z - Z + k * d / nz]); for (let k = 0; k < nz; k++) for (const u of [-0.3, 0, 0.3]) lampade.push([scatola(2.6, 0.05, 0.16), x + u * w, h - 0.72, z - Z + (k + 0.5) * d / nz]); C.add(travi, C.chiaro, false); C.add(lampade, C.luce, false)
+  const travi = [], lampade = []; for (let k = 0; k <= nz; k++) travi.push([scatola(w, 0.34, 0.18), x, h - 0.5, z - Z + k * d / nz]); for (let k = 0; k < nz; k++) for (const u of [-0.3, 0, 0.3]) { lampade.push([scatola(2.6, 0.05, 0.16), x + u * w, h - 0.72, z - Z + (k + 0.5) * d / nz]); if (!u) C.lume(x, h - 1, z - Z + (k + 0.5) * d / nz, 3.4, '#ffecd4', { giu: 1, forza: 1.1 }) } C.add(travi, C.chiaro, false); C.add(lampade, C.luce, false)
   C.add([[scatola(w + 0.5, 0.3, d + 0.5), x, h - 0.15, z]], C.pannello2); for (const l of [-1, 1]) C.add([[scatola(0.3, 0.75, d + 0.6), x + l * (X + 0.12), h + 0.2, z], [scatola(w + 0.6, 0.75, 0.3), x, h + 0.2, z + l * (Z + 0.12)]], C.bianco)
   C.add([[scatola(w - 0.1, 0.3, d - 0.1, 0.1), x, h + 0.14, z]], C.neve); C.add([[cil(0.35, 0.35, 0.8, 12), x - 6, h + 0.6, z - 7], [cil(0.35, 0.35, 0.8, 12), x + 5, h + 0.6, z + 8], [scatola(2.2, 0.9, 1.6), x + 3, h + 0.65, z - 6]], C.grigio)
   // i binari blu con le cabine parcheggiate: sagome leggere, appese alla guida

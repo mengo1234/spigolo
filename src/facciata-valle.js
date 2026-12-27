@@ -36,11 +36,11 @@ export function pelleFacciata(C, { x, w, davanti, su, buchi }) {
   C.minuto(fughe, giunto)
   // la soletta che sporge: scossalina di lamiera, gocciolatoio, gronda, pluviali e faretti incassati
   const bordo = z0 + 3.3, y = 3.82 + su, W = w + 1.2; C.add([[box(W + 0.06, 0.09, 0.07), x, y + 0.225, bordo + 0.02], [box(W + 0.02, 0.05, 0.03), x, y - 0.2, bordo + 0.012]], lam, false)
-  C.minuto([[box(W - 0.3, 0.02, 0.03), x, y - 0.222, bordo - 0.16]], nero); const luci = [], ghiere = []; for (let k = 0; k < n * 2; k++) { const c = X0 - p / 4 + k * p / 2; luci.push([cil(0.07, 0.012, 14), c, y - 0.232, z0 + 1.7]); ghiere.push([cil(0.095, 0.02, 14), c, y - 0.228, z0 + 1.7]) } C.minuto(ghiere, chiara); C.minuto(luci, C.luce)
+  C.minuto([[box(W - 0.3, 0.02, 0.03), x, y - 0.222, bordo - 0.16]], nero); const luci = [], ghiere = []; for (let k = 0; k < n * 2; k++) { const c = X0 - p / 4 + k * p / 2; luci.push([cil(0.07, 0.012, 14), c, y - 0.232, z0 + 1.7]); ghiere.push([cil(0.095, 0.02, 14), c, y - 0.228, z0 + 1.7]); if (k % 2) C.lume(c, y - 0.4, z0 + 1.5, 2.6, '#ffe6c4', { giu: 1, forza: 1.1 }) } C.minuto(ghiere, chiara); C.minuto(luci, C.luce)
   const mezzo = Array.from({ length: n - 1 }, (_, k) => X0 + (k + 0.5) * p).filter((c) => !buchi.some(([a, b]) => c > a - 0.8 && c < b + 0.8)).sort((a, b) => Math.abs(a - x - w * 0.3) - Math.abs(b - x - w * 0.3))[0] ?? x + w / 2 - 0.7 // fra due finestre e mai davanti a un portone
   const tubi = [], staffe = []; for (const c of [x - w / 2 + 0.35, x + w / 2 - 0.35, mezzo]) { tubi.push([cil(0.055, y - 0.25, 12), c, (y - 0.2) / 2 + 0.02, z0 + 0.12], [cil(0.055, 0.3, 12), c, 0.1, z0 + 0.2, 0.9, 0, 0]); for (const h of [0.7, 2.4, 4.0, 5.6]) staffe.push([cil(0.07, 0.035, 12), c, h, z0 + 0.12], [box(0.05, 0.03, 0.12), c, h, z0 + 0.06]) } C.add(tubi, chiara, false); C.minuto(staffe, lam)
   // le lampade a muro, che illuminano sopra e sotto
-  const corpi = [], lumi = []; for (let k = 0; k < buchi.length; k++) for (const l of [-1, 1]) { const c = l < 0 ? buchi[k][0] - 0.55 : buchi[k][1] + 0.55; corpi.push([box(0.13, 0.34, 0.13), c, 2.25, z0 + 0.09]); for (const s of [-1, 1]) lumi.push([box(0.1, 0.01, 0.1), c, 2.25 + s * 0.173, z0 + 0.09]) } C.add(corpi, lam, false); C.minuto(lumi, C.luce)
+  const corpi = [], lumi = []; for (let k = 0; k < buchi.length; k++) for (const l of [-1, 1]) { const c = l < 0 ? buchi[k][0] - 0.55 : buchi[k][1] + 0.55; C.lume(c, 2.25, z0 + 0.42, 1.7, '#ffdcae', { forza: 1.2 }); corpi.push([box(0.13, 0.34, 0.13), c, 2.25, z0 + 0.09]); for (const s of [-1, 1]) lumi.push([box(0.1, 0.01, 0.1), c, 2.25 + s * 0.173, z0 + 0.09]) } C.add(corpi, lam, false); C.minuto(lumi, C.luce)
 }
 /** Il cuscino di neve su un davanzale: tondo, con l'orlo che ondeggia. */
 const mergiato = (L, d, h, seme) => griglia(Math.round(L / 0.3), 5, (i, j) => { const t = i / Math.round(L / 0.3), v = j / 5, a = v * PI, e = Math.min(1, Math.min(t, 1 - t) * 9) ** 0.5, k = (0.75 + 0.35 * Math.sin(t * 13 + seme * 3) * Math.sin(t * 5 + seme)) * e; return [(t - 0.5) * L, h * k * Math.sin(a) ** 0.7, Math.cos(a) * d * (0.8 + 0.2 * k)] })
@@ -53,6 +53,7 @@ export function negozio(C, { x, z, w, d, davanti, su = 0 }, scatola, intonaco, a
   C.add([[box(L, y0 + 0.4, P), m, (y0 - 0.4) / 2, davanti - P / 2]], C.cemento, false)
   C.add([[box(L, 0.03, P), m, y0 + 0.015, davanti - P / 2]], D(C.larice3), false); C.add([[box(L, y1 - y0, 0.05), m, (y0 + y1) / 2, fondo + 0.03]], D(T('legno', 0xd2a873)), false)
   // telai: montanti profondi, zoccolo, traverso; al centro la porta a due ante coi maniglioni
+  for (const u of [0.2, 0.5, 0.8]) C.lume(a + L * u, 1.7, davanti + 0.5, 2.3, '#ffd7a2', { forza: 0.9 }) // la vetrina accesa rischiara il marciapiede
   const telai = [], vetri = [], n = 10, p = L / n, zt = davanti - 0.12, dp = 5
   for (let k = 0; k <= n; k++) telai.push([box(k === dp - 1 || k === dp + 1 ? 0.11 : 0.07, y1 - y0, 0.13), a + k * p, (y0 + y1) / 2, zt])
   for (const [y, h] of [[y0 + 0.05, 0.1], [y1 - 0.05, 0.1]]) telai.push([box(L, h, 0.13), m, y, zt]); telai.push([box(L, 0.05, 0.08), m, 2.18, zt])

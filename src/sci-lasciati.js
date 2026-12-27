@@ -86,6 +86,8 @@ export class SciLasciati {
     for (const [j, p] of n.paio.pezzi.entries()) p.colpo(c.vx * 0.4 + (j ? 1 : -1) * k * -0.7, c.vz * 0.4 + (j ? 1 : -1) * s * 0.7, p.x + s * 0.3 * (j ? 1 : -1), p.z, 0.8); this.tonfo?.(n.x, n.z, 1)
   }
   botto({ x, z, r = 3, forza = 1 }) { for (const p of this.vivi()) { const a = p.x - x, b = p.z - z, l = Math.hypot(a, b), k = 1 - l / (r * 1.5); if (k > 0 && !p.mano) p.colpo(a / (l || 1) * 9 * k * forza, b / (l || 1) * 9 * k * forza, x + (Math.random() - 0.5), z + (Math.random() - 0.5), 5 * k * forza) } for (const q of [...this.altri]) if (q.dritto) { const a = q.x - x, b = q.z - z, l = Math.hypot(a, b); if (l < r * 1.3) this.abbatti(q, a / (l || 1) * 4 * forza, b / (l || 1) * 4 * forza) } }
+  /** Quello che chi scia deve girare (cervello.js): gli attrezzi a terra, visti come uno fermo. */
+  ingombri() { const L = (this.terra ??= []); L.length = 0; for (const q of this.miei ? [this.miei, ...this.altri] : this.altri) for (const p of q.paio?.pezzi ?? []) if (!p.mano) { const o = (p.ingombro ??= { vivo: true, stato: 'fermo', giu: 0, vc: 0, yaw: 0, i: -1 }); o.x = p.x; o.z = p.z; L.push(o) } return L }
   vivi() { const L = this.pezzi; L.length = 0; for (const q of this.miei ? [this.miei, ...this.altri] : this.altri) if (q.paio) L.push(...q.paio.tutti); return L }
   /** Il paio (e il pezzo) più vicino che si può prendere: { q, p }. */
   vicino(x, z, r = 2.2) { let m = null, l = r; for (const q of this.miei ? [this.miei, ...this.altri] : this.altri) for (const p of q.paio ? q.paio.pezzi : [q]) { if (p.mano || q.cade) continue; const k = Math.hypot(p.x - x, p.z - z) - (q.mio ? 0.8 : 0); if (k < l) { l = k; m = { q, p } } } return m }
@@ -94,7 +96,7 @@ export class SciLasciati {
   passo(dt, c, quieto, gente, d) {
     for (const q of this.altri) if (q.cade) { this.cade(q, dt); break }
     const L = this.vivi(); let mosso = false; for (const p of L) {
-      if (p.mano) continue; if (gente && Math.hypot(p.x - c.x, p.z - c.z) < 70) { for (const n of gente) if (n.vivo && !n.fermo && Math.abs(n.x - p.x) < 0.9 && Math.abs(n.z - p.z) < 0.9 && !(p.t < (p.libero ?? 0))) { const v = Math.min(8, n.v ?? 3); if (v > 1) { p.libero = p.t + 1.2; p.colpo(Math.sin(n.yaw) * v * 0.45, Math.cos(n.yaw) * v * 0.45, n.x, n.z, 0.8 + 0.1 * v); this.tonfo?.(p.x, p.z, 0.6) } } }
+      if (p.mano) continue; if (gente && Math.hypot(p.x - c.x, p.z - c.z) < 70) { for (const n of gente) if (n.vivo && !n.fermo && Math.abs(n.x - p.x) < 1.3 && Math.abs(n.z - p.z) < 1.3 && p.sopra(n.x, n.z, 0.35) /* la sagoma vera, più mezzo passo di chi scia */ && !(p.t < (p.libero ?? 0))) { const v = Math.min(8, n.v ?? 3); if (v > 1) { p.libero = p.t + 1.2; p.colpo(Math.sin(n.yaw) * v * 0.45, Math.cos(n.yaw) * v * 0.45, n.x, n.z, 0.8 + 0.1 * v); this.tonfo?.(p.x, p.z, 0.6) } } }
       if (d && !d.piedi && d.v > 1 && !d.aria && !(p.t < (p.libero ?? 0)) && Math.hypot(d.x - p.x, d.z - p.z) < 0.7) { p.libero = p.t + 1; const a = d.corsa ?? d.rotta; p.colpo(Math.sin(a) * d.v * 0.5, -Math.cos(a) * d.v * 0.5, d.x, d.z, 0.8 + 0.1 * d.v); d.v *= 0.93; d.scossa = Math.min(1, (d.scossa ?? 0) + 0.2); this.tonfo?.(p.x, p.z, 0.8) }
       if (p.sveglio) { mosso = true; const N = (p.n ??= { v: 0, giro: 0, affondo: 0 }); N.x = p.x; N.z = p.z; neveSotto(N, this.M, this.M.piste.vicina(p.x, p.z, (p.via ??= {})), dt, LEGGERO); p.passo(dt, N); if (p.tocco) { this.tonfo?.(p.x, p.z, p.tocco); p.tocco = 0 } else if (p.alto <= 0 && Math.hypot(p.vx, p.vz) > 1.2) this.striscia?.(p) } else p.passo(dt)
     }
