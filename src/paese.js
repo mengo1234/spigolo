@@ -25,7 +25,8 @@ import { materiali } from './edile.js'
 import { strade, materialiStrade, Tela, granito } from './strade.js'
 import { SteccatiPaese, STANGHE, LATO } from './steccati-paese.js'
 import { costaEnzian } from './costa-enzian.js'
-import { FERMATA, tettoFermata, bandieraNazione } from './fermata.js'
+import { FERMATA, tettoFermata, NAZIONI } from './fermata.js'
+import { drappi } from './bandiere.js'
 
 /** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome; rastrelli [angolo dal davanti, metri]: da dove si cerca posto per le rastrelliere. */
 const POSTI = {
@@ -728,16 +729,17 @@ export class Paese {
   }
   /** Le otto bandiere sul bordo della terrazza, dove finisce la pista: il filo è quello vero, qualche metro più vicino alla stazione: nel gioco la pista finisce prima. */
   bandiere() {
-    const quota = this.suolo(284, -1300)
+    const quota = this.suolo(284, -1300), stoffe = []
     for (let k = 0; k < 8; k++) {
       let x = 285.5 + k * 2.4, z = -1308; for (let n = 0; n < 40 && this.suolo(x, z) < quota - 0.75 && this.margine(x, z + 0.8) < -1; n++) z += 0.4
       if (this.suolo(x, z) < quota - 2.2) continue
       const { T } = this.zona(x, z), y = this.suolo(x, z), P = posa(x, z, -0.42), ferro = col(0xb9bec4)
-      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, b = a + Math.PI / 3, p = (t, h, r) => P(r * Math.sin(t), y + h, r * Math.cos(t)); T.quad(p(a, -0.6, 0.06), p(b, -0.6, 0.06), p(b, 8.3, 0.035), p(a, 8.3, 0.035), ferro) }
+      for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, b = a + Math.PI / 6, p = (t, h, r) => P(r * Math.sin(t), y + h, r * Math.cos(t)); T.quad(p(a, -0.6, 0.06), p(b, -0.6, 0.06), p(b, 8.3, 0.035), p(a, 8.3, 0.035), ferro) }
       scatola(T, P, 0, y + 8.36, 0, 0.12, 0.12, 0.12, col(0xd9a825)); scatola(T, P, 0.66, y + 8.06, 0, 1.3, 0.04, 0.04, ferro)
-      for (const [a, b, c, d, h] of bandieraNazione(k)) T.quad(...[a, b, c, d].map(([u, v, w]) => P(u, y + v, w)), col(h))
+      stoffe.push({ p: P(0.07, y + 8.02, 0), w: 1.25, h: 3.5, d: NAZIONI[k], giro: P.giro ?? -0.42, braccio: true })
       this.occupa(x, z, 3); this.mondo.contatti?.aggiungi([[x, z, 0.09]])
     }
+    if (stoffe.length) this.gruppo.add(drappi(stoffe))
   }
 
   /** La chiesetta sotto il passo: muri crema con gli angoli rosati, tetto di scandole grigie e la torretta rossa. */

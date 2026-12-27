@@ -15,6 +15,11 @@ import { Brecce } from './breccia.js'
 import { Crolli } from './crolli.js'
 import { compilaPrima } from './ombre.js'
 import { striscione, bandierine } from './striscione.js'
+import { drappi } from './bandiere.js'
+import { fondi, tinto } from './oggetti.js'
+import { tronco } from './scorza.js'
+import { berretto } from './legno-tondo.js'
+import { LUCE } from './luce.js'
 
 /** Quali rifugi fanno festa. La prima è quella grande, accanto alla cabinovia di partenza. */
 const FESTE = [
@@ -83,6 +88,17 @@ export function neveVista(mondo, q, oltre = 12) {
   const neve = legge(H); neve.cima = legge(A); return neve // cima: la cosa più alta sopra quel punto (i tetti)
 }
 const matLuce = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), matFilo = new THREE.MeshStandardMaterial({ color: 0x1d2025, roughness: .8 }), matCose = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72, side: THREE.DoubleSide })
+// La lampadina: vetro dipinto acceso da dentro (chiaro in mezzo, colore pieno verso il bordo, un riflesso di cielo), portalampada nero. Di giorno non abbaglia, di notte sì
+matLuce.onBeforeCompile = (s) => {
+  s.uniforms.uGiornoL = LUCE.uGiorno; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vNl,vPl; varying float vYl;')
+    .replace('#include <project_vertex>', '#include <project_vertex>\nvNl=normalMatrix*mat3(instanceMatrix)*normal; vPl=mvPosition.xyz; vYl=position.y;')
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vNl,vPl; varying float vYl; uniform vec4 uGiornoL;')
+    .replace('#include <opaque_fragment>', `{ vec3 n=normalize(vNl), v=normalize(-vPl); float f=max(0.,dot(n,v)), su=max(0.,dot(n,normalize(mat3(viewMatrix)*vec3(.3,.9,.25)))); vec3 c=outgoingLight/1.7;
+      vec3 vetro=c*mix(.34,.95,pow(f,1.3))+vec3(1.,.93,.80)*smoothstep(.80,1.,f)*.38; vetro*=mix(.92,1.75,uGiornoL.w); vetro+=(pow(su,26.)*.55+pow(1.-f,4.)*.16)*(1.-.8*uGiornoL.w);
+      outgoingLight=mix(vetro,vec3(.018,.020,.024)+.05*su*(1.-.8*uGiornoL.w),smoothstep(.0255,.0275,vYl)); }\n#include <opaque_fragment>`)
+}
+matLuce.customProgramCacheKey = () => 'lampadina'
+const LAMPADINA = new THREE.LatheGeometry([[0, -.047], [.013, -.045], [.025, -.036], [.032, -.022], [.0335, -.006], [.029, .010], [.021, .021], [.0165, .026], [.0175, .027], [.0175, .046], [.012, .052], [0, .053]].map(([a, b]) => new THREE.Vector2(a, b)), 14)
 const COLORI_LUCE = ['#ff3b30', '#ffd21f', '#35e06a', '#2fa8ff', '#ff4fd0', '#ffffff'].map((c) => new THREE.Color(c).multiplyScalar(1.7)), CALDA = new THREE.Color('#ffd9a0').multiplyScalar(1.5), SCI = ['#d8232a', '#1668d0', '#f2b01e', '#10a37f', '#7b2d8e', '#ff6a1a', '#eef1f4']
 /** Fili di lampadine e bandierine fra i pali: una maglia per i fili, una per le lampadine, una per le stoffe. */
 function festoni(G, W, D, grande, tranquilla) {
@@ -97,18 +113,10 @@ function festoni(G, W, D, grande, tranquilla) {
   else { tira([-X, 3.35, Z], [X, 3.35, Z], .4); tira([-X, 3.35, -Z], [-X, 3.35, Z], .35); tira([X, 3.35, -Z], [X, 3.35, Z], .35); if (!tranquilla) { tira([-X, 3.2, -Z], [X, 3.3, Z], .55, true); tira([X, 3.2, -Z], [-X, 3.3, Z], .55, true) } else tira([-X, 3.25, -Z], [X, 3.3, Z], .5) }
   const gf = new THREE.BufferGeometry(); gf.setAttribute('position', new THREE.Float32BufferAttribute(filo, 3)); gf.computeVertexNormals(); const f = new THREE.Mesh(gf, matFilo); G.add(f)
   let stoffe = null; if (lembi.length) G.add(stoffe = bandierine(lembi))
-  const luci = new THREE.InstancedMesh(new THREE.SphereGeometry(.034, 8, 6).scale(1, 1.25, 1), matLuce, lampade.length); lampade.forEach((p, i) => { luci.setMatrixAt(i, M4.makeTranslation(...p)); luci.setColorAt(i, tranquilla ? CALDA : COLORI_LUCE[i % 6]) }); luci.frustumCulled = false; G.add(luci)
-  const palo = new THREE.InstancedMesh(new THREE.CylinderGeometry(.045, .062, 1, 9).translate(0, .5, 0), new THREE.MeshStandardMaterial({ color: 0x6b4a30, roughness: .85 }), pali.length); pali.forEach(([x, z, h], i) => palo.setMatrixAt(i, M4.makeScale(1, h, 1).setPosition(x, 0, z))); palo.castShadow = true; palo.userData.urto = true; G.add(palo)
+  const luci = new THREE.InstancedMesh(LAMPADINA, matLuce, lampade.length); lampade.forEach((p, i) => { luci.setMatrixAt(i, M4.makeTranslation(...p)); luci.setColorAt(i, tranquilla ? CALDA : COLORI_LUCE[i % 6]) }); luci.frustumCulled = false; G.add(luci)
+  // pali di larice con la corteccia, storti ognuno a modo suo, e la neve in testa
+  const palo = fondi(pali.flatMap(([x, z, h], i) => [tronco([x, -.05, z], [x + .02 * Math.sin(i * 2.3), h, z], .056, i * 3 + 5, true, 10), tinto(berretto(.056, .06 + .02 * (i % 2), i + 2).translate(x + .02 * Math.sin(i * 2.3), h, z), '#eef3fa')])); palo.userData.urto = true; palo.geometry.setIndex(Array.from({ length: palo.geometry.attributes.position.count }, (_, i) => i)) /* gli appoggi leggono i triangoli dall'indice */; G.add(palo)
   return { luci, n: lampade.length, pali, lampade, stoffe }
-}
-/** Le bandiere del Tirolo (bianco sopra, rosso sotto), che sventolano: una maglia sola. */
-function bandiere(G, punti) {
-  const N = 9, R = 5, uno = (N + 1) * R, pos = new Float32Array(punti.length * uno * 3), col = new Float32Array(pos.length), idx = []
-  punti.forEach((_, b) => { for (let r = 0; r < R; r++) for (let i = 0; i <= N; i++) { const k = b * uno + r * (N + 1) + i; C.set(r < R / 2 - .1 && r !== 2 ? '#f5f5f3' : '#c8141d'); if (r === 2) C.set('#c8141d'); col.set([C.r, C.g, C.b], k * 3); if (r < R - 1 && i < N) idx.push(k, k + N + 1, k + 1, k + 1, k + N + 1, k + N + 2) } })
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); const nor = new Float32Array(pos.length); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3).setUsage(THREE.DynamicDrawUsage)); g.setIndex(idx)
-  const o = new THREE.Mesh(g, matCose); o.frustumCulled = false; o.castShadow = true; G.add(o)
-  const sventola = (t) => { for (let b = 0; b < punti.length; b++) { const [x, y, z] = punti[b]; for (let r = 0; r < R; r++) for (let i = 0; i <= N; i++) { const k = (b * uno + r * (N + 1) + i) * 3, u = i / N, f = u * 6 - t * 7 + b * 2 + r * .25; pos[k] = x + u * 1.5; pos[k + 1] = y - r * .225 - u * u * .22 + .06 * u * Math.sin(u * 7 - t * 6 + b); pos[k + 2] = z + .26 * u * Math.sin(f); const d = .26 * u * Math.cos(f) * 4; nor[k] = -d / Math.hypot(1, d); nor[k + 1] = 0; nor[k + 2] = 1 / Math.hypot(1, d) } } g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true }
-  sventola(0); return sventola
 }
 /** La fisarmonica fra le mani del suonatore: il mantice si apre e si chiude con le mani. */
 const LACCA = new THREE.MeshStandardMaterial({ color: 0xa31219, roughness: .22, metalness: .1 }), AVORIO = new THREE.MeshStandardMaterial({ color: 0xf1ece0, roughness: .35 }), PIEGA = [new THREE.MeshStandardMaterial({ color: 0x1b1c20, roughness: .8 }), new THREE.MeshStandardMaterial({ color: 0x6b0e14, roughness: .7 })], ORO = new THREE.MeshStandardMaterial({ color: 0xc9a14a, roughness: .3, metalness: .9 })
@@ -124,7 +132,7 @@ function monta(festa, q) {
   const { mondo, persone } = festa, suolo = neveVista(mondo, q), T = terrazza(q.nome, q.w, q.d, suolo), { G, S } = T, W = q.w, D = q.d, tranquilla = q.nome === 'Kalcheralm'
   G.position.set(q.x, q.y, q.z); G.rotation.y = q.rot; G.updateMatrixWorld(true)
   const cr = Math.cos(q.rot), sr = Math.sin(q.rot), mondoDa = (u, v) => [q.x + u * cr + v * sr, q.z - u * sr + v * cr], libero = (u, v, margine = -1) => { const [x, z] = mondoDa(u, v); return mondo.piste.vicina(x, z).margine < margine && !mondo.paese?.occupato(x, z) && Math.abs(suolo(u, v)) < 3.2 }
-  const F = festoni(G, W, D, q.grande, tranquilla), sventola = bandiere(G, (q.grande ? F.pali : F.pali.slice(2, 3)).map(([x, z, h]) => [x, h - .1, z]))
+  const F = festoni(G, W, D, q.grande, tranquilla), bandiere = drappi((q.grande ? F.pali : F.pali.slice(2, 3)).map(([x, z, h], i) => ({ p: [x + .06, h - .12, z], w: 1.5, h: 1, d: ['tirolo', 'sudtirolo', 'italia', 'tirolo'][i] }))); G.add(bandiere)
   let telo = null
   if (S.cosa.insegna) { const [testo, sotto, largo] = S.cosa.insegna, x = W / 2 - .2, y = q.grande ? 5.16 : 3.5; telo = striscione({ testo, sotto: sotto || 'Griaß enk · Benvenuti', largo, pali: [[-x, y, -D / 2 + .2], [x, y, -D / 2 + .2]], tinte: { Kalcheralm: 'verde', Saxnerhütte: 'blu' }[q.nome] ?? 'rosso' }); G.add(telo) }
   // il lato libero dove stanno i bambini, l'angelo di neve e gli sci da infilare: fuori pista e in piano
@@ -155,7 +163,7 @@ function monta(festa, q) {
   // dove si poggiano i piedi: pedana, palco, neve; chi balla su un tavolo o su una panca resta su quel piano
   const suoloDi = (x, z, p) => { if (p?.d.suolo && p.rif?.stato === 'festa') return p.d.suolo(x, z, p); if (p?.d.sul || p?.d.fa === 'dj' || p?.d.fa === 'fisa') { if (p.rif?.stato === 'festa' && !p.m.giu) return p.d.y ?? 0 } if (p?.d.fa === 'siede' && p.rif?.stato === 'festa') return p.d.y ?? 0; return dentro(x, z) ? 0 : suolo(x, z) }
   const bolle = new Map(Object.entries(FRASI).map(([k, l]) => [k, l.map((t) => { const f = fumetto(t); f.material.depthTest = true; f.material.sizeAttenuation = false; f.visible = false; G.add(f); return f })]))
-  const scena = { G, S, telo, stoffe: F.stoffe, aloni, gente: S.gente, luci: F.luci, lampadine: F.n, sventola, bolle, battuta: -1, male, tranquilla, coriandoli: q.grande ? coriandoli(G) : null, mantice, sciTavola: null, fermi: null }
+  const scena = { G, S, telo, stoffe: F.stoffe, aloni, gente: S.gente, luci: F.luci, lampadine: F.n, bolle, battuta: -1, male, tranquilla, coriandoli: q.grande ? coriandoli(G) : null, mantice, sciTavola: null, fermi: null }
   scena.gruppo = persone.gruppo({
     G, nome: q.nome, gente: S.gente, suolo: suoloDi, ostacoli: S.ostacoli, musica: true, seme: q.nome.length * 7, scene: {
       nasce(g, P) { for (const f of S.quandoNasce) f(g); scena.fermi = g.posate = S.fermi.map((f) => { const h = f.via ? null : P.cose.prendi(f.tipo), m = new THREE.Matrix4().multiplyMatrices(G.matrixWorld, M4.compose(P3.set(f.x, f.y, f.z), Q.setFromEuler(EU.set(f.su ?? 0, f.giro, f.rollio ?? 0, 'YXZ')), S3)); EU.order = 'XYZ'; if (h) P.cose.apparecchia(h, m, f.pieno ?? 1); const e = m.elements; return { h, f, tipo: f.tipo, via: f.via, m, pieno: f.pieno ?? 1, x: e[12], y: e[13], z: e[14] } }); g.smosso = false; g.pedana = { w: W, d: D }; g.piani = S.piani; if (S.sci) scena.sciTavola = { h: P.cose.prendi('sci'), b: S.sci.gente.map(() => P.cose.prendi('grappino')) } },
@@ -275,7 +283,7 @@ export class Festa {
 
   anima(q, b, dt, dist) {
     const S = q.scena, B = Math.floor(b), zitta = this.tace > 0
-    S.sventola(b * 60 / 132); const ora = this.prima / 1000; S.telo?.userData.passo(ora); S.stoffe?.userData.passo(ora)
+    const ora = this.prima / 1000; S.telo?.userData.passo(ora); S.stoffe?.userData.passo(ora)
     if (B !== S.battuta) { // a ogni colpo di cassa le lucine cambiano colore
       S.battuta = B
       if (!S.tranquilla && !zitta) { for (let i = 0; i < S.lampadine; i++) S.luci.setColorAt(i, COLORI_LUCE[(i + B) % 6]); S.luci.instanceColor.needsUpdate = true; if (eHey(b)) this.spara(S) }

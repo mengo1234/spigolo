@@ -54,7 +54,7 @@ const stampato = (M, m, neve = 0) => ({ base: M.B.stampe, c: new THREE.Color(m.c
 // ───────── Il cantiere
 /** Raccoglie i pezzi per materiale. Tre gruppi: 0 la struttura, 1 i particolari (spariscono da lontano, senza ombra), 2 gli arredi. */
 export class Cantiere {
-  constructor() { this.maglie = new Map(); this.M4 = new THREE.Matrix4(); this.pila = []; this.gente = []; this.attrezzi = []; this.cartelli = []; this.scolpite = []; this.fumi = []; this.gruppo = 0; this.n = 0; this.nc = 0; this.muri = []; this.piani = []; this.sentieri = []; this.gocce = []; this.soglie = []; this.battuti = []; this.piedi = []; this.commesse = []; this.zitto = 0 }
+  constructor() { this.maglie = new Map(); this.M4 = new THREE.Matrix4(); this.pila = []; this.gente = []; this.attrezzi = []; this.cartelli = []; this.scolpite = []; this.fumi = []; this.drappi = []; this.gruppo = 0; this.n = 0; this.nc = 0; this.muri = []; this.piani = []; this.sentieri = []; this.gocce = []; this.soglie = []; this.battuti = []; this.piedi = []; this.commesse = []; this.zitto = 0 }
   /** Lascia scritto che cosa c'è qui, nel sistema di adesso: pezzi.js lo rifà per davvero quando ci si avvicina. */
   segna(o) { if (!this.zitto && this.gruppo < 2) { const e = this.M4.elements; o.e = [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10], e[12], e[13], e[14]]; o.n = ++this.nc; this.commesse.push(o) } }
   /** Quello che `fai` monta non lascia commesse. */
@@ -146,6 +146,8 @@ export class Cantiere {
   trave(a, b, lato, m) { this.asta(a, b, lato, lato, m) }
   /** Un ritaglio del foglio delle stampe: quattro angoli e la casella (con quanta usarne). */
   ritaglia(m, nome, a, b, c, d, [u0, u1, v0, v1] = [0, 1, 0, 1]) { this.quad(m, a, b, c, d, ritaglio(nome, u0, u1, v0, v1)) }
+  /** Una bandiera di stoffa (bandiere.js): l'angolo in alto dal lato dell'asta, larga e alta, il nome della stampa. */
+  drappo(x, y, z, w, h, d) { const e = this.M4.elements; this.drappi.push({ p: [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]], w, h, d }) }
   /** Da qui esce il fumo; con `vampa` qui c'è invece una fiamma alta tanto (fiamme.js). */
   fuma(x, y, z, vampa = 0) { const e = this.M4.elements; this.fumi.push([e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14], vampa]) }
   /** Scatola diritta (o girata), col lato lungo che decide la vena. */
@@ -197,7 +199,7 @@ export class Cantiere {
     const maglie = [...this.maglie.values()].filter((q) => q.n).map((q) => ({ tipo: q.tipo, g: q.g, v: q.v.slice(0, q.n), lato: q.larga ? 2.2 : q.g ? Math.max(1.5, lato) : lato, ombra: q.g !== 1 && q.tipo !== 'vetro' && !['lastra', 'orme', 'pesta'].includes(q.tipo) }))
     const elenco = (L) => L.map(([t, w, m, o]) => [t, w, [...m.elements], o])
     return { maglie, cartelli: elenco(this.cartelli), scolpite: elenco(this.scolpite), // le scolpite sono già nelle maglie: l'elenco dice solo che cosa c'è scritto e dove
-      fumi: this.fumi, gente: this.gente, attrezzi: this.attrezzi.map((q) => ({ ...q, m: [...q.m.elements] })), commesse: this.commesse, voxel, suolo, terra: { muri: this.muri, piani: this.piani, sentieri: this.sentieri, battuti: this.battuti, gocce: this.gocce, soglie: this.soglie, piedi: this.piedi, mobili: this.mobili ?? [], terrazze: this.terrazze ?? [], cardini: this.cardini ?? [], ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) } }
+      fumi: this.fumi, drappi: this.drappi, gente: this.gente, attrezzi: this.attrezzi.map((q) => ({ ...q, m: [...q.m.elements] })), commesse: this.commesse, voxel, suolo, terra: { muri: this.muri, piani: this.piani, sentieri: this.sentieri, battuti: this.battuti, gocce: this.gocce, soglie: this.soglie, piedi: this.piedi, mobili: this.mobili ?? [], terrazze: this.terrazze ?? [], cardini: this.cardini ?? [], ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) } }
   }
 }
 /** Dove i muri di una casa toccano la sua terrazza: l'angolo scuro e sporco e, a tratti, il cumulo di neve che ci spinge il vento. Davanti alle porte è spalato.
@@ -698,11 +700,12 @@ export function rastrelliera(C, M, x, z, L = 4, seme = 3, giro = 0) {
     }
   }))
 }
-/** Bandiera sull'asta: il telo lo muove il vento nello shader (u va dall'asta alla punta). */
-export function bandiera(C, M, x, z, h = 7, colori = [M.bianco, M.rosso], y = 0) {
+/** Bandiera sull'asta di alluminio: zoccolo, carrucola, fune legata alla galloccia, due moschettoni. La stoffa è in bandiere.js. */
+export function bandiera(C, M, x, z, h = 7, stampa = 'tirolo', y = 0) {
   C.piede(x, z, 0.06); C.tondo([x, y - 0.4, z], [x, y + h, z], 0.05, M.bianco, 14, 0.035); C.metti(new THREE.IcosahedronGeometry(0.08, 3), M.ottone, x, y + h + 0.05, z)
-  const f = caso(x * 3 + z) * 6
-  colori.forEach((m, k) => { const n = 6, H = 0.95 / colori.length, y0 = y + h - 0.15 - k * H, t = { base: M.B.drappo, c: m.c, vert: false, neve: 0, mosso: 0 }; for (let i = 0; i < n; i++) { const P = (j, q) => [x + 0.04 + j / n * 1.45, q - 0.12 * (j / n) ** 2, z], a = P(i, y0 - H), b = P(i + 1, y0 - H), c = P(i + 1, y0), d = P(i, y0), u = i / n, v = (i + 1) / n; C.quad(t, a, b, c, d, [[u, f], [v, f], [v, f], [u, f]]); C.quad(t, b, a, d, c, [[v, f], [u, f], [u, f], [v, f]]) } })
+  const r = 0.062, su = y + h - 0.06, H = 1.05
+  C.in(1, () => { C.tondo([x, y + 0.02, z], [x, y + 0.14, z], 0.085, M.ferro, 14, 0.075); C.tondo([x + r, y + 1.12, z], [x + r * 0.8, su, z], 0.004, M.ferro, 5); C.tondo([x + r + 0.012, y + 1.12, z], [x + r * 0.8 + 0.014, su, z], 0.004, M.ferro, 5); C.scatola(0.03, 0.17, 0.022, M.ferro, x + 0.055, y + 1.12, z); C.metti(new THREE.TorusGeometry(0.022, 0.007, 6, 14), M.ferro, x + 0.05, su, z); for (const q of [0.1, H + 0.06]) C.metti(new THREE.TorusGeometry(0.014, 0.004, 6, 12), M.ottone, x + r, y + h - q, z) })
+  C.drappo(x + r, y + h - 0.13, z, 1.6, H, stampa)
 }
 // Botte, catasta, lavagna, lanterna, festone e lucine: arredi-fini.js.
 export { botte, legnaia, lavagna, lanterna, festone, lucine }

@@ -611,7 +611,7 @@ function* rinneralm(M) {
   yield
   for (const [x, z] of [[5.2, 7], [12.4, 7], [8.8, 13.4], [16, 13.4]]) ombrellone(C, M, x, z, { aperto: true, m: M.tela, r: 2, h: 2.8 })
   yield
-  for (const [x, z] of [[-6.2, 7.2], [5.2, 10.2], [12.4, 10.2], [-14.6, 11]]) fungo(C, M, x, z); lavagna(C, M, 2.8, 16.8, 0.57, -0.3); C.sentiero([[-1, 18.4], [-1.6, 22], [1, 26]], 3); rastrelliera(C, M, -12, 19, 6, 2); rastrelliera(C, M, 7, 19, 6, 5); rastrelliera(C, M, 14.5, 19, 5, 9); sciPiantati(C, M, -7, 19.2, 8, 0.4, 5, 0.1); inPiedi(C, [[-1, 19.4, 2.7, 0.1], [1.4, 19, -2.6, 0.1], [0, 11, 0.4, 0.57], [-3, 13, 1.7, 0.57]], 3); bandiera(C, M, 21.4, 17, 5.4); bandiera(C, M, 21.4, 14.4, 5.4, [M.verde, M.bianco, M.rosso].slice(0, 3))
+  for (const [x, z] of [[-6.2, 7.2], [5.2, 10.2], [12.4, 10.2], [-14.6, 11]]) fungo(C, M, x, z); lavagna(C, M, 2.8, 16.8, 0.57, -0.3); C.sentiero([[-1, 18.4], [-1.6, 22], [1, 26]], 3); rastrelliera(C, M, -12, 19, 6, 2); rastrelliera(C, M, 7, 19, 6, 5); rastrelliera(C, M, 14.5, 19, 5, 9); sciPiantati(C, M, -7, 19.2, 8, 0.4, 5, 0.1); inPiedi(C, [[-1, 19.4, 2.7, 0.1], [1.4, 19, -2.6, 0.1], [0, 11, 0.4, 0.57], [-3, 13, 1.7, 0.57]], 3); bandiera(C, M, 21.4, 17, 5.4); bandiera(C, M, 21.4, 14.4, 5.4, 'italia')
   return C.chiudi()
 }
 
