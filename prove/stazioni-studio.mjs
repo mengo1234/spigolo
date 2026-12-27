@@ -14,6 +14,8 @@ const scene = {
   casse: ['ingresso', [32.9, 1.92, 15.4], [32, 2.45, 6.2], 54],
   scala: ['ingresso', [25.8, 1.84, 13.6], [25.7, 2.25, 6.7], 63],
   valle: ['ingresso', [5, 13, 61], [0, 3.1, 0], 51],
+  vetrine: ['ingresso', [-22, 2.2, 18.2], [-11, 2.6, 8], 60],
+  torrente: ['ingresso', [-2, 2.3, 15.5], [-16, 1.2, 21], 62],
   imbarco: ['valle', [-9, 1.8, 12], [-2.5, 1.6, 3], 61],
   monte: ['monte', [0, 1.58, 26], [1.2, 2, 17.8], 54],
   lato: ['monte', [18, 1.7, 19], [9.72, 2, 7], 57],
@@ -76,7 +78,13 @@ Object.assign(scene, {
   'scale-sbarco': ['ingresso', [25.35,7.78,-6.58], [25.52,5.92,-2.62], 57],
   'scale-vano': ['ingresso', [26.74,4.46,2.52], [26.74,6.18,-3.05], 58],
 })
-const [cartella = 'prove/uscite/stazioni', ...scelte] = process.argv.slice(2)
+const [cartella = 'prove/uscite/stazioni', ...chieste] = process.argv.slice(2)
+// Una vista libera: nome=Impianto/valle/x,y,z/x,y,z/fov (valle, monte, deposito, ingresso o salone).
+const scelte = chieste.map(s => {
+  const [nome, resto] = s.split('=')
+  if (resto) { const [linea, dove, da, a, fov] = resto.split('/'); scene[nome] = [dove, da.split(',').map(Number), a.split(',').map(Number), +fov || 55, linea] }
+  return nome
+})
 const nomi = scelte.length ? scelte : base
 if (cartella === '--elenca') { console.log(Object.keys(scene).join(' ')); process.exit(0) }
 for (const n of nomi) if (!Object.hasOwn(scene, n)) throw Error('Vista sconosciuta ' + n)
@@ -109,6 +117,7 @@ try {
     const { Impianti } = await import('/src/impianti.js')
     const { Quartiere } = await import('/src/quartiere.js')
     const { finito } = await import('/src/fabbrica.js')
+    const { metti, LIVELLI } = await import('/src/qualita.js'); if (LIVELLI[livello]) metti(livello)
     const { folla } = await import('/src/folla.js')
     const { apriOfficina } = await import('/src/officina.js')
     const { materiaGente } = await import('/src/attrezzi-gente.js')
@@ -129,7 +138,11 @@ try {
     sole.shadow.mapSize.set(2048, 2048)
     sole.shadow.normalBias = .018
     sole.shadow.bias = -.00012
-    scena.add(sole, sole.target, new T.HemisphereLight(0xe4efff, 0xdbe6ff, 1.6))
+    // Il cielo del gioco in piccolo: azzurro in alto, chiaro all'orizzonte, monti scuri, neve abbagliante sotto. Senza, metallo e vetro non hanno niente da riflettere.
+    const volta = new T.Mesh(new T.SphereGeometry(50, 48, 32), new T.ShaderMaterial({ side: T.BackSide, vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: 'varying vec3 d; void main(){ vec3 v=normalize(d); float a=atan(v.z,v.x), m=.10+.07*sin(a*3.+1.)+.045*sin(a*7.+2.)+.02*sin(a*17.); vec3 c=mix(vec3(.62,.80,1.05),vec3(.13,.29,.62),pow(max(v.y,0.),.55)); if(v.y<m) c=mix(vec3(.80,.86,.96),vec3(.20,.24,.27),step(.5,fract(a*2.3+v.y*3.))*.8); if(v.y<0.) c=vec3(.95,.98,1.05); c+=vec3(1.,.93,.8)*(pow(max(dot(v,normalize(vec3(.45,.62,.55))),0.),900.)*60.); gl_FragColor=vec4(c,1.); }' }))
+    const cielo = new T.Scene(); cielo.add(volta); scena.environment = new T.PMREMGenerator(r).fromScene(cielo, .01).texture; scena.environmentIntensity = .62
+    scena.add(sole, sole.target, new T.HemisphereLight(0xe4efff, 0xdbe6ff, .35))
 
     // Esegue le stesse correzioni di quota di Aperto.costruisci, senza istanziare il mondo.
     const impianti = M.impianti.map(d => {
@@ -178,7 +191,7 @@ try {
       quartiere.aggiorna(locali.valle.position.x, locali.valle.position.z, true)
       montate[nome] = { locali, imp, quartiere, gruppo }
       // Estratti di terreno a passo 2,5 m, registrati sulla stessa griglia dei tasselli di gioco.
-      for (const { position: c } of locali.ingresso ? [locali.ingresso, locali.monte] : nome === 'Rinneralm' ? [locali.valle, locali.monte] : [locali.valle]) {
+      for (const { position: c } of locali.ingresso ? [locali.ingresso, locali.monte] : [locali.valle, locali.monte]) {
         const g = new T.PlaneGeometry(200, 200, 80, 80).rotateX(-Math.PI / 2)
         const X = ap.min[0] + 2.5 * Math.round((c.x - ap.min[0]) / 2.5)
         const Z = ap.min[1] + 2.5 * Math.round((c.z - ap.min[1]) / 2.5)
@@ -215,6 +228,7 @@ try {
       sole.shadow.camera.updateProjectionMatrix()
       ap.funi.guarda(camera); ap.funi.muoviLinea(imp, P.x, P.y, P.z, tempo)
       quartiere.aggiorna(P.x, P.z, true); await finito(); quartiere.aggiorna(P.x, P.z, true)
+      if (nome === 'salone') r.render(scena, camera) // le cabine ferme si scambiano al primo disegno
       r.render(scena, camera)
       const gl = r.getContext()
       if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR) throw Error('Errore WebGL')

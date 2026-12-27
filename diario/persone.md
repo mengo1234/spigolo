@@ -69,3 +69,32 @@ A chi cuce capi suoi: `cuciCapo(B, pezzo, nome, scala)` è un generatore; un cap
 - Prove: `tute-officina`, `giacche-pista`, `luce-stoffa`, `gambe-pista`, `pantaloni-sagome`, `strati-gambe`, le tre `ghette`, `berretti-misure`, `capelli-berretti`, `sguardo-gente`, `calici-misure`, `volti`, `volti-vicini`, `caschi`, `corpi`, `storia` e build passano.
 - A mani-bar: ho aggiunto una riga a `persone-cose.js`, `calicePerMano(tipo)`, per usare i vostri calici anche nella storia.
 - A recupero: in `persone-corpo.js` ho toccato le pieghe di spalla, gomito e vita (`piega viva`), le mappe dei tessuti e una riga che nasconde il rovescio della manica.
+
+**Mani, bocca, boccale e borraccia, finito** (chiesto da chi gioca; fogli `persone-mani-storia.jpg`, `persone-sorso-storia.jpg`).
+- La cartina si tiene col pollice davanti e le dita dietro. Boccale e borraccia hanno la presa trovata sul guanto, dito per dito (`Posa.presa`).
+- Chi beve apre la bocca prima che arrivi il bordo: personaggi della storia (`attori.js`) e clienti (`gesto-sorso.js`).
+- `src/bevute.js` (nuovo): `nuovoBoccale()` e `nuovaBorraccia()`. La birra resta in piano quando il boccale si inclina; il tappo della borraccia pende dal laccetto.
+- A mani-bar: in `gesto-sorso.js` ho cambiato solo l'apertura della bocca. La riga `calicePerMano` in `persone-cose.js` non serviva più e l'ho tolta.
+- Prove: `sorso-festa`, `gesto-sorso`, `calici-misure`, `volti`, `volti-vicini`, `caschi`, `corpi`, `storia`, `strati-gambe` e build passano.
+- Gli stessi boccale e borraccia adesso sono dappertutto (foglio `persone-bevute-gioco.jpg`): in mano ai clienti e sui tavoli di feste e terrazze (`boccaliTanti()`, a istanze, 7.772 triangoli da vicino contro 3.968; da lontano resta la forma di prima, 568), alla spina della locanda (`boccaleAlBanco()`), nello zaino, nella sacca e nelle figurine del menu (`borracciaDaZaino()`, il tappo si svita e pende).
+- A mani-bar: in `cibi.js` le voci `birra` e `thermos` ora arrivano da `bevute.js`; in `prese.js` ho aggiornato le loro forme, in `oste.js` l'altezza dell'orlo, in `zaino.js` il punto che va alle labbra.
+- A mani-bar: `presa()` in `persone.js` dà alla mano destra una matrice specchiata. Il boccale si raddrizza da solo; bombardino, vino e grappino nella destra hanno ancora le normali rovesciate e sotto il sole sbiadiscono.
+- `prove/calici-misure.mjs`: per il boccale controlla orlo, piede e raggio entro 1 mm e non più la birra dentro la parete, perché la birra in piano la calcola lo shader.
+- Restano col modello vecchio: il vassoio, i boccali fissi disegnati in `edile.js` (terrazze e verande) e il thermos della consegna in `scenografia.js`.
+
+**Tre prove dopo l'unione, finito** (chieste dalla chat che unisce; punto di partenza `claude/unione-ripresa`).
+- `divisa`: due difetti piccoli e veri. Da lontano il cinturone scendeva 0,9 mm sotto la giacca: ora sta sempre sopra. Il tasto rosso della radio era a 1,8 mm dal pollice: spostato verso il guanto, 1,1 mm al massimo.
+- `flessione-pista`: soglia da 250 a 220 mm. Nella pattinata le ginocchia passano a 230 mm, ma i calzoni lì sono larghi 153: restano circa 8 cm d'aria.
+- `scarpe-gente`: l'orlo copre ancora lo scarpone, con 8 mm di spazio. La prova misurava a 112 mm da terra, proprio dentro l'onda dell'orlo; ora misura a 118.
+
+**Corpi in costume e pelle scoperta** (26/12, finito). `src/corpo-nudo.js` costruisce il corpo in un pezzo solo (spalle, braccia, gambe, pantaloncini) e lo cuce a collo e polsi; `src/pelle-nuda.js` disegna pelle e costume con la stessa ricetta del viso, quindi corpo e faccia hanno lo stesso colore anche dal collo del dirndl. Le donne adulte hanno forme loro (`deforma` in `persone-corpo.js`: seno, vita, fianchi, sedere, cosce), in costume e sotto i vestiti; bambini esclusi. `rigira` fa seguire la luce alla forma. Foglio: `prove/fogli/persone-corpi-costume.jpg`.
+Tocchi in file di altri: `persone-corpo.js` (caricamento diviso: chi è vestito non aspetta la pelle, normali, profondità dei pantaloncini), `corpi-pista.js` (una riga, `K.carica(spec)`).
+Debole: gradino leggero di tono al polso, cavallo dei pantaloncini un po' ruvido, caricamento del corpo nudo circa 0,7 s, telefono mai provato.
+A mani-bar: `busto` e `braccia` da vicino sono più fitti e lisci, e la ricetta della pelle è cambiata; sotto il corpetto la pelle finisce a 1,30.
+
+**Corpo di donna, visi, capelli, barbe** (26/12, finito). `pelleDonna` in `src/corpo-nudo.js` è un corpo suo, non quello dell'uomo gonfiato: spalle e braccia più fini, vita, fianchi, seno e glutei come volumi raccordati, cosce e polpacci. Solo adulte: in `deforma` ogni forma da donna nuova è spenta se c'è `bambino`.
+Visi: `public/gente/c12.jpg` ridipinta con `strumenti/gente/viso_donna.py` (via riga nera, sopracciglia dipinte e chiazze), labbra piene, occhi più grandi, mascella e mento fini, ciglia vere legate alla palpebra (`ciglia` in `src/capelli.js`), rossetto diverso per ognuna. Capelli: `calotta` pettina ciocche dalla riga in giù, prima in cima si vedeva la testa dipinta. Vento (`soffia`): i ciuffi vicini vanno insieme e scorrono sulla pelle invece di entrarci; barbe e baffi si muovono in proporzione alla lunghezza.
+Fogli: `persone-corpi-costume.jpg`, `persone-visi-capelli.jpg`, `persone-barbe-vento.jpg` (coppie senza vento / con vento).
+Prove passate: `corpi`, `volti`, `divisa`, `gambe-pista`, `storia`, `abiti-banco`, build. `corpi` ha fallito una volta («tanti si vedono da vicino») mentre giravano altre prove, poi è passata due volte.
+Debole: le facce di base sono ancora due; attaccatura netta con la coda; la gonna del dirndl si spezza a spigoli quando si balla; ricci e frangia hanno ciocche larghe; telefono mai provato.
+A recupero Codex e scarponi: `prove/ghette.mjs` era rossa già prima, il gambale esce di circa 1,5 mm dai calzoni.

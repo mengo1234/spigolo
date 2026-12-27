@@ -12,6 +12,8 @@ export class Tela {
   faccia(a, b, c, d) { this.i.push(a, b, c, a, c, d) }
   /** Quattro angoli propri: la faccia resta a spigolo vivo. */
   quad(a, b, c, d, ua, ub, uc, ud, col) { this.faccia(this.punto(...a, ...ua, col), this.punto(...b, ...ub, col), this.punto(...c, ...uc, col), this.punto(...d, ...ud, col)) }
+  /** Tutti i triangoli guardano in su: chi li spacca (breccia.js) deve sapere da che parte sta il cielo. */
+  insu() { const { p, i: I } = this; for (let i = 0; i < I.length; i += 3) { const [a, b, c] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3]; if ((p[b + 2] - p[a + 2]) * (p[c] - p[a]) - (p[b] - p[a]) * (p[c + 2] - p[a + 2]) < 0) { const q = I[i + 1]; I[i + 1] = I[i + 2]; I[i + 2] = q } } }
   maglia(m) {
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3))

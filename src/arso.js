@@ -32,7 +32,7 @@ export const GLSL_ARSO_COLORE = /* glsl */`
     vec3 pulito=diffuseColor.rgb;
     if(sm>0.){ float a1=in3(vPm*1.9+3.), a2=in3(vPm*7.3), a3=in3(vPm*34.), q=sm*2.1+(a1-.5)*.85+(a2-.5)*.4+(in3(vec3(vPm.x*5.,vPm.y*.8,vPm.z*5.))-.5)*.35, velo=smoothstep(.1,1.,q);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33)))*vec3(1.,.93,.86),velo*.6)*mix(1.,.13+.12*a3,velo);
-      if(DI_LEGNO){ float nero=smoothstep(.62,1.02,q), c1=abs(in3(vPm*vec3(13.,19.,13.))-.5), c2=abs(in3(vPm*vec3(29.,41.,29.)+4.)-.5), rada=smoothstep(.42,.66,in3(vPm*2.7+21.)), crepa=1.-smoothstep(.008,.05,min(c1,c2*1.8)), cenere=smoothstep(.62,.86,in3(vPm*5.1+9.))*smoothstep(.9,1.5,q);
+      if(DI_LEGNO){ float nero=smoothstep(.62,1.02,q), rada=smoothstep(.42,.66,in3(vPm*2.7+21.)), crepa; { bool fianco=abs(vNm.x)>abs(vNm.z), piano=abs(vNm.y)>.7; vec2 sq=vec2(fianco?vPm.z:vPm.x, piano?vPm.z*.6:vPm.y); vec2 g_=sq*vec2(27.,10.)+(vec2(a2,in3(vPm*7.3+9.))-.5)*1.5; g_.y+=fract(sin(floor(g_.x)*12.99)*43758.5); vec2 l_=abs(fract(g_)-.5), m_=abs(fract(g_*vec2(2.,3.)+.3)-.5); crepa=max(smoothstep(.37,.49,max(l_.x,l_.y)),.45*smoothstep(.42,.49,max(m_.x,m_.y))); } float cenere=smoothstep(.62,.86,in3(vPm*5.1+9.))*smoothstep(.9,1.5,q);
         vec3 carbone=mix(vec3(.026,.023,.021),vec3(.075,.07,.066),a3*(1.-crepa)); carbone=mix(carbone,vec3(.36,.35,.33)*(.7+.6*a3),cenere*.55)*(1.-.75*crepa); diffuseColor.rgb=mix(diffuseColor.rgb,carbone,nero);
         float orlo=smoothstep(.56,.70,q)*(1.-smoothstep(.72,.86,q)), brace=vivo*rada*(.35+.65*a2); arsoLuce+=brace*(vec3(1.,.16,.012)*(crepa*nero*(1.-cenere)*.75+orlo*.34)+vec3(1.,.42,.08)*crepa*orlo*.9); } // braci a chiazze, non una rete
     }

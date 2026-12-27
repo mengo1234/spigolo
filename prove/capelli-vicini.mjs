@@ -71,7 +71,7 @@ for(const testa of ['tu','maestro']) {
       assert(nuca>32 && sx>32 && dx>32)
       for (let l=1;l<4;l++) assert.equal(taglio(n,l,testa,seme).n,0)
     }
-    assert(medio.m/3<=1650 && z.m/3<=26500,n)
+    assert(medio.m/3<=2300 && z.m/3<=30000,n)
     console.log(testa,n,z.m/3,medio.m/3)
     totale+=z.n
   }

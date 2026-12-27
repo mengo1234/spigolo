@@ -95,7 +95,7 @@ export class Scena {
     if (passate(Q)) this.finitura.prepara(); else if (tranquillo) this.finitura.libera()
     this.lavori = [
       () => { ritaglia(M.sole, Q, tranquillo); if (A?.sole) ritaglia(A.sole, Q, tranquillo) },
-      () => { if (A?.dettaglio) A.dettaglio.value = Q.dettaglio; for (const m of [this.meteo, this.meteoAp]) m?.quanti(Q.fiocchi); for (const f of [this.fx, this.fxAp]) f?.quanto(Q.particelle, Q.tracce) },
+      () => { if (A?.dettaglio) A.dettaglio.value = Q.dettaglio; for (const m of [this.meteo, this.meteoAp]) m?.quanti(Q.fiocchi, Q.nevicata); for (const f of [this.fx, this.fxAp]) f?.quanto(Q.particelle, Q.tracce) },
       () => { if (A?.boschi) regolaNatura(A, Q.natura) }, () => { if (A?.boschi) regolaPaesaggio(A, Q.paesaggio) }, () => regolaMisure(Q.impianti), () => { if (tranquillo) for (const o of [this.tu, this.maestro]) if (o.fine !== Q.corpo) o.dettaglio(Q.corpo) /* rifà casco e materiali: mai mentre si scia */ }, () => A?.ombre?.regola(Q, tranquillo), ...qualita.avvisi(),
     ]
     qualita.ferma = tranquillo; if (tranquillo) { this.nitide(Q.aniso, Q.trame); for (const f of this.lavori) f(); this.lavori = [] }

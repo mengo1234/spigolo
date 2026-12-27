@@ -2,6 +2,7 @@
 // Misure vere, forme tornite e scolpite (scultura.js), una maglia sola più il vetro quando c'è. Nessuna etichetta, nessun marchio.
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { boccaleAlBanco, borracciaDaZaino } from './bevute.js'
 import { caso, rumore, nuvole, velo, tornio, pallina, pezzo, filo, materia, fondiMaterie, poni, ricco, cristallo } from './scultura.js'
 
 let _pieno = null, _vetro = null
@@ -36,12 +37,6 @@ const paneNero = (dove, gira, seme) => poni(materia(tornio([[0.0005, -0.0055], [
 const FROLLA = () => poni(materia(tornio([[0.0005, 0], [0.0125, 0], [0.0145, 0.0035], [0.0125, 0.0072], [0.007, 0.0078], [0.0062, 0.0062], [0.0005, 0.0062]], { lati: 60, giri: 34, storto: (a, v, r) => r * (1 + 0.07 * Math.cos(a * 9)) }), (x, y, z) => (Math.hypot(x, z) < 0.0066 && y > 0.004 ? lin('#a80f1c') : mescola(lin('#d99a48'), lin('#f0c77d'), rumore(x * 500, y * 500, z * 500))), { tipo: 'pasta', ruvido: 0.62 }), [-0.054, 0.0125, 0.022], [0.1, 0, 0.14])
 
 const FATTI = {
-  /** Il boccale alla spina: la schiuma è il galleggiante, sale col pelo della birra. */
-  birra: () => ({
-    l: [materia(tornio([[0.001, 0.0145], [0.031, 0.0145], [0.0335, 0.019], [0.0335, 0.1], [0.0338, 0.112], [0.001, 0.112]], { lati: 56, giri: 44 }), (x, y) => mescola(lin('#c46a05'), lin('#f2ad22'), liscia(0.015, 0.1, y)), { tipo: 'vetro', ruvido: 0.05 })], liquido: { y0: 0.0145, y1: 0.104, r: 0.0335, sopra: '#fff3d8', scende: 0.085 },
-    g: [materia(tornio([[0.001, 0.1], [0.0332, 0.1], [0.0338, 0.114], [0.0345, 0.124], [0.034, 0.133], [0.027, 0.141], [0.014, 0.144], [0.0005, 0.143]], { lati: 72, giri: 50, storto: (a, v, r) => r * (1 + (v > 0.45 ? 0.035 * Math.sin(a * 3 + v * 6) + 0.02 * Math.sin(a * 7) : 0)) }), (x, y, z) => { const b = rumore(x * 900, y * 900, z * 900), k = 0.88 + 0.12 * nuvole(x * 200, y * 200, z * 200, 3); return b > 0.8 ? [0.8 * k, 0.7 * k, 0.5 * k] : [k, 0.95 * k, 0.83 * k] }, { tipo: 'pasta', ruvido: 0.7, scala: 1.4 })],
-    v: [tornio([[0.001, 0.002], [0.034, 0.002], [0.0372, 0.005], [0.0375, 0.014], [0.0362, 0.02], [0.0368, 0.05], [0.0362, 0.112], [0.0372, 0.1255], [0.0362, 0.1265], [0.0342, 0.112], [0.0342, 0.02], [0.001, 0.0135]], { lati: 80, giri: 50, storto: (a, v, r) => r * (r > 0.0358 && v > 0.2 && v < 0.55 ? 1 + 0.022 * Math.cos(a * 10) : 1) }), manico(0.0365, 0.02, 0.102, 0.039, 0.0062)],
-  }),
   bombardino: () => ({
     l: [materia(tornio([[0.001, 0.0135], [0.0265, 0.0135], [0.0285, 0.017], [0.0302, 0.055], [0.0315, 0.1], [0.0317, 0.108], [0.001, 0.108]], { lati: 56, giri: 44 }), (x, y) => mescola(lin('#e06c00'), lin('#ffac0a'), liscia(0.015, 0.1, y)), { ruvido: 0.3 })], liquido: { y0: 0.0135, y1: 0.103, r: 0.0315, sopra: '#ffcf52', scende: 0.07 },
     g: [panna(0.031, 0.1), ...polvere(150, 0.024, (x, z) => 0.1 + 0.031 * 1.25 * (1 - (Math.hypot(x, z) / 0.0315) ** 1.6) + 0.0008, '#6b330e'), poni(materia(tornio([[0.0025, 0], [0.0042, 0.002], [0.0042, 0.105], [0.0025, 0.107]], { lati: 18, duro: true }), (x, y) => (Math.sin(y * 300 + Math.atan2(x, 1) * 40) > 0 ? lin('#c97b2d') : lin('#a75c1c')), { tipo: 'pasta', ruvido: 0.7 }), [0.013, 0.085, -0.012], [-0.24, 0, -0.32])],
@@ -130,12 +125,6 @@ const FATTI = {
       // dentro: insalata, speck, formaggio che sporge
       ...[['#6fa832', '#9acb52', 0.0205, 0.0655, 0.0032, 17], ['#f0c348', '#ffe28a', 0.0265, 0.0628, 0.0009, 4], ['#8e1a22', '#e58a7c', 0.0305, 0.066, 0.0024, 11]].map(([a, b, y, r, onda, n], i) => materia(tornio([[0.0005, -0.001], [0.7, -0.0012], [1, 0], [0.7, 0.0012], [0.0005, 0.001]].map(([q, h]) => [q * r, h]), { lati: 120, giri: 22, storto: (w, v, q) => q * (1 + 0.035 * Math.sin(w * n) + 0.03 * Math.sin(w * n * 0.37 + i)) }), (x, h, z) => mescola(lin(a), lin(b), nuvole(x * 110 + i * 5, 1, z * 110, 3) * 1.2 - 0.1 + (i === 2 ? 0.5 * liscia(0.6, 0.66, nuvole(x * 60, 3, z * 200, 2)) : 0)), { ruvido: 0.32 })).map((g, i) => { const p = g.attributes.position, A = [[0.0028, 17, 0.0215], [0.0006, 4, 0.0272], [0.0022, 11, 0.0318]][i]; for (let k = 0; k < p.count; k++) { const x = p.getX(k), z = p.getZ(k), r = Math.hypot(x, z) / 0.066; p.setY(k, A[2] + p.getY(k) + A[0] * r ** 4 * Math.sin(Math.atan2(z, x) * A[1] + i) - 0.002 * r ** 8); p.setZ(k, z * 0.69) } g.computeVertexNormals(); return g })],
   }),
-  thermos: () => ({
-    p: [materia(tornio([[0.0005, 0], [0.034, 0], [0.0365, 0.002], [0.0372, 0.006], [0.0372, 0.0135]], { lati: 64, giri: 30 }), '#c9ced6', { ruvido: 0.24, metallo: 1 }), materia(tornio([[0.0366, 0.0135], [0.0372, 0.0142], [0.0374, 0.02], [0.0374, 0.1], [0.0374, 0.172], [0.0368, 0.1765], [0.0345, 0.1795]], { lati: 64, giri: 60 }), (x, y) => ((y > 0.108 && y < 0.1135) || (y > 0.1175 && y < 0.123) ? lin('#f6f0e2') : lin('#a5161c')), { ruvido: 0.2 }),
-      materia(tornio([[0.0345, 0.1795], [0.031, 0.187], [0.0285, 0.1925], [0.028, 0.196]], { lati: 64, giri: 24 }), '#c9ced6', { ruvido: 0.2, metallo: 1 }), materia(tornio([[0.028, 0.1955], [0.0262, 0.197], [0.0258, 0.199], [0.0264, 0.2], [0.0258, 0.201], [0.0264, 0.2025], [0.0258, 0.204], [0.0252, 0.2065], [0.0246, 0.2085], [0.0232, 0.2092], [0.0222, 0.2082], [0.0215, 0.202], [0.021, 0.182], [0.0005, 0.18]], { lati: 64, giri: 60 }), (x, y, z) => (Math.hypot(x, z) < 0.0217 && y < 0.2 ? lin('#2a1608') : lin('#c9ced6')), { ruvido: 0.26, metallo: 1 }), // il collo a vite, aperto: dentro c'è il tè
-      manico(0.0365, 0.052, 0.15, 0.03, 0.0068, '#17191d', { ruvido: 0.55 }), ...[0.052, 0.15].map((y) => materia(tornio([[0.0374, -0.006], [0.0384, -0.005], [0.0384, 0.005], [0.0374, 0.006]], { lati: 64, duro: true }), '#c9ced6', { ruvido: 0.25, metallo: 1 }).translate(0, y, 0))],
-    a: [materia(tornio([[0.0295, 0.1955], [0.0325, 0.1965], [0.0335, 0.2], [0.0318, 0.226], [0.0302, 0.25], [0.0285, 0.2545], [0.0005, 0.2558]], { lati: 72, giri: 50, storto: (a, v, r) => (v > 0.1 && v < 0.3 ? r * (1 + 0.012 * Math.cos(a * 30)) : r) }), '#d3d8df', { ruvido: 0.22, metallo: 1 })], // il tappo che fa da tazza: `accanto`, si toglie per bere
-  }),
 }
 function forchetta() { // manico piatto, collo stretto, quattro rebbi che curvano
   const nastro = (x0, z0, z1, w0, w1, giu) => materia(velo((u, v) => { const a = u * TAU, z = z0 + (z1 - z0) * v, w = w0 + (w1 - w0) * v, c = Math.cos(a), s = Math.sin(a), e = v > 0.93 ? 1 - ((v - 0.93) / 0.07) ** 2 * 0.8 : 1; return [x0 + c * w * e, s * 0.0011 * e + giu(z), z] }, 18, 26), '#ffdcb0', { ruvido: 0.3, metallo: 1 }), curva = (z) => 0.004 * (z / 0.085) ** 2 - 0.0052 * Math.sin(PI * liscia(0.036, 0.1, z))
@@ -143,10 +132,11 @@ function forchetta() { // manico piatto, collo stretto, quattro rebbi che curvan
 }
 function cucchiaio() { return materia(velo((u, v) => { const a = u * TAU, z = -0.085 + v * 0.17, k = liscia(0.044, 0.056, z), w = (0.0042 + 0.0016 * liscia(-0.03, -0.085, z)) * (1 - k) + k * 0.0165 * Math.sqrt(Math.max(0, 1 - ((z - 0.063) / 0.0235) ** 2)) + 0.0004, c = Math.cos(a), s = Math.sin(a); return [c * w, s * 0.0011 - k * 0.005 * (1 - c * c) + 0.004 * (z / 0.085) ** 2, z] }, 32, 70), '#ffdcb0', { ruvido: 0.3, metallo: 1 }) }
 
-const forme = new Map()
+const forme = new Map(), INTERI = { birra: boccaleAlBanco, thermos: borracciaDaZaino } // fatti in bevute.js, gli stessi dei personaggi
 const soloForma = (g) => { for (const a of Object.keys(g.attributes)) if (a !== 'position' && a !== 'normal') g.deleteAttribute(a); return g }
 /** Un modello pronto da mettere in scena; la geometria è condivisa. Base a y = 0, misure vere in metri. */
 export function modello(id) {
+  if (INTERI[id]) { const G = INTERI[id](); G.userData.id = id; return G }
   let f = forme.get(id); if (!f) { const q = FATTI[id](), una = (L) => (L?.length ? fondiMaterie(L) : null), tutto = q.t && !q.t[0].g; forme.set(id, (f = { p: tutto ? null : una(q.p), v: q.v ? fondiMaterie(q.v.map(soloForma)) : null, l: una(q.l), g: una(q.g), a: una(q.a), b: una(q.b), f: q.f, liquido: q.liquido, t: q.t?.map((k) => ({ ...k, g: k.g ? fondiMaterie([k.g]) : una(q.p) })) })) }
   const G = new THREE.Group(), U = G.userData, metti = (g, m = pieno(), dove = G) => { if (!g) return null; const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; if (m.userData.occhio) o.onBeforeRender = occhio; dove.add(o); return o }
   U.id = id; U.corpo = metti(f.p); U.boccone = metti(f.b); U.accanto = metti(f.a); U.fette = f.f?.map((g) => metti(g)); U.tagli = f.t?.map((k) => { const o = metti(k.g, consumabile(k)); o.userData.taglio = k; return o })
@@ -155,6 +145,7 @@ export function modello(id) {
 }
 /** Quanto è pieno un bicchiere, 0..1. Il pelo resta orizzontale da solo, comunque lo si pieghi; quello che galleggia scende con lui. */
 export function riempi(G, v) {
+  if (G.userData.riempi) return G.userData.riempi(v)
   const o = G.userData.liquido; if (!o) return; const L = o.userData.liquido; L.v = v; L.h = L.y0 + (L.y1 - L.y0) * v; o.visible = v > 0.015; const g = G.userData.galla
   if (g) { g.position.y = Math.max(-(L.scende ?? 0.05), L.h - L.y1); g.scale.setScalar(0.55 + 0.45 * liscia(0, 0.5, v)); g.visible = v > 0.08 }
 }

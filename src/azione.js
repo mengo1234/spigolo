@@ -53,6 +53,7 @@ export class Azione {
   crea() { this.carabinieri.prepara(); if (this.fatto) return; this.fatto = true; this.armi.crea(this.M.scena); this.granate.crea(this.M.scena); this.sangue.fumo = this.granate.fumo; this.sangue.sole = this.M.sole }
   comando(c) {
     if (!this.vale) return; if (c.che === 'usa' && c.giu && this.armi.arma && this.granate.ho && !this.giochi.cubi.ho) { this.scambia(); return }
+    if (c.che === 'cambia') { if (c.giu) this.scambia(); return }
     if (c.che === 'resa') { this.carabinieri.resa(!!c.giu); return }
     const lancio = !!this.granate.ho && (this.armi.uso === 'lancio' || !this.armi.arma); this.granate.comando(c, lancio); if (!lancio) this.armi.comando(c)
   }
@@ -100,7 +101,7 @@ export class Azione {
     const d = S.d, vale = this.puo(S); this.S = S; this.A = A; this.t += dt; if (A.suono?.c && this.suoni.s !== A.suono) this.suoni.s = A.suono
     if (vale !== this.vale) { this.vale = vale; if (!vale) this.sospendi(S) }
     if (this.scena?.tu && d) (this.mio ??= new SangueMio(this.sangue)).passo(d, this.scena.tu, (x, z) => this.M.altezza(x, z), dt) // il male delle cadute e di ferisci(): male.js, male-scena.js
-    this.sangue.passo(dt); if (!vale || !this.scena) { this.panico.passo(S, dt, 0); if (this.gare.attiva || this.gare.griglia) this.carabinieri.fermo(); return }
+    this.sangue.passo(dt); this.granate.sfuma(dt); if (!vale || !this.scena) { this.panico.passo(S, dt, 0); if (this.gare.attiva || this.gare.griglia) this.carabinieri.fermo(); return }
     // i gesti del corpo diventano gli stessi comandi del joystick
     if (this.gestiAccesi && S.m?.braccia && this.armi.arma && !this.giochi.cubi.ho?.gesto) for (const c of this.fucile.leggi(S.m)) { if (c.che === 'mira') { if (c.giu !== this.miraCorpo || c.giu) vivo.manda('comando', c); this.miraCorpo = c.giu } else vivo.manda('comando', c) }
     d.vesti ??= (p) => { this.armi.vesti(p); this.granate.vesti(p); this.carabinieri.vesti?.(p) }

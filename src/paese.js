@@ -532,7 +532,7 @@ export class Paese {
       if (!M.p.length) continue
       const o = M.maglia(mat); o.castShadow = ombra; o.receiveShadow = true; o.matrixAutoUpdate = false; this.gruppo.add(o)
     }
-    for (const Z of this.zone.values()) { const L = []; for (const [M, mat, che] of [[Z.A, vie.via, 'asfalto'], [Z.W, vie.muro, STRATI.sasso]]) if (M.i.length) { const o = M.maglia(mat); o.userData.strada = che; L.push(o); this.gruppo.add(o) } if (L.length) iscrivi(this.gruppo, L) } // l'asfalto e i muretti si spaccano: breccia.js
+    for (const Z of this.zone.values()) { const L = []; for (const [M, mat, che] of [[Z.A, vie.via, 'asfalto'], [Z.W, vie.muro, STRATI.sasso]]) if (M.i.length) { if (che === 'asfalto') M.insu(); const o = M.maglia(mat); o.userData.strada = che; L.push(o); this.gruppo.add(o) } if (L.length) iscrivi(this.gruppo, L) } // l'asfalto e i muretti si spaccano: breccia.js
     this.zone = null; this.quartiere.chiudi()
     if (suolo.p.length) {
       const g = new THREE.BufferGeometry()

@@ -17,10 +17,12 @@ import { guantiPosati } from './guanti-posati.js'
 import { ACCESSORI, puntaLontana } from './accessori-vicini.js'
 import { modellata } from './folla.js'
 import { materiaAttrezzi } from './attrezzi-materia.js'
+import { crauti, porcellana, senape, wurstel } from './piatto-vicino.js'
 import { impasto } from './boccone-tavola.js'
 import { caliciVicini, abbassa } from './calici-vicini.js'
 import { pallaVicina } from './neve-npc.js'
 import { BRACI } from './braci.js'
+import { boccaliTanti } from './bevute.js'
 import { POSATE } from './posate-vicine.js'
 import { telefono } from './telefono-vicino.js'
 import { scarponiPosati } from './scarponi-posati.js'
@@ -65,13 +67,13 @@ export const FORME = {
   sci: () => [[tinta(scatola(2.55, .014, .10, -.075), '#c0201c'), opaco], [tinta(scatola(2.2, .0155, .045, .1), '#f2ede0'), opaco], [tinta(puntaLontana(), '#c0201c'), opaco]],
   cuffie: () => [[tinta(new THREE.TorusGeometry(.112, .010, 7, 22, PI).translate(0, .035, 0), '#17181c'), opaco], ...[-1, 1].map((s) => [tinta(new THREE.CylinderGeometry(.040, .042, .034, 16).rotateZ(PI / 2).translate(s * .108, .015, 0), '#22242a'), opaco]), ...[-1, 1].map((s) => [tinta(new THREE.CylinderGeometry(.026, .026, .038, 16).rotateZ(PI / 2).translate(s * .110, .015, 0), '#e0721a'), opaco])],
   boccone: () => [[impasto('boccone'), opaco]],
-  piatto: () => [[tinta(giro([[0, 0], [.085, 0], [.132, .016], [.134, .020], [.085, .007], [0, .006]], 24), '#f0ede4'), opaco], [impasto('tagliato'), opaco], [impasto('intero'), opaco], [tinta(new THREE.CapsuleGeometry(.0125, .10, 4, 9).rotateZ(PI / 2).rotateY(.5).translate(.022, .020, -.036), '#7a2f1a'), opaco], [tinta(new THREE.SphereGeometry(.045, 9, 6).scale(1, .32, .8).translate(-.045, .012, -.045), '#8c9a3a'), opaco]],
+  piatto: () => [[porcellana(), lucido], [impasto('tagliato'), opaco], [impasto('intero'), opaco], [wurstel().rotateY(.5).translate(.022, .0205, -.040), lucido], ...crauti().map((g) => [g.translate(-.050, .0058, -.046), opaco]), [senape().translate(.076, .0058, -.012), lucido]],
   // quello che resta quando cadono (sfuse.js): il piatto e il vassoio vuoti, il cibo, i cocci
-  piattovuoto: () => [[tinta(giro([[0, 0], [.085, 0], [.132, .016], [.134, .020], [.085, .007], [0, .006]], 24), '#f0ede4'), lucido]],
+  piattovuoto: () => [[porcellana(), lucido]],
   vassoiovuoto: () => [[tinta(new THREE.CylinderGeometry(.205, .195, .016, 26).rotateX(PI / 2), '#5a3a22'), opaco], [tinta(new THREE.TorusGeometry(.203, .007, 6, 28).translate(0, 0, .010), '#3a2414'), opaco]],
   ...Object.fromEntries(['#c98a3e', '#b8782f'].map((c, i) => ['knodel' + i, () => [[tinta(gnocco(.034, 1.9 + i), c), opaco]]])),
-  wurstel: () => [[tinta(new THREE.CapsuleGeometry(.0125, .10, 5, 10).rotateZ(PI / 2), '#7a2f1a'), lucido]],
-  crauti: () => [[tinta(gnocco(.040, 7.3, .42).scale(1.1, .5, .9), '#a9ad5a'), opaco]],
+  wurstel: () => [[wurstel(), lucido]],
+  crauti: () => crauti().map((g) => [g.translate(0, -.011, 0).scale(1, 1.7, 1), opaco]), // centrati e alti quattro centimetri: più sottili passerebbero attraverso le assi
   ...Object.fromEntries([0, 1, 2].map((i) => ['scheggiav' + i, () => [[scheggia(.037, .030 + .016 * i, .9 + .35 * i, i), vetroRotto]]])),
   fondov: () => [[giro([[0, 0], [.038, 0], [.041, .008], [.0385, .030], [.0355, .026], [.036, .012], [0, .011]], 11), vetroRotto]],
   manicov: () => [[ansa(.034, .0065, 0, 0), vetroRotto]],
@@ -126,9 +128,7 @@ export const ADDOSSO = {
   sole2: (d) => testa(occhiali('classici', { telaio: '#15171a' }, d, { casco: null })), sole3: (d) => testa(occhiali('classici', { telaio: '#6b3f1c', lente: { colori: ['#9a6a2c', '#c08a3e', '#e0b264'], fondo: '#3a2008' } }, d, { casco: null })),
 }
 const M = new THREE.Matrix4(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
-const calici = caliciVicini(liquido, opaco)
-/** Un bicchiere fuori dalle vasche, per i personaggi della storia (cose-attori.js): [[geometria, materiale]…]. */
-export const calicePerMano = (tipo) => calici[tipo]()
+const calici = { ...caliciVicini(liquido, opaco), boccale: boccaliTanti }
 const vicine = { coperta: copertaVicina, ...BRACI, ...calici, ...POSATE, ...ACCESSORI, telefono, palla: pallaVicina }
 let smalto
 async function rastrelliera(tipo) {

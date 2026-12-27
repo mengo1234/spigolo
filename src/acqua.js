@@ -6,7 +6,32 @@ import { NEVE_FINE } from './natura.js'
 
 const caso = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n) }
 
+const GIRO = 512, ALTI = 48, CIMA = 0.72 // la carta dei riflessi: giro d'orizzonte e altezza (tangente) fino a cui arrivano i monti
+const RIFLESSO = /* glsl */`
+          if(uInsieme>.5){ // l'acqua appena mossa stende il riflesso in verticale: cinque altezze attorno a quella dello specchio fermo
+            vec3 vW=geometryViewDir*mat3(viewMatrix), nS=normalize(mix(vec3(0.,1.,0.),geometryNormal*mat3(viewMatrix),.30)), rW=reflect(-vW,nS); float alto=abs(rW.y)/max(length(rW.xz),.01), gira=atan(rW.z,rW.x)/6.2831853, c=0.; vec3 mo=vec3(0.);
+            for(int i=0;i<5;i++){ float h=max(.004,alto+(float(i)-1.6)*(.020+.10*alto)); vec4 m=textureLod(uSpecchio,vec2(gira,min(h/${CIMA},.985)),0.); float k=smoothstep(.10,.28,m.a)*step(h,${CIMA}); if(k<=0.) continue;
+              vec3 n=vec3(m.g*2.-1.,0.,m.b*2.-1.); n.y=sqrt(max(.02,1.-dot(n.xz,n.xz))); vec3 al=mix(vec3(.030,.040,.032),vec3(.80,.83,.88),m.r), T=exp(-exp2((m.a-.3)/.7*9.5)*62.*(uRay+uAria.x));
+              mo+=k*(al*RECIPROCAL_PI*(directionalLights[0].color*max(0.,dot(n,uSoleV))*.92+luceCielo(n,1.))*T+cieloVerso(normalize(vec3(rW.x,.05,rW.z)))*(1.-T)); c+=k; }
+            radiance=radiance*(1.-c*.2)+mo*.2; }`
+
 export const ACQUA = {
+  /** I monti visti dal pelo dell'acqua: per ogni direzione un raggio cammina sul rilievo vero e segna che cosa incontra (neve o bosco, pendenza, distanza).
+   *  Si fa una volta sola: poi il riflesso, a ogni ora, costa cinque letture per punto d'acqua. */
+  specchio() {
+    const quota = this.quotaFuori(), [cx, cz] = this.centro, H = this.livello, d = new Uint8Array(GIRO * ALTI * 4)
+    for (let i = 0; i < GIRO; i++) {
+      const a = i / GIRO * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a); let fatto = 0
+      for (let r = 130; r < 45000 && fatto < ALTI; r *= 1.03) {
+        const x = cx + c * r, z = cz + s * r, fitto = Math.max(Math.abs(x), Math.abs(z)) < 12000 ? Math.max(0, this.ap.coperto(x, z)) : 0, y = quota(x, z) + (fitto > 0.5 ? 16 : 0) - r * r / 12.7e6
+        const su = Math.min(ALTI, Math.ceil((y - H) / r / CIMA * ALTI)); if (su <= fatto) continue
+        const e = Math.max(12, r * 0.02), nx = (quota(x - e, z) - quota(x + e, z)) / (2 * e), nz = (quota(x, z - e) - quota(x, z + e)) / (2 * e), l = Math.hypot(nx, 1, nz), ripido = Math.hypot(nx, nz)
+        const neve = (1 - 0.92 * Math.min(1, fitto)) * (1 - 0.8 * Math.min(1, Math.max(0, (ripido - 0.75) / 0.5))), v = [neve * 255, (nx / l * 0.5 + 0.5) * 255, (nz / l * 0.5 + 0.5) * 255, (0.3 + 0.7 * Math.min(1, Math.log2(r / 62) / 9.5)) * 255]
+        for (; fatto < su; fatto++) d.set(v, (fatto * GIRO + i) * 4)
+      }
+    }
+    const t = new THREE.DataTexture(d, GIRO, ALTI, THREE.RGBAFormat); t.wrapS = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t
+  },
   lago() {
     const P = this.contorno, [cx, cz] = this.centro, anelli = [-2.5, 0, 2.5, 5.5, 10, 18, 30], n = P.length, pos = [], riva = [], idx = []
     for (const d of anelli) for (const [x, z] of P) { const L = Math.hypot(cx - x, cz - z) || 1, t = Math.min(0.96, d / L); pos.push(x + (cx - x) * t, this.livello, z + (cz - z) * t); riva.push(d) }
@@ -14,11 +39,12 @@ export const ACQUA = {
     for (let a = 0; a + 1 < anelli.length; a++) for (let i = 0; i < n; i++) { const p = a * n + i, q = a * n + (i + 1) % n, r = p + n, s = q + n; idx.push(p, r, q, q, r, s) }
     for (let i = 0; i < n; i++) idx.push((anelli.length - 1) * n + i, pos.length / 3 - 1, (anelli.length - 1) * n + (i + 1) % n)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('riva', new THREE.Float32BufferAttribute(riva, 1)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx)
-    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.008, 0.062, 0.070), roughness: 0.06, metalness: 0, envMapIntensity: 1, side: THREE.DoubleSide }); m.userData.insieme = [0, 0]
+    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.006, 0.034, 0.042), roughness: 0.06, metalness: 0, envMapIntensity: 1, side: THREE.DoubleSide }); m.userData.insieme = [0, 0]; const specchio = { value: this.specchio() }
     m.onBeforeCompile = (s) => {
-      s.uniforms.uRumore = this.U.uRumore; s.uniforms.uTempo = this.U.uTempo; s.uniforms.uNeve = { value: tramaNeve() }; s.uniforms.uNeveFine = NEVE_FINE
+      s.uniforms.uSpecchio = specchio; s.uniforms.uRumore = this.U.uRumore; s.uniforms.uTempo = this.U.uTempo; s.uniforms.uNeve = { value: tramaNeve() }; s.uniforms.uNeveFine = NEVE_FINE
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float riva; varying float vR; varying vec3 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=riva; vM=position;')
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRumore; uniform float uTempo; varying float vR; varying vec3 vM;' + GLSL_NEVE)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRumore, uSpecchio; uniform float uTempo; varying float vR; varying vec3 vM;' + GLSL_NEVE)
+        .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>' + RIFLESSO)
         .replace('#include <color_fragment>', `#include <color_fragment>
           vec4 r1=texture2D(uRumore,vM.xz/61.), r2=texture2D(uRumore,vM.xz/15.);
           float ghiaccio=smoothstep(9.5,5.5,vR+(r1.r-.5)*16.+(r2.g-.5)*4.), orlo=smoothstep(3.4,1.6,vR+(r2.r-.5)*5.);
@@ -32,7 +58,7 @@ export const ACQUA = {
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.85,.93),orlo);`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.32,ghiaccio),.9,orlo);')
         .replace('#include <normal_fragment_maps>', `
-          { vec2 w=(texture2D(uRumore,vM.xz/17.+uTempo*vec2(.011,.008)).rg+texture2D(uRumore,vM.xz/7.-uTempo*vec2(.009,.015)).ba-1.)*.075*(1.-ghiaccio);
+          { vec2 w=(texture2D(uRumore,vM.xz/17.+uTempo*vec2(.011,.008)).rg+texture2D(uRumore,vM.xz/7.-uTempo*vec2(.009,.015)).ba-1.)*.050*(1.-ghiaccio);
             w-=neveTrama(vM.xz,13.,0.)*.35*orlo; normal=normalize(normal+(viewMatrix*vec4(w.x,0.,w.y,0.)).xyz); }`)
     }
     const acqua = new THREE.Mesh(g, m); acqua.receiveShadow = true; this.ap.scena.add(acqua)
@@ -43,6 +69,12 @@ export const ACQUA = {
       posti.push(this.ap.piste.vicina(px, pz).margine < -2 ? new THREE.Vector3(px, this.ap.altezza(px, pz), pz) : null)
     }
     this.ap.scena.add(recinto(this.ap, posti))
+  },
+
+  /** Davanti alla cabinovia il torrente ha già sassi, rive e acqua suoi (facciata-valle.js): il nastro e i massi della mappa si fermano qui, o passerebbero sopra il ponte e dentro le casse. */
+  inStazione(x, z) {
+    this.partenze ??= this.ap.impianti.flatMap((i) => i.annessi.filter((q) => q.D.tipo === 'partenza').map((q) => [q.x, q.z, -i.ux, -i.uz]))
+    return this.partenze.some(([a, b, vx, vz]) => { const dx = x - a, dz = z - b, v = dx * vx + dz * vz; return Math.abs(dx * vz - dz * vx) < 44 && v > -12 && v < 34 })
   },
 
   // ───────── I torrenti: dove l'acqua scende davvero sul rilievo, qua e là coperti di neve
@@ -56,7 +88,7 @@ export const ACQUA = {
       for (let i = 0; i < P.length; i++) {
         const [x, z, w] = P[i], a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L
         lun += i ? Math.hypot(x - P[i - 1][0], z - P[i - 1][1]) : 0
-        const vicino = dentro(x, z), libero = !vicino || (ap.piste.vicina(x, z).margine < -1.5 && !ap.paese?.occupato(x, z) && this.riva(x, z) > 6), qui = []
+        const vicino = dentro(x, z), libero = !vicino || (!this.inStazione(x, z) && ap.piste.vicina(x, z).margine < -1.5 && !ap.paese?.occupato(x, z) && this.riva(x, z) > 6), qui = []
         for (const l of [-1, 0, 1]) { const px = x + nx * l * w * 1.5, pz = z + nz * l * w * 1.5; qui.push(px, (vicino ? ap.altezza(px, pz) + (l ? 0.22 : 0.12) : this.quotaLontana(px, pz) + 0.8), pz) }
         const chiave = Math.floor(x / 900) * 4096 + Math.floor(z / 900); let B = blocchi.get(chiave); if (!B) blocchi.set(chiave, (B = { pos: [], dat: [], ver: [], idx: [] }))
         if (prima && (libero || prima.libero)) {
