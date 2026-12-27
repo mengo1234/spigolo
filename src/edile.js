@@ -11,6 +11,7 @@ import { cavallettoSci, appoggioCoppia } from './cavalletto-sci.js'
 import { pieghevoli } from './pieghevoli.js'
 import { botte, legnaia, lavagna, tondo, sedia, lanterna, festone, lucine, abetino, stufa } from './arredi-fini.js'
 import { scolpita } from './lettere.js'
+import { staccionata, filoDiNeve } from './legno-tondo.js'
 import { nevaio, coltre, cuscino, fermaneve } from './neve-tetti.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { caso, TAVOLE, STRATI, METRI, ritaglio } from './disegni-misure.js'
@@ -520,7 +521,9 @@ export function parapetto(C, M, punti, y, { tipo = 'assi', m = M.larice, legno =
         else if (tipo === 'stanghe') for (const h of [0.38, 0.72]) C.asta([p, h, 0.04], [q, h + 0.02, 0.04], 0.07, 0.12, m)
         else if (tipo === 'croci') { for (let k = 0; k < n; k++) { const a = p + k * l / n + 0.08, b = p + (k + 1) * l / n - 0.08; C.asta([a, 0.08, 0], [b, alto - 0.08, 0], 0.07, 0.05, m, [0, 0, 1]); C.asta([a, alto - 0.08, 0.02], [b, 0.08, 0.02], 0.07, 0.05, m, [0, 0, 1]) } C.asta([p, 0.08, 0], [q, 0.08, 0], 0.08, 0.08, m) }
         else if (tipo === 'ferro') for (const h of [0.25, 0.5, 0.75]) C.asta([p, h * alto, 0], [q, h * alto, 0], 0.025, 0.025, M.ferro)
-        if (neve && tipo !== 'vetro' && tipo !== 'ferro') C.in(1, () => cuscino(C, M, l, 0.07, 0.12, (p + q) / 2, alto + 0.04, 0))
+        if (tipo === 'stanghe') C.in(1, () => { for (let k = 0; k <= n; k++) for (const h of [0.38, 0.72]) for (const e of [-0.022, 0.022]) { const v = p + 0.05 + k * (l - 0.1) / n; C.tondo([v + e, h + e * 0.8 + 0.01 * k / n, 0.072], [v + e, h + e * 0.8 + 0.01 * k / n, 0.083], 0.0105, M.ferro, 6) } }) // i bulloni a testa tonda, due per nodo
+        // la neve sul corrimano a mucchi: il vento e i gomiti ne hanno portata via un po', e dove manca si vede il legno
+        if (neve && tipo !== 'vetro' && tipo !== 'ferro') C.in(1, () => { for (const g of filoDiNeve([p, alto - 0.03, 0], [q, alto - 0.03, 0], 0.088, { seme: ax * 3 + az + p, alto: 0.075, tratto: 0.24, vuoti: 0.45 })) C.metti(g, M.neve) })
       }
     }); fatto += L
   }
@@ -722,7 +725,13 @@ export function pelle(C, M, x, y, z, giro = 0) { C.entro(x, y, z, giro, () => C.
 /** Panca col poggiaschiena contro un muro, con le pelli. */
 export function panca(C, M, x, z, L = 2, y = 0.57, giro = 0, m = M.vecchioP) { C.entro(x, y, z, giro, () => C.in(2, () => { C.mobile('panca', { L }); pancone(C, M, m, L, -1, { seme: x + z, piede: 0.135, pend: 0.05, schiena: [0.7, 0.87] }); for (let k = 0, n = Math.max(1, Math.round(L / 1.1)); k < n; k++) if (caso(k + x * 3) > 0.25) pelle(C, M, -L / 2 + (k + 0.5) * L / n, 0.475, 0) })) }
 /** Steccato rustico di pali spaccati lungo una spezzata [x, z]. */
-export function steccato(C, M, punti, y = 0, { m = M.grigio, alto = 0.95 } = {}) { C.in(2, () => { for (let i = 1; i < punti.length; i++) { const [a, b] = [punti[i - 1], punti[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 2.1)), P = (t, h) => [a[0] + (b[0] - a[0]) * t, y + h, a[1] + (b[1] - a[1]) * t]; for (let k = 0; k <= n; k++) C.piede(P(k / n, 0)[0], P(k / n, 0)[2], 0.06); for (let k = 0; k <= n; k++) C.tondo(P(k / n, -0.5), P(k / n, alto + 0.12 * caso(k + i)), 0.055, m, 5, 0.045); for (let k = 0; k < n; k++) for (const h of [0.42, 0.8]) C.tondo(P((k - 0.08) / n, h * alto + 0.05 * caso(k + h)), P((k + 1.08) / n, h * alto + 0.05 * caso(k * 3 + h)), 0.04, m, 5, 0.034) } }) }
+export function steccato(C, M, punti, y = 0, { m = M.grigio, alto = 0.95 } = {}) {
+  C.in(2, () => {
+    const S = staccionata(punti, () => y, { righe: 2, alto: alto + 0.06, passo: 2.1, r: 0.058, rs: 0.047, sotto: 0.42 * alto, sopra: 0.82 * alto, lati: 10, seme: punti[0][0] + punti[0][1] })
+    for (const [x, , z] of S.piedi) C.piede(x, z, 0.06); let n = punti[0][0]; const vena = (g) => { const u = g.attributes.uv.array.slice(), u0 = caso(++n) * 5, t = Math.floor(caso(n * 3) * TAVOLE), s = m.base.userData.metri; for (let i = 0; i < u.length; i += 2) { u[i] = u0 + u[i] / s; u[i + 1] = (t + 0.15 + 0.7 * u[i + 1]) / TAVOLE } g.setAttribute('uvM', new THREE.BufferAttribute(u, 2)); return g }
+    for (const g of [...S.pali, ...S.stanghe]) C.metti(vena(g), m); for (const g of S.neve) C.metti(g, M.neve); for (const g of S.chiodi) C.metti(g, M.ferro)
+  })
+}
 /** Lucine appese a un filo fra due punti. */
 /** Gente in piedi: [x, z, giro, y]. */
 export const inPiedi = (C, lista, seme) => lista.forEach(([x, z, giro, y = -0.05], i) => C.persona(x, y, z, seme + i, false, giro))

@@ -23,6 +23,7 @@ import { ADESSO } from './edifici-livelli.js'
 import { Quartiere } from './quartiere.js'
 import { materiali } from './edile.js'
 import { strade, materialiStrade, Tela, granito } from './strade.js'
+import { SteccatiPaese, STANGHE, LATO } from './steccati-paese.js'
 import { costaEnzian } from './costa-enzian.js'
 import { FERMATA, tettoFermata, bandieraNazione } from './fermata.js'
 
@@ -576,7 +577,7 @@ export class Paese {
   margine(x, z) { return this.mondo.piste.vicina(x, z, this._p).margine }
 
   /** Le case vicine si montano strada facendo. */
-  aggiorna(x, z, tutto) { this.quartiere.aggiorna(x, z, tutto); this.macchine.aggiorna(x, z); this.grumi?.aggiorna(x, z); if (!this.viottolo && this.mondo.matNeve) this.gruppo.add(this.viottolo = viottolo(this.mondo, VIOTTOLO, 2, (a, b) => this.suolo(a, b))) }
+  aggiorna(x, z, tutto) { this.quartiere.aggiorna(x, z, tutto); this.macchine.aggiorna(x, z); this.grumi?.aggiorna(x, z); this.steccati?.aggiorna(x, z); if (!this.viottolo && this.mondo.matNeve) this.gruppo.add(this.viottolo = viottolo(this.mondo, VIOTTOLO, 2, (a, b) => this.suolo(a, b))) }
   /** A ogni fotogramma: il traffico. */
   passa(t, x, z) { this.gente ??= new GentePaese(this); this.traffico.muovi(t, x, z, this.macchine, ADESSO.nome, this.gente.passa(t, x, z)) }
   occupa(x, z, r) { for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) this.celle.add(i * 8192 + j) }
@@ -768,12 +769,12 @@ export class Paese {
       c.uscio = uscio(c); const V = c.uscio.via ?? []; for (let i = 1; i < V.length; i++) { const n = Math.ceil(Math.hypot(V[i][0] - V[i - 1][0], V[i][1] - V[i - 1][1]) / 1.5); for (let k = 0; k < n; k++) battuti.push(nelMondo(c, V[i - 1][0] + (V[i][0] - V[i - 1][0]) * k / n, V[i - 1][1] + (V[i][1] - V[i - 1][1]) * k / n)) }
       for (const [P, r] of [[c.uscio.via, Math.max(2.1, c.uscio.largo / 2 + 1)], [c.sosta?.P, 2.6]]) if (P) varchi.push([...nelMondo(c, ...P.at(-1)), r]) }
     const passo = (x, z) => varchi.some(([a, b, r]) => Math.hypot(a - x, b - z) < r)
-    const piedi = [], vetta = (x, z, y) => { piedi.push([x, z, 0.06]); const { T } = this.zona(x, z), P = posa(x, z, 0); scatola(T, P, 0, y + 0.8, 0, 0.09, 1.6, 0.09, col(0xe0601c)); scatola(T, P, 0, y + 1.5, 0, 0.11, 0.22, 0.11, col(0x17181a), true) }
+    const piedi = [], paline = [], campate = [], vetta = (x, z, y) => { piedi.push([x, z, 0.06]); const { T } = this.zona(x, z), P = posa(x, z, 0); paline.push([x, y, z]); scatola(T, P, 0, y + 0.7, 0, 0.055, 1.4, 0.055, col(0xd9601f)); scatola(T, P, 0, y + 1.5, 0, 0.057, 0.2, 0.057, col(0x17181a), true) }
     const steccato = ([ax, az], [bx, bz]) => { // due stanghe e il paletto, come quelli dei prati di Racines
       const L = Math.hypot(bx - ax, bz - az), g = Math.atan2(-(bz - az), bx - ax), { T } = this.zona(ax, az)
       const ya = this.suolo(ax, az), yb = this.suolo(bx, bz), c = Math.cos(g), sn = Math.sin(g)
-      piedi.push([ax, az, 0.07]); scatola(T, posa(ax, az, g), 0, ya + 0.5, 0, 0.13, 1.05, 0.13, col(0x6b5138))
-      for (const h of [0.42, 0.78]) { const P = (u, y, v) => [ax + u * c + v * sn, y + h + ya + (yb - ya) * (u / L), az - u * sn + v * c]; scatola(T, P, L / 2, 0, 0, L, 0.09, 0.05, col(0x8a6c4c), true) }
+      piedi.push([ax, az, 0.07]); campate.push([ax, ya, az, bx, yb, bz]); scatola(T, posa(ax, az, g), 0, ya + 0.5, 0, 0.095, 1.05, 0.095, col(0x7a6a57)) // da vicino ci pensa steccati-paese.js
+      for (const h of STANGHE) { const P = (u, y, v) => [ax + u * c + v * sn, y + h + ya + (yb - ya) * (u / L), az - u * sn + v * c]; scatola(T, P, L / 2, 0, LATO + 0.012, L, 0.05, 0.034, col(0x8a7760), true) }
     }
     this.scarpate = []; const vie = []
     const cigli = []; this.cigli = cigli
@@ -793,6 +794,7 @@ export class Paese {
     T.suona = (c) => { const s = this.mondo.festa?.audio, d = Math.hypot(c.x - T.px[0], c.z - T.px[1]), v = 0.1 / (1 + (d / 14) ** 2), k = 0.9 + 0.22 * (c.seme % 5) / 5; if (v > 0.004) for (const f of [392, 494]) s?.nota?.(f * k, c.bus ? 0.55 : 0.32, v); vivo.manda('clacson', { x: c.x, z: c.z }) }
     for (const { che, dato, ...c } of pezzi(vie[0], vie[0].largo / 2, (x, z) => this.suolo(x, z))) this.quartiere.aggiungi(c, che, dato)
     this.gruppo.add(segniATerra(vie[0], vie[0].largo / 2, (x, z) => this.suolo(x, z), { x: 262.2, verso: -1 }))
+    this.steccati = new SteccatiPaese(this.gruppo, campate, paline)
     this.mondo.contatti?.aggiungi(piedi) // conca e ombra al piede di paline e steccati
   }
   /** Una chiazza senza neve (erba d'inverno, ghiaia, asfalto pulito), sfumata nel bianco intorno. */
