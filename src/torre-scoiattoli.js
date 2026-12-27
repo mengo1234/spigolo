@@ -1,6 +1,7 @@
 // La torre di legno nel bosco sopra la partenza Rinneralm («MondoAvventuraMontagna, la vista degli scoiattoli»): tronchi grigi di sole,
 // una scala a zigzag, in cima una terrazza lunga che si allarga verso valle, sotto due passerelle che escono fra gli abeti.
 // Forma e posto guardati dal satellite e dalla panoramica invernale col drone; le quote sono stimate sugli alberi attorno.
+import { mucchi } from './appoggio.js'
 import * as THREE from 'three'
 import { cantiere } from './stazioni.js'
 import { coltre, ghiaccioli } from './finiture.js'
@@ -75,5 +76,5 @@ export function torreScoiattoli(ap) {
   ringhiera(C, [[-8.5, 5.82, -4.25], [-7.35, 5.82, -4.25], [-7.35, 5.82, -7.75], [-11.45, 5.82, -7.75], [-11.45, 5.82, -4.25], [-10.6, 5.82, -4.25]], 71)
   const gambe = []; for (const [x, y, z] of [[-4.2, 5, 3.4], [-3.6, 5, 5.1], [-7.2, 5, 6.3], [-6.6, 5, 3.9], [-9.6, 5.3, 3.1], [-11.6, 5.4, 1.2], [-9.2, 5.6, -1.4], [-11.1, 5.6, -1.6], [-7.7, 5.8, -4.6], [-7.7, 5.8, -7.4], [-11.1, 5.8, -7.4], [-11.1, 5.8, -4.6]]) { gambe.push(tronco([x * 1.01, piede(x, z), z], [x, y - 0.3, z], 0.16)); C.cumulo(x, z, 1.5, 1.4, 0.24); C.blocco(x, z, 0.4, 0.4) } C.add(gambe, TRONCO)
   C.add([tronco([-7.7, 1.2, -4.6], [-7.7, 5.2, -7.4], 0.08), tronco([-11.1, 1.2, -7.4], [-7.7, 5.2, -7.4], 0.08), tronco([-7.2, 1.2, 6.3], [-6.6, 4.6, 3.9], 0.08), tronco([-9.2, 1.2, -1.4], [-11.1, 5.2, -1.6], 0.08)], GRIGI[1])
-  const o = C.chiudi(); o.position.set(X, y0, Z); o.rotation.y = giro; ap.scena.add(o); (ap.stazioni ??= []).push(o); return o
+  const o = C.chiudi(); o.position.set(X, y0, Z); o.rotation.y = giro; ap.scena.add(o); (ap.stazioni ??= []).push(o); const neve = mucchi(ap, o); if (neve) ap.scena.add(neve); return o
 }

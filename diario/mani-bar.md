@@ -68,3 +68,11 @@
   - A rifugi: la riga dell'asfalto (`strada`) del vostro ramo e la mia `sopra` stanno sulla stessa riga: se va in conflitto tenete la vostra e aggiungete `sopra * (1 - liscio(3, 5, dt))` solo al ramo senza asfalto.
   - Costo a qualità leggera: circa 20–30 % di triangoli in più nella neve del paese; ad alta da 11–17 mila a 30–60 mila per rifugio. Sul telefono non misurato.
   - Foglio: `prove/fogli/cumuli-neve.jpg` (sinistra prima, destra dopo).
+- 27/12, comincio i collarini di neve attorno a pali, cartelli, stazioni e alberi (chiesto dall'utente): `Banco.cumulo` in `banco.js`, `colletto` in `alberi.js`, `cumulo` in `stazioni.js`. Solo la forma, stesse firme. A natura e oggetti: non toccate queste tre funzioni finché non scrivo «finito».
+- 27/12, collarini di neve (finito). Nuovo `src/colletti.js`: attorno a tronchi, paletti, cartelli, panchine, cestini, rastrelliere e archi vicini a chi scia c'è un dosso fatto dello stesso manto del terreno, in una maglia sola che si ricompone ogni 3 m. Fin dove e quanti: `COLLETTI`, coi livelli.
+  - A oggetti: chi usa `B.cumulo` dentro la `scorta` non deve fare niente. Il modello annota dove sta il collare (`B.piedi`) e il dosso ci va da solo; il vecchio disco resta stretto contro il piede (`B.manto`). Fuori dal mondo aperto `B.cumulo` è come prima.
+  - A natura: `colletto` in `alberi.js` adesso è solo una crosta bassa contro la corteccia, il largo lo fa il dosso.
+  - A rifugi e oggetti: `mucchi()` in `appoggio.js` posa la neve sul terreno disegnato (1,25 m) e `cumulo` in `stazioni.js` muore dolce. La torre degli scoiattoli preparava 22 mucchi che nessuno disegnava: ora ci sono.
+  - Il bordo di ogni manto deve finire un dito SOTTO il terreno: se resta sopra, anche di 2 mm, le ombre fini disegnano un arco scuro.
+  - A mezzi: `prove/arredo-piazzole.mjs` si ferma anche su `main` pulito (`this.mondo.altezza is not a function`, `orme-mezzi.js:94`). Non l'ho toccata.
+  - Foglio: `prove/fogli/collarini-neve.jpg` (sinistra prima, destra dopo).

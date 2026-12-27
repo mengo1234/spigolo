@@ -22,12 +22,12 @@ function dalSegmento(p, x, z) {
   return m
 }
 /** La quota del terreno com'è disegnato (la maglia fine dei tasselli, 2,5 m, tagliata lungo la stessa diagonale). */
-function disegnato(ap) {
-  const passo = 2.5, noti = new Map(), nodo = (i, j) => { const k = i * 65536 + j; let h = noti.get(k); if (h === undefined) noti.set(k, (h = ap.altezza(ap.min[0] + i * passo, ap.min[1] + j * passo))); return h }
+export function disegnato(ap, passo = 2.5) { // 1,25 = la maglia di quando ci si è accanto
+  const noti = new Map(), nodo = (i, j) => { const k = i * 65536 + j; let h = noti.get(k); if (h === undefined) noti.set(k, (h = ap.altezza(ap.min[0] + i * passo, ap.min[1] + j * passo))); return h }
   return (x, z) => { const u = (x - ap.min[0]) / passo, v = (z - ap.min[1]) / passo, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return a + b < 1 ? nodo(i, j) * (1 - a - b) + nodo(i + 1, j) * a + nodo(i, j + 1) * b : nodo(i + 1, j + 1) * (a + b - 1) + nodo(i, j + 1) * (1 - a) + nodo(i + 1, j) * (1 - b) }
 }
 /** Lo stesso manto del terreno, con l'ombra ai piedi dei muri nei vertici e i bordi che sfumano. */
-function neveAttorno(ap) {
+export function neveAttorno(ap) {
   if (ap.matAttorno) return ap.matAttorno
   const m = ap.materialeNeve(); m.vertexColors = true; m.transparent = true; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2
   // nella neve portata dal vento non spuntano né sassi né erba: solo dove il manto sfuma in quello del pendio
@@ -133,28 +133,36 @@ export function* appoggiaAPassi(ap, o, { muri, piani = [], sentieri = [], gocce 
   if (sentieri.length) { const s = yield* vialettiAPassi(sentieri, (x, z) => forma(x, z).y); s.position.set(o.x, o.y, o.z); s.rotation.y = o.rot; G.add(s) }
   return G
 }
+/** Un dosso di neve ad anelli attorno a una cosa in (x, z) di raggio r: aggiunge punti, tinte e dati di pista a P, C, D. `vento` (0–0,4) = quanta neve c'è comunque anche dalla parte riparata; `dolce` = da che punto (0–1) comincia a morire nel terreno; `orlo` = quota del bordo sul terreno: sotto zero, se no le ombre fini vedono il gradino e disegnano un arco. */
+export function dosso(ap, terreno, { x, z, r, alto = 0.4, largo = 1.6, zoccolo, vento = 0, dolce = 0.7, orlo = -0.012 }, LATI, GIRI, P, C, D, p = {}) {
+  const centro = terreno(x, z), giro = x * 0.7 + z * 1.3
+  GIRI.forEach((t, j) => { for (let i = 0; i < LATI; i++) {
+    const a = i / LATI * 6.2832, c = Math.cos(a), s = Math.sin(a), contro = 0.5 + 0.5 * (c * -0.8 + s * 0.6) // il vento da ponente ammucchia da una parte e scava dall'altra
+    const R = r * 0.8 + t * largo * (0.72 + 0.5 * contro + 0.16 * Math.sin(a * 2 + giro) + 0.36 * (zolle(c * 1.7 + giro, s * 1.7 - giro) - 0.3)), X = x + c * R, Z = z + s * R
+    const h = alto * (0.45 + vento + (0.75 - vento) * contro + 0.42 * (zolle(X * 1.6, Z * 1.6) - 0.5)) * Math.exp(-((t / 0.46) ** 1.7)) * (1 - liscio(dolce, 1, t)) * (1 - 0.3 * (1 - liscio(0, 0.13, t))) + (0.05 * (zolle(X * 3.1, Z * 3.1) - 0.5) + 0.022 * (zolle(X * 7.3, Z * 7.3) - 0.5)) * Math.min(1, alto * 4) * (1 - liscio(0.35, 0.9, t))
+    const T = terreno(X, Z), piena = zoccolo ? centro + zoccolo[1] - Math.max(0, R - zoccolo[0]) * 0.95 - T : 0, Y = Math.max(h, piena * (1 - liscio(0.9, 1, t)))
+    P.push(X, T + 0.012 + (orlo - 0.012) * t + Y, Z); const b = 1 - 0.22 * (1 - liscio(0, 0.2, t)); C.push(b, b, 0.97 * b + 0.03, Math.max(1 - liscio(0.42, 0.97, t), liscio(0.02, 0.10, Y)) * (1 - liscio(0.9, 1, t)))
+    ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
+  } })
+}
+export const anelli = (n) => Array.from({ length: n }, (_, j) => (j / (n - 1)) ** 1.35) // più fitti contro l'oggetto
+/** Le due facce di ogni quadro fra gli anelli, a partire dal vertice b0. */
+export function maglieDosso(I, b0, LATI, n) { for (let j = 0; j + 1 < n; j++) for (let i = 0; i < LATI; i++) { const a = b0 + j * LATI + i, b = b0 + j * LATI + (i + 1) % LATI, c = a + LATI, d = b + LATI; I.push(a, b, c, b, d, c) } }
+
 /** Neve ammucchiata al piede delle cose: è lo stesso manto del terreno (stesso materiale, stessa trama, stessa quota), solo più alto
  *  vicino all'oggetto, e verso fuori sfuma fino a sparire. Così non c'è un bordo che lo stacca.
  *  posti: [{ x, z, r (raggio dell'oggetto), alto = .4, largo = 1.6, zoccolo: [raggio, altezza] di un basamento da coprire anche a valle, chiuso: copre il centro anche se il profilo si stringe }]. Torna una maglia per ogni zona di 200 m, da aggiungere alla scena. */
 export function cumuli(ap, posti) {
-  const zone = new Map(), terreno = disegnato(ap), LATI = MANTO.lati, GIRI = Array.from({ length: MANTO.giri }, (_, j) => (j / (MANTO.giri - 1)) ** 1.35), p = {} // anelli più fitti contro l'oggetto
+  const zone = new Map(), terreno = disegnato(ap), LATI = MANTO.lati, GIRI = anelli(MANTO.giri), p = {}
   for (const q of posti) { const k = Math.floor(q.x / 200) + ',' + Math.floor(q.z / 200); if (!zone.has(k)) zone.set(k, []); zone.get(k).push(q) }
   return [...zone.values()].map((L) => {
     const P = [], C = [], D = [], I = []
-    for (const { x, z, r, alto = 0.4, largo = 1.6, zoccolo, chiuso } of L) {
-      const b0 = P.length / 3, centro = terreno(x, z), giro = x * 0.7 + z * 1.3
-      GIRI.forEach((t, j) => { for (let i = 0; i < LATI; i++) {
-        const a = i / LATI * 6.2832, c = Math.cos(a), s = Math.sin(a), contro = 0.5 + 0.5 * (c * -0.8 + s * 0.6) // il vento da ponente ammucchia da una parte e scava dall'altra
-        const R = r * 0.8 + t * largo * (0.72 + 0.5 * contro + 0.16 * Math.sin(a * 2 + giro) + 0.36 * (zolle(c * 1.7 + giro, s * 1.7 - giro) - 0.3)), X = x + c * R, Z = z + s * R
-        const h = alto * (0.45 + 0.75 * contro + 0.42 * (zolle(X * 1.6, Z * 1.6) - 0.5)) * Math.exp(-((t / 0.46) ** 1.7)) * (1 - liscio(0.7, 1, t)) * (1 - 0.3 * (1 - liscio(0, 0.13, t))) + (0.05 * (zolle(X * 3.1, Z * 3.1) - 0.5) + 0.022 * (zolle(X * 7.3, Z * 7.3) - 0.5)) * Math.min(1, alto * 4) * (1 - liscio(0.35, 0.9, t))
-        const T = terreno(X, Z), piena = zoccolo ? centro + zoccolo[1] - Math.max(0, R - zoccolo[0]) * 0.95 - T : 0, Y = Math.max(h, piena * (1 - liscio(0.9, 1, t)))
-        P.push(X, T + 0.012 + Y, Z); const b = 1 - 0.22 * (1 - liscio(0, 0.2, t)); C.push(b, b, 0.97 * b + 0.03, Math.max(1 - liscio(0.42, 0.97, t), liscio(0.02, 0.10, Y)) * (1 - liscio(0.9, 1, t)))
-        ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
-      } })
+    for (const q of L) {
+      const { chiuso } = q, b0 = P.length / 3; dosso(ap, terreno, q, LATI, GIRI, P, C, D, p)
       // Ai piedi dei massi anche il cerchio interno può sbucare dalla roccia.
       // Chiudilo a ventaglio verso l'alto usando gli stessi vertici.
       if (chiuso) for (let i = 1; i < LATI - 1; i++) I.push(b0, b0 + i + 1, b0 + i)
-      for (let j = 0; j + 1 < GIRI.length; j++) for (let i = 0; i < LATI; i++) { const a = b0 + j * LATI + i, b = b0 + j * LATI + (i + 1) % LATI, c = a + LATI, d = b + LATI; I.push(a, b, c, b, d, c) }
+      maglieDosso(I, b0, LATI, GIRI.length)
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('dati', new THREE.Float32BufferAttribute(D, 3)); g.setIndex(I); g.computeVertexNormals()
     const m = new THREE.Mesh(g, neveAttorno(ap)); m.receiveShadow = true; m.renderOrder = -1; m.matrixAutoUpdate = false; g.computeBoundingSphere(); const s = g.boundingSphere; m.userData.centro = [s.center.x, s.center.z, s.radius]; return m
@@ -163,12 +171,12 @@ export function cumuli(ap, posti) {
 /** I mucchi disegnati da chi costruisce una stazione (forma sua), rifatti col manto del terreno: stessa trama, stessa luce, bordi che sfumano. */
 export function mucchi(ap, S) {
   const L = S.userData.mucchi; if (!L) return null
-  const P = [], C = [], D = [], I = [], terreno = disegnato(ap), c = Math.cos(S.rotation.y), s = Math.sin(S.rotation.y), p = {}
+  const P = [], C = [], D = [], I = [], terreno = disegnato(ap, 1.25), c = Math.cos(S.rotation.y), s = Math.sin(S.rotation.y), p = {}
   for (const { n, m, punto, pieno } of L) {
     const b0 = P.length / 3, giu = [punto(0, 0), punto(0, 1), punto(1, 0)], gira = (giu[1][2] - giu[0][2]) * (giu[2][0] - giu[0][0]) - (giu[1][0] - giu[0][0]) * (giu[2][2] - giu[0][2]), g2 = [punto(n - 1, 1), punto(n - 1, 2), punto(n, 1)], verso = gira || (g2[1][2] - g2[0][2]) * (g2[2][0] - g2[0][0]) - (g2[1][0] - g2[0][0]) * (g2[2][2] - g2[0][2])
     for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) {
-      const [x, y, z] = punto(i, j), X = S.position.x + x * c + z * s, Z = S.position.z - x * s + z * c, Y = S.position.y + y, T = terreno(X, Z), k = pieno(i, j)
-      P.push(X, Math.max(Y, T + 0.012), Z); C.push(1, 1, 1, liscio(0.02, 0.6, k) * liscio(0, 0.05, Y - T + 0.03)); ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
+      const [x, y, z] = punto(i, j), X = S.position.x + x * c + z * s, Z = S.position.z - x * s + z * c, Y = S.position.y + y, T = terreno(X, Z), su = Y - ap.altezza(X, Z), k = pieno(i, j) // su: quanto sta sopra la neve; si riporta sul terreno disegnato, se no fra un nodo e l'altro sprofonda e si vede il taglio
+      P.push(X, T + (k > 0 ? Math.max(su, 0.004) : Math.min(su, -0.012)), Z); C.push(1, 1, 1, Math.max(liscio(0.02, 0.6, k) * liscio(0, 0.05, su + 0.03), liscio(0.02, 0.1, su))); ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
     }
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = b0 + i * (m + 1) + j, b = a + 1, d = a + m + 1, e = d + 1; if (verso > 0) I.push(a, b, d, b, e, d); else I.push(a, d, b, b, d, e) }
   }
