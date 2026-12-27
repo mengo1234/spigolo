@@ -50,7 +50,7 @@ export const qualita = { nome: 'media', livello: 'media', ferma: true, // ferma:
   ora: { ...LIVELLI.media }, suCambio(f) { ascolta.add(f); return () => ascolta.delete(f) }, avvisi: () => [...ascolta].map((f) => () => f(qualita.ora, qualita.nome)) }
 export function metti(nome) { if (!LIVELLI[nome]) return; qualita.livello = nome; qualita.nome = LIVELLI[nome].come ?? nome; Object.assign(qualita.ora, LIVELLI[nome]); for (const g in GRUPPI) if (LIVELLI[mie[g]]) for (const k of GRUPPI[g]) qualita.ora[k] = LIVELLI[mie[g]][k] }
 /** Le impostazioni una per una (src/impostazioni.js): un gruppo di numeri può venire da un altro livello, e ci resta anche quando l'automatico sale o scende. */
-export const GRUPPI = { ombre: ['ombra', 'raggio', 'morbida', 'lontane', 'raggioOmbra', 'ombraNubi'], luci: ['ao', 'contatto', 'rimbalzo', 'bagliore', 'raggi', 'gamma', 'sfocato'], bosco: ['natura', 'paesaggio'], lontano: ['gente', 'impianti'], neve: ['neve', 'dettaglio', 'particelle', 'fiocchi', 'nevicata', 'tracce'], trame: ['aniso', 'trame'] }
+export const GRUPPI = { ombre: ['ombra', 'raggio', 'morbida', 'lontane', 'raggioOmbra', 'ombraNubi'], luci: ['ao', 'contatto', 'rimbalzo', 'specchi', 'bagliore', 'raggi', 'gamma', 'sfocato'], bosco: ['natura', 'paesaggio'], lontano: ['gente', 'impianti'], neve: ['neve', 'dettaglio', 'particelle', 'fiocchi', 'nevicata', 'tracce'], trame: ['aniso', 'trame'] }
 const mie = {}
 export const personali = (scelte) => { for (const g in GRUPPI) mie[g] = scelte[g] }
 
