@@ -18,7 +18,7 @@ import { strade, materialiStrade, Tela, granito } from './strade.js'
 import { costaEnzian } from './costa-enzian.js'
 import { FERMATA, tettoFermata, bandieraNazione } from './fermata.js'
 
-/** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome. */
+/** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome; rastrelli [angolo dal davanti, metri]: da dove si cerca posto per le rastrelliere. */
 const POSTI = {
   Kalcheralm: { p: [1344, 245], g: -28, raggio: 19, piazzale: [12.5, -9, 14], alta: 10.8 },
   Saxnerhütte: { p: [-1140, 650], g: -12, raggio: 19, piazzale: [14, -10, 15], alta: 9.8 },
@@ -27,17 +27,17 @@ const POSTI = {
   'Wasserfaller Alm': { p: [-606, 782], g: -63, raggio: 19, piazzale: [14, -9, 16], alta: 11.5 },
   Edelweisshütte: { p: [1237, 1446], g: 59, alta: 10, dietro: [-2, 3.5, Math.PI - 0.3, 5.9, 12.5, 24, 3.85] }, // dietro: il prato che arriva al bordo del tetto [centro x, z, giro, dal muro, mezza larghezza, fin dove, quota]
   'Panorama-Hütte': { p: [1318.7, 1356.6], g: 116, piazzale: [8, -6, 7], alta: 8.6 },
-  Jaufenalm: { p: [565, 1832], g: -35, alta: 13 },
+  Jaufenalm: { p: [564.2, 1836.3], g: -60, piazzale: [10, -6, 17.5], rastrelli: [-0.66, 18], alta: 13 },
   Enzianhütte: { p: [-139.5, 1556], g: -8, alta: 14.5 },
   'Bergrestaurant Rinneralm': { p: [68, 408], g: -10, raggio: 31, piazzale: [23, -17, 22], alta: 15.5 },
-  Flecknerhütte: { p: [-1432, 1448], g: 3, alta: 14 },
+  Flecknerhütte: { p: [-1432, 1448], g: 3, piazzale: [13, -5, 14], alta: 14 },
   "Ratschingser Stub'n": { p: [219, -1313], g: -20, piazzale: [9, -5, 10], alta: 11.5 },
   'Pizzeria zum Sepp': { p: [794, -1427], g: 10, alta: 17, piazzale: [9, -5, 8] },
   // il piazzale sta al livello della strada, non a metà pendio, e dietro il pendio è tagliato sotto le finestre della seconda fila: [x, z, raggio, sfumatura, quota] nelle coordinate del rifugio
   'Tenne Lodges': { p: [62, -1389], g: 12, alta: 25, piazzale: [17, -5, 6], piane: [...[-30, -20, -10, 0, 10, 20].map((x) => [x, -16.5, 9, 15, 3.2]), [-35, 3, 9, 7, -5.0], [-26, 3, 9, 7, -5.3], [-16, 3, 9, 7, -5.5], [28, 2, 12, 8, -6.3], [15, 2, 10, 7, -5.8], [-6, 3, 10, 7, -5.5], [5, 3, 10, 7, -5.5]] },
 }
 export function posaRifugi(rifugi) {
-  for (const r of rifugi) { const q = POSTI[r.n]; if (q) Object.assign(r, { p: [...q.p], rot: q.g * Math.PI / 180, raggio: q.raggio, piazzale: q.piazzale, alta: q.alta, dietro: q.dietro, piane: q.piane?.map(([x, z, ...o]) => { const g = q.g * Math.PI / 180, s = Math.sin(g), c = Math.cos(g); return [q.p[0] + x * c + z * s, q.p[1] - x * s + z * c, ...o] }) }) }
+  for (const r of rifugi) { const q = POSTI[r.n]; if (q) Object.assign(r, { p: [...q.p], rot: q.g * Math.PI / 180, raggio: q.raggio, piazzale: q.piazzale, rastrelli: q.rastrelli, alta: q.alta, dietro: q.dietro, piane: q.piane?.map(([x, z, ...o]) => { const g = q.g * Math.PI / 180, s = Math.sin(g), c = Math.cos(g); return [q.p[0] + x * c + z * s, q.p[1] - x * s + z * c, ...o] }) }) }
 }
 
 /** Le impronte da costruire: senza quelle che fanno già parte dei modelli dei rifugi. */
