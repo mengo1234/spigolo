@@ -281,7 +281,7 @@ function sterra(mondo) {
 /** Su un piazzale (con un po' di margine)? Lì la strada non ha mucchi di neve ai lati. */
 const inPiazza = (x, z, o = 1) => PIAZZE.some(([a, b, w, d, g]) => { const c = Math.cos(g * Math.PI / 180), s = Math.sin(g * Math.PI / 180), dx = x - a, dz = z - b; return Math.abs(dx * c - dz * s) < w / 2 + o && Math.abs(dx * s + dz * c) < d / 2 + o })
 
-/** Le impronte degli edifici del paese, dove finiscono davvero (le piste del gioco a volte li spostano). */
+/** Le impronte degli edifici del paese, dove finiscono davvero (le piste del gioco a volte li spostano: il meno possibile, mai su un'altra casa o sul piazzale di un rifugio). */
 function impronte(mondo) {
   if (mondo.improntePaese) return mondo.improntePaese
   const annessi = mondo.impianti.flatMap((i) => [...i.annessi.map((a) => [a.x, a.z, Math.max(a.D.w, a.D.d) / 2 - 2]), [i.valle[0], i.valle[1], 9], [i.monte[0], i.monte[1], 9]])
@@ -294,11 +294,22 @@ function impronte(mondo) {
     }
     return true
   }
-  const out = []
-  for (const [x, z, w, d, g, piani, tipo, parti] of CASE_VERE) {
+  const tocca = (Q, w, d, [x, z, l, f, g]) => { // un punto della pianta dentro l'altra
+    const s = Math.sin(g * Math.PI / 180), c = Math.cos(g * Math.PI / 180); if (Math.hypot(Q(0, 0, 0)[0] - x, Q(0, 0, 0)[2] - z) > (w + d + l + f) / 2) return false
+    for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) { const [a, , b] = Q((i / 8 - 0.5) * w, 0, (j / 8 - 0.5) * d), X = a - x, Z = b - z; if (Math.abs(X * c - Z * s) < l / 2 + 0.6 && Math.abs(X * s + Z * c) < f / 2 + 0.6) return true }
+    return false
+  }
+  const piazzali = mondo.M.rifugi.filter((r) => r.piazzale).map(({ p: [x, z], rot, piazzale: [m, da, a] }) => { const v = (da + a) / 2; return [x + v * Math.sin(rot), z + v * Math.cos(rot), 2 * m, a - da, rot * 180 / Math.PI] })
+  const out = [], messe = new Map(CASE_VERE.map((c) => [c, c]))
+  for (const vera of CASE_VERE) {
+    const [x, z, w, d, g, piani, tipo, parti] = vera
     const giro = g * Math.PI / 180
     let posto = libero(x, z, w, d, giro) ? [x, z] : null
-    if (!posto) for (const r of [5, 10, 16]) { for (let k = 0; k < 8 && !posto; k++) { const a = x + r * Math.cos(k * Math.PI / 4), b = z + r * Math.sin(k * Math.PI / 4); if (libero(a, b, w, d, giro)) posto = [a, b] } if (posto) break }
+    if (!posto) {
+      const altre = [...piazzali, ...[...messe].filter(([k]) => k !== vera).map(([, q]) => q)].filter((q) => Math.hypot(q[0] - x, q[1] - z) < 90 && !tocca(posa(x, z, giro), w, d, q)) // chi si tocca già nel vero resta com'è
+      for (let r = 1; r <= 24 && !posto; r++) for (let k = 0; k < 16 && !posto; k++) { const a = x + r * Math.cos(k * Math.PI / 8), b = z + r * Math.sin(k * Math.PI / 8); if (libero(a, b, w, d, giro) && !altre.some((q) => tocca(posa(a, b, giro), w, d, q))) posto = [a, b] }
+    }
+    if (posto) messe.set(vera, [posto[0], posto[1], w, d, g]); else messe.delete(vera)
     if (posto) out.push({ x: posto[0], z: posto[1], x0: x, z0: z, w, d, giro, piani, tipo, parti })
   }
   return (mondo.improntePaese = out)
