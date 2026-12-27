@@ -54,7 +54,7 @@ export function corpo(due = false, ao = false) {
         vec4 smussa=haBordo*(1.-smoothstep(vec4(0.),vec4(raggio),vBor))*(1.-smoothstep(22.,46.,lontan));
         if(haBordo>.5&&fine>.01){ float morso=.35*nB+.65*in3(vPm*47.); consumo=(1.-smoothstep(0.,.003+.022*morso*morso*smoothstep(.35,.75,grana*.5+macchia*.5),vicinoB))*fine*smoothstep(.36,.62,morso+.22*macchia)*smoothstep(.025,.07,min(vBor.x+vBor.z,vBor.y+vBor.w)); }
         if(gen==0){ // vernice: lo sporco cola dagli spigoli, le lamiere non sono mai tese del tutto
-          float velo=smoothstep(.35,.95,macchia)*.5+smoothstep(.56,.92,nA)*muro; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.6+vec3(.075,.07,.062),velo*.05)*(1.+.05*vFib.w); ruvida=velo*.26+(grana-.5)*.08;
+          float velo=smoothstep(.35,.95,macchia)*.5+smoothstep(.56,.92,nA)*muro; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.6+vec3(.075,.07,.062),velo*.05)*(1.+.05*vFib.w); ruvida=velo*.10+(grana-.5)*.06;
           if(lontan<9.){ // da vicino: graffi sottili in tutti i versi, aloni di mani e guanti, buccia d'arancia
             vec3 g1=vec3(dot(vPm,vec3(.62,.31,.72)),dot(vPm,vec3(-.55,.83,.12)),dot(vPm,vec3(-.56,-.47,.68))); float presso=1.-smoothstep(4.,9.,lontan);
             graffio=smoothstep(.80,.90,in3(g1*vec3(11.,420.,11.)))*smoothstep(.62,.8,in3(g1*2.7))*presso; graffio=max(graffio,smoothstep(.82,.92,in3(g1.yzx*vec3(15.,15.,380.)))*smoothstep(.62,.8,in3(g1*2.1+4.))*presso);
@@ -65,7 +65,7 @@ export function corpo(due = false, ao = false) {
           vec3 sb=vPm*74.+.9*nB; float fiore=.6*ih(floor(vec3(dot(sb,vec3(.8,.36,.48)),dot(sb,vec3(-.52,.81,.27)),dot(sb,vec3(-.29,-.46,.84)))))+.4*ih(floor(vec3(dot(sb,vec3(.33,.9,-.28)),dot(sb,vec3(.71,-.05,.7)),dot(sb,vec3(.62,-.43,-.66)))*.8)+9.), oss=smoothstep(.6,.86,nA); fiore=mix(fiore,nB,.45); diffuseColor.rgb*=1.+(fiore-.5)*.10*fine+.05*vFib.w; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.75,.78),consumo*.6); ruvida=-consumo*.16; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.72+vec3(.1,.098,.09),oss*.20); ruvida+=(fiore-.5)*.16*fine+oss*.22;
         } else if(gen==2||gen==8){ // calcestruzzo (con le tavole del cassero) e intonaco
           float tav=vPm.y*5.4, asse=ih(vec3(floor(tav),7.,3.)), giunto=smoothstep(.93,1.,abs(fract(tav)*2.-1.)), cola=smoothstep(.55,.95,nA)*muro, cls=gen==2?1.:.35, pori=smoothstep(.80,.88,in3(vPm*132.))*smoothstep(.45,.7,nB)*(1.-smoothstep(2.5,8.,lontan))*.7*cls, vena=(in3(vec3(vPm.x*5.,vPm.y*76.,vPm.z*5.)+asse*31.)-.5)*fine*muro; // bolle piccole e rade, e la vena delle tavole rimasta stampata
-          diffuseColor.rgb*=1.+cls*(muro*((asse-.5)*.17-giunto*.24*fine+vena*.13)+(nC-.5)*.18)-.16*pori; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.49,.47),cola*(gen==2?.26:.08)); ruvida=-.18*cola; incava=max(pori,consumo*.55);
+          diffuseColor.rgb*=1.+cls*(muro*((asse-.5)*.17-giunto*.24*fine+vena*.13)+(nC-.5)*.18)-.16*pori; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.49,.47),cola*(gen==2?.26:.08)); ruvida=-.08*cola; incava=max(pori,consumo*.55);
         } else if(gen==3){ // legno: venature lungo la tavola, un tono per ognuna, ingrigito dal sole
           float vena=mix(.5,nB,fine)*.6+nA*.4, sole=smoothstep(.25,.95,nC); diffuseColor.rgb*=(1.+.24*vFib.w)*(.62+.76*vena); float l=dot(diffuseColor.rgb,vec3(.3,.5,.2));
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(l*1.08,l*1.04,l*.98),sole*.36); ruvida=(.5-vena)*.2; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.25+vec3(.05,.04,.03),consumo*.7); incava=smoothstep(.42,.2,vena)*fine*.6; storta=cross(f,vNm)*storta.x;
@@ -81,7 +81,7 @@ export function corpo(due = false, ao = false) {
         else if(gen==6){ ruvida=(grana-.5)*.14; diffuseColor.rgb+=.05*consumo; diffuseColor.rgb+=.025*smoothstep(.5,.9,macchia); }
         diffuseColor.rgb*=1.-.45*incava; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.88,.95)*(.95+.08*grana),posata);
         ${ao ? `if(gen!=5){ // negli angoli chiusi si ferma lo sporco che nessuno arriva a pulire
-          float chiuso=smoothstep(.82,.42,vAO+.24*(grana-.5)); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.58,.55,.50),chiuso*(1.-posata)*.20); ruvida+=chiuso*.18; diffuseColor.rgb*=vAO; }` : ''}
+          float chiuso=smoothstep(.82,.42,vAO+.24*(grana-.5)); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.58,.55,.50),chiuso*(1.-posata)*.20); ruvida+=chiuso*.08; diffuseColor.rgb*=vAO; }` : ''}
         ${GLSL_ARSO_COLORE}`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(clamp(vMat.y+ruvida+.16*(macchia-.5),.05,1.),.93,posata);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=vMat.x*(1.-posata);')
