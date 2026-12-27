@@ -69,7 +69,7 @@ export function fiancoCalice(C, x, z0, z1, H, doghe, giunti, caso) {
 function carpenteria(C, { w, h, d, x, z }, y0, y1) {
   const travi = [], binari = [], staffe = [], lampade = []
   const n = Math.round(d / 5), L = d - 0.62, W = w - 0.56, alto = y1 - 0.17, basso = y0 + 0.27
-  const vie = w > 15 ? [-0.34, -0.115, 0.115, 0.34] : [-0.245, 0.245]
+  const vie = w > 14 ? [-0.34, -0.115, 0.115, 0.34] : [-0.245, 0.245]
   for (let k = 0; k <= n; k++) {
     const v = z - L / 2 + L * k / n
     travi.push([box(W, 0.206, 0.129), x, alto, v])
