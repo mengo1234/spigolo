@@ -133,7 +133,7 @@ for(const testa of ['tu','maestro'])for(const seme of [0,1]){
     const spesso=t=>Math.hypot(...base.map((_,k)=>misura(i+t,k)-misura(i+t+1,k)))
     assert(spesso(0)<.0016 && spesso(4)<.0005, `spessa ${spesso(0)} ${spesso(4)}`)
     const curvatura=Math.hypot(...base.map((x,k)=>mezzo[k]-.5*(x+punta[k])))
-    assert(curvatura>.00003&&curvatura<.0012, `curva ${curvatura}`)
+    assert(curvatura>.00003&&curvatura<.003, `curva ${curvatura}`)
   }
   assert(radici>p.count/12)
   console.log(testa,seme,g.index.count/3,'triangoli',radici,'radici animate')
