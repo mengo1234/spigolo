@@ -15,5 +15,5 @@ try {
     const neve = new T.Mesh(new T.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: 0xe9eff7, roughness: 0.95 })); neve.receiveShadow = true; s.add(neve)
     window.vedi = (da, a, fov, x, y, t) => { ariaDrappi.aria.value.set(x, y); ariaDrappi.tempo.value = t; k.fov = fov; k.position.set(...da); k.lookAt(...a); k.updateProjectionMatrix(); r.render(s, k); return r.domElement.toDataURL('image/jpeg', 0.94).split(',')[1] }
   })
-  for (const [n, ...q] of [['calma', [-1, 1.8, 11], [-1, 2.9, 0], 42, 0, 0, 3], ['brezza', [-1, 1.8, 11], [-1, 2.9, 0], 42, 0.45, 0.1, 5], ['bufera', [-1, 1.8, 11], [-1, 2.9, 0], 42, 1, 0.9, 7.3], ['vicino', [-7.8, 2.6, 4], [-7, 3.5, 0], 50, 0.7, 0.2, 9]]) writeFileSync(`${out}/${n}.jpg`, Buffer.from(await p.evaluate((q) => window.vedi(...q), q), 'base64'))
+  for (const [n, ...q] of [['calma', [-1, 1.8, 11], [-1, 2.9, 0], 42, 0, 0, 3], ['brezza', [-1, 1.8, 11], [-1, 2.9, 0], 42, 0.3, 0, 5], ['bufera', [-1, 1.8, 11], [-1, 2.9, 0], 42, 1, 0.9, 7.3], ['vicino', [-7.8, 2.6, 4], [-7, 3.5, 0], 50, 0.7, 0.2, 9]]) writeFileSync(`${out}/${n}.jpg`, Buffer.from(await p.evaluate((q) => window.vedi(...q), q), 'base64'))
 } finally { await b.close() }

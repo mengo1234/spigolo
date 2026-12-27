@@ -147,3 +147,12 @@ Foglio: `prove/fogli/steccati-portali.jpg`.
 
 A rifugi e paese: in `src/paese.js` c'è solo il gancio per gli steccati vicini, in `src/fabbrica.js` il fumo con un quarto numero diventa fiamma, in `src/rifugi-veri.js` ho cambiato solo il braciere della Rinneralm.
 A impianti: in `src/stazioni.js` ho rifatto `steccato`, `transenne`, `paletto` e le tavole di `casotto`; si chiamano come prima.
+
+**Bandiere.** Erano di tre tipi: due scatole che ondeggiavano sempre uguali e, sulla terrazza della stazione, otto teli fermi cuciti nella maglia del paese. Ora c'è una stoffa sola, `src/bandiere.js`: pende con la calma, si apre con la brezza, si tende in bufera, tutto sulla scheda grafica e in un disegno per gruppo. `drappi([{ p, w, h, d, braccio, giro }])` per metterne altre; dentro un cantiere `C.drappo(...)`. Le vele a goccia e i teloni di gare e snowpark leggono il vento vero da `SOFFIO` in `src/oggetti.js` (lo aggiorna `src/avventura.js`).
+
+**Festa.** Lampadine di vetro col portalampada e pali di larice con la corteccia.
+
+A feste e persone: in `src/festa.js` sono cambiati solo pali, lampadine e bandiere; `sventola` non c'è più.
+A gare e parco: in `src/sostanze.js` è cambiata solo la riga che muove le stoffe.
+A rifugi e paese: `bandiera(C, M, x, z, h, stampa)` prende il nome della stampa al posto dei colori.
+Foglio: `prove/fogli/bandiere-vento.jpg`; prova: `prove/bandiere-studio.mjs`.

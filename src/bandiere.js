@@ -46,7 +46,7 @@ function stampe() {
 const MOTO = `
 attribute vec3 drappo; uniform float tempo; uniform vec2 aria; // drappo: stampa, caso, 1 = appesa anche in alto a un braccio
 vec3 stoffa(vec2 q, vec3 O, vec3 X, float W, float H, vec3 soffio){ float u=q.x, v=q.y, s=drappo.y, t=tempo+s*31.;
-  float w=clamp(.12+.62*aria.x+.95*aria.y+.16*sin(t*.61)+.09*sin(t*1.47+s*9.),.04,1.5), teso=smoothstep(.10,1.05,w);
+  float w=clamp(.16+1.15*aria.x+.75*aria.y+(.07+.35*aria.x)*(sin(t*.61)+.55*sin(t*1.47+s*9.)),.04,1.6), teso=smoothstep(.08,.98,w);
   if(drappo.z>.5){ vec3 N=normalize(cross(X,vec3(0.,1.,0.))); float verso=dot(N,soffio), lib=smoothstep(0.,.30,u)*.8+.2*u, giu=v*v*(1.6-.6*v);
     float gonfio=H*giu*lib*(.03+.20*teso)*(.35+.65*verso)*(1.+.35*sin(t*1.7))+H*giu*.06*sin(t*.9+u), o=lib*(.25+v)*W*(.045+.085*teso);
     float l=gonfio+o*sin(v*7.5-t*(2.4+3.*w)+u*2.2)+o*.5*sin(v*13.+u*5.-t*(4.+4.5*w))+W*.02*cos(u*18.85)*exp(-v*4.); return O+X*(u*W*(1.-.07*v*(1.+teso))+.05*W*v*v*(.5+w)*sin(t*1.9-v*3.))+N*l-vec3(0.,v*H*(1.-.07*teso*v)-.07*H*teso*v*v*u*(.5+.5*sin(t*2.6+u*2.))+.012*W*sin(u*3.14159),0.); }
