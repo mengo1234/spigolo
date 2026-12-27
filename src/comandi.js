@@ -100,7 +100,7 @@ export class Comandi {
   disegna(dove) {
     const E = this.el = Object.assign(document.createElement('div'), { id: 'leve' })
     E.innerHTML = `<div class="zona z-sin"></div><div class="zona z-des"></div><div class="leva l-sin"><i></i><b class="chiede"><svg class="ico" aria-hidden="true"><use href="#i-uovo"/></svg></b></div><div class="leva l-des"><i></i></div>
-      <div class="bottoni">${[['salto', 'salto', 'Salta'], ['trick', 'stella', 'Trick'], ['usa', 'mano', 'Usa'], ['mira', 'mira', 'Mira'], ['spara', 'spara', 'Spara'], ['parla', 'fumetto', 'Parla'], ['zaino', 'zaino', 'Zaino'], ['attacchi', 'scarpone', 'Scendi']].map(([k, i, n]) => `<button class="tasto t-${k}" data-che="${k}" aria-label="${n}">${ico(i)}<b></b><i class="dir"></i></button>`).join('')}</div>`
+      <div class="bottoni">${[['salto', 'salto', 'Salta'], ['trick', 'stella', 'Trick'], ['usa', 'mano', 'Usa'], ['mira', 'mira', 'Mira'], ['spara', 'spara', 'Spara'], ['parla', 'fumetto', 'Parla'], ['zaino', 'zaino', 'Zaino'], ['attacchi', 'scarpone', 'Togli gli sci']].map(([k, i, n]) => `<button class="tasto t-${k}" data-che="${k}" aria-label="${n}">${ico(i)}<b></b><i class="dir"></i></button>`).join('')}</div>`
     dove.append(E); this.leva = { sin: E.querySelector('.l-sin'), des: E.querySelector('.l-des') }; this.bottoni = Object.fromEntries([...E.querySelectorAll('.tasto')].map((b) => [b.dataset.che, b]))
     const raggio = () => limita(Math.min(innerWidth, innerHeight) * 0.15, 46, 84)
     const metti = (l, x, y, dx = 0, dy = 0) => { l.classList.add('su'); l.style.left = `${x}px`; l.style.top = `${y}px`; l.firstChild.style.transform = `translate(${dx}px, ${dy}px)` }
@@ -152,7 +152,7 @@ export class Comandi {
   // ── chi sta comandando: cambiano i segni sui suggerimenti
   usa(tipo) { if (tipo === 'xbox') { const p = this.pad(); if (p && !/xbox|045e/i.test(p.id) && /054c|dualsense|dualshock|playstation|wireless controller/i.test(p.id)) tipo = 'ps' } if (tipo === this.tipo) return; this.tipo = tipo; this.segna() }
   segna() { document.body.dataset.leva = this.tipo; for (const [k, b] of Object.entries(this.bottoni ?? {})) b.querySelector('b').textContent = SEGNI[this.tipo]?.[k] ?? ''
-    const l = document.getElementById('legenda'), P = this.eraP; if (l) l.innerHTML = [['salto', 'Salta'], ['trick', P ? 'Corri' : 'Presa'], ...(P ? [] : [['uovo', 'Uovo']]), ...(P ? [['usa', 'Neve']] : [['racchetta', 'Racchetta'], [this.tipo === 'xbox' || this.tipo === 'ps' ? 'croce' : 'usa', 'Usa']]), ['zaino', 'Zaino'], ['mira', 'Mira'], ['spara', P ? 'Pugno' : 'Spara'], ['parla', 'Parla'], ['attacchi', 'Sci'], ['cambia', 'Cambia arma'], ['mappa', 'Cartina']].map(([k, n]) => `<span>${this.segno(k)}${n}</span>`).join('')
+    const l = document.getElementById('legenda'), P = this.eraP; if (l) l.innerHTML = [['salto', 'Salta'], ['trick', P ? 'Corri' : 'Presa'], ...(P ? [] : [['uovo', 'Uovo']]), ...(P ? [['usa', 'Neve']] : [['racchetta', 'Racchetta'], [this.tipo === 'xbox' || this.tipo === 'ps' ? 'croce' : 'usa', 'Usa']]), ['zaino', 'Zaino'], ['mira', 'Mira'], ['spara', P ? 'Pugno' : 'Spara'], ['parla', 'Parla'], ['attacchi', P ? 'Rimetti gli sci' : 'Togli gli sci'], ['cambia', 'Cambia arma'], ['mappa', 'Cartina']].map(([k, n]) => `<span>${this.segno(k)}${n}</span>`).join('')
     const c = document.querySelector('#cuboBox .segno'); if (c) c.outerHTML = this.segno('oggetto'); this.che('segni')
   }
   /** Il disegno di un comando, per scritte e carte. */

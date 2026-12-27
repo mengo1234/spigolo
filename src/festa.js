@@ -205,7 +205,7 @@ export class Festa {
     const urto = mondo.urto.bind(mondo), altezza = mondo.altezza.bind(mondo)
     mondo.altezza = (x, z) => { const q = this.dentro; if (q && Math.abs(x - q.x) < 14 && Math.abs(z - q.z) < 14) { const [u, v] = nelPosto(q, x, z); const o = this.salendo ? 1 : 0; if (Math.abs(u) < q.w / 2 + 0.55 * o && Math.abs(v) < q.d / 2 + 1.15 * o) return q.y } return altezza(x, z) }
     mondo.urto = (x, z) => {
-      for (const q of this.posti) {
+      if (!mondo.aPiedi) for (const q of this.posti) { // chi cammina tocca le cose vere: calpestio.js
         if (Math.abs(x - q.x) > 14 || Math.abs(z - q.z) > 14) continue
         const [u, v] = nelPosto(q, x, z), c = Math.cos(q.rot), s = Math.sin(q.rot), fu = q.w / 2 + 0.5 - Math.abs(u), fv = q.d / 2 + 1.1 - Math.abs(v)
         if (fu <= 0 || fv <= 0) continue

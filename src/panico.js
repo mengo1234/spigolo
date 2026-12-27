@@ -87,6 +87,17 @@ export class Panico {
     const c = Math.cos(n.yaw), s = Math.sin(n.yaw), [vx, vz] = u.spinta, lx = vx * c - vz * s, lz = vx * s + vz * c, a = this.comincia(n, 'barcolla', { scontro: true, urto: { ...u, danno: 0 }, dura: caso(1.3, 1.9), senza: n.azione?.senza }); if (!a) return false
     a.bar = { x: 0, z: 0, vx: limita(lx * 1.7, -3.4, 3.4), vz: limita(lz * 1.7, -3.4, 3.4) }; a.passoX = lx * 0.7; a.passoZ = lz * 0.7; a.v = Math.max(0, a.v + lz * 0.6); return true
   }
+  /** Si butta di lato: si carica, spinge, arriva piegato e si volta a guardare. (scansa-gente.js decide se e quando.) */
+  schiva(n, { x, z, manca, passo, forte = 0.5, dice: testo = null }) {
+    if (protetto(n) || n.servizio || n.azione?.terra || !this.haForma(n)) return false; if (n.stato === 'fermo') n.fai = n.fai === 'seduto' ? null : n.fai; this.comincia(n, 'schiva', { muto: true, dura: 1.9 + 0.5 * Math.random(), senza: n.azione?.senza }); const a = n.azione; if (a?.fa !== 'schiva') return false
+    a.salta = { x, z, manca, passo, fatto: 0 }; a.forte = forte; if (testo) dice(n, testo, 1.8, 2.35, 3, 'gli arrivi addosso'); return true
+  }
+  scatta(n, a, dt, d, T) {
+    const J = a.salta, t = a.t, resta = J.manca - J.fatto, v = resta <= 0 ? 0 : J.passo * Math.min(1, t / 0.12) * Math.min(1, 0.25 + resta / 0.35), m = Math.min(resta, v * dt), c = Math.cos(n.yaw), s = Math.sin(n.yaw), diFianco = J.x * c - J.z * s, avanti = J.x * s + J.z * c
+    if (m > 0) { J.fatto += m; J.arriva = t; if (a.pianta) this.gente.posa(n, n.x + J.x * m, n.z + J.z * m, n.yaw, n.tavola ? 0.065 : 0.035); else { this.avanza(n, a, dt, a.v); a.linea += diFianco * m } const sp = this.M.spruzzi; if (sp && Math.random() < dt * 60) sp.lancia(n.x, n.y + 0.04, n.z, J.x * v * 0.5 + caso(-0.6, 0.6), caso(0.4, 1.5), J.z * v * 0.5 + caso(-0.6, 0.6), caso(0.012, 0.045), 0, n.y - 0.06) }
+    const via = resta > 0 ? Math.min(1, t / 0.1) : Math.max(0, 1 - (t - (J.arriva ?? 0)) / 0.45), basso = resta > 0 ? 0.25 : 0.5 * via // parte teso, arriva sulle ginocchia
+    T[diFianco > 0 ? P.sinistra : P.destra] += via * Math.abs(diFianco) * 0.95; if (avanti < 0) T[P.indietro] += via * -avanti * 0.5; else T[P.avanti] += via * avanti * 0.5; T[P.bassa] += basso * via; T[P.fermo] += Math.max(0, 1 - via); if (resta <= 0) this.gira(n, Math.atan2(d.x - n.x, d.z - n.z), dt * 3.4)
+  }
   /** Quello che fa la molla del corpo, e i passi per non cadere. */
   traballa(n, a, dt) {
     const B = a.bar; for (const [q, v] of [['x', 'vx'], ['z', 'vz']]) { B[v] += (-B[q] * 44 - B[v] * 4.6) * dt; B[q] += B[v] * dt } const f = Math.exp(-dt * 3.4); a.passoX *= f; a.passoZ *= f; a.v = Math.max(0, a.v - dt * 1.6)
@@ -151,6 +162,7 @@ export class Panico {
       if (a.v > 0.05 && a.fa !== 'fugge' && a.fa !== 'zoppica' && a.fa !== 'barcolla') { a.v = Math.max(0, a.v - dt * 6.5); this.avanza(n, a, dt, a.v); T[a.v > 2 ? P.sinistra : P.fermo] = Math.min(1, a.v / 5) } // chi scia prima frena
       const w = 1 - Math.min(1, a.v / 4), s = Math.sin(t * 9 * a.ritmo), via = this.da ? Math.atan2(this.da[0] - n.x, this.da[1] - n.z) : 0
       if (a.fa === 'barcolla') { this.traballa(n, a, dt); if (a.pianta) T[P.fermo] = 1; if (!n.ossuto && !n.corpoVero) { T[P.indietro] += limita(-a.bar.z * 1.4, 0, 0.5); T[P.avanti] += limita(a.bar.z * 1.4, 0, 0.5) } }
+      else if (a.fa === 'schiva') this.scatta(n, a, dt, d, T)
       else if (a.fa === 'sgrida') { T[P.fermo] += w; if (!n.ossuto && !n.corpoVero) { const b = 0.2 + 0.2 * s; T[P.maniSu] += w * b; T[P.fermo] -= w * b } this.gira(n, Math.atan2(d.x - n.x, d.z - n.z), dt * 4) }
       else if (a.fa === 'urla') { T[P.urla] += w * (0.85 + 0.15 * s); this.gira(n, via, dt * 3) }
       else if (a.fa === 'accuccia') { const b = 0.5 + 0.5 * Math.sin(t * 0.8 + n.i); T[P.testa] += w * b; T[P.bassa] += w * (1 - b); n.corpo.position.x = 0.006 * Math.sin(t * 31) } // trema
@@ -168,6 +180,7 @@ export class Panico {
   /** Finita una reazione viene la prossima: chi è ancora vicino al pericolo scappa, gli altri si calmano. */
   poi(n, a, dist) {
     if (n.tel) n.tel.visible = false
+    if (a.fa === 'schiva') { if (this.livello >= 0.12 || Math.random() < 0.12 + 0.4 * a.forte * a.forte) return void this.comincia(n, 'fugge', { senza: a.senza, stile: a.senza ? 1 : 2 }); if (dist < 30 && Math.random() < 0.5) return this.sgrida(n, { ...a, urto: { parte: 'spalla' } }); return this.calmato(n, a) }
     if (a.urto && this.livello < 0.12) { if (a.fa === 'barcolla' && dist < 18 && Math.random() < 0.55) return this.sgrida(n, a); return this.calmato(n, a) }
     if (a.festa || (this.livello < 0.12 && dist > 25)) return this.calmato(n, a); this.comincia(n, a.fa === 'fugge' ? 'fugge' : Math.random() < 0.16 && a.fa !== 'accuccia' ? 'accuccia' : 'fugge', { senza: a.senza, stile: a.senza ? 1 : Math.random() < 0.4 ? 0 : 2 })
   }
