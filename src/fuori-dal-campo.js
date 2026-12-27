@@ -41,15 +41,17 @@ export class DietroIMonti {
   lontanoDa(p) { const e = this.occhio.position; return Math.hypot(e.x - p.x, e.z - p.z) < SCARTO && Math.abs(e.y - p.y) < SU }
   /** A ogni fotogramma, prima di disegnare: il conto nuovo si fa a fettine e prende il posto del vecchio quando è finito. */
   passo(camera) {
+    const ora = performance.now(), tempo = Math.min(3, Math.max(0.5, (ora - (this.ora ?? ora)) * 0.04)); this.ora = ora // dove i fotogrammi sono lunghi una fetta sola per volta arriverebbe tardi
     if (TELEFONO) return // lì tutto resta com'era
     this.occhio = camera
-    if (!this.C) { const t = performance.now(); let q; do q = this.campo.next(); while (!q.done && performance.now() - t < 1); if (!q.done) return; this.C = q.value; this.campo = null }
+    if (!this.C) { let q; do q = this.campo.next(); while (!q.done && performance.now() - ora < tempo); if (!q.done) return; this.C = q.value; this.campo = null }
     const e = camera.position
     if (!this.lavoro && Math.hypot(e.x - this.da.x, e.z - this.da.z, (e.y - this.da.y) * 2) > 1.5) {
       if (e.y < this.ap.grezza(e.x, e.z) - 0.5) { this.da.x = 1e9; return } // sotto terra (scale, stive) l'orizzonte non è quello
       this.poi.copy(e); this.lavoro = orizzonte(this.C, this.N, e.x, e.y, e.z)
     }
-    if (this.lavoro && this.lavoro.next().done) { const o = this.O; this.O = this.N; this.N = o; this.da.copy(this.poi); this.lavoro = null }
+    let fine = false; if (this.lavoro) do fine = this.lavoro.next().done; while (!fine && performance.now() - ora < tempo)
+    if (fine) { const o = this.O; this.O = this.N; this.N = o; this.da.copy(this.poi); this.lavoro = null }
   }
   /** Tutta la palla sta dietro il terreno? */
   nasconde(c, r, cima = 1e9) { // cima: la quota del punto più alto, se si sa meglio di così
@@ -78,7 +80,7 @@ const dellOcchio = (f) => attivo && (principale ??= f) === f
 const sfere = (o) => { // la palla di ogni istanza, nel mondo della maglia: si rifà solo quando le istanze cambiano
   const u = o.userData.sfere ??= { v: -1, n: -1, a: new Float32Array(o.instanceMatrix.count * 4) }; if (u.v === o.instanceMatrix.version && u.n === o.count) return u.a
   const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const e = o.instanceMatrix.array, { center: c, radius: r } = g.boundingSphere, a = u.a
-  for (let i = 0; i < o.count; i++) { const k = i * 16, w = Math.sqrt(Math.max(e[k] ** 2 + e[k + 1] ** 2 + e[k + 2] ** 2, e[k + 4] ** 2 + e[k + 5] ** 2 + e[k + 6] ** 2, e[k + 8] ** 2 + e[k + 9] ** 2 + e[k + 10] ** 2)); P.copy(c).applyMatrix4(M.fromArray(e, k)); a.set([P.x, P.y, P.z, w], i * 4); a[i * 4 + 3] = w * r }
+  for (let i = 0; i < o.count; i++) { const k = i * 16, w = Math.sqrt(Math.max(e[k] ** 2 + e[k + 1] ** 2 + e[k + 2] ** 2, e[k + 4] ** 2 + e[k + 5] ** 2 + e[k + 6] ** 2, e[k + 8] ** 2 + e[k + 9] ** 2 + e[k + 10] ** 2)); P.copy(c).applyMatrix4(M.fromArray(e, k)); a.set([P.x, P.y, P.z, w], i * 4); a[i * 4 + 3] = w ? w * r : NIENTE }
   u.v = o.instanceMatrix.version; u.n = o.count; o.userData.davanti = o.count; return a
 }
 const scambia = (a, n, i, j) => { for (let k = 0; k < n; k++) { const t = a[i * n + k]; a[i * n + k] = a[j * n + k]; a[j * n + k] = t } }
@@ -87,7 +89,8 @@ export function serieNelCampo(maglie, { largo = 1.15, piu = 0.4, ordina = false 
   for (const o of maglie) {
     o.frustumCulled = true
     o.intersectsFrustum = (f) => {
-      if (!dellOcchio(f) || CAMPO.senzaSerie || !o.count) { if (attivo && principale === f) o.userData.davanti = o.count; return true }
+      if (!o.count) return false
+      if (!dellOcchio(f) || CAMPO.senzaSerie) { if (attivo && principale === f) o.userData.davanti = o.count; return true }
       const a = sfere(o), n = o.count, fermo = o.matrixWorld, dentro = (i, molto) => { const k = i * 4; S.center.set(a[k], a[k + 1], a[k + 2]); S.radius = a[k + 3] * largo + piu; S.applyMatrix4(fermo); if (molto) S.radius += 1.5 + 0.08 * S.center.distanceTo(qui.e); return f.intersectsSphere(S) }
       if (!ordina || n < 8) { for (let i = 0; i < n; i++) if (dentro(i)) return true; CAMPO.serie++; return false }
       let visti = 0, fuori = false; const d = o.userData.davanti ?? n, u = o.userData; u.giri = (u.giri ?? 0) + 1

@@ -1,8 +1,10 @@
-# oggetti, quarta prova: dietro i monti e serie fuori dal campo, spenti e accesi; i pezzi che si vedono, uno per uno
+# oggetti, quinta prova: i posti vuoti delle vasche, i monti, le serie; e che cosa resta alla festa piena di gente
 # nascite
-export NASCITE=1 MURO=1
+export NASCITE=1 MURO=1 GIRI=11
 G="node prove/giro-fluido.mjs"
 case $GRUPPO in
-1) POSTI=festa $G vista x; POSTI=festa GIRI=15 SOLO="campo e","campo","monti","non visti: tutti" $G pesi festa1; POSTI=festa SOLO="campo e","pezzo" $G pesi festa2
-   POSTI=seggiovia $G ricarica x 2; POSTI=seggiovia $G vista x; POSTI=seggiovia GIRI=15 SOLO="campo e","campo","monti","non visti: tutti" $G pesi seggiovia1; POSTI=seggiovia SOLO="campo e","pezzo" $G pesi seggiovia2 ;;
+1) POSTI=festa $G vista x > /dev/null; POSTI=festa $G vista x
+   for i in 1 2 3; do POSTI=festa SOLO="tutto come prima","posti vuoti" $G pesi festa$i; done
+   for i in 1 2; do POSTI=seggiovia SOLO="tutto come prima","monti" $G pesi seggiovia$i; done
+   POSTI=paese SOLO="tutto come prima","monti","campo:" $G pesi paese1 ;;
 esac

@@ -1,5 +1,6 @@
 // node prove/fuori-dal-campo.mjs — quello che si dà per nascosto è nascosto davvero? Monti finti, palle a caso, e contro ogni palla nascosta tanti raggi verso i suoi punti: nessuno deve arrivare.
 import * as THREE from 'three'
+import { soloPiene } from '../src/istanze-piene.js'
 import { DietroIMonti, CAMPO, serieNelCampo } from '../src/fuori-dal-campo.js'
 let seme = 7; const caso = () => (seme = (seme * 16807) % 2147483647) / 2147483647
 const quota = (x, z) => 160 * Math.sin(x / 410) * Math.cos(z / 370) + 45 * Math.sin(x / 97 + 1) * Math.sin(z / 131) + 1.5 * Math.sin(x / 9) * Math.sin(z / 7)
@@ -27,4 +28,12 @@ for (let g = 0; g < 200; g++) {
   for (let i = 0; i < 300; i++) { o.getMatrixAt(i, M); S.center.setFromMatrixPosition(M); S.radius = 1; if (F.intersectsSphere(S) && (!si || i >= d)) perse++; if (posto.get(nome.array[i]) !== o.instanceMatrix.array.slice(i * 16, i * 16 + 16).join()) perse++ }
 }
 console.log(`serie: perse ${perse} · disegnate in media ${media.toFixed(0)} su 300 · rimescolate ${mosse} volte in 200 fotogrammi`)
-if (sbagliate || perse || !nascoste) { console.log('NO'); process.exit(1) } console.log('OK', CAMPO.serie >= 0)
+// i posti pieni: mille mosse a caso contro la maglia di una volta; stessi pieni, stesso ordine
+const nuova = soloPiene(new THREE.InstancedMesh(new THREE.BufferGeometry(), null, 40)), vecchia = new THREE.InstancedMesh(new THREE.BufferGeometry(), null, 40), Z = new THREE.Matrix4().makeScale(0, 0, 0), T = new THREE.Matrix4(); let diverse = 0; for (let i = 0; i < 40; i++) vecchia.setMatrixAt(i, Z)
+for (let g = 0; g < 3000; g++) {
+  const i = Math.floor(caso() * 40), m = caso() < 0.5 ? Z : M.makeTranslation(caso(), caso(), caso()); nuova.setMatrixAt(i, m); vecchia.setMatrixAt(i, m); const A = [], B = []
+  for (let k = 0; k < 40; k++) { vecchia.getMatrixAt(k, M); nuova.getMatrixAt(k, T); if (M.elements[0]) A.push(M.elements.join()); if (Math.abs(M.elements[0] - T.elements[0]) > 1e-6 || (M.elements[0] && M.elements[12] !== T.elements[12])) diverse++ }
+  for (let k = 0; k < nuova.count; k++) B.push(M.fromArray(nuova.instanceMatrix.array, k * 16).elements.join()); if (A.join(';') !== B.join(';')) diverse++
+}
+console.log(`posti pieni: diversi ${diverse}`)
+if (diverse || sbagliate || perse || !nascoste) { console.log('NO'); process.exit(1) } console.log('OK', CAMPO.serie >= 0)
