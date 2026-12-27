@@ -1,4 +1,4 @@
-// PORTA=5420 CHROME=… node prove/giacche-pista-studio.mjs cartella [gambe]
+// PORTA=5420 CHROME=… node prove/giacche-pista-studio.mjs cartella [gambe|sci]
 // Lo stesso copione sulle due revisioni. L'ultima colonna mostra la
 // sagoma che si vede a 16 metri quando sono finiti i posti vicini.
 import puppeteer from 'puppeteer-core'
@@ -6,6 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 const dir = process.argv[2] || 'prove/uscite/giacche-pista'
+const sci = process.argv[3] === "sci"
 const gambe = process.argv[3] === "gambe"
 mkdirSync(dir, {recursive:true})
 const b = await puppeteer.launch({
@@ -43,7 +44,7 @@ try {
     await Promise.all([K.caricaTrame(),K.carica()])
     if(S.nomeQualita!=='ultra'||C.Q.fine!==14||K.PESO.tessuto!==2048)throw Error('Ultra non applicata')
     for(const n of A.lista) A.spegni(n)
-    window.giacche=async (i, az, gambe) => {
+    window.giacche=async (i, az, gambe, sci) => {
       const n=A.lista.find(n=>n.i===i), w=660, h=744
       const f=document.createElement('canvas'), g=f.getContext('2d')
       f.width=3*w; f.height=h
@@ -51,7 +52,7 @@ try {
       n.vivo=n.g.visible=true
       Object.assign(n,{giu:0,fai:'riposa',vc:8,v:8,x:x0,z:z0,alto:0,curva:0,spinta:0,plow:0,frenata:0})
       A.posa(n,x0,z0,0)
-      n.g.rotation.set(0,0,0)
+      if(!sci) n.g.rotation.set(0,0,0)
       n.corpo.rotation.set(0,0,0)
       n.corpo.scale.x=1
       const W=n.maglie[0].morphTargetInfluences
@@ -61,7 +62,7 @@ try {
       await C.pronti.get(n).rifinisci()
       const prova = []
       for(let j=0;j<3;j++){
-        const d=j===0?1.54:16
+        const d=j===0?(sci?3:1.54):16
         if(j<2){
           for(let k=0;k<26;k++){C.veste(n,n.stoffa,d,1/60);C.fine()}
           const o=n.corpoVero
@@ -74,8 +75,8 @@ try {
         }
         const a=az*Math.PI/180
         S.r.setPixelRatio(1); S.r.setSize(w,h,false)
-        S.c.fov=gambe ? (j===0?37:3.98) : (j===0?36:5.25); S.c.near=.04; S.c.aspect=w/h; S.c.updateProjectionMatrix()
-        const y=y0+(gambe ? .46 : (j===0?1.14:1.04))
+        S.c.fov=sci ? (j===0?43:8.6) : gambe ? (j===0?37:3.98) : (j===0?36:5.25); S.c.near=.04; S.c.aspect=w/h; S.c.updateProjectionMatrix()
+        const y=y0+(sci ? .79 : gambe ? .46 : (j===0?1.14:1.04))
         S.c.position.set(x0+Math.sin(a)*d,y+d*.12,z0+Math.cos(a)*d+.09)
         S.c.lookAt(x0,y,z0+.09)
         S.mondo.aggiorna(S.c,S.casa,S.t)
@@ -115,10 +116,10 @@ try {
       return {prova,piuma:!!n.stoffa.piuma,jpg:f.toDataURL('image/jpeg',.965).split(',')[1]}
     }
   })
-  for(const [i,az] of (gambe ? [[6,-39],[12,36],[8,143]] : [[6,-23],[12,32],[8,153]])){
-    const {prova,piuma,jpg}=await page.evaluate((i,az,g)=>window.giacche(i,az,g),i,az,gambe)
+  for(const [i,az] of (sci ? [[5,-83],[8,-83],[6,-83]] : gambe ? [[6,-39],[12,36],[8,143]] : [[6,-23],[12,32],[8,153]])){
+    const {prova,piuma,jpg}=await page.evaluate((i,az,g,s)=>window.giacche(i,az,g,s),i,az,gambe,sci)
     assert.deepEqual(errori,[])
     console.log(i,piuma?'piumino':'guscio',prova)
-    writeFileSync(join(dir,(gambe?'gambe-':'pista-')+i+'.jpg'),Buffer.from(jpg,'base64'))
+    writeFileSync(join(dir,(sci?'sci-':gambe?'gambe-':'pista-')+i+'.jpg'),Buffer.from(jpg,'base64'))
   }
 } finally { await b.close() }

@@ -576,6 +576,23 @@ aggiungi('src/stazioni.js','stazione','finestre-nastro')
 aggiungi('public/racines/alberi.dat','bosco','posizioni')
 aggiungi('public/racines/mappa.json','piste','tracciati')
 for (const id of ['bosco/posizioni','piste/tracciati']) collega(id,'src/aperto.js')
+gruppo('Esterni, luci e paesaggio')
+aggiungi('src/lettere.js','esterni','insegne dei rifugi')
+aggiungi('src/sostanze.js','esterni','stanze dietro i vetri')
+aggiungi('src/striscione.js','esterni','striscione e bandierine')
+aggiungi('src/facciata-valle.js','esterni','facciata a valle')
+aggiungi('src/stazioni.js','esterni','vele a monte')
+aggiungi('src/alberi.js','bosco','specie')
+aggiungi('public/racines/mappa.json','piste','prati-alti')
+aggiungi('src/steccati-paese.js','esterni','steccati e ringhiere')
+aggiungi('src/stazioni.js','esterni','transenne e casotti')
+aggiungi('src/percorsi-porte.js','percorsi','portali')
+aggiungi('src/arredi-fini.js','rifugi','braciere Rinneralm')
+aggiungi('src/bandiere.js','esterni','bandiere')
+aggiungi('src/festa.js','festa','lampadine e pali')
+aggiungi('src/lumi.js','rifugi','finestre di notte')
+aggiungi('src/focolare.js','rifugi','fuochi, lanterne e stufe')
+collega('rifugi/fuochi, lanterne e stufe','src/lanterne.js','src/fiamme.js')
 const fonti = new Set([...righe.values()].flatMap(r => [r.fonte, ...(r.altre ?? [])]))
 const pubbliche = readdirSync('public', { recursive: true }).map(f => 'public/' + f.replaceAll('\\', '/'))
   .filter(f => /\.(bin|gltf|glb|obj|ply|fbx|stl|dat|dae|usdz)$/.test(f) ||
@@ -607,6 +624,9 @@ for (const [chiave, voce] of Object.entries(dati('diario/voti-3d.json'))) {
 }
 // Mantieni le valutazioni più recenti quando il registro comune viene aggiornato.
 for (const [id, nuova] of Object.entries(dati('diario/voti-giro26.json'))) {
+  // Prima valutazione nel diario di questo giro. Se nel frattempo è
+  // arrivata una scheda comune, mantieni quella.
+  if (nuova.precedente === undefined) { voti[id] ??= nuova; continue }
   assert(voti[id], id)
   if (voti[id].foglio === nuova.precedente) Object.assign(voti[id], nuova)
 }

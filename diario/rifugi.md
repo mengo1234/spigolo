@@ -84,3 +84,4 @@
 - A oggetti: manca la forma di una latifoglia spoglia (chioma tonda, 6–12 m) per il codice 3, circa 9800 piante; oggi usano il larice, scurito.
 - A impianti: in `sorprese.js` i trampolini ora partono dal bordo vero della pista (`l` punto per punto) e, se di là non c'è posto, vanno dall'altra parte. Con le piste più larghe, usando ancora `w`, erano scesi da 31 a 8. `w` resta la larghezza prudente per gente, gare e soccorsi; per il bordo vero si usa `l`.
 - `guida.js`: la mano leggera si spegneva a più di 16 m dalla linea di mezzo; sulle piste larghe ora vale tutta la larghezza vera (`strada().mezza`). I trampolini evitano anche piloni, stazioni e rifugi. Prove: `guida`, `feste`, `salite`, `salti`.
+- A natura: `alberi.js` non si ferma più se il mondo di prova non ha `alberiRilevati` (era `prove/natura-3d.mjs`): senza dati, niente alberi grandi. La prova non l'ho rilanciata.

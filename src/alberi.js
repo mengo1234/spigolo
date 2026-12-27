@@ -692,7 +692,7 @@ export class Bosco {
     }
     // gli alberi grandi, uno per uno dove stanno
     let n = 0; const giu = (x, z) => M.impianti.some((q) => lungoFune(q, x, z) < 6 || Math.hypot(x - q.valle[0], z - q.valle[1]) < 26 || Math.hypot(x - q.monte[0], z - q.monte[1]) < 22) || M.M.rifugi.some((r) => Math.abs(x - r.p[0]) < 24 && Math.abs(z - r.p[1]) < 24)
-    for (const [x, z, rilevato, specie] of M.alberiRilevati(x0, z0, TASS)) {
+    for (const [x, z, rilevato, specie] of M.alberiRilevati?.(x0, z0, TASS) ?? []) {
       if (++n % 24 === 0) yield
       M.piste.vicina(x, z, p); if (p.margine > -1.5 || giu(x, z) || M.paese?.occupato(x, z) || sottoTorre(x, z) || M.battuto?.(x, z) > 0.1 || (Math.abs(x - M.paesaggio.centro[0]) < 110 && M.paesaggio.riva(x, z) < 6)) continue
       const h = M.grezza(x, z), gx = (M.grezza(x + 3, z) - h) / 3, gz = (M.grezza(x, z + 3) - h) / 3; if (Math.hypot(gx, gz) > 1.5) continue

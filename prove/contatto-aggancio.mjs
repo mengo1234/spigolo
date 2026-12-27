@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict'
 import { Matrix4, Vector3, Triangle, Ray } from 'three'
 import { sciatore } from './figurante-pista.mjs'
-import { geometriaGente, sceltaGente, pianoSuola, DISEGNI } from '../src/attrezzi-gente.js'
+import { geometriaGente, geometriaPista, sceltaGente, pianoSuola, DISEGNI } from '../src/attrezzi-gente.js'
 import { formaSci } from '../src/attrezzi-grafiche.js'
 import { cuci, INDICE } from '../src/persone-corpo.js'
 import { vesti } from '../src/persone-guardaroba.js'
 import { Posa } from '../src/persone-ossa.js'
-import { scarponiPista } from '../src/corpi-pista.js'
+import { calzaturaPista } from '../src/corpi-pista.js'
 
 const V=()=>new Vector3(), r=new Ray(), a=V(), inv=new Matrix4()
 const punti=new Map()
@@ -29,7 +29,7 @@ function raggi(g,vertici) {
 function attacco(id,indosso) {
   const nome=id+indosso
   if(punti.has(nome)) return punti.get(nome)
-  const g=geometriaGente(id,'vicino',{},indosso), {position:p,strato}=g.attributes
+  const g=indosso ? geometriaPista(id,'vicino') : geometriaGente(id,'vicino'), {position:p,strato}=g.attributes
   const z=1000*pianoSuola(id), quota=new Vector3(0,z,0)
   const v=Array.from({length:p.count},(_,i)=>strato.getY(i)>7 ? V().fromBufferAttribute(p,i).multiplyScalar(1000).sub(quota) : null)
   const colpo=raggi(g,v), pin=formaSci(id).attacco==='alpinismo'
@@ -70,12 +70,12 @@ for(let i=0;i<16;i++){
   o.k=bambino?.73:1
   o.P=new Posa(spec.forma,spec.scala*(bambino?1:.96));o.C.bimbo=bambino
   const id=sceltaGente(i*5+2,bambino).sci, q=pianoSuola(id)
-  const capo=scarponiPista(spec.forma,o.P.scala,o.k,false)
+  const capo=calzaturaPista(spec.forma,o.P.scala,o.k,false)
   const g=cuci([{forma:spec.forma,riga:0,capi:[capo]}],0)
   const {position:p,ossa4,pesi4}=g.attributes, salita=formaSci(id).attacco==='alpinismo'
   const attivo=attacco(id,true), portato=attacco(id,false)
   const fer=o.sci
-  fer.userData.forme=['vicino','medio'].map(l=>geometriaGente(id,l,{},true))
+  fer.userData.forme=['vicino','medio'].map(l=>geometriaPista(id,l))
   o.ferri.push(fer)
   const piedi=[INDICE.L_Foot, INDICE.R_Foot].map(osso=>{
     const centro=V().fromArray(o.P.r,osso*3)
