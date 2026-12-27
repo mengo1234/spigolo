@@ -60,7 +60,7 @@ export class Piste {
     this.lista = piste; this.celle = new Map()
     piste.forEach((p, i) => { for (let k = 0; k + 1 < p.p.length; k++) {
       const [ax, az] = p.p[k], [bx, bz] = p.p[k + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.2) continue
-      const s = { ax, az, tx: (bx - ax) / L, tz: (bz - az) / L, L, w: p.w, i }, m = p.w / 2 + 16
+      const s = { ax, az, tx: (bx - ax) / L, tz: (bz - az) / L, L, w: p.l?.[k] ?? p.w, cala: p.l ? (p.l[k + 1] - p.l[k]) / L : 0, i }, m = Math.max(s.w, s.w + s.cala * L) / 2 + 16 // `l`: la larghezza vera punto per punto (strumenti/piste-laser.py)
       for (let cx = Math.floor((Math.min(ax, bx) - m) / 60); cx <= Math.floor((Math.max(ax, bx) + m) / 60); cx++) for (let cz = Math.floor((Math.min(az, bz) - m) / 60); cz <= Math.floor((Math.max(az, bz) + m) / 60); cz++) {
         const key = cx * 4096 + cz; let c = this.celle.get(key); if (!c) this.celle.set(key, (c = [])); c.push(s)
       }
@@ -72,8 +72,8 @@ export class Piste {
     Object.assign(out, this.vuoto)
     const c = this.celle.get(Math.floor(x / 60) * 4096 + Math.floor(z / 60)); if (!c) return out
     for (const s of c) {
-      const dx = x - s.ax, dz = z - s.az, t = Math.min(s.L, Math.max(0, dx * s.tx + dz * s.tz)), ex = dx - s.tx * t, ez = dz - s.tz * t, d = Math.hypot(ex, ez), m = s.w / 2 - d
-      if (m > out.margine) { out.margine = m; out.lat = d * Math.sign(ex * s.tz - ez * s.tx || 1); out.i = s.i; out.tx = s.tx; out.tz = s.tz; out.w = s.w }
+      const dx = x - s.ax, dz = z - s.az, t = Math.min(s.L, Math.max(0, dx * s.tx + dz * s.tz)), ex = dx - s.tx * t, ez = dz - s.tz * t, d = Math.hypot(ex, ez), w = s.w + s.cala * t, m = w / 2 - d
+      if (m > out.margine) { out.margine = m; out.lat = d * Math.sign(ex * s.tz - ez * s.tx || 1); out.i = s.i; out.tx = s.tx; out.tz = s.tz; out.w = w }
     }
     return out
   }
