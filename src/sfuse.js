@@ -104,7 +104,7 @@ export class Sfuse {
     const c = q.c, m = c.mezzi, k = m.indexOf(Math.min(...m)), [x0, y0, z0] = c.p, corsa = 0.12 + 0.3 * Math.random(); let x, z, a, y
     for (let i = 0; i < 9; i++) { x = x0 + c.v[0] * corsa + tra(-0.06, 0.06) * (i + 1); z = z0 + c.v[2] * corsa + tra(-0.06, 0.06) * (i + 1); a = this.sotto(x, y0, z); y = a ?? this.M.altezza(x, z); if (!this.tutte.some((s) => s !== q && Math.abs(s.c.p[0] - x) < s.c.raggio + c.raggio && Math.abs(s.c.p[2] - z) < s.c.raggio + c.raggio && Math.abs(s.c.p[1] - y) < s.c.raggio + 0.05)) break }
     const e = 0.15, N = P.set(0, 1, 0); if (a === null) N.set(this.M.altezza(x - e, z) - this.M.altezza(x + e, z), 2 * e, this.M.altezza(x, z - e) - this.M.altezza(x, z + e)).normalize()
-    Q.setFromUnitVectors(V.set(k === 0 ? 1 : 0, k === 1 ? 1 : 0, k === 2 ? 1 : 0), N); const su = m[k] + 0.0006; Q.premultiply(QG.setFromAxisAngle(N, Math.random() * 6.283)); c.q = Q.toArray(); c.p = [x + N.x * su, y + N.y * su, z + N.z * su]; c.v = [0, 0, 0]; c.w = [0, 0, 0]; c.dorme = true; c.aTerra = true; c.entrato = 0; this.svegli.delete(q); this.scrivi(q)
+    Q.setFromUnitVectors(V.set(k === 0 ? 1 : 0, k === 1 ? 1 : 0, k === 2 ? 1 : 0), N); const su = m[k] + 0.0006; Q.premultiply(QG.setFromAxisAngle(N, Math.random() * 6.283)); c.q = Q.toArray(); c.p = [x + N.x * su, y + N.y * su, z + N.z * su]; c.v = [0, 0, 0]; c.w = [0, 0, 0]; c.dorme = true; c.aTerra = true; c.entrato = 0; this.svegli.delete(q); this.scrivi(q); (this.coda ??= []).push(q)
   }
   scrivi(q) { const c = q.c; Q.fromArray(c.q); P.copy(q.centro).applyQuaternion(Q).negate().add(V.fromArray(c.p)); M.compose(P, Q, q.scala); if (q.o) { M.decompose(q.o.position, q.o.quaternion, q.o.scale); q.o.updateMatrixWorld(true) } else this.cose.metti(q.h, M, q.pieno > 0.05 ? q.pieno : 0.04, q.lontano) }
   togli(q) { const i = this.tutte.indexOf(q); if (i < 0) return; this.tutte.splice(i, 1); this.svegli.delete(q); if (!q.R.mobile) this.sveglia(q.c.p[0], q.c.p[2], q.c.raggio, q); if (q.h) this.cose.lascia(q.h); if (q.o) { q.o.parent?.remove(q.o); q.fine?.() } q.via = true }
@@ -268,6 +268,8 @@ export class Sfuse {
       if (q.pieno > 0.08) { const su = 1 - 2 * (c.q[0] ** 2 + c.q[2] ** 2); if (su < 0.6) { const via = Math.min(q.pieno, dt * (1.4 + 3 * (0.6 - su))); if (Math.random() < dt * 40) { Q.fromArray(c.q); V.set(0, 1, 0).applyQuaternion(Q); const l = this.sotto(x, y, z) ?? this.M.altezza(x, z); this.schizzi.butta(x + V.x * 0.08, y + V.y * 0.08, z + V.z * 0.08, c.v[0] * 0.6 + V.x + tra(-0.3, 0.3), c.v[1] * 0.4 + V.y * 0.8, c.v[2] * 0.6 + V.z + tra(-0.3, 0.3), q.R.schiuma && Math.random() < 0.3 ? q.R.schiuma : q.R.liquido, tra(0.005, 0.010), l) } q.pieno -= via; if (q.pieno < 0.3 && !q.chiazza) this.rovescia(q, 0.3) } }
       if (!q.R.mobile) continue; avanza(c, dt, this.attorno(x, z, c.raggio)); if (this.t > (q.scossa ?? 0) && Math.hypot(...c.v) > 0.5) { q.scossa = this.t + 0.25; this.sveglia(c.p[0], c.p[2], c.raggio + 0.05, q) }
     }
+    // chi è stato posato in fretta (adagia) tocca terra davvero appena c'è posto: così non resta dentro la gamba di un tavolo o un piatto
+    while (this.coda?.length && this.svegli.size < MISURE.svegli * 0.7) { const q = this.coda.shift(), c = q.c; if (q.via || !c.dorme) continue; c.p[1] += 0.012; c.dorme = false; c.posa = null; c.quieto = 0; this.svegli.add(q) }
     this.piccole(dt); if (!this.svegli.size) this.prepara()
     for (const q of [...this.svegli]) {
       const c = q.c, soffice = this.M.urti?.neve(c.p[0], c.p[2]) ?? 0

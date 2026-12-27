@@ -69,11 +69,11 @@ export class Tracce {
           else if(t<1.5){ h=ov(w,vec2(0.,-.34),vec2(.50,.36)); float x=abs(w.x); h=max(h,ov(vec2(x,w.y),vec2(.22,.50),vec2(.19,.27))); h=max(h,ov(vec2(x,w.y),vec2(.60,.12),vec2(.18,.26))); h=max(h,.8*ov(vec2(x,w.y),vec2(.23,.86),vec2(.05,.10))); }
           else if(t<2.5) h=ov(w,vec2(0.,0.),vec2(.42,.98));
           else if(t<3.5){ float l=0.; for(int i=-1;i<2;i++){ float a=float(i)*.52; vec2 d=vec2(sin(a),cos(a)); float s=clamp(dot(w,d),0.,.95); l=max(l,1.-smoothstep(.05,.13,length(w-d*s))); } l=max(l,1.-smoothstep(.05,.13,length(w-vec2(0.,clamp(w.y,-.7,0.))))); h=l; }
-          else if(t<3.9){ vec2 p=q+(w-q)*.22; float x=abs(p.x), l=mix(.27,.345,smoothstep(-.35,.35,p.y)); // punta tonda, arco, tacco, tasselli
-            float d=length(vec2(p.x,max(0.,abs(p.y)-.98+l)))-l, arco=1.-.45*smoothstep(.19,.06,abs(p.y+.24)), t1=.90+.10*smoothstep(-.25,.35,cos(p.y*33.+x*4.)), t2=.94+.06*smoothstep(-.3,.3,cos(x*30.)); h=(1.-smoothstep(-.09,.05,d))*arco*t1*t2*1.05; }
+          else if(t<3.9){ vec2 p=q+(w-q)*.22; float l=mix(.27,.345,smoothstep(-.35,.35,p.y)), // la conca di un piede: punta tonda, il tacco appena più giù. Nessun disegno della suola: la neve non lo tiene
+            d=length(vec2(p.x,max(0.,abs(p.y)-.98+l)))-l; h=(1.-smoothstep(-.26,.14,d+(nn(q*1.5+vC.w*23.)-.5)*.16))*(1.-.16*smoothstep(.30,.04,abs(p.y+.24)))*.60; }
           else h=ov(w,vec2(0.),vec2(.62,1.));
           float buca=1.-smoothstep(.55,1.45,length(w*vec2(1.25,1.))), eo=(length(w*vec2(1.2,1.))-1.42)*2.9, orlo=exp(-eo*eo); // nella neve alta la zampa scava un pozzetto con l'orlo smosso
-          if(t>3.5&&t<3.9){ buca=1.-smoothstep(.62,1.12,length(w*vec2(1.7,.92))); eo=(length(w*vec2(1.6,.9))-1.22)*3.4; orlo=exp(-eo*eo)*1.2; return -h*(.30+.12*vC.z)-buca*vC.z*.62+orlo*(.012+vC.z*.16)*(.45+.9*nn(q*3.1+vC.w*11.)); } // lo scarpone: il buco segue il piede, l'orlo è neve smossa
+          if(t>3.5&&t<3.9){ buca=1.-smoothstep(.62,1.12,length(w*vec2(1.7,.92))); eo=(length(w*vec2(1.6,.9))-1.22)*3.4; orlo=exp(-eo*eo)*1.2; return -h*(.26+.16*vC.z)-buca*vC.z*.42+orlo*(.006+vC.z*.10)*(.6+.6*nn(q*2.2+vC.w*11.)); } // lo scarpone: il buco segue il piede, l'orlo è neve smossa
           return -h*(.35+.35*vC.z)-buca*vC.z*1.05+orlo*vC.z*.16*(.5+.8*nn(q*2.)); }
         void main(){
           float lontano=1.-smoothstep(38.,60.,vLontano), fitto=max(fwidth(vQ.x),fwidth(vQ.y)); if(lontano<=0.) discard;
@@ -82,10 +82,11 @@ export class Tracce {
             float r=length(vQ), a=atan(vQ.y,vQ.x), n=nn(vQ*(vC.y>5.5?2.6:3.4)+vC.w*50.), k; k=1.-smoothstep(.55,.72,r+(n-.5)*.75+(vC.y>5.5?0.:.12*sin(a*7.+vC.w*40.)));
             vec2 c=floor(vQ*5.5), f=fract(vQ*5.5)-.5; float g=step(.80,hh(c+vC.w*91.))*(1.-smoothstep(.14,.30,length(f)))*step(r,1.25); k=max(k,g*.9)*vC.z*lontano; if(k<.01) discard;
             float denso=smoothstep(.75,.1,r+(n-.5)*.5); vec3 s=mix(vec3(.80,.17,.13),vec3(.40,.018,.016),denso); gl_FragColor=vec4(mix(vec3(.5),s*.5,k),1.); return; }
-          float e=.05, h=forma(vQ), dx=(forma(vQ+vec2(e,0.))-h)/e, dz=(forma(vQ+vec2(0.,e))-h)/e; vec3 n=normalize(vN-(vLa*dx+vF*dz)*.42);
+          float e=.05, h=forma(vQ), dx=(forma(vQ+vec2(e,0.))-h)/e, dz=(forma(vQ+vec2(0.,e))-h)/e; vec3 n=normalize(vN-(vLa*dx+vF*dz)*(vC.y>3.5&&vC.y<3.9?.23:.42));
           float piano=max(dot(vN,uSole),.16), k=mix(1.,.34*(1.+.72*clamp(h,-1.,.3))+.66*clamp(dot(n,uSole)/piano,0.,1.55),lontano*(1.-smoothstep(1.7,2.05,length(vQ))));
           k=clamp(k,.52,1.16);
           { float medio=1.-(.16+.20*vC.z)*(1.-smoothstep(.35,1.35,length(vQ*vec2(1.2,1.)))); k=mix(k,mix(1.,medio,lontano),smoothstep(.10,.42,fitto)); } // da lontano resta una fossetta morbida, non un anello di puntini
+          if(vC.y>3.5&&vC.y<3.9) k=mix(1.,k,.8); // i passi della gente si devono intuire, non leggere come un timbro
           vec3 tinta=mix(vec3(k),vec3(k*.93,k*.97,k*1.05),smoothstep(1.,.6,k)); gl_FragColor=vec4(tinta*.5,1.);
         }`,
     })

@@ -53,7 +53,7 @@ export class OrmeLegno {
   /** La suola di uno scarpone: punta tonda, tacco staccato, tasselli. */
   suola(a, b) {
     const c = this.cella, largo = a > 0 ? 0.052 : 0.043, d = Math.hypot(Math.max(0, Math.abs(a) - 0.155 + largo), b) - largo, dentro = liscio(c * 0.7, -c * 0.7, d); if (dentro <= 0) return 0
-    const arco = 1 - 0.65 * liscio(0.028, 0.012, Math.abs(a + 0.035)), tasselli = c < 0.016 ? 1 - 0.45 * liscio(0.2, 0.55, Math.cos(a * 180) * 0.8 + Math.cos(b * 150) * 0.25) : 1
+    const arco = 1 - 0.32 * liscio(0.028, 0.012, Math.abs(a + 0.035)), tasselli = c < 0.016 ? 1 - 0.1 * liscio(0.2, 0.55, Math.cos(a * 180) * 0.8 + Math.cos(b * 150) * 0.25) : 1
     return dentro * arco * tasselli
   }
   /** Un passo sul legno. carico: la neve sotto quella suola, 0..1; torna quanta ne resta. */

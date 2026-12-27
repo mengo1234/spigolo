@@ -16,7 +16,7 @@ export class OrmeGente {
   orma(x, z, y, verso, k = 1, fresca = null) {
     const M = this.M, o = this.occhio; if (!o || Math.hypot(x - o.x, z - o.z) > ORME.lontano || M.nevicata?.legno?.assi(x, z, y)) return false
     const m = M.piste?.vicina?.(x, z, VICINA)?.margine ?? 0, f = fresca ?? limita(0.16 - m * 0.09, 0.14, 0.75) // battuta in pista, più alta appena fuori
-    this.T ??= new Tracce(M.scena, M.volta?.material.uniforms?.uSole?.value ?? new THREE.Vector3(-0.56, 0.47, 0.68).normalize(), (a, b) => M.altezza(a, b), ORME.quante); this.T.metti(IMPRONTA.scarpone, x, z, 0.158 * k, verso, f); this.fatte++; return true
+    this.T ??= new Tracce(M.scena, M.volta?.material.uniforms?.uSole?.value ?? new THREE.Vector3(-0.56, 0.47, 0.68).normalize(), (a, b) => M.altezza(a, b), ORME.quante); { const i = this.T.metti(IMPRONTA.scarpone, x, z, 0.158 * k, verso, f), g = this.T.A.getY(i); if (y > g && y < g + 1.5) this.T.A.setY(i, y) } /* attorno alle case la neve portata dal vento è più alta del pendio: vale la quota del piede */ this.fatte++; return true
   }
   /** Un corpo di movimenti.js coi suoi piedi veri. fuori(o): dal suo sistema al mondo. */
   piedi(c, fuori, dt) {
