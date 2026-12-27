@@ -13,6 +13,7 @@ export function condutture(s, gl) {
   r.renderBufferDirect = function (c, sc, ge, mat, o, gr) { ora = [mat, o]; try { return diretto.call(this, c, sc, ge, mat, o, gr) } finally { ora = null } }
   for (const f of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) { vere[f] = g[f]; g[f] = function (...x) { segna(x[0]); return vere[f].apply(g, x) } }
   try { s.ritrae() } finally { r.renderBufferDirect = diretto; for (const f in vere) delete g[f] }
-  const righe = []; let tot = 0; for (const [p, Q] of P) { tot += Q.size; const w = nomi.get(p), un = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (const q of Q.values()) righe.push({ id: w?.id ?? -1, tipo: w?.name ?? '?', lungo: w?.cacheKey?.length ?? 0, un, k: q.k, n: q.n, chi: [...q.chi].slice(0, 6), quanti: q.chi.size }) }
-  return { tot, programmi: P.size, righe }
+  const righe = []; let tot = 0; for (const [p, Q] of P) { tot += Q.size; const w = nomi.get(p), un = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (const q of Q.values()) righe.push({ id: w?.id ?? -1, tipo: w?.name ?? '?', lungo: w?.cacheKey?.length ?? 0, un, k: q.k, n: q.n, chi: [...q.chi].slice(0, 12), quanti: q.chi.size }) }
+  const testi = {}; if (globalThis.__testi) for (const p of P.keys()) { const w = nomi.get(p); testi[w?.id ?? -1] = { chiave: w?.cacheKey?.slice(0, 200) ?? '', coda: w?.cacheKey?.slice(-400) ?? '', v: gl.getShaderSource(gl.getAttachedShaders(p)[0]), f: gl.getShaderSource(gl.getAttachedShaders(p)[1]) } }
+  return { tot, programmi: P.size, righe, testi }
 }
