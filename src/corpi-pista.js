@@ -26,7 +26,7 @@ import { qualita } from './qualita.js'
 import { coloriPista } from './giacche-pista.js'
 import { sarto as F, panniPista } from './folla.js'
 import { PIEDE, calzataMorbida } from './scarpe-gente.js'
-import { PIEDI_TAVOLA, angoloPiede, pianoSuola, geometriaGente, materiaGente, sceltaGente } from './attrezzi-gente.js'
+import { PIEDI_TAVOLA, angoloPiede, pianoSuola, geometriaPista, materiaGente, sceltaGente } from './attrezzi-gente.js'
 import { geometriaBastone } from './attacchi.js'
 import { SCI } from './attrezzi-grafiche.js'
 import { laccioAppeso, laccioGente } from './laccio-gente.js'
@@ -87,7 +87,7 @@ function paura(tavola, k) { const c = `p${+tavola}${k}`; let L = MOSSE.get(c); i
 const ASTE = new Map(), asta = (id, l) => { const k = `${id}${l}`; if (!ASTE.has(k)) ASTE.set(k, geometriaBastone(id, l, null, true)); return ASTE.get(k) }
 /** Quelli che la persona ha già ai piedi da lontano: [forma fine, forma leggera] di sci (o tavola) e bastoni. */
 function modello(i, C) { const A = sceltaGente(i * 5 + 2, C.bimbo); return C.tavola ? A.tavola : A.sci }
-function attrezzi(i, C) { const id = modello(i, C); return { assi: ['vicino', 'medio'].map((l) => geometriaGente(id, l, {}, true, true)), aste: C.tavola ? null : [0, 2].map((l) => asta(id, l)), lacci: C.tavola ? null : [0, 1].map((l) => laccioGente(l, SCI[id]?.c1 ?? 0xd9dde2)) } }
+function attrezzi(i, C) { const id = modello(i, C); return { assi: ['vicino', 'medio'].map((l) => geometriaPista(id, l)), aste: C.tavola ? null : [0, 2].map((l) => asta(id, l)), lacci: C.tavola ? null : [0, 1].map((l) => laccioGente(l, SCI[id]?.c1 ?? 0xd9dde2)) } }
 
 // ───────── Come si veste
 const hex = (P, parte, k = 0) => F.tinta(P, F.PARTE[parte] * 64 + k).getHex(), css = (n) => `#${n.toString(16).padStart(6, '0')}`

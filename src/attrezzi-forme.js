@@ -26,7 +26,7 @@ export const FORME_SCI = {
 export const JUNIOR_IN_SCALA = {
   ...FORME_SCI.bimbo, avanti: .86, dietro: .69, tocca: [.72, .65],
 }
-export const inScala = forma => forma === FORME_SCI.bimbo ? JUNIOR_IN_SCALA : forma
+export const formaInScala = forma => forma === FORME_SCI.bimbo ? JUNIOR_IN_SCALA : forma
 
 /** Le tavole. centro degli attacchi in z = 0; quelle direzionali hanno più tavola davanti che dietro. */
 export const FORME_TAVOLA = {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Matrix4, Ray, Triangle, Vector3 } from 'three'
 import { sciatore } from './figurante-pista.mjs'
 import { formaSci } from '../src/attrezzi-grafiche.js'
-import { geometriaGente, sceltaGente, DISEGNI } from '../src/attrezzi-gente.js'
+import { geometriaGente, geometriaPista, sceltaGente, DISEGNI } from '../src/attrezzi-gente.js'
 import { cuci, INDICE } from '../src/persone-corpo.js'
 import { vesti } from '../src/persone-guardaroba.js'
 import { Posa } from '../src/persone-ossa.js'
@@ -35,8 +35,8 @@ function misura(g, z, lato) {
 function stampo(id, l, tavola) {
   const chiave = id + l
   if (quote.has(chiave)) return quote.get(chiave)
-  const portato = geometriaGente(id, l), g = geometriaGente(id, l, {}, true, true)
-  assert.equal(g, geometriaGente(id, l, {}, true, true))
+  const portato = geometriaGente(id, l), g = geometriaPista(id, l)
+  assert.equal(g, geometriaPista(id, l))
   assert.equal(portato, geometriaGente(id, l))
   assert.equal(portato.index.count, g.index.count)
   if (tavola) assert.notEqual(g, portato)
@@ -89,7 +89,7 @@ function prova(i, tavola, tipo) {
   o.P = new Posa(spec.forma, spec.scala * (bimbo ? 1 : .96))
   const id = sceltaGente(i * 5 + 2, bimbo)[tavola ? 'tavola' : 'sci']
   const fer = tavola ? o.tavola : o.sci
-  fer.userData.forme = ['vicino', 'medio'].map(l => geometriaGente(id, l, {}, true, true))
+  fer.userData.forme = ['vicino', 'medio'].map(l => geometriaPista(id, l))
   o.ferri.push(fer)
   const dati = ['vicino', 'medio'].map(l => stampo(id, l, tavola))
   const punti = [0, 1].map(l => suole(spec, o, l))

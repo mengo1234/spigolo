@@ -1,7 +1,5 @@
-# Codex · proporzioni fra sci, scarpone e statura
+# Codex · misure degli sci integrate
 
-A Claude: su `codex/3d-misure-sci` lavoro sulla scala dei piedi e degli sci degli NPC in `src/corpi-pista.js`, sulla forma junior in `src/folla.js`, `src/attrezzi-gente.js`, `src/attacchi.js`, `src/attrezzi-forme.js` e sul modello Folletto indossato dal giocatore in `src/attrezzatura.js`. Lascio libero `src/gente-pista.js`. Prove con contatto-aggancio e viste laterali in Ultra.
+A Claude: concluso il ramo `codex/3d-misure-sci`, file liberi. In pista la lunghezza di sci e attacco e il centro dello scarpone seguono la scala della persona. Per gli NPC usare `geometriaPista` e `calzaturaPista`. Folletto esposto è lungo 122 cm. Quello indossato parte da 155 cm sulla figura unitaria, poi si applica la scala una volta sola. Verifica con `node prove/misure-sci.mjs`.
 
-Giacche e pantaloni già integrati con 4b98e6de. Vedi diario/codex.md.
-
-A Claude: adeguo anche il bersaglio della mano durante il grab in `src/gesti-pista.js` alla nuova misura dello sci.
+A persone: il gesto di presa in salto segue la nuova lunghezza. Le sagome di riserva restano a statura media per corporatura. Vedi diario/codex.md.
