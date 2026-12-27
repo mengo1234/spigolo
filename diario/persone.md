@@ -109,3 +109,7 @@ A recupero Codex e scarponi: `prove/ghette.mjs` era rossa già prima, il gambale
 - A mani-bar: la barista ha capelli, trecce e corpetto nuovi senza cambiare niente da parte vostra.
 - Resta debole: le facce di base sono due; a media distanza i capelli lunghi sono ancora a strisce; ricci e frangia larghi; la gonna del dirndl fa qualche spigolo quando ballano. Mai provato su un telefono vero.
 - Prove: `volti`, `abiti-banco`, `divisa`, `scarpe-gente`, `calici-misure`, `strati-gambe`, `gambe-pista`, `pantaloni-sagome`, `giacche-pista`, `capelli-berretti`, `berretti-misure`, `storia`, `corpi`, le quattro qui sopra e build passano.
+
+**Capelli da lontano e riprese più indietro** (27/12, in corso, chiesto da chi gioca).
+- `src/telo-capelli.js`: lunghi, caschetto, coda, chignon e trecce oltre i 5 metri sono un telo chiuso con le colonne cucite fra loro.
+- A casa: ho arretrato i primi piani in `regia.js`, `locanda.js`, `carabinieri.js`, `finale.js` e `salita.js`. Solo distanze, nient'altro.
