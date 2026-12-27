@@ -151,16 +151,18 @@ for (const tipo of tipi) {
     }
     const perso = sfuse.lancia('forchetta', m, [0,0,0])
     for (let k=0; k<16; k++) sfuse.passo(dt, lontano)
-    assert(q.h && !gruppo.smosso)
+    // Un piatto rotto resta rotto: il suo posto sul tavolo rimane vuoto.
+    assert(rotto ? !q.h && q.via && !gruppo.smosso : q.h && !gruppo.smosso)
     assert(!perso.via && sfuse.tutte.every(t => t === perso || t.R.resto))
-    if (rotto) assert(sfuse.tutte.some(t => t.tipo.startsWith('coccio')))
+    if (rotto) assert([...sfuse.tutte, ...sfuse.riposti].some(t => t.tipo.startsWith('coccio')))
+    if (rotto) { sfuse.azzera(); break }
     sfuse.azzera()
     assert.equal(cose.fermi.length, +livelli, tipo + ' riordinato')
     cose.guarda(lontano,4)
     assert.equal(q.h.banda, +livelli, tipo + ' lontano')
     stessaPosa(q.h,m)
   }
-  cose.lascia(q.h)
+  if (q.h) cose.lascia(q.h)
 }
 // Camera fra le due soglie di 45 e 75 metri. Niente copie dopo il primo minuto.
 const tipo = 'forchetta', m = new Matrix4().makeTranslation(0,.8,0)
