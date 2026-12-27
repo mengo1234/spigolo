@@ -119,7 +119,7 @@ export class Aperto {
     return cubica(riga(-1), riga(0), riga(1), riga(2), b)
   }
   /** La neve: in pista liscia al mattino e a gobbe al pomeriggio (gobbe.js), con cunette e accumuli fuori. */
-  altezza(x, z) { const q = this.quotaNeve(x, z, this.piste.vicina(x, z, this._p).margine) + this.mossa.quanto(x, z) + (this.gobbe?.alza(x, z) ?? 0); return this.pianoValle ? this.pianoValle(x, z, q) : q }
+  altezza(x, z) { const q = this.quotaNeve(x, z, this.piste.vicina(x, z, this._p).margine) + this.mossa.quanto(x, z) + (this.gobbe?.alza(x, z) ?? 0); const v = this.varco ? this.varco(x, z, q) : q; return this.pianoValle ? this.pianoValle(x, z, v) : v } // varco: la rampa fra le strisce e il ponte (marciapiedi.js)
   /** Una formula sola per tutti: il terreno disegnato, gli sci, gli alberi e quello che si posa. */
   quotaNeve(x, z, margine) {
     const k = Math.floor(x / 4) * 8192 + Math.floor(z / 4), h = this.grezza(x, z) + (this.celleStrada?.has(k) ? 0 : this.cunette(x, z, margine)), T = this.tettoStrada?.get(k)

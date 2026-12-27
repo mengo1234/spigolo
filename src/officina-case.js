@@ -6,6 +6,7 @@ import { chiesa } from './chiesa.js'
 import { biglietteria } from './biglietteria.js'
 import { tettoia } from './tettoia-valle.js'
 import { fermata } from './fermata.js'
+import { marciapiede, cartello } from './marciapiedi.js'
 import { infittisci, volume, ombreggia, stringi } from './occlusione.js'
 
 /** Il terreno attorno a una casa, dalla griglia di quartiere.js: quota (in mezzo ai punti si interpola) e posti presi da strade, piste e altri muri. */
@@ -16,7 +17,7 @@ function conTerra(c) {
   const libero = (u, v, r) => { for (let k = 0; k < 9; k++) { const a = k * Math.PI / 4, i = Math.round(in_(u + (k < 8 ? r * Math.cos(a) : 0))), j = Math.round(in_(v + (k < 8 ? r * Math.sin(a) : 0))); if (preso[j * n + i]) return false } return true }
   return { ...c, suolo, libero }
 }
-const COSTRUTTORI = { casa: (c) => (C) => monta(C, conTerra(c)), chiesa: (c, dato) => (C) => chiesa(C, dato), biglietteria: () => biglietteria, tettoia: () => tettoia, fermata: () => fermata }
+const COSTRUTTORI = { casa: (c) => (C) => monta(C, conTerra(c)), chiesa: (c, dato) => (C) => chiesa(C, dato), biglietteria: () => biglietteria, tettoia: () => tettoia, fermata: () => fermata, marciapiede: (c, dato) => (C) => marciapiede(C, dato), cartello: (c, dato) => (C) => cartello(C, dato) }
 /** { tipo: 'rifugio', nome }, { tipo: 'pronto', dati: C.chiudi() } o { tipo: 'isolato', case: [{ che, c, dato, x, y, z, giro }] }: la base, ancora a triangoli sciolti. */
 export function costruisci(L) {
   if (L.tipo === 'pronto') return L.dati // numeri già chiusi da un cantiere aperto nella pagina: le terrazze delle feste

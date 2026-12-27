@@ -10,6 +10,10 @@ import { TOLTE } from './case-segni.js'
 import { risolvi, nelMondo, LATI, piano, balconiDi, alzata, sosta } from './casa.js'
 import { PIANTA } from './chiesa.js'
 import { Macchine } from './auto.js'
+import { fianco } from './passeggio.js'
+import { vivo } from './vivo.js'
+import { pezzi, segniATerra, rampa } from './marciapiedi.js'
+import { GentePaese } from './gente-paese.js'
 import { Traffico } from './traffico.js'
 import { ADESSO } from './edifici-livelli.js'
 import { Quartiere } from './quartiere.js'
@@ -550,7 +554,7 @@ export class Paese {
   /** Le case vicine si montano strada facendo. */
   aggiorna(x, z, tutto) { this.quartiere.aggiorna(x, z, tutto); this.macchine.aggiorna(x, z) }
   /** A ogni fotogramma: il traffico. */
-  passa(t, x, z) { this.traffico.muovi(t, x, z, this.macchine, ADESSO.nome) }
+  passa(t, x, z) { this.gente ??= new GentePaese(this); this.traffico.muovi(t, x, z, this.macchine, ADESSO.nome, this.gente.passa(t, x, z)) }
   occupa(x, z, r) { for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) this.celle.add(i * 8192 + j) }
   /** Qui c'è una casa, una strada o un parcheggio: niente alberi. */
   occupato(x, z) { return this.celle.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) }
@@ -739,12 +743,20 @@ export class Paese {
     }
     this.scarpate = []; const vie = []
     strade(tracciati(), {
-      profilo: (v) => vie.push(v),
+      profilo: (v) => { if (vie.push(v) === 1) this.mondo.varco = rampa(v, v.largo / 2) }, pulito: (x, z) => [...PIAZZE, ...PARCHI].some(([a, b, w, d, g]) => { const r = g * Math.PI / 180, dx = x - a, dz = z - b; return Math.abs(dx * Math.cos(r) - dz * Math.sin(r)) < w / 2 + 2.4 && Math.abs(dx * Math.sin(r) + dz * Math.cos(r)) < d / 2 + 2.4 }),
+      fianco: (id, x, s, z) => (id === 0 ? fianco(x, s) : Math.hypot(x - 243, z + 1346) < 10 ? 'aperto' : null), // il marciapiede e il varco del ponte sono sulla strada della valle
       passa: (...a) => this.mondo.passaStrada(...a), scarpata: (l) => this.scarpate.push(l),
       suolo: (x, z) => this.suolo(x, z), grezza: (x, z) => this.mondo.grezza(x, z), margine: (x, z) => this.margine(x, z),
       zona: (x, z) => this.zona(x, z), occupa: (x, z, r) => this.occupa(x, z, r), casa: (x, z) => !!this.urto(x, z), piazza: (x, z) => inPiazza(x, z, 0), palo: vetta, steccato,
     })
+    this.mondo.varco.stendi(this.zona(245, -1366).A, (x, z) => this.suolo(x, z))
+    this.vieStese = vie; this.parchi = PARCHI; this.spiazzi = [...PIAZZE, ...PARCHI] // per chi va a piedi: gente-paese.js
     this.traffico = new Traffico(vie, (x, z, y) => (inPiazza(x, z, 0) ? this.suolo(x, z) + 0.12 : y))
+    // sparo, botto o panico lì vicino: chi guida scappa. Chi è bloccato da chi sta in mezzo suona, più piano se è lontano
+    const T = this.traffico; vivo.su('sparo', (e) => T.spavento(e.x, e.z, 130)); vivo.su('botto', (e) => T.spavento(e.x, e.z, 170)); vivo.su('paura', (e) => T.spavento(e.x, e.z, Math.min(90, e.r ?? 60)))
+    T.suona = (c) => { const s = this.mondo.festa?.audio, d = Math.hypot(c.x - T.px[0], c.z - T.px[1]), v = 0.1 / (1 + (d / 14) ** 2), k = 0.9 + 0.22 * (c.seme % 5) / 5; if (v > 0.004) for (const f of [392, 494]) s?.nota?.(f * k, c.bus ? 0.55 : 0.32, v); vivo.manda('clacson', { x: c.x, z: c.z }) }
+    for (const { che, dato, ...c } of pezzi(vie[0], vie[0].largo / 2, (x, z) => this.suolo(x, z))) this.quartiere.aggiungi(c, che, dato)
+    this.gruppo.add(segniATerra(vie[0], vie[0].largo / 2, (x, z) => this.suolo(x, z), { x: 262.2, verso: -1 }))
     this.mondo.contatti?.aggiungi(piedi) // conca e ombra al piede di paline e steccati
   }
   /** Una chiazza senza neve (erba d'inverno, ghiaia, asfalto pulito), sfumata nel bianco intorno. */
