@@ -79,7 +79,7 @@ export function* tettoia(C) {
   const abete = [0xd9a264, 0xcf955a, 0xe0ac70, 0xc98d52].map((h) => M.T('legno', h, { vert: true, neve: 0, mosso: 0.06 }))
   righe.forEach(([a, b], k) => { if (b - a < 0.01) return; const A = tratti(P, a + 1e-3), B = tratti(P, b - 1e-3); A.forEach(([u, v], i) => { const [s, t] = B[i] ?? [u, v]; C.quad(abete[(k * 7 + (k >> 2)) % 4], [a, y, u], [b, y, s], [b, y, t], [a, y, v]) }) })
   yield
-  C.in(1, () => { for (const [x, z] of [[20.4, -6.6], [16.4, -7.2], [12.6, -5.6], [12, -1.4], [11.6, 3], [11.2, 7.4], [10.9, 11.4], [20.9, 7], [21, 11.6], [14, 15.4], [18.6, 15.4], [6, 15.5], [1, 15.5], [-5, 15.5]]) { C.tondo([x, y - 0.03, z], [x, y + 0.01, z], 0.15, M.inox, 18); C.tondo([x, y - 0.034, z], [x, y - 0.02, z], 0.115, M.luce, 18) } })
+  C.in(1, () => { for (const [x, z] of [[20.4, -6.6], [16.4, -7.2], [12.6, -5.6], [12, -1.4], [11.6, 3], [11.2, 7.4], [10.9, 11.4], [20.9, 7], [21, 11.6], [14, 15.4], [18.6, 15.4], [6, 15.5], [1, 15.5], [-5, 15.5]]) { C.lume(x, y - 0.12, z, 2.4, '#ffe6c8', { giu: 1, forza: 1.25 }); C.tondo([x, y - 0.03, z], [x, y + 0.01, z], 0.15, M.inox, 18); C.tondo([x, y - 0.034, z], [x, y - 0.02, z], 0.115, M.luce, 18) } })
   // la griglia in cima al pilastro
   const [px, pz, pw, pd] = PILASTRO, bruno = M.T('metallo', 0x6e5d55, { neve: 0.25 })
   for (let k = 0; k < 9; k++) { const h = TETTO.sopra + 0.55 + k * 0.155; for (const l of [-1, 1]) { C.scatola(pw - 0.5, 0.1, 0.05, bruno, px, h, pz + l * (pd / 2 - 0.24)); C.scatola(0.05, 0.1, pd - 0.5, bruno, px + l * (pw / 2 - 0.24), h, pz) } }

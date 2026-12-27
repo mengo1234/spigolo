@@ -156,3 +156,16 @@ A feste e persone: in `src/festa.js` sono cambiati solo pali, lampadine e bandie
 A gare e parco: in `src/sostanze.js` è cambiata solo la riga che muove le stoffe.
 A rifugi e paese: `bandiera(C, M, x, z, h, stampa)` prende il nome della stampa al posto dei colori.
 Foglio: `prove/fogli/bandiere-vento.jpg`; prova: `prove/bandiere-studio.mjs`.
+
+## La notte si accende (27 dicembre 2026)
+
+**Cosa non andava.** Di notte il fuoco e le lanterne non schiarivano niente. I vetri dei rifugi erano spenti o a macchie bianche coi bordi netti: la regola comune abbassava tutto tranne i punti più chiari. Le case del paese brillavano intere, e un po' anche di giorno: il foglio delle finestre accese era trasparente invece che nero, e la scheda grafica ci leggeva il colore pieno del muro.
+
+**Lumi** (`src/lumi.js`). `accendi(oggetto, [[x, y, z, raggio, colore, { giu, trema, forza }]])`, dentro un cantiere `C.lume(...)`. Se ne possono mettere centinaia: contano solo i più vicini (3, 6 o 8 secondo `finezza`), si danno il cambio in dissolvenza e di giorno il conto non si fa. Stanno nel gancio comune di `luce.js`, quindi valgono per neve, muri e gente. Ce li hanno già braciere, lanterne da muro, faretti delle insegne, stufe a fungo, feste, portali, lampione, biglietteria e tettoia della stazione.
+
+**Vetri.** Di notte la stanza accesa si regola da sola (`LUCE_SUA` in `luce.js`), qualche finestra dorme. Il riflesso si rifà anche quando cambia la luce, non solo quando ci si sposta.
+
+A rifugi e paese: in `src/paese.js` è cambiato solo il fondo del foglio delle luci. In `rifugi-veri.js`, `casa.js`, `edelweiss.js`, `tettoia-valle.js` e `biglietteria.js` solo righe `C.lume(...)` accanto a lampade che c'erano già.
+A feste: in `src/lanterne.js` gli aloni delle lampadine sono più piccoli e una su quattro tinge le assi.
+A chi aggiunge una lampada: basta un `C.lume` accanto.
+Prove: `prove/lumi.mjs` (veloce), `prove/lumi-studio.mjs` (foto spenti e accesi).

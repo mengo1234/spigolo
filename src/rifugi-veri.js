@@ -575,7 +575,7 @@ function* rinneralm(M) {
       C.asta([-W - 0.5, 5.07, 8.12], [W + 0.5, 5.07, 8.12], 0.3, 0.05, M.zinco); C.asta([-W - 0.5, 4.02, 8.2], [W + 0.5, 4.02, 8.2], 0.09, 0.22, M.antracite); C.asta([-W - 0.5, 3.86, 8.16], [W + 0.5, 3.86, 8.16], 0.05, 0.12, M.vecchio)
       for (let k = 0; k <= 12; k++) { const x = -W + k * (2 * W) / 12; C.asta([x, 3.67, -0.1], [x, 3.67, 7.9], 0.1, 0.16, M.vecchio) } } // le travi che reggono la balconata
     for (const l of [-1, 1]) C.scatola(0.24, 1.15, 8, M.intonaco, l * (W + 0.4), 4.55, 4.1); cuscino(C, M, 2 * W + 1, 0.1, 0.26, 0, 5.12, 8.1)
-    for (let x = -15.6; x <= 16; x += 6.24) { C.tondo([x, 0.1, 7.2], [x, 3.85, 7.2], 0.16, M.ferro, 14); C.in(1, () => { C.scatola(0.52, 0.04, 0.52, M.ferro, x, 0.6, 7.2); C.scatola(0.46, 0.05, 0.46, M.ferro, x, 3.79, 7.2); for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) C.tondo([x + i * 0.2, 0.62, 7.2 + j * 0.2], [x + i * 0.2, 0.655, 7.2 + j * 0.2], 0.026, M.zinco, 6); for (const z of [2.2, 5]) { C.tondo([x + 2.2, 3.7, z], [x + 2.2, 3.76, z], 0.13, M.zinco, 12, 0.13, false); C.tondo([x + 2.2, 3.71, z], [x + 2.2, 3.76, z], 0.11, M.luce, 12) } }) }
+    for (let x = -15.6; x <= 16; x += 6.24) { C.tondo([x, 0.1, 7.2], [x, 3.85, 7.2], 0.16, M.ferro, 14); C.in(1, () => { C.scatola(0.52, 0.04, 0.52, M.ferro, x, 0.6, 7.2); C.scatola(0.46, 0.05, 0.46, M.ferro, x, 3.79, 7.2); for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) C.tondo([x + i * 0.2, 0.62, 7.2 + j * 0.2], [x + i * 0.2, 0.655, 7.2 + j * 0.2], 0.026, M.zinco, 6); C.lume(x + 2.2, 3.6, 3.6, 2.6, '#ffe2bd', { giu: 1, forza: 1.3 }); for (const z of [2.2, 5]) { C.tondo([x + 2.2, 3.7, z], [x + 2.2, 3.76, z], 0.13, M.zinco, 12, 0.13, false); C.tondo([x + 2.2, 3.71, z], [x + 2.2, 3.76, z], 0.11, M.luce, 12) } }) }
     fronteRinneralm(C, M, W, Z1, alto, Rv)
     // fianchi e retro
     for (const l of [-1, 1]) C.entro(l * W, 0, -1.5, l * PI / 2, () => { const a = l > 0 ? 7.7 : 7, ap = [{ x: 0, y: 0.8, w: 7, h: 2.3, tipo: 'vetrata', croce: [5, 1], telaio: M.telaioScuro, sala: [l > 0 ? 5 : 4, 0, 1, true] }, { x: l * -5, y: 4.6, w: 5, h: 1.7, tipo: 'vetrata', croce: [3, 1], telaio: M.telaioScuro, sala: [l > 0 ? 3 : 2, 0, 1, l > 0] }]; C.in(1, () => { zoccolatura(C, M.antracite, 19, 0.1, 0.72, ap, { passo: 1.35 }); giunti(C, M.intonaco, 19, 0.74, 3.98, ap, { passo: 2.4, righe: [2.05], fori: true }) }); faccia(C, M, { w: 19, y0: 0.1, cima: [[-9.5, a], [9.5, a]], fasce: [{ a: 4, m: M.intonaco }, { m: Rv, sp: 0.06 }], ap }) })
@@ -759,7 +759,7 @@ function* stubn(M) {
     C.in(1, () => {
       for (let x = -4.4; x < 4.6; x += 0.8) C.scatola(0.12, 0.15, 0.24, M.miele, x, 3.08, 0.09)
       for (const x of [-4.25, 2.6]) lanterna(C, M, x, 2.0, 0.025); menuMuro(C, M, 0.42, 1.3, 0.02, 'menu', 0.5)
-      C.asta([0, 5.02, 0.24], [0, 4.94, 0.62], 0.035, 0.035, M.ferroA); C.tondo([0, 4.94, 0.62], [0, 4.82, 0.62], 0.05, M.ferroA, 8, 0.14, false); C.scatola(0.12, 0.05, 0.12, M.luce, 0, 4.84, 0.62)
+      C.asta([0, 5.02, 0.24], [0, 4.94, 0.62], 0.035, 0.035, M.ferroA); C.tondo([0, 4.94, 0.62], [0, 4.82, 0.62], 0.05, M.ferroA, 8, 0.14, false); C.scatola(0.12, 0.05, 0.12, M.luce, 0, 4.84, 0.62); C.lume(0, 4.75, 0.62, 2.2, '#ffd6a0', { giu: 1, forza: 1.5 })
     })
   })
   yield

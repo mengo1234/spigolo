@@ -60,6 +60,7 @@ export function* edelweiss(M) {
       if (!vetrata) return
       C.scatola(L, 0.14, 0.16, M.lamiera, 0, SU - 0.57, 0.06); C.scatola(L, 0.07, 0.14, M.lamiera, 0, GIU + 0.035, 0.07)
       for (const l of [-1, 1]) C.smussa([l * (L / 2 - 0.06), GIU, 0.05], [l * (L / 2 - 0.06), SU - 0.5, 0.05], 0.17, 0.16, M.lamiera, 0.012, [0, 0, 1])
+      for (let x = -L / 2 + 1.6; x < L / 2 - 0.5; x += 2.9) C.lume(x, SU - 0.6, 0.9, 1.7, '#ffdcb0', { giu: 1, forza: 1.2 })
       C.in(1, () => { // i faretti incassati sotto il ponte, sopra i vetri
         for (let x = -L / 2 + 0.9; x < L / 2 - 0.5; x += 1.45) { C.tondo([x, SU - 0.515, 0.72], [x, SU - 0.498, 0.72], 0.075, M.zinco, 12); C.tondo([x, SU - 0.52, 0.72], [x, SU - 0.514, 0.72], 0.052, M.luce, 12) }
       })

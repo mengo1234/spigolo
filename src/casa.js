@@ -215,7 +215,7 @@ const ATTORNO = {
     const fila = (punti) => { let prima = null; for (const [i, [x, z]] of punti.entries()) { const da = punti[i - 1], n = da ? Math.max(1, Math.round(Math.hypot(x - da[0], z - da[1]) / 2.1)) : 1; for (let k = 1; k <= n; k++) { const q = da ? [da[0] + (x - da[0]) * k / n, da[1] + (z - da[1]) * k / n] : [x, z]; qui(...q, (a, y, b) => { C.scatola(0.13, 1.5, 0.13, M.argento, a, y + 0.4, b); if (prima) for (const h of [0.35, 0.68, 1.0]) C.asta([prima[0], prima[1] + h, prima[2]], [a, y + h, b], 0.04, 0.14, M.argento); prima = [a, y, b] }) } } }
     fila([[462.6, -1452.4], [464.2, -1457.6]]); fila([[462.6, -1452.4], [469.2, -1451.6], [474.4, -1452.6]])
     qui(461.4, -1453, (a, y, b) => { // il lampione nero
-      C.tondo([a, y - 0.5, b], [a, y + 0.6, b], 0.09, M.ferroA, 8); C.tondo([a, y + 0.6, b], [a, y + 3.5, b], 0.05, M.ferroA, 8); C.tondo([a, y + 3.5, b], [a, y + 3.98, b], 0.13, M.luce, 6, 0.2); C.tondo([a, y + 3.98, b], [a, y + 4.2, b], 0.3, M.ferroA, 6, 0.06); C.tondo([a, y + 3.46, b], [a, y + 3.52, b], 0.17, M.ferroA, 6)
+      C.lume(a, y + 3.6, b, 3.4, '#ffd6a0', { giu: 1, forza: 1.7 }); C.tondo([a, y - 0.5, b], [a, y + 0.6, b], 0.09, M.ferroA, 8); C.tondo([a, y + 0.6, b], [a, y + 3.5, b], 0.05, M.ferroA, 8); C.tondo([a, y + 3.5, b], [a, y + 3.98, b], 0.13, M.luce, 6, 0.2); C.tondo([a, y + 3.98, b], [a, y + 4.2, b], 0.3, M.ferroA, 6, 0.06); C.tondo([a, y + 3.46, b], [a, y + 3.52, b], 0.17, M.ferroA, 6)
     })
     qui(466.6, -1449.4, (a, y, b) => C.entro(a, y, b, -casa.giro - 0.65, () => { // il crocifisso: tavolato a scudo, tetto a due falde di scandole, la figura chiara, i fiori
       const L = M.larice, S = M.scuroV; C.tondo([0, -0.8, -0.12], [0, 1.1, -0.12], 0.1, M.vecchio, 8)
