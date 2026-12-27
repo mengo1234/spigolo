@@ -337,6 +337,35 @@ scolaro.x=52
 richiama(istruttore,'Tutti dietro di me!')
 passo()
 assert.equal(vicine.risposta,null)
+// Il maestro ha frasi in molti pacchetti, gli allievi in uno solo: se manca lo si chiede, e senza si resta zitti.
+{
+  const banca = vociPista.banca, vera = banca.carica, ora = c.currentTime, silenzio = vicine.silenzio, traccia = {sampleRate:24000,getChannelData:()=>dati}
+  const frase = 'Mani avanti, come sul manubrio.', suo = indice.frasi['istruttore/'+frase][0][0], loro = indice.frasi['allievo/1'][0][0]
+  assert.notEqual(suo,loro)
+  vociPista.zitto()
+  for (const arriva of [false,true]) {
+    const chiesti = []
+    banca.carica = async nome => { chiesti.push(nome); if (arriva) banca.pronte.set(nome,traccia); return arriva ? traccia : null }
+    banca.pronte.delete(loro)
+    banca.pronte.set(suo,traccia)
+    c.currentTime+=6
+    scolaro.x=1
+    richiama(istruttore,frase)
+    passo()
+    assert.equal(vicine.inVoce.p,istruttore)
+    partite.at(-1).onended()
+    passo()
+    assert.deepEqual(chiesti,[loro])
+    assert.equal(vicine.risposta,null)
+    assert.equal(vicine.inVoce?.p ?? null,arriva ? scolaro : null)
+    vociPista.zitto()
+  }
+  banca.carica = vera
+  banca.pronte.delete(suo)
+  banca.pronte.set(loro,traccia)
+  Object.assign(vicine,{ultimoTesto:null,silenzio})
+  c.currentTime = ora
+}
 const agente={preso:{},parla:2.2,x:-2,z:-2,vivo:true}
 dintorni.R.extra.azione={carabinieri:{caccia:{stelle:2}}}
 richiama(agente,'Alt! Carabinieri!')
