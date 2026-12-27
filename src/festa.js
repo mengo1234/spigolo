@@ -218,6 +218,15 @@ export class Festa {
     this.persone.lanterna = (x, z, r, si) => { for (const q of this.posti) if (q.scena?.aloni && Math.hypot(q.x - x, q.z - z) < 14) q.scena.aloni.userData.mostra(...nelPosto(q, x, z), r, si) }
   }
 
+  /** La quota delle assi, se (x, z) sta su una terrazza; altrimenti null. */
+  pedana(x, z) { return this.sotto(x, z)?.y ?? null }
+  sotto(x, z, bordo = 0) { for (const q of this.posti) if (q.scena && Math.abs(x - q.x) < 14 && Math.abs(z - q.z) < 14) { const [u, v] = nelPosto(q, x, z); if (Math.abs(u) < q.w / 2 + bordo && Math.abs(v) < q.d / 2 + bordo) return q } return null }
+  /** A piedi si sale e si scende dalla terrazza, se il gradino è umano; dove è più alto ci si arriva saltando. */
+  cammina(d) {
+    let q = this.dentro; const dove = (q, o) => { const [u, v] = nelPosto(q, d.x, d.z); return Math.abs(u) < q.w / 2 + 0.55 * o && Math.abs(v) < q.d / 2 + 1.15 * o }
+    if (q) { if (dove(q, 0)) this.salendo = false; if (!q.scena || !dove(q, 1)) this.dentro = null; return }
+    for (const p of this.posti) if (p.scena && Math.abs(p.x - d.x) < 14 && Math.abs(p.z - d.z) < 14 && dove(p, 1) && Math.abs(p.y - Math.max(d.y ?? -1e9, this.mondo.altezza(d.x, d.z))) < 0.65) { this.dentro = p; this.salendo = true; return }
+  }
   /** Quello che sulla pedana non si sposta: palco, tinozza, banco, braciere, pali; e i bambini, che non si toccano mai. */
   fisso(q, u, v, x, z) {
     if (!q.scena) return null; const S = q.scena.S; q.fissi ??= S.ostacoli.filter((o) => !['tavolo', 'ombrellone', 'sdraio', 'cassa', 'alberello', 'lavagna'].some((t) => q.mobili?.some((m) => m.tipo === t && Math.hypot(m.e[12] - o.x, m.e[14] - o.z) < 0.5)))
@@ -295,7 +304,7 @@ export class Festa {
     if (S.male >= 0) { const p = g.gente[S.male], f = p.m.fase = frac(t / 24); if (g.calma > 24 && f > .335 && f < .50 && Math.sin((f - .33) * 60) > .3 && vicina) { p.corpo.posa.punto(P3, 'Head', 0, .02, .11); P3.applyMatrix4(w); const a = p.corpo.giro + q.rot; for (let k = 0; k < 2; k++) P.schizzi.butta(P3.x, P3.y, P3.z, Math.sin(a) * (.5 + Math.random() * .4), -.3, Math.cos(a) * (.5 + Math.random() * .4), k ? '#a8b45a' : '#c9b26a', .009 + Math.random() * .006, w.elements[13] + p.d.y + .01, 2.4) } }
     for (const m of T.mobili) if (g.visto < 120) m.passo(g, dt, P)
     // braci, vapore della tinozza, la griglia
-    S.sbuffo = (S.sbuffo ?? 0) - dt; if (S.sbuffo <= 0 && g.visto < 90) { S.sbuffo = .09; if (T.fuoco && Math.random() < .5) { P3.set(T.fuoco.x + (Math.random() - .5) * .3, T.fuoco.y + .1, T.fuoco.z + (Math.random() - .5) * .3).applyMatrix4(w); P.fumo.sbuffa(P3.x, P3.y, P3.z, .11, .16, 2.6, .75) } if (T.vapore) { const a = Math.random() * 6.3, r = Math.random() * T.vapore.r; P3.set(T.vapore.x + Math.sin(a) * r, T.vapore.y, T.vapore.z + Math.cos(a) * r).applyMatrix4(w); P.fumo.sbuffa(P3.x, P3.y, P3.z, .20, .22, 2.8, .40) } }
+    S.sbuffo = (S.sbuffo ?? 0) - dt; if (S.sbuffo <= 0 && g.visto < 90) { S.sbuffo = .09; if (T.fuoco && g.visto < 25) { P3.set(T.fuoco.x, T.fuoco.y, T.fuoco.z).applyMatrix4(w); this.mondo.nevicata?.scrollata.calore(P3.x, P3.y - .95, P3.z, 1.05) } if (T.fuoco && Math.random() < .5) { P3.set(T.fuoco.x + (Math.random() - .5) * .3, T.fuoco.y + .1, T.fuoco.z + (Math.random() - .5) * .3).applyMatrix4(w); P.fumo.sbuffa(P3.x, P3.y, P3.z, .11, .16, 2.6, .75) } if (T.vapore) { const a = Math.random() * 6.3, r = Math.random() * T.vapore.r; P3.set(T.vapore.x + Math.sin(a) * r, T.vapore.y, T.vapore.z + Math.cos(a) * r).applyMatrix4(w); P.fumo.sbuffa(P3.x, P3.y, P3.z, .20, .22, 2.8, .40) } }
     S.arrosto = (S.arrosto ?? 0) - dt; if (S.arrosto <= 0 && g.visto < 110) { S.arrosto = .16; for (const f of T.fumi) { P3.set(f.x + (Math.random() - .5) * .3, f.y, f.z + (Math.random() - .5) * .3).applyMatrix4(w); P.fumo.sbuffa(P3.x, P3.y, P3.z, .13, .20, 3.4, .85) } }
     // il fiato di chi è vicino, nel freddo
     if (g.visto < 14) for (const p of g.gente) if (p.liv < 2 && p.dist < 9 && Math.random() < dt * .9) { p.corpo.posa.punto(P3, 'Head', 0, .02, .13); P3.applyMatrix4(w); const a = p.corpo.giro + q.rot; P.fumo.sbuffa(P3.x, P3.y, P3.z, .035, .13, .9, .10, Math.sin(a) * .45, Math.cos(a) * .45) }

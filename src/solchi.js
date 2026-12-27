@@ -29,7 +29,7 @@ export class Solchi {
     const invisibile = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); invisibile.userData.insieme = [0, 0]
     this.k = new THREE.Mesh(c, invisibile); this.k.renderOrder = ORDINE + 2
     for (const o of [this.m, this.k]) { o.frustumCulled = false; o.visible = false; o.matrixAutoUpdate = false; o.userData.senzaPiede = true; scena.add(o) }
-    this.q = new Float32Array(C); this.h = new Float32Array(C)
+    this.q = new Float32Array(C); this.h = new Float32Array(C); this.scesa = 0; this.visto = new Float32Array(n); this.giro = 0 // quanta neve era già caduta quando si è scavato lì
   }
 
   /** L'anello: l'ultima sezione si lega alla prima. */
@@ -37,6 +37,18 @@ export class Solchi {
     const g = [], c = [], n = this.usa
     for (let k = 0; k < n; k++) { const q = (k + 1) % n, i = k * L, l = q * L; c.push(i, i + 1, l, l, i + 1, l + 1, i + 2, i + 3, l + 2, l + 2, i + 3, l + 3); for (let j = 0; j < C - 1; j++) { const a = k * C + j, b = q * C + j; g.push(a, a + 1, b, b, a + 1, b + 1) } }
     this.g.setIndex(g); this.c.setIndex(c)
+  }
+  /** Mentre nevica il canale si riempie: due sezioni per fotogramma, un giro ogni pochi secondi. scesa: src/nevicata.js. */
+  riempi(scesa) {
+    this.scesa = scesa; if (this.vuoto || this.fine) return
+    const P = this.P.array, D = this.D.array
+    for (let g = 0; g < 2; g++) {
+      const k = this.giro = (this.giro + 1) % this.usa, dietro = (this.testa - k + this.usa) % this.usa, da = scesa - this.visto[k]; if (dietro < 14 || dietro > this.usa - DAVANTI - 4 || da < 0.004) continue // quello vivo no
+      const a = k * C * 3, b = a + (C - 1) * 3; this.visto[k] = scesa; if (Math.hypot(P[a] - P[b], P[a + 2] - P[b + 2]) < 0.05) continue // i punti che chiudono
+      const resta = Math.exp(-da / 0.22)
+      for (let i = 0; i < C; i++) { const q = a + i * 3, y = this.quota(P[q], P[q + 2]), h = P[q + 1] - y; if (h < -1.2) break; P[q + 1] = y + h * resta; D[q + 2] *= resta }
+      this.normali(k, 1); this.manda(k, 1)
+    }
   }
   /** Quante sezioni restano, secondo il livello di qualità. */
   lunga(n) { n = Math.min(this.n, n | 0); if (n === this.usa) return; this.svuota(); this.usa = n; this.indici() }
@@ -81,6 +93,7 @@ export class Solchi {
    * Se fra gli sci la neve è intera i solchi sono due, ognuno col suo coperchio, e in mezzo si vede la pista com'era; se è fonda diventano uno solo.
    */
   sezione(k, o, forza, monte) {
+    this.visto[k] = this.scesa
     const px = -o.dz, pz = o.dx, D = o.prof * forza, R = o.rotta, w = o.largo * (0.55 + 0.45 * forza), S = o.mezzo + w, s = (o.s ?? this.s) / PASSO, H = this.h, Q = this.q, P = this.P.array, A = this.D.array, mar = this.margine(o.x, o.z)
     const dentro = Math.max(0, o.mezzo - w), due = dentro * 1.5 > D + 0.04, filo = Math.min(0.024, 0.007 + D * 0.3), dorso = dentro - D * 0.6 - 0.012 // filo: quanto sta sopra la neve il coperchio
     const st = o.stretto ?? 0; for (let lato = 0; lato < 2; lato++) {

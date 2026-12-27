@@ -52,7 +52,7 @@ function appoggia(F, i, o, pedone, duro, angolo, alza) {
 /** Accorcia la falcata nelle condizioni dove il gambale arriverebbe a
  *  fine corsa. Più passi nello stesso tempo reale. La previsione delle
  *  nuove impronte usa la velocità rapportata al tempo del ciclo. */
-export function avanzaScarponi(pedone, dt, o, tocca, cadenza, aTerraPer, legno = !!pedone.dentro) {
+export function avanzaScarponi(pedone, dt, o, tocca, cadenza, aTerraPer, legno = !!(pedone.dentro || pedone.sulLegno)) {
   const d = pedone.d, v = o.v, corsa = S(2.4, 3.8, v)
   const gelo = legno ? 0 : d.gelo ?? 0, fresca = legno ? 0 : d.fresca ?? 0
   const passo = (d.attrezzo === 'tavola' ? .419 : .401)-.062*gelo-.046*fresca+.041*corsa
@@ -68,7 +68,7 @@ export function avanzaScarponi(pedone, dt, o, tocca, cadenza, aTerraPer, legno =
 /** Pedone.passi mantiene le orme. Il rig usa i due orientamenti fissi già
  *  previsti per la tavola. In volo e in caduta tornano i suoi vincoli originali.
  *  appoggio è la parte a terra del ciclo, da aTerraPer(v) di posa-piedi.js. */
-export function passoScarponi(F, pedone, o, appoggio, legno = !!pedone.dentro) {
+export function passoScarponi(F, pedone, o, appoggio, legno = !!(pedone.dentro || pedone.sulLegno)) {
   const d = pedone.d
   if (pedone.volo || d.caduta) { F.fissi = pedone.rilascioPasso = null; return }
   F.fissi = pedone.orientamentoPasso ??= [new Quaternion(), new Quaternion()]

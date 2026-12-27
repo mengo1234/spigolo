@@ -10,7 +10,7 @@ const PASSO = 0.3, LUNGO = 0.95, SALTO = 9 // metri fra due sezioni: corti dove 
 
 export class Tracce {
   constructor(scena, mondo, sole, n = 2600) {
-    Object.assign(this, { mondo, n, usa: n }); this.k = 0; this.era = 0; this.ult = null; this.quote = new Map()
+    Object.assign(this, { mondo, n, usa: n }); this.k = 0; this.scesa = 0; this.giro = 0; this.visto = new Float32Array(n); this.era = 0; this.ult = null; this.quote = new Map()
     const h = Math.hypot(sole.x, sole.z); this.sx = sole.x / h; this.sz = sole.z / h
     const V = n * 2 * 2 * C, g = this.g = new THREE.BufferGeometry(), idx = new Uint32Array(n * 2 * (C - 1) * 6)
     for (let s = 0, q = 0; s < n * 2; s++) for (let j = 0; j < C - 1; j++) { const a = s * 2 * C + j, b = a + C; idx.set([a, a + 1, b, b, a + 1, b + 1], q); q += 6 }
@@ -99,9 +99,18 @@ export class Tracce {
       for (let l = 0; l < C; l++) { const v = base + e * C + l, q = riga[l]; P[v * 3] = q[0]; P[v * 3 + 1] = q[1]; P[v * 3 + 2] = q[2]; T[v * 4] = q[3]; T[v * 4 + 1] = q[4]; T[v * 4 + 2] = q[5]; T[v * 4 + 3] = q[6]; S[v * 3] = q[7]; S[v * 3 + 1] = m; S[v * 3 + 2] = raschia }
     }
   }
+  /** Mentre nevica le tracce si cancellano: qualche pezzo per fotogramma. scesa: quanta ne è caduta finora (src/nevicata.js). */
+  riempi(scesa) {
+    this.scesa = scesa; const n = Math.min(this.k, this.usa), T = this.T.array, l = 2 * 2 * C * 4; if (!n) return
+    for (let g = 0; g < 4; g++) {
+      const s = this.giro = (this.giro + 1) % n, da = scesa - this.visto[s]; if (da < 0.004 || (this.k - 1 - s) % this.usa < 3) continue
+      this.visto[s] = scesa; const resta = Math.exp(-da / 0.22); for (let i = s * l + 3; i < (s + 1) * l; i += 4) T[i] *= resta
+      this.T.addUpdateRange(s * l, l); this.T.needsUpdate = true
+    }
+  }
   /** Il pezzo che va dall'ultima sezione ferma fino ai piedi: si riscrive a ogni fotogramma, così la traccia non resta mai indietro. */
   pezzo(u, righe, s, raschia) {
-    const slot = u.slot % this.usa; for (let j = 0; j < 2; j++) this.scrivi(slot, j, u.righe[j], righe[j], u.s, s, raschia)
+    const slot = u.slot % this.usa; this.visto[slot] = this.scesa; for (let j = 0; j < 2; j++) this.scrivi(slot, j, u.righe[j], righe[j], u.s, s, raschia)
     for (const a of [this.P, this.T, this.S]) { const l = 2 * 2 * C * a.itemSize; a.addUpdateRange(slot * l, l); a.needsUpdate = true }
   }
 
