@@ -14,6 +14,8 @@ import { posata } from './pedane.js'
 import { Fronte, PallaInMano, Rotolone, RAGGIO, buco, materiaNeve, pallaPigiata, schianto } from './palle-neve.js'
 
 const caso = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v) }
+/** Quanto può piegare in volo una palla di neve verso chi scia, in m/s². */
+const CURVA = 7
 const SPLAT = ['Ehi. Ma sei serio?', 'Mi è finita nel collo.', 'Adesso te ne tiro una io.', 'Non fa ridere.', 'La smetti?', 'Ma quanti anni hai?', 'Guarda che te la rendo.', 'Ho la neve nel cappuccio.', 'Molto maturo.', 'E basta, dai.']
 
 // ───────── Le figurine: braccia in coordinate del disegno, come nei trick
@@ -103,6 +105,13 @@ export class Cubi {
     if (dt > 0.25 || dt < 0) q.buono = false; else if (dt > 1e-4) { const vx = (n.x - q.x) / dt, vz = (n.z - q.z) / dt; if (vx * vx + vz * vz < 900) { const k = q.buono ? 1 - Math.exp(-dt * 18) : 1; q.v[0] += (vx - q.v[0]) * k; q.v[1] += (vz - q.v[1]) * k; q.buono = true } else q.buono = false }
     q.x = n.x; q.z = n.z; q.t = this.t; if (!q.buono) { q.v[0] = Math.sin(n.yaw ?? 0) * s; q.v[1] = Math.cos(n.yaw ?? 0) * s } return q.v
   }
+  /** Chi scia curva mentre la palla è in volo: la traiettoria si ritocca appena, entro un limite, così un tiro giusto non gli passa a un metro. Chi è già caduto o passato non attira più niente. */
+  segue(b, dt) {
+    const n = b.b.o; if (!n.vivo || n.giu > 0) return
+    const [vx, vz] = this.corsa(n), dx = n.x - b.x, dz = n.z - b.z, l = Math.hypot(dx, dz), v = Math.hypot(b.vx, b.vz); if (dx * b.vx + dz * b.vz <= 0 || l < 0.4) return
+    const t = Math.max(0.08, l / Math.max(4, v - (vx * dx + vz * dz) / l)), ax = 2 * (dx + (vx - b.vx) * t) / (t * t), az = 2 * (dz + (vz - b.vz) * t) / (t * t), k = Math.min(1, CURVA / (Math.hypot(ax, az) || 1)) * dt
+    b.vx += ax * k; b.vz += az * k
+  }
   /** Chi si può colpire: sciatori, pupazzi. Il più vicino a dove guardi. */
   bersaglio(d) {
     const fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta); let meglio = null, voto = 1e9
@@ -185,6 +194,7 @@ export class Cubi {
         if (!vivo || this.urto(b.x, b.z)) { this.grossa.rompi(b); G.splat(); if (b.r > 0.7) G.neve(); return false }
         return true
       }
+      if (b.b) this.segue(b, dt)
       b.vy -= 7.2 * dt; const n0 = 3; let fine = false
       for (let k = 0; k < n0 && !fine; k++) {
         b.x += b.vx * dt / n0; b.y += b.vy * dt / n0; b.z += b.vz * dt / n0
