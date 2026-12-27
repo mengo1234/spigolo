@@ -3,11 +3,13 @@
 export const PASSO = 13
 
 /** Spezza i triangoli grandi (l'ombra sta sui vertici) e toglie i doppioni: { v, n, i }. Con `cielo` un lato si spezza solo dove l'ombra cambia
- *  davvero, da `lato` metri in su: un muro libero resta in due triangoli, sotto la gronda si infittisce. */
-export function infittisci(v, lato, cielo = null, soglia = 0.13, massimo = 2.4) {
+ *  davvero, da `lato` metri in su: un muro libero resta in due triangoli, sotto la gronda si infittisce. `muri` = metri fra due punti sulle pareti grandi:
+ *  lì i triangoli lunghi fra una finestra e l'altra disegnavano spicchi chiari e scuri. */
+export function infittisci(v, lato, cielo = null, soglia = 0.13, massimo = 2.4, muri = 0) {
   const buio = new Map(), chi = (x, y, z, a, b, c) => ((Math.round(x * 50) * 73856093) ^ (Math.round(y * 50) * 19349663) ^ (Math.round(z * 50) * 83492791)) * 8 + (a > 0.5 ? 1 : a < -0.5 ? 2 : b > 0.5 ? 3 : b < -0.5 ? 4 : c > 0 ? 5 : 6)
   const ombra = (x, y, z, a, b, c) => { const l = Math.hypot(a, b, c) || 1; a /= l; b /= l; c /= l; const k = chi(x, y, z, a, b, c); let o = buio.get(k); if (o === undefined) buio.set(k, (o = cielo(x, y, z, a, b, c))); return o }
-  const serve = (p, q, d) => { // l'ombra a metà del lato è diversa da quella che verrebbe fra i due capi?
+  let parete = false
+  const serve = (p, q, d) => { if (parete) return d > muri // l'ombra a metà del lato è diversa da quella che verrebbe fra i due capi?
     if (d <= lato) return false; if (!cielo) return true; if (d > massimo) return true
     const a = p * PASSO, b = q * PASSO, N = [V[a + 3] + V[b + 3], V[a + 4] + V[b + 4], V[a + 5] + V[b + 5]]
     return Math.abs(ombra(V[a], V[a + 1], V[a + 2], V[a + 3], V[a + 4], V[a + 5]) + ombra(V[b], V[b + 1], V[b + 2], V[b + 3], V[b + 4], V[b + 5]) - 2 * ombra((V[a] + V[b]) / 2, (V[a + 1] + V[b + 1]) / 2, (V[a + 2] + V[b + 2]) / 2, ...N)) > soglia
@@ -21,7 +23,11 @@ export function infittisci(v, lato, cielo = null, soglia = 0.13, massimo = 2.4) 
     if (L !== ab) [a, b, c] = L === bc ? [b, c, a] : [c, a, b]
     const m = mezzo(a, b); spezza(a, m, c, giro + 1); spezza(m, b, c, giro + 1)
   }
-  for (let i = 0, q = n; i < q; i += 3) spezza(i, i + 1, i + 2, 0)
+  const grande = (i) => { // una parete: in piedi, più di mezzo metro quadro e larga almeno un palmo
+    const a = i * PASSO, b = a + PASSO, c = b + PASSO, ux = V[b] - V[a], uy = V[b + 1] - V[a + 1], uz = V[b + 2] - V[a + 2], wx = V[c] - V[a], wy = V[c + 1] - V[a + 1], wz = V[c + 2] - V[a + 2], X = uy * wz - uz * wy, Y = uz * wx - ux * wz, Z = ux * wy - uy * wx, A = Math.hypot(X, Y, Z)
+    return A > 1 && Math.abs(Y) < 0.2 * A && A / Math.max(dist(i, i + 1), dist(i + 1, i + 2), dist(i + 2, i)) > 0.25
+  }
+  for (let i = 0, q = n; i < q; i += 3) { parete = muri > 0 && grande(i); spezza(i, i + 1, i + 2, 0) }
   // doppioni: tabella aperta sui valori arrotondati
   let T = 1; while (T < idx.length * 1.6) T *= 2
   const tab = new Int32Array(T).fill(-1), nuovo = new Int32Array(n).fill(-1), Q = new Int32Array(n * PASSO), out = new Float32Array(n * PASSO); let m = 0
@@ -63,10 +69,14 @@ export function volume(maglie, V, suolo) {
   }
   return { cielo, box: b }
 }
-/** L'ombra di ogni vertice di una maglia. */
-export function ombreggia({ v, n }, cielo) {
+/** L'ombra di ogni vertice di una maglia. `morbido` = sulle pareti si fa la media con quattro punti attorno, a quei metri: i cubetti del volume non si contano più. */
+export function ombreggia({ v, n }, cielo, morbido = 0) {
   const ao = new Uint8Array(n)
-  for (let k = 0, i = 0; k < n; k++, i += PASSO) { const l = Math.hypot(v[i + 3], v[i + 4], v[i + 5]) || 1; ao[k] = Math.round(255 * cielo(v[i], v[i + 1], v[i + 2], v[i + 3] / l, v[i + 4] / l, v[i + 5] / l)) }
+  for (let k = 0, i = 0; k < n; k++, i += PASSO) {
+    const l = Math.hypot(v[i + 3], v[i + 4], v[i + 5]) || 1, a = v[i + 3] / l, b = v[i + 4] / l, c = v[i + 5] / l; let o = cielo(v[i], v[i + 1], v[i + 2], a, b, c)
+    if (morbido && Math.abs(b) < 0.2) { o *= 2; for (const [s, t] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) o += cielo(v[i] + c * s * morbido, v[i + 1] + t * morbido, v[i + 2] - a * s * morbido, a, b, c); o /= 6 }
+    ao[k] = Math.round(255 * o)
+  }
   return ao
 }
 /** I tredici numeri di ogni vertice nei pochi byte che vanno alla scheda grafica. */
