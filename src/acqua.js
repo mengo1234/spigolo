@@ -73,6 +73,7 @@ export const ACQUA = {
 
   /** Davanti alla cabinovia il torrente ha già sassi, rive e acqua suoi (facciata-valle.js): il nastro e i massi della mappa si fermano qui, o passerebbero sopra il ponte e dentro le casse. */
   inStazione(x, z) {
+    if (x > 178 && x < 275 && z > -1338 && z < -1215) return true // il rio che nei dati taglia il prato d'arrivo: dal satellite non c'è, lì è intubato
     this.partenze ??= this.ap.impianti.flatMap((i) => i.annessi.filter((q) => q.D.tipo === 'partenza').map((q) => [q.x, q.z, -i.ux, -i.uz]))
     return this.partenze.some(([a, b, vx, vz]) => { const dx = x - a, dz = z - b, v = dx * vx + dz * vz; return Math.abs(dx * vz - dz * vx) < 44 && v > -12 && v < 34 })
   },

@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { PEZZI_BOSCO, materialeBosco } from './alberi.js'
 import { NATURA } from './natura.js'
+import { arbustiVeri, celleArbusti } from './alberi-paese.js'
 
 /** Le macchie: centro x, z, mezzo largo, mezzo fondo, giro in gradi (positivo: verso est la testa scende a sud), quanto fitte. */
 export const MACCHIE = [
@@ -82,6 +83,7 @@ export class Mughi {
     this.ap = ap; this.celle = new Map(); this.dove = [1e9, 0]; this.pezzi = [] // celle: chiave → { lista, lontano }
     const box = MACCHIE.map(([x, z, a, b]) => { const r = Math.max(a, b) * 1.5; return [x - r, z - r, x + r, z + r] }); this.servite = new Set()
     for (const [x0, z0, x1, z1] of box) for (let j = Math.floor(z0 / LATO); j <= Math.floor(z1 / LATO); j++) for (let i = Math.floor(x0 / LATO); i <= Math.floor(x1 / LATO); i++) this.servite.add(j * 4096 + i)
+    for (const [i, j] of celleArbusti(LATO)) this.servite.add(j * 4096 + i)
     const vicino = materialeBosco([-2, -1], [(VICINI[0] + VICINI[1]) / 2, VICINI[1]]), medio = materialeBosco([VICINI[0], (VICINI[0] + VICINI[1]) / 2], MEDI); this.matLontano = materialeBosco(MEDI.map((d) => d - 5), [NATURA.alberiLontani * LONTANO[0], NATURA.alberiLontani * LONTANO[1]]); this.materiali = [vicino, medio, this.matLontano]
     const ist = (g, m, n, ombra) => {
       const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.receiveShadow = true; o.castShadow = ombra; o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); g.setAttribute('pendio', new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2))
@@ -105,6 +107,11 @@ export class Mughi {
       const gx = (ap.grezza(x + 1.5, z) - ap.grezza(x - 1.5, z)) / 3, gz = (ap.grezza(x, z + 1.5) - ap.grezza(x, z - 1.5)) / 3, ripido = Math.hypot(gx, gz); if (ripido > 1.1) continue
       const c = caso(a, b + 57), ontano = caso(a + 9, b + 41) < 0.4 + 0.45 * smooth(0.45, 0.7, rumore(x / 38 + 3, z / 38)), alto = ontano ? 0.8 + 0.9 * c : (0.62 + 0.95 * c * c) * (0.7 + 0.45 * f) * (0.8 + 0.4 * rumore(x / 19, z / 19 + 50))
       out.push(x, ap.quotaNeve(x, z, p.margine) - 0.14 - 0.2 * alto, z, alto, alto * (ontano ? 1 : 0.95 + 0.42 * caso(a + 2, b + 6)), caso(b, a) * 6.283, 0.62 + 0.3 * caso(a + 71, b), gx, gz, ontano ? 1 : 0)
+    }
+    // in paese, gli ontani lungo il torrente e le siepi (src/alberi-paese.js)
+    for (const [x, z, alto] of arbustiVeri(x0, z0, LATO)) {
+      ap.piste.vicina(x, z, p); if (p.margine > -5 || !ap.paese?.perPiante(x, z, 1.3) || ap.impianti.some((q) => Math.hypot(x - q.valle[0], z - q.valle[1]) < 24)) continue
+      out.push(x, ap.quotaNeve(x, z, p.margine) - 0.14 - 0.2 * alto, z, alto, alto, caso(z, x) * 6.283, 0.62 + 0.3 * caso(x, z), (ap.grezza(x + 1.5, z) - ap.grezza(x - 1.5, z)) / 3, (ap.grezza(x, z + 1.5) - ap.grezza(x, z - 1.5)) / 3, 1)
     }
     return new Float32Array(out)
   }

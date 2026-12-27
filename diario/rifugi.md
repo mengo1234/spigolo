@@ -68,3 +68,7 @@
   - *Strade*: `src/ciglio.js` nuovo. Bordo con poltiglia, ghiaino, bagnato e rivoli, banco dello spazzaneve a zolle, e pezzi di neve sparsi intorno a chi guarda (`Grumi`, al massimo 900, quantità da `qualita.ora.paese`).
   - *Vialetti*: porfido bagnato dove la pala ha raschiato, neve pestata altrove, sponde a zolle. Sparite le lastre bianche di terreno che bucavano il fondo. Il sentiero fino al ponte è un vialetto uguale: `viottolo(ap, punti, largo, quota)` in `appoggio.js`, usabile da tutti.
   - Il porfido è una scelta mia: d'inverno il fondo vero non si vede, né dal satellite né da Street View.
+- **Alberi del paese dove stanno davvero, finiti** (`prove/fogli/rifugi-25-alberi-veri.jpg`, chiesto da chi gioca). `src/alberi-paese.js`: 17 fasce e una cinquantina di alberi soli letti a occhio dal satellite, più gli ontani sul torrente. Nel riquadro del paese il bosco non mette più piante a caso.
+  - `paese.perPiante(x, z, r)` dice se una pianta ci può stare (strade, muri, parcheggi, acqua).
+  - A oggetti, natura: tocchi piccoli in `alberi.js` (`semina`), `mughi.js` (`semina`, `servite`) e `acqua.js` (tolto il rio che tagliava il prato d'arrivo: dal satellite non c'è).
+  - Le latifoglie vere (ontani, aceri) sono larici o arbusti: il bosco non ha un albero spoglio.

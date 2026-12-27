@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { Grumi } from './ciglio.js'
 import { viottolo } from './appoggio.js'
 import { VIOTTOLO } from './passeggio.js'
+import { inPaese } from './alberi-paese.js'
 import { inverno } from './ombre.js'
 import { segnaStrade } from './impianti.js'
 import { CASE_VERE as TUTTE } from './case-vere.js'
@@ -811,6 +812,14 @@ export class Paese {
     if (!this.tratte) { this.tratte = new Map(); for (const v of this.vieStese ?? []) for (let k = 0; k < v.p.length - 1; k++) { if (!v.ok[k] && !v.ok[k + 1]) continue; const i0 = Math.floor(v.p[k][0] / 16) * 8192 + Math.floor(v.p[k][1] / 16); let c = this.tratte.get(i0); if (!c) this.tratte.set(i0, (c = [])); c.push([v, k]) } }
     let m = [99, 0]; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [v, k] of this.tratte.get((Math.floor(a / 16) + i) * 8192 + Math.floor(b / 16) + j) ?? []) { const [x, z] = v.p[k], X = v.p[k + 1][0] - x, Z = v.p[k + 1][1] - z, t = Math.max(0, Math.min(1, ((a - x) * X + (b - z) * Z) / (X * X + Z * Z || 1))), d = Math.hypot(a - x - X * t, b - z - Z * t) - v.largo / 2; if (d < m[0]) m = [d, v.y[k] + (v.y[k + 1] - v.y[k]) * t] }
     return m
+  }
+  /** Qui può stare un albero vero (`src/alberi-paese.js`)? A ridosso della strada sì, sull'asfalto, contro un muro, in un parcheggio o nell'acqua no. */
+  perPiante(x, z, r = 2.4) {
+    if (this.sede(x, z)[0] < r || VIOTTOLO.some(([a, b]) => Math.hypot(x - a, z - b) < 3.4 + r)) return false
+    for (const e of this.edifici) { const dx = x - e.x, dz = z - e.z; if (Math.abs(dx * e.c - dz * e.s) < e.w + r + 0.8 && Math.abs(dx * e.s + dz * e.c) < e.d + r + 0.8) return false }
+    for (const [a, b, w, d, g] of PARCHI) { const t = g * Math.PI / 180, dx = x - a, dz = z - b, c = Math.cos(t), s = Math.sin(t); if (Math.abs(dx * c - dz * s) < w / 2 + r && Math.abs(dx * s + dz * c) < d / 2 + r) return false }
+    this.rii ??= (this.mondo.paesaggio?.D?.J?.torrenti ?? []).flatMap((q) => q.slice(1).map((b, i) => [q[i], b])).filter(([a]) => inPaese(a[0], a[1]))
+    return this.rii.every(([[a, b, w], [c, d]]) => { const X = c - a, Z = d - b, t = Math.max(0, Math.min(1, ((x - a) * X + (z - b) * Z) / (X * X + Z * Z || 1))); return Math.hypot(x - a - X * t, z - b - Z * t) > w * 0.45 + r * 0.5 })
   }
   /** Una macchina in (a, b) girata di G sta tutta fuori dalla strada, marciapiede compreso? */
   fuoriStrada(a, b, G, o = 1.5) { const P = posa(a, b, G); return [[-0.95, -2.35], [0.95, -2.35], [0.95, 2.35], [-0.95, 2.35], [0.95, 0], [-0.95, 0]].every(([u, l]) => { const [i, , j] = P(u, 0, l); return this.sede(i, j)[0] > o }) }
