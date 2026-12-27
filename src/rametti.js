@@ -63,11 +63,11 @@ function cembro(seme) {
 /** Larice d'inverno: legno sottile e nodoso, coi rametti corti a bottone dove stavano gli aghi e qualche pigna rimasta. */
 function larice(seme) {
   const fitto = 2.4, F = new Rametto(seme), asse = (u) => V(u, -0.10 * u * u + 0.02 * Math.sin(u * 7 + seme), 0.045 * Math.sin(u * 4.3 + seme)), lati = fitto > 1 ? 4 : 3
-  const nodi = (P, L, u0) => { const n = Math.round(L / (fitto > 1 ? 0.033 : 0.05)); for (let i = 1; i < n; i++) { const u = i / n, a = i * 2.4, A = P(u), d = V(0.25, Math.sin(a), Math.cos(a)).normalize(); F.legno((v) => A.clone().addScaledVector(d, 0.017 * v), 0.0062, 0.0046, 1, 3, PAGLIA.map((x) => x * 0.72), u0, u0) } }
-  F.legno(asse, 0.0125, 0.0035, 6, lati, PAGLIA); nodi(asse, 1, 0.5)
+  const nodi = (P, L, u0) => { const n = Math.round(L / (fitto > 1 ? 0.033 : 0.05)); for (let i = 1; i < n; i++) { const u = i / n, a = i * 2.4, A = P(u), d = V(0.25, Math.sin(a), Math.cos(a)).normalize(); F.legno((v) => A.clone().addScaledVector(d, 0.013 * v), 0.0046, 0.0032, 1, 3, PAGLIA.map((x) => x * 0.72), u0, u0) } }
+  F.legno(asse, 0.0084, 0.0024, 6, lati, PAGLIA); nodi(asse, 1, 0.5)
   for (let i = 0; i < 9; i++) { const u = 0.10 + 0.095 * i + 0.03 * F.r(), l = i % 2 ? 1 : -1, L = 0.40 * (1 - 0.55 * u) * (0.65 + 0.6 * F.r()), g = 0.85 + 0.3 * F.r(), su = (F.r() - 0.5) * 0.8, A = asse(u), P = (v) => V(A.x + L * v * Math.cos(g), A.y + L * (v * su - 0.28 * v * v), A.z + l * L * v * Math.sin(g))
-    F.legno(P, 0.0070, 0.0026, 3, lati, PAGLIA.map((x) => x * 1.12), u, 1); nodi(P, L, u) }
-  for (let k = 0; k < 2; k++) { const u = 0.42 + 0.3 * k + 0.1 * F.r(), A = asse(u); F.legno((v) => V(A.x, A.y + 0.012 + 0.066 * v, A.z), 0.021, 0.008, 2, 5, [0.135, 0.092, 0.062], u, u) }
+    F.legno(P, 0.0048, 0.0018, 3, lati, PAGLIA.map((x) => x * 1.12), u, 1); nodi(P, L, u) }
+  for (let k = 0; k < 2; k++) { const u = 0.42 + 0.3 * k + 0.1 * F.r(), A = asse(u); F.legno((v) => V(A.x, A.y + 0.008 + 0.048 * v, A.z), 0.014, 0.005, 2, 5, [0.135, 0.092, 0.062], u, u) }
   return F.chiudi()
 }
 const SPECIE = { abete, cembro, larice }, SEMI = [3, 8]

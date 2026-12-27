@@ -18,7 +18,7 @@ const TASS = 160, PASSO = 5.1
 const ADDOSSO_A = [], VICINO = [], MEDIO = [], LONTANO = [], SOTTOBOSCO = [], SUBITO = 950, ABBONDA = 3.3 // oltre SUBITO, al via, si riempie in pochi fotogrammi
 function fasce() { // da src/natura.js: la sfumatura fra un livello e l'altro è una parte fissa della distanza
   const N = NATURA, f = (v, d, k) => { v[0] = d * (1 - k); v[1] = d * (1 + k) }
-  f(ADDOSSO_A, Math.min(11, N.alberiVicini * 0.42), 0.30); f(VICINO, N.alberiVicini, 0.24); f(MEDIO, Math.max(N.alberiMedi, N.alberiVicini * 1.7), 0.25); f(LONTANO, N.alberiLontani, 0.061); f(SOTTOBOSCO, N.sottobosco * 0.86, 0.16)
+  f(ADDOSSO_A, Math.min(9, N.alberiVicini * 0.34), 0.30); f(VICINO, N.alberiVicini, 0.24); f(MEDIO, Math.max(N.alberiMedi, N.alberiVicini * 1.7), 0.25); f(LONTANO, N.alberiLontani, 0.061); f(SOTTOBOSCO, N.sottobosco * 0.86, 0.16)
 }
 fasce()
 const arriva = ([a, b]) => [a, (a + b) / 2], va = ([a, b]) => [(a + b) / 2, b]
@@ -233,13 +233,13 @@ function cembro(leggero, mezzo = false) {
     const num = i < 9 ? i + 1 : 0; if (num) { const r = 0.0118 * (1.1 - 0.6 * t); F.rami[num] = { a, y, L, R: r, r: 0, giu: 0.16, su, punta: 0.42, lineare: true, ciuffi: true }; if (!mezzo) mozzo(F, punto, 0.16 + 0.10 * caso(num, 71), r * 0.96, num) }
     const mazzi = []; F.palco({ i: i + 1, num, a, y, L, t, P: punto, mazzi })
     F.arco(punto, 0, 1, 0.0118 * (1.1 - 0.6 * t), 0.0022, i < 10 ? 6 : 3, i < 10 ? 6 : 4, 0.6, 0.72)
-    for (const [u, l, k] of [[0.38, 1, 0.62], [0.48, -1, 0.68], [0.57, 1, 0.70], [0.65, -1, 0.74], [0.73, 1.5, 0.70], [0.79, -1.5, 0.72], [0.85, 0.8, 0.76], [0.91, -0.8, 0.74], [0.96, 1.3, 0.66], [1, 0, 0.80]]) {
+    for (const [u, l, k] of mezzo ? [[0.45, -1, 0.80], [0.64, 1, 0.92], [0.80, -1.3, 0.92], [0.96, 0.5, 0.92]] : [[0.38, 1, 0.62], [0.48, -1, 0.68], [0.57, 1, 0.70], [0.65, -1, 0.74], [0.73, 1.5, 0.70], [0.79, -1.5, 0.72], [0.85, 0.8, 0.76], [0.91, -0.8, 0.74], [0.96, 1.3, 0.66], [1, 0, 0.80]].filter((_, k) => i < 7 || (k + i) % 3)) { // in alto i mazzetti si coprono fra loro: uno su tre non serve
       const q = punto(u), d0 = 0.145 * k * (0.82 + 0.4 * F.r()) * (1 - 0.18 * t), w = l * (0.7 + 0.5 * F.r()), r = 0.046 * Math.abs(l), dx = c - s * w, dz = s + c * w
       const A = [q[0] + dx * r, q[1] + r * 0.4, q[2] + dz * r], d = Math.min(d0, (1.03 - 0.7 * Math.hypot(q[0], q[2]) - q[1] - r * 0.4) / 1.25)
       const vy = .62 + .5 * t + .25 * F.r(), M = { da: q, A, V: [dx * .75, vy, dz * .75], d, luce: (.62 + .52 * u) * (.94 + .13 * t), l }; mazzi.push(M)
       if (l && i < 14) ramettoLegno(F, SCORZA, q, [A[0] + dx * .018, A[1] + vy * .024, A[2] + dz * .018], .0036, .69)
       F.r(); FRONDE.ciuffo(F, A, M.V, d, M.luce, i + u * 10, mezzo ? 2 : 3, 2)
-      if (caso(i * 5, u * 100) < .46) {
+      if (caso(i * 5, u * 100) < .30) {
         const P = v => [A[0] + dx * d * (v * .54 - .02), A[1] + d * (.17 + .20 * v), A[2] + dz * d * (v * .54 - .02)]
         M.cuscino = P; F.cuscino(P, 0, 1, d * .50, d * .27, i * 7 + u * 31, 3, i < 10 ? 5 : 4, .1)
       }
@@ -505,7 +505,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7], foto = false
       .replace('#include <map_fragment>', `
         vero_=vFronda>2.85 && vFronda<3.35 && vMapUv.x>1.9; bool neve_=vMapUv.x>.7512 && vMapUv.x<.8112 && vMapUv.y>.25 && vMapUv.y<.334; rovescio=!gl_FrontFacing && vFronda>.5 && !neve_ && vFronda<2.5; bool ramo=rovescio && vFronda<1.5 && vMapUv.x<.313; bool cusc_=vFronda>3.9;
         vec2 uvA=ramo ? (vMapUv-vec2(${RAMO[0].toFixed(5)},${RAMO[1].toFixed(5)}))*vec2(${(SOTTO[2] / RAMO[2]).toFixed(5)},${(SOTTO[3] / RAMO[3]).toFixed(5)})+vec2(${SOTTO[0].toFixed(5)},${SOTTO[1].toFixed(5)}) : vMapUv; if(vero_) uvA=(vMapUv-vec2(2.,0.))*uTagliaR;
-        vec4 colto=texture2D(map,uvA); if(vero_) colto=texture2D(uRametti,vMapUv-vec2(2.,0.)); if(colto.a<.08 && vFronda>.5 && !neve_) discard; // fra ago e ago non c'è niente da colorare: via subito, prima dei conti della neve
+        vec4 colto; if(vero_){ colto=texture2D(uRametti,vMapUv-vec2(2.,0.)); if(vAlto<-.22 || colto.a*(1.+.2*max(0.,log2(max(length(dFdx(uvA*vec2(${GRANDE}))),length(dFdy(uvA*vec2(${GRANDE})))))))<.24) discard; } else colto=texture2D(map,uvA); if(colto.a<.08 && vFronda>.5 && !neve_) discard; // fra ago e ago non c'è niente da colorare: via subito, prima dei conti della neve
         if(abs(vFronda)<.05){ float g=dot(colto.rgb,vec3(.3,.6,.1)); colto.rgb=mix(colto.rgb,mix(vec3(g),colto.rgb,.30)*.74,smoothstep(.02,.08,colto.r-colto.b));
           float vic_=1.-smoothstep(9.,17.,length(vViewPosition)); if(vic_>0. && vMapUv.x>.6252 && vMapUv.x<.7498 && vMapUv.y<.3334){ // da vicino: scaglie grigie e brune, solchi scuri, un'ombra di lichene
             bool fusto_=vFronda>-.01; float giri_=fusto_ ? 18. : 7., su_=fusto_ ? vAlto : vMapUv.y*8.; vec4 r_=texture2D(uPolvere,vec2((vMapUv.x-.625)*8.,su_*.22)), f_=texture2D(uPolvere,vec2((vMapUv.x-.625)*24.,su_*.9)); // placche alte e strette, storte, coi solchi che si aprono e si chiudono
@@ -515,7 +515,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7], foto = false
         if(vFronda<-.02 && vFronda>-.04 && vMapUv.y>.3334) colto.rgb*=mix(vec3(2.5,2.35,2.05),vec3(1.28,1.26,1.18),smoothstep(-.55,.55,dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz))); // i ciuffi del cirmolo: da sotto li rischiara il manto
         if(vFronda>.02 && vFronda<.06) colto.rgb=vec3(dot(colto.rgb,vec3(.4,.5,.1)))*vec3(1.15,1.12,1.06)+.03; // i sassi delle zolle
         piede_=abs(vFronda)<.02 ? 1.-smoothstep(.0,vFronda>.005 ? .16 : .07,vAlto-colto.r*(vFronda>.005 ? .22 : .8)-.04*sin(atan(vNormal.z,vNormal.x)*3.)) : 0.; colto.rgb=mix(colto.rgb,vFronda>.005 ? vec3(.40,.45,.55) : vec3(.60,.63,.69),piede_*(vFronda>.005 ? .6 : .75)); // la neve soffiata resta attaccata al piede della corteccia
-        if(vero_ && vAlto<-.22) discard; float sepolto_=vero_ ? 0. : vFronda>.5 ? 1.-smoothstep(.0,.20,vAlto-colto.g*.5+.05) : 0.; colto.rgb=mix(colto.rgb,vec3(.50,.57,.70),sepolto_); // i rami bassi entrano nella neve e ne escono imbiancati, senza un taglio netto
+        float sepolto_=vero_ ? 0. : vFronda>.5 ? 1.-smoothstep(.0,.20,vAlto-colto.g*.5+.05) : 0.; colto.rgb=mix(colto.rgb,vec3(.50,.57,.70),sepolto_); // i rami bassi entrano nella neve e ne escono imbiancati, senza un taglio netto
         #ifdef USE_FOG
         if(uInsieme>.5 && !rovescio){ // la neve sta a cuscini sui rami, più fitta verso le punte alte: le righe bianche del disegno, da sole, sembrano nervature
           vec3 W=cameraPosition+vFoschiaDir, Q=vCasa; /* la neve segue l'albero, non il mondo: così è la stessa anche nella foto del cartello */ vec2 piano_=cusc_ ? vec2(Q.x+Q.y*.62+Q.z*.3,Q.z+Q.y*.75-Q.x*.3) : vec2(Q.x+Q.z*.35,Q.z-Q.x*.35+Q.y*.9); vec4 g1=texture2D(uPolvere,piano_*.31), g2=uFine>.5 ? texture2D(uPolvere,piano_*1.7) : g1.gbar; if(cusc_ && uFine>.5 && length(vViewPosition)<12.){ vec3 N_=abs(inverseTransformDirection(normalize(vNormal),viewMatrix)); N_=N_*N_*N_; N_/=N_.x+N_.y+N_.z; g2=texture2D(uPolvere,W.xz*1.7)*N_.y+texture2D(uPolvere,W.zy*1.7)*N_.x+texture2D(uPolvere,W.xy*1.7)*N_.z; } /* sui fianchi ripidi la grana guarda di lato: niente strisce */ float riga=smoothstep(.10,.32,min(colto.r,colto.b));
@@ -523,7 +523,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7], foto = false
             if(vFronda>3.9){ // un cuscino: si sbriciola dai bordi mentre si scarica, e l'orlo non è mai una riga dritta
               vec2 l_=vec2((vMapUv.x-.7539)/.0547,(vMapUv.y-.2552)/.0729); vec2 b_=min(l_,1.-l_); float orlo_=min(max(0.,b_.x-.165)*3.0,max(0.,b_.y-.13)*3.2), n_=.55*g2.r+.35*g2.b+.5*g1.r-.42+(length(vViewPosition)<9. ? (texture2D(uPolvere,piano_*5.3).a-.42)*.85*(1.-smoothstep(5.,9.,length(vViewPosition))) : 0.), aghi_=texture2D(map,vec2(RX+fract(l_.x*1.3+l_.y*.4)*RW,.36+fract(l_.y*1.6)*.5)).a;
               if(vManca>.93) discard; float qui_=min((orlo_-.03-(.62*n_+.17*(1.-aghi_)*step(uRicco,.5))*(1.-.6*smoothstep(12.,30.,length(vViewPosition)))-vManca*1.15),(vAlto-.22-.3*n_)*1.5);
-              { float taglio_=dot(normalize(vNormal),normalize(vViewPosition)); qui_=min(qui_,(taglio_-(.10+.62*max(0.,n_-.12)+.10*g2.b)*(1.-smoothstep(16.,34.,length(vViewPosition))))*.8); orla_=clamp(qui_/max(fwidth(qui_),1e-4)+.5,0.,1.); if(orla_<.02) discard; } /* il profilo lo fa la polvere, non lo spigolo delle facce */ svela_*=uRicco>.5 ? clamp(length(vViewPosition)*5.-1.2,0.,1.) : clamp(length(vViewPosition)*1.6-.75,0.,1.);
+              { float taglio_=dot(normalize(vNormal),normalize(vViewPosition)); qui_=min(qui_,(taglio_-(.10+.62*max(0.,n_-.12)+.10*g2.b)*(1.-smoothstep(16.,34.,length(vViewPosition))))*.8); orla_=clamp(qui_/max(fwidth(qui_),1e-4)+.5,0.,1.); if(orla_<.02) discard; } /* il profilo lo fa la polvere, non lo spigolo delle facce */ svela_*=uRicco>.5 && inverseTransformDirection(normalize(vNormal),viewMatrix).y>-.1 ? clamp(length(vViewPosition)*5.-1.2,0.,1.) : clamp(length(vViewPosition)*1.6-.75,0.,1.);
               soffice_=.35*g2.b+.3*g2.r; }
             colto.rgb=vec3(.76,.785,.835)*(.84+.32*(g2.b-.3)+.08*(g1.r-.5)); if(vFronda>3.4 && vFronda<3.6){ vec4 o_=texture2D(uPolvere,vCasa.xz*.55), p_=texture2D(uPolvere,vCasa.xz*2.3); if(.5*o_.r+.3*p_.b+.2*p_.r<mix(.12,.70,smoothstep(3.46,3.57,vFronda))) discard; colto.rgb*=vec3(.90,.93,.98); } /* il colletto al piede: l'orlo si sbriciola nel manto */ if(cusc_) colto.rgb*=(.93+.12*smoothstep(.0,.5,g2.r))*(gl_FrontFacing ? 1. : .62); }
           else if(vero_){ // un rametto vero (src/fronde.js): la neve sta sopra, dove guarda in su, e lascia spuntare le punte degli aghi; sotto è verde scuro
