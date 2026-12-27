@@ -1,6 +1,7 @@
-# i sorgenti dei programmi di un fotogramma: chi è quasi uguale a chi
-G="node prove/giro-fluido.mjs"; export PORTA=5410 TESTI=1 LIVELLO=alta SU=prestazioni
+# quanto pesa davvero passare il limite dei programmi pronti
+G="node prove/giro-fluido.mjs"; export PORTA=5410
 case $GRUPPO in
-1) POSTI=saxner,bosco,seggiovia,festa,stazione,veloce $G condutture x;;
-*) exit 0;;
+1) LIVELLO=alta SU=prestazioni POSTI=bosco,saxner,valle $G taglio x; $G chiudi x; node prove/riserva.mjs;;
+2) LIVELLO=alta SU=prestazioni POSTI=stazione,seggiovia,festa $G taglio x;;
+3) LIVELLO=media SU=prestazioni POSTI=bosco,saxner,terrazza,veloce $G taglio x;;
 esac
