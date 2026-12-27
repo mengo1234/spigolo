@@ -1,38 +1,18 @@
 # Gli alberi veri di tutta la montagna → public/racines/alberi.dat e i contorni del bosco in public/racines/bosco.dat.
 # Dati della Provincia di Bolzano (licenza CC0): modello laser della superficie meno quello del terreno (2,5 m) = altezza delle piante; la foto aerea 2023 dice
 # quali ci sono ancora. Uso: python3 -I strumenti/alberi-laser.py cartella   (scarica lì una volta sola, circa 20 MB)
-import gzip, json, math, os, struct, subprocess, sys, zlib
+import gzip, json, math, os, sys
 import numpy as np
 from PIL import Image
 from numpy.lib.stride_tricks import sliding_window_view
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from provincia import CE, CN, prendi, tif
 CART = sys.argv[1]; QUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'racines'); os.makedirs(CART, exist_ok=True)
-CE, CN = 675715.46, 5191350.06             # l'origine del gioco in UTM 32 (EPSG:25832)
 M = json.load(open(os.path.join(QUI, 'mappa.json'))); D = 2.5
 X0, Z0 = M['x0'], M['z0']; W, H = int((M['w'] - 1) * M['passo'] / D) // 2 * 2, int((M['h'] - 1) * M['passo'] / D) // 2 * 2
 
-def prendi(nome, url):
-    f = os.path.join(CART, nome)
-    if not os.path.exists(f): subprocess.run(['curl', '-sS', '-f', '-m', '100', '-o', f, url], check=True)
-    return f
-
-def tif(f):
-    """GeoTIFF a 32 bit a tessere compresse, che PIL legge con i byte al contrario."""
-    b = open(f, 'rb').read(); e = '>' if b[:2] == b'MM' else '<'; o = struct.unpack(e + 'I', b[4:8])[0]; T = {}
-    F, Z = {3: 'H', 4: 'I', 12: 'd', 11: 'f'}, {3: 2, 4: 4, 12: 8, 11: 4}
-    for i in range(struct.unpack(e + 'H', b[o:o + 2])[0]):
-        k, t, c = struct.unpack(e + 'HHI', b[o + 2 + i * 12:o + 10 + i * 12]); z = Z.get(t, 1) * c; q = o + 10 + i * 12
-        if z > 4: q = struct.unpack(e + 'I', b[q:q + 4])[0]
-        if t in F: T[k] = struct.unpack(e + str(c) + F[t], b[q:q + z])
-    w, h, tw, th = T[256][0], T[257][0], T[322][0], T[323][0]; assert T.get(317, (1,))[0] == 1
-    A = np.zeros((h, w), np.float32); nx = -(-w // tw)
-    for i, (p, l) in enumerate(zip(T[324], T[325])):
-        a = np.frombuffer(zlib.decompress(b[p:p + l]), e + 'f4').reshape(th, tw)
-        y, x = i // nx * th, i % nx * tw; A[y:y + th, x:x + tw] = a[:h - y, :w - x]
-    m = T[34264]; return A, m[3] - CE, CN - m[7]
-
 E = [CE + X0, CE + X0 + W * D, CN - Z0 - H * D, CN - Z0]
 def rilievo(quale):
-    a, x, z = tif(prendi(f'{quale}.tif', f'https://geoservices9.civis.bz.it/geoserver/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__Digital{quale}Model-2.5m&format=image/geotiff&subset=E({E[0]:.2f},{E[1]:.2f})&subset=N({E[2]:.2f},{E[3]:.2f})&geotiff:compression=DEFLATE'))
+    a, x, z = tif(prendi(CART, f'{quale}.tif', f'https://geoservices9.civis.bz.it/geoserver/ows?service=WCS&version=2.0.1&request=GetCoverage&coverageId=p_bz-Elevation__Digital{quale}Model-2.5m&format=image/geotiff&subset=E({E[0]:.2f},{E[1]:.2f})&subset=N({E[2]:.2f},{E[3]:.2f})&geotiff:compression=DEFLATE'))
     return a, x, z
 (sopra, x0, z0), (sotto, _, _) = rilievo('Elevation'), rilievo('Terrain'); H, W = [v // 2 * 2 for v in sopra.shape]; sopra, sotto = sopra[:H, :W], sotto[:H, :W]
 alto = np.where((sopra > 0) & (sotto > 0), sopra - sotto, 0).clip(0, 45)
@@ -41,7 +21,7 @@ foto = np.zeros((H * 2, W * 2, 3), np.uint8)
 for j in range(2):
     for i in range(2):
         a, b = CE + x0 + i * W / 2 * D, CN - z0 - (j + 1) * H / 2 * D
-        f = prendi(f'foto{i}{j}.jpg', f'https://geoservices.buergernetz.bz.it/mapproxy/ows?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery:Aerial-2023-RGB&styles=&crs=EPSG:25832&bbox={a},{b},{a + W / 2 * D},{b + H / 2 * D}&width={W}&height={H}&format=image/jpeg')
+        f = prendi(CART, f'foto{i}{j}.jpg', f'https://geoservices.buergernetz.bz.it/mapproxy/ows?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery:Aerial-2023-RGB&styles=&crs=EPSG:25832&bbox={a},{b},{a + W / 2 * D},{b + H / 2 * D}&width={W}&height={H}&format=image/jpeg')
         foto[j * H:(j + 1) * H, i * W:(i + 1) * W] = np.array(Image.open(f).convert('RGB'))
 def media(a, r): # media su un quadrato di lato 2r+1
     c = np.cumsum(np.cumsum(np.pad(a.astype(np.float64), ((r + 1, r), (r + 1, r)), 'edge'), 0), 1); n = 2 * r + 1; return (c[n:, n:] - c[:-n, n:] - c[n:, :-n] + c[:-n, :-n]) / n ** 2
