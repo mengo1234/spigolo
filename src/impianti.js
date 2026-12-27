@@ -9,6 +9,7 @@ import { ruotaFune, traversa, grigliato, passerella, pelleFusto, materassoPilone
 import { bulloni, neveSopra } from './pezzi-seggiola.js'
 import { Figuranti } from './figuranti.js'
 import { equipaggio, inCabina, numero, seduti } from './chi-sale.js' // chi c'è su ogni veicolo
+import { caricoRitorno } from './ritorno-cabina.js'
 import { caricoSedile } from './imbarco-npc.js'
 import { MISURE } from './misure.js'
 import { RF, MEZZA_TRECCIA, materialeFune, corde, cavoAlto, teso, Treccia } from './funi.js'
@@ -273,15 +274,20 @@ export class Impianti {
       const q = Math.min(imp.L - 3.4, Math.max(3.4, s)), yaw = imp.giro(q), [px, pz] = imp.punto(s), sale = d < K.lungo
       V.set(px + Math.cos(yaw) * DIST * lat, imp.quota(q), pz - Math.sin(yaw) * DIST * lat)
       const libero = smooth(6, 20, Math.min(s, imp.L - s)), dist = Math.hypot(V.x - x, V.z - z); if (!this.davanti(V.x, V.y, V.z, dist)) continue
-      const squadra = equipaggio(imp, numero(K, i, imp.tempo)), pieno = imp.tipo === 'cabinovia' ? ((sale || gira === PI) && s > -0.2 && s < imp.L - 1.2 ? (sale ? squadra : i % 9 === 2 ? 2 : 0) : 0) : sale && s > 0.5 && s < imp.L - 0.5 ? squadra : 0
+      // Distanza dalla stazione di partenza nella direzione di marcia.
+      // Nelle due curve del convoglio le vetture sono sempre vuote.
+      const cabina = imp.tipo === 'cabinovia', ritorno = cabina && gira === PI ? caricoRitorno(i) : 0
+      const percorrenza = sale ? s : imp.L - s
+      const occupata = cabina ? percorrenza > -.2 && percorrenza < imp.L - 1.2 : s > .5 && s < imp.L - .5
+      const pieno = occupata ? (sale ? equipaggio(imp, numero(K, i, imp.tempo)) : ritorno) : 0
       if (dist < soglia && n < quanti) {
         veicolo = Math.min(veicolo, Math.hypot(dist, V.y - y) - 2.5)
         // il pendolo: quando la spinta cambia il veicolo la insegue e ci ballonzola sopra; ogni rulliera gli dà un colpetto; il vento lo culla
         const molla = (tau, k) => Math.exp(-0.42 * tau) * Math.cos(k * tau), dir = sale ? 1 : -1, capo = Math.min(s, imp.L - s); let colpo = 0
         if (libero > 0) { let vic = 1e9; for (const p of imp.piloni) { const m = (s - p.s) * dir; if (m > 0 && m < vic) vic = m } if (vic < 40) { const tau = vic / K.v; colpo = 0.034 * Math.exp(-0.45 * tau) * Math.sin(1.9 * tau) } }
-        const larga = K.fissa ? 0 : 0.062 * (acc + (prima - acc) * molla(da, 1.9)), raffica = 0.6 + 0.4 * Math.sin(t * 0.21 + s * 0.004), sale2 = pieno && capo < 9 && gira !== PI ? 0.012 * Math.sin(t * 5.1 + i) * smooth(9, 5, capo) * smooth(-1.5, 0.5, s) * caricoSedile(imp, s) : 0 // chi sale e si siede lo fa ballare
+        const larga = K.fissa ? 0 : 0.062 * (acc + (prima - acc) * molla(da, 1.9)), raffica = 0.6 + 0.4 * Math.sin(t * 0.21 + s * 0.004), sale2 = pieno && capo < 9 ? 0.012 * Math.sin(t * 5.1 + i) * smooth(9, 5, capo) * smooth(-1.5, 0.5, percorrenza) * caricoSedile(imp, percorrenza) : 0 // chi sale e si siede lo fa ballare
         M.compose(V, Q.setFromEuler(E.set(larga + colpo + 0.009 * libero * Math.sin(t * 1.9 + i * 2.4), yaw + gira, sale2 + 0.017 * libero * raffica * Math.sin(t * 1.27 + i * 1.7))), uno)
-        if (capo < 6 && lat > 0) imp.vivi?.oscillazione(i, M, yaw + gira, imp.tempo)
+        if (capo < (cabina ? 8 : 6) && (lat > 0 || ritorno)) imp.vivi?.oscillazione(i, M, yaw + gira, imp.tempo, pieno)
         MM.compose(V, Q.setFromEuler(E.set(-Math.atan((imp.quota(q + 0.6) - imp.quota(q - 0.6)) / 1.2) * (sale ? 1 : gira === PI ? -1 : 0), yaw + gira, 0)), uno)
         // la cupola: aperta in stazione; in linea chiusa sulle vuote e su chi ha freddo
         const chiusa = pieno && i % 4 !== 1 ? 0 : sale ? smooth(10, 24, s) * (1 - smooth(-24, -10, s - imp.L)) : smooth(10, 24, imp.L - s) * smooth(8, 20, s)

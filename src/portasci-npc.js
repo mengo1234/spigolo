@@ -37,7 +37,7 @@ function coppia(g, i, gruppo) {
   const z = VANI[i]
   const su = new Matrix4().makeRotationZ(-.09).setPosition(1.055, -3.4, z)
     .multiply(new Matrix4().makeRotationX(-Math.PI / 2)).multiply(new Matrix4().makeTranslation(0, 0, altezza))
-  const o = new InstancedMesh(sci, materialeGente, 26) // 24 veicoli e due file in stazione
+  const o = new InstancedMesh(sci, materialeGente, 26) // 24 veicoli e una presa per ciascun senso
   o.userData.inAria = true
   o.frustumCulled = false
   o.receiveShadow = true
@@ -100,6 +100,12 @@ function prepara(c, livello) {
 export class Portasci {
   constructor(gruppo, maglie) {
     this.coppie = maglie.map((g, i) => coppia(g, i, gruppo))
+    // Stesso stampo degli sci e stessa istanza di disegno, ma la manica
+    // di chi usa l'altra banchina può trovarsi in una posa diversa.
+    for (const i of ORDINE_CABINA.slice(0, 2)) {
+      const c = this.coppie[i]
+      c.ritorno = { giacca: c.giacca, presa: new PresaPaio(maglie[i]) }
+    }
   }
   inizia(occhio) {
     this.occhio = occhio
@@ -107,6 +113,7 @@ export class Portasci {
     for (const c of this.coppie) {
       c.o.count = 0
       c.presa.libera()
+      c.ritorno?.presa.libera()
       c.d2 = Infinity
       if (c.primo) c.primo.visible = false
     }
@@ -134,7 +141,7 @@ export class Portasci {
       c.o.setMatrixAt(c.o.count++, m)
     }
   }
-  scambio(i, persona, cabina, k, peso) {
+  scambio(i, persona, cabina, k, peso, ritorno = false) {
     const c = this.coppie[i]
     infila(c, cabina, 1)
     if (k > 0) {
@@ -151,7 +158,8 @@ export class Portasci {
       da.addScaledVector(su.setFromMatrixColumn(cabina, 1), (.435 * alza * (2 - alza) + .18 * arco) * (1 - porta))
       m.compose(da, q.slerp(dest, gira), scala.lerp(finale, k))
     }
-    c.presa.segui(persona, m, k, peso, attacco)
+    const presa = ritorno ? c.ritorno.presa : c.presa
+    presa.segui(persona, m, k, peso, attacco)
     this.candidato(c, m)
     c.o.setMatrixAt(c.o.count++, m)
   }
