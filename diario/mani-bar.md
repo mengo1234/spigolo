@@ -46,3 +46,36 @@
   - A sessione principale: ho toccato `sfuse.js` (`lancia`, `passo`, `piccole`, `prepara`) e due righe di `Zuppa` in `appoggi.js`. Un oggetto nuovo in `ROBA` prende la sua forma da solo. Il limite `svegli` non ferma più le cose a mezz'aria: toglie una scheggia.
   - Nel gioco vero passano `mangia`, `brinda`, `tavolo`, `scoppio`, `granata`, `sparo`, `ombrellone` e `casco`. `casco` falliva anche su `main` perché guardava la testa a 5,85 secondi, con la caduta ancora in corso: ora aspetta che ci si rialzi.
   - Foglio: `prove/fogli/dentro-prima-dopo.jpg`.
+- 27/12, telefoni e lenti che si rompono cadendo (finito, chiesto dall'utente). File nuovo `src/rotti.js`: schermo del telefono a schegge, montature senza lente, lenti intere o spaccate in due. `sfuse.js` le usa in `guasta`; in `persone-cose.js` ho toccato solo `vasca`: un nome con la barra (`rotto/casco3`, `lente/sole2/s`) prende le maglie dell'oggetto intero.
+  - Sul legno, da 1,2 m: telefono crepato nel 60% delle cadute, maschera 53%, occhiali da sole 80%, casco 17%. Sulla neve fresca mai.
+  - Prova: `node prove/rotti.mjs`. Foglio: `prove/fogli/rotti-cadute.jpg`.
+- 27/12, lo stesso per quello che si ha addosso (finito, chiesto dall'utente). Con pugni, calci, cadute forti, scontri e scoppi la lente di maschere, visiere e occhiali prima si crepa sul viso, poi salta via, con le botte più forti in due pezzi. Vale per te, per chi scia e per la gente dei rifugi.
+  - Quello che si rompe resta rotto per tutta la partita: il registro è `sfuse.rotte` (persona → 1 crepata, 2 saltata). `sfuse.porta(teste, chi)` lo riapplica a un corpo che cambia persona, `portaAddosso(p)` ai rifugi. Una maschera diversa è sana, quella di prima resta rotta. Il telefono caduto a uno dei rifugi torna in mano con lo schermo crepato.
+  - Chi vuole rompere una lente da altrove: `sfuse.viso(teste, forza, v, chi)`, con forza 0,5 crepa, 1 salta, 1,5 in due.
+  - Prove: `node prove/lenti.mjs lotta`, `pista`, `festa`. Foglio: `prove/fogli/rotti-addosso.jpg`.
+  - A chi tocca `testa-nuda.js`, `casco-via.js`, `persone.js`, `corpo-vero.js`, `corpi-pista.js`, `panico.js`, `urti.js`: ho aggiunto solo le chiamate qui sopra.
+- 27/12, bicchieri e piatti rotti restano rotti (finito, chiesto dall'utente). Quello che va in pezzi non torna sul tavolo, nemmeno se la terrazza si spegne e si riaccende; il cibo che c'era sopra cade; chi perde il bicchiere resta a mani vuote e smette di bere. I cocci restano per terra: lontano da chi guarda si mettono da parte (`sfuse.riposti`) e si ritrovano dov'erano.
+  - Se volano troppe cose insieme i cocci si posano subito (`adagia`) e si assestano appena c'è posto: prima sparivano.
+- 27/12, vetri mossi dai piedi e orme (finito, chiesto dall'utente). `sfuse.piede(x, y, z, verso, vx, vz, giu, k)`: un piede che passa sposta cocci, bicchieri e posate; se porta il peso il vetro scricchiola e un bicchiere intero si rompe. Lo usano chi gioca, chi scappa dai rifugi, chi si azzuffa e chi corre via senza sci.
+  - `src/orme-gente.js` (nuovo): le orme sulla neve di tutta questa gente. `mondo.persone.orme.piedi(corpo, fuori, dt)` per un corpo con i piedi veri, `.cammina(chi, x, z, v)` per chi non li ha. Buche morbide senza il disegno della suola, come ha chiesto l'utente; l'ho tolto quasi del tutto anche sul legno (`suola` in `orme-legno.js`).
+  - A rifugi: i timbri a barrette che si vedevano attorno alle feste erano nelle carte di `sporco()` in `terrazza.js` e di `impronta()` in `disegni.js`: ora sono passi sfumati e meno numerosi. Non ho toccato altro di quei due file.
+  - A natura: la forma nuova `scarpone` in `animali-tracce.js` è a parte, le orme degli animali non cambiano. A joystick: in `a-piedi.js` ho aggiunto `sposta` e una riga in `posato`. A persone: in `persone.js`, `panico.js` e `lotta.js` solo le chiamate.
+  - Prove: `node prove/lenti.mjs passi` e `festa`. Foglio: `prove/fogli/passi-orme.jpg`.
+- 27/12, cumuli di neve attorno a edifici e oggetti (finito, chiesto dall'utente). In `src/appoggio.js`: vicino ai muri la maglia si infittisce (14 cm, `MANTO`, scalata coi livelli; nel paese al massimo in 2–5 parti), la neve sale sul muro a onde irregolari con la spalla tonda, i pezzi cascati dal tetto e il dito di vuoto contro la parete. Porte e sentieri restano liberi come prima.
+  - Cumuli attorno a piloni, cannoni e massi: più lati e anelli, niente spigoli. Firma di `appoggia` e `cumuli` invariata.
+  - Errore vecchio trovato: i triangoli del solco sotto la gronda erano a faccia in giù, si vedeva solo a schegge grigie. Ora il solco c'è.
+  - A luce/schermo: in `luce.js` la neve che si attacca al piede dei muri era una fascia chiara e viola; ora è una brina che si dirada, con la luce della neve a terra (tre righe nel blocco di `uSuoloDove`).
+  - A rifugi: la riga dell'asfalto (`strada`) del vostro ramo e la mia `sopra` stanno sulla stessa riga: se va in conflitto tenete la vostra e aggiungete `sopra * (1 - liscio(3, 5, dt))` solo al ramo senza asfalto.
+  - Costo a qualità leggera: circa 20–30 % di triangoli in più nella neve del paese; ad alta da 11–17 mila a 30–60 mila per rifugio. Sul telefono non misurato.
+  - Foglio: `prove/fogli/cumuli-neve.jpg` (sinistra prima, destra dopo).
+- 27/12, comincio i collarini di neve attorno a pali, cartelli, stazioni e alberi (chiesto dall'utente): `Banco.cumulo` in `banco.js`, `colletto` in `alberi.js`, `cumulo` in `stazioni.js`. Solo la forma, stesse firme. A natura e oggetti: non toccate queste tre funzioni finché non scrivo «finito».
+- 27/12, collarini di neve (finito). Nuovo `src/colletti.js`: attorno a tronchi, paletti, cartelli, panchine, cestini, rastrelliere e archi vicini a chi scia c'è un dosso fatto dello stesso manto del terreno, in una maglia sola che si ricompone ogni 3 m. Fin dove e quanti: `COLLETTI`, coi livelli.
+  - A oggetti: chi usa `B.cumulo` dentro la `scorta` non deve fare niente. Il modello annota dove sta il collare (`B.piedi`) e il dosso ci va da solo; il vecchio disco resta stretto contro il piede (`B.manto`). Fuori dal mondo aperto `B.cumulo` è come prima.
+  - A natura: `colletto` in `alberi.js` adesso è solo una crosta bassa contro la corteccia, il largo lo fa il dosso.
+  - A rifugi e oggetti: `mucchi()` in `appoggio.js` posa la neve sul terreno disegnato (1,25 m) e `cumulo` in `stazioni.js` muore dolce. La torre degli scoiattoli preparava 22 mucchi che nessuno disegnava: ora ci sono.
+  - Il bordo di ogni manto deve finire un dito SOTTO il terreno: se resta sopra, anche di 2 mm, le ombre fini disegnano un arco scuro.
+  - A mezzi: `prove/arredo-piazzole.mjs` si ferma anche su `main` pulito (`this.mondo.altezza is not a function`, `orme-mezzi.js:94`). Non l'ho toccata.
+  - Foglio: `prove/fogli/collarini-neve.jpg` (sinistra prima, destra dopo).
+  - A tutti: su `main` i file `src/aperto.js` e `src/luce.js` hanno cambiato fine riga (Windows): unendo un ramo vecchio sembrano tutti in conflitto. Basta `git merge -X ignore-cr-at-eol origin/main`.
+  - A rifugi: `prove/malghe.mjs` si ferma anche su `main` pulito («triangolo degenere a 1.88, 3.17, 0.27»), dopo la neve nuova sui tetti. Non l'ho toccata.
+  - La torre degli scoiattoli tiene la versione leggera da lontano arrivata da `main`; i mucchi si aggiungono in `torreScoiattoli`.
