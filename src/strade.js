@@ -210,7 +210,7 @@ function una({ p, largo }, id, q, altra, aggancia) {
     const { A, W } = q.zona(x, z)
     // l'asfalto, appena colmo al centro
     const dentro = q.piazza(x, z) ? 0.16 * (col[1] - col[0]) : 0 // sul piazzale niente neve ai cigli
-    const apre = (l) => (lati[l].tipo[k] === 'aperto' ? 0.3 * (col[1] - col[0]) : dentro) // e dove si apre un vialetto o un incrocio la lama ha pulito
+    const apre = (l) => (lati[l].tipo[k] === 'aperto' || lati[l].tipo[k] === 'piazza' ? 0.3 * (col[1] - col[0]) : dentro) // e dove si apre un vialetto o un incrocio la lama ha pulito
     const asf = [[-m, 0, col[0] + apre(0)], [0, 0.05, (col[0] + col[1]) / 2], [m, 0, col[1] - apre(1)]].map(([s, dy, u]) => { const [a, b] = su(k, 1, s); return A.punto(a, q.piazza(a, b) ? q.suolo(a, b) + 0.12 : y + dy, b, u, v, BIANCO) }) // sul piazzale si posa come l'asfalto intorno
     // i due bordi: cinque punti di neve, sempre quanti bastano a cucirli al passo prima
     const bordi = lati.map(({ s, tipo, diff }) => {
@@ -218,6 +218,7 @@ function una({ p, largo }, id, q, altra, aggancia) {
       const g = (d) => q.suolo(...su(k, s, m + d))
       let P
       if (t === 'aperto') P = [[0, -0.005, BIANCO], [0.2, -0.03, ORLO], [0.4, -0.06, ORLO], [0.6, -0.1, ORLO], [0.7, -0.15, ORLO], [0.8, -0.2, ORLO]]
+      else if (t === 'piazza' && (MUCCHIO[tipo[k - 1]] || MUCCHIO[tipo[k + 1]])) P = [0, 0.24, 0.62, 1.08, 1.5, largo2].map((d) => [d, g(d) + (d ? 0.07 : 0.11) - y, d ? NEVE : ORLO]) // dove il mucchio finisce sul piazzale si stende largo e piatto, e l'asfalto ci passa sopra: stretto faceva un ventaglio di spigoli
       else if (t === 'piazza') { const e = q.suolo(...su(k, s, m)) + 0.12 - y; P = [0, 0.02, 0.04, 0.06, 0.08, 0.1].map((d, i) => [d, e - 0.02 * i, ORLO]) } // sul piazzale l'asfalto continua
       else if (t === 'piano') P = [[0, -0.005, ORLO], [0.24 + 0.16 * caso(k, 5), alto * 0.42, NEVE], [0.62 + 0.22 * caso(k, 6), alto * (0.78 + 0.2 * caso(k, 7)), NEVE], [1.08 + 0.2 * onda, alto * (0.74 + 0.22 * caso(k, 8)), NEVE], [1.5, alto * 0.36 + 0.55 * Math.max(-0.1, Math.min(0.9, g(1.5) - y)), NEVE], [largo2, Math.min(0.9, g(largo2) - y - 0.12), NEVE]]
       else if (t === 'marciapiede' && q.pulito?.(...su(k, s, m + 2.6))) { const e = g(2.3) + 0.09 - y; P = [[0, -0.005, ORLO], [0.05, -0.05, ORLO], [1.6, -0.05, ORLO], [1.72, -0.04, ORLO], [2.3, e, ORLO], [2.9, g(2.9) + 0.05 - y, ORLO]] } // fermata e parcheggi: niente neve in mezzo

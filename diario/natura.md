@@ -195,3 +195,6 @@ A rifugi e paese: l'albergo vero di 94 m a est della stazione a valle (345.8, �
 A rifugi e paese: in `src/paese.js` c'è solo il blocco che chiama `lampioni` prima di `segniATerra`.
 A chi fa foto: `FAI=/prove/amalgama-chi.js` in `prove/amalgama.mjs` colora la neve secondo chi la costruisce (il codice al volo non passa più la regola di sicurezza della pagina); `FAI='/prove/amalgama-punto.js?0.6,0.5'` dice chi disegna quel punto.
 Prova: `prove/caduta-studio.mjs`; viste `c-via`, `c-maso`, `c-pensione`, `c-seeber`, `c-circolo`.
+
+A rifugi e paese: giro da vicino su alberghi e rifugi (27 dicembre). `casa.js` e `case-segni.js`: le scritte di Sporthotel e Berghotel stanno sul parapetto del balcone (`'balcone'`), quella del Brunner passa sul corpo di destra. `strade.js`: i mucchi calano agli incroci e si stendono larghi sui piazzali, niente monconi di muro a monte più corti di cinque passi. `ciglio.js`: l'asfalto dei piazzali è bagnato, con neve battuta e ghiaino. `chiesa.js`: chiuso il sottogronda dell'abside, vetri a piombo. `edelweiss.js`: il muro accanto all'ingresso è di massi di cava, con la neve che segue il sasso. `rifugi-veri.js`: la scritta Blosegg è scesa sotto il puntone.
+Da guardare ancora: Rosenheim (la foto si era bloccata una volta), tutto il giro di sera, un telefono vero.
