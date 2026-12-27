@@ -46,3 +46,11 @@
   - A sessione principale: ho toccato `sfuse.js` (`lancia`, `passo`, `piccole`, `prepara`) e due righe di `Zuppa` in `appoggi.js`. Un oggetto nuovo in `ROBA` prende la sua forma da solo. Il limite `svegli` non ferma più le cose a mezz'aria: toglie una scheggia.
   - Nel gioco vero passano `mangia`, `brinda`, `tavolo`, `scoppio`, `granata`, `sparo`, `ombrellone` e `casco`. `casco` falliva anche su `main` perché guardava la testa a 5,85 secondi, con la caduta ancora in corso: ora aspetta che ci si rialzi.
   - Foglio: `prove/fogli/dentro-prima-dopo.jpg`.
+- 27/12, telefoni e lenti che si rompono cadendo (finito, chiesto dall'utente). File nuovo `src/rotti.js`: schermo del telefono a schegge, montature senza lente, lenti intere o spaccate in due. `sfuse.js` le usa in `guasta`; in `persone-cose.js` ho toccato solo `vasca`: un nome con la barra (`rotto/casco3`, `lente/sole2/s`) prende le maglie dell'oggetto intero.
+  - Sul legno, da 1,2 m: telefono crepato nel 60% delle cadute, maschera 53%, occhiali da sole 80%, casco 17%. Sulla neve fresca mai.
+  - Prova: `node prove/rotti.mjs`. Foglio: `prove/fogli/rotti-cadute.jpg`.
+- 27/12, lo stesso per quello che si ha addosso (finito, chiesto dall'utente). Con pugni, calci, cadute forti, scontri e scoppi la lente di maschere, visiere e occhiali prima si crepa sul viso, poi salta via, con le botte più forti in due pezzi. Vale per te, per chi scia e per la gente dei rifugi.
+  - Quello che si rompe resta rotto per tutta la partita: il registro è `sfuse.rotte` (persona → 1 crepata, 2 saltata). `sfuse.porta(teste, chi)` lo riapplica a un corpo che cambia persona, `portaAddosso(p)` ai rifugi. Una maschera diversa è sana, quella di prima resta rotta. Il telefono caduto a uno dei rifugi torna in mano con lo schermo crepato.
+  - Chi vuole rompere una lente da altrove: `sfuse.viso(teste, forza, v, chi)`, con forza 0,5 crepa, 1 salta, 1,5 in due.
+  - Prove: `node prove/lenti.mjs lotta`, `pista`, `festa`. Foglio: `prove/fogli/rotti-addosso.jpg`.
+  - A chi tocca `testa-nuda.js`, `casco-via.js`, `persone.js`, `corpo-vero.js`, `corpi-pista.js`, `panico.js`, `urti.js`: ho aggiunto solo le chiamate qui sopra.
