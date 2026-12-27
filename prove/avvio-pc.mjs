@@ -57,6 +57,7 @@ if (process.env.SENZA) await p.evaluateOnNewDocument((S) => {
   if (S.includes('tracciati')) for (const k of ['stroke', 'fill', 'clip']) { const v = CanvasRenderingContext2D.prototype[k]; CanvasRenderingContext2D.prototype[k] = function (...a) { if (a[0] instanceof Path2D) return; return v.apply(this, a) } }
   if (S.includes('voce')) window.speechSynthesis && Object.defineProperty(window, 'speechSynthesis', { value: undefined })
 }, process.env.SENZA)
+if (process.env.SPIA) { const { readFileSync, writeFileSync } = await import('node:fs'); await p.evaluateOnNewDocument(readFileSync('prove/spia-programmi.js', 'utf8')); p.on('console', async (m) => { const t = m.text(), id = t.match(/^SPIA (?:pronto|ferma .* programma) (\d+)/)?.[1]; if (t.startsWith('SPIA')) console.log(ora(), t.slice(0, 700)); if (id) { const q = await p.evaluate((i) => window.__spia.testi[i], id).catch(() => null); if (q) writeFileSync(`prove/uscite/pc/programma-${id}.glsl`, q.join('\n//======\n')) } }) }
 await p.evaluateOnNewDocument(() => addEventListener('webglcontextlost', () => console.error('SCHEDA PERSA: webglcontextlost'), true))
 const pul = await p.createCDPSession()
 try {
