@@ -106,7 +106,8 @@ export class Armi {
   vesti(p) {
     const k = this.kk ?? 0; p.tiene = this.gruppo ? (...a) => this.tieni(p, ...a) : null; if (!k) return
     const yaw = this.sx / R, m = (a, b) => a + (b - a) * k, via = liscio(0, 0.4, k); p.sparisce = [Math.max(via, p.sparisce?.[0] ?? 0), Math.max(via, p.sparisce?.[1] ?? 0)] // mirando le racchette rientrano nel pugno, e rispuntano dopo
-    p.giroSpalle = m(p.giroSpalle ?? 0, -34 - yaw * 0.62); p.testaG = m(p.testaG ?? 0, yaw * 0.95 - 4); p.testaS = m(p.testaS ?? 0, -this.sy / R * 0.8 + 9); p.testaL = m(p.testaL ?? 0, this.gruppo?.userData.grossa ? 6 : 20); p.uovo = (p.uovo ?? 0) * (1 - k); p.spinge = 0; p.bustoAvanti = m(p.bustoAvanti ?? 30, Math.min(p.bustoAvanti ?? 30, 24)); p.punta = null
+    const colpo = Math.max(0, this.rinculo) // il rinculo lo prende il busto: la spalla va indietro col calcio, non il calcio dentro la spalla
+    p.giroSpalle = m(p.giroSpalle ?? 0, -34 - yaw * 0.62 - 16 * colpo); p.testaG = m(p.testaG ?? 0, yaw * 0.95 - 4); p.testaS = m(p.testaS ?? 0, -this.sy / R * 0.8 + 9); p.testaL = m(p.testaL ?? 0, this.gruppo?.userData.grossa ? 6 : 24); p.uovo = (p.uovo ?? 0) * (1 - k); p.spinge = 0; p.bustoAvanti = m(p.bustoAvanti ?? 30, (this.gruppo?.userData.grossa ? 24 : 32) - 9 * colpo); p.punta = null
   }
   /** Quanto sta dietro il petto un'arma appesa: contro la giacca, o sopra lo zaino che hai adesso (il punto dove lui lega gli sci). */
   fondo(tu, petto, fronte) {
@@ -121,12 +122,13 @@ export class Armi {
     if (!U.grossa) { const c = Math.cos(1.05), k = Math.sin(1.05), x0 = x.clone(); x.multiplyScalar(c).addScaledVector(y, -k); y.multiplyScalar(c).addScaledVector(x0, k) } // girata sotto: la cinghia passa verso la schiena, non per aria
     const qS = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), pS = petto.clone().addScaledVector(su, -0.17).addScaledVector(assS, 0.085).addScaledVector(fronte, -this.fondo(tu, petto, fronte) - (U.grossa ? 0.055 : 0))
     // alla spalla: il calcio nell'incavo, la canna dove guardi
-    const qM = this.qLocale, spalla = petto.clone().addScaledVector(assS, U.grossa ? 0.15 : 0.128).addScaledVector(su, U.grossa ? 0.02 : 0.155).addScaledVector(fronte, 0.1), indietro = V(0, 0, 1).applyQuaternion(qM)
-    const pM = spalla.clone().sub(U.calcio ? U.calcio.clone().applyQuaternion(qM) : V()).addScaledVector(indietro, this.rinculo * 0.055)
+    const qM = this.qLocale, indietro = V(0, 0, 1).applyQuaternion(qM), spalla = U.grossa ? petto.clone().addScaledVector(assS, 0.15).addScaledVector(su, 0.02).addScaledVector(fronte, 0.1) : petto.clone().addScaledVector(assS, 0.252).addScaledVector(su, 0.172).addScaledVector(indietro, -0.052) // il calcio si ferma sulla giacca, davanti alla spalla vera; preso dal petto, che è fermo: la spalla sale col braccio e i due si inseguirebbero
+    const pM = spalla.clone().sub(U.calcio ? U.calcio.clone().applyQuaternion(qM) : V()).addScaledVector(indietro, this.rinculo * 0.02)
     // dalla schiena alla spalla passa di fianco, non attraverso il corpo
     const u = liscio(0.3, 1, kk), giro = Math.sin(Math.PI * u); g.quaternion.copy(qS).slerp(qM, u); g.position.copy(pS).lerp(pM, u).addScaledVector(assS, 0.24 * giro).addScaledVector(fronte, 0.05 * giro)
     const T = this.T, q = g.quaternion, su3 = V(0, 1, 0).applyQuaternion(q)
-    T[1].k = liscio(0, 0.3, kk); T[1].p.copy(g.position); T[1].asse.copy(su3).addScaledVector(V(0, 0, 1).applyQuaternion(q), -0.28).normalize(); T[1].polo.copy(assS).multiplyScalar(0.8).addScaledVector(su, -0.75)
+    T[1].k = liscio(0.3, 0.68, kk); T[1].p.copy(g.position); // la mano prende l'arma quando arriva al fianco: dietro la schiena una spalla non ci va, e la giacca si strappava
+    T[1].asse.copy(su3).addScaledVector(V(0, 0, 1).applyQuaternion(q), -0.28).normalize(); T[1].polo.copy(assS).multiplyScalar(0.5).addScaledVector(su, -1)
     T[0].k = liscio(0.5, 0.95, kk); this.sotto ??= new THREE.Matrix4().makeBasis(V(-0.5, 0.866, 0), V(0, 0, -1), V(-0.866, -0.5, 0)); T[0].q ??= new THREE.Quaternion() // il palmo sotto l'astina, le dita su per il fianco, il pollice dall'altra parte
     if (tu.dita?.pronte) tu.dita.per(0, 'canna', new THREE.Matrix4().compose(V(0, 0.015, 0).add(U.avanti ?? V(0, 0, -0.22)).applyQuaternion(q).add(g.position), q, V(1, 1, 1)).multiply(this.sotto), T[0]); T[0].polo.copy(su).multiplyScalar(-1).addScaledVector(assS, -0.35)
     return T

@@ -1,6 +1,6 @@
 # Mezzi: motoslitte, gatti delle nevi, cannone
 
-Ramo `claude/ecstatic-brown-maiixj`. Prova da nodo: `fisica-mezzi`, `neve-mossa`, `carico-lama`. Nel gioco: `node prove/mezzi.mjs <scena>` (`gatto`, `carico`, `cannone`, `lago`, `fuoco`, `gente`, `motoslitta`, `urti` con `QUALE=cartello,rete,albero,carica-albero,carica-gente…`), foto in `DOVE`.
+Ramo `claude/ecstatic-brown-maiixj`. Prova da nodo: `fisica-mezzi`, `neve-mossa`, `carico-lama`. Nel gioco: `node prove/mezzi.mjs <scena>` (`gatto`, `carico`, `lama` con `CASI=slitta,gente,festa,muro`, `barista`, `cannone`, `lago`, `fuoco`, `gente`, `motoslitta`, `urti` con `QUALE=cartello,rete,albero,carica-albero,carica-gente…`), foto in `DOVE`.
 
 ## Che cosa c'è
 - `guidare.js`: salire, rubare, mettere in moto, scendere, mappa. `fisica-mezzi.js`: i conti. `mezzi-visti.js`: come si vedono. `autisti.js`: chi c'era sopra. `danni.js`: ammaccature, fumo, fuoco, scoppio. `urti-mezzi.js`: contro che cosa si va.
@@ -26,7 +26,15 @@ Ramo `claude/ecstatic-brown-maiixj`. Prova da nodo: `fisica-mezzi`, `neve-mossa`
 - A cubi: `corsa(n)` in `cubi.js` misura la velocità vera di chi scia. Prima la palla di neve mirava dove puntavano gli sci, che in curva non è dove si va.
 - Ad alberi: in `alberi.js` un albero steso ora poggia sul piano sotto il fusto, coi rami di sotto che si aprono di lato. Prima si schiacciava sul piano del suo piede.
 
+- A feste e rifugi: in `abito-oste.js` il vestito di chi serve al banco ora si vede a ogni distanza (prima spariva oltre pochi metri). Il chiosco del banco non ferma ancora il gatto: chi serve è legato al posto e la lama non lo prende.
+- A chi scrive prove: `festa.js` va con l'orologio vero. Chi fa correre il gioco più svelto del tempo deve spostare `M.festa.prima` a ogni passo (vedi `T.passo` in `prove/mezzi.mjs`), se no le cose del rifugio sembrano ferme in aria.
+
 ## Numeri da sapere
 - Il fuoco si regola in `INCENDIO` (lingue, sbuffi) e `FUOCHI` (quanti fuochi insieme), con i valori per ogni livello.
 - `posa.vento` va da 0 a 1, non in metri al secondo: con la velocità intera la giacca si gonfia fino a bucare lo zaino.
 - Contro un mucchio fatto col gatto non c'è raccordo: chi ci sale perde la velocità che batte nella faccia (`peso.js`, `sciatore`). Le rampe del parco non cambiano.
+- `RETTO` in `corpi-lama.js`: la neve pigiata sul coltello sporge 0,85 m e regge le persone. Senza, scivolano giù appena la lama sale.
+
+## Resta debole
+- Niente è stato provato su un telefono vero. Le forme di gatti, motoslitte e cannoni non sono state confrontate con foto vere: il sito delle foto rifiuta le richieste.
+- Buttarsi con un mezzo dentro un tetto sfondato: la regola c'è (`peso.js`), una foto no.

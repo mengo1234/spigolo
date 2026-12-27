@@ -17,7 +17,7 @@ body:not([data-leva=tocco]) #leve :is(.leva, .bottoni) { display: none }
 
 /* il segno di un tasto: rotondo per i pad, quadrato per la tastiera */
 .segno { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; padding: 0 .3em; vertical-align: middle; border-radius: 1em; font: 700 1em/1 var(--t); color: #fff; background: #1a2433; border: 2px solid #fff; box-shadow: 0 .12em 0 rgba(4, 17, 40, .6); text-shadow: none } .segno .ico { width: 1em; height: 1em } .segno.tasti { grid-template-columns: auto; gap: 0; border-radius: .35em; background: #fff; color: var(--notte); border-color: #b9c8de }
-.segno.xbox.s-salto { background: #2f8f3a } .segno.xbox.s-usa { background: #b8322c } .segno.xbox.s-zaino { background: #2b62b5 } .segno.xbox:is(.s-parla, .s-rifai) { background: #c59110 }
+.segno.xbox.s-salto { background: #2f8f3a } .segno.xbox:is(.s-usa, .s-racchetta) { background: #b8322c } .segno.xbox.s-zaino { background: #2b62b5 } .segno.xbox:is(.s-parla, .s-rifai) { background: #c59110 }
 
 /* con le levette il corpo non si misura: via specchio, piega e peso; si vede la montagna */
 .leva :is(#specchio, .piega, .peso, #piegaOra) { display: none !important }
@@ -106,4 +106,5 @@ body:not(.leva) .soloLeve, .leva :is(#opzCam, #opzRitardo) { display: none !impo
 #trickDita button { position: absolute; width: var(--b); touch-action: none } #trickDita .v-su { left: 50%; top: 0; margin-left: calc(var(--b) / -2) } #trickDita .v-giu { left: 50%; bottom: 0; margin-left: calc(var(--b) / -2) } #trickDita .v-sin { left: 0; top: 50%; margin-top: calc(var(--b) / -2) } #trickDita .v-des { right: 0; top: 50%; margin-top: calc(var(--b) / -2) } #trickDita button.giu { background: #fff; scale: .94 }
 #sci:has(#trickDita.su) .bottoni { visibility: hidden } body:has(#trickTasti.su) :is(#avviso:not(.caduta), #trickCarta) { opacity: 0 }
 @media (orientation: portrait) { #trickTasti { bottom: auto; top: calc(25% + var(--su, 0px)) } }
+@media (max-height: 480px) { #trickDita.su { --b: 64px; right: calc(26px + var(--dx, 0px)); bottom: calc(6px + var(--giu, 0px)) } } /* telefono sdraiato: il rombo sta tutto sotto la mappa */
 @media (prefers-reduced-motion: reduce) { #trickTasti *, #trickTasti.su, #trickDita.su { animation: none } }
