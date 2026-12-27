@@ -1,5 +1,6 @@
 // La paura: ognuno reagisce a modo suo (urla, si accuccia, filma, telefona, scappa), la paura passa da uno all'altro e poi si calma.
 // E chi viene colpito: cade nel verso giusto, scivola quanto vuole il pendio, resta giù, si siede o se ne va zoppicando.
+import { traLaGente } from './passo-gente.js'
 import * as THREE from 'three'
 import { protetto } from './armi.js'
 import { corpoDi, mosseSpavento, mosseSpaventoTavola, P, preparaFigure, QUANTE } from './figure-azione.js'
@@ -231,6 +232,9 @@ export class Panico {
   /** Scappa sciando: chi a uovo, chi con le braccia per aria, chi pattinando coi bastoni, chi voltandosi indietro. */
   fuga(n, a, dt, d, dist, T) {
     const G = this.gente, zoppo = a.fa === 'zoppica', t = a.t, [ax, az] = n.q.p(n.s), [bx, bz] = n.q.p(n.s + 4), pend = (this.M.altezza(ax, az) - this.M.altezza(bx, bz)) / 4, tetto = zoppo ? 1.9 + Math.max(0, pend) * 3 : (7.5 + Math.max(0, pend) * 17) * a.ritmo * (a.stile === 1 ? 0.85 : 1); if (n.fai === 'seduto') n.fai = null
+    // in mezzo agli altri: dietro a chi va piano, o di fianco se c'è posto; nessuno corre addosso a chi gli sta davanti
+    { const sx = Math.sin(n.yaw), sz = Math.cos(n.yaw), L = this.vicini ??= []; let k = 0; for (const o of G.lista) if (o !== n && o.vivo && Math.abs(o.x - n.x) < 22 && Math.abs(o.z - n.z) < 22) { const q = L[k] ??= {}; k++; q.x = o.x / 1.9; q.z = o.z / 1.9; const w = (o.azione?.v ?? (o.stato === 'scia' ? o.vc : 0) ?? 0) / 1.9; q.vx = Math.sin(o.yaw) * w; q.vz = Math.cos(o.yaw) * w; q.pri = o.i } L.length = k // sugli sci ci vuole quasi il doppio dello spazio
+      const mezza = Math.max(1, n.q.w / 2 - 1.5), R = traLaGente({ x: n.x / 1.9, z: n.z / 1.9, pri: n.i }, sx, sz, a.v / 1.9, L, (l) => Math.abs(a.linea + l * 1.9) > mezza, { corre: true }); if (a.linea !== undefined) a.linea = limita(a.linea + limita(R.lato * 1.9 * 1.6, -2.6, 2.6) * dt, -mezza, mezza); if (R.v * 1.9 < a.v - 0.05) a.v += (R.v * 1.9 - a.v) * Math.min(1, dt * 3.2) }
     a.v += (tetto - a.v) * Math.min(1, dt * (a.v < 3 ? 1.1 : 0.55)); const c = this.avanza(n, a, dt, a.v), curva = c * Math.min(1, a.v / 7) * (zoppo ? 0.15 : 0.9), resto = 1 - Math.abs(curva)
     T[P.destra] += Math.max(0, -curva); T[P.sinistra] += Math.max(0, curva)
     if (zoppo) { const b = 0.5 + 0.5 * Math.sin(t * 4.2), g = a.urto && a.urto.parte !== 'gamba' ? 0.4 : 1; T[P.zoppoA] = b * g; T[P.zoppoB] = (1 - b) * g; T[P.destra] = T[P.sinistra] = 0; this.sgocciola(n, a, dt, a.lieve ? 0.8 : 2.6); if (a.urto && t > a.smette && this.livello < 0.12) { a.pianta = false; this.calmato(n, a); return false } }

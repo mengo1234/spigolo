@@ -5,9 +5,9 @@ import { B, liscio } from './movimenti.js'
 import * as THREE from 'three'
 import { PorteVive } from './porta-viva.js'
 import { nevica, scuoti } from './manto-gente.js'
-import { copri, DISEGNO, POSTO } from './persone-corpo.js'
+import { copri, DISEGNO, INDICE, POSTO } from './persone-corpo.js'
 
-export const DURA = { cappuccio: 1.35, giubbotto: 3.1, giu: 1.05, scrolla: 1.7 } // secondi dei gesti
+export const DURA = { cappuccio: 1.65, giubbotto: 3.1, giu: 1.25, scrolla: 1.7 } // secondi dei gesti
 const TINTE = [[0x1d4a7a, 0x15304f], [0x7a1f24, 0x2a1418], [0x2c4a34, 0x1c2c22], [0x23262c, 0x23262c], [0xa8651c, 0x3a2a1c], [0x4a5866, 0x2a3038], [0x5a2f52, 0x2a1a2a], [0xb9b2a2, 0x3a3f49]]
 const SENZA = ['montanaro', 'nonno', 'nonna', 'tirolese', 'dirndl', 'cameriere', 'cameriera', 'dj', 'bagnante', 'bagnina']
 const FERMI = ['sta', 'parla', 'beve', 'fuma', 'balla', 'siede', 'selfie', 'scalda', 'brinda', 'cammina'] // con questi il gesto ci sta
@@ -21,20 +21,34 @@ export function preparaGiubbotto(spec, seme, d = {}) {
   for (const [s, h] of [[G, a], [G + 1, b], [G + 2, 0xe8e8e4], [G + 3, b], [G + 4, b], [C, a], [C + 1, b], [C + 2, a]]) spec.tinte.push([s, h, .7]); spec.portato = true; return spec
 }
 
-/** Le mani tirano su il cappuccio: vanno alle spalle, prendono il bordo, lo portano sopra la testa e lo aggiustano sulla fronte. f 0..1. */
+/** Le mani seguono il busto, non la stanza: chi è seduto o chinato ha la testa più in basso. Porta il bersaglio di adesso della mano i nel sistema del busto, senza che si muova. */
+const Q3 = [0, 0, 0]
+function sulBusto(c, i) {
+  const T = c.T, o = i ? B.R : B.L, m = T[i ? B.mR : B.mL], P = c.posa, s = INDICE.Spine2 * 3, w = INDICE.Spine2 * 4, r = P.r; Q3[0] = T[o]; Q3[1] = T[o + 1]; Q3[2] = T[o + 2]; if (m < .001) return Q3
+  const x = (Q3[0] - P.P[s]) * m, y = (Q3[1] - P.P[s + 1]) * m, z = (Q3[2] - P.P[s + 2]) * m, a = -P.R[w], b = -P.R[w + 1], d = -P.R[w + 2], e = P.R[w + 3], tx = 2 * (b * z - d * y), ty = 2 * (d * x - a * z), tz = 2 * (a * y - b * x), n = 1 - m // la parte che già segue il busto resta com'è
+  Q3[0] = r[s] + x + e * tx + b * tz - d * ty + (T[o] - r[s]) * n; Q3[1] = r[s + 1] + y + e * ty + d * tx - a * tz + (T[o + 1] - r[s + 1]) * n; Q3[2] = r[s + 2] + z + e * tz + a * ty - b * tx + (T[o + 2] - r[s + 2]) * n; return Q3
+}
+// il giro della mano sinistra attorno alla testa: [quando, x, y, z, gomito xyz, dita xyz, palmo xyz]. Prende l'orlo ai lati del collo, sale accanto all'orecchio, passa sopra la tempia, lo tira sulla fronte e lo assesta
+const GIRO = [
+  [0, .135, 1.525, -.020, .75, -.62, .30, -.35, .72, -.60, -.75, -.10, .30],
+  [.38, .172, 1.640, -.030, .95, -.36, .20, -.30, .90, -.20, -.95, .00, .10],
+  [.68, .150, 1.765, .030, .98, -.30, .30, -.62, .66, .20, -.60, -.70, -.10],
+  [.88, .118, 1.770, .118, .85, -.52, .38, -.72, .42, .18, -.30, -.60, -.70],
+  [1, .128, 1.715, .142, .72, -.72, .34, -.62, .62, .10, -.45, -.25, -.85]]
+/** Le mani tirano su il cappuccio: salgono davanti al petto, prendono l'orlo ai lati del collo, lo portano sopra la testa e lo assestano sulla fronte. I gomiti restano bassi e larghi. f 0..1. */
 export function gestoCappuccio(c, f, libere, giu = false) {
-  const T = c.T, k = giu ? 1 - f : f, prende = liscio(0, .24, f), lascia = 1 - liscio(.84, 1, f), w = prende * lascia, a = liscio(.26, .70, k)
+  const T = c.T, k = giu ? 1 - f : f, prende = liscio(0, .25, f), lascia = 1 - liscio(.82, 1, f), w = Math.min(prende, lascia), due = libere[0] && libere[1]
   for (const i of [0, 1]) {
-    if (!libere[i]) continue; const s = i ? -1 : 1, o = i ? B.R : B.L, an = lerp(-2.55, -5.02, a) /* l'arco sopra la testa: da dietro le spalle alla fronte */, r = lerp(.205, .285, liscio(0, .4, a)) - .03 * liscio(.8, 1, a)
-    const x = s * lerp(.155, .105, a), y = 1.545 + r * Math.sin(an), z = .016 + r * Math.cos(an)
-    const p = [x, lerp(1.47, y, liscio(0, .12, a)), z], q = [T[o], T[o + 1], T[o + 2]]; c.mano(i, lerp(q[0], p[0], w), lerp(q[1], p[1], w), lerp(q[2], p[2], w), .6 * w)
-    if (w > .15) { c.gomito(i, s * 1, -.15 + .3 * a, lerp(-.1, .5, a)); c.palmo(i, -s * .55, lerp(.35, .75, a), lerp(-.75, -.1, a), -s * .35, -.55, lerp(.45, -.6, a)); c.dita(i, .75, .6) }
+    if (!libere[i]) continue; const s = i ? -1 : 1, o = i ? B.R : B.L, dopo = due ? (i === (c.seme & 1) ? .035 : 0) : 0 /* una mano parte un attimo dopo l'altra */, a = liscio(.24 + dopo, .74 + dopo, k); let j = 0; while (j < GIRO.length - 2 && a > GIRO[j + 1][0]) j++; const A = GIRO[j], Z = GIRO[j + 1], u = (a - A[0]) / (Z[0] - A[0]), q = (n) => { const p = GIRO[Math.max(0, j - 1)][n], v = GIRO[Math.min(GIRO.length - 1, j + 2)][n]; return .5 * (2 * A[n] + (Z[n] - p) * u + (2 * p - 5 * A[n] + 4 * Z[n] - v) * u * u + (3 * A[n] - p - 3 * Z[n] + v) * u * u * u) } // una curva sola, senza spigoli
+    const [bx, by, bz] = sulBusto(c, i), giro = Math.sin(Math.PI * w), x = lerp(bx, s * (q(1) - (due ? 0 : .03 * a)), w) + s * .05 * giro, y = lerp(by, q(2), w), z = lerp(bz, q(3), w) + .15 * giro /* passa davanti al petto e alla spalla, non dentro */; c.mano(i, x, y, z, 0)
+    const g = liscio(.05, .5, w); c.gomito(i, lerp(T[o + 3], s * q(4), g), lerp(T[o + 4], q(5), g), lerp(T[o + 5], q(6), g)); if (w > .02) { const e = liscio(.25, .8, w); c.palmo(i, lerp(T[o + 6], s * q(7), e), lerp(T[o + 7], q(8), e), lerp(T[o + 8], q(9), e), lerp(T[o + 9], s * q(10), e), lerp(T[o + 10], q(11), e), lerp(T[o + 11], q(12), e)) }
+    const presa = liscio(.20, .28, f) * (1 - liscio(.80, .88, f)); c.dita(i, .22 + .62 * presa, .2 + .5 * presa)
   }
-  T[B.tx] += 11 * Math.sin(Math.PI * liscio(.2, .8, f)); T[B.sx] += 3 * w; T[B.spL] += 9 * w; T[B.spR] += 9 * w; T[B.broncio] = Math.max(T[B.broncio], .25 * w)
+  const cala = Math.sin(Math.PI * liscio(.28, .86, f)); T[B.tx] += 13 * cala; T[B.sx] += 5 * cala; T[B.tz] += (c.seme & 1 ? 3 : -3) * cala; T[B.spL] += 7 * w * (libere[0] ? 1 : .3); T[B.spR] += 7 * w * (libere[1] ? 1 : .3); T[B.broncio] = Math.max(T[B.broncio], .25 * w); T[B.occhi] = Math.max(T[B.occhi], .55 * liscio(.42, .55, k) * (1 - liscio(.70, .82, k)) * w)
 }
 /** Il giubbotto: braccio destro nella manica, giro dietro la schiena, braccio sinistro, strattone al bavero, cerniera. f 0..1. */
 export function gestoGiubbotto(c, f) {
-  const T = c.T, w = liscio(0, .07, f) * (1 - liscio(.95, 1, f)), via = (i, L) => { let k = 0; while (k < L.length - 2 && f > L[k + 1][0]) k++; const a = L[k], b = L[k + 1], u = liscio(a[0], b[0], f), o = i ? B.R : B.L; c.mano(i, lerp(T[o], lerp(a[1], b[1], u), w), lerp(T[o + 1], lerp(a[2], b[2], u), w), lerp(T[o + 2], lerp(a[3], b[3], u), w), .35 * w) }
+  const T = c.T, w = liscio(0, .07, f) * (1 - liscio(.95, 1, f)), via = (i, L) => { let k = 0; while (k < L.length - 2 && f > L[k + 1][0]) k++; const a = L[k], b = L[k + 1], u = liscio(a[0], b[0], f), [x, y, z] = sulBusto(c, i); c.mano(i, lerp(x, lerp(a[1], b[1], u), w), lerp(y, lerp(a[2], b[2], u), w), lerp(z, lerp(a[3], b[3], u), w), 0) }
   via(1, [[0, -.30, 1.02, .10], [.10, -.36, 1.10, -.20], [.27, -.60, 1.16, .16], [.40, -.13, 1.36, .19], [.68, -.10, 1.37, .19], [.78, -.02, .93, .20], [.86, -.02, .92, .20], [.97, -.02, 1.40, .18], [1, -.02, 1.40, .18]])
   via(0, [[0, .20, 1.16, .20], [.12, -.08, 1.38, .17], [.30, -.10, 1.40, .15], [.46, .30, 1.02, -.24], [.66, .60, 1.14, .14], [.74, .10, 1.37, .19], [.82, .05, .90, .20], [.95, .05, .90, .20], [1, .10, .95, .18]])
   if (w > .2) { for (const i of [0, 1]) { const s = i ? -1 : 1, dietro = i ? liscio(.02, .10, f) * (1 - liscio(.14, .22, f)) : liscio(.36, .45, f) * (1 - liscio(.50, .58, f)); c.gomito(i, s * .9, -.5, lerp(.1, -.9, dietro)); c.dita(i, .7, .6) } }
@@ -47,7 +61,7 @@ export function gestoScrolla(c, f, libere, seme) {
   const T = c.T, w = liscio(0, .14, f) * (1 - liscio(.84, 1, f)), trema = Math.sin(f * 44) * liscio(.05, .16, f) * (1 - liscio(.42, .60, f)), i = libere[1] ? 1 : libere[0] ? 0 : -1
   T[B.ty] += 15 * trema; T[B.tz] += 5 * trema; T[B.sy] += -7 * trema; T[B.spL] += 9 * Math.abs(trema) + 5 * w; T[B.spR] += 9 * Math.abs(trema) + 5 * w; T[B.tx] += 9 * w; T[B.occhi] = Math.max(T[B.occhi], .7 * w * (1 - liscio(.5, .65, f)))
   if (i < 0) return; const s = i ? -1 : 1, o = i ? B.R : B.L, k = liscio(.40, .54, f) * (1 - liscio(.88, 1, f)), u = .5 + .5 * Math.cos(liscio(.52, .90, f) * Math.PI * 4) // due passate, dal collo alla spalla
-  c.mano(i, lerp(T[o], -s * lerp(.215, .10, u), k), lerp(T[o + 1], lerp(1.445, 1.535, u), k), lerp(T[o + 2], lerp(.075, .055, u), k), .45 * k); if (k > .2) { c.gomito(i, s * .5, -.6, .9); c.palmo(i, 0, -.5, -.8, -s * .8, .3, .2); c.dita(i, .15, .2) } T[B.ty] += -s * -10 * k; T[B.sy] += s * 6 * k
+  const [bx, by, bz] = sulBusto(c, i); c.mano(i, lerp(bx, -s * lerp(.215, .10, u), k), lerp(by, lerp(1.445, 1.535, u), k), lerp(bz, lerp(.075, .055, u), k) + .06 * Math.sin(Math.PI * k), 0); if (k > .2) { c.gomito(i, s * .5, -.6, .9); c.palmo(i, 0, -.5, -.8, -s * .8, .3, .2); c.dita(i, .15, .2) } T[B.ty] += -s * -10 * k; T[B.sy] += s * 6 * k
 }
 const PUNTO = new THREE.Vector3()
 

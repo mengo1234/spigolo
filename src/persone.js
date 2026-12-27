@@ -19,6 +19,7 @@ import { OrmeGente } from './orme-gente.js'
 import { serviBoccone } from './boccone-tavola.js'
 import { gestoTavola } from './gesto-tavola.js'
 import { velocitaArrivo } from './partenze-corsa.js'
+import { traLaGente, addosso, sceglieVia } from './passo-gente.js'
 import { gestoSorso, correggiPresaSorso } from './gesto-sorso.js'
 import { Corpo, AZIONI, B, liscio, vaga } from './movimenti.js'
 import { Cose, Schizzi, Fumo } from './persone-cose.js'
@@ -212,10 +213,12 @@ export class Persone {
   nelMondo(g, q) { return V.set(q.x, q.y, q.z).applyMatrix4(g.G.matrixWorld) }
   /** Segue la sua strada a passo d'uomo, si ferma alle soste, riparte. */
   cammina(p, dt) {
-    const { corpo: c, d, gruppo: g } = p, v0 = d.v ?? .95; let k = p.fermo > 0 ? 0 : 1; if (p.fermo > 0) p.fermo -= dt; if (k && !d.senzaFila) { const e = g.eroe, dx = e.x - c.x, dz = e.z - c.z, dd = Math.hypot(dx, dz); if (dd < 1.5 && dx * Math.sin(c.giro) + dz * Math.cos(c.giro) > 0) k = 0 }
+    const { corpo: c, d, gruppo: g } = p, v0 = d.v ?? .95; let k = p.fermo > 0 ? 0 : 1; if (p.fermo > 0) p.fermo -= dt; if (k && !d.senzaFila) { const e = g.eroe, dx = e.x - c.x, dz = e.z - c.z, dd = Math.hypot(dx, dz); if (dd < 1.5 && dx * Math.sin(c.giro) + dz * Math.cos(c.giro) > 0 && (p.attende = (p.attende ?? 0) + dt) < 2.6) k = 0; else if (dd > 2.2) p.attende = 0 }
+    let lato = 0; if (k && !d.senzaFila) { d.via.a(p.s, QUI); const gx = Math.sin(QUI.g), gz = Math.cos(QUI.g), R = traLaGente({ x: c.x, z: c.z, pri: p.seme }, gx, gz, v0, this.attorno(p, p.attende > 2.6), (l) => this.chiuso(p, c.x + gx * .5 + gz * l, c.z + gz * .5 - gx * l, .18)); lato = (p.lato ?? 0) + R.lato; p.fila = R.v < .10 ? (p.fila ?? 0) + dt : Math.max(0, (p.fila ?? 0) - dt * .5); k = p.fila > 4 ? .45 : R.v / v0 < .12 ? 0 : R.v / v0; if (!R.lato) lato = 0 }
+    { const era = p.lato ?? 0, vai = Math.max(-.95, Math.min(.95, lato)); p.lato = era + Math.max(-.62 * dt, Math.min(.62 * dt, (vai - era) * Math.min(1, dt * 3))) }
     // parte e si ferma con calma, e l'andatura cambia un po' da un passo all'altro
-    p.lancio = (p.lancio ?? k) + (k - (p.lancio ?? k)) * Math.min(1, dt * (k ? 2.4 : 3.6)); if (!k && p.lancio < .06) { p.lancio = 0; c.vx = c.vz = 0; return } k = 1; const v = v0 * p.lancio * (1 + (d.senzaFila ? 0 : .10 * vaga(p.t * .7, p.seme)))
-    const s0 = p.s; p.s += v * dt; d.via.a(p.s, QUI); c.vx = k ? (QUI.x - c.x) / dt : 0; c.vz = k ? (QUI.z - c.z) / dt : 0; const vv = Math.hypot(c.vx, c.vz); if (vv > v * 1.6) { c.vx *= v * 1.6 / vv; c.vz *= v * 1.6 / vv } c.x += c.vx * dt; c.z += c.vz * dt; c.y = c.suolo(c.x, c.z); if (k) c.giro += gira(QUI.g - c.giro) * Math.min(1, dt * 6)
+    p.lancio = (p.lancio ?? k) + (k - (p.lancio ?? k)) * Math.min(1, dt * (k ? 2.4 : 3.6)); if (!k && p.lancio < .06) { p.lancio = 0; c.vx = c.vz = 0; return } k = 1;  const v = v0 * p.lancio * (1 + (d.senzaFila ? 0 : .10 * vaga(p.t * .7, p.seme)))
+    const s0 = p.s; p.s += v * dt; d.via.a(p.s, QUI); if (p.lato) { QUI.x += Math.cos(QUI.g) * p.lato; QUI.z -= Math.sin(QUI.g) * p.lato } c.vx = k ? (QUI.x - c.x) / dt : 0; c.vz = k ? (QUI.z - c.z) / dt : 0; const vv = Math.hypot(c.vx, c.vz); if (vv > v * 1.6) { c.vx *= v * 1.6 / vv; c.vz *= v * 1.6 / vv } c.x += c.vx * dt; c.z += c.vz * dt; c.y = c.suolo(c.x, c.z); if (k) c.giro += gira(QUI.g - c.giro) * Math.min(1, dt * 6)
     if (d.soste) { const L = d.via.lunga, a = ((s0 % L) + L) % L, z = a + v * dt; for (const [s, quanto] of d.soste) if (a < s && z >= s) p.fermo = quanto * (.7 + .6 * Math.random()) }
   }
 
@@ -233,14 +236,28 @@ export class Persone {
     if (p.lasciate) { const a = Math.random() * 6.28; this.perde(p, Math.sin(a) * .8, .6, Math.cos(a) * .8, 'paura'); if (p.d.fa === 'siede' && r.si(.4)) { this.nelMondo(g, c); this.sfuse.travolge(V.x + Math.sin(c.giro + g.angolo) * .5, V.z + Math.cos(c.giro + g.angolo) * .5, .5, [Math.sin(c.giro + g.angolo) * 1.1, 0, Math.cos(c.giro + g.angolo) * 1.1], .5) } }
   }
   /** Lontano dallo sparo, allargandosi a ventaglio. */
-  viaDiFuga(p, scarto, l) { const c = p.corpo, da = p.gruppo.da ?? { x: 0, z: 0 }, a = Math.atan2(c.x - da.x, c.z - da.z) + scarto; return { x: c.x + Math.sin(a) * l, z: c.z + Math.cos(a) * l } }
-  /** Muove verso un punto scansando tavoli e muri. */
+  viaDiFuga(p, scarto, l) { const c = p.corpo, da = p.gruppo.da ?? { x: 0, z: 0 }, a = sceglieVia(c, Math.atan2(c.x - da.x, c.z - da.z) + scarto, this.attorno(p), (x, z) => this.chiuso(p, x, z)); p.verso = a; return { x: c.x + Math.sin(a) * l, z: c.z + Math.cos(a) * l } }
+  /** Chi c'è intorno a questa persona, per scansarlo: anche tu. Chi fa il trenino non scansa il suo trenino. */
+  attorno(p, tu = true) {
+    const L = this.vicini ??= [], g = p.gruppo, c = p.corpo; let n = 0; const su = (x, z, vx, vz, pri, stretto, via) => { const o = L[n] ??= {}; n++; o.x = x; o.z = z; o.vx = vx; o.vz = vz; o.pri = pri; o.stretto = stretto; o.via = via }
+    for (const q of g.gente) { if (q === p || q.dentro || q.rif.stato === 'via' || q.lotta) continue; const o = q.corpo; if (Math.abs(o.x - c.x) > 6.5 || Math.abs(o.z - c.z) > 6.5 || Math.abs(o.y - c.y) > .9) continue; su(o.x, o.z, o.vx || 0, o.vz || 0, q.seme, !!o.siede || !!q.rif.bambino, q.rif.stato === 'fugge' ? q.verso : undefined) }
+    if (tu && g.eroe) su(g.eroe.x, g.eroe.z, 0, 0, 1e9, false); L.length = n; return L
+  }
+  /** Un tavolo, un muro o un gradino. */
+  chiuso(p, x, z, largo = .24) { const g = p.gruppo, c = p.corpo; for (const o of g.ostacoli) { const s = Math.sin(o.giro ?? 0), k = Math.cos(o.giro ?? 0); if (Math.abs((x - o.x) * k - (z - o.z) * s) < o.w / 2 + largo && Math.abs((x - o.x) * s + (z - o.z) * k) < o.d / 2 + largo) return true } return Math.abs(c.suolo(x, z) - c.y) > .45 }
+  /** Muove verso un punto scansando tavoli, muri e gente: dietro a chi va piano, di fianco a chi sta fermo, e se non c'è posto si aspetta. */
   versoPunto(p, x, z, v, dt, passa = false) {
     // Mentre le suole tornano da sotto il tavolo il bacino non può
     // aver già percorso il primo metro. Dimentica la corsa precedente.
     if (p.corpo.era) p.vero = 0
     if (p.corpo.era || p.corpo.seduta) v = Math.min(.38, v)
-    const c = p.corpo, g = p.gruppo; let dx = x - c.x, dz = z - c.z; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d; p.vero = (p.vero ?? 0) + (v - (p.vero ?? 0)) * Math.min(1, dt * 4); let nx = c.x + dx * p.vero * dt, nz = c.z + dz * p.vero * dt
+    const c = p.corpo, g = p.gruppo; let dx = x - c.x, dz = z - c.z; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d
+    if (!passa) {
+      const corre = v > 2.2, L = this.attorno(p), R = traLaGente({ x: c.x, z: c.z, pri: p.seme }, dx, dz, v, L, (l) => this.chiuso(p, c.x + dx * .55 + dz * l, c.z + dz * .55 - dx * l), { fine: d, corre }), l = p.piegato = (p.piegato ?? 0) + (R.lato - (p.piegato ?? 0)) * Math.min(1, dt * 5)
+      p.fila = R.v < .12 ? (p.fila ?? 0) + dt : 0; v = p.fila > 3.5 ? Math.min(v, .5) : corre ? Math.max(R.v, v * .22) : R.v /* chi aspetta da troppo chiede permesso e passa piano */
+      const a = dx + dz * l * 1.5, b = dz - dx * l * 1.5, m = Math.hypot(a, b) || 1; dx = a / m; dz = b / m; const [sx, sz] = addosso(c, L), s = Math.hypot(sx, sz); if (s > 1e-3) { const k = Math.min(1, 1.3 * dt / s); c.x += sx * k; c.z += sz * k }
+    }
+    p.vero = (p.vero ?? 0) + (v - (p.vero ?? 0)) * Math.min(1, dt * (v < (p.vero ?? 0) ? 7 : 4)); let nx = c.x + dx * p.vero * dt, nz = c.z + dz * p.vero * dt
     if (!passa) for (const o of g.ostacoli) { const s = Math.sin(o.giro ?? 0), k = Math.cos(o.giro ?? 0), ux = (nx - o.x) * k - (nz - o.z) * s, uz = (nx - o.x) * s + (nz - o.z) * k, fx = o.w / 2 + .3 - Math.abs(ux), fz = o.d / 2 + .3 - Math.abs(uz); if (fx <= 0 || fz <= 0) continue; const q = Math.min(Math.min(fx, fz), 3.2 * dt); let a = 0, b = 0; if (fx < fz) a = Math.sign(ux) || 1; else b = Math.sign(uz) || 1; nx += (a * k + b * s) * q; nz += (-a * s + b * k) * q; if (fx < fz) { const t = Math.sign(-dx * s * -1 + dz * k) || 1; nx += s * t * v * dt * .7; nz += k * t * v * dt * .7 } else { const t = Math.sign(dx * k - dz * s) || 1; nx += k * t * v * dt * .7; nz -= s * t * v * dt * .7 } }
     c.vx = (nx - c.x) / dt; c.vz = (nz - c.z) / dt; c.x = nx; c.z = nz; c.giro += gira(Math.atan2(c.vx, c.vz) - c.giro) * Math.min(1, dt * 7); const y = c.suolo(nx, nz); c.y = y < c.y ? Math.max(y, c.y - dt * 3.4) : Math.min(y, c.y + dt * 2.6); return d
   }
