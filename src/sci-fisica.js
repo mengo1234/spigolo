@@ -71,8 +71,8 @@ export class Asta extends Pezzo {
 export class Paio {
   constructor(pezzi, aste = []) { this.pezzi = pezzi; this.aste = aste; this.tutti = [...pezzi, ...aste] }
   get fermi() { return !this.pezzi.some((p) => p.sveglio) }
-  /** Divisi: troppo lontani per infilarci i piedi uno dopo l'altro. */
-  get divisi() { const [a, b] = this.pezzi; return !!b && !(a.mano || b.mano) && Math.hypot(a.x - b.x, a.z - b.z) > 1.1 }
+  /** Divisi: troppo lontani per accostarli chinandosi in mezzo ai due (un braccio di qua, uno di là). */
+  get divisi() { const [a, b] = this.pezzi; return !!b && !(a.mano || b.mano) && Math.hypot(a.x - b.x, a.z - b.z) > 1.8 }
   get storti() { const [a, b] = this.pezzi; if (!b) return Math.abs(a.rolla) > 0.05; const w = a.dove(b.x, b.z), l = Math.abs(w[1]); return Math.abs(giro(a.rotta - b.rotta)) > 0.05 || l < 0.18 || l > 0.37 || Math.abs(w[0]) > 0.05 }
   /** Metà della distanza fra i due sci, com'erano ai piedi di chi li ha lasciati. */
   get mezzo() { const [a, b] = this.pezzi; return b ? limita(Math.abs(a.dove(b.x, b.z)[1]) / 2, 0.105, 0.17) : 0.105 }

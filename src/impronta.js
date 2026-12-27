@@ -18,7 +18,8 @@ const LATO = 128, RIPIDO = new Float32Array(LATO * LATO), SASSO = new Float32Arr
 export class Impronta {
   /** quota(x, z): la neve com'è disegnata; margine(x, z): quanto si è dentro la pista. n: quanti quadretti restano (i più vecchi si riusano). */
   constructor(scena, materia, quota, margine, n = 60) {
-    Object.assign(this, { quota, margine, n, usa: n }); this.dove = new Map(); this.T = []; this.k = 0; this.sporchi = new Set()
+    // nuda: il terreno; quota: la cima della neve, con quella riportata dal vento sopra (`sopra`, la mette effetti.js: manto.js)
+    Object.assign(this, { nuda: quota, quota: (x, z) => Math.max(quota(x, z), this.sopra?.(x, z) ?? -1e9), margine, n, usa: n }); this.dove = new Map(); this.T = []; this.k = 0; this.sporchi = new Set()
     const g = this.g = new THREE.BufferGeometry(), c = this.c = new THREE.BufferGeometry(), at = (geo, nome) => { const a = new THREE.BufferAttribute(new Float32Array(n * V * V * 3), 3); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(nome, a); return a }
     this.P = at(g, 'position'); this.N = at(g, 'normal'); this.D = at(g, 'dati'); this.K = at(c, 'position')
     const I = new Uint32Array(n * N * N * 6); let q = 0
@@ -30,21 +31,59 @@ export class Impronta {
     for (const m of [this.m, this.o]) { m.frustumCulled = false; m.visible = false; m.matrixAutoUpdate = false; m.userData.senzaPiede = true; m.geometry.setDrawRange(0, 0); scena.add(m) }
   }
   lunga(n) { this.usa = limita(n | 0, 12, this.n); this.svuota() }
-  svuota() { this.dove.clear(); this.T.length = 0; this.k = 0; this.sporchi.clear(); this.lotto = null; this.m.visible = this.o.visible = false; this.g.setDrawRange(0, 0); this.c.setDrawRange(0, 0) }
+  svuota() { for (const t of this.T) if (t && this.dove.get(t.k) === t) this.lascia(t); this.dove.clear(); this.T.length = 0; this.k = 0; this.sporchi.clear(); this.lotto = null; this.m.visible = this.o.visible = false; this.g.setDrawRange(0, 0); this.c.setDrawRange(0, 0) }
+
+  // ───────── La memoria: i quadretti sono contati, quello che ci si è scavato no. Chi serve altrove lascia qui la sua forma, e la riprende quando ci si ripassa vicino
+  /** t sta per essere riusato. */
+  lascia(t) {
+    this.perso?.(t); if (!this.ricordi) return; let c = false, su = false, via = false; for (let q = 0; q < B * B; q++) { if (t.giu[q] < -0.004) c = true; if (t.su[q] > 0.004) su = true; if (t.via[q]) via = true } if (!c) return
+    const mm = (A) => { const D = new Int16Array(B * B); for (let q = 0; q < D.length; q++) D[q] = Math.round(limita(A[q], -3, 3) * 10000); return D }
+    this.ricordi.delete(t.k); this.ricordi.set(t.k, { a: t.a, b: t.b, giu: mm(t.giu), su: su ? mm(t.su) : null, tinta: su ? mm(t.tinta) : null, via: via ? t.via.slice() : null, duro: t.duro, nuda: this.nuda((t.a + 0.5) * N * CELLA, (t.b + 0.5) * N * CELLA) })
+    if (this.ricordi.size > this.quanti()) this.ricordi.delete(this.ricordi.keys().next().value)
+  }
+  /** Chi scia o cammina è in (x, z): se lì vicino c'è una buca vecchia più vicina di un quadretto in uso, i due si scambiano. Uno ogni qualche fotogramma. */
+  richiama(x, z) {
+    this.qui = [x, z]; if (!this.ricordi?.size || (this.turno = (this.turno ?? 0) + 1) % 4 || this.lotto || this.sporchi.size) return
+    const L3 = N * CELLA, d = (t) => Math.hypot((t.a + 0.5) * L3 - x, (t.b + 0.5) * L3 - z); if (this.turno % 32 === 0 || !this.vicini) { this.vicini = []; for (const r of this.ricordi.values()) if (d(r) < 34) this.vicini.push(r); this.vicini.sort((p, q) => d(q) - d(p)) }
+    while (this.vicini.length) { const r = this.vicini.pop(), k = r.a * 65536 + r.b; if (this.ricordi.get(k) !== r || this.dove.has(k)) continue
+      if (Math.abs(this.nuda((r.a + 0.5) * L3, (r.b + 0.5) * L3) - r.nuda) > 0.04) { this.ricordi.delete(k); continue } // ci è passato il gatto
+      if (this.T.length >= this.usa) { let lontano = 0; for (const t of this.T) lontano = Math.max(lontano, d(t)); if (d(r) > lontano - 2) { this.vicini.length = 0; return } }
+      this.quadretto(r.a, r.b); return }
+  }
+  /** Il posto da riusare: uno mai usato, se no il più lontano da chi guarda. */
+  posto() {
+    if (this.k < this.usa) return this.k++; if (!this.qui) return this.k++ % this.usa; let i = 0, m = -1; const L3 = N * CELLA, [x, z] = this.qui
+    for (let q = 0; q < this.usa; q++) { const t = this.T[q], d = t ? Math.hypot((t.a + 0.5) * L3 - x, (t.b + 0.5) * L3 - z) : 1e9; if (d > m) { m = d; i = q } } return i
+  }
 
   /** Il quadretto (a, b), nuovo o già premuto. giu: dove il corpo è arrivato (≤ 0); base: la quota della neve intatta. */
   quadretto(a, b) {
     const k = a * 65536 + b; let t = this.dove.get(k); if (t) return t
-    const i = this.k++ % this.usa; t = this.T[i]; if (t) { this.dove.delete(t.k); this.accanto(t.a, t.b) } else t = this.T[i] = { giu: new Float32Array(B * B), base: new Float32Array(B * B), ripido: new Float32Array(B * B), sasso: new Float32Array(B * B), via: new Uint8Array(B * B), foto: new Float32Array(B * B), tolto: new Uint8Array(B * B), soli: [] }
-    Object.assign(t, { k, a, b, i }); t.giu.fill(0); t.via.fill(0); this.dove.set(k, t); this.accanto(a, b); this.sporchi.add(t)
-    for (let j = 0; j < B; j++) for (let h = 0; h < B; h++) { const x = (a * N + h - G) * CELLA, z = (b * N + j - G) * CELLA, q = j * B + h, w = ((b * N + j) & LATO - 1) * LATO + ((a * N + h) & LATO - 1); t.base[q] = this.quota(x, z); t.ripido[q] = RIPIDO[w]; t.sasso[q] = SASSO[w] }
-    t.duro = this.duro ?? 0; t.mar = this.margine((a + 0.5) * N * CELLA, (b + 0.5) * N * CELLA); return t
+    const i = this.posto(); t = this.T[i]; if (t) { this.lascia(t); this.dove.delete(t.k); this.accanto(t.a, t.b) } else t = this.T[i] = { giu: new Float32Array(B * B), su: new Float32Array(B * B), tinta: new Float32Array(B * B), base: new Float32Array(B * B), ripido: new Float32Array(B * B), sasso: new Float32Array(B * B), via: new Uint8Array(B * B), foto: new Float32Array(B * B), tolto: new Uint8Array(B * B), soli: [] }
+    Object.assign(t, { k, a, b, i, fresco: true }); t.giu.fill(0); t.via.fill(0); this.dove.set(k, t); this.accanto(a, b); this.sporchi.add(t)
+    const U = this.sopra && this.portata(a, b); let colmo = 0; for (let j = 0; j < B; j++) for (let h = 0; h < B; h++) { const x = (a * N + h - G) * CELLA, z = (b * N + j - G) * CELLA, q = j * B + h, w = ((b * N + j) & LATO - 1) * LATO + ((a * N + h) & LATO - 1), y = this.nuda(x, z), s = U ? Math.max(0, U[q] - y) : 0; t.base[q] = y + s; t.su[q] = s; t.tinta[q] = s > 0 ? this.S_[q] : 0; if (s > colmo) colmo = s; t.ripido[q] = RIPIDO[w]; t.sasso[q] = SASSO[w] }
+    t.duro = colmo > 0.03 ? 0.25 * (this.duro ?? 0) : this.duro ?? 0; t.mar = this.margine((a + 0.5) * N * CELLA, (b + 0.5) * N * CELLA); if (colmo > 0.01) this.toccato?.(t); this.riprendi(t); return t // la neve riportata è soffice anche in pista
+  }
+
+  /** Se qui si era già scavato, si riparte da lì: anche il dosso torna com'era sotto la buca. */
+  riprendi(t) {
+    const r = this.ricordi?.get(t.k); if (!r) return; this.ricordi.delete(t.k); if (Math.abs(this.nuda((t.a + 0.5) * N * CELLA, (t.b + 0.5) * N * CELLA) - r.nuda) > 0.04) return
+    for (let q = 0; q < B * B; q++) { t.giu[q] = r.giu[q] / 10000; if (r.su) { const s = r.su[q] / 10000; t.base[q] += s - t.su[q]; t.su[q] = s; t.tinta[q] = r.tinta[q] / 10000 } } if (r.via) t.via.set(r.via); t.duro = r.duro
+  }
+
+  /** La neve riportata su tutto il quadretto: letta un punto sì e uno no, in mezzo la media (le sue maglie sono più larghe). null se non ce n'è. */
+  portata(a, b) {
+    const U = this.U_ ??= new Float32Array(B * B), S = this.S_ ??= new Float32Array(B * B); let c = false
+    for (let j = 0; j < B; j += 2) for (let h = 0; h < B; h += 2) if ((U[j * B + h] = this.sopra((a * N + h - G) * CELLA, (b * N + j - G) * CELLA)) > -1e8) { c = true; S[j * B + h] = this.scura?.() ?? 0 } else S[j * B + h] = 0
+    if (!c) return null; const m = (p, q) => (p < -1e8 || q < -1e8 ? Math.min(p, q) : (p + q) / 2)
+    for (let j = 0; j < B; j += 2) for (let h = 1; h < B; h += 2) { const q = j * B + h; U[q] = m(U[q - 1], U[q + 1]); S[q] = (S[q - 1] + S[q + 1]) / 2 }
+    for (let j = 1; j < B; j += 2) for (let h = 0; h < B; h++) { const q = j * B + h; U[q] = m(U[q - B], U[q + B]); S[q] = (S[q - B] + S[q + B]) / 2 } return U
   }
 
   /** La neve sotto è stata spostata (lama del gatto, cannone): le buche scavate alla quota di prima non ci sono più. */
   rivedi() {
     const L = N * CELLA; for (const t of this.dove.values()) { let mosso = false; for (const [u, v] of [[0, 0], [N, 0], [0, N], [N, N], [N / 2, N / 2]]) if (Math.abs(this.quota(t.a * L + u * CELLA, t.b * L + v * CELLA) - t.base[(v + G) * B + u + G]) > 0.03) { mosso = true; break }
-      if (!mosso) continue; t.giu.fill(0); t.via.fill(0); for (let j = 0; j < B; j++) for (let h = 0; h < B; h++) t.base[j * B + h] = this.quota((t.a * N + h - G) * CELLA, (t.b * N + j - G) * CELLA); this.sporchi.add(t); this.accanto(t.a, t.b); this.rifatti = true }
+      if (!mosso) continue; t.giu.fill(0); t.via.fill(0); for (let j = 0; j < B; j++) for (let h = 0; h < B; h++) { const x = (t.a * N + h - G) * CELLA, z = (t.b * N + j - G) * CELLA, q = j * B + h; t.base[q] = this.quota(x, z); t.su[q] = t.base[q] - this.nuda(x, z) } this.sporchi.add(t); this.accanto(t.a, t.b); this.rifatti = true }
     return this.rifatti
   }
 
@@ -66,7 +105,7 @@ export class Impronta {
         if (!serve) continue; t = this.quadretto(a, b) }
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
         const x = X0 + i * CELLA - px, z = Z0 + j * CELLA - pz, u = L > 1e-6 ? limita((x * ux + z * uz) / L, 0, 1) : 0, ax = x - ux * u, az = z - uz * u, d2 = r * r - ax * ax - az * az; if (d2 <= 0) continue
-        const k = j * B + i, s = Math.max(-fondo, py + (qy - py) * u - Math.sqrt(d2) - peso - t.base[k]); if (s < -0.002 && s < t.giu[k]) { t.giu[k] = s; cambia = true }
+        const k = j * B + i, s = Math.max(-fondo - t.su[k], py + (qy - py) * u - Math.sqrt(d2) - peso - t.base[k]); if (s < -0.002 && s < t.giu[k]) { t.giu[k] = s; cambia = true }
       }
       if (cambia) this.sporchi.add(t)
     }
@@ -115,11 +154,11 @@ export class Impronta {
   aggiorna(tempo = 2.2) {
     let Q = this.lotto; if (!Q) { if (!this.sporchi.size) return
       Q = this.lotto = { tutti: [...this.sporchi].filter((t) => this.dove.get(t.k) === t), fatti: 0, fino: Math.min(this.k, this.usa) }; this.sporchi.clear()
-      for (const t of Q.tutti) { t.foto.set(t.giu); t.tolto.set(t.via); t.soli.length = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) if ((a || b) && !this.dove.has((t.a + a) * 65536 + t.b + b)) t.soli.push([a, b]) } }
+      for (const t of Q.tutti) { t.fresco = false; t.foto.set(t.giu); t.tolto.set(t.via); t.soli.length = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) if ((a || b) && !this.dove.has((t.a + a) * 65536 + t.b + b)) t.soli.push([a, b]) } }
     const P = this.P.array, W = this.N.array, D = this.D.array, K = this.K.array
     const via = performance.now(); for (let fatti = 0; Q.fatti < Q.tutti.length;) {
       if (fatti && performance.now() - via > tempo) return // il resto al prossimo fotogramma
-      const t = Q.tutti[Q.fatti++]; if (this.dove.get(t.k) !== t) continue
+      const t = Q.tutti[Q.fatti++]; if (this.dove.get(t.k) !== t || t.fresco) continue // riusato mentre si aspettava
       fatti++; const H = this.frana(t)
       for (let j = 0; j < V; j++) for (let i = 0; i < V; i++) {
         const k = (j + G) * B + i + G, q = (t.i * V * V + j * V + i) * 3, x = (t.a * N + i) * CELLA, z = (t.b * N + j) * CELLA, h = H[k], b = t.base, buco = h < -0.002
@@ -127,7 +166,7 @@ export class Impronta {
         const alto = Math.max(H[k - 1], H[k + 1], H[k - B], H[k + B], h), y = buco ? h : vicino ? Math.max(h, 0.009) : oltre ? Math.max(h, 0.003) : h > 0.004 ? h : alto > 0.004 ? -0.012 : -INTATTA // la neve intatta la disegna il pendio
         P[q] = x; P[q + 1] = b[k] + y; P[q + 2] = z
         const gx = (b[k + 1] + H[k + 1] - b[k - 1] - H[k - 1]) / (2 * CELLA), gz = (b[k + B] + H[k + B] - b[k - B] - H[k - B]) / (2 * CELLA), l = 1 / Math.hypot(gx, 1, gz); W[q] = -gx * l; W[q + 1] = l; W[q + 2] = -gz * l
-        D[q] = 0.013; D[q + 1] = buco || oltre || h > 0.004 ? 6 : t.mar; // 6 = neve smossa: qui la roccia non affiora
+        D[q] = 0.013; D[q + 1] = buco || oltre || h > 0.004 || t.su[k] > 0.004 ? 6 + t.tinta[k] : t.mar; // 6 = neve smossa: qui la roccia non affiora; oltre il 6 quanto è scura la neve riportata (manto.js)
         D[q + 2] = buco ? limita(-h * (2.2 + 9 * t.duro), 0, 0.9) : 0 // in fondo arriva meno cielo
         K[q] = x; K[q + 1] = b[k] + (buco ? 0.006 : vicino ? 0.003 : -0.5); K[q + 2] = z // il coperchio finisce sempre prima dell'impronta: niente fessure
         if (t.tolto[k]) { P[q + 1] = b[k] - INTATTA; K[q + 1] = b[k] - 0.5 }
@@ -155,6 +194,8 @@ export class Impronta {
       for (const [i, j, r, peso] of PEZZI) { if (Q[i][1] > 9e3) continue; const A = U && passi > 1 && U[i][1] < 9e3 ? U : Q; for (let c = 0; c < 3; c++) { a[c] = A[i][c] + (Q[i][c] - A[i][c]) * f; b[c] = A[j][c] + (Q[j][c] - A[j][c]) * f } this.premi(a[0], a[1], a[2], b[0], b[1], b[2], r, cede * peso, fondo) } }
     this.prima = Q; this.ora = U ?? []; this.aggiorna()
   }
+  /** I centimetri scavati da t in (x, z), media di una spanna; 0 se il punto è fuori. */
+  media(t, x, z) { const i = Math.round(x / CELLA) - t.a * N + G, j = Math.round(z / CELLA) - t.b * N + G; if (i < G || j < G || i >= N + G || j >= N + G) return 0; let s = 0; for (let v = -3; v < 4; v++) for (let u = -3; u < 4; u++) s += t.giu[(j + v) * B + i + u]; return s / 49 }
   /** Quanto è fonda la buca in (x, z), in metri (0 = neve intatta). */
   fondo(x, z) { const L = N * CELLA, a = Math.floor(x / L), b = Math.floor(z / L), t = this.dove.get(a * 65536 + b); return t ? -t.giu[(Math.floor(z / CELLA) - b * N + G) * B + Math.floor(x / CELLA) - a * N + G] : 0 }
   /** Il corpo si stacca dalla neve: la prossima volta si ricomincia. */

@@ -213,7 +213,7 @@ export function mucchi(ap, S) {
     const b0 = P.length / 3, giu = [punto(0, 0), punto(0, 1), punto(1, 0)], gira = (giu[1][2] - giu[0][2]) * (giu[2][0] - giu[0][0]) - (giu[1][0] - giu[0][0]) * (giu[2][2] - giu[0][2]), g2 = [punto(n - 1, 1), punto(n - 1, 2), punto(n, 1)], verso = gira || (g2[1][2] - g2[0][2]) * (g2[2][0] - g2[0][0]) - (g2[1][0] - g2[0][0]) * (g2[2][2] - g2[0][2])
     for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) {
       const [x, y, z] = punto(i, j), X = S.position.x + x * c + z * s, Z = S.position.z - x * s + z * c, Y = S.position.y + y, T = terreno(X, Z), su = Y - ap.altezza(X, Z), k = pieno(i, j) // su: quanto sta sopra la neve; si riporta sul terreno disegnato, se no fra un nodo e l'altro sprofonda e si vede il taglio
-      P.push(X, T + (k > 0 ? Math.max(su, 0.004) : Math.min(su, -0.012)), Z); C.push(1, 1, 1, Math.max(liscio(0.02, 0.6, k) * liscio(0, 0.05, su + 0.03), liscio(0.02, 0.1, su))); ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
+      P.push(X, T + (k > 0 ? Math.max(su, 0.004) : Math.min(su, -0.012)), Z); C.push(1, 1, 1, Math.max(liscio(0.02, 0.6, k) * liscio(-0.03, 0.05, su), liscio(0, 0.13, su))); ap.piste.vicina(X, Z, p); D.push(p.lat, Math.max(-4, Math.min(4, p.margine)), 0)
     }
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = b0 + i * (m + 1) + j, b = a + 1, d = a + m + 1, e = d + 1; if (verso > 0) I.push(a, b, d, b, e, d); else I.push(a, d, b, b, d, e) }
   }

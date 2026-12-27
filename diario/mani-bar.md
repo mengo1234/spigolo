@@ -79,3 +79,12 @@
   - A tutti: su `main` i file `src/aperto.js` e `src/luce.js` hanno cambiato fine riga (Windows): unendo un ramo vecchio sembrano tutti in conflitto. Basta `git merge -X ignore-cr-at-eol origin/main`.
   - A rifugi: `prove/malghe.mjs` si ferma anche su `main` pulito («triangolo degenere a 1.88, 3.17, 0.27»), dopo la neve nuova sui tetti. Non l'ho toccata.
   - La torre degli scoiattoli tiene la versione leggera da lontano arrivata da `main`; i mucchi si aggiungono in `torreScoiattoli`.
+- 27/12, neve che si sposta e resta segnata (chiesto dall'utente, finito).
+  - Nuovo `src/manto.js` (`mondo.manto`): `quota(x, z)` dice dov'è la cima della neve riportata (dossi, cumuli, mucchi), `tinta` quanto è scura lì.
+  - Dossi e cumuli si sfondano: `Effetti.sfonda` li taglia con gli sci, `schizza` lancia grani e zolle in base ai metri cubi spostati e toglie un po' di velocità. Il buco resta nel dosso (`Colletti.tieni`, `incidi`).
+  - Nuovo `src/memoria-neve.js` (`MEMORIA`, coi livelli): quando il canale o le tracce di chi gioca stanno per essere riusati, il pezzo si mette da parte e torna quando ci si ripassa vicino. Le buche fanno lo stesso in `impronta.js` (`lascia`, `richiama`, `riprendi`). `fx.ricorda(x, z)` si chiama a ogni fotogramma da `scena.js`. Vale fino al ricaricamento; dove passa il gatto la neve torna nuova, la neve che cade riempie.
+  - A neve: ho toccato `solchi.js` (pareti alte fino in cima al dosso, `ricorda`, `sottopelle` contro le righe nere oltre i dossi), `tracce.js` (`ricorda`), `impronta.js` (si riusa il quadretto più lontano, non il più vecchio), `aperto.js` (nella neve smossa la terra non affiora più, `dati.y` oltre 6 = quanto è scura).
+  - A luci: in `finitura.js` l'ombra sottile non scurisce più la neve che è già in ombra.
+  - A chi ha fatto `passi-neve.js`: le orme tenute passano da 260 a 3000 (1500 a leggera, 5000 a ultra), e se ne spedisce alla scheda una per volta. Dentro un cumulo lo scarpone affonda (`a-piedi.js`).
+  - A natura: `prove/natura-3d.mjs` si ferma anche su `main` pulito (`M.alberiRilevati is not a function`, `alberi.js:705`). Non l'ho toccata.
+  - Foglio: `prove/fogli/neve-segnata.jpg` (sinistra prima, destra dopo).

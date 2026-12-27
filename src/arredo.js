@@ -56,7 +56,7 @@ export function rete(punti, colore = '#e8581c', alto = 1.3, quota = () => 0) {
       }
       if (prima) { filo(prima.su, su, 0.011, 0x7d1712, ferri); if (k % SOTTO === 0 || SOTTO < 3) filo(prima.palo.giu, giu, 0.009, 0x7d1712, ferri) }
       if (k % SOTTO === 0) {
-        if (!i || k) { const h = alto + 0.32, a = 0.07 * (sbalzo(seme + k * 3.3) - 0.5), b = 0.07 * (sbalzo(seme + k * 7.7) - 0.5); ferri.push([new THREE.CylinderGeometry(0.02, 0.026, h + 0.3, 6, 1, true), 0xc3251c, X, y + h / 2 - 0.15, Z, a, 0, b], [cil(0.028, 0.024, 0.09, 6), 0xf2a316, X - b * h * 0.5, y + h + 0.02, Z + a * h * 0.5], [new THREE.ConeGeometry(0.2, 0.17, 7, 1, true), 0xe9eff7, X, y + 0.06, Z]) }
+        if (!i || k) { const h = alto + 0.32, a = 0.07 * (sbalzo(seme + k * 3.3) - 0.5), b = 0.07 * (sbalzo(seme + k * 7.7) - 0.5); ferri.push([new THREE.CylinderGeometry(0.02, 0.026, h + 0.3, 10, 1, true), 0xc3251c, X, y + h / 2 - 0.15, Z, a, 0, b], [cil(0.028, 0.024, 0.09, 6), 0xf2a316, X - b * h * 0.5, y + h + 0.02, Z + a * h * 0.5], [new THREE.ConeGeometry(0.2, 0.17, 7, 1, true), 0xe9eff7, X, y + 0.06, Z]) }
         prima = { su, palo: { giu } }
       } else prima = { su, palo: prima.palo }
     }
@@ -72,7 +72,7 @@ export function corda(punti, quota = () => 0, colori = [0xd3231f, 0xf4f5f2]) {
   const p = [], fiocchi = []; let n = 0
   for (let i = 0; i < punti.length; i++) {
     const [x, z] = punti[i], y = quota(x, z), S = (q) => [q[0], quota(q[0], q[1]) + 0.92, q[1]]
-    p.push([new THREE.CylinderGeometry(0.018, 0.024, 1.35, 5, 1, true), 0xb98a4e, x, y + 0.4, z, 0.1 * (sbalzo(x) - 0.5), 0, 0.1 * (sbalzo(z) - 0.5)], [new THREE.ConeGeometry(0.17, 0.14, 6, 1, true), 0xe9eff7, x, y + 0.04, z])
+    p.push([new THREE.CylinderGeometry(0.018, 0.024, 1.35, 9, 1, true), 0xb98a4e, x, y + 0.4, z, 0.1 * (sbalzo(x) - 0.5), 0, 0.1 * (sbalzo(z) - 0.5)], [new THREE.ConeGeometry(0.17, 0.14, 6, 1, true), 0xe9eff7, x, y + 0.04, z])
     if (i + 1 === punti.length) break
     const a = S(punti[i]), b = S(punti[i + 1]), q = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 0.62 * t * (1 - t), a[2] + (b[2] - a[2]) * t], giro = Math.atan2(-(b[2] - a[2]), b[0] - a[0])
     for (let k = 0; k < 4; k++) { filo(q(k / 4), q((k + 1) / 4), 0.009, k % 2 ? 0x1b1e22 : 0xe6b81d, p); const c = q((k + 0.5) / 4), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-0.09, 0, 0, 0.09, 0, 0, 0, -0.27, 0.05, 0.09, 0, 0.001, -0.09, 0, 0.001, 0, -0.27, 0.051], 3)); g.computeVertexNormals(); fiocchi.push([g, colori[n++ % 2], ...c, 0.2 * (sbalzo(n) - 0.5), giro, 0]) }
@@ -205,7 +205,7 @@ export function portale(nome, sotto) {
   G.add(new THREE.Mesh(facce, m(fila)))
   const ferro = []
   for (const s of [-1, 1]) ferro.push([cil(0.07, 0.07, 3.85, 10), 0x9aa4ae, s * 4.16, 1.92, 0])
-  ferro.push([cil(0.04, 0.04, 8.3, 8), 0x9aa4ae, 0, 3.86, 0, 0, 0, PI / 2])
+  ferro.push([cil(0.04, 0.04, 8.3, 14), 0x9aa4ae, 0, 3.86, 0, 0, 0, PI / 2])
   const o = new THREE.Mesh(colorati(ferro), palo()); o.castShadow = true; G.add(o); su.castShadow = true
   return G
 }
@@ -215,7 +215,7 @@ export function tornelli(z = 7.6) {
   const p = []
   for (const x of [-3.1, -1.9, -0.6, 0.6, 1.9, 3.1]) {
     p.push([box(0.2, 1.02, 0.36), 0x8b949c, x, 0.51, z], [box(0.22, 0.2, 0.4), 0x1a2029, x, 1.1, z], [box(0.08, 0.05, 0.02), 0x35e06a, x, 1.12, z + 0.21], [box(0.14, 0.09, 0.02), 0x2f7fd6, x, 0.86, z + 0.19])
-    if (x < 3) for (const y of [0.55, 0.85]) p.push([cil(0.022, 0.022, 0.8, 6), 0xd7dde3, x + 0.5, y, z - 0.1, 0, 0.25, PI / 2])
+    if (x < 3) for (const y of [0.55, 0.85]) p.push([cil(0.022, 0.022, 0.8, 10), 0xd7dde3, x + 0.5, y, z - 0.1, 0, 0.25, PI / 2])
   }
   const o = new THREE.Mesh(colorati(p), palo()); o.castShadow = o.receiveShadow = true; return o
 }
@@ -255,9 +255,9 @@ export function cartelliPiloni(piloni) {
 // ───────── Innevamento: lance alte e cannoni a ventola, con i materassi attorno al piede
 export function cannoni() {
   const ALU = 0xb8c0c8, BLU = 0x1657b8, GIALLO = 0xe8b216, NERO = 0x14171b, CALCE = 0x8f8f8a
-  const lancia = colorati([[cil(0.45, 0.55, 0.5, 10), CALCE, 0, 0, 0], [cil(0.11, 0.13, 1.7, 8), ALU, 0, 1.05, 0], [cil(0.34, 0.36, 1.35, 12), BLU, 0, 0.95, 0],
-    [cil(0.045, 0.085, 8.2, 8), ALU, 0, 5.55, 1.25, 0.31], [cil(0.02, 0.02, 4.4, 5), ALU, 0, 3.45, 0.2, 0.19], [cil(0.1, 0.07, 0.34, 8), NERO, 0, 9.45, 2.52, 0.31],
-    [box(0.34, 0.5, 0.26), GIALLO, 0.34, 0.6, -0.14], [cil(0.02, 0.02, 1.1, 5), NERO, 0.3, 0.3, -0.1, 0, 0, 1.1]])
+  const lancia = colorati([[cil(0.45, 0.55, 0.5, 10), CALCE, 0, 0, 0], [cil(0.11, 0.13, 1.7, 14), ALU, 0, 1.05, 0], [cil(0.34, 0.36, 1.35, 12), BLU, 0, 0.95, 0],
+    [cil(0.045, 0.085, 8.2, 14), ALU, 0, 5.55, 1.25, 0.31], [cil(0.02, 0.02, 4.4, 9), ALU, 0, 3.45, 0.2, 0.19], [cil(0.1, 0.07, 0.34, 16), NERO, 0, 9.45, 2.52, 0.31],
+    [box(0.34, 0.5, 0.26), GIALLO, 0.34, 0.6, -0.14], [cil(0.02, 0.02, 1.1, 8), NERO, 0.3, 0.3, -0.1, 0, 0, 1.1]])
   const ventola = colorati([[cil(0.5, 0.6, 0.5, 10), CALCE, 0, 0, 0], [cil(0.14, 0.18, 2.7, 10), ALU, 0, 1.5, 0], [cil(0.42, 0.45, 1.7, 12), BLU, 0, 1.05, 0],
     [box(0.16, 0.5, 0.16), NERO, -0.6, 3.0, 0], [box(0.16, 0.5, 0.16), NERO, 0.6, 3.0, 0], [box(1.36, 0.14, 0.2), NERO, 0, 2.78, 0],
     [new THREE.CylinderGeometry(0.56, 0.6, 1.15, 16, 1, true), GIALLO, 0, 3.22, 0.05, 1.38], [new THREE.TorusGeometry(0.57, 0.05, 6, 18), NERO, 0, 3.33, 0.62, -0.19], [new THREE.TorusGeometry(0.6, 0.045, 6, 18), GIALLO, 0, 3.11, -0.52, -0.19],

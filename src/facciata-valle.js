@@ -14,9 +14,40 @@ const T = (k, c) => ({ k, c }), LASTRA = T('cupola', 0x86a0b4), SCI = [0xc4242a,
 const sci = (L) => griglia(6, 1, (i, j) => { const t = i / 6, w = 0.052 - 0.016 * Math.sin(t * PI) - (i === 6 ? 0.03 : 0); return [(j ? 1 : -1) * w, t * L, 0.10 * morbido(0.82, 1, t) ** 1.5 + 0.02] })
 const scarpone = () => griglia(3, 6, (i, j) => { const a = j / 6 * 2 * PI, [y, rx, rz, z] = [[0, 0.055, 0.15, 0.03], [0.09, 0.058, 0.14, 0.02], [0.15, 0.052, 0.075, -0.05], [0.33, 0.05, 0.068, -0.03]][i]; return [Math.sin(a) * rx, y, Math.cos(a) * rz + z] })
 
+/** La pelle della facciata sulla strada: finestre a nastro vere (imbotte di lamiera, telaio, vetro, tende a lamelle ognuna alla sua altezza, davanzale con la
+ *  neve), zoccolo di pietra, giunti dell'intonaco, scossalina e luci sotto la soletta, gronda coi pluviali, lampade fra i portoni. `buchi` = [da, a] dove lo zoccolo si ferma. */
+export function pelleFacciata(C, { x, w, davanti, su, buchi }) {
+  const lam = T('lucido', 0x3a3f45), chiara = T('metallo', 0xaeb4b8), tenda = C.dentro(T('metallo', 0xb9bec2)), nero = C.dentro(T('opaco', 0x14181c)), pietra = T('cemento', 0x6f6d69), giunto = T('opaco', 0x9b9993), z0 = davanti
+  const imbotti = [], vetri = [], telai = [], lamelle = [], fondi = [], soglie = [], neve = [], n = Math.floor((w - 5) / 5.4), p = 5.4, X0 = x - (n - 1) * p / 2, L = 4.5, H = 1.2, Y = 4.72
+  for (let k = 0; k < n; k++) {
+    const c = X0 + k * p, q = 4 // quattro ante per finestra
+    for (const l of [-1, 1]) imbotti.push([box(L + 0.24, 0.09, 0.2), c, Y + l * (H / 2 + 0.045), z0 + 0.1], [box(0.09, H, 0.2), c + l * (L / 2 + 0.045), Y, z0 + 0.1])
+    fondi.push([box(L, H, 0.02), c, Y, z0 + 0.012]); vetri.push([new THREE.PlaneGeometry(L, H), c, Y, z0 + 0.085])
+    for (let i = 0; i <= q; i++) telai.push([box(i % q ? 0.075 : 0.06, H, 0.07), c - L / 2 + i * L / q, Y, z0 + 0.095]); for (const l of [-1, 1]) telai.push([box(L, 0.06, 0.07), c, Y + l * (H / 2 - 0.03), z0 + 0.095])
+    for (let i = 0; i < q; i++) { const a = sorte(k * 7 + i * 3), giu = a > 0.72 ? 1 : a > 0.4 ? 0.2 + 0.5 * sorte(k + i * 11) : 0.12, m = Math.round(giu * 17), u = c - L / 2 + (i + 0.5) * L / q; for (let j = 0; j < m; j++) lamelle.push([box(L / q - 0.12, 0.012, 0.045), u, Y + H / 2 - 0.08 - j * (H - 0.14) / 17, z0 + 0.135, giu > 0.9 ? 0.95 : 0.35, 0, 0]); if (m) lamelle.push([box(L / q - 0.11, 0.03, 0.03), u, Y + H / 2 - 0.08 - m * (H - 0.14) / 17, z0 + 0.135]) }
+    soglie.push([box(L + 0.34, 0.035, 0.3), c, Y - H / 2 - 0.1, z0 + 0.15, 0.08, 0, 0]); neve.push([mergiato(L + 0.2, 0.16, 0.075, k), c, Y - H / 2 - 0.082, z0 + 0.21])
+  }
+  C.add(fondi, nero, false); C.add(vetri, C.vetro, false); C.add(imbotti, lam); C.add(telai, C.dentro(lam), false); C.minuto(lamelle, tenda); C.add(soglie, lam, false); C.add(neve, C.neve, false)
+  // lo zoccolo di lastre, con la sua fuga ogni metro e venti
+  const lastre = []; let u = x - w / 2; while (u < x + w / 2 - 0.05) { const e = Math.min(u + 1.2, x + w / 2), m = (u + e) / 2, dentro = buchi.find(([a, b]) => m > a - 0.6 && m < b + 0.6); if (dentro) { if (dentro[0] - u > 0.25) lastre.push([box(dentro[0] - u - 0.012, 0.62, 0.05), (u + dentro[0]) / 2, 0.29, z0 + 0.022]); u = Math.max(e, dentro[1]); if (u < dentro[1] + 1e-3) u = dentro[1]; continue } lastre.push([box(e - u - 0.012, 0.62, 0.05), m, 0.29, z0 + 0.022]); u = e }
+  C.add(lastre, pietra, false)
+  // i giunti dell'intonaco: uno per travata, più quello orizzontale sopra i portoni
+  const fughe = [[box(w - 0.2, 0.014, 0.008), x, 3.62, z0 + 0.002]]; for (let k = 0; k <= n; k++) { const c = X0 + (k - 0.5) * p; if (!buchi.some(([a, b]) => c > a - 0.1 && c < b + 0.1)) fughe.push([box(0.014, 3.0, 0.008), c, 2.12, z0 + 0.002]); fughe.push([box(0.014, 2.6, 0.008), c, 4.92, z0 + 0.002]) }
+  C.minuto(fughe, giunto)
+  // la soletta che sporge: scossalina di lamiera, gocciolatoio, gronda, pluviali e faretti incassati
+  const bordo = z0 + 3.3, y = 3.82 + su, W = w + 1.2; C.add([[box(W + 0.06, 0.09, 0.07), x, y + 0.225, bordo + 0.02], [box(W + 0.02, 0.05, 0.03), x, y - 0.2, bordo + 0.012]], lam, false)
+  C.minuto([[box(W - 0.3, 0.02, 0.03), x, y - 0.222, bordo - 0.16]], nero); const luci = [], ghiere = []; for (let k = 0; k < n * 2; k++) { const c = X0 - p / 4 + k * p / 2; luci.push([cil(0.07, 0.012, 14), c, y - 0.232, z0 + 1.7]); ghiere.push([cil(0.095, 0.02, 14), c, y - 0.228, z0 + 1.7]) } C.minuto(ghiere, chiara); C.minuto(luci, C.luce)
+  const mezzo = Array.from({ length: n - 1 }, (_, k) => X0 + (k + 0.5) * p).filter((c) => !buchi.some(([a, b]) => c > a - 0.8 && c < b + 0.8)).sort((a, b) => Math.abs(a - x - w * 0.3) - Math.abs(b - x - w * 0.3))[0] ?? x + w / 2 - 0.7 // fra due finestre e mai davanti a un portone
+  const tubi = [], staffe = []; for (const c of [x - w / 2 + 0.35, x + w / 2 - 0.35, mezzo]) { tubi.push([cil(0.055, y - 0.25, 12), c, (y - 0.2) / 2 + 0.02, z0 + 0.12], [cil(0.055, 0.3, 12), c, 0.1, z0 + 0.2, 0.9, 0, 0]); for (const h of [0.7, 2.4, 4.0, 5.6]) staffe.push([cil(0.07, 0.035, 12), c, h, z0 + 0.12], [box(0.05, 0.03, 0.12), c, h, z0 + 0.06]) } C.add(tubi, chiara, false); C.minuto(staffe, lam)
+  // le lampade a muro, che illuminano sopra e sotto
+  const corpi = [], lumi = []; for (let k = 0; k < buchi.length; k++) for (const l of [-1, 1]) { const c = l < 0 ? buchi[k][0] - 0.55 : buchi[k][1] + 0.55; corpi.push([box(0.13, 0.34, 0.13), c, 2.25, z0 + 0.09]); for (const s of [-1, 1]) lumi.push([box(0.1, 0.01, 0.1), c, 2.25 + s * 0.173, z0 + 0.09]) } C.add(corpi, lam, false); C.minuto(lumi, C.luce)
+}
+/** Il cuscino di neve su un davanzale: tondo, con l'orlo che ondeggia. */
+const mergiato = (L, d, h, seme) => griglia(Math.round(L / 0.3), 5, (i, j) => { const t = i / Math.round(L / 0.3), v = j / 5, a = v * PI, e = Math.min(1, Math.min(t, 1 - t) * 9) ** 0.5, k = (0.75 + 0.35 * Math.sin(t * 13 + seme * 3) * Math.sin(t * 5 + seme)) * e; return [(t - 0.5) * L, h * k * Math.sin(a) ** 0.7, Math.cos(a) * d * (0.8 + 0.2 * k)] })
+
 /** Il piano terra: il muro di prima, con una nicchia vera dove stanno le vetrine del noleggio. */
 export function negozio(C, { x, z, w, d, davanti, su = 0 }, scatola, intonaco, antracite) {
-  const a = x - 8.2, b = x + 7.35, y0 = 0.14, y1 = 2.72, P = 2.6, m = (a + b) / 2, L = b - a, fondo = davanti - P, D = C.dentro, A = 3.6 + su
+  const a = x - 8.2, b = x + 7.35, y0 = 0.14, y1 = 2.72, P = 2.6, m = (a + b) / 2, L = b - a, fondo = davanti - P, D = C.stanza, A = 3.6 + su
   C.add([[scatola(w, A, d - P, 0.05), x, A / 2, z - P / 2], [scatola(a - x + w / 2, A, P, 0.05), (a + x - w / 2) / 2, A / 2, davanti - P / 2], [scatola(x + w / 2 - b, A, P, 0.05), (b + x + w / 2) / 2, A / 2, davanti - P / 2],
     [box(L, A - y1, P), m, (A + y1) / 2, davanti - P / 2]], intonaco)
   C.add([[box(L, y0 + 0.4, P), m, (y0 - 0.4) / 2, davanti - P / 2]], C.cemento, false)
@@ -31,10 +62,10 @@ export function negozio(C, { x, z, w, d, davanti, su = 0 }, scatola, intonaco, a
   // dentro: le rastrelliere piene di sci contro la parete, le mensole cogli scarponi e i caschi, il banco
   const file = SCI.map(() => []), boot = [], caschi = [[], []], legno = [], ferri = []
   for (let u = a + 0.25, k = 0; u < b - 0.2; u += 0.125, k++) { const r = (u - a) / L; if (r > 0.33 && r < 0.66) continue; if (sorte(k * 3 + 1) < 0.12) continue; file[Math.floor(sorte(k >> 1) * SCI.length)].push([sci(1.55 + 0.25 * sorte(k)), u, y0 + 0.12, fondo + 0.16, -0.05]) }
-  file.forEach((q, i) => C.minuto(q, T('lucidoD', SCI[i])))
+  file.forEach((q, i) => C.minuto(q, T('lucidoS', SCI[i])))
   for (const [c, l] of [[a + L * 0.165, L * 0.33], [b - L * 0.17, L * 0.34]]) ferri.push([box(l, 0.05, 0.05), c, y0 + 1.25, fondo + 0.09], [box(l, 0.07, 0.3), c, y0 + 0.08, fondo + 0.2])
   for (let q = 0; q < 4; q++) { const y = y0 + 0.35 + q * 0.5; legno.push([box(L * 0.32, 0.03, 0.36), m, y, fondo + 0.23]); for (let k = 0; k < 11; k++) { const u = m - L * 0.15 + k * L * 0.03; if (q < 3) { for (const s of [-1, 1]) boot.push([scarpone(), u + s * 0.07, y + 0.015, fondo + 0.22]) } else caschi[k % 2].push([new THREE.SphereGeometry(0.115, 10, 6, 0, 2 * PI, 0, PI * 0.6), u, y + 0.03, fondo + 0.22]) } }
-  C.minuto(boot, T('lucidoD', 0x2c3138)); C.minuto(caschi[0], T('lucidoD', 0xe9edf1)); C.minuto(caschi[1], T('lucidoD', 0xb3282a)); C.minuto(ferri, D(C.antracite))
+  C.minuto(boot, T('lucidoS', 0x2c3138)); C.minuto(caschi[0], T('lucidoS', 0xe9edf1)); C.minuto(caschi[1], T('lucidoS', 0xb3282a)); C.minuto(ferri, D(C.antracite))
   C.add([[box(2.6, 0.95, 0.6), a + 3.1, y0 + 0.5, davanti - 1.35], [box(2.2, 0.42, 0.42), b - 3.0, y0 + 0.24, davanti - 1.2]], D(C.larice2), false); legno.push([box(2.72, 0.05, 0.7), a + 3.1, y0 + 1.0, davanti - 1.35]); C.minuto(legno, D(C.larice3))
   C.minuto([[box(0.44, 0.28, 0.03), a + 2.7, y0 + 1.24, davanti - 1.35, 0, 0.3], [box(0.05, 0.12, 0.05), a + 2.7, y0 + 1.08, davanti - 1.35]], D(C.antracite))
   C.add([-0.36, 0, 0.36].map((k) => [box(L * 0.28, 0.03, 0.18), m + k * L * 0.92, y1 - 0.03, davanti - 1.3]), C.luce, false)
@@ -42,7 +73,7 @@ export function negozio(C, { x, z, w, d, davanti, su = 0 }, scatola, intonaco, a
 
 /** Il piano alto: due sale lunghe quanto la facciata, davanti e dietro, divise dal corpo dei servizi. */
 export function salaAlta(C, { px, pw, zc, pd, su = 0 }, scatola) {
-  const D = C.dentro, y0 = 4.05 + su, y1 = 7.35 + su, P = 5.2, Y = (y0 + y1) / 2, H = y1 - y0
+  const D = C.stanza, y0 = 4.05 + su, y1 = 7.35 + su, P = 5.2, Y = (y0 + y1) / 2, H = y1 - y0
   C.add([[scatola(pw - 1.2, H + 0.3, pd - 2 * P), px, Y + 0.15, zc]], D(T('legno', 0xd9b483))); C.add([[box(pw, 0.05, pd), px, y0 + 0.03, zc]], D(C.cemento2), false)
   C.add([1, -1].map((l) => [new THREE.PlaneGeometry(pw, H), px, Y, zc + l * (pd / 2 - 0.03), 0, l > 0 ? 0 : PI]).concat([1, -1].map((l) => [new THREE.PlaneGeometry(pd, H), px + l * (pw / 2 - 0.03), Y, zc, 0, l * PI / 2])), LASTRA, false)
   const colonne = [], gialli = [], luci = [], stuoie = [], tavoli = [], gambe = [], sedie = [], porte = [], assi = []

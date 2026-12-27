@@ -97,8 +97,8 @@ export function insegnaEdelweiss(C, M) {
     C.tondo([0,4.11,.615], [0,4.11,.663], .092, M.ferroA, 10, .069)
     stella(C,M,0,4.11,.666,.226,true)
     const scuro = { colore: '#24170e', corsivo:true, serif:true, stile:'incisa', alto:.073 }
-    C.scritta('Willkommen in der', 2.945, 0, 3.747, fronte+.008, scuro)
+    C.scritta('Willkommen in der', 2.945, 0, 3.792, fronte+.008, scuro)
     C.scritta('EDELWEISSHÜTTE', 4.427, 0, 3.461, fronte+.008, { colore:'#fff1d2', serif:true, stile:'rilievo', alto:.087 })
-    C.scritta('Jaufenpass     m. 2094', 3.245, 0, 3.236, fronte+.008, { ...scuro, alto: .064 })
+    C.scritta('Jaufenpass     m. 2094', 3.245, 0, 3.166, fronte+.008, { ...scuro, alto: .064 })
   })
 }

@@ -318,9 +318,22 @@
   "impronte-tutti": {"prima": 0, "dopo": 8, "foglio": "impronte-tutti.jpg", "nota": "Chi cammina, scappa o sta in piedi sulla neve lascia le orme, con lo stesso disegno di chi gioca ma più leggero. Non sull'asfalto; sul legno ci pensa orme-legno.js."},
   "bosco/sfumature": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Niente puntini fra un dettaglio e l'altro. Dove l'antialiasing manca del tutto il cambio è a scatti di un quarto."},
   "paese/alberi": {"prima": 4, "dopo": 8, "foglio": "rifugi-25-alberi-veri.jpg", "nota": "Rive del torrente, siepi e alberi soli come dal satellite; le latifoglie sono larici"},
+  "esterni/insegne dei rifugi": { "prima": 5, "dopo": 9, "foglio": "rifugi-insegne-vetri.jpg", "nota": "Lettere scolpite con lo smusso su tavole sagomate. I faretti non fanno ancora luce sul muro." },
+  "esterni/stanze dietro i vetri": { "prima": 4, "dopo": 8.5, "foglio": "rifugi-insegne-vetri.jpg", "nota": "Dieci stanze costruite in 3D, in scala e con la profondità. Molto di sbieco le righe del pavimento si piegano un poco." },
+  "esterni/striscione e bandierine": { "prima": 3, "dopo": 8.5, "foglio": "striscione-vento.jpg", "nota": "Tela appesa al cavo coi moschettoni, la muove il vento del posto." },
+  "esterni/facciata a valle": { "prima": 6, "dopo": 8.5, "foglio": "stazioni-esterni.jpg", "nota": "Finestre a nastro con le tende a lamelle, scossalina, pluviali, lampade. Gli uffici dietro restano semplici." },
+  "esterni/vele a monte": { "prima": 4, "dopo": 8.5, "foglio": "stazioni-esterni.jpg", "nota": "Vele a goccia con stecca e base, mosse dal vento." },
   "stazione/finestre-nastro": {"prima": 3, "dopo": 8, "foglio": "rifugi-26-stazione-finestre.jpg", "nota": "Vetro scuro con telaio, ante e davanzale al posto dei riquadri bianchi"},
   "bosco/posizioni": {"prima": 3, "dopo": 9, "foglio": "rifugi-27-alberi-montagna.jpg", "nota": "Ogni albero dove sta davvero: rilievo laser della Provincia e foto aerea 2023. Le specie restano decise dalla quota."},
   "piste/tracciati": {"prima": 5, "dopo": 8, "foglio": "rifugi-28-piste-vere.jpg", "nota": "Nel bosco centro e larghezza seguono il corridoio vero. Sui prati alti resta la larghezza fissa."},
   "bosco/specie": {"prima": 4, "dopo": 7, "foglio": "rifugi-30-specie.jpg", "nota": "Specie dalla foto all'infrarosso e dalla carta dei boschi della Provincia; latifoglie lungo torrente, strada e siepi. Manca la forma di una latifoglia spoglia: per ora è il larice."},
-  "piste/prati-alti": {"prima": 5, "dopo": 9, "foglio": "rifugi-29-piste-alte.jpg", "nota": "Larghezza e centro dal registro ufficiale delle piste, dal terreno spianato visto dal laser e dai cespugli nella foto. Isole fuori pista rispettate."}
+  "piste/prati-alti": {"prima": 5, "dopo": 9, "foglio": "rifugi-29-piste-alte.jpg", "nota": "Larghezza e centro dal registro ufficiale delle piste, dal terreno spianato visto dal laser e dai cespugli nella foto. Isole fuori pista rispettate."},
+  "esterni/steccati e ringhiere": {"prima": 4, "dopo": 8.5, "foglio": "steccati-portali.jpg", "nota": "Pali e mezzi tronchi uno diverso dall'altro, stanghe sfalsate e inchiodate, neve a mucchi. Da lontano resta la versione semplice."},
+  "esterni/transenne e casotti": {"prima": 4, "dopo": 8.5, "foglio": "steccati-portali.jpg", "nota": "Transenne coi piedi e le sbarre tonde, casotto di tavole vere coi cantonali."},
+  "percorsi/portali": {"prima": 4, "dopo": 8, "foglio": "steccati-portali.jpg", "nota": "Corteccia, anelli sulla testa segata, sassi scolpiti, tabella di tavole. Il fusto è liscio di profilo: la corteccia è disegnata, non scavata."},
+  "rifugi/braciere Rinneralm": {"prima": 3, "dopo": 8.5, "foglio": "steccati-portali.jpg", "nota": "Fuoco a lingue, tizzoni, cappa e piastre imbullonate. La fiamma non illumina ancora la gente attorno."},
+  "esterni/bandiere": {"prima": 3, "dopo": 8.5, "foglio": "bandiere-vento.jpg", "nota": "Stoffa cucita che pende con la calma, si apre con la brezza e si tende in bufera. Quella di un'asta non tocca mai l'asta né si attorciglia."},
+  "festa/lampadine e pali": {"prima": 4, "dopo": 8, "foglio": "bandiere-vento.jpg", "nota": "Vetro dipinto col portalampada, pali di larice con la corteccia. Le lampadine non colorano ancora le assi sotto."},
+  "rifugi/finestre di notte": {"prima": 2, "dopo": 8.5, "foglio": "notte-lumi.jpg", "nota": "Stanze calde che si leggono da fuori, qualche finestra dorme. Prima spente o bruciate a macchie."},
+  "rifugi/fuochi, lanterne e stufe": {"prima": 3, "dopo": 8, "foglio": "notte-lumi.jpg", "nota": "Schiariscono neve, muri e gente e il fuoco trema. Non fanno ombre proprie."}
 }
