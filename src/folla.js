@@ -357,7 +357,7 @@ export function misureTeste(lod = 0) {
 // ───────── Il corpo
 const BUSTO = [[0, 0.188, 0.142], [0.14, 0.182, 0.136], [0.33, 0.162, 0.118], [0.52, 0.164, 0.12], [0.72, 0.19, 0.128], [0.84, 0.196, 0.118], [0.92, 0.15, 0.098], [0.97, 0.094, 0.082], [1, 0.07, 0.07]]
 const MANICA = [[0, 0.03, 0.035], [0.07, 0.07, 0.076], [0.16, 0.078, 0.082], [0.34, 0.066, 0.069], [0.52, 0.058, 0.061], [0.62, 0.062, 0.064], [0.86, 0.049, 0.051], [1, 0.045, 0.047]]
-import { bacino, orloGiacca } from './bacino-sagome.js'
+import { bacino, orloGiacca, alzaOrlo } from './bacino-sagome.js'
 import { pantalone } from './pantaloni-sagome.js'
 /** Gli anelli del busto: orlo, pancia, fascia a punta sul petto, carré col filetto. Fissi: li colora la fantasia. */
 function tagliBusto(lod) {
@@ -376,7 +376,9 @@ function lineaBusto(J, C) {
   const assi = (t) => J.assB.clone().lerp(J.sx, limita((t - 0.15) / 0.6, 0, 1)).normalize()
   const raggi = (t, a) => { const [rx, rz] = tab(BUSTO, t), g = 1 + (C.piuma && t < 0.93 ? 0.085 * Math.abs(Math.sin(t * 7 * Math.PI)) + 0.02 : 0), l = t < 0.6 ? C.largo : 1 + (C.largo - 1) * 0.5, petto = C.donna && Math.sin(a) > 0 ? 0.018 * Math.exp(-(((t - 0.66) / 0.1) ** 2)) * Math.sin(a) : 0; return [rx * g * l * (C.donna ? 0.94 : 1), rz * g * l + petto] }
   /** Il punto della giacca a quota t e angolo a, spostato di e verso fuori. */
-  const punto = (t, a, e = 0) => { const u = centro(Math.min(1, t + 0.04)).sub(centro(Math.max(0, t - 0.04))).normalize(), x = assi(t); x.addScaledVector(u, -x.dot(u)).normalize(); const f = V().crossVectors(x, u), [rx, rz] = raggi(t, a); return orloGiacca(J, C, t, a, centro(t).addScaledVector(x, Math.cos(a) * (rx + e)).addScaledVector(f, Math.sin(a) * (rz + e)), centro(t), e) }
+  const grezzo = (t, a, e = 0) => { const u = centro(Math.min(1, t + 0.04)).sub(centro(Math.max(0, t - 0.04))).normalize(), x = assi(t); x.addScaledVector(u, -x.dot(u)).normalize(); const f = V().crossVectors(x, u), [rx, rz] = raggi(t, a); return centro(t).addScaledVector(x, Math.cos(a) * (rx + e)).addScaledVector(f, Math.sin(a) * (rz + e)) }
+  alzaOrlo(J, C, (a) => grezzo(0, a))
+  const punto = (t, a, e = 0) => orloGiacca(J, C, t, a, grezzo(t, a, e), centro(t), e)
   linee.set(J, (L = { centro, assi, raggi, punto })); return L
 }
 function busto(B, J, C, lod) {

@@ -20,7 +20,7 @@ export function fianchi(J, C) {
     }
     return f
   }
-  pronti.set(J, F = { campo, O, X, su, Z, piega: G.map((g) => Math.min(1, Math.hypot(Math.max(0, g.d[2]), .7 * g.d[0]))) }); return F
+  pronti.set(J, F = { campo, O, X, su, Z, piega: Math.max(...G.map((g) => Math.hypot(Math.max(0, g.d[2]), .7 * g.d[0]))) }); return F
 }
 /** Porta v sulla pelle: se è più dentro di `fuori` esce lungo la direzione che lo allontana da c. massimo = quanto può uscire, rientra = quanto può tornare in dentro se sporge. */
 export function appoggia(F, v, c, fuori, quale = 2, massimo = .07, rientra = 0) {
@@ -28,13 +28,28 @@ export function appoggia(F, v, c, fuori, quale = 2, massimo = .07, rientra = 0) 
   for (let q = 0; q < 8; q++) { P.copy(v).addScaledVector(D, s).sub(F.O); const m = fuori - F.campo(P.dot(F.X), P.dot(F.su), P.dot(F.Z), quale), era = s; s = Math.min(massimo, Math.max(-Math.min(rientra, l * .8), s + m)); if (Math.abs(s - era) < 1e-4) break }
   return v.addScaledVector(D, s)
 }
-/** Il fondo della giacca: dietro scende un po' di più, davanti sale quando la coscia si piega, e tutto l'orlo si posa sopra glutei e cosce. */
+/** Quanto deve salire l'orlo, angolo per angolo, perché la coscia piegata ci stia sotto: fino alla piega dell'anca, come una giacca vera che si appoggia in grembo.
+ *  grezzo(a) = il punto dell'orlo prima di posarsi. La linea si allarga e si liscia: la stoffa resta tesa fra una coscia e l'altra, senza denti. */
+const GIRO = 36, ALTEZZA = .19
+export function alzaOrlo(J, C, grezzo) {
+  const F = fianchi(J, C); if (J.seduto) return; let A = new Float32Array(GIRO)
+  const p = liscio(.34, .62, F.piega), basta = -.030 + .046 * p // in piedi la stoffa cede un po' e non sale
+  for (let j = 0; j < GIRO; j++) {
+    const a = j / GIRO * Math.PI * 2, w = liscio(-.30, .45 - .15 * p, Math.sin(a)); if (!w) continue
+    const v = grezzo(a).sub(F.O), x = v.dot(F.X), y = v.dot(F.su), z = v.dot(F.Z); let s = 0; while (s < ALTEZZA && F.campo(x, y + s, z) < basta) s += .008
+    A[j] = s * w
+  }
+  const B = A.map((_, j) => { let m = 0; for (let q = -5; q <= 5; q++) m = Math.max(m, A[(j + q + GIRO) % GIRO] * (1 - .014 * q * q)); return m * liscio(-.55, .55, Math.sin(j / GIRO * Math.PI * 2)) }); A = B // dai fianchi in là scende piano: dietro niente punta
+  for (let g = 0; g < 4; g++) A = A.map((q, j) => (A[(j + GIRO - 1) % GIRO] + 2 * q + A[(j + 1) % GIRO]) / 4)
+  F.alza = (a) => { const q = ((a / (Math.PI * 2)) % 1 + 1) % 1 * GIRO, j = Math.floor(q), t = q - j; return A[j % GIRO] * (1 - t) + A[(j + 1) % GIRO] * t }
+}
+/** Il fondo della giacca: dietro scende un po' di più, davanti sale fino alla piega dell'anca, e tutto l'orlo si posa sopra glutei e cosce. */
 export function orloGiacca(J, C, t, a, v, c, e = 0) {
-  if (t > .62) return v; const F = fianchi(J, C), alto = 1 - liscio(0, .40, t), s = Math.sin(a), dietro = Math.max(0, -s), davanti = Math.max(0, s), l = liscio(-.5, .5, Math.cos(a)), piega = F.piega[1] + (F.piega[0] - F.piega[1]) * l
-  const su = J.seduto ? 0 : alto * ((C.largo > 1 ? .175 : .115) * piega * davanti - .062 * dietro ** 1.5); W.copy(c).addScaledVector(F.su, su); v.addScaledVector(F.su, su)
+  if (t > .62) return v; const F = fianchi(J, C), alto = 1 - liscio(0, .44, t), s = Math.sin(a), dietro = Math.max(0, -s), sale = J.seduto ? 0 : F.alza?.(a) ?? 0
+  const su = J.seduto ? 0 : sale * (1 - liscio(0, .62, t)) - alto * .034 * dietro; W.copy(c).addScaledVector(F.su, su); v.addScaledVector(F.su, su)
   // la giacca cade dritta: in vita la stoffa resta staccata dal corpo invece di stringere e riaprirsi a campana
   if (!J.seduto) { D.subVectors(v, W); const r = D.length() || 1; v.addScaledVector(D, .024 * liscio(.02, .26, t) * (1 - liscio(.36, .62, t)) * (.55 + .45 * Math.abs(Math.cos(a))) / r) }
-  return appoggia(F, v, W, .010 + .004 * alto + (.012 + .020 * piega) * davanti * alto + e, 2, J.seduto ? .03 : .12)
+  return appoggia(F, v, W, .012 + .006 * alto + e, 2, J.seduto ? .03 : .12, .30 * sale * alto) // salendo si stringe al corpo, se no si apre a gonnellina
 }
 export function bacino(B, J, C, lod, griglia, zona, uv) {
   const n = LAT[lod], m = LON[lod], F = fianchi(J, C)

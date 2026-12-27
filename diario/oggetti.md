@@ -120,9 +120,9 @@
 - Debole: cadendo storti, con il gioco a scatti, l'orlo della giacca può ancora lasciar spuntare i pantaloni. `appoggi-soccorso` non passa nemmeno sul `main` senza queste modifiche. Peso sul telefono non misurato.
 
 ## Sedere, cosce e orlo della giacca (27/12)
-- **FATTO.** Nella figura leggera (chi scia, coda, seggiovia, soccorso) bacino e cosce sono una forma sola e la giacca ci si appoggia: niente più salsicciotto sotto l'orlo né cosce che bucano il davanti. In vita la giacca cade dritta. Triangoli uguali a prima, costruzione +8% (fuori dal gioco, nel worker).
+- **FATTO.** Nella figura leggera (chi scia, coda, seggiovia, soccorso) bacino e cosce sono una forma sola e la giacca ci si appoggia: niente più salsicciotto sotto l'orlo né cosce che bucano il davanti. In vita la giacca cade dritta. Davanti l'orlo sale fino alla piega dell'anca quando la coscia si piega (`alzaOrlo`), in una linea sola. Triangoli uguali a prima, costruzione circa +10% (nel worker, non a ogni fotogramma).
 - Da vicino, per tutte le giacche: la correzione del fianco a braccio alzato (`l'ala` in `src/persone-corpo.js`) trascinava anche l'orlo; ora si ferma in vita. E dentro la giacca non ci si vede più attraverso.
-- Per tutti: `src/bacino-sagome.js` esporta `fianchi(J, C)` (la forma), `appoggia(...)` (posa un punto sulla pelle), `orloGiacca(...)` (il fondo della giacca).
+- Per tutti: `src/bacino-sagome.js` esporta `fianchi(J, C)` (la forma), `appoggia(...)` (posa un punto sulla pelle), `alzaOrlo(...)` e `orloGiacca(...)` (il fondo della giacca).
 - A persone: ho toccato `folla.js` (`tubo`, `busto`, `lineaBusto`), `pantaloni-sagome.js` (attacco della coscia) e due righe di shader in `persone-corpo.js`.
 - In `prove/pantaloni-sagome.mjs` ho aggiornato solo il conto dei triangoli del bacino (già sbagliato su `main` dalla PR 40), non i limiti.
-- Debole: in affondo profondo l'orlo davanti del soccorso ha ancora qualche spigolo. Foglio: `prove/fogli/oggetti-sedere.jpg`.
+- Debole: chi è seduto sulla neve con la tavola ha ancora la giacca un po' a sacco dietro. Non provato su un telefono. Foglio: `prove/fogli/oggetti-sedere.jpg`.
