@@ -14,8 +14,8 @@ import { perLivello } from './qualita.js'
 import { vivo } from './vivo.js'
 
 /** pezzi: quante assi e pannelli; oggetti: quante bottiglie, tazze e macchine; fila: quante assi restano insieme; scatole: per gli urti di ogni pezzo; ms: al fotogramma, per prepararsi mentre il mezzo arriva. */
-export const MISURE = { pezzi: 40, oggetti: 16, fila: 2, scatole: 6, ms: 2, vicino: 45 }
-perLivello(MISURE, { leggera: { pezzi: 13, oggetti: 5, fila: 5, scatole: 3, ms: 1 }, media: { pezzi: 23, oggetti: 10, fila: 3, scatole: 4, ms: 1.4 }, ultra: { pezzi: 52, oggetti: 26, fila: 1, scatole: 8, ms: 3 } })
+export const MISURE = { pezzi: 40, oggetti: 16, fila: 2, scatole: 6, ms: 2, vicino: 45, muri: 3 }
+perLivello(MISURE, { leggera: { pezzi: 13, oggetti: 5, fila: 5, scatole: 3, ms: 1, muri: 2 }, media: { pezzi: 23, oggetti: 10, fila: 3, scatole: 4, ms: 1.4, muri: 2.5 }, ultra: { pezzi: 52, oggetti: 26, fila: 1, scatole: 8, ms: 3, muri: 4 } })
 /** serve: joule per aprirlo; regge: metri al secondo sotto cui la motoslitta non rompe niente; torna: secondi e metri prima che lo ricostruiscano. */
 export const TENUTA = { serve: 52000, slitta: 9, torna: 45, lontano: 230 }
 /** Pianta (coordinate del banco): da −x a x, da z0 a z1; sopra spunta il tetto. */
@@ -113,6 +113,8 @@ export class Rovina {
     const B = this.B; if (this.rotto || B.pronta < 0) return false; if (this.di !== B.casa.geometry) { this.scorda(); this.di = B.casa.geometry; this.lavoro = this.lavora() } if (this.pronta) return true
     const t = performance.now(); while (!this.lavoro.next().done) if (performance.now() - t > ms) return false; this.lavoro = null; return (this.pronta = true)
   }
+  /** I muri del rifugio lì accanto, su cui i pezzi sbatteranno: mobili.js li prepara con calma (un minuto e più), e se servono prima si ferma tutto. Con qualcuno così vicino si va più svelti. */
+  muri() { const O = this.M.mobili, p = this.B.qui; for (const g of O?.gruppi ?? []) if (g.pezzi.length && Math.hypot(g.x - p.x, g.z - p.z) < 60) { const Z = O.zuppa(g); if (!Z.pronta) { Z.avanti(MISURE.muri); return false } } return true }
   scorda() { for (const p of [...this.pezzi, { g: this.resti }]) p.g?.traverse((o) => o.geometry?.dispose()); this.resti?.removeFromParent(); for (const p of this.pezzi) p.g.removeFromParent(); this.pezzi = []; this.resti = null; this.pronta = false; this.di = null; this.lavoro = null }
 
   // ───────── Gli urti
@@ -175,7 +177,7 @@ export class Rovina {
   inclina(a, b) { const B = this.B; Q.setFromEuler(EU.set(a, 0, b)); for (const o of [B.casa, B.dentro, B.vetri, B.carte, B.fuoco]) o.quaternion.copy(Q); B.insegna.quaternion.copy(Q); B.insegna.position.copy(this.posto ??= B.insegna.position.clone()).applyQuaternion(Q); this.storto = a !== 0 || b !== 0 }
   passo(dt, x, z) {
     this.t += dt; if (!this.rotto) {
-      const Z = this.M.mezzi?.q; if (Z?.f && this.lontano(Z.f.x, Z.f.z) < Math.max(MISURE.vicino, Math.abs(Z.f.v) * 7) || this.lontano(x, z) < MISURE.vicino) this.prepara(); /* anche a piedi: una granata non avvisa */ if (Z?.f && this.t > (this.via ?? 0) && this.lontano(Z.f.x, Z.f.z) < 16) this.scappano(Z.f); this.fatica = Math.max(0, this.fatica - dt * 900)
+      const Z = this.M.mezzi?.q; if (Z?.f && this.lontano(Z.f.x, Z.f.z) < Math.max(MISURE.vicino, Math.abs(Z.f.v) * 7) || this.lontano(x, z) < MISURE.vicino) { if (this.prepara()) this.muri() } /* anche a piedi: una granata non avvisa */ if (Z?.f && this.t > (this.via ?? 0) && this.lontano(Z.f.x, Z.f.z) < 16) this.scappano(Z.f); this.fatica = Math.max(0, this.fatica - dt * 900)
       if (this.trema > 0.004 || this.piega[0] || this.piega[1] || this.storto) { this.trema = this.trema > 0.004 ? this.trema * Math.exp(-dt * 3.2) : 0; const k = 0.022 * this.trema * Math.sin(this.t * 31); this.inclina(this.piega[0] + this.lato[0] * k, this.piega[1] + this.lato[1] * k) } return
     }
     this.nascondi(); const o = this.B.oste, g = o.gruppo; if (g?.pronto) g.calma = Math.min(g.calma, 9); else if (g) { o.via(); o.n = null } // finché è per terra nessuno torna a servire, nemmeno se ci si allontana e si torna

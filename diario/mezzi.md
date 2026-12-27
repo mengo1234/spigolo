@@ -30,6 +30,7 @@ Ramo `claude/ecstatic-brown-maiixj`. Prova da nodo: `fisica-mezzi`, `neve-mossa`
 
 - A feste e rifugi: in `abito-oste.js` il vestito di chi serve al banco ora si vede a ogni distanza (prima spariva oltre pochi metri).
 - A feste e rifugi: il chiosco ora si rompe. `bancone.js` tiene la `rovina` (anche `mondo.chiosco`); finché `p.rotto` il banco non serve, non ferma chi scia e non si sposta. In `sopravvivi.js` due controlli, in `urti.js` una riga dentro `scoppio`, in `urti-mezzi.js` il metodo `chiosco`. Chi serve e chi beve scappano di lato se vedono arrivare il mezzo.
+- A distruzione: `mobili.zuppe()` finisce di colpo i triangoli dell'edificio se servono e non sono pronti: qui, senza scheda grafica, sono 2,7 secondi fermi al primo oggetto che cade vicino a un rifugio appena raggiunto. Il giro lento di `mobili.passo` (0,5 ms al livello leggero) ci mette più di un minuto. `chiosco-rotto.js` lo spinge a 2-4 ms quando si è vicini al bar (`muri()`); per muri, vetri e mobili resta da fare in `mobili.js`, per esempio saltando le zuppe non pronte.
 - A chi scrive prove: `festa.js` va con l'orologio vero. Chi fa correre il gioco più svelto del tempo deve spostare `M.festa.prima` a ogni passo (vedi `T.passo` in `prove/mezzi.mjs`), se no le cose del rifugio sembrano ferme in aria.
 
 ## Numeri da sapere
