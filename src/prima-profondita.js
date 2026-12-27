@@ -11,14 +11,14 @@ function gemello(m) {
   p.customProgramCacheKey = () => chiave + '-fondo'; return p
 }
 /** meshes: istanze che bucano il disegno. Tutte quelle che usano uno stesso materiale vanno passate insieme. Rende la funzione che rimette tutto com'era. */
-export function primaLaProfondita(meshes) {
+export function primaLaProfondita(meshes, { uguale = true, scosta = 0, campioni = true } = {}) {
   const M = new Map(), via = []
   for (const o of meshes) {
     const m = o.material; let g = M.get(m)
     if (!g) {
-      M.set(m, g = gemello(m)); const [f, k, c, w] = [m.depthFunc, m.onBeforeCompile, m.customProgramCacheKey, m.depthWrite], chiave = m.customProgramCacheKey()
+      M.set(m, g = gemello(m)); if (scosta) { g.polygonOffset = true; g.polygonOffsetFactor = g.polygonOffsetUnits = scosta } if (!campioni) g.alphaToCoverage = false; const [f, k, c, w] = [m.depthFunc, m.onBeforeCompile, m.customProgramCacheKey, m.depthWrite], chiave = m.customProgramCacheKey()
       m.onBeforeCompile = (s, r) => { k.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <common>', FERMO) }
-      m.customProgramCacheKey = () => chiave + '-colore'; m.depthFunc = THREE.EqualDepth; m.depthWrite = false; m.needsUpdate = true
+      m.customProgramCacheKey = () => chiave + '-colore'; if (uguale) { m.depthFunc = THREE.EqualDepth; m.depthWrite = false } m.needsUpdate = true
       via.push(() => { m.depthFunc = f; m.depthWrite = w; m.onBeforeCompile = k; m.customProgramCacheKey = c; m.needsUpdate = true; g.dispose() })
     }
     const p = new THREE.InstancedMesh(o.geometry, g, 0); p.frustumCulled = false; p.renderOrder = -3 + o.renderOrder * 0.01; p.matrixAutoUpdate = false

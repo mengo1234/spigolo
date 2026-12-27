@@ -1,9 +1,8 @@
-# quarta prova: gli alberi, prima la profondità e poi il colore
-G="node prove/giro-fluido.mjs"
+# quinta prova: gli alberi in più modi, con la foto di ognuno
 case $GRUPPO in
-1) export POSTI=bosco SOLO="fondo: tutti,fondo: alberi" ;;
-2) export POSTI=paese,seggiovia SOLO="fondo: tutti,fondo: alberi" ;;
-3) export POSTI=bosco SOLO="fondo: tutti,neve per terra,un quarto,metà" SU=qualita ;;
-4) export POSTI=saxner,bosco SOLO="fondo: tutti,neve per terra,un quarto,metà,campioni" LIVELLO=alta ;;
+1) export POSTI=bosco ;;
+2) export POSTI=paese ;;
+3) export POSTI=seggiovia ;;
+4) export POSTI=bosco LIVELLO=alta ;;
 esac
-$G pesi fondo; $G foto fondo
+node prove/giro-fluido.mjs modi

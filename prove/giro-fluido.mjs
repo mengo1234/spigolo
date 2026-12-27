@@ -71,6 +71,17 @@ const NELLA_PAGINA = async () => {
       const m = (L, j) => L.map((q) => q[j]).filter((v) => v > 0).sort((x, y) => x - y)[L.length >> 1] ?? 0; out[k] = [m(a, 0), m(b, 0), m(a, 1) - m(b, 1), m(a, 2) - m(b, 2), m(a, 3) - m(b, 3)] }
     s.passo = passo; return out
   }
+  /** Lo stesso fotogramma disegnato in più modi: foto, punti diversi dal modo di sempre e tempi, alternati. */
+  F.modi = async (n, giri = 9) => {
+    const { primaLaProfondita: fondo } = await import('/src/prima-profondita.js'), B = M.boschi, R = s.r, T = R.domElement; await F.fermo(n); const passo = s.passo; s.passo = () => {}; await dormi(500)
+    const tutti = [...B.modelli, ...B.ricchi, ...B.leggeri, ...B.sotto], modi = { sempre: null, uguale: {}, 'uguale senza campioni': { campioni: false }, scostato: { uguale: false, scosta: 1 }, 'scostato di più': { uguale: false, scosta: 4 }, nascosti: 0 }, out = {}
+    const una = async () => { const q = gl.createQuery(); gl.beginQuery(X.TIME_ELAPSED_EXT, q); s.ritrae(); gl.endQuery(X.TIME_ELAPSED_EXT); gl.flush(); while (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) await dormi(1); const g = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(q); return g }
+    const leggi = () => { s.ritrae(); const v = new Uint8Array(T.width * T.height * 4); gl.readPixels(0, 0, T.width, T.height, gl.RGBA, gl.UNSIGNED_BYTE, v); return v }; let base
+    for (let i = 0; i < 4; i++) await una()
+    for (const [k, o] of Object.entries(modi)) { const vis = tutti.map((q) => q.visible), via = o ? fondo(tutti, o) : null; if (o === 0) tutti.forEach((q) => { q.visible = false }); for (let i = 0; i < 4; i++) await una(); const t = []; for (let i = 0; i < giri; i++) t.push(await una()); const v = leggi(); base ??= v; let d3 = 0, d20 = 0; for (let i = 0; i < v.length; i += 4) { const d = Math.max(Math.abs(v[i] - base[i]), Math.abs(v[i + 1] - base[i + 1]), Math.abs(v[i + 2] - base[i + 2])); if (d > 3) d3++; if (d > 20) d20++ }
+      s.ritrae(); out[k] = { ms: t.sort((a, b) => a - b)[giri >> 1], d3: d3 / v.length * 400, d20: d20 / v.length * 400, foto: T.toDataURL('image/jpeg', 0.9) }; via?.(); tutti.forEach((q, i) => { q.visible = vis[i] }) }
+    s.passo = passo; return out
+  }
   F.regola = (l, su) => { s.bloccaQualita = true; s.scegli(l); if (s.ingrandisce !== su) s.ingrandimento(su) }
   F.dati = () => { const T = s.r.domElement, i = s.r.info; return { gpu: s.macchina.gpu, cronometro: !!X, tela: [T.width, T.height], disegna: s.nitida.foto ? [s.nitida.w, s.nitida.h] : [T.width, T.height], dpr: devicePixelRatio, finestra: [innerWidth, innerHeight], geometrie: i.memory.geometries, immagini: i.memory.textures, js: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6), campioni: s.finitura.campioni, tela4: gl.getContextAttributes().antialias } }
   F.conta = async (secondi) => { F.q = []; prima = 0; F.via = true; await dormi(secondi * 1000); F.via = false; await dormi(300); return F.q }
@@ -109,6 +120,7 @@ if (che === 'apri') {
       console.log(`${n.padEnd(10)} fps ${c.fps.toFixed(1).padStart(5)} · 1% ${c.peggio1.toFixed(1).padStart(5)} · max ${c.max.toFixed(0).padStart(4)} ms · cpu ${c.cpu.toFixed(1).padStart(5)} (${c.cpu99.toFixed(0)}) · scheda ${c.gpu.toFixed(1).padStart(6)} (${c.gpu99.toFixed(0)}) · ${c.chiamate} ch · ${(c.triangoli / 1e6).toFixed(2)} M · ${c.js} MB`) }
   }
   if (che === 'foto') for (const n of scelti) { const u = await p.evaluate((q) => __giro.foto(q), n); writeFileSync(`${DOVE}/${nome}-${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')); console.log('foto', n) }
+  if (che === 'modi') for (const n of scelti) { const o = await p.evaluate((q) => __giro.modi(q), n); console.log(`■ ${n}`); for (const [k, v] of Object.entries(o)) { console.log(`  ${k.padEnd(24)} scheda ${v.ms.toFixed(1)} ms · punti diversi ${v.d3.toFixed(2)}% · molto diversi ${v.d20.toFixed(2)}%`); writeFileSync(`${DOVE}/${n}-${k.replaceAll(' ', '-')}.jpg`, Buffer.from(v.foto.split(',')[1], 'base64')) } }
   if (che === 'pesi') { const T = {}; for (const n of scelti) { await p.evaluate((l) => { window.__soloPesi = l }, E.SOLO?.split(',') ?? null); const o = T[n] = await p.evaluate((q) => __giro.pesi(q), n); console.log('uguali?', n, JSON.stringify(await p.evaluate(() => __giro.uguali))); console.log(`\n■ ${n} (${Object.values(o)[0][0].toFixed(1)} ms)`); for (const [k, [a, c, cpu, tr, ch]] of Object.entries(o).sort((x, y) => (y[1][0] - y[1][1]) - (x[1][0] - x[1][1]))) console.log(`  ${k.padEnd(24)} scheda ${(a - c).toFixed(1).padStart(6)} ms · processore ${cpu.toFixed(1).padStart(5)} ms · ${(tr / 1e6).toFixed(2)} M · ${ch} ch`) } writeFileSync(`${DOVE}/${nome}-pesi-${W}x${H}.json`, JSON.stringify(T, null, 1)) }
   b.disconnect(); process.exit(0)
 }
