@@ -9,12 +9,15 @@ function guarda(hz, { secondi = 20, lavoro = () => 3, libero = false, gpu = null
   return { R, fps: 1000 / m, storti: v.filter((q) => Math.abs(q - m) > p * 0.5).length / v.length }
 }
 for (const [hz, vuole] of [[60, 60], [75, 75], [90, 90], [100, 100], [120, 60], [144, 72], [165, 82.5], [240, 60]]) { const q = guarda(hz); console.log(`${hz} Hz → ${q.fps.toFixed(1)} al secondo, storti ${(q.storti * 100).toFixed(1)}%`); assert(Math.abs(q.fps - vuole) < 1, `${hz}: ${q.fps}`); assert(q.storti < 0.01, `${hz} Hz va a scatti`) }
-// computer forte: si sale alla velocità dello schermo; telefono o fotocamera: mai
-for (const [hz, vuole] of [[120, 120], [144, 144], [165, 165], [240, 120]]) { const q = guarda(hz, { libero: true, gpu: () => 2.5 }); console.log(`${hz} Hz, scheda forte → ${q.fps.toFixed(1)}`); assert(Math.abs(q.fps - vuole) < 1.5, `${hz}: ${q.fps}`); assert(q.storti < 0.01) }
-assert(Math.abs(guarda(120, { libero: false, gpu: () => 1 }).fps - 60) < 1); assert(Math.abs(guarda(120, { libero: true, gpu: () => 0 }).fps - 60) < 1, 'senza misura della scheda non si rischia')
-assert(Math.abs(guarda(144, { libero: true, gpu: () => 9, lavoro: () => 9 }).fps - 72) < 1, 'scheda media: resta al passo regolare')
-// la scheda si affatica dopo dieci secondi: si torna giù e non si fa avanti e indietro
-{ const R = new Ritmo(); let cambi = 0, era = false; const q = guarda(120, { R, secondi: 60, libero: true, gpu: (t) => { if (R.svelto !== era) { era = R.svelto; cambi++ } return t > 10000 && R.svelto ? 8 : 3 } }); console.log('fatica: cambi', cambi, 'fps', q.fps.toFixed(1)); assert(cambi <= 6, `avanti e indietro ${cambi}`) }
+// computer: nessun limite, si va con lo schermo, anche se il browser non dice quanto lavora la scheda; telefono o fotocamera: mai
+for (const hz of [60, 75, 120, 144, 165, 240, 360]) for (const gpu of [() => 1.5, () => 0]) { const q = guarda(hz, { libero: true, gpu, lavoro: () => 1.5, trema: 0.1 }); if (gpu()) console.log(`${hz} Hz, computer → ${q.fps.toFixed(1)}`); assert(Math.abs(q.fps - hz) < 2, `${hz}: ${q.fps}`); assert(q.storti < 0.01) }
+assert(Math.abs(guarda(120, { libero: false, gpu: () => 1 }).fps - 60) < 1)
+// la scheda non ce la fa: una parte intera più bassa, regolare; mai sotto il passo tranquillo
+for (const [hz, ms, vuole] of [[144, 9, 72], [240, 6, 120], [240, 11, 80], [165, 8, 82.5]]) { const q = guarda(hz, { secondi: 120, libero: true, gpu: () => ms, lavoro: () => ms }); console.log(`${hz} Hz, scheda da ${ms} ms → ${q.fps.toFixed(1)}, storti ${(q.storti * 100).toFixed(1)}%`); assert(Math.abs(q.fps - vuole) < 3, `${hz} ${ms}: ${q.fps}`); assert(q.storti < 0.05) }
+// la scheda si affatica dopo dieci secondi: si scende e non si fa avanti e indietro
+{ const R = new Ritmo(); let cambi = 0, era = 1; const q = guarda(120, { R, secondi: 120, libero: true, gpu: (t) => { if (R.ogni !== era) { era = R.ogni; cambi++ } return t > 10000 ? 9 : 3 } }); console.log('fatica: cambi', cambi, 'fps', q.fps.toFixed(1)); assert(cambi <= 6, `avanti e indietro ${cambi}`); assert(Math.abs(q.fps - 60) < 2) }
+// accendo la fotocamera: si torna al passo tranquillo; la spengo: di nuovo tutti
+{ const R = new Ritmo(); guarda(144, { R, libero: true, gpu: () => 2 }); assert.equal(R.ogni, 1); assert(Math.abs(guarda(144, { R, da: 30000 }).fps - 72) < 1); assert(Math.abs(guarda(144, { R, da: 60000, libero: true, gpu: () => 2 }).fps - 144) < 2) }
 // un fotogramma lunghissimo (scheda in secondo piano) non rompe niente; i passi delle prove a 60 si disegnano tutti
 { const R = guarda(120).R; assert(R.tocca(1e6)); const F = new Ritmo(); let n = 0; for (let i = 0; i < 40; i++) F.tocca(i * 700); for (let i = 0; i < 300; i++) n += F.tocca(28000 + (i + 1) * 1000 / 60); assert(n >= 299, `persi ${300 - n}`) }
 console.log('tutto ok')
