@@ -88,6 +88,7 @@ export async function pronta(p) {
   await p.evaluateOnNewDocument(() => localStorage.setItem('spigolo', JSON.stringify({ pratico: true, scelto: true, modo: 'joystick', attrezzo: 'sci', voce: false, qualita: 'estrema', opz: { upscaling: 'spento' } })))
   if (E.TELA === 'liscia') await p.evaluateOnNewDocument(() => { const f = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { return f.call(this, t, o && t === 'webgl2' ? { ...o, antialias: false } : o) } }) // la tela senza i suoi campioni: la scena ha già quelli di finitura.js
   await p.goto(`http://127.0.0.1:${PORTA}/`, { timeout: 120000 }); await p.waitForFunction('window.__s?.scena?.mondo && document.body.dataset.vivo', { timeout: 240000 })
+  await p.evaluate(() => { __s.scena.r.debug.checkShaderErrors = false }) // come nel gioco pubblicato: in sviluppo three.js si ferma ad aspettare il compilatore a ogni programma nuovo, e gli scatti misurati sarebbero finti
   await p.evaluate(() => { __s.scena.bloccaQualita = true; document.getElementById('giretto').click() }); await p.waitForFunction('__s.S?.fase === "scia" && !document.body.classList.contains("sipario") && __s.S.gente?.pronti', { timeout: 280000 }); await p.evaluate(NELLA_PAGINA)
 }
 if (che === 'apri') {
