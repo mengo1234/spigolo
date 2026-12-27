@@ -39,8 +39,8 @@ export function fitto(x, z) {
   return m ? m * (0.35 + 0.65 * smooth(0.3, 0.52, rumore(x / 13 + 31, z / 13))) : 0
 }
 
-// Colori d'inverno: aghi quasi grigio-bruni, appena un'ombra di verde, qualche ramo secco, steli grigi, erba di paglia
-const AGHI = [[0.98, 0.62, 0.86], [1.08, 0.66, 0.84], [0.9, 0.59, 0.86], [1.28, 0.7, 0.8]], PAGLIA = [0.86, 0.76, 0.82], STELI = [0.62, 0.52, 0.46]
+// Colori d'inverno: gli aghi grigio-bruni sono già nel disegno (strumenti/mugo-punta.py), qui solo un filo di differenza fra un ramo e l'altro; steli grigi, erba di paglia
+const AGHI = [[0.74, 0.7, 0.78], [0.82, 0.75, 0.76], [0.64, 0.63, 0.72], [1.0, 0.78, 0.68]], PAGLIA = [0.86, 0.76, 0.82], STELI = [0.62, 0.52, 0.46]
 const tinge = (F, da, c) => F.tinge(da, ...c), conta = (F) => F.pos.length / 3, aghi = (n) => AGHI[n > 0.94 ? 3 : Math.floor(n * 3.3) % 3]
 /** L'erba secca che resta in piedi attorno al ceppo, piegata dal vento. */
 function paglia(F, quanti, piani = 2) {
@@ -54,33 +54,43 @@ function paglia(F, quanti, piani = 2) {
 /** L'ontano verde senza foglie: un ventaglio di steli grigio-bruni. */
 function ontano(piani) { const F = new PEZZI_BOSCO.Forma(97); F.sagoma(PEZZI_BOSCO.cespuglio, piani, 1, 1.5, 0.4, 0.95, 0.2); tinge(F, 0, STELI); if (piani > 2) paglia(F, 3); return F.chiudi() }
 
-/** Un mugo: tanti fusti che partono sdraiati da un ceppo sepolto e si rialzano, coi ciuffi d'aghi in punta e la neve sopra. Alto 1. */
+const Q = (x, y, w, h) => [x / 2048, 1 - (y + h) / 1536, w / 2048, h / 1536], PUNTE = [Q(1924, 1024, 120, 256), Q(1924, 1280, 120, 256)], INTERI = [Q(1538, 1324, 124, 104), Q(1538, 1430, 124, 104)], FRONDA = 0.48
+/** Una punta di ramo lunga `l` dal punto P verso V: due fogli incrociati, appena curvi verso l'alto. */
+function punta(F, P, V, l, giro, luce, fogli = 2, tratti = 2) {
+  const v = new THREE.Vector3(...V).normalize(), a = new THREE.Vector3(0, 1, 0).cross(v); if (a.lengthSq() < 1e-4) a.set(1, 0, 0); a.normalize(); const b = v.clone().cross(a), R = PUNTE[Math.floor(F.r() * 2)], r = Math.hypot(P[0], P[2]) || 1
+  for (let k = 0; k < fogli; k++) {
+    const g = giro + k * Math.PI / fogli, lx = a.x * Math.cos(g) + b.x * Math.sin(g), ly = a.y * Math.cos(g) + b.y * Math.sin(g), lz = a.z * Math.cos(g) + b.z * Math.sin(g), righe = []
+    for (let i = 0; i <= tratti; i++) { const u = i / tratti, su = 0.12 * l * u * u; righe.push([-1, 1].map((q) => F.v(P[0] + v.x * l * u + lx * q * l * 0.36, P[1] + v.y * l * u + su + ly * q * l * 0.36, P[2] + v.z * l * u + lz * q * l * 0.36, R, (q + 1) / 2, 0.01 + 0.98 * u, P[0] / r * 0.5 + lx * q * 0.6 + v.x * 0.3, 0.55 + 0.35 * u + ly * q * 0.4, P[2] / r * 0.5 + lz * q * 0.6 + v.z * 0.3, luce * (0.55 + 0.5 * u), FRONDA))) }
+    for (let i = 0; i < tratti; i++) F.quad(righe[i][0], righe[i][1], righe[i + 1][0], righe[i + 1][1])
+  }
+}
+/** Un mugo: tanti fusti che partono sdraiati da un ceppo sepolto e si rialzano, vestiti di punte d'aghi, con la neve ferma sulle forcelle. Alto 1. */
 function mugo(seme) {
-  const { Forma, CIUFFO, SCORZA, ramettoLegno } = PEZZI_BOSCO, F = new Forma(seme), N = 13
+  const { Forma, SCORZA, ramettoLegno } = PEZZI_BOSCO, F = new Forma(seme), N = 17
   for (let i = 0; i < N; i++) {
-    const a = i * 2.399 + F.r() * 0.6, t = (i + 0.5) / N, L = (1.02 - 0.62 * t) * (0.82 + 0.3 * F.r()), alto = 0.42 + 0.5 * t, c = Math.cos(a), s = Math.sin(a), storto = (F.r() - 0.5) * 0.4
+    const a = i * 2.399 + F.r() * 0.6, t = (i + 0.5) / N, L = (1.0 - 0.66 * t) * (0.82 + 0.3 * F.r()), alto = 0.3 + 0.46 * t, c = Math.cos(a), s = Math.sin(a), storto = (F.r() - 0.5) * 0.4
     const P = (u) => [c * L * u - s * storto * u * u, alto * (0.12 * u + 0.88 * u * u * (1.35 - 0.35 * u)), s * L * u + c * storto * u * u] // prima lungo terra, poi su
     for (const [p, q, r] of [[0, 0.5, 0.022], [0.5, 1, 0.013]]) ramettoLegno(F, SCORZA, P(p), P(q), r, 0.7)
-    for (const [u, l, k] of [[0.52, 1, 0.8], [0.66, -1, 0.9], [0.8, 1, 0.95], [0.9, -1, 0.9], [1, 0, 1.15]]) {
-      const q = P(u), w = l * (0.6 + 0.4 * F.r()), dx = c - s * w, dz = s + c * w, d = 0.34 * k * (0.85 + 0.35 * F.r()), A = [q[0] + dx * 0.12 * Math.abs(l), q[1] + 0.03, q[2] + dz * 0.12 * Math.abs(l)]
-      for (const [e, g] of [[1, 0], [0.8, 2.6]]) { const da = conta(F), v = e < 1 ? 0.09 : 0; F.mazzetto(A[0] + v * Math.cos(g + i), A[1] - v * 0.5, A[2] + v * Math.sin(g + i), dx * 0.5 + v * 4 * Math.cos(g + i), 0.95, dz * 0.5 + v * 4 * Math.sin(g + i), d * 0.7 * e, F.r() * 6, 0.6 + 0.42 * q[1], 4, false); tinge(F, da, aghi(caso(i * 3 + g, u * 50 + seme))) }
-      if (caso(i * 5 + seme, u * 100) < 0.72) F.cuscino((v) => [A[0] + dx * d * (v * 0.5 - 0.1), A[1] + d * (0.36 + 0.1 * v), A[2] + dz * d * (v * 0.5 - 0.1)], 0, 1, d * 0.6, d * 0.24, i * 7 + u * 31, 3, 5, 0.3)
+    for (let k = 0; k < 12; k++) {
+      const u = k ? 0.3 + 0.68 * k / 12 : 1, q = P(u), w = k ? (k % 2 ? 1 : -1) * (0.7 + 1.3 * F.r()) : 0, dx = c * 0.55 - s * w * 0.6, dz = s * 0.55 + c * w * 0.6, da = conta(F), via = k ? 0.06 + 0.16 * F.r() : 0
+      punta(F, [q[0] + dx * via, q[1] + 0.05 * F.r(), q[2] + dz * via], [dx * (0.6 + 0.9 * F.r()), 0.3 + 0.75 * F.r() + 0.35 * t, dz * (0.6 + 0.9 * F.r())], (0.21 + 0.1 * F.r()) * (1 - 0.12 * t), F.r() * 3, 0.5 + 0.62 * Math.min(1, q[1] + 0.25), 2, k ? 1 : 2); tinge(F, da, aghi(caso(i * 3 + k, seme)))
     }
+    // la neve sta bassa fra le punte: gli aghi le escono intorno e ne rompono l'orlo
+    if (i % 5 < 3) { const q = P(0.8), w = 0.17 + 0.09 * F.r(); F.cuscino((v) => [q[0] + c * w * (v - 0.6), q[1] + 0.17 + 0.03 * v, q[2] + s * w * (v - 0.6)], 0, 1, w * 0.95, w * 0.3, i * 7 + seme, 3, 5, 0.3) }
   }
-  paglia(F, 7); F.ombraDa(); const da = conta(F); F.sagoma([CIUFFO, 0.8, -0.06, 0.9], 2, 1, 0.5, seme, 0.7, -0.7); tinge(F, da, AGHI[0]); return F.chiudi()
+  paglia(F, 7); F.ombraDa(); for (let k = 0; k < 2; k++) F.sagoma([INTERI[k], 0.95, -0.08, 0.92], 1, 1, 0.5, seme + k * 1.5, 0.7, -0.7); return F.chiudi()
 }
-/** Lo stesso da più in là: una cupola di ciuffi in piedi, uno scuro in mezzo, e la neve posata sopra a cuscini. */
-function sagoma(seme, ciuffi, cuscini, lati) {
-  const { Forma, CIUFFO } = PEZZI_BOSCO, F = new Forma(seme)
-  for (let i = 0; i < ciuffi; i++) {
-    const da = conta(F), a = i * 2.399 + F.r() * 0.7, r = i ? 0.3 + 0.55 * Math.sqrt(i / ciuffi) : 0, d = (lati > 4 ? 0.5 : 0.7) * (0.85 + 0.35 * F.r()), h = 0.52 - 0.44 * r * r + 0.2 * F.r(), x = Math.cos(a) * r, z = Math.sin(a) * r, g = a + Math.PI / 2 + (F.r() - 0.5) * 1.5, c = Math.cos(g), s = Math.sin(g), su = 0.34 * r, l = 0.62 + 0.3 * F.r()
-    F.quad(...[[-1, 0], [1, 0], [-1, 1], [1, 1]].map(([u, v]) => F.v(x + c * u * d * 0.62 + Math.cos(a) * su * v, h - 0.42 * d + v * d * 0.95, z + s * u * d * 0.62 + Math.sin(a) * su * v, CIUFFO, (u + 1) / 2, v, Math.cos(a) * r + c * u * 0.5, 0.55 + 0.4 * v, Math.sin(a) * r + s * u * 0.5, l * (0.45 + 0.55 * v), -0.03))); tinge(F, da, aghi(F.r()))
+/** Lo stesso da più in là: il cespuglio intero su piani incrociati e, davanti, punte sciolte che ne rompono il profilo. */
+function sagoma(seme, piani, punte) {
+  const { Forma } = PEZZI_BOSCO, F = new Forma(seme)
+  for (let k = 0; k < piani; k++) F.sagoma([INTERI[k % 2], 0.95, -0.02, 1.12], 1, 1.08 - 0.1 * (k % 2), 0.8, seme + k * Math.PI / piani, 0.9, FRONDA)
+  // due falde quasi sdraiate: chi guarda dall'alto o dalla seggiovia vede una chioma piena, non i piani di taglio
+  for (let k = 0; k < 2; k++) { const g = seme + 0.8 + k * Math.PI, c = Math.cos(g), s = Math.sin(g); F.quad(...[[-1, 0], [1, 0], [-1, 1], [1, 1]].map(([u, v]) => F.v(c * u * 0.66 - s * (0.62 - 0.66 * v), 0.24 + 0.36 * v, s * u * 0.66 + c * (0.62 - 0.66 * v), INTERI[k], (u + 1) / 2, 0.04 + 0.94 * v, -s * (1 - v) * 0.6, 0.9, c * (1 - v) * 0.6, 0.72 + 0.2 * v, FRONDA))) }
+  for (let i = 0; i < punte; i++) {
+    const da = conta(F), a = i * 2.399 + F.r() * 0.7, r = 0.08 + 0.74 * Math.sqrt((i + 0.5) / punte), c = Math.cos(a), s = Math.sin(a)
+    punta(F, [c * r, 0.62 - 0.72 * r * r + 0.14 * F.r(), s * r], [c * r * 1.1 + (F.r() - 0.5) * 0.7, 0.9, s * r * 1.1 + (F.r() - 0.5) * 0.7], 0.2 + 0.1 * F.r(), F.r() * 3, 0.62 + 0.34 * F.r(), 1, 1); tinge(F, da, aghi(F.r()))
   }
-  for (let i = 0; i < cuscini; i++) {
-    const a = i * 2.399 + 1.1 + F.r(), r = i ? 0.25 + 0.45 * Math.sqrt(i / cuscini) : 0.05, w = (0.6 - 0.16 * r) * (0.75 + 0.5 * F.r()), x = Math.cos(a) * r, z = Math.sin(a) * r, y = 0.86 - 0.6 * r * r + 0.1 * F.r(), q = a + F.r() * 2, c = Math.cos(q), s = Math.sin(q)
-    F.cuscino((v) => [x + c * w * (v - 0.5), y + 0.03 * Math.sin(v * 9 + i), z + s * w * (v - 0.5)], 0, 1, w * 0.7, w * 0.27, i * 13 + seme * 7, 3, lati > 4 ? 4 : 3, 0.25)
-  }
-  if (lati > 4) paglia(F, 4, 1); return F.chiudi()
+  if (punte) paglia(F, 4, 1); return F.chiudi()
 }
 
 export class Mughi {
@@ -94,15 +104,15 @@ export class Mughi {
       }
     }
     this.blocchi = [...blocchi.values()]
-    const vicino = materialeBosco([-2, -1], VICINI), medio = materialeBosco([VICINI[0], (VICINI[0] + VICINI[1]) / 2], MEDI); this.matLontano = materialeBosco(MEDI.map((d) => d - 5), [NATURA.alberiLontani * LONTANO[0], NATURA.alberiLontani * LONTANO[1]]); this.materiali = [vicino, medio, this.matLontano]; vicino.userData.u.uArbusto.value = medio.userData.u.uArbusto.value = 1 // si piegano quando ci passi
+    const vicino = materialeBosco([-2, -1], VICINI), medio = materialeBosco([VICINI[0], (VICINI[0] + VICINI[1]) / 2], MEDI); this.matLontano = materialeBosco(MEDI.map((d) => d - 5), [NATURA.alberiLontani * LONTANO[0], NATURA.alberiLontani * LONTANO[1]]); this.materiali = [vicino, medio, this.matLontano]; for (const m of this.materiali) m.userData.u.uArbusto.value = 1 // si piegano quando ci passi
     const ist = (g, m, n, ombra) => {
       const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.receiveShadow = true; o.castShadow = ombra; o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); g.setAttribute('pendio', new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2)); g.setAttribute('spoglio', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3)); o.di = []
       const da = g.userData.ombra; if (da) { o.onBeforeShadow = () => g.setDrawRange(da, Infinity); o.onAfterShadow = () => g.setDrawRange(0, Infinity) }
       ap.scena.add(o); return o
     }
     this.vicini = [ist(mugo(5), vicino, 16, true), ist(mugo(17), vicino, 16, true), ist(ontano(4), vicino, 14, true)]
-    this.medi = [ist(sagoma(3, 26, 15, 5), medio, 420, false), ist(ontano(3), medio, 160, false)]
-    this.pezzi = [...this.vicini, ...this.medi]; this.forme = [sagoma(3, 6, 6, 3), ontano(2)]; this.regola()
+    this.medi = [ist(sagoma(3, 4, 34), medio, 420, false), ist(ontano(3), medio, 160, false)]
+    this.pezzi = [...this.vicini, ...this.medi]; this.forme = [sagoma(3, 2, 0), ontano(2)]; this.regola()
   }
   /** Il livello decide fin dove arrivano i cespugli di mezzo (32 m sul telefono, 42 e oltre sul computer) e quanti ne stanno da vicino. */
   regola() {
@@ -156,6 +166,8 @@ export class Mughi {
     for (const s of this.toccati.values()) s.cambiato = false
     return folto
   }
+  /** Gli arbusti entro r metri: per la conca, il cumulo e l'ombra che la neve fa attorno (src/contatti.js). */
+  * qui(x, z, r) { for (const B of this.blocchi) { if (Math.hypot(B.x - x, B.z - z) > r * 1.5 + LATO * BLOCCO * 0.71) continue; for (const { lista: f } of B.celle) if (f) for (let k = 0; k < f.length; k += 10) if (Math.abs(f[k] - x) < r && Math.abs(f[k + 2] - z) < r) yield [f[k], f[k + 2], f[k + 4], f[k + 9]] } }
   posa(o, n, f, k) {
     if (o.di) this.scrivi(o, n, this.toccati.get(o.di[n] = this.ap.boschi.carico.chiave(f[k], f[k + 2]))) // chi è, e se qualcuno l'ha già scrollato
     const M = (this.m ??= new THREE.Matrix4()), Q = (this.q ??= new THREE.Quaternion()), su = (this.su ??= new THREE.Vector3(0, 1, 0)), P = (this.p ??= new THREE.Vector3()), S = (this.s ??= new THREE.Vector3())
