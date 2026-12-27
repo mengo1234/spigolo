@@ -72,3 +72,4 @@
   - `paese.perPiante(x, z, r)` dice se una pianta ci può stare (strade, muri, parcheggi, acqua).
   - A oggetti, natura: tocchi piccoli in `alberi.js` (`semina`), `mughi.js` (`semina`, `servite`) e `acqua.js` (tolto il rio che tagliava il prato d'arrivo: dal satellite non c'è).
   - Le latifoglie vere (ontani, aceri) sono larici o arbusti: il bosco non ha un albero spoglio.
+  - *Statale davanti allo Sporthotel*: faceva una S per scansare l'albergo; ora il tracciato segue il satellite e la via che scende dal paese arriva fino all'incrocio (prima si fermava nella neve).

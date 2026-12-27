@@ -174,6 +174,9 @@ export function tracciati() {
   const letti = STRADE.map(([t, largo, ...q]) => { const punti = []; for (let k = 0; k < q.length; k += 2) punti.push(mappa(t, q[k], q[k + 1])); return [largo, punti] }), laterali = letti.filter(([l]) => l < 7)
   // la strada della valle è una sola: i riquadri di mappa si sovrappongono di qualche metro, qui si raccordano
   const valle = []; for (const [, punti] of letti.filter(([l]) => l === 7)) { const x = punti[0][0]; while (valle.length && valle.at(-1)[0] > x - 22) valle.pop(); valle.push(...punti.filter((q) => !valle.length || q[0] > x + 18)) }
+  // davanti allo Sporthotel la spezzata passava dentro l'albergo e, scostata, faceva una S: qui il mezzo della strada com'è dal satellite, e la via che ci scende arriva fin lì
+  const k0 = valle.findIndex((q) => q[0] > 319), k1 = valle.findIndex((q) => q[0] > 462); valle.splice(k0, k1 - k0, [322, -1352], [335, -1346.8], [350, -1341], [366, -1337], [386, -1335], [406, -1335.6], [426, -1337.8], [446, -1341.3])
+  for (const [, punti] of laterali) for (const [e, i] of [[punti[0], 0], [punti.at(-1), punti.length]]) if (Math.hypot(e[0] - 419.8, e[1] + 1347.9) < 6) punti.splice(i, 0, [420.6, -1339.4])
   return (TRACCIATI = [
     fa(valle, 7), ...laterali.map(([largo, punti]) => fa(punti, largo)),
     ...STATALE.map((q) => fa(q, 7.5)),
