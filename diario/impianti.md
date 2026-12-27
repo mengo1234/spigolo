@@ -114,6 +114,17 @@ A rifugi: `coltre` e `cuscino` si importano ancora da `src/edile.js`, con la ste
 
 Che cosa resta debole: a luce radente le onde del vento sui tetti ripidi si vedono un po' troppo.
 
+## I trampolini
+
+Trentuno, e da cinque non si saltava: davanti c'erano due rocce, un albero, una corda e la rete dello snowpark.
+
+- **Il corridoio.** `sorprese.corridoio(x, z)`, da 34 metri prima del ciglio a 20 dopo. Lì non nascono massi, affioramenti, arbusti e alberelli, e le reti a bordo pista si interrompono. La rete dello snowpark ha un varco dove passa la rincorsa di un altro trampolino.
+- **Gli alberi veri restano.** Quelli del rilievo laser non si tolgono: il trampolino che ne avrebbe uno davanti prende il posto successivo.
+- **Le prove.** `prove/salti.mjs` controlla anche la rincorsa e l'atterraggio di tutti; sul codice di prima trova i cinque sbarrati. `prove/avventura.mjs` contava nove secondi d'orologio e sulle macchine lente segnava zero anche dove si vola: ora aspetta il salto e, se non c'è, fallisce.
+
+A natura: `src/mughi.js` salta il corridoio (`ap.corridoio`), e `mondo.bosco` vale zero lì dentro.
+A segnaletica: in `src/avventura.js` lo `sgombro` passato a `segnaPiste` esclude il corridoio; `src/bordi.js` non è toccato.
+
 ## I mucchi sotto le gronde
 
 `src/caduta-tetti.js`: dove dal tetto manca una lastra, a terra c'è il suo mucchio, grande quanto quello che manca. Zolle, fessure azzurre, blocchi smussati e qualche pezzo rotolato più in là. Non cade su terrazze, soglie, vialetti e strade. Il cantiere lo segna con `C.caduta`; il dato viaggia nel secondo punto della linea di gronda (`gocce`). Meno dello 0,5% di triangoli e due o tre disegni in più nelle viste provate.
