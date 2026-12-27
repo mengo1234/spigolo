@@ -132,7 +132,7 @@ const CIME = [['#d3222a', [[0, 1], [0.3, 0.1], [0.52, 0.1], [0.56, 1], [0.38, 1]
 function scatolata(C, testo, sotto, w, x, y, z, ry, { fondo = null, tinta: t = '#14336b', sotto: tenue = '#3a5f9e', monte = null, vetrata = false } = {}) {
   if (vetrata || w < 2) return false
   const T0 = monte ? testo : testo.toUpperCase(), k = w / 1024, X = (u) => (u - 512) * k, Y = (v) => (100 - v) * k, aria = 0.045, L = misura(T0, 'marca', aria); if (!L || (sotto && !misura(sotto, 'dritta'))) return false
-  const px = Math.min(monte ? 140 : 122, 780 / L), largo = L * px, mx = 580 - largo / 2 - 150, my = sotto ? 26 : 48, d = Math.min(0.09, Math.max(0.018, px * k * 0.075)), pezzo = (g, c, dz = 0.03) => C.add([[g.translate(0, 0, dz), x, y, z, 0, ry, 0]], T('lucido', c), false)
+  const px = Math.min(monte ? 140 : 122, 780 / L), largo = L * px, mx = 580 - largo / 2 - 150, my = sotto ? 26 : 48, d = Math.min(0.09, Math.max(0.018, px * k * 0.075)), pezzo = (g, c, dz = 0.03) => C.add([[g.translate(0, 0, dz), x, y, z, 0, ry, 0]], T('lucidoL', c), false)
   pezzo(lettere3D(T0, 'marca', px * k, X(580), Y(sotto ? 78 : 100), d, undefined, aria), t); if (sotto) pezzo(lettere3D(sotto, 'dritta', Math.min(48, 960 / misura(sotto, 'dritta')) * k, X(540), Y(164), d * 0.5, 0.003), tenue)
   if (monte) { pezzo(sagoma3D([[[-40, -100], [34, -14], [60, -50], [80, -28], [130, -100]]], k, X(mx), Y(my), d), monte); pezzo(sagoma3D([Array.from({ length: 22 }, (_, i) => [-8 + 17 * Math.cos(i / 11 * PI), -4 + 17 * Math.sin(i / 11 * PI)])], k, X(mx), Y(my), d), '#e8a31c') }
   else for (const [c, p] of CIME) pezzo(sagoma3D([p.map(([a, b]) => [a, -b])], 98 * k, X(mx), Y(my), d), c)

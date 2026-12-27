@@ -167,5 +167,9 @@ Foglio: `prove/fogli/bandiere-vento.jpg`; prova: `prove/bandiere-studio.mjs`.
 
 A rifugi e paese: in `src/paese.js` è cambiato solo il fondo del foglio delle luci. In `rifugi-veri.js`, `casa.js`, `edelweiss.js`, `tettoia-valle.js` e `biglietteria.js` solo righe `C.lume(...)` accanto a lampade che c'erano già.
 A feste: in `src/lanterne.js` gli aloni delle lampadine sono più piccoli e una su quattro tinge le assi.
+**Stanze vere e insegne delle stazioni.** In `materia.js` due varianti che di giorno non cambiano niente: `C.stanza(tinta)` per le cose al chiuso con la luce accesa (scuola sci, noleggio) e la classe `lucidoL` per le lettere scatolate, accese da dentro.
+
+A impianti: in `src/facciata-valle.js` gli arredi di sala e noleggio usano `C.stanza` al posto di `C.dentro`.
 A chi aggiunge una lampada: basta un `C.lume` accanto.
+A chi fa foto di notte: `prove/amalgama.mjs` ora lascia finire la dissolvenza dei lumi; prima li fotografava a un quarto della luce.
 Prove: `prove/lumi.mjs` (veloce), `prove/lumi-studio.mjs` (foto spenti e accesi).
