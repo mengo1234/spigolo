@@ -28,8 +28,11 @@ export function carnale() {
   vec3 transformed = position + modo.y * (giu * .075 + normal.xyz * .014 * sin(uBatte * 5.2 + position.x * 5. + position.z * 7.) + giu * .012 * sin(uBatte * 2.1 + position.z * 3.));`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec4 vTin, vMod; varying vec3 vP; uniform mat3 normalMatrix; float cUmido;
-float cH(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-float cN(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(cH(i),cH(i+vec3(1,0,0)),f.x),mix(cH(i+vec3(0,1,0)),cH(i+vec3(1,1,0)),f.x),f.y),mix(mix(cH(i+vec3(0,0,1)),cH(i+vec3(1,0,1)),f.x),mix(cH(i+vec3(0,1,1)),cH(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
+vec3 cH(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx) * 2. - 1.; }
+float cG(vec3 x){ vec3 i=floor(x),f=fract(x),u=f*f*f*(f*(f*6.-15.)+10.); // a gradiente: non fa i quadretti
+#define G_(a,b,c) dot(cH(i+vec3(a,b,c)),f-vec3(a,b,c))
+  return mix(mix(mix(G_(0,0,0),G_(1,0,0),u.x),mix(G_(0,1,0),G_(1,1,0),u.x),u.y),mix(mix(G_(0,0,1),G_(1,0,1),u.x),mix(G_(0,1,1),G_(1,1,1),u.x),u.y),u.z); }
+float cN(vec3 x){ x = mat3(.80,.36,-.48,-.60,.48,-.64,0.,.80,.60) * x; return .5 + .85 * cG(x); }`)
       .replace('#include <color_fragment>', `{ float dc = length(vViewPosition); if (dc < .5 && dc < .3 + .2 * fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584))))) discard; } // svanisce addosso alla camera, come la persona
   float cA = cN(vP * 9.), cB = cN(vP * 34. + 7.), cAo = pow(vTin.a, .62), cVel = smoothstep(.46, .78, cA * .7 + cB * .3 + (1. - vTin.a) * .20); // il velo di sangue: più spesso negli incavi
   vec3 cc = vTin.rgb * (.82 + .36 * cB); cc = mix(cc, cc * vec3(.72, .16, .13) + vec3(.045, .0006, .0014), cVel * .74); diffuseColor.rgb = cc * mix(vec3(.30, .08, .07), vec3(.80, .50, .45), cAo); cUmido = clamp(vMod.x * .75 + cVel * .45, 0., 1.);`)
