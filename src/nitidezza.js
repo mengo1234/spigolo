@@ -13,7 +13,6 @@
 // ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 import * as THREE from 'three'
 
-export const QUALITA_INGRANDITA = 1.5 // quante volte per lato: la misura «Qualità»
 const VERTICE = 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }'
 const u = (value) => ({ value }), V2 = () => u(new THREE.Vector2())
 const passata = (uniforms, defines, fragmentShader) => { const m = new THREE.ShaderMaterial({ uniforms, defines, vertexShader: VERTICE, fragmentShader: 'varying vec2 v;\n' + fragmentShader, depthTest: false, depthWrite: false, toneMapped: false }); m.userData.insieme = [0, 0]; return m }
@@ -84,7 +83,7 @@ const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i
 
 export class Nitidezza {
   constructor(r) {
-    this.r = r; this.pronta = false; this.i = 0; this.vale = false; this.w = this.h = this.W = this.H = 0
+    this.r = r; this.pronta = false; this.filo = 1; /* quanto incidere, dalle impostazioni */ this.i = 0; this.vale = false; this.w = this.h = this.W = this.H = 0
     this.tela = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)), null); this.tela.frustumCulled = false
     this.scena = new THREE.Scene(); this.scena.add(this.tela); this.occhio = new THREE.Camera(); this.mezzi = !!r.getContext().getExtension('EXT_color_buffer_float') || !!r.getContext().getExtension('EXT_color_buffer_half_float')
     const da = u(null), uIn = V2(), uOut = V2()
@@ -127,7 +126,7 @@ export class Nitidezza {
     if (this.tempo) {
       const VP = this.M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), A = this.A.setFromMatrixPosition(c.matrixWorld); const mosso = A.distanceTo(this.occhioPrima); if (mosso > 8) this.vale = false // un taglio: si ricomincia
       U.uTu.value.w = 0; if (tu) { const B = this.B.subVectors(tu, this.tuPrima); if (this.vale && B.length() < 5) { U.uPassoTu.value.set(B.x, B.y, B.z, 0).applyMatrix4(this.PV); B.copy(tu).applyMatrix4(c.matrixWorldInverse); U.uTu.value.set(B.x, B.y, B.z, 1); U.uSu.value.copy(su).transformDirection(c.matrixWorldInverse) } this.tuPrima.copy(tu) }
-      const F = this.mFilo.uniforms.uForza; F.value += ((mosso > 0.01 ? 0.9 : 0.7) - F.value) * 0.1 // andando i fotogrammi sommati si ammorbidiscono un filo: si incide un po' di più
+      const F = this.mFilo.uniforms.uForza; F.value += (Math.min(1, (mosso > 0.01 ? 0.9 : 0.7) * this.filo) - F.value) * 0.1 // andando i fotogrammi sommati si ammorbidiscono un filo: si incide un po' di più
       U.uPrimaDa.value.copy(VP).invert().premultiply(this.PV); this.PV.copy(VP); this.occhioPrima.copy(A)
       U.tFondo.value = fondo; U.tPrima.value = prima.texture; U.uVale.value = this.vale ? 1 : 0; U.uLente.value.set(c.near, c.far, 1 / e[0], 1 / e[5]); this.fai(this.mTempo, dopo); this.vale = true
     } else this.fai(this.mSolo, dopo)

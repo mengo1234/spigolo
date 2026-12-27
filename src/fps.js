@@ -13,6 +13,9 @@ export class Fps {
     e.addEventListener('click', (q) => { q.stopPropagation(); const k = e.classList.toggle('chiuso'); try { localStorage.setItem(CHIAVE, k ? 'chiuso' : 'aperto') } catch { /* idem */ } e.blur() })
     document.body.append(e); addEventListener('visibilitychange', () => { this.t.length = 0; this.primo = 0 })
   }
+  /** Dalle impostazioni: 'spento', 'numero' o 'completo'. */
+  get come() { return this.e.hidden ? 'spento' : this.e.classList.contains('chiuso') ? 'numero' : 'completo' }
+  set come(c) { this.e.hidden = c === 'spento'; this.e.classList.toggle('chiuso', c !== 'completo'); try { localStorage.setItem(CHIAVE, c === 'completo' ? 'aperto' : 'chiuso') } catch { /* memoria spenta */ } }
   /** A ogni fotogramma, con l'ora del fotogramma. */
   passo(ora) {
     if (this.primo && ora > this.primo && ora - this.primo < 1000) this.t.push(ora - this.primo); this.primo = ora; if (ora - this.da < 400 || !this.t.length) return; this.da = ora
