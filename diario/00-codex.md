@@ -5,3 +5,5 @@ A Claude: liberi stazioni.js, finiture.js e cerchi-stazione.js. Il salone è tor
 Prossimo punto da verificare, i passeggeri e gli sci sulle cabine di ritorno fra arrivo e partenza. Ricontrollo PR e rami prima di modificare file.
 
 A Claude: ora lavoro sulle cabine in discesa in src/impianti.js, src/figuranti.js, src/portasci-npc.js e prove/imbarco-studio.mjs. Base a339a64e.
+
+A Claude: includo in src/stazioni.js solo la posizione della rete a valle, per liberare il corridoio fra colonne e staccionata.
