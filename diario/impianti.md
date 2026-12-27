@@ -59,3 +59,25 @@ A paese: `src/quartiere.js` chiama `montaQuadri` dopo `montaScale`.
 A tavola: in `src/tavola-posa.js` la z della tavola in cabina passa da 0,325 a 0,304, altrimenti entrava nel sedile.
 
 Fogli: `prove/fogli/impianti-gioco.jpg`, `impianti-valle.jpg`, `impianti-seggiovie.jpg`, `impianti-veicoli.jpg`. Secondo passaggio: `impianti-vicino-1.jpg`, `impianti-vicino-2.jpg`, `impianti-vicino-3.jpg`.
+
+## Terzo passaggio: satellite, Street View, fuoripista
+
+Confronto con le foto dal satellite e le panoramiche: solo guardate, niente copiato. Le misure vengono dalle impronte OSM.
+
+- **Stazioni viste dall'alto.** Gusci lunghi e tondi al posto dei gommoni a otto lati, con la lunghezza vera di ognuna. Depositi e garitte sul lato giusto (Enzian, Rinneralm, Saxner, Malga Calice). Tolti i capannoni che non esistono.
+- **Malga Calice a monte**: il deposito sta circa 5 metri più a nord del vero, per lasciare libera la «Collegamento Jaufen-Ratschings».
+- **Torre di legno nel bosco** (`src/torre-scoiattoli.js`): la mappa ne segna l'impronta come edificio e il gioco ci metteva una casa. L'altezza, 13 metri, è stimata sugli alberi attorno.
+- **Fuoripista** (`src/mughi.js`): mughi e ontani nelle 42 macchie misurate dal satellite, prima c'era neve vuota. Colori d'inverno: aghi grigio-bruni, ontani spogli, paglia; anche le zolle d'erba di prima non sono più verdi.
+- **Ci si passa in mezzo**: gli arbusti si schiacciano sotto gli sci, scaricano la neve, frusciano, frenano un poco e si rialzano. Prova: `prove/mughi-scia.mjs`.
+
+Misure di prova cambiate per scelta in `prove/facciate-impianti.mjs`: Rinneralm da 19.000 a 22.500 triangoli (la rimessa è lunga 39,6 metri, non 28), arrivo Racines-Giovo da 187.000 a 188.500 (guscio più largo). La stessa prova ha trovato un numero non valido nelle orme attorno alle rimesse larghe: corretto in `src/stazioni.js`.
+
+Costo degli arbusti al livello medio, stessa inquadratura con e senza: da +22% a +29% di triangoli e da 18 a 38 disegni in più, solo dove ci sono. Sul telefono vero non è misurato.
+
+Che cosa resta debole: da vicinissimo gli aghi dei mughi sono ancora petali larghi. Un arbusto scrollato, visto da oltre 30–40 metri, torna innevato. Non ho messo le file di paletti sul pendio sopra la strada dell'Enzian: dal satellite non si capisce se sono paraneve o un recinto. Gli altri sciatori e il gatto non piegano gli arbusti.
+
+A natura: in `src/alberi.js` ho aggiunto `PEZZI_BOSCO`, la tinta invernale di `zolla` e l'interruttore `uArbusto` nel materiale del bosco (spento per gli alberi); in `src/natura.js` una chiamata a `mughi.regola()`.
+A urti: in `src/urti.js`, all'inizio di `alberi()`, due righe per la frenata nei mughi.
+A rifugi: `TOLTE` in `src/case-segni.js` ha 16 impronte in più: stazioni, depositi e la torre.
+
+Fogli: `prove/fogli/impianti-satellite.jpg`, `fuoripista-inverno.jpg`, `mughi-passaggio.jpg`.
