@@ -295,7 +295,8 @@ export class Aperto {
               colSasso=mix(colSasso,tintaSasso(st,marmo(vM.xz),ru.b)*vec3(1.02,1.05,1.08),.72); d1=d1*.6+mix(g1,g2.zyx,kf)*1.7;
               nv=max(nv,smoothstep(.53,.60,nm.y*.72+(st.x-.48)*.75+acc*.10+(a.y-.5)*.35)); }
             if(presso>.004){ // da vicino la pietra vera: strati e fratture a grandezza d'uomo, e zolle d'erba secca dove non e' a picco
-              vec3 g1,g2; vec2 sv=strato(vM,nm,1./9.,g1), sp=strato(vM.xyz+5.3,nm,1./2.6,g2), st=vec2(sv.x*.2+sp.x*.8,mix(.47,sp.y,.8)); if(dst<40.){ vec3 g3; vec2 sf=strato(vM.zxy+1.7,nm.zxy,1./.95,g3); float k=1.-smoothstep(20.,40.,dst); st=mix(st,sf,.38*k); g2+=g3.yzx*.8; trito=(sf.x-.48)*k; } st.x=(st.x-.48)*1.55+.48; vec4 r4=texture2D(uRumore,(vM.xz+vM.y*vec2(.4,.3))/9.);
+              vec3 g1,g2; vec2 sv=strato(vM,nm,1./9.,g1), sp=strato(vM.xyz+5.3,nm,1./2.6,g2); if(dst>35.){ vec3 g4; float q=smoothstep(35.,120.,dst); vec2 sg=strato(vM.zyx*vec3(1.,1.,-1.)+vec3(ru.r,ru.g,ru.b)*3.+2.1,nm.zyx*vec3(1.,1.,-1.),1./29.,g4); sp=mix(sp,sg,q*.9); sv=mix(sv,sg,q*.5); g2=mix(g2,g4.zyx*vec3(-1.,1.,1.)*1.5,q); }   // piu' in la' gli strati si leggono grandi: la misura piccola si ripeteva a piastrelle
+              vec2 st=vec2(sv.x*.2+sp.x*.8,mix(.47,sp.y,.8)); if(dst<40.){ vec3 g3; vec2 sf=strato(vM.zxy+1.7,nm.zxy,1./.95,g3); float k=1.-smoothstep(20.,40.,dst); st=mix(st,sf,.38*k); g2+=g3.yzx*.8; trito=(sf.x-.48)*k; } st.x=(st.x-.48)*1.55+.48; vec4 r4=texture2D(uRumore,(vM.xz+vM.y*vec2(.4,.3))/9.);
               vec3 c=tintaSasso(st,marmo(vM.xz),r4.b)*1.15;
               float zolla=smoothstep(.50,.66,r4.r+(sp.x-.5)*.35+(nm.y-.72)*.7); c=mix(c,mix(vec3(.085,.066,.036),vec3(.27,.215,.125),clamp(sp.x*.9+r4.g*.3+trito*1.6-.12,0.,1.)),zolla*.8);
               colSasso=mix(colSasso,c,presso); d1=mix(d1,g1*.6+g2*1.3*(1.-zolla*.5),presso); d2*=1.-presso;

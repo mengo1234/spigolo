@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { materialePietra, roccione } from './pietra.js'
 import { cumuli } from './appoggio.js'
 import { NATURA } from './natura.js'
+import { stampi } from './rocce.js'
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const caso = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n) }
@@ -14,6 +15,7 @@ export const MASSI = {
     // tre forme; di ognuna un gruppo vicino, scolpito e con l'ombra, uno a media distanza a grana grossa e uno lontano di poche facce
     const m = materialePietra(this.ap, { piano: true })
     m.userData.insieme = [0, 0] // la neve al piede la mette già questo materiale, con la pendenza sotto
+    if (this.D?.rocce) { this.gruppi = stampi(this.ap, this.D.rocce, [0, 1, 2], [40, 200, 380]); this.scogli = stampi(this.ap, this.D.rocce, [3, 4, 5], [36, 170, 420]); return } // scolpiti (src/rocce.js)
     this.gruppi = [NATURA.massiFacce, 3, 1].flatMap((fine) => [[11, 0.78], [23, 0.92], [37, 1.12]].map(([seme, alto]) => {
       const g = roccione(seme, fine, alto), n = fine > 3 ? 40 : fine > 1 ? 200 : 380, o = new THREE.InstancedMesh(g, m, n); g.setAttribute('suolo', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage)); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       o.count = 0; o.castShadow = fine > 1; o.receiveShadow = true; o.frustumCulled = false; this.ap.scena.add(o); return o
@@ -60,7 +62,7 @@ export const MASSI = {
     return p
   },
   /** Distanze nuove (src/natura.js): si rifà tutto al prossimo passo. */
-  regolaMassi() { this.daFare = true },
+  regolaMassi() { this.daFare = true; if (this.giroPietre) this.giroPietre.x = 1e9 },
   /** Rimette i massi attorno a (x, z). Se non è «tutto», prepara al più un riquadro nuovo per volta. */
   aggiornaMassi(x, z, tutto) {
     const T = 80, R = NATURA.massi, V = NATURA.massiVicini, su = new THREE.Vector3(0, 1, 0), nn = new THREE.Vector3(), Q = new THREE.Quaternion(), o = new THREE.Object3D(), n = [0, 0, 0, 0, 0, 0, 0, 0, 0], lista = []
@@ -102,6 +104,7 @@ export const MASSI = {
   /** Il lago o un masso grosso in mezzo alla strada: il punto da cui allontanarsi. */
   urto(x, z) {
     if (Math.abs(x - this.centro[0]) < 110 && Math.abs(z - this.centro[1]) < 90 && this.riva(x, z) < 1) return this.centro
+    const s = this.urtoPietra?.(x, z); if (s) return s
     const f = this.massiPer.get(Math.floor(z / 80) * 4096 + Math.floor(x / 80)); if (!f) return null
     for (let k = 0; k < f.length; k += 7) if (f[k + 3] > 1.5 && Math.abs(f[k] - x) < f[k + 3] * 0.6 && Math.abs(f[k + 2] - z) < f[k + 3] * 0.6) return [f[k], f[k + 2]]
     return null
