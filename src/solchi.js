@@ -63,7 +63,7 @@ export class Solchi {
     M.riempi = (q, A, resta) => { if (q === 0) for (let i = 0; i < A.length; i += 3) { const y = this.quota(A[i], A[i + 2]), h = A[i + 1] - y; if (h > -1.2 && !(this.in_piu(A[i], A[i + 2]) > 0.01)) A[i + 1] = y + h * resta } else if (q === 2) for (let i = 2; i < A.length; i += 3) A[i] *= resta }
   }
   /** Quante sezioni restano, secondo il livello di qualità. */
-  lunga(n) { n = Math.min(this.n, n | 0); n -= n % 20; if (n === this.usa) return; if (!this.vuoto) this.memoria?.salvaTutto(this.usa, this.visto); this.svuota(); this.usa = n; this.indici() }
+  lunga(n) { n = Math.min(this.n, n | 0); if (this.memoria) n -= n % 20; if (n === this.usa) return; if (!this.vuoto) this.memoria?.salvaTutto(this.usa, this.visto); this.svuota(); this.usa = n; this.indici() }
   svuota() { this.fine = null; this.P.array.fill(0); this.K.array.fill(0); this.manda(0, this.n, this.n); this.testa = 0; this.tratto = null; this.vuoto = true; this.m.visible = this.k.visible = false }
   /** Gli sci si staccano dalla neve: il canale finisce lì, con la sua parete davanti. */
   azzera(aperta = false) {

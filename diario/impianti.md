@@ -79,6 +79,11 @@ Costo degli arbusti al livello medio, stessa inquadratura con e senza: da +8% a 
 Che cosa resta debole: a 10–14 metri i mughi più bassi mostrano ancora le punte un po' staccate. Un arbusto scrollato, visto da oltre 30–40 metri, torna innevato. Non ho messo le file di paletti sul pendio sopra la strada dell'Enzian: dal satellite non si capisce se sono paraneve o un recinto. Gli altri sciatori e il gatto non piegano gli arbusti.
 
 A natura: in `src/alberi.js` ho aggiunto `PEZZI_BOSCO`, la tinta invernale di `zolla` e l'interruttore `uArbusto` nel materiale del bosco (spento per gli alberi); l'atlante è ricompresso con sei disegni nuovi, più due punte, negli spazi vuoti; in `src/contatti.js`, dentro `disegna`, il giro sugli arbusti vicini; in `src/natura.js` una chiamata a `mughi.regola()`.
+Costo degli arbusti al livello medio, stessa inquadratura con e senza: da +22% a +29% di triangoli e da 18 a 38 disegni in più, solo dove ci sono. Sul telefono vero non è misurato.
+
+Che cosa resta debole: da vicinissimo gli aghi dei mughi sono ancora petali larghi. Un arbusto scrollato, visto da oltre 30–40 metri, torna innevato. Non ho messo le file di paletti sul pendio sopra la strada dell'Enzian: dal satellite non si capisce se sono paraneve o un recinto. Gli altri sciatori e il gatto non piegano gli arbusti.
+
+A natura: in `src/alberi.js` ho aggiunto `PEZZI_BOSCO`, la tinta invernale di `zolla` e l'interruttore `uArbusto` nel materiale del bosco (spento per gli alberi); in `src/natura.js` una chiamata a `mughi.regola()`.
 A urti: in `src/urti.js`, all'inizio di `alberi()`, due righe per la frenata nei mughi.
 A rifugi: `TOLTE` in `src/case-segni.js` ha 16 impronte in più: stazioni, depositi e la torre.
 

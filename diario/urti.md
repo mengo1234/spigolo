@@ -97,3 +97,6 @@ I pezzi per terra erano tagliati dalla maglia di media distanza (419 triangoli p
 - **Chi si gira per trascinarsi** era spinto di lato, anche in aria. Adesso fa leva: un fianco di qua, l'altro di là, e solo se tocca terra.
 - **Trascinarsi:** da proni non ci si muoveva (0,2 cm al secondo); la strada che si vedeva la facevano i supini, con quella spinta. Adesso chi è prono striscia davvero, circa 11 cm al secondo, mai più di un metro e mezzo o poco più.
 - Prova: ogni lancio tira un seme nuovo e lo scrive; `node prove/cedimento.mjs <seme>` lo rifà uguale, `node prove/cedimento.mjs <seme> <giri>` ne prova tanti di fila.
+- **Urtato mentre è già a terra, o mentre si rialza:** la caduta nuova per un decimo di secondo si mescolava con la posa in piedi, e mani e bacino saltavano di mezzo metro in un quadro (fino a 39 metri al secondo). Adesso `scrivi` parte da com'era messo davvero (`X0`).
+- **Chi porta il corpo** frullava a 15 radianti al secondo quando il corpo passava da prono a supino. Da vicino non si vedeva, da lontano sì: adesso gira al massimo a 4.
+- I controlli di `crudo.mjs` misurano bacino e mani nei versi del mondo, con gli stessi limiti, e provano anche a urtare chi è già giù.

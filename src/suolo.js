@@ -46,7 +46,7 @@ export class Suolo {
     for (const c of this.ap.case ?? []) if (c.o && Math.hypot(c.p[0] - x, c.p[1] - z) < LATO * 0.71 + 40) for (const R of c.o.children) { if (R.visible) for (const E of [R, ...R.children]) if (E.visible) for (const o of E.children) if (o.isMesh && o.userData.tipo) f = (f * 31 + o.geometry.id) % 1e6 }
     return f
   }
-  cercaMucchi() { const m = this.ap.matAttorno; this.mucchi = []; if (m) this.ap.scena.traverse((o) => { if (o.isMesh && o.material === m) { o.updateMatrixWorld(); this.mucchi.push(o) } }) }
+  cercaMucchi() { const m = this.ap.matAttorno, m2 = this.ap.matSpalata; this.mucchi = []; if (m) this.ap.scena.traverse((o) => { if (o.isMesh && (o.material === m || o.material === m2)) { o.updateMatrixWorld(); this.mucchi.push(o) } }) }
 
   aggiorna(x, z, subito) {
     this.conta = (this.conta ?? 0) + 1

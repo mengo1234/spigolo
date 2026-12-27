@@ -1061,7 +1061,7 @@ export function modella(serie, n, lod) {
     }
     return conMosse(CORPI[p.corpo], [...mosse, seduto], lod)
   }
-  if (serie === 'guida') { const g = conMosse({ ...CORPI[n % 2 ? 7 : 3], zaino: false }, [n < 2 ? () => seduta(0.66, -9, [mano(0, 0.15, 1.17, 0.36, [0.12, -1, -0.1]), mano(1, 0.15, 1.17, 0.36, [0.12, -1, -0.1])], [0.06, 0, 0]) : () => seduta(0.66, -12, [mano(0, 0.09, 0.8, 0.27, [0.2, -0.6, -0.6]), mano(1, 0.09, 0.8, 0.27, [0.2, -0.6, -0.6])], [0.04, 0.35, 0])], lod); return g } // al volante (0, 1) e accanto (2, 3): auto.js
+  if (serie === 'guida') { const testa = [{ berretto: 'cappellino', maschera: 'occhiali' }, { berretto: 'fascia', capelli: 'lunghi', donna: true }, { berretto: 'marinaio' }, { berretto: 'fascia', capelli: 'coda', donna: true }][n] /* in macchina niente maschera da sci */, g = conMosse({ ...CORPI[n % 2 ? 7 : 3], zaino: false, maschera: null, capelli: null, ...testa }, [n < 2 ? () => seduta(0.66, -9, [mano(0, 0.15, 1.17, 0.36, [0.12, -1, -0.1]), mano(1, 0.15, 1.17, 0.36, [0.12, -1, -0.1])], [0.06, 0, 0]) : () => seduta(0.66, -12, [mano(0, 0.09, 0.8, 0.27, [0.2, -0.6, -0.6]), mano(1, 0.09, 0.8, 0.27, [0.2, -0.6, -0.6])], [0.04, 0.35, 0])], lod); return g } // al volante (0, 1) e accanto (2, 3): auto.js
   if (serie === 'festa') return conMosse({ ...CORPI[FESTAIOLI[n].corpo], zaino: false, boccale: FESTAIOLI[n].birra }, POSE_FESTA, lod)
   if (serie === 'passo') return conMosse({ ...CORPI[CAMMINATORI[n].corpo], zaino: !CAMMINATORI[n].sci && ['cresta', 'vetta', 'lampo'][n % 3] }, mossePasso(CAMMINATORI[n].sci), lod)
   const C = CORPI[n]

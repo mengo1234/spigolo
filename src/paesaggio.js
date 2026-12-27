@@ -146,9 +146,9 @@ export class Paesaggio {
     const { w, h, p, x0, z0 } = this, n = w * h, d = new Uint8Array(n * 4), meglio = new Float32Array(n).fill(-99), lato = new Float32Array(n)
     for (const pista of this.ap.M.piste) for (let k = 0; k + 1 < pista.p.length; k++) {
       const [ax, az] = pista.p[k], [bx, bz] = pista.p[k + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.2) continue
-      const tx = (bx - ax) / L, tz = (bz - az) / L, m = pista.w / 2 + 7
+      const tx = (bx - ax) / L, tz = (bz - az) / L, w0 = pista.l?.[k] ?? pista.w, cala = pista.l ? (pista.l[k + 1] - w0) / L : 0, m = Math.max(w0, w0 + cala * L) / 2 + 7
       for (let j = Math.max(0, Math.floor((Math.min(az, bz) - m - z0) / p)); j <= Math.min(h - 1, Math.ceil((Math.max(az, bz) + m - z0) / p)); j++) for (let i = Math.max(0, Math.floor((Math.min(ax, bx) - m - x0) / p)); i <= Math.min(w - 1, Math.ceil((Math.max(ax, bx) + m - x0) / p)); i++) {
-        const dx = x0 + i * p - ax, dz = z0 + j * p - az, t = Math.min(L, Math.max(0, dx * tx + dz * tz)), ex = dx - tx * t, ez = dz - tz * t, D = Math.hypot(ex, ez), dentro = pista.w / 2 - D, c = j * w + i
+        const dx = x0 + i * p - ax, dz = z0 + j * p - az, t = Math.min(L, Math.max(0, dx * tx + dz * tz)), ex = dx - tx * t, ez = dz - tz * t, D = Math.hypot(ex, ez), dentro = (w0 + cala * t) / 2 - D, c = j * w + i
         if (dentro > meglio[c]) { meglio[c] = dentro; lato[c] = D * Math.sign(ex * tz - ez * tx || 1) }
       }
     }

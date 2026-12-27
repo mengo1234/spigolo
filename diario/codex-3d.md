@@ -2,9 +2,9 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Valutazioni in `diario/voti-3d.json` e `diario/voti-giro26.json`.
 
-**273 di 1395 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**289 di 1412 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
-Sono collegati 65 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
+Sono collegati 67 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
 Per i gettoni, confrontare separatamente la medaglia del mondo aperto (`monete/moneta`), l’anello con cristallo delle piste guidate (`mondo/gettoni`) e il pagamento sul banco (`mani-banco/gettone`).
 
@@ -22,8 +22,8 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | atleta | tu | [tu.bin](../public/atleti/tu.bin) · [paramenti.bin](../public/atleti/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [atleta.js](../src/atleta.js) · [tu.gltf](../public/atleti/tu.gltf) | — | — | — |
 | atleta | maestro | [maestro.bin](../public/atleti/maestro.bin) · [paramenti.bin](../public/atleti/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [atleta.js](../src/atleta.js) · [maestro.gltf](../public/atleti/maestro.gltf) | — | — | — |
 | atleta | tuta | [tuta.bin](../public/atleti/tuta.bin) · [paramenti.bin](../public/atleti/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [atleta.js](../src/atleta.js) · [tuta.json](../public/atleti/tuta.json) | 6 | 8 | [Tessuto più opaco, zip, cuciture e fibbie distinte. Da valutare il raccordo con i gambetti.](../prove/fogli/codex-tute-opache.jpg) |
-| gente | giacca | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | 7 | 8 | [Cuciture, orli e raccordo con i guanti di Claude sul personaggio in Ultra.](../prove/fogli/codex-tute-ultra.jpg) |
-| gente | piumino | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | 7 | 8 | [Imbottitura continua fino al polsino. Osservare la piega sotto il braccio alzato.](../prove/fogli/codex-tute-ultra.jpg) |
+| gente | giacca | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | 7 | 8 | [Sprone continuo sul braccio piegato e tensioni diagonali sul dorso. La sagoma di riserva ha ancora spalle squadrate.](../prove/fogli/giro26-giacche.jpg) |
+| gente | piumino | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | 7 | 8 | [Camere più larghe sul busto e sul gomito. Resta rigida la zona del collo. Confronto a distanza in giro26-giacche-16m.jpg.](../prove/fogli/giro26-giacche.jpg) |
 | gente | maglione | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
 | gente | calzoni | [persone.json](../public/gente/persone.json) · [taglio-gambe.js](../src/taglio-gambe.js) · [pieghe.js](../src/pieghe.js) · [luce-stoffa.js](../src/luce-stoffa.js) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | 7 | 8 | [Rinforzi scuri sui bordi dei pantaloni. Resta da controllare il ginocchio in torsione.](../prove/fogli/codex-tute-ultra.jpg) |
 | gente | cuoio | [persone.json](../public/gente/persone.json) · [paramenti.bin](../public/gente/paramenti.bin) · [sartoria.js](../src/sartoria.js) · [tute-dettagli.js](../src/tute-dettagli.js) · [tute-tessuto.js](../src/tute-tessuto.js) · [persone.bin](../public/gente/persone.bin) | — | — | — |
@@ -377,7 +377,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | rifugio | Midls Kostn | [rifugi-veri.js](../src/rifugi-veri.js) · [malghe-portico.js](../src/malghe-portico.js) | 8 | 9 | [Rustico basso a sinistra e Blosegg color miele come nella foto. Il retro del rustico è stimato.](../prove/fogli/rifugi-dic-3-malghe-prima-dopo.jpg) |
 | rifugio | Wasserfaller Alm | [rifugi-veri.js](../src/rifugi-veri.js) · [malghe-intagli.js](../src/malghe-intagli.js) | 8 | 9 | [Frontone miele, pub a dodici lati con vetri grandi, cappa a cappello e freccia del vento.](../prove/fogli/rifugi-dic-3-malghe-prima-dopo.jpg) |
 | rifugio | Edelweisshütte | [rifugi-veri.js](../src/rifugi-veri.js) · [malghe-belvedere.js](../src/malghe-belvedere.js) · [insegna-edelweiss.js](../src/insegna-edelweiss.js) | 7 | 9 | [La targa sotto la trave ha staffe e stelle alpine separate dalle lettere. La fiancata resta stimata.](../prove/fogli/codex-insegne.jpg) |
-| rifugio | Panorama-Hütte | [rifugi-veri.js](../src/rifugi-veri.js) · [panorama-passo.js](../src/panorama-passo.js) | 8 | 9 | [Sedici vetri, imposte e targhe a fondo bianco. Il pannello delle piste è un disegno semplificato del gioco.](../prove/fogli/codex-panorama.jpg) |
+| rifugio | Panorama-Hütte | [rifugi-veri.js](../src/rifugi-veri.js) · [panorama-passo.js](../src/panorama-passo.js) | 7 | 9 | [Era girata di un quarto e otto metri fuori posto. Ora frontone sul parcheggio, portico verso la statale e guardrail sul ciglio come dal satellite. Lato a tramontana stimato.](../prove/fogli/rifugi-dic-5-panorama-prima-dopo.jpg) |
 | rifugio | Jaufenalm | [rifugi-veri.js](../src/rifugi-veri.js) | 9 | — | [Basamento in blocchi irregolari, balcone con ombra e tetto leggibile anche a distanza.](../prove/fogli/codex-rifugi-6.jpg) |
 | rifugio | Enzianhütte | [rifugi-veri.js](../src/rifugi-veri.js) · [costa-enzian.js](../src/costa-enzian.js) · [malghe-intagli.js](../src/malghe-intagli.js) | 7 | 9 | [Era girata di un quarto e troppo larga. Ora casa, annesso di larice, balconi, lettere, ventaglio e bastione curvo seguono satellite e foto. Lato a levante e altezza del muro stimati.](../prove/fogli/rifugi-dic-4-enzian-prima-dopo.jpg) |
 | rifugio | Bergrestaurant Rinneralm | [rifugi-veri.js](../src/rifugi-veri.js) · [rinneralm-facciata.js](../src/rinneralm-facciata.js) · [summit-insegna.js](../src/summit-insegna.js) · [segno-racines.js](../src/segno-racines.js) | 8 | 9 | [Portale bruno che sale a uno spigolo solo. Lo spessore della sala è stimato.](../prove/fogli/rifugi-dic-3-malghe-prima-dopo.jpg) |
@@ -876,7 +876,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | luce | riflessi | [luce.js](../src/luce.js) | 3 | 8 | [Ghiaccio, lago e vernici specchiano quello che è sullo schermo; il resto viene dal cielo calcolato. Da provare su AMD e telefono veri.](../prove/fogli/natura-riflessi.jpg) |
 | bosco | sottobosco | [aperto.js](../src/aperto.js) | 4 | 8 | [Neve con aghi uno per uno e buche della neve scesa dai rami, al posto della macchia marrone. Mancano pigne e rametti in rilievo.](../prove/fogli/natura-bosco-2.jpg) |
 | bosco | sfumature | [alberi.js](../src/alberi.js) | 4 | 8 | [Niente puntini fra un dettaglio e l'altro. Dove l'antialiasing manca del tutto il cambio è a scatti di un quarto.](../prove/fogli/natura-bosco-2.jpg) |
-| neve | nevicata | [nevicata.js](../src/nevicata.js) | 3 | 8 | [Fiocchi veri, neve che si posa su cose e vestiti e cresce in pista.](../prove/fogli/natura-nevicata.jpg) |
+| neve | nevicata | [nevicata.js](../src/nevicata.js) | 3 | 8 | [Fiocchi veri, neve che si posa su cose e vestiti e cresce in pista. I solchi vecchi non si riempiono ancora alla vista.](../prove/fogli/natura-nevicata.jpg) |
 | neve | vestiti | [neve-addosso.js](../src/neve-addosso.js) | 4 | 8 | [Spalle, maniche, zaino e casco si imbiancano; chi corre se la scrolla. Sui polpacci segue troppo le pieghe.](../prove/fogli/natura-vestiti.jpg) |
 | orizzonte | montagne | [orizzonte.js](../src/orizzonte.js) · [orizzonte.dat](../public/racines/orizzonte.dat) | — | — | — |
 | suolo | neve | [suolo.js](../src/suolo.js) | — | — | — |
@@ -1372,6 +1372,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | impronta sulla neve | goccia | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
 | impronta sulla neve | pozza | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
 | impronta sulla neve | tana | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
+| impronta sulla neve | scarpone | [animali-tracce.js](../src/animali-tracce.js) | — | — | — |
 | muso articolato | cervo | [animali-musi.js](../src/animali-musi.js) | 6 | 8 | [Profilo più continuo tra fronte e canna nasale. Verificare al buio e mentre bruca.](../prove/fogli/codex-animali-musi.jpg) |
 | muso articolato | capriolo | [animali-musi.js](../src/animali-musi.js) | 6 | 8 | [Profilo più continuo tra fronte e canna nasale. Verificare al buio e mentre bruca.](../prove/fogli/codex-animali-musi.jpg) |
 | muso articolato | camoscio | [animali-musi.js](../src/animali-musi.js) | 6 | 8 | [Profilo più continuo tra fronte e canna nasale. Verificare al buio e mentre bruca.](../prove/fogli/codex-animali-musi.jpg) |
@@ -1506,3 +1507,29 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | carne | lembo | [lembo.bin](../public/carne/lembo.bin) · [carne.js](../src/carne.js) | — | — | — |
 | carne | torace | [torace.bin](../public/carne/torace.bin) · [carne.js](../src/carne.js) | — | — | — |
 | carne | ventre | [ventre.bin](../public/carne/ventre.bin) · [carne.js](../src/carne.js) | — | — | — |
+
+## Esterni dei rifugi e paese
+
+| Tipo | Modello | Fonte | Prima | Dopo | Verifica |
+|---|---|---|---:|---:|---|
+| rifugi | Flecknerhütte fuori | [rifugi-veri.js](../src/rifugi-veri.js) | 6 | 8.5 | [Casa bassa e larga, veranda di assi grigie, terrazza a ponente come dal satellite. Stimati i lati nord ed est.](../prove/fogli/rifugi-dic-6-fleckner-prima-dopo.jpg) |
+| rifugi | Jaufenalm fuori | [rifugi-veri.js](../src/rifugi-veri.js) | 6.5 | 8.5 | [Terrazza dritta lungo il frontone, fienile a mezzogiorno, ripiano col muretto e uscita libera. Stimato il lato nord.](../prove/fogli/rifugi-dic-7-jaufen-prima-dopo.jpg) |
+| rifugi | Edelweisshütte fuori | [edelweiss.js](../src/edelweiss.js) | 5 | 9 | [Ponte di larice a ventaglio, vetrate piegate, terrazza bassa, passerella e portale come dal satellite. Stimati i sostegni e il posto esatto del portale.](../prove/fogli/rifugi-dic-8-edelweiss-prima-dopo.jpg) |
+| paese | macchine | [auto.js](../src/auto.js) | 6 | 8 | [Targhe italiane inventate, cerchi e passaruota tondi, sale e fango sulla vernice opaca. I modelli di partenza restano semplici negli interni.](../prove/fogli/rifugi-20-macchine.jpg) |
+| paese | strada | [strade.js](../src/strade.js) | 6 | 8 | [Marciapiede, strisce, fermata, lampioni, cartelli, sale e bagnato; gente che va in biglietteria, al pulmino e a spasso.](../prove/fogli/rifugi-21-paese.jpg) |
+| paese | vialetti | [paese.js](../src/paese.js) | 5 | 8 | [Porfido bagnato, neve pestata, sponde a zolle; prima strisce grigie sfocate bucate dal terreno](../prove/fogli/rifugi-24-vialetti-e-strade.jpg) |
+| paese | bordo-strada | [ciglio.js](../src/ciglio.js) | 5 | 7.5 | [Poltiglia, ghiaino e banco dello spazzaneve; prima un cordone liscio](../prove/fogli/rifugi-24-vialetti-e-strade.jpg) |
+| paese | alberi | [alberi-paese.js](../src/alberi-paese.js) | 4 | 8 | [Rive del torrente, siepi e alberi soli come dal satellite; le latifoglie sono larici](../prove/fogli/rifugi-25-alberi-veri.jpg) |
+| gente | interni macchine e parcheggi | [abitacolo.js](../src/abitacolo.js) · [abitacoli.json](../public/auto/abitacoli.json) · [abitacoli.bin](../public/auto/abitacoli.bin) | 5 | 8 | [abitacoli veri con oggetti, vetri che riflettono il paese, nessuna macchina sulla strada](../prove/fogli/rifugi-23-interni-macchine.jpg) |
+
+## Persone nella scena
+
+| Tipo | Modello | Fonte | Prima | Dopo | Verifica |
+|---|---|---|---:|---:|---|
+| gente | trecce | [capelli.js](../src/capelli.js) | 5 | 8 | [Nascono dai capelli](../prove/fogli/persone-trecce-cappuccio.jpg) |
+| gente | cappuccio-abbassato | [cappuccio-giacca.js](../src/cappuccio-giacca.js) | 4 | 8 | [Stoffa simulata, cuciture e orlo](../prove/fogli/persone-trecce-cappuccio.jpg) |
+| gente | vestiti-donna | [persone-corpo.js](../src/persone-corpo.js) | 3 | 7 | [La stoffa cade dal petto e dietro](../prove/fogli/persone-vestiti-fianchi.jpg) |
+| gente | fianchi | [persone-corpo.js](../src/persone-corpo.js) | 5 | 7 | [Linea unica dalla vita alla coscia](../prove/fogli/persone-vestiti-fianchi.jpg) |
+| gente | persone-capelli-lontani | [telo-capelli.js](../src/telo-capelli.js) | 3 | 7 | [Oltre i 5 metri lunghi, caschetto, coda, chignon e trecce sono un telo chiuso, senza strisce né buchi. Le punte del caschetto sono ancora un po' squadrate.](../prove/fogli/persone-capelli-lontani.jpg) |
+| gente | riprese-vicine | [regia.js](../src/regia.js) | 4 | 8 | [Dialoghi a figura intera, soprattutto col telefono in piedi. In orizzontale chi gioca sta di lato, tagliato dal bordo.](../prove/fogli/riprese-piu-larghe.jpg) |
+| gente | impronte-scarponi | [passi-neve.js](../src/passi-neve.js) | 0 | 8 | [Suola incisa con risalti, pareti in ombra e orlo smosso, a ogni livello di qualità. Al banco c'è la fila di passi con cui si arriva. Le altre persone non ne lasciano ancora.](../prove/fogli/impronte-scarponi.jpg) |

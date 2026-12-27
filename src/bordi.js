@@ -12,7 +12,7 @@ import { graffi, CIMA, SUOLO, TINTA as TINTA_PISTA, sostanza, tipografia } from 
 import { pontiNeve } from './arredo.js'
 import { MISURE } from './misure.js'
 import { scorta } from './scorta.js'
-import { lungoLaStrada, guardrail } from './paramassi.js'
+import { CIGLIO_GIOVO, lungoLaStrada, guardrail } from './paramassi.js'
 
 const caso = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v) }
 const PASSO = 5
@@ -25,19 +25,18 @@ export function segnaPiste({ scena, altezza, piste, vicina, sgombro = () => true
   const libero = (x, z) => vicina(x, z).margine < 1.6
   const via = (x, z) => impianti.every((i) => Math.hypot(i.valle[0] - x, i.valle[1] - z) > 26 && Math.hypot(i.monte[0] - x, i.monte[1] - z) > 26)
   for (const p of piste) {
-    const P = []
-    for (let i = 0, t = 0; i + 1 < p.p.length; i++) { const [ax, az] = p.p[i], [bx, bz] = p.p[i + 1], L = Math.hypot(bx - ax, bz - az); for (; t < L; t += PASSO) P.push([ax + (bx - ax) * t / L, az + (bz - az) * t / L]); t -= L }
+    const P = [], W = [] // W: mezza larghezza, punto per punto
+    for (let i = 0, t = 0; i + 1 < p.p.length; i++) { const [ax, az] = p.p[i], [bx, bz] = p.p[i + 1], L = Math.hypot(bx - ax, bz - az); for (; t < L; t += PASSO) { P.push([ax + (bx - ax) * t / L, az + (bz - az) * t / L]); W.push((p.l ? p.l[i] + (p.l[i + 1] - p.l[i]) * t / L : p.w) / 2) } t -= L }
     if (P.length < 4) continue
-    if (altezza(...P.at(-1)) > altezza(...P[0])) P.reverse()
+    if (altezza(...P.at(-1)) > altezza(...P[0])) { P.reverse(); W.reverse() }
     const dir = P.map((_, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / m, (b[1] - a[1]) / m] })
-    const mezza = p.w / 2
     for (const l of [-1, 1]) { // l = 1 è il bordo destro scendendo
       const lato = (i, d) => [P[i][0] - dir[i][1] * l * d, P[i][1] + dir[i][0] * l * d], orlo = []
       for (let i = 0; i + 1 < P.length; i++) {
-        const a = lato(i, mezza), b = lato(i + 1, mezza), buono = libero(...a) && libero(...b) && via(...a)
+        const mezza = W[i], mezzb = W[i + 1], a = lato(i, mezza), b = lato(i + 1, mezzb), buono = libero(...a) && libero(...b) && via(...a)
         orlo.push(buono ? { a, b, fuori: lato(i, mezza + 7), oltre: lato(i, mezza + 14) } : null)
         if (!buono) continue
-        const v = nel(nastro, p.c), c = lato(i, mezza - 0.22), e = lato(i + 1, mezza - 0.22)
+        const v = nel(nastro, p.c), c = lato(i, mezza - 0.22), e = lato(i + 1, mezzb - 0.22)
         for (const q of [a, b, c, b, e, c]) punto(v, q[0], q[1], 0.12)
         // i vertici interni sanno da che parte allargarsi quando sono lontani
         const w = nel(dentro, p.c), D = (j) => [dir[j][1] * l, -dir[j][0] * l]
@@ -67,8 +66,7 @@ export function segnaPiste({ scena, altezza, piste, vicina, sgombro = () => true
   for (const o of orli) for (const q of o.fini ?? []) quadri.avvisa('fine', q.x, q.z, q.giro)
   for (const q of lungoLaStrada({ strade, altezza, vicina, occupato })) { scena.add(q.o); mucchi.push(q) }
   const hut = rifugi.find((r) => r.nome === 'Panorama-Hütte'); if (hut) { // il guardrail dietro il piazzale della Panorama-Hütte
-    const c = Math.cos(hut.rot), s = Math.sin(hut.rot), p = Array.from({ length: 10 }, (_, k) => { const u = -15 + k * 3.4, v = -9.2 + Math.max(0, Math.abs(u) - 11) * 0.5; return [hut.x + u * c + v * s, hut.z - u * s + v * c] })
-    const o = guardrail(p, -1, altezza, scena); scena.add(o); mucchi.push({ o, x: hut.x, z: hut.z, r: 20, d: 'guardrail' })
+    const o = guardrail(CIGLIO_GIOVO, -1, altezza, scena); scena.add(o); mucchi.push({ o, x: hut.x, z: hut.z, r: 20, d: 'guardrail' })
   }
   return Object.assign(new Paline(scena, altezza, pali, mucchi, ponti), { quadri })
 }

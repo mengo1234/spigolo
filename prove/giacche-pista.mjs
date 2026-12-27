@@ -83,7 +83,7 @@ function shader(m){
 const s=shader(K.materiale().m), corpo=s.fragmentShader
 assert(corpo.includes('strato < 2 && vChi.x == 15. && (tipo == 0 || tipo == 15)'))
 assert(corpo.indexOf('giaccaNeve(col')>0)
-assert(corpo.indexOf('if (vFer > .5)')>corpo.indexOf('giaccaNeve(col'))
+assert(corpo.indexOf('ferite(vRest)')>corpo.indexOf('giaccaNeve(col'))
 assert(corpo.includes('gOcc, .35)')&&corpo.includes('vec3 su = normalize((viewMatrix'))
 const lontano=shader(F.materialePersona(F.vestito(42)))
 assert(lontano.vertexShader.includes('abito && lucido==0.'))

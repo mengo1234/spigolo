@@ -30,7 +30,7 @@ export function arredaPista({ mondo, altezza: h, libero }) {
 
   // ai rifugi: sci in rastrelliera, il cestino accanto, gli slittini in fila e una panchina
   for (const [i, c] of mondo.case.entries()) {
-    const [cx, cz] = c.p, R = (c.raggio ?? 12) * 0.8, q = cerca(cx, cz, R, R + 24, c.rot, { r: 1.9 }); if (!q) continue
+    const [cx, cz] = c.p, [di, R] = c.rastrelli ?? [0, (c.raggio ?? 12) * 0.8], q = cerca(cx, cz, R, R + 24, c.rot + di, { r: 1.9 }); if (!q) continue
     const g = q.a, L = (d, k = 0) => [q.x + Math.cos(g) * d + Math.sin(g) * k, q.z - Math.sin(g) * d + Math.cos(g) * k]; metti('rastrelliera', q.x, q.z, g, [[-0.8, 0.1, 0.8], [0.8, 0.1, 0.8]])
     for (const d of [3.4, -3.4]) { const [x, z] = L(d); if (buono(x, z, { r: 1.9 })) { metti('rastrelliera', x, z, g + 0.06 * Math.sign(d), [[-0.8, 0.1, 0.8], [0.8, 0.1, 0.8]]); break } }
     for (const d of [-2.3, 2.3, 5.6, -5.6]) { const [x, z] = L(d, 0.3); if (buono(x, z, { r: 0.5, vicino: 1.9 })) { metti('cestino', x, z, g, [[0, 0, 0.5]], { steso: false }); break } }
@@ -46,7 +46,7 @@ export function arredaPista({ mondo, altezza: h, libero }) {
   }
   // le panchine: appena fuori pista, dove davanti il terreno scende e non c'è bosco
   const viste = []; for (const p of mondo.M.piste) for (let i = 1; i + 1 < p.p.length; i += 2) for (const l of [-1, 1]) {
-    const [x0, z0] = p.p[i], [bx, bz] = p.p[i + 1], L = Math.hypot(bx - x0, bz - z0) || 1, nx = -(bz - z0) / L * l, nz = (bx - x0) / L * l, x = x0 + nx * (p.w / 2 + 3.4), z = z0 + nz * (p.w / 2 + 3.4); if (Math.hypot(...pend(x, z)) > 0.26) continue
+    const [x0, z0] = p.p[i], [bx, bz] = p.p[i + 1], L = Math.hypot(bx - x0, bz - z0) || 1, nx = -(bz - z0) / L * l, nz = (bx - x0) / L * l, m = (p.l?.[i] ?? p.w) / 2 + 3.4, x = x0 + nx * m, z = z0 + nz * m; if (Math.hypot(...pend(x, z)) > 0.26) continue
     const y = h(x, z), a = y - h(x + nx * 45, z + nz * 45), b = y - h(x + nx * 140, z + nz * 140); if (a < 4 || b < 18 || [12, 24, 36].some((d) => mondo.coperto(x + nx * d, z + nz * d) > 0.25)) continue; viste.push([a + b * 0.6, x, z, Math.atan2(nx, nz)])
   }
   viste.sort((a, b) => b[0] - a[0]); for (const [, x, z, g] of viste) { if ((posti.panchina?.length ?? 0) >= 12) break; if ((posti.panchina ?? []).some((q) => Math.hypot(q.x - x, q.z - z) < 260) || !buono(x, z, { r: 1.2, ripido: 0.26 })) continue; metti('panchina', x, z, g, [[-0.5, 0, 0.55], [0.5, 0, 0.55]]) }

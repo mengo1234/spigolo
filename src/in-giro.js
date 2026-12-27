@@ -142,7 +142,7 @@ export class InGiro {
     this.pugni.puo = !S.fermati && !vivo.padrone && !az?.carabinieri.arresto && !this.X.giochi.cubi.ho && !this.mano && !this.fase; this.pugni.passo(S, dt, az?.vale ? az : null); this.lasciati.passo(dt, this.scena.c.position, !!S.fermati, this.X.gente?.lista, d); if (this.fase) this.avanti(dt, d); this.piedi(dt, d); if (this.mano && d.caduta) this.posa(1.5)
     if (!P.attivo && !this.G.stacco) for (const q of this.lasciati.altri) if (q.scade && this.t > q.scade && !q.segnato && q.paio?.fermi && !q.paio.pezzi.some((p) => p.mano)) { this.lasciati.togli(q); break }
     const si = this.puo(S), q = P.attivo && si && !P.porta && !this.fase ? P.vicino() : null, ferma = !P.attivo && si && !this.G.stacco && d.v < 2.4 && !d.caduta && !d.aria; C.piedi = P.attivo && si ? P : null; this.fermaT = ferma ? (this.fermaT ?? 0) + dt : 0
-    const offerta = q ? { figura: q.figura, che: q.nome, ladro: q.ladro } : ferma ? { figura: 'scarpone', che: 'Scendi' } : null; C.offerta = offerta; if (!leva) this.corpo(S, dt, q, ferma)
+    const offerta = q ? { figura: q.figura, che: q.nome, ladro: q.ladro } : ferma ? { figura: 'scarpone', che: d.attrezzo === 'tavola' ? 'Togli la tavola' : 'Togli gli sci' } : null; C.offerta = offerta; if (!leva) this.corpo(S, dt, q, ferma)
     const mostra = offerta && (q || this.fermaT > 0.5) && !(leva && C.tipo === 'tocco') ? `${offerta.figura}${offerta.ladro ? '!' : ''}${leva ? C.tipo : 'corpo'}` : ''; if (mostra !== this.mostrato) { this.mostrato = mostra; this.E.hidden = !mostra; if (mostra) { this.E.classList.toggle('ladro', !!offerta.ladro); this.E.querySelector('.s').innerHTML = leva ? C.segno('attacchi') : ''; this.E.querySelector('use').setAttribute('href', `#i-${offerta.figura}`); this.E.ariaLabel = offerta.che } } this.E.style.setProperty('--k', this.chino.toFixed(2))
   }
   avanti(dt, d) {
@@ -188,7 +188,8 @@ export class InGiro {
   sbuffo(x, z, n) { const sp = this.scena.fxAp?.sp, y = this.M.altezza(x, z); if (sp) for (let i = 0; i < n; i++) sp.lancia(x + tra(-0.4, 0.4), y + 0.05, z + tra(-0.4, 0.4), tra(-1, 1), tra(0.4, 1.8), tra(-1, 1), i % 4 ? 0.02 : 0.13, i % 4 ? 0 : 1, y - 0.05) }
   suona(che, k = 0.5, d) {
     const s = this.S?.suono ?? this.suono; if (!s?.c) return; const r = 0.9 + 0.2 * Math.random()
-    if (che === 'passo') { const f = d?.fresca ?? 0, g = d?.gelo ?? 0; s.soffio(s.grani, 'bandpass', (g > 0.5 ? 3100 : 1500 - 700 * f) * r, 0.1 + 0.16 * k, 0.09 + 0.1 * f); s.soffio(s.grani, 'highpass', 3600 * r, 0.05 * k * (1 - f), 0.06); if (k > 0.5) s.nota(74 * r, 0.06, 0.05 * k) }
+    if (che === 'passo' && d?.piedi?.suolo) { const S = d.piedi.suolo; if (S === 'metallo') { s.nota(310 * r, 0.05, 0.05 * k); s.nota(740 * r, 0.03, 0.025 * k) } else s.nota((S === 'legno' ? 118 : 86) * r, 0.05, 0.11 * k); s.soffio(s.buf, 'bandpass', (S === 'legno' ? 620 : S === 'metallo' ? 2100 : 1500) * r, 0.1 + 0.12 * k, 0.045) } /* scarponi sul duro */
+    else if (che === 'passo') { const f = d?.fresca ?? 0, g = d?.gelo ?? 0; s.soffio(s.grani, 'bandpass', (g > 0.5 ? 3100 : 1500 - 700 * f) * r, 0.1 + 0.16 * k, 0.09 + 0.1 * f); s.soffio(s.grani, 'highpass', 3600 * r, 0.05 * k * (1 - f), 0.06); if (k > 0.5) s.nota(74 * r, 0.06, 0.05 * k) }
     else if (che === 'neve') { s.soffio(s.grani, 'lowpass', 1300 * r, 0.3 * k, 0.32) } else if (che === 'fendente') s.soffio(s.buf, 'bandpass', 900 * r, 0.2, 0.14)
     else if (che === 'botta') {
       const colpo = s.effetti?.pugno(k)

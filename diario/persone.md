@@ -98,3 +98,43 @@ Fogli: `persone-corpi-costume.jpg`, `persone-visi-capelli.jpg`, `persone-barbe-v
 Prove passate: `corpi`, `volti`, `divisa`, `gambe-pista`, `storia`, `abiti-banco`, build. `corpi` ha fallito una volta («tanti si vedono da vicino») mentre giravano altre prove, poi è passata due volte.
 Debole: le facce di base sono ancora due; attaccatura netta con la coda; la gonna del dirndl si spezza a spigoli quando si balla; ricci e frangia hanno ciocche larghe; telefono mai provato.
 A recupero Codex e scarponi: `prove/ghette.mjs` era rossa già prima, il gambale esce di circa 1,5 mm dai calzoni.
+
+**Capelli, barbe, trecce, cappucci, vestiti addosso e fianchi, finito** (27/12, chiesto da chi gioca; fogli `persone-barbe-baffi.jpg`, `persone-orecchie.jpg`, `persone-trecce-cappuccio.jpg`, `persone-vestiti-fianchi.jpg`).
+- File nuovi: `src/chiome.js` (capelli, barbe e baffi a fili sottili), `src/orecchio.js` (basetta e capelli attorno all'orecchio), `src/costume.js`, `src/dirndl.js`, `src/cappuccio-stoffa.js`, `src/cappuccio-forma.js`. L'ultimo è generato da `node strumenti/gente/cappuccio.mjs` (30 secondi): non si tocca a mano.
+- Trecce: le tre ciocche partono larghe sulla testa e si stringono entrando nell'intreccio.
+- Vestiti da donna: `CADE` in `src/persone-corpo.js` dice quanto un capo cade dal petto e dal sedere invece di fasciarli. I calzoni sotto rientrano insieme alla giacca.
+- Vento: i due lembi di un pelo ora si spostano insieme. Prima, col vento forte, le barbe lunghe diventavano strisce larghe.
+- Per il telefono: `FOLTO` in `src/chiome.js`, con `perLivello`. A livello media i peli da vicino sono circa la metà e un poco più larghi (Toni 43 mila triangoli invece di 98 mila), a leggera ancora meno.
+- A chi unisce: `capelli-vicini`, `chioma-lunga`, `ciocche-dialoghi` e `sguardo-gente` sono aggiornate e passano. Ho alzato alcuni limiti: triangoli da vicino (45 mila per taglio) e a media distanza (lunghi 1250, trecce 1900, tutta la testa 2600), forza del vento sulle barbe lunghe, e i passi e gli angoli dei capelli lunghi. A media distanza sono circa 400 triangoli in più a persona: con meno ciocche i capelli lunghi si bucavano. La palpebra è a .0024 come chiesto.
+- A mani-bar: la barista ha capelli, trecce e corpetto nuovi senza cambiare niente da parte vostra.
+- Resta debole: le facce di base sono due; a media distanza i capelli lunghi sono ancora a strisce; ricci e frangia larghi; la gonna del dirndl fa qualche spigolo quando ballano. Mai provato su un telefono vero.
+- Prove: `volti`, `abiti-banco`, `divisa`, `scarpe-gente`, `calici-misure`, `strati-gambe`, `gambe-pista`, `pantaloni-sagome`, `giacche-pista`, `capelli-berretti`, `berretti-misure`, `storia`, `corpi`, le quattro qui sopra e build passano.
+
+## Quando nevica (27/12)
+- `src/al-riparo.js`: ognuno decide una volta per nevicata: entra dalla porta (chi l'ha entro 20 m), si infila il giubbotto, si alza il cappuccio (anche sopra il berretto). Chi non si vede lo si ritrova già coperto. Quando smette: cappucci giù, chi era dentro esce.
+- `src/cappuccio-su.js`: cappuccio che si alza e giubbotto che si infila, tutto nel vertice sulla stoffa di `cappuccio-giacca.js`. Casella 221 della riga delle ossa = [cappuccio, giubbotto, neve addosso, portato + .22 col berretto].
+- `src/manto-gente.js`: la neve addosso. Si posa su quello che guarda in su, cade a grumi con l'accelerazione vera di testa e spalle, col vento della corsa, scrollandosi o abbassando il cappuccio.
+- `src/orli.js`: il cappuccio alzato è appeso alla testa: resta indietro quando ci si gira, si gonfia, il bordo sbatte.
+- `src/festa.js` `pavimento()`: chi cammina su una terrazza sta sulle assi, non sulla neve sotto.
+- Prova: `prove/mezzi.mjs nevica` (CASA=, CHE=cappuccio,giubbotto).
+
+**La porta del rifugio si apre davvero** (27/12, finito, chiesto da chi gioca).
+- `src/porta-viva.js`: le facce dell'anta si prendono dalla maglia della casa (stessi vertici, un indice suo) e girano sui cardini, con l'andito dietro; poi tornano a posto. Chi entra o esce chiede il turno con `turno()`: uno alla volta, gli altri aspettano. Prova: `prove/porte-vive.mjs` (18 porte).
+- Chi fa un ingresso nuovo: basta `C.soglia` + `C.cardine` (li mette da sola l'apertura `porta`). Le vetrate non si attraversano più.
+- Il berretto si schiaccia sotto il cappuccio alzato. `neve-tetti.js`: niente triangoli senza area.
+- Prove nel browser su questo PC: Chrome cade mentre compone le scritte sui cartelli, anche sul sito vecchio. Si lancia `node --import ./prove/muto.mjs prove/<nome>.mjs`: spegne solo quelle scritte nel browser di prova.
+**Capelli da lontano, riprese più indietro, grafica alta nelle scene** (27/12, finito, chiesto da chi gioca).
+- `src/telo-capelli.js`: lunghi, caschetto, coda, chignon e trecce oltre i 5 metri sono un telo chiuso (`TELI` in `persone-corpo.js`), senza strisce e più leggero di prima. Ho riabbassato i limiti di `capelli-vicini`, `chioma-lunga` e `ciocche-dialoghi`.
+- Nelle scene (dialoghi, banco, arresto, seggiovia, finale) la grafica sale di un livello e poi torna: `Regolatore.inScena` in `qualita.js`, acceso da `scena.bella` in `main.js`. Se la macchina non regge rientra subito e la volta dopo prova con meno. Sul telefono sale solo la finezza dell'immagine; un livello scelto a mano resta quello.
+- `folto()` in `chiome.js`: chi recita ha tutti i peli anche sul telefono. Allo stacco di ripresa niente dissolvenza a puntini.
+- Difetto corretto in `palco.js`: nei dialoghi la distanza di chi parla si misurava dalla camera di gioco, non da quella della scena (`regia.vista`), e in primo piano poteva restare la versione semplice.
+- A casa: ho arretrato i primi piani in `regia.js`, `locanda.js`, `carabinieri.js`, `finale.js` e `salita.js`, di più in verticale. Solo distanze e punto guardato.
+- A qualita: `inScena` sta dentro il tuo `Regolatore`; la tacca salvata (`sicura`) resta quella fuori dalle scene.
+- Ancora debole: sul telefono vero il costo delle scene non è misurato; le facce di base restano due.
+
+**Riprese ancora più indietro e impronte degli scarponi** (27/12, finito, chiesto da chi gioca).
+- `regia.js`: nei dialoghi chi parla si vede quasi per intero, di più in verticale. Al banco (`locanda.js`) più indietro di così il palo e la lanterna del chiosco finiscono davanti all'obiettivo.
+- `src/passi-neve.js` (nuovo): `OrmeScarponi` disegna la suola incisa nella neve, un solo oggetto per tutte, a ogni livello di qualità; la neve che cade le ricopre. `arriva(fx, piedi, vx, vz)` mette gli ultimi passi quando una scena porta chi gioca sul posto senza farlo camminare. Lo usa il banco.
+- Perché mancavano: al banco chi gioca veniva messo lì senza fare un passo, e al livello leggero le orme erano spente anche camminando.
+- A neve: in `a-piedi.js` (`posato`) la conca di `impronta.js` ora si scava solo nella neve fonda (`affondo` oltre 5 cm); in pista c'è la suola. In `effetti.js` ho aggiunto `fx.scarponi`. Chi vuole le orme delle altre persone chiami `fx.scarponi.metti(x, z, sx, sz, forza)`.
+- A chi unisce: `corpi` è incostante su «tanti si vedono da vicino»: a volte 4 persone invece di almeno 5, anche su main pulito, a volte passa. Non dipende da questo lavoro.

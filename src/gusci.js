@@ -50,22 +50,26 @@ export function involucro(T, come) { const f = forgia(T, come); let q = f.next()
 const guscioDi = (P, r) => ({ P, r, n: P.length / 3, W: new Float64Array(P.length), b: new Float64Array(6) })
 export function vesti(c, F, scala = [1, 1, 1]) { c.gusci = F.gusci.map((g) => guscioDi(g.P.map((v, i) => v * scala[i % 3]), g.r * Math.max(...scala.map(Math.abs)))); c.raggio = F.raggio * Math.max(...scala.map(Math.abs)); c.visto = null; return c }
 /** Un mobile caduto è fatto di assi, gambe e traverse: ogni pezzo staccato della maglia è un guscio suo, con i suoi assi. T: come in involucro. */
-export function pezzi(T) {
+export function pezzi(T) { const g = pezziPiano(T); let q = g.next(); while (!q.done) q = g.next(); return q.value }
+/** Lo stesso, un'asse per volta: mobili.js lo dà a `c.passi`, e un tavolo intero non ferma più il fotogramma. */
+export function* pezziPiano(T) {
   const n = T.length / 3, capo = new Int32Array(n), nota = new Map(), su = (i) => { while (capo[i] !== i) i = capo[i] = capo[capo[i]]; return i }
   for (let i = 0; i < n; i++) { const k = (Math.round(T[i * 3] * 1000) + 32768) * 4294967296 + (Math.round(T[i * 3 + 1] * 1000) + 32768) * 65536 + Math.round(T[i * 3 + 2] * 1000) + 32768; capo[i] = nota.get(k) ?? (nota.set(k, i), i) }
   for (let i = 0; i < n; i += 3) for (const j of [i + 1, i + 2]) { const a = su(i), b = su(j); if (a !== b) capo[b] = a }
   const L = new Map(); for (let i = 0; i < n; i += 3) { const k = su(i); let l = L.get(k); if (!l) L.set(k, (l = [])); for (let j = 0; j < 9; j++) l.push(T[i * 3 + j]) }
-  const R = []; for (const l of L.values()) {
+  yield; const R = []; for (const l of L.values()) {
     const a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; for (let i = 0; i < l.length; i++) { const k = i % 3; if (l[i] < a[k]) a[k] = l[i]; if (l[i] > b[k]) b[k] = l[i] } if (Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) < 0.012) continue
     let m = 0, A = POSATI; for (let i = 0; i < l.length; i += 9) { const u = [l[i + 3] - l[i], l[i + 4] - l[i + 1], l[i + 5] - l[i + 2]], v = [l[i + 6] - l[i], l[i + 7] - l[i + 1], l[i + 8] - l[i + 2]], N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], s = Math.hypot(...N); if (s <= m) continue; m = s; const w = [l[i + 6] - l[i + 3], l[i + 7] - l[i + 4], l[i + 8] - l[i + 5]], d = [u, v, w].sort((p, q) => Math.hypot(...p) - Math.hypot(...q))[1], e = Math.hypot(...d), x = N.map((q) => q / s), y = d.map((q) => q / e); A = [x, y, [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]] } // la faccia più grande e il suo lato lungo
-    for (const g of involucro(l, { vertici: 28, parti: l.length > 700 ? 8 : 1 }).gusci) R.push({ ...g, A })
+    for (const g of (yield* forgia(l, { vertici: 28, parti: l.length > 700 ? 8 : 1 })).gusci) R.push({ ...g, A }); yield
   } return R
 }
 const aScatole = (c) => c.pezzi.map((s) => { const P = new Float64Array(24); for (let i = 0; i < 8; i++) for (let k = 0; k < 3; k++) P[i * 3 + k] = s.c[k] + (i & 1 ? 1 : -1) * s.m[0] * s.A[0][k] + (i & 2 ? 1 : -1) * s.m[1] * s.A[1][k] + (i & 4 ? 1 : -1) * s.m[2] * s.A[2][k]; return { P, r: 0, A: s.A } })
 const pronte = (L) => L.map((g) => Object.assign(guscioDi(g.P, g.r), { A: g.A }))
-/** La forma esatta di un mobile caduto costa: se ne prepara una per passo. Chi aspetta il suo turno usa le scatole con cui tocca già il terreno. */
-let turno = 1
-const veri = (c) => { if (c.scatoloni) return c.scatoloni; if (c.veri && c.pezzi && turno-- <= 0) return (c.grezzi ??= pronte(aScatole(c))); return (c.scatoloni = pronte(c.veri?.() ?? aScatole(c))) }
+/** La forma esatta di un mobile caduto costa: se ne prepara un poco per volta (turno: quanti passi per giro). Intanto valgono le scatole con cui tocca già il terreno. */
+let turno = 0
+const TURNO = 5, veri = (c) => { if (c.scatoloni) return c.scatoloni
+  if (c.passi && c.pezzi) { c.forma ??= c.passi(); while (turno-- > 0) { const q = c.forma.next(); if (q.done) { c.forma = null; return (c.scatoloni = pronte(q.value)) } } return (c.grezzi ??= pronte(aScatole(c))) }
+  return (c.scatoloni = pronte(c.veri?.() ?? aScatole(c))) }
 /** Porta i vertici nel mondo. */
 function posiziona(gusci, p, q) {
   const [x, y, z, w] = q, a = 1 - 2 * (y * y + z * z), b = 2 * (x * y - w * z), c = 2 * (x * z + w * y), d = 2 * (x * y + w * z), e = 1 - 2 * (x * x + z * z), f = 2 * (y * z - w * x), g = 2 * (x * z - w * y), h = 2 * (y * z + w * x), i = 1 - 2 * (x * x + y * y)
@@ -184,7 +188,7 @@ function spinge(k, D, j) { const { a, b } = k, { n, Ea, Eb } = D, i = j / a.mass
 
 /** corpi: tutte le cose piccole, anche chi dorme. amb: attorno(c) → come in appoggi.js; fermi: [{ gusci, b, q }] le cose in ordine; urtato(q, v, c): una di quelle è stata colpita. */
 export function assesta(corpi, dt, amb) {
-  turno = 1;   const vivi = corpi.filter((c) => !c.dorme); if (!vivi.length) return; for (const c of corpi) { c.vivo = !c.dorme; if (c.dorme) c.corre = 0 } vivi.forEach((c, i) => { c.ordine = i }); dt = Math.min(dt, 0.05); const n = Math.max(1, Math.ceil(dt / (vivi.length < 16 && vivi.some((c) => lungo(c.v) + lungo(c.w) * c.raggio > 1.5) ? PASSO : PASSO * 2) - 0.01)), H = dt / n
+  turno = TURNO;  const vivi = corpi.filter((c) => !c.dorme); if (!vivi.length) return; for (const c of corpi) { c.vivo = !c.dorme; if (c.dorme) c.corre = 0 } vivi.forEach((c, i) => { c.ordine = i }); dt = Math.min(dt, 0.05); const n = Math.max(1, Math.ceil(dt / (vivi.length < 16 && vivi.some((c) => lungo(c.v) + lungo(c.w) * c.raggio > 1.5) ? PASSO : PASSO * 2) - 0.01)), H = dt / n
   for (const c of corpi) if (!c.dorme || c.visto !== c.p[0] + c.p[1] * 7 + c.p[2] * 13) { posiziona(c.gusci, c.p, c.q); c.b = tutto(c.gusci); c.visto = c.p[0] + c.p[1] * 7 + c.p[2] * 13; c.assi = null }
   // chi può toccare chi, in tutto il fotogramma
   const coppie = [], grossi = new Set(); for (const [i, c] of vivi.entries()) {
