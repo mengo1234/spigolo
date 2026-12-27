@@ -28,7 +28,7 @@ export async function suoli() {
   const opaco = new T.MeshBasicMaterial({ side: T.DoubleSide })
   const ap = Object.assign(Object.create(Aperto.prototype), {
     M, q: vicino, selva: bosco, min: [M.x0, M.z0], max: [M.x0 + (M.w - 1) * M.passo, M.z0 + (M.h - 1) * M.passo],
-    piste: new Piste(M.piste), _p: {}, impianti, matAttorno: opaco,
+    piste: new Piste(M.piste), _p: {}, mossa: { quanto: () => 0 }, impianti, matAttorno: opaco,
   })
   ap.paesaggio = new Paesaggio(ap, paesaggio)
   ap.piazzaAnnessi()

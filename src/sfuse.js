@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { Corpo, SCIATORE } from './urti-conti.js'
 import { avanza } from './appoggi.js'
+import { assesta, fermo, forgia, involucro, pezzi, vesti } from './gusci.js'
 import { pavimentoRotto } from './breccia.js'
 import { perLivello } from './qualita.js'
 
@@ -32,9 +33,14 @@ const INSIEME = {
   piatto: [['piattovuoto', sposta(0, 0, 0)], ['knodel0', sposta(-0.038, 0.030, 0.012)], ['knodel1', sposta(0.026, 0.030, 0.038)], ['wurstel', sposta(0.022, 0.020, -0.036, 0, 0.5)], ['crauti', sposta(-0.045, 0.014, -0.045)]],
   vassoio: [['vassoiovuoto', sposta(0, 0, 0)], ...[[0.10, 0.02], [-0.08, 0.09], [-0.03, -0.10], [0.07, -0.12], [-0.13, -0.03]].map(([x, y], i) => [i % 2 ? 'bombardino' : 'boccale', sposta(x, y, i % 2 ? 0.058 : 0.070, PI / 2)])],
 }
+const RESTI = ['coccio0', 'coccio1', 'coccio2', 'scheggiav0', 'scheggiav1', 'scheggiav2', 'fondov', 'manicov']
 
 /** Mezze misure e centro di un oggetto fatto di più maglie, nelle sue coordinate. */
 export function misura(G) { const B = new THREE.Box3(), b = new THREE.Box3(), giu = (o, m) => { if (o.isMesh) { o.geometry.computeBoundingBox(); B.union(b.copy(o.geometry.boundingBox).applyMatrix4(m)) } for (const f of o.children) { f.updateMatrix(); giu(f, m.clone().multiply(f.matrix)) } }; giu(G, new THREE.Matrix4()); return { c: B.getCenter(new THREE.Vector3()), m: B.getSize(new THREE.Vector3()).multiplyScalar(0.5).toArray().map((q) => Math.max(q, 0.004)) } }
+
+/** I triangoli di una maglia, rispetto al centro c. */
+function triangoliDi(G, m, c, T) { const A = G.attributes.position, I = G.index; for (let i = 0, n = I ? I.count : A.count; i < n; i++) { V.fromBufferAttribute(A, I ? I.getX(i) : i); if (m) V.applyMatrix4(m); T.push(V.x - c.x, V.y - c.y, V.z - c.z) } }
+const triangoli = (G, c) => { const T = [], giu = (n, k) => { if (n.isMesh) triangoliDi(n.geometry, k, c, T); for (const f of n.children) { f.updateMatrix(); giu(f, k.clone().multiply(f.matrix)) } }; giu(G, new THREE.Matrix4()); return T }
 
 /** Le chiazze di quello che si rovescia: sulla neve scavano un po' e restano del colore della birra. */
 class Chiazze {
@@ -52,11 +58,25 @@ class Chiazze {
 
 export class Sfuse {
   /** cose: il disegnatore di persone-cose.js; schizzi: le sue gocce; gruppi(): chi ha pedane e tavoli dove le cose possono fermarsi. */
-  constructor({ mondo, cose, schizzi, gruppi = () => [] }) { Object.assign(this, { M: mondo, cose, schizzi, gruppi, tutte: [], svegli: new Set(), t: 0, chiazze: new Chiazze(mondo.scena), scatole: new Map(), conti: { volate: 0, rotte: 0 } }); this.terreno = (x, z) => mondo.altezza(x, z) }
+  constructor({ mondo, cose, schizzi, gruppi = () => [] }) { Object.assign(this, { M: mondo, cose, schizzi, gruppi, tutte: [], svegli: new Set(), t: 0, chiazze: new Chiazze(mondo.scena), scatole: new Map(), gusci: new Map(), conti: { volate: 0, rotte: 0 } }); this.terreno = (x, z) => mondo.altezza(x, z) }
   /** Quanto è grande davvero: mezze misure e centro, dalla sua forma. */
   scatola(tipo) {
     let b = this.scatole.get(tipo); if (b) return b; const B = new THREE.Box3(); for (const { o, banda } of this.cose.vasca(tipo).maglie) { if (banda === 0) continue; o.geometry.computeBoundingBox(); B.union(o.geometry.boundingBox) }
     b = { c: B.getCenter(new THREE.Vector3()), m: B.getSize(new THREE.Vector3()).multiplyScalar(0.5).toArray().map((q) => Math.max(q, 0.004)) }; this.scatole.set(tipo, b); return b
+  }
+  /** La sua forma vera, per toccare le altre cose senza entrarci: gusci.js, dalle maglie che si vedono da vicino. */
+  guscio(tipo) { const k = this.nome(tipo), F = this.gusci.get(k); if (F) return F; const f = this.fucina?.k === k ? this.fucina.f : this.forgia(tipo); let q = f.next(); while (!q.done) q = f.next(); this.gusci.set(k, q.value); return q.value }
+  nome(tipo) { return this.cose.vasca(tipo).inAttesa ? tipo + '…' : tipo } // finché il modello vicino non è arrivato vale la forma leggera
+  forgia(tipo) {
+    const v = this.cose.vasca(tipo), c = this.scatola(tipo).c, T = [], fine = !v.inAttesa && v.maglie.some((q) => q.banda === 0)
+    for (const { o, banda } of v.maglie) if (banda === undefined || banda === (fine ? 0 : 1)) triangoliDi(o.geometry, null, c, T)
+    if (v.accesi === undefined) { v.accesi = 0; for (const { o } of v.maglie) o.visible = false } // preparata, ma ancora di nessuno
+    return forgia(T, roba(tipo)?.resto ? { vertici: 24, parti: 1 } : undefined)
+  }
+  /** Le forme di quello che c'è in giro si preparano prima che cada qualcosa, un paio di millesimi per fotogramma. */
+  prepara(ms = 1.5) {
+    if (!this.fucina) { if (this.t < (this.riposo ?? 0)) return; let tipo = null; const serve = (t) => { if (tipo || !roba(t) && !INSIEME[t]) return; if (INSIEME[t]) INSIEME[t].forEach(([s]) => serve(s)); if (!tipo && !this.gusci.has(this.nome(t))) tipo = t }; for (const t of [...this.cose.vasche.keys()]) serve(t); if (this.cose.vasche.size) RESTI.forEach(serve); if (!tipo) { this.riposo = this.t + 2; return } this.fucina = { k: this.nome(tipo), f: this.forgia(tipo) }; return }
+    const t = performance.now(); let q; do q = this.fucina.f.next(); while (!q.done && performance.now() - t < ms); if (q.done) { this.gusci.set(this.fucina.k, q.value); this.fucina = null }
   }
   /**
    * Una cosa parte da dov'è: m la sua matrice nel mondo, v la velocità (metri al secondo), w quanto gira. o: una maglia sua (il casco di uno sciatore), al posto del tipo.
@@ -64,14 +84,16 @@ export class Sfuse {
    */
   lancia(tipo, m, v, w = null, { pieno = 1, o = null, scatola = null, R: suo = null, origine = null } = {}) {
     if (!o && INSIEME[tipo]) { let primo = null; const base = m.clone(); INSIEME[tipo].forEach(([t, dove], i) => { const q = this.lancia(t, M2.multiplyMatrices(base, dove).clone(), i ? [v[0] * tra(0.75, 1.15) + tra(-0.5, 0.5), v[1] + tra(0.2, 0.9), v[2] * tra(0.75, 1.15) + tra(-0.5, 0.5)] : v, null, { pieno: tra(0.5, 1), origine }); primo ??= q }); return primo }
-    const R = suo ?? roba(tipo); if (!R) return null; const h = o ? null : this.cose.prendi(tipo); if (!h && !o) return null
-    if (this.tutte.length >= MISURE.tutti) { const q = this.tutte.find((q) => !q.R.mobile); if (q) this.togli(q) } if (this.svegli.size >= MISURE.svegli) { let q = null; for (const s of this.svegli) if (!s.R.mobile) { q = s; break } q ??= this.svegli.values().next().value; q.c.dorme = true; this.svegli.delete(q) }
+    const R = suo ?? roba(tipo); if (!R || R.resto && this.svegli.size >= MISURE.svegli) return null; const h = o ? null : this.cose.prendi(tipo); if (!h && !o) return null
+    if (this.tutte.length >= MISURE.tutti) { const q = this.tutte.find((q) => !q.R.mobile); if (q) this.togli(q) } if (this.svegli.size >= MISURE.svegli) { let q = null; for (const s of this.svegli) if (s.R.resto) { q = s; break } if (q) this.togli(q) } // chi è in volo non si ferma a mezz'aria: sparisce una scheggia
     const B = scatola ?? this.scatola(tipo), scala = new THREE.Vector3(), g = 2 + 1.1 * Math.hypot(...v); m.decompose(P, Q, scala); const centro = B.c.clone().multiply(scala), p = V.copy(centro).applyQuaternion(Q).add(P)
     const q = { tipo, h, o, R, origine, centro, scala, pieno: R.liquido ? pieno : 0, nato: this.t, chiazza: false, lontano: false, c: new Corpo({ p: p.toArray(), q: Q.toArray(), v: [...v], w: w ?? [tra(-g, g), tra(-g, g), tra(-g, g)], mezzi: B.m.map((k, i) => k * Math.abs(scala.getComponent(i))), massa: R.massa, materia: R.di, aria: R.aria ?? 0.08 }) }
+    if (R.mobile) q.c.veri = () => pezzi(triangoli(o, B.c)) // solo se qualcosa gli arriva vicino
+    else vesti(q.c, o ? involucro(triangoli(o, B.c)) : this.guscio(tipo), scala.toArray())
     this.tutte.push(q); this.svegli.add(q); this.conti.volate++; this.scrivi(q); return q
   }
   scrivi(q) { const c = q.c; Q.fromArray(c.q); P.copy(q.centro).applyQuaternion(Q).negate().add(V.fromArray(c.p)); M.compose(P, Q, q.scala); if (q.o) { M.decompose(q.o.position, q.o.quaternion, q.o.scale); q.o.updateMatrixWorld(true) } else this.cose.metti(q.h, M, q.pieno > 0.05 ? q.pieno : 0.04, q.lontano) }
-  togli(q) { const i = this.tutte.indexOf(q); if (i < 0) return; this.tutte.splice(i, 1); this.svegli.delete(q); if (q.h) this.cose.lascia(q.h); if (q.o) { q.o.parent?.remove(q.o); q.fine?.() } q.via = true }
+  togli(q) { const i = this.tutte.indexOf(q); if (i < 0) return; this.tutte.splice(i, 1); this.svegli.delete(q); if (!q.R.mobile) this.sveglia(q.c.p[0], q.c.p[2], q.c.raggio, q); if (q.h) this.cose.lascia(q.h); if (q.o) { q.o.parent?.remove(q.o); q.fine?.() } q.via = true }
 
   /** Che cosa c'è sotto: un tavolo, la pedana, o la neve. Torna { y } se è duro e piano, null se è neve. */
   sotto(x, y, z) {
@@ -112,11 +134,11 @@ export class Sfuse {
     for (const q of [...this.tutte]) { const [a, b, c] = q.c.p, dx = a - x, dz = c - z, l = Math.hypot(dx, dz) || 0.1, k = 1 - l / raggio; if (k <= 0 || Math.abs(b - y) > 4 || (q.R.mobile && this.t - q.nato < 0.1)) continue; const f = q.R.mobile ? limitaMassa(q) : 1; this.spingi(q, f < 1 ? [dx / l * forza * k * f, forza * k * 0.4 * f, dz / l * forza * k * f] : [dx / l * forza * k, forza * k * tra(0.3, 0.7), dz / l * forza * k]); if (q.R.rompe && forza * k > 7) this.rompi(q, forza * k) }
     for (const [g, q] of this.posate(x, z, raggio)) { const dx = q.x - x, dz = q.z - z, l = Math.hypot(dx, dz) || 0.1, k = 1 - l / raggio, f = forza * k; if (f < 1.5) continue; const o = this.smuovi(g, q, [dx / l * f * tra(0.5, 0.9), f * tra(0.3, 0.7), dz / l * f * tra(0.5, 0.9)]); if (o?.R.rompe && f > 8) this.rompi(o, f) }
   }
-  spingi(q, v) { const c = q.c, l = Math.hypot(...v) / Math.max(1, q.c.raggio * 3); for (let i = 0; i < 3; i++) { c.v[i] += v[i]; c.w[i] += tra(-l, l) } c.dorme = false; c.quieto = 0; this.svegli.add(q) }
+  spingi(q, v) { const c = q.c, l = Math.hypot(...v) / Math.max(1, q.c.raggio * 3); for (let i = 0; i < 3; i++) { c.v[i] += v[i]; c.w[i] += tra(-l, l) } c.dorme = false; c.quieto = 0; this.svegli.add(q); if (!q.R.mobile) this.sveglia(c.p[0], c.p[2], c.raggio, q) }
   /** Le cose ancora ferme sui tavoli vicino a (x, z): [gruppo, cosa]. */
   posate(x, z, r) { const L = []; for (const g of this.gruppi()) if (g.pronto && g.posate) for (const q of g.posate) if (q.h && Math.abs(q.x - x) < r && Math.abs(q.z - z) < r && Math.hypot(q.x - x, q.z - z) < r) L.push([g, q]); return L }
   /** Una cosa sul tavolo (o appoggiata) parte. */
-  smuovi(g, q, v, w = null) { if (!q.h) return null; this.cose.lascia(q.h); q.h = null; g.smosso = true; return this.lancia(q.tipo, q.m, v, w, { pieno: q.pieno, origine: q }) }
+  smuovi(g, q, v, w = null) { if (!q.h) return null; this.cose.lascia(q.h); q.h = null; g.smosso = true; this.sveglia(q.x, q.z, 0.12); return this.lancia(q.tipo, q.m, v, w, { pieno: q.pieno, origine: q }) }
   // Tra i 45 e i 75 metri un oggetto caduto può essere ancora nella scena.
   // Recupera solo i pezzi di quel posto, lasciando a terra i cocci e le cose perse di mano.
   riordina(g, occhio) {
@@ -154,15 +176,29 @@ export class Sfuse {
   passo(dt, occhio) {
     this.t += dt; dt = Math.min(dt, 0.05); this.chiazze.passo(dt); this.grossi = this.tutte.filter((q) => q.R.mobile && !q.fisso).map((q) => q.c)
     for (const q of [...this.svegli]) {
-      const c = q.c, [x, y, z] = c.p; if (q.fisso) { this.svegli.delete(q); continue } const soffice = this.M.urti?.neve(x, z) ?? 0
+      const c = q.c, [x, y, z] = c.p; if (q.fisso) { this.svegli.delete(q); continue }
       if (q.pieno > 0.08) { const su = 1 - 2 * (c.q[0] ** 2 + c.q[2] ** 2); if (su < 0.6) { const via = Math.min(q.pieno, dt * (1.4 + 3 * (0.6 - su))); if (Math.random() < dt * 40) { Q.fromArray(c.q); V.set(0, 1, 0).applyQuaternion(Q); const l = this.sotto(x, y, z) ?? this.M.altezza(x, z); this.schizzi.butta(x + V.x * 0.08, y + V.y * 0.08, z + V.z * 0.08, c.v[0] * 0.6 + V.x + tra(-0.3, 0.3), c.v[1] * 0.4 + V.y * 0.8, c.v[2] * 0.6 + V.z + tra(-0.3, 0.3), q.R.schiuma && Math.random() < 0.3 ? q.R.schiuma : q.R.liquido, tra(0.005, 0.010), l) } q.pieno -= via; if (q.pieno < 0.3 && !q.chiazza) this.rovescia(q, 0.3) } }
-      avanza(c, dt, this.attorno(x, z, c.raggio)); if (q.R.mobile && this.t > (q.scossa ?? 0) && Math.hypot(...c.v) > 0.5) { q.scossa = this.t + 0.25; this.sveglia(c.p[0], c.p[2], c.raggio + 0.05, q) }
+      if (!q.R.mobile) continue; avanza(c, dt, this.attorno(x, z, c.raggio)); if (this.t > (q.scossa ?? 0) && Math.hypot(...c.v) > 0.5) { q.scossa = this.t + 0.25; this.sveglia(c.p[0], c.p[2], c.raggio + 0.05, q) }
+    }
+    this.piccole(dt); if (!this.svegli.size) this.prepara()
+    for (const q of [...this.svegli]) {
+      const c = q.c, soffice = this.M.urti?.neve(c.p[0], c.p[2]) ?? 0
       if (c.botta > 0.9) { if (q.R.rompe && c.botta > q.R.rompe * tra(0.8, 1.25) * (c.suDuro ? 1 : 2.1 + 5 * soffice)) { this.scrivi(q); this.rompi(q, c.botta); continue } if (this.t > (q.zitta ?? 0)) { q.zitta = this.t + 0.12; this.suona(q, limita(c.botta * (c.suDuro ? 0.07 : 0.035) * (0.5 + q.R.massa * 0.5), 0, 0.6)) } }
+      if (c.dorme && q.R.resto && c.entrato > 0.003) { this.togli(q); continue } // una scheggia nata dentro il legno non resta lì
       this.scrivi(q); if (c.dorme) this.svegli.delete(q)
     }
     if (occhio && (this.guarda = (this.guarda ?? 0) - dt) < 0) { this.guarda = 0.4; for (const q of [...this.tutte]) { const l = Math.hypot(q.c.p[0] - occhio.x, q.c.p[2] - occhio.z), eta = this.t - q.nato; if (q.R.mobile) continue; if (l > 75 && eta > 25 || q.R.resto && eta > 90 && l > 12) { this.togli(q); continue } const f = l > 7; if (q.h && f !== q.lontano && q.h.v.maglie.some((m) => m.banda !== undefined)) { q.lontano = f; this.scrivi(q) } }
       for (const g of this.gruppi()) if (g.smosso && g.pronto && g.calma > 60 && g.visto > 45) this.riordina(g, occhio) } // con calma e senza nessuno che guarda, qualcuno riapparecchia
   }
+  /** Le cose piccole si muovono tutte insieme, così ognuna sa dove sono le altre. Quelle ancora in ordine sui tavoli reggono un colpetto; uno più forte le fa partire. */
+  piccole(dt) {
+    const L = this.tutte.filter((q) => !q.R.mobile && !q.fisso); if (!L.some((q) => !q.c.dorme)) return
+    const F = []; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const { c } of L) if (!c.dorme) { const r = c.raggio + 1.2; x0 = Math.min(x0, c.p[0] - r); x1 = Math.max(x1, c.p[0] + r); z0 = Math.min(z0, c.p[2] - r); z1 = Math.max(z1, c.p[2] + r) }
+    for (const g of this.gruppi()) if (g.pronto && g.posate) for (const q of g.posate) if (q.h && q.x > x0 && q.x < x1 && q.z > z0 && q.z < z1) F.push(this.inOrdine(g, q))
+    assesta(L.map((q) => q.c), dt, { attorno: (c) => this.attorno(c.p[0], c.p[2], c.raggio), fermi: F, urtato: ({ g, q }, v) => { if (this.tutte.length < MISURE.tutti && this.svegli.size < MISURE.svegli) this.smuovi(g, q, v.map((k) => k * 0.5)) } })
+    for (const q of L) if (!q.c.dorme && !q.via) this.svegli.add(q)
+  }
+  inOrdine(g, q) { if (q.posto?.h !== q.h) { const c = this.scatola(q.tipo).c; q.posto = { ...fermo(this.guscio(q.tipo), M2.copy(q.m).multiply(M.makeTranslation(c.x, c.y, c.z))), h: q.h, q: { g, q } } } return q.posto }
   azzera() { for (const q of [...this.tutte]) this.togli(q) }
   via() { this.azzera(); this.chiazze.togli() }
 }

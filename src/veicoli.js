@@ -501,7 +501,10 @@ export const barraMossa = (m, u) => { const a = BARRA_SU * u, c = Math.cos(a), s
 /** Il vetro vero riflette di più di taglio: lì diventa quasi pieno, di fronte si guarda dentro. */
 export function vetrata(o, brina = false) {
   const m = new THREE.MeshStandardMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, ...o })
-  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '{ float taglio=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.5); diffuseColor.a=mix(diffuseColor.a,.94,taglio); }\n#include <opaque_fragment>')
+  m.onBeforeCompile = (s) => {
+    // nessuna lastra è perfettamente piana: il cielo riflesso si piega appena
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLas;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLas=position;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLas;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal+vec3(sin(vLas.y*1.7+vLas.x*.9),sin(vLas.x*1.3-vLas.z*.8+vLas.y),0.)*.007);').replace('#include <opaque_fragment>', '{ float taglio=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.5); diffuseColor.a=mix(diffuseColor.a,.94,taglio); }\n#include <opaque_fragment>')
     if (brina) { // il vetro delle cabine: brina negli angoli bassi, aloni, qualche riga di sci
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMio;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMio=position;')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vMio; ${RUMORE}`).replace('#include <color_fragment>', `#include <color_fragment>

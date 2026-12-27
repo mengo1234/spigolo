@@ -203,7 +203,8 @@ export class Percorsi {
     if (A.fuori > 3) { this.lascia(); out.push({ tipo: 'lasciata', V }); return out }
     if (d.caduta && !A.giu) A.cadute++; A.giu = !!d.caduta
     // chi resta incastrato torna in mezzo al sentiero
-    if (d.caduta || A.s - A.da > 3) { A.da = A.s; A.fermo = 0 } else if ((A.fermo += dt) > 4.5) { const p = V.posto(A.s + 3); d.metti(p.x, p.z, Math.atan2(p.tx, -p.tz)); d.immune = 2; A.da = A.s; A.fermo = 0; out.push({ tipo: 'riporta', V }) }
+    if (d.caduta || d.piedi || A.s - A.da > 3) { // a piedi si sta fermi quanto si vuole
+      A.da = A.s; A.fermo = 0 } else if ((A.fermo += dt) > 4.5) { const p = V.posto(A.s + 3); d.metti(p.x, p.z, Math.atan2(p.tx, -p.tz)); d.immune = 2; A.da = A.s; A.fermo = 0; out.push({ tipo: 'riporta', V }) }
     for (const ev of V.vivo?.passo?.(dt, d, A, qui) ?? []) out.push({ V, ...ev })
     if (A.s > V.lunga - 8) { const { t, cadute } = A, gioco = V.vivo?.gioco?.(A) ?? null, fila = V.vivo?.fila?.() ?? 0; this.lascia(); this.tregua = 6; V.premio?.(this.t); out.push({ tipo: 'fine', V, tempo: t, cadute, gioco, fila }) }
     return out

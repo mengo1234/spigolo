@@ -28,7 +28,7 @@ Chi deve toccare un file di un altro fa il minimo, lo scrive nel proprio diario 
 - **oggetti** (clever-wright): movimenti della gente (già su main), rami che si spezzano, sassi e ghiaia.
 - **joystick**: scendere dagli sci, girare a piedi, pugni, palle di neve, sci sulla mappa, sci rubati.
 - **cartelli e arredi** (ecstatic-brown): motoslitte e gatti da rubare, neve spinta, rampe, cannone; `neve-mossa.js`.
-- **sessione principale**: `appoggi.js`, `sfuse.js`, `mobili.js`. Chi ha una cosa che cade o vola usa `avanza` e `forma` di `appoggi.js`, senza farne un altro. Chi monta un oggetto fermo accanto a una terrazza (non dentro) gli mette `userData.urto = true`, altrimenti le cose ci passano attraverso.
+- **sessione principale**: `appoggi.js`, `gusci.js` (le cose piccole, che non si entrano dentro), `sfuse.js`, `mobili.js`. Chi ha una cosa che cade o vola usa `avanza` e `forma` di `appoggi.js`, senza farne un altro. Chi monta un oggetto fermo accanto a una terrazza (non dentro) gli mette `userData.urto = true`, altrimenti le cose ci passano attraverso.
 
 **Già unito, da riusare (26/12, sera):** `gobbe.js` (dune e gobbe che crescono con l'ora: `alza(x, z)`, `sotto(d, dt)` riempie `d.onda = { h, su }`, più `GLSL_GOBBE` per la luce), `gobbe-fisica.js` (quanto rallentano, il salto dalla cima, la neve spostata), `controllo.js` (`d.perde` 0–1: quanto si sta perdendo il controllo per velocità o gobbe; le lamine tengono × `presaRimasta(d)`), `attacco.js` (sgancio e aggancio degli sci). Chi sposta chi gioca legge `mondo.altezza`, che ha già dentro le gobbe.
 

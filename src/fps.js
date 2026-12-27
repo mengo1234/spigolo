@@ -9,7 +9,7 @@ export class Fps {
     const e = this.e = document.createElement('button'); e.id = 'fps'; e.type = 'button'; e.setAttribute('aria-label', 'Fotogrammi al secondo: tocca per aprire o ridurre')
     e.innerHTML = '<b></b><i>fps</i><canvas width="120" height="36"></canvas><span class="riga"></span>'
     ;[this.b, , this.c, this.riga] = e.children; this.x = this.c.getContext('2d')
-    let chiuso = false; try { chiuso = localStorage.getItem(CHIAVE) === 'chiuso' } catch { /* memoria spenta */ } e.classList.toggle('chiuso', chiuso)
+    let chiuso = matchMedia('(pointer: coarse)').matches; try { const q = localStorage.getItem(CHIAVE); if (q) chiuso = q === 'chiuso' } catch { /* memoria spenta */ } e.classList.toggle('chiuso', chiuso)
     e.addEventListener('click', (q) => { q.stopPropagation(); const k = e.classList.toggle('chiuso'); try { localStorage.setItem(CHIAVE, k ? 'chiuso' : 'aperto') } catch { /* idem */ } e.blur() })
     document.body.append(e); addEventListener('visibilitychange', () => { this.t.length = 0; this.primo = 0 })
   }

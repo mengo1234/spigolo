@@ -61,6 +61,7 @@ function controlla(g, birra, cx, cz, lato, piccola) {
       ferro = Math.min(ferro, base, tacco, ritto)
     }
   }
+  if (piccola === 'ospite') return [centro, ferro]
   if (piccola) assert(quote.every(h => h > 0 && h < .09))
   else suola = Math.max(suola, ...quote.map(Math.abs))
   urto = Math.min(urto, ferro)
@@ -102,6 +103,30 @@ for (const nome of ["Ratschingser Stub'n", 'Saxnerhütte', 'Kalcheralm']) {
     if (pc < 0 || pf < 0) console.log(nome, d.tipo, mm(d.x - x), lato, mm(pc), mm(pf))
   }
 }
+// ───────── Gli ospiti di tutti gli altri rifugi: i tavoli di edile.js, pesanti, da birra e tondi, coi posti che riempie festa.js
+const { Cantiere, materiali, tavolo } = await import('../src/edile.js'), { aTavola } = await import('../src/festa.js')
+const M = materiali(), ospiti = { pesante: [0, 0, Infinity], birra: [0, 0, Infinity], tondo: [0, 0, Infinity] }
+/** Il piede di ghisa del tavolo tondo (arredi-fini.js): la colonna e le tre razze coi gommini. */
+function sostegnoTondo(g) {
+  const { position, ossa4, pesi4 } = g.attributes; let ferro = Infinity
+  for (let i = 0; i < position.count; i++) {
+    p.fromBufferAttribute(position, i); a.setScalar(0)
+    for (let j = 0; j < 4; j++) { const w = pesi4.getComponent(i, j); if (!w) continue; const k = ossa4.getComponent(i, j) * 12; a.x += w * asse(k); a.y += w * asse(k + 4); a.z += w * asse(k + 8) }
+    const r = Math.hypot(a.x, a.z); ferro = Math.min(ferro, r - (a.y < .10 ? .055 : .031))
+    for (const o of [.4, 2.5, 4.6]) { const s = Math.sin(o + Math.PI / 3), c = Math.cos(o + Math.PI / 3), lungo = Math.min(.32, Math.max(0, a.x * s + a.z * c)); ferro = Math.min(ferro, Math.hypot(a.x - s * lungo, a.z - c * lungo, Math.max(0, a.y - .065)) - .026) }
+  }
+  return ferro
+}
+for (const tipo of ['pesante', 'birra', 'tondo']) for (let seme = 1; seme <= 8; seme++) {
+  const C = new Cantiere(); tavolo(C, M, { x: 0, z: 0, y: 0, tipo, seme, gente: 1 })
+  for (const d of aTavola(C.gente, 'Rifugio ' + seme)) {
+    const spec = vesti(d.tipo, d.seme, d), c = new Corpo(new Posa(spec.forma, spec.scala * (d.scala ?? 1)), d.seme); calza(c, spec, {}); c.x = d.x; c.y = d.y; c.z = d.z; c.giro = d.giro
+    const m = { fa: d.fa2, b: 0, coro: false, bicchiere: -1, ...d.m }, capi = spec.capi.filter((q) => q.n === 'scarponi' || q.n === 'pedule'), scarpe = [0, 1, 2, 3].map((l) => cuci([{ ...spec, capi, riga: 0 }], l)); let pf = Infinity
+    for (let f = 0; f < 40; f++) { const t = (d.seme * 37 % 100) + f / 20; m.b = t * 2; if (m.fa === 'mangia') gestoTavola(c, t, m); else AZIONI.siede(c, t, m); c.quadro(1 / 20, 0); if (f % 13) continue; for (const g of scarpe) pf = Math.min(pf, tipo === 'tondo' ? sostegnoTondo(g) : controlla(g, tipo === 'birra', 0, 0, Math.sign(d.z), 'ospite')[1]) }
+    const R = ospiti[tipo]; R[0]++; R[1] += +(pf < 0); R[2] = Math.min(R[2], pf)
+  }
+}
+for (const [tipo, [n, dentro, min]] of Object.entries(ospiti)) { console.log(`rifugi, tavolo ${tipo}: ${n} ospiti, ${dentro} coi piedi nei sostegni, il più vicino a ${mm(min)} mm`); if (!prima) assert(!dentro && min > .004, `piedi nel tavolo ${tipo}`) }
 if (studio) studio.salva(prima)
 console.log({ persone, incroci, dentro, mezzeria_mm: mm(mezzeria), sostegni_mm: mm(urto), quota_mm: mm(suola) })
 if (!prima) {

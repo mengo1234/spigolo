@@ -5,6 +5,7 @@ import { limita } from './corpo.js'
 import { pezzo } from './zolle.js'
 import { SCIATORE } from './urti-conti.js'
 import { GATTO, SLITTA } from './fisica-mezzi.js'
+import { pavimentoRotto } from './breccia.js'
 
 /** Il ghiaccio: 32 cm alla sponda, più niente a `fino` metri da riva. Regge 3,5 kg per centimetro al quadrato (la regola di chi ci cammina sopra). */
 export const GHIACCIO = { sponda: 0.32, fino: 11, regge: 3.5 }
@@ -55,7 +56,7 @@ export class Peso {
   /** Quanti metri si è dentro il lago (0 = sulla sponda o fuori). */
   dentro(x, z) { const P = this.M.paesaggio; if (!P?.centro || Math.abs(x - P.centro[0]) > 100 || Math.abs(z - P.centro[1]) > 80) return 0; return Math.max(0, -P.riva(x, z)) }
   /** Il tetto sotto chi sta a quota y (con 70 cm di gioco), o null. */
-  tetto(x, z, y) { if (y == null) return null; for (const c of this.M.case) { if (Math.abs(c.p[0] - x) > LATO || Math.abs(c.p[1] - z) > LATO) continue; const T = this.tetti.get(c); if (!T?.pronto) continue; const h = T.quota(x, z); if (h !== null && y > h - 0.7) return h } return null }
+  tetto(x, z, y) { if (y == null) return null; for (const c of this.M.case) { if (Math.abs(c.p[0] - x) > LATO || Math.abs(c.p[1] - z) > LATO) continue; const T = this.tetti.get(c); if (!T?.pronto) continue; const h = T.quota(x, z); if (h !== null && y > h - 0.7) return pavimentoRotto(x, h, z) ? null : h /* sfondato da un'esplosione: di lì si cade dentro */ } return null }
   /** La quota su cui ci si appoggia: neve, rampe, ghiaccio o tetto. */
   quota(x, z, extra = 0, y = this.occhio) { let h = this.M.altezza(x, z) + extra; if (this.dentro(x, z) > 0) h = Math.max(h, this.M.paesaggio.livello + 0.02); const t = this.tetto(x, z, y); return t !== null && t > h ? t : h }
   fresca(x, z) { if (this.dentro(x, z) > 0) return 0; const a = this.M.urti?.neve(x, z) ?? 0, m = this.M.mossa?.quanto?.(x, z) ?? 0; return m > 0.1 ? Math.max(a, 0.55) : a }

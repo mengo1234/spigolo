@@ -6,10 +6,10 @@ import { liscio } from './movimenti.js'
 
 export function impasto(tipo) {
   const pezzo = tipo === 'boccone', intero = tipo === 'intero'
-  const g = new IcosahedronGeometry(1, 2), p = g.attributes.position, n = g.attributes.normal
+  const g = new IcosahedronGeometry(1, pezzo ? 2 : 5), p = g.attributes.position, n = g.attributes.normal
   const pane = new Color(intero ? '#b8782f' : '#c98a3e'), mollica = new Color('#f3d9a4'), tinta = new Color()
   const speck = new Color('#9c3a2c'), prezzemolo = new Color('#4f8028')
-  const passo = pezzo ? 13 : 7
+  const passo = pezzo ? 13 : 17
   const vertici = p.count + 3 * Math.ceil(p.count / (3 * passo))
   const dati = () => new Float32BufferAttribute(new Float32Array(vertici * 3), 3)
   const pos = dati(), norm = dati(), colori = dati()
@@ -40,13 +40,13 @@ export function impasto(tipo) {
     normale.subVectors(b,a).cross(c.sub(a)).normalize()
     for (let k = i; k < i+3; k++) {
       a.fromBufferAttribute(n,k)
-      a.lerp(normale, a.dot(normale) < .75 ? .69 : .26).normalize()
+      a.lerp(normale, a.dot(normale) < .75 ? .69 : pezzo ? .26 : .16).normalize()
       norm.setXYZ(k, a.x, a.y, a.z)
     }
     if (i % (3 * passo)) continue
     const colore = (j + (intero ? 2 : 0)) % 4 < 2 ? prezzemolo : speck
     for (let k = i; k < i+3; k++) {
-      a.fromBufferAttribute(pos,k).lerp(centro, k === i ? .49 : .76).addScaledVector(normale, .00022)
+      a.fromBufferAttribute(pos,k).lerp(centro, k === i ? pezzo ? .49 : -.25 : pezzo ? .76 : .12).addScaledVector(normale, .00022)
       pos.setXYZ(j, a.x, a.y, a.z)
       norm.setXYZ(j, normale.x, normale.y, normale.z)
       colori.setXYZ(j++, colore.r, colore.g, colore.b)

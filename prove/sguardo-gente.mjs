@@ -126,6 +126,8 @@ for(const testa of ['tu','maestro'])for(const seme of [0,1]){
   const ix=g.index.array,peli=[]
   for(let k=0,a=0;k<ix.length;k+=6) if(ix[k+6]!==ix[k]+2){ if(ix[k]+4-a===6) peli.push(a); a=ix[k]+4 }
   assert(peli.length>150)
+  const nPeli=peli.length*6; if(seme%2) assert(p.count>nPeli,'mancano le ciglia')
+  for(let i=nPeli;i<p.count;i++){ let q=0; for(let k=0;k<4;k++)if([55,56].includes(j.getComponent(i,k)))q+=w.getComponent(i,k); assert(q>.3,'ciglia legate alla palpebra') }
   for(const i of peli){
     assert.equal(chi.getX(i),K.POSTO.capelli+4)
     for(let k=0;k<4;k++){

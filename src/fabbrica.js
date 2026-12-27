@@ -7,6 +7,7 @@ import { costruisci } from './officina-case.js'
 import { DINTORNI, muratura, vetri, stampe, orme, pesta, fumo, insegne, foglioArrivato, TEMPO, pronti, scalda } from './disegni.js'
 import { ADESSO, fissa, quandoSiSa } from './edifici-livelli.js'
 import { inverno, compilaPrima } from './ombre.js'
+import { LUCE } from './luce.js'
 import { folla, genteViva } from './folla.js'
 import { geometriaGente, portata, posati } from './attrezzi-gente.js'
 
@@ -84,14 +85,14 @@ function specchia(r, scena, camera) {
 }
 const PUNTOCASA = new THREE.Vector3()
 function fotografa(r, scena, p) {
-  if (!occhio) { const t = new THREE.WebGLCubeRenderTarget(ADESSO.specchio, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); occhio = new THREE.CubeCamera(0.6, 4000, t); for (const c of occhio.children) c.userData.occhio = true; DINTORNI.cubo.value = t.texture }
+  if (!occhio) { const t = new THREE.WebGLCubeRenderTarget(ADESSO.specchio, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); t.texture.colorSpace = THREE.SRGBColorSpace; t.isXRRenderTarget = true /* stessi programmi dello schermo, come in finitura.js: se no la prima fotografia ne prepara altrettanti e ferma tutto per secondi */; occhio = new THREE.CubeCamera(0.6, 4000, t); for (const c of occhio.children) c.userData.occhio = true; DINTORNI.cubo.value = t.texture }
   const t = occhio.renderTarget; occhio.position.copy(p); occhio.updateMatrixWorld(true); if (occhio.coordinateSystem !== r.coordinateSystem) { occhio.coordinateSystem = r.coordinateSystem; occhio.updateCoordinateSystem() }
   const faccia = (k) => () => {
-    const prima = r.getRenderTarget(), tono = r.toneMapping, ombra = r.shadowMap.autoUpdate, chiede = r.shadowMap.needsUpdate, mip = t.texture.generateMipmaps, spenti = []
-    r.toneMapping = THREE.NoToneMapping; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = false; t.texture.generateMipmaps = k === 5 && mip
+    const prima = r.getRenderTarget(), tono = LUCE.uLineare.value, ombra = r.shadowMap.autoUpdate, chiede = r.shadowMap.needsUpdate, mip = t.texture.generateMipmaps, spenti = []
+    LUCE.uLineare.value = 1; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = false; t.texture.generateMipmaps = k === 5 && mip
     scena.traverseVisible((o) => { if (o.userData.fino || o.userData.vetro || o.userData.gruppo === 1 || o.isSprite) spenti.push(o) }); for (const o of spenti) o.visible = false // ai pezzi minuti lo specchio non ci arriva
     r.setRenderTarget(t, k); r.render(scena, occhio.children[k]); r.setRenderTarget(prima)
-    for (const o of spenti) o.visible = true; t.texture.generateMipmaps = mip; r.toneMapping = tono; r.shadowMap.autoUpdate = ombra; r.shadowMap.needsUpdate = chiede
+    for (const o of spenti) o.visible = true; t.texture.generateMipmaps = mip; LUCE.uLineare.value = tono; r.shadowMap.autoUpdate = ombra; r.shadowMap.needsUpdate = chiede
     if (k < 5) setTimeout(() => accoda(faccia(k + 1)), 90); else { scatto = false; DINTORNI.quanto.value ||= 0.01; sfuma() }
   }
   accoda(faccia(0))

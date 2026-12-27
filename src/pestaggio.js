@@ -18,11 +18,12 @@ export class Pestaggio {
   colpo(che, dove, x, z) {
     const S = this.S, R = this.v.R, k = MALE[che] ?? 0.5, testa = dove === 'testa'; if (this.morto) { if (testa && this.viso > 1) this.gocce(3, x, z, 0.6); return false }
     this.danno += k * fra(0.85, 1.15) * (testa ? 1.15 : 0.9); if (testa) this.viso += k; else if (R.giu && che === 'calcio' && this.danno > 0.55 * this.soglia) this.viso += 0.45 // a forza di calci il sangue viene alla bocca
+    if (!R.giu) this.danno = Math.min(this.danno, this.soglia - 1.9) // in piedi si va a terra, non si muore: conta quello che fai dopo
     if (S?.acceso) {
       while (this.ferite < VISO.length && this.viso >= VISO[this.ferite][0]) { const [, fx, y, r, cola] = VISO[this.ferite++], s = fx > 0.02 ? Math.sign(R.lato || 1) : 1; this.faccia(fx * s, y, 0.4, a); this.faccia(fx * s, y, 0, b); b.sub(a).normalize(); S.ferisci(this.pelle, a, b, { raggio: r / 0.7, esce: false, cola }) }
       if (this.viso > 0.75 && (testa || (R.giu && this.danno > 0.55 * this.soglia))) { this.perde = Math.min(1, this.perde + 0.3 * k); this.gocce(2 + 5 * k * Math.min(1, this.viso / 3), x, z, k); this.t = 0; if (testa && k >= 1 && this.viso > 1.8) { this.faccia(0, 0.05, 0.1, a); S.macchia(a.x + x * fra(0.45, 0.8), a.z + z * fra(0.45, 0.8), 1, fra(0.16, 0.26), fra(0.3, 0.5), Math.atan2(-x, z), 0.75) } }
     }
-    return !this.v.n?.servizio && this.danno >= this.soglia && (R.giu || !!R.c.leva || this.danno > this.soglia * 1.35)
+    return !this.v.n?.servizio && this.danno >= this.soglia && R.giu
   }
   /** Le gocce saltano dalla bocca nel verso del colpo, larghe e basse. */
   gocce(n, x, z, k) { const S = this.S; if (!S?.acceso) return; this.faccia(0, 0.04, 0.12, a); for (let i = 0; i < n && S.volo.length < 90; i++) { const v = fra(0.5, 2.6) * (0.6 + 0.4 * k); S.volo.push({ x: a.x, y: a.y, z: a.z, vx: x * v + fra(-0.5, 0.5), vy: fra(0, 1.3), vz: z * v + fra(-0.5, 0.5), r: 0.35 + 0.75 * Math.random() ** 2, segna: i % 2 === 0, piccola: true }) } }
