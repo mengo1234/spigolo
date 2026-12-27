@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { LUCE } from './luce.js'
 import { ASPETTO } from './aspetto.js'
 import { CHI, LATI } from './alberi-lontani.js'
+import { soloNelQuadro, soloProfondita } from './ombre-quadro.js'
 
 export const STRATO = 3 // chi sta in questo strato fa ombra anche da lontano (oggetto.layers.enable(STRATO))
 const A = new THREE.Vector3(), B = new THREE.Vector3(), SU = new THREE.Vector3(0, 1, 0)
@@ -26,7 +27,7 @@ export function ritaglia(luce, Q, tranquillo) {
 
 export class OmbreLontane {
   constructor(ap, sole) {
-    this.ap = ap; this.sole = sole; this.luce = ap.sole; this.lontana = secondaLuce(ap.scena); this.lato = 0; this.accesa = false
+    this.ap = ap; this.sole = sole; this.luce = ap.sole; soloNelQuadro(ap.sole, ap); this.lontana = secondaLuce(ap.scena); this.lato = 0; this.accesa = false
     this.dove = new THREE.Vector3(1e9, 0, 0); this.verso = new THREE.Vector3(); this.avanti = new THREE.Vector3(); this.ombre = new Map()
   }
   /** Q.lontane 0 = spente (nessun programma da rifare: lo dice un numero allo shader). La carta si alloca solo a gioco fermo o la prima volta. */
@@ -54,6 +55,8 @@ export class OmbreLontane {
     const guarda = (o) => { if (o.isMesh && o.castShadow && !o.isSkinnedMesh && !(o.isInstancedMesh && o.instanceMatrix.usage === THREE.DynamicDrawUsage)) { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() > 2.5) o.layers.enable(STRATO) } for (const c of o.children) guarda(c) }
     for (const c of this.ap.scena.children) if (!c.userData.senzaPiede && c.visible) guarda(c)
   }
+  /** Le due carte sono sola profondità. */
+  alleggerisci(r) { soloProfondita(r, this.luce.shadow.map); soloProfondita(r, this.lontana.shadow.map) }
   aggiorna(camera, x, y, z, subito) {
     const S = this.sole; camera.getWorldDirection(this.avanti).setY(0).normalize()
     const k = this.luce.shadow.camera.right / 3; stendi(this.luce, S, 130, x + this.avanti.x * k, y, z + this.avanti.z * k)

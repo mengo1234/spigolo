@@ -3,6 +3,7 @@
 // La scena si disegna sempre con gli stessi programmi (alta gamma o no lo dice un numero, `uLineare`): passare da un livello all'altro non ricompila niente.
 import * as THREE from 'three'
 import { LUCE } from './luce.js'
+import { butta } from './ombre-quadro.js'
 
 const VERTICE = 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }'
 const passata = (uniforms, fragmentShader) => { const m = new THREE.ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: 'varying vec2 v;\n' + SANO + fragmentShader, depthTest: false, depthWrite: false, toneMapped: false }); m.userData.insieme = [0, 0]; return m }
@@ -143,7 +144,7 @@ export class Finitura {
   /** Q: i numeri del livello (ao, bagliore, raggi, gamma, sfocato); aperto: siamo a Racines; fuoco: metri della cosa a fuoco, 0 = tutto nitido. */
   ritrae(scena, c, Q, aperto, fuoco = 0, dove = null) { // dove: il quadro da ingrandire (src/nitidezza.js), se no lo schermo
     const r = this.r, alta = !!(Q.gamma && this.gamma && aperto), info = r.info.autoReset, S = r.shadowMap.autoUpdate, e = c.projectionMatrix.elements, F = this.mFine.uniforms
-    this.misura(alta, dove && this.D.set(dove.width, dove.height)); const lucidi = Q.specchi && aperto ? Q.specchi : 0; LUCE.uLineare.value = alta ? 1 : 0; LUCE.uSpecchia.value = lucidi ? 1 : 0; r.setRenderTarget(this.foto); r.render(scena, c); LUCE.uLineare.value = LUCE.uSpecchia.value = 0
+    this.misura(alta, dove && this.D.set(dove.width, dove.height)); const lucidi = Q.specchi && aperto ? Q.specchi : 0; LUCE.uLineare.value = alta ? 1 : 0; LUCE.uSpecchia.value = lucidi ? 1 : 0; r.setRenderTarget(this.foto); r.render(scena, c); butta(r, this.foto); LUCE.uLineare.value = LUCE.uSpecchia.value = 0
     r.info.autoReset = r.shadowMap.autoUpdate = false; this.lente.value.set(c.near, c.far, 1 / e[0], 1 / e[5]); this.fondo.value = this.foto.depthTexture
     const a = this.angoli[0]; F.tFoto.value = this.foto.texture; F.uPunto.value.set(1 / a.width, 1 / a.height); F.uQuanto.value.set(0, 0, 0, alta ? 1 : 0); F.uRimbalza.value.set(0, 0, 0, 0)
     F.uSpecchi.value = 0; if (lucidi) {
