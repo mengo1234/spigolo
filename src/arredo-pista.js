@@ -46,7 +46,7 @@ export function arredaPista({ mondo, altezza: h, libero }) {
   }
   // le panchine: appena fuori pista, dove davanti il terreno scende e non c'è bosco
   const viste = []; for (const p of mondo.M.piste) for (let i = 1; i + 1 < p.p.length; i += 2) for (const l of [-1, 1]) {
-    const [x0, z0] = p.p[i], [bx, bz] = p.p[i + 1], L = Math.hypot(bx - x0, bz - z0) || 1, nx = -(bz - z0) / L * l, nz = (bx - x0) / L * l, x = x0 + nx * (p.w / 2 + 3.4), z = z0 + nz * (p.w / 2 + 3.4); if (Math.hypot(...pend(x, z)) > 0.26) continue
+    const [x0, z0] = p.p[i], [bx, bz] = p.p[i + 1], L = Math.hypot(bx - x0, bz - z0) || 1, nx = -(bz - z0) / L * l, nz = (bx - x0) / L * l, m = (p.l?.[i] ?? p.w) / 2 + 3.4, x = x0 + nx * m, z = z0 + nz * m; if (Math.hypot(...pend(x, z)) > 0.26) continue
     const y = h(x, z), a = y - h(x + nx * 45, z + nz * 45), b = y - h(x + nx * 140, z + nz * 140); if (a < 4 || b < 18 || [12, 24, 36].some((d) => mondo.coperto(x + nx * d, z + nz * d) > 0.25)) continue; viste.push([a + b * 0.6, x, z, Math.atan2(nx, nz)])
   }
   viste.sort((a, b) => b[0] - a[0]); for (const [, x, z, g] of viste) { if ((posti.panchina?.length ?? 0) >= 12) break; if ((posti.panchina ?? []).some((q) => Math.hypot(q.x - x, q.z - z) < 260) || !buono(x, z, { r: 1.2, ripido: 0.26 })) continue; metti('panchina', x, z, g, [[-0.5, 0, 0.55], [0.5, 0, 0.55]]) }

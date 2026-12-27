@@ -930,8 +930,16 @@ function partenza(C, D) {
   for (const [u, lu] of [[-26, 4.6], [-18.5, 4.2], [-12.8, 3.4], [15.5, 5.2], [23, 4.4]]) buio.push([scatola(lu, 2.7, 0.14), x + u, 1.35, davanti + 0.03])
   const liste = [], telai = []; for (const [g, bx0] of buio) { const lu = g.parameters.width; for (let y = 0.42; y < 2.6; y += 0.3) liste.push([scatola(lu - 0.1, 0.025, 0.03), bx0, y, davanti + 0.115]); for (let k = 1; k < 4; k++) liste.push([scatola(0.02, 2.6, 0.025), bx0 - lu / 2 + k * lu / 4, 1.35, davanti + 0.112]); for (const l of [-1, 1]) telai.push([scatola(0.12, 2.86, 0.2), bx0 + l * (lu / 2 + 0.05), 1.42, davanti + 0.06]); telai.push([scatola(lu + 0.24, 0.12, 0.2), bx0, 2.78, davanti + 0.06], [scatola(0.5, 0.05, 0.06), bx0, 1.05, davanti + 0.14]) }
   C.minuto(liste, C.pannello2); C.minuto(telai, C.grigio)
-  for (let u = -w / 2 + 2; u < w / 2 - 3; u += 2.9) luci.push([scatola(2.5, 1.25, 0.1), x + u + 1.2, 4.75, davanti + 0.02])
-  C.add(buio, antracite); C.add(luci, cielo, false)
+  // le finestre a nastro: vetro scuro in un telaio che sporge, montante, due ante e il davanzale di lamiera (erano riquadri bianchi pieni)
+  const corniceN = [], davanzaliN = [], anteN = []
+  for (let u = -w / 2 + 2; u < w / 2 - 3; u += 2.9) {
+    const m = x + u + 1.2, f = davanti + 0.075; luci.push([scatola(2.4, 1.15, 0.06), m, 4.75, davanti + 0.01])
+    for (const l of [-1, 1]) corniceN.push([scatola(0.09, 1.31, 0.17), m + l * 1.24, 4.75, f], [scatola(2.57, 0.09, 0.17), m, 4.75 + l * 0.61, f])
+    corniceN.push([scatola(0.07, 1.2, 0.12), m, 4.75, f - 0.02]); davanzaliN.push([scatola(2.74, 0.035, 0.26), m, 4.07, davanti + 0.13])
+    for (const l of [-1, 1]) for (const k of [-1, 1]) anteN.push([scatola(0.045, 1.12, 0.05), m + l * 0.6 + k * 0.54, 4.75, davanti + 0.055], [scatola(1.12, 0.045, 0.05), m + l * 0.6, 4.75 + k * 0.54, davanti + 0.055])
+  }
+  C.add(corniceN, antracite, false); C.minuto(anteN, antracite); C.minuto(davanzaliN, C.grigio)
+  C.add(buio, antracite); C.add(luci, C.vetro, false)
   // piano alto, arretrato: tutto vetro con i montanti scuri; a un capo il rivestimento di larice
   const zc = z - 1.1, pd = d - 2.2, pw = w * 0.82, px = x - w * 0.09
   salaAlta(C, { px, pw, zc, pd, su }, scatola)
