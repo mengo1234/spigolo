@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { PEZZI_BOSCO, materialeBosco } from './alberi.js'
 import { NATURA } from './natura.js'
+import { vivo } from './vivo.js'
 
 /** Le macchie: centro x, z, mezzo largo, mezzo fondo, giro in gradi (positivo: verso est la testa scende a sud), quanto fitte. */
 export const MACCHIE = [
@@ -14,10 +15,15 @@ export const MACCHIE = [
   [1000, 1083, 112, 66, 0, 0.75], [1000, 1210, 118, 30, 0, 0.7], [1115, 1015, 50, 38, 0, 0.7],
   // sotto la Kalcheralm, il dosso in ombra
   [1469, 547, 78, 40, 0, 0.9],
+  // attorno all'Enzian, dalla stazione alta fin sopra la strada
+  [-230, 1141, 38, 42, 0, 0.8], [-137, 1157, 50, 40, 0, 0.9], [-137, 1242, 46, 42, 0, 0.8], [-238, 1238, 32, 34, 0, 0.6], [-308, 1157, 45, 34, 0, 0.5], [-28, 1273, 40, 25, 0, 0.6], [-494, 1289, 36, 42, 0, 0.9], [-580, 1227, 22, 14, 0, 0.8],
+  [-463, 1234, 16, 26, 0, 0.8], [-397, 1398, 20, 30, 0, 0.9], [-432, 1476, 30, 17, 0, 0.7], [-362, 1335, 16, 14, 0, 0.7], [-417, 1024, 46, 36, 0, 0.7], [-339, 923, 42, 26, 0, 0.8], [-214, 931, 40, 35, 0, 0.7], [-572, 1024, 26, 36, 0, 0.5],
+  // sotto la Saxnerhütte, fra la seggiovia e la pista
+  [-1030, 1031, 25, 36, 0, 0.8], [-1147, 1031, 60, 60, 0, 0.4], [-851, 992, 40, 35, 0, 0.7],
   // attorno alla cima Saxner
   [-1699, 1185, 84, 52, 0, 0.7], [-1378, 1185, 165, 58, 0, 0.75], [-1286, 1009, 62, 40, 0, 0.6],
 ]
-const LATO = 60, PASSO = 2.5, VICINI = [11, 14.5], MEDI = [58, 66], LONTANO = [0.8, 0.92], FORME = 2, ORLO = 1.25
+const LATO = 60, PASSO = 2.5, VICINI = [11, 14.5], MEDI = [58, 66], LONTANO = [0.8, 0.92], FORME = 2, ORLO = 1.25, BLOCCO = 3
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const caso = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n) }
 const rumore = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (caso(i, j) * (1 - a) + caso(i + 1, j) * a) * (1 - b) + (caso(i, j + 1) * (1 - a) + caso(i + 1, j + 1) * a) * b }
@@ -79,20 +85,31 @@ function sagoma(seme, ciuffi, cuscini, lati) {
 
 export class Mughi {
   constructor(ap) {
-    this.ap = ap; this.celle = new Map(); this.dove = [1e9, 0]; this.pezzi = [] // celle: chiave → { lista, lontano }
-    const box = MACCHIE.map(([x, z, a, b]) => { const r = Math.max(a, b) * 1.5; return [x - r, z - r, x + r, z + r] }); this.servite = new Set()
-    for (const [x0, z0, x1, z1] of box) for (let j = Math.floor(z0 / LATO); j <= Math.floor(z1 / LATO); j++) for (let i = Math.floor(x0 / LATO); i <= Math.floor(x1 / LATO); i++) this.servite.add(j * 4096 + i)
-    const vicino = materialeBosco([-2, -1], VICINI), medio = materialeBosco([VICINI[0], (VICINI[0] + VICINI[1]) / 2], MEDI); this.matLontano = materialeBosco(MEDI.map((d) => d - 5), [NATURA.alberiLontani * LONTANO[0], NATURA.alberiLontani * LONTANO[1]]); this.materiali = [vicino, medio, this.matLontano]
+    this.ap = ap; this.dove = [1e9, 0]; this.toccati = new Map(); this.attorno = []; this.dentro = new Set()
+    const blocchi = new Map(), servite = new Set()
+    for (const [x, z, a, b] of MACCHIE) {
+      const r = Math.max(a, b) * 1.5; for (let j = Math.floor((z - r) / LATO); j <= Math.floor((z + r) / LATO); j++) for (let i = Math.floor((x - r) / LATO); i <= Math.floor((x + r) / LATO); i++) {
+        if (servite.has(i + ',' + j)) continue; servite.add(i + ',' + j)
+        const I = Math.floor(i / BLOCCO), J = Math.floor(j / BLOCCO), k = I + ',' + J; let B = blocchi.get(k); if (!B) blocchi.set(k, (B = { x: (I + 0.5) * BLOCCO * LATO, z: (J + 0.5) * BLOCCO * LATO, celle: [], vuote: 0, o: undefined })); B.celle.push({ i, j, lista: null }); B.vuote++
+      }
+    }
+    this.blocchi = [...blocchi.values()]
+    const vicino = materialeBosco([-2, -1], VICINI), medio = materialeBosco([VICINI[0], (VICINI[0] + VICINI[1]) / 2], MEDI); this.matLontano = materialeBosco(MEDI.map((d) => d - 5), [NATURA.alberiLontani * LONTANO[0], NATURA.alberiLontani * LONTANO[1]]); this.materiali = [vicino, medio, this.matLontano]; vicino.userData.u.uArbusto.value = medio.userData.u.uArbusto.value = 1 // si piegano quando ci passi
     const ist = (g, m, n, ombra) => {
-      const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.receiveShadow = true; o.castShadow = ombra; o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); g.setAttribute('pendio', new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2))
+      const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.receiveShadow = true; o.castShadow = ombra; o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); g.setAttribute('pendio', new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2)); g.setAttribute('spoglio', new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3)); o.di = []
       const da = g.userData.ombra; if (da) { o.onBeforeShadow = () => g.setDrawRange(da, Infinity); o.onAfterShadow = () => g.setDrawRange(0, Infinity) }
       ap.scena.add(o); return o
     }
     this.vicini = [ist(mugo(5), vicino, 16, true), ist(mugo(17), vicino, 16, true), ist(ontano(4), vicino, 14, true)]
     this.medi = [ist(sagoma(3, 26, 15, 5), medio, 420, false), ist(ontano(3), medio, 160, false)]
-    this.forme = [sagoma(3, 6, 6, 3), ontano(2)]
+    this.pezzi = [...this.vicini, ...this.medi]; this.forme = [sagoma(3, 6, 6, 3), ontano(2)]; this.regola()
   }
-  regola() { this.matLontano.userData.u.uEsce.value.set(NATURA.alberiLontani * LONTANO[0], NATURA.alberiLontani * LONTANO[1]); this.dove[0] = 1e9 }
+  /** Il livello decide fin dove arrivano i cespugli di mezzo (32 m sul telefono, 42 e oltre sul computer) e quanti ne stanno da vicino. */
+  regola() {
+    const k = Math.min(1.2, Math.max(0.55, NATURA.alberiMedi / 58)), u = this.materiali.map((m) => m.userData.u); this.mezzo = MEDI.map((d) => d * k); this.tetto = k < 0.65 ? 8 : 16
+    u[1].uEsce.value.set(...this.mezzo); u[2].uEntra.value.set(this.mezzo[0] - 5, this.mezzo[1] - 5)
+    this.matLontano.userData.u.uEsce.value.set(NATURA.alberiLontani * LONTANO[0], NATURA.alberiLontani * LONTANO[1]); this.dove[0] = 1e9
+  }
   /** I cespugli di una cella, sempre gli stessi: x, y, z, alto, largo, giro, tinta, pendenza x, pendenza z, specie (0 mugo, 1 ontano). */
   semina(i, j) {
     const ap = this.ap, out = [], p = {}, x0 = i * LATO, z0 = j * LATO
@@ -109,35 +126,62 @@ export class Mughi {
     return new Float32Array(out)
   }
   /** La cella vista da lontano: un disegno per specie. */
-  lontano(f, i, j) {
+  /** I cespugli lontani di un blocco di celle (BLOCCO × BLOCCO), un disegno per specie. */
+  lontano(f, x, z) {
     const G = new THREE.Group(); let y0 = 1e9, y1 = -1e9; for (let k = 0; k < f.length; k += 10) { y0 = Math.min(y0, f[k + 1]); y1 = Math.max(y1, f[k + 1] + f[k + 3]) }
     for (let t = 0; t < FORME; t++) {
       let n = 0; for (let k = 9; k < f.length; k += 10) if (f[k] === t) n++; if (!n) continue
       const g = this.forme[t].clone(), o = new THREE.InstancedMesh(g, this.matLontano, n); o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); g.setAttribute('pendio', new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2)); n = 0
       for (let k = 0; k < f.length; k += 10) if (f[k + 9] === t) this.posa(o, n++, f, k)
-      o.boundingSphere = new THREE.Sphere(new THREE.Vector3((i + 0.5) * LATO, (y0 + y1) / 2, (j + 0.5) * LATO), Math.hypot(LATO * 0.71, (y1 - y0) / 2) + 2); o.matrixAutoUpdate = false; G.add(o)
+      o.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, (y0 + y1) / 2, z), Math.hypot(LATO * BLOCCO * 0.71, (y1 - y0) / 2) + 2); o.matrixAutoUpdate = false; G.add(o)
     }
     G.visible = false; this.ap.scena.add(G); return G
   }
+  /** La neve rimasta su un arbusto già toccato va scritta nello stampo dove sta adesso: tre altezze, quattro spicchi, otto passi (src/neve-rami.js). */
+  scrivi(o, n, s) { const a = o.geometry.attributes.spoglio, v = a.array; for (let t = 0; t < 3; t++) { let m = 0; if (s) for (let k = 0; k < 4; k++) m += Math.round((1 - s.q[t * 4 + k]) * 7) * 8 ** k; if (v[n * 3 + t] !== m) { v[n * 3 + t] = m; a.needsUpdate = true } } }
+  /**
+   * Chi scia sta in (x, y, z), un passo alla volta: gli arbusti sotto gli sci si schiacciano (lo fa lo shader), scaricano la neve e frusciano.
+   * Torna quanto frenano: da 0 (niente) a 1 (nel folto).
+   */
+  tocca(x, y, z, t) {
+    const q = this.chi ??= { x, z, t }, dt = t - q.t, passo = Math.hypot(x - q.x, z - q.z), v = dt > 1e-3 && dt < 0.5 ? passo / dt : 0; q.x = x; q.z = z; q.t = t; const C = this.ap.boschi?.carico; if (!C) return 0
+    let folto = 0; if (v < 60) for (const [f, k] of this.attorno) {
+      const h = f[k + 3], R = f[k + 4] * 0.85 + 0.2, d = Math.hypot(f[k] - x, f[k + 2] - z), b = C.chiave(f[k], f[k + 2]); if (d > R || y > f[k + 1] + h) { this.dentro.delete(b); continue } if (v < 0.5) continue
+      let s = this.toccati.get(b); if (!s) { this.toccati.set(b, (s = { x: f[k], y: f[k + 1], z: f[k + 2], h, giro: f[k + 5], tipo: 0, q: new Float32Array(12).fill(1) })); if (this.toccati.size > 400) this.toccati.delete(this.toccati.keys().next().value) }
+      const g = 1 - d / R, entra = !this.dentro.has(b); this.dentro.add(b); folto = Math.max(folto, Math.min(1, 0.35 + g) * Math.min(1, h)); if (entra) vivo.manda('frasca', { x: s.x, z: s.z, forza: Math.min(1, 0.2 + v / 14) * (0.45 + 0.55 * g) })
+      if (f[k + 9]) continue; const via = Math.min(1, (entra ? 0.25 + v * 0.03 : 0) + (0.3 + g) * passo * 0.7) // l'ontano non porta cuscini
+      for (let i = 0; i < 12; i++) C.scarica(s, Math.floor(i / 4), i % 4, via * (0.7 + 0.5 * caso(i, b % 97)), v * 0.4)
+    }
+    for (const o of this.pezzi) for (let n = 0; n < o.count && n < 24; n++) { const s = this.toccati.get(o.di[n]); if (s?.cambiato) this.scrivi(o, n, s) } // solo i primi: sono i più vicini
+    for (const s of this.toccati.values()) s.cambiato = false
+    return folto
+  }
   posa(o, n, f, k) {
+    if (o.di) this.scrivi(o, n, this.toccati.get(o.di[n] = this.ap.boschi.carico.chiave(f[k], f[k + 2]))) // chi è, e se qualcuno l'ha già scrollato
     const M = (this.m ??= new THREE.Matrix4()), Q = (this.q ??= new THREE.Quaternion()), su = (this.su ??= new THREE.Vector3(0, 1, 0)), P = (this.p ??= new THREE.Vector3()), S = (this.s ??= new THREE.Vector3())
     o.setMatrixAt(n, M.compose(P.set(f[k], f[k + 1], f[k + 2]), Q.setFromAxisAngle(su, f[k + 5]), S.set(f[k + 4], f[k + 3], f[k + 4])))
     const c = o.instanceColor.array, t = f[k + 6]; c[n * 3] = t; c[n * 3 + 1] = t; c[n * 3 + 2] = t * 0.96; const g = o.geometry.attributes.pendio.array; g[n * 2] = f[k + 7]; g[n * 2 + 1] = f[k + 8]
   }
   /** Una cella nuova per volta (con `tutto` anche tutte): torna quante ne ha fatte. */
   aggiorna(x, z, tutto) {
-    const R = NATURA.alberiLontani * LONTANO[1] + LATO, mosso = Math.hypot(x - this.dove[0], z - this.dove[1]) > 1.6; if (!mosso && !this.manca && !tutto) return 0
+    const L = LATO * BLOCCO, R = NATURA.alberiLontani * LONTANO[1] + L * 0.71, mosso = Math.hypot(x - this.dove[0], z - this.dove[1]) > 1.6; if (!mosso && !this.manca && !tutto) return 0
     let fatte = 0; this.manca = false; const qui = []
-    for (const k of this.servite) {
-      const i = ((k % 4096) + 6144) % 4096 - 2048, j = Math.round((k - i) / 4096), d = Math.hypot((i + 0.5) * LATO - x, (j + 0.5) * LATO - z); let c = this.celle.get(k)
-      if (!c) { if (d > R) continue; if (!tutto && fatte) { this.manca = true; continue } fatte++; const lista = this.semina(i, j); c = { lista, o: lista.length ? this.lontano(lista, i, j) : null }; this.celle.set(k, c) }
-      if (c.o) { c.o.visible = d < R; if (d < MEDI[1] + LATO * 0.72) qui.push(c.lista) }
+    for (const B of this.blocchi) {
+      const d = Math.hypot(B.x - x, B.z - z); if (B.o) B.o.visible = d < R; if (d > R) continue
+      for (const c of B.celle) {
+        if (!c.lista) { if (!tutto && fatte) { this.manca = true; continue } fatte++; c.lista = this.semina(c.i, c.j); B.vuote-- }
+        if (c.lista.length && Math.hypot((c.i + 0.5) * LATO - x, (c.j + 0.5) * LATO - z) < this.mezzo[1] + LATO * 0.72) qui.push(c.lista)
+      }
+      if (!B.vuote && B.o === undefined) { // seminato tutto il blocco: la sagoma lontana si fa una volta sola
+        const f = new Float32Array(B.celle.reduce((n, c) => n + c.lista.length, 0)); let n = 0; for (const c of B.celle) { f.set(c.lista, n); n += c.lista.length }
+        B.o = n ? this.lontano(f, B.x, B.z) : null; if (B.o) B.o.visible = true
+      }
     }
     if (mosso || fatte) {
-      this.dove = [x, z]; const tutti = []; for (const f of qui) for (let k = 0; k < f.length; k += 10) { const d = Math.hypot(f[k] - x, f[k + 2] - z); if (d < MEDI[1] * 1.12) tutti.push([d, f, k]) }
-      tutti.sort((a, b) => a[0] - b[0]); const n = [0, 0, 0], q = [0, 0]
+      this.dove = [x, z]; const tutti = []; for (const f of qui) for (let k = 0; k < f.length; k += 10) { const d = Math.hypot(f[k] - x, f[k + 2] - z); if (d < this.mezzo[1] * 1.12) tutti.push([d, f, k]) }
+      tutti.sort((a, b) => a[0] - b[0]); this.attorno = []; for (const [d, f, k] of tutti) { if (d > 6) break; this.attorno.push([f, k]) } const n = [0, 0, 0], q = [0, 0]
       for (const [d, f, k] of tutti) {
-        const t = f[k + 9]; if (d < VICINI[1] * 1.12) { const s = t ? 2 : Math.round(f[k] * 10) & 1, o = this.vicini[s]; if (n[s] < o.instanceMatrix.count) this.posa(o, n[s]++, f, k) }
+        const t = f[k + 9]; if (d < VICINI[1] * 1.12) { const s = t ? 2 : Math.round(f[k] * 10) & 1, o = this.vicini[s]; if (n[s] < Math.min(this.tetto, o.instanceMatrix.count)) this.posa(o, n[s]++, f, k) }
         const o = this.medi[t]; if (d > VICINI[0] * 0.88 && q[t] < o.instanceMatrix.count) this.posa(o, q[t]++, f, k)
       }
       const fine = (o, k) => { o.count = k; o.visible = k > 0; for (const a of [o.instanceMatrix, o.instanceColor, o.geometry.attributes.pendio]) { a.clearUpdateRanges(); a.addUpdateRange(0, k * a.itemSize); a.needsUpdate = true } }

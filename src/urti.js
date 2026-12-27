@@ -133,6 +133,7 @@ export class Urti {
   presoDaPoco(k, quanto = 0.6) { const t = this.giaPreso.get(k); if (t !== undefined && this.t - t < quanto) return true; this.giaPreso.set(k, this.t); if (this.giaPreso.size > 60) this.giaPreso.delete(this.giaPreso.keys().next().value); return false }
 
   alberi(d, x0, z0, ux, uz, su) {
+    const folto = this.M.mughi?.folto; if (folto) d.v = Math.max(Math.min(d.v, 1.2), d.v - folto * Math.hypot(d.x - x0, d.z - z0) * (0.06 + 0.012 * d.v)) // nei mughi si passa, ma tengono
     const C = this.M.boschi?.carico, qui = C?.attorno; if (!qui?.length) return false
     for (const a of qui) {
       const piccolo = a.h < PIEGHEVOLE, r = piccolo ? 0.40 + 0.030 * a.h : 0.36 + 0.013 * a.h; if (su > a.h * 0.85 || Math.abs(d.x - a.x) > 2 || Math.abs(d.z - a.z) > 2 || this.passa(a.x, a.z, x0, z0, d) > r) continue
