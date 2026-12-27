@@ -7,21 +7,6 @@ import { Camera, Layers, Mesh, MeshBasicMaterial, Scene, Vector3 } from 'three'
 const POCO = 1.2e6, OGNI = 20, QUI = new Vector3(), niente = new MeshBasicMaterial({ visible: false }), tutti = new Layers()
 const peso = (g) => { let n = 0; for (const k in g.attributes) { const a = g.attributes[k]; n += a.isInterleavedBufferAttribute ? a.count * 4 : a.array?.byteLength ?? 0 } return n }
 let uno = null
-/** La prima volta che un programma disegna su un'immagine di un altro formato la scheda deve rifinirlo per quella: le fotografie per i vetri ne trovavano decine tutti insieme e
- *  il gioco restava fermo per secondi (misurato: da 4 a 12 sul Mac). Prima della fotografia si fa quindi qualche giro in cui passano solo due disegni di una specie nuova per volta,
- *  e il giro dopo parte quando la scheda ha finito quello di prima. scatta() disegna una faccia; alla fine poi(). Sul telefono si va subito a poi(). */
-const CALDI = new Set(), VISTI = new WeakMap(), DUE = 2
-let giro = null
-export function scaldaFoto(r, scatta, poi) {
-  if (!uno) return poi()
-  const g = r.getContext(); giro = { r, nuovi: 0 }; try { scatta() } finally { const n = giro.nuovi; giro = null; if (!n) setTimeout(poi, 20); else { const segno = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush(); let volte = 0; const guarda = () => { if (volte++ < 60 && g.getSyncParameter(segno, g.SYNC_STATUS) !== g.SIGNALED) return setTimeout(guarda, 30); g.deleteSync(segno); scaldaFoto(r, scatta, poi) }; setTimeout(guarda, 60) } }
-}
-/** Lo chiede src/guardia.js per ogni disegno di una fotografia: durante un giro di riscaldamento passano solo i nuovi, due per volta. */
-export function passaFoto(m, o) {
-  if (!giro) return true; if (giro.nuovi >= DUE || VISTI.get(o) === m) return false
-  const A = o.geometry.attributes, P = giro.r.properties.get(m).currentProgram; let k = `${P?.id ?? m.id}|${m.side}|${m.transparent}|${m.blending}|${o.isInstancedMesh ? 1 : 0}|${m.colorWrite}|`; for (const n in A) k += n + A[n].itemSize + (A[n].array?.constructor.name ?? '') + (A[n].normalized ? 'n' : '')
-  VISTI.set(o, m); if (CALDI.has(k)) return false; CALDI.add(k); giro.nuovi++; return true
-}
 /** Tutto quello che c'è intorno è già sulla scheda? (Se nessuno anticipa, sì.) */
 export const inPari = () => !uno || !uno.fila.length && uno.visto === uno.scena
 export class Anticipo {

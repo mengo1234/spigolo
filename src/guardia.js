@@ -1,8 +1,6 @@
 // Niente blocchi mentre si scia. Un oggetto col materiale nuovo costringerebbe la scheda grafica a fermare tutto finché il suo programma
 // non è pronto (misurato: da 0,3 a 7 secondi). Qui invece quell'oggetto salta qualche fotogramma, si prepara in disparte, e poi compare.
 // Vale da sola per tutto quello che entra nella scena: chi aggiunge oggetti non deve fare niente.
-import { passaFoto } from './anticipo.js'
-
 const specie = (o) => { const g = o.geometry, a = g?.attributes ?? {}, m = g?.morphAttributes; return (o.isInstancedMesh ? 1 : 0) | (o.instanceColor ? 2 : 0) | (o.isSkinnedMesh ? 4 : 0) | (o.receiveShadow ? 8 : 0) | (a.color ? (a.color.itemSize === 4 ? 32 : 16) : 0) | (a.uv ? 64 : 0) | (a.uv1 ? 128 : 0) | (a.normal ? 256 : 0) | (a.tangent ? 512 : 0) | (o.isBatchedMesh ? 1024 : 0) | (o.isPoints ? 2048 : 0) | ((m?.position?.length ?? 0) << 12) }
 
 let una = null
@@ -19,7 +17,7 @@ export class Guardia {
     const disegna = r.renderBufferDirect; una = this
     r.renderBufferDirect = (camera, scena, geometria, materiale, oggetto, gruppo) => {
       // le fotografie per gli specchi (src/fabbrica.js) si fanno con quello che è già pronto: il resto va in fila e c'è alla prossima
-      if (camera?.userData?.occhio && this.camera && scena) { const dove = r.getRenderTarget(); if (!this.solito(oggetto, materiale, dove) && !this.vede(materiale, oggetto, camera, dove)) return; if (!passaFoto(materiale, oggetto)) return }
+      if (camera?.userData?.occhio && this.camera && scena) { const dove = r.getRenderTarget(); if (!this.solito(oggetto, materiale, dove) && !this.vede(materiale, oggetto, camera, dove)) return }
       if (this.viva) {
         if (scena === null) { // ombre: prima deve essere pronto l'oggetto, poi il materiale che disegna la sua ombra
           const suo = oggetto.material; if (suo && !Array.isArray(suo) && this.ultimo.get(oggetto) !== suo && !this.vede(suo, oggetto, this.camera ?? camera, this.dove)) return

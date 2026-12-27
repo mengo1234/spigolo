@@ -33,6 +33,7 @@ const nome = (o) => `${o.callFrame.functionName || '(senza nome)'} ${o.callFrame
 
 if (che === 'misura') for (const n of scelti) {
   await p.evaluate((q) => __giro.vai(q), n); await dormi(+(E.ATTESA ?? 0.3) * 1000); const R = await p.evaluate((t) => __scatti.conta(t), +(resto[1] ?? 20)), q = R.q, c = q.map((o) => o.b - o.a), g = q.map((o) => o.fine - o.a), m = pct(g, 0.5), s = (k) => q.reduce((v, o) => v + (o.gl[k]?.[1] ?? 0), 0)
+  if (await p.evaluate(() => __s.scena.r.getContext().isContextLost())) { console.log(`■ NULLA ${resto[0]} ${n}: la scheda ha perso il contesto, non si disegna niente`); continue }
   console.log(`■ MISURA ${resto[0].padEnd(8)} ${n.padEnd(10)} fps ${n1(1000 / media(g)).padStart(5)} · solito ${n1(m).padStart(6)} · 95% ${n1(pct(g, 0.95)).padStart(7)} · 99% ${n1(pct(g, 0.99)).padStart(7)} · max ${n1(Math.max(...g)).padStart(7)} · codice ${n1(pct(c, 0.5)).padStart(6)} / 95% ${n1(pct(c, 0.95)).padStart(6)} / max ${n1(Math.max(...c)).padStart(6)} · persi in scatti ${(g.reduce((v, x) => v + Math.max(0, x - 1.5 * m), 0) / 1000).toFixed(2)} s · oltre 250 ms: ${g.filter((x) => x > 250).length} · legge programmi ${n1(s('getProgramParameter'))} ms, forme ${n1(s('bufferData'))} ms, immagini ${n1(s('texSubImage2D') + s('texSubImage3D'))} ms`)
 }
 if (che === 'peggiori') for (const n of scelti) {
