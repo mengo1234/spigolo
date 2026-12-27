@@ -74,3 +74,5 @@ A rifugi: in `src/appoggio.js` il manto attorno agli edifici sfuma anche verso l
 A persone: le giacche si imbiancano da sole (`MOSSO` in `src/luce.js`); i volti e gli interni vanno esclusi con il terzo numero di `insieme`, se serve.
 
 A casa: un numero nuovo nei livelli, `nevicata` (quanti fiocchi), in `src/qualita.js`; un tasto nuovo nella cartina, `opzTempo`.
+
+A rifugi e mobili: `aggiungi` in `src/mobili.js` cerca le maglie nel modello vero, un gruppo sotto quello del rifugio; prima i mobili non si staccavano più. In `src/suolo.js` la carta di chi è al coperto si rifà anche quando un rifugio finisce di montarsi: prima la neve restava sotto le tettoie finché non ci si spostava. Foglio `prove/fogli/natura-bufera.jpg`.
