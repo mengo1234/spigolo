@@ -27,7 +27,7 @@ const verso = (P, u) => { const a = P(Math.max(0, u - 0.05)), b = P(Math.min(1, 
 const storta = (V, g, giu) => { const c = Math.cos(g), s = Math.sin(g); return [V[0] * c - V[2] * s, V[1] - giu, V[0] * s + V[2] * c] }
 
 /** La chioma dell'abete. ell: quanto è lungo un rametto; legno(F, A, B, r, luce): un pezzetto di ramo. */
-export function abete(F, palchi, legno, ell = 0.031, pieno = 1) {
+export function abete(F, palchi, legno, ell = 0.031, pieno = 1, neve = true) {
   for (const p of palchi) {
     if (!p) continue
     const { P, L, a, t, i } = p, z = i * 7 + F.seme * 3, fine = pieno === 1; F.palco(p) // fine: un albero grande, la neve in basso è ad altezza d'occhi
@@ -41,11 +41,11 @@ export function abete(F, palchi, legno, ell = 0.031, pieno = 1) {
         const v = m === 1 ? 0.12 : k === m - 1 ? Math.max(0.1, 1 - ell * 0.85 / lung) : 0.06 + 0.8 * k / m, q = caso(z + k, j + 31), D = verso(S, Math.min(1, v + 0.1)), ultimo = k === m - 1, gr = ultimo ? 0.25 * (q - 0.5) : (k % 2 ? 1 : -1) * (0.55 + 0.35 * q), pende = ultimo ? 0.10 : 0.12 + 0.55 * caso(z + k, j + 47)
         lama(F, 'abete', S(v), storta(D, gr, pende), ell * (0.85 + 0.4 * q), buio * (0.52 + 0.56 * u) * (0.80 + 0.28 * v), { quale: (j + k) & 1, gira: (q - 0.5) * 1.1 })
       }
-      if (t < 0.7 && caso(z + 11, j) < 0.78) F.cuscino((v) => { const X = S(v); X[1] += ell * 0.10; return X }, 0.10 + 0.2 * caso(z, j + 40), 0.72 + 0.24 * caso(z + 2, j), Math.min(ell * 0.62, lung * (0.26 + 0.16 * caso(z + 4, j))) * (0.8 + 0.4 * caso(z + 9, j)), Math.min(ell * 0.27, 0.0036 + lung * (0.07 + 0.05 * caso(z + 6, j))), z + j * 3.3, fine && t < 0.3 ? 5 : fine && t < 0.5 ? 4 : 3, fine && t < 0.3 ? 6 : fine && t < 0.5 ? 5 : 4, 0.10)
+      if (neve && t < 0.7 && caso(z + 11, j) < 0.78) F.cuscino((v) => { const X = S(v); X[1] += ell * 0.10; return X }, 0.10 + 0.2 * caso(z, j + 40), 0.72 + 0.24 * caso(z + 2, j), Math.min(ell * 0.62, lung * (0.26 + 0.16 * caso(z + 4, j))) * (0.8 + 0.4 * caso(z + 9, j)), Math.min(ell * 0.27, 0.0036 + lung * (0.07 + 0.05 * caso(z + 6, j))), z + j * 3.3, fine && t < 0.3 ? 5 : fine && t < 0.5 ? 4 : 3, fine && t < 0.3 ? 6 : fine && t < 0.5 ? 5 : 4, 0.10)
     }
     for (let k = 0, m = t < 0.6 ? 4 : 2; k < m; k++) { const u = 0.40 + 0.44 * (k + 0.5) / m, q = caso(z + 71, k); lama(F, 'abete', P(u), storta(verso(P, u), (k % 2 ? 1 : -1) * 0.35 * q, q < 0.5 ? 0.5 : -0.12), ell * (0.8 + 0.35 * q), buio * (0.55 + 0.5 * u), { quale: k & 1, gira: q }) } // sul ramo maestro
     { const u = Math.max(0.3, 1 - ell * 0.95 / L); lama(F, 'abete', P(u), verso(P, 1), ell * 1.15, buio * 1.12) }
-    F.cuscino((v) => { const X = P(v); X[1] += ell * 0.10; return X }, 0.10 + 0.14 * caso(z, 90), 0.62 + 0.34 * caso(z, 91), Math.min(ell * 0.95, L * (0.13 + 0.07 * caso(z, 92))), Math.min(ell * 0.42, 0.005 + L * 0.055), z + 0.5, fine && t < 0.3 ? 8 : fine && t < 0.6 ? 5 : 4, fine && t < 0.3 ? 7 : fine && t < 0.6 ? 5 : 4, 0.04)
+    if (neve) F.cuscino((v) => { const X = P(v); X[1] += ell * 0.10; return X }, 0.10 + 0.14 * caso(z, 90), 0.62 + 0.34 * caso(z, 91), Math.min(ell * 0.95, L * (0.13 + 0.07 * caso(z, 92))), Math.min(ell * 0.42, 0.005 + L * 0.055), z + 0.5, fine && t < 0.3 ? 8 : fine && t < 0.6 ? 5 : 4, fine && t < 0.3 ? 7 : fine && t < 0.6 ? 5 : 4, 0.04)
     F.palco()
   }
 }

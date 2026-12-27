@@ -1,4 +1,4 @@
-// Come si muovono i rami. Ogni ramo maestro ha un numero e un attacco sul tronco (attributo `perno`, src/alberi.js) e gira tutto intero attorno a quello, più in punta che alla base.
+// Come si muovono i rami. (Il posto 63 vuol dire: questo è un fusto caduto.) Ogni ramo maestro ha un numero e un attacco sul tronco (attributo `perno`, src/alberi.js) e gira tutto intero attorno a quello, più in punta che alla base.
 // Il vento lo fa lo shader, dall'aria vera del posto (src/flusso.js): il fusto ondeggia lento, i rami più svelti e ognuno col suo passo, le punte tremano; la neve appesantisce e smorza.
 // Chi passa lo fanno i conti qui sotto: ogni ramo toccato è una molla, il corpo lo porta avanti finché scivola via dalla punta o sopra le spalle, poi torna oltrepassando e si calma.
 // corpo(chi, x, y, z, raggio, alto): lo chiama a ogni fotogramma chiunque passi (chi scia, gli altri, motoslitta, gatto).
@@ -28,7 +28,7 @@ export const SCUOTE = /* glsl */`
           s+=.20*vManca; // scarico, il ramo si rialza
           if(f>.05){ float c=fract(n*.61803+seme*7.), lungo=perno.z*largo, om=6.2831853*(.75+.75*c)*clamp(1.5/sqrt(max(lungo,.1)),.7,2.4), va=mix(.42,1.,libero), osc=min(.11,.0105*f)*va, tira=min(.30,.0032*f*f)*va, fase=n*2.39996+seme*6.2831853;
             g+=dot(l,vec2(-d.y,d.x))/f*tira+osc*.75*sin(uTempo*om+fase-q*1.3)+osc*.3*sin(uTempo*om*2.3+fase*3.-q*2.); s+=-dot(l,d)/f*tira*.55+osc*sin(uTempo*om*1.13+fase*1.7-q*1.5); }
-          if(posto_>0){ vec4 t=texelFetch(uPalchi,ivec2(int(n),posto_),0); g+=t.x; s+=t.y; }
+          if(posto_>0 && posto_<60){ vec4 t=texelFetch(uPalchi,ivec2(int(n),posto_),0); g+=t.x; s+=t.y; }
           if(appeso){ float r0=perno.z*.11; vec2 b=d*r0; float h=${APPESO.toFixed(2)}-s, c=cos(h), z=sin(h); vec2 o=p.xz-b; float r=dot(o,d); vec2 fuori=o-d*r; float y=p.y-perno.x; // strappato: pende dalle fibre, di piatto contro il fusto
             if(q>.09){ p.y=perno.x+y*c-r*z; p.xz=b+fuori+d*(r*c+y*z)+vec2(-d.y,d.x)*g*r; } }
           else { g*=curva; s*=curva; float r=dot(p.xz,d), y=p.y-perno.x, c=cos(s), z=sin(s); vec2 fuori=p.xz-d*r; p.y=perno.x+r*z+y*c; p.xz=fuori+d*(r*c-y*z); c=cos(g); z=sin(g); p.xz=vec2(p.x*c-p.z*z,p.x*z+p.z*c); }
@@ -37,8 +37,12 @@ export const SCUOTE = /* glsl */`
           vec2 m=d*(piega+osc*sin(uTempo*om+seme*6.2831853))+vec2(-d.y,d.x)*osc*.55*sin(uTempo*om*.83+seme*17.); p.xz+=m*su/largo; p.y-=dot(m,m)*su*.6/(grande*grande); }
         return p; }`
 
+let adesso = null
+/** Un'altra persona che passa in (x, z), a `dist` metri da chi gioca: i rami si aprono anche per lei. */
+export function passaFraIRami(chi, x, y, z, dist) { if (adesso && dist < PALCHI.altri) adesso.corpo(chi, x, y, z) }
+
 export class Palchi {
-  constructor(carico) { this.C = carico; this.posti = Array.from({ length: POSTI }, () => null); this.corpi = new Map(); this.celle = new Map(); this.t = 0; this.fila = 0; this.forme = [] }
+  constructor(carico) { adesso = this; this.C = carico; this.posti = Array.from({ length: POSTI }, () => null); this.corpi = new Map(); this.celle = new Map(); this.t = 0; this.fila = 0; this.forme = [] }
   /** I rami di una specie, coi punti già pronti: raggio, angolo, altezza (in altezze d'albero). */
   forma(tipo) {
     if (this.forme[tipo]) return this.forme[tipo]; const C = this.C, st = tipo === C.TIPI ? C.stampi[C.TIPI * 2] : C.stampi[tipo], P = st?.geometry.userData.palchi; if (!P?.length) return null
@@ -46,6 +50,8 @@ export class Palchi {
   }
   /** Qualcuno è qui adesso. alto: fin dove arriva sopra i piedi. Il verso e la velocità li trova da solo. */
   corpo(chi, x, y, z, raggio = 0.30, alto = 1.75) { let b = this.corpi.get(chi); if (!b) this.corpi.set(chi, b = { x, y, z, px: x, pz: z, vx: 0, vz: 0, chi }); b.x = x; b.y = y; b.z = z; b.R = raggio; b.alto = alto; b.visto = this.t; return b }
+  /** Un mezzo in (x, z): la motoslitta è un corpo solo, il gatto tre, larghi quanto la cabina e i cingoli. */
+  mezzo(chi, f, gatto) { if (!gatto) { this.corpo(chi, f.x, f.y, f.z, 0.62, 1.55); return } const s = Math.sin(f.rotta), c = Math.cos(f.rotta); for (const [i, a] of [[0, 2.4], [1, 0], [2, -2.2]]) this.corpo(chi + i, f.x + s * a, f.y, f.z - c * a, 1.75, i === 1 ? 2.9 : 2) }
   /** Dopo che il bosco ha raccolto i vicini: chi sta in quale casella. */
   raccolti(b, n) { this.celle.clear(); for (let i = 0; i < n; i++) { const o = i * PASSO; if (b[o + 16] > this.C.TIPI || b[o + 13] < -9e3) continue; const k = Math.floor(b[o + 17] / 6) * 65536 + Math.floor(b[o + 18] / 6), q = this.celle.get(k); q ? q.push(o) : this.celle.set(k, [o]) } }
 

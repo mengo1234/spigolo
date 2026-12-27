@@ -13,12 +13,14 @@ const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3
 const tra = (a, b) => a + (b - a) * Math.random()
 /** Fin qui è un alberello: si piega e si spezza. Sopra resta fermo e la botta la prendi tu. */
 export const PIEGHEVOLE = 4.4
+/** I joule di uno scoppio che abbattono un albero grande: solo se è attaccato al piede. */
+export const ABBATTE = (h) => 520 * h
 /** I joule che spezzano un alberello alto h metri: uno di due metri cede a venti all'ora, uno di quattro a quaranta. */
 export const spezza = (h) => 350 * h * h
 
 export class CaricoRami {
   constructor(bosco, stampi, TIPI) {
-    Object.assign(this, { B: bosco, stampi, TIPI, stati: new Map(), svegli: new Set(), coda: [], conStato: [], extra: [], n: 0, t: 0, tPrima: 0, dentro: new Map(), peso: 1 }); this.palchi = new Palchi(this)
+    Object.assign(this, { B: bosco, stampi, TIPI, stati: new Map(), svegli: new Set(), coda: [], conStato: [], extra: [], cadenti: [], n: 0, t: 0, tPrima: 0, dentro: new Map(), peso: 1 }); this.palchi = new Palchi(this)
     for (const o of stampi) for (const nome of ['spoglio', 'moto']) o.geometry.setAttribute(nome, new THREE.InstancedBufferAttribute(new Float32Array(o.instanceMatrix.count * 3), 3).setUsage(THREE.DynamicDrawUsage))
   }
   /** Gli effetti della scena (src/effetti.js): zolle e polvere. */
@@ -92,7 +94,18 @@ export class CaricoRami {
   trova(x, z, max = 0.6) { const [b, n] = this.B.vicini; for (let i = 0; i < n; i++) { const o = i * PASSO; if (b[o + 16] <= this.TIPI && !this.conStato[i]?.c && Math.abs(b[o + 17] - x) < max && Math.abs(b[o + 18] - z) < max) return this.scheda(o) } return null }
 
   /** Uno scoppio: gli alberelli vicini si piegano o si spezzano, i grandi si scaricano. */
-  vampata(x, z, raggio, E) { const [b, n] = this.B.vicini; for (let i = 0, k = 0; i < n && k < 8; i++) { const o = i * PASSO; if (b[o + 16] > this.TIPI || this.conStato[i]?.c) continue; const dx = b[o + 17] - x, dz = b[o + 18] - z, d = Math.hypot(dx, dz) || 0.1; if (d > raggio) continue; k++; const s = this.scheda(o), e = E * (1 - d / raggio) ** 2; if (s.h < PIEGHEVOLE) this.alberello(s, e, dx / d, dz / d, Math.sqrt(e / 45)); else this.colpo(s, e, dx / d, dz / d, 4) } }
+  vampata(x, z, raggio, E) { const [b, n] = this.B.vicini; for (let i = 0, k = 0; i < n && k < 8; i++) { const o = i * PASSO; if (b[o + 16] > this.TIPI || this.conStato[i]?.c) continue; const dx = b[o + 17] - x, dz = b[o + 18] - z, d = Math.hypot(dx, dz) || 0.1; if (d > raggio) continue; k++; const s = this.scheda(o), e = E * (1 - d / raggio) ** 2; if (s.h < PIEGHEVOLE) this.alberello(s, e, dx / d, dz / d, Math.sqrt(e / 45)); else { this.colpo(s, e, dx / d, dz / d, 4); if (e > ABBATTE(s.h)) this.abbatti(s, dx / d, dz / d) } } }
+  /** Un albero grande che cede tutto intero: scricchiola, si inclina verso (dx, dz) sempre più svelto, si spezza al piede e viene giù come un fusto vero. */
+  abbatti(s, dx, dz) { if (s.rotto || this.cadenti.some((q) => q.s === s)) return; this.cadenti.push({ s, dx, dz, a: 0.02, w: 0.16, crepa: 0.06 }); this.strappo(s, dx, dz, 8) }
+  /** Schegge chiare e corteccia dal piede, e lo schianto del legno. */
+  strappo(s, dx, dz, n) { const m = this.rami?.Z; if (m) for (let i = 0; i < n; i++) m.lancia(i % 3 ? 'scheggia' : 'scorza', s.x + tra(-0.2, 0.2), s.y + tra(0.3, 0.9), s.z + tra(-0.2, 0.2), dx * tra(0, 2) + tra(-1.3, 1.3), tra(0.6, 2.6), dz * tra(0, 2) + tra(-1.3, 1.3), tra(0.04, 0.14), 1); this.rami?.U?.suona?.('legno', Math.min(1, n / 14), s.x, s.z, n > 10) }
+  cadono(dt) {
+    for (let i = this.cadenti.length - 1; i >= 0; i--) {
+      const p = this.cadenti[i], { s, dx, dz } = p, h = s.h; if (s.rotto) { this.cadenti.splice(i, 1); continue } p.w += 1.5 * 9.8 / h * Math.sin(p.a) * dt; p.a += p.w * dt; s.ax = dx; s.az = dz; s.a = p.a; s.w = 0; this.svegli.delete(s); this.riscrivi(s)
+      if (p.a > p.crepa) { p.crepa += 0.07; this.strappo(s, dx, dz, 4) } if (p.a < 0.34) continue
+      this.cadenti.splice(i, 1); const e = this.rompi(s, dx, dz, 0.4); if (!e) continue; const c = e.c, l = p.a, k = h * e.meta, w = Math.max(p.w, 0.7); this.strappo(s, dx, dz, 16)
+      Q.setFromAxisAngle(V.set(dz, 0, -dx), l).multiply(new THREE.Quaternion(0, Math.sin(s.giro / 2), 0, Math.cos(s.giro / 2))); c.q = [Q.x, Q.y, Q.z, Q.w]; c.p = [s.x + dx * Math.sin(l) * k, s.y + 0.25 + h * 0.06 + Math.cos(l) * k, s.z + dz * Math.sin(l) * k]; c.w = [dz * w, 0, -dx * w]; c.v = [dx * Math.cos(l) * k * w, -Math.sin(l) * k * w, dz * Math.cos(l) * k * w]; vivo.manda('albero-giu', { x: s.x, z: s.z }) }
+  }
 
   // ───────── Gli alberelli
   spingi(s, dx, dz, w) { const g = s.a, mx = s.ax * s.w + dx * w, mz = s.az * s.w + dz * w, l = Math.hypot(mx, mz) || 1; if (Math.abs(g) < 0.05) { s.ax = mx / l; s.az = mz / l; s.w = l } else s.w += (s.ax * dx + s.az * dz) * w; s.w = Math.max(-9, Math.min(9, s.w)); this.svegli.add(s) }
@@ -100,7 +113,7 @@ export class CaricoRami {
   rompi(s, dx, dz, via) {
     if (s.rotto) return null; const b = this.B.vicini[0], o = s.io * PASSO, h = s.h, largo = Math.hypot(b[o], b[o + 2]), tinta = [b[o + 19], b[o + 20], b[o + 21]], tipo = s.tipo, meta = 0.42; s.rotto = true; s.a = s.w = 0
     const c = new Corpo({ p: [s.x, s.y + 0.25 + h * (meta + 0.06), s.z], q: [0, Math.sin(s.giro / 2), 0, Math.cos(s.giro / 2)], v: [dx * via, 1.1 + via * 0.12, dz * via], w: [-dz * via * 0.42 + tra(-0.5, 0.5), tra(-1, 1), dx * via * 0.42 + tra(-0.5, 0.5)], mezzi: [h * 0.12, h * meta, h * 0.12], massa: 2.2 * h * h, materia: 'legno', aria: 0.35 })
-    const e = { c, h, largo, tinta, tipo, meta, q: s.q.slice(), a: 0, posti: [], di: s }; this.extra.push(e); if (this.extra.length > 24) this.extra.shift(); this.svegli.add(e); this.B.centro.x = 1e9 // al prossimo giro si riraccoglie
+    const e = { c, h, largo, tinta, tipo, meta, q: s.q.slice(), a: 0, posti: [], di: s, posto: 63 /* caduto: src/palchi.js */, verso: [dx, dz] }; this.extra.push(e); if (this.extra.length > 24) this.extra.shift(); this.svegli.add(e); this.B.centro.x = 1e9 // al prossimo giro si riraccoglie
     for (let i = 0; i < 12; i++) if (s.q[i] > 0.05) this.scarica(s, i / SPICCHI | 0, i % SPICCHI, 0.75, via * 0.5, dx, dz); e.q.fill(0.2); vivo.manda('schianto', { x: s.x, y: s.y + 0.6, z: s.z, dx, dz, v: via, h }); return e
   }
   /** Un alberello preso in pieno. Torna { rotto, persa } per chi ci va contro. */
@@ -140,7 +153,9 @@ export class CaricoRami {
   passo(t) {
     const dt = Math.min(0.05, Math.max(0, t - this.tPrima)); this.tPrima = t; this.t = t; ARIA_BOSCO.uBotte.value = ARIA_BOSCO.uScosse.value.some((q) => t - q.z < 6 && t >= q.z) ? 1 : 0 /* fermi tutti, il conto non si fa */; this.palchi.passo(t, dt, this.camera); if (!dt) return
     if (this.coda.length) for (let i = this.coda.length - 1; i >= 0; i--) if (this.coda[i].quando <= t) { const c = this.coda[i]; this.coda.splice(i, 1); c.f() }
+    if (this.cadenti.length) this.cadono(dt)
     if (this.svegli.size) for (const e of this.svegli) {
+      if (e.c && e.verso && e.c.gira(0, 1, 0)[1] > 0.7) { const k = (4 + 16 / e.h) * dt; e.c.w[0] += e.verso[1] * k; e.c.w[2] -= e.verso[0] * k } // un alberello spezzato non resta in piedi sul taglio
       if (e.c) { e.c.passo(dt, this.suolo ??= (x, z) => this.B.M.altezza(x, z)); if (e.c.botta > 2) vivo.manda('tonfo', { x: e.c.p[0], z: e.c.p[2], v: e.c.botta, materia: 'legno', massa: 20 }); this.riposa(e); if (e.c.dorme) this.svegli.delete(e); continue }
       if (molla(e, dt, 420 / (e.h * e.h) + 14, 2.6)) { this.svegli.delete(e) } this.riscrivi(e)
     }
