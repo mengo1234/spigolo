@@ -132,9 +132,10 @@ function preparaSagoma(s) {
 // ───────── Il banco: raccoglie vertici, zone (per i colori) e triangoli
 const nuovoBanco = () => ({ P: [], N: [], U: [], Z: [], L: [], I: [] })
 function vertice(B, x, y, z, nx, ny, nz, uv, zona, lucido) { B.P.push(x, y, z); B.N.push(nx, ny, nz); B.U.push(uv[0], uv[1]); B.Z.push(zona); B.L.push(lucido); return B.Z.length - 1 }
-const PV = V()
+const PV = V(), NV = V()
 /** Superficie a griglia: punto(i, j, v) con i «in su» e j in senso antiorario visto da sopra; ogni riquadro ha la sua zona (netta). */
-function griglia(B, ni, nj, punto, zona, uv, lucido = 0, chiusa = true) {
+/** norma(i, j, punto, n): la normale vera di quel punto, o niente se vale quella delle facce. */
+function griglia(B, ni, nj, punto, zona, uv, lucido = 0, chiusa = true, norma = null) {
   const nc = nj + 1, P = new Float64Array((ni + 1) * nc * 3), N = new Float64Array((ni + 1) * nc * 3)
   for (let i = 0; i <= ni; i++) for (let j = 0; j <= nj; j++) { punto(i, j, PV); const k = (i * nc + j) * 3; P[k] = PV.x; P[k + 1] = PV.y; P[k + 2] = PV.z }
   for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) {
@@ -145,6 +146,7 @@ function griglia(B, ni, nj, punto, zona, uv, lucido = 0, chiusa = true) {
     for (const q of [a, b, cc, dd]) { N[q] += nx; N[q + 1] += ny; N[q + 2] += nz }
   }
   if (chiusa) for (let i = 0; i <= ni; i++) N.copyWithin((i * nc + nj) * 3, i * nc * 3, i * nc * 3 + 3)
+  if (norma) for (let i = 0; i <= ni; i++) for (let j = 0; j <= nj; j++) { const k = (i * nc + j) * 3, n = norma(i, j, PV.set(P[k], P[k + 1], P[k + 2]), NV); if (n) { N[k] = n.x; N[k + 1] = n.y; N[k + 2] = n.z } }
   const fatti = new Map()
   for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) {
     const z = typeof zona === 'function' ? zona(i, j) : zona, l = typeof lucido === 'function' ? lucido(z) : lucido
@@ -411,11 +413,11 @@ function braccio(B, J, C, i, lod) {
   if (!lod) griglia(B, 3, 6, pollice(w.clone().addScaledVector(v, 0.04).addScaledVector(J.sx, -l * 0.022).addScaledVector(J.fr, 0.032), q), Z('guanto'))
 }
 function gamba(B, J, C, i, lod) {
-  const { tagli, lati, punto } = pantalone(J, C, i, lod, tab)
+  const { tagli, lati, punto, luce } = pantalone(J, C, i, lod, tab)
   const banda = (t) => (t < 0.45 ? 0 : t < 0.6 ? 1 : t < 0.84 ? 2 : 3)
   griglia(B, tagli.length - 1, lati, punto,
     (i_, j) => { const a = -Math.PI / 2 + (j + 0.5) / lati * Math.PI * 2, fuori = (i ? -1 : 1) * Math.cos(a) > 0.85; return Z('gamba', banda((tagli[i_] + tagli[i_ + 1]) / 2) * 2 + (fuori ? 1 : 0)) },
-    (k, j) => uvQ(Q.gamba, lungoGamba(i,j,lati), 1 - tagli[k]))
+    (k, j) => uvQ(Q.gamba, lungoGamba(i,j,lati), 1 - tagli[k]), 0, true, luce)
 }
 /** Lo scarpone. Da sci: guscio e gambale rigidi, ganci, perno. Da tavola: più alto e morbido, suola chiara, lacci; il gambale segue la tibia. Colori: coloriGente (0..4 da sci, 5..9 da tavola). */
 function scarpa(B, J, C, i, lod) {

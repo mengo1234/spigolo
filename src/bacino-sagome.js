@@ -9,14 +9,18 @@ const pronti = new WeakMap()
 export function fianchi(J, C) {
   let F = pronti.get(J); if (F) return F
   const k = C.largo > 1 ? 1.12 : C.donna ? .955 : 1, su = J.su, X = J.assB.clone().addScaledVector(su, -J.assB.dot(su)).normalize(), Z = new Vector3().crossVectors(X, su), O = J.anca.clone().addScaledVector(su, -.012)
-  const G = [0, 1].map((i) => { const h = J.anche[i].clone().addScaledVector(su, .012).sub(O), d = J.ginocchia[i].clone().sub(J.anche[i]), l = d.length(); d.normalize(); const piega = Math.max(0, d.dot(Z)), s = i ? -1 : 1; return { l, h: [h.dot(X), h.dot(su), h.dot(Z)], d: [d.dot(X), d.dot(su), d.dot(Z)], g: [s * .066 * k, -.034 - .030 * piega, -.040 + .004 * piega] } })
+  const G = [0, 1].map((i) => { const h = J.anche[i].clone().addScaledVector(su, .012).sub(O), d = J.ginocchia[i].clone().sub(J.anche[i]), l = d.length(); d.normalize(); const piega = Math.max(0, d.dot(Z)), s = i ? -1 : 1; return { l, h: [h.dot(X), h.dot(su), h.dot(Z)], d: [d.dot(X), d.dot(su), d.dot(Z)], g: [s * .066 * k, -.030 - .026 * piega, -.031 + .006 * piega] } })
   const campo = (x, y, z, quale = 2, tasca = false) => {
     const ax = x / (.156 * k), ay = (y - .05) / .130, az = (z + .004) / (.114 * k), r = Math.sqrt(ax * ax + ay * ay + az * az); let f = (r - 1) * .118 * k
     for (let i = 0; i < 2; i++) {
       if (quale !== 2 && quale !== i) continue
       const { h, d, g, l } = G[i], a = x - h[0], b = y - h[1], c = z - h[2], t = Math.max(0, Math.min(tasca ? .20 : l * .8, a * d[0] + b * d[1] + c * d[2])), n = Math.hypot(a - d[0] * t, b - d[1] * t, c - d[2] * t)
       f = min(f, n - (.099 - .040 * t / l - (tasca ? .006 * liscio(.05, .12, t) + .055 * (t / .20) ** 3 : 0)) * k, .070)
-      f = min(f, Math.hypot(x - g[0], (y - g[1]) * .82, z - g[2]) - .084 * k, .110) // il gluteo: largo e basso, scende nella coscia
+      f = min(f, Math.hypot(x - g[0], (y - g[1]) * .82, z - g[2]) - .080 * k, .110) // il gluteo: largo e basso, scende nella coscia
+      if (!tasca) { // la stoffa: dal sedere cade tesa dietro la coscia, senza seguire la piega sotto il gluteo
+        const m = l * .78, ex = h[0] + d[0] * m - g[0], ey = h[1] + d[1] * m - g[1], ez = h[2] + d[2] * m - .034 - g[2], T = Math.max(0, Math.min(1, ((x - g[0]) * ex + (y - g[1]) * ey + (z - g[2]) * ez) / (ex * ex + ey * ey + ez * ez)))
+        f = min(f, Math.hypot(x - g[0] - ex * T, y - g[1] - ey * T, z - g[2] - ez * T) - (.081 - .014 * T) * k, .08)
+      }
     }
     return f
   }
@@ -27,6 +31,16 @@ export function appoggia(F, v, c, fuori, quale = 2, massimo = .07, rientra = 0) 
   D.subVectors(v, c); const l = D.length(); if (l < 1e-5) return v; D.divideScalar(l); let s = 0
   for (let q = 0; q < 8; q++) { P.copy(v).addScaledVector(D, s).sub(F.O); const m = fuori - F.campo(P.dot(F.X), P.dot(F.su), P.dot(F.Z), quale), era = s; s = Math.min(massimo, Math.max(-Math.min(rientra, l * .8), s + m)); if (Math.abs(s - era) < 1e-4) break }
   return v.addScaledVector(D, s)
+}
+/** La parte alta di una gamba sulla forma intera (bacino, glutei e tutte e due le cosce): mai oltre la metà del corpo, dove la aspetta l'altra gamba. */
+export function sullaForma(F, v, c, fuori, i, massimo = .10, rientra = .05) {
+  appoggia(F, v, c, fuori, 2, massimo, rientra); const lato = i ? -1 : 1, x = P.copy(v).sub(F.O).dot(F.X) * lato; if (x >= 0) return v
+  const da = W.copy(c).sub(F.O).dot(F.X) * lato; return da > 0 ? v.lerp(c, x / (x - da)) : v
+}
+/** Da che parte guarda la forma in v: la usano bacino e gambe, così dove si incontrano la luce non fa scalini. */
+export function versoForma(F, v, n) { // niente se v non sta sulla forma
+  P.copy(v).sub(F.O); const x = P.dot(F.X), y = P.dot(F.su), z = P.dot(F.Z), e = .004, f = F.campo
+  const a = f(x + e, y, z) - f(x - e, y, z), b = f(x, y + e, z) - f(x, y - e, z), c = f(x, y, z + e) - f(x, y, z - e); return Math.abs(f(x, y, z)) > .012 ? null : n.set(0, 0, 0).addScaledVector(F.X, a).addScaledVector(F.su, b).addScaledVector(F.Z, c).normalize()
 }
 /** Quanto deve salire l'orlo, angolo per angolo, perché la coscia piegata ci stia sotto: fino alla piega dell'anca, come una giacca vera che si appoggia in grembo.
  *  grezzo(a) = il punto dell'orlo prima di posarsi. La linea si allarga e si liscia: la stoffa resta tesa fra una coscia e l'altra, senza denti. */
@@ -55,7 +69,7 @@ export function bacino(B, J, C, lod, griglia, zona, uv) {
   const n = LAT[lod], m = LON[lod], F = fianchi(J, C)
   griglia(B, n, m, (i, j, v) => {
     const b = -Math.PI / 2 + (i / n) ** .9 * (Math.PI / 2 + .75), a = -Math.PI / 2 + j / m * Math.PI * 2, x = Math.cos(b) * Math.cos(a), y = Math.sin(b), z = Math.cos(b) * Math.sin(a)
-    let da = .02, di = .36; for (let q = 0; q < 13; q++) { const c = (da + di) / 2; if (F.campo(x * c, y * c, z * c, 2, true) < 0) da = c; else di = c } // la forma è stellata: una bisezione basta
+    let da = .02, di = .36; for (let q = 0; q < 13; q++) { const c = (da + di) / 2; if (F.campo(x * c, y * c, z * c, 2, true) < [-.004, -.016, -.022][lod]) /* un filo sotto alle gambe: si vede solo nella piega in mezzo */ da = c; else di = c } // la forma è stellata: una bisezione basta
     v.copy(F.O).addScaledVector(F.X, x * da).addScaledVector(F.su, y * da).addScaledVector(F.Z, z * da)
-  }, zona, uv)
+  }, zona, uv, 0, true, (i, j, v, m_) => versoForma(F, v, m_))
 }
