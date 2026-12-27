@@ -1,6 +1,7 @@
 // Una materia sola per tutto il corpo di una stazione: metallo, ruvidezza e genere stanno sui vertici («mat»), la direzione del pezzo e la sua
 // tinta a caso pure («fibra»). Così vernice, zinco, cemento, legno e sasso si disegnano in una volta e ognuno è vissuto a modo suo:
 // venature lungo l'asse e un tono per ogni tavola, calcestruzzo con i segni dei casseri e le colature, zinco a fiori, vernice con lo sporco che cola.
+import { GLSL_NEVE_SOPRA, conNeveSopra, luccica } from './neve-sopra.js'
 import * as THREE from 'three'
 import { brucia, GLSL_ARSO, GLSL_ARSO_COLORE } from './arso.js'
 
@@ -27,6 +28,7 @@ export function corpo(due = false, ao = false) {
   const chiave = `${due}${ao}`; if (fatti.has(chiave)) return fatti.get(chiave)
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: due ? THREE.DoubleSide : THREE.FrontSide, shadowSide: due ? THREE.BackSide : null })
   m.onBeforeCompile = (s) => {
+    conNeveSopra(s)
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 mat, fibra, bordo; flat varying vec4 vMat; varying vec4 vFib, vBor; varying vec3 vNm, vPm;${ao ? ' attribute float ao; varying float vAO;' : ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>
@@ -37,7 +39,7 @@ export function corpo(due = false, ao = false) {
       float in3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(mix(ih(i),ih(i+vec3(1,0,0)),f.x),mix(ih(i+vec3(0,1,0)),ih(i+vec3(1,1,0)),f.x),f.y),
                    mix(mix(ih(i+vec3(0,0,1)),ih(i+vec3(1,0,1)),f.x),mix(ih(i+vec3(0,1,1)),ih(i+vec3(1,1,1)),f.x),f.y),f.z); }
-      #define DI_LEGNO (gen==3)${GLSL_ARSO}`)
+      #define DI_LEGNO (gen==3)${GLSL_NEVE_SOPRA}${GLSL_ARSO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         // ogni genere sceglie dove leggere le stesse poche macchie (A colature, B grana fine, C chiazze, T storture): un programma corto si prepara in fretta
         int gen=int(vMat.z*255./16.+.5); float su=dot(vNm,cameraPosition-vPm)<0.?-vNm.y:vNm.y, lontan=length(vViewPosition), fine=1.-smoothstep(9.,34.,lontan), ruvida=0., muro=1.-smoothstep(.35,.8,abs(vNm.y)), incava=0., storce=0.;
@@ -79,14 +81,15 @@ export function corpo(due = false, ao = false) {
         }
         else if(gen==7) diffuseColor.rgb*=.86+.28*nA;
         else if(gen==6){ ruvida=(grana-.5)*.14; diffuseColor.rgb+=.05*consumo; diffuseColor.rgb+=.025*smoothstep(.5,.9,macchia); }
-        diffuseColor.rgb*=1.-.45*incava; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.88,.95)*(.95+.08*grana),posata);
+        diffuseColor.rgb*=1.-.45*incava; vec3 nPosata=vNm; if(posata>.01){ vec3 tinta_; nPosata=neveSopra(vPm,su*vNm.y<0.?-vNm:vNm,lontan,tinta_); diffuseColor.rgb=mix(diffuseColor.rgb,tinta_,posata); }
         ${ao ? `if(gen!=5){ // negli angoli chiusi si ferma lo sporco che nessuno arriva a pulire
           float chiuso=smoothstep(.82,.42,vAO+.24*(grana-.5)); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.58,.55,.50),chiuso*(1.-posata)*.6); ruvida+=chiuso*.18; diffuseColor.rgb*=vAO; }` : ''}
         ${GLSL_ARSO_COLORE}`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(clamp(vMat.y+ruvida+.16*(macchia-.5),.05,1.),.93,posata);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=vMat.x*(1.-posata);')
+      .replace('#include <opaque_fragment>', luccica('posata', 'vPm', 'length(vViewPosition)') + '#include <opaque_fragment>')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        normal=normalize(normal+(viewMatrix*vec4(storta*(1.-posata),0.)).xyz);
+        normal=normalize(normal+(viewMatrix*vec4(storta*(1.-posata),0.)).xyz); if(posata>.01) normal=normalize(mix(normal,(viewMatrix*vec4(nPosata,0.)).xyz,posata));
         { float s=dot(smussa,vec4(1.)); if(s>.002){ // verso il bordo la normale si apre: è il filo di luce che hanno tutti gli spigoli veri
           vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition), Nf=normalize(cross(dx,dy)), R1=cross(dy,Nf), R2=cross(Nf,dx); float D=dot(dx,R1);
           vec3 G=(dot(smussa,dFdx(vBor))*R1+dot(smussa,dFdy(vBor))*R2)/(abs(D)>1e-12?D:1.); float g=length(G); normal=normalize(normal-G/max(1.,g)*.95*min(1.,s)); } }`)

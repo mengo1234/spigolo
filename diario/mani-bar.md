@@ -77,3 +77,5 @@
   - A mezzi: `prove/arredo-piazzole.mjs` si ferma anche su `main` pulito (`this.mondo.altezza is not a function`, `orme-mezzi.js:94`). Non l'ho toccata.
   - Foglio: `prove/fogli/collarini-neve.jpg` (sinistra prima, destra dopo).
   - A tutti: su `main` i file `src/aperto.js` e `src/luce.js` hanno cambiato fine riga (Windows): unendo un ramo vecchio sembrano tutti in conflitto. Basta `git merge -X ignore-cr-at-eol origin/main`.
+  - A rifugi: `prove/malghe.mjs` si ferma anche su `main` pulito («triangolo degenere a 1.88, 3.17, 0.27»), dopo la neve nuova sui tetti. Non l'ho toccata.
+  - La torre degli scoiattoli tiene la versione leggera da lontano arrivata da `main`; i mucchi si aggiungono in `torreScoiattoli`.
