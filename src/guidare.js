@@ -122,7 +122,7 @@ export class Mezzi {
   traccia(q, x0, z0, dt) {
     const S = this.solca(q, dt), f = q.f, v = f.v, l = Math.hypot(f.x - x0, f.z - z0), s = Math.sin(f.rotta), c = Math.cos(f.rotta), sp = this.M.spruzzi, G = q.T.di === 'gatto', N = REGOLE_GUIDA.neve; if (f.aria) { this.orma(q, f, 0); return }
     this.orma(q, f, l, S ?? undefined); if (!sp) return; const soffice = this.T.fresca(f.x, f.z); if (!G) this.solchi?.baffi(sp, f, dt, soffice, N)
-    this.solchi?.zolle(this.M.fx?.zolle, f, dt, soffice, N, G); if (!G) {
+    this.solchi?.zolle(this.M.fx?.zolle, f, dt, soffice, N, G); this.solchi?.coda(sp, f, dt, soffice, N, G); if (!G) {
       const n = (Math.min(5, Math.abs(v) * 0.16 + (f.pattina ?? 0) * 5) + Math.min(5, Math.abs(f.lato) * 1.3)) * (0.5 + soffice) * N; for (let k = 0; k < n; k++) { const nube = k % 2, a = f.pattina ?? 0; sp.lancia(f.x - s * 1.45 + c * caso(-0.2, 0.2), f.y + 0.1, f.z + c * 1.45 + s * caso(-0.2, 0.2), f.vx * 0.35 - s * (2 + a * 7) + caso(-0.8, 0.8), caso(0.8, 2.2 + a * 3), f.vz * 0.35 + c * (2 + a * 7) + caso(-0.8, 0.8), nube ? caso(0.25, 0.6) : 0.045, nube ? 1 : 0, f.y - 0.1) }
       if (soffice > 0.35 && Math.abs(v) > 5) for (const u of [-0.5, 0.5]) sp.lancia(f.x + s * 1.3 + c * u, f.y + 0.12, f.z - c * 1.3 + s * u, f.vx * 0.5 + c * u * 5, caso(0.8, 2.4), f.vz * 0.5 + s * u * 5, caso(0.2, 0.5), 1, f.y - 0.1)
       if (Math.abs(f.lato) > 2.5) { const u = Math.sign(f.lato); for (let k = 0; k < 3 * N; k++) sp.lancia(f.x + c * u * 0.5 + s * caso(-1.3, 1.2), f.y + 0.1, f.z + s * u * 0.5 - c * caso(-1.3, 1.2), f.vx * 0.8, caso(1, 3.4), f.vz * 0.8, k ? 0.05 : caso(0.3, 0.7), k ? 0 : 1, f.y - 0.1) }

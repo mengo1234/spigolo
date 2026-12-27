@@ -6,6 +6,7 @@ import { cingolo } from './cingoli.js'
 import { CINGOLO, gatto, LAMA, PUNTE, RUOTE, TINTE } from './gatti.js'
 import { motoslitta } from './macchine.js'
 import { NASTRO, slitta } from './slitte.js'
+import { sostanza } from './sostanze.js'
 import { carica, croste, lastra, PEZZI_NEVE } from './neve-mezzi.js'
 import { limita } from './corpo.js'
 
@@ -48,7 +49,7 @@ export class MezzoVisto {
     const maglia = (nome) => { const o = new THREE.Mesh(pezzi.m[nome].geometry, pezzi.m[nome].material); o.castShadow = o.receiveShadow = true; o.userData.senzaPiede = true; return o }
     const metti = (nome, x = 0, y = 0, z = 0, sx = 0) => { const o = maglia(nome), p = new THREE.Group(); o.position.set(sx - x, -y, -z); p.position.set(x, y, z); p.add(o); t.add(p); return p }
     const tante = (nome, n) => { const c = new THREE.InstancedMesh(pezzi.m[nome].geometry, pezzi.m[nome].material, n); c.castShadow = c.receiveShadow = true; c.frustumCulled = false; c.userData.senzaPiede = true; c.instanceMatrix.setUsage(THREE.DynamicDrawUsage); t.add(c); return c }
-    metti('corpo'); this.lati = gattoso ? [-CINGOLO.x, CINGOLO.x] : [0]
+    const pelle = metti('corpo').children[0]; this.addosso = gattoso ? new THREE.Vector4(0.3, 1.35, -1.9, 1.9) : new THREE.Vector4(0.3, 0.62, -0.95, 0.62); pelle.material = sostanza({ addosso: this.addosso }); this.pelle = pelle.material; this.lati = gattoso ? [-CINGOLO.x, CINGOLO.x] : [0]
     if (gattoso) { const v = metti('vetri').children[0]; v.material = materiaVetro(); v.castShadow = false; v.renderOrder = 3; this.pala = metti('lama', ...LAMA.perno); if (pezzi.m.fresa) this.pennello = metti('fresa', 0, 0.75, -1.95); this.ruote = tante('ruota', RUOTE.z.length * 4); this.punte = [['motrice', PUNTE.motrice], ['rullo', PUNTE.rullo]].map(([n, P]) => ({ o: tante(n, 2), P })) } else { this.manubrio = metti('manubrio', 0, 1.0, 0.07); this.pattini = [metti('pattino', PATTINI, 0, 0.8), metti('pattino', -PATTINI, 0, 0.8, -2 * PATTINI)] }
     this.costole = tante('costola', T.nastro.length * this.lati.length); this.neve = 0.3; this.mostrata = -1; this.lastre = tante('neveLastra', T.nastro.length * this.lati.length); this.lastre.castShadow = false; if (gattoso) { this.croste = tante('neveRuota', RUOTE.z.length * 4); for (const q of this.punte) q.neve = tante(q.P === PUNTE.motrice ? 'neveMotrice' : 'neveRullo', 2) } else this.sciNeve = this.pattini.map((p) => { const o = maglia('neveSci'); o.position.set(0, 0.044, 0); p.add(o); return o }); this.p = [0, 0, 0]; this.gira([0, 0], true); scena.add(g)
   }
@@ -63,7 +64,7 @@ export class MezzoVisto {
   }
   /** f: la fisica (fisica-mezzi.js). */
   segui(f, dt = 0) {
-    if (dt) this.neve = carica(this.neve, Math.max(Math.abs(f.v), 4 * (f.pattina ?? 0)), f.T?.fresca?.(f.x, f.z) ?? 0.2, dt, f.bagnato); if (this.sciNeve) for (const o of this.sciNeve) o.scale.y = 0.25 + 0.95 * this.neve
+    if (dt) this.neve = carica(this.neve, Math.max(Math.abs(f.v), 4 * (f.pattina ?? 0)), f.T?.fresca?.(f.x, f.z) ?? 0.2, dt, f.bagnato); this.addosso.x = this.neve; if (this.sciNeve) for (const o of this.sciNeve) o.scale.y = 0.25 + 0.95 * this.neve
     const g = this.g; g.position.set(f.x, f.y - (f.sotto ?? 0), f.z); g.quaternion.setFromAxisAngle(SU, Math.PI - f.rotta).multiply(Q1.setFromEuler(E.set(-f.becco, 0, f.rollio + this.pende(f, dt), 'XYZ')))
     const t = this.telaio; t.position.y = f.molla * (this.tipo === 'gatto' ? 1 : 0.5); if (this.tipo === 'slitta') { // si ribalta sul fianco, non sul centro
       g.position.y += Math.sin(Math.min(Math.abs(f.rollio), 1.57)) * 0.48; t.rotation.x = f.aria ? 0 : -0.05 * (f.pattina ?? 0) + f.molla * 0.25; this.sterzo += (f.sterzo * 0.42 - this.sterzo) * (dt ? 1 - Math.exp(-dt * 14) : 1); this.manubrio.rotation.y = -this.sterzo * 1.15; const k = dt ? 1 - Math.exp(-dt * 22) : 1; for (const p of this.pattini) { p.rotation.y = -this.sterzo; let y = f.aria || f.giu ? -0.07 : 0; if (!f.aria && !f.giu && f.T?.h) { V.set(p.position.x, 0, p.position.z).applyQuaternion(g.quaternion).add(g.position); y = f.T.h(V.x, V.z) - V.y } p.position.y += (limita(y - t.position.y, -0.11, 0.15) - p.position.y) * k } // ogni pattino ha la sua molla e segue la neve che ha sotto: in curva quello esterno non ci entra più
@@ -74,5 +75,5 @@ export class MezzoVisto {
   pende(f, dt) { if (this.tipo !== 'slitta') return 0; const vuole = f.aria || f.giu ? 0 : -Math.atan(f.pende?.[1] ?? 0) * Math.max(0, 1 - Math.abs(f.rollio) * 2); this.lato ??= vuole; return this.lato += (vuole - this.lato) * (dt ? 1 - Math.exp(-dt * 12) : 1) }
   /** La lama: quota del filo da terra in metri (un po' sale dritta, un po' si rovescia indietro e tiene la neve); `scrolla` 0 … 1: il colpo che la svuota. */
   alza(b, scrolla = 0) { this.lama = b; this.pala.position.y = LAMA.perno[1] + 0.3 * b; this.pala.rotation.x = -Math.asin(limita(0.86 * b / 1.6, -0.4, 0.86)) + scrolla * 0.85; if (this.pennello) this.pennello.rotation.x = b > 0.1 ? 0.22 : 0 }
-  togli() { this.scena.remove(this.g); this.costole.dispose(); this.lastre.dispose(); this.croste?.dispose(); this.ruote?.dispose(); for (const q of this.punte ?? []) { q.o.dispose(); q.neve.dispose() } }
+  togli() { this.scena.remove(this.g); this.costole.dispose(); this.lastre.dispose(); this.pelle.dispose(); this.croste?.dispose(); this.ruote?.dispose(); for (const q of this.punte ?? []) { q.o.dispose(); q.neve.dispose() } }
 }

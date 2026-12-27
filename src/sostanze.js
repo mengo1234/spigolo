@@ -88,16 +88,18 @@ export const graffi = () => tipografia().zona('graffi', 128, 512, (x, w, h) => {
 const SOLE = { value: new THREE.Vector3(-0.56, 0.47, 0.68).normalize() }
 const materiali = new Map()
 /** serie: esemplari uguali in una maglia sola (tinta, stampa e pendenza di ognuno). pieghe: i pali delle porte che si piegano. */
-export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
-  const chiave = `${serie}${pieghe}${forte}`, gia = materiali.get(chiave); if (gia) return gia
+/** `addosso`: la neve che si attacca a un mezzo che cammina. Vec4: quanta (0 … 1), fin dove sale, dove comincia la coda, dove comincia il muso. Il materiale non è condiviso: ogni mezzo ha la sua. */
+export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = null } = {}) {
+  const chiave = `${serie}${pieghe}${forte}${!!addosso}`, gia = addosso ? null : materiali.get(chiave); if (gia) return gia
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, map: tipografia().mappa, roughness: 1, metalness: 1, side: THREE.DoubleSide, shadowSide: THREE.BackSide }); if (serie) m.defines = { ...m.defines, SERIE: 1 }; if (pieghe) m.defines = { ...m.defines, PIEGHE: 1 }
+  if (addosso) m.defines = { ...m.defines, ADDOSSO: 1 }
   if (ARREDO.sfuma) m.defines = { ...m.defines, SFUMA: 1 }; if (ARREDO.nitide) m.defines = { ...m.defines, NITIDE: 1 }
   // Banco.v assegna il centro della zona bianca a ogni vertice senza stampa. Con UV costanti
   // alcuni filtri anisotropi restituiscono punti neri. Il bit 16 di vSo evita la lettura del bianco.
   const bianco = tipografia().bianco
   const senzaStampa = `vec2(${(bianco.u0 + bianco.u1) / 2},${(bianco.v0 + bianco.v1) / 2})`
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uTrame, uVento, uTempo: VENTO, uGrana: { value: trame() }, uSoleM: SOLE, uForte: { value: forte } })
+    Object.assign(s.uniforms, { uTrame, uVento, uTempo: VENTO, uGrana: { value: trame() }, uSoleM: SOLE, uForte: { value: forte } }); if (addosso) s.uniforms.uAddosso = { value: addosso }
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 grana, vento; uniform float uTempo, uVento;
       #ifdef SERIE
@@ -113,7 +115,10 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
         vec2 inarca(vec2 a, vec2 f, float y){ return a*(1.-.55*exp(-max(0.,y-.05)*11.))+f*y*y*.45; } // si piega allo snodo; sopra il palo è dritto, e quando frusta fa l'arco
         vec3 curva(vec3 p, vec2 a, vec2 f){ if(p.y<.05) return p; float y=p.y-.05; a=inarca(a,f,p.y); float g=length(a); if(g<.001) return p; vec2 d=a/g; return vec3(p.x+d.x*sin(g)*y,.05+cos(g)*y,p.z+d.y*sin(g)*y); }
       #endif
-      varying vec3 vNm, vPm; varying vec4 vGr; flat varying float vSo; varying vec2 vOnda;`)
+      varying vec3 vNm, vPm; varying vec4 vGr; flat varying float vSo; varying vec2 vOnda;
+      #ifdef ADDOSSO
+        varying vec3 vLoc, vLn;
+      #endif`)
       .replace('#include <uv_vertex>', `#include <uv_vertex>
       float so=mod(grana.z,16.), seg=floor(grana.z/16.); vSo=so+(all(equal(uv,${senzaStampa}))?16.:0.); vGr=vec4(grana.xy,step(8.,mod(seg,16.)),color.a);`)
       .replace('#include <color_vertex>', `#include <color_vertex>
@@ -148,7 +153,11 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
       #ifdef USE_INSTANCING
         mm=mm*mat3(instanceMatrix); pm=instanceMatrix*pm;
       #endif
-      vNm=mm*objectNormal; vPm=(modelMatrix*pm).xyz; }`)
+      vNm=mm*objectNormal; vPm=(modelMatrix*pm).xyz;
+      #ifdef ADDOSSO
+        vLoc=position; vLn=normal;
+      #endif
+      }`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       precision highp sampler2DArray;
       uniform sampler2DArray uGrana; uniform float uTrame, uForte; const float uSbuccia=.25; uniform vec3 uSoleM; varying vec3 vNm, vPm; varying vec4 vGr; flat varying float vSo; varying vec2 vOnda;
@@ -156,7 +165,10 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
       #ifdef SERIE
         varying vec4 vTaglio; varying float vFibra; float rotto_=0., dentro_=0.; float fibra_(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
       #endif
-      vec4 gr; float nevosa; vec2 incisa; int so;`)
+      vec4 gr; float nevosa; vec2 incisa; int so;
+      #ifdef ADDOSSO
+        uniform vec4 uAddosso; varying vec3 vLoc, vLn; float crosta_=0., alta_=0.;
+      #endif`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
       #ifdef SERIE
         if(vTaglio.w>1.5 && (vTaglio.w<3.5 || vTaglio.w>4.5)){ float d_=vTaglio.x, u_=vTaglio.y*(vTaglio.w>4.5 ? 0. : 1.)+vTaglio.z*(vTaglio.w>4.5 ? 1. : 0.); d_+=.05*sin(u_*61.)+.035*abs(fract(u_*23.)-.5)-.02+.02*sin(u_*190.); bool sotto_=vTaglio.w<2.5||(vTaglio.w>4.5&&vTaglio.w<5.5);
@@ -189,17 +201,37 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
         if(rotto_+dentro_>.001 && so!=6) diffuseColor.rgb=mix(diffuseColor.rgb,fract(vTaglio.w)>.1?vec3(.60,.41,.22)*(.62+.38*gr.b*2.):mix(diffuseColor.rgb,vec3(.78),.45),max(rotto_*.85,dentro_)); // il legno vivo è chiaro; la plastica sbianca dove cede
       #endif
       { vec3 nm=normalize(vNm)*(gl_FrontFacing?1.:-1.); float a=vGr.w; nevosa=0.;
-        if(a>.004){ vec2 dove=vec2(dot(vPm,vec3(1.,.5,.3)),dot(vPm,vec3(-.3,.75,1.))); vec4 g1=texture(uGrana,vec3(dove*.9,6.)), g2=texture(uGrana,vec3(dove.yx*3.1,6.)); float n=(g1.r-.50196)*1.35+(g2.g-.50196)*.5;
+        #ifdef ADDOSSO
+          vec3 pn_=vLoc;
+        #else
+          vec3 pn_=vPm;
+        #endif
+        if(a>.004){ vec2 dove=vec2(dot(pn_,vec3(1.,.5,.3)),dot(pn_,vec3(-.3,.75,1.))); vec4 g1=texture(uGrana,vec3(dove*.9,6.)), g2=texture(uGrana,vec3(dove.yx*3.1,6.)); float n=(g1.r-.50196)*1.35+(g2.g-.50196)*.5;
           #ifdef SFUMA
             if(so==6){ // granelli: grandi quanto un punto dello schermo, mai meno di tre millimetri, fermi sul mondo
               float s=exp2(ceil(log2(max(length(fwidth(vPm))*.8,.003)))); vec3 q=fract(floor(vPm/s)*vec3(.1031,.1030,.0973)); q+=dot(q,q.yzx+33.33); if(fract((q.x+q.y)*q.z)*.42+clamp(.5+n*1.9,0.,1.)*.58<a*1.04-.02) discard; }
           #endif
           if(so==6) a=0.; if(a>0.){
           nevosa=smoothstep(-.05,.17,nm.y+n*.8-mix(1.25,.50,a)); float brina=a*smoothstep(.02,.42,n+nm.y*.22+dot(nm.xz,vec2(-.8,.6))*.12)*.34;
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.90,.955),max(nevosa,brina)); nevosa=max(nevosa,brina*.6); } } }`)
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.90,.955),max(nevosa,brina)); nevosa=max(nevosa,brina*.6); } }
+        #ifdef ADDOSSO
+          { // La neve buttata su dai pattini e dal cingolo: si pianta in basso, sulla coda e contro il muso, si posa dove è piano. Prima spruzzi, poi croste che si uniscono.
+            vec3 ln=normalize(vLn)*(gl_FrontFacing?1.:-1.); float basso=smoothstep(uAddosso.y,uAddosso.y*.25,vLoc.y), coda=smoothstep(uAddosso.z+.35,uAddosso.z-.25,vLoc.z), muso=smoothstep(uAddosso.w-.2,uAddosso.w+.4,vLoc.z)*smoothstep(-.2,.7,ln.z);
+            float m=clamp(basso*.85+coda*(.75-.25*ln.z)+muso*.55*smoothstep(uAddosso.y*2.1,uAddosso.y*.8,vLoc.y)+max(0.,ln.y)*(.22+.35*basso)-.30*smoothstep(.0,.8,-ln.y),0.,1.);
+            vec2 d1=vec2(dot(vLoc,vec3(1.,.55,.32)),dot(vLoc,vec3(-.3,.8,1.))); vec4 k1=texture(uGrana,vec3(d1*.55,6.)), k2=texture(uGrana,vec3(d1.yx*2.3,6.)), k3=texture(uGrana,vec3(d1*7.1,6.));
+            float n=(k1.r-.50196)*1.5+(k2.g-.50196)*1.1+(k3.r-.50196)*.8, w=uAddosso.x*m*1.25+n*.55;
+            crosta_=smoothstep(.46,.60,w); float spruzzi=smoothstep(.10,.34,uAddosso.x*(m*.6+.25*basso)+(k3.g-.50196)*1.6+(k2.r-.50196)*.8-.10)*.75; alta_=smoothstep(.40,.95,w)*(.6+k2.r*.8);
+            float t_=max(crosta_,spruzzi*uAddosso.x); vec3 bianca=mix(vec3(.87,.905,.955),vec3(.60,.585,.56),smoothstep(.35,.0,vLoc.y/uAddosso.y)*(.18+.35*coda)*clamp(.5+n,0.,1.)); // in fondo e dietro è pestata e un po' sporca
+            diffuseColor.rgb=mix(diffuseColor.rgb,bianca,t_); nevosa=max(nevosa,t_); }
+        #endif
+      }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(gr.a,.82,nevosa);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=METALLO[so]*(1.-nevosa); if(so==12&&gr.b<uSbuccia) metalnessFactor=.6*(1.-nevosa);')
       .replace('#include <normal_fragment_maps>', `
+      #ifdef ADDOSSO
+      { vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition), a0=cross(q1,normal), a1=cross(normal,q0); float det=dot(q0,a0), lontano=length(q0)+length(q1); // la crosta ha uno spessore: due centimetri che prendono luce sull'orlo
+        normal=normalize(abs(det)*normal-sign(det)*(dFdx(alta_)*a0+dFdy(alta_)*a1)*.020*smoothstep(.02,.004,lontano)); }
+      #endif
       { vec2 pend=(gr.rg-.50196)*2.4*RILIEVO[so]*(1.-nevosa); if(so==9) pend.x+=vOnda.x*vOnda.y*.34;
         vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 s0=dFdx(vGr.xy), s1=dFdy(vGr.xy);
         vec3 a1=cross(q1,normal), a0=cross(normal,q0); vec3 T=a1*s0.x+a0*s1.x, B=a1*s0.y+a0*s1.y; float d=max(dot(T,T),dot(B,B)); if(d>0.) normal=normalize(normal-(T*pend.x+B*pend.y)*inversesqrt(d));
@@ -210,5 +242,5 @@ export function sostanza({ serie = false, pieghe = false, forte = 1 } = {}) {
         if(so==10) totalEmissiveRadiance+=diffuseColor.rgb*(.06+.75*pow(max(0.,dot(V,uSoleM)),5.)*step(0.,sole))*(1.-nevosa);     // la pellicola rimanda il sole a chi ce l'ha alle spalle
         if(so==14) totalEmissiveRadiance+=diffuseColor.rgb*.22*uForte; }`)
   }
-  m.customProgramCacheKey = () => `sostanza${chiave}${ARREDO.sfuma}${ARREDO.nitide}`; materiali.set(chiave, m); return m
+  m.customProgramCacheKey = () => `sostanza${chiave}${ARREDO.sfuma}${ARREDO.nitide}`; if (!addosso) materiali.set(chiave, m); return m
 }
