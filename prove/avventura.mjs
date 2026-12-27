@@ -61,20 +61,20 @@ await p.waitForFunction('!__s.S.R.extra.gare.attiva', { timeout: 20000 }).catch(
 for (let k = 0; k < 5; k++) {
   const r = await p.evaluate((k) => { const r = __s.S.R.extra.sorprese.rampe[k]; return [r.x - r.tx * 9, r.z - r.tz * 9, Math.atan2(r.tx, -r.tz)] }, k)
   await vai(...r, 10); await stato(() => { __s.S.d.immune = 9 })
-  const volo = await p.evaluate(async () => {
-    let alto = 0, aria = 0
-    const misura = (d, sec) => {
-      if (aria && !d.aria && sec > 2.2) return true
+  const volo = await p.evaluate(async (k) => {
+    let alto = 0, aria = 0; const r = __s.S.R.extra.sorprese.rampe[k]
+    const misura = (d) => { // finché la rampa non è passata: a contare i secondi veri, un computer lento si fermava prima del ciglio e sembrava che non facesse saltare
+      if (!d.aria && (d.x - r.x) * r.tx + (d.z - r.z) * r.tz > 6) return true
       if (d.aria) { aria = Math.max(aria, d.aria); alto = Math.max(alto, d.y - d.mondo.altezza(d.x, d.z)) }
     }
     if (window.corri) window.corri(9, misura)
     else {
       const t = performance.now()
-      while (performance.now() - t < 9000 && !misura(__s.S.d, (performance.now() - t) / 1000)) await new Promise(requestAnimationFrame)
+      while (performance.now() - t < 120000 && !misura(__s.S.d)) await new Promise(requestAnimationFrame)
     }
     return [+aria.toFixed(2), +alto.toFixed(2)]
-  })
-  console.log('trampolino', k, '[secondi in aria, metri]', volo)
+  }, k)
+  console.log('trampolino', k, '[secondi in aria, metri]', volo); if (volo[0] < 0.45) { console.log('NO  trampolino', k, 'non fa volare'); process.exitCode = 1 }
   if (k === 0) { await vai(...r, 10); await passa(1050); await foto('a_salto') }
 }
 // sorprese

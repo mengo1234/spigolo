@@ -140,7 +140,7 @@ export class Mughi {
     for (let b = Math.floor(z0 / PASSO); b * PASSO < z0 + LATO; b++) for (let a = Math.floor(x0 / PASSO); a * PASSO < x0 + LATO; a++) {
       const x = (a + caso(a + 4, b)) * PASSO, z = (b + caso(b + 31, a)) * PASSO; if (x < x0 || z < z0 || x >= x0 + LATO || z >= z0 + LATO) continue
       const f = fitto(x, z); if (f < 0.05 || caso(a + 83, b + 19) > f * 0.72) continue
-      ap.piste.vicina(x, z, p); if (p.margine > -6 || ap.paese?.occupato(x, z) || ap.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) || ap.paesaggio.riva(x, z) < 7 || ap.battuto?.(x, z) > 0.1) continue
+      ap.piste.vicina(x, z, p); if (p.margine > -6 || ap.corridoio?.(x, z) || ap.paese?.occupato(x, z) || ap.celleStrada?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) || ap.paesaggio.riva(x, z) < 7 || ap.battuto?.(x, z) > 0.1) continue
       if (ap.M.rifugi.some((r) => Math.hypot(r.p[0] - x, r.p[1] - z) < 30)) continue
       if (ap.impianti.some((q) => { const dx = x - q.valle[0], dz = z - q.valle[1], t = dx * q.ux + dz * q.uz; return t > -40 && t < q.L + 40 && Math.abs(dx * q.uz - dz * q.ux) < (t < 40 || t > q.L - 40 ? 34 : 4.5) })) continue
       const gx = (ap.grezza(x + 1.5, z) - ap.grezza(x - 1.5, z)) / 3, gz = (ap.grezza(x, z + 1.5) - ap.grezza(x, z - 1.5)) / 3, ripido = Math.hypot(gx, gz); if (ripido > 1.1) continue
