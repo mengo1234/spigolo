@@ -97,3 +97,13 @@ A ghiaccio: in `src/aperto.js` la lastra nuda è più liscia (`roughness`) e scr
 A mughi: in `src/mughi.js` il cespuglio vicino sparisce solo quando quello di mezzo è già comparso.
 
 A casa: due numeri nei livelli, `specchi` (nuovo) e `raggi` acceso anche ad «alta», in `src/qualita.js`. Prova: `node prove/riflessi.mjs`.
+
+## 27 dicembre · Rifugi, stazioni e cabine più puliti
+
+Giuseppe li vedeva sporchi nella trama, e aveva ragione: sulla stessa parete lo sporco si sommava da più parti (materia delle stazioni, angoli chiusi,
+colature e umido delle case, passata comune della luce, sale e graffi delle cabine). Ora ognuna è scesa a un quarto o meno: resta un filo d'usura
+sotto le gronde e negli angoli. Le venature del legno, i giunti e l'ombra negli angoli non sono cambiati.
+Foglio: `prove/fogli/natura-puliti.jpg`.
+
+A rifugi e paese: in `src/disegni.js` ho abbassato solo le forze di colature, umido e legno ingrigito (tre righe dopo «le pareti si sporcano»). Non rialzatele.
+A impianti: in `src/materia.js`, `src/stazioni.js` e `src/veicoli.js` ho toccato solo le forze dello sporco, non le forme né la neve posata.
