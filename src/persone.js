@@ -14,6 +14,7 @@ import { Posa, manda, spegni } from './persone-ossa.js'
 import { vesti, tinteggia, dado } from './persone-guardaroba.js'
 import { fotoRicordo } from './foto-ricordo.js'
 import { LanciNeve } from './neve-npc.js'
+import { OrmeGente } from './orme-gente.js'
 import { serviBoccone } from './boccone-tavola.js'
 import { gestoTavola } from './gesto-tavola.js'
 import { velocitaArrivo } from './partenze-corsa.js'
@@ -81,7 +82,7 @@ class Persona {
     this.t = (seme * 37 % 100); this.saluta = 0; this.riposoSaluto = 0; this.allarme = null; this.pieno = .55 + .45 * ((seme * 31 % 17) / 17); this.cose = []; this.s = d.s ?? 0; this.fermo = 0; this.vista = false; this.rientra = 0; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z; c.giro = QUI.g; c.y = c.suolo(c.x, c.z) }
   }
   /** Rimette la persona al suo posto, come se niente fosse. */
-  aCasa() { const { corpo: c, d } = this; this.gruppo.capo.sfuse.portaAddosso(this); this.m.f = 0; c.leva = c.cade = null; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z } else if (Math.hypot(c.x - d.x, c.z - d.z) < 1) this.rientra = 1.2; else { c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.nuovo = true } c.vx = c.vz = 0; c.posa.piega = c.posa.lato = 0; c.crollo = 0; c.alza = 0; this.rif.stato = 'festa'; this.allarme = null; this.fis = null; this.ritorno = false; this.meta = this.amico = null; this.zoppo = false; for (const q of this.cose) { q.via = false; if (q.sfusa) { this.gruppo.capo.sfuse.togli(q.sfusa); q.sfusa = null } } }
+  aCasa() { const { corpo: c, d } = this; this.gruppo.capo.sfuse.portaAddosso(this); this.m.f = 0; c.leva = c.cade = null; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z } else if (Math.hypot(c.x - d.x, c.z - d.z) < 1) this.rientra = 1.2; else { c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.nuovo = true } c.vx = c.vz = 0; c.posa.piega = c.posa.lato = 0; c.crollo = 0; c.alza = 0; this.rif.stato = 'festa'; this.allarme = null; this.fis = null; this.ritorno = false; this.meta = this.amico = null; this.zoppo = false; for (const q of this.cose) { q.via = !!q.persa; if (q.sfusa) { this.gruppo.capo.sfuse.togli(q.sfusa); q.sfusa = null } } }
 }
 
 export class Gruppo {
@@ -121,7 +122,7 @@ function orpelli(p) {
 export class Persone {
   constructor(mondo, livello = livelloDi()) {
     this.lanciNeve = new LanciNeve()
-    this.mondo = mondo; this.scena = mondo.scena; this.Q = {}; this.qualita(livello); this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.provino = [new THREE.Mesh(K.provino(), this.mat.m)]; this.provino[0].receiveShadow = true; this.cose = new Cose(this.scena); this.cose.fini = this.Q.caschi; this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.sfuse = new Sfuse({ mondo, cose: this.cose, schizzi: this.schizzi, gruppi: () => this.gruppi }); this.ordine = []; this.coda = []; this.t = 0; this.conti = [0, 0, 0, 0]
+    this.mondo = mondo; this.scena = mondo.scena; this.orme = new OrmeGente(mondo); this.Q = {}; this.qualita(livello); this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.provino = [new THREE.Mesh(K.provino(), this.mat.m)]; this.provino[0].receiveShadow = true; this.cose = new Cose(this.scena); this.cose.fini = this.Q.caschi; this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.sfuse = new Sfuse({ mondo, cose: this.cose, schizzi: this.schizzi, gruppi: () => this.gruppi }); this.ordine = []; this.coda = []; this.t = 0; this.conti = [0, 0, 0, 0]
     this.via = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 130, 'sparo')), vivo.su('paura', (e) => this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => { if (e.chi === 'gente' && e.rif) this.butta(e.rif, e) })]; const via = SCELTA?.suCambio?.(() => this.qualita(livelloDi())); if (typeof via === 'function') this.via.push(via)
   }
   /** Cambia livello mentre si gioca: un nome della tabella o dei numeri sciolti. Le trame si ricaricano solo se cambia la loro misura. */
@@ -164,7 +165,8 @@ export class Persone {
       this.muovi(p, dt, b, coro, hey)
     }
     for (const g of this.gruppi) if (g.pronto) { let a = false, c = false; for (const p of g.gente) { const s = p.mix < 1; if (p.liv === 2 || s && p.prima === 2) a = true; if (p.liv === 3 || s && p.prima === 3) c = true } g.maglia[2].visible = a; g.maglia[2].castShadow = Q.ombre > 0 && g.visto < Math.max(60, Q.ombre * 1.6); g.maglia[3].visible = c }
-    this.costruisci(); this.sfuse.passo(dt, cp); this.schizzi.passo(dt); this.fumo.passo(dt)
+    this.costruisci(); this.orme.passo(cp); for (const p of O) { if (p.liv > 2 || p.lotta) continue; const g = p.gruppo; this.orme.piedi(p.corpo, (o) => { V.set(o.x, o.y, o.z).applyMatrix4(g.G.matrixWorld); o.x = V.x; o.y = V.y; o.z = V.z }, dt) }
+    this.sfuse.passo(dt, cp); this.schizzi.passo(dt); this.fumo.passo(dt)
   }
   chiedi(p, l) { for (const q of this.coda) if (q.p === p && q.l === l) return; this.coda.push({ p, l, g: null }) }
   /** Cuce i corpi dettagliati a fettine da pochi millesimi, uno per volta, il più vicino per primo; butta quelli che non servono più. */
@@ -201,7 +203,7 @@ export class Persone {
     if (d.fa === 'siede' && m.fa === 'mangia') return gestoTavola(c, t, m)
     if (d.fa === 'siede' && (m.fa === 'beve' || m.fa === 'parla' && m.bicchiere >= 0)) return gestoSorso(c, t, m, p)
     if (d.fa === 'selfie') return fotoRicordo(c, this.t, m)
-    const fa = !g.musica && d.fa === 'balla' ? 'sta' : d.fa; if (fa === 'balla') m.sul = !!d.sul; AZIONI[fa](c, t, m)
+    const fa = !g.musica && d.fa === 'balla' ? 'sta' : p.senzaVetro && (d.fa === 'beve' || d.fa === 'brinda') ? 'parla' : d.fa; if (fa === 'balla') m.sul = !!d.sul; AZIONI[fa](c, t, m)
     if (de < 9 && !m.davanti && d.fa !== 'siede' && d.fa !== 'sdraio' && fa !== 'balla' && fa !== 'male') { const q = liscio(9, 5, de) * liscio(.1, .5, Math.sin(t * .7 + p.seme) * .5 + .6); if (q > .05) c.guarda(HERO.x, HERO.y, HERO.z, q * .8) }
     if (c.fumo && this.fumo && p.dist < 30 && Math.random() < dt * 7) { c.posa.punto(VA, 'Head', 0, .02, .12); this.nelMondo(g, VA); this.fumo.sbuffa(V.x, V.y, V.z, .045, .13, 2.2, .14, Math.sin(c.giro + g.angolo) * .5, Math.cos(c.giro + g.angolo) * .5) }
   }
@@ -270,7 +272,7 @@ export class Persone {
     for (const q of p.cose) {
       if (q.via || !q.mondo || !q.h.visto || q.lato === 'X' || q.lato === 'Z') continue
       const testa = q.lato === 'T'; if (testa && Math.random() > (q.tipo.startsWith('casco') ? .16 * forte : q.tipo.startsWith('sole') || q.tipo === 'mascherina' ? .30 * forte : .22 * forte)) { if (forte > .2) F.addosso(q, forte * (.35 + 1.5 * Math.random()), [wx, 0, wz], p); continue }
-      const k = testa ? .75 : .45 + Math.random() * .7, su = testa ? 1.2 + 1.6 * forte : .5 + Math.random() * 1.4 + vy * .3, s = F.lancia(q.rotto ?? q.tipo, q.mondo, [wx * k + (Math.random() - .5) * 1.4, su, wz * k + (Math.random() - .5) * 1.4], null, { pieno: /boccale|bombardino|vino|grappino/.test(q.tipo) ? p.pieno : 1 })
+      const k = testa ? .75 : .45 + Math.random() * .7, su = testa ? 1.2 + 1.6 * forte : .5 + Math.random() * 1.4 + vy * .3, s = F.lancia(q.rotto ?? q.tipo, q.mondo, [wx * k + (Math.random() - .5) * 1.4, su, wz * k + (Math.random() - .5) * 1.4], null, { pieno: /boccale|bombardino|vino|grappino/.test(q.tipo) ? p.pieno : 1, seRotto: testa ? null : () => F.perso(p, q) })
       if (!s) continue; q.via = true; this.cose.nascondi(q.h); if (testa || q.tipo === 'telefono') q.sfusa = s // lo raccoglie quando torna
     }
   }

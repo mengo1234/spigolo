@@ -54,3 +54,11 @@
   - Chi vuole rompere una lente da altrove: `sfuse.viso(teste, forza, v, chi)`, con forza 0,5 crepa, 1 salta, 1,5 in due.
   - Prove: `node prove/lenti.mjs lotta`, `pista`, `festa`. Foglio: `prove/fogli/rotti-addosso.jpg`.
   - A chi tocca `testa-nuda.js`, `casco-via.js`, `persone.js`, `corpo-vero.js`, `corpi-pista.js`, `panico.js`, `urti.js`: ho aggiunto solo le chiamate qui sopra.
+- 27/12, bicchieri e piatti rotti restano rotti (finito, chiesto dall'utente). Quello che va in pezzi non torna sul tavolo, nemmeno se la terrazza si spegne e si riaccende; il cibo che c'era sopra cade; chi perde il bicchiere resta a mani vuote e smette di bere. I cocci restano per terra: lontano da chi guarda si mettono da parte (`sfuse.riposti`) e si ritrovano dov'erano.
+  - Se volano troppe cose insieme i cocci si posano subito (`adagia`) e si assestano appena c'è posto: prima sparivano.
+- 27/12, vetri mossi dai piedi e orme (finito, chiesto dall'utente). `sfuse.piede(x, y, z, verso, vx, vz, giu, k)`: un piede che passa sposta cocci, bicchieri e posate; se porta il peso il vetro scricchiola e un bicchiere intero si rompe. Lo usano chi gioca, chi scappa dai rifugi, chi si azzuffa e chi corre via senza sci.
+  - `src/orme-gente.js` (nuovo): le orme sulla neve di tutta questa gente. `mondo.persone.orme.piedi(corpo, fuori, dt)` per un corpo con i piedi veri, `.cammina(chi, x, z, v)` per chi non li ha. Buche morbide senza il disegno della suola, come ha chiesto l'utente; l'ho tolto quasi del tutto anche sul legno (`suola` in `orme-legno.js`).
+  - A rifugi: i timbri a barrette che si vedevano attorno alle feste erano nelle carte di `sporco()` in `terrazza.js` e di `impronta()` in `disegni.js`: ora sono passi sfumati e meno numerosi. Non ho toccato altro di quei due file.
+  - A natura: la forma nuova `scarpone` in `animali-tracce.js` è a parte, le orme degli animali non cambiano. A joystick: in `a-piedi.js` ho aggiunto `sposta` e una riga in `posato`. A persone: in `persone.js`, `panico.js` e `lotta.js` solo le chiamate.
+  - Prove: `node prove/lenti.mjs passi` e `festa`. Foglio: `prove/fogli/passi-orme.jpg`.
+- 27/12, comincio i cumuli di neve attorno a edifici e oggetti (chiesto dall'utente). A rifugi: tocco `src/appoggio.js` (maglia vicino ai muri, `cumuli`, `mucchi`), non la riga dell'asfalto che avete appena cambiato.
