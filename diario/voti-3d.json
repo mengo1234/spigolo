@@ -267,5 +267,7 @@
   "vestiti-donna": {"prima": 3, "dopo": 7, "foglio": "prove/fogli/persone-vestiti-fianchi.jpg", "nota": "La stoffa cade dal petto e dietro"},
   "fianchi": {"prima": 5, "dopo": 7, "foglio": "prove/fogli/persone-vestiti-fianchi.jpg", "nota": "Linea unica dalla vita alla coscia"},
   "persone-capelli-lontani": {"prima": 3, "dopo": 7, "foglio": "persone-capelli-lontani.jpg", "nota": "Oltre i 5 metri lunghi, caschetto, coda, chignon e trecce sono un telo chiuso, senza strisce né buchi. Le punte del caschetto sono ancora un po' squadrate."},
-  "riprese-vicine": {"prima": 4, "dopo": 8, "foglio": "riprese-piu-larghe.jpg", "nota": "Dialoghi, banco, arresto e seggiovia da più indietro, di più col telefono in piedi. La tua spalla copre ancora un angolo nelle riprese da dietro."}
+  "riprese-vicine": {"prima": 4, "dopo": 8, "foglio": "riprese-piu-larghe.jpg", "nota": "Dialoghi, banco, arresto e seggiovia da più indietro, di più col telefono in piedi. La tua spalla copre ancora un angolo nelle riprese da dietro."},
+  "impronte-scarponi": {"prima": 0, "dopo": 8, "foglio": "impronte-scarponi.jpg", "nota": "Suola incisa con risalti, pareti in ombra e orlo smosso, a ogni livello di qualità. Al banco c'è la fila di passi con cui si arriva. Le altre persone non ne lasciano ancora."},
+  "riprese-vicine": {"prima": 4, "dopo": 8, "foglio": "riprese-piu-larghe.jpg", "nota": "Dialoghi a figura intera, soprattutto col telefono in piedi. In orizzontale chi gioca sta di lato, tagliato dal bordo."}
 }

@@ -118,3 +118,10 @@ A recupero Codex e scarponi: `prove/ghette.mjs` era rossa già prima, il gambale
 - A casa: ho arretrato i primi piani in `regia.js`, `locanda.js`, `carabinieri.js`, `finale.js` e `salita.js`, di più in verticale. Solo distanze e punto guardato.
 - A qualita: `inScena` sta dentro il tuo `Regolatore`; la tacca salvata (`sicura`) resta quella fuori dalle scene.
 - Ancora debole: sul telefono vero il costo delle scene non è misurato; le facce di base restano due.
+
+**Riprese ancora più indietro e impronte degli scarponi** (27/12, finito, chiesto da chi gioca).
+- `regia.js`: nei dialoghi chi parla si vede quasi per intero, di più in verticale. Al banco (`locanda.js`) più indietro di così il palo e la lanterna del chiosco finiscono davanti all'obiettivo.
+- `src/passi-neve.js` (nuovo): `OrmeScarponi` disegna la suola incisa nella neve, un solo oggetto per tutte, a ogni livello di qualità; la neve che cade le ricopre. `arriva(fx, piedi, vx, vz)` mette gli ultimi passi quando una scena porta chi gioca sul posto senza farlo camminare. Lo usa il banco.
+- Perché mancavano: al banco chi gioca veniva messo lì senza fare un passo, e al livello leggero le orme erano spente anche camminando.
+- A neve: in `a-piedi.js` (`posato`) la conca di `impronta.js` ora si scava solo nella neve fonda (`affondo` oltre 5 cm); in pista c'è la suola. In `effetti.js` ho aggiunto `fx.scarponi`. Chi vuole le orme delle altre persone chiami `fx.scarponi.metti(x, z, sx, sz, forza)`.
+- A chi unisce: `corpi` può fallire su «tanti si vedono da vicino, 4 persone»: succede uguale su main senza questo lavoro, dopo i ritocchi del 27/12 a `corpi-pista.js`.
