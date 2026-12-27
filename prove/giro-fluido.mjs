@@ -3,6 +3,7 @@
 //   node prove/giro-fluido.mjs giro nome [secondi]  misura i posti e scrive prove/uscite/fluido/nome-<misura>.json · MISURA=2560x1440|3840x2160, POSTI=saxner,bosco…, LIVELLO, SU=spento|qualita…, SPRECHI=1 rifà anche i conti inutili di una volta (il «prima»)
 //   node prove/giro-fluido.mjs foto nome            una foto per posto, a gioco fermo, sempre dalla stessa vista
 //   node prove/giro-fluido.mjs pesi nome            a gioco fermo spegne una cosa alla volta, a fotogrammi alternati, e dice quanti ms della scheda pesa (POSTI)
+//   node prove/giro-fluido.mjs vista nome            che cosa si disegna senza che si veda, famiglia per famiglia (POSTI; prove/fuori-vista.js)
 //   node prove/giro-fluido.mjs conti nome            dove lavora il processore, funzione per funzione (POSTI)
 //   node prove/giro-fluido.mjs tabella prima dopo   la tabella per il diario
 //   node prove/giro-fluido.mjs chiudi
@@ -53,6 +54,7 @@ const NELLA_PAGINA = async () => {
   }
   /** Tutto fermo in un posto: chi scia non si muove, la camera nemmeno. */
   F.fermo = async (n) => { await F.vai(n); const g = [S.d.x, S.d.z, S.d.rotta], sale = !!S.giro.salita; ogni = () => { if (!sale) { S.d.x = g[0]; S.d.z = g[1]; S.d.rotta = g[2] } S.d.v = 0 }; if (!sale) S.pilota = fermo; const t0 = performance.now(); while (performance.now() - t0 < 3500 || (!s.guardia.libera && performance.now() - t0 < 12000)) await dormi(100) }
+  F.vista = async (n) => { await F.fermo(n); const passo = s.passo; s.passo = () => {}; await dormi(300); const o = await (await import('/prove/fuori-vista.js')).vista(s, M.scena); s.passo = passo; return o }
   F.foto = async (n) => { await F.fermo(n); s.ritrae(); return s.r.domElement.toDataURL('image/jpeg', 0.92) }
   F.pesi = async (n, giri = 7) => {
     const { SPALLE } = await import('/src/alle-spalle.js'), { qualita } = await import('/src/qualita.js'), Q = qualita.ora, R = s.r, f = s.finitura; await F.fermo(n); const passo = s.passo; s.passo = () => {}; await dormi(300)
@@ -110,6 +112,11 @@ if (che === 'apri') {
     const dati = await p.evaluate(() => __giro.dati()), out = { dati, livello: LIVELLO, su: SU, posti: {} }; console.log(JSON.stringify(dati)); const nomeFile = `${DOVE}/${nome}-${W}x${H}.json`
     for (const n of scelti) { await p.evaluate((q) => __giro.vai(q), n); await new Promise((r) => setTimeout(r, +(E.ATTESA ?? 5) * 1000)); const c = conti(await p.evaluate((t) => __giro.conta(t), +(terzo ?? 10))); c.js = (await p.evaluate(() => __giro.dati())).js; out.posti[n] = c; writeFileSync(nomeFile, JSON.stringify(out, null, 1))
       console.log(`${n.padEnd(10)} fps ${c.fps.toFixed(1).padStart(5)} · 1% ${c.peggio1.toFixed(1).padStart(5)} · max ${c.max.toFixed(0).padStart(4)} ms · cpu ${c.cpu.toFixed(1).padStart(5)} (${c.cpu99.toFixed(0)}) · scheda ${c.gpu.toFixed(1).padStart(6)} (${c.gpu99.toFixed(0)}) · ${c.chiamate} ch · ${(c.triangoli / 1e6).toFixed(2)} M · ${c.js} MB`) }
+  }
+  if (che === 'vista') for (const n of scelti) {
+    const q = await p.evaluate((o) => __giro.vista(o), n), M = (v) => (v / 1e6).toFixed(2).padStart(5), [c, t, cn, tn, tf] = q.T.scena; console.log(`\n■ ${n}: scena ${c} chiamate ${M(t)} M · nessun punto rimasto ${cn} chiamate ${M(tn)} M · istanze fuori campo ${M(tf)} M · ombre ${q.T.ombre[0]} chiamate ${M(q.T.ombre[1])} M`)
+    const riga = (w) => `· ${String(w.c).padStart(4)} ch ${M(w.t)} M · non visti ${String(w.cn).padStart(3)} ch ${M(w.tn)} M · fuori ${M(w.tf)} M · ombre ${String(w.co).padStart(3)} ch ${M(w.to)} M · ${w.geo} forme ${w.mat} materie · senza taglio ${w.libere} · da ${w.vic < 1e8 ? w.vic.toFixed(0) : '-'} m · ${w.k}`, su = new Set([...[...q.righe].sort((a, b) => b.t - a.t).slice(0, 28), ...[...q.righe].sort((a, b) => b.c - a.c).slice(0, 28), ...[...q.righe].sort((a, b) => b.tn + b.tf - a.tn - a.tf).slice(0, 16)]); for (const w of su) console.log(riga(w))
+    console.log('■  i disegni più grandi (triangoli, visto, istanze, nel campo, distanza, raggio, taglio)'); for (const g of q.grandi) console.log('·  ', g.join(' | '))
   }
   if (che === 'foto') for (const n of scelti) { const u = await p.evaluate((q) => __giro.foto(q), n); writeFileSync(`${DOVE}/${nome}-${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')); console.log('foto', n) }
   if (che === 'conti') for (const n of scelti) { // dove lavora il processore: le funzioni che pesano di più, in ms per fotogramma
