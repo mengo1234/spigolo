@@ -2,7 +2,7 @@
 const stanze = new WeakMap()
 
 export function uscitaVoce(suono, ambiente) {
-  const { c, fine } = suono
+  const { c } = suono, fine = suono.vocale ?? suono.fine
   if (!ambiente) return fine
   if (!stanze.has(c)) stanze.set(c, new Map())
   const uscite = stanze.get(c)

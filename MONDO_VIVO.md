@@ -166,10 +166,13 @@ Ogni materiale di three.js riceve da solo stesso sole, stesso cielo, stessa aria
 | un edificio | `appoggia(ap, o, { muri, piani, sentieri })`: neve ai muri, scarpata a valle, vialetti |
 | sta in aria apposta (monete, seggiole, insegne appese) | `oggetto.userData.inAria = true`, così la prova non lo segna |
 | ombra anche da lontano | `oggetto.layers.enable(STRATO)` da `src/ombre-lontane.js` |
+| una cosa lucida che specchia quello che ha attorno | niente: basta un materiale `MeshStandard` o `MeshPhysical` opaco con `roughness` sotto 0,46 (o `clearcoat`); più è bassa, più specchia |
 | quota giusta | `ap.altezza(x, z)` |
 
 - Chi disegna già l'ombra negli angoli dentro il modello (`occlusione.js`) scurisca solo gli angoli suoi: l'ombra al piede la mette `src/contatti.js`.
 - I costi stanno tutti in `ASPETTO` (`src/aspetto.js`), un numero per voce, con la tabella `LIVELLI`. Una trama nuova del paesaggio passa da `nitida(trama)`.
+- I riflessi li cerca un raggio sullo schermo (`mSpecchi` in `src/finitura.js`), a mezza misura e solo sui punti lucidi: quanti passi fa sta in `specchi` (`src/qualita.js`, 0 = spento). Un materiale lucido lo scrive da solo nel quarto canale della foto: chi disegna una cosa opaca con un suo `gl_FragColor.a` lo lasci a 1. Prova: `node prove/riflessi.mjs`.
+- L'occhio si abitua: `cielo.occhio` moltiplica l'esposizione all'ombra dei monti e delle nuvole e nel bosco fitto (da 1 a 1,42). `cielo.monti.ombraIn(x, y, z)` dice da 0 a 1 quanto un punto è all'ombra di un monte.
 - Prove: `node prove/amalgama.mjs cartella [viste]` scatta le viste fisse (`ORA=18 METEO=nevicata LIVELLO=leggera`); `node prove/appoggi.mjs` cerca ciò che galleggia o è sepolto e deve finire a zero.
 
 ## Misura

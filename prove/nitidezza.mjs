@@ -14,8 +14,8 @@ const D = await p.evaluate(async (livello, W, H) => {
   s.regola.fissa(T.taccaDi(livello)); s.scelta = livello; s.applica(true); await s.nitida.prepara(); if (s.finitura.programmi) await s.finitura.programmi; await aspetta(200); s.ritrae(); await aspetta(1500)
   const tela = document.createElement('canvas'), x = tela.getContext('2d', { willReadFrequently: true }); tela.width = W; tela.height = H
   const presa = () => { x.imageSmoothingQuality = 'high'; x.drawImage(r.domElement, 0, 0, W, H); return { px: x.getImageData(0, 0, W, H).data, png: tela.toDataURL('image/png') } }
-  const senza = (scala) => { s.ingrandisce = false; s.scala = scala; s.dimensiona(); s.ritrae(); return presa() }
-  const con = (giri, prima = () => {}) => { s.ingrandisce = true; s.scala = 1 / 1.5; const vero = s.finale; s.finale = () => 1; s.dimensiona(); delete s.finale; for (let i = 0; i < giri; i++) { prima(i, giri); s.ritrae() } return presa() }
+  const senza = (scala) => { s.ingrandisce = 'spento'; s.scala = scala; s.dimensiona(); s.ritrae(); return presa() }
+  const con = (giri, prima = () => {}) => { s.ingrandisce = 'qualita'; s.scala = 1 / 1.5; const vero = s.finale; s.finale = () => 1; s.dimensiona(); delete s.finale; for (let i = 0; i < giri; i++) { prima(i, giri); s.ritrae() } return presa() }
   const scarto = (a, q) => { let e = 0, n = 0; for (let i = 0; i < a.px.length; i += 4) for (let k = 0; k < 3; k++) { const d = a.px[i + k] - q.px[i + k]; e += d * d; n++ } return +(10 * Math.log10(65025 / (e / n))).toFixed(2) }
   // quanto è inciso: differenze fra vicini
   const inciso = (a) => { let e = 0; for (let y = 0; y < H; y++) for (let i = 0; i < W - 1; i++) { const q = (y * W + i) * 4; e += Math.abs(a.px[q + 1] - a.px[q + 5]) } return +(e / W / H).toFixed(2) }

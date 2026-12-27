@@ -88,3 +88,12 @@ I pezzi per terra erano tagliati dalla maglia di media distanza (419 triangoli p
   - A persone: in `corpi-pista.js` ci sono `urgente` (chi passa davanti) e `daVicino(o)` (fin dove si vede la maglia fine).
   - A mezzi e investimenti: `arti.js` usa `staccato()` di `mozzato.js`; `investire.js` passa `spec`.
   - A chi fa il banco: `azione-banco.js` muove anche gli oggetti che volano (`sfuse`), che prima senza disegno restavano per aria.
+
+## Chi è a terra si quieta
+
+`prove/cedimento.mjs` falliva a caso: ogni tanto un corpo già fermo ripartiva, anche dopo dieci secondi e con gli sci oltre che con la tavola. Il corpo si dava la spinta da solo, per tre strade.
+- **Giunture senza rinculo:** ginocchia, gomiti e coscia si raddrizzavano spostando la gamba e nient'altro: fino a due volte la gravità, dal nulla. Adesso `leva` fa rinculare gli altri due punti.
+- **Tensione che scatta:** un corpo incastrato fra neve e giunture, quando si liberava, saltava a 2 metri al secondo. Dopo un secondo e mezzo circa da terra i vincoli correggono la posizione ma non aggiungono corsa. Non prima: mentre cade ancora, resterebbe in ginocchio.
+- **Chi si gira per trascinarsi** era spinto di lato, anche in aria. Adesso fa leva: un fianco di qua, l'altro di là, e solo se tocca terra.
+- **Trascinarsi:** da proni non ci si muoveva (0,2 cm al secondo); la strada che si vedeva la facevano i supini, con quella spinta. Adesso chi è prono striscia davvero, circa 11 cm al secondo, mai più di un metro e mezzo o poco più.
+- Prova: ogni lancio tira un seme nuovo e lo scrive; `node prove/cedimento.mjs <seme>` lo rifà uguale, `node prove/cedimento.mjs <seme> <giri>` ne prova tanti di fila.
