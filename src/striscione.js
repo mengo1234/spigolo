@@ -129,5 +129,5 @@ export function vele(poste) {
   }
   const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true
   o.onBeforeRender = () => { U.tempo.value = performance.now() / 1000 % 1000; const v = U.aria.value; v.x += (Math.min(1.1, VENTO.brezza ?? 0.3) - v.x) * 0.04; v.y += (Math.min(1, VENTO.qui ?? 0) - v.y) * 0.05 } // si muove solo quando si vede
-  return o
+  const g = new THREE.Group(); g.add(o); return g // in un gruppo suo: l'occlusione delle stazioni cambia il materiale ai pezzi sciolti, e la tela si fermerebbe
 }

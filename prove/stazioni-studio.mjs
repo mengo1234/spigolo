@@ -27,6 +27,7 @@ const scene = {
 scene['nastro'] = ['ingresso', [-22, 2.2, 18.2], [-13, 3.8, 8], 48]; scene['fronte'] = ['ingresso', [2, 2, 26], [-6, 4, 8], 60]
 for (const [n, i] of [['blo', 'Blosegg'], ['was', 'Wasserfalleralm'], ['sax', 'Saxner'], ['enz', 'Enzian']]) { scene[n + '-valle'] = ['valle', [15, 3.2, 16], [0, 2.8, 0], 52, i]; scene[n + '-monte'] = ['monte', [15, 3.2, 16], [0, 2.8, 0], 52, i] }
 scene.vele = ['monte', [19, 2.2, 6], [12.6, 1.8, 1], 46, 'Racines-Giovo']; scene.scuola = ['valle', [-14, 3, 2], [-14, 5, 20], 60, 'Racines-Giovo']
+scene.insegnona = ['ingresso', [14, 2.6, 30], [6, 4.2, 8], 46]
 const base = Object.keys(scene)
 Object.assign(scene, {
   'tetto-alto': ['valle', [14, 34, -62], [10, 0, 6], 45],

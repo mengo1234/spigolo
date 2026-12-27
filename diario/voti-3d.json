@@ -315,5 +315,10 @@
   "bosco/sottobosco": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Neve con aghi uno per uno e buche della neve scesa dai rami, al posto della macchia marrone. Mancano pigne e rametti in rilievo."},
   "bosco/sfumature": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Niente puntini fra un dettaglio e l'altro. Dove l'antialiasing manca del tutto il cambio è a scatti di un quarto."},
   "bosco/sfumature": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Niente puntini fra un dettaglio e l'altro. Dove l'antialiasing manca del tutto il cambio è a scatti di un quarto."},
-  "paese/alberi": {"prima": 4, "dopo": 8, "foglio": "rifugi-25-alberi-veri.jpg", "nota": "Rive del torrente, siepi e alberi soli come dal satellite; le latifoglie sono larici"}
+  "paese/alberi": {"prima": 4, "dopo": 8, "foglio": "rifugi-25-alberi-veri.jpg", "nota": "Rive del torrente, siepi e alberi soli come dal satellite; le latifoglie sono larici"},
+  "esterni/insegne dei rifugi": { "prima": 5, "dopo": 9, "foglio": "rifugi-insegne-vetri.jpg", "nota": "Lettere scolpite con lo smusso su tavole sagomate. I faretti non fanno ancora luce sul muro." },
+  "esterni/stanze dietro i vetri": { "prima": 4, "dopo": 8.5, "foglio": "rifugi-insegne-vetri.jpg", "nota": "Dieci stanze costruite in 3D, in scala e con la profondità. Molto di sbieco le righe del pavimento si piegano un poco." },
+  "esterni/striscione e bandierine": { "prima": 3, "dopo": 8.5, "foglio": "striscione-vento.jpg", "nota": "Tela appesa al cavo coi moschettoni, la muove il vento del posto." },
+  "esterni/facciata a valle": { "prima": 6, "dopo": 8.5, "foglio": "stazioni-esterni.jpg", "nota": "Finestre a nastro con le tende a lamelle, scossalina, pluviali, lampade. Gli uffici dietro restano semplici." },
+  "esterni/vele a monte": { "prima": 4, "dopo": 8.5, "foglio": "stazioni-esterni.jpg", "nota": "Vele a goccia con stecca e base, mosse dal vento." }
 }

@@ -987,7 +987,8 @@ function partenza(C, D) {
   const bx = ponteValle(C, D, ax, zf, scatola)
   torrente(C, { x: D.x, lungo, zf, bx })
   C.scritta('Noleggio · Skiverleih', '', 7.8, x - 0.42, 3.14, davanti + 0.03, 0, { tinta: '#1b2430' })
-  C.scritta('Ratschings-Jaufen', 'Cabinovia · Scuola sci · Biglietti', 10.5, x + w * 0.22, 3.86 + su, davanti + 3.34, 0)
+  C.scritta('Ratschings-Jaufen', 'Cabinovia · Scuola sci · Biglietti', 10.5, x + w * 0.22, 4.5 + su, davanti + 3.36, 0) // il nome davanti alla ringhiera, la riga piccola sulla soletta
+  C.add([-0.2, 0.2].map((l) => [scatola(8.6, 0.05, 0.05), x + w * 0.22, 4.74 + su + l, davanti + 3.34]), C.scuro, false)
   C.scritta('Ski School · Ratschings Racines', 'Scuola sci e snowboard', 8, px, 5.6 + su, zc - pd / 2 - 0.12, PI, { tinta: '#f4f6fa', sotto: '#dfe8f4' }) // bianca: dietro c'è il vetro scuro
   // il totem col nome all'ingresso del piazzale
   const tx0 = x - w * 0.3 + 6 // resta all’ingresso originario del piazzale
