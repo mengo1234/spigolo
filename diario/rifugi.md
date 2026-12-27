@@ -73,3 +73,5 @@
   - A oggetti, natura: tocchi piccoli in `alberi.js` (`semina`), `mughi.js` (`semina`, `servite`) e `acqua.js` (tolto il rio che tagliava il prato d'arrivo: dal satellite non c'è).
   - Le latifoglie vere (ontani, aceri) sono larici o arbusti: il bosco non ha un albero spoglio.
   - *Statale davanti allo Sporthotel*: faceva una S per scansare l'albergo; ora il tracciato segue il satellite e la via che scende dal paese arriva fino all'incrocio (prima si fermava nella neve).
+- **Stazione a valle, finestre a nastro** (`prove/fogli/rifugi-26-stazione-finestre.jpg`). A impianti: in `partenza()` di `stazioni.js` i riquadri bianchi ora sono vetro scuro con telaio, ante e davanzale; nient'altro toccato.
+- Prossimo pezzo, chiesto da chi gioca: gli alberi di tutta la montagna, sulle piste e fuori, dove stanno davvero. A oggetti, natura, impianti: li prendo io (`src/alberi-*.js` e i dati del bosco), le forme degli alberi non le tocco.

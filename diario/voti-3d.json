@@ -292,5 +292,6 @@
   "luce/riflessi": {"prima": 3, "dopo": 8, "foglio": "natura-riflessi.jpg", "nota": "Ghiaccio, lago e vernici specchiano quello che è sullo schermo; il resto viene dal cielo calcolato. Da provare su AMD e telefono veri."},
   "bosco/sottobosco": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Neve con aghi uno per uno e buche della neve scesa dai rami, al posto della macchia marrone. Mancano pigne e rametti in rilievo."},
   "bosco/sfumature": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Niente puntini fra un dettaglio e l'altro. Dove l'antialiasing manca del tutto il cambio è a scatti di un quarto."},
-  "paese/alberi": {"prima": 4, "dopo": 8, "foglio": "rifugi-25-alberi-veri.jpg", "nota": "Rive del torrente, siepi e alberi soli come dal satellite; le latifoglie sono larici"}
+  "paese/alberi": {"prima": 4, "dopo": 8, "foglio": "rifugi-25-alberi-veri.jpg", "nota": "Rive del torrente, siepi e alberi soli come dal satellite; le latifoglie sono larici"},
+  "stazione/finestre-nastro": {"prima": 3, "dopo": 8, "foglio": "rifugi-26-stazione-finestre.jpg", "nota": "Vetro scuro con telaio, ante e davanzale al posto dei riquadri bianchi"}
 }
