@@ -7,6 +7,7 @@ import { scolpisci, corpiInCostume, ricuci } from './corpo-nudo.js'
 import { LUCE_STOFFA } from './luce-stoffa.js'
 import { DRAPPO } from './drappo.js'
 import { DIRNDL } from './dirndl.js'
+import { CAPPUCCIO } from './cappuccio-stoffa.js'
 // I corpi delle persone: pezzi modellati in Blender (strumenti/gente) cuciti insieme sulla corporatura di ciascuno.
 // Una persona = una maglia sola con tutti i pezzi; ossa e tinte stanno in due texture condivise, quindi il materiale è uno per tutti.
 import { sera } from './lanterne.js'
@@ -99,7 +100,7 @@ const SPALLA = [.21, 1.428, 0], MANO = [.588, 1.046, .081]
 /** Campo di deformazione della corporatura: vale per i punti e per le ossa, così il corpo resta attaccato allo scheletro.
  *  f: { donna 0..1, petto 0..1, robusto -.4..1, bambino 0..1, spalle -1..1, naso, mandibola, guance, mento, occhi: -1..1 } */
 export function deforma(p, f) {
-  let [x, y, z] = p; const s = x < 0 ? -1 : 1, d = f.donna || 0, r = f.robusto || 0, b = f.bambino || 0; x = Math.abs(x)
+  let [x, y, z] = p; const cade = f.cade || 0, s = x < 0 ? -1 : 1, d = f.donna || 0, r = f.robusto || 0, b = f.bambino || 0; x = Math.abs(x)
   const br = y > .74 && y < 1.53 && !(f.nudo && y < .99 && x < .4) ? S(.165, .235, x - Math.max(0, y - 1.4) * .5) * (f.nudo && x < .4 ? S(.99, 1.05, y) : 1) : 0, testa = S(1.50, 1.56, y) * (1 - br), gam = 1 - S(.80, .90, y)
   if (br > 0) {   // il braccio si assottiglia o ingrossa attorno al suo asse
     const ux = .378, uy = -.382, uz = .081, L = ux * ux + uy * uy + uz * uz, t = Math.max(-.1, Math.min(1.35, ((x - SPALLA[0]) * ux + (y - SPALLA[1]) * uy + (z - SPALLA[2]) * uz) / L)), ax = SPALLA[0] + ux * t, ay = SPALLA[1] + uy * t, az = SPALLA[2] + uz * t, k = 1 + br * (1 - S(.85, 1, t)) * (-.12 * d + .16 * r - .05 * b) + br * S(.9, 1, t) * (-.08 * d - .06 * b)
@@ -107,11 +108,17 @@ export function deforma(p, f) {
   }
   const tr = (1 - br) * S(.80, .90, y) * (1 - testa)
   if (tr > 0) {
-    const vita = C(y, 1.12, .10), fianchi = C(y, .92, .10), torace = C(y, 1.33, .12), pancia = C(y, 1.06, .15), k = 1 + tr * (d * (-.15 * vita + (b ? .055 : .075) * fianchi - .06 * torace) + r * (.15 + .10 * pancia)), kz = 1 + tr * (d * (-.10 * vita + .06 * fianchi - .07 * torace) + r * .13)
+    const vita = C(y, 1.12, .10), fianchi = C(y, .92, .10), torace = C(y, 1.33, .12), pancia = C(y, 1.06, .15), k = 1 + tr * (d * (-.15 * (1 - .55 * cade) * vita + (b ? .055 : .075 - .125 * cade) * fianchi - .06 * torace) + r * (.15 + .10 * pancia)), kz = 1 + tr * (d * (-.10 * (1 - .75 * cade) * vita + (.06 - .16 * cade) * fianchi - .07 * torace) + r * .13)
     x *= k; z *= kz; if (z > 0) z += tr * S(.02, .08, z) * (r > 0 ? r * .115 * pancia : 0)
-    if (z > 0 && d && !b && !f.nudo) { const pe = f.petto ?? .5, qx = (x - .079) / (x < .079 ? .080 : .086), qy = (y - 1.272) / (y < 1.272 ? .066 : .112), w = 1 - S(.06, 1.08, Math.hypot(qx, qy)); z += tr * d * (b ? 0 : 1) * S(.02, .08, z) * (.060 + .032 * pe) * w; x += tr * d * (b ? 0 : 1) * S(.02, .08, z) * .010 * w * S(.06, .13, x) }
+    // giacche, piumini e maglioni non fasciano: la stoffa va tesa da un seno all'altro e dal punto più sporgente scende dritta
+    if (z > 0 && d && !b && cade) { const pe = f.petto ?? .5, su = S(1.445, 1.285, y), giu = 1 - S(1.275, 1.10 - .12 * cade, y) * .96, lar = 1 - S(.070, .185, x), va = 1 - (.16 - .10 * cade) * Math.exp(-((x / .026) ** 2)) * C(y, 1.29, .07); z += tr * d * S(.0, .075, z) * (.064 - .020 * cade + .024 * pe) * su * giu * lar * va }
+    else if (z > 0 && d && !b && !f.nudo) { const pe = f.petto ?? .5, qx = (x - .079) / (x < .079 ? .080 : .086), qy = (y - 1.272) / (y < 1.272 ? .078 : .118), w = Math.pow(1 - S(.0, 1.14, Math.hypot(qx, qy)), .82); z += tr * d * (b ? 0 : 1) * S(.02, .08, z) * (.054 + .030 * pe) * w; x += tr * d * (b ? 0 : 1) * S(.02, .08, z) * .010 * w * S(.06, .13, x) }
   }
-  if (z < 0 && d && !b && !f.nudo && y > .70 && y < 1.08) z -= (1 - br) * d * .060 * (1 - S(.10, 1.08, Math.hypot((x - .080) / (x < .080 ? .088 : .100), (y - .885) / (y < .885 ? .092 : .125)))) * S(.0, .085, -z) * (1 - .7 * S(.17, .25, -z)) // il sedere; la gonna larga lo sente meno
+  if (z < 0 && d && !b && !f.nudo && y < 1.08) { // il sedere: i calzoni lo seguono morbidi, giacca e gonna si appoggiano al punto più sporgente e da lì cadono dritte
+    const di = S(.0, .085, -z) * (1 - br)
+    if (cade || f.gonna) z -= di * d * (f.gonna ? .038 : .026) * S(f.gonna ? 1.015 : 1.07, f.gonna ? .885 : .90, y) * (1 - S(.085, .235, x)) * (1 - .10 * Math.exp(-((x / .03) ** 2)))
+    else if (y > .70) z -= di * d * .044 * Math.pow(1 - S(.0, 1.12, Math.hypot((x - .076) / (x < .076 ? .100 : .108), (y - .890) / (y < .890 ? .112 : .150))), .85) * (1 - .7 * S(.17, .25, -z))
+  }
   if (gam > 0) { const t = Math.max(0, Math.min(1, (.895 - y) / .8)), ax = .088 + .029 * t, k = 1 + gam * (S(.12, .4, y)) * (-.05 * d + .13 * r + (.05 + .06 * (b ? 0 : 1)) * d * S(.54, .80, y)); x = ax + (x - ax) * k; z *= k }
   if (y > 1.44 && x < .2 && br < 1) {   // collo e viso
     const c = C(y, 1.52, .06) * (1 - br); x *= 1 + c * (-.12 * d + .14 * r); z = .0 + z * (1 + c * (-.10 * d + .10 * r)); const k = S(1.545, 1.58, y); if (k) {
@@ -138,13 +145,16 @@ function rigira(p, nor, o, f) {
 }
 /** Posizioni a riposo delle ossa di una corporatura. */
 export function scheletro(f) { const o = new Float32Array(NOSSA * 3), p = [0, 0, 0]; for (let i = 0; i < NOSSA; i++) { p[0] = RIPOSO[i][0]; p[1] = RIPOSO[i][1]; p[2] = RIPOSO[i][2]; deforma(p, f); o.set(p, i * 3) } return o }
+/** Quanto un capo cade dal petto invece di fasciarlo. */
+const CADE = { giacca: .85, piumino: 1, maglione: .45, dotazione: .85 }
 /** Cuce una persona: capi = [{ n: pezzo, posto: POSTO.x, disegno: DISEGNO.y, senza: (x,y,z) => bool }]. Restituisce una BufferGeometry. */
 export function cuci(persone, livello) { const g = cuciPiano(persone, livello); let r; do r = g.next(); while (!r.done); return r.value }
 /** Come cuci, ma si ferma dopo ogni pezzo: chi la chiama decide quando andare avanti (niente scatti mentre si gioca). */
 export function* cuciPiano(persone, livello) {
   let nv = 0, ni = 0; const serve = (c) => (c.da ?? 0) <= livello; if (livello < 2) for (const { capi } of persone) for (const c of capi) if (serve(c) && TAGLI[c.n]) yield* taglioPiano(c.n, livello, c.testa, c.seme); for (const { capi } of persone) for (const c of capi) if (serve(c)) { const l = prendi1(c, livello); nv += l.n; ni += l.m }
   const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), chi = new Uint8Array(nv * 4), uv = new Uint16Array(nv * 2), oss = new Uint8Array(nv * 4), pes = new Uint8Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), p = [0, 0, 0], sc = D.scala / 32767; let v = 0, i = 0
-  for (const { capi, forma, riga } of persone) for (const c of capi) {
+  for (const { capi, forma: sua, riga } of persone) for (const c of capi) {
+    const forma = sua.donna && (CADE[c.n] || c.n === 'dirndl') ? { ...sua, cade: CADE[c.n], gonna: c.n === 'dirndl' } : sua
     if (!serve(c)) continue
     const z = prendi1(c, livello), { v0, n, i0, m } = z, B = z, st = c.stringi
     for (let k = 0; k < n; k++) {
@@ -279,6 +289,7 @@ ${FIBRA}
 ${SGUARDO}
 ${PELLE_NUDA}
 ${DIRNDL}
+${CAPPUCCIO}
 vec3 gFilo; float gDir = 0., gLuce, gAlfa = 1.;
 // dove cominciano i capelli: la stessa formula di attaccatura() in capelli.js
 float attaccatura(float an, float st){ if (an < 50.) return 1.7520 + .003 * cos(an * .1) + st * .030 * smoothstep(10., 34., an) - .024 * smoothstep(32., 50., an) * (1. - st * .5); if (an < 65.) return mix(1.7281 + st * .042, 1.664, smoothstep(50., 65., an)); if (an < 98.) return mix(1.664, 1.7005, smoothstep(73., 83., an)); return mix(1.7005, 1.588, smoothstep(96., 122., an)); }
@@ -290,7 +301,7 @@ const COLORE = /* glsl */`
   float lont = length(vViewPosition), vic = 1. - smoothstep(5., 11., lont); vec2 mm = vUvp * 1280.;   // sui capi 1 = 1,28 m
   if (strato < 12) gNorm = texture(rilievo, vec3(vUvp, float(strato))).xyz; gOcc = strato == 11 ? 1. : gNorm.z; if (strato < 8) { float cuci = max(smoothstep(.34, .16, gOcc), smoothstep(.72, .92, length(gNorm.xy * 2. - 1.))); gOcc = mix(gOcc, .72, cuci); gNorm.xy = mix(gNorm.xy, vec2(.5), cuci); if (vChi.x > 44.5 && vChi.x < 49.5) { gOcc = .92; gNorm = vec3(.5, .5, 1.); } else if (strato == 1) { gOcc = max(gOcc, .75); gNorm.xy = mix(gNorm.xy, vec2(.5), .45); } else if (tipo != 2 && vCav > -5.) { gOcc = mix(gOcc, 1., .5); gNorm.xy = mix(gNorm.xy, vec2(.5), .60); } else if (tipo == 15) { gOcc = mix(gOcc, 1., .85); gNorm.xy = mix(gNorm.xy, vec2(.5), .92); } } /* il piumino da vicino è cucito dalla sartoria sulla forma della giacca: della sua mappa resta poco */ /* nelle cuciture della mappa non c'è niente di cotto: niente puntini neri */
   bool bagno = strato == 3 && grezza(54.).a > .5 && vRest.y > .60; if (bagno) { gNorm = vec3(.5, .5, 1.); gOcc = 1.; } // i pantaloncini da bagno non hanno le cuciture dei calzoni
-  gStoffa = 0.; bool sarto = vCav > -5.;
+  gStoffa = 0.; bool telo = vChi.x > 44.5 && vChi.x < 46.5, sarto = vCav > -5. && !telo;
   if (!gl_FrontFacing && sarto && vCav < 1.05 && strato < 3 && abs(vRest.x) > .13 && abs(vRest.x) < .52 && vRest.y < 1.45) discard; // a gomito chiuso o ascella tirata un lembo della manica si rovescia: il rovescio non si deve vedere
   if (strato == 13) { // quello che la sartoria cuce sopra: zip, cursori, linguette. x di traverso 0..1, y in millimetri lungo la striscia
     float che = floor(vUvp.x * 8.), x = clamp((fract(vUvp.x * 8.) - .02) / .96, 0., 1.), y = vUvp.y * 2000., a = abs(x - .5); vec4 t0 = tinta(0.), t1 = tinta(1.), t2 = tinta(2.); vec3 fo = mix(t0.rgb, t1.rgb, step(1.318, vRest.y)); float px = max(fwidth(y), .001); gStoffa = 1.;
@@ -421,6 +432,7 @@ const COLORE = /* glsl */`
     }
     if (muso) { vec3 q = vec3(abs(vRest.x), vRest.yz); float oc = length((q - vec3(.058, 1.735, .143)) / vec3(.0185, .0225, .0205)), na = length((q - vec3(0., 1.688, .192)) / vec3(.026, .019, .020)), de = max(abs(q.x - .009) / .0085, max(abs(q.y - 1.583) / .026, (.168 - q.z) / .001)); if (oc < 1. || na < 1.) { col = vec3(.012); gRuvido = oc < 1. ? .06 : .32; gAlt = 0.; gVello = 0.; } else if (de < 1.) { col = lin(grezza(39.)); gRuvido = .3; gAlt = 0.; gVello = 0.; } }
     if (strato == 5) gAlt += gDir;
+    if (telo && vCav > -5.) { float lu = clamp((vCav * 6. + 7.) / 13., 0., 1.); gOcc *= mix(.35, 1., lu); col *= mix(.55, 1., lu); } if (telo && vic > .01) gAlt += cappuccio(col, vChi.x - 45., tipo == 15, vic);
     // Stoffa prima delle finiture. Il catarifrangente e la stampa
     // del marchio hanno una loro risposta anche al sole basso.
     if ((vChi.x >= 15. && vChi.x <= 25. || vChi.x == 45.) && strato < 6 && tipo != 5) {
