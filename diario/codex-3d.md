@@ -2,9 +2,9 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Valutazioni in `diario/voti-3d.json` e `diario/voti-giro26.json`.
 
-**266 di 1388 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**273 di 1395 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
-Sono collegati 63 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
+Sono collegati 65 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
 Per i gettoni, confrontare separatamente la medaglia del mondo aperto (`monete/moneta`), l’anello con cristallo delle piste guidate (`mondo/gettoni`) e il pagamento sul banco (`mani-banco/gettone`).
 
@@ -423,7 +423,7 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | oste | getto | [oste.js](../src/oste.js) | — | — | — |
 | oste | coltello | [oste.js](../src/oste.js) | — | — | — |
 | oste | speck | [oste.js](../src/oste.js) | — | — | — |
-| consolle-festa | consolle | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Piano di metallo, giunti, sei assi e maniglie. Mancano ancora i cavi e il passaggio per le prese.](../prove/fogli/codex-palco-festa.jpg) |
+| consolle-festa | consolle | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [I piatti sono collegati al mixer con due cavi appoggiati e spinotti distinti. Restano da verificare il costo delle prese da vicino sulle GPU reali e i collegamenti ai diffusori.](../prove/fogli/giro26-consolle.jpg) |
 | consolle-festa | bancoMixer | [consolle-festa.js](../src/consolle-festa.js) | 3 | 8 | [Quattro canali sotto le mani. Il livello delle spie segue il battito.](../prove/fogli/codex-palco-festa.jpg) |
 | consolle-festa | piatto | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Giradischi con solchi e contrappeso. Il disco ruota quando il DJ mette la musica.](../prove/fogli/codex-palco-festa.jpg) |
 | consolle-festa | diffusore | [consolle-festa.js](../src/consolle-festa.js) | 4 | 8 | [Membrane profilate, griglia, maniglie, prese posteriori e piedini. Resta da controllare la risposta in controluce.](../prove/fogli/codex-palco-festa.jpg) |
@@ -714,6 +714,9 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | veicoli | barra | [veicoli.js](../src/veicoli.js) | — | — | — |
 | veicoli | cupola | [veicoli.js](../src/veicoli.js) | — | — | — |
 | veicoli | ante | [veicoli.js](../src/veicoli.js) | — | — | — |
+| impianti | stazioni dall'alto | [stazioni.js](../src/stazioni.js) | 5 | 8 | [Gusci, depositi e garitte con forma e posto veri. Il deposito del Calice sta 5 metri più a nord per non chiudere una pista.](../prove/fogli/impianti-satellite.jpg) |
+| impianti | mucchi sotto le gronde | [caduta-tetti.js](../src/caduta-tetti.js) | 0 | 9 | [Uno per ogni lastra scivolata, con zolle e blocchi. Non fermano chi ci passa; vicino ai passaggi sono più lisci.](../prove/fogli/mucchi-gronda.jpg) |
+| impianti | neve sui tetti | [neve-tetti.js](../src/neve-tetti.js) | 5 | 9 | [Lastre di spessore diverso, bordi rotti a gradini, crepe, pezzi fermi in gronda, scandole vere sotto. A luce radente le onde del vento si vedono ancora un po' troppo.](../prove/fogli/tetti-neve.jpg) |
 | impianti | pilone | [impianti.js](../src/impianti.js) | — | — | — |
 | impianti | testaGiu | [impianti.js](../src/impianti.js) | — | — | — |
 | impianti | testa | [impianti.js](../src/impianti.js) | — | — | — |
@@ -864,6 +867,10 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | cielo | nuvole-alte | [cielo.js](../src/cielo.js) | 4 | 8 | [Densità lungo la visuale e attenuazione del sole. Da verificare la transizione ai cumuli lontani in movimento.](../prove/fogli/giro26-cielo.jpg) |
 | montagne | versanti | [paesaggio.js](../src/paesaggio.js) | 6 | 8 | [Neve nei canalini, erba e sasso sui fili. Il bordo fra neve e bosco è netto da vicino.](../prove/fogli/natura-cielo.jpg) |
 | bosco | lontano | [alberi-lontani.js](../src/alberi-lontani.js) | 5 | 8 | [Le terrazze sui versanti sono sparite.](../prove/fogli/natura-bosco.jpg) |
+| natura | arbusti fuoripista | [mughi.js](../src/mughi.js) | 2 | 9 | [Punte disegnate ago per ago, piede che sfuma nella neve, da lontano chiome piene anche viste dall'alto. A 10-14 metri i mughi più bassi mostrano ancora le punte un po' staccate.](../prove/fogli/fuoripista-inverno.jpg) |
+| natura | torre di legno | [torre-scoiattoli.js](../src/torre-scoiattoli.js) | 1 | 8 | [C'era una casa. Altezza stimata; non ci si sale.](../prove/fogli/fuoripista-inverno.jpg) |
+| natura | neve posata | [neve-sopra.js](../src/neve-sopra.js) | 4 | 9 | [Lame del vento, grana e cristalli su tetti, impianti e rocce. Per la forma sui tetti vedi impianti/neve sui tetti.](../prove/fogli/fuoripista-rocce.jpg) |
+| natura | rocce fuoripista | [rocce.js](../src/rocce.js) · [massi.js](../src/massi.js) · [rocce.bin](../public/rocce/rocce.bin) · [rocce.json](../public/rocce/rocce.json) | 3 | 9 | [Affioramenti e massi scolpiti, creste a blocchi, sassi veri sui pendii. Da vicinissimo in piena ombra la pietra resta scura.](../prove/fogli/fuoripista-rocce.jpg) |
 | massi | pietra | [pietra.js](../src/pietra.js) | 5 | 8 | [Gneiss grigio senza vene da corteccia, tolte le scaglie di neve appese.](../prove/fogli/natura-sassi.jpg) |
 | luce | raggi | [finitura.js](../src/finitura.js) | 5 | 8 | [Rimbalzo di colore e ombre sottili. Vedono solo ciò che è nell'inquadratura; da provare su AMD e telefono veri.](../prove/fogli/natura-raggi.jpg) |
 | luce | riflessi | [luce.js](../src/luce.js) | 3 | 8 | [Ghiaccio, lago e vernici specchiano quello che è sullo schermo; il resto viene dal cielo calcolato. Da provare su AMD e telefono veri.](../prove/fogli/natura-riflessi.jpg) |

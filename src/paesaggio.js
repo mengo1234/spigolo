@@ -4,6 +4,7 @@ import { scaricaOrizzonte, cartaOrizzonte, maglieOrizzonte, quotaOrizzonte } fro
 import { CASE_VERE } from './case-vere.js'
 import * as THREE from 'three'
 import { MASSI } from './massi.js'
+import { AFFIORAMENTI, scaricaRocce } from './rocce.js'
 import { ACQUA } from './acqua.js'
 import { tramaRoccia, tramaRumore, tramaChiome } from './paesaggio-trame.js'
 import { PAESAGGIO } from './paesaggio-misure.js'
@@ -23,12 +24,12 @@ const LAGO = [[376, 425], [408, 423], [436, 430], [464, 442], [490, 462], [510, 
 const QUOTA_LAGO = 1869.4
 
 export async function scaricaPaesaggio(base) {
-  const [J, g, orizzonte] = await Promise.all([fetch(base + 'paesaggio.json').then((r) => r.json()), fetch(base + 'paesaggio.dat').then((r) => r.arrayBuffer()), scaricaOrizzonte(base)])
+  const [J, g, orizzonte, rocce] = await Promise.all([fetch(base + 'paesaggio.json').then((r) => r.json()), fetch(base + 'paesaggio.dat').then((r) => r.arrayBuffer()), scaricaOrizzonte(base), scaricaRocce(base)])
   const primi = new Uint8Array(g, 0, 2), b = primi[0] === 0x1f && primi[1] === 0x8b ? await new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : g
   const n = J.fine.w * J.fine.h, L = J.lontano.w, res = new Int8Array(b, 0, n), roccia = new Uint8Array(b, n, n)
   const d = new DataView(b, 2 * n, L * L * 2), q = new Uint16Array(L * L) // differenze nei due versi: si rifanno le somme
   for (let j = 0; j < L; j++) { let s = 0; for (let i = 0; i < L; i++) { s = (s + d.getUint16((j * L + i) * 2, true)) & 0xffff; q[j * L + i] = (s + (j ? q[(j - 1) * L + i] : 0)) & 0xffff } }
-  return { J, res, roccia, q, orizzonte, ombra: new Uint8Array(b, 2 * n + L * L * 2, L * L) }
+  return { J, res, roccia, q, orizzonte, rocce, ombra: new Uint8Array(b, 2 * n + L * L * 2, L * L) }
 }
 
 // ───────── Pezzi di shader in comune: pietra, cenge innevate, marmo
@@ -68,7 +69,7 @@ export class Paesaggio {
       uTempo: { value: 0 },
       uBosco: { value: this.cartaBosco() }, uBoscoDa: { value: M.bosco.x0 - M.bosco.passo / 2 }, uBoscoDim: { value: M.bosco.w * M.bosco.passo }, uQuota0: { value: h0 } }
     this.ombreFuori = { uMonti: { value: this.U.uRumore.value }, uMontiDove: { value: new THREE.Vector4(0, 1, 0, 40) } } // le riempie src/cielo.js, che nasce prima delle montagne
-    this.massiPer = new Map(); this.ultimo = new THREE.Vector2(1e9, 0)
+    this.massiPer = new Map(); this.affioraPer = new Map(); this.pietre = new Map(); this.giroPietre = { x: 1e9, z: 0, coda: [], nuovi: 0 }; this.ultimo = new THREE.Vector2(1e9, 0)
   }
 
   /** I contorni veri dei boschi, 10 m a punto, per il colore delle montagne. */
@@ -276,7 +277,8 @@ export class Paesaggio {
     if (tutto || Math.hypot(x - this.ultimo.x, z - this.ultimo.y) > 22) { this.ultimo.set(x, z); this.aggiornaMassi(x, z, tutto) }
     else if (this.daFare) this.aggiornaMassi(x, z)
     else this.aggiornaPiedi(x, z)
+    this.aggiornaAffioramenti(x, z, tutto)
     if (tutto) while (this.aggiornaPiedi(x, z));
   }
 }
-Object.assign(Paesaggio.prototype, MASSI, ACQUA) // massi vicini, lago e torrenti stanno nei loro file
+Object.assign(Paesaggio.prototype, MASSI, AFFIORAMENTI, ACQUA) // massi vicini, lago e torrenti stanno nei loro file

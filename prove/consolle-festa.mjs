@@ -35,6 +35,14 @@ function verifica(costruisci,budget){
   return {p,terra}
 }
 const {p}=verifica(consolle,[2000,6400])
+// Il passacavo rimane sopra il piano e dietro ai controlli del DJ.
+for (const s of [-1,1]) {
+  const arco = p.filter(a => a.x*s > .19 && a.x*s < .48 && a.z > .264 && a.y > .965 && a.y < 1.01 && a.z < .32)
+  assert.ok(arco.length > 0)
+  const fondo = Math.min(...arco.map(a => a.y))
+  assert.ok(fondo >= .970 && fondo < .9705, 'contatto della guaina col piano')
+  for (const x of [.21,.455]) assert.ok(arco.some(a => Math.abs(a.x*s-x) < .005 && a.z < .27), 'presa scollegata')
+}
 for(const x of [-.24,.26]){
   const tasti=p.filter(a=>Math.abs(a.x-x)<.066 && a.z<-.06 && Math.abs(a.y-1.037)<1e-6)
   assert.equal(new Set(tasti.map(a=>a.x)).size,8)
