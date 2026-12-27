@@ -1,0 +1,34 @@
+# Le misure della fluidità su un computer in prestito, con una scheda vera: parte solo da questo ramo, quando cambia prove/fluido-nuvola.txt
+name: fluido
+on:
+  push:
+    branches: [claude/fluido-pc]
+    paths: [prove/fluido-nuvola.txt, .github/workflows/fluido.yml]
+permissions:
+  contents: read
+jobs:
+  misura:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci --no-audit --no-fund
+      - name: macchina
+        run: sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize; system_profiler SPDisplaysDataType; ls /Applications | grep -i chrome
+      - name: apre
+        env: { CHROME: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ANGOLO: metal }
+        run: |
+          mkdir -p prove/uscite/fluido
+          nohup npx vite > prove/uscite/fluido/vite.log 2>&1 &
+          sleep 5
+          nohup node prove/giro-fluido.mjs apri > prove/uscite/fluido/chrome.log 2>&1 &
+          for i in $(seq 1 280); do sleep 2; grep -qE "pronta in|Error" prove/uscite/fluido/chrome.log && break; done
+          grep -vE "X3577|^$" prove/uscite/fluido/chrome.log | tail -15 | cut -c1-600
+          grep -q "pronta in" prove/uscite/fluido/chrome.log
+      - name: misura
+        run: sh prove/fluido-nuvola.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: fluido, path: prove/uscite/fluido, if-no-files-found: ignore }

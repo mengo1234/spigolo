@@ -1,0 +1,4 @@
+# prima prova: la scheda è vera? quanto pesa ogni cosa?
+POSTI=saxner,bosco node prove/giro-fluido.mjs giro prima 10
+POSTI=saxner,bosco node prove/giro-fluido.mjs pesi prima
+POSTI=saxner,bosco node prove/giro-fluido.mjs foto prima

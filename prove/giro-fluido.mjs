@@ -1,0 +1,106 @@
+// Il giro della fluidità: il gioco vero in una finestra visibile, posto per posto, coi tempi di ogni fotogramma (processore e scheda separati).
+//   node prove/giro-fluido.mjs apri                 apre Chrome e tiene la montagna pronta (si lascia acceso; PORTA, SPIA=9333)
+//   node prove/giro-fluido.mjs giro nome [secondi]  misura i posti e scrive prove/uscite/fluido/nome-<misura>.json · MISURA=2560x1440|3840x2160, POSTI=saxner,bosco…, LIVELLO, SU=spento|qualita…
+//   node prove/giro-fluido.mjs foto nome            una foto per posto, a gioco fermo, sempre dalla stessa vista
+//   node prove/giro-fluido.mjs pesi nome            a gioco fermo spegne una cosa alla volta, a fotogrammi alternati, e dice quanti ms della scheda pesa (POSTI)
+//   node prove/giro-fluido.mjs tabella prima dopo   la tabella per il diario
+//   node prove/giro-fluido.mjs chiudi
+import puppeteer from 'puppeteer-core'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+const E = process.env, [, , che = 'giro', nome = 'prova', terzo] = process.argv, SPIA = E.SPIA ?? 9333, PORTA = E.PORTA ?? 5410, DOVE = 'prove/uscite/fluido'; mkdirSync(DOVE, { recursive: true })
+const [W, H] = (E.MISURA ?? '2560x1440').split('x').map(Number), LIVELLO = E.LIVELLO ?? 'estrema', SU = E.SU ?? 'spento'
+export const POSTI = ['saxner', 'bosco', 'paese', 'terrazza', 'stazione', 'seggiovia', 'festa', 'lago', 'ghiaccio', 'nevicata', 'notte', 'cadute', 'dialogo', 'veloce', 'valle']
+
+// ───── quello che gira nella pagina
+const NELLA_PAGINA = async () => {
+  const s = __s.scena, S = __s.S, gl = s.r.getContext(), X = gl.getExtension('EXT_disjoint_timer_query_webgl2'), { cadi } = await import('/src/caduta.js'), { ghiaccio } = await import('/src/neve.js')
+  const M = s.ap, dormi = (ms) => new Promise((f) => setTimeout(f, ms)), F = window.__giro = { via: false, q: [] }
+  { // i tempi: ogni fotogramma ha la sua misura della scheda, che arriva qualche fotogramma dopo
+    s.crono.via = s.crono.stop = () => {}; s.crono.leggi = () => 0
+    const vero = s.disegna.bind(s), coda = []
+    s.disegna = (dt) => { const q = F.via && X && coda.length < 12 ? gl.createQuery() : null; if (q) gl.beginQuery(X.TIME_ELAPSED_EXT, q); const c0 = performance.now(); vero(dt); F.dis = performance.now() - c0; if (q) { gl.endQuery(X.TIME_ELAPSED_EXT); coda.push([q, F.q.length]) }
+      while (coda.length && gl.getQueryParameter(coda[0][0], gl.QUERY_RESULT_AVAILABLE)) { const [a, i] = coda.shift(); if (F.q[i] && !gl.getParameter(X.GPU_DISJOINT_EXT)) F.q[i].g = gl.getQueryParameter(a, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(a) }
+      if (F.via) { const I = s.r.info; F.q.push({ d: F.dis, ch: I.render.calls, tr: I.render.triangles, pr: I.programs.length }) } }
+  }
+  const raf = window.requestAnimationFrame.bind(window); let prima = 0
+  window.requestAnimationFrame = (f) => raf(f.name !== 'ciclo' ? f : (t) => { const n = F.q.length, a = performance.now(); f(t); const k = performance.now() - a; if (F.q.length > n) { const q = F.q.at(-1); q.c = k; q.t = prima ? t - prima : 0 } prima = t })
+  const pilota = S.pilota, fermo = (d, t) => { d.v = 0; return { ...pilota(d, t), gambe: 0, busto: 0, angolazione: 0 } }, imp = (n) => M.impianti.find((i) => i.nome.startsWith(n)) ?? M.impianti[0]
+  const guarda = (x, z, da = 14, a = 0) => { const px = x + Math.sin(a) * da, pz = z - Math.cos(a) * da; S.giro.vai(px, pz, Math.atan2(x - px, -(z - pz))) }
+  const gira = (v = 0.12) => (dt) => { S.d.rotta += v * dt; S.d.v = 0 }, punto = {}
+  const posti = {
+    saxner: () => { S.giro.parti(imp('Saxner')); S.d.v = 8 },
+    bosco: () => { S.giro.vai(-538, -500, 60 * Math.PI / 180); S.pilota = fermo; return gira(0.1) },
+    paese: () => { const P = M.paese?.macchine?.posti?.[0]; const c = M.case.filter((q) => q.p).map((q) => q.p); const [x, z] = window.__paese ?? (P ? [P.x, P.z] : c[0]); S.giro.vai(x, z, 0); S.pilota = fermo; return gira() },
+    terrazza: () => { const q = S.R.extra.festa.posti.find((o) => o.nome.startsWith('Kalcher')) ?? S.R.extra.festa.posti[1]; guarda(q.x, q.z, 13, 0.6); S.pilota = fermo; return gira(0.08) },
+    stazione: () => { const i = imp('Saxner'); guarda(i.valle[0], i.valle[1], 19, Math.atan2(i.valle[0] - i.monte[0], -(i.valle[1] - i.monte[1])) + 0.5); S.pilota = fermo; S.giro.riposo = 1e9; return gira(0.08) },
+    seggiovia: () => { S.giro.sali(imp('Saxner')); document.body.classList.add('seggiovia') },
+    festa: () => { const q = S.R.extra.festa.posti.find((o) => o.nome.startsWith('Ratsch')) ?? S.R.extra.festa.posti[0]; guarda(q.x, q.z, 10, 2.4); S.pilota = fermo; return gira(0.08) },
+    lago: () => { const [x, z] = M.paesaggio.centro, q = M.paesaggio.contorno.reduce((a, b) => (Math.hypot(b[0] - 545, b[1] - 540) < Math.hypot(a[0] - 545, a[1] - 540) ? b : a)), d = Math.hypot(x - q[0], z - q[1]); S.giro.vai(q[0] - (x - q[0]) / d * 5, q[1] - (z - q[1]) / d * 5, Math.atan2(x - q[0], -(z - q[1]))); S.pilota = fermo; return gira(0.05) },
+    ghiaccio: () => { let v = 0, q = punto.g; if (!q) { const m = {}; for (const P of M.M.piste) for (const [a, b] of P.p) { M.piste.vicina(a, b, m); const g = m.margine > 3 ? ghiaccio(M, a, b, m.margine) : 0; if (g > v) { v = g; q = punto.g = [a - m.tx * 30, b - m.tz * 30, Math.atan2(m.tx, -m.tz)] } } } S.giro.vai(...(q ?? [-420, -330, 0])); S.d.v = 6 },
+    nevicata: () => { M.cielo.meteo('nevicata', 0); M.nevicata.imposta({ posata: 0.6, addosso: 0.6, pista: 0.4, fuori: 0.6 }); S.giro.parti(imp('Rinner')); S.d.v = 8 },
+    notte: () => { M.cielo.ora(20.5, 0); S.giro.parti(imp('Saxner')); S.d.v = 6 },
+    cadute: () => { S.giro.parti(imp('Saxner')); S.d.v = 12; let t = 2; return (dt) => { if ((t -= dt) < 0 && !S.d.caduta && !S.giro.salita) { t = 5.5; S.d.v = Math.max(9, S.d.v); S.d.immune = 0; cadi(S.d, 'interno', 1, true) } } },
+    dialogo: () => { const H = S.R.extra.vivi.H, g = H.storia.datori[0]; S.giro.vai(g.x + 3, g.z + 3, Math.atan2(-3, 3)); S.pilota = fermo; let t = 1; return (dt) => { S.d.v = 0; if (!H.dialogo && (t -= dt) < 0) { t = 3; H.comando('parla') } } },
+    veloce: () => { S.giro.parti(imp('Rinner')); S.d.v = 18; return () => { if (!S.giro.salita && !S.d.caduta) { S.d.v = Math.max(S.d.v, 17); S.d.immune = 1 } } },
+    valle: () => { const g = [...M.M.piste].sort((a, b) => b.p.length - a.p.length)[0], a = g.p[2], b = g.p[4]; S.giro.vai(a[0], a[1], Math.atan2(b[0] - a[0], -(b[1] - a[1]))); S.d.v = 9; return () => { if (!S.giro.salita && !S.d.caduta) { S.d.v = Math.max(S.d.v, 9); S.d.immune = 1 } } },
+  }
+  let ogni = null; { const passo = S.giro.passo.bind(S.giro); S.giro.passo = (m, dt) => { const r = passo(m, dt); ogni?.(dt); return r } }
+  F.vai = async (n) => {
+    S.R.extra.vivi.H.interrompi?.(); S.giro.salita = null; S.giro.riposo = 2; S.d.caduta = null; S.pilota = pilota; S.durata = 1e9; ogni = null; document.body.classList.remove('seggiovia'); if (M.cielo.nome !== 'sereno') { M.cielo.meteo('sereno', 0); M.nevicata.imposta({ posata: 0, addosso: 0, pista: 0, fuori: 0 }) } M.cielo.auto = false; if (Math.abs(M.cielo.h - 11) > 0.01) M.cielo.ora(11, 0)
+    s.salta = true; ogni = posti[n]() ?? null; s.trAp?.azzera?.(); M.prepara(S.d.x, S.d.z); await M.pronto; s.salta = true; if (S.fase !== 'scia') S.fase = 'scia'
+  }
+  /** Tutto fermo in un posto: chi scia non si muove, la camera nemmeno. */
+  F.fermo = async (n) => { await F.vai(n); const g = [S.d.x, S.d.z, S.d.rotta], sale = !!S.giro.salita; ogni = () => { if (!sale) { S.d.x = g[0]; S.d.z = g[1]; S.d.rotta = g[2] } S.d.v = 0 }; if (!sale) S.pilota = fermo; const t0 = performance.now(); while (performance.now() - t0 < 3500 || (!s.guardia.libera && performance.now() - t0 < 12000)) await dormi(100) }
+  F.foto = async (n) => { await F.fermo(n); s.ritrae(); return s.r.domElement.toDataURL('image/jpeg', 0.92) }
+  F.pesi = async (n, giri = 9) => {
+    const { qualita } = await import('/src/qualita.js'), Q = qualita.ora, R = s.r, f = s.finitura; await F.fermo(n); const passo = s.passo; s.passo = () => {}; await dormi(300)
+    const punto = new Uint8Array(4), una = async () => { if (!X) { const c = performance.now(); R.info.autoReset = false; R.info.reset(); s.ritrae(); const cpu = performance.now() - c; R.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, punto); return [performance.now() - c, cpu, R.info.render.triangles, R.info.render.calls] } // dove il browser non dice i tempi della scheda si aspetta che abbia finito
+      const q = gl.createQuery(); gl.beginQuery(X.TIME_ELAPSED_EXT, q); const c = performance.now(); R.info.autoReset = false; R.info.reset(); s.ritrae(); const cpu = performance.now() - c; gl.endQuery(X.TIME_ELAPSED_EXT); gl.flush(); const t0 = performance.now(); while (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE) && performance.now() - t0 < 3000) await dormi(1); const g = gl.getParameter(X.GPU_DISJOINT_EXT) ? 0 : gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(q); return [g, cpu, R.info.render.triangles, R.info.render.calls] }
+    const num = (k, v) => [() => { const p = Q[k]; Q[k] = v; return () => { Q[k] = p } }], B = M.boschi, nascondi = (L) => [() => { const v = L.filter((o) => o?.visible); for (const o of v) o.visible = false; return () => { for (const o of v) o.visible = true } }]
+    const chi = { 'ombre vicine': [() => { const l = M.sole.shadow; l.autoUpdate = false; l.needsUpdate = false; return () => { l.autoUpdate = true } }], 'ombre di contatto': num('contatto', 0), 'angoli e tutto il resto': num('ao', 0), rimbalzo: num('rimbalzo', 0), riflessi: num('specchi', 0), bagliore: [() => { const a = [Q.bagliore, Q.raggi]; Q.bagliore = Q.raggi = 0; return () => { [Q.bagliore, Q.raggi] = a } }], raggi: num('raggi', 0), 'campioni 4→1': [() => { const c = f.campioni; f.campioni = 0; return () => { f.campioni = c } }, true], 'alta gamma': [...num('gamma', 0), true],
+      'alberi vicini': nascondi([...(B?.modelli ?? []), ...(B?.ricchi ?? [])]), 'alberi medi': nascondi(B?.leggeri ?? []), 'alberi lontani': nascondi([...(B?.lontani?.values() ?? [])]), gente: nascondi([...(M.persone?.gruppi ?? []).map((o) => o.gruppo), ...(S.gente?.lista ?? []).map((o) => o.g)]), 'chi scia': nascondi([s.tu.gruppo]), cielo: nascondi([M.volta]) }
+    const out = {}; for (let i = 0; i < 4; i++) await una()
+    for (const [k, [spegni, rifa]] of Object.entries(chi)) { const a = [], b = []; if (rifa) { for (let i = 0; i < giri; i++) a.push(await una()); const torna = spegni(); await una(); await una(); for (let i = 0; i < giri; i++) b.push(await una()); torna(); await una(); await una() } else for (let i = 0; i < giri; i++) { a.push(await una()); const torna = spegni(); b.push(await una()); torna() }
+      const m = (L, j) => L.map((q) => q[j]).filter((v) => v > 0).sort((x, y) => x - y)[L.length >> 1] ?? 0; out[k] = [m(a, 0), m(b, 0), m(a, 1) - m(b, 1), m(a, 2) - m(b, 2), m(a, 3) - m(b, 3)] }
+    s.passo = passo; return out
+  }
+  F.regola = (l, su) => { s.bloccaQualita = true; s.scegli(l); if (s.ingrandisce !== su) s.ingrandimento(su) }
+  F.dati = () => { const T = s.r.domElement, i = s.r.info; return { gpu: s.macchina.gpu, cronometro: !!X, tela: [T.width, T.height], disegna: s.nitida.foto ? [s.nitida.w, s.nitida.h] : [T.width, T.height], dpr: devicePixelRatio, finestra: [innerWidth, innerHeight], geometrie: i.memory.geometries, immagini: i.memory.textures, js: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6), campioni: s.finitura.campioni } }
+  F.conta = async (secondi) => { F.q = []; prima = 0; F.via = true; await dormi(secondi * 1000); F.via = false; await dormi(300); return F.q }
+}
+// ───── fuori dalla pagina
+const pct = (v, q) => { const a = [...v].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(a.length * q))] ?? 0 }, media = (v) => v.reduce((a, b) => a + b, 0) / (v.length || 1)
+function conti(q) {
+  q = q.slice(2).filter((o) => o.t > 0); const t = q.map((o) => o.t), g = q.map((o) => o.g).filter((v) => v > 0), peggiori = [...t].sort((a, b) => b - a).slice(0, Math.max(1, Math.round(t.length / 100)))
+  return { quadri: q.length, fps: 1000 / media(t), peggio1: 1000 / media(peggiori), max: Math.max(...t), lunghi: t.filter((v) => v > 34).length, cpu: pct(q.map((o) => o.c), 0.5), cpu99: pct(q.map((o) => o.c), 0.99), gpu: pct(g, 0.5), gpu99: pct(g, 0.99), chiamate: pct(q.map((o) => o.ch), 0.5), triangoli: pct(q.map((o) => o.tr), 0.5), programmi: q.at(-1)?.pr }
+}
+const aggancia = async () => { const b = await puppeteer.connect({ browserURL: `http://127.0.0.1:${SPIA}`, defaultViewport: null, protocolTimeout: 300000 }), p = (await b.pages()).find((q) => q.url().includes(`:${PORTA}`)); return [b, p] }
+export async function pronta(p) {
+  await p.evaluateOnNewDocument(() => localStorage.setItem('spigolo', JSON.stringify({ pratico: true, scelto: true, modo: 'joystick', attrezzo: 'sci', voce: false, qualita: 'estrema', opz: { upscaling: 'spento' } })))
+  await p.goto(`http://127.0.0.1:${PORTA}/`, { timeout: 120000 }); await p.waitForFunction('window.__s?.scena?.mondo && document.body.dataset.vivo', { timeout: 240000 })
+  await p.evaluate(() => { __s.scena.bloccaQualita = true; document.getElementById('giretto').click() }); await p.waitForFunction('__s.S?.fase === "scia" && !document.body.classList.contains("sipario") && __s.S.gente?.pronti', { timeout: 280000 }); await p.evaluate(NELLA_PAGINA)
+}
+if (che === 'apri') {
+  const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: false, defaultViewport: null, protocolTimeout: 300000, args: [`--remote-debugging-port=${SPIA}`, '--start-fullscreen', '--ignore-gpu-blocklist', '--force_high_performance_gpu', ...(E.ANGOLO ? [`--use-angle=${E.ANGOLO}`] : []), '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] })
+  const p = (await b.pages())[0]; p.on('pageerror', (e) => console.log('ERR', e.message)); p.on('console', (m) => { if (m.type() === 'error') console.log('·', m.text().slice(0, 500)) })
+  const cd = await p.createCDPSession(); await cd.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false })
+  const t = Date.now(); await pronta(p); console.log('pronta in', ((Date.now() - t) / 1000).toFixed(0), 's', JSON.stringify(await p.evaluate(() => __giro.dati()))); await new Promise((r) => b.on('disconnected', r)); process.exit(0)
+} else if (che === 'tabella') {
+  const leggi = (n) => { try { return JSON.parse(readFileSync(`${DOVE}/${n}.json`, 'utf8')) } catch { return null } }, A = leggi(nome), B = terzo && leggi(terzo), n = (v, k = 1) => v.toFixed(k).replace('.', ',')
+  console.log(`| Posto | fps | 1% peggiore | processore ms | scheda ms | chiamate | triangoli | memoria |\n|---|---|---|---|---|---|---|---|`)
+  for (const k in A.posti) { const a = A.posti[k], c = B?.posti[k], f = (g) => (c ? `${g(a)} → ${g(c)}` : g(a)); console.log(`| ${k} | ${f((o) => n(o.fps))} | ${f((o) => n(o.peggio1))} | ${f((o) => n(o.cpu))} | ${f((o) => n(o.gpu))} | ${f((o) => String(o.chiamate))} | ${f((o) => n(o.triangoli / 1e6) + ' M')} | ${f((o) => o.js + ' MB')} |`) }
+} else {
+  const [b, p] = await aggancia()
+  if (che === 'chiudi') { await b.close(); process.exit(0) }
+  if (che === 'ricarica') { const t = Date.now(); await pronta(p); console.log('pronta in', ((Date.now() - t) / 1000).toFixed(0), 's') }
+  const cd = await p.createCDPSession(); await p.bringToFront(); await cd.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false }); await new Promise((r) => setTimeout(r, 400)); await p.evaluate((l, su) => __giro.regola(l, su), LIVELLO, SU)
+  const scelti = E.POSTI?.split(',') ?? POSTI
+  if (che === 'giro' || che === 'ricarica') {
+    const dati = await p.evaluate(() => __giro.dati()), out = { dati, livello: LIVELLO, su: SU, posti: {} }; console.log(JSON.stringify(dati)); const nomeFile = `${DOVE}/${nome}-${W}x${H}.json`
+    for (const n of scelti) { await p.evaluate((q) => __giro.vai(q), n); await new Promise((r) => setTimeout(r, +(E.ATTESA ?? 5) * 1000)); const c = conti(await p.evaluate((t) => __giro.conta(t), +(terzo ?? 10))); c.js = (await p.evaluate(() => __giro.dati())).js; out.posti[n] = c; writeFileSync(nomeFile, JSON.stringify(out, null, 1))
+      console.log(`${n.padEnd(10)} fps ${c.fps.toFixed(1).padStart(5)} · 1% ${c.peggio1.toFixed(1).padStart(5)} · max ${c.max.toFixed(0).padStart(4)} ms · cpu ${c.cpu.toFixed(1).padStart(5)} (${c.cpu99.toFixed(0)}) · scheda ${c.gpu.toFixed(1).padStart(6)} (${c.gpu99.toFixed(0)}) · ${c.chiamate} ch · ${(c.triangoli / 1e6).toFixed(2)} M · ${c.js} MB`) }
+  }
+  if (che === 'foto') for (const n of scelti) { const u = await p.evaluate((q) => __giro.foto(q), n); writeFileSync(`${DOVE}/${nome}-${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')); console.log('foto', n) }
+  if (che === 'pesi') { const T = {}; for (const n of scelti) { const o = T[n] = await p.evaluate((q) => __giro.pesi(q), n); console.log(`\n■ ${n} (${Object.values(o)[0][0].toFixed(1)} ms)`); for (const [k, [a, c, cpu, tr, ch]] of Object.entries(o).sort((x, y) => (y[1][0] - y[1][1]) - (x[1][0] - x[1][1]))) console.log(`  ${k.padEnd(24)} scheda ${(a - c).toFixed(1).padStart(6)} ms · processore ${cpu.toFixed(1).padStart(5)} ms · ${(tr / 1e6).toFixed(2)} M · ${ch} ch`) } writeFileSync(`${DOVE}/${nome}-pesi-${W}x${H}.json`, JSON.stringify(T, null, 1)) }
+  b.disconnect(); process.exit(0)
+}
