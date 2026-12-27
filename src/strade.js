@@ -218,7 +218,7 @@ function una({ p, largo }, id, q, altra, aggancia) {
       const g = (d) => q.suolo(...su(k, s, m + d))
       let P
       if (t === 'aperto') P = [[0, -0.005, BIANCO], [0.2, -0.03, ORLO], [0.4, -0.06, ORLO], [0.6, -0.1, ORLO], [0.7, -0.15, ORLO], [0.8, -0.2, ORLO]]
-      else if (t === 'piazza' && (MUCCHIO[tipo[k - 1]] || MUCCHIO[tipo[k + 1]])) P = [0, 0.24, 0.62, 1.08, 1.5, largo2].map((d) => [d, g(d) + (d ? 0.07 : 0.11) - y, d ? NEVE : ORLO]) // dove il mucchio finisce sul piazzale si stende largo e piatto, e l'asfalto ci passa sopra: stretto faceva un ventaglio di spigoli
+      else if (t === 'piazza' && (MUCCHIO[tipo[k - 1]] || MUCCHIO[tipo[k + 1]])) P = [0, 0.24, 0.62, 1.08, 1.5, largo2].map((d) => [d, g(d) + (d ? -0.05 - 0.1 * Math.min(1, d) : 0.11) - y, d ? NEVE : ORLO]) // dove il mucchio finisce sul piazzale si stende e scende sotto l'asfalto: stretto faceva un ventaglio di spigoli, sopra un tappeto tagliato
       else if (t === 'piazza') { const e = q.suolo(...su(k, s, m)) + 0.12 - y; P = [0, 0.02, 0.04, 0.06, 0.08, 0.1].map((d, i) => [d, e - 0.02 * i, ORLO]) } // sul piazzale l'asfalto continua
       else if (t === 'piano') P = [[0, -0.005, ORLO], [0.24 + 0.16 * caso(k, 5), alto * 0.42, NEVE], [0.62 + 0.22 * caso(k, 6), alto * (0.78 + 0.2 * caso(k, 7)), NEVE], [1.08 + 0.2 * onda, alto * (0.74 + 0.22 * caso(k, 8)), NEVE], [1.5, alto * 0.36 + 0.55 * Math.max(-0.1, Math.min(0.9, g(1.5) - y)), NEVE], [largo2, Math.min(0.9, g(largo2) - y - 0.12), NEVE]]
       else if (t === 'marciapiede' && q.pulito?.(...su(k, s, m + 2.6))) { const e = g(2.3) + 0.09 - y; P = [[0, -0.005, ORLO], [0.05, -0.05, ORLO], [1.6, -0.05, ORLO], [1.72, -0.04, ORLO], [2.3, e, ORLO], [2.9, g(2.9) + 0.05 - y, ORLO]] } // fermata e parcheggi: niente neve in mezzo
