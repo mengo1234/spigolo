@@ -26,7 +26,7 @@ export function rampa(via, m) {
     const d = (x - q.x) * q.nx + (z - q.z) * q.nz - m, a = scosto(x, z); if (d < d0 || d > LUNGA || a > LARGA) return -1e9
     return q.y - 0.025 - 0.27 * Math.max(0, d) - 0.44 * Math.max(0, a - 1.7 + 0.35 * Math.sin(x * 1.1 + z * 0.8) * Math.min(1, Math.max(0, a - 1.7))) * Math.min(1, Math.max(0, d) / 1.6) - 0.12 * Math.max(0, d - 7.5) ** 2
   }
-  const f = (x, z, h) => { if (x < x0 || x > x1 || z < z0 || z > z1) return h; const q = quota(x, z, 0); return q > h ? q : h }
+  const f = (x, z, h) => { if (!(x >= x0 && x <= x1 && z >= z0 && z <= z1)) return h /* anche per chi arriva senza numeri */; const q = quota(x, z, 0); return q > h ? q : h }
   f.stendi = (W, suolo) => {
     const T = P.filter((q) => Math.abs(q.x - c.x) < LARGA + 1), N = 24, bianca = new THREE.Color(0xf1f5fc), righe = T.map((q) => Array.from({ length: N + 1 }, (_, i) => { const d = m + 0.04 + (LUNGA + 0.4) * i / N, x = q.x + q.nx * d, z = q.z + q.nz * d, h = quota(x, z), s = suolo(x, z); return W.punto(x, h >= s - 0.004 ? h + 0.012 : s - 0.07, z, 0.8 + 0.16 * (0.5 + 0.5 * Math.sin(x * 0.7)), z / 3, bianca) }))
     for (let k = 0; k + 1 < righe.length; k++) for (let i = 0; i < N; i++) W.faccia(righe[k][i], righe[k][i + 1], righe[k + 1][i + 1], righe[k + 1][i])
