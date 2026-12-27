@@ -320,5 +320,8 @@
   "esterni/stanze dietro i vetri": { "prima": 4, "dopo": 8.5, "foglio": "rifugi-insegne-vetri.jpg", "nota": "Dieci stanze costruite in 3D, in scala e con la profondità. Molto di sbieco le righe del pavimento si piegano un poco." },
   "esterni/striscione e bandierine": { "prima": 3, "dopo": 8.5, "foglio": "striscione-vento.jpg", "nota": "Tela appesa al cavo coi moschettoni, la muove il vento del posto." },
   "esterni/facciata a valle": { "prima": 6, "dopo": 8.5, "foglio": "stazioni-esterni.jpg", "nota": "Finestre a nastro con le tende a lamelle, scossalina, pluviali, lampade. Gli uffici dietro restano semplici." },
-  "esterni/vele a monte": { "prima": 4, "dopo": 8.5, "foglio": "stazioni-esterni.jpg", "nota": "Vele a goccia con stecca e base, mosse dal vento." }
+  "esterni/vele a monte": { "prima": 4, "dopo": 8.5, "foglio": "stazioni-esterni.jpg", "nota": "Vele a goccia con stecca e base, mosse dal vento." },
+  "stazione/finestre-nastro": {"prima": 3, "dopo": 8, "foglio": "rifugi-26-stazione-finestre.jpg", "nota": "Vetro scuro con telaio, ante e davanzale al posto dei riquadri bianchi"},
+  "bosco/posizioni": {"prima": 3, "dopo": 9, "foglio": "rifugi-27-alberi-montagna.jpg", "nota": "Ogni albero dove sta davvero: rilievo laser della Provincia e foto aerea 2023. Le specie restano decise dalla quota."},
+  "piste/tracciati": {"prima": 5, "dopo": 8, "foglio": "rifugi-28-piste-vere.jpg", "nota": "Nel bosco centro e larghezza seguono il corridoio vero. Sui prati alti resta la larghezza fissa."}
 }

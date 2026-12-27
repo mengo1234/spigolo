@@ -8,7 +8,6 @@ import { Cielo } from './cielo.js'
 import { OmbreLontane } from './ombre-lontane.js'
 import { Suolo } from './suolo.js'
 import { Bosco } from './alberi.js'
-import { inPaese } from './alberi-paese.js'
 import { Mughi } from './mughi.js'
 import { sottoTorre, torreScoiattoli } from './torre-scoiattoli.js'
 import { Impianti, annesso, ANNESSI, inStazione } from './impianti.js'
@@ -51,10 +50,10 @@ export async function scaricaRacines() {
     const g = await fetch(base + nome).then((r) => r.arrayBuffer()), primi = new Uint8Array(g, 0, 2)
     return primi[0] === 0x1f && primi[1] === 0x8b ? new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : g
   }
-  const [M, b, alberi, paesaggio] = await Promise.all([fetch(base + 'mappa.json').then((r) => r.json()), scarica('rilievo.dat'), scarica('bosco.dat'), scaricaPaesaggio(base)])
+  const [M, b, selva, piante, paesaggio] = await Promise.all([fetch(base + 'mappa.json').then((r) => r.json()), scarica('rilievo.dat'), scarica('bosco.dat'), scarica('alberi.dat'), scaricaPaesaggio(base)])
   const d = new Uint16Array(b)
   const leggi = (da, w, h) => { const q = new Float32Array(w * h); for (let j = 0; j < h; j++) { let s = 0; for (let i = 0; i < w; i++) { s = (s + d[da + j * w + i]) & 0xffff; q[j * w + i] = s / 10 + 500 - M.h0 } } return q }
-  return { M, vicino: leggi(0, M.w, M.h), bosco: new Uint8Array(alberi), paesaggio } // le montagne lontane stanno in paesaggio.dat
+  return { M, vicino: leggi(0, M.w, M.h), bosco: new Uint8Array(selva), piante: new Uint8Array(piante), paesaggio } // le montagne lontane stanno in paesaggio.dat
 }
 
 /** La rete delle piste: quanto sei lontano dal centro della più vicina, e da che parte scende. */
@@ -63,7 +62,7 @@ export class Piste {
     this.lista = piste; this.celle = new Map()
     piste.forEach((p, i) => { for (let k = 0; k + 1 < p.p.length; k++) {
       const [ax, az] = p.p[k], [bx, bz] = p.p[k + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.2) continue
-      const s = { ax, az, tx: (bx - ax) / L, tz: (bz - az) / L, L, w: p.w, i }, m = p.w / 2 + 16
+      const s = { ax, az, tx: (bx - ax) / L, tz: (bz - az) / L, L, w: p.l?.[k] ?? p.w, cala: p.l ? (p.l[k + 1] - p.l[k]) / L : 0, i }, m = Math.max(s.w, s.w + s.cala * L) / 2 + 16 // `l`: la larghezza vera punto per punto (strumenti/piste-laser.py)
       for (let cx = Math.floor((Math.min(ax, bx) - m) / 60); cx <= Math.floor((Math.max(ax, bx) + m) / 60); cx++) for (let cz = Math.floor((Math.min(az, bz) - m) / 60); cz <= Math.floor((Math.max(az, bz) + m) / 60); cz++) {
         const key = cx * 4096 + cz; let c = this.celle.get(key); if (!c) this.celle.set(key, (c = [])); c.push(s)
       }
@@ -75,8 +74,8 @@ export class Piste {
     Object.assign(out, this.vuoto)
     const c = this.celle.get(Math.floor(x / 60) * 4096 + Math.floor(z / 60)); if (!c) return out
     for (const s of c) {
-      const dx = x - s.ax, dz = z - s.az, t = Math.min(s.L, Math.max(0, dx * s.tx + dz * s.tz)), ex = dx - s.tx * t, ez = dz - s.tz * t, d = Math.hypot(ex, ez), m = s.w / 2 - d
-      if (m > out.margine) { out.margine = m; out.lat = d * Math.sign(ex * s.tz - ez * s.tx || 1); out.i = s.i; out.tx = s.tx; out.tz = s.tz; out.w = s.w }
+      const dx = x - s.ax, dz = z - s.az, t = Math.min(s.L, Math.max(0, dx * s.tx + dz * s.tz)), ex = dx - s.tx * t, ez = dz - s.tz * t, d = Math.hypot(ex, ez), w = s.w + s.cala * t, m = w / 2 - d
+      if (m > out.margine) { out.margine = m; out.lat = d * Math.sign(ex * s.tz - ez * s.tx || 1); out.i = s.i; out.tx = s.tx; out.tz = s.tz; out.w = w }
     }
     return out
   }
@@ -85,7 +84,7 @@ export class Piste {
 const sottoStrada = (T, x, z) => { let t = 1e9; for (const [a, b, nx, nz, m, y] of T) { const dx = x - a, dz = z - b; if (Math.abs(dx * nz - dz * nx) > 2.7) continue; const e = Math.max(0, Math.abs(dx * nx + dz * nz) - m - 1.4); t = Math.min(t, y - 0.12 + e * 1.2 + e * e * 0.3) } return t }
 export class Aperto {
   constructor(renderer, dati) {
-    this.r = renderer; this.M = dati.M; this.q = dati.vicino; this.selva = dati.bosco
+    this.r = renderer; this.M = dati.M; this.q = dati.vicino; this.selva = dati.bosco; this.rilevate = dati.piante
     const M = this.M; this.min = [M.x0, M.z0]; this.max = [M.x0 + (M.w - 1) * M.passo, M.z0 + (M.h - 1) * M.passo]
     this.scena = new THREE.Scene(); this.scena.fog = new THREE.FogExp2(new THREE.Color(0.36, 0.53, 0.83), 0.000085)
     this.piste = new Piste(M.piste); this._p = {}; const p = {}; this.mossa = new NeveMossa((x, z) => this.quotaNeve(x, z, this.piste.vicina(x, z, p).margine) + (this.gobbe?.alza(x, z) ?? 0)) // la neve spostata dai mezzi
@@ -213,8 +212,7 @@ export class Aperto {
     }
   }
 
-  /** Quanto è fitto il bosco qui (0–1): sotto il limite degli alberi, fuori da piste, impianti e spiazzi. */
-  /** Quanto è bosco (0–1) secondo i contorni di OpenStreetMap, o −1 se fuori dalla zona scaricata. */
+  /** Quanto è coperto dalle chiome (0–1), dal rilievo laser (strumenti/alberi-laser.py; più lontano dai contorni di OpenStreetMap), o −1 se fuori dalla zona scaricata. */
   coperto(x, z) {
     const B = this.M.bosco, i = (x - B.x0) / B.passo, j = (z - B.z0) / B.passo
     if (i < 0 || j < 0 || i >= B.w - 1 || j >= B.w - 1) return -1
@@ -222,15 +220,25 @@ export class Aperto {
     return ((q[k] * (1 - u) + q[k + 1] * u) * (1 - v) + (q[k + B.w] * (1 - u) + q[k + B.w + 1] * u) * v) / 255
   }
 
+  /** Gli alberi veri in un riquadro, uno per uno: [x, z, altezza], dal rilievo laser della Provincia di Bolzano e dalla foto aerea del 2023. */
+  * alberiRilevati(x0, z0, lato) {
+    const A = this.M.alberi, q = this.rilevate; if (!A || !q) return // le prove che montano solo un pezzo di mondo
+    const n = A.w * A.h, s = A.passo, i0 = Math.max(0, Math.floor((x0 - A.x0) / s)), i1 = Math.min(A.w - 1, Math.floor((x0 + lato - A.x0) / s)), j1 = Math.min(A.h - 1, Math.floor((z0 + lato - A.z0) / s))
+    for (let j = Math.max(0, Math.floor((z0 - A.z0) / s)); j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const k = j * A.w + i; if (!q[k]) continue
+      const o = q[n + k], x = A.x0 + (i + ((o >> 4) + 0.5) / 16) * s, z = A.z0 + (j + ((o & 15) + 0.5) / 16) * s
+      if (x >= x0 && z >= z0 && x < x0 + lato && z < z0 + lato) yield [x, z, q[k] * 0.18]
+    }
+  }
+
+  /** Quanto è fitto il bosco qui (0–1): fuori da piste, impianti e spiazzi. */
   bosco(x, z, h, margine) {
     if (margine > -4 || sottoTorre(x, z) || this.paese?.occupato(x, z) || (Math.abs(x - this.paesaggio.centro[0]) < 110 && this.paesaggio.riva(x, z) < 8)) return 0
     const vero = this.coperto(x, z)
     for (const i of this.impianti) { const dx = x - i.valle[0], dz = z - i.valle[1], t = dx * i.ux + dz * i.uz; if (t > -22 && t < i.L + 22 && Math.abs(dx * i.uz - dz * i.ux) < 10) return 0 }
     for (const i of this.impianti) if (Math.hypot(x - i.valle[0], z - i.valle[1]) < 34 || Math.hypot(x - i.monte[0], z - i.monte[1]) < 34) return 0 // spiazzo delle stazioni
     for (const r of this.M.rifugi) if (Math.abs(x - r.p[0]) < 30 && Math.abs(z - r.p[1]) < 30) return 0
-    // dentro il bosco vero qualche radura; fuori, solo qualche pianta isolata sotto i 2100 m
-    const radure = 0.72 + 0.28 * smooth(0.3, 0.55, rumore(x / 47, z / 47 + 7)), sparsi = !inPaese(x, z) && h + this.M.h0 < 2100 && rumore(x / 90 + 3, z / 90) > 0.68 ? 0.05 : 0
-    return Math.max(vero * radure * 0.95, sparsi) * smooth(-4, -11, margine)
+    return Math.max(0, vero) * 0.95 * smooth(-4, -11, margine) // le radure e le piante isolate sono quelle vere
   }
 
   // ───────── Luce e cielo

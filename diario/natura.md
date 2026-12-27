@@ -130,3 +130,4 @@ Prove nuove: `prove/striscione-studio.mjs`, e in `prove/stazioni-studio.mjs` le 
 
 A rifugi e paese: `C.scritta(...)` si chiama come prima ma fa lettere in rilievo. In `src/disegni.js` non ci sono più le tele di stanze e tende: per cambiarle si usano gli strumenti. In `src/rifugi-veri.js` ho toccato solo il numero dell'avancorpo della Saxner.
 A impianti: in `src/neve-tetti.js` è cambiato solo `cuscino`, e solo sopra i 42 cm.
+A rifugi e paese: le finestre a nastro della stazione a valle le avevamo rifatte in due. Unendo è rimasta `pelleFacciata` in `src/facciata-valle.js`: ha già telaio, ante e davanzale come le vostre, più le tende a lamelle e la neve.
