@@ -1,14 +1,10 @@
-# ultima verifica: il main del 27 dicembre (porta 5411) contro questo ramo (5410), a turno sulla stessa macchina; e le prove nel browser
+# ultima verifica, seconda metà: foto prima e dopo, 4K su macchine separate, e la stazione da sola
 G="node prove/giro-fluido.mjs"; P=7a6bfa031c727f19df7cc1ece35f75c692f8fcd4; D=prove/uscite/fluido
-if [ $GRUPPO = 1 ]; then
-  $G chiudi || true
-  for V in pc piedi; do for T in prova-scheda-gioco impostazioni-gioco; do VISTA=$V node prove/$T.mjs > $D/$T-$V.txt 2>&1; echo "■ $T $V uscita $?"; grep -E "^NO|Error" $D/$T-$V.txt | head -12; tail -2 $D/$T-$V.txt; done; done; exit 0
-fi
 git fetch -q --depth 1 origin $P; git worktree add -q ../prima $P; cp -cR node_modules ../prima/node_modules; (cd ../prima && nohup npx vite --port 5411 --strictPort > /tmp/prima.log 2>&1 &); sleep 6
 va() { PORTA=$1; export PORTA; node prove/scatti-fluido.mjs va $1; POSTI=nessuno $G ricarica vuota 1 | grep -E "pronta|Error"; }
-if [ $GRUPPO = 5 ]; then
-  export POSTI=saxner,bosco,paese,festa,seggiovia
-  export PORTA=5410; $G foto adesso; MISURA=3840x2160 $G giro adesso-a 8; va 5411; $G foto prima; MISURA=3840x2160 $G giro prima-a 8; $G foto prima2; va 5410; $G foto adesso2; exit 0
-fi
-case $GRUPPO in 2) export POSTI=saxner,bosco,paese,terrazza,stazione;; 3) export POSTI=seggiovia,festa,lago,ghiaccio,nevicata;; 4) export POSTI=notte,cadute,dialogo,veloce,valle;; esac
-export PORTA=5410; $G giro adesso-1 10; va 5411; $G giro prima-1 10; va 5410; $G giro adesso-2 10; va 5411; $G giro prima-2 10; va 5410; $G giro adesso-3 10; va 5411; $G giro prima-3 10
+case $GRUPPO in
+1) export POSTI=saxner,bosco,paese,festa; va 5411; $G foto prima; va 5410; $G foto adesso; va 5411; $G foto prima2;;
+2) export POSTI=saxner,bosco MISURA=3840x2160 PORTA=5410; for i in 1 2 3; do $G giro adesso-$i 12; done;;
+3) export POSTI=saxner,bosco; va 5411; export MISURA=3840x2160; for i in 1 2 3; do $G giro prima-$i 12; done;;
+*) export POSTI=stazione,paese ATTESA=15 PORTA=5410; for i in 1 2 3 4; do $G giro adesso-$i 15; va 5411; $G giro prima-$i 15; va 5410; done;;
+esac
