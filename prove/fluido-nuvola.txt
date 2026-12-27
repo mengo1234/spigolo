@@ -1,14 +1,11 @@
-# scatti, quarta prova: il gioco di prima (porta 5411) e quello di adesso (5410), caricati da capo a turno sulla stessa macchina
-export LIVELLO=alta MISURA=1280x720 POSTI=festa,terrazza,veloce
+# scatti, quinta prova, quante volte la scheda perde il contesto: il gioco di prima (porta 5411) e quello di adesso (5410), caricati da capo a turno sulla stessa macchina
+export LIVELLO=alta MISURA=1280x720 POSTI=festa,terrazza
 S="node prove/scatti-fluido.mjs"; git fetch -q --depth 1 origin 8aa9d124c77972f369f65f8a9ddd93d53fd334db; git worktree add -q ../prima 8aa9d124c77972f369f65f8a9ddd93d53fd334db; cp -cR node_modules ../prima/node_modules
 (cd ../prima && nohup npx vite --port 5411 --strictPort > /tmp/prima.log 2>&1 &); sleep 6; cat /tmp/prima.log
 su() { PORTA=$1; export PORTA; $S va $1; POSTI=saxner node prove/giro-fluido.mjs ricarica vuota 1 | grep pronta; }
-foto() { POSTI=saxner,paese,terrazza node prove/giro-fluido.mjs foto $1; }
-$S misura adesso 18; foto adesso1
-su 5411; $S misura prima 18; foto prima1
-su 5410; $S misura adesso 18; foto adesso2
-su 5411; $S misura prima 18; foto prima2
-su 5410; $S misura adesso 18; foto adesso3
-su 5411; $S misura prima 18; foto prima3
-su 5410; $S misura adesso 18
-su 5410; $S misura adesso 18
+INIZIO=$(date +%s); C=5410; N=0
+while [ $(( $(date +%s) - INIZIO )) -lt 1680 ]; do
+  N=$((N+1)); [ $C = 5410 ] && V=adesso || V=prima; [ $N = 1 ] || su $C 2>&1 | grep -E "pronta|Error" ; PORTA=$C $S misura $V 14 > /tmp/m.txt 2>&1; grep "■" /tmp/m.txt; grep -qE "MISURA|NULLA" /tmp/m.txt || echo "■ NIENTE $V"; echo "■ CARICO $N $V perso: $(grep -c NULLA /tmp/m.txt)"
+  grep -q MISURA /tmp/m.txt && ! grep -q NULLA /tmp/m.txt || sleep 130 # dopo una perdita Chrome non dà un altro contesto per due minuti
+  [ $C = 5410 ] && C=5411 || C=5410
+done
