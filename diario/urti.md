@@ -75,3 +75,16 @@ Prove: `prove/appoggi.mjs` (mucchi e lanci, coi numeri) e `prove/sfuse.mjs` (den
   - A persone: in `corpi-pista.js` la maglia da vicinissimo si cuce fuori dalla fila (`fini`). Prima il primo che cadeva aspettava quella di un altro, quasi 4 secondi nella prova; adesso 0,25.
   - A chi fa mezzi e investimenti: `arti.js` usa per i monconi la carne di `carne.js`, e dopo `investire.scoppio` a volte si apre il busto (`mozzati.dopoScoppio`).
   - A botte: in `lotta.js` chi rendeva il corpo lasciava la posizione della lotta, e la persona dopo si disegnava metri più in là (si vedevano solo gli sci). Adesso `stacca` la azzera.
+
+## Pezzi staccati da vicino
+
+I pezzi per terra erano tagliati dalla maglia di media distanza (419 triangoli per un braccio), con chiazze bianche di neve sopra. Adesso `arti-fini.js` li ricuce dai capi più fini della persona mentre sono ancora in volo, incurva ogni triangolo e sfilaccia la stoffa attorno al taglio: 6–12 mila triangoli, a fette di pochi millisecondi. La carne in `public/carne` è riscolpita più fitta.
+- **Corpo del ferito:** chi è appena caduto passa davanti agli altri nella fila della maglia da vicinissimo; chi ha perso un arto o ha il busto aperto la porta anche col livello leggero (prima lì non c'era).
+- **Scoppi:** `sfuse.js` rifà le matrici dei figli, e carne e arto finivano lontani. Alla fisica va un cilindro invisibile, l'arto vero si attacca dopo.
+- **Stoffa da terra:** la neve che copre i piedi (`luce.js`) imbiancava chi è sdraiato. `sdraia()` cambia materiale finché è giù, stesso programma.
+- **Cadute:** chi scendeva partiva in orizzontale invece che lungo il pendio, e gli sci puntati facevano da catapulta: fino a 6 metri di volo. Adesso al massimo 1,2, e solo con la spinta più forte. `prove/cedimento.mjs` lo controlla («nessuno prende il volo»).
+- **Allo sparo** le mani andavano alle orecchie in 7 centesimi: ora in un quarto di secondo. Chi si trascina sul ripido striscia, non scivola.
+- Prove: `node prove/crudo.mjs cartella controlli`. Foglio `prove/fogli/pezzi-staccati.jpg`.
+  - A persone: in `corpi-pista.js` ci sono `urgente` (chi passa davanti) e `daVicino(o)` (fin dove si vede la maglia fine).
+  - A mezzi e investimenti: `arti.js` usa `staccato()` di `mozzato.js`; `investire.js` passa `spec`.
+  - A chi fa il banco: `azione-banco.js` muove anche gli oggetti che volano (`sfuse`), che prima senza disegno restavano per aria.
