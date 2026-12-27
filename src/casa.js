@@ -168,11 +168,11 @@ export function* monta(C, casa) {
 }
 /** Sopra la scritta di un albergo: i faretti a collo d'oca, che di sera la schiariscono. */
 function luciInsegna(C, M, w, y) {
-  const n = w > 6.5 ? 3 : 2, su = y + 0.62
-  C.in(1, () => { for (let i = 0; i < n; i++) { const x = ((i + 0.5) / n - 0.5) * w, G = [[0.06, su], [0.2, su + 0.13], [0.4, su + 0.12], [0.5, su + 0.02]]
+  const su = y + 0.62
+  C.in(1, () => { for (const q of w > 4.5 ? [-0.43, 0, 0.43] : [-0.3, 0.3]) { const x = q * w, G = [[0.06, su], [0.2, su + 0.13], [0.4, su + 0.12], [0.5, su + 0.02]]
     C.tondo([x, su, 0.05], [x, su, 0.075], 0.05, M.ferroA, 14); for (let k = 1; k < 4; k++) C.tondo([x, G[k - 1][1], G[k - 1][0]], [x, G[k][1], G[k][0]], 0.012, M.ferroA, 8)
     C.tondo([x, su + 0.03, 0.51], [x, su - 0.07, 0.47], 0.03, M.ferroA, 14, 0.085); C.tondo([x, su - 0.066, 0.471], [x, su - 0.074, 0.468], 0.062, M.luce, 14) } })
-  for (const s of n > 2 ? [-0.3, 0.3] : [0]) C.lume(s * w, su + 0.1, 0.75, w * (n > 2 ? 0.42 : 0.6), '#ffe0b4', { forza: 1.5 })
+  for (const s of w > 6.5 ? [-0.26, 0.26] : [0]) C.lume(s * w, su + 0.05, 0.85, w * (w > 6.5 ? 0.5 : 0.75), '#ffe0b4', { forza: 2.6 })
 }
 /** Il pennello e le cose da niente su una facciata: cornici, cantonali, fascia fra i piani, meridiana, contatore, parabola. */
 function facciata(C, M, casa, p, l, ap, balconi, porta) {
