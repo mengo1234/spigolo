@@ -246,7 +246,7 @@ export class VociVicine {
   }
 
   dici(p, taglio, d, camera) {
-    const { c, fine } = this.banca.suono, q = proiezione(p,d,camera)
+    const { c } = this.banca.suono, fine = this.banca.suono.vocale ?? this.banca.suono.fine, q = proiezione(p,d,camera)
     const fonte = this.banca.crea(taglio)
     const filtro = c.createBiquadFilter(), stereo = c.createStereoPanner?.() ?? c.createGain()
     filtro.type = 'lowpass'; filtro.frequency.value = q.taglio

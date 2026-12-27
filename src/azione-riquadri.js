@@ -28,9 +28,7 @@ export class Riquadro {
     if (this.pronto || typeof document === 'undefined') return; this.pronto = true; const s = document.createElement('style'); s.textContent = STILE; document.head.append(s); const dove = document.getElementById('minimappa').parentElement, metti = (id, html = '') => { const e = document.createElement('div'); e.id = id; e.innerHTML = html; dove.append(e); return e }
     this.fer = metti('feriteBox'); dove.prepend(this.fer); this.pre = metti('presaBox'); this.ric = metti('ricercato', '<i></i>'.repeat(5)); this.box = metti('armaBox', '<svg class="ogg" viewBox="0 -3 80 43"></svg><div class="fig"></div><span class="n"></span><span class="altra"><svg viewBox="0 -3 80 43"></svg></span>'); this.bui = metti('buioBox')
     this.box.setAttribute('role', 'button'); this.box.setAttribute('aria-label', 'Cambia arma'); this.box.onclick = (e) => { e.stopPropagation(); this.az.scambia() }
-    const b = document.getElementById('opzSangue'); if (b) b.onclick = () => { this.az.sanguina(!this.az.io.sangue); this.az.salva?.() }; this.menu()
   }
-  menu() { const b = typeof document !== 'undefined' && document.getElementById('opzSangue'); if (b) b.ariaPressed = !!this.az.io.sangue }
   arma(nuova) {
     if (!this.pronto) return; const A = this.az.armi, G = this.az.granate, a = A.arma, l = G.ho, lancio = l && (A.uso === 'lancio' || !a), ora = lancio ? l : a, altra = lancio ? a : a && l ? l : null, B = this.box
     B.classList.toggle('su', !!ora); B.classList.toggle('due', !!altra); if (!ora) return
