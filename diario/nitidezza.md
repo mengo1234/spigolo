@@ -14,3 +14,6 @@ Trame e disegni degli shader si leggono fini come l'immagine finale (`LUCE.uScar
 **Perché non FSR 4.1.** Passa dal driver AMD e da DirectX 12: dentro un browser non c'è modo di chiamarlo. Le altre strade guardate a dicembre 2026: `@pmndrs/upscaler` (schema FSR 2/3) vuole WebGPU e il gioco disegna in WebGL; Apex Neural Rendering di novembre ha pubblicato solo la generazione di fotogrammi per giochi Windows, l'upscaling è annunciato; SGSR 2 di Qualcomm si può portare, ed è nella prova (`prove/sgsr2.js`) come termine di paragone: lascia puntini e bordi doppi attorno a chi scia.
 
 **Prova**: `prove/nitidezza.mjs` confronta la stessa veduta disegnata a quattro punti per punto con intera, tirata, ricostruita (ferma e in movimento) e con SGSR 2.
+Misure (vicinanza al vero, più alto è meglio; 960x600): livello alta, tirata 30,9 dB, ricostruita da fermi 39,0 (intera 39,0), sciando 32,4, SGSR 2 sciando 31,9. Foglio: `prove/fogli/nitidezza.jpg`. `prove/nitidezza-gioco.mjs` prova il tasto, i livelli e il telefono dentro il gioco.
+
+**Da sapere.** Sciando l'immagine resta un filo più morbida che da fermi: la nitidezza sale da sola, ma non è uguale. Chi scia lontano non ha una velocità sua: il suo passato si scarta e si vedono i bordi del solo fotogramma. Mai provato su una scheda video vera: qui si disegna col processore.
