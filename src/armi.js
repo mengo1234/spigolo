@@ -148,7 +148,7 @@ export class Armi {
     const alza = this.pend + this.sy, v = this.dir.set(fx * Math.cos(alza), Math.sin(alza), fz * Math.cos(alza)), o = this.occhio ??= V(); o.set(d.x + fx * 0.3, y0 + 1.42, d.z + fz * 0.3)
     if (this.k > 0.02) {
       this.bersagli(S, carabinieri); this.aiuta(o, v, S, dt)
-      this.respiro = 0.0035 * (1 + limita(d.v / 14, 0, 1.6)); v.x += fz * Math.sin(this.t * 1.7) * this.respiro; v.y += Math.sin(this.t * 2.3 + 1) * this.respiro; v.z -= fx * Math.sin(this.t * 1.7) * this.respiro; v.normalize()
+      this.respiro = 0.0035 * (1 + limita(d.v / 14, 0, 1.6)) * (1 - 0.7 * (this.aiutoK ?? 0)) /* a 70 metri il respiro intero sposta di 25 cm: mirando giusto si mancava */; v.x += fz * Math.sin(this.t * 1.7) * this.respiro; v.y += Math.sin(this.t * 2.3 + 1) * this.respiro; v.z -= fx * Math.sin(this.t * 1.7) * this.respiro; v.normalize()
       if ((this.pari = !this.pari) || !this.mirato) this.mirato = this.raggio(o, v, A?.lontano ?? 100, false)
     } else this.mirato = null
     // nello spazio dello sciatore (l'inclinazione è quella del quadro prima)

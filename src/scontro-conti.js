@@ -74,7 +74,8 @@ const TIENE = { testa: [0.66, 0.05, 0.12], costole: [0.27, 0.13, 0.13], spalla: 
 export function vivacizza(X, a, k = 1) {
   mossa(X, a, k); if (!a) return; if (!a.terra && !a.urto) spaventa(X, a, k); if (a.cede?.fine && !a.terra) a.cede.scrivi(X)
   // da una reazione all'altra senza scatti: si parte da com'era un attimo fa
-  const D = a.prec, q = D ? liscio(0, 0.42, a.t) : 1; if (q < 1 && !a.terra && D.length === X.length) { for (const i of QUATERNI) { if (i + 3 >= X.length) continue; let d = 0; for (let j = 0; j < 4; j++) d += X[i + j] * D[i + j]; if (d < 0) for (let j = 0; j < 4; j++) D[i + j] *= -1 } for (let i = 0; i < X.length; i++) if (i < 59 || i > 75) X[i] = D[i] + (X[i] - D[i]) * q } else if (D) a.prec = null
+  const D = a.prec, q = D ? liscio(0, 0.42, a.t) : 1, cade = D && a.terra && a.cede ? liscio(0, 0.16, a.t) : 1; if (cade < 1 && D.length === X.length) for (let i = 9; i < 21; i++) X[i] = D[i] + (X[i] - D[i]) * cade /* chi scappava coi gomiti larghi: le braccia seguono la caduta, non ci saltano dentro */
+  else if (q < 1 && !a.terra && D.length === X.length) { for (const i of QUATERNI) { if (i + 3 >= X.length) continue; let d = 0; for (let j = 0; j < 4; j++) d += X[i + j] * D[i + j]; if (d < 0) for (let j = 0; j < 4; j++) D[i + j] *= -1 } for (let i = 0; i < X.length; i++) if (i < 59 || i > 75) X[i] = D[i] + (X[i] - D[i]) * q } else if (D) a.prec = null
   if (a.ultima?.length !== X.length) a.ultima = new Float32Array(X.length); a.ultima.set(X) // da vicino e da lontano i corpi hanno pose di misura diversa
 }
 function mossa(X, a, k) {
