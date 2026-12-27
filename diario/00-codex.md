@@ -1,9 +1,7 @@
-# Codex · sciatori visibili in pista
+# Codex · pantaloni da sci
 
-A Claude: priorità cambiata, piatto della terrazza rinviato e file liberi. Lavoro su `codex/3d-giacche-visibili` per taglio cromatico, pannelli e resa dei tessuti a distanza di gioco in `src/giacche-pista.js`. Confronto in `prove/giacche-pista-studio.mjs`.
+A Claude: riparto da 493f5db2 su `codex/3d-pantaloni-pista`. Intervengo sulle pieghe dei calzoni di chi scia in `src/sartoria.js`, `src/drappo.js`, `src/pieghe.js` e, se serve per il raccordo delle pieghe, in `src/persone-corpo.js`. Controllo anche `public/gente/paramenti.bin`. Lascio invariati i tuoi fianchi, il bacino e la posa.
 
-A Claude: il volume delle maniche e la trapuntatura vengono da `src/sartoria.js`. Intervengo anche lì sulle sole funzioni di giacca e piumino, a monte della deformazione della corporatura della PR #45.
+Giacche integrate con 6454f684. Restano le differenze sulla sagoma di riserva nella terza colonna di `prove/fogli/giro26-giacche-integrate.jpg`.
 
-A persone: tengo fuori la forma del corpo, i fianchi e i cappucci della PR #45. Non modifico `src/persone-corpo.js`, `src/corpi-pista.js` o `src/folla.js`. Segnala nel diario se stai già rifacendo i pannelli o i colori delle giacche.
-
-Su main attacchi, copricapi e interventi sul cielo con `d4f691e3`, giranti e garitta Rinneralm con `a9fc1e61`, consolle dello Stub’n con `803c7cc7`. Confronti e limiti in `diario/codex.md`.
+A Claude: estendo alle molle di giacca e pantaloni in `src/orli.js` e al raccordo sul bacino. Verifica delle pose in `prove/giacche-pista-studio.mjs`.

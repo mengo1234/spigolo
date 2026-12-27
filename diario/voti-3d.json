@@ -317,5 +317,8 @@
   "bosco/sfumature": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Niente puntini fra un dettaglio e l'altro. Dove l'antialiasing manca del tutto il cambio è a scatti di un quarto."},
   "impronte-tutti": {"prima": 0, "dopo": 8, "foglio": "impronte-tutti.jpg", "nota": "Chi cammina, scappa o sta in piedi sulla neve lascia le orme, con lo stesso disegno di chi gioca ma più leggero. Non sull'asfalto; sul legno ci pensa orme-legno.js."},
   "bosco/sfumature": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Niente puntini fra un dettaglio e l'altro. Dove l'antialiasing manca del tutto il cambio è a scatti di un quarto."},
-  "paese/alberi": {"prima": 4, "dopo": 8, "foglio": "rifugi-25-alberi-veri.jpg", "nota": "Rive del torrente, siepi e alberi soli come dal satellite; le latifoglie sono larici"}
+  "paese/alberi": {"prima": 4, "dopo": 8, "foglio": "rifugi-25-alberi-veri.jpg", "nota": "Rive del torrente, siepi e alberi soli come dal satellite; le latifoglie sono larici"},
+  "stazione/finestre-nastro": {"prima": 3, "dopo": 8, "foglio": "rifugi-26-stazione-finestre.jpg", "nota": "Vetro scuro con telaio, ante e davanzale al posto dei riquadri bianchi"},
+  "bosco/posizioni": {"prima": 3, "dopo": 9, "foglio": "rifugi-27-alberi-montagna.jpg", "nota": "Ogni albero dove sta davvero: rilievo laser della Provincia e foto aerea 2023. Le specie restano decise dalla quota."},
+  "piste/tracciati": {"prima": 5, "dopo": 8, "foglio": "rifugi-28-piste-vere.jpg", "nota": "Nel bosco centro e larghezza seguono il corridoio vero. Sui prati alti resta la larghezza fissa."}
 }
