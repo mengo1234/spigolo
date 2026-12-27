@@ -133,7 +133,6 @@ function collega(C,F,s) {
 
 export function consolle(C,M) {
   const F=finiture(M)
-  C.scatola(1.95,.92,.58,M.nero,0,.46,0)
   // Testa della vite conica, con sola calotta esterna. Il retro è nel legno.
   const vite = new CylinderGeometry(.005, .006, .0025, 8)
   const fondo = vite.groups[2].start
@@ -154,13 +153,16 @@ export function consolle(C,M) {
     C.tondo([s*.988,.678,-.099],[s*.988,.678,.099],.014,F.alluminio,10)
   }
   for(const y of [.042,.88])C.smussa([-.975,y,.30],[.975,y,.30],.044,.045,F.lamiera,.006)
-  piastra(C,F.lamiera,0,.937,0,2.02,.034,.66,.035)
-  piastra(C,F.inox,0,.961,0,2.018,.018,.657,.034)
   bancoMixer(C,F)
   for(const s of [-1,1]){
     piatto(C,F,s)
     C.in(1,()=>collega(C,F,s))
   }
+  // Disegna prima gli apparecchi opachi. Il test di profondità può
+  // scartare i frammenti di piano e mobile già nascosti dai piatti.
+  piastra(C,F.inox,0,.961,0,2.018,.018,.657,.034)
+  piastra(C,F.lamiera,0,.937,0,2.02,.034,.66,.035)
+  C.scatola(1.95,.92,.58,M.nero,0,.46,0)
 }
 
 // Il mobile mantiene sagoma, riferimento e ingombro della simulazione di urto.
