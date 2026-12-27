@@ -9,7 +9,9 @@ permissions:
 jobs:
   misura:
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { gruppo: [1, 2, 3, 4] } }
+    env: { GRUPPO: "${{ matrix.gruppo }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,4 +33,4 @@ jobs:
         run: sh prove/fluido-nuvola.txt
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: fluido, path: prove/uscite/fluido, if-no-files-found: ignore }
+        with: { name: "fluido-${{ matrix.gruppo }}", path: prove/uscite/fluido, if-no-files-found: ignore }

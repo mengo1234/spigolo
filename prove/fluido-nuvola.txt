@@ -1,4 +1,9 @@
-# prima prova: la scheda è vera? quanto pesa ogni cosa?
-POSTI=saxner,bosco node prove/giro-fluido.mjs giro prima 10
-POSTI=saxner,bosco node prove/giro-fluido.mjs pesi prima
-POSTI=saxner,bosco node prove/giro-fluido.mjs foto prima
+# seconda prova: di che cosa è fatto il resto, e i livelli a confronto
+G="node prove/giro-fluido.mjs"
+case $GRUPPO in
+1) export POSTI=saxner,paese ;;
+2) export POSTI=bosco,festa ;;
+3) export POSTI=terrazza,stazione ;;
+4) export POSTI=saxner,bosco; for l in alta ultra estrema; do LIVELLO=$l $G giro $l 8; LIVELLO=$l $G foto $l; done; SU=qualita $G giro estrema-su 8; SU=qualita $G foto estrema-su; MISURA=3840x2160 $G giro estrema 8; exit ;;
+esac
+$G pesi prima; $G foto prima
