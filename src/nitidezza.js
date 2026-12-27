@@ -125,8 +125,9 @@ export class Nitidezza {
     const r = this.r, info = r.info.autoReset, O = r.shadowMap.autoUpdate, e = c.projectionMatrix.elements, U = this.mTempo.uniforms; e[8] = this.E[0]; e[9] = this.E[1]
     r.info.autoReset = r.shadowMap.autoUpdate = false; U.tDa.value = colori; U.uIn.value.set(this.w, this.h); U.uOut.value.set(this.W, this.H); const [prima, dopo] = this.passati
     if (this.tempo) {
-      const VP = this.M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), A = this.A.setFromMatrixPosition(c.matrixWorld); if (A.distanceTo(this.occhioPrima) > 8) this.vale = false // un taglio: si ricomincia
+      const VP = this.M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), A = this.A.setFromMatrixPosition(c.matrixWorld); const mosso = A.distanceTo(this.occhioPrima); if (mosso > 8) this.vale = false // un taglio: si ricomincia
       U.uTu.value.w = 0; if (tu) { const B = this.B.subVectors(tu, this.tuPrima); if (this.vale && B.length() < 5) { U.uPassoTu.value.set(B.x, B.y, B.z, 0).applyMatrix4(this.PV); B.copy(tu).applyMatrix4(c.matrixWorldInverse); U.uTu.value.set(B.x, B.y, B.z, 1); U.uSu.value.copy(su).transformDirection(c.matrixWorldInverse) } this.tuPrima.copy(tu) }
+      const F = this.mFilo.uniforms.uForza; F.value += ((mosso > 0.01 ? 0.9 : 0.7) - F.value) * 0.1 // andando i fotogrammi sommati si ammorbidiscono un filo: si incide un po' di più
       U.uPrimaDa.value.copy(VP).invert().premultiply(this.PV); this.PV.copy(VP); this.occhioPrima.copy(A)
       U.tFondo.value = fondo; U.tPrima.value = prima.texture; U.uVale.value = this.vale ? 1 : 0; U.uLente.value.set(c.near, c.far, 1 / e[0], 1 / e[5]); this.fai(this.mTempo, dopo); this.vale = true
     } else this.fai(this.mSolo, dopo)
