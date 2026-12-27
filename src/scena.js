@@ -71,7 +71,7 @@ export class Scena {
 
   dimensiona() {
     const w = innerWidth, h = innerHeight
-    const su = this.ingrandita; this.r.setPixelRatio(su ? this.finale() : this.scala); this.r.setSize(w, h, false)
+    const su = this.ingrandita; this.r.setPixelRatio(su ? this.finale() : this.scala); this.r.setSize(w, h, false); this.finitura.campioni = !su && this.scala > devicePixelRatio * 1.3 ? 2 : 4 // più fitto dello schermo: i bordi li pulisce già il monitor
     if (su) { const { x: W, y: H } = this.r.getDrawingBufferSize(LUCE.uSchermo.value); this.nitida.misura(Math.min(W, Math.round(w * this.scala)), Math.min(H, Math.round(h * this.scala)), W, H, qualita.livello !== 'leggera') } else this.nitida.libera()
     this.c.aspect = w / h; this.verticale = h > w; this.c.fov = this.verticale ? 62 : 48; this.c.updateProjectionMatrix(); this.salta = true
   }
@@ -80,6 +80,8 @@ export class Scena {
   get nomeQualita() { return qualita.livello }
   misure() { const T = TACCHE[this.regola.tacca]; return misura({ Q: LIVELLI[T.nome], k: T.k, dpr: devicePixelRatio, w: innerWidth, h: innerHeight, telefono: this.macchina.telefono, risoluzione: this.risoluzione, upscaling: this.ingrandita ? this.ingrandisce : 'spento', lato: Math.min(8192, this.macchina.trama) }) }
   finezza() { return this.misure().disegna }
+  /** Quanta parte dei punti dello schermo si disegna adesso (1 = tutti), nei numeri delle impostazioni: per src/prova-scheda.js. */
+  misuraPiena() { return this.finezza() / devicePixelRatio }
   /** Con l'ingrandimento (src/nitidezza.js): quanti punti si mostrano. Sul telefono fino ai suoi; sui monitor da PC anche di più, e il browser li riduce: bordi e rami più netti. */
   finale() { return this.misure().mostra }
   /** Solo se uno lo accende dalle impostazioni. */
