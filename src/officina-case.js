@@ -30,8 +30,8 @@ const chiaro = (t) => t === 'lastra' || t === 'orme' || t === 'pesta'
 /** La base con l'ombra negli angoli, in poche maglie e pochi byte; `vol` serve poi ai pezzi fini. */
 export function rifinisci(dati) {
   const grezzo = dati.voxel > 0.3 // un isolato intero: l'ombra si spezza meno fitta che nei rifugi
-  const vol = volume(dati.maglie.filter((m) => !chiaro(m.tipo)), dati.voxel, dati.suolo), M = dati.maglie.map((m) => ({ ...m, ...infittisci(m.v, chiaro(m.tipo) ? 1e9 : grezzo ? m.lato * 0.7 : Math.min(m.lato, 0.75), vol.cielo, grezzo ? 0.2 : 0.13, grezzo ? 4.5 : 2.4) })), per = new Map()
-  for (const m of M) { const k = m.tipo + m.g + m.ombra, a = per.get(k); m.ao = chiaro(m.tipo) ? null : ombreggia(m, vol.cielo); if (a) a.push(m); else per.set(k, [m]) }
+  const vol = volume(dati.maglie.filter((m) => !chiaro(m.tipo)), dati.voxel, dati.suolo), M = dati.maglie.map((m) => ({ ...m, ...infittisci(m.v, chiaro(m.tipo) ? 1e9 : grezzo ? m.lato * 0.7 : Math.min(m.lato, 0.75), vol.cielo, grezzo ? 0.2 : 0.13, grezzo ? 4.5 : 2.4, chiaro(m.tipo) || m.tipo === 'vetro' || m.g ? 0 : 1.1) })), per = new Map()
+  for (const m of M) { const k = m.tipo + m.g + m.ombra, a = per.get(k); m.ao = chiaro(m.tipo) ? null : ombreggia(m, vol.cielo, m.g ? 0 : 0.2); if (a) a.push(m); else per.set(k, [m]) }
   const maglie = [...per.values()].map((q) => {
     const n = q.reduce((a, m) => a + m.n, 0), ni = q.reduce((a, m) => a + m.i.length, 0), v = new Float32Array(n * 13), i = new Uint32Array(ni), ao = q[0].ao && new Uint8Array(n); let b = 0, e = 0
     for (const m of q) { v.set(m.v, b * 13); ao?.set(m.ao, b); for (let k = 0; k < m.i.length; k++) i[e + k] = m.i[k] + b; b += m.n; e += m.i.length }
