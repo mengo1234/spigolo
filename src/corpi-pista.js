@@ -203,7 +203,6 @@ const fissa = (P, i, w) => { const p = K.PADRE[i], R = P.R; if (p >= 0) q2.set(-
 /** Chi è stato colpito, da un urto o da altro, finché non torna a sciare: il corpo vero gli serve anche da lontano, per cadere e tenersi dove fa male. */
 const preso = (n) => !!(n.azione && (n.azione.terra || n.azione.urto || n.azione.fer))
 
-/** Corpo, sci, casco: finché la scheda non li sa disegnare tutti si tiene la figura leggera (dopo tre secondi si va comunque). */
 
 export class CorpiPista {
   /** persone: () => la folla delle feste (src/persone.js), per dividere con lei le righe delle ossa e i materiali; senza, se li fa da solo. */
@@ -215,7 +214,7 @@ export class CorpiPista {
   async scalda(gente) {
     if (!this.Q.quanti) return; await K.caricaCorpi(); await K.caricaTrame(); await materiaGente().userData.pronta
     for (const [i, C] of gente) { if (this.chiuso) return; attrezzi(i, C); await respiro(); if (C.zaino) for (const f of this.Q.caschi) { zaino(F.vestito(i * 5 + 2), C, f); await respiro() } }
-    for (const [i, C] of gente) { let t0 = performance.now(); for (const c of abito({ i }, F.vestito(i * 5 + 2), C).capi) if (TAGLI[c.n]) for (const _ of taglioPiano(c.n, 1, c.testa, c.seme)) if (performance.now() - t0 > this.Q.ms) { await respiro(); if (this.chiuso) return; t0 = performance.now() } } // barbe e capelli di media distanza: già pettinati quando servono
+    for (const [i, C] of gente) { let t0 = performance.now(); for (const c of abito({ i }, F.vestito(i * 5 + 2), C).capi) if (TAGLI[c.n]) for (const _ of taglioPiano(c.n, 1, c.testa, c.seme)) if (performance.now() - t0 > this.ritmo) { await respiro(); if (this.chiuso) return; t0 = performance.now() } } // barbe e capelli di media distanza: già pettinati quando servono
   }
 
   /** A ogni quadro, per ogni sciatore vivo, dopo che si è mosso. C: la sua corporatura in folla.js. */
@@ -258,19 +257,21 @@ export class CorpiPista {
       if (this.pronti.size >= tieni) { let v = null; for (const o of this.pronti.values()) if (!o.n.corpoVero && (!v || o.visto < v.visto)) v = o; if (v) this.butta(v) }
       if (this.pronti.size < tieni) { const n = this.attesa; this.lavoro = this.cuci(n).catch((e) => { this.guasti++; console.warn('[corpi in pista]', e) }).finally(() => { this.lavoro = null }) }
     }
-    this.attesa = null; this.vicino = 1e9
+    this.fretta = !!(this.attesa && preso(this.attesa)); this.attesa = null; this.vicino = 1e9
   }
+  /** Quanti millisecondi alla volta si cuce. Se c'è qualcuno a terra che aspetta il suo corpo si va più svelti, anche a finire quello di prima. */
+  get ritmo() { return this.fretta ? Math.max(8, this.Q.ms) : this.Q.ms }
   async cuci(n) {
     await K.caricaCorpi(); await K.caricaTrame(); const S = this.fonte, C = n.stoffa, Q = this.Q; if (this.chiuso || !S.righe.length) return
     const A = attrezzi(n.i, C), P = n.panni ?? panniPista(n.i,n.taglia), spec = abito(n, P, C), riga = S.righe.pop(), mento = n.maglie?.[0]?.material.userData.uViso; if (mento && spec.capi.some((c) => /barba(piena|lunga|corta)|pizzetto/.test(c.n))) mento.value = .75
     const k = C.bimbo ? 0.73 : 1; tinteggia(spec, riga); spegni(riga); await respiro()
     const o = { n, C, riga, spec, k, P: Object.assign(new Posa(spec.forma, spec.scala), { brina: n.i % 2 ? .25 + .06 * (n.i % 7) : 0 }), X: new Float32Array(N), g: new THREE.Group(), maglie: [null, null], ferri: [], teste: [], mix: 0, L: 1, visto: this.giro, capo: misuraCapo(spec.forma), cav: [V(), V()], qp: [Q_(), Q_()] }, mia = (m) => { m.frustumCulled = false; m.userData.condivisa = true; o.g.add(m); return m }
-    const maglia = async (l) => { if (!l) await K.carica(); const f = K.cuciPiano([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > (n.azione?.terra ? Math.max(7, Q.ms) : Q.ms) /* chi è già a terra ha fretta */) { await respiro(); t0 = performance.now() } if (l === 0 && this.chiuso) return r.value.dispose(); cavallo(r.value); if (l === 1 && !C.tavola) imbottisciPresa(r.value,o.P); const m = o.maglie[l] = mia(new THREE.Mesh(colletto(r.value, spec.forma, l), S.mat.m)); m.customDepthMaterial = S.mat.d; m.castShadow = m.receiveShadow = true; await respiro() }; await maglia(1)
+    const via = () => this.chiuso || this.pronti.get(n) !== o, maglia = async (l) => { if (!l) await K.carica(); const f = K.cuciPiano([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > (l ? this.ritmo : Q.ms)) { do await respiro(); while (!l && this.fretta && this.lavoro); if (!l && via()) return; t0 = performance.now() } if (!l && via()) return r.value.dispose(); cavallo(r.value); if (l === 1 && !C.tavola) imbottisciPresa(r.value,o.P); const m = o.maglie[l] = mia(new THREE.Mesh(colletto(r.value, spec.forma, l), S.mat.m)); m.customDepthMaterial = S.mat.d; m.castShadow = m.receiveShadow = true; await respiro() }; await maglia(1)
     const copie = (forme, quante) => { const m = mia(new THREE.InstancedMesh(forme[0], materiaGente(), quante)); m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.forme = forme; o.ferri.push(m); return m }
     if (C.tavola) o.tavola = copie(A.assi, 1); else { o.sci = copie(A.assi, 2); o.aste = copie(A.aste, 2) } await respiro()
     for (const f of Q.caschi) { const T = testa(P, C, f); T.scale.setScalar(o.capo[1] * spec.scala); T.visible = false; o.g.add(T); o.teste.push(T); await respiro() }
     if (C.zaino) { o.schiena = misuraSchiena(spec.forma); o.zaini = []; for (const f of Q.caschi) { const [g, m] = zaino(P, C, f); const M = mia(new THREE.Mesh(g, m)); M.castShadow = M.receiveShadow = true; o.zaini.push(M); await respiro() } }
-    o.carne = new Carne(riga, () => o.maglie[1]); o.g.visible = false; if (this.chiuso) return this.libera(o); this.pronti.set(n, o); if (Q.fine) await maglia(0) // si fa vedere subito con la maglia media; quella da vicino arriva un attimo dopo
+    o.carne = new Carne(riga, () => o.maglie[1]); o.g.visible = false; if (this.chiuso) return this.libera(o); this.pronti.set(n, o); if (Q.fine) this.fini = (this.fini ?? Promise.resolve()).then(() => via() || maglia(0)).catch((e) => console.warn('[corpi in pista]', e)) // si fa vedere subito con la maglia media; quella da vicino si cuce con comodo, senza tenere in fila chi è appena caduto
   }
   butta(o) { this.pronti.delete(o.n); this.libera(o) }
   libera(o) { for (const m of o.maglie) m?.geometry.dispose(); for (const m of o.ferri) m.dispose(); for (const T of o.teste) for (const G of T.children) G.userData.libera?.(); spegni(o.riga); this.fonte.righe.push(o.riga) }
