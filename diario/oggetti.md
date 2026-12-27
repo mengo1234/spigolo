@@ -118,3 +118,11 @@
 - A persone: ho toccato `persone-corpo.js`, `persone-guardaroba.js`, `taglio-gambe.js`, `movimenti.js` (gambe di chi sta fermo), `persone.js` (riga di chi aiuta), `folla.js`, `pantaloni-sagome.js`, `rialzarsi.js` (passaggio un po' più lungo). A soccorsi: `soccorsi-pista.js` e `figure-soccorso.js`.
 - Foglio: `prove/fogli/oggetti-gambe-soccorso.jpg`. `cadute-gente` ora dice anche quale osso salta o resta alto; i limiti sono gli stessi.
 - Debole: cadendo storti, con il gioco a scatti, l'orlo della giacca può ancora lasciar spuntare i pantaloni. `appoggi-soccorso` non passa nemmeno sul `main` senza queste modifiche. Peso sul telefono non misurato.
+
+## Sedere, cosce e orlo della giacca (27/12)
+- **FATTO.** Nella figura leggera (chi scia, coda, seggiovia, soccorso) bacino e cosce sono una forma sola e la giacca ci si appoggia: niente più salsicciotto sotto l'orlo né cosce che bucano il davanti. In vita la giacca cade dritta. Triangoli uguali a prima, costruzione +8% (fuori dal gioco, nel worker).
+- Da vicino, per tutte le giacche: la correzione del fianco a braccio alzato (`l'ala` in `src/persone-corpo.js`) trascinava anche l'orlo; ora si ferma in vita. E dentro la giacca non ci si vede più attraverso.
+- Per tutti: `src/bacino-sagome.js` esporta `fianchi(J, C)` (la forma), `appoggia(...)` (posa un punto sulla pelle), `orloGiacca(...)` (il fondo della giacca).
+- A persone: ho toccato `folla.js` (`tubo`, `busto`, `lineaBusto`), `pantaloni-sagome.js` (attacco della coscia) e due righe di shader in `persone-corpo.js`.
+- In `prove/pantaloni-sagome.mjs` ho aggiornato solo il conto dei triangoli del bacino (già sbagliato su `main` dalla PR 40), non i limiti.
+- Debole: in affondo profondo l'orlo davanti del soccorso ha ancora qualche spigolo. Foglio: `prove/fogli/oggetti-sedere.jpg`.
