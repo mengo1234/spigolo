@@ -4,6 +4,7 @@
 //   node prove/giro-fluido.mjs foto nome            una foto per posto, a gioco fermo, sempre dalla stessa vista
 //   node prove/giro-fluido.mjs pesi nome            a gioco fermo spegne una cosa alla volta, a fotogrammi alternati, e dice quanti ms della scheda pesa (POSTI)
 //   node prove/giro-fluido.mjs vista nome            che cosa si disegna senza che si veda, famiglia per famiglia (POSTI; prove/fuori-vista.js)
+//   node prove/giro-fluido.mjs testa nome           girando la testa in otto direzioni l'immagine resta quella di prima? (POSTI)
 //   node prove/giro-fluido.mjs conti nome            dove lavora il processore, funzione per funzione (POSTI)
 //   node prove/giro-fluido.mjs tabella prima dopo   la tabella per il diario
 //   node prove/giro-fluido.mjs chiudi
@@ -55,6 +56,19 @@ const NELLA_PAGINA = async () => {
   /** Tutto fermo in un posto: chi scia non si muove, la camera nemmeno. */
   F.fermo = async (n) => { await F.vai(n); const g = [S.d.x, S.d.z, S.d.rotta], sale = !!S.giro.salita; ogni = () => { if (!sale) { S.d.x = g[0]; S.d.z = g[1]; S.d.rotta = g[2] } S.d.v = 0 }; if (!sale) S.pilota = fermo; const t0 = performance.now(); while (performance.now() - t0 < 3500 || (!s.guardia.libera && performance.now() - t0 < 12000)) await dormi(100) }
   F.vista = async (n) => { await F.fermo(n); const passo = s.passo; s.passo = () => {}; for (let k = 0, era = 0; k < 20; k++) { s.passo = passo; await dormi(1500); const t = s.r.info.render.triangles; if (k > 2 && Math.abs(t - era) < 2e4) break; era = t } s.passo = () => {}; await dormi(300); const { T, righe, grandi } = await (await import('/prove/fuori-vista.js')).vista(s, M.scena); s.passo = passo; return { T, righe, grandi } }
+  /** Girando la testa: otto direzioni, ognuna fotografata nuovo nuovo prima prima nuovo nuovo coi tempi fermi. Le coppie di modi diversi non devono cambiare più di quelle dello stesso modo. */
+  F.testa = async (n) => {
+    const { CAMPO } = await import('/src/fuori-dal-campo.js'), { confronto } = await import('/src/istanze-piene.js'); await F.fermo(n); await dormi(3000); const passo = s.passo, R = s.r, c = s.c, era = c.quaternion.clone(), adesso = performance.now; s.passo = () => {}; await dormi(300)
+    const W = R.domElement.width, H = R.domElement.height, out = [], conta = () => { R.info.autoReset = false; R.info.reset(); s.ritrae(); return [R.info.render.calls, R.info.render.triangles] }, foto = () => { conta(); conta(); const q = conta(), v = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, v); return { v, q } }
+    const diversi = (a, b) => { let n = 0, n3 = 0, max = 0; for (let i = 0; i < a.length; i++) { const d = Math.abs(a[i] - b[i]); if (d) { n++; if (d > 3) n3++; if (d > max) max = d } } return [n, n3, max] }, prima = (f) => { CAMPO.senzaMonti = CAMPO.senzaSerie = true; const torna = confronto(); try { return f() } finally { CAMPO.senzaMonti = CAMPO.senzaSerie = false; torna() } }
+    try {
+      for (let g = 0; g < 8; g++) {
+        c.quaternion.copy(era); c.rotateOnWorldAxis(new c.position.constructor(0, 1, 0), g * Math.PI / 4); c.updateMatrixWorld(true); const t = adesso.call(performance); performance.now = () => t
+        const A = [foto(), foto(), prima(foto), prima(foto), foto(), foto()]; delete performance.now; const d = [0, 1, 2, 3, 4].map((i) => diversi(A[i].v, A[i + 1].v)); out.push({ gradi: g * 45, stesso: [d[0], d[2], d[4]], diverso: [d[1], d[3]], nuovo: A[0].q, prima: A[2].q }); await dormi(50)
+      }
+    } finally { delete performance.now; c.quaternion.copy(era); c.updateMatrixWorld(true); s.passo = passo }
+    if (gl.isContextLost()) throw new Error('la scheda ha perso il disegno: serve una pagina nuova (ricarica)'); return out
+  }
   F.foto = async (n) => { await F.fermo(n); s.ritrae(); return s.r.domElement.toDataURL('image/jpeg', 0.92) }
   F.pesi = async (n, giri = window.__giri || 7) => {
     const { SPALLE } = await import('/src/alle-spalle.js'), { qualita } = await import('/src/qualita.js'), Q = qualita.ora, R = s.r, f = s.finitura; await F.fermo(n); const passo = s.passo; s.passo = () => {}; await dormi(300)
@@ -139,6 +153,7 @@ if (che === 'apri') {
     P.samples.forEach((id, i) => { const ms = P.timeDeltas[i] / 1000, a = nome(N.get(id)); F.set(a, (F.get(a) ?? 0) + ms); const visti = new Set(); for (let k = id; k; k = su.get(k)) { const b = nome(N.get(k)); if (!visti.has(b)) { visti.add(b); T.set(b, (T.get(b) ?? 0) + ms) } } })
     const cima = (M, quanti) => [...M].filter(([k]) => !/^\((idle|program|root)/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, quanti).map(([k, v]) => `■   ${(v / q.length).toFixed(2).padStart(6)}  ${k}`).join('\n')
     console.log(`■ ${n}: ${q.length} fotogrammi\n■  da sole:\n${cima(F, 22)}\n■  con quello che chiamano:\n${cima(T, 34)}`) }
+  if (che === 'testa') for (const n of scelti) for (const q of await p.evaluate((n) => __giro.testa(n), n)) console.log(`testa ${n} ${String(q.gradi).padStart(3)}° · stesso modo ${JSON.stringify(q.stesso)} · modi diversi ${JSON.stringify(q.diverso)} · ${q.prima[0]} → ${q.nuovo[0]} ch · ${(q.prima[1] / 1e6).toFixed(2)} → ${(q.nuovo[1] / 1e6).toFixed(2)} M`)
   if (che === 'pesi') { const T = {}; for (const n of scelti) { await p.evaluate((l) => { window.__soloPesi = l[0]; window.__muro = l[1] }, [E.SOLO?.split(',') ?? null, !!E.MURO]); await p.evaluate((g) => { window.__giri = g }, +E.GIRI || 0); const o = T[n] = await p.evaluate((q) => __giro.pesi(q), n); console.log('uguali?', n, JSON.stringify(await p.evaluate(() => __giro.uguali))); console.log(`\n■ ${n} (${Object.values(o)[0][0].toFixed(1)} ms${await p.evaluate(() => __giro.muto) ? ', cronometro muto: tempi aspettando la scheda' : ''})`); for (const [k, [a, c, cpu, tr, ch, [me, giu, su]]] of Object.entries(o).sort((x, y) => (y[1][0] - y[1][1]) - (x[1][0] - x[1][1]))) console.log(`  ${k.padEnd(24)} scheda ${(a - c).toFixed(1).padStart(6)} ms · processore ${cpu.toFixed(1).padStart(5)} ms · ${(tr / 1e6).toFixed(2)} M · ${ch} ch · a coppie ${me.toFixed(1)} (metà fra ${giu.toFixed(1)} e ${su.toFixed(1)})`) } writeFileSync(`${DOVE}/${nome}-pesi-${W}x${H}.json`, JSON.stringify(T, null, 1)) }
   b.disconnect(); process.exit(0)
 }

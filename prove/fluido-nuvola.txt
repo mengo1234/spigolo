@@ -1,10 +1,8 @@
-# oggetti, quinta prova: i posti vuoti delle vasche, i monti, le serie; e che cosa resta alla festa piena di gente
-# nascite
-export NASCITE=1 MURO=1 GIRI=11
+# oggetti, sesta prova: girando la testa l'immagine resta quella? La terza misura della seggiovia, e un giro in movimento
+export MURO=1 GIRI=11
 G="node prove/giro-fluido.mjs"
 case $GRUPPO in
-1) POSTI=festa $G vista x > /dev/null; POSTI=festa $G vista x
-   for i in 1 2 3; do POSTI=festa SOLO="tutto come prima","posti vuoti" $G pesi festa$i; done
+1) for n in seggiovia paese festa; do POSTI=$n $G testa x; $G ricarica x > /dev/null; done
    for i in 1 2; do POSTI=seggiovia SOLO="tutto come prima","monti" $G pesi seggiovia$i; done
-   POSTI=paese SOLO="tutto come prima","monti","campo:" $G pesi paese1 ;;
+   POSTI=veloce,seggiovia,festa $G giro mosso 10 ;;
 esac
