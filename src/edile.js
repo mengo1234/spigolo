@@ -11,7 +11,7 @@ import { cavallettoSci, appoggioCoppia } from './cavalletto-sci.js'
 import { pieghevoli } from './pieghevoli.js'
 import { botte, legnaia, lavagna, tondo, sedia, lanterna, festone, lucine, abetino, stufa } from './arredi-fini.js'
 import { scolpita } from './lettere.js'
-import { staccionata, filoDiNeve } from './legno-tondo.js'
+import { staccionata, filoDiNeve, vena } from './legno-tondo.js'
 import { nevaio, coltre, cuscino, fermaneve } from './neve-tetti.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { caso, TAVOLE, STRATI, METRI, ritaglio } from './disegni-misure.js'
@@ -146,8 +146,8 @@ export class Cantiere {
   trave(a, b, lato, m) { this.asta(a, b, lato, lato, m) }
   /** Un ritaglio del foglio delle stampe: quattro angoli e la casella (con quanta usarne). */
   ritaglia(m, nome, a, b, c, d, [u0, u1, v0, v1] = [0, 1, 0, 1]) { this.quad(m, a, b, c, d, ritaglio(nome, u0, u1, v0, v1)) }
-  /** Da qui esce il fumo. */
-  fuma(x, y, z) { const e = this.M4.elements; this.fumi.push([e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]]) }
+  /** Da qui esce il fumo; con `vampa` qui c'è invece una fiamma alta tanto (fiamme.js). */
+  fuma(x, y, z, vampa = 0) { const e = this.M4.elements; this.fumi.push([e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14], vampa]) }
   /** Scatola diritta (o girata), col lato lungo che decide la vena. */
   scatola(w, h, d, m, x, y, z, rx = 0, ry = 0, rz = 0) {
     const t = m.base.userData.tipo
@@ -728,8 +728,8 @@ export function panca(C, M, x, z, L = 2, y = 0.57, giro = 0, m = M.vecchioP) { C
 export function steccato(C, M, punti, y = 0, { m = M.grigio, alto = 0.95 } = {}) {
   C.in(2, () => {
     const S = staccionata(punti, () => y, { righe: 2, alto: alto + 0.06, passo: 2.1, r: 0.058, rs: 0.047, sotto: 0.42 * alto, sopra: 0.82 * alto, lati: 10, seme: punti[0][0] + punti[0][1] })
-    for (const [x, , z] of S.piedi) C.piede(x, z, 0.06); let n = punti[0][0]; const vena = (g) => { const u = g.attributes.uv.array.slice(), u0 = caso(++n) * 5, t = Math.floor(caso(n * 3) * TAVOLE), s = m.base.userData.metri; for (let i = 0; i < u.length; i += 2) { u[i] = u0 + u[i] / s; u[i + 1] = (t + 0.15 + 0.7 * u[i + 1]) / TAVOLE } g.setAttribute('uvM', new THREE.BufferAttribute(u, 2)); return g }
-    for (const g of [...S.pali, ...S.stanghe]) C.metti(vena(g), m); for (const g of S.neve) C.metti(g, M.neve); for (const g of S.chiodi) C.metti(g, M.ferro)
+    for (const [x, , z] of S.piedi) C.piede(x, z, 0.06); let n = punti[0][0] * 3
+    for (const g of [...S.pali, ...S.stanghe]) C.metti(vena(g, m.base.userData.metri, ++n), m); for (const g of S.neve) C.metti(g, M.neve); for (const g of S.chiodi) C.metti(g, M.ferro)
   })
 }
 /** Lucine appese a un filo fra due punti. */

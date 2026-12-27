@@ -1,6 +1,7 @@
 // Pali e stanghe come li fa il bosco: mai perfettamente tondi né dritti, coi nodi, più grossi al piede, la testa segata a sbieco e smussata.
 // Le usano le staccionate di stazioni, rifugi e paese. Solo numeri: vanno bene anche negli operai.
 import * as THREE from 'three'
+import { TAVOLE } from './disegni-misure.js'
 
 const caso = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v) }, V = (a) => new THREE.Vector3(...a), PI = Math.PI
 /** Da una griglia di punti (giri × lati) a una geometria coi triangoli sciolti e le normali morbide. */
@@ -34,6 +35,8 @@ export function fusto(A, B, r, r2 = r, { seme = 1, lati = 12, giri = 5, storto =
   }
   return geometria(Q)
 }
+/** Le coordinate del disegno del legno di edile.js: la vena corre lungo il palo, ogni pezzo pesca una tavola sua. */
+export function vena(g, metri, n) { const u = g.attributes.uv.array.slice(), u0 = caso(n) * 5, t = Math.floor(caso(n * 3 + 1) * TAVOLE); for (let i = 0; i < u.length; i += 2) { u[i] = u0 + u[i] / metri; u[i + 1] = (t + 0.15 + 0.7 * u[i + 1]) / TAVOLE } g.setAttribute('uvM', new THREE.BufferAttribute(u, 2)); return g }
 /** Il berretto di neve su una testa: panciuto, storto dalla parte del vento, sporge e fa il labbro sotto. Il centro della base è l'origine. */
 export function berretto(r, h, seme = 1, lati = 14) {
   const P = [[0.72, -0.10], [1.05, -0.07], [1.17, 0.10], [1.15, 0.34], [1.0, 0.62], [0.74, 0.86], [0.4, 0.98], [0.02, 1]], f = caso(seme) * 6.3, G = []

@@ -24,6 +24,7 @@ export const VISTE = {
 const [, , cartella = 'prove/uscite/amalgama', scelti = ''] = process.argv, PORTA = process.env.PORTA ?? 5410, [W, H] = (process.env.LATO ?? '960x600').split('x').map(Number)
 mkdirSync(cartella, { recursive: true })
 // QUI="x,z,distanza,giro,altezza,campo;…" fotografa un punto qualsiasi
+VISTE['m-steccato'] = ['st', 0, .3, 4.5, 40, 1.6, 50]; VISTE['m-steccato2'] = ['st', 0, .7, 4, 150, 1.6, 50]; VISTE['m-palina'] = ['st', 3, .4, 3.4, 30, 1.6, 50]
 ;(process.env.QUI ?? '').split(';').filter(Boolean).forEach((q, k) => { VISTE[`qui${k}`] = ['q', ...q.split(',').map(Number)] })
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 400000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); await p.setViewport({ width: W, height: H })
@@ -52,6 +53,7 @@ for (const [nome, V] of Object.entries(VISTE)) {
       x = a; z = b2; y = M.altezza(x, z) + su; tx = x + Math.sin(V[2] * rad) * 100; tz = z - Math.cos(V[2] * rad) * 100; ty = y + 1; fov = V[3] ?? 38
     }
     if (V[0] === 'q') guarda(V[1], V[2], V[3] || 7, V[4] || 0, V[5] || 1.8, V[6] || 50)
+    if (V[0] === 'st') { const L = M.paese.steccati.serie[V[1]].L, q = L[Math.floor(V[2] * L.length)]; guarda(q.x, q.z, V[3], V[4], V[5], V[6]) } // steccati (0) e paline (3) del paese
     if (V[0] === 'r') { const q = M.case.find((o) => o.n === V[1]); guarda(q.p[0], q.p[1], V[2], 180 - q.rot / rad + V[3], V[4], V[5], 2.4) } // dal davanti, girando di V[3] gradi
     if (V[0] === 's') { const i = M.impianti.find((o) => o.nome === V[1]), q = i[V[2]]; guarda(q[0], q[1], V[3], V[4], V[5], V[6], 2.6) }
     if (V[0] === 'c') { // dietro a chi è appena sceso dalla seggiovia, verso la partenza della pista

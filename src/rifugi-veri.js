@@ -1,6 +1,7 @@
 // I quattordici rifugi di Racines-Giovo, uno per uno, modellati guardando gli edifici veri (Street View, foto pubbliche, satellite)
 // sulle piante di OpenStreetMap. Nessuna immagine è stata copiata: forme, colori e materiali sono rifatti qui.
 // +z è il davanti, 0,57 il piano di terrazze e pavimenti; il terreno sta attorno a 0,1.
+import { focolare } from './focolare.js'
 import * as THREE from 'three'
 import { casaOspiti, chiudiVeranda } from './malghe-ospiti.js'
 import { abeteWald, fioriKalcher, genziana, tavolaWasser } from './malghe-intagli.js'
@@ -604,7 +605,7 @@ function* rinneralm(M) {
   // il portale scuro attorno al fuoco: quattro gambe grosse e piegate, il telaio in alto che sale verso uno spigolo solo
   C.entro(-9.4, 0.57, 9.8, 0, () => { const bruno = M.T('metallo', 0x35292a, { neve: 0.5 }), P = [[-3.1, 2.4], [3.1, 2.4], [3.1, -2.4], [-3.1, -2.4]], Q = [[-1.75, 3.7, 1.45], [1.75, 4.95, 1.45], [1.75, 4.1, -1.45], [-1.75, 3.55, -1.45]]
     P.forEach(([x, z], k) => { const q = Q[k]; C.smussa([x, 0, z], q, 0.46, 0.5, bruno, 0.02, [0, 0, 1]); C.smussa(q, Q[(k + 1) % 4], 0.4, 0.44, bruno, 0.02, [0, 1, 0]); C.scatola(0.8, 0.05, 0.8, M.ferro, x, 0.025, z); C.in(1, () => { C.tocca(x, z, 0.36, 0.36, { y: 0.006 }); for (const a of [-0.31, 0.31]) for (const b of [-0.31, 0.31]) C.tondo([x + a, 0.05, z + b], [x + a, 0.09, z + b], 0.03, M.zinco, 6) }) })
-    C.tondo([0, 0, 0], [0, 0.55, 0], 0.9, M.ferro, 14); C.tondo([0, 0.55, 0], [0, 0.6, 0], 0.75, M.buio, 14); C.tondo([0, 3.2, 0], [0, 4.4, 0], 0.5, M.ferro, 10, 0.25) })
+    focolare(C, M, Q) })
   yield
   tavoli(C, M, [-17, -4.4, 3.4, 7, 10.6, 14.2, 17.8].flatMap((x) => [[x, 5.4], [x, 8.6], [x, 11.8], [x, 15]]).filter(([x, z]) => !(x > -6 && x < 3 && z > 13)), { m: M.scuroP, gente: 0.24, seme: 4 }); tavoli(C, M, [[-13, 15], [-9.4, 15]], { m: M.scuroP, gente: 0.4, seme: 9 })
   yield

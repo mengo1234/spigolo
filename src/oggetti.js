@@ -2,6 +2,7 @@
 // su un'unica tela, bandiere che sventolano, vernice sulla neve. Ogni oggetto costa una o due chiamate di disegno.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { conScorza, scorzato } from './scorza.js'
 
 export const VENTO = { value: 0 }
 
@@ -30,6 +31,7 @@ export function tinto(geo, colore) {
 }
 
 export function fondi(pezzi, materiale = solido(), ombra = true) {
+  if (materiale === _solido && pezzi.some((g) => g.attributes.scorza)) { conScorza(pezzi); materiale = scorzato() } // c'è del legno o del sasso vero: scorza.js
   const m = new THREE.Mesh(mergeGeometries(pezzi), materiale)
   for (const g of pezzi) g.dispose()
   m.castShadow = ombra; m.receiveShadow = true

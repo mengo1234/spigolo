@@ -4,6 +4,7 @@ import { EDIFICI } from './breccia.js'
 import * as THREE from 'three'
 import { DISTANZE } from './edile.js'
 import { costruisci } from './officina-case.js'
+import { fiamme } from './fiamme.js'
 import { DINTORNI, muratura, vetri, stampe, orme, pesta, fumo, insegne, foglioArrivato, TEMPO, pronti, scalda } from './disegni.js'
 import { ADESSO, fissa, quandoSiSa } from './edifici-livelli.js'
 import { inverno, compilaPrima } from './ombre.js'
@@ -107,7 +108,7 @@ class Edificio {
     if (cartelli.length) { const s = yield* insegne(cartelli.map(([t, w, m, o]) => [t, w, new THREE.Matrix4().fromArray(m), o])); s.userData.gruppo = 0; R.add(s); yield }
     for (const q of attrezzi ?? []) { const t = performance.now(); q.coppia ? portata(q.id, q) : geometriaGente(q.id, q.livello, q.colori); if (performance.now() - t > 0.8) yield } // ogni modello nuovo di sci o tavola in un passo suo: farli tutti insieme fermava il disegno
     if (attrezzi?.length) { const s = posati(attrezzi.map((q) => ({ ...q, m: new THREE.Matrix4().fromArray(q.m) }))); s.userData.gruppo = 2; R.add(s); yield }
-    if (fumi.length) { const s = fumo(fumi); s.userData.gruppo = 3; R.add(s) }
+    for (const [L, fa] of [[fumi.filter((q) => !q[3]), fumo], [fumi.filter((q) => q[3]), fiamme]]) if (L.length) { const s = fa(L); s.userData.gruppo = 3; R.add(s) }
     if (gente.length) folla().then((F) => R.add(genteViva(F, gente))).catch((e) => console.warn('[folla]', e))
   }
   /** Un passo per fotogramma finché l'edificio è pronto; con `next(true)` si monta tutto adesso, qui nella pagina. */

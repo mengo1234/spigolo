@@ -5,6 +5,7 @@ import { baule } from './baule.js'
 export { Zampillo } from './baule.js'
 import { spruzza } from './bordi.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { sasso, tavola, tronco } from './scorza.js'
 import { doppio, festoni, fondi, grumo, metti, pannello, scatola, stampa, striscia, tinta, tinto, tubo, zona } from './oggetti.js'
 
 const cerchio = (x, a, b, r) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill() }
@@ -26,40 +27,37 @@ export const FIGURE = {
 }
 export function figura(x, id, colore = '#fff') { x.save(); x.fillStyle = x.strokeStyle = colore; FIGURE[id]?.(x); x.restore() }
 
-const CORTECCIA = ['#4a2f1c', '#5c3b23', '#6b472b', '#3d2616']
-/** Un tronco vero: corteccia a chiazze, un poco storto, le teste segate chiare. */
-export function tronco(a, b, r, seme = 0, neve = false, lati = 10) {
-  const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(), g = new THREE.CylinderGeometry(r * 0.94, r, L, lati, 6), p = g.attributes.position
-  const n = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7 + seme * 74.7) * 43758.5; return v - Math.floor(v) }
-  for (let i = 0; i < p.count; i++) { const y = p.getY(i), h = Math.round((y / L + 0.5) * 6), ang = Math.round(Math.atan2(p.getZ(i), p.getX(i)) * lati / 6.283), k = 1 + 0.16 * (n(h, (ang + lati) % lati) - 0.5); p.setXYZ(i, p.getX(i) * k + Math.sin(h * 1.7 + seme) * r * 0.1, y, p.getZ(i) * k + Math.cos(h * 1.3 + seme) * r * 0.1) }
-  g.computeVertexNormals()
-  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.divideScalar(L || 1)), su = new THREE.Vector3()
-  const out = tinto(g, (x, y, z) => { if (Math.abs(y) > L / 2 - 0.004 && Math.hypot(x, z) < r * 0.8) return '#c99a62'; if (neve && su.set(x, 0, z).applyQuaternion(q).y > r * 0.42) return '#f2f6fc'; return CORTECCIA[Math.floor(n(Math.round(y * 5), Math.round(Math.atan2(z, x) * 3)) * 4) % 4] })
-  out.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), q, new THREE.Vector3(1, 1, 1)))
-  return out
-}
+export { tronco }
 /** Un cumulo di neve posato. */
-export const cumulo = (r, dove, alto = 0.6, seme = 1) => tinto(metti(grumo(r, 0.1, seme, 14), dove, [0, 0, 0], [1, alto, 1]), (x, y) => (y < dove[1] ? '#d5e1f4' : '#f6f9fe'))
+export const cumulo = (r, dove, alto = 0.6, seme = 1) => tinto(metti(grumo(r, 0.05, seme, 22), dove, [0, 0, 0], [1, alto, 1]), (x, y) => (y < dove[1] ? '#d5e1f4' : '#f6f9fe'))
 
+/** Il vetro acceso: chiaro attorno alla fiamma, bruno verso gli angoli, un filo di brina in basso. */
+const vetro = (luce) => zona(`lume${luce}`, 64, 88, (x, w, h) => {
+  x.fillStyle = luce; x.fillRect(0, 0, w, h); const g = x.createRadialGradient(w / 2, h * 0.56, 2, w / 2, h * 0.56, h * 0.62); g.addColorStop(0, 'rgba(255,255,240,1)'); g.addColorStop(0.18, 'rgba(255,240,196,.85)'); g.addColorStop(0.5, 'rgba(255,200,110,.15)'); g.addColorStop(1, 'rgba(70,34,8,.72)'); x.fillStyle = g; x.fillRect(0, 0, w, h)
+  x.fillStyle = 'rgba(120,70,30,.55)'; x.fillRect(w / 2 - 6, h * 0.70, 12, h * 0.3); x.fillStyle = '#fffdf0'; x.beginPath(); x.ellipse(w / 2, h * 0.56, 4.5, 11, 0, 0, 7); x.fill(); const n = x.createLinearGradient(0, h * 0.82, 0, h); n.addColorStop(0, 'rgba(255,255,255,0)'); n.addColorStop(1, 'rgba(240,246,255,.75)'); x.fillStyle = n; x.fillRect(0, h * 0.82, w, h * 0.18)
+})
 /** Una lanterna di ferro con i vetri accesi. */
 export function lanterna(T, [x, y, z], luce = '#ffd27a', k = 1) {
-  const w = 0.13 * k, h = 0.34 * k, r = tinta(luce)
+  const w = 0.13 * k, h = 0.34 * k
   for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) T.solidi.push(scatola(0.03 * k, h, 0.03 * k, '#1c1f26', [x + a * w, y, z + b * w]))
-  T.solidi.push(tinto(metti(new THREE.ConeGeometry(0.24 * k, 0.17 * k, 4), [x, y + h / 2 + 0.07 * k, z], [0, Math.PI / 4, 0]), '#1c1f26'), tinto(metti(new THREE.ConeGeometry(0.22 * k, 0.08 * k, 4), [x, y + h / 2 + 0.15 * k, z], [0, Math.PI / 4, 0]), '#f2f6fc'), scatola(0.32 * k, 0.04 * k, 0.32 * k, '#1c1f26', [x, y - h / 2, z]))
-  for (let q = 0; q < 4; q++) { const g = q * Math.PI / 2; T.teli.push(pannello(r, w * 1.9, h * 0.94, [x + Math.sin(g) * w, y, z + Math.cos(g) * w], g)) }
+  const ferro = '#1c1f26', giro = (P, c) => tinto(new THREE.LatheGeometry(P.map(([a, b]) => new THREE.Vector2(a * k, b * k)), 4).rotateY(Math.PI / 4).translate(x, y, z).toNonIndexed(), c)
+  // tettuccio a padiglione con la gronda, comignolo, anello, piastra sotto coi piedini, traversine sui vetri; dentro la candela
+  T.solidi.push(giro([[0.255, 0.165], [0.262, 0.178], [0.17, 0.245], [0.075, 0.30], [0.07, 0.335], [0.09, 0.34], [0.06, 0.37], [0.001, 0.38]], ferro), giro([[0.225, 0.20], [0.2, 0.245], [0.13, 0.285], [0.08, 0.31]], '#f2f6fc'), giro([[0.001, -0.215], [0.17, -0.215], [0.215, -0.19], [0.215, -0.172], [0.19, -0.165]], ferro))
+  T.solidi.push(tinto(metti(new THREE.TorusGeometry(0.045 * k, 0.009 * k, 8, 18), [x, y + 0.42 * k, z]), ferro)); for (let q = 0; q < 4; q++) { const g = q * Math.PI / 2, s = Math.sin(g), c = Math.cos(g); T.solidi.push(tinto(metti(new THREE.BoxGeometry(w * 1.9, 0.014 * k, 0.014 * k), [x + s * (w + 0.008 * k), y + 0.05 * k, z + c * (w + 0.008 * k)], [0, g, 0]), ferro)) }
+  for (let q = 0; q < 4; q++) { const g = q * Math.PI / 2; T.teli.push(pannello(vetro(luce), w * 1.9, h * 0.94, [x + Math.sin(g) * w, y, z + Math.cos(g) * w], g)) }
 }
 
+// solo le lettere, dipinte a pennello sulle tavole e scrostate dal gelo: il resto della tela è trasparente
 const insegna = (V) => zona(`via${V.id}`, 420, 96, (x, w, h) => {
-  x.fillStyle = '#5a3a20'; x.fillRect(0, 0, w, h)
-  for (let i = 0; i < 26; i++) { x.strokeStyle = i % 2 ? 'rgba(30,16,6,.35)' : 'rgba(190,140,90,.22)'; x.lineWidth = 1 + (i % 3); x.beginPath(); const y = (i * 37) % h; x.moveTo(0, y); x.bezierCurveTo(w * 0.3, y + 6 - (i % 5) * 3, w * 0.6, y - 6 + (i % 4) * 3, w, y); x.stroke() }
-  x.strokeStyle = '#2e1b0c'; x.lineWidth = 7; x.strokeRect(3, 3, w - 6, h - 6)
-  x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 58px "Barlow Condensed", sans-serif'
-  x.fillStyle = '#2a1708'; x.fillText(V.nome, w / 2 + 2, h / 2 + 7, w - 36); x.fillStyle = '#fff3d6'; x.fillText(V.nome, w / 2, h / 2 + 4, w - 36)
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 60px "Barlow Condensed", sans-serif'
+  x.fillStyle = '#2a1708'; x.fillText(V.nome, w / 2 + 2.5, h / 2 + 7, w - 36); x.fillStyle = '#f1e6cc'; x.fillText(V.nome, w / 2, h / 2 + 4, w - 36)
+  x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 150; i++) { const a = Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1, b = Math.abs(Math.sin(i * 78.233) * 12543.7) % 1; x.fillStyle = `rgba(0,0,0,${0.5 + a / 2})`; x.beginPath(); x.ellipse(a * w, b * h, 1.5 + 5 * b * a, 0.7 + a, 0, 0, 7); x.fill() }
+  x.globalCompositeOperation = 'source-over'
 })
 /** Le frecce a terra sono colorante sulla neve, come le righe della pista: granulose, e la neve si vede sotto. */
 let COLORANTE = null
 const colorante = (m) => { if (!m.material.userData.neve) { m.material.userData.neve = true; spruzza(m.material, false) } m.renderOrder = 1; m.castShadow = m.receiveShadow = false; return m }
-const medaglione = (V) => zona(`med${V.id}`, 128, 128, (x) => { x.fillStyle = '#2e1b0c'; cerchio(x, 64, 64, 63); x.fillStyle = '#e9c48c'; cerchio(x, 64, 64, 58); x.fillStyle = V.colore; cerchio(x, 64, 64, 50); figura(x, V.id) })
+const medaglione = (V) => zona(`med${V.id}`, 128, 128, (x) => { x.fillStyle = '#4a2f1a'; cerchio(x, 64, 64, 55); x.fillStyle = V.colore; cerchio(x, 64, 64, 52); figura(x, V.id, '#f4efe2') })
 
 /** Dal sistema della via (di lato, su, avanti) a quello del mondo. */
 export function telaio(V, s, altezza) {
@@ -76,17 +74,19 @@ export function portale({ V, G, altezza }) {
     const b = suolo(l * m, 0)
     T.solidi.push(tronco([l * m, b - 0.5, 0], [l * (m - 0.12), cima + 0.35, 0], 0.27, l + 2), tronco([l * (m + 0.9), suolo(l * (m + 0.9), 0.5) - 0.4, 0.5], [l * (m - 0.05), cima - 1.5, 0.05], 0.15, l + 5))
     T.solidi.push(cumulo(0.75, [l * (m + 0.1), b + 0.05, 0.1], 0.55, l + 3), cumulo(0.36, [l * (m - 0.12), cima + 0.38, 0], 0.5, l + 7))
-    for (let k = 0; k < 4; k++) T.solidi.push(tinto(metti(new THREE.DodecahedronGeometry(0.2 + 0.07 * (k % 3)), [l * m + Math.cos(k * 1.7) * 0.6, b + 0.05, Math.sin(k * 1.7) * 0.6]), k % 2 ? '#6d7078' : '#83868f'))
+    for (let k = 0; k < 4; k++) T.solidi.push(sasso(0.2 + 0.07 * (k % 3), [l * m + Math.cos(k * 1.7) * 0.6, b + 0.05, Math.sin(k * 1.7) * 0.6], k + 3 + l, k % 2 ? '#6d7078' : '#83868f'))
     // la corda, la lanterna e il nastro del colore del percorso
     T.solidi.push(tubo([l * (m - 0.75), cima - 0.2, 0], [l * (m - 0.75), cima - 0.85, 0], 0.014, '#2a2f3a', 4)); lanterna(T, [l * (m - 0.75), cima - 1.1, 0], '#ffd27a', 1.35)
-    for (let k = 0; k < 3; k++) T.solidi.push(tinto(metti(new THREE.TorusGeometry(0.285, 0.035, 5, 14), [l * (m - 0.03), b + 1.15 + k * 0.13, 0], [Math.PI / 2, 0, 0]), k === 1 ? '#ffffff' : V.colore))
+    for (let k = 0; k < 3; k++) T.solidi.push(tinto(metti(new THREE.TorusGeometry(0.283, 0.026, 10, 28), [l * (m - 0.03), b + 1.15 + k * 0.13, 0], [Math.PI / 2, 0, 0]), k === 1 ? '#ffffff' : V.colore))
     const px = l * (m + 5), py = suolo(px, -5)
     T.solidi.push(tronco([px, py - 0.3, -5], [px, py + 1.9, -5], 0.1, l + 9, false, 7)); festoni(T, [l * (m + 0.2), cima - 0.4, -0.15], [px, py + 1.85, -5], [V.colore, '#ffffff', '#ffb52e'])
   }
   T.solidi.push(tronco([-m - 0.8, cima, 0], [m + 0.8, cima + 0.06, 0], 0.24, 11, true, 12), tronco([-m + 0.1, cima - 0.62, 0], [m - 0.1, cima - 0.58, 0], 0.12, 12, true, 8))
-  T.teli.push(...doppio(insegna(V), 4.6, 1.05, [0, cima - 1.28, 0], 0.07)); T.solidi.push(scatola(4.72, 1.15, 0.12, '#3a2412', [0, cima - 1.28, 0]))
+  T.teli.push(...doppio(insegna(V), 4.6, 1.05, [0, cima - 1.28, 0], 0.07)); for (const [k, y] of [0.36, 0, -0.36].entries()) T.solidi.push(tavola(4.86, 0.352, 0.11, '#6a4627', [0.03 * (k - 1), cima - 1.28 + y, 0], k + 2)); for (const l of [-1, 1]) for (const q of [-1, 1]) T.solidi.push(tavola(0.12, 1.12, 0.05, '#2b2e33', [l * 1.9, cima - 1.28, q * 0.085], l + 5, false))
   for (const l of [-1, 1]) T.solidi.push(tubo([l * 1.9, cima - 0.55, 0], [l * 1.9, cima - 0.75, 0], 0.02, '#2a2f3a', 4))
-  T.solidi.push(tinto(metti(new THREE.CylinderGeometry(0.86, 0.86, 0.16, 24), [0, cima + 0.95, 0], [Math.PI / 2, 0, 0]), '#3a2412'), cumulo(0.5, [0, cima + 1.78, 0], 0.34, 5)); T.teli.push(...doppio(medaglione(V), 1.62, 1.62, [0, cima + 0.95, 0], 0.09))
+  { // una fetta di tronco grosso coi suoi anelli, la figura dipinta sopra, la neve posata sull'orlo
+    const c = cima + 0.98; T.solidi.push(tronco([0, c, -0.09], [0, c, 0.09], 0.9, 6, true, 40, 0), tinto(new THREE.TorusGeometry(0.885, 0.085, 10, 26, 1.7).rotateZ(Math.PI / 2 - 0.85).scale(1, 1, 1.15).translate(0, c + 0.035, 0), '#f3f7fd'))
+    for (const l of [-1, 1]) T.solidi.push(tronco([l * 0.75, cima + 0.1, 0.02], [l * 0.5, c - 0.55, 0.02], 0.05, l + 31)); T.teli.push(...doppio(medaglione(V), 1.62, 1.62, [0, c, 0], 0.1)) }
   // le orme di vernice che ci portano, dalla pista alla porta
   for (let z = -20; z < -1.5; z += 3.2) { const k = 1.05; for (const l of [-1, 1]) dipinti.push(striscia(suolo, [[0, z + 1.3], [l * k, z]], [[0, z + 0.65], [l * k, z - 0.65]], V.colore, 0.13)) }
   o.add(fondi(T.solidi), new THREE.Mesh(mergeGeometries(T.teli), stampa()), colorante(fondi(dipinti, COLORANTE ??= new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), false))); o.updateMatrixWorld(true); G.add(o)
