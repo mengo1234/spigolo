@@ -97,7 +97,22 @@ Fogli: `prove/fogli/impianti-satellite.jpg`, `fuoripista-inverno.jpg`, `mughi-pa
 
 Costo al livello alto, stesse inquadrature con le rocce in vista: da +11% a +31% di triangoli e da 4 a 16 disegni in più (per esempio 981→1168 mila e 1784→1988 mila). Sul telefono vero non è misurato.
 
-Che cosa resta debole: da vicinissimo, in piena ombra, la pietra resta scura e poco leggibile; le forme sono sei e in una parete lunga l'occhio attento le riconosce; la neve posata non cambia ancora forma sui tetti, cambia solo la pelle.
+Che cosa resta debole: da vicinissimo, in piena ombra, la pietra resta scura e poco leggibile; le forme sono sei e in una parete lunga l'occhio attento le riconosce.
+
+## La forma della neve sui tetti
+
+`src/neve-tetti.js` raccoglie `nevaio`, `coltre`, `cuscino` (prima in `src/edile.js`, che li riesporta) e il nuovo `fermaneve`. Solo numeri, nel lavoratore degli edifici.
+
+- **Spessore.** Il vento la carica da una parte, al colmo la pela, verso la gronda fa un'onda. Le lastre lunghe si aprono in una crepa.
+- **Bordi.** O ricadono gonfi oltre la gronda, o si rompono a strati con la linea frastagliata. I fianchi dei canali non sono più dritti.
+- **Dov'è scivolata.** Restano zolle a cinque o sei lati, briciole e un velo che segue scalini e fughe delle scandole (`src/disegni.js`).
+- **Fermaneve.** Tubo zincato con le staffe e, dietro, il cordone di neve che ha trattenuto.
+- **Stazioni.** La `coltre` di `src/finiture.js` ha gobbe e bordo irregolari.
+- **Peso, base e particolari.** Da 0 a +5% di triangoli su dodici rifugi, +11% Panorama-Hütte e Tenne Lodges. Nessun file in più da scaricare.
+
+A rifugi: `coltre` e `cuscino` si importano ancora da `src/edile.js`, con la stessa firma. `src/casa.js` e `src/rifugi-veri.js` non sono stati toccati.
+
+Che cosa resta debole: a luce radente le onde del vento sui tetti ripidi si vedono un po' troppo; la neve caduta dal tetto non fa ancora un mucchio a terra.
 
 A natura: in `src/aperto.js` il pietrisco è riscritto e gli strati della roccia si allargano da 35 a 120 metri; `src/massi.js` usa le forme scolpite se ci sono, e cambia modello prima (soglie aggiornate in `prove/massi-3d.mjs`); `affioramenti` è nei livelli di `src/qualita.js`.
 A rifugi: in `src/disegni.js` lo strato `neve` prende la pelle da `src/neve-sopra.js`; forma della coltre e ghiaccioli non li ho toccati. La voce `crosta` di `src/edifici-livelli.js` non serve più a nessuno.
