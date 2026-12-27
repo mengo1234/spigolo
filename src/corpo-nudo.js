@@ -1,6 +1,7 @@
 // La pelle di chi sta in costume (e petto e avambracci del dirndl) vista da vicino: i pezzi del file sono lisci e a spigoli, qui si infittiscono, si scolpiscono
 // (petto, clavicole, addome, schiena, braccia, gambe) e si cuciono fra loro: collo e polsi si appoggiano sul corpo e il bordo sparisce.
 // Tutto sta nelle misure a riposo; ossa e corporatura arrivano dopo, come per gli altri capi. I pezzi 'donna' hanno muscoli più dolci.
+import { cuciCostume } from './costume.js'
 const PASSO = 22, S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, G = (x, c, l) => { const q = (x - c) / l; return Math.exp(-q * q) }
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], meno = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], piu = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], croce = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 const uni = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l] }
@@ -123,7 +124,7 @@ function pelleDonna(x, y, z) { x = Math.abs(x); let f = busto(x, y, z, TAB_D)
   return f }
 /** I pantaloncini: lo stesso corpo con la stoffa intorno, che si allarga verso l'orlo e fa qualche piega. */
 function calzoncini(x0, y, z) { const x = Math.abs(x0), a = Math.atan2(x - .1, z), a0 = Math.atan2(x0, z), giu = S(.93, .64, y), al = .0065 + .0085 * giu, l = .014 * giu
-  const pi = .0045 * giu * S(.0, .05, x) * Math.sin(a * 4 + 1.3 * S(.04, -.04, x0) + y * 9) + .0024 * giu * S(.0, .05, x) * Math.sin(a * 9 + y * 22 + x0 * 4) + .0032 * G(y, .925, .030) + .0014 * Math.sin(a0 * 34 + 2 * Math.sin(a0 * 5)) * G(y, .938, .016) - .0016 * G(y, .952, .006) + .0030 * G(Math.hypot(x - .06, (y - .845) * .8), .035, .018) * Math.sin(Math.atan2(y - .845, x - .06) * 5) * S(0, .05, z); return smin(busto(x, y, z), smin(gamba(x, y, z, l), gamba(-x, y, z, l), .006), .050) - al - pi }
+  const pi = .0045 * giu * S(.0, .05, x) * Math.sin(a * 4 + 1.3 * S(.04, -.04, x0) + y * 9) + .0024 * giu * S(.0, .05, x) * Math.sin(a * 9 + y * 22 + x0 * 4) + .0032 * G(y, .925, .030) + .0014 * Math.sin(a0 * 34 + 2 * Math.sin(a0 * 5)) * G(y, .938, .016) - .0016 * G(y, .952, .006) + .0030 * G(Math.hypot(x - .06, (y - .845) * .8), .035, .018) * Math.sin(Math.atan2(y - .845, x - .06) * 5) * S(0, .05, z); return Math.max(smin(busto(x, y, z), smin(gamba(x, y, z, l), gamba(-x, y, z, l), .006), .050) - al - pi, .012 * S(.800, .755, y) - .002 * S(.80, .82, y) - x - 9 * S(.800, .835, y)) }
 const grad = (f, p) => { const e = .0015, k = [[1, -1, -1], [-1, -1, 1], [-1, 1, -1], [1, 1, 1]], g = [0, 0, 0]; for (const d of k) { const v = f(p[0] + d[0] * e, p[1] + d[1] * e, p[2] + d[2] * e); g[0] += d[0] * v; g[1] += d[1] * v; g[2] += d[2] * v } return [g[0] / (4 * e), g[1] / (4 * e), g[2] / (4 * e)] }
 /** Quali ossa tirano un punto, con continuità: vale per pelle e stoffa. */
 function ossa([x0, y, z]) { const x = Math.abs(x0), s = x0 < 0, W = new Map(), agg = (o, w) => w > .004 && W.set(o, (W.get(o) ?? 0) + w); let r = 1
@@ -183,6 +184,7 @@ function* posa(che, l) {
 /** Il corpo in costume e i pantaloncini, ai quattro livelli: { corpo_uomo: [l0, l1, l2, l3], corpo_donna, pantaloncini }, e M: le maglie vicine a cui ricucire collo e polsi. */
 export function* corpiInCostume(scala) {
   const sc = scala / 32767, R = {}, M = {}
-  for (const che of ['uomo', 'donna', 'pantaloncini']) { const n = che === 'pantaloncini' ? che : 'corpo_' + che, st = che === 'pantaloncini' ? 3 : 6; R[n] = []; for (let l = 0; l < 4; l++) { const g = yield* posa(che, l); R[n].push(impacca(g.V, g.T, sc, st, l || st === 3 ? null : Uint8Array.from(g.V, (q) => st + 16 * (8 + Math.round(6 * q.c))))); if (!l) M[n] = { busto: g, braccia: g, pesi: ossa }; yield } }
+  for (const che of ['uomo', 'donna', 'pantaloncini']) { const n = che === 'pantaloncini' ? che : 'corpo_' + che, st = che === 'pantaloncini' ? 3 : 6; R[n] = []; for (let l = 0; l < 4; l++) { const g = yield* posa(che, l); let z = g; if (che === 'donna' && !l) { const c = yield* cuciCostume(g.V, g.T, (p) => pelleDonna(p[0], p[1], p[2]) - muscoli(p, 1) * .85, ossa), da = g.V.length; z = { V: [...g.V, ...c.V], T: [...g.T, ...c.T.map((i) => i + da)] } }
+    R[n].push(impacca(z.V, z.T, sc, st, l || st === 3 ? null : Uint8Array.from(z.V, (q) => st + 16 * (8 + Math.round(6 * q.c))))); if (!l) M[n] = { busto: g, braccia: g, pesi: ossa }; yield } }
   return { ...R, M }
 }

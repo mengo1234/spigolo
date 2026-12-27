@@ -6,6 +6,7 @@ import { PELLE_NUDA } from './pelle-nuda.js'
 import { scolpisci, corpiInCostume, ricuci } from './corpo-nudo.js'
 import { LUCE_STOFFA } from './luce-stoffa.js'
 import { DRAPPO } from './drappo.js'
+import { DIRNDL } from './dirndl.js'
 // I corpi delle persone: pezzi modellati in Blender (strumenti/gente) cuciti insieme sulla corporatura di ciascuno.
 // Una persona = una maglia sola con tutti i pezzi; ossa e tinte stanno in due texture condivise, quindi il materiale è uno per tutti.
 import { sera } from './lanterne.js'
@@ -277,9 +278,10 @@ vec2 scritta(int id, vec2 p, vec2 c, float larga){ vec2 q = (p - c) / vec2(larga
 ${FIBRA}
 ${SGUARDO}
 ${PELLE_NUDA}
-vec3 gFilo; float gLuce, gAlfa = 1.;
+${DIRNDL}
+vec3 gFilo; float gDir = 0., gLuce, gAlfa = 1.;
 // dove cominciano i capelli: la stessa formula di attaccatura() in capelli.js
-float attaccatura(float an, float st){ if (an < 50.) return 1.7520 + .003 * cos(an * .1) + st * .030 * smoothstep(10., 34., an) - .024 * smoothstep(32., 50., an) * (1. - st * .5); if (an < 63.) return mix(1.7281 + st * .042, 1.668, smoothstep(50., 63., an)); if (an < 82.) return 1.668; if (an < 98.) return mix(1.668, 1.706, smoothstep(82., 87., an)); return mix(1.706, 1.588, smoothstep(98., 124., an)); }
+float attaccatura(float an, float st){ if (an < 50.) return 1.7520 + .003 * cos(an * .1) + st * .030 * smoothstep(10., 34., an) - .024 * smoothstep(32., 50., an) * (1. - st * .5); if (an < 65.) return mix(1.7281 + st * .042, 1.664, smoothstep(50., 65., an)); if (an < 98.) return mix(1.664, 1.7005, smoothstep(73., 83., an)); return mix(1.7005, 1.588, smoothstep(96., 122., an)); }
 `
 const COLORE = /* glsl */`
   { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (vDis >= 0. ? n > vDis : n < -vDis) discard; if (n > smoothstep(.42, .74, vVia)) discard; }  // chi finisce addosso alla camera si scioglie
@@ -305,8 +307,9 @@ const COLORE = /* glsl */`
       vec2 mz = vec2(abs(vRest.x), vRest.y); float gote = exp(-pow((mz.x - .048) / .024, 2.) - pow((mz.y - 1.646) / .022, 2.)) + .9 * exp(-pow(mz.x / .018, 2.) - pow((mz.y - 1.648) / .017, 2.)) * step(.1, vRest.z) + .8 * smoothstep(.066, .076, mz.x) * step(abs(mz.y - 1.665), .04);
       col = pe * t.rgb * vec3(1.85, 2.9, 3.6); col = mix(col, col * vec3(1.18, .60, .55), clamp(gote, 0., 1.) * v1.y * .55); { /* la fronte è più gialla, il centro del viso più rosso, sotto gli occhi e sulla mandibola più freddo */ float vic2 = smoothstep(.05, .10, vRest.z), fr = smoothstep(1.700, 1.735, mz.y) * vic2, ma = smoothstep(1.625, 1.600, mz.y) * vic2, oc = exp(-pow((mz.x - .034) / .016, 2.) - pow((mz.y - 1.672) / .008, 2.)) * vic2, chz = onde(vRest.xy * 95. + vRest.z * 60.) - .5; col *= mix(vec3(1.), vec3(1.00, 1.03, .93), fr) * mix(vec3(1.), vec3(.93, .97, 1.00), ma) * mix(vec3(1.), vec3(.86, .83, .90), oc) * (1. + chz * vec3(.05, .11, .11)); } vec3 ca = tinta(5.).rgb, ba = tinta(10.).rgb; float rasa = 0., gLabbra = 0., gr = onde(vUvp * 900.) * .5 + onde(vUvp * 430. + 7.) * .5;
       { vec4 fo = grezza(58.); vec3 q = vRest; float kb = 1. + .24 * fo.y; q.y = 1.55 + (q.y + .05 * fo.y - 1.55) / kb; q.xz /= kb; q.y = 1.66 + (q.y - 1.66) / (1. - .035 * fo.x); q.x /= 1. - .045 * fo.x; // la testa di donne e bambini torna nelle misure del modello
-        float an = abs(degrees(atan(q.x, q.z - .008))), h = attaccatura(an, v1.z), pet = onde(vec2(an * 1.9, q.y * 70.)) * .010 + onde(vec2(an * 5., q.y * 160.)) * .006, d = q.y - h + pet - .008, su = smoothstep(-.005, .007, d) * v1.x * (1. - fo.w * max(.15 + .85 * smoothstep(1.712, 1.742, q.y - pet * 2.), smoothstep(68., 58., an))), pu = caso(floor(vUvp * 1500.)); su *= mix(mix(.35, 1., pu), 1., smoothstep(.45, .9, v1.x)); col = mix(col, mix(ca, col, .3 * fo.w) * mix(.58 + .36 * gr, .8, fo.w), clamp(su, 0., .97)); rasa = su; gOcc *= 1. - .2 * su; }
-      float pb = clamp(max(m.g * v0.y, m.b * v0.z) * 2.1 * (.45 + .9 * gr), 0., .94); col = mix(col, ba * (.55 + .6 * gr), pb);
+        float an = abs(degrees(atan(q.x, q.z - .008))), h = attaccatura(an, v1.z), pet = onde(vec2(an * 1.9, q.y * 70.)) * .010 + onde(vec2(an * 5., q.y * 160.)) * .006, d = q.y - h + pet - .008, su = smoothstep(-.004, .010, d) * v1.x * (1. - fo.w * max(.15 + .85 * smoothstep(1.712, 1.742, q.y - pet * 2.), smoothstep(68., 58., an))), pu = caso(floor(vUvp * 1500.)); su *= mix(mix(.35, 1., pu), 1., smoothstep(.45, .9, v1.x)); col = mix(col, mix(ca, col, .3 * fo.w) * mix(.58 + .36 * gr, .8, fo.w), clamp(su, 0., .97)); rasa = su; gOcc *= 1. - .2 * su; }
+      vec3 mo = texture(masch, vec3(vUvp, 8.), 4.).rgb; // la maschera sfumata: a grana piena faceva macchie chiare sotto i peli
+      float gb = mix(.5, onde(vUvp * 2600.) * .55 + onde(vUvp * 1500. + 7.) * .45, 1. - smoothstep(.2, .7, fwidth(vUvp.x) * 2600.)), pb = clamp(max(mo.g * v0.y, mo.b * v0.z) * 2.1 * (.82 + .24 * gb), 0., .92); col = mix(col, mix(ba * (.70 + .4 * gb), col * .5, .18), pb);
       if (grezza(58.).x > .1 && vRest.z > .05) { vec4 fo = grezza(58.); float kb = 1. + .24 * fo.y, by = 1.66 + (1.55 + (vRest.y + .05 * fo.y - 1.55) / kb - 1.66) / (1. - .035 * fo.x), bx = abs(vRest.x) / kb / (1. - .045 * fo.x), ar = 1.6955 + .0088 * sin(clamp((bx - .012) / .043, 0., 1.) * 2.35) - .0022 * smoothstep(.040, .060, bx), al = .0025 * (1. - .62 * smoothstep(.028, .058, bx)), so = smoothstep(al, al * .25, abs(by - ar)) * smoothstep(.0115, .020, bx) * smoothstep(.0595, .050, bx) * (.62 + .38 * onde(vec2(bx * 1500. - vRest.y * 700., vRest.y * 260.))); col = mix(col, tinta(9.).rgb * .9 + .012, so * .72); } // sotto i peli delle sopracciglia, la loro ombra
       { float du = grezza(58.).x * (1. - step(.01, grezza(58.).y)) * step(.1, vRest.z); if (du > .5) { // il rossetto, ognuna il suo: solo le adulte
         vec2 q = abs(vUvp * 1024. - vec2(512., 413.)); bool giu = vUvp.y * 1024. > 413.; float bo = (giu ? 18.5 : 16.5) * sqrt(max(0., 1. - pow(q.x / 50., 2.2))), la = smoothstep(1.2, -1.2, q.y - bo) * step(q.x, 50.), h = caso(vec2(floor(vChi.y) * 1.7 + 3., 8.)), k = la * mix(.25, .80, caso(vec2(h * 91., 2.)));
@@ -346,14 +349,15 @@ const COLORE = /* glsl */`
     ${GUSCI_MATERIA}
     float sale = smoothstep(.052, .004, y + .03 * (usura - .5)) * smoothstep(.50, .72, usura + .12 * n2); col = mix(col, vec3(.80, .85, .91), sale * .85); gRuvido = mix(gRuvido, .8, sale); gAlt += sale * .0014 * vv; if (cuoio) col *= 1. - .25 * smoothstep(.095, .03, y); } // neve attaccata in basso, cuoio bagnato
   else if (tipo == 20) { // le ciocche: undici fili per nastro, ognuno finisce dove vuole; radice in ombra, punte schiarite
-    float qx = vUvp.x * 32., se = floor(qx), a = clamp((fract(qx) - .02) / .96, 0., .999), v = clamp((fract(vUvp.y * 16.) - .01) / .98, 0., 1.), gru = floor(vChi.x / 5. + .01), k = vChi.x - gru * 5.; vec3 t = pow(texelFetch(tinteT, ivec2(int(gru * 5. + .5), int(vChi.y + .5)), 0).rgb, vec3(2.2));
+    float qx = vUvp.x * 32., se = floor(qx), a = clamp((fract(qx) - .02) / .96, 0., .999), v = clamp((fract(vUvp.y * 16.) - .01) / .98, 0., 1.), gru = floor(vChi.x / 5. + .01), k = vChi.x - gru * 5.; vec3 t = pow(texelFetch(tinteT, ivec2(int(gru * 5. + .5), int(vChi.y + .5)), 0).rgb, vec3(2.2)); t = max(t, vec3(.013, .0105, .009)); // il nero vero non è mai nero
     if (k > .5 && k < 1.5) { col = tinta(0.).rgb * (.7 + .4 * abs(sin(a * 22.))); gRuvido = .8; }
     else {
       // I fasci si aprono leggermente, ogni capello ha una linea curva
       // e il diametro apparente resta filtrato a distanza di gioco.
       float barba = step(1.5, gru);
-      float fil = a * 11. + a * (1. - a) * sin(v * (7. + barba * 2.) + se + 2.6 * a) * 1.48;
-      float id = floor(fil), r = caso(vec2(id + .5, se + .5)), r2 = caso(vec2(se * 3. + 1.5, id + 7.5)), px = max(fwidth(fil), .001), corta = step(floor(vUvp.y * 16.), .5), dett = vic * (1. - smoothstep(.5, 1.4, px));
+      float cls = floor(se / 8.), nf = cls < .5 ? 5. : cls < 1.5 ? 12. : cls < 2.5 ? 34. : 64., largo = step(1.5, cls); // i capelli hanno sempre lo stesso spessore: cambia quanti ne porta il nastro
+      float fil = a * nf + a * (1. - a) * nf * (.135 * sin(v * (7. + barba * 2.) + se + 2.6 * a) + largo * .05 * sin(v * 13. + a * 9. + se * 2.));
+      float id = floor(fil), r = caso(vec2(id + .5, se + .5)), r2 = caso(vec2(se * 3. + 1.5, id + 7.5)), px = max(fwidth(fil), .001), r3 = caso(vec2(floor(fil / 5.) + .5, se + 9.5)), corta = step(floor(vUvp.y * 16.), .5), dett = vic * (1. - smoothstep(.5, 1.4, px));
       // Posto 10–14, barba e baffi. Se un pixel comprende più peli,
       // la variazione segue il fascio invece di saltare da un filo all'altro.
       if (gru == 2.) {
@@ -362,9 +366,9 @@ const COLORE = /* glsl */`
         r2 = mix(r2, .5, .52 * media);
       }
       // piene in mezzo, a fili solo ai bordi e in punta: niente trasparenze a retino sulla massa
-      if (lont < 14.) { float fv = max(fwidth(v), .004), sfr = smoothstep(mix(.55, .22, corta), 1., v), orl = smoothstep(3.2, 5.6, abs(fil - 5.5)), A = clamp((.74 + .26 * r - v) / fv + .5, 0., 1.) * clamp((v - mix(.16, .07, corta) * r2) / fv + .5, 0., 1.);
-        float buco = (.62 - .46 * max(sfr, orl * smoothstep(.12, .5, v)) * (.35 + r2) - abs(fract(fil) - .5)) / px + .5; A *= mix(1., clamp(buco, 0., 1.), step(.02, dett)); if (A < .12) discard; gAlfa = smoothstep(.12, .75, A); }
-      col = t * mix(mix(gru > 1.5 && gru < 2.5 ? .72 : .34, .90, corta), 1., smoothstep(.0, .42, v)) * mix(1., .66 + .68 * r, .35 + .65 * dett) * (.86 + .28 * onde(vec2(fil * .45 + se, v * 9.))) * (k > 2.5 ? 1.20 : k > 1.5 ? .72 : 1.); col += t * .10 * smoothstep(.55, 1., v); gLuce = (k > 1.5 && k < 2.5 ? .45 : 1.) * smoothstep(.02, .3, v) * (.6 + .8 * r); gRuvido = .68; { float br = texelFetch(ossaT, ivec2(207, int(vChi.y + .5)), 0).w; if (br > .01) { float g = (gru > 1.5 && gru < 2.5 ? 1. : .55 * step(vRest.y, 1.72)) * br * smoothstep(.30, .95, v + .5 * (r - .5) + .35 * (onde(vRest.xy * 90.) - .5)); col = mix(col, vec3(.80, .85, .91), min(.9, g)); gLuce *= 1. - g; } } /* la brina, in punta */ gOcc = mix(mix(.45, .95, corta), 1., smoothstep(0., .5, v)); vec3 fibra = fibraCapelli(a, v, se, dett, barba);
+      if (lont < 14.) { float fv = max(fwidth(v), .004), sfr = smoothstep(mix(.55, .22, corta), 1., v), orl = smoothstep(.29, .51, abs(a - .5)), A = clamp((mix(barba > .5 ? .46 + .54 * r : .66 + .34 * r, 1. - .46 * (.35 * r + .65 * r3), largo) - v) / fv + .5, 0., 1.) * clamp((v - mix(mix(.16, .07, corta), .30, step(1.5, gru) * step(gru, 2.5) * step(.5, cls)) * r2) / fv + .5, 0., 1.);
+        float mez = (cls < .5 ? .62 : gru > 1.5 && gru < 2.5 ? .34 : .54) - mix(.46, .22, step(1.5, gru) * step(gru, 2.5)) * max(max(sfr, orl * smoothstep(.12, .5, v)), largo * .55 * smoothstep(.10, .45, v)) * (.35 + mix(r2, r3 * .6 + r2 * .6, largo)), buco = (mez - abs(fract(fil) - .5)) / px + .5; A *= mix(mix(1., min(1., 2. * mez), vic), clamp(buco, 0., 1.), dett); if (A < .12) discard; gAlfa = smoothstep(.12, .75, A); }
+      col = t * mix(mix(gru > 1.5 && gru < 2.5 ? .72 : cls < .5 ? .74 : .36, .90, corta), 1., smoothstep(.0, .42, v)) * mix(1., .62 + .76 * r, .25 + .75 * dett) * mix(1., .74 + .52 * r3, largo * (.4 + .6 * vic)) * (1. - .30 * dett * pow(abs(fract(fil) - .5) * 2., 2.)) * (.86 + .28 * onde(vec2(fil * .45 * 11. / nf + se, v * 9.))) * (k > 2.5 ? 1.20 : k > 1.5 ? .72 : 1.); col += t * .10 * smoothstep(.55, 1., v); gLuce = (k > 1.5 && k < 2.5 ? .45 : 1.) * smoothstep(.02, .3, v) * (.6 + .8 * r); gRuvido = .68; { float br = texelFetch(ossaT, ivec2(207, int(vChi.y + .5)), 0).w; if (br > .01) { float g = (gru > 1.5 && gru < 2.5 ? 1. : .55 * step(vRest.y, 1.72)) * br * smoothstep(.30, .95, v + .5 * (r - .5) + .35 * (onde(vRest.xy * 90.) - .5)); col = mix(col, vec3(.80, .85, .91), min(.9, g)); gLuce *= 1. - g; } } /* la brina, in punta */ gOcc = mix(mix(.45, .95, corta), 1., smoothstep(0., .5, v)); vec3 fibra = fibraCapelli(a, v, se, dett, barba, nf);
       // Sole lungo il fusto, ombra fredda alle radici. Una componente
       // pigmentata rimane sulle punte anche per le barbe più chiare.
       col *= fibra.x * mix(vec3(1.), mix(vec3(.86, .86, .89), vec3(1.05, 1.02, .98), smoothstep(.08, .95, v)), vic);
@@ -400,7 +404,7 @@ const COLORE = /* glsl */`
     else if (tipo == 13) { vec2 q = vRest.xy * 7. + vRest.z * 3.; float n = onde(q) * .7 + onde(q * 2.3) * .3; col = mix(col, t1.rgb, smoothstep(.50, .52, n)); }
     else if (tipo == 14) { vec2 q = (vRest.xy + vRest.z * .7) * 34.; vec2 i = floor(q), f = fract(q) - .5; float r = length(f + (vec2(caso(i), caso(i + 3.)) - .5) * .4); col = mix(col, t1.rgb, smoothstep(.40, .34, r) * smoothstep(.16, .22, r) * step(.25, caso(i + 5.) + .3 * sin(atan(f.y, f.x) * 3.))); col = mix(col, t2.rgb * .6 + col * .3, smoothstep(.2, .14, r)); }
     else if (tipo == 16) col = mix(col, t1.rgb, step(.5, fract(vRest.y * 9.)));
-    if (capo && tipo != 5) { bool dir = strato == 5, mag = strato == 2; if (!mag && tipo != 4 && tipo != 13 && tipo != 14) col = mix(col, t1.rgb, smoothstep(.4, .6, m.r)); if (dir) { col = mix(col, t1.rgb, smoothstep(.4, .6, m.g)); col = mix(col, t3.rgb, smoothstep(.4, .6, m.b)); } else if (!mag) col = mix(col, t2.rgb, smoothstep(.4, .6, m.g)); if (mag && t3.a > .02 && vRest.y < 1.54 && abs(vRest.x) < .17) { // bretelle di cuoio: dritte davanti col pettorale, incrociate dietro; disegnate sulla forma, quindi col bordo netto
+    if (capo && tipo != 5) { bool dir = strato == 5, mag = strato == 2; if (!mag && !dir && tipo != 4 && tipo != 13 && tipo != 14) col = mix(col, t1.rgb, smoothstep(.4, .6, m.r)); if (dir) { gDir = dirndl(col, t1.rgb, t3.rgb, vic); if (vRest.y > .99) { gNorm.xy = mix(gNorm.xy, vec2(.5), .8); gOcc = mix(gOcc, 1., .7); } } else if (!mag) col = mix(col, t2.rgb, smoothstep(.4, .6, m.g)); if (mag && t3.a > .02 && vRest.y < 1.54 && abs(vRest.x) < .17) { // bretelle di cuoio: dritte davanti col pettorale, incrociate dietro; disegnate sulla forma, quindi col bordo netto
         float ax = abs(vRest.x), asse = vRest.z > .0 ? .088 : mix(.0, .088, clamp((vRest.y - 1.20) / .28, 0., 1.)) + step(vRest.y, 1.20) * (1.20 - vRest.y) * .34, w = max(fwidth(ax), .0004), k = smoothstep(.0175 + w, .0175 - w, abs(ax - asse)), wy = max(fwidth(vRest.y), .0004); if (vRest.z > .0) k = max(k, smoothstep(.019 + wy, .019 - wy, abs(vRest.y - 1.285)) * step(ax, .088));
         float cu = smoothstep(.0145, .0135, abs(ax - asse)) * smoothstep(.0115, .0125, abs(ax - asse)) * vic * step(.4, fract(vRest.y * 170.)); col = mix(col, t3.rgb * (.86 + .22 * onde(vRest.xy * 320.)) * (1. + .5 * cu), k); gRuvido = mix(gRuvido, .5, k); gAlt += k * .0016; } else if (mag && tipo == 2 && m.g > .5) col *= .8; if (strato == 1 && m.b > .5) col = t1.rgb * .7; }
     if (tipo == 1 || tipo == 3 || strato == 7 && tipo == 0 && vChi.x > 34.5 && vChi.x < 39.5) { vec2 q = mm * vec2(.20, .24); float r = abs(fract(q.x) - .5); float h = sqrt(max(0., .25 - r * r)) * (.7 + .3 * sin((q.y + r * 1.4) * 6.283)); gAlt = h * .0016 * vic * step(float(strato), 6.); col *= mix(1., .72 + .62 * h, vic); gRuvido = .92; gVello = .55; }
@@ -416,6 +420,7 @@ const COLORE = /* glsl */`
       col *= tessitura;
     }
     if (muso) { vec3 q = vec3(abs(vRest.x), vRest.yz); float oc = length((q - vec3(.058, 1.735, .143)) / vec3(.0185, .0225, .0205)), na = length((q - vec3(0., 1.688, .192)) / vec3(.026, .019, .020)), de = max(abs(q.x - .009) / .0085, max(abs(q.y - 1.583) / .026, (.168 - q.z) / .001)); if (oc < 1. || na < 1.) { col = vec3(.012); gRuvido = oc < 1. ? .06 : .32; gAlt = 0.; gVello = 0.; } else if (de < 1.) { col = lin(grezza(39.)); gRuvido = .3; gAlt = 0.; gVello = 0.; } }
+    if (strato == 5) gAlt += gDir;
     // Stoffa prima delle finiture. Il catarifrangente e la stampa
     // del marchio hanno una loro risposta anche al sole basso.
     if ((vChi.x >= 15. && vChi.x <= 25. || vChi.x == 45.) && strato < 6 && tipo != 5) {
@@ -466,7 +471,7 @@ const COLORE = /* glsl */`
 `
 const NORMALE = /* glsl */`
   { vec2 n2 = gNorm.xy * 2. - 1.; mat3 tn = getTangentFrame(-vViewPosition, normal, vUvp); normal = normalize(tn * vec3(n2 * mix(1.15, .8, smoothstep(6., 20., lont)), sqrt(max(.05, 1. - dot(n2, n2)))));
-    if (tipo == 20) { normal = normalize(normal + tn[0] * gFilo.x * .9 * gFilo.z); vec3 T = tn[1]; float sh = gFilo.y * .18; gFilo = normalize(T + normal * sh + 1e-5); }
+    if (tipo == 20) { if (!gl_FrontFacing) normal = -normal; /* un capello non ha rovescio */ normal = normalize(normal + tn[0] * gFilo.x * .9 * gFilo.z); vec3 T = tn[1]; float sh = gFilo.y * .18; gFilo = normalize(T + normal * sh + 1e-5); }
     if (gAlt != 0.) { vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition); vec3 r1 = cross(py, normal), r2 = cross(normal, px); float de = dot(px, r1); vec3 g = sign(de) * (dFdx(gAlt) * r1 + dFdy(gAlt) * r2); normal = normalize(abs(de) * normal + clamp(g, -abs(de), abs(de)) * 1.); } }
 `
 // La neve al sole rimanda la luce dal basso: schiarisce i visi sotto il casco e la visiera, il mento, l'interno delle maniche. Segue il sole, quindi la sera si spegne da sola.
@@ -475,7 +480,8 @@ const NEVE = /* glsl */`
   #if NUM_DIR_LIGHTS > 0
   if (tipo == 20 && gLuce > 0.) { // i due riflessi dei capelli: uno chiaro vicino alla radice, uno del loro colore più giù (la fibra è un cilindro, non un foglio)
     vec3 V = normalize(vViewPosition), H = normalize(directionalLights[0].direction + V); float al = clamp(dot(reflectedLight.directDiffuse, vec3(.33)) / max(1e-4, dot(diffuseColor.rgb * directionalLights[0].color, vec3(.33)) * RECIPROCAL_PI), 0., 1.), t1 = dot(gFilo, H), t2 = dot(normalize(gFilo - normal * .16), H);
-    reflectedLight.directSpecular *= .35; reflectedLight.directSpecular += directionalLights[0].color * gLuce * al * (.030 * pow(max(0., 1. - t1 * t1), 70.) + diffuseColor.rgb * .42 * pow(max(0., 1. - t2 * t2), 14.)); }
+    reflectedLight.directSpecular *= .35; reflectedLight.directSpecular += directionalLights[0].color * gLuce * al * (.040 * pow(max(0., 1. - t1 * t1), 46.) + (diffuseColor.rgb + .006) * .60 * pow(max(0., 1. - t2 * t2), 12.));
+    vec3 su1 = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float t3 = dot(gFilo, normalize(su1 + V)); reflectedLight.indirectSpecular += gLuce * gOcc * reflectedLight.indirectDiffuse / (diffuseColor.rgb + .004) * .013 * pow(max(0., 1. - t3 * t3), 9.); } // e il cielo, che fa la fascia chiara in cima alla testa
   { vec3 su = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float alto = max(0., dot(directionalLights[0].direction, su)), giu = .5 - .5 * dot(normal, su); bool pelle = tipo >= 7 && tipo <= 9;
     reflectedLight.indirectDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * vec3(.86, .85, .84) * alto * giu * (pelle ? .95 : .26) * mix(1., gOcc, .6);
     if (pelle) { float nl = dot(normal, directionalLights[0].direction); reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * mix(vec3(.30, .075, .035), vec3(.105, .036, .020), tipo == 7 ? 1. : tipo == 8 ? smoothstep(1.57, 1.49, vRest.y) : 0.) * smoothstep(-.32, .02, nl) * smoothstep(.55, .08, nl) * gOcc; } } // al confine dell'ombra la luce passa sotto la pelle e torna rossa
