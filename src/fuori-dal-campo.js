@@ -5,9 +5,11 @@
 import * as THREE from 'three'
 import { alleSpalle } from './alle-spalle.js'
 import { TELEFONO } from './edifici-livelli.js'
+import { ALZA } from './rilievo.js'
 
 export const CAMPO = { senzaMonti: false, senzaSerie: false, dietro: 0, serie: 0 } // le prime due per le prove: true = si disegna come una volta
-const CELLA = 20, GIRI = 1024, DA = 60, FINO = 4200, PASSI = 64, RAPPORTO = (FINO / DA) ** (1 / (PASSI - 1)), SOTTO = 4, SCARTO = 5, SU = 2.5, PI2 = Math.PI * 2, NIENTE = -1e9
+const CELLA = 20, GIRI = 1024, DA = 60, FINO = 4200, PASSI = 64, RAPPORTO = (FINO / DA) ** (1 / (PASSI - 1)), SOTTO = 4, SCARTO = 5, SU = 2.5, MOSSO = 240, // da qui in là il programma alza e abbassa il terreno disegnato, fino ad ALZA metri (rilievo.js)
+  PI2 = Math.PI * 2, NIENTE = -1e9
 const LONTANO = Float32Array.from({ length: PASSI }, (_, k) => DA * RAPPORTO ** k), S = new THREE.Sphere(), M = new THREE.Matrix4(), P = new THREE.Vector3()
 let qui = null // il mondo aperto: { campo, occhio, … }
 let attivo = false, principale = null
@@ -26,7 +28,7 @@ function* orizzonte(C, O, x, y, z) {
     if (g && g % 128 === 0) yield
     const a = g / GIRI * PI2, c = Math.cos(a), s = Math.sin(a); let su = NIENTE
     for (let k = 0; k < PASSI; k++) {
-      const t = LONTANO[k], i = Math.floor((x + c * t - x0) / CELLA), j = Math.floor((z + s * t - z0) / CELLA), q = i >= 0 && j >= 0 && i < w && j < h ? b[j * w + i] - y - SU : NIENTE
+      const t = LONTANO[k], i = Math.floor((x + c * t - x0) / CELLA), j = Math.floor((z + s * t - z0) / CELLA), q = i >= 0 && j >= 0 && i < w && j < h ? b[j * w + i] - y - SU - (t > MOSSO ? ALZA : 0) : NIENTE
       if (q > NIENTE) su = Math.max(su, q > 0 ? q / (t + SCARTO) : q / (t - SCARTO)); O[g * PASSI + k] = su
     }
   }
@@ -56,12 +58,23 @@ export class DietroIMonti {
   /** Tutta la palla sta dietro il terreno? */
   nasconde(c, r, cima = 1e9) { // cima: la quota del punto più alto, se si sa meglio di così
     const e = this.e, dx = c.x - e.x, dz = c.z - e.z, D = Math.hypot(dx, dz); r = r * 1.02 + 1.5; const vicino = D - r - SCARTO; if (vicino < DA + SCARTO || r > D * 0.9) return false
-    const su = Math.min(c.y + r, cima + 1.5) - e.y, m = su > 0 ? su / (D - r) : su / (D + r), k = Math.min(PASSI - 1, Math.floor(Math.log(vicino / DA) / Math.log(RAPPORTO))), O = this.O
+    const su = Math.min(c.y + r, cima + 1.5) - e.y + (D + r > MOSSO ? ALZA : 0), m = su > 0 ? su / (D - r) : su / (D + r), k = Math.min(PASSI - 1, Math.floor(Math.log(vicino / DA) / Math.log(RAPPORTO))), O = this.O
     const g = Math.atan2(dz, dx) / PI2 * GIRI, l = Math.asin(r / D) / PI2 * GIRI + 1, a = Math.floor(g - l), z = Math.ceil(g + l), meta = Math.round(g)
     if (!(O[((meta % GIRI + GIRI) % GIRI) * PASSI + k] > m)) return false // quasi sempre basta guardare in mezzo
     for (let i = a; i <= z; i++) if (!(O[((i % GIRI + GIRI) % GIRI) * PASSI + k] > m)) return false
     return true
   }
+}
+/** La quota del punto più alto: dalla scatola dei vertici, più stretta della palla. Solo se la palla è quella dei vertici: dove è scritta a mano (il bosco lontano e i filari
+ *  hanno le istanze nella geometria, le bandiere e le funi si muovono nel programma) i vertici da soli non dicono dove finisce la cosa, e vale la palla intera. */
+const CIME = new WeakMap()
+export function cimaDi(g, e) {
+  const s = g.boundingSphere, c = s.center; let q = CIME.get(g); if (!q || q.r !== s.radius || q.x !== c.x || q.y !== c.y || q.z !== c.z) { // palla cambiata: i vertici sono altri
+    if (q || !g.boundingBox) g.computeBoundingBox(); const { min: a, max: b } = g.boundingBox, mezza = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) / 2
+    CIME.set(g, q = { r: s.radius, x: c.x, y: c.y, z: c.z, si: !g.isInstancedBufferGeometry && Math.hypot(c.x - (a.x + b.x) / 2, c.y - (a.y + b.y) / 2, c.z - (a.z + b.z) / 2) + s.radius <= mezza * 1.001 + 0.01 })
+  }
+  if (!q.si) return 1e9; const { min: a, max: b } = g.boundingBox
+  return (e[1] * (a.x + b.x) + e[5] * (a.y + b.y) + e[9] * (a.z + b.z) + Math.abs(e[1]) * (b.x - a.x) + Math.abs(e[5]) * (b.y - a.y) + Math.abs(e[9]) * (b.z - a.z)) / 2 + e[13]
 }
 /** Il primo campo chiesto dopo l'inizio di un disegno è quello dell'occhio; quelli delle ombre vengono dopo e sono altri. */
 const dellOcchio = (f) => attivo && (principale ??= f) === f
@@ -70,9 +83,8 @@ const dellOcchio = (f) => attivo && (principale ??= f) === f
   THREE.Mesh.prototype.intersectsFrustum = function (f) {
     const occhio = dellOcchio(f); if (!vede.call(this, f)) return false
     if (!occhio || CAMPO.senzaMonti || !qui.vale || this.isSkinnedMesh || this.isInstancedMesh) return true
-    const g = this.geometry, e = this.matrixWorld.elements; S.copy(g.boundingSphere).applyMatrix4(this.matrixWorld)
-    if (!g.boundingBox) g.computeBoundingBox(); const { min: a, max: b } = g.boundingBox, cima = (e[1] * (a.x + b.x) + e[5] * (a.y + b.y) + e[9] * (a.z + b.z) + Math.abs(e[1]) * (b.x - a.x) + Math.abs(e[5]) * (b.y - a.y) + Math.abs(e[9]) * (b.z - a.z)) / 2 + e[13]
-    if (!qui.nasconde(S.center, S.radius, cima)) return true
+    const g = this.geometry; S.copy(g.boundingSphere).applyMatrix4(this.matrixWorld)
+    if (!qui.nasconde(S.center, S.radius, cimaDi(g, this.matrixWorld.elements))) return true
     CAMPO.dietro++; return false
   }
 }

@@ -1,12 +1,13 @@
 // node prove/fuori-dal-campo.mjs — quello che si dà per nascosto è nascosto davvero? Monti finti, palle a caso, e contro ogni palla nascosta tanti raggi verso i suoi punti: nessuno deve arrivare.
 import * as THREE from 'three'
 import { soloPiene } from '../src/istanze-piene.js'
-import { DietroIMonti, CAMPO, serieNelCampo } from '../src/fuori-dal-campo.js'
+import { DietroIMonti, CAMPO, serieNelCampo, cimaDi } from '../src/fuori-dal-campo.js'
 let seme = 7; const caso = () => (seme = (seme * 16807) % 2147483647) / 2147483647
 const quota = (x, z) => 160 * Math.sin(x / 410) * Math.cos(z / 370) + 45 * Math.sin(x / 97 + 1) * Math.sin(z / 131) + 1.5 * Math.sin(x / 9) * Math.sin(z / 7)
 const ap = { min: [-2400, -2400], max: [2400, 2400], quotaNeve: quota, grezza: quota, scena: new THREE.Scene() }, D = new DietroIMonti(ap), cam = new THREE.PerspectiveCamera(60, 1.7, 0.4, 7e4)
 let nascoste = 0, possibili = 0, sbagliate = 0, tempo = 0, passi = 0
-const libero = (e, p) => { const L = e.distanceTo(p), n = Math.ceil(L / 2); for (let i = 1; i < n; i++) { const t = i / n; if (quota(e.x + (p.x - e.x) * t, e.z + (p.z - e.z) * t) > e.y + (p.y - e.y) * t) return false } return true }
+const alza = (e, x, z) => { const d = Math.hypot(x - e.x, z - e.z), u = Math.min(1, Math.max(0, (d - 260) / 220)); return 7 * Math.sin(x / 61) * Math.sin(z / 53) * u * u * (3 - 2 * u) } // come fa il programma da lontano (rilievo.js)
+const libero = (e, p) => { const L = e.distanceTo(p), n = Math.ceil(L / 2); for (let i = 1; i < n; i++) { const t = i / n; const X = e.x + (p.x - e.x) * t, Z = e.z + (p.z - e.z) * t; if (quota(X, Z) + alza(e, X, Z) > e.y + (p.y - e.y) * t) return false } return true }
 for (let giro = 0; giro < 14; giro++) {
   const x = (caso() - 0.5) * 3000, z = (caso() - 0.5) * 3000; cam.position.set(x, quota(x, z) + 2 + caso() * 14, z)
   while (!D.C) D.passo(cam); D.lavoro = null; D.da.x = 1e9; const t = performance.now(); let n = 0; do { D.passo(cam); n++ } while (D.lavoro); tempo += performance.now() - t; passi += n
@@ -14,11 +15,14 @@ for (let giro = 0; giro < 14; giro++) {
   cam.updateMatrixWorld(); ap.scena.onBeforeRender(null, ap.scena, cam); if (!D.vale) throw new Error('il conto doveva valere ancora')
   for (let k = 0; k < 400; k++) {
     const a = (caso() - 0.5) * 4600, b = (caso() - 0.5) * 4600, r = 2 + caso() ** 3 * 120, c = new THREE.Vector3(a, quota(a, b) + caso() * 25, b), p = new THREE.Vector3(); let visto = false
-    for (let i = 0; i < 60 && !visto; i++) { p.randomDirection().multiplyScalar(r).add(c); visto = p.y > quota(p.x, p.z) && libero(cam.position, p) } if (!visto) possibili++
+    for (let i = 0; i < 60 && !visto; i++) { p.randomDirection().multiplyScalar(r).add(c); visto = p.y > quota(p.x, p.z) + alza(cam.position, p.x, p.z) && libero(cam.position, p) } if (!visto) possibili++
     if (D.nasconde(c, r)) { nascoste++; if (visto) sbagliate++ }
   }
 }
 console.log(`palle nascoste ${nascoste} su ${possibili} che non si vedono · sbagliate ${sbagliate} · conto ${(tempo / 14).toFixed(2)} ms in ${(passi / 14).toFixed(0)} fotogrammi`)
+// la cima: dalla scatola solo se la palla è quella dei vertici; istanze nella geometria e palle scritte a mano valgono intere
+const cubo = new THREE.BoxGeometry(2, 4, 2), bosco = new THREE.InstancedBufferGeometry().copy(cubo), bandiera = new THREE.BoxGeometry(2, 4, 2), I = new THREE.Matrix4().makeTranslation(0, 10, 0).elements; for (const g of [cubo, bandiera]) g.computeBoundingSphere(); bandiera.boundingSphere.radius += 3; bosco.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 100, 0), 250)
+const cime = [cimaDi(cubo, I), cimaDi(bosco, I), cimaDi(bandiera, I)]; cubo.scale(1, 3, 1); cubo.computeBoundingSphere(); cime.push(cimaDi(cubo, I)); const cimeGiuste = String(cime) === String([12, 1e9, 1e9, 16]); console.log('cime', cime.join(' '))
 // le serie: le istanze nel campo restano tutte fra le prime, e nessuna si perde
 const o = serieNelCampo([new THREE.InstancedMesh(new THREE.SphereGeometry(1, 4, 3), new THREE.MeshBasicMaterial(), 300)], { ordina: true })[0], nome = new THREE.InstancedBufferAttribute(new Float32Array(300), 1), M = new THREE.Matrix4(), F = new THREE.Frustum(), S = new THREE.Sphere(); o.geometry.setAttribute('nome', nome)
 for (let i = 0; i < 300; i++) { nome.array[i] = i; o.setMatrixAt(i, M.makeTranslation(i, 5 * i, caso() * 9)); o.setMatrixAt(i, M.makeTranslation((caso() - 0.5) * 200 + cam.position.x, cam.position.y, (caso() - 0.5) * 200 + cam.position.z).setPosition(cam.position.x + (caso() - 0.5) * 200, cam.position.y, cam.position.z + (caso() - 0.5) * 200)) } o.instanceMatrix.needsUpdate = true
@@ -36,4 +40,4 @@ for (let g = 0; g < 3000; g++) {
   for (let k = 0; k < nuova.count; k++) B.push(M.fromArray(nuova.instanceMatrix.array, k * 16).elements.join()); if (A.join(';') !== B.join(';')) diverse++
 }
 console.log(`posti pieni: diversi ${diverse}`)
-if (diverse || sbagliate || perse || !nascoste) { console.log('NO'); process.exit(1) } console.log('OK', CAMPO.serie >= 0)
+if (!cimeGiuste || diverse || sbagliate || perse || !nascoste) { console.log('NO'); process.exit(1) } console.log('OK', CAMPO.serie >= 0)
