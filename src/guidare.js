@@ -149,7 +149,7 @@ export class Mezzi {
     for (const q of this.lista) {
       if (q.perso) continue; const x = q.f?.x ?? q.x, z = q.f?.z ?? q.z, l = Math.hypot(d.x - x, d.z - z); if (l < REGOLE_GUIDA.pronti) prepara(q.nome, q.numero, REGOLE_GUIDA.grado); if (q.altrove && l < REGOLE_GUIDA.vede - 40) { q.altrove = false; this.sveglia(q) }
       if (q !== this.q && l < REGOLE_GUIDA.vicino[q.T.di] + (q.f ? 0.4 : 0) && l < min) { min = l; meglio = q }
-      if (q.f) { q.visto.g.visible = l < REGOLE_GUIDA.vede; if (q !== this.q && l < REGOLE_GUIDA.vede) this.daSolo(q, dt) }
+      if (q.f) { if (l < 45 && (q === this.q || q.f.v)) this.M.boschi?.carico?.palchi.mezzo('m' + this.lista.indexOf(q), q.f, q.T.di === 'gatto'); q.visto.g.visible = l < REGOLE_GUIDA.vede; if (q !== this.q && l < REGOLE_GUIDA.vede) this.daSolo(q, dt) }
     }
     this.peso.aggancia(d); this.peso.sciatore(d, dt, A); this.peso.occhio = this.q?.f.y ?? null; this.autisti.passo(dt, S, A); this.danni.passo(dt, S, A); this.sotto.passo(dt); { const C = this.M.boschi?.carico; if (C) C.alVolante = !!this.q } this.lama.gente?.(dt, S)
     if (this.q) { S.R.extra.gare.tregua = Math.max(S.R.extra.gare.tregua, 1); const P = S.R.extra.giochi.percorsi; P.tregua = Math.max(P.tregua, 1); this.urti.gente(this.q, dt, S) } this.investe.passo(dt, S); this.scansa.passo(dt, S)
