@@ -40,7 +40,7 @@ export function fitto(x, z) {
 }
 
 // Colori d'inverno: gli aghi grigio-bruni sono già nel disegno (strumenti/mugo-punta.py), qui solo un filo di differenza fra un ramo e l'altro; steli grigi, erba di paglia
-const AGHI = [[0.74, 0.7, 0.78], [0.82, 0.75, 0.76], [0.64, 0.63, 0.72], [1.0, 0.78, 0.68]], PAGLIA = [0.86, 0.76, 0.82], STELI = [0.62, 0.52, 0.46]
+const AGHI = [[0.74, 0.7, 0.78], [0.82, 0.75, 0.76], [0.64, 0.63, 0.72], [1.0, 0.78, 0.68]], PAGLIA = [0.84, 0.76, 0.66], STELI = [0.62, 0.52, 0.46]
 const tinge = (F, da, c) => F.tinge(da, ...c), conta = (F) => F.pos.length / 3, aghi = (n) => AGHI[n > 0.94 ? 3 : Math.floor(n * 3.3) % 3]
 /** L'erba secca che resta in piedi attorno al ceppo, piegata dal vento. */
 function paglia(F, quanti, piani = 2) {

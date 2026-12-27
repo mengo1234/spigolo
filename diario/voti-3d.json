@@ -280,6 +280,6 @@
   "visi-capelli-donna": {"prima": 4, "dopo": 8, "foglio": "prove/fogli/persone-visi-capelli.jpg", "nota": "Pelle ridipinta, lineamenti piu dolci, ciglia a peli, ciocche pettinate dalla riga; restano poche forme di viso di base e attaccatura un po netta con la coda"},
   "barbe-vento": {"prima": 5, "dopo": 8, "foglio": "prove/fogli/persone-barbe-vento.jpg", "nota": "Barbe piene e lunghe si piegano a ciocche con vento e movimento della testa; col vento forte sotto il labbro si vede la pelle"},
   "impianti/stazioni dall'alto": {"prima": 5, "dopo": 8, "foglio": "impianti-satellite.jpg", "nota": "Gusci, depositi e garitte con forma e posto veri. Il deposito del Calice sta 5 metri più a nord per non chiudere una pista."},
-  "natura/arbusti fuoripista": {"prima": 2, "dopo": 8, "foglio": "fuoripista-inverno.jpg", "nota": "Mughi, ontani e paglia d'inverno, si piegano al passaggio. Da vicinissimo gli aghi sono petali larghi."},
+  "natura/arbusti fuoripista": {"prima": 2, "dopo": 9, "foglio": "fuoripista-inverno.jpg", "nota": "Punte disegnate ago per ago, piede che sfuma nella neve, da lontano chiome piene anche viste dall'alto. A 10-14 metri i mughi più bassi mostrano ancora le punte un po' staccate."},
   "natura/torre di legno": {"prima": 1, "dopo": 8, "foglio": "fuoripista-inverno.jpg", "nota": "C'era una casa. Altezza stimata; non ci si sale."}
 }

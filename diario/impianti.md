@@ -72,11 +72,13 @@ Confronto con le foto dal satellite e le panoramiche: solo guardate, niente copi
 
 Misure di prova cambiate per scelta in `prove/facciate-impianti.mjs`: Rinneralm da 19.000 a 22.500 triangoli (la rimessa è lunga 39,6 metri, non 28), arrivo Racines-Giovo da 187.000 a 188.500 (guscio più largo). La stessa prova ha trovato un numero non valido nelle orme attorno alle rimesse larghe: corretto in `src/stazioni.js`.
 
-Costo degli arbusti al livello medio, stessa inquadratura con e senza: da +22% a +29% di triangoli e da 18 a 38 disegni in più, solo dove ci sono. Sul telefono vero non è misurato.
+- **Arbusti e neve non più staccati.** Le punte dei mughi sono disegnate ago per ago (`strumenti/mugo-punta.py`, negli angoli liberi dell'atlante: da rilanciare dopo `strumenti/alberi.py`). Il piede si sfilaccia nel manto, i rami bassi sono imbiancati, sotto c'è conca e ombra (`src/contatti.js`), l'erba secca segue il pendio. Da lontano ogni mugo ha una chioma a cupola vista dall'alto. Più mugo scuro e meno ontano chiaro, come le chiazze del satellite.
 
-Che cosa resta debole: da vicinissimo gli aghi dei mughi sono ancora petali larghi. Un arbusto scrollato, visto da oltre 30–40 metri, torna innevato. Non ho messo le file di paletti sul pendio sopra la strada dell'Enzian: dal satellite non si capisce se sono paraneve o un recinto. Gli altri sciatori e il gatto non piegano gli arbusti.
+Costo degli arbusti al livello medio, stessa inquadratura con e senza: da +8% a +18% di triangoli dalla pista, +34% in mezzo alla macchia; da 16 a 66 disegni in più, solo dove ci sono. Rispetto alla versione di prima i triangoli scendono del 3–9%. L'atlante pesa 146 kB in più. Sul telefono vero non è misurato.
 
-A natura: in `src/alberi.js` ho aggiunto `PEZZI_BOSCO`, la tinta invernale di `zolla` e l'interruttore `uArbusto` nel materiale del bosco (spento per gli alberi); in `src/natura.js` una chiamata a `mughi.regola()`.
+Che cosa resta debole: a 10–14 metri i mughi più bassi mostrano ancora le punte un po' staccate. Un arbusto scrollato, visto da oltre 30–40 metri, torna innevato. Non ho messo le file di paletti sul pendio sopra la strada dell'Enzian: dal satellite non si capisce se sono paraneve o un recinto. Gli altri sciatori e il gatto non piegano gli arbusti.
+
+A natura: in `src/alberi.js` ho aggiunto `PEZZI_BOSCO`, la tinta invernale di `zolla` e l'interruttore `uArbusto` nel materiale del bosco (spento per gli alberi); l'atlante è ricompresso con sei disegni nuovi, più due punte, negli spazi vuoti; in `src/contatti.js`, dentro `disegna`, il giro sugli arbusti vicini; in `src/natura.js` una chiamata a `mughi.regola()`.
 A urti: in `src/urti.js`, all'inizio di `alberi()`, due righe per la frenata nei mughi.
 A rifugi: `TOLTE` in `src/case-segni.js` ha 16 impronte in più: stazioni, depositi e la torre.
 

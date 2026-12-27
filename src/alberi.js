@@ -472,6 +472,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7], foto = false
           if(fronda>=.5) transformed.y+=vManca*length(position.xz)*.17; // scarico, il ramo si rialza
           if(fronda>3.9) transformed.y-=(fronda-4.)*smoothstep(.1,.95,vManca)*.85;
           if(fronda>3.4 && fronda<3.6){ vec3 q=(instanceMatrix*vec4(position,1.)).xyz-instanceMatrix[3].xyz; transformed.y+=((uArbusto>.5 ? .14+.2*grande_ : .25)+dot(pendio,q.xz))/grande_; }
+          if(uArbusto>.5 && fronda<-.1 && fronda>-.2){ vec3 q=(instanceMatrix*vec4(position,1.)).xyz-instanceMatrix[3].xyz; transformed.y+=(.14+.2*grande_+dot(pendio,q.xz))/grande_; vAlto=position.y*grande_; } // l'erba secca segue il pendio, filo per filo
           if(fronda>1. && fronda<1.5) transformed.y-=(fronda-1.)*.1*(1.-smoothstep(5.,10.,lontananza)); // di taglio il colmo sarebbe una riga dritta
           // la brezza: la cima ondeggia piano, i rami rispondono ognuno per conto suo
           if(lontananza<70.){ float f=uTempo*.9+pie.x*.09+pie.z*.07, alto=position.y*position.y, r=length(position.xz), k=uVento*(1.-smoothstep(45.,70.,lontananza));
@@ -552,7 +553,7 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7], foto = false
         if(vMapUv.x>.7505 && (vMapUv.y<.3334 ? vMapUv.x>.8124 && vMapUv.x<.9376 : vMapUv.x<.9687)){ float g_=dot(colto.rgb,vec3(.3,.6,.1)); colto.rgb=mix(colto.rgb,vec3(g_)*mix(vec3(1.10,.92,.66),vec3(1.),smoothstep(.30,.62,g_)),.8)*.92; } // il larice spoglio è color paglia, con un filo di brina
         if(uArbusto>.5 && vFronda<1.){ // gli arbusti (src/mughi.js) stanno nella neve, non sopra: in basso si disfano nel manto, più su la portano fra gli aghi
           vec4 a_=texture2D(uPolvere,vCasa.xz*.05+vMapUv*2.3), b_=texture2D(uPolvere,vCasa.xz*.07+vMapUv*17.); /* attaccata al ciuffo: proiettata dall'alto faceva righe */ float n_=.5*a_.r+.3*b_.b+.2*b_.r, su_=dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz);
-          if(vAlto<.02+.34*(n_-.32)) discard;
+          if(vAlto<(vFronda<-.05 && vFronda>-.2 ? .01+.30*(.6*b_.g+.4*hA(floor(vMapUv*vec2(1100.,1.)))) : .02+.34*(n_-.32))) discard; // l'erba esce dal manto filo per filo
           float basso_=1.-smoothstep(.02,.12+.40*a_.g,vAlto); grana_=b_.b; float ago_=dot(colto.rgb,vec3(.333)), dove_=smoothstep(.36,.62,.75*a_.r+.25*a_.b+.12*su_+.22*basso_-vManca*.6); // dove la neve si è fermata; lì imbianca gli aghi che prendono luce, non i vuoti fra uno e l'altro
           posata_=clamp(max(basso_*(.55+.45*smoothstep(.02,.16,ago_)),dove_*(.30+.70*smoothstep(.04,.20,ago_))*(vFronda<-.05 ? .3 : vFronda>.41 && vFronda<.45 ? .42 : .72)),0.,1.); } // le chiome intere la neve ce l'hanno già disegnata
         diffuseColor*=colto;`.replaceAll('RX', RAMO[0].toFixed(5)).replaceAll('RW', RAMO[2].toFixed(5)))
