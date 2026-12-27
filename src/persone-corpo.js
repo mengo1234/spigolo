@@ -479,12 +479,12 @@ const COLORE = /* glsl */`
     if (strato < 6 && strato != 2) { float bag = smoothstep(.34, .10, vRest.y); col = mix(col, col * .62 + vec3(.05), bag * (.35 + .4 * onde(mm * .03))); }   // l'orlo dei calzoni bagnato di neve sporca
   }
   if ((vChi.x > 14.5 && vChi.x < 29.5 || vChi.x > 44.5 && vChi.x < 49.5) && gMetallo < .1 && (strato < 6 || strato == 13 || strato == 7) && tipo != 5 && tipo != 20) { // luce-stoffa.js
-    // drappo.js: come cade la stoffa; ai calzoni a ogni distanza, alla giacca solo quando la maglia non ha già le sue pieghe
+    // drappo.js: come cade la stoffa; sui calzoni già scolpiti solo un accenno, alla giacca solo quando la maglia non ha già le sue pieghe
     bool gamba = strato == 3 || strato == 13 && vChi.x == ${POSTO.gambe}.; float cala = 1. - smoothstep(20., 38., lont);
     if (gamba && !sarto) { // la ghetta antitaglio, che da vicino è cucita sopra: più alta all'interno
       float t = clamp((.895 - vRest.y) / .8, 0., 1.); vec2 q = vec2(.088 + .029 * t - abs(vRest.x), vRest.z); float su = .239 + .067 * clamp(q.x / (length(q) + 1e-4) * 2. - .23, 0., 1.), pw = max(fwidth(vRest.y), .0008);
       col = mix(col, mix(vec3(.029, .033, .042), tinta(0.).rgb, .12), smoothstep(su + pw, su - pw, vRest.y) * smoothstep(.153 - pw, .153 + pw, vRest.y)); }
-    if (cala > .01 && (gamba || strato < 2 && tipo == 0 && !sarto)) { float h = (gamba ? cadeCalzone(vRest) * (strato == 13 ? .75 : 1.) : cadeGiacca(vRest)) * cala, va = clamp(-h * 200., 0., 1.); gAlt += h; col *= 1. - .34 * va + .10 * clamp(h * 300., 0., 1.); gOcc *= 1. - .35 * va; }
+    if (cala > .01 && (gamba || strato < 2 && tipo == 0 && !sarto)) { float h = (gamba ? cadeCalzone(vRest) * (sarto ? .16 : strato == 13 ? .75 : 1.) : cadeGiacca(vRest)) * cala, va = clamp(-h * 200., 0., 1.); gAlt += h; col *= 1. - .34 * va + .10 * clamp(h * 300., 0., 1.); gOcc *= 1. - .35 * va; }
     // sul filo scuro la piega si vede dai dossi, dove la fibra sfregata sparge luce
     if (sarto && vCav < 1.02) { float mx = max(col.r, max(col.g, col.b)), nero = 1. - smoothstep(.04, .26, mx); col = col * (1. + .9 * nero * max(0., -vCav)) + nero * (.030 * smoothstep(-.10, -.75, vCav) - .010 * smoothstep(.1, .7, vCav)) * vec3(.94, .98, 1.08); gVello = mix(gVello, max(gVello, .55), nero); }
     if (bagno) elastico(col); col = telaVera(col); }
@@ -520,7 +520,13 @@ export function materiale() {
     Object.assign(s.uniforms, comune, { seraLume: sera })
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <beginnormal_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec3 objectNormal = vec3(dot(oA.xyz, normal.xyz), dot(oB.xyz, normal.xyz), dot(oC.xyz, normal.xyz)); vec4 pR = vec4(position, 1.); vec3 nC = normal.xyz; copre(pR, nC, oA, oB, oC); objectNormal = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)); vec3 vivo = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); snoda(oA, oB, oC, normal.xyz, vivo, objectNormal); drappeggia(oA, normal.xyz, objectNormal, vivo); orla(oA, oB, oC, objectNormal, vivo); imbianca(objectNormal, vivo); vUvp = uvp; { float z = floor(chi.z + .5), k = z > 254.5 ? 0. : floor(z / 16. + .001); vCav = k < .5 ? -9. : (k - 8.) / 6.; vChi = vec4(chi.xy, z > 254.5 ? 255. : z - k * 16., mod(chi.w + .1, 32.) - .1); if (chi.x > 63.5) vChi.x -= 49.; } /* nel terzo numero: la mappa del capo + 16 × quanto il punto sta in una piega (8 = piano, 15 = fodera, 0 = capo senza sartoria) */ vRest = position; if (abs(vChi.w - 8.) < .1) vCav = gMimica;').replace('#include <begin_vertex>', 'vec3 transformed = vivo + soffia();').replace('#include <project_vertex>', `#include <project_vertex>
       // La coscia che si alza bucherebbe l'orlo della giacca a denti di sega. In cima i calzoni passano sempre dietro: stessa posizione sullo schermo, qualche centimetro più in fondo.
-      if (chi.x > 24.5 && chi.x < 29.5 || chi.x < .5 && abs(mod(chi.w + .1, 32.) - 7.1) < .5) { float k = clamp(.05 - mvPosition.z * .009, .06, .19) * smoothstep(.62, .77, position.y) * smoothstep(.93, .88, position.y); if (k > 0.) { vec4 q = projectionMatrix * (mvPosition - vec4(0., 0., k, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; } }`).replace('#include <shadowmap_vertex>', THREE.ShaderChunk.shadowmap_vertex.replace(/shadowNormalBias/g, 'shadowNormalBias * 2.5'))
+      if (chi.x > 24.5 && chi.x < 29.5 || chi.x < .5 && abs(mod(chi.w + .1, 32.) - 7.1) < .5) { float k = clamp(.05 - mvPosition.z * .009, .06, .19);
+        if (chi.x > 24.5 && chi.w < 63.5 && position.y > .52) {
+          float piega = smoothstep(.25,1.37,cella(position.x < 0. ? 213 : 212).w);
+          k = max(k,.06 + .083 * piega);
+        }
+        k *= smoothstep(.52,.703,position.y) * (1. - smoothstep(.88,.93,position.y));
+        if (k > 0.) { vec4 q = projectionMatrix * (mvPosition - vec4(0., 0., k, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; } }`).replace('#include <shadowmap_vertex>', THREE.ShaderChunk.shadowmap_vertex.replace(/shadowNormalBias/g, 'shadowNormalBias * 2.5'))
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#define USE_TANGENTE_DA_UV\n' + FRAG).replace('#include <normalmap_pars_fragment>', `#include <normalmap_pars_fragment>
 mat3 getTangentFrame(vec3 eye_pos, vec3 surf_norm, vec2 uv){ vec3 q0 = dFdx(eye_pos), q1 = dFdy(eye_pos); vec2 st0 = dFdx(uv), st1 = dFdy(uv); vec3 N = surf_norm, q1perp = cross(q1, N), q0perp = cross(N, q0); vec3 T = q1perp * st0.x + q0perp * st1.x, B = q1perp * st0.y + q0perp * st1.y; float det = max(dot(T, T), dot(B, B)); float sc = det == 0. ? 0. : inversesqrt(det); return mat3(T * sc, B * sc, N); }`)
       .replace('#include <map_fragment>', COLORE).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRuvido, .05, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetallo;').replace('#include <normal_fragment_maps>', NORMALE)

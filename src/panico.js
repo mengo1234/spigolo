@@ -39,7 +39,8 @@ export class Panico {
     Object.assign(this, { az: azione, gente, M: mondo, sangue, suoni, t: 0, livello: 0, forme: new Map(), attesi: [], colpiti: 0, sporchi: new Set(), persi: [] })
     if (!gente) return; gente.corpi.salta = (n, o, L) => this.az.veri.saltaCasco(n, { caschi: o.teste }, L); gente.corpi.viso = (n, o) => this.az.veri.viso(n, o, o.teste); gente.corpi.eredita = (n, o) => this.az.veri.eredita(n, o)
     gente.ormeDi = (n, x, z, v) => mondo.persone?.orme?.cammina(n, x, z, v, n.bimbo ? 0.75 : 1) // anche chi soccorre a piedi (soccorsi-pista.js)
-    gente.azione = (n, dt, d, dist) => { this.vive(n, dt, d, dist); const a = n.azione; if (a && !a.terra && a.v > 0.3 && dist < 45 && a.fa !== 'cade' && (a.stile === 1 || a.senza || a.perso?.sci)) mondo.persone?.orme?.cammina(n, n.x, n.z, a.v, n.bimbo ? 0.75 : 1) }; // senza sci lascia orme, e sposta i vetri (orme-gente.js) gente.forme = { paura: { get: (k) => this.forme.get(k) } }
+    gente.azione = (n, dt, d, dist) => { this.vive(n, dt, d, dist); const a = n.azione; if (a && !a.terra && a.v > 0.3 && dist < 45 && a.fa !== 'cade' && (a.stile === 1 || a.senza || a.perso?.sci)) mondo.persone?.orme?.cammina(n, n.x, n.z, a.v, n.bimbo ? 0.75 : 1) } // senza sci lascia orme, e sposta i vetri (orme-gente.js)
+    gente.forme = { paura: { get: (k) => this.forme.get(k) } } // visti da lontano: le figure con le mosse della paura
     // finché c'è paura i bambini e la scuola di sci non si fanno vedere
     const semina = gente.semina.bind(gente), scuola = gente.scuola.bind(gente); gente.semina = (n, ...r) => (this.nonDaBambini && protetto(n) ? false : semina(n, ...r)); gente.scuola = (...r) => { if (!this.nonDaBambini) scuola(...r) }
     const parte = gente.parte.bind(gente); gente.parte = (n, ...r) => { parte(n, ...r); if (this.sporchi.delete(n)) this.sangue.pulisci(n.maglie[0]); const o = n.corpoVero ?? this.gente.corpi?.pronti.get(n); if (n.maglie[0].material) o?.carne?.lava() }
