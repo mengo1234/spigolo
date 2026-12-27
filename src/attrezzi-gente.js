@@ -5,6 +5,8 @@
 //   scarponi('s-brace') / scarponi('m-duna')        → un paio di scarponi in piedi
 //   sceltaGente(n)                                  → che cosa usa la persona numero n (sempre uguale)
 //   posati([{ id, m, livello }])                    → tanti attrezzi fermi in una maglia sola (rastrelliere)
+import { qualita } from './qualita.js'
+import { ordinaAttacchi } from './ordine-attacchi.js'
 import { registraGente } from './registro-gente.js'
 import { ganasce, fasce } from './agganci-sagome.js'
 import * as THREE from 'three'
@@ -47,7 +49,11 @@ let materia = null
 /** Il materiale di tutti gli attrezzi degli altri: uno solo. */
 export function materiaGente() {
   if (materia) return materia; const k = document.createElement('canvas'), S = 2, x = k.getContext('2d'); k.width = FOGLIO[0] * S; k.height = FOGLIO[1] * S; x.fillStyle = '#8c939b'; x.fillRect(0, 0, k.width, k.height); const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
-  materia = materiaAttrezzi(t, { neve: 0.16, consumo: 0.7 }); materia.userData.pronta = document.fonts.load('italic 700 40px "Barlow Condensed"').catch(() => {}).then(() => riempiFoglio(x, 0, 0, S)).then(() => (t.needsUpdate = true)); return materia
+  materia = materiaAttrezzi(t, { neve: 0.16, consumo: 0.7 })
+  // Il foglio della folla è opaco. geometriaPaio rimuove le facce di stampa.
+  // Escludere discard permette alla GPU di saltare i frammenti già coperti.
+  materia.defines.ATTREZZI_OPACHI = 1
+  materia.userData.pronta = document.fonts.load('italic 700 40px "Barlow Condensed"').catch(() => {}).then(() => riempiFoglio(x, 0, 0, S)).then(() => (t.needsUpdate = true)); return materia
 }
 
 // ───────── Le forme leggere: facce a quattro angoli, punta verso +z, soletta a quota zero sotto il centro dello scarpone
@@ -121,9 +127,38 @@ function cuci(ff, id, colori) {
   }
   const g = new THREE.BufferGeometry(); for (const [n, a, k] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3], ['strato', T, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); g.setIndex(I); return g
 }
+// Lo scarpone del giocatore è inclinato. Quello della folla è piano.
+// Si raddrizzano insieme piastra e righe di gomma, prima di registrare
+// le ganasce, anche per gli sci che verranno lasciati a terra.
+function adattaPiastra(g, salita) {
+  const { position:p, normal:n, strato:t } = g.attributes
+  const c=Math.cos(.052), s=Math.sin(.052)
+  for(let i=0;i<p.count;i++){
+    if(t.getY(i)<7)continue
+    const z=p.getZ(i), y=p.getY(i), materiale=t.getX(i)
+    if(salita){
+      if(z>=-.139 && z<=-.117 && y>.047 && y<.057 &&
+          [COSA.plastica,COSA.gomma].includes(materiale)) p.setY(i,y-.00192)
+    }else if(materiale===COSA.gomma && z>-.186 && z<-.176 && y>.075 && y<.077){
+      // I due tamponi elastici si comprimono contro i risalti.
+      p.setY(i,y+.0018)
+    }else if(materiale===COSA.gomma && z>.147 && z<.161 && y>.086 && y<.089){
+      p.setY(i,y+.0006)
+    }else if(Math.abs(p.getX(i))<.032 && z>-.179 && z<-.137 && y>.049 && y<.059 &&
+        (materiale===COSA.metallo || (materiale===COSA.plastica && y>.055))){
+      const a=y-.05428, b=z+.158, ny=n.getY(i), nz=n.getZ(i)
+      p.setY(i,SUOLA_SCI-.00316+a*c+b*s)
+      p.setZ(i,-.158+b*c-a*s)
+      n.setY(i,ny*c+nz*s)
+      n.setZ(i,nz*c-ny*s)
+    }
+  }
+}
+
 /** La geometria piena (attacchi.js) coi punti del foglio comune: gira la punta verso +z e, se si vuole, cambia i colori. */
 function piena(id, livello, colori, registro) {
   const D = (eTavola(id) ? TAVOLE : SCI)[id], g = geometriaAttrezzo(id, livello), c = cella(id), U = g.attributes.uv, T = g.attributes.strato, C = g.attributes.color
+  if (!livello && !eTavola(id)) adattaPiastra(g, formaSci(id).attacco === 'alpinismo')
   if (registro) registraGente(g, registro)
   g.morphAttributes = {}
   const cambi = ['fianco', 'c1', 'c2'].filter((k) => colori[k] !== D[k]).map((k) => [new THREE.Color(D[k]), new THREE.Color(colori[k])])
@@ -133,20 +168,26 @@ function piena(id, livello, colori, registro) {
   }
   return g.rotateY(Math.PI)
 }
+// Il primo piano Ultra condivide lo stampo del giocatore. La chiave
+// distingue gli stampi anche quando si cambia qualità dalla cartina.
+const primoPiano = livello => livello === 'vicino' && qualita.ora.finezza >= 2
 const LIVELLI = { compatto: -2, vicino: -1, medio: 0, lontano: 1, puntino: 2 }
 /** La geometria di uno sci solo o di una tavola, punta verso +z. livello: 'vicino' (tutti i particolari), 'compatto' (stesso stampo alleggerito), 'medio' (circa 230 triangoli), 'lontano', 'puntino'. Non si modifica: è in comune. */
 export function geometriaGente(id, livello = 'medio', colori = {}, calzato = false) {
   // Gli attrezzi portati conservano l'assetto da trasporto. Quando sono ai piedi,
   // spoiler alzato e attacchi aperti verso le punte anche cambiando distanza.
   const indosso = calzato && (eTavola(id) || livello === 'medio' || livello === 'vicino')
-  const t = eTavola(id), D = (t ? TAVOLE : SCI)[id] ?? SCI.cresta, K = { fianco: D.fianco, c1: D.c1, c2: D.c2, ...colori }, base = `${id},${livello},${K.fianco},${K.c1},${K.c2},`, k = base + Number(indosso); if (FATTE.has(k)) return FATTE.get(k)
+  const t = eTavola(id), D = (t ? TAVOLE : SCI)[id] ?? SCI.cresta, K = { fianco: D.fianco, c1: D.c1, c2: D.c2, ...colori }, base = `${id},${livello},${Number(primoPiano(livello))},${K.fianco},${K.c1},${K.c2},`, k = base + Number(indosso); if (FATTE.has(k)) return FATTE.get(k)
   const F = t ? formaTavola(id) : formaSci(id), l = LIVELLI[livello] ?? 0
   let g
   if (l < 0) {
-    g = piena(id, -l, K, !t && indosso && F.attacco)
+    const stampo = primoPiano(livello) ? 0 : -l
+    // La tavola indossata mantiene le due chiusure complete, ma la
+    // lamina sotto i piedi usa il profilo vicino anche in Ultra.
+    g = piena(id, t && indosso ? -l : stampo, K, !t && indosso && F.attacco)
     if (t) g = unite([pulita(g), ...[1, -1].map((s) => {
       const su = pianoSuola(id) - F.alto * 1.03
-      const a = attaccoTavola(s, -l, K.c1, K.c2, F.alto < .01, su)
+      const a = attaccoTavola(s, stampo, K.c1, K.c2, F.alto < .01, su)
       a.morphAttributes = {}
       if (indosso) stringiAttacco(a, D.forma === 'bimba', su)
       return pulita(a.rotateY(indosso ? angoloPiede(s) - Math.PI : -Math.PI / 2 + s * 0.2).translate(0, F.alto * 1.03, s * PIEDI_TAVOLA))
@@ -156,6 +197,7 @@ export function geometriaGente(id, livello = 'medio', colori = {}, calzato = fal
   // Quando lo stesso sci compare a terra e calzato, soltanto posizione
   // e normale cambiano. Indice, disegno e materiali condividono i buffer.
   const gemello = !t && livello === 'vicino' && FATTE.get(base + Number(!indosso))
+  if (!t && !gemello && primoPiano(livello)) ordinaAttacchi(g)
   if (gemello) {
     g.setIndex(gemello.index)
     for (const nome of ['uv', 'color', 'strato']) g.setAttribute(nome, gemello.attributes[nome])
@@ -168,7 +210,7 @@ const spostata = (g, m) => { const o = pulita(g); o.setAttribute('position', g.a
 const M = (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1))
 /** Quello che si porta: una tavola, oppure i due sci soletta contro soletta (con i bastoni accanto). Punta verso +z, le solette nel piano x = 0. */
 export function portata(id, { livello = 'medio', colori, bastoni = false } = {}) {
-  const k = `portata,${id},${livello},${JSON.stringify(colori ?? 0)},${bastoni}`; if (FATTE.has(k)) return FATTE.get(k); const g = geometriaGente(id, livello, colori); let o = g
+  const k = `portata,${id},${livello},${Number(primoPiano(livello))},${JSON.stringify(colori ?? 0)},${bastoni}`; if (FATTE.has(k)) return FATTE.get(k); const g = geometriaGente(id, livello, colori); let o = g
   if (!eTavola(id)) { const p = [spostata(g, M(0.004, 0, 0, 0, 0, -Math.PI / 2)), spostata(g, M(-0.004, 0, 0, 0, 0, Math.PI / 2))]; if (bastoni) { const b = pulita(geometriaBastone(id, livello === 'vicino' ? 1 : 2)); for (const s of [1, -1]) p.push(spostata(b, M(s * 0.03, 0.075, 0.55, Math.PI / 2 + s * 0.012))) } o = unite(p) }
   o.computeBoundingSphere(); FATTE.set(k, o); return o
 }

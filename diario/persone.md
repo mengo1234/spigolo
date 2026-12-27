@@ -124,4 +124,4 @@ A recupero Codex e scarponi: `prove/ghette.mjs` era rossa già prima, il gambale
 - `src/passi-neve.js` (nuovo): `OrmeScarponi` disegna la suola incisa nella neve, un solo oggetto per tutte, a ogni livello di qualità; la neve che cade le ricopre. `arriva(fx, piedi, vx, vz)` mette gli ultimi passi quando una scena porta chi gioca sul posto senza farlo camminare. Lo usa il banco.
 - Perché mancavano: al banco chi gioca veniva messo lì senza fare un passo, e al livello leggero le orme erano spente anche camminando.
 - A neve: in `a-piedi.js` (`posato`) la conca di `impronta.js` ora si scava solo nella neve fonda (`affondo` oltre 5 cm); in pista c'è la suola. In `effetti.js` ho aggiunto `fx.scarponi`. Chi vuole le orme delle altre persone chiami `fx.scarponi.metti(x, z, sx, sz, forza)`.
-- A chi unisce: `corpi` può fallire su «tanti si vedono da vicino, 4 persone»: succede uguale su main senza questo lavoro, dopo i ritocchi del 27/12 a `corpi-pista.js`.
+- A chi unisce: `corpi` è incostante su «tanti si vedono da vicino»: due volte 4 persone invece di almeno 5 (una anche su main pulito), poi passa. Non dipende da questo lavoro.

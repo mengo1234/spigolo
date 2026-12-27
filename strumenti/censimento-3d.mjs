@@ -176,6 +176,14 @@ aggiungi('src/acqua.js', 'acqua', 'paliArgine', 'Pali della recinzione sul lago'
 aggiungi('src/acqua.js', 'acqua', 'filiArgine', 'Fili della recinzione sul lago')
 
 pezzi('cielo', 'volta')
+aggiungi('src/nuvole.js', 'cielo', 'nuvole')
+aggiungi('src/cielo.js', 'cielo', 'nuvole-alte')
+aggiungi('src/paesaggio.js', 'montagne', 'versanti')
+aggiungi('src/alberi-lontani.js', 'bosco', 'lontano')
+aggiungi('src/pietra.js', 'massi', 'pietra')
+aggiungi('src/finitura.js', 'luce', 'raggi')
+aggiungi('src/nevicata.js', 'neve', 'nevicata')
+aggiungi('src/neve-addosso.js', 'neve', 'vestiti')
 pezzi('orizzonte', 'montagne')
 pezzi('suolo', 'neve')
 aggiungi('src/onda.js', 'onda', 'Onda', 'Neve fresca spinta dagli sci')
@@ -501,6 +509,38 @@ for (const id of righe.keys()) {
     else collega(id, 'src/animali-dettagli.js','src/animali-profili.js')
   }
 }
+gruppo('Trasporti')
+aggiungi('src/fermata.js', 'paese', 'fermata del bus')
+aggiungi('src/paese.js', 'paese', 'parcheggi')
+gruppo('Après-ski e terrazze')
+elenco('arredi-fini', 'après', ['botte','catasta di legna','tavolo tondo e sedie','palco','lavagna','lanterna',
+  'candela e tovaglia','griglia','festone','lucine','stufa a fungo','alberello in vaso'])
+aggiungi('src/tinozza.js','après','acqua della tinozza')
+aggiungi('src/crolli.js','après','tavolo che crolla')
+aggiungi('src/piatto-vicino.js','après','piatto servito')
+aggiungi('src/cassa-chiosco.js','après','cassa del chiosco')
+aggiungi('src/caffe-chiosco.js','après','macchina del caffè')
+gruppo('Persone in pista e nella storia')
+aggiungi('src/volti.js','gente','visi-capelli-donna')
+aggiungi('src/capelli.js','gente','barbe-vento')
+aggiungi('src/bevute.js','gente','boccale-borraccia')
+aggiungi('src/corpo-nudo.js','gente','corpi-in-costume')
+aggiungi('src/scarpe-gente.js','scarponi','gente vicina')
+aggiungi('src/gusci-pista.js','scarponi','gente media')
+aggiungi('src/sagome-scarponi.js','scarponi','sagome lontane')
+aggiungi('src/luce-stoffa.js','gente','stoffe in pista')
+aggiungi('src/pantaloni-sagome.js','gente','gambe in pista')
+aggiungi('src/corpo-attore.js','gente','vestiti della storia')
+aggiungi('src/cose-attori.js','gente','cose in mano nella storia')
+aggiungi('src/attori.js','gente','maschera sul berretto')
+aggiungi('src/colpi.js','neve','colpi')
+aggiungi('src/bufera.js','neve','bufera')
+aggiungi('src/orme-legno.js','neve','orme sul legno')
+gruppo('Corpo in costume')
+for (const nome of ['braccio','gamba','lembo','torace','ventre']) {
+  aggiungi('public/carne/' + nome + '.bin', 'carne', nome)
+  collega('carne/' + nome, 'src/carne.js')
+}
 const fonti = new Set([...righe.values()].flatMap(r => [r.fonte, ...(r.altre ?? [])]))
 const pubbliche = readdirSync('public', { recursive: true }).map(f => 'public/' + f.replaceAll('\\', '/'))
   .filter(f => /\.(bin|gltf|glb|obj|ply|fbx|stl|dat|dae|usdz)$/.test(f) ||
@@ -522,17 +562,30 @@ const modelli = readdirSync('src').filter(f => f.endsWith('.js') && costruttore.
 const mancanti = modelli.filter(f => !fonti.has('src/' + f) && !montaggio.has(f.slice(0,-3)))
 if (mancanti.length) console.warn('Verificare le geometrie in', mancanti.join(', '))
 
-const voti = dati('diario/voti-3d.json')
+// Alcune schede delle persone hanno un identificativo breve e un percorso
+// dalla radice. Il registro comune resta leggibile anche dalle altre chat.
+const voti = {}
+for (const [chiave, voce] of Object.entries(dati('diario/voti-3d.json'))) {
+  const id = chiave.includes('/') ? chiave : 'gente/' + chiave
+  assert(!voti[id], 'Doppione nei voti ' + id)
+  voti[id] = { ...voce, foglio: voce.foglio.replace(/^prove\/fogli\//, '') }
+}
+// Mantieni le valutazioni più recenti quando il registro comune viene aggiornato.
+for (const [id, nuova] of Object.entries(dati('diario/voti-giro26.json'))) {
+  assert(voti[id], id)
+  if (voti[id].foglio === nuova.precedente) Object.assign(voti[id], nuova)
+}
 for (const [id, {prima, dopo, foglio, nota}] of Object.entries(voti)) {
   assert(righe.has(id), 'Voto senza modello ' + id)
-  for (const n of [prima, dopo ?? prima]) assert(Number.isInteger(n) && n >= 1 && n <= 10, id)
+  // Zero iniziale indica un oggetto assente nella versione precedente.
+  for (const n of prima === 0 ? [dopo] : [prima, dopo ?? prima]) assert(Number.isInteger(n) && n >= 1 && n <= 10, id)
   assert(nota && existsSync('prove/fogli/' + foglio), id)
 }
 const valutati = Object.values(voti).filter(v => !v.archivio).length
 const linee = [
   '# Spigolo · Diario dei modelli',
   '',
-  'Indice generato con `node strumenti/censimento-3d.mjs`. Aggiornare le valutazioni in `diario/voti-3d.json`.',
+  'Indice generato con `node strumenti/censimento-3d.mjs`. Valutazioni in `diario/voti-3d.json` e `diario/voti-giro26.json`.',
   '',
   '**' + valutati + ' di ' + righe.size + ' modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.',
   '',

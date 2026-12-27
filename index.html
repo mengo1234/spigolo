@@ -58,6 +58,7 @@
   <symbol id="i-t-punte" viewBox="0 0 24 24"><path fill="#17a352" d="M3 15L3.500 8l4 3L9 4.500l3.500 4L16 4l1.500 6 4-1.500L21 15z"/><path fill="currentColor" d="M3 15c0-3 4-6 9-6s9 3 9 6v4H3z"/></symbol>
   <symbol id="i-t-stambecco" viewBox="0 0 24 24"><path fill="none" stroke="#6b4a2f" stroke-width="3" stroke-linecap="round" d="M9 13C8 7 5 4 2.500 5.500M15 13c1-6 4-9 6.500-7.500"/><path fill="currentColor" d="M5 20c0-6 3-9 7-9s7 3 7 9z"/></symbol>
   <symbol id="i-t-corona" viewBox="0 0 24 24"><path fill="#f0a800" d="M3 19L2 7l5.500 4L12 4l4.500 7L22 7l-1 12z"/><circle fill="#e02a22" cx="12" cy="14.500" r="2"/></symbol>
+  <symbol id="i-ruota" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5.600" stroke-width="4.400"/><path stroke-width="4.200" stroke-linecap="round" d="M12 3v1M12 20v1M3 12h1M20 12h1M5.600 5.600l.7.700M17.700 17.700l.7.700M18.400 5.600l-.7.700M6.300 17.700l-.7.700"/></g></symbol>
   <symbol id="i-casa" viewBox="0 0 24 24"><path fill="currentColor" d="M11 2.900a1.500 1.500 0 0 1 2 0l8.500 7.600c1 .9.4 2.500-.9 2.500H19.500v7a1.500 1.500 0 0 1-1.500 1.500h-3.500v-6h-5v6H6A1.500 1.500 0 0 1 4.500 20v-7H3.400c-1.300 0-1.9-1.6-.9-2.500z"/></symbol>
   <symbol id="i-racchette" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="4" d="M13 6l22 36M35 6L13 42"/><path stroke-width="3.500" d="M26 38l11-7M22 38l-11-7"/><path stroke-width="6.500" d="M12 5l3 5M36 5l-3 5"/></g></symbol>
   <symbol id="i-mani" viewBox="0 0 48 48"><circle fill="currentColor" cx="24" cy="17" r="6"/><path fill="none" stroke="currentColor" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round" d="M24 27v7l-5 11M24 34l5 11M24 27c-7 0-11-4-13-10l-1-11M24 27c7 0 11-4 13-10l1-11"/></symbol>
@@ -71,6 +72,7 @@
 
 <section id="casa" class="schermo">
   <div class="neve" aria-hidden="true"></div>
+  <button id="impoCasa" aria-label="Impostazioni"><svg class="ico"><use href="#i-ruota"/></svg></button>
   <header class="logo">
     <svg class="stemma" viewBox="0 0 200 92" aria-hidden="true"><path fill="#fff" stroke="#1e2b3f" stroke-width="5" stroke-linejoin="round" d="M8 86L66 14c3-4 8-4 11 0l23 29 14-18c3-4 8-4 11 0l67 61z"/><path fill="#a9b4c4" d="M22 83l49-61 20 26-13-5-9 10-10-9zM121 33l52 50h-42l-16-21z"/><path fill="none" stroke="#f08a12" stroke-width="7" stroke-linecap="round" d="M71 40c28 10-22 22 6 31s40 2 58 12"/></svg>
     <h1>Spigolo</h1>
@@ -90,7 +92,6 @@
         <button id="giretto" aria-label="Guarda Racines senza fotocamera"><svg class="ico"><use href="#i-impianto"/></svg><small>Giro</small></button>
       </nav>
     </div>
-    <p class="fonti">Le immagini restano sul telefono. Racines: © OpenStreetMap (ODbL), terreno Provincia autonoma di Bolzano (CC0). Montagne lontane: ricavate da Copernicus WorldDEM-30 © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornito nell’ambito di COPERNICUS dall’Unione europea e dall’ESA; tutti i diritti riservati. Animali: fatti in casa.</p>
   </div>
 </section>
 
@@ -136,16 +137,7 @@
       <button id="scuola" aria-label="Scuola sci"><svg class="ico"><use href="#i-sci"/></svg><small>Scuola</small></button>
       <button id="opzScelta" aria-label="Cambia: corpo o levette, sci o snowboard"><svg class="ico"><use href="#i-scelta"/></svg><small>Cambia</small></button>
       <button id="opzMio" aria-label="Il tuo sciatore: traguardi e armadio"><svg class="ico"><use href="#i-t-casco"/></svg><small>Tu</small></button>
-      <button id="opzVoce" aria-pressed="true" aria-label="Voce del maestro"><svg class="ico"><use href="#i-voce"/></svg><small>Voce</small></button>
-      <button id="opzSangue" aria-pressed="true" aria-label="Sangue"><svg class="ico"><use href="#i-goccia"/></svg><small>Sangue</small></button>
-      <button id="opzTimbro" aria-label="Cambia la voce"><svg class="ico"><use href="#i-timbro"/></svg><small>Timbro</small></button>
-      <button id="opzCam" aria-label="Cambia fotocamera"><svg class="ico"><use href="#i-foto"/></svg><small>Davanti</small></button>
-      <button id="opzSensi" class="soloLeve" aria-label="Sensibilità dello sguardo"><svg class="ico"><use href="#i-mira"/></svg><small>Media</small></button>
-      <button id="opzTrema" class="soloLeve" aria-label="Vibrazione"><svg class="ico"><use href="#i-vibra"/></svg><small>Forte</small></button>
-      <button id="opzQual" aria-label="Qualità della grafica"><svg class="ico"><use href="#i-qualita"/></svg><small>Automatica</small></button>
-      <button id="opzNitida" aria-pressed="true" aria-label="Upscaling in qualità: immagine più nitida"><svg class="ico"><use href="#i-stella"/></svg><small>Upscaling</small></button>
-      <button id="opzTempo" aria-label="Che tempo fa in montagna"><svg class="ico"><use href="#i-fiocco"/></svg><small>Tempo vario</small></button>
-      <button id="opzRitardo" aria-pressed="false" aria-label="Prova ritardo: mostra i numeri mentre scii"><svg class="ico"><use href="#i-tempo"/></svg><small>Ritardo</small></button>
+      <button id="impo" aria-label="Impostazioni: grafica, suono, comandi"><svg class="ico"><use href="#i-ruota"/></svg><small>Opzioni</small></button>
       <button id="esci" aria-label="Esci: torna alla copertina"><svg class="ico"><use href="#i-casa"/></svg><small>Esci</small></button>
     </nav>
     <button id="chiudiCartina" class="grande"><svg class="ico"><use href="#i-via"/></svg>Torna in pista</button>
@@ -158,6 +150,7 @@
       <button class="grande" id="riprendi"><svg class="ico"><use href="#i-via"/></svg>Riprendi</button>
       <button id="ricomincia" hidden><svg class="ico"><use href="#i-gara"/></svg> Rifai la gara</button>
       <button id="pausaScelta"><svg class="ico"><use href="#i-scelta"/></svg> Cambia</button>
+      <button id="pausaImpo"><svg class="ico"><use href="#i-ruota"/></svg>Impostazioni</button>
       <button id="finisci">Termina</button>
     </div>
   </div>
@@ -167,6 +160,8 @@
   <div class="etichette"><span>Tu</span><span>Maestro</span></div>
   <div class="foglio"><div id="esito"></div><div class="coppia"><button class="grande" id="avanti"></button><div class="due"><button id="rifai">Rifai</button><button id="aCasa">Lezioni</button></div></div></div>
 </section>
+
+<section id="impostazioni" class="schermo" aria-label="Impostazioni"></section>
 
 <section id="mio" class="schermo"><button class="chiudi" id="mioChiudi" aria-label="Chiudi"></button><div class="foglio" id="mioFoglio"></div></section>
 
