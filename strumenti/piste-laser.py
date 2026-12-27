@@ -5,18 +5,17 @@
 import gzip, json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from provincia import CE, CN, prendi, tif
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from provincia import CE, CN, media, prendi, tif
 CART = sys.argv[1]; QUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'racines')
 M = json.load(open(os.path.join(QUI, 'mappa.json'))); copia = os.path.join(CART, 'piste-osm.json')
 if not os.path.exists(copia): assert not any('l' in p for p in M['piste']); json.dump(M['piste'], open(copia, 'w'))
-P0 = json.load(open(copia)); A = M['alberi']; q = np.frombuffer(gzip.decompress(open(os.path.join(QUI, 'alberi.dat'), 'rb').read()), np.uint8).reshape(2, A['h'], A['w'])
+P0 = json.load(open(copia)); A = M['alberi']; q = np.frombuffer(gzip.decompress(open(os.path.join(QUI, 'alberi.dat'), 'rb').read()), np.uint8)[:2 * A['h'] * A['w']].reshape(2, A['h'], A['w'])
 j, i = np.nonzero(q[0]); T = np.stack([A['x0'] + (i + ((q[1][j, i] >> 4) + .5) / 16) * 5, A['z0'] + (j + ((q[1][j, i] & 15) + .5) / 16) * 5], 1)
 G = {}
 for t in T: G.setdefault((int(t[0] // 40), int(t[1] // 40)), []).append(t)
 G = {k: np.array(v) for k, v in G.items()}
 # dove si può battere, su una griglia di 2,5 m
 Z, zx, zz = tif(os.path.join(CART, 'Terrain.tif')); D = 2.5; HH, WW = [v // 2 * 2 for v in Z.shape]; Z = Z[:HH, :WW]
-def media(a, r): b = np.pad(a.astype(np.float64), r + 1, 'edge').cumsum(0).cumsum(1); n = 2 * r + 1; return ((b[n:, n:] - b[:-n, n:] - b[n:, :-n] + b[:-n, :-n]) / n / n)[:a.shape[0], :a.shape[1]]
 g = Z - media(Z, 3); mosso = media(np.sqrt(media(g * g, 2)), 1)
 f = prendi(CART, 'piste-ufficiali.json', f'https://geoservices1.civis.bz.it/geoserver/p_bz-TerritorialPlans/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-TerritorialPlans:SkiPlan-SkiRuns&outputFormat=application/json&srsName=EPSG:25832&bbox={CE + zx},{CN - zz - HH * D},{CE + zx + WW * D},{CN - zz},EPSG:25832')
 I = Image.new('L', (WW, HH)); d = ImageDraw.Draw(I)

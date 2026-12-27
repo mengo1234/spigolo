@@ -702,17 +702,16 @@ export class Bosco {
     }
     // gli alberi grandi, uno per uno dove stanno
     let n = 0; const giu = (x, z) => M.impianti.some((q) => lungoFune(q, x, z) < 6 || Math.hypot(x - q.valle[0], z - q.valle[1]) < 26 || Math.hypot(x - q.monte[0], z - q.monte[1]) < 22) || M.M.rifugi.some((r) => Math.abs(x - r.p[0]) < 24 && Math.abs(z - r.p[1]) < 24)
-    for (const [x, z, rilevato] of M.alberiRilevati(x0, z0, TASS)) {
+    for (const [x, z, rilevato, specie] of M.alberiRilevati(x0, z0, TASS)) {
       if (++n % 24 === 0) yield
       M.piste.vicina(x, z, p); if (p.margine > -1.5 || giu(x, z) || M.paese?.occupato(x, z) || sottoTorre(x, z) || M.battuto?.(x, z) > 0.1 || (Math.abs(x - M.paesaggio.centro[0]) < 110 && M.paesaggio.riva(x, z) < 6)) continue
       const h = M.grezza(x, z), gx = (M.grezza(x + 3, z) - h) / 3, gz = (M.grezza(x, z + 3) - h) / 3; if (Math.hypot(gx, gz) > 1.5) continue
-      const cx = Math.round(x * 8), cz = Math.round(z * 8), den = M.coperto(x, z), quota = h + M.M.h0, tinta = 0.78 + 0.36 * caso(cx + 2, cz + 9)
-      // specie: l'abete rosso domina; salendo arrivano i cirmoli, i larici a gruppi dove c'è luce
-      const alto = smooth(1840, 2040, quota + 130 * (rumore(x / 140, z / 140) - 0.5))
-      const larici = 0.05 + 0.34 * smooth(0.56, 0.78, rumore(x / 62 + 40, z / 62)) + 0.16 * (1 - smooth(0.2, 0.7, den))
-      const s = caso(cx + 13, cz + 71), s2 = caso(cx + 61, cz + 29)
-      const tipo = s < alto * 0.55 ? 4 : s < alto * 0.55 + larici * (1 - alto * 0.4) ? 3 : s2 < 0.5 ? 0 : s2 < 0.77 ? 1 : 2
-      out.push(x, M.quotaNeve(x, z, p.margine) - 0.25, z, Math.min(27, rilevato), caso(cx + 5, cz + 5) * 6.283); tipi.push(tipo, tinta * (tipo === 3 ? 1.08 : 1), gx, gz)
+      const cx = Math.round(x * 8), cz = Math.round(z * 8), tinta = 0.78 + 0.36 * caso(cx + 2, cz + 9)
+      // la specie la dicono la foto all'infrarosso e la carta dei boschi (strumenti/specie-laser.py): 0 abete, 1 larice, 2 cirmolo, 3 latifoglia, 4 secco, 5 cespuglio d'ontano
+      const s2 = caso(cx + 61, cz + 29)
+      if (specie === 5) { cespi.push(x, M.quotaNeve(x, z, p.margine) - 0.1, z, Math.min(2, 0.5 + rilevato * 0.25), s2 * 40, tinta, 0, 0); continue }
+      const tipo = specie === 2 ? 4 : specie ? 3 : s2 < 0.5 ? 0 : s2 < 0.77 ? 1 : 2, colore = tinta * [1, 1.08, 1, 0.86, 0.62][specie] // d'inverno latifoglie e secchi sono spogli come i larici, più grigi
+      out.push(x, M.quotaNeve(x, z, p.margine) - 0.25, z, Math.min(27, rilevato), caso(cx + 5, cz + 5) * 6.283); tipi.push(tipo, colore, gx, gz)
     }
     // in paese, gli alberi dove stanno davvero (src/alberi-paese.js)
     for (const [x, z, tipo, alto] of alberiVeri(x0, z0, TASS)) {

@@ -227,7 +227,7 @@ export class Aperto {
     for (let j = Math.max(0, Math.floor((z0 - A.z0) / s)); j <= j1; j++) for (let i = i0; i <= i1; i++) {
       const k = j * A.w + i; if (!q[k]) continue
       const o = q[n + k], x = A.x0 + (i + ((o >> 4) + 0.5) / 16) * s, z = A.z0 + (j + ((o & 15) + 0.5) / 16) * s
-      if (x >= x0 && z >= z0 && x < x0 + lato && z < z0 + lato) yield [x, z, q[k] * 0.18]
+      if (x >= x0 && z >= z0 && x < x0 + lato && z < z0 + lato) yield [x, z, q[k] * 0.18, q[2 * n + k] ?? 0]
     }
   }
 

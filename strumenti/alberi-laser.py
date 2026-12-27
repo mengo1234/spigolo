@@ -5,7 +5,7 @@ import gzip, json, math, os, sys
 import numpy as np
 from PIL import Image
 from numpy.lib.stride_tricks import sliding_window_view
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from provincia import CE, CN, prendi, tif
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from provincia import CE, CN, infrarosso, media as media2, prendi, tif
 CART = sys.argv[1]; QUI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'racines'); os.makedirs(CART, exist_ok=True)
 M = json.load(open(os.path.join(QUI, 'mappa.json'))); D = 2.5
 X0, Z0 = M['x0'], M['z0']; W, H = int((M['w'] - 1) * M['passo'] / D) // 2 * 2, int((M['h'] - 1) * M['passo'] / D) // 2 * 2
@@ -33,6 +33,10 @@ selva = osm[np.clip(((zs - B['z0']) / 10).round().astype(int), 0, B['w'] - 1)][:
 # c'è ancora? nel bosco basta che la foto non mostri un prato o un taglio; fuori dev'essere scuro e verde: così le case non diventano alberi
 buio = media((foto @ np.array([.3, .59, .11]) < 60).astype(np.float32), 5)[::2, ::2] # quanta ombra c'è attorno (14 m): un bosco al sole ne è pieno, un prato o un taglio no
 vivo = np.where(selva, (lume < 72) | (buio > 0.3) | ((buio > 0.17) & (lume < 96)), (lume < 74) & (C[1] >= C[0] - 1) & (C[1] > C[2]))
+# le latifoglie e i boschi in pieno sole sono chiari come un prato: si riconoscono dall'infrarosso. Un tetto sta sotto 0,1, un taglio bruno attorno a 0,2, le chiome vive sopra 0,3; e un prato è liscio
+F = infrarosso(CART, x0, z0, W, H).astype(np.float32); L = F.sum(2); m = media2(L, 3); mossa = (np.sqrt(np.maximum(0, media2(L * L, 3) - m * m)) / np.maximum(1, m))[::2, ::2]
+verde = media2((F[..., 0] - F[..., 1]) / np.maximum(1, F[..., 0] + F[..., 1]), 3)[::2, ::2]; chioma = (verde > 0.3) & (mossa > 0.11); tetto = media2((verde < 0.1) & (alto > 2.5), 2) > 0.1
+vivo = (vivo | (alto > 3.5) & chioma) & ~tetto
 X, Z = np.meshgrid(xs, zs); paese = (X > -60) & (X < 530) & (Z > -1560) & (Z < -1235)   # lì gli alberi soli sono in src/alberi-paese.js
 vivo &= ~(paese & ~selva)
 h = np.where(vivo, alto, 0); finestra = sliding_window_view(np.pad(h, 1), (3, 3)).max((2, 3)); cima = (h > 2.6) & (h >= finestra)
@@ -42,7 +46,7 @@ quale = np.argmax(np.where(c, q, 0), 2); ha = c.any(2); alt = np.where(ha, np.ta
 u = (quale % 2 + 0.5) * 0.5 + rng.uniform(-.2, .2, alt.shape); v = (quale // 2 + 0.5) * 0.5 + rng.uniform(-.2, .2, alt.shape)
 # nel folto due chiome vicine sono una cima sola, e le piante che al tempo del rilievo erano basse oggi sono cresciute: dove la chioma è piena, o dove la foto
 # mostra bosco e il laser già vedeva qualcosa, e nessuna pianta è a meno di 3,6 m, ce n'è un'altra. Due passate, a caso ma sempre uguali
-bassa = media(np.where(selva, alto, 0), 2) > 0.2; oggi = selva & bassa & (lume < 80) & (buio > 0.3) & (C[1] > C[0] - 6)
+bassa = media(np.where(selva, alto, 0), 2) > 0.2; oggi = (selva & bassa & (lume < 80) & (buio > 0.3) & (C[1] > C[0] - 6) | (media(alto, 2) > 1) & (verde > 0.33) & (mossa > 0.13) & ~paese) & ~tetto
 squadra = lambda a: a.reshape(H // 2, 2, W // 2, 2).transpose(0, 2, 1, 3).reshape(H // 2, W // 2, 4)
 piena, cresciuta = squadra(h).min(2), squadra(oggi).mean(2) >= 0.5; conta = [int(ha.sum())]
 r = lambda a, dj, di: np.roll(a, (-dj, -di), (0, 1))

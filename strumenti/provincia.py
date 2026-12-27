@@ -22,3 +22,18 @@ def tif(f):
         a = np.frombuffer(zlib.decompress(b[p:p + l]), e + 'f4').reshape(th, tw)
         y, x = i // nx * th, i % nx * tw; A[y:y + th, x:x + tw] = a[:h - y, :w - x]
     m = T[34264]; return A, m[3] - CE, CN - m[7]
+
+def media(a, r):
+    """Media su un quadrato di lato 2r+1."""
+    b = np.pad(a.astype(np.float64), r + 1, 'edge').cumsum(0).cumsum(1); n = 2 * r + 1; return ((b[n:, n:] - b[:-n, n:] - b[n:, :-n] + b[:-n, :-n]) / n / n)[:a.shape[0], :a.shape[1]]
+
+def infrarosso(cart, x0, z0, W, H):
+    """La foto all'infrarosso del 2023 a 1,25 m (W e H in passi di 2,5 m): canali infrarosso vicino, rosso, verde."""
+    from PIL import Image
+    F = np.zeros((H * 2, W * 2, 3), np.uint8)
+    for b in range(2):
+        for a in range(2):
+            e, n = CE + x0 + a * W / 2 * 2.5, CN - z0 - (b + 1) * H / 2 * 2.5
+            g = prendi(cart, f'infra{a}{b}.jpg', f'https://geoservices.buergernetz.bz.it/mapproxy/ows?service=WMS&version=1.3.0&request=GetMap&layers=p_bz-Orthoimagery:Aerial-2023-CIR&styles=&crs=EPSG:25832&bbox={e},{n},{e + W / 2 * 2.5},{n + H / 2 * 2.5}&width={W}&height={H}&format=image/jpeg')
+            F[b * H:(b + 1) * H, a * W:(a + 1) * W] = np.array(Image.open(g).convert('RGB'))
+    return F
