@@ -222,7 +222,8 @@ export class Aperto {
 
   /** Gli alberi veri in un riquadro, uno per uno: [x, z, altezza], dal rilievo laser della Provincia di Bolzano e dalla foto aerea del 2023. */
   * alberiRilevati(x0, z0, lato) {
-    const A = this.M.alberi, q = this.rilevate, n = A.w * A.h, s = A.passo, i0 = Math.max(0, Math.floor((x0 - A.x0) / s)), i1 = Math.min(A.w - 1, Math.floor((x0 + lato - A.x0) / s)), j1 = Math.min(A.h - 1, Math.floor((z0 + lato - A.z0) / s))
+    const A = this.M.alberi, q = this.rilevate; if (!A || !q) return // le prove che montano solo un pezzo di mondo
+    const n = A.w * A.h, s = A.passo, i0 = Math.max(0, Math.floor((x0 - A.x0) / s)), i1 = Math.min(A.w - 1, Math.floor((x0 + lato - A.x0) / s)), j1 = Math.min(A.h - 1, Math.floor((z0 + lato - A.z0) / s))
     for (let j = Math.max(0, Math.floor((z0 - A.z0) / s)); j <= j1; j++) for (let i = i0; i <= i1; i++) {
       const k = j * A.w + i; if (!q[k]) continue
       const o = q[n + k], x = A.x0 + (i + ((o >> 4) + 0.5) / 16) * s, z = A.z0 + (j + ((o & 15) + 0.5) / 16) * s
