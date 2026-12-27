@@ -55,7 +55,7 @@ function abete(seme) {
 /** Cirmolo: un pennacchio di aghi lunghi a mazzetti di cinque, in fondo a un rametto nudo e grosso. */
 function cembro(seme) {
   const F = new Rametto(seme), fitto = 2.4; F.fine = true; const asse = (u) => V(u * 0.62, 0.10 * u * u, 0.03 * Math.sin(u * 3 + seme)), N = 64
-  F.legno(asse, 0.017, 0.010, 4, 6, [0.15, 0.115, 0.085])
+  F.legno(asse, 0.0088, 0.0050, 5, 6, [0.098, 0.082, 0.068])
   for (let i = 0; i < N; i++) { const u = 0.14 + 0.86 * (i + 0.6 * F.r()) / N, a = i * 2.39996, A = asse(u), ap = 1.20 - 0.95 * ((u - 0.14) / 0.86) ** 1.6 + 0.16 * F.r(), e = V(0, Math.sin(a), Math.cos(a)), d = V(Math.cos(ap), 0.10, 0).addScaledVector(e, Math.sin(ap)).normalize(), k = 0.45 + 0.85 * F.r()
     for (let q = 0; q < 5; q++) { const b = q * 1.2566 + a, f = V(0, Math.sin(b), Math.cos(b)), v = d.clone().addScaledVector(f, 0.19).normalize(); F.ago(A, v, 0.33 * (0.8 + 0.35 * F.r()), 0.0058, V(1, 0, 0), CEMBRO.map((x) => x * k * (0.9 + 0.25 * F.r())), u) } }
   return F.chiudi()

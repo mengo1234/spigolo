@@ -237,7 +237,7 @@ function cembro(leggero, mezzo = false) {
       const q = punto(u), d0 = 0.145 * k * (0.82 + 0.4 * F.r()) * (1 - 0.18 * t), w = l * (0.7 + 0.5 * F.r()), r = 0.046 * Math.abs(l), dx = c - s * w, dz = s + c * w
       const A = [q[0] + dx * r, q[1] + r * 0.4, q[2] + dz * r], d = Math.min(d0, (1.03 - 0.7 * Math.hypot(q[0], q[2]) - q[1] - r * 0.4) / 1.25)
       const vy = .62 + .5 * t + .25 * F.r(), M = { da: q, A, V: [dx * .75, vy, dz * .75], d, luce: (.62 + .52 * u) * (.94 + .13 * t), l }; mazzi.push(M)
-      if (l && i < 14) ramettoLegno(F, SCORZA, q, [A[0] + dx * .018, A[1] + vy * .024, A[2] + dz * .018], .0036, .69)
+      if (l && i < 14) ramettoLegno(F, SCORZA, q, [A[0] + dx * .018, A[1] + vy * .024, A[2] + dz * .018], .0024, .69)
       F.r(); FRONDE.ciuffo(F, A, M.V, d, M.luce, i + u * 10, mezzo ? 2 : 3, 2)
       if (caso(i * 5, u * 100) < .30) {
         const P = v => [A[0] + dx * d * (v * .54 - .02), A[1] + d * (.17 + .20 * v), A[2] + dz * d * (v * .54 - .02)]
