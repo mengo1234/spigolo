@@ -90,8 +90,8 @@ const RICUCITI = {} // teste e mani ricucite sul corpo in costume
 const NUOVI = {} // le teste ritoccate, al posto di quelle del file
 /** Un capo a un livello: dal file, ritoccato, o pettinato dal codice. */
 // oltre i 15 metri le ciocche sarebbero troppo rade: lì tornano i gusci pieni del file (e la barba è quella dipinta sulla pelle)
-const GUSCI = { corti: 'corti', ciuffo: 'corti', lunghi: 'lunghi', caschetto: 'lunghi', ricci: 'ricci', coda: 'coda', raccolti: 'corti', trecce: 'coda' }, NIENTE = { i16: [], i8: [], u8: [], i: [], v0: 0, n: 0, i0: 0, m: 0, strato: 7 }
-function prendi1(c, l) { if (l > 1 && BARBE.includes(c.n)) return NIENTE; if (l > 1 && c.disegno === DISEGNO.ciocche && GUSCI[c.n]) { if (c.lana && c.lana !== 'fascia' && !/lunghi|coda/.test(GUSCI[c.n])) return NIENTE; const z = D.pezzi[GUSCI[c.n]], [v0, n, i0, m] = z.liv[l]; return { i16: B.i16, i8: B.i8, u8: B.u8, i: B.i, v0, n, i0, m, strato: z.strato, disegno: DISEGNO.capelli } }
+const GUSCI = { corti: 'corti', ciuffo: 'corti', lunghi: 'lunghi', caschetto: 'lunghi', ricci: 'ricci', coda: 'coda', raccolti: 'corti', trecce: 'coda' }, TELI = ['lunghi', 'caschetto', 'coda', 'raccolti', 'trecce'] /* questi hanno il loro telo a ogni distanza (telo-capelli.js) */, NIENTE = { i16: [], i8: [], u8: [], i: [], v0: 0, n: 0, i0: 0, m: 0, strato: 7 }
+function prendi1(c, l) { if (l > 1 && BARBE.includes(c.n)) return NIENTE; if (l > 1 && c.disegno === DISEGNO.ciocche && GUSCI[c.n] && !TELI.includes(c.n)) { if (c.lana && c.lana !== 'fascia' && !/lunghi|coda/.test(GUSCI[c.n])) return NIENTE; const z = D.pezzi[GUSCI[c.n]], [v0, n, i0, m] = z.liv[l]; return { i16: B.i16, i8: B.i8, u8: B.u8, i: B.i, v0, n, i0, m, strato: z.strato, disegno: DISEGNO.capelli } }
   if (c.n === 'cappuccio') { const g = NUOVI.cappuccio[l]; return c.disegno === DISEGNO.trapunta ? g.trapunta : g }
   if (c.su && !l && RICUCITI[c.n + c.su]) return RICUCITI[c.n + c.su]; if (SCARPE.includes(c.n)) return scarpe(c.n, l); if (TAGLI[c.n]) return taglio(c.n, l, c.testa, c.seme); if (NUOVI[c.n]?.[l]) return NUOVI[c.n][l]; if (!l && VICINI[c.n]) return VICINI[c.n]; const z = D.pezzi[c.n], [v0, n, i0, m] = z.liv[l]; return { i16: B.i16, i8: B.i8, u8: B.u8, i: B.i, v0, n, i0, m, strato: z.strato } }
 /** Le ossa in ordine: prima i padri. */
@@ -158,7 +158,7 @@ export function* cuciPiano(persone, livello) {
   for (const { capi, forma: sua, riga } of persone) { const sopra = Math.max(0, ...capi.map(c => CADE[c.n] ?? 0)); for (const c of capi) {
     const forma = sua?.donna && (CADE[c.n] || c.n === 'dirndl' || c.n === 'calzoni' && sopra) ? { ...sua, cade: CADE[c.n], gonna: c.n === 'dirndl', sotto: c.n === 'calzoni' ? sopra : 0 } : sua
     if (!serve(c)) continue
-    const z = presi.get(c), { v0, n, i0, m } = z, B = z, st = c.stringi
+    const z = presi.get(c), { v0, n, i0, m } = z, B = z, st = c.sfila && c.stringi && livello > 1 ? [1.440, 1.372, -.034] /* da lontano i triangoli sono grandi: la pelle bucava la camicetta */ : c.stringi
     for (let k = 0; k < n; k++) {
       if (k % 1500 === 1499) yield; const o = (v0 + k) * 22, h = o >> 1, q = v + k; p[0] = B.i16[h] * sc; p[1] = B.i16[h + 1] * sc; p[2] = B.i16[h + 2] * sc; const fuori = (c.n === 'cappuccio' ? 0 : c.gonfia || 0) - (c.n === 'piumino' && livello ? .007 : 0) + (st && Math.abs(p[0]) < .28 ? st[2] * S(st[0], st[1], p[1]) : 0) - (c.sotto ? (.032 + .009 * livello) * S(c.sotto[0], c.sotto[0] + .07, p[1]) * (1 - S(c.sotto[1] - .06, c.sotto[1], p[1])) : 0); if (fuori) for (let a = 0; a < 3; a++) p[a] += B.i8[o + 6 + a] / 127 * fuori
       if (c.cima && p[1] > c.cima) p[1] = c.cima; if (c.fondo && p[1] < c.fondo && Math.abs(p[0]) < .3) { p[1] = c.fondo; p[0] *= .8; p[2] *= .8 }   // costume a vita bassa; camicia che finisce dentro la cintura
@@ -168,6 +168,7 @@ export function* cuciPiano(persone, livello) {
       if (c.cavallo && p[1] > .36 && p[1] < .67) { const x = Math.abs(p[0]); p[0] -= Math.sign(p[0]) * .040 * S(.36, .50, p[1]) * (1 - S(.54, .665, p[1])) * S(0, .088, x) * (1 - S(.088, .185, x)) } // le cosce in alto si toccano quasi: senza, fra le gambe restava un arco
       if (c.alto && p[1] > .17) { const k = Math.min(1, (p[1] - .17) / .12); p[1] += .085 * k; p[2] += .010 * k; if (c.n === 'scarponi') { const a = Math.sign(p[0]) * .113; p[0] = a + (p[0] - a) * (1 + .26 * k); p[2] = -.004 + (p[2] + .004) * (1 + .20 * k) } }   // a gambe scoperte si vede il gambetto intero, fino a metà polpaccio
       if (c.cala && p[2] < -.088 && p[1] < 1.80) { const k = S(-.088, -.112, p[2]); p[1] -= .055 * k; p[2] += .040 * k }   // sotto il berretto la coda esce più in basso, alla nuca
+      if (livello && c.n === 'busto' && p[1] > 1.524) { p[1] += .004 + .020 * livello; p[0] *= .92; p[2] = -.004 + (p[2] + .004) * .92 }   // oltre i pochi metri il collo della testa è tagliato più su: questo gli entra dentro, se no alla nuca resta una fessura
       let freno = 0
       if (c.lana) { // compressione del capello e del suo movimento nel vento
         const z = p[2] - .012, a = Math.abs(Math.atan2(p[0], z)), t = pressioneLana(c.lana, a, p[1], livello === 0 && c.n === 'lunghi')

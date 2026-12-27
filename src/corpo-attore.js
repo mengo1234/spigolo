@@ -7,6 +7,7 @@ import * as K from './persone-corpo.js'
 import { Posa } from './persone-ossa.js'
 import { sagoma, MOSSE } from './volti.js'
 import { appendi, cosaVera, impugna, tenuta } from './cose-attori.js'
+import { folto } from './chiome.js'
 
 const S = K.POSTO, D = K.DISEGNO, LIV = 215 * 4, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const COPIA = ['Pelvis', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', ...['L', 'R'].flatMap((l) => ['Clavicle', 'UpperArm', 'Forearm', 'Hand', 'Thigh', 'Calf', 'Foot', 'Toe0'].map((n) => `${l}_${n}`))]
@@ -57,7 +58,7 @@ export class CorpoAttore {
     this.tingi(attore.chi.abito ?? {})
   }
   async cuci() {
-    for (const l of [0, 1]) { const f = K.cuciPiano([this.spec], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > 3) { await new Promise((q) => setTimeout(q, 0)); t0 = performance.now() }
+    for (const l of [0, 1]) { const f = K.cuciPiano([this.spec], l); let r, t0 = performance.now(); while (!(r = folto(() => f.next())).done) if (performance.now() - t0 > 3) { await new Promise((q) => setTimeout(q, 0)); t0 = performance.now() }
       const m = new THREE.Mesh(r.value, this.casa.mat.m); m.customDepthMaterial = this.casa.mat.d; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.condivisa = m.userData.finito = true; m.visible = !l; this.maglie.push(m); this.g.add(m) }
     // della vecchia tuta resta la testa; del vecchio guanto resta il posto, dove si attaccano le cose in mano
     const s = this.a.s; s.atleta.maglia.visible = false; s.atleta.taglio.value = 1.512; for (const q of s.guanti) for (const p of [q.mano, q.polso]) for (const m of p.isMesh ? [p] : [...p.children]) m.isMesh && m.layers.disableAll()
@@ -105,7 +106,7 @@ export class CorpoAttore {
       P.palmo(l, F.x, F.y, F.z, X.x, X.y, X.z); this.torci(l); P.dita(l, f.chiuse, f.pollice, f.sparse); if (f.indice < f.chiuse - 0.02) for (const e of P.M[l].f) if (e.k === 1) { const v = f.indice * (e.g === 0 ? 64 : e.g === 1 ? 84 : 50) * Math.PI / 360, z = Math.sin(v); q[e.i * 4] = e.asse[0] * z; q[e.i * 4 + 1] = e.asse[1] * z; q[e.i * 4 + 2] = e.asse[2] * z; q[e.i * 4 + 3] = Math.cos(v) }
     }
     P.avanti(); if (tiene) appendi(P, I, this.nomeCosa, this.cosa, dt); P.scrivi(this.riga)
-    const vuole = lontano < (this.L ? 6.5 : 7.5) ? 0 : 1; if (vuole !== this.L && this.mix >= 1) { this.L = vuole; this.mix = 0 } this.mix = Math.min(1, this.mix + dt / 0.28)
+    const vuole = lontano < (this.L ? 6.5 : 7.5) ? 0 : 1; if (vuole !== this.L && this.mix >= 1) { this.L = vuole; this.mix = Math.abs(lontano - (this.eraLontano ?? 1e9)) > 1.5 ? 1 : 0 /* allo stacco di una ripresa si cambia di colpo: la dissolvenza a puntini si vedrebbe */ } this.eraLontano = lontano; this.mix = Math.min(1, this.mix + dt / 0.28)
     const o = this.riga * K.RIGA + LIV, B = K.datiOssa; B[o] = this.L; B[o + 1] = 1 - this.L; B[o + 2] = this.mix; B[o + 3] = 1; this.maglie.forEach((m, l) => { m.visible = l === this.L || this.mix < 1 })
   }
 }

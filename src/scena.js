@@ -376,7 +376,7 @@ export class Scena {
     // La fluidità viene prima, e prima ancora il corpo, che deve comandare senza ritardo: qui si decide se scendere o salire. Si fa prima di disegnare, perché cambiando misura il quadro si svuota.
     const calmo = this.modo !== 'casa' && this.guardia.libera && !document.body.classList.contains('sipario') // mentre si preparano pezzi nuovi i tempi non fanno testo: prima si scendeva di qualità per niente
     if (!this.bloccaQualita && calmo) {
-      const R = this.regola, prima = R.tacca
+      const R = this.regola, prima = R.tacca; R.inScena(!!this.bella && libero, this.macchina.telefono ? prima | 1 : undefined) // sul telefono solo più fitta l'immagine: le persone sono già piene
       if (R.passo(ms, { gpu: this.crono.leggi(), corpo: this.corpoMs ?? 0, sali: libero || this.modo === 'sci' }) !== prima) this.applica(false)
       if (this.scelta === 'auto' && R.sicura !== this.ultimaSicura) { this.ultimaSicura = R.sicura; this.suTacca?.(R.sicura) }
     }

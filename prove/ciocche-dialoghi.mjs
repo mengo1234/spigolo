@@ -144,7 +144,7 @@ for (const id of Object.keys(cast)) {
   if (dove && riprese[id]) disegna(m, inPosa(m, 0, .72, .28), id, ...riprese[id])
   if (!verifica) continue
   const [vicino, lontano] = triangoli
-  assert(vicino > lontano && vicino < 45000 && lontano < 2600, id + ' dettaglio vicino e medio')
+  assert(vicino > lontano && vicino < 45000 && lontano < 2400, id + ' dettaglio vicino e medio')
   for (const [liv, g] of m.capelli.entries()) {
     const {position, pesi4, chi, uvp} = g.attributes
     for (const a of Object.values(g.attributes)) assert(a.array.every(Number.isFinite))

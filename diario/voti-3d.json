@@ -291,5 +291,7 @@
   "bosco/sfumature": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Niente puntini fra un dettaglio e l'altro. Dove l'antialiasing manca del tutto il cambio è a scatti di un quarto."},
   "paese/macchine": {"prima": 6, "dopo": 8, "foglio": "rifugi-20-macchine.jpg", "nota": "Targhe italiane inventate, cerchi e passaruota tondi, sale e fango sulla vernice opaca. I modelli di partenza restano semplici negli interni."},
   "paese/strada": {"prima": 6, "dopo": 8, "foglio": "rifugi-21-paese.jpg", "nota": "Marciapiede, strisce, fermata, lampioni, cartelli, sale e bagnato; gente che va in biglietteria, al pulmino e a spasso."},
-  "paese/vialetti": {"prima": 4, "dopo": 8, "foglio": "rifugi-22-vialetti.jpg", "nota": "Dalle porte si esce su un passaggio spalato fino alla strada; senza strada vicina restano pochi metri."}
+  "paese/vialetti": {"prima": 4, "dopo": 8, "foglio": "rifugi-22-vialetti.jpg", "nota": "Dalle porte si esce su un passaggio spalato fino alla strada; senza strada vicina restano pochi metri."},
+  "persone-capelli-lontani": {"prima": 3, "dopo": 7, "foglio": "persone-capelli-lontani.jpg", "nota": "Oltre i 5 metri lunghi, caschetto, coda, chignon e trecce sono un telo chiuso, senza strisce né buchi. Le punte del caschetto sono ancora un po' squadrate."},
+  "riprese-vicine": {"prima": 4, "dopo": 8, "foglio": "riprese-piu-larghe.jpg", "nota": "Dialoghi, banco, arresto e seggiovia da più indietro, di più col telefono in piedi. La tua spalla copre ancora un angolo nelle riprese da dietro."}
 }

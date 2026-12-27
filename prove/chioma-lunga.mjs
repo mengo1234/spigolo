@@ -62,7 +62,7 @@ function misura(testa,seme,lana,forma) {
 for(const testa of ['maestro','tu']) for(const seme of [3,0,1,2,4,5]) for(const lana of [null,'berretto']) {
   const m=misura(testa,seme,lana,testa===marta.base && seme===marta.pelo.seme ? marta.forma : {})
   console.log(testa,seme,lana??'libera',JSON.stringify(m))
-  verifica(m.fasci>700 && m.tri<32000 && taglio('lunghi',1,testa,seme).m/3<=1250,'densità')
+  verifica(m.fasci>700 && m.tri<32000 && taglio('lunghi',1,testa,seme).m/3<=800,'densità')
   verifica(m.passo<50 && (lana || m.salti<30),'segmento rettilineo o salto laterale')
   verifica(m.angolo99<(lana ? 40 : 32) && m.angoloMax<58,'piega brusca alla tempia')
   verifica(m.esterno<127 && m.fronte<6 && m.profilo<10,'fascio isolato')

@@ -37,6 +37,8 @@ export function ricampiona(pt, no, n) {
 /** Quanti peli fini da vicino, da 0 a 1: sul telefono meno e un poco più larghi, così la massa resta la stessa. */
 export const FOLTO = { k: 1 }
 perLivello(FOLTO, { leggera: { k: .30 }, media: { k: .40 } })
+/** Chi recita (corpo-attore.js) sta sempre in primo piano e sono al massimo in due o tre: i suoi peli sono tutti, anche sul telefono. f: un passo solo, senza attese in mezzo. */
+export function folto(f) { const k = FOLTO.k; FOLTO.k = Math.max(k, k < .4 ? .6 : 1); try { return f() } finally { FOLTO.k = k } }
 /** Tiene la quota di peli del livello scelto. */
 const resta = (i) => FOLTO.k >= 1 || caso(i, 77) < FOLTO.k
 export const pienezza = () => Math.pow(FOLTO.k, -.55)
