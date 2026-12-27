@@ -82,7 +82,7 @@ export class Mughi {
     this.ap = ap; this.celle = new Map(); this.dove = [1e9, 0]; this.pezzi = [] // celle: chiave → { lista, lontano }
     const box = MACCHIE.map(([x, z, a, b]) => { const r = Math.max(a, b) * 1.5; return [x - r, z - r, x + r, z + r] }); this.servite = new Set()
     for (const [x0, z0, x1, z1] of box) for (let j = Math.floor(z0 / LATO); j <= Math.floor(z1 / LATO); j++) for (let i = Math.floor(x0 / LATO); i <= Math.floor(x1 / LATO); i++) this.servite.add(j * 4096 + i)
-    const vicino = materialeBosco([-2, -1], VICINI), medio = materialeBosco([VICINI[0], (VICINI[0] + VICINI[1]) / 2], MEDI); this.matLontano = materialeBosco(MEDI.map((d) => d - 5), [NATURA.alberiLontani * LONTANO[0], NATURA.alberiLontani * LONTANO[1]]); this.materiali = [vicino, medio, this.matLontano]
+    const vicino = materialeBosco([-2, -1], [(VICINI[0] + VICINI[1]) / 2, VICINI[1]]), medio = materialeBosco([VICINI[0], (VICINI[0] + VICINI[1]) / 2], MEDI); this.matLontano = materialeBosco(MEDI.map((d) => d - 5), [NATURA.alberiLontani * LONTANO[0], NATURA.alberiLontani * LONTANO[1]]); this.materiali = [vicino, medio, this.matLontano]
     const ist = (g, m, n, ombra) => {
       const o = new THREE.InstancedMesh(g, m, n); o.count = 0; o.frustumCulled = false; o.receiveShadow = true; o.castShadow = ombra; o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); g.setAttribute('pendio', new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2))
       const da = g.userData.ombra; if (da) { o.onBeforeShadow = () => g.setDrawRange(da, Infinity); o.onAfterShadow = () => g.setDrawRange(0, Infinity) }

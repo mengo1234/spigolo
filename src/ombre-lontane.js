@@ -77,6 +77,11 @@ export class OmbraMonti {
     this.t = new THREE.DataTexture(new Uint16Array(w * w), w, w, THREE.RedFormat, THREE.HalfFloatType); this.t.minFilter = this.t.magFilter = THREE.LinearFilter; this.t.internalFormat = 'R16F'
     this.s = new Float32Array(w * w); this.verso = new THREE.Vector3()
   }
+  /** Quanto il punto (x, quota y, z) sta all'ombra di una montagna, 0-1: lo stesso conto dello shader, fatto qui. */
+  ombraIn(x, y, z) {
+    const { w, s } = this, i = Math.round((x - this.da) / this.passo), j = Math.round((z - this.da) / this.passo); if (i < 0 || j < 0 || i >= w || j >= w || !this.verso.y) return 0
+    const t = Math.min(1, Math.max(0, (s[j * w + i] - y - this.margine) / (this.margine * 3.2))); return t * t * (3 - 2 * t)
+  }
   /** Una spazzata sola, riga per riga, allontanandosi dal sole. */
   * calcola(sole) {
     const { w, q, s, passo } = this, X = Math.abs(sole.x) > Math.abs(sole.z), piano = Math.hypot(sole.x, sole.z), a = X ? sole.x : sole.z, b = X ? sole.z : sole.x, verso = Math.sign(a) || 1

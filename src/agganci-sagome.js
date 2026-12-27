@@ -1,3 +1,4 @@
+const PI3=Math.PI/3
 // Attacchi leggeri per la folla e gli attrezzi sulle rastrelliere.
 // Ogni stazione contiene profondità, mezza larghezza, quota alla spalla
 // e alla sommità. Stessa topologia tra attrezzi portati e calzati.
@@ -30,7 +31,8 @@ export function ganasce(di,blocco,F,fine,alto,calzato) {
   }
   carena(di,y,naso,1)
   carena(di,y,tallone,1)
-  di(blocco(tacco,punta,w*.76,w*.72,y,alto,alto,.94),1)
+  // Le due testate della piastra restano dentro ai carter.
+  di(blocco(tacco,punta,w*.76,w*.72,y,alto,alto,.94).slice(0,3),1)
   if(fine)return
   // Ali laterali, indicatore sul puntale e leva dietro il tallone.
   for(const s of [-1,1]){
@@ -38,8 +40,33 @@ export function ganasce(di,blocco,F,fine,alto,calzato) {
     di(bordo(blocco(punta-.017,punta+.023,.009,.012,p+.009,p+.023,p+.029,.72),w*.69),2)
     di(bordo(blocco(-.213,-.104,.004,.006,y-.002,y+.016,y+.007),w+.006),2)
   }
-  di(blocco(.182,.231,w*.29,w*.18,p-.003,p+.031,p+.008),2)
-  di(blocco(-.288,-.21,w*.48,w*.32,p-.009,p+.015,p+.042),2)
+  // Finestrella incassata sul tratto inclinato del puntale.
+  const spia=(s,t)=>[s*w*(.26-.09*t),p+.0286-.022*t,.185+.044*t]
+  di([[spia(1,.08),spia(-1,.08),spia(-1,.72),spia(1,.72)]],2)
+  // Pedale di sgancio a gomito. Il primo tratto entra nel corpo
+  // della talloniera e la presa si allarga per la punta del bastone.
+  const leva=(z,b,h,r)=>[[b,h,z],[-b,h,z],[-b,h-r,z],[b,h-r,z]]
+  const sezioni=[leva(-.284,w*.53,p+.034,.009),leva(-.25,w*.42,p+.026,.011),
+    leva(-.19,w*.34,p+.041,.016)]
+  for(let i=1;i<3;i++){
+    const a=sezioni[i-1],b=sezioni[i]
+    for(let k=0;k<4;k++){
+      const l=(k+1)%4
+      di([[a[k],a[l],b[l],b[k]]],k===0?2:1)
+    }
+  }
+  di([[...sezioni[0]].reverse()],2)
+  for(const s of [-1,1]){
+    const asse=t=>{
+      const dz=.009*Math.cos(t)
+      const larghezza=.84+dz*(dz<0?.12/.031:.03/(tacco+.182))
+      return [s*(w*larghezza+.0006),p+.019+.009*Math.sin(t),-.182+dz]
+    }
+    for(let i=0;i<6;i+=3){
+      const f=[0,1,2,3].map(k=>asse((i+k)*PI3))
+      di([s>0?f.reverse():f],2)
+    }
+  }
 }
 
 // La fascia avvolge il collo del piede. Il dorso e i due
@@ -74,16 +101,24 @@ function cinghia(di,z,larghezza,base,sommo,raggio) {
       const q=[presa(a,u,r),presa(a,v,r),presa(b,v,s),presa(b,u,s)]
       di([lato>0?q:q.reverse()],2)
     }
-    p(.10,.24,.001,.004)
-    p(.76,.90,.001,.004)
-    p(.24,.76,.006,.003)
+    p(.06,.19,.001,.005)
+    p(.81,.94,.001,.005)
+    // Guancette, risalto e labbro del cricchetto. Il vuoto fra
+    // le guide rimane visibile anche con una tinta molto chiara.
+    p(.23,.77,.013,.004)
+    for(const t of [.23,.77]){
+      const f=[presa(a,t,.013),presa(b,t,.004),presa(b,t,0),presa(a,t,0)]
+      di([(t>.5)===(lato>0)?f:f.reverse()],1)
+    }
+    const labbro=[presa(a,.23,.013),presa(a,.77,.013),presa(a,.77,.001),presa(a,.23,.001)]
+    di([lato>0?labbro.reverse():labbro],1)
   }
 }
 export function fasce(di,blocco,F,fine,p,chiuso) {
   const y=F.alto
   di(blocco(-.132,.132,.065,.060,y,p,p,.96),1)
   // Schienale concavo con ali laterali. Da trasporto ruota in avanti.
-  const n=fine?4:8
+  const n=fine?4:7
   let a
   for(let i=0;i<=n;i++){
     const t=i/n*2-1, x=.065*t, d=-.15+.046*t*t
@@ -100,8 +135,8 @@ export function fasce(di,blocco,F,fine,p,chiuso) {
   if(fine)return
   for(const l of [1,-1]){
     // Sponda sagomata attorno al perno con profilo ribassato verso la punta.
-    const sotto=[[ -.135,.023],[-.103,.026],[-.057,.012],[.035,.004],[.116,.007]]
-    const sopra=[[-.124,.068],[-.095,.079],[-.048,.053],[.035,.029],[.111,.020]]
+    const sotto=[[ -.135,.023],[-.103,.026],[.012,.004],[.116,.007]]
+    const sopra=[[-.124,.068],[-.095,.079],[.017,.032],[.111,.020]]
     let ultimo
     for(let i=0;i<sotto.length;i++){
       const [z,h]=sotto[i], [u,v]=sopra[i]
