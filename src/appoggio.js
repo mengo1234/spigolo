@@ -182,12 +182,12 @@ function* vialettiAPassi(sentieri, quota) {
   const m = new THREE.Mesh(g, materiale('orme')); m.receiveShadow = true; m.renderOrder = 2; return m
 }
 /** Il punto da cui allontanarsi se (x, z) del mondo sta dentro i muri del rifugio `c` ({ p, rot, terra }). */
-export function urtoMuri(c, x, z) {
+export function urtoMuri(c, x, z, sopra = false) { // sopra: chi è già salito sulla terrazza a piedi
   const dx = x - c.p[0], dz = z - c.p[1]; if (Math.abs(dx) > 55 || Math.abs(dz) > 55) return null
   if (!c.terra) return Math.hypot(dx, dz) < 7.5 ? c.p : null
   const k = Math.cos(c.rot), s = Math.sin(c.rot), u = dx * k - dz * s, v = dx * s + dz * k
   for (const r of c.terra.muri) {
-    if (dalMuro(r, u, v) > 0.6) continue
+    if ((sopra && r.terrazza) || dalMuro(r, u, v) > 0.6) continue
     const g = Math.cos(r.g), h = Math.sin(r.g), a = (u - r.x) * g - (v - r.z) * h, b = (u - r.x) * h + (v - r.z) * g, A = Math.max(0, r.w - 1.5), B = Math.max(0, r.d - 1.5), ca = Math.max(-A, Math.min(A, a)), cb = Math.max(-B, Math.min(B, b))
     const U = r.x + ca * g + cb * h, W = r.z - ca * h + cb * g; return [c.p[0] + U * k + W * s, c.p[1] - U * s + W * k]
   }

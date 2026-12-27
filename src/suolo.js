@@ -36,9 +36,15 @@ export class Suolo {
     }
     if (LUCE.uFresca.value.x + LUCE.uFresca.value.z + LUCE.uAddosso.value < 0.004) { this.asciutto = true; return } // non nevica e non c'è neve nuova: niente da riparare
     this.asciutto = false
-    for (const c of ap.case ?? []) if (c.o && Math.hypot(c.p[0] - x, c.p[1] - z) < R + 40) via(c.o)
+    for (const c of ap.case ?? []) if (c.o && Math.hypot(c.p[0] - x, c.p[1] - z) < R + 40) { c.o.updateWorldMatrix(true, true); via(c.o) } // appena montato il rifugio non sa ancora dov'è: lo scopre solo al primo disegno
     for (const o of ap.stazioni ?? []) if (Math.hypot(o.position.x - x, o.position.z - z) < R + 40) via(o)
     if (ap.paese?.gruppo) via(ap.paese.gruppo)
+  }
+  /** Cambia quando un rifugio qui attorno si monta o si smonta: la carta di chi è al coperto va rifatta. */
+  montati(x, z) {
+    let f = 0; if (this.asciutto) return f
+    for (const c of this.ap.case ?? []) if (c.o && Math.hypot(c.p[0] - x, c.p[1] - z) < LATO * 0.71 + 40) for (const R of c.o.children) { if (R.visible) for (const E of [R, ...R.children]) if (E.visible) for (const o of E.children) if (o.isMesh && o.userData.tipo) f = (f * 31 + o.geometry.id) % 1e6 }
+    return f
   }
   cercaMucchi() { const m = this.ap.matAttorno; this.mucchi = []; if (m) this.ap.scena.traverse((o) => { if (o.isMesh && o.material === m) { o.updateMatrixWorld(); this.mucchi.push(o) } }) }
 
@@ -46,7 +52,7 @@ export class Suolo {
     this.conta = (this.conta ?? 0) + 1
     if (subito || this.conta % 90 === 1) this.cercaMucchi()
     if (!subito && Math.hypot(x - this.dove.x, z - this.dove.y) < PASSO && this.conta % 30) return
-    const pezzi = this.pezzi(x, z); let firma = pezzi.length + (this.asciutto && LUCE.uFresca.value.z > 0.01 ? 7e5 : 0); for (const o of pezzi) firma = (firma * 31 + o.geometry.id) % 1e9
+    const pezzi = this.pezzi(x, z); let firma = pezzi.length + (this.asciutto && LUCE.uFresca.value.z > 0.01 ? 7e5 : 0); for (const o of pezzi) firma = (firma * 31 + o.geometry.id) % 1e9; firma += this.montati(x, z) * 1e3
     if (!subito && firma === this.firma && Math.hypot(x - this.dove.x, z - this.dove.y) < PASSO) return
     this.firma = firma; this.dove.set(x, z)
     const n = ASPETTO.suolo || 128, r = this.ap.r, y = this.ap.altezza(x, z), k = LATO / n; x = Math.round(x / k) * k; z = Math.round(z / k) * k
