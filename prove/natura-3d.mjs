@@ -26,7 +26,7 @@ try {
 } finally { THREE.TextureLoader.prototype.load = carica }
 const bosco = mondo.boschi
 const campioni = [...bosco.ricchi, ...bosco.modelli, bosco.sotto[0]]
-// tetto di ogni stampo. Dal 27/12 anche larice, cirmolo e alberello hanno la versione da addosso, e quella ricca entra più tardi (9 metri al massimo): un bosco fitto intero pesa come tetto, e lo misura prove/alberi-peso.mjs
+// tetto di ogni stampo. Dal 27/12 anche larice, cirmolo e alberello hanno la versione da addosso, e quella ricca entra più tardi (9 metri al massimo): un bosco fitto intero pesa come prima, e lo misura prove/alberi-peso.mjs
 const tetto = [48000, 40000, 44000, 14000, 19000, 11000, 6000, 5000, 5200, 4700, 5200, 3000]
 const nomi = ['alto+', 'stretto+', 'largo+', 'larice+', 'cirmolo+', 'piccolo+', 'alto', 'stretto', 'largo', 'larice', 'cirmolo', 'piccolo']
 const somma = a => a.reduce((x, y) => x + y, 0)
