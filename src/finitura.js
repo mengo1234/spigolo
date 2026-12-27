@@ -110,7 +110,7 @@ export class Finitura {
           float o=mix(1.,s.x,uQuanto.x), l=dot(c,vec3(.3,.6,.1)); if(uQuanto.w>.5) l=sqrt(l);
           vec3 k=mix(vec3(1.),mix(mix(vec3(.50,.60,.80),vec3(.60,.63,.67),uGrigio),vec3(1.),o),1.-.25*smoothstep(.7,.95,l)); vec3 chiara=c;
           c*=uQuanto.w>.5?k*k:k;      // negli angoli resta un filo di azzurro
-          if(uRimbalza.w>0.){ float al=smoothstep(.10,.55,l)*(1.-s.y)*uRimbalza.w; vec3 q=mix(vec3(1.),uQuanto.w>.5?vec3(.24,.31,.44):vec3(.50,.57,.68),al); c*=q; }   // l'ombra sottile toglie il sole solo dove il sole c'è
+          if(uRimbalza.w>0.){ float al=smoothstep(.10,.55,l)*smoothstep(.46,.74,c.r/max(c.b,.001))*(1.-s.y)*uRimbalza.w; /* la neve già in ombra è azzurra: lì sole da togliere non ce n'è */ vec3 q=mix(vec3(1.),uQuanto.w>.5?vec3(.24,.31,.44):vec3(.50,.57,.68),al); c*=q; }   // l'ombra sottile toglie il sole solo dove il sole c'è
           if(uRimbalza.z>0.){ vec3 e=uQuanto.w>.5?chiara:chiara*chiara; float m=max(e.r,max(e.g,e.b)); vec3 di=e/(m+.05)*mix(.62,.26,smoothstep(.30,1.1,m)); torna=mix(vec3(dot(torna,vec3(.3,.6,.1))),torna,mix(1.,.45,smoothstep(.10,.40,min(e.r,min(e.g,e.b))))); torna*=di*uRimbalza.z;   /* sulla neve la tinta arriva appena */  c=uQuanto.w>.5?c+torna:sqrt(c*c+torna); } }   // chi riceve la rimanda col suo colore; quello che è già in pieno sole non se ne accorge
         vec3 b=texture2D(tBagliore,v).rgb*uQuanto.y, g=texture2D(tRaggi,v).rgb*uQuanto.z;
         if(uQuanto.w>.5){ gl_FragColor=vec4(c+b+g,1.);
