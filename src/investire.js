@@ -1,6 +1,7 @@
 // Chi finisce sotto un mezzo, o vicino a uno scoppio vero. Il corpo è quello coi muscoli delle botte (lotta.js, corpo-attivo.js): qui si decide quanta velocità prende,
 // in che punto, e che cosa cede. La motoslitta falcia le gambe e lancia; il gatto spinge giù e ci passa sopra: quello che finisce sotto un cingolo resta schiacciato lì.
 // Bambini, allievi e maestri non arrivano mai qui (`protetto`), i carabinieri si fanno male ma restano interi. Col sangue spento non si stacca niente.
+import { sdraia } from './arti-fini.js'
 import * as THREE from 'three'
 import { protetto } from './armi.js'
 import { limita } from './corpo.js'
@@ -24,13 +25,13 @@ export class Investire {
     const L = this.lotta, az = S?.R.extra.azione; if (!L || !az?.vale || !n || protetto(n)) return null; if (n.lotta && !n.lotta.morto) return n.lotta
     this.az = az; this.S = S; this.arti.sangue = az.sangue; L.S = S; let v = null; try { v = L.prendi(tipo, n, az) } catch (e) { console.warn('[investire]', e) } return v
   }
-  chi(v) { const o = v.o ?? v.p; return { P: v.c.posa, riga: o.riga, maglie: v.o ? [v.o.maglie[v.o.L ?? 1], v.o.maglie[1], v.o.maglie[0]] : [v.p.maglie[0], v.p.maglie[1], ...(v.p.gruppo.maglia ?? [])], righe: this.M.persone?.righe } }
+  chi(v) { const o = v.o ?? v.p; return { P: v.c.posa, riga: o.riga, maglie: v.o ? [v.o.maglie[v.o.L ?? 1], v.o.maglie[1], v.o.maglie[0]] : [v.p.maglie[0], v.p.maglie[1], ...(v.p.gruppo.maglia ?? [])], righe: this.M.persone?.righe, spec: o.spec } }
   pelle(v) { return (v.botte ??= new Pestaggio(v, this.az)).pelle }
   puoi(v) { return !v.n?.servizio && !!this.az?.sangue.acceso }
 
   /** Va giù con la velocità che serve. f(altezza 0..1, punto) → [verso la spinta, in su, di fianco] in m/s; x, z: il verso, nel mondo. */
   lancia(v, x, z, f, come = 'tronco') {
-    const R = v.R, c = v.c, w = v.verso(x, z), A = R.corpo(); v.scatta?.({ che: 'spinta' }); R.dove = 'petto'; if (c.leva) c.leva = null; if (!R.giu) R.crolla({ come, x: w[0], z: w[1], forza: 0 }); A.dorme = false; A.fermo = 0; A.svelto = 19; A.a = 0; A.t = 0
+    const R = v.R, c = v.c, w = v.verso(x, z), A = R.corpo(); if (v.o) sdraia(v.o, true); v.scatta?.({ che: 'spinta' }); R.dove = 'petto'; if (c.leva) c.leva = null; if (!R.giu) R.crolla({ come, x: w[0], z: w[1], forza: 0 }); A.dorme = false; A.fermo = 0; A.svelto = 19; A.a = 0; A.t = 0
     const y0 = c.suolo(c.x, c.z); for (let i = 0; i < N; i++) { const j = i * 3, h = limita((A.p[j + 1] - y0) / (1.6 * c.k), 0, 1.1), [av, su, la] = f(h, i); A.o[j] = A.p[j] - (w[0] * av - w[1] * la) * PASSO; A.o[j + 1] = A.p[j + 1] - su * PASSO; A.o[j + 2] = A.p[j + 2] - (w[1] * av + w[0] * la) * PASSO } R.vx = R.vz = 0; R.toccato = false; return A
   }
   /** Quanto si è fatto male, tutto insieme. rotti, via: quanti arti; muore: non si rialza. */

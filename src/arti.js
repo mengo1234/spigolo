@@ -6,6 +6,7 @@ import { INDICE as I, PADRE, PESO, RIGA, datiOssa, datiTinte, comune } from './p
 import { RITOCCHI, manda, spegni } from './persone-ossa.js'
 import { perLivello } from './qualita.js'
 import { pezzo } from './carne.js'
+import { misura, staccato } from './mozzato.js'
 
 export const PEZZI = { insieme: 6 }
 perLivello(PEZZI, { leggera: { insieme: 2 }, media: { insieme: 4 }, ultra: { insieme: 10 } })
@@ -42,15 +43,7 @@ function raccogli(o, i, p) { for (const j of sotto(i)) if (j !== i) { const k = 
 // ───────── Dove si è spezzato: la stessa carne delle altre ferite (carne.js), osso, muscolo e orlo strappato
 const tappo = (grosso) => { const m = pezzo(grosso > 0.055 ? 'gamba' : 'braccio'); m.scale.setScalar(grosso * 1.04); return m }
 
-/** Una maglia con la sola parte dell'arto, legata alla riga nuova. */
-function ritaglia(g, riga, nuova, ossa) {
-  const chi = g.attributes.chi.array, oss = g.attributes.ossa4.array, pes = g.attributes.pesi4.array, X = g.index.array, da = new Map(), idx = [], si = new Uint8Array(256); for (const j of ossa) si[j] = 1
-  const mio = (v) => { if (chi[v * 4 + 1] !== riga) return false; let s = 0; for (let j = 0; j < 4; j++) if (si[oss[v * 4 + j]]) s += pes[v * 4 + j]; return s > 128 }
-  for (let k = 0; k < X.length; k += 3) { if (X[k] === X[k + 1] || !mio(X[k]) || !mio(X[k + 1]) || !mio(X[k + 2])) continue; for (let j = 0; j < 3; j++) { let n = da.get(X[k + j]); if (n === undefined) da.set(X[k + j], n = da.size); idx.push(n) } } if (!idx.length) return null
-  const G = new THREE.BufferGeometry(); for (const n of ['position', 'normal', 'chi', 'uvp', 'ossa4', 'pesi4']) { const s = g.attributes[n], q = s.itemSize, A = new s.array.constructor(da.size * q); for (const [v, w] of da) for (let j = 0; j < q; j++) A[w * q + j] = s.array[v * q + j]; if (n === 'chi') for (let w = 0; w < da.size; w++) A[w * 4 + 1] = nuova; G.setAttribute(n, new THREE.BufferAttribute(A, q, s.normalized)) } G.setIndex(idx); return G
-}
-
-/** Chi: { P: Posa, riga, maglie: [le maglie che si vedono], padre: dove stanno, righe: le righe libere }. */
+/** Chi: { P: Posa, riga, maglie: [le maglie che si vedono], padre: dove stanno, righe: le righe libere, spec: i capi che porta (per rifare l'arto da vicino) }. */
 export class Arti {
   constructor(mondo) { this.M = mondo; this.pezzi = [] }
   ha(P, arto) { return P.guasti?.some((g) => g.arto === arto) }
@@ -61,19 +54,17 @@ export class Arti {
   stacca(chi, arto, v) {
     const { P, riga } = chi, A = ARTI[arto], F = this.M.persone?.sfuse, i = I[A.osso], f = I[A.fine]; if (!F || i === undefined || this.via(P, arto) || !chi.righe?.length) return null; if (this.pezzi.length >= PEZZI.insieme) this.togli(this.pezzi[0])
     if (P.guasti) P.guasti = P.guasti.filter((g) => g.arto !== arto); const maglia = chi.maglie.find((m) => m?.visible && m.geometry?.index) ?? chi.maglie.find((m) => m?.geometry?.index); if (!maglia) return null
-    P.avanti(); P.scrivi(riga); const nuova = chi.righe.pop(), ossa = sotto(i), G = ritaglia(maglia.geometry, riga, nuova, ossa); if (!G) { chi.righe.push(nuova); return null }
-    const o = nuova * RIGA, SL = datiTinte.length / PESO.posti; datiOssa.copyWithin(o, riga * RIGA, (riga + 1) * RIGA); datiTinte.copyWithin(nuova * SL, riga * SL, (riga + 1) * SL); comune.tinteT.value.needsUpdate = true
-    giunto(o, P.r, i, a); giunto(o, P.r, f, b); const verso = c.copy(b).sub(a).normalize().clone(), taglio = a.clone().lerp(b, A.resta), mano = b.clone(); attorno(o + i * 12, corto(verso, 1 - A.resta), mano)
-    const si = new Set(ossa); for (let j = 0; j < PADRE.length + 2; j++) if (!si.has(j)) { const k = o + j * 12; for (let r = 0; r < 3; r++) { datiOssa[k + r * 4] *= PUNTO; datiOssa[k + r * 4 + 1] *= PUNTO; datiOssa[k + r * 4 + 2] *= PUNTO; datiOssa[k + r * 4 + 3] = [taglio.x, taglio.y, taglio.z][r] } } manda(nuova)
+    // il taglio passa nella pelle a riposo, e il pezzo è quello di mozzato.js: la sua stoffa intera, ricucita da vicino mentre vola
+    P.avanti(); P.scrivi(riga); const nuova = chi.righe.pop(), taglio = misura(maglia.geometry, riga, Object.keys(ARTI).indexOf(arto), A.resta), W = staccato({ maglia, riga, sua: nuova, taglio, spec: chi.spec }); if (!W) { chi.righe.push(nuova); return null }
+    const o = nuova * RIGA; giunto(o, P.r, i, a); giunto(o, P.r, f, b); const verso = c.copy(b).sub(a).normalize().clone(), qui = a.clone().lerp(b, A.resta), lungo = b.distanceTo(qui) + (A.dice === 'gamba' ? 0.10 : 0.13)
     // il pezzo diventa una cosa del mondo: il suo sistema sta a metà, girato come l'osso
-    maglia.updateWorldMatrix(true, false); const lungo = mano.distanceTo(taglio) + (A.dice === 'gamba' ? 0.10 : 0.13), W = maglia.matrixWorld, centro = taglio.clone().addScaledVector(verso, lungo / 2).applyMatrix4(W), vw = verso.clone().transformDirection(W); Q.setFromUnitVectors(SU, vw); const m = new THREE.Matrix4().compose(centro, Q, new THREE.Vector3(1, 1, 1)), dentro = m.clone().invert().multiply(W)
-    const pelle = new THREE.Mesh(G, maglia.material); pelle.customDepthMaterial = maglia.customDepthMaterial; pelle.castShadow = pelle.receiveShadow = true; pelle.frustumCulled = false; pelle.matrixAutoUpdate = false; pelle.matrix.copy(dentro); pelle.renderOrder = maglia.renderOrder
-    const g = new THREE.Group(), t = tappo(A.grosso); t.position.copy(taglio).addScaledVector(verso, 0.012).applyMatrix4(dentro); t.quaternion.setFromUnitVectors(SU, new THREE.Vector3(0, -1, 0)); g.add(pelle, t); this.M.scena.add(g)
-    const k = A.dice === 'gamba' ? [0.075, lungo / 2, 0.10] : [0.05, lungo / 2, 0.05], q = F.lancia('arto', m, v, [tra(-9, 9), tra(-4, 4), tra(-9, 9)], { o: g, R: { massa: A.massa, di: 'stoffa', aria: 0.05 }, scatola: { c: new THREE.Vector3(), m: k } }); const pz = { q, g, riga: nuova, righe: chi.righe, G, arto, t: 0, perde: 1 }
-    if (!q) { this.libera(pz); return null } q.fine = () => this.libera(pz); this.pezzi.push(pz)
+    const w = maglia.matrixWorld, centro = qui.addScaledVector(verso, lungo / 2).applyMatrix4(w), vw = verso.clone().transformDirection(w); Q.setFromUnitVectors(SU, vw); const m = new THREE.Matrix4().compose(centro, Q, new THREE.Vector3(1, 1, 1))
+    const pelle = W.m; pelle.matrix.copy(m).invert().multiply(w); pelle.renderOrder = maglia.renderOrder; const g = new THREE.Group(); this.M.scena.add(g)
+    const k = A.dice === 'gamba' ? [0.075, lungo / 2, 0.10] : [0.05, lungo / 2, 0.05], urta = new THREE.Mesh(new THREE.CylinderGeometry(k[0], k[0], lungo, 8)) /* per la fisica: la maglia vera sta nella posa di riposo, lontano da qui */; urta.visible = false; g.add(urta); const q = F.lancia('arto', m, v, [tra(-9, 9), tra(-4, 4), tra(-9, 9)], { o: g, R: { massa: A.massa, di: 'stoffa', aria: 0.05 }, scatola: { c: new THREE.Vector3(), m: k } }); const pz = { q, g, riga: nuova, righe: chi.righe, W, arto, t: 0, perde: 1 }
+    g.remove(urta); urta.geometry.dispose(); g.add(pelle); if (!q) { this.libera(pz); return null } q.fine = () => this.libera(pz); this.pezzi.push(pz)
     const G_ = { arto, via: true, tappo: tappo(A.grosso) }; (chi.padre ?? maglia.parent).add(G_.tappo); (P.guasti ??= []).push(G_); P.scrivi(riga); return pz
   }
-  libera(p) { if (p.via) return; p.via = true; p.g.removeFromParent(); p.G.dispose(); spegni(p.riga); p.righe.push(p.riga); const i = this.pezzi.indexOf(p); if (i >= 0) this.pezzi.splice(i, 1) }
+  libera(p) { if (p.via) return; p.via = true; p.g.removeFromParent(); p.W.via = true; p.W.m.geometry.dispose(); spegni(p.riga); p.righe.push(p.riga); const i = this.pezzi.indexOf(p); if (i >= 0) this.pezzi.splice(i, 1) }
   togli(p) { const F = this.M.persone?.sfuse; if (F && F.tutte.includes(p.q)) F.togli(p.q); this.libera(p) }
   /** Il corpo torna intero: chi lo aveva se n'è andato, e un altro lo userà. */
   sana(P) { if (!P?.guasti) return; for (const g of P.guasti) g.tappo?.removeFromParent(); P.guasti = null; P.tieniArto = 1 }
