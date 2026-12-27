@@ -152,7 +152,7 @@ export class Panico {
   /** Un passo della caduta fisica: chi porta il corpo gli va dietro, e se qualcuno l'ha spostato (scontro.js) si sposta tutto. */
   cadeDavvero(n, a, dt) {
     const c = a.cede, m = a.messo; if (m && (a.x !== m[0] || a.z !== m[1] || a.vx !== m[2] || a.vz !== m[3])) c.sposta(a.x - m[0], a.z - m[1], a.vx - m[2], a.vz - m[3]); if (a.perso?.sci && !a.perso.visto) { a.perso.visto = true; c.sci[0] = false } if (a.perso?.asta && c.aste[1]) c.aste[1] = false
-    c.botta = 0; const v = c.avanti(dt); a.botta = c.botta; a.h = c.aria ? c.alto : 0; a.x = c.x; a.z = c.z; a.vx = c.vx; a.vz = c.vz; a.messo = [a.x, a.z, a.vx, a.vz]; a.giro = a.mira = a.rotoli = a.ribalta = 0; if (c.a) a.come = c.prono ? 'avanti' : 'indietro'; a.yaw ??= a.yaw0; const k = c.verso() + (c.prono ? 0 : Math.PI); a.yaw += verso(a.yaw, k) * Math.min(1, dt * (c.a ? 5 : 2)); return v
+    c.botta = 0; const v = c.avanti(dt); a.botta = c.botta; a.h = c.aria ? c.alto : 0; a.x = c.x; a.z = c.z; a.vx = c.vx; a.vz = c.vz; a.messo = [a.x, a.z, a.vx, a.vz]; a.giro = a.mira = a.rotoli = a.ribalta = 0; if (c.a) a.come = c.prono ? 'avanti' : 'indietro'; a.yaw ??= a.yaw0; const k = c.verso() + (c.prono ? 0 : Math.PI); a.yaw += limita(verso(a.yaw, k) * Math.min(1, dt * (c.a ? 5 : 2)), -4 * dt, 4 * dt); return v // quando passa da prono a supino il verso salta di mezzo giro: chi porta il corpo ci va con calma, non frulla
   }
   /** Le macchie addosso, dov'è passato davvero il colpo: una pallottola passa da parte a parte, i pallini fanno una rosa, le schegge arrivano da dove è scoppiato. */
   ferite(n, a, e) {
