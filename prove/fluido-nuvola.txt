@@ -2,7 +2,7 @@
 export MURO=1 GIRI=11
 G="node prove/giro-fluido.mjs"
 case $GRUPPO in
-1) for n in seggiovia paese festa; do POSTI=$n $G testa x; $G ricarica x > /dev/null; done
+1) for n in seggiovia paese festa; do POSTI=$n $G testa x; POSTI=lago ATTESA=1 $G ricarica x 1 > /dev/null; done
    for i in 1 2; do POSTI=seggiovia SOLO="tutto come prima","monti" $G pesi seggiovia$i; done
    POSTI=veloce,seggiovia,festa $G giro mosso 10 ;;
 esac
