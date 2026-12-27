@@ -45,8 +45,11 @@ export class Scrollata {
   }
   passo(dt) {
     for (let i = this.cadono.length - 1; i >= 0; i--) { const q = this.cadono[i], a = q.t; q.t += dt; const f = (t) => { const u = Math.min(1, t / DURA); return 1 - (1 - u) * (1 - u) }; this.lascia(q, 0.55 * (f(q.t) - f(a)), false); if (q.t >= DURA) this.cadono.splice(i, 1) }
+    if (this.fuoco && (this.fuoco.t -= dt) < 0) { this.fuoco = null; this.manda() }
     if (!this.scosse.length) return
     const scesa = this.N.scesa; for (const s of this.scosse) s.k = Math.max(0, 1 - (scesa - s.da) / 0.35); if (this.N.posata < 0.01) this.scosse.length = 0; else this.scosse = this.scosse.filter((s) => s.k > 0); this.manda()
   }
-  manda() { const V = LUCE.uSpoglie.value; for (let i = 0; i < V.length; i++) { const s = this.scosse[this.scosse.length - 1 - i]; if (s) V[i].set(s.x, s.y, s.z, s.r * s.k); else V[i].w = 0 } }
+  /** Un fuoco acceso lì: attorno la neve non si posa. Va ridetto almeno ogni due secondi, e ne vale uno per volta: quello che si ha vicino. */
+  calore(x, y, z, r = 1) { const nuovo = !this.fuoco || Math.hypot(this.fuoco.x - x, this.fuoco.z - z) > 0.2; this.fuoco = { x, y, z, r, k: 1, t: 2 }; if (nuovo) this.manda() }
+  manda() { const V = LUCE.uSpoglie.value, f = this.fuoco ? 1 : 0; for (let i = 0; i < V.length; i++) { const s = i < f ? this.fuoco : this.scosse[this.scosse.length - 1 - i + f]; if (s) V[i].set(s.x, s.y, s.z, s.r * s.k); else V[i].w = 0 } }
 }

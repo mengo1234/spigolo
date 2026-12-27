@@ -43,6 +43,7 @@ if (che !== 'foto') {
     N.imposta({ posata: 1 }); const n = N.scuoti(0, 0, { alto: 2, largo: 0.4, forza: 0.8 }), subito = conta.sp; for (let k = 0; k < 90; k++) N.passo(1 / 60, T); const dopo = conta.sp
     attesa(n > 0.5 && subito > 5 && conta.z > 0 && dopo > subito, 'un colpo: zolle e grani subito, poi ne scende ancora', `${subito} poi ${dopo - subito}, zolle ${conta.z}`)
     attesa(S.spoglio(0, 101.2, 0) > 0.9 && S.spoglio(4, 101.2, 0) === 0, 'resta spoglio lì e non a quattro metri'); attesa(N.scuoti(0, 0, { alto: 2, largo: 0.4, forza: 0.8 }) < 0.1, 'un secondo colpo non fa cadere neve che non c\'è')
+    { const { LUCE } = await import('../src/luce.js'), V = LUCE.uSpoglie.value, N2 = new Nevicata({ altezza: () => 0 }); N2.imposta({ posata: 1 }); N2.scrollata.calore(7, 0, 7, 1); const acceso = V[0].x === 7 && V[0].w === 1; for (let k = 0; k < 50; k++) N2.passo(0.05, T); attesa(acceso && V[0].w === 0, 'attorno a un fuoco acceso la neve non si posa; spento, torna') }
     for (let k = 0; k < 40; k++) N.scuoti(k * 5, 0, { forza: 0.5 }); attesa(S.scosse.length <= 6 && S.cadono.length <= 6, 'tanti urti insieme: il conto resta piccolo'); for (let k = 0; k < 200; k++) N.passo(1, { neve: 1 }); attesa(S.scosse.length === 0, 'nevicando si rifà')
   }
   console.log(male ? `${male} controlli falliti` : 'tutto ok'); process.exit(male ? 1 : 0)

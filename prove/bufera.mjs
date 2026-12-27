@@ -37,7 +37,7 @@ await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForF
 await p.evaluate((n) => { const sc = window.__s.scena; if (n) sc.scegli(n); sc.bloccaQualita = true; sc.disegna = () => {}; document.getElementById('giretto').click() }, process.env.LIVELLO)
 await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 300000 })
 // nome: [dove, secondi di raffica prima di ogni foto]
-const VISTE = { terrazza: ['Saxnerhütte', [0, 1.2, 2.6, 6]], pista: ['*', [0, 2]] }
+const VISTE = { terrazza: ['Saxnerhütte', [0, 0.4, 2.5]], pista: ['*', [0, 0.1]] }
 for (const [nome, V] of Object.entries(VISTE)) {
   if (scelte && !scelte.split(',').includes(nome)) continue
   const [foto, dato, ok] = await p.evaluate(async ([dove, QUANDO]) => {
@@ -45,12 +45,14 @@ for (const [nome, V] of Object.entries(VISTE)) {
     M.cielo.auto = false; M.cielo.ora(11, 0); M.cielo.meteo('bufera', 0); const nevica = () => N.imposta({ posata: 0.8, addosso: 0.8, pista: 0.8, fuori: 0.8 }), vai = async (x, z) => { M.prepara(x, z); await M.pronto; M.prepara(x, z) }; let mira, occhio
     if (dove === '*') { const q = M.M.piste.reduce((a, e) => (e.p.length > a.p.length ? e : a)).p, k = q.length >> 1, [x, z] = q[k]; await vai(x, z); d.metti(x, z, Math.atan2(q[k + 1][0] - x, z - q[k + 1][1])); d.v = 9; mira = null }
     else { const q = M.festa.posti.find((f) => f.nome === dove); await vai(q.x, q.z + 5); d.x = q.x; d.z = q.z + 9; c.position.set(q.x, q.y + 3, q.z + 9); c.updateMatrixWorld(); for (let n = 0; n < 500 && !(q.scena?.gruppo ?? q.scena)?.pronto && n < 260; n++) { M.festa.passo(c, d); await new Promise((r) => setTimeout(r, 30)) } mira = [q.x, q.y + 0.9, q.z]; occhio = [q.x - 5.5 * VENTO.z, q.y + 2.6, q.z + 5.5 * VENTO.x]; d.metti(q.x - 9 * VENTO.z, q.z + 9 * VENTO.x, 0) }
-    d.caduta = null; const dt = 1 / 30, posa = posaIdeale(0), fuori = [], metti = () => { if (mira) { c.position.set(...occhio); c.lookAt(...mira) } else { const X = sc.tu.gruppo.position, g = d.rotta + 2.7; c.position.set(X.x + Math.sin(g) * 6, X.y + 2.2, X.z - Math.cos(g) * 6); c.lookAt(X.x, X.y + 1.2, X.z) } c.fov = 58; c.updateProjectionMatrix(); c.updateMatrixWorld() }
+    d.caduta = null; const ombre = M.ombre?.aggiorna?.bind(M.ombre); const mossa = M.mossa.passo.bind(M.mossa); M.mossa.passo = () => {}; if (ombre) M.ombre.aggiorna = () => {} // durante la simulazione non si disegna niente
+    const inizio = performance.now(), dt = 1 / 24, posa = posaIdeale(0), fuori = [], metti = () => { if (mira) { c.position.set(...occhio); c.lookAt(...mira) } else { const X = sc.tu.gruppo.position, g = d.rotta + 2.7; c.position.set(X.x + Math.sin(g) * 6, X.y + 2.2, X.z - Math.cos(g) * 6); c.lookAt(X.x, X.y + 1.2, X.z) } c.fov = 58; c.updateProjectionMatrix(); c.updateMatrixWorld() }
     const F = M.persone.sfuse, avanti = (s, folata) => { const vento = sc.meteoAp.vento; for (let t = 0; t < s; t += dt) { if (folata !== undefined && !folata) { vento.f = null; vento.attesa = 9 } if (!mira) { d.v = Math.max(d.v, 8); d.passo({ piegaS: 45, piegaD: 45, gambe: 0, busto: 0, angolazione: 0, bustoAvanti: 28, caricoD: 0.5, visto: 1, lato: 0, largo: 1 }, dt) } B.scia(d, dt); passo(dt, posa); metti(); if (mira) { sc.fxAp.sp.aggiorna(0, c.position); M.festa.passo(c, d) } nevica() } }
     avanti(1.5, false); let prima = 0, alto = 0
-    for (const s of QUANDO) { if (s && !fuori.raffica) { fuori.raffica = true; sc.meteoAp.vento.folata(1.25); const p = c.position, v = sc.meteoAp.vento; v.f.c = p.x * 0.8 - p.z * 0.6 - 22 } avanti(s - prima); prima = s; alto = Math.max(alto, VENTO.qui)
-      metti(); nevica(); const X = mira ? { x: mira[0], y: mira[1], z: mira[2] } : sc.tu.gruppo.position; M.suolo.aggiorna(X.x, X.z, true); M.ombre?.aggiorna(c, X.x, X.y, X.z, true); sc.ritrae(); sc.ritrae(); fuori.push([s, sc.r.domElement.toDataURL('image/jpeg', 0.92)]) }
-    return [[...fuori], `raffica ${alto.toFixed(2)}, sentita ${(d.raffica ?? 0).toFixed(2)}, dai tavoli ${B.conti.cose}, mobili ${B.conti.mobili}, berretti ${B.conti.berretti}, svegli ${F.svegli.size}, posate vicine ${F.posate(d.x, d.z, 32).length}`, alto > 0.3 && (!mira || B.conti.cose > 0)]
+    for (const s of QUANDO) { if (s && !fuori.raffica) { fuori.raffica = true; sc.meteoAp.vento.folata(1.25); const p = c.position, v = sc.meteoAp.vento; v.f.c = p.x * 0.8 - p.z * 0.6 - 22 } if (s) for (let k = 0; k < 25 && !alto; k++) { avanti(0.2); if (VENTO.qui > 0.6) alto = VENTO.qui }
+      avanti(Math.max(0, s - prima)); prima = s
+      metti(); nevica(); const X = mira ? { x: mira[0], y: mira[1], z: mira[2] } : sc.tu.gruppo.position; M.suolo.aggiorna(X.x, X.z, true); ombre?.(c, X.x, X.y, X.z, true); sc.ritrae(); sc.ritrae(); fuori.push([s, sc.r.domElement.toDataURL('image/jpeg', 0.92)]) }
+    if (ombre) M.ombre.aggiorna = ombre; M.mossa.passo = mossa; return [[...fuori], `${((performance.now() - inizio) / 1000).toFixed(0)} s, raffica ${alto.toFixed(2)}, sentita ${(d.raffica ?? 0).toFixed(2)}, dai tavoli ${B.conti.cose}, mobili ${B.conti.mobili}, berretti ${B.conti.berretti}, svegli ${F.svegli.size}, posate vicine ${F.posate(d.x, d.z, 32).length}`, alto > 0.3 && (!mira || B.conti.cose > 0)]
   }, V)
   for (const [s, url] of foto) writeFileSync(`${cartella}/${nome}-${s}.jpg`, Buffer.from(url.split(',')[1], 'base64')); if (!ok) errori++; console.log(ok ? 'ok ' : 'NO ', nome, dato)
 }
