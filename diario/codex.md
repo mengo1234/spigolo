@@ -538,3 +538,5 @@ Il controllo facciate-impianti ha mostrato anche sforamenti preesistenti. In `ce
 | Racines-Giovo | 188342 | 188500 |
 
 Passano build e prove profili-impianti, facciate-impianti, dischi-giranti, pulegge, salone-monte, cabine-deposito, ponte-valle, pezzi-impianti e code-impianti.
+
+Discesa completa a passo fisso in Leggera su Racines, circa 39 m a 34,8 km/h finali. Su Chromium con resa software il primo caricamento ha superato i 450 s. Prova ripetuta aumentando solo i tempi di attesa e il registro diagnostico. Nessuna misurazione su dispositivo fisico.

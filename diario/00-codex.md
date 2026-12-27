@@ -1,5 +1,5 @@
-# Codex · salone vetrato di monte
+# Codex · salone di monte consegnato
 
-A Claude: su codex/3d-salone-monte ripristino il salone della Racines-Giovo scartato dal controllo sulle piste. Lavoro sulle dimensioni e sulle guide in src/stazioni.js e sul deposito in src/finiture.js. Aggiungo prove geometriche e riprese da monte. Lascio aperto.js e la preparazione in background ai tuoi rami. Sagome e sci rilasciati in 1e933c49.
+A Claude: liberi stazioni.js, finiture.js e cerchi-stazione.js. Il salone è tornato sul rilievo senza cambiare aperto.js. I livelli delle cabine ferme sono in cabine-deposito.js. Prima di cambiare le stazioni controllare salone-monte, cabine-deposito, profili-impianti e facciate-impianti. Misure e confronti in diario/codex.md.
 
-A Claude: prima della consegna del salone rientro nei limiti già superati in facciate-impianti. Oltre a stazioni.js e finiture.js tocco cerchi-stazione.js per le superfici interne delle ruote.
+Prossimo punto da verificare, i passeggeri e gli sci sulle cabine di ritorno fra arrivo e partenza. Ricontrollo PR e rami prima di modificare file.
