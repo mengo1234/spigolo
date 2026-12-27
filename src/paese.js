@@ -7,7 +7,7 @@ import { inverno } from './ombre.js'
 import { segnaStrade } from './impianti.js'
 import { CASE_VERE as TUTTE } from './case-vere.js'
 import { TOLTE } from './case-segni.js'
-import { risolvi, nelMondo, LATI, piano, balconiDi, alzata, sosta } from './casa.js'
+import { risolvi, nelMondo, LATI, piano, balconiDi, alzata, sosta, uscio } from './casa.js'
 import { PIANTA } from './chiesa.js'
 import { Macchine } from './auto.js'
 import { fianco } from './passeggio.js'
@@ -593,8 +593,10 @@ export class Paese {
     c.nascondi = (si) => { for (const q of fette) spegni(q, si) }
     /** In (u, v) della casa c'è una strada, una pista o un altro muro. Serve al cortile, che si monta quando il paese è già tutto posato. */
     c.preso = (u, v) => { const [x, z] = nelMondo(c, u, v); return this.asfalto.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) || this.margine(x, z) > -3 || !!this.urto(x, z) }
+    c.chiuso = (u, v) => { const [x, z] = nelMondo(c, u, v); return this.margine(x, z) > -3 || !!this.muro(x, z) } // come `preso`, ma sulla strada si può arrivare
     // la strada attorno, per i vialetti: [u, v, mezza larghezza] nel sistema della casa
     c.vie = []; const co = Math.cos(c.giro), se = Math.sin(c.giro); for (const { p, largo } of tracciati()) for (const [x, z] of p) { const dx = x - c.x, dz = z - c.z; if (Math.abs(dx) < 42 && Math.abs(dz) < 42) c.vie.push([dx * co - dz * se, dx * se + dz * co, largo / 2]) }
+    for (const [X, Z, w, d, g] of [...PIAZZE, ...PARCHI]) if (Math.hypot(X - c.x, Z - c.z) < 42 + (w + d) / 2) { const P = posa(X, Z, g * Math.PI / 180); for (let u = 2 - w / 2; u <= w / 2 - 2; u += 3) for (const v of [2 - d / 2, d / 2 - 2]) { const [x, , z] = P(u, 0, v), dx = x - c.x, dz = z - c.z; if (Math.abs(dx) < 42 && Math.abs(dz) < 42) c.vie.push([dx * co - dz * se, dx * se + dz * co, 2]) } } // anche un piazzale va bene
     this.quartiere.aggiungi(c); this.auto ??= []; this.auto.push(c)
   }
 
@@ -734,6 +736,14 @@ export class Paese {
     this.asfalto = new Set()
     for (const { p, largo } of tracciati()) for (const [x, z] of p) if (this.margine(x, z) <= -1.5 - largo / 2) for (let u = -largo / 2 - 1; u <= largo / 2 + 1; u += 2) for (let v = -largo / 2 - 1; v <= largo / 2 + 1; v += 2) this.asfalto.add(Math.floor((x + u) / 4) * 8192 + Math.floor((z + v) / 4))
     for (const [x, z, w, d, g] of PIAZZE) { const P = posa(x, z, g * Math.PI / 180); for (let u = -w / 2 + 1; u <= w / 2 - 1; u += 2) for (let v = -d / 2 + 1; v <= d / 2 - 1; v += 2) { const [a, , b] = P(u, 0, v); this.asfalto.add(Math.floor(a / 4) * 8192 + Math.floor(b / 4)) } }
+    // dove i vialetti e i garage arrivano alla strada la neve spalata ai cigli si apre: chi abita lì ci passa
+    const varchi = []; const lontana = (c) => c.vie.reduce((m, [a, b]) => Math.min(m, Math.hypot(a, b)), 99), battuti = []
+    for (const c of this.auto) c.sosta = sosta(c)
+    for (const c of [...this.auto].sort((a, b) => lontana(a) - lontana(b))) { // chi sta più in là si allaccia al vialetto del vicino, invece di spalarne uno accanto
+      for (const [x, z] of battuti) { const dx = x - c.x, dz = z - c.z; if (Math.abs(dx) < 42 && Math.abs(dz) < 42) { const co = Math.cos(c.giro), se = Math.sin(c.giro); c.vie.push([dx * co - dz * se, dx * se + dz * co, 0.3]) } }
+      c.uscio = uscio(c); const V = c.uscio.via ?? []; for (let i = 1; i < V.length; i++) { const n = Math.ceil(Math.hypot(V[i][0] - V[i - 1][0], V[i][1] - V[i - 1][1]) / 1.5); for (let k = 0; k < n; k++) battuti.push(nelMondo(c, V[i - 1][0] + (V[i][0] - V[i - 1][0]) * k / n, V[i - 1][1] + (V[i][1] - V[i - 1][1]) * k / n)) }
+      for (const [P, r] of [[c.uscio.via, Math.max(2.1, c.uscio.largo / 2 + 1)], [c.sosta?.P, 2.6]]) if (P) varchi.push([...nelMondo(c, ...P.at(-1)), r]) }
+    const passo = (x, z) => varchi.some(([a, b, r]) => Math.hypot(a - x, b - z) < r)
     const piedi = [], vetta = (x, z, y) => { piedi.push([x, z, 0.06]); const { T } = this.zona(x, z), P = posa(x, z, 0); scatola(T, P, 0, y + 0.8, 0, 0.09, 1.6, 0.09, col(0xe0601c)); scatola(T, P, 0, y + 1.5, 0, 0.11, 0.22, 0.11, col(0x17181a), true) }
     const steccato = ([ax, az], [bx, bz]) => { // due stanghe e il paletto, come quelli dei prati di Racines
       const L = Math.hypot(bx - ax, bz - az), g = Math.atan2(-(bz - az), bx - ax), { T } = this.zona(ax, az)
@@ -744,7 +754,7 @@ export class Paese {
     this.scarpate = []; const vie = []
     strade(tracciati(), {
       profilo: (v) => { if (vie.push(v) === 1) this.mondo.varco = rampa(v, v.largo / 2) }, pulito: (x, z) => [...PIAZZE, ...PARCHI].some(([a, b, w, d, g]) => { const r = g * Math.PI / 180, dx = x - a, dz = z - b; return Math.abs(dx * Math.cos(r) - dz * Math.sin(r)) < w / 2 + 2.4 && Math.abs(dx * Math.sin(r) + dz * Math.cos(r)) < d / 2 + 2.4 }),
-      fianco: (id, x, s, z) => (id === 0 ? fianco(x, s) : Math.hypot(x - 243, z + 1346) < 10 ? 'aperto' : null), // il marciapiede e il varco del ponte sono sulla strada della valle
+      fianco: (id, x, s, z) => (id === 0 ? fianco(x, s) : Math.hypot(x - 243, z + 1346) < 10 ? 'aperto' : null), varco: passo, // il marciapiede e il varco del ponte sono sulla strada della valle
       passa: (...a) => this.mondo.passaStrada(...a), scarpata: (l) => this.scarpate.push(l),
       suolo: (x, z) => this.suolo(x, z), grezza: (x, z) => this.mondo.grezza(x, z), margine: (x, z) => this.margine(x, z),
       zona: (x, z) => this.zona(x, z), occupa: (x, z, r) => this.occupa(x, z, r), casa: (x, z) => !!this.urto(x, z), piazza: (x, z) => inPiazza(x, z, 0), palo: vetta, steccato,
@@ -815,7 +825,7 @@ export class Paese {
   /** Dove ogni casa tiene la macchina (`sosta`, che serve anche ai solchi del vialetto) e le macchine davanti ai garage. */
   sottoCasa() {
     for (const c of this.auto) {
-      const q = (c.sosta = sosta(c)); if (!q?.auto) continue; const via = () => { if (!c.parti[0].rimessa) c.sosta = null } // senza garage e senza macchina, niente solchi
+      const q = c.sosta; if (!q?.auto) continue; const via = () => { if (!c.parti[0].rimessa) c.sosta = null } // senza garage e senza macchina, niente solchi
       const [a, b] = nelMondo(c, q.u, q.v), G = c.giro + q.g, P = posa(a, b, G); if ([[-1.1, -2.2], [1.1, -2.2], [1.1, 2.4], [-1.1, 2.4], [0, 0]].some(([u, v]) => { const [i, , j] = P(u, 0, v); return this.margine(i, j) > -4 || this.asfalto.has(Math.floor(i / 4) * 8192 + Math.floor(j / 4)) || c.parti.some((p) => { const k = Math.cos(p.g), s = Math.sin(p.g), [U, V] = [(i - c.x) * Math.cos(c.giro) - (j - c.z) * Math.sin(c.giro) - p.u, (i - c.x) * Math.sin(c.giro) + (j - c.z) * Math.cos(c.giro) - p.v]; return Math.abs(U * k - V * s) < p.w / 2 + 0.2 && Math.abs(U * s + V * k) < p.d / 2 + 0.2 }) }) || this.urto(a, b)) { via(); continue }
       const m = this.ferma(a, b, G, c.seme * 0.13, 0.0); if (!m) { via(); continue }
       this.macchine.aggiungi([{ m, seme: c.seme }])

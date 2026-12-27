@@ -288,5 +288,8 @@
   "cielo/nuvole": {"prima": 5, "dopo": 8, "foglio": "natura-nuvole-2.jpg", "nota": "Ventiquattro forme a famiglie, ombre grigie, base piatta, incudine all'orizzonte. Restano quadri rivolti a chi guarda: volandoci accanto si capirebbe."},
   "luce/riflessi": {"prima": 3, "dopo": 8, "foglio": "natura-riflessi.jpg", "nota": "Ghiaccio, lago e vernici specchiano quello che è sullo schermo; il resto viene dal cielo calcolato. Da provare su AMD e telefono veri."},
   "bosco/sottobosco": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Neve con aghi uno per uno e buche della neve scesa dai rami, al posto della macchia marrone. Mancano pigne e rametti in rilievo."},
-  "bosco/sfumature": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Niente puntini fra un dettaglio e l'altro. Dove l'antialiasing manca del tutto il cambio è a scatti di un quarto."}
+  "bosco/sfumature": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Niente puntini fra un dettaglio e l'altro. Dove l'antialiasing manca del tutto il cambio è a scatti di un quarto."},
+  "paese/macchine": {"prima": 6, "dopo": 8, "foglio": "rifugi-20-macchine.jpg", "nota": "Targhe italiane inventate, cerchi e passaruota tondi, sale e fango sulla vernice opaca. I modelli di partenza restano semplici negli interni."},
+  "paese/strada": {"prima": 6, "dopo": 8, "foglio": "rifugi-21-paese.jpg", "nota": "Marciapiede, strisce, fermata, lampioni, cartelli, sale e bagnato; gente che va in biglietteria, al pulmino e a spasso."},
+  "paese/vialetti": {"prima": 4, "dopo": 8, "foglio": "rifugi-22-vialetti.jpg", "nota": "Dalle porte si esce su un passaggio spalato fino alla strada; senza strada vicina restano pochi metri."}
 }

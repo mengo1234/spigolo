@@ -18,15 +18,15 @@ export function passoPasso({ p, y }, x0, x1, passo = 1) {
 
 /** La rampa di neve battuta che dal bordo della strada, un metro sopra il prato, scende al ponte: alza il terreno solo lì. `stendi` la disegna. */
 export function rampa(via, m) {
-  const P = passoPasso(via, 230, 262), cx = 245.3, LARGA = 7.5, LUNGA = 10
+  const P = passoPasso(via, 230, 262), cx = 245.3, LARGA = 9, LUNGA = 10
   const c = P.reduce((a, q) => (Math.abs(q.x - cx) < Math.abs(a.x - cx) ? q : a)), x0 = c.x - 13, x1 = c.x + 13, z0 = c.z - 4, z1 = c.z + 19
   const scosto = (x, z) => { let m2 = 1e9; for (let i = 1; i < VIOTTOLO.length; i++) { const [a, b] = VIOTTOLO[i - 1], u = VIOTTOLO[i][0] - a, w = VIOTTOLO[i][1] - b, t = Math.min(1, Math.max(0, ((x - a) * u + (z - b) * w) / (u * u + w * w))); m2 = Math.min(m2, (x - a - u * t) ** 2 + (z - b - w * t) ** 2) } return Math.sqrt(m2) } // quanto si è lontani dal sentiero
   const quota = (x, z, d0 = -0.6) => { // quanto è alta lì, o -1e9
     let q = null, b = 1e9; for (const o of P) { const l = (o.x - x) ** 2 + (o.z - z) ** 2; if (l < b) { b = l; q = o } }
     const d = (x - q.x) * q.nx + (z - q.z) * q.nz - m, a = scosto(x, z); if (d < d0 || d > LUNGA || a > LARGA) return -1e9
-    return q.y - 0.025 - 0.27 * Math.max(0, d) - 0.6 * Math.max(0, a - 1.7) * Math.min(1, Math.max(0, d) / 1.6) - 0.12 * Math.max(0, d - 7.5) ** 2
+    return q.y - 0.025 - 0.27 * Math.max(0, d) - 0.44 * Math.max(0, a - 1.7 + 0.35 * Math.sin(x * 1.1 + z * 0.8) * Math.min(1, Math.max(0, a - 1.7))) * Math.min(1, Math.max(0, d) / 1.6) - 0.12 * Math.max(0, d - 7.5) ** 2
   }
-  const f = (x, z, h) => { if (x < x0 || x > x1 || z < z0 || z > z1) return h; const q = quota(x, z, 0); return q > h ? q : h }
+  const f = (x, z, h) => { if (!(x >= x0 && x <= x1 && z >= z0 && z <= z1)) return h /* anche per chi arriva senza numeri */; const q = quota(x, z, 0); return q > h ? q : h }
   f.stendi = (W, suolo) => {
     const T = P.filter((q) => Math.abs(q.x - c.x) < LARGA + 1), N = 24, bianca = new THREE.Color(0xf1f5fc), righe = T.map((q) => Array.from({ length: N + 1 }, (_, i) => { const d = m + 0.04 + (LUNGA + 0.4) * i / N, x = q.x + q.nx * d, z = q.z + q.nz * d, h = quota(x, z), s = suolo(x, z); return W.punto(x, h >= s - 0.004 ? h + 0.012 : s - 0.07, z, 0.8 + 0.16 * (0.5 + 0.5 * Math.sin(x * 0.7)), z / 3, bianca) }))
     for (let k = 0; k + 1 < righe.length; k++) for (let i = 0; i < N; i++) W.faccia(righe[k][i], righe[k][i + 1], righe[k + 1][i + 1], righe[k + 1][i])

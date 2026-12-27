@@ -171,6 +171,9 @@ function una({ p, largo }, id, q, altra, aggancia) {
   // dove il terreno spunterebbe dall'asfalto (i tornanti uno sopra l'altro) la strada si alza di un palmo, con garbo
   const alza = p.map((_, k) => { let t = 0; for (const s of [-0.95, -0.5, 0, 0.5, 0.95]) t = Math.max(t, q.suolo(...su(k, 1, s * m)) + 0.09 - y0[k]); return t > 1.3 ? 0 : t })
   for (let k = 0; k < n; k++) y0[k] += Math.max(alza[k], 0.7 * Math.max(alza[k - 1] ?? 0, alza[k + 1] ?? 0), 0.35 * Math.max(alza[k - 2] ?? 0, alza[k + 2] ?? 0))
+  // agli attacchi e sui dossi la pendenza cambia con garbo: si alza e basta, così il terreno non spunta
+  const prima0 = [...y0], su_ = (k, d) => { if (ok[k] && !q.piazza(...p[k])) y0[k] = Math.min(prima0[k] + 0.4, y0[k] + d) }
+  for (let g = 0; g < 12; g++) for (let k = 1; k + 1 < n; k++) { const d = y0[k + 1] - 2 * y0[k] + y0[k - 1]; if (d > 0.3) su_(k, (d - 0.3) * 0.5); else if (d < -0.3) { su_(k - 1, (-0.3 - d) * 0.4); su_(k + 1, (-0.3 - d) * 0.4) } }
   q.profilo?.({ p, largo, y: y0, ok }) // per chi ci deve guidare sopra (traffico.js)
   const largoLi = (k) => (q.fianco?.(id, p[k][0], -1) === 'marciapiede' ? 0.95 : 0) // il marciapiede allarga la strada da una parte sola
   if (q.passa) for (let k = 0; k < n; k++) if (ok[k]) q.passa(...su(k, -1, largoLi(k)), ...N[k], m + largoLi(k), y0[k])
@@ -178,7 +181,7 @@ function una({ p, largo }, id, q, altra, aggancia) {
   const lati = [-1, 1].map((s) => {
     const diff = p.map((_, k) => q.suolo(...su(k, s, m + 7.5)) - y0[k]) // oltre la fascia spianata
     const liscio = diff.map((_, k) => { let t = 0, c = 0; for (let j = Math.max(0, k - 2); j <= Math.min(n - 1, k + 2); j++) { t += diff[j]; c++ } return t / c })
-    const tipo = liscio.map((d, k) => q.fianco?.(id, p[k][0], s, p[k][1]) ?? (q.piazza(...su(k, s, m + 0.8)) ? 'piazza' : altra(...su(k, s, m + 0.7), id) ? 'aperto' : q.casa(...su(k, s, m + 1.2)) ? 'aperto' : d < -1.6 ? 'valle' : d > 2 ? 'monte' : 'piano'))
+    const tipo = liscio.map((d, k) => q.fianco?.(id, p[k][0], s, p[k][1]) ?? (q.varco?.(...su(k, s, m + 0.3)) && Math.abs(d) < 2 ? 'aperto' : q.piazza(...su(k, s, m + 0.8)) ? 'piazza' : altra(...su(k, s, m + 0.7), id) ? 'aperto' : q.casa(...su(k, s, m + 1.2)) ? 'aperto' : d < -1.6 ? 'valle' : d > 2 ? 'monte' : 'piano'))
     for (let k = 1; k + 1 < n; k++) if ((tipo[k] === 'valle' || tipo[k] === 'monte') && tipo[k - 1] !== tipo[k] && tipo[k + 1] !== tipo[k]) tipo[k] = 'piano' // niente muri lunghi un passo
     return { s, tipo, diff: liscio }
   })
