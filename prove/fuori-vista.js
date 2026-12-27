@@ -26,5 +26,5 @@ export async function vista(s, scena) {
   }
   const grandi = L.filter((v) => !v.ombra).sort((a, b) => b.t - a.t).slice(0, 40).map((v) => [v.k, v.t, v.c, v.visto, v.n, v.dentro, +v.vicino.toFixed(0), +v.r?.toFixed(0), v.taglia, v.p])
   const visti = new Set(L.filter((v) => v.visto).map((v) => v.id + v.g))
-  return { T, nascosti: new Set(L.filter((v) => v.q && !visti.has(v.id + v.g)).map((v) => v.id + v.g)), righe: [...G].map(([k, w]) => ({ k, ...w, geo: w.geo.size, mat: w.mat.size })), grandi }
+  return { T, L, nascosti: new Set(L.filter((v) => v.q && !visti.has(v.id + v.g)).map((v) => v.id + v.g)), righe: [...G].map(([k, w]) => ({ k, ...w, geo: w.geo.size, mat: w.mat.size })), grandi }
 }

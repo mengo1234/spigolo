@@ -1,6 +1,8 @@
-# oggetti, seconda prova: chi crea quello che non si vede, e quanto si guadagna al massimo a non disegnarlo
+# oggetti, terza prova: quali pezzi visibili pesano, e se conviene disegnare prima i vicini
 # nascite
+export NASCITE=1
 G="node prove/giro-fluido.mjs"
 case $GRUPPO in
-1) for n in seggiovia festa; do POSTI=$n $G vista x; for i in 1 2; do POSTI=$n SOLO="non visti","tutte le","tutto senza","un quarto" $G pesi parti$i; done; done ;;
+1) POSTI=festa $G vista x; POSTI=festa SOLO="ordine","»","non visti","ombre vicine" $G pesi festa1; POSTI=festa SOLO="ordine","non visti: tutti" $G pesi festa2
+   POSTI=seggiovia $G ricarica x 2; POSTI=seggiovia SOLO="ordine","»","non visti","ombre vicine" $G pesi seggiovia1; POSTI=seggiovia SOLO="ordine","non visti: tutti" $G pesi seggiovia2 ;;
 esac
