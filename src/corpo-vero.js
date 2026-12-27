@@ -6,6 +6,7 @@ import { vola } from './casco-via.js'
 import * as THREE from 'three'
 import { disegnabile } from './guardia.js'
 import * as K from './persone-corpo.js'
+import { cuciFuori } from './sarto-fuori.js'
 import { Posa, spegni } from './persone-ossa.js'
 import { Carne } from './ferite-ossa.js'
 import { protetto } from './armi.js'
@@ -60,7 +61,7 @@ export class CorpiVeri {
   async cuci(nome, spec, colori, mosse) {
     await K.carica(); await K.caricaTrame(); await materiaGente().userData.pronta; const C = this.persone; if (!C?.righe.length) return; const respiro = () => new Promise((r) => setTimeout(r, 0)), riga = C.righe.pop(); tinteggia(spec, riga); spegni(riga)
     const o = { nome, riga, spec, mosse, P: new Posa(spec.forma, spec.scala), X: new Float32Array(N), g: new THREE.Group(), maglie: [], mix: 0, L: 1 }, A = attrezzi(colori.sci, colori.tinte); await respiro()
-    for (const l of [0, 1]) { const f = K.cuciPiano([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > (this.fretta ? 7 : 3)) { await respiro(); t0 = performance.now() } const m = new THREE.Mesh(r.value, C.mat.m); m.customDepthMaterial = C.mat.d; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.condivisa = true; o.maglie.push(m); o.g.add(m); await respiro() }
+    for (const l of [0, 1]) { const f = cuciFuori([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (r.value?.then) { await r.value; t0 = performance.now() } else if (performance.now() - t0 > (this.fretta ? 7 : 3)) { await respiro(); t0 = performance.now() } const m = new THREE.Mesh(r.value, C.mat.m); m.customDepthMaterial = C.mat.d; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.condivisa = true; o.maglie.push(m); o.g.add(m); await respiro() }
     const pezzo = (g) => { const m = new THREE.Mesh(g, materiaGente()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.condivisa = true; o.g.add(m); return m }; o.sci = [0, 1].map(() => pezzo(A.sci)); o.aste = [0, 1].map(() => pezzo(A.asta)); if (colori.casco) { o.caschi = []; for (const f of C.Q?.caschi ?? [1, 2]) { const c = capo(colori, f); o.g.add(c); o.caschi.push(c); await respiro() } o.misura = misuraCapo(spec.forma) } o.g.visible = false; o.carne = new Carne(riga, () => o.maglie[1]); this.tutti.push(o); this.liberi.push(o)
   }
   /** Lascia il corpo: torna quello leggero. */

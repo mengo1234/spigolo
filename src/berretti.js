@@ -40,13 +40,17 @@ function raggio(a, s) {
     for (let i = 0; i <= NA; i++) for (let j = 0; j <= NS; j++) { const az = i / NA * PI2, q = j / NS * S1; let r0 = 0.03, r1 = 0.2; for (let k = 0; k < 22; k++) { const r = (r0 + r1) / 2, y = Math.cos(q) * r, o = y > 0.099 ? testa(az, 0.1) * Math.sqrt(Math.max(0, 1 - ((y - 0.099) / 0.006) ** 2)) : testa(az, y); Math.sin(q) * r < o ? r0 = r : r1 = r } g[i * (NS + 1) + j] = r0 }
     for (let giro = 0; giro < 3; giro++) { for (let i = 0; i <= NA; i++) for (let j = 0; j <= NS; j++) { let t = 0, w = 0; for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) { const p = 1 / (1 + x * x + y * y); t += g[((i + x + NA) % NA) * (NS + 1) + lim(j + y, 0, NS)] * p; w += p } raggi[i * (NS + 1) + j] = Math.max(t / w, g[i * (NS + 1) + j]) } g.set(raggi) }
   }
-  const x = ((a / PI2 % 1) + 1) % 1 * NA, y = lim(s / S1, 0, 1) * NS, i = Math.min(NA - 1, Math.floor(x)), j = Math.min(NS - 1, Math.floor(y)), u = x - i, v = y - j, R = (m, n) => raggi[m * (NS + 1) + n]
-  return (R(i, j) * (1 - v) + R(i, j + 1) * v) * (1 - u) + (R(i + 1, j) * (1 - v) + R(i + 1, j + 1) * v) * u
+  const x = ((a / PI2 % 1) + 1) % 1 * NA, y = lim(s / S1, 0, 1) * NS, i = Math.min(NA - 1, Math.floor(x)), j = Math.min(NS - 1, Math.floor(y)), u = x - i, v = y - j, k = i * (NS + 1) + j, h = k + NS + 1
+  return (raggi[k] * (1 - v) + raggi[k + 1] * v) * (1 - u) + (raggi[h] * (1 - v) + raggi[h + 1] * v) * u
 }
 /** Un punto a distanza e dalla pelle. */
 export const suTesta = (a, s, e = 0) => { const r = raggio(a, s) + e; return [Math.sin(s) * Math.sin(a) * r, Math.cos(s) * r, -Math.sin(s) * Math.cos(a) * r] }
 /** Da quota a radianti: dove la testa, in quella direzione, è alta y. */
-export const versoY = (a, y) => { let s0 = 0.05, s1 = S1; for (let k = 0; k < 18; k++) { const s = (s0 + s1) / 2; Math.cos(s) * raggio(a, s) > y ? s0 = s : s1 = s } return s0 }
+export const versoY = (a, y) => { // gli stessi conti di raggio(): la direzione non cambia, si cerca una volta sola (un colbacco lo chiede centomila volte)
+  if (!raggi) raggio(0, 0); const x = ((a / PI2 % 1) + 1) % 1 * NA, i = Math.min(NA - 1, Math.floor(x)), u = x - i, w = 1 - u, A = i * (NS + 1), B = A + NS + 1; let s0 = 0.05, s1 = S1
+  for (let g = 0; g < 18; g++) { const s = (s0 + s1) / 2, q = lim(s / S1, 0, 1) * NS, j = Math.min(NS - 1, Math.floor(q)), v = q - j, z = 1 - v; Math.cos(s) * ((raggi[A + j] * z + raggi[A + j + 1] * v) * w + (raggi[B + j] * z + raggi[B + j + 1] * v) * u) > y ? s0 = s : s1 = s }
+  return s0
+}
 export const davanti = (a) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a)))
 /** L'orlo dei berretti: sopra le sopracciglia, giù fino a metà orecchio, poi la nuca. */
 export const orlo = (a, su = 0) => { const q = davanti(a); return 0.017 + su - 0.052 * sfuma(0.55, 1.45, q) - 0.014 * sfuma(1.7, 2.9, q) }

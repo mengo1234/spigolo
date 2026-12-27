@@ -1,10 +1,10 @@
 // Quanto ferma il gioco chi costruisce la gente: corpi, vestiti, figure. Si arriva in un posto a gioco appena aperto e si guarda che cosa fa il processore finché tutti sono pronti.
-//   node prove/scatti-gente.mjs nome [secondi]     il Chrome è quello di «giro-fluido.mjs apri» (SPIA, PORTA, POSTI); ogni giro ricarica la pagina, così il lavoro si rifà da capo
+//   node prove/scatti-gente.mjs nome [secondi]     il Chrome è quello di «giro-fluido.mjs apri» (SPIA, PORTA, POSTI); prima «POSTI=nessuno giro-fluido.mjs ricarica», così il lavoro si rifà da capo
 // Per ogni lavoro: ms in tutto, quante volte ha tenuto fermo il processore, la volta più lunga, quante oltre 16 e oltre 50 ms. Poi quando la gente è pronta.
 import puppeteer from 'puppeteer-core'
 import { pathToFileURL } from 'node:url'
 const E = process.env, [, , nome = 'prova', quanto = '20'] = process.argv, PORTA = E.PORTA ?? 5410
-const LAVORI = [['guardaroba', /(sartoria|costume|corpo-nudo|divisa|mani-gente|tute-dettagli)\.js/], ['figure di paura e soccorso', /^(preparaFigure|conMosseAdagio) /], ['corpi cuciti', /^(cuciPiano|cuciFuori) /], ['colletti', /^(colletto|cavallo|imbottisciPresa) /], ['altre figure', /^costruisci folla\.js/]]
+const LAVORI = [['gusci degli oggetti', /^(forgia|triangoliDi) /], ['cappelli e cose in mano', /^vasca persone-cose/], ['guardaroba', /(sartoria|costume|corpo-nudo|divisa|mani-gente|tute-dettagli)\.js/], ['figure di paura e soccorso', /^(preparaFigure|conMosseAdagio) /], ['corpi cuciti', /^(cuciPiano|cuciFuori) /], ['colletti', /^(colletto|cavallo|imbottisciPresa) /], ['altre figure', /^costruisci folla\.js/]]
 /** Dal profilo: per ogni lavoro i tratti in cui il processore non ha fatto altro. */
 export function tratti(P) {
   const N = new Map(P.nodes.map((o) => [o.id, o])), su = new Map(), di = new Map(), chi = new Map(); for (const o of P.nodes) for (const f of o.children ?? []) su.set(f, o.id)

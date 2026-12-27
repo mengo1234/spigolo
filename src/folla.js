@@ -1070,6 +1070,8 @@ export function modella(serie, n, lod) {
 /** Chi le costruisce fuori dal filo principale (officina.js); senza, si fanno qui. */
 let fuori = null
 export const chiModella = (f) => { fuori = f }
+/** Come modellata, ma se non c'è nessuno fuori (o si è guastato) torna niente: ci pensa chi chiede. */
+export const altrove = async (...q) => { try { return fuori ? await fuori(...q) : null } catch (e) { console.warn('[folla]', e); return null } }
 export const modellata = async (...q) => { try { if (fuori) return await fuori(...q) } catch (e) { console.warn('[folla]', e) } return modella(...q) }
 // I vestiti da vicino hanno già la loro versione leggera in scena.
 // Se il browser perde il worker non blocchiamo un fotogramma per rifarli.
@@ -1079,9 +1081,12 @@ export async function modellaSupplemento(...q) {
 }
 const prepara = (corpo, lod, fermo = false) => modellata(fermo ? 'fermo' : 'scia', corpo, lod)
 /** La prima mossa fa la maglia, le altre diventano bersagli di deformazione. */
-function conMosse(C, mosse, lod) {
+function conMosse(C, mosse, lod) { const f = conMosseAdagio(C, mosse, lod); let r; do r = f.next(); while (!r.done); return r.value }
+/** Lo stesso, una mossa per volta: chi la chiama decide quando andare avanti. */
+function* conMosseAdagio(C, mosse, lod) {
   const basi = geometria(costruisci(mosse[0], C, lod)), pos = [], nor = []
   for (let n = 1; n < mosse.length; n++) {
+    yield
     const B = costruisci(mosse[n], C, lod), P = new Float32Array(B.P), N = new Float32Array(B.N), a = basi.attributes.position.array, b = basi.attributes.normal.array
     if (P.length !== a.length) throw new Error(`mossa ${n} di un altro numero di vertici`)
     for (let i = 0; i < P.length; i++) { P[i] -= a[i]; N[i] -= b[i] }
@@ -1237,4 +1242,4 @@ export function gruppoDiGente(F, posti) {
 }
 
 /** Il laboratorio delle figure, per chi inventa mosse nuove con lo stesso corpo (src/figure-azione.js). */
-export const officina = { V, R, vestitoPer, verso, cadutaSci, SUOLA, CORPI, PARTE, lato, euler, inclina, piede, dirs, mano, gambe, piantati, impugnati, conSci, piediSci, posaSci, posaTavola, fermoSci, fermoTavola, sedutoTavola, cadutaTavola, seduta, mosseSci, vestito, materialePersona, indicizza, conMosse, giunti, tinta, vesti }
+export const officina = { V, R, vestitoPer, verso, cadutaSci, SUOLA, CORPI, PARTE, lato, euler, inclina, piede, dirs, mano, gambe, piantati, impugnati, conSci, piediSci, posaSci, posaTavola, fermoSci, fermoTavola, sedutoTavola, cadutaTavola, seduta, mosseSci, vestito, materialePersona, indicizza, conMosse, conMosseAdagio, giunti, tinta, vesti }

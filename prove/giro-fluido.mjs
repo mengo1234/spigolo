@@ -105,7 +105,7 @@ if (che === 'apri') {
   if (che === 'chiudi') { await b.close(); process.exit(0) }
   if (che === 'ricarica') { const t = Date.now(); await pronta(p); console.log('pronta in', ((Date.now() - t) / 1000).toFixed(0), 's') }
   const cd = await p.createCDPSession(); await p.bringToFront(); await cd.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false }); await new Promise((r) => setTimeout(r, 400)); await p.evaluate((l, su) => __giro.regola(l, su), LIVELLO, SU); await p.evaluate(async (tutto) => { const m = __s.scena.ap.matNeve, { SPALLE } = await import('/src/alle-spalle.js'); SPALLE.spento = tutto; if (!!m.defines?.TUTTO !== tutto) { m.defines = { ...m.defines }; if (tutto) m.defines.TUTTO = 1; else delete m.defines.TUTTO; m.needsUpdate = true } }, !!E.SPRECHI)
-  const scelti = E.POSTI?.split(',') ?? POSTI
+  const scelti = E.POSTI === 'nessuno' ? [] : E.POSTI?.split(',') ?? POSTI
   if (che === 'giro' || che === 'ricarica') {
     const dati = await p.evaluate(() => __giro.dati()), out = { dati, livello: LIVELLO, su: SU, posti: {} }; console.log(JSON.stringify(dati)); const nomeFile = `${DOVE}/${nome}-${W}x${H}.json`
     for (const n of scelti) { await p.evaluate((q) => __giro.vai(q), n); await new Promise((r) => setTimeout(r, +(E.ATTESA ?? 5) * 1000)); const c = conti(await p.evaluate((t) => __giro.conta(t), +(terzo ?? 10))); c.js = (await p.evaluate(() => __giro.dati())).js; out.posti[n] = c; writeFileSync(nomeFile, JSON.stringify(out, null, 1))

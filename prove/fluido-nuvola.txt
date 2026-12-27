@@ -1,5 +1,6 @@
-# la gente, com'era: quanto ferma il gioco chi costruisce corpi e vestiti
-G="node prove/giro-fluido.mjs"
-POSTI=festa,paese,saxner node prove/scatti-gente.mjs prima-1 25
-POSTI=festa,paese,saxner $G conti x
-$G ricarica x 1 >/dev/null; POSTI=festa,paese,saxner node prove/scatti-gente.mjs prima-2 25
+# la gente: il codice di prima e quello di adesso, uno dopo l'altro sulla stessa macchina, tre volte
+G="node prove/giro-fluido.mjs"; PRIMA=7ab995d0034668e41a524ce95318a0685c9cb165; ORA=$(git rev-parse HEAD)
+git fetch -q --depth 1 origin $PRIMA
+prova() { git checkout -q $1 -- src; sleep 4; POSTI=nessuno $G ricarica x | grep pronta; POSTI=festa,paese,saxner node prove/scatti-gente.mjs $2 22; }
+for i in 1 2 3; do prova $PRIMA prima-$i; prova $ORA ora-$i; done
+grep -aE "sarto|officina|ERR" prove/uscite/fluido/chrome.log | head | sed 's/^/· /'
