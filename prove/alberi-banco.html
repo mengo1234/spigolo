@@ -20,7 +20,7 @@ const TASS = 160, N = 14, min = [-N * 80, -N * 80], M = { scena: s, r, min, nx: 
 /** alberi: [x, z, alto, specie] */
 window.pianta = (alberi, piccoli = []) => { // piccoli: gli alberelli, [x, z, alto]
   for (const o of B.lontani.values()) if (o) s.remove(o); B.lontani.clear(); B.foreste.clear(); B.piante.clear(); for (let k = 0; k < N * N; k++) { const i = k % N, j = (k / N) | 0; B.foreste.set(j * 100 + i, []); B.piante.set(j * 100 + i, { tipi: [], giovani: [], cespi: [], legna: [], zolle: [] }) }
-  for (const [x, z, h, t] of alberi) { const k = Math.floor((z - min[1]) / TASS) * 100 + Math.floor((x - min[0]) / TASS); B.foreste.get(k).push(x, -0.25, z, h, (x * 7.3 + z) % 6.28); B.piante.get(k).tipi.push(t, 0.95, 0, 0) } for (const [x, z, h] of piccoli) B.piante.get(Math.floor((z - min[1]) / TASS) * 100 + Math.floor((x - min[0]) / TASS)).giovani.push(x, -0.1, z, h, (x * 3.1) % 6.28, 0.95, 0, 0)
+  for (const [x, z, h, t] of alberi) { const k = Math.floor((z - min[1]) / TASS) * 100 + Math.floor((x - min[0]) / TASS); B.foreste.get(k).push(x, -0.25, z, h, (x * 7.3 + z) % 6.28); B.piante.get(k).tipi.push(t, 0.95, 0, 0) } for (const [x, z, h] of piccoli) B.piante.get(Math.floor((z - min[1]) / TASS) * 100 + Math.floor((x - min[0]) / TASS)).giovani.push(x, -0.25, z, h, (x * 3.1) % 6.28, 0.95, 0, 0)
   B.messo = null; B.centro.x = 1e9 }
 /** Uno scatto: chi guarda sta in (x, y, z) e guarda (tx, ty, tz). Torna i triangoli disegnati. */
 window.guarda = (x, y, z, tx, ty, tz, fov) => {

@@ -1,12 +1,12 @@
 // I rametti degli alberi da vicino: aghi veri, uno per uno, tutto attorno al legno.
-// Lo stesso rametto serve due volte: da un paio di metri in là se ne usa la foto, scattata all'avvio da tre lati e montata su tre lame incrociate (così ha volume
-// da ogni parte e non è mai un foglio); a un palmo dagli occhi c'è lui, ago per ago (`AghiVeri`). Il passaggio non si vede perché sono la stessa cosa.
+// Sull'albero ci va la foto, scattata all'avvio da tre lati e montata su tre lame incrociate: così ogni rametto ha volume da ogni parte e non è mai un foglio.
+// Li mettono sui rami src/fronde.js e i pezzi staccati di src/alberi.js.
 import * as THREE from 'three'
 import { perLivello } from './qualita.js'
 
-/** quanti: rametti con gli aghi veri attorno a chi guarda; fin: metri; foto: punti di lato di una foto. */
-export const RAMETTI = { quanti: 240, fin: 2.6, foto: 256 }
-perLivello(RAMETTI, { leggera: { quanti: 70, fin: 1.5, foto: 160 }, media: { quanti: 120, fin: 1.9, foto: 192 }, ultra: { quanti: 420, fin: 3.4, foto: 320 } })
+/** foto: punti di lato di una foto (ce ne sono sei per specie). */
+export const RAMETTI = { foto: 384 }
+perLivello(RAMETTI, { leggera: { foto: 192 }, media: { foto: 256 }, ultra: { foto: 512 } })
 const caso = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n) }
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
 
@@ -35,32 +35,34 @@ class Rametto {
     for (let i = 0; i < n; i++) {
       const u = u0 + (u1 - u0) * (i + this.r()) / n, a = i * 2.39996 + 0.7 * this.r(); d.copy(P(Math.min(1, u + 0.02))).sub(P(Math.max(0, u - 0.02))).normalize(); x.set(0, 1, 0).cross(d); if (x.lengthSq() < 1e-4) x.set(0, 0, 1); x.normalize(); w.copy(d).cross(x) // w guarda in su
       const s = Math.sin(a), e = V(0, 0, 0).addScaledVector(x, Math.cos(a)).addScaledVector(w, s), ap = apre * (0.8 + 0.45 * this.r()) * (1 - 0.45 * ((u - u0) / (u1 - u0)) ** 4), verso = d.clone().multiplyScalar(Math.cos(ap)).addScaledVector(e, Math.sin(ap))
-      const k = (0.74 + 0.5 * this.r()) * (0.86 + 0.14 * s), c = tinta.map((v, q) => v * k * (q === 0 ? 0.9 + 0.35 * caso(i, this.seme) : 1)); this.ago(P(u), verso.normalize(), lungo * (0.78 + 0.4 * this.r()) * (s < -0.3 ? sotto : 1), largo, d, c, t0 + (t1 - t0) * u)
+      const k = (0.45 + 0.95 * this.r()) * (0.82 + 0.18 * s), c = tinta.map((v, q) => v * k * (q === 0 ? 0.9 + 0.35 * caso(i, this.seme) : 1)); this.ago(P(u), verso.normalize(), lungo * (0.78 + 0.4 * this.r()) * (s < -0.3 ? sotto : 1), largo, d, c, t0 + (t1 - t0) * u)
     }
   }
   chiudi() { const g = new THREE.BufferGeometry(), f = (a, n) => new THREE.Float32BufferAttribute(a, n); g.setAttribute('position', f(this.pos, 3)); g.setAttribute('normal', f(this.nor, 3)); g.setAttribute('color', f(this.col, 3)); g.setAttribute('piega', f(this.t, 1)); g.setIndex(this.idx); return g }
 }
-const VERDE = [0.062, 0.112, 0.043], GIOVANE = [0.088, 0.150, 0.052], LEGNO = [0.135, 0.082, 0.047], CEMBRO = [0.058, 0.110, 0.062], PAGLIA = [0.235, 0.170, 0.105]
+const VERDE = [0.082, 0.140, 0.082], GIOVANE = [0.112, 0.182, 0.098], LEGNO = [0.135, 0.082, 0.047], CEMBRO = [0.105, 0.150, 0.098], PAGLIA = [0.235, 0.170, 0.105]
 
-/** Abete rosso: l'asse, i rametti ai lati che stanno quasi in piano ma non del tutto, aghi corti e fitti. fitto 1: quello che si tocca; 2,4: quello della foto. */
-function abete(seme, fitto = 1) {
-  const F = new Rametto(seme); F.fine = fitto > 1; const asse = (u) => V(u, 0.030 * Math.sin(u * 3) - 0.075 * u * u, 0.030 * Math.sin(u * 4.1 + seme)), p = 0.0088 / fitto, w = 0.0070 / Math.sqrt(fitto) * (fitto > 1 ? 1.15 : 1)
-  F.legno(asse, 0.0125, 0.0045, 5, fitto > 1 ? 5 : 3, LEGNO); F.vesti(asse, 0.02, 1, p, 0.066, w, 0.98, VERDE, { sotto: 0.8 })
-  for (let i = 0; i < 8; i++) { const u = 0.12 + 0.105 * i + 0.03 * F.r(), l = i % 2 ? 1 : -1, L = 0.36 * (1 - 0.62 * u) * (0.8 + 0.4 * F.r()), g = 0.92 - 0.25 * u, su = (F.r() - 0.55) * 0.55, A = asse(u), P = (v) => V(A.x + L * v * Math.cos(g), A.y + L * v * su - 0.12 * L * v * v, A.z + l * L * (v * Math.sin(g) - 0.12 * v * v))
-    F.legno(P, 0.0075, 0.0030, 2, 3, LEGNO, u, 1); F.vesti(P, 0.04, 1, p, 0.058, w, 1.0, i > 4 ? GIOVANE : VERDE, { sotto: 0.8, t0: u, t1: 1 }) }
+/** Abete rosso: l'asse, i rametti ai lati che stanno quasi in piano ma non del tutto, ognuno uno scovolino di aghi corti e fitti. */
+function abete(seme) {
+  const F = new Rametto(seme); F.fine = true; const asse = (u) => V(u, 0.030 * Math.sin(u * 3) - 0.075 * u * u, 0.030 * Math.sin(u * 4.1 + seme)), p = 0.0036, w = 0.0066
+  F.legno(asse, 0.0125, 0.0045, 5, 5, LEGNO); F.vesti(asse, 0.0, 1, p, 0.068, w, 0.88, VERDE, { sotto: 0.8 })
+  const lato = (A, L, g, su, l, u, giovane, figli) => { const P = (v) => V(A.x + L * v * Math.cos(g), A.y + L * v * su - 0.14 * L * v * v, A.z + l * L * (v * Math.sin(g) - 0.14 * v * v))
+    F.legno(P, 0.0065, 0.0028, 2, 3, LEGNO, u, 1); F.vesti(P, 0.02, 1, p, 0.060, w, 0.88, giovane ? GIOVANE : VERDE, { sotto: 0.8, t0: u, t1: 1 })
+    if (figli) for (const [v, q] of [[0.30, 1], [0.50, -1], [0.66, 1]]) lato(P(v), L * (0.46 - 0.22 * v) * (0.8 + 0.4 * F.r()), g + q * 0.62 * l * (l > 0 ? 1 : -1), su + (F.r() - 0.5) * 0.4, l, u, true, false) }
+  for (let i = 0; i < 13; i++) { const u = 0.06 + 0.070 * i + 0.02 * F.r(), l = i % 2 ? 1 : -1, L = 0.44 * (1 - 0.66 * u) * (0.8 + 0.35 * F.r()); lato(asse(u), L, 0.95 - 0.25 * u, (F.r() - 0.55) * 0.55, l, u, i > 8, L > 0.19) }
   return F.chiudi()
 }
 /** Cirmolo: un pennacchio di aghi lunghi a mazzetti di cinque, in fondo a un rametto nudo e grosso. */
-function cembro(seme, fitto = 1) {
-  const F = new Rametto(seme); F.fine = fitto > 1; const asse = (u) => V(u * 0.62, 0.10 * u * u, 0.03 * Math.sin(u * 3 + seme)), N = Math.round(46 * Math.sqrt(fitto))
-  F.legno(asse, 0.030, 0.014, 4, fitto > 1 ? 6 : 4, [0.17, 0.125, 0.09])
-  for (let i = 0; i < N; i++) { const u = 0.30 + 0.70 * (i + 0.6 * F.r()) / N, a = i * 2.39996, A = asse(u), ap = 1.12 - 0.80 * ((u - 0.3) / 0.7) ** 1.6 + 0.16 * F.r(), e = V(0, Math.sin(a), Math.cos(a)), d = V(Math.cos(ap), 0.10, 0).addScaledVector(e, Math.sin(ap)).normalize(), k = 0.72 + 0.5 * F.r()
-    for (let q = 0; q < 5; q++) { const b = q * 1.2566 + a, f = V(0, Math.sin(b), Math.cos(b)), v = d.clone().addScaledVector(f, 0.19).normalize(); F.ago(A, v, 0.36 * (0.8 + 0.35 * F.r()), 0.0135 / Math.sqrt(fitto) * (fitto > 1 ? 1.2 : 1), V(1, 0, 0), CEMBRO.map((x) => x * k * (0.9 + 0.25 * F.r())), u) } }
+function cembro(seme) {
+  const F = new Rametto(seme), fitto = 2.4; F.fine = true; const asse = (u) => V(u * 0.62, 0.10 * u * u, 0.03 * Math.sin(u * 3 + seme)), N = 64
+  F.legno(asse, 0.017, 0.010, 4, 6, [0.15, 0.115, 0.085])
+  for (let i = 0; i < N; i++) { const u = 0.14 + 0.86 * (i + 0.6 * F.r()) / N, a = i * 2.39996, A = asse(u), ap = 1.20 - 0.95 * ((u - 0.14) / 0.86) ** 1.6 + 0.16 * F.r(), e = V(0, Math.sin(a), Math.cos(a)), d = V(Math.cos(ap), 0.10, 0).addScaledVector(e, Math.sin(ap)).normalize(), k = 0.45 + 0.85 * F.r()
+    for (let q = 0; q < 5; q++) { const b = q * 1.2566 + a, f = V(0, Math.sin(b), Math.cos(b)), v = d.clone().addScaledVector(f, 0.19).normalize(); F.ago(A, v, 0.33 * (0.8 + 0.35 * F.r()), 0.0058, V(1, 0, 0), CEMBRO.map((x) => x * k * (0.9 + 0.25 * F.r())), u) } }
   return F.chiudi()
 }
 /** Larice d'inverno: legno sottile e nodoso, coi rametti corti a bottone dove stavano gli aghi e qualche pigna rimasta. */
-function larice(seme, fitto = 1) {
-  const F = new Rametto(seme), asse = (u) => V(u, -0.10 * u * u + 0.02 * Math.sin(u * 7 + seme), 0.045 * Math.sin(u * 4.3 + seme)), lati = fitto > 1 ? 4 : 3
+function larice(seme) {
+  const fitto = 2.4, F = new Rametto(seme), asse = (u) => V(u, -0.10 * u * u + 0.02 * Math.sin(u * 7 + seme), 0.045 * Math.sin(u * 4.3 + seme)), lati = fitto > 1 ? 4 : 3
   const nodi = (P, L, u0) => { const n = Math.round(L / (fitto > 1 ? 0.033 : 0.05)); for (let i = 1; i < n; i++) { const u = i / n, a = i * 2.4, A = P(u), d = V(0.25, Math.sin(a), Math.cos(a)).normalize(); F.legno((v) => A.clone().addScaledVector(d, 0.017 * v), 0.0062, 0.0046, 1, 3, PAGLIA.map((x) => x * 0.72), u0, u0) } }
   F.legno(asse, 0.0125, 0.0035, 6, lati, PAGLIA); nodi(asse, 1, 0.5)
   for (let i = 0; i < 9; i++) { const u = 0.10 + 0.095 * i + 0.03 * F.r(), l = i % 2 ? 1 : -1, L = 0.40 * (1 - 0.55 * u) * (0.65 + 0.6 * F.r()), g = 0.85 + 0.3 * F.r(), su = (F.r() - 0.5) * 0.8, A = asse(u), P = (v) => V(A.x + L * v * Math.cos(g), A.y + L * (v * su - 0.28 * v * v), A.z + l * L * v * Math.sin(g))
@@ -70,7 +72,7 @@ function larice(seme, fitto = 1) {
 }
 const SPECIE = { abete, cembro, larice }, SEMI = [3, 8]
 /** Quanto è largo ogni rametto (mezza larghezza, vista per vista) e dove comincia e finisce: le lame sono tagliate su misura. */
-export const TAGLIE = { abete: { mezza: [0.37, 0.30, 0.30], da: -0.03, a: 1.07 }, cembro: { mezza: [0.40, 0.40, 0.40], da: -0.03, a: 1.0 }, larice: { mezza: [0.40, 0.30, 0.30], da: -0.03, a: 1.04 } }
+export const TAGLIE = { abete: { mezza: [0.39, 0.27, 0.27], da: -0.03, a: 1.07 }, cembro: { mezza: [0.40, 0.40, 0.40], da: -0.03, a: 1.0 }, larice: { mezza: [0.40, 0.30, 0.30], da: -0.03, a: 1.04 } }
 export const VISTE = 3, RIGHE = ['abete', 'larice', 'cembro'], COLONNE = VISTE * 2
 const LATO = 0.42 // mezza larghezza di una foto; in lungo va da −0,04 a 1,08
 /** Il riquadro della foto: specie, quale dei due rametti, vista. */
@@ -86,10 +88,10 @@ export function fotografaRametti(r) {
   const W = RAMETTI.foto, H = Math.round(W * 1.12 / (LATO * 2)), rt = new THREE.WebGLRenderTarget(W * COLONNE, H * RIGHE.length, { samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); rt.texture.colorSpace = THREE.SRGBColorSpace; rt.texture.anisotropy = 4
   const scatta = () => {
     const s = new THREE.Scene(), c = new THREE.OrthographicCamera(-LATO, LATO, 1.08, -0.04, 0.1, 5), mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }); mat.blending = THREE.NoBlending
-    mat.onBeforeCompile = (q) => { q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFondo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFondo=dot(position-vec3(position.x,0.,0.),normalize(vec3(0.,cameraPosition.yz)));'); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFondo;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=mix(.42,1.12,smoothstep(-.10,.10,vFondo));') } // chi sta dietro è in ombra
+    mat.onBeforeCompile = (q) => { q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFondo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFondo=dot(position-vec3(position.x,0.,0.),normalize(vec3(0.,cameraPosition.yz)));'); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFondo;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=mix(.66,1.10,smoothstep(-.14,.10,vFondo));') } // chi sta dietro è in ombra
     const alfa = r.getClearAlpha(), fondo = r.getClearColor(new THREE.Color()), auto = r.autoClear, tono = r.toneMapping, ombre = r.shadowMap.autoUpdate; r.autoClear = false; r.toneMapping = THREE.NoToneMapping; r.shadowMap.autoUpdate = false
     rt.scissorTest = true
-    RIGHE.forEach((specie, j) => { for (let q = 0; q < 2; q++) { const g = SPECIE[specie](SEMI[q] + j * 20, 2.4), o = new THREE.Mesh(g, mat); o.frustumCulled = false; s.add(o)
+    RIGHE.forEach((specie, j) => { for (let q = 0; q < 2; q++) { const g = SPECIE[specie](SEMI[q] + j * 20), o = new THREE.Mesh(g, mat); o.frustumCulled = false; s.add(o)
       for (let k = 0; k < VISTE; k++) { const a = k * Math.PI / VISTE, su = V(0, Math.cos(a), Math.sin(a)); c.position.copy(su).multiplyScalar(2); c.up.set(1, 0, 0); c.lookAt(0, 0, 0); c.updateMatrixWorld()
         const x = (q * VISTE + k) * W; rt.viewport.set(x, j * H, W, H); rt.scissor.set(x, j * H, W, H); r.setRenderTarget(rt); const f = specie === 'larice' ? PAGLIA : specie === 'cembro' ? CEMBRO : VERDE; r.setClearColor(new THREE.Color(...f.map((v) => v * 0.8)), 0); r.clear(); r.render(s, c) }
       s.remove(o); g.dispose() } })

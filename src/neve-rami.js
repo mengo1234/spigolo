@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { Corpo, molla, scarico } from './urti-conti.js'
 import { vivo } from './vivo.js'
 import { ARIA_BOSCO } from './alberi.js'
+import { Palchi } from './palchi.js'
 
 const PASSO = 24, SPICCHI = 4, ALTEZZE = [0.19, 0.47, 0.78], TANTI = 420, POT = [1, 8, 64, 512]
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3()
@@ -17,7 +18,7 @@ export const spezza = (h) => 350 * h * h
 
 export class CaricoRami {
   constructor(bosco, stampi, TIPI) {
-    Object.assign(this, { B: bosco, stampi, TIPI, stati: new Map(), svegli: new Set(), coda: [], conStato: [], extra: [], n: 0, t: 0, tPrima: 0, dentro: new Map(), peso: 1 })
+    Object.assign(this, { B: bosco, stampi, TIPI, stati: new Map(), svegli: new Set(), coda: [], conStato: [], extra: [], n: 0, t: 0, tPrima: 0, dentro: new Map(), peso: 1 }); this.palchi = new Palchi(this)
     for (const o of stampi) for (const nome of ['spoglio', 'moto']) o.geometry.setAttribute(nome, new THREE.InstancedBufferAttribute(new Float32Array(o.instanceMatrix.count * 3), 3).setUsage(THREE.DynamicDrawUsage))
   }
   /** Gli effetti della scena (src/effetti.js): zolle e polvere. */
@@ -33,7 +34,7 @@ export class CaricoRami {
   }
   /** Dopo che il bosco ha raccolto i vicini: chi di loro ha una scheda, e i pezzi spezzati che stanno per terra. */
   raccolti([b, n]) {
-    this.conStato.length = 0; if (!this.stati.size) return [b, n]
+    this.conStato.length = 0; this.palchi.raccolti(b, n); if (!this.stati.size) return [b, n]
     for (let i = 0; i < n; i++) { const o = i * PASSO, s = this.stati.get(this.chiave(b[o + 17], b[o + 18])); if (!s) continue; s.io = i; this.conStato[i] = s; if (s.rotto) b[o + 16] = this.TIPI + 5 }
     for (const e of this.extra) { if ((n + 1) * PASSO > b.length) { const c = new Float32Array(b.length * 2); c.set(b); b = c } e.io = n; e.posti = []; this.conStato[n] = e; this.metti(b, n++, e) }
     return [b, n]
@@ -44,7 +45,7 @@ export class CaricoRami {
   /** L'albero i è finito nello stampo s, al posto j. */
   posto(i, s, j) { const e = this.conStato[i], A = this.stampi[s].geometry.attributes; if (e) { e.posti.push([s, j]); this.scrivi(e, s, j) } else if (A.spoglio.array[j * 3] || A.spoglio.array[j * 3 + 1] || A.spoglio.array[j * 3 + 2] || A.moto.array[j * 3] || A.moto.array[j * 3 + 1] || A.moto.array[j * 3 + 2]) { A.spoglio.array.fill(0, j * 3, j * 3 + 3); A.moto.array.fill(0, j * 3, j * 3 + 3); A.spoglio.needsUpdate = A.moto.needsUpdate = true } }
   scrivi(e, s, j) {
-    const A = this.stampi[s].geometry.attributes, sp = A.spoglio.array, mo = A.moto.array; for (let t = 0; t < 3; t++) { let n = 0; for (let k = 0; k < SPICCHI; k++) n += Math.round((1 - e.q[t * SPICCHI + k]) * 7) * POT[k]; sp[j * 3 + t] = n }
+    const A = this.stampi[s].geometry.attributes, sp = A.spoglio.array, mo = A.moto.array; for (let t = 0; t < 3; t++) { let n = 0; for (let k = 0; k < SPICCHI; k++) n += Math.round((1 - e.q[t * SPICCHI + k]) * 7) * POT[k]; sp[j * 3 + t] = n + 4096 * (t ? ((e.appesi ?? 0) >> (t - 1) * 12) & 4095 : e.posto ?? 0) } // sopra ai numeri della neve: il posto fra gli alberi in moto e i rami appesi (src/palchi.js)
     mo[j * 3] = (e.ax ?? 0) * (e.a ?? 0); mo[j * 3 + 1] = (e.az ?? 0) * (e.a ?? 0); mo[j * 3 + 2] = e.via ?? 0 /* un bit per ogni ramo spezzato: src/rami-rotti.js */; A.spoglio.needsUpdate = A.moto.needsUpdate = true
   }
   riscrivi(e) { for (const [s, j] of e.posti) this.scrivi(e, s, j) }
@@ -68,7 +69,7 @@ export class CaricoRami {
    * Vale per tutti: chi ci va addosso, uno sparo, una granata, una palla di neve, la valanga.
    */
   colpo(s, E, dx = 0, dz = 0, v = 0) {
-    if (s.rotto) return 0; this.rami?.botta(s, E, dx, dz, v); const f = scarico(E, Math.max(2.2, s.h)), T = ARIA_BOSCO.uTempo.value; ARIA_BOSCO.uScosse.value[this.n++ % 8].set(s.x, s.z, T, Math.min(1.5, 0.12 + 1.5 * Math.sqrt(f) * Math.min(1, 9 / s.h + 0.3)))
+    if (s.rotto) return 0; this.rami?.botta(s, E, dx, dz, v); if (E > 150) this.palchi.frusta(s, dx, dz, Math.min(3.2, Math.sqrt(E) * 0.045 * Math.min(1, 9 / s.h + 0.25))); const f = scarico(E, Math.max(2.2, s.h)), T = ARIA_BOSCO.uTempo.value; ARIA_BOSCO.uScosse.value[this.n++ % 8].set(s.x, s.z, T, Math.min(1.5, 0.12 + 1.5 * Math.sqrt(f) * Math.min(1, 9 / s.h + 0.3)))
     for (let t = 0; t < 3; t++) for (let k = 0; k < SPICCHI; k++) { const parte = Math.min(1, f * tra(0.65, 1.25) * [1, 0.92, 0.8][t]); if (parte > 0.01) this.coda.push({ quando: this.t + 0.05 + t * 0.19 + Math.random() * 0.16 + (1 - f) * 0.25 * Math.random(), s, f: () => this.scarica(s, t, k, parte, v * 0.3, dx, dz) }) }
     if (s.h < PIEGHEVOLE && (dx || dz)) this.spingi(s, dx, dz, Math.sqrt(E) * 0.16 / s.h)
     vivo.manda('frasca', { x: s.x, z: s.z, forza: Math.min(1, 0.2 + f), blocchi: f * s.h / 10 }); return f
@@ -78,6 +79,8 @@ export class CaricoRami {
     const lx = x - s.x, lz = z - s.z, c = Math.cos(s.giro), q = Math.sin(s.giro), a = Math.atan2(lx * q + lz * c, lx * c - lz * q), k = Math.floor((a / 6.2831853 + 1) % 1 * SPICCHI) % SPICCHI, u = (y + 0.9 - s.y) / s.h, t = u < 0.33 ? 0 : u < 0.62 ? 1 : 2
     this.scarica(s, t, k, dentro * passo * (0.05 + 0.03 * v), v * 0.6, 0, 0)
   }
+  /** Rami appena toccati da qualcuno che non è chi gioca (lui ha `sfiora`): anche loro perdono la neve. */
+  sfrega(s, quanti, chi) { const b = chi?.find((q) => q.chi !== 'io'); if (b && b.v > 1) this.sfiora(s, b.x, b.y, b.z, b.v, 0.6, Math.min(1.5, 0.3 * quanti)) }
   /** Un urto in (x, y, z): gli alberi entro `raggio` tremano, i più vicini di più. Torna quanti. */
   scuoti(x, y, z, raggio, E, quanti = 6, dir = null) {
     const [b, n] = this.B.vicini, V0 = []; for (let i = 0; i < n; i++) { const o = i * PASSO; if (b[o + 16] > this.TIPI) continue; const d = Math.hypot(b[o + 17] - x, b[o + 18] - z); if (d < raggio && d > 0.4) V0.push([d, o]) }
@@ -110,7 +113,7 @@ export class CaricoRami {
   /** Chi scia sta in (x, y, z): a ogni fotogramma, i rami che sta toccando. */
   tocca(x, y, z, t) {
     const U = ARIA_BOSCO, q = this.chi ??= { x, z, t }, dt = t - q.t, passo = Math.hypot(x - q.x, z - q.z), v = dt > 0.001 && dt < 0.5 ? passo / dt : 0, mx = x - q.x, mz = z - q.z; q.x = x; q.z = z; q.t = t
-    U.uChi.value.set(x, y + 0.75, z, 1.5); U.uAlVolante.value = this.alVolante ? 1 : 0; if (v > 60) { this.dentro.clear(); return }
+    this.palchi.t = t; if (!this.alVolante) this.palchi.corpo('io', x, y, z); U.uChi.value.set(x, y + 0.75, z, 1.5); U.uAlVolante.value = this.alVolante ? 1 : 0; if (v > 60) { this.dentro.clear(); return }
     if (passo > 1e-4) { const w = U.uVa.value, f = 1 - Math.exp(-9 * Math.max(0, Math.min(0.2, dt))), forte = Math.min(1, 0.25 + v / 9), S = this.scia ??= { x, z, k: 0 }; w.x += (mx / passo - w.x) * f; w.y += (mz / passo - w.y) * f; w.z += (forte - w.z) * f // il verso in cui passa, e ogni metro un segno: da lì i rami tornano indietro oscillando
       if (v > 0.8 && Math.hypot(x - S.x, z - S.z) > 1 + v * 0.05) { const k = S.k++ % 6; U.uScia.value[k].set(x, y + 0.75, z, t); U.uSciaV.value[k].set(w.x, w.y, 0.45 + 0.75 * w.z); S.x = x; S.z = z } } else U.uVa.value.z *= Math.exp(-4 * Math.max(0, dt))
     const [b, n] = this.B.vicini, T = this.TIPI, ora = new Map(), qui = this.attorno ??= []; let quanti = 0
@@ -135,7 +138,7 @@ export class CaricoRami {
   riposa(e) { if (e.io !== undefined) { const [b] = this.B.vicini; this.metti(b, e.io, e); for (const [s, j] of e.posti) { const m = this.stampi[s].instanceMatrix; m.array.set(b.subarray(e.io * PASSO, e.io * PASSO + 16), j * 16); m.clearUpdateRanges(); m.needsUpdate = true } } }
 
   passo(t) {
-    const dt = Math.min(0.05, Math.max(0, t - this.tPrima)); this.tPrima = t; this.t = t; ARIA_BOSCO.uBotte.value = ARIA_BOSCO.uScosse.value.some((q) => t - q.z < 6 && t >= q.z) ? 1 : 0 /* fermi tutti, il conto non si fa */; if (!dt) return
+    const dt = Math.min(0.05, Math.max(0, t - this.tPrima)); this.tPrima = t; this.t = t; ARIA_BOSCO.uBotte.value = ARIA_BOSCO.uScosse.value.some((q) => t - q.z < 6 && t >= q.z) ? 1 : 0 /* fermi tutti, il conto non si fa */; this.palchi.passo(t, dt, this.camera); if (!dt) return
     if (this.coda.length) for (let i = this.coda.length - 1; i >= 0; i--) if (this.coda[i].quando <= t) { const c = this.coda[i]; this.coda.splice(i, 1); c.f() }
     if (this.svegli.size) for (const e of this.svegli) {
       if (e.c) { e.c.passo(dt, this.suolo ??= (x, z) => this.B.M.altezza(x, z)); if (e.c.botta > 2) vivo.manda('tonfo', { x: e.c.p[0], z: e.c.p[2], v: e.c.botta, materia: 'legno', massa: 20 }); this.riposa(e); if (e.c.dorme) this.svegli.delete(e); continue }
