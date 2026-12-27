@@ -43,8 +43,8 @@ export class Filari {
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vN, vDestra; varying vec4 vS; uniform float uNeve; uniform vec4 uSoglie; float lato_;')
         .replace('#include <map_fragment>', `vec4 t=texture2D(map,vMapUv); lato_=t.b*2.-1.;
           float via=smoothstep(uSoglie.y*1.3,uSoglie.w*.8,length(vViewPosition)); t.r=mix(t.r,.32+.3*vS.z,via*.40); t.g=mix(t.g,.05,via*.80); float su=mix(vS.w,.62,via*.5);   // da lontano le file non devono fare righe
-          vec3 verde=mix(vec3(.013,.019,.014),vec3(.056,.068,.040),t.r)*(.58+.62*su)*(.66+.68*vS.y);           // ogni gruppo ha il suo verde: più scuro, più giallo
-          verde=mix(verde,verde.grb*vec3(1.15,.95,.8),.16*fract(vS.y*7.3));
+          vec3 verde=mix(vec3(.013,.019,.014),vec3(.043,.058,.040),t.r)*(.58+.62*su)*(.66+.68*vS.y);           // ogni gruppo ha il suo verde: più scuro, più giallo
+          verde=mix(verde,verde.grb*vec3(1.10,.97,.88),.10*fract(vS.y*7.3));
           verde=mix(verde,mix(vec3(.03,.022,.016),vec3(.17,.115,.066),t.r),vS.z);           // i larici spogli
           float vicino=1.-smoothstep(uSoglie.y*.95,uSoglie.y*1.9,length(vViewPosition)); verde*=1.+vicino*.45;   // passaggio dolce dai cartelli dei singoli alberi, più innevati
           diffuseColor=vec4(mix(verde,vec3(.62,.68,.78),t.g*mix(uNeve,.35,vicino)*(1.-.5*vS.z)),t.a); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.66,.73),uFresca.x*(.10+.36*smoothstep(.25,.75,t.r*.6+vS.w*.5)));`)
