@@ -15,9 +15,9 @@ FORME = [
     dict(nome='blocco', seme=11, tipo='masso', vol=(1.25, -.75, 1.15, 1.2), facce=(3000, 560, 110)),
     dict(nome='lastra', seme=23, tipo='masso', vol=(1.4, -.6, .95, 1.2), facce=(3000, 560, 110)),
     dict(nome='spaccato', seme=37, tipo='masso', vol=(1.4, -.75, 1.25, 1.25), facce=(3400, 620, 120)),
-    dict(nome='gradoni', seme=41, tipo='affioramento', vol=(1.6, -1.1, 1.45, 1.35), facce=(5600, 1050, 190)),
-    dict(nome='pinnacoli', seme=53, tipo='affioramento', vol=(1.45, -.8, 1.5, 1.2), facce=(5000, 960, 170)),
-    dict(nome='dorso', seme=67, tipo='affioramento', vol=(1.65, -.75, 1.0, 1.35), facce=(4800, 900, 160)),
+    dict(nome='gradoni', seme=41, tipo='affioramento', vol=(1.6, -1.6, 1.45, 1.35), facce=(5600, 1050, 190)),
+    dict(nome='pinnacoli', seme=53, tipo='affioramento', vol=(1.45, -1.15, 1.5, 1.2), facce=(5000, 960, 170)),
+    dict(nome='dorso', seme=67, tipo='affioramento', vol=(1.65, -.95, 1.0, 1.35), facce=(4800, 900, 160)),
 ]
 GIACITURA = np.array([.34, 1., .16]); GIACITURA /= np.linalg.norm(GIACITURA)   # gli strati pendono come nella trama di src/pietra.js
 
@@ -40,7 +40,7 @@ def busta(F, C):
     if F['nome'] == 'gradoni':    # gradoni che escono da un pendio di 45 gradi: +z e' valle
         gobba = .56 * (1 - liscio(.75, 1.42, np.abs(x))) * (1 - liscio(.75, 1.25, np.abs(z))) - .16 - .4 * liscio(1.05, 1.5, np.maximum(np.abs(x), np.abs(z) * 1.18)); return gobba * 1.15 - (y + z * .95)
     if F['nome'] == 'pinnacoli':
-        punte = sum(h * np.maximum(0, 1 - np.hypot((x - a) / r, (z - b) / (r * .8))) for a, b, h, r in [(-.55, .1, 1.5, .62), (.12, -.12, 2.0, .7), (.72, .12, 1.15, .6), (-1.0, -.1, .7, .45), (.4, .55, .7, .5)]); return punte - .38 - .45 * liscio(.85, 1.35, np.hypot(x * .95, z * 1.15)) - (y + z * .32)
+        punte = sum(h * np.minimum(.36 + .12 * a + .10 * b, np.maximum(0, 1 - np.hypot((x - a) / r, (z - b) / (r * .8)))) for a, b, h, r in [(-.55, .1, 1.9, .70), (.12, -.12, 3.2, .82), (.72, .12, 1.15, .6), (-1.0, -.1, .7, .45), (.4, .55, .7, .5)]); return punte - .38 - .45 * liscio(.85, 1.35, np.hypot(x * .95, z * 1.15)) - (y + z * .32)
     if F['nome'] == 'dorso':
         gobba = .62 * (1 - liscio(.45, 1.5, np.hypot(x * .92, z * 1.08))) - .1 - .4 * liscio(1.0, 1.5, np.hypot(x * .9, z * 1.1)); return gobba - (y + z * .42)
     return None
@@ -58,18 +58,18 @@ def blocchi(F, P, r):
             while zs < 2.6:
                 W = lz * (.6 + 1.0 * r.random()); c = np.array([xs + L / 2, (a + b) / 2, zs + W / 2]); m = np.array([L / 2, (b - a) / 2, W / 2]); zs += W
                 cm = B.T @ c; v = float(busta(F, cm)) + (r.random() - .5) * .16
-                if v < 0 or abs(cm[0]) > 1.9 or abs(cm[2]) > 1.8 or cm[1] < -1.5: continue
+                if v < 0 or abs(cm[0]) > 1.9 or abs(cm[2]) > 1.8 or cm[1] < -1.9: continue
                 m = m * (1 + np.array([.06, .0, .06]) * r.random(3)) - .006; c = c + (r.random(3) - .5) * np.array([.07, .015, .07])
                 g = (r.random(3) - .5) * np.array([.10, .16, .10]); R = np.array([[1, -g[2], g[1]], [g[2], 1, -g[0]], [-g[1], g[0], 1]]) @ B; cm = B.T @ c
                 q = np.abs(R.T) @ m + .05; s = tuple(slice(max(0, int((cm[k] - q[k] - o[k]) / PASSO)), min(ass[k], int((cm[k] + q[k] - o[k]) / PASSO) + 2)) for k in range(3))
                 if any(k.stop <= k.start for k in s): continue
                 l = (P[s] - cm.astype(np.float32)) @ R.T.astype(np.float32); e = np.abs(l) - m.astype(np.float32); k = np.maximum(np.maximum(e[..., 0], e[..., 1]), e[..., 2])
                 for _ in range(3):   # angoli saltati: un piano a caso taglia via uno spigolo
-                    n = np.sign(r.random(3) - .5) * (.35 + r.random(3)); n[1] *= .8; n /= np.linalg.norm(n); k = np.maximum(k, l @ n.astype(np.float32) - float(np.abs(n) @ m) * (.74 + .22 * r.random()))
+                    n = np.sign(r.random(3) - .5) * (.35 + r.random(3)); n[1] *= .8; n /= np.linalg.norm(n); k = np.maximum(k, l @ n.astype(np.float32) - float(np.abs(n) @ m) * (.70 + .26 * r.random()))
                 d[s] = np.minimum(d[s], k)
             xs += L
     # il cuore chiude le fughe in fondo: le fratture sono profonde, ma non si vede attraverso
-    cuore = -busta(F, P).astype(np.float32) * .72 + .085; return np.minimum(d, cuore)
+    cuore = -busta(F, P).astype(np.float32) * .72 + .085; return np.maximum(np.minimum(d, cuore), -busta(F, P).astype(np.float32) - .24)   # niente resta in piedi da solo fuori dalla sagoma
 
 def macigno(F, P, r):
     """Un masso caduto: un pezzo di quella roccia, tagliato da piani, con gli strati che sporgono e una spaccatura."""
@@ -92,6 +92,9 @@ def scolpisci(F):
     P = np.stack(np.meshgrid(*ax, indexing='ij'), -1); S = F['seme']
     W = P + .045 * np.stack([rumore(P, 2.1, S + k) - .5 for k in (1, 2, 3)], -1) + .014 * np.stack([rumore(P, 7., S + k) - .5 for k in (4, 5, 6)], -1)
     d = blocchi(F, W, r) if F['tipo'] == 'affioramento' else macigno(F, W, r)
+    # niente tettoie: sotto uno spigolo la roccia rientra solo un poco, poi continua fino a terra
+    rientra = (.30 if F['tipo'] == 'affioramento' else .75) * PASSO
+    for j in range(d.shape[1] - 2, -1, -1): d[:, j] = np.minimum(d[:, j], d[:, j + 1] + rientra)
     # spigoli consumati a tratti: dove il gelo ha lavorato si arrotondano, altrove restano vivi
     vivo = liscio(.40, .62, rumore(P, 1.9, S + 9)); d = nd.gaussian_filter(d, .6) * vivo + nd.gaussian_filter(d, 2.0) * (1 - vivo)
     cresta = 1 - np.abs(rumore(W, 5.2, S + 12) * 2 - 1); squame = 1 - np.abs(rumore(W * np.array([1, 2.6, 1], np.float32), 9., S + 13) * 2 - 1)
@@ -132,18 +135,21 @@ def snellisci(V, T, facce):
     v, t = V.astype(np.float32), T.astype(np.int32)
     for forza in (3, 4, 5, 6, 7, 8, 9, 10):   # piano piano: prima i tratti piatti, gli spigoli per ultimi
         if len(t) > facce * 1.05: v, t = fast_simplification.simplify(v, t, target_count=facce, agg=forza)
-    return v, t
+    # le schegge: vertici tirati via dalla superficie si riportano al vicino piu' prossimo
+    a, b, c = v[t[:, 0]], v[t[:, 1]], v[t[:, 2]]; area = np.linalg.norm(np.cross(b - a, c - a), axis=1); lungo = np.max([np.linalg.norm(b - a, axis=1), np.linalg.norm(c - b, axis=1), np.linalg.norm(a - c, axis=1)], 0)
+    return v, t[area / (lungo ** 2 + 1e-9) > .012]
 
 def cuoci(k):
     import xatlas
     from skimage import measure
     F = FORME[k]; ax, d, n = volume(k); o = np.array([a[0] for a in ax]); f = np.minimum(d, n); f = np.pad(f[1:-1, 1:-1, 1:-1], 1, constant_values=.05)
-    V, T, _, _ = measure.marching_cubes(f, 0); T = T[:, ::-1]
+    # la maglia si prende dal volume appena disteso: le fughe sottili restano nella carta, non in schegge di faccette
+    fm = nd.gaussian_filter(f, .8); V, T, _, _ = measure.marching_cubes(fm, 0)   # le facce guardano gia' in fuori
     # si tiene il pezzo piu' grande e si butta quel che sta in fondo, sotto terra
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
     _, q = connected_components(coo_matrix((np.ones(len(T) * 2), (np.r_[T[:, 0], T[:, 1]], np.r_[T[:, 1], T[:, 2]])), shape=(len(V), len(V))), directed=False); peso = np.bincount(q); T = T[(peso > peso.max() * .02)[q[T[:, 0]]]]
     u, T = np.unique(T, return_inverse=True); V = V[u]; T = T.reshape(-1, 3)
-    G = np.stack(np.gradient(nd.gaussian_filter(f, .55)), 0); occ = (f < 0).astype(np.float32); occ[:, 0] = 1; sf = [nd.gaussian_filter(occ, s) for s in (4., 11., 24.)]; curva = nd.gaussian_filter(d, 1.) - nd.gaussian_filter(d, 3.4)
+    G = np.stack(np.gradient(nd.gaussian_filter(f, .55)), 0); Gn = np.stack([nd.gaussian_filter(q, 2.4) for q in G], 0); occ = (f < 0).astype(np.float32); occ[:, 0] = 1; sf = [nd.gaussian_filter(occ, s) for s in (4., 11., 24.)]; curva = nd.gaussian_filter(d, 1.) - nd.gaussian_filter(d, 3.4)
     leggi = lambda A, x: nd.map_coordinates(A, x.T, order=1, mode='nearest')
     lati = []
     for liv, (facce, lato) in enumerate(zip(F['facce'], (512, 256, 128))):
@@ -161,7 +167,7 @@ def cuoci(k):
         for _ in range(5): g = np.stack([leggi(G[i], x) for i in range(3)], -1); gl = np.linalg.norm(g, axis=1, keepdims=True) + 1e-6; x = x - np.clip(leggi(f, x)[:, None] / gl, -2.5, 2.5) * g / gl * .8
         if liv: G1 = np.stack([nd.gaussian_filter(G[i], 1.2 * liv) for i in range(3)], 0); g = np.stack([leggi(G1[i], x) for i in range(3)], -1)
         else: g = np.stack([leggi(G[i], x) for i in range(3)], -1)
-        g /= np.linalg.norm(g, axis=1, keepdims=True) + 1e-9
+        g /= np.linalg.norm(g, axis=1, keepdims=True) + 1e-9; m = np.stack([leggi(Gn[i], x) for i in range(3)], -1); m /= np.linalg.norm(m, axis=1, keepdims=True) + 1e-9; q = liscio(.0, .02, leggi(d, x) - leggi(n, x))[:, None]; g = g + (m - g) * q; g /= np.linalg.norm(g, axis=1, keepdims=True) + 1e-9   # la neve e' liscia
         ao = np.ones(len(x), np.float32)
         for A, s, p in zip(sf, (4., 11., 24.), (.45, .6, .5)): ao *= 1 - p * np.clip(leggi(A, x + g * s * .9) * 2.6 - .28, 0, 1)
         neve = liscio(-.006, .006, leggi(d, x) - leggi(n, x)); cv = np.clip(.5 + leggi(curva, x) / PASSO * -.55, 0, 1)

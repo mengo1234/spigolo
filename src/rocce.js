@@ -20,12 +20,18 @@ export async function scaricaRocce(base) {
     return { J, b, direzioni: carta('direzioni.webp'), tinte: carta('tinte.webp') }
   } catch { return null }
 }
+/** Normali medie anche dove la carta e' cucita: la neve non mostra i tagli. */
+function lisciaNormali(g) {
+  g.computeVertexNormals(); const p = g.attributes.position.array, n = g.attributes.normal.array, m = new Map()
+  for (let i = 0; i < p.length; i += 3) { const k = `${p[i].toFixed(3)},${p[i + 1].toFixed(3)},${p[i + 2].toFixed(3)}`, q = m.get(k) ?? [0, 0, 0, []]; for (let a = 0; a < 3; a++) q[a] += n[i + a]; q[3].push(i); m.set(k, q) }
+  for (const [a, b, c, l] of m.values()) { const L = Math.hypot(a, b, c) || 1; for (const i of l) { n[i] = a / L; n[i + 1] = b / L; n[i + 2] = c / L } }
+}
 /** Le maglie: [forma][livello]. */
 export function maglieRocce({ J, b }) {
   return J.forme.map((f) => f.livelli.map(([da, nv, ni]) => {
     const q = new Uint16Array(b, da, nv * 5), I = new Uint16Array(b, da + nv * 10, ni).slice(), p = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), g = new THREE.BufferGeometry()
     for (let i = 0; i < nv; i++) { for (let a = 0; a < 3; a++) p[i * 3 + a] = (q[i * 5 + a] / 65535 - 0.5) * 2 * J.estensione; for (let a = 0; a < 2; a++) uv[i * 2 + a] = q[i * 5 + 3 + a] / 65535 }
-    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeVertexNormals(); return g
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(I, 1)); lisciaNormali(g); return g
   }))
 }
 
@@ -34,32 +40,32 @@ export function materialeRocce(mondo, { direzioni, tinte }) {
   const U = mondo.paesaggio.U, m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, envMapIntensity: 0.55 }); m.shadowSide = THREE.BackSide; m.defines = { USE_UV: '' }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uRoccia: U.uRoccia, uRumore: U.uRumore, uGneiss: { value: tramaGneiss() }, uNeve: { value: tramaNeve() }, uNeveFine: NEVE_FINE, uDirezioni: { value: direzioni }, uTinte: { value: tinte } })
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 suolo; varying vec3 vM, vL, vPiano; varying float vSu; varying mat3 vG;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 suolo; varying vec3 vM, vL, vPiano, vTonda; varying float vSu; varying mat3 vG;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        mat4 MM=modelMatrix*instanceMatrix; float gr_=length(MM[0].xyz); vG=mat3(MM)/gr_; vec3 dove_=MM[3].xyz;
+        mat4 MM=modelMatrix*instanceMatrix; float gr_=length(MM[0].xyz); vG=mat3(MM)/gr_; vec3 dove_=MM[3].xyz; vTonda=vG*normal;
         vM=(MM*vec4(position,1.)).xyz; vL=position*gr_+fract(dove_*.137)*17.;                 // gli strati della trama seguono quelli scolpiti
         vPiano=normalize(vec3(-suolo.x,1.,-suolo.y)); vSu=(vM.y-suolo.z-dot(suolo.xy,vM.xz-dove_.xz))*vPiano.y;`)
       .replace('#include <shadowmap_vertex>', '#if defined(USE_SHADOWMAP)\nworldPosition.xyz+=normalize(vG*normal)*.08;\n#endif\n#include <shadowmap_vertex>')
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uDirezioni, uTinte; varying vec3 vM, vL, vPiano; varying float vSu; varying mat3 vG;\n${GLSL_ROCCIA}\n${GLSL_GNEISS}\n${GLSL_NEVE}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uDirezioni, uTinte; varying vec3 vM, vL, vPiano, vTonda; varying float vSu; varying mat3 vG;\n${GLSL_ROCCIA}\n${GLSL_GNEISS}\n${GLSL_NEVE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 nl=normalize(texture2D(uDirezioni,vUv).xyz*2.-1.), tin=texture2D(uTinte,vUv).xyz, nw=normalize(vG*nl), dn, d2, d3=vec3(0.); float lon=length(vViewPosition), presso=1.-smoothstep(7.,24.,lon);
-        vec2 s1=strato(vL,nl,1./3.4,dn), s2=strato(vL.zyx*vec3(1.,1.,-1.)+3.7,nl.zyx,1./1.1,d2), st=s1*.6+s2*.4;
+        vec2 s1=strato(vL,nl,1./3.4,dn), s2=strato(vL*vec3(.30,1.7,.30)+3.7,nl,1./1.5,d2), st=s1*.66+s2*.34;   // la seconda e' stirata: le fasce chiare e scure dello gneiss
         vec4 rr=texture2D(uRumore,vM.xz/7.+vM.y*.05), r3=texture2D(uRumore,(vM.xz+vM.y)/1.9);
-        if(presso>0. && uNeveFine>.5){ vec2 s3=strato(vL.zyx*vec3(-1.,1.,1.)+1.9,nl.zyx*vec3(-1.,1.,1.),1./.36,d3); st+=(s3-.5)*vec2(.75,.40)*presso; d3*=presso; }
-        st.x=(st.x-.48)*1.35+.48; float ruvido=(st.x-.5)*.35+(r3.b-.5)*.35, spigolo_=tin.z-.5;
-        float mezza=smoothstep(35.,130.,lon); st.x=mix(st.x,.56,mezza*.6); vec3 sasso_=tintaSasso(st,marmo(vM.xz),rr.b*.8+.2*nw.y)*1.85+vec3(.026,.026,.027);
+        if(presso>0. && uNeveFine>.5){ vec2 s3=strato(vL.zyx*vec3(-1.,1.,1.)+1.9,nl.zyx*vec3(-1.,1.,1.),1./.36,d3); st+=(s3-.5)*vec2(.55,.34)*presso; d3*=presso; }
+        st.x=(st.x-.48)*1.2+.49+(texture2D(uRumore,(vL.xz+vL.yy*vec2(.7,.4))/.31).b-.5)*.16*presso; float ruvido=(st.x-.5)*.35+(r3.b-.5)*.35, spigolo_=tin.z-.5;
+        float mezza=smoothstep(35.,130.,lon); st.x=mix(st.x,.56,mezza*.6); vec3 sasso_=tintaSasso(st,marmo(vM.xz),rr.b*.8+.2*nw.y)*vec3(1.16,1.19,1.24)+vec3(.012,.012,.013);
         sasso_*=1.+clamp(spigolo_*2.2,-.55,.75);                                              // spigoli battuti piu' chiari, fughe scure
         sasso_=mix(sasso_,sasso_*vec3(1.22,.98,.74),smoothstep(.50,.72,rr.g*.6+r3.r*.4)*.4);   // colate di ruggine
         // la neve scolpita ha il bordo netto e sbriciolato; attorno una spolverata sugli appigli
         float nv=smoothstep(.40,.60,tin.y+(r3.g-.5)*.35*(1.-abs(tin.y*2.-1.))+ruvido*.3*(1.-abs(tin.y*2.-1.)));
-        nv=max(nv,smoothstep(.80,.93,nw.y*.86+ruvido*.55+(rr.a-.5)*.22)*.94); nv=max(nv,smoothstep(.62,.76,s2.x*.42+max(0.,nw.y)*.62+(r3.a-.5)*.34)*.9);
+        nv=max(nv,smoothstep(.80,.93,nw.y*.86+ruvido*.55+(rr.a-.5)*.22)*.94); nv=max(nv,smoothstep(.70,.84,s2.x*.42+max(0.,nw.y)*.66+(r3.a-.5)*.30)*.9*smoothstep(.22,.55,nw.y));
         nv=max(nv,smoothstep(.86,1.,nw.y*.7+.12*max(0.,dot(nw.xz,vec2(-.8,.6)))+ruvido*.8+uFresca.x*.62)*step(.004,uFresca.x));
-        vec2 pelle=neveTrama(vM.xz,13.,.8)*.4; vec3 nNeve=normalize(nw*1.6+vec3(-pelle.x,.5,-pelle.y));
+        vec2 pelle=neveTrama(vM.xz,13.,.8)*.4; vec3 nNeve=normalize(mix(nw,normalize(vTonda),.8)*1.6+vec3(-pelle.x,.5,-pelle.y));
         float su=vSu+(r3.g-.5)*.20+(rr.r-.5)*.34, sale=1.-smoothstep(.02,.16,su-.26*max(0.,dot(normalize(vec3(nw.x,.001,nw.z)),vec3(-.8,0.,.6))));
         nNeve=normalize(mix(nNeve,normalize(vPiano+nw*.35-vec3(pelle.x,0.,pelle.y)),sale)); nv=max(nv,sale);
         float umido=(1.-nv)*smoothstep(.02,.35,tin.y), ombra_=mix(tin.x,1.,max(max(sale,nv*.45),mezza*.55));
         diffuseColor.rgb=mix(sasso_*(1.-.35*umido)*mix(.72,1.,ombra_)*mix(.7,1.,smoothstep(.0,.7,vSu)),vec3(.87,.885,.912)*(.96+.07*rr.r)*mix(.86,1.,ombra_),nv);`)
-      .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(mix(normalize(nw+vG*(dn*1.1+d2.zyx*vec3(-1.,1.,1.)*1.0+d3.zyx*vec3(-1.,1.,1.)*1.2)),nNeve,nv),0.)).xyz);')
+      .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(mix(normalize(nw+vG*(dn*1.3+d2*.6+d3.zyx*vec3(-1.,1.,1.)*1.2)),nNeve,nv),0.)).xyz);')
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=ombra_; reflectedLight.indirectSpecular*=ombra_*.8; reflectedLight.directDiffuse*=mix(.8,1.,ombra_);')
   }
   m.customProgramCacheKey = () => 'rocce'; return m
@@ -74,7 +80,7 @@ export function stampi(mondo, dati, forme, quanti) {
   }))
 }
 
-const T = 80, N = 9   // riquadri di 80 m come i massi; nove numeri per affioramento: x, y, z, misura, giro, inclinazione, forma, pendenza x, pendenza z
+const T = 80, N = 10   // riquadri di 80 m come i massi; dieci numeri per affioramento: x, y, z, misura, giro, inclinazione, forma, pendenza x, pendenza z, quota della neve
 export const AFFIORAMENTI = {
   /** Gli affioramenti di un riquadro: dove il rilievo vero e' roccia, sui salti ripidi e sulle creste. Mai sulle piste, sulle strade, sotto le funi. */
   affiora(i, j) {
@@ -96,8 +102,11 @@ export const AFFIORAMENTI = {
       if (ap.impianti.some((q) => { const dx = x - q.valle[0], dz = z - q.valle[1], t = dx * q.ux + dz * q.uz; return t > -40 && t < q.L + 40 && Math.abs(dx * q.uz - dz * q.ux) < 9 + r })) continue
       if (this.spazi?.some(([a, b, q]) => Math.hypot(a - x, b - z) < q + r + 2) || this.acquaVicina(x, z, r + 1)) continue
       if (out.some((_, k) => k % N === 0 && Math.hypot(out[k] - x, out[k + 2] - z) < (out[k + 3] + s) * 0.62)) continue   // si toccano, non si mangiano
-      const forma = pend > 0.6 ? (caso(cx + 3, cz + 77) < 0.8 ? 0 : 1) : cresta > 0.45 && caso(cx + 3, cz + 77) < 0.5 ? 1 : 2, base = [0.95, 0.32, 0.42][forma]
-      out.push(x, y, z, s, Math.atan2(-gx, -gz) + (caso(cx + 29, cz) - 0.5) * (pend > 0.35 ? 0.7 : 5), Math.max(-0.35, Math.min(0.35, Math.atan(pend) - Math.atan(base))), forma, gx, gz)
+      // il piede non resta per aria: dove sotto il pendio si spiana si scende con lui, e se lo scalino e' troppo si lascia stare
+      let vuoto = 0; for (let k = 0; k < 6; k++) { const q = Math.cos(k * 1.047) * s, w = Math.sin(k * 1.047) * s; vuoto = Math.max(vuoto, y + gx * q + gz * w - h(x + q, z + w)) }
+      if (vuoto > s * 0.75) continue
+      const forma = pend > 0.6 ? (caso(cx + 3, cz + 77) < (pend > 1.05 ? 0.97 : 0.88) ? 0 : 1) : cresta > 0.45 && caso(cx + 3, cz + 77) < 0.5 ? 1 : 2, base = [0.95, 0.32, 0.42][forma]
+      out.push(x, y - Math.max(0, vuoto - s * 0.12) * 0.75, z, s, Math.atan2(-gx, -gz) + (caso(cx + 29, cz) - 0.5) * (pend > 0.35 ? 0.7 : 5), Math.max(-0.4, Math.min(0.5, Math.atan(pend) - Math.atan(base))), forma, gx, gz, y)
     }
     f = new Float32Array(out); this.affioraPer.set(chiave, f)
     for (let k = 0; k < f.length; k += N) { const R = f[k + 3] * 1.4; for (let b = Math.floor((f[k + 2] - R) / 16); b <= Math.floor((f[k + 2] + R) / 16); b++) for (let a = Math.floor((f[k] - R) / 16); a <= Math.floor((f[k] + R) / 16); a++) { const c = b * 8192 + a; let l = this.pietre.get(c); if (!l) this.pietre.set(c, (l = [])); l.push([f[k], f[k + 2], f[k + 3], f[k + 4], f[k + 6]]) } }
@@ -126,7 +135,7 @@ export const AFFIORAMENTI = {
       for (let k = 0; k < f.length; k += N) {
         const d = Math.hypot(f[k] - x, f[k + 2] - z) - f[k + 3]; if (d > R) continue
         const l = d < V * 0.45 ? 0 : d < V * 2.2 ? 1 : 2; let t = l * 3 + f[k + 6]; while (t < 9 && n[t] >= this.scogli[t].instanceMatrix.count) t += 3; if (t > 8) continue
-        const g = this.scogli[t]; o.position.set(f[k], f[k + 1], f[k + 2]); o.rotation.set(f[k + 5], f[k + 4], 0); o.scale.setScalar(f[k + 3]); o.updateMatrix(); g.geometry.attributes.suolo.setXYZ(n[t], f[k + 7], f[k + 8], f[k + 1]); g.setMatrixAt(n[t]++, o.matrix)
+        const g = this.scogli[t]; o.position.set(f[k], f[k + 1], f[k + 2]); o.rotation.set(f[k + 5], f[k + 4], 0); o.scale.setScalar(f[k + 3]); o.updateMatrix(); g.geometry.attributes.suolo.setXYZ(n[t], f[k + 7], f[k + 8], f[k + 9]); g.setMatrixAt(n[t]++, o.matrix)
       }
     }
     this.scogli.forEach((g, t) => { g.count = n[t]; g.visible = n[t] > 0; g.instanceMatrix.needsUpdate = g.geometry.attributes.suolo.needsUpdate = true })
