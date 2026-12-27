@@ -202,7 +202,7 @@ export function livella(mondo) {
     mondo.q[n] += Math.max(-14, Math.min(14, h - 0.15 - mondo.q[n])) * (1 - t * t * (3 - 2 * t)) // in costa la strada si scava il suo posto
   }
   mondo.celleStrada = celle
-  spianaCase(mondo, meglio); sterra(mondo); piazze(mondo); dietro(mondo)
+  spianaCase(mondo, meglio); sterra(mondo); parchi(mondo, meglio); piazze(mondo); dietro(mondo)
   mondo.costaEnzian = costaEnzian(mondo)
 }
 
@@ -219,6 +219,23 @@ function piazze(mondo) {
       if (k > 9 || mondo.piste.vicina(X, Z, P).margine > -7) continue
       if (k > 0.5 && CASE_VERE.some(([p, q, e, f, t]) => { const C = Math.cos(t * Math.PI / 180), S = Math.sin(t * Math.PI / 180), dx = X - p, dz = Z - q; return Math.abs(dx * C - dz * S) < e / 2 + 1 && Math.abs(dx * S + dz * C) < f / 2 + 1 })) continue
       const t = Math.max(0, k - 1) / 8; mondo.q[n] += (h0 + (da === undefined ? Math.max(-w / 2, Math.min(w / 2, a)) : Math.max(0, Math.min(w / 2, a) - da)) * pende - mondo.q[n]) * (1 - t * t * (3 - 2 * t))
+    }
+  }
+}
+/** I parcheggi: seguono la strada per il lungo, ma di traverso sono un piano appena inclinato e senza gobbe del vento; sulla sede della strada non si tocca. */
+function parchi(mondo, strade) {
+  const M = mondo.M, P = {}, dolce = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t) }, casa = (X, Z) => CASE_VERE.some(([p, q, e, f, t]) => { const C = Math.cos(t * Math.PI / 180), S = Math.sin(t * Math.PI / 180), dx = X - p, dz = Z - q; return Math.abs(dx * C - dz * S) < e / 2 + 1 && Math.abs(dx * S + dz * C) < f / 2 + 1 })
+  for (const [x, z, w, d, g] of PARCHI) {
+    const c = Math.cos(g * Math.PI / 180), s = Math.sin(g * Math.PI / 180), dove = (u, v) => [x + u * c + v * s, z - u * s + v * c], R = Math.hypot(w, d) / 2 + 10, nu = Math.max(2, Math.round(w / 3)), nv = Math.max(2, Math.round(d / 2))
+    let T = 0, V = 0; const righe = Array.from({ length: nu + 1 }, (_, i) => { let t = 0; for (let j = 0; j <= nv; j++) { const v = (j / nv - 0.5) * d, h = mondo.grezza(...dove((i / nu - 0.5) * w, v)); t += h; T += v * h; V += v * v } return t / (nv + 1) })
+    const pende = Math.max(-0.045, Math.min(0.045, T / V)), liscia = righe.map((_, i) => { let t = 0, q = 0; for (let j = Math.max(0, i - 3); j <= Math.min(nu, i + 3); j++) { const p = 4 - Math.abs(i - j); t += righe[j] * p; q += p } return t / q })
+    const quota = (u, v) => { const k = Math.max(0, Math.min(nu - 1e-6, (u / w + 0.5) * nu)), i = Math.floor(k); return liscia[i] + (liscia[i + 1] - liscia[i]) * (k - i) + Math.max(-d / 2, Math.min(d / 2, v)) * pende }
+    for (let u = -w / 2 - 2; u <= w / 2 + 2; u += 2) for (let v = -d / 2 - 2; v <= d / 2 + 2; v += 2) { const [a, b] = dove(u, v); mondo.celleStrada.add(Math.floor(a / 4) * 8192 + Math.floor(b / 4)) }
+    for (let j = Math.ceil((z - R - M.z0) / M.passo); j <= (z + R - M.z0) / M.passo; j++) for (let i = Math.ceil((x - R - M.x0) / M.passo); i <= (x + R - M.x0) / M.passo; i++) {
+      if (i < 0 || j < 0 || i >= M.w || j >= M.h) continue
+      const X = M.x0 + i * M.passo, Z = M.z0 + j * M.passo, a = (X - x) * c - (Z - z) * s, b = (X - x) * s + (Z - z) * c, k = Math.hypot(Math.max(0, Math.abs(a) - w / 2 - 1.5), Math.max(0, Math.abs(b) - d / 2 - 1.5)), n = j * M.w + i, via = strade.get(n)?.d ?? 99
+      if (k > 7 || via < 2 || mondo.piste.vicina(X, Z, P).margine > -7 || casa(X, Z) || M.rifugi.some((r) => Math.hypot(X - r.p[0], Z - r.p[1]) < 15)) continue
+      mondo.q[n] += Math.max(-2.5, Math.min(2.5, quota(a, b) - mondo.q[n])) * (1 - dolce(k / 7)) * dolce((via - 1) / 4)
     }
   }
 }
@@ -784,6 +801,14 @@ export class Paese {
       for (const j of i ? [0, 2, 1, 0, 3, 2] : [0, 2, 1]) { B.p.push(...q[j].p); B.c.push(...q[j].c) }
     }
   }
+  /** Quanto si è lontani dal ciglio della strada più vicina (meno di zero: ci si è sopra) e a che quota sta lì l'asfalto. */
+  sede(a, b) {
+    if (!this.tratte) { this.tratte = new Map(); for (const v of this.vieStese ?? []) for (let k = 0; k < v.p.length - 1; k++) { if (!v.ok[k] && !v.ok[k + 1]) continue; const i0 = Math.floor(v.p[k][0] / 16) * 8192 + Math.floor(v.p[k][1] / 16); let c = this.tratte.get(i0); if (!c) this.tratte.set(i0, (c = [])); c.push([v, k]) } }
+    let m = [99, 0]; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [v, k] of this.tratte.get((Math.floor(a / 16) + i) * 8192 + Math.floor(b / 16) + j) ?? []) { const [x, z] = v.p[k], X = v.p[k + 1][0] - x, Z = v.p[k + 1][1] - z, t = Math.max(0, Math.min(1, ((a - x) * X + (b - z) * Z) / (X * X + Z * Z || 1))), d = Math.hypot(a - x - X * t, b - z - Z * t) - v.largo / 2; if (d < m[0]) m = [d, v.y[k] + (v.y[k + 1] - v.y[k]) * t] }
+    return m
+  }
+  /** Una macchina in (a, b) girata di G sta tutta fuori dalla strada, marciapiede compreso? */
+  fuoriStrada(a, b, G, o = 1.5) { const P = posa(a, b, G); return [[-0.95, -2.35], [0.95, -2.35], [0.95, 2.35], [-0.95, 2.35], [0.95, 0], [-0.95, 0]].every(([u, l]) => { const [i, , j] = P(u, 0, l); return this.sede(i, j)[0] > o }) }
   /** Un parcheggio d'inverno: asfalto e neve pressata che sfumano nel prato, il mucchio dello spazzaneve attorno, le macchine sul pendio che c'è. */
   parcheggio(S, x, z, w, d, g, pieno, pulito = false) {
     const giro = g * Math.PI / 180, P = posa(x, z, giro), W = w + 3, D = d + 3, nu = Math.ceil(W / 1.25), nv = Math.ceil(D / 1.25), seme = x * 0.13 + z * 0.07, asf = new THREE.Color(pulito ? 0x9b9b9a : 0x85878a), neve = new THREE.Color(0xc4cad3)
@@ -810,8 +835,10 @@ export class Paese {
     const file = d > 13 ? [-d / 2 + 2.6, d / 2 - 2.6] : [0], posti = [], su = new THREE.Vector3(), av = new THREE.Vector3(), lato = new THREE.Vector3()
     for (const [f, v] of file.entries()) for (let u = -w / 2 + 1.6; u < w / 2 - 1.2; u += 2.75) {
       const s = caso(u * 3.1 + x, f * 7 + z); if (s > pieno) continue
-      const [a, , b] = P(u, 0, v); if (this.margine(a, b) > -4 || capo(a, b) < 12) continue
-      const G = giro + (caso(s * 91) > 0.5 ? Math.PI : 0) + (caso(s * 37) - 0.5) * 0.1, m = this.ferma(a, b, G, s); if (m) posti.push({ m, seme: s * 997 })
+      const versi = d > 13 ? Array.from({ length: 12 }, (_, k) => -Math.sign(v) * k * 0.6) : Array.from({ length: 13 }, (_, k) => (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.5) // se la fila tocca la strada, la macchina arretra finché non è fuori; se non ci riesce, non c'è
+      const dv = versi.find((q) => { if (Math.abs(v + q) > d / 2 - 2.2) return false; const [a, , b] = P(u, 0, v + q); return this.fuoriStrada(a, b, giro) && !posti.some((o) => Math.abs(o.u - u) < 2.5 && Math.abs(o.v - v - q) < 5.1) }); if (dv === undefined) continue
+      const [a, , b] = P(u, 0, v + dv); if (this.margine(a, b) > -4 || capo(a, b) < 12) continue
+      const G = giro + (caso(s * 91) > 0.5 ? Math.PI : 0) + (caso(s * 37) - 0.5) * 0.1, m = this.ferma(a, b, G, s); if (m) posti.push({ m, seme: s * 997, u, v: v + dv })
     }
     this.macchine.aggiungi(posti)
   }
@@ -820,7 +847,7 @@ export class Paese {
     const Q = posa(a, b, G), h = (p, q) => { const [i, , j] = Q(p, 0, q); return this.suolo(i, j) }, ff = h(0, 1.4), rr = h(0, -1.4), dd = h(0.8, 0), ss = h(-0.8, 0), su = new THREE.Vector3(), av = new THREE.Vector3(), lato = new THREE.Vector3()
     if (Math.abs(ff - rr) > 0.5 || Math.abs(dd - ss) > 0.3 || this.mondo.M.rifugi.some((r) => Math.hypot(a - r.p[0], b - r.p[1]) < 15)) return null
     av.set(Math.sin(G) * 2.8, ff - rr, Math.cos(G) * 2.8).normalize(); lato.set(Math.cos(G) * 1.6, dd - ss, -Math.sin(G) * 1.6).normalize(); su.crossVectors(av, lato).normalize(); lato.crossVectors(su, av)
-    return new THREE.Matrix4().makeBasis(lato, su, av).scale(new THREE.Vector3(1, 1, 1).multiplyScalar(0.94 + 0.06 * caso(s, 4))).setPosition(a, (ff + rr) / 2 + su_, b)
+    return new THREE.Matrix4().makeBasis(lato, su, av).scale(new THREE.Vector3(1, 1, 1).multiplyScalar(0.94 + 0.06 * caso(s, 4))).setPosition(a, (ff + rr) / 2 + su_ + Math.max(0, ...[[-0.75, -1.35], [0.75, -1.35], [0.75, 1.35], [-0.75, 1.35]].map(([p, q]) => h(p, q) - (ff + rr) / 2 - (dd - ss) / 1.6 * p - (ff - rr) / 2.8 * q)) * 0.8, b) // si alza quanto basta perché nessuna ruota affondi
   }
   /** Dove ogni casa tiene la macchina (`sosta`, che serve anche ai solchi del vialetto) e le macchine davanti ai garage. */
   sottoCasa() {

@@ -279,5 +279,6 @@
   "rifugi/Edelweisshütte fuori": {"prima": 5, "dopo": 9, "foglio": "rifugi-dic-8-edelweiss-prima-dopo.jpg", "nota": "Ponte di larice a ventaglio, vetrate piegate, terrazza bassa, passerella e portale come dal satellite. Stimati i sostegni e il posto esatto del portale."},
   "paese/macchine": {"prima": 6, "dopo": 8, "foglio": "rifugi-20-macchine.jpg", "nota": "Targhe italiane inventate, cerchi e passaruota tondi, sale e fango sulla vernice opaca. I modelli di partenza restano semplici negli interni."},
   "paese/strada": {"prima": 6, "dopo": 8, "foglio": "rifugi-21-paese.jpg", "nota": "Marciapiede, strisce, fermata, lampioni, cartelli, sale e bagnato; gente che va in biglietteria, al pulmino e a spasso."},
-  "paese/vialetti": {"prima": 4, "dopo": 8, "foglio": "rifugi-22-vialetti.jpg", "nota": "Dalle porte si esce su un passaggio spalato fino alla strada; senza strada vicina restano pochi metri."}
+  "paese/vialetti": {"prima": 4, "dopo": 8, "foglio": "rifugi-22-vialetti.jpg", "nota": "Dalle porte si esce su un passaggio spalato fino alla strada; senza strada vicina restano pochi metri."},
+  "interni macchine e parcheggi": {"prima": 5, "dopo": 8, "foglio": "rifugi-23-interni-macchine.jpg", "nota": "abitacoli veri con oggetti, vetri che riflettono il paese, nessuna macchina sulla strada"}
 }

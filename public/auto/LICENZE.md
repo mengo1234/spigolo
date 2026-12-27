@@ -8,3 +8,6 @@ Modifiche: otto auto su undici, raddrizzate e unite in una maglia sola, tre live
 (li mette il gioco), targhe inventate e neve aggiunte. Sui modelli vicini il battistrada e la spalla
 del pneumatico sono stati arrotondati da 20 a 40 settori. Li preparano `strumenti/macchine.mjs`
 e `strumenti/pneumatici.mjs`; `strumenti/lamiera.mjs` arrotonda passaruota, cerchi, fari e spigoli della carrozzeria.
+
+Gli interni non sono del pacchetto: `strumenti/abitacoli.mjs` toglie dai modelli il fondo piatto dei vetri, i vecchi volanti, sedili e
+specchietti, e costruisce da zero cruscotto, volante, sedili, cinture, pannelli e oggetti dentro ogni macchina (`abitacoli.bin`).
