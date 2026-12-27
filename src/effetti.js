@@ -21,7 +21,8 @@ export class Effetti {
     this.mondo = mondo
     this.sp = new Spruzzi(scena, sole); this.tr = new Tracce(scena, mondo, sole)
     this.sp.contatto = new ContattoSci(scena, this.tr)
-    if (mondo.matNeve) { const p = {}; this.solchi = new Solchi(scena, mondo.matNeve, (x, z) => this.tr.quota(x, z), (x, z) => mondo.piste.vicina(x, z, p).margine); this.impronta = new Impronta(scena, mondo.matNeve, this.solchi.quota, this.solchi.margine); this.onda = new Onda(scena, mondo.matNeve, this.solchi.quota) } // la neve spostata davvero, solo nel mondo aperto
+    if (mondo.matNeve) { const p = {}; this.solchi = new Solchi(scena, mondo.matNeve, (x, z) => this.tr.quota(x, z), (x, z) => mondo.piste.vicina(x, z, p).margine); this.impronta = new Impronta(scena, mondo.matNeve, this.solchi.quota, this.solchi.margine); this.onda = new Onda(scena, mondo.matNeve, this.solchi.quota)
+      const I = this.impronta; I.scura = () => mondo.manto?.tinta ?? 0; this.solchi.sopra = (x, z) => (mondo.manto?.quota(x, z) ?? -1e9) - this.tr.quota(x, z); I.sopra = (x, z) => mondo.manto?.quota(x, z) ?? -1e9; I.toccato = (t) => mondo.colletti?.tieni(t); I.perso = (t) => mondo.colletti?.incidi(t, (q, x, z) => I.media(q, x, z)) } // la neve spostata davvero, solo nel mondo aperto
     this.zolle = new Zolle(scena, (x, z) => this.tr.quota(x, z), 460, { sp: this.sp })
     this.aria = 0; this.giu = false; this.botta = 0; this.colpo = 0
   }
@@ -37,8 +38,41 @@ export class Effetti {
    * Vale per sci e tavola; la forma viene da quanto si affonda e dal tonfo (atterraggio.js).
    */
   forzaTraccia(d) { return this.buca || this.esce ? -1 : !this.solchi?.tratto ? 1 : (d.affondo ?? 0) > 0.05 ? -1 : d.fonda ? 1 : 0.55 } // dove il solco è scavato il disegno si vede solo da lontano
+  /**
+   * La neve riportata davanti agli sci (i dossi di pali e alberi, i cumuli): non ci si passa attraverso, si sfonda. Gli sci la tagliano alla loro quota, impronta.js
+   * fa franare le pareti e alza gli orli, quello che si sposta vola via in grani e zolle, e spostarlo costa velocità: massa contro massa, come un urto.
+   */
+  sfonda(d, x, z, dir, mezzo, largo, traverso, davanti) {
+    const I = this.impronta, M = this.mondo.manto, prima = this.passato; this.passato = { x, z, dx: dir.x, dz: dir.z }; if (!M || !I) return false
+    const giu = d.affondo ?? 0, coda = -0.75, punta = Math.max(davanti, 0.3), lati = mezzo < 0.04 ? [0] : [-1, 1], r = 0.055 + 0.5 * Math.min(largo, 0.12), su = (a, b) => { const y = M.quota(a, b); return y < -1e8 ? 0 : Math.max(0, y - I.nuda(a, b)) }
+    if (giu <= 0.04 || (d.fresca ?? 0) <= 0.3) { // si prepara il posto un attimo prima, un quadretto per fotogramma: farne quattro insieme quando la punta entra nel dosso si sentirebbe
+      const Q = 1.12; avanti: for (const a of [punta, punta + 0.6, punta + 1.2, punta + 1.8]) for (const l of [-1, 1]) { const X = x + dir.x * a - dir.z * l * 0.3, Z = z + dir.z * a + dir.x * l * 0.3, i = Math.floor(X / Q), j = Math.floor(Z / Q); if (!I.dove.has(i * 65536 + j) && su(X, Z) > 0.014) { I.quadretto(i, j); break avanti } } }
+    let alto = 0; for (const l of lati) for (const a of [coda, 0, punta]) alto = Math.max(alto, su(x + dir.x * a - dir.z * l * mezzo, z + dir.z * a + dir.x * l * mezzo)); if (alto < 0.025) return false
+    if (giu > 0.04 && (d.fresca ?? 0) > 0.3) { // nella fresca il taglio lo fa già il canale (solchi.js), con le pareti alte fino alla cima del dosso
+      const via = prima ? Math.hypot(prima.x - x, prima.z - z) : 0; let m3 = 0; for (const l of lati) m3 += su(x + dir.x * punta - dir.z * l * mezzo, z + dir.z * punta + dir.x * l * mezzo) * r * 2 * Math.min(via, 1)
+      this.mondo.colletti?.segna(x, z); if (m3 > 1e-5) this.schizza(d, x, z, dir, mezzo, punta, Math.min(m3, 0.03)); return false }
+    this.solchi.azzera(); this.onda?.via(); this.onda && (this.ondaOra = false)
+    const P = prima && Math.hypot(prima.x - x, prima.z - z) < 2.5 ? prima : { x, z, dx: dir.x, dz: dir.z }, via = Math.hypot(P.x - x, P.z - z), passi = limita(Math.ceil(via / (traverso > 0.15 ? 0.07 : 0.35)), 1, 12); let m3 = 0
+    for (let s = 1; s <= passi; s++) { const k = s / passi, X = P.x + (x - P.x) * k, Z = P.z + (z - P.z) * k, dx = P.dx + (dir.x - P.dx) * k, dz = P.dz + (dir.z - P.dz) * k
+      for (const l of lati) { const ox = X - dz * l * mezzo, oz = Z + dx * l * mezzo; let da = 9, fino = -9
+        for (let q = 0; q <= 8; q++) { const a = coda + (punta - coda) * q / 8; if (su(ox + dx * a, oz + dz * a) > 0.014) { da = Math.min(da, a - 0.06); fino = Math.max(fino, a + 0.06) } } if (da > fino) continue // si taglia solo dove la neve riportata c'è: sulla pista battuta accanto resta la riga di sempre
+        da = Math.max(coda, da); fino = Math.min(punta, fino); const ax = ox + dx * da, az = oz + dz * da, bx = ox + dx * fino, bz = oz + dz * fino, ya = I.nuda(ax, az) - giu, yb = I.nuda(bx, bz) - giu
+        for (const a of traverso > 0.3 ? [da, (da + fino) / 2, fino] : [fino]) { const px = ox + dx * a, pz = oz + dz * a; m3 += Math.max(0, su(px, pz) - I.fondo(px, pz)) * r * 2 * via / passi * (traverso > 0.3 ? 1.6 : 1) }
+        I.premi(ax, ya + r, az, bx, yb + r, bz, r, 0.002, giu + 0.004); if (alto > 0.09 && su(ox, oz) > 0.05) I.premi(ox - dx * 0.16, I.nuda(ox, oz) - giu + 0.17, oz - dz * 0.16, ox + dx * 0.16, I.nuda(ox, oz) - giu + 0.17, oz + dz * 0.16, 0.085, 0, giu) } } // la lamina e lo scarpone
+    if (m3 > 1e-5) this.schizza(d, x, z, dir, mezzo, punta, Math.min(m3, 0.03)); return true
+  }
+  /** I metri cubi appena spostati in volo: grani, zolle e un po' di farina, avanti e ai lati. */
+  schizza(d, x, z, dir, mezzo, punta, m3) {
+    const a = d.corsa ?? d.rotta, cx = Math.sin(a), cz = -Math.cos(a), v = d.v; d.v *= 1 - Math.min(0.035, m3 * 190 / 95) // 190 kg al metro cubo contro chi scia
+    d.scossa = Math.max(d.scossa ?? 0, limita(m3 * v * 1.6, 0, 0.16)); const n = (q) => { const k = m3 * q * quota * limita(v / 7, 0.15, 1.5); return Math.floor(k) + (Math.random() < k % 1 ? 1 : 0) }
+    const lancia = (f) => { const l = Math.random() < 0.5 ? -1 : 1, t = tra(0, punta), X = x + dir.x * t - dir.z * l * mezzo, Z = z + dir.z * t + dir.x * l * mezzo, y = this.impronta.nuda(X, Z); f(X, y + tra(0.03, 0.14), Z, l, y) }
+    for (let i = Math.min(70, n(5200)); i > 0; i--) lancia((X, y, Z, l, g) => { const s = v * tra(0.35, 1.05), f = l * tra(0.3, 0.34 * v + 0.6); this.sp.lancia(X, y, Z, cx * s - cz * f, tra(0.4, 1.1 + 0.24 * v), cz * s + cx * f, tra(0.012, 0.04), GRANELLO, g) })
+    for (let i = Math.min(16, n(900)); i > 0; i--) lancia((X, y, Z, l) => { const s = v * tra(0.25, 0.85), f = l * tra(0.3, 0.22 * v + 0.5); this.zolle.lancia(X, y, Z, cx * s - cz * f, tra(0.5, 1 + 0.17 * v), cz * s + cx * f, taglia(0.009, 0.05), 9) })
+    for (let i = Math.min(6, n(300)); i > 0; i--) lancia((X, y, Z, l, g) => { const s = v * tra(0.2, 0.6); this.sp.lancia(X, y, Z, cx * s - cz * l * 0.7, tra(0.3, 1), cz * s + cx * l * 0.7, tra(0.1, 0.24), NUVOLA, g - 0.05, 0.6) })
+  }
   scava(d, x, z, dir, mezzo, largo, traverso, e, davanti = 0.9) {
     const S = this.solchi; if (!S) return
+    if (this.sfonda(d, x, z, dir, mezzo, largo, traverso, davanti)) return
     const E = this.esce; if (E) { // si è appena rialzato: nella farina esce dalla buca pestando la neve, e il canale ricomincia al ciglio
       if (Math.hypot(x - E.x, z - E.z) > 1.9 || (d.fresca ?? 0) < 0.35) this.esce = null
       else { S.azzera(); const y = S.quota(x, z) - (d.affondo ?? 0) + 0.12, D = 0.45; this.impronta.premi(x - dir.x * D, y, z - dir.z * D, x + dir.x * D, y, z + dir.z * D, 0.24, 0.02, 0.5); return this.impronta.aggiorna() } }
