@@ -8,10 +8,10 @@ export const scale = {
   wald: ['Waldhütte', [10.87,1.54,12.65], [8.52,.62,9.79], 40, .1],
   midls: ['Midls Kostn', [2.15,2.32,12.36], [3.43,1.02,13.96], 48, 1.11, 14.28],
   wasser: ['Wasserfaller Alm', [4.57,1.47,19.71], [3.08,.7,16.96], 44, .36],
-  jaufen: ['Jaufenalm', [2.03,1.49,14.75], [1,.62,12.07], 43, .26],
+  jaufen: ['Jaufenalm', [1.5,1.49,14.4], [0,.62,11.7], 43, .281],
   enzian: ['Enzianhütte', [-2.7,1.65,13.53], [0,.68,10.96], 41, .15],
   summit: ['Bergrestaurant Rinneralm', [-4.25,1.73,22.58], [-1.17,.73,18.16], 49, .10],
-  fleckner: ['Flecknerhütte', [2.41,1.29,15.35], [-.11,.7,12.37], 43, .19],
+  fleckner: ['Flecknerhütte', [-6.39,1.29,15.75], [-8.91,.7,12.77], 43, .27],
   stubn: ["Ratschingser Stub'n", [-3.88,1.52,12.17], [-2.06,.65,9.73], 43, .41]
 }
 const { riprendi } = await import('./rifugi-studio.mjs')

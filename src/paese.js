@@ -18,26 +18,26 @@ import { strade, materialiStrade, Tela, granito } from './strade.js'
 import { costaEnzian } from './costa-enzian.js'
 import { FERMATA, tettoFermata, bandieraNazione } from './fermata.js'
 
-/** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome. */
+/** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome; rastrelli [angolo dal davanti, metri]: da dove si cerca posto per le rastrelliere. */
 const POSTI = {
   Kalcheralm: { p: [1344, 245], g: -28, raggio: 19, piazzale: [12.5, -9, 14], alta: 10.8 },
   Saxnerhütte: { p: [-1140, 650], g: -12, raggio: 19, piazzale: [14, -10, 15], alta: 9.8 },
   Waldhütte: { p: [-170, 441], g: -30, raggio: 19, piazzale: [13, -7, 11], alta: 10 },
   'Midls Kostn': { p: [-158, -956], g: -25, alta: 17 },
   'Wasserfaller Alm': { p: [-606, 782], g: -63, raggio: 19, piazzale: [14, -9, 16], alta: 11.5 },
-  Edelweisshütte: { p: [1237, 1446], g: 59, alta: 10, dietro: [-2, 3.5, Math.PI - 0.3, 5.9, 12.5, 24, 3.85] }, // dietro: il prato che arriva al bordo del tetto [centro x, z, giro, dal muro, mezza larghezza, fin dove, quota]
-  'Panorama-Hütte': { p: [1316, 1349], g: 30, piazzale: [8, -6, 7], alta: 8.6 },
-  Jaufenalm: { p: [565, 1832], g: -35, alta: 13 },
+  Edelweisshütte: { p: [1232.4, 1450], g: 230, alta: 10, piazzale: [12, -8, 5], piane: [[-22, -10, 4.5, 5, 7], [9, -4, 5, 9, 1.4], [-19.5, 2.5, 6, 6, 4.4], [-5, 1.5, 11.5, 8, 3.4]], dietro: [-8, -8, 0.12, -0.9, 5, 12, 4.35] }, // dietro: il prato che arriva al bordo del tetto [centro x, z, giro, dal muro, mezza larghezza, fin dove, quota]
+  'Panorama-Hütte': { p: [1318.7, 1356.6], g: 116, piazzale: [8, -6, 7], alta: 8.6 },
+  Jaufenalm: { p: [564.2, 1836.3], g: -60, piazzale: [10, -6, 17.5], rastrelli: [-0.66, 18], alta: 13 },
   Enzianhütte: { p: [-139.5, 1556], g: -8, alta: 14.5 },
   'Bergrestaurant Rinneralm': { p: [68, 408], g: -10, raggio: 31, piazzale: [23, -17, 22], alta: 15.5 },
-  Flecknerhütte: { p: [-1432, 1448], g: 3, alta: 14 },
+  Flecknerhütte: { p: [-1432, 1448], g: 3, piazzale: [13, -5, 14], alta: 14 },
   "Ratschingser Stub'n": { p: [219, -1313], g: -20, piazzale: [9, -5, 10], alta: 11.5 },
   'Pizzeria zum Sepp': { p: [794, -1427], g: 10, alta: 17, piazzale: [9, -5, 8] },
   // il piazzale sta al livello della strada, non a metà pendio, e dietro il pendio è tagliato sotto le finestre della seconda fila: [x, z, raggio, sfumatura, quota] nelle coordinate del rifugio
   'Tenne Lodges': { p: [62, -1389], g: 12, alta: 25, piazzale: [17, -5, 6], piane: [...[-30, -20, -10, 0, 10, 20].map((x) => [x, -16.5, 9, 15, 3.2]), [-35, 3, 9, 7, -5.0], [-26, 3, 9, 7, -5.3], [-16, 3, 9, 7, -5.5], [28, 2, 12, 8, -6.3], [15, 2, 10, 7, -5.8], [-6, 3, 10, 7, -5.5], [5, 3, 10, 7, -5.5]] },
 }
 export function posaRifugi(rifugi) {
-  for (const r of rifugi) { const q = POSTI[r.n]; if (q) Object.assign(r, { p: [...q.p], rot: q.g * Math.PI / 180, raggio: q.raggio, piazzale: q.piazzale, alta: q.alta, dietro: q.dietro, piane: q.piane?.map(([x, z, ...o]) => { const g = q.g * Math.PI / 180, s = Math.sin(g), c = Math.cos(g); return [q.p[0] + x * c + z * s, q.p[1] - x * s + z * c, ...o] }) }) }
+  for (const r of rifugi) { const q = POSTI[r.n]; if (q) Object.assign(r, { p: [...q.p], rot: q.g * Math.PI / 180, raggio: q.raggio, piazzale: q.piazzale, rastrelli: q.rastrelli, alta: q.alta, dietro: q.dietro, piane: q.piane?.map(([x, z, ...o]) => { const g = q.g * Math.PI / 180, s = Math.sin(g), c = Math.cos(g); return [q.p[0] + x * c + z * s, q.p[1] - x * s + z * c, ...o] }) }) }
 }
 
 /** Le impronte da costruire: senza quelle che fanno già parte dei modelli dei rifugi. */
@@ -130,9 +130,9 @@ const PARCHI = [
   [-262, -1456, 26, 11, -5, 0.6], [358, -1433, 22, 9, 25, 0.6], [1244, 1419, 22, 14, 30, 0.8],
 ]
 
-// piazzali in piano allo stesso livello della strada: [x, z, largo, fondo, giro, [punto che dà la quota], pendenza lungo il largo]
+// piazzali in piano allo stesso livello della strada: [x, z, largo, fondo, giro, [punto che dà la quota], pendenza lungo il largo, da dove comincia a pendere]
 const PIAZZE = [
-  [1324.3, 1358.4, 29, 19.5, 30, [1316, 1349], -0.035], // davanti alla Panorama-Hütte, al passo
+  [1324.3, 1358.4, 29, 19.5, 30, [1318.7, 1356.6], -0.05, 4.5], // la Panorama-Hütte e il suo parcheggio al passo: in piano sotto la casa e i tavoli, poi scende con la statale
   [459.4, -1448.7, 21, 29, -60, [458, -1445], 0], // Via Colle, davanti alla Haus der Vereine
   [225.6, -1333, 21, 13.4, -20, [240, -1343], 0], // la strada sotto la Ratschingser Stub'n, un piano più in basso della sua terrazza
   [244, -1342, 31, 7.4, 2.5, [273.4, -1329.5], 0], // davanti alla biglietteria della cabinovia
@@ -206,7 +206,7 @@ export function livella(mondo) {
 /** I piazzali: un piano appena inclinato, raccordato al pendio in pochi metri senza scavare sotto le case. */
 function piazze(mondo) {
   const M = mondo.M, P = {}
-  for (const [x, z, w, d, g, rif, pende] of PIAZZE) {
+  for (const [x, z, w, d, g, rif, pende, da] of PIAZZE) {
     const h0 = mondo.grezza(...rif), c = Math.cos(g * Math.PI / 180), s = Math.sin(g * Math.PI / 180), R = Math.hypot(w, d) / 2 + 14
     for (let u = -w / 2 - 4; u <= w / 2 + 4; u += 2) for (let v = -d / 2 - 4; v <= d / 2 + 4; v += 2) mondo.celleStrada.add(Math.floor((x + u * c + v * s) / 4) * 8192 + Math.floor((z - u * s + v * c) / 4)) // spalato: niente cunette del vento
     for (let j = Math.ceil((z - R - M.z0) / M.passo); j <= (z + R - M.z0) / M.passo; j++) for (let i = Math.ceil((x - R - M.x0) / M.passo); i <= (x + R - M.x0) / M.passo; i++) {
@@ -214,7 +214,7 @@ function piazze(mondo) {
       const X = M.x0 + i * M.passo, Z = M.z0 + j * M.passo, a = (X - x) * c - (Z - z) * s, b = (X - x) * s + (Z - z) * c, k = Math.hypot(Math.max(0, Math.abs(a) - w / 2 - 3), Math.max(0, Math.abs(b) - d / 2 - 3)), n = j * M.w + i // tre metri di piano in più dell'asfalto
       if (k > 9 || mondo.piste.vicina(X, Z, P).margine > -7) continue
       if (k > 0.5 && CASE_VERE.some(([p, q, e, f, t]) => { const C = Math.cos(t * Math.PI / 180), S = Math.sin(t * Math.PI / 180), dx = X - p, dz = Z - q; return Math.abs(dx * C - dz * S) < e / 2 + 1 && Math.abs(dx * S + dz * C) < f / 2 + 1 })) continue
-      const t = Math.max(0, k - 1) / 8; mondo.q[n] += (h0 + Math.max(-w / 2, Math.min(w / 2, a)) * pende - mondo.q[n]) * (1 - t * t * (3 - 2 * t))
+      const t = Math.max(0, k - 1) / 8; mondo.q[n] += (h0 + (da === undefined ? Math.max(-w / 2, Math.min(w / 2, a)) : Math.max(0, Math.min(w / 2, a) - da)) * pende - mondo.q[n]) * (1 - t * t * (3 - 2 * t))
     }
   }
 }

@@ -1,5 +1,5 @@
-// Il padiglione dell'Edelweisshütte mantiene il riferimento di edelweiss()
-// in rifugi-veri. +z guarda la valle. Quote assolute nel sistema del rifugio.
+// Lamiere e portale dell'Edelweisshütte (edelweiss.js): x lungo il lato, z in fuori.
+// Quote assolute nel sistema del rifugio.
 import { cuscino } from './edile.js'
 
 // Profilato ad U contro il muro, con la faccia nascosta aperta. Su un
@@ -20,7 +20,7 @@ function lamiera(C, m, x, y, z, l, h, p) {
 
 // Un giunto di dilatazione fra le lastre di bordo e la lamiera ripiegata
 // sullo spigolo della soletta. Le teste in acciaio si vedono solo da vicino.
-function bordo(C, M, da, a, z, y, h, n) {
+export function bordo(C, M, da, a, z, y, h, n) {
   const x = (da + a) / 2, l = a - da
   lamiera(C, M.lamiera, x, y - 0.033, z + 0.015, l, 0.121, 0.063)
   lamiera(C, M.ferroA, x, y - h + 0.018, z + 0.013, l, 0.055, 0.052)
@@ -30,38 +30,6 @@ function bordo(C, M, da, a, z, y, h, n) {
       const u = da + k * l / n
       C.lista([u, y - h + 0.018, z + 0.002], [u, y - 0.074, z + 0.002], 0.024, 0.005, M.ferroA)
       for (const v of [u - 0.054, u + 0.054]) C.tondo([v, y - 0.043, z + 0.045], [v, y - 0.043, z + 0.056], 0.016, M.zinco, 6, 0.011, false)
-    }
-  })
-}
-
-export function bordoBelvedere(C, M) {
-  bordo(C, M, -13.3, 13.3, 5.8, 4.54, 0.51, 13)
-  bordo(C, M, 13.3, 21, 5.6, 4.53, 0.44, 4)
-  C.entro(21, 0, 0, Math.PI / 2, () => bordo(C, M, -5.6, 4, 0, 4.53, 0.44, 5))
-  // La soletta in aggetto rientra di 20 cm. Portiamo il parapetto fino al
-  // bordo e continuiamo il profilo nel risvolto fra le due parti.
-  C.scatola(7.7, 0.121, 0.206, M.lamiera, 17.15, 4.46, 5.688)
-  // Lo sguincio del vetro resta profondo 35 cm. La veletta continua anche
-  // all'angolo del portale, che prima restava aperto fra i due edifici.
-  C.scatola(0.438, 4.73, 1.5, M.antracite, -12.715, 1.924, 3.325)
-  lamiera(C, M.antracite, 0, 3.961, 4.382, 25.24, 0.156, 0.208)
-  for (const x of [-12.205, -4.05, 4.05, 12.205])
-    C.smussa([x, 0.245, 4.397], [x, 3.969, 4.397], 0.184, 0.203, M.lamiera, 0.012)
-  C.in(1, () => {
-    for (const x of [-8.1, 0, 8.1]) {
-      lamiera(C, M.lamiera, x, 0.664, 4.153, 7.724, 0.067, 0.453)
-      lamiera(C, M.zinco, x, 0.628, 4.355, 7.75, 0.055, 0.087)
-      // Una barra schermata, senza luci dinamiche, nella gola sopra i vetri.
-      C.scatola(6.6, 0.062, 0.11, M.ferroA, x, 4.008, 5.18)
-      C.scatola(6.39, 0.011, 0.036, M.luce, x, 3.973, 5.18)
-    }
-    // Piastre e camicie ai capi dei puntoni originali. Ogni boccola segue
-    // il proprio asse, anche dove i due tubi hanno inclinazioni diverse.
-    for (const z of [-2, 4]) for (const x of [16, 20.4]) {
-      const asse = t => [x - t * (x - 13.4), 4.1 - t * 7.1, z - t * 0.6]
-      C.scatola(0.712, 0.083, 0.519, M.ferroA, x - 0.086, 4.057, z)
-      C.tondo(asse(0.046), asse(0.007), 0.157, M.zinco, 10, 0.163, false)
-      C.tondo(asse(0.051), asse(0.045), 0.146, M.ferroA, 10, 0.16, false)
     }
   })
 }

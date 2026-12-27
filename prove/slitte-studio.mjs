@@ -16,8 +16,8 @@ const scene = {
   enzian: ['Enzianhütte', [2.52,1.46,3.58], [1.6,1.12,1.90], 42],
   midls: ['Midls Kostn', [-4.56,1.66,9.43], [-5.6,1.34,8.94], 66],
   saxner: ['Saxnerhütte', [5.91,1.5,2.4], [6.6,1.12,.28], 36],
-  jaufen: ['Jaufenalm', [1.9,1.52,6.15], [1.49,1.12,4.23], 39],
-  fleckner: ['Flecknerhütte', [4.03,1.43,6.12], [3.3,1.12,4.08], 37],
+  jaufen: ['Jaufenalm', [3.6,1.52,7.6], [4.2,1.12,5.4], 39],
+  fleckner: ['Flecknerhütte', [-9.4,1.43,4.4], [-7.1,1.12,3.7], 37],
 }
 const [out='prove/uscite/slitte', ...viste] = process.argv.slice(2)
 mkdirSync(out, { recursive:true })
@@ -75,7 +75,7 @@ try {
       await finito()
       livelli()
       const asfalto = nome === 'Panorama-Hütte'
-      const [x,y,z,g,dx,dz] = asfalto ? [2.215,.1714,4.518,-.33,-.03312,.0108]
+      const [x,y,z,g,dx,dz] = asfalto ? [2.215,.2603,4.518,-.33,0,0]
         : nome === 'Wasserfaller Alm' ? [9.6,.203,4.9,-.06,-.015,-.008] : [0,.095,0,0,0,0]
       suolo.position.set(x,y,z)
       suolo.rotation.set(-Math.atan(dz),g,Math.atan(dx),'YZX')
