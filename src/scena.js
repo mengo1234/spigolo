@@ -213,7 +213,7 @@ export class Scena {
     this.evid.f = Math.max(0, this.evid.f - dt / 2.6)
     this.tu.evidenzia(this.evid.parte, this.evid.f > 0 ? this.evid.f * (0.55 + 0.35 * Math.sin(this.t * 9)) : 0, this.evid.bene)
     if (this.modo === 'libero') {
-      this.scorri(dt, posa); this.fxAp.sp.eroe.copy(this.tu.gruppo.position).y += 0.9; this.fxAp.sp.aggiorna(dt, this.c.position); this.meteoAp.aggiorna(dt, this.c, this.t); this.ap.mossa.passo(dt, this.d.x, this.d.z)
+      this.scorri(dt, posa); this.fxAp.sp.eroe.copy(this.tu.gruppo.position).y += 0.9; this.fxAp.sp.aggiorna(dt, this.c.position); this.meteoAp.aggiorna(dt, this.c, this.t); this.ap.mossa.passo(dt, this.d.x, this.d.z); this.fxAp.ricorda(this.d.x, this.d.z)
       this.velo(this.giro.salita ? 0.2 : 0.3 + 0.7 * liscio(7, 23, this.d.v))
       this.ap.aggiorna(this.c, this.tu.gruppo.position, this.t)
       return this.disegna(dt)

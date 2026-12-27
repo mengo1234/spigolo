@@ -1,5 +1,6 @@
 // Quello che gli sci fanno alla neve: ventaglio dalla lamina in curva, muro di neve in frenata, sbuffo allo
 // stacco e botto all'atterraggio, nuvola pesante nella fresca, polvere nelle cadute. E le tracce che restano.
+import { MEMORIA, Memoria } from './memoria-neve.js'
 import { neveGobbe } from './gobbe-fisica.js'
 import { limita } from './corpo.js'
 import { Spruzzi, GRANELLO, NUVOLA } from './spruzzi.js'
@@ -22,13 +23,16 @@ export class Effetti {
     this.sp = new Spruzzi(scena, sole); this.tr = new Tracce(scena, mondo, sole)
     this.sp.contatto = new ContattoSci(scena, this.tr)
     if (mondo.matNeve) { const p = {}; this.solchi = new Solchi(scena, mondo.matNeve, (x, z) => this.tr.quota(x, z), (x, z) => mondo.piste.vicina(x, z, p).margine); this.impronta = new Impronta(scena, mondo.matNeve, this.solchi.quota, this.solchi.margine); this.onda = new Onda(scena, mondo.matNeve, this.solchi.quota)
-      const I = this.impronta; I.scura = () => mondo.manto?.tinta ?? 0; this.solchi.sopra = (x, z) => (mondo.manto?.quota(x, z) ?? -1e9) - this.tr.quota(x, z); I.sopra = (x, z) => mondo.manto?.quota(x, z) ?? -1e9; I.toccato = (t) => mondo.colletti?.tieni(t); I.perso = (t) => mondo.colletti?.incidi(t, (q, x, z) => I.media(q, x, z)) } // la neve spostata davvero, solo nel mondo aperto
+      const I = this.impronta; I.scura = () => mondo.manto?.tinta ?? 0; this.solchi.sopra = (x, z) => (mondo.manto?.quota(x, z) ?? -1e9) - this.tr.quota(x, z); I.sopra = (x, z) => mondo.manto?.quota(x, z) ?? -1e9; I.toccato = (t) => mondo.colletti?.tieni(t); I.perso = (t) => mondo.colletti?.incidi(t, (q, x, z) => I.media(q, x, z)); I.ricordi = new Map(); I.quanti = () => MEMORIA.buche; this.solchi.ricorda(Memoria); this.tr.ricorda(Memoria) } // la neve spostata davvero, solo nel mondo aperto
     this.zolle = new Zolle(scena, (x, z) => this.tr.quota(x, z), 460, { sp: this.sp })
     this.aria = 0; this.giu = false; this.botta = 0; this.colpo = 0
   }
 
   /** Quante particelle e quanto a lungo restano le tracce, secondo il livello di qualità. */
   quanto(particelle, tracce) { quota = particelle; this.sp.tetto(particelle); this.tr.lunga(tracce * 2.3); this.solchi?.lunga(tracce * 0.38); this.zolle.lunga(340 * particelle); this.impronta?.lunga(28 + 30 * particelle) }
+
+  /** A ogni fotogramma, con gli sci o a piedi: attorno a (x, z) torna in vista la neve già segnata (memoria-neve.js). */
+  ricorda(x, z) { const s = this.mondo.nevicata?.scesa ?? 0; this.solchi?.memoria?.aggiorna(x, z, s); this.tr.memoria?.aggiorna(x, z, s); this.impronta?.richiama(x, z) }
 
   /** La matita si alza: traccia e canale finiscono qui. */
   alza(aperta = false) { this.tr.azzera(); this.solchi?.azzera(aperta) }

@@ -72,7 +72,7 @@ export class Colletti {
   incidi(t, media) {
     for (const [k, w] of this.tenuti) { if (!w.t.delete(t)) continue; const f = w.f; if (!f) continue // anche se nel frattempo si è lontani
       const n = f.lati * f.giri; let G = this.incisi.get(k), tocca = false; if (G?.length !== n) G = new Float32Array(n)
-      for (let q = 0; q < n; q++) { const m = media(t, f.P[q * 3], f.P[q * 3 + 2]); if (m < -0.004) { G[q] += m; tocca = true } }
+      for (let q = 0; q < n; q++) { const m = media(t, f.P[q * 3], f.P[q * 3 + 2]); if (m < -0.004) { G[q] = Math.min(G[q], m); tocca = true } }
       if (tocca) { this.incisi.set(k, G); for (const c of [...this.note.keys()]) if (c.startsWith(k + ',')) this.note.delete(c); this.x = 1e9 } }
   }
 

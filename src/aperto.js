@@ -279,7 +279,7 @@ export class Aperto {
           vec3 nm=normalize(mix(normalize(vN),normalize(vec3(-ril.x,1.,-ril.y)),medio)); float smossa=smoothstep(5.,6.,vD.y), ripido=(1.-nm.y)*(1.-smossa);   // smossa: le pareti dei canali scavati dagli sci (solchi.js) sono neve, non roccia
           vec3 goL=gobbeLontane_(vM.xz,length(nm.xz)/max(.2,nm.y),uGobbe*bt*smoothstep(1.,4.,marg)*smoothstep(95.,140.,dst)*(1.-smoothstep(380.,900.,dst))), go=vGo*(1.-smoothstep(95.,140.,dst))+goL;   // le gobbe: vicino i vertici veri, lontano il disegno
           vec4 ru=texture2D(uRumore,vM.xz/53.);
-          float aspro=max(max(0.,carta.r*1.067-.067)*(.9+smoothstep(.1,.24,ripido)*.9), smoothstep(.215,.32,ripido+(ru.r-.5)*.15-acc*.10*medio)*smoothstep(0.,.063,carta.r));
+          float aspro=max(max(0.,carta.r*1.067-.067)*(.9+smoothstep(.1,.24,ripido)*.9), smoothstep(.215,.32,ripido+(ru.r-.5)*.15-acc*.10*medio)*smoothstep(0.,.063,carta.r)); aspro*=1.-smossa;
           float presso=1.-smoothstep(150.,560.,dst);
           if(aspro>.075){ vec4 q1=ru3(vM,nm,1./53.), q2=ru3(vM,nm,1./13.);
             aspro+=((q1.g-.5)*.8+(q2.b-.5)*.45)*smoothstep(0.,.2,aspro);      // contorni frastagliati

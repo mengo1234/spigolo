@@ -5,6 +5,7 @@
 // ricompaiono da sole quando il canale vecchio finisce.
 import * as THREE from 'three'
 import { limita } from './corpo.js'
+import { sottopelle } from './neve-mossa.js'
 
 const C = 18, M = C / 2, L = 4, PASSO = 0.2, DAVANTI = 5 // punti di una sezione, del coperchio, metri fra due sezioni, sezioni vive davanti ai piedi
 const ORDINE = -30 // il canale; chi scia −29, il coperchio −28
@@ -27,7 +28,7 @@ export class Solchi {
     this.indici()
     this.m = new THREE.Mesh(g, materia); this.m.receiveShadow = this.m.castShadow = true; this.m.renderOrder = ORDINE
     const invisibile = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); invisibile.userData.insieme = [0, 0]
-    this.k = new THREE.Mesh(c, invisibile); this.k.renderOrder = ORDINE + 2
+    this.k = new THREE.Mesh(c, invisibile); this.k.renderOrder = ORDINE + 2; sottopelle(this.k, c) // di striscio, oltre un dosso, il coperchio sporge: sotto ci vuole neve, non il vuoto
     for (const o of [this.m, this.k]) { o.frustumCulled = false; o.visible = false; o.matrixAutoUpdate = false; o.userData.senzaPiede = true; scena.add(o) }
     this.q = new Float32Array(C); this.h = new Float32Array(C); this.scesa = 0; this.visto = new Float32Array(n); this.portata = new Uint8Array(n); this.giro = 0 // quanta neve era già caduta quando si è scavato lì
   }
@@ -52,8 +53,17 @@ export class Solchi {
   }
   /** Quanta neve riportata c'è sul terreno (i dossi di colletti.js, i cumuli): `sopra` la mette effetti.js. Le pareti del canale arrivano fin lassù, il fondo resta dov'è. */
   in_piu(x, z) { return this.sopra ? Math.max(0, this.sopra(x, z)) : 0 }
+  /** Da adesso quello che esce dall'anello non si perde: lo tiene memoria-neve.js. */
+  ricorda(Memoria) {
+    const M = this.memoria = new Memoria({ quale: 'canale', pelle: [1], lungo: 20, giunta: 1, margine: 30, quota: this.quota, maglie: [this.m, this.k], attributi: [[this.P, C * 3, 0, 'position'], [this.N, C * 3, 0, 'normal'], [this.D, C * 3, 0, 'dati'], [this.K, L * 3, 1, 'position']],
+      indici: [(k, g) => { for (let j = 0; j < C - 1; j++) { const a = k * C + j, b = a + C; g.push(a, a + 1, b, b, a + 1, b + 1) } }, (k, c) => { const i = k * L, l = i + L; c.push(i, i + 1, l, l, i + 1, l + 1, i + 2, i + 3, l + 2, l + 2, i + 3, l + 3) }] })
+    M.chiudi = ([P, , D, K], capi) => { for (const [k, v] of [[1, 0], [2, 20]]) if (capi & k) { // la sezione in cima si raccoglie in un punto a filo di neve
+      const a = v * C * 3, b = a + (C - 1) * 3, x = (P[a] + P[b]) / 2, z = (P[a + 2] + P[b + 2]) / 2, y = this.quota(x, z) + this.in_piu(x, z) - 0.05
+      for (let i = 0; i < C; i++) { P[a + i * 3] = x; P[a + i * 3 + 1] = y; P[a + i * 3 + 2] = z; D[a + i * 3 + 1] = 6 } for (let i = 0; i < L; i++) { const q = (v * L + i) * 3; K[q] = x; K[q + 1] = y; K[q + 2] = z } } }
+    M.riempi = (q, A, resta) => { if (q === 0) for (let i = 0; i < A.length; i += 3) { const y = this.quota(A[i], A[i + 2]), h = A[i + 1] - y; if (h > -1.2 && !(this.in_piu(A[i], A[i + 2]) > 0.01)) A[i + 1] = y + h * resta } else if (q === 2) for (let i = 2; i < A.length; i += 3) A[i] *= resta }
+  }
   /** Quante sezioni restano, secondo il livello di qualità. */
-  lunga(n) { n = Math.min(this.n, n | 0); if (n === this.usa) return; this.svuota(); this.usa = n; this.indici() }
+  lunga(n) { n = Math.min(this.n, n | 0); n -= n % 20; if (n === this.usa) return; if (!this.vuoto) this.memoria?.salvaTutto(this.usa, this.visto); this.svuota(); this.usa = n; this.indici() }
   svuota() { this.fine = null; this.P.array.fill(0); this.K.array.fill(0); this.manda(0, this.n, this.n); this.testa = 0; this.tratto = null; this.vuoto = true; this.m.visible = this.k.visible = false }
   /** Gli sci si staccano dalla neve: il canale finisce lì, con la sua parete davanti. */
   azzera(aperta = false) {
@@ -70,7 +80,7 @@ export class Solchi {
     let T = this.tratto; if (o.prof < (T ? 0.006 : 0.015) && !(o.mucchio > 0.03)) return this.azzera()
     if (T && Math.hypot(o.x - T.o.x, o.z - T.o.z) > 3) { this.azzera(); T = null }
     if (this.vuoto) { this.vuoto = false; this.m.visible = this.k.visible = true } // i programmi sono già pronti: scena.js li prepara anche per le cose nascoste
-    const prima = this.testa
+    this.memoria?.salva(this.testa, this.usa, this.visto); const prima = this.testa
     if (!T) { T = this.tratto = { o: { ...o }, da: this.testa }; const D = o.davanti ?? 0.9
       if (o.aperto) { const q = { ...o, x: o.x - o.dx * 0.35, z: o.z - o.dz * 0.35 }; this.apre(q) } else { // si esce da un'altra buca
       this.chiusa(this.testa, o, -D - 0.12); this.testa = this.dopo(1) // si comincia con una parete: la neve era intera fino a qui
@@ -113,7 +123,7 @@ export class Solchi {
       const j = i < M ? i : C - 1 - i, q = (k * C + i) * 3, x = o.x + px * Q[i], z = o.z + pz * Q[i]
       const su_ = V[0] || V[1] || colmo ? this.in_piu(x, z) * (j < 4 || (due && j > 6) ? 1 : 1 - forza * (j === 4 ? 0.55 : 1)) : 0
       P[q] = x; P[q + 1] = this.quota(x, z) + H[i] + su_; P[q + 2] = z
-      A[q] = 0.013; A[q + 1] = j < 2 && !o.viva ? mar : 6; A[q + 2] = j < 4 ? 0 : (due && j > 6 ? 0 : Math.min(1.5, D * 3.6) * (j === 4 ? 0.5 : 1)) // sul fondo arriva meno cielo; 6 = neve smossa, vedi aperto.js
+      A[q] = 0.013; A[q + 1] = j < 2 && !o.viva && mar > 1 ? mar : 6; A[q + 2] = j < 4 ? 0 : (due && j > 6 ? 0 : Math.min(1.5, D * 3.6) * (j === 4 ? 0.5 : 1)) // sul fondo arriva meno cielo; 6 = neve smossa, vedi aperto.js
     }
     this.portata[k] = Math.max(V[0], V[1], colmo) > 0.015 ? 1 : 0
   }
