@@ -331,5 +331,7 @@
   "percorsi/portali": {"prima": 4, "dopo": 8, "foglio": "steccati-portali.jpg", "nota": "Corteccia, anelli sulla testa segata, sassi scolpiti, tabella di tavole. Il fusto è liscio di profilo: la corteccia è disegnata, non scavata."},
   "rifugi/braciere Rinneralm": {"prima": 3, "dopo": 8.5, "foglio": "steccati-portali.jpg", "nota": "Fuoco a lingue, tizzoni, cappa e piastre imbullonate. La fiamma non illumina ancora la gente attorno."},
   "esterni/bandiere": {"prima": 3, "dopo": 8.5, "foglio": "bandiere-vento.jpg", "nota": "Stoffa cucita che pende con la calma, si apre con la brezza e si tende in bufera. Quella di un'asta non tocca mai l'asta né si attorciglia."},
-  "festa/lampadine e pali": {"prima": 4, "dopo": 8, "foglio": "bandiere-vento.jpg", "nota": "Vetro dipinto col portalampada, pali di larice con la corteccia. Le lampadine non colorano ancora le assi sotto."}
+  "festa/lampadine e pali": {"prima": 4, "dopo": 8, "foglio": "bandiere-vento.jpg", "nota": "Vetro dipinto col portalampada, pali di larice con la corteccia. Le lampadine non colorano ancora le assi sotto."},
+  "rifugi/finestre di notte": {"prima": 2, "dopo": 8.5, "foglio": "notte-lumi.jpg", "nota": "Stanze calde che si leggono da fuori, qualche finestra dorme. Prima spente o bruciate a macchie."},
+  "rifugi/fuochi, lanterne e stufe": {"prima": 3, "dopo": 8, "foglio": "notte-lumi.jpg", "nota": "Schiariscono neve, muri e gente e il fuoco trema. Non fanno ombre proprie."}
 }
