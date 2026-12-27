@@ -3,12 +3,12 @@
 import sys, urllib.parse, math, random
 # faccia, luce, chiaro (lato sinistro), ombra (destra), basso, fianco, fondo del fianco
 TINTE = {
- 'neve':  ('#f3f7f9', '#ffffff', '#ffffff', '#c9d8e1', '#b3c7d3', '#8ba6b6', '#6f8b9c'),
- 'brace': ('#f4501f', '#ffb27d', '#ff7c42', '#cf3a10', '#b52d08', '#8a2004', '#651501'),
- 'notte': ('#16384b', '#5d8ba3', '#2c5a71', '#0f2938', '#0b202d', '#06151e', '#030c12'),
+ 'neve': ('#f5f6f8', '#ffffff', '#ffffff', '#d3d8e0', '#bcc3ce', '#8f99a8', '#737d8c'),
+ 'brace': ('#f08a12', '#ffd8a0', '#ffac4c', '#cf6f06', '#b25c02', '#8a4502', '#653101'),
+ 'notte': ('#27354a', '#7c8ba3', '#415370', '#1b2636', '#151e2b', '#0e151f', '#080c12'),
  'bosco': ('#1f9d5a', '#8fe8b0', '#40c07b', '#167a44', '#10653a', '#0a4727', '#06331b'),
  'oro':   ('#ffc531', '#fff0ae', '#ffdc6c', '#e09a12', '#c57f08', '#8f5a04', '#6b4202'),
- 'ghiaccio': ('#a9dcec', '#f2fcff', '#d2f0f8', '#77b9cf', '#5ea3bb', '#3d7d95', '#2c6278'),
+ 'ghiaccio': ('#ccd4e0', '#ffffff', '#e6eaf1', '#a2aec0', '#8b98ac', '#67758b', '#505d71'),
  'rosso': ('#d92a24', '#ff9a8c', '#f0564b', '#a81a16', '#8f1310', '#650a08', '#480504'),
 }
 W, S, B, P = 120, 40, 9, 12   # lato, fetta, smusso, profondita' del fianco
@@ -38,7 +38,7 @@ def neve():
     giu = [(w - 4, 27)]; x = w - 6
     while x > 10: p = random.choice([10, 14, 19, 24]); q = random.choice([5, 8, 12, 16]); giu.append((x, 27, x - p / 2, 27 + q * 1.3, max(6, x - p), 27)); x -= p
     d = 'M' + ' L'.join(f'{a:.1f} {b:.1f}' for a, b in su) + ''.join(f' L{g[0]:.1f} {g[1]:.1f}' if len(g) == 2 else f' Q{g[2]:.1f} {g[3]:.1f} {g[4]:.1f} {g[5]:.1f}' for g in giu) + 'Z'
-    return f'<path fill="#06151e" fill-opacity=".28" transform="translate(1 4)" d="{d}"/><path fill="#a9c8d8" d="{d}"/><path fill="#fff" transform="translate(0 -3.2)" d="{d}"/>'
+    return f'<path fill="#0e151f" fill-opacity=".28" transform="translate(1 4)" d="{d}"/><path fill="#b9c1cd" d="{d}"/><path fill="#fff" transform="translate(0 -3.2)" d="{d}"/>'
 r = ['/* Fatto da strumenti/blocchi.py: non modificare a mano. */', ':root {'] + [f'  --b-{t}: {svg(blocco(t))};' for t in TINTE] + [f'  --b-vetro: {svg(blocco("notte", .8))};', f'  --b-coltre: {svg(neve(), 300, 46)};', '}']
 COLLE = lambda c: svg(f'<path fill="{c}" d="M0 40V25C60 6 104 8 160 17S262 31 330 15 452-3 520 9 612 27 700 17 760 14 800 20V40Z"/>', 800, 40).replace("viewBox=", "preserveAspectRatio='none' viewBox=")
 r[-1:] = [f'  --b-colle: {COLLE("#000")};', '}']
