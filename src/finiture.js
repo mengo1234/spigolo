@@ -2,7 +2,7 @@
 // ghiaccioli, giunti coi rivetti sui gusci, travi a doppio T con le piastre imbullonate, la cisterna, l'officina dentro le rimesse.
 // Tutto passa dal cantiere di stazioni.js: C.add per le masse, C.minuto per quello che esiste solo da vicino.
 import * as THREE from 'three'
-import { griglia, gomiti, asta, sfoltisci } from './veicoli.js'
+import { griglia, gomiti, asta } from './veicoli.js'
 
 const PI = Math.PI, box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cil = (r, h, k = 12, r2 = r) => new THREE.CylinderGeometry(r, r2, h, k)
 const sorte = (n) => { const v = Math.sin(n * 91.7 + 2.3) * 43758.5453; return v - Math.floor(v) }
@@ -53,7 +53,7 @@ export function liscio(righe, n = 3) {
   for (let k = 0; k < righe.length - 1; k++) for (let i = 0; i < n; i++) { const p = c.getPoint((k + i / n) / (righe.length - 1)); out.push([p.x, p.y]) }
   out.push(righe.at(-1)); return out
 }
-const SU = new THREE.Vector3(0, 1, 0), verso = new THREE.Vector3(), giro = new THREE.Euler(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4()
+const SU = new THREE.Vector3(0, 1, 0), verso = new THREE.Vector3(), giro = new THREE.Euler(), _q = new THREE.Quaternion()
 /** La testa di un rivetto: sei facce tonde e niente fondo, si vede solo da davanti. */
 function bottone(r, h) { const g = new THREE.ConeGeometry(r, h, 6, 1, true), I = [], k = g.index.array, p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < k.length; i += 3) { const [a, b, c] = [k[i], k[i + 1], k[i + 2]], u = (q) => Math.hypot(p.getX(q), p.getZ(q)) < 1e-6; if (+u(a) + +u(b) + +u(c) < 2) I.push(a, b, c) } g.setIndex(I); for (let i = 0; i < n.count; i++) if (p.getY(i) > 0) n.setXYZ(i, 0, 1, 0); return g.translate(0, h / 2, 0) }
 /** Il guscio com'è montato: pannelli con la guarnizione nella fuga e i rivetti ai due lati, il profilo di alluminio sul labbro, gli sportelli da ispezione. */
@@ -154,19 +154,8 @@ export function pavimento(C, { x, z, w, d }, cima) {
   let y = 0.08; for (let a = -0.45; a < 0.5; a += 0.1) for (let b = -0.48; b < 0.5; b += 0.08) y = Math.max(y, C.suolo(x + a * w, z + b * d) + 0.27) // il manto nel gioco sta una ventina di centimetri sopra la quota nuda
   y = Math.min(y, cima); C.add([[box(w - 0.24, 0.5, d - 0.24), x, y - 0.25, z]], C.dentro(C.cemento2), false); return y
 }
-/** Le cabine ferme in deposito: quelle vere entro `soglia` metri davanti a chi guarda, le sagome oltre. Una chiamata per materiale, qualunque sia il numero. */
-export function parcheggio(G, posti, F, m, soglia = 8, massimo = 4) {
-  const M = posti.map(([x, y, z]) => new THREE.Matrix4().makeTranslation(x, y, z)), ist = (g, mat, n) => { const o = new THREE.InstancedMesh(g, mat, n); o.receiveShadow = true; o.frustumCulled = false; G.add(o); return o }
-  const lontane = ist(F.lontano, m.scocca, posti.length), vere = [[F.ferro, m.ferro], [F.morsa, m.morsa], [F.guscio, m.scocca], [F.nero, m.sedile], [F.ante[0], m.scocca], [F.ante[1], m.scocca], [F.vetro, m.vetro], [F.vetriAnte[0], m.vetro], [F.vetriAnte[1], m.vetro]].map(([g, q]) => { const o = sfoltisci(ist(g, q, massimo)); o.count = 0; o.visible = false; o.userData.fino = 3; return o })
-  M.forEach((q, i) => lontane.setMatrixAt(i, q)); const p = new THREE.Vector3(); let prima = ''
-  lontane.onBeforeRender = (r, s, cam) => {
-    p.setFromMatrixPosition(cam.matrixWorld); G.worldToLocal(p); cam.getWorldDirection(verso).transformDirection(_m.copy(G.matrixWorld).invert()); const D = posti.map(([x, y, z], i) => [Math.hypot(x - p.x, y - 2.6 - p.y, z - p.z) + ((x - p.x) * verso.x + (z - p.z) * verso.z < -1.5 ? 99 : 0), i]).sort((a, b) => a[0] - b[0]), qui = D.filter(([d], k) => d < soglia && k < massimo), chi = qui.map((q) => q[1]).sort((a, b) => a - b), chiave = chi.join()
-    for (const o of vere) o.userData.vicino = Math.max(0, D[0][0] - 1.6)
-    if (chiave === prima) return; prima = chiave; const set = new Set(chi); let n = 0
-    M.forEach((q, i) => { if (!set.has(i)) lontane.setMatrixAt(n++, q) }); lontane.count = Math.max(1, n); lontane.instanceMatrix.needsUpdate = true
-    for (const o of vere) { chi.forEach((i, k) => o.setMatrixAt(k, M[i])); o.count = chi.length; o.visible = chi.length > 0; o.instanceMatrix.needsUpdate = true }
-  }
-}
+// Solo il salone. Il cambio delle cabine deve precedere la raccolta delle maglie.
+export { parcheggio } from './cabine-deposito.js'
 /** Dentro una rimessa: il pavimento di cemento col canale di scolo, scaffali, banco da lavoro, fusti, ruote di ricambio, un bancale. */
 export function officina(C, { x, z, w, d }, y0) {
   const y = pavimento(C, { x, z, w, d }, y0 - 1.3), D = (m) => C.dentro?.(m) ?? m, u = x + w / 2 - 0.95, v = z - d / 2 + 0.95, ferro = [], legno = [], casse = [[], [], []], neri = [], blu = [], giallo = []
