@@ -57,3 +57,22 @@ for (const [nome, [tipo, base, secondo, terzo, seme]] of colori) {
     console.log(nome, d, g.children.length, tri)
   }
 }
+
+const { cappelloDialogo } = await import('../src/berretti.js')
+const { metti, qualita } = await import('../src/qualita.js')
+const camera = new THREE.PerspectiveCamera()
+for (const livello of ['leggera','media','alta','ultra','estrema']) {
+  metti(livello)
+  for (const cappello of ['colbacco','corna']) {
+    const g = cappelloDialogo({ cappello })
+    for (const [d, fine] of [[.2,0],[2,1],[20,2],[.2,0]]) {
+      camera.position.z = d
+      camera.updateMatrixWorld()
+      if (g.isLOD) g.update(camera)
+      const attivi = g.isLOD ? g.children.filter(o => o.visible) : [g]
+      assert.equal(attivi.length,1)
+      assert.equal(attivi[0].userData.dettaglio,Math.max(fine,qualita.ora.corpo))
+    }
+    g.userData.libera()
+  }
+}
