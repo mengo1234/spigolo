@@ -107,3 +107,22 @@ Foglio: `prove/fogli/natura-puliti.jpg`.
 
 A rifugi e paese: in `src/disegni.js` ho abbassato solo le forze di colature, umido e legno ingrigito (tre righe dopo «le pareti si sporcano»). Non rialzatele.
 A impianti: in `src/materia.js`, `src/stazioni.js` e `src/veicoli.js` ho toccato solo le forze dello sporco, non le forme né la neve posata.
+
+## Rifugi e stazioni da fuori (27 dicembre 2026)
+
+**Insegne.** Le scritte erano stampe piatte. Ora sono lettere vere: scatolate con lo smusso, o scavate nel legno, su tavole sagomate coi bulloni e i faretti a collo d'oca. Le forme vengono da caratteri liberi (`strumenti/lettere.py` → `src/lettere-forme.js`), le costruisce `src/lettere.js`. Dove il segno manca, è corsivo o è più basso di 6 cm, resta la stampa di prima. Le stazioni usano le stesse lettere, col marchio in rilievo.
+
+**Dentro i vetri.** Dietro le finestre c'erano disegni. Adesso ci sono dieci stanze costruite in 3D e illuminate fuori dal gioco, spente e accese (`strumenti/stanze.py`): stube con la stufa, banco, camera, sale col camino. Il vetro le sposta secondo dove sei e le tiene in scala vera; il fuoco e le candele tremano. Le tende sono cucite allo stesso modo (`strumenti/tende.py`). Pesano meno di un MB, sui telefoni si carica il foglio piccolo.
+
+**Striscione.** Via il telo rosso piatto: `src/striscione.js` fa una tela appesa a un cavo coi moschettoni, con occhielli, orlo cucito e pieghe. La muove il vento vero del posto, e con lui le bandierine.
+
+**Stazione a valle.** I rettangoli bianchi sopra i portoni sono diventati finestre a nastro con telaio, tende a lamelle ognuna alla sua altezza e davanzale innevato. In più zoccolo di lastre, giunti nell'intonaco, scossalina, pluviali, faretti e lampade.
+
+**Case d'intonaco.** Attorno alle finestre senza cornice c'è il riquadro chiaro in rilievo delle case tirolesi. La neve su pilastri e camini è una cupola tonda, non più un tronco di piramide.
+
+**Saxner.** Le due finestre coi fiori avevano il muro della casa davanti al vetro: avancorpo spostato di 11 cm.
+
+Prove nuove: `prove/striscione-studio.mjs`, e in `prove/stazioni-studio.mjs` le viste `nastro`, `fronte`, `blo-`, `was-`, `sax-`, `enz-`.
+
+A rifugi e paese: `C.scritta(...)` si chiama come prima ma fa lettere in rilievo. In `src/disegni.js` non ci sono più le tele di stanze e tende: per cambiarle si usano gli strumenti. In `src/rifugi-veri.js` ho toccato solo il numero dell'avancorpo della Saxner.
+A impianti: in `src/neve-tetti.js` è cambiato solo `cuscino`, e solo sopra i 42 cm.

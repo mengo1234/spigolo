@@ -134,7 +134,8 @@ export function vetri() {
       vec3 L=R/giu+N; float dx=dot(L,px), dy=dot(L,py); vec2 sposta=((G*dx-F*dy)/D*ux+(E*dy-F*dx)/D*uy)/passo; // un metro dentro, in quadri della finestra
       if(vMetro.r<.99){ vec3 No=normalize(vNormal), To=normalize(cross(mat3(viewMatrix)*vec3(0.,1.,0.),No)); if(dot(No,R)>0.) No=-No; vec3 Lo=R/max(.12,-dot(R,No))+No; Lo/=1.+.95*length(Lo); sposta=vec2(dot(Lo,To)*vMetro.r*(vMetro.b<.4?-4.:4.),dot(Lo,cross(normalize(vNormal),To))*vMetro.g*4.); } // la finestra dice le sue misure: conto esatto, senza gradini
       // l'immagine è presa da 3 metri fuori: lungo lo sguardo il punto ci corre dritto se si va a passi uguali di s=t/(3+t). Si cammina finché si è dietro a quello che c'è disegnato
-      float K=riga<2.?.6:.74, sf=.667; vec2 q=l-.5, H0=.5+K*q, H1=.5+K*(q*(1.-sf)+3.*sf*sposta), dH=H1-H0; vec2 gx=ux*K, gy=uy*K; float fini=max(length(ux/passo),length(uy/passo));
+      vec2 K=riga<2.?vec2(.6):vec2(.74); float sf=.667; if(vMetro.r<.99) K=clamp(K/(4.*vMetro.rg*(riga<2.?vec2(1.1,1.15):vec2(3.9,2.15))),vec2(.42),vec2(1.)); // in scala vera, larga o stretta che sia la finestra
+      vec2 q=l-.5, H0=.5+K*q, H1=.5+K*(q*(1.-sf)+3.*sf*sposta), dH=H1-H0; vec2 gx=ux*K, gy=uy*K; float fini=max(length(ux/passo),length(uy/passo));
       #define FOGLIO(h) (cas+vec2(1.-abs(1.-mod(abs(h.x),2.)),h.y)*vec2(.994)+.003)*passo
       float s0=0., s1=1., e0=0., nP=fini>.03||passiStanza<1.?0.:passiStanza; vec2 h=mix(H0,H1,.8);
       if(nP>0.){ float eP=1.; // le distanze nel foglio sono quelle della stanza vuota, morbide apposta (strumenti/stanze.py): di sbieco non si strappa niente

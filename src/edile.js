@@ -53,7 +53,7 @@ const stampato = (M, m, neve = 0) => ({ base: M.B.stampe, c: new THREE.Color(m.c
 // ───────── Il cantiere
 /** Raccoglie i pezzi per materiale. Tre gruppi: 0 la struttura, 1 i particolari (spariscono da lontano, senza ombra), 2 gli arredi. */
 export class Cantiere {
-  constructor() { this.maglie = new Map(); this.M4 = new THREE.Matrix4(); this.pila = []; this.gente = []; this.attrezzi = []; this.cartelli = []; this.fumi = []; this.gruppo = 0; this.n = 0; this.nc = 0; this.muri = []; this.piani = []; this.sentieri = []; this.gocce = []; this.soglie = []; this.piedi = []; this.commesse = []; this.zitto = 0 }
+  constructor() { this.maglie = new Map(); this.M4 = new THREE.Matrix4(); this.pila = []; this.gente = []; this.attrezzi = []; this.cartelli = []; this.scolpite = []; this.fumi = []; this.gruppo = 0; this.n = 0; this.nc = 0; this.muri = []; this.piani = []; this.sentieri = []; this.gocce = []; this.soglie = []; this.piedi = []; this.commesse = []; this.zitto = 0 }
   /** Lascia scritto che cosa c'è qui, nel sistema di adesso: pezzi.js lo rifà per davvero quando ci si avvicina. */
   segna(o) { if (!this.zitto && this.gruppo < 2) { const e = this.M4.elements; o.e = [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10], e[12], e[13], e[14]]; o.n = ++this.nc; this.commesse.push(o) } }
   /** Quello che `fai` monta non lascia commesse. */
@@ -170,7 +170,7 @@ export class Cantiere {
     }
   }
   /** Un cartello con la scritta, girato come il pezzo in cui sta. */
-  scritta(testo, w, x, y, z, o = {}) { if (scolpita(this, materiali(), testo, w, x, y, z, o)) return; this.cartelli.push([testo, w, new THREE.Matrix4().copy(this.M4).multiply(new THREE.Matrix4().makeRotationY(o.giro ?? 0).setPosition(x, y, z)), o]) }
+  scritta(testo, w, x, y, z, o = {}) { const L = scolpita(this, materiali(), testo, w, x, y, z, o) ? this.scolpite : this.cartelli; L.push([testo, w, new THREE.Matrix4().copy(this.M4).multiply(new THREE.Matrix4().makeRotationY(o.giro ?? 0).setPosition(x, y, z)), o]) }
   /** `posto`: dove siede a tavola, { u, v, d } come nelle feste (piedi-panca.js): guarda dritto al tavolo e tiene i piedi fuori dai sostegni. */
   persona(x, y, z, i, seduta, giro = 0, posto) {
     const e = this.M4.elements, g0 = Math.atan2(e[8], e[0]), vario = caso(i * 2.7)
@@ -192,7 +192,9 @@ export class Cantiere {
   chiudi({ lato = 0.75, voxel = 0.24, suolo = 0.05 } = {}) {
     if (this.spiazzi) { attacchi(this, materiali()); this.spiazzi = null }
     const maglie = [...this.maglie.values()].filter((q) => q.n).map((q) => ({ tipo: q.tipo, g: q.g, v: q.v.slice(0, q.n), lato: q.larga ? 2.2 : q.g ? Math.max(1.5, lato) : lato, ombra: q.g !== 1 && q.tipo !== 'vetro' && !['lastra', 'orme', 'pesta'].includes(q.tipo) }))
-    return { maglie, cartelli: this.cartelli.map(([t, w, m, o]) => [t, w, [...m.elements], o]), fumi: this.fumi, gente: this.gente, attrezzi: this.attrezzi.map((q) => ({ ...q, m: [...q.m.elements] })), commesse: this.commesse, voxel, suolo, terra: { muri: this.muri, piani: this.piani, sentieri: this.sentieri, gocce: this.gocce, soglie: this.soglie, piedi: this.piedi, mobili: this.mobili ?? [], terrazze: this.terrazze ?? [], cardini: this.cardini ?? [], ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) } }
+    const elenco = (L) => L.map(([t, w, m, o]) => [t, w, [...m.elements], o])
+    return { maglie, cartelli: elenco(this.cartelli), scolpite: elenco(this.scolpite), // le scolpite sono già nelle maglie: l'elenco dice solo che cosa c'è scritto e dove
+      fumi: this.fumi, gente: this.gente, attrezzi: this.attrezzi.map((q) => ({ ...q, m: [...q.m.elements] })), commesse: this.commesse, voxel, suolo, terra: { muri: this.muri, piani: this.piani, sentieri: this.sentieri, gocce: this.gocce, soglie: this.soglie, piedi: this.piedi, mobili: this.mobili ?? [], terrazze: this.terrazze ?? [], cardini: this.cardini ?? [], ...(this.ripido && { bordo: this.ripido[0], pend: this.ripido[1], taglio: true }) } }
   }
 }
 /** Dove i muri di una casa toccano la sua terrazza: l'angolo scuro e sporco e, a tratti, il cumulo di neve che ci spinge il vento. Davanti alle porte è spalato.

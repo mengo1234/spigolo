@@ -161,6 +161,6 @@ Macchine: «Generic passenger car pack» di Comrade1280, CC BY 4.0 (https://skfb
 
 Persone: Microsoft Rocketbox, MIT (`public/atleti/LICENZA-Microsoft-Rocketbox.md`); ne derivano anche i volti, le mani e i corpi di `public/gente`. I movimenti della gente sono scritti a mano in `src/movimenti.js`, tranne camminata, corsa e rialzarsi, che vengono da persone vere: CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, fondi NSF EIA-0196217) e Open Motion Project, ACCAD, The Ohio State University (CC BY 3.0); fonti e cambiamenti in `public/gente/LICENZA.md`.
 
-MediaPipe (libreria, wasm e modelli Pose Landmarker) di Google, Apache 2.0. three.js, MIT. Caratteri Barlow, SIL OFL 1.1.
+MediaPipe (libreria, wasm e modelli Pose Landmarker) di Google, Apache 2.0. three.js, MIT. Caratteri Barlow, Bitter e UnifrakturCook, SIL OFL 1.1 (gli ultimi due solo come sagome in `src/lettere-forme.js`, fatte da `strumenti/lettere.py`).
 
 Modelli fatti in Blender: `strumenti/tuta.py` (completo da sci), `strumenti/scarpone.py` (scarpone e attacco), `strumenti/alberi.py` (rami e alberi interi di abete rosso, larice e cirmolo, cespugli, corteccia e neve: `public/alberi/atlante.webp`).

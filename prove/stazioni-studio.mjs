@@ -25,6 +25,7 @@ const scene = {
 }
 // Le nuove viste si chiedono esplicitamente, così il giro della cabinovia resta leggero.
 scene['nastro'] = ['ingresso', [-22, 2.2, 18.2], [-13, 3.8, 8], 48]; scene['fronte'] = ['ingresso', [2, 2, 26], [-6, 4, 8], 60]
+for (const [n, i] of [['blo', 'Blosegg'], ['was', 'Wasserfalleralm'], ['sax', 'Saxner'], ['enz', 'Enzian']]) { scene[n + '-valle'] = ['valle', [15, 3.2, 16], [0, 2.8, 0], 52, i]; scene[n + '-monte'] = ['monte', [15, 3.2, 16], [0, 2.8, 0], 52, i] }
 const base = Object.keys(scene)
 Object.assign(scene, {
   'tetto-alto': ['valle', [14, 34, -62], [10, 0, 6], 45],
