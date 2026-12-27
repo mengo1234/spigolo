@@ -132,7 +132,7 @@ export class Panico {
   /** Da vicino, con la doppietta o una granata, un arto può andarsene (mozzato.js). Solo col corpo dettagliato e solo grandi. */
   mozza(n, F, e, v0, parte) {
     const o = n.corpoVero ?? n.ossuto, Z = this.az.mozzati; if (!F || !o?.X || o.mix < 0.5 || protetto(n) || !this.sangue.acceso || !puoMozzare(e, parte)) return null; const [k, t] = Z.quale(e, parte, F.f), maglia = o.maglie[0]?.visible ? o.maglie[0] : o.maglie[1]
-    const via = (k, t) => Z.stacca(n, { maglia, riga: o.riga, k, t, vx: e.vx, vy: e.vy ?? 0, vz: e.vz, corre: [Math.sin(n.yaw) * v0, Math.cos(n.yaw) * v0], visto: () => o.g.visible && o.g.parent && o.mix > 0.5 }), M = via(k, t); if (M && e.come === 'botto' && k > 1 && Math.random() < 0.3) via(5 - k, caso(0.08, 0.22)); return M
+    const via = (k, t) => Z.stacca(n, { maglia, riga: o.riga, k, t, vx: e.vx, vy: e.vy ?? 0, vz: e.vz, corre: [Math.sin(n.yaw) * v0, Math.cos(n.yaw) * v0], spec: o.spec, visto: () => o.g.visible && o.g.parent && o.mix > 0.5 }), M = via(k, t); if (M && e.come === 'botto' && k > 1 && Math.random() < 0.3) via(5 - k, caso(0.08, 0.22)); return M
   }
   /** Il busto che si apre (mozzato.js): a bruciapelo, o con una granata addosso. */
   squarcia(n, F, e, monco) {
