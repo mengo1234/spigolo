@@ -3,5 +3,7 @@ G="node prove/giro-fluido.mjs"; export PORTA=5410; D=prove/uscite/fluido
 case $GRUPPO in
 1) LIVELLO=alta POSTI=saxner,paese,festa,valle $G memoria x;;
 2) $G chiudi || true; for V in pc piedi; do for T in prova-scheda-gioco impostazioni-gioco; do VISTA=$V node prove/$T.mjs > $D/$T-$V.txt 2>&1; echo "■ $T $V uscita $?"; grep -E "^NO|Error" $D/$T-$V.txt | head -12; tail -1 $D/$T-$V.txt; done; done; exit 0;;
-3) LIVELLO=alta $G giro adesso 10;;
+3) for i in 1 2 3; do LIVELLO=alta POSTI=saxner,bosco,paese,seggiovia,festa $G giro adesso-$i 10; done;;
+4) git fetch -q --depth 1 origin a339a64eabf82998daee9699e46dbac7f2d83088; git worktree add -q ../prima FETCH_HEAD; cp -cR node_modules ../prima/node_modules; (cd ../prima && nohup npx vite --port 5411 --strictPort > /tmp/prima.log 2>&1 &); sleep 6
+  export PORTA=5411; node prove/scatti-fluido.mjs va 5411; POSTI=nessuno $G ricarica vuota 1 | grep -E "pronta|Error"; for i in 1 2 3; do LIVELLO=alta POSTI=saxner,bosco,paese,seggiovia,festa $G giro prima-$i 10; done;;
 esac
