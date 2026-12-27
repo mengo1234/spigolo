@@ -284,7 +284,8 @@ export class Voce {
     this.scegli()
     const modi = FRASI[q.testo]
     const detto = incise.sottotitoli?.[q.incontro ?? q.sfida] ?? (modi ? this.variante('riserva/' + q.testo, modi) : q.ciglio !== null ? q.testo.split('! ').at(-1) : q.testo)
-    const u = new SpeechSynthesisUtterance(detto)
+    const u = new SpeechSynthesisUtterance(detto), V = this.suono?.volumi
+    if (V) u.volume = ((V.tutto ?? 1) * (V.voci ?? 1)) ** 1.7
     u.lang = lingua === 'de' ? 'de-DE' : 'it-IT'
     const v = this.voceDi(timbro, lingua)
     if (v) u.voice = v

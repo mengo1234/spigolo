@@ -44,8 +44,8 @@ import { vesti } from './guardaroba.js'
 import { carattere } from './carattere.js'
 import { Vetrina } from './vetrina.js'
 import { figurina } from './figurine.js'
-import { Comandi, SENSIBILITA } from './comandi.js'
-import { FORZE } from './tremito.js'
+import { Comandi } from './comandi.js'
+import { Impostazioni } from './impostazioni.js'
 import { Combo } from './trick-tasti.js'
 import { Scelta } from './scelta.js'
 import { CorpoTavola } from './tavola-corpo.js'
@@ -54,7 +54,6 @@ import { PASSI_TAVOLA, passiLeva } from './passi-leva.js'
 import './comandi.css'
 import './blocchi.css'
 import './spigolo.css' // il vestito
-import { TEMPO } from './aspetto.js'
 import { Ritmo } from './ritmo.js'
 import { pulisci } from './pulito.js' // lo schermo pulito: per ultimo
 
@@ -76,7 +75,6 @@ if (!nuovo) io.pratico ??= true
 const GARE = PISTE.map((p) => ({ id: p.id, tipo: 'gara', nome: p.nome, gara: p, intro: `${p.nome}. Raccogli i gettoni, passa fra le porte. Sulle rampe salta davvero, e atterra piegando le ginocchia.`, guarda: ['Accucciati per andare forte', 'Salta sulle rampe'] }))
 const suono = new Suono(), voce = new Voce(suono, () => dentro()?.locanda); voce.accesa = io.voce; voce.voluta = io.timbro
 ascoltaEventi(voce)
-document.querySelector('.fonti')?.append(' Voci generate con Supertonic 3 di Supertone.')
 const LIBERO = { id: 'libero', tipo: 'libero', nome: 'Racines aperta', intro: 'Scia dove vuoi. Segui la freccia.', guarda: ['Segui la freccia'] }
 let racines = null
 /** La montagna intera si prepara una volta sola, quando serve. */
@@ -117,23 +115,7 @@ function casa(scuola = false) {
   const sf = pro.sfida(); $('sfidaCasa').innerHTML = `${ico(sf.fatta ? 'coppa' : sf.figura)}<span><small>${sf.fatta ? 'Sfida di oggi: fatta!' : 'Sfida di oggi'}</small><b>${sf.nome}</b></span>`
   $('sfidaCasa').classList.toggle('fatta', sf.fatta); $('sfidaCasa').onclick = () => entra(); $('mioCasa').onclick = () => mio(); $('mioNome').textContent = pro.nomeGrado
   $('aperta').onclick = () => entra(); if (scena) scena.inPiedi = io; $('giretto').onclick = () => avvia(LIBERO, true)
-  $('opzVoce').ariaPressed = io.voce; $('opzSangue').ariaPressed = io.sangue !== false; nomeFotocamera(); nomeQualita(); nomeLeve(); nomeTempo(); nomeNitida()
 }
-// La qualità della grafica: automatica, o un livello scelto a mano. Ogni tocco passa al successivo.
-const QUALITA = { auto: 'Automatica', leggera: 'Leggera', media: 'Media', alta: 'Alta', ultra: 'Ultra', estrema: 'Estrema' }
-const nomeQualita = () => { $('opzQual').querySelector('small').textContent = QUALITA[io.qualita] ?? QUALITA.auto }
-// Le levette: quanto è svelto lo sguardo e quanto trema il joystick. Ogni tocco passa al successivo, e la vibrazione si sente subito.
-const nomeLeve = () => { const s = SENSIBILITA[io.sensi] ?? SENSIBILITA.media, f = FORZE[io.trema] ?? FORZE.forte; $('opzSensi').querySelector('small').textContent = s[0]; $('opzTrema').querySelector('small').textContent = f[0]; comandi.sensi = s[1]; comandi.tremito.forza = f[1] }
-const gira = (T, ora) => { const k = Object.keys(T); return k[(k.indexOf(ora) + 1) % k.length] }
-$('opzSensi').onclick = () => { io.sensi = gira(SENSIBILITA, io.sensi ?? 'media'); memoria.scrivi(io); nomeLeve() }
-$('opzTrema').onclick = () => { io.trema = gira(FORZE, io.trema ?? 'forte'); memoria.scrivi(io); nomeLeve(); comandi.tremito.colpo(0.7, 0.7, 260) }
-$('opzQual').onclick = () => { const k = Object.keys(QUALITA).filter((q) => q !== 'estrema' || !scena?.macchina.telefono); io.qualita = k[(k.indexOf(io.qualita ?? 'auto') + 1) % k.length]; memoria.scrivi(io); nomeQualita(); scena?.scegli(io.qualita); scena?.disegna() }
-// Che tempo fa: cambia da solo, o lo scegli tu e resta quello. Con «Nevica» la fresca si accumula finché non cambi.
-const TEMPI = { auto: 'Tempo vario', sereno: 'Sereno', nevicata: 'Nevica', bufera: 'Bufera', nebbia: 'Nebbia' }
-const nomeTempo = () => { $('opzTempo').querySelector('small').textContent = TEMPI[io.tempo] ?? TEMPI.auto; TEMPO.scelto = io.tempo in TEMPI && io.tempo !== 'auto' ? io.tempo : null }
-$('opzTempo').onclick = () => { const k = Object.keys(TEMPI); io.tempo = k[(k.indexOf(io.tempo ?? 'auto') + 1) % k.length]; memoria.scrivi(io); nomeTempo() }
-const nomeNitida = () => { const b = $('opzNitida'); b.ariaPressed = io.nitida !== false; b.querySelector('small').textContent = io.nitida !== false ? 'Upscaling' : 'Senza' }
-$('opzNitida').onclick = () => { io.nitida = io.nitida === false; memoria.scrivi(io); nomeNitida(); scena?.ingrandimento(io.nitida) }
 // public/attrezzi/armadio.webp: una fotografia per capo, in quest'ordine (la fa prove/caschi.mjs ritratti)
 const RITRATTI = [...ARMADIO.testa, ...ARMADIO.occhiali].map((q) => q.id)
 /** La pagina dello sciatore: grado, sfida, traguardi e armadio. Si torna da dove si era venuti. */
@@ -163,14 +145,10 @@ function mio(torna = casa, ancora = false) {
 let vetrinaCapi = null
 const mioCarattere = (attrezzo) => carattere(...(attrezzo === 'tavola' ? ['tavola', 'morbidi'] : ['sci', 'scarponi']).map((f) => pro.capo(f).id))
 const vestiti = () => vesti(scena.tu, Object.fromEntries(['tuta', 'sci', 'scarponi', 'tavola', 'morbidi', 'testa', 'occhiali'].map((k) => [k, pro.capo(k)])))
-const nomeFotocamera = () => { $('opzCam').querySelector('small').textContent = io.lato === 'user' ? 'Davanti' : 'Dietro' }
-$('opzSangue').onclick = () => { io.sangue = io.sangue === false; memoria.scrivi(io); $('opzSangue').ariaPressed = io.sangue }
-$('opzVoce').onclick = () => { io.voce = voce.accesa = !io.voce; memoria.scrivi(io); $('opzVoce').ariaPressed = io.voce; if (io.voce) { voce.prepara(); voce.di('Ti seguo io') } }
-$('opzCam').onclick = () => { io.lato = io.lato === 'user' ? 'environment' : 'user'; memoria.scrivi(io); nomeFotocamera(); if (S && !S.demo && posa.flusso) { posa.spegni(); posa.accendi(io.lato).then(() => posa.prepara()).catch((e) => intoppo(e, S.lezione)) } }
-// Il timbro: si passa da una voce italiana del telefono all'altra, sentendo come suona.
-$('opzTimbro').onclick = () => { voce.sblocca(); const n = voce.prossima(); if (n) { io.timbro = n; memoria.scrivi(io) } voce.di('Ciao! Sono il tuo maestro. Andiamo a sciare?', { prova: true }) }
 // La Scuola sci e le impostazioni stanno nel menu del gioco, insieme alla cartina.
 $('scuola').onclick = () => casa(true)
+$('impo').onclick = $('pausaImpo').onclick = () => { if (S?.fase === 'pausa') { S.auto = false; opzioni.apri(() => { if (S) scena.salta = true; if (document.body.classList.contains('cartina')) disegnaCartina() }) } }
+$('impoCasa').onclick = () => opzioni.apri(() => casa())
 $('indietro').onclick = () => casa()
 $('menu').onclick = () => $('minimappa').onclick()
 $('demo').onclick = () => avvia(LEZIONI.find((l) => l.id === 'spigolo'), true)
@@ -200,7 +178,7 @@ const comandi = new Comandi({
   che(k, q) {
     if (k === 'segni') return // la leggenda della pausa la scrive comandi.js
     const s = document.body.dataset.schermo
-    if (k === 'indietro') { if (s === 'scelta') scelta.torna(); else if (s === 'mio') $('mioChiudi').click(); else if (s === 'sci' && S?.fase === 'pausa') riprendi(); else if (s === 'fine' || s === 'intoppo') casa(); else if (s === 'casa') casa(); return }
+    if (k === 'indietro') { if (s === 'impostazioni') opzioni.chiudi(); else if (s === 'scelta') scelta.torna(); else if (s === 'mio') $('mioChiudi').click(); else if (s === 'sci' && S?.fase === 'pausa') riprendi(); else if (s === 'fine' || s === 'intoppo') casa(); else if (s === 'casa') casa(); return }
     if (!S || s !== 'sci') return
     if (k === 'attacchi') return S.R?.extra.inGiro.tasto(q) // src/in-giro.js
     if (k === 'pausa') { if (S.fase === 'pausa') riprendi(); else pausa('', false, 'pausa') } else if (k === 'mappa') { if (S.fase === 'pausa') riprendi(); else $('minimappa').onclick() }
@@ -210,7 +188,7 @@ const comandi = new Comandi({
 
 async function avvia(lezione, demo = false) {
   chiudi(); suono.avvia(); voce.sblocca()
-  document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {})
+  if (io.opz.intero) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {})
   veglia()
   S = { lezione, demo, fase: 'prepara', tempo: 0, corpo: new Corpo(), passo: 'inquadra', ok: 0, campioni: [], detto: -9999, dettoCosa: null, m: null, fluida: null, ultimaPosa: 0 }
   S.corpo.daCapo = () => posa.daCapo()
@@ -368,12 +346,10 @@ function corregge({ testo, parte, bene }) { S.parte = parte ?? S.parte; S.bene =
 // Toccando lo specchio, o «Ritardo» nel menu, compaiono i numeri veri del telefono. Restano qui: non si manda niente a nessuno.
 const prova = new ProvaRitardo(posa, $('specchio'))
 $('specchio').onclick = () => prova.gira()
-$('opzRitardo').onclick = () => { io.ritardo = !io.ritardo; memoria.scrivi(io); $('opzRitardo').ariaPressed = io.ritardo; prova.metti(io.ritardo) }
-$('opzRitardo').ariaPressed = !!io.ritardo
 
 function vista(d) {
   if (!S) return
-  if (document.body.dataset.schermo === 'mio' || document.body.dataset.schermo === 'scelta' || S.leva) return
+  if (['mio', 'scelta', 'impostazioni'].includes(document.body.dataset.schermo) || S.leva) return
   S.ultimaVista = performance.now()
   const c = S.corpo.leggi(d.punti, d.mondo, d.aspetto, d.t), ora = performance.now(), dt = limita((d.t - (S.tPosa ?? d.t)) / 1000, 0, 0.25); S.tPosa = d.t; S.c = c
   if (S.fase === 'prepara') return prepara(c, dt)
@@ -525,7 +501,8 @@ function scegliMeta() {
   if (corsa) { const [x, z] = corsa.punti.at(-1); G.cerca(`giu:${corsa.nome}`, [{ x, z, y: scena.ap.grezza(x, z), nome: corsa.nome.replace(/^Collegamento /, ''), figura: 'sci' }]); return }
   const p = pro.p; G.cerca(`${dove}:${Object.keys(p.piste).length}:${Object.values(p.gare).join('')}:${Object.keys(p.vie).length}:${io.stelle?.length ?? 0}`, mete(dove, { extra: S.R.extra, mondo: scena.ap, piste: G.piste, pro: p, stelle: io.stelle }))
 }
-const ritmo = new Ritmo()
+const ritmo = new Ritmo(), opzioni = new Impostazioni({ io, salva, suono, voce, comandi, ritmo, fps, prova, scena: () => scena, sangue: (si) => racines?.then((R) => R.extra.azione.sanguina(si)).catch(() => {}), camera: () => { if (S && !S.demo && posa.flusso) { posa.spegni(); posa.accendi(io.lato).then(() => posa.prepara()).catch((e) => intoppo(e, S.lezione)) } } })
+opzioni.applica()
 let prima = 0, lento = 1, sipario = 0, apriSipario = null
 function ciclo(t) {
   requestAnimationFrame(ciclo)
@@ -537,7 +514,9 @@ function ciclo(t) {
   fps.passo(t)
   const vero = limita((t - prima) / 1000, 0.001, 0.1); lento += ((S?.leva && S.fase === 'scia' ? trick.lento : 1) - lento) * (1 - Math.exp(-vero / 0.07)); const dt = vero * (S?.giro ? Math.min(lento, S.R.extra.azione.tempo) : lento); prima = t // mirando il tempo va un po' più piano
   if (!scena) return
+  scena.regola.bersaglio = Math.max(16.7, ritmo.periodo * ritmo.ogni) // chi vuole 30 fotogrammi non deve vedersi abbassare la grafica
   const s = document.body.dataset.schermo; comandi.passo(dt, vero)
+  if (s === 'impostazioni' && S) return scena.disegna(dt) // gioco fermo, ma quello che cambi si vede
   sospendi(!!S && S.lezione.tipo !== 'libero')
   if (s === 'prepara') { scena.regola.corpoLibero(posa.ms); return } // qui si vede solo la fotocamera: la grafica 3D riposa, e si misura quanto ci mette il riconoscimento da solo
   if (s === 'carica') return // dietro al caricamento non si vede: tutto il fiato a chi prepara
@@ -734,8 +713,8 @@ casa(); if (window.tocco) entra() // il tasto toccato mentre il gioco arrivava
 await Promise.race([document.fonts.load('700 40px "Barlow Condensed"'), new Promise((r) => setTimeout(r, 1500))]) // le scritte nella scena vogliono il carattere
 await new Promise((r) => setTimeout(r, 60))
 try {
-  const nuova = new Scena($('pista'), { livello: io.qualita, ingrandisce: io.nitida, tacca: io.grafica?.tacca, adagio: true }); for (const _ of nuova.passi) await calma(4)
-  nuova.vaiCasa(); scena = nuova; scena.suonoStacco = clac(suono); scena.inPiedi = io; vestiti(); await calma(4)
+  const nuova = new Scena($('pista'), { ...opzioni.perScena, tacca: io.grafica?.tacca, adagio: true }); for (const _ of nuova.passi) await calma(4)
+  nuova.vaiCasa(); scena = nuova; opzioni.grafica(); scena.suonoStacco = clac(suono); scena.inPiedi = io; vestiti(); await calma(4)
   if (io.grafica && io.grafica.gpu !== scena.macchina.gpu) { io.grafica = null; scena.regola.tacca = indovina(scena.macchina); scena.scegli(io.qualita ?? 'auto') } // stessa memoria, altra scheda grafica: si riparte da capo
   if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, pro, aiuto, mio, rifai, allaPartenza, incontri: azioni, get ombra() { return ombra }, LEZIONI, GARE, LIBERO, io, comandi, scelta }
   scena.suTacca = (tacca) => { io.grafica = { tacca, gpu: scena.macchina.gpu }; memoria.scrivi(io) }
