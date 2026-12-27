@@ -266,5 +266,6 @@
   "natura/arbusti fuoripista": {"prima": 2, "dopo": 9, "foglio": "fuoripista-inverno.jpg", "nota": "Punte disegnate ago per ago, piede che sfuma nella neve, da lontano chiome piene anche viste dall'alto. A 10-14 metri i mughi più bassi mostrano ancora le punte un po' staccate."},
   "natura/torre di legno": {"prima": 1, "dopo": 8, "foglio": "fuoripista-inverno.jpg", "nota": "C'era una casa. Altezza stimata; non ci si sale."},
   "natura/rocce fuoripista": {"prima": 3, "dopo": 9, "foglio": "fuoripista-rocce.jpg", "nota": "Affioramenti e massi scolpiti, creste a blocchi, sassi veri sui pendii. Da vicinissimo in piena ombra la pietra resta scura."},
-  "natura/neve posata": {"prima": 4, "dopo": 9, "foglio": "fuoripista-rocce.jpg", "nota": "Lame del vento, grana e cristalli su tetti, impianti e rocce. La forma della coltre sui tetti è quella di prima."}
+  "natura/neve posata": {"prima": 4, "dopo": 9, "foglio": "fuoripista-rocce.jpg", "nota": "Lame del vento, grana e cristalli su tetti, impianti e rocce. Per la forma sui tetti vedi impianti/neve sui tetti."},
+  "impianti/neve sui tetti": {"prima": 5, "dopo": 9, "foglio": "tetti-neve.jpg", "nota": "Lastre di spessore diverso, bordi rotti a gradini, crepe, pezzi fermi in gronda, scandole vere sotto. A luce radente le onde del vento si vedono ancora un po' troppo."}
 }
