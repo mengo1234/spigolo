@@ -114,7 +114,7 @@ export class Rovina {
     const t = performance.now(); while (!this.lavoro.next().done) if (performance.now() - t > ms) return false; this.lavoro = null; return (this.pronta = true)
   }
   /** I muri del rifugio lì accanto, su cui i pezzi sbatteranno: mobili.js li prepara con calma (un minuto e più), e se servono prima si ferma tutto. Con qualcuno così vicino si va più svelti. */
-  muri() { const O = this.M.mobili, p = this.B.qui; for (const g of O?.gruppi ?? []) if (g.pezzi.length && Math.hypot(g.x - p.x, g.z - p.z) < 60) { const Z = O.zuppa(g); if (!Z.pronta) { Z.avanti(MISURE.muri); return false } } return true }
+  muri() { const O = this.M.mobili, p = this.B.qui; for (const g of O?.gruppi ?? []) if (g.pezzi.length && Math.hypot(g.x - p.x, g.z - p.z) < 60) { if (!O.zuppa(g).anticipa(MISURE.muri)) return false } return true }
   scorda() { for (const p of [...this.pezzi, { g: this.resti }]) p.g?.traverse((o) => o.geometry?.dispose()); this.resti?.removeFromParent(); for (const p of this.pezzi) p.g.removeFromParent(); this.pezzi = []; this.resti = null; this.pronta = false; this.di = null; this.lavoro = null }
 
   // ───────── Gli urti

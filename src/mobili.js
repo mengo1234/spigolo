@@ -25,19 +25,19 @@ const TIPI = {
   rastrelliera: { massa: () => 70, dentro: (o) => scatola(o.L / 2 + 0.4, -0.3, 1.16, 0.55), pianta: (o) => [o.L / 2, 0.12], alto: 1, corpo: (o) => [[0, 0.5, 0], [o.L / 2 + 0.2, 0.5, 0.45]] },
 }
 
-/** In quante scatole si divide al massimo un mobile per gli urti, e quanti millisecondi al quadro per preparare i triangoli attorno. */
-const CONTATTI = { scatole: 14, ms: 1.2 }
-perLivello(CONTATTI, { leggera: { scatole: 7, ms: 0.5 }, media: { scatole: 10, ms: 0.8 }, ultra: { scatole: 18, ms: 1.6 } })
+/** In quante scatole si divide al massimo un mobile per gli urti, quanti millisecondi al quadro per preparare i triangoli attorno, e quanti mobili al quadro stacca uno scoppio. */
+const CONTATTI = { scatole: 14, ms: 1.2, onda: 4 }
+perLivello(CONTATTI, { leggera: { scatole: 7, ms: 0.5, onda: 2 }, media: { scatole: 10, ms: 0.8, onda: 3 }, ultra: { scatole: 18, ms: 1.6, onda: 5 } })
 
 export class Mobili {
-  constructor(mondo) { this.M = mondo; this.gruppi = []; this.via = []; this.t = 0; this.conti = { mossi: 0, rotti: 0 } }
+  constructor(mondo) { this.M = mondo; this.gruppi = []; this.via = []; this.onda = []; this.t = 0; this.conti = { mossi: 0, rotti: 0 } }
   /** R: un edificio montato (fabbrica.js) che ha lasciato scritto i suoi mobili. */
   aggiungi(R) {
     R = R.children.find((o) => o.visible && o.userData.terra && o.userData.terra === R.userData.terra) ?? R // i rifugi (rifugio.js) tengono il modello dentro un gruppo: le maglie sono lì
     const L = R.userData.terra?.mobili; if (!L?.length || this.gruppi.some((g) => g.R === R)) return; R.updateWorldMatrix(true, false)
     this.gruppi.push({ R, x: R.matrixWorld.elements[12], z: R.matrixWorld.elements[14], pezzi: L.filter((o) => TIPI[o.tipo]).map((o) => { const T = TIPI[o.tipo], m = new THREE.Matrix4().multiplyMatrices(R.matrixWorld, M1.fromArray(o.e)), e = m.elements, [a, b] = T.pianta(o); return { o, T, R, m, inv: m.clone().invert(), locale: new THREE.Matrix4().fromArray(o.e).invert(), x: e[12], y: e[13], z: e[14], a, b, alto: o.alto ?? T.alto, raggio: Math.hypot(a, b), via: null } }) })
   }
-  /** I triangoli fermi (pavimenti, pali, muri, ringhiere, tavoli ancora in piedi) degli edifici vicini a (x, z). Se servono e non sono pronti, si finiscono subito. */
+  /** I triangoli fermi (pavimenti, pali, muri, ringhiere, tavoli ancora in piedi) degli edifici vicini a (x, z). Se l'indice non è pronto si finisce subito (pochi millesimi): caselle e bordi si fanno poi solo dove si tocca. */
   zuppe(x, z, r) { const L = []; for (const g of this.gruppi) if (g.pezzi.some((q) => Math.abs(q.x - x) < 7 + r && Math.abs(q.z - z) < 7 + r)) { const Z = this.zuppa(g); Z.avanti(); L.push(Z) } return L }
   /** Una volta per fotogramma basta. */
   firma(g) { if (g.visto !== this.t) { g.visto = this.t; g.firma = firma(g.R) } return g.firma }
@@ -106,16 +106,19 @@ export class Mobili {
     }
     return false
   }
-  /** Uno scoppio: i leggeri volano, i pesanti si ribaltano, quelli vicini si spaccano. */
+  /** Uno scoppio: i leggeri volano, i pesanti si ribaltano, quelli vicini si spaccano. L'onda arriva prima ai più vicini: staccare quindici tavoli nello stesso fotogramma fermava il gioco. */
   scoppio(x, z, raggio, forza) {
-    for (const q of [...this.vicini(x, z, raggio)]) { const dx = q.x - x, dz = q.z - z, l = Math.hypot(dx, dz) || 0.2, k = 1 - l / (raggio + q.raggio), massa = q.o.massa ?? q.T.massa(q.o), v = forza * k * limita(26 / (massa + 6), 0.28, 1.1); if (k <= 0.05 || v < 1.1 || this.bimbo(q)) continue
-      this.stacca(q, { J: [dx / l * v * massa, v * massa * 0.75, dz / l * v * massa], K: [q.x - dx / l * 0.3 + tra(-0.3, 0.3), q.y + 0.1, q.z - dz / l * 0.3 + tra(-0.3, 0.3)], v: [dx / l * v * 0.5, v * 0.5, dz / l * v * 0.5], forte: forza * k }) }
+    for (const q of [...this.vicini(x, z, raggio)].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))) { const dx = q.x - x, dz = q.z - z, l = Math.hypot(dx, dz) || 0.2, k = 1 - l / (raggio + q.raggio), massa = q.o.massa ?? q.T.massa(q.o), v = forza * k * limita(26 / (massa + 6), 0.28, 1.1); if (k <= 0.05 || v < 1.1 || this.bimbo(q)) continue
+      this.onda.push([q, { J: [dx / l * v * massa, v * massa * 0.75, dz / l * v * massa], K: [q.x - dx / l * 0.3 + tra(-0.3, 0.3), q.y + 0.1, q.z - dz / l * 0.3 + tra(-0.3, 0.3)], v: [dx / l * v * 0.5, v * 0.5, dz / l * v * 0.5], forte: forza * k }]) }
+    this.arriva()
   }
+  arriva() { for (let n = 0; this.onda.length && n < CONTATTI.onda;) { const [q, colpo] = this.onda.shift(); if (!q.via && this.gruppi.some((g) => g.R === q.R)) { this.stacca(q, colpo); n++ } } }
 
   /** Manca il posto a questa persona? (il suo tavolo è ancora per terra) */
   manca(p) { if (!this.via.length || !(p.d.fa === 'siede' || p.d.sul)) return false; W.set(p.d.x, 0, p.d.z).applyMatrix4(p.gruppo.G.matrixWorld); return this.via.some((q) => q.T.sopra && Math.hypot(q.x - W.x, q.z - W.z) < q.raggio + 0.7) }
   passo(dt, occhio) {
-    for (const g of this.gruppi) if (g.pezzi.length && Math.hypot(g.x - occhio.x, g.z - occhio.z) < 60 && !(g.Z?.pronta && g.Z.firma === this.firma(g))) { this.zuppa(g).avanti(CONTATTI.ms); break } // un po' per volta, prima che serva
+    if (this.onda.length) this.arriva()
+    for (const g of this.gruppi) if (g.pezzi.length && Math.hypot(g.x - occhio.x, g.z - occhio.z) < 60 && !(g.Z?.finita && g.Z.firma === this.firma(g))) { this.zuppa(g).anticipa(CONTATTI.ms); break } // un po' per volta, prima che serva
     this.t += dt; for (const q of [...this.via]) {
       const V0 = q.via, lontano = Math.hypot(q.x - occhio.x, q.z - occhio.z); V0.t += dt; const calma = this.calma(q)
       if (V0.torna === undefined) { if (lontano > 90 && V0.t > 8) this.rimetti(q); else if (V0.t > (V0.rotto ? 40 : 19) && calma > (V0.rotto ? 38 : 18) && Math.hypot(occhio.x - q.x, occhio.z - q.z) > 5) { V0.torna = 0; for (const s of V0.L) { s.da = [s.o.position.clone(), s.o.quaternion.clone()]; s.c.dorme = true; s.fisso = true; this.M.persone.sfuse.svegli.delete(s) } this.sgombra(q) } continue }
@@ -126,5 +129,5 @@ export class Mobili {
   sgombra(q) { const F = this.M.persone.sfuse; for (const s of [...F.tutte]) if (!s.R.mobile && !s.o && Math.hypot(s.c.p[0] - q.x, s.c.p[2] - q.z) < q.raggio + 0.25 && s.c.p[1] < q.y + q.alto) F.togli(s); F.sveglia(q.x, q.z, q.raggio + 1) }
   calma(q) { let c = 1e9; for (const g of this.M.persone?.gruppi ?? []) { const e = g.G.matrixWorld.elements; if (g.pronto && Math.hypot(e[12] - q.x, e[14] - q.z) < 18) c = Math.min(c, g.calma) } return c }
   rimetti(q) { const v = q.via; if (!v) return; q.via = null; this.via.splice(this.via.indexOf(q), 1); for (const [I, a] of v.giri) { for (let i = 0; i < a.length; i += 5) { const j = a[i]; I.array[j] = a[i + 1]; I.array[j + 1] = a[i + 2]; I.array[j + 2] = a[i + 3] } I.needsUpdate = true } for (const s of v.L) { this.M.persone?.sfuse?.togli(s); for (const m of s.o.children) m.geometry.dispose() } for (const t of q.piani ?? []) t.via = false; this.M.persone?.lanterna?.(q.x, q.z, q.raggio, true) }
-  azzera() { for (const q of [...this.via]) this.rimetti(q) }
+  azzera() { this.onda = []; for (const q of [...this.via]) this.rimetti(q) }
 }
