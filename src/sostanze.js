@@ -99,7 +99,7 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
   const bianco = tipografia().bianco
   const senzaStampa = `vec2(${(bianco.u0 + bianco.u1) / 2},${(bianco.v0 + bianco.v1) / 2})`
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uTrame, uVento, uTempo: VENTO, uGrana: { value: trame() }, uSoleM: SOLE, uForte: { value: forte } }); if (addosso) s.uniforms.uAddosso = { value: addosso }
+    Object.assign(s.uniforms, { uTrame, uVento, uTempo: VENTO, uGrana: { value: trame() }, uSoleM: SOLE, uForte: { value: forte } }); if (addosso) s.uniforms.uIncrosta = { value: addosso }
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 grana, vento; uniform float uTempo, uVento;
       #ifdef SERIE
@@ -167,7 +167,7 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
       #endif
       vec4 gr; float nevosa; vec2 incisa; int so;
       #ifdef ADDOSSO
-        uniform vec4 uAddosso; varying vec3 vLoc, vLn; float crosta_=0., alta_=0.;
+        uniform vec4 uIncrosta; varying vec3 vLoc, vLn; float crosta_=0., alta_=0.;
       #endif`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
       #ifdef SERIE
@@ -216,12 +216,12 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.90,.955),max(nevosa,brina)); nevosa=max(nevosa,brina*.6); } }
         #ifdef ADDOSSO
           { // La neve buttata su dai pattini e dal cingolo: si pianta in basso, sulla coda e contro il muso, si posa dove è piano. Prima spruzzi, poi croste che si uniscono.
-            vec3 ln=normalize(vLn)*(gl_FrontFacing?1.:-1.); float basso=smoothstep(uAddosso.y,uAddosso.y*.25,vLoc.y), coda=smoothstep(uAddosso.z+.35,uAddosso.z-.25,vLoc.z), muso=smoothstep(uAddosso.w-.2,uAddosso.w+.4,vLoc.z)*smoothstep(-.2,.7,ln.z);
-            float m=clamp(basso*.85+coda*(.75-.25*ln.z)+muso*.55*smoothstep(uAddosso.y*2.1,uAddosso.y*.8,vLoc.y)+max(0.,ln.y)*(.22+.35*basso)-.30*smoothstep(.0,.8,-ln.y),0.,1.);
+            vec3 ln=normalize(vLn)*(gl_FrontFacing?1.:-1.); float basso=smoothstep(uIncrosta.y,uIncrosta.y*.25,vLoc.y), coda=smoothstep(uIncrosta.z+.35,uIncrosta.z-.25,vLoc.z), muso=smoothstep(uIncrosta.w-.2,uIncrosta.w+.4,vLoc.z)*smoothstep(-.2,.7,ln.z);
+            float m=clamp(basso*.85+coda*(.55-.25*ln.z)+muso*.30*smoothstep(uIncrosta.y*1.6,uIncrosta.y*.7,vLoc.y)+max(0.,ln.y)*(.12+.40*basso)-.30*smoothstep(.0,.8,-ln.y),0.,1.);
             vec2 d1=vec2(dot(vLoc,vec3(1.,.55,.32)),dot(vLoc,vec3(-.3,.8,1.))); vec4 k1=texture(uGrana,vec3(d1*.55,6.)), k2=texture(uGrana,vec3(d1.yx*2.3,6.)), k3=texture(uGrana,vec3(d1*7.1,6.));
-            float n=(k1.r-.50196)*1.5+(k2.g-.50196)*1.1+(k3.r-.50196)*.8, w=uAddosso.x*m*1.25+n*.55;
-            crosta_=smoothstep(.46,.60,w); float spruzzi=smoothstep(.10,.34,uAddosso.x*(m*.6+.25*basso)+(k3.g-.50196)*1.6+(k2.r-.50196)*.8-.10)*.75; alta_=smoothstep(.40,.95,w)*(.6+k2.r*.8);
-            float t_=max(crosta_,spruzzi*uAddosso.x); vec3 bianca=mix(vec3(.87,.905,.955),vec3(.60,.585,.56),smoothstep(.35,.0,vLoc.y/uAddosso.y)*(.18+.35*coda)*clamp(.5+n,0.,1.)); // in fondo e dietro è pestata e un po' sporca
+            float n=(k1.r-.50196)*1.5+(k2.g-.50196)*1.1+(k3.r-.50196)*.8, macchia=(texture(uGrana,vec3(d1*.16,6.)).r-.50196)*2.2, q_=sqrt(uIncrosta.x), w=q_*m*1.02+n*.62+macchia*.5;
+            crosta_=smoothstep(.46,.60,w); float spruzzi=smoothstep(.10,.34,q_*(m*.75+.3*basso)+(k3.g-.50196)*1.6+(k2.r-.50196)*.8-.10)*.75; alta_=smoothstep(.40,.95,w)*(.6+k2.r*.8);
+            float t_=max(crosta_,spruzzi*q_); vec3 bianca=mix(vec3(.87,.905,.955),vec3(.60,.585,.56),smoothstep(.35,.0,vLoc.y/uIncrosta.y)*(.18+.35*coda)*clamp(.5+n,0.,1.)); // in fondo e dietro è pestata e un po' sporca
             diffuseColor.rgb=mix(diffuseColor.rgb,bianca,t_); nevosa=max(nevosa,t_); }
         #endif
       }`)

@@ -101,3 +101,9 @@
 - Mucchi: `briciole-mucchi.js` mette i pezzi rotti su quello che è smosso e non pressato; nello shader della neve `vD.y` da 6 a 7 dice quanto è sciolta.
 - **Palla di neve** (`raccolta.js`, `lancio.js`): ci si accovaccia, le mani scavano verso di sé e il solco resta (`impronta.premi` sotto ogni mano: due dita in pista, una spanna nella fresca, un graffio sul ghiaccio), le zolle restano sugli orli; poi due strette svelte e la palla è fatta, 1,2 secondi in tutto. Il lancio parte dal piede: passo, anche, spalle, gomito, polso, e il braccio finisce di traverso al corpo.
 - **Mirare** (`armi.js`, `tieni` e `vesti`): il calcio sta davanti alla spalla vera, preso dal petto e non dal braccio (col braccio spalla e fucile si inseguivano e il gomito saliva da solo); gomito giù, guancia verso l'arma, il rinculo lo prende il busto. Imbracciando, la mano prende il fucile quando arriva al fianco, mai dietro la schiena. Prova: `armi.mjs gioco:spalla`.
+
+## La neve addosso ai mezzi (`src/neve-mezzi.js`, `src/sostanze.js`)
+- Ogni mezzo sa quanta neve ha addosso (`MezzoVisto.incrosta`, 0 … 1): `carica()` la fa crescere coi metri fatti nella farina e in parte la toglie correndo sul duro.
+- Pezzi veri che girano con le ruote: croste su gomme e cerchi, corona e rullo; lastre pressate fra una costola e l'altra del nastro, ognuna si riempie e si stacca per conto suo; un mucchietto sugli sci.
+- Sulla carrozzeria la dà il materiale: `sostanza({ addosso: Vector4(quanta, fin dove sale, coda, muso) })`. Prima spruzzi, poi croste con uno spessore, in fondo un po' sporche. Sta ferma sul mezzo (coordinate del pezzo, non del mondo). Il materiale non è condiviso: si butta con il mezzo.
+- `SolchiMezzi.coda()` è il pennacchio dal cingolo, `baffi()` gli schizzi dagli sci con la lama di neve in curva.

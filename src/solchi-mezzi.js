@@ -47,11 +47,11 @@ export class SolchiMezzi {
     const v = Math.abs(f.v); if (!sp || v < 1.5 || f.aria) return
     const s = Math.sin(f.rotta), c = Math.cos(f.rotta), piega = limita(f.sterzo ?? 0, -1, 1), q = liscio(1.5, 12, v)
     for (const l of [-1, 1]) {
-      const fuori = Math.max(0, -l * piega), forza = q * (0.35 + 1.5 * fuori) * (0.5 + 0.9 * soffice) * N; let n = forza * 170 * dt; n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0)
-      for (let k = 0; k < n; k++) { const nube = k % 5 === 4, a = caso(0.45, 1.1), u = l * (0.56 + 0.09), X = f.x + s * a + c * u, Z = f.z - c * a + s * u, w = l * caso(0.7, 2.2 + 3.4 * fuori + soffice), r = v * caso(0.55, 0.9)
-        sp.lancia(X, f.y + 0.03, Z, s * r + c * w, caso(0.4, 1.3 + 1.7 * fuori + 0.8 * soffice), -c * r + s * w, nube ? caso(0.1, 0.24) : caso(0.012, 0.038), nube ? NUVOLA : GRANELLO, f.y - 0.12, nube ? 0.6 : undefined) }
+      const fuori = Math.max(0, -l * piega), forza = q * (0.35 + 1.5 * fuori) * (0.5 + 0.9 * soffice) * N; let n = forza * 430 * dt; n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0)
+      for (let k = 0; k < n; k++) { const nube = Math.random() < 0.22, a = caso(0.45, 1.1), u = l * (0.56 + 0.09), X = f.x + s * a + c * u, Z = f.z - c * a + s * u, w = l * caso(0.7, 2.2 + 3.4 * fuori + soffice), r = v * caso(0.55, 0.9)
+        sp.lancia(X, f.y + 0.03, Z, s * r + c * w, caso(0.4, 1.3 + 1.7 * fuori + 0.8 * soffice), -c * r + s * w, nube ? caso(0.12, 0.3) : caso(0.010, 0.034), nube ? NUVOLA : GRANELLO, f.y - 0.12, nube ? 0.8 : undefined) }
       // in curva il taglio dello sci di fuori alza una lama di neve continua, che si rompe in alto
-      const lama = fuori * q * (0.4 + soffice) * N; let m = lama * 90 * dt; m = Math.floor(m) + (Math.random() < m % 1 ? 1 : 0)
+      const lama = fuori * q * (0.4 + soffice) * N; let m = lama * 260 * dt; m = Math.floor(m) + (Math.random() < m % 1 ? 1 : 0)
       for (let k = 0; k < m; k++) { const a = caso(-0.1, 0.9), u = l * 0.63, h = Math.random(); sp.lancia(f.x + s * a + c * u, f.y + 0.03, f.z - c * a + s * u, s * v * 0.72 + c * l * (1.6 + 3.2 * h), 1.2 + 3 * h, -c * v * 0.72 + s * l * (1.6 + 3.2 * h), h > 0.7 ? caso(0.16, 0.34) : caso(0.014, 0.05), h > 0.7 ? NUVOLA : GRANELLO, f.y - 0.14, h > 0.7 ? 0.75 : undefined, 0.8) }
     }
   }
