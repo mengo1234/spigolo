@@ -5,6 +5,7 @@
 import * as THREE from 'three'
 import { cadi } from './caduta.js'
 import { protetto } from './armi.js'
+import { Frantumi } from './frantumi.js'
 import { Schegge, MISURE } from './schegge.js'
 import { AMMACCA, calcola, controFermo, Corpo, effetto, LARGO, molla, MORBIDO, pienezza, scambio, SCHEDE, SCIATORE } from './urti-conti.js'
 import { suonaRami, suonaUrto } from './urti-suoni.js'
@@ -35,7 +36,7 @@ export class Urti {
   constructor(mondo) {
     Object.assign(this, { M: mondo, S: scorta(mondo.scena), corpi: new Set(), giu: new Set(), mosse: new Set(), ammaccati: new Set(), storia: [], t: 0, conti: { sfiorati: 0, piegati: 0, staccati: 0, rotti: 0 }, giaPreso: new Map() })
     this.h = (x, z) => mondo.altezza(x, z); const qui = {}; this.neve = (x, z) => { const k = limita((-0.5 - (mondo.piste?.vicina(x, z, qui).margine ?? 0)) / 3, 0, 1) * (1 - (mondo.battuto?.(x, z) ?? 0)) * (mondo.lontanoDaStazioni?.(x, z) ?? 1); return k * k * (3 - 2 * k) } // quanto è soffice: come neveSotto in src/neve.js
-    this.schegge = new Schegge(mondo.scena); this.minuzie = new Minuzie(mondo.scena); this.rami = new RamiRotti(this, this.minuzie); this.sassi = new Sassolini(this, this.minuzie) // rami spezzati, ghiaia e sassi
+    this.schegge = new Schegge(mondo.scena); this.frantumi = new Frantumi(mondo.scena); this.minuzie = new Minuzie(mondo.scena); this.rami = new RamiRotti(this, this.minuzie); this.sassi = new Sassolini(this, this.minuzie) // rami spezzati, ghiaia e sassi
     this.minuzie.batte = (x, y, z, v) => this.suona('pietra', Math.min(0.4, v * 0.04), x, z)
     // le paline che volano via: la stessa forma di bordi.js, pronta prima che serva
     this.palineVia = this.S.modello('palina', null, { quanti: [8, 12, 12], fisso: true }); this.palineVia.forma = (g) => formaPalina(g > 0 ? 2 : 0); this.S.apri(this.palineVia)
@@ -361,6 +362,7 @@ export class Urti {
     if (this.corpi.size) for (const g of [...this.corpi]) { this.strada(g, dt, gente, S); avanza(g.c, dt, this.attorno(g.c)); this.segno(g, dt); this.posa(g); if (g.c.botta > 1.4) { this.suona(g.c.materia, Math.min(0.8, g.c.botta * 0.07), g.c.p[0], g.c.p[2]); if (g.c.botta > 2.5) this.sbuffo(g.c.p[0], this.h(g.c.p[0], g.c.p[2]), g.c.p[2], 0, 0, 3) } if (g.c.dorme) this.corpi.delete(g) }
     this.minuzie.passo(dt, this.sassi.vista, this.neve); this.sassi.passo(dt, d)
     if (this.schegge.svegli.size) { for (const p of this.schegge.svegli) if (p.c.massa > 0.4) { p.penna ??= {}; this.segno(p, dt) } this.schegge.passo(dt, this.h, this.neve) } // anche i rottami lasciano il solco
+    this.frantumi.passo(dt, this.M.persone?.sfuse?.terreno ?? this.h, this.neve, this.sottoMe ??= (x, y, z) => this.M.persone?.sfuse?.sotto(x, y, z) ?? null)
     if (S) this.scontri.passo(dt, d, gente, S)
     if (this.premuto) { this.premuto = false; this.M.fx?.impronta?.aggiorna(1.4) }
     if (gente?.lista.length && S) this.catena(gente, S)
@@ -375,6 +377,6 @@ export class Urti {
   }
   /** Lontano dagli occhi tutto torna al suo posto. */
   torna(R) { for (const e of R.spenti) { e.acceso = true; if (e.mossa) { for (const { q, x, y, z } of e.mossa.tutti) { q.x = x; q.y = y; q.z = z; q.Q = null; q.mossa = null } } e.Q = null } for (const [s, k] of R.copie) { const i = s.lista.indexOf(k); if (i >= 0) s.lista.splice(i, 1) } for (const g of R.pezzi ?? []) { this.corpi.delete(g); this.giu.delete(g) } for (const [o, r] of R.ost) o.r = r; R.torna?.(); for (const s of new Set(R.copie.map(([s]) => s))) this.rifai(s) }
-  azzera() { this.M.mobili?.azzera(); this.M.persone?.sfuse?.azzera(); this.caschi = []; for (const R of this.storia) this.torna(R); this.storia.length = 0; this.corpi.clear(); this.giu.clear(); this.ammaccati.clear(); this.schegge.togli(); this.minuzie.togli() }
+  azzera() { this.M.mobili?.azzera(); this.M.persone?.sfuse?.azzera(); this.caschi = []; for (const R of this.storia) this.torna(R); this.storia.length = 0; this.corpi.clear(); this.giu.clear(); this.ammaccati.clear(); this.schegge.togli(); this.frantumi.togli(); this.minuzie.togli() }
 }
 export { protetto, scambio }

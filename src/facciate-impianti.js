@@ -1,5 +1,6 @@
 // Le aperture delle stazioni. Tutti i pezzi confluiscono nei materiali e nei LOD del cantiere.
 import * as THREE from 'three'
+import { griglia } from './veicoli.js'
 
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d)
 const vetro = { k: 'cupola', c: 0x7895ac }
@@ -68,7 +69,7 @@ export function fiancoCalice(C, x, z0, z1, H, doghe, giunti, caso) {
 function carpenteria(C, { w, h, d, x, z }, y0, y1) {
   const travi = [], binari = [], staffe = [], lampade = []
   const n = Math.round(d / 5), L = d - 0.62, W = w - 0.56, alto = y1 - 0.17, basso = y0 + 0.27
-  const vie = w > 15 ? [-0.34, -0.115, 0.115, 0.34] : [-0.245, 0.245]
+  const vie = w > 14 ? [-0.34, -0.115, 0.115, 0.34] : [-0.245, 0.245]
   for (let k = 0; k <= n; k++) {
     const v = z - L / 2 + L * k / n
     travi.push([box(W, 0.206, 0.129), x, alto, v])
@@ -123,7 +124,7 @@ function carpenteria(C, { w, h, d, x, z }, y0, y1) {
  * interrompe il nastro a tre ordini. A Rinneralm resta la finestra singola più bassa. */
 export function rivestiRimessa(C, D, y0, y1, scatola) {
   const { w, d, h, x, z, vetrataAlta } = D, X = w / 2, Z = d / 2
-  const telai = [], pannelli = [], giunti = [], scuri = [], profili = [], stecche = [], guide = [], lastre = []
+  const telai = [], greca = [], pannelli = [], giunti = [], scuri = [], profili = [], stecche = [], guide = [], lastre = []
   const porta = (l, centro, larghezza, altezza, alta = false) => {
     const u = x + l * X, v = z + centro, r = larghezza / 2
     const metallo = alta ? C.chiaro : C.antracite
@@ -163,6 +164,11 @@ export function rivestiRimessa(C, D, y0, y1, scatola) {
         giunti.push(pezzo(u, y, 0.004, L, 0.018, 0.012))
         profili.push(pezzo(u, y + 0.026, 0.011, L, 0.022, 0.027))
       }
+{ // la greca del pannello coibentato: un foglio ondulato solo, dal davanzale allo zoccolo, così da lontano la luce ci scorre sopra senza sfarfallare
+        const n = Math.max(2, Math.round((y0 - 0.42) / 0.125)), onda = [[0, 0], [0.22, 0], [0.34, 0.013], [0.78, 0.013], [0.9, 0]], righe = []
+        for (let k = 0; k < n; k++) for (const [f, t] of onda) righe.push([0.36 + (y0 - 0.42) * (k + f) / n, t])
+        righe.push([y0 - 0.06, 0]); greca.push([griglia(1, righe.length - 1, (e, r) => [(e ? 0.5 : -0.5) * L, righe[r][0], righe[r][1]]), ...punto(u, 0, 0.002)])
+      }
       for (let p = a + L / 2; p < b - 1; p += 8) giunti.push(pezzo(p, (y0 + 0.3) / 2, 0.005, 0.015, y0 - 0.3, 0.012))
     }
     pannelli.push(pezzo(0, (h + y1) / 2, -0.055, 2 * m, h - y1, 0.11))
@@ -187,6 +193,6 @@ export function rivestiRimessa(C, D, y0, y1, scatola) {
   if (vetrataAlta) C.add([[scatola(0.72, 1.14, 0.85, 0.12), x + X - 0.17, 0.52, z + Z - 0.19]], C.arancio)
   C.add(pannelli, C.pannello); C.add(lastre, vetro, false)
   C.add(telai, C.chiaro); C.add(guide, C.scuro)
-  C.minuto(giunti, C.scuro); C.minuto(profili, C.chiaro); C.minuto(scuri, guarnizione); C.minuto(stecche, C.pannello2)
+  C.minuto(greca, C.pannello); C.minuto(giunti, C.scuro); C.minuto(profili, C.chiaro); C.minuto(scuri, guarnizione); C.minuto(stecche, C.pannello2)
   carpenteria(C, D, y0, y1)
 }

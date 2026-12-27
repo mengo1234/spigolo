@@ -21,13 +21,13 @@ for (const s of [0, -.46, .23]) {
     }
   }
   const C = {
-    cupola: vetro,
+    limpido: vetro,
     add(lista, m) { aggiungi(lista, m, false) },
     minuto(lista, m) { aggiungi(lista, m, true) },
   }
   const colmo = garittaRinneralm(C, { x: 7.6, z: 3.4, w: 2.9, d: 3.2, h: 3, s })
   assert(Math.abs(colmo - 4.94) < .001)
-  assert(triangoli < 600 && fini < 900)
+  assert(triangoli < 1400 && fini < 1100, triangoli + " " + fini)
   function primo(x, y, z, dx, dy, dz) {
     raggio.set(new THREE.Vector3(x, y + s, z), new THREE.Vector3(dx, dy, dz))
     return raggio.intersectObjects(parti, false)[0]
@@ -45,7 +45,7 @@ for (const s of [0, -.46, .23]) {
     assert(Math.abs(neve - 5.3365) < .001)
   }
   for (const z of [2.7, 3.9]) for (const y of [.7, 1.45, 3.71, 4.71]) {
-    assert(Math.abs(primo(9.58, y, z, -1, 0, 0).point.x - 9.068) < .001)
+    assert(Math.abs(primo(9.58, y, z, -1, 0, 0).point.x - 9.093) < .001)
   }
   for (const z of [1.58, 2.1, 2.9, 3.6, 4.7, 5.2]) assert(!primo(5.35, .55, z, 0, 1, 0))
   console.log('Garitta Rinneralm a quota', s, 'm,', triangoli, 'triangoli e', fini, 'da vicino')

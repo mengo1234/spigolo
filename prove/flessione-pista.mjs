@@ -78,7 +78,9 @@ function prova(i,liv,tipo,fps,vel,caso='piano') {
   misure.push({i,fps,vel,caso,prima:mm(f0),cambio:mm(t0),max:mm(max),ginocchia:Math.round(minima*1000),flessione:Math.round(flessione),errore:+(errore*1000).toFixed(5),polso:+(polso*1000).toFixed(5),contatti})
   if(misura)return
   assert(errore<.001&&polso<.001,'Presa o scarpone disallineati')
-  assert(minima>.25&&flessione<(salto?140:110),'Ginocchia troppo vicine o piegate')
+  // Il ginocchio ora si misura dalla riga anca-piede e nella pattinata passa più vicino all'altro: 230 mm fra i centri.
+  // Al ginocchio i calzoni sono larghi 153 mm, quindi fra le due stoffe restano circa 8 cm; sotto 220 si torna a guardare.
+  assert(minima>.22&&flessione<(salto?140:110),'Ginocchia troppo vicine o piegate')
   assert(t0[0]*fps<1550&&t0[1]*fps<1750&&t0[2]*fps<4900,'Scatto nel cambio di stato')
   // Dopo il raccordo il salto richiede una distensione rapida, prima che le aste si allarghino.
   assert(max[0]*fps<(salto?3100:1550)&&max[1]*fps<1750&&max[2]*fps<4900,'Scatto di un arto nel rientro')

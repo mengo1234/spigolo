@@ -14,6 +14,8 @@ const scene = {
   casse: ['ingresso', [32.9, 1.92, 15.4], [32, 2.45, 6.2], 54],
   scala: ['ingresso', [25.8, 1.84, 13.6], [25.7, 2.25, 6.7], 63],
   valle: ['ingresso', [5, 13, 61], [0, 3.1, 0], 51],
+  vetrine: ['ingresso', [-22, 2.2, 18.2], [-11, 2.6, 8], 60],
+  torrente: ['ingresso', [-2, 2.3, 15.5], [-16, 1.2, 21], 62],
   imbarco: ['valle', [-9, 1.8, 12], [-2.5, 1.6, 3], 61],
   monte: ['monte', [0, 1.58, 26], [1.2, 2, 17.8], 54],
   lato: ['monte', [18, 1.7, 19], [9.72, 2, 7], 57],
@@ -24,6 +26,15 @@ const scene = {
 // Le nuove viste si chiedono esplicitamente, così il giro della cabinovia resta leggero.
 const base = Object.keys(scene)
 Object.assign(scene, {
+  'tetto-alto': ['valle', [14, 34, -62], [10, 0, 6], 45],
+  'tetto-pista': ['valle', [17, 1.9, -24], [16, 2.2, 0], 62],
+  'tetto-angolo': ['valle', [8, 1.8, -19], [16.5, 2, 0], 68],
+  'tetto-scala': ['valle', [18.6, 1.8, -9.6], [18.4, 1.3, 2], 72],
+  'tetto-dentro': ['valle', [11, 1.8, 15.5], [16, 1.9, 0], 82],
+  'tetto-fossa': ['valle', [15.6, 1.9, -4.2], [17.5, -2, 3], 78],
+  'tetto-varchi': ['valle', [4, 1.8, 15.8], [-7, 1.5, 12], 80],
+  'tetto-strada': ['ingresso', [18, 6, 46], [8, 4, 0], 62],
+  'tetto-3m': ['valle', [16.3, 1.7, -6], [18.6, 0.4, 1], 62],
   'pass-ovovia': ['valle', [-6.91,1.71,15.08], [-6.83,1.67,10.48], 45],
   'pass-tornello': ['valle', [-7.93,1.17,11.99], [-7.29,1.06,10.69], 53],
   'pass-schermo': ['valle', [-7.69,1.52,11.19], [-7.29,1.34,10.48], 32],
@@ -67,7 +78,13 @@ Object.assign(scene, {
   'scale-sbarco': ['ingresso', [25.35,7.78,-6.58], [25.52,5.92,-2.62], 57],
   'scale-vano': ['ingresso', [26.74,4.46,2.52], [26.74,6.18,-3.05], 58],
 })
-const [cartella = 'prove/uscite/stazioni', ...scelte] = process.argv.slice(2)
+const [cartella = 'prove/uscite/stazioni', ...chieste] = process.argv.slice(2)
+// Una vista libera: nome=Impianto/valle/x,y,z/x,y,z/fov (valle, monte, deposito, ingresso o salone).
+const scelte = chieste.map(s => {
+  const [nome, resto] = s.split('=')
+  if (resto) { const [linea, dove, da, a, fov] = resto.split('/'); scene[nome] = [dove, da.split(',').map(Number), a.split(',').map(Number), +fov || 55, linea] }
+  return nome
+})
 const nomi = scelte.length ? scelte : base
 if (cartella === '--elenca') { console.log(Object.keys(scene).join(' ')); process.exit(0) }
 for (const n of nomi) if (!Object.hasOwn(scene, n)) throw Error('Vista sconosciuta ' + n)
@@ -100,6 +117,7 @@ try {
     const { Impianti } = await import('/src/impianti.js')
     const { Quartiere } = await import('/src/quartiere.js')
     const { finito } = await import('/src/fabbrica.js')
+    const { metti, LIVELLI } = await import('/src/qualita.js'); if (LIVELLI[livello]) metti(livello)
     const { folla } = await import('/src/folla.js')
     const { apriOfficina } = await import('/src/officina.js')
     const { materiaGente } = await import('/src/attrezzi-gente.js')
@@ -120,7 +138,11 @@ try {
     sole.shadow.mapSize.set(2048, 2048)
     sole.shadow.normalBias = .018
     sole.shadow.bias = -.00012
-    scena.add(sole, sole.target, new T.HemisphereLight(0xe4efff, 0xdbe6ff, 1.6))
+    // Il cielo del gioco in piccolo: azzurro in alto, chiaro all'orizzonte, monti scuri, neve abbagliante sotto. Senza, metallo e vetro non hanno niente da riflettere.
+    const volta = new T.Mesh(new T.SphereGeometry(50, 48, 32), new T.ShaderMaterial({ side: T.BackSide, vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: 'varying vec3 d; void main(){ vec3 v=normalize(d); float a=atan(v.z,v.x), m=.10+.07*sin(a*3.+1.)+.045*sin(a*7.+2.)+.02*sin(a*17.); vec3 c=mix(vec3(.62,.80,1.05),vec3(.13,.29,.62),pow(max(v.y,0.),.55)); if(v.y<m) c=mix(vec3(.80,.86,.96),vec3(.20,.24,.27),step(.5,fract(a*2.3+v.y*3.))*.8); if(v.y<0.) c=vec3(.95,.98,1.05); c+=vec3(1.,.93,.8)*(pow(max(dot(v,normalize(vec3(.45,.62,.55))),0.),900.)*60.); gl_FragColor=vec4(c,1.); }' }))
+    const cielo = new T.Scene(); cielo.add(volta); scena.environment = new T.PMREMGenerator(r).fromScene(cielo, .01).texture; scena.environmentIntensity = .62
+    scena.add(sole, sole.target, new T.HemisphereLight(0xe4efff, 0xdbe6ff, .35))
 
     // Esegue le stesse correzioni di quota di Aperto.costruisci, senza istanziare il mondo.
     const impianti = M.impianti.map(d => {
@@ -133,6 +155,7 @@ try {
       // Per lo studio le sole superfici di neve usano un materiale neutro, anche ai piedi delle stazioni.
       matAttorno: new T.MeshStandardMaterial({ color: 0xd9e4f0, vertexColors: true, transparent: true, roughness: .93 }),
     })
+    ap.mossa ??= { quanto: () => 0 }
     ap.paesaggio = new Paesaggio(ap, paesaggio)
     ap.piazzaAnnessi(); posaRifugi(M.rifugi)
     for (const _ of ap.paesaggio.ricuci()) void _
@@ -162,17 +185,18 @@ try {
         const { D } = imp.annessi.find(a => a.D.tipo === 'partenza')
         const origine = locali.ingresso.localToWorld(new T.Vector3((D.w - 22) / 2, 0, 0))
         quartiere.aggiungi({ ...origine, w: 19, d: 20, giro: locali.ingresso.rotation.y }, 'biglietteria')
+        quartiere.aggiungi({ x: locali.valle.position.x, y: locali.valle.position.y, z: locali.valle.position.z, w: 50, d: 40, giro: locali.valle.rotation.y }, 'tettoia')
       }
       quartiere.chiudi()
       quartiere.aggiorna(locali.valle.position.x, locali.valle.position.z, true)
       montate[nome] = { locali, imp, quartiere, gruppo }
       // Estratti di terreno a passo 2,5 m, registrati sulla stessa griglia dei tasselli di gioco.
-      for (const { position: c } of locali.ingresso ? [locali.ingresso, locali.monte] : nome === 'Rinneralm' ? [locali.valle, locali.monte] : [locali.valle]) {
+      for (const { position: c } of locali.ingresso ? [locali.ingresso, locali.monte] : [locali.valle, locali.monte]) {
         const g = new T.PlaneGeometry(200, 200, 80, 80).rotateX(-Math.PI / 2)
         const X = ap.min[0] + 2.5 * Math.round((c.x - ap.min[0]) / 2.5)
         const Z = ap.min[1] + 2.5 * Math.round((c.z - ap.min[1]) / 2.5)
         const p = g.attributes.position
-        for (let i = 0; i < p.count; i++) p.setY(i, ap.altezza(X + p.getX(i), Z + p.getZ(i)))
+        for (let i = 0; i < p.count; i++) { const x = X + p.getX(i), z = Z + p.getZ(i), h = ap.altezza(x, z); p.setY(i, ap.vano ? ap.vano(x, z, h) : h) }
         g.computeVertexNormals()
         const m = new T.Mesh(g, neve)
         m.position.set(X, 0, Z); m.receiveShadow = true; gruppo.add(m)
@@ -204,6 +228,7 @@ try {
       sole.shadow.camera.updateProjectionMatrix()
       ap.funi.guarda(camera); ap.funi.muoviLinea(imp, P.x, P.y, P.z, tempo)
       quartiere.aggiorna(P.x, P.z, true); await finito(); quartiere.aggiorna(P.x, P.z, true)
+      if (nome === 'salone') r.render(scena, camera) // le cabine ferme si scambiano al primo disegno
       r.render(scena, camera)
       const gl = r.getContext()
       if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR) throw Error('Errore WebGL')

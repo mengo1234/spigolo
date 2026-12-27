@@ -232,15 +232,20 @@ export class Effetti {
     if (gelo > 0.3 && sk + der > 0.25) for (let i = quante(120 * gelo * liscio(2, 9, v) * (sk + der), dt); i > 0; i--) { const f = piedi[i & 1], a = tra(-0.8, 0.8); sp.lancia(f.x + dir.x * a, f.y + 0.02, f.z + dir.z * a, cx * v * tra(0.8, 1.2) + tra(-1.6, 1.6), tra(0.2, 1.1), cz * v * tra(0.8, 1.2) + tra(-1.6, 1.6), tra(0.01, 0.022), GRANELLO, f.y - 0.05) } // schegge
     // ───── neve fresca: gli scarponi la spaccano, si alza una nuvola pesante che resta dietro; in curva va a muro
     if (fr > 0.05) {
-      const q = fr * liscio(1.5, 9, v) * (0.75 + 0.55 * liscio(9, 22, v)) * (1 - 0.45 * uovo) * (1 + 0.8 * limita(d.sprofonda ?? 0, 0, 1.5)) // quando affondi ne sposti di più
-      for (let i = quante(96 * q * (1 + 1.3 * e), dt); i > 0; i--) {
+      const pes = d.pesante ?? 0, q = fr * liscio(1.5, 9, v) * (0.75 + 0.55 * liscio(9, 22, v)) * (1 - 0.45 * uovo) * (1 + 0.8 * limita(d.sprofonda ?? 0, 0, 1.5)) // quando affondi ne sposti di più
+      for (let i = quante(96 * q * (1 + 1.3 * e) * (1 - 0.65 * pes), dt); i > 0; i--) {
         // le nuvole si aprono ai lati: in mezzo il solco dietro di te resta in vista
         const f = piedi[i & 1], a = tra(0.1, 1.1), x = f.x - dir.x * a, z = f.z - dir.z * a, fuori = (i & 1 ? 1 : -1) * tra(0.5, 1.9) + lato * e * tra(0, 4), y = M.altezza(x, z)
         sp.lancia(x, y + 0.12, z, cx * v * tra(0.4, 0.68) - dir.z * fuori, tra(0.3, 1.3 + 2.4 * e) * (1 - 0.45 * uovo), cz * v * tra(0.4, 0.68) + dir.x * fuori, 0.08 + 0.07 * q + 0.06 * e, NUVOLA, y - 0.03, 0.7)
       }
       for (let i = quante(230 * q, dt); i > 0; i--) {
         const f = piedi[i & 1], fuori = (i & 1 ? 1 : -1) * tra(0.4, 2.2) + lato * e * tra(0, 4)
-        sp.lancia(f.x - dir.x * tra(-0.4, 0.8), f.y + 0.12, f.z - dir.z * tra(-0.4, 0.8), cx * v * tra(0.5, 0.8) - dir.z * fuori, tra(1, 3.6), cz * v * tra(0.5, 0.8) + dir.x * fuori, taglia(0.014, 0.075), GRANELLO, f.y - 0.2)
+        sp.lancia(f.x - dir.x * tra(-0.4, 0.8), f.y + 0.12, f.z - dir.z * tra(-0.4, 0.8), cx * v * tra(0.5, 0.8) - dir.z * fuori, tra(1, 3.6), cz * v * tra(0.5, 0.8) + dir.x * fuori, taglia(0.014, 0.075) * (1 + 0.7 * pes), GRANELLO, f.y - 0.2) // bagnata: pochi grumi grossi, niente fumo
+      }
+      // la farina che resta per aria: un velo basso e largo, che il vento porta via piano
+      const velo = q * (1 - pes) * liscio(5, 15, v); if (velo > 0.05) for (let i = quante(15 * velo * (1 + e), dt); i > 0; i--) {
+        const f = piedi[i & 1], a = tra(0.6, 2.2), x = f.x - dir.x * a + tra(-0.4, 0.4), z = f.z - dir.z * a + tra(-0.4, 0.4), y = M.altezza(x, z)
+        sp.lancia(x, y + tra(0.15, 0.7), z, cx * v * tra(0.12, 0.3) + lx * e * tra(0, 1.6), tra(0.25, 0.9), cz * v * tra(0.12, 0.3) + lz * e * tra(0, 1.6), tra(0.20, 0.36), NUVOLA, y - 0.02, 0.34, 0.28)
       }
     }
     return this.colpo

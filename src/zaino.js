@@ -10,7 +10,7 @@ const sfuma = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t
 const BOCCA = [[0.22, -0.42, 0.88], [-0.62, 0.78, -0.06]], DAVANTI = [[0.32, -0.66, 0.68], [-0.35, 0.42, 0.84]], DI_FIANCO = [[0.74, -0.5, 0.45], [0.3, 0.88, 0.36]] // fra un morso e l'altro sta di fianco: da dietro si vede cosa mangi
 const MORSO = 0.92
 // da dove si morde: il punto della cosa che arriva alle labbra (cala a ogni morso), e come sta la mano allora
-const PUNTA = { panino: (k) => [-0.066 + 0.1 * k, 0.034, 0], stecca: (k) => [0, 0.007, -0.086 + 0.085 * k], barretta: (k) => [0, 0.0095, -0.058 + 0.06 * k], thermos: () => [0, 0.2085, 0] }
+const PUNTA = { panino: (k) => [-0.066 + 0.1 * k, 0.034, 0], stecca: (k) => [0, 0.007, -0.086 + 0.085 * k], barretta: (k) => [0, 0.0095, -0.058 + 0.06 * k], thermos: () => [0, 0.2438, 0] }
 
 export class Zaino {
   constructor(fiato) { this.fiato = fiato; this.mano = new THREE.Group(); this.mano.visible = false; this.pezzi = new Map(); this.ora = null; this.cime = null; this.pieno = -1 }
@@ -61,7 +61,7 @@ export class Zaino {
     if (!tu.dita.pronte || !this.viso?.labbra(LAB)) return NIENTE
     const beve = O.id === 'thermos', b = sfuma(0.15, 0.9, morso), alza = beve ? 0.95 * b : 0, T = tu.dita.posto(1, O.id) // il palmo guarda il viso; da bere la mano sta di fianco e piega
     if (beve) Q1.setFromEuler(EU.set(alza, 0.5, 0, 'XYZ')); else { const y = V.set(-0.3 * b - 0.1, 0.9 - 0.62 * b, 0.35 + 0.6 * b).normalize(), z = P1.set(0.75, -0.62, -0.1 + 0.2 * b).addScaledVector(y, -P1.dot(y)).normalize(); Q1.setFromRotationMatrix(M1.makeBasis(XX.crossVectors(y, z), y, z)) } // il morso esce dal pugno dalla parte del pollice, verso il viso
-    const fine = V.set(...PUNTA[O.id](O.k ?? 0)).applyMatrix4(T).applyQuaternion(Q1); if (beve) { const y = XX.setFromMatrixColumn(T, 1).applyQuaternion(Q1).normalize(), z = y.z; fine.addScaledVector(y.multiplyScalar(-z).setZ(1 - z * z).normalize(), 0.024) }
+    const fine = V.set(...PUNTA[O.id](O.k ?? 0)).applyMatrix4(T).applyQuaternion(Q1); if (beve) { const y = XX.setFromMatrixColumn(T, 1).applyQuaternion(Q1).normalize(), z = y.z; fine.addScaledVector(y.multiplyScalar(-z).setZ(1 - z * z).normalize(), 0.0165) }
      P1.copy(LAB).sub(fine); P1.x += 0.06 * (1 - b); P1.y -= 0.2 * (1 - b); P1.z -= 0.12 * (1 - b)
     const w = this.nuova === O ? 1 - Math.exp(-dt * 16) : 1; this.nuova = O; H.p.lerp(P1, w); H.q.slerp(Q1, w); H.k = k; H.presa = O.id; return H
   }

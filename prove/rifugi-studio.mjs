@@ -4,6 +4,12 @@ import puppeteer from "puppeteer-core"
 import {mkdirSync,writeFileSync} from "node:fs"
 const pptr=puppeteer
 const scene={
+ 'vere-kalcher': ['Kalcheralm',[4,2.2,25],[2.5,2.6,0],62],
+ 'vere-wasser': ['Wasserfaller Alm',[1.5,2.6,33],[-4,3,0],58],
+ 'vere-saxner': ['Saxnerhütte',[2,5,31],[-1,2,0],58],
+ 'vere-midls': ['Midls Kostn',[-5,3.2,31],[-1,4.5,0],58],
+ 'vere-enzian': ['Enzianhütte',[-22,2.6,5.5],[-7.5,2.9,-1.5],52], 'vere-enzian-muro': ['Enzianhütte',[-19,-4.5,24],[-5.5,1.2,6],50], 'vere-enzian-alto': ['Enzianhütte',[-4,34,22],[-5,0,0],50], 'vere-enzian-nord': ['Enzianhütte',[-24,5,-22],[-5,3,-2],45], 'vere-summit': ['Bergrestaurant Rinneralm',[-22,3,24],[-7,3.4,6],55],
+ 'vere-wald': ['Waldhütte',[-13,3,26],[-2,2.4,0],55],
  'panorama-foto': ['Panorama-Hütte',[-6.65, 1.55, 14.06],[-1.03, 2.4, 2.88],39],
  'panorama-scritta': ['Panorama-Hütte',[-3.33, 1.92, 6.93],[-1.42, 2.98, 2.98],31],
  'panorama-portico': ['Panorama-Hütte',[-10.86, 1.9, 6.28],[-2.43, 2.25, 2.5],37],
@@ -15,6 +21,8 @@ const scene={
  'sepp-insegna': ['Pizzeria zum Sepp',[11.7,2.06,10.5],[10.78,7.23,2.9],30],
  'sepp-arcate': ['Pizzeria zum Sepp',[4.41,1.91,13.3],[1.68,3.98,7.5],40],
  'tenne-strada': ['Tenne Lodges',[34,5.3,48],[-2,7.40,-1.2],45],
+ 'tenne-aerea': ['Tenne Lodges',[42,34,92],[-2,7,-6],38],
+ 'tenne-lato': ['Tenne Lodges',[24,2.2,22],[-4,6.5,0],60],
  'tenne-corte': ['Tenne Lodges',[-1.95,2.1,25],[1.4,6.65,0],44],
  'tenne-balcone': ['Tenne Lodges',[3.65,7.9,11.8],[11.3,8.48,1.35],42],
  'tenne-targa': ['Tenne Lodges',[.17,1.7,13.8],[1.6,.956,9.6],32],
@@ -52,7 +60,14 @@ const scene={
  'summit-foto': ['Bergrestaurant Rinneralm',[34,9.3,34],[1,5.5,2],29],
  'kalcher-fronte': ['Kalcheralm',[-22,2.1,-2],[-9,2.25,-6.4],41],
  'kalcher-palo': ['Kalcheralm',[-15,1,-1.7],[-10,1.1,-4.8],38],
- 'bar': ["Ratschingser Stub'n",[18.1,1.8,9.7],[13.2,2.38,-.6],43],
+ 'bar': ["Ratschingser Stub'n",[22.5,1.9,9.5],[18.9,4.6,-4.9],62],
+ 'stubn-pista': ["Ratschingser Stub'n",[-9,2.4,17],[2.4,3.2,-1],50],
+ 'stubn-est': ["Ratschingser Stub'n",[14,3,10],[9,3.4,-5],62],
+ 'stubn-alto': ["Ratschingser Stub'n",[-3,24,42],[2,2,-4],42],
+ 'stubn-pad3': ["Ratschingser Stub'n",[15.4,1.9,3.4],[19,2.6,-4.9],58],
+ 'stubn-aerea': ["Ratschingser Stub'n",[-3,46,92],[11,1,-2],22],
+ 'stubn-3m': ["Ratschingser Stub'n",[3.2,2.0,6.6],[4.2,2.5,1.7],58],
+ 'stubn-porta': ["Ratschingser Stub'n",[-6.2,2.0,1.6],[-4.4,2.6,-3.1],58],
  'stubn': ["Ratschingser Stub'n",[-.6,2.1,13],[-2.2,2.35,1.7],41],
  'kalcher': ['Kalcheralm',[10.6,2.8,10.6],[4,2.65,3.2],45],
  'portico': ['Kalcheralm',[-18,1.64,-3],[-10,1.75,-6.2],46]

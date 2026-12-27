@@ -97,12 +97,12 @@ export function loggiaTenne(C, M, { x, w, h, L, P, livelli, S, pal }) {
     { m: chiaro, legno: pal, alto: livelli === 3 ? .95 : .85, taglio: 'barocco', neve: false })
 }
 
-// Il volume piano della corte è più stretto del varco tra i fienili.
-// I due giunti tornano indietro di 72 cm, prima delle finestre laterali.
+// Fra un fienile e l'altro restano fessure larghe un braccio: `giunti` = [da x, a x].
+// I giunti tornano indietro di 72 cm, prima delle finestre laterali.
 // La fascia chiude la vista del cielo senza toccare il piano del portico.
-export function raccordiTenne(C, M, S, B) {
+export function raccordiTenne(C, M, S, B, giunti) {
   const basso = B - .445, alto = B + 5.66, z = -.82
-  for (const [a, b] of [[-1.30, -.60], [5.80, 6.10]]) {
+  for (const [a, b] of giunti) {
     const x = (a + b) / 2, largo = b - a
     C.senza(() => C.scatola(largo + .04, alto - basso, .35, M.vecchio, x, (alto + basso) / 2, z - .179))
     C.quad(S, [a, basso, z], [b, basso, z], [b, alto, z], [a, alto, z])

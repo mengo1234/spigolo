@@ -54,7 +54,7 @@ function vetro(colpi, distanza) {
   assert.ok(!colpi.some(q => q.distance < distanza + 0.1 && !q.object.material.transparent), 'nessuna parete dietro il vetro')
 }
 const calice = stazione({ nome: 'Malga Calice', posti: 4 }, 'valle')
-const colpisci = misura(calice, 'Malga Calice', 91000)
+const colpisci = misura(calice, 'Malga Calice', 114000) // +9% del 26 dicembre: funivieri al banco, porte a telaio, ruote a venti lati
 for (const s of [-1, 1]) {
   const tiro = (z, y) => colpisci(s * 8, y, z, -s)
   for (const z of [-6, -4.6, -3.2]) for (const y of [1.92, 2.6]) vetro(tiro(z, y), 2.524)
@@ -65,7 +65,7 @@ for (const s of [-1, 1]) {
 }
 for (const nome of ['Enzian', 'Rinneralm']) {
   const D = { ...ANNESSI[nome].valle, x: 0, z: 0, lato: 1 }, X = D.w / 2, Z = D.d / 2
-  const mira = misura(annesso(D), nome, nome === 'Enzian' ? 14500 : 10500)
+  const mira = misura(annesso(D), nome, nome === 'Enzian' ? 23000 : 22500) // la rimessa Rinneralm è lunga 39,6 m come dal vero, non più 28
   for (const s of [-1, 1]) {
     const colpi = mira(s * (X + 3), 3.24, 2.7, -s)
     vetro(colpi, 3.055)
@@ -85,7 +85,7 @@ for (const nome of ['Enzian', 'Rinneralm']) {
 // Sbarco a monte della cabinovia. I passeggeri attraversano la corsia
 // laterale con gli sci in spalla. Nessun montante deve tagliare il percorso.
 const arrivo = stazione({nome:'Racines-Giovo',tipo:'cabinovia',posti:8,quote:[1300,1840]},'monte')
-misura(arrivo,'Racines-Giovo',145000)
+misura(arrivo,'Racines-Giovo',188500) // il guscio è un poco più largo, come dal satellite
 const fissi = []
 arrivo.traverse(m => {
   if (m.isMesh && m.material.colorWrite && !m.isInstancedMesh) fissi.push(m)

@@ -29,7 +29,7 @@ const impianti = M.impianti.map(i => {
 // La stazione è sulla piana, dove piana() azzera il rilievo fine. Si verifica il piano
 // di progetto prima delle eventuali scarpate aggiunte dal disegno delle carreggiate.
 const mondo = Object.assign(Object.create(Aperto.prototype), {
-  M, q, impianti, piste: new Piste(M.piste), _p: {}, paesaggio: { piana() {}, scabro() { return 0 } }
+  M, q, impianti, piste: new Piste(M.piste), _p: {}, mossa: { quanto: () => 0 }, paesaggio: { piana() {}, scabro() { return 0 } }
 })
 mondo.piazzaAnnessi(); posaRifugi(M.rifugi); mondo.spiana()
 const imp = impianti.find(i => i.nome === 'Racines-Giovo')

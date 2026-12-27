@@ -15,7 +15,7 @@ export function verso(d, x, z, max = 45, gua = 60) { if (d.v < 2.2) return 0 // 
 export function dita(m, d) {
   const v = m.vuole; if (!v) return m
   const p = m.piegaS, frena = v.lato > 30 ? 1 : v.largo > 1.05 ? limita(0.38 + (v.largo - 1) * 0.38, 0, 0.58) : 0, su = frena ? 0 : p > 70 ? 1 : p > 55 ? 0.6 : 0
-  return misura({ x: limita(v.spigolo / SPIGOLO[d.attrezzo === 'tavola' ? 'tavola' : 'sci'], -1, 1), y: frena ? -frena : su }, d, { t: m.t })
+  return misura({ x: limita(v.spigolo / SPIGOLO[d.attrezzo === 'tavola' ? 'tavola' : 'sci'], -1, 1), y: frena ? -frena : su }, d, { t: m.t, traversa: v.lato > 30, uovo: !frena && p > 70 && Math.abs(v.spigolo) < 16 ? 1 : 0 }) // di traverso si va tenendo la presa, a uovo schiacciando la levetta
 }
 
 const sfrega = (ora) => { const p = 50 + 22 * Math.sin(ora / 260); return { piegaS: p, piegaD: p } }

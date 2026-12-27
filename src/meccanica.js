@@ -103,8 +103,9 @@ function materiale() {
       float hG(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float nG(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hG(i),hG(i+vec3(1,0,0)),f.x),mix(hG(i+vec3(0,1,0)),hG(i+vec3(1,1,0)),f.x),f.y),mix(mix(hG(i+vec3(0,0,1)),hG(i+vec3(1,0,1)),f.x),mix(hG(i+vec3(0,1,1)),hG(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        float gomma=1.-smoothstep(.012,.03,dot(diffuseColor.rgb,vec3(.33))), vicino=1.-smoothstep(6.,20.,length(vViewPosition)), unto=smoothstep(.56,.8,nG(vLi*4.3)), graffio=smoothstep(.66,.8,nG(vLi*vec3(37.,90.,37.)))*vicino;
-        diffuseColor.rgb*=mix(1.,.5,unto*.6*(1.-gomma))*(.86+.24*nG(vLi*17.)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.43,.44),graffio*.35*(1.-gomma)); diffuseColor.rgb+=gomma*vec3(.03,.032,.034)*nG(vLi*30.);
+        float gomma=1.-smoothstep(.012,.03,dot(diffuseColor.rgb,vec3(.33))), vicino=1.-smoothstep(6.,20.,length(vViewPosition)), unto=smoothstep(.56,.8,nG(vLi*4.3)), polvere=nG(vLi*vec3(3.1,9.,3.1)),
+          graffio=smoothstep(.74,.80,nG(vLi*vec3(61.,140.,61.)))*smoothstep(.52,.74,nG(vLi*6.7+9.))*vicino; // schegge piccole, e solo dove i ferri sbattono
+        diffuseColor.rgb*=mix(1.,.5,unto*.6*(1.-gomma))*(.86+.24*nG(vLi*17.)); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.45+vec3(.07,.072,.075),graffio*.75*(1.-gomma)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.31,.32),.13*smoothstep(.45,.8,polvere)*(1.-gomma)); diffuseColor.rgb+=gomma*vec3(.03,.032,.034)*nG(vLi*30.);
         if(vCorre>-50.){ float d=fract(vCorre*25.), lw=fwidth(vCorre*25.); diffuseColor.rgb*=mix(1.,mix(.45,1.7,smoothstep(.35,.5,abs(d-.5)*1.4)),1.-smoothstep(.3,.8,lw)); }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.5,.2,unto),.86,gomma);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-gomma;')
   }
@@ -203,10 +204,10 @@ const RG = 0.2, FUORI = 0.18, ALTA = 0.545 // raggio delle gomme, quanto stanno 
 /** Le gomme che prendono i veicoli alla velocità della fune, li rallentano, li portano in giro e li rilanciano: ognuna gira alla velocità del suo punto, legata alla
  *  vicina da una cinghia fra due pulegge di raggio diverso. Sotto: la rotaia dei rulli, la guida che apre le morse, le sospensioni. */
 export function rotaia(C, zT, { da = -C.rampa, castello = C.grigio } = {}) {
-  const y0 = C.corda(-3.4), travi = [], ferri = [], lisci = [], gialli = [], N = Math.round((zT - da) / 0.47), passo = (zT - da) / N, gomma = giroDi([[RG - 0.055, -0.045], [RG - 0.012, -0.05], [RG, -0.032], [RG, 0.032], [RG - 0.012, 0.05], [RG - 0.055, 0.045]], 16)
-  const cuore = disco(.132, .044, .042, 4, 16)
-  const cerchio = giroDi([[.129, -.02], [RG - .05, -.048]], 16)
-  const cerchio2 = giroDi([[RG - .05, .048], [.129, .02]], 16)
+  const y0 = C.corda(-3.4), travi = [], ferri = [], lisci = [], gialli = [], N = Math.round((zT - da) / 0.47), passo = (zT - da) / N, gomma = giroDi([[RG - 0.055, -0.045], [RG - 0.012, -0.05], [RG, -0.032], [RG, 0.032], [RG - 0.012, 0.05], [RG - 0.055, 0.045]], 30)
+  const cuore = disco(.132, .044, .042, 4, 20)
+  const cerchio = giroDi([[.129, -.02], [RG - .05, -.048]], 30)
+  const cerchio2 = giroDi([[RG - .05, .048], [.129, .02]], 30)
   for (const g of [gomma, cerchio, cerchio2]) corona(g)
   // l'elenco dei posti lungo il percorso: su un lato, attorno, giù dall'altro
   const posti = []; for (let k = 0; k <= N; k++) { const z = da + k * passo; posti.push([DIST, z, 0, 1, Math.max(0, C.corda(z) - y0)]) }
@@ -250,11 +251,11 @@ export function rotaia(C, zT, { da = -C.rampa, castello = C.grigio } = {}) {
 }
 /** Una rulliera di stazione: `n` ruote gommate da z = da, a passo costante, sopra (verso = 1) o sotto la fune; girano con lei. */
 export function rulli(C, da, n, passo = -0.42, { R = 0.17, sopra = true } = {}) {
-  const f = giroDi([[R - .05, -.016], [R - .035, -.04], [R + .01, -.044], [R + .01, -.03]], 14)
-  const f2 = giroDi([[R + .01, .03], [R + .01, .044], [R - .035, .04], [R - .05, .016]], 14)
-  const g = giroDi([[R + .002, -.032], [R - .004, 0], [R + .002, .032]], 14)
+  const f = giroDi([[R - .05, -.016], [R - .035, -.04], [R + .01, -.044], [R + .01, -.03]], 30)
+  const f2 = giroDi([[R + .01, .03], [R + .01, .044], [R - .035, .04], [R - .05, .016]], 30)
+  const g = giroDi([[R + .002, -.032], [R - .004, 0], [R + .002, .032]], 30)
   for (const superficie of [g, f, f2]) corona(superficie)
-  const cuore = disco(R - .048, .032, .034, 5, 14)
+  const cuore = disco(R - .048, .032, .034, 5, 20)
   const pezzi = [[g, NERO], [f, ZINCO], [f2, ZINCO], [cuore, ZINCO],
     [cil(.036, .043, .056, 10), GHISA], [cil(.028, .028, .24, 7), LISCIO, 0, .08], riscontro(R, -.029)]
   for (const l of [-1, 1]) for (let k = 0; k < n; k++) {
@@ -275,7 +276,11 @@ export function motoreABasso(C) {
   for (const e of [0, 0.075]) { for (const [r, x] of [[r1, x0], [r2, x1]]) C.gira([[giroDi([[0.03, -0.032], [r + 0.014, -0.032], [r - 0.008, 0], [r + 0.014, 0.032], [0.03, 0.032]], 24), GHISA], [cil(0.04, 0.04, 0.14, 8), LISCIO], ...[0, 1, 2, 3, 4].map((i) => [cil(r * 0.15, r * 0.15, 0.068, 7), SCURO, Math.cos(i * PI * 0.4) * r * 0.6, 0, Math.sin(i * PI * 0.4) * r * 0.6])], [x, h, z + 0.12 + e], [0, 0, 1], wm * r1 / r)
     cinghiaChiusa(C, [x0, h, z + .12 + e], [x1, h, z + .12 + e], r1, r2, -wm * r1, .034, 0x24282c)
   }
-  const rete = []; for (let k = 0; k <= 14; k++) rete.push([scat(0.008, 0.86, 0.008), 0.42 + k * 0.12, h, z + 0.34]); for (let k = 0; k <= 7; k++) rete.push([scat(1.7, 0.008, 0.008), 1.26, h - 0.43 + k * 0.123, z + 0.34]); C.minuto(rete, C.giallo)
-  C.minuto([[scat(1.76, 0.04, 0.04), 1.26, h + 0.45, z + 0.34], [scat(1.76, 0.04, 0.04), 1.26, h - 0.45, z + 0.34], [scat(0.04, 0.94, 0.04), 0.4, h, z + 0.34], [scat(0.04, 0.94, 0.04), 2.12, h, z + 0.34]], C.giallo, true)
+  // la gabbia: telaio di tubo piegato coi piedi bullonati, rete saldata a maglia fitta, due cerniere e il lucchetto, il cartello degli organi in moto
+  const rete = [], zr = z + 0.34, telaio = [gomiti([[0.40, h - 0.44, zr], [0.40, h + 0.46, zr], [2.12, h + 0.46, zr], [2.12, h - 0.44, zr]], 0.024, 0.09, 8)]
+  for (let k = 0; k <= 27; k++) rete.push([scat(0.005, 0.88, 0.005), 0.45 + k * 0.06, h + 0.01, zr]); for (let k = 0; k <= 14; k++) rete.push([scat(1.68, 0.005, 0.005), 1.26, h - 0.42 + k * 0.061, zr + 0.005]); C.minuto(rete, C.chiaro)
+  C.minuto([telaio, [asta([0.40, h - 0.41, zr], [2.12, h - 0.41, zr], 0.02, 8)], [asta([1.26, h - 0.41, zr], [1.26, h + 0.45, zr], 0.014, 6)]], C.giallo, true)
+  C.minuto([0.40, 2.12].flatMap((x) => [[scat(0.12, 0.014, 0.12), x, h - 0.435, zr], ...[-1, 1].map((l) => [cil(0.011, 0.011, 0.03, 6), x + l * 0.042, h - 0.42, zr + 0.035]), [cil(0.032, 0.032, 0.07, 10), x, h + 0.2, zr], [cil(0.032, 0.032, 0.07, 10), x, h - 0.2, zr]]).concat([[scat(0.05, 0.06, 0.03), 2.07, h, zr + 0.03]]), C.grigio)
+  C.avvisi([[56, 0.84, h + 0.18, zr + 0.012, 0, 0.24]])
   C.minuto([[gomiti([[x1, h + 0.36, z - 0.44], [x1 + 0.55, h + 0.36, z - 0.44], [x1 + 0.55, s + 0.1, z - 0.44]], 0.022, 0.1, 5)]], C.nero); C.blocco(1.4, z, 1.7, 1.1)
 }
