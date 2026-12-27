@@ -68,7 +68,8 @@ export class Nuvole {
         float chi=dot(a.rgb,vA)+dot(b,vB)*gobbe*mix(.46,1.,su); chi*=mix(.50,1.,smoothstep(.06,.46,chi))*mix(.80,1.,su); chi*=1.28/(1.+chi*.62);   // bianca solo dove il sole batte in pieno: conche, fianchi e base restano grigi
         vec3 c=sole*chi*.405*avanti+uCubo[2]*(.09+.30*a.b)*(.62+.38*su)*(1.-.28*basso)+uRimbalzo*(.02+.10*b.r);
         c=mix(c,vec3(dot(c,vec3(.2126,.7152,.0722))),mix(.62,.34,basso)); // il vapore è grigio: del cielo e della neve prende appena la tinta
-        vec3 T=exp(-vL*(uRay+uAria.x)*1.15); c=c*T+fondo*(1.-T); de*=smoothstep(.012,.035,r.y);
+        vec3 T=exp(-vL*(uRay+uAria.x)*1.15); c=c*T+fondo*(1.-T); c=mix(c,vec3(dot(c,vec3(.2126,.7152,.0722))),.42*de*min(1.,1.6*vL/2e4+.2)*(1.-.35*vGelo))*(1.-.20*basso); // e anche il velo dell'aria su di lei resta grigio: niente ombre lilla
+        de*=smoothstep(.012,.035,r.y);
         gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
