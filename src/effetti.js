@@ -7,6 +7,7 @@ import { Tracce } from './tracce.js'
 import { Solchi } from './solchi.js'
 import { Zolle } from './zolle.js'
 import { Impronta } from './impronta.js'
+import { OrmeScarponi } from './passi-neve.js'
 import { ContattoSci } from './contatto-sci.js'
 import { Onda } from './onda.js'
 
@@ -21,7 +22,7 @@ export class Effetti {
     this.mondo = mondo
     this.sp = new Spruzzi(scena, sole); this.tr = new Tracce(scena, mondo, sole)
     this.sp.contatto = new ContattoSci(scena, this.tr)
-    if (mondo.matNeve) { const p = {}; this.solchi = new Solchi(scena, mondo.matNeve, (x, z) => this.tr.quota(x, z), (x, z) => mondo.piste.vicina(x, z, p).margine); this.impronta = new Impronta(scena, mondo.matNeve, this.solchi.quota, this.solchi.margine); this.onda = new Onda(scena, mondo.matNeve, this.solchi.quota) } // la neve spostata davvero, solo nel mondo aperto
+    if (mondo.matNeve) { const p = {}; this.solchi = new Solchi(scena, mondo.matNeve, (x, z) => this.tr.quota(x, z), (x, z) => mondo.piste.vicina(x, z, p).margine); this.impronta = new Impronta(scena, mondo.matNeve, this.solchi.quota, this.solchi.margine); this.onda = new Onda(scena, mondo.matNeve, this.solchi.quota); this.scarponi = new OrmeScarponi(scena, sole, this.solchi.quota, () => mondo.nevicata?.scesa ?? 0) } // la neve spostata davvero, solo nel mondo aperto
     this.zolle = new Zolle(scena, (x, z) => this.tr.quota(x, z), 460, { sp: this.sp })
     this.aria = 0; this.giu = false; this.botta = 0; this.colpo = 0
   }

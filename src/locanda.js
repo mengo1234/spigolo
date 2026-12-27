@@ -1,5 +1,6 @@
 // La sosta al rifugio: ti fermi sul cerchio d'ambra, posi gli sci, l'oste ti serve. Le schede si scorrono piegandosi a sinistra («altro»)
 // e si prendono piegandosi a destra («prendo»), oppure con i comandi `no`, `si`, `usa` o con un dito. Poi si beve e si mangia per davvero.
+import { arriva } from './passi-neve.js'
 import * as THREE from 'three'
 import { vivo } from './vivo.js'
 import { CIBI, menu, rende } from './dispensa.js'
@@ -57,7 +58,7 @@ export class Locanda {
   /** Si entra. sveglio: ti hanno raccolto nella neve. */
   entra({ S, A, scena, io, posto, sveglio = false }) {
     if (this.attiva || !vivo.occupa('rifugio', 2)) return false
-    Object.assign(this, { attiva: true, S, A, scena, io, posto, sveglio, fase: 'entra', t: 0, visti: 0, giro: {}, sentito: {}, servito: 0, prossima: null }); this.gioco ??= new SuoniGioco(A.suono); this.zaino.lascia()
+    Object.assign(this, { attiva: true, S, A, scena, io, posto, sveglio, fase: 'entra', t: 0, visti: 0, giro: {}, sentito: {}, servito: 0, prossima: null, orme: false }); this.gioco ??= new SuoniGioco(A.suono); this.zaino.lascia()
     this.spinta = 0; this.corpo.a = null; this.corpo.nome = null; this.corpo.posa('banco'); this.corpo.vai('banco', 0.01); this.k = 0; this.nero.classList.add('su'); S.d.caduta = null; S.d.trick = null; return true
   }
   metti() { // nel buio: davanti al banco, sci di fianco
@@ -135,6 +136,7 @@ export class Locanda {
     this.t += dt; this.dita.passo(dt); const { S, posto, corpo } = this, d = S.d, t = this.t; d.trattieni = true; corpo.passo(dt)
     if (this.fase !== 'entra' && this.fase !== 'esce' && Math.hypot(d.x - posto.tu[0], d.z - posto.tu[1]) > 6) return this.sgombra() // portato via dalla cartina
     this.pila?.passo(dt, this.mondo.altezza.bind(this.mondo), this.V?.a ?? 0)
+    if (this.k && !this.orme) { if (this.fase !== 'entra' || t > 0.48) { this.orme = true; arriva(this.scena.fxAp, this.scena.tu.piedi, 0.5 * Math.cos(posto.rot) - Math.sin(posto.rot), -0.5 * Math.sin(posto.rot) - Math.cos(posto.rot), { buono: (x, z) => !this.mondo.urto(x, z) }) } } // le tue impronte fino al banco: qui ti ci mette la scena, non ci hai camminato
     if (this.fase === 'entra') { if (t > 0.34 && !this.k) this.metti(); // il nero si apre quando chi serve è già lì, vestita e con le mani sue (al massimo due secondi e mezzo in più)
       if (t > 0.5 && !this.visti && (this.banco.oste.vicino || t > 3)) { this.visti = t; this.nero.classList.remove('su'); this.banco.fai('saluta') } const v = this.visti ? t - this.visti : 0; if (v > 0.2 && !this.sentito.s) { this.sentito.s = 1; this.saluto() } if (v > 0.85) this.apri() }
     else if (this.fase === 'menu') { if (m?.leva) this.leva(m.sterzo ?? 0, dt); const q = this.scelta.passo(m, dt); this.bSi.style.setProperty('--k', q.verso > 0 ? q.k.toFixed(2) : 0); this.bNo.style.setProperty('--k', q.verso < 0 ? q.k.toFixed(2) : 0) }
@@ -228,7 +230,7 @@ export class Locanda {
     if (quale === 'mani') { metti(pos, (alto ? -1.02 : -1.08) + 0.1 * u, 1.52, (alto ? 0.3 : 0.5) - 0.05 * u); const v = F === 'tavola' ? 1 : sfuma(this.attesa - 0.5, this.attesa, t); metti(mira, alto ? 0.1 : -0.06, alto ? 1.2 : 1.22, (alto ? -0.24 : -0.2) + 0.16 * v) }
     else if (quale === 'tu') { if (alto) { metti(pos, -1.42 + 0.1 * u, 1.64, -0.72 + 0.06 * u); metti(mira, 0.3, 1.36, 0.34) } else if (CIBI[this.id].tipo === 'mangia') { metti(pos, -1.02 + 0.08 * u, 1.66, -0.6); metti(mira, 0.02, 1.27, 0.42) } else { metti(pos, -0.74 + 0.08 * u, 1.58, -0.56); metti(mira, 0.05, 1.47, 0.61) } }
     else if (alto) { metti(pos, -1.95 - 0.3 * l + g, 1.9 + 0.4 * l, 2.75 + 3.1 * l); metti(mira, 0.02, 0.72 + 0.25 * l, 0.12 + 0.8 * l) } else { metti(pos, -1.6 - 0.6 * l + g, 1.8 + 0.4 * l, 2.6 + 2.6 * l); metti(mira, 0.75 * (1 - l), 1.08 - 0.2 * l, 0.1 + 0.8 * l) }
-    if (quale !== 'banco') pos.sub(mira).multiplyScalar(quale === 'tu' && alto ? 1.5 : alto ? 1.95 : 1.65).add(mira) // un passo indietro: da vicinissimo si vedevano i difetti, non la persona
+    if (quale !== 'banco') pos.sub(mira).multiplyScalar(quale === 'tu' && alto ? 1.6 : alto ? 1.95 : 1.65 /* di più no: il palo e la lanterna del chiosco finiscono davanti */).add(mira) // un passo indietro: da vicinissimo si vedevano i difetti, non la persona
   }
 }
 const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), SU = new THREE.Vector3(), GIRA_V = new THREE.Vector3(), ASSE = new THREE.Vector3(0, 1, 0), UNO = new THREE.Vector3(1, 1, 1), Q1 = new THREE.Quaternion(), DRITTO = new THREE.Quaternion(), GIRATO = verso([-0.35, 0, -0.94]), GIRO_MORSO = 1.12
