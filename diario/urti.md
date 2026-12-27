@@ -63,3 +63,15 @@ Prove: `prove/appoggi.mjs` (mucchi e lanci, coi numeri) e `prove/sfuse.mjs` (den
   - A persone: tocca `veste`, `urgenza`, `veste1` e `fine` in `corpi-pista.js`; in `corpo-vero.js` chi è a terra tiene il corpo fino a 54 m invece di 34. Le ferite prese da lontano passano sul corpo vero anche in pista (`corpi.eredita`), e uno sparo a chi ha già il corpo vero lo macchia davvero.
   - `panico.prepara` cuce prima le mosse di chi è vicino, e quelle delle corporature arrivate dopo: prima chi arrivava dopo cadeva sempre alla vecchia maniera.
   - Chi è a terra non sparisce più quando parte una gara (`avventura.js`): prima, stendendo qualcuno proprio sul cancelletto, svaniva.
+
+## Cadute, reazioni, arti e organi (27/12)
+
+- **Chiesto da chi gioca:** sangue, fughe, cadute e parti staccate più vere, poi gli organi. Vale solo per gli adulti, solo da vicinissimo (doppietta entro 6,5 m) o con uno scoppio, solo col sangue acceso. Bambini, allievi e maestri mai.
+- **Cadute:** `cedimento.js` è il corpo che cede sul pendio (14 punti, attrito, limiti ai giunti); `prove/cedimento.mjs` lo prova senza browser.
+- **Reazioni:** `spavento-mosse.js`, tre modi di scappare e cinque di reagire, mescolati alle mosse di prima.
+- **Ferite:** `carne.js` carica i pezzi scolpiti da `strumenti/carne.py`; `mozzato.js` stacca l'arto o apre il busto. Al massimo quattro busti aperti insieme.
+- Prove: `node prove/crudo.mjs cartella controlli` (conti in gioco) o una scena (`squarcio`, `pancia`, `braccio`, `stinco`, `botto`, `fuga`, `giu`, `reagisce`). Foglio `prove/fogli/cadute-e-ferite.jpg`.
+  - A persone: nella riga delle ossa le celle 206 e 220 sono prese (taglio e buco nel busto). 216–219 restano di `orli.js`.
+  - A persone: in `corpi-pista.js` la maglia da vicinissimo si cuce fuori dalla fila (`fini`). Prima il primo che cadeva aspettava quella di un altro, quasi 4 secondi nella prova; adesso 0,25.
+  - A chi fa mezzi e investimenti: `arti.js` usa per i monconi la carne di `carne.js`, e dopo `investire.scoppio` a volte si apre il busto (`mozzati.dopoScoppio`).
+  - A botte: in `lotta.js` chi rendeva il corpo lasciava la posizione della lotta, e la persona dopo si disegnava metri più in là (si vedevano solo gli sci). Adesso `stacca` la azzera.
