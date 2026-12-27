@@ -37,7 +37,7 @@ export class Pedone {
   constructor(mondo, giroDi) {
     this.M = mondo; this.G = giroDi; this.d = giroDi.d; this.attivo = false; this.dentro = false; this.passi = new Passi(); this.F = fotogramma(); this.marcia = new Marcia(); this.offerte = []; this.ora = {}
     Object.assign(this, { vx: 0, vz: 0, vy: 0, volo: 0, yaw: 0, alza: 0, quiete: 9, t: 0, gira: 0, spinta: 0, guardia: 0, botta: 0, corpoY: null })
-    this.neve = (x, z) => this.M.altezza(x, z) + (this.rialzo?.(x, z) ?? 0); // sopra uno sci lasciato si sta un po' più alti
+    this.neve = (x, z) => { const h = this.M.altezza(x, z) + (this.rialzo?.(x, z) ?? 0), t = this.d.y == null ? null : this.M.terrazze?.trova(x, z, this.d.y); return t && t.y > h ? t.y : h }; // sopra uno sci lasciato si sta un po' più alti
     mondo.pedone = this
   }
   get x() { return this.d.x } get z() { return this.d.z } get y() { return this.d.y ?? this.neve(this.d.x, this.d.z) } get v() { return this.d.v } get rotta() { return this.d.rotta }
@@ -73,7 +73,7 @@ export class Pedone {
   /** Un fotogramma. m.passo: { x, y, corri, salto } dalle levette (corpo: si marcia sul posto). */
   passo(m, dt) {
     const d = this.d, M = this.M; dt = Math.min(dt, 0.05); this.t += dt; d.immune = Math.max(d.immune ?? 0, 0.6); d.derapata = d.sbando = d.giro = d.piega = d.spazza = 0; d.spigolo = 0; d.corsa = undefined; d.raccolto = 0; d.aria = 0
-    const p = M.piste.vicina(d.x, d.z, d.dove); neveSotto(d, M, p, dt, STIVALE); const x0 = d.x, z0 = d.z, fr = d.fresca, terra = this.neve(d.x, d.z)
+    const p = M.piste.vicina(d.x, d.z, d.dove); neveSotto(d, M, p, dt, STIVALE); this.sulLegno = !!(M.festa?.dentro || (d.y != null && M.terrazze?.trova(d.x, d.z, d.y))); if (this.sulLegno) d.fresca = d.affondo = d.gelo = 0; const x0 = d.x, z0 = d.z, fr = d.fresca, terra = this.neve(d.x, d.z)
     if (d.caduta) { aTerra(d, dt); if (!d.caduta) { d.v = 0; this.vx = this.vz = 0; this.passi.metti(this.stato()) } else { this.vx = Math.sin(d.rotta) * d.v; this.vz = -Math.cos(d.rotta) * d.v } d.x += this.vx * dt; d.z += this.vz * dt; this.urta(x0, z0, dt); d.s = -d.z; d.y = this.neve(d.x, d.z); this.volo = this.vy = 0; return null }
     const P = this.porta, L = d.trattieni || d.scena || this.legato > 0 ? null : m?.passo ?? (m?.leva ? null : this.marcia.leggi(m, dt)); d.trattieni = false; this.legato = Math.max(0, (this.legato ?? 0) - dt)
     let lx = L?.x ?? 0, ly = L?.y ?? 0, quanto = Math.min(1, Math.hypot(lx, ly)), verso = this.yaw + Math.atan2(lx, ly), tetto = 0
@@ -89,6 +89,7 @@ export class Pedone {
     const presa = (this.volo ? 1.2 : (9.5 - 3 * fr) * (1 - 0.74 * d.gelo) * limita(1.25 - G * 0.9, 0.4, 1)), k = 1 - Math.exp(-dt * presa), tx = Math.sin(verso) * tetto, tz = -Math.cos(verso) * tetto, ax = this.vx, az = this.vz
     this.vx += (tx - this.vx) * k; this.vz += (tz - this.vz) * k
     if (!this.volo) { const tiene = 0.62 + 0.5 * fr - 0.46 * d.gelo - 0.08 * liscio(3, 5, d.v), slitta = Math.max(0, G - tiene) * g * dt; if (G > 0.01 && !P) { this.vx -= gx / G * slitta; this.vz -= gz / G * slitta } this.slitta = limita(slitta / dt / 2 + d.gelo * Math.hypot(tx - this.vx, tz - this.vz) * 0.2, 0, 1) }
+    if (!P) M.nevicata?.bufera?.piede(this, dt)
     let v = Math.hypot(this.vx, this.vz); if (!tetto && v < 0.05) { this.vx = this.vz = v = 0 }
     // da che parte guarda il corpo: dove va; se mira o tira pugni, dove guardi tu
     if (!P) { const guarda = this.mira ?? (v > 0.25 ? tetto ? verso : Math.atan2(this.vx, -this.vz) : null), prima = d.rotta; if (guarda !== null) d.rotta += giro(guarda - d.rotta) * (1 - Math.exp(-dt * (this.mira != null ? 16 : 11 - 4 * liscio(2, 5, v)))); const w = giro(d.rotta - prima) / dt; this.gira += (limita(w * v * 0.035, -0.22, 0.22) - this.gira) * Math.min(1, dt * 8) }
@@ -105,12 +106,19 @@ export class Pedone {
   }
 
   /** Quello che ferma chi cammina: attorno a tronchi e pali si passa più stretti che con gli sci ai piedi. */
-  muro(x, z) { const u = this.M.urto(x, z); if (!u) return null; const r = Math.hypot(x - u[0], z - u[1]); return r > 0.55 && r < 1.72 ? null : u }
+  /** Sulla terrazza: tavoli, panche e botti si girano attorno. */
+  mobile(x, z) { for (const q of this.M.mobili?.vicini?.(x, z, 0.3) ?? []) { const e = q.m.elements, X = x - q.x, Z = z - q.z, u = X * e[0] + Z * e[2], w = X * e[8] + Z * e[10]; if (Math.abs(u) < q.a + 0.2 && Math.abs(w) < q.b + 0.2) return [q.x, q.z] } return null }
+  muro(x, z) {
+    const M = this.M, T = M.terrazze?.trova(x, z, this.d.y ?? null); let u; if (T) { M.terrazze.su = true; if (M.terrazze.parapetto(T)) return M.terrazze.su = false, [x, z] }
+    if (!T && !M.festa?.dentro) { const q = M.festa?.sotto(x, z, 0.25); if (q) return [q.x, q.z] } // il bordo alto della pedana: non ci si infila sotto
+    if (M.festa?.dentro) M.tu = this.d; try { u = M.urto(x, z) } finally { M.tu = null; if (M.terrazze) M.terrazze.su = false }
+    if (T || M.festa?.dentro) return u ?? this.mobile(x, z); if (!u) return null; const r = Math.hypot(x - u[0], z - u[1]); return r > 0.55 && r < 1.72 ? null : u }
   /** Muri, tronchi, reti, persone: ci si ferma e si scivola di fianco. */
   urta(x0, z0, dt) {
-    const d = this.d, M = this.M; let u = this.muro(d.x, d.z)
+    const d = this.d, M = this.M; M.festa?.cammina(d); let u = this.muro(d.x, d.z); this.urtato = (this.urtato ?? 0) - dt
     if (u) {
-      const x = d.x, z = d.z; d.z = z0
+      const x = d.x, z = d.z, corre = Math.hypot(this.vx, this.vz); if (corre > 1.6 && !(this.urtato > 0)) { this.urtato = 0.7; M.urti?.scrolla('legno', limita(corre / 7, 0.15, 0.8), (d.x + u[0]) / 2, (d.z + u[1]) / 2) }
+      d.z = z0
       if (this.muro(d.x, d.z)) { d.x = x0; d.z = z; if (this.muro(d.x, d.z)) { d.x = x0; d.z = z0; if (this.muro(x0, z0)) { const a = x0 - u[0], b = z0 - u[1], l = Math.hypot(a, b) || 1; d.x += a / l * dt * 2.5; d.z += b / l * dt * 2.5 } } }
       this.vx = (d.x - x0) / dt; this.vz = (d.z - z0) / dt; const v = Math.hypot(this.vx, this.vz), q = Math.hypot(x - x0, z - z0) / dt; if (v > q && v > 0) { this.vx *= q / v; this.vz *= q / v }
     }
@@ -124,7 +132,8 @@ export class Pedone {
   /** Un piede che si posa: l'orma, lo sbuffo, lo scricchiolio. */
   posato(i, f, v) {
     const d = this.d, S = this.scena, fx = S?.fxAp; this.toccati = (this.toccati ?? 0) + 1; this.suoni?.('passo', limita(0.3 + v * 0.13, 0, 1), d); if (!fx) return
-    const y = fx.impronta?.quota(f.x, f.z) ?? this.neve(f.x, f.z), sx = Math.sin(f.r), sz = -Math.cos(f.r), giu = 0.012 + 0.014 * Math.min(1, v / 4) + (d.affondo ?? 0), duro = d.gelo ?? 0
+    const legno = this.M.nevicata?.legno?.piede(d, i, f, v), y = legno ? this.neve(f.x, f.z) : fx.impronta?.quota(f.x, f.z) ?? this.neve(f.x, f.z), sx = Math.sin(f.r), sz = -Math.cos(f.r), giu = 0.012 + 0.014 * Math.min(1, v / 4) + (d.affondo ?? 0), duro = d.gelo ?? 0
+    if (legno) { const P = this.M.nevicata.posata; for (let n = Math.round(MIE.granelli * 0.4 * P); n > 0; n--) fx.sp.lancia(f.x + tra(-0.07, 0.07), y + 0.02, f.z + tra(-0.07, 0.07), this.vx * tra(0.1, 0.5) + tra(-0.4, 0.4), tra(0.15, 0.6), this.vz * tra(0.1, 0.5) + tra(-0.4, 0.4), tra(0.006, 0.014), GRANELLO, y); return } // sul legno l'orma la fa src/orme-legno.js
     if (MIE.orme && fx.impronta && duro < 0.7) { fx.impronta.premi(f.x - sx * 0.085, y + 0.055, f.z - sz * 0.085, f.x + sx * 0.13, y + 0.055, f.z + sz * 0.13, 0.062, giu * (1 - 0.8 * duro), giu + 0.01); fx.impronta.aggiorna() }
     for (let n = Math.round(MIE.granelli * (0.25 + 0.3 * Math.min(v, 5) + 1.4 * d.fresca) * (1 - 0.6 * duro)); n > 0; n--) fx.sp.lancia(f.x + tra(-0.06, 0.06) + sx * 0.1, y + 0.03, f.z + tra(-0.06, 0.06) + sz * 0.1, this.vx * tra(0.1, 0.6) + tra(-0.5, 0.5), tra(0.2, 0.7 + 0.22 * v), this.vz * tra(0.1, 0.6) + tra(-0.5, 0.5), tra(0.008, 0.02), GRANELLO, y - 0.05)
     if (d.fresca > 0.25) fx.sp.lancia(f.x, y + 0.06, f.z, this.vx * 0.3, 0.35, this.vz * 0.3, 0.13 + 0.08 * d.fresca, NUVOLA, y - 0.05, 0.5)
