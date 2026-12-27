@@ -88,7 +88,6 @@ body:not([data-leva=tocco]) #leve :is(.leva, .bottoni) { display: none }
 /* ───── L'uovo: sul telefono si aggancia oltre il bordo della leva ───── */
 #leve .chiede { position: absolute; left: 50%; top: -34%; translate: -50% 0; display: none; place-items: center; width: 40%; aspect-ratio: 1; border-radius: 50%; color: #fff; background: rgba(15, 21, 31, .62); transition: background .12s, scale .12s } #leve .chiede .ico { width: 62%; height: 62% }
 #leve .l-sin.su .chiede { display: grid } #leve .l-sin.uovo .chiede { background: var(--brace, #ec830a); scale: 1.18 } #leve.piedi .chiede { display: none !important }
-body:not(.leva) .soloLeve, .leva :is(#opzCam, #opzRitardo) { display: none !important }
 
 /* ───── I tasti dei trick: si leggono prima del ciglio, si premono in volo ───── */
 #trickTasti { position: absolute; z-index: 7; left: 50%; bottom: calc(23% + var(--giu, 0px)); translate: -50% 0; display: none; align-items: center; gap: clamp(8px, 2vmin, 18px); pointer-events: none; --t0: 1 }
