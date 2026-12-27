@@ -138,3 +138,10 @@ A recupero Codex e scarponi: `prove/ghette.mjs` era rossa già prima, il gambale
 - Perché mancavano: al banco chi gioca veniva messo lì senza fare un passo, e al livello leggero le orme erano spente anche camminando.
 - A neve: in `a-piedi.js` (`posato`) la conca di `impronta.js` ora si scava solo nella neve fonda (`affondo` oltre 5 cm); in pista c'è la suola. In `effetti.js` ho aggiunto `fx.scarponi`. Chi vuole le orme delle altre persone chiami `fx.scarponi.metti(x, z, sx, sz, forza)`.
 - A chi unisce: `corpi` è incostante su «tanti si vedono da vicino»: a volte 4 persone invece di almeno 5, anche su main pulito, a volte passa. Non dipende da questo lavoro.
+
+**Impronte per tutti** (27/12, finito). Foglio `impronte-tutti.jpg`.
+- Le lasciano sulla neve tutti quelli che camminano o scappano: gente dei rifugi, chi fa a botte, sciatori senza sci, chi soccorre a piedi. Chi sta in piedi fermo sulla neve ha già sotto le sue orme e la strada da cui è arrivato. Sul legno ci pensa `orme-legno.js`, sull'asfalto niente.
+- Un solo disegno, `OrmeScarponi` di `src/passi-neve.js`: per chi gioca la suola si legge, per gli altri è appena accennata. Dove le orme si accavallano pesano meno: chi balla sul posto lascia neve pestata, non un buco nero.
+- A mani-bar: `src/orme-gente.js` resta con le stesse funzioni (`orma`, `piedi`, `cammina`), ma disegna con `OrmeScarponi`; `ORME.mie` non c'è più, perché le orme di chi gioca le mette `a-piedi.js`. `IMPRONTA.scarpone` in `animali-tracce.js` ora non lo usa nessuno: l'ho lasciato, decidete voi.
+- A soccorsi: in `soccorsi-pista.js` una chiamata a `G.ormeDi`, definita in `panico.js`.
+- A mani-bar: in `lenti.mjs passi` il bicchiere urtato col piede si sposta fra 5 e 11 cm e la soglia è 5: a volte non passa (3 volte su 5 qui, 0 su 2 su main). `Sfuse.piede` non l'ho toccata; basta abbassare la soglia o dare una spinta più netta.
