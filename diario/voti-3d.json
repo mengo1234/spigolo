@@ -286,6 +286,7 @@
   "natura/arbusti fuoripista": {"prima": 2, "dopo": 8, "foglio": "fuoripista-inverno.jpg", "nota": "Mughi, ontani e paglia d'inverno, si piegano al passaggio. Da vicinissimo gli aghi sono petali larghi."},
   "natura/torre di legno": {"prima": 1, "dopo": 8, "foglio": "fuoripista-inverno.jpg", "nota": "C'era una casa. Altezza stimata; non ci si sale."},
   "cielo/nuvole": {"prima": 5, "dopo": 8, "foglio": "natura-nuvole-2.jpg", "nota": "Ventiquattro forme a famiglie, ombre grigie, base piatta, incudine all'orizzonte. Restano quadri rivolti a chi guarda: volandoci accanto si capirebbe."},
+  "cielo/nuvole": {"prima": 5, "dopo": 8, "foglio": "natura-nuvole-2.jpg", "nota": "Vapore rado e velature tirate dal vento, col cielo che ci passa dentro; pochi cumuli leggeri. Tolti i blocchi pieni. Restano quadri rivolti a chi guarda: volandoci accanto si capirebbe."},
   "luce/riflessi": {"prima": 3, "dopo": 8, "foglio": "natura-riflessi.jpg", "nota": "Ghiaccio, lago e vernici specchiano quello che è sullo schermo; il resto viene dal cielo calcolato. Da provare su AMD e telefono veri."},
   "bosco/sottobosco": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Neve con aghi uno per uno e buche della neve scesa dai rami, al posto della macchia marrone. Mancano pigne e rametti in rilievo."},
   "bosco/sfumature": {"prima": 4, "dopo": 8, "foglio": "natura-bosco-2.jpg", "nota": "Niente puntini fra un dettaglio e l'altro. Dove l'antialiasing manca del tutto il cambio è a scatti di un quarto."},

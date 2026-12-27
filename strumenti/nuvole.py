@@ -1,5 +1,5 @@
 # I cumuli di Racines: volumi di vapore veri, attraversati dalla luce da sei lati.
-# Una nuvola cresce come un cavolfiore: bolle grandi, su ognuna bolle più piccole, su quelle altre ancora; poi il vento rode i fianchi e sfilaccia la base.
+# Una nuvola parte da poche bolle; poi l'aria la attraversa, la buca e la tira nel verso del vento (`velo`) finché resta vapore rado, col cielo che ci passa dentro.
 # Ogni nuvola diventa due riquadri: quanta luce manda verso chi guarda se il sole sta a destra, a sinistra, sopra (primo) o sotto, dietro, davanti (secondo).
 # Il gioco li mescola secondo dove sta il sole (src/nuvole.js), così le stesse nuvole valgono dall'alba alla luna.
 # Uso: python3 strumenti/nuvole.py public/cielo/nuvole.webp [quali=0,1,…] [passo=1: 2 = prova veloce]     (serve numba: pip install numba)
@@ -13,30 +13,30 @@ W, H, D = 640 // Q, 320 // Q, 240 // Q   # larga, alta, profonda: il lato lungo 
 F = np.float32
 # torri: quante bolle madri · largo, alto, fondo: quanto si allargano · r: la bolla madre · figli: quante bolle nascono da ognuna · base: 1 piatta, 0 sfilacciata · rode: quanto la mangia il vento
 STAMPI = [
-    dict(torri=13, largo=0.86, alto=.50, r=.17, figli=15, base=1, rode=.55, seme=3),     # cumulo pieno
-    dict(torri=17, largo=0.97, alto=.28, r=.13, figli=14, base=1, rode=.65, seme=11),    # banco largo e basso
-    dict(torri=15, largo=0.60, alto=.74, r=.19, figli=17, base=1, rode=.45, seme=23),    # torre che cresce
-    dict(torri=11, largo=0.95, alto=.22, r=.10, figli=12, base=.7, rode=1.0, seme=31),   # fila di batuffoli
-    dict(torri=16, largo=0.88, alto=.40, r=.15, figli=16, base=1, rode=.60, seme=47),    # due teste
-    dict(torri=9, largo=0.77, alto=.20, r=.10, figli=9, base=.15, rode=1.7, seme=59),    # brandello
-    dict(torri=20, largo=1.00, alto=.44, r=.15, figli=15, base=1, rode=.55, seme=61),    # nuvolone
-    dict(torri=8, largo=0.90, alto=.16, r=.085, figli=8, base=.05, rode=2.1, seme=79),   # sfilaccio
-    dict(torri=24, largo=1.00, alto=.46, r=.085, figli=14, base=1, rode=.70, seme=83, guglie=1),    # un banco da cui salgono le guglie
-    dict(torri=6, largo=.60, alto=.24, r=.15, figli=15, base=1, rode=.75, seme=97),      # cumulo piccolo di bel tempo
-    dict(torri=14, largo=.52, alto=.78, r=.16, figli=16, base=1, rode=.55, seme=101, piega=.42),    # torre che il vento inclina
-    dict(torri=30, largo=1.08, alto=.14, r=.105, figli=10, base=.75, rode=.95, seme=113), # strato a rotoli
-    dict(torri=46, largo=1.06, alto=.30, r=.045, figli=8, base=.0, rode=1.1, seme=127, sparse=1, denso=.6),   # pecorelle, alte
-    dict(lente=[(0, .36, .84, .090), (.07, .425, .60, .070), (-.12, .315, .64, .050), (.16, .49, .30, .036)], base=0, rode=.20, seme=131, grana=.34, denso=.32),   # lenticolare: l'onda del vento dietro le creste
-    dict(lente=[(-.08, .36, .86, .050), (.22, .42, .52, .034)], base=0, rode=.25, seme=137, grana=.40, denso=.32),       # lenticolare sottile
-    dict(torri=12, largo=.88, alto=.36, r=.13, figli=14, base=.85, rode=1.0, seme=149),   # cumulo che si disfa
-    dict(torri=17, largo=.50, alto=.72, r=.17, figli=16, base=1, rode=.50, seme=151, lente=[(.10, .78, .70, .085), (.03, .70, .50, .110), (.26, .83, .50, .045)], piega=.12),   # cumulonembo: in cima l'incudine
+    dict(torri=8, largo=0.72, alto=.26, r=.13, figli=7, base=.75, rode=1.3, seme=3, velo=.8, denso=.30),      # cumulo leggero
+    dict(torri=9, largo=0.97, alto=.13, r=.09, figli=6, base=.5, rode=1.5, seme=11, velo=1., denso=.22),      # banco sottile, strappato
+    dict(torri=12, largo=0.62, alto=.52, r=.17, figli=13, base=1, rode=1.05, seme=23, velo=.42, denso=.62),    # cumulo pieno che cresce: pochi, lontani
+    dict(torri=8, largo=0.95, alto=.16, r=.08, figli=6, base=.4, rode=1.6, seme=31, velo=1., denso=.24),      # batuffoli sparsi
+    dict(torri=13, largo=0.86, alto=.34, r=.15, figli=12, base=1, rode=1.1, seme=47, velo=.45, denso=.58),     # cumulo pieno, due teste
+    dict(torri=6, largo=0.77, alto=.16, r=.09, figli=6, base=.1, rode=1.8, seme=59, velo=1.1, denso=.18),     # brandello
+    dict(torri=17, largo=1.00, alto=.40, r=.15, figli=12, base=1, rode=1.1, seme=61, velo=.45, denso=.60),     # cumulo pieno, largo
+    dict(torri=6, largo=0.90, alto=.14, r=.075, figli=6, base=.0, rode=2.1, seme=79, velo=1.2, denso=.15),    # sfilaccio
+    dict(fili=(60, .80, .02, .0), base=0, rode=.6, seme=83, grana=.8, denso=.05, velo=.5),       # velatura tirata dal vento
+    dict(torri=4, largo=.50, alto=.16, r=.12, figli=7, base=.7, rode=1.3, seme=97, velo=.9, denso=.26),       # cumulo piccolo di bel tempo
+    dict(torri=7, largo=.50, alto=.36, r=.11, figli=7, base=.4, rode=1.5, seme=101, piega=.7, velo=1., denso=.22),    # il vento lo inclina e lo strappa
+    dict(torri=16, largo=1.08, alto=.10, r=.085, figli=6, base=.4, rode=1.4, seme=113, velo=1., denso=.20),   # strato rotto
+    dict(torri=46, largo=1.06, alto=.30, r=.045, figli=8, base=.0, rode=1.1, seme=127, sparse=1, denso=.22, velo=.8),   # pecorelle, alte
+    dict(lente=[(0, .36, .84, .090), (.07, .425, .60, .070), (-.12, .315, .64, .050), (.16, .49, .30, .036)], base=0, rode=.6, seme=131, grana=.5, denso=.075, velo=.45),   # lenticolare: l'onda del vento dietro le creste
+    dict(lente=[(-.08, .36, .86, .050), (.22, .42, .52, .034)], base=0, rode=.6, seme=137, grana=.5, denso=.085, velo=.35),       # lenticolare sottile
+    dict(torri=8, largo=.88, alto=.22, r=.11, figli=7, base=.45, rode=1.6, seme=149, velo=1., denso=.22),   # cumulo che si disfa
+    dict(fili=(34, .95, -.10, .0), base=0, rode=.6, seme=151, grana=.7, denso=.07, velo=.4),      # cirri pettinati
     dict(fili=(26, .62, -.34, .0), base=0, rode=.5, seme=163, grana=.55, denso=.10),      # cirri a uncino
     dict(fili=(44, 1.15, .05, .0), base=0, rode=.6, seme=167, grana=.7, denso=.07),       # cirri a fibre
-    dict(lente=[(0, .17, .93, .070), (-.30, .21, .52, .060), (.36, .19, .50, .055)], base=.6, rode=.9, seme=173, grana=.9, denso=.5),   # banco basso, di valle
-    dict(lente=[(0, .20, .60, .150), (.05, .33, .34, .070)], base=.3, rode=.45, seme=179, grana=.6, denso=.6),   # cappuccio posato su una cima
-    dict(torri=15, largo=1.0, alto=.2, r=.15, figli=14, base=1, rode=.75, seme=181, strada=1),     # strada di nuvole che si allontana
-    dict(torri=10, largo=.72, alto=.26, r=.13, figli=14, base=0, rode=.9, seme=191, alza=.40, fili=(60, .10, -.25, .42)),   # cumulo con la neve che cade e non arriva a terra
-    dict(lente=[(-.80 + .2 * i, .34 + .035 * np.sin(i * 1.9), .125 + .02 * np.cos(i * 2.7), .030 + .008 * np.sin(i * 1.3)) for i in range(9)] + [(-.62 + .21 * i, .47, .10, .022) for i in range(6)], base=0, rode=.7, seme=193, grana=.6, denso=.5),   # onde: rotoli in fila
+    dict(lente=[(0, .17, .93, .070), (-.30, .21, .52, .060), (.36, .19, .50, .055)], base=.6, rode=.9, seme=173, grana=.9, denso=.20, velo=.8),   # banco basso, di valle
+    dict(lente=[(0, .20, .60, .150), (.05, .33, .34, .070)], base=.3, rode=.45, seme=179, grana=.7, denso=.10, velo=.8),   # cappuccio posato su una cima
+    dict(torri=11, largo=1.0, alto=.2, r=.12, figli=7, base=1, rode=.75, seme=181, strada=1, velo=1., denso=.22),     # strada di nuvole che si allontana
+    dict(torri=7, largo=.72, alto=.22, r=.11, figli=7, base=0, rode=1.4, seme=191, velo=1., denso=.20, alza=.40, fili=(60, .10, -.25, .42)),   # cumulo con la neve che cade e non arriva a terra
+    dict(lente=[(-.80 + .2 * i, .34 + .035 * np.sin(i * 1.9), .125 + .02 * np.cos(i * 2.7), .030 + .008 * np.sin(i * 1.3)) for i in range(9)] + [(-.62 + .21 * i, .47, .10, .022) for i in range(6)], base=0, rode=.7, seme=193, grana=.6, denso=.22, velo=.4),   # onde: rotoli in fila
 ]
 
 @njit(cache=True, fastmath=True)
@@ -84,7 +84,7 @@ def bolle(P, H, W, D, passo, y0, z0):
     return f
 
 @njit(parallel=True, cache=True, fastmath=True)
-def vapore(f, passo, z0, base, rode, grana, s):
+def vapore(f, passo, z0, base, rode, grana, leggera, s):
     H, W, D = f.shape
     for j in prange(H):
         y = j * passo
@@ -98,8 +98,9 @@ def vapore(f, passo, z0, base, rode, grana, s):
                 if min(v, piano) < -.085: f[j, i, k] = 0.; continue
                 g = onde(x, y, z, 5.5, 2, s); c = onde(x + g * .05, y + g * .04, z, 15., 5, s + 9); cre = (1 - 2 * abs(onde(x, y, z, 24., 3, s + 20))) * grana; g *= grana; c *= grana
                 fianco = 1 - su * .75
+                if leggera > 0: v += leggera * (.13 * onde(x * .62 + y * .35, y * 1.25, z, 4.2, 6, s + 60) - .035)   # l'aria la attraversa: buchi, strappi e lembi lunghi nel verso del vento, non bolle
                 v += .034 * g + c * (.032 + .026 * rode * fianco) + .024 * grana * onde(x, y, z, 9.3, 2, s + 30) + cre * .012 * su - .030 * rode * fianco * (.5 + abs(g))
-                morbido = .016 + .045 * (1 - grana) + .050 * fianco * (.35 + .65 * min(1.6, rode)); d = min(1., max(0., v / morbido)); d = d * d * (3 - 2 * d)
+                morbido = .016 + .045 * (1 - grana) + .050 * fianco * (.35 + .65 * min(1.6, rode)) + .075 * leggera; d = min(1., max(0., v / morbido)); d = d * d * (3 - 2 * d)
                 velo = max(0., min(1., (v + .055) / .06)) * max(0., c + .12 * g - .02) * (.10 + .30 * rode) * fianco     # il vapore che si stacca dai fianchi
                 d = max(d, min(.35, velo)); b = min(1., max(0., piano / (.035 + .045 * (1 - base)))); d *= b * b * (3 - 2 * b)
                 orlo = min(1., (1 - abs(x)) / .06) * min(1., (z - z0) / .05) * min(1., (-z0 - z) / .05) * min(1., (H * passo - y) / .05)
@@ -183,7 +184,7 @@ for k in quali:
         y, x, z = np.ogrid[0:H, 0:W, 0:D]; y = (y * passo).astype(F); x = (x * passo - 1).astype(F); z = (z * passo + z0).astype(F)
         for cx, cy, a, b in p['lente']: v = y - cy - .05 * (x - cx) ** 2; f = np.maximum(f, b * (1 - np.sqrt(((x - cx) / a) ** 2 + (v / np.where(v > 0, b * 1.25, b * .7)) ** 2 + (z / (a * .55)) ** 2)))
         f = np.maximum(f, -.12).astype(F)
-    t = vapore(f, passo, z0, F(p['base']), F(p['rode']), F(p.get('grana', 1)), p['seme']); t *= 105 * passo * p.get('denso', 1) # quelle alte sono di ghiaccio: ci passa la luce
+    t = vapore(f, passo, z0, F(p['base']), F(p['rode']), F(p.get('grana', 1)), F(p.get('velo', 0)), p['seme']); t *= 105 * passo * p.get('denso', 1) # quelle alte sono di ghiaccio: ci passa la luce
     L, a = luci(t, W); L = [np.flipud(q) for q in L]; a = np.flipud(a); print(k, len(P), 'bolle, pieno %.2f' % a.mean(), 'luci', ['%.2f' % (q[a > .5].mean()) for q in L], flush=True)
     a = np.clip((a - .012) / .97, 0, 1)
     # fuori dalla nuvola il colore continua quello del bordo, se no i contorni diventano neri rimpicciolendo

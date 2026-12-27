@@ -14,8 +14,8 @@ import { Nevicata } from './nevicata.js'
 // nubi: quanto cielo coprono i cumuli · veli: cirri · grigio: strato uniforme · foschia: metri a cui l'aria si mangia due terzi del colore
 // valle: lo stesso, per il velo in fondovalle · neve: fiocchi che cadono · vento: folate e pennacchi sulle creste
 export const TEMPI = {
-  sereno: { nubi: 0.16, veli: 0.40, grigio: 0, foschia: 260e3, valle: 60e3, neve: 0, vento: 0.8 },
-  variabile: { nubi: 0.42, veli: 0.50, grigio: 0.03, foschia: 170e3, valle: 40e3, neve: 0, vento: 1 },
+  sereno: { nubi: 0.16, veli: 0.62, grigio: 0, foschia: 260e3, valle: 60e3, neve: 0, vento: 0.8 },
+  variabile: { nubi: 0.42, veli: 0.70, grigio: 0.03, foschia: 170e3, valle: 40e3, neve: 0, vento: 1 },
   velato: { nubi: 0.12, veli: 1, grigio: 0.3, foschia: 90e3, valle: 26e3, neve: 0, vento: 0.7 },
   coperto: { nubi: 0.72, veli: 0.5, grigio: 0.85, foschia: 17e3, valle: 9e3, neve: 0.12, vento: 0.9 },
   nevicata: { nubi: 0.8, veli: 0, grigio: 1, foschia: 1500, valle: 2600, neve: 0.7, vento: 0.8 },
@@ -187,8 +187,8 @@ export class Cielo {
         #if NUBI > 0
         if(uVeli>.01 && y>.01){ // cirri: ciuffi e fibre a sette chilometri, sparsi, mai a raggiera
           float L=quanto(y,7000.); vec2 p=(r.xz*L+uNubiDove.xy*2.4)/52000.;
-          vec2 pi=(texture2D(uNubi,p*.23+.13).rg-.5)*.10; float zona=smoothstep(.50,.78,texture2D(uNubi,p*.31+.55).g*.8+texture2D(uNubi,p*.9).r*.2+.10*uVeli);
-          float f=texture2D(uNubi,p*mat2(.86,.5,-.5,.86)+pi).b, v=smoothstep(.36,.80,f)*zona*.8+uVeli*uVeli*.32*smoothstep(.25,.6,texture2D(uNubi,p*.8+pi).r);
+          vec2 pi=(texture2D(uNubi,p*.23+.13).rg-.5)*.10; float zona=smoothstep(.40,.74,texture2D(uNubi,p*.31+.55).g*.8+texture2D(uNubi,p*.9).r*.2+.12*uVeli);
+          float f=texture2D(uNubi,p*mat2(.86,.5,-.5,.86)+pi).b, f2=texture2D(uNubi,p*mat2(.42,.21,-.10,.62)+pi*.7+.31).b, v=max(smoothstep(.36,.80,f)*zona*.8,smoothstep(.46,.86,f2)*smoothstep(.38,.66,texture2D(uNubi,p*.17+.21).g)*.62)+uVeli*uVeli*.32*smoothstep(.25,.6,texture2D(uNubi,p*.8+pi).r);
           float T=exp(-L*uRay.y*.55); c=mix(c,(uSoleC*.115*avanti+uCubo[2]*.20)*T+fondo*(1.-T),clamp(v*uVeli*1.1,0.,.86)*smoothstep(.01,.12,y));
         }
         // Tra i cumuli di orizzonte e lo zenit attraversiamo una colonna
