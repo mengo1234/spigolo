@@ -22,7 +22,7 @@ const FAMIGLIE = [
   { madri: [21], figlie: [21, 9, 7], su: 60, da: 2600, a: 4600 }, // strade di nuvole
   { madri: [22, 10], figlie: [5, 7, 22], su: 300, da: 1500, a: 2800 }, // la neve che cade e non arriva a terra
   { madri: [23, 12], figlie: [23, 12], su: 2700, da: 2600, a: 4400, piatta: 0.5 }, // onde
-  { madri: [2, 6, 4], figlie: [0, 5, 7, 3], su: 0, da: 1900, a: 3300, lontana: 4.2 }, // ogni tanto un cumulo pieno, all'orizzonte, coi suoi brandelli
+  { madri: [2, 6, 4], figlie: [0, 5, 7, 3], su: 320, da: 2700, a: 4200, lontana: 3.2 }, // ogni tanto un cumulo pieno, all'orizzonte, coi suoi brandelli
 ], QUALI = [5, 1, 3, 12, 6, 4, 0, 5, 11, 1, 6, 3, 2, 5, 12, 8, 1, 6, 10, 3, 5, 0, 7, 4, 6, 9], caso = (i, s) => { const n = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return n - Math.floor(n) }
 
 export class Nuvole {
