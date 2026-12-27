@@ -152,7 +152,7 @@ export function vetri() {
       // la brina cresce dagli angoli in basso, a felci
       vec2 b=vec2(min(l.x,1.-l.x),l.y); float fe=in3(vec3(vPm*7.))*.5+in3(vec3(vPm*23.))*.3+in3(vec3(vPm*61.))*.2; brina=smoothstep(.16,.02,length(b*vec2(1.,1.25))-.2*(fe-.5)-.03)*(.35+.65*smoothstep(.35,.65,fe));
       diffuseColor.rgb=mix(telo*.7+vec3(.012)*(1.-copre),vec3(.8,.86,.93),brina*.75); dentro*=1.-brina*.8; }`)
-    f = sost(f, '#include <emissivemap_fragment>', 'totalEmissiveRadiance=dentro*(1.-copre*.95)*(vivo>.5?.62:.4)+telo*(vivo>.5?vec3(.17,.12,.065):vec3(.012));')
+    f = sost(f, '#include <emissivemap_fragment>', 'totalEmissiveRadiance=(vivo>.5?pow(dentro,vec3(1.22))*vec3(1.3,.97,.66):dentro*.4)*(1.-copre*.95)+telo*(vivo>.5?vec3(.17,.12,.065):vec3(.012));')
     f = sost(f, '#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor=vec3(.1); material.specularColorBlended=vec3(.1);')
     // sul vetro, davanti a tutto: neve, bosco e monti che ha di fronte
     f = sost(f, '#include <opaque_fragment>', `{ vec3 vv=normalize(vViewPosition); float ra=pow(1.-clamp(dot(normal,vv),0.,1.),5.), Fr=(.075+.9*ra)*quantoDintorni*(1.-.7*brina); vec3 rw=inverseTransformDirection(reflect(-vv,normalize(normal+.006*vec3(in3(vPm*2.)-.5,in3(vPm*2.+9.)-.5,0.))),viewMatrix); outgoingLight=mix(outgoingLight,textureCube(dintorni,vec3(-rw.x,rw.yz)).rgb,Fr); }\n#include <opaque_fragment>`)

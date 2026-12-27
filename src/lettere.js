@@ -85,7 +85,7 @@ const marrone = (c) => c.r > c.b * 1.9 && c.r > c.g * 1.25 && c.r < 0.34 && c.g 
 export function scolpita(C, M, vero, w, x, y, z, o = {}) {
   const nome = nomeRifugio(vero), testo = nome === 'PANORAMA-HÜTTE' || nome === 'CHIOSCO-PANORAMA' ? nome.replace('-', ' - ') : nome, tipo = fonte(o), passo = LARGHE[testo] ?? 0, L = misura(testo, tipo, passo)
   if (!L || o.corsivo || o.abete || (o.sotto && !misura(o.sotto, tipo))) return false
-  const H = w * (o.alto ?? 0.2), posto = testo === 'Kalcher-Alm' ? 0.69 : o.tavola ? 0.8 : 0.93, f = Math.min(w * posto / L, H * (o.sotto ? 0.62 : 1) * (o.tavola ? 0.78 : 0.94)); if (f < 0.062) return false
+  const H = w * (o.alto ?? 0.2), posto = testo === 'Kalcher-Alm' ? 0.6 : o.tavola ? 0.8 : 0.93, f = Math.min(w * posto / L, H * (o.sotto ? 0.62 : 1) * (o.tavola ? 0.78 : 0.94)); if (f < 0.062) return false
   const incisa = o.stile === 'incisa', c = M.T('tinta', o.colore ?? '#4a2d18').c, materia = o.materia ?? (marrone(c) && !incisa ? 'legno' : 'tinta'), m = M.T(materia, o.colore ?? '#4a2d18', { mosso: materia === 'legno' ? 0.07 : 0.015, neve: incisa ? 0 : 0.5 })
   if (materia === 'legno') m.c.multiplyScalar(2.3)
   C.entro(x, y, z, o.giro ?? 0, () => {
@@ -96,10 +96,10 @@ export function scolpita(C, M, vero, w, x, y, z, o = {}) {
         const a = H * 0.055, F = C.foglio(l), buio = C.tinta(l).map((v, i) => (i < 3 ? v * 0.34 : 0)), G = S[0], P = (q, r) => [q.a[0] - q.i[0] * r, q.a[1] - q.i[1] * r, 0.0012]
         for (let i = 0; i < G.length; i++) { const A = P(G[i], a), B = P(G[(i + 1) % G.length], a), D = P(G[(i + 1) % G.length], a + 0.009), E = P(G[i], a + 0.009), n = [-G[i].dopo[0] * 0.7, -G[i].dopo[1] * 0.7, 0.7]; C.tri(F, buio, A, B, D, n, n, Z, u(A), u(B), u(D)); C.tri(F, buio, A, D, E, n, Z, Z, u(A), u(D), u(E)) }
         for (const k of [-1, 1]) { C.tondo([k * (w / 2 - H * 0.27), 0, 0], [k * (w / 2 - H * 0.27), 0, 0.006], 0.021, M.ferroA, 12); C.tondo([k * (w / 2 - H * 0.27), 0, 0.006], [k * (w / 2 - H * 0.27), 0, 0.015], 0.0125, M.ferroA, 6) }
-        if (o.faretti ?? w >= 2.4) faretti(C, M, w, H / 2)
+        if (o.faretti ?? (w >= 2.4 && testo !== 'Kalcher-Alm')) faretti(C, M, w, H / 2)
       })
     }
-    const d = incisa ? 0.0016 : Math.min(0.075, Math.max(0.012, (o.spesso ?? (o.stile === 'rilievo' ? 0.14 : 0.09)) * f)), b = incisa ? f * 0.03 : Math.min(0.006, f * 0.016), Y = o.sotto ? H * 0.14 : 0
+    const d = incisa ? 0.0016 : Math.min(0.075, Math.max(0.012, (o.spesso ?? (o.stile === 'rilievo' ? 0.14 : 0.09)) * f)), b = incisa ? f * 0.03 : Math.min(0.006, f * 0.016), Y = o.sotto ? H * (testo === 'Kalcher-Alm' ? 0.08 : 0.14) : 0 // là sopra passa la trave del portico
     riga(C, m, testo, tipo, f, 0, Y, -0.012, d, b, { passo, incisa }); if (o.sotto) riga(C, m, o.sotto, tipo, f * 0.46, 0, -H * 0.3, -0.012, d * 0.7, b * 0.6, { incisa })
   })
   return true
