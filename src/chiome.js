@@ -52,3 +52,19 @@ export function* vesti(N, c, guide, radici, o) {
     N.ciocca(pt, no, (t) => w0 * mis(.55, 1, S(0, nasce, t)) * (1 - .72 * t * t * t), { tinta: via ? 0 : caso(i, 9) < .16 ? 3 : caso(i, 10) < .24 ? 2 : 0, seme: Math.floor(caso(i, 11) * 31.9), molle: o.molle ?? 1, storta: (caso(i, 12) - .5) * (o.storta ?? .5), ossa: o.ossa ?? null, da })
   }
 }
+
+/**
+ * Barba e baffi da vicino: poche guide pettinate (da peli, in capelli.js) e tanti fili, ognuno con la sua radice sulla pelle, che scendendo si raccolgono nella ciocca della guida.
+ * o: { stretta (quanto si chiudono in punta), mosso (m), largo (mezza larghezza), passi, corto (lunghezza minima rispetto alla guida), molle }
+ */
+export function* vestiViso(N, guide, radici, o) {
+  let fatti = 0; const CE = .008, cas = new Map(), ch = (x, y, z) => x + 64 * (y + 512 * z), cel = (p) => [Math.floor(p[0] / CE) + 24, Math.floor(p[1] / CE), Math.floor(p[2] / CE) + 8]
+  for (const g of guide) { const k = ch(...cel(g.pt[0])); cas.has(k) ? cas.get(k).push(g) : cas.set(k, [g]) }
+  for (const { p, n, ossa, i } of radici) {
+    if (++fatti % 120 === 0) yield
+    const [a, b, c] = cel(p); let g = null, m = 1e9; for (let r = 1; r < 4 && !g; r++) for (let x = -r; x <= r; x++) for (let y = -r; y <= r; y++) for (let z = -r; z <= r; z++) for (const q of cas.get(ch(a + x, b + y, c + z)) ?? []) { const w = q.pt[0]; if (w[0] * p[0] < 0 && Math.abs(p[0]) > .003) continue; const d = (w[0] - p[0]) ** 2 + (w[1] - p[1]) ** 2 + (w[2] - p[2]) ** 2; if (d < m) { m = d; g = q } } if (!g) continue
+    const r0 = g.pt[0], d0 = [p[0] - r0[0], p[1] - r0[1], p[2] - r0[2]], via = caso(i, 1) < .07, str = via ? 1.2 : mis(o.stretta, .95, .5 * caso(i, 3) ** 2), L = mis(o.corto ?? .62, 1.04, Math.sqrt(caso(i, 5))), on = o.mosso * (via ? 1.8 : 1), fa = caso(i, 6) * 6.28, fb = caso(i, 7) * 6.28, j1 = g.pt.length - 1, K = o.passi - 1, pt = [], no = []
+    for (let k = 0; k <= K; k++) { const t = k / K, x = t * L * j1, j = Math.min(j1 - 1, x | 0), f = x - j, s = mis(1, str, S(.05, .85, t)), z = on * t, q = [0, 1, 2].map((e) => g.pt[j][e] * (1 - f) + g.pt[j + 1][e] * f + d0[e] * s); q[0] += z * Math.sin(fa + t * 4); q[1] += z * .5 * Math.sin(fb + t * 3); q[2] += z * Math.cos(fa * 1.7 + t * 4); pt.push(k ? q : [0, 1, 2].map((e) => p[e] - n[e] * .0003)); no.push(uni([0, 1, 2].map((e) => n[e] + .5 * d0[e] / .004 * t + .35 * (e === 0 ? Math.sin(fa) : e === 2 ? Math.cos(fa) : 0) * t))) }
+    const w = o.largo * mis(.7, 1.3, caso(i, 8)) * (via ? .6 : 1); N.ciocca(pt, no, (t) => w * mis(.7, 1, S(0, .2, t)) * (1 - .78 * t * t), { tinta: caso(i, 9) < .17 ? 3 : caso(i, 10) < .28 ? 2 : 0, seme: caso(i, 11) * 31.9 | 0, molle: g.molle, storta: (caso(i, 12) - .5) * 1.2, ossa: () => ossa, tonda: .5, da: .06 })
+  }
+}
