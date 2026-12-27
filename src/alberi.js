@@ -8,8 +8,9 @@ import { NATURA } from './natura.js'
 import { CaricoRami } from './neve-rami.js'
 import { fotografa, materialeLontano } from './alberi-lontani.js'
 import { alberiVeri } from './alberi-paese.js'
+import { sottoTorre } from './torre-scoiattoli.js'
 
-const TASS = 160, PASSO = 5.1, LIMITE = 2070
+const TASS = 160, PASSO = 5.1
 // Dove un livello lascia il posto al successivo, metri: chi arriva è pieno (a metà fascia) prima che l'altro cominci a sparire, così nessun albero diventa trasparente.
 const ADDOSSO_A = [], VICINO = [], MEDIO = [], LONTANO = [], SOTTOBOSCO = [], SUBITO = 950, ABBONDA = 3.3 // oltre SUBITO, al via, si riempie in pochi fotogrammi
 function fasce() { // da src/natura.js: la sfumatura fra un livello e l'altro è una parte fissa della distanza
@@ -676,7 +677,7 @@ export class Bosco {
     this.pronto = (async () => { await Promise.race([caricato, new Promise((r) => setTimeout(r, 8000))]); foto.scatta(); mat.dispose() })()
   }
 
-  /** Gli alberi di un tassello: sempre gli stessi, decisi dalla posizione. */
+  /** Gli alberi di un tassello: quelli veri, dove li ha visti il laser (`alberiRilevati` in src/aperto.js). */
   foresta(i, j) { const k = j * 100 + i; if (!this.foreste.has(k)) for (const _ of this.semina(i, j)); return this.foreste.get(k) }
   /** Lo stesso lavoro, una fila per volta. */
   * semina(i, j) {
@@ -697,18 +698,21 @@ export class Bosco {
         continue
       }
       const gx = (M.grezza(x + 3, z) - h) / 3, gz = (M.grezza(x, z + 3) - h) / 3; if (Math.hypot(gx, gz) > 1.2) continue // sulle pareti non cresce
-      const quota = h + M.M.h0, y = M.quotaNeve(x, z, p.margine) - 0.25, giro = caso(cx + 5, cz + 5) * 6.283
-      const tinta = 0.78 + 0.36 * caso(cx + 2, cz + 9)
-      if (c >= fitto) { giovani.push(x, y + 0.15, z, 1.1 + 2.6 * c2 * c2, giro, tinta * 1.05, gx, gz); continue } // ai margini e nei varchi i piccoli
+      if (c >= fitto) giovani.push(x, M.quotaNeve(x, z, p.margine) - 0.1, z, 1.1 + 2.6 * c2 * c2, caso(cx + 5, cz + 5) * 6.283, (0.78 + 0.36 * caso(cx + 2, cz + 9)) * 1.05, gx, gz) // ai margini e nei varchi i piccoli
+    }
+    // gli alberi grandi, uno per uno dove stanno
+    let n = 0; const giu = (x, z) => M.impianti.some((q) => lungoFune(q, x, z) < 6 || Math.hypot(x - q.valle[0], z - q.valle[1]) < 26 || Math.hypot(x - q.monte[0], z - q.monte[1]) < 22) || M.M.rifugi.some((r) => Math.abs(x - r.p[0]) < 24 && Math.abs(z - r.p[1]) < 24)
+    for (const [x, z, rilevato] of M.alberiRilevati(x0, z0, TASS)) {
+      if (++n % 24 === 0) yield
+      M.piste.vicina(x, z, p); if (p.margine > -1.5 || giu(x, z) || M.paese?.occupato(x, z) || sottoTorre(x, z) || M.battuto?.(x, z) > 0.1 || (Math.abs(x - M.paesaggio.centro[0]) < 110 && M.paesaggio.riva(x, z) < 6)) continue
+      const h = M.grezza(x, z), gx = (M.grezza(x + 3, z) - h) / 3, gz = (M.grezza(x, z + 3) - h) / 3; if (Math.hypot(gx, gz) > 1.5) continue
+      const cx = Math.round(x * 8), cz = Math.round(z * 8), den = M.coperto(x, z), quota = h + M.M.h0, tinta = 0.78 + 0.36 * caso(cx + 2, cz + 9)
       // specie: l'abete rosso domina; salendo arrivano i cirmoli, i larici a gruppi dove c'è luce
       const alto = smooth(1840, 2040, quota + 130 * (rumore(x / 140, z / 140) - 0.5))
       const larici = 0.05 + 0.34 * smooth(0.56, 0.78, rumore(x / 62 + 40, z / 62)) + 0.16 * (1 - smooth(0.2, 0.7, den))
       const s = caso(cx + 13, cz + 71), s2 = caso(cx + 61, cz + 29)
       const tipo = s < alto * 0.55 ? 4 : s < alto * 0.55 + larici * (1 - alto * 0.4) ? 3 : s2 < 0.5 ? 0 : s2 < 0.77 ? 1 : 2
-      const cresce = 1 - 0.45 * smooth(LIMITE - 200, LIMITE, quota) // verso il limite del bosco restano bassi e storti
-      let alt = (6 + 13.5 * Math.pow(caso(cx, cz + 41), 1.25)) * cresce * (0.78 + 0.3 * smooth(0.25, 0.85, den))
-      if (tipo === 4) alt *= 0.66; else if (tipo === 2) alt *= 0.82
-      out.push(x, y, z, alt, giro); tipi.push(tipo, tinta * (tipo === 3 ? 1.08 : 1), gx, gz)
+      out.push(x, M.quotaNeve(x, z, p.margine) - 0.25, z, Math.min(27, rilevato), caso(cx + 5, cz + 5) * 6.283); tipi.push(tipo, tinta * (tipo === 3 ? 1.08 : 1), gx, gz)
     }
     // in paese, gli alberi dove stanno davvero (src/alberi-paese.js)
     for (const [x, z, tipo, alto] of alberiVeri(x0, z0, TASS)) {
