@@ -27,6 +27,7 @@ import { POSATE } from './posate-vicine.js'
 import { telefono } from './telefono-vicino.js'
 import { scarponiPosati } from './scarponi-posati.js'
 import { sera } from './lanterne.js'
+import { rotti } from './rotti.js'
 const C = new THREE.Color(), PI = Math.PI
 const opaco = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .05 }), metallo = new THREE.MeshStandardMaterial({ color: 0xd4d8dc, roughness: .22, metalness: .95 })
 const vetro = new THREE.MeshPhysicalMaterial({ color: 0x4c585c, roughness: .04, metalness: 0, transparent: true, opacity: .20, depthWrite: false, side: THREE.DoubleSide, specularIntensity: .42 })
@@ -184,6 +185,10 @@ export class Cose {
   }
   vasca(tipo) {
     let v = this.vasche.get(tipo); if (v) return v
+    if (tipo.includes('/')) { // un pezzo rotto (rotti.js): le maglie dell'oggetto intero, senza la lente o con lo schermo crepato
+      const posti = Math.min(16, this.posti), maglie = rotti(this, tipo).map(({ g, m, banda, ombra, ordine }) => { const o = new THREE.InstancedMesh(g, m, posti); o.frustumCulled = o.visible = false; o.count = 0; o.castShadow = ombra; o.userData.condivisa = true; o.renderOrder = ordine; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(o); return { o, banda } })
+      v = { maglie, fine: true, liberi: [], n: 0, posti, bande: [0, 0], accesi: 0 }; this.vasche.set(tipo, v); return v
+    }
     const gruppi = new Map(), T = ADDOSSO[tipo], vicina = vicine[tipo], carica = modelloVicino(tipo)
     const pezzi = banda => T ? T(this.fini[banda]) : !banda && vicina ? vicina() : FORME[tipo === 'giacca1L' ? 'giacca1' : tipo]()
     const conBanda = banda => pezzi(banda).map(q => [q[0], q[1], q[2], q[3], banda])
