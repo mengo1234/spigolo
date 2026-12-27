@@ -179,6 +179,8 @@ export class Cantiere {
   impronta(x, z, w, d, giro = 0, piano = false, y = 0, pend) { const e = this.M4.elements; (piano ? this.piani : this.muri).push({ x: e[0] * x + e[8] * z + e[12], z: e[2] * x + e[10] * z + e[14], w: w / 2, d: d / 2, g: Math.atan2(e[8], e[0]) + giro, y, pend }) }
   /** Vialetto di neve pestata: punti nel sistema di adesso. */
   /** Dove gocciola una gronda: sotto, la neve resta scavata (lo fa appoggio.js). */
+  /** Quello che da lì è venuto giù: `q` m² di neve per metro di gronda, verso `fuori` (caduta-tetti.js ci fa il mucchio). */
+  caduta(a, b, q, [fx, fz]) { this.goccia(a, b); const e = this.M4.elements; this.gocce.at(-1)[1].push({ q, u: [e[0] * fx + e[8] * fz, e[2] * fx + e[10] * fz] }) }
   goccia(a, b) { const e = this.M4.elements, g = ([x, z]) => [e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14]]; this.gocce.push([g(a), g(b)]) }
   /** Davanti a una porta o a una vetrata che arriva a terra si spala: niente cumuli. */
   /** Quello che sta sui cardini: porte, portoni e scuri. breccia.js lo fa saltare via intero. [centro, la faccia che guarda fuori, larghezza, altezza]. */
@@ -401,6 +403,7 @@ export function tetto(C, M, { w, d, y, pend = 0.42, sporto = 0.95, sf = 1.1, sfr
   }
   if (neve > 0.02) {
     const Q = Math.hypot(1, pend), fette = nevaio(C, M, { falde: [-1, 1].map((l) => ({ m: m + 0.06, p: (a, z, y) => [l * a, su + S - pend * Math.min(a, m) - Math.max(0, a - m) * pend * 0.6 + y, z] })), b0: z0 - 0.06, b1: z1 + 0.06, sp, seme, ritiro: neve > 0.95 ? 1 : neve })
+    if (y < 9 && w > 3) fette.forEach((o, i) => { const l = i ? 1 : -1; let giu = null; const chiudi = () => { if (giu && giu.a - giu.da > 0.7) C.caduta([l * (m + 0.3), giu.da], [l * (m + 0.3), giu.a], giu.q / (giu.a - giu.da), [l, 0]); giu = null }; for (const { da, a, E } of o) { if (m - E < 0.7) { chiudi(); continue } giu ??= { da, q: 0 }; giu.a = a; giu.q += (a - da) * (m - E) * Q * sp } chiudi() }) // sotto le lastre scivolate c'è il loro mucchio
     if (manto.base.userData.metri > 1) fette.forEach((o, i) => { const l = i ? 1 : -1; for (const { da, a, E } of o) if (E < m - 0.25) { const t0 = Math.max(0, E - 0.4) * Q, t1 = m * Q; C.segna({ k: 'piano', tipo: manto.base.userData.tipo, vert: false, col, N: [l * pend / Q, 1 / Q, 0], assi: { O: [0, su + S, 0], U: [0, 0, 1], V: [-l / Q, pend / Q, 0] }, p: [[Math.max(z0, da - 0.3), -t1], [Math.min(z1, a + 0.3), -t1], [Math.min(z1, a + 0.3), -t0], [Math.max(z0, da - 0.3), -t0]] }) } }) // dove la neve è venuta giù si vedono le scandole
   }
   return { colmo: su + S, q: (x) => q(x) + S }
