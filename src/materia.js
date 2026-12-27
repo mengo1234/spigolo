@@ -14,6 +14,7 @@ export const CLASSE = {
 }
 // le stesse cose in una stanza con la luce accesa: di giorno uguali, di sera si rischiarano da sole (il quarto in più nel genere)
 for (const k of ['lucido', 'metallo', 'opaco', 'cemento', 'legno', 'intonaco', 'stoffa']) { const [m, r, g, , due] = CLASSE[k]; CLASSE[k + 'S'] = [m, r, g + 0.25, 0, due] }
+CLASSE.lucidoL = [0.15, 0.34, 0.375, 1, true] // le lettere scatolate delle insegne: di sera accese da dentro
 const lungo = new THREE.Vector3(), caso = (n) => { const v = Math.sin(n * 91.7 + 4.1) * 43758.5453; return v - Math.floor(v) }
 let pezzo = 0
 /** Scrive classe e direzione su un pezzo già posato; `asse` = 0, 1, 2 (la x, y o z del pezzo prima di girarlo), `giro` la sua rotazione. */
@@ -91,7 +92,7 @@ export function corpo(due = false, ao = false) {
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=vMat.x*(1.-posata);')
       .replace('#include <opaque_fragment>', luccica('posata', 'vPm', 'length(vViewPosition)') + `
         #ifdef USE_FOG
-        if(uGiorno.w>.01&&fract(vMat.z*255./16.)>.15) outgoingLight+=diffuseColor.rgb*vec3(1.,.76,.47)*(.30+.16*su)*uGiorno.w; // la stanza accesa: più chiaro quello che guarda le lampade
+        if(uGiorno.w>.01){ float acceso=fract(vMat.z*255./16.+.01); if(acceso>.32) outgoingLight+=diffuseColor.rgb*.62*(1.-posata)*uGiorno.w; else if(acceso>.15) outgoingLight+=diffuseColor.rgb*vec3(1.,.76,.47)*(.30+.16*su)*uGiorno.w; } // la stanza accesa: più chiaro quello che guarda le lampade
         #endif
         #include <opaque_fragment>`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
