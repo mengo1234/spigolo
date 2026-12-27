@@ -33,6 +33,7 @@ export class Mobili {
   constructor(mondo) { this.M = mondo; this.gruppi = []; this.via = []; this.t = 0; this.conti = { mossi: 0, rotti: 0 } }
   /** R: un edificio montato (fabbrica.js) che ha lasciato scritto i suoi mobili. */
   aggiungi(R) {
+    R = R.children.find((o) => o.visible && o.userData.terra && o.userData.terra === R.userData.terra) ?? R // i rifugi (rifugio.js) tengono il modello dentro un gruppo: le maglie sono lì
     const L = R.userData.terra?.mobili; if (!L?.length || this.gruppi.some((g) => g.R === R)) return; R.updateWorldMatrix(true, false)
     this.gruppi.push({ R, x: R.matrixWorld.elements[12], z: R.matrixWorld.elements[14], pezzi: L.filter((o) => TIPI[o.tipo]).map((o) => { const T = TIPI[o.tipo], m = new THREE.Matrix4().multiplyMatrices(R.matrixWorld, M1.fromArray(o.e)), e = m.elements, [a, b] = T.pianta(o); return { o, T, R, m, inv: m.clone().invert(), locale: new THREE.Matrix4().fromArray(o.e).invert(), x: e[12], y: e[13], z: e[14], a, b, alto: o.alto ?? T.alto, raggio: Math.hypot(a, b), via: null } }) })
   }
