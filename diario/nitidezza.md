@@ -9,7 +9,7 @@
 2. dove il passato non vale si ricostruiscono i bordi dal solo fotogramma (EASU di FSR 1, licenza MIT);
 3. un filo di nitidezza (RCAS di FSR 1).
 
-Trame e disegni degli shader si leggono fini come l'immagine finale (`LUCE.uScarto`, il «mip bias»). Al livello leggera solo i passi 2 e 3; alla tacca più bassa niente. Si spegne dalla cartina, tasto Upscaling.
+Trame e disegni degli shader si leggono fini come l'immagine finale (`LUCE.uScarto`, il «mip bias»). Al livello leggera solo i passi 2 e 3; alla tacca più bassa niente. Parte spento: si accende dalle Impostazioni, che ne scelgono anche la misura (`diario/impostazioni.md`).
 
 **Perché non FSR 4.1.** Passa dal driver AMD e da DirectX 12: dentro un browser non c'è modo di chiamarlo. Le altre strade guardate a dicembre 2026: `@pmndrs/upscaler` (schema FSR 2/3) vuole WebGPU e il gioco disegna in WebGL; Apex Neural Rendering di novembre ha pubblicato solo la generazione di fotogrammi per giochi Windows, l'upscaling è annunciato; SGSR 2 di Qualcomm si può portare, ed è nella prova (`prove/sgsr2.js`) come termine di paragone: lascia puntini e bordi doppi attorno a chi scia.
 
