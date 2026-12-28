@@ -3,6 +3,7 @@
 // Qui si decide soltanto (scarto di lato, passo, gesti, parole); muoversi e disegnare restano a gente-pista.js, corpi-pista.js e stile-pista.js.
 import { parlata } from './parlata.js'
 import { reazione, vaga } from './tecnica.js'
+import { indole } from './persona.js'
 const limita = (x, a, b) => Math.min(b, Math.max(a, x)), fra = (a, b) => a + Math.random() * (b - a), uno = (l) => l[Math.random() * l.length | 0], giro = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 
 /**
@@ -22,6 +23,8 @@ export const CARATTERI = {
   giocoliere: { liv: 2, v: [8, 10.5], pronto: 0.2, cede: 4.6, spazio: 1.9, dietro: 16, sbaglia: 0.04, ampia: 1.15, corta: 0.85, salta: true },
   bimbo: { liv: 0, v: [2.8, 4.4], pronto: 0.3, cede: 2.6, spazio: 2.4, dietro: 20, sbaglia: 0.05, ampia: 1, corta: 0.9 },
 }
+/** Che cosa dice, se gli chiedi, chi sta facendo quella cosa. */
+const FRASE = { seduto: 'seduto', riposa: 'riposa', allaccia: 'allaccia', guarda: 'guarda', foto: 'guarda', studia: 'guarda', stira: 'riposa', spuntino: 'riposa', scalda: 'riposa' }
 const GIRO = ['tranquillo', 'velocista', 'imbranato', 'esperto', 'curioso', 'giocoliere', 'prudente', 'garista', 'tranquillo', 'testardo']
 
 /** Il carattere di una persona non cambia mai: è legato al suo numero. n.indole lo impone (missioni, prove). */
@@ -33,7 +36,7 @@ export class Cervello {
 
   /** Chi comincia una discesa: testa sgombra. */
   sveglia(n) {
-    n.tipo = carattereDi(n); n.C = CARATTERI[n.tipo]
+    n.tipo = carattereDi(n); n.C = indole(n)
     Object.assign(n, { vs: 0, as: 0, lato_: 0, tieni: 0, visto_: 0, calma: 0, inseguo: 0, davanti: null, aiuta: 0, piano: null, salto: null, alto: 0, gira: 0, sguardo: 0, gesto: null, trucco: fra(3, 12), inciampa: fra(18, 60), sbilancia: 0, spinta: 0, resto: 0, daYaw: null, chiesto: false, aiutaA: null, segnala: 0, soccorso: null, occhiata: null, eri: 0, molla: 0, detto: 0 })
   }
   fa(n, nome, dura = 1.4, lato = 1) { if (!n.gesto || n.gesto.t > n.gesto.dura * 0.6) n.gesto = { nome, t: 0, dura, lato } }
@@ -57,7 +60,7 @@ export class Cervello {
     n.calma = Math.max(0, (n.calma ?? 0) - dt); if (dist > 22 || n.calma || d.a) return; const v = d.v ?? 0
     if (dist < 2.8 && v > 5) { n.calma = 9; this.G.torto(n, 'sfiorato'); const che = reazione(n); n.guardaTe = 2.5 + 2 * Math.random(); if (this.dice(n, 'sfiorato', 3, 2.6, n.conto) && !n.bimbo) this.fa(n, n.conto > 2 ? 'telefona' : n.conto > 1 ? 'pugno' : che === 'tira dritto' ? 'alt' : 'sbraccia', 1.8); return }
     if (n.conto > 0 && dist < 13 && v < 9 && !n.rivisto && this.G.t > (n.quandoTorto ?? 0) + 40) { n.rivisto = true; n.calma = 14; this.dice(n, 'riconosce', 3, 2.8, n.conto); return }
-    if (!n.gruppo && !n.classe && dist < 9 && v < 2.5 && ['seduto', 'riposa', 'allaccia', 'guarda'].includes(n.fai)) { n.calma = 25; if (this.dice(n, n.fai, 2, 2.8)) this.fa(n, 'saluta', 1.4) }
+    if (!n.gruppo && !n.classe && dist < 9 && v < 2.5 && FRASE[n.fai]) { n.calma = 25; if (this.dice(n, FRASE[n.fai], 2, 2.8)) this.fa(n, 'saluta', 1.4) }
   }
 
   /** Quello che serve per immaginare i prossimi secondi. */
@@ -83,7 +86,7 @@ export class Cervello {
    * Cambia n.scarto e restituisce { cede, plow, curva, devia }: passo voluto, spazzaneve in più, inclinazione in più, quanto girano gli sci.
    */
   pensa(n, dt, d, dist, tx, tz, lat, cede) {
-    const C = n.C ?? (this.sveglia(n), n.C), G = this.G, conto = Math.min(3, n.conto ?? 0), mezza = n.q.w / 2 - 1.1, v = Math.max(0.5, n.vc), dx = d.x - n.x, dz = d.z - n.z
+    const C = n.C ?? (this.sveglia(n), n.C), G = this.G, conto = Math.min(3, n.conto ?? 0), mezza = n.q.mezza(n.s) - 1.1, v = Math.max(0.5, n.vc), dx = d.x - n.x, dz = d.z - n.z
     const av = dx * tx + dz * tz, fi = dx * tz - dz * tx, tv = d.v ?? 0, sin = Math.sin(d.rotta ?? 0), cos = -Math.cos(d.rotta ?? 0), va = (sin * tx + cos * tz) * tv, vl = (sin * tz - cos * tx) * tv
     let vuole = null, plow = 0; n.calma = Math.max(0, n.calma - dt); n.tieni = Math.max(0, n.tieni - dt); n.visto_ = Math.max(0, n.visto_ - dt * 0.5)
     if (n.gesto && (n.gesto.t += dt) > n.gesto.dura) n.gesto = null
@@ -146,9 +149,12 @@ export class Cervello {
       if (C.liv === 2 && dist < 24 && n.fra_ < 1.6 && !n.calma && n.suo > 1 && v > n.suo + 2) { n.calma = 8; this.dice(n, n.lato_ > 0 ? 'passoSinistra' : 'passoDestra', 2, 1.4) }
     }
     const Z = n.aLargo; if (Z) { if (Z.finita || n.q !== Z.V || n.s > Z.s + 5) n.aLargo = null; else if (!n.posto && !n.aiuta && n.ruolo !== 'allievo' && !(o?.vivo && n.fra_ < 1.2 && o.recita !== Z) && (lat - Z.lat + Z.lato * 4.4) * Z.lato > 0) vuole = -Z.lato * C.cede * Math.min(1, 0.35 + (lat - Z.lat + Z.lato * 4.4) * Z.lato * 0.4) } // il posto di chi è a terra resta libero
-    if (n.scolari && vuole === null && !n.posto) { const k = n.scolari.libero; if (Math.abs(k - lat) > 0.8) vuole = limita((k - lat) * 1.3, -0.8, 0.8) * C.cede }
+    const K = n.scolari; if (K && (!K.maestro.vivo || K.maestro.q !== n.q || n.s > K.maestro.s + 6 || K.maestro.s - n.s > 60)) n.scolari = null // passata, o lontana
+    else if (K && !n.posto) { // la classe si supera da una parte, larghi; fuori da lì ognuno resta sulla sua linea
+      const m = K.maestro, c = m.linea ?? 0, r = (m.amp ?? 3) + 2.6; let s = Math.sign(lat - c) || -K.lato; if (s * c + r + 2.5 > mezza + 1) s = -s; const via = c + s * (r + Math.min(3.5, 0.5 * (n.amp ?? 2))); if ((n.linea - via) * s < 0) n.linea = limita(via, -mezza, mezza); if (vuole === null && (lat - c) * s < r) vuole = limita((c + s * r - lat) * 0.9, -1, 1) * C.cede
+    }
     // ───── quello che fa per conto suo
-    if (C.salta && !n.salto && vuole === null && (n.trucco -= dt) < 0 && v > 5 && n.blend === 0) { n.trucco = fra(5, 13); n.salto = { t: 0, su: fra(0.9, 1), giro: Math.random() < 0.45 ? (Math.random() < 0.5 ? -1 : 1) : 0, posa: uno(['esulta', 'afferra', 'sbraccia']) } }
+    if (C.salta && !n.salto && vuole === null && (n.trucco -= dt) < 0 && v > 5 && n.blend === 0 && (n.trucco < -9 || this.dosso(n, v))) { n.trucco = fra(5, 13); n.salto = { t: 0, su: fra(0.9, 1), giro: Math.random() < 0.45 ? (Math.random() < 0.5 ? -1 : 1) : 0, posa: uno(['esulta', 'afferra', 'sbraccia']) } }
     if (n.salto) this.salta(n, dt)
     if (n.tipo === 'imbranato' && n.stato === 'scia' && !n.aiuta && dist < 60 && (n.inciampa -= dt) < 0) { if (!n.sbilancia) { n.sbilancia = 1.3; this.fa(n, 'sbraccia', 1.4) } if (n.inciampa < -1.2) { n.inciampa = fra(25, 70); if (G.soccorsi.calmo) return this.cade(n, tx, tz, dist) } }
     n.spinta = C.liv === 2 && v < n.v * 0.75 && cede > v + 1 ? Math.min(1, n.spinta + dt * 2) : Math.max(0, n.spinta - dt * 2) // prende velocità spingendo
@@ -172,6 +178,8 @@ export class Cervello {
     if (n.aiuta <= 0 || (inPiedi && n.aiuta < 7)) { if (inPiedi && n.chiesto && !n.aiutaA && !n.segnala) { this.dice(n, 'tuInPiedi', 2, 2.4); this.fa(n, 'pollice', 1.4) } n.aiuta = 0; n.aiutaA = null; n.segnala = 0; n.calma = 14; n.chiesto = false }
     return { vuole, cede: av > prima + 1 ? Math.min(cede, Math.sqrt(Math.max(0, av - prima) * 5)) : 0 }
   }
+  /** Fra poco il terreno cala sotto gli sci: è lì che si salta. */
+  dosso(n, v) { const V = n.q, s = n.s + v * 0.38; return s + 5 < V.lunga && V.pend(s + 5) - V.pend(s - 3) > 0.05 }
   /** Un saltino: si raccoglie, stacca, magari gira, atterra molleggiando. */
   salta(n, dt) {
     const S = n.salto, carica = 0.38, volo = 0.62 * S.su; S.t += dt; const t = S.t - carica
