@@ -4,6 +4,7 @@
 // `solo` dà un pezzo per volta a chi li muove (src/mezzi-visti.js): corpo, vetri, ruota, costola, lama, fresa. Senza, è tutto un pezzo solo, coi vetri scuri.
 import { cingolo } from './cingoli.js'
 import { tipografia } from './sostanze.js'
+import { cabina } from './cabina-gatto.js'
 
 const PI = Math.PI, PI2 = PI * 2, font = (px, peso = 800, c = false) => `${c ? 'italic ' : ''}${peso} ${px}px "Barlow Condensed", "Arial Narrow", sans-serif`
 const T = (chiave, w, h, f) => tipografia().zona(chiave, w, h, f), mix = (a, b, t) => a.map((q, i) => q + (b[i] - q) * t), liscio = (t) => t * t * (3 - 2 * t)
@@ -85,15 +86,6 @@ function vetri(B, scuro = false) {
   for (const l of [-1, 1]) for (const [p, q] of [['a', 'b'], ['b', 'c'], ['c', 'd']]) tela(B, (u) => mix(su(l, C[p + 0]), su(l, C[q + 0]), u), (u) => mix(su(l, C[p + 1]), su(l, C[q + 1]), u), 5, 5, { gonfia: (u, v) => [l * 0.03 * Math.sin(PI * v) * Math.sin(PI * u) + (p === 'a' ? l * 0.05 * onda(u) : 0), 0, 0], rovescia: l > 0 ? false : true, metri: [0.8, 1.1] })
   tela(B, (u) => mix(su(1, C.d0), su(-1, C.d0), u), (u) => mix(su(1, C.d1), su(-1, C.d1), u), 6, 4, { metri: [1.6, 1] })
 }
-/** Quello che si vede dentro: pavimento, sedile di guida ammortizzato, braccioli con le leve, cruscotto, schermo, sedile del passeggero. */
-function interno(B) {
-  B.con('#22262a', 'gomma').scatola([1.84, 0.03, 2.1], [0, 1.2, 0.62], null, 0.006); B.con('#3a3f45', 'pvc').scatola([1.7, 0.42, 0.06], [0, 1.42, -0.36], null, 0.02).carena([{ z: 1.35, y0: 1.2, y1: 1.62, w0: 1.5, w1: 1.42, r: 0.07 }, { z: 1.78, y0: 1.25, y1: 1.56, w0: 1.4, w1: 1.3, r: 0.07 }])
-  for (const [x, k] of [[0, 1], [-0.62, 0.86], [0.62, 0.86]]) { const z = k === 1 ? 0.5 : 0.05; B.con('#1c1f22', 'gomma').scatola([0.34 * k, 0.24, 0.34], [x, 1.33, z], null, 0.03); B.con('#30353b', 'tessuto').scatola([0.5 * k, 0.13, 0.5], [x, 1.5, z + 0.03], [-0.06, 0, 0], 0.05).scatola([0.48 * k, 0.62, 0.12], [x, 1.84, z - 0.25], [-0.14, 0, 0], 0.05).scatola([0.27 * k, 0.19, 0.1], [x, 2.22, z - 0.32], [-0.1, 0, 0], 0.045); if (k === 1) { B.con('#8f1f1b', 'tessuto'); for (const l of [-1, 1]) B.scatola([0.03, 0.56, 0.125], [x + l * 0.17, 1.84, z - 0.248], [-0.14, 0, 0], 0.012) } }
-  for (const l of [-1, 1]) { B.con('#24282c', 'pvc').scatola([0.14, 0.075, 0.46], [l * 0.37, 1.72, 0.6], null, 0.03); B.con(NERO, 'gomma').tubo([[l * 0.37, 1.76, 0.76], [l * 0.37, 1.86, 0.78]], 0.013, 8).tornio([[0.014, 1.84], [0.028, 1.86], [0.03, 1.92], [0.022, 1.96], [0, 1.965]], 12, [l * 0.37, 0, 0.785]) }
-  const s = T('gatto-schermo', 160, 100, (x) => { x.fillStyle = '#0a1217'; x.fillRect(0, 0, 160, 100); x.fillStyle = '#3f9ad0'; x.fillRect(6, 6, 96, 60); x.fillStyle = '#e8f3f8'; for (let k = 0; k < 6; k++) x.fillRect(12 + k * 15, 14 + (k * 7) % 30, 9, 44 - (k * 7) % 30); x.fillStyle = '#7be0a0'; x.font = font(22, 700); x.fillText('62 cm', 108, 28); x.fillStyle = '#f0b93a'; x.fillText('1650', 108, 58); x.fillStyle = '#dfe6ea'; x.font = font(15, 600); x.fillText('NEVE  ·  GIRI  ·  FRESA', 8, 88) })
-  B.con(NERO, 'pvc').scatola([0.34, 0.22, 0.03], [0.5, 1.82, 1.18], [-0.2, PI - 0.45, 0], 0.012); B.con('#ffffff', 'rifrangente').qui([0.5, 1.82, 1.18], [-0.2, PI - 0.45, 0], () => B.scatola([0.31, 0.19, 0.002], [0, 0, 0.0165], null, 0.0005, { davanti: s })); B.con(NERO, 'gomma').tubo([[0.5, 1.6, 1.4], [0.51, 1.8, 1.2]], 0.016, 8)
-}
-
 /** Il gatto. tipo: pista, verricello, navetta. */
 export function* gatto(B, tipo = 'pista', tinta = TINTE[tipo], numero = '4', solo = null) {
   const G = B.grado, G2 = G > 1, si = (p) => !solo || solo === p, nav = tipo === 'navetta'
@@ -121,14 +113,14 @@ export function* gatto(B, tipo = 'pista', tinta = TINTE[tipo], numero = '4', sol
     for (const l of [-1, 1]) { B.con(tinta, 'vernice', 0.5); const fianco = (v, h) => { const [z, y1, x1] = S(v), y = y1 + (0.99 - y1) * h; return [l * (x1 + 0.045 * Math.sin(PI * Math.min(1, h * 1.15)) - 0.05 * h), y, z] }
       B.griglia(G2 ? 7 : 3, nz, (u, v) => { const [z, y1, x1] = S(v), a = u * PI / 2, r = 0.075; return [l * (x1 - r + Math.sin(a) * r), y1 - r * 0.9 + Math.cos(a) * r * 0.9, z] }, { rovescia: l < 0, metri: [0.12, 2.7] }); B.griglia(5, nz, (u, v) => fianco(v, 0.12 + u * 0.36), { rovescia: l < 0, metri: [0.25, 2.7] }); B.con('#22262b', 'vernice', 0.3).griglia(5, nz, (u, v) => fianco(v, 0.48 + u * 0.52), { rovescia: l < 0, metri: [0.3, 2.7] })
       B.con('#ffffff', 'vernice', 0.12).griglia(14, 3, (u, v) => { const t = l > 0 ? 0.985 - u * 0.62 : 0.365 + u * 0.62, p = fianco(t, 0.92 - v * 0.44); return [p[0] + l * 0.004, p[1], p[2]] }, { zona: fascia(tipo, tinta, numero, l), metri: [1.7, 0.25], stampa: (u, v) => [1 - u, v] }) }
-    B.con(tinta, 'vernice', 0.62).griglia(8, nz, (u, v) => { const [z, y1, x1] = S(v), x = (u * 2 - 1) * (x1 - 0.07); return [x, y1 + 0.02 * (1 - (2 * u - 1) ** 2), z + 0.1 * (1 - v) * (1 - (2 * u - 1) ** 2)] }, { rovescia: true, metri: [1.8, 2.7] }); yield
+    B.con(tinta, 'vernice', 0.62).griglia(8, nz, (u, v) => { const [z, y1, x1] = S(solo ? v * 0.4 : v), x = (u * 2 - 1) * (x1 - 0.07); return [x, y1 + 0.02 * (1 - (2 * u - 1) ** 2), z + 0.1 * (1 - v) * (1 - (2 * u - 1) ** 2)] }, { rovescia: true, metri: [1.8, 2.7] }); yield
     // la faccia: mascherina nera incassata, due fari a lama di led, la targhetta
     B.con(tinta, 'vernice', 0.35).griglia(10, 5, (u, v) => { const [z, y1, x1] = F[0], x = (u * 2 - 1) * x1, k = 1 - (2 * u - 1) ** 2; return [x * (1 - 0.06 * v), y1 - v * 0.26, z + 0.1 * k + 0.03 * Math.sin(v * PI)] }, { rovescia: true, metri: [1.5, 0.26] })
     B.con(NERO, 'gomma', 0.2).griglia(10, 3, (u, v) => { const x = (u * 2 - 1) * 0.42; return [x, 1.155 - v * 0.17, 2.268 + 0.095 * (1 - (x / 0.74) ** 2) + 0.02 * Math.sin(v * PI)] }, { rovescia: true, metri: [0.8, 0.17] }); if (G2) { B.con('#454b51', 'vernice', 0.2); for (let k = 0; k < 5; k++) B.tubo(Array.from({ length: 9 }, (_, i) => { const x = (i / 8 * 2 - 1) * 0.4; return [x, 1.135 - k * 0.032, 2.285 + 0.095 * (1 - (x / 0.74) ** 2)] }), 0.006, 5) }
     for (const l of [-1, 1]) B.qui([l * 0.585, 1.09, 2.29], [-0.04, l * 0.34, l * 0.07], () => { B.con(NERO, 'gomma', 0.1).scatola([0.27, 0.15, 0.07], [0, 0, 0], null, 0.03); if (G) for (let k = 0; k < 3; k++) { B.con('#cdd4da', 'alluminio').scatola([0.068, 0.075, 0.012], [-0.08 + k * 0.08, 0.016, 0.034], null, 0.012); B.con('#f4f7f8', 'rifrangente').scatola([0.05, 0.057, 0.006], [-0.08 + k * 0.08, 0.016, 0.0405], null, 0.01) } B.con('#e08a1a', 'rifrangente').scatola([0.23, 0.02, 0.01], [0, -0.05, 0.034], null, 0.004) })
     B.cappello([1.35, 0.32], [0, 1.44, 2.05], [0.62, 0, 0], 0.045, 4); yield
     // ── cabina: montanti, guarnizioni, tetto con la visiera e i fari incassati
-    if (solo) interno(B); else vetri(B, true); yield
+    if (solo) yield* cabina(B, C); else vetri(B, true); yield
     for (const l of [-1, 1]) {
       B.con(NERO, 'vernice', 0.25).curvo([su(l, C.a0), mix(su(l, C.a0), su(l, C.a1), 0.5).map((q, i) => q + [l * 0.012, 0, 0.03][i]), su(l, C.a1)], 0.036, 10); for (const [p, r] of [['b', 0.034], ['c', 0.042], ['d', 0.045]]) B.con(p === 'b' ? NERO : tinta, 'vernice', 0.25).tubo([su(l, C[p + 0]), su(l, C[p + 1])], r, 10)
       B.con(GOMMA, 'gomma', 0.15).tubo(['a0', 'b0', 'c0', 'd0'].map((k) => su(l, C[k])), 0.022, 7).tubo(['a1', 'b1', 'c1', 'd1'].map((k) => su(l, C[k])), 0.024, 7)
