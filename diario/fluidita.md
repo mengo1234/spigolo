@@ -59,3 +59,11 @@
 - Fallivano già su main: `storia` (3 su 48), `giacche-pista`, `contatto-sci`, `cavalletto`, `gesto-vassoio`.
 
 Strumenti nuovi: `prove/avvio-pc.mjs` (entra in pista da solo e dice se cade; `SPIA=1` dice quale programma tiene ferma la pagina), `prove/peso-programma.mjs` (quanto ci mette un programma, pezzo per pezzo).
+
+## Secondo giro (27 dicembre, sera)
+- **I vertici una volta sola** (`src/una-copia.js`, solo sui computer): three.js teneva la copia di ogni forma già salita sulla scheda, circa 1000 MB su 1700. Ora normali, colori, trame e pesi si lasciano andare dopo 15 secondi; chi li chiede li ritrova uguali. Al livello Alta, sul Mac, dati nudi: Saxner 1461 → 1220 MB, paese 1620 → 1345, festa 1811 → 1499, valle 1719 → 1368 (una misura per parte). I fotogrammi non cambiano. Prova: `node --expose-gc prove/una-copia.mjs`; chi tiene la memoria: `node prove/giro-fluido.mjs memoria x`.
+  - Provato a lasciare andare anche posizioni e indici: 100 MB in più, ma 149 riletture da circa 60 ms l'una. Scartato.
+  - Se la scheda perde il contesto e torna, la pagina si riapre: i vertici non ci sono più.
+- **Due campioni invece di quattro con l'upscaling**: 0-18% in meno, ma sui rami compare una retina di puntini. Scartato.
+- **Upscaling, ms della scheda sul Mac in 2K** (spento / qualità / prestazioni): Alta bosco 137 / 98 / 82, Alta paese 62 / 56 / 35, Media bosco 88 / 81 / 68, Media paese 37 / 34 / 30. Alta con «Prestazioni» costa circa come Media piena.
+- Sul PC di casa Google Drive teneva 19 GB (memoria del PC: 16): in pista 1-5 fps, contro 6-23 con la memoria più libera.
