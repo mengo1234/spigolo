@@ -78,6 +78,8 @@ function* assegna(P, p) {
 }
 /** Quanti metri si torna indietro, verso il pericolo, facendo questa strada. */
 function incontro(s, c, D, d0) { let max = d0, giu = 0, x0 = c.x, z0 = c.z; for (const [x, z] of s) { const n = Math.ceil(Math.hypot(x - x0, z - z0) / .8); for (let i = 1; i <= n; i++) { const d = Math.hypot(x0 + (x - x0) * i / n - D.x, z0 + (z - z0) * i / n - D.z); if (d > max) max = d; else giu = Math.max(giu, max - d) } x0 = x; z0 = z } return giu }
+/** Quando si spara un bambino corre via col suo grande, ma dentro la scena non ci resta: la porta se c'è, se no sfuma mentre corre. Torna per ultimo, da persone.js. */
+function fuoriScena(p) { const G = p.fuga.tutore; if (G) { if (G.tiene === p) G.tiene = null; if (G.fuga?.figlio === p) G.fuga.figlio = null } lasciaRiparo(p); p.fuga.tutore = null; p.corpo.vx = p.corpo.vz = 0; p.vero = 0; p.rif.stato = 'via'; p.tf = 0 }
 function lasciaRiparo(p) { const F = p.fuga; if (F?.riparo) { F.riparo.presi = Math.max(0, F.riparo.presi - 1); F.riparo = null } }
 function richiede(P, p) { const F = p.fuga; if (F.chiesto) return; F.chiesto = true; (P.codaFuga ??= []).push(p) }
 
@@ -115,6 +117,7 @@ function piedi(c, dt) {
 function muove(P, p, dt) {
   const { corpo: c, rif, m, gruppo: g } = p, st = rif.stato; p.tf += dt; m.da = p.da; c.fretta = c.k < .85 ? 1.6 : 1.25; /* gambe corte, passi fitti */ m.f = 0
   if (p.ritorno) return torna(P, p, dt)
+  if (rif.bambino && p.fuga?.grave && P.t - (p.fuga.nata ??= P.t) > (p.davanti && p.dist < 45 ? 4.4 : 2)) return fuoriScena(p)
   if (p.reaz === 'aiuta' && p.amico) return aiuta(P, p, dt)
   if (!p.fuga && st !== 'paura' && g.da) { const v = p.vf; nuova(p); if (v) p.fuga.v = v }
   const F = p.fuga; if (F) { F.t += dt; if (F.sussulto >= 0 && (F.sussulto -= dt) < 0) sussulta(P, p, F); F.scossa = Math.max(0, F.scossa - dt); m.scossa = campana(.42 - F.scossa, .42, .25) } else m.scossa = 0
