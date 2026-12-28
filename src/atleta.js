@@ -1,3 +1,4 @@
+import { sopraNeve } from './contatto-arto.js'
 import { orloAtleta } from './orlo-atleta.js'
 import { caricaPezze, foderaAtleta } from './tute-dettagli.js'
 // Lo sciatore è una persona vera (modelli Microsoft Rocketbox, licenza MIT) vestita da sci.
@@ -377,9 +378,10 @@ float altezza_(vec3 d,float tipo){
     b.quaternion.copy(pq.clone().invert().multiply(q)); this.W[n] = { q, D, p: pa ? this.posto(n, b.parent.name) : this.W0 }; return this.W[n]
   }
   posto(n, padre) { const P = this.W[padre], L = this.legame; return L[n].p.clone().sub(L[padre].p).applyQuaternion(P.D).add(P.p) }
-  piega(a, c, l1, l2, polo) {
+  piega(a, c, l1, l2, polo, minimo = 0) {
     const d = c.clone().sub(a), D = limita(d.length(), 0.08, (l1 + l2) * 0.9992); d.normalize(); const x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - x * x))
     const v = polo.clone().sub(a), n = v.addScaledVector(d, -v.dot(d)); if (n.lengthSq() < 1e-8) n.set(0, 0, -1); n.normalize()
+    sopraNeve(d, n, a.y + d.y*x, h, minimo)
     return { mezzo: a.clone().addScaledVector(d, x).addScaledVector(n, h), fine: a.clone().addScaledVector(d, D), n, d }
   }
   locale(p, padre) { const P = this.W[padre], b = this.radice.getWorldScale(V()).x / (this.gruppo.getWorldScale(V()).y || 1); return p.clone().sub(P.p).applyQuaternion(P.q.clone().invert()).divideScalar(Math.abs(b) || 1) }
@@ -399,7 +401,7 @@ float altezza_(vec3 d,float tipo){
     this.osso('Neck', qS.clone().slerp(qT, 0.5)); this.osso('Head', qT)
     for (const [i, s] of ['L', 'R'].entries()) {
       const H = L[s + '_Thigh'].p.clone().sub(L.Pelvis.p).applyQuaternion(qB).add(an)
-      const k = this.piega(H, J.cav[i], this.lun.cos, this.lun.tib, J.ginocchia[i].clone().add(J.avantiG?.[i] ?? V(0, 0, -0.25))), cer = V().crossVectors(k.d, k.n).normalize()
+      const k = this.piega(H, J.cav[i], this.lun.cos, this.lun.tib, J.ginocchia[i].clone().add(J.avantiG?.[i] ?? V(0, 0, -0.25)), J.inCaduta ? .085 : 0), cer = V().crossVectors(k.d, k.n).normalize()
       this.osso(s + '_Thigh', ternaY(k.mezzo.clone().sub(H), cer).multiply(R[s + 'cos'])); this.B[s + '_Thigh'].position.copy(this.locale(H, this.B[s + '_Thigh'].parent.name)); W[s + '_Thigh'].p = H
       this.osso(s + '_Calf', ternaY(k.fine.clone().sub(k.mezzo), cer).multiply(R[s + 'tib'])); W[s + '_Calf'].p = k.mezzo
       // quanto la coscia è salita verso la pancia (0 in piedi, 1 a uovo pieno)
@@ -420,7 +422,7 @@ float altezza_(vec3 d,float tipo){
       const voluto = prima.mezzo.clone().sub(this.posto(s + '_UpperArm', s + '_Clavicle')).normalize(); if (J.versi?.[i]) voluto.lerp(J.versi[i].sopra, J.versi[i].w).normalize()
       const alzato = voluto.dot(su) - riposo.dot(su), giro = Q().setFromUnitVectors(riposo, voluto)
       this.osso(s + '_Clavicle', Q().slerp(giro, alzato < 0 ? 0.24 : 0.2 + 0.2 * limita(alzato, 0, 1.2)).multiply(qS)); W[s + '_Clavicle'].p = c0
-      const S = this.posto(s + '_UpperArm', s + '_Clavicle'), b = this.piega(S, J.manine[i], this.lun.om, this.lun.av, polo(S))
+      const S = this.posto(s + '_UpperArm', s + '_Clavicle'), b = this.piega(S, J.manine[i], this.lun.om, this.lun.av, polo(S), J.inCaduta ? .075 : 0)
       // Le braccia tengono gli angoli misurati sulle tue: gomito e polso stanno dove li hai tu, non dove li metterebbe una mira.
       const w = J.versi?.[i]
       if (w) {

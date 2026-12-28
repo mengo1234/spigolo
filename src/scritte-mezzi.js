@@ -16,12 +16,13 @@ const POSTI = {
   ]).concat([['bianca', [0, 0.9, 0.1], [0, -1, 0], [0, 0, -1], 2.3, ['pelle_e']]]),
 }
 const CELLE = { bianca: [0, 0, 1024, 208], blu: [0, 208, 1024, 208], fiamma: [0, 416, 208, 208] }, TELA = [1024, 624]
-let materia = null
-function materiale() {
+const decal = [], scafi = new Map()
+function materiale(esercito) {
+  const materia=decal[+esercito], testo=esercito?'ESERCITO':'CARABINIERI'
   if (materia) return materia; const c = document.createElement('canvas'); [c.width, c.height] = TELA; const x = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
-  const riga = (y, colore) => { x.save(); x.font = '800 200px "Barlow Condensed", "Arial Narrow", sans-serif'; x.letterSpacing = '10px'; const w = x.measureText('CARABINIERI').width - 10; x.translate(512, y + 104); x.scale(990 / w, 1.12); x.fillStyle = colore; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillText('CARABINIERI', -w / 2, 70); x.restore() }
-  const disegna = () => { x.clearRect(0, 0, ...TELA); riga(0, '#f3f5f7'); riga(208, '#14234a'); fiamma(x, 104, 520, 92, '#f3f5f7', '#b8141f'); t.needsUpdate = true }; disegna(); document.fonts?.load('800 200px "Barlow Condensed"').then(disegna).catch(() => {})
-  return (materia = new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.42, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }))
+  const riga = (y, colore) => { x.save(); x.font = '800 200px "Barlow Condensed", "Arial Narrow", sans-serif'; x.letterSpacing = '10px'; const w = x.measureText(testo).width - 10; x.translate(512, y + 104); x.scale(990 / w, 1.12); x.fillStyle = colore; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillText(testo, -w / 2, 70); x.restore() }
+  const disegna = () => { x.clearRect(0, 0, ...TELA); riga(0, '#f3f5f7'); riga(208, '#14234a'); if (!esercito) fiamma(x, 104, 520, 92, '#f3f5f7', '#b8141f'); t.needsUpdate = true }; disegna(); document.fonts?.load('800 200px "Barlow Condensed"').then(disegna).catch(() => {})
+  return (decal[+esercito] = new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.42, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }))
 }
 /** Ritaglia un poligono [u, v, …] col lato k (0 u, 1 v) a ±1. */
 const taglia = (P, k, s) => { const o = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], da = 1 - s * a[k], db = 1 - s * b[k]; if (da >= 0) o.push(a); if (da * db < 0) { const t = da / (da - db); o.push(a.map((q, j) => q + (b[j] - q) * t)) } } return o }
@@ -43,7 +44,16 @@ function geometria(id, parti) {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); FATTE.set(id, g); return g
 }
-export function scrivi(id, gruppo) {
-  if (POSTI[id.replace('_lontano', '')]) gruppo.userData.pronto.then(() => { const o = new THREE.Mesh(geometria(id, gruppo.children.filter((c) => c.isMesh)), materiale()); o.receiveShadow = true; o.name = 'scritte'; o.userData.condivisa = true; gruppo.add(o) }).catch(() => {})
+export function scrivi(id, gruppo, esercito=false) {
+  if (POSTI[id.replace('_lontano', '')]) gruppo.userData.pronto.then(() => {
+    if(esercito) for(const m of gruppo.children) if(['pelle_m','pelle_e'].includes(m.name)) {
+      if(!scafi.has(m.name)) {
+        const mat=m.material.clone()
+        mat.map=null;mat.color.set(0x515f42);mat.roughness=.74
+        scafi.set(m.name,mat)
+      }
+      m.material=scafi.get(m.name)
+    }
+    const o = new THREE.Mesh(geometria(id, gruppo.children.filter((c) => c.isMesh)), materiale(esercito)); o.receiveShadow = true; o.name = 'scritte'; o.userData.condivisa = true; gruppo.add(o) }).catch(() => {})
   return gruppo
 }

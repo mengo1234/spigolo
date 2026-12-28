@@ -21,6 +21,7 @@ const CHI = [
   ['sciatrice', 'sci', 1.26], ['piumino', 'passeggia', 1.16, 1], ['sciatrice', 'con', 1.16], ['sciatore', 'attesa', 1.3], ['sciatore', 'sci', 1.25], ['nonno', 'passeggia', 0.86], ['sciatrice', 'auto', 1.2], ['anni80', 'parla', 1.2, 1], ['sciatrice', 'con', 1.2], ['sciatore', 'sci', 1.38], ['piumino', 'sci', 1.1], ['montanaro', 'passeggia', 1.05],
 ]
 
+import { uscita } from './rinforzi.js'
 export class GentePaese {
   constructor(paese) { this.paese = paese; this.mondo = paese.mondo; this.gente = []; this.punti = []; this.file = new Map(); this.G = new THREE.Object3D() }
   /** A ogni fotogramma, prima del traffico: restituisce i punti dove le macchine devono fermarsi. */
@@ -91,6 +92,11 @@ export class GentePaese {
   recita(p, dt, eng) {
     const c = p.corpo, m = p.m, d = p.d; m.f = (m.f ?? 0) + dt
     if (!m.entrato) { m.entrato = m.attende = true; return this.sparisce(p) } // ventidue persone vestite nello stesso fotogramma si sentono: entrano una alla volta
+    if (d.capo === undefined && m.piano && this.sgombera(p,dt)) {
+      d.x=c.x; d.z=c.z; d.y=c.y; d.giro=c.giro
+      if (d.sci) this.sci(p,eng)
+      return
+    }
     if (d.capo !== undefined) this.segue(p, dt)
     else {
       if (!m.piano) this.inizio(p); const s = m.piano[m.n]; if (s.k === 'assente') { if (s.da !== 'bordo' || this.nascosto(c.x + this.ox, c.z + this.oz)) this.sparisce(p); else { AZIONI.sta(c, p.t, VUOTO); this.avanti(p) } } else this[s.k](p, s, dt)
@@ -102,6 +108,26 @@ export class GentePaese {
   inizio(p) {
     const m = p.m, c = p.corpo; m.piano = this.giornata(p); m.n = 0; m.f = 0; const v = m.piano.findIndex((s) => s.k === 'vai'); m.n = p.d.ruolo === 'auto' ? 0 : Math.max(0, v); const s = m.piano[m.n]; if (s.k !== 'vai') return
     const via = this.strada(p, s); if (via) { const i = Math.floor(via.length * Math.random() * 0.85), q = via[i]; c.x = q[0] - this.ox; c.z = q[1] - this.oz; c.y = c.suolo(c.x, c.z); c.nuovo = true; m.via = null }
+  }
+  sgombera(p,dt) {
+    const T=this.paese.traffico, m=p.m, c=p.corpo
+    const a=T.pericolo?.fine>T.t ? T.pericolo : T.allarme
+    if(!a && !m.riparo) return false
+    const x=c.x+this.ox,z=c.z+this.oz
+    if (!a || Math.hypot(x-a.x,z-a.z)>(a.r??95)+12 || m.auto || ['scala','assente'].includes(m.piano[m.n]?.k)) {
+      if (m.riparo) {m.riparo=null;m.via=null;m.k=0;m.f=0;m.vuole=null}
+      return false
+    }
+    let r=m.riparo
+    if (!r || Math.hypot(r.x-a.x,r.z-a.z)>18) {
+      // Sfasare le reazioni evita che tutta la piazza parta insieme.
+      r=m.riparo={x:a.x,z:a.z,attesa:.18+.54*Math.abs(Math.sin(p.seme)),via:null}
+      m.k=0;m.vuole=null;m.via=null
+    }
+    if ((r.attesa-=dt)<=0 && !r.scelta) {r.via=uscita(this,p,a,x,z);r.scelta=true}
+    if (!r.via || r.arrivato) {AZIONI.sta(c,p.t,VUOTO);return true}
+    r.arrivato=this.passo(p,r.via,dt,Math.min(3.9,p.d.passo*(T.allarme?2.25:1.9)))
+    return true
   }
   strada(p, s) {
     const c = p.corpo; let x = c.x + this.ox, z = c.z + this.oz, via; const u = p.m.uscita; if (u) { p.m.uscita = null; const v = [x, z]; [x, z] = u; const w = this.strada2(p, s, x, z); return w && [v, ...w] } return this.strada2(p, s, x, z)

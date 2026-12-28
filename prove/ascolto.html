@@ -91,6 +91,14 @@ input{width:100%;accent-color:#c6360b}
 <output aria-live="polite"></output>
 </section>
 <p id="nota"></p>
+<section id="compagnia">
+<h2>Due voci alle spalle</h2>
+<p>Ascolta in cuffia. Chi chiede è alla tua sinistra, chi risponde a destra. Posizione e distanza restano uguali nelle due prove.</p>
+<select id="duetto" aria-label="Scambio da confrontare"></select>
+<div class="azioni"><button id="vecchie">A · Voci precedenti</button><button id="nuove" class="nuovo">B · Nuovo cast</button><button id="stopAB">Ferma</button></div>
+<p id="statoAB" role="status"></p>
+<small>Per i due nuovi ordini, A riproduce le incisioni di base e B la versione in gioco. Tutte le voci sono sintetiche.</small>
+</section>
 <section>
 <h2>Neve, azione e rifugio</h2>
 <select id="effetto" aria-label="Suono da provare"></select>
@@ -103,7 +111,8 @@ input{width:100%;accent-color:#c6360b}
 import { esempiMisure } from '../src/misure-voci.js'
 import { uscitaVoce } from '../src/acustica-voci.js'
 import { Incisioni } from '../src/incisioni.js'
-import { VociVicine } from '../src/voci-vicine.js'
+import { SCAMBI } from '../src/frasi.js'
+import { VociVicine, proiezione } from '../src/voci-vicine.js'
 import { FRASI, segmenti } from '../src/voce.js'
 import dati from '../src/battute-incise.json' with { type: 'json' }
 import testi from './testi-voce.json' with { type: 'json' }
@@ -112,7 +121,7 @@ const el = s => document.querySelector(s)
 const suono = {}, banca = new Incisioni(suono, '../voci/'), vicine = new VociVicine(banca,dati.scene)
 const camera = { position:{x:0,z:0}, matrixWorld:{elements:[1,0,0,0,0,1,0,0,0,0,1]} }
 const d={x:0,z:0}
-const a={x:0,z:0}, b={x:0,z:0}
+const a={x:0,z:0,rango:0}, b={x:0,z:0,rango:1}
 let zona, sequenza=0, traccia, variante=0, timer, raf
 function posiziona() {
   a.x=Number(el('#lato').value)-1.2; b.x=a.x+2.4
@@ -179,6 +188,7 @@ function stop() {
   disco?.stop(); disco=null
   busFx?.disconnect(); busFx=null
   el('#infoFx').textContent=''
+  el('#statoAB').textContent=''
   sequenza++
   traccia?.ferma(); traccia=null
   window.speechSynthesis?.cancel()
@@ -302,12 +312,12 @@ el('#ora').onclick=async()=>{
     variante=(variante+1)%n
     const tono=testi.find(t=>t.chiave===k)?.umore
     const ambiente=zona==='banco'?'rifugio':['richiamo','radio'].includes(tono)?'radio':['toni','storia','pattuglia','rivali','incontri','misure','incarichi'].includes(zona)?'valle':null
-    traccia=banca.sequenza(tagli,uscitaVoce(suono,ambiente),()=>{})
+    traccia=banca.sequenza(tagli,uscitaVoce(suono,ambiente),()=>{},el('#frase').textContent)
     return
   }
   const scena=dati.scene[zona][i], turni=dialoghi()[i]
   function parla(j){
-    vicine.dici(j?b:a,scena[j],d,camera)
+    vicine.dici(j?b:a,scena[j],d,camera,turni[j].testo)
     stato(turni[j].voce+' · '+turni[j].testo)
     function aggiorna(){
       if(giro!==sequenza)return
@@ -319,6 +329,49 @@ el('#ora').onclick=async()=>{
     aggiorna()
   }
   parla(0)
+}
+const duetti=[], selettore=el('#duetto'), statoAB=el('#statoAB')
+for(const [,domanda,risposta] of [...SCAMBI.amici,...SCAMBI.coppia]){
+  for(const lato of ['M','F']){
+    if(!dati.frasi['compagno-'+lato+'/'+risposta])continue
+    duetti.push({lato,frasi:[domanda,risposta]})
+    selettore.add(new Option((lato==='M'?'Due sciatori':'Due sciatrici')+' · '+domanda))
+  }
+}
+duetti.push({frasi:[...new Set(testi.filter(r=>r.pacco==='ordini-est-ovest').map(r=>r.testo))]})
+selettore.add(new Option('Pattuglia · Est e ovest'))
+el('#stopAB').onclick=selettore.onchange=stop
+el('#vecchie').onclick=()=>confronta(false)
+el('#nuove').onclick=()=>confronta(true)
+async function confronta(nuove){
+  stop()
+  const giro=sequenza, {lato,frasi}=duetti[selettore.selectedIndex]
+  const c=suono.c??=new AudioContext()
+  suono.fine=c.destination
+  statoAB.textContent='Caricamento…'
+  await c.resume()
+  if(giro!==sequenza)return
+  const tagli=frasi.map((testo,i)=>lato ?
+    dati.frasi[(nuove && i?'compagno-':'pista-')+lato+'/'+testo][0] :
+    dati.frasi['agente/'+testo][i])
+  const caricati=await Promise.all(tagli.map(([nome])=>banca.carica(nome)))
+  if(giro!==sequenza)return
+  if(caricati.some(v=>!v)){statoAB.textContent='Traccia non disponibile.';return}
+  function turno(i){
+    const fonte=traccia=banca.crea(tagli[i],nuove?i:undefined,frasi[i])
+    const q=proiezione({x:i?2:-2,z:4,ruolo:lato?'':'pattuglia'},d,camera)
+    const filtro=c.createBiquadFilter(), pan=c.createStereoPanner?.()??c.createGain()
+    filtro.type='lowpass';filtro.frequency.value=q.taglio
+    if(pan.pan)pan.pan.value=q.pan
+    fonte.gain.gain.value=q.volume
+    fonte.gain.connect(filtro).connect(pan).connect(uscitaVoce(suono,'valle'))
+    statoAB.textContent=(nuove?'B':'A')+(i?' · Destra · ':' · Sinistra · ')+frasi[i]
+    fonte.parti(()=>{
+      filtro.disconnect();pan.disconnect()
+      if(giro===sequenza && !i)timer=setTimeout(()=>turno(1),310)
+    })
+  }
+  turno(0)
 }
 cambia('terrazza')
 </script>

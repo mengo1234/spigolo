@@ -3,7 +3,7 @@
 // Finita la caduta il corpo resta com'è finito, respira, e da lì si rialza (rialzarsi.js).
 import { Matrix4, Quaternion, Vector3 } from 'three'
 import { INDICE as I } from './persone-corpo.js'
-import { versoTesta } from './rialzarsi.js'
+import { appoggiaSnodo, versoTesta } from './rialzarsi.js'
 const AS = 0, AD = 1, VI = 2, SS = 3, SD = 4, TE = 5, GS = 6, GD = 7, MS = 8, MD = 9, KS = 10, KD = 11, CS = 12, CD = 13, N = 14, PASSO = 1 / 120
 const OSSO = ['L_Thigh', 'R_Thigh', 'Spine1', 'L_UpperArm', 'R_UpperArm', 'Head', 'L_Forearm', 'R_Forearm', 'L_Hand', 'R_Hand', 'L_Calf', 'R_Calf', 'L_Foot', 'R_Foot']
 const LEGGERO = [11, 11, 14, 9, 9, 5.5, 2.2, 2.2, 1.2, 1.2, 7, 7, 3.5, 3.5].map((m) => 1 / m), RAGGIO = [.115, .115, .115, .085, .085, .118, .05, .05, .040, .040, .065, .065, .058, .058]
@@ -152,6 +152,25 @@ export class Caduta {
     const b = this.r, nx = (b[SS * 3] + b[SD * 3]) / 2, ny = (b[SS * 3 + 1] + b[SD * 3 + 1]) / 2, nz = (b[SS * 3 + 2] + b[SD * 3 + 2]) / 2; u.set(b[TE * 3] - nx, b[TE * 3 + 1] - ny, b[TE * 3 + 2] - nz).normalize(); v.set(Lo[TE * 3] - (Lo[SS * 3] + Lo[SD * 3]) / 2, Lo[TE * 3 + 1] - (Lo[SS * 3 + 1] + Lo[SD * 3 + 1]) / 2, Lo[TE * 3 + 2] - (Lo[SS * 3 + 2] + Lo[SD * 3 + 2]) / 2).normalize().applyQuaternion(qb.invert()); qa.setFromUnitVectors(u, v); parte('Neck', qa, .45); parte('Head', qa, .5)
     for (const l of ['L', 'R']) for (const o of ['Clavicle', 'UpperArm', 'Forearm', 'Hand', 'Thigh', 'Calf', 'Foot', 'Toe0']) met(I[l + '_' + o], uno); P.avanti()
     if (this.a) { const f = liscio(.1, .9, this.t - this.a); for (const l of ['L', 'R']) P.gira(l + '_Foot', (this.prono ? 44 : 24) * f) } // la caviglia di chi non regge più peso si rilassa: la punta cade
+    // Se in torsione la base del collo è già sotto il pendio, la testa
+    // da sola non può rientrare. Flette il busto a partire dalla vita.
+    if (this.suolo) {
+      const n = I.Neck * 3, x = P.P[n], z = P.P[n + 2]
+      const h = (this.suolo(c.x + (x * co + z * s) * k, c.z + (-x * s + z * co) * k) - c.y) / k + .035
+      if (P.P[n + 1] < h) {
+        u.fromArray(P.P, n).sub(v.fromArray(P.P, I.Spine * 3))
+        const lungo = u.length(), avanti = Math.hypot(u.x, u.z)
+        if (avanti > .035) {
+          const angolo = Math.asin(Math.min(.995, (h - v.y) / lungo)) - Math.atan2(u.y, avanti)
+          qa.setFromAxisAngle(v.set(-u.z / avanti, 0, u.x / avanti), Math.max(0, Math.min(.38, angolo)))
+          const i = I.Spine * 4
+          qb.fromArray(P.R, i).normalize()
+          qa.multiply(qb).premultiply(qb.invert())
+          qc.fromArray(q, i).multiply(qa).normalize().toArray(q, i)
+          P.avanti()
+        }
+      }
+    }
     // il cranio vero poggia sulla neve, non ci entra: il collo si piega di quanto manca
     if (this.suolo) for (let g = 0; g < 2; g++) {
       const H = I.Head, C = I.Neck * 3; qb.set(P.R[H * 4], P.R[H * 4 + 1], P.R[H * 4 + 2], P.R[H * 4 + 3]); u.set(0, .09, 0).applyQuaternion(qb); u.x += P.P[H * 3]; u.y += P.P[H * 3 + 1]; u.z += P.P[H * 3 + 2]
@@ -196,6 +215,11 @@ export class Caduta {
       const molle = this.a && !this.prono ? liscio(.3, 1.2, this.t - this.a) * bassa : 0, mx = (Lo[VI * 3] - Lo[a * 3]) * molle, mz = (Lo[VI * 3 + 2] - Lo[a * 3 + 2]) * molle; P.palmo(l, x / d, y, z / d, mx * 2.6, -1 + 1.75 * molle, mz * 2.6, .35 + .6 * bassa); if (this.a) P.dita(l, .16 + .24 * molle, .12 + .22 * molle, .25)
     }
     const e = liscio(0, .14, this.t); if (e < 1) { const a = this.dq; for (let i = 0; i < q.length; i += 4) { const g = q[i] * a[i] + q[i + 1] * a[i + 1] + q[i + 2] * a[i + 2] + q[i + 3] * a[i + 3] < 0 ? -1 : 1; let n = 0; for (let j = 0; j < 4; j++) { q[i + j] = q[i + j] * e + a[i + j] * g * (1 - e); n += q[i + j] ** 2 } n = 1 / Math.sqrt(n || 1); for (let j = 0; j < 4; j++) q[i + j] *= n } }
+    if (this.suolo && e === 1) for (const l of ['L', 'R']) {
+      const b = I[l + '_Forearm'], x = P.P[b * 3], z = P.P[b * 3 + 2]
+      const h = (this.suolo(c.x + (x * co + z * s) * k, c.z + (-x * s + z * co) * k) - c.y) / k
+      appoggiaSnodo(P, I[l + '_UpperArm'], b, I[l + '_Hand'], h + .022 - P.P[b * 3 + 1])
+    }
     // Il palmo si rovescia con l'avambraccio. Limitiamo solo la rotazione
     // del polso e della scarpa, senza frenare il contatto calcolato dall'IK.
     for (const osso of ESTREMI) {

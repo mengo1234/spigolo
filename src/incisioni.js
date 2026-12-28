@@ -1,3 +1,4 @@
+import { interpreta, interprete } from './cast-voci.js'
 // Una traccia mono per zona. Tagli in secondi nello stesso file per Opus e AAC.
 // L'AudioContext è quello degli sci. Nessuna seconda uscita né timer di gioco.
 const canali = new WeakMap()
@@ -76,14 +77,14 @@ export class Incisioni {
   }
 
   // Un solo comando di arresto per tutte le sillabe e le frasi già programmate.
-  sequenza(tagli, uscita, fine) {
+  sequenza(tagli, uscita, fine, testo) {
     const fonti = [], tratti = []
     let quando = this.suono.c.currentTime
     try {
       for (const taglio of tagli) {
-        const fonte = this.crea(taglio)
+        const fonte = this.crea(taglio, testo === undefined ? undefined : interprete(taglio[0]), testo, quando)
         fonti.push(fonte)
-        tratti.push({ quando, buffer:fonte.s.buffer, taglio })
+        tratti.push({ quando, buffer:fonte.s.buffer, taglio, ritmo:fonte.ritmo })
         fonte.gain.connect(uscita)
         fonte.parti(fonti.length === tagli.length ? fine : () => {}, quando)
         quando += fonte.durata + .075
@@ -101,16 +102,17 @@ export class Incisioni {
   }
 
   // Il chiamante collega i filtri prima di avviare la sorgente.
-  crea([nome, da, durata]) {
+  crea(taglio, parte, testo, quando) {
+    const [nome, da, durata] = taglio
     const b = this.pronte.get(nome)
     if (!b) return null
     this.ricorda(nome)
     const c = this.suono.c, s = c.createBufferSource(), gain = c.createGain()
     s.buffer = b
-    s.connect(gain)
+    const ritmo = interpreta(c, s, gain, taglio, parte, testo, quando ?? c.currentTime)
     let finita = false
     return {
-      s, gain, durata,
+      s, gain, ritmo, durata:durata / ritmo,
       parti(fine, quando = 0) {
         s.onended = () => { finita = true; s.disconnect(); gain.disconnect(); fine() }
         s.start(quando, da, durata)

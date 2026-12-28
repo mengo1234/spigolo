@@ -2,13 +2,18 @@
 // Le posizioni sono in metri nel mondo, il lato è quello della camera.
 import { parlata } from './parlata.js'
 import { legaBocca } from './labbra-voce.js'
+import { registro } from './cast-voci.js'
+import { uscitaVoce } from './acustica-voci.js'
 
 const distanza = (a,b) => Math.hypot(a.x - b.x, a.z - b.z)
 const parla = p => p.ruolo === 'festa' ? p.fum?.visible && p.fum.userData.fino > 0 : p.parla > 0
 const libero = n => !(n.giu > 0) && !n.azione && !(n.parla > 0)
 const serena = n => !n.guaio && !n.staccato && (n.classe?.stato === 'scende' || n.classe?.stato === 'parte') &&
   n.classe.maestro?.vivo && libero(n.classe.maestro) && !n.classe.allievi.some(p=>p.vivo && (p.giu || p.guaio || p.parla > 0))
-const fermo = n => n.vivo && libero(n) && n.stato === 'fermo' && !n.bimbo && n.ruolo !== 'allievo' && n.ruolo !== 'maestro'
+// Sui falsopiani due compagni possono parlarsi anche procedendo piano.
+// Non dipende dalla visibilità della maglia nella camera.
+const ascoltabile = n => n.stato === 'fermo' || (n.stato === 'scia' && n.gruppo && n.vc >= 0 && n.vc < 4)
+const fermo = n => n.vivo && libero(n) && ascoltabile(n) && !n.bimbo && n.ruolo !== 'allievo' && n.ruolo !== 'maestro'
 const attivita = new Set(['sta','parla','mangia','beve','brinda','ride'])
 const ospite = p => p.rif?.stato === 'festa' && !p.spec?.bambino && !p.rif.bambino && !p.d?.recita && !p.allarme &&
   attivita.has(p.d?.fa === 'siede' ? p.d.fa2 : p.d?.fa)
@@ -67,9 +72,25 @@ export function proiezione(p, d, camera) {
   const r = distanza(p, d), e = camera.matrixWorld.elements
   const dx = p.x - camera.position.x, dz = p.z - camera.position.z
   const lato = (dx * e[0] + dz * e[2]) / Math.max(1, Math.hypot(dx,dz))
-  const dietro = dx * e[8] + dz * e[10] > 0
-  const vicino = Math.max(0, 1 - r / 30)
-  return { r, pan: Math.max(-1,Math.min(1,lato)) * .88, volume: .62 * vicino ** 1.65, taglio: 700 + (dietro ? 3400 : 9200) * vicino ** 2 }
+  // Il padiglione dell'orecchio attenua le alte alle spalle. Si passa
+  // gradualmente da davanti a dietro, senza spegnere le consonanti.
+  const dietro = Math.max(0, Math.min(1, (dx * e[8] + dz * e[10]) / Math.max(1, Math.hypot(dx,dz))))
+  const agente = !!p.preso || p.ruolo === 'pattuglia'
+  const vicino = Math.max(0, 1 - r / (agente ? 35 : 30))
+  return { r, pan: Math.max(-1,Math.min(1,lato)) * .88,
+    volume: (agente ? .83 : .68) * vicino ** 1.28,
+    taglio: 1650 + (9400 - 4650 * dietro) * vicino ** 1.35 }
+}
+
+function battuta(frasi, p, testo, ruolo) {
+  const lato = p.stoffa?.donna ? 'F' : 'M'
+  if (ruolo === 'pista-' + lato && registro(p) % 2) {
+    const altra = frasi['compagno-' + lato + '/' + testo]?.[0]
+    if (altra) return altra
+  }
+  const lista = frasi[ruolo + '/' + testo] ??
+    (ruolo === 'agente' || ruolo === 'istruttore' ? frasi['pista-' + lato + '/' + testo] : null)
+  return lista?.[lista[0]?.[0] === 'ordini-est-ovest' ? registro(p) % lista.length : 0]
 }
 
 export class VociVicine {
@@ -88,14 +109,13 @@ export class VociVicine {
     const agente = !!p.preso || p.ruolo === 'pattuglia'
     const ruolo = agente ? 'agente' : p.ruolo === 'festa' ? 'festa' :
       p.bimbo || p.ruolo === 'allievo' ? 'scuola' : p.ruolo === 'maestro' ? 'istruttore' : p.stoffa?.donna ? 'pista-F' : 'pista-M'
-    const chiave = ruolo + '/' + testo
-    const vocePista = p.stoffa?.donna ? 'pista-F/' : 'pista-M/'
-    const taglio = this.frasi[chiave]?.[0] ??
-      ((agente || ruolo === 'istruttore') && this.frasi[vocePista + testo]?.[0])
-    if (!taglio || (this.ultimoTesto === testo && this.silenzio > this.banca.suono.c.currentTime)) return
-    if (this.inVoce?.allegria) this.ferma()
-    if (!agente && (this.inVoce || this.risposta || this.avviso?.agente || this.silenzio > this.banca.suono.c.currentTime)) return
-    this.avviso = { p, testo, taglio, ruolo, agente, scade:this.banca.suono.c.currentTime + .65 }
+    const taglio = battuta(this.frasi, p, testo, ruolo), ora = this.banca.suono.c.currentTime
+    if (!taglio || (this.ultimoTesto === testo && this.silenzio > ora)) return
+    const segue = this.prossima
+    const replica = segue?.n === p && segue.testo === testo && ora < segue.fino
+    if (this.inVoce?.allegria || this.inVoce?.scambio || this.risposta?.scambio) this.ferma()
+    if (!agente && (this.avviso?.agente || this.risposta || !replica && (this.inVoce || this.silenzio > ora))) return
+    this.avviso = { p, testo, taglio, ruolo, agente, replica, scade:ora + .65 }
   }
 
   // Una risata nasce nella fila che sta sciando. Un bambino caduto o in
@@ -135,6 +155,7 @@ export class VociVicine {
   }
 
   ferma() {
+    this.prossima = null
     this.tifo = null
     this.avviso = null
     this.inVoce?.stacca?.()
@@ -150,6 +171,14 @@ export class VociVicine {
       return
     }
     const c = this.banca.suono.c
+    if (this.inVoce?.fumetto && !this.inVoce.agente &&
+        (this.avviso?.replica || this.prossima && !parla(this.inVoce.p))) {
+      // La battuta lunga può finire dopo il fumetto. Sfuma solo chi ha
+      // appena parlato, senza cancellare la replica della sua compagnia.
+      this.inVoce.stacca?.()
+      this.inVoce.fonte.ferma()
+      this.inVoce = null
+    }
     if (this.avviso?.agente && this.inVoce && !this.inVoce.agente) {
       const salva = this.avviso
       this.ferma()
@@ -161,7 +190,7 @@ export class VociVicine {
       if (this.inVoce.allegria && (parlata.allarme > 0 || parlata.zitti > 0 || X?.festa?.tace > 0 ||
           this.inVoce.scuola && !serena(p))) return this.ferma()
       if (this.inVoce.scambio && !disponibile(p,this.inVoce.gruppo)) return this.ferma()
-      if (q.r >= 30 || (fumetto ? !parla(p) || agente !== (!!p.preso || p.ruolo === 'pattuglia') : !libero(p)) || p.vivo === false) return this.ferma()
+      if (q.r >= (agente ? 35 : 30) || (fumetto ? !parla(p) || agente !== (!!p.preso || p.ruolo === 'pattuglia') : !libero(p)) || p.vivo === false) return this.ferma()
       const t = c.currentTime
       stereo.pan?.setTargetAtTime(q.pan, t, .045)
       filtro.frequency.setTargetAtTime(q.taglio, t, .08)
@@ -175,7 +204,7 @@ export class VociVicine {
       const avviso = this.avviso
       const {p, testo, taglio, ruolo, agente, scade} = avviso
       this.avviso = null
-      if (c.currentTime > scade || p.vivo === false || !parla(p) || distanza(p,S.d) >= 26 || agente !== (!!p.preso || p.ruolo === 'pattuglia')) return
+      if (c.currentTime > scade || p.vivo === false || !parla(p) || distanza(p,S.d) >= (agente ? 34 : 29) || agente !== (!!p.preso || p.ruolo === 'pattuglia')) return
       if (!this.banca.pronte.has(taglio[0])) {
         this.avviso = avviso
         if (!avviso.attesa) {
@@ -189,8 +218,19 @@ export class VociVicine {
       this.silenzio = c.currentTime + 4
       this.ultimoTesto = testo
       this.risposta = null
-      if (!this.dici(p, taglio, S.d, camera)) return
+      if (!this.dici(p, taglio, S.d, camera, testo)) return
       Object.assign(this.inVoce,{fumetto:true,agente})
+      // gruppi-pista programma la replica a 2,4 s. È la stessa conversazione,
+      // quindi non deve cadere nel silenzio di quattro secondi fra estranei.
+      // Si prepara la traccia, ma si aspetta il fumetto effettivo per suonarla.
+      const turno = p.gruppo?.battute?.[0]
+      this.prossima = null
+      if (turno?.testo && turno.n && turno.n !== p && turno.n.gruppo === p.gruppo) {
+        this.prossima = { n:turno.n, testo:turno.testo, fino:c.currentTime + 3.5 }
+        const ruolo = turno.n.bimbo ? 'scuola' : agente ? 'agente' : turno.n.stoffa?.donna ? 'pista-F' : 'pista-M'
+        const taglio = battuta(this.frasi, turno.n, turno.testo, ruolo)
+        if (taglio) this.banca.carica(taglio[0])
+      }
       this.ritardo = 3
       if (ruolo === 'istruttore') {
         const allievi = S.gente?.allievi?.filter(n=>n.vivo && libero(n) && n.capo === p && distanza(n,S.d)<21)
@@ -248,16 +288,18 @@ export class VociVicine {
   }
 
   // Falso se la traccia non è in memoria: resta zitto, il gioco va avanti.
-  dici(p, taglio, d, camera) {
-    const fonte = this.banca.crea(taglio)
+  dici(p, taglio, d, camera, testo = '') {
+    const parte = taglio[0] === 'allegri26' ? undefined : registro(p)
+    const fonte = this.banca.crea(taglio, parte, testo)
     if (!fonte) return false
-    const { c } = this.banca.suono, fine = this.banca.suono.vocale ?? this.banca.suono.fine, q = proiezione(p,d,camera)
+    const { c } = this.banca.suono, q = proiezione(p,d,camera)
+    const fine = uscitaVoce(this.banca.suono, p.stato === 'festa' || p.ruolo === 'festa' ? 'rifugio' : 'valle')
     const filtro = c.createBiquadFilter(), stereo = c.createStereoPanner?.() ?? c.createGain()
     filtro.type = 'lowpass'; filtro.frequency.value = q.taglio
     if (stereo.pan) stereo.pan.value = q.pan
     fonte.gain.gain.value = q.volume
     fonte.gain.connect(filtro).connect(stereo).connect(fine)
-    const stacca = legaBocca(p, c, fonte.s.buffer, taglio)
+    const stacca = legaBocca(p, c, fonte.s.buffer, taglio, undefined, fonte.ritmo)
     this.inVoce = { fonte, p, filtro, stereo, r:q.r, stacca }
     fonte.parti(() => {
       stacca?.()

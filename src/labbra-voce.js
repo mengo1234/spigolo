@@ -12,20 +12,20 @@ export function legaSequenza(detto, c, tratti, parole) {
   const stacca = collega(detto, c, tratti, parole)
   if (!stacca) return
   const ultimo = tratti.at(-1)
-  detto.dura = detto.t + (ultimo.quando - c.currentTime) + ultimo.taglio[2] + .35
+  detto.dura = detto.t + (ultimo.quando - c.currentTime) + ultimo.taglio[2] / (ultimo.ritmo ?? 1) + .35
   return () => { if (stacca()) detto.dura = detto.t + .2 }
 }
 
 // Gruppi e sciatori hanno tempi propri. Non si altera il loro orologio.
-export function legaBocca(detto, c, buffer, taglio, pronunciato) {
-  return collega(detto, c, [{buffer, taglio, quando:c.currentTime}], [pronunciato])
+export function legaBocca(detto, c, buffer, taglio, pronunciato, ritmo = 1) {
+  return collega(detto, c, [{buffer, taglio, ritmo, quando:c.currentTime}], [pronunciato])
 }
 
 function collega(detto, c, tratti, parole) {
   if (!detto || !tratti.length || tratti.some(t=>!t.buffer?.getChannelData)) return
   const parti = tratti.map(({ buffer, quando, taglio }, i) => ({
     onda:buffer.getChannelData(0), frequenza:buffer.sampleRate, inizio:quando,
-    da:taglio[1], durata:taglio[2], pronunciato:parole[i],
+    da:taglio[1], durata:taglio[2], ritmo:tratti[i].ritmo ?? 1, pronunciato:parole[i],
   }))
   const traccia = { c, parti }
   inCorso.set(detto, traccia)
@@ -42,8 +42,8 @@ export function labbra(detto) {
   const { c, parti } = traccia, adesso = c.currentTime
   let i = parti.length - 1
   while (i > 0 && adesso < parti[i].inizio) i--
-  const { onda, frequenza, inizio, da, durata, pronunciato } = parti[i]
-  const t = adesso - inizio
+  const { onda, frequenza, inizio, da, durata, pronunciato, ritmo } = parti[i]
+  const t = (adesso - inizio) * ritmo
   if (t >= durata || t < 0 || c.state !== 'running') return { fase: 0, apertura: 0 }
   // 36 ms di segnale col centro 25 ms avanti, per la risposta elastica della mascella.
   const a = Math.floor((da + t + .007) * frequenza)

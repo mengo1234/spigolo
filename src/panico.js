@@ -1,8 +1,11 @@
 // La paura: ognuno reagisce a modo suo (urla, si accuccia, filma, telefona, scappa), la paura passa da uno all'altro e poi si calma.
 // E chi viene colpito: cade nel verso giusto, scivola quanto vuole il pendio, resta giù, si siede o se ne va zoppicando.
+import { posaRotolo, rotoloPersona } from './ruzzolone.js'
 import { traLaGente } from './passo-gente.js'
 import * as THREE from 'three'
-import { protetto } from './armi.js'
+import { impugna } from './gesti-pattuglia.js'
+import { haPistola, replica } from './risposta-pista.js'
+import { ARMI, protetto } from './armi.js'
 import { corpoDi, mosseSpavento, mosseSpaventoTavola, P, preparaFigure, QUANTE } from './figure-azione.js'
 import { dice } from './gente-pista.js'
 import { parlata } from './parlata.js'
@@ -56,9 +59,10 @@ export class Panico {
   haForma(n) { return this.forme.has(`${n.taglia ?? this.gente.F.corpoPista(n.i)}:2`) }
 
   /** Uno sparo o un botto: chi lo sente, dopo un attimo, reagisce. */
-  sparo({ x, z, botto, tipo }) {
+  sparo({ x, z, botto, tipo, da, innocuo }) {
+    const minaccia=da==='tu' && !innocuo && !botto && !ARMI[this.az.armi?.arma?.id]?.palle
     if (tipo === 'botti') return this.guardaBotti(x, z); const r = tipo === 'granataNeve' ? 22 : botto ? 150 : 105; if (tipo !== 'granataNeve') this.livello = Math.min(1, this.livello + (botto ? 0.7 : 0.4)); this.da = [x, z]; this.ultimo = this.t; this.perche = botto ? 'botto' : 'sparo'
-    for (const n of this.gente.lista) if (n.vivo) { const l = Math.hypot(n.x - x, n.z - z); if (n.azione && !n.azione.terra && l < 60) n.azione.sobbalzo = n.azione.t + l / 340 + caso(0.03, 0.12); if (l < r || protetto(n)) this.attesi.push({ n, t: this.t + l / 340 + caso(0.08, 0.5), l }) }
+    for (const n of this.gente.lista) if (n.vivo) { const l = Math.hypot(n.x - x, n.z - z); if (n.azione && !n.azione.terra && l < 60) n.azione.sobbalzo = n.azione.t + l / 340 + caso(0.03, 0.12); if (l < r || protetto(n)) this.attesi.push({ n, minaccia, t: this.t + l / 340 + caso(0.08, 0.5), l }) }
   }
   guardaBotti(x, z) { this.da = [x, z]; for (const n of this.gente.lista) if (n.vivo && !protetto(n) && !n.azione && n.stato === 'fermo' && Math.hypot(n.x - x, n.z - z) < 60) this.comincia(n, Math.random() < 0.6 ? 'filma' : 'urla', { festa: true }) }
 
@@ -77,7 +81,7 @@ export class Panico {
     const a = n.azione = { fa, t: 0, w: da?.w ?? new Float32Array(QUANTE), v: da?.v ?? (fermo ? 0 : n.vc ?? 0), dura: { urla: caso(1.1, 2.4), accuccia: caso(4, 10), filma: caso(7, 14), telefona: caso(5.5, 9), maniSu: caso(4, 8), fugge: 60 }[fa] ?? 5, alto: { accuccia: 1.05 }[fa] ?? 1.75, stile: Math.random() * 4 | 0, ritmo: caso(0.8, 1.25), pianta: fermo, tavola: n.tavola, prec: da?.terra ? null : da?.ultima, ...altro }
     if (!da) a.sobbalzo = 0.02
     if (nuova) { G.vestiForma(n, 'paura'); a.w.fill(0); a.w[fermo ? P.fermo : P.sci] = 1 } n.giu = 0; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0)
-    if (['urla', 'accuccia', 'maniSu', 'filma', 'telefona'].includes(fa) || (fa === 'fugge' && a.stile === 1)) this.lascia(n) // i bastoni cadono
+    if (['urla', 'accuccia', 'maniSu', 'filma', 'telefona', 'risponde'].includes(fa) || (fa === 'fugge' && a.stile === 1)) this.lascia(n) // i bastoni cadono
     if (fa === 'filma' || fa === 'telefona') this.telefono(n, fa); else if (n.tel) n.tel.visible = false
     const che = this.perche ?? 'sparo'
     if (altro.muto) ;
@@ -204,6 +208,14 @@ export class Panico {
       else if (a.fa === 'sgrida') { T[P.fermo] += w; if (!n.ossuto && !n.corpoVero) { const b = 0.2 + 0.2 * s; T[P.maniSu] += w * b; T[P.fermo] -= w * b } this.gira(n, Math.atan2(d.x - n.x, d.z - n.z), dt * 4) }
       else if (a.fa === 'urla') { T[P.urla] += w * (0.85 + 0.15 * s); this.gira(n, via, dt * 3) }
       else if (a.fa === 'accuccia') { const b = 0.5 + 0.5 * Math.sin(t * 0.8 + n.i); T[P.testa] += w * b; T[P.bassa] += w * (1 - b); n.corpo.position.x = 0.006 * Math.sin(t * 31) } // trema
+      else if (a.fa === 'risponde') {
+        const colpo=Math.max(0,1-(t-(a.sparo??-1))/.29)
+        const spalle=.23+.08*Math.sin(3*t+n.i)+.44*colpo
+        T[P.filmaA]+=w*(1-spalle); T[P.filmaB]+=w*spalle
+        k=colpo>.5?18:8
+        this.gira(n, Math.atan2(d.x-n.x,d.z-n.z), dt*5)
+        replica(this,n,a,d)
+      }
       else if (a.fa === 'filma') { const b = 0.5 + 0.5 * Math.sin(t * 0.6 + n.i); T[P.filmaA] += w * b; T[P.filmaB] += w * (1 - b); this.gira(n, a.festa ? via : Math.atan2(d.x - n.x, d.z - n.z), dt * 2.6) }
       else if (a.fa === 'telefona') { const b = 0.5 + 0.5 * Math.sin(t * 1.7 + n.i); T[P.telA] += w * b; T[P.telB] += w * (1 - b); if (!a.chiamato && t > Math.min(4, a.dura - 1)) { a.chiamato = true; this.az.carabinieri.chiamata?.(this.da) } }
       else if (a.fa === 'maniSu') { T[P.maniSu] += w * (0.94 + 0.06 * s); this.gira(n, Math.atan2(d.x - n.x, d.z - n.z), dt * 4) }
@@ -212,6 +224,7 @@ export class Panico {
       if (a.fa !== 'fugge' && a.fa !== 'zoppica' && t > a.dura) return this.poi(n, a, dist)
     }
     const f = Math.min(1, dt * k), w = a.w, m = n.maglie[0].morphTargetInfluences; for (let i = 0; i < QUANTE; i++) { w[i] += (T[i] - w[i]) * f; if (i) m[i - 1] = w[i] } G.pesi(n, m)
+    if(a.fa==='risponde' && n.difesa?.visible) impugna(n.difesa,this.mosseS ??= puntiDi(mosseSpavento()),w,Math.max(0,1-(t-(a.sparo??-1))/.21))
     const c = this.az.scena?.c.position; if (c && !this.gente.corpi.veste1(n, Math.hypot(d.x - n.x, d.z - n.z))) this.az.veri.sciatore(n, n.P ??= O.vestito(n.i * 5 + 2), G.F.corporatura(n.i, n.taglia), w, Math.hypot(n.x - c.x, n.z - c.z), dt) // da vicino il corpo con le ossa
   }
   gira(n, yaw, k) { this.gente.posa(n, n.x, n.z, n.yaw + verso(n.yaw, yaw) * Math.min(1, k), n.tavola ? 0.065 : 0.035) }
@@ -272,10 +285,10 @@ export class Panico {
       a.yaw = a.yaw0 + limita(scarto, -1.65, 1.65)
     }
     if (a.rotoli) a.versoRotolo ??= a.vx * Math.cos(a.yaw) - a.vz * Math.sin(a.yaw) > 0 ? -1 : 1
-    const R = a.rotoli ? liscio(.35, .35 + .9 * a.rotoli, t) : 0
-    const ang = R * a.rotoli * 2 * Math.PI * (a.versoRotolo ?? 1)
-    if (a.rotoli && R < 1) a.ang = ang
-    this.gente.posa(n, a.x, a.z, a.yaw, 0.03 + a.h); const c = n.corpo; if (a.rotoli && R > 0 && R < 1) { c.rotation.z = ang; c.position.set(0.17 * Math.sin(ang), 0.17 - 0.17 * Math.cos(ang) + 0.12 * Math.sin(Math.PI * R), 0) } else c.position.set(0, 0, 0)
+    this.gente.posa(n, a.x, a.z, a.yaw, 0.03 + a.h)
+    const c = n.corpo
+    if (a.rotoli) a.ang = posaRotolo(c, rotoloPersona(a, t, dt, a.rotoli, a.x, a.z), a.versoRotolo, .12)
+    else c.position.set(0, 0, 0)
     if (a.ribalta) { const g = t < 0.75 ? Math.sin(Math.PI * t / 0.75) * a.ribalta : 0, k = a.come === 'fianco' ? 'z' : 'x', s = a.come === 'avanti' ? 1 : -1; if (k === 'x') { c.rotation.x = s * g; c.position.y += 0.6 - 0.6 * Math.cos(g); c.position.z -= 0.6 * Math.sin(s * g) } else { c.rotation.z += s * a.lato * g; c.position.y += 0.6 - 0.6 * Math.cos(g); c.position.x += 0.6 * Math.sin(s * a.lato * g) } if (!g) { a.ribalta = 0; c.rotation.x = 0 } } else if (!(a.rotoli && R > 0 && R < 1)) c.rotation.z = 0 // i piedi volano via, o la testa va avanti
     // le pose della caduta
     if (a.fase2 === undefined) {
@@ -305,16 +318,22 @@ export class Panico {
     for (let i = this.attesi.length - 1; i >= 0; i--) {
       const q = this.attesi[i]; if (q.t > this.t) continue; this.attesi.splice(i, 1); const n = q.n; if (!n.vivo) continue
       if (protetto(n)) { this.via(n); continue } if (n.azione?.terra || n.giu) continue
+      if (attivo && q.minaccia && q.l<30 && !n.azione && (n.vc??0)<2 && haPistola(n) && this.haForma(n) && this.t>=(n.rispostaDopo??0)) {
+        this.comincia(n,'risponde',{muto:true,dura:4.5})
+        n.rispostaDopo=this.t+18
+        continue
+      }
       if (n.azione) { if (n.azione.fa === 'filma' || n.azione.fa === 'telefona' || (n.azione.fa === 'maniSu' && Math.random() < 0.4)) this.comincia(n, Math.random() < 0.7 ? 'fugge' : 'accuccia', { senza: true }); else n.azione.dura += 1.5; continue }
       if (attivo !== 0) { const fa = this.scegli(n, q.l); if (fa === 'accuccia' && !n.tavola && Math.random() < 0.35) this.siButta(n); else this.comincia(n, fa) }
     }
     // i bambini e la scuola escono di scena: via veloci lungo la pista, e appena non si vedono più non ci sono più
     if (this.nonDaBambini) for (const n of this.gente.lista) if (n.vivo && protetto(n)) { this.via(n); n.viaT = (n.viaT ?? 0) + dt; const l = this.dist(n), dietro = (n.x - this.d.x) * Math.sin(this.d.rotta) - (n.z - this.d.z) * Math.cos(this.d.rotta) < 0; if (l > 95 || (dietro && l > 7) || (n.viaT > 3 && l > 40) || (n.viaT > 5 && l > 22) || n.viaT > 8) { this.gente.spegni(n); n.viaT = 0 } } else n.viaT = 0
+    for (const n of this.gente.lista) if(n.difesa && (!attivo || !n.vivo || n.azione?.fa!=='risponde')) n.difesa.visible=false
     for (const n of this.gente.lista) if (n.ossuto && (!n.azione || !n.vivo)) this.az.veri.lascia(n)
     // la musica del rifugio tace finché c'è paura lì vicino
     const F = this.az.festa; if (F?.musica && !this.M.persone && !F.musica.paura) { const suona = F.musica.suona.bind(F.musica); F.musica.suona = (f, ...r) => suona(this.livello > 0.15 ? 0 : f, ...r); F.musica.paura = true }
   }
   /** Un bambino, un maestro, un allievo: niente reazioni, solo andar via. */
   via(n) { if (n.stato === 'fermo') this.gente.riparti(n); n.v = Math.max(n.v, 11); n.basso = 0.5; if (n.ruolo !== 'allievo') n.liv = Math.max(1, n.liv) }
-  calma() { this.livello = 0; this.ultimo = undefined; this.attesi.length = 0; for (const n of this.gente?.lista ?? []) if (n.azione) { if (n.tel) n.tel.visible = false; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0); this.gente.spegni(n) } if (this.aste) { this.nAste = 0; for (const m of this.aste) m.count = 0 } }
+  calma() { for (const n of this.gente?.lista??[]) if(n.difesa) n.difesa.visible=false; this.livello = 0; this.ultimo = undefined; this.attesi.length = 0; for (const n of this.gente?.lista ?? []) if (n.azione) { if (n.tel) n.tel.visible = false; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0); this.gente.spegni(n) } if (this.aste) { this.nAste = 0; for (const m of this.aste) m.count = 0 } }
 }
