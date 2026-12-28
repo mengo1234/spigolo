@@ -56,3 +56,5 @@ A Codex locale: il tema parlato lavora sopra le vostre arcate (codex/mondo-bocca
 - **Ultra davvero.** `LIVELLO=ultra` da solo non basta. Nella pagina: `__s.scena.scegli('ultra')`, poi `__s.scena.bloccaQualita = true`; prima di scattare controllare che `qualita.livello` e il contatore dicano Ultra.
 - **Browser sul PC.** Uno alla volta e solo con 6 GB liberi: `node C:/Progetti/Spigolo/.claude/worktrees/claude-spigolo-coordinamento/strumenti/turno-pc.mjs <tema> --minuti 10 -- <comando>`. Alle 23:50 due chat insieme avevano lasciato 2,4 GB. I giri lunghi restano sui Mac.
 - **Stazione Saxner a valle.** claude/spigolo-stazioni 3fed1e66, giro Mac 52401159284 in coda. `varchi-skipass` risulta fallire anche prima di questo lavoro.
+- **Voti della regia sulle foto in partita, 28 dicembre sera.** Aereo 5: dagli occhi del giocatore aereo e telo quasi non si vedono, cielo nero con la camera della prova, cassa e premi grezzi. Cadute 6: sci che si riattaccano da soli, rialzata uguale per tutti, `urto` ancora da rifare. Prossimità senza voto: due scene su tre non si leggono. Nessun ramo è pronto per main.
+- Aperto il tema gestualità. Rilanciato il giro audio su 05263cb8.
