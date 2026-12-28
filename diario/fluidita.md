@@ -196,7 +196,7 @@ Regola di questo giro: nessuna qualità in meno. Ogni cosa è misurata a turno c
 |---|---|---|---|
 | Ultima passata (`src/finitura.js`): `textureLod` al posto di `texture2D` | pista, stazione | 8,2 → 0,8 ms · 6,9 → 0,9 ms | zero punti diversi |
 | Luce rimbalzata letta da una copia piccola | pista, stazione | 2,1 → 0,9 ms · 3,8 → 1,2 ms | 58-65 dB |
-| Persone fuori campo non disegnate, corpi a fasce di dettaglio | festa | 96,8 → 83,5 ms | al livello del rumore |
+| Persone fuori campo non disegnate, corpi a fasce di dettaglio | festa | a turno nella stessa pagina 96,8 → 83,5 ms; versione intera contro versione intera nessuna differenza (circa 78 e 76 ms) | al livello del rumore |
 | Ombre delle persone dalla fascia corta | festa | −2 ms | al livello del rumore |
 | Tela senza campioni sul PC (ci pensa già la finitura) | ovunque | nessun ms, circa 110 MB in meno | uguale |
 
@@ -204,4 +204,6 @@ Regola di questo giro: nessuna qualità in meno. Ogni cosa è misurata a turno c
 - **Provato e tolto:** la stessa idea su neve, montagne, pietre e alberi con `textureGrad` e le pendenze calcolate fuori dai rami. Due misure: −0,9 ms e +0,6 ms in pista, −0,6 su 99 nel bosco. È rumore.
 - **Le fasce** (`src/ordine-triangoli.js`): 0,8, 1,6 e 3 mm di errore; si sceglie la più corta che sbaglia meno di un quarto di punto dello schermo. Lo sciatore passa da 112.000 triangoli a 68.000, 46.000 o 28.000.
 - **Errori di misura miei.** Due giochi di prova aperti insieme per venti minuti: numeri buttati. E sotto carico il PC si frena da solo (scheda a 600-800 MHz), quindi contano solo i confronti a turno, non gli fps assoluti.
+- **Versione intera contro quella online prima**, 890M, 2560×1365, upscaling spento, ms della scheda (tipico): pista 40 → 26, bosco 61 → 55, stazione 46 → 37-50, festa 78-89 → 62-86. Le due versioni si aprono una dopo l'altra col PC a 80-92 °C: sono indicazioni, non misure precise.
+- **Festa al secondo passaggio:** 10,9 milioni di triangoli a fotogramma, 6,8 in vista e 4,1 nelle ombre. È ancora il posto più pesante.
 - **Per chi prova:** dopo aver cambiato `src` riavviare Vite prima di aprire il gioco. Con il server acceso può caricare due volte `src/luce.js`, e gli shader non si compilano più.
