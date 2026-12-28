@@ -44,6 +44,65 @@ function gambe(p) {
   const sotto = S(.775,.83,y)
   return (1 - sotto) * h - sotto * .005 * (1 - S(.90,.96,y))
 }
+// Solo calzoni vicini. Le pezze precalcolate vengono aggiunte dopo la
+// sartoria: preservare le loro sedi su rotula, tasca e fascia della ghetta.
+function taglioCalzoni(q) {
+  const p = q.p, x = Math.abs(p[0]), y = p[1], z = p[2], lato = p[0] < 0 ? -1 : 1
+  if (y < .152) {
+    // Bordo libero sotto il rinforzo. Si chiude verso il gambetto,
+    // attorno all'asse della caviglia, non verso il centro del corpo.
+    const t = 1 - S(.110, .152, y)
+    p[0] -= lato * (x - .117) * .27 * t
+    p[2] -= (z + .010) * .18 * t
+    // Al fondo il piede prende gradualmente il 45% del carico.
+    const tibia = lato > 0 ? 3 : 7
+    let piede = 0
+    for (let j = 0; j < 4; j++) if (q.o[j] === tibia + 1) piede += q.w[j]
+    const w = Math.round(piede * (1 - t) + 115 * t)
+    q.o = [tibia, tibia + 1, 0, 0]
+    q.w = [255 - w, w, 0, 0]
+    return
+  }
+  if (y < .31 || y > .87) return
+  const retro = 1 - S(.003, .040, z)
+  const interno = 1 - S(.115, .163, x)
+  // Ridare volume ai lati del ginocchio e al raccordo posteriore.
+  const rotula = G(y, .484, .094) * retro * S(.31, .40, y) * (1 - S(.55, .60, y))
+  p[0] += lato * .105 * S(0, .051, x) * (x - .109) * rotula
+  p[2] += .065 * (z - .016) * rotula
+  // La piega centrale risale fra due volumi distinti. Evitare uno
+  // scalino fra il sottogluteo e l'inizio della coscia.
+  const seduta = G(y, .709, .104) * retro * interno * (1 - S(.78, .87, y))
+  p[2] -= .012 * seduta * G(x, .083, .050)
+  p[1] += .016 * G(x, 0, .044) * G(y, .552, .075) * retro * (1 - S(.70, .78, y))
+
+  // Il rialzo di pista porta i punti centrali inizialmente a metà coscia
+  // vicino al bacino. Stima la quota indossata solo per ripartire i pesi.
+  const salita = G(x, 0, .062) * S(.424, .539, y) * (1 - S(.597, .789, y))
+  const quota = y + .183 * salita
+  const presa = S(.31, .39, y) * (1 - S(.702, .81, y))
+    * (1 - S(.118, .168, x) * S(.54, .60, y))
+    * Math.max(1 - S(-.047, .040, z), S(.58, .66, y))
+  if (!presa) return
+  const femore = lato > 0 ? 2 : 6, altro = 8 - femore
+  const tibia = 1 - S(.311, .685, quota)
+  const bacino = .47 * S(.63, .902, quota)
+  const ponte = .5 * (1 - S(0, .069, x)) * S(.54, .69, quota)
+  // Quattro canali. Sopra la fine della transizione tibia-femore
+  // torna disponibile il canale della schiena. Il resto va al femore.
+  const ids = [femore, y > .69 ? 1 : femore + 1, altro, 0]
+  const pesi = [0, tibia, (1 - tibia - bacino) * ponte, bacino]
+  let resto = 255
+  for (let i = 1; i < 4; i++) {
+    let prima = 0
+    for (let j = 0; j < 4; j++) if (q.o[j] === ids[i]) prima += q.w[j]
+    pesi[i] = Math.min(resto, Math.round(prima * (1 - presa) + 255 * pesi[i] * presa))
+    resto -= pesi[i]
+  }
+  pesi[0] = resto
+  q.o = ids
+  q.w = pesi
+}
 // Il guscio resta teso sopra la spalla e la punta del gomito.
 // Sul lato interno il tessuto si raccoglie in due pieghe oblique,
 // sopra la ghetta forma una sacca che si chiude sul polso.
@@ -173,7 +232,14 @@ export function* cuciCapo(B, z, nome, scala, aggiunte) {
     V.forEach((q, k) => { const g = so[gr[k]], t = fermo[gr[k]] ? 0 : 1 - S(1.43, 1.49, q.p[1]); q.p = q.p.map((x, e) => x + (g[e] / g[3] - x) * t); delete q.h }); const F = somma(facce); let s = 0; V.forEach((q, k) => { s += dot(F[gr[k]], q.n) }); const d = s < 0 ? -1 : 1; spalma(F.map((f) => [f[0] * d, f[1] * d, f[2] * d])); yield }
   const cav = new Float32Array(V.length)
   if (c.f) {
-    const verso = Math.sign(somma(facce).reduce((s, f, g) => s, 0) || 1); { let k = 0; for (const q of V) { if (k++ % 300 === 0) yield; q.p = più(q.p, q.n, q.h ?? c.f(q.p)) } } const F = somma(facce); let s = 0; V.forEach((q, k) => { s += dot(F[gr[k]], q.n) }); const dir = (s < 0 ? -1 : 1) * verso
+    const verso = Math.sign(somma(facce).reduce((s, f, g) => s, 0) || 1); { let k = 0; for (const q of V) { if (k++ % 300 === 0) yield; q.p = più(q.p, q.n, q.h ?? c.f(q.p)) } }
+    if (nome === 'calzoni') {
+      for (let i = 0; i < V.length; i++) {
+        if (i % 500 === 0) yield
+        taglioCalzoni(V[i])
+      }
+    }
+    const F = somma(facce); let s = 0; V.forEach((q, k) => { s += dot(F[gr[k]], q.n) }); const dir = (s < 0 ? -1 : 1) * verso
     spalma(F.map((f) => [f[0] * dir, f[1] * dir, f[2] * dir]))
     // quanto un punto sta in una valle (+) o su un dosso (−): serve alle ombre e ai colori consumati
     let L = new Float32Array(N), Q = new Float32Array(N); for (let k = 0; k < T.length; k++) { const a = T[k], b = T[k - k % 3 + (k + 1) % 3], d = meno(V[b].p, V[a].p), l = Math.hypot(...d) || 1; L[gr[a]] += dot(d, V[a].n) / l; Q[gr[a]]++; L[gr[b]] -= dot(d, V[b].n) / l; Q[gr[b]]++ }
