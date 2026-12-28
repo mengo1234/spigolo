@@ -84,8 +84,19 @@ export function* boxParco(B, { tubo = false, colore = '#c4521c', indice = 0 } = 
     yield
     for (const l of [-1, 1]) {
       bordoBox(B, PIANO, m, ALTO_BOX, l)
+      // i pannelli dipinti: smalto su compensato, strisciato dalle lamine, colature di neve sporca, viti e bande chiare in coda
+      const smalto = T('smaltoBox' + colore, 384, 82, (x) => {
+        const c = (a, b = 0) => { const w = Math.sin(a * 12.99 + b * 78.2) * 43758.5; return w - Math.floor(w) }; x.fillStyle = colore; x.fillRect(0, 0, 384, 82)
+        for (let k = 0; k < 90; k++) { x.fillStyle = k % 2 ? 'rgba(255,240,225,.05)' : 'rgba(40,10,0,.06)'; const r = 6 + 26 * c(k, 1); x.beginPath(); x.ellipse(384 * c(k, 2), 82 * c(k, 3), r * 2, r * 0.5, 0, 0, PI * 2); x.fill() }
+        x.fillStyle = 'rgba(238,232,218,.88)'; for (const k of [0, 1, 2]) { const a = 292 + k * 26; x.beginPath(); x.moveTo(a, 82); x.lineTo(a + 13, 82); x.lineTo(a + 39, 0); x.lineTo(a + 26, 0); x.fill() }
+        for (let k = 0; k < 46; k++) { const y = 82 * c(k, 5) ** 0.7, a = 384 * c(k, 6), l = 12 + 90 * c(k, 7) ** 2; x.strokeStyle = k % 3 ? 'rgba(236,222,205,.38)' : 'rgba(58,28,16,.42)'; x.lineWidth = 0.5 + 1.1 * c(k, 8); x.beginPath(); x.moveTo(a, y); x.quadraticCurveTo(a + l / 2, y + 3 * (c(k, 9) - 0.5), a + l, y + 7 * (c(k, 4) - 0.5)); x.stroke() }
+        for (let k = 0; k < 9; k++) { const a = 384 * c(k, 11), b = 82 * c(k, 12); x.fillStyle = '#a98d68'; x.beginPath(); for (let i = 0; i < 7; i++) { const g = i / 7 * PI * 2, r = 1.5 + 3.5 * c(k, 20 + i); x[i ? 'lineTo' : 'moveTo'](a + Math.cos(g) * r * 1.6, b + Math.sin(g) * r) } x.fill() } // smalto saltato fino al legno
+        for (let y = 0; y < 82; y++) { const q = y < 10 ? 0.38 * (1 - y / 10) : 0.62 * morbido((y - 36) / 46); x.fillStyle = `rgba(${y < 10 ? '20,14,12' : '60,50,44'},${q.toFixed(3)})`; x.fillRect(0, y, 384, 1) } // ombra sotto il filetto, sporco al piede
+        for (let k = 0; k < 26; k++) { const a = 384 * c(k, 14), h = 14 + 50 * c(k, 15); x.fillStyle = 'rgba(62,50,42,.16)'; x.fillRect(a, 82 - h, 1 + 3 * c(k, 16), h) }
+        for (const a of [12, 192, 372]) for (const b of [17, 62]) { x.fillStyle = 'rgba(30,14,8,.55)'; x.beginPath(); x.arc(a + 0.7, b + 1, 4.1, 0, PI * 2); x.fill(); x.fillStyle = '#b9bfc4'; x.beginPath(); x.arc(a, b, 3.1, 0, PI * 2); x.fill(); x.fillStyle = '#6b7177'; x.fillRect(a - 1.9, b - 0.5, 3.8, 1) }
+      })
       const fianco = (a, b, zona, col) => B.con(zona ? '#ffffff' : col, zona ? 'pvc' : 'vernice', 0.3).griglia(G ? 6 : 1, 2, (p, q) => { const u = a + (b - a) * p, x = l * (m - 0.039 + 0.011 * (1 - q)); return [x, su(x, Q(u)) - 0.03 + (ALTO_BOX - (G > 1 ? 0.021 : 0)) * q, Q(u)] }, { zona, stampa: (p, q) => [l > 0 ? 1 - p : p, q], rovescia: l > 0, metri: [b - a, 0.32] })
-      fianco(0, 1.5, null, colore); fianco(1.5, 3.0, sponsorParco(indice * 2 + (l > 0 ? 1 : 0))); fianco(3.0, 4.5, null, colore); fianco(4.5, 6, sponsorParco(indice * 2 + 3))
+      fianco(0, 1.5, smalto); fianco(1.5, 3.0, sponsorParco(indice * 2 + (l > 0 ? 1 : 0))); fianco(3.0, 4.5, smalto); fianco(4.5, 6, sponsorParco(indice * 2 + 3))
       montanti(B, PIANO, m, ALTO_BOX, l)
       B.con('#e4eaf4', 'neve').griglia(3, G > 1 ? 24 : 8, (p, q) => { const u = PIANO * q, w = 0.30 + 0.12 * Math.sin(q * 19 + indice) + 0.05 * Math.sin(q * 41), x = l * (m - 0.03 + w * p); return [x, su(x, Q(u)) + (0.10 + 0.05 * Math.sin(q * 13 + l)) * (1 - p) ** 1.4 - 0.012 * p, Q(u)] }, { rovescia: l > 0, uv: B.svanisce((p) => (p - 0.35) / 0.6, (p, q) => [p * 0.4, q * PIANO]) })
     }
