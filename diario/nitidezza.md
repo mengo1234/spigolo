@@ -17,3 +17,13 @@ Trame e disegni degli shader si leggono fini come l'immagine finale (`LUCE.uScar
 Misure (vicinanza al vero, più alto è meglio; 960x600): livello alta, tirata 30,9 dB, ricostruita da fermi 39,0 (intera 39,0), sciando 32,4, SGSR 2 sciando 31,9. Foglio: `prove/fogli/nitidezza.jpg`. `prove/nitidezza-gioco.mjs` prova il tasto, i livelli e il telefono dentro il gioco.
 
 **Da sapere.** Sciando l'immagine resta un filo più morbida che da fermi: la nitidezza sale da sola, ma non è uguale. Chi scia lontano non ha una velocità sua: il suo passato si scarta e si vedono i bordi del solo fotogramma. Mai provato su una scheda video vera: qui si disegna col processore.
+
+## Il corpo di chi scia, parte per parte (28 dicembre 2026)
+
+- `src/passi-corpo.js`: testa, busto, zaino, braccia, gambe, sci e bastoncini sono stanghette attaccate alle loro ossa. `src/nitidezza.js` riporta ogni punto dov'era nel fotogramma prima insieme alla parte che ha più vicino. Prima il corpo era un blocco solo mosso coi piedi: casco, scritte e rete dello zaino si impastavano.
+- Lo zaino segue tre vertebre (Spine, Spine1, Spine2), ognuna alla sua altezza.
+- Nel passato è scritto anche se il punto era del corpo (16 in più nel conto dei campioni): dove il corpo se n'è andato lo sfondo riparte da capo, senza aloni.
+- Vicinanza all'immagine piena, attorno all'omino e in movimento (mediana di 8 fotogrammi, pose diverse fra prima e dopo): Prestazioni da 25,9 a 28,1 dB, Qualità da 26,8 a 29,6.
+- Ultra, 2560×1365, 28 W, chip a 98 gradi: in pista Spento 22-30 fps, Nativo 27-28, Qualità 23, Prestazioni 38; nel bosco Spento 15, Nativo 13-14, Qualità 21, Prestazioni 29. Nativo costa circa 2 fps.
+- Provato e lasciato fuori: trame di roccia e bosco lontano a 1024 in Ultra. Nelle foto non si vede la differenza e l'avvio si allunga di circa mezzo secondo.
+- Resta: chi scia attorno a te si ricostruisce ancora senza il passo delle sue parti. Prove: `node prove/passi-corpo.mjs`.

@@ -346,6 +346,11 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | incarichi-otto-neve26-4.ogg, incarichi-otto-neve26-4.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Dialoghi otto |
 | incarichi-nives-neve26-4.ogg, incarichi-nives-neve26-4.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Dialoghi nives |
 | incarichi-jonas-neve26-4.ogg, incarichi-jonas-neve26-4.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Dialoghi jonas |
+| ordini-est-ovest.ogg, ordini-est-ovest.m4a | Supertone, Supertonic 3 M2 e M3 | Open RAIL-M | Avvisi dalla pattuglia, due interpreti per direzione |
+| compagni-0.ogg, compagni-0.m4a | Supertone, Supertonic 3 M4 e F1 | Open RAIL-M | Cinque scambi fra amici |
+| compagni-1.ogg, compagni-1.m4a | Supertone, Supertonic 3 M4 e F1 | Open RAIL-M | Quattro scambi in coppia |
+
+Per i nove scambi di pista sono state incise entrambe le parti con le due voci sintetiche di serie M4 e F1. Ogni sciatrice o sciatore può così fare la domanda o rispondere. Per i due ordini si sono provate cinque voci maschili di serie, scegliendo M2 e M3. Nessuna voce clonata. Le pause e le velocità di ogni presa sono nel catalogo `prove/testi-voce.json`. In gioco `src/cast-voci.js` differenzia registro, accenti e colore anche nelle incisioni precedenti.
 
 Per distinguere i personaggi che condividono un timbro, la velocità di lettura dei campioni è stata modificata per Milo, Fumagalli, Rudi e gli allievi. I fattori sono in `strumenti/incidi-voci.py`.
 
