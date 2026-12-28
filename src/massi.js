@@ -4,6 +4,7 @@ import { materialePietra, roccione } from './pietra.js'
 import { cumuli } from './appoggio.js'
 import { NATURA } from './natura.js'
 import { stampi } from './rocce.js'
+import { posaMasso } from './sagome.js'
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const caso = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n) }
@@ -65,7 +66,7 @@ export const MASSI = {
   regolaMassi() { this.daFare = true; if (this.giroPietre) this.giroPietre.x = 1e9 },
   /** Rimette i massi attorno a (x, z). Se non è «tutto», prepara al più un riquadro nuovo per volta. */
   aggiornaMassi(x, z, tutto) {
-    const T = 80, R = NATURA.massi, V = NATURA.massiVicini, su = new THREE.Vector3(0, 1, 0), nn = new THREE.Vector3(), Q = new THREE.Quaternion(), o = new THREE.Object3D(), n = [0, 0, 0, 0, 0, 0, 0, 0, 0], lista = []
+    const T = 80, R = NATURA.massi, V = NATURA.massiVicini, o = new THREE.Object3D(), n = [0, 0, 0, 0, 0, 0, 0, 0, 0], lista = []
     for (let j = Math.floor((z - R) / T); j <= Math.floor((z + R) / T); j++) for (let i = Math.floor((x - R) / T); i <= Math.floor((x + R) / T); i++) { const d = Math.hypot((i + 0.5) * T - x, (j + 0.5) * T - z); if (d < R + 57) lista.push([d, i, j]) }
     lista.sort((a, b) => a[0] - b[0])
     let nuovi = 0; this.daFare = false
@@ -76,7 +77,7 @@ export const MASSI = {
         const d = Math.hypot(f[k] - x, f[k + 2] - z); if (d > R || (f[k + 3] < 0.9 && d > 150)) continue
         const t = f[k + 6] + (d < V * Math.min(0.6, 0.14 + f[k + 3] * 0.32) && n[f[k + 6]] < 40 ? 0 : d < V * (0.6 + f[k + 3] * 0.6) && n[f[k + 6] + 3] < 200 ? 3 : 6), g = this.gruppi[t]; if (n[t] >= g.instanceMatrix.count) continue
         // coricato un poco col pendio, mezzo sepolto; «suolo» dice alla neve fin dove risalire
-        const s = f[k + 3], [gx, gz, y] = this.sotto(f, k); o.position.set(f[k], f[k + 1], f[k + 2]); o.rotation.set(f[k + 5], f[k + 4], f[k + 5] * 0.6); o.quaternion.premultiply(Q.setFromUnitVectors(su, nn.set(-gx * 0.55, 1, -gz * 0.55).normalize())); o.scale.setScalar(s); o.updateMatrix()
+        const [gx, gz, y] = this.sotto(f, k); posaMasso(f, k, gx, gz, o)
         g.geometry.attributes.suolo.setXYZ(n[t], gx, gz, y); g.setMatrixAt(n[t]++, o.matrix)
       }
     }
@@ -101,12 +102,9 @@ export const MASSI = {
     return fatto
   },
 
-  /** Il lago o un masso grosso in mezzo alla strada: il punto da cui allontanarsi. */
+  /** Il lago o una roccia in mezzo alla strada: il punto da cui allontanarsi. La forma della pietra è quella che si vede (src/sagome.js). A piedi ci pensa `scalino`: sulle rocce basse si sale. */
   urto(x, z) {
     if (Math.abs(x - this.centro[0]) < 110 && Math.abs(z - this.centro[1]) < 90 && this.riva(x, z) < 1) return this.centro
-    const s = this.urtoPietra?.(x, z); if (s) return s
-    const f = this.massiPer.get(Math.floor(z / 80) * 4096 + Math.floor(x / 80)); if (!f) return null
-    for (let k = 0; k < f.length; k += 7) if (f[k + 3] > 1.5 && Math.abs(f[k] - x) < f[k + 3] * 0.6 && Math.abs(f[k + 2] - z) < f[k + 3] * 0.6) return [f[k], f[k + 2]]
-    return null
+    if (this.ap.aPiedi) return null; const q = this.sagome?.dentro(x, z); return q ? (q.l < 1 ? [q.x, q.z] : [x - q.nx, z - q.nz]) : null
   }
 }
