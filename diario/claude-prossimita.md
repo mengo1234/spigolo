@@ -1,6 +1,16 @@
 # Persone che capiscono la situazione · ramo `claude/spigolo-prossimita`
 
-Stato: **prima scena fatta e provata in Node, non ancora vista in partita.** Nel gioco non cambia nulla finché non entra la riga in `persone.js` qui sotto.
+Stato: la prima scena è stata vista in partita (giro Mac 52398407327) e aveva sei difetti; le correzioni, gli amici, la famiglia e il pericolo sono provati in Node. **Finché qui sotto non c'è scritto «visto», in partita non è stato guardato.** Nel gioco non cambia nulla senza la riga in `persone.js`.
+
+## Difetti visti nelle foto e corretti
+| Che cosa si vedeva | Che cosa era | Adesso |
+|---|---|---|
+| gli sci in spalla ti attraversavano | sporgono 1,2 m davanti alla spalla destra; restavano puntati su di te (dentro il tuo corpo per 5-8 s a scena) | si gira e ti tiene di fianco; nessuna rotazione li porta a meno di 42 cm da te o dagli altri; camminando non riparte se te li porterebbe addosso |
+| corpi uno nell'altro | si misuravano i centri | si misurano mani, gomiti, ginocchia, testa e sci veri |
+| gambe nella neve a bordo strada | contava solo il muro | dal pulito non passa mai su neve, sassi, gradini, auto |
+| alle spalle ti guardava solo il 12% | si girava a metà e gli occhi non arrivavano | si gira fino a vederti (la soglia della prova è la stessa) |
+| chi infastidivi andava a consolare l'amico | mancava il confronto fra i due | va solo chi ti ha più lontano, una volta, girando attorno e non attraverso |
+| camera nel muro, ombra, qualità leggera, posa da sci | era la prova | posto, ora e camere scelti coi raggi; ultra verificato prima di scattare; giocatore a piedi vero; viste di lato e a 2 m |
 
 ## Chi muove la gente alle stazioni, prima
 - `gente-paese.js`, stazione a valle: ognuno segue un copione (vai, sta, fila, bus, scala). Chi è fermo o in fila ignora del tutto il giocatore; chi cammina ha solo una spinta di lato sotto 1,7 m e un freno sotto 0,75 m. Non guarda mai.
@@ -22,6 +32,13 @@ Stato: **prima scena fatta e provata in Node, non ancora vista in partita.** Nel
 | smetti | la tensione cala piano, torna al suo posto |
 | torni dopo mezzo minuto | ti riconosce da più lontano; chi aveva visto la scena lo sa, chi era girato no |
 
+| amici: vede solo uno | l'altro lo capisce guardandolo; poi si scambiano un'occhiata |
+| amici: insisti con uno | l'altro gli si mette accanto |
+| amici: uno resta indietro | chi è avanti si volta, aspetta, ripartono insieme |
+| famiglia: vai verso il bambino | il grande si mette in mezzo, il piccolo gli va dietro; se insisti lo porta via, poi tornano |
+
+**Pericolo sentito** (`src/pericolo.js`), spento finché nessuno chiama `accendi()`: il suono arriva dopo un istante e con una direzione incerta; ognuno si ferma, cerca, ascolta, si allontana o scappa coi suoi tempi. Chi vede chi ha sparato scappa da lui, gli altri da dove credono. Petardo visto: si calmano. Un grande e il suo bambino partono sempre insieme.
+
 In fila a 75 cm non succede nulla, chi è assorto può ignorarti, un bambino non ti affronta mai, uno sparo interrompe tutto e passa a `panico-piedi.js`. Nessuna parola, gara o chiamata di rete parte da qui.
 
 File: `src/percezione.js` (vista, udito, tempo all'impatto), `src/memoria-incontri.js` (96 persone al massimo, legate a gruppo, seme e tipo), `src/prossimita.js` (scelta e gesto; `TRACCIA.attiva` accende la traccia, spenta di suo).
@@ -41,15 +58,16 @@ if (d.recita) { p.saluta = 0; Prossimo.recita(this, p, dt); return } // il copio
 
 Vale per tutti i gruppi con `recita`, non solo per il paese: nel banco ho provato solo il paese. Il ramo `origin/claude/fluido-codex-ultra55` tocca lo stesso file.
 
+Per accendere anche il pericolo, dopo averlo visto: `import { accendi } from './pericolo.js'` e `accendi()` nel costruttore di `Persone`. `src/panico-piedi.js` è già collegato e, da spento, fa quello che faceva.
+
 ## Prove
-- `node prove/prossimita.mjs`: tutto giusto, circa 50 secondi. Tutte le scene a 30, 60 e 120 Hz; poi dieci minuti a caso fra dodici persone con un muro. `node prove/prossimita.mjs traccia` scrive percezione, scelta e perché.
-- Costo in Node, 64 persone in 7×7 m con te in mezzo: da 0,06 a 0,23 ms in più a fotogramma secondo il giro. Senza disegno e non sul telefono.
-- `prove/scansa.mjs`: tutto giusto. `prove/gesto-corsa.mjs` e `prove/cpu-festa.mjs`: arrivano in fondo, sono misure senza esito.
-- `prove/fuga.mjs`: tre giri, due con una pretesa mancata. In quello letto per intero è «gesti e direzioni diversi» (3 direzioni su 8). Nessun file che usa è cambiato in questo ramo; il risultato cambia da un giro all'altro.
-- `prove/spigolo-prossimita.mjs prima|dopo`: scritto, controllata solo la sintassi. **Mai eseguito.** Se manca l'aggancio, `dopo` lo mette nella pagina e lo scrive nel registro.
+Tutte a 30, 60 e 120 Hz, senza browser; ognuna sta sotto il minuto tranne la folla.
+- `prossimita.mjs`: le scene con una persona. `prossimita-corpi.mjs`: corpi e sci veri, suolo. `prossimita-insieme.mjs`: amici. `prossimita-famiglia.mjs`. `prossimita-pericolo.mjs`. `prossimita-tu.mjs`: il giocatore a piedi delle foto.
+- `prossimita-folla.mjs`: sei minuti a caso e il costo. 64 persone in 7×7 m con te in mezzo: da 0,4 a 0,9 ms in più a fotogramma secondo quanto è occupato il PC; prima delle correzioni 0,06-0,8.
+- `spigolo-prossimita.mjs prima|dopo [filtro]`: le stesse scene in partita, con tre camere.
+- `fuga.mjs`, dopo aver toccato `panico-piedi.js`: due giri su due tutto a posto (prima del ramo era instabile). `scansa.mjs`: tutto giusto.
 
 ## Limiti
-- Nel giro a caso due persone si sono avvicinate fino a 0,23 m fra loro (0,24 senza il mio lavoro): il difetto c'era e resta.
-- Non provati: sci in spalla o oggetti in mano durante un gesto, terrazze e gruppi fuori dal paese, fila dell'impianto.
-- Non fatti: gruppo che reagisce insieme, distinguere rumore lontano e minaccia vista, famiglia.
-- Occhi, mani e passi vanno giudicati in partita, sulle foto del giro Mac.
+- Nel giro a caso due persone arrivano a 0,24 m fra loro, con e senza il mio lavoro.
+- Non provati: terrazze, gruppi fuori dal paese, fila dell'impianto, sci in mano o altri oggetti lunghi.
+- Le famiglie e gli amici reagiscono da fermi; se camminano resta il comportamento della persona singola.
