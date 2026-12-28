@@ -62,6 +62,7 @@ export function avanzaScarponi(pedone, dt, o, tocca, cadenza, aTerraPer, legno =
   Object.assign(previsione, o)
   previsione.vx /= ritmo
   previsione.vz /= ritmo
+  previsione.w = (o.w ?? 0)/ritmo
   return pedone.passi.passo(dt*ritmo, previsione, tocca)
 }
 
@@ -132,8 +133,11 @@ export function passoScarponi(F, pedone, o, appoggio, legno = !!(pedone.dentro |
   }
   // Ammorbidisce il passaggio fra il sostegno di una gamba e dell'altra.
   const diff = F.a[1]-tetto
-  const carico = (diff+Math.hypot(diff, .035))*.5
-  ritorno.peso = dt < 0 || dt > .12 || !w ? carico : Math.max(carico, ritorno.peso*Math.exp(-dt*11))
+  const carico = (diff+Math.hypot(diff, .035+.02*w))*.5
+  // Il bacino scende in qualche centesimo, non di colpo quando il tallone
+  // tocca. Le ginocchia restano quel tanto piegate che copre il ritardo.
+  const cede = ritorno.peso, segue = carico+.005*passo
+  ritorno.peso = dt < 0 || dt > .12 || !w ? segue : segue > cede ? Math.max(cede+(segue-cede)*(1-Math.exp(-dt*24)), diff) : Math.max(segue, cede*Math.exp(-dt*11))
   ritorno.t = o.t
   F.a[1] -= w*ritorno.peso
   for (let i = 0; i < 2; i++) {

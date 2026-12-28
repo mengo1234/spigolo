@@ -36,7 +36,7 @@ for (const dove of ['pista', 'fuori', 'curva', 'polvere', 'bosco']) { // pista e
         for (const [n, V] of Object.entries(viste)) { if (V) C.position.set(d.x - w * V[0] - u * V[1], y + V[2], d.z + u * V[0] - w * V[1]); if (V) { C.position.y = Math.max(C.position.y, M.altezza(C.position.x, C.position.z) + 0.3); C.lookAt(d.x, y + V[3], d.z); C.fov = V[4] } C.updateProjectionMatrix(); C.updateMatrixWorld(); (sc.ritrae ? sc.ritrae() : sc.r.render(M.scena, C)); foto[n] = sc.r.domElement.toDataURL('image/jpeg', 0.9) }
         C.position.copy(P); C.quaternion.copy(Q); C.fov = F; C.updateProjectionMatrix(); out.push(foto)
       }
-      if (e_ && k % 20 === 0) console.log('spinta', k, Math.round(performance.now() - t0), d.v.toFixed(2)); if (k % 10 === 0) righe.push([d.v.toFixed(1), (d.racchette.rema || 0).toFixed(2), ...sc.tu.piedi.map((q) => (q.position.y * 100).toFixed(0)), (d.fresca ?? 0).toFixed(2), (d.affondo ?? 0).toFixed(2)].join('/'))
+      if (e_ && k % 20 === 0) console.log('spinta', k, Math.round(performance.now() - t0), d.v.toFixed(2)); if (k % 10 === 0) righe.push([d.v.toFixed(1), (d.racchette.rema || 0).toFixed(2), ...sc.tu.piedi.map((q) => (q.position.y * 100).toFixed(0)), (d.fresca ?? 0).toFixed(2), (d.affondo ?? 0).toFixed(2), 'lamina' + (d.spigolo ?? 0).toFixed(0), ...((sp) => { const n = [0, 0, 0]; for (let i = 0; i < sp.vivi; i++) if (sp.s[i * 13 + 6] > 0) n[sp.s[i * 13 + 9]]++; return ['grani' + n[0], 'nuvole' + n[1], 'schermo' + sp.pieno.toFixed(2)] })(sc.fxAp?.sp ?? sc.fx.sp)].join('/'))
     }
     c.giu.delete('racchetta'); c.L.x = 0; M.aggiorna = vero; return { out, righe }
   }, dove, viste, e.NEVE === undefined ? undefined : +e.NEVE, +(e.QUANTE ?? 8), +(e.OGNI ?? 9))
