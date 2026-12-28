@@ -6,7 +6,7 @@ import { Trasmissione } from './meccanica-motoslitta.js'
 import { Ricerca, sciaRotore } from './ricerca-elicottero.js'
 
 const SU = new THREE.Vector3(0, 1, 0), N = new THREE.Vector3(), A = new THREE.Quaternion(), B = new THREE.Quaternion(), caso = (a, b) => a + Math.random() * (b - a)
-const doppio = (id, da) => { const l = new THREE.LOD(); l.addLevel(scrivi(id, modello(id, 'mezzi')), 0); l.addLevel(scrivi(`${id}_lontano`, modello(`${id}_lontano`, 'mezzi')), da); return l }
+const doppio = (id, da, esercito) => { const l = new THREE.LOD(); l.addLevel(scrivi(id, modello(id, 'mezzi'), esercito), 0); l.addLevel(scrivi(`${id}_lontano`, modello(`${id}_lontano`, 'mezzi'), esercito), da); return l }
 /** Un alone di luce: costa niente e non fa ricompilare i materiali come una lampada vera. */
 let alone = null
 function luce(colore, dim) { if (!alone) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); alone = new THREE.CanvasTexture(c) } const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: alone, color: colore, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); s.scale.setScalar(dim); return s }
@@ -18,8 +18,8 @@ let buioSotto; const sotto = () => {
 }
 
 export class Motoslitta {
-  constructor(scena, altezza) {
-    this.scena = scena; this.altezza = altezza; this.g = new THREE.Group(); this.telaio = new THREE.Group(); this.corpo = doppio('motoslitta', 14); this.corpo.rotation.y = Math.PI; this.telaio.add(this.corpo); this.g.add(this.telaio); scena.add(this.g); this.piega = 0; this.salto = 0; this.g.add(sotto())
+  constructor(scena, altezza, esercito=false) {
+    this.scena = scena; this.altezza = altezza; this.g = new THREE.Group(); this.telaio = new THREE.Group(); this.corpo = doppio('motoslitta', 14, esercito); this.corpo.rotation.y = Math.PI; this.telaio.add(this.corpo); this.g.add(this.telaio); scena.add(this.g); this.piega = 0; this.salto = 0; this.g.add(sotto())
     this.trasmissione = new Trasmissione()
     this.corpo.levels[0].object.userData.pronto.then(g => this.trasmissione.monta(g), () => {})
     this.blu = luce(0x3a6bff, 1.5); this.blu.position.set(-0.17, 1.32, -1.26); this.faro = luce(0xfff3d6, 0.42); this.faro.position.set(0, 0.5, 1.25); this.telaio.add(this.blu, this.faro)
@@ -39,8 +39,8 @@ export class Motoslitta {
 }
 
 export class Elicottero {
-  constructor(scena, altezza) {
-    this.scena = scena; this.altezza = altezza; const g = this.g = new THREE.Group(), n = this.nave = new THREE.Group(); this.corpo = doppio('elicottero', 45); n.add(this.corpo); n.rotation.y = Math.PI; g.add(n); scena.add(g); this.t = 0; this.y = null; this.incl = new THREE.Vector2()
+  constructor(scena, altezza, esercito=false) {
+    this.scena = scena; this.altezza = altezza; const g = this.g = new THREE.Group(), n = this.nave = new THREE.Group(); this.corpo = doppio('elicottero', 45, esercito); n.add(this.corpo); n.rotation.y = Math.PI; g.add(n); scena.add(g); this.t = 0; this.y = null; this.incl = new THREE.Vector2()
     this.rot = new THREE.Group(); this.rot.position.set(0, 2.92, 0.1); this.pale = doppio('rotore', 45); this.rot.add(this.pale); this.rotino = new THREE.Group(); this.rotino.position.set(0.2, 2.5, 5.24); this.rotino.add(modello('rotorino', 'mezzi')); n.add(this.rot, this.rotino)
     this.ricerca = new Ricerca()
     this.corpo.levels[0].object.userData.pronto.then(g => this.ricerca.monta(g), () => {})

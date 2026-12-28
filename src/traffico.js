@@ -8,6 +8,7 @@ const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5
 const QUANTE = { leggera: [5, 1], media: [8, 2], alta: [12, 3], ultra: [16, 4] }
 const NASCE = 210, MUORE = 460, FRENO = 2.6, PULMINO = { k: 5, tinta: 0xe9e9e6, sosta: 13, massimo: 30, ogni: 26 }
 
+import { colonna } from './rinforzi.js'
 export class Traffico {
   /** `vie`: { p: [[x, z]…], largo, y: […], ok: […] } come le stende strade.js; `quota(x, z, y)` corregge la quota sui piazzali. */
   constructor(vie, quota = (x, z, y) => y) {
@@ -62,7 +63,7 @@ export class Traffico {
     while (!c.fine && c.F.at(-1).s - c.s < 75) {
       if (c.posto && c.i === c.posto.t && c.verso === c.posto.verso && c.k === c.posto.k) { c.uscita = c.F.at(-1).s; for (const q of c.posto.F) this.punto(c, q); c.fine = true; break }
       if (c.bus && !c.ferma && !c.fatta && c.i === this.bus.t && c.verso === this.bus.verso && c.k === this.bus.k) c.ferma = { s: c.F.at(-1).s, t: 0 }
-      const t = this.tratti[c.i], k = c.k + c.verso, g = c.bus || c.posto ? null : t.nodi.find((q) => q.k === c.k + 7 * c.verso && q.t !== c.da)
+      const t = this.tratti[c.i], k = c.k + c.verso, g = c.bus || c.servizio || c.posto ? null : t.nodi.find((q) => q.k === c.k + 7 * c.verso && q.t !== c.da)
       if (g && (Math.random() < 0.3 || (t.stretta && !t.capi[1]))) { this.curva(c, g.t, 7, 1); continue }
       if (k < 7 || k > t.P.length - 8) {
         const u = t.capi[c.verso > 0 ? 1 : 0]; if (u && this.tratti[u.t].viva && (k <= 0 || k >= t.P.length - 1 || !this.tratti[u.t].stretta)) {
@@ -106,7 +107,9 @@ export class Traffico {
     }
   }
   /** Sparo, botto, panico: chi ha il pericolo alle spalle accelera e via, chi ce l'ha davanti inchioda e torna indietro. */
-  spavento(x, z, r = 120) { for (const c of this.auto) { const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz); if (d > r || c.sta) continue; const avanti = (dx * c.fx + dz * c.fz) / (d || 1) > 0.15 && d < 70; if (!c.paura) c.paura = { t: 0, modo: avanti ? 'indietro' : 'scappa', s: c.s, fra: 0.15 + 0.5 * Math.random() }; c.paura.dura = 11 + 6 * Math.random(); if (c.ferma) c.ferma.t = 99 } }
+  spavento(x, z, r = 120) {
+    this.pericolo = { x,z,r, fine:(this.t ?? 0)+8 }
+    for (const c of this.auto) { if (c.servizio) continue; const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz); if (d > r || c.sta) continue; const avanti = (dx * c.fx + dz * c.fz) / (d || 1) > 0.15 && d < 70; if (!c.paura) c.paura = { t: 0, modo: avanti ? 'indietro' : 'scappa', s: c.s, fra: 0.15 + 0.5 * Math.random() }; c.paura.dura = 11 + 6 * Math.random(); if (c.ferma) c.ferma.t = 99 } }
   /** C'è qualcuno che arriva da non far frenare, sulla strada in cui c sta per mettersi? */
   occupata(c, o) {
     for (const q of this.auto) if (q !== c && !q.sta && q.i === o.t && (!o.verso || q.verso === o.verso)) { const dx = o.x - q.x, dz = o.z - q.z, d = Math.hypot(dx, dz); if (d < 6 || (dx * q.fx + dz * q.fz > 0 && q.v > 0.6 && d < 9 + q.v * 3.2)) return true }
@@ -135,10 +138,10 @@ export class Traffico {
     const dt = Math.min(0.1, Math.max(0, t - (this.t ?? t))); this.t = t; const quante = (QUANTE[livello] ?? QUANTE.media)[z < -700 ? 0 : 1], salto = !this.px || Math.hypot(x - this.px[0], z - this.px[1]) > 120; if (dt && !salto) { const k = Math.min(1, dt * 6); this.vx = (this.vx ?? 0) + ((x - this.px[0]) / dt - (this.vx ?? 0)) * k; this.vz = (this.vz ?? 0) + ((z - this.px[1]) / dt - (this.vz ?? 0)) * k } else this.vx = this.vz = 0; this.px = [x, z]
     this.auto = this.auto.filter((c) => { const d = Math.hypot(c.x - x, c.z - z); const resta = d < MUORE && !(c.via && d > 130); if (!resta && c.posto) c.posto.preso = null; return resta })
     if (salto) for (let k = 0; k < 40 && this.auto.length < quante; k++) this.nasci(x, z, true, macchine); else if (this.auto.length < quante && (this.pausa = (this.pausa ?? 0) - dt) <= 0) { this.pausa = 1.5; this.nasci(x, z, false, macchine) }
-    if (this.auto.length > quante + 3) { const c = this.auto.find((q) => !q.bus && !q.posto && Math.hypot(q.x - x, q.z - z) > NASCE); if (c) this.auto.splice(this.auto.indexOf(c), 1) }
+    if (this.auto.length > quante + 3) { const c = this.auto.find((q) => !q.bus && !q.servizio && !q.posto && Math.hypot(q.x - x, q.z - z) > NASCE); if (c) this.auto.splice(this.auto.indexOf(c), 1) }
     if (this.bus && Math.hypot(this.bus.x - x, this.bus.z - z) < 420 && !this.auto.some((c) => c.bus)) { if (salto) this.nasciBus(x, z, true, macchine); else if ((this.pausaBus -= dt) < 0) { this.pausaBus = PULMINO.ogni * (0.7 + 0.6 * Math.random()); this.nasciBus(x, z, false, macchine) } }
     // ogni tanto una di quelle che arrivano cerca posto: prende il primo libero che ha davanti, dalla sua parte
-    if (this.posti.length && (this.cerca = (this.cerca ?? 4) - dt) < 0) { this.cerca = 9; if (this.posti.filter((p) => p.preso).length < 3) for (const c of this.auto) { if (c.bus || c.posto || c.fine || c.paura || this.tratti[c.i].stretta) continue; const p = this.posti.find((p) => !p.preso && p.t === c.i && p.verso === c.verso && (p.k - c.k) * c.verso > 4 && (p.k - c.k) * c.verso < 60); if (p) { p.preso = c; c.posto = p; break } } }
+    if (this.posti.length && (this.cerca = (this.cerca ?? 4) - dt) < 0) { this.cerca = 9; if (this.posti.filter((p) => p.preso).length < 3) for (const c of this.auto) { if (c.bus || c.servizio || c.posto || c.fine || c.paura || this.tratti[c.i].stretta) continue; const p = this.posti.find((p) => !p.preso && p.t === c.i && p.verso === c.verso && (p.k - c.k) * c.verso > 4 && (p.k - c.k) * c.verso < 60); if (p) { p.preso = c; c.posto = p; break } } }
     if (dt) {
       const O = [{ x, z, r: 2.3, piedi: true }, { x: x + this.vx * 0.9, z: z + this.vz * 0.9, r: 1.9, piedi: true }, ...gente.map(([a, b, r, strisce]) => ({ x: a, z: b, r: r ?? 1.7, piedi: true, strisce }))]; for (const c of this.auto) for (const d of [-1.5, 0, 1.5]) O.push({ x: c.x + c.fx * d, z: c.z + c.fz * d, r: 1.65, c })
       this.conta = (this.conta ?? 0) + 1; this.gente = gente
@@ -149,6 +152,11 @@ export class Traffico {
         const strada = this.tratti[c.i], limite = (strada.stretta ? 6 : strada.P[Math.floor(strada.P.length / 2)][2] < -700 ? 9 : 14.5) * c.brio * (c.paura ? 1.8 : 1); let v = limite
         for (const q of c.F) if (q.s > c.s && q.s < c.s + 60) v = Math.min(v, Math.sqrt(q.v * q.v + 2 * 1.7 * (q.s - c.s)))
         let resta = Math.min(c.davanti, c.fine ? c.F.at(-1).s - c.s - (c.posto ? 0 : 3) : 99)
+        // Si fermano prima della zona da sgomberare, poi ripartono.
+        if (c.servizio && this.allarme && this.allarme.stelle>=2) {
+          const dx=this.allarme.x-c.x, dz=this.allarme.z-c.z, avanti=dx*c.fx+dz*c.fz
+          if (avanti>0 && avanti<55 && Math.abs(dx*c.fz-dz*c.fx)<22) resta=Math.min(resta,Math.max(0,avanti-12))
+        }
         if (c.ferma) { resta = Math.min(resta, c.ferma.s - c.s); if (c.ferma.s - c.s < 0.8 && c.v < 0.2) { c.ferma.t += dt; c.porte = c.ferma.t > 0.8; if (c.ferma.t > (c.trattieni ? PULMINO.massimo : PULMINO.sosta)) { c.ferma = null; c.fatta = true; c.porte = false } } }
         if (c.dare) { if (c.s > c.dare.s + 0.6) c.dare = null; else if (c.dare.s - c.s < 14 && c.dare.da < 9 && !c.paura && this.occupata(c, c.dare)) { resta = Math.min(resta, c.dare.s - c.s); if (c.v < 0.3) c.dare.da += dt } }
         if (c.posto && c.fine) { v = Math.min(v, c.s > c.uscita - 6 ? 2.4 : v); if (resta < 0.45) { c.sta = 0.001; c.v = 0; c.frena = false; this.metti(c, 0); this.scende?.(c); return } }
@@ -159,6 +167,7 @@ export class Traffico {
         this.metti(c, dt)
       })
     }
+    colonna(this,macchine,x,z,t)
     macchine.muovi(this.auto.map((c) => c.posa), x, z)
   }
   /** Posteggiata: aspetta chi è sceso (`c.torna`), poi esce in retromarcia quando la strada è libera e riparte. */

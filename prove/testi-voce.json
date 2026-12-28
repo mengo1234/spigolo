@@ -62519,5 +62519,746 @@
   "pacco": "incarichi-jonas-neve26-4",
   "ritmo": 0.981,
   "tempo": 1.03
+ },
+ {
+  "id": "strada-26-0-1",
+  "chiave": "agente/Via dalla strada! Andate a est!",
+  "voce": "M3",
+  "personaggio": "agente",
+  "testo": "Via dalla strada! Andate a est!",
+  "umore": "ordine",
+  "lingua": "it",
+  "ritmo": 1.13,
+  "seme": 1845164,
+  "pacco": "ordini-est-ovest",
+  "passi": 10,
+  "tempo": 1.107
+ },
+ {
+  "id": "strada-26-0-2",
+  "chiave": "agente/Via dalla strada! Andate a est!",
+  "voce": "M2",
+  "personaggio": "agente",
+  "testo": "Via dalla strada! Andate a est!",
+  "umore": "ordine",
+  "lingua": "it",
+  "ritmo": 1.13,
+  "seme": 1847069,
+  "pacco": "ordini-est-ovest",
+  "passi": 10,
+  "parti": [
+   {
+    "testo": "Via dalla strada!",
+    "pausa": 0.085,
+    "ritmo": 1.165,
+    "livello": 1.06
+   },
+   {
+    "testo": "Andate a est!",
+    "ritmo": 1.065
+   }
+  ]
+ },
+ {
+  "id": "strada-26-1-1",
+  "chiave": "agente/Liberate la strada! Verso ovest!",
+  "voce": "M3",
+  "personaggio": "agente",
+  "testo": "Liberate la strada! Verso ovest!",
+  "umore": "ordine",
+  "lingua": "it",
+  "ritmo": 1.13,
+  "seme": 1847195,
+  "pacco": "ordini-est-ovest",
+  "passi": 10,
+  "tempo": 1.107
+ },
+ {
+  "id": "strada-26-1-2",
+  "chiave": "agente/Liberate la strada! Verso ovest!",
+  "voce": "M2",
+  "personaggio": "agente",
+  "testo": "Liberate la strada! Verso ovest!",
+  "umore": "ordine",
+  "lingua": "it",
+  "ritmo": 1.13,
+  "seme": 1849100,
+  "pacco": "ordini-est-ovest",
+  "passi": 10,
+  "parti": [
+   {
+    "testo": "Liberate la strada!",
+    "pausa": 0.085,
+    "ritmo": 1.165,
+    "livello": 1.06
+   },
+   {
+    "testo": "Verso ovest!",
+    "ritmo": 1.065
+   }
+  ]
+ },
+ {
+  "id": "duetto-0-M4-0",
+  "chiave": "compagno-M/Noleggiati. Quasi quasi li compro.",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "Noleggiati. Quasi quasi li compro.",
+  "umore": "soddisfatto",
+  "lingua": "it",
+  "ritmo": 1.08,
+  "seme": 1825393,
+  "pacco": "compagni-0",
+  "passi": 7,
+  "parti": [
+   {
+    "testo": "Noleggiati!",
+    "pausa": 0.11,
+    "ritmo": 1.0250000000000001,
+    "livello": 1.09
+   },
+   {
+    "testo": "Quasi quasi li compro.",
+    "ritmo": 1.105
+   }
+  ]
+ },
+ {
+  "id": "duetto-0-M4-1b",
+  "chiave": "compagno-M/Sono nuovi, gli sci?",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "Sono nuovi, gli sci?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.01,
+  "seme": 1835200,
+  "pacco": "compagni-0",
+  "passi": 11,
+  "leggi": "Sono nuovi gli sci?"
+ },
+ {
+  "id": "duetto-0-F1-0",
+  "chiave": "compagno-F/Noleggiati. Quasi quasi li compro.",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "Noleggiati. Quasi quasi li compro.",
+  "umore": "soddisfatto",
+  "lingua": "it",
+  "ritmo": 1.08,
+  "seme": 1825386,
+  "pacco": "compagni-0",
+  "passi": 7,
+  "parti": [
+   {
+    "testo": "Noleggiati!",
+    "pausa": 0.11,
+    "ritmo": 1.0250000000000001,
+    "livello": 1.09
+   },
+   {
+    "testo": "Quasi quasi li compro.",
+    "ritmo": 1.105
+   }
+  ]
+ },
+ {
+  "id": "duetto-0-F1-1",
+  "chiave": "compagno-F/Sono nuovi, gli sci?",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "Sono nuovi, gli sci?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.12,
+  "seme": 1825490,
+  "pacco": "compagni-0",
+  "passi": 7
+ },
+ {
+  "id": "duetto-1-M4-0",
+  "chiave": "compagno-M/Vado io, ma non ridere.",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "Vado io, ma non ridere.",
+  "umore": "complice",
+  "lingua": "it",
+  "ritmo": 1.13,
+  "seme": 1829680,
+  "pacco": "compagni-0",
+  "passi": 7,
+  "parti": [
+   {
+    "testo": "Vado io!",
+    "pausa": 0.07,
+    "ritmo": 1.075,
+    "livello": 1.09
+   },
+   {
+    "testo": "ma non ridere.",
+    "ritmo": 1.1549999999999998
+   }
+  ]
+ },
+ {
+  "id": "duetto-1-M4-1",
+  "chiave": "compagno-M/Prima vai tu?",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "Prima vai tu?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.12,
+  "seme": 1829784,
+  "pacco": "compagni-0",
+  "passi": 7
+ },
+ {
+  "id": "duetto-1-F1-0",
+  "chiave": "compagno-F/Vado io, ma non ridere.",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "Vado io, ma non ridere.",
+  "umore": "complice",
+  "lingua": "it",
+  "ritmo": 1.13,
+  "seme": 1829673,
+  "pacco": "compagni-0",
+  "passi": 7,
+  "parti": [
+   {
+    "testo": "Vado io!",
+    "pausa": 0.07,
+    "ritmo": 1.075,
+    "livello": 1.09
+   },
+   {
+    "testo": "ma non ridere.",
+    "ritmo": 1.1549999999999998
+   }
+  ]
+ },
+ {
+  "id": "duetto-1-F1-1",
+  "chiave": "compagno-F/Prima vai tu?",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "Prima vai tu?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.12,
+  "seme": 1829777,
+  "pacco": "compagni-0",
+  "passi": 7
+ },
+ {
+  "id": "duetto-2-M4-0",
+  "chiave": "compagno-M/A sinistra. C’è meno gente.",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "A sinistra. C’è meno gente.",
+  "umore": "indicazione",
+  "lingua": "it",
+  "ritmo": 1.09,
+  "seme": 1833967,
+  "pacco": "compagni-0",
+  "passi": 7,
+  "parti": [
+   {
+    "testo": "A sinistra!",
+    "pausa": 0.09,
+    "ritmo": 1.0350000000000001,
+    "livello": 1.09
+   },
+   {
+    "testo": "C’è meno gente.",
+    "ritmo": 1.115
+   }
+  ]
+ },
+ {
+  "id": "duetto-2-M4-1",
+  "chiave": "compagno-M/Da che parte passi?",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "Da che parte passi?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.12,
+  "seme": 1834071,
+  "pacco": "compagni-0",
+  "passi": 7
+ },
+ {
+  "id": "duetto-2-F1-0b",
+  "chiave": "compagno-F/A sinistra. C’è meno gente.",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "A sinistra. C’è meno gente.",
+  "umore": "indicazione",
+  "lingua": "it",
+  "ritmo": 1.01,
+  "seme": 1843663,
+  "pacco": "compagni-0",
+  "passi": 11,
+  "leggi": "A sinistra, c’è meno gente!"
+ },
+ {
+  "id": "duetto-2-F1-1",
+  "chiave": "compagno-F/Da che parte passi?",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "Da che parte passi?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.12,
+  "seme": 1834064,
+  "pacco": "compagni-0",
+  "passi": 7
+ },
+ {
+  "id": "duetto-3-M4-0",
+  "chiave": "compagno-M/Un po’. In piano non lo sento.",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "Un po’. In piano non lo sento.",
+  "umore": "affaticato",
+  "lingua": "it",
+  "ritmo": 1.065,
+  "seme": 1838254,
+  "pacco": "compagni-0",
+  "passi": 7,
+  "parti": [
+   {
+    "testo": "Un po’.",
+    "pausa": 0.13,
+    "ritmo": 1.01,
+    "livello": 1.09
+   },
+   {
+    "testo": "In piano non lo sento.",
+    "ritmo": 1.0899999999999999
+   }
+  ]
+ },
+ {
+  "id": "duetto-3-M4-1",
+  "chiave": "compagno-M/Ti fa ancora male il ginocchio?",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "Ti fa ancora male il ginocchio?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.12,
+  "seme": 1838358,
+  "pacco": "compagni-0",
+  "passi": 7
+ },
+ {
+  "id": "duetto-3-F1-0",
+  "chiave": "compagno-F/Un po’. In piano non lo sento.",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "Un po’. In piano non lo sento.",
+  "umore": "affaticato",
+  "lingua": "it",
+  "ritmo": 1.065,
+  "seme": 1838247,
+  "pacco": "compagni-0",
+  "passi": 7,
+  "parti": [
+   {
+    "testo": "Un po’.",
+    "pausa": 0.13,
+    "ritmo": 1.01,
+    "livello": 1.09
+   },
+   {
+    "testo": "In piano non lo sento.",
+    "ritmo": 1.0899999999999999
+   }
+  ]
+ },
+ {
+  "id": "duetto-3-F1-1",
+  "chiave": "compagno-F/Ti fa ancora male il ginocchio?",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "Ti fa ancora male il ginocchio?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.12,
+  "seme": 1838351,
+  "pacco": "compagni-0",
+  "passi": 7
+ },
+ {
+  "id": "duetto-4-M4-0",
+  "chiave": "compagno-M/Sono già giù. Ci aspettano in fondo.",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "Sono già giù. Ci aspettano in fondo.",
+  "umore": "richiamo",
+  "lingua": "it",
+  "ritmo": 1.13,
+  "seme": 1842541,
+  "pacco": "compagni-0",
+  "passi": 7,
+  "parti": [
+   {
+    "testo": "Sono già giù!",
+    "pausa": 0.085,
+    "ritmo": 1.075,
+    "livello": 1.09
+   },
+   {
+    "testo": "Ci aspettano in fondo.",
+    "ritmo": 1.1549999999999998
+   }
+  ]
+ },
+ {
+  "id": "duetto-4-M4-1",
+  "chiave": "compagno-M/Hai sentito gli altri?",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "Hai sentito gli altri?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.12,
+  "seme": 1842645,
+  "pacco": "compagni-0",
+  "passi": 7
+ },
+ {
+  "id": "duetto-4-F1-0",
+  "chiave": "compagno-F/Sono già giù. Ci aspettano in fondo.",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "Sono già giù. Ci aspettano in fondo.",
+  "umore": "richiamo",
+  "lingua": "it",
+  "ritmo": 1.13,
+  "seme": 1842534,
+  "pacco": "compagni-0",
+  "passi": 7,
+  "parti": [
+   {
+    "testo": "Sono già giù!",
+    "pausa": 0.085,
+    "ritmo": 1.075,
+    "livello": 1.09
+   },
+   {
+    "testo": "Ci aspettano in fondo.",
+    "ritmo": 1.1549999999999998
+   }
+  ]
+ },
+ {
+  "id": "duetto-4-F1-1",
+  "chiave": "compagno-F/Hai sentito gli altri?",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "Hai sentito gli altri?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.12,
+  "seme": 1842638,
+  "pacco": "compagni-0",
+  "passi": 7
+ },
+ {
+  "id": "duetto-5-M4-0",
+  "chiave": "compagno-M/Sì. Me l’hai chiesto stamattina.",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "Sì. Me l’hai chiesto stamattina.",
+  "umore": "ironico",
+  "lingua": "it",
+  "ritmo": 1.08,
+  "seme": 1846828,
+  "pacco": "compagni-1",
+  "passi": 7,
+  "parti": [
+   {
+    "testo": "Sì.",
+    "pausa": 0.105,
+    "ritmo": 1.0250000000000001,
+    "livello": 1.09
+   },
+   {
+    "testo": "Me l’hai chiesto stamattina.",
+    "ritmo": 1.105
+   }
+  ]
+ },
+ {
+  "id": "duetto-5-M4-1",
+  "chiave": "compagno-M/Hai chiuso la macchina?",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "Hai chiuso la macchina?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.12,
+  "seme": 1846932,
+  "pacco": "compagni-1",
+  "passi": 7
+ },
+ {
+  "id": "duetto-5-F1-0",
+  "chiave": "compagno-F/Sì. Me l’hai chiesto stamattina.",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "Sì. Me l’hai chiesto stamattina.",
+  "umore": "ironico",
+  "lingua": "it",
+  "ritmo": 1.08,
+  "seme": 1846821,
+  "pacco": "compagni-1",
+  "passi": 7,
+  "parti": [
+   {
+    "testo": "Sì.",
+    "pausa": 0.105,
+    "ritmo": 1.0250000000000001,
+    "livello": 1.09
+   },
+   {
+    "testo": "Me l’hai chiesto stamattina.",
+    "ritmo": 1.105
+   }
+  ]
+ },
+ {
+  "id": "duetto-5-F1-1",
+  "chiave": "compagno-F/Hai chiuso la macchina?",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "Hai chiuso la macchina?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.12,
+  "seme": 1846925,
+  "pacco": "compagni-1",
+  "passi": 7
+ },
+ {
+  "id": "duetto-6-M4-0b",
+  "chiave": "compagno-M/Il destro. Lo scarpone è nuovo.",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "Il destro. Lo scarpone è nuovo.",
+  "umore": "affaticato",
+  "lingua": "it",
+  "ritmo": 1.01,
+  "seme": 1860818,
+  "pacco": "compagni-1",
+  "passi": 11,
+  "leggi": "Il dèstro, lo scarpone è nuovo."
+ },
+ {
+  "id": "duetto-6-M4-1",
+  "chiave": "compagno-M/Ti fanno male i piedi?",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "Ti fanno male i piedi?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.12,
+  "seme": 1851219,
+  "pacco": "compagni-1",
+  "passi": 7
+ },
+ {
+  "id": "duetto-6-F1-0",
+  "chiave": "compagno-F/Il destro. Lo scarpone è nuovo.",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "Il destro. Lo scarpone è nuovo.",
+  "umore": "affaticato",
+  "lingua": "it",
+  "ritmo": 1.075,
+  "seme": 1851108,
+  "pacco": "compagni-1",
+  "passi": 7,
+  "parti": [
+   {
+    "testo": "Il destro.",
+    "pausa": 0.135,
+    "ritmo": 1.02,
+    "livello": 1.09
+   },
+   {
+    "testo": "Lo scarpone è nuovo.",
+    "ritmo": 1.0999999999999999
+   }
+  ]
+ },
+ {
+  "id": "duetto-6-F1-1",
+  "chiave": "compagno-F/Ti fanno male i piedi?",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "Ti fanno male i piedi?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.12,
+  "seme": 1851212,
+  "pacco": "compagni-1",
+  "passi": 7
+ },
+ {
+  "id": "duetto-7-M4-0",
+  "chiave": "compagno-M/Un po’. Aspettami alla prossima.",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "Un po’. Aspettami alla prossima.",
+  "umore": "fiato",
+  "lingua": "it",
+  "ritmo": 1.08,
+  "seme": 1855402,
+  "pacco": "compagni-1",
+  "passi": 7,
+  "parti": [
+   {
+    "testo": "Un po’.",
+    "pausa": 0.12,
+    "ritmo": 1.0250000000000001,
+    "livello": 1.09
+   },
+   {
+    "testo": "Aspettami alla prossima.",
+    "ritmo": 1.105
+   }
+  ]
+ },
+ {
+  "id": "duetto-7-M4-1",
+  "chiave": "compagno-M/Vado troppo forte?",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "Vado troppo forte?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.12,
+  "seme": 1855506,
+  "pacco": "compagni-1",
+  "passi": 7
+ },
+ {
+  "id": "duetto-7-F1-0",
+  "chiave": "compagno-F/Un po’. Aspettami alla prossima.",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "Un po’. Aspettami alla prossima.",
+  "umore": "fiato",
+  "lingua": "it",
+  "ritmo": 1.08,
+  "seme": 1855395,
+  "pacco": "compagni-1",
+  "passi": 7,
+  "parti": [
+   {
+    "testo": "Un po’.",
+    "pausa": 0.12,
+    "ritmo": 1.0250000000000001,
+    "livello": 1.09
+   },
+   {
+    "testo": "Aspettami alla prossima.",
+    "ritmo": 1.105
+   }
+  ]
+ },
+ {
+  "id": "duetto-7-F1-1b",
+  "chiave": "compagno-F/Vado troppo forte?",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "Vado troppo forte?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.01,
+  "seme": 1865202,
+  "pacco": "compagni-1",
+  "passi": 11
+ },
+ {
+  "id": "duetto-8-M4-0",
+  "chiave": "compagno-M/Domani. Oggi mi piace questa.",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "Domani. Oggi mi piace questa.",
+  "umore": "allegro",
+  "lingua": "it",
+  "ritmo": 1.11,
+  "seme": 1859689,
+  "pacco": "compagni-1",
+  "passi": 7,
+  "parti": [
+   {
+    "testo": "Domani!",
+    "pausa": 0.105,
+    "ritmo": 1.0550000000000002,
+    "livello": 1.09
+   },
+   {
+    "testo": "Oggi mi piace questa.",
+    "ritmo": 1.135
+   }
+  ]
+ },
+ {
+  "id": "duetto-8-M4-1",
+  "chiave": "compagno-M/Facciamo la rossa, dopo?",
+  "voce": "M4",
+  "personaggio": "compagno",
+  "testo": "Facciamo la rossa, dopo?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.12,
+  "seme": 1859793,
+  "pacco": "compagni-1",
+  "passi": 7
+ },
+ {
+  "id": "duetto-8-F1-0",
+  "chiave": "compagno-F/Domani. Oggi mi piace questa.",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "Domani. Oggi mi piace questa.",
+  "umore": "allegro",
+  "lingua": "it",
+  "ritmo": 1.11,
+  "seme": 1859682,
+  "pacco": "compagni-1",
+  "passi": 7,
+  "parti": [
+   {
+    "testo": "Domani!",
+    "pausa": 0.105,
+    "ritmo": 1.0550000000000002,
+    "livello": 1.09
+   },
+   {
+    "testo": "Oggi mi piace questa.",
+    "ritmo": 1.135
+   }
+  ]
+ },
+ {
+  "id": "duetto-8-F1-1",
+  "chiave": "compagno-F/Facciamo la rossa, dopo?",
+  "voce": "F1",
+  "personaggio": "compagno",
+  "testo": "Facciamo la rossa, dopo?",
+  "umore": "domanda",
+  "lingua": "it",
+  "ritmo": 1.12,
+  "seme": 1859786,
+  "pacco": "compagni-1",
+  "passi": 7
  }
 ]

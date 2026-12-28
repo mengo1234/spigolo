@@ -32007,6 +32007,282 @@
     2.80021,
     1.47275
    ]
+  ],
+  "agente/Via dalla strada! Andate a est!": [
+   [
+    "ordini-est-ovest",
+    0.0,
+    2.01846
+   ],
+   [
+    "ordini-est-ovest",
+    2.11846,
+    1.77967
+   ]
+  ],
+  "agente/Liberate la strada! Verso ovest!": [
+   [
+    "ordini-est-ovest",
+    3.99812,
+    1.96067
+   ],
+   [
+    "ordini-est-ovest",
+    6.05879,
+    1.90496
+   ]
+  ],
+  "compagno-M/Noleggiati. Quasi quasi li compro.": [
+   [
+    "compagni-0",
+    0.0,
+    1.96071
+   ]
+  ],
+  "compagno-M/Sono nuovi, gli sci?": [
+   [
+    "compagni-0",
+    2.06071,
+    1.125
+   ]
+  ],
+  "compagno-F/Noleggiati. Quasi quasi li compro.": [
+   [
+    "compagni-0",
+    3.28571,
+    1.94333
+   ]
+  ],
+  "compagno-F/Sono nuovi, gli sci?": [
+   [
+    "compagni-0",
+    5.32904,
+    1.095
+   ]
+  ],
+  "compagno-M/Vado io, ma non ridere.": [
+   [
+    "compagni-0",
+    6.52404,
+    1.36821
+   ]
+  ],
+  "compagno-M/Prima vai tu?": [
+   [
+    "compagni-0",
+    7.99225,
+    0.665
+   ]
+  ],
+  "compagno-F/Vado io, ma non ridere.": [
+   [
+    "compagni-0",
+    8.75725,
+    1.38204
+   ]
+  ],
+  "compagno-F/Prima vai tu?": [
+   [
+    "compagni-0",
+    10.23929,
+    0.675
+   ]
+  ],
+  "compagno-M/A sinistra. C’è meno gente.": [
+   [
+    "compagni-0",
+    11.01429,
+    1.52129
+   ]
+  ],
+  "compagno-M/Da che parte passi?": [
+   [
+    "compagni-0",
+    12.63558,
+    1.155
+   ]
+  ],
+  "compagno-F/A sinistra. C’è meno gente.": [
+   [
+    "compagni-0",
+    13.89058,
+    1.595
+   ]
+  ],
+  "compagno-F/Da che parte passi?": [
+   [
+    "compagni-0",
+    15.58558,
+    1.125
+   ]
+  ],
+  "compagno-M/Un po’. In piano non lo sento.": [
+   [
+    "compagni-0",
+    16.81058,
+    1.8275
+   ]
+  ],
+  "compagno-M/Ti fa ancora male il ginocchio?": [
+   [
+    "compagni-0",
+    18.73808,
+    1.525
+   ]
+  ],
+  "compagno-F/Un po’. In piano non lo sento.": [
+   [
+    "compagni-0",
+    20.36308,
+    1.54446
+   ]
+  ],
+  "compagno-F/Ti fa ancora male il ginocchio?": [
+   [
+    "compagni-0",
+    22.00754,
+    1.615
+   ]
+  ],
+  "compagno-M/Sono già giù. Ci aspettano in fondo.": [
+   [
+    "compagni-0",
+    23.72254,
+    1.78871
+   ]
+  ],
+  "compagno-M/Hai sentito gli altri?": [
+   [
+    "compagni-0",
+    25.61125,
+    1.225
+   ]
+  ],
+  "compagno-F/Sono già giù. Ci aspettano in fondo.": [
+   [
+    "compagni-0",
+    26.93625,
+    1.72625
+   ]
+  ],
+  "compagno-F/Hai sentito gli altri?": [
+   [
+    "compagni-0",
+    28.7625,
+    1.225
+   ]
+  ],
+  "compagno-M/Sì. Me l’hai chiesto stamattina.": [
+   [
+    "compagni-1",
+    0.0,
+    1.8975
+   ]
+  ],
+  "compagno-M/Hai chiuso la macchina?": [
+   [
+    "compagni-1",
+    1.9975,
+    1.125
+   ]
+  ],
+  "compagno-F/Sì. Me l’hai chiesto stamattina.": [
+   [
+    "compagni-1",
+    3.2225,
+    1.875
+   ]
+  ],
+  "compagno-F/Hai chiuso la macchina?": [
+   [
+    "compagni-1",
+    5.1975,
+    1.105
+   ]
+  ],
+  "compagno-M/Il destro. Lo scarpone è nuovo.": [
+   [
+    "compagni-1",
+    6.4025,
+    1.675
+   ]
+  ],
+  "compagno-M/Ti fanno male i piedi?": [
+   [
+    "compagni-1",
+    8.1775,
+    1.115
+   ]
+  ],
+  "compagno-F/Il destro. Lo scarpone è nuovo.": [
+   [
+    "compagni-1",
+    9.3925,
+    1.75342
+   ]
+  ],
+  "compagno-F/Ti fanno male i piedi?": [
+   [
+    "compagni-1",
+    11.24592,
+    1.245
+   ]
+  ],
+  "compagno-M/Un po’. Aspettami alla prossima.": [
+   [
+    "compagni-1",
+    12.59092,
+    1.90025
+   ]
+  ],
+  "compagno-M/Vado troppo forte?": [
+   [
+    "compagni-1",
+    14.59117,
+    1.165
+   ]
+  ],
+  "compagno-F/Un po’. Aspettami alla prossima.": [
+   [
+    "compagni-1",
+    15.85617,
+    2.01717
+   ]
+  ],
+  "compagno-F/Vado troppo forte?": [
+   [
+    "compagni-1",
+    17.97333,
+    1.265
+   ]
+  ],
+  "compagno-M/Domani. Oggi mi piace questa.": [
+   [
+    "compagni-1",
+    19.33833,
+    1.76975
+   ]
+  ],
+  "compagno-M/Facciamo la rossa, dopo?": [
+   [
+    "compagni-1",
+    21.20808,
+    1.335
+   ]
+  ],
+  "compagno-F/Domani. Oggi mi piace questa.": [
+   [
+    "compagni-1",
+    22.64308,
+    1.84667
+   ]
+  ],
+  "compagno-F/Facciamo la rossa, dopo?": [
+   [
+    "compagni-1",
+    24.58975,
+    1.125
+   ]
   ]
  },
  "coppie": {

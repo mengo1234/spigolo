@@ -3,6 +3,7 @@
 // tuffo in avanti, sedere a terra, ruzzolone. Poi ci si tira su puntando i bastoni e si rimettono gli sci.
 // Quanto è forte la botta lo dice botta.js (salto, velocità, sci storti, neve): decide lei se è uno scivolone o un ruzzolone lungo, e quanto male fa.
 // La stessa causa non dà sempre la stessa caduta: MODI è il catalogo, `scegliModo` pesa causa, velocità, neve e pendio e scarta le ultime due.
+import { pendio, rotolamento, spazioAValle } from './ruzzolone.js'
 import { impatto, torsione } from './inerzia-caduta.js'
 import { limita } from './corpo.js'
 import { botta, corsaDi, maleDi, rimbalzo } from './botta.js'
@@ -67,6 +68,20 @@ export function aTerra(d, dt) {
   const c = d.caduta; c.v0 ??= Math.max(d.v, 8); const era = c.t, vola = d.aria > 0.06, batte = c.batte ?? 0.45; c.t += dt * ritmo(c); if (vola && era < batte) c.t = Math.max(era, Math.min(c.t, batte - 0.04)) // chi è ancora per aria batte quando tocca, non prima
   c.vero = (c.vero ?? 0) + dt
   c.rotta ??= traverso(d)
+  const stile = stileDi(c)
+  if (stile.da !== undefined) {
+    // In pista il punto arriva dal passo già risolto, inclusi gli urti.
+    // In lezione la coordinata longitudinale è s.
+    const z = d.z ?? -d.s
+    const misurato = Number.isFinite(z) && Number.isFinite(d.x)
+    const metri = misurato ? Math.hypot(d.x - (c.ultimoX ?? d.x), z - (c.ultimoZ ?? z)) : d.v * dt
+    if (dt > 0) {
+      c.ultimoX = d.x; c.ultimoZ = z
+      c.percorso = (c.percorso ?? 0) + Math.min(metri, 42 * dt)
+    }
+    if (!vola) pendio(d, c, dt)
+    rotolamento(c, stile, era, Math.min(metri, 42 * dt), dt)
+  }
   // contro un albero ci si ferma di colpo; in uno scontro quasi; il resto scivola: sulla schiena lontano, con la faccia nella farina ci si pianta
   d.v = Math.max(0, d.v - (5 + d.v) * dt * (c.t < 0.25 ? 1.45 : 1) * freno(c) * (vola ? 0.12 : 1)); d.giro = 0; d.sbando = c.t < 1 ? 1 : 0; d.piega = 0
   c.s = (c.s ?? 0) + d.v * dt
@@ -83,7 +98,7 @@ function colpi(d, c, era, dt) {
     if (c.h <= 0) { const q = -c.vh; c.h = 0; c.vh = undefined; if (q > 0.7) { const f = limita(q / 4, 0.15, 1); c.tocco = f; d.scossa = Math.max(d.scossa ?? 0, 0.5 * f); d.eventi.push({ tipo: 'ribatte', forza: f, soffice: 1 - B.dura }); if (q > 1.5) c.vh = q * 0.46 } }
   }
   // chi ruzzola batte a ogni mezzo giro, finché c'è velocità
-  const S = stileDi(c); if (c.capriole > 1 && c.t > S.da && c.t < S.a) { const g = Math.floor(giri(c, S) * c.capriole * 2); if (g > (c.mezzi ?? 0)) { c.mezzi = g; if (!(c.h > 0.05)) { c.vh = limita(0.14 * d.v * (0.6 + 0.4 * B.dura), 0.5, 2.3); c.h = 0.001 } if (g === 2) male(d, c, dado(c, 41) < 0.5 ? 'braccio' : 'gamba', 0.6 * maleDi(B, dado(c, 42))) } }
+  const S = stileDi(c); if (c.capriole > 1 && !c.assesta && c.t > S.da && c.t < S.a) { const g = Math.floor(giri(c, S) * c.capriole * 2); if (g > (c.mezzi ?? 0)) { c.mezzi = g; if (!(c.h > 0.05)) { c.vh = limita(0.14 * d.v * (0.6 + 0.4 * B.dura), 0.5, 2.3); c.h = 0.001 } if (g === 2) male(d, c, dado(c, 41) < 0.5 ? 'braccio' : 'gamba', 0.6 * maleDi(B, dado(c, 42))) } }
 }
 /** Solo nel mondo aperto, dove si può zoppicare e guarire. In gara ci si rialza e via. */
 function male(d, c, dove, quanto) { if (!d.mondo || c.causa === 'colpo' || quanto < 0.06) return; ferisci(d, { dove, quanto: c.causa === 'valanga' ? quanto * 0.5 : quanto, lato: c.lato * (dado(c, 43) < 0.8 ? 1 : -1) }); c.lento = lentezza(d) }
@@ -324,9 +339,10 @@ export function scegliModo(d, c, modo = d.modo) {
   // Un impatto centrato arresta il busto. Una spalla presa di sbieco
   // cede di lato. Conserviamo le varianti e i modi imposti dagli studi.
   const urto = c.urto
+  const valle = urto ? spazioAValle(d, urto) * (1 - .75 * m) : 0
   const reazione = urto && !modo && G === undefined && (c.causa === 'urto' || c.causa === 'scontro')
     ? Math.abs(urto.lato) > .42
-      ? { fianco: 3, scivola: 2, schiaffo: 1 + f * 2 }
+      ? { fianco: 3, scivola: 2, schiaffo: 1 + f * 2, rotola: 3 * valle, tronco: 5 * valle * va(f,.16,.6) }
       : { botta: 3, rimbalzo: 1 + f, seduta: 2, schiaffo: 1 }
     : null
   c.seme = Math.random(); c.modo = modo ?? pesca(G !== undefined && G < 0.5 ? LEGGERA(m) : G > 0.84 ? PESSIMA(v, m) : reazione ?? P(v, m, r, f, B), U.slice(-2).map((q) => q[0]), Math.random())
@@ -336,6 +352,9 @@ export function scegliModo(d, c, modo = d.modo) {
   c.rialzo = T.rialzo ?? (T.svelto ? 'svelto' : pesca(Object.fromEntries(rialzi(T.fine, c.sci.length > 0, T.stordito).map((n) => [n, 1])), U.slice(-1).map((q) => q[1]), Math.random()))
   c.frena = (T.frena ?? 1) * (1 + 0.7 * m) * (1 - 0.35 * (d.gelo ?? 0)) * (1 - 0.3 * r); U.push([c.modo, c.rialzo]); if (U.length > 4) U.shift()
   c.batte = T.batte; c.tocca = T.tocca; c.su0 = rimbalzo(B) * (T.capriole ? 0.55 : 1) * (0.8 + 0.4 * dado(c, 44)); c.giace = T.svelto ? 0 : 2 * limita((f - 0.3) / 0.8, 0, 1) * (0.7 + 0.6 * dado(c, 45)); c.lento = 1
+  // La parete ha già tolto la componente normale della velocità.
+  // Se si rotola lungo il bordo, è la neve a frenare la parte rimasta.
+  if (valle && T.rotoli && !T.capriole) c.secco = 1.15 - .27 * valle
   if (T.ruzzola) { // si ruzzola finché c'è velocità: i giri vengono dai metri, il tempo dal freno della neve
     const C = corsaDi(v, freno(c)), n = Math.max(1, Math.round(C.metri / (T.ruzzola * (0.85 + 0.3 * dado(c, 46))))); c.dura = limita(C.tempo, 0.9, 4.6); if (T.capriole) { c.capriole = Math.min(n, Math.floor(c.dura / .78) || 1); c.rotoli = 0 } else { c.rotoli = Math.min(n, Math.floor(c.dura / .68) || 1); c.capriole = 0 }
   }
@@ -350,6 +369,7 @@ function ritmo(c) {
 }
 /** A che punto dei giri si è, 0..1: veloci all'inizio, poi si spengono. */
 export function giri(c, S) {
+  if (c.faseRotolo !== undefined) return c.faseRotolo
   const u = limita((c.t - S.da) / (S.a - S.da), 0, 1)
   // Accelerazione iniziale breve e arresto tangente alla posa a terra.
   return u * u * (3 - 2 * u) + 1.7 * u * u * (1 - u) ** 2
@@ -415,9 +435,16 @@ function gira(F, perno, u, ang) {
 }
 /** Niente sotto la neve: se una parte del corpo ci entrerebbe, il corpo intero le passa sopra. */
 function appoggia(F, c) {
-  const su = unita(F.su), petto = piu(F.a, su, 0.47), x = vetto(unita(F.fr), su), testa = piu(piu(F.a, su, 0.8), F.fr, 0.05)
-  let sotto = Math.min(F.a[1] - 0.14, petto[1] - 0.13, testa[1] - 0.13, petto[1] + x[1] * 0.2 - 0.075, petto[1] - x[1] * 0.2 - 0.075)
-  if (c?.B) { const dt = limita(c.vero - (c.quando ?? 0), 0, 0.1); c.quando = c.vero; c.spinto = sotto < 0 ? Math.min(-sotto, (c.spinto ?? 0) + 3.4 * dt) : 0; sotto = -c.spinto } // la spalla può entrare un attimo nella neve: meglio che un corpo che scatta in su
+  const su = unita(F.su), petto = piu(F.a, su, 0.47), x = vetto(unita(F.fr), su), testa = piu(piu(F.a, su, 0.8), unita(F.fr), 0.05)
+  let sotto = Math.min(F.a[1] - 0.14, petto[1] - 0.13, testa[1] - 0.13, petto[1] + x[1] * 0.2 - 0.095, petto[1] - x[1] * 0.2 - 0.095)
+  // Contatto unilaterale. Il vincolo vale subito in compressione,
+  // il rilascio si smorza quando cambia il punto d'appoggio.
+  if (c?.B) {
+    const dt = limita((c.vero ?? c.t) - (c.quando ?? 0), 0, .1)
+    c.quando = c.vero ?? c.t
+    c.spinto = Math.max(0, -sotto, (c.spinto ?? 0) - 5 * dt)
+    sotto = -c.spinto
+  }
   if (sotto < 0) { F.a[1] -= sotto; for (const n of ['m', 'p']) for (const q of F[n]) q[1] -= sotto * 0.8 }
   for (const q of F.p) q[1] = Math.max(q[1], 0.06); for (const q of F.m) q[1] = Math.max(q[1], 0.07)
 }
@@ -465,7 +492,7 @@ export function posaCaduta(p, c) {
     if (rot) { // braccia e gambe si raccolgono, se no non si rotola
       C.m = C.m.map((q, i) => misto(q, piu(piu(C.a, su, 0.5), piu([(i ? 0.24 : -0.24), 0.06, 0], fr, 0.24)), 0.55 * stretto * largo)); C.p = C.p.map((q, i) => misto(q, piu(piu(C.a, su, -0.6), fr, 0.2 + 0.16 * i), 0.5 * stretto * largo))
     }
-    if (cap) { C.a = piu(C.a, [0, 0.42 * (c.B ? Math.sin(Math.PI * u) : largo) * (1 - 0.6 * u), 0]); const sb = (stile.obliquo ?? 0.25) * (0.5 + dado(c, 48)) * L * Math.sin(Math.PI * u); gira(C, piu(C.a, su, 0.2), unita([1, 0.25 * sb, sb]), -Math.PI * 2 * cap * corsa) }
+    if (cap) { C.a = piu(C.a, [0, 0.42 * (c.B ? Math.sin(Math.PI * u) : largo) * (c.faseRotolo === undefined ? 1 : sfuma(c.giriFatti / .2) * (1 - sfuma((c.assesta?.t ?? 0) / .42))) * (1 - 0.6 * u), 0]); const sb = (stile.obliquo ?? 0.25) * (0.5 + dado(c, 48)) * L * Math.sin(Math.PI * u); gira(C, piu(C.a, su, 0.2), unita([1, 0.25 * sb, sb]), -Math.PI * 2 * cap * corsa) }
     if (rot) { const asse = unita(C.su); gira(C, C.a, asse, -L * Math.PI * 2 * rot * corsa) }
   }
   // Il bacino prende il colpo prima di mani e piedi. L'asse della
@@ -480,11 +507,12 @@ export function posaCaduta(p, c) {
   }
   const verso = (c.rotta ?? 0) - RIPOSO * L
   const fermo = limita(verso, -1.45, 1.45) * (U ? .28 + .72 * limita(Math.abs(U.vt) / 10, 0, 1) : 1)
-  const traverso = fermo * sfuma((c.t - .12) / 1.45)
+  const corsaLibera = c.percorso === undefined ? 1 : limita(c.percorso / 4, 0, 1)
+  const traverso = fermo * corsaLibera * sfuma((c.t - .12) / 1.45)
   const angolo = limita(traverso + torsione(c, stile), -1.65, 1.65) * (1 - sfuma((c.t - 2.1) / 1.18))
   gira(C, C.a, [0, 1, 0], angolo)
-  appoggia(C, c); if (c.h > 0) { C.a[1] += c.h; for (const n of ['m', 'p']) for (const q of C[n]) q[1] += c.h } molleggia(c, C, forza)
   if (c.giace > 0.05) C.a[1] += 0.012 * Math.sin((c.vero ?? 0) * 5.2) * sfuma((c.t - 1) / 0.2) * (1 - sfuma((c.t - 1.9) / 0.2)) // giù, col fiatone
+  appoggia(C, c); if (c.h > 0) { C.a[1] += c.h; for (const n of ['m', 'p']) for (const q of C[n]) q[1] += c.h } molleggia(c, C, forza)
   // storditi dalla botta, e prima di ripartire ci si scrolla la neve di dosso
   C.te[1] += 17 * Math.sin((c.t - 2.35) * 17) * sfuma((c.t - 2.35) / 0.12) * (1 - sfuma((c.t - 2.75) / 0.2))
   // sci e bastoni persi: scivolano per conto loro e si fermano accanto, già di traverso, dove poi li riprendi

@@ -104,7 +104,7 @@ export function cadutaTavola(c, F) {
   // scivolando la tavola si mette di traverso, chi più chi meno, col corpo a monte; chi ruzzola lo fa solo alla fine. Per ripartire si torna a guardare la discesa
   const lato = c.punte || chiavi.at(-3) === DALLE_GINOCCHIA[0] ? -1 : 1, inizio = gira ? (S.a ?? 1.2) - 0.1 : 0.15
   const traverso = lato * (82 - 26 * D(16)) * dolce(inizio, inizio + 1, t)
-  const spazio = c.urto ? .28 + .72 * Math.min(1, Math.abs(c.urto.vt) / 10) : 1
+  const spazio = c.percorso !== undefined ? limita(c.percorso / 4, 0, 1) : c.urto ? .28 + .72 * Math.min(1, Math.abs(c.urto.vt) / 10) : 1
   f.gira = limita(traverso * spazio + torsione(c, S) * 180 / Math.PI, -95, 95) * (1 - dolce(2.1, 3.36, t))
   return f
 }
@@ -137,9 +137,9 @@ export function ruzzolaTavola(g, c, P) {
   if (lungo) { // le gambe salgono da sole: il corpo si inclina attorno alla spalla finché la tavola passa
     const manca = gira ? limita(-(basso(tavola, 1) + alto + 0.1), 0, 0.75) : 0; c.tiltT = (c.tiltT ?? 0) + (Math.asin(limita(manca / 0.95, 0, 0.8)) - (c.tiltT ?? 0)) * (1 - Math.exp(-dt * 14)); const verso = Math.sign(tavola[0].x - petto.x) || -1
     if (c.tiltT > 0.002) { Q2.setFromAxisAngle(Z, verso * c.tiltT); W.copy(petto).sub(P0).applyQuaternion(Q); const giu = W.clone().sub(W.clone().applyQuaternion(Q2)); Q.premultiply(Q2); alto = Math.max(alto + giu.y, -basso(punti)) }
-  } else alto = Math.max(alto, -basso(tavola, 1) - 0.08)
+  } else alto = Math.max(alto, -basso(tavola, 1))
   // l'altezza cambia svelta ma senza scatti, e quello che resta si spegne dopo l'ultimo giro
-  const vuole = gira ? alto - P0.y : 0; c.scartoT = (c.scartoT ?? 0) + (vuole - (c.scartoT ?? 0)) * (1 - Math.exp(-dt * 15)); if (gira) c.scartoT = Math.max(c.scartoT, vuole - 0.1)
+  const vuole = gira ? alto - P0.y : 0; c.scartoT = (c.scartoT ?? 0) + (vuole - (c.scartoT ?? 0)) * (1 - Math.exp(-dt * 15)); if (gira) c.scartoT = Math.max(c.scartoT, vuole, -basso(tavola, 1) - P0.y)
   g.updateMatrixWorld(); const base = g.quaternion.clone(), sposta = P0.clone().sub(P0.clone().applyQuaternion(Q)); sposta.y += c.scartoT
   g.position.add(sposta.applyQuaternion(base)); g.quaternion.multiply(Q); g.position.y += c.h ?? 0; g.updateMatrixWorld(true)
 }

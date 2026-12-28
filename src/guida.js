@@ -121,7 +121,17 @@ export class Guida {
     this.fermo = 0; this.da = null; return this.rientro(d)
   }
   rientro(d) {
-    const R = this.rete, n = this.campo ? [60, 200, 500, 1500].reduce((m, r) => (m >= 0 ? m : R.vicino(d.x, d.z, r, this.campo)), -1) : -1; if (n < 0) return null
+    const R = this.rete; let n = this.campo ? [60, 200, 500, 1500].reduce((m, r) => (m >= 0 ? m : R.vicino(d.x, d.z, r, this.campo)), -1) : -1; if (n < 0) return null
+    // Se il bordo del bosco ci rimanda nello stesso punto della pista
+    // il rientro successivo segue la freccia di un tratto. Mai oltre un impianto.
+    if (this.chiave === 'rifugio') {
+      const q = this.ultimoRientro
+      if (q?.campo === this.campo && Math.hypot(R.X[n]-q.x,R.Z[n]-q.z)<23) {
+        const prossimo = this.campo.dopo[n]
+        if (prossimo>=0 && R.P[n]>=0 && R.P[prossimo]>=0 && Math.hypot(R.X[n]-R.X[prossimo],R.Z[n]-R.Z[prossimo])<=32) n=prossimo
+      }
+      this.ultimoRientro={campo:this.campo,x:R.X[n],z:R.Z[n]}
+    } else this.ultimoRientro=null
     const k = this.campo.dopo[n], m = k >= 0 && R.P[n] >= 0 ? [R.X[k], R.Z[k]] : [this.campo.mete[this.campo.quale[n]].x, this.campo.mete[this.campo.quale[n]].z]
     return [R.X[n], R.Z[n], Math.atan2(m[0] - R.X[n], R.Z[n] - m[1])]
   }

@@ -70,7 +70,7 @@ const TEMPO = /* glsl */`${BORDI}${PASSI_CORPO}
     vec4 h=passato(era); float f=fuori(y(h.rgb),m,s);
     ivec2 e0=ivec2(era*uOut), E=ivec2(uOut)-1; float n=mod(texelFetch(tPrima,clamp(e0,ivec2(0),E),0).a,16.)*vale; // nel passato è scritto anche di chi era il punto: 16 in più = del corpo
     #define SUO(x,y) texelFetch(tPrima,clamp(e0+ivec2(x,y),ivec2(0),E),0).a
-    if(!corpo && min(min(SUO(-2,0),SUO(2,0)),min(SUO(0,-2),SUO(0,2)))>=16.) n*=.08; // qui c'era il corpo e se n'è andato: lo sfondo riparte da capo, senza aloni
+    if(!corpo && max(SUO(0,0),max(max(SUO(-1,0),SUO(1,0)),max(SUO(0,-1),SUO(0,1))))>=16.) n*=.08; // qui c'era il corpo e se n'è andato: lo sfondo riparte da capo, senza aloni
     vec3 c=y(h.rgb), tenuto=rgb(m+(c-m)/max(1.,f)); n*=1./(1.+max(0.,f-1.)*1.2); // più il passato stona, meno pesa
     float a=max(peso/(n+peso+1e-4),.045*peso); vec3 somma=mix(tenuto,qui,a); float fido=smoothstep(.3,1.8,n);
     gl_FragColor=vec4(mix(solo,somma,fido),min(n+max(peso,.35),14.)+(corpo?16.:0.));
