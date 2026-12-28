@@ -3,6 +3,7 @@
 import * as THREE from 'three'
 import { officina as O } from './folla.js'
 import { DIVISA, mosseServizio, P, preparaFigure, SERVIZIO } from './figure-azione.js'
+import { sgombero } from './rinforzi.js'
 import { Caccia } from './inseguimento.js'
 import { Elicottero, Motoslitta } from './mezzi.js'
 import { orme } from './orme-mezzi.js'
@@ -59,6 +60,7 @@ export class Carabinieri {
     else {
       const A = this.arresto, v = u.v, c = limita(u.curva * 1.15, -1, 1), r = 1 - Math.abs(c), t = n.t
       if (A && (u === A.guardia || u === A.agente)) { if (u.arrivato) { if (u === A.guardia) T[P.mira] = 1; else if (A.t > DURA.mani) T[P.manette] = 1; else T[P.alt] = 1 } else T[P.fermo] = 1 }
+      else if (u.varco && v<3) T[P.alt]=1
       else if (u.mira > 0 || n.lampo > -0.25) { if (v < 2.5) T[n.lampo > -0.12 && n.lampo < 0.06 ? P.rincula : P.mira] = 1; else T[P.miraSci] = 1; k = 13 }
       else if (v < 1.2) { if (this.caccia.stato === 'insegue' && l < 14) T[P.alt] = 1; else if ((t + n.i * 2.7) % 9 < 3.4) T[P.radio] = 1; else T[P.fermo] = 1 }
       else if (v < 5.2 && (u.pend ?? 0) < 0.06) { const b = 0.5 + 0.5 * Math.sin(t * 8.8); T[P.spingeA] = b; T[P.spingeB] = 1 - b }
@@ -66,14 +68,14 @@ export class Carabinieri {
     }
     if (!u.terra) {
       n.vc = u.v
-      if (u.tipo === 'moto') { const m = u.mezzo ?? (u.mezzo = this.slitta()); m.passo(dt, u, l < 90 ? this.az.scena?.fxAp.sp : null); if (n.g.parent !== m.telaio) { m.telaio.add(n.g); n.corpo.rotation.set(0, 0, 0); n.corpo.position.set(0, 0, 0) } n.g.position.set(0, 0, 0); n.g.quaternion.identity(); n.corpo.rotation.z = -limita(u.curva ?? 0, -1, 1) * 0.07; n.x = u.x; n.z = u.z; n.yaw = u.yaw }
+      if (u.tipo === 'moto') { const m = u.mezzo ?? (u.mezzo = this.slitta(!!u.esercito)); m.passo(dt, u, l < 90 ? this.az.scena?.fxAp.sp : null); if (n.g.parent !== m.telaio) { m.telaio.add(n.g); n.corpo.rotation.set(0, 0, 0); n.corpo.position.set(0, 0, 0) } n.g.position.set(0, 0, 0); n.g.quaternion.identity(); n.corpo.rotation.z = -limita(u.curva ?? 0, -1, 1) * 0.07; n.x = u.x; n.z = u.z; n.yaw = u.yaw }
       else { G.posa(n, u.x, u.z, u.yaw, 0.035); const sp = this.az.scena?.fxAp.sp; if (sp && l < 55 && Math.abs(u.curva) > 0.35 && u.v > 6) for (let q = 0; q < 2; q++) { const s = Math.sign(u.curva); sp.lancia(u.x, u.y + 0.06, u.z, -Math.cos(u.yaw) * s * caso(1.5, 4) + Math.sin(u.yaw) * u.v * 0.3, caso(0.8, 2.6), Math.sin(u.yaw) * s * caso(1.5, 4) + Math.cos(u.yaw) * u.v * 0.3, q ? 0.3 : 0.045, q) } }
       if (n.arma.visible) { const s = u.tipo === 'moto' ? [-0.06, 1.42, 0.34] : u.v < 2.5 || this.arresto ? [-0.005, 1.42, 0.6] : [-0.1, 1.31, 0.82]; n.arma.position.set(...s) }
     }
     const f = Math.min(1, dt * k), w = n.w, m = n.maglie[0].morphTargetInfluences; for (let i = 0; i < SERVIZIO; i++) { w[i] += (T[i] - w[i]) * f; if (i) m[i - 1] = w[i] } G.pesi(n, m); const o = l < 45; if (n.ombra !== o) { n.ombra = o; for (const q of n.maglie) q.castShadow = o }
     const c = this.az.scena?.c.position, chi = (this.agenti ??= [5, 12, 23].map((seme, i) => ({ nome: `agente${i}`, spec: divisa(seme), colori: COLORI_DIVISA, mosse: (this.punti ??= puntiDi(mosseServizio())) })))[n.i % 3]; if (c) this.veri.veste(n, chi, w, Math.hypot(u.x - c.x, u.y + 1 - c.y, u.z - c.z), dt) // da vicino il corpo con le ossa
   }
-  slitta() { let m = this.moto.find((q) => q.libera); if (!m) { m = new Motoslitta(this.M.scena, (x, z) => this.T.altezza(x, z)); m.orme = this.M.altezza ? orme(this.M) : null; this.moto.push(m) } m.libera = false; return m }
+  slitta(esercito=false) { let m = this.moto.find((q) => q.libera && !!q.esercito===esercito); if (!m) { m = new Motoslitta(this.M.scena, (x, z) => this.T.altezza(x, z), esercito); m.esercito=esercito; m.orme = this.M.altezza ? orme(this.M) : null; this.moto.push(m) } m.libera = false; return m }
 
   /** Colpito da te. L'elicottero incassa e dopo un po' se ne va fumando; dalla motoslitta si cade, e lei prosegue da sola. */
   colpito(u, e, S) {
@@ -87,20 +89,28 @@ export class Carabinieri {
   // ───────── Un passo
   passo(S, dt, A) {
     const d = S.d, C = this.caccia; this.d = d; this.S = S; this.A = A; if (this.fermi) { this.fermi = false } if (this.buio > 0 && !this.arresto) this.buio = Math.max(0, this.buio - dt * 1.4)
+    const T=this.M.paese?.traffico
+    if (T) T.allarme=!this.arresto && C.stelle>=2 && C.ultimo ? {x:C.ultimo.x,z:C.ultimo.z,stelle:C.stelle} : null
     if (this.arresto) return this.scena(S, dt, A)
     // le mani in alto da comando (dal corpo: `maniSu`)
     if (this.alzate) { this.alzate += dt; if (this.alzate > 0.7) { this.alzate = 0; C.resa(this.come(d)) } }
     if (!C.stelle && !C.unita.length && !C.voci.length) { if (this.abbandonate.length) this.resti(dt, d); this.suona(dt, d); C.passo(dt, this.come(d)); return }
     if (!this.pronti) { C.t += dt; for (const v of C.voci) v.t = Math.max(v.t, C.t + 0.3); return } this.az.gare.tregua = Math.max(this.az.gare.tregua ?? 0, 1) // ricercati non si parte per una gara
+    sgombero(this,this.M.paese)
     C.passo(dt, this.come(d)); this.fatti(S, A); for (const u of this.vestiti ?? []) if (!C.unita.includes(u)) this.lascia(u); this.vestiti = [...C.unita]
     if (this.arresto) return; this.vesteTutti(dt, d); this.resti(dt, d); this.suona(dt, d)
   }
   vesteTutti(dt, d) { this.lista = this.caccia.unita; for (const u of this.lista) { u.vivo = true; if (u.tipo === 'eli') this.vola(u, dt, d); else { this.veste(u, dt, d); u.raggio = u.tipo === 'moto' ? 0.55 : 0.36; u.alto = u.tipo === 'moto' ? 1.6 : 1.8 } } if (this.eli && !this.lista.some((u) => u.tipo === 'eli')) { this.eli.togli(); this.eli = null } }
-  vola(u, dt, d) { const E = this.eli ??= new Elicottero(this.M.scena, (x, z) => this.T.altezza(x, z)), c = u.vede ? d : this.caccia.ultimo ?? d; E.passo(dt, u, c, this.az.scena?.fxAp.sp, this.az.scena?.c.position); u.y = E.y - 0.2; u.raggio = 1.5; u.alto = 2.6; if (u.fuma) this.az.granate.fumo?.lancia(0, u.x, E.y + 2.4, u.z, caso(-1, 1), 1, caso(-1, 1), 1.2, 2.2, 0.12, 0.12, 0.13) }
+  vola(u, dt, d) { const E = this.eli ??= new Elicottero(this.M.scena, (x, z) => this.T.altezza(x, z), !!u.esercito), c = u.vede ? d : this.caccia.ultimo ?? d; E.passo(dt, u, c, this.az.scena?.fxAp.sp, this.az.scena?.c.position); u.y = E.y - 0.2; u.raggio = 1.5; u.alto = 2.6; if (u.fuma) this.az.granate.fumo?.lancia(0, u.x, E.y + 2.4, u.z, caso(-1, 1), 1, caso(-1, 1), 1.2, 2.2, 0.12, 0.12, 0.13) }
   resti(dt, d) { for (let i = this.abbandonate.length - 1; i >= 0; i--) { const q = this.abbandonate[i], { m, u } = q, rol = this.M.urti?.slitta(q, d, dt) ?? 0; u.v = Math.max(0, u.v - dt * 3.2); const x = u.x + Math.sin(u.yaw) * u.v * dt, z = u.z + Math.cos(u.yaw) * u.v * dt; if (this.T.urto(x, z)) u.v = 0; else { u.x = x; u.z = z } m.passo(dt, u, null); m.telaio.rotation.z += rol; if (Math.hypot(u.x - d.x, u.z - d.z) > 110) { m.g.visible = false; m.libera = true; this.abbandonate.splice(i, 1) } } }
   come(d) { return Object.assign(this.D ??= {}, { x: d.x, z: d.z, v: d.v, rotta: d.rotta, caduta: !!d.caduta, immune: d.immune, giro: d.giro, nascosto: this.S?.giro?.salita ? 'su' : this.az.giochi.percorsi.attiva ? 'via' : null, tuta: this.az.vestiti?.() }) }
   suona(dt, d) {
     let s = 0, m = 0, e = 0; for (const u of this.caccia.unita) { const l = Math.hypot(u.x - d.x, u.z - d.z), k = 1 / (1 + (l / 26) ** 2); if (u.tipo === 'moto' && !u.terra) { m = Math.max(m, k * (0.35 + u.v / 24)); s = Math.max(s, k) } if (u.tipo === 'eli') e = Math.max(e, 1 / (1 + (l / 70) ** 2)) } if (this.caccia.stelle >= 3 && this.caccia.stato === 'insegue') s = Math.max(s, 0.25)
+    const T=this.M.paese?.traffico
+    if (T?.allarme) for(const c of T.auto) if(c.servizio) {
+      const l=Math.hypot(c.x-d.x,c.z-d.z)
+      s=Math.max(s,(.35+.65*Math.min(1,c.v/6))/(1+(l/34)**2))
+    }
     const v = this.volumi; [s, m, e].forEach((q, i) => (v[i] += (q - v[i]) * Math.min(1, dt * 3))); if (v[0] + v[1] + v[2] > 0.002 || this.suona_) this.suoni.fondo(...v.map((q) => (q < 0.002 ? 0 : q))); this.suona_ = v[0] + v[1] + v[2] > 0.002
   }
 
@@ -109,6 +119,10 @@ export class Carabinieri {
     const d = S.d, C = this.caccia
     for (const e of C.eventi.splice(0)) {
       if (e.tipo === 'stelle') { this.stelle = e.stelle; vivo.manda('ricercato', { stelle: e.stelle }); if (e.su) this.suoni.radio(); this.az.riquadro.stelle(e.stelle, e.su) }
+      else if (e.tipo === 'arriva' && e.u.esercito) {
+        this.suoni.radio()
+        A.avviso?.(e.u.tipo==='eli' ? 'Esercito · elicottero in arrivo' : 'Esercito · motoslitta in arrivo','male',2200)
+      }
       else if (e.tipo === 'alt') { this.suoni.fischietto(); this.parla(e.u, uno(['Alt! Carabinieri!', 'Carabinieri. Si fermi.', 'Alt! Si fermi!'])) }
       else if (e.tipo === 'avviso') { this.suoni.fischietto(); this.parla(e.u, 'Si fermi o sparo!') }
       else if (e.tipo === 'ritrovato') { this.suoni.fischietto(); this.parla(C.vicina(d), 'È lì, sulla pista.') } else if (e.tipo === 'perso') { this.parla(C.vicina(d), uno(['Non si vede più.', 'Contatto perso.', 'Cercate nel bosco.'])); this.suoni.radio() }
@@ -177,8 +191,8 @@ export class Carabinieri {
   // ───────── Seggiovia, gare, chiusura, cartina
   salita(S, dt, A) { this.d = S.d; this.S = S; this.A = A; const C = this.caccia; if (!C.stelle && !C.unita.length) return this.suona(dt, S.d); C.passo(dt, { ...this.come(S.d), nascosto: 'su' }); this.fatti(S, A); for (const u of this.vestiti ?? []) if (!C.unita.includes(u)) this.lascia(u); this.vestiti = [...C.unita]; this.vesteTutti(dt, S.d); this.suona(dt, S.d) }
   /** In gara l'inseguimento sta fermo e non si vede. */
-  fermo() { if (this.fermi) return; this.fermi = true; for (const u of this.caccia.unita) this.lascia(u); this.caccia.unita.length = 0; if (this.eli) { this.eli.togli(); this.eli = null } this.volumi.fill(0); if (this.suona_) this.suoni.fondo(0, 0, 0); this.suona_ = false }
-  congeda() { for (const u of this.caccia.unita) this.lascia(u); for (const q of this.abbandonate) { q.m.g.visible = false; q.m.libera = true } this.abbandonate.length = 0; if (this.eli) { this.eli.togli(); this.eli = null } this.caccia.azzera(); this.vestiti = []; this.lista = []; this.stelle = 0 }
+  fermo() { if(this.M.paese?.traffico) this.M.paese.traffico.allarme=null; if (this.fermi) return; this.fermi = true; for (const u of this.caccia.unita) this.lascia(u); this.caccia.unita.length = 0; if (this.eli) { this.eli.togli(); this.eli = null } this.volumi.fill(0); if (this.suona_) this.suoni.fondo(0, 0, 0); this.suona_ = false }
+  congeda() { if(this.M.paese?.traffico) this.M.paese.traffico.allarme=null; for (const u of this.caccia.unita) this.lascia(u); for (const q of this.abbandonate) { q.m.g.visible = false; q.m.libera = true } this.abbandonate.length = 0; if (this.eli) { this.eli.togli(); this.eli = null } this.caccia.azzera(); this.vestiti = []; this.lista = []; this.stelle = 0 }
   azzera() { this.congeda(); if (this.arresto) { this.arresto = null; vivo.lascia('arresto') } this.buio = 0; this.alzate = 0; this.volumi.fill(0); if (this.suona_) this.suoni.fondo(0, 0, 0); this.suona_ = false }
   /** Sulla cartina: la zona dove ti cercano, e chi ti cerca. */
   mappa(tela, mappa, x, z) {
