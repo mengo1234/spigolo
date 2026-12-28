@@ -1,13 +1,14 @@
 // La storia in movimento: chi ha qualcosa da chiederti, la missione in corso con i suoi punti di ripresa, i tentativi, i finali, i lavoretti.
 // Solo logica (la provano anche senza schermo): quello che si vede e si sente passa da `H`, l'ospite, che è copione.js.
 import { MISSIONI, FINALI, LAVORETTI } from './trama.js'
+import { PRESENZE, daThea } from './trama-valquieta.js'
 import { PERSONE, PASSANTI } from './personaggi.js'
 import { creaTappa } from './imprese.js'
 import { Comparsa, posto, lungo } from './comparse.js'
 
 const limita = (x, a, b) => Math.min(b, Math.max(a, x)), numero = (v, a, b, se) => (Number.isFinite(v) ? limita(v, a, b) : se), oggetto = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
 export const missione = (id) => MISSIONI.find((m) => m.id === id)
-const TECNICHE = ['lama', 'calma', 'strette', 'freno', 'tonde', 'salti', 'uovo'], SCELTE = { fonduta: [0, 1], milo: [0, 1] }
+const TECNICHE = ['lama', 'calma', 'strette', 'freno', 'tonde', 'salti', 'uovo'], SCELTE = { fonduta: [0, 1], milo: [0, 1], registro: [0, 1], nastro: [0, 1] }
 
 /** Rimette in sesto il salvataggio, qualunque cosa ci sia dentro: quello che non si capisce si butta, il resto resta. */
 export function ripara(io) {
@@ -19,10 +20,11 @@ export function ripara(io) {
   for (const k of TECNICHE) if (Number.isFinite(oggetto(v.tecnica)[k])) T.tecnica[k] = limita(v.tecnica[k], 0, 1)
   for (const k of Object.keys(FINALI)) if (oggetto(v.fini)[k] && T.fatte.finale) T.fini[k] = 1
   if (T.fini[v.fine]) T.fine = v.fine; else if (T.fatte.finale) { T.fine = Object.keys(T.fini)[0] ?? null; if (!T.fine) delete T.fatte.finale }
-  const o = oggetto(v.ora), M = missione(o.id); if (M && M.dopo.every((q) => T.fatte[q])) { const i = Math.round(numero(o.tappa, 0, M.tappe.length - 1, 0)); T.ora = { id: M.id, tappa: i, s: numero(o.s, 0, 5000, 0), arrivo: ['corda'].includes(o.arrivo) ? o.arrivo : null } }
+  const o = oggetto(v.ora), M = missione(o.id); if (M && M.dopo.every((q) => T.fatte[q])) { const arrivo = ['corda'].includes(o.arrivo) ? o.arrivo : null; let i = Math.round(numero(o.tappa, 0, M.tappe.length - 1, 0)); while (i > 0 && M.tappe[i].se && !M.tappe[i].se({ scelte: T.scelte, fatte: T.fatte, arrivo })) i-- /* un punto del ramo che non hai scelto: si torna prima del bivio */; T.ora = { id: M.id, tappa: i, s: numero(o.s, 0, 5000, 0), arrivo } }
   for (const [k, g] of Object.entries(oggetto(v.gente)).slice(-40)) if (g && typeof g === 'object') T.gente[k.slice(0, 16)] = { b: numero(g.b, -3, 3, 0), t: numero(g.t, 0, 1e15, 0), perche: typeof g.perche === 'string' ? g.perche.slice(0, 20) : '' }
   for (const k of Object.keys(LAVORETTI)) if (Number.isFinite(oggetto(v.volte)[k])) T.volte[k] = Math.round(limita(v.volte[k], 0, 9999))
   if (v.invito) T.invito = 1 // Toni si è già presentato
+  if (v.turno) T.turno = 1 // la Brandner ha già chiamato
   io.trama = T; return T
 }
 
@@ -68,13 +70,26 @@ export class Storia {
     return g ? { x: g.x, z: g.z, nome: g.M.titolo, figura: 'persona', chiave: `chi:${g.chiave}` } : null
   }
 
+  // ───────── quello che le tue scelte hanno lasciato sulla montagna
+  /** Chi c'è da quando hai deciso a chi dare la cassetta, con le sue cose: { C, x, z, cose }. Prima di allora, niente. */
+  presenza() {
+    const T = this.T; if (!T.fatte.nastro) return null
+    const chi = daThea(T) ? 1 : 0; if (this.lui?.quale === chi) return this.lui
+    const Q = PRESENZE[chi], via = this.H.vie[Q.pista]; if (!via) return null
+    const w = via.w / 2, P = posto(via, Q.s, Math.min(Q.lato, w - 2)), rotta = Math.atan2(P.tz, P.tx) // guarda la pista, di fianco
+    const cose = Q.cose.map((c, n) => { const p = posto(via, Q.s + c.ds, Math.min(Q.lato, w - 2) + c.dl), r = Math.atan2(p.tx, -p.tz); return { tipo: c.tipo, n, s: 0, largo: 1.6, x: p.x, z: p.z, tx: p.tx, tz: p.tz, rotta: c.tipo === 'baracchino' ? r - 1.57 : r, resta: true } })
+    return (this.lui = { quale: chi, Q, x: P.x, z: P.z, rotta, cose, C: new Comparsa(PERSONE[Q.chi], { x: P.x, z: P.z, rotta }) })
+  }
+  /** La saluti: due parole, diverse la volta dopo. */
+  parlaPresenza(poi = () => {}) { const p = this.presenza(); if (!p || this.ora) return false; const x = this.ricordi(null); x.detto = p.detto; p.detto = true; this.H.apri(p.Q.dice, { [p.Q.chi]: p.C }, x, () => { Object.assign(p.C, { x: p.x, z: p.z, rotta: p.rotta, gira: null, gesto: null, y: null, via: null, fa: 'fermo' }); poi() }); return true }
+
   // ───────── la missione
   propone(g) {
     const { H, T } = this, M = g.M, riprende = T.ora?.id === M.id && T.ora.tappa > 0; this.x = this.ricordi(M); this.x.accetta = false
     const copione = riprende ? [[M.chi, 'Riprendiamo da dove eravamo?', { g: 'annuisce' }], { scelte: [['no', 'Dopo', 'no'], ['via', 'Riprendo', 'si']], muto: 'no' }, '#si', { fa: 'accetta' }, '>fine', '#no', [M.chi, 'Quando vuoi. Sono qui.', { g: 'spalle' }]] : M.proposta
     H.apri(copione, { [M.chi]: g.C }, this.x, () => { if (this.x.accetta) this.parte(g, riprende ? T.ora.tappa : 0); else this.no.set(g.chiave, { via: false }) }, { giraTi: g })
   }
-  ricordi(M) { const T = this.T, S = this; return { scelte: T.scelte, tecnica: T.tecnica, fine: T.fine, errori: 0, volte: T.volte, tu: this.H.tu, arrivo: T.ora?.arrivo ?? null, fa(che, q) { if (che === 'accetta') this.accetta = true; else if (che === 'ricorda') { T.scelte[q.cosa] = q.vale; S.H.salva() } else if (che === 'finisci') this.finisci = q.come } } }
+  ricordi(M) { const T = this.T, S = this; return { scelte: T.scelte, fatte: T.fatte, tecnica: T.tecnica, fine: T.fine, errori: 0, volte: T.volte, tu: this.H.tu, arrivo: T.ora?.arrivo ?? null, fa(che, q) { if (che === 'accetta') this.accetta = true; else if (che === 'ricorda') { T.scelte[q.cosa] = q.vale; S.H.salva() } else if (che === 'finisci') this.finisci = q.come } } }
   parte(g, i = 0) {
     if (this.ora || !this.H.occupa()) return false
     const M = g.M; if (i === 0) { this.T.ora = null } this.ora = { g, M, i, errori: 0, cadute: 0, voti: [], x: this.ricordi(M) }; if (i === 0) this.ora.x.arrivo = null
@@ -94,6 +109,8 @@ export class Storia {
     if (da === 'qui') { da = prima && T.ora?.s ? T.ora.s : dove; da = Math.min(da, via.lunga - q.per - 30); a = da + q.per; O.s = T.ora.s = Math.round(da) }
     // più sbagli, più la montagna ti viene incontro: poco, ma abbastanza da non restare mai incastrati
     const k = 1 + Math.min(0.3, 0.06 * O.errori), f = O.errori ? { calma: (q.calma ?? 2.6) * k, urti: (q.urti ?? 4) + (O.errori >> 1), largo: (q.largo ?? 5.5) * k, vmax: q.vmax && q.vmax * (1 + (k - 1) * 0.5), secondi: q.secondi && q.secondi * k, dietro: q.dietro && q.dietro * k, bravura: q.bravura && q.bravura * (1 - Math.min(0.045, 0.012 * Math.max(0, O.errori - 1))) } : {}
+    if (q.tipo === 'valanga' && T.fatte.nastro && daThea(T)) f.dietro = (f.dietro ?? q.dietro) + 12 // le bandiere di Thea: ti accorgi prima
+    if (q.tipo === 'fianco' && T.scelte.registro === 1) f.sospetto = 0.2 // chi ha detto sette è già sulla lista
     if (q.molle && T.scelte.fonduta) f.bravura = (f.bravura ?? q.bravura) * q.molle / 0.98 // con la fonduta sotto, Volpe è più lento
     if (via && prima) { const P = posto(via, da - (q.tipo === 'gara' ? 1 : 3), q.tipo === 'gara' ? -2 : 0); H.sposta(P) } else if (!via && prima && O.inizio) H.sposta(O.inizio)
     O.inizio ??= { x: H.d.x, z: H.d.z, tx: Math.sin(H.d.rotta), tz: -Math.cos(H.d.rotta) }
@@ -125,10 +142,10 @@ export class Storia {
   }
   completa(premio, titolo) {
     const { H, T } = this, O = this.ora, M = O.M, media = O.voti.length ? O.voti.reduce((a, v) => a + v, 0) / O.voti.length : 0.6
-    const stelle = limita((O.errori === 0 ? 3 : O.errori < 3 ? 2 : 1) - (media < 0.35 ? 1 : 0), 1, 3), primo = !M.lavoro && !T.fatte[M.id], P = premio ?? M.premio, monete = M.lavoro ? P.monete + stelle * 5 : (primo || premio ? P.monete + (primo ? stelle * 10 : 0) : 15), capi = []
+    const stelle = limita((O.errori === 0 ? 3 : O.errori < 3 ? 2 : 1) - (media < 0.35 ? 1 : 0), 1, 3), primo = !M.lavoro && !T.fatte[M.id], P = premio ?? M.premio, monete = M.lavoro ? P.monete + stelle * 5 : (primo || premio ? P.monete + (P.piu?.(O.x) ?? 0) + (primo ? stelle * 10 : 0) : 15), capi = []
     for (const fila of ['tuta', 'sci']) if (P[fila] && H.capo(fila, P[fila])) capi.push(fila)
     if (M.lavoro) T.volte[M.lavoro] = (T.volte[M.lavoro] ?? 0) + 1; else { T.fatte[M.id] = Math.max(T.fatte[M.id] ?? 0, stelle); T.ora = null }
     H.moneta(monete); this.ora = null; H.sgombra(); H.libera(); this.scelto = null; if (M.lavoro) this.via(O.g); else this.aggiorna(); H.salva()
-    H.manda('missione', { id: M.id, stato: 'fatta' }); H.fatta({ M, stelle, monete, capi, titolo: titolo ?? M.titolo, primo, atto: primo && !MISSIONI.some((m) => m.atto === M.atto && !T.fatte[m.id]) ? M.atto : 0 })
+    H.manda('missione', { id: M.id, stato: 'fatta' }); H.fatta({ M, stelle, monete, capi, titolo: titolo ?? M.titolo, primo, capitolo: primo && M.capitolo && !MISSIONI.some((m) => m.capitolo === M.capitolo && !T.fatte[m.id]) ? M.capitolo : 0, atto: primo && M.atto && !MISSIONI.some((m) => m.atto === M.atto && !T.fatte[m.id]) ? M.atto : 0 })
   }
 }

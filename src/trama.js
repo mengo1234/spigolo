@@ -1,11 +1,13 @@
-// La storia: dodici missioni in tre atti, tutta gente inventata. Solo dati e battute; chi la fa girare è storia.js.
+// La storia: il capitolo primo (trama-valquieta.js) e poi la Discesa, dodici missioni in tre atti. Tutta gente inventata. Solo dati e battute; chi la fa girare è storia.js.
 // Una battuta: ['chi', 'testo', { g: gesto, u: umore, p: inquadratura, de: come lo dice in tedesco }]. x è quello che la storia ricorda:
 // x.scelte, x.tecnica (0..1 per ogni cosa imparata), x.errori (tentativi in questa missione), x.fine. Le frasi stanno sotto i 70 caratteri: si leggono da tre metri.
 // Ogni missione: chi la dà e dove sta, cosa bisogna aver fatto prima, la proposta, le tappe (ognuna è un punto da cui si riparte), il premio.
+import { VALQUIETA } from './trama-valquieta.js'
 const SI = (figura, parole = 'Ci sto') => ({ scelte: [['tempo', 'Dopo', 'no'], [figura, parole, 'si']], muto: 'no' })
 const accetta = ['#si', { fa: 'accetta' }, '>fine'], tiene = (k) => (x) => (x.tecnica[k] ?? 0)
 
 export const MISSIONI = [
+  ...VALQUIETA,
   // ───────── Atto primo: imparare a stare in piedi
   { id: 'lama', atto: 1, titolo: 'La lama', chi: 'toni', figura: 'sci', dove: { pista: 'Saxner I', s: 40, lato: -5 }, dopo: [], impara: 'Piega le caviglie: decide lo spigolo.',
     proposta: [
@@ -25,6 +27,7 @@ export const MISSIONI = [
         '#cosi', ['toni', 'Metà curve tenute, metà sbandate. Per oggi va bene.', { g: 'annuisce', u: 'sornione' }],
         '#poi', ['toni', 'Una volta qui si correva la Discesa del Giovo.', { g: 'indica', p: 'due' }], ['toni', 'Dal Blosegg alle case. Ci veniva tutta la valle.', { g: 'spiega' }],
         ['toni', 'Adesso Volpe la vuole chiudere. Ci fa un club privato.', { g: 'accusa', u: 'seccato' }], ['toni', 'Ha detto che se qualcuno lo batte, lascia perdere. Pensaci.', { g: 'dito' }],
+        { se: (x) => !x.fatte.timbro, va: 'fine' }, ['toni', 'Il permesso gliel’ha dato chi paga te. Pensa anche a questo.', { g: 'nega', u: 'serio' }],
       ] },
     ], premio: { monete: 50, tuta: 'vecchiascuola' } },
 
@@ -178,6 +181,7 @@ export const MISSIONI = [
       { tipo: 'valanga', da: 'qui', per: 420, dietro: 36, radio: [[2, 'milo', 'Valanga! Dritto, non frenare!']] },
       { chi: ['milo', 'cardamone'], scena: [
         ['milo', 'È passata a dieci metri. Mi tremano le gambe.', { g: 'testa', u: 'stupito' }], ['cardamone', 'Ho visto tutto da sopra. Il quaderno, per favore.', { g: 'conserte', u: 'serio', p: 'due' }],
+        { se: (x) => !x.fatte.nastro, va: 'quaderno' }, ['cardamone', 'Non c’era vento. I pali della Valquieta invece ronzavano.', { g: 'gratta', u: 'serio' }], '#quaderno',
         { scelte: [['cuore', 'Lascialo andare', 'perdona'], ['pugno', 'È stato lui', 'consegna']], muto: 'perdona' },
         '#perdona', { fa: 'ricorda', cosa: 'milo', vale: 1 }, ['milo', 'Grazie. A Toni glielo dico io, di persona.', { g: 'abbraccia', u: 'triste' }], ['cardamone', 'Il quaderno è tornato. Per me può finire qui.', { g: 'annuisce', u: 'sornione' }], '>fine',
         '#consegna', { fa: 'ricorda', cosa: 'milo', vale: 0 }, ['milo', 'Giusto. Me lo merito.', { g: 'testa', u: 'triste' }], ['cardamone', 'Venga con me. Così mi racconta anche di Volpe.', { g: 'indica', u: 'sornione' }],
@@ -206,6 +210,7 @@ export const MISSIONI = [
 export const FINALI = {
   oro: { titolo: 'La valle è di tutti', chi: ['toni', 'greta', 'volpe'], premio: { monete: 150, tuta: 'discesa' }, scena: [
     ['toni', 'Hai vinto. Non pensavo di vederlo, un giorno così.', { g: 'pugno', u: 'felice' }], ['greta', 'Il cancello non si mette. Oggi la zuppa la offro io.', { g: 'applaude', u: 'felice' }],
+    { se: (x) => !x.fatte.nastro, va: 'volpe' }, ['toni', 'I pali però sono ancora lì, Bomba. E la firma è la tua.', { g: 'indica', u: 'serio' }], '#volpe',
     { se: (x) => !x.visto, va: 'pulita' }, ['volpe', 'Ero a terra. Mi hai visto e hai tirato dritto.', { g: 'accusa', u: 'triste' }], { se: (x) => !x.scelte.fonduta, va: 'dritto' }, ['volpe', 'E sotto gli sci avevo sciolina da fondo. Complimenti.', { g: 'nega', u: 'seccato' }], '>poi',
     '#dritto', ['volpe', 'Io avrei fatto lo stesso. Non ne vado fiero.', { g: 'spalle', u: 'triste' }], '#poi', ['toni', 'La valle è salva. Io però nell’89 mi sono fermato.', { g: 'gratta', u: 'serio' }], '>fine',
     '#pulita', ['volpe', 'Hai sciato meglio tu. Firmo.', { g: 'conserte', u: 'seccato' }],
@@ -216,6 +221,7 @@ export const FINALI = {
     '#poi', { se: (x) => !x.scelte.fonduta, va: 'niente' }, ['toni', 'Sotto gli sci ha della sciolina da fondo. Ne sai qualcosa?', { g: 'accusa', u: 'seccato' }], ['volpe', 'Ah, ecco perché. Va bene, siamo pari.', { g: 'ride', u: 'felice' }],
     '#niente', ['volpe', 'Il cancello non lo metto. La concessione la restituisco.', { g: 'indica', u: 'felice', p: 'due' }], ['greta', 'Nell’89 uno si fermò anche per me. Aveva una giacca rossa.', { g: 'petto', u: 'felice' }],
     ['toni', 'Eri tu, il pettorale 7?', { g: 'testa', u: 'stupito', p: 'primo' }], ['greta', 'Sì. Non ti ho mai ringraziato. Vieni, mangiamo qualcosa.', { g: 'abbraccia', u: 'felice' }],
+    { se: (x) => !x.fatte.nastro, va: 'fine' }, ['volpe', 'La Valquieta vuole vuota la montagna. A me dissero solo di chiuderla.', { g: 'accusa', u: 'serio' }],
   ] },
   conto: { titolo: 'Secondi, ma insieme', chi: ['volpe', 'fumagalli', 'toni'], premio: { monete: 60 }, scena: [
     ['volpe', 'Ho vinto. Lunedì mettiamo il cancello.', { g: 'pugno', u: 'sornione' }], ['fumagalli', 'Un attimo. La concessione l’ho letta tutta.', { g: 'dito', u: 'sornione' }],
@@ -232,6 +238,7 @@ export const CAPI = {
   tuta: [
     { id: 'vecchiascuola', nome: 'Vecchia scuola', c: { giacca: 0xa3271f, spalle: 0xe9e2d2, pantaloni: 0x23262c, filo: 0xe9e2d2 } }, { id: 'soccorso', nome: 'Soccorso', c: { giacca: 0xd9331f, spalle: 0xf2d21f, pantaloni: 0x20242b, filo: 0xffffff } },
     { id: 'fonduta', nome: 'Sciolina', c: { giacca: 0xf0c23a, spalle: 0x7a4a1c, pantaloni: 0x3b2a1a, filo: 0xfff0b8 } }, { id: 'discesa', nome: 'La Discesa', c: { giacca: 0xf4f1e8, spalle: 0xb3161d, pantaloni: 0x14181f, filo: 0xd7a62e } }, { id: 'cordata', nome: 'Cordata', c: { giacca: 0x2f5d50, spalle: 0xa3271f, pantaloni: 0x23262c, filo: 0xf4f1e8 } },
+    { id: 'turno', nome: 'Il turno', c: { giacca: 0x6b3f5c, spalle: 0x4b2c41, pantaloni: 0x2b2830, filo: 0xd9d5d2 } },
   ],
   sci: [{ id: 'brunhilde', nome: 'Brunhilde', c: ['#2a2d31', '#e8761e', '#f2e14a'], fianco: 0xb0541a }, { id: 'lamina', nome: 'Lamina', c: ['#e9e2d2', '#a3271f', '#23262c'], fianco: 0x9aa3ad }],
 }

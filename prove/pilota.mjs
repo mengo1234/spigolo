@@ -44,6 +44,13 @@ export function sciatore(H, S, bravo = true) {
   if (Q === 'pedina') { const g = t.C.s - t.s; if (t.fase !== 'va') return ferma; if (g < 34) return piano; return curva(0, 28, 30, g > 70 ? 85 : 45) }
   if (Q === 'furto') { const r = Math.hypot(t.R.x - d.x, t.R.z - d.z); if (t.C.scruta || t.segno) return ferma; if (t.resta < 1) return ferma; if (r < 6) return { ...ferma, ...sfrega(ora) }; if (d.v > Math.min(5, 0.8 + r * 0.35)) return r < 6 ? ferma : piano; return corpo({ spigolo: verso(d, t.R.x, t.R.z, 45, 90), largo: d.v > 3 ? 1.5 : 1 }, ora) }
   if (Q === 'foto') { const r = Math.hypot(t.b.x - d.x, t.b.z - d.z); if (t.b.fa === 'fugge') return curva(0, 25, 25); if (r < 22.5) return ferma; const v = r < 34 ? 2.8 : r < 60 ? 5.6 : 12; if (d.v > v) return d.v > v + 2 || r < 24 ? ferma : piano; return curva(0, 22, 25) }
+  if (Q === 'ronda' || Q === 'ascolto') {
+    const p = Q === 'ronda' ? t.pali[t.i] : t.F; if (!p) return curva(0, 25, 25); const r = Math.hypot(p.x - d.x, p.z - d.z), v = Q === 'ronda' ? Math.min(10, 1 + r * 0.22) : Math.min(6.4, 1 + r * 0.22)
+    if (r < 5) return ferma; const e = verso(d, p.x, p.z, 38, 80); if (d.v > v + 2.5) return ferma; return corpo({ spigolo: e, piega: 45, largo: d.v > v ? 1.65 : 1 }, ora)
+  }
+  if (Q === 'fianco') { const g = t.g; if (g < 3) return d.v > 3 ? piano : ferma; if (g < 9 || d.v > t.C.v + 3) return corpo({ spigolo: verso(d, ...avanti(0, 25), 14, 25), largo: 1.6 }, ora); return curva(0, 26, 28, g > 20 ? 85 : 48) }
+  if (Q === 'leggero') { const [x, z] = avanti(0, 35), max = t.ronza || t.onda < 0.8 ? 10 : 18; return corpo({ spigolo: verso(d, x, z, max, 24), piega: 45, largo: d.v > 9 ? 1.33 + limita((d.v - 9) * 0.1, 0, 0.35) : 1 }, ora) }
+  if (Q === 'fuga') { const q = t.varchi.find((v) => v.s > t.s); if (q) { const P = posto(via, q.s, q.l), e = verso(d, P.x, P.z, 45, 90); return corpo({ spigolo: Math.abs(e) < 3 ? 0 : e, piega: 88 }, ora) } }
   if (Q === 'salti') { if (!d.aria && !d.caduta && d.v > 3 && H.t > (S.salto ?? 0)) { S.salto = H.t + 2.2; d.salta() } return corpo({ piega: 60 }, ora) }
   if (Q === 'caccia' && Math.hypot(t.C.x - d.x, t.C.z - d.z) < 25) return corpo({ spigolo: verso(d, t.C.x, t.C.z, 40, 80), piega: 85 }, ora)
   const [x, z] = avanti(0, 14 + d.v * 1.5), e = verso(d, x, z, 45, 90); return corpo({ spigolo: Math.abs(e) < 4 ? 0 : e, piega: 88 }, ora)
