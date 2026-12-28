@@ -84,7 +84,7 @@ Li preferiva com’erano: scritte staccate e centrate, senza lastra; alla radio 
 `prove/spigolo-schermo.mjs`, scena `fila`: con la radio accesa si chiedono al gioco due avvisi a un quarto di secondo, con la sua funzione `avviso()`. Tre foto: resta il primo (`fila1`), silenzio finché la voce parla (`fila2`), finita la voce arriva il premio (`fila3`). La radio è accesa dalla prova, non da una missione. Non ancora vista.
 
 ## Segno sulle persone da seguire
-`src/segno-persona.js` disegna il segno, `prove/segno-persona.mjs` ne controlla contrasto e forma. Due persone: vai con lui. Rombo: stagli dietro. Punto esclamativo: ti guarda. Visto solo in un disegno di prova, su neve chiara e su fondo notte, da 150 a 24 pixel. **Non è ancora nel gioco**: aspetta la risposta della trama, che ha in mano `scenografia.js`.
+`src/segno-persona.js` disegna il segno, `prove/segno-persona.mjs` ne controlla contrasto e forma. Due persone: vai con lui. Rombo: stagli dietro. Punto esclamativo: ti guarda. Visto solo in un disegno di prova, su neve chiara e su fondo notte, da 150 a 24 pixel. La trama l’ha messo in `punta` sul suo ramo senza cambiarlo; «passaggio» resta fra chi segui, perché sono guardie da evitare. **Non ancora visto in partita**: le foto escono dal suo prossimo giro Mac, `fianco` di giorno e `guardie-buio` di notte.
 
 A trama, in `punta` (al posto del disegno della freccia e di `material.color.set`):
 ```js
