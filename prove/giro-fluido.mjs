@@ -130,6 +130,8 @@ const NELLA_PAGINA = async () => {
       const mats = [...new Set(tutti.map((o) => o.material))], tinge = (nome, f) => { const nuovi = new Map(mats.map((m) => { const q = m.clone(), era = m.onBeforeCompile; q.userData = m.userData; q.onBeforeCompile = (x, y) => { era.call(m, x, y); x.fragmentShader = f(x.fragmentShader) }; q.customProgramCacheKey = () => m.customProgramCacheKey() + nome; return [m, q] })); return [() => { const era = tutti.map((o) => [o, o.material]); for (const [o, m] of era) o.material = nuovi.get(m); return () => { for (const [o, m] of era) o.material = m } }, true] }
       const taglia = (x, dopo) => { const i = x.lastIndexOf(dopo); if (i < 0) throw Error('manca ' + dopo); return x.slice(0, i) + 'if(uTempo_>-1.){ gl_FragColor=vec4(diffuseColor.rgb,1.); return; }\n' + x.slice(i) }
       Object.assign(chi, { 'rami: lame intere rifatte': cambia(forme()), 'rami: senza lame': cambia(senzaLame(forme())), 'rami: luce finta': tinge('finta', (x) => taglia(x.replace('#include <common>', '#include <common>\nconst float uTempo_=0.;'), '#include <normal_fragment_begin>')), 'rami: niente punti': tinge('niente', (x) => x.replace(/void main\(\)\s*\{/, 'void main(){ discard;')) }) }
+    const { provaMateria } = await import('/src/materia.js')
+    chi['mio materiale'] = [() => provaMateria(true)]
     chi['mio bordo'] = [() => { const era = CARTE.intera; CARTE.intera = true; return () => { CARTE.intera = era } }]
     chi['mio profondità'] = [() => { CARTE.colore = true; M.sole.shadow.map.dispose(); return () => { CARTE.colore = false; M.sole.shadow.map.dispose() } }, true]
     if (window.__soloPesi?.includes('doppia')) for (const k of Object.keys(f)) if (/^m[A-Z]/.test(k) && f[k]?.isMaterial) chi[`doppia ${k}`] = [() => { const fai = f.fai; f.fai = function (m, d) { fai.call(this, m, d); if (m === this[k]) for (let i = 0; i < 4; i++) fai.call(this, m, d) }; return () => { delete f.fai } }] // ogni passata cinque volte invece di una: il peso è un quarto della differenza
@@ -195,7 +197,11 @@ if (che === 'apri') {
   if (che === 'ricarica') { const t = Date.now(); await pronta(p); console.log('pronta in', ((Date.now() - t) / 1000).toFixed(0), 's') }
   const cd = await p.createCDPSession(); await p.bringToFront(); await cd.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false }); await new Promise((r) => setTimeout(r, 400)); await p.evaluate((l, su) => __giro.regola(l, su), LIVELLO, SU); await p.evaluate(async (tutto) => { const m = __s.scena.ap.matNeve, { SPALLE } = await import('/src/alle-spalle.js').catch(() => ({})); if (!SPALLE) return /* il gioco di prima non ce l'ha */; SPALLE.spento = tutto; if (!!m.defines?.TUTTO !== tutto) { m.defines = { ...m.defines }; if (tutto) m.defines.TUTTO = 1; else delete m.defines.TUTTO; m.needsUpdate = true } }, !!E.SPRECHI)
   const scelti = E.POSTI === 'nessuno' ? [] : E.POSTI?.split(',') ?? POSTI
-  if (['giro', 'ricarica', 'pesi', 'carta', 'foto', 'ombre'].includes(che)) await p.evaluate(async intera => { (await import('/src/ombre-lontane.js')).CARTE.intera = intera }, che !== 'pesi' && E.CARTA === 'intera')
+  if (['giro', 'ricarica', 'pesi', 'carta', 'foto', 'ombre'].includes(che)) await p.evaluate(async (intera, materia) => {
+    (await import('/src/ombre-lontane.js')).CARTE.intera = materia || intera
+    ;(await import('/src/materia.js')).provaMateria(!materia || intera)
+    window.__materia = materia
+  }, che !== 'pesi' && E.CARTA === 'intera', E.MATERIA === '1')
   if (che === 'giro' || che === 'ricarica') {
     const dati = await p.evaluate(() => __giro.dati()), out = { dati, livello: LIVELLO, su: SU, posti: {} }; console.log(JSON.stringify(dati)); const nomeFile = `${DOVE}/${nome}-${W}x${H}.json`
     for (const n of scelti) { await p.evaluate((q) => __giro.vai(q), n); await new Promise((r) => setTimeout(r, +(E.ATTESA ?? 5) * 1000)); const c = conti(await p.evaluate((t) => __giro.conta(t), +(terzo ?? 10))); c.js = (await p.evaluate(() => __giro.dati())).js; out.posti[n] = c; writeFileSync(nomeFile, JSON.stringify(out, null, 1))

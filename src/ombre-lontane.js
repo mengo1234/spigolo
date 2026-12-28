@@ -26,7 +26,7 @@ export function ritaglia(luce, Q, tranquillo) {
 }
 
 const fatte = new WeakSet()
-export const CARTE = { colore: false, intera: false } // per le misure: true = come le fa three.js
+export const CARTE = { colore: false, intera: true } // per le misure: true = come le fa three.js
 /** three.js dà a ogni carta anche un'immagine a colori che nessuno legge (a 6144 punti di lato sono 150 MB, riscritti a ogni fotogramma): si toglie e resta la profondità, che è l'ombra. Se la carta si rifà, si rifà anche questo. */
 function soloProfondita(r, carta) {
   const fb = !CARTE.colore && carta?.depthTexture && r.properties.get(carta).__webglFramebuffer; if (!fb || fatte.has(fb)) return

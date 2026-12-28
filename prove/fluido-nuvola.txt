@@ -1,4 +1,4 @@
-# Bordo delle ombre vicine. A disegna tutto, B solo il rettangolo che viene letto.
+# A usa lo shader iniziale, B evita i rumori inutili. La carta resta intera sui due.
 # apre ultra
 set -eu
 export PORTA=5410 MISURA=2560x1365 LIVELLO=ultra SU=spento
@@ -10,21 +10,26 @@ case "$GRUPPO" in
 esac
 export POSTI
 misura() { node prove/giro-fluido.mjs "$@"; }
-# Un solo Chrome per macchina, stesso processo e posto nei tre giri.
-misura giro avvio 5
 errore=0
-for i in 1 2 3; do
-  for p in A1 B1 B2 A2; do
-    case "$p" in A*) CARTA=intera;; B*) CARTA=ritagliata;; esac
-    export CARTA
-    echo "$POSTI $i $p $CARTA"
-    misura giro "$i-$p" 10
+serie() {
+  export MATERIA="$1"
+  etichetta="$2"
+  chiave="$3"
+  CARTA=intera misura giro "${etichetta}avvio" 5
+  for i in 1 2 3; do
+    for p in A1 B1 B2 A2; do
+      case "$p" in A*) CARTA=intera;; B*) CARTA=variante;; esac
+      export CARTA
+      echo "$POSTI $etichetta $i $p $CARTA"
+      misura giro "$etichetta$i-$p" 10
+    done
+    unset CARTA
+    SOLO="$chiave" GIRI=21 misura pesi "${etichetta}coppie-$i" || errore=1
   done
-  unset CARTA
-  SOLO="mio bordo" GIRI=21 misura pesi "coppie-$i" || errore=1
-done
-# Fotogrammi fermi e in moto, a parità di luce e posa. Il confronto usa RGBA.
-misura carta confronto || errore=1
+  misura carta "${etichetta}confronto" || errore=1
+}
+# Recupera a parte la misura al rifugio persa per il riavvio di Metal, solo col vecchio materiale.
+if [ "$GRUPPO" = 1 ]; then serie 0 "bordo-" "mio bordo"; fi
+serie 1 "" "mio materiale"
 misura chiudi
-if [ "$GRUPPO" = 4 ]; then VISTA=pc node prove/impostazioni-gioco.mjs || errore=1; fi
 exit "$errore"

@@ -27,6 +27,13 @@ export function vesti(g, classe, asse = 1, giro = null) {
 
 const fatti = new Map()
 /** `due`: si vede anche il rovescio (gusci, teli). `ao`: ha già l'ombra negli angoli calcolata sui vertici (ombre.js). */
+let prima = true
+export function provaMateria(vecchia) {
+  const era = prima
+  if (prima !== vecchia) { prima = vecchia; for (const m of fatti.values()) m.needsUpdate = true }
+  return () => provaMateria(era)
+}
+export function misuraMateria() { return { prima, n: fatti.size } }
 export function corpo(due = false, ao = false) {
   const chiave = `${due}${ao}`; if (fatti.has(chiave)) return fatti.get(chiave)
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: due ? THREE.DoubleSide : THREE.FrontSide, shadowSide: due ? THREE.BackSide : null })
@@ -38,10 +45,15 @@ export function corpo(due = false, ao = false) {
         vMat=mat; vBor=bordo${ao ? '*64.' : ''}; vFib=vec4(mat3(modelMatrix)*fibra.xyz,fibra.w); vNm=normalize(mat3(modelMatrix)*objectNormal); vPm=(modelMatrix*vec4(transformed,1.)).xyz;${ao ? ' vAO=ao;' : ''}`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       flat varying vec4 vMat; varying vec4 vFib, vBor; varying vec3 vNm, vPm;${ao ? ' varying float vAO;' : ''}
-      float ih(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+${prima ? `      float ih(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float in3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(mix(ih(i),ih(i+vec3(1,0,0)),f.x),mix(ih(i+vec3(0,1,0)),ih(i+vec3(1,1,0)),f.x),f.y),
-                   mix(mix(ih(i+vec3(0,0,1)),ih(i+vec3(1,0,1)),f.x),mix(ih(i+vec3(0,1,1)),ih(i+vec3(1,1,1)),f.x),f.y),f.z); }
+                   mix(mix(ih(i+vec3(0,0,1)),ih(i+vec3(1,0,1)),f.x),mix(ih(i+vec3(0,1,1)),ih(i+vec3(1,1,1)),f.x),f.y),f.z); }` : `      float ihP(vec3 p){ p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+      float ih(vec3 p){ return ihP(fract(p*.1031)); }
+      float in3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+        vec3 a=fract(i*.1031), b=fract((i+1.)*.1031);
+        return mix(mix(mix(ihP(a),ihP(vec3(b.x,a.yz)),f.x),mix(ihP(vec3(a.x,b.y,a.z)),ihP(vec3(b.xy,a.z)),f.x),f.y),
+                   mix(mix(ihP(vec3(a.xy,b.z)),ihP(vec3(b.x,a.y,b.z)),f.x),mix(ihP(vec3(a.x,b.yz)),ihP(b),f.x),f.y),f.z); }`}
       #define DI_LEGNO (gen==3)${GLSL_NEVE_SOPRA}${GLSL_ARSO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         // ogni genere sceglie dove leggere le stesse poche macchie (A colature, B grana fine, C chiazze, T storture): un programma corto si prepara in fretta
@@ -51,14 +63,25 @@ export function corpo(due = false, ao = false) {
         else if(gen==2||gen==8){ pA=vPm*vec3(3.4,.22,3.4); pB=vPm*58.; pT=vPm*19.; storce=(gen==2?.2:.34)*fine; }
         else if(gen==3){ pA=q*9.+vFib.w*17.; pB=q*34.+vFib.w*40.; pC=q*2.+vFib.w*9.; pT=q*31.+vFib.w*23.; storce=.34*fine; }
         else if(gen==4){ pB=vPm*vec3(9.,31.,9.); pC=vPm*3.3; pT=vPm*9.; storce=.9*fine; } else if(gen==9){ pA=vPm*2.1; pB=vPm*95.; pC=vPm*.33+3.; pT=vPm*85.; storce=.5*fine; } else if(gen==7){ pA=vPm*vec3(5.,1.6,5.); pT=vPm*3.; storce=.3; }
-        float macchia=in3(vPm*.9), grana=in3(vPm*6.), nA=in3(pA), nB=in3(pB), nC=in3(pC), posata=smoothstep(.8,.95,su+.22*(in3(vPm*2.4)-.5))*vMat.w;
+${prima ? `        float macchia=in3(vPm*.9), grana=in3(vPm*6.), nA=in3(pA), nB=in3(pB), nC=in3(pC), posata=smoothstep(.8,.95,su+.22*(in3(vPm*2.4)-.5))*vMat.w;
         if(storce>.004) storta=(vec3(in3(pT),in3(pT.zxy+7.),in3(pT.yzx+13.))-.5)*storce;
         diffuseColor.rgb*=.9+.14*macchia+.07*grana;
         // gli spigoli vivi (spigoli.js): smussati nella luce, e consumati a morsi dove si toccano. Da lontano lo smusso resta largo un punto dello schermo.
         float haBordo=step(1e-4,vBor.x+vBor.y+vBor.z), vicinoB=min(min(vBor.x,vBor.y),min(vBor.z,vBor.w)), raggio=(gen==3?.009:gen==2||gen==8?.014:gen==4?.02:.0055)+.0011*lontan, consumo=0., graffio=0.;
         vec4 smussa=haBordo*(1.-smoothstep(vec4(0.),vec4(raggio),vBor))*(1.-smoothstep(22.,46.,lontan));
         if(haBordo>.5&&fine>.01){ float morso=.35*nB+.65*in3(vPm*47.); consumo=(1.-smoothstep(0.,.003+.022*morso*morso*smoothstep(.35,.75,grana*.5+macchia*.5),vicinoB))*fine*smoothstep(.36,.62,morso+.22*macchia)*smoothstep(.025,.07,min(vBor.x+vBor.z,vBor.y+vBor.w)); }
-        if(gen==0){ // vernice: lo sporco cola dagli spigoli, le lamiere non sono mai tese del tutto
+` : `        float macchia=in3(vPm*.9), grana=in3(vPm*6.), nA=.5, nB=.5, nC=.5, posata=0.;
+        diffuseColor.rgb*=.9+.14*macchia+.07*grana;
+        float haBordo=step(1e-4,vBor.x+vBor.y+vBor.z), vicinoB=min(min(vBor.x,vBor.y),min(vBor.z,vBor.w)), raggio=(gen==3?.009:gen==2||gen==8?.014:gen==4?.02:.0055)+.0011*lontan, consumo=0., graffio=0.;
+        vec4 smussa=haBordo*(1.-smoothstep(vec4(0.),vec4(raggio),vBor))*(1.-smoothstep(22.,46.,lontan));
+        bool usoBordo=haBordo>.5 && fine>.01 && vicinoB<.026 && min(vBor.x+vBor.z,vBor.y+vBor.w)>.024;
+        if(gen<=3 || gen>=7) nA=in3(pA);
+        if(usoBordo || ((gen==1 || gen==3 || gen==4) && fine>0.) || ((gen==2 || gen==8) && lontan<8.) || (gen==9 && lontan<14.)) nB=in3(pB);
+        if((gen>=2&&gen<=4) || gen>=8) nC=in3(pC);
+        if(su>.68 && vMat.w>0.) posata=smoothstep(.8,.95,su+.22*(in3(vPm*2.4)-.5))*vMat.w;
+        if(storce>.004) { storta.x=(in3(pT)-.5)*storce; if(gen!=3) storta.yz=(vec2(in3(pT.zxy+7.),in3(pT.yzx+13.))-.5)*storce; }
+        if(usoBordo){ float morso=.35*nB+.65*in3(vPm*47.); consumo=(1.-smoothstep(0.,.003+.022*morso*morso*smoothstep(.35,.75,grana*.5+macchia*.5),vicinoB))*fine*smoothstep(.36,.62,morso+.22*macchia)*smoothstep(.025,.07,min(vBor.x+vBor.z,vBor.y+vBor.w)); }
+`}        if(gen==0){ // vernice: lo sporco cola dagli spigoli, le lamiere non sono mai tese del tutto
           float velo=smoothstep(.35,.95,macchia)*.5+smoothstep(.56,.92,nA)*muro; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.6+vec3(.075,.07,.062),velo*.05)*(1.+.05*vFib.w); ruvida=velo*.10+(grana-.5)*.06;
           if(lontan<9.){ // da vicino: graffi sottili in tutti i versi, aloni di mani e guanti, buccia d'arancia
             vec3 g1=vec3(dot(vPm,vec3(.62,.31,.72)),dot(vPm,vec3(-.55,.83,.12)),dot(vPm,vec3(-.56,-.47,.68))); float presso=1.-smoothstep(4.,9.,lontan);
@@ -69,8 +92,9 @@ export function corpo(due = false, ao = false) {
         } else if(gen==1){ // zinco: i fiori della zincatura e un po' di ossido bianco
           vec3 sb=vPm*74.+.9*nB; float fiore=.6*ih(floor(vec3(dot(sb,vec3(.8,.36,.48)),dot(sb,vec3(-.52,.81,.27)),dot(sb,vec3(-.29,-.46,.84)))))+.4*ih(floor(vec3(dot(sb,vec3(.33,.9,-.28)),dot(sb,vec3(.71,-.05,.7)),dot(sb,vec3(.62,-.43,-.66)))*.8)+9.), oss=smoothstep(.6,.86,nA); fiore=mix(fiore,nB,.45); diffuseColor.rgb*=1.+(fiore-.5)*.10*fine+.05*vFib.w; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.75,.78),consumo*.6); ruvida=-consumo*.16; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.72+vec3(.1,.098,.09),oss*.20); ruvida+=(fiore-.5)*.16*fine+oss*.22;
         } else if(gen==2||gen==8){ // calcestruzzo (con le tavole del cassero) e intonaco
-          float tav=vPm.y*5.4, asse=ih(vec3(floor(tav),7.,3.)), giunto=smoothstep(.93,1.,abs(fract(tav)*2.-1.)), cola=smoothstep(.55,.95,nA)*muro, cls=gen==2?1.:.35, pori=smoothstep(.80,.88,in3(vPm*132.))*smoothstep(.45,.7,nB)*(1.-smoothstep(2.5,8.,lontan))*.7*cls, vena=(in3(vec3(vPm.x*5.,vPm.y*76.,vPm.z*5.)+asse*31.)-.5)*fine*muro; // bolle piccole e rade, e la vena delle tavole rimasta stampata
-          diffuseColor.rgb*=1.+cls*(muro*((asse-.5)*.17-giunto*.24*fine+vena*.13)+(nC-.5)*.18)-.16*pori; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.49,.47),cola*(gen==2?.26:.08)); ruvida=-.08*cola; incava=max(pori,consumo*.55);
+${prima ? `          float tav=vPm.y*5.4, asse=ih(vec3(floor(tav),7.,3.)), giunto=smoothstep(.93,1.,abs(fract(tav)*2.-1.)), cola=smoothstep(.55,.95,nA)*muro, cls=gen==2?1.:.35, pori=smoothstep(.80,.88,in3(vPm*132.))*smoothstep(.45,.7,nB)*(1.-smoothstep(2.5,8.,lontan))*.7*cls, vena=(in3(vec3(vPm.x*5.,vPm.y*76.,vPm.z*5.)+asse*31.)-.5)*fine*muro; // bolle piccole e rade, e la vena delle tavole rimasta stampata
+` : `          float tav=vPm.y*5.4, asse=ih(vec3(floor(tav),7.,3.)), giunto=smoothstep(.93,1.,abs(fract(tav)*2.-1.)), cola=smoothstep(.55,.95,nA)*muro, cls=gen==2?1.:.35, pori=lontan>=8.?0.:smoothstep(.80,.88,in3(vPm*132.))*smoothstep(.45,.7,nB)*(1.-smoothstep(2.5,8.,lontan))*.7*cls, vena=(in3(vec3(vPm.x*5.,vPm.y*76.,vPm.z*5.)+asse*31.)-.5)*fine*muro; // bolle piccole e rade, e la vena delle tavole rimasta stampata
+`}          diffuseColor.rgb*=1.+cls*(muro*((asse-.5)*.17-giunto*.24*fine+vena*.13)+(nC-.5)*.18)-.16*pori; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.49,.47),cola*(gen==2?.26:.08)); ruvida=-.08*cola; incava=max(pori,consumo*.55);
         } else if(gen==3){ // legno: venature lungo la tavola, un tono per ognuna, ingrigito dal sole
           float vena=mix(.5,nB,fine)*.6+nA*.4, sole=smoothstep(.25,.95,nC); diffuseColor.rgb*=(1.+.24*vFib.w)*(.62+.76*vena); float l=dot(diffuseColor.rgb,vec3(.3,.5,.2));
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(l*1.08,l*1.04,l*.98),sole*.36); ruvida=(.5-vena)*.2; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.25+vec3(.05,.04,.03),consumo*.7); incava=smoothstep(.42,.2,vena)*fine*.6; storta=cross(f,vNm)*storta.x;
@@ -103,7 +127,7 @@ export function corpo(due = false, ao = false) {
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(gen==5) totalEmissiveRadiance+=vec3(1.,.76,.42)*1.5;')
     brucia(s)
   }
-  m.customProgramCacheKey = () => 'corpo' + ao; m.userData.inverno = (a) => corpo(due, a); fatti.set(chiave, m); return m
+  m.customProgramCacheKey = () => 'corpo' + ao + (prima ? '' : 'rapida'); m.userData.inverno = (a) => corpo(due, a); fatti.set(chiave, m); return m
 }
 
 /** Le versioni che compaiono solo più tardi (quando l'occlusione è pronta): in scena fin dall'inizio ma invisibili, così il programma si prepara al caricamento. */
