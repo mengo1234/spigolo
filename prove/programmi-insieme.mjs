@@ -1,5 +1,5 @@
 // Chi cuce i programmi insieme (src/programmi-insieme.js), senza scheda grafica: rami spenti, nomi, cose in comune. node prove/programmi-insieme.mjs
-import { accesi, leggi, cuci, marca, insieme } from '../src/programmi-insieme.js'
+import { accesi, leggi, cuci, marca, insieme, suoi } from '../src/programmi-insieme.js'
 let no = 0; const v = (che, si) => { console.log(si ? 'sì ' : 'NO ', che); if (!si) no++ }
 const a = accesi('#define A 2\n#if A > 1 && defined( B )\nuno;\n#elif A == 2\ndue;\n#else\ntre;\n#endif\n#ifndef B\nquattro; // nota\n#endif'); v('i rami spenti vanno via', !/uno|tre|nota/.test(a) && /due/.test(a) && /quattro/.test(a))
 v('i numeri e i campi non cambiano nome', marca('x = 1e5 * q.xy + 2.0f;', 0, new Set()).replace(/\s/g, '') === 'xzq0=1e5*qzq0.xy+2.0f;')
@@ -12,4 +12,5 @@ let male = false; try { cuci([p, leggi(V().replaceAll('vec2 vU', 'vec3 vU').repl
 const vale = (e) => /si;/.test(accesi(`#define N 3\n#define VUOTO\n#if ${e}\nsi;\n#endif`)); v('le condizioni tornano', vale('N > 2') && !vale('N < 3') && vale('!defined(M) && (N == 3 || M > 1)') && !vale('defined VUOTO && N % 3 != 0') && vale('N - 1 * 2 >= 1') && !vale('!N') && vale('-N < 0'))
 v('si sa prima se vanno insieme', insieme([p, q]) === 1 && insieme([p, { ...q, passa: new Map([['vU', 'altro']]) }]) === -1)
 { const { readFileSync } = await import('node:fs'); v('nessun testo eseguito', !/\bFunction\(|\beval\(/.test(readFileSync(new URL('../src/programmi-insieme.js', import.meta.url), 'utf8'))) }
+{ const t = suoi('#define texture2D texture\na = texture2D(m, u);\n#undef texture2D\nvec4 texture2D( sampler2D t, vec2 p ) { return texture( t, p, uS ); }\n#define fwidth( x ) ( fwidth( x ) * uS )\nb = fwidth(u) + texture2D(m, u);'); v('i nomi della lingua che il gioco cambia diventano suoi', !/#undef/.test(t) && /a = texture2D\(/.test(t) && /vec4 texture2DSuo\(/.test(t) && /#define fwidthSuo\( x \) \( fwidth\( x \)/.test(t) && /b = fwidthSuo\(u\) \+ texture2DSuo\(/.test(t)) }
 console.log(no ? `${no} NO` : 'TUTTO BENE'); process.exit(no ? 1 : 0)

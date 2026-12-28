@@ -48,9 +48,16 @@ function dichiarati(testo, che, soloTipo) {
   while ((m = re.exec(t))) { const [tutto, prima, , qual, prec, tipo, nomi] = m; re.lastIndex = m.index + tutto.length - 1; if (soloTipo && !soloTipo.test(tipo)) continue; for (const n of nomi.split(',')) { const q = n.trim().match(/^(\w+)\s*(\[[^\]]*\])?$/); if (!q) throw new Error('dichiarazione che non so leggere: ' + tutto.trim()); M.set(q[1], `${qual.replace(/\s+/g, ' ')}@ ${prec}${tipo} ${q[1]}${(q[2] ?? '').replace(/\s/g, '')}`) } via.push([m.index + prima.length, m.index + tutto.length]) }
   for (const [a, b] of via.reverse()) t = t.slice(0, a) + t.slice(b); return [t, M]
 }
+/** Il gioco dà un senso suo a due nomi della lingua (src/luce.js: texture2D e fwidth più nitidi): da lì in poi quel nome diventa suo, così ogni cucito tiene il proprio. */
+export function suoi(testo) {
+  let t = testo
+  for (let m; (m = t.match(/^#undef (\w+)[ \t]*$/m)) && fissa(m[1]);) t = t.slice(0, m.index) + t.slice(m.index + m[0].length).replace(new RegExp(`\\b${m[1]}\\b`, 'g'), m[1] + 'Suo')
+  for (const m of [...t.matchAll(/^#define (\w+)\(.*$/gm)]) if (fissa(m[1])) { const i = t.indexOf(m[0]), dopo = i + m[0].length; t = t.slice(0, i) + m[0].replace(m[1], m[1] + 'Suo') + t.slice(dopo).replace(new RegExp(`\\b${m[1]}\\b`, 'g'), m[1] + 'Suo') }
+  return t
+}
 /** Vertici e punti come li manda three.js. */
 export function leggi(vertici, punti) {
-  let v = accesi(vertici), f = accesi(punti); const est = new Set(), pulito = (t) => t.replace(/^#version[^\n]*\n?/gm, '').replace(/^#extension[^\n]*\n?/gm, (r) => { est.add(r.trim()); return '' }).replace(/^#define (?:attribute|varying)\s[^\n]*\n?/gm, '').replace(/layout\s*\(\s*location\s*=\s*0\s*\)\s*out\s+(?:highp\s+)?vec4\s+pc_fragColor\s*;/g, '')
+  let v = suoi(accesi(vertici)), f = suoi(accesi(punti)); const est = new Set(), pulito = (t) => t.replace(/^#version[^\n]*\n?/gm, '').replace(/^#extension[^\n]*\n?/gm, (r) => { est.add(r.trim()); return '' }).replace(/^#define (?:attribute|varying)\s[^\n]*\n?/gm, '').replace(/layout\s*\(\s*location\s*=\s*0\s*\)\s*out\s+(?:highp\s+)?vec4\s+pc_fragColor\s*;/g, '')
   if (!/pc_fragColor/.test(f)) throw new Error('non scrive in pc_fragColor'); v = pulito(v); f = pulito(f); if (/\blayout\b/.test(v + f)) throw new Error('ha un layout suo')
   let A, V, W, S, Z;[v, A] = dichiarati(v, '(?:attribute|in)');[v, V] = dichiarati(v, '(?:varying|out)');[f, W] = dichiarati(f, '(?:varying|in)'); for (const [n, d] of W) if (!V.has(n)) V.set(n, d); else if (V.get(n).replace(/\b(highp|mediump|lowp)\s+/g, '') !== d.replace(/\b(highp|mediump|lowp)\s+/g, '')) throw new Error('passa in due modi: ' + n)
   ;[v, S] = dichiarati(v, 'uniform', /sampler/);[f, Z] = dichiarati(f, 'uniform', /sampler/)

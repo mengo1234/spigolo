@@ -6,3 +6,4 @@ case $GRUPPO in
 3) MISURA=1280x720 LIVELLO=media POSTI=saxner,seggiovia $G fusione x;;
 4) LIVELLO=alta SU=prestazioni POSTI=festa,veloce $G fusione x;;
 esac
+# giro 4: i nomi della lingua che il gioco cambia
