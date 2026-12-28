@@ -1,0 +1,75 @@
+// node prove/mondo-orli.mjs [--misura] sul Mac. Stesso campione di diario/mondo-orli.md.
+// --misura mantiene i controlli di integrità, ma non applica le soglie alla base.
+import assert from 'node:assert/strict'
+import {modella,sarto as F} from '../src/folla.js'
+import {Vector3,Ray,Box3} from 'three'
+const V=()=>new Vector3(), r=new Ray(), w=V(), tmp=V()
+function inter(a,b){
+  for(let k=0;k<3;k++){
+    const x=a[k], d=tmp.subVectors(a[(k+1)%3],x), l=d.length()
+    if(l>1e-7 && r.set(x,d.normalize()).intersectTriangle(...b,false,w) && x.distanceTo(w)<l)return true
+  }
+  return false
+}
+const trans=[[0,1],[0,2],[0,3],[1,3],[2,3],[1,15],[2,16],[0,14],[1,22],[2,23]]
+const soloMisura = process.argv.includes('--misura')
+const gruppi = Object.fromEntries(['allaccio','tavola','cadute','altre','transizioni'].map(nome =>
+  [nome, { prove: 0, incrociate: 0, coppie: 0 }]))
+const dettagli = []
+function categoria(serie, n, m) {
+  if (serie === 'fermo' && m === 6) return 'allaccio'
+  if (serie === 'fermo' && n === 8 && [1,7].includes(m)) return 'tavola'
+  if (serie === 'scia' && ((m >= 4 && m <= 9) || (m >= 24 && m <= 27))) return 'cadute'
+  return 'altre'
+}
+function misura(serie,n,lod){
+  const g=modella(serie,n,lod), Z=g.userData.zone, I=g.index.array
+  const P=g.attributes.position,M=g.morphAttributes.position
+  const zona=z=>I.filter(i=>(Z[i]>>6)===z)
+  const A=zona(F.PARTE.busto).filter(i=>(Z[i]&63)<4), B=zona(F.PARTE.gamba)
+  // Tutto il tessuto sotto la prima fascia del petto, comprese le nuove pieghe. Inclusi i contatti nascosti.
+  assert.equal(A.length, 6*[soloMisura && A.length===432 ? 72 : 162,20,12][lod])
+  assert.ok(B.length && B.length % 3 === 0)
+  assert.ok(g.morphTargetsRelative)
+  function prova(l,h,t,s){
+    const v=[], delta=(m,i)=>m?tmp.fromBufferAttribute(M[m-1],i):tmp.set(0,0,0)
+    const vert=i=>v[i]??=V().fromBufferAttribute(P,i).addScaledVector(delta(h,i),t).addScaledVector(delta(l,i),1-t)
+    function facce(I){
+      const f=[]
+      for(let i=0;i<I.length;i+=3){
+        const q=[vert(I[i]),vert(I[i+1]),vert(I[i+2])]
+        assert.ok(q.every(p => Number.isFinite(p.lengthSq())), 'Vertice non finito')
+        q.box=new Box3().setFromPoints(q)
+        f.push(q)
+      }
+      return f
+    }
+    const a=facce(A),b=facce(B)
+    let k=0
+    for(const x of a)for(const y of b)
+      if(x.box.intersectsBox(y.box)&&(inter(x,y)||inter(y,x)))k++
+    s.prove++
+    if (k) {
+      s.incrociate++
+      s.coppie += k
+      dettagli.push({serie,n,lod,da:l,a:h,t,coppie:k})
+    }
+  }
+  for(let m=0;m<=M.length;m++)prova(0,m,1,gruppi[categoria(serie,n,m)])
+  if(serie==='scia')for(const [l,h] of trans)for(const t of [.25,.5,.75])prova(l,h,t,gruppi.transizioni)
+  g.dispose()
+}
+for(const lod of [0,1,2]){
+  for(const n of [2,0,5,8])for(const q of ['scia','fermo'])misura(q,n,lod)
+  for(const q of ['festa','passo','imbarco'])misura(q,1,lod)
+}
+console.log(JSON.stringify({ gruppi, dettagli }))
+const { allaccio, tavola, cadute, altre, transizioni } = gruppi
+assert.equal(allaccio.prove + tavola.prove + cadute.prove + altre.prove, 615)
+assert.equal(transizioni.prove, 360)
+if (!soloMisura) {
+  assert.equal(transizioni.incrociate, 0, 'Incroci durante le curve')
+  assert.equal(altre.incrociate, 0, 'Incroci fuori dalle pose critiche')
+  assert.ok(allaccio.incrociate + tavola.incrociate + cadute.incrociate < 64, 'Pose con incroci')
+  assert.ok(allaccio.coppie + tavola.coppie + cadute.coppie < 1764, 'Coppie con incroci')
+}
