@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { PorteVive } from './porta-viva.js'
 import { nevica, scuoti } from './manto-gente.js'
 import { copri, DISEGNO, INDICE, POSTO } from './persone-corpo.js'
+import { cambia } from './panico-piedi.js'
 
 export const DURA = { cappuccio: 1.65, giubbotto: 3.1, giu: 1.25, scrolla: 1.7 } // secondi dei gesti
 const TINTE = [[0x1d4a7a, 0x15304f], [0x7a1f24, 0x2a1418], [0x2c4a34, 0x1c2c22], [0x23262c, 0x23262c], [0xa8651c, 0x3a2a1c], [0x4a5866, 0x2a3038], [0x5a2f52, 0x2a1a2a], [0xb9b2a2, 0x3a3f49]]
@@ -134,22 +135,25 @@ export class AlRiparo {
     while (n--) { const testa = Math.random() < .42, l = Math.random() - .5; p.corpo.posa.punto(PUNTO, testa ? 'Head' : l > 0 ? 'L_UpperArm' : 'R_UpperArm', testa ? l * .22 : 0, testa ? .16 + .05 * Math.random() : .055, testa ? -.10 + .2 * Math.random() : .06 * l); PUNTO.applyMatrix4(g.G.matrixWorld)
       S.butta(PUNTO.x, PUNTO.y, PUNTO.z, l * 1.1, .25 * Math.random(), (Math.random() - .5) * 1.0, '#f3f7fd', .0035 + .009 * Math.random() ** 2, w[13] + p.corpo.y, 1.3) }
   }
-  sparisce(p) { p.dentro = true; p.rif.stato = 'via'; p.tf = 0; p.cop.gi = p.spec.portato ? 0 : 1; p.cop.su = 0; this.scrivi(p) }
+  sparisce(p) { p.dentro = true; p.corre = 0; p.rif.stato = 'via'; p.tf = 0; p.cop.gi = p.spec.portato ? 0 : 1; p.cop.su = 0; this.scrivi(p) }
   /** L'anta vera della porta di questa persona (porta-viva.js), se c'è. */
   anta(p) { if (p.anta === undefined) { const q = p.porta; PUNTO.set(q[0], 0, q[1]).applyMatrix4(p.gruppo.G.matrixWorld); p.anta = this.vive.vicina(PUNTO.x, PUNTO.z) } return p.anta?.rotta ? null : p.anta }
   /** Cammina fino alla porta, aspetta il suo turno, che l'anta si apra, e ci passa dentro. */
   entra(p, dt, AZIONI) {
-    const P = this.P, c = p.corpo, q = p.porta; p.tf += dt; if (p.gruppo.calma < 1) { this.rinuncia(p); P.reagisce(p); return }
+    const P = this.P, c = p.corpo, q = p.porta; p.tf += dt; if (p.gruppo.calma < 1 && !p.corre) { this.rinuncia(p); P.reagisce(p); return }
     const A = this.anta(p), k = !A || p.passa || Math.hypot(q[0] - c.x, q[1] - c.z) > 3.6 ? 0 : this.vive.turno(A, p), libera = !A || k === 0 && A.aperta; if (A && p.passa) this.vive.turno(A, p)
     const m = .78 + .62 * k, l = k ? (k & 1 ? .34 : -.3) : 0, x = p.passa ? q[0] - q[2] * .75 : q[0] + q[2] * m + q[3] * l, z = p.passa ? q[1] - q[3] * .75 : q[1] + q[3] * m - q[2] * l, d0 = Math.hypot(x - c.x, z - c.z)
-    if (!p.passa && d0 < .38) { if (libera) { p.passa = 1; p.soglia = c.y } else { c.vx = c.vz = 0; c.giro += Math.atan2(Math.sin(Math.atan2(-q[2], -q[3]) - c.giro), Math.cos(Math.atan2(-q[2], -q[3]) - c.giro)) * Math.min(1, dt * 5); p.vero = 0; AZIONI.sta(c, p.t, p.m); if (p.tf > 70) { this.rinuncia(p); this.sparisce(p) } return } } // aspetta il suo turno, voltato verso la porta
-    const d = P.versoPunto(p, x, z, 1.25 + .3 * caso(p.seme), dt, !!p.passa || p.tf < .8); if (p.passa) c.y = p.soglia; AZIONI.cammina(c, p.t, p.m)
+    if (p.corre && !p.passa) { const e = p.gruppo.eroe, calda = p.gruppo.daTe && e && Math.hypot(e.x - c.x, e.z - c.z) < 5; if (calda || p.tf > 3.2 + 2.5 * caso(p.seme * 1.7) && !(k === 0 && A?.f > .3)) { this.rinuncia(p); return cambia(P, p) } } // chi scappa non fa la fila: se è chiuso o c'è ressa cerca altro
+    if (!p.passa && d0 < .38) { if (libera) { p.passa = 1; p.soglia = c.y } else { c.vx = c.vz = 0; c.giro += Math.atan2(Math.sin(Math.atan2(-q[2], -q[3]) - c.giro), Math.cos(Math.atan2(-q[2], -q[3]) - c.giro)) * Math.min(1, dt * 5); p.vero = 0; if (p.corre) { p.m.come = 'sobbalzo'; p.m.f = p.tf; p.m.gesto = p.seme & 3; p.m.scossa = 0; AZIONI.paura(c, p.t, p.m) } else AZIONI.sta(c, p.t, p.m); if (p.tf > 70) { this.rinuncia(p); this.sparisce(p) } return } } // aspetta il suo turno, voltato verso la porta
+    const d = P.versoPunto(p, x, z, p.corre ? Math.max(1.5, Math.min(p.corre, 1.2 + d0 * 1.6)) : 1.25 + .3 * caso(p.seme), dt, !!p.passa || p.tf < .8); if (p.passa) c.y = p.soglia; if (p.corre) { p.m.basso = .4; p.m.copre = p.m.indietro = p.m.incia = p.m.scossa = 0; AZIONI.corre(c, p.t, p.m) } else AZIONI.cammina(c, p.t, p.m)
     if (p.passa && d < .25 || p.tf > 70) { this.rinuncia(p); this.sparisce(p) }
   }
   rinuncia(p) { if (p.anta) this.vive.passato(p.anta, p); p.anta = undefined }
   /** Chi era dentro torna fuori dalla porta, a piedi, quando non nevica più. */
   esce(p, dt) {
-    const c = p.cop; if (c.volta !== this.volta) this.decide(p); if (c.vuole !== 'esce' || (c.fra -= dt) > 0) return; const q = p.porta, A = q && p.dist < 60 ? this.anta(p) : null; if (A && (this.vive.turno(A, p) || !A.aperta)) return; c.vuole = null; p.dentro = false; if (A) A.vuole = 1.3; this.rinuncia(p)
+    const c = p.cop; if (c.volta !== this.volta) this.decide(p)
+    if (p.dentroPaura) { if (p.gruppo.calma < 19 + 16 * caso(p.seme * 4.1)) return; p.dentroPaura = false; c.vuole = 'esce'; c.fra = 0; if (p.fuga) { p.fuga.strada = null; p.fuga.cercata = false } } // si era rifugiato dentro: esce quando fuori tace da un pezzo
+    if (c.vuole !== 'esce' || (c.fra -= dt) > 0) return; const q = p.porta, A = q && p.dist < 60 ? this.anta(p) : null; if (A && (this.vive.turno(A, p) || !A.aperta)) return; c.vuole = null; p.dentro = false; if (A) A.vuole = 1.3; this.rinuncia(p)
     if (!q || p.dist > 90) return p.aCasa(); const C = p.corpo; const s = A ? -.35 : .3; C.x = q[0] + q[2] * s; C.z = q[1] + q[3] * s; C.y = C.suolo(q[0] + q[2] * .6, q[1] + q[3] * .6); C.giro = Math.atan2(q[2], q[3]); C.nuovo = true; C.siede = 0; p.vero = 0; p.lasciate = false; p.rif.stato = 'riparo'; p.ritorno = true; p.tf = 0
   }
 }
