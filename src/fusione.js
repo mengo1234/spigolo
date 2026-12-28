@@ -1,10 +1,11 @@
 // Su Mac Chrome tiene pronte meno di 96 condutture (programma + forma dei vertici + mescola + dove si disegna): un fotogramma che ne chiede di più le rifà tutte, ogni volta.
 // Qui si guarda quante ne usa il fotogramma e, se sono troppe, si cuciono insieme i programmi che si disegnano nello stesso modo (src/programmi-insieme.js). Ognuno fa gli stessi conti di prima: l'immagine è la stessa.
 // three.js non se ne accorge: tiene i suoi programmi, ma il loro `program` diventa un gettone, e gl.useProgram col gettone accende il cucito e dice quale dei programmi deve girare.
+// Per ora è SPENTA (FUSIONE.spenta): si accende quando le prove sui Mac dicono che l'immagine è la stessa e che conviene (node prove/giro-fluido.mjs fusione x).
 //   new Fusione(r) solo su Mac (serve(gl)) · passo() dopo ogni fotogramma · scambia(si) mette e toglie i cuciti, per i confronti · FUSIONE dice che cosa ha fatto
-import { leggi, cuci } from './programmi-insieme.js'
+import { leggi, cuci, insieme } from './programmi-insieme.js'
 
-export const FUSIONE = { spenta: false, condutture: 0, cuciti: 0, dentro: 0, scarti: [], ms: 0 }
+export const FUSIONE = { spenta: true, condutture: 0, cuciti: 0, dentro: 0, scarti: [], ms: 0 }
 const TETTO = 76, OGNI = 45, MASSIMO = 6, IMMAGINI = 16, MEMORIA = 8 // si cuce finché il fotogramma sta sotto TETTO; si conta un fotogramma ogni OGNI; una conduttura non vista per MEMORIA conte non conta più
 export const serve = (gl) => { const e = gl.getExtension('WEBGL_debug_renderer_info'), n = e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; return /Metal/i.test(n) && !!gl.getExtension('KHR_parallel_shader_compile') }
 
@@ -14,7 +15,7 @@ class Immagine { constructor(posti) { this.posti = posti } } // il posto di un'i
 export class Fusione {
   constructor(r) {
     const gl = this.gl = r.getContext(); this.r = r; this.n = 0; this.conta = null; this.visti = new Map(); this.letti = new Map(); this.numeri = new WeakMap(); this.ultimo = 0; this.corso = null; this.tutti = []; this.nemici = new Set(); this.volta = 0; this.COMPLETO = gl.getExtension('KHR_parallel_shader_compile').COMPLETION_STATUS_KHR
-    const usa = gl.useProgram, uno = gl.uniform1i, tanti = gl.uniform1iv; this.vero = { usa, uno, tanti }; this.ora = null; this.acceso = null
+    const usa = gl.useProgram, uno = gl.uniform1i, tanti = gl.uniform1iv; this.ora = null; this.acceso = null
     gl.useProgram = (p) => {
       if (!(p instanceof Gettone)) { this.ora = null; this.acceso = null; return usa.call(gl, p) }
       const c = p.cucito; if (this.acceso !== c) { usa.call(gl, c.p); this.acceso = c } this.ora = p
@@ -63,7 +64,7 @@ export class Fusione {
     }
     let meglio = null
     for (const g of G.values()) { if (g.length < 2 || (meglio && Math.min(g.length, MASSIMO) <= meglio.length)) continue
-      const U = []; for (const w of g) { if (U.length >= MASSIMO) break; if (U.some((u) => this.nemici.has(this.coppia(u, w)))) continue; if (U.length) try { if (cuci([...U, w].map((x) => this.letti.get(x))).quanteF > IMMAGINI) continue } catch { this.nemici.add(this.coppia(U[0], w)); continue } U.push(w) }
+      const U = []; for (const w of g) { if (U.length >= MASSIMO) break; if (U.some((u) => this.nemici.has(this.coppia(u, w)))) continue; if (U.length) { const n = insieme([...U, w].map((x) => this.letti.get(x))); if (n < 0 || n > IMMAGINI) continue } U.push(w) }
       if (U.length > 1 && U.length > (meglio?.length ?? 1)) meglio = U }
     if (meglio) this.parti(meglio); FUSIONE.ms = Math.max(FUSIONE.ms, performance.now() - t0)
   }

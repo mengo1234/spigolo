@@ -10,14 +10,22 @@ textureSize texture textureProj textureLod textureOffset texelFetch texelFetchOf
 texture2D textureCube texture2DProj texture2DLodEXT texture2DProjLodEXT textureCubeLodEXT texture2DGradEXT texture2DProjGradEXT textureCubeGradEXT pc_fragColor define undef ifdef ifndef endif elif error pragma line version extension defined`.split(/\s+/))
 const PEZZI = /\d+\.?\d*(?:[eE][+-]?\d+)?[uUfF]?|\.\d+(?:[eE][+-]?\d+)?[fF]?|[A-Za-z_]\w*|\s+|[^\w\s]/g, NOME = /^[A-Za-z_]/, fissa = (t) => PAROLE.has(t) || t.startsWith('gl_') || t.startsWith('GL_') || t.startsWith('__')
 
+// Il conto di una condizione (#if), fatto a mano: la pagina non lascia eseguire testo (Content-Security-Policy in index.html), ed è giusto così.
+const FORZA = [['||'], ['&&'], ['==', '!='], ['<', '>', '<=', '>='], ['+', '-'], ['*', '/', '%']], FAI = { '||': (a, b) => +(a !== 0 || b !== 0), '&&': (a, b) => +(a !== 0 && b !== 0), '==': (a, b) => +(a === b), '!=': (a, b) => +(a !== b), '<': (a, b) => +(a < b), '>': (a, b) => +(a > b), '<=': (a, b) => +(a <= b), '>=': (a, b) => +(a >= b), '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => Math.trunc(a / b), '%': (a, b) => a % b }
+function conto(s, e) {
+  const T = s.match(/\d+(?:\.\d+)?|\|\||&&|[=!<>]=|[^\s]/g) ?? []; let i = 0; const no = () => { throw new Error('condizione che non so leggere: ' + e) }
+  const solo = () => { const t = T[i++]; if (t === '!') return +(solo() === 0); if (t === '-') return -solo(); if (t === '+') return solo(); if (t === '(') { const v = piano(0); if (T[i++] !== ')') no(); return v } return /^\d/.test(t ?? '') ? +t : no() }
+  const piano = (n) => { if (n === FORZA.length) return solo(); let a = piano(n + 1); while (FORZA[n].includes(T[i])) { const o = T[i++]; a = FAI[o](a, piano(n + 1)) } return a }
+  const v = piano(0); if (i !== T.length) no(); return v
+}
+
 /** Toglie commenti e rami spenti (#if, #ifdef): quello che resta è quello che la scheda compila davvero. I #define restano. */
 export function accesi(testo) {
   const D = new Map([['GL_ES', '1'], ['__VERSION__', '300'], ['GL_FRAGMENT_PRECISION_HIGH', '1']]), out = [], pila = []
   const valore = (e) => {
     let s = e.replace(/\bdefined\s*(?:\(\s*(\w+)\s*\)|(\w+))/g, (_, a, b) => (D.has(a ?? b) ? ' 1 ' : ' 0 '))
     for (let i = 0; i < 12 && /[A-Za-z_]\w*/.test(s); i++) s = s.replace(/[A-Za-z_]\w*/g, (n) => { const v = D.get(n); return v === undefined ? '0' : v === '' ? '1' : `(${v})` })
-    if (!/^[\d\s()+\-*/%<>=!&|.]*$/.test(s)) throw new Error('condizione che non so leggere: ' + e)
-    return !!Function(`return (${s})`)()
+    return !!conto(s, e)
   }
   for (const riga of testo.replace(/\r/g, '').replace(/\\\n/g, ' ').replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, '').split('\n')) {
     const m = riga.match(/^\s*#\s*(\w+)\s*(.*?)\s*$/), vivo = pila.every((q) => q.ora)
@@ -63,6 +71,12 @@ export function marca(testo, k, comuni) {
   return out
 }
 const messi = (L, che) => [...L].map((d) => d.replace('@', che) + ';').join('\n')
+/** Si possono cucire? Quante immagini guardano i punti in tutto, o -1 se due cose diverse hanno lo stesso nome. Non tocca i testi: costa niente. */
+export function insieme(L) {
+  const I = new Map(); let n = 0
+  for (const che of ['attributi', 'passa', 'immaginiV', 'immaginiF']) { const M = new Map(); for (const p of L) for (const [k, d] of p[che]) { if ((M.get(k) ?? d) !== d) return -1; if (che[0] === 'i') { if ((I.get(k) ?? d) !== d) return -1; I.set(k, d) } if (che === 'immaginiF' && !M.has(k)) n += +(d.match(/\[(\d+)\]/)?.[1] ?? 1); M.set(k, d) } }
+  return n
+}
 /** Un programma solo da due o più letti. `nomi[k](n)` dice come si chiama nel cucito la variabile n del programma k. */
 export function cuci(L) {
   const unisci = (che) => { const M = new Map(), storti = new Set(); for (const p of L) for (const [n, d] of p[che]) if (!M.has(n)) M.set(n, d); else if (M.get(n) !== d) storti.add(n); return [M, storti] }
