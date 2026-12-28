@@ -32,6 +32,32 @@ const verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
 const fra = (a, b) => a + Math.random() * (b - a)
 const uno = (l) => l[Math.random() * l.length | 0]
 const SU = new THREE.Vector3(0, 1, 0), NORMALE = new THREE.Vector3(), QA = new THREE.Quaternion(), QB = new THREE.Quaternion(), QC = new THREE.Quaternion()
+// Alle distanze in cui il cervello può lavorare più di rado, si raccordano
+// le stesse pose con cui è costruita la sagoma. Una sola meta per persona.
+// Il campione precedente serve soltanto durante la decisione di questa persona.
+const prima = []
+function ricorda(n) {
+  QC.copy(n.g.quaternion)
+  const w = n.maglie[0].morphTargetInfluences
+  for (let i = 0; i < w.length; i++) prima[i] = w[i]
+}
+function avvicina(A, n, k) {
+  const w = n.maglie[0].morphTargetInfluences, meta = n.destino
+  for (let i = 0; i < w.length; i++) w[i] += (meta[i] - w[i]) * k
+  A.pesi(n, w)
+  n.g.quaternion.slerp(n.qb, k)
+}
+function raccorda(A, n, forma, k) {
+  const w = n.maglie[0].morphTargetInfluences
+  const meta = n.destino ??= []
+  for (let i = 0; i < w.length; i++) {
+    meta[i] = w[i]
+    if (forma === n.forma) w[i] = prima[i]
+  }
+  ;(n.qb ??= new THREE.Quaternion()).copy(n.g.quaternion)
+  n.g.quaternion.copy(QC)
+  avvicina(A, n, k)
+}
 const PIU_RIPIDO = Math.tan(9.5 * Math.PI / 180), PIU_RIPIDO_INTORNO = Math.tan(11 * Math.PI / 180)
 // i bersagli fra le mosse di chi scia (vedi mosseSci in folla.js)
 const M = { destra: 0, sinistra: 1, uovo: 2, protesta: 9, puntaS: 11, puntaD: 12, plow: 13, condD: 14, condS: 15, alto: 16, busD: 17, busS: 18, plowD: 19, plowS: 20, frenaD: 21, frenaS: 22 }
@@ -157,6 +183,7 @@ export class AltriSciatori {
   /** La maglia di chi scia o quella di chi è fermo: stessa persona, mosse diverse. */
   vestiForma(n, forma) {
     if (n.forma === forma) return
+    n.va = null; n.rientro = n.debito = 0
     n.forma = forma; if (n.corpo.rotation.z) { n.corpo.rotation.z = 0; n.corpo.position.set(0, 0, 0) } // interrotto a metà di un ruzzolone
     n.maglie.forEach((o, k) => { o.geometry = this.F.figura(n.i, k, n.taglia, this.forme?.[forma] ?? this.soccorsi.forme[forma] ?? forma === 'ferma')[0]; o.updateMorphTargets() })
     formaSagoma(n)
@@ -164,7 +191,8 @@ export class AltriSciatori {
   }
 
   pesi(n, w) {
-    for (const o of [n.maglie[1], n.maglie[2]]) o.morphTargetInfluences.splice(0, w.length, ...w)
+    const b = n.maglie[1].morphTargetInfluences, c = n.maglie[2].morphTargetInfluences
+    for (let i = 0; i < w.length; i++) b[i] = c[i] = w[i]
     posaSagoma(n, w)
   }
 
@@ -228,7 +256,7 @@ export class AltriSciatori {
     Object.assign(n, { vivo: true, stato: 'scia', fermo: false, q: P, qi: q, s, liv, v, amp, onda, fase: Math.random() * 6.28, giu: 0, protesta: 0, t: 0, visto: null, basso: liv === 2 ? 0.55 : liv === 1 && n.i % 3 === 0 ? 0.3 : 0 })
     const C = indole(n); this.mente.sveglia(n); if (C.liv === liv) Object.assign(n, { v: C.v[0] + (C.v[1] - C.v[0]) * (0.75 * caso(n.i * 4.7) + 0.25 * Math.random()), amp: Math.min(P.w * 0.32, amp * C.ampia), onda: onda * C.corta, basso: n.tipo === 'velocista' ? 0.95 : n.basso })
     n.amp = Math.min(n.amp, n.onda * (n.liv === 0 ? 0.18 : 0.15))
-    n.di = n.v; n.finito = false; n.linea = 0; n.tetto = null; n.verso = null; n.meta = null; n.scopo = null; n.debito = 0; n.va = null; n.rx = n.rz = n.ry = n.ox = n.oz = n.conTe = 0; n.la = null
+    n.di = n.v; n.finito = false; n.linea = 0; n.tetto = null; n.verso = null; n.meta = null; n.scopo = null; n.debito = n.rientro = 0; n.va = null; n.rx = n.rz = n.ry = n.ox = n.oz = n.conTe = 0; n.la = null
     n.corpo.scale.x = 1; if (n.fum) n.fum.visible = false; n.svolte = null; n.sbaglio_ = n.sbilico = null; n.regge = null; n.strada = n.stanco = 0; n.vera = null; n.slancio = 1; n.diverbio = null; n.ripensa_ = 0; n.rimessa = n.daTerra = false; n.ferma_ = 0; n.decide = 1 + 3 * Math.random(); this.piede(n)
   }
   /** Chi va in tavola col destro davanti è allo specchio: la figura leggera si gira qui, il corpo da vicino in corpi-pista.js. */
@@ -335,7 +363,7 @@ export class AltriSciatori {
   passo(dt, d) {
     if (!this.pronti) return null
     let colpito = null; const salto = this.d ? Math.hypot(d.x - this.qx, d.z - this.qz) > 60 : true, primo = !this.nati || salto // arrivati da lontano (la seggiovia, un salto): è un taglio, si ripopola tutto insieme
-    this.d = this.corpi.d = d; this.qx = d.x; this.qz = d.z; this.t += dt; this.mente.passo(dt); parlata.passo(dt, d); if (this.manca()) this.nuovi = true; else if (this.nuovi) { this.nuovi = false; this.corpi.scalda(this.lista.map((n) => [n.i, this.F.corporatura(n.i, n.taglia)])).catch(() => {}) }
+    this.d = this.corpi.d = d; this.qx = d.x; this.qz = d.z; this.t += dt; this.corpi.tempo = this.t; this.mente.passo(dt); parlata.passo(dt, d); if (this.manca()) this.nuovi = true; else if (this.nuovi) { this.nuovi = false; this.corpi.scalda(this.lista.map((n) => [n.i, this.F.corporatura(n.i, n.taglia)])).catch(() => {}) }
     if ((d.v ?? 0) > 15 && !d.a) this.forte = this.t; if (d.caduta) this.botta = this.t; this.nati = true
     if (this.fermiPronti) { const nuovo = primo || !this.hoScuola; if (primo) for (const K of [...this.classi]) if (Math.hypot(K.maestro.x - d.x, K.maestro.z - d.z) > this.quanta.raggio) K.spegni(); this.hoScuola = true; this.scuola(d, nuovo); this.scuole.passo(dt, d); this.compagnie.passo(dt, d, nuovo) }
     this.quanta.passo(dt, d, primo); this.soccorsi.passo(dt, d); this.pattuglia.passo(dt, d); this.diverbi.passo(dt, d)
@@ -345,9 +373,25 @@ export class AltriSciatori {
       let dist = Math.hypot(d.x - n.x, d.z - n.z), h = dt
       if (n.parla > 0 && (n.parla -= dt) <= 0 && n.fum) n.fum.visible = false
       // chi è lontano pensa meno volte al secondo: fra un pensiero e l'altro va diritto dal punto dove si vede a quello che ha appena deciso
-      const lontano = dist > vicino && !n.azione && !n.giu && !salto && !n.attore?.vaA, ogni = dist > medio ? 0.2 : 0.066
-      if (lontano && n.va) { n.debito += dt; const a = n.va; n.x += a[0] * dt; n.z += a[1] * dt; n.y += a[2] * dt; if (n.debito < ogni) { if (a[0] || a[1]) { n.g.position.set(n.x, n.y + 0.03, n.z); n.g.quaternion.slerp(n.qb, Math.min(1, dt / Math.max(dt, ogni - n.debito + dt))) } this.sfuma(n, dist); continue } h = Math.min(0.3, n.debito) } n.debito = 0
-      const x0 = n.x, z0 = n.z, y0 = n.y, pensava = n.va; if (lontano) QC.copy(n.g.quaternion)
+      const regolare = !n.azione && !n.giu && !salto && !n.attore?.vaA && !n.salto
+      const lontano = dist > vicino + (n.va ? 0 : 1) && regolare && !n.corpoVero, ogni = dist > medio ? .2 : .066
+      const pensava = regolare && n.va, forma = n.forma
+      if (pensava) {
+        const a = n.va
+        n.x += a[0] * dt; n.z += a[1] * dt; n.y += a[2] * dt
+        n.g.position.set(n.x, n.y + n.stacco, n.z)
+        // Anche il quadro in cui scade l'intervallo fa il suo tratto.
+        // Vale anche da fermo (sguardo, saluto) o se dt supera l'intervallo.
+        avvicina(this, n, dt / Math.max(1e-6, dt, n.intervallo - n.debito))
+        n.debito += dt
+        if (lontano && n.debito + 1e-8 < ogni) { this.sfuma(n, dist); continue }
+        if (lontano) h = Math.min(.3, n.debito)
+        else n.rientro = .14
+      }
+      n.debito = 0
+      if (!regolare) n.rientro = 0
+      const x0 = n.x, z0 = n.z, y0 = n.y
+      if (lontano || n.rientro > 0) ricorda(n)
       if (n.azione) this.azione(n, h, d, dist) // spaventati e colpiti: src/panico.js
       else if (n.giu) this.caduto(n, h, d)
       else if (n.recita) n.recita.muove(n, h, d, dist)
@@ -357,11 +401,45 @@ export class AltriSciatori {
       if (!lontano) stacca(this, n, h)
       if (n.stato !== 'fermo' || n.azione || n.giu) n.la = null; else if (n.la) { [n.x, n.z, n.y] = n.la; n.la = null } // fermo più in là di dove lo si vede: ci arriva
       const salta = Math.hypot(n.x - x0, n.z - z0)
-      if (lontano && n.vivo && (n.stato !== 'fermo' || salta > 0.05) && Number.isFinite(y0) && salta < 9) { // se era rimasto indietro recupera un po' per volta, mai di scatto
-        const k = Math.min(1 / Math.max(ogni, dt), (n.vc * 1.5 + 2.5) / Math.max(0.01, salta)); if (n.stato === 'fermo') n.la = [n.x, n.z, n.y]; n.va = [(n.x - x0) * k, (n.z - z0) * k, (n.y - y0) * k]; n.x = x0; n.z = z0; n.y = y0; n.g.position.set(x0, y0 + 0.03, z0); (n.qb ??= new THREE.Quaternion()).copy(n.g.quaternion); if (pensava) n.g.quaternion.copy(QC)
+      if (lontano && !n.azione && !n.giu && salta < 9 && Number.isFinite(y0)) {
+        const fermo = n.stato === 'fermo' && salta <= .05
+        n.intervallo = Math.max(ogni, h)
+        if (n.stato === 'fermo' && !fermo) n.la = [n.x, n.z, n.y]
+        // Velocità fra due decisioni (ultime due celle) e piccola correzione
+        // dell'errore di previsione. Non ripartire da zero a ogni cambio di fascia.
+        const a = n.va ??= [0, 0, 0, x0, z0]
+        const tempo = Math.max(1e-6, h), correggi = pensava ? 1 / Math.max(.15, h * 1.6) : 0
+        const vx = (n.x - a[3]) / tempo + (n.x - x0) * correggi
+        const vz = (n.z - a[4]) / tempo + (n.z - z0) * correggi
+        const k = fermo ? 0 : Math.min(1, ((n.vc ?? 0) * 1.5 + 2.5) / Math.max(.01, Math.hypot(vx, vz)))
+        a[0] = vx * k; a[1] = vz * k
+        a[3] = n.x; a[4] = n.z
+        n.stacco = n.g.position.y - n.y
+        if (!fermo && pensava) {
+          n.x = x0; n.z = z0; n.y = y0
+          n.g.position.set(x0, y0 + n.stacco, z0)
+        }
+        // Una sola quota in anticipo per tratto, anche sui dossi. Trasportare
+        // la pendenza del tratto passato lasciava i piedi sospesi allo scollino.
+        const t = n.intervallo
+        a[2] = k ? (this.altezza(n.x + a[0] * t, n.z + a[1] * t) - n.y) / t : 0
+        raccorda(this, n, pensava ? forma : null, pensava ? 0 : 1)
+        n.rientro = 0
       } else {
-        if (pensava && salta > 0.05 && salta < 9 && Number.isFinite(y0) && n.stato === 'scia' && !n.classe && !n.azione && !n.giu) { const o = n.q.qui(n.s, []); n.s = Math.max(1, n.s + (x0 - n.x) * o[2] + (z0 - n.z) * o[3]); n.ox = n.oz = 0; const q = this.dove(n, n.s); n.ox = x0 - q[0]; n.oz = z0 - q[1]; n.x = x0; n.z = z0; n.g.position.x = x0; n.g.position.z = z0 } // da qui in poi si scansa e si tocca dov'è disegnato
-        else if (pensava && salta > 0.05 && salta < 9 && Number.isFinite(y0)) { n.rx = x0 - n.x; n.rz = z0 - n.z; n.ry = y0 - n.y } n.va = lontano ? [0, 0, 0] : null; if (lontano) (n.qb ??= new THREE.Quaternion()).copy(n.g.quaternion)
+        if (pensava && salta > 0.05 && salta < 9 && Number.isFinite(y0) && n.stato === 'scia' && !n.classe && !n.azione && !n.giu) {
+          const o = n.q.qui(n.s, [])
+          n.s = Math.max(1, n.s + (x0 - n.x) * o[2] + (z0 - n.z) * o[3])
+          this.resta(n, x0, z0)
+          n.x = x0; n.z = z0; n.y = y0
+          n.g.position.set(x0, y0 + .03, z0)
+        } else if (pensava && salta > 0.05 && salta < 9 && Number.isFinite(y0)) {
+          n.rx = x0 - n.x; n.rz = z0 - n.z; n.ry = y0 - n.y
+        }
+        n.va = null
+        if (n.rientro > 0 && !n.giu && !n.azione) {
+          raccorda(this, n, forma, Math.min(1, dt / Math.min(.05, n.rientro)))
+          n.rientro -= dt
+        }
         if (n.rx || n.rz) { const k = Math.exp(-h * 5); n.rx *= k; n.rz *= k; n.ry *= k; if (Math.abs(n.rx) + Math.abs(n.rz) < 0.02) n.rx = n.rz = n.ry = 0; else if (n.stato !== 'fermo' || dist > 25) { n.g.position.x += n.rx; n.g.position.z += n.rz; n.g.position.y += n.ry } }
       }
       if (dist < 60 && !n.giu) passaFraIRami(n, n.x, n.y, n.z, dist) // i rami si aprono anche per loro: src/palchi.js
@@ -405,7 +483,7 @@ export class AltriSciatori {
       if (n.rimessa && !n.classe && n.t > n.quanto) { n.aspettaTe = false; this.riparti(n) }
       else if (!n.gruppo && !n.classe && !n.finito && n.t > n.quanto) { const A = eAncora(this, n); if (A) { n.voglia = A.fai; n.fai = inPosa(A.fai); n.t = 0; n.quanto = A.quanto; n.aspettaTe = false; if (n.posto) this.simette(n, n.posto, n.yaw) } else { n.aspettaTe = false; this.riparti(n) } }
     }
-    if (dist < 150) this.muoviFermo(n, dt); if (dist < 60 && n.stato === 'fermo') this.osserva(n, dt)
+    if (dist < 260 * qualita.ora.gente) this.muoviFermo(n, dt); if (dist < 60 && n.stato === 'fermo') this.osserva(n, dt)
   }
 
   /** Chi aspetta segue con la testa chi passa: chi va forte, chi salta, chi è appena caduto. Poi si stufa e guarda altro. */
@@ -467,14 +545,22 @@ export class AltriSciatori {
       n.s += n.vc * (n.classe ? 1 / Math.sqrt(1 + t * t) : avanza(n, dt, t)) * dt
     }
     n.torna = Math.min(1, n.contatto > 0 ? 0 : (n.torna ?? 1) + dt * 1.6); if (n.contatto > 0) n.contatto -= dt; else if (n.ox || n.oz) { const l = Math.hypot(n.ox, n.oz), k = l < 0.004 ? 0 : Math.max(0, 1 - Math.min(l * 3, 1 + n.vc * 0.35 + 0.6 * l) * n.torna * dt / l); n.ox *= k; n.oz *= k }
-    { const q = this.dove(n, n.s), qx = q[0] - x, qz = q[1] - z, D = Math.hypot(qx, qz), M = 3 * n.vc * dt + 0.12; if (D > M && D < 30) { n.ox = (n.ox || 0) - qx * (1 - M / D); n.oz = (n.oz || 0) - qz * (1 - M / D) } } // lontano dal centro, dove la pista fa gomito, il bordo salta: chi scia no
+    // La posizione visibile è alla fine di questo passo. Ripetere quella
+    // iniziale faceva percorrere in un quadro breve i metri del quadro lungo.
+    n.s = Math.min(n.s, n.q.lunga - 2)
+    const posto = this.dove(n, n.s), qx = posto[0] - x, qz = posto[1] - z, D = Math.hypot(qx, qz), M = 3 * n.vc * dt + .12
+    if (D > M && D < 30) { // anche vicino a un gomito della pista
+      const dx = qx * (1 - M / D), dz = qz * (1 - M / D)
+      n.ox = (n.ox || 0) - dx; n.oz = (n.oz || 0) - dz
+      posto[0] -= dx; posto[1] -= dz
+    }
     n.vero = n.vc
-    n.s = Math.min(n.s, n.q.lunga - 2); const [bx, bz] = this.dove(n, n.s + 1.2)
+    const [bx, bz] = this.dove(n, n.s + 1.2)
     let yaw = Math.atan2(bx - x, bz - z) + T.devia + n.gira
     if (n.daYaw != null) { n.resto = verso(yaw, n.daYaw); n.daYaw = null }
     if (n.resto) { yaw += n.resto; n.resto *= 1 - Math.min(1, dt * 2.5); if (Math.abs(n.resto) < 0.01) n.resto = 0 }
     // la curva va con la curvatura della traiettoria (il seno): piena all'apice, piatta al cambio di spigolo
-    const X = tecnica(n), resta = 1 - n.blend, fase = m.fase; n.forza = (n.forza ?? 0) + (Math.min(1, m.forza * n.v * [0.16, 0.2, 0.24][n.liv]) * (1 - n.blend * 0.8) - (n.forza ?? 0)) * Math.min(1, dt * 5); const forza = n.forza
+    const X = tecnica(n), resta = 1 - n.blend, fase = momento(n, this).fase; n.forza = (n.forza ?? 0) + (Math.min(1, m.forza * n.v * [0.16, 0.2, 0.24][n.liv]) * (1 - n.blend * 0.8) - (n.forza ?? 0)) * Math.min(1, dt * 5); const forza = n.forza
     const curva = Math.max(-1.1, Math.min(1.1, Math.sin(fase + X.anticipo) * forza * Math.min(1, n.vc / 3) + T.curva))
     // gli sci non puntano sempre dove si va: chi derapa li tiene più di traverso, chi scende sui talloni di traverso del tutto
     yaw += (I.gira - (X.derapa * (1 + 1.4 * (n.gelo ?? 0)) + 0.14 * (n.gelo ?? 0)) * Math.sin(fase - 0.55) * Math.min(1, forza * 1.6)) * resta * Math.min(1, n.vc / 2.5) + (X.foglia ? X.foglia * (X.goffo ? -1 : 1) * (1.05 + 0.3 * Math.cos(fase)) * resta * (1 - meta) : 0)
@@ -484,7 +570,7 @@ export class AltriSciatori {
       yaw += verso(yaw, alCentro) * meta * 0.92
     }
     n.tregua = Math.max(0, (n.tregua ?? 0) - dt)
-    this.posa(n, x, z, yaw, 0.03)
+    this.posa(n, posto[0], posto[1], yaw, .03)
     n.curva = curva * (1 - meta); n.frenata = meta; n.plow = plow
     this.mossa(n, dist, { curva, plow, meta, forza, fase, discesa, yaw, tx, tz, uovoPiu: I.uovo, braccia: I.braccia })
   }
@@ -498,7 +584,7 @@ export class AltriSciatori {
 
   /** La posa di chi scia, dalla curva che sta facendo. */
   mossa(n, dist, { curva, plow, meta, forza, fase, discesa, yaw, tx, tz, uovoPiu = 0, braccia = 0 }) {
-    if (dist < 140) {
+    if (dist < 260 * qualita.ora.gente) {
       const resta = 1 - meta, altro = {}, X = tecnica(n), gira = Math.sin(2 * fase), specchio = X.goffo ? -1 : 1
       let c = curva, punta = 0, uovo = n.basso * (n.liv === 2 ? liscio(0.3, 0.12, discesa) : 1)
       if (n.tavola) { // la tavola: punte a destra, talloni a sinistra, si distende nel cambio

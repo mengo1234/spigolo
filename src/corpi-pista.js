@@ -315,7 +315,7 @@ export class CorpiPista {
     // vanno sia la posa di partenza sia quella che riceverà il gesto vicino.
     if (n.tavola && tecnica(n).goffo) { specchio(X); if (cambio) specchio(o.lontano) }
     if (!n.giu && !a_) tecnicaGesti(o, X, n, o.dt ?? 0) // la sua tecnica: gambe, bacino, spalle
-    if (!n.giu && !a_) stile(o, X, n, o.dt ?? 0, this.giro / 60) // ognuno a modo suo
+    if (!n.giu && !a_) stile(o, X, n, o.dt ?? 0, this.tempo ?? (o.tempo = (o.tempo ?? 0) + (o.dt ?? 0))) // ognuno a modo suo
     if (!n.giu && !a_) pesoPista(o, X, o.dt ?? 0, n.y ?? 0, n.i, n.stato === 'fermo'); else o.peso = null
     if (cambio) raccordaCambio(o)
     passoPista(o, X, n, o.dt ?? 0)
