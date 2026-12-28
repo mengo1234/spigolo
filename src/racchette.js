@@ -8,8 +8,14 @@ export function remata(u) {
   return { quanto: l(0, 0.16, u) * (1 - l(0.78, 1, u)), dietro: l(0.22, 0.58, u) }
 }
 
+/** Il passo pattinato sotto i bastoni: a ogni colpo spinge una gamba sola, la volta dopo l'altra. Torna la fase delle gambe (anima.js), che al colpo seguente riprende da dove questo finisce. */
+export const fasePasso = (passi, u) => Math.PI * (passi + u - 0.13)
+/** Quanto si pattina mentre si spinge: da fermi fino a quando si va già forte, e non giù per il ripido (lì bastano le braccia). giu: la pendenza davanti, tangente. */
+export const pattinaA = (v, giu) => (1 - limita((v - 7.5) / 2.5, 0, 1)) * (1 - limita((giu - 0.1) / 0.12, 0, 1))
+
 /** Quanto dura una racchettata, in secondi: con calma e al massimo. */
 const COLPO = 0.78, SVELTO = 0.42
+export const durata = (ritmo) => COLPO - (COLPO - SVELTO) * ritmo
 /** Il tasto battuto: più in fretta lo batti, più in fretta vanno le braccia, fino a un massimo. `k` 0..1 è il ritmo, `vivo` 0..1 dice che stai battendo adesso. */
 export class Battuta {
   constructor() { this.k = this.vivo = 0; this.dal = 9 }
@@ -21,10 +27,10 @@ export class Battuta {
 }
 
 export class Racchette {
-  constructor() { this.forza = 0; this.moto = 0; this.pronto = true; this.b = [null, null]; this.rema = 0; this.ritmo = 0; this.coda = false }
+  constructor() { this.forza = 0; this.moto = 0; this.pronto = true; this.b = [null, null]; this.rema = 0; this.ritmo = 0; this.coda = false; this.passi = 0 }
 
   /** La racchettata col tasto (levette, tastiera): le braccia vanno avanti, puntano e tirano. Tornando true dal passo la spinta parte quando i puntali mordono. */
-  batti(ritmo = 0) { this.ritmo = ritmo; if (this.rema) return false; this.rema = 1e-4; this.dato = false; this.coda = false; return true }
+  batti(ritmo = 0) { this.ritmo = ritmo; if (this.rema) return false; this.rema = 1e-4; this.passi++; this.dato = false; this.coda = false; return true }
   /** Come batti, ma se il colpo di prima non è finito questo parte subito dopo: nessuna pressione va persa, e non se ne accumulano. */
   accoda(ritmo) { if (!this.batti(ritmo)) this.coda = true }
 
@@ -32,7 +38,7 @@ export class Racchette {
   passo(braccia, dt) {
     this.forza = Math.max(0, this.forza - dt * 1.6)
     this.moto = Math.max(0, this.moto - dt * 1.4)
-    if (this.rema) { this.rema += dt / (COLPO - (COLPO - SVELTO) * this.ritmo); if (this.rema >= 1) { this.rema = 0; if (this.coda) this.batti(this.ritmo) } else if (this.rema > 0.24 && !this.dato) { this.dato = true; this.forza = 1; return true } }
+    if (this.rema) { this.rema += dt / durata(this.ritmo); if (this.rema >= 1) { this.rema = 0; if (this.coda) this.batti(this.ritmo) } else if (this.rema > 0.24 && !this.dato) { this.dato = true; this.forza = 1; return true } }
     if (!braccia) return false
     let scese = 0, tornate = 0
     for (const [i, l] of ['S', 'D'].entries()) {
