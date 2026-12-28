@@ -28,7 +28,7 @@ function misura(serie,n,lod){
   const zona=z=>I.filter(i=>(Z[i]>>6)===z)
   const A=zona(F.PARTE.busto).filter(i=>(Z[i]&63)<4), B=zona(F.PARTE.gamba)
   // Tutto il tessuto sotto la prima fascia del petto, comprese le nuove pieghe. Inclusi i contatti nascosti.
-  assert.equal(A.length, 6*[soloMisura && A.length===432 ? 72 : 162,20,12][lod])
+  assert.equal(A.length, 6*[soloMisura && A.length===432 ? 72 : 126,20,12][lod])
   assert.ok(B.length && B.length % 3 === 0)
   assert.ok(g.morphTargetsRelative)
   function prova(l,h,t,s){

@@ -46,22 +46,33 @@ function disegnaAtlante(x, visi) {
   const busto = (piumino) => (w, h) => {
     x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h)
     if (piumino) for (let i = 0; i < 7; i++) { const y = i * h / 7, g = x.createLinearGradient(0, y, 0, y + h / 7); g.addColorStop(0, '#c4c4c4'); g.addColorStop(0.3, '#ffffff'); g.addColorStop(0.75, '#e6e6e6'); g.addColorStop(1, '#a8a8a8'); x.fillStyle = g; x.fillRect(0, y, w, h / 7); riga([0, y + 1, w, y + 1], 2.5, '#777') } else {
-      // Pieghe corte tese fra fianco e vita, sfumate verso il dorso.
-      for (const lato of [-1, 1]) for (const [u, v, fine, altezza] of [
-        [.21, .39, .095, .52], [.20, .425, .135, .49], [.19, .67, .045, .78], [.17, .72, .10, .79],
-      ]) {
-        const px = t => w * (lato < 0 ? 1 - t : t)
+      // Occlusione morbida del tessuto raccolto. Le due metà del dorso
+      // finiscono ai bordi opposti dell'atlante, con due pixel di margine.
+      // Lasciamo libera la giunzione. La luce segue le normali della posa.
+      const piega = (lato, u, v, fine, quota, curva, forza) => {
+        const px = t => lato > 0 ? 2 + t*(w-4) : w-2 - t*(w-4)
         const g = x.createLinearGradient(px(u), 0, px(fine), 0)
-        g.addColorStop(0, 'rgba(0,0,0,0)')
-        g.addColorStop(.24, 'rgba(0,0,0,.085)')
-        g.addColorStop(1, 'rgba(0,0,0,0)')
+        for (const [t, peso] of [[0,0],[.18,.75],[.36,1],[.72,.42],[1,0]])
+          g.addColorStop(t, `rgba(0,0,0,${peso*forza})`)
         x.beginPath()
         x.moveTo(px(u), h*v)
-        x.quadraticCurveTo(px(u*.35+fine*.65), h*(altezza-.015), px(fine), h*altezza)
+        x.bezierCurveTo(px(.75*u+.25*fine), h*(v+curva),
+          px(.42*u+.58*fine), h*(quota-curva*.28), px(fine), h*quota)
         x.strokeStyle = g
-        x.lineWidth = h*.008
-        x.stroke()
+        for (const spessore of [16,10,6,3]) {
+          x.lineWidth = spessore
+          x.stroke()
+        }
       }
+      piega( 1,.19,.365,.035,.525, .085,.036)
+      piega( 1,.154,.47,.088,.54, .048,.024)
+      piega(-1,.19,.41,.026,.555, .091,.039)
+      piega(-1,.167,.46,.085,.57, .063,.022)
+      piega( 1,.173,.615,.024,.715, .077,.045)
+      piega( 1,.146,.724,.046,.791, .056,.034)
+      piega(-1,.184,.692,.018,.627,-.054,.043)
+      piega(-1,.155,.728,.043,.773, .044,.033)
+      piega(-1,.125,.815,.025,.827,-.024,.029)
       for (const u of [0.25, 0.75]) riga([u * w, 0, u * w - 4, h * 0.5, u * w + 2, h], 2.5, '#9a9a9a')
       for (const s of [-1, 1]) { cerniera([w * (0.5 + s * 0.12), h * 0.62, w * (0.5 + s * 0.15), h * 0.86]); cerniera([w * (0.5 + s * 0.045), h * 0.34, w * (0.5 + s * 0.085), h * 0.47]); riga([w * (0.5 + s * 0.25), h * 0.2, w * (0.5 + s * 0.04), h * 0.25], 1.5, '#b0b0b0') }
       riga([0, h * 0.24, w * 0.22, h * 0.2], 2, '#999'); riga([w * 0.78, h * 0.2, w, h * 0.24], 2, '#999') // carré sulla schiena

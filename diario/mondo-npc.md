@@ -12,3 +12,11 @@ La seconda camera usa le coordinate originali dopo aver controllato lo scarto de
 
 ## Terzo candidato
 Integrati coda 214f434d e gomiti 370f0c25. Il controllo della coda passa su 18 casi, margine minimo al collo 4,62 mm. In materialePersona il segnale di mobilità ora coincide con quello della figura con scheletro. Le chiazze di neve su pantaloni e scarponi erano compatibili con la brina di contatto destinata alle superfici statiche. Prova mondo-neve-sagome su nove completi con MOSSO, tinta e neve meteorologica conservate. Non modificato luce.js. Confermare in partita anche ombra di contatto e patina della tavola. Il nuovo copione mondo-costo-sagome conta i buffer senza duplicati e misura solo la costruzione CPU, non la memoria video. Confrontare prima e dopo sui Mac.
+
+## 52395962426 sul candidato 616ae69d
+Mac su base 2c4c3504. Immagini e geometria, Avventura, Fiato e build passati. Comandi fallito sul caricamento iniziale menu a 90 s, ripetere separando il menu. Risultato in da_vedere, Spigolo-NPC-43-confronto-02.html, Spigolo-NPC-43-leggera.webm e Spigolo-NPC-43-corpo.webm.
+Revisione indipendente Mencius, neve esclusa. Leggera a 2 m 5,5 → 7,5 (coordinatore più severo, 6,5), 85 cm 4,5 → 7, tavola 6 → 7,5 e piumino 6,5 → 7,5. Corpo a 2 m 6,5 → 7, campioni in curva 6 → 6,5. Bacino e cosce a Plato. Coda appuntita, gomiti, schiena liscia e orlo ancora da lavorare.
+Incroci 31/615, di cui 27 cadute, 3 tavola e 1 allaccio, transizioni 0/360. Costruzione 60 modelli 6011 → 6406 ms, buffer pose 91893312 → 94392144 byte. Invio CPU mediano leggera 5,4 → 7,9 ms, corpo 10,9 → 6,3 ms. Carico scena variabile, non sono FPS. Nessuna pubblicazione.
+
+## Quarto candidato sulla base 7d16bf23
+Ridotte le sezioni aggiuntive meno utili fuori dalla compressione lombare, conservate tutte le fasce originali. 576 triangoli del busto contro 684 al terzo giro e 396 su main. Ombra diffusa delle pieghe sul dorso in atlante, raccordo centrale libero. Controllo breve taglia 2 passato su 171 campioni, 44232 facce, area minima 69,53 mm². Rifare il giro completo Mac con il pantalone dopo la revisione del lavoro di Plato.

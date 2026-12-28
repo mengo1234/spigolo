@@ -9,7 +9,7 @@ for (const n of breve ? [2] : officina.CORPI.keys()) {
   for (const serie of breve ? ['scia'] : ['scia','fermo']) for (const lod of [0,1,2]) {
     const g = modella(serie,n,lod)
     const p = g.attributes.position, m = g.morphAttributes.position
-    const lati = [18,10,6][lod], righe = [19,7,5][lod]
+    const lati = [18,10,6][lod], righe = [16,7,5][lod]
     const ind = g.index.array.filter(i => g.userData.zone[i] >> 6 === sarto.PARTE.busto)
     assert.equal(ind.length, 6*lati*righe)
     for (let k = -1; k < m.length; k++) for (const w of k < 0 ? [0] : [.5,1]) {

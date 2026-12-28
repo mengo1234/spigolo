@@ -14,7 +14,7 @@ const raccordo = x => { const t = satura(x); return t*t*(3-2*t) }
 // Solo la giacca vicina in pista ha bisogno di altre sezioni tra le cuciture.
 export function sezioniGiacca(tagli, bande, lod) {
   if (lod) return { tagli, bande }
-  const frazioni = [1,2,3,3,3,2,1,1,1,1,1]
+  const frazioni = [1,1,2,3,3,1,1,1,1,1,1]
   const quote = [], tinte = []
   for (let i=0; i<bande.length; i++) {
     const n = frazioni[i]
