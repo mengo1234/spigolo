@@ -432,7 +432,10 @@ export class Sciatore {
       verso(l * 0.2 * oltre, -giu, oltre, limita((p.spinge ?? 0) * 1.4, 0, 1))
       // puntata: il puntale va avanti, tocca, e resta lì mentre tu gli passi davanti
       const passato = limita((0.72 - (p.fasePunta?.[i] ?? 1)) / 0.6, 0, 1)
-      verso(l * 0.75 * oltre, -giu, (-0.66 + 1.05 * passato) * oltre, limita((p.punta?.[i] ?? 0) * 1.3, 0, 1))
+      // La mano automatica è già avanzata: il puntale arriva davanti
+      // allo sciatore senza ribaltare il polso oltre la verticale.
+      const rinvio = p.paliAutomatici ? .12 + .27 * passato : -.66 + 1.05 * passato
+      verso(l * 0.75 * oltre, -giu, rinvio * oltre, limita((p.punta?.[i] ?? 0) * 1.3, 0, 1))
       verso(l * 0.75, 0.12, 0.66, p.presa?.[i] ?? 0)
       if (p.sede) { const { w, appesi } = p.sede; if (appesi) verso(l * 0.1, -1, -0.1, w); else verso(l * 0.12, -giu, -oltre, w) } // da seduti: penzolano fuori dalle ginocchia, o puntano sul pavimento della cabina
       verso(l * 0.38, -1, -0.12, p.ciondola?.[i] ?? 0) // la mano fa altro: il bastone pende dal laccio
