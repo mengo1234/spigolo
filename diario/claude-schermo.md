@@ -67,3 +67,7 @@ Le misure sono calcolate con le larghezze vere del Barlow (`prove/larghezze-barl
 - Restano com’erano stelle, tasti sullo schermo («Parla» compreso), arma, zaino e banco.
 - Le parole oltre 18 lettere si spezzano senza trattino.
 - Da giudicare in foto: lastra troppo scura di notte, cartelli delle scelte sopra chi parla nel telefono in piedi, peso dell'oro.
+
+## Foto sul PC, notte del 29/12
+Prima `2c4c3504`, dopo questo ramo. Nell'ultimo giro 0 sovrapposizioni e 0 testi tagliati sui cinque formati da telefono; computer e schermo largo già a 0 nel giro precedente. Fogli: `prove/fogli/schermo-1-levette.jpg`, `schermo-2-corpo.jpg`, `schermo-3-computer.jpg`, `schermo-4-traverso.jpg`.
+Le comparse sono accese dalla prova, non da una partita. Il riquadro nero nel modo corpo è il posto della fotocamera, che qui non c'è. Col corpo le lastre sono grandi perché si leggono da tre metri: da giudicare se coprono troppo.
