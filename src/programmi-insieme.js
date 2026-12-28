@@ -85,6 +85,7 @@ function voce(t, dentro) {
     let g = 0, x = ''; const L = []; for (const c of t.slice(0, -1)) { if (c === '(' || c === '[') g++; if (c === ')' || c === ']') g--; if (c === ',' && !g) { L.push(x); x = '' } else x += c } L.push(x)
     v.nomi = L.map((q) => q.split('=')[0].replace(/\[[^\]]*\]/g, '').trim().match(/(\w+)$/)?.[1]); v.suo ||= !/^const\b/.test(t); if (v.nomi.some((n) => !n)) v.tieni = v.suo = true // solo le costanti si possono spartire: ogni programma ha i suoi valori
   } else v.tieni = v.suo = true
+  if (v.nomi.some(fissa)) v.tieni = v.suo = true // un nome della lingua (gl_FragColor, texture2D) non prende il marchio e non si vede fra quelli usati: resta sempre
   return v
 }
 /** Quello che non si raggiunge da main si toglie: la scheda lo leggeva per buttarlo. `chiave(n)` dice che cos'è il nome n con tutto quello che usa, '' se è solo di questo programma. */
