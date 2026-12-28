@@ -1,0 +1,81 @@
+// L'aereo, il pacco e chi va a prenderlo, visti: legge aereo-evento.js e non decide niente. Quello che sta lontano o non c'è non si disegna e non si calcola.
+import * as THREE from 'three'
+import * as F from './aereo-forme.js'
+import { materiale } from './strane-forme.js'
+import { senzaPiede } from './luce.js'
+import { AZIONI, B } from './movimenti.js'
+import { liscio } from './aereo-volo.js'
+const { PI, sin, cos, min, max, hypot, exp } = Math, LONTANO = 2300, SU = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion()
+
+export class ScenaAereo {
+  constructor({ scena, M, quota, polvere }) { Object.assign(this, { scena, M, quota, polvere, t: 0 }) }
+  pelle() { return this.mat ??= materiale('liscia') }
+  maglia(g, ombra = true) { const m = new THREE.Mesh(g, this.pelle()); m.castShadow = m.receiveShadow = ombra; return m }
+
+  // ───────── L'aereo
+  crea() {
+    const n = this.nave = new THREE.Group(); n.name = 'aereo-montagna'; n.rotation.order = 'YXZ'; n.userData.inAria = true; const corpo = this.maglia(F.aereo()); corpo.castShadow = false; const vetro = new THREE.Mesh(F.vetri(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0.25 })); senzaPiede(vetro); this.elica = F.elica(); n.add(corpo, vetro, this.elica)
+    this.luci = [['#ff3020', -6.2], ['#30ff70', 6.2]].map(([c, x]) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.position.set(-x, 1.42, 0.55); s.scale.setScalar(0.28); n.add(s); return s })
+    this.ombra = new F.Steso(16, 8, F.sagoma, { opaco: 0.4 }); this.scena.add(n, this.ombra.m)
+  }
+  volo(E, camera) {
+    if (!E.vola) { if (this.nave) this.nave.visible = this.ombra.m.visible = false; return } if (!this.nave) this.crea()
+    const a = E.volo, n = this.nave, D = hypot(a.x - camera.position.x, a.z - camera.position.z); n.visible = D < LONTANO; if (!n.visible) { this.ombra.m.visible = false; return }
+    const t = this.t; n.position.set(a.x, a.y + 0.18 * sin(t * 0.9) + 0.07 * sin(t * 2.7), a.z); n.rotation.set(-a.becco - 0.035 + 0.008 * sin(t * 1.7), a.muso + 0.01 * sin(t * 0.7), a.rollio + 0.022 * sin(t * 1.13) + 0.012 * sin(t * 2.9)); this.elica.rotation.z = t * 47 % (2 * PI) // l'aria mossa: mai fermo del tutto
+    const lampo = t * 0.9 % 1 < 0.1; for (const l of this.luci) l.material.opacity = lampo ? 1 : 0.25
+    this.suNeve(a, camera)
+  }
+  /** L'ombra corre sulla neve dove la mette il sole vero; col cielo coperto non c'è. */
+  suNeve(a, camera) {
+    const o = this.ombra, C = this.M.cielo, S = C?.sole, forza = S ? (1 - (C.T?.grigio ?? 0)) * liscio(0.10, 0.28, S.y) * (1 - (C.notte ?? 0)) : 0; let x = a.x, z = a.z; if (forza < 0.03) { o.m.visible = false; return }
+    for (let i = 0; i < 4; i++) { const h = min(420, max(0, (a.y - this.M.grezza(x, z)) / S.y)); x = a.x - S.x * h; z = a.z - S.z * h } const D = hypot(x - camera.position.x, z - camera.position.z); o.m.visible = D < 620; this.ombraDove = [x, z]; if (!o.m.visible) return
+    o.mat.opacity = 0.42 * forza * (1 - liscio(420, 620, D)); o.metti(x, z, a.muso, D < 160 ? this.quota : (u, v) => this.M.grezza(u, v), D < 160 ? 0.06 : 0.35)
+  }
+
+  // ───────── Il pacco
+  apparecchia(E) {
+    const g = this.g = new THREE.Group(); g.name = 'pacco-aereo'; this.telo = new F.Telo(this.teloMat ??= (() => { const m = materiale('liscia'); m.side = THREE.DoubleSide; m.roughness = 0.8; return m })()); this.appeso = new THREE.Group(); this.appeso.add(this.telo.m, this.telo.funi); this.corpo = new THREE.Group(); this.corpo.add(this.maglia(F.cassa())); this.tappo = this.maglia(F.coperchio()); this.tappo.position.y = 1.02; this.corpo.add(this.tappo); g.add(this.appeso, this.corpo); this.scena.add(g); this.di = E.id; this.cose = null; this.posato = false; this.alza = 0
+  }
+  sparecchia() { this.telo?.togli(); this.g?.removeFromParent(); this.mira?.togli(); this.scatole?.forEach((s) => s.geometry.dispose()); this.g = this.telo = this.mira = this.cose = this.scatole = null; this.di = null }
+  pacco(E, camera, dt) {
+    const p = E.pacco, T = E.traccia, q = p ?? T; if (!q) { if (this.g) this.sparecchia(); return } const chiave = p ? E.id : `t${Math.round(T.x)}`; if (this.g && this.di !== chiave && !(E.nuovaTraccia && !p)) this.sparecchia()
+    const D = hypot(q.x - camera.position.x, q.z - camera.position.z); if (D > 900) { if (this.g) this.g.visible = false; return } if (!this.g) this.apparecchia(E); this.di = chiave; E.nuovaTraccia = false; const g = this.g; g.visible = true
+    const y = p ? p.y : this.quota(q.x, q.z), affonda = 0.10 * (p ? liscio(0, 0.2, p.terra) : 1), aperto = !p || E.stato === 'aperto', steso = p ? p.steso : 1, giro = p?.giro ?? T.giro ?? 0; g.position.set(q.x, y - affonda, q.z)
+    // appeso: tutto pende dalla stessa fune; a terra la cassa segue il pendio
+    const ax = p?.ax ?? 0, az = p?.az ?? 0; this.appeso.rotation.set(-az, 0, ax); const pende = p ? liscio(0, 0.35, p.terra) : 1; if (pende > 0) { const e = 0.6; V.set(this.quota(q.x - e, q.z) - this.quota(q.x + e, q.z), 2 * e, this.quota(q.x, q.z - e) - this.quota(q.x, q.z + e)).normalize(); Q2.setFromUnitVectors(SU, V) } else Q2.identity()
+    this.corpo.quaternion.setFromEuler((this.eu ??= new THREE.Euler()).set(-az * 1.3, giro, ax * 1.3, 'XZY')).premultiply(Q.identity().slerp(Q2, pende))
+    if (D < 420 || !this.telo.fermo) { const suolo = (a, b) => this.quota(q.x + a, q.z + b) - y + affonda, w = (p ?? T).aria ?? [0.8, -0.6]; this.telo.aggiorna(p ? p.telo : 1, steso, w[0], w[1], suolo, this.t) }
+    this.telo.funi.visible = D < 160
+    if (p?.terra && !this.posato) { this.posato = true; const v = min(1, p.colpo / 6); for (let i = 0; i < 46; i++) { const a = Math.random() * 6.28, r = 0.5 + 0.5 * Math.random(); this.polvere?.lancia(q.x + r * sin(a), y + 0.1, q.z + r * cos(a), sin(a) * 3.2 * v, 0.8 + 2.4 * Math.random() * v, cos(a) * 3.2 * v, i % 3 ? 0.16 : 0.55) } for (let i = 0; i < 9; i++) this.M.nevicata?.pesta?.(q.x + (i % 3 - 1), q.z + Math.floor(i / 3) - 1, 0.4) }
+    const u = this.alza = aperto ? min(1, (this.alza ?? 0) + (p ? dt * 1.4 : 1)) : 0; this.tappo.position.set(0.95 * liscio(0.2, 1, u), 1.02 + 0.55 * sin(PI * u) - 0.94 * u * u, 0.15 * u); this.tappo.rotation.z = -1.25 * liscio(0, 0.6, u) + 1.05 * liscio(0.6, 1, u)
+    if (aperto) this.dentro(E, p, T, q)
+  }
+  dentro(E, p, T, q) {
+    const c = p ? E.contenuto : T.contenuto, via = p ? E.chi !== 'tu' && (!E.npc || E.npc.fa === 'torna') : true, g = E.gioco
+    if (!this.cose) { const o = this.cose = new THREE.Group(); this.corpo.add(o); if (c === 'festa') o.add(this.maglia(F.dentroFesta())); else if (c === 'indizio') { const m = this.maglia(F.dentroIndizio()); this.g.add(m); m.position.set(-0.95, -0.1, 0.35); this.cartello = m } else if (c === 'comica') { this.scatole = [0, 1, 2, 3, 4].map((i) => { const m = new THREE.Mesh(F.scatolina(i), this.pelle()); m.castShadow = true; m.visible = false; this.g.add(m); return m }); this.campana = this.maglia(F.campanaccio()); this.campana.visible = false; this.g.add(this.campana) } }
+    if (c === 'festa') this.cose.visible = !via
+    if (c === 'comica') { const n = p ? g?.scatole ?? 5 : 5; this.scatole.forEach((m, i) => { m.visible = i < n; m.k = i < n ? min(1, (m.k ?? 0) + (p ? 0.035 : 1)) : 0; const a = 0.9 + i * 1.18, r = 1.35 + 0.16 * i, x = r * sin(a) * m.k, z = r * cos(a) * m.k; m.position.set(x, max(0.9 * (1 - m.k), this.quota(q.x + x, q.z + z) - this.g.position.y) + 1.3 * sin(PI * m.k) * (1 - 0.3 * m.k), z); m.rotation.set(0, a, 0) }); this.campana.visible = n >= 5 && !(p ? g?.fatto || E.chi === 'tu' && g?.t > 14 : true); if (this.campana.visible) { this.campana.position.set(0, 1.12 + 0.04 * sin(this.t * 2), 0); this.campana.rotation.z = 0.35 * sin(this.t * 6) * exp(-(this.t % 3)) } }
+    if (c === 'precisione' && g) { if (!this.mira) { this.mira = new F.Steso(9, 14, F.bersaglio); this.mira.metti(g.x, g.z, 0, this.quota, 0.05); this.scena.add(this.mira.m) } } else if (this.mira && !g) { this.mira.togli(); this.mira = null }
+  }
+
+  // ───────── Chi va a prenderlo: due adulti di persone.js, mossi da qui e guidati dai numeri dell'evento
+  gente(E) {
+    const n = E.npc, N = this.M.persone; if (!n || n.fa === 'attesa' || !N?.gruppo) { if (this.squadra && !n) this.congeda(); return }
+    if (this.squadra) { if (this.squadra.pronto && this.squadra.gente.some((p) => p.rif.stato === 'giu' || p.rif.stato === 'fugge')) E.perso(); return }
+    const G = new THREE.Object3D(), [ox, oz] = [E.pacco?.x ?? n.x, E.pacco?.z ?? n.z], oy = this.quota(ox, oz); G.position.set(ox, oy, oz); this.scena.add(G); const suolo = (a, b) => this.quota(a + ox, b + oz) - oy
+    const uno = (tipo, k) => ({ tipo, fa: 'sta', x: n.x - ox + k, z: n.z - oz, y: suolo(n.x - ox + k, n.z - oz), sul: true, pedule: true, recita: (p, dt) => this.recita(p, dt, E, k, ox, oz) })
+    this.squadra = N.gruppo({ G, nome: 'pacco', seme: 211 + E.id * 7, suolo, gente: [uno('montanaro', 0), ...(n.due ? [uno('sciatrice', 1)] : [])] })
+  }
+  recita(p, dt, E, k, ox, oz) {
+    const n = E.npc, c = p.corpo, m = p.m; if (!n || p.rif.stato !== 'festa') return; const f = n.giro, lato = k ? 1.15 : 0, x = n.x - ox + cos(f) * lato - sin(f) * lato * 0.7, z = n.z - oz - sin(f) * lato - cos(f) * lato * 0.7, vx = (x - c.x), vz = (z - c.z), l = hypot(vx, vz), va = min(l, 2.1 * dt); if (l > 6) { c.x = x; c.z = z; c.nuovo = true } else if (l > 1e-4) { c.x += vx / l * va; c.z += vz / l * va } c.vx = l > 0.02 ? vx / l * va / dt : 0; c.vz = l > 0.02 ? vz / l * va / dt : 0; c.y = c.suolo(c.x, c.z)
+    const verso = l > 0.03 && n.v > 0.1 ? Math.atan2(vx, vz) : f; c.giro += Math.atan2(sin(verso - c.giro), cos(verso - c.giro)) * min(1, dt * 6)
+    if (n.v > 0.1 || l > 0.12) { AZIONI.cammina(c, p.t, m); if (n.porta && !k) for (const i of [0, 1]) { const s = i ? -1 : 1; c.mano(i, s * 0.20, 1.02, 0.36, 1); c.palmo(i, -s, 0.1, 0.1, 0, 1, 0); c.dita(i, 0.4, 0.3) } }
+    else if (n.fa === 'apre' && !k) { AZIONI.sta(c, p.t, m); const T = c.T, s0 = 0.5 + 0.5 * sin(p.t * 2.6); T[B.sx] = 24; T[B.by] -= 0.10; T[B.ginocchia] = 0.12; for (const i of [0, 1]) { const s = i ? -1 : 1; c.mano(i, s * (0.20 + 0.10 * s0), 0.88 + 0.05 * sin(p.t * 5 + i * 2), 0.52, 1); c.palmo(i, 0, -0.5, 0.9, -s * 0.4, -1, 0); c.dita(i, 0.6, 0.5) } } // chino sul coperchio, scioglie le cinghie
+    else if (n.fa === 'guarda' && k) AZIONI.parla(c, p.t, m); else AZIONI.sta(c, p.t, m)
+    this.M.nevicata?.pesta?.(c.x + ox, c.z + oz, 0.02)
+  }
+  congeda() { const g = this.squadra, N = this.M.persone; this.squadra = null; if (!g) return; g.via = true; if (g.pronto) g.spegni(); const i = N?.gruppi?.indexOf(g) ?? -1; if (i >= 0) N.gruppi.splice(i, 1); g.G.removeFromParent() }
+
+  passo(dt, E, camera) { this.t += dt; this.volo(E, camera); this.pacco(E, camera, dt); this.gente(E) }
+  azzera() { this.congeda(); this.sparecchia(); if (this.nave) this.nave.visible = this.ombra.m.visible = false }
+}
