@@ -26,4 +26,45 @@ Misure (vicinanza al vero, più alto è meglio; 960x600): livello alta, tirata 3
 - Vicinanza all'immagine piena, attorno all'omino e in movimento (mediana di 8 fotogrammi, pose diverse fra prima e dopo): Prestazioni da 25,9 a 28,1 dB, Qualità da 26,8 a 29,6.
 - Ultra, 2560×1365, 28 W, chip a 98 gradi: in pista Spento 22-30 fps, Nativo 27-28, Qualità 23, Prestazioni 38; nel bosco Spento 15, Nativo 13-14, Qualità 21, Prestazioni 29. Nativo costa circa 2 fps.
 - Provato e lasciato fuori: trame di roccia e bosco lontano a 1024 in Ultra. Nelle foto non si vede la differenza e l'avvio si allunga di circa mezzo secondo.
-- Resta: chi scia attorno a te si ricostruisce ancora senza il passo delle sue parti. Prove: `node prove/passi-corpo.mjs`.
+- Prove: `node prove/passi-corpo.mjs`.
+
+## Verso FSR 4: chi si muove, lo sfondo che si scopre, la rete piccolissima (28 dicembre 2026)
+
+**Come si misura adesso** (`prove/ricostruzione*`). Si registrano una volta 32 fotogrammi veri del gioco (disegno rado, profondità, passi e l'immagine «fitta» con 16 campioni per punto, che fa da verità) in sei posti; poi ogni versione del ricostruttore gira sugli STESSI fotogrammi. Numeri: dB a schermo intero, attorno all'omino e sugli altri che si muovono; nitido = energia dei bordi rispetto alla verità (100 = uguale); sfarfallio = quanto l'errore cambia da un fotogramma all'altro (meno è meglio).
+- `node prove/ricostruzione.mjs cattura <posto> 32` registra dal gioco aperto; `node prove/ricostruzione.mjs …` con `VERSIONI`, `FOTO`, `COSTO` confronta. `prove/ricostruzione-gioco.mjs` alterna prima e dopo nel gioco vero.
+- `prove/ricostruzione-compila.mjs` controlla gli shader senza aprire Chrome.
+
+**Che cosa è cambiato**
+1. Chi si muove da solo (`src/passi-altri.js`): sciatori, mezzi, seggiole, cabine, animali. Per ognuno una scatola col suo passo, disegnata su un foglio di movimenti; i punti dentro la scatola lo seguono. Si trovano da soli nella scena, niente liste da tenere.
+2. Lo sfondo che si scopre: si tiene la distanza del fotogramma prima e si confronta. Vale per tutto, non solo dietro chi scia.
+3. Vettori presi dal vicino più davanti, ma solo dove c'è un bordo vero (salto di profondità sopra il 10%): prenderli sempre faceva scivolare la neve in pendenza.
+4. Tutte le passate leggono con `textureLod`: costano meno.
+5. Una rete minuscola (`src/rete-nitidezza.js`, `src/pesi-nitidezza.js`): 8 ingressi, 8 canali, 4 uscite, a metà della finezza disegnata. Non disegna niente: decide punto per punto quanto fidarsi del passato, quanto pesa il fotogramma nuovo e quanto incidere. Per questo non può inventare forme. Allenata qui, solo su immagini del gioco; «veloce» è rimasto fuori dall'allenamento e fa da esame. Lavora solo quando si ingrandisce: in Nativo restano i numeri scelti a mano.
+6. I puntini isolati non si incidono più (`PUNTINI`): diventavano chiodi chiari sul bordo del casco e sui rami.
+
+**Numeri** (prima → dopo; accanto Spento, cioè il gioco senza upscaling)
+
+| Posto | Modo | dB | dB sugli altri | nitido % | sfarfallio | dB di Spento |
+|---|---|---|---|---|---|---|
+| veloce (esame) | Prestazioni | 29,7 → 32,0 | 20,5 → 25,7 | 66 → 69 | 10,0 → 8,3 | 34,8 |
+| veloce (esame) | Qualità | 31,1 → 33,7 | 21,7 → 27,7 | 66 → 76 | 8,8 → 7,0 | 34,8 |
+| pista con altri | Prestazioni | 29,9 → 32,4 | 26,6 → 30,9 | 76 → 70 | 10,5 → 8,3 | 35,0 |
+| pista con altri | Qualità | 31,2 → 34,0 | 27,9 → 32,9 | 74 → 77 | 9,1 → 7,0 | 35,0 |
+| bosco | Prestazioni | 21,7 → 23,1 | 19,2 → 20,2 | 44 → 65 | 22,3 → 21,7 | 24,7 |
+| bosco | Qualità | 22,7 → 24,5 | 20,1 → 21,9 | 47 → 71 | 20,8 → 19,1 | 24,7 |
+| nevicata | Prestazioni | 34,4 → 38,2 | 23,5 → 29,5 | 100 → 86 | 6,3 → 4,1 | 41,8 |
+| nevicata | Qualità | 35,6 → 40,1 | 24,7 → 31,5 | 89 → 90 | 5,5 → 3,3 | 41,8 |
+| paese | Prestazioni | 26,9 → 27,0 | 23,8 → 23,8 | 46 → 65 | 14,7 → 15,0 | 27,7 |
+| paese | Qualità | 28,0 → 28,0 | 24,8 → 24,7 | 49 → 69 | 13,3 → 13,4 | 27,7 |
+| seggiovia | Prestazioni | 31,1 → 34,5 | 26,7 → 30,8 | 58 → 64 | 8,3 → 6,1 | 40,6 |
+| seggiovia | Qualità | 32,4 → 36,1 | 28,0 → 32,3 | 50 → 66 | 7,4 → 5,3 | 40,6 |
+
+Nella nevicata e in pista il «nitido» di prima era gonfiato da scacchiere e puntini, non da dettaglio: scende perché sono spariti.
+
+**Costo** (890M, 2560×1365, solo il ricostruttore, prima e dopo alternati nel gioco): scheda da 2,0-2,4 a 2,2-3,0 ms, cioè da 0,15 a 0,7 ms in più secondo il posto; con l'uscita vera a 3200×1706 (il PC mostra più punti dello schermo) circa una volta e mezza. Processore: trovare chi si muove costa 0,7 ms in pista, 1,0 in paese, 1,8 alla festa. Fotogrammi al secondo in pista, medie di quattro giri alternati: Qualità 38 e 39, Prestazioni 53 e 50, con il chip che nel frattempo si scaldava. Sul Pixel non è stato provato.
+- Attenzione a misurare gli fps col fotogramma di mezzo: fra 16,7 e 33,3 ms salta da 60 a 30 per mezzo millisecondo. Si usa la media.
+- La forma di una cosa enorme (261 mila vertici) si misura a salti: intera fermava il gioco 7 ms alla festa.
+
+**Provato e lasciato fuori**: stringere di più o di meno il passato, peso del campione, tetto dei campioni, interpolare i vettori (tutti entro 0,1 dB); trame ancora più fini (0,1-0,3 dB); un solo campione per punto (i rami vicini cambiano aspetto, meno 4 dB nel bosco); cercare il movimento rimasto confrontando le immagini (nessun guadagno nel bosco); allenare solo i numeri fissi, senza rete (+0,4 dB dove la rete fa +1,0); rete doppia alla finezza disegnata (da 1,2 a 2,3 ms in più: troppo cara); nitidezza fino a 1,8 (l'incisione esplode); allenamento che premia di più il dettaglio (immagine troppo incisa) o per niente (troppo morbida).
+
+**Resta indietro**: i rami mossi dal vento e quelli semitrasparenti vicino all'occhio (il loro passo lo sa solo lo shader degli alberi, `alberi.js`: dovrebbe scriverlo lui); la rete dello zaino e le scritte piccole in Prestazioni; qualche puntino sui rami sottili dei larici.
