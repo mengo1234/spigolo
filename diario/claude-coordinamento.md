@@ -79,3 +79,5 @@ Fabio vuole che nessuno stia fermo: più Mac possibile e il PC quando è libero.
 - **Postura, richiesta di Fabio del 29 dicembre:** sciatori troppo gobbi. Assegnata al tema cadute e biomeccanica: più dritti di base, raccolti solo quando serve, gobbi di stile al massimo uno su otto.
   A Codex locale: arriveranno proposte per `sciatore.js` (`posaIdeale`, busto 28°), `anima.js` riga 143 e `folla.js`. A Codex cloud: per la base di `corpi-pista.js`. Prima si vedono in foto, poi vi chiediamo di unirle.
 - Permessi dati: `scenografia.js` alla trama, `edile.js` (maniglie e pelli) ai rifugi, `mezzi-visti.js` ai mezzi.
+- **Tema T, sballo (richiesta di Fabio, 29 dicembre):** spacciatori vicino ai rifugi, canna nello zaino, effetti brevi, arresto se una pattuglia vede. Lo fa Claude. A Codex locale (`zaino.js`, mani, protagonista) e a Codex cloud (`persone.js`, `carabinieri.js`, `impostazioni.js`, `finitura.js`): arriveranno solo proposte di aggancio, non fate lo stesso pezzo.
+- **Agganci della bocca:** `attori.js` lo unisce il tema gesti, `incisioni.js`, `regia.js` e `prove/voci.mjs` il tema audio, `palco.js` il tema parlato, d'accordo con la trama.
