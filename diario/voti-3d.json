@@ -134,6 +134,8 @@
   "attacchi/talloniera": {"prima":6,"dopo":9,"foglio":"codex-attacchi.jpg","nota":"Rinforzi della leva e sede del bastoncino con bordo metallico."},
   "attacchi/attaccoTavola": {"prima":6,"dopo":8,"foglio":"codex-attacchi-tavola.jpg","nota":"Fasce e spoiler cambiano fra le livree. Le superfici grandi sono ancora molto uniformi."},
   "attacchi/daSalita": {"prima":4,"dopo":9,"foglio":"codex-puntalini.jpg","nota":"I due perni entrano nelle ganasce. Si distinguono molle di ritorno, pulsante e alzatacco ripiegato."},
+  "stazioni di sera/luci": {"prima":6,"dopo":9,"foglio":"stazioni-di-sera.jpg","nota":"Le lampade illuminano davvero imbarchi, garitte, rimesse e salone. Nessuna fa ombre proprie."},
+  "stazioni di sera/tabellone e cartina": {"prima":5,"dopo":9,"foglio":"stazioni-di-sera.jpg","nota":"Il tabellone a led resta acceso e non riflette la luna; plafoniera sulla cartina."},
   "stazione valle/Racines-Giovo": {"prima":9,"dopo":9,"foglio":"impianti-vicino-1.jpg","nota":"Massi del torrente tondi, granulosi e bagnati al piede, con la neve che sporge. Ponte libero, uffici e noleggio dietro i vetri."},
   "stazione monte/Racines-Giovo": {"prima":8,"dopo":9,"foglio":"impianti-vicino-3.jpg","nota":"Salone col pavimento di cemento e cabine vere da vicino, appese a morsa e carrello. Oltre otto metri tornano sagome."},
   "stazione valle/Wasserfalleralm": {"prima":8,"dopo":9,"foglio":"impianti-vicino-2.jpg","nota":"Locale tecnico con grondaia, ghiaccioli, quadro elettrico e finestra. Fughe e rivetti sul guscio."},
