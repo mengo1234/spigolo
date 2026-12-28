@@ -136,3 +136,22 @@ Sono i giri senza freno (vedi sotto). Limite quasi ovunque: la scheda.
 - Provato e tolto: mandare le immagini con texImage invece di texStorage. In una pagina vuota le copie di Direct3D spariscono (1072 → 410 MB), nel gioco la memoria all'avvio resta uguale (4542 e 4578 MB).
 - Restano circa 3,8 GB che il processo grafico di Chrome tiene anche dopo aver buttato quasi tutte le risorse del gioco: non sono nostri.
 
+## 28 dicembre: Ultra a punti esatti, e gli alberi vicini a pezzi
+
+**Ultra sul PC disegna i punti dello schermo e non di più** (scelta dell'utente dopo le foto): in Full HD 1920×1080 invece di 2400×1350. Sui Mac la scheda passa da 121 a 95 ms nel bosco e da 120 a 93 in stazione. Bordi sottili un po' più a scalini. Sulla 890M è da misurare.
+
+**Alberi vicini, contati a tavolino.** I triangoli minuscoli non c'entrano: a 10-20 m solo lo 0-2% sta sotto quattro punti dello schermo, e l'ordine dei vertici è già al meglio (1,43 vertici per triangolo, 1,42 riordinando).
+
+**A pezzi, sui Mac, Ultra a 2560×1440** (due Mac nel bosco, 116 e 156 ms a fotogramma; tempi aspettando la scheda, quindi larghi):
+
+| Senza | Bosco, ms in meno |
+|---|---|
+| campioni 4 → 1 | 55 e 64 |
+| tutti i punti degli alberi vicini e medi | 44 e 49 |
+| le lame dei rametti | 35 e 31 |
+| i soli conti di luce degli alberi | 24 e 28 |
+
+Alla festa i quattro campioni valgono 239 ms su 281, gli alberi quasi niente.
+
+**Provato e tolto: lame ritagliate attorno agli aghi.** La foto di un rametto è vuota al 72-97%; con sei punti invece di quattro resta l'80% del cartoncino per l'abete e il 44-74% per il larice, ma i triangoli salgono da 5803 a 8905. Guadagno -0,8 e +1,3 ms, dentro il rumore, e l'immagine non resta uguale. I punti vuoti escono già all'inizio dello shader: non sono loro a pesare.
+

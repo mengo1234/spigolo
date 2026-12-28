@@ -1,6 +1,6 @@
-# nono giro: gli alberi vicini a pezzi (lame ritagliate, senza lame, luce finta, niente punti), in Ultra a punti esatti
+# nono giro: gli alberi vicini a pezzi (senza lame, luce finta, niente punti), in Ultra a punti esatti
 # apre ultra
-G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra APRE=ultra GIRI=9 SOLO="rami: lame strette,rami,alberi vicini,alberi medi,campioni"
+G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra APRE=ultra GIRI=9 SOLO="rami,alberi vicini,alberi medi,campioni"
 due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
 case $GRUPPO in
 1) POSTI=bosco due $G pesi x;;
