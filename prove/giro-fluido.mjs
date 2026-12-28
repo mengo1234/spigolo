@@ -3,6 +3,7 @@
 //   node prove/giro-fluido.mjs giro nome [secondi]  misura i posti e scrive prove/uscite/fluido/nome-<misura>.json · MISURA=2560x1440|3840x2160, POSTI=saxner,bosco…, LIVELLO, SU=spento|qualita…, SPRECHI=1 rifà anche i conti inutili di una volta (il «prima»)
 //   node prove/giro-fluido.mjs foto nome            una foto per posto, a gioco fermo, sempre dalla stessa vista
 //   node prove/giro-fluido.mjs pesi nome            a gioco fermo spegne una cosa alla volta, a fotogrammi alternati, e dice quanti ms della scheda pesa (POSTI)
+//   node prove/giro-fluido.mjs carta nome           stessa immagine con e senza bordo, fermi e in moto. Tempi con SOLO="mio bordo" e pesi, oppure CARTA=intera e giro.
 //   node prove/giro-fluido.mjs campioni nome        con l'upscaling: 4 campioni per punto contro 2, tempi e immagini (POSTI, SU)
 //   node prove/giro-fluido.mjs ombre nome           chi si disegna nella carta delle ombre vicine, famiglia per famiglia (POSTI)
 //   node prove/giro-fluido.mjs vista nome            che cosa si disegna senza che si veda, famiglia per famiglia (POSTI; prove/fuori-vista.js)
@@ -129,6 +130,7 @@ const NELLA_PAGINA = async () => {
       const mats = [...new Set(tutti.map((o) => o.material))], tinge = (nome, f) => { const nuovi = new Map(mats.map((m) => { const q = m.clone(), era = m.onBeforeCompile; q.userData = m.userData; q.onBeforeCompile = (x, y) => { era.call(m, x, y); x.fragmentShader = f(x.fragmentShader) }; q.customProgramCacheKey = () => m.customProgramCacheKey() + nome; return [m, q] })); return [() => { const era = tutti.map((o) => [o, o.material]); for (const [o, m] of era) o.material = nuovi.get(m); return () => { for (const [o, m] of era) o.material = m } }, true] }
       const taglia = (x, dopo) => { const i = x.lastIndexOf(dopo); if (i < 0) throw Error('manca ' + dopo); return x.slice(0, i) + 'if(uTempo_>-1.){ gl_FragColor=vec4(diffuseColor.rgb,1.); return; }\n' + x.slice(i) }
       Object.assign(chi, { 'rami: lame intere rifatte': cambia(forme()), 'rami: senza lame': cambia(senzaLame(forme())), 'rami: luce finta': tinge('finta', (x) => taglia(x.replace('#include <common>', '#include <common>\nconst float uTempo_=0.;'), '#include <normal_fragment_begin>')), 'rami: niente punti': tinge('niente', (x) => x.replace(/void main\(\)\s*\{/, 'void main(){ discard;')) }) }
+    chi['mio bordo'] = [() => { const era = CARTE.intera; CARTE.intera = true; return () => { CARTE.intera = era } }]
     chi['mio profondità'] = [() => { CARTE.colore = true; M.sole.shadow.map.dispose(); return () => { CARTE.colore = false; M.sole.shadow.map.dispose() } }, true]
     if (window.__soloPesi?.includes('doppia')) for (const k of Object.keys(f)) if (/^m[A-Z]/.test(k) && f[k]?.isMaterial) chi[`doppia ${k}`] = [() => { const fai = f.fai; f.fai = function (m, d) { fai.call(this, m, d); if (m === this[k]) for (let i = 0; i < 4; i++) fai.call(this, m, d) }; return () => { delete f.fai } }] // ogni passata cinque volte invece di una: il peso è un quarto della differenza
     if (window.__soloPesi?.includes('fine')) { // l'ultima passata a pezzi: ognuno disegnato quattro volte in più, sulla tela o su un'immagine a parte
@@ -193,10 +195,22 @@ if (che === 'apri') {
   if (che === 'ricarica') { const t = Date.now(); await pronta(p); console.log('pronta in', ((Date.now() - t) / 1000).toFixed(0), 's') }
   const cd = await p.createCDPSession(); await p.bringToFront(); await cd.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false }); await new Promise((r) => setTimeout(r, 400)); await p.evaluate((l, su) => __giro.regola(l, su), LIVELLO, SU); await p.evaluate(async (tutto) => { const m = __s.scena.ap.matNeve, { SPALLE } = await import('/src/alle-spalle.js').catch(() => ({})); if (!SPALLE) return /* il gioco di prima non ce l'ha */; SPALLE.spento = tutto; if (!!m.defines?.TUTTO !== tutto) { m.defines = { ...m.defines }; if (tutto) m.defines.TUTTO = 1; else delete m.defines.TUTTO; m.needsUpdate = true } }, !!E.SPRECHI)
   const scelti = E.POSTI === 'nessuno' ? [] : E.POSTI?.split(',') ?? POSTI
+  if (['giro', 'ricarica', 'pesi', 'carta', 'foto', 'ombre'].includes(che)) await p.evaluate(async intera => { (await import('/src/ombre-lontane.js')).CARTE.intera = intera }, che !== 'pesi' && E.CARTA === 'intera')
   if (che === 'giro' || che === 'ricarica') {
     const dati = await p.evaluate(() => __giro.dati()), out = { dati, livello: LIVELLO, su: SU, posti: {} }; console.log(JSON.stringify(dati)); const nomeFile = `${DOVE}/${nome}-${W}x${H}.json`
     for (const n of scelti) { await p.evaluate((q) => __giro.vai(q), n); await new Promise((r) => setTimeout(r, +(E.ATTESA ?? 5) * 1000)); const c = conti(await p.evaluate((t) => __giro.conta(t), +(terzo ?? 10))); c.js = (await p.evaluate(() => __giro.dati())).js; out.posti[n] = c; writeFileSync(nomeFile, JSON.stringify(out, null, 1))
       console.log(`${n.padEnd(10)} fps ${c.fps.toFixed(1).padStart(5)} · 1% ${c.peggio1.toFixed(1).padStart(5)} · max ${c.max.toFixed(0).padStart(4)} ms · cpu ${c.cpu.toFixed(1).padStart(5)} (${c.cpu99.toFixed(0)}) · scheda ${c.gpu.toFixed(1).padStart(6)} (${c.gpu99.toFixed(0)}) · ${c.chiamate} ch · ${(c.triangoli / 1e6).toFixed(2)} M · ${c.js} MB`) }
+  }
+  if (che === 'carta') {
+    let diverso = false
+    for (const n of scelti) for (const moto of [false, true]) {
+      const via = `${DOVE}/${nome}-${n}-${moto ? 'moto' : 'fermo'}`
+      const { foto, ...dati } = await p.evaluate(async (...a) => (await import('/prove/foto-carta.js')).fotoCarta(...a), n, moto, +(E.ATTESA ?? 5) * 1000)
+      for (const [k, tipo] of ['prima', 'dopo'].entries()) writeFileSync(`${via}-${tipo}.jpg`, Buffer.from(foto[k].split(',')[1], 'base64'))
+      writeFileSync(via + '.json', JSON.stringify(dati, null, 2)); console.log(via, JSON.stringify(dati))
+      diverso ||= !!(dati.confronto.punti || dati.ripetizione.punti)
+    }
+    if (diverso) { b.disconnect(); throw Error('Fotogrammi diversi, verificare anche la ripetizione di controllo') }
   }
   if (che === 'vista') for (const n of scelti) {
     const q = await p.evaluate((o) => __giro.vista(o), n), M = (v) => (v / 1e6).toFixed(2).padStart(5), [c, t, cn, tn, tf] = q.T.scena; console.log(`\n■ ${n}: scena ${c} chiamate ${M(t)} M · nessun punto rimasto ${cn} chiamate ${M(tn)} M · istanze fuori campo ${M(tf)} M · ombre ${q.T.ombre[0]} chiamate ${M(q.T.ombre[1])} M`)

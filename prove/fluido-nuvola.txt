@@ -1,10 +1,30 @@
-# tredicesimo giro: il processore posto per posto, con le rocce a righe e senza riletture; ogni posto tre volte, conta l'ultima
+# Bordo delle ombre vicine. A disegna tutto, B solo il rettangolo che viene letto.
 # apre ultra
-G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra APRE=ultra
-due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
-case $GRUPPO in
-1) POSTI=festa,festa,festa due $G conti x;;
-2) POSTI=stazione,stazione,stazione due $G conti x;;
-3) POSTI=bosco,bosco,bosco due $G conti x;;
-4) POSTI=veloce,veloce,veloce due $G conti x;;
+set -eu
+export PORTA=5410 MISURA=2560x1365 LIVELLO=ultra SU=spento
+case "$GRUPPO" in
+1) POSTI=festa;;
+2) POSTI=bosco;;
+3) POSTI=stazione;;
+4) POSTI=saxner;;
 esac
+export POSTI
+misura() { node prove/giro-fluido.mjs "$@"; }
+# Un solo Chrome per macchina, stesso processo e posto nei tre giri.
+misura giro avvio 5
+errore=0
+for i in 1 2 3; do
+  for p in A1 B1 B2 A2; do
+    case "$p" in A*) CARTA=intera;; B*) CARTA=ritagliata;; esac
+    export CARTA
+    echo "$POSTI $i $p $CARTA"
+    misura giro "$i-$p" 10
+  done
+  unset CARTA
+  SOLO="mio bordo" GIRI=21 misura pesi "coppie-$i" || errore=1
+done
+# Fotogrammi fermi e in moto, a parità di luce e posa. Il confronto usa RGBA.
+misura carta confronto || errore=1
+misura chiudi
+if [ "$GRUPPO" = 4 ]; then VISTA=pc node prove/impostazioni-gioco.mjs || errore=1; fi
+exit "$errore"

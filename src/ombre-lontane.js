@@ -2,6 +2,7 @@
 // 300 m: una seconda carta con alberi ed edifici, che si ridisegna solo ogni tanto. Oltre: le montagne, che fanno ombra a tutto.
 import * as THREE from 'three'
 import { LUCE } from './luce.js'
+import { limitaCarta } from './carta-vicina.js'
 import { ASPETTO } from './aspetto.js'
 import { CHI, LATI } from './alberi-lontani.js'
 
@@ -25,7 +26,7 @@ export function ritaglia(luce, Q, tranquillo) {
 }
 
 const fatte = new WeakSet()
-export const CARTE = { colore: false } // per le misure: true = come le fa three.js
+export const CARTE = { colore: false, intera: false } // per le misure: true = come le fa three.js
 /** three.js dà a ogni carta anche un'immagine a colori che nessuno legge (a 6144 punti di lato sono 150 MB, riscritti a ogni fotogramma): si toglie e resta la profondità, che è l'ombra. Se la carta si rifà, si rifà anche questo. */
 function soloProfondita(r, carta) {
   const fb = !CARTE.colore && carta?.depthTexture && r.properties.get(carta).__webglFramebuffer; if (!fb || fatte.has(fb)) return
@@ -36,7 +37,7 @@ function soloProfondita(r, carta) {
 
 export class OmbreLontane {
   constructor(ap, sole) {
-    this.ap = ap; this.sole = sole; this.luce = ap.sole; this.lontana = secondaLuce(ap.scena); this.lato = 0; this.accesa = false
+    this.ap = ap; this.sole = sole; this.luce = ap.sole; this.lontana = secondaLuce(ap.scena); limitaCarta(this.luce, this.lontana, CARTE); this.lato = 0; this.accesa = false
     this.dove = new THREE.Vector3(1e9, 0, 0); this.verso = new THREE.Vector3(); this.avanti = new THREE.Vector3(); this.ombre = new Map()
   }
   /** Q.lontane 0 = spente (nessun programma da rifare: lo dice un numero allo shader). La carta si alloca solo a gioco fermo o la prima volta. */
