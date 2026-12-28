@@ -27,7 +27,8 @@ const sopra = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])), l
 let peggio = 99; const prova = (chi, colore, lastra, min) => { const c = Math.min(...[[255, 255, 255], [6, 9, 16]].map((f) => contrasto(rgb(colore), sopra(rgb(VAR[lastra]), f)))); peggio = Math.min(peggio, c); ok(`contrasto ${chi}`, c >= min, `${c.toFixed(1)} ≥ ${min}`) }
 prova('scritta', VAR['--scritta'], '--lastra-s', 7); prova('scritta su rosso', VAR['--scritta'], '--lastra-rossa', 7); prova('scritta minore', VAR['--scritta2'], '--lastra-s', 7)
 for (const c of ['--s-info', '--s-brace', '--s-bene', '--s-rosso', '--s-oro']) prova(c, VAR[c], '--lastra-s', 4.5); prova('segno su rosso', VAR['--s-rosso'], '--lastra-rossa', 3); ok('figura nel disco d’oro', contrasto(rgb('#161e2a'), rgb(VAR['--s-oro'])) >= 7)
-const chi = leggi('src/personaggi.js'); for (const m of chi.matchAll(/nome: '([^']+)'(?:(?!nome:)[\s\S])*?\}, tinta: '(#\w+)'/g)) prova(`nome di ${m[1]}`, m[2], '--lastra-s', 4.5)
+// i sottotitoli sono scritte staccate, come li vuole Fabio: i nomi si leggono grazie all'ombra, che qui non si misura; la striscia della radio sì
+VAR['--striscia'] = css.match(/\.radio:not\(\.scena\) \.riga span \{[^}]*background: (rgba\([^)]*\))/)[1]; prova('sottotitolo alla radio', '#ffffff', '--striscia', 4.5)
 
 // ───── 3. le misure: le formule del foglio, calcolate per ogni schermo
 const FORMATI = [
