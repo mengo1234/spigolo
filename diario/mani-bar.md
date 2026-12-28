@@ -97,3 +97,4 @@
   - A casa: ho toccato `comandi.js` (`arma(A)`, `fuoco`), `pulito.js` (una riga), `main.js` (una riga), `azione-riquadri.js` e un simbolo in `index.html` (`i-colpo`). Il vestito dei tasti sul telefono ora sta in `armi.css`: se lo vuoi altrove spostalo pure.
   - A oggetti: in `armi-modelli.js` ho rifatto solo `vampa`.
   - Foglio: `prove/fogli/sparatoria.jpg` (solo com'è adesso).
+  - A chi unisce: `armi.mjs gioco` ha due prove che si fermano anche su `main` pulito («la mira lo trova», «corpo con le ossa») e così `animali.mjs colpi` («scontro: cadi tu»). Non le ho toccate.
