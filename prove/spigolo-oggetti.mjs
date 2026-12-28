@@ -32,13 +32,13 @@ try {
     // vicino: { su, lato } il punto che si guarda a 50 cm, con lato in metri di fianco. y: quota del centro quando non sta sulla neve.
     const g = G.lista[0], a0 = G.posto(g, 0), a1 = G.posto(g, g.lunga), mezzo = Math.min(6.2, Math.max(4.4, g.w * 0.3)), P = X.pista?.posti ?? {}, Q = M.segni.quadri?.posti ?? {}
     const via = () => { G.lascia(); G.tregua = 1e9 }, arrivo = () => { G.lascia(); G.parti(g, { v: 0 }); G.segnaTempo?.('48,7') }
-    prova('partenza', () => ({ x: a0.x, z: a0.z, su: 2.6, da: [-a0.tx, -a0.tz], largo: 7, prima: via }))
+    prova('partenza', () => ({ x: a0.x, z: a0.z, su: 2.6, vicino: { su: 1.6, lato: mezzo, bordo: 0.55 }, da: [-a0.tx, -a0.tz], largo: 7, prima: via }))
     prova('partenza-piede', () => ({ x: a0.x + a0.tz * mezzo, z: a0.z - a0.tx * mezzo, su: 0.9, bordo: 0.5, vicino: { su: 0.5 }, da: [-a0.tx - a0.tz * 0.5, -a0.tz + a0.tx * 0.5], prima: via }))
-    prova('arrivo', () => ({ x: a1.x, z: a1.z, su: 2.6, da: [-a1.tx, -a1.tz], largo: 7, prima: arrivo }))
+    prova('arrivo', () => ({ x: a1.x, z: a1.z, su: 2.6, vicino: { su: 1.6, lato: mezzo, bordo: 0.55 }, da: [-a1.tx, -a1.tz], largo: 7, prima: arrivo }))
     prova('materassi', () => ({ x: a1.x + a1.tz * (mezzo + 2.1) + a1.tx * 2.85, z: a1.z - a1.tx * (mezzo + 2.1) + a1.tz * 2.85, su: 0.6, bordo: 0.3, vicino: { su: 0.6 }, da: [-a1.tx * 0.4 - a1.tz, -a1.tz * 0.4 + a1.tx], prima: arrivo }))
     // le discese hanno il portale di traliccio al posto dell'arco: la partenza si costruisce da sola quando la gara è vicina
     const gd = G.lista.find((q) => q.tipo === 'Discesa'), d0 = gd && G.posto(gd, 0), md = gd && Math.min(6.2, Math.max(4.4, gd.w * 0.3))
-    prova('traliccio', () => gd && ({ x: d0.x, z: d0.z, su: 2.8, da: [-d0.tx, -d0.tz], largo: 7, prima: via }))
+    prova('traliccio', () => gd && ({ x: d0.x, z: d0.z, su: 2.8, vicino: { su: 2.2, lato: md, bordo: 0.3 }, da: [-d0.tx, -d0.tz], largo: 7, prima: via }))
     prova('traliccio-piede', () => gd && ({ x: d0.x + d0.tz * md, z: d0.z - d0.tx * md, su: 0.9, bordo: 0.6, vicino: { su: 0.6 }, da: [-d0.tx - d0.tz * 0.5, -d0.tz + d0.tx * 0.5], prima: via }))
     prova('tabellone', () => ({ x: a1.x - a1.tz * (mezzo + 3.6) + a1.tx * 3.2, z: a1.z + a1.tx * (mezzo + 3.6) + a1.tz * 3.2, su: 2, bordo: 0.3, vicino: { su: 1.5 }, da: [-a1.tx + a1.tz * 0.4, -a1.tz - a1.tx * 0.4], prima: arrivo }))
     prova('podio', () => ({ x: a1.x + a1.tz * (mezzo + 4.4) + a1.tx * 9.5, z: a1.z - a1.tx * (mezzo + 4.4) + a1.tz * 9.5, su: 0.7, bordo: 1.1, vicino: { su: 0.5 }, da: [-a1.tx - a1.tz * 0.9, -a1.tz + a1.tx * 0.9], prima: arrivo }))
@@ -67,7 +67,7 @@ try {
     const scegliPietra = (mappa, passo, min, max) => { let m = null, voto = 1e9; for (const f of mappa?.values() ?? []) for (let k = 0; k + 3 < f.length; k += passo) { const s = f[k + 3]; if (s < min || s > max) continue; const v = M.piste.vicina(f[k], f[k + 2]), q = Math.abs(v.margine + 12) + (M.coperto(f[k], f[k + 2]) > 0.1 ? 40 : 0); if (q < voto) { voto = q; m = { x: f[k], z: f[k + 2], s } } } return m }
     prova('masso', () => { const q = scegliPietra(L0.massiPer, 7, 0.7, 1.8); return { ...verso(q), su: q.s * 0.4, bordo: q.s * 0.9, vicino: { su: q.s * 0.3 } } })
     prova('roccia', () => { const q = scegliPietra(L0.affioraPer, 13, 0.8, 8); return { ...verso(q), su: Math.min(2, q.s * 0.4), bordo: q.s, vicino: { su: 0.6 } } })
-    prova('sassi', () => { const z = M.piste.piste ?? M.M.piste; let m = null; for (const w of z) for (let k = 0; k < w.p.length; k += 6) for (const l of [22, -22]) { const [x, y] = w.p[k], [a, c] = w.p[Math.min(w.p.length - 1, k + 1)], q = Math.hypot(a - x, c - y) || 1, X = x - (c - y) / q * l, Z = y + (a - x) / q * l, f = M.urti.sassi.semina(Math.floor(X / 8), Math.floor(Z / 8)); if (f.length && (!m || f.length > m.n) && M.coperto(X, Z) < 0.05) m = { x: f[0], z: f[2], n: f.length } } return { ...verso(m), su: 0.1, bordo: 0.1, alto: 1.2 } })
+    prova('sassi', () => { const z = M.piste.piste ?? M.M.piste; let m = null; for (const w of z) for (let k = 0; k < w.p.length; k += 6) for (const l of [22, -22]) { const [x, y] = w.p[k], [a, c] = w.p[Math.min(w.p.length - 1, k + 1)], q = Math.hypot(a - x, c - y) || 1, X = x - (c - y) / q * l, Z = y + (a - x) / q * l, f = M.urti.sassi.semina(Math.floor(X / 8), Math.floor(Z / 8)); if (f.length && (!m || f.length > m.n) && M.coperto(X, Z) < 0.05 && !L0.sagome?.dentro(f[0], f[2], 5) && Math.hypot(h(X + 1, Z) - h(X - 1, Z), h(X, Z + 1) - h(X, Z - 1)) < 0.9) m = { x: f[0], z: f[2], n: f.length } } return { ...verso(m), su: 0.1, bordo: 0.1, alto: 1.2 } })
     // l'attrezzatura: lo zaino addosso a chi gioca, le armi appoggiate nell'aria della pista, di fianco
     const d = S.d, io = sc.tu.gruppo.position, av = [Math.sin(d.rotta), -Math.cos(d.rotta)]
     prova('zaino', () => ({ x: io.x, z: io.z, y: io.y + 1.15, su: 0, bordo: 0.32, da: [-av[0] + av[1] * 0.35, -av[1] - av[0] * 0.35], tu: true }))
@@ -92,7 +92,7 @@ try {
           const giro = (x, z, da, y) => { c.position.set(x + da[0] * 6, y, z + da[1] * 6); for (let k = 0; k < 4 || ((M.boschi?.coda?.length || M.segni.scorta?.coda) && k < 200); k++) M.aggiorna(c, { x, y: M.altezza(x, z), z }, 3 + Math.min(k, 3) * 0.016) }
           if (typeof q === 'function') { const w = q.presso ?? null; if (w) { M.prepara(...w); await M.pronto; giro(w[0], w[1], [1, 0], M.altezza(...w) + 5) } q = q(); T[n] = q; if (n === 'seggiola') T[n].presso = null }
           q.prima?.(); const l = Math.hypot(...q.da), ax = q.da[0] / l, az = q.da[1] / l, y0 = M.altezza(q.x, q.z), gioco = nd === 'gioco', vic = nd === '50cm' ? q.vicino ?? {} : {}, su = vic.su ?? q.su, lato = vic.lato ?? 0
-          const X0 = q.x - az * lato, Z0 = q.z + ax * lato, yc = q.y ?? M.altezza(X0, Z0) + su, D = (nd === '2m' && q.largo ? q.largo : dist) + (q.bordo ?? 0)
+          const X0 = q.x - az * lato, Z0 = q.z + ax * lato, yc = q.y ?? M.altezza(X0, Z0) + su, D = (nd === '2m' && q.largo ? q.largo : dist) + (vic.bordo ?? q.bordo ?? 0)
           // da dove non c'è niente in mezzo; da vicino non si gira
           const male = (a) => { const x = X0 + Math.sin(a) * D, z = Z0 + Math.cos(a) * D; let m = M.coperto(x, z) > 0.2 ? 6 : 0; const ya = q.volo ? yc : M.altezza(x, z) + 1.9; for (let t = 0.1; t < 0.9; t += 0.08) { const e = x + (X0 - x) * t, f = z + (Z0 - z) * t; if (ya + (yc - ya) * t - M.altezza(e, f) < 0.2) m += 2; if (M.coperto(e, f) > 0.2) m++; if ((1 - t) * D > 3 && M.urto(e, f)) m++ } return m }
           const A0 = Math.atan2(ax, az); let A1 = A0, m = D > 8 ? male(A0) : 0; if (m) for (const k of [0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.15, -1.15, 1.6, -1.6, 2.4, -2.4, 3.1]) { const w = male(A0 + k) + Math.abs(k) * 0.4; if (w < m) { m = w; A1 = A0 + k } }
