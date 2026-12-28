@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { vestito, panniPista, officina } from '../src/folla.js'
 
+import { varianti } from './mondo-varianti.mjs'
 import { AltriSciatori } from '../src/gente-pista.js'
 
 const id = 43
@@ -233,6 +234,15 @@ async function foto(versione) {
         writeFileSync(frames + versione + nome,jpg)
         if (passo.f % 45 === 0) writeFileSync(out + versione + nome,jpg)
         sequenza.push({ prima:frames+'prima'+nome, dopo:frames+'dopo'+nome, titolo:'Sciatrice 43 a 4 m / '+modo })
+      }
+      if (modo === 'leggera') {
+        const taglie = await p.evaluate(varianti)
+        assert.equal(new Set(taglie.map(v=>v.taglia)).size,8)
+        for (const {id,taglia,jpeg} of taglie) {
+          const jpg = Buffer.from(jpeg,'base64')
+          assert(jpg.length > 2000 && jpg.readUInt16BE() === 0xffd8)
+          writeFileSync(out+versione+'-taglia-'+taglia+'-npc-'+id+'.jpg',jpg)
+        }
       }
       assert.deepEqual(errori,[])
       const dati = { stato, viste }

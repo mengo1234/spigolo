@@ -382,6 +382,7 @@ export function misureTeste(lod = 0) {
 }
 
 // ───────── Il corpo
+import { manicaSagoma } from './maniche-sagome.js'
 import { dorsoSagoma } from './dorso-sagome.js'
 const MANICA = [[0, 0.03, 0.035], [0.07, 0.07, 0.076], [0.16, 0.078, 0.082], [0.34, 0.066, 0.069], [0.52, 0.058, 0.061], [0.62, 0.062, 0.064], [0.86, 0.049, 0.051], [1, 0.045, 0.047]]
 import { bacino, orloGiacca, alzaOrlo } from './bacino-sagome.js'
@@ -421,14 +422,9 @@ function busto(B, J, C, lod) {
   tubo(B, { tagli: [0, 0.6, 1], lati: n, centro: (t) => collo.clone().lerp(alto, t), assi: J.sx, raggi: (t) => (t > 0.9 ? [0.066, 0.068] : [0.08 - t * 0.012, 0.078 - t * 0.008]), zona: Z('collo') })
 }
 function braccio(B, J, C, i, lod) {
-  const l = i ? -1 : 1, s = J.spalle[i], pre = s.clone().addScaledVector(J.sx, -l * 0.055).addScaledVector(J.su, -0.008)
-  const P = spezzata(pre, J.gomiti[i], J.mani[i], 0.12)
-  const tagli = [[0, 0.07, 0.16, 0.24, 0.31, 0.39, 0.45, 0.5, 0.55, 0.61, 0.7, 0.79, 0.87, 0.93, 1], [0, 0.1, 0.24, 0.31, 0.43, 0.5, 0.58, 0.79, 0.87, 1], [0, 0.24, 0.5, 0.79, 1]][lod]
+  const l = i ? -1 : 1, sagoma = manicaSagoma(J, C, i, lod, tab), { tagli } = sagoma
   const banda = (t) => (t < 0.24 ? 0 : t < 0.31 ? 1 : t < 0.58 ? 2 : t < 0.87 ? 3 : 4)
-  // L'imbottitura si schiaccia entrando nel manicotto. Lasciandola
-  // larga fino al polso uscivano cunei di stoffa sul dorso del guanto,
-  // e all'imbocco il bordo del manicotto restava seghettato.
-  tubo(B, { tagli, lati: [9, 6, 4][lod], centro: P, assi: J.sx.clone().add(V(0, 0.001, 0)), giro: i ? -Math.PI : 0, raggi: (t) => { const [a, b] = tab(MANICA, t), g = 1 + (C.piuma && t < 0.85 && t > 0.05 ? 0.1 * Math.abs(Math.sin(t * 6 * Math.PI)) : 0), k = (C.largo > 1 ? 1.14 : C.donna ? 0.93 : 1) * g * (1 - .40 * limita((t - .78) / .17, 0, 1)); return [a * k, b * k] }, zona: (i_) => Z('braccio', banda((tagli[i_] + tagli[i_ + 1]) / 2)), uv: (u, t) => uvQ(Q.manica, u, 1 - t) })
+  tubo(B, { ...sagoma, zona: (i_) => Z('braccio', banda((tagli[i_] + tagli[i_ + 1]) / 2)), uv: (u, t) => uvQ(Q.manica, u, 1 - t) })
   // guanto: manicotto, mano chiusa e pollice
   const v = J.mani[i].clone().sub(J.gomiti[i]).normalize(), q = verso(v, V(-l, 0.2, 0)), w = J.mani[i]
   tubo(B, { tagli: [0, 0.45, 0.8, 1], lati: [8, 6, 4][lod], centro: (t) => w.clone().addScaledVector(v, -0.085 + t * 0.105), assi: J.sx, raggi: (t) => (t < 0.1 ? [0.056, 0.058] : t < 0.6 ? [0.05, 0.052] : t < .9 ? [0.043, 0.045] : [.024, .026]), zona: (k) => Z('guanto', k === 0 ? 1 : 0) })
