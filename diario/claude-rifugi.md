@@ -75,3 +75,21 @@ Scelti fra i file del tema: steccato, alberello, legnaia, lanterna, focolare. In
 
 - La prova ora misura i millisecondi: `costo-kalcher`, `costo-rinner`, `costo-tenne`, 40 fotogrammi interi in Ultra con la gente seduta; mediana (`ms`) e 90° percentile (`ms90`) in `misure.json`, accanto alle chiamate.
 - Aperto: la legnaia nel paese costa ancora il doppio di prima. Si decide coi millisecondi.
+
+## 29/12, giro 52408182538 guardato (codice 0182dc68 contro 158b1255)
+151 foto per versione, 0 nere, 0 errori: il programma nuovo dello steccato si compila. Immagine intera: triangoli +2,8% in media, chiamate 453 → 448. Voti proposti, quello vero lo dà la regia.
+
+| Pezzo | Prima | Dopo | Che cosa mancava nella foto |
+|---|---|---|---|
+| Steccato | 4,5 | 6,5 | fibre deboli a 50 cm, corteccia a macchie chiare |
+| Alberello | 5 | 6,5 | neve a lenzuolo, uguale su ogni ramo |
+| Legnaia | 6 | 7 | fianchi dei ceppi lisci |
+| Lanterna | 5,5 | 6 | macchia verdina dal bordo netto nel vetro, c'era già prima |
+| Focolare | 5 | 6 | braci spente chiare, sembravano cristalli rosa |
+
+Corretto dopo quelle foto (02b517e8, nel giro 52412081990): fibre e solchi dello steccato, neve a mucchietti, braci spente quasi nere, fiamma sotto la soglia della macchia. La causa della macchia è un'ipotesi: la conferma o la smentisce la foto.
+
+## 29/12, tavolo tondo e sedia (visti solo in anteprima, non in partita)
+- Tavolo: doghe di larice con vena, fili smussati e viti dentro il cerchio d'alluminio, al posto del disco bianco di un solo colore.
+- Sedia: montanti e nodi alternati, bordo arrotolato, tubo più tondo, al posto delle losanghe piatte.
+- Costo: sedia 5.056 triangoli, tavolo circa 3.250. Rinneralm 301.150 → 352.354 (a inizio tema 181.830), Edelweiss circa 192.000 → 241.909; 14 rifugi e capanna 2.560.161. Quasi tutto sparisce oltre 95 m. Se `costo-rinner` pesa, la prima cosa da ridurre è l'intreccio.

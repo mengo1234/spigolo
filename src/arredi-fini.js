@@ -142,10 +142,16 @@ export function lavagna(C, M, x, z, y = 0.57, giro0 = 0) {
 }
 
 // ───────── Tavolino tondo e poltroncine
-/** Il ripiano laminato col bordo d'alluminio, la colonna e il piede di ghisa a tre razze. */
+/** Il ripiano a doghe di larice smussate e avvitate, chiuso dal cerchio d'alluminio; la colonna e il piede di ghisa a tre razze. */
 export function tondo(C, M) {
-  const allu = tono(M.inox, 0.86, 0), ghisa = tono(M.ferroA, 1.15, 0)
-  giro(C, { ...M.bianco, neve: 0.22 }, [[0.472, 0.7695], [0.36, 0.77], [0.001, 0.77]], 40); giro(C, allu, [[0.462, 0.735], [0.476, 0.737], [0.481, 0.742], [0.481, 0.764], [0.477, 0.769], [0.471, 0.7695]], 40); giro(C, tono(M.telaioScuro, 1, 0), [[0.001, 0.736], [0.464, 0.736]], 28)
+  const allu = tono(M.inox, 0.86, 0), ghisa = tono(M.ferroA, 1.15, 0), R = 0.4655, D = 8, m = { ...M.vecchio, neve: 0.2 }, posto = C.M4.elements, seme = Math.abs(posto[12] * 3.7 + posto[14] * 1.9) % 60
+  for (let k = 0; k < D; k++) { // ogni doga ha la sua vena, il suo tono e i fili smussati; in testa segue il cerchio
+    const w = 2 * R / D, x0 = -R + w * (k + 0.5), V = fibra(seme + k * 3.1), c = tinta(C, m, 1.05 + 0.35 * caso(seme + k * 2.3)), U = [-1, -0.95, -0.45, 0, 0.45, 0.95, 1], h = 0.7698 - 0.0005 * caso(seme + k * 4.7)
+    telo(C, m, U.length - 1, 1, (i, j) => { const u = U[i], filo = Math.abs(u) > 0.99, x = x0 + u * (w / 2 - 0.0016), z = (j * 2 - 1) * Math.sqrt(Math.max(0.0009, R * R - x * x)), n = unita([Math.abs(u) > 0.9 ? Math.sign(u) * (filo ? 1.4 : 0.35) : 0, 1, 0]), t = filo ? 0.62 : 1; return [[x, h - (filo ? 0.0026 : 0), z], n, V(z, (u + 1) / 2), [c[0] * t, c[1] * t, c[2] * t, filo ? 0 : c[3]]] }, c)
+    C.minuti(() => { for (const z of [-0.2, 0.2]) for (const u of [-0.27, 0.27]) { const x = x0 + u * w; if (x * x + z * z < 0.19) { C.tondo([x, h - 0.001, z], [x, h + 0.0004, z], 0.0046, tono(M.zinco, 0.5, 0), 8); C.tondo([x, h, z], [x, h + 0.0006, z], 0.0018, tono(M.buio, 1, 0), 6) } } })
+  }
+  giro(C, { ...m, c: m.c.clone().setRGB(0.03, 0.022, 0.016), neve: 0 }, [[R, 0.7635], [0.001, 0.7635]], 28) // il buio nelle fughe
+  giro(C, allu, [[0.462, 0.735], [0.476, 0.737], [0.481, 0.742], [0.481, 0.764], [0.4785, 0.7695], [0.473, 0.7718], [0.463, 0.7714], [0.4595, 0.7702], [0.4595, 0.764]], 48); giro(C, tono(M.telaioScuro, 1, 0), [[0.001, 0.736], [0.464, 0.736]], 28)
   giro(C, ghisa, [[0.055, 0.05], [0.048, 0.075], [0.031, 0.10], [0.029, 0.14], [0.029, 0.66], [0.034, 0.69], [0.10, 0.722], [0.10, 0.735]], 18)
   for (const a of [0.4 + PI / 3, 2.5 + PI / 3, 4.6 + PI / 3]) { const s = Math.sin(a), c = Math.cos(a); tubo(C, ghisa, arco(5, (t) => { const r = 0.02 + 0.30 * t; return [s * r, 0.062 - 0.036 * t ** 1.6, c * r] }), 0.024, 8, undefined, (t) => 1 - 0.35 * t); giro(C, tono(M.nero ?? M.ferroA, 0.5, 0), [[0.026, 0.001], [0.026, 0.030], [0.018, 0.036], [0.001, 0.037]], 12, { x: s * 0.316, z: c * 0.316 }) }
 }
@@ -154,16 +160,23 @@ export function sedia(C, M, seme = 1) {
   const T = tono(M.ferroA, 1.6, 0), v = { ...M.vimini, neve: 0.12, mosso: 0.05 }, base = tinta(C, v, 1.15), larga = 0.215
   // schienale appena curvo: attorno a chi siede, inclinato indietro
   const S = (u, h) => { const t = (h - 0.50) / 0.44; return [u * larga * (1 - 0.06 * t * t), h, 0.185 + 0.06 * t - 0.03 * u * u] }, Q = (u, w) => [u * larga, 0.468 - 0.012 * (1 - u * u) * (1 - w * w) + 0.004 * w, w * 0.205 - 0.01]
-  tubo(C, T, [...arco(3, (t) => [-larga - 0.004, 0.012 + 0.45 * t, 0.215 - 0.03 * t]), ...arco(5, (t) => { const q = S(-1, 0.50 + 0.40 * t); return [q[0] - 0.006, q[1], q[2]] }), ...arco(7, (t) => { const a = PI * (1 - t), u = Math.cos(a), q = S(u * 0.99, 0.905 + 0.035 * Math.sin(a)); return q }).slice(1, -1), ...arco(5, (t) => { const q = S(1, 0.90 - 0.40 * t); return [q[0] + 0.006, q[1], q[2]] }), ...arco(3, (t) => [larga + 0.004, 0.462 - 0.45 * t, 0.185 + 0.03 * t])], 0.0115, 7)
-  tubo(C, T, [[-larga, 0.012, -0.225], [-larga, 0.30, -0.212], [-larga, 0.44, -0.208], [-larga + 0.02, 0.462, -0.212], [0, 0.464, -0.216], [larga - 0.02, 0.462, -0.212], [larga, 0.44, -0.208], [larga, 0.30, -0.212], [larga, 0.012, -0.225]], 0.0115, 7)
+  tubo(C, T, [...arco(3, (t) => [-larga - 0.004, 0.012 + 0.45 * t, 0.215 - 0.03 * t]), ...arco(5, (t) => { const q = S(-1, 0.50 + 0.40 * t); return [q[0] - 0.006, q[1], q[2]] }), ...arco(7, (t) => { const a = PI * (1 - t), u = Math.cos(a), q = S(u * 0.99, 0.905 + 0.035 * Math.sin(a)); return q }).slice(1, -1), ...arco(5, (t) => { const q = S(1, 0.90 - 0.40 * t); return [q[0] + 0.006, q[1], q[2]] }), ...arco(3, (t) => [larga + 0.004, 0.462 - 0.45 * t, 0.185 + 0.03 * t])], 0.0115, 10)
+  tubo(C, T, [[-larga, 0.012, -0.225], [-larga, 0.30, -0.212], [-larga, 0.44, -0.208], [-larga + 0.02, 0.462, -0.212], [0, 0.464, -0.216], [larga - 0.02, 0.462, -0.212], [larga, 0.44, -0.208], [larga, 0.30, -0.212], [larga, 0.012, -0.225]], 0.0115, 10)
   for (const u of [-1, 1]) { tubo(C, T, [[u * larga, 0.458, -0.205], [u * larga, 0.46, 0.19]], 0.0095, 6); C.tondo([u * larga, 0, -0.226], [u * larga, 0.034, -0.2245], 0.016, tono(M.ferroA, 0.5, 0), 9); C.tondo([u * (larga + 0.004), 0, 0.216], [u * (larga + 0.004), 0.034, 0.2135], 0.016, tono(M.ferroA, 0.5, 0), 9) }
   // il fondo delle trecce, liscio e scuro: regge da lontano
   const buio = [base[0] * 0.5, base[1] * 0.5, base[2] * 0.5, 0], dN = (f, u, h, e) => { const a = f(u + 0.02, h), b = f(u - 0.02, h), c = f(u, h + 0.01), d = f(u, h - 0.01), n = unita(piena([0, 0, 0], a.map((q, k) => q - b[k]), c.map((q, k) => q - d[k]))); return n.map((q) => q * e) }
   for (const e of [-1, 1]) { telo(C, v, 6, 4, (i, j) => { const u = i / 3 - 1, h = 0.50 + 0.405 * j / 4, n = dN(S, u, h, e), p = S(u, h); return [p.map((q, k) => q + n[k] * 0.002), n, [0, 0]] }, buio); telo(C, v, 4, 4, (i, j) => { const u = i / 2 - 1, w = j / 2 - 1, p = Q(u, w); return [[p[0], p[1] + e * 0.002, p[2]], [0, e, 0], [0, 0]] }, [...buio.slice(0, 3), e > 0 ? 0.1 : 0]) }
-  // le trecce vere: un filo su e uno giù
+  // l'intreccio vero: i montanti in piedi e i fili che passano davanti a uno e dietro all'altro; quello che sta dietro non si disegna
   C.minuti(() => {
-    const treccia = (f, righe, colonne, da, passo, n0) => { for (let r = 0; r < righe; r++) { const t = da + passo * (r + 0.5), col = base.map((q, k) => (k < 3 ? q * (0.8 + 0.45 * caso(seme + r * 1.3)) : 0.1)); telo(C, v, colonne * 2, 2, (i, j) => { const u = i / colonne - 1, w = t + (j - 1) * passo * 0.45, n = n0(u, w), p = f(u * 0.985, w), su = 0.0052 + 0.0042 * Math.sin(i * PI / 2 + r * PI + 0.8) - (j === 1 ? 0 : 0.0028), g = (j - 1) * 0.7; const nn = unita(n.map((q, k) => q + (k === (f === S ? 1 : 2) ? g : 0))); return [p.map((q, k) => q + n[k] * su), nn, [i * 0.02, j * 0.01]] }, col) } }
-    treccia(S, 15, 6, 0.502, 0.0268, (u, h) => dN(S, u, h, -1)); treccia(S, 15, 6, 0.502, 0.0268, (u, h) => dN(S, u, h, 1)); treccia(Q, 13, 6, -0.98, 0.1507, () => [0, 1, 0])
+    const NC = 9, intreccia = (f, righe, da, a, n0, cresce) => { const passo = (a - da) / righe
+      for (let k = 0; k < NC; k++) { const u = ((k + 0.5) / NC * 2 - 1) * 0.94; telo(C, v, 2, 5, (i, j) => { const h = da + (a - da) * j / 5, U = u + (i - 1) * 0.026, n = n0(U, h), p = f(U, h), g = (i - 1) * 0.8; return [p.map((q, z) => q + n[z] * (i === 1 ? 0.0056 : 0.0026)), unita(n.map((q, z) => q + (z ? 0 : g))), [j * 0.05, i * 0.01]] }, base.map((q, z) => (z < 3 ? q * 0.72 : 0))) }
+      for (let r = 0; r < righe; r++) for (let k = r % 2; k < NC; k += 2) { // un nodo: gonfio in mezzo, coi capi che s'infilano dietro i montanti vicini
+        const t = da + passo * (r + 0.5), uc = ((k + 0.5) / NC * 2 - 1) * 0.94, tn = (0.78 + 0.42 * caso(seme + r * 1.3)) * (0.88 + 0.24 * caso(seme * 3 + r * 5.1 + k * 2.7)), sale = 0.05 * passo * (caso(seme + r * 7 + k) - 0.5)
+        telo(C, v, 4, 2, (i, j) => { const q = i / 2 - 1, U = Math.max(-0.985, Math.min(0.985, uc + q * 1.32 * 0.94 / NC)), w = t + sale * q + (j - 1) * passo * 0.49 * (1 - 0.22 * q * q), n = n0(U, w), p = f(U, w), al = Math.cos(q * PI / 2), su = 0.0022 + 0.0082 * al - (j === 1 ? 0 : 0.0034), luce = tn * (0.55 + 0.5 * al) * (j === 1 ? 1.08 : 0.80); return [p.map((z, y) => z + n[y] * su), unita(n.map((z, y) => z + (y === cresce ? (j - 1) * 0.85 : 0) + (y === 0 ? q * 0.42 : 0))), [U * 0.1, j * 0.012], [base[0] * luce, base[1] * luce, base[2] * luce, 0.08]] }) } }
+    intreccia(S, 15, 0.502, 0.905, (u, h) => dN(S, u, h, -1), 1); intreccia(S, 15, 0.502, 0.905, (u, h) => dN(S, u, h, 1), 1); intreccia(Q, 14, -0.98, 0.98, () => [0, 1, 0], 2)
+    const chiusa = (t) => (t < 0.001 || t > 0.999 ? 0.1 : 1), capi = [0, 0.012, 0.34, 0.66, 0.988, 1]
+    for (const l of [-1, 1]) { tubo(C, v, arco(6, (t) => S(l * 0.985, 0.50 + 0.41 * t)), 0.0085, 6, base); tubo(C, v, capi.map((t) => { const p = Q(l * 0.985, t * 1.96 - 0.98); return [p[0], p[1] + 0.002, p[2]] }), 0.0085, 6, base, chiusa) } // il bordo arrotolato attorno al telaio
+    tubo(C, v, capi.map((t) => { return [(t * 2 - 1) * (larga - 0.022), 0.4635, -0.2155] }), 0.0148, 8, base, chiusa)
   })
 }
 
