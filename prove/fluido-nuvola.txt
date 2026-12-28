@@ -1,10 +1,10 @@
-# undicesimo giro: le forme rilette dalla scheda, con lo strato della neve tenuto: chi le chiede ancora?
+# dodicesimo giro: le forme buttate e riprese passano da scheda a scheda: quante riletture restano?
 # apre ultra
 G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra APRE=ultra
 due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
 case $GRUPPO in
-1) POSTI=festa,saxner,festa due $G riletture x;;
-2) POSTI=stazione,festa,stazione,festa due $G riletture x;;
-3) POSTI=paese,festa,paese due $G riletture x;;
-4) POSTI=bosco,festa,veloce,festa due $G riletture x;;
+1) POSTI=festa,saxner,festa due $G riletture x; POSTI=festa,saxner $G foto copia;;
+2) POSTI=stazione,festa,stazione,festa due $G riletture x; POSTI=stazione,festa $G foto copia;;
+3) POSTI=paese,festa,paese due $G riletture x; POSTI=paese,festa $G foto copia;;
+4) POSTI=bosco,festa,veloce,festa due $G riletture x; POSTI=bosco,festa,veloce $G foto copia;;
 esac
