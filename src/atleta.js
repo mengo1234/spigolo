@@ -160,7 +160,7 @@ if(disegno.w>.5 && disegno.w<1.5){
     transformed+=su*clamp(R*sqrt(max(0.,1.-c*c*.8))-s,0.,.24)*(1.-smoothstep(.72,1.12,c))*quanto*smoothstep(.12,.5,mix(uFletti.y,uFletti.x,float(1-i))); }
 }`)
       q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>
-uniform vec3 cG,cS,cP,cL; uniform float uManica; varying float vRil; uniform vec4 tinta,mis; uniform vec2 mis2; uniform float scelta; uniform sampler2D scritta; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; varying vec4 vD; varying vec3 vNr; varying vec2 vPezza;${PIEGHE}${COPERTA}
+uniform vec3 cG,cS,cP,cL; uniform float uManica; varying float vRil; uniform vec4 tinta,mis; uniform vec2 mis2; uniform float scelta; uniform sampler2D scritta; uniform float uPassoStampa; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; varying vec4 vD; varying vec3 vNr; varying vec2 vPezza;${PIEGHE}${COPERTA}
 ${IMPUNTURE}
 float caso(vec3 p){ return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.5); }
 float nuvola(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0.,1.);
@@ -244,7 +244,7 @@ float altezza_(vec3 d,float tipo){
           vec2 us=vec2((.098-x)/.196,(z-(mis.y-.172))/.0624);
           // Fuori dalla toppa le coordinate bloccate a un angolo possono generare
           // valori non finiti nel filtro anisotropico. Derivate prima del ramo.
-          vec2 scrDx=dFdx(us), scrDy=dFdy(us);
+          vec2 scrDx=dFdx(us)*(1.-uPassoStampa), scrDy=dFdy(us)*(1.-uPassoStampa);
           if(giac>.5 && f<=-.02 && us.x>=.015 && us.x<=.985 && us.y>=.03 && us.y<=.97)
             g=mix(g,cL,textureGrad(scritta,us,scrDx,scrDy).a);
           // ── pantaloni
