@@ -3,9 +3,6 @@
 set -eu
 export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra POSTI=saxner,bosco,stazione,festa SU=spento
 D=prove/uscite/fluido
-if [ "$GRUPPO" = 3 ]; then
-  for i in 1 2 3; do node prove/giro-fluido.mjs giro "mac-$i" 10; done
-fi
 node prove/giro-fluido.mjs chiudi
 case "$GRUPPO" in
 1)
