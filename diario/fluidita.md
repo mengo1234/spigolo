@@ -92,3 +92,47 @@ I «dopo» sono alla riduzione massima (1280×720 ricostruiti a 2560×1440): chi
 - **Quanti punti.** Sullo schermo del GPD (2560×1600 al 175%) Ultra calcola un punto per punto, 3,5-4,1 milioni. Le prove a 2560×1440 con scala 1 ne calcolavano 5,6: si misura con `risoluzione = 1`.
 - **Ultra senza upscaling, 2560×1365:** Saxner 30 fps (scheda 30-33 ms), bosco 15 (54-65), paese 31-39 ms di scheda. Nel bosco pesano i quattro campioni (19-25 ms), gli alberi vicini (17), le passate degli angoli (7).
 - **Provato e scartato.** Prima la sola profondità dei rami vicini e poi la luce dove si vedono: immagine uguale, 59,8 contro 58,5 ms. Lo stesso senza `discard` e senza copertura nel secondo passaggio: 61,4 contro 61,1. Colori a 8 bit invece di 16: 2-3 ms.
+
+## 28 dicembre: i programmi cuciti (solo Mac, ancora spenti)
+
+**Il freno dei Mac.** Chrome su Mac tiene pronte meno di 96 condutture (programma + forma dei vertici + mescola + dove si disegna). Un fotogramma che ne chiede di più le rifà tutte, ogni volta. Prova a scalini, 640×360, Alta: stazione da 127 a 92 condutture = da 83 a 32 ms; bosco da 102 a 92 = da 67 a 35-50 ms. Sotto il limite, toglierne altre non serve quasi a niente.
+
+**Fatto, spento di fabbrica (`FUSIONE.spenta` in `src/fusione.js`).** Quando un fotogramma supera 86 condutture si cuciono insieme i programmi che disegnano nello stesso modo (`src/programmi-insieme.js`), e a chi manca un attributo se ne dà uno vuoto. Ognuno fa i conti di prima. Le funzioni identiche si scrivono una volta sola e quelle mai usate vanno via: il testo da compilare cala del 40%.
+
+Mac di GitHub, 1280×720, quattro coppie a turno nella stessa pagina:
+
+| Posto, livello | fps separati | fps cuciti | condutture |
+|---|---|---|---|
+| Stazione, Alta | 6-11 | 16-21 | 127 → 85 |
+| Stazione, Media | 10-15 | 21-26 | 119 → 84 |
+| Festa, Leggera | 10-11 | 14-26 | 128 → 73 |
+| Bosco, Leggera | 19-23 | 18-20 | 75 → 52 (era già sotto il limite) |
+
+**Perché resta spento.**
+- Mentre cuce il gioco si ferma: 15 volte in 53 s alla stazione, 35 volte in 119 s alla festa, fino a 2,5 s l'una. Accorciare il testo del 40% ha tolto solo circa un quarto del tempo di compilazione: il resto è di Metal.
+- L'ombra della tuta di chi scia si allungava: un programma che passava da un cucito piccolo a uno grande teneva lo stesso numero, e three.js riusava i collegamenti dei vertici del cucito vecchio. Ora ogni cucito dà numeri nuovi: ricontrollato sui Mac, festa e stazione, immagine uguale al rumore anche dove un gruppo cresce.
+- Schermo nero (la scheda non risponde in tempo e Chrome la riavvia) su tre Mac con i cuciti accesi, e qualche volta anche senza.
+
+**A gruppi già fatti va bene.** Gioco libero, Leggera, 1920×1080: la prima volta alla stazione 9 fps dopo mezzo minuto; tornandoci coi cuciti pronti 29 appena arrivati e 35 dopo mezzo minuto, 1% peggiore 67 ms, nessuna fermata. Il bosco dopo mezzo minuto 23. La festa resta sotto (15): lì ne servivano ancora altri.
+
+**Un'attesa tolta.** `src/una-copia.js` chiedeva alla scheda se un buffer c'era ancora (`gl.isBuffer`), e il gioco aspettava la risposta: alla festa, sul Mac, 6 ms per fotogramma in media, nel bosco 1,3. Ora lo segna da solo. Sulla Radeon 890M non è ancora misurato.
+
+**Tre errori miei, per non rifarli.** Togliendo le funzioni mai usate se ne andavano anche `#define gl_FragColor` e `texture2D`; una struttura usata da un valore (le luci) deve chiamarsi uguale nei vertici e nei punti; `COPIA` letta con `a.array` riporta indietro i vertici dalla scheda. I primi due ora li guarda `prove/programmi-insieme.mjs`.
+
+## 28 dicembre: la 890M in Full HD (Ultra, 1920×1080, upscaling spento, tela 2400×1350)
+
+| Posto | fps medio | mezzo fotogramma | processore ms | scheda ms |
+|---|---|---|---|---|
+| saxner | 26-28 | 33 ms | 22-24 | 28-32 |
+| bosco | 16 | 62-67 ms | 18-25 | 57-59 |
+| stazione | 19-20 | 50 ms | 23-28 | 41-43 |
+| festa | 10-11 | 83-100 ms | 50-54 | 71-83 |
+
+Sono i giri senza freno (vedi sotto). Limite quasi ovunque: la scheda.
+
+- **Il PC si frena da solo.** Sotto carico la zona termica sale di circa un grado ogni cinque secondi; a 99 °C il processore scende al 29-30% per 8-10 secondi, poi riparte: un ciclo ogni venti secondi circa. In quei secondi il gioco va a 1-2 fps e tutte le funzioni rallentano insieme. Memoria libera 2,5-3 GB e quasi nessuna lettura dal disco: non è quella. Una misura presa lì dentro non vale: guardare sempre `PercentProcessorPerformance` accanto.
+- **La fila dei programmi non si svuotava mai** (src/guardia.js, src/corpi-pista.js). Da fermi: 580 lavori in attesa dopo un minuto, più sette al secondo. Un corpo vero cucito aspettava il suo turno, veniva buttato prima di essere vestito e se ne cuciva un altro, con caschi e vernici nuove. Ora chi usa un programma già finito passa subito, e un corpo in attesa non si butta: zero dopo tre secondi, e zero dopo due giri.
+- **Fogli di lavoro lasciati lì** (src/fogli-di-lavoro.js): le foto di alberi lontani e rametti tenevano il foglio a quattro campioni e la profondità. Il gioco chiedeva 2757 MB, ora circa 1800-2100.
+- Provato e tolto: mandare le immagini con texImage invece di texStorage. In una pagina vuota le copie di Direct3D spariscono (1072 → 410 MB), nel gioco la memoria all'avvio resta uguale (4542 e 4578 MB).
+- Restano circa 3,8 GB che il processo grafico di Chrome tiene anche dopo aver buttato quasi tutte le risorse del gioco: non sono nostri.
+

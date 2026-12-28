@@ -512,7 +512,7 @@ function ciclo(t) {
   requestAnimationFrame(ciclo)
   if (!ritmo.tocca(t, !!scena && !scena.macchina.telefono && !posa.attiva, scena?.crono.ms)) return
   if (sipario) { // prima la scheda grafica si prepara a gioco fermo, poi il gioco parte e dopo qualche fotogramma si apre
-    const via = document.body.dataset.schermo !== 'sci', pronta = scena?.guardia.libera
+    const via = document.body.dataset.schermo !== 'sci', pronta = scena?.guardia.libera 
     if (apriSipario && (via || !--sipario || (sipario < 236 && pronta))) { apriSipario(); apriSipario = null; sipario = 90 } else if (!apriSipario && (via || !--sipario || (sipario < 84 && pronta))) { sipario = 0; document.body.classList.remove('sipario'); setTimeout(segno, 20000) }
   }
   fps.passo(t)
