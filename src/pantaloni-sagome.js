@@ -50,6 +50,9 @@ export function pantalone(J,C,i,lod,tab) {
   const rot=Math.atan2(J.assB.dot(davanti),J.assB.dot(asse))
   const c=Math.cos(rot), s=Math.sin(rot)
   const piega=Math.sqrt(sat((1-coscia.dot(stinco))*.5))
+  // Le creste sopra e sotto il ginocchio convergono sul fianco esterno
+  // quando si carica la gamba. In estensione si distendono insieme.
+  const carico=liscia(piega)
   const co=Math.sqrt(1-piega*piega)
   const k=C.largo>1 ? 1.12 : C.donna ? .925 : 1
   const lato=i ? -1 : 1
@@ -110,7 +113,9 @@ export function pantalone(J,C,i,lod,tab) {
       const t=.5+.5*d/r
       da=-r*(1-t)**2; di=r*t*t; mezzo=2*t*(1-t)
     }
-    const sposta=.009*spazio*esterno*(u===.46 || u===.61 ? -1 : u===.92 ? 1 : 0)
+    // La ghetta conserva la propria inclinazione anche a gamba tesa.
+    const obliqua=u===.5 ? .004*(1-dietro) : u===.46 ? -.004 : u===.61 ? -.009 : 0
+    const sposta=spazio*esterno*(u===.92 ? .009 : obliqua*carico)
     const laterale=a*rx, prof=b*rz
     v.copy(K).addScaledVector(coscia,da).addScaledVector(stinco,di)
     const inizio=Math.max(0,-da/r), fine=Math.max(0,di/r)
