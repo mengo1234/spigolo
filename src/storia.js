@@ -22,6 +22,7 @@ export function ripara(io) {
   const o = oggetto(v.ora), M = missione(o.id); if (M && M.dopo.every((q) => T.fatte[q])) { const i = Math.round(numero(o.tappa, 0, M.tappe.length - 1, 0)); T.ora = { id: M.id, tappa: i, s: numero(o.s, 0, 5000, 0), arrivo: ['corda'].includes(o.arrivo) ? o.arrivo : null } }
   for (const [k, g] of Object.entries(oggetto(v.gente)).slice(-40)) if (g && typeof g === 'object') T.gente[k.slice(0, 16)] = { b: numero(g.b, -3, 3, 0), t: numero(g.t, 0, 1e15, 0), perche: typeof g.perche === 'string' ? g.perche.slice(0, 20) : '' }
   for (const k of Object.keys(LAVORETTI)) if (Number.isFinite(oggetto(v.volte)[k])) T.volte[k] = Math.round(limita(v.volte[k], 0, 9999))
+  if (v.invito) T.invito = 1 // Toni si è già presentato
   io.trama = T; return T
 }
 

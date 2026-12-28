@@ -5,6 +5,7 @@
 import * as THREE from 'three'
 import { perLivello } from './qualita.js'
 import { ARIA_VIVA } from './spruzzi.js'
+import { nudo, potato } from './boschetto.js'
 
 /** alberi: quanti si muovono coi conti veri nello stesso momento; altri: metri entro cui contano anche gli altri che passano. */
 export const PALCHI = { alberi: 14, altri: 45 }
@@ -60,7 +61,7 @@ export class Palchi {
     if (s.posto) return s.posto; let k = 0, calmo = 1e9; for (let i = 1; i <= Math.min(PALCHI.alberi, POSTI - 1); i++) { const q = this.posti[i]; if (!q) { k = i; break } if (!q.dentro && q.moto < calmo) { calmo = q.moto; k = i } } if (!k || (this.posti[k] && calmo > 0.25)) return 0
     if (this.posti[k]) this.lascia(k); const F = this.forma(s.tipo); if (!F) return 0; const b = this.C.B.vicini[0], o = s.io * PASSO, largo = Math.hypot(b[o], b[o + 2]) || s.h
     const h = [[0.129898, 0.78233], [0.39346, 0.11135], [0.73156, 0.52235]].map(([u, v]) => { const n = Math.sin(s.x * u + s.z * v) * 437.585; return (n - Math.floor(n)) * G2 }), sua = s.h > 5 // la sagoma di quest'albero: gli stessi conti dello shader (src/alberi.js)
-    const rami = F.map((f) => ({ f, g: 0, s: 0, vg: 0, vs: 0, libero: 0, tocco: 0, P: f.punti.map(([r, a, y, q]) => { const m = sua ? 1 + 0.12 * Math.sin(y * 5 + h[0]) + 0.07 * Math.sin(y * 13 + h[1]) : 1, w = sua ? 0.045 * y * y : 0, x = Math.cos(a) * r * m + Math.cos(h[1]) * w, z = Math.sin(a) * r * m + Math.sin(h[1]) * w; return [Math.hypot(x, z) * largo, Math.atan2(z, x) - s.giro, (y + (sua ? y * 0.055 * Math.sin(y * 6 + h[2]) : 0)) * s.h, 0.45 + 0.55 * q] }), om: G2 * (1.0 + 0.6 * ((f.i * 0.618) % 1)) * limita(1.5 / Math.sqrt(Math.max(0.1, f.L * largo)), 0.8, 2.4), L: f.L * largo }))
+    const n = nudo(b[o + 22]), rami = F.filter((f) => !potato(f.y * s.h, f.a, n)).map((f) => ({ f, g: 0, s: 0, vg: 0, vs: 0, libero: 0, tocco: 0, P: f.punti.map(([r, a, y, q]) => { const m = sua ? 1 + 0.12 * Math.sin(y * 5 + h[0]) + 0.07 * Math.sin(y * 13 + h[1]) : 1, w = sua ? 0.045 * y * y : 0, x = Math.cos(a) * r * m + Math.cos(h[1]) * w, z = Math.sin(a) * r * m + Math.sin(h[1]) * w; return [Math.hypot(x, z) * largo, Math.atan2(z, x) - s.giro, (y + (sua ? y * 0.055 * Math.sin(y * 6 + h[2]) : 0)) * s.h, 0.45 + 0.55 * q] }), om: G2 * (1.0 + 0.6 * ((f.i * 0.618) % 1)) * limita(1.5 / Math.sqrt(Math.max(0.1, f.L * largo)), 0.8, 2.4), L: f.L * largo }))
     this.posti[k] = { s, rami, k, moto: 1, dentro: true, q: s.q.slice(), quieto: 0 }; s.posto = k; s.cambiato = true; return k
   }
   lascia(k) { const p = this.posti[k]; if (!p) return; p.s.posto = 0; p.s.cambiato = true; this.posti[k] = null; VENTO_ALBERI.uPalchi.value.image.data.fill(0, k * TANTI * 4, (k + 1) * TANTI * 4); VENTO_ALBERI.uPalchi.value.needsUpdate = true }

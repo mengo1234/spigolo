@@ -41,6 +41,7 @@ import { Ombra } from './fantasma.js'
 import { mete } from './guida.js'
 import { PrimiPassi, figura } from './primi-passi.js'
 import { vesti } from './guardaroba.js'
+import { sopraArmadio } from './refurtiva.js'
 import { carattere } from './carattere.js'
 import { Vetrina } from './vetrina.js'
 import { figurina } from './figurine.js'
@@ -138,13 +139,13 @@ function mio(torna = casa, ancora = false) {
     $('armadio').append(h, F)
   }
   function prendi(f, q, b) {
-    const e = pro.prendi(f, q.id); vetrinaCapi.scegli(f, pro.capi(f).find((c) => c.id === q.id), e === 'comprato' || e === 'addosso'); if (e === 'caro' || e === 'chiuso') { suono.correggi(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return } suono.avvia(); suono.nota(e === 'comprato' ? 1046 : 784, 0.15); vestiti(); if (S?.giro) S.d.carattere = mioCarattere(S.d.attrezzo); if (e === 'comprato') festa(); mio(torna, true)
+    const e = pro.prendi(f, q.id); vetrinaCapi.scegli(f, pro.capi(f).find((c) => c.id === q.id), e === 'comprato' || e === 'addosso'); if (e === 'caro' || e === 'chiuso') { suono.correggi(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return } suono.avvia(); suono.nota(e === 'comprato' ? 1046 : 784, 0.15); vestiti(f); if (S?.giro) S.d.carattere = mioCarattere(S.d.attrezzo); if (e === 'comprato') festa(); mio(torna, true)
   }
   vetrinaCapi.prendi = prendi; E.scrollTop = alto; $('mioChiudi').onclick = () => { vetrinaCapi.via(); torna() }
 }
 let vetrinaCapi = null
 const mioCarattere = (attrezzo) => carattere(...(attrezzo === 'tavola' ? ['tavola', 'morbidi'] : ['sci', 'scarponi']).map((f) => pro.capo(f).id))
-const vestiti = () => vesti(scena.tu, Object.fromEntries(['tuta', 'sci', 'scarponi', 'tavola', 'morbidi', 'testa', 'occhiali'].map((k) => [k, pro.capo(k)])))
+const vestiti = (cambiata = null) => (vesti(scena.tu, Object.fromEntries(['tuta', 'sci', 'scarponi', 'tavola', 'morbidi', 'testa', 'occhiali'].map((k) => [k, pro.capo(k)]))), sopraArmadio(scena.tu, cambiata))
 // La Scuola sci e le impostazioni stanno nel menu del gioco, insieme alla cartina.
 $('scuola').onclick = () => casa(true)
 $('impo').onclick = $('pausaImpo').onclick = () => { if (S?.fase === 'pausa') { S.auto = false; opzioni.apri(() => { if (S) scena.salta = true; if (document.body.classList.contains('cartina')) disegnaCartina() }) } }
@@ -167,7 +168,7 @@ function cambia() {
   const s = S, d = s.d, qui = [d.x, d.z, d.corsa ?? d.rotta], rientra = () => { schermo('sci'); scena.libero(scena.ap, s.giro); scena.salta = true }
   scena.vaiCasa(); scelta.apri((prima) => {
     salva(); if (io.modo === 'corpo' && prima.modo !== 'corpo') { const giu = !s.giro.salita; avvia(LIBERO).catch(() => {}); if (giu && S) S.qui = qui; return } // per il corpo serve la fotocamera: ci si inquadra di nuovo
-    rientra(); if (prima.modo !== io.modo) { posa.spegni(); levette(true) } if (prima.attrezzo !== io.attrezzo && io.modo === 'corpo') { avvia(LIBERO).catch(() => {}); if (!s.giro.salita && S) S.qui = qui; return } if (prima.attrezzo !== io.attrezzo || prima.guardia !== io.guardia) { equipaggia(); if (!s.giro.salita) { d.metti(...qui); d.caduta = null } } riprendi()
+    rientra(); if (prima.modo !== io.modo) { posa.spegni(); levette(true) } if (prima.attrezzo !== io.attrezzo && io.modo === 'corpo') { avvia(LIBERO).catch(() => {}); if (!s.giro.salita && S) S.qui = qui; return } if (prima.attrezzo !== io.attrezzo || prima.guardia !== io.guardia) { S.R?.extra.inGiro.roba.casa(); equipaggia(); if (!s.giro.salita) { d.metti(...qui); d.caduta = null } } riprendi()
   }, () => { rientra(); if (document.body.classList.contains('cartina')) disegnaCartina() })
 }
 $('opzScelta').onclick = $('pausaScelta').onclick = () => { if (S?.fase === 'pausa' && S.giro) cambia() }
