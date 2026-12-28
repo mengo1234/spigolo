@@ -9,7 +9,7 @@ import { geometriaGente, sceltaGente, pianoSuola } from '../src/attrezzi-gente.j
 import { gestoInPista } from '../src/gesti-pista.js'
 
 const centro = new Vector3()
-const c = new Cervello(null, null)
+const c = new Cervello({ lista: [] }, null)
 const V = () => new Vector3()
 const a = V(), b = V(), v = V(), vicino = V(), palmo = V(), bersaglio = V()
 const matrice = new Matrix4(), triangolo = new Triangle(), astaLocale = new Ray()
