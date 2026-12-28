@@ -76,7 +76,7 @@ export class Aria {
 
   /** La velocità dell'aria (m/s) in un punto, h metri sopra la neve. Torna sempre lo stesso vettore. */
   soffio(x, z, h) {
-    const o = this.u, k = this.dove(x, z), libero = 2.4 * this.brezza + 9 * this.folata(x, z), alto = limita(0.42 + 0.24 * Math.log(1 + 9 * Math.max(0, h)), 0, 1.15) // rasoterra frena, poi cresce in fretta
+    const o = this.u, k = this.dove(x, z), libero = 6 * this.brezza + 9 * this.folata(x, z), alto = limita(0.42 + 0.24 * Math.log(1 + 9 * Math.max(0, h)), 0, 1.15) // rasoterra frena, poi cresce in fretta
     let w = libero * alto, vy = 0, g = 0
     if (k >= 0) { const S = this.riparo[k], basso = limita(1 - h / 1.6, 0, 1); w *= this.corsa[k]; vy = w * this.sale[k] * limita(1.2 - h * 0.3, 0.2, 1)
       if (S > 0.05) { const s = libero * S; w -= s * 0.42 * basso; vy += s * 0.16 * Math.sin(this.ora * 2.1 + x * 0.9 + z * 0.7); g = s * 0.3 * Math.sin(this.ora * 1.7 + x * 0.6 - z * 0.8) } } // il rotore sottovento
