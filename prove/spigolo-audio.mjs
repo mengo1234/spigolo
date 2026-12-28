@@ -62,13 +62,14 @@ await parte('mondo', async () => {
   writeFileSync(`${uscite}/audio-mondo-${versione}.wav`, Buffer.from(r.wav, 'base64')); await p.close(); return r.misure
 })
 
-const apri = async () => {
+/** vera: con le levette, come chi gioca. Altrimenti il giro dimostrativo, che scia da solo ma non lascia guidare né sparare. */
+const apri = async (vera = false) => {
   const p = await b.newPage(), errori = []; p.on('pageerror', e => errori.push(e.message)); p.setDefaultTimeout(240000); await p.setViewport({ width: 960, height: 540 }); await p.evaluateOnNewDocument(caso); await p.evaluateOnNewDocument(attrezzi)
-  await p.evaluateOnNewDocument(() => {
-    localStorage.setItem('spigolo', JSON.stringify({ qualita: 'media', voce: true }))
+  await p.evaluateOnNewDocument((vera) => {
+    localStorage.setItem('spigolo', JSON.stringify({ qualita: 'media', voce: true, ...(vera ? { scelto: true, pratico: true, modo: 'joystick', attrezzo: 'sci' } : {}) }))
     const lega = AudioNode.prototype.connect; AudioNode.prototype.connect = function (n, ...a) { if (n instanceof AudioDestinationNode && this.context instanceof AudioContext) { const c = this.context; window.__presa ??= c.createMediaStreamDestination(); if (window.__presa.context === c) lega.call(this, window.__presa) } return lega.call(this, n, ...a) }
-  })
-  await p.goto(base + '/'); await p.waitForFunction('document.body.dataset.vivo'); await p.click('#giretto').catch(() => p.evaluate(() => document.getElementById('giretto').click())); await p.waitForFunction("window.__s?.S?.fase === 'scia'"); await p.waitForFunction('!!window.__presa')
+  }, vera)
+  await p.goto(base + '/'); await p.waitForFunction('document.body.dataset.vivo'); await p.evaluate((vera) => document.getElementById(vera ? 'aperta' : 'giretto').click(), vera); await p.waitForFunction("window.__s?.S?.fase === 'scia'"); await p.waitForFunction('!!window.__presa')
   return { p, errori }
 }
 
@@ -83,26 +84,33 @@ await parte('partita', async () => {
 
 // Una partita guidata: si sale sui mezzi coi tasti, si spara, si sveglia lo yeti, passa l'aereo mentre si scia. Tutto registrato dall'uscita del gioco.
 await parte('guidata', async () => {
-  const { p, errori } = await apri(), tappe = [], dorme = ms => new Promise(f => setTimeout(f, ms))
-  await p.waitForFunction('__s.S.gente?.pronti && __s.S.R.mondo.mezzi?.A', { timeout: 120000 })
+  const { p, errori } = await apri(true), tappe = [], dorme = ms => new Promise(f => setTimeout(f, ms))
+  await p.waitForFunction("__s.S.gente?.pronti && __s.S.R.mondo.mezzi?.A && !document.body.classList.contains('sipario')", { timeout: 180000 })
   await p.evaluate(() => {
-    const S = __s.S, A = S.R.mondo.mezzi.A, s = A.suono, scia = s.scia.bind(s), T = window.__costo = []; s.scia = (...a) => { const t = performance.now(); scia(...a); T.push(performance.now() - t) }
+    const S = __s.S, X = S.R.extra; if (S.demo || !S.leva) throw Error('non è una partita guidata'); S.passi = null; X.gare.tregua = X.giochi.percorsi.tregua = 1e9; if (X.vivi) X.vivi.tregua = 1e9; X.giochi.yeti.riposo = 1e9
+    const A = S.R.mondo.mezzi.A, s = A.suono, scia = s.scia.bind(s), T = window.__costo = []; s.scia = (...a) => { const t = performance.now(); scia(...a); T.push(performance.now() - t) }
     const F = window.__quadri = []; let prima = performance.now(); const giro = t => { F.push(t - prima); prima = t; requestAnimationFrame(giro) }; requestAnimationFrame(giro)
-    const pezzi = window.__pezzi = [], m = window.__reg = new MediaRecorder(window.__presa.stream); m.ondataavailable = e => pezzi.push(e.data); m.start(); window.__da = performance.now()
+    const pezzi = window.__pezzi = [], m = window.__reg = new MediaRecorder(window.__presa.stream); m.ondataavailable = e => pezzi.push(e.data); m.start(); window.__da = performance.now(); window.__musica = {}; setInterval(() => { for (const [k, v] of Object.entries(A.voce?.colonna?.volumi ?? {})) if (v > (__musica[k] ?? 0.01)) __musica[k] = +v.toFixed(2) }, 250)
     window.__via = (x, z, rotta, v = 0) => { const d = S.d; S.giro.vai(x, z, rotta); d.v = v; d.caduta = null; d.immune = 2 }
   })
-  const tappa = async (nome, f) => { const da = await p.evaluate(() => (performance.now() - window.__da) / 1000); let note = null, stato = null; try { stato = await f() } catch (e) { note = String(e.message ?? e).slice(0, 200) } tappe.push({ nome, da: +da.toFixed(2), a: +(await p.evaluate(() => (performance.now() - window.__da) / 1000)).toFixed(2), musica: await p.evaluate(() => { const C = __s.S?.R.mondo.mezzi.A.voce?.colonna; return C ? Object.fromEntries(Object.entries(C.volumi).filter(([, v]) => v).map(([k, v]) => [k, +v.toFixed(2)])) : null }), ...(stato ? { stato } : {}), ...(note ? { note } : {}) }) }
+  const tappa = async (nome, f) => { const da = await p.evaluate(() => (performance.now() - window.__da) / 1000); let note = null, stato = null; try { stato = await f() } catch (e) { note = String(e.message ?? e).slice(0, 200) } tappe.push({ nome, da: +da.toFixed(2), a: +(await p.evaluate(() => (performance.now() - window.__da) / 1000)).toFixed(2), musica: await p.evaluate(() => { const m = __musica; __musica = {}; return m }), ...(stato ? { stato } : {}), ...(note ? { note } : {}) }) }
   const guida = di => async () => {
     await p.evaluate(di => { const S = __s.S, M = S.R.mondo.mezzi, d = S.d, q = M.lista.filter(q => q.T.di === di && !q.perso && !q.chi && !q.f?.giu).sort((a, b) => Math.hypot(a.x - d.x, a.z - d.z) - Math.hypot(b.x - d.x, b.z - d.z))[0]; if (!q) throw Error('nessun mezzo: ' + di); const g = Math.PI - q.giro, l = di === 'gatto' ? 3 : 1.4; __via(q.x + Math.cos(g) * l, q.z + Math.sin(g) * l, g); window.__q = q }, di)
     await p.waitForFunction(() => { __s.S.d.v = 0; return __s.S.R.mondo.mezzi.puo === window.__q }, { timeout: 15000 }); await p.keyboard.press('KeyE', { delay: 120 }); await p.waitForFunction("__s.S.R.mondo.mezzi.fase === 'guida'", { timeout: 15000 })
     await dorme(1200); await p.keyboard.down('KeyW'); let v = 0; for (let i = 0; i < 12; i++) { await dorme(500); v = Math.max(v, await p.evaluate(() => Math.abs(__s.S.R.mondo.mezzi.q?.f.v ?? 0))) } await p.keyboard.up('KeyW'); await dorme(1500)
     await p.evaluate(() => { const M = __s.S.R.mondo.mezzi; if (M.q) { M.q.f.v = 0; M.scendi() } }); await dorme(2200); return { velocita: +v.toFixed(1) }
   }
+  const scia = async (s) => { let v = 0; await p.keyboard.down('KeyW'); for (let i = 0; i < s * 2; i++) { await dorme(500); v = Math.max(v, await p.evaluate(() => __s.S.d.v)) } await p.keyboard.up('KeyW'); return +v.toFixed(1) }
+  await tappa('sciata', async () => { await p.evaluate(() => { const S = __s.S; S.giro.parti(S.R.mondo.impianti[0]) }); return { velocita: await scia(18) } })
   await tappa('slitta', guida('slitta')); await tappa('gatto', guida('gatto'))
   await tappa('spari', async () => {
     await p.evaluate(async () => { const S = __s.S, X = S.R.extra, imp = S.R.mondo.impianti[0]; S.giro.parti(imp); window.__vivo = (await import('/src/vivo.js')).vivo; window.__n = 0; __vivo.su('sparo', () => window.__n++); X.azione.raccogli('caccia', S, S.R.mondo.mezzi.A) }); await dorme(2500)
     for (let i = 0; i < 2; i++) { await p.evaluate(() => { __vivo.manda('comando', { che: 'mira', giu: true, dx: 0, dy: .6 }) }); await dorme(900); await p.evaluate(() => { __vivo.manda('comando', { che: 'spara', giu: true }) }); await dorme(300); await p.evaluate(() => { __vivo.manda('comando', { che: 'spara', giu: false }); __vivo.manda('comando', { che: 'mira', giu: false }) }); await dorme(3200) }
-    return p.evaluate(() => { __s.S.R.extra.azione.armi.via(); return { spari: window.__n } })
+    return p.evaluate(() => { __s.S.R.extra.azione.armi.via(); if (!window.__n) throw Error('nessuno sparo'); return { spari: window.__n } })
+  })
+  await tappa('caccia', async () => {
+    await p.evaluate(() => { const S = __s.S, d = S.d; S.R.extra.azione.carabinieri.caccia.scalda({ x: d.x, z: d.z, peso: 3.2 }) }); const v = await scia(12)
+    return p.evaluate((velocita) => { const C = __s.S.R.extra.azione.carabinieri, stelle = C.stelle; C.caccia.stelle = C.caccia.calore = C.stelle = 0; C.caccia.voci.length = 0; return { velocita, stelle } }, v)
   })
   await tappa('yeti', async () => {
     await p.evaluate(() => { const S = __s.S, Y = S.R.extra.giochi.yeti; if (!Y.C) Y.crea(); const q = Y.tane[0]; Y.tana = q; Y.riposo = 0; Y.liv = 0; Y.acasa(); __via(q.ex + q.tx * 6, q.ez + q.tz * 6, Math.atan2(q.tx, -q.tz), 8); window.__svegli = 0 })
