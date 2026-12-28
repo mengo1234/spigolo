@@ -111,7 +111,7 @@ export class Refurtiva {
   /** A chi è in piedi e si è arreso: un passo, le mani al casco, e glielo sfili dalla testa. */
   strappa(q, addosso) {
     const I = this.I, d = I.P.d, a = Math.atan2(q.x - d.x, d.z - q.z), l = Math.max(0, Math.hypot(q.x - d.x, q.z - d.z) - 0.6), testa = () => q.su.punto('testa', {}), qui = () => { const t = testa(); return !q.su.morto && Math.hypot(t.x - d.x, t.z - d.z) < 1.5 }; if (I.mano) I.posa(); I.pugni.azzera()
-    I.P.porta = { x: d.x + Math.sin(a) * l, z: d.z - Math.cos(a) * l, rotta: a, fine: () => { if (!qui()) return; const t = testa(); d.rotta = Math.atan2(t.x - d.x, d.z - t.z); q.su.R.fermo = Math.max(q.su.R.fermo || 0, 0.35); I.fase = { che: 'strappa', t: 0, prende: () => { if (qui() && q.prendi()) this.presa(q.P, addosso, q.n) } } } }
+    q.su.R.tenuto = q.su.R.t + 2.2; I.P.porta = { x: d.x + Math.sin(a) * l, z: d.z - Math.cos(a) * l, rotta: a, fine: () => { if (!qui()) return; const t = testa(); d.rotta = Math.atan2(t.x - d.x, d.z - t.z); q.su.R.fermo = Math.max(q.su.R.fermo || 0, 0.35); I.fase = { che: 'strappa', t: 0, prende: () => { if (qui() && q.prendi()) this.presa(q.P, addosso, q.n) } } } }
   }
   /** Un paio di sci sono due pezzi (e due bastoncini) sparsi: se ne raccoglie uno e gli altri vengono dietro. */
   raccoglie(s) { const F = this.I.M.persone.sfuse, d = s.preda?.di; F.togli(s); if (d && s.preda.paio) for (const o of [...F.tutte]) if (o.preda?.di === d && (o.preda.paio || o.preda.asta) && Math.hypot(o.c.p[0] - s.c.p[0], o.c.p[2] - s.c.p[2]) < 40) F.togli(o) }
