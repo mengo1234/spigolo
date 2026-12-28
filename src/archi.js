@@ -292,16 +292,32 @@ export function* capanno(B, x, z, giro, nome) {
   }); for (const [a, b] of [[-1.1, -0.8], [1.1, -0.8], [-1.1, 0.85], [1.1, 0.85]]) { const c = Math.cos(giro), s = Math.sin(giro); B.cumulo(x + a * c + b * s, z - a * s + b * c, 0.55, 0.14, 0) }
 }
 
-/** I blocchi di materasso che chiudono l'arrivo, uno accanto all'altro lungo i punti [x, z]. */
+/** I blocchi di materasso che chiudono l'arrivo, uno accanto all'altro lungo i punti [x, z]: telo imbottito cucito a riquadri, che si siede sulla neve. */
 export function* materassi(B, punti, colori = ['#1c3f78', '#e9e7df'], guarda = 1) {
-  const Q = lungo(punti, 1.95); let i = 0
-  for (const { x, z, giro } of Q) { const y = B.suolo(x, z), k = i++; B.qui([x, y, z], [0.02 * Math.sin(k * 5), giro + 0.05 * Math.sin(k * 3), 0], () => {
-    B.con(colori[k % colori.length], 'materasso', 0.45); const G = B.grado; if (!G) { B.scatola([1.92, 1.15, 0.36], [0, 0.55, 0], null, 0.05); return }
-    // un cuscino vero: le facce si gonfiano fra una cucitura e l'altra
-    for (const f of [-1, 1]) B.griglia(G > 1 ? 16 : 6, G > 1 ? 10 : 4, (u, v) => { const a = Math.min(u, 1 - u) * 1.92, b = Math.min(v, 1 - v) * 1.17, e = Math.min(1, a / 0.09) ** 0.5 * Math.min(1, b / 0.09) ** 0.5; return [(u - 0.5) * 1.93 * f, v * 1.17 - 0.03, f * (0.10 + 0.09 * e + 0.018 * Math.sin(v * PI) * Math.sin(u * PI))] }, { metri: [1.93, 1.17] })
-    B.scatola([1.9, 1.13, 0.22], [0, 0.55, 0], null, 0.03); if (k % 2 === 0) B.con('#ffffff', 'pvc', 0.2).griglia(6, 3, (u, v) => [-guarda * (u - 0.5) * 1.35 * -1, 0.42 + v * 0.4, guarda * (0.211 + 0.012 * Math.sin(v * PI) * Math.sin(u * PI))], { zona: sponsor(k / 2 | 0), metri: [1.35, 0.4], rovescia: guarda < 0, stampa: (u, v) => [guarda < 0 ? 1 - u : u, v] })
-    if (G > 1) { B.con('#1c1e21', 'tessuto'); for (const h of [0.25, 0.9]) B.scatola([0.14, 0.045, 0.012], [0.96, h, 0.19], null, 0.004); B.cappello([1.8, 0.34], [0, 1.13, 0], null, 0.075, k) } else B.cappello([1.8, 0.34], [0, 1.13, 0], null, 0.07, k)
-  }); if (B.grado) B.cumulo(x, z, 0.95, 0.09, 0, k); if (k % 3 === 2) yield }
+  const Q = lungo(punti, 1.95), G = B.grado, L = 1.94, A = 1.17; let i = 0
+  for (const { x, z, giro } of Q) { const y = B.suolo(x, z), k = i++, ph = k * 2.39; B.qui([x, y, z], [0.025 * Math.sin(k * 5), giro + 0.05 * Math.sin(k * 3), 0.008 * Math.sin(k * 7)], () => {
+    B.con(colori[k % colori.length], 'materasso', 0.4); if (!G) { B.scatola([1.92, 1.15, 0.36], [0, 0.55, 0], null, 0.05); return }
+    // la pelle è una sola: sale davanti, gira sopra, scende dietro (q in metri lungo il contorno); alle testate si chiude come un cuscino
+    const D = 0.185, giraSu = 2 * A + 2 * D, U = G > 1 ? [0, 0.012, 0.045, 0.14, 0.26, 0.315, 0.333, 0.351, 0.41, 0.5, 0.59, 0.649, 0.667, 0.685, 0.74, 0.86, 0.955, 0.988, 1] : [0, 0.04, 0.333, 0.5, 0.667, 0.96, 1]
+    const V = G > 1 ? [0, 0.15, 0.36, 0.55, 0.59, 0.63, 0.85, 1.05, 1.13, A, A + 0.05, A + D, A + 2 * D - 0.05, A + 2 * D, A + 2 * D + 0.06, A + 2 * D + 0.3, A + 2 * D + 0.58, A + 2 * D + 0.85, giraSu] : [0, 0.59, 1.1, A + 0.03, A + 2 * D - 0.03, A + 2 * D + 0.07, giraSu]
+    const pelle = (u, q, off = 0) => {
+      const dav = q <= A, su = !dav && q <= A + 2 * D, h = dav ? q : su ? A : giraSu - q, X = (u - 0.5) * L, e = Math.min(u, 1 - u) * L, capo = 0.30 + 0.70 * Math.sqrt(1 - (1 - Math.min(1, e / 0.11)) ** 2), alto = 1 - 0.32 * Math.max(0, 1 - (A - h) / 0.10) ** 2
+      const cv = Math.min(Math.abs(u - 0.333), Math.abs(u - 0.667)) * L, co = Math.abs(h - 0.59), solco = 0.030 * Math.max(Math.exp(-((cv / 0.035) ** 2)), su ? 0 : Math.exp(-((co / 0.035) ** 2))), gonfio = 0.028 * Math.min(1, cv / 0.2) * Math.min(1, co / 0.25) + 0.022 * Math.exp(-(((h - 0.12) / 0.16) ** 2)), piega = 0.006 * Math.sin(X * 11 + h * 7 + ph) + 0.005 * Math.sin(X * 5 - h * 13 + ph * 2)
+      const p = (D * alto - solco + gonfio + piega) * capo + off
+      if (su) { const t = (q - A) / (2 * D) * 2 - 1; return [X, A + (0.028 - solco * 0.6 + piega + 0.012 * Math.sin(X * 3 + ph)) * Math.sqrt(Math.max(0, 1 - t * t)) * capo - (1 - capo) * 0.03 + off - 0.03, -t * D * 0.68 * capo] }
+      return [X * (1 + 0.006 * Math.sin(h * 9 + ph)), h - 0.03, (dav ? 1 : -1) * p]
+    }
+    const c0 = B.rgb, nu = U.length - 1, nv = V.length - 1
+    B.griglia(nu, nv, (u, v) => pelle(U[Math.round(u * nu)], V[Math.round(v * nv)]), { uv: (u, v) => {
+      const a = U[Math.round(u * nu)], q = V[Math.round(v * nv)], h = q <= A ? q : q <= A + 2 * D ? A : giraSu - q, cuci = Math.max(Math.exp(-((Math.min(Math.abs(a - 0.333), Math.abs(a - 0.667)) * L / 0.02) ** 2)), Math.exp(-((Math.abs(h - 0.59) / 0.025) ** 2))) * 0.35, m = 0.5 + 0.3 * Math.sin(a * 13 + ph + h * 5) + 0.2 * Math.sin(a * 29 - h * 11 + ph), t = Math.min(0.75, Math.max(0, 1 - h / 0.75) ** 1.4 * (0.12 + 0.6 * m) + cuci), luce = 0.93 + 0.10 * m
+      B.t.brina = 0.25 + 0.5 * Math.max(0, 1 - h / 0.35); B.rgb = [c0[0] * luce * (1 - t) + 40 * t, c0[1] * luce * (1 - t) + 38 * t, c0[2] * luce * (1 - t) + 36 * t]; return [(a - 0.5) * L, q] } })
+    if (k % 2 === 0) B.con('#ffffff', 'pvc', 0.15).griglia(G > 1 ? 16 : 6, G > 1 ? 5 : 2, (u, v) => { const X = guarda * (u - 0.5) * 1.35, h = 0.40 + v * 0.4; return [X, h, guarda * (0.219 + 0.009 * Math.sin(u * PI) * Math.sin(v * PI) + 0.003 * Math.sin(u * 23 + v * 5))] }, { zona: sponsor(k / 2 | 0), metri: [1.35, 0.4] })
+    if (G > 1) { // due cinghie con la fibbia legano ogni blocco al vicino, davanti e dietro
+      for (const f of [-1, 1]) for (const h of [0.27, 0.88]) { B.con('#17191c', 'tessuto', 0.15).griglia(4, 1, (u, v) => { const X = f * (0.80 + u * 0.35), p = pelle(Math.min(0.94, Math.max(0.06, (X > L / 2 ? L - X : X) / L + 0.5)), f > 0 ? h : giraSu - h); return [X, h - 0.03 + (v - 0.5) * 0.045, f * Math.max(0.13, Math.abs(p[2]) + 0.006)] }, { metri: [0.35, 0.045] }); B.con('#8b9297', 'zinco', 0.1).scatola([0.05, 0.062, 0.012], [f * 0.9, h - 0.03, f * 0.215], null, 0.003) }
+    }
+    // la neve sopra: a chiazze, qui caduta e là ammucchiata, diversa su ogni blocco
+    B.con('#eef2f9', 'neve', 0).griglia(G > 1 ? 24 : 10, G > 1 ? 5 : 3, (u, v) => { const X = (u - 0.5) * L * 0.96, t = v * 2 - 1, w = Math.max(0, Math.min(1, 0.55 + 0.6 * Math.sin(X * 2.3 + ph) + 0.35 * Math.sin(X * 6.1 + ph * 3))), e = w * w * (3 - 2 * w) * Math.min(1, (0.5 - Math.abs(u - 0.5)) * 14); return [X, A - 0.035 + (0.03 + 0.075 * e) * Math.sqrt(Math.max(0, 1 - t * t)) - (1 - e) * 0.035, -t * (0.05 + 0.125 * e + 0.012 * Math.sin(X * 17 + ph))] }, { metri: [L, 0.35] })
+  }); if (G) B.cumulo(x, z, 0.95, 0.10 + 0.05 * Math.sin(k * 2.1), 0, k); if (k % 3 === 2) yield }
 }
 /** Punti equidistanti lungo una spezzata [x, z]. */
 export function lungo(punti, passo) { const s = [0]; for (let i = 1; i < punti.length; i++) s.push(s[i - 1] + Math.hypot(punti[i][0] - punti[i - 1][0], punti[i][1] - punti[i - 1][1])); const L = s.at(-1), n = Math.max(1, Math.round(L / passo)), out = []; for (let k = 0; k < n; k++) { const q = (k + 0.5) / n * L; let i = 1; while (i < s.length - 1 && s[i] < q) i++; const t = (q - s[i - 1]) / (s[i] - s[i - 1]), a = punti[i - 1], b = punti[i]; out.push({ x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, giro: -Math.atan2(b[1] - a[1], b[0] - a[0]) }) } return out }
@@ -325,7 +341,7 @@ export function* podio(B, x, z, giro) {
 /** La struttura del tabellone dei tempi: traliccio basso, cassa nera con le ventole, scritte. Le cifre stanno in Cifre. */
 export function* tabellone(B, x, z, giro) {
   const y = B.suolo(x, z); yield* B.dentro([x, y, z], [0, giro, 0], function* () {
-    for (const l of [-1, 1]) { B.con('#b4babf', 'alluminio', 0.3); for (const a of [-0.1, 0.1]) for (const b of [0.1, 0.3]) B.tubo([[l * 1.2 + a, -0.3, b], [l * 1.2 + a, 3.0, b]], 0.02, 7); if (B.grado) for (let k = 0; k < 8; k++) { const v = k % 2 ? 1 : -1; for (const b of [0.1, 0.3]) B.tubo([[l * 1.2 - 0.1 * v, k * 0.38, b], [l * 1.2 + 0.1 * v, (k + 1) * 0.38, b]], 0.008, 4, { tappi: false }) } B.con('#8f918c', 'vernice', 0.8).scatola([0.6, 0.3, 0.7], [l * 1.2, 0.1, 0.35], null, 0.03) } yield
+    for (const l of [-1, 1]) { B.con('#b4babf', 'alluminio', 0.3); for (const a of [-0.1, 0.1]) for (const b of [0.1, 0.3]) B.tubo([[l * 1.2 + a, -0.3, b], [l * 1.2 + a, 3.0, b]], 0.02, 7); if (B.grado) for (let k = 0; k < 8; k++) { const v = k % 2 ? 1 : -1; for (const b of [0.1, 0.3]) B.tubo([[l * 1.2 - 0.1 * v, k * 0.38, b], [l * 1.2 + 0.1 * v, (k + 1) * 0.38, b]], 0.008, 4, { tappi: false }) } zavorra(B, l * 1.2, 0.5, 0, 1, l) } yield
     B.con('#1a1c1f', 'vernice', 0.4).scatola([3.1, 1.5, 0.24], [0, 2.3, -0.02], null, 0.03); B.con('#2a2d31', 'alluminio', 0.4).scatola([3.2, 0.05, 0.42], [0, 3.075, -0.08], null, 0.01); B.cappello([3.1, 0.38], [0, 3.1, -0.08], null, 0.12, 5); if (B.grado > 1) for (const l of [-1, 0, 1]) { B.con('#33373b', 'vernice').tornio([[0.16, 0], [0.17, 0.02], [0.13, 0.03]], 18, [l * 0.95, 2.3, 0.1], [PI / 2, 0, 0]); for (let k = 0; k < 4; k++) B.anello(0.04 + k * 0.035, 0.004, [l * 0.95, 2.3, 0.128], null, 16, 4) }
     B.con('#ffffff', 'liscio').scatola([2.96, 0.36, 0.006], [0, 2.81, -0.143], [0, PI, 0], 0.001, { davanti: T('tempi', 512, 62, (c) => { c.fillStyle = '#1c3f78'; c.fillRect(0, 0, 512, 62); c.fillStyle = '#f2f1ea'; c.font = font(38, 800); c.textBaseline = 'middle'; c.fillText('TEMPO · ZEIT', 16, 34, 230); logoIn(c, 'lumacone', 418, 31, 160, 44, { colore: '#f2f1ea', fondo: '#1c3f78' }) }) })
     B.con('#0c0d0f', 'liscio').scatola([2.96, 0.98, 0.006], [0, 2.11, -0.143], null, 0.002); B.con('#17191b', 'gomma').curvo([[1.2, 1.6, 0.12], [1.35, 1.1, 0.2], [1.3, 0.2, 0.25], [1.9, 0.0, 0.8]], 0.016, 6)
