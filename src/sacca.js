@@ -2,6 +2,7 @@ import {elencoArmi,mostraArma} from './zaino-armi.js'
 import {ARMI} from './armi.js'
 // Lo zaino aperto: da fermi ci si guarda dentro. Le merende sono i modelli veri, infilate nei loro taschini; quella scelta viene avanti,
 // grande, e gira piano. Si comanda come il banco: piegati a destra prendi, a sinistra passi alla prossima.
+// Con le merende c'è la roba presa in giro (refurtiva.js): caschi e mascherine nella tasca grande, sci e tavole ritti dietro.
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { vivo } from './vivo.js'
@@ -9,10 +10,14 @@ import { CIBI, POSTI } from './dispensa.js'
 import { modello, riflessi } from './cibi.js'
 import { velo, filo } from './scultura.js'
 import { DISEGNI, fulmini } from './locanda.js'
+import { modelloRoba, fila } from './refurtiva.js'
+import { tacche } from './carattere.js'
 
+const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`
 const sfuma = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, L = 0.46, H = 0.4, PASSO = 0.104, ALTO = 0.095
 const STILE = `#sacca3{position:fixed;inset:0;z-index:6;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .22s,visibility 0s .22s;color:#fff;font-family:var(--t);container-type:size}#sacca3.su{opacity:1;visibility:visible;transition:opacity .3s .12s}
 #sacca3 .che{position:absolute;left:0;right:0;bottom:calc(122px + var(--giu));display:grid;justify-items:center;gap:10px;text-align:center}#sacca3 .che b{font-size:clamp(34px,11cqmin,58px);line-height:.95;text-wrap:balance;padding:0 14px;text-shadow:0 3px 0 rgba(12, 17, 25,.7),0 0 22px rgba(12, 17, 25,.8)}#sacca3 .r{display:flex;gap:10px;font-weight:700;font-size:clamp(28px,8.6cqmin,42px);line-height:1}#sacca3 .r>span{display:flex;align-items:center;padding:5px 16px 7px;border-radius:24px;background:#3b2413}
+#sacca3 .r .t{gap:8px;padding:5px 14px;font-size:.72em}#sacca3 .r .t .ico{width:1.05em;height:1.05em}#sacca3 .che .r{flex-wrap:wrap;justify-content:center}#sacca3 .giu{pointer-events:auto;display:flex;align-items:center;gap:9px;min-height:46px;padding:4px 18px 6px;border:0;border-radius:23px;background:rgba(12,17,25,.72);color:#fff;font:700 clamp(19px,5cqmin,25px)/1 var(--t)}#sacca3 .giu[hidden]{display:none}#sacca3 .giu kbd{font-size:.8em}
 body.nelloZaino #sci>:is(.peso,.piega,#nomePista,#minimappa,#menu,.chiudi,.punteggio,#compito,#trickOra),body.nelloZaino :is(.dati,#specchio,#piegaOra){visibility:hidden!important}body.nelloZaino .pillole :is(.p-tempo,.p-pendio,.sacca){display:none!important}body.nelloZaino.libero .pillole{position:absolute;left:calc(12px + var(--sx));top:calc(12px + var(--su))}body.nelloZaino #leve{display:none}
 @media (orientation:landscape){#sacca3 .che{right:auto;left:calc(14px + var(--sx));width:calc(42% - 14px);bottom:calc(112px + var(--giu))}#sacca3 .che b{font-size:clamp(28px,5cqw,62px)}#sacca3 .r{font-size:clamp(24px,3.6cqw,44px)}}`
 
@@ -46,11 +51,11 @@ function interno() {
 }
 
 export class Sacca {
-  constructor({ fiato, scelta, A, r, scena, mangia }) {
-    Object.assign(this, { fiato, scelta, A, r, scena, mangia, attiva: false, k: 0, t: 0, i: 0, voci: [] }); document.head.append(Object.assign(document.createElement('style'), { textContent: STILE }))
-    const B = (this.box = Object.assign(document.createElement('div'), { id: 'sacca3' })); B.innerHTML = `<button class="via" aria-label="Chiudi lo zaino">${DISEGNI.esci}</button><div class="che"><b></b><div class="r"></div></div><div class="fai"><button class="no">${DISEGNI.piega}<span>Altro</span></button><button class="si"><span></span>${DISEGNI.piega}</button></div>`; document.body.append(B)
+  constructor({ fiato, scelta, A, r, scena, mangia, roba, segno }) {
+    Object.assign(this, { fiato, scelta, A, r, scena, mangia, roba, segno, attiva: false, k: 0, t: 0, i: 0, voci: [] }); document.head.append(Object.assign(document.createElement('style'), { textContent: STILE }))
+    const B = (this.box = Object.assign(document.createElement('div'), { id: 'sacca3' })); B.innerHTML = `<button class="via" aria-label="Chiudi lo zaino">${DISEGNI.esci}</button><div class="che"><b></b><div class="r"></div><button class="giu" hidden></button></div><div class="fai"><button class="no">${DISEGNI.piega}<span>Altro</span></button><button class="si"><span></span>${DISEGNI.piega}</button></div>`; document.body.append(B)
     const tocco = (che) => (e) => { e.stopPropagation(); vivo.manda('comando', { che, giu: true, dx: 0, dy: 0, da: 'dito' }); vivo.manda('comando', { che, giu: false, dx: 0, dy: 0, da: 'dito' }) }
-    this.bSi = B.querySelector('.si'); this.bNo = B.querySelector('.no'); this.bSi.onclick = tocco('si'); this.bNo.onclick = tocco('no'); B.querySelector('.via').onclick = tocco('usa'); vivo.su('comando', (c) => this.comando(c)); vivo.su('sfrattato', ({ nome }) => { if (nome === 'zaino') this.chiudi(true) })
+    this.bSi = B.querySelector('.si'); this.bNo = B.querySelector('.no'); this.bSi.onclick = tocco('si'); this.bNo.onclick = tocco('no'); this.bGiu = B.querySelector('.giu'); this.bGiu.onclick = tocco('cambia'); B.querySelector('.via').onclick = tocco('usa'); vivo.su('comando', (c) => this.comando(c)); vivo.su('sfrattato', ({ nome }) => { if (nome === 'zaino') this.chiudi(true) })
     vivo.su('acquisto', ({ id }) => { if (CIBI[id]?.tipo === 'zaino' && !this.s) setTimeout(() => { this.monta(); r.compile(this.s, this.c) }, 900) }) // la prima volta che ci si mette qualcosa si prepara, così poi si apre senza scatti
   }
   monta() {
@@ -59,7 +64,7 @@ export class Sacca {
     const freddo = new THREE.DirectionalLight(0x9dc4ff, 1.5); freddo.position.set(1.4, 0.4, -0.5); s.add(sole, freddo)
     // il buio dietro: il gioco resta lì, ma lontano
     this.buio = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor /* fra gli opachi, così passa per primo e non scurisce lo zaino */, depthTest: false, depthWrite: false, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 v; void main(){ v=position.xy; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'varying vec2 v; uniform float k; void main(){ gl_FragColor=vec4(.012,.03,.075,k*(.66+.24*min(1.,dot(v,v)*.6))); }' })); this.buio.frustumCulled = false; this.buio.renderOrder = -10; s.add(this.buio)
-    this.G = new THREE.Group(); this.G.add(interno()); s.add(this.G); this.pezzi = Array.from({ length: POSTI }, () => ({ G: new THREE.Group(), id: null, k: 0 })); for (const p of this.pezzi) this.G.add(p.G)
+    this.cose = new Map(); this.G = new THREE.Group(); this.G.add(interno()); s.add(this.G); this.pezzi = Array.from({ length: POSTI }, () => ({ G: new THREE.Group(), id: null, k: 0 })); for (const p of this.pezzi) this.G.add(p.G)
   }
   /** Ogni posto dello zaino col suo modello, ritto nel taschino. */
   riempi() {
@@ -70,12 +75,22 @@ export class Sacca {
       if (asse === 'x') D.rotation.z = Math.PI / 2; else if (asse === 'z') D.rotation.set(Math.PI / 2, 0, 0) // in piedi: il lato lungo verso l'alto, il bello davanti
       const lungo = Math.max(q.x, q.y, q.z), largo = [q.x, q.y, q.z].sort((a, b) => b - a)[1]; p.lungo = lungo; p.sta = Math.min(1.15, PASSO * 0.72 / largo, 0.27 / lungo); p.mostra = 0.29 / Math.max(lungo, largo * 1.5); p.G.add(D)
     })
-    const V = []; for (const id of new Set(lista)) V.push({ id, n: lista.filter((q) => q === id).length, da: lista.indexOf(id) }); return [...V, { id: 'esci' }]
+    const V = []; for (const id of new Set(lista)) V.push({ id, n: lista.filter((q) => q === id).length, da: lista.indexOf(id) }); return [...V, ...this.stiva(), ...elencoArmi(this.S?.R?.extra?.azione?.armi), { id: 'esci' }]
+  }
+
+  /** La roba: ogni cosa al suo posto. Le mascherine davanti, i caschi sopra, sci e tavole in piedi dietro lo schienale. */
+  stiva() {
+    const R = this.roba?.()?.voci() ?? [], N = { piedi: [], testa: [], occhi: [] }; for (const q of R) N[fila(q)].push(q); for (const [k, p] of this.cose) if (!R.some((q) => q.id === k && p.di === (q.modello ?? q.c))) { p.G.removeFromParent(); this.cose.delete(k) }
+    for (const f in N) N[f].forEach((q, i) => {
+      const n = N[f].length, x = (i - (n - 1) / 2), lungo = f === 'piedi'; let p = this.cose.get(q.id); if (!p) { const M = modelloRoba(q), G = new THREE.Group(); G.add(M.parent ? M.clone() : M); this.cose.set(q.id, (p = { G, di: q.modello ?? q.c, k: 0, lungo: M.userData.lungo })); this.G.add(G) }
+      p.k = 0; p.sta = lungo ? 0.6 / p.lungo : (f === 'testa' ? 0.118 : 0.094) / p.lungo * Math.min(1, 3.6 / Math.max(n, 1)); p.mostra = lungo ? 0.56 / p.lungo : 0.25 / p.lungo; p.lunga = lungo; p.i = i
+      p.posto = lungo ? [x * Math.min(0.1, 0.4 / n), 0.09, -0.15] : f === 'testa' ? [x * Math.min(0.13, 0.36 / n), 0.1, -0.03] : [x * Math.min(0.11, 0.36 / n), -0.01, -0.005]
+    }); return R
   }
 
   apri(S) {
     if (this.attiva || !vivo.occupa('zaino', 1)) return false
-    this.monta(); this.S = S; this.voci = this.riempi(); this.voci.splice(-1,0,...elencoArmi(S.R?.extra?.azione?.armi)); this.i = 0; this.attiva = true; this.t = 0; this.quieto = 0; this.scelta.azzera(); this.versoL = 0; document.body.classList.add('nelloZaino'); this.box.classList.add('su'); this.scena.sopra = (r, dt) => this.disegna(r, dt); this.scrivi(); return true
+    this.monta(); this.S = S; this.voci = this.riempi(); this.i = 0; this.attiva = true; this.t = 0; this.quieto = 0; this.scelta.azzera(); this.versoL = 0; document.body.classList.add('nelloZaino'); this.box.classList.add('su'); this.scena.sopra = (r, dt) => this.disegna(r, dt); this.scrivi(); return true
   }
   /** subito: senza dissolvenza, quando si esce dal gioco o un'altra scena prende il posto. */
   chiudi(subito = false) {
@@ -83,14 +98,14 @@ export class Sacca {
     if (subito) { this.k = 0; if (this.scena.sopra) this.scena.sopra = null }
   }
   scrivi() {
-    if(mostraArma(this,this.voci[this.i],ARMI))return
-    const v = this.voci[this.i], C = CIBI[v.id]; this.box.querySelector('.che b').textContent = C?.nome ?? 'Si riparte'; this.box.querySelector('.che .r').innerHTML = C ? `${v.n > 1 ? `<span>×${v.n}</span>` : ''}<span class="f">${fulmini(C.forza)}</span>` : ''
-    this.bSi.firstElementChild.textContent = !C ? 'Vado' : v.id === 'thermos' ? 'Bevo' : 'Mangio'
+    if (mostraArma(this, this.voci[this.i], ARMI)) { this.bGiu.hidden = true; return }
+    const v = this.voci[this.i], C = CIBI[v.id]; this.bGiu.hidden = !v.o; if (v.o) this.bGiu.innerHTML = `<span>Lascia</span>${this.segno?.('cambia') ?? ''}`; this.box.querySelector('.che b').textContent = C?.nome ?? v.nome ?? 'Si riparte'; this.box.querySelector('.che .r').innerHTML = v.modello ? Object.entries(tacche(v.modello)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `<span class="t">${ico('q-' + k)}${n}</span>`).join('') : C ? `${v.n > 1 ? `<span>×${v.n}</span>` : ''}<span class="f">${fulmini(C.forza)}</span>` : ''
+    this.bSi.firstElementChild.textContent = v.roba ? 'Metto' : !C ? 'Vado' : v.id === 'thermos' ? 'Bevo' : 'Mangio'
   }
   gira(v) { this.i = (this.i + v + this.voci.length) % this.voci.length; this.quieto = 0; this.scrivi(); this.A.suono.nota(620, 0.06, 0.07) }
   comando({ che, giu }) {
     if (!this.attiva || !giu || this.t < 0.3) return; const ora = performance.now(); if (che === this.ultimo && ora - this.quando < 160) return; this.ultimo = che; this.quando = ora
-    if (che === 'no') this.gira(1); else if (che === 'usa' || che === 'zaino') this.chiudi(); else if (che === 'si') { const v = this.voci[this.i]; this.chiudi(); if(v.arma){const a=this.S.R.extra.azione;a.posaArmi();a.armi.equipaggia(v.arma)} else if (CIBI[v.id]) this.mangia(v.id) }
+    if (che === 'no') this.gira(1); else if (che === 'usa' || che === 'zaino') this.chiudi(); else if (che === 'cambia') { const v = this.voci[this.i]; if (!v.o) return; this.roba().butta(v.o); this.voci = this.riempi(); this.i = Math.min(this.i, this.voci.length - 1); this.scrivi() } else if (che === 'si') { const v = this.voci[this.i]; this.chiudi(); if (v.arma) { const a = this.S.R.extra.azione; a.posaArmi(); a.armi.equipaggia(v.arma) } else if (v.roba) this.roba().chiedi(v); else if (CIBI[v.id]) this.mangia(v.id) }
   }
   passo(dt, m) {
     this.t += dt; if ((this.quieto += dt) > 25) return this.chiudi() // dimenticato aperto
@@ -110,6 +125,10 @@ export class Sacca {
       if (!p.id) return; const su = v?.da === i ? 1 : 0; p.k += (su - p.k) * (1 - Math.exp(-dt * 8)); const q = p.k, x = (i - (POSTI - 1) / 2) * PASSO, s = p.sta + (p.mostra - p.sta) * q, arco = Math.sin(Math.PI * q)
       p.G.position.set(x * (1 - q), Math.max(-0.153 + p.lungo * p.sta / 2, -0.172 + ALTO + 0.075 - p.lungo * p.sta / 2) * (1 - q) + 0.105 * q + 0.05 * arco, -0.054 * (1 - q) + 0.17 * q); p.G.scale.setScalar(s); p.G.rotation.set(0.12 * q, (i % 2 ? 0.2 : -0.16) * (1 - q) + q * 0.62 * Math.sin(T * 0.9), (0.03 * (i - 1.5)) * (1 - q) + 0.34 * q)
     })
+    for (const [id, p] of this.cose) {
+      p.k += ((v?.id === id ? 1 : 0) - p.k) * (1 - Math.exp(-dt * 8)); const q = p.k, [x, y, z] = p.posto, s = p.sta + (p.mostra - p.sta) * q, via = p.lunga ? Math.sin(Math.PI * q) * 0.12 : 0 // gli sci passano sopra il bordo, non attraverso la stoffa
+      p.G.position.set(x * (1 - q), y * (1 - q) + 0.09 * q + via, z * (1 - q) + (p.lunga ? 0.2 : 0.21) * q); p.G.scale.setScalar(s); p.G.rotation.set(0.1 * q, (p.i % 2 ? 0.25 : -0.2) * (1 - q) * (p.lunga ? 0.3 : 1) + q * (p.lunga ? 0.9 : 0.75) * Math.sin(T * 0.9), p.lunga ? (p.i - 1.5) * -0.045 * (1 - q) - 0.3 * q : 0)
+    }
     if(this.anteprima?.visible)this.anteprima.rotation.y=-Math.PI/2+.36*Math.sin(T*.94)
     const auto = r.autoClear; r.autoClear = false; r.clearDepth(); r.shadowMap.needsUpdate = true; r.render(this.s, c); r.autoClear = auto
   }

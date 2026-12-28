@@ -41,9 +41,9 @@ const ansa = (R, r, x, y) => new THREE.TorusGeometry(R, r, 6, 14, PI * 1.05).rot
 /** Caschi, mascherine e occhiali sono quelli di src/caschi.js, girati verso +z e portati sulla testa della gente (la differenza fra le due è 4 mm). */
 const testa = (...gruppi) => gruppi.flatMap((G) => { const l = []; G.traverse((o) => { if (o.isMesh) l.push([o.geometry.clone().rotateY(PI).translate(0, .004, -.004), o.material, 0, true]) }); return l })
 /** Il collo qui è nudo: il cinturino si chiude sotto il mento. */
-const vestito = (tipo, colori, o, co, dove = 'occhi') => (d) => testa(casco(tipo, { mento: [0, -.148, -.058], ...colori }, d), occhiali(o, co, d, { casco: tipo, dove }))
+const vestito = (tipo, colori, o, co, dove = 'occhi') => Object.assign((d) => testa(casco(tipo, { mento: [0, -.148, -.058], ...colori }, d), occhiali(o, co, d, { casco: tipo, dove })), { capo: { casco: { tipo, colori }, occhiali: { tipo: o, colori: co, dove } } }) // capo: le stesse cose a parole, per chi le porta via (refurtiva.js)
 /** Quello che alle feste si infila sopra il casco (src/copricapi.js): corna, pompon, punte. La corona pesa troppo per una folla. */
-const buffo = (sopra, ...q) => { const V = vestito(...q); return (d) => [...V(d), ...testa(copricapo(sopra, d + 1))] }
+const buffo = (sopra, ...q) => { const V = vestito(...q); return Object.assign((d) => [...V(d), ...testa(copricapo(sopra, d + 1))], { capo: V.capo }) }
 /** Berretti e fasce di src/berretti.js: qui si scelgono solo i colori. */
 const maglia = (tipo, base, secondo, terzo, seme = 1) => (d) => testa(cappello(tipo, { base, secondo, terzo, seme }, d))
 const lana = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .97, side: THREE.DoubleSide })

@@ -252,8 +252,8 @@ export class Comandi {
   }
   /** I pulsanti cambiano mestiere quando si scende dagli sci. `piedi` e `offerta` li mette in-giro.js. */
   aspetto() {
-    const p = !!this.piedi, o = this.offerta, b = !p && this.mestiere('usa') === 'racchetta', k = `${p}${o?.figura}${!!o?.ladro}${this.corre}${b}`; if (k === this.eraK) return; this.eraK = k; const E = this.el.classList, B = this.bottoni, metti = (b, i, n) => { B[b]?.querySelector('use')?.setAttribute('href', `#i-${i}`); if (B[b]) B[b].ariaLabel = n }
-    E.toggle('piedi', p); E.toggle('attacca', !!o); E.toggle('corre', p && !!this.corre); if (o) metti('attacchi', o.figura, o.che); if (p !== this.eraP) { this.eraP = p; metti('trick', p ? 'corri' : 'stella', p ? 'Corri' : 'Trick');  metti('spara', p ? 'pugno' : 'spara', p ? 'Pugno' : 'Spara'); this.segna() }; metti('usa', p ? 'palla' : b ? 'racchette' : 'mano', p ? 'Neve' : b ? 'Racchetta' : 'Usa')
+    const p = !!this.piedi, o = this.offerta, b = !p && this.mestiere('usa') === 'racchetta', k = `${p}${o?.figura}${!!o?.ladro}${!!o?.z}${this.corre}${b}`; if (k === this.eraK) return; this.eraK = k; const E = this.el.classList, B = this.bottoni, metti = (b, i, n) => { B[b]?.querySelector('use')?.setAttribute('href', `#i-${i}`); if (B[b]) B[b].ariaLabel = n }
+    E.toggle('piedi', p); E.toggle('attacca', !!o); E.toggle('infila', !!o?.z); E.toggle('corre', p && !!this.corre); if (o) metti('attacchi', o.figura, o.che); if (p !== this.eraP) { this.eraP = p; metti('trick', p ? 'corri' : 'stella', p ? 'Corri' : 'Trick');  metti('spara', p ? 'pugno' : 'spara', p ? 'Pugno' : 'Spara'); this.segna() }; metti('usa', p ? 'palla' : b ? 'racchette' : 'mano', p ? 'Neve' : b ? 'Racchetta' : 'Usa')
   }
   /** Sci ai piedi, quasi fermi o piano sul piatto: qui la levetta avanti racchetta da sé. */
   piano(d) {

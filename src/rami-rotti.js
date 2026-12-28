@@ -4,6 +4,7 @@
 // Al posto del ramo resta il moncone col legno chiaro; il ramo vola via intero (src/schegge.js), con aghi, corteccia e schegge (src/minuzie.js).
 import * as THREE from 'three'
 import { PIEGHEVOLE } from './neve-rami.js'
+import { nudo, potato } from './boschetto.js'
 
 const tra = (a, b) => a + (b - a) * Math.random(), limita = (v, a, b) => Math.min(b, Math.max(a, v)), caso = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
 const P = new THREE.Vector3(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), PASSO = 24
@@ -26,9 +27,9 @@ export class RamiRotti {
     const C = this.C, qui = C?.attorno; if (!qui?.length || d.v < 1) return; let persa = 0
     for (const a of qui) {
       if (a.h < PIEGHEVOLE || Math.abs(a.x - d.x) > 3.6 || Math.abs(a.z - d.z) > 3.6) continue; const b = C.B.vicini[0], tipo = b[a.o + 16], L = this.lista(tipo); if (!L || b[a.o + 17] !== a.x) continue
-      const piede = this.U.h(d.x, d.z) + su, via = C.stati.get(C.chiave(a.x, a.z))?.via ?? 0, grosso = Math.hypot(b[a.o], b[a.o + 2]); let rotti = 0
+      const piede = this.U.h(d.x, d.z) + su, via = C.stati.get(C.chiave(a.x, a.z))?.via ?? 0, grosso = Math.hypot(b[a.o], b[a.o + 2]); let rotti = 0; const spoglio = nudo(b[a.o + 22])
       for (let k = 1; k < L.length && rotti < 3; k++) {
-        const R = L[k], pende = (((C.stati.get(C.chiave(a.x, a.z))?.appesi ?? 0) >> (k - 1)) & 1) === 1; if (!R || ((via >> (k - 1)) & 1 && !pende)) continue; let u = -1
+        const R = L[k], pende = (((C.stati.get(C.chiave(a.x, a.z))?.appesi ?? 0) >> (k - 1)) & 1) === 1; if (!R || ((via >> (k - 1)) & 1 && !pende) || (!R.secco && potato(R.y * a.h, R.a, spoglio))) continue; let u = -1
         if (pende) { this.punto(a.o, R, 0.15); if (d.v > 2.5 && P.y > piede - 0.2 && P.y - R.L * grosso < piede + 1.6 && this.U.passa(P.x, P.z, x0, z0, d) < 0.45) { rotti++; persa += 12; this.stacca(a.o, k, ux, uz, d.v) } continue }
         for (let i = 0; i < 9; i++) { const t = 0.06 + i * 0.115; this.punto(a.o, R, t); if (P.y > piede + 0.15 && P.y < piede + (d.accucciato ? 1.2 : 1.75) && this.U.passa(P.x, P.z, x0, z0, d) < (R.secco ? 0.32 : 0.38)) { u = t; break } }
         if (u < 0) continue; const r = R.R * grosso; const quanto = d.v / (R.secco ? CEDE_SECCO : cede(u, r) * (0.8 + 0.5 * caso(a.x + k, a.z))); if (quanto < 1) { if (!R.secco && quanto > 0.72 && u < 0.6) this.scricchiola(a, k, R, ux, uz, d.v); continue }
@@ -64,7 +65,7 @@ export class RamiRotti {
   /** Il tronco preso in pieno (o uno scoppio): la scossa stacca i rametti secchi, e se è forte davvero qualche ramo verde dalla parte del colpo. Lo chiama src/neve-rami.js. */
   botta(s, E, dx, dz, v) {
     if (s.h < PIEGHEVOLE || E < 700) return; const o = s.io * PASSO, b = this.C.B.vicini[0], L = b[o + 17] === s.x ? this.lista(s.tipo) : null; if (!L) return; let n = Math.min(4, E / 1300) | 0, grossi = E > 5200 ? 1 + (E > 9000) : 0
-    for (let i = 1; i < L.length && n + grossi > 0; i++) { const R = L[i]; if (!R || ((s.via ?? 0) >> (i - 1)) & 1 || caso(i, s.x + E) < 0.35) continue; if (R.secco ? n <= 0 : grossi <= 0) continue; if (!R.secco) { this.punto(o, R, 1); if ((P.x - s.x) * dx + (P.z - s.z) * dz > 0) continue } if (this.rompi(o, i, dx, dz, Math.max(2, v * 0.5))) R.secco ? n-- : grossi-- }
+    for (let i = 1; i < L.length && n + grossi > 0; i++) { const R = L[i]; if (!R || ((s.via ?? 0) >> (i - 1)) & 1 || caso(i, s.x + E) < 0.35 || (!R.secco && potato(R.y * s.h, R.a, nudo(b[o + 22])))) continue; if (R.secco ? n <= 0 : grossi <= 0) continue; if (!R.secco) { this.punto(o, R, 1); if ((P.x - s.x) * dx + (P.z - s.z) * dz > 0) continue } if (this.rompi(o, i, dx, dz, Math.max(2, v * 0.5))) R.secco ? n-- : grossi-- }
     const r = 0.013 * s.h, x = s.x - dx * r, z = s.z - dz * r, y = this.U.h(x, z); for (let i = Math.min(14, 3 + E / 600) | 0; i > 0; i--) this.Z.lancia('scorza', x + tra(-0.15, 0.15), y + tra(0.5, 1.4), z + tra(-0.15, 0.15), -dx * tra(0.5, 2.5) + tra(-1, 1), tra(0, 2), -dz * tra(0.5, 2.5) + tra(-1, 1), tra(0.025, 0.09))
   }
   /** Lo schiocco: secco e alto per i rametti, uno strappo lungo per i rami vivi. */

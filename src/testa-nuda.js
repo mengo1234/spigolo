@@ -46,14 +46,16 @@ export class Testa {
   vedi(x, z, k) {
     const v = this.v; if (!this.F) return; if (v.p) return this.rifugio(x, z, k); const o = v.o; if (!o) return; const [c, m] = this.pezzi(), dir = (su) => [x * tra(1.6, 3.2) * k - z * tra(-1.2, 1.2), tra(...su), z * tra(1.6, 3.2) * k + x * tra(-1.2, 1.2)], giro = (g) => [tra(-g, g), tra(-g, g), tra(-g, g)]
     if (!this.senza && !this.nuda) { const r = this.botte / this.regge.maschera; if (r > 0.4) this.F.viso(o.teste ?? o.caschi ?? [], r > 0.75 ? 1 + 0.4 * (r - 0.75) : 0.6, [x * 2 * k, 0, z * 2 * k], v.n ?? v) }
-    if (!this.senza && m && this.botte > this.regge.maschera) { this.senza = true; const s = lanciaCapo(this.F, v.L.scena, [m], 'mascherina', dir([1.2, 2.6]), giro(11), () => this.F.rotte.set(v.n ?? v, 2)); if (s) this.zitto(1), v.L.suoni('plastica', 0.6, v) }
-    if (!this.nuda && c && this.botte > this.regge.casco) { this.nuda = o.nuda = true; if (lanciaCapo(this.F, v.L.scena, o.teste ? [c] : [...c.children], o.C?.berretto ? 'lana' : 'casco', dir([1, 2.2]), giro(8), () => this.F.rotte.set(v.n ?? v, 2))) this.zitto(0), v.L.suoni('plastica', 1, v); if (o.maglie[2]) o.maglie[2].visible = true; this.dipinti(0) }
+    if (!this.senza && m && this.botte > this.regge.maschera) { this.senza = true; const s = lanciaCapo(this.F, v.L.scena, [m], 'mascherina', dir([1.2, 2.6]), giro(11), () => this.F.rotte.set(v.n ?? v, 2)); if (s) s.preda = { di: v.n, capo: 'maschera' }, this.zitto(1), v.L.suoni('plastica', 0.6, v) }
+    if (!this.nuda && c && this.botte > this.regge.casco) { this.nuda = o.nuda = true; const s = lanciaCapo(this.F, v.L.scena, o.teste ? [c] : [...c.children], o.C?.berretto ? 'lana' : 'casco', dir([1, 2.2]), giro(8), () => this.F.rotte.set(v.n ?? v, 2)); if (s) s.preda = { di: v.n, capo: o.teste ? 'casco' : true }, this.zitto(0), v.L.suoni('plastica', 1, v); if (o.maglie[2]) o.maglie[2].visible = true; this.dipinti(0) }
   }
   /** Al rifugio le cose in testa sono di persone.js: volano le sue. */
   rifugio(x, z, k) {
     const p = this.v.p, K_ = this.v.K; for (const q of p.cose) { if (q.lato !== 'T' || q.via || !q.mondo || !q.h.visto) continue; { const r = this.botte / this.regge.maschera; if (r > 0.4) this.F.addosso(q, r > 0.75 ? 1 + 0.4 * (r - 0.75) : 0.6, [x * 2 * k, 0, z * 2 * k], p) } if (this.botte < (/^(sole|mascherina|cuffie)/.test(q.tipo) ? this.regge.maschera : this.regge.casco)) continue
       const s = this.F.lancia(q.rotto ?? q.tipo, q.mondo, [x * tra(1.4, 3) * k + tra(-0.6, 0.6), tra(1, 2.4), z * tra(1.4, 3) * k + tra(-0.6, 0.6)]); if (s) { q.via = true; K_.cose.nascondi(q.h); q.sfusa = s } }
   }
+  /** Glieli hai tolti tu: spariscono dalla testa, e restano i capelli (refurtiva.js). */
+  sfila() { const o = this.v.o; if (!o) return; this.senza = this.nuda = o.nuda = true; this.zitto(1); this.zitto(0); if (o.maglie[2]) o.maglie[2].visible = true; this.dipinti(0) }
   /** Nelle due finezze del casco sparisce lo stesso pezzo. */
   zitto(i) { const o = this.v.o; if (o.teste) for (const T of o.teste) { if (T.children[i]) T.children[i].visible = false } else o.sciolto = true }
   /** I capelli dipinti sulla pelle: sotto il casco non servono, senza sì. */
