@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1e2b3f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Spigolo</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icona.svg" type="image/svg+xml">
-  <script type="module" crossorigin src="./assets/index-CqPxk0hA.js"></script>
+  <script type="module" crossorigin src="./assets/index-B-E-hCfr.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-Ia7FNsGG.css">
   <link rel="stylesheet" crossorigin href="./assets/latin-700-DAsIe0UO.css">
 </head>
@@ -179,5 +179,16 @@
 </div>
 <script>/* chi tocca Entra prima che il gioco sia arrivato non aspetta due volte: main.js riprende da qui */
 document.getElementById('aperta').onclick = function () { window.tocco = true; document.getElementById('attesaT').textContent = 'Un attimo'; document.body.dataset.schermo = 'carica' }</script>
+<script>/* l'ultima volta è caduto entrando: se sul sito c'è una versione più nuova di quella salvata qui, si apre quella */
+(async function () {
+  try {
+    if (!localStorage.getItem('spigolo-entrava')) return
+    localStorage.removeItem('spigolo-entrava'); if (!navigator.onLine || !navigator.serviceWorker || !navigator.serviceWorker.controller) return
+    var rete = await (await fetch('./sw.js?' + Date.now(), { cache: 'no-store' })).text(), mie = [...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(function (e) { return (e.src || e.href).split('/').pop() })
+    if (!/spigolo-[0-9a-f]{12}/.test(rete) || mie.every(function (f) { return rete.includes(f) })) return
+    for (var r of await navigator.serviceWorker.getRegistrations()) await r.unregister()
+    location.reload()
+  } catch (e) {}
+})()</script>
 </body>
 </html>
