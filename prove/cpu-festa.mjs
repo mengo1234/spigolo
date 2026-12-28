@@ -10,7 +10,7 @@ import { strict as assert } from 'node:assert'
 registerHooks({ load(url, o, next) {
   const r = next(url, o)
   if (url.endsWith('/src/persone-ossa.js?prima')) return { ...r, source: readFileSync(process.argv[2], 'utf8') }
-  if (url.endsWith('/src/persone.js')) return { ...r, source: r.source.toString() + '\nexport { Persona }\n' }
+  if (url.endsWith('/src/persone.js') && !r.source.toString().includes('export class Persona ')) return { ...r, source: r.source.toString() + '\nexport { Persona }\n' }
   return r
 } })
 const { Persone, Persona, Gruppo, QUALITA } = await import('../src/persone.js')
@@ -28,7 +28,7 @@ function folla(modulo) {
   let n = 0
   Math.random = () => (n = (n * 1664525 + 1013904223) >>> 0) / 4294967296
   const P = Object.assign(Object.create(Persone.prototype), {
-    Q, t: 0, lanciNeve: { passo: no }, riparo: { passo: no, gesto: no, pensa: no },
+    Q, mondo: {}, t: 0, lanciNeve: { passo: no }, riparo: { passo: no, gesto: no, pensa: no },
     cose: { guarda: no }, orme: { passo: no, piedi: no }, sfuse: { M: {}, passo: no },
     schizzi: { passo: no }, fumo: { passo: no, sbuffa: no }, ordine: [], conti: [0,0,0,0],
     coda: [], righe: [], costruisci: no

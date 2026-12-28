@@ -9,13 +9,31 @@ const SPIA = () => {
   for (const k of ['error', 'warn']) { const v = console[k]; console[k] = (...q) => { di('CONSOLE', k, ...q.map((o) => o?.stack ?? String(o))); v.apply(console, q) } }
   // quanto si chiede alla scheda, voce per voce: vertici, immagini, fogli su cui si disegna. Su un iPhone sta tutto nella stessa memoria della pagina
   const G = WebGL2RenderingContext.prototype, conti = { vertici: new Map(), immagini: new Map(), fogli: new Map() }, ora = new WeakMap(), B = { 32856: 4, 35907: 4, 34842: 8, 34836: 16, 33321: 1, 33323: 2, 33325: 2, 33327: 4, 33326: 4, 33328: 8, 35898: 4, 33190: 4, 36012: 4, 35056: 4, 33189: 2, 36013: 8, 6408: 4, 6407: 3, 6403: 1, 6409: 1, 32857: 4, 35901: 4, 34843: 6 }
-  const lega = (nome, quale) => { const v = G[nome]; G[nome] = function (d, o) { let q = ora.get(this); if (!q) ora.set(this, (q = {})); q[quale + (quale === 'r' ? '' : d)] = o; return v.call(this, d, o) } }; lega('bindBuffer', 'b'); lega('bindTexture', 't'); lega('bindRenderbuffer', 'r')
+  // Dopo il ripristino gli identificativi della vecchia scheda non esistono più.
+  // Altrimenti una sola trama può risultare due volte nel conteggio.
+  const lega = (nome, quale) => {
+    const v = G[nome]
+    G[nome] = function (d, o) {
+      let q = ora.get(this)
+      if (!q) {
+        ora.set(this, (q = {}))
+        this.canvas.addEventListener('webglcontextlost', () => {
+          for (const m of Object.values(conti)) for (const [k, elemento] of m) if (elemento.da === q) m.delete(k)
+          ora.delete(this)
+        }, { once: true })
+      }
+      q[quale + (quale === 'r' ? '' : d)] = o
+      return v.call(this, d, o)
+    }
+  }
+  lega('bindBuffer', 'b'); lega('bindTexture', 't'); lega('bindRenderbuffer', 'r')
+  addEventListener('webglcontextrestored', () => di('SCHEDA RIPRESA'), true)
   const fa = (nome, f) => { const v = G[nome]; if (v) G[nome] = function (...q) { try { f(ora.get(this) ?? {}, q) } catch {} return v.apply(this, q) } }, FACCE = (d) => (d >= 34069 && d <= 34074 ? 34067 : d)
-  fa('bufferData', (o, [d, x]) => { const b = o['b' + d]; if (b) conti.vertici.set(b, { n: typeof x === 'number' ? x : x?.byteLength ?? 0, k: '' }) })
-  fa('texStorage2D', (o, [d, l, f, w, h]) => { const t = o['t' + d]; if (t) conti.immagini.set(t, { n: w * h * (B[f] ?? 4) * (d === 34067 ? 6 : 1) * (l > 1 ? 4 / 3 : 1), k: `${w}x${h} f${f} l${l}` }) })
-  fa('texStorage3D', (o, [d, l, f, w, h, z]) => { const t = o['t' + d]; if (t) conti.immagini.set(t, { n: w * h * z * (B[f] ?? 4) * (l > 1 ? 4 / 3 : 1), k: `${w}x${h}x${z} f${f} l${l}` }) })
-  fa('texImage2D', (o, [d, l, f, w, h]) => { const t = o['t' + FACCE(d)]; if (t && l === 0 && typeof h === 'number') conti.immagini.set(t, { n: w * h * (B[f] ?? 4), k: `${w}x${h} f${f} img` }) })
-  fa('renderbufferStorage', (o, [, f, w, h]) => { if (o.r) conti.fogli.set(o.r, { n: w * h * (B[f] ?? 4), k: `${w}x${h} f${f}` }) }); fa('renderbufferStorageMultisample', (o, [, c, f, w, h]) => { if (o.r) conti.fogli.set(o.r, { n: w * h * Math.max(1, c) * (B[f] ?? 4), k: `${w}x${h}x${c}c f${f}` }) })
+  fa('bufferData', (o, [d, x]) => { const b = o['b' + d]; if (b) conti.vertici.set(b, { da: o, n: typeof x === 'number' ? x : x?.byteLength ?? 0, k: '' }) })
+  fa('texStorage2D', (o, [d, l, f, w, h]) => { const t = o['t' + d]; if (t) conti.immagini.set(t, { da: o, n: w * h * (B[f] ?? 4) * (d === 34067 ? 6 : 1) * (l > 1 ? 4 / 3 : 1), k: `${w}x${h} f${f} l${l}` }) })
+  fa('texStorage3D', (o, [d, l, f, w, h, z]) => { const t = o['t' + d]; if (t) conti.immagini.set(t, { da: o, n: w * h * z * (B[f] ?? 4) * (l > 1 ? 4 / 3 : 1), k: `${w}x${h}x${z} f${f} l${l}` }) })
+  fa('texImage2D', (o, [d, l, f, w, h]) => { const t = o['t' + FACCE(d)]; if (t && l === 0 && typeof h === 'number') conti.immagini.set(t, { da: o, n: w * h * (B[f] ?? 4), k: `${w}x${h} f${f} img` }) })
+  fa('renderbufferStorage', (o, [, f, w, h]) => { if (o.r) conti.fogli.set(o.r, { da: o, n: w * h * (B[f] ?? 4), k: `${w}x${h} f${f}` }) }); fa('renderbufferStorageMultisample', (o, [, c, f, w, h]) => { if (o.r) conti.fogli.set(o.r, { da: o, n: w * h * Math.max(1, c) * (B[f] ?? 4), k: `${w}x${h}x${c}c f${f}` }) })
   for (const [n, q] of [['deleteBuffer', 'vertici'], ['deleteTexture', 'immagini'], ['deleteRenderbuffer', 'fogli']]) fa(n, (o, [x]) => conti[q].delete(x))
   const pesi = (tutto) => { for (const [n, m] of Object.entries(conti)) { const v = [...m.values()], g = {}; for (const x of v) { const y = (g[x.k] ??= [0, 0]); y[0] += x.n; y[1]++ } di('PESO', n, (v.reduce((a, x) => a + x.n, 0) / 1048576).toFixed(0) + ' MB in', v.length, tutto && n !== 'vertici' ? '· ' + Object.entries(g).sort((a, b) => b[1][0] - a[1][0]).slice(0, 14).map(([k, y]) => `${(y[0] / 1048576).toFixed(0)}MB ${y[1]}×${k}`).join(', ') : '') } }; let giriPeso = 0
   let entra = 0, passi = 0, giretto = false, n = 0, prima = performance.now(), somma = 0, peggio = 0; const vede = (e) => !!e && e.getClientRects().length > 0

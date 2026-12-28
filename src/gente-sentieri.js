@@ -3,7 +3,7 @@
 // Le strade e i posti li trova sentieri.js; corpi, livelli, paura e cadute sono di persone.js, i fumetti di parlata.js. Qui c'è il copione: `passa` pensa per le comitive
 // a ogni fotogramma, `recita` muove una persona. Sul sentiero ognuno è (s, l): metri dalla valle e di lato, così dalla traccia controllata non si esce mai.
 import * as THREE from 'three'
-import { Sentiero } from './sentieri.js'
+import { Sentiero, murato } from './sentieri.js'
 import { AZIONI, B, vaga } from './movimenti.js'
 import { traLaGente } from './passo-gente.js'
 import { vialetti, disegnato } from './appoggio.js'
@@ -96,7 +96,7 @@ export class GenteSentieri {
   recita(p, dt, eng) {
     const c = p.corpo, d = p.d; if (!p.u) { this.prepara(p); this.via(p); return } const u = p.u; if (u.fuori) return this.via(p)
     u.f += dt; if (u.x !== undefined && hypot(c.x - u.x, c.z - u.z) > 0.35) this.ritrova(p); const n = u.n = (u.n ?? 0) + 1; void n
-    if (u.dove === 'via') this.sulSentiero(p, dt); else this.alRifugio(p, dt)
+    if (this.sgroviglia(p, dt)) void 0; else if (u.dove === 'via') this.sulSentiero(p, dt); else this.alRifugio(p, dt)
     if (p.rif.stato !== 'festa') return; this.gesti(p, dt); if (u.bastoni) this.bastoni(p, dt, eng); const tel = (u.tel ??= p.cose.find((q) => q.tipo === 'telefono') ?? 0); if (tel) { tel.via = !u.telefono; if (tel.via) eng?.cose?.nascondi?.(tel.h) }
     u.x = d.x = c.x; u.z = d.z = c.z; d.y = c.y; d.giro = c.giro
   }
@@ -268,6 +268,17 @@ export class GenteSentieri {
     if (v > 0.09) { u.fermoDa = 0; if (v > 0.16 || u.v > 0.12) c.giro += gira(Math.atan2(c.vx, c.vz) - c.giro) * min(1, dt * 5); AZIONI.cammina(c, p.t, p.m); const q = min(1, u.v / 0.4); POSE.pendio(c, g0 * dir, stanco, q); if (u.striscia > t) c.T[B.sy] += (u.scansa?.l > u.l ? 24 : -24) * POSE.dura(4 - (u.striscia - t), 4, 0.5); if (!u.bastoni) POSE.maniInSalita(c, u.stile, g0 * dir, q * (u.dice || u.gesto ? 0.3 : 1)) }
     else { c.vx = c.vz = 0; u.fermoDa = (u.fermoDa ?? 0) + dt; this.fermo(p, dt) }
   }
+  /** Un mucchietto che si tocca e nessuno riesce a partire: ognuno fa un passo indietro dal mezzo, e poi si riparte uno per volta. */
+  sgroviglia(p, dt) {
+    const u = p.u, c = p.corpo, t = this.t, vuole = !u.ferma && !u.com.sosta && !u.attende && !(u.siedo > 0) && !(u.infondo > t - 0.3) && t > (u.riparte || 0) && (u.dove === 'via' || !!u.tr)
+    if (!u.qui || !vuole || hypot(c.x - u.qui[0], c.z - u.qui[1]) > 0.6) u.qui = [c.x, c.z, t]
+    if (t - u.qui[2] > 10) { u.sciogli = t + 1.8; u.qui[2] = t - 3 } if (!(u.sciogli > t)) return false
+    let a = 0, b = 0, m = 9; for (const q of this.gruppo.gente) { if (q === p || q.rif.stato === 'via') continue; const x = c.x - q.corpo.x, z = c.z - q.corpo.z, d = hypot(x, z); if (d > 1.1) continue; m = min(m, d); a += x / (d * d || 1); b += z / (d * d || 1) }
+    const l = hypot(a, b), S = this.sent; let fatto = false
+    if (m < 0.85 && l > 1e-3) for (const g of [0, 0.6, -0.6, 1.1, -1.1]) { const k = cos(g), s = sin(g), e = (a * k + b * s) / l, f = (b * k - a * s) / l, X = c.x + e * 0.45 * dt + this.ox, Z = c.z + f * 0.45 * dt + this.oz; if ((S.nelPiazzale(X, Z) && !S.libero(X, Z) && S.libero(...this.mondoDi(p))) || murato(this.mondo, X + e * 0.3, Z + f * 0.3, true) || !this.sta(p, X, Z)) continue; c.vx = e * 0.45; c.vz = f * 0.45; c.x += c.vx * dt; c.z += c.vz * dt; fatto = true; break }
+    if (!fatto) { u.sciogli = 0; return false }
+    c.y += lim(c.suolo(c.x, c.z) - c.y, -3 * dt, 3 * dt); u.v = 0.3; AZIONI.cammina(c, p.t, p.m); if (u.dove === 'via') { this.proietta(...this.mondoDi(p), u); u.riparte = t + 0.5 + ((p.seme * 7) % 10) * 0.45 } return true
+  }
   /** Lì ci stanno già i piedi di un altro? Avvicinarsi no, allontanarsi sì. */
   sta(p, x, z) { const c = p.corpo, a = x - this.ox, b = z - this.oz; for (const q of this.gruppo.gente) { if (q === p || q.rif.stato === 'via') continue; const o = q.corpo, d = hypot(o.x - a, o.z - b); if (d < (p.u.striscia > this.t ? DI_LATO : CORPO) && d < hypot(o.x - c.x, o.z - c.z) - 1e-5) return false; const g = q.u?.siedo > 0 && q.u.siedo < 1 && q.u.posto?.giu; if (g && hypot(g[0] - x, g[1] - z) < CORPO && hypot(g[0] - x, g[1] - z) < hypot(g[0] - c.x - this.ox, g[1] - c.z - this.oz)) return false } const T = this.tu, d = hypot(T.x - x, T.z - z); return d > 0.62 || d >= hypot(T.x - c.x - this.ox, T.z - c.z - this.oz) }
   /** Una strettoia fra i tronchi, una persona per volta: chi scende aspetta chi sta salendo, chi sale aspetta solo chi c'è già dentro. */
@@ -278,7 +289,7 @@ export class GenteSentieri {
   contromano(p) { const u = p.u, z = u.dir < 0 && this.sent.via.strette.find(([a, b]) => u.s > a - 0.3 && u.s < b + 1); return !!z && this.sulla.some((q) => q.u.dir > 0 && q.u.s > z[0] - 0.5 && q.u.s < u.s) }
   inStretta(s, m = 0) { return this.sent.via.strette.some(([a, b]) => s > a - m && s < b + m) }
   /** In mezzo alla pista e arriva qualcuno: se passa davanti ci si ferma, se passa dietro si allunga il passo. */
-  occhioAMonte(p, dir) { QUI.x = 0; const V = this.sent.via, u = p.u, [x, z] = this.mondoDi(p); V.a(u.s, u.l, QUI); let k = 1.15; for (const n of this.veloci) { if (n.v < 2) continue; const a = x - n.x, b = z - n.z, t = (a * n.vx + b * n.vz) / (n.v * n.v); if (t < -0.15 || t > 3.6) continue; const e = ((n.x + n.vx * t - x) * QUI.tx + (n.z + n.vz * t - z) * QUI.tz) * dir; if (u.bloccato > 0.15 && t > 0 && e > -0.7 && e < 1.3) return -1.5 /* davanti è chiuso e gli arriva addosso: torna indietro */; const corsa = max(0, t - 0.25) * 1.5 + min(t, 0.5) * u.v; if (e > 0.35 && e < 1.9 + 1.3 * t && corsa - e < 1.5) return 0 /* non ce la farebbe a passargli davanti con un metro e mezzo d'avanzo: si ferma e lo lascia andare */; if (e < corsa && e > -3) k = 1.6 } return k }
+  occhioAMonte(p, dir) { QUI.x = 0; const V = this.sent.via, u = p.u, [x, z] = this.mondoDi(p); V.a(u.s, u.l, QUI); let k = 1.15; for (const n of this.veloci) { if (n.v < 2) continue; const a = x - n.x, b = z - n.z, t = (a * n.vx + b * n.vz) / (n.v * n.v); if (t < -0.15 || t > 3.6) continue; const e = ((n.x + n.vx * t - x) * QUI.tx + (n.z + n.vz * t - z) * QUI.tz) * dir; if (u.bloccato > 0.15 && t > 0 && e > -0.7 && e < 1.3) return -1.5 /* davanti è chiuso e gli arriva addosso: torna indietro */; const corsa = max(0, t - 0.25) * 1.5 + min(t, 0.5) * u.v; if (e > 0.35 && e < 1.9 + 1.3 * t && corsa - e < 1.5) return e < 1.3 ? -1.4 : 0 /* non ce la farebbe a passargli davanti con un metro e mezzo d'avanzo: si ferma e lo lascia andare, e se è già quasi sulla sua linea fa un passo indietro */; if (e < corsa && e > -3) k = 1.6 } return k }
   /** Chi c'è davanti: si tiene il passo, si passa di fianco se c'è posto, se no si aspetta. */
   scansa(p, dir, vuole, lv, dx, sx) {
     const u = p.u; let davanti = null, dd = 1e9; const L = this.sulla ?? [], altri = this.tuVicino ? [...L, { u: this.tuSu }] : L
