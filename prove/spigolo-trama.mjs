@@ -1,5 +1,5 @@
 // La storia vista in partita, prima e dopo: gli stessi due momenti di sempre e, dove esiste, il capitolo della Valquieta scena per scena.
-// PORTA=5410 USCITE=cartella node prove/spigolo-trama.mjs prima|dopo   (serve il gioco acceso; sui Mac lo lancia la regia)
+// PORTA=5410 USCITE=cartella [SCENE=a,b] node prove/spigolo-trama.mjs prima|dopo   (serve il gioco acceso; sui Mac lo lancia la regia)
 // Gioco vero a passo fisso: caso, pilota, camera e misure sono uguali nelle due versioni. Quello che nella vecchia manca si annota e non ferma niente.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -21,7 +21,7 @@ const SCENE = {
   'mondo-zero': { chi: 'ilse', epilogo: 'zero' }, 'mondo-sette': { chi: 'sepp', epilogo: 'sette' }, 'mondo-tutti': { chi: 'greta', epilogo: 'tutti' },
 }
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
-const esiti = [], errori = []; let no = 0
+const solo = process.env.SCENE?.split(','), esiti = [], errori = []; let no = 0 // SCENE=filo,fuga: solo quelle
 try {
   const p = await b.newPage(); p.setDefaultNavigationTimeout(150000); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 1 })
   p.on('pageerror', (e) => errori.push(e.stack?.split('\n').slice(0, 4).join(' | ') ?? String(e)))
@@ -32,7 +32,7 @@ try {
   await p.evaluate(async () => {
     const { incontri } = await import('/src/avventura.js'), { posaIdeale } = await import('/src/sciatore.js'), { sciatore } = await import('/prove/pilota.mjs'), { MISSIONI } = await import('/src/trama.js'), { vivo } = await import('/src/vivo.js')
     const raf = requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => (f.name === 'ciclo' ? 0 : raf(f)); await new Promise((r) => setTimeout(r, 1500))
-    const S = __s.S, sc = __s.scena, vivi = S.R.extra.vivi, H = vivi.H, d = S.d, dt = 1 / 60, disegna = sc.disegna.bind(sc); S.fase = 'prova'; S.demo = false; sc.bloccaQualita = true; __s.posa.ferma?.(); vivi.voce.accesa = false; d.senzaCaduta = false; document.body.classList.remove('demo'); sc.disegna = () => {}; H.salva = () => {}
+    const S = __s.S, sc = __s.scena, vivi = S.R.extra.vivi, H = vivi.H, d = S.d, dt = 1 / 60, disegna = sc.disegna.bind(sc); S.fase = 'prova'; S.demo = false; sc.scegli('ultra'); sc.bloccaQualita = true; __s.posa.ferma?.(); vivi.voce.accesa = false; d.senzaCaduta = false; document.body.classList.remove('demo'); sc.disegna = () => {}; H.salva = () => {}
     const posa = () => ({ ...posaIdeale(d.spigolo), piega: S.fluida?.piega ?? 45, base: Math.min(1.4, S.fluida?.largo ?? 1) }), fermo = () => ({ gambe: 0, busto: 0, angolazione: 0, bustoLato: 0, piegaS: 40, piegaD: 40, piega: 40, caricoD: 0.5, lato: 70, largo: 1, t: H.t * 1000 })
     let k = 0; const passo = (m) => { S.m = S.fluida = m; S.giro.passo(m, dt); incontri(S, dt, __s.incontri); d.eventi.length = 0; if (++k % 6 === 0) sc.passo(dt * 6, vivi.inPiedi(posa(), dt * 6)) }, manda = (che) => { vivo.manda('comando', { che, giu: true }); vivo.manda('comando', { che, giu: false }) }
     const vai = (g, r = 5) => { S.giro.vai(g.x - g.tx * r, g.z - g.tz * r, Math.atan2(g.tx, -g.tz)); d.v = 0; sc.salta = true; sc.trAp?.azzera(); sc.ap.prepara(d.x, d.z) }
@@ -53,14 +53,14 @@ try {
       for (let i = 0; i < 10; i++) vivi.fotogramma(sc.c, (vivi.tPrima ?? 0) + 0.05); vivi.regia.mostra(H.dialogo, null, vivi.voce, () => {}); sc.passo(0.016, vivi.inPiedi(posa(), H.dialogo ? 1 : 0.016)); disegna(0.016); sc.r.getContext().finish(); await new Promise((r) => setTimeout(r, 250)); sc.passo(0.016, vivi.inPiedi(posa(), H.dialogo ? 1 : 0.016)); disegna(0.016)
       const fuori = [...document.querySelectorAll('#dialogo.scena .riga, #dialogo.conScelta .scelte button, #impresa.su')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) }).map((e) => e.className || e.id)
       const sopra = [[0.5, 0.35], [0.2, 0.2], [0.8, 0.5]].map(([x, y]) => document.elementFromPoint(innerWidth * x, innerHeight * y)?.closest('#attesa')).some(Boolean) || document.body.dataset.schermo !== 'sci' || document.body.classList.contains('sipario')
-      return { sopra, fuori, pronti: [...A.attori.values()].every((a) => a.pronto) }
+      return { sopra, qualita: sc.scelta, livello: sc.regola?.tacca, disegni: sc.r.info.render.calls, triangoli: sc.r.info.render.triangles, fuori, pronti: [...A.attori.values()].every((a) => a.pronto) }
     }
   })
-  for (const [nome, C] of Object.entries(SCENE)) try {
+  for (const [nome, C] of Object.entries(SCENE).filter(([n]) => !solo || solo.includes(n))) try {
     await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 1 }); const q = await p.evaluate((c) => window.__scena(c), C), viste = {}
     if (q.manca) { esiti.push({ nome, manca: true }); console.log('–', nome, 'manca in questa versione'); if (versione === 'dopo') no++; continue }
     for (const [m, [width, height]] of Object.entries(MISURE)) { await p.setViewport({ width, height, deviceScaleFactor: 1 }); await new Promise((r) => setTimeout(r, 150)); viste[m] = await p.evaluate(() => window.__foto()); await p.screenshot({ path: join(DOVE, `${nome}-${m}.jpg`), type: 'jpeg', quality: 88 }) }
-    const ok = q.ok && Object.values(viste).every((v) => !v.fuori.length && v.pronti && !v.sopra); if (!ok) no++; esiti.push({ nome, ok, ...q, viste }); console.log(ok ? '✓' : '✗ NO', nome, JSON.stringify(q), ok ? '' : JSON.stringify(viste))
+    const ok = q.ok && Object.values(viste).every((v) => !v.fuori.length && v.pronti && !v.sopra && v.qualita === 'ultra'); if (!ok) no++; esiti.push({ nome, ok, ...q, viste }); console.log(ok ? '✓' : '✗ NO', nome, JSON.stringify(q), ok ? '' : JSON.stringify(viste))
   } catch (e) { no++; esiti.push({ nome, errore: e.message }); console.log('✗ NO', nome, e.message.slice(0, 300)) }
 } catch (e) { no++; errori.push('avvio: ' + e.message); console.log('✗ NO avvio', e.message.slice(0, 400)) } finally { await b.close() }
 for (const e of [...new Set(errori)].slice(0, 8)) console.log('ERR', e)
