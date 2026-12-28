@@ -5,7 +5,7 @@ import { cestinoDoghe, pancaLarice } from './arredo-piazzole.js'
 import { tipografia } from './sostanze.js'
 import { cingolo } from './cingoli.js'
 import { lancia as lanciaNuova, ventola as cannoneNuovo } from './cannoni.js'
-import { paramano, scocca } from './carena-moto.js'
+import { paramano, paraneve, scocca } from './carena-moto.js'
 import { logoIn } from './stampe-marche.js'
 import { SCI, foglioAttrezzo, formaSci } from './attrezzi-grafiche.js'
 import { sceltaGente } from './attrezzi-gente.js'
@@ -124,7 +124,7 @@ export function* motoslitta(B, tinta = '#b8281c', solo = null) {
   // tunnel d'alluminio, pedane bucate, paraneve
   B.con('#9da4a9', 'alluminio', 0.25).carena([{ z: -1.44, y0: 0.40, y1: 0.55, w0: 0.56, w1: 0.50, r: 0.025 }, { z: 0.2, y0: 0.40, y1: 0.57, w0: 0.56, w1: 0.50, r: 0.025 }], { testate: [0.006, 0.006] })
   for (const l of [-1, 1]) { B.qui([l * 0.375, 0.315, -0.42], [0, 0, l * 0.06], () => { B.con('#2a2d30', 'vernice', 0.3).scatola([0.19, 0.018, 1.45], [0, 0, 0], null, 0.006); B.tubo([[l * 0.095, 0.004, -0.72], [l * 0.095, 0.004, 0.72]], 0.014, 8); if (G2) for (let k = 0; k < 11; k++) for (const x of [-0.045, 0.035]) { B.con('#8b9297', 'alluminio').anello(0.024, 0.005, [x, 0.011, -0.62 + k * 0.125], [PI / 2, 0, 0], 12, 5); B.con('#0d0e10', 'gomma').disco(0.021, [x, 0.0105, -0.62 + k * 0.125], [-PI / 2, 0, 0], null, 10) } }); if (G2) for (let k = 0; k < 9; k++) B.bullone(l * 0.272, 0.445, -1.36 + k * 0.17, 0.008, [0, l * PI / 2, 0]) }
-  B.con(NERO, 'gomma', 0.3).griglia(6, 6, (u, v) => [(u - 0.5) * (0.50 - 0.05 * v), 0.52 - v * 0.42, -1.44 - 0.10 * v - 0.02 * Math.cos((u - 0.5) * 5)], { metri: [0.5, 0.4] }); yield
+  paraneve(B, 0.53, -1.436, { largo: 0.5 }); yield
   // la sella: imbottita, col bordino cucito e l'inserto rosso
   const su = curva([0.785, 0.825, 0.835, 0.825, 0.775, 0.765, 0.775, 0.795, 0.80]), lato = curva([0.19, 0.215, 0.215, 0.20, 0.185, 0.18, 0.17, 0.155, 0.14]), sella = (a, t, f = 0) => { const e = Math.min(1, Math.min(t, 1 - t) * 14 + 0.02) ** 0.45, c = Math.cos(a), s = Math.sin(a), h = su(t) - 0.55, p = (q) => Math.sign(q) * Math.abs(q) ** 0.62, w = lato(t) * (1 - 0.16 * Math.max(0, s)); return [(w * e + f) * p(c), 0.55 + (h * (0.4 + 0.6 * e) + f) * Math.max(0, p(s)), -1.16 + t * 1.24] }
   B.con('#1d1f22', 'pvc', 0.5).griglia(G2 ? 26 : 12, G2 ? 34 : 14, (u, v) => sella(-0.05 + u * (PI + 0.1), v), { metri: [0.7, 1.2], rovescia: true }); if (G) for (const l of [-1, 1]) { const A = (t, da) => (l > 0 ? da : PI - da); B.con(tinta, 'pvc', 0.3).griglia(3, 18, (u, v) => sella(A(v, 0.12 + 0.34 * (l > 0 ? u : 1 - u)), 0.05 + v * 0.80, 0.004), { metri: [0.1, 1], rovescia: true }); B.con('#d9d6cc', 'corda').tubo(Array.from({ length: 24 }, (_, i) => sella(A(0, 0.47), 0.04 + i / 23 * 0.83, 0.005)), 0.004, 5) } yield
@@ -147,7 +147,7 @@ export function* motoslitta(B, tinta = '#b8281c', solo = null) {
     B.con('#8b9297', 'alluminio').tubo([[X, 0.018, 0.55], [X, 0.018, 1.0]], 0.008, 6); B.con(tinta, 'gomma').curvo([[X, 0.055, 1.02], [X, 0.17, 1.16], [X, 0.255, 1.32], [X, 0.262, 1.43]], 0.0125, 8, 4)
     B.con('#2a2d30', 'vernice', 0.1).scatola([0.055, 0.075, 0.18], [X, 0.075, 0.80], null, 0.018); if (G2) B.bullone(X + l * 0.03, 0.078, 0.81, 0.014, [0, l * PI / 2, 0]) } if (solo === 'pattino') return
     B.con('#a9b0b5', 'alluminio').tubo([[X, 0.07, 0.81], [l * 0.485, 0.40, 0.73]], 0.021, 10)
-    B.con('#2a2d30', 'vernice', 0.15); for (const [y, z, h] of [[0.20, 0.90, 0.28], [0.20, 0.58, 0.28], [0.365, 0.86, 0.42], [0.365, 0.62, 0.42]]) B.tubo([[l * 0.49, y, 0.755], [l * 0.24, h, z]], 0.0125, 7); B.con('#8b9297', 'alluminio').tubo([[l * 0.48, 0.29, 0.79], [l * 0.2, 0.36, 0.72]], 0.009, 6)
+    B.con('#2a2d30', 'vernice', 0.15); for (const [y, z, h] of [[0.20, 0.90, 0.375], [0.20, 0.58, 0.36], [0.365, 0.86, 0.46], [0.365, 0.62, 0.46]]) B.tubo([[l * 0.49, y, 0.755], [l * 0.2, h, z]], 0.0145, 9); B.con('#8b9297', 'alluminio').tubo([[l * 0.48, 0.29, 0.79], [l * 0.2, 0.36, 0.72]], 0.009, 6)
     const a = [l * 0.455, 0.235, 0.755], b = [l * 0.295, 0.60, 0.70], q = (t) => a.map((k, i) => k + (b[i] - k) * t); B.con('#a9b0b5', 'alluminio').tubo([q(0), q(0.55)], 0.013, 8); B.con('#c9a21e', 'vernice').tubo([q(0.5), q(1)], 0.022, 10); if (G) { const N = G2 ? 90 : 30, dx = [Math.cos(0.41) * l, 0.0, 0]; B.con(tinta, 'vernice', 0.1).tubo(Array.from({ length: N }, (_, i) => { const t = i / (N - 1), g = t * 2 * PI * 7, p = q(0.12 + 0.70 * t); return [p[0] + Math.cos(g) * 0.033 * Math.abs(dx[0]), p[1] + Math.cos(g) * 0.033 * 0.40 * l, p[2] + Math.sin(g) * 0.033] }), 0.0055, 5) }
   } yield
   if (solo && solo !== 'corpo') return

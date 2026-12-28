@@ -79,3 +79,11 @@ export function paramano(B, l, tinta, due) {
   B.con(tinta, 'pvc', 0.1).griglia(G2 ? 10 : 4, 3, (u, v) => s(0.12 + 0.74 * u, 0.05 + 0.33 * v, 0.0035), { rovescia: l < 0, metri: [0.2, 0.04] }); if (!B.grado) return; B.con(due, 'pvc').griglia(4, 2, (u, v) => s(0.2 + 0.36 * u, 0.62 + 0.14 * v, 0.003), { rovescia: l < 0, metri: [0.1, 0.02] })
   B.con('#17191c', 'gomma').tubo(Array.from({ length: 13 }, (_, i) => s(i / 12, 0, -0.002)), 0.004, 6).tubo(Array.from({ length: 13 }, (_, i) => s(i / 12, 1, -0.002)), 0.004, 6); if (G2) { const p = s(0.16, 0.5, 0.004); B.bullone(...p, 0.0075, [0, 0, 0]) }
 }
+/** Il paraneve dietro il cingolo: gomma stampata a coste col bordo grosso, stretta sotto un piatto imbullonato, incrostata di neve in basso. */
+export function paraneve(B, y0, z0, { largo = 0.46, alto = 0.42 } = {}) {
+  const G = B.grado, G2 = G > 1, p = (u, v, f = 0) => { const q = (u - 0.5) * 2, a = Math.abs(q), orlo = Math.max(0, 1 - Math.min((1 - a) * largo * 0.5, (1 - v) * alto) / 0.014), costa = v > 0.16 && v < 0.88 ? Math.max(0, Math.sin(a * 13.5 + 0.9)) ** 3 * (a < 0.82 ? 0.0065 : 0) * Math.min(1, (v - 0.16) * 18, (0.88 - v) * 18) : 0, tondo = Math.max(0, v - 0.82) / 0.18; return [q * largo * 0.5 * (1 - 0.12 * v * v) * (1 - 0.16 * tondo ** 3), y0 - v * alto, z0 - 0.14 * v ** 1.4 - 0.02 * Math.cos(q * 2.5) * v - f * (1 + 0) - (f ? costa + 0.004 * Math.min(1, orlo) : 0)] }
+  B.con('#17191c', 'gomma', 0.32).griglia(G2 ? 44 : G ? 14 : 4, G2 ? 22 : G ? 8 : 3, (u, v) => p(u, v, 0.007), { rovescia: true, metri: [largo, alto] }).griglia(G ? 10 : 3, G ? 8 : 3, (u, v) => p(u, v), { metri: [largo, alto] }); if (!G) return
+  B.tubo([...Array.from({ length: 9 }, (_, i) => p(0, i / 8, 0.004)), ...Array.from({ length: 9 }, (_, i) => p((i + 1) / 10, 1, 0.004)), ...Array.from({ length: 9 }, (_, i) => p(1, 1 - i / 8, 0.004))], 0.0055, 6)
+  B.con('#8b9297', 'zinco', 0.2).scatola([largo * 0.94, 0.03, 0.005], [0, y0 - 0.026, z0 - 0.0155], [-0.06, 0, 0], 0.002); for (const x of [-0.38, -0.13, 0.13, 0.38]) B.bullone(x * largo, y0 - 0.026, z0 - 0.0185, 0.008, [0, PI, 0])
+  B.con('#b3201a', 'rifrangente', 0.15); for (const l of [-1, 1]) { const q = p(0.5 + l * 0.36, 0.2, 0.012); B.scatola([0.05, 0.03, 0.005], [q[0], q[1], q[2] - 0.001], [-0.2, 0, 0], 0.002) }
+}
