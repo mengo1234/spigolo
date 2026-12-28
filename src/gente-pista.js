@@ -204,7 +204,8 @@ export class AltriSciatori {
     if (this.lista.some((o) => o.vivo && o !== n && Math.hypot(o.x - x, o.z - z) < (dove?.stretto ? 1.2 : 7))) return false
     this.libera(n); n.gruppo = null; n.estro = n.bisogni = null; this.parte(n, p.q, p.s, liv); Object.assign(n, { x, z, blend: 0, scarto: 0, vc: dove?.vc ?? n.v }); if (n.ruolo === 'scia') { bisogni(this, n); if (dove?.lat === undefined) n.scarto = linea(this, n, null, 99, true); n.stanco = 0; n.strada = 900 * Math.random() ** 2 }
     if (dove?.lat !== undefined) n.scarto = dove.lat - this.lat(n, n.s); if (dove?.yaw !== undefined) n.daYaw = dove.yaw
-    const o = this.dove(n, n.s); n.x = o[0]; n.z = o[1]; n.yaw = dove?.yaw ?? Math.atan2(o[2], o[3])
+    let o = this.dove(n, n.s); if (!primo && dove?.lat === undefined && this.quanta.vede(d, o[0], o[1])) { n.scarto = 0; o = this.dove(n, n.s) } // il mezzo è nascosto a chi gioca, il lato no: si parte dal mezzo
+    n.x = o[0]; n.z = o[1]; n.yaw = dove?.yaw ?? Math.atan2(o[2], o[3])
     if (n.ruolo === 'scia') { const V = n.q, r = V.rifugi.filter((r) => r.s > n.s + 40); n.scopo = r.length && Math.random() < 0.5 ? 'rifugio' : 'pista'; n.meta = n.scopo === 'rifugio' ? r[0] : null }
     return true
   }

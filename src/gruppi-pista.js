@@ -125,7 +125,7 @@ export class Gruppi {
     }
     const p = G.quanta.punto(d, { primo, veloce: false, vista: [0, -22], va: (p) => p.s > 34 && G.quanta.adatto(tipo === 'famiglia' ? 0 : 1, p.q) && !this.lista.some((g) => g.capo && Math.hypot(g.capo.x - p.x, g.capo.z - p.z) < 34) }); if (!p) return false
     const c = membri[0]; if (!G.semina(c, d, d.rotta, primo, { q: p.q, s: p.s })) return false; const g = new Compagnia(this, tipo, membri); g.linea(c); const nati = [c]
-    for (const n of membri.slice(1)) { const s = c.s - n.dietro; if (s > 2 && G.semina(n, d, d.rotta, primo, { q: p.q, s, stretto: true })) { n.gruppo = g; g.linea(n); n.scarto = n.linea; n.vc = c.vc; const o = G.dove(n, n.s); n.x = o[0]; n.z = o[1]; nati.push(n) } else n.gruppo = null }
+    for (const n of membri.slice(1)) { const s = c.s - n.dietro; if (s > 2 && G.semina(n, d, d.rotta, primo, { q: p.q, s, stretto: true })) { n.gruppo = g; g.linea(n); n.scarto = n.linea; n.vc = c.vc; let o = G.dove(n, n.s); if (!primo && G.quanta.vede(d, o[0], o[1])) { n.scarto = c.scarto; o = G.dove(n, n.s) } n.x = o[0]; n.z = o[1]; nati.push(n) } else n.gruppo = null }
     if (!primo && nati.some((n) => G.quanta.vede(d, n.x, n.z))) { for (const n of nati) G.spegni(n); return false }
     g.membri = nati; c.gruppo = g; this.lista.push(g); return true
   }
