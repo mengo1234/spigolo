@@ -9,8 +9,8 @@ body {
   --entra: .2s cubic-bezier(.2, .9, .3, 1); --esce: .16s ease-in;
   /* il corpo davanti alla fotocamera, telefono in piedi: si legge da tre metri. --u è la misura di ogni scritta, in rem: chi ingrandisce il testo la ingrandisce */
   --u: min(clamp(1.5rem, 6.6vmin, 3rem) * var(--grande, 1), 7.2vmin); --av: 1.4; --fig: calc(var(--u) * 3.5); --largo: 92vw;
-  /* i posti: r1 obiettivo, r2 radio, r3 avviso. r3 scende da sé quando sopra c'è qualcosa */
-  --r2: calc(max(27.5%, 258px) + var(--su)); --r3: calc(var(--r2) + var(--g-radio, 0px) + var(--g-gara, 0px));
+  /* i posti: r1 obiettivo, r2 gara in corso e sotto la radio, r3 avviso. r3 scende da sé quando sopra c'è qualcosa */
+  --r2: calc(max(27.5%, 258px) + var(--su)); --r3: calc(var(--r2) + var(--g-gara, 0px) + var(--g-radio, 0px));
   --ob-su: auto; --ob-giu: calc(max(122px, 13.5vmin + 8px) + var(--giu)); --ob-largo: 90vw; --li-su: auto; --li-giu: calc(max(236px, 13.5vmin + 124px) + var(--giu)); --li-largo: calc(100vw - 2 * (clamp(58px, 15vmin, 104px) + 22px)) }
 body.leva { --li-su: var(--r3); --li-giu: auto; --li-largo: var(--largo); --ob-giu: auto }
 body.leva[data-leva=tocco] { --u: calc(clamp(1rem, 4.4vmin, 1.5rem) * var(--grande, 1)); --av: 1.32; --fig: calc(var(--u) * 3.3); --largo: min(78vw, 480px);
@@ -23,15 +23,15 @@ body.leva:not([data-leva=tocco]) { --u: calc(clamp(1.15rem, 2.7vmin, 2.4rem) * v
 }
 /* chi occupa un posto spinge giù chi sta sotto: niente si tocca */
 body:has(#dialogo.radio.su) { --g-radio: calc(4.65 * var(--u) + 10px); --av: 1.1 }
-body.leva[data-leva=tocco]:has(#garaBox.su) { --g-gara: 32px } body.leva:not([data-leva=tocco]):has(#garaBox.su) { --g-gara: 78px }
+body.leva:has(#garaBox.su) { --g-gara: calc(1.95 * var(--u) + 8px) }
+@media (orientation: landscape) { body:has(#garaBox.su) { --g-gara: calc(1.95 * var(--u) + 8px) } body:not(.leva):has(#garaBox.su) { --r2: calc(10px + var(--su)) } }
 @media (orientation: portrait) { body:has(#ricercato.su) { --g-stelle: 28px } }
-@media (orientation: landscape) { body.leva[data-leva=tocco]:has(#garaBox.su) { --g-gara: 54px } }
 @media (orientation: portrait) and (max-height: 700px) { body:has(#dialogo.radio.su) { --av: .95 } }
 @media (prefers-contrast: more) { body { --lastra-s: #0f151f; --lastra-rossa: #70120e } }
 
 /* ───── La lastra ───── */
-#avviso, #impresa, .cartello, #dialogo .riga, #dialogo .scelte button { --c: var(--s-info); --l: var(--lastra-s); isolation: isolate; color: var(--scritta); font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; overflow-wrap: anywhere; text-shadow: none }
-:is(#avviso, #impresa, .cartello, #dialogo .riga, #dialogo .scelte button)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; clip-path: var(--taglio); background: linear-gradient(100deg, var(--c) 0 .46em, transparent calc(.46em + .5px)), var(--l) }
+#avviso, #impresa, .cartello, #dialogo .riga, #dialogo .scelte button, #garaBox, #compito, #trickCarta, #trickOra { --c: var(--s-info); --l: var(--lastra-s); isolation: isolate; color: var(--scritta); font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; overflow-wrap: anywhere; text-shadow: none }
+:is(#avviso, #impresa, .cartello, #dialogo .riga, #dialogo .scelte button, #garaBox, #compito, #trickCarta, #trickOra)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; clip-path: var(--taglio); background: linear-gradient(100deg, var(--c) 0 .46em, transparent calc(.46em + .5px)), var(--l) }
 
 /* ───── Avviso: una riga, due al massimo ───── */
 #avviso { position: absolute; z-index: 5; left: 50%; top: var(--r3); translate: -50% 0; width: max-content; max-width: var(--largo); padding: .26em .85em .32em 1.1em; font-size: calc(var(--u) * var(--av)); line-height: 1.04; text-align: center; text-wrap: balance; opacity: 0; transform: translateY(-.4em); transition: opacity var(--esce), transform var(--esce); pointer-events: none; --c: var(--s-brace) }
@@ -72,6 +72,33 @@ body.leva[data-leva=tocco] #avviso.conta { font-size: clamp(84px, 24vmin, 150px)
 #impresa .quanto { position: absolute; left: .85em; right: 1.05em; bottom: .2em; height: .17em; background: rgba(255, 255, 255, .26); overflow: hidden } #impresa .quanto i { display: block; width: 100%; height: 100%; background: var(--c); transform-origin: left; transform: scaleX(var(--k, 0)); transition: transform .15s linear }
 #impresa button { position: relative; flex: none; width: 1.3em; height: 1.3em; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--scritta2); font: inherit; font-size: .8em; line-height: 1; pointer-events: auto } #impresa button::before { content: ""; position: absolute; inset: min(0px, 50% - 22px) } /* piccolo da vedere, 44 punti da toccare */
 
+/* ───── La gara: il tempo grande, poi le porte e il distacco. Il segno dice se sei davanti (su) o dietro (giù) ───── */
+#garaBox { display: none; background: none !important } .libero #garaBox.su { --c: var(--s-oro); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 .6em; position: absolute; z-index: 4; left: 50%; translate: -50% 0; bottom: calc(max(122px, 13.5vmin + 8px) + var(--giu)); width: max-content; max-width: calc(100vw - 24px); padding: .16em 1em .24em 1.2em; font-size: calc(var(--u) * .95); line-height: 1; font-variant-numeric: tabular-nums; pointer-events: none }
+#garaBox .nome { flex-basis: 100%; max-width: 13em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; font-size: .7em; line-height: 1.2; color: var(--scritta2) } #garaBox .crono { font-size: 1.55em; line-height: 1; white-space: nowrap } #garaBox .dato { display: flex; align-items: center; gap: .3em; white-space: nowrap; color: var(--scritta2) } #garaBox .dato:empty { display: none }
+#garaBox :is(.davanti, .dietro)::before { content: ""; width: .62em; height: .54em; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%) } #garaBox .davanti { color: var(--s-bene) } #garaBox .dietro { color: var(--s-brace) } #garaBox .dietro::before { transform: scaleY(-1) }
+@media (orientation: landscape) { .libero #garaBox.su { top: var(--r2); bottom: auto; flex-wrap: nowrap } #garaBox .nome { display: none } }
+.leva.libero #garaBox.su { top: var(--r2); bottom: auto; flex-wrap: nowrap } .leva #garaBox .nome { display: none }
+
+/* ───── I primi passi: la figurina che fa il gesto, tre parole, sei punti ───── */
+#compito { display: none } #compito.su { display: grid; justify-items: center; gap: .1em; position: absolute; z-index: 6; left: calc(12px + var(--sx)); top: calc(33.5vmin + 24px + var(--su)); width: min(55vmin, 420px); padding: 10px 14px 14px 24px; font-size: 16px; text-align: center; pointer-events: none; animation: arriva var(--entra) both } #compito.ok { --c: var(--s-bene) }
+#compito svg:not(.ico) { width: 46%; fill: none; stroke: #fff; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round } #compito circle { fill: #fff; stroke: none } #compito .sci { stroke: var(--s-oro); stroke-width: 7 } #compito .ico { width: 32%; height: auto; aspect-ratio: 1; rotate: 180deg; color: var(--s-oro) }
+#compito b { font-size: clamp(2rem, 9.2vmin, 4.2rem); line-height: .98; text-wrap: balance } #compito .punti { display: flex; gap: 7px; margin-top: 8px } #compito .punti i { width: 14px; height: 14px; background: rgba(255, 255, 255, .3); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%) } #compito .punti i.ok { background: var(--s-bene) }
+@media (orientation: landscape) { #compito.su { left: auto; right: calc(33vmin + 40px + var(--dx)); top: calc(12px + var(--su)); width: clamp(170px, 48vmin, 420px) } #compito b { font-size: clamp(1.7rem, 8.4vmin, 4rem) } }
+.leva #compito.su { --w: clamp(56px, 15vmin, 104px); grid-template-columns: var(--w) auto; justify-items: start; align-items: center; column-gap: 12px; width: max-content; max-width: min(58vw, 520px); padding: 9px 20px 11px 24px; text-align: left } .leva[data-leva=tocco] #compito.su { --w: clamp(44px, 12vmin, 64px); column-gap: 9px; padding: 6px 14px 8px 18px }
+.leva #compito > :first-child { grid-row: 1 / 3; width: var(--w); height: var(--w) } .leva #compito b { font-size: calc(var(--u) * 1.5) } .leva #compito .punti { gap: 5px; margin-top: 2px } .leva #compito .punti i { width: 10px; height: 10px } .leva #compito .ico { rotate: none }
+@media (orientation: landscape) { .leva #compito.su { left: calc(clamp(92px, 24vmin, 176px) + 26px + var(--sx)); right: auto; top: calc(14px + var(--su)); max-width: 40vw } }
+
+/* ───── I trick: prima del ciglio che cosa fare, in volo il nome, e il verde quando è riuscito ───── */
+#trickCarta { --c: var(--s-oro); position: absolute; z-index: 6; left: 71%; top: calc(12px + var(--su)); translate: -50% 0; width: calc(var(--u) * 6.6); display: grid; justify-items: center; padding: .3em .7em .5em 1em; font-size: var(--u); text-align: center; opacity: 0; transform: translateY(-.4em); transition: opacity var(--esce), transform var(--esce); pointer-events: none } #trickCarta.su { opacity: 1; transform: none; transition: opacity var(--entra), transform var(--entra) }
+#trickCarta > svg { width: 72%; fill: none; stroke: #fff; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round } #trickCarta circle { fill: #fff; stroke: none } #trickCarta .sci { stroke: var(--s-oro); stroke-width: 7 } #trickCarta b { font-size: 1.6em; line-height: 1 } #trickCarta small { font: 700 .95em/1.08 "Barlow Condensed", sans-serif; text-wrap: balance }
+@media (orientation: portrait) { #trickCarta { left: auto; right: 3%; translate: none; top: calc(25.5% + var(--su)); width: max-content; max-width: 64vw; grid-template-columns: calc(var(--u) * 3.2) auto; column-gap: .4em; align-items: center; justify-items: start; text-align: left } #trickCarta > svg { width: 100%; grid-row: 1 / 3 } #trickCarta b { align-self: end } #trickCarta small { align-self: start } }
+#trickOra { display: none } #trickOra.su { --c: var(--s-oro); display: block; position: absolute; z-index: 6; left: 50%; top: var(--r3); translate: -50% 0; width: max-content; max-width: var(--largo); padding: .26em .95em .32em 1.2em; font-size: calc(var(--u) * 1.4); line-height: 1.04; text-align: center; text-wrap: balance; pointer-events: none; animation: arriva var(--entra) both } #trickOra.ok { --c: var(--s-bene) }
+
+/* ───── Quello che si ha in mano e i mezzi: gli stessi cartelli, più piccoli. src/cubi.js e src/guidare.js mettono i posti, qui c'è l'aspetto ───── */
+body #cuboBox { --c: var(--s-info); border: 0; border-radius: 0; box-shadow: none; padding: calc(var(--l) * .1) 6px calc(var(--l) * .08); background: linear-gradient(var(--c) 0 4px, transparent 0), var(--lastra-s) !important; transform: translateY(.4em); transition: opacity var(--esce), transform var(--esce) } body #cuboBox.su { transform: none; transition: opacity var(--entra), transform var(--entra) } body #cuboBox.carico { --c: var(--s-oro); outline: 3px solid var(--s-oro); outline-offset: 0 }
+body #cuboBox .ico2 { filter: none } body #cuboBox b { font-family: "Barlow Condensed", sans-serif; text-shadow: none } body #cuboBox .n { left: -6px; top: -8px; border-radius: 0; background: var(--s-oro); color: #161e2a; box-shadow: none }
+body #guidaBox button { border-radius: 0; padding: .42em 1em .46em .95em; background: linear-gradient(100deg, var(--s-info) 0 .34em, transparent calc(.34em + .5px)), var(--lastra-s); clip-path: var(--taglio) } body #guidaBox button.forte { background: linear-gradient(100deg, var(--s-brace) 0 .34em, transparent calc(.34em + .5px)), var(--lastra-s) } body #guidaBox small { opacity: 1; color: var(--scritta2) } body #guidaNeve i { border-radius: 0 }
+
 /* ───── Chi parla: il nome del suo colore, due o tre righe, e le scelte come cartelli di un bivio ───── */
 #dialogo { position: fixed; inset: 0; z-index: 8; display: none; pointer-events: none; font-size: var(--u) } #dialogo.su { display: block }
 #dialogo::before, #dialogo::after { content: ""; position: absolute; left: 0; right: 0; height: 7vmin; background: #07090b; transform: scaleY(0); transition: transform .3s ease } #dialogo::before { top: 0; transform-origin: top } #dialogo::after { bottom: 0; height: calc(5vmin + var(--giu)); transform-origin: bottom } #dialogo.scena::before, #dialogo.scena::after { transform: none }
@@ -80,7 +107,7 @@ body.leva[data-leva=tocco] #avviso.conta { font-size: clamp(84px, 24vmin, 150px)
 #dialogo.scena { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .5em; padding: calc(8.5vmin + var(--su)) calc(12px + max(var(--sx), var(--dx))) calc(7vmin + var(--giu)) }
 #dialogo .riga { --c: var(--tinta, var(--s-oro)); position: relative; width: max-content; max-width: min(100%, 24em); padding: .3em .9em .42em 1.05em; text-align: left } #dialogo .riga:has(> span:empty) { visibility: hidden }
 #dialogo .riga b { display: block; font: 700 max(.74em, 13px)/1.15 "Barlow Condensed", sans-serif; letter-spacing: .02em; color: var(--tinta, var(--s-oro)) } #dialogo .riga span { display: block; font: 600 1.15em/1.16 "Barlow Condensed", sans-serif; text-wrap: pretty }
-#dialogo.radio:not(.scena) .riga { position: absolute; left: 50%; top: var(--r2); translate: -50% 0; max-width: min(var(--largo), 22em); animation: arriva var(--entra) both } #dialogo.radio:not(.scena) .riga span { font-size: .92em }
+#dialogo.radio:not(.scena) .riga { position: absolute; left: 50%; top: calc(var(--r2) + var(--g-gara, 0px)); translate: -50% 0; max-width: min(var(--largo), 22em); animation: arriva var(--entra) both } #dialogo.radio:not(.scena) .riga span { font-size: .92em }
 #dialogo .scelte { position: relative; display: flex; align-items: stretch; gap: .5em; width: min(100%, 24em) } #dialogo .scelte:empty { display: none }
 #dialogo .scelte button { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; padding: .45em .5em .55em; border: 0; border-radius: 0; background: none; font-size: .95em; line-height: 1.06; text-align: center; text-wrap: balance; pointer-events: auto; cursor: pointer; transition: transform var(--entra) }
 #dialogo .scelte button::before { background: linear-gradient(var(--c) 0 .22em, transparent 0), var(--l); clip-path: none }
@@ -97,6 +124,7 @@ body.dialogo:is(.cartina, .inPausa) #dialogo { visibility: hidden } /* chi apre 
 
 /* ───── Precedenze: quando due cose vogliono lo stesso posto ne resta una. La coda che non perde quella rimandata è in src/turno.js ───── */
 body:has(#trickCarta.su, #trickOra.su) #avviso:not(.caduta), body:has(.cartello) #avviso:not(.caduta), body:has(#dialogo.radio.su) #avviso:is(.info, .lieve) { opacity: 0 }
+body:has(#garaBox.su) #impresa { visibility: hidden } /* in gara la meta è il traguardo */
 body:has(#avviso.caduta.su) :is(.cartello, #trickOra, #trickCarta) { visibility: hidden }
 
 /* di traverso le stelle stanno sulla riga della meta: il nome si accorcia */

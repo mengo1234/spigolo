@@ -1,4 +1,4 @@
-// Le stesse comparse, prima e dopo, su sei formati: foto, sovrapposizioni, testo tagliato, dita. Gira anche sulla versione vecchia, perché scrive nello stesso HTML di sempre
+// Le stesse comparse, prima e dopo, su sette formati: foto, sovrapposizioni, testo tagliato, dita. Gira anche sulla versione vecchia, perché scrive nello stesso HTML di sempre
 // (#avviso, #impresa, #dialogo, .cartello) e non chiede niente al codice nuovo. Il gioco è vero e sta fermo dietro: la montagna, le levette, la cartina sono quelle.
 // Uso: PORTA=5424 USCITE=cartella node prove/spigolo-schermo.mjs prima|dopo   Facoltativi: VISTE=piedi,pc  SCENE=premio,dialogo  CHROME=…  ANGOLO=metal
 // In USCITE: <fase>-<vista>-<scena>.png e <fase>-schermo.json. «dopo» esce con 1 se trova difetti, «prima» li elenca soltanto. Le viste vanno due alla volta.
@@ -17,6 +17,8 @@ const SCENE = {
   premio: { premio: ['stella', 'Sfida del giorno! +30', 'Tre curve pulite di fila'] }, medaglia: { medaglia: true },
   obiettivo: { impresa: ['aiuto', 'Fumagalli 120 m', 0.6, ''], avviso: ['occhio', 'Attento agli ostacoli'], stelle: 3 },
   radio: { impresa: ['aiuto', 'Fumagalli 120 m', 0.3, 'male'], radio: ['Rag. Fumagalli', 'Sono qui in ferie, il gruppo è andato avanti. Più piano, per favore, non le sto dietro.', '#fff07a'], avviso: ['occhio', 'Attento agli ostacoli'] },
+  gara: { gara: ['Gigante Racines', '48,3 s', '12/18', '−1,2 s', true], avviso: ['bene', 'Porta presa, sei in vantaggio'], stelle: 0 }, garadietro: { gara: ['Gigante Racines', '148,3 s', '12/18', '+2,4 s', false] },
+  primipassi: { compito: 2 }, trick: { trick: true }, volo: { volo: ['STELLA ✓', true] }, cubo: { cubo: 'tazza' }, mezzo: { mezzo: true },
   fine: { cartello: ['Secondi, ma insieme', 2, 40] },
   dialogo: { riga: ['Rag. Fumagalli', 'Fumagalli, piacere. Sono qui in ferie, il gruppo è andato avanti.', '#fff07a'] },
   scelta: { riga: ['Maresciallo Cardamone', 'I carabinieri cercano qualcuno vestito come te. Che cosa hai visto?', '#9dbcff'], scelte: [['no', 'Non dire niente'], ['si', 'Lascialo andare'], ['parla', 'Entschuldigung']] },
@@ -26,6 +28,14 @@ const ACCENDI = (q) => {
   const A = $('#avviso'), I = $('#impresa'), D = $('#dialogo'), R = $('#ricercato'); if (!I || !D) throw new Error('la regia non c’è ancora')
   const seg = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`, fig = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" d="M12 26l9 9 17-22"/></svg>'
   document.querySelectorAll('.cartello').forEach((e) => e.remove()); document.body.classList.remove('dialogo'); A.className = ''; I.className = ''; D.className = ''; D.querySelector('.scelte').replaceChildren(); R?.classList.remove('su'); $('#trickCarta')?.classList.remove('su'); $('#trickOra')?.classList.remove('su', 'ok')
+  const X = S.R.extra, C = $('#compito'), G = $('#garaBox'), T = $('#trickCarta'), O = $('#trickOra'), M = $('#guidaBox'); if (C) C.className = ''; G?.classList.remove('su'); M?.classList.remove('su'); $('#cuboBox')?.classList.remove('su')
+  const uomo = '<svg viewBox="0 0 120 128"><circle cx="60" cy="18" r="12"/><path d="M60 41 L60 78"/><path d="M60 46 L38 42 L16 36"/><path d="M60 46 L82 42 L104 36"/><path d="M60 78 L38 92 L22 112"/><path d="M60 78 L82 92 L98 112"/></svg>'
+  if (q.gara && G) { q.gara.slice(0, 4).forEach((t, i) => { G.children[i].textContent = t }); G.children[3].className = `dato ${q.gara[4] ? 'davanti' : 'dietro'}`; G.classList.add('su') }
+  if (q.compito && C) { C.innerHTML = `${uomo}<b>Curva a sinistra</b><span class="punti">${'<i></i>'.repeat(6)}</span>`; for (let i = 0; i < q.compito; i++) C.lastChild.children[i].className = 'ok'; C.className = 'su' }
+  if (q.trick && T) { T.innerHTML = `${uomo}<b>STELLA</b><small>Braccia larghe</small>`; T.classList.add('su') }
+  if (q.volo && O) { O.textContent = q.volo[0]; O.classList.add('su', 'ok') }
+  if (q.cubo && $('#cuboBox')) { const K = X.giochi.cubi; K.ho = { id: q.cubo, n: 3, t: 0 }; K.mostra(); K.ho = null }
+  if (q.mezzo && M) { M.innerHTML = '<button type="button" class="forte">Sali <small>Gatto delle nevi</small></button><button type="button">Lama su</button>'; M.classList.add('su') }
   if (q.avviso) { A.textContent = q.avviso[1]; A.className = `su ${q.avviso[0]}` }
   if (q.premio) { A.innerHTML = `${seg(q.premio[0])}<small></small><span></span>`; A.children[1].textContent = q.premio[1]; A.children[2].textContent = q.premio[2]; A.className = 'su premio' }
   if (q.medaglia) { A.innerHTML = `<span class="disco-m">${seg('coppa')}</span><span class="m-nome">Argento!</span><span class="m-tempo">48,3 s</span><span class="m-sotto"><span>Porte 17/18</span><span class="nuovo">Record!</span><span class="manca">Oro a 1,2 s</span></span><span class="m-ancora">Mano su: ancora</span>`; A.className = 'su medaglia argento' }
@@ -37,7 +47,7 @@ const ACCENDI = (q) => {
 }
 /** Dentro la pagina: i rettangoli di quello che si vede, chi si tocca, chi è tagliato, chi è troppo piccolo per un dito. */
 const MISURA = () => {
-  const COSE = ['#avviso', '#impresa', '#dialogo .riga', '#dialogo .scelte button', '.cartello', '#ricercato', '#minimappa', '#nomePista', '.tachimetro', '.pillole > span', '#fps', '#armaBox', '#cuboBox', '#garaBox', '#sci > .chiudi', '#leve .tasto', '#leve .l-sin', '.peso', '.piega', '#specchio'], MIE = COSE.slice(0, 5), W = innerWidth, H = innerHeight, L = [], tagli = [], dita = []
+  const COSE = ['#avviso', '#impresa', '#dialogo .riga', '#dialogo .scelte button', '.cartello', '#garaBox', '#compito', '#trickCarta', '#trickOra', '#guidaBox', '#cuboBox', '#ricercato', '#minimappa', '#nomePista', '.tachimetro', '.pillole > span', '#fps', '#armaBox', '#sci > .chiudi', '#leve .tasto', '#leve .l-sin', '.peso', '.piega', '#specchio'], MIE = COSE.slice(0, 11), W = innerWidth, H = innerHeight, L = [], tagli = [], dita = []
   const vede = (e) => { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || !e.checkVisibility({ visibilityProperty: true })) return false; let o = 1; for (let q = e; q; q = q.parentElement) o *= +getComputedStyle(q).opacity; return o > .1 }
   for (const s of COSE) for (const e of document.querySelectorAll(s)) if (vede(e)) { const r = e.getBoundingClientRect(); L.push({ s, e, mia: MIE.includes(s), nome: s === '#leve .tasto' ? `.${e.className.split(' ')[1]}` : s === '#dialogo .scelte button' ? `scelta ${e.textContent}` : s, r: [r.left, r.top, r.right, r.bottom].map(Math.round) }) }
   const urti = []; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const A = L[i], B = L[j]; if (!A.mia && !B.mia || A.e.contains(B.e) || B.e.contains(A.e)) continue; const x = Math.min(A.r[2], B.r[2]) - Math.max(A.r[0], B.r[0]), y = Math.min(A.r[3], B.r[3]) - Math.max(A.r[1], B.r[1]); if (x > 2 && y > 2) urti.push(`${A.nome} × ${B.nome} (${x}×${y})`) }

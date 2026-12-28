@@ -26,11 +26,7 @@ body.leva[data-leva=tocco] .bottoni { --b: clamp(46px, 12.2vmin, 66px); --lato: 
 body.leva[data-leva=tocco] .tasto { --s: 13px; opacity: .72 } body.leva[data-leva=tocco] .tasto.giu { opacity: 1 } body.leva[data-leva=tocco] .tasto:not(.giu) { scale: 1 } body.leva[data-leva=tocco] .t-salto { opacity: .84 }
 body.leva[data-leva=tocco] #leve.solo .t-parla, body.leva[data-leva=tocco] #leve.disarmato:not(.piedi) .t-mira, body.leva[data-leva=tocco] #leve.disarmato.piedi .t-mira, body.leva[data-leva=tocco]:has(.sacca.vuota) #leve:not(.infila) .t-zaino { display: none } /* src/pulito.js: un tasto c'è quando fa qualcosa */
 
-/* la figura appena fatta: nello stesso posto degli avvisi (src/segnavia.css) */
-body.leva[data-leva=tocco] #trickOra:is(.su, .ok) { top: calc(var(--mappa) + 26px + var(--su)); font-size: clamp(22px, 6vmin, 34px) } body.leva[data-leva=tocco] #sci #trickCarta { zoom: .66 }
 body.leva[data-leva=tocco] .punteggio { top: calc(60px + var(--su)) } body.leva[data-leva=tocco] .punteggio b { font-size: clamp(28px, 7.4vmin, 44px) } body.leva[data-leva=tocco] #combo:not(:empty) { font-size: clamp(19px, 5vmin, 28px); margin-top: 3px }
-body.leva.libero[data-leva=tocco] #sci #garaBox.su { zoom: .72; top: calc((var(--mappa) + 18px + var(--su)) / .72) }
-body.leva[data-leva=tocco] #sci #compito.su { --w: clamp(44px, 12vmin, 64px); padding: 6px 13px 7px 8px; column-gap: 9px; max-width: 60vw } body.leva[data-leva=tocco] #compito b { font-size: clamp(18px, 5vmin, 27px) } body.leva[data-leva=tocco] #compito .punti i { width: 8px; height: 8px; border-width: 2px }
 
 body.leva[data-leva=tocco] .stampa { width: min(40vw, 220px) }
 
@@ -47,8 +43,6 @@ body.leva[data-leva=tocco] #guidaBox { font-size: 15px } body.leva.seggiovia[dat
 @media (orientation: landscape) {
   body.leva[data-leva=tocco] .pillole { flex-direction: row; gap: 12px }
   body.leva.libero[data-leva=tocco] #sci #nomePista { top: calc(8px + var(--su)); max-width: 40vw }
-  body.leva[data-leva=tocco] #trickOra:is(.su, .ok) { top: calc(58px + var(--su)); max-width: 52vw }
-  body.leva.libero[data-leva=tocco] #sci #garaBox.su { top: calc((56px + var(--su)) / .72) }
   body.leva[data-leva=tocco] #armaBox { left: calc(clamp(92px, 25vmin, 132px) + 36px + var(--sx, 0px)); bottom: calc(14px + var(--giu, 0px)) } body.leva[data-leva=tocco] #sci #cuboBox, body.leva[data-leva=tocco] #cuboBox { bottom: auto; top: calc(10px + var(--su)); right: calc(var(--mappa) + 24px + var(--dx)) }
   body.leva[data-leva=tocco] #ricercato { top: calc(10px + var(--su, 0px)); right: calc(var(--mappa) + 92px + var(--dx, 0px)) }
 }
@@ -60,7 +54,6 @@ body.leva:not([data-leva=tocco]) .pillole { gap: 4px 14px } body.leva:not([data-
 .libero:not([data-leva=tocco]) #menu { display: none } body.leva:not([data-leva=tocco]) #sci > .chiudi { --s: 12px; width: 36px; height: 36px; opacity: .55; right: calc(16px + var(--dx)); top: calc(14px + var(--su)) } body.leva:not([data-leva=tocco]) #sci > .chiudi:hover { opacity: 1 } body.leva:not([data-leva=tocco]) #sci > .chiudi:is(::before, ::after) { height: 4px }
 body.leva.libero:not([data-leva=tocco]) #minimappa { width: var(--mappa); top: auto; right: calc(20px + var(--dx)); bottom: calc(22px + var(--giu)); border-width: 4px }
 body.leva.libero:not([data-leva=tocco]) #sci #nomePista { left: 50%; right: auto; translate: -50%; bottom: calc(18px + var(--giu)); font-size: clamp(17px, 2.3vmin, 27px); padding: 5px 16px 7px; max-width: 34vw; background: rgba(15, 21, 31, .56) } body.leva:not([data-leva=tocco]) #nomePista .meta { gap: 8px } body.leva:not([data-leva=tocco]) #nomePista .meta :is(b, #metaM) { font-size: clamp(18px, 2.7vmin, 32px) } body.leva:not([data-leva=tocco]) #nomePista .meta .ico { width: 1.25em; height: 1.25em } body.leva:not([data-leva=tocco]) #nomePista small { font-size: clamp(13px, 1.7vmin, 20px) }
-body.leva:not([data-leva=tocco]) #trickOra:is(.su, .ok) { top: calc(8vmin + var(--su)); font-size: clamp(28px, 4.8vmin, 56px) } body.leva:not([data-leva=tocco]) #sci #trickCarta { zoom: .8 }
 body.leva:not([data-leva=tocco]) .punteggio { top: calc(60px + var(--su)) } body.leva:not([data-leva=tocco]) .punteggio b { font-size: clamp(34px, 5.4vmin, 64px) } body.leva:not([data-leva=tocco]) #combo:not(:empty) { font-size: clamp(22px, 3.4vmin, 40px) }
 body.leva:not([data-leva=tocco]) #armaBox { --l: clamp(70px, 11vmin, 128px); border-width: 3px } body.leva:not([data-leva=tocco]) #cuboBox { --l: clamp(64px, 9.5vmin, 112px); border-width: 3px; bottom: calc(var(--mappa) + 44px + var(--giu)) } body.leva:not([data-leva=tocco]) #ricercato { top: calc(16px + var(--su, 0px)); right: calc(70px + var(--dx, 0px)); width: clamp(110px, 16vmin, 190px) }
 body.leva:not([data-leva=tocco])[data-schermo=sci] #fps { padding: 3px 9px 4px; background: rgba(15, 21, 31, .4) } body.leva:not([data-leva=tocco])[data-schermo=sci] #fps b { font-size: 16px } body.leva:not([data-leva=tocco])[data-schermo=sci] #fps canvas { height: 14px } body.leva:not([data-leva=tocco])[data-schermo=sci] #fps .riga { font-size: 11px }
