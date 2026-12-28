@@ -1,6 +1,6 @@
 // Chi sta insieme: amici, coppie, più avanti le famiglie. Uno si accorge di te e l'altro lo capisce solo se lo sta guardando; poi si scambiano un'occhiata,
 // uno si mette accanto a chi stai infastidendo, chi cammina avanti aspetta chi è rimasto indietro. Qui si decide; i corpi li muove prossimita.js (l'oggetto `A`).
-import { gira, percepisci, percetto, vistaLibera } from './percezione.js'
+import { gira, lim, percepisci, percetto, vistaLibera } from './percezione.js'
 
 export const INSIEME = { vicini: 4.2, resta: 2.2, ripresa: 1.4, pazienta: 14, accanto: 0.7 } // metri entro cui ci si capisce con un'occhiata, distanza a cui ci si aspetta e si riparte, secondi, spalla a spalla
 const PARTE = new WeakMap(), O = percetto(), IO = { x: 0, y: 0, z: 0, giro: 0, testa: 0, vx: 0, vz: 0, assorto: 0 }, TU = { x: 0, y: 0, z: 0, vx: 0, vz: 0, rumore: 0 }, NESSUNO = []
@@ -45,9 +45,33 @@ function daSostenere(A, p, S) {
 }
 const adatto = (A, p) => { const t = A.tratti(p); return t.socievole + 0.8 * (1 - t.prudenza) }
 
+/** Un grande col suo bambino: se gli vai troppo vicino si mette in mezzo, e se insisti lo porta via. Il bambino sta dietro di lui, e basta: non ti affronta e non resta solo. */
+const FAMIGLIA = { vicino: 1.7, tranquillo: 2.4, mezzo: 0.62, insisti: 2.6, via: 3.4, lontano: 6 }
+function famiglia(A, P, p, S, dt, L, va) {
+  const c = p.corpo, q = S.P, x = q.dx + c.x, z = q.dz + c.z, mio = S.modo === 'protegge' || S.modo === 'porta', giu = () => { S.meta = null; S.corre = 0; S.verso = null }
+  if (A.eta(p) === 'bambino') {
+    const G = L.find((o) => { const m = A.statoDi(o)?.modo; return (m === 'protegge' || m === 'porta') && conMe(p, o) }); if (!G) { if (S.modo === 'dietro') { giu(); A.riprende(P, p, S, 'è passata') } return false }
+    if (S.modo !== 'dietro') { S.meta = null; A.cambia(P, p, S, 'dietro', 'si mette dietro al suo grande') } const k = G.corpo, dx = k.x - x, dz = k.z - z, l = Math.hypot(dx, dz) || 1, W = A.statoDi(G), va = W.modo === 'porta' && W.meta, m = va ? { x: k.x + Math.sin(W.passi) * 1.05, z: k.z + Math.cos(W.passi) * 1.05 } : { x: k.x + dx / l * 0.62, z: k.z + dz / l * 0.62 } // quando lo porta via il piccolo gli va davanti, dalla parte lontana da te
+    S.corre = va ? 1.7 : 1.1; S.verso = va ? W.passi : Math.atan2(k.x - c.x, k.z - c.z); S.meta = Math.hypot(m.x - c.x, m.z - c.z) > 0.12 && !A.occupato(P, p, m.x, m.z) ? m : null; return true
+  }
+  let B = null, d = 9; for (const o of L) if (A.eta(o) === 'bambino' && conMe(p, o) && Math.hypot(o.corpo.x - c.x, o.corpo.z - c.z) < 4.5) { const l = Math.hypot(o.corpo.x - x, o.corpo.z - z); if (l < d) { d = l; B = o } }
+  const serve = B && S.sa >= A.SA && (!va || mio) && (d < FAMIGLIA.vicino || mio && Math.min(d, q.dist) < (S.modo === 'porta' ? FAMIGLIA.via : FAMIGLIA.tranquillo)) && !L.some((o) => o !== p && /^(protegge|porta)$/.test(A.statoDi(o)?.modo))
+  if (!serve) { if (mio) { giu(); S.pausa.porta = 3; A.riprende(P, p, S, 'il bambino è al sicuro') } return false }
+  if (!mio) { if (!S.casa && p.d.capo === undefined) S.casa = { x: c.x, z: c.z, giro: c.giro, n: p.m.n }; giu(); A.cambia(P, p, S, 'protegge', 'sei vicino al bambino: si mette in mezzo') }
+  const k = B.corpo, ux = (x - k.x) / (d || 1), uz = (z - k.z) / (d || 1); S.occhiata = 0.8
+  if (S.modo === 'protegge') {
+    S.corre = 1.25; S.verso = Math.atan2(q.dx, q.dz); const l = lim(d - 0.64, 0.3, FAMIGLIA.mezzo), m = { x: k.x + ux * l, z: k.z + uz * l }; S.meta = Math.hypot(m.x - c.x, m.z - c.z) > 0.14 ? m : null; if (S.da > 1.2) A.gesto(S, 'basta', 1.6, 6)
+    if (S.da > FAMIGLIA.insisti && Math.min(d, q.dist) < FAMIGLIA.vicino && (S.pausa.porta ?? 0) <= 0) { giu(); A.cambia(P, p, S, 'porta', 'non te ne vai: porta via il bambino') } return true
+  }
+  // via, tutti e due: dalla parte opposta a te, dove c'è posto anche per il piccolo
+  S.corre = 1.15; const casa = S.casa ? Math.hypot(c.x - S.casa.x, c.z - S.casa.z) : 0; if (casa > FAMIGLIA.lontano) { S.meta = null; S.verso = Math.atan2(q.dx, q.dz); return true }
+  if (!S.meta || Math.hypot(S.meta.x - c.x, S.meta.z - c.z) < 0.35) { S.meta = null; const a0 = Math.atan2(-q.dx, -q.dz), era = S.da < 0.1 ? a0 : S.passi ?? a0; let voto = 9 // tiene la sua direzione: se ogni volta ripartisse da te girerebbe in tondo
+    for (let s = -1.8; s <= 1.81; s += 0.45) { const a = era + s, v = Math.abs(s) + 0.35 * Math.abs(gira(a - a0)); if (Math.abs(gira(a - a0)) < 1.75 && v < voto && A.libero(P, p, a, 1.1, B)) { voto = v; S.meta = { x: c.x + Math.sin(a) * 1.1, z: c.z + Math.cos(a) * 1.1 }; S.passi = a } } }
+  S.verso = S.meta ? S.passi : Math.atan2(q.dx, q.dz); return true
+}
 /** Le mosse fatte per gli altri. true: per questo fotogramma ha già deciso. */
 export function insieme(A, P, p, S, dt, { va, scorta, coda, comodo }) {
-  const L = compagni(p); if (!L.length || coda) return false; const c = p.corpo, q = S.P
+  const L = compagni(p); if (!L.length || coda) return false; const c = p.corpo, q = S.P; if (famiglia(A, P, p, S, dt, L, va)) return true
   // chi cammina davanti aspetta chi è rimasto indietro. Se ne accorge voltandosi, non subito
   if (va && !scorta || S.modo === 'attende') {
     let dietro = null, l = 0; for (const o of L) if (conMe(p, o)) { const d = Math.hypot(o.corpo.x - c.x, o.corpo.z - c.z); if (d > l) { l = d; dietro = o } }

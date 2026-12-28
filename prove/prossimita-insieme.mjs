@@ -1,15 +1,9 @@
 // La stessa persona con chi è uscito con lei: gli amici che si capiscono con un'occhiata, uno che si mette accanto, chi aspetta chi. Corpi e copione veri, niente grafica.
 // node prove/prossimita-insieme.mjs [traccia]
-import { piazza, testa, occhi, lontano, gradi, TRACCIA, statoDi, mondoDi, tratti, vivo } from './prossimita-banco.mjs'
+import { caso, piazza, testa, occhi, lontano, gradi, TRACCIA, statoDi, mondoDi, tratti, vivo } from './prossimita-banco.mjs'
 let male = 0; const ok = (si, che, d = '') => { if (!si) male++; console.log(`${si ? 'ok ' : 'NO '} ${che}${d === '' ? '' : ' · ' + d}`) }, m = (x) => x.toFixed(2), HZ = [30, 60, 120], pari = {}, nota = (n, v) => (pari[n] ??= []).push(v)
 let rete = 0; const fatti = []; globalThis.fetch = async () => { rete++; throw new Error('niente rete') }; for (const f of ['incontro', 'comando', 'fumetto', 'reato']) vivo.su(f, () => fatti.push(f))
 const STA = { k: 'sta', ruolo: 'attesa' }, fra = (a, b) => Math.hypot(a.corpo.x - b.corpo.x, a.corpo.z - b.corpo.z), errore = (p, q) => Math.abs(gradi(Math.atan2(q.x - p.corpo.x, q.z - p.corpo.z) - p.corpo.giro - occhi(p) / 57.29578))
-/** Fa girare e misura tutti: scelte di ognuno, scatti di testa, muri, distanze fra loro. */
-export function caso(o, secondi, f, ogni) {
-  TRACCIA.attiva = true; TRACCIA.max = 4000; TRACCIA.righe.length = 0; const b = piazza(o), L = b.g.gente, R = { b, min: 9, coppia: 9, muro: 0, giri: 0 }, h = []; let k = 0
-  b.va(secondi, f, (_, t) => { k++; L.forEach((p, i) => { if (p.rif.stato !== 'festa') { h[i] = undefined; return } R.min = Math.min(R.min, lontano(p, b.eroe)); if (b.inMuro(p.corpo.x, p.corpo.z, 0.15)) R.muro++; const a = testa(p); if (h[i] !== undefined && k > 5) R.giri = Math.max(R.giri, Math.abs(a - h[i]) / b.dt); h[i] = a; for (let j = 0; j < i; j++) R.coppia = Math.min(R.coppia, fra(p, L[j])) }); ogni?.(b, t, R) })
-  const nome = (i) => `paese/${L[i].seme}/${L[i].d.tipo}`; R.di = (i) => TRACCIA.righe.filter((r) => r.chi === nome(i)).map((r) => ({ ...r })); R.scelte = (i) => R.di(i).map((r) => r.scelta); TRACCIA.attiva = false; if (process.argv[2] === 'traccia' && o.hz === 60) console.table(TRACCIA.righe.map(({ t, chi, dist, da, scelta, perche, tensione }) => ({ t, chi, dist, da, scelta, perche, tensione }))); return R
-}
 /** Arrivi, poi stai attaccato al primo per un po' anche se si sposta (senza passare dentro a nessuno, come nel gioco), poi te ne vai. */
 const insiste = (fine, via = 1.35) => (t, b) => { const c = b.di(0).corpo; if (t < 4) return [0, 6 - 1.35 * t]; if (t < fine) { const e = b.eroe, dx = c.x - e.x, dz = c.z + 0.62 - e.z, l = Math.hypot(dx, dz), v = Math.min(l, 1.5 * b.dt), x = e.x + dx / (l || 1) * v, z = e.z + dz / (l || 1) * v; return b.g.gente.some((p) => Math.hypot(p.corpo.x - x, p.corpo.z - z) < 0.56 && Math.hypot(p.corpo.x - x, p.corpo.z - z) < lontano(p, e)) ? null : [x, z] } return [b.eroe.x, Math.min(16, b.eroe.z + via * b.dt)] }
 const viene = (fino, resta, da = 6, v = 1.35) => (t) => { const a = (da - fino) / v; return [0, t < a ? da - v * t : t < a + resta ? fino : Math.min(16, fino + (t - a - resta) * v)] }

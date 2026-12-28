@@ -43,3 +43,10 @@ export function corpi(p, e) {
   const q = p.m.sci === 'spalla' && p.m.sciTetto?.[1]; if (q?.su) { const s = Math.sin(c.giro), k = Math.cos(c.giro), f = Math.cos(q.su); for (let i = -10; i <= 10; i++) { const l = 0.084 * i, y = q.y - l * Math.sin(q.su); if (y - e.y < 1.85) sci = Math.min(sci, Math.hypot(q.x + s * f * l - e.x, q.z + k * f * l - e.z)) } }
   return { ossa, quale, sci }
 }
+const fra = (a, b) => Math.hypot(a.corpo.x - b.corpo.x, a.corpo.z - b.corpo.z)
+/** Fa girare e misura tutti: scelte di ognuno, scatti di testa, muri, distanze fra loro. */
+export function caso(o, secondi, f, ogni) {
+  TRACCIA.attiva = true; TRACCIA.max = 4000; TRACCIA.righe.length = 0; const b = piazza(o), L = b.g.gente, R = { b, min: 9, coppia: 9, muro: 0, giri: 0 }, h = []; let k = 0
+  b.va(secondi, f, (_, t) => { k++; L.forEach((p, i) => { if (p.rif.stato !== 'festa') { h[i] = undefined; return } R.min = Math.min(R.min, lontano(p, b.eroe)); if (b.inMuro(p.corpo.x, p.corpo.z, 0.15)) R.muro++; const a = testa(p); if (h[i] !== undefined && k > 5) R.giri = Math.max(R.giri, Math.abs(a - h[i]) / b.dt); h[i] = a; for (let j = 0; j < i; j++) R.coppia = Math.min(R.coppia, fra(p, L[j])) }); ogni?.(b, t, R) })
+  const nome = (i) => `paese/${L[i].seme}/${L[i].d.tipo}`; R.di = (i) => TRACCIA.righe.filter((r) => r.chi === nome(i)).map((r) => ({ ...r })); R.scelte = (i) => R.di(i).map((r) => r.scelta); TRACCIA.attiva = false; if (process.argv[2] === 'traccia' && o.hz === 60) console.table(TRACCIA.righe.map(({ t, chi, dist, da, scelta, perche, tensione }) => ({ t, chi, dist, da, scelta, perche, tensione }))); return R
+}
