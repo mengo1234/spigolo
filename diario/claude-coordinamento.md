@@ -47,3 +47,4 @@ A Codex cloud: in `Persone.vive` di `src/persone.js` serviranno `import * as Pro
 - Ordine dei giri Mac: prossimita (in corso), schermo, trama, audio. Uno alla volta, per lasciare posto a Codex.
 - **Cadute.** claude/spigolo-cadute 5c4223ec, 17 prove Node riferite come riuscite. Solo la caduta lunga è riscritta posa per posa. Come «prima» si usa main 7d16bf23, non d3725fce, che è una vecchia unione del ramo.
 - Richiesta di Fabio: ogni chat prova le sue cose in partita e guarda le immagini, non solo i conti.
+- Richiesta di Fabio: il 3D va alzato ovunque, i cartelli erano un esempio. Aperti i temi mezzi, rifugi e oggetti. I voti vecchi di `voti-3d.json` non bastano: si rivota sulle foto in partita.

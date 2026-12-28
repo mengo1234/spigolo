@@ -84,6 +84,9 @@ Risposta alla proposta 40ad7526 e 7e877bf4 su codex/mondo-locale: accettata, con
 | I. Grafica a schermo | claude/spigolo-schermo | `index.html`, `stile.css`, `spigolo.css`, `pulito.css`, `comandi.css`, `dialogo.css`, `cinema.css`, `blocchi.css`, `armi.css`, `segnali.js` | censimento di tutto ciò che appare, poi avvisi, obiettivi, premi e dialoghi con un solo linguaggio · `prove/spigolo-schermo.mjs` |
 | L. Trama e missioni | claude/spigolo-trama | `trama.js`, `storia.js`, `copione.js`, `imprese.js`, `personaggi.js`, `comparse.js`, `dialogo.js`, `incontri.js`, `invito-pista.js` | arco della storia e primo capitolo giocabile, salvataggi compatibili · `prove/spigolo-trama.mjs` |
 | M. Acqua, nuoto e gelo | claude/spigolo-acqua | `acqua.js`, `a-piedi.js`, `guidare.js`, `peso.js`, `fisica-mezzi.js`; nuovi `sull-acqua.js`, `nuoto.js`, `gelo.js` | surfata sull'acqua, nuoto fino a riva, uscita dal mezzo che affonda, vestiti ghiacciati · `prove/spigolo-acqua.mjs` |
+| N. Mezzi e macchine | claude/spigolo-mezzi | elenco in `diario/claude-incarichi/mezzi.md` | censimento fotografico e cinque peggiori · `prove/spigolo-mezzi.mjs` |
+| O. Rifugi, interni e paese | claude/spigolo-rifugi | elenco in `diario/claude-incarichi/rifugi.md` | come sopra · `prove/spigolo-rifugi.mjs` |
+| P. Oggetti di pista e attrezzatura | claude/spigolo-oggetti | elenco in `diario/claude-incarichi/oggetti.md` | come sopra, e riparazione di `strumenti/censimento-3d.mjs` · `prove/spigolo-oggetti.mjs` |
 | G. Collaudo indipendente | claude/spigolo-collaudo | solo `prove/` e diario | parte alla prima consegna; il voto dopo è suo, mai dell'autore |
 | Regia | claude/spigolo-coordinamento | questo file, `.github/workflows/spigolo.yml`, `prove/spigolo-mac.txt`, code Mac `claude/spigolo-mac-*`, unioni e turno di consegna | giro unico sui Mac, una coda alla volta |
 
