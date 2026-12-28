@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url'
 import * as THREE from 'three'
 
 // ───────── Il minimo che serve al posto del browser: una tela finta e figure senza forma
-const tela = () => ({ width: 0, height: 0, getContext: () => new Proxy({}, { get: (o, k) => o[k] ?? (k === 'measureText' ? () => ({ width: 100 }) : () => {}), set: (o, k, v) => ((o[k] = v), true) }) })
+const tela = () => ({ width: 0, height: 0, getContext: () => new Proxy({}, { get: (o, k) => o[k] ?? (k === 'measureText' ? () => ({ width: 100 }) : k === 'getImageData' ? (x, y, w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }) : () => {}), set: (o, k, v) => ((o[k] = v), true) }) })
 globalThis.document ??= { createElement: tela, createElementNS: () => ({ addEventListener() {}, removeEventListener() {} }), fonts: { load: () => new Promise(() => {}) } }
 registerHooks({ load(url, contesto, poi) { const f = poi(url, contesto); return /\/gente-pista\.js$/.test(url) ? { ...f, source: f.source.toString().replace(/\bfolla\(\)\.then/, 'globalThis.FOLLA().then') } : f } })
 const forma = (n) => { const g = new THREE.BufferGeometry(), p = new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3); g.setAttribute('position', p); g.morphAttributes.position = Array.from({ length: n }, () => p); return g }, SCIA = forma(30), FERMA = forma(14), M0 = new THREE.MeshBasicMaterial()
@@ -70,7 +70,7 @@ export async function prova(minuti = 1.5, seme = 11) {
       for (const n of V) {
         if (!Number.isFinite(n.x + n.z + n.yaw)) { o.rotti++; continue } const q = prima.get(n), dist = Math.hypot(n.x - d.x, n.z - d.z)
         if (n.stato === 'scia' && !n.giu && dist < 80) { const k = gelo(n.x, n.z) > 0.4 ? 'ghiaccio' : 'neve'; o.neve[k].t += dt; o.neve[k].v += n.vc * dt }
-        if (n.giu && !q?.giu) { o.cadute++; if (q && dist < 80) o.neve[gelo(n.x, n.z) > 0.4 ? 'ghiaccio' : 'neve'].cadute++ } if (n.stato === 'fermo' && q?.st !== 'fermo' && q?.vivo && !n.recita && n.fai !== 'allaccia' && gelo(n.x, n.z) > 0.55) o.neve.fermiSuLastra++; if (n.stato === 'fermo' && q?.st !== 'fermo' && q?.vivo) { o.soste++; if ((n.q.mezza?.(n.s) ?? n.q.w / 2) - Math.abs(A.lat(n, n.s)) > 4.5 && !n.capo && !n.recita && n.serve !== 'soccorso' && n.fai !== 'allaccia') { o.inMezzo++; (o.quali.inMezzo ??= []).push([n.ruolo, n.s | 0, n.fai]) } }
+        if (n.giu && !q?.giu) { o.cadute++; if (q && dist < 80) o.neve[gelo(n.x, n.z) > 0.4 ? 'ghiaccio' : 'neve'].cadute++ } if (n.stato === 'fermo' && q?.st !== 'fermo' && q?.vivo && !n.recita && n.fai !== 'allaccia' && gelo(n.x, n.z) > 0.55) o.neve.fermiSuLastra++; if (n.stato === 'fermo' && q?.st !== 'fermo' && q?.vivo) { o.soste++; if ((n.q.mezza?.(n.s) ?? n.q.w / 2) - Math.abs(A.lat(n, n.s)) > 4.5 && !n.capo && !n.rimessa && !n.recita && n.serve !== 'soccorso' && n.fai !== 'allaccia') { o.inMezzo++; (o.quali.inMezzo ??= []).push([n.ruolo, n.s | 0, n.fai]) } }
         const f = n.stato === 'scia' && !n.giu && !n.aiuta && !n.classe && !n.recita && n.vc < 0.4 ? (lento.get(n) ?? 0) + dt : 0; if (f > 8 && f - dt <= 8) { o.blocchi++; (o.quali.blocchi ??= []).push([n.ruolo, n.tipo, n.s | 0, n.q.lunga | 0, dist | 0]) } lento.set(n, f)
         if (N % 30 === 0 && n.stato === 'scia' && !n.giu && vicina(n.x, n.z).margine < -1.5) { o.fuori++; (o.quali.fuori ??= []).push([n.ruolo, n.s | 0, n.q.lunga | 0, +vicina(n.x, n.z).margine.toFixed(1)]) }
         prima.set(n, { vivo: true, x: n.x, z: n.z, gx: n.g.position.x, gz: n.g.position.z, st: n.stato, giu: n.giu })

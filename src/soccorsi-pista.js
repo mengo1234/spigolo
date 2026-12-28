@@ -72,8 +72,9 @@ export class Scena {
   /** Torna uno sciatore qualunque: si riaggancia gli sci e riparte. */
   esce(A, quanto = fra(2.5, 5)) {
     const n = A.n, G = this.G; this.attori = this.attori.filter((q) => q !== A); n.recita = n.attore = null; if (this.aiuto === n) this.aiuto = null; if (this.altro === n) this.altro = null; if (!n.vivo) return
-    const t = this.V.trova(n.x, n.z, this.s - 40, this.s + 40), o = this.V.qui(t.s, []), yaw = this.traverso(n); G.fermati(n, n.x, n.z, yaw, 'allaccia'); n.pesi[FERMO.allaccia] = 1; G.pesi(n, Object.assign(n.maglie[0].morphTargetInfluences, { [FERMO.allaccia - 1]: 1 }))
-    Object.assign(n, { qi: this.q, q: this.V, s: t.s, blend: 1, latoPosto: t.lat, scarto: 0, lato: Math.sign(t.lat) || 1, quanto, posto: { q: this.q, s: t.s, lat: t.lat, lato: Math.sign(t.lat) || 1, tx: o[2], tz: o[3], preso: n }, soccorso: null, scopo: 'pista', meta: null, calma: 20 })
+    // l'aiuto può essere rimasto lontano dalla scena, anche su un'altra pista: vale quella che ha sotto i piedi
+    const qua = this.V.trova(n.x, n.z, this.s - 40, this.s + 40), sua = n.q?.trova(n.x, n.z, n.s - 40, n.s + 40), suo = !!sua && sua.r < qua.r, t = suo ? sua : qua, V = suo ? n.q : this.V, qi = suo ? n.qi : this.q, o = V.qui(t.s, []), yaw = this.traverso(n); G.fermati(n, n.x, n.z, yaw, 'allaccia'); n.pesi[FERMO.allaccia] = 1; G.pesi(n, Object.assign(n.maglie[0].morphTargetInfluences, { [FERMO.allaccia - 1]: 1 }))
+    Object.assign(n, { qi, q: V, s: t.s, blend: 1, latoPosto: t.lat, scarto: 0, lato: Math.sign(t.lat) || 1, quanto, posto: { q: qi, s: t.s, lat: t.lat, lato: Math.sign(t.lat) || 1, tx: o[2], tz: o[3], preso: n }, soccorso: null, scopo: 'pista', meta: null, calma: 20 })
   }
   attore(n) { return n?.attore }
   /** Che cosa fa dopo: [[fa, secondi, { meta, yaw, fine }]]. */
