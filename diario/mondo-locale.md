@@ -2010,3 +2010,7 @@ Voto prima = ultima valutazione storica disponibile, da riconfermare in gioco. P
 Giro NPC ce345797 su d31fb27d, Mac 52389275278 in corso. Controllare le immagini delle otto taglie e i due filmati della 43. Su main nel frattempo è entrata fauna57, ripetere i controlli aggiornati. Proposta per Claude in CANTIERE, verificare la presa in carico su origin/claude/spigolo-coordinamento prima di considerare assegnati i temi.
 
 NPC 43, Mac 52389275278. Il giro leggero prima è arrivato alle immagini, il corpo con scheletro non si è reso disponibile entro 300 tentativi e il confronto si è fermato. Riprendere da b87e8458 su codex/mondo-turchese, verificare gli ultimi rami di orli e corpi prima di ripetere su main aggiornato. Estensione del coordinamento Claude a più chat e gameplay in montagna in CANTIERE.
+
+## Prove dopo il primo tentativo sulla sciatrice
+- Secondo giro su Mac 52391289983, candidato 06b74396 su 22ddab56, workflow 14b20853. Ancora da valutare. L'originale a 2 m del primo giro mostra chiaramente la barra al fondo, la riga isolata e i segni orizzontali sulla schiena. Salvato come Spigolo-NPC43-prima.jpg. In main nel frattempo è entrato raccordo-folla58. Ripetere le verifiche pertinenti prima della consegna.
+- Studio giocatore e maestro fa6181e4. I controlli delle palpebre e delle arcate passano su entrambe le modifiche riunite. Nuove viste di confronto con espressione imposta e animazione libera, da acquisire con FILM_VISO=1 e PERSONAGGI=tu,maestro. Attendere anche il copione di partita del banco. Priorità ancora alla verifica della sciatrice.
