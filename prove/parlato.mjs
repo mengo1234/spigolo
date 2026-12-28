@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 const chieste = process.argv.splice(2), voglio = (n) => !chieste.length || chieste.includes(n), ok = (s) => console.log('ok', s), t0 = Date.now()
-const { labbra, legaLabbra, legaSequenza, legaBocca, labbraMute, datiPronti, suoniDi } = await import('../src/labbra-voce.js')
+const { labbra, legaLabbra, legaSequenza, legaBocca, labbraMute, datiPronti, suoniDi, accenti } = await import('../src/labbra-voce.js')
 const { forma, FORMA, leggi, scrivi, fonemi, stima, numero } = await import('../src/visemi.js'), { cadenza } = await import('../src/cadenza-voci.js'), { accento } = await import('../src/cast-voci.js')
 await datiPronti(); const DATI = (await import('../src/visemi-dati.js')).default, indice = JSON.parse(readFileSync('src/battute-incise.json')), testi = JSON.parse(readFileSync('prove/testi-voce.json'))
 const FS = 16000, voce = async (pacco) => { const { stdout: b } = await promisify(execFile)('ffmpeg', ['-loglevel', 'error', '-threads', '1', '-i', `public/voci/${pacco}.ogg`, '-f', 'f32le', '-ac', '1', '-ar', String(FS), 'pipe:1'], { encoding: 'buffer', maxBuffer: 1 << 28 }); return buffer(new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + (b.length & ~3)))) }
@@ -36,6 +36,12 @@ if (voglio('suono')) {
     assert.ok(mediana(a) < 0.04 * k, nome + ': la chiusura non cade sul silenzio della p'); assert.ok(Math.abs(mediana(sale)) < 0.07 * k, nome + ': la bocca non va insieme alla voce')
   }
   ok('La bocca segue la voce incisa, allungata, accentata e rallentata')
+  // Gli accenti dati a chi muove le mani: a quell'ora la bocca sta davvero dicendo una vocale forte, con cadenza, accento e due tagli.
+  { let n = 0, conParola = 0; for (const p of scelti.slice(0, 8)) for (const passo of [1, 0.91]) { const [t, u] = tagli.filter((q) => q[0] === p), B = onde[p], testo = (x) => testi.filter((r) => r.pacco === p)[tagli.filter((q) => q[0] === p).sort((a, b) => a[1] - b[1]).indexOf(x)]?.testo
+    const fai = (x) => { const r = passo === 1 ? null : cadenza(C, B, x, passo), q = Object.assign([...(r?.taglio ?? x)], { orologio: { da: x[1], dura: x[2], passo: r ? passo : 1, parte: 5, testo: 'Prova.' } }), b = r?.buffer ?? B; return { buffer: b, taglio: q, ritmo: accento(b, q, 'Prova.', 5).ritmo } }
+    const due = [t, u].map(fai); due[0].quando = 20; due[1].quando = 20 + due[0].taglio[2] / due[0].ritmo + 0.075; const chi = { t: 0, dura: 9 }; C.currentTime = 20; const via = legaSequenza(chi, C, due, [testo(t), testo(u)]), A = accenti(chi); assert.equal(A.ora, 20); assert.ok(A.lista.length && A.fine > due[1].quando)
+    let era = 0; for (const x of A.lista) { assert.ok(x.t >= era && x.dura > 0 && x.t + x.dura <= A.fine + 1e-6); era = x.t; C.currentTime = x.t + x.dura / 2; assert.ok(labbra(chi).forma.accento > 0.9, 'accento fuori tempo'); n++; if (x.parola !== null) conParola++ } via(); assert.equal(accenti(chi), null) }
+    const m = { testo: 'Vieni giù forte', t: 0.1, dura: 2 }; assert.equal(accenti(m), null); m.t = 0.5; assert.deepEqual(accenti(m).lista.map((x) => x.parola), [0, 1, 2]); console.log(`   accenti: ${n} controllati, ${conParola} con la loro parola`); ok('Gli accenti per le mani cadono sulle vocali forti') }
   // Numeri composti, interruzioni, voce senza registrazione.
   const [ta, tb] = tagli.filter((t) => t[0] === scelti[0]), chi = { t: 0, dura: 1, testo: 'x' }, b = onde[scelti[0]]; C.currentTime = 5; const stacca = legaSequenza(chi, C, [{ buffer: b, taglio: ta, quando: 5 }, { buffer: b, taglio: tb, quando: 5 + ta[2] + 0.075 }], ['uno', 'due'])
   C.currentTime = 5 + ta[2] * 0.5; assert.equal(labbra(chi).pronunciato, 'uno'); C.currentTime = 5 + ta[2] + 0.075 + 0.2; assert.equal(labbra(chi).pronunciato, 'due'); assert.equal(labbra(chi).forma === null, false)
