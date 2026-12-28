@@ -4,7 +4,7 @@
 import { andatura, levaSuola } from './scarpe-passo.js'
 import { conversazione, maniInAscolto, spazioGiacca, appoggioAlTavolo, lasciaTavolo } from './conversazione.js'
 import { saluto } from './saluto-rifugio.js'
-import { pesoPanca, bacino } from './prendi-posto.js'
+import { pesoPanca, bacino, appoggioPanca } from './prendi-posto.js'
 import { sottoTavolo } from './piedi-panca.js'
 import { cambiaSeduta, raccordaPiedi, alzaPunta } from './raccordi-passo.js'
 import { INDICE } from './persone-corpo.js'
@@ -276,6 +276,7 @@ export const AZIONI = {
   /** Seduto: m.quota = altezza del sedile (sopra c.y), m.tavolo = altezza del piano, m.fa = mangia|beve|parla|canta|dorme|ride. */
   siede(c, t, m) {
     c.riposo(); const T = c.T, k = c.k, tav = (m.tavolo ?? .82) / k, sed = (m.quota ?? .47) / k; c.siede = 1; c.suPanca = true; if (k >= .8) c.panca = m.panca; T[B.by] = sed + .095 - c.posa.L.bacino; T[B.bz] = -.02; T[B.ginocchia] = 0; T[B.largo] = .09 + .03 * vaga(t * .1, c.s); vivo(c, t * .8); T[B.ginocchia] = 0; T[B.brz] *= .28; T[B.bx] *= .4; T[B.sx] += 9; T[B.brx] = -4
+    if (m.panca) appoggioPanca(c,B)
     const appoggia = (i, x = .22, z = .40, y = 0) => { const s = i ? -1 : 1; c.mano(i, s * x, tav + .035 + y, z, 1); c.palmo(i, -s * .55, -.06, .85, 0, -1, 0); c.dita(i, .28, .2); c.gomito(i, s, -.35, -.5) }
     const fa = m.fa ?? 'parla', i = fa === 'parla' && m.bicchiere === -1 ? 0 : m.bicchiere ?? 1; appoggia(0); appoggia(1)
     if (fa === 'mangia') {   // forchetta nella destra: infilza, porta alla bocca, mastica
