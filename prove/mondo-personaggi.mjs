@@ -1,6 +1,7 @@
 // Contro entrambi i server gira il medesimo studio. Prima acquisizione centrata sul protagonista.
 import assert from 'node:assert/strict'
 import { mkdirSync,writeFileSync,readFileSync } from 'node:fs'
+import { affianca } from './mondo-video.mjs'
 import puppeteer from 'puppeteer-core'
 const versione=process.argv[2]
 assert(['prima','dopo'].includes(versione))
@@ -16,8 +17,19 @@ for(const frame of [0,20,90,100,103,105,107,109,112,115,130])
   viste.push({nome:'sguardo-'+frame,luce:'interno',parte:'occhi',gesto:'mastica',frame})
 for(const frame of [0,20,40,60,80,100])
   viste.push({nome:'curva-'+frame,luce:'radente',parte:'intero',gesto:'curva',frame,angolo:32})
+for(const frame of [90,103,105,109,112])
+  viste.push({nome:'profilo-'+frame,luce:'radente',parte:'occhi',gesto:'mastica',frame,angolo:38})
+for(const [gesto,angolo] of [['apre',0],['beve',35],['sorride',-25]])
+  viste.push({nome:'labbra-'+gesto,luce:'interno',parte:'bocca',gesto,frame:35,angolo})
+// Misura la forma indipendentemente dal diverso orologio dei battiti.
+for(const chiusura of [0,.5,1]) for(const angolo of [0,38])
+  viste.push({nome:'bordo-'+angolo+'-'+chiusura,luce:'radente',parte:'occhi',gesto:'riposo',frame:0,angolo,chiusura})
+const film = process.env.FILM_VISO === '1'
+const riprese = []
+if(film) for(let frame=60;frame<150;frame++)
+  riprese.push({nome:'gesto-'+frame,luce:'interno',parte:'volto',gesto:'mastica',angolo:12,frame})
 assert.equal(new Set(viste.map(q=>q.nome)).size,viste.length)
-if(process.argv.includes('--secco')) { console.log(viste.length,'viste'); process.exit(0) }
+if(process.argv.includes('--secco')) { console.log(viste.length,'viste',riprese.length,'fotogrammi'); process.exit(0) }
 const b=await puppeteer.launch({executablePath:process.env.CHROME,headless:true,protocolTimeout:300000,
   args:['--enable-gpu','--ignore-gpu-blocklist','--use-angle='+(process.env.ANGOLO||'metal')]})
 try{
@@ -35,24 +47,39 @@ try{
   for(const id of richiesti){
     assert(ids.includes(id))
     if(id!=='tu') await p.evaluate(id=>studio.carica(id),id)
-    for(const vista of viste){
+    const sequenze = 'prove/uscite/mondo/sequenze/'
+    const coppie = []
+    if(film) mkdirSync(sequenze,{recursive:true})
+    for(const vista of [...viste,...riprese]){
       const {dati,jpg}=await p.evaluate(v=>{
         const dati=studio.disegna(v)
         return {dati,jpg:studio.foto()}
       },vista)
       assert.equal(dati.id,id)
+      if(vista.chiusura!==undefined) assert.equal(dati.morfologia[4],vista.chiusura)
       const nome=id+'-'+vista.nome
       const bytes=Buffer.from(jpg,'base64')
       assert(bytes.length>2000&&bytes.readUInt16BE()===0xffd8)
-      writeFileSync(dir+'/'+nome+'.jpg',bytes)
+      if(vista.nome.startsWith('gesto-')){
+        const file = '-'+nome+'.jpg'
+        writeFileSync(sequenze+versione+file,bytes)
+        coppie.push({prima:sequenze+'prima'+file,dopo:sequenze+'dopo'+file,titolo:id+' · masticazione'})
+      } else writeFileSync(dir+'/'+nome+'.jpg',bytes)
       schede.push({nome,...dati})
-      console.log(nome,dati.calls,dati.triangles)
+      if(!vista.nome.startsWith('gesto-')) console.log(nome,dati.calls,dati.triangles)
+    }
+    if(film && versione==='dopo'){
+      const traccia=schede.filter(v=>v.id===id && v.nome.startsWith(id+'-gesto-'))
+      assert.equal(traccia.length,riprese.length)
+      assert(traccia.some(v=>v.morfologia[4]>.99) && traccia.at(-1).morfologia[4]<.01)
+      const lento=coppie.slice(34,61).flatMap(q=>Array(4).fill({...q,titolo:id+' · rallentatore 4×'}))
+      await affianca(p,[...coppie,...lento],'prove/uscite/mondo/'+id+'-viso.ivf',60)
     }
   }
   writeFileSync(dir+'/viste.json',JSON.stringify(schede,null,2))
   if(versione==='dopo'){
     const base=JSON.parse(readFileSync('prove/uscite/mondo/prima-studio/viste.json','utf8'))
-    const chiavi=lista=>lista.map(({nome,camera,mira,luce,gesto,frame})=>[nome,camera,mira,luce,gesto,frame])
+    const chiavi=lista=>lista.map(({nome,parte,zoom,angolo,camera,mira,luce,gesto,frame})=>[nome,parte,zoom,angolo,camera,mira,luce,gesto,frame])
     assert.deepEqual(chiavi(schede),chiavi(base))
   }
   assert.deepEqual(errori,[])

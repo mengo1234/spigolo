@@ -16,3 +16,8 @@ Ramo codex/mondo-personaggi, src/viso-mio.js, prova mondo-viso.mjs sul rig di pr
 
 ## Ripresa
 Verificare 36 viste identiche sui Mac per entrambe le versioni, poi nel rifugio in partita. Esaminare in particolare i fotogrammi 100–115, il contatto fra palpebre e cornea e il momento della deglutizione. Misurare i costi sullo stesso Mac. I contatori di risorse di Three.js non costituiscono una misura di VRAM. Nessuna consegna finché manca il confronto indipendente.
+
+## Bocca e bordo delle palpebre
+La prima acquisizione su Mac 52384916141 ha superato i tre lavori e prodotto 36 viste per versione del protagonista. Sguardo da 5 a 6,5 secondo Pascal, che ha confrontato i fotogrammi 90, 105, 112. Contorno angoloso e sottile, iridi piatte, riflessi simili. Nel secondo giro integrare 90701965 e ecb95388. Le prove mondo-viso, mondo-palpebre e mondo-bocca passano insieme. Nei quattro occhi i campioni visibili scendono a zero a chiusura completa. La misura di apertura minima delle arcate è 0,328 mm fra le 438 pose.
+
+Con FILM_VISO=1 e PERSONAGGI=tu,maestro, lo studio acquisisce 50 viste e 90 fotogrammi per ciascuna base e persona. In sei viste impone alle due versioni la stessa chiusura (zero, metà, completa, a 0 e 38 gradi), azzerando le altre espressioni. Il video successivo usa la masticazione reale del rig in studio, seguita dai fotogrammi 94–120 a velocità ridotta a un quarto. Per il confronto con main copiare solo HTML e JS dello studio nell'altra copia prima di avviarne Vite. Resta separata la ripresa in partita al banco. Voto del secondo giro e pubblicazione ancora aperti.

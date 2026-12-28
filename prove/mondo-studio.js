@@ -69,7 +69,7 @@ function disegna(op={}){
   const faccia=['volto','occhi','bocca','capelli'].includes(parte)
   if(viso) {
     for(const o of tu.capo??[]) o.visible=!faccia
-    if(attivo.gesto!==gesto||frame<attivo.frame){
+    if(attivo.gesto!==gesto||frame<attivo.frame||attivo.controllo||op.chiusura!==undefined){
       viso.v.fill(0)
       viso.tempo=viso.t=0
       viso.battito=1.67
@@ -79,6 +79,12 @@ function disegna(op={}){
       attivo.frame=-1
     }
     for(let i=attivo.frame+1;i<=frame;i++) viso.passo(1/60)
+    attivo.controllo=op.chiusura!==undefined
+    if(attivo.controllo){
+      viso.v.fill(0)
+      viso.v[MOSSE.palpebre]=op.chiusura
+      for(const o of viso.teste) for(let i=0;i<viso.v.length;i++) o.morphTargetInfluences[i]=viso.v[i]
+    }
   } else for(const m of teste){
     const w=m.morphTargetInfluences
     w.fill(0)
