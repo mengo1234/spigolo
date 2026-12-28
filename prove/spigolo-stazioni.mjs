@@ -20,17 +20,26 @@ const scene = {
   // gli obblighi sul palo
   'obblighi-2m-fronte': v([-6.66, 2, 18.5], [-6.66, 2, 16.5], 50), 'obblighi-2m-lato': v([-8.6, 2, 16.7], [-6.66, 2, 16.45], 50), 'obblighi-2m-dietro': v([-6.2, 2, 14.4], [-6.66, 2, 16.4], 50), 'obblighi-20cm': v([-6.5, 1.75, 16.7], [-6.62, 1.7, 16.51], 60), 'obblighi-20cm-dietro': v([-6.42, 1.95, 16.2], [-6.6, 1.86, 16.44], 60),
   // le corsie e il cartello della tessera
-  'corsie-2m': v([-3.5, 1.7, 17.8], [-2.5, 1.2, 14.5], 60), 'corsie-lato': v([-7, 1.4, 14.6], [-4.5, 0.7, 13.6], 55), 'corsie-20cm': v([-4.33, 1.12, 15.62], [-4.56, 0.94, 15.36], 60), 'tessera-dietro': v([-1.9, 2, 13.8], [-2.5, 1.9, 15.6], 50),
+  'corsie-2m': v([-3.5, 1.7, 17.8], [-2.5, 1.2, 14.5], 60), 'corsie-lato': v([-7, 1.4, 14.6], [-4.5, 0.7, 13.6], 55), 'corsie-20cm': v([-4.33, 1.12, 15.62], [-4.56, 0.94, 15.36], 60), 'tessera-fronte': v([-5.1, 1.9, 17.1], [-5.42, 2.2, 14.7], 50), 'tessera-dietro': v([-4.8, 2, 12.6], [-5.42, 2.2, 14.7], 50),
   // la condotta bianca fra guscio e casetta
   'condotta-2m-fronte': v([5.2, 3.2, 4.8], [5.7, 4.2, 1.5], 65), 'condotta-2m-dietro': v([5.4, 2.4, -1.6], [6, 4.1, 1.5], 65), 'condotta-lato': v([12.6, 4.6, 5.4], [6.6, 4.1, 1.5], 45), 'condotta-20cm': v([5.02, 4.35, 2.42], [5.06, 4.3, 2.14], 60), 'condotta-tetto': v([8.9, 4.4, 3.5], [7.4, 3.6, 1.6], 50),
   // colonna, cartello d'imbarco, colonnina dello skipass
-  'imbarco-2m-fronte': v([-0.5, 1.9, 3.9], [0, 2.1, 1.6], 55), 'imbarco-2m-lato': v([2.2, 1.9, 1.7], [0, 2, 1.5], 55), 'imbarco-2m-dietro': v([0.7, 1.7, -0.9], [0, 1.8, 1.3], 55), 'imbarco-20cm': v([0.22, 2.36, 1.98], [0.1, 2.33, 1.74], 60), 'colonna-piede': v([1.2, 1.4, 2.8], [0, 0.35, 1.4], 45), 'skipass-2m': v([0.6, 1.5, 11.6], [0.38, 1.25, 9.9], 45), 'skipass-20cm': v([0.45, 1.45, 10.22], [0.38, 1.42, 9.94], 65),
+  'imbarco-2m-fronte': v([-0.6, 1.8, 10.6], [-0.02, 2.25, 8], 50), 'imbarco-2m-lato': v([2.2, 1.9, 8.6], [0, 2.2, 7.95], 50), 'imbarco-2m-dietro': v([0.5, 1.8, 5.7], [0, 2.2, 7.95], 50), 'colonna-2m': v([-0.5, 1.9, 3.9], [0, 2.1, 1.6], 55), 'imbarco-20cm': v([0.2, 2.3, 8.35], [0.05, 2.2, 8.02], 60), 'imbarco-dalla-fila': v([-3.5, 1.62, 13.6], [-1.2, 1.9, 8], 50), 'colonna-piede': v([1.2, 1.4, 2.8], [0, 0.35, 1.4], 45), 'skipass-2m': v([0.6, 1.5, 11.6], [0.38, 1.25, 9.9], 45), 'skipass-20cm': v([0.45, 1.45, 10.22], [0.38, 1.42, 9.94], 65),
   // nomi e scarichi
-  'nome-sinistra': v([-13, 3.4, 3], [-4.3, 4, -0.8], 40), 'nome-destra': v([14, 5.4, -7], [4.3, 4, -2], 40), 'casetta-nome': v([4.4, 2.2, 4.3], [6.25, 2.65, 3.1], 55), 'casetta-dietro': v([10.6, 1.8, -5], [8.3, 1.6, -2.1], 55), 'casetta-pluviale': v([12.4, 1.7, 6.9], [10, 1.7, 4.9], 55), 'casotto-dietro': v([-10.4, 1.7, 3.4], [-8, 1.5, 1], 55),
+  'nome-sinistra': v([-10.2, 4.7, 5.4], [-4.3, 4, -0.8], 45), 'nome-destra': v([14, 5.4, -7], [4.3, 4, -2], 40), 'casetta-nome': v([4.4, 2.2, 4.3], [6.25, 2.65, 3.1], 55), 'casetta-dietro': v([10.6, 1.8, -5], [8.3, 1.6, -2.1], 55), 'casetta-pluviale': v([12.4, 1.7, 6.9], [10, 1.7, 4.9], 55), 'casotto-dietro': v([-9, 1.8, 5.6], [-7.9, 1.6, 1], 55), 'casotto-fronte': v([-3.4, 1.8, 4.8], [-5.6, 1.4, 0.6], 55), 'casetta-lato': v([14.6, 1.8, 4.2], [10, 1.5, 1], 50),
   // le travi all'uscita
   'uscita-lato': v([7.5, 3.4, -13.5], [1, 3.6, -10], 50), 'uscita-2m': v([4.2, 3.9, -10.6], [2.3, 4, -10.1], 55), 'uscita-piede': v([1.5, 1.5, -13], [0, 0.4, -10.9], 45),
 }
-const cartella = join(process.env.USCITE || 'prove/uscite/spigolo-stazioni', quando), nomi = chieste.length ? chieste : Object.keys(scene)
+// Il gioco vero, tutto: montagne, bosco, tempo, gente in fila, chi gioca. qui e verso: dove sta e dove guarda chi gioca (x, z di stazione);
+// v: se scia davvero, e allora la camera è quella del gioco; occhio: se no, camera ferma [da, a, gradi].
+const vero = {
+  'vero-arrivo': { qui: [-27, 37], verso: [-3.6, 17], v: 7, sec: 2.6, ora: 11 }, 'vero-arrivo-vicino': { qui: [-18, 30], verso: [-3.6, 15], v: 5, sec: 2.6, ora: 11 },
+  'vero-coda': { qui: [-1.46, 18.6], verso: [-1.46, 9], ora: 11, occhio: [[-3.4, 2.5, 23.6], [-2, 1.7, 9], 58] }, 'vero-varchi': { qui: [-1.46, 12.2], verso: [-1.46, 4], ora: 11, occhio: [[-1.9, 2.15, 15.2], [-2.3, 1.7, 4], 62] },
+  'vero-imbarco': { qui: [5.5, 13], verso: [-2, 4], ora: 11, occhio: [[3.6, 2.1, 9.2], [-2.6, 1.5, 3.4], 62] }, 'vero-lato': { qui: [-9, 22], verso: [-3, 12], ora: 14.5, occhio: [[-13.5, 3.2, 25], [-1, 2.4, 6], 55] }, 'vero-casetta': { qui: [15, 9], verso: [9, 3], ora: 14.5, occhio: [[14.4, 2.3, 9.6], [7, 2, 0.5], 58] },
+  'vero-sera': { qui: [-1.46, 18.6], verso: [-1.46, 9], ora: 18.4, occhio: [[-4.6, 2.5, 25], [-1.6, 2.4, 6], 58] }, 'vero-sera-imbarco': { qui: [5.5, 13], verso: [-2, 4], ora: 18.4, occhio: [[3.6, 2.1, 9.2], [-2.6, 1.7, 3], 62] },
+  'vero-nevicata': { qui: [-1.46, 18.6], verso: [-1.46, 9], ora: 13, meteo: 'nevicata', neve: 0.6, occhio: [[-4.6, 2.5, 25], [-1.6, 2.2, 6], 58] },
+}
+const cartella = join(process.env.USCITE || 'prove/uscite/spigolo-stazioni', quando), nomi = (chieste.length ? chieste : Object.keys(scene)).filter((n) => !Object.hasOwn(vero, n)), nomiVeri = chieste.length ? chieste.filter((n) => Object.hasOwn(vero, n)) : Object.keys(vero)
 for (const n of nomi) if (!Object.hasOwn(scene, n)) throw Error('Vista sconosciuta ' + n)
 mkdirSync(cartella, { recursive: true })
 const E = process.env
@@ -40,6 +49,8 @@ const browser = await puppeteer.launch({
   args: ['--no-sandbox', '--use-angle=' + (E.ANGOLO || 'swiftshader'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 })
 try {
+  const viste = {}, veri = {}; let dati = null
+  if (nomi.length) {
   const p = await browser.newPage(), errori = [], t0 = Date.now()
   p.on('pageerror', e => errori.push(e.stack || e.message))
   p.on('console', m => {
@@ -48,7 +59,7 @@ try {
   await p.setViewport({ width: +(E.L || 900), height: +(E.A || 600) })
   await p.goto('http://127.0.0.1:' + (E.PORTA || 5410) + '/prove/marche.html?atlante')
   await p.waitForFunction('window.pronto')
-  const dati = await p.evaluate(async (livello, linee) => {
+  dati = await p.evaluate(async (livello, linee) => {
     const base = document.createElement('base')
     base.href = location.origin + '/'
     document.head.prepend(base)
@@ -135,8 +146,9 @@ try {
       quartiere.aggiorna(locali.valle.position.x, locali.valle.position.z, true)
       montate[nome] = { locali, imp, quartiere, gruppo }
       // Estratti di terreno a passo 2,5 m, registrati sulla stessa griglia dei tasselli di gioco.
+      // Vicino alla stazione la griglia è a 1,25 m, come il manto vicino del gioco: è la quota su cui si posa la neve attorno ai piedi.
       for (const { position: c } of locali.ingresso ? [locali.ingresso, locali.monte] : [locali.valle, locali.monte]) {
-        const g = new T.PlaneGeometry(200, 200, 80, 80).rotateX(-Math.PI / 2)
+        const g = new T.PlaneGeometry(200, 200, 160, 160).rotateX(-Math.PI / 2)
         const X = ap.min[0] + 2.5 * Math.round((c.x - ap.min[0]) / 2.5)
         const Z = ap.min[1] + 2.5 * Math.round((c.z - ap.min[1]) / 2.5)
         const p = g.attributes.position
@@ -182,7 +194,6 @@ try {
     return linee.length === 1 ? origini(montate[linee[0]].locali) : Object.fromEntries(linee.map(n => [n, origini(montate[n].locali)]))
   }, E.LIVELLO || 'ultra', [...new Set(nomi.map(n => scene[n][4] || 'Racines-Giovo'))])
   console.log('Stazioni montate in', ((Date.now() - t0) / 1000).toFixed(1), 's', dati)
-  const viste = {}
   for (const nome of nomi) {
     const { foto, ...misure } = await p.evaluate(q => window.vedi(q), scene[nome])
     if (errori.length) throw Error(errori.join('\n'))
@@ -190,5 +201,38 @@ try {
     viste[nome] = misure
     console.log(nome, misure.triangoli, 'triangoli,', misure.chiamate, 'chiamate')
   }
-  writeFileSync(join(cartella, 'misure.json'), JSON.stringify({ quando, livello: E.LIVELLO || 'ultra', origini: dati, viste }, null, 2))
+  await p.close()
+  }
+  let rotti = 0
+  if (nomiVeri.length) {
+    const p = await browser.newPage(); await p.setViewport({ width: 1280, height: 800 })
+    p.on('pageerror', (e) => { rotti++; console.log('ERR', e.message) }); p.on('console', (m) => /shader error|GL_INVALID|VALIDATE_STATUS/i.test(m.text()) && (rotti++, console.log('·', m.text().slice(0, 600))))
+    await p.goto(`http://127.0.0.1:${E.PORTA || 5410}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 200000 })
+    await p.evaluate((n) => { const sc = window.__s.scena; sc.scegli(n); sc.bloccaQualita = true; document.getElementById('giretto').click() }, E.LIVELLO || 'ultra')
+    await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 300000 })
+    await p.waitForFunction("!document.body.classList.contains('sipario')", { timeout: 300000 })
+    for (const nome of nomiVeri) try {
+      const { foto, ...m } = await p.evaluate(async (q, livello) => {
+        const { S, scena: sc } = window.__s, M = sc.ap, d = sc.d, c = sc.c, { qualita } = await import('/src/qualita.js'), { posaIdeale } = await import('/src/sciatore.js'), { finito } = await import('/src/fabbrica.js')
+        S.fase = 'foto'; const passo = (sc.passoVero ??= sc.passo.bind(sc)); sc.passo = () => {}; sc.scegli(livello); sc.bloccaQualita = true
+        const imp = M.impianti.find((i) => i.nome === 'Saxner'), st = imp.stazioni[0].S, L = (x, y, z) => st.localToWorld(c.position.clone().set(x, y, z)); st.updateWorldMatrix(true, false)
+        const A = L(q.qui[0], 0, q.qui[1]), B = L(q.verso[0], 0, q.verso[1]), rotta = Math.atan2(B.x - A.x, A.z - B.z), dt = 1 / 30, dormi = (ms) => new Promise((r) => setTimeout(r, ms))
+        M.cielo.auto = false; M.cielo.ora(q.ora, 0); M.cielo.meteo(q.meteo ?? 'sereno', 0)
+        const posto = () => { d.metti(A.x, A.z, rotta); d.caduta = null; d.v = q.v ?? 0; d.immune = 0 }, nevica = () => q.neve && M.nevicata.imposta({ posata: q.neve, addosso: q.neve, pista: q.neve, fuori: q.neve })
+        const guarda = () => { if (!q.occhio) return; const [a, b, f] = q.occhio; c.position.copy(L(...a)); c.position.y = Math.max(c.position.y, M.altezza(c.position.x, c.position.z) + 1.1); c.lookAt(L(...b)); c.fov = f; c.updateProjectionMatrix(); c.updateMatrixWorld() }
+        const avanti = async (n, scia) => { for (let k = 0; k < n; k++) { if (scia) d.passo(posaIdeale(0), dt); else if (!q.v) { d.x = A.x; d.z = A.z; d.rotta = rotta; d.v = 0 } nevica(); passo(dt, posaIdeale(0)); guarda(); if (k % 6 === 5) await dormi(5) } }
+        posto(); M.prepara(A.x, A.z); await M.pronto; M.prepara(A.x, A.z); posto(); sc.salta = true; passo(dt, posaIdeale(0)); sc.salta = false; await imp.vivi?.pronti
+        // si aspetta quello che aspetta chi gioca: forme della fabbrica, ombre d'angolo, gente vestita
+        const inizio = performance.now(); let manca = 1; while (performance.now() - inizio < 40000 && (manca || performance.now() - inizio < 6000)) { posto(); await avanti(4, false); await Promise.race([finito(), dormi(400)]); manca = 0; st.traverse((o) => { if (o.isMesh && o.geometry.attributes.mat && !o.material.transparent && !o.geometry.attributes.ao) manca++ }) }
+        posto(); await avanti(q.v ? Math.round(q.sec / dt) : 75, !!q.v)
+        guarda(); M.suolo.aggiorna(d.x, d.z, true); const y = M.altezza(d.x, d.z); M.ombre.aggiorna(c, d.x, y, d.z, true); const info = sc.r.info, auto = info.autoReset; sc.ritrae(); info.autoReset = false; info.reset(); sc.ritrae(); const conto = { triangoli: info.render.triangles, chiamate: info.render.calls }; info.autoReset = auto
+        const foto = sc.r.domElement.toDataURL('image/jpeg', 0.93).split(',')[1], P = st.worldToLocal(c.position.clone().set(d.x, d.y ?? y, d.z))
+        return { foto, livello: qualita.livello, scelta: sc.scelta, schermo: [sc.r.domElement.width, sc.r.domElement.height], ...conto, manca, attesa: Math.round((performance.now() - inizio) / 1000), gioca: [+P.x.toFixed(2), +P.z.toFixed(2)], caduto: !!d.caduta, v: +(d.v * 3.6).toFixed(1), ora: q.ora, meteo: M.cielo.nome, camera: st.worldToLocal(c.position.clone()).toArray().map((n) => +n.toFixed(2)) }
+      }, vero[nome], E.LIVELLO || 'ultra')
+      writeFileSync(join(cartella, nome + '.jpg'), Buffer.from(foto, 'base64')); veri[nome] = m; console.log(nome, JSON.stringify(m))
+      if (m.livello !== (E.LIVELLO || 'ultra') || m.scelta !== m.livello) { rotti++; console.log('NO  non è', E.LIVELLO || 'ultra', 'ma', m.livello) }
+    } catch (e) { rotti++; console.log('NO ', nome, e.message) }
+  }
+  writeFileSync(join(cartella, 'misure.json'), JSON.stringify({ quando, livello: E.LIVELLO || 'ultra', origini: dati, viste, veri }, null, 2))
+  if (rotti) { console.log(rotti, 'cose rotte nel gioco vero'); process.exitCode = 1 }
 } finally { await browser.close() }
