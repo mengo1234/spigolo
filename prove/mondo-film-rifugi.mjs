@@ -1,6 +1,7 @@
 // Il server seleziona la revisione. Anche nella prova "prima" tutti i moduli
 // del gioco sono importati nella pagina, mai dalla copia Node del dopo.
-import { writeFileSync } from 'node:fs'
+import { affianca } from './mondo-video.mjs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { OROLOGIO } from './orologio.js'
 
@@ -14,14 +15,15 @@ for (const ambiente of ['gioco','studio']) for (const tema of ['panca','soccorre
     const nome = [ambiente,tema,luce].join('-')
     const secondi = tema === 'panca' ? 12 : 9
     const fermi = tema === 'panca' ? [0,2,4,5.6,8] : [0,1.5,4,6.2,8]
-    const tempi = Array.from({length:secondi*10},(_,i)=>i/10)
-    piani.push({ambiente,tema,luce,ora,nome,tempi:luce==='giorno'?tempi:fermi})
+    const fps=ambiente==='gioco'?30:10
+    const tempi = Array.from({length:secondi*fps},(_,i)=>i/fps)
+    piani.push({ambiente,tema,luce,ora,nome,fps,tempi:luce==='giorno'?tempi:fermi})
   }
 }
-const nomeFoto = (p,t) => prefisso+p.nome+'-'+String(Math.round(t*10)).padStart(3,'0')+'.jpg'
+const nomeFoto = (p,t) => prefisso+p.nome+'-'+String(Math.round(t*p.fps)).padStart(3,'0')+'.jpg'
 if (modo === '--secco') {
   const nomi = piani.flatMap(p=>p.tempi.map(t=>nomeFoto(p,t)))
-  assert.equal(new Set(nomi).size,440)
+  assert.equal(new Set(nomi).size,860)
   assert.equal(E.LIVELLO,'ultra')
   assert.equal(E.SU,'spento')
   console.log(base, E.ANGOLO, nomi.length, nomi[0], nomi.at(-1))
@@ -117,6 +119,9 @@ async function prepara(gioco, seme) {
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld(true)
   }
+  const sonda=document.createElement('canvas')
+  sonda.width=32
+  sonda.height=18
   const ora=window.tempoReale
   function disegna(render) {
     inquadra()
@@ -125,7 +130,15 @@ async function prepara(gioco, seme) {
     const inizio=ora()
     render()
     ms=ora()-inizio
-    if (scatto) scatto=tela.toDataURL('image/jpeg',.94)
+    if (scatto) {
+      if (r.getContext().isContextLost()) throw Error('Contesto WebGL perso')
+      // Campioni della scena appena resa, prima della cancellazione del buffer.
+      const ctx=sonda.getContext('2d',{willReadFrequently:true})
+      ctx.drawImage(tela,0,0,32,18)
+      const pixel=ctx.getImageData(0,0,32,18).data
+      if (!pixel.some((v,i)=>i%4!==3 && v>12)) throw Error('Scena nera')
+      scatto=tela.toDataURL('image/jpeg',.94)
+    }
   }
   if (gioco) {
     const scorri=s.scorri.bind(s), ritrae=s.ritrae.bind(s)
@@ -221,16 +234,24 @@ async function prepara(gioco, seme) {
 const {default:puppeteer}=await import('puppeteer-core')
 const browser=await puppeteer.launch({executablePath:E.CHROME,headless:true,protocolTimeout:600000,
   args:['--enable-gpu','--ignore-gpu-blocklist','--use-angle='+(E.ANGOLO||'metal'),'--autoplay-policy=no-user-gesture-required']})
+const frames='prove/uscite/mondo/sequenze/'
+mkdirSync(frames,{recursive:true})
 let seme
 try {
   for (const ambiente of ['gioco','studio']) {
     const gioco=ambiente==='gioco'
     const page=await browser.newPage()
-    page.on('pageerror',e=>console.error(ambiente,e.message))
+    const errori=[]
+    page.on('pageerror',e=>{errori.push(e.message); console.error(ambiente,e.message)})
     await page.setViewport({width:1600,height:900,deviceScaleFactor:1})
     page.setDefaultTimeout(280000)
     await page.evaluateOnNewDocument(()=>{window.tempoReale=performance.now.bind(performance)})
-    if(gioco) await page.evaluateOnNewDocument(OROLOGIO)
+    if(gioco) {
+      await page.evaluateOnNewDocument(OROLOGIO)
+      await page.evaluateOnNewDocument(()=>localStorage.setItem('spigolo',JSON.stringify({
+        pratico:true,scelto:true,modo:'joystick',attrezzo:'sci',voce:false,qualita:'ultra',opz:{upscaling:'spento'}
+      })))
+    }
     await page.goto(base+(gioco?'/':'/prove/persone-studio.html'),{waitUntil:'domcontentloaded'})
     if(gioco) {
       await page.waitForFunction('document.body.dataset.vivo')
@@ -264,16 +285,33 @@ try {
         await page.evaluate(()=>window.fotoRifugi(-1))
         if (gioco) await new Promise(resolve=>setTimeout(resolve,35))
       }
-      const campioni=[]
+      const campioni=[], coppie=[]
+      const giorno=piano.luce==='giorno'
+      if(versione==='dopo'){
+        const prima=JSON.parse(readFileSync('prove/uscite/mondo/prima-'+piano.nome+'.json','utf8'))
+        assert.deepEqual(prima.piano,piano)
+        assert.deepEqual(prima.vista,vista)
+      }
       for(const t of piano.tempi) {
         const {jpg,...dati}=await page.evaluate(t=>window.fotoRifugi(t),t)
         const foto=Buffer.from(jpg,'base64')
         assert.ok(foto.length>5000 && foto[0]===255 && foto[1]===216)
-        writeFileSync(nomeFoto(piano,t),foto)
+        const nome=nomeFoto(piano,t)
+        if (!giorno || Number.isInteger(t) || Math.round(t*piano.fps)===piano.tempi.length-1)
+          writeFileSync(nome,foto)
+        if (giorno) {
+          const parte=nome.slice(prefisso.length)
+          writeFileSync(frames+versione+'-'+parte,foto)
+          coppie.push({prima:frames+'prima-'+parte,dopo:frames+'dopo-'+parte,
+            titolo:(piano.tema==='panca'?'Conversazione':'Soccorso')+' · '+ambiente})
+        }
         campioni.push(dati)
       }
       writeFileSync(prefisso+piano.nome+'.json',JSON.stringify({piano,vista,campioni},null,2))
       console.log(piano.nome,campioni.length,'JPG',campioni[0])
+      assert.deepEqual(errori,[])
+      if(giorno && versione==='dopo')
+        await affianca(page,coppie,'prove/uscite/mondo/'+piano.nome+'.ivf',piano.fps)
     }
     await page.close()
   }
