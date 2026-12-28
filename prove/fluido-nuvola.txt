@@ -1,10 +1,10 @@
-# chi cambia l'immagine quando i programmi sono cuciti, e che cosa costano gli alberi vicini
+# l'ombra di chi scia: c'è prima di cucire, dopo, e tornando indietro?
 # apre leggera
-G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1280x720
+G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1280x720 LIVELLO=leggera APRE=leggera
 due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
 case $GRUPPO in
-1) export LIVELLO=leggera APRE=leggera POSTI=festa; due $G fusione x;;
-2) export LIVELLO=alta APRE=alta POSTI=festa; due $G fusione x;;
-3) export LIVELLO=media APRE=leggera POSTI=stazione,festa; due $G fusione x;;
-4) export LIVELLO=alta APRE=alta POSTI=veloce,saxner; due $G fusione x;;
+1) POSTI=festa due $G ombratuta x;;
+2) POSTI=saxner due $G ombratuta x;;
+3) POSTI=stazione due $G ombratuta x;;
+4) export LIVELLO=media APRE=media; POSTI=festa due $G ombratuta x;;
 esac
