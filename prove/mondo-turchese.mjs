@@ -195,6 +195,35 @@ async function prepara({ id, panni }) {
     if (r.getContext().isContextLost()) throw Error('Contesto WebGL perso')
     return { vista, costo, jpeg:r.domElement.toDataURL('image/jpeg',.96).split(',')[1] }
   }
+  // Vista ortogonale alla direzione di discesa, sullo stesso identico
+  // fotogramma. Non avanzare né la simulazione né i pesi della posa.
+  window.profilo = (vista, verso, modo) => {
+    const originale = c.position.clone(), rotazione = c.quaternion.clone()
+    const mira = originale.clone().fromArray(vista,3)
+    const delta = originale.clone().sub(mira)
+    const g = modo === 'corpo' ? n.corpoVero.maglie[n.corpoVero.L] : n.maglie[0]
+    const dopo = g.onAfterRender
+    let vistaInCamera = false
+    g.onAfterRender = function (...args) {
+      if (args[2] === c) vistaInCamera = true
+      dopo.apply(this,args)
+    }
+    try {
+      mira.y -= .16
+      c.position.set(verso*delta.z,0,-verso*delta.x).setLength(2).add(mira)
+      c.lookAt(mira)
+      c.updateMatrixWorld()
+      sc.ritrae()
+      if (!vistaInCamera || r.getContext().isContextLost()) throw Error('Profilo assente')
+      return { binario:[...mira.toArray(),...c.position.toArray()],
+        jpeg:r.domElement.toDataURL('image/jpeg',.96).split(',')[1] }
+    } finally {
+      g.onAfterRender = dopo
+      c.position.copy(originale)
+      c.quaternion.copy(rotazione)
+      c.updateMatrixWorld()
+    }
+  }
   const effettivi = panniPista(id,taglia)
   return { id, taglia, pista, fov:c.fov, tela:[r.domElement.width,r.domElement.height],
     panni:Object.fromEntries(Object.keys(panni).map(k => [k,effettivi[k]])) }
@@ -262,6 +291,18 @@ async function foto(versione) {
       }
       for (const passo of moto) {
         const jpg = await scatta(12,passo,4,passo.f === 0)
+        if (passo.f === 45 || passo.f === 135) {
+          const verso = passo.f === 45 ? 1 : -1
+          const { binario, jpeg } = await p.evaluate((...args) => window.profilo(...args),viste.at(-1),verso,modo)
+          const nomeProfilo = base+'-profilo-'+passo.f
+          assert(binario.every(Number.isFinite))
+          assert(Math.abs(Math.hypot(...binario.slice(3).map((v,i)=>v-binario[i]))-2) < 1e-6)
+          if (prima) assert.deepEqual(binario,JSON.parse(readFileSync(out+'prima'+nomeProfilo+'.json','utf8')))
+          const profilo = Buffer.from(jpeg,'base64')
+          assert(profilo.length > 2000 && profilo.readUInt16BE() === 0xffd8)
+          writeFileSync(out+versione+nomeProfilo+'.json',JSON.stringify(binario))
+          writeFileSync(out+versione+nomeProfilo+'.jpg',profilo)
+        }
         const nome = base+'-moto-' + String(passo.f).padStart(3,'0') + '.jpg'
         writeFileSync(frames + versione + nome,jpg)
         if (passo.f % 45 === 0) writeFileSync(out + versione + nome,jpg)

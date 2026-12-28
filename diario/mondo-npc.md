@@ -20,3 +20,4 @@ Incroci 31/615, di cui 27 cadute, 3 tavola e 1 allaccio, transizioni 0/360. Cost
 
 ## Quarto candidato sulla base 7d16bf23
 Ridotte le sezioni aggiuntive meno utili fuori dalla compressione lombare, conservate tutte le fasce originali. 576 triangoli del busto contro 684 al terzo giro e 396 su main. Ombra diffusa delle pieghe sul dorso in atlante, raccordo centrale libero. Controllo breve taglia 2 passato su 171 campioni, 44232 facce, area minima 69,53 mm². Rifare il giro completo Mac con il pantalone dopo la revisione del lavoro di Plato.
+Integrato ffe665f3. Rivedere cuciture e pesi reali, il primo test non applicava tutti i pesi di curva. Aggiunta al copione una vista di profilo a due metri, subito dopo i fotogrammi 45 e 135, senza avanzare la posa. La prova verifica posizione della camera e passaggio della maglia nella camera principale. Nuove immagini ancora da acquisire.
