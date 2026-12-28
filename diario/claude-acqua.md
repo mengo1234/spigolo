@@ -1,0 +1,54 @@
+# Claude · acqua, nuoto e gelo
+
+Ramo `claude/spigolo-acqua`, incarico in `diario/claude-incarichi/acqua.md`. **Niente di questo è stato ancora visto in partita**: ci sono prove Node con la fisica e il rilievo veri e uno scheletro disegnato di profilo. Aspetto, luce, schiuma, brina e camera vanno guardati nel giro Mac.
+
+## Com'era prima
+- **Sci e tavola.** Sul laghetto il ghiaccio cedeva, partiva una finta caduta di 1,7 s e poi si ricompariva a riva (teletrasporto).
+- **A piedi.** In acqua non si entrava: il bordo era un ostacolo.
+- **Motoslitta.** Planava con una soglia secca a 9,5 m/s: sopra stava su, sotto affondava in circa 2,7 s.
+- **Gatto.** Affondava in circa 3,5 s. In tutti e due i casi si veniva sbalzati fuori e il mezzo spariva.
+- Dopo il bagno non restava niente: né vestiti bagnati, né freddo.
+
+## Com'è adesso
+- **Surfata** (`src/sull-acqua.js`). L'immersione segue la portanza, che cresce col quadrato della velocità: nessuna soglia. Conta l'assetto, si sterza poco, la tavola porta di più. Scia, spruzzi, uscita sciando dall'altra riva.
+- **Nuoto** (`src/nuoto.js`). Tonfo, riemersione, bracciate in ogni direzione, mani sull'orlo, spinta, pancia, ginocchio, in piedi. Senza comandi per 5 s, o a forze finite, si torna a riva da soli. Sci, bastoni e tavola galleggiano fino a riva e si raccolgono con le regole di `sci-lasciati.js`.
+- **Mezzi** (`src/peso.js`, `src/guidare.js`). Si inclina, si allaga, il motore muore, va a fondo. Si scende quando si vuole col tasto di sempre; se l'acqua arriva al sedile si esce comunque. L'autista che non sei tu finisce sempre a riva.
+- **Gelo** (`src/gelo.js`). Tinte più scure, gocce, brina (la neve di `neve-addosso.js`), braccia strette, tremito solo nel corpo e mai nella camera, passo più lento al massimo del 25%.
+- Spento in giro dimostrativo, primi passi, scuola e gare: lì resta il vecchio ripiego.
+
+## Misure (`node prove/acqua.mjs [sci|tavola|piedi|mezzi|gelo|gente|attrezzi]`)
+| Che cosa | Risultato |
+|---|---|
+| Sci, metri d'acqua a 4 / 8 / 14 / 20 m/s | 2,9 / 8,3 / 37,9 / 70,7 a 60 Hz; a 30 e 120 Hz cambia meno dell'1,5% |
+| Tavola, stesse velocità | 3,2 / 13,6 / 46,9 / 79,9 |
+| Traversate a 21 m/s, dritti e di sbieco | sci 57 su 96, tavola 62 su 96; si arriva a riva a circa 9 m/s |
+| A nuoto da 86 punti del contorno e rientro a piedi | tutti a terra, in media 12–13 s, il peggiore 17 |
+| A nuoto da 27 punti sparsi nel lago | tutti fuori, in media 16 s, il peggiore 33; senza toccare niente 36 e 73 |
+| Dal centro senza forze | 88 s |
+| Dal cedimento all'uscita forzata | motoslitta 3,8–4,3 s, gatto 10,5–12,9 s, uguale a 30, 60 e 120 Hz |
+| Usciti subito dal mezzo | a riva in media in 13,7 s, il peggiore 23,2 |
+| Quanto dura il gelo | da fermi 318 s, muovendosi 99, al sole 75, in rifugio 24 |
+| Velocità a piedi da congelati | 1,5 m/s invece di 2,0; la svolta non cambia |
+| Attrezzi | 43 paia su 43 ritrovate, mai a più di 6,8 m dall'acqua |
+| Gente, bambini, scuola | 4854 punti del lago tutti chiusi per loro |
+| Continuità del corpo | nessun punto oltre 7,7 m/s; nuotando la testa resta almeno 4 cm sopra l'acqua |
+| Costo di un passo sull'acqua | circa 7 µs con gli sci e con la tavola (fino a 20 col PC occupato) |
+
+La motoslitta a tutto gas da 14 m/s attraversa il lago; una delle 16 partenze a 3 m/s non cede entro la prova.
+
+## Righe nei file condivisi
+- `src/libero.js`, in testa a `DiscesaLibera.passo`: `if (this.mondo.lago?.passo(this, m, dt)) return`. Nient'altro. `fisica.js` e `main.js` non sono toccati.
+
+## Agganci richiesti
+- **A chi ha `atleta.js`**: oggi `gelo.js` scurisce la tuta entrando nelle uniformi del materiale (`cG`, `cS`, `cP`, `cL`), e se cambiano nome smette di funzionare senza errori. Proposta: `bagnata(k) { for (const c of tinte) c.value.copy(base).multiplyScalar(1 - 0.5 * k) }`, che chiamerei da `Gelo.colora`.
+- **A chi ha `sciatore.js` / `anima.js`**: per la posa sugli sci `gelo.js` avvolge `d.vesti`. Basterebbe una riga dopo la posa: `mondo.lago?.gelo.posa(p, d)`; poi tolgo l'avvolgimento.
+- **A chi ha le armi**: «mani meno pronte» per ora è solo nella posa. Proposta: moltiplicare l'oscillazione della mira per `1 + 1.5 * (mondo.lago?.gelo.tremore ?? 0)`.
+- **A Claude audio**: suoni per i fatti `acqua` e `gelo` (tabella in `MONDO_VIVO.md`): planata, tonfo, riemersione, motore che muore, denti che battono.
+- **A Claude schermo**: se serve una scritta, i fatti giusti sono `acqua: cede` (esci!) e `gelo: brina` (cerca un rifugio).
+- **Alla regia**: giro Mac con `prove/spigolo-acqua.mjs prima|dopo`. Qui ne è stata controllata solo la sintassi: può servire un ritocco al primo giro.
+
+## Limiti
+- Riguarda il laghetto: nei torrenti di `acqua.js` non si nuota.
+- Nella prova la ricerca del varco a piedi e il nuoto usano comandi simulati, non quelli del corpo né un joystick vero.
+- Sulla riva ripida ci si arrampica entro 7 m dall'acqua anche dove altrove si scivolerebbe: è voluto, per non restare chiusi sotto l'argine.
+- Per sbaglio ho lanciato sul PC `prove/fiato.mjs` intera, che apre Chrome: si è fermata subito perché non c'era il server. La parte di soli conti (`fiato.mjs conti`) passa; quella in partita non è stata provata.

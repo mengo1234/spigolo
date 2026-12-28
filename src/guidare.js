@@ -57,7 +57,7 @@ export class Mezzi {
     if (dentro || this.q || this.tiene) { if (this.tiene && !giu.has('usa')) this.tiene = false; for (const S of [premuti, lasciati]) for (const k of ['usa', 'salto', 'trick', 'parla', 'spara', 'mira', 'zaino', 'rifai']) S.delete(k); giu.delete('mira'); giu.delete('usa'); giu.delete('trick'); giu.delete('salto') }
   }
   /** Il tasto usa, o il dito sul cartellino. */
-  usa() { if (this.cannone.e) return this.cannone.lascia(); if (!this.q && !this.puo && this.spara) return this.cannone.prendi(this.spara); if (this.fase === 'guida') { if (this.q.f.aria) return; if (Math.abs(this.q.f.v) > 7) { this.A?.avviso?.('Troppo veloce per scendere', 'occhio', 1300); return } this.scendi() } else if (!this.q && this.puo) this.sali(this.puo) }
+  usa() { if (this.cannone.e) return this.cannone.lascia(); if (!this.q && !this.puo && this.spara) return this.cannone.prendi(this.spara); if (this.fase === 'guida') { if (this.q.f.aria) return; if (Math.abs(this.q.f.v) > 7 && !this.q.rotto) { this.A?.avviso?.('Troppo veloce per scendere', 'occhio', 1300); return } this.scendi() } else if (!this.q && this.puo) this.sali(this.puo) }
 
   // ───────── Salire e scendere
   sveglia(q) {
@@ -77,7 +77,7 @@ export class Mezzi {
   /** Il posto libero accanto al mezzo dove mettere i piedi. */
   accanto() {
     const f = this.q.f, G = this.q.T.di === 'gatto', L = G ? 3.0 : 1.25, s = Math.sin(f.rotta), c = Math.cos(f.rotta)
-    for (const [la, av] of [[this.lato, 0.2], [-this.lato, 0.2], [this.lato, -1.5], [-this.lato, -1.5], [0, G ? -1.9 : -2], [0, G ? 2 : 1.9]]) { const x = f.x + c * la * L + s * av * (la ? 1 : 1.4), z = f.z + s * la * L - c * av * (la ? 1 : 1.4); if (!this.urtoFisso(x, z) && !this.ingombra(x, z, null)) return [x, z] }
+    for (const [la, av] of [[this.lato, 0.2], [-this.lato, 0.2], [this.lato, -1.5], [-this.lato, -1.5], [0, G ? -1.9 : -2], [0, G ? 2 : 1.9]]) { const x = f.x + c * la * L + s * av * (la ? 1 : 1.4), z = f.z + s * la * L - c * av * (la ? 1 : 1.4), u = this.urtoFisso(x, z); if ((!u || this.peso.lago.suoUrto(u)) && !this.ingombra(x, z, null)) return [x, z] }
     return [f.x + c * L * this.lato, f.z + s * L * this.lato]
   }
   /** Giù dal mezzo: con le proprie gambe, o sbalzati (`sbalzato`: { v, dx, dz }). */
@@ -85,7 +85,7 @@ export class Mezzi {
     const q = this.q, d = this.d, G = this.giro, [x, z] = this.accanto(), rotta = q.f.rotta; this.q = null; this.fase = ''; G.mezzo = null; document.body.classList.remove('guida'); q.x = q.f.x; q.z = q.f.z; q.giro = Math.PI - q.f.rotta
     d.metti(x, z, sbalzato ? Math.atan2(sbalzato.dx, -sbalzato.dz) : rotta); d.v = 0; d.immune = 0; d.mezzo = null; if (this.sc) { this.sc.posaPrima = null; for (const P of this.sc.tu.piedi) if (P.userData.sci) P.userData.sci.visible = true }
     const aPiedi = this.M.pedone?.esce?.() // salito camminando: si scende camminando, gli sci restano dove li hai lasciati
-    if (sbalzato) { d.v = Math.min(14, sbalzato.v); if (!cadi(d, 'scontro', 1)) d.v = 1 } else if (!aPiedi && d.attrezzo !== 'tavola') G.staccati(-1); this.ricorda()
+    if (sbalzato) { d.v = Math.min(14, sbalzato.v); if (!cadi(d, 'scontro', 1)) d.v = 1 } else if (!aPiedi && this.peso.lago.vale && this.peso.lago.aperta(x, z)) this.peso.lago.tuffa(d, { da: 'mezzo', giu: 1.2 }); else if (!aPiedi && d.attrezzo !== 'tavola') G.staccati(-1); this.ricorda()
   }
   /** Se qualcosa porta via chi guida (cartina, impianto): il mezzo resta dov'è. */
   molla() { const q = this.q; if (!q) return; this.motore?.spegni(); this.motore = null; this.q = null; this.fase = ''; this.giro.mezzo = null; if (this.d) { this.d.mezzo = null; this.d.immune = 0 } q.x = q.f.x; q.z = q.f.z; q.giro = Math.PI - q.f.rotta; document.body.classList.remove('guida'); if (this.sc) for (const P of this.sc.tu.piedi) if (P.userData.sci) P.userData.sci.visible = true; if (this.sc) this.sc.posaPrima = null; const P = this.M.pedone; if (P?.dentro) { P.monta(); P.tornano?.() } this.ricorda() }
@@ -116,14 +116,14 @@ export class Mezzi {
     else if (this.fase === 'scende') { if (this.t > REGOLE_GUIDA.scende) return this.fuori() }
     else { const acceso = this.t > REGOLE_GUIDA.avvia && q.motore, forza = 0.55 + 0.45 * limita(q.vita * 1.6, 0, 1); gas = acceso ? limita(c.gas, -1, 1) * forza : 0; sterzo = limita(c.sterzo + (q.storto ?? 0), -1, 1); freno = !G && c.freno; }
     const chiuso = this.urti.salva(q, dt); if (chiuso * gas > 0) gas = 0
-    this.peso.occhio = f.y; if (this.fase !== 'raddrizza' && !f.giu) { f.passo(dt, { gas, sterzo, freno, carico: G ? this.lama.carico + (this.lama.cose.massa + this.lama.cose.spinge) / 380 : 0 }); this.urti.passo(q, x0, z0, dt, true) }
+    this.peso.occhio = f.y; if (this.fase !== 'raddrizza' && !f.giu && !q.rotto) { f.passo(dt, { gas, sterzo, freno, carico: G ? this.lama.carico + (this.lama.cose.massa + this.lama.cose.spinge) / 380 : 0 }); this.urti.passo(q, x0, z0, dt, true) }
     if (this.q !== q) return // l'urto ci ha buttati giù
     const affonda = this.peso.passo(q, dt); if (G) { this.lama.passo(q, dt, c, x0, z0); this.pesa() } this.traccia(q, x0, z0, dt)
     for (const e of f.eventi.splice(0)) {
       if (e.tipo === 'ribalta') { this.urti.tonfo(q, 1); this.danni.botta(q, 0.12 + e.v * 0.008, null); this.scendi({ v: e.v * 0.75, dx: Math.sin(f.rotta) + Math.cos(f.rotta) * e.lato * 0.6, dz: -Math.cos(f.rotta) + Math.sin(f.rotta) * e.lato * 0.6 }); return }
       if (e.tipo === 'atterra' || e.tipo === 'tonfo') { this.urti.tonfo(q, limita(e.forza / 9, 0.1, 1)); if (this.sc) this.sc.giuV -= limita(e.forza * 0.22, 0, 1.6); if (e.forza > 8) this.danni.botta(q, (e.forza - 8) * 0.03, null); if (e.t > 0.9) this.A?.avviso?.(`Volo! ${e.t.toFixed(1).replace('.', ',')} s`, 'bene', 1500) }
     }
-    if (affonda) { this.scendi({ v: 2, dx: 0, dz: 1 }); return }
+    if (affonda) { this.scendi(); return this.fuori() } // l'acqua è arrivata al sedile: si esce comunque, a nuoto
     this.motore?.passo(dt, f, c, q)
     // per tutto il resto del gioco chi guida è dove sta il mezzo
     const S = Math.sin(f.rotta), C = Math.cos(f.rotta); d.x = f.x; d.z = f.z; d.s = -f.z; d.y = f.y; d.rotta = f.rotta; d.v = this.fase === 'guida' ? Math.hypot(f.vx, f.vz) : 0; d.max = Math.max(d.max, d.v); d.vy = 0; d.aria = 0; d.spigolo = d.giro = d.piega = d.sbando = d.derapata = d.spazza = 0; d.corsa = undefined; d.immune = Math.max(d.immune ?? 0, 0.5); d.rischio = 0; d.mezzo = this; d.caduta = null
@@ -157,16 +157,16 @@ export class Mezzi {
 
   // ───────── Tutto il resto, ogni fotogramma (da avventura.js, incontri)
   mondo(dt, S, A) {
-    this.giro = S.giro; this.S = S; if (this.A !== A) { this.A = A; this.casella() } if (!S.giro || S.demo) return; this.ora += dt; const d = S.d, G = S.giro; if (!this.segnato) this.sullaCartina(S.R.mappa)
+    this.giro = S.giro; this.S = S; if (this.A !== A) { this.A = A; this.casella() } if (!S.giro || S.demo) { this.peso.lago.vale = false; return } this.ora += dt; const d = S.d, G = S.giro; if (!this.segnato) this.sullaCartina(S.R.mappa)
     lavora(this.q ? 0.4 : 1.2); if ((this.rialzo = (this.rialzo ?? 0) - dt) < 0) { this.rialzo = 0.35; if (this.M.mossa?.cambiati?.size) { const I = this.M.fx?.impronta; if (I?.rivedi()) { I.rifatti = false; I.aggiorna(1.4) } } orme(this.M).rialza() } let meglio = null, min = 1e9
     for (const q of this.lista) {
-      if (q.perso) continue; const x = q.f?.x ?? q.x, z = q.f?.z ?? q.z, l = Math.hypot(d.x - x, d.z - z); if (l < REGOLE_GUIDA.pronti) prepara(q.nome, q.numero, REGOLE_GUIDA.grado); if (q.altrove && l < REGOLE_GUIDA.vede - 40) { q.altrove = false; this.sveglia(q) }
-      if (q !== this.q && l < REGOLE_GUIDA.vicino[q.T.di] + (q.f ? 0.4 : 0) && l < min) { min = l; meglio = q }
+      if (q.perso) { if (q.emerge) q.visto.g.visible = Math.hypot(d.x - q.f.x, d.z - q.f.z) < REGOLE_GUIDA.vede; continue } const x = q.f?.x ?? q.x, z = q.f?.z ?? q.z, l = Math.hypot(d.x - x, d.z - z); if (l < REGOLE_GUIDA.pronti) prepara(q.nome, q.numero, REGOLE_GUIDA.grado); if (q.altrove && l < REGOLE_GUIDA.vede - 40) { q.altrove = false; this.sveglia(q) }
+      if (q !== this.q && l < REGOLE_GUIDA.vicino[q.T.di] + (q.f ? 0.4 : 0) && l < min && !q.rotto) { min = l; meglio = q }
       if (q.f) { if (l < 45 && (q === this.q || q.f.v)) this.M.boschi?.carico?.palchi.mezzo('m' + this.lista.indexOf(q), q.f, q.T.di === 'gatto'); q.visto.g.visible = l < REGOLE_GUIDA.vede; if (q !== this.q && l < REGOLE_GUIDA.vede) this.daSolo(q, dt) }
     }
     this.peso.aggancia(d); this.peso.sciatore(d, dt, A); this.peso.occhio = this.q?.f.y ?? null; this.autisti.passo(dt, S, A); this.danni.passo(dt, S, A); this.sotto.passo(dt); { const C = this.M.boschi?.carico; if (C) C.alVolante = !!this.q } this.lama.gente?.(dt, S)
     if (this.q) { S.R.extra.gare.tregua = Math.max(S.R.extra.gare.tregua, 1); const P = S.R.extra.giochi.percorsi; P.tregua = Math.max(P.tregua, 1); this.urti.gente(this.q, dt, S) } this.investe.passo(dt, S); this.scansa.passo(dt, S)
-    const libero = !this.q && !G.salita && !G.stacco && !d.caduta && !d.aria && !d.scena && d.v < 5 && !S.R.extra.azione?.occupato && !S.R.extra.gare.attiva && !G.d.trattieni; this.puo = libero && !this.cannone.e ? meglio : null; const c = this.cannone.accanto(d, dt); this.spara = libero && !this.cannone.e && !meglio ? c : null; this.cartello()
+    const libero = !this.q && !G.salita && !G.stacco && !d.caduta && !d.aria && !d.scena && !d.piedi?.nuoto && d.v < 5 && !S.R.extra.azione?.occupato && !S.R.extra.gare.attiva && !G.d.trattieni; this.puo = libero && !this.cannone.e ? meglio : null; const c = this.cannone.accanto(d, dt); this.spara = libero && !this.cannone.e && !meglio ? c : null; this.cartello()
   }
   /** Un mezzo senza nessuno alla guida: scivola, si ferma, si ribalta, e lo si può spingere. */
   daSolo(q, dt) {
@@ -179,9 +179,9 @@ export class Mezzi {
   }
   liberoPasso(q, dt) {
     if (q.corpo) return this.lama.slitte.passo(q, dt) /* sulla lama del gatto */; const f = q.f, x0 = f.x, z0 = f.z; if (f.giu) { const l = Math.sign(f.rollio) || 1, a = l * (q.T.di === 'gatto' ? 0 : 1.5); f.rollio += (a - f.rollio) * Math.min(1, dt * 5); const v = Math.hypot(f.vx, f.vz); if (v > 0.1) { const k = Math.max(0, v - dt * 5.5) / v; f.vx *= k; f.vz *= k; f.x += f.vx * dt; f.z += f.vz * dt; f.rotta += l * v * 0.12 * dt; this.urti.passo(q, x0, z0, dt, false) } f.y = this.T.h(f.x, f.z); f.eventi.length = 0; f.pende[0] *= 0.9; f.becco += (Math.atan((this.T.h(f.x + Math.sin(f.rotta), f.z - Math.cos(f.rotta)) - f.y)) - f.becco) * Math.min(1, dt * 5); q.visto.segui(f, dt); return }
-    if (q.quieto && Math.hypot(f.vx, f.vz) < 0.02 && !q.brucia && !f.aria && (q.quieto += dt) > 1 && !q.scosso) return
+    if (q.rotto) { if (this.peso.passo(q, dt)) q.visto.segui(f, 0); q.visto.segui(f, dt); return } /* va a fondo da solo: nessuno lo tiene, non trascina nessuno */ if (q.quieto && Math.hypot(f.vx, f.vz) < 0.02 && !q.brucia && !f.aria && (q.quieto += dt) > 1 && !q.scosso) return
     q.scosso = false; this.urti.salva(q, dt); const g = q.chi && q.chi.fa ? q.chi.fa : null; f.passo(dt, { gas: g?.gas ?? 0, sterzo: g?.sterzo ?? 0, freno: !g, carico: 0 }); if (Math.hypot(f.x - x0, f.z - z0) > 1e-4) { this.urti.passo(q, x0, z0, dt, false); this.orma(q, f, 1); q.quieto = 0 } else q.quieto = (q.quieto ?? 0) + dt || 1e-3
-    for (const e of f.eventi.splice(0)) if (e.tipo !== 'ribalta') this.urti.tonfo(q, limita(e.forza / 9, 0.1, 1)); if (this.peso.passo(q, dt)) q.perso = true; q.visto.segui(f, dt)
+    for (const e of f.eventi.splice(0)) if (e.tipo !== 'ribalta') this.urti.tonfo(q, limita(e.forza / 9, 0.1, 1)); this.peso.passo(q, dt); q.visto.segui(f, dt)
   }
 
   // ───────── Cartellino, cartina, clacson
