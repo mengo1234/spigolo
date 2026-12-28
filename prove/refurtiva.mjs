@@ -16,6 +16,7 @@ const entra = async (rifai = true) => {
     window.vai = (x, z, r = 0.9) => { corri(40, (d) => { I.P.yaw = Math.atan2(x - d.x, d.z - z); __pad.axes[1] = -1; return Math.hypot(x - d.x, z - d.z) < r }); __pad.axes[1] = 0; corri(0.6) }
     window.scende = () => { tocca(13); corri(5, () => I.P.attivo); corri(0.3); return I.P.attivo && !!I.lasciati.miei }; window.sale = () => { ferma(16, () => !I.P.attivo && !S.giro.stacco && !I.P.porta && !I.fase && !R.chiesta); ferma(0.4); return !S.d.piedi }
     const G = S.gente, semina = G.semina; window.vuota = () => { G.lista.forEach((n) => { n.vivo = false }); G.semina = () => false }; window.piena = () => { G.semina = semina }
+    S.R.extra.vivi.H.cerca = () => {} // chi offre missioni non attacca discorso: qui si prova solo la roba
     window.stato = () => ({ mio: R.v?.mio, addosso: I.addosso?.id ?? null, roba: R.lista.map((o) => `${o.t} ${o.id ?? o.c.tipo} ${o.dove}`) })
     window.apre = () => { tocca(2); corri(0.6); return X.vita?.aperto ?? window.sacca() }
     window.sceglie = (f) => { const A = window.sacca(); for (let i = 0; i < A.voci.length && !f(A.voci[A.i]); i++) A.gira(1); corri(0.5); return A.voci[A.i]?.nome }
