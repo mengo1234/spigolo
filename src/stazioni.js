@@ -15,7 +15,7 @@ import { finisciCassa, varchiOvovia, varchiSeggiovia } from './varchi-skipass.js
 import { cancelliNastro } from './cancelli-nastro.js'
 import { fiancoCalice, rivestiRimessa } from './facciate-impianti.js'
 import { depositoCalice, terrapieno } from './depositi-veri.js'
-import { colonne, condotta, corsie as corsieVere, nomeFianchi, portaleSaxner, scarichiCasetta, scarichiCasotto, traviUscita, vera } from './stazione-saxner.js'
+import { colonne, condotta, corsie as corsieVere, nomeFianchi, portaleSaxner, scarichiCasetta, scarichiCasotto, traviUscita, vera, cartelliFila, casettaVissuta, casottoVissuto } from './stazione-saxner.js'
 import { bilancieri, cisterna, coltre, ghiaccioli, gronda, ipe, liscio, montaGuscio, officina, parcheggio, pavimento, portale as portaleDiFerro, rivesti } from './finiture.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -205,11 +205,12 @@ export function cantiere(sito = {}) {
     cumulo(x, z, w, d, h, seme = x * 3.1 + z) {
       // a raggiera: gli anelli stanno fitti sul bordo, dove si vede, e l'orlo muore tondo nella neve invece che a spigoli
       const n = w + d > 7 ? 40 : 30, R = [0, 0.3, 0.5, 0.66, 0.82, 1, 1.24, 1.6], H = [1, 1, 0.9, 0.68, 0.41, 0.18, 0.05, 0], ultimo = R.length - 1
+      if (C.vera) C.vera.dossi.push((px, pz) => { const a = Math.atan2((pz - z) / d, (px - x) / w), c = Math.cos(a), s = Math.sin(a), u = Math.hypot((px - x) / w, (pz - z) / d) * 2 * (Math.abs(c) ** 2.8 + Math.abs(s) ** 2.8) ** (1 / 2.8); if (u >= 1.6) return 0; let i = 1; while (R[i] < u) i++; return h * (H[i - 1] + (H[i] - H[i - 1]) * (u - R[i - 1]) / (R[i] - R[i - 1])) * C.vera.varco(px, pz) })
       C.mucchio(R.length - 1, n, (i, j) => {
         const a = -(j % n) / n * 2 * PI, c = Math.cos(a), s = Math.sin(a), r = R[i] / (Math.abs(c) ** 2.8 + Math.abs(s) ** 2.8) ** (1 / 2.8) * (1 + 0.09 * Math.sin(a * 3 + seme) + 0.055 * Math.sin(a * 7 + seme * 2) + 0.03 * Math.sin(a * 13 + seme * 5))
         const px = x + c * r * w / 2, pz = z + s * r * d / 2
         const vento = 0.8 + 0.2 * Math.sin(a + seme), onda = 0.82 + 0.16 * Math.sin(px * 3.1 + seme) * Math.cos(pz * 2.7) + 0.09 * Math.sin(px * 6.7 + pz * 5.3 + seme) // da una parte ne porta di più il vento
-        return [px, C.suolo(px, pz) - (i === ultimo && !sito.manto ? 0.06 : 0) + h * H[i] * onda * (i > 1 ? vento : 1), pz]
+        return [px, C.suolo(px, pz) - (i === ultimo && !sito.manto ? 0.06 : 0) + h * H[i] * onda * (i > 1 ? vento : 1) * (C.vera?.varco(px, pz) ?? 1), pz]
       }, (i) => H[i])
     },
     /** La neve spinta dal gatto lungo un bordo. */
@@ -290,12 +291,13 @@ function materialeOrme() {
 function orme(C) {
   const A = C.appoggi, m = 3.2, Z = C.zona ?? [0, 0, 0, 0] // zona calpestata: [mezza larghezza, da z, a z, forza]
   const x0 = Math.min(-Z[0], ...A.map((a) => a[0] - a[2])) - m, x1 = Math.max(Z[0], ...A.map((a) => a[0] + a[2])) + m, z0 = Math.min(Z[1], ...A.map((a) => a[1] - a[3])) - m, z1 = Math.max(Z[2], ...A.map((a) => a[1] + a[3])) + m
-  const passo = Math.max(0.5, Math.sqrt((x1 - x0) * (z1 - z0) / 5200)), ni = Math.ceil((x1 - x0) / passo), nj = Math.ceil((z1 - z0) / passo), pos = [], uv = [], orma = [], idx = []
+  const passo = Math.max(C.vera ? 0.42 : 0.5, Math.sqrt((x1 - x0) * (z1 - z0) / 5200)), ni = Math.ceil((x1 - x0) / passo), nj = Math.ceil((z1 - z0) / passo), pos = [], uv = [], orma = [], idx = []
   for (let i = 0; i <= ni; i++) for (let j = 0; j <= nj; j++) {
     const x = x0 + (x1 - x0) * i / ni, z = z0 + (z1 - z0) * j / nj; let buio = 0
     for (const [ax, az, w, d] of A) { const dx = Math.max(0, Math.abs(x - ax) - w), dz = Math.max(0, Math.abs(z - az) - d), q = dx * dx + dz * dz; if (q < 9) buio = 1 - (1 - buio) * (1 - 0.4 * Math.exp(-Math.sqrt(q) / 0.62)) }
     const orlo = Math.min(1, i / 3, j / 3, (ni - i) / 3, (nj - j) / 3), dentro = Z[3] && Z[3] * (1 - smooth(Z[0] * 0.6, Z[0], Math.abs(x))) * smooth(Z[1], Z[1] + 4, z) * (1 - smooth(Z[2] - 5, Z[2], z))
-    pos.push(x, C.suolo(x, z) + 0.035, z); uv.push(x / 7, z / 7); orma.push(buio * orlo, dentro * orlo)
+    const nudo = C.vera?.scoperto(x, z) ?? 1 // dove c'è neve riportata le orme svaniscono piano: tagliate di netto facevano sembrare il mucchio un foglio
+    pos.push(x, C.suolo(x, z) + 0.035, z); uv.push(x / 7, z / 7); orma.push(buio * orlo * nudo, dentro * orlo * nudo)
   }
   for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) { const q = i * (nj + 1) + j, w = q + nj + 1; let v = 0; for (const k of [q, q + 1, w, w + 1]) v += orma[k * 2] + orma[k * 2 + 1]; if (v > 0.02) idx.push(q, q + 1, w, w, q + 1, w + 1) }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('orma', new THREE.Float32BufferAttribute(orma, 2)); g.setIndex(idx)
@@ -519,13 +521,13 @@ function casotto(C, x, z, { stile = 'pannelli', w = 2.5, d = 3.4, h = 2.75, fasc
   const colmo = sopralzo ? sopralzo(C, { x, z, s, w, d, h }) : h
   C.minuto(giunti, C.grigio); porta(C, x + w * 0.1, s + 0.15, z + d / 2 + 0.01, 0.9, 2.05, stile === 'legno' ? C.legno : C.pannello2); C.minuto([[scatola(0.16, 0.04, 0.06), ...P(w * 0.1 + 0.3, 1.15, d / 2 + 0.06)], [cil(0.012, 0.02, 1.5, 5), ...P(-w / 2 + 0.3, colmo + 0.95, -d / 2 + 0.3)], [scatola(0.9, 0.05, 0.36), ...P(w * 0.1, 0.1, d / 2 + 0.3)]], C.chiaro)
   C.minuto([[scatola(0.4, 0.05, 0.05), ...P(w * 0.1, h - 0.36, d / 2 + 0.04)]], C.luce); C.lume(x, s + h - 0.62, z, 2.3, '#ffdfb2', { forza: 1.15 }) // la stanza accesa si spande dai vetri sulla neve
-panchina(C, x - l0 * (w / 2 + 0.42), z - d * 0.02, -l0 * PI / 2); cestino(C, x - l0 * (w / 2 + 0.36), z - d * 0.02 - 1.15)
+if (!C.vera) panchina(C, x - l0 * (w / 2 + 0.42), z - d * 0.02, -l0 * PI / 2); if (!C.vera) cestino(C, x - l0 * (w / 2 + 0.36), z - d * 0.02 - 1.15)
   if (!sopralzo) {
     C.add([[scatola(w + 0.5, 0.2, d + 0.5), ...P(0, h + 0.1, 0)]], stile === 'legno' ? C.scuro : fascia); coltre(C, x, s + h + 0.2, z, w + 0.5, d + 0.5, 0.3, { seme: Math.abs(x + z) }); const my = s + h + 0.02; C.minuto([-1, 1].flatMap((q) => [[scatola(w + 0.54, 0.028, 0.03), x, my, z + q * (d / 2 + 0.26)], [scatola(0.03, 0.028, d + 0.54), x + q * (w / 2 + 0.26), my, z]]), C.grigio); ghiaccioli(C, [x + l0 * (w / 2 + 0.27), my - 0.01, z - d / 2], [x + l0 * (w / 2 + 0.27), my - 0.01, z + d / 2], Math.abs(x * 3 + z), 0.4)
   }
   { // quello che si appoggia o si avvita a un casotto: griglia, quadro con la guaina, pluviale, pala e scopa, estintore
     const k = -l0 * (w / 2), lam = [], f = d / 2 + 0.06, ux = w * 0.1; for (let q = 0; q < 6; q++) lam.push([scatola(0.02, 0.012, 0.52), ...P(k - l0 * 0.03, h - 0.95 + q * 0.055, d * 0.24)])
-    C.minuto([[scatola(0.03, 0.4, 0.6), ...P(k - l0 * 0.012, h - 0.81, d * 0.24)], [scatola(0.14, 0.5, 0.38), ...P(k - l0 * 0.07, 1.45, -d * 0.3)], ...(C.vera ? [] : [[cil(0.018, 0.018, 1.2, 6), ...P(k - l0 * 0.05, 0.62, -d * 0.3)], [cil(0.035, 0.035, h - 0.1, 8), ...P(k - l0 * 0.06, h / 2 + 0.05, d / 2 - 0.12)], ...[0.7, h - 0.5].map((y) => [scatola(0.09, 0.03, 0.1), ...P(k - l0 * 0.04, y, d / 2 - 0.12)])])], C.grigio); if (C.vera) scarichiCasotto(C, { x, z, w, d, s, h, l0 })
+    C.minuto([[scatola(0.03, 0.4, 0.6), ...P(k - l0 * 0.012, h - 0.81, d * 0.24)], [scatola(0.14, 0.5, 0.38), ...P(k - l0 * 0.07, 1.45, -d * 0.3)], ...(C.vera ? [] : [[cil(0.018, 0.018, 1.2, 6), ...P(k - l0 * 0.05, 0.62, -d * 0.3)], [cil(0.035, 0.035, h - 0.1, 8), ...P(k - l0 * 0.06, h / 2 + 0.05, d / 2 - 0.12)], ...[0.7, h - 0.5].map((y) => [scatola(0.09, 0.03, 0.1), ...P(k - l0 * 0.04, y, d / 2 - 0.12)])])], C.grigio); if (C.vera) { scarichiCasotto(C, { x, z, w, d, s, h, l0 }); casottoVissuto(C, { x, z, w, d, s, h, l0, muro }) }
     C.minuto(lam, C.scuro); C.avvisi([[55, x + k - l0 * 0.145, s + 1.52, z - d * 0.3, -l0 * PI / 2, 0.16]])
     C.minuto([[cil(0.016, 0.016, 1.35, 7), ...P(ux - 0.72, 0.86, f + 0.1, -0.12)], [cil(0.014, 0.014, 1.3, 7), ...P(ux - 0.95, 0.84, f + 0.1, -0.1, 0, 0.04)]], C.larice); C.minuto([[scatola(0.34, 0.4, 0.02), ...P(ux - 0.72, 0.28, f + 0.2, -0.2)]], C.blu); C.minuto([[scatola(0.3, 0.12, 0.07), ...P(ux - 0.97, 0.2, f + 0.17, -0.1)]], C.verde)
     C.minuto([[cil(0.065, 0.065, 0.4, 12), ...P(ux + 0.66, 0.82, f + 0.03)], [cil(0.03, 0.062, 0.07, 12), ...P(ux + 0.66, 1.05, f + 0.03)]], C.rosso); C.minuto([[scatola(0.05, 0.05, 0.1), ...P(ux + 0.66, 1.11, f + 0.04)], [scatola(0.16, 0.025, 0.04), ...P(ux + 0.66, 0.9, f)]], C.scuro)
@@ -540,7 +542,7 @@ function casetta(C, x, z, w, d, h, { muro = { k: 'intonaco', c: 0xe4e7ea }, tett
   rivesti(C, { x, z, w, d, s, h, u: -w * 0.18, tetto: !parapetto, verso })
   const v = [], t = [], g = [], n = Math.max(2, Math.round(d / 1.25)); for (let k = 0; k < n; k++) v.push([scatola(0.08, h - 1.4, d / n - 0.14), x + verso * (w / 2 + 0.01), s + h / 2 + 0.3, z - d / 2 + (k + 0.5) * d / n]); for (let k = 0; k <= n; k++) t.push([scatola(0.12, h - 1.2, 0.08), x + verso * (w / 2 + 0.02), s + h / 2 + 0.3, z - d / 2 + k * d / n * 0.999])
   for (let k = 1; k < d / 0.4; k++) g.push([scatola(0.014, h, 0.02), x - verso * (w / 2 + 0.003), s + h / 2, z - d / 2 + k * 0.4]); for (let k = 1; k < w / 0.4; k++) g.push([scatola(0.02, h, 0.014), x - w / 2 + k * 0.4, s + h / 2, z - d / 2 - 0.003])
-  C.add(v, C.vetro, false); C.minuto(t, C.chiaro); C.minuto(g, C.avorio); porta(C, x - w * 0.18, s + 0.08, z + d / 2 + 0.01, 1.0, 2.1, C.antracite); C.minuto([[scatola(0.3, 0.12, 0.14), x - w * 0.18, s + 2.4, z + d / 2 + 0.08]], C.luce); C.lume(x - w * 0.18, s + 2.25, z + d / 2 + 0.4, 1.7, '#ffdcae', { giu: 1, forza: 1.3 }); C.add([[scatola(w + 0.03, 0.5, d + 0.03), x, s + 0.32, z]], C.pannello2, false); if (C.vera) scarichiCasetta(C, { x, z, w, d, s, h, verso }); else C.minuto([[cil(0.04, 0.04, h, 8), x + w / 2 + 0.05, s + h / 2, z + d / 2 - 0.12]], C.chiaro)
+  C.add(v, C.vetro, false); C.minuto(t, C.chiaro); C.minuto(g, C.avorio); porta(C, x - w * 0.18, s + 0.08, z + d / 2 + 0.01, 1.0, 2.1, C.antracite); C.minuto([[scatola(0.3, 0.12, 0.14), x - w * 0.18, s + 2.4, z + d / 2 + 0.08]], C.luce); C.lume(x - w * 0.18, s + 2.25, z + d / 2 + 0.4, 1.7, '#ffdcae', { giu: 1, forza: 1.3 }); C.add([[scatola(w + 0.03, 0.5, d + 0.03), x, s + 0.32, z]], C.pannello2, false); if (C.vera) { scarichiCasetta(C, { x, z, w, d, s, h, verso }); casettaVissuta(C, { x, z, w, d, s, h, muro }) } else C.minuto([[cil(0.04, 0.04, h, 8), x + w / 2 + 0.05, s + h / 2, z + d / 2 - 0.12]], C.chiaro)
   { // il retro: porta di servizio di lamiera, finestrella alta, griglia dell'aria, lampada, quadro con la guaina
     const zr = z - d / 2, u = x + w * 0.2, q = (dx, y, sp, ...a) => [x + dx, s + y, zr - sp, ...a], lam = []; for (let k = 0; k < 7; k++) lam.push([scatola(0.5, 0.012, 0.03), ...q(-w * 0.27, h - 0.72 + k * 0.055, 0.03)])
     C.minuto([[scatola(0.94, 2.05, 0.05), u, s + 1.1, zr - 0.02]], C.pannello); C.minuto([[scatola(0.07, 2.14, 0.09), u - 0.5, s + 1.12, zr - 0.03], [scatola(0.07, 2.14, 0.09), u + 0.5, s + 1.12, zr - 0.03], [scatola(1.07, 0.07, 0.09), u, s + 2.18, zr - 0.03], [scatola(0.62, 0.46, 0.03), ...q(-w * 0.27, h - 0.55, 0.01)], ...[0.5, 1.7].map((y) => [cil(0.016, 0.016, 0.14, 6), u + 0.46, s + y, zr - 0.07])], C.grigio)
@@ -649,7 +651,7 @@ const STAZIONI = {
 
 /** Saxner: cupola scura con due strisce bianche che salgono dalla testata, fascia bianca gonfia, filo turchese. */
 function sax(C, capo) {
-  const zT = 2.2, monte = capo === 'monte'; if (!monte) vera(C)
+  const zT = 2.2, monte = capo === 'monte'; if (!monte) vera(C, [[7.45, 5.3, 1.5], [8.82, -2.5, 1.5], [-6.55, 2.7, 1.3]])
   const V = pianta(-9.8, monte ? 9.4 : 7.6, 4.3, 2.4), K = carena(C, V, { bocca: [-5, 1.1, 5.0] })
   const tubo = [[0.62, 3.25], [0.24, 3.3], [0.03, 3.6], [0, 4.0], [0.06, 4.42], [0.3, 4.78], [0.62, 4.92]], volta = [[0.5, 5.12], [0.56, 5.55], [0.72, 6.15], [1.0, 6.72], [1.35, 7.12], [1.75, 7.3]]
   K.fascia(liscio(tubo, 2), C.bianco).fascia([[0.62, 4.92], [0.5, 4.95], [0.46, 5.1], [0.5, 5.12]], C.turchese).fascia(volta, C.volta, 0, false); montaGuscio(C, K, tubo, { ogni: 2.6, sportelli: [[1, 2.9, 0.8], [-1, 2.9, 0.8]] }); K.costole(volta, 1.6, 0.022, C.scuro, 0.01)
@@ -660,7 +662,7 @@ function sax(C, capo) {
   C.add([[cil(0.28, 0.28, 4.9, 20), 0, 1.0, 1.4], [cil(1.55, 0.28, 0.7, 24), 0, 3.12, 1.4]], C.bianco); C.add([[cil(0.27, 0.27, 5.6, 20), 0, 1.4, -7.2]], C.scuro); C.plinto(0, 1.4, 1.7, 1.7, 0.3, 0.2); C.plinto(0, -7.2, 1.5, 1.5, 0.3, 0.2)
   if (monte) { sbarco(C); casotto(C, 8.2, 7.4, { stile: 'bianco', w: 3.0, d: 4.4 }); C.paravento([[-6.2, 0], [-6.8, 9]], 2.4); C.reti([[-5.6, -9], [-5.6, -1]], '#e8581c', 1.2); C.banco([[-6.8, -8], [-6.6, -1]], 1.8, 0.55) } else {
     // il tubo bianco prosegue ad arco fino alla casetta bianca di fianco
-    casetta(C, 8.1, 1.4, 3.6, 7, 2.9, { verso: -1 }); condotta(C, { x: 8.1, z: 1.4, w: 3.6, h: 2.9 }); colonne(C)
+    casetta(C, 8.1, 1.4, 3.6, 7, 2.9, { verso: -1 }); condotta(C, { x: 8.1, z: 1.4, w: 3.6, h: 2.9 }); colonne(C); cartelliFila(C)
     imbarco(C, 6); casotto(C, -6.8, 0.6, { stile: 'bianco', fascia: C.turchese }); C.transenne([[-6, 3.6], [-6, 9.5]]); C.reti([[4.9, 6], [4.9, 13]], '#e8581c', 1.2)
   }
 }

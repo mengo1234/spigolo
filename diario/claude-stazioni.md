@@ -62,3 +62,16 @@ Nessuno necessario per far funzionare questo pezzo.
 
 ## Dopo
 Tornelli e lettori, pedane e parapetti di Saxner; poi le altre stazioni riusando i due moduli.
+
+# Secondo giro (29 dicembre)
+Da guardare nelle foto del Mac: niente di questo è ancora visto in partita.
+
+- **Tessera**: palo fuori dalla corsia di sinistra (x −5,42, z 14,7), non più in mezzo. Bordo basso del cartello a 2,18 m. Il palo si urta. La fila dei personaggi, per conto fatto sulla formula di `figuranti.js`, non passa oltre x −4,2. Disegno nuovo: persona, tessera, lettore a sinistra.
+- **Imbarco**: palo suo di fianco al tappeto (x −0,02, z 7,95), fuori dal giro delle seggiole; dalla fila si vede per almeno il 90% dei punti provati (raggi in Node).
+- **Divieto**: quello rosso di `portale()` in `arredo.js` era andato perso. È tornato come «non dondolarsi», sopra l'imbarco.
+- **Neve ai plinti**: più larga e bassa; le orme svaniscono dove arriva la neve riportata, davanti alle porte è calpestata. Nello studio il terreno vicino è ora a 1,25 m.
+- **Pareti** di casetta e casotto: tono diverso per pannello, colature sotto gronda, davanzale e griglie, schizzo in basso; porta di servizio con zoccolo, feritoie, cerniere. Tolti panchina e cestino dietro il casotto: lì c'è il muro del deposito.
+- **Camere**: `nome-sinistra` e `casotto-dietro` stavano dentro il muro del deposito (raggio fermo a 0,43 e 0,47 m). Spostate e ricontrollate.
+- **Corsie**: 540 arrivi in Node con la classe `Barriere` vera, sci e tavola: nessuna caduta sotto i 15 km/h, nessun attraversamento, 108 cadute a 45 km/h.
+- **Costo** in Node: media 234.998 triangoli, ultra 267.970, 22 chiamate.
+- `spigolo-stazioni.mjs` ha dieci viste `vero-*` nel gioco intero; il giro fallisce se il livello non è quello chiesto.
