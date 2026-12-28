@@ -100,7 +100,8 @@ export class Urti {
     this.ultimo = null
     try {
       let u = d.aria && this.pietraInVolo(d, x0, z0) ? null : this.passaggio(d, x0, z0)
-      if (!d.aria && d.y > this.h(d.x, d.z) + BASSA && d.y > (this.M.paesaggio?.sagome?.cima(d.x, d.z) ?? Infinity) - 0.4) d.aria = 1 / 60 // chi cade in cima a una roccia resta su lei e ruzzola giù: non ci passa attraverso
+      if (!d.aria && d.y != null) { const c = this.M.paesaggio?.sagome?.cima(d.x, d.z) ?? -Infinity, h = this.h(d.x, d.z) + BASSA; if (c > h && d.y > h && d.y > c - 0.4) d.aria = 1 / 60 } // solo dove la pietra c'è: senza, in discesa ripida e alla partenza si saltava da soli
+      // chi cade in cima a una roccia resta su lei e ruzzola giù: non ci passa attraverso
       if (!d.aria && this.fuoriDallePietre(d, x0, z0)) u = null
       if (d.vy > 0 && d.v < v * 0.8) d.vy *= d.v / v // chi sbatte salendo si ferma: non parte verso il cielo
       if (!d.aria && d.y != null && Math.hypot(d.x - x0, d.z - z0) > d.v * 0.02 + 0.25) { d.y = this.h(d.x, d.z); d.vy = 0; d.sotto = undefined } // spostati di colpo: la neve sotto è un'altra, non è un trampolino
