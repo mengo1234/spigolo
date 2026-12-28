@@ -3,7 +3,7 @@
 // · se un modulo se n'è tenuta una per sé (e magari ci scrive), è ancora viva e torna proprio quella;
 // · se non la teneva più nessuno si rilegge dalla scheda, identica, e da allora resta.
 // Le posizioni e gli indici restano: li leggono ombre, urti, contatti e piedi, e rileggerli ferma il gioco una sessantina di millisecondi l'uno (149 volte in due minuti: provato).
-// Resta anche lo strato della neve posata: lo leggono gli appoggi (src/appoggi.js) quando si arriva a una festa o a un rifugio, e rileggerlo costava oltre 20 ms a fotogramma.
+// Restano anche lo strato della neve posata e la gobba dei colletti (src/colletti.js): il primo lo leggono gli appoggi (src/appoggi.js) quando si arriva a una festa o a un rifugio, e rileggerlo costava oltre 20 ms a fotogramma.
 // Due forme possono dividersi gli stessi vertici: buttata una, three.js li cancella dalla scheda e al fotogramma dopo li rimanda su per l'altra. Se la copia non c'è più si passano da scheda a scheda:
 // rileggerli aspettava tutto quello che la scheda aveva in coda, fino a qualche secondo.
 // Si lasciano normali, colori, trame, pesi delle ossa. Le forme mobili, le serie e quelle piccole non si toccano. Sul telefono non si usa: lì la scheda può perdere tutto quando si cambia app, e la copia serve a riprendersi.
@@ -41,7 +41,7 @@ export function unaCopia(r, ogni = 1000) {
     }
     if (b) morti.add(b); butta(b)
   }
-  const da = BufferGeometry.prototype.setAttribute; BufferGeometry.prototype.setAttribute = function (nome, a) { if (a && (nome === 'position' || nome === 'strato')) posizioni.add(a.data ?? a); return da.call(this, nome, a) }
+  const da = BufferGeometry.prototype.setAttribute; BufferGeometry.prototype.setAttribute = function (nome, a) { if (a && (nome === 'position' || nome === 'strato' || nome === 'gobba')) posizioni.add(a.data ?? a); return da.call(this, nome, a) }
   const salita = function () { // la chiama three.js appena mandati i vertici; se non sono passati di qui è un altro disegnatore
     const u = ultima; ultima = null; if (u === SALITA) return; const v = this.array; if (COPIA.spento || u?.dati !== v || posizioni.has(this) || this.usage !== StaticDrawUsage || this.isInstancedBufferAttribute || v.byteLength < COPIA.minimo || v.byteLength !== v.buffer.byteLength) return
     fila.push({ a: new WeakRef(this), buffer: u.buffer, versione: this.version, t: performance.now() })
