@@ -3,7 +3,7 @@
 // Non toccano le misure: servono solo a come lo vedi.
 import { gambeA, spintaA } from './atterraggio.js'
 import { limita } from './corpo.js'
-import { remata as rematasto } from './racchette.js'
+import { remata as rematasto, fasePasso, pattinaA, durata } from './racchette.js'
 import { BRACCIA } from './sciatore.js'
 
 // Nel gioco, se stai dritto con le braccia giù e ferme, lo sciatore tiene comunque un assetto da sciatore:
@@ -100,15 +100,21 @@ export class Anima {
     // Piano e in piano si pattina: il peso passa da uno sci all'altro, gli sci si aprono a V, una gamba spinge mentre l'altra scivola.
     const piede = Math.max(posa.alzaS ?? 0, posa.alzaD ?? 0) > 0.04 || (d.spazza ?? 0) > 0.05 || Math.abs(d.derapata ?? 0) > 0.05 || Math.abs(d.spigolo) > 14
     const inPiano = d.aria || piede || !this.gioco || d.caduta || d.v < 0.5 || d.v > 7.5 ? 0 : (() => { const q = discesa(d); return (1 - sfuma(0.05, 0.1, q)) * (1 - sfuma(5, 7.5, d.v)) * sfuma(0.5, 1.4, d.v) })()
-    this.patt += (inPiano * (1 - uovo) - this.patt) * (1 - Math.exp(-h * (piede ? 12 : 4))); if (this.patt < 0.004) this.patt = 0
+    // Col tasto si pattina a ogni colpo, in pista e fuori: un piede spinge e si alza, al colpo dopo tocca all'altro (racchette.js).
+    const R = d.racchette, colpo = faseTasto && !piede && R.passi ? pattinaA(d.v, discesa(d)) : 0, meta = Math.max(inPiano, colpo) * (1 - uovo)
+    if (colpo && this.patt < 0.05 && this.battuto !== R.passi) { this.fase = fasePasso(R.passi, R.rema); this.pari = 0 } else if (colpo && !this.spingeva) { const q = (fasePasso(R.passi, R.rema) - this.fase) / Math.PI; this.pari = ((Math.ceil(q - 0.25) % 2) + 2) % 2 } /* già pattinava: tocca al piede che viene prima */ this.battuto = faseTasto ? R.passi : -1; this.spingeva = !!colpo
+    this.patt += (meta - this.patt) * (1 - Math.exp(-h * (piede ? 12 : colpo ? 7 : 4))); if (this.patt < 0.004) this.patt = 0
     const patt = this.patt
     if (patt) { // le tue braccia che spingono danno il tempo alle gambe
-      this.fase += h * (3.5 + 0.22 * d.v)
-      if (forza > 0.9 && this.colpo < 0.5) { const q = (this.fase - 0.35) / Math.PI; this.manca = (Math.round(q) - q) * Math.PI } this.colpo = forza
+      if (colpo) { // i bastoni comandano: la fase corre dietro alla loro, sempre in avanti
+        let q = fasePasso(R.passi + this.pari, R.rema) - this.fase; q -= Math.round(q / (2 * Math.PI)) * 2 * Math.PI; if (q < -0.9) q += 2 * Math.PI; this.fase += limita(q * (1 - Math.exp(-h * 14)), h * 1.2, h * Math.max(6.5, 4 / durata(R.ritmo))); this.manca = 0
+      } else this.fase += h * (3.5 + 0.22 * d.v)
+      if (!colpo && forza > 0.9 && this.colpo < 0.5) { const q = (this.fase - 0.35) / Math.PI; this.manca = (Math.round(q) - q) * Math.PI } this.colpo = forza
       const q = (this.manca ?? 0) * (1 - Math.exp(-h * 9)); this.fase += q; this.manca = (this.manca ?? 0) - q
     }
     const tasto = d.aria || d.caduta ? null : rematasto(d.racchette?.rema) // la racchettata col tasto: racchette.js
     const onda = Math.sin(this.fase), remata = 0.5 - 0.5 * Math.cos(2 * this.fase - 0.7) // una spinta doppia per ogni passo: 0 mani avanti, 1 mani dietro
+    this.dito = (this.dito ?? 0) + ((faseTasto ? 1 : 0) - (this.dito ?? 0)) * (1 - Math.exp(-h * 6)) // col tasto le braccia seguono il tasto, non il passo
     let pali = 0
     const pianta = [0, 0]
     for (const [i, l] of ['S', 'D'].entries()) {
@@ -117,9 +123,9 @@ export class Anima {
       else { s[2] += 0.25 * p; s[1] -= 0.45 * p; a[2] += 0.3 * p } // nelle lezioni resta vicino a come stai davvero
       a[0] += fuori * ((0.1 * curva + (this.gioco ? 0.16 * fresca * (1 - uovo) : 0)) * w + (this.gioco ? 0.7 * spinge : 0)); s[1] += 0.02 * trema
       if (this.gioco) s[0] += fuori * 0.3 * spinge // nella spinta le mani passano larghe: si vedono anche da dietro
-      const rema = patt * w * (1 - Math.max(spinta, moto)) // solo le braccia che non stai muovendo
+      const rema = patt * w * (1 - Math.max(spinta, moto)) * (1 - this.dito) // solo le braccia che non stai muovendo
       if (rema > 0.01) { remare(braccia, l, remata, rema); pali = Math.max(pali, rema * sfuma(paliAutomatici ? -.42 : 0, paliAutomatici ? .61 : .25, Math.sin(2 * this.fase - 0.7))) }
-      if (tasto) { remare(braccia, l, tasto.dietro, tasto.quanto); pali = Math.max(pali, tasto.quanto * Math.sin(Math.PI * limita(tasto.dietro * 1.1, 0, 1))) }
+      if (tasto) { remare(braccia, l, tasto.dietro, tasto.quanto); a[0] += fuori * 0.3 * patt * tasto.quanto; s[0] += fuori * 0.12 * patt * tasto.quanto; /* larghe: sotto passa la gamba che spinge */ pali = Math.max(pali, tasto.quanto * Math.sin(Math.PI * limita(tasto.dietro * 1.1, 0, 1))) }
       if (d.aria) { // braccia larghe che lavorano, una contro l'altra, per restare in equilibrio; prima di toccare vanno avanti
         const mulino = Math.sin(this.t * 7.5 + (i ? 0 : 2.4)), q = w * Math.max(aria, 0.35)
         a[0] += fuori * (0.35 + 0.5 * aria * (1 - pop)) * w; a[1] += (0.25 + 0.3 * aria + 0.16 * aria * mulino) * w; a[2] += (0.5 * cerca - 0.3 * raccolta + 0.12 * aria * Math.cos(this.t * 7.5 + (i ? 0 : 2.4))) * q
@@ -144,7 +150,7 @@ export class Anima {
     return {
       ...posa, braccia, paliAutomatici, uovo, raccolta, tocca, giroSpalle: (posa.giroSpalle ?? 0) + petto + avvita + 9 * patt * onda,
       beccheggio: aria * (7 * sfuma(0.02, 0.2, d.aria || 0) * sfuma(0.15, 0.6, tocca) - 5 * cerca), rollio: aria * 3.5 * Math.sin(this.t * 3.1) * raccolta,
-      testaS: (posa.testaS ?? 0) - 16 * cerca + 13 * urlo + 15 * bocca, punta: this.gioco ? pianta : [0, 0], fasePunta: [...this.punta], spinge: Math.max(spinge, pali), pattina: patt ? { quanto: patt, fase: this.fase } : null, fresca: d.aria ? 0 : d.fresca ?? 0,
+      testaS: (posa.testaS ?? 0) - 16 * cerca + 13 * urlo + 15 * bocca, punta: this.gioco ? pianta : [0, 0], fasePunta: [...this.punta], spinge: Math.max(spinge, pali), pattina: patt ? { quanto: patt, fase: this.fase, fresca: d.fresca ?? 0, fondo: d.affondo ?? 0 } : null, fresca: d.aria ? 0 : d.fresca ?? 0,
       // il bacino entra per primo in curva e il busto resta calmo sopra; da fermo il peso passa da un piede all'altro
       angolazione: posa.angolazione * (1 - 0.5 * uovo) + (limita(this.slancio * 0.03, -6, 6) * (1 - uovo) + 1.8 * calmo * (1 - patt) * Math.sin(this.t * 0.63)) * quanto - 5 * patt * onda, // pattinando il busto va sopra lo sci che scivola
       avanti: (posa.avanti ?? 0) + limita(this.spinta * 1.1, -7, 5) * quanto, // frenando il peso va indietro

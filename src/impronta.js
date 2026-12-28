@@ -63,7 +63,7 @@ export class Impronta {
     const i = this.posto(); t = this.T[i]; if (t) { this.lascia(t); this.dove.delete(t.k); this.accanto(t.a, t.b) } else t = this.T[i] = { giu: new Float32Array(B * B), su: new Float32Array(B * B), tinta: new Float32Array(B * B), base: new Float32Array(B * B), ripido: new Float32Array(B * B), sasso: new Float32Array(B * B), via: new Uint8Array(B * B), foto: new Float32Array(B * B), tolto: new Uint8Array(B * B), soli: [] }
     Object.assign(t, { k, a, b, i, fresco: true }); t.giu.fill(0); t.via.fill(0); this.dove.set(k, t); this.accanto(a, b); this.sporchi.add(t)
     const U = this.sopra && this.portata(a, b); let colmo = 0; for (let j = 0; j < B; j++) for (let h = 0; h < B; h++) { const x = (a * N + h - G) * CELLA, z = (b * N + j - G) * CELLA, q = j * B + h, w = ((b * N + j) & LATO - 1) * LATO + ((a * N + h) & LATO - 1), y = this.nuda(x, z), s = U ? Math.max(0, U[q] - y) : 0; t.base[q] = y + s; t.su[q] = s; t.tinta[q] = s > 0 ? this.S_[q] : 0; if (s > colmo) colmo = s; t.ripido[q] = RIPIDO[w]; t.sasso[q] = SASSO[w] }
-    t.duro = colmo > 0.03 ? 0.25 * (this.duro ?? 0) : this.duro ?? 0; t.mar = this.margine((a + 0.5) * N * CELLA, (b + 0.5) * N * CELLA); if (colmo > 0.01) this.toccato?.(t); this.riprendi(t); return t // la neve riportata è soffice anche in pista
+    t.duro = colmo > 0.03 ? 0.25 * (this.duro ?? 0) : this.duro ?? 0; t.mar = Math.min(4, this.margine((a + 0.5) * N * CELLA, (b + 0.5) * N * CELLA)); if (colmo > 0.01) this.toccato?.(t); this.riprendi(t); return t // la neve riportata è soffice anche in pista
   }
 
   /** Se qui si era già scavato, si riparte da lì: anche il dosso torna com'era sotto la buca. */
