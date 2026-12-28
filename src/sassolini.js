@@ -89,15 +89,14 @@ export class Sassolini {
     const U = this.U, m = 2650 * 0.26 * g ** 3, resta = SCIATORE / (SCIATORE + m); this.Z.lancia('sasso', x, y + g * 0.25, z, ux * v * resta * tra(0.5, 0.8) - uz * di * tra(0.4, 1.4), 0.5 + v * 0.07, uz * v * resta * tra(0.5, 0.8) + ux * di * tra(0.4, 1.4), g, 1)
     const persa = v * (1 - resta) * 1.3 + Math.min(1.5, v * g * 0.55); d.v = Math.max(0.6, v - persa * 0.7); this.conti.inciampi++; this.scintilla(x, y + 0.03, z, ux * v, uz * v, 4 + v | 0); U.suona('pietra', limita(v / 13, 0.1, 0.9), x, z); this.gratta(0.5); U.suChi(d, persa, -uz * di, ux * di, 'scontro', true)
   }
-  /** I macigni più bassi di quelli che src/paesaggio.js conosce già: fermano da mezzo metro in su, sotto si scavalcano con un sobbalzo. */
+  /** I sassi bassi, che spuntano di una spanna: si scavalcano con un sobbalzo. */
   macigni(d, x0, z0, ux, uz, v) {
-    const U = this.U, f = this.M.paesaggio?.massiPer?.get(Math.floor(d.z / 80) * 4096 + Math.floor(d.x / 80)); if (!f) return false
+    const U = this.U, f = this.M.paesaggio?.massiPer?.get(Math.floor(d.z / 80) * 4096 + Math.floor(d.x / 80)); if (!f) return false; const S = this.M.paesaggio.sagome
     for (let k = 0; k < f.length; k += 7) {
-      const s = f[k + 3], r = s * 0.44; if (s > 1.5 || s < 0.4 || Math.abs(f[k] - d.x) > 1.6 || Math.abs(f[k + 2] - d.z) > 1.6) continue; const l = U.passa(f[k], f[k + 2], x0, z0, d); if (l > r + 0.18) continue
+      const s = f[k + 3], r = s * 0.44; if (s > 1.5 || s < 0.22 || Math.abs(f[k] - d.x) > 1.6 || Math.abs(f[k + 2] - d.z) > 1.6) continue; const l = U.passa(f[k], f[k + 2], x0, z0, d); if (l > r + 0.18) continue
       let nx = x0 - f[k], nz = z0 - f[k + 2]; const q = Math.hypot(nx, nz) || 1; nx /= q; nz /= q
-      if (s < 0.85) { if (v < 1.5 || U.presoDaPoco('masso' + f[k], 1)) continue; const persa = Math.min(1.9, v * 0.05 + v * s * 0.13); d.v = Math.max(0.6, v - persa); this.conti.inciampi++; U.suona('pietra', limita(v / 14, 0.1, 0.8), f[k], f[k + 2]); this.gratta(0.6); this.scintilla(f[k], f[k + 1] + s * 0.6, f[k + 2], ux * v, uz * v, 5 + v | 0); U.suChi(d, persa, nx, nz, 'scontro', true); continue }
-      if (ux * nx + uz * nz > 0.05 || q < r * 0.6) continue // te ne stai già andando, o ci sei nato dentro
-      const persa = U.contro(d, f[k], f[k + 2], r + 0.18, nx, nz, ux, uz); if (persa > 0.8 && !U.presoDaPoco('masso' + f[k], 0.4)) { this.conti.fermati++; const y = U.h(d.x, d.z); U.suona('pietra', limita(persa / 12, 0.1, 1), f[k], f[k + 2]); U.sbuffo(f[k] + nx * r, y + 0.3, f[k + 2] + nz * r, nx * 2, nz * 2, 4 + persa | 0); this.scintilla(f[k] + nx * r, y + 0.1, f[k + 2] + nz * r, nx * 3, nz * 3, 6 + persa | 0); U.suChi(d, persa * 0.85, nx, nz) } return true
+      if (S?.dentro(f[k], f[k + 2])) continue // quelli che escono abbastanza dalla neve fermano davvero: urti.js, con la forma di sagome.js
+      { if (v < 1.5 || U.presoDaPoco('masso' + f[k], 1)) continue; const persa = Math.min(1.9, v * 0.05 + v * s * 0.13); d.v = Math.max(0.6, v - persa); this.conti.inciampi++; U.suona('pietra', limita(v / 14, 0.1, 0.8), f[k], f[k + 2]); this.gratta(0.6); this.scintilla(f[k], f[k + 1] + s * 0.6, f[k + 2], ux * v, uz * v, 5 + v | 0); U.suChi(d, persa, nx, nz, 'scontro', true); continue }
     }
     return false
   }

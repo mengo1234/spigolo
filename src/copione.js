@@ -1,3 +1,4 @@
+import { destinatario, invita } from './invito-pista.js'
 // Il copione tiene insieme chi incontri, la storia e i dialoghi: decide chi può parlare adesso, porta i comandi a chi li aspetta, tiene fermo
 // chi scia mentre si parla. Solo logica: quello che si vede (palco.js) si aggancia a `scena`, e può anche non esserci.
 import { vivo } from './vivo.js'
@@ -67,9 +68,10 @@ export class Copione {
   comando(che) {
     if (!this.attivo) return
     if (this.dialogo) { if (this.dialogo.comando(che)) this.suona('scelta'); return }
+    if (che === 'parla' && !this.storia.ora) { const C = destinatario(this); if (C) return invita(this, C) }
     if (this.sfide?.comando(che)) return // sfide.js: chi ti si è affiancato viene prima di chi è fermo a bordo pista
     if (che === 'parla' && this.storia.ora) { if (this.fermo) this.storia.chiede(); return } // a mano: da lontano non si tocca lo schermo
-    if (che === 'parla') { const g = this.vicino(15); if (g) this.proponi(g); else this.incontri.chiama() }
+    if (che === 'parla' && !this.d.aria && !this.d.caduta && !this.incontri.q && !this.incontri.urto && !this.S?.fermati) this.incontri.chiama()
   }
   vicino(r) { let m = null; for (const g of this.storia.datori) { const l = Math.hypot(g.x - this.d.x, g.z - this.d.z); if (l < r) { r = l; m = g } } return m }
   proponi(g) { if (!this.filo.occupa('incontro', 1)) return false; this.incontri.smetti(); this.storia.propone(g); const f = this.dopo; this.dopo = (D) => { this.filo.lascia('incontro'); this.torna(g); f(D) }; return true }
@@ -80,6 +82,7 @@ export class Copione {
   /** Si può? Mai a scuola, senza fotocamera, nei primi passi, in gara o in seggiovia. */
   puo(S) { const X = S?.R?.extra; return !!S?.giro && !S.demo && !S.passi && !S.giro.salita && S.fase !== 'pausa' && !(X?.gare?.attiva || X?.gare?.griglia) }
   passo(S, dt, A) {
+    if (S.d) S.d.percorsoMissione = !!this.storia.ora?.t && this.puo(S)
     this.attivo = this.puo(S) && !S.d?.scena; // al banco, con lo zaino aperto o nel finale nessuno attacca discorso
     if (!this.attivo) { if (this.dialogo || this.storia.ora) this.interrompi(); return }
     if (S !== this.S) { this.interrompi(); this.S = S; this.incontri.nuovoGiro() } this.A = A; const d = this.d = S.d; this.m = S.fluida ?? S.m; this.t += dt; this.sparo = Math.max(0, this.sparo - dt)
@@ -97,11 +100,10 @@ export class Copione {
     }
     for (const C of this.tutte()) { C.passo(dt); if (C.fa === 'scia' && C.via && C.s >= C.via.lunga - 2) { C.fa = 'fermo'; C.v = 0 } } this.colpiti.clear()
   }
-  /** Chi ha una missione ti vede arrivare, ti saluta, e se rallenti ti parla. Chi tira dritto non viene disturbato. */
+  /** Chi ha una missione ti vede arrivare, ti saluta e aspetta il comando Parla. Chi tira dritto non viene disturbato. */
   cerca() {
     const d = this.d, no = this.storia.no; for (const [k, q] of no) { const g = this.storia.datori.find((x) => x.chiave === k); if (!g || Math.hypot(g.x - d.x, g.z - d.z) > 45) no.delete(k) }
     const g = this.vicino(34); if (!g) return; const r = Math.hypot(g.x - d.x, g.z - d.z), C = g.C; C.guarda = 'tu'; if (r < 30 && !C.gesto && !no.has(g.chiave) && this.t > (g.saluto ?? 0)) { g.saluto = this.t + 7; C.fai(g.storia ? 'saluta' : 'aiuto', 2.2); C.siGira(d.x, d.z) }
-    if (r < 9 && d.v < 3.6 && !d.aria && !d.caduta && !no.has(g.chiave)) this.proponi(g)
   }
   /** Come scii davvero: serve a chi ti prende in giro (o ti fa i complimenti) e a chi ti insegna. */
   misura(dt) {

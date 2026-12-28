@@ -78,6 +78,7 @@ export class Cedimento {
         p[j] += nx * d; p[j + 1] += ny * d; p[j + 2] += nz * d; let a = p[j] - o[j], b = p[j + 1] - o[j + 1], c = p[j + 2] - o[j + 2]; const e = a * nx + b * ny + c * nz; a -= nx * e; b -= ny * e; c -= nz * e; const l = Math.sqrt(a*a + b*b + c*c), pr = mu * PRESA[i] * d + (this.a && i < PS ? 4e-5 : 0), m = l > pr ? pr / l : 1; p[j] -= a * m; p[j + 1] -= b * m; p[j + 2] -= c * m
         if (e > 0 && it === 6) { o[j] += nx * e * 0.86; o[j + 1] += ny * e * 0.86; o[j + 2] += nz * e * 0.86 } // la neve non rimbalza
       }
+      if (this.pareti?.length) this.controIlMuro(n, it)
     }
     // dopo i vincoli: chi è sbalzato molto più in fretta del corpo resta indietro: nessuno scatto
     const freno = (max) => {
@@ -94,6 +95,12 @@ export class Cedimento {
     // Attrito torsionale quando il busto tocca terra. Il volo è libero.
     if (this.colpi) this.frenaAvvitamento(nx, ny, nz, mm)
     if (!this.a && this.colpi >= 1) this.a = t || PASSO; this.t += PASSO
+  }
+  /** I muri vicini, se chi lo crea li dà: pareti = [{ x, y, z, nx, nz, largo }]. Ci si sbatte e ci si scivola contro; chi era già oltre (la punta di uno sci) non viene sbalzato. */
+  controIlMuro(n, it) {
+    const { p, o } = this; for (const w of this.pareti) { const lungo = (j) => Math.abs((p[j] - w.x) * -w.nz + (p[j + 2] - w.z) * w.nx) < w.largo; w.oltre ??= Array.from({ length: n }, (_, i) => (p[i * 3] - w.x) * w.nx + (p[i * 3 + 2] - w.z) * w.nz < -0.02)
+      for (let i = 0; i < n; i++) { const j = i * 3, d = RAGGIO[i] * this.taglia + 0.03 - ((p[j] - w.x) * w.nx + (p[j + 2] - w.z) * w.nz); if (w.oltre[i]) { if (d <= 0) w.oltre[i] = false; continue } if (d <= 0 || d > 0.7 || !lungo(j)) continue
+        p[j] += w.nx * d; p[j + 2] += w.nz * d; if (it === 0 && i <= TE) this.botta = Math.max(this.botta, -((p[j] - o[j]) * w.nx + (p[j + 2] - o[j + 2]) * w.nz) / PASSO + d / PASSO); const e = (p[j] - o[j]) * w.nx + (p[j + 2] - o[j + 2]) * w.nz; if (e > 0 && it === 6) { o[j] += w.nx * e * 0.9; o[j + 2] += w.nz * e * 0.9; o[j + 1] += (p[j + 1] - o[j + 1]) * 0.06 } } }
   }
   /** Riduce solo la componente che gira attorno alla normale alla pista.
    * In Verlet il passo precedente o contiene la velocità. Correggerlo

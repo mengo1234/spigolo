@@ -1,9 +1,10 @@
-# i programmi cuciti insieme: quanto si guadagna, e se l'immagine è uguale (senza upscaling, che mescola i fotogrammi)
-G="node prove/giro-fluido.mjs"; export PORTA=5410
+# tredicesimo giro: il processore posto per posto, con le rocce a righe e senza riletture; ogni posto tre volte, conta l'ultima
+# apre ultra
+G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra APRE=ultra
+due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
 case $GRUPPO in
-1) MISURA=640x360 LIVELLO=alta POSTI=bosco,stazione $G fusione x;;
-2) MISURA=1280x720 LIVELLO=alta POSTI=stazione,saxner $G fusione x;;
-3) MISURA=1280x720 LIVELLO=media POSTI=bosco,seggiovia $G fusione x;;
-4) MISURA=1280x720 LIVELLO=alta POSTI=festa,veloce $G fusione x;;
-5) $G chiudi x; for v in pc piedi; do for t in prova-scheda-gioco impostazioni-gioco; do VISTA=$v node prove/$t.mjs > r.txt 2>&1; e=$?; echo "■ $t $v esce $e: $(grep -c '^ok' r.txt) ok, $(grep -c '^NO' r.txt) NO"; grep '^NO' r.txt | head -5 | sed 's/^/■ /' | cut -c1-300; [ $e = 0 ] || tail -4 r.txt | sed 's/^/■ /' | cut -c1-300; done; done;;
+1) POSTI=festa,festa,festa due $G conti x;;
+2) POSTI=stazione,stazione,stazione due $G conti x;;
+3) POSTI=bosco,bosco,bosco due $G conti x;;
+4) POSTI=veloce,veloce,veloce due $G conti x;;
 esac

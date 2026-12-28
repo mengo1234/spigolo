@@ -55,6 +55,21 @@ export class Rete {
     const meta = campo.mete[campo.quale[n]], valli = this.valli ??= new Map(this.impianti.map((i) => [i.valle, i.imp])), punti = []
     let imp = null, lunga = 0
     for (let k = n, giri = 0; k >= 0 && giri < 400; k = campo.dopo[k], giri++) { punti.push([this.X[k], this.Z[k]]); if (valli.has(k) && campo.dopo[k] >= 0) { imp = valli.get(k); break } }
+    // L'ultima pista può finire all'imbarco, anche quando il banco è oltre
+    // il piazzale. Tieni il lato di arrivo, fuori da transenne e cartelli.
+    // Si spostano solo i punti di questa strada, mai quelli della rete.
+    if (!imp && meta.figura === 'casa') {
+      const ultimo = punti.at(-1)
+      for (const { imp: stazione } of this.impianti) {
+        const [u, v] = stazione.valle
+        if (Math.hypot(ultimo[0] - u, ultimo[1] - v) >= 26 || Math.hypot(meta.x - u, meta.z - v) < 30) continue
+        for (let i = punti.length - 1; i >= 0; i--) {
+          const p = punti[i], dx = p[0] - u, dz = p[1] - v, r = Math.hypot(dx, dz)
+          if (r >= 26 || r < 1) break
+          p[0] = u + dx * 26 / r; p[1] = v + dz * 26 / r
+        }
+      }
+    }
     if (!imp) punti.push([meta.x, meta.z])
     if (punti.length > 1) { const [a, b] = punti, ux = b[0] - a[0], uz = b[1] - a[1], t = ((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz || 1); if (t > 0) punti.splice(0, 1, [a[0] + ux * Math.min(1, t), a[1] + uz * Math.min(1, t)]) }
     for (let i = 1; i < punti.length; i++) lunga += Math.hypot(punti[i][0] - punti[i - 1][0], punti[i][1] - punti[i - 1][1])
@@ -84,7 +99,18 @@ export class Guida {
 
   /** Cinque volte al secondo: la strada da qui, e la pista che stai scendendo. Restituisce la pista finita, se è finita adesso. */
   guarda(d) {
+    const prima = this.strada
     this.strada = this.campo && this.rete.strada(this.campo, d.x, d.z)
+    // Il raccordo fra pista e banco non fa parte della rete. A metà
+    // raccordo il nodo più vicino può essere già sulla pista per valle.
+    // Conserva il banco finché si procede nel corridoio dell'ultimo tratto.
+    if (this.chiave === 'rifugio' && this.campo && prima && !prima.imp && prima.punti.length === 2) {
+      const [[x, z], [u, v]] = prima.punti, a = u - x, b = v - z
+      const t = ((d.x - x) * a + (d.z - z) * b) / (a * a + b * b || 1)
+      if (t >= 0 && t <= 1 && Math.hypot(d.x - x - a * t, d.z - z - b * t) < 16) {
+        this.strada = { ...prima, lunga: Math.hypot(d.x - u, d.z - v) }
+      }
+    }
     const C = this.corsa; let fatta = null
     if (C) {
       const P = C.punti; let D = 1e9, k = C.i

@@ -1,3 +1,4 @@
+import {cestaAlpina,assetto} from './equipaggiamento-mezzi.js'
 // La motoslitta e l'elicottero dei carabinieri: il modello (vicino e leggero da lontano), quello che si muove, la neve che alzano, le luci.
 import * as THREE from 'three'
 import { materiali, modello } from './armi-modelli.js'
@@ -42,6 +43,8 @@ export class Elicottero {
   constructor(scena, altezza, esercito=false) {
     this.scena = scena; this.altezza = altezza; const g = this.g = new THREE.Group(), n = this.nave = new THREE.Group(); this.corpo = doppio('elicottero', 45, esercito); n.add(this.corpo); n.rotation.y = Math.PI; g.add(n); scena.add(g); this.t = 0; this.y = null; this.incl = new THREE.Vector2()
     this.rot = new THREE.Group(); this.rot.position.set(0, 2.92, 0.1); this.pale = doppio('rotore', 45); this.rot.add(this.pale); this.rotino = new THREE.Group(); this.rotino.position.set(0.2, 2.5, 5.24); this.rotino.add(modello('rotorino', 'mezzi')); n.add(this.rot, this.rotino)
+    this.cesta=cestaAlpina()
+    this.corpo.levels[0].object.add(this.cesta)
     this.ricerca = new Ricerca()
     this.corpo.levels[0].object.userData.pronto.then(g => this.ricerca.monta(g), () => {})
     this.disco = sciaRotore(false)
@@ -56,7 +59,7 @@ export class Elicottero {
   passo(dt, u, punto, sp, c0) {
     this.t += dt; const H = this.altezza; let suolo = -1e9; for (const [a, b] of [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14], [(u.vx ?? 0) * 1.4, (u.vz ?? 0) * 1.4]]) suolo = Math.max(suolo, H(u.x + a, u.z + b)); const y = Math.max(suolo + 21, H(punto.x, punto.z) + 24); this.y = this.y === null ? y + 25 : this.y + (y - this.y) * Math.min(1, dt * 0.7)
     // si inclina come accelera: muso giù per andare, di lato per virare
-    const s = Math.sin(u.yaw), c = Math.cos(u.yaw), av = ((u.vx ?? 0) * s + (u.vz ?? 0) * c), la = ((u.vx ?? 0) * c - (u.vz ?? 0) * s); this.incl.x += (Math.max(-0.2, Math.min(0.26, av * 0.013)) - this.incl.x) * Math.min(1, dt * 1.5); this.incl.y += (Math.max(-0.3, Math.min(0.3, -la * 0.016)) - this.incl.y) * Math.min(1, dt * 1.5)
+    assetto(this,u,dt)
     const g = this.g; g.position.set(u.x, this.y + 0.25 * Math.sin(this.t * 0.9), u.z); g.rotation.set(this.incl.x, u.yaw, this.incl.y + 0.012 * Math.sin(this.t * 1.7), 'YXZ'); this.rot.rotation.y += dt * 33; this.rotino.rotation.x += dt * 90
     this.rosso.material.opacity = (this.t * 1.2) % 1 < 0.14 ? 1 : 0.05; this.bianco.material.opacity = (this.t * 1.2 + 0.5) % 1 < 0.06 ? 1 : 0.02
     // il faro insegue il punto cercato, con un po' di ritardo
@@ -65,6 +68,7 @@ export class Elicottero {
     const h = this.y - H(u.x, u.z); if (sp && h < 34) for (let q = 0; q < 3; q++) { const a = Math.random() * 6.28, r = caso(4, 11), x = u.x + Math.sin(a) * r, z = u.z + Math.cos(a) * r; if (!c0 || Math.hypot(x - c0.x, z - c0.z) > 9) sp.lancia(x, H(x, z) + 0.15, z, Math.sin(a) * 6, caso(0.3, 1.2), Math.cos(a) * 6, 0.45, 1) }
   }
   togli() {
+    this.cesta.geometry.dispose();this.cesta.material.dispose()
     this.scena.remove(this.g, this.fascio, this.tondo)
     for (const o of [this.disco, this.discoT]) { o.geometry.dispose(); o.material.map.dispose(); o.material.dispose() }
   }

@@ -1,3 +1,5 @@
+import { passaggio, attraversa } from './passaggio-fauna.js'
+import { radure } from './radure.js'
 // Gli animali di Racines: chi vive dove, cosa fa quando non c'è nessuno, come si accorge di te e come scappa, cosa succede a chi viene
 // colpito. I corpi stanno in animali-corpo.js e animali-volo.js, il disegno in animali-disegno.js, i lupi in animali-branco.js.
 import * as THREE from 'three'
@@ -87,6 +89,7 @@ export class Animali {
     // l'aquila gira sulle creste
     const cime = M.impianti.map((i) => i.monte).filter((p) => p).sort((a, b) => M.grezza(b[0], b[1]) - M.grezza(a[0], a[1])), scelte = []
     for (const p of cime) if (scelte.length < 4 && scelte.every((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) > 700)) { scelte.push(p); this.gruppi.push({ s: 'aquila', x: p[0], z: p[1], n: 1, seme: Math.floor(r() * 1e9), acceso: false, lista: [] }) }
+    radure(this, dado(35021))
   }
   /** C'è strada dritta fra due punti, senza muri né tavoli in mezzo? */
   strada(x, z, u, w) { const l = Math.hypot(u - x, w - z), n = Math.ceil(l / 0.8); for (let i = 1; i < n; i++) if (this.mondo.urto(x + (u - x) * i / n, z + (w - z) * i / n)) return false; return true }
@@ -136,8 +139,9 @@ export class Animali {
 
   // ───────── Un passo di tutto. S: la partita; A: quello che il gioco sa fare
   passo(S, dt, A) {
-    const d = S.d, m = this.me; m.x = d.x; m.y = d.y ?? this.suolo(d.x, d.z); m.z = d.z; m.v = d.v; m.rotta = d.rotta; this.voci.s = A.suono; this.voci.muto = false; this.sangue = A.sangue ? A.sangue() : true
+    const d = S.d, m = this.me; m.x = d.x; m.y = d.y ?? this.suolo(d.x, d.z); m.z = d.z; m.v = d.v; m.rotta = d.rotta; m.direzione = d.moto ?? d.corsa ?? d.rotta; this.voci.s = A.suono; this.voci.muto = false; this.sangue = A.sangue ? A.sangue() : true
     const G = S.R?.extra?.gare; this.quieto = !!(S.demo || S.passi || G?.attiva || G?.griglia)
+    passaggio(this,S)
     this.mosso = true; this.muovi(dt); if (this.toccato && !this.quieto) this.scontro(this.toccato, d, A); this.toccato = null
   }
   muovi(dt) {
@@ -181,10 +185,14 @@ export class Animali {
   }
   pensa(b, dt, D) {
     const S = b.S, m = this.me, g = b.g, corsa = 0.55 + 0.75 * limita(m.v / 9, 0, 1), vede = S.vede * (0.6 + 0.4 * limita(m.v / 8, 0, 1)), fugge = S.fugge * corsa
+    if (b.passaggio && attraversa(this,b,dt,D)) return
     if (b.nome === 'cane') return this.cane(b, dt, D)
     if (b.nome === 'marmotta' && this.marmotta(b, dt, D, vede)) return
     if (b.nome === 'volpe' && g?.casa && this.ladra(b, dt, D)) return
-    if (S.fugge && D < fugge && b.stato !== 'fugge' && !b.scossa) { // uno scappa, e gli altri dietro a poco a poco
+    // Chi arriva diritto e veloce lascia meno tempo per scansarsi.
+    const anticipo = !g?.casa && S.fugge && m.v > 4 && D < fugge+18 ?
+      Math.max(0, ((b.x-m.x)*Math.sin(m.direzione ?? m.rotta)-(b.z-m.z)*Math.cos(m.direzione ?? m.rotta))/Math.max(.1,D)-.65) * Math.min(50,m.v*2) : 0
+    if (S.fugge && D < fugge+anticipo && b.stato !== 'fugge' && !b.scossa) { // uno scappa, e gli altri dietro a poco a poco
       if (D < fugge * 0.5 || b.stato === 'siede') this.fuggi(b, m.x, m.z); else { b.scossa = 0.12 * Math.random() + 0.02; b.mx = m.x; b.mz = m.z }
       if (g && !(g.allarme > this.t)) { g.allarme = this.t + 6; this.grida(b); for (const q of g.lista) if (q !== b && q.vivo && q.stato !== 'fugge' && !q.scossa) { q.mx = m.x; q.mz = m.z; q.scossa = q.ritardo * (b.nome === 'lepre' ? 4 : 1) } }
     } else if (D < vede && (b.stato === 'pascola' || b.stato === 'cammina')) this.allerta(b)
@@ -212,6 +220,7 @@ export class Animali {
         const sale = (M.grezza(x, z) - y0) / r; if (S.cerca === 'su') p -= 0.7 * limita(sale, -0.6, 0.8); if (Math.abs(sale) > (S.cerca === 'su' ? 1.25 : 0.8)) p += w * 0.9; else p += Math.max(0, sale) * (S.cerca === 'su' ? 0 : 0.8)
       }
       if (M.urto(b.x + s * 3.2, b.z + c * 3.2)) p += 1.3
+      if (M.barriere?.tocca(b.x,b.z,b.x+s*7,b.z+c*7)) p += 15
       if (p < meglio) { meglio = p; scelta = a }
     }
     b.verso = scelta; if (b.g) b.g.verso = b.g.verso + giro(scelta - (b.g.verso ?? scelta)) * 0.25
@@ -249,12 +258,21 @@ export class Animali {
   // ───────── Il movimento
   cammina(b, dt) {
     const S = b.S, M = this.mondo, su = b.v > 0.3 ? limita(Math.tan(b.C.beccheggio ?? 0), -0.8, 1) : 0, freno = 1 - Math.max(0, su) * (S.cerca === 'su' ? 0.25 : 0.55) - b.fondo * 0.9, meta = b.vuole * Math.max(0.3, freno)
-    b.v += limita(meta - b.v, -9 * dt, (b.stato === 'fugge' || b.branco ? 11 : 2.5) * dt); if (b.v < 0.03 && !b.vuole) b.v = 0
+    b.v += limita(meta - b.v, -9 * dt, (b.stato === 'fugge' || b.passaggio || b.branco ? 11 : 2.5) * dt); if (b.v < 0.03 && !b.vuole) b.v = 0
     const scarto = giro(b.verso - b.rotta), rapido = b.v > 3 ? Math.max(1.3, 4.4 - b.v * 0.22) : b.v > 0.2 ? 2.6 : b.vuole > 0 || b.girati ? 1.8 : 0; b.rx += (limita(scarto * 5, -rapido, rapido) - b.rx) * Math.min(1, dt * 9); b.rotta = giro(b.rotta + b.rx * dt)
     if (b.v > 0) {
       let x = b.x + Math.sin(b.rotta) * b.v * dt, z = b.z + Math.cos(b.rotta) * b.v * dt
       if (b.D < 170) { const o = M.urto(x, z); if (o) { const ex = x - o[0], ez = z - o[1], l = Math.hypot(ex, ez) || 1, r = Math.max(1.22, l); if (l < 1.22 || b.v > 0) { x = o[0] + ex / l * r + (ez / l) * 0.02; z = o[1] + ez / l * r - (ex / l) * 0.02; const sotto = -(Math.sin(b.rotta) * ex + Math.cos(b.rotta) * ez) / l; if (sotto > 0.2) { b.verso = Math.atan2(ex, ez) + (Math.sin(b.rotta) * ez - Math.cos(b.rotta) * ex > 0 ? 1.1 : -1.1); b.v *= 1 - Math.min(0.5, 3 * dt); if (b.stato === 'fugge') b.presto = Math.max(b.presto, 0.12); else if (b.stato === 'cammina') b.t = 99 } } } }
-      if (b.stato !== 'fugge' && !b.branco && b.nome !== 'cane' && b.stato !== 'ruba' && M.piste.vicina(x, z, P).margine > -3.5) { b.t = 99; b.vuole = 0; b.v = 0; x = b.x; z = b.z } // tranquillo, in pista non ci va
+      if (!b.branco && (b.passaggio || b.stato === 'fugge')) {
+        const rete = M.barriere?.tocca(b.x,b.z,x,z)
+        if (rete) {
+          x=b.x; z=b.z; b.v=0
+          if (b.passaggio) { b.passaggio=null; this.fuggi(b,this.me.x,this.me.z) }
+          b.verso=Math.atan2(rete.nx,rete.nz)+Math.sign(Math.sin(b.rotta)*rete.nz-Math.cos(b.rotta)*rete.nx)*1.12
+          b.presto=.8
+        }
+      }
+      if (!b.passaggio && b.stato !== 'fugge' && !b.branco && b.nome !== 'cane' && b.stato !== 'ruba' && M.piste.vicina(x, z, P).margine > -3.5) { b.t = 99; b.vuole = 0; b.v = 0; x = b.x; z = b.z } // tranquillo, in pista non ci va
       b.x = x; b.z = z
     }
     if ((b.attesa -= dt) < 0) { b.attesa = 0.35 + 0.2 * Math.random(); this.cercaFondo(b) }
@@ -283,7 +301,7 @@ export class Animali {
   ombreDi(b, d) { this.ombre.animale(b.C, d, b.vivo, b.inAria) }
   /** Testa, orecchie, bocca, fiato: chi ti ha visto ti segue con gli occhi. */
   testa(b, dt, dx, dz, D) {
-    const C = b.C, vista = b.stato === 'allerta' || b.stato === 'siede' && D < b.S.vede * 0.7 || b.stato === 'saluta' || b.stato === 'guarda' || !!b.branco && !b.branco.guardaAvanti || b.stato === 'ruba' && Math.sin(this.t * 0.9 + b.base) > 0.5, e = Math.min(1, dt * (vista ? 6 : 2.5)), q = giro(Math.atan2(b.gx !== undefined ? b.gx - b.x : dx, b.gz !== undefined ? b.gz - b.z : dz) - b.rotta)
+    const C = b.C, vista = (b.passaggio && b.passaggio.eta < b.passaggio.attesa) || b.stato === 'allerta' || b.stato === 'siede' && D < b.S.vede * 0.7 || b.stato === 'saluta' || b.stato === 'guarda' || !!b.branco && !b.branco.guardaAvanti || b.stato === 'ruba' && Math.sin(this.t * 0.9 + b.base) > 0.5, e = Math.min(1, dt * (vista ? 6 : 2.5)), q = giro(Math.atan2(b.gx !== undefined ? b.gx - b.x : dx, b.gz !== undefined ? b.gz - b.z : dz) - b.rotta)
     const yaw = vista ? limita(q, -1.25, 1.25) : b.stato === 'fugge' ? 0.10 * Math.sin(this.t * 1.7 + b.base) : 0.5 * Math.sin(this.t * 0.35 + b.base) * (b.stato === 'pascola' ? 0.5 : 1), alto = limita(Math.atan2(this.me.y + 1.2 - (b.y + C.O.anca * b.k * 1.4), D), -0.5, 0.32)
     C.gYaw += (yaw - C.gYaw) * e; C.gSu += ((vista ? b.branco ? Math.min(alto, 0.12) - 0.42 : alto + 0.12 : b.stato === 'ruba' ? -0.3 : 0) - C.gSu) * e; b.girati = (vista && Math.abs(q) > 1.15 && b.stato !== 'siede') ; if (b.girati && !b.vuole && !b.branco) b.verso = b.rotta + limita(q, -1.2, 1.2)
     const su = b.stato === 'pascola' && !(b.t % 7 > 5.4) || b.stato === 'ruba' && b.ruba > 0 ? 1 : 0; C.bruca += (su - C.bruca) * Math.min(1, dt * 2.2)

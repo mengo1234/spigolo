@@ -2,6 +2,7 @@
 // Un oggetto si iscrive con una scheda in urti-conti.js (massa, soglie in joule, materiale) e una riga: `scorta.ostacolo(x, z, raggio).e = esemplare`.
 // Piano oscilla, medio si piega o si stacca e scivola, forte si spezza. Quello che è rotto resta dov'è e torna su quando sei lontano.
 // Finché non si urta niente non c'è nessun conto da fare: gli insiemi degli svegli sono vuoti.
+import { BASSA } from './sagome.js'
 import * as THREE from 'three'
 import { cadi } from './caduta.js'
 import { protetto } from './armi.js'
@@ -94,11 +95,16 @@ export class Urti {
 
   /** Chi scia è passato da (x0, z0) a dove sta adesso. Restituisce un punto da cui allontanarsi (muri, piloni: come prima) oppure niente. */
   sciatore(d, x0, z0) {
-    const { rotta, moto, caduta } = d
+    const { rotta, moto, caduta, v, x: xa, z: za } = d; this.M.paesaggio?.sagome?.prepara(d.x, d.z)
     this.M.tu = this.entrante = d; this.rottaIn = rotta
     this.ultimo = null
     try {
-      const u = this.passaggio(d, x0, z0)
+      let u = d.aria && this.pietraInVolo(d, x0, z0) ? null : this.passaggio(d, x0, z0)
+      if (!d.aria && d.y != null) { const c = this.M.paesaggio?.sagome?.cima(d.x, d.z) ?? -Infinity, h = this.h(d.x, d.z) + BASSA; if (c > h && d.y > h && d.y > c - 0.4) d.aria = 1 / 60 } // solo dove la pietra c'è: senza, in discesa ripida e alla partenza si saltava da soli
+      // chi cade in cima a una roccia resta su lei e ruzzola giù: non ci passa attraverso
+      if (!d.aria && this.fuoriDallePietre(d, x0, z0)) u = null
+      if (d.vy > 0 && d.v < v * 0.8) d.vy *= d.v / v // chi sbatte salendo si ferma: non parte verso il cielo
+      if (!d.aria && d.y != null && Math.hypot(d.x - xa, d.z - za) > 0.25 && Math.hypot(d.x - x0, d.z - z0) > d.v * 0.02 + 0.25) { d.y = this.h(d.x, d.z); d.vy = 0; d.sotto = undefined } // spostati di colpo: la neve sotto è un'altra, non è un trampolino. Conta solo la spinta ricevuta qui (xa, za): con pochi fotogrammi al secondo la strada di uno solo supera il limite, e sui trampolini non si volava più
       // Lo scivolamento può invertire verso. Il busto resta orientato come all'impatto.
       if (!caduta && d.caduta) {
         d.caduta.direzione = (d.attrezzo === 'tavola' ? d.moto : undefined) ?? d.corsa ?? d.rotta
@@ -111,6 +117,27 @@ export class Urti {
       }
       return u
     } finally { this.M.tu = this.entrante = null }
+  }
+  /** Per aria sopra una roccia: chi ci arriva da sopra ci striscia sulla cima e scivola giù, chi la prende di fianco sbatte. Vero se ha già pensato a tutto. */
+  pietraInVolo(d, x0, z0) {
+    const S = this.M.paesaggio?.sagome; if (!S || d.y == null) return false; const y = S.cima(d.x, d.z); if (!(y > this.h(d.x, d.z) + BASSA) || d.y >= y) return false
+    const L = Math.hypot(d.x - x0, d.z - z0), ux = L > 1e-3 ? (d.x - x0) / L : Math.sin(d.rotta), uz = L > 1e-3 ? (d.z - z0) / L : -Math.cos(d.rotta)
+    const y0 = S.cima(x0, z0), giaSu = y0 > this.h(x0, z0) + BASSA && d.y > y0 - 0.4; if (y - d.y > 0.6 && giaSu) { d.x = x0; d.z = z0; d.v *= 0.5; this.scendeDallaPietra(d, S); return true } // già in cima, e la pietra davanti sale ancora
+    if (y - d.y > 0.6) { this.d = d; const q = S.dentro(d.x, d.z), u = q && [q.x, q.z]; if (!u) return false; if (!this.muro(d, x0, z0, ux, uz, u) || S.dentro(d.x, d.z, 0)) S.fuori(d, 0.3, x0, z0); return true } // troppo alta: è una parete
+    const botta = Math.max(0, -(d.vy ?? 0)); d.y = y + 0.01; d.vy = botta * 0.12; d.v *= 0.985; const q = S.dentro(d.x, d.z, 0); if (d.v < 4.5) this.scendeDallaPietra(d, S) // dalla cima si scivola giù, non ci si resta in piedi
+    if (!this.presoDaPoco('cima', 0.35)) { this.suona('pietra', limita(0.15 + botta / 9, 0, 1), d.x, d.z); d.scossa = Math.max(d.scossa ?? 0, limita(0.1 + botta * 0.07, 0, 0.8)); if (botta > 2.5 && q) this.suChi(d, botta * 0.6, q.nx, q.nz) }
+    return true
+  }
+  /** In cima senza più slancio: ci si gira verso il bordo più vicino e si scivola di sotto. */
+  scendeDallaPietra(d, S) {
+    const q = S.dentro(d.x, d.z, 0); if (!q) return; d.v *= 0.8; d.x += q.nx * 0.055; d.z += q.nz * 0.055; d.rotta += verso(Math.atan2(q.nx, -q.nz) - d.rotta) * 0.07; d.corsa = undefined
+    const y = S.cima(d.x, d.z); if (y > this.h(d.x, d.z) + BASSA) { d.y = Math.max(d.y, y + 0.01); d.vy = Math.max(0, d.vy ?? 0) }
+  }
+  /** Qualunque cosa sia successa (un salto, una caduta, una spinta), nella pietra non si resta; e nemmeno le punte degli sci. */
+  fuoriDallePietre(d, x0, z0) {
+    const S = this.M.paesaggio?.sagome; if (!S) return false; const mosso = S.fuori(d, 0.3, x0, z0); if (mosso && !d.caduta) { const q = S.dentro(d.x, d.z, 0.42); if (q) d.rotta += limita(verso(Math.atan2(q.nx, -q.nz) - d.rotta), -0.05, 0.05) } // ci si gira da soli verso il largo
+    if (d.attrezzo === 'tavola' || d.caduta) return mosso
+    const q = S.dentro(d.x + Math.sin(d.rotta) * 0.85, d.z - Math.cos(d.rotta) * 0.85, 0); if (q) { const k = Math.min(0.07, q.r - q.l), x = d.x + q.nx * k, z = d.z + q.nz * k; if (!S.dentro(x, z)) { d.x = x; d.z = z } } return mosso
   }
   passaggio(d, x0, z0) {
     const M = this.M, mx = d.x - x0, mz = d.z - z0, L = Math.hypot(mx, mz); this.d = d; if (L > 4) return d.aria ? null : M.urto(d.x, d.z)
@@ -480,7 +507,7 @@ export class Urti {
         const o = new THREE.Mesh(g, materiaGente()), k = tra(0.4, 1.1)
         o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.userData.condivisa = true; this.M.scena.add(o)
         Q.setFromAxisAngle(SU, tra(-0.5, 0.5) - (n.yaw ?? 0)).multiply(Q2.setFromAxisAngle(A.set(1, 0, 0), tra(-0.6, 0.6)))
-        F.lancia('bastoncini0', new THREE.Matrix4().compose(V.set(n.x + tra(-0.25, 0.25), y + 0.9, n.z + tra(-0.25, 0.25)), Q, A.setScalar(1)), [e.vx * k + tra(-0.9, 0.9), 1.2 + v * 0.3 * Math.random(), e.vz * k + tra(-0.9, 0.9)], null, { o, scatola: misura(o) })
+        const s = F.lancia('bastoncini0', new THREE.Matrix4().compose(V.set(n.x + tra(-0.25, 0.25), y + 0.9, n.z + tra(-0.25, 0.25)), Q, A.setScalar(1)), [e.vx * k + tra(-0.9, 0.9), 1.2 + v * 0.3 * Math.random(), e.vz * k + tra(-0.9, 0.9)], null, { o, scatola: misura(o) }); if (s) s.preda = { di: n, asta: true }
       }
       if (n.tel?.visible) { n.tel.visible = false; F.lancia('telefono', new THREE.Matrix4().makeTranslation(n.x, y + 1.4, n.z), [e.vx + tra(-1, 1), 2, e.vz + tra(-1, 1)]) } if (v > 5 && Math.random() < 0.05 * (v - 4) && !(this.caschi?.length)) n.azione.perso.casco = 'vuole'; if (v > 3) n.azione.perso.lente = v / 6 * tra(0.2, 1.3); return
     }

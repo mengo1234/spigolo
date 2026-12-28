@@ -5,6 +5,7 @@
 import * as THREE from 'three'
 import { perLivello } from './qualita.js'
 import { ARIA_VIVA } from './spruzzi.js'
+import { nudo, potato } from './boschetto.js'
 
 /** alberi: quanti si muovono coi conti veri nello stesso momento; altri: metri entro cui contano anche gli altri che passano. */
 export const PALCHI = { alberi: 14, altri: 45 }
@@ -21,19 +22,19 @@ export const SCUOTE = /* glsl */`
       // i rami che si sono strappati ma restano appesi alle fibre: un bit ciascuno sopra ai numeri della neve (src/neve-rami.js)
       bool pende(int k){ int b=int((k<=12 ? spoglio.y : spoglio.z)/4096.); return ((b>>((k-1)%12))&1)==1; }
       vec3 vento(vec3 p, vec3 pie, float grande, float lontananza, bool appeso){
-        vec2 ax=instanceMatrix[0].xz, az=instanceMatrix[2].xz; float largo=length(instanceMatrix[0].xyz), dritto=smoothstep(.75,.92,instanceMatrix[1].y/grande), k=uVento*(1.-smoothstep(45.,70.,lontananza))*dritto; int posto_=int(spoglio.x/4096.);
+        vec2 ax=instanceMatrix[0].xz, az=instanceMatrix[2].xz; float largo=length(instanceMatrix[0].xyz), dritto=smoothstep(.75,.92,instanceMatrix[1].y/grande), k=uVento*(1.-smoothstep(60.,95.,lontananza))*dritto; int posto_=int(spoglio.x/4096.);
         vec2 l=vec2(0.); float f=0., seme=fract(sin(dot(pie.xz,vec2(.129898,.78233)))*437.585); if(k>0.){ vec2 w=texture2D(uBrezza,(pie.xz-uBrezzaDove.xy)*uBrezzaDove.z+.5).xy*k; l=vec2(dot(w,ax),dot(w,az))/largo; f=length(l); }
         if(perno.y>=1.){ // il ramo gira attorno al suo attacco: g di lato, s in su
           float a=fract(perno.y)*6.2831853, n=floor(perno.y), q=clamp(dot(p.xz,vec2(cos(a),sin(a)))/perno.z,0.,1.2), curva=.45+.55*q, g=0., s=0., libero=vManca; vec2 d=vec2(cos(a),sin(a));
           s+=.20*vManca; // scarico, il ramo si rialza
-          if(f>.05){ float c=fract(n*.61803+seme*7.), lungo=perno.z*largo, om=6.2831853*(.75+.75*c)*clamp(1.5/sqrt(max(lungo,.1)),.7,2.4), va=mix(.42,1.,libero), osc=min(.11,.0105*f)*va, tira=min(.30,.0032*f*f)*va, fase=n*2.39996+seme*6.2831853;
+          if(f>.05){ float c=fract(n*.61803+seme*7.), lungo=perno.z*largo, om=6.2831853*(.75+.75*c)*clamp(1.5/sqrt(max(lungo,.1)),.7,2.4), va=mix(.42,1.,libero), osc=min(.12,.024*f/(1.+.08*f))*va, tira=min(.30,.006*f+.0030*f*f)*va, fase=n*2.39996+seme*6.2831853;
             g+=dot(l,vec2(-d.y,d.x))/f*tira+osc*.75*sin(uTempo*om+fase-q*1.3)+osc*.3*sin(uTempo*om*2.3+fase*3.-q*2.); s+=-dot(l,d)/f*tira*.55+osc*sin(uTempo*om*1.13+fase*1.7-q*1.5); }
           if(posto_>0 && posto_<60){ vec4 t=texelFetch(uPalchi,ivec2(int(n),posto_),0); g+=t.x; s+=t.y; }
           if(appeso){ float r0=perno.z*.11; vec2 b=d*r0; float h=${APPESO.toFixed(2)}-s, c=cos(h), z=sin(h); vec2 o=p.xz-b; float r=dot(o,d); vec2 fuori=o-d*r; float y=p.y-perno.x; // strappato: pende dalle fibre, di piatto contro il fusto
             if(q>.09){ p.y=perno.x+y*c-r*z; p.xz=b+fuori+d*(r*c+y*z)+vec2(-d.y,d.x)*g*r; } }
           else { g*=curva; s*=curva; float r=dot(p.xz,d), y=p.y-perno.x, c=cos(s), z=sin(s); vec2 fuori=p.xz-d*r; p.y=perno.x+r*z+y*c; p.xz=fuori+d*(r*c-y*z); c=cos(g); z=sin(g); p.xz=vec2(p.x*c-p.z*z,p.x*z+p.z*c); }
-          if(perno.w>0. && f>.05){ float m=perno.w*min(.035,.0028*f)/grande; p+=m*vec3(sin(uTempo*23.+p.y*310.+seme*40.),sin(uTempo*29.+p.x*350.+n),sin(uTempo*26.+p.z*330.)); } } // le punte tremano
-        if(f>.05){ float cede=mix(2.6,1.,smoothstep(2.,7.,grande)), piega=min(.08*grande,grande*.00024*f*f*cede), om=6.2831853*(3.4/grande+.12)*(.88+.24*seme), osc=piega*.42+grande*.00045*f*cede, su=p.y*max(p.y,0.); vec2 d=l/f;
+          if(perno.w>0. && f>.05){ float m=perno.w*min(.035,.0045*f)/grande; p+=m*vec3(sin(uTempo*23.+p.y*310.+seme*40.),sin(uTempo*29.+p.x*350.+n),sin(uTempo*26.+p.z*330.)); } } // le punte tremano
+        if(f>.05){ float cede=mix(4.2,1.,smoothstep(1.5,7.,grande)), piega=min(.08*grande,grande*.00024*f*f*cede), om=6.2831853*(3.4/grande+.12)*(.88+.24*seme), osc=piega*.42+grande*.0011*f*cede, su=p.y*max(p.y,0.); vec2 d=l/f;
           vec2 m=d*(piega+osc*sin(uTempo*om+seme*6.2831853))+vec2(-d.y,d.x)*osc*.55*sin(uTempo*om*.83+seme*17.); p.xz+=m*su/largo; p.y-=dot(m,m)*su*.6/(grande*grande); }
         return p; }`
 
@@ -60,7 +61,7 @@ export class Palchi {
     if (s.posto) return s.posto; let k = 0, calmo = 1e9; for (let i = 1; i <= Math.min(PALCHI.alberi, POSTI - 1); i++) { const q = this.posti[i]; if (!q) { k = i; break } if (!q.dentro && q.moto < calmo) { calmo = q.moto; k = i } } if (!k || (this.posti[k] && calmo > 0.25)) return 0
     if (this.posti[k]) this.lascia(k); const F = this.forma(s.tipo); if (!F) return 0; const b = this.C.B.vicini[0], o = s.io * PASSO, largo = Math.hypot(b[o], b[o + 2]) || s.h
     const h = [[0.129898, 0.78233], [0.39346, 0.11135], [0.73156, 0.52235]].map(([u, v]) => { const n = Math.sin(s.x * u + s.z * v) * 437.585; return (n - Math.floor(n)) * G2 }), sua = s.h > 5 // la sagoma di quest'albero: gli stessi conti dello shader (src/alberi.js)
-    const rami = F.map((f) => ({ f, g: 0, s: 0, vg: 0, vs: 0, libero: 0, tocco: 0, P: f.punti.map(([r, a, y, q]) => { const m = sua ? 1 + 0.12 * Math.sin(y * 5 + h[0]) + 0.07 * Math.sin(y * 13 + h[1]) : 1, w = sua ? 0.045 * y * y : 0, x = Math.cos(a) * r * m + Math.cos(h[1]) * w, z = Math.sin(a) * r * m + Math.sin(h[1]) * w; return [Math.hypot(x, z) * largo, Math.atan2(z, x) - s.giro, (y + (sua ? y * 0.055 * Math.sin(y * 6 + h[2]) : 0)) * s.h, 0.45 + 0.55 * q] }), om: G2 * (1.0 + 0.6 * ((f.i * 0.618) % 1)) * limita(1.5 / Math.sqrt(Math.max(0.1, f.L * largo)), 0.8, 2.4), L: f.L * largo }))
+    const n = nudo(b[o + 22]), rami = F.filter((f) => !potato(f.y * s.h, f.a, n)).map((f) => ({ f, g: 0, s: 0, vg: 0, vs: 0, libero: 0, tocco: 0, P: f.punti.map(([r, a, y, q]) => { const m = sua ? 1 + 0.12 * Math.sin(y * 5 + h[0]) + 0.07 * Math.sin(y * 13 + h[1]) : 1, w = sua ? 0.045 * y * y : 0, x = Math.cos(a) * r * m + Math.cos(h[1]) * w, z = Math.sin(a) * r * m + Math.sin(h[1]) * w; return [Math.hypot(x, z) * largo, Math.atan2(z, x) - s.giro, (y + (sua ? y * 0.055 * Math.sin(y * 6 + h[2]) : 0)) * s.h, 0.45 + 0.55 * q] }), om: G2 * (1.0 + 0.6 * ((f.i * 0.618) % 1)) * limita(1.5 / Math.sqrt(Math.max(0.1, f.L * largo)), 0.8, 2.4), L: f.L * largo }))
     this.posti[k] = { s, rami, k, moto: 1, dentro: true, q: s.q.slice(), quieto: 0 }; s.posto = k; s.cambiato = true; return k
   }
   lascia(k) { const p = this.posti[k]; if (!p) return; p.s.posto = 0; p.s.cambiato = true; this.posti[k] = null; VENTO_ALBERI.uPalchi.value.image.data.fill(0, k * TANTI * 4, (k + 1) * TANTI * 4); VENTO_ALBERI.uPalchi.value.needsUpdate = true }

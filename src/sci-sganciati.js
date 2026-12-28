@@ -55,5 +55,7 @@ export function lanciaSci(U, n, i, v, caduta = null) {
   pezzo.frustumCulled = false
   pezzo.userData.condivisa = true
   U.M.scena.add(pezzo)
-  return U.M.persone.sfuse.lancia('sci0', m, v, null, { o: pezzo, scatola: misura(pezzo) })
+  const s = U.M.persone.sfuse.lancia('sci0', m, v, null, { o: pezzo, scatola: misura(pezzo) })
+  if (s) s.preda = { di: n, paio: true } // si possono raccogliere: refurtiva.js
+  return s
 }

@@ -9,7 +9,7 @@ export const VISTE = {
   // dalla cima dei sette impianti, appena scesi, guardando giù per la pista: i monti da 100 m a 3 km
   'c1-cima-saxner': ['c', 'Saxner', 'Saxner II'], 'c2-cima-rinneralm': ['c', 'Rinneralm'], 'c3-cima-enzian': ['c', 'Enzian'], 'c4-cima-racines': ['c', 'Racines-Giovo', '', 75], 'c5-cima-wasserfaller': ['c', 'Wasserfalleralm'], 'c6-cima-calice': ['c', 'Malga Calice'], 'c7-cima-blosegg': ['c', 'Blosegg'],
   '01-pista-saxner': ['p', -1105, 1010, 2.2, 30, -4, 62], '02-pista-valle': ['p', -420, -330, 2.2, 20, -6, 62], '03-pista-alta': ['p', 632, 1033, 2.2, 320, -6, 62], '04-pista-nera': ['p', 198, 770, 2.2, 335, -8, 62],
-  '05-bosco': ['p', -545, -500, 1.8, 60, 2, 62, 1.2], '06-bosco-controsole': ['p', -555, -470, 1.8, 215, 6, 62, 1.2], '07-margine-bosco': ['p', -300, -250, 1.9, 285, 0, 55, 1.5],
+  'v-mughi': ['p', 800, 770, 1.9, 285, -6, 58, 1.5], '05-bosco': ['p', -545, -500, 1.8, 60, 2, 62, 1.2], '06-bosco-controsole': ['p', -555, -470, 1.8, 215, 6, 62, 1.2], '07-margine-bosco': ['p', -300, -250, 1.9, 285, 0, 55, 1.5],
   '08-rifugio-kalcher': ['r', 'Kalcheralm', 26, 8, 2.2, 55], '09-rifugio-saxner': ['r', 'Saxnerhütte', 28, -30, 2.2, 55], '10-rifugio-rinner': ['r', 'Bergrestaurant Rinneralm', 34, 25, 3, 55], '11-muro-rifugio': ['r', 'Waldhütte', 13, 40, 1.6, 50],
   '12-stazione-valle': ['s', 'Racines-Giovo', 'valle', 38, 150, 3, 58], '13-stazione-monte': ['s', 'Saxner', 'monte', 24, 60, 2.4, 58],
   '14-paese': ['p', 150, -1500, 9, 165, -4, 60], '15-strada-paese': ['p', 330, -1405, 1.8, 285, 2, 60], '16-lago': ['p', 545, 540, 6, 285, -8, 62], '17-passo': ['p', 1330, 1500, 2.4, 325, -1, 70],
@@ -103,7 +103,7 @@ for (const [nome, V] of Object.entries(VISTE)) {
     const out = { x: Math.round(x), z: Math.round(z), tri: sc.r.info.render.triangles, chiamate: sc.r.info.render.calls }
     if (MISURA) { const giri = []; for (let k = 0; k < 7; k++) { const t = performance.now(); scatta(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); giri.push(performance.now() - t) } giri.sort((a, b2) => a - b2); out.ms = Math.round(giri[2]) }
     if (FAI) await (await import(FAI)).default(M, sc, c) // un modulo servito dal progetto: la pagina non accetta codice al volo
-    scatta(); out.foto = sc.r.domElement.toDataURL('image/jpeg', 0.92); return out
+    scatta(); out.foto = window.FOGLIO ?? sc.r.domElement.toDataURL('image/jpeg', 0.92); return out
   }, [V, process.env.ORA, process.env.METEO, process.env.MISURA, process.env.FAI])
   ;(await import('node:fs')).writeFileSync(`${cartella}/${nome}.jpg`, Buffer.from(r.foto.split(',')[1], 'base64'))
   console.log(`${nome} (${r.x}, ${r.z}) ${(r.tri / 1e6).toFixed(2)} M triangoli, ${r.chiamate} chiamate${r.ms ? `, ${r.ms} ms` : ''} · ${((Date.now() - via) / 1000).toFixed(0)} s`)

@@ -92,3 +92,127 @@ I «dopo» sono alla riduzione massima (1280×720 ricostruiti a 2560×1440): chi
 - **Quanti punti.** Sullo schermo del GPD (2560×1600 al 175%) Ultra calcola un punto per punto, 3,5-4,1 milioni. Le prove a 2560×1440 con scala 1 ne calcolavano 5,6: si misura con `risoluzione = 1`.
 - **Ultra senza upscaling, 2560×1365:** Saxner 30 fps (scheda 30-33 ms), bosco 15 (54-65), paese 31-39 ms di scheda. Nel bosco pesano i quattro campioni (19-25 ms), gli alberi vicini (17), le passate degli angoli (7).
 - **Provato e scartato.** Prima la sola profondità dei rami vicini e poi la luce dove si vedono: immagine uguale, 59,8 contro 58,5 ms. Lo stesso senza `discard` e senza copertura nel secondo passaggio: 61,4 contro 61,1. Colori a 8 bit invece di 16: 2-3 ms.
+
+## 28 dicembre: i programmi cuciti (solo Mac, ancora spenti)
+
+**Il freno dei Mac.** Chrome su Mac tiene pronte meno di 96 condutture (programma + forma dei vertici + mescola + dove si disegna). Un fotogramma che ne chiede di più le rifà tutte, ogni volta. Prova a scalini, 640×360, Alta: stazione da 127 a 92 condutture = da 83 a 32 ms; bosco da 102 a 92 = da 67 a 35-50 ms. Sotto il limite, toglierne altre non serve quasi a niente.
+
+**Fatto, spento di fabbrica (`FUSIONE.spenta` in `src/fusione.js`).** Quando un fotogramma supera 86 condutture si cuciono insieme i programmi che disegnano nello stesso modo (`src/programmi-insieme.js`), e a chi manca un attributo se ne dà uno vuoto. Ognuno fa i conti di prima. Le funzioni identiche si scrivono una volta sola e quelle mai usate vanno via: il testo da compilare cala del 40%.
+
+Mac di GitHub, 1280×720, quattro coppie a turno nella stessa pagina:
+
+| Posto, livello | fps separati | fps cuciti | condutture |
+|---|---|---|---|
+| Stazione, Alta | 6-11 | 16-21 | 127 → 85 |
+| Stazione, Media | 10-15 | 21-26 | 119 → 84 |
+| Festa, Leggera | 10-11 | 14-26 | 128 → 73 |
+| Bosco, Leggera | 19-23 | 18-20 | 75 → 52 (era già sotto il limite) |
+
+**Perché resta spento.**
+- Mentre cuce il gioco si ferma: 15 volte in 53 s alla stazione, 35 volte in 119 s alla festa, fino a 2,5 s l'una. Accorciare il testo del 40% ha tolto solo circa un quarto del tempo di compilazione: il resto è di Metal.
+- L'ombra della tuta di chi scia si allungava: un programma che passava da un cucito piccolo a uno grande teneva lo stesso numero, e three.js riusava i collegamenti dei vertici del cucito vecchio. Ora ogni cucito dà numeri nuovi: ricontrollato sui Mac, festa e stazione, immagine uguale al rumore anche dove un gruppo cresce.
+- Schermo nero (la scheda non risponde in tempo e Chrome la riavvia) su tre Mac con i cuciti accesi, e qualche volta anche senza.
+
+**A gruppi già fatti va bene.** Gioco libero, Leggera, 1920×1080: la prima volta alla stazione 9 fps dopo mezzo minuto; tornandoci coi cuciti pronti 29 appena arrivati e 35 dopo mezzo minuto, 1% peggiore 67 ms, nessuna fermata. Il bosco dopo mezzo minuto 23. La festa resta sotto (15): lì ne servivano ancora altri.
+
+**Un'attesa tolta.** `src/una-copia.js` chiedeva alla scheda se un buffer c'era ancora (`gl.isBuffer`), e il gioco aspettava la risposta: alla festa, sul Mac, 6 ms per fotogramma in media, nel bosco 1,3. Ora lo segna da solo. Sulla Radeon 890M non è ancora misurato.
+
+**Tre errori miei, per non rifarli.** Togliendo le funzioni mai usate se ne andavano anche `#define gl_FragColor` e `texture2D`; una struttura usata da un valore (le luci) deve chiamarsi uguale nei vertici e nei punti; `COPIA` letta con `a.array` riporta indietro i vertici dalla scheda. I primi due ora li guarda `prove/programmi-insieme.mjs`.
+
+## 28 dicembre: la 890M in Full HD (Ultra, 1920×1080, upscaling spento, tela 2400×1350)
+
+| Posto | fps medio | mezzo fotogramma | processore ms | scheda ms |
+|---|---|---|---|---|
+| saxner | 26-28 | 33 ms | 22-24 | 28-32 |
+| bosco | 16 | 62-67 ms | 18-25 | 57-59 |
+| stazione | 19-20 | 50 ms | 23-28 | 41-43 |
+| festa | 10-11 | 83-100 ms | 50-54 | 71-83 |
+
+Sono i giri senza freno (vedi sotto). Limite quasi ovunque: la scheda.
+
+- **Il PC si frena da solo.** Sotto carico la zona termica sale di circa un grado ogni cinque secondi; a 99 °C il processore scende al 29-30% per 8-10 secondi, poi riparte: un ciclo ogni venti secondi circa. In quei secondi il gioco va a 1-2 fps e tutte le funzioni rallentano insieme. Memoria libera 2,5-3 GB e quasi nessuna lettura dal disco: non è quella. Una misura presa lì dentro non vale: guardare sempre `PercentProcessorPerformance` accanto.
+- **La fila dei programmi non si svuotava mai** (src/guardia.js, src/corpi-pista.js). Da fermi: 580 lavori in attesa dopo un minuto, più sette al secondo. Un corpo vero cucito aspettava il suo turno, veniva buttato prima di essere vestito e se ne cuciva un altro, con caschi e vernici nuove. Ora chi usa un programma già finito passa subito, e un corpo in attesa non si butta: zero dopo tre secondi, e zero dopo due giri.
+- **Fogli di lavoro lasciati lì** (src/fogli-di-lavoro.js): le foto di alberi lontani e rametti tenevano il foglio a quattro campioni e la profondità. Il gioco chiedeva 2757 MB, ora circa 1800-2100.
+- Provato e tolto: mandare le immagini con texImage invece di texStorage. In una pagina vuota le copie di Direct3D spariscono (1072 → 410 MB), nel gioco la memoria all'avvio resta uguale (4542 e 4578 MB).
+- Restano circa 3,8 GB che il processo grafico di Chrome tiene anche dopo aver buttato quasi tutte le risorse del gioco: non sono nostri.
+
+## 28 dicembre: Ultra a punti esatti, e gli alberi vicini a pezzi
+
+**Ultra sul PC disegna i punti dello schermo e non di più** (scelta dell'utente dopo le foto): in Full HD 1920×1080 invece di 2400×1350. Sui Mac la scheda passa da 121 a 95 ms nel bosco e da 120 a 93 in stazione. Bordi sottili un po' più a scalini. Sulla 890M è da misurare.
+
+**Alberi vicini, contati a tavolino.** I triangoli minuscoli non c'entrano: a 10-20 m solo lo 0-2% sta sotto quattro punti dello schermo, e l'ordine dei vertici è già al meglio (1,43 vertici per triangolo, 1,42 riordinando).
+
+**A pezzi, sui Mac, Ultra a 2560×1440** (due Mac nel bosco, 116 e 156 ms a fotogramma; tempi aspettando la scheda, quindi larghi):
+
+| Senza | Bosco, ms in meno |
+|---|---|
+| campioni 4 → 1 | 55 e 64 |
+| tutti i punti degli alberi vicini e medi | 44 e 49 |
+| le lame dei rametti | 35 e 31 |
+| i soli conti di luce degli alberi | 24 e 28 |
+
+Alla festa i quattro campioni valgono 239 ms su 281, gli alberi quasi niente.
+
+**Provato e tolto: lame ritagliate attorno agli aghi.** La foto di un rametto è vuota al 72-97%; con sei punti invece di quattro resta l'80% del cartoncino per l'abete e il 44-74% per il larice, ma i triangoli salgono da 5803 a 8905. Guadagno -0,8 e +1,3 ms, dentro il rumore, e l'immagine non resta uguale. I punti vuoti escono già all'inizio dello shader: non sono loro a pesare.
+
+
+## 28 dicembre: le fermate alla festa, viste dal processore
+
+Funzione per funzione sui Mac (`conti`), Ultra 1920×1080, 200-260 ms di JavaScript a fotogramma: disegno 80-130, `persone.js` 21-48, `aggiorna` di `aperto.js` 26-41, incontri 16-19, paesaggio 12-20.
+
+**Le forme rilette dalla scheda** (`getBufferSubData`, 21 e 29 ms a fotogramma su due Mac): colpa di `una-copia.js`. Due forme si dividono gli stessi vertici; buttata una, three.js li rimanda su per l'altra, e la copia non c'era più. Una sola attesa è arrivata a 5,4 secondi.
+
+- Adesso i vertici passano da un posto all'altro dentro la scheda. Lo strato della neve posata e la gobba dei colletti restano in memoria, perché li leggono gli appoggi e i colletti.
+- Riletture contate sugli stessi quattro giri: da oltre duecento a una (poi tolta anche quella).
+- **I fotogrammi al secondo sui Mac non sono cambiati** (festa 1,4-3,4): restano fermate di 3-9 secondi che vengono da altro.
+
+**Le rocce lontane** (`rocce.js`) si calcolano una riga per volta: un riquadro intero passava di molto il limite di 1,2 ms. `prove/rocce-piano.mjs` controlla che siano le stesse (10.674 confrontate col file di prima). Il guadagno non è ancora misurato.
+
+**Sulla 890M la misura delle 16:56 è da buttare**: processore al 100% per altri programmi, 0,6-1,4 GB liberi.
+
+**Posto per posto, al terzo passaggio** (Mac, Ultra 1920×1080, un Mac per posto, JavaScript a fotogramma): bosco 48 ms, discesa veloce 58, stazione 60, festa da 168 a 343 (non ancora assestata: in quel giro 127 ms in `bufferSubData` e 122 in `texSubImage2D`, attese della scheda). Le riletture non compaiono più. Fuori dalla festa nessuna funzione da sola passa i 6 ms: non c'è un colpevole unico.
+
+**Memoria del PC**: 32 GB montati, 16 erano riservati alla 890M e quasi 12 restavano vuoti. L'utente li ha portati a 8: Windows ne vede 23,6 invece di 15,6. Le misure sulla 890M fatte prima di così non si confrontano con quelle dopo.
+
+**La 890M dopo gli 8 GB, Ultra 1920×1080 a punti esatti, upscaling spento** (tre giri di 10 secondi per posto, 6-8 GB liberi; il processore ha frenato al 61% in una sola lettura, durante la festa del secondo giro):
+
+| Posto | fps | 1% peggiore | processore ms | scheda ms |
+|---|---|---|---|---|
+| Saxner | 20-36 | 1-6 | 21-22 | 21-23 |
+| Bosco | 19-22 | 3-4 | 19-23 | 39-41 |
+| Stazione | 25-28 | 2-9 | 24-26 | 29-31 |
+| Festa | 8-10 | 0,3-3 | 45-49 | 59-66 |
+
+- Prima, a 2400×1350 e con Windows a 15,6 GB: Saxner 26-28, stazione 19-20, bosco 16, festa 10-11. Sono cambiate più cose insieme: non si può dire quanto valga ciascuna.
+- Bosco e festa li frena soprattutto la scheda. Restano fermate di 0,2-3 secondi.
+- Alla festa dal secondo passaggio si disegnano 834-870 pezzi e 10,5-11,4 milioni di triangoli, al primo 522 e 4,4: i corpi dettagliati arrivano dopo.
+- Processore alla festa (`conti`, col registratore acceso che rallenta): `muovi` di `persone.js` 33 ms su 150, disegno 88.
+
+## 28 dicembre, sera: scheda grafica più leggera in Ultra, stessa immagine
+
+Regola di questo giro: nessuna qualità in meno. Ogni cosa è misurata a turno con e senza, nella stessa pagina, e confrontata punto per punto.
+
+| Che cosa | Dove | Prima → dopo | Immagine |
+|---|---|---|---|
+| Ultima passata (`src/finitura.js`): `textureLod` al posto di `texture2D` | pista, stazione | 8,2 → 0,8 ms · 6,9 → 0,9 ms | zero punti diversi |
+| Luce rimbalzata letta da una copia piccola | pista, stazione | 2,1 → 0,9 ms · 3,8 → 1,2 ms | 58-65 dB |
+| Persone fuori campo non disegnate, corpi a fasce di dettaglio | festa | a turno nella stessa pagina 96,8 → 83,5 ms; versione intera contro versione intera nessuna differenza (circa 78 e 76 ms) | al livello del rumore |
+| Ombre delle persone dalla fascia corta | festa | −2 ms | al livello del rumore |
+| Tela senza campioni sul PC (ci pensa già la finitura) | ovunque | nessun ms, circa 110 MB in meno | uguale |
+
+- **Perché l'ultima passata costava tanto.** Su Direct3D una lettura `texture2D` dentro un «se» ha bisogno delle pendenze, e il compilatore esegue il ramo anche quando è spento. Con `textureLod` il ramo si salta davvero. Vale per le carte senza versioni rimpicciolite: lo stesso è stato fatto per ombre, cielo, orme e suolo in `src/luce.js`. Prova: `prove/passate-svelte.mjs`.
+- **Provato e tolto:** la stessa idea su neve, montagne, pietre e alberi con `textureGrad` e le pendenze calcolate fuori dai rami. Due misure: −0,9 ms e +0,6 ms in pista, −0,6 su 99 nel bosco. È rumore.
+- **Le fasce** (`src/ordine-triangoli.js`): 0,8, 1,6 e 3 mm di errore; si sceglie la più corta che sbaglia meno di un quarto di punto dello schermo. Lo sciatore passa da 112.000 triangoli a 68.000, 46.000 o 28.000.
+- **Errori di misura miei.** Due giochi di prova aperti insieme per venti minuti: numeri buttati. E sotto carico il PC si frena da solo (scheda a 600-800 MHz), quindi contano solo i confronti a turno, non gli fps assoluti.
+- **Versione intera contro quella online prima**, 890M, 2560×1365, upscaling spento, ms della scheda (tipico): pista 40 → 26, bosco 61 → 55, stazione 46 → 37-50, festa 78-89 → 62-86. Le due versioni si aprono una dopo l'altra col PC a 80-92 °C: sono indicazioni, non misure precise.
+- **Festa al secondo passaggio:** 10,9 milioni di triangoli a fotogramma, 6,8 in vista e 4,1 nelle ombre. È ancora il posto più pesante.
+- **Per chi prova:** dopo aver cambiato `src` riavviare Vite prima di aprire il gioco. Con il server acceso può caricare due volte `src/luce.js`, e gli shader non si compilano più.
+
+## iPhone: si carica e poi cade (28 dicembre 2026) — APERTO
+
+- L'utente: su iPhone il gioco si carica e poi cade; sul Pixel 10 Pro XL l'immagine sembra sgranata.
+- **Riprodotto** in Safari su un iPhone simulato (`.github/workflows/iphone.yml`, `prove/iphone-nuvola.sh`): la scheda si stacca (webglcontextlost) mentre si prepara Racines e all'apertura del sipario, quasi sempre dopo un blocco di 15-37 secondi. Succede anche con la versione del 27 mattina: non è un guasto di oggi. Il simulatore è molto più lento di un iPhone vero: non è provato che sia la stessa caduta.
+- **Memoria**, vista iPhone nel Chrome del PC: pagina 1,6 GB dopo 10 secondi di pista (prima della pulizia, può esserci roba già da buttare), immagini sulla scheda 820 MB, vertici 266 MB. Chi tiene la pagina non si sa ancora: `prove/iphone-qui.mjs` lo dice, non è ancora girato.
+- **Fatto**, solo iPhone (`macchina().apple`): `Scena.compila` prepara cinque programmi per volta e aspetta; dietro al sipario `Guardia.suoTurno` disegna cinque materiali mai visti per fotogramma. In Safari simulato la scheda non si è più staccata e si entra in pista (una prova sola; prima, cinque su cinque la perdevano). Su un iPhone vero non è ancora provato.
+- **Scartato**: `unaCopia` sul telefono. Persa la scheda non restano i vertici per riprendersi, e la pagina si ricarica a ripetizione.
+- **Telefono senza fotocamera**: `Ritmo.metro` chiede 30 fotogrammi e non 60, così il regolatore tiene più punti (a tavolino 1,40 per lato contro 1,12 su un telefono medio). Con la fotocamera, o se si scelgono i fotogrammi a mano, è come prima. Non ancora visto su un telefono vero.

@@ -1,5 +1,8 @@
+import {prossima} from './zaino-armi.js'
 // Quello che si vede sullo schermo dell'azione: l'arma con i colpi, i lampeggianti del livello di ricerca, il bordo rosso quando ti colpiscono, il buio dell'arresto.
+import { ARMI } from './armi.js'
 const F = { // sagome disegnate a mano, una per oggetto
+  pistola: '<path fill="#ccd6df" d="M17 7h45v10H39l-2 7h-7l-4 12H14l6-20h-3zm15 10-2 5h5l2-5z"/><path fill="#586772" d="M21 18h8l-5 16h-8zM18 5h5v3h-5zM57 5h4v3h-4z"/>',
   caccia: '<path d="M4 25l12-4 7 1 4-3h50v3H46l-3 4H28l-3 6-5 1-1-5-14 6z" fill="#8a4f28"/><path d="M27 17h50v3H27z" fill="#cfd6de"/><path d="M29 10h20v5H29zM26 11h4v3h-4zM48 9h5v7h-5zM33 15h3v3h-3zM43 15h3v3h-3z" fill="#fff"/>',
   doppietta: '<path d="M3 27l14-7 9-1v7l-8 2-14 8z" fill="#8a4f28"/><path d="M26 15h51v3H26zM26 19h51v3H26z" fill="#cfd6de"/><path d="M24 15h9v11h-9z" fill="#fff"/><path d="M33 22h17v4H33z" fill="#8a4f28"/>',
   biathlon: '<path d="M4 14h4v18H4zM8 18l14-2 26 2v5H33l-3 9h-5l1-8-8 1-3 6-7 1z" fill="#e6bd80"/><path d="M24 13h48v4H24z" fill="#fff"/><path d="M26 7h6v5h-6zM70 9h7v6h-7z" fill="#24b5c6"/><path d="M40 24h3v6h-3zM45 24h3v6h-3zM50 24h3v6h-3z" fill="#cfd6de"/>',
@@ -26,14 +29,20 @@ export class Riquadro {
   constructor(azione) { this.az = azione }
   prepara() {
     if (this.pronto || typeof document === 'undefined') return; this.pronto = true; const s = document.createElement('style'); s.textContent = STILE; document.head.append(s); const dove = document.getElementById('minimappa').parentElement, metti = (id, html = '') => { const e = document.createElement('div'); e.id = id; e.innerHTML = html; dove.append(e); return e }
-    this.fer = metti('feriteBox'); dove.prepend(this.fer); this.pre = metti('presaBox'); this.ric = metti('ricercato', '<i></i>'.repeat(5)); this.box = metti('armaBox', '<svg class="ogg" viewBox="0 -3 80 43"></svg><div class="fig"></div><span class="n"></span><span class="altra"><svg viewBox="0 -3 80 43"></svg></span>'); this.bui = metti('buioBox')
+    this.fer = metti('feriteBox'); dove.prepend(this.fer); this.pre = metti('presaBox'); this.ric = metti('ricercato', '<i></i>'.repeat(5)); this.box = metti('armaBox', '<svg class="ogg" viewBox="0 -3 80 43"></svg><div class="fig"></div><span class="n"></span><span class="pile" aria-hidden="true"></span><span class="altra"><svg viewBox="0 -3 80 43"></svg></span>'); this.bui = metti('buioBox'); this.da = metti('daDove', '<i></i>')
     this.box.setAttribute('role', 'button'); this.box.setAttribute('aria-label', 'Cambia arma'); this.box.onclick = (e) => { e.stopPropagation(); this.az.scambia() }
   }
   arma(nuova) {
-    if (!this.pronto) return; const A = this.az.armi, G = this.az.granate, a = A.arma, l = G.ho, lancio = l && (A.uso === 'lancio' || !a), ora = lancio ? l : a, altra = lancio ? a : a && l ? l : null, B = this.box
+    if (!this.pronto) return; const A = this.az.armi, G = this.az.granate, a = A.arma, l = G.ho, lancio = l && (A.uso === 'lancio' || !a), ora = lancio ? l : a, altra = A.zaino?.length>1 ? prossima(A,l) : lancio ? a : a && l ? l : null, B = this.box
     B.classList.toggle('su', !!ora); B.classList.toggle('due', !!altra); if (!ora) return
-    if (this.id !== ora.id) { this.id = ora.id; B.querySelector('.ogg').innerHTML = F[ora.id]; B.querySelector('.fig').innerHTML = GESTO[lancio ? 'lancio' : 'arma'] } if (altra) B.querySelector('.altra svg').innerHTML = F[altra.id]; B.querySelector('.n').textContent = ora.colpi ?? ora.quante ?? ''
+    if (this.id !== ora.id) { this.id = ora.id; B.querySelector('.ogg').innerHTML = F[ora.id]; B.querySelector('.fig').innerHTML = GESTO[lancio ? 'lancio' : 'arma'] } if (altra) B.querySelector('.altra svg').innerHTML = F[altra.id]; this.conta(ora, lancio)
     if (nuova) { B.classList.add('nuova'); clearTimeout(this.via); this.via = setTimeout(() => B.classList.remove('nuova'), 6000) }
+  }
+  /** Quanti colpi restano: il numero e una fila di bossoli, che si svuota da destra; gli ultimi due in rosso. A ogni sparo il riquadro rincula. */
+  conta(ora, lancio) {
+    const n = ora.colpi ?? ora.quante ?? 0, B = this.box, P = B.querySelector('.pile'), tutti = Math.max(n, lancio ? n : ARMI[ora.id]?.colpi ?? n), chiave = `${ora.id}${tutti}`; B.querySelector('.n').textContent = n || (lancio ? '' : 0)
+    if (this.pileDi !== chiave) { this.pileDi = chiave; P.innerHTML = '<i></i>'.repeat(Math.min(14, tutti)); P.className = `pile ${ora.id}`; this.erano = n } [...P.children].forEach((e, i) => e.classList.toggle('via', i >= n)); B.classList.toggle('pochi', !lancio && n <= Math.min(2, tutti - 1))
+    if (n < this.erano) B.animate?.([{ transform: 'translateX(-7%) rotate(-3deg) scale(1.06)' }, { transform: 'none' }], { duration: 190, easing: 'cubic-bezier(.2,1.4,.4,1)' }); this.erano = n
   }
   stelle(n, su) { if (!this.pronto) return; this.ric.classList.toggle('su', n > 0); this.ric.setAttribute('aria-label', n ? `Ricercato, livello ${n}` : ''); [...this.ric.children].forEach((e, i) => e.classList.toggle('si', i < n)); if (su && n) this.ric.animate?.([{ transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,1.7,.4,1)' }) }
   /** Il sangue sulla lente: gocce che si fondono e colano, dai bordi verso il centro; sottile e trasparente ai margini, quasi nero dov'è spesso. Si ridipinge a ogni ferita nuova. */
@@ -58,6 +67,7 @@ export class Riquadro {
   }
   passo() {
     if (!this.pronto) return; const z = this.az, C = z.carabinieri, k = Math.min(1, z.ferite * 1.7 + z.dolore * 0.8) * (z.io.sangue ? 1 : 0.35); if (k > 0.01 && (!(this.kf > 0) || this.dipinto !== `${innerWidth}x${innerHeight}`)) this.dipingi(); const metti = (e, n, v) => { v = Math.round(v * 50) / 50; if (this[n] !== v) { this[n] = v; e.style.opacity = v } }
+    metti(this.da, 'kd', Math.min(1, z.dolore * 1.4)); if (this.kd > 0 && z.daDove !== this.daEra) { this.daEra = z.daDove; this.da.style.transform = `translate(-50%, -50%) rotate(${z.daDove}rad)` } // da che parte è arrivato
     metti(this.fer, 'kf', k); metti(this.pre, 'kp', C.arresto ? 0 : (C.caccia?.presa ?? 0) * 0.85); metti(this.bui, 'kb', C.buio ?? 0); const calma = C.caccia?.stato === 'cerca'; if (calma !== this.calma) { this.calma = calma; this.ric.classList.toggle('calma', calma) }
   }
 }

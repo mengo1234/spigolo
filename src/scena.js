@@ -9,6 +9,7 @@ import { cascoVia } from './casco-via.js'
 import { cameraA } from './atterraggio.js'
 import { giraTrick, posaTrick } from './trick.js'
 import * as THREE from 'three'
+import { VISTA } from './ordine-triangoli.js'
 import { LUCE, senzaPiede } from './luce.js'
 import { Finitura } from './finitura.js'
 import { nitide } from './aspetto.js'
@@ -54,11 +55,12 @@ import { bracciaTavola, armadio, casaTavola, inTavola, sciaTavola, togliTavola, 
 export class Scena {
   /** scelta: { livello: 'auto' o il nome, tacca: quella dell'ultima volta su questo dispositivo, adagio: la si costruisce scorrendo `passi`, così la copertina resta viva } */
   constructor(tela, scelta = {}) {
-    this.r = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance' })
+    this.r = new THREE.WebGLRenderer({ canvas: tela, antialias: /android|iphone|ipad|mobile/i.test(navigator.userAgent), powerPreference: 'high-performance' })
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap
     this.r.toneMapping = THREE.CustomToneMapping; this.r.toneMappingExposure = 0.76
     this.r.debug.checkShaderErrors = import.meta.env.DEV // in produzione non si aspetta il compilatore per leggere errori che non ci sono
-    this.macchina = macchina(this.r.getContext()); if (!this.macchina.telefono) unaCopia(this.r); this.crono = new Cronometro(this.r.getContext()); this.regola = new Regolatore(); this.lavori = []; this.fusione = !this.macchina.telefono && serveFusione(this.r.getContext()) ? new Fusione(this.r) : null; this.guardia = new Guardia(this.r); ombreNude(this.r); this.anticipo = this.macchina.telefono ? null : new Anticipo(this.r); this.finitura = new Finitura(this.r); this.nitida = new Nitidezza(this.r); this.respiro = new Respiro(); this.ingrandisce = scelta.ingrandisce ?? 'spento'; this.risoluzione = scelta.risoluzione ?? 0; this.chiaro = 1; this.campo = 0; this.qualita = qualita
+    this.macchina = macchina(this.r.getContext()); this.liscia = !this.r.getContextAttributes().antialias; // sul computer lo schermo non ha campioni suoi: quelli che servono li ha già la foto (src/finitura.js), qui erano 110 MB e una copia in più a ogni quadro
+    if (!this.macchina.telefono) unaCopia(this.r); this.crono = new Cronometro(this.r.getContext()); this.regola = new Regolatore(); this.lavori = []; this.fusione = !this.macchina.telefono && serveFusione(this.r.getContext()) ? new Fusione(this.r) : null; this.guardia = new Guardia(this.r); ombreNude(this.r); this.anticipo = this.macchina.telefono ? null : new Anticipo(this.r); this.finitura = new Finitura(this.r); this.nitida = new Nitidezza(this.r); this.respiro = new Respiro(); this.ingrandisce = scelta.ingrandisce ?? 'spento'; this.risoluzione = scelta.risoluzione ?? 0; this.chiaro = 1; this.campo = 0; this.qualita = qualita
     this.regola.tacca = scelta.tacca ?? indovina(this.macchina); metti(TACCHE[this.regola.tacca].nome)
     this.s = new THREE.Scene(); this.c = new THREE.PerspectiveCamera(52, 1, 0.2, 6000)
     this.passi = this.nasce(scelta); if (!scelta.adagio) for (const _ of this.passi);
@@ -135,8 +137,8 @@ export class Scena {
       for (const m of [o.material].flat()) { const k = [m.uuid, o.isInstancedMesh ? 1 : 0, o.instanceColor ? 1 : 0, o.isSkinnedMesh ? 1 : 0, Object.values(o.geometry?.morphAttributes ?? {}).map((v) => v.length), o.receiveShadow ? 1 : 0, a.color?.itemSize, a.uv ? 1 : 0, a.uv1 ? 1 : 0, a.normal ? 1 : 0, a.tangent ? 1 : 0].join(); if (!visti.has(k)) { visti.add(k); lista.push(o) } }
     }
     for (const q of radici) if (nascosti) q.traverse(prendi); else q.traverseVisible(prendi)
-    const attese = [], cam = this.c
-    for (let i = 0; i < lista.length; i += 5) { if (cede) await turno(); const pezzo = lista.slice(i, i + 5); attese.push(this.r.compileAsync({ traverse: (f) => pezzo.forEach(f), traverseVisible() {} }, cam, scena)); await respiro(pausa) }
+    const attese = [], cam = this.c, piano = this.macchina.apple // sull'iPhone cinque per volta: tutti insieme tenevano occupata la scheda così a lungo che il telefono la staccava
+    for (let i = 0; i < lista.length; i += 5) { if (cede) await turno(); const pezzo = lista.slice(i, i + 5); attese.push(this.r.compileAsync({ traverse: (f) => pezzo.forEach(f), traverseVisible() {} }, cam, scena)); if (piano) await attese.at(-1); await respiro(pausa) }
     await Promise.all(attese)
     for (const q of [...this.r.info.programs]) if (!q.usato && q.isReady()) { /* chi è ancora in cottura l'ha chiesto qualcun altro (la gente, qui sotto): su Windows ci mette mezzo minuto, e pretenderlo adesso fermava la pagina finché non era pronto. Lo finisce la guardia */ if (cede) await turno(); q.usato = true; await this.guardia.quando(() => { q.getUniforms(); q.getAttributes() }); await (pausa ? respiro(pausa) : calma()) } // anche la prima chiacchierata con la scheda si fa adesso
     return lista
@@ -260,6 +262,7 @@ export class Scena {
     const giu = this.molleggia(dt)
     const px = x - fx * die, pz = z - fz * die, m = limita(this.pendio, -0.6, 0.35)
     const pos = V(px, Math.max(piano - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira = V(x + fx * 5, piano + 5 * m + (this.verticale ? 0.75 : 1.05), z + fz * 5)
+    M.paesaggio?.sagome?.sguardo(pos, V(x, quota + 1.2, z)) // sopra le rocce, mai dentro
     gira(this, dt, pos, mira, x, z) // appena scesi dalla seggiovia
     this.giro.stacco?.inquadra?.(this, pos, mira) // gli attacchi da vicino: src/sgancio.js
     d.regia?.(pos, mira) // valanga e botti spostano la camera (giochi.js)
@@ -307,6 +310,7 @@ export class Scena {
   molleggia(dt) { this.giuV += (-140 * this.giu - 15 * this.giuV) * dt; this.giu += this.giuV * dt; const T = this.d?.tonfo; this.trema = 0; if (!T) return this.giu; const [y, t] = cameraA(T, T.t); this.trema = t; return this.giu - y } // src/atterraggio.js
   /** Il fondo che passa sotto gli sci arriva alla camera: poco sul battuto, di più se raschi o sei nella fresca. */
   scuoti(d, giu) {
+    const b = d.botta; if (b) { this.c.translateZ(b.dietro); this.c.rotateX(b.su); this.c.rotateZ(b.gira) } // il rinculo: armi.js
     const q = d.aria || d.caduta ? 0 : liscio(8, 24, d.v) * (0.011 + 0.022 * (d.sbando ?? 0) + 0.02 * Math.abs(d.derapata ?? 0) + 0.012 * (d.fresca ?? 0) + 0.045 * Math.min(1, d.perde ?? 0)) + (this.trema ?? 0), t = this.t, p = this.c.position
     p.y += giu + q * (0.6 * Math.sin(t * 71) + 0.4 * Math.sin(t * 43 + 1.7)); p.x += q * 0.6 * Math.sin(t * 57 + 0.6); p.z += q * 0.6 * Math.sin(t * 49 + 2.2)
     const w = d.raffica ?? 0; if (w > 0.02) { p.x += w * (0.045 * Math.sin(t * 5.1) + 0.018 * Math.sin(t * 13.7 + 1)); p.y += w * 0.02 * Math.sin(t * 7.3 + 2); p.z += w * (0.045 * Math.sin(t * 4.3 + 1.2) + 0.018 * Math.sin(t * 11.9)) } // la raffica: src/bufera.js
@@ -359,6 +363,7 @@ export class Scena {
 
   /** Una foto: il mondo aperto con la luce comune (src/luce.js), la Scuola con la sua di sempre; ai livelli alti con le passate di src/finitura.js. */
   ritrae() {
+    VISTA.alto = this.r.domElement.height
     const fuori = this.modo === 'libero', s = fuori ? this.ap.scena : this.s, r = this.r, L = LUCE, Q = qualita.ora
     L.uInsieme.value = L.uPresa.value.x = fuori ? 1 : 0; r.toneMappingExposure = fuori ? this.ap.cielo.esposizione * (this.ap.cielo.occhio ?? 1) : 0.76; L.uEspo.value = r.toneMappingExposure; r.toneMappingExposure *= this.chiaro // la luminosità scelta da chi gioca
     const N = this.nitida, grande = !!N.foto; if (grande) { L.uSchermo.value.set(N.w, N.h); if (this.eraFuori !== fuori) N.vale = false; this.eraFuori = fuori } else r.getDrawingBufferSize(L.uSchermo.value)
@@ -368,7 +373,7 @@ export class Scena {
     if (fuori) L.uPixel.value = Math.min(1.6, Math.max(0.25, 1400 / (this.c.projectionMatrix.elements[5] * (grande ? N.H : L.uSchermo.value.y))))
     const tu = grande && this.tu.gruppo.visible ? this.tu.gruppo.position : null; if (tu) (fuori ? this.ap : this.mondo).normale(tu.x, tu.z, this.sottoTu ??= V()) // chi scia, sullo schermo, si muove con la camera
     if (!passate(Q) || !this.finitura.pronta) {
-      if (!grande) return r.render(s, this.c)
+      if (!grande) return this.liscia ? this.finitura.dritto(s, this.c) : r.render(s, this.c)
       N.sposta(this.c); r.setRenderTarget(N.foto); r.render(s, this.c); return N.mostra(this.c, N.foto.texture, N.foto.depthTexture, tu, this.sottoTu, this.tu, s)
     }
     const su = fuori && Q.sfocato && this.giro?.salita && this.tu.gruppo.visible // sfondo sfocato solo in seggiovia
@@ -392,7 +397,7 @@ export class Scena {
     this.lavori.shift()?.()
     if (!this.bloccaQualita) this.crono.via()
     r.info.autoReset = false; r.info.reset()
-    const G = this.guardia; G.ora = libero ? this.scenaAp : this.s; G.viva = this.modo !== 'casa' && !G.spenta; G.accesa = G.viva; const quanti = document.body.classList.contains('sipario') ? 6 : 1; G.finisci(quanti); if (libero) this.anticipo?.passo(this.scenaAp, this.c, quanti)
+    const G = this.guardia; G.ora = libero ? this.scenaAp : this.s; G.viva = this.modo !== 'casa' && !G.spenta; G.accesa = G.viva; const quanti = document.body.classList.contains('sipario') ? 6 : 1; G.piano = quanti > 1 && this.macchina.apple; G.finisci(quanti); if (libero) this.anticipo?.passo(this.scenaAp, this.c, quanti)
     this.ritrae(); G.viva = false; G.passo(quanti); this.fusione?.passo()
     this.sopra?.(this.r, dt) // lo zaino aperto si disegna sopra il gioco: src/sacca.js
     this.dopo?.() // la dissolvenza della salita copia il fotogramma appena disegnato

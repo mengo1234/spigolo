@@ -349,6 +349,23 @@ In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigol
 | ordini-est-ovest.ogg, ordini-est-ovest.m4a | Supertone, Supertonic 3 M2 e M3 | Open RAIL-M | Avvisi dalla pattuglia, due interpreti per direzione |
 | compagni-0.ogg, compagni-0.m4a | Supertone, Supertonic 3 M4 e F1 | Open RAIL-M | Cinque scambi fra amici |
 | compagni-1.ogg, compagni-1.m4a | Supertone, Supertonic 3 M4 e F1 | Open RAIL-M | Quattro scambi in coppia |
+| tavolo-M4.ogg, tavolo-M4.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Brindisi, saluti, allarmi e battute al tavolo |
+| tavolo-M5.ogg, tavolo-M5.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Brindisi, saluti, allarmi e battute al tavolo |
+| tavolo-F1.ogg, tavolo-F1.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Brindisi, saluti, allarmi e battute al tavolo |
+| servizio-M3.ogg, servizio-M3.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Sedici richiami di servizio |
+| servizio-M4.ogg, servizio-M4.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Sedici richiami di servizio |
+| insieme-pista-M2.ogg, insieme-pista-M2.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Conversazioni in pista |
+| insieme-pista-M4.ogg, insieme-pista-M4.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Conversazioni in pista |
+| insieme-pista-F3.ogg, insieme-pista-F3.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Conversazioni in pista |
+| insieme-pista-F1.ogg, insieme-pista-F1.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Conversazioni in pista |
+| insieme-terrazza-M5.ogg, insieme-terrazza-M5.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Conversazioni in terrazza |
+| insieme-terrazza-M4.ogg, insieme-terrazza-M4.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Conversazioni in terrazza |
+| insieme-terrazza-F4.ogg, insieme-terrazza-F4.m4a | Supertone, Supertonic 3 F4 | Open RAIL-M | Conversazioni in terrazza |
+| insieme-terrazza-F1.ogg, insieme-terrazza-F1.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Conversazioni in terrazza |
+
+Le 88 nuove incisioni per i dialoghi ambientali completano le 24 parti riutilizzabili nelle prese originarie. Ogni battuta ha due interpreti di serie dello stesso genere. Ogni personaggio conserva la propria combinazione di timbro, ritmo, registro e accento, determinata dai dati di gioco. Il ritmo usa finestre audio sovrapposte e allineate tramite correlazione. Nessun campione vocale o identificativo del giocatore.
+
+Le 36 incisioni dei rifugi affiancano il timbro F4 originario. I 32 richiami in servizio includono due interpretazioni nuove per ciascun ordine di sgombero, scelte tra sedici provini. La regia accentua la prima e l’ultima vocale forte nei richiami. Il montaggio usa solo i preset di serie indicati nella tabella.
 
 Per i nove scambi di pista sono state incise entrambe le parti con le due voci sintetiche di serie M4 e F1. Ogni sciatrice o sciatore può così fare la domanda o rispondere. Per i due ordini si sono provate cinque voci maschili di serie, scegliendo M2 e M3. Nessuna voce clonata. Le pause e le velocità di ogni presa sono nel catalogo `prove/testi-voce.json`. In gioco `src/cast-voci.js` differenzia registro, accenti e colore anche nelle incisioni precedenti.
 

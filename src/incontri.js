@@ -105,7 +105,6 @@ export class Incontri {
     if (q) { // c'è già qualcuno che ti aspetta più giù
       const C = this.C, r = Math.hypot(C.x - d.x, C.z - d.z); q.t += dt; q.min = Math.min(q.min, r); this.sentito = r < 14
       if (r < 28) { C.guarda = 'tu'; if (!q.chiamato && r < 24) { q.chiamato = true; C.fai(q.T.gesto, 2.4); if (q.T.posa !== 'seduto') C.siGira(d.x, d.z) } }
-      if (r < 8 && d.v < 3.2 && !d.aria && !d.caduta) return this.parla(q.tipo)
       if (q.t > 4 && (r > q.min + 22 || q.t > 90)) { this.ignorati++; this.attesa = Math.min(PAUSE.massimo, this.tra(PAUSE.ignorato) * PAUSE.insiste ** (this.ignorati - 1)); this.lascia() } // tirato dritto: va bene così
       return
     }
@@ -147,7 +146,7 @@ export class Incontri {
   // ───────── gli sciatori che girano già per Racines
   fermoVicino(r) { const { H } = this, d = H.d; let m = null; for (const n of H.gente?.lista ?? []) if (n.vivo && !n.bimbo && n.ruolo !== 'allievo' && n.ruolo !== 'maestro' && !n.serve && !n.recita && n.stato === 'fermo') { const l = Math.hypot(n.x - d.x, n.z - d.z); if (l < r) { r = l; m = n } } return m }
   /** Hai salutato qualcuno (parla): se c'è uno fermo lì vicino, ti risponde. */
-  chiama() { if (this.q) { const r = Math.hypot(this.C.x - this.H.d.x, this.C.z - this.H.d.z); if (r < 14) this.parla(this.q.tipo); return } const n = this.fermoVicino(9); if (n) { const C = this.prendi(n), g = this.memoria(C.chi.id), x = { tu: this.H.tu, stelle: 0 }; this.parla(g?.b <= -1 ? 'rancore' : g?.b >= 2 ? 'amico' : ['consiglio', 'complimento', 'sfotto'].find((k) => TIPI[k].quando(x)) ?? 'tedesco', C) } }
+  chiama(vicino) { if (!vicino && this.q) { const r = Math.hypot(this.C.x - this.H.d.x, this.C.z - this.H.d.z); if (r < 14) this.parla(this.q.tipo); return } const n = vicino ?? this.fermoVicino(9); if (n) { const C = this.prendi(n), g = this.memoria(C.chi.id), x = { tu: this.H.tu, stelle: 0 }; this.parla(g?.b <= -1 ? 'rancore' : g?.b >= 2 ? 'amico' : ['consiglio', 'complimento', 'sfotto'].find((k) => TIPI[k].quando(x)) ?? 'tedesco', C) } }
   /** Una faccia che non sia già lì vicino: di ognuno ce n'è uno solo. */
   libero(k) { const qui = new Set(this.H.tutte().map((C) => C.chi.id)); for (let i = 0; i < PASSANTI.length; i++) { const p = PASSANTI[(k + i) % PASSANTI.length]; if (!qui.has(p.id)) return p } return PASSANTI[k % PASSANTI.length] }
   /** Uno sciatore qualunque diventa una persona: stesso posto, stessi vestiti, ma con una faccia. */
@@ -157,6 +156,10 @@ export class Incontri {
   dopoUrto(dt) {
     const { H } = this, U = this.urto, d = H.d; U.t += dt; const r = Math.hypot(U.n.x - d.x, U.n.z - d.z); if (U.t < 2.2) return // il tempo di capire cosa è successo
     if (r > 45 || U.t > 16) { this.urto = null; this.ricorda(PASSANTI[Math.abs(U.n.i ?? 0) % PASSANTI.length].id, -1, 'urto'); return }
-    if (r < 16 && d.v < 2.2 && !d.caduta && !d.aria) { this.urto = null; this.smetti(); const C = this.prendi(U.n), g = this.memoria(C.chi.id); this.parla('lite', C, { r: g?.b <= -1 || (U.n.conto ?? 0) > 1 ? 2 : 1 }) }
+  }
+  chiarisci() {
+    const U=this.urto; this.urto=null; this.smetti()
+    const C=this.prendi(U.n), g=this.memoria(C.chi.id)
+    return this.parla('lite', C, { r: g?.b <= -1 || (U.n.conto ?? 0) > 1 ? 2 : 1 })
   }
 }

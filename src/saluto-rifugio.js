@@ -22,7 +22,7 @@ function appoggio(c,B,t,k){
 
 // Una sola alzata, due o tre cenni, poi il braccio torna al fianco.
 // L'orologio parte quando l'ospite vede il giocatore, anche a festa iniziata.
-export function saluto(c,t,B){
+export function saluto(c,t,B,mano=1){
   const q=c.cenno??={da:t,ultimo:t}
   if(t<q.ultimo || t-q.ultimo>.48 || c.nuovo)q.da=t
   q.ultimo=t
@@ -41,20 +41,24 @@ export function saluto(c,t,B){
   const x=-.19-Math.abs(dato(BRACCIO,f,6,0))*.00067-.095*h
   const y=1.43+dato(BRACCIO,f,6,1)*.001
   const z=dato(BRACCIO,f,6,2)*.001
-  const base=1-k
-  c.mano(1,T[B.R]*base+k*(x*(1-h)+(-.37-.055*v+.081*onda)*h),
-    T[B.R+1]*base+k*(y+.038*h-.015*onda*onda),
-    T[B.R+2]*base+k*(z*(1-h)+(.24+.025*v+.013*ritardo)*h))
-  c.gomito(1,-.35+dato(BRACCIO,f,6,3)*.003-.09*h,
-    -.25+(.25+dato(BRACCIO,f,6,4)*.003-.7*h)*k,
-    -1+k*(.8+dato(BRACCIO,f,6,5)*.001))
+  const base=1-k, o=mano?B.R:B.L, lato=mano?1:-1
+  c.mano(mano,T[o]*base+lato*k*(x*(1-h)+(-.37-.055*v+.081*onda)*h),
+    T[o+1]*base+k*(y+.038*h-.015*onda*onda),
+    T[o+2]*base+k*(z*(1-h)+(.24+.025*v+.013*ritardo)*h))
+  c.gomito(mano,T[o+3]*base+lato*k*(-.35+dato(BRACCIO,f,6,3)*.003-.09*h),
+    T[o+4]*base+(dato(BRACCIO,f,6,4)*.003-.7*h)*k,
+    T[o+5]*base+k*(-.2+dato(BRACCIO,f,6,5)*.001))
   const palma=curva((u-.15)/.48)*curva((fine-u)/.55)
-  c.palmo(1,-.04+palma*(.10+.43*ritardo),-1+2*palma,.2+.65*(1-Math.abs(2*palma-1))-.19*palma,
-    -.87*(1-palma),.05*palma,.32+.68*palma)
-  c.dita(1,.26-.20*palma,.27-.16*palma)
-  T[B.ditaR]=palma
-  T[B.spR]+=h*(12+4*v+1.3*onda)
-  T[B.sy]+=4.5*h
+  // Dita e palmo partono dal vero orientamento a riposo. Invertire
+  // la normale al primo quadro torceva il polso prima di alzare la mano.
+  c.palmo(mano,T[o+6]*base+lato*k*(-.04+palma*(.10+.43*ritardo)),
+    T[o+7]*base+k*(-1+2*palma),T[o+8]*base+k*(.22+2.55*palma*(1-palma)-.19*palma),
+    T[o+9]*base+lato*k*(1-palma),T[o+10]*base+.05*palma,
+    T[o+11]*base+k*(-.15+1.15*palma))
+  c.dita(mano,T[o+12]*base+k*(.26-.20*palma),T[o+13]*base+k*(.27-.16*palma))
+  T[mano?B.ditaR:B.ditaL]=palma
+  T[mano?B.spR:B.spL]+=h*(12+4*v+1.3*onda)
+  T[B.sy]+=lato*4.5*h
   T[B.tx]+=3*Math.sin(Math.min(1,u/.68)*Math.PI*2)*k
   appoggio(c,B,u,k)
 }

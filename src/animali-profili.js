@@ -1,3 +1,4 @@
+import { peluria } from './animali-inverno.js'
 import { liscio } from './animali-corpo.js'
 
 // Il padiglione originale è una conca in dodici sezioni. Recupera i punti
@@ -93,6 +94,7 @@ export function padiglioni(F, M, griglia) {
       return profilo(u, t, lato, h, .67 + .24 * (1 - x * x) - .06 * x * segno * lato)
     })
   }
+  peluria(F, M, griglia, profilo)
 }
 
 // La massa della gorgiera si apre all'altezza degli zigomi e torna
