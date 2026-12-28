@@ -44,10 +44,11 @@ export function versoForma(F, v, n) { // niente se v non sta sulla forma
 }
 /** Quanto deve salire l'orlo, angolo per angolo, perché la coscia piegata ci stia sotto: fino alla piega dell'anca, come una giacca vera che si appoggia in grembo.
  *  grezzo(a) = il punto dell'orlo prima di posarsi. La linea si allarga e si liscia: la stoffa resta tesa fra una coscia e l'altra, senza denti. */
-const GIRO = 36, ALTEZZA = .19
+const GIRO = 36, ALTEZZA = .29
 export function alzaOrlo(J, C, grezzo) {
-  const F = fianchi(J, C); if (J.seduto) return; let A = new Float32Array(GIRO)
-  const p = liscio(.34, .62, F.piega), basta = -.030 + .046 * p // in piedi la stoffa cede un po' e non sale
+  const F = fianchi(J, C); let A = new Float32Array(GIRO)
+  const dx = J.ginocchia[0].clone().sub(J.ginocchia[1]).dot(F.Z)
+  const p = liscio(.34, .62, F.piega), basta = -.020 + .046 * p // in piedi la stoffa cede un po' e non sale
   for (let j = 0; j < GIRO; j++) {
     const a = j / GIRO * Math.PI * 2, w = liscio(-.30, .45 - .15 * p, Math.sin(a)); if (!w) continue
     const v = grezzo(a).sub(F.O), x = v.dot(F.X), y = v.dot(F.su), z = v.dot(F.Z); let s = 0; while (s < ALTEZZA && F.campo(x, y + s, z) < basta) s += .008
@@ -55,15 +56,34 @@ export function alzaOrlo(J, C, grezzo) {
   }
   const B = A.map((_, j) => { let m = 0; for (let q = -5; q <= 5; q++) m = Math.max(m, A[(j + q + GIRO) % GIRO] * (1 - .014 * q * q)); return m * liscio(-.55, .55, Math.sin(j / GIRO * Math.PI * 2)) }); A = B // dai fianchi in là scende piano: dietro niente punta
   for (let g = 0; g < 4; g++) A = A.map((q, j) => (A[(j + GIRO - 1) % GIRO] + 2 * q + A[(j + 1) % GIRO]) / 4)
-  F.alza = (a) => { const q = ((a / (Math.PI * 2)) % 1 + 1) % 1 * GIRO, j = Math.floor(q), t = q - j; return A[j % GIRO] * (1 - t) + A[(j + 1) % GIRO] * t }
+  // Il lembo posteriore resta lungo al centro e si raccoglie sul
+  // fianco della gamba che avanza. La differenza fra le ginocchia
+  // cambia segno in curva senza cambiare la topologia delle pose.
+  const sbilancio = .012 * Math.max(-1, Math.min(1, dx / .20))
+  F.alza = (a) => { const q = ((a / (Math.PI * 2)) % 1 + 1) % 1 * GIRO, j = Math.floor(q), t = q - j; return A[j % GIRO] * (1 - t) + A[(j + 1) % GIRO] * t + sbilancio * Math.cos(a) * (1 - liscio(0, .7, Math.sin(a))) }
 }
 /** Il fondo della giacca: dietro scende un po' di più, davanti sale fino alla piega dell'anca, e tutto l'orlo si posa sopra glutei e cosce. */
 export function orloGiacca(J, C, t, a, v, c, e = 0) {
-  if (t > .62) return v; const F = fianchi(J, C), alto = 1 - liscio(0, .44, t), s = Math.sin(a), dietro = Math.max(0, -s), sale = J.seduto ? 0 : F.alza?.(a) ?? 0
-  const su = J.seduto ? 0 : sale * (1 - liscio(0, .62, t)) - alto * .034 * dietro; W.copy(c).addScaledVector(F.su, su); v.addScaledVector(F.su, su)
-  // la giacca cade dritta: in vita la stoffa resta staccata dal corpo invece di stringere e riaprirsi a campana
-  if (!J.seduto) { D.subVectors(v, W); const r = D.length() || 1; v.addScaledVector(D, .024 * liscio(.02, .26, t) * (1 - liscio(.36, .62, t)) * (.55 + .45 * Math.abs(Math.cos(a))) / r) }
-  return appoggia(F, v, W, .012 + .006 * alto + e, 2, J.seduto ? .03 : .12, .30 * sale * alto) // salendo si stringe al corpo, se no si apre a gonnellina
+  if (t > .62) return v; const F = fianchi(J, C), alto = 1 - liscio(0, .44, t), s = Math.sin(a), dietro = Math.max(0, -s), sale = F.alza?.(a) ?? 0
+  const fianco = Math.abs(Math.cos(a))
+  // La fascia elastica si comprime sul fianco. La seconda fila scende
+  // con la prima e torna gradualmente nella stoffa del busto.
+  const bordo = liscio(0, .085, t) * (1 - liscio(.085, .32, t))
+  const fondo = (.028 + .016 * dietro * dietro) * dietro
+  const su = sale * (1 - t / .62) - alto * (J.seduto ? 0 : fondo)
+    - bordo * (.013 + .008 * fianco) * (1 - liscio(0, .18, sale))
+  W.copy(c).addScaledVector(F.su, su)
+  v.addScaledVector(F.su, su)
+  // L'elastico rientra sotto la piccola piega che lo sovrasta.
+  if (!J.seduto) {
+    D.subVectors(v, W)
+    const r = D.length() || 1
+    v.addScaledVector(D, .024 * liscio(.02, .26, t) * (1 - liscio(.36, .62, t)) * (.55 + .45 * fianco) / r)
+  }
+  const aderenza = liscio(.05, .75, dietro) * (1 - liscio(0, .20, t))
+  const spazio = .012 + .006 * alto - .006 * aderenza + .006 * bordo
+  const rientro = .30 * Math.max(0, sale) * alto + .026 * aderenza
+  return appoggia(F, v, W, spazio + e, 2, J.seduto ? .03 : .12, rientro)
 }
 export function bacino(B, J, C, lod, griglia, zona, uv) {
   const n = LAT[lod], m = LON[lod], F = fianchi(J, C)

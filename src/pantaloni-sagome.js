@@ -131,6 +131,16 @@ export function pantalone(J,C,i,lod,tab) {
     // nella coscia senza scalino. Il primo anello resta nascosto sotto.
     if(u<ALTA) sullaForma(F,v,perno.copy(K).addScaledVector(coscia,da),u===0 ? [-.004,-.022,-.034][lod] : [.001,-.001,-.004][lod],i) // con pochi lati gli spigoli non devono bucare la giacca
     else if(u<.47) appoggia(F,v,perno.copy(K).addScaledVector(coscia,da),.002,i,.075,0)
+    // All'interno della giacca il primo tratto della coscia non deve
+    // attraversare la corda fra due vertici radi dell'orlo, specie
+    // sulla tavola. Rientra verso il bacino, senza accorciare la gamba.
+    if (lod && u<=.15) {
+      perno.copy(v).sub(F.O)
+      const k = lod===2 ? .32 : .08
+      v.addScaledVector(F.X,-k*perno.dot(F.X))
+       .addScaledVector(F.Z,-k*Math.max(0,perno.dot(F.Z)))
+       .addScaledVector(F.su,-k*Math.max(0,perno.dot(F.su)))
+    }
     if(u>.75) {
       const t=liscia((u-.75)/.23)
       const rimbocco=(.010*b-.004*esterno)*t
