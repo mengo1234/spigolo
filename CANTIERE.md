@@ -92,3 +92,5 @@ Copie dedicate sotto C:\Progetti\Spigolo\.claude\worktrees\. Coordinatore Codex 
 Priorità locale estesa a tutti gli NPC. Nelle copie locali già assegnate, rami codex/mondo-*
 - Coordinatore npc, dorso-sagome.js e aggancio in folla.js. Maxwell maniche, maniche-sagome.js. Plato orli, bacino-sagome.js e pantaloni-sagome.js.
 - Pascal atlante, rinforziSagoma in giacche-pista.js. Jason corpi, moduli liberi del corpo vicino. Mencius turchese, prova foto. Restano alla cloud transizioni, movimento folla e prestazioni condivise.
+
+Seguito locale dopo l'identificazione della sciatrice 43. Pascal nella copia edifici passa a codex/mondo-palpebre per il bordo delle palpebre dei due atleti nei moduli liberi. Mencius nella copia natura passa a codex/mondo-varianti per le altre corporature di pista, solo prove/mondo-varianti.mjs e diario. Resta in corso il coordinamento su codex/mondo-npc.
