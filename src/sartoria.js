@@ -95,12 +95,12 @@ const snodo = (a, b) => { const x = Math.abs(a[0] + b[0]) / 2, y = (a[1] + b[1])
 // braccio fra i quattro pesi. Ripartisci il carico lungo il giro manica,
 // passando per l'osso a mezza rotazione (62/63). Al fondo la tela scavalca
 // le due cosce, con una sola transizione morbida al centro del bacino.
-function raccorda(q, ossa, pesi, pendenza) {
+function raccorda(q, ossa, pesi, pendenza, presaCosce) {
   const x = Math.abs(q.p[0]), y = q.p[1], sx = q.p[0] > 0
   let t
   if (y < .96) {
     t = .85 * S(.96, .84, y)
-    const gambe = .53 * S(.99, .78, y), lato = S(-.13, .13, q.p[0])
+    const gambe = presaCosce * S(.99, .78, y), lato = S(-.13, .13, q.p[0])
     ossa[0] = 0; ossa[1] = 1; ossa[2] = 2; ossa[3] = 6
     pesi[0] = .97 - gambe; pesi[1] = .03
     pesi[2] = gambe * lato; pesi[3] = gambe * (1 - lato)
@@ -182,10 +182,12 @@ export function* cuciCapo(B, z, nome, scala, aggiunte) {
   if (nome !== 'calzoni') {
     // Sul piumino il braccio trascinava troppo presto l'imbottitura sotto l'ascella.
     const pendenza = nome === 'piumino' ? .18 : .35
+    // L'orlo imbottito segue di più il bacino per non schiacciarsi fra le cosce in curva.
+    const presaCosce = nome === 'piumino' ? .44 : .53
     const ossa = new Uint8Array(8), pesi = new Float64Array(8)
     for (let i = 0; i < V.length; i++) {
       if (i % 500 === 0) yield
-      raccorda(V[i], ossa, pesi, pendenza)
+      raccorda(V[i], ossa, pesi, pendenza, presaCosce)
     }
   }
   yield; const X = [], agg = (q, p, nn, extra) => { V.push({ ...q, p, n: nn, ...extra }); return V.length - 1 }
