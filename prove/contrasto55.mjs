@@ -125,7 +125,9 @@ async function confronto({ posto, moto, livello, su, attesa, campioni }) {
       let attendi=3
       const timer=setTimeout(()=>ko(Error('Nessun quadro utile')),120000)
       s.ritrae = function () {
-        if (attendi-- > 0) return ritrae.call(s)
+        // Una riflessione o il cambio della tela non rappresentano il fotogramma finale.
+        // Lascia finire il disegno e riprova al prossimo quadro, entro lo stesso timeout.
+        if (attendi-- > 0 || R.getRenderTarget() || T.width!==gl.drawingBufferWidth || T.height!==gl.drawingBufferHeight) return ritrae.call(s)
         try {
           terne.push(terna(!terne.length))
           if (terne.length < (moto ? campioni : 1)) { attendi=6; return }
