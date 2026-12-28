@@ -129,8 +129,14 @@ sc.azzera()
 assert.ok(!sc.usa() && sc.posti.every(q=>!q.g.visible))
 for(const muro of [false,true]) {
   const g=costruisciScorta(muro)
-  let triangoli=0,maglie=0
-  g.traverse(o=>{if(o.isMesh){maglie++;triangoli+=o.geometry.attributes.position.count/3}})
-  assert.ok(maglie<=2 && triangoli<1500)
+  const livelli=muro ? [g] : g.children[0].levels.map(l=>l.object)
+  assert.equal(livelli.length,muro?1:2)
+  for(const [i,l] of livelli.entries()){
+    let triangoli=0,maglie=0
+    l.traverse(o=>{if(o.isMesh){maglie++;triangoli+=o.geometry.attributes.position.count/3
+      assert(o.geometry.attributes.position.array.every(Number.isFinite))}})
+    if(!muro && i===0) assert.ok(maglie<=2 && triangoli<5500)
+    else assert.ok(maglie===1 && triangoli<1500)
+  }
 }
 console.log('4 armerie e 8 casse, 6 in fresca. Saldo, doppia pressione, ricarica, ritiro, offline e cancellazione verificati.')

@@ -3,6 +3,7 @@
 import { posaRotolo, rotoloPersona } from './ruzzolone.js'
 import { traLaGente } from './passo-gente.js'
 import * as THREE from 'three'
+import { impugna } from './gesti-pattuglia.js'
 import { haPistola, replica } from './risposta-pista.js'
 import { protetto } from './armi.js'
 import { corpoDi, mosseSpavento, mosseSpaventoTavola, P, preparaFigure, QUANTE } from './figure-azione.js'
@@ -208,7 +209,10 @@ export class Panico {
       else if (a.fa === 'urla') { T[P.urla] += w * (0.85 + 0.15 * s); this.gira(n, via, dt * 3) }
       else if (a.fa === 'accuccia') { const b = 0.5 + 0.5 * Math.sin(t * 0.8 + n.i); T[P.testa] += w * b; T[P.bassa] += w * (1 - b); n.corpo.position.x = 0.006 * Math.sin(t * 31) } // trema
       else if (a.fa === 'risponde') {
-        T[P.filmaA]+=w*.58; T[P.filmaB]+=w*.42
+        const colpo=Math.max(0,1-(t-(a.sparo??-1))/.29)
+        const spalle=.23+.08*Math.sin(3*t+n.i)+.44*colpo
+        T[P.filmaA]+=w*(1-spalle); T[P.filmaB]+=w*spalle
+        k=colpo>.5?18:8
         this.gira(n, Math.atan2(d.x-n.x,d.z-n.z), dt*5)
         replica(this,n,a,d)
       }
@@ -220,6 +224,7 @@ export class Panico {
       if (a.fa !== 'fugge' && a.fa !== 'zoppica' && t > a.dura) return this.poi(n, a, dist)
     }
     const f = Math.min(1, dt * k), w = a.w, m = n.maglie[0].morphTargetInfluences; for (let i = 0; i < QUANTE; i++) { w[i] += (T[i] - w[i]) * f; if (i) m[i - 1] = w[i] } G.pesi(n, m)
+    if(a.fa==='risponde' && n.difesa?.visible) impugna(n.difesa,this.mosseS ??= puntiDi(mosseSpavento()),w,Math.max(0,1-(t-(a.sparo??-1))/.21))
     const c = this.az.scena?.c.position; if (c && !this.gente.corpi.veste1(n, Math.hypot(d.x - n.x, d.z - n.z))) this.az.veri.sciatore(n, n.P ??= O.vestito(n.i * 5 + 2), G.F.corporatura(n.i, n.taglia), w, Math.hypot(n.x - c.x, n.z - c.z), dt) // da vicino il corpo con le ossa
   }
   gira(n, yaw, k) { this.gente.posa(n, n.x, n.z, n.yaw + verso(n.yaw, yaw) * Math.min(1, k), n.tavola ? 0.065 : 0.035) }

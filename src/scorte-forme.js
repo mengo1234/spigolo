@@ -2,6 +2,7 @@
 // ha il perno sul lato a monte. Le armi sono quelle effettivamente indossate.
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { tavola } from './scorza.js'
 import { fondi, metti, scatola, tinto, tubo } from './oggetti.js'
 
 const ferro = 0x344452, acciaio = 0x9caab1, oro = 0xffc138, buio = 0x17232b
@@ -12,7 +13,7 @@ let parete, baule
 
 function muro() {
   const parti = [smusso(1.48,.78,.085,ferro,[0,0,.038],.028)]
-  for(let i=0;i<5;i++) parti.push(scatola(1.39,.132,.029,assi[i],[0,(i-2)*.137,.092]))
+  for(let i=0;i<5;i++) parti.push(tavola(1.39,.132,.029,assi[i],[0,(i-2)*.137,.092],31+i,false))
   for(const s of [-1,1]) {
     parti.push(scatola(.054,.76,.045,buio,[s*.68,0,.114]))
     for(const y of [-.3,.3]) parti.push(vite(s*.68,y,.136))
@@ -35,8 +36,8 @@ function cassa() {
   for(const s of [-1,1]) {
     parti.push(scatola(.115,.12,.58,ferro,[s*.335,.04,0]))
     for(let i=0;i<3;i++) {
-      parti.push(scatola(1,.123,.039,assi[i],[0,.184+i*.128,s*.267]))
-      parti.push(scatola(.039,.123,.495,assi[4-i],[s*.478,.184+i*.128,0]))
+      parti.push(tavola(1,.123,.039,assi[i],[0,.184+i*.128,s*.267],8+i+4*s,false))
+      parti.push(tavola(.495,.123,.039,assi[4-i],[0,0,0],17+i+s,false).rotateY(Math.PI/2).translate(s*.478,.184+i*.128,0))
     }
     parti.push(scatola(.025,.088,.255,ferro,[s*.51,.32,0]),
       tubo([s*.552,.32,-.115],[s*.552,.32,.115],.018,acciaio,8))
@@ -46,7 +47,13 @@ function cassa() {
         scatola(.055,.042,.032,oro,[l*.328,.49,s*.314]),
         tubo([s*.507,.32,l*.1],[s*.552,.32,l*.1],.016,acciaio,6))
     }
-    for (const h of [.147,.417]) parti.push(vite(s*.328,h,.303))
+    for (const h of [.147,.283,.417]) parti.push(vite(s*.328,h,.303),vite(s*.49,h,.295))
+    for (const l of [-1,1]) {
+      const x=s*.328
+      parti.push(smusso(.073,.073,.028,buio,[x,.467,l*.319],.008),
+        smusso(.05,.056,.028,oro,[x,.48,l*.335],.008),
+        tubo([x-.03,.46,l*.351],[x+.03,.46,l*.351],.007,acciaio,9))
+    }
   }
   // Il segno in rilievo si legge anche senza una texture.
   parti.push(smusso(.29,.295,.035,buio,[0,.31,.296],.018))
@@ -58,10 +65,26 @@ function cassa() {
   for(const s of [-1,1]) sopra.push(scatola(.089,.146,.638,ferro,[s*.328,.071,.29]),
     scatola(.058,.106,.022,oro,[s*.328,.018,.615]),
     tubo([s*.328-.066,0,0],[s*.328+.066,0,0],.025,acciaio,9))
+  // L'imbottitura è visibile all'apertura. La ferramenta resta sul perno.
+  sopra.push(smusso(.866,.028,.446,0x243133,[0,-.013,.29],.012))
+  for(let i=0;i<18;i++) sopra.push(smusso(.037,.022,.408,i%2?0x374343:0x303c3c,[(i-8.5)*.046,-.032,.29],.011))
+  for(const s of [-1,1]) {
+    sopra.push(tubo([s*.328-.079,0,0],[s*.328+.079,0,0],.014,oro,10))
+    for(const z of [.11,.47]) sopra.push(smusso(.093,.066,.028,acciaio,[s*.328,-.029,z],.007))
+  }
   const coperchio = fondi(sopra)
   coperchio.name = 'coperchio'; coperchio.position.set(0,.514,-.29)
+  const simbolo=parti.slice(-3).map(p=>p.clone())
   g.add(fondi(parti),coperchio)
-  return g
+  const lod=new T.LOD()
+  lod.addLevel(g,0)
+  const lontano=[scatola(1,.51,.56,assi[1],[0,.265,0]),
+    scatola(1.04,.12,.62,ferro,[0,.56,0]),scatola(1.03,.046,.62,0xe5f2ff,[0,.638,0])]
+  for(const s of [-1,1]) lontano.push(scatola(.083,.61,.64,ferro,[s*.328,.32,0]),
+    scatola(.068,.095,.044,oro,[s*.328,.503,.324]))
+  lontano.push(...simbolo)
+  lod.addLevel(fondi(lontano),16,.12)
+  return lod
 }
 
 export function costruisciScorta(muroFisso) {

@@ -1,3 +1,4 @@
+import { cassone } from './telone.js'
 // I veicoli di servizio entrano sulla rete stradale normale. Condividono
 // corsie, precedenze, frenata davanti ai pedoni e collisioni col traffico.
 import * as THREE from 'three'
@@ -42,23 +43,27 @@ function corredo(tipo) {
   const texture=new THREE.CanvasTexture(c); texture.colorSpace=THREE.SRGBColorSpace
   const decal = new THREE.MeshStandardMaterial({map:texture})
   if (verde) {
-    // Allestimento telonato sul cassone, centine e portellone posteriore.
-    box(0,1.52,-1.47,1.86,1.22,1.97,0x515939)
-    box(0,2.14,-1.47,1.7,.12,1.98,0x5d6448)
-    for (const z of [-2.42,-1.76,-1.14,-.52]) box(0,2.15,z,1.8,.12,.052,0x343a2a)
-    box(0,1.54,-2.46,1.58,1.09,.036,0x424934)
-    for (const x of [-.69,0,.69]) box(x,1.54,-2.49,.044,1.1,.035,0x242b1f)
+    const lod=new THREE.LOD()
+    lod.addLevel(cassone(),0)
+    lod.addLevel(box(0,1.56,-1.5,1.9,1.16,2,0x535f46),48)
+    g.add(lod)
   }
   for (const l of [-1,1]) {
-    const u = verde ? .935 : furgone ? .94 : 1.037
+    const u = verde ? .971 : furgone ? .94 : 1.037
     const o=new THREE.Mesh(new THREE.PlaneGeometry(verde?1.52:1.34,.21),decal)
     o.rotation.y=l*Math.PI/2;o.position.set(u*l,verde?1.64:.91,verde?-1.45:-.17);g.add(o)
     if (!verde) box(u*l,.755,-.16,.015,.045,2.55,0xd02830)
-    else for(const z of [-2.4,-.54]) box(u*l,1.55,z,.03,1.2,.045,0x303828)
+
   }
-  const z = verde ? .61 : .24
+  const z = verde ? .47 : .16
+  for(const l of [-1,1]) {
+    box(.41*l,alto-.072,z,.114,.145,.16,0x161b1f)
+    box(.39*l,alto+.071,z,.414,.084,.214,verde?0xbb7821:0x103e86)
+    for(let i=0;i<4;i++) box(l*(.24+i*.094),alto+.079,z,.057,.044,.219,verde?0xe5b05a:0x518ec6)
+  }
   box(0,alto,z,1.18,.075,.22,0x1b2025)
-  for(const l of [-1,1]) box(l*.39,alto+.082,z,.39,.11,.203,verde?0xffab29:0x168cff,true).name=l<0?'sx':'dx'
+  box(0,alto+.072,z,.34,.071,.203,0x565e68)
+  for(const l of [-1,1]) box(l*.39,alto+.082,z,.39,.096,.222,verde?0xffab29:0x168cff,true).name=l<0?'sx':'dx'
   forme.set(tipo,g)
   return g.clone()
 }

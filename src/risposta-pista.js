@@ -38,7 +38,6 @@ export function replica(P,n,a,d) {
   const g=n.difesa,S=P.az.S, C=P.az.carabinieri
   g.visible=a.t>.45
   const ritorno=Math.max(0,1-(a.t-(a.sparo??-1))/.21)
-  g.position.set(.03,1.51+.04*ritorno,.47-.06*ritorno)
   g.lampo.visible=ritorno>.68
   const l=Math.hypot(n.x-d.x,n.z-d.z)
   if(!P.az.vale || !S || S.fermati || S.giro?.salita || C.arresto || C.alzate || !haPistola(n) || l>34 || d.caduta || a.t>4.5) {

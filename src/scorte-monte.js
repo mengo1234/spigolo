@@ -204,10 +204,13 @@ export class ScorteMonte {
         const w=Math.min(3.1,Math.max(1.38,.29*l))
         q.cartello.scale.set(w,w*144/768,1)
       }
-      if (q.coperchio) q.coperchio.rotation.x=-1.87*k
+      if (q.coperchio) {
+        const urto=Math.max(0,t-.36)
+        q.coperchio.rotation.x=-1.87*k+.105*Math.sin(urto*26)*Math.exp(-urto*9)*k
+      }
       if (q.arma) {
         q.arma.visible=q.id ? l<12+4*qualita.ora.dettaglio && t>1.45 : k>.14
-        q.arma.position.set(0,q.id ? q.arma.userData.quota??0 : .28+.69*k, q.id ? .24 : 0)
+        q.arma.position.set(0,q.id ? q.arma.userData.quota??0 : .28+.69*k+.036*Math.sin((t-.36)*5)*k, q.id ? .24 : 0)
         if (!q.id) { q.arma.scale.setScalar(.79+.21*k); q.arma.rotation.y=-pi/2+.24*Math.sin(t*3) }
       }
       if (interagisci && this.raggiungibile(q)) vicino=q
