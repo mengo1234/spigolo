@@ -32,3 +32,9 @@ Ho eseguito in Linux i quattro shader prodotti da `sorgentiPatina()` con OpenGL 
 Per lo shader degli oggetti fermi, i 1.494 campioni delle tre prove ai tre livelli coincidono byte per byte. Anche i 498 campioni mobili del livello senza patina coincidono. Queste misure isolano l’effetto del materiale. Restano da verificare a schermo le cuciture e le superfici viste di sbieco in una curva, in sosta e alla ripartenza, su telefono reale e PC.
 
 Verifiche aggiuntive in locale con Vite e le cinque prove Node `programmi-insieme`, `copertina-iphone`, `giacche-pista`, `contatto-sci` e `qualita`. Le cinque prove sono passate e Vite ha generato la pagina e le risorse. Resta separata la verifica nel browser su Mac.
+
+## Controllo WebGL su Chrome Metal
+
+Nel [collaudo Mac 52385493263](https://github.com/mengo1234/spigolo/actions/runs/52385493263) il punto seguito sulla superficie mobile ha restituito un solo campione di colore e ruvidità nei due livelli di finezza. Prima i campioni distinti erano 89 in traslazione con soste e 58 in rotazione. I 1.494 confronti statici e il livello senza patina restano invariati. Voto tecnico indipendente 9/10 per la stabilità del campionamento. Il test ruota la normale sul piano orizzontale, quindi non valuta lo stiramento sulle pieghe inclinate. Su telefono resta da verificare la tessitura vista di sbieco in curva.
+
+Rieseguiti patina-mobile, programmi-insieme, copertina-iphone, giacche-pista, contatto-sci, qualita e build sulla base 09c0057d. Avventura, fiato, salite e comandi sono passati insieme alla modifica della folla nello stesso collaudo Mac.
