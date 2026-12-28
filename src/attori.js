@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { Sciatore, posaIdeale, BRACCIA } from './sciatore.js'
 import { posaCaduta, corica } from './caduta.js'
 import { daiVolto, MOSSE } from './volti.js'
-import { labbra } from './labbra-voce.js'
+import * as Labbra from './labbra-voce.js'
 import { Gesti } from './gesti-vivi.js'
 import { pallaPigiata } from './palle-neve.js'
 import { compilaPrima } from './ombre.js'
@@ -13,6 +13,7 @@ import { verso } from './comparse.js'
 import { CorpoAttore } from './corpo-attore.js'
 import { sorso } from './cose-attori.js'
 
+const labbra = Labbra.labbra // accenti(detto) arriva con la chat del parlato: finché manca, i tempi si stimano dalle lettere
 const G = 180 / Math.PI, limita = (x, a, b) => Math.min(b, Math.max(a, x)), liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 const caso = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
 // Le braccia: [braccio, avambraccio] del lato destro; x fuori, y su, z avanti. Il sinistro è lo specchio.
@@ -76,7 +77,7 @@ export class Attore {
       gx = limita(verso(C.rotta, Math.atan2(dx, -dz)) * G, -85, 85); gy = limita(Math.atan2((occhi.y ?? 1.62) - 1.66 + (mondo.altezza(occhi.x, occhi.z) - mondo.altezza(C.x, C.z)), Math.hypot(dx, dz)) * G, -30, 30) }
     // che cosa fa il corpo: lo decide gesti-vivi.js, dalle parole, dal copione, da chi parla lì vicino
     const scia = C.fa === 'scia', V = this.verso ??= [0, 0], M = this.occupate ??= {}; V[0] = gx; V[1] = gy; M.D = C.cosa === 'cartina' || !!C.cosa || C.bastoni === 'mano' && !scia && C.fa !== 'seduto'; M.S = C.cosa === 'cartina' || C.bastoni === 'mano' && C.fa !== 'seduto'
-    const T = GESTI[g?.nome] ? g : null, P = G2.passo(d, { umore: C.umore, detto: C.detto, voce: parla ? labbra(C.detto) : null, gesto: g, forzato: C.riposo ?? (C.umore.rabbia > 0.5 ? 'fianchi' : null), riga: C.fa === 'fermo' || C.fa === 'seduto' ? C.sente ?? null : null, tocca: C.guarda === 'tu' && !C.sente && this.tace < 14 && C.lontano < 5, occupate: M, accanto: this.accanto,
+    const T = GESTI[g?.nome] ? g : null, P = G2.passo(d, { umore: C.umore, detto: C.detto, voce: parla ? labbra(C.detto) : null, accenti: parla ? Labbra.accenti?.(C.detto) ?? null : null, gesto: g, forzato: C.riposo ?? (C.umore.rabbia > 0.5 ? 'fianchi' : null), riga: C.fa === 'fermo' || C.fa === 'seduto' ? C.sente ?? null : null, tocca: C.guarda === 'tu' && !C.sente && this.tace < 14 && C.lontano < 5, occupate: M, accanto: this.accanto,
       guida: T && ((fra) => { const q = Math.min(T.dura, T.t + fra); return { S: GIU, D: GIU, ...GESTI[T.nome](q / T.dura, q, T.v ?? 0) } }), verso: V, scia: scia, cenniVoce: !!this.bocca, rotta: C.rotta, subito: scia || C.fa === 'caduto' })
     // gli occhi vanno avanti, la testa li raggiunge
     const via = G2.occhiVia, ox = limita(((via ? via[0] : gx) - P.no + G2.sguardo.x) / 26, -1, 1), oy = limita(((via ? via[1] : gy) - P.su + G2.sguardo.y) / 22, -0.8, 0.5), ke = 1 - Math.exp(-d * 30); this.occhi.x += (ox - this.occhi.x) * ke; this.occhi.y += (oy - this.occhi.y) * ke

@@ -32,7 +32,9 @@ e in `fotogramma`, prima di `this.compagnia.passo`: `this.compagnia.voceTua = H.
 
 **A Codex locale, `movimenti.js` (`codex/mondo-rifugi`):** chi chiacchiera cambia turno sempre ogni 4,5 secondi esatti. `import { turno } from './gesti-vivi.js'`; in `AZIONI.parla` `fase = turno(t, c.s)` al posto di `t * .11 + c.s * .31`; in `AZIONI.siede` `fase = turno(t, c.s, .09)` al posto di `t * .09 + c.s * .4`. `conversazione(c, B, m, fase)` non cambia. I turni vanno da 2 a 11 secondi, sempre in avanti.
 
-**A parlato:** `attori.js` guarda `this.bocca`: se c'è, i miei cenni sugli accenti tacciono e restano i vostri (`cenno`). Se offrite gli accenti misurati sull'audio, posso agganciarli (oggi non sono letti): `accenti(detto)` → `[{ u: 0..1, peso }]`.
+**A parlato:** `attori.js` guarda `this.bocca`: se c'è, i miei cenni sugli accenti tacciono e restano i vostri (`cenno`). `accenti(detto)` è agganciato: letto a ogni quadro, e finché non è su main restano i tempi stimati dalle lettere. Provato in Node col vostro modulo: indici delle parole uguali, 5 colpi su 7 sui vostri tempi (gli altri cadono troppo presto nella frase).
+
+**A cadute (`stile-pista.js`, postura sugli sci):** la mia parte è solo chi sta in piedi nei dialoghi. Lì il busto sta fra −4 e +2 gradi dalla verticale, curvo per carattere solo Fumagalli. Quando un attore parte sciando si passa in 0,3 s alla vostra posa (`posaIdeale`, `BRACCIA` di `sciatore.js`), quindi quello che raddrizzate lì vale anche per loro. `stile-pista.js` non lo tocco.
 
 ## Limiti
 - La folla dei rifugi e delle code cambia solo con l'aggancio di `movimenti.js`: è di un'altra chat.
