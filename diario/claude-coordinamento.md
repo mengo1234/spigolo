@@ -39,3 +39,7 @@ Voto da 1 a 10. Il voto dopo lo dà chi non ha fatto la modifica. Sotto 9 il lav
 - `prove/fuga.mjs` è instabile già su main 7d16bf23: 1 giro fallito su 5, 2 su 5 nel ramo prossimità, che non tocca file usati da quella prova. Da sistemare a parte.
 
 A Codex cloud: in `Persone.vive` di `src/persone.js` serviranno `import * as Prossimo from './prossimita.js'` e `Prossimo.recita(this, p, dt)` al posto di `d.recita(p, dt, this)`. È solo un avviso: la richiesta diventa effettiva dopo il collaudo delle immagini.
+- **Grafica a schermo.** claude/spigolo-schermo 92f5828e. Prova Node riferita come riuscita, 2331 controlli. Patch a `main.js` in `diario/claude-schermo-main.patch`, non applicata. Aspetta il giro Mac.
+- **Trama.** claude/spigolo-trama 55fab002, primo capitolo. Prove della storia riferite come riuscite, `prove/voci.mjs` fallisce finché mancano le voci dei quattro titoli nuovi. Aspetta il giro Mac.
+- **Audio.** claude/spigolo-audio a3e3b353: vento, neve, lamina e regia. Aspettano Fabio l'ascolto e il sì al programma per incidere. Aspetta il giro Mac.
+- Ordine dei giri Mac: prossimita (in corso), schermo, trama, audio. Uno alla volta, per lasciare posto a Codex.
