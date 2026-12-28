@@ -25,7 +25,8 @@ for (const chi of CHI) {
     t += DT; for (const n of L) { n.k += DT * n.v; [n.x, n.z] = n.via(n.k); if (n.k > n.L) n.vivo = false } mondo.sciatori.lista = L.filter((n) => n.vivo !== false)
     if (t > prossimo) { prossimo = t + 6 + 24 * Math.random(); const q = V.passaggi[0], v = 7 + 6 * Math.random(); L.length = 0; L.push(...mondo.sciatori.lista); mondo.sciatori.lista = L
       if (q && Math.random() < 0.7) { const f = 0.15 + 0.7 * Math.random(), [ax, az] = V.P[V.dove(q.a)], [bx, bz] = V.P[V.dove(q.b)], x = ax + (bx - ax) * f, z = az + (bz - az) * f, [mx, mz] = q.monte; L.push({ vivo: true, k: 0, v, L: 260, via: (k) => [x + mx * (160 - k), z + mz * (160 - k)] }) }
-      else { const o = {}, l = 1.7 + 4 * Math.random(); L.push({ vivo: true, k: 0, v, L: V.lunga, via: (k) => { const s = V.lunga - k; V.a(s, (V.lato[V.dove(s)] || 1) * (Math.max(V.leggi(V.sx, s), V.leggi(V.dx, s)) + l), o); return [o.x, o.z] } }) } }
+      // parte sotto il piazzale: in cima al sentiero c'è la terrazza, e lì in mezzo non scia nessuno
+      else { const o = {}, l = 1.7 + 4 * Math.random(); L.push({ vivo: true, k: 25, v, L: V.lunga, via: (k) => { const s = V.lunga - k; V.a(s, (V.lato[V.dove(s)] || 1) * (Math.max(V.leggi(V.sx, s), V.leggi(V.dx, s)) + l), o); return [o.x, o.z] } }) } }
     // chi gioca: quasi sempre altrove, ogni quattro minuti scende piano lungo il sentiero, poi si ferma un po' in fondo
     const giro = (t - nato) % 240; if (giro < 40) { const o = V.a(V.lunga * (1 - giro / 40), (V.lato[V.dove(V.lunga * (1 - giro / 40))] || 1) * 2.4, {}); X = o.x; Z = o.z } else if (giro > 70) { X = casa.p[0] + 100; Z = casa.p[1] + 100 }
     const N = mondo.persone, g = G.gruppo; N.t = t; g.calma += DT; g.eroe.x = X - G.ox; g.eroe.z = Z - G.oz; parlata.passo(DT, { x: X, z: Z }); const a = performance.now(); G.passa(t, X, Z)
