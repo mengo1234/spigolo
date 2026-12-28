@@ -4,6 +4,7 @@
 // Chi scrive un materiale non deve fare niente. Se vuole starne fuori: materiale.userData.insieme = [colori, piede] (0–1 ciascuno).
 import * as THREE from 'three'
 import { ASPETTO, seCambia } from './aspetto.js'
+import { GLSL_SCARTO } from './sfumature.js'
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), V4 = (x = 0, y = 0, z = 0, w = 0) => new THREE.Vector4(x, y, z, w)
 const vuota = (() => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); t.needsUpdate = true; return t })()
@@ -74,7 +75,7 @@ cambia('fog_vertex', 'vFogDepth = - mvPosition.z;', `vFogDepth = - mvPosition.z;
 #ifdef MOSSO
 	vPosa = position * length( modelMatrix[ 0 ].xyz );
 #endif`) // MOSSO: chi si muove tiene la neve ferma addosso, non nel mondo
-cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float vFogDepth; varying vec3 vFoschiaDir;
+cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float vFogDepth; varying vec3 vFoschiaDir;${GLSL_SCARTO}
 	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uPiani, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ], uLumi[ 8 ], uLumiC[ 8 ]; uniform sampler2D uMonti, uSuolo, uPolvere; uniform vec3 uMateria; uniform float uSpecchia; uniform vec4 uFresca, uSpoglie[ 6 ], uOrmeDove; uniform sampler2D uOrme; uniform float uAddosso;
 #ifdef MOSSO
 	varying vec3 vPosa;
@@ -121,6 +122,9 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 	float insCoperto = 0.0; // quanto la neve nasconde una scritta o un adesivo
 	void insieme_( inout vec3 c, inout float ru, inout float me, inout vec3 n ) {
 		vec3 P = cameraPosition + vFoschiaDir; insGrande = ombraGrande( P );
+		#ifndef MANTO // quanto cambia il punto da uno all'altro si calcola qui, fuori dai rami: così le trame si leggono solo dove servono (src/sfumature.js)
+		vec3 PX = dFdx( P ) * SCARTO_, PY = dFdy( P ) * SCARTO_;
+		#endif
 		#ifndef MANTO // alberi, manto e monti hanno già i colori giusti: niente conti e due trame in meno (il tetto è sedici)
 		if ( uMateria.x + uMateria.y <= 0.0 ) return;
 		vec3 N = normalize( n * mat3( viewMatrix ) );
@@ -131,7 +135,8 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 			#ifndef CHIOMA
 			if ( vicino > 0.0 && uFine > .5 ) { // la polvere, le colature e il sole di anni: niente superfici uguali da un capo all'altro
 				vec2 q = abs( N.y ) > .7 ? P.xz : vec2( abs( N.x ) > abs( N.z ) ? P.z : P.x, P.y );
-				vec4 g = texture2D( uPolvere, q * .37 ), h = texture2D( uPolvere, q * vec2( 1.9, .16 ) + .31 );
+				bool su_ = abs( N.y ) > .7, di_ = abs( N.x ) > abs( N.z ); vec2 qX = su_ ? PX.xz : vec2( di_ ? PX.z : PX.x, PX.y ), qY = su_ ? PY.xz : vec2( di_ ? PY.z : PY.x, PY.y );
+				vec4 g = textureGrad( uPolvere, q * .37, qX * .37, qY * .37 ), h = textureGrad( uPolvere, q * vec2( 1.9, .16 ) + .31, qX * vec2( 1.9, .16 ), qY * vec2( 1.9, .16 ) );
 				float verticale = 1.0 - smoothstep( .3, .6, abs( N.y ) );
 				v *= 1.0 + vicino * ( ( g.r - .5 ) * .10 + ( g.b - .5 ) * .07 - verticale * smoothstep( .56, .80, h.g ) * .02 );
 				ru = clamp( ru + vicino * ( g.a - .5 ) * .16 * step( .12, ru ), .04, 1.0 );
@@ -149,12 +154,12 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 		if ( preme_ > 0.0 ) { c *= 1.0 - .24 * preme_; ru *= 1.0 - .3 * preme_; n = normalize( mix( n, ( viewMatrix * vec4( normalize( N + vec3( orlo_.x, 0.0, orlo_.y ) * 1.6 ), 0.0 ) ).xyz, .8 ) ); }   // il legno bagnato, o la conca nella neve già pestata
 		// la neve appena caduta: prima qualche fiocco sulle facce in su, poi una coperta che si sfrangia ai bordi; sul lato del vento si attacca anche ai muri
 		#ifdef MOSSO
-			float nevica_ = uAddosso * abs( uMateria.z ); vec3 Q = vPosa;
+			float nevica_ = uAddosso * abs( uMateria.z ); vec3 Q = vPosa, QX = dFdx( vPosa ) * SCARTO_, QY = dFdy( vPosa ) * SCARTO_;
 		#else
-			float nevica_ = uFresca.x * abs( uMateria.z ); vec3 Q = P;
+			float nevica_ = uFresca.x * abs( uMateria.z ); vec3 Q = P, QX = PX, QY = PY;
 		#endif
 		if ( nevica_ > .004 && N.y > - .35 ) {
-			vec4 g = texture2D( uPolvere, Q.xz * .83 + Q.y * vec2( .64, -.61 ) ), f = texture2D( uPolvere, Q.xz * 4.7 + Q.y * vec2( 3.7, -3.5 ) );
+			vec4 g = textureGrad( uPolvere, Q.xz * .83 + Q.y * vec2( .64, -.61 ), QX.xz * .83 + QX.y * vec2( .64, -.61 ), QY.xz * .83 + QY.y * vec2( .64, -.61 ) ), f = textureGrad( uPolvere, Q.xz * 4.7 + Q.y * vec2( 3.7, -3.5 ), QX.xz * 4.7 + QX.y * vec2( 3.7, -3.5 ), QY.xz * 4.7 + QY.y * vec2( 3.7, -3.5 ) );
 			float su = N.y + .30 * max( 0.0, dot( N.xz, vec2( - .8, .6 ) ) ) * ( 1.0 - max( 0.0, N.y ) ) + ( g.g - .5 ) * .34 + ( f.r - .5 ) * .30 + ( f.b - .5 ) * .16, soglia = mix( 1.24, .44, sqrt( nevica_ ) ), orlo = .07;
 			#ifndef MOSSO
 				if ( uSpoglie[ 0 ].w > 0.0 ) { float via_ = 0.0; for ( int i = 0; i < 6; i ++ ) if ( uSpoglie[ i ].w > 0.0 ) via_ = max( via_, ( 1.0 - smoothstep( .60, 1.0, length( P.xz - uSpoglie[ i ].xz ) / uSpoglie[ i ].w + ( g.b - .5 ) * .5 + ( f.g - .5 ) * .25 ) ) * smoothstep( .10, .22, P.y - uSpoglie[ i ].y ) * ( 1.0 - smoothstep( 2.0, 2.8, ( P.y - uSpoglie[ i ].y ) / uSpoglie[ i ].w ) ) ); soglia += via_ * .85; }   // un colpo l'ha fatta cadere: ne resta solo negli angoli
@@ -171,13 +176,14 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 			c = mix( c, vec3( .80, .83, .88 ) * ( .93 + .14 * f.g ), nv * .97 ); insCoperto = - nv; nv_ = nv; ru = mix( ru, .93, nv ); me *= 1.0 - nv;
 			n = normalize( mix( n, ( viewMatrix * vec4( normalize( N + vec3( f.r - .5 + orlo_.x * 2.2, .9, f.b - .5 + orlo_.y * 2.2 ) ), 0.0 ) ).xyz, nv * .55 ) );
 		}
-		if ( porta_ > .01 && uMateria.z >= 0.0 ) { vec4 f = texture2D( uPolvere, P.xz * 5.3 ); float l = smoothstep( .30, .60, porta_ + ( f.g - .5 ) * .7 ) * .9; c = mix( c * ( 1.0 - .2 * porta_ ), vec3( .78, .81, .86 ), l ); ru = mix( ru, .9, l ); }
+		if ( porta_ > .01 && uMateria.z >= 0.0 ) { vec4 f = textureGrad( uPolvere, P.xz * 5.3, PX.xz * 5.3, PY.xz * 5.3 ); float l = smoothstep( .30, .60, porta_ + ( f.g - .5 ) * .7 ) * .9; c = mix( c * ( 1.0 - .2 * porta_ ), vec3( .78, .81, .86 ), l ); ru = mix( ru, .9, l ); }
 		if ( uMateria.y > 0.0 && uSuoloDove.w > 0.0 ) {
 			vec2 u = ( P.xz - uSuoloDove.xy ) / uSuoloDove.w; float b = 1.0 - smoothstep( .42, .49, max( abs( u.x ), abs( u.y ) ) );
 			if ( b > 0.0 ) {
 				vec4 t = textureLod( uSuolo, vec2( u.x * .5 + .25, u.y + .5 ), 0.0 ); float h = P.y - uSuoloDove.z - t.r;
 				if ( h < 2.2 && h > - 3.0 ) {
-					vec3 S = normalize( vec3( t.g, 1.0, t.b ) ); float steso = smoothstep( .70, .90, abs( N.y ) ); vec2 q = steso > .5 ? P.xz * .6 : vec2( P.x + P.z, P.y * 1.7 + P.x * .4 ); vec4 g = texture2D( uPolvere, q * .43 ), f = texture2D( uPolvere, q * 2.7 );
+					vec3 S = normalize( vec3( t.g, 1.0, t.b ) ); float steso = smoothstep( .70, .90, abs( N.y ) ); vec2 q = steso > .5 ? P.xz * .6 : vec2( P.x + P.z, P.y * 1.7 + P.x * .4 ); vec2 qX = steso > .5 ? PX.xz * .6 : vec2( PX.x + PX.z, PX.y * 1.7 + PX.x * .4 ), qY = steso > .5 ? PY.xz * .6 : vec2( PY.x + PY.z, PY.y * 1.7 + PY.x * .4 );
+					vec4 g = textureGrad( uPolvere, q * .43, qX * .43, qY * .43 ), f = textureGrad( uPolvere, q * 2.7, qX * 2.7, qY * 2.7 );
 					float contro = max( 0.0, dot( N.xz, vec2( - .8, .6 ) ) );                                    // la faccia che prende il vento ne tiene di più
 					float su = ( .035 + .15 * g.r * g.r + .20 * contro * g.b ) * ( 1.0 + .6 * ( f.g - .5 ) ) * ( 1.0 - .72 * steso );      // su un piano la neve arriva appena, a velo
 					float neve = ( 1.0 - preme_ ) * b * uMateria.y * ( 1.0 - smoothstep( su * mix( .30, .72, steso ), su * mix( 1.25, 1.12, steso ), h + ( f.r - .5 ) * mix( .10, .06, steso ) ) );   // sul muro è brina che si dirada, non una fascia

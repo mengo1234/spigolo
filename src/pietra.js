@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { orloDelManto } from './natura-massi.js'
 import { nitida } from './aspetto.js'
 import { GLSL_NEVE, tramaNeve } from './trame-neve.js'
+import { GLSL_SCARTO, GLSL_PENDENZE, GLSL_PENDENZE_QUI, pari, sfuma } from './sfumature.js'
 import { NEVE_FINE } from './natura.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { GLSL_ROCCIA } from './paesaggio.js'
@@ -95,14 +96,15 @@ export function tramaGneiss(n = 512) {
   const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; nitida(t); t.needsUpdate = true
   return (gneiss = t)
 }
-export const GLSL_GNEISS = /* glsl */`
+export const GLSL_GNEISS = GLSL_SCARTO + /* glsl */`
   uniform sampler2D uGneiss;
   // la trama dai tre lati, con gli strati inclinati verso valle: x chiaro/scuro, y fessure e ruggine
-  vec2 strato(vec3 p, vec3 n, float s, out vec3 dn){
-    vec3 w=n*n; w*=w; w/=w.x+w.y+w.z+1e-5; float su=p.y+.34*p.x+.16*p.z;
-    vec4 a=texture2D(uGneiss,vec2(p.z,su)*s), b=texture2D(uGneiss,vec2(p.x+p.z*.3,p.z*.8)*s+.37), c=texture2D(uGneiss,vec2(p.x,su)*s+.61);
+  vec2 strato(vec3 p, vec3 n, float s, out vec3 dn, vec3 pX, vec3 pY){
+    vec3 w=n*n; w*=w; w/=w.x+w.y+w.z+1e-5; const vec3 SU=vec3(.34,1.,.16); float su=p.y+.34*p.x+.16*p.z, sX=dot(pX,SU), sY=dot(pY,SU);
+    vec4 a=textureGrad(uGneiss,vec2(p.z,su)*s,vec2(pX.z,sX)*s,vec2(pY.z,sY)*s), b=textureGrad(uGneiss,vec2(p.x+p.z*.3,p.z*.8)*s+.37,vec2(pX.x+pX.z*.3,pX.z*.8)*s,vec2(pY.x+pY.z*.3,pY.z*.8)*s), c=textureGrad(uGneiss,vec2(p.x,su)*s+.61,vec2(pX.x,sX)*s,vec2(pY.x,sY)*s);
     dn=w.x*vec3(0.,a.b-.5,a.g-.5)+w.y*vec3(b.g-.5,0.,b.b-.5)+w.z*vec3(c.g-.5,c.b-.5,0.);
     return a.ra*w.x+b.ra*w.y+c.ra*w.z; }
+  vec2 strato(vec3 p, vec3 n, float s, out vec3 dn){ return strato(p,n,s,dn,${pari('p')}); }
   vec3 tintaSasso(vec2 s, float m, float v){
     vec3 c=mix(vec3(.058,.056,.056),vec3(.37,.350,.322),smoothstep(.16,.86,s.x));        // gneiss: grigio con un filo di caldo; lamelle fitte e brune sembravano corteccia
     c=mix(c,c*vec3(1.35,.98,.62),smoothstep(.56,.76,s.y)*.42);                          // ruggine lungo gli strati
@@ -126,9 +128,8 @@ export function materialePietra(mondo, { neve = 1, lato = THREE.FrontSide, piano
         vM=(MM*vec4(position,1.)).xyz; vW=normalize(mat3(MM)*normal); vCap=cappa;
         ${piano ? 'vPiano=normalize(vec3(-suolo.x,1.,-suolo.y)); vSu=(vM.y-suolo.z-dot(suolo.xy,vM.xz-(MM*vec4(0.,0.,0.,1.)).xz))*vPiano.y;' : ''}`)
     s.vertexShader = s.vertexShader.replace('#include <shadowmap_vertex>', '#if defined(USE_SHADOWMAP)\nworldPosition.xyz+=vW*.08;\n#endif\n#include <shadowmap_vertex>') // le facce radenti al sole non si rigano da sole
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vM, vW; varying float vCap;${piano ? ' varying float vSu; varying vec3 vPiano;' : ''}\n${GLSL_ROCCIA}\n${GLSL_GNEISS}\n${GLSL_NEVE}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        vec3 dn, d2; vec3 nw=normalize(vW); vec2 s=strato(vM,nw,1./3.4,dn), s2=strato(vM.zyx*vec3(1.,1.,-1.)+3.7,nw.zyx,1./1.1,d2);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vM, vW; varying float vCap;${piano ? ' varying float vSu; varying vec3 vPiano;' : ''}\n${GLSL_PENDENZE}${GLSL_ROCCIA}\n${GLSL_GNEISS}\n${GLSL_NEVE}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>${GLSL_PENDENZE_QUI}        vec3 dn, d2; vec3 nw=normalize(vW); vec2 s=strato(vM,nw,1./3.4,dn), s2=strato(vM.zyx*vec3(1.,1.,-1.)+3.7,nw.zyx,1./1.1,d2);
         vec4 rr=texture2D(uRumore,vM.xz/7.+vM.y*.05), r3=texture2D(uRumore,(vM.xz+vM.y)/1.9);
         vec2 st=s*.68+s2*.32; float presso=1.-smoothstep(6.,20.,length(vViewPosition)); vec3 d3=vec3(0.);
         if(presso>0. && uNeveFine>.5){ vec2 s3=strato(vM.zyx*vec3(-1.,1.,1.)+1.9,nw.zyx*vec3(-1.,1.,1.),1./.38,d3); st+=(s3-.5)*vec2(.42,.30)*presso; d3*=presso; } // a un passo si vedono i cristalli e le scaglie
@@ -141,6 +142,7 @@ export function materialePietra(mondo, { neve = 1, lato = THREE.FrontSide, piano
         nv*=${neve.toFixed(2)}; float orlo_=smoothstep(.02,.30,vCap+ruvido*.8)*(1.-nv); // sotto il bordo della neve la pietra è bagnata e in ombra
         diffuseColor.rgb=mix(tintaSasso(st,marmo(vM.xz),rr.b)*piede*(1.-.45*orlo_),vec3(.87,.885,.912)*(.96+.07*rr.r),nv);`)
       .replace('#include <normal_fragment_maps>', 'normal=normalize(mix(normal+(viewMatrix*vec4(dn*1.5+d2.zyx*vec3(-1.,1.,1.)*.9+d3.zyx*vec3(-1.,1.,1.)*1.2,0.)).xyz, (viewMatrix*vec4(nNeve,0.)).xyz, nv));')
+    s.fragmentShader = sfuma(s.fragmentShader)
   }
   m.customProgramCacheKey = () => `pietra${neve}${piano}`
   return m
