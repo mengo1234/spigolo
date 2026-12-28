@@ -49,3 +49,29 @@ Scelti fra i file del tema: steccato, alberello, legnaia, lanterna, focolare. In
 ## Segnalazioni
 - A regia: maniglie, pelli, posate e piatti stanno in `src/edile.js`, che non è di questo tema. Le foto sono porta-*-50cm, panca-50cm e tavolo-*-50cm del giro. Proposta: scrivo `maniglia(C, M, lato)` e `pelle(C, M, …)` in `src/arredi-fini.js` e in `edile.js` si cambiano solo le righe che oggi le disegnano (`C.lista([maniglia, …], M.ottone)` e la funzione `pelle`). Serve il vostro sì.
 - A codex: ciglio della strada in `src/ciglio.js`, foto strada-50cm e strada-2m. La ghiaia è fatta di dischi e il taglio della neve è diritto: servono sassi irregolari mezzi sepolti e un bordo sbriciolato.
+
+## 29/12, banco dell'oste (non ancora visto in partita)
+- Primo giro ricontrollato: 0 foto nere su 151 per versione, quindi i voti restano validi. La prova ora riconosce una foto nera, riapre il gioco, riprova due volte e fallisce se la foto resta nera o manca.
+- Trovato un errore vero: `materia()` in `src/scultura.js` accetta come colore solo un nome o una funzione. Con tre numeri fissi il pezzo restava bianco: tutte le scandole del tetto e gli anelli dei bicchieri. Corretto in `chiosco.js` e `cibi.js`: vertici bianchi sulla casa da 10.272 a 0.
+- Retro: assi stinte una per una, chiodi, cantonali, zoccolo, scuro a due ante, quadro elettrico, pala da neve. Piano: aloni larghi 4 mm, consumati e bruni.
+- Costo in Node per banco: casa 44.000 → 52.200 triangoli, dentro (solo da vicino) circa +25.000.
+- A regia: `src/scultura.js:98` è condiviso. Proposta: `if (Array.isArray(colore)) { const v = colore; colore = () => v }` all'inizio di `materia()`. Va controllato se cassa, spina, caffè, oste e baule passano liste fisse: cambierebbero colore.
+- Le linee raggiate sulle foto di casa-1 erano fiocchi in volo stirati dalla velocità rimasta alla camera: difetto della prova, ora azzerata prima dello scatto. Il gioco non c'entra.
+- A regia: in `src/facciate.js`, funzione `ingresso`, il numero civico sta a `y + 1.88`, proprio dove arriva il piede del puntone della tettoia (foto casa-1-2m, casa-2-2m, casa-3-gioco: numero coperto a metà). Proposta minima: `const yn = y + 1.70` per le due scatole e le cifre del numero, e la cassetta con le sue quattro parti 12 cm più in basso. La cassetta resta una scatola liscia: posso scriverne una vera in `case-vere.js` da richiamare lì.
+
+## 29/12, maniglie e pelli (non ancora viste in partita)
+- Via libera della regia per `src/edile.js`: cambiate solo le righe che disegnano la maniglia e la funzione `pelle`, ora in `src/arredi-fini.js` (`maniglia`, `pelle`). La terrazza usa la sua `pelli-panca.js` e non cambia.
+- Maniglia: piastra di ferro bombata, viti a taglio, toppa, leva d'ottone ripiegata verso la porta. Pelle: gira sul bordo della panca, con ciocche fitte sull'orlo.
+- Controllati i costruttori che le usano: 14 rifugi, capanna, biglietteria, tettoia, fermata e i pezzi delle case. Nessun numero rotto.
+- Nel paese gli arredi di un isolato non spariscono da lontano (`C.raccolto`): lì alberello, lanterna, maniglia e pelle usano meno triangoli.
+
+| Pezzo, triangoli | Prima | Rifugi | Paese |
+|---|---|---|---|
+| Porta intera (con corpo di prova) | 170 | 900 | 748 |
+| Lanterna | 716 | 2.132 | 956 |
+| Legnaia da 2 m | 8.414 | 17.316 | 17.316 |
+| Alberello | 2.554 | 22.604 | 9.572 |
+| Panca con pelle | 332 | circa 2.600 | circa 1.340 |
+
+- La prova ora misura i millisecondi: `costo-kalcher`, `costo-rinner`, `costo-tenne`, 40 fotogrammi interi in Ultra con la gente seduta; mediana (`ms`) e 90° percentile (`ms90`) in `misure.json`, accanto alle chiamate.
+- Aperto: la legnaia nel paese costa ancora il doppio di prima. Si decide coi millisecondi.

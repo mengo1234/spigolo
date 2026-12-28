@@ -35,6 +35,8 @@ export const VISTE = {
   'gronda': ["Saxnerhütte", [[-6.36,3.76,4.6,-6.8,3.6,4.4,50],[-4.95,4.05,3.87,-6.8,3.6,4.4,50],[-1.54,5.1,6.75,-6.8,3.6,4.4,60],[1.96,4.8,8.32,-6.8,3.6,4.4,40]]],
   'focolare': ["Bergrestaurant Rinneralm", [[-9.61,1.26,10.23,-9.4,1.1,9.8,50],[-8.56,1.55,11.53,-9.4,1.1,9.8,50],[-6.89,2.6,14.99,-9.4,1.1,9.8,60],[-5.22,2.3,18.44,-9.4,1.1,9.8,40]]],
 }
+/** Da dove si misura il costo di un fotogramma. */
+export const COSTI = { 'costo-kalcher': ['Kalcheralm', [-9.5, 2.3, 9.6, 1, 1.4, 4.5, 60]], 'costo-rinner': ['Bergrestaurant Rinneralm', [-11.5, 2.5, 17, 4, 1.3, 7, 60]], 'costo-tenne': ['Tenne Lodges', [-13.2, 1.8, 7, -11, 1.1, 2, 60]] }
 const NOMI = ['50cm', '2m', 'gioco', '10m']
 export const ALTRI = ['banco', 'cibi', 'casa-1', 'casa-2', 'casa-3', 'steccato', 'palina', 'strada']
 
@@ -45,10 +47,11 @@ async function prova() {
   const pre = [...coda, ...(E.SOLO ?? '').split(',').filter(Boolean)], serve = (n) => !pre.length || pre.some((q) => n.startsWith(q))
   const cartella = join(E.USCITE || 'prove/uscite/spigolo-rifugi', quando); mkdirSync(cartella, { recursive: true })
   const livello = E.LIVELLO || 'ultra', esiti = { quando, livello, foto: {}, mancano: [], errori: [] }, t0 = Date.now(), ora = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s'
-  const b = await puppeteer.launch({ executablePath: E.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO || 'd3d11'), '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] })
-  const salva = () => writeFileSync(join(cartella, 'misure.json'), JSON.stringify(esiti, null, 1))
-  try {
-    const p = await b.newPage(); await p.setViewport({ width: 1200, height: 800 })
+  let b, p
+  /** Apre il gioco e ferma la scena. Si rifà da capo quando la scheda grafica cede: sui Mac virtuali da quel momento le foto escono nere. */
+  const apri = async () => {
+    await b?.close().catch(() => {}); b = await puppeteer.launch({ executablePath: E.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO || 'd3d11'), '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio'] })
+    p = await b.newPage(); await p.setViewport({ width: 1200, height: 800 })
     p.on('pageerror', (e) => esiti.errori.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) esiti.errori.push(m.text().slice(0, 600)) })
     await p.goto(`http://127.0.0.1:${E.PORTA || 5410}/?edifici=${livello}`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 300000 })
     await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 600000 })
@@ -64,39 +67,61 @@ async function prova() {
         return k
       }
       /** Una foto da P a T (metri del mondo). */
-      window.__scatta = async (P, T, fov, nuovo = false) => {
+      window.__scatta = async (P, T, fov, nuovo = false, misura = 0) => {
         const c = sc.c, giro = async () => { M.paese?.quartiere?.aggiorna(P[0], P[2], true); await M.paese?.macchine?.aggiorna(P[0], P[2]); M.paese?.steccati?.aggiorna(P[0], P[2]); M.paese?.grumi?.aggiorna(P[0], P[2]); for (const o of M.case) o.distanza?.(Math.hypot(o.p[0] - P[0], o.p[1] - P[2]), P[0], P[2]); await finito() }
         if (nuovo) { vicino = null; M.prepara(P[0], P[2]); await M.pronto; M.prepara(P[0], P[2]) }
         c.position.set(...P); c.up.set(0, 1, 0); c.fov = fov; c.near = 0.05; c.far = 60000; c.updateProjectionMatrix(); c.lookAt(...T); c.updateMatrixWorld(true)
         for (let i = 0; i < 3 || (M.boschi?.coda?.length && i < 400); i++) M.aggiorna(c, { x: P[0], y: P[1], z: P[2] }, 3)
         await giro(); await giro()
+        sc.meteoAp?.vel.set(0, 0, 0); sc.meteoAp?.fiocchi?.u.uCorsa.value.set(0, 0, 0) // la camera qui è ferma: senza, i fiocchi restano stirati come in corsa
         for (const q of M.case) for (const s of q.o?.children[0]?.children ?? []) if (s.isSprite) s.visible = false // niente cartellini col nome
         for (let i = 0; i < 3; i++) { sc.r.shadowMap.needsUpdate = true; sc.ritrae(); await new Promise((r) => setTimeout(r, 30)) } // le prime passate sistemano ombre e riflessi
         const I = sc.r.info; I.autoReset = false; I.reset(); sc.r.shadowMap.needsUpdate = true; sc.ritrae()
-        const o = { triangoli: I.render.triangles, chiamate: I.render.calls, geometrie: I.memory.geometries, trame: I.memory.textures, foto: sc.r.domElement.toDataURL('image/jpeg', 0.9) }; I.autoReset = true; return o
+        const o = { triangoli: I.render.triangles, chiamate: I.render.calls, geometrie: I.memory.geometries, trame: I.memory.textures, foto: sc.r.domElement.toDataURL('image/jpeg', 0.9) }; I.autoReset = true
+        if (misura) { // quanto dura un fotogramma intero, ombre comprese: si legge un punto della tela, così la scheda grafica deve aver finito davvero
+          const gl = sc.r.getContext(), uno = new Uint8Array(4), ms = []; for (let i = 0; i < misura + 8; i++) { sc.r.shadowMap.needsUpdate = true; const t = performance.now(); sc.ritrae(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, uno); if (i > 7) ms.push(performance.now() - t); if (i % 8 === 7) await new Promise((r) => setTimeout(r)) }
+          ms.sort((a, b) => a - b); o.ms = +ms[ms.length >> 1].toFixed(2); o.ms90 = +ms[Math.floor(ms.length * 0.9)].toFixed(2) }
+        const q = document.createElement('canvas'); q.width = 32; q.height = 20; const x = q.getContext('2d'); x.drawImage(sc.r.domElement, 0, 0, 32, 20); const D = x.getImageData(0, 0, 32, 20).data; let luce = 0; for (let i = 0; i < D.length; i += 4) luce = Math.max(luce, D[i], D[i + 1], D[i + 2]); o.nera = luce < 12 || sc.r.getContext().isContextLost(); return o
       }
     }, livello)
     await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)), .schermo, .schermo * { visibility: hidden !important }' }); console.log('gioco pronto', ora())
+  }
+  const salva = () => writeFileSync(join(cartella, 'misure.json'), JSON.stringify(esiti, null, 1))
+  try {
+    await apri()
 
-    const tieni = (nome, r) => { writeFileSync(join(cartella, nome + '.jpg'), Buffer.from(r.foto.split(',')[1], 'base64')); delete r.foto; esiti.foto[nome] = r; console.log(nome, Math.round(r.triangoli / 1e3) + 'k', r.chiamate, ora()) }
-    const provaci = async (nome, f) => { try { const r = await f(); if (!r) { esiti.mancano.push(nome); console.log('manca', nome) } else tieni(nome, r) } catch (e) { esiti.mancano.push(`${nome}: ${e.message.slice(0, 200)}`); console.log('manca', nome, e.message.slice(0, 300)) } salva() }
+    const tieni = (nome, r) => { writeFileSync(join(cartella, nome + '.jpg'), Buffer.from(r.foto.split(',')[1], 'base64')); delete r.foto; esiti.foto[nome] = r; console.log(nome, Math.round(r.triangoli / 1e3) + 'k', r.chiamate, r.ms ? r.ms + ' ms' : '', ora()) }
+    const provaci = async (nome, f, prepara) => {
+      for (let volta = 0; ; volta++) try {
+        const r = await f(); if (!r) { esiti.mancano.push(nome); console.log('manca', nome); break }
+        if (r.nera && volta < 2) { esiti.riaperture = (esiti.riaperture ?? 0) + 1; console.log('foto nera, riapro il gioco:', nome, ora()); await apri(); await prepara?.(); continue }
+        if (r.nera) { esiti.mancano.push(nome + ': foto nera'); console.log('foto nera', nome); break }
+        delete r.nera; tieni(nome, r); break
+      } catch (e) { esiti.mancano.push(`${nome}: ${e.message.slice(0, 200)}`); console.log('manca', nome, e.message.slice(0, 300)); break }
+      salva()
+    }
     // gli oggetti dei rifugi, raggruppati per rifugio
     for (const [nome, [rif, V]] of Object.entries(VISTE).filter(([n]) => serve(n)).sort((a, b) => a[1][0].localeCompare(b[1][0]))) for (const [i, v] of V.entries()) await provaci(`${nome}-${NOMI[i]}`, () => p.evaluate(async (rif, v, i) => {
       const k = await window.__posto(rif); if (!k) return null
       const M = window.__s.scena.ap, y0 = k.o.children[0].position.y, s = Math.sin(k.rot), c = Math.cos(k.rot), w = (x, y, z) => [k.p[0] + x * c + z * s, y0 + y, k.p[1] - x * s + z * c], P = w(v[0], v[1], v[2]), T = w(v[3], v[4], v[5])
       P[1] = Math.max(P[1], M.altezza(P[0], P[2]) + (i < 2 ? 0.25 : 1.4)); return window.__scatta(P, T, v[6])
     }, rif, v, i))
+    // il costo: fra i tavoli dei rifugi più affollati, 40 fotogrammi da fermi con la scena intera
+    for (const [nome, [rif, v]] of Object.entries(COSTI)) if (serve(nome)) await provaci(nome, () => p.evaluate(async (rif, v) => {
+      const k = await window.__posto(rif); if (!k) return null; const y0 = k.o.children[0].position.y, s = Math.sin(k.rot), c = Math.cos(k.rot), w = (x, y, z) => [k.p[0] + x * c + z * s, y0 + y, k.p[1] - x * s + z * c]
+      return window.__scatta(w(v[0], v[1], v[2]), w(v[3], v[4], v[5]), v[6], false, 40)
+    }, rif, v))
     // il banco dell'oste: nel giro di prova non c'è, lo si apre qui come fa sopravvivi.js
     if (serve('banco') || serve('cibi')) {
-      const c = await p.evaluate(async () => {
+      const monta = () => p.evaluate(async () => {
         const { Bancone, cercaPosti } = await import('/src/bancone.js'), M = window.__s.scena.ap, k = await window.__posto('Kalcheralm'), B = new Bancone(M, cercaPosti(M, {})), q = B.posti.find((o) => o.c === k); if (!q) return false
         window.__banco = B; B.verifica(q); B.sposta(q); const t = performance.now(); while (B.pronta < 0 && performance.now() - t < 120000) await new Promise((r) => setTimeout(r, 50)); for (let i = 0; i < 40; i++) { B.passo(1 / 30, q.x + Math.sin(q.rot) * 2, q.z + Math.cos(q.rot) * 2, { segno: false }); await new Promise((r) => setTimeout(r, 10)) } return B.pronta >= 0
-      }).catch((e) => { esiti.mancano.push('banco: ' + e.message); return false }), daBanco = (P, T, fov, id) => p.evaluate(async (P, T, fov, id) => {
+      }).catch((e) => { esiti.mancano.push('banco: ' + e.message); return false }), c = await monta(), daBanco = (P, T, fov, id) => p.evaluate(async (P, T, fov, id) => {
         const B = window.__banco, G = B.G, w = (v) => G.localToWorld(G.position.clone().set(...v)).toArray(); G.updateMatrixWorld(true); if (window.__cibo) { G.remove(window.__cibo); window.__cibo = null }
         if (id) { const { modello } = await import('/src/cibi.js'); window.__cibo = modello(id); window.__cibo.position.set(0.12, 1.053, 0.2); G.add(window.__cibo) } return window.__scatta(w(P), w(T), fov)
       }, P, T, fov, id)
-      if (c && serve('banco')) for (const [n, P, T, f] of [['50cm', [0.75, 1.45, 0.72], [0.6, 1.12, 0.25], 50], ['mensole-50cm', [-0.35, 1.7, -0.8], [-0.5, 1.62, -1.4], 60], ['spina-50cm', [-0.55, 1.5, 0.75], [-0.85, 1.25, 0.05], 55], ['fronte-50cm', [0.2, 0.75, 0.85], [0, 0.55, 0.27], 55], ['tetto-50cm', [1.75, 2.15, 1.3], [1.45, 2.35, 0.8], 55], ['2m', [0.5, 1.65, 2.2], [0, 1.3, 0], 60], ['lato-2m', [2.9, 1.7, 1.6], [0.5, 1.3, -0.3], 60], ['dietro-2m', [-2.2, 1.7, -3.4], [0, 1.3, -1.4], 60], ['gioco', [-1.8, 2.4, 6], [0, 1.4, 0], 60], ['10m', [3.6, 2.3, 9.4], [0, 1.4, 0], 40]]) await provaci('banco-' + n, () => daBanco(P, T, f))
-      if (c && serve('cibi')) for (const id of ['te', 'bombardino', 'grappa', 'brule', 'cioccolata', 'strudel', 'canederli', 'tagliere', 'stecca', 'barretta', 'panino', 'thermos', 'birra']) await provaci('cibi-' + id, () => daBanco([0.27, 1.36, 0.62], [0.12, 1.1, 0.2], 32, id))
+      if (c && serve('banco')) for (const [n, P, T, f] of [['50cm', [0.75, 1.45, 0.72], [0.6, 1.12, 0.25], 50], ['mensole-50cm', [-0.35, 1.7, -0.8], [-0.5, 1.62, -1.4], 60], ['spina-50cm', [-0.55, 1.5, 0.75], [-0.85, 1.25, 0.05], 55], ['fronte-50cm', [0.2, 0.75, 0.85], [0, 0.55, 0.27], 55], ['tetto-50cm', [1.75, 2.15, 1.3], [1.45, 2.35, 0.8], 55], ['2m', [0.5, 1.65, 2.2], [0, 1.3, 0], 60], ['lato-2m', [2.9, 1.7, 1.6], [0.5, 1.3, -0.3], 60], ['dietro-2m', [-2.2, 1.7, -3.4], [0, 1.3, -1.4], 60], ['gioco', [-1.8, 2.4, 6], [0, 1.4, 0], 60], ['10m', [3.6, 2.3, 9.4], [0, 1.4, 0], 40]]) await provaci('banco-' + n, () => daBanco(P, T, f), monta)
+      if (c && serve('cibi')) for (const id of ['te', 'bombardino', 'grappa', 'brule', 'cioccolata', 'strudel', 'canederli', 'tagliere', 'stecca', 'barretta', 'panino', 'thermos', 'birra']) await provaci('cibi-' + id, () => daBanco([0.27, 1.36, 0.62], [0.12, 1.1, 0.2], 32, id), monta)
     }
     // il paese: tre case, uno steccato, una palina, la strada
     for (const nome of ALTRI.slice(2)) if (serve(nome)) for (const [i, d] of [0.5, 2, 6, 10].entries()) await provaci(`${nome}-${NOMI[i]}`, () => p.evaluate(async (nome, d) => {
@@ -115,7 +140,7 @@ async function prova() {
       return window.__scatta([X - t[0] * d + t[1] * d * 0.35, v.y[k] + 0.35 + d * 0.22, Z - t[1] * d - t[0] * d * 0.35], [X, v.y[k] + 0.05, Z], d > 5 ? 55 : 50, true)
     }, nome, d))
     console.log('fatto', Object.keys(esiti.foto).length, 'foto,', esiti.mancano.length, 'mancano,', esiti.errori.length, 'errori,', ora())
-  } finally { salva(); await b.close() }
-  if (!Object.keys(esiti.foto).length) process.exitCode = 1
+  } finally { salva(); await b?.close() }
+  if (!Object.keys(esiti.foto).length || esiti.mancano.length) process.exitCode = 1
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await prova()

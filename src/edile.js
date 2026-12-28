@@ -9,7 +9,7 @@ import { slittaDiLegno } from './slitta-legno.js'
 import { piantato, lasciati } from './attrezzi-gente.js'
 import { cavallettoSci, appoggioCoppia } from './cavalletto-sci.js'
 import { pieghevoli } from './pieghevoli.js'
-import { botte, legnaia, lavagna, tondo, sedia, lanterna, festone, lucine, abetino, stufa } from './arredi-fini.js'
+import { botte, legnaia, lavagna, tondo, sedia, lanterna, festone, lucine, abetino, stufa, maniglia, pelle } from './arredi-fini.js'
 import { scolpita } from './lettere.js'
 import { staccionata, filoDiNeve, vena } from './legno-tondo.js'
 import { nevaio, coltre, cuscino, fermaneve } from './neve-tetti.js'
@@ -321,15 +321,14 @@ function apertura(C, M, q, f) {
     C.in(1, () => {
       if (!porta) for (let k = 1; k < 5; k++) C.lista([x0 + 0.03, y + h * k / 5, z + 0.035], [x1 - 0.03, y + h * k / 5, z + 0.035], 0.05, 0.03, m) // il portone a doghe del garage
       for (let k = 0; k < dop; k++) {
-        const a = x0 + k * w / dop + 0.05, b = x0 + (k + 1) * w / dop - 0.05, lato = k ? 1 : -1, maniglia = k ? a + 0.07 : b - 0.07
+        const a = x0 + k * w / dop + 0.05, b = x0 + (k + 1) * w / dop - 0.05, lato = k ? 1 : -1, km = k ? a + 0.07 : b - 0.07
         if (porta) {
           for (const yy of [y + 0.14, y + h * 0.47, y1 - 0.12]) C.lista([a, yy, z + 0.045], [b, yy, z + 0.045], yy < y + 0.2 ? 0.2 : 0.13, 0.05, m)
           for (const xx of [a + 0.055, b - 0.055]) C.lista([xx, y + 0.04, z + 0.048], [xx, y1 - 0.04, z + 0.048], 0.12, 0.056, m)
           if (q.vetro !== false) { caselle(a + 0.11, b - 0.11, y + h * 0.53, y1 - 0.18, false, k + 5, z + 0.05); C.lista([(a + b) / 2, y + h * 0.53, z + 0.055], [(a + b) / 2, y1 - 0.18, z + 0.055], 0.028, 0.03, m); C.lista([a + 0.1, y + h * 0.72, z + 0.055], [b - 0.1, y + h * 0.72, z + 0.055], 0.028, 0.03, m) }
           else for (const yy of [y + h * 0.2, y + h * 0.8]) C.lista([k ? b : a, yy, z + 0.08], [k ? b - 0.6 * (b - a) : a + 0.6 * (b - a), yy, z + 0.08], 0.05, 0.02, M.ferroA) // le bandelle dei cardini
         }
-        C.lista([maniglia, y + h * 0.42, z + 0.08], [maniglia, y + h * 0.53, z + 0.08], 0.045, 0.02, M.ferroA) // piastra e maniglia
-        C.lista([maniglia, y + h * 0.49, z + 0.125], [maniglia + lato * 0.13, y + h * 0.488, z + 0.125], 0.026, 0.024, M.ottone); C.asta([maniglia, y + h * 0.49, z + 0.08], [maniglia, y + h * 0.49, z + 0.13], 0.022, 0.022, M.ottone, [0, 1, 0], true)
+        maniglia(C, M, km, y + h * 0.49, z + 0.07, lato)
       }
       C.scatola(w + 0.3, 0.1, 0.5, M.lastre, x, y - 0.04, sp + 0.2)
       if (ferma) { const W = Math.min(0.55, w * 0.44); C.ritaglia(M.stampaA, 'zerbino', [x - W, y + 0.045, sp + 1.02], [x + W, y + 0.045, sp + 1.02], [x + W, y + 0.045, sp + 0.38], [x - W, y + 0.045, sp + 0.38]) }
@@ -732,7 +731,7 @@ export function fungo(C, M, x, z, y = 0.57) {
   C.entro(x, y, z, caso(x * 3 + z) * 6, () => { C.lume?.(0, 1.95, 0, 1.7, '#ffc896', { giu: 1, forza: 1.0 }); C.in(2, () => { C.mobile('fungo'); stufa(C, M) }) })
 }
 /** Pelle di pecora buttata su una panca: sul sedile e giù dal bordo. */
-export function pelle(C, M, x, y, z, giro = 0) { C.entro(x, y, z, giro, () => C.in(2, () => { C.ritaglia(M.stampaA, 'pelle', [-0.26, 0.012, 0.2], [0.26, 0.012, 0.2], [0.26, 0.012, -0.19], [-0.26, 0.012, -0.19], [0, 1, 0.3, 1]); C.ritaglia(M.stampaA, 'pelle', [-0.26, -0.17, 0.225], [0.26, -0.17, 0.225], [0.26, 0.012, 0.2], [-0.26, 0.012, 0.2], [0, 1, 0, 0.3]) })) }
+export { pelle }
 /** Panca col poggiaschiena contro un muro, con le pelli. */
 export function panca(C, M, x, z, L = 2, y = 0.57, giro = 0, m = M.vecchioP) { C.entro(x, y, z, giro, () => C.in(2, () => { C.mobile('panca', { L }); pancone(C, M, m, L, -1, { seme: x + z, piede: 0.135, pend: 0.05, schiena: [0.7, 0.87] }); for (let k = 0, n = Math.max(1, Math.round(L / 1.1)); k < n; k++) if (caso(k + x * 3) > 0.25) pelle(C, M, -L / 2 + (k + 0.5) * L / n, 0.475, 0) })) }
 /** Steccato rustico di pali spaccati lungo una spezzata [x, z]. */

@@ -5,11 +5,12 @@ import { giro } from './arredi-fini.js'
 import { fusto, vena, filoDiNeve } from './legno-tondo.js'
 
 const PI = Math.PI, caso = (n) => { const v = Math.sin(n * 91.3 + 7.7) * 43758.5453; return v - Math.floor(v) }
+/** Lo strato «luce» accende anche il grigio: le parti spente sono quasi nere, se no sembrano cristalli. */
 /** Un pezzo di brace: sasso di carbone irregolare, crosta grigia di cenere sopra e rosso vivo nelle crepe e sotto. `vivo` da 0 a 1. */
 function tizzone(C, M, p, l, seme, vivo) {
   const F = C.foglio(M.brace), NA = 9, NR = 6, sx = 0.8 + 0.7 * caso(seme * 2.1), sz = 0.7 + 0.5 * caso(seme * 4.7), sy = 0.6 + 0.35 * caso(seme * 6.1), g = caso(seme * 9) * 6.28, cg = Math.cos(g), sg = Math.sin(g)
-  const P = (i, j) => { const a = (i % NA) / NA * 2 * PI, b = j / NR * PI, d = [Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)], capo = j === 0 || j === NR, r = l * (0.80 + 0.42 * caso(seme + (capo ? 0 : i % NA) * 3.3 + j * 8.9)), x = d[0] * r * sx, z = d[2] * r * sz, q = caso(seme * 5 + (capo ? 0 : i % NA) * 7.7 + j * 2.3), crepa = q > 0.62 ? 1 : 0, caldo = vivo * (0.10 + 0.9 * Math.max(crepa, 0.6 - 0.75 * d[1])), cenere = (0.015 + 0.10 * Math.max(0, d[1]) * q) * (1 - 0.6 * crepa)
-    return [[p[0] + x * cg + z * sg, p[1] + d[1] * r * sy, p[2] - x * sg + z * cg], [d[0] * cg + d[2] * sg, d[1], -d[0] * sg + d[2] * cg], [cenere + 0.95 * caldo * caldo, cenere * 0.97 + 0.17 * caldo ** 3, cenere * 0.93 + 0.018 * caldo ** 4, 0]] }
+  const P = (i, j) => { const a = (i % NA) / NA * 2 * PI, b = j / NR * PI, d = [Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)], capo = j === 0 || j === NR, r = l * (0.80 + 0.42 * caso(seme + (capo ? 0 : i % NA) * 3.3 + j * 8.9)), x = d[0] * r * sx, z = d[2] * r * sz, q = caso(seme * 5 + (capo ? 0 : i % NA) * 7.7 + j * 2.3), crepa = q > 0.62 ? 1 : 0, caldo = vivo * (0.10 + 0.9 * Math.max(crepa, 0.6 - 0.75 * d[1])), cenere = 0.004 + 0.010 * Math.max(0, d[1]) * q
+    return [[p[0] + x * cg + z * sg, p[1] + d[1] * r * sy, p[2] - x * sg + z * cg], [d[0] * cg + d[2] * sg, d[1], -d[0] * sg + d[2] * cg], [Math.min(0.9, cenere + 0.95 * caldo * caldo), cenere * 0.97 + 0.15 * caldo ** 3, cenere * 0.9 + 0.004 * caldo ** 4, 0]] }
   for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) { const a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1); for (const T of [j ? [a, b, c] : null, j < NR - 1 ? [a, c, d] : null]) if (T) { const da = F.n; C.tri(F, T[0][2], ...T.map((q) => q[0]), ...T.map((q) => q[1]), [0, 0], [0, 0], [0, 0]); T.forEach((q, k) => { for (let w = 0; w < 4; w++) F.v[da + k * 13 + 8 + w] = q[2][w] }) } }
 }
 export function focolare(C, M, Q) {
