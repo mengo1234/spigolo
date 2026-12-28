@@ -5,6 +5,7 @@ import { Matrix4, Vector3 } from 'three'
 import { Ombre } from './animali-tracce.js'
 import { cambioInPista, fineDissolvenza } from './cambio-presa.js'
 import { qualita } from './qualita.js'
+import { FLETTE, flette } from './attrezzi-forme.js'
 
 const liscia = (a,b,x) => {
   const t = Math.max(0, Math.min(1, (x-a)/(b-a)))
@@ -126,8 +127,33 @@ export class ContattoSci {
     this.metti(x,y,z,Math.atan2(v[8],v[10]),(scarpa ? .155 : tavola ? .305 : .137)*k,
       (scarpa ? .284 : tavola ? .91 : .98)*k,f*(scarpa ? .34 : tavola ? .365 : .32))
   }
+  // Lo sci libero può fermarsi parecchi metri a monte di chi cade.
+  // Due mezze impronte sui suoi appoggi, così se la coda è ancora in
+  // volo la punta può già fare ombra. Quattro posti sui 68 disponibili.
+  liberi(tu,f) {
+    const C=tu?.posa?.caduto, F=tu?.attrezzi?.F
+    if(!F || !C?.sciVia || tu.tavola3d?.addosso)return
+    for(let i=0;i<2;i++){
+      const peso=liscia(0,.27,C.sganci[i])
+      if(!C.sciVia[i]?.libero || !(peso>0))continue
+      const P=tu.piedi[i], {sci,lama}=P.userData
+      if(!P.visible || !sci?.visible || !lama?.visible)continue
+      sci.updateWorldMatrix(true,false)
+      const m=sci.matrixWorld, e=m.elements
+      const asse=Math.hypot(e[8],e[10])
+      if(asse<.36)continue
+      const a=Math.atan2(e[8],e[10]), g=f*peso*liscia(.36,.8,asse)*.3
+      for(let j=0;j<2;j++){
+        const d=F.tocca[j], z=(j?1:-1)*d*.46
+        const h=FLETTE*flette(F,z)*lama.morphTargetInfluences[j]
+        p.set(0,h,z).applyMatrix4(m)
+        this.metti(p.x,p.y,p.z,a,.092+F.larghi[1]*.5,d*.94,g)
+      }
+    }
+  }
   scende(tu,d,f) {
-    if (!d || d.aria || d.caduta || tu?.gruppo?.visible===false)return
+    if (!d || d.aria || tu?.gruppo?.visible===false)return
+    if (d.caduta)return this.liberi(tu,f)
     const T=tu?.tavola3d
     if(T?.addosso && T.gruppo.visible) {
       T.gruppo.updateWorldMatrix(true,false)

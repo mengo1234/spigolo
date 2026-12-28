@@ -51,7 +51,7 @@ export class Panico {
   prepara() {
     const G = this.gente; if (this.preparo || !G?.fermiPronti || G.lista.length === this.contati) return; const d = this.d, l = (n) => (n.vivo && d ? Math.hypot(n.x - d.x, n.z - d.z) : 1e6), quanti = G.lista.length, chieste = this.chieste ??= new Set()
     const C = [...new Set(G.lista.filter((n) => !protetto(n)).sort((a, b) => l(a) - l(b)).map((n) => (n.maglie[0].geometry.userData.corpo ??= n.taglia ?? G.F.corpoPista(n.i))))].filter((c) => !chieste.has(c)); this.contati = quanti; if (!C.length) return; for (const c of C) chieste.add(c)
-    this.preparo = true; preparaFigure(C.map((c) => [c, corpoDi(c)]), (q) => (q.tavola ? mosseSpaventoTavola() : mosseSpavento()), this.forme, () => G.chiusa === true).then(() => { this.pronto = true; this.preparo = false })
+    this.preparo = true; preparaFigure(C.map((c) => [c, corpoDi(c)]), 'spavento', this.forme, () => G.chiusa === true).then(() => { this.pronto = true; this.preparo = false })
   }
   haForma(n) { return this.forme.has(`${n.taglia ?? this.gente.F.corpoPista(n.i)}:2`) }
 
@@ -161,11 +161,11 @@ export class Panico {
     const px = e.dir ? e.x : n.x - e.vx / l * 0.12, pz = e.dir ? e.z : n.z - e.vz / l * 0.12, fianco = U ? Math.sign(U.lui) || 1 : (px - n.x) * c - (pz - n.z) * s > 0 ? 1 : -1, parte = U ? { testa: 'testa', gamba: 'gamba', polso: 'braccio', spalla: 'braccio' }[U.parte] ?? 'busto' : a.parte ?? e.parte ?? 'busto', testa = e.come === 'sparo' && parte === 'testa', dentro = testa ? 0 : a.aperto ? Math.random() * 0.4 : a.male === 2 && !U ? 0.35 + Math.random() * 0.65 : 1
     a.cede = new Cedimento(X, n.corpo, (x, z) => this.M.altezza(x, z), { vx: Math.sin(n.yaw) * v0 * 0.92, vz: Math.cos(n.yaw) * v0 * 0.92, colpo: { x: px, y: y + limita(alto, 0.2, 1.75), z: pz, vx: e.vx, vy: e.vy ?? 0, vz: e.vz, raggio: e.come === 'botto' ? 1.1 : U ? 0.55 : 0.34 }, cosciente: dentro, male: a.male, parte, lato: fianco, tavola: !!n.tavola, bastoni: !a.senza, taglia: 1, striscia: a.male === 2 && !testa && !U && Math.random() < 0.55 })
     if (a.monco) { const c = a.cede, { osso, i } = a.monco; c.monco = a.monco; c.parte = osso; c.lato = i ? -1 : 1; if (osso === 'braccio') c.aste[i] = false; else { c.zoppa = i; c.sgancia[i] = 0.02 } }
-    a.cede.via = (i) => { const p = a.perso ??= {}; if (i === 0 && p.sci) return; (p.via ??= [false, false])[i] = true; this.M.urti?.sciVia?.(n, i, a.cede) }; void su
+    a.cede.via = (i) => { const p = a.perso ??= {}; if (p.sci || p.via?.[i]) return; (p.via ??= [false, false])[i] = true; this.M.urti?.sciVia?.(n, i, a.cede) }; void su
   }
   /** Un passo della caduta fisica: chi porta il corpo gli va dietro, e se qualcuno l'ha spostato (scontro.js) si sposta tutto. */
   cadeDavvero(n, a, dt) {
-    const c = a.cede, m = a.messo; if (m && (a.x !== m[0] || a.z !== m[1] || a.vx !== m[2] || a.vz !== m[3])) c.sposta(a.x - m[0], a.z - m[1], a.vx - m[2], a.vz - m[3]); if (a.perso?.sci && !a.perso.visto) { a.perso.visto = true; c.sci[0] = false } if (a.perso?.asta && c.aste[1]) c.aste[1] = false
+    const c = a.cede, m = a.messo; if (m && (a.x !== m[0] || a.z !== m[1] || a.vx !== m[2] || a.vz !== m[3])) c.sposta(a.x - m[0], a.z - m[1], a.vx - m[2], a.vz - m[3]); if (a.perso?.sci) c.sci[0] = c.sci[1] = false; if (a.perso?.asta && c.aste[1]) c.aste[1] = false
     c.botta = 0; const v = c.avanti(dt); a.botta = c.botta; a.h = c.aria ? c.alto : 0; a.x = c.x; a.z = c.z; a.vx = c.vx; a.vz = c.vz; a.messo = [a.x, a.z, a.vx, a.vz]; a.giro = a.mira = a.rotoli = a.ribalta = 0; if (c.a) a.come = c.prono ? 'avanti' : 'indietro'; a.yaw ??= a.yaw0; const k = c.verso() + (c.prono ? 0 : Math.PI); a.yaw += limita(verso(a.yaw, k) * Math.min(1, dt * (c.a ? 5 : 2)), -4 * dt, 4 * dt); return v // quando passa da prono a supino il verso salta di mezzo giro: chi porta il corpo ci va con calma, non frulla
   }
   /** Le macchie addosso, dov'è passato davvero il colpo: una pallottola passa da parte a parte, i pallini fanno una rosa, le schegge arrivano da dove è scoppiato. */
@@ -225,11 +225,14 @@ export class Panico {
   /** In piedi, girato verso di te: il pugno, le braccia aperte, e te ne dice quattro. */
   sgrida(n, a) { const b = this.comincia(n, 'sgrida', { urto: a.urto, v: a.v, senza: a.senza, dura: caso(2.6, 4.6), pianta: a.pianta, muto: true }); if (b) { b.linea = undefined; dice(n, uno(SGRIDA), 3, 2.1) } }
   calmato(n, a) { const G = this.gente; if (n.tel) n.tel.visible = false; n.corpo.position.set(0, 0, 0); n.azione = null; if (a.pianta && n.posto && a.fa !== 'fugge') { G.fermati(n, n.x, n.z, n.yaw, 'chiacchiera') } else { G.vestiForma(n, 'scia'); n.stato = 'scia'; n.fermo = false; n.vc = a.v; const q = G.dove(n, n.s); n.scarto += (n.x - q[0]) * q[3] - (n.z - q[1]) * q[2]; n.maglie[0].morphTargetInfluences.fill(0) } }
-  /** Lungo la sua pista, dalla parte dove si trova. */
+  /** Lungo la sua pista, dalla parte dove si trova. Chi parte da fuori (il bordo, un posto dove stava fermo) ci rientra in diagonale, girandosi come può girarsi un corpo. */
   avanza(n, a, dt, v) {
-    const G = this.gente; if (!a.linea) { const [ax, az] = n.q.p(n.s), [bx, bz] = n.q.p(n.s + 2), L = Math.hypot(bx - ax, bz - az) || 1; a.linea = (n.x - ax) * (bz - az) / L - (n.z - az) * (bx - ax) / L; a.fase = 0 }
-    n.s += v * dt; a.fase += dt * (0.7 + v * 0.13) * a.ritmo; const mezza = Math.max(1, n.q.w / 2 - 1.5), lat = (s, f) => limita(a.linea + (a.pianta ? Math.min(1, a.t / 3) : 1) * Math.sin(f) * Math.min(3.2, v * 0.26), -mezza, mezza), punto = (s, f) => { const [ax, az] = n.q.p(s), [bx, bz] = n.q.p(s + 2), L = Math.hypot(bx - ax, bz - az) || 1, l = lat(s, f); return [ax + (bz - az) / L * l, az - (bx - ax) / L * l] }
-    const [x, z] = punto(n.s, a.fase), [x2, z2] = punto(n.s + Math.max(0.6, v * 0.12), a.fase + 0.12 * (0.7 + v * 0.13) * a.ritmo); const yaw = Math.atan2(x2 - x, z2 - z); G.posa(n, x, z, n.yaw + verso(n.yaw, yaw) * Math.min(1, dt * 7), 0.035); n.vc = n.vero = v; return Math.cos(a.fase)
+    const G = this.gente, nuova = a.linea === undefined; if (nuova) { const [ax, az] = n.q.p(n.s), [bx, bz] = n.q.p(n.s + 2), L = Math.hypot(bx - ax, bz - az) || 1; a.linea = (n.x - ax) * (bz - az) / L - (n.z - az) * (bx - ax) / L; a.fase = 0; a.volta = 0 }
+    const mezza = Math.max(1, n.q.w / 2 - 1.5), lat = (s, f) => limita(a.linea + (a.pianta ? Math.min(1, a.t / 3) : 1) * Math.sin(f) * Math.min(3.2, v * 0.26), -mezza, mezza), punto = (s, f) => { const [ax, az] = n.q.p(s), [bx, bz] = n.q.p(s + 2), L = Math.hypot(bx - ax, bz - az) || 1, l = lat(s, f); return [ax + (bz - az) / L * l, az - (bx - ax) / L * l] }
+    if (nuova) { const [x, z] = punto(n.s, 0); a.fuori = [n.x - x, n.z - z] } // quanto manca per essere sulla linea
+    n.s += v * dt; a.fase += dt * (0.7 + v * 0.13) * a.ritmo; const F = a.fuori, m = Math.hypot(F[0], F[1]), k = m > 1e-4 ? Math.max(0, 1 - v * 0.5 * dt / m) : 0; F[0] *= k; F[1] *= k
+    const avanti = Math.max(0.6, v * 0.12), r = m > 1e-4 ? Math.min(1, avanti * 0.5 / m) : 0, [x, z] = punto(n.s, a.fase), [x2, z2] = punto(n.s + avanti, a.fase + 0.12 * (0.7 + v * 0.13) * a.ritmo), manca = verso(n.yaw, Math.atan2(x2 - x - F[0] * r, z2 - z - F[1] * r))
+    a.volta += limita(limita(manca * 7, -4, 4) - a.volta, -30 * dt, 30 * dt); a.storto = Math.abs(manca); G.posa(n, x + F[0], z + F[1], n.yaw + a.volta * dt, 0.035); n.vc = n.vero = v; return Math.cos(a.fase)
   }
   /** Scappa sciando: chi a uovo, chi con le braccia per aria, chi pattinando coi bastoni, chi voltandosi indietro. */
   fuga(n, a, dt, d, dist, T) {
@@ -237,7 +240,7 @@ export class Panico {
     // in mezzo agli altri: dietro a chi va piano, o di fianco se c'è posto; nessuno corre addosso a chi gli sta davanti
     { const sx = Math.sin(n.yaw), sz = Math.cos(n.yaw), L = this.vicini ??= []; let k = 0; for (const o of G.lista) if (o !== n && o.vivo && Math.abs(o.x - n.x) < 22 && Math.abs(o.z - n.z) < 22) { const q = L[k] ??= {}; k++; q.x = o.x / 1.9; q.z = o.z / 1.9; const w = (o.azione?.v ?? (o.stato === 'scia' ? o.vc : 0) ?? 0) / 1.9; q.vx = Math.sin(o.yaw) * w; q.vz = Math.cos(o.yaw) * w; q.pri = o.i } L.length = k // sugli sci ci vuole quasi il doppio dello spazio
       const mezza = Math.max(1, n.q.w / 2 - 1.5), R = traLaGente({ x: n.x / 1.9, z: n.z / 1.9, pri: n.i }, sx, sz, a.v / 1.9, L, (l) => Math.abs(a.linea + l * 1.9) > mezza, { corre: true }); if (a.linea !== undefined) a.linea = limita(a.linea + limita(R.lato * 1.9 * 1.6, -2.6, 2.6) * dt, -mezza, mezza); if (R.v * 1.9 < a.v - 0.05) a.v += (R.v * 1.9 - a.v) * Math.min(1, dt * 3.2) }
-    a.v += (tetto - a.v) * Math.min(1, dt * (a.v < 3 ? 1.1 : 0.55)); const c = this.avanza(n, a, dt, a.v), curva = c * Math.min(1, a.v / 7) * (zoppo ? 0.15 : 0.9), resto = 1 - Math.abs(curva)
+    a.v += (tetto - a.v) * Math.min(1, dt * (a.v < 3 ? 1.1 : 0.55) * Math.max(0.08, Math.cos(Math.min(1.5, a.storto ?? 0)))); const c = this.avanza(n, a, dt, a.v), curva = c * Math.min(1, a.v / 7) * (zoppo ? 0.15 : 0.9), resto = 1 - Math.abs(curva)
     T[P.destra] += Math.max(0, -curva); T[P.sinistra] += Math.max(0, curva)
     if (zoppo) { const b = 0.5 + 0.5 * Math.sin(t * 4.2), g = a.urto && a.urto.parte !== 'gamba' ? 0.4 : 1; T[P.zoppoA] = b * g; T[P.zoppoB] = (1 - b) * g; T[P.destra] = T[P.sinistra] = 0; this.sgocciola(n, a, dt, a.lieve ? 0.8 : 2.6); if (a.urto && t > a.smette && this.livello < 0.12) { a.pianta = false; this.calmato(n, a); return false } }
     else if (a.v < 5 && !a.senza) { const b = 0.5 + 0.5 * Math.sin(t * 8.5); T[P.spingeA] = b; T[P.spingeB] = 1 - b; T[P.destra] = T[P.sinistra] = 0 } // la spinta per partire

@@ -21,7 +21,7 @@ export class Scie {
     if (!o.aria) this.mondo.spruzzi?.contatto?.sciatore(chi, o.dist)
     let p = this.penne.get(chi); if (!p) this.penne.set(chi, (p = { ult: null, x, z, n: 0 }))
     const dx = x - p.x, dz = z - p.z, passo = Math.hypot(dx, dz); p.x = x; p.z = z
-    if (o.aria || o.dist > TRACCIA || passo > 4) { p.ult = null; return }
+    if (o.aria || o.dist > TRACCIA || passo > 4) { p.ult = p.quota = null; return }
     const v = o.v ?? passo / Math.max(dt, 1e-3); if (v < 0.25 || passo < 1e-4) return
     const dir = { x: Math.sin(yaw), z: Math.cos(yaw) }, corsa = { x: dx / passo, z: dz / passo }, storto = Math.abs(dir.x * corsa.z - dir.z * corsa.x), t = o.taglia ?? 1, frena = Math.max(o.frena ?? 0, storto > 0.35 ? storto : 0), c = o.curva ?? 0
     O.spigolo = c; O.largo = Math.min(1, 0.55 * (o.plow ?? 0) + 0.2 * frena); O.fresca = this.fresca(chi, p, x, z, dt); O.mezza = o.tavola || frena > 0.4 ? (o.tavola ? 0.12 : 0.1) + 0.7 * frena * t : undefined
@@ -30,11 +30,21 @@ export class Scie {
     const g = (0.11 + 0.16 * (o.plow ?? 0)) * t
     this.tr.aggiungi(O.mezza ? [{ x, z }] : [{ x: x - dir.z * g, z: z + dir.x * g }, { x: x + dir.z * g, z: z - dir.x * g }], corsa, O, p)
     // ── lo spruzzo: in curva dalla lamina di fuori, in frenata davanti a sé
-    const sp = this.mondo.spruzzi; if (!sp || o.dist > SPRUZZO) return
-    const k = (qualita.ora?.particelle ?? 1) * dt * Math.min(1, v / 7) * (1 - 0.6 * o.dist / SPRUZZO), e = Math.min(1, Math.abs(c) * 1.1), y = this.mondo.altezza(x, z), lato = Math.sign(c) || 1, fx = dir.z * lato, fz = -dir.x * lato
-    sp.scorre(dx, 0, dz, dt)
-    for (let i = quante(k * (70 * e + 26 * O.fresca + 110 * frena + 14 * (o.plow ?? 0))); i > 0; i--) { const a = tra(-0.9, 0.2), f = tra(0.8, 3) * (0.4 + e) * (1 - frena), s = v * tra(0.4, 0.8) * (1 + 0.4 * frena); sp.lancia(x + dir.x * a, y + 0.04, z + dir.z * a, corsa.x * s + fx * f, tra(0.6, 2.4) * (0.4 + 0.6 * Math.max(e, frena)), corsa.z * s + fz * f, tra(0.016, 0.04), GRANELLO, y - 0.06) }
-    for (let i = quante(k * (30 * e * e + 26 * O.fresca + 46 * frena)); i > 0; i--) { const a = tra(-1.1, -0.2), f = tra(0.4, 1.7) * e * (1 - frena), s = v * tra(0.25, 0.6) * (1 + 0.5 * frena); sp.lancia(x + dir.x * a, y + 0.1, z + dir.z * a, corsa.x * s + fx * f, tra(0.3, 1.1), corsa.z * s + fz * f, 0.12 + 0.1 * Math.max(e, frena), NUVOLA, y - 0.03, 0.8) }
+    const sp = this.mondo.spruzzi; if (!sp || o.dist > SPRUZZO) { p.quota = null; return }
+    const k = (qualita.ora?.particelle ?? 1) * dt * Math.min(1, v / 7) * (1 - 0.6 * o.dist / SPRUZZO), e = Math.min(1, Math.abs(c) * 1.1), lato = Math.sign(c) || 1, fx = dir.z * lato, fz = -dir.x * lato
+    // Gli ultimi centimetri di lamina sollevano la neve. Due quote per
+    // l'intero getto, anche in curva su una pista in contropendenza.
+    const scala = chi.corpoVero?.P?.scala ?? t
+    const coda = (o.tavola ? .72 : .76) * scala
+    const fuori = (o.tavola ? .125 * t : g + .038 * t) * Math.min(1, e * 4)
+    const bx = x + fx * fuori, bz = z + fz * fuori
+    const y = this.mondo.altezza(bx, bz)
+    const pendenza = (y - this.mondo.altezza(bx - dir.x * coda, bz - dir.z * coda)) / coda
+    const dy = p.quota == null ? 0 : y - p.quota
+    p.quota = y
+    sp.scorre(dx, dy, dz, dt)
+    for (let i = quante(k * (70 * e + 26 * O.fresca + 110 * frena + 14 * (o.plow ?? 0))); i > 0; i--) { const a = tra(-coda, .12 * scala), f = tra(0.8, 3) * (0.4 + e) * (1 - frena), s = v * tra(0.4, 0.8) * (1 + 0.4 * frena), quota = y + pendenza * a; sp.lancia(bx + dir.x * a, quota + 0.04, bz + dir.z * a, corsa.x * s + fx * f, tra(0.6, 2.4) * (0.4 + 0.6 * Math.max(e, frena)), corsa.z * s + fz * f, tra(0.016, 0.04), GRANELLO, quota - 0.06) }
+    for (let i = quante(k * (30 * e * e + 26 * O.fresca + 46 * frena)); i > 0; i--) { const a = tra(-coda * 1.18, -.35 * coda), f = tra(0.4, 1.7) * e * (1 - frena), s = v * tra(0.25, 0.6) * (1 + 0.5 * frena), quota = y + pendenza * a; sp.lancia(bx + dir.x * a, quota + 0.1, bz + dir.z * a, corsa.x * s + fx * f, tra(0.3, 1.1), corsa.z * s + fz * f, 0.12 + 0.1 * Math.max(e, frena), NUVOLA, quota - 0.03, 0.8) }
     sp.scorre()
   }
   /** Quanti altri sono già passati di qui (quadretti di mezzo metro). */
@@ -47,6 +57,6 @@ export class Scie {
   /** Fuori pista il solco è più fondo; il margine si guarda solo ogni tanto. */
   fresca(chi, p, x, z, dt) { if ((p.poi = (p.poi ?? 0) - dt) < 0 && this.mondo.piste?.vicina) { p.poi = 0.3; const m = this.mondo.piste.vicina(x, z, p.p ??= {}).margine; p.fr = Math.min(1, Math.max(0, (-0.5 - m) / 3)) } return p.fr ?? 0 }
   /** La penna si alza: chi salta, cade di colpo altrove o sparisce. */
-  alza(chi) { const p = this.penne.get(chi); if (p) p.ult = null }
+  alza(chi) { const p = this.penne.get(chi); if (p) p.ult = p.quota = null }
   svuota() { this.tr.svuota(); this.penne = new WeakMap() }
 }

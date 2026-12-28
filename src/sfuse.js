@@ -6,6 +6,7 @@ import { Corpo, SCIATORE } from './urti-conti.js'
 import { avanza } from './appoggi.js'
 import { crepata, lenti, lentiDi, partiDi, sciolta } from './rotti.js'
 import { assesta, fermo, forgia, involucro, pezzi, vesti } from './gusci.js'
+import { forgiaFuori } from './sarto-fuori.js'
 import { pavimentoRotto } from './breccia.js'
 import { perLivello } from './qualita.js'
 
@@ -72,18 +73,18 @@ export class Sfuse {
     b = { c: B.getCenter(new THREE.Vector3()), m: B.getSize(new THREE.Vector3()).multiplyScalar(0.5).toArray().map((q) => Math.max(q, 0.004)) }; this.scatole.set(tipo, b); return b
   }
   /** La sua forma vera, per toccare le altre cose senza entrarci: gusci.js, dalle maglie che si vedono da vicino. */
-  guscio(tipo) { const k = this.nome(tipo), F = this.gusci.get(k); if (F) return F; const f = this.fucina?.k === k ? this.fucina.f : this.forgia(tipo); let q = f.next(); while (!q.done) q = f.next(); this.gusci.set(k, q.value); return q.value }
+  guscio(tipo) { const k = this.nome(tipo), F = this.gusci.get(k); if (F) return F; let f = this.fucina?.k === k ? this.fucina.f : this.forgia(tipo), q; while (!(q = f.next()).done) if (q.value?.then) f = this.forgia(tipo); /* serve subito: non si aspetta l'operaio */ if (this.fucina?.k === k) this.fucina = null; this.gusci.set(k, q.value); return q.value }
   nome(tipo) { tipo = sano(tipo); return this.cose.vasca(tipo).inAttesa ? tipo + '…' : tipo } // finché il modello vicino non è arrivato vale la forma leggera
-  forgia(tipo) {
-    tipo = sano(tipo); const v = this.cose.vasca(tipo), c = this.scatola(tipo).c, T = [], fine = !v.inAttesa && v.maglie.some((q) => q.banda === 0)
-    for (const { o, banda } of v.maglie) if (banda === undefined || banda === (fine ? 0 : 1)) triangoliDi(o.geometry, null, c, T)
+  forgia(tipo, come = forgia) {
+    tipo = sano(tipo); const v = this.cose.vasca(tipo), c = this.scatola(tipo).c, fine = !v.inAttesa && v.maglie.some((q) => q.banda === 0)
+    const forme = v.maglie.filter(({ banda }) => banda === undefined || banda === (fine ? 0 : 1)).map(({ o }) => o.geometry), quanto = roba(tipo)?.resto ? { vertici: 24, parti: 1 } : undefined
     if (v.accesi === undefined) { v.accesi = 0; for (const { o } of v.maglie) o.visible = false } // preparata, ma ancora di nessuno
-    return forgia(T, roba(tipo)?.resto ? { vertici: 24, parti: 1 } : undefined)
+    return (function* () { const quanti = (G) => (G.index ?? G.attributes.position).count * 3, T = new Float64Array(forme.reduce((n, G) => n + quanti(G), 0)); let k = 0; for (const G of forme) { const A = G.attributes.position, I = G.index; for (let i = 0, n = I ? I.count : A.count; i < n; i++) { const j = I ? I.getX(i) : i; T[k++] = A.getX(j) - c.x; T[k++] = A.getY(j) - c.y; T[k++] = A.getZ(j) - c.z; if (i % 6000 === 5999) yield } yield } return yield* come(T, quanto) })()
   }
   /** Le forme di quello che c'è in giro si preparano prima che cada qualcosa, un paio di millesimi per fotogramma. */
   prepara(ms = 1.5) {
-    if (!this.fucina) { if (this.t < (this.riposo ?? 0)) return; let tipo = null; const serve = (t) => { if (tipo || !roba(t) && !INSIEME[t]) return; if (INSIEME[t]) INSIEME[t].forEach(([s]) => serve(s)); const G = roba(t)?.intero; if (G === 'lente') for (const f of [false, true]) lenti(this.cose, t, f).forEach(serve); else if (G) this.cose.vasca('rotto/' + t); if (!tipo && !this.gusci.has(this.nome(t))) tipo = t }; for (const t of [...this.cose.vasche.keys()]) serve(t); if (this.cose.vasche.size) RESTI.forEach(serve); if (!tipo) { this.riposo = this.t + 2; return } this.fucina = { k: this.nome(tipo), f: this.forgia(tipo) }; return }
-    const t = performance.now(); let q; do q = this.fucina.f.next(); while (!q.done && performance.now() - t < ms); if (q.done) { this.gusci.set(this.fucina.k, q.value); this.fucina = null }
+    if (!this.fucina) { if (this.t < (this.riposo ?? 0)) return; let tipo = null; const serve = (t) => { if (tipo || !roba(t) && !INSIEME[t]) return; if (INSIEME[t]) INSIEME[t].forEach(([s]) => serve(s)); const G = roba(t)?.intero; if (G === 'lente') for (const f of [false, true]) lenti(this.cose, t, f).forEach(serve); else if (G) this.cose.vasca('rotto/' + t); if (!tipo && !this.gusci.has(this.nome(t))) tipo = t }; for (const t of [...this.cose.vasche.keys()]) serve(t); if (this.cose.vasche.size) RESTI.forEach(serve); if (!tipo) { this.riposo = this.t + 2; return } this.fucina = { k: this.nome(tipo), f: this.forgia(tipo, forgiaFuori) }; return }
+    const t = performance.now(); let q; do q = this.fucina.f.next(); while (!q.done && !q.value?.then && performance.now() - t < ms); if (q.done) { this.gusci.set(this.fucina.k, q.value); this.fucina = null }
   }
   /**
    * Una cosa parte da dov'è: m la sua matrice nel mondo, v la velocità (metri al secondo), w quanto gira. o: una maglia sua (il casco di uno sciatore), al posto del tipo.

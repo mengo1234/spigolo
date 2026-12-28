@@ -1,5 +1,6 @@
 // Lo sciatore 3D. Lo scheletro è ricostruito dalle misure del corpo, con i piedi sempre sugli sci;
 // giacca e pantaloni sono superfici continue ricalcolate a ogni fotogramma, quindi si piegano senza giunture.
+import { primaDelLancio, lancioSci, posaSciLibero } from './sci-in-caduta.js'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { limita } from './corpo.js'
@@ -329,10 +330,14 @@ export class Sciatore {
       const sci = P.userData.sci, via = C ? C.sganci[i] : 0
       if (via > 0) {
         const S = C.sciVia?.[i], mira = S ? vec(S.p) : V(verso * 0.82 + C.lato * 0.12, 0.012, (i ? 0.15 : 0.6) + limita(C.s * 0.16, 0, 1)), gira = S?.q ? S.q.clone() : new THREE.Quaternion().setFromEuler(new THREE.Euler(0, S ? S.giro : i ? 0.55 : -0.85, 0))
-        const qs = P.quaternion.clone().multiply(lascia.q), dove = lascia.p.clone().applyQuaternion(P.quaternion).add(P.position).lerp(mira, via); dove.y += (C.t < 1.5 ? 0.22 : 0.02) * Math.sin(Math.PI * via) // quando lo riprendi striscia sulla neve fin sotto lo scarpone
+        const qs = P.quaternion.clone().multiply(lascia.q), dove = lascia.p.clone().applyQuaternion(P.quaternion).add(P.position)
+        if (S?.libero) lancioSci(sci, C, S, via, dove, qs, gira)
+        else qs.slerp(gira, via)
+        dove.lerp(mira, via); dove.y += (C.t < 1.5 ? 0.22 : 0.02) * Math.sin(Math.PI * via) // quando lo riprendi striscia sulla neve fin sotto lo scarpone
         const inv = P.quaternion.clone().invert()
-        sci.quaternion.copy(inv).multiply(qs.slerp(gira, via)); sci.position.copy(dove.sub(P.position).applyQuaternion(inv))
-      } else { sci.position.copy(lascia.p); sci.quaternion.copy(lascia.q) }
+        if (S?.libero) sci.userData.lancio.centro = dove.clone()
+        sci.quaternion.copy(inv).multiply(qs); sci.position.copy(dove.sub(P.position).applyQuaternion(inv))
+      } else { sci.userData.lancio = null; sci.position.copy(lascia.p); sci.quaternion.copy(lascia.q) }
       this.attrezzi.apri(P, limita(Math.max(via * 5, lascia.quanto * 5), 0, 1))
     }
     // Busto: dal bordo della giacca al collo
@@ -520,6 +525,14 @@ export class Sciatore {
       g.position.add(perno.clone().sub(perno.clone().applyQuaternion(giro)).applyQuaternion(g.quaternion)); g.quaternion.multiply(giro)
     }
     this.gruppo.updateMatrixWorld()
+    const C = p.caduto
+    if (C?.sciVia && !this.tavola3d?.addosso) {
+      for (let i = 0; i < 2; i++) {
+        if (!C.sciVia[i]?.libero) continue
+        if (!C.sganci[i]) primaDelLancio(this.piedi[i], C.t)
+        else posaSciLibero(this.piedi[i], this.attrezzi.F, mondo, C.sganci[i])
+      }
+    }
     oscillaLana(this.testa,dt,p.vento)
     if (this.tavola3d?.addosso) this.tavola3d.terreno(mondo, p.caduto?.t < 5 ? 0 : limita(1 - alto / 0.05, 0, 1)); else if (!p.caduto) this.attrezzi.terreno(mondo, limita(1 - alto / 0.05, 0, 1) * (1 - limita(p.scalzo ?? 0, 0, 1)))
   }

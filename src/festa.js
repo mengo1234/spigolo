@@ -3,6 +3,7 @@
 import { lanterne, guardaSole } from './lanterne.js'
 import { accendi } from './lumi.js'
 import * as THREE from 'three'
+import { aPiombo } from './a-piombo.js'
 import { attese } from './folla.js'
 import { fumetto } from './gente-pista.js'
 import { Schlager, incidi, battito } from './schlager.js'
@@ -149,7 +150,7 @@ function monta(festa, q) {
   // chi va e viene sulla neve lungo la pedana, dove il pendio lo permette
   for (const [z, t, o] of [[D / 2 + 2.6, 'sciatore', 0], [D / 2 + 4.4, 'sciatrice', 9]]) { let ok = true; for (let u = -W / 2 - 1; u <= W / 2 + 1; u += 1) ok &&= libero(u, z, -.6); if (!ok) continue; const via = new Via([[-W / 2 - .5, z], [0, z + .15], [W / 2 + .5, z], [W / 2 + .7, z + .9], [0, z + 1.05], [-W / 2 - .7, z + .9]]); S.uno(t, 'cammina', 0, 0, 0, { via, s: o, v: .95 + o * .01, soste: [[W * .6, 3], [W * 1.5, 5]] }) }
   // chi si infila gli sci: seduto sul bordo della pedana, chino sugli scarponi
-  if (libero(-W * .22, D / 2 + .8, -.6)) S.uno('sciatrice', 'siede', -W * .22, D / 2 - .16, 0, { fa2: 'scarponi', y: Math.max(-.42, suolo(-W * .22, D / 2 + .5)), m: { quota: Math.min(.42, -suolo(-W * .22, D / 2 + .5)), tavolo: .5 } })
+  for (const f of [-.22, .22, -.36, .36, 0]) { const x = W * f, giu = -suolo(x, D / 2 + .5); if (giu < .28 || !libero(x, D / 2 + .8, -.6)) continue; S.uno('sciatrice', 'siede', x, D / 2 - .16, 0, { fa2: 'scarponi', y: Math.max(-.42, -giu), m: { quota: Math.min(.42, giu), tavolo: .5 } }); break } // dove la neve arriva a filo non c'è bordo su cui sedersi
   // dietro il rifugio, uno che ha alzato troppo il gomito
   if (S.vassoiSi) corsaVassoi(S, W, suolo, (u, v) => libero(u, v, -.8))
   if (persone.Q.folla) riempi(S, W, D, q, tranquilla ? 0 : q.grande ? persone.Q.folla : persone.Q.folla >> 1)
@@ -168,6 +169,7 @@ function monta(festa, q) {
   const scena = { G, S, telo, stoffe: F.stoffe, aloni, gente: S.gente, luci: F.luci, lampadine: F.n, bolle, battuta: -1, male, tranquilla, coriandoli: q.grande ? coriandoli(G) : null, mantice, sciTavola: null, fermi: null }
   scena.gruppo = persone.gruppo({
     G, nome: q.nome, gente: S.gente, suolo: suoloDi, ostacoli: S.ostacoli, musica: true, seme: q.nome.length * 7, scene: {
+      serve: [...new Set([...S.fermi.filter((f) => !f.via).map((f) => f.tipo), ...(S.sci ? ['sci', 'grappino'] : [])])], // quello che nasce() prenderà dalle vasche
       nasce(g, P) { for (const f of S.quandoNasce) f(g); scena.fermi = g.posate = S.fermi.map((f) => { const h = f.via ? null : P.cose.prendi(f.tipo), m = new THREE.Matrix4().multiplyMatrices(G.matrixWorld, M4.compose(P3.set(f.x, f.y, f.z), Q.setFromEuler(EU.set(f.su ?? 0, f.giro, f.rollio ?? 0, 'YXZ')), S3)); EU.order = 'XYZ'; if (h) P.cose.apparecchia(h, m, f.pieno ?? 1); const e = m.elements; return { h, f, tipo: f.tipo, via: f.via, m, pieno: f.pieno ?? 1, x: e[12], y: e[13], z: e[14] } }); g.smosso = false; g.pedana = { w: W, d: D }; g.piani = S.piani; if (S.sci) scena.sciTavola = { h: P.cose.prendi('sci'), b: S.sci.gente.map(() => P.cose.prendi('grappino')) } },
       muore(g, P) { for (const q of scena.fermi ?? []) if (q.h) P.cose.lascia(q.h); scena.fermi = g.posate = null; if (scena.sciTavola) { P.cose.lascia(scena.sciTavola.h); for (const b of scena.sciTavola.b) if (b) P.cose.lascia(b); scena.sciTavola = null } },
       passo(g, dt, b, P) { festa.regia(q, scena, g, dt, b, P, brindisi, fisa) },
@@ -379,7 +381,7 @@ export function pavimento(mondo, c, X, Z) {
 function sottoIPiedi(mondo, c, e, p) {
   const d = p.d, fatto = c?.neve ? 2 : 1; if (d.misurato >= fatto) return d.y; d.misurato = fatto
   const X = e[12] + d.x * e[0] + d.z * e[8], Z = e[14] + d.x * e[2] + d.z * e[10], Y = e[13] + d.y; let y = mondo.altezza(X, Z)
-  if (c?.o) { RAGGIO.set(P3.set(X, Y + 1.7, Z), GIU); RAGGIO.far = 3.4; const l = []; c.o.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && !o.isSprite && o.geometry.attributes.position?.count > 100 && !o.geometry.attributes.chi) o.raycast(RAGGIO, l) }); for (const h of l) y = Math.max(y, h.point.y) }
+  if (c?.o) { RAGGIO.set(P3.set(X, Y + 1.7, Z), GIU); RAGGIO.far = 3.4; const l = []; c.o.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && !o.isSprite && o.geometry.attributes.position?.count > 100 && !o.geometry.attributes.chi) aPiombo(o, RAGGIO, l) }); for (const h of l) y = Math.max(y, h.point.y) }
   if (Math.abs(y - Y) < 2) { d.y = y - e[13]; if (p.rif.stato === 'festa') p.corpo.y = d.y } return d.y
 }
 /** I tavoli davanti a chi è seduto: dove si ferma quello che gli scappa di mano. */

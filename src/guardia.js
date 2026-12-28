@@ -13,7 +13,7 @@ const altrove = (dove) => !!dove && !dove.isXRRenderTarget
 const FUORI = 1 << 30, LATO = 28
 export class Guardia {
   constructor(r) {
-    this.r = r; this.provate = new WeakSet(); this.viva = false; this.stati = new WeakMap(); this.ultimo = new WeakMap(); this.fuori = new WeakMap(); this.forma = new WeakMap(); this.fila = []; this.corso = []
+    this.r = r; this.provate = new WeakSet(); this.viva = false; this.stati = new WeakMap(); this.ultimo = new WeakMap(); this.fuori = new WeakMap(); this.forma = new WeakMap(); this.fila = []; this.corso = []; this.dopo = []; this.segno = null; this.attesa = 0; this.tocca = false; this.quadro = -1e9
     const disegna = r.renderBufferDirect; una = this
     r.renderBufferDirect = (camera, scena, geometria, materiale, oggetto, gruppo) => {
       // le fotografie per gli specchi (src/fabbrica.js) si fanno con quello che è già pronto: il resto va in fila e c'è alla prossima
@@ -48,14 +48,22 @@ export class Guardia {
   /** Cose che non si vedono ancora ma fra poco sì (il fuoco, quando ci si avvicina a un mezzo): in fila adesso, uno per fotogramma, così poi compaiono subito. */
   prepara(lista, scena, camera) { const ora = this.ora; this.ora = scena; for (const o of lista) for (const m of [o.material].flat()) if (m) this.vede(m, o, camera, this.dove ?? null); this.ora = ora }
 
-  /** Dopo ogni fotogramma: un materiale per volta (di più se tanto non si vede). */
+  /** Dopo ogni fotogramma: parte un materiale per volta (di più se tanto non si vede). Partire non aspetta nessuno. */
   passo(quanti = 1) {
     const r = this.r
     for (let n = 0; n < quanti && this.fila.length; n++) {
-      const q = this.fila.shift(), finto = Object.create(q.o, { material: { value: q.m } }), prima = r.getRenderTarget(), lato = q.m.side
-      try { if (q.lato !== null) q.m.side = q.lato; r.setRenderTarget(q.dove ?? null); r.compile({ traverse: (f) => f(finto), traverseVisible() {} }, q.camera, q.scena); this.corso.push(q) } catch (e) { console.warn('[guardia]', e); this.stato(q.m).set(q.k, 2) } finally { q.m.side = lato; r.setRenderTarget(prima) }
+      const q = this.fila.shift(), finto = Object.create(q.o, { material: { value: q.m } }), prima = r.getRenderTarget(), lato = q.m.side, foschia = q.scena?.fog
+      // le ombre three.js le disegna senza scena, quindi senza foschia: preparate con la foschia erano un altro programma, e quello vero si compilava lo stesso al primo disegno, fermando tutto
+      try { if (q.lato !== null) { q.m.side = q.lato; if (foschia) q.scena.fog = null } r.setRenderTarget(q.dove ?? null); r.compile({ traverse: (f) => f(finto), traverseVisible() {} }, q.camera, q.scena); this.corso.push(q) } catch (e) { console.warn('[guardia]', e); this.stato(q.m).set(q.k, 2) } finally { q.m.side = lato; if (foschia) q.scena.fog = foschia; r.setRenderTarget(prima) }
     }
-    if (!this.corso.length) return
+    if ((this.corso.length || this.dopo.length) && !this.segno) { const g = r.getContext(); this.segno = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); this.attesa = 0 }
+  }
+  /** Prima di ogni fotogramma si finisce quello che è pronto. Leggere le variabili di un programma e mandare un'immagine fa aspettare che la scheda abbia smaltito tutto quello che ha in coda:
+   *  subito dopo un disegno è un fotogramma intero. Qui la coda è vuota, e se non lo è ancora (il segno lasciato dopo il disegno non è passato) si riprova al prossimo, quattro volte al massimo. */
+  finisci(quanti = 1) {
+    this.quadro = performance.now(); if (!this.corso.length && !this.dopo.length) return
+    const r = this.r; if (this.segno) { const g = r.getContext(); if (quanti === 1 && this.attesa++ < 4 && g.getSyncParameter(this.segno, g.SYNC_STATUS) !== g.SIGNALED) return; g.deleteSync(this.segno); this.segno = null }
+    if (this.dopo.length && (this.tocca = !this.tocca || !this.corso.length)) { for (let n = 0; n < quanti && this.dopo.length; n++) this.dopo.shift()(); if (quanti === 1) return } // una volta per uno
     // Il primo programma pronto si finisce adesso: le sue variabili e le sue immagini, senza tenerle per il primo disegno.
     let fatti = 0
     for (let i = 0; i < this.corso.length && fatti < quanti; i++) {
@@ -64,6 +72,11 @@ export class Guardia {
       for (const p of P.programs?.values() ?? []) { p.getUniforms(); p.getAttributes() }
       this.stato(q.m).set(q.k, 2); this.corso.splice(i--, 1)
     }
+  }
+  /** Un lavoro di chi prepara per conto suo (Scena.compila, Scena.carica) mentre si gioca: si fa nel momento buono, uno per fotogramma. Se non si disegna niente, fra mezzo secondo si fa lo stesso. */
+  quando(f) {
+    if (!this.accesa || performance.now() - this.quadro > 250) { f(); return Promise.resolve() }
+    return new Promise((si) => { let fatto = false; const g = () => { if (fatto) return; fatto = true; clearTimeout(t); try { f() } finally { si() } }, t = setTimeout(g, 500); this.dopo.push(g) })
   }
   immagini(m, P) {
     const L = new Set(); for (const t of [...Object.values(m), ...Object.values(P.uniforms ?? {}).map((u) => u?.value)]) if (t?.isTexture && !t.isRenderTargetTexture && t.image && t.image.complete !== false && !this.provate.has(t) && !this.r.properties.get(t).__webglTexture) L.add(t)

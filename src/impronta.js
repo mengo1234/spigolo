@@ -5,6 +5,7 @@
 import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { sottopelle } from './neve-mossa.js'
+import { FLETTE } from './attrezzi-forme.js'
 
 const CELLA = 0.028, N = 40, G = 12, B = N + 1 + 2 * G, V = N + 1, ORDINE = -30 // quadretti di 1,12 m con un punto ogni 28 mm; in memoria hanno dodici giri in più, così frane, orli e normali combaciano ai bordi
 const INTATTA = 9
@@ -94,14 +95,14 @@ export class Impronta {
    * Preme una parte del corpo: una capsula da p a q (nel mondo) di raggio r. peso: metri che la neve cede sotto di lei oltre a dove arriva;
    * fondo: oltre non si scende (la neve sotto è compatta). Qui si scrive solo la forma; frane e orli li fa `aggiorna`.
    */
-  premi(px, py, pz, qx, qy, qz, r, peso, fondo) {
+  premi(px, py, pz, qx, qy, qz, r, peso, fondo, passo=3) {
     const x0 = Math.min(px, qx) - r, x1 = Math.max(px, qx) + r, z0 = Math.min(pz, qz) - r, z1 = Math.max(pz, qz) + r, ux = qx - px, uz = qz - pz, L = ux * ux + uz * uz, L3 = N * CELLA, g = G * CELLA
     if (Math.min(py, qy) - r - peso > this.quota((px + qx) / 2, (pz + qz) / 2) + 0.1) return // questa parte è per aria
     for (let b = Math.floor((z0 - g) / L3); b <= Math.floor((z1 + g) / L3); b++) for (let a = Math.floor((x0 - g) / L3); a <= Math.floor((x1 + g) / L3); a++) {
       const X0 = (a * N - G) * CELLA, Z0 = (b * N - G) * CELLA, i0 = Math.max(0, Math.ceil((x0 - X0) / CELLA)), i1 = Math.min(B - 1, Math.floor((x1 - X0) / CELLA)), j0 = Math.max(0, Math.ceil((z0 - Z0) / CELLA)), j1 = Math.min(B - 1, Math.floor((z1 - Z0) / CELLA)); if (i0 > i1 || j0 > j1) continue
       let t = this.dove.get(a * 65536 + b), cambia = false
       if (!t) { // un quadretto nuovo solo se qui si preme davvero: sono contati
-        let serve = false; for (let j = j0; j <= j1 && !serve; j += 3) for (let i = i0; i <= i1; i += 3) { const x = X0 + i * CELLA - px, z = Z0 + j * CELLA - pz, u = L > 1e-6 ? limita((x * ux + z * uz) / L, 0, 1) : 0, ax = x - ux * u, az = z - uz * u, d2 = r * r - ax * ax - az * az; if (d2 > 0 && py + (qy - py) * u - Math.sqrt(d2) - peso - this.quota(x + px, z + pz) < -0.004) { serve = true; break } }
+        let serve = false; for (let j = j0; j <= j1 && !serve; j += passo) for (let i = i0; i <= i1; i += passo) { const x = X0 + i * CELLA - px, z = Z0 + j * CELLA - pz, u = L > 1e-6 ? limita((x * ux + z * uz) / L, 0, 1) : 0, ax = x - ux * u, az = z - uz * u, d2 = r * r - ax * ax - az * az; if (d2 > 0 && py + (qy - py) * u - Math.sqrt(d2) - peso - this.quota(x + px, z + pz) < -0.004) { serve = true; break } }
         if (!serve) continue; t = this.quadretto(a, b) }
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
         const x = X0 + i * CELLA - px, z = Z0 + j * CELLA - pz, u = L > 1e-6 ? limita((x * ux + z * uz) / L, 0, 1) : 0, ax = x - ux * u, az = z - uz * u, d2 = r * r - ax * ax - az * az; if (d2 <= 0) continue
@@ -186,12 +187,38 @@ export class Impronta {
     const cede = (0.034 + 0.03 * forza) * (1 - m) * (1 - 0.75 * gelo) + m * (0.05 + 0.1 * forza), fondo = (0.075 * (1 - 0.8 * gelo)) * (1 - m) + m * Math.min(0.5, 0.14 + 0.95 * (neve.fonda ?? 0.36))
     this.duro = 1 - m; const p = this.v ??= new THREE.Vector3(), Q = this.ora ??= [], w = (v, su = 0) => { p.copy(v); p.y += su; G.localToWorld(p); const q = Q[n] ??= [0, 0, 0]; q[0] = p.x; q[1] = p.y; q[2] = p.z; n++ }; let n = 0
     w(J.anche); w(J.petto); w(J.testa); for (const i of [0, 1]) { w(J.ank[i]); w(J.ginocchia[i]); w(J.cav[i]); w(J.gomiti[i]); w(J.manine[i]) }
-    for (const i of [0, 1]) { const s = tu.piedi[i].userData.sci, sotto = s && s.visible !== false && !tu.tavola3d?.addosso; for (const z of [-0.82, 0.72]) { const q = Q[n] ??= [0, 0, 0]; if (sotto) { p.set(0, 0.02, z); s.localToWorld(p); q[0] = p.x; q[1] = p.y; q[2] = p.z } else q[1] = 1e4; n++ } }
     // [da, a, raggio, quanto pesa]: busto e bacino portano quasi tutto, le mani quasi niente
-    const PEZZI = this.pezzi ??= [[0, 1, 0.155, 1], [1, 1, 0.175, 1], [0, 0, 0.165, 1.15], [2, 2, 0.135, 0.8], ...[3, 8].flatMap((i) => [[i, i + 1, 0.088, 0.75], [i + 1, i + 2, 0.066, 0.6], [i + 2, i + 2, 0.078, 0.8], [1, i + 3, 0.066, 0.5], [i + 3, i + 4, 0.052, 0.45], [i + 4, i + 4, 0.058, 0.5]]), [13, 14, 0.042, 0.35], [15, 16, 0.042, 0.35]]
+    const PEZZI = this.pezzi ??= [[0, 1, 0.155, 1], [1, 1, 0.175, 1], [0, 0, 0.165, 1.15], [2, 2, 0.135, 0.8], ...[3, 8].flatMap((i) => [[i, i + 1, 0.088, 0.75], [i + 1, i + 2, 0.066, 0.6], [i + 2, i + 2, 0.078, 0.8], [1, i + 3, 0.066, 0.5], [i + 3, i + 4, 0.052, 0.45], [i + 4, i + 4, 0.058, 0.5]]), ...[13, 16].flatMap(i => [[i, i+1, 0, 0], [i+1, i+2, 0, 0]])]
+    // Fra i due appoggi la soletta scarica ha un ponte. Quanto pesa
+    // la lamina si misura in ogni cella del quadretto, perché saltando
+    // ogni volta 84 mm si può saltare l’intera larghezza dello sci.
+    // La neve cede dagli appoggi al centro sotto l'attacco. Le spatole
+    // alzate non raschiano e il freno aperto affonda senza allargare il solco.
+    const F=tu.attrezzi?.F, C=tu.posa?.caduto, r=F ? F.larghi[1]*.5 : .042
+    for(let i=0;i<2;i++) {
+      const P=tu.piedi[i], {sci,lama}=P.userData
+      const sotto=sci && sci.visible!==false && P.visible!==false && lama?.visible!==false && !tu.tavola3d?.addosso
+      const libero=C?.sciVia?.[i]?.libero ? C.sganci[i] : 0
+      if(sotto)sci.updateWorldMatrix(true,false)
+      for(let k=0;k<3;k++){
+        const q=Q[n++]??=[0,0,0]
+        if(k<2) {
+          const tratto=PEZZI[PEZZI.length-4+2*i+k]
+          tratto[2]=r
+          tratto[3]=.35-.25*libero
+        }
+        if(!sotto){ q[1]=1e4; continue }
+        const j=+(k===2), z=k===1 ? 0 : (k-1)*(F?.tocca[j]??(j ? .72 : .82))
+        const h=k===1 ? 0 : FLETTE*(lama?.morphTargetInfluences?.[j]??0)
+        p.set(0,h,z).applyMatrix4(sci.matrixWorld)
+        q[0]=p.x
+        q[1]=p.y+r-.022+.019*libero
+        q[2]=p.z
+      }
+    }
     const U = this.prima, via = U ? Math.hypot(Q[0][0] - U[0][0], Q[0][2] - U[0][2]) : 9, passi = !U || via > 2.5 ? 1 : limita(Math.ceil(Q.reduce((m, q, i) => (q[1] > 9e3 || U[i][1] > 9e3 ? m : Math.max(m, Math.hypot(q[0] - U[i][0], q[2] - U[i][2]))), 0) / 0.06), 1, 12)
     for (let s = 1; s <= passi; s++) { const f = s / passi, a = this.a_ ??= [0, 0, 0], b = this.b_ ??= [0, 0, 0]
-      for (const [i, j, r, peso] of PEZZI) { if (Q[i][1] > 9e3) continue; const A = U && passi > 1 && U[i][1] < 9e3 ? U : Q; for (let c = 0; c < 3; c++) { a[c] = A[i][c] + (Q[i][c] - A[i][c]) * f; b[c] = A[j][c] + (Q[j][c] - A[j][c]) * f } this.premi(a[0], a[1], a[2], b[0], b[1], b[2], r, cede * peso, fondo) } }
+      for (const [i, j, r, peso] of PEZZI) { if (Q[i][1] > 9e3) continue; const A = U && passi > 1 && U[i][1] < 9e3 ? U : Q; for (let c = 0; c < 3; c++) { a[c] = A[i][c] + (Q[i][c] - A[i][c]) * f; b[c] = A[j][c] + (Q[j][c] - A[j][c]) * f } this.premi(a[0], a[1], a[2], b[0], b[1], b[2], r, cede * peso, fondo, i>=13 ? 1 : 3) } }
     this.prima = Q; this.ora = U ?? []; this.aggiorna()
   }
   /** I centimetri scavati da t in (x, z), media di una spanna; 0 se il punto è fuori. */

@@ -467,7 +467,7 @@ export function posaCaduta(p, c) {
   C.te[1] += 17 * Math.sin((c.t - 2.35) * 17) * sfuma((c.t - 2.35) / 0.12) * (1 - sfuma((c.t - 2.75) / 0.2))
   // sci e bastoni persi: scivolano per conto loro e si fermano accanto, già di traverso, dove poi li riprendi
   const posto = (x, z, y = 0.012) => attorno([x, y, z], [0, 1, 0], fermo)
-  C.sciVia = [0, 1].map((i) => { const dietro = (c.resta ?? 0) * (0.75 + 0.5 * dado(c, 80 + i)) * (1 - sfuma((c.t - 2.1) / 0.35)); const q = posto((i ? 1 : -1) * 0.2 + 0.1 * L, -0.12 - 0.12 * i), v = 1 - sfuma((c.t - 0.3) / 1.2); return { p: [q[0] + (i ? 0.5 : -0.4) * v, 0.012, q[2] - 0.42 - (c.B ? 0 : 1.1 * v) + dietro], giro: fermo + (i ? 0.3 : -0.42) + (i ? 1.9 : -2.4) * v } })
+  C.sciVia = [0, 1].map((i) => { const dietro = (c.resta ?? 0) * (0.75 + 0.5 * dado(c, 80 + i)) * (1 - sfuma((c.t - 2.1) / 0.35)); const q = posto((i ? 1 : -1) * 0.2 + 0.1 * L, -0.12 - 0.12 * i), v = 1 - sfuma((c.t - 0.3) / 1.2); return { libero: true, p: [q[0] + (i ? 0.5 : -0.4) * v, 0.012, q[2] - 0.42 - (c.B ? 0 : 1.1 * v) + dietro], giro: fermo + (i ? 0.3 : -0.42) * (viaSci.length > 1 ? 0.24 + 0.76 * v : 1) + (i ? 1.9 : -2.4) * v } })
   C.astaVia = [0, 1].map((i) => { const q = posto((i ? 0.62 : -0.62), -0.45, 0.045), d = attorno(unita([(i ? 1 : -1) * 0.5, 0, 0.9]), [0, 1, 0], fermo); return { p: q, d } })
   return { ...p, caduto: C }
 }

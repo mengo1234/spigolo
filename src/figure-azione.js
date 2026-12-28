@@ -1,7 +1,9 @@
 // Le mosse di chi ha paura, di chi è colpito e dei carabinieri, con lo stesso corpo della gente in pista (folla.js).
 // Ogni mossa è una forma; chi le usa passa morbido dall'una all'altra. L'ordine è quello di P.
 import * as THREE from 'three'
-import { officina as O } from './folla.js'
+import { altrove, officina as O } from './folla.js'
+import { mosseSoccorso } from './figure-soccorso.js'
+import { calma } from './qualita.js'
 
 const { V, SUOLA, lato, euler, inclina, mano, dirs, posaSci, posaTavola, fermoSci, fermoTavola, sedutoTavola, cadutaTavola, conSci, piediSci, impugnati, piantati } = O
 export const P = { sci: 0, destra: 1, sinistra: 2, uovo: 3, fermo: 4, testa: 5, bassa: 6, urla: 7, filmaA: 8, filmaB: 9, telA: 10, telB: 11, maniSu: 12, indietro: 13, voloI: 14, supino: 15, supinoB: 16, avanti: 17, voloA: 18, prono: 19, pronoB: 20, cede: 21, fianco: 22, fiancoB: 23, seduto: 24, zoppoA: 25, zoppoB: 26, fugaA: 27, fugaB: 28, volta: 29, spingeA: 30, spingeB: 31, alt: 32, mira: 33, rincula: 34, manette: 35, radio: 36, miraSci: 37, guida: 38, passeggero: 39 }
@@ -91,10 +93,15 @@ export const mosseServizio = () => [
 /** In motoslitta gli sci stanno nella rastrelliera, coricati lungo il predellino. */
 const inSella = (J) => { J.sci = [0, 1].map((i) => ({ p: V(lato(i) * 0.47, 0.4, -0.55), q: euler(0, 0, lato(i) * 1.45) })); J.bastoni = [0, 1].map((i) => ({ p: V(lato(i) * 0.44, 0.34, -1.1), d: V(0, 0, 1) })) }
 
-/** Prepara a poco a poco (un respiro fra una maglia e l'altra) le forme per queste corporature. */
-export async function preparaFigure(corpi, mosse, mappa, finito = () => false) {
-  const respiro = () => new Promise((r) => setTimeout(r, 0)), attr = (C) => (typeof mosse === 'function' ? mosse(C) : mosse)
-  for (const [nome, C] of corpi) for (let lod = 0; lod < 3; lod++) { if (finito()) return; mappa.set(`${nome}:${lod}`, O.conMosse(C, attr(C), lod)); await respiro() }
+/** Le serie di mosse, per nome: le costruisce l'operaio (folla.worker.js). Una forma da vicino sono un quarto di secondo di conti. */
+export const SERIE = { spavento: (C) => (C.tavola ? mosseSpaventoTavola() : mosseSpavento()), servizio: () => mosseServizio(), soccorso: mosseSoccorso }
+/** Prepara a poco a poco le forme per queste corporature: le fa l'operaio, o senza di lui si fanno qui, una mossa per volta. */
+export async function preparaFigure(corpi, serie, mappa, finito = () => false) {
+  for (const [nome, C] of corpi) for (let lod = 0; lod < 3; lod++) {
+    if (finito()) return; let g = await altrove(serie, C, lod)
+    if (!g) { const f = O.conMosseAdagio(C, SERIE[serie](C), lod); let r; while (!(r = f.next()).done) { await calma(); if (finito()) return } g = r.value }
+    mappa.set(`${nome}:${lod}`, g)
+  }
 }
 export const corpoDi = (i) => O.CORPI[i]
 /** La divisa: blu notte, banda rossa sottile sul petto, sulle maniche e lungo i pantaloni, casco bianco. Nessuno stemma. */

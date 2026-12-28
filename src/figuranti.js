@@ -9,6 +9,7 @@ import { qualita } from './qualita.js'
 import { manicaDestra } from './presa-portasci.js'
 import { FilaImbottita } from './fila-imbottita.js'
 import { Portasci } from './portasci-npc.js'
+import { caricoRitorno, uscitaValle } from './ritorno-cabina.js'
 import { MISURE } from './misure.js'
 import { uscita } from './salita.js'
 import { attesa, chiC, equipaggio, ORDINE_CABINA, punta } from './chi-sale.js'
@@ -38,10 +39,11 @@ function personale(base, chiave) {
 }
 const BUIO = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); BUIO.onBeforeCompile = (s) => { s.uniforms.uOra = ORA_FILA; s.vertexShader = s.vertexShader.replace('#include <common>', DICHIARA + '#include <common>').replace('#include <begin_vertex>', '#include <begin_vertex>' + PERSONA); s.fragmentShader = 'varying float vVia;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', SVANISCE + '#include <clipping_planes_fragment>') }; BUIO.customProgramCacheKey = () => 'fila-buio'
 let GENTE = null
-const SPOGLI = new Map(), SCI = 10 // la zona «sci» in PARTE di folla.js
+const SPOGLI = new Map(), SPOGLI_RITORNO = new Map(), SCI = 10 // la zona «sci» in PARTE di folla.js
 /** La stessa persona a mani libere: gli stessi vertici, con un indice che salta gli sci (si riconoscono dalla zona del colore). */
-function senzaSci(g) {
-  if (SPOGLI.has(g)) return SPOGLI.get(g); const zone = g.userData.zone, n = g.index ? g.index.count : g.attributes.position.count, idx = []; if (!zone) return g
+function senzaSci(g, ritorno = false) {
+  const cache = ritorno ? SPOGLI_RITORNO : SPOGLI
+  if (cache.has(g)) return cache.get(g); const zone = g.userData.zone, n = g.index ? g.index.count : g.attributes.position.count, idx = []; if (!zone) return g
   for (let i = 0; i < n; i += 3) {
     const a = g.index ? g.index.getX(i) : i
     if (zone[a] >> 6 !== SCI) idx.push(a, g.index ? g.index.getX(i + 1) : i + 1, g.index ? g.index.getX(i + 2) : i + 2)
@@ -57,29 +59,29 @@ function senzaSci(g) {
   s.setIndex(idx)
   s.boundingSphere = g.boundingSphere
   s.boundingBox = g.boundingBox
-  SPOGLI.set(g, s)
+  cache.set(g, s)
   return s
 }
 
 // Anche le due cabine consecutive condividono questi quattro modelli.
 // Il modello leggero resta in scena se l'operaio non è disponibile.
 const raggiAbito = { leggera: 0, media: 2.2, alta: 3.8, ultra: 5.2 }
-function vestizione(c) {
+function vestizione(c, ritorno) {
   const v = {}
   v.pronto = new Promise(r => setTimeout(r, 0)).then(() => passeggeroVicino(c.giacca)).then(con => {
     if (!con) return
-    const senza = senzaSci(con)
+    const senza = senzaSci(con, ritorno)
     senza.userData.manica = manicaDestra(con)
     v.dettaglio = { con, senza }
   }).catch(e => console.warn('[imbarco] resto sulla maglia base', e))
   return v
 }
-function avvicina(c, o, occhio, seduto) {
+function avvicina(c, o, occhio, seduto, ritorno) {
   c.normale ??= o.userData
   const r = raggiAbito[qualita.nome]
   if (!r || !occhio) { o.userData = c.normale; return }
   const d2 = o.position.distanceToSquared(occhio)
-  if (d2 < (r + 3) ** 2) c.abito ??= vestizione(c)
+  if (d2 < (r + 3) ** 2) c.abito ??= vestizione(c, ritorno)
   const vicino = c.abito?.dettaglio
   const limite = r + (o.userData === vicino ? .58 : 0)
   o.userData = vicino && d2 < limite * limite && seduto < 1 ? vicino : c.normale
@@ -101,6 +103,7 @@ export class Figuranti {
       this.gente = [metti(gg, GENTE, FILE)]; this.gente[0].customDepthMaterial = BUIO
     } else this.gente = []
     this.piedi = [] // chi cammina davvero: maglie coi fotogrammi del passo
+    this.ritorno = []
     const cammina = (g) => { const o = new THREE.Mesh(g, materialeGente); o.visible = false; o.castShadow = o.receiveShadow = true; this.gruppo.add(o); return o }
     if (this.cabine) this.pronti = Promise.all(POSTI_CABINA.map(passeggero)).then(maglie => {
       this.portasci = new Portasci(this.gruppo, maglie)
@@ -109,13 +112,21 @@ export class Figuranti {
         o.userData = { con, senza: senzaSci(con) }
         return o
       })
+      // I due posti vicino alla porta. Fra due coppie in discesa passano
+      // almeno tre cabine anche quando il numero fisico riparte da zero.
+      for (const i of ORDINE_CABINA.slice(0, 2)) {
+        const con = maglie[i], o = cammina(con)
+        o.userData = { con, senza: senzaSci(con, true) }
+        this.ritorno[i] = o
+      }
     }).catch(e => console.warn('[imbarco]', e))
     const chi = imp.nome.length % 2 ? 1 : 3; this.addetto = cammina(F.camminatore(chi, 1)); this.vesti = [this.addetto.geometry, null]; setTimeout(() => { this.vesti[1] = F.camminatore(chi, 0) }, 3000 + imp.nome.length * 90) // a due passi da te è fatto più fine
   }
 
-  oscillazione(i, matrice, yaw, t) {
+  oscillazione(i, matrice, yaw, t, pieno) {
     const pendola = this.pendole[i] ??= new Pendola()
     pendola.leggi(matrice, yaw, t)
+    pendola.pieno = pieno
   }
 
   /** Coordinate di stazione → mondo. */
@@ -152,7 +163,11 @@ export class Figuranti {
     for (const [j, p] of [[i, 1 - f], [(i + 1) % 6, f]]) if (j) w[j - 1] += p * (1 - fermo)
     w[5] = fermo
   }
-  nascondi() { if (this.n === 0) return; this.n = 0; this.filaVicina?.nascondi(); for (const o of this.gente) { o.count = 0; o.visible = false } for (const o of this.piedi) o.visible = false; this.addetto.visible = false }
+  nascondi() { if (this.n === 0) return; this.n = 0; this.filaVicina?.nascondi(); for (const o of this.gente) { o.count = 0; o.visible = false } this.nascondiBanchine(); this.addetto.visible = false }
+  nascondiBanchine() {
+    for (const o of this.piedi) o.visible = false
+    for (const o of this.ritorno) if (o) o.visible = false
+  }
 
   /** `t` è il tempo del convoglio, `ora` quello vero; (x, z) chi guarda; tuo: ci sei seduto tu. */
   muovi(x, z, t, ora) {
@@ -229,35 +244,54 @@ export class Figuranti {
   /** Cabinovia: quattro per volta, entrano mentre la cabina passa piano lungo il marciapiede. */
   conCabine(W, K, t, capo) {
     if (!this.piedi.length) return
-    const i = this.imp, valle = capo === 'valle', s = valle ? -.2 : i.L - 1.2
-    const quando = K.quando(s - K.da), velocita = K.passo(s)
-    const fune = i.quota(valle ? 3.4 : i.L - 3.4)
-    for (const o of this.piedi) o.visible = false
-    const primo = valle ? Math.ceil((t - quando) / K.ogni) : Math.floor((t - quando) / K.ogni)
+    this.nascondiBanchine()
+    const valle = capo === 'valle', fune = this.imp.quota(valle ? 3.4 : this.imp.L - 3.4)
+    this.banchina(W, K, t, fune, valle, false)
+    // Le linee di solo studio possono non avere un ramo di ritorno.
+    if (K.semi && K.lungo) this.banchina(W, K, t, fune, !valle, true)
+  }
+  banchina(W, K, t, fune, entra, ritorno) {
+    const i = this.imp, s = entra ? -.2 : i.L - 1.2
+    const d = ritorno ? K.lungo + K.semi + K.a - (i.L - s) : s - K.da
+    const quando = K.quando(d), velocita = K.passo(s)
+    // Sulla soglia la scelta fra corpo seduto e corpo in movimento
+    // spetta alla stessa vettura che ha già messo i suoi sci sulle ante.
+    const fase = (t - quando) / K.ogni, intera = Math.round(fase)
+    const esatta = Math.abs(fase - intera) < 1e-9
+    const primo = esatta ? intera : entra ? Math.ceil(fase) : Math.floor(fase)
     for (let q = 0; q < 2; q++) { // le due cabine che contano: la prossima e quella dopo, o le ultime due arrivate
-      const c = valle ? primo + q : primo - q, tau = valle ? quando + c * K.ogni - t : t - quando - c * K.ogni, quanti = equipaggio(i, c)
-      if (!quanti || tau < 0 || tau >= (valle ? 2 * K.ogni : 13)) continue
-      const veicolo = this.pendole[veicoloDi(K, c)]
+      const c = entra ? primo + q : primo - q, indiceCabina = veicoloDi(K, c)
+      const quanti = ritorno ? caricoRitorno(indiceCabina) : equipaggio(i, c)
+      if (!quanti || i.persi?.has(indiceCabina)) continue
+      const tau = esatta ? q * K.ogni : entra ? quando + c * K.ogni - t : t - quando - c * K.ogni
+      if (tau < 0 || tau >= (entra || ritorno ? 2 * K.ogni : 13)) continue
+      const veicolo = this.pendole[indiceCabina]
+      if (!tau && veicolo?.t === t && veicolo.pieno) continue
       // Se due cabine di seguito hanno passeggeri, chi aspetta la seconda
       // lascia spazio agli sci in spalla della prima fila. Si usa il tempo
       // del percorso anche per il passo, senza cambiare la soglia d'imbarco.
-      const fila = valle && q && equipaggio(i, c - 1) ? 2.2 * smooth(K.ogni, K.ogni + 5.4, tau) : 0
+      const fila = !ritorno && entra && q && equipaggio(i, c - 1) ? 2.2 * smooth(K.ogni, K.ogni + 5.4, tau) : 0
       for (let j = 0; j < quanti; j++) {
         const indice = ORDINE_CABINA[j], posto = POSTI_CABINA[indice] // prima i due accanto alla porta
-        const o = this.piedi[indice + (tau >= K.ogni ? 4 : 0)]
-        const m = allaPorta(posto, j, valle, tau + fila, velocita)
+        const o = ritorno ? this.ritorno[indice] : this.piedi[indice + (tau >= K.ogni ? 4 : 0)]
+        const m = allaPorta(posto, j, entra, tau + fila, velocita)
+        if (ritorno) {
+          if (!m.sci && veicolo?.t !== t) continue // vettura fuori campo o già in sagoma
+          if (!entra && !uscitaValle(m, j, tau)) continue
+        }
         const p = W(m.x, m.z, m.su)
         p[1] += (fune + posto.y - p[1]) * m.aBordo
         o.scale.setScalar(1 - (1 - posto.scala) * m.aBordo)
         this.passo(o, p, m.giro, m.strada + j * .31, 0)
         veicolo?.applica(t, o.position, o.quaternion, m.aBordo)
-        avvicina(this.portasci.coppie[indice], o, this.portasci.occhio, m.siede)
+        const coppia = this.portasci.coppie[indice]
+        avvicina(ritorno ? coppia.ritorno : coppia, o, this.portasci.occhio, m.siede, ritorno)
         o.geometry = m.sci ? o.userData.con : o.userData.senza
         const w = o.morphTargetInfluences
         for (let k = 0; k < 5; k++) w[k] *= 1 - m.siede
         w[6] = m.siede
         if (m.sci) this.portasci.inSpalla(indice, o)
-        else if (veicolo?.t === t) this.portasci.scambio(indice, o, veicolo.matrice, m.trasporto, m.presa)
+        else if (veicolo?.t === t) this.portasci.scambio(indice, o, veicolo.matrice, m.trasporto, m.presa, ritorno)
       }
     }
   }

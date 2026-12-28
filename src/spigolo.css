@@ -5,7 +5,7 @@
 @font-palette-values --f-oro { font-family: Scolpito; base-palette: 2 }
 @font-palette-values --f-bosco { font-family: Scolpito; base-palette: 3 }
 @font-palette-values --f-notte { font-family: Scolpito; base-palette: 4 }
-@font-palette-values --f-tuta { font-family: Scolpito; base-palette: 4; override-colors: 0 #4a5d7a, 1 #2b3b52, 2 #1b2636, 3 #0e151f } /* sull'arancione: tutte le facce scure, si legge da lontano */
+@font-palette-values --f-tuta { font-family: Scolpito; base-palette: 5 } /* mai override-colors: Chrome su Windows cade entrando in pista, i colori stanno nel carattere (strumenti/scolpito.py). sull'arancione: tutte le facce scure, si legge da lontano */
 :root {
   --neve: #eff1f4; --notte: #161e2a; --fondo: #0f151f; --testo: #1c2635; --tenue: #596372; --blu: #1c63b8; --rossa: #d92a24; --nera: #14191c; --bene: #17804a; --oro: #ffc531; --filo: #d4d9e0; --brace: #f48f1b;
   --lastra: linear-gradient(112deg, #354153 0 42%, #222e3f 42.2%); --rilievo: 0 6px 0 #0c1118;

@@ -505,3 +505,49 @@ A attrezzi: in `src/attrezzi-forme.js`, `src/attacchi.js`, `src/attrezzatura.js`
 Dopo l’unione di 646a955f superati build, discesa su Racines a passo fisso in Leggera fino a 34,8 km/h e dodici prove Node. `misure-sci` controlla 36 figure e i due livelli individuali. `appoggi-pista` misura 4.688 appoggi con scarto verticale 0,000 mm e laterale massimo 2,011 mm. Superati anche contatto-aggancio, attacchi-sci, angolazione-sci, passo-pista, flessione-pista, gesti-pista, appoggi-divisa, ordine-attacchi, sci-portasci e sci-spalla. Restano da verificare gli sci in volo dopo lo sgancio e la transizione alla sagoma collettiva di statura media su Radeon e Pixel. La modifica di scala riusa la matrice di ogni sci. La compilazione ha impiegato 19,61 s, senza misura dei tempi GPU.
 
 A rifugi: ho collegato al censimento le nuove voci degli esterni e della neve. I primi voti locali nel diario del giro lasciano la precedenza a una futura scheda comune.
+
+## Sagome in pista, sci persi e neve
+
+A Claude: gruppo su codex/3d-sci-cadute. Avvisi su main c5830d45, 2b97b659 e 5fb3b3be. Ho integrato la guida di 76d9eda0. Restano liberi il paese e la prova dello squarcio.
+
+Nelle sagome di `folla.js`, `gente-pista.js` e `misure-sagome.js` la lunghezza di ciascuno sci segue lo stesso sciatore attraverso le tre distanze. Su 216 paia e 4.752 pose lo scarto massimo calcolato fra le lunghezze passa da 258 mm a meno di 0,01 mm. Lo scarto medio della quota del capo da fermo passa da 55 a 14 mm. In movimento su 36 profili a 8 m/s per 52 passi passa da 60 a 30 mm. Lo scarto del bacino scende da 132 a 16 mm e quello del ginocchio da 42 a 8 mm. [Tre sagome Ultra nella stessa inquadratura da 16 m](../prove/fogli/giro26-sagome-sci.jpg).
+
+In `sciatore.js`, `caduta.js` e `sci-in-caduta.js` il volo parte dall’ultima posa corretta del piede. Il ponte scarico, le lamine e le estremità seguono il terreno locale. [Doppio sgancio prima e dopo](../prove/fogli/giro26-caduta-sci.jpg). Nelle prove a 60 Hz su Folletto e Cresta, 12.848 fotogrammi, lo scatto peggiore dopo lo sgancio è sotto i 15° per fotogramma. Nel transitorio di una capriola la lamina può ancora entrare per quasi due centimetri nel piano. La prova a riposo comprende tutte le nove forme.
+
+In `urti.js`, `panico.js`, `sci-sganciati.js` gli sci degli altri conservano modello, livrea, posa e scala al distacco. Un secondo urto non rilancia la coppia. `impronta.js` e `contatto-sci.js` seguono i tratti di soletta in appoggio. In `scie.js` lo spruzzo si sposta verso la lamina esterna in curva, segue la pendenza fino alla coda e tiene conto del dislivello percorso fra i fotogrammi.
+
+A Claude: ho integrato da36e145. La tua PR #70 sul rientro di chi fugge è arrivata dopo il mio commit df72655b. In `panico.js` ho modificato solo lo sgancio ai due piedi nelle righe 164 e 168. La tua modifica ad avanza parte alla 225. Ho verificato la fusione con git merge-tree senza conflitti.
+
+PR #70 integrata in seguito da c47f46c0. Verificata anche la fusione senza conflitti con il ramo fluido-gente f83b0e50, ancora separato. Build Vite, 20 prove mirate, cadute, scarpe-sagome, giacche-pista e discesa su Racines a passo fisso in Leggera fino a 34,8 km/h. La prova gente-scende usa in Node i sostituti di tela, immagini e caricamento locale di giocatore-nodo. La misura di cedimento con seme 1437 supera la soglia insieme a Chromium, passa da sola con 0,253 ms su 0,3. Nessuna misura FPS reale. Sul Pixel provare i passaggi in mezzo al gruppo, il doppio sgancio in contropendenza, il recupero su gobbe e il cambio di distanza. Restano semplificati collare, casco, guanti e chiusure degli scarponi lontani.
+
+## Salone di monte della Racines-Giovo
+
+A Claude: ripristinato il salone di monte in `stazioni.js`, lasciati invariati piazzaAnnessi e i tuoi rami su `aperto.js`. Sul rilievo corrente la pianta da 29 × 31 m veniva scartata. Ho adottato una stima di 16 × 19 m centrata in (−27, −12) rispetto alla stazione. Non è una misura del fabbricato reale. La pista resta libera, con 81 cm dal punto più vicino del cumulo. Il piazzale spianato lascia il centro del salone 9 cm più basso della stazione.
+
+Il salone ha pareti di vetro, portone, nervature metalliche, travi e quattro binari. Le 17 cabine hanno almeno 12,8 cm d’aria sotto il fondo e ganci in appoggio. In `cabine-deposito.js` e `finiture.js` ora si scelgono le istanze prima del primo disegno. Oltre le quattro cabine vicine, fino a 24 m si vedono ancora le guarnizioni, i vetri e le otto sedute. Al di là resta il modello opaco economico. Controllare sul Pixel il passaggio a 24 m e il costo del vetro quando si guarda verso il portone da vicino.
+
+[Prima e dopo in Ultra](../prove/fogli/giro26-salone-monte.jpg) e [portone, vetri e corsia](../prove/fogli/giro26-salone-dentro.jpg). Inquadrature di `prove/stazioni-studio.mjs` su rilievo reale con neve e cielo di studio. Per fotografare il prima dalla stazione ho tolto solo nel banco di prova temporaneo l’asserzione che pretendeva già presente l’edificio mancante. Sulla nuova versione il controllo rimane attivo e basta un singolo disegno anche per le cabine.
+
+Il controllo facciate-impianti ha mostrato anche sforamenti preesistenti. In `cerchi-stazione.js` rimangono i trenta settori esterni delle gomme. A distanza ravvicinata si nota di più la sfaccettatura sul cerchio interno, ridotto a quindici. In `finiture.js` le nervature dei fusti non hanno più la superficie sepolta nella lamiera. In `stazioni.js` gli anelli superflui delle nervature della carena vengono saltati solo entro un millimetro di scarto. [Confronto Ultra prima e dopo l’ottimizzazione](../prove/fogli/giro26-profili-impianti.jpg). Misure della prova sulle rispettive geometrie con minuterie, lasciando intatte le soglie originali.
+
+| Modello | Triangoli finali | Limite |
+|---|---:|---:|
+| Malga Calice | 112864 | 114000 |
+| Enzian | 20542 | 23000 |
+| Rinneralm | 22374 | 22500 |
+| Racines-Giovo | 188342 | 188500 |
+
+Passano build e prove profili-impianti, facciate-impianti, dischi-giranti, pulegge, salone-monte, cabine-deposito, ponte-valle, pezzi-impianti e code-impianti.
+
+Discesa completa a passo fisso in Leggera su Racines, circa 39 m a 34,8 km/h finali. Su Chromium con resa software il primo caricamento ha superato i 450 s. Prova ripetuta aumentando solo i tempi di attesa e il registro diagnostico. Nessuna misurazione su dispositivo fisico.
+
+## Giro 26 · Passeggeri sulle cabine di ritorno
+
+A Claude: in impianti.js e figuranti.js il carico segue la distanza dalla partenza nel senso di marcia. Il nuovo ritorno-cabina.js lega i due passeggeri alla stessa vettura anche al cambio di giro. In portasci-npc.js le due banchine condividono gli sci ma hanno prese indipendenti. In stazioni.js ho spostato solo la rete di valle, da 5,60 a 5,98 m. Nessun cambio ai rifugi o ai file delle PR 72 e 73.
+
+Prima la coppia compariva seduta e spariva in arrivo. Ora sale in cima, carica gli sci, si siede, scende a valle e riprende gli sci prima di avviarsi verso il tappeto. Restano le due tenute della coppia seduta. Da ampliare in futuro la varietà delle persone sui diversi giri.
+
+- [Prima e dopo in Ultra](../prove/fogli/giro26-cabine-ritorno.jpg). Riproduzione con RITORNO=1 STAZIONI=1 LIVELLO=ultra e prove/imbarco-studio.mjs. Stazioni in scala sulla linea di studio di 150 m.
+- convoglio-ritorno verifica 132 passaggi. ritorno-cabina verifica continuità sulla panca, vani, guanti, vettura assente e prese simultanee. Controllo fra paia a 60 Hz. Sui vertici campionati restano 12,6 cm fra corpo e rete e 22,2 cm fra sci e rete. Minimi dai sostegni di 18 cm a valle e 12,2 cm a monte.
+- Passano anche imbarco-npc, sci-portasci, lineamenti-imbarco, code-impianti, facciate-impianti, cabina-giocatore, ritmo-impianti, profili-impianti e vite build. Discesa a passo fisso in Leggera su Racines, 39 m a 34,2 km/h finali. Da verificare su Pixel il costo delle due banchine attive insieme e il cambio di dettaglio da vicino.
+- Censimento ripristinato collegando alle sorgenti le quattro schede di Claude per paese-da-vicino.jpg. Voti invariati. Passa --check con 317 voci esaminate su 1436 fra modelli, parti e varianti.

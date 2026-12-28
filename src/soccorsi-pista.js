@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { FERMO } from './folla.js'
 import { preparaFigure, corpoDi } from './figure-azione.js'
-import { mosseSoccorso, QUANTE_S, S as P } from './figure-soccorso.js'
+import { QUANTE_S, S as P } from './figure-soccorso.js'
 import { geometriaGente, materiaGente, sceltaGente } from './attrezzi-gente.js'
 import { geometriaBastone } from './attacchi.js'
 import { akja } from './macchine.js'
@@ -204,7 +204,7 @@ class Squadra {
 export class Soccorsi {
   constructor(G) { this.G = G; this.lista = []; this.sci = []; this.conto = 0; this.attesa = fra(12, 30); this.forme = { soccorso: { get: (k) => this.mappa.get(k) } }; this.mappa = new Map(); this.squadra = new Squadra(this); this.t = 0; this.caduta = -99 }
   /** Le figure senza sci si cuciono a poco a poco, quando il resto è pronto. */
-  prepara() { if (this.preparo) return; this.preparo = true; const C = CORPI_SOCCORSO.map((c) => [c, corpoDi(c)]); preparaFigure(C, mosseSoccorso, this.mappa, () => this.G.chiusa === true).then(() => this.cuce()).then(() => (this.pronti = true)).catch((e) => console.warn('[soccorsi]', e)) }
+  prepara() { if (this.preparo) return; this.preparo = true; const C = CORPI_SOCCORSO.map((c) => [c, corpoDi(c)]); preparaFigure(C, 'soccorso', this.mappa, () => this.G.chiusa === true).then(() => this.cuce()).then(() => (this.pronti = true)).catch((e) => console.warn('[soccorsi]', e)) }
   /** Gli sci di chi può fermarsi, uno per volta: cucirli quando servono faceva perdere tre quadri. */
   async cuce() { materiaGente(); for (const id of new Set(this.G.lista.filter((n) => !n.bimbo).flatMap((n) => { const A = sceltaGente(n.i * 5 + 2, false); return n.tavola ? [A.sci, A.tavola] : [A.sci] }))) { await new Promise((r) => setTimeout(r, 30)); if (this.G.chiusa === true) return; geometriaGente(id, 'medio'); if (!id.startsWith('t-')) asta(id) } this.squadra.costruisce() }
   ha(n) { return !!this.pronti && !n.bimbo && this.mappa.has(`${n.taglia ?? this.G.F.corpoPista(n.i)}:2`) }
