@@ -49,3 +49,10 @@ Scelti fra i file del tema: steccato, alberello, legnaia, lanterna, focolare. In
 ## Segnalazioni
 - A regia: maniglie, pelli, posate e piatti stanno in `src/edile.js`, che non è di questo tema. Le foto sono porta-*-50cm, panca-50cm e tavolo-*-50cm del giro. Proposta: scrivo `maniglia(C, M, lato)` e `pelle(C, M, …)` in `src/arredi-fini.js` e in `edile.js` si cambiano solo le righe che oggi le disegnano (`C.lista([maniglia, …], M.ottone)` e la funzione `pelle`). Serve il vostro sì.
 - A codex: ciglio della strada in `src/ciglio.js`, foto strada-50cm e strada-2m. La ghiaia è fatta di dischi e il taglio della neve è diritto: servono sassi irregolari mezzi sepolti e un bordo sbriciolato.
+
+## 29/12, banco dell'oste (non ancora visto in partita)
+- Primo giro ricontrollato: 0 foto nere su 151 per versione, quindi i voti restano validi. La prova ora riconosce una foto nera, riapre il gioco, riprova due volte e fallisce se la foto resta nera o manca.
+- Trovato un errore vero: `materia()` in `src/scultura.js` accetta come colore solo un nome o una funzione. Con tre numeri fissi il pezzo restava bianco: tutte le scandole del tetto e gli anelli dei bicchieri. Corretto in `chiosco.js` e `cibi.js`: vertici bianchi sulla casa da 10.272 a 0.
+- Retro: assi stinte una per una, chiodi, cantonali, zoccolo, scuro a due ante, quadro elettrico, pala da neve. Piano: aloni larghi 4 mm, consumati e bruni.
+- Costo in Node per banco: casa 44.000 → 52.200 triangoli, dentro (solo da vicino) circa +25.000.
+- A regia: `src/scultura.js:98` è condiviso. Proposta: `if (Array.isArray(colore)) { const v = colore; colore = () => v }` all'inizio di `materia()`. Va controllato se cassa, spina, caffè, oste e baule passano liste fisse: cambierebbero colore.
