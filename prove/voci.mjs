@@ -726,7 +726,7 @@ assert.equal(dette.length,dettePrima)
 ok('Undici salti, un solo attrezzo pronto, nessun richiamo tardivo anche a rete ferma')
 
 const { MISSIONI, FINALI } = await import('../src/trama.js')
-for (const {titolo} of [...MISSIONI.filter(m=>!m.tappe.some(t=>t.finale)), ...Object.values(FINALI)]) {
+for (const {titolo} of [...MISSIONI.filter(m=>!m.capitolo && !m.tappe.some(t=>t.finale)), ...Object.values(FINALI)]) {
   const chiave = titolo + '. Fatta!'
   assert.deepEqual(segmenti(chiave),[chiave])
   assert.equal(indice.frasi[chiave][0][0],'premi')
@@ -756,7 +756,7 @@ const radio = [
 // L'elenco non deve restare indietro: ogni battuta qui sopra è ancora scritta nel gioco.
 const scritte = ['storia','imprese'].map(f=>readFileSync(new URL('../src/'+f+'.js',import.meta.url),'utf8')).join('')
 for (const t of [...rifiuto,...ripresa,...radio]) assert.ok(scritte.includes("'"+t+"'"),'non è più nel gioco: '+t)
-const castStoria=[...new Set(MISSIONI.map(m=>m.chi))].map(id=>PERSONE[id])
+const castStoria=[...new Set(MISSIONI.filter(m=>!m.capitolo).map(m=>m.chi))].map(id=>PERSONE[id])
 const incaricati = PASSANTI.filter(chi=>indice.frasi[chi.id+'/'+domande[0]])
 assert.ok(incaricati.length)
 let nIncarichi=0

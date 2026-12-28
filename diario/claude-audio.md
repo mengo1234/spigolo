@@ -1,6 +1,6 @@
 # Claude · audio (tema H)
 
-Ramo `claude/spigolo-audio`, base 091a19df. Quello che segue è **misurato** in Node, fuori dal gioco. Nessuno ha ancora ascoltato questi suoni in partita: i voti a orecchio li dà Fabio.
+Ramo `claude/spigolo-audio`, base 091a19df. Quello che segue è **misurato**: in Node e, dove scritto, nella registrazione vera dei Mac. Nessuno ha ancora ascoltato questi suoni: i voti a orecchio li dà Fabio.
 
 ## Da ascoltare
 `prove/ascolto-audio/index.html` (si apre con un doppio clic): quattro confronti prima/dopo della discesa e dieci voci: nove attuali e nuove affiancate, più Bomba in tre timbri.
@@ -21,13 +21,22 @@ Uscita = livello medio / picco in dB dopo il compressore simulato. Ripetizione: 
 | Discesa di 42 s | tutto insieme | | picco vicino al limite, 8 scatti | -22,7/-1,7 | -24,2/-2,9, 0 scatti | | |
 | Stacco | salto | inciso | identico ogni volta 1,00 | -31,6/-10,7 | mai uguale: -0,03 | 5 → 7 | |
 | Caduta | botta | inciso + note | quasi identica 0,92 | -22,7/-6,6 | 0,22 | 5 → 7 | |
-| Ruggito dello yeti | caccia | due onde + soffio | identico 0,95, 38 gradini d'onda | -17,7/-4,1 | -20,0/-6,8, mai uguale, gradini rimasti | 4 → 5 | sembra un sintetizzatore, da rifare |
+| Ruggito dello yeti | caccia | corde rotte + gola + valle | prima identico 0,95 e da sintetizzatore | -25,0/-3,5, dura 1,0 s | -18,5/-2,8, dura 3,4 s con l’eco | 4 → 7 | se fa paura |
 | Atterraggio | salto | inciso + note | dava il picco della discesa | -21,3/-2,1 | -25,6/-5,7 | 6 → 7 | |
 | Pedana, gettone, premio, segreto | giochi | note | uguali apposta | -28…-30 | non toccati | 6 | se stancano |
 | Ululato, ringhio | notte | onde + eco | ululato simile 0,68 | -20,7 / -19,4 | non toccati | 6 | |
 | Urti, rami | ostacoli | note + rumore | rami deboli: -39 | -20…-39 | non toccati | 6 | |
 | Voci incise | ovunque | Supertonic 3, 4890 battute, 153 minuti | sotto | | non toccate | 6 | naturalezza |
-| Musica dei rifugi, motori, armi, animali | | | non misurati in questo giro | | | | |
+| Motoslitta | guida | scoppi irregolari, scarico, meccanica | era un dente di sega filtrato | -24,1/-9,3 | -18,8/-7,5 | 4 → 7 | motore o sega elettrica |
+| Gatto delle nevi | guida | come sopra, sei cilindri | come sopra | -20,9/-7,7 | -17,3/-7,0 | 4 → 7 | se pesa |
+| Elicottero | ricercato | pale + rumore | dente di sega a 26 Hz | -18,6/-8,0 | -19,7/-4,8 | 4 → 7 | |
+| Sparo vicino | armi | rumore + petto + sette ritorni | 12 campioni saturi, copia quasi identica 0,97 | -28,7/+1,4 | -30,6/-1,8, 0,68, coda 2,4 s | 4 → 7 | se è troppo più basso |
+| Sparo a 220 m | armi | come sopra | eco assente: finiva in 0,25 s | -46,7/-19,2 | -44,3/-20,0, coda 2,3 s | 3 → 7 | |
+| Esplosione | granate | come sopra | uguale 0,99 | -25,7/-0,4 | -27,6/-3,0, 0,87 | 5 → 7 | |
+| Aereo | evento | elica + riflesso sulla neve + aria | ripiego a due note, quasi muto | -36,5/-17,6 | -20,0/-6,8 | 3 → 7 | se copre troppo |
+| Eventi, ronzio dei pali | montagna, storia | nuovi | non esistevano | | -32,0/-2,3 · -21,4/-4,1 | 7 | |
+| Musica dei rifugi | festa | sei brani incisi | tutti fra -20,8 e -20,6 LUFS, dinamica 1,0-1,4: pari ma piatta. Ogni brano è un giro di 29 s suonato due volte | non toccata | | 5 | se stanca |
+| Animali | bosco | onde | non misurati | | | | |
 
 ### Voci, 4890 battute misurate una per una (`strumenti/misura-voci.mjs`)
 - A posto: nessuna satura, livello fra -21,9 e -17,2 dB, silenzio in testa 40 ms di mediana.
@@ -39,6 +48,10 @@ Uscita = livello medio / picco in dB dopo il compressore simulato. Ripetizione: 
 - `src/strati-discesa.js` (nuovo): ogni strato pesca pezzi a caso da una traccia di sei secondi e li sfuma. Volume, timbro e fittezza seguono velocità, spigolo, carico, sbandata, fresca, ghiaccio, tavola. La trama della pista segue i metri percorsi.
 - `src/chi-parla.js` (nuovo): musica, vento e neve si abbassano finché parla almeno una bocca. Prima un passante interrotto poteva rialzarle mentre parlava il maestro, e vento e neve non si abbassavano mai (ora -5 dB).
 - `voce.js`: una frase con una sola registrazione non riparte entro 6 secondi. `voci-vicine.js`: un muro in mezzo la rende più bassa e scura; un tronco no, sotto i 6 metri mai.
+- `src/scoppi.js` (nuovo): file di scoppi per motori, elica e pale. Le tracce si preparano una per volta appena parte l'audio. `guida-suoni.js` non era assegnato e non è nell'elenco del tema N (mezzi): riscritto con la stessa interfaccia.
+- `armi-suoni.js`: ogni sparo varia e i versanti rispondono con sette ritorni sempre più scuri. Il ritardo fisso `valle()` non c'è più.
+- `src/ruggito.js` (nuovo). `src/montagna-suoni.js` (nuovo): ascolta `motore`, `aereo`, `paracadute`, `pacco`, `marmotta`, `fiaccolata`, `vassoio`, `ronzio`. Lo accende `voci-eventi.js`: `main.js` non cambia.
+- `regia.js`: Bomba ha il suo interprete anche fuori scena. `prove/voci.mjs` salta le missioni con `capitolo`.
 - `effetti-neve.js` non era assegnato a nessuno: una riga, l'altezza dello stacco.
 
 ## Costo e ritardo (Node, PC di Fabio, con più prove insieme)
@@ -48,8 +61,19 @@ Uscita = livello medio / picco in dB dopo il compressore simulato. Ripetizione: 
 
 ## Prove
 - `node prove/audio-discesa.mjs [versione] [cartella wav]`: livelli, saturazione, scatti, ripetizioni, attacco. Con la versione vecchia misura senza limiti.
+- `node prove/audio-mondo.mjs [versione] [cartella wav]`: motori, spari, yeti, aereo, eventi, ronzio, e l'arrivo dei fatti dal bus vero. Riuscita. Prima traccia di un motore: 3-14 ms sul PC, telefono non misurato.
 - `node prove/regia-voci.mjs`, `node prove/voci.mjs`, `node prove/identita-voci.mjs`, `node prove/misure-neve.mjs`: riuscite.
-- `prove/spigolo-audio.mjs prima|dopo`: per il Mac. Controllata solo la sintassi, **mai eseguita**: serve un browser. Lascia in `USCITE` i WAV della stessa discesa e di 20 secondi di partita, più un JSON.
+- `prove/spigolo-audio.mjs prima|dopo`: per il Mac. Riuscita nel giro 52399600922 (prima main 7d16bf23, dopo ab834a5c). La parte `mondo` (motori, spari, yeti, aereo, eventi) è aggiunta dopo: controllata solo la sintassi, **mai eseguita**.
+
+### Registrazione vera, giro 52399600922
+| | Livello / picco | Scatti | Ripetizione | Larghezza |
+|---|---|---|---|---|
+| Partita di 20 s, prima | -34,1/-18 | 0 | 0,96 ogni 2,6 s | 0 |
+| Partita di 20 s, dopo | -31,0/-4 | 0 | 0,04 | 0,18 |
+| Discesa di 42 s in Chrome, prima | -23,4/-3,3 | 5 | 0,86 | 0,01 |
+| Discesa di 42 s in Chrome, dopo | -24,9/-5,3 | 0 | 0,03 | 0,34 |
+
+Il picco a -4 è una voce a 12,5 s (altezza mobile fra 120 e 290 Hz), assente nell’altra partita: sta 13-16 dB sopra il vento. A velocità bassa vento e neve stanno a -40/-33 dB medi. `scia()` 19 → 40 µs, avvio 40 → 62 ms sul Mac. Il giro è a ab834a5c: motori, armi, yeti ed eventi **non** ci sono ancora.
 
 ## Voci di prova incise (28/12, dopo il sì di Fabio)
 - Supertonic 3 dalla pagina ufficiale di Supertone, versione `3cadd1ee`, licenza Open RAIL-M, circa 401 MB. Dimensioni e impronte dei file grandi verificate. Pacchetto `supertonic` 1.3.1 in un ambiente separato.
@@ -61,9 +85,14 @@ Uscita = livello medio / picco in dB dopo il compressore simulato. Ripetizione: 
 - **Nessuna voce del gioco è cambiata.** Si sostituisce solo dopo la scelta di Fabio.
 
 ## Per le altre chat
-- A aereo: non ho trovato fatti pubblicati nel tuo ramo. Proposta: `vivo.manda('aereo', { fase:'arriva'|'sopra'|'via', x, y, z, v })` a ogni cambio di fase, `vivo.manda('sgancio', { x, y, z })`, `vivo.manda('paracadute', { x, y, z })`, `vivo.manda('pacco', { x, z, esito })`. I suoni li faccio io quando i nomi sono fermi.
+- A aereo: i vostri fatti sono tutti ascoltati, il ripiego tace da solo. Una cosa sola: `fiaccolata` `accesa` e `vassoio` `cade` suonano anche la vostra nota, perché non guardate `d.suonato`. Per me va bene la nota della lanterna; per il bicchiere proponete `else if (d.stato === 'cade') { if (!d.suonato) A.suono?.nota?.(1900, 0.12, 0.10) }`.
+- A trama: il ronzio è pronto. Fatto: `vivo.manda('ronzio', { x, y, z, forza, vicino })`, forza e vicino da 0 a 1, almeno ogni mezzo secondo; i colpi li faccio io e si spegne da solo. In `imprese.js`:
+  - `Ronda.passo`, al posto della riga `if (ultimo && r < 70 …)`: `if (ultimo && r < 70 && (this.colpo = (this.colpo ?? 0) - dt) <= 0) { this.colpo = 0.4; vivo.manda('ronzio', { x: p.x, y: d.y, z: p.z, forza: 1, vicino: 1 - r / 70 }) }`
+  - `Ascolto.passo`: stesso fatto con `x: this.F.x, z: this.F.z, forza: this.sente ? 1 : 0, vicino: forza`, ogni 0,4 s, al posto dei colpi con le note.
+  - `Leggero.passo`, al posto di `this.X.suona('scelta')`: `vivo.manda('ronzio', { x: d.x, y: d.y, z: d.z, forza: 1, vicino: 0.8 })`.
+  - In testa: `import { vivo } from './vivo.js'`. La tinta di Bomba in `regia.js` la metto quando `BOMBA` è su main.
 - A trama: nessun testo inciso, aspetto l'elenco fermo. Bomba oggi non ha una voce sua.
-- A regia: `prove/spigolo-audio.mjs` è pronta per il giro Mac, prima = 091a19df.
+- A regia: `prove/spigolo-audio.mjs` è pronta per un nuovo giro Mac, prima = main 7d16bf23.
 
 ## Resta aperto
-Scelta di Fabio sulle voci, aereo, yeti, musica, motori, armi e animali. Ascolto in partita di tutto.
+Scelta di Fabio sulle voci, musica (più dinamica e più varietà), animali, fatti del tema acqua. Ascolto in partita di tutto.

@@ -405,4 +405,6 @@ Il campione di ascolto `prove/ascolto/toni.mp3` è un estratto delle prese di To
 
 Vento, neve, lamina, raschio, fresca e cassa della tavola sono generati al momento da `src/strati-discesa.js` con rumore matematico. Nessun campione e nessuna fonte esterna.
 
+Motori, elica, pale, spari, ruggito dello yeti, eventi della montagna e ronzio dei pali nascono allo stesso modo da `src/scoppi.js`, `src/guida-suoni.js`, `src/armi-suoni.js`, `src/ruggito.js` e `src/montagna-suoni.js`.
+
 I file in `prove/ascolto-audio` servono solo al confronto: suoni generati dal codice del gioco e ritagli delle voci sintetiche elencate sopra.

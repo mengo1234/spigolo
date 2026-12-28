@@ -1,3 +1,5 @@
+import { prepara } from './scoppi.js'
+import { corde } from './ruggito.js'
 import { Incisioni, canaleMusica } from './incisioni.js'
 import { chiaveBanco, preparaBanco } from './voci-banco.js'
 import { parlaOra } from './chi-parla.js'
@@ -143,6 +145,8 @@ export class Voce {
   }
 
   intorno(S, camera, dt) {
+    this.camera = camera
+    if (!this.tracce && this.suono?.c?.state === 'running') { this.tracce = true; prepara(this.suono.c, [() => corde(this.suono.c)]) }
     if (!this.accesa || this.suono?.c?.state !== 'running') return this.vicine.ferma()
     const salti = S.m && !S.leva && !S.m.leva && (S.giro || S.lezione?.tipo === 'gara')
     this.gesti(salti ? (S.d.attrezzo === 'tavola' ? 'evoluzioni-tavola' : 'evoluzioni-sci') : null)
