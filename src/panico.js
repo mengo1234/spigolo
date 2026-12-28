@@ -1,5 +1,6 @@
 // La paura: ognuno reagisce a modo suo (urla, si accuccia, filma, telefona, scappa), la paura passa da uno all'altro e poi si calma.
 // E chi viene colpito: cade nel verso giusto, scivola quanto vuole il pendio, resta giù, si siede o se ne va zoppicando.
+import { posaRotolo, rotoloPersona } from './ruzzolone.js'
 import { traLaGente } from './passo-gente.js'
 import * as THREE from 'three'
 import { protetto } from './armi.js'
@@ -272,10 +273,10 @@ export class Panico {
       a.yaw = a.yaw0 + limita(scarto, -1.65, 1.65)
     }
     if (a.rotoli) a.versoRotolo ??= a.vx * Math.cos(a.yaw) - a.vz * Math.sin(a.yaw) > 0 ? -1 : 1
-    const R = a.rotoli ? liscio(.35, .35 + .9 * a.rotoli, t) : 0
-    const ang = R * a.rotoli * 2 * Math.PI * (a.versoRotolo ?? 1)
-    if (a.rotoli && R < 1) a.ang = ang
-    this.gente.posa(n, a.x, a.z, a.yaw, 0.03 + a.h); const c = n.corpo; if (a.rotoli && R > 0 && R < 1) { c.rotation.z = ang; c.position.set(0.17 * Math.sin(ang), 0.17 - 0.17 * Math.cos(ang) + 0.12 * Math.sin(Math.PI * R), 0) } else c.position.set(0, 0, 0)
+    this.gente.posa(n, a.x, a.z, a.yaw, 0.03 + a.h)
+    const c = n.corpo
+    if (a.rotoli) a.ang = posaRotolo(c, rotoloPersona(a, t, dt, a.rotoli, a.x, a.z), a.versoRotolo, .12)
+    else c.position.set(0, 0, 0)
     if (a.ribalta) { const g = t < 0.75 ? Math.sin(Math.PI * t / 0.75) * a.ribalta : 0, k = a.come === 'fianco' ? 'z' : 'x', s = a.come === 'avanti' ? 1 : -1; if (k === 'x') { c.rotation.x = s * g; c.position.y += 0.6 - 0.6 * Math.cos(g); c.position.z -= 0.6 * Math.sin(s * g) } else { c.rotation.z += s * a.lato * g; c.position.y += 0.6 - 0.6 * Math.cos(g); c.position.x += 0.6 * Math.sin(s * a.lato * g) } if (!g) { a.ribalta = 0; c.rotation.x = 0 } } else if (!(a.rotoli && R > 0 && R < 1)) c.rotation.z = 0 // i piedi volano via, o la testa va avanti
     // le pose della caduta
     if (a.fase2 === undefined) {

@@ -1,3 +1,4 @@
+import { sopraNeve } from './contatto-arto.js'
 // Lo sciatore 3D. Lo scheletro è ricostruito dalle misure del corpo, con i piedi sempre sugli sci;
 // giacca e pantaloni sono superfici continue ricalcolate a ogni fotogramma, quindi si piegano senza giunture.
 import { primaDelLancio, lancioSci, posaSciLibero } from './sci-in-caduta.js'
@@ -94,10 +95,11 @@ function curva(a, b, c, n, morbido = 0.09, estendi = 0) {
   return Array.from({ length: n }, (_, i) => { const t = i / (n - 1) * (1 + estendi), w = Math.min(morbido, t, Math.abs(1 + estendi - t)); return su(t - w).add(su(t)).add(su(t + w)).divideScalar(3) })
 }
 /** Terza articolazione: dato inizio, fine e le due lunghezze, piega verso `polo`. */
-function piegaIn(a, c, l1, l2, polo) {
+function piegaIn(a, c, l1, l2, polo, minimo = 0) {
   const d = c.clone().sub(a), D = limita(d.length(), 0.05, (l1 + l2) * 0.9995); d.normalize()
   const x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - x * x))
   const n = polo.clone().addScaledVector(d, -polo.dot(d)).normalize()
+  sopraNeve(d, n, a.y + d.y*x, h, minimo)
   return a.clone().addScaledVector(d, x).addScaledVector(n, h)
 }
 
@@ -319,7 +321,7 @@ export class Sciatore {
           const alza = Math.max(0, su - sotto) - su; if (giro > 2 || Math.abs(alza) < 0.004) { P.position.y += alza * k; break } // sale quanto serve perché niente entri nella neve, e ridiscende se il piede si è girato
           su += alza; st.y += alza * k; gi = piegaIn(ank[i], st, COSCIA, TIBIA, polo)
         }
-        if (gi.y < 0.085) gi = piegaIn(ank[i], st, COSCIA, TIBIA, polo.clone().setY(polo.y + 1.2))
+        if (gi.y < 0.085) gi = piegaIn(ank[i], st, COSCIA, TIBIA, polo, .085)
         if (C.fusi) { st.lerp(st0, C.fusi.w[i]); gi = piegaIn(ank[i], st, COSCIA, TIBIA, polo); P.quaternion.slerp(C.fusi.q[i], C.fusi.w[i]); P.position.lerp(st.clone().sub(V(0, SUOLA, TALLONE).applyQuaternion(P.quaternion)), C.fusi.w[i]) } // appena sceso dagli attacchi: lo scarpone lascia piano l'inclinazione che aveva
       }
       ginocchia.push(gi); giriPiede.push(this.piedi[i].quaternion); avantiG.push(V(0, 0, -0.25).lerp(C ? vec(C.gi[i]).normalize().multiplyScalar(0.3) : V(0, 0, -0.25), k))
@@ -365,7 +367,7 @@ export class Sciatore {
       const sp = petto.clone().addScaledVector(assS, i ? 0.172 : -0.172).addScaledVector(su, -0.012), go = sp.clone().addScaledVector(dirB(B['sopra' + l]), 0.285), ma = go.clone().addScaledVector(dirB(B['sotto' + l]), 0.25)
       if (C) { // in caduta le mani vanno a cercare la neve: il braccio si distende fin dove arriva
         const mc = vec(C.m[i]), d = mc.clone().sub(sp); { const l = d.length(); if (l > 0.53 && !(p.pugno && this.atleta)) mc.copy(sp).addScaledVector(d, 0.53 / l); else if (l < 0.27) { if (l < 0.02) d.copy(fronte); mc.copy(sp).addScaledVector(d.normalize(), 0.27) } } /* con la giacca il gomito non si chiude oltre i 120 gradi: di più la manica si accartoccia */ mc.y = Math.max(mc.y, 0.07)
-        const polo = vec(C.g[i]); let gc = piegaIn(sp, mc, 0.285, 0.25, polo); if (gc.y < 0.075) gc = piegaIn(sp, mc, 0.285, 0.25, polo.setY(polo.y + 1.2)); (C.poli_ ??= [])[i] = polo
+        const polo = vec(C.g[i]); const gc = piegaIn(sp, mc, 0.285, 0.25, polo, .075); (C.poli_ ??= [])[i] = polo
         go.lerp(gc, k); ma.lerp(mc, k)
       }
       const presa = C ? 0 : limita(p.presa?.[i] ?? 0, 0, 1)
@@ -388,7 +390,7 @@ export class Sciatore {
     if (A) {
       A.coperto.value = this.capo?.[0]?.visible === false || this.inTesta?.casco.tipo === 'visiera' ? 0 : 1 // senza casco, o con la visiera aperta, si vedono i capelli
       const versi = C && k > 0.999 ? null : [0, 1].map((i) => { const l = i ? 'D' : 'S', w = 1 - limita(p.presa?.[i] ?? 0, 0, 1) - k - kT(i); return w <= 0.001 ? null : { w, sopra: dirB(B['sopra' + l]), sotto: dirB(B['sotto' + l]) } })
-      const J = { versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, poli, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.addosso, coperta: this.neve, pende: limita((p.spigolo ?? 0) / 60, -1, 1) * 0.6 * (1 - k), molle: p.dondolo && { x: (p.dondolo[0].x + p.dondolo[1].x) / 2, z: (p.dondolo[0].z + p.dondolo[1].z) / 2 } }; A.applica(J); if (C && !C.fissi && this.raddrizza(A.gambe, k * (1 - Math.max(...(C.fusi?.w ?? [0]))))) A.applica(J) // in caduta lo scarpone va dove arriva la gamba vera, e la gamba riprende il piede
+      const J = { inCaduta: !!C?.sciVia, versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, poli, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.addosso, coperta: this.neve, pende: limita((p.spigolo ?? 0) / 60, -1, 1) * 0.6 * (1 - k), molle: p.dondolo && { x: (p.dondolo[0].x + p.dondolo[1].x) / 2, z: (p.dondolo[0].z + p.dondolo[1].z) / 2 } }; A.applica(J); if (C && !C.fissi && this.raddrizza(A.gambe, k * (1 - Math.max(...(C.fusi?.w ?? [0]))))) A.applica(J) // in caduta lo scarpone va dove arriva la gamba vera, e la gamba riprende il piede
       const q = A.neve.value; this.gruppo.updateWorldMatrix(true, false); this.zaino.passo(limita((p.tempo ?? 0) - (this.oraZaino ?? 0), 0, 0.05), (p.vento ?? 0) * 18 + (p.vento ? 4 : 0), this.neve ? Math.max(this.neve.busto[1], 0.6 * this.neve.corpo, q.y * 0.25) : Math.max(q.x, q.y * 0.6)); this.oraZaino = p.tempo ?? 0
       this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
     }

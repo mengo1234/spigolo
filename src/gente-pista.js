@@ -1,6 +1,7 @@
 // Gli altri sciatori: seguono le piste ognuno al suo livello, ti schivano se possono, e se li centri cadono e protestano.
 // Ogni tanto si fermano sul bordo, dove spiana: a riprendere fiato, a sistemarsi lo scarpone, ad aspettare qualcuno. Mai sul ripido e mai in mezzo.
 // Qui ci si muove e ci si disegna. Chi pensa è cervello.js; quanti sono e dove nascono affollamento.js; i gruppi gruppi-pista.js; le classi scuola-sci.js; le parole frasi.js e parlata.js.
+import { posaRotolo, rotoloPersona } from './ruzzolone.js'
 import { passaFraIRami } from './palchi.js'
 import { vivo } from './vivo.js'
 import { qualita } from './qualita.js'
@@ -513,16 +514,28 @@ export class AltriSciatori {
     }
   }
 
-  /** Centrato: gira su se stesso, scivola, si rialza, protesta, e poi torna a fare quello che faceva. */
+  /** Centrato: si sbilancia, scivola, si rialza, protesta, e poi torna a fare quello che faceva. */
   caduto(n, dt, d) {
     n.giu += dt; let yaw = n.yawGiu; if (n.resta && n.giu > 1.7 && this.soccorsi.prende(n)) return // questa volta non si rialza da solo
     const C = n.cade ?? CADUTE.mulinello, resta = 1 - n.giu / C.dura
-    if (resta > 0) { const via = C.via * (1 + 0.9 * (n.gelo ?? 0)) * resta ** 2 * dt; n.x += n.fx * via; n.z += n.fz * via } // scivola un poco
-    const R = C.rotoli ? liscio(0.3, 1.45, n.giu) : 0, ang = R * 6.2832 // i ruzzoloni sull'asse del corpo
-    if (R > 0 && R < 1) { n.corpo.rotation.z = ang; n.corpo.position.set(0.17 * Math.sin(ang), 0.17 - 0.17 * Math.cos(ang) + 0.03 * Math.sin(Math.PI * R), 0) } else if (n.corpo.rotation.z) { n.corpo.rotation.z = 0; n.corpo.position.set(0, 0, 0) }
+    if (resta > 0) {
+      // Proietta il peso sulla neve finché c'è scorrimento. Non far
+      // ripartire chi si è già fermato o ha perso solo l'equilibrio.
+      if (Math.hypot(n.fx,n.fz) * resta ** 2 > .3) {
+        const gx = this.altezza(n.x+.5,n.z) - this.altezza(n.x-.5,n.z)
+        const gz = this.altezza(n.x,n.z+.5) - this.altezza(n.x,n.z-.5)
+        const g = 9.81 * dt / (1 + gx*gx + gz*gz)
+        n.fx -= gx*g; n.fz -= gz*g
+      }
+      const via = C.via * (1 + 0.9 * (n.gelo ?? 0)) * resta ** 2 * dt
+      n.x += n.fx * via; n.z += n.fz * via
+    }
     const x = n.x, z = n.z
-    if (n.giu < 2.6) yaw += n.lato * Math.PI * 2 * C.giri * (1 - (1 - Math.min(1, n.giu / 1.25)) ** 2.2) // e gira su se stesso
-    else if (n.giu < 8.5) { // di nuovo in piedi: ti guarda e protesta
+    const r = rotoloPersona(n, n.giu, dt, C.rotoli ?? 0, x, z)
+    // Torsione limitata dalla strada percorsa. Si gira a guardarti
+    // partendo dalla posizione finale, senza scatto quando si rialza.
+    yaw += n.lato * Math.min(1.45, C.giri * 1.4) * (1 - Math.exp(-r.metri / 1.3))
+    if (n.giu < 8.5) {
       const a = Math.atan2(d.x - x, d.z - z); yaw += verso(yaw, a) * liscio(2.6, 3.1, n.giu)
       if (!n.protesta && n.giu > 2.8) { n.protesta = 1; this.mente.rialzato(n) }
     } else {
@@ -532,6 +545,7 @@ export class AltriSciatori {
       return
     }
     this.posa(n, x, z, yaw, 0.03)
+    if (C.rotoli) posaRotolo(n.corpo, r, n.lato, .03)
     this.muovi(n, 0)
   }
 
