@@ -18,7 +18,9 @@ try {
   await p.evaluateOnNewDocument(() => { let s = 127; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647 })
   await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa' && document.body.dataset.vivo")
   await p.evaluate((n) => { const s = __s.scena; s.scegli(n); s.bloccaQualita = true; document.getElementById('giretto').click() }, E.LIVELLO ?? 'ultra')
-  await p.waitForFunction("window.__s.S?.R?.extra?.giochi && document.body.dataset.schermo === 'sci'"); await new Promise((r) => setTimeout(r, 2500))
+  await p.waitForFunction("window.__s.S?.R?.extra?.giochi && document.body.dataset.schermo === 'sci'")
+  await p.waitForFunction("!document.body.classList.contains('sipario')", { polling: 250 }) // la schermata «Preparo Racines» si apre quando i pezzi sono pronti
+  await new Promise((r) => setTimeout(r, 2500))
   const { nomi, manca } = await p.evaluate(async () => {
     const S = __s.S, sc = __s.scena, M = sc.ap, X = S.R.extra, G = X.gare, h = (x, z) => M.altezza(x, z), T = {}, manca = {}
     S.fase = 'foto'; if (sc.guardia) sc.guardia.spenta = true; sc.passo = () => {}; sc.disegna = () => {}; sc.tu.gruppo.visible = false
