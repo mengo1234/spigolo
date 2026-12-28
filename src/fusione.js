@@ -112,10 +112,11 @@ export class Fusione {
     g.deleteShader(v); g.deleteShader(f); if (W.some((w) => !w.program)) { g.deleteProgram(p); return } // uno se n'è andato mentre si cuciva
     const c = { p, W, forme: W.forme, fatti: new WeakSet(), vivi: W.length, quale: -1, dove: g.getUniformLocation(p, 'qualeProgramma'), immagini: [], messe: [] }, posti = new Map(), n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS)
     for (let i = 0; i < n; i++) { const a = g.getActiveUniform(p, i), base = a.name.replace(/\[0\]$/, ''); if (!C.immagini.has(base)) continue; const L = []; for (let j = 0; j < a.size; j++) { L.push(c.immagini.length); c.immagini.push({ dove: g.getUniformLocation(p, a.size > 1 ? `${base}[${j}]` : base), riserva: this.riserva(a.type) }); c.messe.push(-1) } posti.set(base, L) }
+    this.nati = (this.nati ?? 0) + 1 // ogni cucito dà numeri nuovi ai suoi: chi passa da uno piccolo a uno grande ha gli attributi in altri posti, e con lo stesso numero three.js terrebbe i collegamenti vecchi (l'ombra della tuta si allungava)
     this.sciogli(W); this.tutti.push(...W.map((w, k) => { const G = new Gettone(c, k), cambi = [], suoi = w.getAttributes(), lui = this.letti.get(w).attributi; G.solo = w.program; for (const [n, f] of W.forme) if (f && !lui.has(n)) { const l = g.getAttribLocation(p, n); if (l >= 0) G.mancano.push({ n, f, l }) } else if (f && innocuo(f)) { const l = g.getAttribLocation(p, n); if (l >= 0) G.sue.push({ n, f, l }) }
       const attributi = Object.entries(suoi).map(([n, a]) => [a, a.location, g.getAttribLocation(p, n)])
       const giro = (seq, testa) => { for (const u of seq) { const nome = testa === '' ? String(u.id) : /^\d+$/.test(u.id) ? `${testa}[${u.id}]` : `${testa}.${u.id}`; if (u.seq) { giro(u.seq, nome); continue } const base = nome.match(/^\w+/)[0]; cambi.push([u, u.addr, C.immagini.has(base) ? (posti.has(base) ? new Immagine(posti.get(base)) : null) : g.getUniformLocation(p, C.nome(k, nome))]) } }
-      giro(w.getUniforms().seq, ''); return { w, solo: w.program, G, cambi, attributi, id: w.id, idUno: w.id + 1e7 } }))
+      giro(w.getUniforms().seq, ''); return { w, solo: w.program, G, cambi, attributi, id: w.id, idUno: w.id + 1e7 * this.nati } }))
     FUSIONE.cuciti++; FUSIONE.dentro += W.length; (FUSIONE.tempi ??= []).push(Math.round(performance.now() - t)); this.scambia(true)
   }
   /** Gli attributi che questo programma non ha e un altro del gruppo sì: vuoti, ma fatti uguale. Una volta sola per ogni collegamento di vertici. */
