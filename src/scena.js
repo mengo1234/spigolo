@@ -83,17 +83,15 @@ export class Scena {
 
   // ───────── Qualità (src/qualita.js decide, qui si applica)
   get nomeQualita() { return qualita.livello }
-  misure() { const T = TACCHE[this.regola.tacca]; return misura({ Q: LIVELLI[T.nome], k: T.k, dpr: devicePixelRatio, w: innerWidth, h: innerHeight, telefono: this.macchina.telefono, risoluzione: this.risoluzione, upscaling: this.ingrandita ? this.come : 'spento', stretta: this.respiro.stretta, lato: Math.min(8192, this.macchina.trama) }) }
+  misure() { const T = TACCHE[this.regola.tacca]; return misura({ Q: LIVELLI[T.nome], k: T.k, dpr: devicePixelRatio, w: innerWidth, h: innerHeight, telefono: this.macchina.telefono, risoluzione: this.risoluzione, upscaling: this.ingrandita ? this.ingrandisce : 'spento', stretta: this.respiro.stretta, lato: Math.min(8192, this.macchina.trama) }) }
   finezza() { return this.misure().disegna }
   /** Quanta parte dei punti dello schermo si disegna adesso (1 = tutti), nei numeri delle impostazioni: per src/prova-scheda.js. */
   misuraPiena() { return this.finezza() / devicePixelRatio }
   /** Con l'ingrandimento (src/nitidezza.js): quanti punti si mostrano. Sul telefono fino ai suoi; sui monitor da PC anche di più, e il browser li riduce: bordi e rami più netti. */
   finale() { return this.misure().mostra }
   /** Solo se uno lo accende dalle impostazioni. */
-  get ingrandita() { return !!FATTORI[this.come] && this.nitida.pronta }
-  /** «auto»: spento, tranne sulle schede integrate dei PC con Ultra o Estrema scelte a mano. Lì, a tutti i punti, si andava a scatti: i punti li regola `Respiro` (src/risoluzione.js). */
-  get come() { return this.ingrandisce !== 'auto' ? this.ingrandisce : this.macchina.integrata && !this.risoluzione && (this.scelta === 'ultra' || this.scelta === 'estrema') ? 'fluido' : 'spento' }
-  ingrandimento(come) { this.ingrandisce = come; if (FATTORI[this.come]) this.nitida.prepara().then(() => this.applica()); this.applica() }
+  get ingrandita() { return !!FATTORI[this.ingrandisce] && this.nitida.pronta }
+  ingrandimento(come) { this.ingrandisce = come; if (FATTORI[come]) this.nitida.prepara().then(() => this.applica()); this.applica() }
   /** 'auto' o un livello scelto a mano: allora si tocca solo la finezza (e di più solo se soffre il riconoscimento del corpo). */
   /** Durante il conto alla rovescia, a scena ferma: spazio al riconoscimento del corpo. */
   perIlCorpo(ms) { const R = this.regola, prima = R.tacca; if (R.perIlCorpo(ms) !== prima) this.applica(true) }
@@ -101,14 +99,14 @@ export class Scena {
   rifai() { metti(TACCHE[this.regola.tacca].nome); this.applica(true) }
   scegli(nome) {
     const R = this.regola; if (LIVELLI[nome] && !LIVELLI[this.scelta]) this.trovata = R.sicura // la tacca che l'automatico aveva trovato: ci si torna
-    this.scelta = nome; if (FATTORI[this.come] && !this.nitida.pronta) this.nitida.prepara().then(() => this.applica())
+    this.scelta = nome; if (FATTORI[this.ingrandisce] && !this.nitida.pronta) this.nitida.prepara().then(() => this.applica())
     if (LIVELLI[nome]) R.fissa(taccaDi(nome), taccaDi(nome, 0.8), taccaDi(nome)); else { R.fissa(this.trovata ?? R.sicura, 0, this.macchina.telefono ? taccaDi('ultra') : TACCHE.length - 1); this.trovata = null }
     this.applica(true)
   }
   /** I numeri del livello arrivano a chi disegna. Tranquillo: siamo fermi e si può fare tutto adesso; se no un pezzetto per fotogramma. */
   applica(tranquillo = false) {
     const T = TACCHE[this.regola.tacca]; if (qualita.livello !== T.nome || tranquillo) metti(T.nome)
-    const Q = qualita.ora, M = this.mondo, A = this.ap, scala = this.finezza(), su = `${this.ingrandita && this.come + T.nome}${this.risoluzione}` // acceso, come, e per quale livello
+    const Q = qualita.ora, M = this.mondo, A = this.ap, scala = this.finezza(), su = `${this.ingrandita && this.ingrandisce + T.nome}${this.risoluzione}` // acceso, come, e per quale livello
     if (Math.abs(scala - this.scala) > 0.01 || !this.pronto_ || su !== this.eraSu) { this.eraSu = su; const s = this.salta, f = this.c.fov, gia = this.pronto_; this.scala = scala; this.dimensiona(); this.salta = s || !gia; this.pronto_ = true; if (gia && !s) { this.c.fov = f; this.c.updateProjectionMatrix() } }
     if (this.livelloMesso === T.nome && !tranquillo) return
     this.livelloMesso = T.nome
@@ -249,7 +247,7 @@ export class Scena {
     const K = inStacco(this, this.giro.stacco, p, dt), T = !K && inTavola(this, d, p, posa, dt); if (!T && !K) { const q = posaCaduta(posaTrick(p, posa, d.trick), d.caduta); this.tu.applica(d.ritocca?.(q, dt) ?? q) } // src/tavola-scena.js, sopravvivi.js
     this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); if (T) ruzzolaTavola(this.tu.gruppo, d.caduta, this.posaT); giraTrick(this.tu.gruppo, d.trick); cascoVia(this.tu, d, M) // nella neve fresca sci e scarponi spariscono sotto
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
-    if (!T) this.sbuffi(p, this.fxAp.sp, dt)
+    if (!T) this.sbuffi(p, this.fxAp.sp, dt); d.passoSci = T || K || d.caduta || d.aria ? null : this.tu.passo
     if (this.salta) this.fxAp.salto(); else this.colpo(T ? sciaTavola(this.fxAp, this.posaT.T, dt, d, this.tu.gruppo.localToWorld(V()), dir, p.uovo) : this.fxAp.scia(dt, d, piedi, dir, p.uovo))
     this.fxAp.scrolla(dt, d, this.tu); if (this.salta) this.yaw = rot
     const vai = d.corsa ?? rot // frenando la camera guarda dove scivoli, e vedi gli sci di traverso
@@ -318,8 +316,8 @@ export class Scena {
   sbuffi(p, polvere, dt) {
     for (const i of [0, 1]) {
       const forza = Math.max(p.spinge ?? 0, p.punta?.[i] ?? 0), q = this.tu.punti.punte?.[i]
-      if (forza < 0.3 || !q || q.y > 0.09 || this.d.aria) continue
-      const w = this.tu.gruppo.localToWorld(q.clone())
+      const morde = forza >= 0.3 && q && q.y <= 0.09 && !this.d.aria, w = morde && this.tu.gruppo.localToWorld(q.clone()); if (polvere === this.fxAp?.sp) this.fxAp.puntale(i, w, this.d)
+      if (!morde) continue
       for (let n = 0; n < (this.d.v < 8 ? 70 : 45) * dt * forza + Math.random() - 0.5; n++) polvere.lancia(w.x, w.y + 0.05, w.z, (Math.random() - 0.5) * 1.3, 0.4 + Math.random() * 1.1, (Math.random() - 0.5) * 1.3, 0.014 + 0.018 * Math.random(), GRANELLO, w.y - 0.05)
     }
   }
@@ -387,7 +385,7 @@ export class Scena {
     const calmo = this.modo !== 'casa' && this.guardia.libera && !document.body.classList.contains('sipario') // mentre si preparano pezzi nuovi i tempi non fanno testo: prima si scendeva di qualità per niente
     if (!this.bloccaQualita && calmo) {
       const R = this.regola, prima = R.tacca; R.inScena(!!this.bella && libero, this.macchina.telefono ? prima | 1 : undefined) // sul telefono solo più fitta l'immagine: le persone sono già piene
-      const gpu = this.crono.leggi(); if (this.ingrandita && this.come === 'fluido' && !this.bella && this.respiro.passo(ms, gpu)) this.applica(false)
+      const gpu = this.crono.leggi(); if (this.ingrandita && this.ingrandisce === 'fluido' && !this.bella && this.respiro.passo(ms, gpu)) this.applica(false)
       if (R.passo(ms, { gpu, corpo: this.corpoMs ?? 0, sali: libero || this.modo === 'sci' }) !== prima) this.applica(false)
       if (this.scelta === 'auto' && R.sicura !== this.ultimaSicura) { this.ultimaSicura = R.sicura; this.suTacca?.(R.sicura) }
     }

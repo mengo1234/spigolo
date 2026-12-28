@@ -148,6 +148,9 @@ mondo.nevicata.sotto(x, z, margine)                                      // metr
 - Il tasto «Tempo» della cartina ferma il tempo scelto (`TEMPO.scelto`, `src/aspetto.js`). Le storie mettono `cielo.auto = false` e comandano loro.
 - Prova: `node prove/nevicata.mjs` (i conti), `node prove/nevicata.mjs foto cartella` (le viste, e che nessun punto dello schermo resti senza valore).
 
+### Il vento (`VENTO`, `src/vento.js`)
+`VENTO.brezza` e `VENTO.qui` sono l'aria: ci si muovono rami, bandiere e suono. `VENTO.vela` è quanta neve sollevata si vede: una foschia tenue, quasi sempre zero fuori dalla bufera. Chi vuole mostrare il vento sulla neve usi `vela`, non `brezza`. Per provarla: `prove/foschia-vento.js`.
+
 ### La bufera (`mondo.nevicata.bufera`, `src/bufera.js`)
 Si accende da sola con `mondo.cielo.meteo('bufera')`. Il vento frena, spinge e sposta chi scia e chi cammina; a ogni raffica porta via cose leggere dai tavoli, qualche berretto, e rovescia sdraio, lavagne, slitte, tavolini e ombrelloni aperti. Dietro una casa si è al riparo.
 - `bufera.in(x, z)` dà `[vx, vz, metri al secondo]` in quel punto (sempre lo stesso vettore: copialo se ti serve). `bufera.forza` 0-1, `d.raffica` 0-1 quanto la sente chi gioca.
