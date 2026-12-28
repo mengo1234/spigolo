@@ -74,3 +74,4 @@ Fabio vuole che nessuno stia fermo: più Mac possibile e il PC quando è libero.
 - `node $S/turno-pc.mjs <tema> --minuti 10 -- <comando>`: un browser alla volta sul PC, con 6 GB liberi. Per poche foto veloci mentre i Mac sono in coda.
 - I Mac insieme sono cinque in tutto, Codex compreso: un solo giro Mac per tema alla volta, mai annullare quelli degli altri. Mentre un giro è in coda si va avanti sul pezzo successivo.
 - Alla regia arrivano numero del giro, foto migliori e difetti trovati. Il voto e la pubblicazione restano della regia.
+- **Se serve più di un'ora:** in coda sul PC si aspetta senza limite, lanciando il comando in sottofondo. Sui Mac una prova può durare fino a due ore e mezza, e se scade le foto già fatte si salvano. `--minuti` sul PC va alzato a quanto serve davvero, dividendo le prove lunghe per lasciare spazio agli altri.
