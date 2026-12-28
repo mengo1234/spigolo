@@ -49,7 +49,10 @@ export class Classe {
     // Dopo il rialzo guarda avanti lungo la traccia. Rientrare puntando
     // direttamente al punto saltato fa traslare gli sci di lato.
     let px = x + Math.cos(yaw) * w + (n.ox || 0), pz = z - Math.sin(yaw) * w + (n.oz || 0)
-    const dx = px - n.x, dz = pz - n.z, l = Math.hypot(dx, dz), largo = (n.vc + 1.5) * dt
+    // A distanza n.x e n.z includono già la previsione del fotogramma.
+    // Avanza dalla decisione precedente, non dalla fine del tratto previsto.
+    const x0 = n.va?.[3] ?? n.x, z0 = n.va?.[4] ?? n.z
+    const dx = px - x0, dz = pz - z0, l = Math.hypot(dx, dz), largo = (n.vc + 1.5) * dt
     // Se sta evitando qualcuno o subisce un contatto, conserva la
     // precedenza della frenata e della correzione già calcolata.
     const rientra = l > largo && !n.ostacolo && !n.steso && !(n.contatto > 0) && !(n.gira2 > 0)
@@ -66,11 +69,11 @@ export class Classe {
       const verso = direzione + limita(scarto, -.18, .18)
       const recupero = Math.min(1.5 * dt, (l - n.vc * dt) * Math.min(1, dt * 6))
       const passo = (n.vc * dt + recupero) * limita(1 + Math.cos(scarto), 0, 1)
-      px = n.x + Math.sin(verso) * passo
-      pz = n.z + Math.cos(verso) * passo
+      px = x0 + Math.sin(verso) * passo
+      pz = z0 + Math.cos(verso) * passo
     } else if (l > largo) {
-      px = n.x + dx * largo / l
-      pz = n.z + dz * largo / l
+      px = x0 + dx * largo / l
+      pz = z0 + dz * largo / l
     }
     n.svolta = (n.svolta ?? 0) + ((n.vc > 0.5 ? limita(giro / Math.max(dt, 0.01) * n.vc * -0.16, -1, 1) : 0) - (n.svolta ?? 0)) * Math.min(1, dt * 3)
     return { x: px, z: pz, yaw: direzione, curva: n.svolta, plow: n.liv === 0 ? 1 : 0 }
