@@ -22,7 +22,7 @@ for (const fa of ['dorme','mangia']) for (const a of [0,Math.PI/2,Math.PI]) {
     const spec = vesti(seme%2===0 ? 'sciatrice' : 'sciatore', seme)
     const c = new Corpo(new Posa(spec.forma,spec.scala),seme), dt = 1/hz
     const meta = { x: 12*Math.sin(a), z: 12*Math.cos(a) }
-    const p = { corpo:c, gruppo:{ ostacoli:[], calma:1 }, rif:{ stato:'fugge' },
+    const p = { corpo:c, gruppo:{ gente:[], ostacoli:[], calma:1 }, rif:{ stato:'fugge' },
       meta, seme, t:0, tf:0, m:{fa}, vf:3.7, reaz:'fugge', d:{giro:0} }
     // La seconda fuga può avere ancora la velocità del rientro.
     if (seme===15) p.vero = 1.7
