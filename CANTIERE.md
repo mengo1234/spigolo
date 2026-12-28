@@ -88,3 +88,7 @@ Copie dedicate sotto C:\Progetti\Spigolo\.claude\worktrees\. Coordinatore Codex 
 - Plato · codex/mondo-tessuti · tute-tessuto.js, tute-dettagli.js · diario/mondo-tessuti.md
 - Pascal · codex/mondo-scarpe · moduli liberi degli scarponi · diario/mondo-scarpe.md
 - Mencius · codex/mondo-radici · alberi.js, neve al piede · diario/mondo-radici.md
+
+Priorità locale estesa a tutti gli NPC. Nelle copie locali già assegnate, rami codex/mondo-*
+- Coordinatore npc, dorso-sagome.js e aggancio in folla.js. Maxwell maniche, maniche-sagome.js. Plato orli, bacino-sagome.js e pantaloni-sagome.js.
+- Pascal atlante, rinforziSagoma in giacche-pista.js. Jason corpi, moduli liberi del corpo vicino. Mencius turchese, prova foto. Restano alla cloud transizioni, movimento folla e prestazioni condivise.
