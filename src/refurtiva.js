@@ -87,7 +87,7 @@ export class Refurtiva {
   offre(x, z) {
     if (!this.v || this.I.fase || this.I.P.porta) return null; let m = null, l = 1.9; const F = this.I.M.persone?.sfuse
     for (const s of F?.tutte ?? []) { const p = s.c.p, k = Math.hypot(p[0] - x, p[2] - z); if (k >= l) continue; const P = this.preda(s); if (P) { l = k; m = { x: p[0], z: p[2], P, prendi: () => (s.via ? false : (this.raccoglie(s, P), true)) } } }
-    for (const { x: a, z: b, n, P, spoglia } of this.aTerra(x, z)) { const k = Math.hypot(a - x, b - z) + 0.3; if (k < l) { l = k; m = { x: a, z: b, n, P, prendi: () => { spoglia(); this.I.reato(a, b, 2); return true } } } }
+    for (const { x: a, z: b, n, P, su, spoglia } of this.aTerra(x, z)) { const k = Math.hypot(a - x, b - z) + 0.3; if (k < l) { l = k; m = { x: a, z: b, n, P, su, prendi: () => { spoglia(); this.I.reato(a, b, 2); return true } } } }
     if (m) { const o = m.P[0], q = { ...m, r: 2.2, prima: 0.5, ladro: true, nome: 'Prendi', figura: o.t === 'casco' ? 't-casco' : o.t === 'maschera' ? 'maschera' : o.t === 'tavola' ? 'tavola' : 'attacchi' }; return { ...q, fai: () => this.china(q, true), zaino: this.ciSta(m.P) && (() => this.china(q, false)) } }
     if (this.v.mio === 'zaino' && !this.I.lasciati.miei && !this.I.lasciati.ultimo) return { x, z, r: 1, prima: -2, nome: 'Rimettiti i tuoi', figura: 'attacchi', fai: () => this.chiedi(this.mio('piedi')) } // a piedi, coi propri nello zaino: un tasto e si riparte
     return null
@@ -95,17 +95,23 @@ export class Refurtiva {
   ciSta(P) { return P.some((o) => this.posto(fila(o))) }
   /** Una cosa sfusa che si può prendere: caschi, mascherine e sci degli adulti. */
   preda(s) { if (s.via || s.R?.resto) return null; const q = s.preda; if (q) { if (q.asta) return null; const n = q.di; q.L ??= !n || protetto(n) || n.servizio ? [] : q.paio ? [n.tavola ? { t: 'tavola', id: capoGente(n).tavola } : { t: 'sci', id: sciDi(n) }].filter(buono) : capi(capoGente(n)).filter((o) => q.capo === true || o.t === q.capo); return q.L.length ? q.L : null } return /^(casco|mascherina|sole)\d*$/.test(s.tipo) && !s.o ? (s.predaN ??= daNome(s.tipo)).length ? s.predaN : null : null }
-  /** Chi è steso e ha ancora qualcosa in testa. Mai bambini, mai la scuola. */
+  /** Chi è steso, o si è arreso e riprende fiato davanti a te, e ha ancora qualcosa in testa. Mai bambini, mai la scuola. */
   * aTerra(x, z) {
-    const I = this.I; for (const v of I.pugni.lotta.vivi) { if (v.morto || !v.R.giu || !v.capo || protetto(v.n ?? v.p)) continue; const q = v.punto('testa', {}); if (Math.hypot(q.x - x, q.z - z) > 2.4) continue
-      if (v.n) { const L = capi(capoGente(v.n)).filter((o) => !(o.t === 'casco' ? v.capo.nuda : v.capo.senza)); if (L.length) yield { x: q.x, z: q.z, n: v.n, P: L, spoglia: () => v.capo.sfila() } }
-      else { const L = (v.p.cose ?? []).filter((c) => c.lato === 'T' && !c.via).flatMap((c) => daNome(c.tipo).map((o) => [o, c])); if (L.length) yield { x: q.x, z: q.z, n: v.p, P: L.map((q) => q[0]), spoglia: () => { for (const c of new Set(L.map((q) => q[1]))) { c.via = true; v.K.cose.nascondi(c.h) } } } } }
+    const I = this.I; for (const v of I.pugni.lotta.vivi) { const su = !v.R.giu && (v.R.fase === 'fiato' || v.R.fase === 'scusa'); if (v.morto || !v.R.giu && !su || !v.capo || protetto(v.n ?? v.p)) continue; const q = v.punto('testa', {}); if (Math.hypot(q.x - x, q.z - z) > 2.4) continue
+      if (v.n) { const L = capi(capoGente(v.n)).filter((o) => !(o.t === 'casco' ? v.capo.nuda : v.capo.senza)); if (L.length) yield { x: q.x, z: q.z, n: v.n, P: L, su: su && v, spoglia: () => v.capo.sfila() } }
+      else { const L = (v.p.cose ?? []).filter((c) => c.lato === 'T' && !c.via).flatMap((c) => daNome(c.tipo).map((o) => [o, c])); if (L.length) yield { x: q.x, z: q.z, n: v.p, P: L.map((q) => q[0]), su: su && v, spoglia: () => { for (const c of new Set(L.map((q) => q[1]))) { c.via = true; v.K.cose.nascondi(c.h) } } } } }
     for (const n of I.X.gente?.lista ?? []) { const a = n.azione; if (!n.vivo || !a?.terra || a.fa === 'lotta' || n.lotta || n.servizio || protetto(n) || !n.corpoVero?.teste || /via|vuole/.test(a.perso?.casco)) continue; const X = a.x ?? n.x, Z = a.z ?? n.z; if (Math.hypot(X - x, Z - z) > 2.2) continue; const L = capi(capoGente(n)); if (L.length) yield { x: X, z: Z, n, P: L, spoglia: () => { (a.perso ??= {}).casco = 'via' } } }
   }
   /** Ci si china lì; addosso: si mette subito, se no va nello zaino. */
   china(q, addosso) {
+    if (q.su) return this.strappa(q, addosso)
     const I = this.I, d = I.P.d, a = Math.atan2(q.x - d.x, d.z - q.z), l = Math.max(0, Math.hypot(q.x - d.x, q.z - d.z) - 0.55); if (I.mano) I.posa(); I.pugni.azzera()
     I.P.porta = { x: d.x + Math.sin(a) * l, z: d.z - Math.cos(a) * l, rotta: a, fine: () => { I.fase = { che: 'china', t: 0, prende: () => { if (q.prendi()) this.presa(q.P, addosso, q.n) } } } }
+  }
+  /** A chi è in piedi e si è arreso: un passo, le mani al casco, e glielo sfili dalla testa. */
+  strappa(q, addosso) {
+    const I = this.I, d = I.P.d, a = Math.atan2(q.x - d.x, d.z - q.z), l = Math.max(0, Math.hypot(q.x - d.x, q.z - d.z) - 0.6), testa = () => q.su.punto('testa', {}), qui = () => { const t = testa(); return !q.su.morto && Math.hypot(t.x - d.x, t.z - d.z) < 1.5 }; if (I.mano) I.posa(); I.pugni.azzera()
+    I.P.porta = { x: d.x + Math.sin(a) * l, z: d.z - Math.cos(a) * l, rotta: a, fine: () => { if (!qui()) return; const t = testa(); d.rotta = Math.atan2(t.x - d.x, d.z - t.z); q.su.R.fermo = Math.max(q.su.R.fermo || 0, 0.35); I.fase = { che: 'strappa', t: 0, prende: () => { if (qui() && q.prendi()) this.presa(q.P, addosso, q.n) } } } }
   }
   /** Un paio di sci sono due pezzi (e due bastoncini) sparsi: se ne raccoglie uno e gli altri vengono dietro. */
   raccoglie(s) { const F = this.I.M.persone.sfuse, d = s.preda?.di; F.togli(s); if (d && s.preda.paio) for (const o of [...F.tutte]) if (o.preda?.di === d && (o.preda.paio || o.preda.asta) && Math.hypot(o.c.p[0] - s.c.p[0], o.c.p[2] - s.c.p[2]) < 40) F.togli(o) }
