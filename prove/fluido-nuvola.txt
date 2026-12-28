@@ -1,10 +1,10 @@
-# quinto giro: ogni cucito dà numeri nuovi. L'immagine dove un gruppo cresce, e la seconda visita agli stessi posti
+# sesto giro: le fermate mentre si cuce vengono dalla compilazione o dal primo disegno?
 # apre leggera
 G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1280x720 LIVELLO=leggera APRE=leggera
 due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
 case $GRUPPO in
 1) POSTI=festa due $G fusione x;;
-2) export LIVELLO=alta APRE=alta; POSTI=stazione due $G fusione x;;
-3) export LIVELLO=alta APRE=alta; POSTI=festa due $G fusione x;;
-4) export MISURA=1920x1080; POSTI=stazione,festa,bosco,stazione,festa FUSIONE=1 $G libero x || echo "■ non riuscita";;
+2) export LIVELLO=media; POSTI=stazione due $G fusione x;;
+3) export LIVELLO=alta APRE=alta; POSTI=stazione due $G fusione x;;
+4) export LIVELLO=media; POSTI=festa due $G fusione x;;
 esac

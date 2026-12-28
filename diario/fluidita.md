@@ -110,8 +110,10 @@ Mac di GitHub, 1280×720, quattro coppie a turno nella stessa pagina:
 
 **Perché resta spento.**
 - Mentre cuce il gioco si ferma: 15 volte in 53 s alla stazione, 35 volte in 119 s alla festa, fino a 2,5 s l'una. Accorciare il testo del 40% ha tolto solo circa un quarto del tempo di compilazione: il resto è di Metal.
-- L'ombra della tuta di chi scia si allungava: un programma che passava da un cucito piccolo a uno grande teneva lo stesso numero, e three.js riusava i collegamenti dei vertici del cucito vecchio. Ora ogni cucito dà numeri nuovi; da ricontrollare sui Mac.
+- L'ombra della tuta di chi scia si allungava: un programma che passava da un cucito piccolo a uno grande teneva lo stesso numero, e three.js riusava i collegamenti dei vertici del cucito vecchio. Ora ogni cucito dà numeri nuovi: ricontrollato sui Mac, festa e stazione, immagine uguale al rumore anche dove un gruppo cresce.
 - Schermo nero (la scheda non risponde in tempo e Chrome la riavvia) su tre Mac con i cuciti accesi, e qualche volta anche senza.
+
+**A gruppi già fatti va bene.** Gioco libero, Leggera, 1920×1080: la prima volta alla stazione 9 fps dopo mezzo minuto; tornandoci coi cuciti pronti 29 appena arrivati e 35 dopo mezzo minuto, 1% peggiore 67 ms, nessuna fermata. Il bosco dopo mezzo minuto 23. La festa resta sotto (15): lì ne servivano ancora altri.
 
 **Un'attesa tolta.** `src/una-copia.js` chiedeva alla scheda se un buffer c'era ancora (`gl.isBuffer`), e il gioco aspettava la risposta: alla festa, sul Mac, 6 ms per fotogramma in media, nel bosco 1,3. Ora lo segna da solo. Sulla Radeon 890M non è ancora misurato.
 
