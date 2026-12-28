@@ -40,3 +40,9 @@ Passano anche `ritmo-impianti` (720 corse), `convoglio-ritorno` (132 passaggi), 
 ## Costi e limiti
 
 Il guscio usa gli stessi 96 triangoli per seggiola e aggiunge una chiamata di disegno per linea con cupole leggere visibili. Il nuovo gruppo riserva 180 matrici, 11.520 byte per linea dotata di cupola. Blosegg e la cabinovia non lo richiedono. Le oscillazioni richiedono ora il calcolo della rotazione anche per le sagome lontane in vista. Resta da controllare il costo su telefono e la resa in movimento nel gioco. Questa verifica è numerica e non include filmati. Il numero e la forma dei passeggeri nelle sagome lontane rimangono approssimati come prima.
+
+## Ultimo pilone vicino alla stazione
+
+La prima prova lasciava troppo spazio fra l'ultimo pilone e la stazione. Il colpo poteva raggiungere la guida a 6 m ancora in corso e interrompersi di colpo. Ora la stessa curva graduale che attenua il vento dall'ingresso ai 20 m attenua anche questo impulso.
+
+Il caso aggiuntivo pone due piloni a 22,39 m dai capolinea su tutte le linee per isolare il raccordo. Confronta le matrici a un micrometro per lato della soglia dei 6 m, in salita e in discesa. Su questo tracciato di prova Enzian e Saxner passano da 11,10 mm a meno di 0,00024 mm di scarto, Racines-Giovo da 19,05 mm a meno di 0,00016 mm. Per il confronto con la prima correzione usare `git show 86ad24d6:src/impianti.js | PRIMA=1 node prove/pendolo59.mjs` e leggere le sei righe «guida a 6 m». Sono passati di nuovo tutti i 33.240 intervalli e `node prove/convoglio-ritorno.mjs`.
