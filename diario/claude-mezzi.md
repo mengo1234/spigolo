@@ -47,5 +47,10 @@ Passano in Node: `slitte --solo-forma`, `slitte-terra`, `meccanica-mezzi`, `fisi
 - Scocca delle motoslitte: 25 punti del piede del vetro avevano coordinate non valide. L'anteprima li saltava in silenzio, ora li segnala.
 - Pedane del gatto: i paraspruzzi, vecchi e nuovi, passavano attraverso il cingolo. Ora c'è un labbro corto.
 
+## A regia: buchi neri fra i nastri del cingolo (`src/mezzi-visti.js`, non assegnato a me)
+- **Foto**: giro 52404845077, «prima»: `gatto-navetta-m2-dietro`, `gatto-navetta-m10`, `gatto-pista-cm50-cingolo`. Quadrati neri puri fra un nastro e l'altro, solo sui mezzi con la neve addosso.
+- **Causa** (letta nel codice, da confermare in partita): in `gira` le lastre di neve sotto 0,03 vengono schiacciate con scala (1, 0, 1). Restano disegnate come piani larghi quanto il cingolo, e three.js divide la normale per la scala al quadrato: zero diviso zero, pixel nero. Non è colpa di `sostanze.js` né della forma del cingolo.
+- **Proposta**, una riga: `QUANTA.set(1, h < 0.03 ? 0 : h, 1)` diventa `h < 0.03 ? QUANTA.set(0, 0, 0) : QUANTA.set(1, h, 1)`. La lastra si chiude in un punto e non si disegna. Vale per gatti e motoslitte, nessun costo in più.
+
 ## Limiti
 - L'anteprima salta i triangoli che passano dietro la camera: dal posto di guida possono mancare pezzi grandi che in partita ci sono.
