@@ -9,7 +9,8 @@ import { creaSassi } from './sassi.js'
 import { creaBosco } from './bosco-segreto.js'
 import { creaCascata, creaTunnel } from './galleria.js'
 import { creaAurora, creaLume, creaVecchia } from './vie-nascoste.js'
-import { creaBivio, creaRete } from './bivio-bosco.js'
+import { creaRete } from './bivio-bosco.js'
+import { creaBivio } from './bivio-arredo.js'
 import { LUCE } from './luce.js'
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -120,8 +121,8 @@ export class Percorsi {
     const M = this.M, altezza = M.altezza.bind(M), cunette = M.cunette.bind(M), bosco = M.bosco.bind(M), urto = M.urto.bind(M)
     M.cunette = (x, z, margine) => {
       const v = cunette(x, z, margine), e = this.dove(x, z); if (!e) return v
-      const k = this.peso(e, margine); if (k <= 0) return v
-      return e.V.P.taglio ? v * (1 - k) + (e.V.fondo(e.s, e.l) - M.grezza(x, z)) * k : v * (1 - 0.75 * k)
+      const k = this.peso(e, margine), su = e.V.rete ? e.V.spalla(e.s, e.l) * smooth(-1.5, -7, margine) : 0; if (k <= 0) return v + su
+      return e.V.P.taglio ? v * (1 - k) + (e.V.fondo(e.s, e.l) - M.grezza(x, z)) * k + su : v * (1 - 0.75 * k)
     }
     M.altezza = (x, z) => { const e = this.dove(x, z); return altezza(x, z) + (e?.V.P.coperta ? e.V.sopra(e.s, e.l) : 0) }
     // un corridoio senza alberi, e gli alberi fitti subito accanto: così è davvero un sentiero nel bosco
@@ -131,6 +132,9 @@ export class Percorsi {
       return (e.V.tipo === 'bosco' || e.V.tipo === 'lume') && e.a < e.V.P.albero + 6 && margine < -9 && v > 0.12 && e.s > 24 ? 1 : v
     }
     M.battuto = (x, z) => { const e = this.dove(x, z); return e ? e.V.rete && (e.a < e.V.P.albero && (e.a > e.V.P.mezza + 1 || e.s < 4) || e.V.pulito(e.s, e.l)) ? 0.12 : e.V.P.battuto * (1 - smooth(e.V.P.mezza, e.V.P.mezza + 2, e.a)) * smooth(0, 10, e.s) : 0 }
+    // le isole di bosco fra le linee di una rete: alberi come gli altri, stesso disegno e stessi urti
+    const veri = M.alberiRilevati?.bind(M), isole = veri && this.lista.filter((V) => V.rete).map((V) => { const x = V.centro[0] - V.raggio, z = V.centro[1] - V.raggio, l = V.raggio * 2; return [x, z, l, V.piantati([...veri(x, z, l)].filter((a) => a[3] !== 5 && !(M.battuto(a[0], a[1]) > 0.1)))] })
+    if (isole?.length) M.alberiRilevati = function* (x0, z0, lato) { yield* veri(x0, z0, lato); for (const [x, z, l, A] of isole) if (x0 < x + l && x0 + lato > x && z0 < z + l && z0 + lato > z) for (const a of A) if (a[0] >= x0 && a[1] >= z0 && a[0] < x0 + lato && a[1] < z0 + lato) yield a }
     M.urto = (x, z) => {
       for (const V of this.lista) { if (Math.hypot(x - V.centro[0], z - V.centro[1]) > V.raggio + 25) continue
         for (const o of V.ostacoli) { const dx = x - o[0], dz = z - o[1], d = Math.hypot(dx, dz); if (d < o[2] && d > 0.01) return [x - dx / d * 1.55, z - dz / d * 1.55] } }

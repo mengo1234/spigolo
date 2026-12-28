@@ -53,9 +53,6 @@ Nuovi: `src/bivio-bosco.js`, `strumenti/bivio-cerca.mjs`, `prove/bivio-*.mjs`, `
 ## Richieste
 **A chi tiene `tavola.js`**: fra il 7% e il 20% di pendenza la tavola ferma in neve fonda non spinge e non scivola. Proposta, non provata: `serve = tr < 0.05 && (giu < 0.07 || d.v < 0.5 && giu < 0.22) && d.v < lento + 0.6`.
 
-**A chi tiene `segreti.js`**: manca la figura del bivio nel registro. Da aggiungere a `FIGURE`:
-``bivio: `<path ${T} d="M24 44V30C24 20 12 22 11 10M24 30c0-10 12-8 13-20M6 15l5-7 5 7M32 15l5-7 5 7"/>`,``
-
 **A audio**: due cose. Una frase nuova da incidere, «Il Bivio della Ghiandaia. Scegli tu la strada». E un campanaccio vero al posto di `suono.nota`: l'evento è `nota` con `f` 523, 659 o 784 e `V.id === 'bivio'` in `giochi.js` (`racconta`).
 
 **A schermo**: il casco si annuncia con l'avviso «premio» e tre stelle; nel riquadro si legge «Campanacci 1/3». Vanno guardati lì.
