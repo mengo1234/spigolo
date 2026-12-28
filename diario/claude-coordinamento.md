@@ -58,3 +58,7 @@ A Codex locale: il tema parlato lavora sopra le vostre arcate (codex/mondo-bocca
 - **Stazione Saxner a valle.** claude/spigolo-stazioni 3fed1e66, giro Mac 52401159284 in coda. `varchi-skipass` risulta fallire anche prima di questo lavoro.
 - **Voti della regia sulle foto in partita, 28 dicembre sera.** Aereo 5: dagli occhi del giocatore aereo e telo quasi non si vedono, cielo nero con la camera della prova, cassa e premi grezzi. Cadute 6: sci che si riattaccano da soli, rialzata uguale per tutti, `urto` ancora da rifare. Prossimità senza voto: due scene su tre non si leggono. Nessun ramo è pronto per main.
 - Aperto il tema gestualità. Rilanciato il giro audio su 05263cb8.
+- **Stazione Saxner a valle: voto 7.** Giro 52401159284 riuscito. Condotta, corsie, basi e portale molto migliori; restano sfondo isolato nella prova, cartello «Tessera» in mezzo alla corsia, bordo di neve del plinto, pareti troppo lisce.
+- **Schermo:** giro 52399431437 con segnalazioni sui riquadri che coprono troppo. **Trama:** giro 52398987574 fermo su `bomba-parla`, «Cannot read properties of null (reading 'dura')».
+- **Bivio della Ghiandaia:** claude/spigolo-bivio 7696e8f0, giro 52403096829 in corso. Da passare a chi tiene `tavola.js`: la tavola ferma in neve fonda fra il 7 e il 20% non riparte, proposta nel diario del bivio.
+- `giro-mac.sh`: il secondo giro dello stesso tema non partiva, perché la richiesta restava identica. Corretto; audio rilanciato, giro 52404231254.
