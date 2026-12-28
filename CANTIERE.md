@@ -2,6 +2,13 @@
 
 Più lavori vanno avanti insieme, ognuno sul suo ramo. Che cosa c'è da fare sta in `GIRO.md`; che cosa stanno facendo gli altri adesso lo dice `bash strumenti/novita.sh`: **si lancia prima di ogni pezzo nuovo e prima di consegnare.** Tutto il lavoro dei giri passati è già su `main`.
 
+## Coordinamento Codex, giro 55–56
+
+- Coordinatore su codex/nitidezza55, finitura, nitidezza, stampe, impostazioni, prova avventura e diario. In scena.js solo regolazione del filtro.
+- Posate su codex/iphone55, memoria e ripristino iPhone. In scena.js solo ciclo di vita, separato dal filtro.
+- Streetview su codex/ultra55, capi invisibili della folla, prova scartata.
+- Wald su codex/pista56, movimento e prove degli sciatori in gente-pista.js e corpi-pista.js. Nessuna modifica alle maglie dei vestiti.
+
 ## Di chi è, in questo giro
 | Chat | Punti di `GIRO.md` | File suoi | Diario |
 |---|---|---|---|

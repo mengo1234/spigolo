@@ -823,3 +823,11 @@ Il contatto usa toccaCerchio di urti-conti.js lungo il passo, tiene conto della 
 - `node prove/contatti-pedone.mjs` usa Pedone.passo, Persone.vicine e una rete del gioco. Prima, se un cliente compariva a 15 mm da chi era fermo, lo spostava di 485 mm in un fotogramma. Ora sono al massimo 53,3 mm a 30 Hz, 26,7 a 60 Hz e 13,3 a 120 Hz. Anche due centri identici si separano. Un cliente 4 m sopra il giocatore o uno sciatore 3 m sotto davano un arresto completo. Ora il percorso è identico a quello libero.
 - Contro un cliente nella stessa posizione sul piano del giocatore il tachimetro rimaneva a 1,464 m/s. Ora arriva a zero e una volta completato il passo gli scarponi restano fermi. La prova verifica anche un passaggio obliquo, due clienti ravvicinati, un segmento lungo 2 m e una rete che arresta il recupero prima di oltrepassarla.
 - Il recupero non sposta gli NPC né impone una reazione di combattimento. In uno spazio già occupato e chiuso da barriere può rimanere una sovrapposizione parziale. Da verificare nel gioco l'ingresso su una terrazza affollata e il passaggio tra avventori in movimento su più livelli.
+
+## 28 dicembre · Giro 55, contrasto
+
+A Claude: raccordati il filtro in nitidezza.js, la finitura e il menu alla ricostruzione già in main. In scena.js solo agganci. Stampe in atleta.js, attrezzi-materia.js, persone-corpo.js e luce.js. Dettagli e limiti in diario/nitidezza.md.
+
+- Prove contrasto55 e filo-leggera. Build, salite, fiato, nitidezza, nitidezza-gioco PC e telefono, impostazioni, controlli tastiera, pad, tocco e corpo. Menu ripetuto a parte su Chromium software nel cloud con timeout esteso, cinque verifiche riuscite dopo scadenza iniziale su Mac.
+- Avventura usava la velocità precedente alla frenata del bersaglio. Corretto il solo copione. Il colpo leggero da 1,6 m/s ora fa barcollare, quello a 11 fa cadere. Quattro ripetizioni su Mac, nessuna modifica alle soglie della simulazione.
+- Rimangono da provare stabilità temporale e consumo sul Pixel e su iPhone. La verifica del costo sul PC di gioco richiede la 890M.
