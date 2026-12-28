@@ -1,11 +1,11 @@
-# il gioco nel livello più leggero, coi programmi cuciti: che cosa pesa ancora nel bosco e alla festa, fra processore e scheda
+# il gioco libero coi gruppi che crescono e senza attese di una-copia, e l'immagine punto per punto
 # apre leggera
-G="node prove/giro-fluido.mjs"; export PORTA=5410 APRE=leggera LIVELLO=leggera FUSIONE=1 MISURA=1920x1080
-POSTI=nessuno $G ricarica x || echo "■ non riuscita"
-caldo() { ATTESA=75 $G giro caldo 15; }
+G="node prove/giro-fluido.mjs"; export PORTA=5410
+libero() { POSTI=saxner,bosco,stazione,festa,veloce,seggiovia $G libero x || echo "■ non riuscita"; }
+due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
 case $GRUPPO in
-1) export POSTI=bosco; caldo; $G pesi x;;
-2) export POSTI=festa; caldo; $G pesi x;;
-3) export POSTI=bosco; caldo; $G conti x; export POSTI=stazione; caldo; $G conti x;;
-4) export POSTI=festa; caldo; $G conti x; $G ombre x;;
+1) export MISURA=1920x1080; FUSIONE=1 libero; libero;;
+2) export MISURA=2560x1440; FUSIONE=1 libero; libero;;
+3) export MISURA=1280x720 LIVELLO=alta APRE=alta POSTI=stazione,seggiovia; due $G fusione x;;
+4) export MISURA=1280x720 LIVELLO=leggera APRE=leggera POSTI=festa,bosco; due $G fusione x;;
 esac
