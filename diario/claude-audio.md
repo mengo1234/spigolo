@@ -63,7 +63,7 @@ Uscita = livello medio / picco in dB dopo il compressore simulato. Ripetizione: 
 - `node prove/audio-discesa.mjs [versione] [cartella wav]`: livelli, saturazione, scatti, ripetizioni, attacco. Con la versione vecchia misura senza limiti.
 - `node prove/audio-mondo.mjs [versione] [cartella wav]`: motori, spari, yeti, aereo, eventi, ronzio, e l'arrivo dei fatti dal bus vero. Riuscita. Prima traccia di un motore: 3-14 ms sul PC, telefono non misurato.
 - `node prove/regia-voci.mjs`, `node prove/voci.mjs`, `node prove/identita-voci.mjs`, `node prove/misure-neve.mjs`: riuscite.
-- `prove/spigolo-audio.mjs prima|dopo`: per il Mac. Riuscita nel giro 52399600922 (prima 091a19df, dopo ab834a5c). La parte `mondo` (motori, spari, yeti, aereo, eventi) è aggiunta dopo: controllata solo la sintassi, **mai eseguita**.
+- `prove/spigolo-audio.mjs prima|dopo`: per il Mac. Riuscita nel giro 52399600922 (prima main 7d16bf23, dopo ab834a5c). La parte `mondo` (motori, spari, yeti, aereo, eventi) è aggiunta dopo: controllata solo la sintassi, **mai eseguita**.
 
 ### Registrazione vera, giro 52399600922
 | | Livello / picco | Scatti | Ripetizione | Larghezza |
@@ -92,7 +92,7 @@ Il picco a -4 è una voce a 12,5 s (altezza mobile fra 120 e 290 Hz), assente ne
   - `Leggero.passo`, al posto di `this.X.suona('scelta')`: `vivo.manda('ronzio', { x: d.x, y: d.y, z: d.z, forza: 1, vicino: 0.8 })`.
   - In testa: `import { vivo } from './vivo.js'`. La tinta di Bomba in `regia.js` la metto quando `BOMBA` è su main.
 - A trama: nessun testo inciso, aspetto l'elenco fermo. Bomba oggi non ha una voce sua.
-- A regia: `prove/spigolo-audio.mjs` è pronta per il giro Mac, prima = 091a19df.
+- A regia: `prove/spigolo-audio.mjs` è pronta per un nuovo giro Mac, prima = main 7d16bf23.
 
 ## Resta aperto
 Scelta di Fabio sulle voci, musica (più dinamica e più varietà), animali, fatti del tema acqua. Ascolto in partita di tutto.
