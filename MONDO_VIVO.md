@@ -118,7 +118,7 @@ Aereo col pacco, marmotta gonfiabile, fiaccolata, vassoi: uno per volta, con alm
 - **Premi e suoni si prendono dal fatto**: nell'ascolto di `vivo.su('pacco', (d) => …)` si mette `d.preso = true` e la regia non dà le monete; `d.suonato = true` e non fa il suono di ripiego. Se nessuno risponde, monete e note le dà lei.
 - Si legge `mondo.montagna.regia.ora?.id` (evento in corso) e `mondo.montagna.aereo.E.volo` (posizione e velocità dell'aereo). `mondo.montagna.parti('aereo')` lo fa partire subito, se qui e adesso si può.
 - Un evento nuovo è `{ id, peso, riposo, adatto(k), inizia(k), passo(dt, k), disegna(dt, camera), attivo, chiudi(), salva(), riprendi(q) }` aggiunto a `eventi`. Resta in `io.record.montagna` solo quello che è a terra.
-- Prove: `node prove/aereo.mjs lanci|esiti|regia|altre|gente|scena`.
+- Prove: `node prove/aereo.mjs lanci|esiti|vista|regia|altre|gente|scena`.
 
 ## Una scena per volta
 `vivo.occupa(nome, peso)` prima di prendersi schermo, voce o camera; `vivo.lascia(nome)` alla fine. Pesi: incontro 1, rifugio 2, missione 2, arresto 3, finale 4.
