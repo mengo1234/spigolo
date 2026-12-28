@@ -20,4 +20,6 @@ for (const [hz, ms, vuole] of [[144, 9, 72], [240, 6, 120], [240, 11, 80], [165,
 { const R = new Ritmo(); guarda(144, { R, libero: true, gpu: () => 2 }); assert.equal(R.ogni, 1); assert(Math.abs(guarda(144, { R, da: 30000 }).fps - 72) < 1); assert(Math.abs(guarda(144, { R, da: 60000, libero: true, gpu: () => 2 }).fps - 144) < 2) }
 // un fotogramma lunghissimo (scheda in secondo piano) non rompe niente; i passi delle prove a 60 si disegnano tutti
 { const R = guarda(120).R; assert(R.tocca(1e6)); const F = new Ritmo(); let n = 0; for (let i = 0; i < 40; i++) F.tocca(i * 700); for (let i = 0; i < 300; i++) n += F.tocca(28000 + (i + 1) * 1000 / 60); assert(n >= 299, `persi ${300 - n}`) }
+// quanto può durare un fotogramma: sul telefono senza fotocamera bastano 30 al secondo, tutti gli altri come sempre
+{ const R = new Ritmo(); guarda(60, { R }); assert(R.metro(true, false) === 28 && R.metro(true, true) < 17 && R.metro(false, false) < 17); R.limite = 60; assert(R.metro(true, false) < 17, 'chi sceglie 60 ha i 60'); R.limite = 30; assert(Math.abs(R.metro(true, false) - 33.3) < 0.5) }
 console.log('tutto ok')
