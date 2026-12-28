@@ -15,5 +15,7 @@ function cuce({ persone, livello, folto }) {
 }
 onmessage = async ({ data: { id, passo, lavoro, forma, dove } }) => {
   if (dove) return cartella(dove)
-  try { const [esito, porta] = passo ? [await PASSI[passo](), []] : forma ? [involucro(forma.T, forma.come), []] : cuce(lavoro); postMessage({ id, esito }, porta) } catch (e) { postMessage({ id, errore: String(e?.stack ?? e) }) }
+  try {
+    if (lavoro) await caricaCorpi() // il filo principale può averli già e chiedere una maglia prima che siano arrivati qui: senza aspettare il lavoro tornava di là
+    const [esito, porta] = passo ? [await PASSI[passo](), []] : forma ? [involucro(forma.T, forma.come), []] : cuce(lavoro); postMessage({ id, esito }, porta) } catch (e) { postMessage({ id, errore: String(e?.stack ?? e) }) }
 }
