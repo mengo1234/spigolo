@@ -72,6 +72,9 @@ Le misure sono calcolate con le larghezze vere del Barlow (`prove/larghezze-barl
 Prima `2c4c3504`, dopo questo ramo. Nell'ultimo giro 0 sovrapposizioni e 0 testi tagliati sui cinque formati da telefono; computer e schermo largo già a 0 nel giro precedente. Fogli: `prove/fogli/schermo-1-levette.jpg`, `schermo-2-corpo.jpg`, `schermo-3-computer.jpg`, `schermo-4-traverso.jpg`.
 Le comparse sono accese dalla prova, non da una partita. Il riquadro nero nel modo corpo è il posto della fotocamera, che qui non c'è. Col corpo le lastre sono grandi perché si leggono da tre metri: da giudicare se coprono troppo.
 
+## Sottotitoli: decisione di Fabio
+Li preferiva com’erano: scritte staccate e centrate, senza lastra; alla radio una striscia per riga. Rimessi così. Resta solo lo spazio che impedisce di coprire gli avvisi. I nomi sulla neve si leggono grazie all’ombra: il contrasto dei nomi non è più garantito dalla prova.
+
 ## File condivisi toccati, su richiesta della regia
 - `src/main.js`: la coda degli avvisi, cioè `diario/claude-schermo-main.patch` e niente altro (13 righe aggiunte, 9 tolte).
 - `src/regia.js`: una riga, il cartello legge `q.capitolo` e in quel caso resta 7,5 s.
