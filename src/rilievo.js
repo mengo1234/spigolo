@@ -72,7 +72,18 @@ export class Rilievo {
     const M = ap.M, cx = Math.round((ap.min[0] + ap.max[0]) / 2), cz = Math.round((ap.min[1] + ap.max[1]) / 2); this.ap = ap; RILIEVO.uRilDa.value.set(cx - DIM / 2, cz - DIM / 2)
     this.vicina = { dove: 'uRilievo', lato: () => ASPETTO.rilievo, da: RILIEVO.uRilDa.value, dim: DIM, scala: 1, giri: 4, fatte: 0 }
     this.larga = { dove: 'uLargo', lato: () => Math.max(512, ASPETTO.rilievoLargo), scala: 1.35, giri: 3, fatte: 0 }
-    seCambia((Q, ferma) => { if (ferma) for (const c of [this.larga, this.vicina]) if (c.rt ? c.rt.width !== c.lato() : c.lato()) { c.rt?.dispose(); c.rt = null; c.fatte = 0; if (c === this.vicina) RILIEVO.uRilOk.value = 0 } })
+    seCambia((Q, ferma) => {
+      if (!ferma) return
+      for (const c of [this.larga, this.vicina]) {
+        if (!c.rt || c.rt.width === c.lato()) continue
+        liberaPreparazione(c)
+        c.rt.dispose()
+        if (RILIEVO[c.dove].value === c.rt.texture) RILIEVO[c.dove].value = null
+        c.rt = null
+        c.fatte = 0
+        if (c === this.vicina) RILIEVO.uRilOk.value = 0
+      }
+    })
   }
   /** Il programma si prepara da solo mentre la montagna cresce: chi lo aspetta non ferma la pagina. */
   scalda() {
@@ -83,7 +94,8 @@ export class Rilievo {
   prepara(c) {
     const { ap } = this, P = ap.paesaggio, M = ap.M, n = c.lato(), F = (d, w, h) => { const t = new THREE.DataTexture(d, w, h, THREE.RedFormat, THREE.FloatType); t.needsUpdate = true; return t }
     const L = P.lontano.ritaglio(); if (c === this.larga) { c.da = L.da; c.dim = (L.n - 1) * L.passo; RILIEVO.uLargoDa.value.set(L.da.x, L.da.y, c.dim) }
-    c.alte = F(Float32Array.from(ap.q), M.w, M.h); c.larghe = L.t
+    // Già Float32Array. Il rilievo si prepara dopo gli spianamenti delle stazioni e del paese.
+    c.alte = F(ap.q, M.w, M.h); c.larghe = L.t
     const V = (v) => ({ value: v }), U = { uCartaDa: V(c.da), uCartaDim: V(c.dim), uScala: V(c.scala), uGiri: V(c.giri), uPunto: V(c.dim / n), uFetta: V(new THREE.Vector4()), uAlte: V(c.alte), uAlteDa: V(new THREE.Vector2(M.x0, M.z0)), uAlteDim: V(new THREE.Vector2(M.w, M.h)), uAltePasso: V(M.passo), uLarghe: V(c.larghe), uLargheDim: V(new THREE.Vector2(L.n, L.n)), uLarghePasso: V(L.passo), uLargheDa: V(L.da) }
     for (const k of ['uMappa', 'uMappaDa', 'uMappaDim', 'uBosco', 'uBoscoDa', 'uBoscoDim', 'uQuota0']) U[k] = P.U[k]
     c.scena = new THREE.Scene(); c.maglia = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.materiale(U)); c.maglia.frustumCulled = false; c.scena.add(c.maglia); this.cam ??= new THREE.Camera()
@@ -103,6 +115,16 @@ export class Rilievo {
       r.setRenderTarget(c.rt); r.render(c.scena, this.cam)
     } while (tutto && c.fatte < FETTE)
     r.setRenderTarget(prima); r.autoClear = auto
-    if (c.fatte >= FETTE) { c.rt.texture.generateMipmaps = false; c.maglia.material.dispose(); c.maglia.geometry.dispose(); c.alte.dispose(); c.larghe.dispose(); c.scena = c.maglia = c.alte = c.larghe = null; if (subito) this.aggiorna(true) }
+    if (c.fatte >= FETTE) { c.rt.texture.generateMipmaps = false; liberaPreparazione(c); if (subito) this.aggiorna(true) }
   }
+}
+
+// Finita l’ultima fetta, oppure se dal menu si cambia misura prima che sia pronta.
+function liberaPreparazione(c) {
+  if (!c.maglia) return
+  c.maglia.material.dispose()
+  c.maglia.geometry.dispose()
+  c.alte.dispose()
+  c.larghe.dispose()
+  c.scena = c.maglia = c.alte = c.larghe = null
 }

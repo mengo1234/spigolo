@@ -41,7 +41,7 @@ const FINE = /* glsl */`
 
 export class Lontano {
   constructor(P) {
-    this.P = P; this.passo = P.LP; this.N = P.LW; this.o = P.L0; this.H = Float32Array.from(P.lon); this.vale = new Uint8Array(this.N * this.N).fill(1)
+    this.P = P; this.passo = P.LP; this.N = P.LW; this.o = P.L0; this.H = P.lon; this.vale = new Uint8Array(this.N * this.N).fill(1)
     this.spezza(P.ap)
   }
   /** Le quote come le leggono le carte dei versanti. */
@@ -51,12 +51,13 @@ export class Lontano {
     const t = new THREE.DataTexture(d, n, n, THREE.RedFormat, THREE.FloatType); t.needsUpdate = true; return { t, d, n, passo, da: new THREE.Vector2(o, o) }
   }
   spezza(ap) {
-    const { H, P, passo } = this, R = this.ritaglio(), n = R.n, cx = Math.round((ap.min[0] + ap.max[0]) / 2), cz = Math.round((ap.min[1] + ap.max[1]) / 2)
+    const { H, passo } = this, R = this.ritaglio(), n = R.n, cx = Math.round((ap.min[0] + ap.max[0]) / 2), cz = Math.round((ap.min[1] + ap.max[1]) / 2)
     const m = new THREE.ShaderMaterial({ vertexShader: VERTICE_CARTA, fragmentShader: FINE, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { uLarghe: { value: R.t }, uDa: { value: R.da }, uLato: { value: n }, uPasso: { value: passo }, uQuota0: { value: ap.M.h0 }, uVicino: { value: new THREE.Vector4(cx, cz, 3800, 4600) } } })
     const rt = new THREE.WebGLRenderTarget(n, n, { depthBuffer: false, generateMipmaps: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), s = new THREE.Scene(), g = new THREE.PlaneGeometry(2, 2), q = new THREE.Mesh(g, m), r = ap.r, prima = r.getRenderTarget(), d = new Uint8Array(n * n * 4); q.frustumCulled = false; s.add(q)
     r.setRenderTarget(rt); r.render(s, new THREE.Camera()); r.readRenderTargetPixels(rt, 0, 0, n, n, d); r.setRenderTarget(prima)
     let letto = false; for (let k = 0; k < 4000 && !letto; k++) letto = d[k * 4] > 0 // se la scheda non ha risposto restano le quote del dato
-    if (letto) { for (let k = 0; k < H.length; k++) H[k] += (d[k * 4] * 256 + d[k * 4 + 1]) / 65535 * 256 - 128; P.lon.set(H) }
+    // La lettura è conclusa. Geometria, terreno e carte dei versanti usano le stesse quote.
+    if (letto) for (let k = 0; k < H.length; k++) H[k] += (d[k * 4] * 256 + d[k * 4 + 1]) / 65535 * 256 - 128
     rt.dispose(); m.dispose(); g.dispose(); R.t.dispose()
   }
   /** Quanto sbaglierebbe la maglia lasciando fuori ogni punto, rispetto a quello che si nota da dove si scia; i punti più fini riportano ai più larghi. */
