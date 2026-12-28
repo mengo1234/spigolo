@@ -1,5 +1,5 @@
 // Un solo browser alla volta sul PC condiviso, e solo se c'è memoria: node strumenti/turno-pc.mjs <chi> [--minuti 10] -- <comando> [argomenti]
-// Aspetta il turno (al massimo 20 minuti), lancia il comando, lo ferma se supera i minuti e lascia sempre il turno. Codice 75: turno o memoria non arrivati.
+// Aspetta il turno (al massimo un'ora), lancia il comando, lo ferma se supera i minuti e lascia sempre il turno. Codice 75: turno o memoria non arrivati.
 import { spawn, execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { freemem } from 'node:os'
@@ -10,7 +10,7 @@ if (k < 1 || !comando.length || !(minuti > 0)) { console.error('Uso: turno-pc.mj
 const qui = fileURLToPath(new URL('..', import.meta.url)), comune = resolve(qui, execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: qui, encoding: 'utf8' }).trim()), T = join(comune, 'turno-pc'), dorme = (s) => new Promise((r) => setTimeout(r, s * 1000))
 const vivo = (p) => { try { process.kill(p, 0); return true } catch (e) { return e.code === 'EPERM' } }, padrone = () => { try { return JSON.parse(readFileSync(join(T, 'chi.json'), 'utf8')) } catch { return null } }
 let mio = false; const lascia = () => { if (mio) { mio = false; rmSync(T, { recursive: true, force: true }) } }; process.on('exit', lascia)
-const fine = Date.now() + 20 * 60e3; let detto = 0
+const fine = Date.now() + 60 * 60e3; let detto = 0
 for (;;) {
   try { mkdirSync(T); mio = true; writeFileSync(join(T, 'chi.json'), JSON.stringify({ chi, pid: process.pid })) } catch (e) { if (e.code !== 'EEXIST') throw e }
   if (mio && freemem() >= SERVE) break

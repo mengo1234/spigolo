@@ -62,7 +62,15 @@ A Codex locale: il tema parlato lavora sopra le vostre arcate (codex/mondo-bocca
 - **Schermo:** giro 52399431437 con segnalazioni sui riquadri che coprono troppo. **Trama:** giro 52398987574 fermo su `bomba-parla`, «Cannot read properties of null (reading 'dura')».
 - **Bivio della Ghiandaia:** claude/spigolo-bivio 7696e8f0, giro 52403096829 in corso. Da passare a chi tiene `tavola.js`: la tavola ferma in neve fonda fra il 7 e il 20% non riparte, proposta nel diario del bivio.
 - `giro-mac.sh`: il secondo giro dello stesso tema non partiva, perché la richiesta restava identica. Corretto; audio rilanciato, giro 52404231254.
-- **Giri Mac: li lancia la regia.** Rifugi era partito due volte sullo stesso hash; il doppione 52405206165 è annullato. Ora `giro-mac.sh` rifiuta un hash già lanciato, `RIPETI=1` per rifarlo apposta.
+- **Giri doppi.** Rifugi era partito due volte sullo stesso hash; il doppione 52405206165 è annullato. Ora `giro-mac.sh` rifiuta un hash già lanciato, `RIPETI=1` per rifarlo apposta.
 - **Prima di fotografare** aspettare che `body` non abbia più la classe `sipario`: la prova della trama fotografava la schermata «Preparo Racines» e risultava riuscita. Le foto vanno guardate, non solo contate.
 - **Bivio della Ghiandaia: voto 6** (giro 52403096829; viste undici foto e l'inizio della morbida, non la tecnica). Insegna tagliata ai lati, le tre linee non si distinguono all'imbocco, salto e radura poco leggibili, contatore su «Leggera».
 - Giri in corso: mezzi 52404845077, rifugi 52404272419, trama 52405074756. Audio 52404231254 riuscito, da ascoltare. Oggetti: il primo giro lo lancia la sua chat.
+
+## Regola delle prove, dal 29 dicembre 2026 (sostituisce «li lancia solo la regia»)
+Fabio vuole che nessuno stia fermo: più Mac possibile e il PC quando è libero. Ogni chat lancia da sola i suoi giri, appena ha qualcosa da vedere, con `S=C:/Progetti/Spigolo/.claude/worktrees/claude-spigolo-coordinamento/strumenti`.
+- `bash $S/giro-mac.sh <tema> dopo`: solo il lavoro nuovo, da usare di norma. `confronto` la prima volta o se cambia la prova. `tutto` prima della consegna, d'accordo con la regia.
+- `bash $S/giro-mac.sh <tema> node <prova[:argomento]> ...`: prove senza browser su Linux, una macchina per prova. Non tolgono Mac.
+- `node $S/turno-pc.mjs <tema> --minuti 10 -- <comando>`: un browser alla volta sul PC, con 6 GB liberi. Per poche foto veloci mentre i Mac sono in coda.
+- I Mac insieme sono cinque in tutto, Codex compreso: un solo giro Mac per tema alla volta, mai annullare quelli degli altri. Mentre un giro è in coda si va avanti sul pezzo successivo.
+- Alla regia arrivano numero del giro, foto migliori e difetti trovati. Il voto e la pubblicazione restano della regia.
