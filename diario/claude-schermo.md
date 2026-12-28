@@ -51,8 +51,8 @@ Una lastra d'ardesia tagliata di spigolo, con una pennellata di colore, come i s
 - **Precedenze.** Conto, caduta e pericolo, attenzione, medaglia, premio e riuscito, notizia, consiglio. Un premio interrotto torna; una notizia vecchia si lascia andare. Con la radio accesa notizie e consigli tacciono.
 
 ## Prove
-`node prove/schermo-lingua.mjs`, circa un secondo: 2331 controlli riusciti. Elementi e icone cercati dal codice, contrasti nel caso peggiore, misure su dodici formati anche col testo più grande del 30%, coda. Il contrasto delle scritte è almeno 7, dei nomi almeno 4,5; il segno rosso sulla lastra rossa 4.
-`PORTA=… USCITE=… node prove/spigolo-schermo.mjs prima|dopo`: undici comparse su sette formati, con foto, sovrapposizioni, testo tagliato. Controllata solo la sintassi, **mai eseguita**.
+`node prove/schermo-lingua.mjs`, circa un secondo: 3443 controlli riusciti. Elementi e icone cercati dal codice, contrasti nel caso peggiore, misure su dodici formati anche col testo più grande del 30%, coda. Il contrasto delle scritte è almeno 7, dei nomi almeno 4,5; il segno rosso sulla lastra rossa 4.
+`PORTA=… USCITE=… node prove/spigolo-schermo.mjs prima|dopo`: diciotto comparse su sette formati, con foto, sovrapposizioni, testo tagliato. Controllata solo la sintassi, **mai eseguita**.
 
 Le misure sono calcolate con le larghezze vere del Barlow (`prove/larghezze-barlow.json`), non prese da un browser: il giro Mac può smentirle.
 
@@ -63,6 +63,7 @@ Le misure sono calcolate con le larghezze vere del Barlow (`prove/larghezze-barl
 **A bivio e aereo:** per un premio con figura usare `A.avviso(nome, '', ms, { premio: 'moneta', sopra: '+5' })`. `locanda.js` riga 203 passa `figura`, che nessuno legge: la moneta lì non compare.
 
 ## Limiti e prossimi pezzi
-- Restano nel vecchio stile gara, cubi, mezzi, trick, stelle, «Parla», zaino e banco. Gli ultimi hanno lo stile dentro i file di altri.
+- Secondo pezzo: anche gara, primi passi, trick, cubi e mezzi sono segnavia. In gara l’obiettivo di missione si nasconde e la radio scende sotto il tempo.
+- Restano com’erano stelle, tasti sullo schermo («Parla» compreso), arma, zaino e banco.
 - Le parole oltre 18 lettere si spezzano senza trattino.
 - Da giudicare in foto: lastra troppo scura di notte, cartelli delle scelte sopra chi parla nel telefono in piedi, peso dell'oro.
