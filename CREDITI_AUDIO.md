@@ -400,3 +400,9 @@ Il campione di ascolto `prove/ascolto/toni.mp3` è un estratto delle prese di To
 `prove/ascolto/toni-parlato.mp3` è la seconda lettura accelerata del 3% senza alzare l'intonazione. `prove/ascolto/toni-in-gioco.mp3` contiene le due battute del pacco `neve26-trama-0` con il testo originale, montate per frase e accelerate del 3%. Supertone, Supertonic 3, preset M3, Open RAIL-M.
 
 `public/voci/allegri26.ogg` e `public/voci/allegri26.m4a` contengono una risata, risate di gruppo, un grido di gioia della scuola sci e un'esultanza della folla adulta. Effetti non verbali originali di Spigolo generati con OpenAI Sound, senza registrazioni di persone reali. Uso e distribuzione secondo le [condizioni di OpenAI](https://openai.com/policies/terms-of-use/).
+
+## Strati continui della discesa
+
+Vento, neve, lamina, raschio, fresca e cassa della tavola sono generati al momento da `src/strati-discesa.js` con rumore matematico. Nessun campione e nessuna fonte esterna.
+
+I file in `prove/ascolto-audio` servono solo al confronto: suoni generati dal codice del gioco e ritagli delle voci sintetiche elencate sopra.
