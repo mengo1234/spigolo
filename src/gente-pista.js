@@ -659,16 +659,27 @@ export class AltriSciatori {
     const L = S.filter((k) => !ultime.includes(k) && (v > 2 || k !== 'trottola')), k = uno(L.length ? L : Object.keys(CADUTE).filter((k) => k !== ultime.at(-1))); ultime = [ultime.at(-1), k]; return CADUTE[k]
   }
 
-  /** Cade a un paio di metri da te, così poi non ti resta addosso. */
+  /** Caduta della sagoma. Parte dal punto di contatto, si separa scivolando. */
   butta(n, lato, x, z) {
     n.azione = null; Object.assign(n, { daSolo: null, gesto: null, salto: null, alto: 0, gira: 0, molla: 0, vs: 0, as: 0, aiuta: 0 })
-    const dx = n.x - x, dz = n.z - z, l = Math.hypot(dx, dz) || 1
+    const dx = n.x - x, dz = n.z - z, l = Math.hypot(dx, dz)
     const fermo = n.stato === 'fermo' || n.stato === 'parte', yaw = n.yaw ?? 0, v = fermo ? 0.6 : (n.vc ?? n.v) * 0.5
+    const ux = l ? dx / l : lato * Math.cos(yaw), uz = l ? dz / l : -lato * Math.sin(yaw)
     n.prima = fermo ? n.fai : null
     if (n.stato === 'arriva' || n.stato === 'frena') { this.libera(n); n.stato = 'scia' }
     this.vestiForma(n, 'scia')
-    Object.assign(n, { yawGiu: yaw, fx: fermo ? dx / l * v : Math.sin(yaw) * v, fz: fermo ? dz / l * v : Math.cos(yaw) * v })
-    n.x = x + dx / l * 2.4; n.z = z + dz / l * 2.4; n.giu = 0.001; n.lato = lato; n.cade = this.comeCade(n, Math.atan2(n.x - x, n.z - z), Math.hypot(n.fx, n.fz)); n.protesta = 0; n.corpo.scale.x = lato; n.motivoSolo = null; n.aiutaA = null // la caduta, specchiata
+    const fx = fermo ? ux * v : Math.sin(yaw) * v, fz = fermo ? uz * v : Math.cos(yaw) * v
+    // Se mancano le pose di panico, l'origine è ricavata da una velocità
+    // e può essere lontana molti metri. Non spostare mai il corpo all'indietro
+    // per portarlo a 2,4 m. Conserva la corsa trasversale e spingi lungo l'urto.
+    // ruzzola() indica esattamente 2,4 m e assegna poi la sua spinta.
+    const separa = l < 2.4 ? (2.4 - l) * 3 : l - 2.4
+    const impulso = separa < 1e-6 ? 0 : Math.max(0, Math.min(5, separa) - fx * ux - fz * uz)
+    n.yawGiu = yaw
+    n.fx = fx + impulso * ux; n.fz = fz + impulso * uz
+    n.giu = .001; n.lato = lato
+    n.cade = this.comeCade(n, Math.atan2(ux, uz), Math.hypot(n.fx, n.fz))
+    n.protesta = 0; n.corpo.scale.x = lato; n.motivoSolo = null; n.aiutaA = null
   }
   togli() { for (const f of this.fili) f(); this.pattuglia.togli(); this.corpi.togli(); for (const n of this.lista) { this.scena.remove(n.g); n.maglie[0].material.dispose() } this.lista = []; this.pronti = false; this.F = null; this.chiusa = true }
 }

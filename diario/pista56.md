@@ -42,3 +42,11 @@ node prove/pista56.mjs
 BASE=/tmp/p56-old node prove/pista56-costo.mjs
 node prove/pista56-transiti.mjs
 ```
+
+## Caduta della sagoma quando il modello di reazione è ancora in preparazione
+
+Voto iniziale 2/10. In `AltriSciatori.butta` una caduta spostava subito la persona su un cerchio di raggio 2,4 m. Il ripiego di `Panico.colpito` indica la direzione con una velocità. Se il vettore è lungo 11, lo spostamento istantaneo era di 8,6 m all'indietro. Ora la caduta inizia sul posto e la componente trasversale della corsa resta intatta. Una spinta lungo l'urto, limitata a 5 m/s, separa i corpi durante lo scivolamento. Il caso di `ruzzola` a 2,4 m conserva la stessa velocità iniziale. Nessuna modifica al giocatore, alle regole di protezione o alla scelta dei bersagli.
+
+`BASE=/tmp/p56-old node prove/pista56-caduta.mjs` e `node prove/pista56-caduta.mjs` confrontano 450 combinazioni di direzione, lato, cadenza, distanza e tipo di caduta su piano orizzontale. Salto istantaneo massimo 8,60 → 0 m. Picco della velocità apparente nell'intervallo osservato 545,0 → 11,18 m/s. Superati anche `ruzzolone` e `scontri`, poi di nuovo `pista56` e `pista56-transiti`. Rimane da vedere nel gioco questo caso raro durante il caricamento delle reazioni. In particolare verificare la separazione iniziale quando si cade quasi fermi.
+
+Alla seconda consegna `origin/main` è avanzato da `fc400c49` a `1e204c16`. Nessun file in comune. L'integrazione e la verifica visiva sono coordinate dalla chat principale.
