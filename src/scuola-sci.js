@@ -46,7 +46,11 @@ export class Classe {
     n.vc += (v - n.vc) * Math.min(1, dt * (v < n.vc ? 4 : 1.3)); n.vero = n.vc; n.d = Math.max(n.d, Math.min(n.d + n.vc * dt, davanti - this.C.fermi + 0.05)); if (n.contatto > 0) n.contatto -= dt; else if (n.ox || n.oz) { const k = Math.max(0, 1 - dt * 1.2); n.ox *= k; n.oz *= k; if (Math.abs(n.ox) + Math.abs(n.oz) < 0.01) n.ox = n.oz = 0 }
     const [a, b, f] = this.su(n.d), [, g] = this.su(Math.min(this.L, n.d + 1)), x = a.x + (b.x - a.x) * f, z = a.z + (b.z - a.z) * f, yaw = Math.atan2(g.x - a.x || b.x - a.x, g.z - a.z || b.z - a.z), w = n.fuori * Math.sin(G.t * 0.5 + n.i) + n.scansa
     n.s = a.s; n.qi = a.q; n.q = a.V; const giro = Math.atan2(Math.sin(yaw - n.yaw), Math.cos(yaw - n.yaw)); n.svolta = (n.svolta ?? 0) + ((n.vc > 0.5 ? limita(giro / Math.max(dt, 0.01) * n.vc * -0.16, -1, 1) : 0) - (n.svolta ?? 0)) * Math.min(1, dt * 3)
-    let px = x + Math.cos(yaw) * w + (n.ox || 0), pz = z - Math.sin(yaw) * w + (n.oz || 0); const l = Math.hypot(px - n.x, pz - n.z), largo = (n.vc + 1.5) * dt; if (l > largo && l < 2.5) { px = n.x + (px - n.x) * largo / l; pz = n.z + (pz - n.z) * largo / l } // rialzandosi torna sulla traccia, senza scatti
+    // Al rientro la traccia può essere distante parecchi metri. Conserva
+    // il margine di recupero anche oltre 2,5 m, senza saltare al bersaglio.
+    let px = x + Math.cos(yaw) * w + (n.ox || 0), pz = z - Math.sin(yaw) * w + (n.oz || 0)
+    const l = Math.hypot(px - n.x, pz - n.z), largo = (n.vc + 1.5) * dt
+    if (l > largo) { px = n.x + (px - n.x) * largo / l; pz = n.z + (pz - n.z) * largo / l }
     return { x: px, z: pz, yaw: n.yaw + giro * Math.min(1, dt * 7), curva: n.svolta, plow: n.liv === 0 ? 1 : 0 }
   }
 
