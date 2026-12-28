@@ -1,6 +1,6 @@
 # Sentiero degli Gnomi · casette · 28 dicembre
 
-Ramo codex/mondo-casetta nella copia esclusiva codex-mondo-natura. Base finale 1932b63fa6de804db51f5f7f03c969451c735f68. Per recuperare il commit usare git log -1 -- diario/mondo-casetta.md.
+Ramo codex/mondo-casetta nella copia esclusiva codex-mondo-natura. Modifica 545d2ef8 su 1932b63f. Riallineato a 3a1b920a729dcd868133cdd114902379c756706d (solo CANTIERE.md) con nuova esecuzione dei controlli.
 
 ## Intervento
 
