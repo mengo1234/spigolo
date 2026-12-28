@@ -10,7 +10,7 @@ const fuori = (n) => !n.vivo || n.giu > 0 || n.azione || n.alto > 0.2
 
 function sposta(G, n, l, dt) { // l: metri al secondo di lato, + verso destra della pista (come lat)
   if (n.ruolo === 'allievo') { n.scansa = limita((n.scansa ?? 0) + l * dt, -1.6, 1.6); return }
-  const mezza = n.q.w / 2 - 0.7, lat = G.lat(n, n.s); if (Math.abs(lat) > mezza && lat * l > 0) return
+  const mezza = n.q.mezza(n.s) - 0.7, lat = G.lat(n, n.s); if (Math.abs(lat) > mezza && lat * l > 0) return
   if (n.stato === 'arriva') { const p = n.spinto ?? 0; const o = Math.sign(n.latoPosto ?? n.posto?.lat ?? 0) || 1; n.spinto = limita(p + l * dt, o > 0 ? -0.2 : -0.9, o > 0 ? 0.9 : 0.2); n.latoPosto += n.spinto - p; return } // ha già scelto dove fermarsi: si scosta di un passo, non di più
   n.scarto += l * dt; if (n.blend > 0) n.latoPosto += l * dt; n.vs += l * dt * 0.8 // si inclina dalla parte dove va
 }
@@ -29,6 +29,8 @@ export function spazio(G, dt) {
       largo += verso * S.largo * forza * (0.5 + parte); if (b.stato === 'fermo') sosta = true
       if (avanti > 0.25 && va > vb - 0.3 && !(b.stato === 'fermo' && Math.abs(lato) > 0.6 && va < 2.5)) frena = Math.max(frena, forza * (Math.abs(lato) < 0.9 ? 1 : 0.35)) // davanti c'è lui: si molla
     } }
-    if (largo) sposta(G, a, limita(largo, -S.largo, S.largo) * (sosta ? 1 : Math.min(1, 0.45 + va * 0.2)), dt); if (frena) a.vc = Math.max(Math.min(va, 0.9), va - 5.5 * frena * dt)
+    // ci si scosta e si frena con un corpo che pesa: la spinta cresce e cala, non scatta
+    const L = a.spL ?? 0, F = a.spF ?? 0; a.spL = L + (limita(largo, -S.largo, S.largo) * (sosta ? 1 : Math.min(1, 0.45 + va * 0.2)) - L) * Math.min(1, dt * 11); a.spF = F + (frena - F) * Math.min(1, dt * 13)
+    if (Math.abs(a.spL) > 0.004) sposta(G, a, a.spL, dt); if (a.spF > 0.01) a.vc = Math.max(Math.min(va, 0.9), va - 5.5 * a.spF * dt)
   }
 }

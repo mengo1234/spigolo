@@ -4,6 +4,7 @@ import { AFFOLLA } from './affollamento.js'
 import { CARATTERI, carattereDi } from './cervello.js'
 import { NOTIZIE, POSTI, SCAMBI } from './frasi.js'
 import { parlata } from './parlata.js'
+import { linea } from './voglie.js'
 
 const fra = (a, b) => a + Math.random() * (b - a), uno = (l) => l[Math.random() * l.length | 0], VALE = { incrocio: 5, muro: 5, fondo: 3.5, arrivo: 3.5, rifugio: 2.5, bordo: 1 }, sosta = (l) => { let t = 0; for (const p of l) t += VALE[p.perche] ?? 1; let r = Math.random() * t; return l.find((p) => (r -= VALE[p.perche] ?? 1) <= 0) ?? l[l.length - 1] }, // si aspetta dove aspettano tutti: agli incroci, sopra e sotto il muro
   limita = (x, a, b) => Math.min(b, Math.max(a, x))
@@ -46,6 +47,7 @@ export class Compagnia {
     if (this.membri.some((n) => n.azione)) { this.lascia(); this.stato = 'va'; this.film = this.regista = null; return true } // spavento: ognuno per sé, poi ci si ritrova
     const c = this.capo, fermi = this.membri.filter((n) => n.stato === 'fermo' && !n.giu), dist = Math.hypot(c.x - d.x, c.z - d.z)
     if (this.stato === 'va') {
+      if (c.stato === 'scia' && !c.giu && (this.sceglie = (this.sceglie ?? 1) - dt) < 0) { this.sceglie = fra(4, 9); const l = linea(G, c, d, dist), m = c.q.mezza(c.s) - 1.6; for (const n of this.membri) if (n !== c && n.stato === 'scia') n.linea = limita(l + n.dilato, -m, m) }
       if (!this.meta && (this.cerca -= dt) < 0) { this.cerca = 3; if (this.t > 14 && G.soste) this.cercaMeta() }
       const m = this.meta; if (m && c.qi !== m.q) this.lascia()
       else if (m && m.s - c.s < 40 && G.pieno(m, c, 8)) { this.lascia(); this.cerca = 4 } // il posto l'ha preso qualcun altro: più giù ce n'è
@@ -104,6 +106,8 @@ export class Compagnia {
 }
 
 export class Gruppi {
+  /** Uno aspettava, l'altro si è fermato da lui: si salutano, due parole, e scendono insieme. */
+  incontra(a, b) { if (!a.vivo || a.gruppo || b.gruppo || a.stato !== 'fermo') return; a.aspettaTe = false; const g = new Compagnia(this, a.liv === b.liv && Math.random() < 0.4 ? 'coppia' : 'amici', [a, b]); g.stato = 'sosta'; g.posto = null; g.scade = 1e9; g.t = 0; a.fai = b.fai = 'chiacchiera'; a.voglia = b.voglia = null; g.visto = true; this.lista.push(g); if (this.G.mente.dice(b, 'eccoti', 2)) g.battute = null; this.G.mente.fa(a, 'saluta', 1.6) }
   constructor(G) { this.G = G; this.lista = []; this.attesa = 0; this.tic = 0 }
   liberi() { return this.G.lista.filter((n) => n.ruolo === 'gruppo' && !n.vivo && n.attivo) }
   scegli() {

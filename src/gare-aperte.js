@@ -21,18 +21,18 @@ export function percorso(punti, w) {
   return { p, lunga, w }
 }
 
-/** Tutte le piste orientate in discesa, unendo i pezzi con lo stesso nome che si toccano. */
+/** Tutte le piste orientate in discesa, unendo i pezzi con lo stesso nome che si toccano. `larghi`: la larghezza vera, punto per punto. */
 export function discese(piste, quota) {
-  const pezzi = piste.map((q) => { const su = quota(...q.p[0]) >= quota(...q.p[q.p.length - 1]); return { punti: su ? [...q.p] : [...q.p].reverse(), w: q.w, c: q.c, nome: q.n || q.r || '' } }).filter((q) => q.punti.length > 1)
+  const pezzi = piste.map((q) => { const su = quota(...q.p[0]) >= quota(...q.p[q.p.length - 1]); const l = q.l ?? q.p.map(() => q.w); return { punti: su ? [...q.p] : [...q.p].reverse(), larghi: su ? [...l] : [...l].reverse(), w: q.w, c: q.c, nome: q.n || q.r || '' } }).filter((q) => q.punti.length > 1)
   const fine = (q) => q.punti[q.punti.length - 1], usati = new Set(), out = []
   const vicini = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 14
   for (const q of [...pezzi].sort((a, b) => quota(...b.punti[0]) - quota(...a.punti[0]))) {
     if (usati.has(q)) continue
-    usati.add(q); const c = { punti: [...q.punti], w: q.w, c: q.c, nome: q.nome }
+    usati.add(q); const c = { punti: [...q.punti], larghi: [...q.larghi], w: q.w, c: q.c, nome: q.nome }
     for (;;) {
       const dopo = pezzi.filter((r) => !usati.has(r) && vicini(fine(c), r.punti[0])).sort((a, b) => (b.nome === c.nome) - (a.nome === c.nome) || b.w - a.w)[0]
       if (!dopo || passi(c.punti).at(-1) > 1400) break
-      usati.add(dopo); c.punti.push(...dopo.punti.slice(1)); c.w = Math.min(c.w, dopo.w); c.nome ||= dopo.nome
+      usati.add(dopo); c.punti.push(...dopo.punti.slice(1)); c.larghi.push(...dopo.larghi.slice(1)); c.w = Math.min(c.w, dopo.w); c.nome ||= dopo.nome
     }
     out.push({ ...c, lunga: passi(c.punti).at(-1) })
   }

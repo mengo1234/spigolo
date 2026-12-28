@@ -17,7 +17,7 @@ export class Classe {
   bimbi() { return this.tipo === 'bimbi' }
 
   /** Il passo e la linea del maestro: una serpentina tutta da un lato, così metà pista resta libera a chi scende. */
-  linea() { const m = this.maestro, C = this.C, w = m.q.w; this.lato ??= Math.random() < 0.5 ? -1 : 1; const amp = Math.min(C.largo, w * C.amp); Object.assign(m, { v: C.v, di: C.v, amp, onda: C.onda, basso: 0, liv: 1, linea: this.lato * Math.max(0, w / 2 - 2 - amp) }) }
+  linea() { const m = this.maestro, C = this.C; let w = 1e9; for (let s = m.s; s < m.s + 90; s += 9) w = Math.min(w, 2 * m.q.mezza(s)); this.lato ??= Math.random() < 0.5 ? -1 : 1; const amp = Math.min(C.largo, w * C.amp); Object.assign(m, { v: C.v, di: C.v, amp, onda: C.onda, basso: 0, liv: 1, linea: this.lato * Math.max(0, w / 2 - 2 - amp) }) }
   /** Dove passa chi la supera: il mezzo della parte libera. */
   get libero() { return -this.lato * (this.maestro.amp + 0.9) }
 
@@ -58,6 +58,7 @@ export class Classe {
     if (!m.finito && vicino < 30 && (d.v ?? 0) > 9 && !d.a) { let r = 1e9; for (const n of [m, ...F]) r = Math.min(r, Math.hypot(n.x - d.x, n.z - d.z)); if (r < 11 && this.t > (this.avvisa ?? 0)) { this.avvisa = this.t + 14; if (G.mente.dice(m, 'scuolaPiano', 3, 2.2)) G.mente.fa(m, 'alt', 1.6) } }
     if (this.stato === 'scende') {
       if (m.stato === 'scia' && !m.giu && !m.finito) {
+        if ((this.guardaLinea = (this.guardaLinea ?? 4) - dt) < 0) { this.guardaLinea = 4; this.linea() } // la pista si allarga e si stringe: la classe la segue
         if ((this.sbaglio -= dt) < 0 && F.length > 1) { this.sbaglio = fra(...this.C.sbaglia); const n = F[F.length > 2 ? 1 + (Math.random() * (F.length - 1) | 0) : F.length - 1]; if (!n.giu && !n.staccato && n.vc > 1) this.sbaglia(n) }
         else if (F.some((n) => n.staccato) && this.t > (this.conta ?? 0)) { this.conta = this.t + 5; this.accosta('aspetta') } // qualcuno è rimasto indietro: lo si aspetta
         else if ((this.spiega -= dt) < 0) { this.spiega = fra(...this.C.spiega); this.accosta('spiega') }
@@ -75,8 +76,8 @@ export class Classe {
   /** Uno sbaglia: si siede nella neve, o si pianta. Chi gli sta dietro si ferma dietro di lui; il maestro accosta più sotto. */
   sbaglia(n) { const G = this.G; this.colpa = n; if (Math.random() < 0.55) { const [tx, tz] = [Math.sin(n.yaw), Math.cos(n.yaw)]; G.mente.cade(n, tx, tz); n.fx *= 0.2; n.fz *= 0.2; n.motivoSolo = 'allievoCade' } else { n.guaio = fra(2, 4); G.mente.dice(n, 'allievoCade', 2); G.mente.fa(n, 'saluta', 2) } this.accosta('aspetta') }
   accosta(motivo) {
-    const m = this.maestro, G = this.G, V = m.q, w = V.w / 2; if (m.stato !== 'scia' || m.posto) return; let P = null, voto = 1e9
-    for (let av = 18; av < 48; av += 5) for (const lato of [-1, 1]) { const s = m.s + av; if (s > V.lunga - 60) continue; const o = V.qui(s, []), lat = lato * (w - 2.2), x = o[0] + o[3] * lat, z = o[1] - o[2] * lat, k = G.pendenza(x, z) * 60 + av * 0.2 + (lato === this.lato ? 0 : 22) + (G.soste?.libero?.(x, z) === false ? 99 : 0) + G.gelo(x, z) * 45 + (G.soccorsi.lista.some((Z) => Z.q === m.qi && Math.abs(Z.s - s) < 18) ? 70 : 0) + (G.lista.some((q) => q.vivo && q.classe !== this && q.stato === 'fermo' && Math.hypot(q.x - x, q.z - z) < 12) ? 40 : 0); if (k < voto) { voto = k; P = { q: m.qi, s, lato, lat, tx: o[2], tz: o[3], x, z, preso: m } } }
+    const m = this.maestro, G = this.G, V = m.q; if (m.stato !== 'scia' || m.posto) return; let P = null, voto = 1e9
+    for (let av = 18; av < 48; av += 5) for (const lato of [-1, 1]) { const s = m.s + av; if (s > V.lunga - 60) continue; const o = V.qui(s, []), lat = lato * (V.mezza(s) - 2.2), x = o[0] + o[3] * lat, z = o[1] - o[2] * lat, k = G.pendenza(x, z) * 60 + av * 0.2 + (lato === this.lato ? 0 : 22) + (G.soste?.libero?.(x, z) === false ? 99 : 0) + G.gelo(x, z) * 45 + (G.soccorsi.lista.some((Z) => Z.q === m.qi && Math.abs(Z.s - s) < 18) ? 70 : 0) + (G.lista.some((q) => q.vivo && q.classe !== this && q.stato === 'fermo' && Math.hypot(q.x - x, q.z - z) < 12) ? 40 : 0); if (k < voto) { voto = k; P = { q: m.qi, s, lato, lat, tx: o[2], tz: o[3], x, z, preso: m } } }
     if (!P || voto > 60) { this.spiega = Math.max(this.spiega, 12); return } this.stato = 'accosta'; this.motivo = motivo; G.arrivaA(m, P)
   }
   spegni() { for (const n of [this.maestro, ...this.allievi]) { if (n.vivo) this.G.spegni(n); n.classe = null; n.capo = null } }
