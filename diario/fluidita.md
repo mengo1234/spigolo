@@ -208,6 +208,90 @@ Regola di questo giro: nessuna qualità in meno. Ogni cosa è misurata a turno c
 - **Festa al secondo passaggio:** 10,9 milioni di triangoli a fotogramma, 6,8 in vista e 4,1 nelle ombre. È ancora il posto più pesante.
 - **Per chi prova:** dopo aver cambiato `src` riavviare Vite prima di aprire il gioco. Con il server acceso può caricare due volte `src/luce.js`, e gli shader non si compilano più.
 
+## Ultra, ombre e materiali del 28 dicembre 2026
+
+**Prove su Mac virtuali di GitHub, ANGLE Metal su Apple Paravirtual device.** Il PC con Radeon 890M resta da misurare. Queste prove non attestano 45 FPS. Il budget per raggiungerli è di 22,22 ms per fotogramma, compreso il lavoro del processore.
+
+Base `49c5b049`, ramo di sola misura `claude/fluido-codex-ultra54`. Confronti isolati nello stesso Chrome con il gioco completo, Ultra a 2560×1365, quattro campioni e upscaling spento. In ogni confronto A è il calcolo iniziale, B la sola variante in esame.
+
+- [Ombre vicine, f2b550cc](https://github.com/mengo1234/spigolo/actions/runs/52359135421). Quando la seconda mappa è attiva, `luce.js` annulla il contributo della prima oltre il 37% del lato dal centro. Ho provato a pulire e disegnare la sola zona letta, più il margine per i campioni filtrati. L'area passa da 4096² a 3048², con la stessa proiezione e la stessa densità. La prova geometrica `carta-vicina` su 24 direzioni riduce le chiamate sulla griglia da 17.609 a 12.840. Sul palco con gli arredi a 10 metri restano tutti i 64.530 triangoli. In gioco conta il tempo effettivo, anche perché la scheda può pulire una mappa intera più velocemente di un rettangolo.
+- [Materiali, e1f2fd2c](https://github.com/mengo1234/spigolo/actions/runs/52361337013). Mappa vicina intera sia in A sia in B. In `materia.js` ho condiviso le parti frazionarie degli otto angoli del rumore 3D e saltato i calcoli a contributo nullo per distanza, superficie o orientamento. Ho abbandonato una variante con differenze minime sull'intonaco e sul cemento. La variante portata sul Mac ha dato valori identici su 1.228.800 campioni del solo frammento in Mesa, su quattro insiemi di coordinate e dieci classi. La funzione esterna per la neve era semplificata in questo controllo numerico. Il gioco su Mac usa quella completa.
+- Ho valutato anche di accorciare l'intervallo degli indici del gruppo di persone lontane. Con i 60 posti fissi della terrazza di Ratschings e le soglie Ultra, il gruppo di livello 2 non entra in funzione a 10–50 m. A 59 m, nella media di otto direzioni, si eviterebbero 10.669 triangoli su 104.104. Ho lasciato invariato l'ordine degli indici.
+
+### Tempi in movimento
+
+Dopo un giro iniziale di 5 secondi, tre serie A B B A da 10 secondi per tratto. Ogni riga riporta la mediana delle letture A e quella delle letture B. Tra parentesi il numero di serie complete alla risoluzione richiesta. Le frequenze derivano dal tempo totale dei fotogrammi, i tempi GPU e CPU sono mediane per tratto.
+
+| Prova | Luogo | GPU ms | CPU ms | FPS | FPS dell’1% più lento |
+|---|---|---:|---:|---:|---:|
+| Ombre | Festa (3) | 248,54 → 245,51 | 99,35 → 79,20 | 3,63 → 3,67 | 2,16 → 2,10 |
+| Ombre | Bosco (3) | 144,67 → 145,78 | 30,65 → 28,85 | 6,40 → 6,54 | 2,55 → 2,44 |
+| Ombre | Stazione (3) | 120,15 → 119,52 | 27,55 → 27,05 | 7,95 → 8,10 | 4,30 → 4,93 |
+| Ombre | Saxner (2) | 84,90 → 81,26 | 44,00 → 41,50 | 7,86 → 8,36 | 2,78 → 2,25 |
+| Materiali | Festa (3) | 254,48 → 253,02 | 76,20 → 72,20 | 3,79 → 3,68 | 2,86 → 2,67 |
+| Materiali | Bosco (3) | 144,44 → 145,87 | 25,15 → 25,70 | 6,60 → 6,73 | 2,73 → 5,06 |
+| Materiali | Stazione (2) | 131,44 → 126,33 | 43,85 → 39,15 | 7,00 → 7,29 | 4,14 → 3,70 |
+| Materiali | Saxner (3) | 74,52 → 73,72 | 26,50 → 27,30 | 11,14 → 9,80 | 4,15 → 3,37 |
+
+Per la festa, ogni cella riporta ms GPU e FPS nell'ordine effettivo di esecuzione.
+
+| Prova | Passaggio | A1 | B1 | B2 | A2 |
+|---|---|---:|---:|---:|---:|
+| Ombre | 1 | 173,11 / 3,72 | 195,65 / 2,07 | 221,84 / 3,93 | 220,15 / 3,54 |
+| Ombre | 2 | 241,50 / 4,01 | 243,94 / 3,60 | 247,07 / 3,73 | 260,06 / 3,61 |
+| Ombre | 3 | 255,58 / 3,51 | 250,53 / 3,76 | 249,68 / 3,61 | 257,46 / 3,65 |
+| Materiali | 1 | 252,99 / 3,95 | 247,95 / 2,86 | 269,90 / 3,61 | 255,81 / 2,79 |
+| Materiali | 2 | 253,58 / 3,23 | 253,41 / 3,66 | 252,63 / 3,82 | 255,38 / 3,76 |
+| Materiali | 3 | 257,71 / 3,83 | 256,23 / 3,71 | 251,22 / 3,83 | 250,91 / 3,97 |
+
+Scatti e memoria durante i giri. Per ogni tratto ho preso il tempo del fotogramma più lento e la memoria JavaScript a fine prova. La misura di Chrome `usedJSHeapSize` esclude parte della memoria della pagina e le risorse della GPU. Il tempo peggiore documenta una pausa senza identificarne la causa.
+
+| Prova | Luogo | Mediana dei massimi, ms | Peggior fotogramma, ms | JS mediano, MB | JS massimo, MB |
+|---|---|---:|---:|---:|---:|
+| Ombre | Festa | 467,60 → 475,65 | 1768 → 2227 | 2180,00 → 2134,50 | 2290 → 2233 |
+| Ombre | Bosco | 392,55 → 432,90 | 1621 → 1291 | 1719,50 → 1747,00 | 1778 → 1799 |
+| Ombre | Stazione | 237,05 → 202,90 | 1015 → 418 | 1784,50 → 1788,50 | 1898 → 2030 |
+| Ombre | Saxner | 362,00 → 454,70 | 785 → 545 | 1791,00 → 1794,50 | 1822 → 1810 |
+| Materiali | Festa | 349,60 → 374,10 | 2072 → 2148 | 2293,00 → 2296,00 | 2387 → 2421 |
+| Materiali | Bosco | 368,60 → 198,75 | 768 → 953 | 1692,50 → 1737,50 | 1861 → 1890 |
+| Materiali | Stazione | 241,60 → 277,00 | 705 → 468 | 1807,50 → 1771,00 | 1857 → 1811 |
+| Materiali | Saxner | 267,60 → 300,30 | 866 → 1482 | 1877,50 → 1797,50 | 1946 → 1912 |
+
+A scena ferma, 21 coppie per ogni serie. Differenza B meno A in ms, mediana e intervallo dal primo al terzo quartile. Un valore negativo indica B più veloce.
+
+| Prova | Luogo | Serie 1 | Serie 2 | Serie 3 |
+|---|---|---:|---:|---:|
+| Ombre | Festa | 2,09 [-4,15 … 4,10] | -2,77 [-10,69 … 0,99] | -1,26 [-5,40 … 2,31] |
+| Ombre | Bosco | 0,52 [-1,34 … 4,05] | -1,38 [-4,05 … 1,90] | 0,36 [-1,42 … 1,58] |
+| Ombre | Stazione | 0,44 [-2,36 … 14,35] | -2,22 [-3,21 … 1,20] | 2,23 [-1,24 … 3,80] |
+| Ombre | Saxner | 1,03 [-0,93 … 4,68] | 0,89 [-0,51 … 2,80] | -0,09 [-2,98 … 4,97] |
+| Materiali | Festa | -0,54 [-2,64 … 4,18] | -1,41 [-3,72 … 1,41] | -0,12 [-1,83 … 5,76] |
+| Materiali | Bosco | -1,42 [-5,87 … 3,10] | 0,52 [-1,65 … 1,71] | 0,66 [-0,53 … 3,30] |
+| Materiali | Stazione | 1,34 [-11,67 … 10,32] | 1,47 [-5,12 … 3,59] | 0,59 [-2,58 … 3,77] |
+| Materiali | Saxner | 0,44 [-1,08 … 2,87] | 0,63 [-0,82 … 2,04] | -0,11 [-1,47 … 1,33] |
+
+Confronto RGBA sul fotogramma WebGL prima della compressione JPEG. A ogni inquadratura il tempo del gioco resta bloccato per le tre letture A, B, A. Su 3.494.400 pixel le colonne centrali riportano i pixel diversi A/B e i pixel diversi fra le due letture A/A di controllo. L'ultima colonna riporta i triangoli evitati nella mappa vicina per le ombre, i disegni col materiale in esame per i materiali, da fermi e in moto.
+
+| Prova | Luogo | Fermo A/B e A/A | Moto A/B e A/A | Fermo e moto |
+|---|---|---:|---:|---:|
+| Ombre | Festa | 18762 / 18770 | 4902 / 4908 | 318.746 / 122.951 |
+| Ombre | Bosco | 5476 / 4740 | 7053 / 6589 | 810 / 810 |
+| Ombre | Stazione | 49 / 151 | 127 / 72 | 2280 / 4502 |
+| Ombre | Saxner | 13 / 14 | 107 / 120 | 16.204 / 19.032 |
+| Materiali | Festa | 975 / 986 | 1876 / 1880 | 9 / 9 |
+| Materiali | Bosco | 4941 / 5357 | 5732 / 6142 | 0 / 0 |
+| Materiali | Stazione | 170 / 64 | 299 / 70 | 12 / 12 |
+| Materiali | Saxner | 19 / 16 | 149 / 156 | 0 / 0 |
+
+### Esito
+
+- Le azioni risultano rosse. Il controllo esatto del fotogramma fallisce anche ripetendo il disegno A senza cambiare calcoli. Per le ombre alla festa ho ripetuto la misura insieme alla seconda esecuzione dopo la perdita iniziale del contesto Metal. Ho mantenuto separate le due varianti.
+- Ho scartato l'intera prima serie in movimento delle ombre a Saxner e dei materiali in stazione. All'avvio di A1 Chrome registrava una tela di 1024×712, anche se la finestra era a 2560×1365.
+- Alla festa la geometria arriva a poco a poco. Nel test delle ombre la prima A del primo giro disegna 4,29 milioni di triangoli, quella del secondo 9,51 e quella del terzo 12,44. Compensare la differenza di carico è importante per valutare i tempi. Sulla foto ferma si evitano 318.746 triangoli sui 4.916.066 dell'ombra vicina. Anche così, l'intervallo centrale dei tempi a coppie passa per lo zero. Nelle due prove della festa la pausa massima osservata è di 2.227 ms e Chrome misura fino a 2.421 MB di memoria JavaScript.
+- **Scartati entrambi gli interventi.** Nei confronti a coppie delle ombre gli intervalli includono lo zero. Sui materiali la stazione attiva 12 disegni da vicino. La GPU in movimento sembra più rapida, ma la mediana delle coppie a scena ferma peggiora in tutte e tre le serie e in moto cambiano 299 pixel contro i 70 del controllo. Le inquadrature di bosco e Saxner in questa prova mostrano zero disegni col materiale in esame. Le loro oscillazioni danno una misura del rumore di fondo. Nel gioco restano i calcoli e le impostazioni originali.
+- Superate su `49c5b049` e su `cd5595b6` le prove Node con `--expose-gc` per `passate-svelte`, `fasce-gente`, `gente-campo`, `ordine-triangoli`, `rocce-piano`, `natura-3d`, `impostazioni` e `una-copia`. Sul Mac di Saxner nel primo giro è passata anche `impostazioni-gioco` in Chrome.
+- I confronti sono ripetibili dai commit di misura tramite `prove/fluido-nuvola.txt` con `GRUPPO` da 1 a 4. Le foto e i dati JSON sono negli allegati `fluido-1`…`fluido-4` delle azioni collegate sopra. Per la sola festa, il prefisso `bordo-` nella seconda esecuzione indica le ombre. Restano da verificare sul PC le cause dei rallentamenti nel bosco e alla festa, la preparazione dei programmi grafici e le copie in memoria durante i passaggi successivi.
+
 ## iPhone: si carica e poi cade (28 dicembre 2026) — APERTO
 
 - L'utente: su iPhone il gioco si carica e poi cade; sul Pixel 10 Pro XL l'immagine sembra sgranata.
