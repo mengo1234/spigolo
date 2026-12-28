@@ -26,3 +26,9 @@ Voto da 1 a 10. Il voto dopo lo dà chi non ha fatto la modifica. Sotto 9 il lav
    Lo stesso file gira anche sulla versione di prima: seme, camera, luce e percorso devono restare uguali, e ciò che manca nella vecchia versione si annota senza interrompere.
 2. Lo prova in Node senza browser, spinge il ramo e scrive l'hash alla regia.
 3. La regia controlla i giri già attivi, poi spinge `claude/spigolo-mac-<tema>` con `prove/spigolo-mac.txt` (`<hash di prima> <tema>`).
+
+## Chi è partito davvero, 28/12 sera
+- Incarichi completi in `diario/claude-incarichi/`.
+- Agenti della sessione di regia, ognuno in una copia dedicata: prossimita, stazioni, bivio.
+- Chat separate ancora da aprire, in attesa che Fabio confermi la fiducia nel repository nell'app: cadute, aereo, audio, schermo, trama. Fino ad allora quei file sono prenotati ma nessuno li sta modificando.
+- Collaudo: parte alla prima consegna.
