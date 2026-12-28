@@ -33,7 +33,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--oro) }
 :is(.entra, .via-s, #riprendi, #avanti, #chiudiCartina):active::before { translate: 0 26px; opacity: 0 }
 
 /* ───── Le scritte ───── */
-:is(.logo h1, #attesa b, .entra b, .testa h2, .guida h2, #pausa h2, .grado h2, #intoppo h2, .voto1 h2, .voto1 .punti, .tachimetro b, #avviso, .anello b, .piega b, .spigolo b, .punteggio b, .punteggio span, #combo, .via-s, #riprendi, .cartello, #trickCarta b, #trickOra, #piegaOra, #compito b, #garaBox .crono, .disco, #controlli b, .pezzo b) { font-family: var(--st); font-weight: 400; -webkit-text-stroke: 0; paint-order: normal; text-shadow: none }
+:is(.logo h1, #attesa b, .entra b, .testa h2, .guida h2, #pausa h2, .grado h2, #intoppo h2, .voto1 h2, .voto1 .punti, .tachimetro b, .anello b, .piega b, .spigolo b, .punteggio b, .punteggio span, #combo, .via-s, #riprendi, #trickCarta b, #trickOra, #piegaOra, #compito b, #garaBox .crono, .disco, #controlli b, .pezzo b) { font-family: var(--st); font-weight: 400; -webkit-text-stroke: 0; paint-order: normal; text-shadow: none }
 :is(.testa h2, #pausa h2, .grado h2, #intoppo h2, .voto1 h2) { font-palette: --f-notte; color: var(--notte) }
 .grande { color: #fff; font-size: 30px; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); --s: 22px; --blocco: var(--b-ghiaccio); padding: 0 8px; min-height: 74px }
 .tondo { --s: 20px; font-size: 24px; padding: 0 0 2px }
@@ -95,12 +95,6 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--oro) }
 .libero #nomePista { border: 0;  background: rgba(15, 21, 31, .74); box-shadow: none; border-radius: 13px; padding: 8px 26px 10px } #nomePista.meta-su { padding: 7px 28px 9px 22px } #nomePista small i { border: 0; border-radius: 50%; width: 1em; height: 1em; outline: 0 }
 .seggiovia #salta { --blocco: var(--b-brace); --s: 20px; padding: 0 12px 2px } #garaBox.su { --blocco: var(--b-rosso); --s: 16px; padding: 0 6px } #garaBox .dato { border-radius: 0; transform: skewX(-10deg) }
 
-/* ───── Messaggi grandi: parole scolpite sulla pista, senza cartelli ───── */
-#avviso, #avviso.lieve { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0 .12em; line-height: .9; font-size: clamp(50px, 14vmin, 132px); font-palette: --f-brace; filter: drop-shadow(0 0 1.5px #121a25) drop-shadow(0 0 1px #121a25) drop-shadow(0 .05em 0 #121a25) } body #avviso::before { content: none !important }
-#avviso.bene, #avviso.lieve.brava { font-palette: --f-bosco } #avviso.occhio, #avviso.premio { font-palette: --f-oro } #avviso.info { font-palette: normal; font-size: clamp(40px, 10.5vmin, 100px) } #avviso.trick { font-palette: --f-oro } #avviso.caduta { font-size: clamp(58px, 17vmin, 150px) } #avviso.lieve { font-size: clamp(31px, 7.8vmin, 68px) }
-#avviso.conta { font-size: clamp(170px, 56vmin, 480px); font-palette: --f-oro; border-radius: 0 } #avviso.premio { padding-top: 1.35em } #avviso.premio > .ico { border: 0;  background: var(--brace); border-radius: 50%; translate: -50% 0 }
-#avviso.medaglia { font-palette: --f-oro; padding: 0 } #avviso.argento { font-palette: normal } #avviso.bronzo { font-palette: --f-brace } #avviso .disco-m { border: 0;  box-shadow: none; margin: 0 auto .1em; border-radius: 50% } #avviso .m-sotto { font-family: var(--t); font-weight: 700 } #avviso .m-sotto span {  border-radius: 12px }
-@media (orientation: landscape) { #avviso { font-size: clamp(38px, 11.5vmin, 110px) } #avviso.lieve { font-size: clamp(27px, 7.6vmin, 64px) } #avviso.caduta { font-size: clamp(44px, 14vmin, 130px) } #avviso.conta { font-size: clamp(120px, 48vmin, 400px) } }
 .coriandoli i { border-radius: 0; clip-path: polygon(0 0, 100% 22%, 76% 100%) }
 
 #compito.su { --s: 24px; --blocco: var(--b-notte); padding: 0 0 2px } #compito.su.ok { --blocco: var(--b-bosco); background: none } #compito .punti i { border-radius: 0; border: 0; background: rgba(255, 255, 255, .3); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%) }
@@ -124,8 +118,6 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--oro) }
 .leva #leve .leva {  border-radius: 50%; border: 0; background: rgba(15, 21, 31, .5) } #leve .leva i {  box-shadow: none; background: conic-gradient(from 45deg, #bbc1cb 0 25%, #969eab 0 50%, #f4f6f8 0 75%, #fff 0); border-radius: 50% }
 
 /* ───── Dialoghi, missioni, bar, zaino, armi ───── */
-#dialogo .scelte i, #dialogo .scelte i::before {  border-radius: 50% } #dialogo .scelte .no { --c: linear-gradient(112deg, #f0564b 0 46%, #c32520 46.2%) } #dialogo .scelte .parla { --c: linear-gradient(112deg, #3d4e67 0 46%, #222e3f 46.2%) } #dialogo .scelte .si { --c: linear-gradient(112deg, #40c07b 0 46%, #1a8a4e 46.2%) } #dialogo.radio .riga span { border-radius: 0 }
-#impresa {  border-radius: 13px; padding-inline: 1em; background: rgba(15, 21, 31, .78) } #impresa :is(svg, button, .quanto) { border-radius: 0 } #impresa .quanto { transform: skewX(-18deg) } .cartello { border: 0;  box-shadow: none; background: rgba(15, 21, 31, .82); border-radius: 30px; padding-inline: 1.6em; font-palette: --f-oro } .cartello :is(small, .mo, em) { font-family: var(--t); font-weight: 700 }
 body :is(#locanda, #sacca3) .fai button, body :is(#locanda, #sacca3) .via { border-radius: 0; border: solid transparent; border-width: 18px 18px 20px; border-image: var(--blocco, var(--b-notte)) 40 40 45 40 fill; background: none; box-shadow: none; padding: 0 } body :is(#locanda, #sacca3) .fai button.si { --blocco: var(--b-bosco); background: none } body :is(#locanda, #sacca3) .r > span {  border-radius: 12px; padding-inline: 14px }
 body #armaBox { border-radius: 0; box-shadow: none; border: solid transparent; border-width: 20px 20px 23px; border-image: var(--b-notte) 40 40 45 40 fill; background: none; padding: 0 } body #armaBox .n {  border-radius: 12px; padding: 0 .4em } body #armaBox .altra {  border: 0; border-radius: var(--tondo) } body #ricercato i { border: 0; border-radius: 0; box-shadow: none; clip-path: polygon(22% 0, 78% 0, 100% 26%, 100% 100%, 0 100%, 0 26%) }
 #fps {  box-shadow: none; background: rgba(15, 21, 31, .62); border-radius: 12px; padding-inline: 12px }

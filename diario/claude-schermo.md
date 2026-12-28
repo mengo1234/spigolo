@@ -1,0 +1,68 @@
+# Grafica a schermo · tema I
+
+Ramo `claude/spigolo-schermo`, 28 dicembre 2026. **Nessuna comparsa nuova è stata ancora vista in partita**: sul PC non si apre il browser, quindi qui ci sono calcoli e prove Node. Il giudizio aspetta il giro Mac.
+
+## Censimento
+Letto dal codice, non da foto nuove. «Copre» viene dalle misure del foglio di stile sul telefono 412×915. Voto severo, prima di questo lavoro.
+
+| Cosa | Quando | Chi la comanda | Copre | Quanto resta | Difetto | Voto |
+|---|---|---|---|---|---|---|
+| Avviso `#avviso` | gara, trick, danni, armi, sfide, feste | `avviso()` in `main.js`, circa 100 chiamate | centro alto | 0,8–5 s | l'ultimo cancella il precedente, anche una caduta; lettere scolpite chiare sulla neve; cinque fogli lo ridisegnavano | 4 |
+| Consiglio del maestro `.lieve` | curva da correggere | `corregge()` | in basso col corpo, in alto con le levette | 2,4 s | stesso peso visivo di un pericolo | 5 |
+| Premio `.premio` | grado, sfida, traguardo, pista finita | `festeggia()` | centro alto | 3 s | si perdeva se arrivava un altro avviso | 5 |
+| Medaglia `.medaglia` | fine gara | `avventura.js` | centro alto | 7 s | tempo scolpito sopra pillole di un altro stile | 6 |
+| Conto alla rovescia | gara, foto, sfida | `avventura.js`, `palco.js` | centro | 0,8 s | nessuno grave | 7 |
+| Obiettivo `#impresa` | missione in corso | `compito()` di `imprese.js`, `regia.js` | in alto, in basso col corpo | sempre | sembra una pillola qualunque; sul telefono di traverso, col corpo, finiva sotto le stelle | 5 |
+| Sottotitoli radio | qualcuno parla mentre scii | `regia.viaRadio` | alto | 1,6 s + lunghezza | l'avviso scendeva di 74 punti fissi: con tre righe gli finiva sopra | 4 |
+| Dialogo | incontri e storia | `dialogo.js`, `regia.js` | terzo basso | finché si parla | ombra sfumata e nessun fondo: sulla neve al sole il contrasto non era garantito | 5 |
+| Scelte | dialogo | `regia.js` | tutto il basso | 11 s | tre colonne strette, parole lunghe tagliate dalla colonna; con tre righe toccavano la frase | 4 |
+| Fine missione `.cartello` | missione fatta | `regia.cartello` | centro | 5,2 s | sopra chi scia, si scontrava con la radio | 5 |
+| Riquadro gara `#garaBox` | gara, percorso | `riquadro` in `main.js` | alto o basso | sempre | rosso pieno, il più pesante dello schermo | 5 |
+| Primi passi `#compito` | prima partita | `impara()` | un quarto | fino al gesto | buono, ma di un altro stile | 6 |
+| Trick: carta, targhetta, tasti | salto | `trick.js`, `trick-tasti.js` | centro | 1–3 s | tre disegni diversi per la stessa azione | 5 |
+| «PIEGA!» | prima dell'atterraggio, col corpo | `atterraggio()` | centro basso | meno di 1 s | si muove molto, ma serve | 6 |
+| Punti e combo | gara a punti | `main.js` | alto a destra | sempre | nessuno grave | 6 |
+| Velocità | sciando | `main.js` | alto a sinistra | sempre | chiara | 7 |
+| Tempo, pendio, monete `.pillole` | sciando | `main.js` | alto a sinistra | sempre | le monete prese non si vedono arrivare nel conto | 5 |
+| Energia e zaino | mondo aperto | `sopravvivi.js` | alto a sinistra | sempre | quarta e quinta riga della stessa colonna | 5 |
+| Meta e nome pista `#nomePista` | mondo aperto | `guida.js` | alto o basso | sempre | sparisce in missione, giusto; di traverso toccava le stelle | 6 |
+| Cartina rotonda e cartina | mondo aperto | `libero.js` | angolo, poi tutto | sempre / a richiesta | la grande ha molte file di tasti | 6 |
+| Stelle dei ricercati | caccia | `azione-riquadri.js` | sotto la cartina | sempre | sembrano lampeggianti, non un livello; toccavano radio e obiettivo | 4 |
+| Arma, colpi | arma in mano | `azione-riquadri.js` | basso | sempre | già in ardesia, da qui è partita la lingua | 7 |
+| Mirino, da dove arriva il colpo | armi | `armi.js`, `azione-riquadri.js` | centro | un attimo | nessuno grave | 7 |
+| Cubo `#cuboBox` | oggetto in mano | `cubi.js` | lato | finché c'è | sfumature lucide, altro stile | 4 |
+| Mezzi `#guidaBox`, neve sulla lama | vicino a un mezzo | `guidare.js` | basso | finché serve | altro stile | 5 |
+| «Parla», «Torna in pista» | vicino a qualcuno, fuori pista | `invito-pista.js`, `torna-pista.js` | sopra la persona, basso | finché serve | stile scritto dentro il codice | 4 |
+| Levette e tasti | sempre, col telefono in mano | `comandi.js`, `pulito.js` | basso | sempre | chiari, almeno 44 punti | 7 |
+| Peso, piega, specchio | col corpo | `main.js` | basso e lato | sempre | utili, densi | 6 |
+| Zaino aperto, banco | da fermi, al rifugio | `sacca.js`, `locanda.js` | molto | a richiesta | ognuno il suo stile | 5 |
+| Strisce e salto scena | film | `cinema.js` | bordi | la scena | chiare | 7 |
+| Fine corsa | finale coi lupi | `finale.js` | tutto | la scena | usa una sfocatura sul titolo | 6 |
+| Copertina, caricamento, pausa, riepilogo, intoppo | fuori dalla discesa | `index.html`, `main.js` | tutto | a richiesta | coerenti fra loro, più giocose del resto | 6 |
+
+## Il linguaggio: i segnavia
+Una lastra d'ardesia tagliata di spigolo, con una pennellata di colore, come i segni sui sentieri. Sta tutto in `src/segnavia.css`, uno solo; le regole vecchie sparse in cinque fogli sono state tolte.
+- **Forma.** Punta a destra: dove andare. Taglio obliquo: che cosa è successo. Tre cartelli a punta: da che parte piegarsi per scegliere.
+- **Colore, sempre con un segno.** Ghiaccio notizia, arancio attenzione, verde riuscito, rosso caduta, oro premio.
+- **Lettere.** Barlow Condensed per tutto. Le scolpite restano solo a conto, medaglia e fine missione.
+- **Misura.** Una sola, `--u`: grande col corpo, piccola col telefono in mano, media sul computer. Le altre sono sue frazioni.
+- **Posti.** Obiettivo, sotto la radio, sotto l'avviso. Chi sta sopra spinge giù chi sta sotto.
+- **Tempi.** Entra in 0,20 s, esce in 0,16 s. Si muovono solo opacità e posizione, niente sfocature.
+- **Precedenze.** Conto, caduta e pericolo, attenzione, medaglia, premio e riuscito, notizia, consiglio. Un premio interrotto torna; una notizia vecchia si lascia andare. Con la radio accesa notizie e consigli tacciono.
+
+## Prove
+`node prove/schermo-lingua.mjs`, circa un secondo: 2331 controlli riusciti. Elementi e icone cercati dal codice, contrasti nel caso peggiore, misure su dodici formati anche col testo più grande del 30%, coda. Il contrasto delle scritte è almeno 7, dei nomi almeno 4,5; il segno rosso sulla lastra rossa 4.
+`PORTA=… USCITE=… node prove/spigolo-schermo.mjs prima|dopo`: undici comparse su sette formati, con foto, sovrapposizioni, testo tagliato. Controllata solo la sintassi, **mai eseguita**.
+
+Le misure sono calcolate con le larghezze vere del Barlow (`prove/larghezze-barlow.json`), non prese da un browser: il giro Mac può smentirle.
+
+## Agganci richiesti
+**A regia:** la coda è pronta in `src/turno.js`, ma `avviso()` è in `main.js`. La modifica completa è in `diario/claude-schermo-main.patch`: `git apply diario/claude-schermo-main.patch`. Verificata per sintassi e applicazione, non in gioco. Senza, i colori e i posti nuovi ci sono già, ma l'ultimo avviso cancella ancora il precedente.
+**A trama:** frasi alla radio entro 90 caratteri, scelte entro 18, parole sotto le 14 lettere. L'obiettivo mostra solo il numero: `compito()` può aggiungere un verbo breve davanti.
+**A cloud:** se nelle impostazioni arriva «Testo grande», basta `document.body.style.setProperty('--grande', 1.3)`. Il testo segue comunque la misura scelta nel browser.
+**A bivio e aereo:** per un premio con figura usare `A.avviso(nome, '', ms, { premio: 'moneta', sopra: '+5' })`. `locanda.js` riga 203 passa `figura`, che nessuno legge: la moneta lì non compare.
+
+## Limiti e prossimi pezzi
+- Restano nel vecchio stile gara, cubi, mezzi, trick, stelle, «Parla», zaino e banco. Gli ultimi hanno lo stile dentro i file di altri.
+- Le parole oltre 18 lettere si spezzano senza trattino.
+- Da giudicare in foto: lastra troppo scura di notte, cartelli delle scelte sopra chi parla nel telefono in piedi, peso dell'oro.

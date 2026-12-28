@@ -10,6 +10,7 @@
 }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent }
 html, body { height: 100%; overflow: hidden; background: #b3bfd2; color: var(--testo); font: 500 17px/1.4 var(--c); overscroll-behavior: none; user-select: none; -webkit-user-select: none }
+html { font-size: 106.25% } body { font-size: 1rem } /* 17 punti, che crescono se chi gioca ha ingrandito il testo nel telefono o nel browser */
 /* La copertina si vede subito: una foto della scena, e appena la montagna vera è pronta (data-vivo) prende il suo posto. */
 body::before { content: ""; position: fixed; inset: 0; background: url(./copertina-v.webp) center / cover }
 @media (orientation: landscape) { body::before { background-image: url(./copertina-o.webp) } }
@@ -162,31 +163,8 @@ body:not(.aScuola) #casa .foglio { position: absolute; left: 0; right: 0; bottom
 #controlli li { color: #fff; border-radius: 22px; border: 3px solid #fff; padding: 8px 14px 10px; text-align: center; background: linear-gradient(180deg, #f7a240, #d8341c); box-shadow: 0 5px 0 #86170b; font: 600 20px/1.1 var(--t); transition: background .25s }
 #controlli li.ok { background: linear-gradient(180deg, #35d17c, #128746); box-shadow: 0 5px 0 #085a2e } #controlli b { display: block; font-size: clamp(40px, 10vmin, 64px) }
 
-/* ───── Messaggi grandi ───── */
-#avviso { --a: #f7a240; --b: #da7e16; --o: #8f4508; position: absolute; z-index: 5; left: 50%; top: 32%; translate: -50% 0; width: max-content; max-width: 92vw; padding: .34em .55em .36em; text-align: center; font: 700 clamp(42px, 11vmin, 108px)/.95 var(--t); color: #fff; text-wrap: balance; border: 4px solid #fff; border-radius: .6em; background: linear-gradient(180deg, var(--a), var(--b)); box-shadow: 0 9px 0 var(--o), 0 18px 34px rgba(24, 34, 50, .4); text-shadow: 0 .06em 0 rgba(0, 0, 0, .3); opacity: 0; transform: scale(.55); transition: opacity .25s, transform .25s; pointer-events: none }
-#avviso.su { opacity: 1; transform: none; transition: opacity .12s, transform .38s cubic-bezier(.2, 1.9, .4, 1) }
-#avviso::before { content: "!"; position: absolute; left: 50%; top: 0; translate: -50% -62%; display: grid; place-items: center; width: 1.05em; aspect-ratio: 1; border-radius: 50%; border: 4px solid #fff; background: var(--b); font-size: .82em; line-height: 1; text-shadow: none }
-#avviso.bene { --a: #39d985; --b: #12894a; --o: #07542c } #avviso.bene::before { content: "✓" }
-#avviso.occhio { --a: #ffd94d; --b: #ffab00; --o: #9a6500; color: #2b1c00; text-shadow: none } #avviso.occhio::before { color: #2b1c00 }
-#avviso.info { --a: #5b759b; --b: #103a6e; --o: #141e2c; font-size: clamp(36px, 8.8vmin, 84px) } #avviso.info::before { display: none }
-#avviso.trick { --a: #9a62ff; --b: #5423b8; --o: #2c0f6e } #avviso.trick::before { content: "★"; color: #ffd94d }
-#avviso.caduta { --a: #ff5247; --b: #bd120c; --o: #6d0804; font-size: clamp(48px, 13vmin, 120px) } #avviso.caduta.su { animation: scossa .45s .1s linear } #avviso.caduta::before { content: "✶"; color: #ffd94d }
 @keyframes scossa { 20% { transform: translateX(-14px) rotate(-3deg) } 40% { transform: translateX(12px) rotate(2.5deg) } 60% { transform: translateX(-8px) rotate(-1.5deg) } 80% { transform: translateX(5px) rotate(1deg) } }
 /* Il maestro nel mondo aperto parla piano: piccolo e in basso, non copre la pista. */
-#avviso.lieve { top: auto; bottom: calc(max(236px, 13.5vmin + 124px) + var(--giu)); --a: #f7a240; --b: #da7e16; font-size: clamp(27px, 6.6vmin, 58px); border-width: 3px; box-shadow: 0 5px 0 var(--o) } #avviso.lieve::before { display: none } #avviso.lieve.brava { --a: #39d985; --b: #12894a; --o: #07542c }
-#avviso.conta { --a: #ffb13b; --b: #ec830a; --o: #9e4b07; width: 1.5em; aspect-ratio: 1; display: grid; place-items: center; padding: 0; border-radius: 50%; font-size: clamp(110px, 34vmin, 300px) } #avviso.conta::before { display: none }
-#avviso.premio { --a: #ffe07a; --b: #ffb300; --o: #a36f00; color: #2b1c00; text-shadow: none; font-size: clamp(34px, 8.6vmin, 80px); padding-top: .7em } #avviso.premio::before { display: none } #avviso.premio > .ico { position: absolute; left: 50%; top: 0; translate: -50% -55%; width: 1.5em; height: 1.5em; padding: .22em; border-radius: 50%; border: 4px solid #fff; background: #ec830a; color: #fff } #avviso.premio small { display: block; font: 700 .55em/1.1 var(--t); opacity: .8 }
-#avviso.medaglia { --m: #ffc62b; --n: #a36f00; width: min(460px, 92vw); top: 22%; padding: 12px 14px 16px; border-radius: 34px; --a: #fff; --b: #e8ecf2; --o: #9aa6b9; color: var(--notte); text-shadow: none }
-#avviso.medaglia::before { display: none }
-#avviso.argento { --m: #dadee3; --n: #89919c } #avviso.bronzo { --m: #e7a356; --n: #8a4e1c }
-#avviso .disco-m { display: grid; place-items: center; width: 2em; aspect-ratio: 1; margin: -.9em auto .1em; border-radius: 50%; border: 5px solid #fff; background: var(--m); box-shadow: 0 0 0 4px var(--n), 0 8px 14px rgba(0, 0, 0, .3); font-size: .9em; color: #fff } #avviso .disco-m .ico { width: 1.15em; height: 1.15em; filter: drop-shadow(0 3px 0 var(--n)) }
-#avviso .m-nome { display: block; text-transform: uppercase; font-size: 1em } #avviso .m-tempo { display: block; font-size: 1.35em; color: var(--stoffa); font-variant-numeric: tabular-nums }
-#avviso .m-sotto { display: flex; justify-content: center; gap: 10px; font-size: .55em; margin-top: 4px } #avviso .m-sotto span { background: var(--notte); color: #fff; border-radius: 30px; padding: 4px 14px 6px } #avviso .m-sotto .nuovo { background: var(--rossa) } #avviso .m-sotto .manca { background: #a36f00 } #avviso .m-sotto { flex-wrap: wrap } #avviso .m-ancora { display: block; font-size: .5em; margin-top: 10px; color: var(--tenue) }
-@media (orientation: landscape) {
-  #avviso { top: 56px; max-width: 46vw; font-size: clamp(32px, 9vmin, 88px) } #avviso.info { font-size: clamp(28px, 7.6vmin, 72px) } #avviso.caduta { font-size: clamp(36px, 10.5vmin, 100px) }
-  #avviso.lieve { bottom: calc(176px + var(--giu)); max-width: 50vw; font-size: clamp(24px, 6.6vmin, 56px) } #avviso.conta { max-width: none; font-size: clamp(84px, 30vmin, 260px); top: calc(12px + var(--su)) } #avviso.premio { font-size: clamp(28px, 7.6vmin, 72px) }
-  #avviso.medaglia { top: 40px; max-width: 46vw; font-size: clamp(30px, 8.4vmin, 80px) } #avviso .disco-m { display: none }
-}
 
 /* Coriandoli per medaglie e record */
 .coriandoli { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none }
@@ -336,7 +314,6 @@ details dt { font: 700 20px/1.2 var(--t); margin-top: 12px } details dd { margin
 #trickCarta b { font-size: clamp(42px, 12vmin, 76px); line-height: 1; text-shadow: 0 4px 0 rgba(0, 0, 0, .3) } #trickCarta small { font: 700 clamp(21px, 5.4vmin, 34px)/1.05 var(--t); text-align: center; text-wrap: balance }
 #trickOra { display: none } #trickOra.su { display: block; position: absolute; z-index: 6; left: 50%; translate: -50% 0; top: calc(29% + var(--su)); width: max-content; max-width: 94vw; text-align: center; text-wrap: balance; font: 700 clamp(32px, 8.4vmin, 62px)/1 var(--t); color: #fff; padding: 12px 24px 15px; border-radius: 40px; border: 4px solid #fff; background: linear-gradient(180deg, #8d55f0, #5423b8); box-shadow: 0 7px 0 #2c0f6e; animation: botto .3s cubic-bezier(.2, 1.8, .4, 1) }
 #trickOra.ok { background: linear-gradient(180deg, #39d985, #12894a); box-shadow: 0 7px 0 #07542c }
-body:has(#trickCarta.su, #trickOra.su) #avviso { opacity: 0 }
 /* In verticale la carta sta a destra, sopra la testa dello sciatore e fuori dai riquadri a sinistra: figura e testo affiancati. */
 @media (orientation: portrait) {
   #trickCarta { left: auto; right: 3%; translate: none; top: calc(25.5% + var(--su)); width: min(64vw, 500px); grid-template-columns: 36% 1fr; column-gap: 6px; align-items: center; padding: 6px 14px 8px 8px; border-radius: 28px }
