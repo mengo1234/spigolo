@@ -22,7 +22,7 @@ export class Azione {
   constructor({ mondo, gente, festa, sorprese, giochi, gare }) {
     Object.assign(this, { M: mondo, gente, festa, sorprese, giochi, gare, t: 0, ferite: 0, dolore: 0, fucile: new Fucile(), gestiAccesi: true, io: { sangue: true } })
     this.suoni = new SuoniAzione(sordo()); this.sangue = new Sangue(mondo.scena, (x, z) => this.quota(x, z))
-    this.armi = new Armi({ mondo, suoni: this.suoni }); this.granate = new Granate({ mondo, suoni: this.suoni }); this.granate.quota = (x, z) => this.quota(x, z)
+    this.armi = new Armi({ mondo, suoni: this.suoni }); this.granate = new Granate({ mondo, suoni: this.suoni }); this.granate.quota = (x, z) => this.quota(x, z); this.sangue.muri.mondo = mondo; this.sangue.muri.tronco = (o, v, max) => this.armi.tronco(o, v, max)
     this.veri = new CorpiVeri(mondo, this.sangue)
     this.panico = new Panico({ azione: this, gente, mondo, sangue: this.sangue, suoni: this.suoni }); this.carabinieri = new Carabinieri({ azione: this, mondo, gente, suoni: this.suoni })
     this.festaColpita = new FestaColpita({ mondo, sangue: this.sangue, segna: (...a) => this.panico.segnaColpo(...a) })

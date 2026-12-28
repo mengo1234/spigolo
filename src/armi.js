@@ -82,13 +82,13 @@ export class Armi {
   }
   /** Il primo tronco sulla retta, entro `max`. */
   tronco(o, v, max) {
-    const M = this.M, F = M.foreste, visti = this.visti ??= new Set(), l = Math.hypot(v.x, v.z) || 1; visti.clear(); let meglio = max, x = 0, z = 0, alto = 0
+    const M = this.M, F = M.foreste, visti = this.visti ??= new Set(), l = Math.hypot(v.x, v.z) || 1; visti.clear(); let meglio = max, x = 0, z = 0, alto = 0, base = 0
     for (let t = 0; t <= max; t += 38) {
       const k = Math.floor((o.z + v.z * t - M.min[1]) / TASS) * 100 + Math.floor((o.x + v.x * t - M.min[0]) / TASS); if (visti.has(k)) continue; visti.add(k)
       const f = F.get(k); if (!f) continue
-      for (let i = 0; i < f.length; i += 5) { const px = f[i] - o.x, pz = f[i + 2] - o.z, a = (px * v.x + pz * v.z) / l; if (a < 0.5 || a / l > meglio) continue; const e = Math.abs(px * v.z - pz * v.x) / l; if (e < 0.2) { const h = o.y + v.y * a / l - f[i + 1]; if (h > -0.5 && h < f[i + 3] * 0.8) { meglio = a / l; x = f[i]; z = f[i + 2]; alto = f[i + 3] } } }
+      for (let i = 0; i < f.length; i += 5) { const px = f[i] - o.x, pz = f[i + 2] - o.z, a = (px * v.x + pz * v.z) / l; if (a < 0.5 || a / l > meglio) continue; const e = Math.abs(px * v.z - pz * v.x) / l; if (e < 0.2) { const h = o.y + v.y * a / l - f[i + 1]; if (h > -0.5 && h < f[i + 3] * 0.8) { meglio = a / l; x = f[i]; z = f[i + 2]; alto = f[i + 3]; base = f[i + 1] } } }
     }
-    return meglio < max ? { t: meglio, x, z, alto } : null
+    return meglio < max ? { t: meglio, x, z, alto, base } : null
   }
   /** Tutto quello che ferma un colpo. `preciso` guarda anche i muri (solo quando si spara). */
   raggio(o, v, max, preciso) {

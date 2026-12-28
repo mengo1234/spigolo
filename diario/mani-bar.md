@@ -98,3 +98,6 @@
   - A oggetti: in `armi-modelli.js` ho rifatto solo `vampa`.
   - Foglio: `prove/fogli/sparatoria.jpg` (solo com'è adesso).
   - A chi unisce: `armi.mjs gioco` ha due prove che si fermano anche su `main` pulito («la mira lo trova», «corpo con le ossa») e così `animali.mjs colpi` («scontro: cadi tu»). Non le ho toccate.
+- 28/12, sangue sui muri (finito): `src/sangue-muri.js`. Dietro a chi viene colpito gli schizzi restano su muri, legno, vetri, cataste e tronchi, ritagliati sulle facce vere, e poi colano e seccano. Parte da solo da `sangue.schizzo` e dalle gocce di `versa`; con il sangue spento dal menu non c'è niente. Se si apre una breccia le macchie si ritagliano da sole.
+  - A chi tiene `breccia.js`: ho aggiunto solo `facce(E, c, r, f)` e `firma(E)`, che leggono e basta. `armi.tronco` torna anche `base`.
+  - A chi tiene `cedimento.js` e `panico.js`: chi cade vicino a un edificio adesso ci sbatte contro e ci scivola, prima entrava nel muro (`cedimento.pareti`, le trova `sangue.muri.pareti`). Senza pareti la caduta è identica a prima. Foglio: `prove/fogli/sangue-muri.jpg`.

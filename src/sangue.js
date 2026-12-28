@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { doveOra, tocca } from './ferite.js'
 import { INDICE } from './persone-corpo.js'
 import { carnale, forma } from './carne.js'
+import { MISURE as MURI, SangueMuri } from './sangue-muri.js'
 import { CORONA, GOCCIA, LAMINA, NEBBIA, SCHEGGIA, Spari } from './spari.js'
 
 const QUANTE = 200, GOCCE = 170, a = (l) => l[Math.random() * l.length | 0], fra = (x, y) => x + Math.random() * (y - x)
@@ -45,7 +46,7 @@ export class Sangue {
       void main(){ float eta,f,s,v; misura(eta,f,s,v); float denso=smoothstep(s+.04,s+.22,f)*v*exp(-eta/45.); if(denso<.01) discard; vec2 p=mod(W.xz,97.); vec3 n=normalize(vec3((rn(p*17.)-.5)*.34+(rn(p*52.)-.5)*.2,1.,(rn(p*17.+9.)-.5)*.34+(rn(p*52.+5.)-.5)*.2)), o=normalize(cameraPosition-W);
         float b=pow(max(0.,dot(n,normalize(o+uSole))),340.), cielo=.03+.4*pow(1.-max(0.,dot(n,o)),5.); gl_FragColor=vec4((vec3(1.,.74,.62)*b*.34+vec3(.34,.5,.8)*cielo*.14)*denso /* riflessi piccoli e netti: larghi e forti lo farebbero rosa */,1.); }` })
     this.m = new THREE.Group(); for (const [i, m] of [tinge, lucida].entries()) { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 3 + i * 0.1; this.m.add(o) } this.m.visible = false; scena.add(this.m)
-    this.o = new THREE.Object3D()
+    this.o = new THREE.Object3D(); this.muri = new SangueMuri(scena, comuni.uF)
   }
   /** Una macchia sulla neve: disegno (0 pozza, 1 spruzzo, 2 strisciata, 3 gocce, 4 nebbia, 5 mano, 6 fila), misure in metri, verso, forza, in quanti secondi cresce. */
   macchia(x, z, disegno, larga, lunga = larga, giro = Math.random() * 6.28, forza = 1, cresce = 0.05) {
@@ -55,16 +56,16 @@ export class Sangue {
     for (const q of [this.A, this.H, this.D]) { q.addUpdateRange(i * 4, 4); q.needsUpdate = true } this.g.instanceCount = Math.min(QUANTE, this.k); this.m.visible = true
   }
   /** Prima che serva: il disegno delle macchie e i loro programmi, senza mostrare niente. */
-  scalda() { if (!this.acceso) return; this.U.uF.value ??= caricato(); this.spari.scalda(); this.m.visible = true }
+  scalda() { if (!this.acceso) return; this.U.uF.value ??= caricato(); this.spari.scalda(); this.muri.scalda(); this.m.visible = true }
   /** Una goccia che vola: la disegna src/spari.js, qui si segue solo per sapere dove cade. */
-  versa(q) { if (this.volo.length >= GOCCE) return; this.volo.push(q); this.spari.lancia(GOCCIA, q.x, q.y, q.z, q.vx, q.vy, q.vz, 0.0052 * q.r, 2.4, ROSSO, 1, { peso: 9.81, bagnato: 1 }) }
+  versa(q) { if (this.volo.length >= GOCCE) return; this.volo.push(q); this.muri.segue(q); this.spari.lancia(GOCCIA, q.x, q.y, q.z, q.vx, q.vy, q.vz, 0.0052 * q.r, 2.4, ROSSO, 1, { peso: 9.81, bagnato: 1 }) }
   /**
    * Il colpo che va a segno. Dove entra: una corona piccola che torna verso chi spara. Dove esce: la nebbia che si apre, le lamine che si strappano
    * in fili, le gocce tirate dalla corsa; poi, quando arrivano a terra, il ventaglio sulla neve. dal: { entra, esce } sul corpo vero, se si sanno.
    */
   schizzo(x, y, z, dx, dy, dz, forza = 1, parte = 'busto', dal = null) {
     if (!this.acceso) return; const h = Math.max(0.2, y - this.quota(x, z)), giro = Math.atan2(-dx, dz), poco = parte === 'braccio' ? 0.6 : 1, K = this.spari, f = forza * poco, g = 0.7 + 0.3 * f, E = dal?.entra ?? { x: x + dx * 0.2, y: y + dy * 0.2, z: z + dz * 0.2 }, X = dal?.esce ?? { x: E.x + dx * 0.22, y: E.y + dy * 0.22, z: E.z + dz * 0.22 }
-    const via = (P, tipo, v, largo, su, dim, dura, c, a, o) => K.lancia(tipo, P.x, P.y, P.z, dx * v + fra(-largo, largo), dy * v + su, dz * v + fra(-largo, largo), dim, dura, c, a, o), umido = { bagnato: 1 }
+    const via = (P, tipo, v, largo, su, dim, dura, c, a, o) => K.lancia(tipo, P.x, P.y, P.z, dx * v + fra(-largo, largo), dy * v + su, dz * v + fra(-largo, largo), dim, dura, c, a, o), umido = { bagnato: 1 }; this.U.uF.value ??= caricato(); const muro = this.muri.getta(E, { x: dx, y: dy, z: dz }, f) // quanto è lontano il muro (o il tronco) dietro, o null
     via(E, CORONA, 0, 0, 0, 0.13 * g, 0.13, ROSSO, 0.9, umido); for (let k = K.quanti(4); k--;) via(E, NEBBIA, fra(-2.6, -0.6), 0.5, fra(0, 0.8), fra(0.05, 0.10) * g, fra(0.28, 0.6), VELO, 0.40, { attrito: 6, cresce: 3, bagnato: 1 })
     for (let k = K.quanti(24 * f); k--;) via(E, GOCCIA, fra(-4.2, -0.4), 1.2, fra(-0.3, 2.2), 0.0016 + 0.0055 * Math.random() ** 2, fra(0.5, 1), ROSSO, 1, { peso: 9.81, attrito: 0.6, bagnato: 1 })
     via(X, CORONA, 0, 0, 0, 0.20 * g, 0.15, ROSSO, 0.9, { bagnato: 1, dopo: 0.008 })
@@ -72,9 +73,9 @@ export class Sangue {
     for (let k = K.quanti(14 * g); k--;) via(X, NEBBIA, fra(0.4, 8), 0.8, fra(-0.2, 1.1), fra(0.06, 0.15) * g, fra(0.45, 1.3), VELO, fra(0.22, 0.5), { attrito: 5.5, cresce: 3.4, peso: 0.4, bagnato: 1 })
     for (let k = K.quanti(120 * f); k--;) { const v = fra(0.6, 10) * Math.min(1.3, g), l = 0.12 + 0.2 * Math.random(); via(X, GOCCIA, v, v * l, fra(-0.6, 2.8), 0.0014 + 0.0085 * Math.random() ** 3.2, fra(0.7, 1.5), ROSSO, 1, { peso: 9.81, attrito: 0.5, bagnato: 1 }) }
     if (dal && parte !== 'testa') for (let k = K.quanti(9); k--;) via(k % 3 ? X : E, SCHEGGIA, k % 3 ? fra(0.5, 4) : fra(-2.5, -0.5), 0.9, fra(0.2, 1.5), fra(0.006, 0.014), fra(1, 2.2), PIUMA, 0.95, { attrito: 4.5, peso: 1.1, cresce: 0.55, lungo: fra(3, 9) }) // il piumino della giacca
-    for (let k = 0; k < 15 * f; k++) { const v = fra(1.4, 7) * Math.min(1.3, g), l = 0.1 + 0.2 * Math.random(); this.versa({ x: X.x, y: X.y, z: X.z, vx: dx * v + fra(-1, 1) * v * l, vy: dy * v + fra(-0.3, 2.2), vz: dz * v + fra(-1, 1) * v * l, r: fra(0.9, 2.2), segna: true, piccola: k % 3 > 0 }) }
-    const L = (0.9 + 1.0 * forza) * (0.7 + 0.35 * h) * poco, da = 0.25 + 0.35 * h, met = (d, l, w, q, t) => this.attese.push([this.t + t, x + dx * (da + l * 0.39), z + dz * (da + l * 0.39), d, w, l, giro + fra(-0.12, 0.12), q, 0.09])
-    met(1, L, L * 0.72, 0.95, 0.07 + 0.09 * h); if (forza > 0.7) met(4, L * 1.7, L * 1.5, 0.9, 0.12 + 0.11 * h)
+    for (let k = 0; k < 15 * f + (muro === null ? 0 : MURI.gocce); k++) { const v = fra(1.4, 7) * Math.min(1.3, g), l = 0.1 + 0.2 * Math.random(); this.versa({ x: X.x, y: X.y, z: X.z, vx: dx * v + fra(-1, 1) * v * l, vy: dy * v + fra(-0.3, 2.2), vz: dz * v + fra(-1, 1) * v * l, r: fra(0.9, 2.2), segna: true, piccola: k % 3 > 0 }) }
+    const da = Math.min(0.25 + 0.35 * h, muro === null ? 9 : muro * 0.5), spazio = muro === null ? 9 : Math.max(0.3, (muro - da) * 1.2), L = Math.min(spazio, (0.9 + 1.0 * forza) * (0.7 + 0.35 * h) * poco), met = (d, l, w, q, t) => this.attese.push([this.t + t, x + dx * (da + l * 0.39), z + dz * (da + l * 0.39), d, w, l, giro + fra(-0.12, 0.12), q, 0.09])
+    met(1, L, L * 0.72, 0.95, 0.07 + 0.09 * h); if (forza > 0.7 && spazio > 2) met(4, L * 1.7, L * 1.5, 0.9, 0.12 + 0.11 * h)
   }
   /** Uno zampillo: quante gocce dense dal punto p, nel verso d, tutte nello stesso filo. */
   getto(p, d, forza = 1, quante = 2) { if (!this.acceso) return; for (let k = 0; k < quante; k++) { const v = forza * fra(1.1, 2.6); this.versa({ x: p.x, y: p.y, z: p.z, vx: d.x * v + fra(-0.16, 0.16), vy: d.y * v + fra(0, 0.5), vz: d.z * v + fra(-0.16, 0.16), r: fra(0.8, 1.9), segna: Math.random() < 0.6, piccola: Math.random() < 0.5 }) } }
@@ -86,7 +87,7 @@ export class Sangue {
   /** Brandelli: pezzetti scuri che volano, cadono e restano lì, a numero chiuso. */
   brandelli(p, vx, vy, vz, quanti = 8) {
     if (!this.acceso) return; this.preparaPezzi()
-    for (let k = 0; k < quanti && this.volo.length < GOCCE + 40; k++) this.volo.push({ x: p.x, y: p.y, z: p.z, vx: vx * fra(0.2, 0.9) + fra(-1.3, 1.3), vy: Math.max(0, vy) + fra(0.4, 3), vz: vz * fra(0.2, 0.9) + fra(-1.3, 1.3), r: fra(0.5, 1.5), lembo: this.kp++ % 40, gira: fra(-14, 14), a: fra(0, 6) }); this.pezzi.count = Math.min(40, this.kp)
+    for (let k = 0; k < quanti && this.volo.length < GOCCE + 40; k++) this.muri.segue(this.volo[this.volo.push({ x: p.x, y: p.y, z: p.z, vx: vx * fra(0.2, 0.9) + fra(-1.3, 1.3), vy: Math.max(0, vy) + fra(0.4, 3), vz: vz * fra(0.2, 0.9) + fra(-1.3, 1.3), r: fra(0.5, 1.5), lembo: this.kp++ % 40, gira: fra(-14, 14), a: fra(0, 6) }) - 1]); this.pezzi.count = Math.min(40, this.kp)
   }
   posato(q) { const o = this.o; o.position.set(q.x, this.quota(q.x, q.z) + 0.004, q.z); o.rotation.set(0, q.a, 0); o.scale.setScalar(q.r * 0.024); o.updateMatrix(); this.pezzi.setMatrixAt(q.lembo, o.matrix); this.pezzi.instanceMatrix.needsUpdate = true }
   /** Una goccia che cade da una ferita. */
@@ -114,19 +115,19 @@ export class Sangue {
   segna(maglia, p, raggio, tipo, cola) { const F = maglia?.ferite ?? maglia?.material?.userData?.sangue; if (!F || !this.acceso) return; let i = F.posti.findIndex((q) => !q.w); if (i < 0) i = F.giro = ((F.giro ?? -1) + 1) % F.posti.length; F.posti[i].set(p.x, p.y, p.z, raggio); F.tempi[i].set(0, Math.random() * 40, 0, tipo); (F.nati ??= [])[i] = { t: this.t, cola: cola * fra(0.7, 1.3) }; this.vive.add(F); F.scrivi?.() }
   dove(f, o) { return doveOra(f, o) }
   pulisci(maglia) { const F = maglia?.material?.userData?.sangue; if (F) { for (const v of F.posti) v.w = 0; this.vive.delete(F) } }
-  accendi(si) { this.acceso = si; if (!si) { this.k = 0; this.g.instanceCount = 0; this.m.visible = false; this.volo = []; this.attese.length = this.getti.length = this.dopo.length = 0; this.spari.via(); if (this.pezzi) this.pezzi.count = this.kp = 0; for (const F of this.vive) { for (const v of F.posti) v.w = 0; F.scrivi?.() } this.vive.clear() } }
+  accendi(si) { this.acceso = si; if (!si) { this.k = 0; this.g.instanceCount = 0; this.m.visible = false; this.volo = []; this.attese.length = this.getti.length = this.dopo.length = 0; this.spari.via(); this.muri.via(); if (this.pezzi) this.pezzi.count = this.kp = 0; for (const F of this.vive) { for (const v of F.posti) v.w = 0; F.scrivi?.() } this.vive.clear() } }
 
   /** Da fare fra un fotogramma, quando i corpi hanno preso la posa del colpo. */
   poi(f) { this.dopo.push([2, f]) }
   passo(dt) {
     for (let i = this.dopo.length - 1; i >= 0; i--) if (--this.dopo[i][0] <= 0) this.dopo.splice(i, 1)[0][1]()
-    this.t += dt; this.U.uT.value = this.t; this.spari.passo(dt, this.sole)
+    this.t += dt; this.U.uT.value = this.t; this.spari.passo(dt, this.sole); if (this.acceso) this.muri.passo(dt, this.t)
     for (let i = this.attese.length - 1; i >= 0; i--) if (this.attese[i][0] <= this.t) this.macchia(...this.attese.splice(i, 1)[0].slice(1))
     for (let i = this.getti.length - 1; i >= 0; i--) { const q = this.getti[i], batte = Math.max(0, Math.sin(q.t * 8.5)) ** 2 * Math.exp(-q.t * 0.9); q.t += dt; if (q.t > 2.4) { this.getti.splice(i, 1); continue } if (Math.random() < dt * 60 * batte) this.getto(this.dove(q.f, this.pz ??= new THREE.Vector3()), q.d, q.forza * (0.5 + 0.7 * batte), 1 + (batte > 0.5)) }
     if (this.sole && this.m.visible) this.U.uSole.value.subVectors(this.sole.position, this.sole.target.position).normalize()
     for (const F of this.vive) { let vivo = false; F.posti.forEach((v, i) => { if (!v.w) return; const eta = this.t - F.nati[i].t, T = F.tempi[i]; T.x = 1 - 0.74 * Math.exp(-eta / 2.3); T.z = F.nati[i].cola * (1 - Math.exp(-Math.max(0, eta - 0.4) / 5)); if (eta < 30) vivo = true }); F.scrivi?.(); if (!vivo) this.vive.delete(F) }
     if (this.pezzi) { let m = false; for (const q of this.volo) if (q.lembo !== undefined) { const o = this.o; o.position.set(q.x, q.y, q.z); q.a += q.gira * dt; o.rotation.set(q.a, q.a * 0.7, 0); o.scale.setScalar(q.r * 0.024); o.updateMatrix(); this.pezzi.setMatrixAt(q.lembo, o.matrix); m = true } if (m) this.pezzi.instanceMatrix.needsUpdate = true }
     const V = this.volo; if (!V.length) return
-    for (let i = V.length - 1; i >= 0; i--) { const q = V[i]; q.vy -= 9.81 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < this.quota(q.x, q.z)) { if (q.lembo !== undefined) { this.macchia(q.x, q.z, 3, 0.2 * q.r); this.posato(q) } else if (q.segna) { const v = Math.hypot(q.vx, q.vz), L = q.piccola ? fra(0.12, 0.26) : 0.14 + 0.15 * q.r; if (v > 2 && Math.random() < 0.55) this.macchia(q.x, q.z, 6, L * 0.8, L * (1.2 + v * 0.28), Math.atan2(-q.vx, q.vz), 0.95); else this.macchia(q.x, q.z, 3, L, undefined, undefined, 0.95) }; V[i] = V.at(-1); V.pop() } }
+    for (let i = V.length - 1; i >= 0; i--) { const q = V[i]; q.vy -= 9.81 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.muore !== undefined && (q.muore -= dt) <= 0) { if (q.lembo === undefined) { V[i] = V.at(-1); V.pop(); continue } q.vx *= -0.08; q.vz *= -0.08; q.muore = undefined } /* battuta sul muro: la macchia è già lì */ if (q.y < this.quota(q.x, q.z)) { if (q.lembo !== undefined) { this.macchia(q.x, q.z, 3, 0.2 * q.r); this.posato(q) } else if (q.segna) { const v = Math.hypot(q.vx, q.vz), L = q.piccola ? fra(0.12, 0.26) : 0.14 + 0.15 * q.r; if (v > 2 && Math.random() < 0.55) this.macchia(q.x, q.z, 6, L * 0.8, L * (1.2 + v * 0.28), Math.atan2(-q.vx, q.vz), 0.95); else this.macchia(q.x, q.z, 3, L, undefined, undefined, 0.95) }; V[i] = V.at(-1); V.pop() } }
   }
 }
