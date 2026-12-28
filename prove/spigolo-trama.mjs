@@ -15,6 +15,10 @@ const SCENE = {
   ascolto: { m: 'ronzio', tipo: 'ascolto', s: 60 }, 'thea-incontro': { m: 'ronzio', scena: 2, riga: 0 }, fianco: { m: 'fianco', tipo: 'fianco', s: 120 }, 'kassian-zaino': { m: 'fianco', scena: 2, scelta: 1 },
   'nastro-scelta': { m: 'nastro', scena: 0, scelta: 1 }, leggero: { m: 'nastro', tipo: 'leggero', s: 120, nastro: 1 }, fuga: { m: 'nastro', tipo: 'fuga', s: 90, nastro: 0 }, 'ilse-firma': { m: 'nastro', scena: 4, nastro: 1, riga: 5 },
   'mondo-loris': { chi: 'loris', nastro: 0 }, 'mondo-thea': { chi: 'thea', nastro: 1 }, 'loris-saluto': { chi: 'loris', nastro: 0, parla: 1 },
+  'giacca-scelta': { m: 'giacca', scena: 1, scelta: 1 }, filo: { m: 'giacca', tipo: 'filo', s: 130 }, 'guardie-buio': { m: 'ufficio', tipo: 'passaggio', s: 75 }, 'thea-ottobre': { m: 'ufficio', scena: 2, riga: 3 },
+  avvisa: { m: 'versante', tipo: 'raggiungi', s: 40 }, 'loris-neve': { m: 'versante', scena: 2, scelta: 1 }, 'ilse-giovedi': { m: 'versante', scena: 2, di: 'ilse' }, 'kassian-magazzino': { m: 'squadra', scena: 1, riga: 0 },
+  'firma-fuga': { m: 'firma', tipo: 'fuga', s: 90 }, 'firma-scelta': { m: 'firma', scena: 2, scelta: 1 }, 'fine-zero': { m: 'firma', scena: 2, fine: 'zero', riga: 2 }, 'fine-sette': { m: 'firma', scena: 2, fine: 'sette', riga: 0 }, 'fine-tutti': { m: 'firma', scena: 2, fine: 'tutti', riga: 1 },
+  'mondo-zero': { chi: 'ilse', epilogo: 'zero' }, 'mondo-sette': { chi: 'sepp', epilogo: 'sette' }, 'mondo-tutti': { chi: 'greta', epilogo: 'tutti' },
 }
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const esiti = [], errori = []; let no = 0
@@ -23,6 +27,8 @@ try {
   p.on('pageerror', (e) => errori.push(e.stack?.split('\n').slice(0, 4).join(' | ') ?? String(e)))
   await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo && document.body.dataset.schermo==='casa'", { timeout: 200000 })
   await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("window.__s && __s.S?.fase === 'scia' && __s.S.gente?.pronti", { timeout: 400000 })
+  await p.waitForFunction("!document.body.classList.contains('sipario')", { timeout: 60000 }).catch(() => console.log('il sipario non si apre da solo: lo apro io')) // il gioco lo toglie qualche fotogramma dopo la partenza: prima di fermare il ciclo si aspetta
+  await p.evaluate(() => document.body.classList.remove('sipario'))
   await p.evaluate(async () => {
     const { incontri } = await import('/src/avventura.js'), { posaIdeale } = await import('/src/sciatore.js'), { sciatore } = await import('/prove/pilota.mjs'), { MISSIONI } = await import('/src/trama.js'), { vivo } = await import('/src/vivo.js')
     const raf = requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => (f.name === 'ciclo' ? 0 : raf(f)); await new Promise((r) => setTimeout(r, 1500))
@@ -30,30 +36,31 @@ try {
     const posa = () => ({ ...posaIdeale(d.spigolo), piega: S.fluida?.piega ?? 45, base: Math.min(1.4, S.fluida?.largo ?? 1) }), fermo = () => ({ gambe: 0, busto: 0, angolazione: 0, bustoLato: 0, piegaS: 40, piegaD: 40, piega: 40, caricoD: 0.5, lato: 70, largo: 1, t: H.t * 1000 })
     let k = 0; const passo = (m) => { S.m = S.fluida = m; S.giro.passo(m, dt); incontri(S, dt, __s.incontri); d.eventi.length = 0; if (++k % 6 === 0) sc.passo(dt * 6, vivi.inPiedi(posa(), dt * 6)) }, manda = (che) => { vivo.manda('comando', { che, giu: true }); vivo.manda('comando', { che, giu: false }) }
     const vai = (g, r = 5) => { S.giro.vai(g.x - g.tx * r, g.z - g.tz * r, Math.atan2(g.tx, -g.tz)); d.v = 0; sc.salta = true; sc.trAp?.azzera(); sc.ap.prepara(d.x, d.z) }
-    const battute = (C) => { let n = -1, prima = null; for (let i = 0; i < 6000 && H.dialogo; i++) { const D = H.dialogo; if (D.scelta && D.scelta.t > 0.7) { if (C.scelta) return true; manda(D.scelta.opzioni[0].che) } if (D.riga && D.riga !== prima) { prima = D.riga; n++ } if (!C.scelta && D.riga?.t > Math.min(0.9, D.riga.dura * 0.6) && (C.di ? D.riga.chi === C.di : n >= (C.riga ?? 0))) return true; passo(fermo()) } return false }
+    const battute = (C) => { let n = -1, prima = null; for (let i = 0; i < 6000 && H.dialogo; i++) { const D = H.dialogo; if (D.scelta && D.scelta.t > 0.7) { if (C.scelta) return true; manda(D.scelta.opzioni[0].che) } if (D.riga && D.riga !== prima) { prima = D.riga; n++ } if (!C.scelta && D.riga && D.riga.t > Math.min(0.9, D.riga.dura * 0.6) && (C.di ? D.riga.chi === C.di : n >= (C.riga ?? 0))) return true; passo(fermo()) } return false }
     window.__scena = async (C) => {
       H.interrompi(); vivo.azzera?.(); H.incontri.smetti?.(); d.caduta = null; d.v = 0; H.storia.no.clear(); document.querySelectorAll('.cartello,.stampa').forEach((e) => e.remove()); sc.salta = true; let s = 7; H.caso = () => { s = (s * 16807) % 2147483647; return s / 2147483647 }
-      const id = C.m ?? C.d; if (id && !MISSIONI.some((m) => m.id === id) || C.chi && !H.storia.presenza) return { manca: true }
-      const T = H.storia.T; T.scelte = { registro: 1, nastro: C.nastro ?? 1 }; T.ora = null; T.fatte = Object.fromEntries(MISSIONI.filter((m) => m.id !== id).map((m) => [m.id, 3])); H.storia.lui = null; H.storia.aggiorna(); const g = H.storia.datori.find((q) => q.M.id === id); let ok = true
+      const id = C.m ?? C.d; if (id && !MISSIONI.some((m) => m.id === id) || C.chi && !H.storia.presenze) return { manca: true }
+      const T = H.storia.T; T.scelte = { registro: 1, nastro: C.nastro ?? 1, giacca: 0, loris: 1, milo: 1 }; T.epilogo = C.epilogo ?? null; T.ora = null; T.fatte = Object.fromEntries(MISSIONI.filter((m) => m.id !== id).map((m) => [m.id, 3])); H.storia.lui = null; H.storia.aggiorna(); const g = H.storia.datori.find((q) => q.M.id === id); let ok = true
       if (C.d) { vai(g); passo(fermo()); H.proponi(g); ok = battute(C) }
       else if (C.m) {
         const i = C.scena ?? g.M.tappe.findIndex((t) => t.tipo === C.tipo); vai(g); passo(fermo()); T.ora = { id, tappa: i, s: 300, arrivo: null }; H.storia.parte(g, i)
-        if (C.tipo) { const da = H.storia.ora.t.s; for (let n = 0; n < 60 * 90 && H.storia.ora?.t && H.storia.ora.t.s - da < C.s; n++) passo(sciatore(H, S, true)); ok = !!H.storia.ora?.t } else ok = battute(C)
-      } else { const q = H.storia.presenza(); vai({ x: q.x, z: q.z, tx: q.cose[0].tx, tz: q.cose[0].tz }, C.parla ? 5 : 16); for (let n = 0; n < 60; n++) passo(fermo()); if (C.parla) { H.salutaPresenza(); ok = battute({ riga: 0 }) } }
+        if (C.tipo) { const da = H.storia.ora.t.s; for (let n = 0; n < 60 * 90 && H.storia.ora?.t && H.storia.ora.t.s - da < C.s; n++) passo(sciatore(H, S, true)); ok = !!H.storia.ora?.t } else { if (C.fine) H.dialogo = null, H.dopo = null, H.storia.finale(C.fine); ok = battute(C) }
+      } else { const q = H.storia.presenze().find((p) => p.Q.chi === C.chi); vai({ x: q.x, z: q.z, tx: q.cose[0].tx, tz: q.cose[0].tz }, C.parla ? 5 : 16); for (let n = 0; n < 60; n++) passo(fermo()); if (C.parla) { H.salutaPresenza(); ok = battute({ riga: 0 }) } }
       const t = H.storia.ora?.t; return { ok, riga: H.dialogo?.riga?.testo, scelte: H.dialogo?.scelta?.opzioni.map((o) => o.parole), compito: t?.compito?.()?.testo, a: t && Math.round(t.s), dove: [d.x, d.z].map((v) => +v.toFixed(1)), chi: H.tutte().filter((c) => Math.hypot(c.x - d.x, c.z - d.z) < 60).map((c) => c.chi.id) }
     }
     window.__foto = async () => {
       sc.dimensiona(); S.R.extra.guida.spento = !!H.dialogo; S.R.extra.segnali.zitti = !!(H.dialogo || H.storia.ora); const da = performance.now(), A = vivi.compagnia; sc.passo(0.016, vivi.inPiedi(posa(), H.dialogo ? 1 : 0.016)); while (performance.now() - da < 25000 && [...A.attori.values()].some((a) => !a.pronto)) await new Promise((r) => setTimeout(r, 100))
       for (let i = 0; i < 10; i++) vivi.fotogramma(sc.c, (vivi.tPrima ?? 0) + 0.05); vivi.regia.mostra(H.dialogo, null, vivi.voce, () => {}); sc.passo(0.016, vivi.inPiedi(posa(), H.dialogo ? 1 : 0.016)); disegna(0.016); sc.r.getContext().finish(); await new Promise((r) => setTimeout(r, 250)); sc.passo(0.016, vivi.inPiedi(posa(), H.dialogo ? 1 : 0.016)); disegna(0.016)
       const fuori = [...document.querySelectorAll('#dialogo.scena .riga, #dialogo.conScelta .scelte button, #impresa.su')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) }).map((e) => e.className || e.id)
-      return { fuori, pronti: [...A.attori.values()].every((a) => a.pronto) }
+      const sopra = [[0.5, 0.35], [0.2, 0.2], [0.8, 0.5]].map(([x, y]) => document.elementFromPoint(innerWidth * x, innerHeight * y)?.closest('#attesa')).some(Boolean) || document.body.dataset.schermo !== 'sci' || document.body.classList.contains('sipario')
+      return { sopra, fuori, pronti: [...A.attori.values()].every((a) => a.pronto) }
     }
   })
   for (const [nome, C] of Object.entries(SCENE)) try {
     await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 1 }); const q = await p.evaluate((c) => window.__scena(c), C), viste = {}
     if (q.manca) { esiti.push({ nome, manca: true }); console.log('–', nome, 'manca in questa versione'); if (versione === 'dopo') no++; continue }
     for (const [m, [width, height]] of Object.entries(MISURE)) { await p.setViewport({ width, height, deviceScaleFactor: 1 }); await new Promise((r) => setTimeout(r, 150)); viste[m] = await p.evaluate(() => window.__foto()); await p.screenshot({ path: join(DOVE, `${nome}-${m}.jpg`), type: 'jpeg', quality: 88 }) }
-    const ok = q.ok && Object.values(viste).every((v) => !v.fuori.length && v.pronti); if (!ok) no++; esiti.push({ nome, ok, ...q, viste }); console.log(ok ? '✓' : '✗ NO', nome, JSON.stringify(q), ok ? '' : JSON.stringify(viste))
+    const ok = q.ok && Object.values(viste).every((v) => !v.fuori.length && v.pronti && !v.sopra); if (!ok) no++; esiti.push({ nome, ok, ...q, viste }); console.log(ok ? '✓' : '✗ NO', nome, JSON.stringify(q), ok ? '' : JSON.stringify(viste))
   } catch (e) { no++; esiti.push({ nome, errore: e.message }); console.log('✗ NO', nome, e.message.slice(0, 300)) }
 } catch (e) { no++; errori.push('avvio: ' + e.message); console.log('✗ NO avvio', e.message.slice(0, 400)) } finally { await b.close() }
 for (const e of [...new Set(errori)].slice(0, 8)) console.log('ERR', e)

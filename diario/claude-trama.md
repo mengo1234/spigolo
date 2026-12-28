@@ -41,8 +41,8 @@ Greta, Cardamone, Milo, Rudi e Fumagalli restano com'erano. Cardamone sospetta d
 2. **La concessione** (oggi: atto primo). Toni, Greta, il ragioniere, Luis. Il cancello serve a tenere lontani i testimoni.
 3. **Chi tace** (oggi: atto secondo). Il camoscio prova che gli animali scappano dal ronzio. Milo e Rudi mostrano come l'azienda compra la gente.
 4. **La Discesa** (oggi: atto terzo). Il quaderno, la valanga senza vento, la gara. Vincere salva la pista, non la valle.
-5. **La prova grande** (da scrivere). L'azienda vuole staccare un versante intero, a pista chiusa. La Brandner offre a Bomba il posto di Kassian.
-6. **La firma** (da scrivere). Bomba deve presentare i registri, compresi i suoi zeri.
+5. **La prova grande** (giocabile). L'azienda vuole staccare un versante intero, a pista chiusa. La Brandner offre a Bomba il posto di Kassian.
+6. **La firma** (giocabile). Bomba deve presentare i registri, compresi i suoi zeri.
 
 **Svolte.** Il palo quattro segna sette. Thea ha disegnato i pali. L'amico è il venditore. La firma è di Bomba. Volpe non sapeva. La Brandner ha già perso un paese.
 
@@ -62,17 +62,39 @@ Greta, Cardamone, Milo, Rudi e Fumagalli restano com'erano. Cardamone sospetta d
 - **Salvataggi.** Chi aveva finito la storia tiene tutto e trova il capitolo come novità. Il capitolo non blocca le missioni vecchie. Un punto salvato nel ramo sbagliato torna a prima del bivio.
 - **Battute aggiunte alla storia vecchia.** Quattro, e si sentono solo dopo il capitolo.
 
+## I capitoli cinque e sei
+Si aprono dopo il capitolo uno e la fine della Discesa. Con un pilota che scia bene durano circa otto minuti.
+| Missione | Con chi | Che cosa si fa di nuovo | Come si perde |
+|---|---|---|---|
+| La giacca buona | Ilse, Kassian | `filo`: tirare un cavo seguendo i paletti | il cavo si tende e si strappa |
+| Cercavo il bagno | Thea | `passaggio`: di notte fra le guardie, fermo quando guardano | ti vedono |
+| Giovedì | Luis, poi Loris e Ilse | `raggiungi`: affiancare chi è ancora sulla pista chiusa, poi la valanga | tempo finito, qualcuno resta sotto, la neve ti prende |
+| Gente che c'era | Toni, Kassian, Milo | `raggiungi`: convincere chi firma | se ne vanno tutti |
+| La firma | Thea, Rudi, Ilse | fuga da Rudi, poi il pendio che ronza | Rudi ti prende, il pendio cede |
+
+- **La giacca di Kassian.** Chi la prende trova guardie che si girano prima, ma Kassian non firma. Si può restituire.
+- **Loris nella neve.** Chi lo tira fuori ha le sue ricevute e una firma in più.
+- **Finali.** *Zero* e *Sette* ci sono sempre. *Una riga per volta* chiede almeno due fra Kassian, Loris e Milo. Si può rifare la firma e vederne un altro. I quattro finali della Discesa restano separati.
+- **Nel mondo.** Sulla Enzian resta Ilse coi pali, Luis con le casse oppure Greta col baracchino.
+- **Sul pendio c'è gente, mai bambini**, e nessuno si fa male.
+
+## Primo giro Mac, 52398987574: da buttare
+- Tutte le foto mostrano il caricamento. Voto: nessuno, non si vede il gioco. La prova fermava il ciclo prima che il sipario si aprisse, e segnava lo stesso le scene come riuscite.
+- Corretto: aspetta il sipario, e ogni foto coperta fa fallire la prova. Corretta anche la scena `bomba-parla`, che leggeva una battuta mentre c'era una domanda.
+
 ## Prove
+- `node prove/trama-firma.mjs` (anche `rami` e `resto`, da lanciare insieme): 22 su 22. Tre finali, corpo, levette e tavola; sette modi di perdere; ripresa da ogni tappa; 3000 salvataggi rovinati; 105 battute tutte raggiungibili.
+- Le prove hanno trovato e fatto correggere: guardie che non vedevano chi passava dritto; una valanga impossibile con la tavola; una fuga che partiva in piano; capitoli dati per fatti senza il finale della Discesa.
 - `node prove/trama-capitolo.mjs`: 37 su 37, circa 10 secondi. Ogni ramo con corpo, levette e tavola; otto modi di perdere; abbandono e ripresa da ogni tappa; salvataggi vecchi e rovinati; 238 battute tutte raggiungibili.
 - `node prove/storia.mjs`: 49 su 49. Ora si può dividere in `finali`, `leve` e `resto`, da lanciare insieme: circa 18 secondi invece di 71.
 - `node prove/invito-pista.mjs`: passa.
 - **`node prove/voci.mjs` fallisce**: vuole la voce registrata per i titoli delle quattro missioni nuove. Vedi la richiesta al tema H.
-- `prove/spigolo-trama.mjs prima|dopo`: 17 scene in tre misure. Controllata solo la sintassi: sul PC non si apre il browser.
+- `prove/spigolo-trama.mjs prima|dopo`: 33 scene in tre misure. Sul PC controllata solo la sintassi.
 
 ## Agganci richiesti
 **A audio (H):**
 - `prove/voci.mjs`, ciclo sui titoli e `castStoria`: finché le voci non ci sono, usare `MISSIONI.filter(m=>!m.capitolo)`. Senza questa riga la prova resta rossa.
-- Servono «Il palo quattro. Fatta!», «Sotto la neve. Fatta!», «Fare finta di niente. Fatta!», «Uno dei nostri. Fatta!». E per ilse, kassian e loris «Riprendiamo da dove eravamo?» e «Quando vuoi. Sono qui.».
+- Servono «Il palo quattro. Fatta!», «Sotto la neve. Fatta!», «Fare finta di niente. Fatta!», «Uno dei nostri. Fatta!», «La giacca buona. Fatta!», «Cercavo il bagno. Fatta!», «Giovedì. Fatta!», «Gente che c’era. Fatta!» e i titoli dei tre finali. E per ilse, kassian e loris «Riprendiamo da dove eravamo?» e «Quando vuoi. Sono qui.».
 - `src/regia.js`, in `mostra`: Bomba non è in scena, quindi `const interprete = C?.chi.id ?? (riga.chi === 'bomba' ? 'bomba' : undefined)`. E in `scrivi` la sua tinta: `C?.chi.tinta ?? (riga.chi === 'bomba' ? BOMBA.tinta : undefined)`, con `BOMBA` da `personaggi.js`.
 - Il ronzio oggi è fatto con le note esistenti (`attento`, `nota`, `scelta`). Servirebbe un suono vero, grave, che si infittisce avvicinandosi.
 
@@ -81,7 +103,7 @@ Greta, Cardamone, Milo, Rudi e Fumagalli restano com'erano. Cardamone sospetta d
 - I compiti nuovi scrivono frasi fino a 15 lettere («Sta per ronzare», «Troppo veloce»): controllare che ci stiano.
 
 **A regia, per `src/palco.js` (nessuno l'ha in carico):**
-- La piadineria di Loris si attraversa. Nel costruttore, dentro `mondo.urto`, sostituire `for (const a of this.arredi)` con `for (const a of [...this.arredi, ...(this.H.storia.presenza()?.cose ?? []).filter((c) => c.tipo === 'baracchino')])`.
+- La piadineria di Loris si attraversa. Nel costruttore, dentro `mondo.urto`, sostituire `for (const a of this.arredi)` con `for (const a of [...this.arredi, ...this.H.storia.presenze().flatMap((p) => p.cose).filter((c) => c.tipo === 'baracchino')])`.
 
 **A bivio (E) e regia:** `CAPI` ha una tuta nuova, `turno`; entra da sola nell'armadio di `progressi.js`.
 
@@ -93,7 +115,9 @@ Greta, Cardamone, Milo, Rudi e Fumagalli restano com'erano. Cardamone sospetta d
 ## Limiti
 - Mai visto in partita: inquadrature, volti nuovi, posizione di Loris, Thea e bandiere vanno giudicati dalle foto.
 - La difficoltà è misurata con un pilota automatico, non con una persona davanti alla fotocamera.
-- I capitoli cinque e sei sono solo scritti qui. I capitoli da due a quattro sono la storia vecchia con quattro battute di raccordo: i suoi difetti restano quasi tutti.
+- Le guardie di notte sono sciatori qualunque, senza divisa. Sopra chi va raggiunto non c'è la punta: in `scenografia.js`, `punta`, aggiungere `'raggiungi'` e `'passaggio'` all'elenco.
+- «Sciolina» con le levette: il pilota automatico viene scoperto dodici volte prima di passare. Succedeva già prima di questo lavoro; da provare con una persona.
+- I capitoli da due a quattro sono la storia vecchia con quattro battute di raccordo: i suoi difetti restano quasi tutti.
 - Il palo da timbrare usa la forma delle porte e le casse quella già esistente: servirebbe un palo della Valquieta suo.
 
 ## Testi per le voci (tema H)
@@ -104,23 +128,23 @@ Fermi per la registrazione, salvo correzioni di Fabio. Umore «neutro» vuol dir
 | ilse | Bombardino, il turno è cominciato. Ti aspetto sulla Enzian. | neutro | prima chiamata del gioco, via radio |
 | ilse | Bombardino. Sei minuti di ritardo. | serio | Il palo quattro, incontro a bordo pista |
 | ilse | Sul contratto c’è Bombardino. Bomba lo dicono al bar. | sornione | Il palo quattro, incontro a bordo pista |
-| ilse | Nessuna colpa. Ti ho già segnato puntuale. Me lo ricordo io. | sornione | Il palo quattro, incontro a bordo pista |
+| ilse | Tranquillo, ti ho segnato puntuale. Poi me lo ricordo. | sornione | Il palo quattro, incontro a bordo pista |
 | ilse | Quattro pali da timbrare. Ti fermi, leggi il numero, vai avanti. | neutro | Il palo quattro, incontro a bordo pista |
-| ilse | La gente dorme tranquilla perché alla Valquieta i conti tornano. | serio | Il palo quattro, incontro a bordo pista |
+| ilse | Se i numeri tornano, la gente dorme. Se no telefona a me. | serio | Il palo quattro, incontro a bordo pista |
 | ilse | Quando vuoi. Il turno intanto l’ho già messo a tuo nome. | sornione | Il palo quattro, incontro a bordo pista |
 | ilse | Fermati accanto a ogni palo. Se tiri dritto resta un buco. | neutro | Il palo quattro, via radio, sciando |
 | bomba | Segna sette. E ronza. Sarà la radio dei crucchi. | neutro | Il palo quattro, fra sé, sciando |
 | ilse | Quattro timbri. Il quattro che cosa segnava? | serio | Il palo quattro, scena a fine tratto |
-| ilse | Il sette è un guasto. Lo zero è una decisione. | serio | Il palo quattro, scena a fine tratto |
+| ilse | Sette è un guasto. Scrivi zero. | serio | Il palo quattro, scena a fine tratto |
 | ilse | Bravo. È quello che scriviamo tutti. | sornione | Il palo quattro, scena a fine tratto |
 | bomba | Però ronzava. | neutro | Il palo quattro, scena a fine tratto |
-| ilse | La montagna fa rumore. Noi la aiutiamo a stare zitta. | serio | Il palo quattro, scena a fine tratto |
+| ilse | D’inverno ronza tutto. Anche il mio frigo. | serio | Il palo quattro, scena a fine tratto |
 | ilse | La stanza te l’ho rinnovata fino ad aprile. Non ringraziare. | sornione | Il palo quattro, scena a fine tratto |
 | sepp | Bomba. Lo senti anche tu? (detta in tedesco: «Bomba. Hörst du das auch?») | neutro | Sotto la neve, incontro a bordo pista |
 | sepp | Io di lingue ne parlo due. Tu ti sei fermato a una e mezza. | felice | Sotto la neve, incontro a bordo pista |
-| sepp | Allora hai anche le orecchie. Finora conoscevo solo la bocca. | sornione | Sotto la neve, incontro a bordo pista |
+| sepp | Allora le orecchie ce l’hai. Pensavo solo la bocca. | sornione | Sotto la neve, incontro a bordo pista |
 | sepp | C’è qualcosa sotto la neve. Di notte mi trema la Brunhilde. | serio | Sotto la neve, incontro a bordo pista |
-| sepp | Scendi adagio e ascolta. Se corri senti solo te stesso. | sornione | Sotto la neve, incontro a bordo pista |
+| sepp | Scendi adagio e ascolta. Se corri senti solo il vento. | sornione | Sotto la neve, incontro a bordo pista |
 | sepp | Va bene. Tanto domani ronza ancora. | neutro | Sotto la neve, incontro a bordo pista |
 | sepp | Più i colpi sono fitti, più sei vicino. Poi fermati sopra. | neutro | Sotto la neve, via radio, sciando |
 | bomba | Un palo della Valquieta. Arrivano fin sotto la neve. | neutro | Sotto la neve, fra sé, sciando |
@@ -137,22 +161,22 @@ Fermi per la registrazione, salvo correzioni di Fabio. Umore «neutro» vuol dir
 | thea | Sul registro il quattro fa zero. C’è la tua firma. | seccato | Sotto la neve, scena a fine tratto |
 | thea | Qui dentro c’è tutto. A me frugano lo zaino. A te no. | preoccupato | Sotto la neve, scena a fine tratto |
 | bomba | Perché sono simpatico. | neutro | Sotto la neve, scena a fine tratto |
-| thea | Perché credono che tu non capisca. | sornione | Sotto la neve, scena a fine tratto |
+| thea | Perché pensano che non capisci niente. | sornione | Sotto la neve, scena a fine tratto |
 | kassian | Bomba. Scendo anch’io, ti faccio compagnia. | serio | Fare finta di niente, incontro a bordo pista |
 | kassian | Non era una domanda. | serio | Fare finta di niente, incontro a bordo pista |
 | kassian | Gentile. Di solito a quest’ora ti lamenti dei canederli. | sornione | Fare finta di niente, incontro a bordo pista |
-| bomba | La cassetta di Thea ronza nello zaino. Come un frigo. | neutro | Fare finta di niente, incontro a bordo pista |
-| kassian | Stammi vicino. Chi scappa ha fretta, chi resta indietro ha paura. | serio | Fare finta di niente, incontro a bordo pista |
+| bomba | La cassetta di Thea ronza nello zaino. Altro che frigo. | neutro | Fare finta di niente, incontro a bordo pista |
+| kassian | Stammi vicino. Né davanti né dietro, che poi mi preoccupo. | serio | Fare finta di niente, incontro a bordo pista |
 | kassian | Aspetto. Oggi ho in lista solo te. | neutro | Fare finta di niente, incontro a bordo pista |
 | kassian | Quanto paghi di stanza? Ah, già. Ci pensa la Brandner. | neutro | Fare finta di niente, via radio, sciando |
 | kassian | Anche al mutuo di casa mia. Pensa a tutto lei. | neutro | Fare finta di niente, via radio, sciando |
 | kassian | Manca una cassetta. Grande così, sta in uno zaino. | neutro | Fare finta di niente, via radio, sciando |
 | kassian | Dicono che la Thea parli troppo. Io dico che parla bene. | neutro | Fare finta di niente, via radio, sciando |
 | kassian | Il tuo zaino ronza. | serio | Fare finta di niente, scena a fine tratto |
-| kassian | Da noi il pane sta zitto. Si vede che è pane migliore. | sornione | Fare finta di niente, scena a fine tratto |
+| kassian | Da noi il pane non ronza. Sarà cotto meglio. | sornione | Fare finta di niente, scena a fine tratto |
 | kassian | Strano. Neanch’io. | serio | Fare finta di niente, scena a fine tratto |
-| kassian | Ho finito il turno due minuti fa. Quello che vedo adesso è mio. | serio | Fare finta di niente, scena a fine tratto |
-| kassian | Domani però ricomincio. E domani corro. | serio | Fare finta di niente, scena a fine tratto |
+| kassian | Ho staccato due minuti fa. Quindi non ho visto niente. | serio | Fare finta di niente, scena a fine tratto |
+| kassian | Domani però attacco alle sei. E domani guardo. | serio | Fare finta di niente, scena a fine tratto |
 | bomba | Grazie. Cioè… danke. | neutro | Fare finta di niente, scena a fine tratto |
 | kassian | Lascia stare. Detto così è una multa. | sornione | Fare finta di niente, scena a fine tratto |
 | loris | Bomba! Finalmente uno di casa! | felice | Uno dei nostri, incontro a bordo pista |
@@ -164,30 +188,30 @@ Fermi per la registrazione, salvo correzioni di Fabio. Umore «neutro» vuol dir
 | thea | Prima chiedigli chi gli paga l’affitto. | seccato | Uno dei nostri, scena a fine tratto |
 | loris | La senti? Arrivano e vogliono comandare. | seccato | Uno dei nostri, scena a fine tratto |
 | thea | Io sono arrivata trent’anni fa, in ospedale. Tu in ottobre. | sornione | Uno dei nostri, scena a fine tratto |
-| thea | Hai scelto l’accento. Spero che ti basti. | triste | Uno dei nostri, scena a fine tratto |
+| thea | Perché parla come te. Va bene. Auguri. | triste | Uno dei nostri, scena a fine tratto |
 | loris | Grande! Scendi tu, io taglio dal bosco. Se vedi Kassian, corri. | felice | Uno dei nostri, scena a fine tratto |
 | loris | A una crucca? E a tua madre chi glielo dice? | stupito | Uno dei nostri, scena a fine tratto |
-| bomba | Mia madre guarda chi paga il conto. Tu non hai risposto. | neutro | Uno dei nostri, scena a fine tratto |
+| bomba | Non mi hai ancora detto chi paga, Loris. | neutro | Uno dei nostri, scena a fine tratto |
 | thea | Stanno provando i pali. Il pendio è carico: sci piatti, niente strappi. | preoccupato | Uno dei nostri, scena a fine tratto |
 | kassian | Fermati, Bomba. Oggi il turno ce l’ho. | neutro | Uno dei nostri, via radio, sciando |
 | loris | Passa dove mancano le casse! Non voltarti! | neutro | Uno dei nostri, via radio, sciando |
 | thea | Quando ronza, sci piatti e lascia correre. | neutro | Uno dei nostri, via radio, sciando |
-| thea | Così. Piano non vuol dire fermo. | neutro | Uno dei nostri, via radio, sciando |
+| thea | Così, bravo. Non fermarti adesso. | neutro | Uno dei nostri, via radio, sciando |
 | ilse | Grazie della cassetta, Bomba. Loris è sempre puntuale. | sornione | Uno dei nostri, scena a fine tratto |
 | loris | Non guardarmi così. La piastra costa, e lei anticipa. | triste | Uno dei nostri, scena a fine tratto |
 | bomba | E il giornalista di Rimini? | neutro | Uno dei nostri, scena a fine tratto |
 | loris | È mio cugino. Scrive gli annunci delle case. | triste | Uno dei nostri, scena a fine tratto |
 | ilse | Guarda i registri. Da ottobre ogni zero porta la tua firma. | serio | Uno dei nostri, scena a fine tratto |
 | ilse | Il sette l’ho corretto io. Prego. | sornione | Uno dei nostri, scena a fine tratto |
-| ilse | Se un giorno la montagna viene giù, cercheranno te. | serio | Uno dei nostri, scena a fine tratto |
-| ilse | Finché timbri per me, nessuno cerca nessuno. | sornione | Uno dei nostri, scena a fine tratto |
-| bomba | L’unico che mi ha fregato parla come me. | neutro | Uno dei nostri, scena a fine tratto |
+| ilse | Se viene giù qualcosa, vengono a cercare te. | serio | Uno dei nostri, scena a fine tratto |
+| ilse | Ma perché dovrebbe succedere? Tu continua a timbrare. | sornione | Uno dei nostri, scena a fine tratto |
+| bomba | Mi ha fregato l’unico che parla come me. | neutro | Uno dei nostri, scena a fine tratto |
 | thea | Lo senti? Adesso tace. Hanno spento la prova. | stupito | Uno dei nostri, scena a fine tratto |
-| thea | Qui metto le bandiere. Chi scende deve sapere dove non andare. | serio | Uno dei nostri, scena a fine tratto |
+| thea | Qui metto le bandiere. Almeno si vede dove non passare. | serio | Uno dei nostri, scena a fine tratto |
 | bomba | Danke. Questa l’ho detta bene? | neutro | Uno dei nostri, scena a fine tratto |
 | thea | No. Ma si è capito. | felice | Uno dei nostri, scena a fine tratto |
 | ilse | Che bella coppia. Thea, ci mancavi alla mensa. | sornione | Uno dei nostri, scena a fine tratto |
-| thea | Allora i registri li riscriviamo. Una riga per volta. | serio | Uno dei nostri, scena a fine tratto |
+| thea | Allora li riscriviamo giusti. Una riga per volta. | serio | Uno dei nostri, scena a fine tratto |
 | kassian | Perché resti indietro? | seccato | Fare finta di niente, mentre scendete insieme |
 | kassian | Dove corri? | seccato | Fare finta di niente, mentre scendete insieme |
 | thea | Si muove. Togli spigolo, adesso. | preoccupato | Uno dei nostri, via radio, pendio quasi al limite |
@@ -204,3 +228,127 @@ Fermi per la registrazione, salvo correzioni di Fabio. Umore «neutro» vuol dir
 | cardamone | Non c’era vento. I pali della Valquieta invece ronzavano. | serio | Il quaderno, battuta aggiunta alla storia vecchia |
 | toni | I pali però sono ancora lì, Bomba. E la firma è la tua. | serio | La valle è di tutti, battuta aggiunta alla storia vecchia |
 | volpe | La Valquieta vuole vuota la montagna. A me dissero solo di chiuderla. | serio | In cordata, battuta aggiunta alla storia vecchia |
+| ilse | Della gara parlano tutti. Anche troppo. | sornione | La giacca buona, incontro |
+| ilse | Kassian da lunedì va in magazzino. Il suo posto è libero. | serio | La giacca buona, incontro |
+| ilse | Il doppio. E la stanza con la finestra. | sornione | La giacca buona, incontro |
+| ilse | In magazzino sta al caldo. Non fare quella faccia. | serio | La giacca buona, incontro |
+| ilse | Prima però c’è un cavo da tirare. Dritto, se ci riesci. | sornione | La giacca buona, incontro |
+| ilse | Pensaci. Ma a me serve uno entro giovedì. | serio | La giacca buona, incontro |
+| ilse | Segui i paletti e non strattonare. Quel cavo costa. | neutro | La giacca buona, mentre si scia |
+| bomba | Un altro cavo. Ma quanti pali ci mettono? | neutro | La giacca buona, mentre si scia |
+| ilse | Dritto. Vedi che quando vuoi? | sornione | La giacca buona, scena |
+| kassian | Il badge te lo do io. Così facciamo prima. | serio | La giacca buona, scena |
+| ilse | Allora? La giacca è della tua misura. | sornione | La giacca buona, scena |
+| kassian | Occhio alla zip. S’incastra. | triste | La giacca buona, scena |
+| bomba | Kassian, io… | neutro | La giacca buona, scena |
+| kassian | Lascia stare. Hai una stanza da pagare anche tu. | serio | La giacca buona, scena |
+| ilse | Peccato. La finestra la do a un altro. | seccato | La giacca buona, scena |
+| kassian | Ma sei scemo? Era il doppio. | stupito | La giacca buona, scena |
+| bomba | Eh. Me lo sto dicendo da solo. | neutro | La giacca buona, scena |
+| ilse | Giovedì proviamo tutto il versante. Pista chiusa, nessuno in giro. | serio | La giacca buona, scena |
+| bomba | Tutto? E perché? | neutro | La giacca buona, scena |
+| ilse | Una valanga ha svuotato il paese di mio padre. In una notte. | triste | La giacca buona, scena |
+| ilse | La prossima decido io quando scende. | serio | La giacca buona, scena |
+| thea | Giovedì? Sei sicuro che ha detto giovedì? | preoccupato | Cercavo il bagno, incontro |
+| bomba | Tutto il versante. Come se leggesse il menù. | neutro | Cercavo il bagno, incontro |
+| thea | I registri veri sono giù, in ufficio. Stanotte ci vai tu. | serio | Cercavo il bagno, incontro |
+| thea | Perché il tuo badge apre ancora. Il mio fa solo rumore. | sornione | Cercavo il bagno, incontro |
+| thea | Se vedono me chiamano i carabinieri. Se vedono te sbuffano. | sornione | Cercavo il bagno, incontro |
+| thea | Le guardie hanno la torcia. Passa quando si girano. | serio | Cercavo il bagno, incontro |
+| thea | Va bene. Giovedì arriva lo stesso. | preoccupato | Cercavo il bagno, incontro |
+| thea | Torcia forte, ti vede. Torcia bassa, vai. | neutro | Cercavo il bagno, mentre si scia |
+| bomba | Se mi beccano dico che cercavo il bagno. | neutro | Cercavo il bagno, mentre si scia |
+| bomba | Eccoli. Pesano come un prosciutto. | neutro | Cercavo il bagno, scena |
+| thea | Fammi vedere ottobre. | preoccupato | Cercavo il bagno, scena |
+| bomba | Aspetta. La prima firma non è la mia. È la tua. | neutro | Cercavo il bagno, scena |
+| thea | …Sì. | triste | Cercavo il bagno, scena |
+| thea | Anche. E mi dispiace. Però non solo. | triste | Cercavo il bagno, scena |
+| thea | Ero contenta, capisci? Funzionava. | triste | Cercavo il bagno, scena |
+| thea | Alla prima prova è venuta giù una malga. Vuota, per fortuna. | triste | Cercavo il bagno, scena |
+| thea | Abbiamo scritto neve pesante. L’ho scritto io. | serio | Cercavo il bagno, scena |
+| bomba | Se escono questi fogli ci vai di mezzo anche tu. | neutro | Cercavo il bagno, scena |
+| thea | Lo so. Portali fuori lo stesso. | serio | Cercavo il bagno, scena |
+| sepp | Hanno chiuso la pista. Ma sotto c’è ancora gente. | preoccupato | Giovedì, incontro |
+| sepp | Il cartello è solo in italiano. Contento? | seccato | Giovedì, incontro |
+| bomba | …No. | neutro | Giovedì, incontro |
+| sepp | Io salgo a spegnere. Tu scendi e mandali via tutti. | serio | Giovedì, incontro |
+| sepp | Come dopo? Bomba, muoviti. | arrabbiato | Giovedì, incontro |
+| sepp | Affiancali e diglielo in faccia. Achtung lo capiscono tutti. | neutro | Giovedì, mentre si scia |
+| p1 | Chiusa? Ma il cartello non si capiva. | neutro | Giovedì, affiancato |
+| p2 | Va bene, scendo subito. Grazie. | neutro | Giovedì, affiancato |
+| p4 | Danke. Prendo mio marito e andiamo. | neutro | Giovedì, affiancato |
+| p5 | Oh, okay. Vado, vado. | neutro | Giovedì, affiancato |
+| sepp | Non si spegne! Viene giù! Dritto, Bomba! | neutro | Giovedì, mentre si scia |
+| loris | Bomba! Qua! Ero nel furgone. Il furgone non c’è più. | triste | Giovedì, scena |
+| loris | Ho la gamba nella neve. Tirami, dai. | preoccupato | Giovedì, scena |
+| loris | Eh. Me la sono cercata. | triste | Giovedì, scena |
+| bomba | Stanno arrivando. Copriti. | neutro | Giovedì, scena |
+| loris | Perché lo fai? Io ti ho venduto. | stupito | Giovedì, scena |
+| loris | Perché lo fai? Io ti avrei venduto. | stupito | Giovedì, scena |
+| bomba | Perché pesi poco. Dai, spingi. | neutro | Giovedì, scena |
+| loris | Le ricevute della Brandner ce le ho ancora. Tutte. | serio | Giovedì, scena |
+| ilse | Non doveva arrivare fin qui. | stupito | Giovedì, scena |
+| bomba | C’era gente, Ilse. | neutro | Giovedì, scena |
+| ilse | Sul registro la pista era vuota. | serio | Giovedì, scena |
+| bomba | E chi l’ha firmato? | neutro | Giovedì, scena |
+| ilse | Tu, Bomba. Come sempre. | triste | Giovedì, scena |
+| toni | Domani in paese c’è l’assemblea. Viene anche la Brandner. | serio | Gente che c’era, incontro |
+| toni | Da solo ti mangiano, Bomba. Porta qualcuno che firmi con te. | serio | Gente che c’era, incontro |
+| bomba | Scommetto che parlano tutti tedesco. | neutro | Gente che c’era, incontro |
+| toni | Parlano. Che è già tanto. | sornione | Gente che c’era, incontro |
+| toni | Dormici su. Ma poco. | serio | Gente che c’era, incontro |
+| toni | Sono in giro sulla Rinneralm. Mettiti di fianco e parla. | neutro | Gente che c’era, mentre si scia |
+| sepp | Firmo. Però la penna me la ridai. | neutro | Gente che c’era, affiancato |
+| greta | Io nell’89 sono stata zitta. Stavolta no. | neutro | Gente che c’era, affiancato |
+| fumagalli | Ho letto i contratti delle stanze. Firmo due volte. | neutro | Gente che c’era, affiancato |
+| cardamone | Io non firmo. Però domani arrivo presto. | neutro | Gente che c’era, affiancato |
+| kassian | Bella giacca. Ti tira sulle spalle. | seccato | Gente che c’era, scena |
+| kassian | Tienila, che fa freddo. Dov’è che si firma? | sornione | Gente che c’era, scena |
+| kassian | Allora buon lavoro, capo. | triste | Gente che c’era, scena |
+| kassian | In magazzino mi annoio. Ho contato i pali: ventisei. | sornione | Gente che c’era, scena |
+| kassian | Sulla carta sono nove. Dov’è che si firma? | serio | Gente che c’era, scena |
+| milo | Mi ha chiamato Toni. Giovedì stavo filmando. | serio | Gente che c’era, scena |
+| milo | Si vede tutto. Anche chi c’era sotto. | triste | Gente che c’era, scena |
+| toni | Milo non viene. Ha detto che di noi ne ha abbastanza. | triste | Gente che c’era, scena |
+| thea | L’assemblea comincia fra un’ora. Li hai tu i registri? | preoccupato | La firma, incontro |
+| bomba | Nello zaino. Sotto la piadina. | neutro | La firma, incontro |
+| thea | Rudi ti sta cercando. Adesso lavora per loro. | preoccupato | La firma, incontro |
+| thea | Ci penso spesso, a quella discesa. Tu rifaresti uguale? | serio | La firma, incontro |
+| thea | Io aspetto. Loro no, però. | preoccupato | La firma, incontro |
+| rudi | Dammi lo zaino e la chiudiamo qui! | neutro | La firma, mentre si scia |
+| bomba | Questo corre. E io ho appena mangiato. | neutro | La firma, mentre si scia |
+| thea | Hanno riacceso i pali. Vai leggero. | neutro | La firma, mentre si scia |
+| sepp | Ci sei quasi. Da qui ti vedo. | neutro | La firma, mentre si scia |
+| ilse | Dammi i registri, Bomba. Ti tengo fuori io. | preoccupato | La firma, scena |
+| ilse | Metti uno zero su giovedì e la stanza è tua. Per sempre. | serio | La firma, scena |
+| thea | Decidi tu. Ma stavolta leggi, prima di firmare. | serio | La firma, scena |
+| ilse | Bravo. Fra un mese non ci pensa più nessuno. | sornione | finale «Zero» |
+| thea | Io sì. | triste | finale «Zero» |
+| ilse | Dalla finestra si vede il campanile. Ti piacerà. | felice | finale «Zero» |
+| bomba | Ronza? | neutro | finale «Zero» |
+| ilse | Solo di notte. | serio | finale «Zero» |
+| cardamone | Qui ci sono anche i suoi, di zeri. Lo sa? | serio | finale «Sette» |
+| bomba | Lo so. Li ho scritti io. | neutro | finale «Sette» |
+| cardamone | Ne risponderà. Ma è venuto da solo, e questo conta. | serio | finale «Sette» |
+| thea | Prima della sua c’è la mia firma. Cominci da lì. | serio | finale «Sette» |
+| bomba | E io stanotte dove dormo? | neutro | finale «Sette» |
+| thea | Mia zia affitta. Però a tavola si parla tedesco. | sornione | finale «Sette» |
+| bomba | Ecco. Il carcere duro. | neutro | finale «Sette» |
+| sepp | Comincio io. Palo quattro, sette. | serio | finale «Una riga per volta» |
+| greta | Palo quattro, sette. E ci metto la data di giovedì. | serio | finale «Una riga per volta» |
+| ilse | Senza di noi chiude mezza valle. Lo sapete, vero? | preoccupato | finale «Una riga per volta» |
+| greta | Allora riapriamo noi. Una stanza alla volta. | serio | finale «Una riga per volta» |
+| ilse | …Mio padre diceva così. | triste | finale «Una riga per volta» |
+| sepp | In fondo c’è ancora una riga vuota, Ilse. | serio | finale «Una riga per volta» |
+| bomba | E in che lingua si firma? | neutro | finale «Una riga per volta» |
+| sepp | In stampatello. La tua scrittura non la legge nessuno. | felice | finale «Una riga per volta» |
+| ilse | Tutto a zero. Bella giornata, vero? | sornione | dopo il finale, sulla Enzian |
+| bomba | Eh. Tranquillissima. | neutro | dopo il finale, sulla Enzian |
+| ilse | Sorridi, Bomba. Adesso ti guardano tutti. | sornione | dopo il finale, sulla Enzian |
+| sepp | Undici pali li abbiamo tolti. Ne mancano quindici. | felice | dopo il finale, sulla Enzian |
+| bomba | Vengo domani. Dopo il corso di tedesco. | neutro | dopo il finale, sulla Enzian |
+| sepp | Stanotte la Brunhilde ha dormito. E pure io. | felice | dopo il finale, sulla Enzian |
+| greta | Zuppa di giorno, piadina la sera. Abbiamo votato. | felice | dopo il finale, sulla Enzian |
+| bomba | Quanti voti la piadina? | neutro | dopo il finale, sulla Enzian |
+| greta | Due. Il secondo era il mio. | sornione | dopo il finale, sulla Enzian |
+| greta | Il martedì viene anche Ilse. Si siede in fondo e paga. | serio | dopo il finale, sulla Enzian |

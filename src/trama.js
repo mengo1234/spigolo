@@ -1,8 +1,9 @@
-// La storia: il capitolo primo (trama-valquieta.js) e poi la Discesa, dodici missioni in tre atti. Tutta gente inventata. Solo dati e battute; chi la fa girare è storia.js.
+// La storia: il capitolo primo (trama-valquieta.js) e poi la Discesa, dodici missioni in tre atti, e i capitoli cinque e sei (trama-firma.js). Tutta gente inventata. Solo dati e battute; chi la fa girare è storia.js.
 // Una battuta: ['chi', 'testo', { g: gesto, u: umore, p: inquadratura, de: come lo dice in tedesco }]. x è quello che la storia ricorda:
 // x.scelte, x.tecnica (0..1 per ogni cosa imparata), x.errori (tentativi in questa missione), x.fine. Le frasi stanno sotto i 70 caratteri: si leggono da tre metri.
 // Ogni missione: chi la dà e dove sta, cosa bisogna aver fatto prima, la proposta, le tappe (ognuna è un punto da cui si riparte), il premio.
 import { VALQUIETA } from './trama-valquieta.js'
+import { FIRMA } from './trama-firma.js'
 const SI = (figura, parole = 'Ci sto') => ({ scelte: [['tempo', 'Dopo', 'no'], [figura, parole, 'si']], muto: 'no' })
 const accetta = ['#si', { fa: 'accetta' }, '>fine'], tiene = (k) => (x) => (x.tecnica[k] ?? 0)
 
@@ -204,6 +205,7 @@ export const MISSIONI = [
       { tipo: 'gara', chi: 'volpe', da: 34, a: 2470, bravura: 0.91, molle: 0.94, sbaglia: 0.76, ogni: 54, amp: 7.5, largo: 5, pubblico: true, radio: [[30, 'toni', 'Tienila in lamina, non farla scappare.'], [520, 'toni', 'Adesso spiana. Basso.'], [1100, 'greta', 'Curva lunga a destra. Entra larga, esci stretta.'], [1700, 'toni', 'Questo è il pezzo del quaderno. Lascia correre gli sci.']], urlo: 'Il ginocchio! Aiuto!', perde: 'Ha vinto Volpe' },
       { se: (x) => x.arrivo === 'corda', finale: 'corda' }, { finale: 'oro' },
     ], premio: { monete: 200 } },
+  ...FIRMA,
 ]
 
 /** I quattro finali: chi c'è, cosa si dicono, cosa resta. */
@@ -239,6 +241,7 @@ export const CAPI = {
     { id: 'vecchiascuola', nome: 'Vecchia scuola', c: { giacca: 0xa3271f, spalle: 0xe9e2d2, pantaloni: 0x23262c, filo: 0xe9e2d2 } }, { id: 'soccorso', nome: 'Soccorso', c: { giacca: 0xd9331f, spalle: 0xf2d21f, pantaloni: 0x20242b, filo: 0xffffff } },
     { id: 'fonduta', nome: 'Sciolina', c: { giacca: 0xf0c23a, spalle: 0x7a4a1c, pantaloni: 0x3b2a1a, filo: 0xfff0b8 } }, { id: 'discesa', nome: 'La Discesa', c: { giacca: 0xf4f1e8, spalle: 0xb3161d, pantaloni: 0x14181f, filo: 0xd7a62e } }, { id: 'cordata', nome: 'Cordata', c: { giacca: 0x2f5d50, spalle: 0xa3271f, pantaloni: 0x23262c, filo: 0xf4f1e8 } },
     { id: 'turno', nome: 'Il turno', c: { giacca: 0x6b3f5c, spalle: 0x4b2c41, pantaloni: 0x2b2830, filo: 0xd9d5d2 } },
+    { id: 'riga', nome: 'Una riga per volta', c: { giacca: 0x2d5f7c, spalle: 0xe8e2d4, pantaloni: 0x33373f, filo: 0xe8862e } },
   ],
   sci: [{ id: 'brunhilde', nome: 'Brunhilde', c: ['#2a2d31', '#e8761e', '#f2e14a'], fianco: 0xb0541a }, { id: 'lamina', nome: 'Lamina', c: ['#e9e2d2', '#a3271f', '#23262c'], fianco: 0x9aa3ad }],
 }
