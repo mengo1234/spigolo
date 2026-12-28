@@ -11,7 +11,7 @@ export const COPIA = { spento: false, aspetta: 15000, minimo: 16384, tolte: 0, m
 const metti = (a, value) => Object.defineProperty(a, 'array', { value, writable: true, enumerable: true, configurable: true })
 
 export function unaCopia(r, ogni = 1000) {
-  const gl = r.getContext(), fila = [], tolte = new WeakMap(), posizioni = new WeakSet(), carica = gl.bufferData.bind(gl), butta = gl.deleteBuffer.bind(gl); let ultima = null
+  const gl = r.getContext(), fila = [], tolte = new WeakMap(), posizioni = new WeakSet(), morti = new WeakSet(), carica = gl.bufferData.bind(gl), butta = gl.deleteBuffer.bind(gl); let ultima = null
   const finite = new FinalizationRegistry((b) => butta(b))
   const rileggi = (s) => {
     const t = performance.now(), v = new s.Tipo(s.n), era = gl.getParameter(gl.COPY_READ_BUFFER_BINDING); gl.bindBuffer(gl.COPY_READ_BUFFER, s.buffer); gl.getBufferSubData(gl.COPY_READ_BUFFER, 0, v); gl.bindBuffer(gl.COPY_READ_BUFFER, era)
@@ -20,7 +20,7 @@ export function unaCopia(r, ogni = 1000) {
   const togli = (a, buffer) => {
     const v = a.array, s = { buffer, Tipo: v.constructor, n: v.length, viva: new WeakRef(v) }; tolte.set(buffer, { a: new WeakRef(a), s }); COPIA.tolte++; COPIA.mb += v.byteLength / 1048576
     Object.defineProperty(a, 'array', { enumerable: true, configurable: true, get() { const q = s.viva.deref() ?? rileggi(s); metti(a, q); tolte.delete(s.buffer); COPIA.tornate++; return q }, set(q) { metti(a, q); tolte.delete(s.buffer) } })
-    a.pesoTolto = v.byteLength // chi vuole solo il peso non deve farla tornare
+    a.pesoTolto = v.byteLength; a.tipoTolto = v.constructor // chi vuole solo il peso o il tipo non deve farla tornare
   }
   gl.bufferData = (dove, dati, uso, ...altro) => { carica(dove, dati, uso, ...altro); ultima = dove === gl.ARRAY_BUFFER && ArrayBuffer.isView(dati) ? { dati, buffer: gl.getParameter(gl.ARRAY_BUFFER_BINDING) } : null }
   gl.deleteBuffer = (b) => { // una forma buttata può servire ancora: due forme si dividono gli stessi vertici, o torna in scena dopo. I vertici passano in un posto loro, senza aspettare la scheda
@@ -29,7 +29,7 @@ export function unaCopia(r, ogni = 1000) {
       gl.bindBuffer(gl.COPY_READ_BUFFER, b); gl.bindBuffer(gl.COPY_WRITE_BUFFER, c); carica(gl.COPY_WRITE_BUFFER, n, gl.STATIC_DRAW); gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, 0, 0, n)
       gl.bindBuffer(gl.COPY_READ_BUFFER, era[0]); gl.bindBuffer(gl.COPY_WRITE_BUFFER, era[1]); tolte.delete(b); s.buffer = c; finite.register(a, c)
     }
-    butta(b)
+    if (b) morti.add(b); butta(b)
   }
   const da = BufferGeometry.prototype.setAttribute; BufferGeometry.prototype.setAttribute = function (nome, a) { if (nome === 'position' && a) posizioni.add(a.data ?? a); return da.call(this, nome, a) }
   const salita = function () { // la chiama three.js appena mandati i vertici; se non sono passati di qui è un altro disegnatore
@@ -37,7 +37,8 @@ export function unaCopia(r, ogni = 1000) {
     fila.push({ a: new WeakRef(this), buffer: u.buffer, versione: this.version, t: performance.now() })
   }
   BufferAttribute.prototype.onUploadCallback = InterleavedBuffer.prototype.onUploadCallback = salita
-  const passo = () => { const ora = performance.now(); for (let n = 0; n < 200 && fila.length && ora - fila[0].t >= COPIA.aspetta; n++) { const f = fila.shift(), a = f.a.deref(); if (a && !COPIA.spento && a.version === f.versione && gl.isBuffer(f.buffer) && !tolte.has(f.buffer) && !posizioni.has(a)) togli(a, f.buffer) } }
+  // chi è stato buttato lo si segna da soli: chiederlo alla scheda (isBuffer) ferma il gioco finché lei non risponde, e alla festa costava 6 ms per fotogramma
+  const passo = () => { const ora = performance.now(); for (let n = 0; n < 200 && fila.length && ora - fila[0].t >= COPIA.aspetta; n++) { const f = fila.shift(), a = f.a.deref(); if (a && !COPIA.spento && a.version === f.versione && !morti.has(f.buffer) && !tolte.has(f.buffer) && !posizioni.has(a)) togli(a, f.buffer) } }
   r.domElement.addEventListener?.('webglcontextrestored', () => { if (COPIA.tolte) location.reload() }) // persa la scheda, i vertici non ci sono più: si riapre
   const giro = setInterval(passo, ogni); return { passo, ferma: () => clearInterval(giro) }
 }
