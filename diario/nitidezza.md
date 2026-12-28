@@ -24,6 +24,6 @@ Misure (vicinanza al vero, più alto è meglio; 960x600): livello alta, tirata 3
 - Lo zaino segue tre vertebre (Spine, Spine1, Spine2), ognuna alla sua altezza.
 - Nel passato è scritto anche se il punto era del corpo (16 in più nel conto dei campioni): dove il corpo se n'è andato lo sfondo riparte da capo, senza aloni.
 - Vicinanza all'immagine piena, attorno all'omino e in movimento (mediana di 8 fotogrammi, pose diverse fra prima e dopo): Prestazioni da 25,9 a 28,1 dB, Qualità da 26,8 a 29,6.
-- Ultra, 2560×1365, 28 W, chip a 98 gradi: in pista Spento 22-27 fps, Nativo 27, Qualità 23, Prestazioni 38; nel bosco Spento 15, Nativo 14, Qualità 21, Prestazioni 29.
+- Ultra, 2560×1365, 28 W, chip a 98 gradi: in pista Spento 22-30 fps, Nativo 27-28, Qualità 23, Prestazioni 38; nel bosco Spento 15, Nativo 13-14, Qualità 21, Prestazioni 29. Nativo costa circa 2 fps.
 - Provato e lasciato fuori: trame di roccia e bosco lontano a 1024 in Ultra. Nelle foto non si vede la differenza e l'avvio si allunga di circa mezzo secondo.
 - Resta: chi scia attorno a te si ricostruisce ancora senza il passo delle sue parti. Prove: `node prove/passi-corpo.mjs`.
