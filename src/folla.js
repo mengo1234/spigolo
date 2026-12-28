@@ -46,11 +46,25 @@ function disegnaAtlante(x, visi) {
   const busto = (piumino) => (w, h) => {
     x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h)
     if (piumino) for (let i = 0; i < 7; i++) { const y = i * h / 7, g = x.createLinearGradient(0, y, 0, y + h / 7); g.addColorStop(0, '#c4c4c4'); g.addColorStop(0.3, '#ffffff'); g.addColorStop(0.75, '#e6e6e6'); g.addColorStop(1, '#a8a8a8'); x.fillStyle = g; x.fillRect(0, y, w, h / 7); riga([0, y + 1, w, y + 1], 2.5, '#777') } else {
-      pieghe(w, h, 46, 3)
+      // Pieghe corte tese fra fianco e vita, sfumate verso il dorso.
+      for (const lato of [-1, 1]) for (const [u, v, fine, altezza] of [
+        [.21, .39, .095, .52], [.20, .425, .135, .49], [.19, .67, .045, .78], [.17, .72, .10, .79],
+      ]) {
+        const px = t => w * (lato < 0 ? 1 - t : t)
+        const g = x.createLinearGradient(px(u), 0, px(fine), 0)
+        g.addColorStop(0, 'rgba(0,0,0,0)')
+        g.addColorStop(.24, 'rgba(0,0,0,.085)')
+        g.addColorStop(1, 'rgba(0,0,0,0)')
+        x.beginPath()
+        x.moveTo(px(u), h*v)
+        x.quadraticCurveTo(px(u*.35+fine*.65), h*(altezza-.015), px(fine), h*altezza)
+        x.strokeStyle = g
+        x.lineWidth = h*.008
+        x.stroke()
+      }
       for (const u of [0.25, 0.75]) riga([u * w, 0, u * w - 4, h * 0.5, u * w + 2, h], 2.5, '#9a9a9a')
       for (const s of [-1, 1]) { cerniera([w * (0.5 + s * 0.12), h * 0.62, w * (0.5 + s * 0.15), h * 0.86]); cerniera([w * (0.5 + s * 0.045), h * 0.34, w * (0.5 + s * 0.085), h * 0.47]); riga([w * (0.5 + s * 0.25), h * 0.2, w * (0.5 + s * 0.04), h * 0.25], 1.5, '#b0b0b0') }
       riga([0, h * 0.24, w * 0.22, h * 0.2], 2, '#999'); riga([w * 0.78, h * 0.2, w, h * 0.24], 2, '#999') // carré sulla schiena
-      riga([w * 0.012, h * 0.3, w * 0.012, h * 0.8], 2, '#a4a4a4')
     }
     rinforziSagoma(x, false)
     for (let i = 0; i < w; i += 5) riga([i, h - 14, i, h], 1.5, '#c0c0c0'); riga([0, h - 15, w, h - 15], 2, '#8a8a8a') // elastico in fondo
@@ -368,7 +382,7 @@ export function misureTeste(lod = 0) {
 }
 
 // ───────── Il corpo
-const BUSTO = [[0, 0.188, 0.142], [0.14, 0.182, 0.136], [0.33, 0.162, 0.118], [0.52, 0.164, 0.12], [0.72, 0.19, 0.128], [0.84, 0.196, 0.118], [0.92, 0.15, 0.098], [0.97, 0.094, 0.082], [1, 0.07, 0.07]]
+import { dorsoSagoma } from './dorso-sagome.js'
 const MANICA = [[0, 0.03, 0.035], [0.07, 0.07, 0.076], [0.16, 0.078, 0.082], [0.34, 0.066, 0.069], [0.52, 0.058, 0.061], [0.62, 0.062, 0.064], [0.86, 0.049, 0.051], [1, 0.045, 0.047]]
 import { bacino, orloGiacca, alzaOrlo } from './bacino-sagome.js'
 import { pantalone } from './pantaloni-sagome.js'
@@ -387,7 +401,7 @@ function lineaBusto(J, C) {
   let L = linee.get(J); if (L) return L
   const centro = spezzata(J.anca.clone().addScaledVector(J.su, J.seduto ? -0.01 : C.largo > 1 ? -0.11 : -0.06), J.anca.clone().addScaledVector(J.su, 0.18), J.petto.clone().addScaledVector(J.su, 0.085), 0.16)
   const assi = (t) => J.assB.clone().lerp(J.sx, limita((t - 0.15) / 0.6, 0, 1)).normalize()
-  const raggi = (t, a) => { const [rx, rz] = tab(BUSTO, t), g = 1 + (C.piuma && t < 0.93 ? 0.085 * Math.abs(Math.sin(t * 7 * Math.PI)) + 0.02 : 0), l = t < 0.6 ? C.largo : 1 + (C.largo - 1) * 0.5, petto = C.donna && Math.sin(a) > 0 ? 0.018 * Math.exp(-(((t - 0.66) / 0.1) ** 2)) * Math.sin(a) : 0; return [rx * g * l * (C.donna ? 0.94 : 1), rz * g * l + petto] }
+  const raggi = dorsoSagoma(J, C, tab)
   /** Il punto della giacca a quota t e angolo a, spostato di e verso fuori. */
   const grezzo = (t, a, e = 0) => { const u = centro(Math.min(1, t + 0.04)).sub(centro(Math.max(0, t - 0.04))).normalize(), x = assi(t); x.addScaledVector(u, -x.dot(u)).normalize(); const f = V().crossVectors(x, u), [rx, rz] = raggi(t, a); return centro(t).addScaledVector(x, Math.cos(a) * (rx + e)).addScaledVector(f, Math.sin(a) * (rz + e)) }
   alzaOrlo(J, C, (a) => grezzo(0, a))
