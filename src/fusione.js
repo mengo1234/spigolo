@@ -66,7 +66,7 @@ export class Fusione {
   }
   /** Fra quelli visti da poco, i gruppi che ne tolgono di più con meno da compilare. Nessun programma in due gruppi. */
   *scegli() {
-    const vivi = new Set(this.r.info.programs), G = new Map(), presi = new Set(); piano = []; let restano = FUSIONE.condutture
+    const vivi = new Set(this.r.info.programs), G = new Map(), presi = new Set(), piano = []; let restano = FUSIONE.condutture
     for (const [w, q] of this.visti) {
       if (!vivi.has(w) || !w.program) { this.visti.delete(w); this.letti.delete(w); continue }
       for (const [k, v] of q.modi) if (this.volta - v.volta > MEMORIA) q.modi.delete(k)

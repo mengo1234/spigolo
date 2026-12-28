@@ -8,3 +8,4 @@ case $GRUPPO in
 3) export MISURA=1920x1080; FUSIONE=1 libero; libero;;
 4) export MISURA=2560x1440; FUSIONE=1 libero; libero;;
 esac
+# giro 2
