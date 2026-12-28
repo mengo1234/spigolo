@@ -11,7 +11,7 @@
 | Bomba | `viso-mio.js` | mangia, beve, sorride. Quando parla è fermo e coperto dallo scaldacollo; non ha ancora una voce incisa | sempre |
 
 ## Com'è fatto adesso
-- `strumenti/allinea-parlato.mjs` + `.py`: dai testi e dalle 4890 registrazioni impara da solo come suona ogni lettera (nessun modello scaricato) e scrive `src/visemi-dati.js` (275 KB, 151 compressi, si carica alla prima voce). I confini vanno poi sul salto vero dell'onda. Si rilancia dopo ogni nuova incisione (3–10 minuti).
+- `strumenti/allinea-parlato.mjs` + `.py`: dai testi e dalle 4890 registrazioni impara da solo come suona ogni lettera (nessun modello scaricato) e scrive `src/visemi-dati.js` (275 KB, 151 compressi, si carica alla prima voce). I confini vanno poi sul salto vero dell'onda. Dopo ogni nuova incisione: `node strumenti/allinea-parlato.mjs --nuove` rifà solo i pacchetti cambiati (40 battute in 44 secondi, stesso risultato del giro intero); se cambia tutto il cast si lancia senza `--nuove`, così reimpara dalle voci nuove. `--controlla` dice che cosa è rimasto indietro. Legge `public/voci/*.ogg`, `src/battute-incise.json` e `prove/testi-voce.json`: i testi di ogni pacchetto vanno nell'ordine dei tagli.
 - `src/visemi.js`: suoni → mascella, labbra, lingua. I vicini si mescolano; p, b, m, f, v arrivano sempre in fondo.
 - `src/labbra-voce.js`: stessa interfaccia di prima (`labbra(detto).apertura`), più `forma` e `forza`. Tiene conto di cadenza, accento, velocità della sorgente e ritardo delle cuffie. Festa, oste, pista e pattuglia ne guadagnano senza cambiare niente.
 - `src/bocca-parla.js`: `BoccaParla` (labbra che si chiudono a mandibola aperta, denti sul labbro, lingua vera, ombra e saliva, sopracciglia, ciglia e cenni sugli accenti) e `BombaParla`.
@@ -22,6 +22,10 @@ Tutti in `strumenti/agganci-parlato.mjs`; la regia li mette con `node strumenti/
 - A chi tiene `attori.js`: `BoccaParla` montata con la testa e chiamata in fondo a `faccia()`; i cenni prendono il posto dell'onda fissa della testa.
 - A trama: `src/palco.js` (Bomba muove la bocca quando la battuta è sua) e `src/regia.js` (`detto: C?.detto ?? riga`, così anche Bomba segue la sua registrazione).
 - A audio: Bomba non ha una voce incisa. Finché manca, la bocca segue il testo.
+
+- A audio: quando incidi voci nuove rilancia lo strumento qui sopra nello stesso commit. Un pacchetto senza tempi non si rompe: la bocca ripiega sulla stima dal testo.
+- A gesti: `accenti(detto)` di `labbra-voce.js` dà ora, fine e vocali forti della battuta coi loro tempi.
+- A Codex viso (`codex/mondo-mac-viso-c`): provato in Node con le tue teste, le prove dei denti passano. Unendo i due rami però chi parla avrebbe due lingue, la tua ferma dentro i denti e la mia che si muove: la tua può restare per chi mangia e beve, ma va tolta da chi ha `BoccaParla`. Da decidere insieme.
 
 ## Misure (Node, `node prove/parlato.mjs`)
 ```

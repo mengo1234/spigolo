@@ -10,6 +10,7 @@ from scipy.fft import dct
 
 DOVE = Path(sys.argv[1]); VOCI = Path('public/voci'); FS = 16000; SALTO = 80; FIN = 320
 SUONI = '_aeiouyOQjwpbmfvtdnlrszSCGTkgNLhx'; S3 = 3 * len(SUONI)
+PRONTO = sys.argv[sys.argv.index('--modello') + 1] if '--modello' in sys.argv else None # un modello già imparato: si salta l'addestramento
 FILI = min(4, os.cpu_count() or 1)
 
 def banco(n=26, nf=512):
@@ -67,7 +68,7 @@ def verosimile(X, M, quali):
 W = {}
 def allinea(a):
     i, giro = a
-    if W['giro'] != giro: W['M'] = None if giro == 0 else tuple(np.load(DOVE / f'modello-{giro}.npz').values()); W['giro'] = giro
+    if W['giro'] != giro: W['M'] = None if giro == 0 else tuple(np.load(PRONTO or DOVE / f'modello-{giro}.npz').values()); W['giro'] = giro
     X = np.asarray(W['X'][i]); s, salta, chi = W['S'][i]
     if W['M'] is None: # partenza: silenzio dove l'energia è bassa, il resto in parti uguali
         e = X[:, 0]; vivi = np.flatnonzero(e > e.max() - 9); a0, b0 = (vivi[0], vivi[-1] + 1) if len(vivi) else (0, len(X))
@@ -152,7 +153,7 @@ if __name__ == '__main__':
     X = Fette(np.load(DOVE / 'tratti.npy', mmap_mode='r'), np.load(DOVE / 'inizi.npy')); print('tratti', len(X.T), 'quadri', ora(), flush=True)
     S = [stati(q['parole']) for q in L]; caso = np.random.default_rng(28); campione = [i for i in caso.permutation(len(L)) if len(X[i]) < 700][:900]
     with Pool(FILI, prepara, (str(DOVE), S)) as p:
-        for giro, n in enumerate([1, 1, 1, 1, 2, 2, 4, 4, 8, 0]):
+        for giro, n in [(9, 0)] if PRONTO else enumerate([1, 1, 1, 1, 2, 2, 4, 4, 8, 0]):
             quali = range(len(L)) if n == 0 else campione
             R = p.map(allinea, [(int(i), giro) for i in quali], 25); print(giro, n, 'verosimiglianza', round(float(np.mean([v for *_, v in R])), 3), ora(), flush=True)
             if n: np.savez(DOVE / f'modello-{giro + 1}.npz', *adatta(X, S, {i: P for i, P, _ in R}, n, caso))
