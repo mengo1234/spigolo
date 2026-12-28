@@ -38,6 +38,7 @@ export function avvisa(A, P, p, S, dt) {
 function daSostenere(A, p, S) {
   if (!S.vedo || A.eta(p) !== 'adulto') return null
   for (const q of S.vedo) { const Q = A.statoDi(q); if (!Q || A.eta(q) === 'bambino' || Q.tensione < (S.modo === 'accanto' ? 0.12 : 0.24) || Q.addosso < 0.6 && S.modo !== 'accanto' || Q.modo === 'accanto') continue
+    if (S.modo !== 'accanto' && S.P.dist < Q.P.dist + 0.1) continue // se stai addosso a lui, non è lui che va a consolare l'altro
     let meglio = p, voto = adatto(A, p); for (const o of compagni(p)) { if (o === q || A.eta(o) !== 'adulto') continue; const T = A.statoDi(o); if (T?.modo === 'accanto' && o !== p) return null; if (T?.vivo && T.sa >= A.SA && adatto(A, o) > voto) { voto = adatto(A, o); meglio = o } }
     return meglio === p ? q : null }
   return null
@@ -58,14 +59,18 @@ export function insieme(A, P, p, S, dt, { va, scorta, coda, comodo }) {
     if (S.manca > 0.5 + 0.9 * A.tratti(p).fretta && (S.pausa.attende ?? 0) <= 0 && (S.modo === 'vita' || S.modo === 'guarda')) { S.ritmo = 0; A.cambia(P, p, S, 'attende', 'si volta: il compagno è rimasto indietro'); return true }
   }
   if (va) return false
+  if (S.modo === 'accanto') S.stava = true; else if (S.stava) { S.stava = false; S.pausa.accanto = Math.max(S.pausa.accanto ?? 0, 6) } // ha dovuto lasciarlo: non ci riprova subito
   // qualcuno dei suoi è a disagio: gli si mette accanto, dalla parte dove già sta, senza venirti addosso
   const chi = S.sa >= A.SA && S.modo !== 'scosta' && (S.modo === 'accanto' ? S.via < 1.2 : S.via === 0 && (S.pausa.accanto ?? 0) <= 0) ? daSostenere(A, p, S) : null
-  if (!chi) { if (S.modo === 'accanto') { S.meta = null; S.corre = 0; S.verso = null; S.pausa.accanto = 5; A.riprende(P, p, S, 'adesso è tranquillo') } return false }
+  if (!chi) { if (S.modo === 'accanto') { S.meta = null; S.corre = 0; S.verso = null; S.pausa.accanto = 8; A.riprende(P, p, S, 'adesso è tranquillo') } return false }
   const k = chi.corpo, tx = q.dx + c.x - k.x, tz = q.dz + c.z - k.z, d = Math.hypot(tx, tz) || 1, ux = tx / d, uz = tz / d, lato = Math.sign((c.x - k.x) * uz - (c.z - k.z) * ux) || (p.seme % 2 ? 1 : -1)
   if (S.modo !== 'accanto') { if (!S.casa && !scorta) S.casa = { x: c.x, z: c.z, giro: c.giro, n: p.m.n }; S.meta = null; S.latoSuo = lato; mira(S, chi, 0.5, 'come va?'); A.cambia(P, p, S, 'accanto', 'il compagno è a disagio: gli si mette accanto') }
   S.occhiata = 0.8; S.verso = Math.atan2(q.dx, q.dz); S.corre = 0.95
-  const posto = (s) => ({ x: k.x + uz * s * INSIEME.accanto + ux * 0.06, z: k.z - ux * s * INSIEME.accanto + uz * 0.06 }), fuori = Math.abs(gira(Math.atan2(c.x - k.x, c.z - k.z) - Math.atan2(ux, uz))), vicino = Math.abs(Math.hypot(c.x - k.x, c.z - k.z) - INSIEME.accanto) < 0.16 && fuori > 1.15 && fuori < 2.1
-  S.rifa = (S.rifa ?? 0) - dt; if (vicino) S.meta = null; else if (!S.meta || S.rifa <= 0) { S.rifa = 0.5; let m = posto(S.latoSuo); if (A.occupato(P, p, m.x, m.z)) { m = posto(-S.latoSuo); if (A.occupato(P, p, m.x, m.z)) m = null; else S.latoSuo *= -1 } S.meta = m }
+  // ci arriva girandogli attorno, non tagliando dritto attraverso di lui
+  const ora = Math.atan2(c.x - k.x, c.z - k.z), posto = (s) => { const manca = gira(Math.atan2(uz * s, -ux * s) - ora), a = Math.abs(manca) > 0.6 ? ora + Math.sign(manca) * 0.6 : ora + manca, l = INSIEME.accanto + (Math.abs(manca) > 0.6 ? 0.08 : 0); return { x: k.x + Math.sin(a) * l, z: k.z + Math.cos(a) * l } }, stretto = S.meta ? 0.22 : 0.42, fuori = Math.abs(gira(Math.atan2(c.x - k.x, c.z - k.z) - Math.atan2(ux, uz))), vicino = Math.abs(Math.hypot(c.x - k.x, c.z - k.z) - INSIEME.accanto) < 0.16 && Math.abs(fuori - Math.PI / 2) < stretto
+  S.rifa = (S.rifa ?? 0) - dt; if (vicino || q.dist > 1.9 && d > 1.9) S.meta = null // te ne sei andato: resta lì, non gli gira più attorno
+  else if (chi.corpo.vx ** 2 + chi.corpo.vz ** 2 > 0.16 && A.statoDi(chi).modo !== 'scosta') S.meta = null // sta tornando per conto suo
+  else if (!S.meta || S.rifa <= 0) { S.rifa = 0.25; let m = posto(S.latoSuo); if (A.occupato(P, p, m.x, m.z)) { m = posto(-S.latoSuo); if (A.occupato(P, p, m.x, m.z)) m = null; else S.latoSuo *= -1 } S.meta = m }
   if (S.tensione > 0.5 || A.statoDi(chi).tensione > 0.7 && q.dist < comodo) A.gesto(S, 'basta', 1.8, 9)
   return true
 }

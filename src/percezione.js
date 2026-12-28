@@ -21,7 +21,7 @@ export class Moto {
 }
 
 /** Quanto rumore fa chi arriva, 0 … 1: gli scarponi sulla neve scricchiolano, gli sci lenti quasi non si sentono, fermi non si sente niente. */
-export const rumoreDi = (v, piedi) => (v < 0.15 ? 0 : piedi ? lim(0.16 + 0.12 * v, 0, 0.75) : lim(0.06 + 0.06 * v, 0, 0.75))
+export const rumoreDi = (v, piedi) => (v < 0.15 ? 0 : piedi ? lim(0.2 + 0.17 * v, 0, 0.8) : lim(0.06 + 0.06 * v, 0, 0.75))
 
 export const percetto = () => ({ dist: 1e9, angolo: 0, parte: 'fronte', visto: 0, sentito: 0, stringe: 0, fra: 9, passa: 1e9, dx: 0, dz: 0 })
 /**
