@@ -1,11 +1,10 @@
-# il gioco libero coi gruppi che crescono e senza attese di una-copia, e l'immagine punto per punto
+# chi cambia l'immagine quando i programmi sono cuciti, e che cosa costano gli alberi vicini
 # apre leggera
-G="node prove/giro-fluido.mjs"; export PORTA=5410
-libero() { POSTI=saxner,bosco,stazione,festa,veloce,seggiovia $G libero x || echo "■ non riuscita"; }
+G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1280x720
 due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
 case $GRUPPO in
-1) export MISURA=1920x1080; FUSIONE=1 libero; libero;;
-2) export MISURA=2560x1440; FUSIONE=1 libero; libero;;
-3) export MISURA=1280x720 LIVELLO=alta APRE=alta POSTI=stazione,seggiovia; due $G fusione x;;
-4) export MISURA=1280x720 LIVELLO=leggera APRE=leggera POSTI=festa,bosco; due $G fusione x;;
+1) export LIVELLO=leggera APRE=leggera POSTI=festa; due $G fusione x;;
+2) export LIVELLO=alta APRE=alta POSTI=festa; due $G fusione x;;
+3) export LIVELLO=media APRE=leggera POSTI=stazione,festa; due $G fusione x;;
+4) export LIVELLO=alta APRE=alta POSTI=veloce,saxner; due $G fusione x;;
 esac

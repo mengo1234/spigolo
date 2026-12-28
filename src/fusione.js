@@ -142,8 +142,8 @@ export class Fusione {
     const F = intero ? intero[0] : buio ? g.DEPTH_COMPONENT24 : g.RGBA8; if (B === g.TEXTURE_3D || B === g.TEXTURE_2D_ARRAY) g.texStorage3D(B, 1, F, 1, 1, 1); else g.texStorage2D(B, 1, F, 1, 1)
     g.activeTexture(era); this.vuote.set(tipo, u); return u
   }
-  scambia(si) {
-    for (const q of this.tutti) { if (!q.w.program || q.si === si) continue; q.si = si; q.w.program = si ? q.G : q.solo; q.w.id = si ? q.idUno : q.id; for (const [a, solo, uno] of q.attributi) a.location = si ? uno : solo; // un numero suo: three.js tiene i collegamenti dei vertici per numero di programma, e qui gli attributi stanno in altri posti
+  scambia(si, quali = this.tutti) {
+    for (const q of quali) { if (!q.w.program || q.si === si) continue; q.si = si; q.w.program = si ? q.G : q.solo; q.w.id = si ? q.idUno : q.id; for (const [a, solo, uno] of q.attributi) a.location = si ? uno : solo; // un numero suo: three.js tiene i collegamenti dei vertici per numero di programma, e qui gli attributi stanno in altri posti
       for (const [u, solo, uno] of q.cambi) { u.addr = si ? uno : solo; u.cache = [] } }
     this.r.state.useProgram(null)
   }
