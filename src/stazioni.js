@@ -616,7 +616,7 @@ const STAZIONI = {
       const cuneo = new THREE.ExtrudeGeometry(new THREE.Shape([[-z1, H - 0.1], [-z0, H - 0.1], [-z0, H + 0.52]].map(([u, v]) => new THREE.Vector2(u, v))), { depth: 0.13, bevelEnabled: false }); C.add([[cuneo, X - 0.065, 0, 0, 0, PI / 2], [cuneo, -X - 0.065, 0, 0, 0, PI / 2], [scatola(2 * X, 0.56, 0.13), 0, H + 0.18, z0]], C.larice2)
       const agg = []; for (let u = -X - 0.6; u <= X + 0.6; u += 0.55) for (const l of [-1, 1]) agg.push([scatola(0.03, 0.44, 0.04), u, H + 0.28 - l * (L / 2 + 0.95) * falda, zc + l * (L / 2 + 0.96)]); C.minuto(agg, C.scuro)
       C.add([-7, -3.4, 0.2].map((z) => [scatola(2 * X - 0.3, 0.32, 0.22), 0, 5.55, z]), C.larice2)
-      puleggia(C, 0xe0a91a); rotaia(C, -0.6); C.add([[scatola(0.32, 0.3, 11), 0.9, 4.75, -4], [scatola(0.32, 0.3, 11), -0.9, 4.75, -4], [scatola(1.5, 0.12, 2.6), 0, 4.95, -3.4]], C.giallo); sottoPiano(C, C.motrice, 4.9); lama(C, -7.6, -6.2, 4.5, 1.2); lama(C, -0.4, 0.5, 4.5, 1.2)
+      puleggia(C, 0xe0a91a); rotaia(C, -0.6); C.add([[scatola(0.32, 0.3, 11), 0.9, 4.75, -4], [scatola(0.32, 0.3, 11), -0.9, 4.75, -4], [scatola(1.5, 0.12, 2.6), 0, 4.95, -3.4]], C.giallo); sottoPiano(C, C.motrice, 4.9); for (const [z, r] of [[-5.2, 3], [1.4, 3.4]]) { C.minuto([[scatola(2.4, 0.05, 0.14), 0, 5.36, z]], C.luce); C.lume(0, 5.2, z, r + 0.8, '#ffeccb', { giu: 1, forza: 1.4 }) } lama(C, -7.6, -6.2, 4.5, 1.2); lama(C, -0.4, 0.5, 4.5, 1.2)
       uscita(C, { da: -8.6, a: -12.8 }); imbarco(C, 4, { zN: 5.4, zC: 7.4 })
       const stile = { tinta: '#f3f1ea', monte: '#2ba5ae' }; C.scritta('Jaufen Lift', '', 7.4, 0, 5.2, z1 + 0.09, 0, stile); C.scritta('Jaufen Lift', '', 4, 0, 5.72, z0 - 0.09, PI, stile)
       casotto(C, 7.9, 1.6, { stile: 'legno' }); C.steccato([[-6.6, 4], [-6.6, 11]]); C.banco([[-6.7, -9], [-6.7, 2]], 1.8, 0.55); C.blocco(X, zc, 0.4, L); C.blocco(-X, zc, 0.4, L)
@@ -624,7 +624,7 @@ const STAZIONI = {
     monte(C) { // fascia antracite, filo azzurro, volta bassa e scura; sotto il casotto di larice e una colonna sola verso la linea
       const K = guscio(C, pianta(-11, 7), 2.6, { fascia: C.antracite, filo: C.celeste, costola: C.scuro, volta: VOLTA.bassa, neve: 0.4 }); for (const l of [-1, 1]) K.nome(l, -3.2, 4.2, LATO, `Jaufen Lift  ${C.cima ?? ''}`.trim(), '', { tinta: '#f3f6f9', monte: '#2a9fd4' })
       puleggia(C, 0xe0a91a); rotaia(C, 2.6); lama(C, -0.6, 2.4, 3.45, 1.7); C.add([[cil(0.29, 0.31, 5.6, 20), 0, 1.4, -8]], C.grigio); C.plinto(0, -8, 1.6, 1.6); C.scala(0, -7.5, 0.4, 4.2); uscita(C); sbarco(C)
-      C.steccato([[8.4, -9], [8.4, -1]]); C.banco([[-6.6, 6], [-6.4, 9], [-2, 12]], 1.8, 0.5); C.reti([[5.4, 3], [7.5, 9], [12, 12]], '#d8261c', 1.5); C.paletto(-7.2, 10.5, 2.2); C.cartelli([[61, -7.2, 1.7, 10.58, 0, 0.8]])
+      C.steccato([[8.4, -9], [8.4, -1]]); C.banco([[-6.6, 6], [-6.4, 9], [-2, 12]], 1.8, 0.5); C.reti([[6.4, 2], [10.6, 7.4], [14.2, 10.4]], '#d8261c', 1.5); C.paletto(-7.2, 10.5, 2.2); C.cartelli([[61, -7.2, 1.7, 10.58, 0, 0.8]])
     },
   },
   'Racines-Giovo': {
@@ -941,7 +941,7 @@ export function annesso(D, sito) {
   let basso = 0; for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) basso = Math.min(basso, C.suolo(x + u * w, z + v * d)) // lo zoccolo scende fino al terreno più basso
   C.add([[scatola(w + 0.16, 1.4 - basso, d + 0.16), x, (basso - 0.7) / 2, z]], C.cemento)
   const y0 = h * (D.vetrataAlta ? 0.47 : 0.6), y1 = h * (D.vetrataAlta ? 0.96 : 0.84)
-  rivestiRimessa(C, D, y0, y1, scatola); officina(C, D, y0)
+  rivestiRimessa(C, D, y0, y1, scatola); officina(C, D, y0); for (const l of [-1, 1]) C.lume(x, h - 0.7, z + l * d * 0.26, 4.6, '#ffecd4', { giu: 1, forza: 1.4 }) // di sera l'officina è accesa e si vede dai vetri
   C.add([[scatola(w + 0.5, 0.42, d + 0.5, 0.05), x, h + 0.2, z]], C.pannello2); coltre(C, x, h + 0.41, z, w + 0.5, d + 0.5, 0.42, { seme: x + d })
   const sfiati = [], n = Math.max(2, Math.round(d / 9)); for (let i = 0; i < n; i++) { const q = z - d / 2 + (i + 0.5) * d / n, u = x + w * 0.3 * (i % 2 ? 1 : -1); sfiati.push([cil(0.28, 0.28, 0.9, 14), u, h + 1.0, q], [cil(0.42, 0.42, 0.1, 14), u, h + 1.5, q]) } C.add(sfiati, C.grigio)
   if (D.nome) for (const l of [-1, 1]) {
