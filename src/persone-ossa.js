@@ -24,11 +24,15 @@ export class Posa {
     // la mano: verso delle dita, normale del palmo e, per ogni falange, l'asse su cui si chiude
     this.M = {}; const r = this.r, vet = (a, b) => [r[b * 3] - r[a * 3], r[b * 3 + 1] - r[a * 3 + 1], r[b * 3 + 2] - r[a * 3 + 2]], cro = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], uni = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l) }
     for (const l of ['L', 'R']) { const h = I[l + '_Hand'], s = l === 'L' ? 1 : -1, d = uni(vet(h, I[l + '_Finger2'])); let n = uni(cro(d, vet(I[l + '_Finger1'], I[l + '_Finger4']))); if (n[0] * -s - n[1] * .4 < 0) n = n.map((v) => -v); const f = []
-      for (let k = 0; k < 5; k++) for (let g = 0; g < 3; g++) { const a = I[`${l}_Finger${k}${g || ''}`], b = g < 2 ? I[`${l}_Finger${k}${g + 1}`] : a, da = g < 2 ? a : I[`${l}_Finger${k}1`], v = uni(vet(da, b)); f.push({ i: a, k, g, asse: uni(cro(v, k ? n : uni([n[0] * .5 + (r[I[l + '_Finger4'] * 3] - r[I[l + '_Finger1'] * 3]) * 9, n[1] * .5 + (r[I[l + '_Finger4'] * 3 + 1] - r[I[l + '_Finger1'] * 3 + 1]) * 9, n[2] * .5 + (r[I[l + '_Finger4'] * 3 + 2] - r[I[l + '_Finger1'] * 3 + 2]) * 9]))) }) } this.M[l] = { d, n, f } }
+      for (let k = 0; k < 5; k++) for (let g = 0; g < 3; g++) { const a = I[`${l}_Finger${k}${g || ''}`], b = g < 2 ? I[`${l}_Finger${k}${g + 1}`] : a, da = g < 2 ? a : I[`${l}_Finger${k}1`], v = uni(vet(da, b)); f.push({ i: a, k, g, asse: uni(cro(v, k ? n : uni([n[0] * .5 + (r[I[l + '_Finger4'] * 3] - r[I[l + '_Finger1'] * 3]) * 9, n[1] * .5 + (r[I[l + '_Finger4'] * 3 + 1] - r[I[l + '_Finger1'] * 3 + 1]) * 9, n[2] * .5 + (r[I[l + '_Finger4'] * 3 + 2] - r[I[l + '_Finger1'] * 3 + 2]) * 9]))) }) }
+      // Gli indici non cambiano con la posa. Cercali una sola volta, quando nasce il personaggio.
+      this.M[l] = { d, n, f, mano: h, braccio: I[l + '_UpperArm'], avambraccio: I[l + '_Forearm'], coscia: I[l + '_Thigh'], stinco: I[l + '_Calf'], piede: I[l + '_Foot'], punta: I[l + '_Toe0'] }
+    }
   }
   azzera() { const q = this.q; for (let i = 0; i < NOSSA; i++) { q[i * 4] = q[i * 4 + 1] = q[i * 4 + 2] = 0; q[i * 4 + 3] = 1 } this.bx = this.by = this.bz = 0 }
+  // qPer legge i due fattori prima di scrivere. Così ogni rotazione evita una vista temporanea di 4 valori.
   /** Rotazione di un osso in gradi: piega (x, avanti +), giro (y), lato (z). Si somma a quella che c'è. */
-  gira(osso, x, y = 0, z = 0) { const i = INDICE[osso] * 4, k = Math.PI / 180; if (y) { qAsse(T, 0, 0, 1, 0, y * k); qPer(T, 4, this.q, i, T, 0); this.q.set(T.subarray(4, 8), i) } if (x) { qAsse(T, 0, 1, 0, 0, x * k); qPer(T, 4, this.q, i, T, 0); this.q.set(T.subarray(4, 8), i) } if (z) { qAsse(T, 0, 0, 0, 1, z * k); qPer(T, 4, this.q, i, T, 0); this.q.set(T.subarray(4, 8), i) } return this }
+  gira(osso, x, y = 0, z = 0) { const i = (typeof osso === 'number' ? osso : INDICE[osso]) * 4, k = Math.PI / 180; if (y) { qAsse(T, 0, 0, 1, 0, y * k); qPer(this.q, i, this.q, i, T, 0) } if (x) { qAsse(T, 0, 1, 0, 0, x * k); qPer(this.q, i, this.q, i, T, 0) } if (z) { qAsse(T, 0, 0, 0, 1, z * k); qPer(this.q, i, this.q, i, T, 0) } return this }
   /** Posizioni e rotazioni di tutte le ossa nello spazio della persona (origine fra i piedi, scala 1). */
   avanti(da = 0) {
     const { q, r, R, P } = this
@@ -41,26 +45,28 @@ export class Posa {
   _figlio(i, f) { const { r, R, P } = this; ruota(P, f * 3, R, i * 4, r[f * 3] - r[i * 3], r[f * 3 + 1] - r[i * 3 + 1], r[f * 3 + 2] - r[i * 3 + 2]); P[f * 3] += P[i * 3]; P[f * 3 + 1] += P[i * 3 + 1]; P[f * 3 + 2] += P[i * 3 + 2] }
   /** Due ossa verso un punto: a→b→c arriva a (x,y,z); il gomito/ginocchio guarda verso (px,py,pz). Chiede avanti() già fatto; aggiorna la catena. */
   due(a, b, c, x, y, z, px, py, pz, quanto = 1) {
-    const { r, P, R } = this, ax = P[a * 3], ay = P[a * 3 + 1], az = P[a * 3 + 2]; if (quanto < 1) { x = P[c * 3] + (x - P[c * 3]) * quanto; y = P[c * 3 + 1] + (y - P[c * 3 + 1]) * quanto; z = P[c * 3 + 2] + (z - P[c * 3 + 2]) * quanto }
+    const { r, P } = this, ax = P[a * 3], ay = P[a * 3 + 1], az = P[a * 3 + 2]; if (quanto < 1) { x = P[c * 3] + (x - P[c * 3]) * quanto; y = P[c * 3 + 1] + (y - P[c * 3 + 1]) * quanto; z = P[c * 3 + 2] + (z - P[c * 3 + 2]) * quanto }
     const l1 = Math.hypot(r[b * 3] - r[a * 3], r[b * 3 + 1] - r[a * 3 + 1], r[b * 3 + 2] - r[a * 3 + 2]), l2 = Math.hypot(r[c * 3] - r[b * 3], r[c * 3 + 1] - r[b * 3 + 1], r[c * 3 + 2] - r[b * 3 + 2]); let dx = x - ax, dy = y - ay, dz = z - az, d = Math.hypot(dx, dy, dz) || 1e-4; const tesa = l1 + l2, da = a === INDICE.L_UpperArm || a === INDICE.R_UpperArm ? .95 : this.morbida ? .975 : 9, D = d > tesa * da ? tesa * (da + (.995 - da) * (1 - Math.exp((da - d / tesa) / (.995 - da)))) : Math.min(tesa * .998, Math.max(Math.abs(l1 - l2) * 1.02 + .02, d)); /* gambe e braccia non arrivano mai dritte di schianto: il gomito si stende piano. In pista no: il piede deve arrivare allo sci */ dx /= d; dy /= d; dz /= d
     const k = px * dx + py * dy + pz * dz; let ex = px - k * dx, ey = py - k * dy, ez = pz - k * dz; const e = Math.hypot(ex, ey, ez) || 1; ex /= e; ey /= e; ez /= e; const co = (l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), u = l1 * co, h = l1 * Math.sqrt(Math.max(0, 1 - co * co)), gx = dx * u + ex * h, gy = dy * u + ey * h, gz = dz * u + ez * h
-    const punta = (i, f, tx, ty, tz) => { const p = PADRE[i] * 4; for (let q = 0; q < 4; q++) T[20 + q] = R[p + q]; qPer(T, 24, T, 20, this.q, i * 4); ruota(T, 28, T, 24, r[f * 3] - r[i * 3], r[f * 3 + 1] - r[i * 3 + 1], r[f * 3 + 2] - r[i * 3 + 2]); qTra(T, 32, T[28], T[29], T[30], tx, ty, tz); qPer(T, 36, T, 32, T, 24)
-      // L'IK riparte dalla rotazione precedente. Sui turni lunghi, senza normalizzazione,
-      // l'errore dei Float32 si accumula dal braccio all'avambraccio fino a deformare il palmo.
-      const norma = T[36] * T[36] + T[37] * T[37] + T[38] * T[38] + T[39] * T[39]
-      if (Math.abs(norma - 1) > 1e-6 && norma > 0) {
-        const k = 1 / Math.sqrt(norma)
-        T[36] *= k; T[37] *= k; T[38] *= k; T[39] *= k
-      }
-      this._mondo(i, 36); this._figlio(i, f)
+    this._punta(a, b, gx, gy, gz); this._punta(b, c, dx * D - gx, dy * D - gy, dz * D - gz)
+  }
+  _punta(i, f, tx, ty, tz) {
+    const { R, r } = this
+    qPer(T, 24, R, PADRE[i] * 4, this.q, i * 4); ruota(T, 28, T, 24, r[f * 3] - r[i * 3], r[f * 3 + 1] - r[i * 3 + 1], r[f * 3 + 2] - r[i * 3 + 2]); qTra(T, 32, T[28], T[29], T[30], tx, ty, tz); qPer(T, 36, T, 32, T, 24)
+    // L'IK riparte dalla rotazione precedente. Sui turni lunghi, senza normalizzazione,
+    // l'errore dei Float32 si accumula dal braccio all'avambraccio fino a deformare il palmo.
+    const norma = T[36] * T[36] + T[37] * T[37] + T[38] * T[38] + T[39] * T[39]
+    if (Math.abs(norma - 1) > 1e-6 && norma > 0) {
+      const k = 1 / Math.sqrt(norma)
+      T[36] *= k; T[37] *= k; T[38] *= k; T[39] *= k
     }
-    punta(a, b, gx, gy, gz); punta(b, c, dx * D - gx, dy * D - gy, dz * D - gz)
+    this._mondo(i, 36); this._figlio(i, f)
   }
   /** Mano verso un punto (spazio della persona). lato 'L' | 'R'. gomito: direzione. */
-  mano(lato, x, y, z, gx = lato === 'L' ? .5 : -.5, gy = -1, gz = -.45, quanto = 1) { const I = INDICE; this.due(I[lato + '_UpperArm'], I[lato + '_Forearm'], I[lato + '_Hand'], x, y, z, gx, gy, gz, quanto) }
+  mano(lato, x, y, z, gx = lato === 'L' ? .5 : -.5, gy = -1, gz = -.45, quanto = 1) { const m = this.M[lato]; this.due(m.braccio, m.avambraccio, m.mano, x, y, z, gx, gy, gz, quanto) }
   /** Orienta la mano: le dita verso (dx,dy,dz), il palmo verso (px,py,pz). */
   palmo(lato, dx, dy, dz, px, py, pz, quanto = 1) {
-    const i = INDICE[lato + '_Hand'], { d: vd, n: vn } = this.M[lato]; qTra(T, 8, vd[0], vd[1], vd[2], dx, dy, dz)
+    const { mano: i, d: vd, n: vn } = this.M[lato]; qTra(T, 8, vd[0], vd[1], vd[2], dx, dy, dz)
     ruota(T, 12, T, 8, vn[0], vn[1], vn[2]); const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l; const k1 = T[12] * dx + T[13] * dy + T[14] * dz, k2 = px * dx + py * dy + pz * dz, ux = T[12] - k1 * dx, uy = T[13] - k1 * dy, uz = T[14] - k1 * dz, vx = px - k2 * dx, vy = py - k2 * dy, vz = pz - k2 * dz, an = Math.atan2(dx * (uy * vz - uz * vy) + dy * (uz * vx - ux * vz) + dz * (ux * vy - uy * vx), ux * vx + uy * vy + uz * vz); qAsse(T, 16, dx, dy, dz, an); qPer(T, 40, T, 16, T, 8)
     if (quanto < 1) { let d = 0; for (let c = 0; c < 4; c++) d += T[40 + c] * this.R[i * 4 + c]; const g = d < 0 ? -1 : 1; let n = 0; for (let c = 0; c < 4; c++) { T[40 + c] = this.R[i * 4 + c] * (1 - quanto) + T[40 + c] * g * quanto; n += T[40 + c] ** 2 } n = Math.sqrt(n); for (let c = 0; c < 4; c++) T[40 + c] /= n } this._mondo(i, 40)
   }
@@ -68,11 +74,11 @@ export class Posa {
   orienta(i, x, y, z, w) { T[40] = x; T[41] = y; T[42] = z; T[43] = w; this._mondo(i, 40) }
   /** Piede: caviglia sul punto (altezza della suola), punta girata di `verso` gradi, suola inclinata di `punta` gradi (+ = in punta). */
   piede(lato, x, y, z, verso = 0, punta = 0, gx = 0, gz = 1, quanto = 1) {
-    const I = INDICE, s = lato === 'L' ? 1 : -1, a = verso * Math.PI / 180, b = punta * Math.PI / 180, h = this.L.caviglia; this.morbida = true; this.due(I[lato + '_Thigh'], I[lato + '_Calf'], I[lato + '_Foot'], x + Math.sin(a) * h * Math.sin(b) , y + h * Math.cos(b), z - Math.cos(a) * h * Math.sin(b) * -1, gx + Math.sin(a) * .8, .15, gz, quanto); this.morbida = false; qAsse(T, 8, 0, 1, 0, a - s * .28); qAsse(T, 12, 1, 0, 0, b); qPer(T, 40, T, 8, T, 12); this._mondo(I[lato + '_Foot'], 40)
-    qAsse(this.q, I[lato + '_Toe0'] * 4, Math.cos(PIEDE.gira), 0, -s * Math.sin(PIEDE.gira), -Math.min(.62, Math.max(0, b) * .85)) // spingendo, le dita restano a terra: la scarpa morbida si piega
+    const m = this.M[lato], s = lato === 'L' ? 1 : -1, a = verso * Math.PI / 180, b = punta * Math.PI / 180, h = this.L.caviglia; this.morbida = true; this.due(m.coscia, m.stinco, m.piede, x + Math.sin(a) * h * Math.sin(b) , y + h * Math.cos(b), z - Math.cos(a) * h * Math.sin(b) * -1, gx + Math.sin(a) * .8, .15, gz, quanto); this.morbida = false; qAsse(T, 8, 0, 1, 0, a - s * .28); qAsse(T, 12, 1, 0, 0, b); qPer(T, 40, T, 8, T, 12); this._mondo(m.piede, 40)
+    qAsse(this.q, m.punta * 4, Math.cos(PIEDE.gira), 0, -s * Math.sin(PIEDE.gira), -Math.min(.62, Math.max(0, b) * .85)) // spingendo, le dita restano a terra: la scarpa morbida si piega
   }
   /** Dita: chiusura 0 (tese) .. 1 (pugno); largo = il diametro di quello che tengono, così la presa non lo attraversa. */
-  dita(lato, chiuse, pollice = chiuse, sparse = 0) { for (const { i, k, g, asse } of this.M[lato].f) { const a = k ? chiuse * (g === 0 ? 64 : g === 1 ? 84 : 50) * (1 + (k - 2.5) * .05) : pollice * (g === 0 ? 30 : 34); qAsse(this.q, i * 4, asse[0], asse[1], asse[2], a * Math.PI / 180); if (!g && k && sparse) this.gira(`${lato}_Finger${k}`, 0, (k - 2.4) * (lato === 'L' ? -1 : 1) * sparse * 9) } }
+  dita(lato, chiuse, pollice = chiuse, sparse = 0) { for (const { i, k, g, asse } of this.M[lato].f) { const a = k ? chiuse * (g === 0 ? 64 : g === 1 ? 84 : 50) * (1 + (k - 2.5) * .05) : pollice * (g === 0 ? 30 : 34); qAsse(this.q, i * 4, asse[0], asse[1], asse[2], a * Math.PI / 180); if (!g && k && sparse) this.gira(i, 0, (k - 2.4) * (lato === 'L' ? -1 : 1) * sparse * 9) } }
   /** Dita una per una (src/mani.js): P = 21 gradi. 0..11 le tre falangi di indice, medio, anulare e mignolo; 12..15 quanto ognuno va verso il pollice; 16 pollice contro il palmo, 17 verso l'indice, 18..20 le sue falangi. */
   presa(lato, P) {
     const M = this.M[lato], { d, n } = M, k = Math.PI / 180, q = this.q; if (!M.apre) { const I = INDICE, r = this.r, a = I[lato + '_Finger4'] * 3, b = I[lato + '_Finger1'] * 3, v = [r[b] - r[a], r[b + 1] - r[a + 1], r[b + 2] - r[a + 2]], s = v[0] * d[0] + v[1] * d[1] + v[2] * d[2], y = v.map((x, i) => x - d[i] * s), l = Math.hypot(...y), c = (e, f) => [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]; for (let i = 0; i < 3; i++) y[i] /= l; M.apre = c(d, y); M.contro = c(y, n) }

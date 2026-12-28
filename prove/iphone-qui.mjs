@@ -6,7 +6,7 @@ const linux = process.platform === 'linux'
 const b = await puppeteer.launch({
   executablePath: process.env.CHROME || (linux ? '/usr/bin/chromium' : 'C:/Program Files/Google/Chrome/Application/chrome.exe'),
   headless: true, protocolTimeout: 300000,
-  args: ['--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', ...(linux ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', ...(process.getuid() === 0 ? ['--no-sandbox'] : [])] : ['--use-angle=d3d11'])]
+  args: ['--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', ...(linux ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', ...(process.getuid() === 0 ? ['--no-sandbox'] : [])] : [`--use-angle=${process.env.ANGOLO || (process.platform === 'darwin' ? 'metal' : 'd3d11')}`])]
 })
 try {
 const p = (await b.pages())[0]
