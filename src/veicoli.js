@@ -272,13 +272,16 @@ export function seggiola(posti, nome) {
   if (!C.semplice) poco.push([lamiera([[-M * 0.72, YG - 0.2], [M * 0.72, YG - 0.2], [0.14, YG - 0.1 + C.alto], [-0.14, YG - 0.1 + C.alto]], 0.1, 0.004), C.giogo, 0, 0, -0.05])
   poco.push([gomiti([[-X, -2.98, -0.38], [-X, -2.45, -0.46], [-X, YA, zA], [X, YA, zA], [X, -2.45, -0.46], [X, -2.98, -0.38]], 0.045, 0.32, 3), F])
   const gente = occupati(posti).flatMap((i) => { const x = seduto(posti, i), c = GIACCHE[(i * 7 + posti) % GIACCHE.length]; return [[cassa(0.36, 0.52, 0.24), c, x, -2.58, -0.12], [new THREE.OctahedronGeometry(0.15, 1), GIACCHE[(i * 5 + 3) % GIACCHE.length], x, -2.17, -0.1], [cassa(0.3, 0.15, 0.44), 0x20262d, x, -2.8, 0.1], [cassa(0.28, 0.5, 0.15), 0x2a3037, x, -3.12, 0.28], [cassa(0.24, 0.03, 1.3), 0x1b56a8, x, -3.4, 0.25]] })
-  if (C.senzaCupola) { out.lontanoSu = colorati([...poco, ...gente]); out.lontanoGiu = colorati(poco) } else {
+  out.lontanoSu = colorati([...poco, ...gente]); out.lontanoGiu = colorati(poco)
+  if (!C.senzaCupola) {
+    // Il guscio leggero gira sullo stesso perno di quello vicino. Si istanzia
+    // una sola forma per tutta la linea, indipendentemente da chi è a bordo.
     const scuro = new THREE.Color(C.vetro).lerp(new THREE.Color(0x8aa0b4), nome === 'Malga Calice' ? 0.06 : 0.3).getHex(), W = M + 0.11
-    const volta = (alzata) => griglia(6, 8, (i, j) => { // la cupola come guscio pieno
-      const g = APRE + (CHIUDE - APRE) * j / 8, [t, k] = [[-1, 0.8], [-0.96, 0.97], [-0.5, 1], [0, 1], [0.5, 1], [0.96, 0.97], [1, 0.8]][i], [z, y] = arco(g - (alzata ? ALZATA : 0), k)
+    const volta = griglia(6, 8, (i, j) => { // la cupola come guscio pieno
+      const g = APRE + (CHIUDE - APRE) * j / 8, [t, k] = [[-1, 0.8], [-0.96, 0.97], [-0.5, 1], [0, 1], [0.5, 1], [0.96, 0.97], [1, 0.8]][i], [z, y] = arco(g, k)
       return [t * W, PERNO.y + y, PERNO.z + z, g < C.pannello ? C.fascia : scuro]
     })
-    out.lontanoSu = colorati([...poco, ...gente, [volta(true), null]]); out.lontanoGiu = colorati([...poco, [volta(false), null]])
+    out.lontanoVetro = colorati([[volta, null]])
   }
   return out
 }
