@@ -91,6 +91,7 @@ function voce(t, dentro) {
 /** Quello che non si raggiunge da main si toglie: la scheda lo leggeva per buttarlo. `chiave(n)` dice che cos'è il nome n con tutto quello che usa, '' se è solo di questo programma. */
 export function asciuga(testo, comuni) {
   const P = pezzi(testo), di = new Map(), vivi = new Set(), coda = ['main']; for (const v of P) { for (const n of v.nomi) { if (!di.has(n)) di.set(n, []); di.get(n).push(v) } if (v.tieni) coda.push(...v.usa) }
+  for (const v of P) if (/^uniform\b/.test(v.t)) for (const n of v.usa) for (const x of di.get(n) ?? []) if (/^struct\b/.test(x.t)) x.suo = true // la struttura di un valore (le luci) deve chiamarsi uguale nei vertici e nei punti: resta di ogni programma
   while (coda.length) { const n = coda.pop(); if (vivi.has(n)) continue; vivi.add(n); for (const v of di.get(n) ?? []) for (const u of v.usa) if (!vivi.has(u)) coda.push(u) }
   const voci = P.filter((v) => v.tieni || v.nomi.some((n) => vivi.has(n))); for (const v of voci) for (const n of v.nomi) vivi.add(n)
   const giri = new Map(), chiusi = (n) => { if (giri.has(n)) return giri.get(n); const S = new Set(), Q = [n]; let suo = false; while (Q.length) { const x = Q.pop(); if (S.has(x)) continue; S.add(x); for (const v of di.get(x) ?? []) { if (v.suo) suo = true; Q.push(...v.usa) } } const k = suo || n === 'main' ? '' : [...S].filter((x) => di.has(x) || comuni.has(x)).sort().map((x) => `${x}${comuni.get(x) ?? ''}{${(di.get(x) ?? []).map((v) => v.t.replace(/\s+/g, ' ')).join('|')}}`).join('\n'); giri.set(n, k); return k }
