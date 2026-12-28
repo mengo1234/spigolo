@@ -660,3 +660,18 @@ Base `f066507e`. Su `origin/main` e nei rami aperti di Claude controllati mancav
 Sul telefono reale provare la discesa stanchi con sci e tavola, inclinandosi volontariamente verso valle al bivio, e il passaggio a lato dei cartelli davanti alla seggiovia. La guida non cerca dinamicamente un varco fra gli oggetti spostati in gioco.
 
 Verifica finale in Chromium con pagina isolata sul server 5420 e profilo leggero, simulazione a 60 Hz e rasterizzazione disattivata come in `/tmp/server36`. La sezione `strade` di `/tmp/37-fiato`, con test e soglie invariati, è passata da 5/7 a 7/7. Tempi di arrivo da Racines-Giovo 34,3 s, Wasserfalleralm 152,6 s, Saxner 86,9 s, Malga Calice 72,1 s, Rinneralm 82,9 s, Enzian 77,8 s e Blosegg 25,1 s. Media 76 s, massimo 153 s e 10,7 monete al minuto. Nessun finale coi lupi. Registro in `/tmp/esito41`.
+
+### Divise e pistole di servizio
+
+A persone: in `src/divisa.js` e `src/fascia-divisa.js` le spalline e il rinforzo del busto seguono la giacca esistente con gli stessi pesi delle ossa. La borsa lombare, il microfono, la spirale e il cinturone conservano ingombri e appoggi. Nessun intervento su `corpo-vero.js`, sull'atlante dei distintivi o sulle sagome di pista.
+
+A pattuglia: `src/pistola-servizio.js` si applica al gruppo esistente in `Carabinieri.figura` anche quando una figura viene riutilizzata per l'altro corpo. È sufficiente `vestePistola(n.arma, !!u.esercito, n.fiamma)` dopo il ripristino di `n.lampo`. Il modello, l'impugnatura, il rinculo e la logica restano quelli del gioco. Le PR 82 e 83 non sono state modificate.
+
+- La tasca frontale a soffietto ha patta e tirante in rilievo sotto il filetto originale. Le due bretelle posteriori si raccordano alla borsa e lasciano visibile la scritta. Le spalline seguono la superficie reale delle maniche in ciascun livello, con due strisce argento, bordo scuro e risvolti nella stoffa. La geometria si cuce una volta nel corpo, senza chiamate di disegno aggiuntive. I passanti sottili e alcune piastre interne hanno ora un profilo a otto lati.
+- Finiture blu acciaio per la pattuglia e oliva per gli alpini. I materiali derivano dagli originali, preservando zigrinatura, ombre e usura. La lampada spenta è un'unica maglia con ghiera, riflettore incassato, lente e morsetto. Aggiunge 752 triangoli e una chiamata fino a 9 m, senza luce dinamica. La vampa parte dal punto fornito dal modello, 58 mm più vicino alla mano. Nessun file 3D da scaricare in più.
+
+`node prove/divisa.mjs` conferma 5.896 triangoli vicini e 1.244 intermedi contro 6.088 e 892 alla partenza. I due livelli più lontani restano senza dotazione aggiuntiva. Tre taglie provate su tutte le pose e i raccordi radio. Scarto al tasto tra 0,1 e 0,8 mm, estremi del cavo sotto 0,05 mm.
+
+`node prove/spalline.mjs` proietta i vertici sulle facce reali della giacca cucita in tre taglie e sull'alpino. Massima sporgenza fra 10 e 13 mm, risvolti interni fino a 11,8 mm. La misura riguarda la posa di riposo. `node prove/pistola-servizio.mjs` verifica il modello binario con materiali di prova, le normali, gli ingombri, l'origine del lampo, la condivisione delle due varianti e 30 riusi fra i corpi.
+
+Da verificare su PC e Pixel le braccia alzate durante la mira, la resa delle finiture in controluce, il passaggio a 9 m e l'occlusione del taschino da parte della manica in torsione. I test Node non mostrano l'illuminazione né le texture finali.

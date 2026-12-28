@@ -5,8 +5,8 @@ import { cassone } from './telone.js'
 import * as THREE from 'three'
 
 const livree = {
-  pattuglia: { k:4, tinta:0x102241, nome:'CARABINIERI' },
-  furgone: { k:5, tinta:0x182940, nome:'CARABINIERI' },
+  pattuglia: { k:4, banda:true, tinta:0x142c58, nome:'CARABINIERI' },
+  furgone: { k:5, banda:true, tinta:0x142c58, nome:'CARABINIERI' },
   camion: { k:6, tinta:0x49553b, nome:'ESERCITO' }
 }
 export function invia(T, macchine, tipo, meta, x, z) {
@@ -39,10 +39,10 @@ function corredo(tipo) {
   }
   const alto = verde ? 1.7 : furgone ? 1.77 : 1.74
   const c = document.createElement('canvas'); c.width=512;c.height=80
-  const ctx=c.getContext('2d'); ctx.fillStyle=verde?'#414d35':'#142139';ctx.fillRect(0,0,512,80)
+  const ctx=c.getContext('2d'); ctx.fillStyle=verde?'#414d35':'#142139';if(verde)ctx.fillRect(0,0,512,80)
   ctx.font='bold 62px sans-serif';ctx.textAlign='center';ctx.fillStyle='#eeeedd';ctx.fillText(livree[tipo].nome,256,61,488)
   const texture=new THREE.CanvasTexture(c); texture.colorSpace=THREE.SRGBColorSpace
-  const decal = new THREE.MeshStandardMaterial({map:texture})
+  const decal = new THREE.MeshStandardMaterial({map:texture,alphaTest:.32})
   if (verde) {
     const lod=new THREE.LOD()
     const vicino=new THREE.Group()
@@ -55,7 +55,7 @@ function corredo(tipo) {
     const u = verde ? .971 : furgone ? .94 : 1.037
     const o=new THREE.Mesh(new THREE.PlaneGeometry(verde?1.52:1.34,.21),decal)
     o.rotation.y=l*Math.PI/2;o.position.set(u*l,verde?1.64:.91,verde?-1.45:-.17);g.add(o)
-    if (!verde) box(u*l,.755,-.16,.015,.045,2.55,0xd02830)
+
 
   }
   segnalatori(g,alto,verde?.47:.16,verde)

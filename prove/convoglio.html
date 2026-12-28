@@ -39,7 +39,7 @@ if(tipo==='elicottero'){
   const M=new Macchine(scena)
   M.aggiungi([{m:new T.Matrix4().makeTranslation(140,0,0),seme:8}]);await M.aggiorna(0,0)
   const camion=tipo==='camion'
-  const posa=M.nuova(20,{k:camion?6:tipo==='furgone'?5:4,tinta:camion?0x49553b:0x102241})
+  const posa=M.nuova(20,{k:camion?6:tipo==='furgone'?5:4,banda:!camion,tinta:camion?0x49553b:0x142c58})
   const c={servizio:tipo,seme:0,posa,x:0,z:0}
   const t={auto:[c],allarme:{x:0,z:0,stelle:4},prossimo:99}
   colonna(t,M,0,0,.06);M.muovi([posa],0,0)
