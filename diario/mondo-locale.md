@@ -9,7 +9,19 @@ Copie dedicate sotto C:\Progetti\Spigolo\.claude\worktrees\. Coordinatore Codex 
 - Pascal · 5 terrazze e interni après-ski, solo geometrie costruite, consulta riferimenti Racines · codex/mondo-edifici · codex-mondo-edifici · diario/mondo-edifici.md
 - Mencius · 6 natura, prima alberi, solo vegetazione · codex/mondo-natura · codex-mondo-natura · diario/mondo-natura.md
 
-Base fc400c49. In corso il censimento. Nessuna prova visiva nuova, nessun voto finale. Prossimo passo: predisporre confronti Mac isolati dai rami fluido e verificare le prese dello sciatore.
+## Ripresa · codex/mondo-locale · f2f3807f
+
+Base aggiornata a 1e204c16. Censimenti aggiornati a 1480 parti e 260 controlli. Nei 41 moduli segnalati, 37 schede aggiunte, lotta.js collegato allo sgancio, tre moduli di rendering senza modello autonomo. La prova 52379574927 sulla vecchia base fc400c49 è stata ritirata in coda dopo la pubblicazione cloud. Ripetere confronto su 1e204c16, Avventura, Fiato, Salite, Comandi e build. Nessun voto visivo nuovo.
+
+| Ramo codex/mondo- | Primo commit | File e punto di controllo | Seguito |
+|---|---|---|---|
+| giocatore | beab93d5 | sciatore.js · lacciolo e polso, 24,18 mm residui nella transizione secondo la prova di Maxwell | Verificare entrambe le mani in movimento |
+| rifugi | 321c7216 | conversazione.js · rotazione del busto sulla panca | Controllare caviglie, polsini, mani e piano. Verificare comando del giocatore. Jason segue anche soccorre |
+| modelli | 27c67960 | pantaloni-sagome.js · pieghe al ginocchio | Confrontare carico e ritorno. Plato segue poi colbacchi |
+| edifici | 78c5deda | pedana-festa.js · allineamento dei giunti | Verificare tre terrazze. Pascal segue poi insegne e ciglio |
+| natura | 69051f22 | natura-rami.js · riprodotti 3 steli mancanti e 3 facce errate sulla base, zero dopo nel test geometrico | Controllare ombre e silhouette sui Mac. Mencius segue anche specie |
+
+Le prove Node dei singoli rami non sostituiscono il giudizio indipendente in gioco. Nessun tema locale pubblicato su main.
 
 ## Registro di partenza · fc400c49
 
@@ -920,101 +932,101 @@ Voto prima = ultima valutazione storica disponibile, da riconfermare in gioco. P
 
 | Elemento | Priorità | Responsabile | Stato | File | Prima | Difetto / nota storica | Prova storica | Nuova prova | Dopo indipendente | Main | Limite |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| pantaloni-sagome/pantalone | P? | Cloud | Riservato | src/pantaloni-sagome.js, src/toppe-pista.js, src/folla.js | — | — | — | — | — | — | — |
-| corporatura in pista/N. 0 · sci · casco monte · occhiali cilindro | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| corporatura in pista/N. 1 · sci · casco bosco · occhiali sfera · zaino cresta | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| corporatura in pista/N. 2 · sci · casco parco · occhiali aperta | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| corporatura in pista/N. 3 · sci · berretto marinaio | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| corporatura in pista/N. 4 · sci · casco gara · occhiali gara | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| corporatura in pista/N. 5 · sci · casco visiera | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| corporatura in pista/N. 6 · sci · casco bimbo · occhiali cilindro | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| corporatura in pista/N. 7 · sci · berretto pompon · occhiali sfera | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| corporatura in pista/N. 8 · tavola · casco parco · occhiali calamita | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| corporatura in pista/N. 9 · tavola · casco bosco · occhiali sopra · zaino lampo | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| a piedi/Vestito 17 · corpo 0 · sci in spalla | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| a piedi/Vestito 33 · corpo 2 | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| a piedi/Vestito 48 · corpo 4 · sci in spalla | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| a piedi/Vestito 71 · corpo 5 | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| alla festa/Vestito 3 · corpo 0 · boccale | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| alla festa/Vestito 11 · corpo 2 · boccale | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| alla festa/Vestito 26 · corpo 4 | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| alla festa/Vestito 40 · corpo 5 · boccale | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| alla festa/Vestito 57 · corpo 3 · boccale | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| alla festa/Vestito 62 · corpo 7 | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| alla festa/Vestito 75 · corpo 1 · boccale | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| alla festa/Vestito 88 · corpo 0 | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| in auto/Vestito 57 · posto 0 | P? | Cloud | Riservato | src/auto.js | — | — | — | — | — | — | — |
-| in auto/Vestito 62 · posto 1 | P? | Cloud | Riservato | src/auto.js | — | — | — | — | — | — | — |
-| in auto/Vestito 131 · posto 0 | P? | Cloud | Riservato | src/auto.js | — | — | — | — | — | — | — |
-| in auto/Vestito 206 · posto 1 | P? | Cloud | Riservato | src/auto.js | — | — | — | — | — | — | — |
-| in auto/Vestito 88 · posto 2 | P? | Cloud | Riservato | src/auto.js | — | — | — | — | — | — | — |
-| in auto/Vestito 40 · posto 3 | P? | Cloud | Riservato | src/auto.js | — | — | — | — | — | — | — |
-| carabiniere/c0 | P? | Cloud | Riservato | src/carabinieri.js | — | — | — | — | — | — | — |
-| carabiniere/c1 | P? | Cloud | Riservato | src/carabinieri.js | — | — | — | — | — | — | — |
-| carabiniere/c2 | P? | Cloud | Riservato | src/carabinieri.js | — | — | — | — | — | — | — |
-| divisa/cinturone | P? | Cloud | Riservato | src/divisa.js | — | — | — | — | — | — | — |
-| divisa/fondina | P? | Cloud | Riservato | src/divisa.js | — | — | — | — | — | — | — |
-| divisa/portamanette | P? | Cloud | Riservato | src/divisa.js | — | — | — | — | — | — | — |
-| divisa/radio | P? | Cloud | Riservato | src/divisa.js | — | — | — | — | — | — | — |
-| divisa/microfono | P? | Cloud | Riservato | src/divisa.js | — | — | — | — | — | — | — |
-| divisa/cavo | P? | Cloud | Riservato | src/divisa.js | — | — | — | — | — | — | — |
+| pantaloni-sagome/pantalone | P? | Plato | Da riprendere | src/pantaloni-sagome.js, src/toppe-pista.js, src/folla.js | — | — | — | — | — | — | — |
+| corporatura in pista/N. 0 · sci · casco monte · occhiali cilindro | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| corporatura in pista/N. 1 · sci · casco bosco · occhiali sfera · zaino cresta | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| corporatura in pista/N. 2 · sci · casco parco · occhiali aperta | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| corporatura in pista/N. 3 · sci · berretto marinaio | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| corporatura in pista/N. 4 · sci · casco gara · occhiali gara | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| corporatura in pista/N. 5 · sci · casco visiera | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| corporatura in pista/N. 6 · sci · casco bimbo · occhiali cilindro | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| corporatura in pista/N. 7 · sci · berretto pompon · occhiali sfera | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| corporatura in pista/N. 8 · tavola · casco parco · occhiali calamita | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| corporatura in pista/N. 9 · tavola · casco bosco · occhiali sopra · zaino lampo | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| a piedi/Vestito 17 · corpo 0 · sci in spalla | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| a piedi/Vestito 33 · corpo 2 | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| a piedi/Vestito 48 · corpo 4 · sci in spalla | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| a piedi/Vestito 71 · corpo 5 | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| alla festa/Vestito 3 · corpo 0 · boccale | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| alla festa/Vestito 11 · corpo 2 · boccale | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| alla festa/Vestito 26 · corpo 4 | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| alla festa/Vestito 40 · corpo 5 · boccale | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| alla festa/Vestito 57 · corpo 3 · boccale | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| alla festa/Vestito 62 · corpo 7 | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| alla festa/Vestito 75 · corpo 1 · boccale | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| alla festa/Vestito 88 · corpo 0 | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| in auto/Vestito 57 · posto 0 | P? | Plato | Da riprendere | src/auto.js | — | — | — | — | — | — | — |
+| in auto/Vestito 62 · posto 1 | P? | Plato | Da riprendere | src/auto.js | — | — | — | — | — | — | — |
+| in auto/Vestito 131 · posto 0 | P? | Plato | Da riprendere | src/auto.js | — | — | — | — | — | — | — |
+| in auto/Vestito 206 · posto 1 | P? | Plato | Da riprendere | src/auto.js | — | — | — | — | — | — | — |
+| in auto/Vestito 88 · posto 2 | P? | Plato | Da riprendere | src/auto.js | — | — | — | — | — | — | — |
+| in auto/Vestito 40 · posto 3 | P? | Plato | Da riprendere | src/auto.js | — | — | — | — | — | — | — |
+| carabiniere/c0 | P? | Plato | Da riprendere | src/carabinieri.js | — | — | — | — | — | — | — |
+| carabiniere/c1 | P? | Plato | Da riprendere | src/carabinieri.js | — | — | — | — | — | — | — |
+| carabiniere/c2 | P? | Plato | Da riprendere | src/carabinieri.js | — | — | — | — | — | — | — |
+| divisa/cinturone | P? | Plato | Da riprendere | src/divisa.js | — | — | — | — | — | — | — |
+| divisa/fondina | P? | Plato | Da riprendere | src/divisa.js | — | — | — | — | — | — | — |
+| divisa/portamanette | P? | Plato | Da riprendere | src/divisa.js | — | — | — | — | — | — | — |
+| divisa/radio | P? | Plato | Da riprendere | src/divisa.js | — | — | — | — | — | — | — |
+| divisa/microfono | P? | Plato | Da riprendere | src/divisa.js | — | — | — | — | — | — | — |
+| divisa/cavo | P? | Plato | Da riprendere | src/divisa.js | — | — | — | — | — | — | — |
 | corpi-pista/colletto | P? | Cloud | Riservato | src/corpi-pista.js | — | — | — | — | — | — | — |
-| componente della folla/busto | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| componente della folla/braccio | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| componente della folla/gamba | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| componente della folla/viso | P2 | Cloud | Riservato | src/folla.js, src/lineamenti-imbarco.js | 8 | Sulla cabinovia, giacca, viso e guanti ravvicinati. Da rifinire la presa. | codex-imbarco-ultra.jpg | — | — | — | — |
-| componente della folla/casco | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| componente della folla/maschera | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| componente della folla/berretto | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| componente della folla/guanto | P2 | Cloud | Riservato | src/folla.js, src/imbottiti.js, src/presa-portasci.js | 8 | Mano libera smussata invece che a punta, polsino con il bordo pulito. Da 14 m in su le dita sono un volume solo. | recupero-mani-lontane.jpg | — | — | — | — |
-| componente della folla/scarpa | P3 | Cloud | Riservato | src/folla.js | 9 | Punta tonda e collo scavato, colori uguali avvicinandosi. | recupero-scarponi-pista.jpg | — | — | — | — |
-| componente della folla/sci | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| componente della folla/bastone | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| componente della folla/capelli | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| componente della folla/sciarpa | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| componente della folla/zaino | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| componente della folla/tazza | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| componente della folla/tavola | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| componente della folla/collo | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| componente della folla/boccale | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| componente della folla/birra | P? | Cloud | Riservato | src/folla.js | — | — | — | — | — | — | — |
-| componente della folla/imbottito | P2 | Cloud | Riservato | src/folla.js, src/imbottiti.js, src/fila-imbottita.js, src/imbarco-npc.js | 8 | Sulla cabinovia, giacca, viso e guanti ravvicinati. Da rifinire la presa. | codex-imbarco-ultra.jpg | — | — | — | — |
-| abito al bancone/Completo 1 · nastro | P? | Cloud | Riservato | src/abito-oste.js | — | — | — | — | — | — | — |
-| abito al bancone/Completo 2 · camicia | P? | Cloud | Riservato | src/abito-oste.js | — | — | — | — | — | — | — |
-| abito al bancone/Completo 3 · catenina | P? | Cloud | Riservato | src/abito-oste.js | — | — | — | — | — | — | — |
-| abito al bancone/Completo 4 · bretelle · camicia | P? | Cloud | Riservato | src/abito-oste.js | — | — | — | — | — | — | — |
-| abito al bancone/Completo 5 · catenina | P? | Cloud | Riservato | src/abito-oste.js | — | — | — | — | — | — | — |
-| abito-oste/grembiule | P? | Cloud | Riservato | src/abito-oste.js | — | — | — | — | — | — | — |
-| volti/occhiali | P? | Cloud | Riservato | src/volti.js | — | — | — | — | — | — | — |
-| volti/mandibola | P? | Cloud | Riservato | src/volti.js | — | — | — | — | — | — | — |
-| volti/lingua | P? | Cloud | Riservato | src/volti.js | — | — | — | — | — | — | — |
-| mani-oste/lana | P? | Cloud | Riservato | src/mani-oste.js | — | — | — | — | — | — | — |
-| mani-oste/tela | P? | Cloud | Riservato | src/mani-oste.js | — | — | — | — | — | — | — |
-| mani-addosso/polsino | P? | Cloud | Riservato | src/mani-addosso.js | — | — | — | — | — | — | — |
-| mani-addosso/laccio | P? | Cloud | Riservato | src/mani-addosso.js | — | — | — | — | — | — | — |
-| mani-addosso/appeso | P? | Cloud | Riservato | src/mani-addosso.js | — | — | — | — | — | — | — |
-| mani/cinghia | P? | Cloud | Riservato | src/mani.js, public/mani/mani.bin | — | — | — | — | — | — | — |
-| mani/fibbia | P? | Cloud | Riservato | src/mani.js, public/mani/mani.bin | — | — | — | — | — | — | — |
-| mani/passante | P? | Cloud | Riservato | src/mani.js, public/mani/mani.bin | — | — | — | — | — | — | — |
-| attori/boccale | P? | Cloud | Riservato | src/attori.js | — | — | — | — | — | — | — |
-| attori/telecamera | P? | Cloud | Riservato | src/attori.js | — | — | — | — | — | — | — |
-| attori/thermos | P? | Cloud | Riservato | src/attori.js | — | — | — | — | — | — | — |
-| attori/quaderno | P? | Cloud | Riservato | src/attori.js | — | — | — | — | — | — | — |
-| attori/cartina | P? | Cloud | Riservato | src/attori.js | — | — | — | — | — | — | — |
-| attori/palla | P? | Cloud | Riservato | src/attori.js | — | — | — | — | — | — | — |
-| scenografia/palo | P? | Cloud | Riservato | src/scenografia.js | — | — | — | — | — | — | — |
-| scenografia/telo | P? | Cloud | Riservato | src/scenografia.js | — | — | — | — | — | — | — |
-| scenografia/torcia | P? | Cloud | Riservato | src/scenografia.js | — | — | — | — | — | — | — |
-| scenografia/slitta | P? | Cloud | Riservato | src/scenografia.js | — | — | — | — | — | — | — |
-| scenografia/rastrelliera | P? | Cloud | Riservato | src/scenografia.js | — | — | — | — | — | — | — |
-| scenografia/cassa | P? | Cloud | Riservato | src/scenografia.js | — | — | — | — | — | — | — |
-| scenografia/baracchino | P? | Cloud | Riservato | src/scenografia.js | — | — | — | — | — | — | — |
-| scenografia/faro | P? | Cloud | Riservato | src/scenografia.js | — | — | — | — | — | — | — |
-| panico/telefono | P? | Cloud | Riservato | src/panico.js | — | — | — | — | — | — | — |
-| panico/bastone | P? | Cloud | Riservato | src/panico.js | — | — | — | — | — | — | — |
-| cappelli-festa/tirolese | P? | Cloud | Riservato | src/cappelli-festa.js | — | — | — | — | — | — | — |
-| cappelli-festa/colbacco | P? | Cloud | Riservato | src/cappelli-festa.js | — | — | — | — | — | — | — |
-| cappelli-festa/corna | P? | Cloud | Riservato | src/cappelli-festa.js | — | — | — | — | — | — | — |
+| componente della folla/busto | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| componente della folla/braccio | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| componente della folla/gamba | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| componente della folla/viso | P2 | Plato | Da riprendere | src/folla.js, src/lineamenti-imbarco.js | 8 | Sulla cabinovia, giacca, viso e guanti ravvicinati. Da rifinire la presa. | codex-imbarco-ultra.jpg | — | — | — | — |
+| componente della folla/casco | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| componente della folla/maschera | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| componente della folla/berretto | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| componente della folla/guanto | P2 | Plato | Da riprendere | src/folla.js, src/imbottiti.js, src/presa-portasci.js | 8 | Mano libera smussata invece che a punta, polsino con il bordo pulito. Da 14 m in su le dita sono un volume solo. | recupero-mani-lontane.jpg | — | — | — | — |
+| componente della folla/scarpa | P3 | Plato | Da riprendere | src/folla.js | 9 | Punta tonda e collo scavato, colori uguali avvicinandosi. | recupero-scarponi-pista.jpg | — | — | — | — |
+| componente della folla/sci | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| componente della folla/bastone | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| componente della folla/capelli | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| componente della folla/sciarpa | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| componente della folla/zaino | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| componente della folla/tazza | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| componente della folla/tavola | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| componente della folla/collo | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| componente della folla/boccale | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| componente della folla/birra | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
+| componente della folla/imbottito | P2 | Plato | Da riprendere | src/folla.js, src/imbottiti.js, src/fila-imbottita.js, src/imbarco-npc.js | 8 | Sulla cabinovia, giacca, viso e guanti ravvicinati. Da rifinire la presa. | codex-imbarco-ultra.jpg | — | — | — | — |
+| abito al bancone/Completo 1 · nastro | P? | Plato | Da riprendere | src/abito-oste.js | — | — | — | — | — | — | — |
+| abito al bancone/Completo 2 · camicia | P? | Plato | Da riprendere | src/abito-oste.js | — | — | — | — | — | — | — |
+| abito al bancone/Completo 3 · catenina | P? | Plato | Da riprendere | src/abito-oste.js | — | — | — | — | — | — | — |
+| abito al bancone/Completo 4 · bretelle · camicia | P? | Plato | Da riprendere | src/abito-oste.js | — | — | — | — | — | — | — |
+| abito al bancone/Completo 5 · catenina | P? | Plato | Da riprendere | src/abito-oste.js | — | — | — | — | — | — | — |
+| abito-oste/grembiule | P? | Plato | Da riprendere | src/abito-oste.js | — | — | — | — | — | — | — |
+| volti/occhiali | P? | Plato | Da riprendere | src/volti.js | — | — | — | — | — | — | — |
+| volti/mandibola | P? | Plato | Da riprendere | src/volti.js | — | — | — | — | — | — | — |
+| volti/lingua | P? | Plato | Da riprendere | src/volti.js | — | — | — | — | — | — | — |
+| mani-oste/lana | P? | Plato | Da riprendere | src/mani-oste.js | — | — | — | — | — | — | — |
+| mani-oste/tela | P? | Plato | Da riprendere | src/mani-oste.js | — | — | — | — | — | — | — |
+| mani-addosso/polsino | P? | Plato | Da riprendere | src/mani-addosso.js | — | — | — | — | — | — | — |
+| mani-addosso/laccio | P? | Plato | Da riprendere | src/mani-addosso.js | — | — | — | — | — | — | — |
+| mani-addosso/appeso | P? | Plato | Da riprendere | src/mani-addosso.js | — | — | — | — | — | — | — |
+| mani/cinghia | P? | Plato | Da riprendere | src/mani.js, public/mani/mani.bin | — | — | — | — | — | — | — |
+| mani/fibbia | P? | Plato | Da riprendere | src/mani.js, public/mani/mani.bin | — | — | — | — | — | — | — |
+| mani/passante | P? | Plato | Da riprendere | src/mani.js, public/mani/mani.bin | — | — | — | — | — | — | — |
+| attori/boccale | P? | Plato | Da riprendere | src/attori.js | — | — | — | — | — | — | — |
+| attori/telecamera | P? | Plato | Da riprendere | src/attori.js | — | — | — | — | — | — | — |
+| attori/thermos | P? | Plato | Da riprendere | src/attori.js | — | — | — | — | — | — | — |
+| attori/quaderno | P? | Plato | Da riprendere | src/attori.js | — | — | — | — | — | — | — |
+| attori/cartina | P? | Plato | Da riprendere | src/attori.js | — | — | — | — | — | — | — |
+| attori/palla | P? | Plato | Da riprendere | src/attori.js | — | — | — | — | — | — | — |
+| scenografia/palo | P? | Plato | Da riprendere | src/scenografia.js | — | — | — | — | — | — | — |
+| scenografia/telo | P? | Plato | Da riprendere | src/scenografia.js | — | — | — | — | — | — | — |
+| scenografia/torcia | P? | Plato | Da riprendere | src/scenografia.js | — | — | — | — | — | — | — |
+| scenografia/slitta | P? | Plato | Da riprendere | src/scenografia.js | — | — | — | — | — | — | — |
+| scenografia/rastrelliera | P? | Plato | Da riprendere | src/scenografia.js | — | — | — | — | — | — | — |
+| scenografia/cassa | P? | Plato | Da riprendere | src/scenografia.js | — | — | — | — | — | — | — |
+| scenografia/baracchino | P? | Plato | Da riprendere | src/scenografia.js | — | — | — | — | — | — | — |
+| scenografia/faro | P? | Plato | Da riprendere | src/scenografia.js | — | — | — | — | — | — | — |
+| panico/telefono | P? | Plato | Da riprendere | src/panico.js | — | — | — | — | — | — | — |
+| panico/bastone | P? | Plato | Da riprendere | src/panico.js | — | — | — | — | — | — | — |
+| cappelli-festa/tirolese | P? | Plato | Da riprendere | src/cappelli-festa.js | — | — | — | — | — | — | — |
+| cappelli-festa/colbacco | P? | Plato | Da riprendere | src/cappelli-festa.js | — | — | — | — | — | — | — |
+| cappelli-festa/corna | P? | Plato | Da riprendere | src/cappelli-festa.js | — | — | — | — | — | — | — |
 
 ## 3d · Attrezzatura, mani e zaino aperto
 
@@ -1933,3 +1945,45 @@ Voto prima = ultima valutazione storica disponibile, da riconfermare in gioco. P
 | yeti | P? | Mencius | Da riprendere | src/animali-branco.js, src/yeti-corpo.js, src/mezzi.js | — | Da riprendere | — | — | — | — | — |
 | motoslitta | P? | Mencius | Da riprendere | src/animali-branco.js, src/yeti-corpo.js, src/mezzi.js | — | Da riprendere | — | — | — | — | — |
 | elicottero | P? | Mencius | Da riprendere | src/animali-branco.js, src/yeti-corpo.js, src/mezzi.js | — | Da riprendere | — | — | — | — | — |
+
+## 3d · Geometrie e varianti fuori catalogo
+
+| Elemento | Priorità | Responsabile | Stato | File | Prima | Difetto / nota storica | Prova storica | Nuova prova | Dopo indipendente | Main | Limite |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| breccia/sezioni degli edifici danneggiati | P? | Pascal | Da riprendere | src/breccia.js | — | — | — | — | — | — | — |
+| cabine-deposito/cabine in rimessa | P? | Pascal | Da riprendere | src/cabine-deposito.js | — | — | — | — | — | — | — |
+| chiosco-rotto/cedimento del chiosco | P? | Pascal | Da riprendere | src/chiosco-rotto.js | — | — | — | — | — | — | — |
+| depositi-veri/deposito Calice e terrapieno | P? | Pascal | Da riprendere | src/depositi-veri.js | — | — | — | — | — | — | — |
+| enzian-bastione/piazzale e fioriera Enzian | P? | Pascal | Da riprendere | src/enzian-bastione.js | — | — | — | — | — | — | — |
+| finiture/guscio, gronde e officina di stazione | P? | Pascal | Da riprendere | src/finiture.js | — | — | — | — | — | — | — |
+| kalcher-fronte/portico e capriata Kalcher | P? | Pascal | Da riprendere | src/kalcher-fronte.js | — | — | — | — | — | — | — |
+| legno-tondo/stanghe e pali di legno | P? | Pascal | Da riprendere | src/legno-tondo.js | — | — | — | — | — | — | — |
+| pezzi-pilone/rulliere e passerelle | P? | Pascal | Da riprendere | src/pezzi-pilone.js | — | — | — | — | — | — | — |
+| pezzi-seggiola/giogo e poggiapiedi | P? | Pascal | Da riprendere | src/pezzi-seggiola.js | — | — | — | — | — | — | — |
+| porta-viva/battenti mobili dei rifugi | P? | Pascal | Da riprendere | src/porta-viva.js | — | — | — | — | — | — | — |
+| quadri-biglietteria/cartina e tabellone allo sportello | P? | Pascal | Da riprendere | src/quadri-biglietteria.js | — | — | — | — | — | — | — |
+| rinforzi/contrassegni dei mezzi | P? | Pascal | Da riprendere | src/rinforzi.js | — | — | — | — | — | — | — |
+| stubn-padiglione/padiglione vetrato | P? | Pascal | Da riprendere | src/stubn-padiglione.js | — | — | — | — | — | — | — |
+| telone/copertura del cassone | P? | Pascal | Da riprendere | src/telone.js | — | — | — | — | — | — | — |
+| tettoia-valle/tettoia e vano scala | P? | Pascal | Da riprendere | src/tettoia-valle.js | — | — | — | — | — | — | — |
+| briciole-mucchi/granuli dei mucchi di neve | P? | Mencius | Da riprendere | src/briciole-mucchi.js | — | — | — | — | — | — | — |
+| colletti/neve ai piedi dei pali | P? | Mencius | Da riprendere | src/colletti.js | — | — | — | — | — | — | — |
+| memoria-neve/persistenza dei solchi | P? | Mencius | Da riprendere | src/memoria-neve.js | — | — | — | — | — | — | — |
+| rametti/aghi e legno dei rametti | P? | Mencius | In verifica | src/rametti.js, src/natura-rami.js, src/alberi.js | — | Steli verticali assenti e normali incoerenti sulle punte | — | mondo-natura.mjs · 18 facce, 0 assenti e 0 invertite | — | — | — |
+| scorza/superficie di tronchi, tavole e sassi | P? | Mencius | Da riprendere | src/scorza.js | — | — | — | — | — | — | — |
+| frantumi/frammenti in volo | P? | Mencius | Da riprendere | src/frantumi.js | — | — | — | — | — | — | — |
+| spaccato/sezioni dei materiali | P? | Mencius | Da riprendere | src/spaccato.js | — | — | — | — | — | — | — |
+| spari/particelle e lampi | P? | Mencius | Da riprendere | src/spari.js | — | — | — | — | — | — | — |
+| sangue-muri/tracce sulle superfici | P? | Mencius | Da riprendere | src/sangue-muri.js | — | — | — | — | — | — | — |
+| sci-sganciati/sci dopo il distacco | P? | Maxwell | Da riprendere | src/sci-sganciati.js, src/lotta.js | — | — | — | — | — | — | — |
+| manette/bracciali ai polsi | P? | Maxwell | Da riprendere | src/manette.js | — | — | — | — | — | — | — |
+| mirino/tacche in movimento | P? | Maxwell | Da riprendere | src/mirino.js | — | — | — | — | — | — | — |
+| arti/arti articolati e distacco | P? | Plato | Da riprendere | src/arti.js | — | — | — | — | — | — | — |
+| arti-fini/raccordo dei capi dopo il distacco | P? | Plato | Da riprendere | src/arti-fini.js | — | — | — | — | — | — | — |
+| mozzato/sezioni degli arti | P? | Plato | Da riprendere | src/mozzato.js | — | — | — | — | — | — | — |
+| pistola-servizio/luce di servizio | P? | Plato | Da riprendere | src/pistola-servizio.js | — | — | — | — | — | — | — |
+| refurtiva/attrezzatura recuperata | P? | Plato | Da riprendere | src/refurtiva.js | — | — | — | — | — | — | — |
+| rotti/oggetti danneggiati e lenti | P? | Plato | Da riprendere | src/rotti.js | — | — | — | — | — | — | — |
+| scorte-forme/baule e supporti | P? | Plato | Da riprendere | src/scorte-forme.js | — | — | — | — | — | — | — |
+| testa-nuda/casco e mascherina sganciati | P? | Plato | Da riprendere | src/testa-nuda.js | — | — | — | — | — | — | — |
+| in-mano/oggetti dei passanti sulla pista | P? | Plato | Da riprendere | src/in-mano.js | — | — | — | — | — | — | — |
