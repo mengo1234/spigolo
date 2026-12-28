@@ -2,17 +2,23 @@
 // fra le fasce. Le decisioni rallentano anche se il browser disegna a 60 Hz.
 import assert from 'node:assert/strict'
 import { Scene, Vector3 } from 'three'
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { registerHooks } from 'node:module'
 import { pista56 } from './pista56-copione.js'
 
-// git show 7d16bf23:src/scuola-sci.js | node prove/fasce-scuola60.mjs --prima
-const prima = process.argv[2] === '--prima'
+// --prima riproduce 7d16bf23. --previsione isola il vecchio raccordo
+// visivo mantenendo la correzione di Classe.segue.
+const prima = ['--prima', '--previsione'].includes(process.argv[2])
 if (prima) {
-  const source = readFileSync(0)
+  const sorgenti = new Map()
+  for (const nome of ['gente-pista.js', 'scuola-sci.js']) {
+    if (nome === 'scuola-sci.js' && process.argv[2] === '--previsione') continue
+    const url = new URL('../src/' + nome, import.meta.url)
+    sorgenti.set(url.href, execFileSync('git', ['show', '7d16bf23:src/' + nome]))
+  }
   registerHooks({ load(url, ctx, next) {
     const r = next(url, ctx)
-    return url.endsWith('/src/scuola-sci.js') ? { ...r, source } : r
+    return sorgenti.has(url) ? { ...r, source: sorgenti.get(url) } : r
   } })
 }
 const { banco } = await import('./gente-scende.mjs')
