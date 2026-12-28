@@ -1,10 +1,9 @@
-# sesto giro: le fermate mentre si cuce vengono dalla compilazione o dal primo disegno?
+# settimo giro: la seconda apertura trova i gruppi della prima, preparati dietro al caricamento? E la fila dei programmi si svuota?
 # apre leggera
 G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1280x720 LIVELLO=leggera APRE=leggera
-due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
 case $GRUPPO in
-1) POSTI=festa due $G fusione x;;
-2) export LIVELLO=media; POSTI=stazione due $G fusione x;;
-3) export LIVELLO=alta APRE=alta; POSTI=stazione due $G fusione x;;
-4) export LIVELLO=media; POSTI=festa due $G fusione x;;
+1) export FUSIONE=1; for g in prima seconda; do echo "■ $g apertura"; POSTI=stazione,festa $G libero x || echo "■ non riuscita"; done;;
+2) export FUSIONE=1 MISURA=1920x1080; for g in prima seconda; do echo "■ $g apertura"; POSTI=stazione,bosco $G libero x || echo "■ non riuscita"; done;;
+3) export FUSIONE=1 MISURA=1920x1080; for g in prima seconda; do echo "■ $g apertura"; POSTI=festa,veloce $G libero x || echo "■ non riuscita"; done;;
+4) export MISURA=1920x1080; for g in prima seconda; do echo "■ $g apertura, separati"; POSTI=stazione,festa $G libero x || echo "■ non riuscita"; done;;
 esac
