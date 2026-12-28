@@ -1,0 +1,52 @@
+# Claude · parlato, bocca e denti
+
+## Che cosa muove la bocca oggi (prima di questo tema)
+| Chi | Dove | Che cosa la muove | Fin dove si vede |
+|---|---|---|---|
+| Chi parla nei dialoghi e nelle missioni | `attori.js` `faccia()` | una lettera per volta (`BOCCHE`) presa dalla fase della frase, moltiplicata per la forza del suono: la lettera non cade dove la si sente | i 3 più vicini (4 nei dialoghi), sotto 110 m |
+| Gente alla festa e ai rifugi | `persone.js` | solo apertura, osso Mandibola | finché c'è il corpo intero |
+| Oste | `oste.js` | solo apertura | al banco |
+| Sciatori in pista, maestri | `corpi-pista.js` | solo apertura, o un'onda se non c'è voce | corpo intero |
+| Pattuglia | `gesti-pattuglia.js` | solo apertura | corpo intero |
+| Bomba | `viso-mio.js` | mangia, beve, sorride. Quando parla è fermo e coperto dallo scaldacollo; non ha ancora una voce incisa | sempre |
+
+## Com'è fatto adesso
+- `strumenti/allinea-parlato.mjs` + `.py`: dai testi e dalle 4890 registrazioni impara da solo come suona ogni lettera (nessun modello scaricato) e scrive `src/visemi-dati.js` (275 KB, 151 compressi, si carica alla prima voce). I confini vanno poi sul salto vero dell'onda. Si rilancia dopo ogni nuova incisione (3–10 minuti).
+- `src/visemi.js`: suoni → mascella, labbra, lingua. I vicini si mescolano; p, b, m, f, v arrivano sempre in fondo.
+- `src/labbra-voce.js`: stessa interfaccia di prima (`labbra(detto).apertura`), più `forma` e `forza`. Tiene conto di cadenza, accento, velocità della sorgente e ritardo delle cuffie. Festa, oste, pista e pattuglia ne guadagnano senza cambiare niente.
+- `src/bocca-parla.js`: `BoccaParla` (labbra che si chiudono a mandibola aperta, denti sul labbro, lingua vera, ombra e saliva, sopracciglia, ciglia e cenni sugli accenti) e `BombaParla`.
+
+## Agganci chiesti
+Tutti in `strumenti/agganci-parlato.mjs`; la regia li mette con `node strumenti/agganci-parlato.mjs --scrivi`. La prova in partita li mette da sola se mancano.
+- A audio: `src/incisioni.js` `crea()`, il taglio porta `orologio` (da dove viene nella registrazione). Senza, dopo la cadenza i suoni preparati non si trovano e si ripiega sulla stima dal testo. In `prove/voci.mjs` cinque controlli volevano la bocca spalancata appena c'è suono: ora chiedono che la bocca segua.
+- A chi tiene `attori.js`: `BoccaParla` montata con la testa e chiamata in fondo a `faccia()`; i cenni prendono il posto dell'onda fissa della testa.
+- A trama: `src/palco.js` (Bomba muove la bocca quando la battuta è sua) e `src/regia.js` (`detto: C?.detto ?? riga`, così anche Bomba segue la sua registrazione).
+- A audio: Bomba non ha una voce incisa. Finché manca, la bocca segue il testo.
+
+## Misure (Node, `node prove/parlato.mjs`)
+```
+ok 4890 tagli, tutti coi loro suoni; 275 KB
+   com'è incisa: 117 frasi · chiusure sul buco della voce 87, scarto mediano -18 ms, assoluto 38 ms, 90% entro 98 ms · insieme della frase 20 ms
+   cadenza lenta 0,91: 117 frasi · chiusure sul buco della voce 96, scarto mediano -15 ms, assoluto 35 ms, 90% entro 108 ms · insieme della frase 25 ms
+   cadenza svelta 1,09: 117 frasi · chiusure sul buco della voce 91, scarto mediano -18 ms, assoluto 38 ms, 90% entro 95 ms · insieme della frase 15 ms
+   con accento: 117 frasi · chiusure sul buco della voce 90, scarto mediano -15 ms, assoluto 35 ms, 90% entro 100 ms · insieme della frase 20 ms
+   al rallentatore 0,5: 117 frasi · chiusure sul buco della voce 85, scarto mediano -43 ms, assoluto 60 ms, 90% entro 115 ms · insieme della frase 30 ms
+ok La bocca segue la voce incisa, allungata, accentata e rallentata
+ok Numeri composti, arresto, fine frase chiusa e battute senza registrazione
+   labbra chiuse su p, b, m almeno in un quadro: 30 quadri 100.00% · 60 quadri 100.00% · 120 quadri 100.00% · caso peggiore 0.96
+ok 17557 chiusure guardate; la mandibola non salta mai più di 0.44 gradi in 1/120 di secondo
+   toni: denti oltre la pelle 0.0 mm · lingua oltre la pelle 0.0 mm · lingua oltre i denti 0.0 mm · spiragli sulla p 0
+   greta: denti oltre la pelle 0.0 mm · lingua oltre la pelle 0.0 mm · lingua oltre i denti 0.0 mm · spiragli sulla p 0
+   milo: denti oltre la pelle 0.0 mm · lingua oltre la pelle 0.0 mm · lingua oltre i denti 0.0 mm · spiragli sulla p 0
+   bomba: denti oltre la pelle 0.0 mm · lingua oltre la pelle 0.0 mm · lingua oltre i denti 0.0 mm · spiragli sulla p 0
+ok Denti e lingua dentro la bocca per ogni suono, con sorriso e rabbia
+   scarto massimo fra 30, 60 e 120 quadri 0.16 mm · velocità massima delle labbra 30: 199 mm/s · 60: 209 mm/s · 120: 225 mm/s
+ok Stesso moto a 30, 60 e 120 quadri, anche con la frase interrotta
+```
+
+La misura di denti e lingua ignora fino a tre punti isolati di mezzo millimetro per vista (di tre quarti, sul filo del contorno, ne resta qualcuno).
+La prova `prove/offline.mjs` è stata lanciata per sbaglio sul PC: apre un browser, è uscita subito in errore e non ha cambiato niente. `offline` e `voci-offline` restano da fare sui Mac.
+
+## Limiti
+- Bomba senza voce incisa: tempi stimati dal testo.
+- La gente alla festa e in pista ha solo la mandibola: niente labbra tonde né chiusura separata.
