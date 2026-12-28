@@ -7,6 +7,6 @@ git read-tree "$H"; git update-index --add --cacheinfo "100644,$(git hash-object
 # la seconda riga cambia sempre: se il file resta uguale GitHub non fa partire niente
 git update-index --add --cacheinfo "100644,$(printf "%s\n" "$B $T $M" "$H $(date -u +%s)" | git hash-object -w --stdin),prove/spigolo-mac.txt"
 V=$(git ls-remote --heads origin "claude/spigolo-mac-$T" | cut -f1); [ -z "$V" ] || git fetch -q origin "$V" # ogni giro si aggancia al precedente: niente push forzati
-[ -z "$V" ] || [ -n "$RIPETI" ] || [ "$(git rev-parse "$V^2" 2>/dev/null || git rev-parse "$V^1")" != "$H" ] || { echo "$T: ${H:0:8} è già stato lanciato, vedi gh run list --branch claude/spigolo-mac-$T (RIPETI=1 per rifarlo)"; exit 3; } # niente doppioni
+[ -z "$V" ] || [ -n "$RIPETI" ] || [ "$(git rev-parse --verify -q "$V^2" || git rev-parse "$V^1")" != "$H" ] || { echo "$T: ${H:0:8} è già stato lanciato, vedi gh run list --branch claude/spigolo-mac-$T (RIPETI=1 per rifarlo)"; exit 3; } # niente doppioni
 C=$(git -c user.name=mengo1234 -c user.email=104265848+mengo1234@users.noreply.github.com commit-tree "$(git write-tree)" ${V:+-p "$V"} -p "$H" -m "$T, $M, $(git rev-parse --short "$H")" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>")
 git push -q origin "$C:refs/heads/claude/spigolo-mac-$T"; echo "$T: ramo $H, prima $B, giro su $C"
