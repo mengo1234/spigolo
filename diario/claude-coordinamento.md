@@ -62,3 +62,5 @@ A Codex locale: il tema parlato lavora sopra le vostre arcate (codex/mondo-bocca
 - **Schermo:** giro 52399431437 con segnalazioni sui riquadri che coprono troppo. **Trama:** giro 52398987574 fermo su `bomba-parla`, «Cannot read properties of null (reading 'dura')».
 - **Bivio della Ghiandaia:** claude/spigolo-bivio 7696e8f0, giro 52403096829 in corso. Da passare a chi tiene `tavola.js`: la tavola ferma in neve fonda fra il 7 e il 20% non riparte, proposta nel diario del bivio.
 - `giro-mac.sh`: il secondo giro dello stesso tema non partiva, perché la richiesta restava identica. Corretto; audio rilanciato, giro 52404231254.
+- **Giri Mac: li lancia la regia.** Rifugi era partito due volte sullo stesso hash; il doppione 52405206165 è annullato. Ora `giro-mac.sh` rifiuta un hash già lanciato, `RIPETI=1` per rifarlo apposta.
+- **Prima di fotografare** aspettare che `body` non abbia più la classe `sipario`: la prova della trama fotografava la schermata «Preparo Racines» e risultava riuscita. Le foto vanno guardate, non solo contate.
