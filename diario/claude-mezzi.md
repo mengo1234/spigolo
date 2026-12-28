@@ -52,5 +52,15 @@ Passano in Node: `slitte --solo-forma`, `slitte-terra`, `meccanica-mezzi`, `fisi
 - **Causa** (letta nel codice, da confermare in partita): in `gira` le lastre di neve sotto 0,03 vengono schiacciate con scala (1, 0, 1). Restano disegnate come piani larghi quanto il cingolo, e three.js divide la normale per la scala al quadrato: zero diviso zero, pixel nero. Non è colpa di `sostanze.js` né della forma del cingolo.
 - **Correzione**, una riga, ancora da vedere in partita: `QUANTA.set(1, h < 0.03 ? 0 : h, 1)` diventa `h < 0.03 ? QUANTA.set(0, 0, 0) : QUANTA.set(1, h, 1)`. La lastra si chiude in un punto e non si disegna. Vale per gatti e motoslitte, nessun costo in più.
 
+## Auto: portiere, volante, punti d'appoggio
+A furto-auto: `public/auto/abitacoli.json` ha per ogni modello `porte: { s, ds?, scorre? }`, misurate sulla lamiera da `strumenti/abitacoli.mjs`.
+- `battuta` e `cerniera`: linee [[quota, z]…] dal basso in alto, seguono la fessura vera, anche sopra la ruota. In alcuni modelli la cerniera si perde sotto la modanatura (suv e pick-up sotto 0,86 m): sotto tenere l'ultimo valore.
+- `maniglia`: [x, quota, z], dove si chiude la mano fuori. `tira`: [x, quota, z], la presa sul pannello per tirare a sé la porta da dentro. Lato sinistro, il destro è specchiato (x negativa).
+- `scorre: 'ds'`: la porta dietro del furgoncino è scorrevole, la sua «cerniera» è solo il bordo davanti. Pick-up e fuoristrada: solo porte davanti.
+- Volante e sedili non si sono mossi: centro in `macchine.json`, raggio 0,183, pendenza 0,42.
+- Controllo col vostro `taglia()` (copia letta il 29 dicembre, non salvata): le maniglie davanti restano intere sulla porta. Dietro, su compatta e due volumi, la battuta stimata (z -0,960 e -1,055) cade sopra la maniglia e la spezza: usare `porte.ds.battuta`.
+
+Rifatto: maniglia a leva con serratura dove c'era solo la fossetta (compatta, due volumi, berlina, fuoristrada, e dietro nella familiare), presa interna sulle porte, corona del volante tonda (56 lati, non semplificata), angolo dei piedi chiuso. Le maniglie stanno nella maglia dell'abitacolo ma prendono la luce di fuori (`luce` = 1 in `src/abitacolo.js`). Carrozzeria non toccata; il generatore, rifatto, le limava qualche triangolo e ora non lo fa più. Peso: `abitacoli.bin` da 2.861.272 a 3.144.012 byte. Da vedere in partita.
+
 ## Limiti
 - L'anteprima salta i triangoli che passano dietro la camera: dal posto di guida possono mancare pezzi grandi che in partita ci sono.

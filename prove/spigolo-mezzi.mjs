@@ -11,7 +11,7 @@ if (versione !== 'prima' && versione !== 'dopo') { console.error('Uso: node prov
 // Camere nelle coordinate dell'oggetto, che guarda +z: [da, a, gradi]. x è la sua sinistra, y parte dal suolo sotto di lui.
 const GATTO = { 'cm50-cingolo': [[2.75, 0.75, 1.35], [1.7, 0.5, 0.9], 58], 'cm50-muso': [[0.75, 1.35, 2.95], [0.5, 1.15, 2.2], 58], 'cm50-cabina': [[1.65, 2.2, 0.55], [0, 1.75, 0.6], 62], 'm2-fronte': [[2.6, 2, 5.6], [0, 1.3, 1.6], 58], 'm2-dietro': [[-2.6, 2.3, -5.6], [0, 1.2, -1.6], 58], 'm10': [[8, 3.2, 8.5], [0, 1.3, 0], 34], 'm10-destra': [[-8, 3.2, 8.5], [0, 1.3, 0], 34], gioco: [[-2.5, 4.7, -11], [0, 1, 4], 48] }
 const MOTO = { 'cm50-muso': [[0.62, 0.95, 1.65], [0.05, 0.65, 0.8], 58], 'cm50-sella': [[0.75, 1.35, -0.45], [0, 0.85, 0.15], 58], 'cm50-cingolo': [[0.85, 0.42, -1.2], [0.05, 0.25, -0.6], 58], 'm2-fronte': [[1.5, 1.25, 2.6], [0, 0.55, 0.1], 48], 'm2-dietro': [[-1.5, 1.35, -2.8], [0, 0.55, -0.2], 48], 'm10': [[7, 2.2, 7.5], [0, 0.6, 0], 24], gioco: [[0, 2.1, -5.4], [0, 0.95, 4.5], 48] }
-const AUTO = { 'cm50-faro': [[1.35, 0.95, 2.6], [0.55, 0.6, 1.8], 58], 'cm50-dentro': [[1.45, 1.4, 0.35], [0, 0.9, 0.35], 62], 'cm50-ruota': [[1.6, 0.6, 1.75], [0.8, 0.35, 1.25], 58], 'm2-fronte': [[2.4, 1.5, 4.1], [0, 0.7, 0.4], 50], 'm2-dietro': [[-2.4, 1.6, -4.1], [0, 0.7, -0.4], 50], 'm10': [[7.5, 2.4, 8], [0, 0.7, 0], 28] }
+const AUTO = { 'cm50-maniglia': [[1.4, 1.1, 0.2], [0.75, 0.85, -0.12], 50], 'cm50-guida': [[-0.12, 1.16, -0.3], [0.36, 0.86, 0.5], 74], 'cm50-faro': [[1.35, 0.95, 2.6], [0.55, 0.6, 1.8], 58], 'cm50-dentro': [[1.45, 1.4, 0.35], [0, 0.9, 0.35], 62], 'cm50-ruota': [[1.6, 0.6, 1.75], [0.8, 0.35, 1.25], 58], 'm2-fronte': [[2.4, 1.5, 4.1], [0, 0.7, 0.4], 50], 'm2-dietro': [[-2.4, 1.6, -4.1], [0, 0.7, -0.4], 50], 'm10': [[7.5, 2.4, 8], [0, 0.7, 0], 28] }
 const VENTOLA = { 'cm50-bocca': [[0.55, 3.55, 1.75], [0.1, 3.4, 0.7], 60], 'cm50-quadro': [[1, 1.6, 1], [0, 1.4, 0], 60], 'm2-fronte': [[2, 1.8, 3.2], [0, 2.3, 0], 62], 'm2-dietro': [[-2, 1.9, -3.2], [0, 2.3, 0], 62], 'm10': [[7, 2.2, 7.5], [0, 2, 0], 32] }
 const LANCIA = { 'cm50-piede': [[0.8, 1.35, 0.8], [0, 0.95, 0], 60], 'm2-fronte': [[1.9, 1.8, 2.7], [0, 2.4, 0], 70], 'm10': [[7, 2.2, 7.5], [0, 3.4, 0], 48] }
 const BASSA = { 'cm50-punta': [[0.5, 0.75, 1.45], [0, 0.2, 0.7], 58], 'cm50-dietro': [[-0.55, 0.8, -1.4], [0, 0.2, -0.6], 58], 'm2-fronte': [[1.4, 1.4, 2], [0, 0.2, 0], 48], 'm10': [[6.5, 2.4, 7.5], [0, 0.3, 0], 20] }
@@ -23,11 +23,11 @@ const OGGETTI = {
   'cannone-nuovo': [{ serie: 'ventolaNuova' }, VENTOLA], 'cannone-vecchio': [{ serie: 'ventola' }, VENTOLA], 'lancia-nuova': [{ serie: 'lanciaNuova' }, LANCIA], 'lancia-vecchia': [{ serie: 'lancia' }, LANCIA],
   akja: [{ serie: 'akja' }, BASSA], slittino: [{ serie: 'slittino' }, BASSA],
 }
-const GUIDE = ['guida-gatto', 'guida-moto'], nomi = chiesti.length ? chiesti : [...Object.keys(OGGETTI), ...GUIDE]
+const GUIDE = ['guida-gatto', 'guida-moto', 'memoria'], nomi = chiesti.length ? chiesti : [...Object.keys(OGGETTI), 'guida-gatto', 'guida-moto'] // memoria: giri fra gli stessi posti, si chiede per nome
 for (const n of nomi) if (!OGGETTI[n] && !GUIDE.includes(n)) { console.error('Oggetto sconosciuto', n); process.exit(2) }
 const cartella = `${E.USCITE ?? 'prove/uscite/spigolo'}/mezzi-${versione}`, t0 = Date.now(), errori = [], misure = {}, manca = []; mkdirSync(cartella, { recursive: true })
 if (!E.GRUPPO) { // chi guida la prova: un processo per gruppo, fino a tre tentativi, l'ultimo a qualità alta
-  const quante = (n) => (OGGETTI[n] ? Object.keys(OGGETTI[n][1]).length : 5), tutto = { versione, secondi: 0, manca: [], errori: [], livelli: {}, misure: {} }; let restano = nomi, c = 0
+  const quante = (n) => (OGGETTI[n] ? Object.keys(OGGETTI[n][1]).length : n === 'memoria' ? 1 : 5), tutto = { versione, secondi: 0, manca: [], errori: [], livelli: {}, misure: {} }; let restano = nomi, c = 0
   for (const [giro, livello] of [E.LIVELLO ?? 'ultra', E.LIVELLO ?? 'ultra', 'alta'].entries()) {
     const da = restano, passo = giro ? 1 : 3; restano = []
     for (let i = 0; i < da.length; i += passo) {
@@ -45,6 +45,17 @@ const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files
 try {
   const p = await b.newPage(); p.setDefaultTimeout(240000); p.setDefaultNavigationTimeout(240000); await p.setViewport({ width: +(E.L ?? 1280), height: +(E.A ?? 720) })
   p.on('pageerror', (e) => errori.push(String(e.stack ?? e.message).slice(0, 400))); p.on('console', (m) => { if (/GL_INVALID|shader error|VALIDATE_STATUS|\[(macchine|sostanze|armi)\]|^CICLO/i.test(m.text())) errori.push(m.text().slice(0, 400)) })
+  if (nomi.includes('memoria')) await p.evaluateOnNewDocument(() => { // quanto c'è davvero sulla scheda: byte vivi di vertici e trame, e chi li ha chiesti
+    const G = window.__gpu = { vertici: 0, trame: 0, nVertici: 0, nTrame: 0, chi: new Map() }, W = WebGL2RenderingContext.prototype, B = new WeakMap(), Tx = new WeakMap(), ora = new WeakMap(), chiedi = (w, f) => { const v = W[w]; W[w] = function (...a) { const q = v.apply(this, a); try { f(this, a, q) } catch { /* solo conti */ } return q } }
+    const legato = (g, t) => ora.get(g)?.[t], lega = (g, t, x) => { let m = ora.get(g); if (!m) ora.set(g, m = {}); m[t] = x }
+    chiedi('bindBuffer', (g, [t, b]) => lega(g, t, b)); chiedi('bindTexture', (g, [t, x]) => lega(g, 'T' + t + (g.__u ?? 0), x)); chiedi('activeTexture', (g, [u]) => { g.__u = u })
+    chiedi('bufferData', (g, [t, d]) => { const b = legato(g, t); if (!b) return; const n = typeof d === 'number' ? d : d?.byteLength ?? 0, v = B.get(b); if (v === undefined) G.nVertici++; G.vertici += n - (v ?? 0); B.set(b, n) }); chiedi('deleteBuffer', (g, [b]) => { const v = b && B.get(b); if (v !== undefined && v !== null) { G.vertici -= v; G.nVertici--; B.delete(b) } })
+    const peso = (f) => ({ 0x881A: 8, 0x8814: 16, 0x8C3A: 4, 0x8229: 1, 0x822B: 2, 0x822D: 2, 0x822F: 4, 0x822E: 4, 0x8230: 8, 0x83F0: 0.5, 0x83F3: 1, 0x8E8C: 1, 0x9278: 1, 0x93B0: 1 })[f] ?? 4
+    const segna = (g, t, liv, f, w, h, d = 1, livelli = 1) => { const T0 = t >= 0x8515 && t <= 0x851A ? 0x8513 : t, x = legato(g, 'T' + T0 + (g.__u ?? 0)); if (!x) return; let n = 0; for (let i = 0; i < livelli; i++) n += Math.max(1, w >> i) * Math.max(1, h >> i) * d * peso(f) * (T0 === 0x8513 && livelli ? (t === T0 ? 6 : 1) : 1); let q = Tx.get(x); if (!q) { Tx.set(x, q = { n: 0, l: {}, chi: (new Error().stack ?? '').split('\n').filter((r) => /\/src\//.test(r)).slice(0, 3).map((r) => r.replace(/^.*\/src\//, '').replace(/\?[^:]*/, '').replace(')', '')).join(' < ') || 'three' }); G.nTrame++; G.chi.set(q.chi, (G.chi.get(q.chi) ?? 0) + 1) } const k = t + ':' + liv; G.trame += n - (q.l[k] ?? 0); q.n += n - (q.l[k] ?? 0); q.l[k] = n }
+    chiedi('texStorage2D', (g, [t, l, f, w, h]) => segna(g, t, 0, f, w, h, 1, l)); chiedi('texStorage3D', (g, [t, l, f, w, h, d]) => segna(g, t, 0, f, w, h, d, l)); chiedi('texImage2D', (g, a) => { if (a.length > 6) segna(g, a[0], a[1], a[2], a[3], a[4]); else segna(g, a[0], a[1], a[2], a[5]?.width ?? 0, a[5]?.height ?? 0) }); chiedi('texImage3D', (g, a) => segna(g, a[0], a[1], a[2], a[3], a[4], a[5]))
+    chiedi('deleteTexture', (g, [x]) => { const q = x && Tx.get(x); if (q) { G.trame -= q.n; G.nTrame--; G.chi.set(q.chi, G.chi.get(q.chi) - 1); Tx.delete(x) } })
+    window.__conto = (I) => ({ mbVertici: +(G.vertici / 2 ** 20).toFixed(1), mbTrame: +(G.trame / 2 ** 20).toFixed(1), nVertici: G.nVertici, nTrame: G.nTrame, geometrie: I.memory.geometries, trame: I.memory.textures, js: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 2 ** 20) })
+  })
   await p.evaluateOnNewDocument(() => {
     let s = 127; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647
     const raf = requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => { if (f.name === 'ciclo') { window.__ciclo = f; if (window.__fermo) return 0 } return raf(f) }
@@ -74,7 +85,7 @@ try {
     T.Motoslitta = (await import('/src/mezzi.js')).Motoslitta
     /** Si va all'oggetto: chi gioca sta qualche metro dietro la camera, poi si aspetta che la scorta abbia finito di costruire. */
     T.vai = async (q, da) => { const v = q.punto(da), dx = v[0] - q.x, dz = v[2] - q.z, l = Math.hypot(dx, dz) || 1, k = (l + 3) / l; T.metti(q.x + dx * k, q.z + dz * k, Math.atan2(-dx, dz)); d.v = 0; let calmi = 0; return T.muto(420, (i) => { d.v = 0; calmi = SC.coda ? 0 : calmi + 1; return i > 12 && calmi > 8 }) }
-    T.scatta = async (n = 3) => { for (let i = 0; i < n; i++) { d.v = 0; T.passo(); await new Promise((r) => setTimeout(r, 15)) } sc.disegna(0); const I = sc.r.info, jpg = sc.r.domElement.toDataURL('image/jpeg', 0.92), k = document.createElement('canvas'); k.width = 32; k.height = 18; const x = k.getContext('2d'); x.drawImage(sc.r.domElement, 0, 0, 32, 18); const v = x.getImageData(0, 0, 32, 18).data; let luce = 0; for (let i = 0; i < v.length; i += 4) luce = Math.max(luce, v[i], v[i + 1], v[i + 2]); return { jpg, nera: luce < 24 || sc.r.getContext().isContextLost(), triangoli: I.render.triangles, chiamate: I.render.calls, geometrie: I.memory.geometries, trame: I.memory.textures } }
+    T.scatta = async (n = 3) => { for (let i = 0; i < n; i++) { d.v = 0; T.passo(); await new Promise((r) => setTimeout(r, 15)) } sc.disegna(0); const I = sc.r.info, jpg = sc.r.domElement.toDataURL('image/jpeg', 0.92), k = document.createElement('canvas'); k.width = 32; k.height = 18; const x = k.getContext('2d'); x.drawImage(sc.r.domElement, 0, 0, 32, 18); const v = x.getImageData(0, 0, 32, 18).data; let luce = 0; for (let i = 0; i < v.length; i += 4) luce = Math.max(luce, v[i], v[i + 1], v[i + 2]); return { jpg, nera: luce < 24 || sc.r.getContext().isContextLost(), triangoli: I.render.triangles, chiamate: I.render.calls, ...(window.__conto?.(I) ?? { geometrie: I.memory.geometries, trame: I.memory.textures }) } }
   })
   const salva = (nome, r) => { if (r.nera) throw new Error('foto nera: ' + nome); delete r.nera; writeFileSync(`${cartella}/${nome}.jpg`, Buffer.from(r.jpg.split(',')[1], 'base64')); delete r.jpg; misure[nome] = r }
   // quanto pesano i modelli, senza disegnarli: triangoli per grado
@@ -94,8 +105,19 @@ try {
     }
     console.log(n, `${((Date.now() - t) / 1000).toFixed(1)} s`)
   }
+  if (nomi.includes('memoria')) { // stessi tre posti, sei giri: quello che cresce ancora dopo il secondo giro non viene liberato. Poi fermi un minuto di gioco
+    const giri = await p.evaluate(async (quanti) => {
+      const { M, S, sc } = T, R = S.gente.percorsi.filter((o) => o.lunga > 500), g = M.mezzi.lista.find((q) => q.nome === 'gatto0'), P = [[g.x + 9, g.z + 9], R[0].p(220), R[R.length - 1].p(200)], out = []; T.fissa = null
+      const chi = () => Object.fromEntries([...__gpu.chi].filter(([, n]) => n > 0)), conta = (dove) => { const c = { dove, ...__conto(sc.r.info), chi: chi(), nera: sc.r.getContext().isContextLost() }; out.push(c) }
+      const gira = async () => { for (let k = 0; k < 8; k++) { T.metti(T.d.x, T.d.z, k * Math.PI / 4); T.d.v = 0; T.passo(); sc.disegna(0); await new Promise((r) => setTimeout(r, 30)) } }
+      for (let n = 0; n < quanti; n++) for (const [k, [x, z]] of P.entries()) { T.metti(x, z, 0); await T.muto(150); await gira(); conta(`giro ${n + 1} posto ${k + 1}`) }
+      for (let k = 0; k < 3; k++) { await T.muto(600, () => { T.d.v = 0 }); await gira(); conta(`fermo ${(k + 1) * 20} s`) }
+      return out
+    }, 6)
+    const c0 = giri[5].chi, c1 = giri[17].chi; misure['memoria-giri'] = { giri: giri.map(({ chi, ...q }) => q), cresciuti: Object.entries(c1).map(([k, n]) => [k, n - (c0[k] ?? 0)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 15), fermo: Object.entries(giri.at(-1).chi).map(([k, n]) => [k, n - (c1[k] ?? 0)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 10) }; console.table(misure['memoria-giri'].giri); console.log(JSON.stringify(misure['memoria-giri'].cresciuti)); console.log('fermo', JSON.stringify(misure['memoria-giri'].fermo))
+  }
   // alla guida: la camera del gioco, poi quello che si vede dal posto di guida
-  for (const n of nomi.filter((n) => GUIDE.includes(n))) {
+  for (const n of nomi.filter((n) => n.startsWith('guida-'))) {
     const ok = await p.evaluate(async (gatto) => {
       const { M, S, sc } = T, Z = M.mezzi, q = Z.lista.find((q) => (gatto ? q.nome === 'gatto0' : q.nome.startsWith('sportiva')) && !q.perso); if (!q) return false
       const o = S.gente.percorsi.filter((o) => o.lunga > 500)[0], [x, z] = o.p(gatto ? 200 : 260), [u, w] = o.p(gatto ? 204 : 264), r = Math.atan2(u - x, z - w); T.fissa = null; sc.c.near = 0.2; Z.sveglia(q); q.f.metti(x, z, r, 0); q.guidato = false; T.metti(x + Math.cos(r) * 2, z + Math.sin(r) * 2, r); await T.muto(12); Z.sali(q); await T.muto(110, () => Z.fase === 'guida'); await T.muto(20); T.L.y = 1; await T.muto(gatto ? 60 : 45); T.L.y = 0; T.q = q; return Z.fase
