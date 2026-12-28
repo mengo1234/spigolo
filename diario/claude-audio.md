@@ -63,7 +63,7 @@ Uscita = livello medio / picco in dB dopo il compressore simulato. Ripetizione: 
 - `node prove/audio-discesa.mjs [versione] [cartella wav]`: livelli, saturazione, scatti, ripetizioni, attacco. Con la versione vecchia misura senza limiti.
 - `node prove/audio-mondo.mjs [versione] [cartella wav]`: motori, spari, yeti, aereo, eventi, ronzio, e l'arrivo dei fatti dal bus vero. Riuscita. Prima traccia di un motore: 3-14 ms sul PC, telefono non misurato.
 - `node prove/regia-voci.mjs`, `node prove/voci.mjs`, `node prove/identita-voci.mjs`, `node prove/misure-neve.mjs`: riuscite.
-- `prove/spigolo-audio.mjs prima|dopo`: per il Mac. Riuscita nel giro 52399600922 (prima main 7d16bf23, dopo ab834a5c). La parte `mondo` (motori, spari, yeti, aereo, eventi) è aggiunta dopo: controllata solo la sintassi, **mai eseguita**.
+- `prove/spigolo-audio.mjs prima|dopo`: per il Mac. Riuscita nel giro 52399600922 (prima main 7d16bf23, dopo ab834a5c). La parte `mondo` è riuscita nel giro 52404231254 (dopo 05263cb8), tabella sotto.
 
 ### Registrazione vera, giro 52399600922
 | | Livello / picco | Scatti | Ripetizione | Larghezza |
@@ -73,7 +73,20 @@ Uscita = livello medio / picco in dB dopo il compressore simulato. Ripetizione: 
 | Discesa di 42 s in Chrome, prima | -23,4/-3,3 | 5 | 0,86 | 0,01 |
 | Discesa di 42 s in Chrome, dopo | -24,9/-5,3 | 0 | 0,03 | 0,34 |
 
-Il picco a -4 è una voce a 12,5 s (altezza mobile fra 120 e 290 Hz), assente nell’altra partita: sta 13-16 dB sopra il vento. A velocità bassa vento e neve stanno a -40/-33 dB medi. `scia()` 19 → 40 µs, avvio 40 → 62 ms sul Mac. Il giro è a ab834a5c: motori, armi, yeti ed eventi **non** ci sono ancora.
+Il picco a -4 è una voce a 12,5 s (altezza mobile fra 120 e 290 Hz), assente nell’altra partita: sta 13-16 dB sopra il vento. A velocità bassa vento e neve stanno a -40/-33 dB medi. `scia()` 19 → 40 µs, avvio 40 → 62 ms sul Mac. Il giro è a ab834a5c, prima di motori, armi, yeti ed eventi.
+
+### Suoni del mondo in Chrome, giro 52404231254 (dopo 05263cb8)
+| Livello / picco | Prima | Dopo |
+|---|---|---|
+| Motoslitta | -26,5/-11,7 | -19,6/-8,2 |
+| Gatto | -23,3/-8,9 | -18,3/-7,9 |
+| Sparo vicino | -30,1/+1,2, 2 campioni saturi | -32,0/-3,1 |
+| Sparo a 220 m | -47,1/-21,1 | -46,5/-23,4 |
+| Yeti | -25,9/-5,0, 21 scatti | -19,0/-3,6, 1 scatto |
+| Aereo | -37,8/-18,6, 406 scatti (ripiego) | -19,6/-7,7, 0 scatti |
+| Eventi | assenti | -33,6/-4,7 |
+
+Fotogramma più caro di tutta la sequenza: 4,9 → 6,8 ms. `scia()` in questo giro 21 → 101 µs (nel giro prima 40): da tenere d'occhio. Sono i suoni veri in un browser vero, ma non ancora durante una partita guidata.
 
 ## Voci di prova incise (28/12, dopo il sì di Fabio)
 - Supertonic 3 dalla pagina ufficiale di Supertone, versione `3cadd1ee`, licenza Open RAIL-M, circa 401 MB. Dimensioni e impronte dei file grandi verificate. Pacchetto `supertonic` 1.3.1 in un ambiente separato.
