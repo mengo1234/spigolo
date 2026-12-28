@@ -118,3 +118,21 @@ Mac di GitHub, 1280×720, quattro coppie a turno nella stessa pagina:
 **Un'attesa tolta.** `src/una-copia.js` chiedeva alla scheda se un buffer c'era ancora (`gl.isBuffer`), e il gioco aspettava la risposta: alla festa, sul Mac, 6 ms per fotogramma in media, nel bosco 1,3. Ora lo segna da solo. Sulla Radeon 890M non è ancora misurato.
 
 **Tre errori miei, per non rifarli.** Togliendo le funzioni mai usate se ne andavano anche `#define gl_FragColor` e `texture2D`; una struttura usata da un valore (le luci) deve chiamarsi uguale nei vertici e nei punti; `COPIA` letta con `a.array` riporta indietro i vertici dalla scheda. I primi due ora li guarda `prove/programmi-insieme.mjs`.
+
+## 28 dicembre: la 890M in Full HD (Ultra, 1920×1080, upscaling spento, tela 2400×1350)
+
+| Posto | fps medio | mezzo fotogramma | processore ms | scheda ms |
+|---|---|---|---|---|
+| saxner | 26-28 | 33 ms | 22-24 | 28-32 |
+| bosco | 16 | 62-67 ms | 18-25 | 57-59 |
+| stazione | 19-20 | 50 ms | 23-28 | 41-43 |
+| festa | 10-11 | 83-100 ms | 50-54 | 71-83 |
+
+Sono i giri senza freno (vedi sotto). Limite quasi ovunque: la scheda.
+
+- **Il PC si frena da solo.** Sotto carico la zona termica sale di circa un grado ogni cinque secondi; a 99 °C il processore scende al 29-30% per 8-10 secondi, poi riparte: un ciclo ogni venti secondi circa. In quei secondi il gioco va a 1-2 fps e tutte le funzioni rallentano insieme. Memoria libera 2,5-3 GB e quasi nessuna lettura dal disco: non è quella. Una misura presa lì dentro non vale: guardare sempre `PercentProcessorPerformance` accanto.
+- **La fila dei programmi non si svuotava mai** (src/guardia.js, src/corpi-pista.js). Da fermi: 580 lavori in attesa dopo un minuto, più sette al secondo. Un corpo vero cucito aspettava il suo turno, veniva buttato prima di essere vestito e se ne cuciva un altro, con caschi e vernici nuove. Ora chi usa un programma già finito passa subito, e un corpo in attesa non si butta: zero dopo tre secondi, e zero dopo due giri.
+- **Fogli di lavoro lasciati lì** (src/fogli-di-lavoro.js): le foto di alberi lontani e rametti tenevano il foglio a quattro campioni e la profondità. Il gioco chiedeva 2757 MB, ora circa 1800-2100.
+- Provato e tolto: mandare le immagini con texImage invece di texStorage. In una pagina vuota le copie di Direct3D spariscono (1072 → 410 MB), nel gioco la memoria all'avvio resta uguale (4542 e 4578 MB).
+- Restano circa 3,8 GB che il processo grafico di Chrome tiene anche dopo aver buttato quasi tutte le risorse del gioco: non sono nostri.
+
