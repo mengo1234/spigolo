@@ -1,6 +1,6 @@
 # Il Bivio della Ghiandaia (tema E, ramo `claude/spigolo-bivio`)
 
-Primo percorso a rete: tre linee nello stesso bosco che si dividono, si incrociano e tornano in pista. **Provato solo in Node con la fisica vera: nessuno l'ha ancora visto in partita.** Non è finito finché non passa il giro sui Mac.
+Primo percorso a rete: tre linee nello stesso bosco che si dividono, si incrociano e tornano in pista. Visto in partita sui Mac: primo giro 52403096829, voto 6 della regia; poi rifatti imbocchi, bosco, salto, radura e arredo. Il voto lo dà la regia.
 
 ## Che cosa c'era
 - **Percorsi segreti** (11): porta, corridoio, uscita col baule. Divertono Slavina (fuga), Serpentina (sponde) e Tubo (pareti). Si ripete lo schema: una sola linea, si decide solo quanto andare forte. Le nascoste danno la sorpresa la prima volta e poi basta.
@@ -23,31 +23,40 @@ Le regole di partenza (22 m oltre il rispetto, pendenza 0,10–0,36, almeno 460 
 | 60–105 | a destra, gobbette da pompare | a sinistra, curve in sponda e due dossi (84, 102), rasoterra sul lato destro | dalla morbida, a destra: penne azzurre e una traccia sola |
 | 132 | primo incrocio | primo incrocio | rientra nella tecnica a 160 |
 | 160–240 | a sinistra | salto a 200 sulla metà sinistra, passaggio basso sulla destra | |
-| 262–326 | radura larga per riprendersi | | |
+| 262–330 | radura larga, col larice della ghiandaia in mezzo a 314: si passa da una parte o dall'altra | | |
 | 326–392 | a sinistra | a destra | |
 | 392 | secondo incrocio, poi si esce insieme sulla Blosegg | | |
 
 - **Guida**: con gli sci piatti si fa la morbida. Curvando si passa alla linea verso cui si va. Al salto, di suo, si va dal passaggio basso.
-- **Sorpresa**: tre campanacci con tre note, uno sulla nascosta, uno sulla tecnica, uno di lato nella radura. Il larice dopo la radura accende un lume per ognuno. Per averli tutti bisogna cambiare linea: alla fine si legge 1/3 e si capisce che cosa manca.
+- **Sorpresa**: tre campanacci con tre note, uno sulla nascosta, uno sulla tecnica, uno di lato nella radura. Il larice della radura accende un lume per ognuno. Per averli tutti bisogna cambiare linea: alla fine si legge 1/3 e si capisce che cosa manca.
 - **Monete**: 40, che ricrescono come le altre. L'arco sul salto si prende solo in volo; ce ne sono anche sul passaggio basso. Una **moneta rara** sulla nascosta, una volta per salvataggio (+5).
 - **Discesa fluida**: ogni tratto senza cadere, frenare o fermarsi vale +2 monete su qualunque linea, senza saltare.
 - **Premio che resta**: casco «Ghiandaia» con tre campanacci su tre. Non è in vendita e non si raddoppia.
 - Qui nessuno viene riportato in mezzo al sentiero da fermo.
 
+## Dopo il primo giro in partita
+- **Imbocchi**: le linee si aprono a 20 m invece di 15. Al naso del bosco (54 m) un palo con due frecce, SALTO a sinistra e GOBBE a destra. Ogni linea ha un segno suo: paletti arancio, paletti blu, penne azzurre legate a bastoni. I solchi sulla neve seguono solo le linee.
+- **Bosco**: fra le linee c'erano 24 alberi in tutto, ora 152 (`strumenti/bivio-bosco-conta.mjs`). Entrano da `alberiRilevati`, quindi stesso disegno e stessi urti degli altri. Fra due linee la neve fa una spalla di 60 cm.
+- **Salto**: labbro e bordi tinti d'arancio, frasche fra rampa e passaggio basso, frecce blu in basso, un cartello per parte. Il labbro ora scende in 1,6 m invece di 1,1. Il passaggio basso è un solco vero, con una sponda a destra: chi arriva piano ci finisce da solo, sia a sci piatti (guida) sia frenando a spazzaneve senza curvare (pendenza). Prima la neve della curva lo portava sulla rampa.
+- **Larice**: radici, cima schiantata, cavità con le ghiande, penne, lumi sui rami bassi, cerchio di pietre. Una ghiandaia vera sta su un ramo, si alza quando arrivi e con tre campanacci ti accompagna verso il secondo incrocio.
+- **Sci nascosti nella neve** nelle foto dei due incroci: era la prova, che si fermava nella fresca fra due linee. Ora le foto stanno sulle linee.
+- **Insegna**: le fasce di ferro coprivano la prima e l'ultima lettera; ora stanno fuori. Vale per tutte le porte.
+
 ## File
-Nuovi: `src/bivio-bosco.js`, `strumenti/bivio-cerca.mjs`, `prove/bivio-*.mjs`, `prove/spigolo-bivio.mjs`. Toccati, tutti miei: `percorsi-segreti.js`, `percorsi-linee.js`, `percorsi-porte.js`, `progressi.js`. «Tutti i percorsi segreti» ora si chiama «Sei percorsi segreti», perché sono sette; chi l'aveva lo tiene. Il gruppo «Percorsi segreti» del registro passa a 7: chi l'aveva chiuso torna a 6 su 7, senza secondo premio.
+Nuovi: `src/bivio-bosco.js` (forma e regole), `src/bivio-arredo.js` (quello che si vede), `strumenti/bivio-cerca.mjs`, `prove/bivio-*.mjs`, `prove/spigolo-bivio.mjs`. Toccati, tutti miei: `percorsi-segreti.js`, `percorsi-linee.js`, `percorsi-porte.js`, `progressi.js`. «Tutti i percorsi segreti» ora si chiama «Sei percorsi segreti», perché sono sette; chi l'aveva lo tiene. Il gruppo «Percorsi segreti» del registro passa a 7: chi l'aveva chiuso torna a 6 su 7, senza secondo premio.
 
 ## Prove Node
 | prova | esito | tempo |
 |---|---|---|
 | `bivio-terreno.mjs` | tutto ok: pendenze, alberi, atterraggio, incroci, tane e sorprese ferme al loro posto | 4 s |
-| `bivio-discese.mjs sci` | tutto ok: 33 discese, 33 cadute, 109 partenze fuori linea | 48–60 s |
+| `bivio-discese.mjs sci` | tutto ok: 33 discese, 33 cadute, 112 partenze fuori linea | 48–60 s |
 | `bivio-discese.mjs tavola` | tutto ok, con una riserva qui sotto | 44–58 s |
 | `bivio-premi.mjs` | tutto ok: salvataggi vecchi e rovinati, doppioni | pochi s |
-| `bivio-arredo.mjs` | tutto ok: 55 mila triangoli, 18 pezzi | 4 s |
+| `bivio-arredo.mjs` | tutto ok: 210 mila triangoli in tutto il percorso, porta e uscita comprese, divisi in zone; le minuzie si spengono oltre 90 m | 17 s |
+| `bivio-costo.mjs` | tutto ok: 19 µs a fotogramma dentro, 1 µs altrove | 10 s |
 | `progressi.mjs` (già c'era) | tutto ok | 1 s |
 
-**Riserva sulla tavola.** Da 5 dei 109 punti fuori linea, partendo da ferma, la tavola non parte: pendio del 10–19% in neve fonda. La prova le dà una spintarella (2 m/s) e poi esce. Senza bivio, a tavola piatta, succede in 4 punti su 5 provati. Le discese vere e le cadute sulle linee non ne risentono.
+**Riserva sulla tavola.** Da 7 dei 112 punti fuori linea, partendo da ferma, la tavola non parte: pendio del 10–19% in neve fonda. La prova le dà una spintarella (2 m/s) e poi esce. Senza bivio, a tavola piatta, succede in 4 punti su 5 provati. Le discese vere e le cadute sulle linee non ne risentono.
 **Buca naturale** vicino a (−296, 384), a destra della nascosta: con gli sci piatti ci si resta, anche senza il bivio. Girando verso la linea se ne esce.
 
 ## Richieste
@@ -57,10 +66,10 @@ Nuovi: `src/bivio-bosco.js`, `strumenti/bivio-cerca.mjs`, `prove/bivio-*.mjs`, `
 
 **A schermo**: il casco si annuncia con l'avviso «premio» e tre stelle; nel riquadro si legge «Campanacci 1/3». Vanno guardati lì.
 
-**A Codex locale (alberi)**: fra le linee contano gli alberi veri che ci sono già, non ne servono altri. I margini da non riempire li dà `percorsi.occupa`.
+**A Codex locale (alberi)**: le isole fra le linee le pianta `piantati()` in `src/bivio-bosco.js`, non ne servono altri. I margini da non riempire li dà `percorsi.occupa`.
 
-## Da guardare in partita
-`PORTA=… USCITE=… node prove/spigolo-bivio.mjs prima|dopo`: undici foto negli stessi punti e due discese a fotogrammi. **Controllata solo la sintassi, mai eseguita.** Il suo giro parte da «giretto»: se lì il gioco è in dimostrazione, traguardi e casco non si contano, e per quello vale `bivio-premi.mjs`.
-Restano da vedere: se penne e traccia si notano, se il bosco fra le linee è abbastanza fitto, se il labbro si legge da lontano, massi e gente vicino alle linee, luce dei lumi di notte, fluidità sui telefoni.
+## In partita
+`PORTA=… USCITE=… node prove/spigolo-bivio.mjs prima|dopo` (`SOLO=foto` senza discese): quindici foto e tre discese a fotogrammi in Ultra bloccata, con triangoli, chiamate e millisecondi, massi e gente sulle linee. Parte da «giretto»: se lì il gioco è in dimostrazione, traguardi e casco non si contano, e per quello vale `bivio-premi.mjs`.
+Restano da vedere: luce dei lumi di notte, fluidità sui telefoni.
 
 Dopo, non in questo giro: sentieri a piedi e altre attività.

@@ -66,7 +66,8 @@ export function creaRete(Via) {
     pulito(s, l) { return this.sgomberi.some(([a, b, r]) => Math.hypot(s - a, l - b) < r) }
     profilo(R, s, d) {
       const u = limita(s / 2, 0, this.n), i = Math.min(this.n - 1, u | 0), t = u - i, m = (V) => V[i] + (V[i + 1] - V[i]) * t
-      let q = m(R.Q) + (R.id === 'tecnica' ? 0.45 - 0.37 * sopra(160, 178, 226, 246)(s) : 0.45) * m(R.C) * limita(d, -9, 9) + limita(m(R.K) * d * (R.id === 'tecnica' ? 6 : 3.5), -0.8, 0.8) + R.rilievo(s, d)
+      const conca = R.id === 'tecnica' ? sopra(158, 172, 206, 224)(s) : 0 // attorno al salto la neve porta da sola nel passaggio basso, anche chi frena a spazzaneve
+      let q = m(R.Q) + conca * (0.045 * limita(d - BIVIO.basso, -4, 9) - 0.38 * Math.exp(-(((d - BIVIO.basso) / 1.7) ** 2)) + 0.6 * liscio(-4.2, -7, d)) + (R.id === 'tecnica' ? 0.45 - 0.37 * sopra(160, 178, 226, 246)(s) : 0.45) * m(R.C) * limita(d, -9, 9) + limita(m(R.K) * d * (R.id === 'tecnica' ? 6 - 6 * conca : 3.5), -0.8, 0.8) + R.rilievo(s, d)
       if (R.id === 'tecnica') { const J = BIVIO.salto, x = s - J.labbro; if (x > -J.rincorsa && x < J.cade) q += J.alto * (x < 0 ? (1 + x / J.rincorsa) ** 2 : 1 - x / J.cade) * liscio(-0.9, 1.3, d) }
       return q
     }
