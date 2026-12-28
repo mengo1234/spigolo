@@ -1,10 +1,26 @@
-# tredicesimo giro: il processore posto per posto, con le rocce a righe e senza riletture; ogni posto tre volte, conta l'ultima
+# Controlli separati dalla pubblicazione. Un solo Chrome per macchina.
 # apre ultra
-G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra APRE=ultra
-due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
-case $GRUPPO in
-1) POSTI=festa,festa,festa due $G conti x;;
-2) POSTI=stazione,stazione,stazione due $G conti x;;
-3) POSTI=bosco,bosco,bosco due $G conti x;;
-4) POSTI=veloce,veloce,veloce due $G conti x;;
+set -eu
+export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra POSTI=saxner,bosco,stazione,festa SU=spento
+D=prove/uscite/fluido
+if [ "$GRUPPO" = 3 ]; then
+  for i in 1 2 3; do node prove/giro-fluido.mjs giro "mac-$i" 10; done
+fi
+node prove/giro-fluido.mjs chiudi
+case "$GRUPPO" in
+1)
+  npx vite build --minify false > "$D/build.txt"
+  node prove/iphone-servi.mjs dist 5480 > "$D/telefono.txt" 2>&1 &
+  server=$!
+  trap 'kill "$server" 2>/dev/null || true' EXIT
+  sleep 2
+  node prove/iphone-qui.mjs 500 > "$D/memoria.txt" 2>&1 || { tail -n 25 "$D/memoria.txt"; exit 1; }
+  cp prove/uscite/iphone-qui.png "$D"
+  cat "$D/memoria.txt"
+  VISTA=pc node prove/impostazioni-gioco.mjs;;
+2)
+  FOTO_PUNTI=1 VISTA=piedi node prove/impostazioni-gioco.mjs
+  cp prove/uscite/telefono-*.png "$D";;
+3) VISTA=pc node prove/prova-scheda-gioco.mjs;;
+4) VISTA=piedi node prove/prova-scheda-gioco.mjs;;
 esac
