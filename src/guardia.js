@@ -13,7 +13,7 @@ const altrove = (dove) => !!dove && !dove.isXRRenderTarget
 const FUORI = 1 << 30, LATO = 28
 export class Guardia {
   constructor(r) {
-    this.r = r; this.provate = new WeakSet(); this.viva = false; this.stati = new WeakMap(); this.ultimo = new WeakMap(); this.fuori = new WeakMap(); this.forma = new WeakMap(); this.fila = []; this.corso = []; this.dopo = []; this.segno = null; this.attesa = 0; this.tocca = false; this.quadro = -1e9
+    this.r = r; this.provate = new WeakSet(); this.finiti = new WeakSet(); this.viva = false; this.stati = new WeakMap(); this.ultimo = new WeakMap(); this.fuori = new WeakMap(); this.forma = new WeakMap(); this.fila = []; this.corso = []; this.dopo = []; this.segno = null; this.attesa = 0; this.tocca = false; this.quadro = -1e9
     const disegna = r.renderBufferDirect; una = this
     r.renderBufferDirect = (camera, scena, geometria, materiale, oggetto, gruppo) => {
       // le fotografie per gli specchi (src/fabbrica.js) si fanno con quello che è già pronto: il resto va in fila e c'è alla prossima
@@ -62,6 +62,7 @@ export class Guardia {
    *  subito dopo un disegno è un fotogramma intero. Qui la coda è vuota, e se non lo è ancora (il segno lasciato dopo il disegno non è passato) si riprova al prossimo, quattro volte al massimo. */
   finisci(quanti = 1) {
     this.quadro = performance.now(); if (!this.corso.length && !this.dopo.length) return
+    this.svelti()
     const r = this.r; if (this.segno) { const g = r.getContext(); if (quanti === 1 && this.attesa++ < 4 && g.getSyncParameter(this.segno, g.SYNC_STATUS) !== g.SIGNALED) return; g.deleteSync(this.segno); this.segno = null }
     if (this.dopo.length && (this.tocca = !this.tocca || !this.corso.length)) { for (let n = 0; n < quanti && this.dopo.length; n++) this.dopo.shift()(); if (quanti === 1) return } // una volta per uno
     // Il primo programma pronto si finisce adesso: le sue variabili e le sue immagini, senza tenerle per il primo disegno.
@@ -69,7 +70,17 @@ export class Guardia {
     for (let i = 0; i < this.corso.length && fatti < quanti; i++) {
       const q = this.corso[i], P = r.properties.get(q.m); if (![...P.programs?.values() ?? []].every((p) => p.isReady())) continue
       fatti++; const t = q.immagini ??= this.immagini(q.m, P); if (t.length) { const x = t.pop(); this.provate.add(x); r.initTexture(x); if (t.length) continue }
-      for (const p of P.programs?.values() ?? []) { p.getUniforms(); p.getAttributes() }
+      for (const p of P.programs?.values() ?? []) { p.getUniforms(); p.getAttributes(); this.finiti.add(p) }
+      this.stato(q.m).set(q.k, 2); this.corso.splice(i--, 1)
+    }
+  }
+  /** Un materiale nuovo che usa un programma già finito e non porta immagini non deve aspettare niente: passa subito, senza stare in fila uno ogni tre fotogrammi.
+   *  Con la gente attorno in fila entrava più roba di quanta ne uscisse (580 in un minuto da fermi), e chi aspettava il corpo vero non lo vedeva mai. */
+  svelti(quanti = 16) {
+    for (let i = 0, n = 0; i < this.corso.length && n < quanti; i++) {
+      const q = this.corso[i]; if (q.immagini?.length) continue
+      const P = this.r.properties.get(q.m), L = P.programs; if (!L?.size) continue; let si = true; for (const p of L.values()) if (!this.finiti.has(p)) { si = false; break } if (!si) continue
+      n++; if ((q.immagini ??= this.immagini(q.m, P)).length) continue
       this.stato(q.m).set(q.k, 2); this.corso.splice(i--, 1)
     }
   }

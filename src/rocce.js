@@ -6,6 +6,7 @@ import { GLSL_GNEISS, tramaGneiss } from './pietra.js'
 import { GLSL_NEVE, tramaNeve } from './trame-neve.js'
 import { GLSL_ROCCIA } from './paesaggio.js'
 import { NATURA, NEVE_FINE } from './natura.js'
+import { posaAffioramento } from './sagome.js'
 import { GLSL_NEVE_SOPRA, conNeveSopra, luccica } from './neve-sopra.js'
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -114,33 +115,23 @@ export const AFFIORAMENTI = {
       out.push(x, y - Math.max(0, vuoto - s * 0.12) * 0.75, z, s, Math.atan2(-gx, -gz) + (caso(cx + 29, cz) - 0.5) * (pend > 0.35 ? 0.7 : 5), Math.max(-0.4, Math.min(0.5, Math.atan(pend) - Math.atan(base))), forma, gx, gz, y, xx, zz, xz)
     }
     f = new Float32Array(out); this.affioraPer.set(chiave, f)
-    for (let k = 0; k < f.length; k += N) { const R = f[k + 3] * 1.4; for (let b = Math.floor((f[k + 2] - R) / 16); b <= Math.floor((f[k + 2] + R) / 16); b++) for (let a = Math.floor((f[k] - R) / 16); a <= Math.floor((f[k] + R) / 16); a++) { const c = b * 8192 + a; let l = this.pietre.get(c); if (!l) this.pietre.set(c, (l = [])); l.push([f[k], f[k + 2], f[k + 3], f[k + 4], f[k + 6]]) } }
     return f
   },
   /** Un torrente passa entro r metri? */
   acquaVicina(x, z, r) { for (let j = Math.floor((z - r) / T); j <= Math.floor((z + r) / T); j++) for (let i = Math.floor((x - r) / T); i <= Math.floor((x + r) / T); i++) for (const g of this.greti().get(j * 4096 + i) ?? []) if (Math.hypot(g[0] - x, g[1] - z) < r + g[2]) return true; return false },
-  /** Contro la pietra non si passa: il punto da cui allontanarsi, un metro dentro il bordo. */
-  urtoPietra(x, z) {
-    const l = this.pietre?.get(Math.floor(z / 16) * 8192 + Math.floor(x / 16)); if (!l) return null
-    for (const [a, b, s, giro, forma] of l) {
-      const dx = x - a, dz = z - b, c = Math.cos(giro), n = Math.sin(giro), u = (dx * c - dz * n) / (s * [1.02, 0.92, 0.98][forma]), w = (dx * n + dz * c) / (s * [0.8, 0.62, 0.8][forma]); if (u * u + w * w > 1) continue
-      const D = Math.hypot(dx, dz) || 1; return D < 1 ? [a, b] : [x - dx / D, z - dz / D]
-    }
-    return null
-  },
   /** Rimette gli affioramenti attorno a (x, z): i riquadri nuovi si calcolano a piccoli sorsi. */
   aggiornaAffioramenti(x, z, tutto) {
     if (!this.scogli) return
     const R = NATURA.affioramenti, V = NATURA.massiVicini, A = this.giroPietre; if (tutto || Math.hypot(x - A.x, z - A.z) > 18) { A.x = x; A.z = z; A.rifai = true; A.coda = []; const m = Math.ceil(R / T), a = Math.floor(x / T), b = Math.floor(z / T); for (let j = b - m; j <= b + m; j++) for (let i = a - m; i <= a + m; i++) { const d = Math.hypot((i + 0.5) * T - x, (j + 0.5) * T - z); if (d < R + 57 && !this.affioraPer.has(j * 4096 + i)) A.coda.push([d, i, j]) } A.coda.sort((p, q) => q[0] - p[0]) }
     const t0 = performance.now(); let nuovi = 0; while (A.coda.length && (tutto ? A.coda.at(-1)[0] < 420 : performance.now() - t0 < 1.2)) { const [, i, j] = A.coda.pop(); this.affiora(i, j); nuovi++ }
     if (nuovi) A.nuovi += nuovi; if (!A.rifai && !(A.nuovi && (!A.coda.length || A.nuovi > 60))) return
-    A.rifai = false; A.nuovi = 0; const n = new Uint16Array(9), o = new THREE.Object3D(); o.rotation.order = 'YXZ'
+    A.rifai = false; A.nuovi = 0; const n = new Uint16Array(9), o = new THREE.Object3D()
     for (let j = Math.floor((z - R) / T); j <= Math.floor((z + R) / T); j++) for (let i = Math.floor((x - R) / T); i <= Math.floor((x + R) / T); i++) {
       const f = this.affioraPer.get(j * 4096 + i); if (!f) continue
       for (let k = 0; k < f.length; k += N) {
         const d = Math.hypot(f[k] - x, f[k + 2] - z) - f[k + 3]; if (d > R) continue
         const l = d < V * 0.28 ? 0 : d < V * 1.15 ? 1 : 2; let t = l * 3 + f[k + 6]; while (t < 9 && n[t] >= this.scogli[t].instanceMatrix.count) t += 3; if (t > 8) continue
-        const g = this.scogli[t]; o.position.set(f[k], f[k + 1], f[k + 2]); o.rotation.set(f[k + 5], f[k + 4], 0); o.scale.setScalar(f[k + 3]); o.updateMatrix(); g.geometry.attributes.suolo.setXYZ(n[t], f[k + 7], f[k + 8], f[k + 9]); g.geometry.attributes.curva.setXYZ(n[t], f[k + 10], f[k + 11], f[k + 12]); g.setMatrixAt(n[t]++, o.matrix)
+        const g = this.scogli[t]; posaAffioramento(f, k, o); g.geometry.attributes.suolo.setXYZ(n[t], f[k + 7], f[k + 8], f[k + 9]); g.geometry.attributes.curva.setXYZ(n[t], f[k + 10], f[k + 11], f[k + 12]); g.setMatrixAt(n[t]++, o.matrix)
       }
     }
     this.scogli.forEach((g, t) => { g.count = n[t]; g.visible = n[t] > 0; g.instanceMatrix.needsUpdate = g.geometry.attributes.suolo.needsUpdate = g.geometry.attributes.curva.needsUpdate = true })

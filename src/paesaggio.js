@@ -4,6 +4,7 @@ import { scaricaOrizzonte, cartaOrizzonte, maglieOrizzonte, quotaOrizzonte } fro
 import { CASE_VERE } from './case-vere.js'
 import * as THREE from 'three'
 import { MASSI } from './massi.js'
+import { Sagome } from './sagome.js'
 import { AFFIORAMENTI, scaricaRocce } from './rocce.js'
 import { ACQUA } from './acqua.js'
 import { tramaRoccia, tramaRumore, tramaChiome } from './paesaggio-trame.js'
@@ -69,7 +70,7 @@ export class Paesaggio {
       uTempo: { value: 0 },
       uBosco: { value: this.cartaBosco() }, uBoscoDa: { value: M.bosco.x0 - M.bosco.passo / 2 }, uBoscoDim: { value: M.bosco.w * M.bosco.passo }, uQuota0: { value: h0 } }
     this.ombreFuori = { uMonti: { value: this.U.uRumore.value }, uMontiDove: { value: new THREE.Vector4(0, 1, 0, 40) } } // le riempie src/cielo.js, che nasce prima delle montagne
-    this.massiPer = new Map(); this.affioraPer = new Map(); this.pietre = new Map(); this.giroPietre = { x: 1e9, z: 0, coda: [], nuovi: 0 }; this.ultimo = new THREE.Vector2(1e9, 0)
+    this.massiPer = new Map(); this.affioraPer = new Map(); this.sagome = new Sagome(this); this.giroPietre = { x: 1e9, z: 0, coda: [], nuovi: 0 }; this.ultimo = new THREE.Vector2(1e9, 0)
   }
 
   /** I contorni veri dei boschi, 10 m a punto, per il colore delle montagne. */
