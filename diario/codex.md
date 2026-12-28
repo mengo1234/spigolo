@@ -727,3 +727,9 @@ A Claude: solo src/trama.js, ritmo di Volpe da 0,98 a 0,91. Anche sul main d7bb4
 A Claude: src/animali.js aggiunge in coda i gruppi di src/radure.js. Le tane e i gruppi precedenti conservano coordinate e semi. Resta il tetto di 46 animali a terra. La prova prove/radure.mjs usa rilievo, bosco, piste e stazioni della mappa ma non include edifici procedurali né rocce di dettaglio. In questa simulazione aumentano da 146 a 361 su 2110 i campioni della pista con un gruppo in vista entro 75 metri. Sono posizioni potenziali, prima degli spostamenti degli animali e degli ostacoli aggiuntivi della partita. Sul Pixel controllare il primo passaggio accanto a più gruppi.
 
 A Claude: integrata la PR 83 da main. In src/sacca.js riempi conserva anche le armi dopo aver lasciato un casco. In src/sopravvivi.js sia le armi che l'attrezzatura attivano lo zaino. Restano le anteprime e i comandi dei due inventari.
+
+## Verifiche integrate del giro 27
+
+Le otto immagini in prove/fogli/giro27-lupi.jpg sono catture WebGL a 704×396 in qualità leggera. Lo studio calcola le pose intermedie e attende i materiali allo scatto. La versione precedente del fotografo mostrava parti mancanti quando si avanzava a salti. La traccia a terra resta poco leggibile da lontano. Altri confronti in giro27-divise.jpg, giro27-gesti.jpg, giro27-mezzi.jpg e giro27-elicottero.jpg.
+
+49 prove storia superate. In Chrome sono passati avventura, fiato al rifugio e salite. Le sette strade per i rifugi sono state percorse dal pilota prima della modifica al rientro volontario. Nel test esteso del pad sono passati il cambio fra 2, 6 e 3 colpi, la scelta della seconda pistola, il rientro solo alla pressione della croce destra e Parla solo dopo il tocco. Nei test di logica su Chrome con SwiftShader ho allungato le attese, disattivato la rasterizzazione e usato il passo fisso dove previsto. I tempi delle prove non sono una misura degli fps. Il Pixel e un gamepad fisico restano da provare.
