@@ -1,6 +1,7 @@
 // Solo sui Mac, identico script sui due commit. PORTA=5410 CHROME=... node prove/bosco-specie-gioco.mjs prima
 import puppeteer from 'puppeteer-core'
-import { writeFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+import { readFileSync, writeFileSync } from 'node:fs'
 const prefisso = process.argv[2] ?? 'specie'
 const b = await puppeteer.launch({ executablePath: process.env.CHROME, headless: true, protocolTimeout: 900000,
   args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=' + (process.env.ANGOLO ?? 'metal')] })
@@ -69,12 +70,19 @@ try {
           if (i>=6) ms.push(performance.now()-t)
         }
         const { triangles, calls } = sc.r.info.render
-        return { ms, ora:M.cielo.ora(), meteo:M.cielo.meteo(), livello:qualita.livello, foto: sc.r.domElement.toDataURL(), triangles, calls, upscaling:sc.ingrandisce, larghezza:sc.r.domElement.width }
+        return { ms, ora:M.cielo.ora(), meteo:M.cielo.meteo(), livello:qualita.livello, foto: sc.r.domElement.toDataURL('image/jpeg',.965), triangles, calls, upscaling:sc.ingrandisce, larghezza:sc.r.domElement.width }
       }, vista, d)
       const file = prefisso+'-'+ora+'-'+d
+      assert.equal(dati.ora,ora)
+      assert.equal(dati.meteo,'sereno')
+      if(prefisso.includes('/dopo-')){
+        const prima=JSON.parse(readFileSync(file.replace('/dopo-','/prima-')+'.json','utf8'))
+        assert.deepEqual(vista,prima.vista)
+        assert.equal(dati.larghezza,prima.larghezza)
+      }
       console.log(file, dati.triangles, dati.calls)
       writeFileSync(file+'.json',JSON.stringify({vista,d,...dati}))
-      writeFileSync(file+'.png', Buffer.from(foto.split(',')[1], 'base64'))
+      writeFileSync(file+'.jpg', Buffer.from(foto.split(',')[1], 'base64'))
     }
   }
   if (errori.length) throw Error(errori.join('\n'))
