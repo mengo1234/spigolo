@@ -42,3 +42,9 @@ PORTA=5410 AZIONE=balla METRI=150 node prove/folla58-film.mjs
 ```
 
 La prova scrive 120 JPEG per revisione a 60 Hz e i dati in `prove/uscite/fluido/folla-<azione>-<metri>`. A 30 Hz si vede il rallentatore a metà velocità. La distanza imposta il livello effettivo del personaggio, mentre la camera fissa ravvicinata rende leggibile lo scatto. La prova verifica che tempi, posizione della camera e livello coincidano. Il file temporaneo `src/folla58-prima.js` va escluso dal commit.
+
+## Verifica indipendente su Mac
+
+[Prova 52385493263](https://github.com/mengo1234/spigolo/actions/runs/52385493263). Su 119 intervalli a 60 Hz, passo e ballo a 150 m passano da 105 intervalli immobili a zero. Il passo avanza di 20 mm per quadro contro 0–144 mm. Nel brindisi a 12 m le soste del boccale passano da 60 a zero, il picco nel tratto ripreso da 20,72 a 10,37 mm. Nel filmato di confronto si fermano entrambe le riprese del passo al quadro 94 perché la camera fissa perde il passante più veloce.
+
+Voto indipendente alla continuità 4,5 → 8/10. Braccia ancora rigide durante il passo e dita poco articolate sul boccale. Le riprese isolano i movimenti nel motore. Non misurano il costo di una terrazza piena su telefono. Superate anche avventura, salite, fiato, comandi e build. La prova Ultra55 di Claude sulle giacche riposte è già documentata come scartata. Nessuna sua modifica ai modelli è inclusa qui.
