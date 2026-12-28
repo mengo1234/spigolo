@@ -49,7 +49,7 @@ export class Vassoi {
     if (this.stato === 'no') { if (this.g) this.g.visible = false; return } if (!this.g) this.crea(); this.g.visible = true; const { A, B } = this, davanti = (p, k) => [p.x + sin(p.giro) * k, p.z + cos(p.giro) * k];[A, B].forEach((p, i) => { const [x, z] = davanti(p, 0.75), o = this.banchi[i]; o.position.set(x, this.R.M.altezza(x, z) - 0.05, z); o.rotation.y = p.giro })
     const n = this.E?.restano ?? VASSOIO.bicchieri, o = this.piatto; this.vetri.forEach((v, i) => { v.visible = i < n })
     if (this.stato === 'porta') { const h = this.R.A?.mano?.(1), d = this.R.k.d; if (h) V.set(h.x, h.y + 0.07, h.z); else V.set(d.x + cos(d.rotta) * 0.45, d.y + 1.15, d.z + sin(d.rotta) * 0.45); o.position.copy(V); o.rotation.set(0, PI - (d.rotta ?? 0), 0); o.rotateZ(-this.E.a * 0.6); o.rotateX(-this.E.b * 0.6); if (this.caduti) { for (let i = 0; i < 12 * min(3, this.caduti); i++) this.R.polvere?.lancia(V.x, V.y, V.z, (this.R.caso() - 0.5) * 3, 1.5, (this.R.caso() - 0.5) * 3, 0.14); this.caduti = 0 } }
-    else { const q = this.banchi[this.E ? 1 : 0].position; o.visible = this.stato !== 'saluta' || !!this.E && this.E.restano > 0; o.position.set(q.x, q.y + 0.98, q.z); o.rotation.set(0, 0, 0) } if (this.stato === 'porta') o.visible = true
+    else { const q = this.banchi[this.E ? 1 : 0].position; o.visible = this.stato !== 'saluta' || !!this.E && this.E.restano > 0; o.position.set(q.x, q.y + 1.0, q.z); o.rotation.set(0, 0, 0) } if (this.stato === 'porta') o.visible = true
     this.persone()
   }
   persone() {
