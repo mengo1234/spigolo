@@ -154,7 +154,7 @@ export function* monta(C, casa) {
       if (p.piatto) piatto(C, M, p, h)
       for (const [l, k, f, o] of balconi) { const [L, cx, cz, g] = lati[l], w = Math.min(L - 0.3, L * f - (f < 1 ? 0 : 0.3)); C.entro(cx, 0, cz, g, () => balcone(C, M, { taglio: p.taglio, x: o * L, y: k * p.hp, w, p: p.sbalzo, tipo: p.ringhiera === 'assi' && w > 15 ? 'pannello' : p.ringhiera, m: M[p.ringhieraM], legno, fiori: p.fiori, pali: p.pali && k === casa.sotto + 1 ? 0.01 : 0, alto: 1.02 })) }
       for (const l of p.croci ?? '') if (l !== ' ') croci(C, M, lati[l], p, ap[l], casa)
-      if (p.scritta) { const [t, l, k, w = 5, col = '#4a2d18', tavola] = p.scritta, [L, cx, cz, g] = lati[l]; void L; C.entro(cx, 0, cz, g, () => { const y = (k + casa.sotto) * p.hp - 0.32; if (tavola) for (const s of [-0.24, 0.24]) C.scatola(w + 0.5, 0.47, 0.05, M[p.legnoScuro], 0, y + s, 0.045) /* due assi scure dietro alle lettere chiare */; C.scritta(t, w, 0, y, tavola ? 0.12 : 0.09, { colore: col, serif: true }); luciInsegna(C, M, w, y) }) }
+      if (p.scritta) { const [t, l, k, w = 5, col = '#4a2d18', tavola] = p.scritta, [L, cx, cz, g] = lati[l], fuori = tavola === 'balcone' ? p.sbalzo + 0.07 : 0; void L; C.entro(cx + Math.sin(g) * fuori, 0, cz + Math.cos(g) * fuori, g, () => { const y = (k + casa.sotto) * p.hp + (fuori ? 0.56 : -0.32); if (tavola) for (const s of [-0.24, 0.24]) C.scatola(w + 0.5, 0.47, 0.05, M[p.legnoScuro], 0, y + s, 0.045) /* due assi scure dietro alle lettere chiare */; C.scritta(t, w, 0, y, tavola ? 0.12 : 0.09, { colore: col, serif: true }); luciInsegna(C, M, w, y, fuori ? 0.56 : 0.62) }) }
       if (po) { soglia(C, M, lati[po.l], po, p, balconi); C.entro(lati[po.l][1], 0, lati[po.l][2], lati[po.l][3], () => C.in(1, () => ingresso(C, M, po, po.k * p.hp, 1 + casa.seme % 97, casa.seme))) }
     })
     C.impronta(p.u, p.v, p.w, p.d, p.g, false, -60); yield
@@ -167,8 +167,8 @@ export function* monta(C, casa) {
   yield; C.in(2, () => cortile(C, M, casa, principale, porta))
 }
 /** Sopra la scritta di un albergo: i faretti a collo d'oca, che di sera la schiariscono. */
-function luciInsegna(C, M, w, y) {
-  const su = y + 0.62
+export function luciInsegna(C, M, w, y, alto = 0.62) {
+  const su = y + alto
   C.in(1, () => { for (const q of w > 4.5 ? [-0.43, 0, 0.43] : [-0.3, 0.3]) { const x = q * w, G = [[0.06, su], [0.2, su + 0.13], [0.4, su + 0.12], [0.5, su + 0.02]]
     C.tondo([x, su, 0.05], [x, su, 0.075], 0.05, M.ferroA, 14); for (let k = 1; k < 4; k++) C.tondo([x, G[k - 1][1], G[k - 1][0]], [x, G[k][1], G[k][0]], 0.012, M.ferroA, 8)
     C.tondo([x, su + 0.03, 0.51], [x, su - 0.07, 0.47], 0.03, M.ferroA, 14, 0.085); C.tondo([x, su - 0.066, 0.471], [x, su - 0.074, 0.468], 0.062, M.luce, 14) } })

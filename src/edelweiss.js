@@ -120,21 +120,38 @@ export function* edelweiss(M) {
   return C.chiudi({ suolo: -5 })
 }
 
-/** Un masso spaccato: una sfera tagliata da una dozzina di piani, con gli spigoli consumati. */
+/** Rumore e creste, per la pelle dei massi. */
+const rum = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), f = (t) => t * t * (3 - 2 * t), a = f(x - i), b = f(y - j), c = f(z - k), n = (p, q, r) => caso(p * 1.31 + q * 57.7 + r * 113.9), m = (p, q, t) => p + (q - p) * t; return m(m(m(n(i, j, k), n(i + 1, j, k), a), m(n(i, j + 1, k), n(i + 1, j + 1, k), a), b), m(m(n(i, j, k + 1), n(i + 1, j, k + 1), a), m(n(i, j + 1, k + 1), n(i + 1, j + 1, k + 1), a), b), c) }
+const cresta = (x, y, z) => { const t = 1 - Math.abs(rum(x, y, z) * 2 - 1); return t * t }
+/** Un masso di cava: facce piane con lo spigolo vivo, gli strati dello gneiss che sporgono, una spaccatura, la pelle ruvida. */
 function masso(s, seme) {
-  const g = mergeVertices(new THREE.IcosahedronGeometry(1, 3).deleteAttribute('normal').deleteAttribute('uv')), p = g.attributes.position, tagli = []
-  for (let k = 0; k < 12; k++) { const y = 1 - 2 * (k + 0.5) / 12, r = Math.sqrt(1 - y * y), a = k * 2.39996 + seme * 3.7 + caso(seme * 5 + k); tagli.push([Math.cos(a) * r, y, Math.sin(a) * r, 0.7 + 0.24 * caso(seme * 3.1 + k * 1.7)]) }
+  const g = mergeVertices(new THREE.IcosahedronGeometry(1, 9).deleteAttribute('normal').deleteAttribute('uv')), p = g.attributes.position, tagli = [], c = (k) => caso(seme * 2.3 + k * 1.9), S = seme * 7.3, DUR = 46
+  for (let k = 0; k < 11; k++) { const y = 1 - 2 * (k + c(k)) / 11, r = Math.sqrt(1 - y * y), a = k * 2.39996 + seme * 3.7 + 0.9 * c(k + 20); tagli.push([Math.cos(a) * r, y, Math.sin(a) * r, 0.62 + 0.3 * c(k + 40)]) }
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i); let t = Math.exp(-28)
-    for (const [a, b, c, d] of tagli) t += Math.exp(-28 * Math.min(2, d / Math.max(0.08, x * a + y * b + z * c)))
-    const f = -Math.log(t) / 28 * s * (1 + 0.03 * Math.sin(x * 9 + seme) * Math.sin(y * 11 + z * 7) + 0.012 * Math.sin(x * 23 + y * 17 + seme) * Math.sin(z * 26 - y * 9)); p.setXYZ(i, x * f * 1.2, y * f * 0.86, z * f * 0.9)
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i); let t = Math.exp(-DUR)
+    for (const [a, b, e, d] of tagli) t += Math.exp(-DUR * Math.min(2, d / Math.max(0.08, x * a + y * b + z * e)))
+    const r = -Math.log(t) / DUR, X = x * r, Y = y * r, Z = z * r, strato = (Y + (c(1) - 0.5) * 0.7 * X + (c(2) - 0.5) * 0.5 * Z + 0.08 * rum(X * 2 + S, Y * 2, Z * 2)) * 4.6, u = strato - Math.floor(strato), lato = 1 - y * y
+    const passo = lato * (0.075 * (caso(Math.floor(strato) + seme * 3) - 0.5) * Math.min(1, Math.min(u, 1 - u) * 8) - 0.04 * Math.max(0, 1 - Math.min(u, 1 - u) * 11))
+    const f = r * s * (1 + passo + 0.10 * (cresta(X * 2.6 + S, Y * 2.6, Z * 2.6) - 0.4) + 0.05 * (cresta(X * 6.5 + S, Y * 6.5, Z * 6.5) - 0.4)); p.setXYZ(i, x * f * 1.26, y * f * 0.92, z * f * 0.95)
   }
   g.computeVertexNormals(); return g
 }
+/** La neve posata su un masso: la sua stessa pelle, gonfiata dove guarda in su e nascosta dentro la pietra dove no. */
+function manto(g, s, alto, seme) {
+  const m = g.clone(), p = m.attributes.position, N = m.attributes.normal, n = p.count, w = new Float32Array(n), I = m.index.array, giu = []
+  for (let i = 0; i < n; i++) { const t = Math.min(1, Math.max(0, (N.getY(i) + 0.3 * (rum(p.getX(i) * 2.2 / s + seme * 5, p.getY(i) * 2.2 / s, p.getZ(i) * 2.2 / s) - 0.5) - 0.42) / 0.34)); w[i] = p.getY(i) > 0 ? t : 0 }
+  for (let k = 0; k < 3; k++) { const q = w.slice(), c = new Float32Array(n).fill(1); for (let i = 0; i < I.length; i += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const A = I[i + a], B = I[i + b]; q[A] += w[B]; q[B] += w[A]; c[A]++; c[B]++ } for (let i = 0; i < n; i++) w[i] = q[i] / c[i] } // l'orlo si distende
+  for (let i = 0; i < n; i++) { const t = Math.max(0, w[i] - 0.12) / 0.88, q = Math.sqrt(t), d = t > 0 ? 0.02 * s * q : -0.05 * s; p.setXYZ(i, p.getX(i) + N.getX(i) * d, p.getY(i) + N.getY(i) * d + alto * s * q, p.getZ(i) + N.getZ(i) * d) }
+  for (let i = 0; i < I.length; i += 3) if (w[I[i]] > 0.1 || w[I[i + 1]] > 0.1 || w[I[i + 2]] > 0.1) giu.push(I[i], I[i + 1], I[i + 2])
+  m.setIndex(giu); m.computeVertexNormals(); return m
+}
 /** Il muro a secco di massi: file sfalsate, ogni sasso diverso, la neve sulle spalle di quelli in cima. */
 function massi(C, M, x0, x1, z, h, seme) {
+  const TINTE = [0x77777a, 0x606266, 0x85837f, 0x6c6a68]
+  C.quad(M.buio, [x0 + 0.3, -0.6, z - 0.55], [x1, -0.6, z - 0.55], [x1, h * 0.86, z - 1.15], [x0 + 0.3, h * 0.86, z - 1.15]) // dietro ai sassi, nelle fessure, è buio
   for (let x = x0, k = 0; x < x1; k++) for (let y = -0.6, j = 0; y < h; j++) {
-    const s = 0.66 + 0.5 * caso(k * 7 + j * 3 + seme); if (j === 0) x += s * 0.8
-    C.metti(masso(s, k * 5 + j + seme), M.T('intonaco', [0x9c9a95, 0x86847f, 0xaeaaa1][(k + j) % 3], { neve: 0.55 }), x + (j % 2) * 0.4, y + s * 0.6, z - y * 0.22, 0, caso(k + j) * 0.6); y += s * 1.12
+    const s = 0.66 + 0.5 * caso(k * 7 + j * 3 + seme), X = x + (j % 2) * 0.4, Z = z - y * 0.22; if (j === 0) x += s * 0.8
+    const g = masso(s, k * 5 + j + seme), dove = [X, y + s * 0.6, Z, 0, caso(k + j) * 0.6, 0.16 * (caso(k * 3 + j) - 0.5)]; y += s * 1.12
+    C.metti(manto(g, s, y >= h ? 0.3 : 0.12, k * 3 + j), M.neve, ...dove); C.metti(g, M.T('intonaco', TINTE[(k * 3 + j) % 4], { neve: 0.45, mosso: 0.06 }), ...dove)
   }
 }

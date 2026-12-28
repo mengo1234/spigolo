@@ -82,7 +82,7 @@ export class Cubi {
     // quello che tieni in mano
     this.palla = new PallaInMano(); const cioccolata = modelloCibo('cioccolata'), yeti = new THREE.Mesh(cristalli().scale(0.42, 0.42, 0.42), new THREE.MeshStandardMaterial({ color: 0x8a6bff, emissive: 0x4a22e0, emissiveIntensity: 0.5, roughness: 0.12, metalness: 0.1 }))
     this.mani = { palla: this.palla.g, tazza: cioccolata, yeti }; for (const m of Object.values(this.mani)) { m.visible = false; m.castShadow = true }
-    for (const m of [...this.finezze.flatMap((f) => [f.neve, f.ghiaccio]), this.alone, this.cocci, this.tiri]) { m.frustumCulled = false; this.scena.add(m) } this.scena.add(this.mirino)
+    for (const m of [...this.finezze.flatMap((f) => [f.neve, f.ghiaccio]), this.alone, this.cocci, this.tiri]) { m.frustumCulled = false; if (m !== this.tiri) m.count = 0; this.scena.add(m) } // finché passo() non dice chi è vicino non si disegna niente: partivano tutti e 116 alla finezza grande, sei milioni di triangoli con le ombre this.scena.add(this.mirino)
     this.macchie = Array.from({ length: 6 }, (_, k) => { const g = new THREE.Mesh(mergeGeometries([[0, 0, 0.2], [0.13, 0.09, 0.12], [-0.14, 0.05, 0.13], [0.04, -0.15, 0.12], [-0.08, 0.17, 0.09], [0.17, -0.09, 0.08]].map(([x, y, r], i) => metti(grumo(r, 0.2, i + k, 10), [x, y, 0], [0, 0, 0], [1, 1, 0.42]))), this.neve); g.visible = false; return { g, t: 9 } })
   }
 
