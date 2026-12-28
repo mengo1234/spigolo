@@ -303,29 +303,70 @@ function occhiali({ lente = '#1a1d22', montatura = '#15181d', su = false, tondi 
   }
   out.push(dipinta(new THREE.CylinderGeometry(0.0018, 0.0018, 0.02, 6).rotateZ(Math.PI / 2).translate(0, y + 0.004, z - 0.002), montatura)); return out
 }
-let ARCATE = null
+// Le due teste hanno lo stesso scheletro, ma contorni e deformazioni
+// differenti. Segui i lati liberi della pelle senza modificarne la griglia.
+function bordoOrale(g) {
+  const { position: p, uv } = g.attributes, indici = g.index.array
+  const zona = i => p.getZ(i) > .105 && Math.abs(p.getX(i)) < .030 && Math.abs(uv.getY(i)*1024 - 414) < 6
+  const lati = new Map(), n = p.count
+  for (let k = 0; k < indici.length; k++) {
+    const a = indici[k], b = indici[k%3 === 2 ? k-2 : k+1]
+    if (!zona(a) || !zona(b)) continue
+    if (!lati.delete(b*n+a)) lati.set(a*n+b, b)
+  }
+  const dopo = new Map()
+  for (const [k,b] of lati) dopo.set(Math.floor(k/n),b)
+  let i = [...dopo.keys()].sort((a,b) => p.getX(b)-p.getX(a))[0]
+  const bordo = []
+  while (dopo.has(i)) {
+    bordo.push(i)
+    const j = dopo.get(i)
+    dopo.delete(i)
+    i = j
+  }
+  return bordo.length >= 12 && i === bordo[0] ? bordo : []
+}
+
+const ARCATE = new WeakMap()
 /** I denti: due arcate basse, nelle coordinate della testa. Quella di sotto segue la mandibola. */
 function denti(da) {
-  if (ARCATE) return ARCATE
+  if (ARCATE.has(da)) return ARCATE.get(da)
   const P = [], C = [], I = [], sotto = [], w = new THREE.Color()
   arcate(P, C, I, sotto, BOCCA)
-  // Il fondo segue gradualmente la mandibola. Resta dietro alla punta
-  // della lingua, senza il bordo anteriore lucido della vecchia sfera.
-  const gola = new THREE.SphereGeometry(1, 28, 18)
-  const p = gola.attributes.position, inizio = sotto.length
-  const buio = colore('#682431'), parete = colore('#963d47')
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i)
-    P.push(x*.033, BOCCA - .001 + y*(y < 0 ? .016 : .0125), .092 + z*.024)
-    sotto.push(liscio(.5, -.5, y))
-    w.copy(buio).lerp(parete, liscio(-.84, .55, z)).multiplyScalar(.63 + .37*liscio(-1, .2, z))
-    C.push(w.r, w.g, w.b)
+  // Dall'apertura alla gola con un'unica superficie. Le sezioni si
+  // stringono dietro i premolari e risalgono a coprire le basi dei denti.
+  // Profondità, semilarghezza, volta, pavimento (mm), quota di moto labiale.
+  const imbocco = bordoOrale(da), labbro = da.attributes.position
+  const anelli = [
+    [120,21,1.3,3.8,.52], [115,21.5,3.1,5.9,.26], [110,22.5,5.8,8.5,.08],
+    [104,22,7.8,10.8,0], [98,20.5,9,12.5,0], [91,18,10,13,0],
+    [84,15,9,11.5,0], [78,11,7,9,0], [74,6,4,5,0]
+  ]
+  const cnt = imbocco.length || 32, inizio = sotto.length
+  const buio = colore('#682431'), parete = colore('#a14a52')
+  for (let j = imbocco.length ? -1 : 0; j < anelli.length; j++) {
+    for (let h=0; h<cnt; h++) {
+      const i = imbocco[h], a = h*2*Math.PI/cnt, x = Math.cos(a), y = -Math.sin(a)
+      if (j < 0) {
+        P.push(labbro.getX(i), labbro.getY(i), labbro.getZ(i))
+        sotto.push(0)
+      } else {
+        const [z, r, su, giu] = anelli[j]
+        const quota = y*(y>0 ? su : giu) - 1
+        P.push(.001*r*x, BOCCA+.001*quota, .001*(z - Math.max(0,z-102)*.55*x*x))
+        sotto.push(liscio(.72,-.72,y))
+      }
+      w.copy(buio).lerp(parete,liscio(8,-1,j)).multiplyScalar(.69 + .31*liscio(7,1,j))
+      C.push(w.r,w.g,w.b)
+      if (sotto.length > inizio+cnt) {
+        const u = sotto.length-1, v = u + (h+1===cnt ? 1-cnt : 1)
+        I.push(u-cnt,u,v-cnt,v-cnt,u,v)
+      }
+    }
   }
-  for (let i = 0; i < gola.index.count; i += 3) {
-    const a = gola.index.getX(i), b = gola.index.getX(i+1), c = gola.index.getX(i+2)
-    if (Math.max(p.getZ(a), p.getZ(b), p.getZ(c)) < .58) I.push(inizio+a, inizio+b, inizio+c)
-  }
-  gola.dispose()
+  const fondo = sotto.length
+  P.push(0,BOCCA-.001,.072); sotto.push(.5); C.push(buio.r*.55,buio.g*.55,buio.b*.55)
+  for (let h=0; h<cnt; h++) I.push(fondo-cnt+h,fondo,fondo-cnt+(h+1)%cnt)
 
   // Sezioni chiuse dalla radice alla punta. Il solco sfuma prima del bordo
   // arrotondato, dietro agli incisivi inferiori anche durante il morso.
@@ -334,15 +375,20 @@ function denti(da) {
   for (let j = 0; j <= file; j++) {
     const a = Math.PI*j/file, lungo = -Math.cos(a), sezione = Math.sin(a)
     for (let h = 0; h < (j === 0 || j === file ? 1 : lati); h++) {
-      const b = h*2*Math.PI/lati, x = Math.sin(b)*sezione, y = Math.cos(b)*sezione
-      const alto = Math.max(0,y), solco = gob(x,.14)*alto*alto
-      const rilievo = alto*(1-.35*lungo) - .18*solco
+      // Dorso largo e appiattito, radice nella gola e punta più stretta.
+      // Il solco sfuma sulla punta. I due margini non si alzano all'unisono.
+      const b = h*2*Math.PI/lati, x = Math.sin(b), y = Math.cos(b)
+      const largo = sezione*(1 + .26*lungo*lungo)
+      const alto = Math.max(0,y), solco = gob(x + .055*lungo,.18)*alto*sezione
+      const spalla = gob(Math.abs(x)-.54,.28)*alto*sezione
+      const rilievo = sezione*alto*(1-.38*lungo + .1*x) - .16*solco
       dorso.push([sotto.length, rilievo])
-      P.push(.016*x*(1-.19*lungo), BOCCA-.009 + .006*y - .0011*solco + .0013*lungo,
-        .095 + .019*lungo)
+      const quota = .0046*y*largo - .00125*solco + .0007*spalla + .00038*x*sezione
+      P.push(.0164*x*largo*(1-.22*lungo), BOCCA-.0083 + quota + .0013*lungo*lungo,
+        .0935 + .0205*lungo)
       sotto.push(1)
-      w.copy(bordo).lerp(rosa, .25 + .64*alto - .17*solco)
-        .multiplyScalar(.46 + .54*liscio(-.9,.65,lungo))
+      w.copy(bordo).lerp(rosa, .18 + .49*alto*sezione + .19*spalla - .2*solco)
+        .multiplyScalar(.39 + .61*liscio(-.84,.6,lungo))
       C.push(w.r, w.g, w.b)
     }
   }
@@ -360,6 +406,19 @@ function denti(da) {
   for (const nome of ['skinIndex', 'skinWeight']) { const A = q[nome], T = new A.array.constructor(n * 4); for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) T[i * 4 + j] = A.array[k * 4 + j]; g.setAttribute(nome, new THREE.BufferAttribute(T, 4, A.normalized)) }
   const c = Math.cos(0.27), m = Math.sin(0.27), T = Array.from({ length: 9 }, () => new Float32Array(n * 3))
   for (let i = 0; i < n; i++) if (sotto[i]) { const dy = P[i * 3 + 1] - CARDINE[0], dz = P[i * 3 + 2] - CARDINE[1]; T[MOSSE.apri][i * 3 + 1] = (dy * c - dz * m - dy) * sotto[i]; T[MOSSE.apri][i * 3 + 2] = (dy * m + dz * c - dz) * sotto[i] }
+  // Il primo anello coincide con la pelle in ogni espressione. Poi la
+  // mandibola prende gradualmente il posto del movimento del labbro.
+  for (let h=0; h<imbocco.length; h++) {
+    for (let j=-1; j<anelli.length; j++) {
+      const peso = j<0 ? 1 : anelli[j][4]
+      if (!peso) break
+      const k = 3*(inizio+(j+1)*cnt+h)
+      for (let m=0; m<T.length; m++) {
+        const A = da.morphAttributes.position[m].array
+        for (let d=0; d<3; d++) T[m][k+d] = misto(T[m][k+d], A[3*imbocco[h]+d], peso)
+      }
+    }
+  }
   // Nelle vocali arrotondate il dorso della lingua si alza e arretra.
   for (const [i, k] of dorso) {
     T[MOSSE.stretta][i * 3 + 1] = k * .0018
@@ -381,7 +440,8 @@ function denti(da) {
   })
   g.morphTargetsRelative = true
   g.morphAttributes = { position: T.map(t => new THREE.BufferAttribute(t, 3)), normal: normali }
-  return ARCATE = g
+  ARCATE.set(da,g)
+  return g
 }
 const FATTI = { divisa, chioma, treccia, occhiali }
 /** Ciocche vere: nastrini sottili che partono dalla pelle, scendono e si assottigliano. Danno la direzione e il bordo; sotto, pochi gusci fanno il fitto. */

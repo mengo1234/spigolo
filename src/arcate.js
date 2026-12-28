@@ -55,12 +55,16 @@ export function arcate(P,C,I,sotto,bocca) {
           // Incisivo centrale quasi piano, laterale più tondo, cuspide
           // e cresta sul canino, bordo più largo sulle corone posteriori.
           const punta=d===2?1.38*Math.abs(u):d===1 ? .48*bordo:.22*bordo
-          const taglio=L-punta-.51*solco-.11*u
+          // Il margine rientra verso la guancia. Gli ultimi denti emergono
+          // meno dalla gengiva e si perdono nel colore della parete.
+          const rientro = (giu ? .12 : .27) + .11*d*d + (d===4 ? .42*u : 0)
+          const taglio=L-punta-.51*solco-.11*u-rientro
           h=collo+(taglio-collo)*t
           largo=ampiezza
           fuori=profilo-.4*bordo-.27*solco+(d===2 ? .26*(1-Math.abs(u)):0)
           if(d>2 && j>=5) fuori-=.46*t
           tono.copy(avorio).lerp(smalto,freddo*(d===2 ? .83:1))
+          tono.lerp(mucosa, .22*(d/4)**3)
           tono.multiplyScalar(luce*(1-.35*solco)*(1+.018*Math.sin(d*3+lato+giu)))
         }
         const a=lato*(centro+mezzo*largo*u)
