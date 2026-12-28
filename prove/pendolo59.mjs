@@ -29,12 +29,12 @@ const gradi = x => x * 180/Math.PI
 const fmt = x => +x.toFixed(5)
 const rot = m => new Quaternion().setFromRotationMatrix(m)
 const L = 240
-function costruisci(nome,posti) {
+function costruisci(nome,posti,piloni=[40,70]) {
   const cab = nome === 'Racines-Giovo', vetro = posti > 2 && !cab
   const imp = {
     nome, posti, L, tipo:cab?'cabinovia':'seggiovia', sempre:true,
     proietta:(x,z)=>[z,x], punto:s=>[0,s], quota:()=>3.85, giro:()=>0,
-    stazioni:[], piloni:[40,70].map(s=>({s,x:0,z:s,y:4})), teste:[], vicini:[], piedi:istanza(), lontani:istanza(),
+    stazioni:[], piloni:piloni.map(s=>({s,x:0,z:s,y:4})), teste:[], vicini:[], piedi:istanza(), lontani:istanza(),
     numeri:istanza(), morse:istanza(), ante:cab ? Array.from({length:4},istanza) : null,
     veicoli:[istanza()], cupole:vetro?[istanza()]:[], gente:[],
     leggeri:[istanza(),cab?null:istanza(),vetro&&!prima?istanza():null]
@@ -112,6 +112,19 @@ for (const [nome,posti] of [['Racines-Giovo',8],['Saxner',6],['Blosegg',2]]) {
       assert(Math.abs(ds-K.v)<1e-7)
       if (!prima) assert(velocita<.24 && cupola<1.2 && velocita>.005)
     }
+  }
+}
+// Il colpo dell'ultimo pilone raggiunge la guida della stazione. Misura
+// l'ingresso nelle due guide a sei metri, ai due lati della soglia spaziale.
+for (const [nome,posti] of [['Saxner',6],['Enzian',8],['Racines-Giovo',8]]) {
+  const {tempo,quadro}=costruisci(nome,posti,[22.39,L-22.39])
+  for (const sale of [true,false]) {
+    const s=sale ? L-6 : 6, lato=sale ? 1 : -1
+    const a=quadro(tempo(s-lato*1e-6,sale),5,sale)
+    const b=quadro(tempo(s+lato*1e-6,sale),5,sale)
+    const mm=a.p.distanceTo(b.p)*1000, gr=gradi(a.q.angleTo(b.q))
+    console.log(nome,sale?'monte':'valle','guida a 6 m',fmt(mm),'mm',fmt(gr),'gradi')
+    if (!prima) assert(mm<.001 && gr<.00002)
   }
 }
 if (!prima) {
