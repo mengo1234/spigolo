@@ -5,7 +5,7 @@ import { traLaGente } from './passo-gente.js'
 import * as THREE from 'three'
 import { impugna } from './gesti-pattuglia.js'
 import { haPistola, replica } from './risposta-pista.js'
-import { protetto } from './armi.js'
+import { ARMI, protetto } from './armi.js'
 import { corpoDi, mosseSpavento, mosseSpaventoTavola, P, preparaFigure, QUANTE } from './figure-azione.js'
 import { dice } from './gente-pista.js'
 import { parlata } from './parlata.js'
@@ -60,7 +60,7 @@ export class Panico {
 
   /** Uno sparo o un botto: chi lo sente, dopo un attimo, reagisce. */
   sparo({ x, z, botto, tipo, da, innocuo }) {
-    const minaccia=da==='tu' && !innocuo && !botto
+    const minaccia=da==='tu' && !innocuo && !botto && !ARMI[this.az.armi?.arma?.id]?.palle
     if (tipo === 'botti') return this.guardaBotti(x, z); const r = tipo === 'granataNeve' ? 22 : botto ? 150 : 105; if (tipo !== 'granataNeve') this.livello = Math.min(1, this.livello + (botto ? 0.7 : 0.4)); this.da = [x, z]; this.ultimo = this.t; this.perche = botto ? 'botto' : 'sparo'
     for (const n of this.gente.lista) if (n.vivo) { const l = Math.hypot(n.x - x, n.z - z); if (n.azione && !n.azione.terra && l < 60) n.azione.sobbalzo = n.azione.t + l / 340 + caso(0.03, 0.12); if (l < r || protetto(n)) this.attesi.push({ n, minaccia, t: this.t + l / 340 + caso(0.08, 0.5), l }) }
   }
