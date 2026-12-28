@@ -34,7 +34,11 @@ function libera(gamba, punta, lato, automatici) {
 // a fine corsa. Per passare al lato del ginocchio, il pugno può ancora
 // ruotare intorno all'avambraccio. Nessuna memoria delle pose precedenti.
 function appoggio(h,a,b,piega,punta,v,lato,dx,dz,tratto,polso) {
-  const fondo = Math.atan2(b,a), scarto = Math.acos(limita(h / (Math.sqrt(a*a+b*b) || 1), -1, 1))
+  const r = Math.sqrt(a*a+b*b) || 1
+  // Vicino alla verticale raccorda lo stacco con una parabola tangente
+  // ai due rami. Il puntale può sollevarsi, mai affondare nella neve.
+  const fascia = .045, margine = Math.max(0, fascia - Math.abs(h - r)) ** 2 / (4 * fascia)
+  const fondo = Math.atan2(b,a), scarto = Math.acos(limita((h - margine) / r, -1, 1))
   const dietro = limita(fondo-scarto,MIN,MAX)
   const altezza = h-a*Math.cos(piega)-b*Math.sin(piega)
   piega += (dietro-piega)*Math.max(punta,limita(1-altezza/.035,0,1))
