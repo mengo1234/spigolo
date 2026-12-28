@@ -6,6 +6,8 @@ import { B } from './movimenti.js'
 import { Moto, gira, lim, percepisci, percetto, rumoreDi, sale, verso, vistaLibera } from './percezione.js'
 import { Memoria, chiE } from './memoria-incontri.js'
 import { avvisa, insieme } from './compagnia.js'
+import * as Pericolo from './pericolo.js'
+const { PERICOLO } = Pericolo
 
 /** Metri e secondi. attento: da qui in poi ci si pensa; corpo: due persone in piedi non stanno mai più vicine di così; lontano: quanto ci si sposta al massimo dal proprio posto. */
 export const MISURE = { attento: 7, corpo: 0.6, comodo: 1.12, lontano: 2.4, passo: 0.5, accelera: 3.2, calma: 11 }
@@ -78,17 +80,34 @@ function scampo(P, p, S, l) {
 }
 
 // ───────── A ogni passo di quella persona
+/** Il suo copione; se il pericolo lo sente con le sue orecchie, non glielo dice il traffico. */
+function copione(P, p, dt) { const T = PERICOLO.attivo && p.gruppo.nome === 'paese' ? P.mondo?.paese?.traffico : null; if (!T) return p.d.recita(p, dt, P); const a = T.pericolo, b = T.allarme; T.pericolo = T.allarme = null; try { return p.d.recita(p, dt, P) } finally { T.pericolo = a; T.allarme = b } }
+/** Ha sentito qualcosa (pericolo.js): si ferma, cerca con gli occhi, ascolta, si allontana, o tira il fiato. */
+const DETTO = { gela: 'ha sentito un colpo: si ferma', cerca: 'cerca da dove viene', ascolta: 'resta in ascolto', allontana: 'se ne va dalla parte opposta', sollievo: 'non era niente' }
+function allerta(P, p, S, A, dt) {
+  const c = p.corpo, t = tratti(p), nuova = S.modo !== 'allerta' || S.fase !== A.fase; S.da += dt; S.occhiata -= dt; for (const n in S.pausa) S.pausa[n] -= dt
+  if (nuova) { S.fase = A.fase; S.meta = null; S.corre = 0; if (S.modo !== 'allerta' && !S.casa && p.d.capo === undefined && !S.va) S.casa = { x: c.x, z: c.z, giro: c.giro, n: p.m.n }; S.modo = ''; cambia(P, p, S, 'allerta', DETTO[A.fase]) }
+  if (A.nuovo === 'sussulto') gesto(S, 'sussulto', 0.5, 1.5)
+  // gli occhi: prima da dove le sembra, poi di qua e di là quanto è incerta; se ha visto, fissi lì
+  const cerca = A.fase === 'cerca' ? (0.25 + A.sbaglio) * Math.sin(A.t * 2.1 + p.seme) : A.fase === 'ascolta' ? 0.3 * A.sbaglio * Math.sin(A.t * 0.9 + p.seme) : 0, a = A.a + (A.visto ? 0 : cerca), l = Math.max(4, Math.min(A.d, 30))
+  S.mira = { x: c.x + Math.sin(a) * l, z: c.z + Math.cos(a) * l }; S.miraT = 0.3; S.miraDi = 'rumore'; S.ritmo = A.fase === 'gela' || A.fase === 'cerca' ? 0 : A.fase === 'ascolta' ? 0.25 : 1
+  if (A.fase === 'sollievo') { S.verso = null; return }
+  S.verso = A.fase === 'gela' ? null : A.a
+  if (A.fase === 'allontana' && p.d.capo === undefined) { S.corre = 1 + 0.7 * A.paura; S.verso = null; if (Math.sin(A.t * 1.3 + p.seme) < 0.55) { S.mira = null } // cammina svelta e ogni tanto si volta
+    if (!S.meta || S.da > 0.6 && Math.hypot(S.meta.x - c.x, S.meta.z - c.z) < 0.5) { S.meta = null; for (const s of [0, 0.5, -0.5, 1, -1, 1.45, -1.45]) { const v = A.a + Math.PI + s * (p.seme % 2 ? 1 : -1); if (libero(P, p, v, 1.2)) { S.meta = { x: c.x + Math.sin(v) * 1.2, z: c.z + Math.cos(v) * 1.2 }; S.passi = v; break } } if (!S.meta) S.verso = A.a } else S.verso = S.passi }
+}
 /** Il copione di p con te attorno. Da chiamare al posto di `d.recita(p, dt, P)`. */
 export function recita(P, p, dt) {
   const d = p.d, c = p.corpo, g = p.gruppo, dx = g.eroe.x - c.x, dz = g.eroe.z - c.z; let S = STATI.get(p)
   const vicino = dx * dx + dz * dz < MISURE.attento * MISURE.attento
-  if (!vicino && !S?.vivo) return d.recita(p, dt, P)
-  if (p.rif.stato !== 'festa' || p.allarme || p.m.riparo || c.nuovo) { if (S) lascia(S); return d.recita(p, dt, P) } // un pericolo vero, o appena comparsa
+  const teme = PERICOLO.attivo; if (teme) Pericolo.iscrivi(P, p, API); const desta = teme && Pericolo.desta(p)
+  if (!vicino && !S?.vivo && !desta) return copione(P, p, dt)
+  if (p.rif.stato !== 'festa' || p.allarme || p.m.riparo || c.nuovo) { if (S) lascia(S); return copione(P, p, dt) } // un pericolo vero, o appena comparsa
   if (!S) STATI.set(p, S = nuovo(p))
   if (!S.vivo) { S.vivo = true; S.dir = c.giro; S.incontro = false; S.contato = false; S.via = 9; S.tensione = Math.max(S.tensione, 0.6 * mondoDi(P).memoria.fastidio(chiE(p), P.t)) }
-  sente(P, p, S, dt); avvisa(API, P, p, S, dt); if (S.mira && (S.miraT -= dt) <= 0) S.mira = null; decide(P, p, S, dt)
+  sente(P, p, S, dt); avvisa(API, P, p, S, dt); if (S.mira && (S.miraT -= dt) <= 0) S.mira = null; const A = teme ? Pericolo.segue(P, p, API, dt, motoTuo(P, g)) : null; if (A?.fugge) { Pericolo.lascia(p, A); lascia(S); p.allarme = { fra: 0 }; g.calma = Math.min(g.calma, 1); return copione(P, p, dt) } if (A) allerta(P, p, S, A, dt); else { if (S.modo === 'allerta') { S.meta = null; S.corre = 0; S.verso = null; riprende(P, p, S, 'era passata: riprende') } decide(P, p, S, dt) }
   const v = d.passo, x = c.x, z = c.z, a = c.giro; if (v !== undefined) d.passo = v * S.ritmo; if (S.ritmo < 0.9 && p.m.fermoDa) p.m.fermoDa = 0 // la trattengo io: non è arrivata
-  try { d.recita(p, dt, P) } finally { if (v !== undefined) d.passo = v }
+  try { copione(P, p, dt) } finally { if (v !== undefined) d.passo = v }
   if (p.rif.stato !== 'festa' || p.allarme || p.m.riparo || c.nuovo) return lascia(S)
   const K = g.gente[d.capo]?.corpo; if (S.via > 1) S.resta = false; else if (S.modo !== 'vita') S.resta = true; if (K && S.resta && S.modo !== 'attende' && Math.hypot(K.vx || 0, K.vz || 0) < 0.25 && Math.hypot(x - K.x, z - K.z) < 1.5) { c.x = x; c.z = z; c.vx = c.vz = 0 } // chi accompagna tornerebbe davanti al suo, cioè addosso a te: finché ci sei resta dov'è
   S.passo = Math.hypot(c.vx || 0, c.vz || 0); if (S.passo > 0.25) S.rotta = Math.atan2(c.vx, c.vz) // quello che vuole il copione, prima dei miei decimetri
@@ -262,4 +281,4 @@ function mostra(P, p, S, dt) {
 }
 
 /** Quello che di qui serve a compagnia.js. */
-const API = { SA, statoDi, tratti, eta: (p) => tratti(p).eta, cambia, riprende, occupato, libero, gesto, alto, voltata: (p) => ((p.corpo.X[B.ty] || 0) + (p.corpo.X[B.sy] || 0)) / G }
+const API = { SA, statoDi, tratti, eta: (p) => tratti(p).eta, cambia, riprende, occupato, libero, gesto, alto, sguardo: (p) => (p.corpo.X[B.gx] || 0) / G, voltata: (p) => ((p.corpo.X[B.ty] || 0) + (p.corpo.X[B.sy] || 0)) / G }
