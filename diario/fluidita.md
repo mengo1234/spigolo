@@ -364,6 +364,102 @@ Dettaglio nelle sole viste in cui cambia il conteggio. Le ultime due colonne rip
 - Superati `giacche-di-riserva`, `neve-npc`, `giacche-pista`, `passate-svelte`, `fasce-gente`, `gente-campo`, `ordine-triangoli`, `rocce-piano`, `natura-3d`, `impostazioni`, `una-copia` con `--expose-gc` e `impostazioni-gioco` sul Mac. Una prova aggiuntiva, `cappucci-giacca.mjs`, si ferma alla riga 44 con identico errore su `fc400c49` e sulla variante. Va verificata a parte l'intersezione della fodera con il bordo alla nuca.
 - A persone: nel prototipo `src/persone.js` aggancia `src/giacche-di-riserva.js` solo in `costruisci()`. La versione di gioco conserva il codice iniziale. Per proseguire servono i tempi sulla Radeon 890M, comprese le pause durante l'arrivo delle geometrie.
 
+## Ultra, conservare il canale alfa sui bordi del 28 dicembre 2026
+
+**Mac virtuali di GitHub, ANGLE Metal.** Per i 45 FPS sul PC con Radeon 890M a 28 W servono misure di 22,22 ms o meno sia sulla GPU sia sulla CPU di quel PC. Questi tempi sono del Mac.
+
+Alla festa e nel bosco i materiali opachi con bordi sfumati, fra cui corpi e chiome, usano le impostazioni `BORDI` di `src/paesaggio-misure.js`. L'alfa decide quanti dei quattro campioni coprire. Sui campioni coperti si vuole il colore nuovo e il vecchio valore di alfa, quello letto per i riflessi. Ho confrontato due modi di ottenerli.
+
+- **A, iniziale.** La scheda combina il nuovo colore moltiplicato per 1 con il vecchio moltiplicato per 0. Per l'alfa fa il contrario.
+- **B, prova.** La scheda scrive solo rosso, verde e blu, senza mescola. La maschera protegge l'alfa. Lo stesso stato resta valido per più disegni consecutivi. Ombre, vetri, materiali con mescola diversa e bersagli che non hanno quattro campioni seguono il percorso iniziale.
+
+In Node, con la classe WebGLState di Three e un registro al posto del driver, il numero di comandi di stato per 128 oggetti consecutivi fra due oggetti opachi comuni passa da 6 a 4. La prova copre anche il ripristino prima di vetri, pulizia, blocco e azzeramento delle maschere, cambio del bersaglio, eccezioni e rimozione dell'innesto. Nella verifica separata in Mesa software con quattro campioni, uno, quattro e sedici strati sovrapposti, sia in RGBA8 sia in RGBA16F, coincidono tutti i canali dei 983.040 pixel risolti. La verifica riguarda la composizione fra strati e non misura la velocità.
+
+[Confronto WebGL](https://github.com/mengo1234/spigolo/actions/runs/52380746932), base `1e204c16`, ramo di sola misura `claude/fluido-codex-ultra56`, prototipo `7b89413e`, copione `66fc8e7d`. Il copione `prove/bordi-mac.mjs` usa il gioco di `giro-fluido` nella stessa scheda, Ultra, 2560×1365, quattro campioni e upscaling spento. Per ogni luogo misura tre serie A B B A con dieci secondi a tratto. La tabella riporta le mediane delle letture A e B. Tra parentesi il numero di serie complete.
+
+| Luogo | GPU ms | CPU ms | FPS | FPS dell’1% più lento |
+|---|---:|---:|---:|---:|
+| Festa (2) | 261,30 → 199,17 | 108,65 → 111,55 | 3,47 → 4,16 | 2,03 → 2,39 |
+| Bosco (3) | 149,60 → 87,77 | 37,45 → 36,40 | 6,07 → 10,02 | 2,46 → 3,26 |
+| Stazione (3) | 124,06 → 95,28 | 47,10 → 36,50 | 7,03 → 9,16 | 3,93 → 4,37 |
+| Saxner (3) | 79,92 → 79,45 | 42,00 → 49,00 | 7,70 → 7,88 | 2,04 → 3,09 |
+
+Tempi GPU in ms e FPS nelle singole serie in movimento, in ordine di esecuzione.
+
+| Luogo | Giro | A1 | B1 | B2 | A2 |
+|---|---:|---:|---:|---:|---:|
+| Festa | 2 | 244,45 / 3,70 | 198,02 / 4,38 | 199,08 / 3,99 | 268,04 / 2,56 |
+| Festa | 3 | 260,48 / 3,47 | 199,26 / 4,32 | 204,01 / 3,87 | 262,12 / 3,47 |
+| Bosco | 1 | 143,26 / 5,72 | 85,96 / 8,62 | 93,75 / 4,85 | 149,14 / 6,08 |
+| Bosco | 2 | 149,43 / 6,05 | 87,42 / 10,14 | 86,99 / 11,39 | 150,95 / 6,53 |
+| Bosco | 3 | 149,76 / 6,62 | 88,12 / 11,24 | 90,67 / 9,90 | 151,35 / 6,06 |
+
+Durata dei fotogrammi peggiori e memoria JavaScript di fine tratto misurata con Chrome. La memoria esclude le risorse della GPU.
+
+| Luogo | Mediana dei massimi, ms | Peggiore, ms | JS mediano, MB | JS massimo, MB |
+|---|---:|---:|---:|---:|
+| Festa | 492,75 → 423,00 | 1169 → 503 | 2176,00 → 2210,50 | 2293 → 2327 |
+| Bosco | 418,80 → 418,55 | 1293 → 1055 | 1720,00 → 1713,50 | 1778 → 1771 |
+| Stazione | 255,30 → 232,80 | 1439 → 567 | 1726,00 → 1744,00 | 1800 → 1922 |
+| Saxner | 533,65 → 325,65 | 900 → 600 | 1812,50 → 1804,00 | 1882 → 1875 |
+
+A scena ferma ho alternato 25 coppie A/B e B/A per serie. Differenza B meno A, in ms GPU. Mediana e intervallo dal primo al terzo quartile. Un valore negativo indica B più veloce.
+
+| Luogo | Serie 1 | Serie 2 | Serie 3 |
+|---|---:|---:|---:|
+| Festa | -59,73 [-62,07 … -50,21] | -69,83 [-77,01 … -63,04] | -69,13 [-71,44 … -62,34] |
+| Bosco | -50,71 [-54,04 … -43,17] | -54,17 [-57,41 … -49,99] | -53,58 [-58,50 … -49,66] |
+| Stazione | -28,19 [-32,56 … -25,68] | -28,21 [-34,60 … -22,20] | -27,96 [-29,46 … -25,37] |
+| Saxner | 0,78 [-1,42 … 3,58] | -0,54 [-2,89 … 2,77] | -0,57 [-2,65 … 1,00] |
+
+Confronto RGBA sulla tela WebGL prima della compressione JPEG. Sullo stesso istante confronto A/B/A, fermo e in movimento. Ogni terna indica il numero di pixel differenti su 3.494.400, quelli che cambiano di oltre tre livelli e il massimo scarto su 255.
+
+| Luogo | Foto | A/B | Controllo A/A | Alfa diversi A/B |
+|---|---:|---:|---:|---:|
+| Festa | fermo | 798 / 90 / 133 | 105 / 17 / 101 | 0 |
+| Festa | moto | 668 / 111 / 128 | 168 / 23 / 39 | 0 |
+| Bosco | fermo | 22.512 / 1512 / 103 | 6000 / 826 / 70 | 0 |
+| Bosco | moto | 25.836 / 1664 / 109 | 7068 / 890 / 109 | 0 |
+| Stazione | fermo | 2832 / 177 / 141 | 70 / 5 / 72 | 0 |
+| Stazione | moto | 5334 / 413 / 203 | 121 / 7 / 47 | 0 |
+| Saxner | fermo | 15 / 0 / 1 | 14 / 0 / 1 | 0 |
+| Saxner | moto | 204 / 1 / 9 | 207 / 4 / 10 | 0 |
+
+Numero di triangoli e chiamate per ciascuna terna. Per B si contano inoltre le applicazioni della maschera ai materiali e i relativi blocchi consecutivi.
+
+| Luogo | Foto | Triangoli A/B/A | Chiamate A/B/A | Materiali | Blocchi |
+|---|---:|---:|---:|---:|---:|
+| Festa | fermo | 12.354.168 / 12.311.328 / 12.285.277 | 1061 / 1061 / 1061 | 145 | 7 |
+| Festa | moto | 12.557.259 / 12.557.259 / 12.557.259 | 1087 / 1087 / 1087 | 145 | 7 |
+| Bosco | fermo | 3.948.660 / 3.948.660 / 3.948.660 | 468 / 468 / 468 | 98 | 5 |
+| Bosco | moto | 4.013.750 / 4.013.750 / 4.013.750 | 503 / 503 / 503 | 96 | 5 |
+| Stazione | fermo | 7.284.234 / 7.284.234 / 7.284.234 | 544 / 544 / 544 | 67 | 5 |
+| Stazione | moto | 7.250.812 / 7.250.812 / 7.250.812 | 532 / 532 / 532 | 68 | 5 |
+| Saxner | fermo | 2.076.481 / 2.076.481 / 2.076.481 | 260 / 260 / 260 | 40 | 4 |
+| Saxner | moto | 2.530.586 / 2.530.586 / 2.530.586 | 403 / 403 / 403 | 66 | 5 |
+
+### Interpretazione e limiti
+
+Nel bosco e alla stazione i tre confronti a scena ferma confermano il vantaggio anche limitando le coppie a quelle con lo stesso numero di triangoli e chiamate. Su 39 coppie così selezionate nel bosco le tre mediane sono −50,67, −54,00 e −54,28 ms. Su 56 alla stazione sono −26,18, −28,21 e −28,01 ms. A Saxner tutte le serie ferme scavalcano lo zero fra i due quartili, quindi non rivendico un guadagno su quel tratto. Resta il problema delle pause lunghe. Ad esempio, in B nel bosco il peggior fotogramma dura ancora 1.055 ms.
+
+Ho controllato i confronti anche in ritagli a piena risoluzione. Nel bosco e alla stazione le coppie mostrano le stesse sagome, ombre sulla neve, riflessi e trasparenze, compresi i rami sul cielo vicino alla cabina e alla segnaletica. I pixel RGB non coincidono. A/B cambia più di A/A, soprattutto lungo i contorni fini degli alberi. Nel bosco in moto lo scarto massimo fra canali mediato su tutto il fotogramma è circa 0,014 livelli su 255. In quella foto lo 0,048% dei pixel supera tre livelli. Gli zeri dell'alfa in tabella riguardano solo la tela finale. Il test indipendente su Mesa verifica anche l'alfa fra gli strati, ma non può certificare l'interno del bersaglio HDR sul Mac.
+
+Il [primo tentativo alla festa](https://github.com/mengo1234/spigolo/actions/runs/52380746932/job/162020338190) si è interrotto per l'uscita del processo GPU di Chrome con codice 6 e perdita del contesto WebGL. È accaduto durante A2, al ritorno al percorso iniziale dopo B1 e B2. Le prime letture A1, B1 e B2 avevano 4,91, 6,96 e 8,78 milioni di triangoli. Ho escluso questa serie incompleta. I log di ANGLE segnalavano già prima di B il superamento del limite della cache delle pipeline e il diario riporta perdite nello stesso luogo in prove precedenti. Questi indizi non bastano a stabilire la causa.
+
+La [ripetizione della sola festa](https://github.com/mengo1234/spigolo/actions/runs/52380746932/job/162034032161) si è conclusa senza un'altra perdita del contesto. Il primo B2 non ha restituito fotogrammi. Non è possibile escludere un blocco durante il caricamento. Ho escluso dalle mediane in movimento tutta la prima serie, compresi i suoi massimi. I passaggi 2 e 3 sono completi. Nelle tre serie separate a scena ferma il guadagno si conferma anche sulle 34 coppie con identico numero di triangoli e chiamate. Le mediane sono −53,73, −69,83 e −70,95 ms.
+
+Alla festa la foto in movimento ha lo stesso numero di triangoli in A/B/A. Da fermi il numero cambia anche al ritorno ad A, quindi il confronto statico non isola alla perfezione la sola modifica dei bordi. Ho controllato i pantaloni dei ballerini in controluce sulle scalette, i riflessi sugli abiti e l'ombra sotto la terrazza. Non ho rilevato un peggioramento visibile. I quattro fogli `bordi-{festa,bosco,stazione,saxner}.jpg` conservano coppie a piena risoluzione. Rimangono da verificare la stabilità su un Mac fisico, il comportamento della Radeon 890M a 28 W e i 45 FPS. Le misure sul Mac virtuale non raggiungono 45 FPS in nessuna delle quattro scene.
+
+### Ambito e ripetizione
+
+A scena: due righe in `src/scena.js` richiamano `src/bordi-rgb.js` dopo il riconoscimento del dispositivo. L'attivazione automatica è circoscritta a Chrome desktop con ANGLE Metal e alla foto con quattro campioni, colore a mezza precisione e texture di profondità. La misura del ramo sperimentale usava il solo criterio dei quattro campioni. In gioco escludo le miniature e le foto secondarie. Dopo un cambio di bersaglio, il primo altro materiale o la prima cancellazione del colore ripristina la maschera normale. Nessun cambio a qualità, camera, movimento dei personaggi, shader o animazione degli alberi.
+
+Alla perdita del contesto WebGL i gestori si sganciano senza inviare comandi alla scheda grafica. Il nuovo stato WebGL non riusa quello precedente. Per l'eventuale ricarica della pagina prevista da `una-copia.js`, sulla stessa scheda del browser conservo un solo bit di stato in `sessionStorage`. Dopo una perdita riparte il percorso ordinario. Se la memoria è bloccata al primo avvio, resta il percorso ordinario. Se il permesso viene revocato a gioco in corso, lo sgancio funziona ma non è garantita la conservazione del bit.
+
+Le prove `bordi-rgb`, `passate-svelte`, `fasce-gente`, `gente-campo`, `ordine-triangoli`, `rocce-piano`, `natura-3d`, `impostazioni` e `una-copia` sono passate con `node --expose-gc` sul prototipo e sul ramo di integrazione. La prova `impostazioni-gioco` è passata sul Mac nel gruppo Saxner. I limiti aggiuntivi di attivazione, il ripristino dopo perdita e i casi di memoria bloccata sono verificati in Node. Le misure Mac riguardano il prototipo.
+
+Sul PC con Radeon la variante resta confinata alle prove. Per misurarla, dal Git Bash nella copia di lavoro, riservare il turno della scheda e avviare Vite sulla porta 5410. Aprire un solo Chrome con `PORTA=5410 APRE=ultra node prove/giro-fluido.mjs apri`. Nella seconda shell usare `PORTA=5410 node prove/bordi-mac.mjs serie bosco`. Lo stesso copione accetta `festa`, `stazione` e `saxner`. Numeri e foto si trovano sotto `prove/uscite/fluido/`. Alla fine chiudere con `PORTA=5410 node prove/giro-fluido.mjs chiudi`, arrestare Vite e rilasciare il turno.
+
 ## iPhone: si carica e poi cade (28 dicembre 2026) — APERTO
 
 - L'utente: su iPhone il gioco si carica e poi cade; sul Pixel 10 Pro XL l'immagine sembra sgranata.
