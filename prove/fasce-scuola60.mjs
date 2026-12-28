@@ -1,0 +1,60 @@
+// Posizione del gruppo disegnato su Saxner II. La camera passa più volte
+// fra le fasce. Le decisioni rallentano anche se il browser disegna a 60 Hz.
+import assert from 'node:assert/strict'
+import { Scene, Vector3 } from 'three'
+import { readFileSync } from 'node:fs'
+import { registerHooks } from 'node:module'
+import { pista56 } from './pista56-copione.js'
+
+// git show 7d16bf23:src/scuola-sci.js | node prove/fasce-scuola60.mjs --prima
+const prima = process.argv[2] === '--prima'
+if (prima) {
+  const source = readFileSync(0)
+  registerHooks({ load(url, ctx, next) {
+    const r = next(url, ctx)
+    return url.endsWith('/src/scuola-sci.js') ? { ...r, source } : r
+  } })
+}
+const { banco } = await import('./gente-scende.mjs')
+const { Classe } = await banco.usa('scuola-sci.js')
+const { metti, qualita } = await banco.usa('qualita.js')
+const via = banco.percorsi.find(p => p.nome === 'Saxner II')
+for (const livello of ['media','ultra']) for (const intervalli of [[1/60],[1/12],[.012,.09,.04,.034,.08,.019]]) {
+  metti(livello)
+  for (const f of qualita.avvisi()) f()
+  const A = new banco.AltriSciatori({ scena: new Scene(), percorsi: [via], quanti: 1, altezza: banco.altezza })
+  A.corpi.Q.quanti = 0
+  await new Promise(r=>setImmediate(r))
+  const { n, passo } = pista56(A, 150)
+  n.ruolo = 'allievo'
+  const m = { ...n, s: 80, v: 4.3, vc: 4.3, stato: 'scia', vivo: true }
+  ;[m.x,m.z] = A.dove(m,m.s)
+  const K = new Classe({G:A}, 'grandi', m, [n])
+  K.avvia()
+  n.fuori = 0
+  const p = new Vector3()
+  let picco = 0, cambio = 0, velocita = 0, passaggi = 0
+  for (let t=0,i=0;t<30;i++) {
+    const dt = intervalli[i % intervalli.length]
+    t += dt
+    m.s += m.vc * dt
+    ;[m.x,m.z] = A.dove(m,m.s)
+    K.punto(m.x,m.z,m.s)
+    p.copy(n.g.position)
+    // Ferma per un secondo la classe con un ostacolo apparso quando
+    // le decisioni sono diradate. Poi riprendi la discesa.
+    if (t >= 11.6 && t < 12.6) { n.turno = 0; n.ostacolo = true; n.passaDi = 1; n.steso = 0 }
+    else if (t >= 12.6 && t < 12.9) n.ostacolo = false
+    const lontano = !!n.va
+    passo(dt, 5 + 72.5*(1+Math.cos(2*Math.PI*t/6)))
+    if (t<1) continue
+    const l = p.distanceTo(n.g.position)
+    assert.ok(Number.isFinite(l))
+    picco = Math.max(picco,l)
+    velocita = Math.max(velocita,l/dt)
+    if (lontano !== !!n.va) { passaggi++; cambio = Math.max(cambio,l) }
+  }
+  console.log(livello,intervalli.length===1 ? 1/intervalli[0] : 'misti',{passaggi,picco,cambio,velocita})
+  assert.ok(passaggi >= 8)
+  if (!prima) assert.ok(velocita < 8, "picco in m/s " + velocita)
+}
