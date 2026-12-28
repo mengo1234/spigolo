@@ -6,6 +6,7 @@ Più lavori vanno avanti insieme, ognuno sul suo ramo. Che cosa c'è da fare sta
 
 - Chat locale Windows e suoi agenti — protagonista, corpo, abiti, volti, capelli, mani, scarpe, attrezzatura e materiali dei personaggi. Anche strumenti di confronto, viste e lavorazioni Blender.
 - Chat cloud e suoi agenti — raccordi della folla, continuità del movimento fra distanze, rendering condiviso della scena, prestazioni e stabilità sui telefoni. Restano qui il movimento della fauna e le misure già in corso.
+- Cloud, giro 59. Wald verifica e raccorda il rientro in fila in src/scuola-sci.js (codex/fila59). Streetview segue il pendolo e la continuita della cupola in src/impianti.js e src/veicoli.js (codex/pendolo59). Posate verifica il passaggio dalla ronda alla caccia in src/pattuglia.js e src/carabinieri.js (codex/ronda59). Modelli e materiali restano a Windows.
 - Cloud, Wald su codex/raccordo-folla58, gestione del tempo e raccordo in Persone.muovi di src/persone.js. Le animazioni dei singoli gesti e gli abiti restano alla chat Windows.
 - Cloud, Posate su codex/luce-mobili58, solo coordinate della patina nel ramo MOSSO di src/luce.js.
 - Cloud, Streetview su codex/ultra56, modulo bordi-rgb.js e due righe di avvio in scena.js per la copertura su Metal desktop.
