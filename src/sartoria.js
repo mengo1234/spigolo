@@ -80,28 +80,48 @@ function taglioCalzoni(q) {
   // vicino al bacino. Stima la quota indossata solo per ripartire i pesi.
   const salita = G(x, 0, .062) * S(.424, .539, y) * (1 - S(.597, .789, y))
   const quota = y + .183 * salita
-  const presa = S(.31, .39, y) * (1 - S(.702, .81, y))
+  const pannello = S(.31, .39, y) * (1 - S(.702, .81, y))
     * (1 - S(.118, .168, x) * S(.54, .60, y))
     * Math.max(1 - S(-.047, .040, z), S(.58, .66, y))
-  if (!presa) return
+  // Anche sul davanti il centro del cavallo è tela libera. Due punti
+  // adiacenti non devono essere tirati da femori quasi contrapposti.
+  const centro = (1 - S(.002, .025, x)) * S(.49, .55, y) * (1 - S(.62, .68, y))
+  // Sotto la cintura le due metà della cucitura risalgono insieme.
+  const vita = (1 - S(.010, .066, x)) * S(.71, .772, y) * (1 - S(.793, .852, y))
+  const presa = Math.max(pannello, vita)
+  if (!presa && !centro) return
   const femore = lato > 0 ? 2 : 6, altro = 8 - femore
   const tibia = 1 - S(.311, .685, quota)
-  const bacino = .47 * S(.63, .902, quota)
+  const bacino = .47 * S(.63, .902, quota) + .086 * vita
   const ponte = .5 * (1 - S(0, .069, x)) * S(.54, .69, quota)
-  // Quattro canali. Sopra la fine della transizione tibia-femore
-  // torna disponibile il canale della schiena. Il resto va al femore.
-  const ids = [femore, y > .69 ? 1 : femore + 1, altro, 0]
-  const pesi = [0, tibia, (1 - tibia - bacino) * ponte, bacino]
-  let resto = 255
-  for (let i = 1; i < 4; i++) {
-    let prima = 0
-    for (let j = 0; j < 4; j++) if (q.o[j] === ids[i]) prima += q.w[j]
-    pesi[i] = Math.min(resto, Math.round(prima * (1 - presa) + 255 * pesi[i] * presa))
-    resto -= pesi[i]
+  // Mescolare per osso prima di scegliere i quattro canali. Il cambio
+  // di quota non deve scambiare di colpo tibia e schiena o cancellare
+  // il peso originario della schiena al limite esterno della correzione.
+  const diviso = (1 - tibia - bacino) * ponte
+  const ids = [femore, femore + 1, altro, 0]
+  const pesi = [1 - tibia - bacino - diviso, tibia, diviso, bacino]
+  for (let i = 0; i < 4; i++) pesi[i] *= 255 * presa
+  for (let i = 0; i < 4; i++) {
+    if (!q.w[i]) continue
+    const id = q.o[i], w = (1 - presa) * q.w[i], j = ids.indexOf(id)
+    if (j < 0) { ids.push(id); pesi.push(w) }
+    else pesi[j] += w
   }
-  pesi[0] = resto
-  q.o = ids
-  q.w = pesi
+  if (centro) {
+    const scambio = (pesi[0] - pesi[2]) * .5 * centro
+    pesi[0] -= scambio
+    pesi[2] += scambio
+  }
+  const ordine = ids.map((_, i) => i).sort((a,b) => pesi[b] - pesi[a] || ids[a] - ids[b])
+  let somma = 0
+  for (let i = 0; i < 4; i++) somma += pesi[ordine[i]]
+  let resto = 255
+  for (let i = 3; i >= 0; i--) {
+    const j = ordine[i]
+    q.o[i] = ids[j]
+    q.w[i] = i ? Math.round(255 * pesi[j] / somma) : resto
+    resto -= q.w[i]
+  }
 }
 // Il guscio resta teso sopra la spalla e la punta del gomito.
 // Sul lato interno il tessuto si raccoglie in due pieghe oblique,
