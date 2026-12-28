@@ -165,29 +165,44 @@ export class Telo {
   /** a: quanto è gonfio (0–1,1). steso: quanto è già a terra. (vx, vz): verso cui il vento lo adagia. suolo(x, z): neve, nelle coordinate del telo. giro: quello della cassa, per gli anelli delle funi. D: quanto è lontano chi guarda. */
   aggiorna(a, steso, vx, vz, suolo, t, giro = 0, D = 20) {
     if (this.fermo && steso >= 1) { this.tubi(D); return }
-    if (steso > 0) suolo = this.rilievo(suolo, vx, vz)
+    const A = this.fissi ?? this.prepara(); if (steso > 0) { suolo = this.rilievo(suolo, vx, vz); if (!A.l1) this.piega(vx, vz) }
     const P = this.p.array, q = max(0.02, min(1.12, a)), respiro = 1 + 0.022 * sin(t * 2.3) * q, R = (0.35 + 3.75 * q ** 0.75) * respiro, H = (5.2 - 2.55 * min(1, q)) * (2 - respiro), L = TELO.funi - (1 - min(1, q)) * 1.2, l = hypot(vx, vz) || 1, wx = vx / l, wz = vz / l
-    const ang = liscio(0, 0.62, steso) * PI / 2, piatto = liscio(0.30, 1, steso), sa = sin(ang), ca = cos(ang), basso = cos(1.51)
-    for (let i = 0; i < VERT; i++) {
-      const [an, v, f, gobba, s, orlo] = this.U[i], r = R * sin(f) * (1 - 0.012 * orlo) * (1 - 0.03 * v + 0.085 * v * q * gobba) * (1 + 0.02 * sin(t * 9 + an * 3) * v * q), y0 = L + H * (cos(f) - basso) + 0.17 * v * v * (1 - gobba) * q + 0.075 * orlo + (1 - min(1, q)) * 0.25 * sin(an * 5 + t * 14) * v, X = r * cos(an), Z = r * sin(an); let x = X, y = y0, z = Z
+    const ang = liscio(0, 0.62, steso) * PI / 2, piatto = liscio(0.30, 1, steso), sa = sin(ang), co = cos(ang), basso = cos(1.51), s9 = sin(t * 9) * 0.02 * q, c9 = cos(t * 9) * 0.02 * q, molle = (1 - min(1, q)) * 0.25, s14 = sin(t * 14) * molle, c14 = cos(t * 14) * molle, vuota = 1 - 0.35 * steso
+    const { ca, sn, sf, cf, v, go, or, c3, s3, c5, s5, l1, w1, h1, h2, cw, kw } = A
+    for (let i = 0, o = 0; i < VERT; i++, o += 3) {
+      const V = v[i], r = R * sf[i] * (1 - 0.012 * or[i]) * (1 - 0.03 * V + 0.085 * V * q * go[i]) * (1 + (s9 * c3[i] + c9 * s3[i]) * V), y0 = L + H * (cf[i] - basso) + 0.17 * V * V * (1 - go[i]) * q + 0.075 * or[i] + (s14 * c5[i] + c14 * s5[i]) * V; let x, y, z
       if (steso > 0) { // cede sottovento: la calotta si rovescia attorno alla cassa, il lato di sopra ricade su quello di sotto e resta un lenzuolo pieghettato con una sacca d'aria che muore
-        const c = X * wx + Z * wz, k = X * wz - Z * wx; let lungo = y0 * sa + c * ca, alto = y0 * ca - c * sa, largo = k
-        if (piatto > 0) {
-          const su = 0.5 - 0.5 * c / (r || 1), lato = k / (r || 1), w = 2.75 * sin(min(1.5, v * 1.62 + 0.03)) ** 0.55 * min(1, 0.25 + 6 * v) * (1 + 0.10 * sin(an * 4 + 1) * v), L1 = 5.7 + (1 - v) ** 1.15 * 3.9 - 0.5 * lato * lato * (1 - v) + 0.06 * sin(lato * 4 + 1) * (1 - v) + (0.55 * sin(an * 2 + 0.7) + 0.28 * sin(an * 5) + 0.16 * (1 - gobba)) * v * v, W1 = lato * w + 0.35 * sin(L1 * 0.8) - 0.1
-          const piega = (0.15 * gobba + 0.10 * (0.5 + 0.5 * sin(W1 * 4.1 + 1.3 * sin(L1 * 0.9 + s))) ** 2 + 0.07 * (0.5 + 0.5 * sin(L1 * 3.1 + 2 * sin(W1 * 1.3)))) * (0.35 + 0.65 * v), sacca = 0.62 * (1 - 0.35 * steso) * Math.exp(-((L1 - 8.0) ** 2 * 0.55 + (W1 - 0.3) ** 2 * 0.8)), h = 0.03 + su * (0.06 + piega + sacca) * sqrt(max(0, 1 - lato * lato * 0.9))
-          lungo += (L1 - lungo) * piatto; largo += (W1 - largo) * piatto; const base = suolo(wx * lungo + wz * largo, wz * lungo - wx * largo); alto = max(base + 0.03 + su * 0.03, alto + (base + h - alto) * piatto)
-        }
-        x = wx * lungo + wz * largo; z = wz * lungo - wx * largo; y = piatto > 0 ? alto : max(alto, suolo(x, z) + 0.05)
-      }
-      P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z
+        const c = r * cw[i]; let lungo = y0 * sa + c * co, alto = y0 * co - c * sa, largo = r * kw[i]
+        if (piatto > 0) { lungo += (l1[i] - lungo) * piatto; largo += (w1[i] - largo) * piatto; x = wx * lungo + wz * largo; z = wz * lungo - wx * largo; const base = suolo(x, z); y = max(base + 0.045 - 0.015 * cw[i], alto + (base + h1[i] + h2[i] * vuota - alto) * piatto) }
+        else { x = wx * lungo + wz * largo; z = wz * lungo - wx * largo; y = max(alto, suolo(x, z) + 0.05) }
+      } else { x = r * ca[i]; y = y0; z = r * sn[i] }
+      P[o] = x; P[o + 1] = y; P[o + 2] = z
     }
-    this.p.needsUpdate = true; this.g.computeVertexNormals()
+    this.p.needsUpdate = true; this.luce()
     const F = this.nodi, cade = liscio(0.15, 0.8, steso), cg = cos(giro), sg = sin(giro) // tese in volo; a terra si adagiano sulla neve, un po' storte
     for (let s = 0; s < SPICCHI; s++) {
       const i = (s * RIGHE + SU) * FA * 3, px = P[i], py = P[i + 1], pz = P[i + 2], bx = 0.60 * sign(px * cg - pz * sg || 1), bz = 0.48 * sign(px * sg + pz * cg || 1), x0 = bx * cg + bz * sg, z0 = -bx * sg + bz * cg
       for (let k = 0; k <= NODI; k++) { const u = k / NODI, m = sin(PI * u) * cade * min(1, hypot(px - x0, pz - z0) / 7), x = px + (x0 - px) * u + m * 0.36 * sin(s * 2.4 + u * 5), z = pz + (z0 - pz) * u + m * 0.36 * cos(s * 1.7 + u * 4.4), o = (s * (NODI + 1) + k) * 3; let y = py + (0.94 - py) * u; if (cade && k && k < NODI) { const g = suolo(x, z) + 0.012; y = max(g, y + (g - y) * cade * min(1, (NODI - k) * 0.42) * min(1, k * 0.6)) } F[o] = x; F[o + 1] = y; F[o + 2] = z }
     }
     this.r = 0; this.tubi(D); this.fermo = steso >= 1
+  }
+  /** Quello che non cambia da un fotogramma all'altro: seni e coseni di ogni punto. */
+  prepara() { const A = this.fissi = {}, N = ['ca', 'sn', 'sf', 'cf', 'v', 'go', 'or', 'c3', 's3', 'c5', 's5']; for (const k of N) A[k] = new Float32Array(VERT); this.U.forEach(([an, v, f, gobba, , orlo], i) => { [cos(an), sin(an), sin(f), cos(f), v, gobba, orlo, cos(3 * an), sin(3 * an), cos(5 * an), sin(5 * an)].forEach((x, k) => { A[N[k]][i] = x }) }); return A }
+  /** Dove finirà ogni punto e quanto sta alto nelle pieghe: si decide una volta, quando tocca terra, col vento di quel momento. */
+  piega(vx, vz) {
+    const A = this.fissi, l = hypot(vx, vz) || 1, wx = vx / l, wz = vz / l; for (const k of ['l1', 'w1', 'h1', 'h2', 'cw', 'kw']) A[k] = new Float32Array(VERT)
+    this.U.forEach(([an, v, , gobba, s], i) => {
+      const c = cos(an) * wx + sin(an) * wz, lato = cos(an) * wz - sin(an) * wx, su = 0.5 - 0.5 * c, w = 2.75 * sin(min(1.5, v * 1.62 + 0.03)) ** 0.55 * min(1, 0.25 + 6 * v) * (1 + 0.10 * sin(an * 4 + 1) * v), L1 = 5.7 + (1 - v) ** 1.15 * 3.9 - 0.5 * lato * lato * (1 - v) + 0.06 * sin(lato * 4 + 1) * (1 - v) + (0.55 * sin(an * 2 + 0.7) + 0.28 * sin(an * 5) + 0.16 * (1 - gobba)) * v * v, W1 = lato * w + 0.35 * sin(L1 * 0.8) - 0.1
+      const piega = (0.15 * gobba + 0.10 * (0.5 + 0.5 * sin(W1 * 4.1 + 1.3 * sin(L1 * 0.9 + s))) ** 2 + 0.07 * (0.5 + 0.5 * sin(L1 * 3.1 + 2 * sin(W1 * 1.3)))) * (0.35 + 0.65 * v), orlo = sqrt(max(0, 1 - lato * lato * 0.9))
+      A.l1[i] = L1; A.w1[i] = W1; A.cw[i] = c; A.kw[i] = lato; A.h1[i] = 0.03 + su * (0.06 + piega) * orlo; A.h2[i] = su * 0.62 * Math.exp(-((L1 - 8.0) ** 2 * 0.55 + (W1 - 0.3) ** 2 * 0.8)) * orlo
+    })
+  }
+  /** Le normali di una griglia si sanno dai vicini: un quarto del costo di farle triangolo per triangolo. */
+  luce() {
+    const P = this.p.array, N = this.g.attributes.normal, n = N.array
+    for (let s = 0, i = 0; s < SPICCHI; s++) for (let j = 0; j < RIGHE; j++) { const su = j ? -FA * 3 : 0, giu = j < RIGHE - 1 ? FA * 3 : 0; for (let k = 0; k < FA; k++, i++) {
+      const o = i * 3, a = o + (k ? -3 : 0), b = o + (k < FA - 1 ? 3 : 0), c = o + su, d = o + giu, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[d] - P[c], vy = P[d + 1] - P[c + 1], vz = P[d + 2] - P[c + 2]; let x = vy * uz - vz * uy, y = vz * ux - vx * uz, z = vx * uy - vy * ux; const m = 1 / (sqrt(x * x + y * y + z * z) || 1); n[o] = x * m; n[o + 1] = y * m; n[o + 2] = z * m } }
+    N.needsUpdate = true
   }
   /** La neve sotto il telo si legge una volta sola, a maglie di sessanta centimetri: a terra i punti sono milletrecento e il rilievo vero costa. */
   rilievo(suolo, vx, vz) {

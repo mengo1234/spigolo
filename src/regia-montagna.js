@@ -11,6 +11,9 @@ import { Marmotta } from './montagna-marmotta.js'
 import { apriOfficina } from './aereo-officina.js'
 import { Lanterne } from './montagna-lanterne.js'
 import { Vassoi } from './montagna-vassoi.js'
+import { Atterraggio } from './montagna-atterraggio.js'
+import { Mongolfiera } from './montagna-mongolfiera.js'
+import { Nuvole } from './montagna-neve.js'
 import { Vie } from './montagna-vie.js'
 import { limita } from './aereo-volo.js'
 
@@ -39,7 +42,7 @@ export class Regia {
 /** L'aereo come evento della regia. Finisce quando la cassa è aperta o il lancio è saltato: le tracce restano ma non occupano la scena. */
 class EventoAereo {
   constructor(R) { this.R = R; this.id = 'aereo'; this.peso = 3; this.riposo = 1100; const { M } = R; this.luoghi = new Luoghi(M, (x, z, r) => R.occupa(x, z, r)); this.lavoro = this.luoghi.cerca(); this.fatti = []
-    this.E = new Aereo({ M, luoghi: this.luoghi, soffio: (x, z, h) => R.soffio(x, z, h), quota: (x, z) => M.altezza(x, z), caso: R.caso, manda: (t, d) => R.manda(t, d), gente: (x, z, r) => R.gente(x, z, r) }); this.scena = new ScenaAereo({ scena: R.scena, M, quota: (x, z) => M.altezza(x, z), polvere: R.polvere }) }
+    this.E = new Aereo({ M, luoghi: this.luoghi, soffio: (x, z, h) => R.soffio(x, z, h), quota: (x, z) => M.altezza(x, z), caso: R.caso, manda: (t, d) => R.manda(t, d), gente: (x, z, r) => R.gente(x, z, r) }); this.scena = new ScenaAereo({ scena: R.scena, M, quota: (x, z) => M.altezza(x, z), polvere: R.polvere, neve: R.neve }) }
   /** Le radure si cercano un millesimo per fotogramma, appena si entra. */
   prepara() { if (this.luoghi.finito) return true; const da = performance.now(); while (performance.now() - da < 1) if (this.lavoro.next().done) break; return this.luoghi.finito }
   get attivo() { return this.E.attivo || (this.E.vola && !this.E.rinuncia && this.E.s < 600) || (this.E.stato === 'aperto' && this.E.t < 30) }
@@ -55,10 +58,10 @@ class EventoAereo {
 export class RegiaMontagna {
   /** W: le Stranezze, che danno il passo e gli attrezzi (polvere, indizi, record). */
   constructor(W, { caso = Math.random } = {}) { apriOfficina();
-    Object.assign(this, { W, M: W.M, scena: W.scena, polvere: W.polvere, caso, S: null, A: null, G: null, k: {}, vie: new Vie(W.M) }); this.aereo = new EventoAereo(this); this.marmotta = new Marmotta(this); this.lanterne = new Lanterne(this); this.vassoi = new Vassoi(this)
-    this.eventi = [this.aereo, this.marmotta, this.lanterne, this.vassoi]; this.regia = new Regia(this.eventi, caso)
+    Object.assign(this, { W, M: W.M, scena: W.scena, polvere: W.polvere, caso, S: null, A: null, G: null, k: {}, vie: new Vie(W.M), neve: new Nuvole(W.scena, W.M) }); this.aereo = new EventoAereo(this); this.marmotta = new Marmotta(this); this.lanterne = new Lanterne(this); this.vassoi = new Vassoi(this); this.atterraggio = new Atterraggio(this); this.mongolfiera = new Mongolfiera(this)
+    this.eventi = [this.aereo, this.marmotta, this.lanterne, this.vassoi, this.atterraggio, this.mongolfiera]; this.regia = new Regia(this.eventi, caso)
     // la cassa posata è un ostacolo come gli altri: ci si ferma accanto, non ci si passa dentro
-    const { M } = this, urto = M.urto.bind(M); M.urto = (x, z) => { const p = this.aereo.E.pacco; return p?.terra && Math.abs(p.x - x) < 1 && Math.abs(p.z - z) < 1 ? [p.x, p.z] : urto(x, z) }
+    const { M } = this, urto = M.urto.bind(M); M.urto = (x, z) => { const p = this.aereo.E.pacco; return p?.terra && Math.abs(p.x - x) < 1 && Math.abs(p.z - z) < 1 ? [p.x, p.z] : this.atterraggio.urto(x, z) ?? this.mongolfiera.urto(x, z) ?? urto(x, z) }
     // il mondo va avanti anche mentre sei in seggiovia: il passo lo dà il mondo, non gli sci
     const aggiorna = M.aggiorna?.bind(M); if (aggiorna) M.aggiorna = (camera, sciatore, t) => { aggiorna(camera, sciatore, t); this.passo(Math.min(0.1, Math.max(0, t - (this.t0 ?? t))), camera); this.t0 = t }
     M.montagna?.butta(); M.montagna = this // si legge: aereo.E.volo dà posizione e velocità dell'aereo a chi fa il suono
@@ -86,6 +89,10 @@ export class RegiaMontagna {
     if (tipo === 'marmotta') { if (d.stato === 'passa' && this.k.puoToccare) A.avviso?.('È scappata la marmotta!', 'info', 2400); else if (d.stato === 'presa') { A.avviso?.(`Presa! +${d.premio}`, 'bene', 2200); if (!d.suonato) G?.scivola?.(900, 240, 3.2, 0.10, 'sawtooth') } else if (d.stato === 'trovata') A.avviso?.(`Ecco dov’era finita +${d.premio}`, 'info', 2400) }
     if (tipo === 'fiaccolata') { if (d.stato === 'accesa') A.suono?.nota?.([392, 440, 523, 587, 659, 784][d.n - 4] ?? 784, 0.8, 0.11); else if (d.stato === 'vola' && d.premio) A.avviso?.(`${d.n} lanterne in cielo +${d.premio}`, 'bene', 3000) }
     if (tipo === 'vassoio') { if (d.stato === 'preso') A.avviso?.('Portalo giù, senza strattoni', 'info', 3000); else if (d.stato === 'cade') A.suono?.nota?.(1900, 0.12, 0.10); else if (d.stato === 'consegnato') A.avviso?.(`${d.restano} bicchieri su 6 +${d.premio}`, 'bene', 2800); else if (d.stato === 'lasciato') A.avviso?.('Il vassoio torna al rifugio', 'info', 2000) }
+    if (tipo === 'aereo' && d.stato === 'lancia') this.scrivi = true // il pacco in volo si salva subito: chi chiude il gioco lo ritrova
+    if (tipo === 'atterraggio') { if (d.stato === 'tocca' && d.dist < 500 && this.k.interagisce && d.forza > 0.5) A.avviso?.('Un aereo sulla neve!', 'info', 2200); else if (d.stato === 'salutato') A.avviso?.(`Il pilota ti ha visto +${d.premio}`, 'bene', 2600); else if (d.stato === 'insieme') A.avviso?.(`Decollo in coppia! +${d.premio}`, 'bene', 2800); else if (d.stato === 'tracce') A.avviso?.(`Solchi di sci… larghissimi +${d.premio}`, 'info', 2600) }
+    if (tipo === 'mongolfiera') { if (d.stato === 'arriva') A.avviso?.('Una mongolfiera! Prendi la fune', 'info', 2800); else if (d.stato === 'presa') { A.avviso?.('Tienila: seguila, senza strappi', 'info', 2600); A.suono?.nota?.(330, 0.15, 0.1) } else if (d.stato === 'scappa') A.avviso?.('La fune è scappata', 'info', 1800); else if (d.stato === 'atterra') A.avviso?.(`A terra! +${d.premio}`, 'bene', 2800); else if (d.stato === 'sacco') A.avviso?.(`La zavorra della mongolfiera +${d.premio}`, 'info', 2400); if (['zavorra', 'sacco'].includes(d.stato)) this.scrivi = true }
+    if (tipo === 'bruciatore' && !d.suonato && S.d) { const l = Math.hypot(d.x - S.d.x, d.z - S.d.z), f = Math.max(0, 1 - l / 320) ** 2; if (f > 0.02) G?.soffio?.(420, 180, d.dura, 0.30 * f, { tipo: 'lowpass', attacco: 0.12 }) }
     if (d.premio > 0 && !d.preso) A.moneta?.(d.premio)
   }
   zona(d) { const { M } = this, c = this.dove ??= {}; if ((M.M?.rifugi ?? []).some((r) => Math.hypot(r.p[0] - d.x, r.p[1] - d.z) < 170)) return 'rifugio'; if (M.paese?.occupato(d.x, d.z)) return 'paese'; if (M.coperto(d.x, d.z) > 0.4) return 'bosco'; return M.piste.vicina(d.x, d.z, c).margine > -6 ? 'pista' : 'fuori' }
@@ -97,9 +104,9 @@ export class RegiaMontagna {
   passo(dt, camera) {
     const S = this.S; if (!S || !dt) return; if (this.vietato(S)) { if (!this.spento) { this.spento = true; this.regia.azzera() } return } this.spento = false
     if (!this.aereo.prepara()) return; const C = this.M.cielo, k = this.k, d = S.d, imp = this.impegnato(S), sale = !!S.giro.salita, mezzo = !!S.giro.mezzo
-    k.d = d; k.S = S; k.A = this.A; k.G = this.G; k.ora = C?.h ?? 12; k.tempo = C?.nome ?? 'sereno'; k.notte = C?.notte ?? 0; k.puo = !imp && !sale && !mezzo && !d.caduta && S.tempo > 20 && !this.W.impegnata?.(); k.puoToccare = !imp && !sale && !mezzo; k.interagisce = k.puoToccare && !d.aria && !d.caduta
+    k.d = d; k.S = S; k.A = this.A; k.G = this.G; k.ora = C?.h ?? 12; k.tempo = C?.nome ?? 'sereno'; k.notte = C?.notte ?? 0; k.puo = !imp && !sale && !mezzo && !d.caduta && S.tempo > 20 && !this.W.impegnata?.(); k.puoToccare = !imp && !sale && !mezzo; k.interagisce = k.puoToccare && !d.aria && !d.caduta; if (!this.regia.ora && this.aereo.attivo) this.regia.ora = this.aereo // un pacco ripreso dalla partita di prima
     if ((this.occhio = (this.occhio ?? 0) - dt) < 0) { this.occhio = 1; k.zona = this.zona(d) } this.regia.passo(dt, k)
-    for (const e of this.eventi) { e.passo(dt, k); e.disegna?.(dt, camera, k) }
+    for (const e of this.eventi) { e.passo(dt, k); e.disegna?.(dt, camera, k) } this.neve.passo(dt, camera)
     if (this.scrivi && this.A?.record) { this.scrivi = false; this.A.record.montagna = Object.fromEntries(this.eventi.filter((e) => e.salva).map((e) => [e.id, e.salva()])); this.A.salva?.() }
   }
   /** Per le prove e per chi racconta una storia: fa partire subito un evento, se qui si può. */

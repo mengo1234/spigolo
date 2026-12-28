@@ -5,10 +5,11 @@ import { maglia, scegli } from './aereo-materia.js'
 import { senzaPiede } from './luce.js'
 import { AZIONI, B } from './movimenti.js'
 import { liscio } from './aereo-volo.js'
+import { orlo } from './montagna-neve.js'
 const { PI, sin, cos, min, max, hypot, exp } = Math, LONTANO = 2300, SU = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion()
 
 export class ScenaAereo {
-  constructor({ scena, M, quota, polvere }) { Object.assign(this, { scena, M, quota, polvere, t: 0 }) }
+  constructor({ scena, M, quota, polvere, neve = null }) { Object.assign(this, { scena, M, quota, polvere, neve, t: 0 }) }
   maglia(g, ombra) { return maglia(g, ombra) }
 
   // ───────── L'aereo
@@ -21,7 +22,7 @@ export class ScenaAereo {
   volo(E, camera) {
     if (!E.vola) { if (this.nave) this.nave.visible = this.ombra.m.visible = false; return } if (!this.nave) this.crea()
     const a = E.volo, n = this.nave, D = hypot(a.x - camera.position.x, a.z - camera.position.z); n.visible = D < LONTANO; if (!n.visible) { this.ombra.m.visible = false; return }
-    scegli(this.fusto, F.aereo, hypot(D, a.y - camera.position.y), [55, 190]); const t = this.t; n.position.set(a.x, a.y + 0.18 * sin(t * 0.9) + 0.07 * sin(t * 2.7), a.z); n.rotation.set(-a.becco - 0.035 + 0.008 * sin(t * 1.7), a.muso + 0.01 * sin(t * 0.7), a.rollio + 0.022 * sin(t * 1.13) + 0.012 * sin(t * 2.9)); this.elica.rotation.z = t * 47 % (2 * PI) // l'aria mossa: mai fermo del tutto
+    scegli(this.fusto, F.aereo, hypot(D, a.y - camera.position.y), [55, 190]); const t = this.t; const su = this.aria = a.terra === undefined ? 1 : (this.aria ?? 1) + ((a.terra ? 0 : 1) - (this.aria ?? 1)) * 0.08, trema = (1 - su) * 0.006 * (a.gas ?? 0), basso = a.terra === undefined ? 1 : liscio(0, 25, a.y - this.M.grezza(a.x, a.z)); n.position.set(a.x, a.y + basso * (0.18 * sin(t * 0.9) + 0.07 * sin(t * 2.7)) + trema * sin(t * 61), a.z); n.rotation.set(-a.becco - 0.035 * basso + 0.008 * sin(t * 1.7) * su, a.muso + 0.01 * sin(t * 0.7) * su, a.rollio + su * (0.022 * sin(t * 1.13) + 0.012 * sin(t * 2.9)) + trema * sin(t * 53)); this.elica.rotation.z = (this.elica.rotation.z + (this.t - (this.te ?? this.t)) * (14 + 33 * (a.gas ?? 1))) % (2 * PI); this.te = this.t // l'aria mossa: mai fermo del tutto
     // chi pilota lavora di comandi: alettoni contro il rollio, equilibratore sul becco, timone in virata, e tutto trema un po'
     const C = this.mosso, dr = (a.rollio - (this.rollio0 ?? a.rollio)) * 24, dm = Math.atan2(sin(a.muso - (this.muso0 ?? a.muso)), cos(a.muso - (this.muso0 ?? a.muso))) * 30, q = [dr + 0.06 * sin(t * 2.9 + 1), a.becco * 1.2 + 0.05 * sin(t * 1.7), dm + 0.04 * sin(t * 1.3)]; this.rollio0 = a.rollio; this.muso0 = a.muso; for (let i = 0; i < 3; i++) C[i] += (max(-0.42, min(0.42, q[i])) - C[i]) * 0.12
     this.ali[0].rotation.x = C[0]; this.ali[1].rotation.x = -C[0]; this.coda.rotation.x = C[1]; this.timone.rotation.y = C[2]
@@ -37,7 +38,7 @@ export class ScenaAereo {
 
   // ───────── Il pacco
   apparecchia(E) {
-    const g = this.g = new THREE.Group(); g.name = 'pacco-aereo'; this.telo = new F.Telo(); this.appeso = new THREE.Group(); this.appeso.add(this.telo.m, this.telo.funi); this.corpo = new THREE.Group(); this.corpo.add((this.legni = this.maglia(F.cassa(1)))); this.tappo = this.maglia(F.coperchio()); this.tappo.position.y = 1.02; this.corpo.add(this.tappo); g.add(this.appeso, this.corpo); this.scena.add(g); this.di = E.id; this.cose = null; this.posato = false; this.alza = 0
+    const g = this.g = new THREE.Group(); g.name = 'pacco-aereo'; this.telo = new F.Telo(); this.appeso = new THREE.Group(); this.appeso.add(this.telo.m, this.telo.funi); this.corpo = new THREE.Group(); this.corpo.add((this.legni = this.maglia(F.cassa(1)))); this.tappo = this.maglia(F.coperchio()); this.tappo.position.y = 1.02; this.corpo.add(this.tappo); g.add(this.appeso, this.corpo); this.scena.add(g); this.di = E.id; this.cose = null; this.posato = this.floscio = false; this.zolle = null; this.alza = 0
   }
   viaMira() { this.mira?.togli(); this.mira = null; for (const m of this.paletti ?? []) m.removeFromParent(); this.paletti = null }
   sparecchia() { this.telo?.togli(); this.g?.removeFromParent(); this.viaMira(); this.scatole?.forEach((s) => s.geometry.dispose()); this.g = this.telo = this.cose = this.scatole = null; this.di = null }
@@ -50,7 +51,11 @@ export class ScenaAereo {
     this.corpo.quaternion.setFromEuler((this.eu ??= new THREE.Euler()).set(-az * 1.3, giro, ax * 1.3, 'XZY')).premultiply(Q.identity().slerp(Q2, pende))
     if (D < 420 || !this.telo.fermo) { const suolo = (a, b) => this.quota(q.x + a, q.z + b) - y + affonda, w = (p ?? T).aria ?? [0.8, -0.6]; this.telo.aggiorna(p ? p.telo : 1, steso, w[0], w[1], suolo, this.t, giro, D) }
     this.telo.funi.visible = D < 160
-    if (p?.terra && !this.posato) { this.posato = true; const v = min(1, p.colpo / 6); for (let i = 0; i < 46; i++) { const a = Math.random() * 6.28, r = 0.5 + 0.5 * Math.random(); this.polvere?.lancia(q.x + r * sin(a), y + 0.1, q.z + r * cos(a), sin(a) * 3.2 * v, 0.8 + 2.4 * Math.random() * v, cos(a) * 3.2 * v, i % 3 ? 0.16 : 0.55) } for (let i = 0; i < 9; i++) this.M.nevicata?.pesta?.(q.x + (i % 3 - 1), q.z + Math.floor(i / 3) - 1, 0.4) }
+    if (p?.terra && !this.posato) { this.posato = true; const v = min(1.3, 0.4 + p.colpo / 6); if (p.terra < 1) this.neve?.tonfo(q.x, y, q.z, 0.75, v, p.vx, p.vz); for (let i = 0; i < 9; i++) this.M.nevicata?.pesta?.(q.x + (i % 3 - 1), q.z + Math.floor(i / 3) - 1, 0.4) }
+    // la neve spinta via dall'urto resta attorno alla cassa, a zolle
+    if (p ? p.terra : true) { if (!this.zolle) { this.zolle = this.maglia(orlo(F.CASSA[0] + 0.1, F.CASSA[2] + 0.1, 0.24, 2)); this.corpo.add(this.zolle) } const k = p ? liscio(0, 0.25, p.terra) : 1; this.zolle.scale.set(0.8 + 0.2 * k, k, 0.8 + 0.2 * k); this.zolle.position.y = affonda }
+    // il telo che si affloscia spinge fuori l'aria: uno sbuffo lungo l'orlo, dove tocca
+    if (p?.terra && this.neve && steso > 0.18 && steso < 0.97) { const w = p.aria ?? [1, 0], l = hypot(w[0], w[1]) || 1, wx = w[0] / l, wz = w[1] / l, k = sin(PI * steso); for (const s of [-1, 1]) { const m = 5.6 + 4.2 * Math.random(), a = q.x + wx * m + wz * s * 2.7, b = q.z + wz * m - wx * s * 2.7; this.neve.striscio(a, this.quota(a, b), b, wz * s * 1.8, -wx * s * 1.8, 3, 42 * k * dt) } if (!this.floscio && steso > 0.45) { this.floscio = true; const a = q.x + wx * 8, b = q.z + wz * 8; this.neve.tonfo(a, this.quota(a, b), b, 1.8, 0.7, wx * 2, wz * 2) } }
     const u = this.alza = aperto ? min(1, (this.alza ?? 0) + (p ? dt * 1.4 : 1)) : 0; this.tappo.position.set(0.95 * liscio(0.2, 1, u), 1.02 + 0.55 * sin(PI * u) - 0.94 * u * u, 0.15 * u); this.tappo.rotation.z = -1.25 * liscio(0, 0.6, u) + 1.05 * liscio(0.6, 1, u)
     if (aperto) this.dentro(E, p, T, q)
   }
