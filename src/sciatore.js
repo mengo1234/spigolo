@@ -190,13 +190,24 @@ export class Sciatore {
   vesti(tipo, C) {
     this.atleta = new Atleta(tipo, C); this.gruppo.add(this.atleta.gruppo)
     for (const q of [this.torso, this.carre, this.collo, this.bacino, ...this.gambe, ...this.maniche, ...this.polsini]) q.m.visible = false // c'è la tuta modellata
-    this.gruppo.remove(this.zaino); this.metti(...ZAINI_DI[tipo])
+    // Se la giacca non si può leggere, tieni lo zaino semplice e monta comunque viso e guanti.
+    try { this.metti(...ZAINI_DI[tipo]) } catch (e) { console.warn('[zaino]', e) }
     this.testa.children[0].visible = false; this.testa.scale.setScalar(1.02) // il viso è quello del modello
     this.dita.monta(C.spalle); this.applica(this.posa); if (this.fine) this.dettaglio(this.fine)
   }
 
   /** Che zaino ha addosso: metti('vetta', { base: '#…' }), i tipi e i colori stanno in src/zaini.js. */
-  metti(tipo, colori) { const k = this.zaino instanceof Zaino ? this.zaino.va.pieno : 0.7; const si = this.zaino.visible; this.zaino.libera?.(); this.zaino = new Zaino(this.atleta, tipo, colori); this.zaino.visible = si; this.zaino.riempi(k, true); this.zaino.dettaglio(this.fine ?? 0); return this.zaino }
+  metti(tipo, colori) {
+    const prima = this.zaino, nuovo = new Zaino(this.atleta, tipo, colori)
+    try {
+      nuovo.visible = prima.visible
+      nuovo.riempi(prima instanceof Zaino ? prima.va.pieno : 0.7, true)
+      nuovo.dettaglio(this.fine ?? 0)
+    } catch (e) { nuovo.libera(); throw e }
+    if (prima instanceof Zaino) prima.libera()
+    else this.gruppo.remove(prima)
+    return this.zaino = nuovo
+  }
 
   /** Che cosa ha in testa: { casco: { tipo, colori }, occhiali: { tipo, colori, dove } }. Quello che non dici resta com'è; occhiali: null li toglie. */
   acconcia(cosa = {}) {
@@ -362,7 +373,7 @@ export class Sciatore {
     // La testa segue la tua: la giri, la alzi, la pieghi.
     this.testa.rotation.set(-0.08 + limita(p.testaS ?? 0, -35, 40) * R, limita((p.rotta ?? 0) * 0.7, -50, 50) * R - limita(p.testaG ?? 0, -75, 75) * R, -psi * 0.35 - limita(p.testaL ?? 0, -35, 35) * R, 'YXZ')
     if (C) this.testa.quaternion.slerp(terna(assS, su).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(C.te[0] * R, -C.te[1] * R, 0, 'YXZ'))), k)
-    if (!this.atleta) { const M = new THREE.Matrix4().makeBasis(assS, su, V().crossVectors(assS, su)); this.zaino.quaternion.setFromRotationMatrix(M); this.zaino.position.copy(petto).addScaledVector(su, -0.13).addScaledVector(fronte, -0.178) }
+    if (!(this.zaino instanceof Zaino)) { const M = new THREE.Matrix4().makeBasis(assS, su, V().crossVectors(assS, su)); this.zaino.quaternion.setFromRotationMatrix(M); this.zaino.position.copy(petto).addScaledVector(su, -0.13).addScaledVector(fronte, -0.178) }
     // Braccia
     const Q = p.tiene?.(this, petto, assS, su, fronte), T = C && !C.libere ? null : Q, kT = (i) => T?.[i].k ?? 0 // chi tiene un'arma: dove stringono le mani (src/armi.js)
     const B = p.braccia ?? BRACCIA, gomiti = [], manine = [], poli = [], dirB = (d) => V(d[0], d[1], -d[2]).applyAxisAngle(V(0, 1, 0), (p.rotta ?? 0) * 0.65 * R).normalize()
@@ -395,7 +406,7 @@ export class Sciatore {
       A.coperto.value = this.capo?.[0]?.visible === false || this.inTesta?.casco.tipo === 'visiera' ? 0 : 1 // senza casco, o con la visiera aperta, si vedono i capelli
       const versi = C && k > 0.999 ? null : [0, 1].map((i) => { const l = i ? 'D' : 'S', w = 1 - limita(p.presa?.[i] ?? 0, 0, 1) - k - kT(i); return w <= 0.001 ? null : { w, sopra: dirB(B['sopra' + l]), sotto: dirB(B['sotto' + l]) } })
       const J = { inCaduta: !!C?.sciVia, versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, poli, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.addosso, coperta: this.neve, pende: limita((p.spigolo ?? 0) / 60, -1, 1) * 0.6 * (1 - k), molle: p.dondolo && { x: (p.dondolo[0].x + p.dondolo[1].x) / 2, z: (p.dondolo[0].z + p.dondolo[1].z) / 2 } }; A.applica(J); if (C && !C.fissi && this.raddrizza(A.gambe, k * (1 - Math.max(...(C.fusi?.w ?? [0]))))) A.applica(J) // in caduta lo scarpone va dove arriva la gamba vera, e la gamba riprende il piede
-      const q = A.neve.value; this.gruppo.updateWorldMatrix(true, false); this.zaino.passo(limita((p.tempo ?? 0) - (this.oraZaino ?? 0), 0, 0.05), (p.vento ?? 0) * 18 + (p.vento ? 4 : 0), this.neve ? Math.max(this.neve.busto[1], 0.6 * this.neve.corpo, q.y * 0.25) : Math.max(q.x, q.y * 0.6)); this.oraZaino = p.tempo ?? 0
+      const q = A.neve.value; this.gruppo.updateWorldMatrix(true, false); this.zaino.passo?.(limita((p.tempo ?? 0) - (this.oraZaino ?? 0), 0, 0.05), (p.vento ?? 0) * 18 + (p.vento ? 4 : 0), this.neve ? Math.max(this.neve.busto[1], 0.6 * this.neve.corpo, q.y * 0.25) : Math.max(q.x, q.y * 0.6)); this.oraZaino = p.tempo ?? 0
       this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
     }
     if (A) this.punti.manine = A.braccia.map((b) => b.polso.clone().addScaledVector(b.polso.clone().sub(b.gomito).normalize(), PUGNO)) // dove stringi davvero: lì vanno gli oggetti (corretto sotto, a mano messa)
