@@ -15,7 +15,7 @@ export function terreno(G, n, dt, dist) {
   if ((n.sente = (n.sente ?? (n.i % 5) * 0.1) - dt) < 0) {
     n.sente = NEVE.ogni; const V = n.q, lat = G.lat(n, n.s); n.sotto = geloA(G, V, n.s, lat)
     const s = Math.min(V.lunga - 2, n.s + 4 + n.vc * 1.3), avanti = geloA(G, V, s, G.lat(n, s)); let meglio = 0
-    if (avanti > NEVE.duro && !n.classe && !n.gruppo && !n.serve) { let m = avanti - 0.15; for (const l of [-3.4, 3.4, -6.5, 6.5]) if (Math.abs(lat + l) < V.w / 2 - 1.5) { const g = geloA(G, V, s, G.lat(n, s) + l); if (g < m) { m = g; meglio = l } } }
+    if (avanti > NEVE.duro && !n.classe && !n.gruppo && !n.serve) { let m = avanti - 0.15; for (const l of [-3.4, 3.4, -6.5, 6.5]) if (Math.abs(lat + l) < V.mezza(s) - 1.5) { const g = geloA(G, V, s, G.lat(n, s) + l); if (g < m) { m = g; meglio = l } } }
     n.schiva = meglio; n.fiocca = G.clima?.()?.meteo === 'nevicata'
   }
   n.gelo = (n.gelo ?? 0) + ((n.sotto ?? 0) - (n.gelo ?? 0)) * limita(dt * 4, 0, 1)

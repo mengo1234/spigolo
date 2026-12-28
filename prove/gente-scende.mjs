@@ -9,7 +9,7 @@ import * as THREE from 'three'
 
 // ───────── Il minimo che serve al posto del browser: una tela finta e figure senza forma
 const tela = () => ({ width: 0, height: 0, getContext: () => new Proxy({}, { get: (o, k) => o[k] ?? (k === 'measureText' ? () => ({ width: 100 }) : () => {}), set: (o, k, v) => ((o[k] = v), true) }) })
-globalThis.document ??= { createElement: tela, fonts: { load: () => new Promise(() => {}) } }
+globalThis.document ??= { createElement: tela, createElementNS: () => ({ addEventListener() {}, removeEventListener() {} }), fonts: { load: () => new Promise(() => {}) } }
 registerHooks({ load(url, contesto, poi) { const f = poi(url, contesto); return /\/gente-pista\.js$/.test(url) ? { ...f, source: f.source.toString().replace(/\bfolla\(\)\.then/, 'globalThis.FOLLA().then') } : f } })
 const forma = (n) => { const g = new THREE.BufferGeometry(), p = new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3); g.setAttribute('position', p); g.morphAttributes.position = Array.from({ length: n }, () => p); return g }, SCIA = forma(30), FERMA = forma(14), M0 = new THREE.MeshBasicMaterial()
 const CORPO = [0, 2, 1, 8, 5, 6, 4, 0, 2, 9, 1, 6, 5, 0]
@@ -24,10 +24,10 @@ const D = new URL('../public/racines/', import.meta.url), M = JSON.parse(fs.read
 const r = apri('rilievo.dat'), d16 = new Uint16Array(r.buffer.slice(r.byteOffset, r.byteOffset + r.byteLength)), Q = new Float32Array(M.w * M.h)
 for (let j = 0; j < M.h; j++) { let s = 0; for (let i = 0; i < M.w; i++) { s = (s + d16[j * M.w + i]) & 0xffff; Q[j * M.w + i] = s / 10 } }
 const altezza = (x, z) => { const u = Math.min(M.w - 2, Math.max(0, (x - M.x0) / M.passo)), v = Math.min(M.h - 2, Math.max(0, (z - M.z0) / M.passo)), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * M.w + i; return (Q[k] * (1 - a) + Q[k + 1] * a) * (1 - b) + (Q[k + M.w] * (1 - a) + Q[k + M.w + 1] * a) * b }
-const seg = M.piste.flatMap((p) => p.p.slice(1).map((b, k) => ({ a: p.p[k], b, w: p.w })))
-const vicina = (x, z) => { let m = -99; for (const { a, b, w } of seg) { if (Math.min(a[0], b[0]) - 60 > x || Math.max(a[0], b[0]) + 60 < x || Math.min(a[1], b[1]) - 60 > z || Math.max(a[1], b[1]) + 60 < z) continue; const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1, t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / L)); m = Math.max(m, w / 2 - Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)) } return { margine: m } }
+const seg = M.piste.flatMap((p) => p.p.slice(1).map((b, k) => ({ a: p.p[k], b, w: p.l?.[k] ?? p.w, w2: p.l?.[k + 1] ?? p.w })))
+const vicina = (x, z) => { let m = -99; for (const { a, b, w, w2 } of seg) { if (Math.min(a[0], b[0]) - 60 > x || Math.max(a[0], b[0]) + 60 < x || Math.min(a[1], b[1]) - 60 > z || Math.max(a[1], b[1]) + 60 < z) continue; const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1, t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / L)); m = Math.max(m, (w + (w2 - w) * t) / 2 - Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)) } return { margine: m } }
 const lontano = (x, z, [a, b], R) => Math.hypot(x - a, z - b) > R, libero = (x, z) => M.impianti.every((i) => lontano(x, z, i.valle, 24) && lontano(x, z, i.monte, 24)) && M.rifugi.every((q) => lontano(x, z, q.p, 16))
-const percorsi = discese(M.piste, altezza).filter((q) => q.lunga > 150).map((q) => Object.assign(percorso(q.punti, q.w), { c: q.c, nome: q.nome }))
+const percorsi = discese(M.piste, altezza).filter((q) => q.lunga > 150).map((q) => Object.assign(percorso(q.punti, q.w), { c: q.c, nome: q.nome, punti: q.punti, larghi: q.larghi }))
 const giro = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), VEDE = 260
 
 /** Si vede da dove guarda chi gioca? Dentro lo schermo largo, entro la distanza a cui la gente si disegna, e senza un dosso in mezzo. */
@@ -38,6 +38,9 @@ export function inVista(d, x, z, largo = 0.85) {
 
 /** Le figure di chi è senza sci qui sono finte come le altre: conta quello che la gente fa. */
 const senzaForme = async (A) => { const T = A.soccorsi; if (!T) return; await T.cuce?.(); T.preparo = T.pronti = true; for (const c of CORPO) for (let k = 0; k < 3; k++) T.mappa.set(c + ':' + k, FERMA) }
+
+/** Per le altre prove senza grafica (gente-umana.mjs). */
+export const banco = { AltriSciatori, altezza, percorsi, M, vicina, libero, senzaForme, usa }
 
 /** Lastre di ghiaccio finte ma sempre le stesse: una chiazza ogni tanto, larga una decina di metri. */
 export const gelo = (x, z) => Math.max(0, Math.min(1, (Math.sin(x * 0.11 + 2 * Math.sin(z * 0.05)) * Math.sin(z * 0.13 + 1.7 * Math.sin(x * 0.04)) - 0.55) * 5))
@@ -67,7 +70,7 @@ export async function prova(minuti = 1.5, seme = 11) {
       for (const n of V) {
         if (!Number.isFinite(n.x + n.z + n.yaw)) { o.rotti++; continue } const q = prima.get(n), dist = Math.hypot(n.x - d.x, n.z - d.z)
         if (n.stato === 'scia' && !n.giu && dist < 80) { const k = gelo(n.x, n.z) > 0.4 ? 'ghiaccio' : 'neve'; o.neve[k].t += dt; o.neve[k].v += n.vc * dt }
-        if (n.giu && !q?.giu) { o.cadute++; if (q && dist < 80) o.neve[gelo(n.x, n.z) > 0.4 ? 'ghiaccio' : 'neve'].cadute++ } if (n.stato === 'fermo' && q?.st !== 'fermo' && q?.vivo && !n.recita && n.fai !== 'allaccia' && gelo(n.x, n.z) > 0.55) o.neve.fermiSuLastra++; if (n.stato === 'fermo' && q?.st !== 'fermo' && q?.vivo) { o.soste++; if (n.q.w / 2 - Math.abs(A.lat(n, n.s)) > 4.5 && !n.capo && !n.recita && n.serve !== 'soccorso' && n.fai !== 'allaccia') { o.inMezzo++; (o.quali.inMezzo ??= []).push([n.ruolo, n.s | 0, n.fai]) } }
+        if (n.giu && !q?.giu) { o.cadute++; if (q && dist < 80) o.neve[gelo(n.x, n.z) > 0.4 ? 'ghiaccio' : 'neve'].cadute++ } if (n.stato === 'fermo' && q?.st !== 'fermo' && q?.vivo && !n.recita && n.fai !== 'allaccia' && gelo(n.x, n.z) > 0.55) o.neve.fermiSuLastra++; if (n.stato === 'fermo' && q?.st !== 'fermo' && q?.vivo) { o.soste++; if ((n.q.mezza?.(n.s) ?? n.q.w / 2) - Math.abs(A.lat(n, n.s)) > 4.5 && !n.capo && !n.recita && n.serve !== 'soccorso' && n.fai !== 'allaccia') { o.inMezzo++; (o.quali.inMezzo ??= []).push([n.ruolo, n.s | 0, n.fai]) } }
         const f = n.stato === 'scia' && !n.giu && !n.aiuta && !n.classe && !n.recita && n.vc < 0.4 ? (lento.get(n) ?? 0) + dt : 0; if (f > 8 && f - dt <= 8) { o.blocchi++; (o.quali.blocchi ??= []).push([n.ruolo, n.tipo, n.s | 0, n.q.lunga | 0, dist | 0]) } lento.set(n, f)
         if (N % 30 === 0 && n.stato === 'scia' && !n.giu && vicina(n.x, n.z).margine < -1.5) { o.fuori++; (o.quali.fuori ??= []).push([n.ruolo, n.s | 0, n.q.lunga | 0, +vicina(n.x, n.z).margine.toFixed(1)]) }
         prima.set(n, { vivo: true, x: n.x, z: n.z, gx: n.g.position.x, gz: n.g.position.z, st: n.stato, giu: n.giu })

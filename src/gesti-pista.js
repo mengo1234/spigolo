@@ -3,6 +3,7 @@
 import { Euler, Quaternion, Vector3 } from 'three'
 import { raccogliTavola, serraTavola } from './presa-tavola-pista.js'
 import { sarto } from './folla.js'
+import { stringe } from './in-mano.js'
 
 const q = new Quaternion(), r = new Quaternion(), angolo = new Euler()
 const v = new Vector3(), suola = new Vector3()
@@ -177,7 +178,8 @@ export function liberaPunta(o, n, presa, d) {
 // attorno all'impugnatura. Sulla tavola la mano è libera anche nel saluto.
 export function ditaGesto(o, n, lato) {
   if (lato === 'R' && o.presaTavola) return serraTavola(o)
-  const S = o.stile
+  const S = o.stile, tiene = n.stato !== 'scia' && !n.giu && !n.azione && S?.w > .25 && stringe(S.ultimo?.nome, lato)
+  if (tiene) return o.P.dita(lato, tiene[0], tiene[1])
   if (!(S?.w > .01) || n.giu || n.stato !== 'scia' || n.azione || n.ossuto) return
   const nome = S.ultimo?.nome, P = o.P
   const w = S.w * morbido(.3, 1, o.mix)
