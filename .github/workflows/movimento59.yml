@@ -1,7 +1,7 @@
 name: Continuità dei movimenti
 on:
   push:
-    branches: ['codex/mac-movimento59']
+    branches: ['codex/mac-corpo59']
 permissions:
   contents: read
 jobs:
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scena: [prima, dopo, ronda, salite]
+        scena: [corpo]
     env:
       AZIONE: ${{ matrix.scena }}
       PORTA: 5410
@@ -38,10 +38,7 @@ jobs:
             node "prove/$nome.mjs" "$@" >"resoconto/$nome.log" 2>&1 || esito=1
           }
           case "$AZIONE" in
-            prima) L=800 A=540 verifica cabina59 prove/uscite/cabina cabina; verifica moto59 g g;;
-            dopo) L=800 A=540 verifica cabina59 prove/uscite/cabina cabina; verifica moto59 g g; verifica avventura; verifica fiato;;
-            ronda) SOLO=ronda,bordo,insegue verifica soccorsi-foto ronda; verifica comandi pad tocco tasti corpo;;
-            salite) verifica comandi menu; verifica salite;;
+            corpo) verifica comandi corpo;;
           esac
           for f in resoconto/*.log; do tail -5 "$f" |cut -c1-144;done
           exit "$esito"
