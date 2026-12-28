@@ -121,6 +121,9 @@ export function insieme(L, attributi = 16, passaggi = 28) {
   for (const che of ['attributi', 'passa', 'immaginiV', 'immaginiF']) { const M = new Map(); for (const p of L) for (const [k, d] of p[che]) { if ((M.get(k) ?? d) !== d) return -1; if (che[0] === 'i') { if ((I.get(k) ?? d) !== d) return -1; I.set(k, d) } if (che === 'immaginiF' && !M.has(k)) n += +(d.match(/\[(\d+)\]/)?.[1] ?? 1); M.set(k, d) } if (che === 'attributi' && posti(M.values()) > attributi || che === 'passa' && posti(M.values()) > passaggi) return -1 }
   return n
 }
+const comuni = (p, che) => new Map([...p.passa, ...(che === 'v' ? [...p.attributi, ...p.immaginiV] : p.immaginiF)])
+/** Il lavoro lungo della cucitura, che si può fare prima e poco per volta: che: 'v' i vertici, 'f' i punti. */
+export function asciutto(p, che) { let q = (p.asciutti ??= {})[che]; if (!q) { q = p.asciutti[che] = asciuga(p[che], comuni(p, che)); for (const v of q.voci) for (const n of v.nomi) q.chiave(n) } return q }
 /** Un programma solo da due o più letti. `nomi[k](n)` dice come si chiama nel cucito la variabile n del programma k. */
 export function cuci(L) {
   const unisci = (che) => { const M = new Map(), storti = new Set(); for (const p of L) for (const [n, d] of p[che]) if (!M.has(n)) M.set(n, d); else if (M.get(n) !== d) storti.add(n); return [M, storti] }
@@ -130,7 +133,7 @@ export function cuci(L) {
   const est = [...new Set(L.flatMap((p) => [...p.est]))].join('\n'), base = '#version 300 es\n' + est + '\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp samplerCube;\nprecision highp sampler3D;\nprecision highp sampler2DArray;\nprecision highp sampler2DShadow;\nprecision highp samplerCubeShadow;\nprecision highp sampler2DArrayShadow;\nprecision highp isampler2D;\nprecision highp usampler2D;\nuniform highp int qualeProgramma;\n'
   const fine = `\nvoid main() { ${L.map((_, k) => `${k ? 'else ' : ''}${k < L.length - 1 ? `if ( qualeProgramma == ${k} ) ` : ''}mainzq${k}();`).join(' ')} }\n`
   const corpo = (che) => { // le funzioni e le costanti identiche, con identico tutto quello che usano, si scrivono una volta sola: prima ogni programma portava la sua copia di mezzo three.js
-    const V = che === 'v', C = L.map((p) => new Map([...p.passa, ...(V ? [...p.attributi, ...p.immaginiV] : p.immaginiF)])), Q = L.map((p, k) => (p.asciutti ??= {})[che] ??= asciuga(p[che], C[k])), quanti = new Map(), numeri = new Map(), fatti = new Set()
+    const V = che === 'v', C = L.map((p) => comuni(p, che)), Q = L.map((p) => asciutto(p, che)), quanti = new Map(), numeri = new Map(), fatti = new Set()
     for (const q of Q) for (const c of new Set(q.voci.flatMap((v) => v.nomi.map(q.chiave)))) if (c) quanti.set(c, (quanti.get(c) ?? 0) + 1)
     const numero = (c) => { if (!c || quanti.get(c) < 2) return null; if (!numeri.has(c)) numeri.set(c, numeri.size); return `c${numeri.get(c)}` }
     return L.map((p, k) => { const q = Q[k], miei = new Map(), segno = (n) => { if (!miei.has(n)) miei.set(n, numero(q.chiave(n))); return miei.get(n) }

@@ -4,10 +4,10 @@
 // Per ora è SPENTA (FUSIONE.spenta): si accende quando le prove sui Mac dicono che l'immagine è la stessa e che conviene (node prove/giro-fluido.mjs fusione x).
 // Quasi ogni oggetto ha vertici fatti a modo suo (chi ha il colore, chi le ossa…), e la forma dei vertici fa parte della conduttura: a chi manca un attributo che un altro del gruppo ha si dà un attributo vuoto, uguale per forma. Non lo legge nessuno.
 //   new Fusione(r) solo su Mac (serve(gl)) · passo() dopo ogni fotogramma · scambia(si) mette e toglie i cuciti, per i confronti · FUSIONE dice che cosa ha fatto
-import { leggi, cuci, insieme, posti } from './programmi-insieme.js'
+import { leggi, cuci, insieme, posti, asciutto } from './programmi-insieme.js'
 
 export const FUSIONE = { spenta: true, condutture: 0, cuciti: 0, dentro: 0, scarti: [], ms: 0 }
-const SOGLIA = 86, TETTO = 74, OGNI = 20, MASSIMO = 8, PICCOLO = 4, IMMAGINI = 16, MEMORIA = 8 // un cucito fino a PICCOLO programmi può finire in uno più grande; sopra SOGLIA si cuce, finché il fotogramma scende a TETTO; si conta un fotogramma ogni OGNI; una conduttura non vista per MEMORIA conte non conta più
+const SOGLIA = 90, TETTO = 84, OGNI = 20, MASSIMO = 8, PICCOLO = 4, IMMAGINI = 16, MEMORIA = 8 // un cucito fino a PICCOLO programmi può finire in uno più grande; sopra SOGLIA si cuce, finché il fotogramma scende a TETTO; si conta un fotogramma ogni OGNI; una conduttura non vista per MEMORIA conte non conta più
 export const serve = (gl) => { const e = gl.getExtension('WEBGL_debug_renderer_info'), n = e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; return /Metal/i.test(n) && !!gl.getExtension('KHR_parallel_shader_compile') }
 
 class Gettone { constructor(cucito, k) { this.cucito = cucito; this.k = k; this.solo = null; this.mancano = []; this.sue = []; this.unita = new Array(cucito.immagini.length).fill(-1) } }
@@ -65,7 +65,10 @@ export class Fusione {
     if (this.corso) return this.guarda()
     if (this.daLeggere?.length) { const t0 = performance.now(); while (this.daLeggere.length && performance.now() - t0 < 4) { const w = this.daLeggere.pop(); if (w.program && !(w.program instanceof Gettone)) this.leggi(w) } FUSIONE.ms = Math.max(FUSIONE.ms, performance.now() - t0); if (!this.daLeggere.length) this.scelta = this.scegli(); return } // pochi per volta, e si sceglie quando si sono letti tutti: se no si cuciono a coppie i primi arrivati
     if (this.scelta) { const t0 = performance.now(); while (performance.now() - t0 < 3) if (this.scelta.next().done) { this.scelta = null; break } FUSIONE.msScegli = Math.max(FUSIONE.msScegli ?? 0, performance.now() - t0); return }
-    if (this.piano?.length) return this.parti(this.piano.shift())
+    if (this.piano?.length) { // prima si prepara il testo, 4 ms per fotogramma, poi si cuce
+      const t0 = performance.now(); for (const w of this.piano[0]) { const L = this.letti.get(w); if (L) for (const che of ['v', 'f']) if (!L.asciutti?.[che]) { asciutto(L, che); if (performance.now() - t0 > 4) return } }
+      return this.parti(this.piano.shift())
+    }
     if (this.conta) { FUSIONE.condutture = this.conta.size; this.conta = null; if (FUSIONE.condutture > SOGLIA && this.volta > 2) this.daLeggere = [{ program: null }, ...[...this.visti.keys()].filter((w) => !this.letti.has(w))] } else if (++this.n % OGNI === 0) { this.conta = new Set(); this.volta++ }
   }
   /** Fra quelli visti da poco, i gruppi che ne tolgono di più con meno da compilare. Nessun programma in due gruppi. */
