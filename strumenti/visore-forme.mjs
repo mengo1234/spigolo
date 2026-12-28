@@ -1,13 +1,16 @@
 // Le forme degli oggetti senza browser, per lavorare alla sagoma: node strumenti/visore-forme.mjs uscita.ppm "modulo:generatore[:json opzioni]" "az,alzo,dist,x,y,z[,fov] | …" [grado]
 // Solo geometria, normali e colore di base con un sole: niente trame, stampe, ombre. Il voto si dà sulle foto in partita, non qui.
 // modulo: un file di src senza .js; il generatore riceve un Banco, oppure restituisce una BufferGeometry (coi colori ai vertici).
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
+import * as THREE from 'three'
 const penna = new Proxy({ measureText: () => ({ width: 80 }) }, { get: (o, k) => o[k] ?? (() => ({ addColorStop() {} })), set: () => true })
 globalThis.document ??= { createElement: () => ({ getContext: () => penna, style: {} }), body: { dataset: {} }, documentElement: { style: {} } }; globalThis.Path2D ??= class {}
 const [uscita, pezzo, viste, grado = '2'] = process.argv.slice(2), [modulo, nome, ...o] = pezzo.split(':'), opz = o.length ? JSON.parse(o.join(':')) : undefined
 const { Banco } = await import('../src/banco.js'), f = (await import(`../src/${modulo}.js`))[nome]
 let P, N, C, I, n
-{ const B = new Banco(+grado, (x, z) => 0), a = Array.isArray(opz) ? opz : [opz], tenta = modulo.startsWith('pezzi-') ? f(...a) : f(B, ...a); if (tenta?.next) for (const _ of tenta) void _
+// rocce:maglieRocce:[forma, livello] — le pietre scolpite di public/rocce, col bianco dove il gioco mette la neve piana
+function roccia(f, k = 0, l = 0) { const D = new URL('../public/rocce/', import.meta.url), b = readFileSync(new URL('rocce.bin', D)), g = f({ J: JSON.parse(readFileSync(new URL('rocce.json', D), 'utf8')), b: b.buffer.slice(b.byteOffset, b.byteOffset + b.length) })[k][l], m = g.attributes.normal, c = new Float32Array(m.count * 3); for (let i = 0; i < m.count; i++) { const v = Math.min(1, Math.max(0, (m.getY(i) - 0.6) / 0.15)); c.set([0.2 + 0.6 * v, 0.18 + 0.66 * v, 0.16 + 0.72 * v], i * 3) } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g }
+{ const B = new Banco(+grado, (x, z) => 0), a = Array.isArray(opz) ? opz : [opz], tenta = nome === 'maglieRocce' ? roccia(f, ...a) : modulo.startsWith('pezzi-') ? f(...a) : f(B, ...a); if (tenta?.next) for (const _ of tenta) void _
   if (tenta?.isBufferGeometry) { const g = tenta; P = g.attributes.position.array; N = g.attributes.normal.array; const c = g.attributes.color, k = c?.itemSize; n = P.length / 3; C = new Float32Array(n * 3).fill(0.6); if (c) for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) C[i * 3 + j] = c.normalized ? c.array[i * k + j] / 255 : c.array[i * k + j]; I = g.index?.array ?? Uint32Array.from({ length: n }, (_, i) => i) }
   else { n = B.n; P = B.P; I = B.I.subarray(0, B.k); N = new Float32Array(n * 3); C = new Float32Array(n * 3); for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { N[i * 3 + j] = B.N[i * 4 + j] / 127; C[i * 3 + j] = B.C[i * 4 + j] / 255 } } }
 let min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9]; for (let i = 0; i < n * 3; i++) { min[i % 3] = Math.min(min[i % 3], P[i]); max[i % 3] = Math.max(max[i % 3], P[i]) }
