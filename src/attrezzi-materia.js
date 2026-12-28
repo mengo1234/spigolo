@@ -31,7 +31,7 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5, scritte = fal
     Object.assign(s.uniforms, U)
     s.vertexShader = sost(sost(s.vertexShader, '#include <common>', '#include <common>\nattribute vec2 strato; varying vec2 vStr; varying vec3 vO, vNo;'), '#include <begin_vertex>', '#include <begin_vertex>\nvStr=strato; vO=position; vNo=normal;')
     let f = sost(s.fragmentShader, '#include <common>', `#include <common>
-      varying vec2 vStr; varying vec3 vO, vNo; uniform sampler2D uUsura, uScritte; uniform vec3 uSnodo; uniform float uNeve, uConsumo, uPieghe, uSciolta; float casoG(vec3 p){ return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.5); } float grumoN(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0.,1.); return mix(mix(mix(casoG(i),casoG(i+e.yxx),f.x),mix(casoG(i+e.xyx),casoG(i+e.yyx),f.x),f.y),mix(mix(casoG(i+e.xxy),casoG(i+e.yxy),f.x),mix(casoG(i+e.xyy),casoG(i+e.yyy),f.x),f.y),f.z); } // sciolta: quant'è bagnato, dopo che la neve si è sciolta
+      varying vec2 vStr; varying vec3 vO, vNo; uniform sampler2D uUsura, uScritte; uniform float uPassoStampa; uniform vec3 uSnodo; uniform float uNeve, uConsumo, uPieghe, uSciolta; float casoG(vec3 p){ return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.5); } float grumoN(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0.,1.); return mix(mix(mix(casoG(i),casoG(i+e.yxx),f.x),mix(casoG(i+e.xyx),casoG(i+e.yyx),f.x),f.y),mix(mix(casoG(i+e.xxy),casoG(i+e.yxy),f.x),mix(casoG(i+e.xyy),casoG(i+e.yyy),f.x),f.y),f.z); } // sciolta: quant'è bagnato, dopo che la neve si è sciolta
       float gRuv=.4, gMet=0., gSma=0., gNeve=0.; vec2 gPende=vec2(0.); // pende: quanto la superficie si inclina di lato (x) e per lungo (z)`)
     f = sost(f, '#include <map_fragment>', '')
     f = sost(f, '#include <color_fragment>', `
@@ -42,7 +42,7 @@ export function materiaAttrezzi(map, { neve = 0.12, consumo = 0.5, scritte = fal
       #ifdef ATTREZZI_OPACHI
       // Solo dorso e soletta usano l'atlante. Il resto usa il colore
       // del vertice. Le derivate restano fuori dal ramo divergente.
-      vec2 uvDx=dFdx(vMapUv), uvDy=dFdy(vMapUv);
+      vec2 uvDx=dFdx(vMapUv)*(1.-uPassoStampa), uvDy=dFdy(vMapUv)*(1.-uPassoStampa);
       vec4 disegno=vec4(1.);
       if(cosa==0||cosa==3) disegno=textureGrad(map,vMapUv,uvDx,uvDy);
       #elif defined(ALPHA_TO_COVERAGE)

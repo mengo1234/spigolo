@@ -117,7 +117,7 @@ const TEMPO = /* glsl */`${numeri(SCELTE)}${BORDI}
     gl_FragColor=vec4(mix(solo,somma,fido),min(n+max(peso,.35),TETTO));
   }`
 
-const FILO = /* glsl */`uniform sampler2D tDa; uniform vec2 uOut; uniform float uForza;
+const FILO = /* glsl */`uniform sampler2D tDa; uniform vec2 uOut; uniform float uForza,uRecupero;
   #ifdef RETE
   uniform sampler2D tManopole; uniform vec2 uIn,uSposta,uPiena; ${MANOPOLE}
   #endif
@@ -132,7 +132,14 @@ const FILO = /* glsl */`uniform sampler2D tDa; uniform vec2 uOut; uniform float 
     #ifdef RETE
     const vec3 Y=vec3(.25,.5,.25); float B=dot(b,Y), D=dot(d,Y), F=dot(f,Y), H=dot(h,Y), E=dot(e,Y); k*=1.-float(PUNTINI)*clamp(abs((B+D+F+H)*.25-E)/(max(max(max(B,D),max(F,H)),E)-min(min(min(B,D),min(F,H)),E)+.01),0.,1.); // i puntini isolati (un rametto, un cristallo) non si incidono: se no diventano chiodi
     #endif
-    gl_FragColor=vec4(clamp((k*(b+d+f+h)+e)/(4.*k+1.),0.,1.),1.); }`
+    // Forte poteva portare k sotto -1/4 e invertire il contrasto.
+    k=max(k,-.1875);
+    vec3 netto=clamp((k*(b+d+f+h)+e)/(4.*k+1.),0.,1.);
+    // Recupera la pendenza dei bordi morbidi senza creare un contorno
+    // oltre gli estremi locali. Un punto già isolato rimane invariato.
+    vec3 spazio=max(min(mx-netto,netto-mn),vec3(0.));
+    vec3 correzione=(e-.25*(b+d+f+h))*uRecupero;
+    gl_FragColor=vec4(netto+clamp(correzione,-spazio,spazio),1.); }`
 
 const NIENTE = new Float32Array(4)
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b) } return r }
@@ -152,7 +159,7 @@ export class Nitidezza {
     const g = new THREE.InstancedBufferGeometry(), cubo = new THREE.BoxGeometry(2, 2, 2), D = this.scatole = new THREE.InstancedInterleavedBuffer(this.altri.dati, NUMERI).setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', cubo.attributes.position); g.setIndex(cubo.index); ['c0', 'c1', 'c2', 'a0', 'a1', 'a2', 'b0', 'b1', 'b2'].forEach((n, i) => g.setAttribute(n, new THREE.InterleavedBufferAttribute(D, 4, i * 4))); g.setAttribute('chi', new THREE.InterleavedBufferAttribute(D, 1, 36)); g.instanceCount = 0
     const quadro = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0], 3))
     this.loro = new THREE.Mesh(g, this.mScatole); this.mio = new THREE.Mesh(quadro, this.mCorpo); this.mio.renderOrder = 1; this.mosse = new THREE.Scene(); for (const o of [this.loro, this.mio]) { o.frustumCulled = false; this.mosse.add(o) }
-    this.mFilo = passata({ tDa: u(null), uOut, uForza: u(0.7) }, {}, FILO); this.mFiloRete = passata({ tDa: this.mFilo.uniforms.tDa, uOut, uForza: u(1), tManopole: this.mTempo.uniforms.tManopole, uIn, uSposta, uPiena }, { RETE: 1, PUNTINI: 1 }, FILO); this.rete = true
+    this.mFilo = passata({ tDa: u(null), uOut, uRecupero: u(0), uForza: u(0.7) }, {}, FILO); this.mFiloRete = passata({ tDa: this.mFilo.uniforms.tDa, uOut, uRecupero: this.mFilo.uniforms.uRecupero, uForza: u(1), tManopole: this.mTempo.uniforms.tManopole, uIn, uSposta, uPiena }, { RETE: 1, PUNTINI: 1 }, FILO); this.rete = true
     this.PV = new THREE.Matrix4(); this.M = new THREE.Matrix4(); this.occhioPrima = new THREE.Vector3(1e9, 0, 0); this.tuPrima = new THREE.Vector3(); this.A = new THREE.Vector3(); this.B = new THREE.Vector3(); this.E = [0, 0]
   }
   /** I programmi si preparano prima: finché non ci sono si disegna alla maniera di sempre. */
@@ -206,7 +213,11 @@ export class Nitidezza {
       U.uVale.value = this.vale ? 1 : 0; U.tPassi.value = passo.texture; U.tPrima.value = prima.texture
       if (this.conRete) { const [a, k, b] = this.strati, L = this.mSecondo.uniforms, da = (t) => { L.tA.value = t.textures[0]; L.tB.value = t.textures[1] }; this.fai(this.mGuarda, a); da(a); if (b) { this.fai(this.mPrimo, b); da(b) } this.fai(this.mSecondo, k); U.tManopole.value = k.texture }
       this.fai(this.conRete ? this.mTempo : this.mTempoNativo, dopo); this.vale = true
-    } else this.fai(this.mSolo, dopo)
+    } else {
+      this.mFilo.uniforms.uForza.value = Math.min(1,.7*this.filo)
+      this.fai(this.mSolo, dopo)
+    }
+    this.mFilo.uniforms.uRecupero.value = this.prima || this.filo < .5 ? 0 : this.filo > 1 ? .92 : .6
     this.mFilo.uniforms.tDa.value = dopo.texture; this.mFiloRete.uniforms.uForza.value = this.filo; this.fai(this.conRete ? this.mFiloRete : this.mFilo, null); this.passati.reverse(); r.shadowMap.autoUpdate = O; r.info.autoReset = info
   }
 }
