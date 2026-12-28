@@ -9,7 +9,7 @@ const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i
 const banco = {}, orologio = performance.now.bind(performance)
 
 /** modi: [{ n: nome, k: quante volte più piccola, piu: quanto più fini le trame, campioni }] */
-export async function cattura({ posto, quanti = 40, dt = 25, attesa = 4000, modi, porta = 5415 }) {
+export async function cattura({ posto, quanti = 40, dt = 25, attesa = 4000, modi, porta = 5417 }) {
   const s = __s.scena, S = __s.S, r = s.r, gl = r.getContext(), raf = window.requestAnimationFrame; s.bloccaQualita = true; if (s.scelta !== 'ultra') s.scegli('ultra'); s.risoluzione = 1; s.ingrandimento('spento'); s.applica(true)
   const [base, chi] = posto.split('+'); await __giro.vai(base); await dormi(attesa)
   if (chi === 'altri') { // dietro a qualcuno che scia, vicino
