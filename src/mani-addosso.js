@@ -13,6 +13,8 @@ export { carica }
 export const POLSO = new THREE.Vector3(0.026, 0, 0.095)
 /** Quanto sta avanti il pugno sul polso, lungo l'avambraccio. */
 export const PUGNO = 0.095
+// Indice, medio, anulare, mignolo, ventaglio e pollice fuori dal pomolo.
+const APERTURA = [-16,6,3, -12,6,3, -12,6,3, -24,0,4, 6,1,-4,-10, 30,24,-16,-4,-8]
 const V1 = new THREE.Vector3(), M1 = new THREE.Matrix4(), UNO = new THREE.Vector3(1, 1, 1)
 
 /** Il nastro del laccio: segue i punti restando piatto contro la mano. verso(p): da che parte sta il fuori. */
@@ -62,6 +64,18 @@ export class ManiAddosso {
   passo(tempo) {
     if (!this.pronte) return; const dt = tempo === undefined || this.ora === null ? 1 : Math.min(0.1, Math.max(0, tempo - this.ora)); this.ora = tempo ?? null
     for (const q of this.pezzi) {
+      // L'apertura segue la corsa del manico, anche al ritorno.
+      // Evita che le dita inseguano il bastone già passato attraverso il palmo.
+      if (q.rilascio != null && !this.senza && this.bastone) {
+        const apre = Math.min(1, q.rilascio / .15), riposo = Math.max(0, Math.min(1, (q.rilascio - .32) / .4))
+        const distesa = presa('sciolta', this.tipo).P, P = q.P ??= new Float32Array(21)
+        for (let j = 0; j < P.length; j++) {
+          const libera = APERTURA[j] + riposo * (distesa[j] - APERTURA[j])
+          P[j] = this.bastone[j] + apre * (libera - this.bastone[j])
+        }
+        q.vera.metti(P)
+        continue
+      }
       let T = typeof q.vuole === 'string' ? presa(q.vuole, this.tipo)?.P : q.vuole
       if (!T) continue
       if (q.vuole === 'bastone' && !this.senza && this.tu.atleta?.tipo === 'tu') {

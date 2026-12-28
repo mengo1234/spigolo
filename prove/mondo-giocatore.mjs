@@ -3,50 +3,81 @@ import assert from 'node:assert/strict'
 import { Vector3 } from 'three'
 import { tu, posaIdeale } from './giocatore-nodo.mjs'
 
-const mm = { presa: 0, sospeso: 0, basso: 0, passaggio: 0, nodo: 0, neve: 0 }
+const { PRESE } = await import('../src/prese.js')
+const misura = process.argv.includes('--misura')
+const mm = { presa: 0, polso: 0, nodo: 0, neve: 0, salto: 0, variazione: 0, penetrazione: 0, manico: 0, dita: 0 }
 const distanza = (nome, a, b) => { mm[nome] = Math.max(mm[nome], 1000 * a.distanceTo(b)) }
-for (const lato of [1, 0]) {
+const verifica = (ok, messaggio) => { if (!misura) assert(ok, messaggio) }
+for (const modo of ['destra', 'sinistra', 'movimento']) {
+  const lato = modo === 'sinistra' ? 0 : 1
+  let precedente, min = Infinity, max = 0, polsoPrima, percorso = 0
   for (let f = 0; f <= 120; f++) {
     const k = 1 - Math.abs(60 - f) / 60
     const appeso = [0, 0]
     appeso[lato] = k
-    const dondolo = [0, 1].map(() => ({ x: -.22, z: .25 }))
-    tu.applica({ ...posaIdeale(lato ? 0 : 42), appeso, tempo: (f + (1 - lato) * 121) / 60, ...(lato ? {} : { dondolo }) })
+    const t = Math.PI * f / 60, moto = modo === 'movimento'
+    const dondolo = [0, 1].map(() => ({ x: moto ? .22 * Math.sin(t) : -.22, z: moto ? .25 * Math.cos(t) : .25 }))
+    tu.applica({ ...posaIdeale(moto ? 42 * Math.sin(t) : lato ? 0 : 42), appeso, tempo: f / 60, ...(modo === 'destra' ? {} : { dondolo }) })
     for (const i of [0, 1]) {
       const b = tu.bastoni[i], g = tu.guanti[i], polso = tu.atleta.braccia[i].polso
       const punto = v => v.applyQuaternion(b.quaternion).add(b.position)
-      if (appeso[i] <= .02) {
-        assert(g.laccio.visible && !g.appeso.visible)
-        distanza('presa', b.position, new Vector3().setFromMatrixPosition(tu.dita.dove(i, 'bastone')))
-        continue
+      if (appeso[i] <= .02) distanza('presa', b.position, new Vector3().setFromMatrixPosition(tu.dita.dove(i, 'bastone')))
+      if (i !== lato) continue
+      if (polsoPrima) percorso += polsoPrima.distanceTo(polso)
+      polsoPrima = polso.clone()
+      verifica(g.laccio.visible && !g.appeso.visible, 'cambio di nastro')
+      const m = g.appeso.visible ? g.appeso : g.laccio
+      m.updateMatrix()
+      const pos = m.geometry.attributes.position
+      const fine = pos.count / 6 - 1
+      const locale = v => v.applyMatrix4(m.matrix).applyQuaternion(m.parent.quaternion).add(m.parent.position)
+      // Mezzeria della faccia interna della fettuccia, senza usare il codice di posa.
+      const punti = Array.from({length: fine + 1}, (_, j) => locale(
+        new Vector3().fromBufferAttribute(pos, 6*j+4).lerp(new Vector3().fromBufferAttribute(pos, 6*j+5), .5)))
+      let lunghezza = 0
+      const localePolso = g.polso.quaternion.clone().invert()
+      const attuali = []
+      for (let j = 0; j <= fine; j++) {
+        if (j) lunghezza += punti[j].distanceTo(punti[j-1])
+        const v = punti[j].clone().sub(polso).applyQuaternion(localePolso)
+        attuali.push(v)
+        if (precedente) distanza('salto', v, precedente[j])
+        if (v.z >= -.01 && v.z <= .01) mm.penetrazione = Math.max(mm.penetrazione, 45 - 1000 * Math.hypot(v.x,v.y))
       }
-      assert(!g.laccio.visible && g.appeso.visible)
-      g.appeso.updateMatrix()
-      // Centro dell'asola e attacco sul pomolo in mani-addosso.js.
-      const centro = new Vector3(0, .165, .004).applyMatrix4(g.appeso.matrix)
-      const nodo = new Vector3(0, .083, .006)
-      distanza('nodo', nodo.clone().applyMatrix4(g.appeso.matrix), nodo)
-      distanza(k === 1 ? 'sospeso' : 'passaggio', punto(centro), polso)
-      mm.neve = Math.max(mm.neve, 1000 * (.03 - punto(new Vector3(0, -1.11, 0)).y))
+      precedente = attuali
+      for (let h = -75; h <= 85; h += 5) {
+        const c = punto(new Vector3(0, h/1000, 0)).sub(polso).applyQuaternion(localePolso)
+        const distanzaPolso = Math.hypot(c.x, c.y, Math.max(0, Math.abs(c.z) - .01))
+        mm.manico = Math.max(mm.manico, 45 + (h >= 55 ? 22 : 18) - 1000 * distanzaPolso)
+      }
+      // Dita reali dopo lo skinning su ogni fotogramma.
+      {
+        const mano = g.vera, v = new Vector3()
+        tu.gruppo.updateMatrixWorld(true)
+        mano.scheletro.update()
+        const M = b.matrixWorld.clone().invert().multiply(mano.maglia.matrixWorld)
+        for (let j = 0; j < mano.maglia.geometry.attributes.position.count; j++) {
+          mano.maglia.getVertexPosition(j,v).applyMatrix4(M)
+          if (v.y >= -.077 && v.y <= .085) mm.dita = Math.max(mm.dita, -1000 * PRESE.bastone.forma(v.x,v.y,v.z))
+        }
+      }
+      min = Math.min(min, lunghezza)
+      max = Math.max(max, lunghezza)
+      distanza('polso', punti[fine/4].clone().lerp(punti[3*fine/4], .5), polso)
+      distanza('nodo', punti[0], punto(new Vector3(0, .081, 0)))
+      if (appeso[i] > .02) mm.neve = Math.max(mm.neve, 1000 * (.03 - punto(new Vector3(0, -1.11, 0)).y))
     }
   }
+  console.log(modo, { min, max, percorso })
+  if (modo === 'movimento') verifica(percorso > .1, 'polso immobile')
+  mm.variazione = Math.max(mm.variazione, 1000 * (max - min))
 }
-// Presa ripristinata prima dello sgancio e polso basso a puntale appoggiato.
-for (const i of [0, 1]) {
-  const asola = tu.guanti[i].appeso
-  assert(asola.position.length() === 0 && asola.quaternion.w === 1 && asola.scale.y === 1)
-  const polso = new Vector3(i ? .45 : -.45, .68, -.3)
-  tu.appendi(i, polso, {}, 1)
-  const b = tu.bastoni[i]
-  const punta = new Vector3(0, -1.11, 0).applyQuaternion(b.quaternion).add(b.position)
-  assert(Math.abs(punta.y - .03) < 1e-6)
-  asola.updateMatrix()
-  const centro = new Vector3(0, .165, .004).applyMatrix4(asola.matrix)
-  distanza('basso', centro.applyQuaternion(b.quaternion).add(b.position), polso)
-}
+const polso = new Vector3(.45, .68, -.3)
+tu.appendi(1, polso, {}, 1)
+const b = tu.bastoni[1]
+const punta = new Vector3(0, -1.11, 0).applyQuaternion(b.quaternion).add(b.position)
+verifica(Math.abs(punta.y - .03) < 1e-6, 'puntale basso')
 console.table(mm)
-if (!process.argv.includes('--misura')) {
-  for (const [nome, limite] of Object.entries({ presa: .01, sospeso: 5, basso: 5, passaggio: 25, nodo: .01, neve: .1 })) {
-    assert(mm[nome] <= limite, nome + ' oltre ' + limite + ' mm')
-  }
+for (const [nome, limite] of Object.entries({ presa: .01, polso: .01, nodo: .02, salto: 15, variazione: .5, manico: .01, dita: 1, penetrazione: .01, neve: .1 })) {
+  verifica(mm[nome] <= limite, nome + ' oltre ' + limite + ' mm')
 }
