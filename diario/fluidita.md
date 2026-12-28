@@ -283,3 +283,26 @@ A persone: nel secondo caso, appena prima della perdita, Safari segnala un error
 | Festa | 2,8 | 2,8 | 4,4 |
 
 I 30–45 fps restano lontani su questa macchina. Il cloud non ha una Radeon 890M. Restano da effettuare i tre giri sulla scheda richiesta e le verifiche di stabilità su un iPhone vero.
+
+### Verifiche finali
+
+Ho unito `cd5595b6` con le nuove pose dei rifugi e controllato i due build, normale e senza compressione. Superate 30 prove Node, comprese `giacche-pista`, `contatto-sci`, `una-copia` con `--expose-gc`, i gesti al tavolo, l’uscita e il rientro dei gruppi. Sul passo con le nuove pose la mediana nel confronto delle sole ossa è stata 7,62 → 6,99 ms per fotogramma. Le matrici coincidono.
+
+[Seconda serie su Mac](https://github.com/mengo1234/spigolo/actions/runs/52360679310) con tutte le modifiche di questo ramo prima dell’arrivo di `cd5595b6`. Le quattro combinazioni di `prova-scheda-gioco` e `impostazioni-gioco` con `VISTA=pc` e `VISTA=piedi` passano di nuovo. Il confronto delle immagini restituisce ancora 472.064 e 737.856 punti.
+
+| Chrome su Mac in vista iPhone, dopo due pulizie a dieci secondi in pista | Blocchi | Oggetti | Pagina |
+| --- | ---: | ---: | ---: |
+| Prima serie | 1.093 MiB | 118 MiB | 15 MiB |
+| Seconda serie | 1.113 MiB | 120 MiB | 15 MiB |
+
+I due Mac virtuali caricano quantità diverse di dati. I contatori delle singole risorse verificano il risparmio delle copie e dei canali, ma sul totale si osservano 20 MiB in più. Il problema della memoria in pista resta aperto. Le due voci principali delle stazioni danno ancora 96,3 + 40,3 MiB.
+
+[Seconda serie Safari sul simulatore](https://github.com/mengo1234/spigolo/actions/runs/52359058499), sul codice del gioco di `e4279808`. Il simulatore 2 è scaduto nell’apertura dell’indirizzo locale prima di chiedere il gioco. Ho ripetuto solo quel lavoro.
+
+| Simulatore | Secondi osservati in discesa | Perdite della scheda | Ripristini |
+| --- | ---: | ---: | ---: |
+| 1 | 102 | 0 | 0 |
+| 2, secondo tentativo | 94 | 4 | 4 |
+| 3 | 201 | 2 | 2 |
+
+Il tempo osservato è la distanza tra il primo e l’ultimo stato di sci a sipario aperto. Nel secondo tentativo del simulatore 2 l’ultima perdita avviene già in pista. Nel terzo avvio la scheda si stacca alla scelta e durante il caricamento, dopo blocchi di circa 15 e 16 secondi. Resta da verificare la tenuta in Safari sul dispositivo.
