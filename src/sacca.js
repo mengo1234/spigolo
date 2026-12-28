@@ -130,6 +130,7 @@ export class Sacca {
       p.G.position.set(x * (1 - q), y * (1 - q) + 0.09 * q + via, z * (1 - q) + (p.lunga ? 0.2 : 0.21) * q); p.G.scale.setScalar(s); p.G.rotation.set(0.1 * q, (p.i % 2 ? 0.25 : -0.2) * (1 - q) * (p.lunga ? 0.3 : 1) + q * (p.lunga ? 0.9 : 0.75) * Math.sin(T * 0.9), p.lunga ? (p.i - 1.5) * -0.045 * (1 - q) - 0.3 * q : 0)
     }
     if(this.anteprima?.visible)this.anteprima.rotation.y=-Math.PI/2+.36*Math.sin(T*.94)
+    if (this.scena.liscia) { r.shadowMap.needsUpdate = true; return this.scena.finitura.dritto(this.s, c, true) } // sul computer: con i suoi campioni, poi sopra il fotogramma
     const auto = r.autoClear; r.autoClear = false; r.clearDepth(); r.shadowMap.needsUpdate = true; r.render(this.s, c); r.autoClear = auto
   }
 }

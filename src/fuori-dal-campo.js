@@ -81,6 +81,8 @@ export function cimaDi(g, e) {
 }
 /** Il primo campo chiesto dopo l'inizio di un disegno è quello dell'occhio; quelli delle ombre vengono dopo e sono altri. */
 const dellOcchio = (f) => attivo && (principale ??= f) === f
+/** Mentre si disegna per l'occhio: il suo campo (chi chiede per primo è lui). Altrimenti null: specchi, fotografie, prove. */
+export const campoDellOcchio = (f) => (attivo ? (principale ??= f) : null)
 {
   const vede = THREE.Mesh.prototype.intersectsFrustum
   THREE.Mesh.prototype.intersectsFrustum = function (f) {

@@ -50,6 +50,8 @@ export const QUALITA = {
 }
 /** Il livello scelto dal gioco (src/qualita.js, se c'è), altrimenti quello che la macchina sembra reggere. */
 import { qualita as SCELTA } from './qualita.js'
+import { fascia, ombraCorta, VISTA } from './ordine-triangoli.js'
+import { genteNelCampo, pallaDelGruppo, pallaDi } from './gente-campo.js'
 import * as Urto from './scontro-festa.js'
 export function livelloDi() {
   if (QUALITA[globalThis.__gente]) return globalThis.__gente   // le prove lo impongono
@@ -105,7 +107,7 @@ export class Gruppo {
       for (let i = 0; i < this.dati.length; i++) { const p = new Persona(this, this.dati[i], this.dati[i].seme ?? this.seme * 131 + i * 17 + 3); p.riga = C.righe.pop(); tinteggia(p.spec, p.riga); spegni(p.riga); C.riparo.nasce(p); this.gente.push(p); await fiato(); if (this.via) return this.spegni() }
       for (const p of this.gente) { const m = p.m; if (p.d.davanti !== undefined) m.davanti = this.gente[p.d.davanti].corpo; if (p.d.vicini) m.vicini = p.d.vicini.map((k) => (k === null ? null : this.gente[k].corpo)); if (p.d.vicino !== undefined) m.vicino = this.gente[p.d.vicino].corpo }
       const tutti = this.gente.map((p) => ({ ...p.spec, riga: p.riga }))
-      for (const l of [3, 2]) { const g = cuciFuori(tutti, l); let r; while (!(r = g.next()).done) await (r.value ?? fiato()); if (this.via) { r.value.dispose(); return this.spegni() } const o = new THREE.Mesh(r.value, C.mat.m); o.customDepthMaterial = C.mat.d; o.frustumCulled = false; o.receiveShadow = l === 2; o.userData.condivisa = true; o.visible = false; this.maglia[l] = o; this.G.add(o); await respiro() }
+      for (const l of [3, 2]) { const g = cuciFuori(tutti, l); let r; while (!(r = g.next()).done) await (r.value ?? fiato()); if (this.via) { r.value.dispose(); return this.spegni() } const o = new THREE.Mesh(r.value, C.mat.m); o.customDepthMaterial = C.mat.d; genteNelCampo(o, pallaDelGruppo(this), () => C.mondo); o.receiveShadow = l === 2; o.userData.condivisa = true; o.visible = false; this.maglia[l] = o; this.G.add(o); await respiro() }
       await K.caricaTrame()
       { // berretti, zaini, occhiali e boccali: ogni forma nuova si modella adesso, un pezzo per volta. Presi tutti insieme dalle vasche fermavano il gioco anche un secondo
         const tipi = new Set(this.scene?.serve ?? []); for (const p of this.gente) { if (p.spec.lana) tipi.add(p.spec.lana); for (const [t] of orpelliDi(p)) tipi.add(t); for (const [lato, t] of p.d.cose ?? []) if (lato !== 'T' || !t.startsWith('casco') || p.spec.casco) tipi.add(t) }
@@ -160,6 +162,7 @@ export class Persone {
 
   // ───────── A ogni quadro
   passo(dt, camera, eroe) {
+    this.punti = camera.projectionMatrix.elements[5] * VISTA.alto / 2 // quanti punti dello schermo fa un metro, a un metro
     this.lanciNeve.passo(this, dt); this.riparo.passo(dt)
     this.t += dt; const raf = NATURA.vento * (1.5 + 1.1 * Math.sin(this.t * .31) + .8 * Math.sin(this.t * .83 + 2)); const soffio = ARIA_VIVA.campo?.soffio(camera.position.x, camera.position.z, 1.4); if (soffio) K.aria(this.t, soffio[0] + raf * .25, 0, soffio[2] - raf * .2); else K.aria(this.t, raf * .8, 0, -raf * .6); /* l'aria di quel posto (flusso.js), con un filo di brezza */ this.cose.guarda(camera.position, this.Q.casco); const b = battito(), Q = this.Q, coro = eCoro(b), hey = eHey(b), e = camera.matrixWorld.elements, cp = camera.position; this.tocca = false
     for (const g of this.gruppi) {
@@ -190,12 +193,13 @@ export class Persone {
   /** Cuce i corpi dettagliati a fettine da pochi millesimi, uno per volta, il più vicino per primo; butta quelli che non servono più. */
   costruisci() {
     const t0 = performance.now(); let q = this.fetta; if (!q && this.coda.length) { let m = 0; for (let i = 1; i < this.coda.length; i++) if (this.coda[i].p.dist < this.coda[m].p.dist) m = i; q = this.fetta = this.coda.splice(m, 1)[0]; if (q.p.riga < 0 || q.p.dist > this.Q.d1 * 1.4 || q.p.maglie[q.l] || !q.p.gruppo.pronto) { this.fetta = null; return } q.g = cuciFuori([{ ...q.p.spec, riga: q.p.riga }], q.l) }
-    if (q) while (performance.now() - t0 < (this.fretta ? 200 : this.Q.ms)) { if (!q.p.gruppo.pronto) { this.fetta = null; break } const r = q.g.next(); if (r.value?.then) break; if (r.done) { const o = new THREE.Mesh(r.value, this.mat.m), Q = this.Q; o.customDepthMaterial = this.mat.d; o.frustumCulled = false; o.castShadow = Q.ombre > 0; o.receiveShadow = true; o.userData.condivisa = true; o.visible = false; /* la accende muovi() quando tocca a lei */ q.p.maglie[q.l] = o; q.p.gruppo.G.add(o); this.fetta = null; break } }
+    if (q) while (performance.now() - t0 < (this.fretta ? 200 : this.Q.ms)) { if (!q.p.gruppo.pronto) { this.fetta = null; break } const r = q.g.next(); if (r.value?.then) break; if (r.done) { const o = new THREE.Mesh(r.value, this.mat.m), Q = this.Q; o.customDepthMaterial = this.mat.d; genteNelCampo(ombraCorta(o), pallaDi(q.p), () => this.mondo); o.castShadow = Q.ombre > 0; o.receiveShadow = true; o.userData.condivisa = true; o.visible = false; /* la accende muovi() quando tocca a lei */ q.p.maglie[q.l] = o; q.p.gruppo.G.add(o); this.fetta = null; break } }
     if ((this.giro = (this.giro ?? 0) + 1) % 90 === 0) for (const l of [0, 1]) { let n = 0; for (const p of this.ordine) if (p.maglie[l]) n++; const max = (l ? this.Q.medi * 1.6 : this.Q.vicini * 1.8) | 0; for (let i = this.ordine.length - 1; i >= 0 && n > max; i--) { const p = this.ordine[i]; if (p.maglie[l] && p.liv !== l && !(p.mix < 1)) { p.gruppo.G.remove(p.maglie[l]); p.maglie[l].geometry.dispose(); p.maglie[l] = null; n-- } } }
   }
   muovi(p, dt, b, coro, hey) {
     const { corpo: c, m, gruppo: g, rif } = p, D = K.datiOssa, o = p.riga * K.RIGA + LIV; D[o] = p.liv; D[o + 1] = p.prima; D[o + 2] = p.mix; D[o + 3] = 1; manda(p.riga)
     for (const l of [0, 1]) if (p.maglie[l]) p.maglie[l].visible = p.davanti && (p.liv === l || p.mix < 1 && p.prima === l)
+    if (p.maglie[0]?.visible) fascia(p.maglie[0].geometry, this.punti / Math.max(.3, p.dist - .6))
     p.resto += dt; p.t += dt; if (p.liv === 4 && p.mix >= 1) { if (p.vista) { p.vista = false; for (const q of p.cose) this.cose.nascondi(q.h) } this.torna(p, p.resto); p.resto = 0; return }
     const ogni = p.davanti ? this.Q.ogni[Math.min(3, p.liv)] : .16; if (p.resto < ogni && !p.nuovo) return; const h = Math.max(.002, Math.min(.12, p.resto)); p.resto = 0; p.nuovo = false // appena diventa vicino si rifà subito: gomiti, pieghe e orli da lontano non si calcolano
     m.b = b; m.coro = coro && g.musica && !g.spaventati; m.hey = hey && g.musica && !g.spaventati; c.fermi = false; c.punte = 0; c.fretta = 1; if (!m.hey) c.aria = 0
