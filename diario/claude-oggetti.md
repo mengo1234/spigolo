@@ -34,12 +34,12 @@ Triangoli da vicino, prima e dopo. Nessuna chiamata di disegno, nessuna immagine
 |---|---|---|---|---|
 | Arco | 20.088 | 41.996 | 624 → 696 | pelle unica, gomiti a spicchi, cuciture, grinze, zavorre con cinghie, soffiante |
 | Traliccio | 20.688 | 38.272 | uguale | nodi di tubo, materassi trapuntati, blocchi di calcestruzzo |
-| Materasso del pilone | 13.956 | 21.370 | 732 → 978 | cinghie tese sopra le cuciture, doppio filo, fibbie a cricchetto, laccio, neve sull'orlo |
+| Materasso del pilone | 13.956 | 21.566 | 732 → 978 | cinghie tese sopra le cuciture, doppio filo, fibbie a cricchetto, laccio, neve sull'orlo |
 | Trampolino | 16.204 | 26.122 | 522 → 522 | pettine da 7 cm invece di 11, ciglio spalato e tondo, solchi di sci, vernice spruzzata, orlo che sfuma |
 | Masso e affioramento | – | uguale | uguale | la coltre si alza davvero fino a 9 cm (nel materiale), orlo tondo, pietra bagnata sotto, becchi smussati |
 | Pannelli del box | – | uguale | uguale | una stampa di 384 × 82 nella tela comune |
 
-La scena d'arrivo intera è una maglia sola e deve restare sotto 65.536 vertici: ora 64.182 con l'arco, 63.855 col traliccio. **Il margine è finito**: altri dettagli all'arrivo vanno in una maglia a parte.
+La scena d'arrivo intera è una maglia sola e deve restare sotto 65.536 vertici: ora 64.190 con l'arco, 63.863 col traliccio. **Il margine è finito**: altri dettagli all'arrivo vanno in una maglia a parte.
 Scarto fra la rampa disegnata e quella della fisica dove si scia: 4,8 cm (prima 5,1).
 La neve dei massi è più alta di qualche centimetro della forma usata per gli urti: chi ci sale affonda di tanto.
 
@@ -53,3 +53,13 @@ La neve dei massi è più alta di qualche centimetro della forma usata per gli u
     tappo*smoothstep(apre-px.x,apre+px.x+.002,buco)
 
 Non provata in partita.
+
+## Giro 52410287220: i primi cinque visti in partita
+152 foto, nessuna nera, nessun errore di pagina, 38 soggetti su 38. Codice a3a6e19a.
+- **Arco**: regge a tutte le distanze; da 50 cm il bordo grigio al piede è un po' rigido.
+- **Portale di traliccio**: regge; dove si toccano i due materassi si vede una striscia chiara.
+- **Materassi dell'arrivo**: cuciture e imbottitura buone; le cinghie fra un blocco e l'altro restavano per aria. Corrette: ora partono da un cuscino e arrivano sull'altro.
+- **Materasso del pilone**: cinghie e laccio buoni; mancava il doppio filo sulla cucitura accanto al laccio. Corretto.
+- **Masso e affioramento**: lo spessore c'è, ma l'orlo era venuto a frange e aghi, peggio di prima. Causa: il disegno dell'orlo era letto dall'alto e si stirava sulle facce ripide, e la normale nasceva dalle differenze fra punti vicini. Rifatto leggendolo di fronte alla faccia e piegando la normale secondo la forma. Da rivedere.
+
+Le correzioni sono provate solo con Node e col visore: il giro seguente le mostra in partita.
