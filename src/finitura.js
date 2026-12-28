@@ -5,7 +5,10 @@ import * as THREE from 'three'
 import { LUCE } from './luce.js'
 
 const VERTICE = 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }'
-const passata = (uniforms, fragmentShader, sano = SANO) => { const m = new THREE.ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: 'varying vec2 v;\n' + sano + fragmentShader, depthTest: false, depthWrite: false, toneMapped: false }); m.userData.insieme = [0, 0]; return m }
+// Le carte delle passate non hanno versioni rimpicciolite: si legge sempre la prima e lo si dice (textureLod). Con texture2D il compilatore di Direct3D doveva sapere quanto cambia la posizione fra un punto e l'altro, e per saperlo
+// eseguiva SEMPRE anche i rami spenti: mFine faceva in ogni punto i 29 passi della sfocatura delle scene filmate. Sulla Radeon 890M, 2560×1365: da 6,9 a 0,9 ms, immagine identica al bit (prove/passate-svelte.mjs).
+const PRIMA = '#undef texture2D\n#define texture2D(t,p) textureLod(t,p,0.)\n'
+const passata = (uniforms, fragmentShader, sano = SANO) => { const m = new THREE.ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: PRIMA + 'varying vec2 v;\n' + sano + fragmentShader, depthTest: false, depthWrite: false, toneMapped: false }); m.userData.insieme = [0, 0]; return m }
 const u = (value) => ({ value }), V2 = () => u(new THREE.Vector2())
 const PROFONDITA = /* glsl */`uniform highp sampler2D tFondo; uniform vec4 uLente; // vicino, lontano, tangenti di mezzo campo
   float metri(vec2 p){ float z=texture2D(tFondo,p).r; return uLente.x*uLente.y/(uLente.y-z*(uLente.y-uLente.x)); }`
