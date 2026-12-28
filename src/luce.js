@@ -51,7 +51,7 @@ export const GLSL_CIELO = /* glsl */`
 	// il cielo senza nuvole nel verso r: una carta piccola, calcolata da src/aria.js (di qua quanto si è lontani dal sole, di là quanto si è alti)
 	vec3 cieloVerso( vec3 r ) {
 		float c = dot( r.xz, uSoleA ) / max( length( r.xz ), 1e-4 );
-		vec3 t = texture2D( uCieloT, vec2( sqrt( max( 0.0, .5 - .5 * c ) ) * .96875 + .015625, sqrt( max( r.y, 0.0 ) ) * .96875 + .015625 ) ).rgb;
+		vec3 t = textureLod( uCieloT, vec2( sqrt( max( 0.0, .5 - .5 * c ) ) * .96875 + .015625, sqrt( max( r.y, 0.0 ) ) * .96875 + .015625 ), 0.0 ).rgb;
 		float su = smoothstep( .04, .55, r.y ); return max( vec3( 0.0 ), mix( vec3( dot( t, vec3( .2126, .7152, .0722 ) ) ), t, 1.0 + .62 * su ) ) * ( 1.0 + .24 * su ); // il blu fondo di duemila metri, che il passaggio allo schermo spegnerebbe
 	}`
 /** La finezza dei disegni, dichiarata una volta sola chiunque la chieda per primo. */
@@ -93,7 +93,7 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 	float ombraGrande( vec3 P ) {
 		float s = 1.0;
 		vec2 m = ( P.xz - uMontiDove.x ) / uMontiDove.y;
-		if ( uMontiDove.z > 0.0 && max( abs( m.x - .5 ), abs( m.y - .5 ) ) < .498 ) { float t = texture2D( uMonti, m ).r - P.y; s -= uMontiDove.z * smoothstep( uMontiDove.w, uMontiDove.w * 4.2, t ); }
+		if ( uMontiDove.z > 0.0 && max( abs( m.x - .5 ), abs( m.y - .5 ) ) < .498 ) { float t = textureLod( uMonti, m, 0.0 ).r - P.y; s -= uMontiDove.z * smoothstep( uMontiDove.w, uMontiDove.w * 4.2, t ); }
 		if ( uNubiQ.z > 0.0 ) { vec2 q = P.xz + uSoleV.xz / max( uSoleV.y, .12 ) * ( uNubiDove.z - P.y ); s *= 1.0 - uNubiQ.z * smoothstep( uNubiQ.x, uNubiQ.y, nubeSopra( q ) ); }
 		return s;
 	}
@@ -139,8 +139,8 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 		float nv_ = 0.0, preme_ = 0.0, porta_ = 0.0; vec2 orlo_ = vec2( 0.0 );
 		#ifndef MOSSO
 		if ( uOrmeDove.w > 0.0 && N.y > .6 && max( abs( P.x - uOrmeDove.x ), abs( P.z - uOrmeDove.y ) ) < uOrmeDove.z * .5 - .5 ) { // chi è passato sul legno: neve pestata, e quella lasciata dalle suole
-			vec2 u = P.xz / uOrmeDove.z; vec4 o = texture2D( uOrme, u );
-			if ( o.r + o.b > .01 && abs( fract( o.g - P.y / 16.0 + .5 ) - .5 ) < .009 ) { float e = .018 / uOrmeDove.z; preme_ = o.r; porta_ = o.b; orlo_ = vec2( texture2D( uOrme, u + vec2( e, 0.0 ) ).r, texture2D( uOrme, u + vec2( 0.0, e ) ).r ) - o.r; }
+			vec2 u = P.xz / uOrmeDove.z; vec4 o = textureLod( uOrme, u, 0.0 );
+			if ( o.r + o.b > .01 && abs( fract( o.g - P.y / 16.0 + .5 ) - .5 ) < .009 ) { float e = .018 / uOrmeDove.z; preme_ = o.r; porta_ = o.b; orlo_ = vec2( textureLod( uOrme, u + vec2( e, 0.0 ), 0.0 ).r, textureLod( uOrme, u + vec2( 0.0, e ), 0.0 ).r ) - o.r; }
 		}
 		#endif
 		if ( preme_ > 0.0 ) { c *= 1.0 - .24 * preme_; ru *= 1.0 - .3 * preme_; n = normalize( mix( n, ( viewMatrix * vec4( normalize( N + vec3( orlo_.x, 0.0, orlo_.y ) * 1.6 ), 0.0 ) ).xyz, .8 ) ); }   // il legno bagnato, o la conca nella neve già pestata
@@ -160,7 +160,7 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 				soglia = mix( 1.24, .66, sqrt( nevica_ ) ); orlo = .15;   // sulla stoffa tiene meno, e ai bordi è una spolverata
 			#endif
 			float nv = smoothstep( soglia - orlo, soglia + orlo, su );
-			if ( nv > 0.0 && uSuoloDove.w != 0.0 ) { vec2 u = ( P.xz - uSuoloDove.xy ) / abs( uSuoloDove.w ); if ( max( abs( u.x ), abs( u.y ) ) < .49 ) { vec4 t = texture2D( uSuolo, vec2( u.x * .5 + .75, u.y + .5 ) ); nv *= 1.0 - t.a * smoothstep( .35, .9, t.r + uSuoloDove.z - P.y ); } }   // al coperto non nevica
+			if ( nv > 0.0 && uSuoloDove.w != 0.0 ) { vec2 u = ( P.xz - uSuoloDove.xy ) / abs( uSuoloDove.w ); if ( max( abs( u.x ), abs( u.y ) ) < .49 ) { vec4 t = textureLod( uSuolo, vec2( u.x * .5 + .75, u.y + .5 ), 0.0 ); nv *= 1.0 - t.a * smoothstep( .35, .9, t.r + uSuoloDove.z - P.y ); } }   // al coperto non nevica
 			#ifndef MOSSO
 				if ( preme_ > 0.0 ) nv *= 1.0 - smoothstep( .18, .62, preme_ + ( f.g - .5 ) * .35 ) * ( .98 - .16 * nevica_ * f.a );   // sotto il piede torna il legno, bagnato, con qualche briciola
 			#endif
@@ -172,7 +172,7 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 		if ( uMateria.y > 0.0 && uSuoloDove.w > 0.0 ) {
 			vec2 u = ( P.xz - uSuoloDove.xy ) / uSuoloDove.w; float b = 1.0 - smoothstep( .42, .49, max( abs( u.x ), abs( u.y ) ) );
 			if ( b > 0.0 ) {
-				vec4 t = texture2D( uSuolo, vec2( u.x * .5 + .25, u.y + .5 ) ); float h = P.y - uSuoloDove.z - t.r;
+				vec4 t = textureLod( uSuolo, vec2( u.x * .5 + .25, u.y + .5 ), 0.0 ); float h = P.y - uSuoloDove.z - t.r;
 				if ( h < 2.2 && h > - 3.0 ) {
 					vec3 S = normalize( vec3( t.g, 1.0, t.b ) ); float steso = smoothstep( .70, .90, abs( N.y ) ); vec2 q = steso > .5 ? P.xz * .6 : vec2( P.x + P.z, P.y * 1.7 + P.x * .4 ); vec4 g = texture2D( uPolvere, q * .43 ), f = texture2D( uPolvere, q * 2.7 );
 					float contro = max( 0.0, dot( N.xz, vec2( - .8, .6 ) ) );                                    // la faccia che prende il vento ne tiene di più
@@ -282,14 +282,15 @@ cambia('lights_fragment_maps', 'radiance += iblRadiance;', `
 	#endif
 	radiance += iblRadiance;`)
 
+// Le carte senza versioni rimpicciolite si leggono sempre con textureLod: con texture() dentro un «se», il compilatore di Windows esegue il ramo anche quando è spento.
 // ───── L'ombra filtrata senza sorteggi: quattro letture ai posti giusti fanno una sfumatura liscia. Quelle a caso di three.js lasciavano righe sottili.
 const inizio = C.shadowmap_pars_fragment.indexOf('vec2 texelSize = vec2( 1.0 ) / shadowMapSize;'), fine = C.shadowmap_pars_fragment.indexOf(') * 0.2;', inizio)
 if (inizio < 0 || fine < 0) console.warn('luce: il filtro delle ombre di three.js è cambiato')
 else C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.slice(0, inizio) + /* glsl */`
 				vec2 insM = shadowMapSize, insU = shadowCoord.xy * insM, insB = floor( insU + .5 ), insS = insU + .5 - insB; insB = ( insB - .5 ) / insM;
 				vec2 w0 = 3. - 2. * insS, w1 = 1. + 2. * insS, p0 = ( ( 2. - insS ) / w0 - 1. ) / insM * shadowRadius, p1 = ( insS / w1 + 1. ) / insM * shadowRadius;
-				shadow = ( w0.x * w0.y * texture( shadowMap, vec3( insB + p0, shadowCoord.z ) ) + w1.x * w0.y * texture( shadowMap, vec3( insB + vec2( p1.x, p0.y ), shadowCoord.z ) )
-					+ w0.x * w1.y * texture( shadowMap, vec3( insB + vec2( p0.x, p1.y ), shadowCoord.z ) ) + w1.x * w1.y * texture( shadowMap, vec3( insB + p1, shadowCoord.z ) ) ) / 16.;` + C.shadowmap_pars_fragment.slice(fine + ') * 0.2;'.length)
+				shadow = ( w0.x * w0.y * textureLod( shadowMap, vec3( insB + p0, shadowCoord.z ), 0.0 ) + w1.x * w0.y * textureLod( shadowMap, vec3( insB + vec2( p1.x, p0.y ), shadowCoord.z ), 0.0 )
+					+ w0.x * w1.y * textureLod( shadowMap, vec3( insB + vec2( p0.x, p1.y ), shadowCoord.z ), 0.0 ) + w1.x * w1.y * textureLod( shadowMap, vec3( insB + p1, shadowCoord.z ), 0.0 ) ) / 16.;` + C.shadowmap_pars_fragment.slice(fine + ') * 0.2;'.length)
 
 // ───── Dalla luce allo schermo. La neve al sole tiene il disegno (spalla morbida), le ombre restano aperte e appena azzurre.
 cambia('tonemapping_pars_fragment', 'vec3 CustomToneMapping( vec3 color ) { return color; }', /* glsl */`
