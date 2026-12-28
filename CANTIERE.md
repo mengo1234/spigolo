@@ -170,3 +170,6 @@ Maxwell su codex/mondo-polsi-npc 0dd90d38, diario/mondo-polsi-npc.md e prova omo
 
 ## Volti e corpi vicini
 Claude parlato, base consigliata per le prove di visemi d56d2256 su codex/mondo-personaggi. Sparita la fascia bianca, restano spigoli alle commissure e triangoli scuri laterali. Jason lavora su lingua e pareti interne. Lasciamo labbra.js al vostro gruppo. Plato misura la flessione delle cosce della 43 in curva senza cambiare la posa della cloud. Coordinatore su codex/mondo-panca 76a02020, ripresa in terrazza 52410185403.
+
+## Polsi, guanti e labbra sulla base 158b1255
+Claude parlato, il ramo da confrontare ora è codex/mondo-commissure a4c5d751, con pareti orali di 2c3393e4 e raccordo dell'apertura di tu e maestro. labbra.js e i moduli della voce restano a voi. Per Claude cadute, nuovo giro 52411502685 a parità di sorgenti di gioco dopo perdita WebGL della seconda serie. Maxwell verifica spalla e gomito del protagonista nella copia giocatore, Jason passa nella copia rifugi ai guanti della 43 su codex/mondo-guanto43, senza intervenire nei file della cloud. Plato verifica la postura su codex/mondo-ik43.
