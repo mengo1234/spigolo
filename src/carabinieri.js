@@ -4,7 +4,7 @@ import { vestePistola } from './pistola-servizio.js'
 import * as THREE from 'three'
 import { officina as O } from './folla.js'
 import { DIVISA, mosseServizio, P, preparaFigure, SERVIZIO } from './figure-azione.js'
-import { alpino,allontana,impugna,uniforme,recupero } from './gesti-pattuglia.js'
+import { alpino,allontana,impugna,uniforme,recupero,espressione } from './gesti-pattuglia.js'
 import { sgombero } from './rinforzi.js'
 import { Caccia } from './inseguimento.js'
 import { Elicottero, Motoslitta } from './mezzi.js'
@@ -84,7 +84,7 @@ export class Carabinieri {
     }
     const f = -Math.expm1(-dt*k), w = n.w, m = n.maglie[0].morphTargetInfluences; for (let i = 0; i < SERVIZIO; i++) { w[i] += (T[i] - w[i]) * f; if (i) m[i - 1] = w[i] } G.pesi(n, m); const o = l < 45; if (n.ombra !== o) { n.ombra = o; for (const q of n.maglie) q.castShadow = o }
     const c = this.az.scena?.c.position, chi = (this.agenti ??= [5, 12, 23].map((seme, i) => ({ nome: `agente${i}`, spec: divisa(seme), colori: COLORI_DIVISA, mosse: (this.punti ??= puntiDi(mosseServizio())) })))[n.i % 3]; if(n.arma.visible) impugna(n.arma,chi.mosse,w,recupero(n.lampo))
-    if (c) this.veri.veste(n, u.esercito ? (this.alpino ??= alpino(chi.mosse)) : chi, w, Math.hypot(u.x - c.x, u.y + 1 - c.y, u.z - c.z), dt) // da vicino il corpo con le ossa
+    if (c) this.veri.veste(n, espressione(n,u.esercito ? (this.alpino ??= alpino(chi.mosse)) : chi,w,dt), w, Math.hypot(u.x - c.x, u.y + 1 - c.y, u.z - c.z), dt) // da vicino il corpo con le ossa
   }
   slitta(esercito=false) { let m = this.moto.find((q) => q.libera && !!q.esercito===esercito); if (!m) { m = new Motoslitta(this.M.scena, (x, z) => this.T.altezza(x, z), esercito); m.esercito=esercito; m.orme = this.M.altezza ? orme(this.M) : null; this.moto.push(m) } m.libera = false; return m }
 

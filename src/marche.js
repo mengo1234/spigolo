@@ -156,7 +156,7 @@ export function targa(id, largo, { piega = 0, ...opz } = {}) {
 }
 
 // ───────── L'atlante per chi disegna nel pixel: 2 colonne × 16 righe, ogni casella 8:1 per la scritta; il canale rosso è la scritta, il verde il filo.
-export const POSTI_ATLANTE = [...ELENCO, 'carabinieri', 'fiamma', 'maestro', 'soccorso']
+export const POSTI_ATLANTE = [...ELENCO, 'carabinieri', 'fiamma', 'maestro', 'soccorso', 'esercito']
 /** La fiamma del nostro carabiniere: una granata tonda con cinque lingue, disegnata da noi. Non è lo stemma dell'Arma. */
 export function fiamma(x, cx, cy, r, colore = '#e9e4d2', filo = '#b8141f') {
   x.save(); x.translate(cx, cy); x.scale(r / 50, r / 50); P(x, colore, 'M-16 12 Q-36 -2 -30 -24 Q-22 -14 -18 -12 Q-24 -30 -10 -46 Q-8 -30 0 -22 Q4 -36 16 -44 Q12 -26 20 -12 Q26 -18 28 -28 Q38 -4 16 12 Z'); P(x, filo, 'M-8 10 Q-18 0 -12 -14 Q-6 -8 -4 -4 Q0 -14 8 -20 Q6 -8 11 -2 Q12 6 8 10 Z'); O(x, colore, 0, 28, 19); C(x, filo, 3.5, 0, 28, 13); L(x, colore, 5, 'M-18 10 L18 10'); x.restore()
@@ -167,6 +167,6 @@ export function atlante(lato = 1024) {
   POSTI_ATLANTE.forEach((id, i) => { const cx = (i % 2 + 0.5) * w, cy = (Math.floor(i / 2) + 0.5) * h; x.save(); x.beginPath(); x.rect(cx - w / 2, cy - h / 2, w, h); x.clip()
     if (MARCHE[id]) { const s = h * 0.86; const W = Math.min(w - h * 1.4, larga(x, MARCHE[id], h * 0.98)), x0 = cx - (s * 1.25 + W) / 2; segno(x, id, x0 + s / 2, cy, s / 2, R, G); scritta(x, MARCHE[id], x0 + s * 1.25 + W / 2, cy, W, R, '#000') }
     else if (id === 'fiamma') fiamma(x, cx, cy, h * 0.46, R, G)
-    else { x.font = `800 ${h * 0.98}px "Barlow Condensed", "Arial Narrow", sans-serif`; x.letterSpacing = `${h * 0.06}px`; x.fillStyle = R; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText({ carabinieri: 'CARABINIERI', maestro: 'MAESTRO', soccorso: 'SOCCORSO' }[id], cx, cy + h * 0.35, w * 0.97) }
+    else { x.font = `800 ${h * 0.98}px "Barlow Condensed", "Arial Narrow", sans-serif`; x.letterSpacing = `${h * 0.06}px`; x.fillStyle = R; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText({ carabinieri: 'CARABINIERI', esercito: 'ESERCITO', maestro: 'MAESTRO', soccorso: 'SOCCORSO' }[id], cx, cy + h * 0.35, w * 0.97) }
     x.restore() }); return ATL = c
 }

@@ -50,3 +50,15 @@ for(const sci of [true,false]){
   }
 }
 console.log('Assetto in frenata e virata, direzione delle braccia, riparo dei civili e segnalatori OK')
+const {alpino,espressione}=await import('../src/gesti-pattuglia.js')
+const {POSTI_ATLANTE}=await import('../src/marche.js')
+const base=alpino(pose), distintivo=base.spec().num.at(-1)
+assert.equal(POSTI_ATLANTE[Math.round(distintivo[1]*255)-1],'esercito')
+assert(POSTI_ATLANTE.length<=32)
+const w=new Float32Array(SERVIZIO);w[P.mira]=1
+const n1={i:1,t:3},n2={i:2,t:3}
+const q1=espressione(n1,base,w,.02)
+w[P.mira]=0;w[P.indicaD]=1
+const q2=espressione(n2,base,w,.02)
+assert(q1.pugno>.6 && q2.pugno===0 && q2.viso.sx<0)
+assert.notEqual(q1.viso,q2.viso)

@@ -1,3 +1,5 @@
+import {POSTI_ATLANTE} from './marche.js'
+import {labbra} from './labbra-voce.js'
 import { P,DIVISA } from './figure-azione.js'
 import { COLORI_DIVISA,divisa } from './corpo-vero.js'
 
@@ -17,7 +19,7 @@ export function alpino(mosse) {
       if (col) {t[1]=parseInt(col.slice(1),16);t[2]=.79}
     }
     // L'ultima riga della divisa seleziona il distintivo sul petto.
-    s.num.pop()
+    s.num.at(-1)[1]=(POSTI_ATLANTE.indexOf('esercito')+1)/255
     return s
   },colori:{...COLORI_DIVISA,tinte:{fianco:0x757358,c1:0x343a2e,c2:0x535e47},casco:{...COLORI_DIVISA.casco,base:'#525c43',riga:'#2b3626',terzo:'#6e755a',sigla:'ESERCITO',fiamma:false,finitura:'opaca'},
     occhi:{telaio:'#14181f',fascia:'#2e352a',filo:'#8d896d'}}}
@@ -60,4 +62,20 @@ export function allontana(T,tempo,u) {
 export function recupero(lampo) {
   const t=.06-lampo
   return t<0||t>.36?0:Math.min(1,t/.038)*Math.exp(-Math.max(0,t-.038)*14)
+}
+
+// Una persona conserva la propria espressione anche quando condivide i
+// materiali della divisa. Usa l'orologio reale del campione in riproduzione.
+export function espressione(n,chi,w,dt){
+  const q=n.divisa??={}
+  if(q.base!==chi)Object.assign(q,chi,{base:chi,viso:{}})
+  const t=n.t+1.371*n.i, m=w[P.mira]+w[P.miraSci]+w[P.rincula]+w[P.passeggero]
+  q.pugno=.73*m+.41*w[P.radio]+.56*w[P.guida]
+  const v=q.viso,a=labbra(n), pausa=t%3.87
+  v.bocca=((v.bocca??0)+((a?.apertura??0)*.83-(v.bocca??0))*(-Math.expm1(-dt*27)))
+  v.broncio=.18+.49*m
+  v.occhi=Math.max(0,1-Math.abs(pausa-.09)/.09)
+  v.sx=(1-m)*Math.sin(t*2.35)*5+12*(w[P.indicaS]-w[P.indicaD])
+  v.sy=-6*w[P.radio]
+  return q
 }
