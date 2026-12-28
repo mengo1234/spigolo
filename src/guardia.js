@@ -27,13 +27,23 @@ export class Guardia {
       disegna.call(r, camera, scena, geometria, materiale, oggetto, gruppo)
     }
   }
-  get libera() { return !this.fila.length && !this.corso.length && !(this.piano && this.saltati) }
+  ripristina() {
+    this.persa = false
+    this.segno = this.dove = null
+    this.fila.length = this.corso.length = 0
+    this.provate = new WeakSet(); this.finiti = new WeakSet()
+    this.stati = new WeakMap(); this.ultimo = new WeakMap(); this.fuori = new WeakMap()
+    this.forma = new WeakMap(); this.disegnati = new WeakMap()
+    this.saltati = this.mancano = this.nuovi = 0
+    this.ripresa = true
+  }
+  get libera() { return !this.persa && !this.fila.length && !this.corso.length && !(this.piano && this.saltati) }
   /**
    * Sull'iPhone, dietro al sipario: un programma pronto costa ancora molto al primo disegno, e tutti insieme tenevano ferma la scheda per decine di secondi, finché il telefono non la staccava.
    * Qui a ogni fotogramma se ne disegnano pochi mai visti; il sipario si apre quando non ne manca nessuno (`libera`).
    */
   suoTurno(o, m, dove) {
-    const k = specie(o) * 2 + (altrove(dove) ? 1 : 0); let v = this.disegnati.get(m); if (!v) this.disegnati.set(m, (v = new Set())); if (v.has(k)) return true
+    const k = specie(o) * 2 + (altrove(dove) ? 1 : 0); let v = this.disegnati.get(m); if (!v) this.disegnati.set(m, (v = new Set())); if (v.has(k)) return !this.anteprima
     if (this.nuovi >= NUOVI) { this.mancano++; return false } this.nuovi++; v.add(k); return true
   }
   /** Già disegnato così, sullo schermo (o su un'immagine: lì i colori escono in un altro modo e il programma è un altro), con la stessa forma. */
@@ -58,6 +68,7 @@ export class Guardia {
 
   /** Dopo ogni fotogramma: parte un materiale per volta (di più se tanto non si vede). Partire non aspetta nessuno. */
   passo(quanti = 1) {
+    if (this.persa) return
     const r = this.r
     for (let n = 0; n < quanti && this.fila.length; n++) {
       const q = this.fila.shift(), finto = Object.create(q.o, { material: { value: q.m } }), prima = r.getRenderTarget(), lato = q.m.side, foschia = q.scena?.fog
@@ -69,6 +80,7 @@ export class Guardia {
   /** Prima di ogni fotogramma si finisce quello che è pronto. Leggere le variabili di un programma e mandare un'immagine fa aspettare che la scheda abbia smaltito tutto quello che ha in coda:
    *  subito dopo un disegno è un fotogramma intero. Qui la coda è vuota, e se non lo è ancora (il segno lasciato dopo il disegno non è passato) si riprova al prossimo, quattro volte al massimo. */
   finisci(quanti = 1) {
+    if (this.persa) return
     this.saltati = this.mancano; this.mancano = this.nuovi = 0; this.quadro = performance.now(); if (!this.corso.length && !this.dopo.length) return
     this.svelti()
     const r = this.r; if (this.segno) { const g = r.getContext(); if (quanti === 1 && this.attesa++ < 4 && g.getSyncParameter(this.segno, g.SYNC_STATUS) !== g.SIGNALED) return; g.deleteSync(this.segno); this.segno = null }
@@ -94,8 +106,10 @@ export class Guardia {
   }
   /** Un lavoro di chi prepara per conto suo (Scena.compila, Scena.carica) mentre si gioca: si fa nel momento buono, uno per fotogramma. Se non si disegna niente, fra mezzo secondo si fa lo stesso. */
   quando(f) {
+    if (this.persa) return Promise.resolve()
     if (!this.accesa || performance.now() - this.quadro > 250) { f(); return Promise.resolve() }
-    return new Promise((si) => { let fatto = false; const g = () => { if (fatto) return; fatto = true; clearTimeout(t); try { f() } finally { si() } }, t = setTimeout(g, 500); this.dopo.push(g) })
+    const scheda = this.stati
+    return new Promise((si) => { let fatto = false; const g = () => { if (fatto) return; fatto = true; clearTimeout(t); try { if (!this.persa && this.stati === scheda) f() } finally { si() } }, t = setTimeout(g, 500); this.dopo.push(g) })
   }
   immagini(m, P) {
     const L = new Set(); for (const t of [...Object.values(m), ...Object.values(P.uniforms ?? {}).map((u) => u?.value)]) if (t?.isTexture && !t.isRenderTargetTexture && t.image && t.image.complete !== false && !this.provate.has(t) && !this.r.properties.get(t).__webglTexture) L.add(t)
