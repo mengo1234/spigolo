@@ -292,6 +292,78 @@ Confronto RGBA sul fotogramma WebGL prima della compressione JPEG. A ogni inquad
 - Superate su `49c5b049` e su `cd5595b6` le prove Node con `--expose-gc` per `passate-svelte`, `fasce-gente`, `gente-campo`, `ordine-triangoli`, `rocce-piano`, `natura-3d`, `impostazioni` e `una-copia`. Sul Mac di Saxner nel primo giro è passata anche `impostazioni-gioco` in Chrome.
 - I confronti sono ripetibili dai commit di misura tramite `prove/fluido-nuvola.txt` con `GRUPPO` da 1 a 4. Le foto e i dati JSON sono negli allegati `fluido-1`…`fluido-4` delle azioni collegate sopra. Per la sola festa, il prefisso `bordo-` nella seconda esecuzione indica le ombre. Restano da verificare sul PC le cause dei rallentamenti nel bosco e alla festa, la preparazione dei programmi grafici e le copie in memoria durante i passaggi successivi.
 
+## Ultra, giacconi riposti alla festa del 28 dicembre 2026
+
+**Solo Mac virtuali di GitHub, ANGLE Metal su Apple Paravirtual device.** Per stabilire se si raggiungono i 45 FPS sul PC serve la misura sulla Radeon 890M a 28 W. Il budget per ogni fotogramma è 22,22 ms.
+
+Alla Ratschingser Stub'n, l'arrivo delle maglie dettagliate continua ben oltre il primo passaggio. Quando il gruppo si prepara a eventuali nevicate, `preparaGiubbotto` aggiunge in coda agli indici anche un giaccone e un cappuccio. Sul terrazzo isolato con le opzioni Ultra ho contato 25 persone con il ricambio su 72. Anche a vestito riposto la GPU anima tutti quei vertici, poi `NASCOSTO` li azzera.
+
+Ho provato ad accorciare l'intervallo degli indici solo durante il disegno dei corpi singoli asciutti e a ricambio completamente riposto, ripristinandolo subito dopo. La vista usa la fascia del momento e le ombre conservano `ombraCorta`. Il primo movimento per indossare la giacca o la neve sul tessuto riattivano il calcolo completo. Rimangono invariati geometrie, ossa, distanze, materiali, indici, chiamate e impostazioni.
+
+- `node prove/giacche-di-riserva.mjs` controlla ogni indice di tre corpi su tutte le fasce, sia per l'occhio sia per l'ombra. A giaccone riposto i triangoli esclusi sono 31.819 per la giacca liscia e 37.861 per il piumino al dettaglio massimo, rispettivamente 6.869 e 12.520 nella fascia più corta e 2.567 e 3.426 nel modello medio.
+- Su Linux ho letto le uscite GLSL prima della proiezione con transform feedback in Mesa software. Per il DJ e il montanaro con quattro pose, nelle due passate, tutti i 295.912 vertici di riserva controllati finiscono esattamente all'origine. A giacca indossata le superfici tornano estese.
+- [Confronto WebGL su Mac](https://github.com/mengo1234/spigolo/actions/runs/52373829399), base `fc400c49`. Il ramo di sola misura `claude/fluido-codex-ultra55` conserva la prova `9d31275b` e l'esecuzione `db16d7dd`. I quattro gruppi di `prove/fluido-nuvola.txt` misurano festa, bosco, stazione e Saxner. Risoluzione effettiva 2560×1365, Ultra, quattro campioni, upscaling spento.
+
+Dopo il riscaldamento, tre serie A B B A con 10 secondi per tratto nella stessa pagina. A invia tutti gli indici iniziali, B salta il ricambio inattivo. La tabella riporta le mediane delle letture A e B. Fra parentesi il numero di serie complete. Il tempo GPU e quello CPU sono mediane per tratto. Gli FPS derivano dal tempo totale dei fotogrammi.
+
+| Prova | Luogo | GPU ms | CPU ms | FPS | FPS dell’1% più lento |
+|---|---|---:|---:|---:|---:|
+| Giacche | Festa (2) | 254,19 → 251,92 | 98,65 → 81,05 | 3,65 → 3,72 | 2,11 → 2,21 |
+| Giacche | Bosco (3) | 148,22 → 147,30 | 45,50 → 44,20 | 5,51 → 5,71 | 1,19 → 2,17 |
+| Giacche | Stazione (3) | 118,56 → 118,69 | 24,95 → 28,20 | 8,18 → 8,27 | 5,97 → 5,13 |
+| Giacche | Saxner (3) | 78,75 → 81,44 | 37,55 → 39,40 | 8,21 → 7,88 | 2,67 → 1,87 |
+
+Per la festa, ogni cella riporta ms GPU e FPS nell'ordine effettivo di esecuzione.
+
+| Prova | Passaggio | A1 | B1 | B2 | A2 |
+|---|---|---:|---:|---:|---:|
+| Giacche | 2 | 241,84 / 3,69 | 246,20 / 3,66 | 250,45 / 3,36 | 253,18 / 3,61 |
+| Giacche | 3 | 261,46 / 3,25 | 253,38 / 3,79 | 254,66 / 3,79 | 255,20 / 3,80 |
+
+Scatti e memoria durante i giri. Per ogni tratto ho preso il tempo del fotogramma più lento e la memoria JavaScript a fine prova. La misura di Chrome `usedJSHeapSize` esclude parte della memoria della pagina e le risorse della GPU. Il tempo peggiore documenta una pausa senza identificarne la causa.
+
+| Prova | Luogo | Mediana dei massimi, ms | Peggior fotogramma, ms | JS mediano, MB | JS massimo, MB |
+|---|---|---:|---:|---:|---:|
+| Giacche | Festa | 477,05 → 467,95 | 1025 → 869 | 2205,50 → 2267,50 | 2250 → 2295 |
+| Giacche | Bosco | 850,60 → 541,15 | 1187 → 1786 | 1640,50 → 1626,50 | 1684 → 1663 |
+| Giacche | Stazione | 167,45 → 195,50 | 500 → 234 | 1753,00 → 1781,00 | 2018 → 2130 |
+| Giacche | Saxner | 376,15 → 533,35 | 600 → 785 | 1871,50 → 1807,00 | 1918 → 1941 |
+
+A scena ferma, 25 coppie per ogni serie. Differenza B meno A in ms, mediana e intervallo dal primo al terzo quartile. Un valore negativo indica B più veloce.
+
+| Prova | Luogo | Serie 1 | Serie 2 | Serie 3 |
+|---|---|---:|---:|---:|
+| Giacche | Festa | -1,88 [-6,49 … 2,98] | -0,71 [-6,71 … 3,40] | 0,11 [-3,79 … 3,05] |
+| Giacche | Bosco | 0,61 [-3,28 … 3,11] | 0,58 [-1,76 … 1,68] | -0,82 [-5,43 … 2,48] |
+| Giacche | Stazione | -0,85 [-3,73 … 3,19] | -1,42 [-2,99 … 1,36] | 1,92 [-0,85 … 4,29] |
+| Giacche | Saxner | -1,00 [-3,14 … 1,50] | -0,18 [-4,15 … 2,20] | -1,35 [-2,46 … 0,36] |
+
+Confronto RGBA sul fotogramma WebGL prima della compressione JPEG. A ogni inquadratura il tempo del gioco resta bloccato per le tre letture A, B, A. Su 3.494.400 pixel le colonne centrali riportano i pixel diversi A/B e i pixel diversi fra le due letture A/A di controllo. L'ultima colonna conta quanti triangoli dei corpi si evitano in totale tra vista e mappa delle ombre vicine, da fermi e in moto.
+
+| Prova | Luogo | Fermo A/B e A/A | Moto A/B e A/A | Fermo e moto |
+|---|---|---:|---:|---:|
+| Giacche | Festa | 10 / 13 | 13 / 14 | 301.056 / 301.056 |
+| Giacche | Bosco | 6526 / 6043 | 7616 / 6210 | 0 / 0 |
+| Giacche | Stazione | 72 / 10 | 10 / 19 | 0 / 0 |
+| Giacche | Saxner | 14 / 16 | 84 / 70 | 0 / 0 |
+
+Dettaglio nelle sole viste in cui cambia il conteggio. Le ultime due colonne riportano i triangoli risparmiati sulle persone e su tutto il resto della scena.
+
+| Luogo | Foto | Corpi in vista | Corpi nelle ombre | Risparmio corpi | Resto |
+|---|---|---:|---:|---:|---:|
+| Festa | fermo | 2.905.689 → 2.719.636 | 1.853.223 → 1.738.220 | 301.056 | 0 |
+| Festa | moto | 2.870.496 → 2.684.443 | 1.863.470 → 1.748.467 | 301.056 | 0 |
+
+### Decisione
+
+**Prova scartata.** Alla festa si evitano 186.053 triangoli nella vista e 115.003 nelle ombre per ciascuna delle due foto. Il vantaggio nei tempi resta dentro le oscillazioni della misura. Nelle tre serie a coppie della festa le differenze mediane sono −1,88, −0,71 e +0,11 ms, tutte con quartili a cavallo dello zero. Nel secondo passaggio gli FPS scendono, nel terzo salgono. A Saxner, alla stazione e nel bosco i confronti fotografici confermano che non si evita alcun triangolo. Le variazioni di tempo in quei luoghi sono una misura del rumore.
+
+- Nella prima serie in movimento alla festa B2 non ha restituito campioni. Ho escluso tutta la serie dalle mediane. Le altre undici serie sono complete, come i dodici confronti da 25 coppie a scena ferma. Nei giri A1 della festa il totale sale da 5,29 a 9,96 e poi a 12,11 milioni di triangoli.
+- I quattro gruppi di GitHub segnalano un errore al confronto esatto dei fotogrammi. Anche ripetendo il solo calcolo iniziale, A/A, cambiano dei pixel. Alla festa i pixel diversi A/B sono 10 da fermi e 13 in moto, contro 13 e 14 del controllo. Il confronto non dimostra l'identità delle immagini. Le foto e i dati sono nei quattro allegati del flusso di misura.
+- Nella simulazione Node ho anche verificato che si può trovare lo stesso confine per bisezione, perché i capi di riserva sono contigui e in fondo. Sulle 50 preparazioni dei due modelli dei 25 ospiti la ricerca richiede in tutto 4,15 ms anziché 113,37 ms con la scansione iniziale. Il confronto riguarda solo il calcolo del confine introdotto dalla prova. Il gioco iniziale non fa nessuna delle due ricerche.
+- Superati `giacche-di-riserva`, `neve-npc`, `giacche-pista`, `passate-svelte`, `fasce-gente`, `gente-campo`, `ordine-triangoli`, `rocce-piano`, `natura-3d`, `impostazioni`, `una-copia` con `--expose-gc` e `impostazioni-gioco` sul Mac. Una prova aggiuntiva, `cappucci-giacca.mjs`, si ferma alla riga 44 con identico errore su `fc400c49` e sulla variante. Va verificata a parte l'intersezione della fodera con il bordo alla nuca.
+- A persone: nel prototipo `src/persone.js` aggancia `src/giacche-di-riserva.js` solo in `costruisci()`. La versione di gioco conserva il codice iniziale. Per proseguire servono i tempi sulla Radeon 890M, comprese le pause durante l'arrivo delle geometrie.
+
 ## iPhone: si carica e poi cade (28 dicembre 2026) — APERTO
 
 - L'utente: su iPhone il gioco si carica e poi cade; sul Pixel 10 Pro XL l'immagine sembra sgranata.
