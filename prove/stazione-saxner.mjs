@@ -33,9 +33,11 @@ const NEVE = [
   [0.37, 0.33, 0.24, 0.13, 0.12, -0.17, -0.9, -1.65, -2.53, -3.44, -4.29, -5.09, -5.83, -6.46, -7.02, -7.52],
   [0.32, 0.2, 0.15, 0.24, -0.22, -0.86, -1.53, -2.28, -3.08, -3.91, -4.73, -5.49, -6.2, -6.82, -7.33, -7.82]
 ]
-const suolo = (a, b) => { const u = Math.min(14.999, Math.max(0, (a + 14) / 2)), v = Math.min(22.999, Math.max(0, (b + 16) / 2)), i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j; return (NEVE[j][i] * (1 - f) + NEVE[j][i + 1] * f) * (1 - g) + (NEVE[j + 1][i] * (1 - f) + NEVE[j + 1][i + 1] * f) * g }
+// node prove/stazione-saxner.mjs rinneralm: le stesse prove sull'altra stazione, su un pendio inventato (il suo rilievo qui non c'è).
+const RIN = process.argv[2] === 'rinneralm', IMP = RIN ? { nome: 'Rinneralm', posti: 6, quote: [1802, 2020] } : { nome: 'Saxner', posti: 6, quote: [1802, 2143] }
+const suolo = RIN ? (x, z) => 0.012 * x - 0.03 * Math.max(0, z - 12) : (a, b) => { const u = Math.min(14.999, Math.max(0, (a + 14) / 2)), v = Math.min(22.999, Math.max(0, (b + 16) / 2)), i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j; return (NEVE[j][i] * (1 - f) + NEVE[j][i + 1] * f) * (1 - g) + (NEVE[j + 1][i] * (1 - f) + NEVE[j + 1][i + 1] * f) * g }
 // Com'era prima di questo lavoro (commit 2c4c3504), stesso suolo: [triangoli, chiamate].
-const PRIMA = { media: [187980, 33], ultra: [198446, 33] }, TETTO = { media: 236000, ultra: 271000 }
+const PRIMA = RIN ? { media: [204514, 29], ultra: [214980, 29] } : { media: [187980, 33], ultra: [198446, 33] }, TETTO = RIN ? { media: 230000, ultra: 253000 } : { media: 236000, ultra: 271000 }
 
 const { metti } = await import('../src/qualita.js'), { Tubi } = await import('../src/tubi-stazione.js'), { zone } = await import('../src/cartelli-stazione.js'), { stazione } = await import('../src/stazioni.js')
 const V = (...p) => new THREE.Vector3(...p), chiave = (p, i) => { let s = ''; for (let k = 0; k < 3; k++) s += Math.round((p[i + k] + p[i + 3 + k] + p[i + 6 + k]) * 3000) + ','; return s }
@@ -52,7 +54,7 @@ function triangoli(g, M = null) { const q = (g.index ? g.toNonIndexed() : g.clon
 const guasti = [], male = (...a) => guasti.push(a.join(' ')), punto = V(), T3 = new THREE.Triangle()
 for (const livello of ['media', 'ultra']) {
   metti(livello); propri.clear(); nuovi.clear()
-  const S = stazione({ nome: 'Saxner', posti: 6, quote: [1802, 2143] }, 'valle', { suolo, manto: true }); S.updateMatrixWorld()
+  const S = stazione(IMP, 'valle', { suolo, manto: true }); S.updateMatrixWorld()
   const maglie = []; let tri = 0, chiamate = 0
   S.traverse((o) => { if (!o.isMesh || !o.material) return; const g = o.geometry, n = (g.index?.count ?? g.attributes.position.count) / 3; tri += n; chiamate += Array.isArray(o.material) ? g.groups.length : 1; for (const [k, a] of Object.entries(g.attributes)) if (!a.array.every(Number.isFinite)) male(livello, 'attributo non finito', k); if (o.material.colorWrite !== false && g.attributes.normal) maglie.push(o) })
   // tutti i triangoli che si vedono, in una griglia
@@ -74,7 +76,7 @@ for (const livello of ['media', 'ultra']) {
   const cartelli = S.userData.cartelli, raggio = new THREE.Raycaster(), corpi = maglie.filter((o) => o.geometry.attributes.mat), solidi = corpi.map((o) => { const m = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); return m })
   for (const q of cartelli) {
     const n = V(Math.sin(q.giro), 0, Math.cos(q.giro)), destra = V(Math.cos(q.giro), 0, -Math.sin(q.giro)), c = V(...q.centro), s = suolo(c.x, c.z)
-    if (q.pali) { if (q.pali.length < 1) male(q.nome, 'senza pali'); for (const [x, y, z, r] of q.pali) { const quota = y || c.y, v = V(x, quota, z); if (vicino(v, null, r + 0.05) > r + 0.01) male(livello, q.nome, 'il palo non c’è'); const dietro = -v.sub(c).dot(n) - r; if (dietro < 0 || dietro > 0.08) male(livello, q.nome, 'lontano dal palo', dietro) } if (c.y - q.h / 2 - s < 1.2) male(livello, q.nome, 'troppo basso', c.y - q.h / 2 - s) } else {
+    if (q.pali) { if (q.pali.length < 1) male(q.nome, 'senza pali'); for (const [x, y, z, r] of q.pali) { const quota = y || c.y, v = V(x, quota, z); if (vicino(v, null, r + 0.05) > r + 0.01) male(livello, q.nome, 'il palo non c’è'); const dietro = -v.sub(c).dot(n) - r; if (dietro < 0 || dietro > 0.08) male(livello, q.nome, 'lontano dal palo', dietro) } if (c.y - q.h / 2 - s < 1.2) male(livello, q.nome, 'troppo basso', c.y - q.h / 2 - s) } else if (q.ganci) { for (const g of q.ganci) { if (vicino(V(...g), null, 0.05) > 0.006) male(livello, q.nome, 'gancio che non c’è'); const v = V(g[0], c.y + q.h / 2 - 0.03, g[2]); if (vicino(v, null, 0.05) > 0.006) male(livello, q.nome, 'gancio che non arriva') } if (c.y - q.h / 2 - s < 2.3) male(livello, q.nome, 'ci si batte la testa') } else {
       raggio.set(c.clone().addScaledVector(n, -q.dietro + 0.0005), n.clone().negate()); raggio.near = 0; raggio.far = 0.03; if (!raggio.intersectObjects(solidi, false).length) male(livello, q.nome, 'niente dietro', q.centro.map((v) => v.toFixed(2)))
     }
     if (q.pali) { // guardato da dietro, accanto al palo, c'è una lamiera e non il rovescio della stampa
@@ -108,19 +110,19 @@ for (const livello of ['media', 'ultra']) {
   const libero = (a, b, salvo) => { const v = b.clone().sub(a), l = v.length(); raggio.set(a, v.divideScalar(l)); raggio.near = 0.05; raggio.far = l - 0.12; return !raggio.intersectObjects(solidi, false).length }
   const trova = (nome) => cartelli.find((q) => q.nome === nome), im = trova('imbarco'), te = trova('tessera'), vi = trova('vieta'); if (!im || !te || !vi) male(livello, 'manca un cartello su palo'); else {
     let visto = 0, tanti = 0; for (const x of [-3.6, -1.5]) for (const z of [11, 13, 15.8]) for (const q of [im, vi]) for (const [a, b] of [[-0.42, 0.42], [0.42, 0.42], [-0.42, -0.42], [0.42, -0.42], [0, 0]]) { tanti++; visto += libero(V(x, 1.62, z), V(q.centro[0] + a * q.w, q.centro[1] + b * q.h, q.centro[2])) } if (visto < tanti * 0.9) male(livello, 'dalla fila il cartello d’imbarco si vede solo per', (visto / tanti * 100).toFixed(0) + '%')
-    if (Math.hypot(im.centro[0], im.centro[2] - 2.2) < 2.5 + 1.95 + 0.5) male(livello, 'cartello nel giro delle seggiole'); if (te.centro[0] + te.w / 2 > -4.58 - 0.3) male(livello, 'la tessera sporge sulla corsia'); if (te.centro[1] - te.h / 2 < 2.1) male(livello, 'la tessera è ad altezza di testa')
+    if (Math.hypot(im.centro[0], im.centro[2] - 2.2) < 2.5 + 1.95 + 0.5) male(livello, 'cartello nel giro delle seggiole'); if (te.centro[0] + te.w / 2 > -4.58 - 0.3) male(livello, 'la tessera sporge sulla corsia'); if (te.centro[1] - te.h / 2 - suolo(te.centro[0], te.centro[2]) < 2.1) male(livello, 'la tessera è ad altezza di testa')
     for (const [x, z] of [[-3.5, 21], [-2.5, 24], [-1.5, 19.6]]) { const o = V(x, 1.7, z), d = V(-2.5, 1.3, 3).sub(o); for (const q of [te, im, vi]) { const k = (q.centro[2] - z) / d.z, p = o.clone().addScaledVector(d, k); if (Math.abs(p.x - q.centro[0]) < q.w / 2 + 0.2 && Math.abs(p.y - q.centro[1]) < q.h / 2 + 0.2) male(livello, q.nome, 'copre l’imbarco a chi arriva') } }
   }
   const [t0, c0] = PRIMA[livello]; console.log(`${livello}: ${tubi.length} tubi, ${cartelli.length} cartelli, ${guardati} triangoli nuovi confrontati; triangoli ${t0} → ${tri} (${tri > t0 ? '+' : ''}${Math.round((tri / t0 - 1) * 100)}%), chiamate ${c0} → ${chiamate}`)
   if (tri > TETTO[livello]) male(livello, 'troppi triangoli', tri); if (chiamate > c0) male(livello, 'troppe chiamate', chiamate)
 }
 // 6. contro una corsia sotto i 15 km/h ci si ferma o si scivola via, da ogni parte e con ogni aiuto; forte si cade
-{ const { Barriere } = await import('../src/barriere.js'), { cadi } = await import('../src/caduta.js'); assert(typeof cadi === 'function'); const scena = new THREE.Scene(), S = stazione({ nome: 'Saxner', posti: 6, quote: [1802, 2143] }, 'valle', { suolo, manto: true }); scena.add(S); const B = new Barriere(scena, suolo); let prove = 0, cadute = 0, lente = 0, dentro = 0, tocchi = 0
+{ const { Barriere } = await import('../src/barriere.js'), { cadi } = await import('../src/caduta.js'); assert(typeof cadi === 'function'); const scena = new THREE.Scene(), S = stazione(IMP, 'valle', { suolo, manto: true }); scena.add(S); const B = new Barriere(scena, suolo); let prove = 0, cadute = 0, lente = 0, dentro = 0, tocchi = 0
   for (const kmh of [4, 8, 12, 14.9, 45]) for (const attrezzo of ['sci', 'tavola']) for (const x of [-4.58, -2.5, -0.42]) for (let g = 0; g < 360; g += 15) { if (Math.abs(Math.sin(g / 57.29578)) * 1.4 < 0.45) continue /* partirebbe già dentro il tubo */; const a = g / 57.29578, d = { x: x + Math.sin(a + Math.PI) * 1.4, z: 13.4 - Math.cos(a + Math.PI) * 1.4, y: 0, v: kmh / 3.6, rotta: a, corsa: a, moto: a, attrezzo, aiuto: 0, cade: true, spigolo: 0, eventi: [], gradi: 0 }; B.presa = null; B.fermo = B.lascia = 0; prove++
     for (let t = 0; t < 1.2; t += 1 / 60) { const x0 = d.x, z0 = d.z, r = d.caduta?.direzione ?? d.corsa ?? (attrezzo === 'tavola' ? d.moto : d.rotta); d.x += Math.sin(r) * d.v / 60; d.z -= Math.cos(r) * d.v / 60; tocchi += B.ferma(d, x0, z0, 1 / 60) ? 1 : 0; if (d.z > 11.4 && d.z < 15.4 && (d.x - x) * (x0 - x) < 0) { dentro++; (globalThis.PASSATI ??= {})[`${kmh} ${attrezzo} ${d.caduta ? 'caduto' : 'in piedi'}`] = (globalThis.PASSATI[`${kmh} ${attrezzo} ${d.caduta ? 'caduto' : 'in piedi'}`] ?? 0) + 1 } }
     if (d.caduta && kmh < 15) lente++, male('si cade a', kmh, 'km/h', attrezzo, g); if (d.caduta) cadute++ }
   if (!tocchi || !cadute) male('le corsie non fermano nessuno', tocchi, cadute); if (dentro) male('si attraversa una corsia', dentro, JSON.stringify(globalThis.PASSATI)); console.log(`corsie: ${prove} arrivi, cadute sotto i 15 km/h: ${lente}, ${cadute} cadute a 45`) }
 // 7. le altre stazioni restano come sono (a monte serve la folla, che qui non si carica)
-for (const [nome, capo] of [['Enzian', 'valle'], ['Rinneralm', 'valle'], ['Blosegg', 'valle']]) if (stazione({ nome, posti: 6 }, capo, {}).userData.tubi) male(nome, capo, 'ha preso i pezzi di Saxner a valle')
+for (const [nome, capo] of [['Enzian', 'valle'], ['Blosegg', 'valle']]) if (stazione({ nome, posti: 6 }, capo, {}).userData.tubi) male(nome, capo, 'ha preso i pezzi di Saxner a valle')
 if (guasti.length) { console.log(guasti.join('\n')); console.log(guasti.length + ' guasti'); process.exit(1) }
-console.log('stazione-saxner: tutto a posto'); process.exit(0)
+console.log(IMP.nome + ': tutto a posto'); process.exit(0)

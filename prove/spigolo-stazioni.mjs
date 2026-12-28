@@ -37,8 +37,10 @@ const vero = {
   'vero-coda': { qui: [-1.46, 18.6], verso: [-1.46, 9], ora: 11, occhio: [[-3.4, 2.5, 23.6], [-2, 1.7, 9], 58] }, 'vero-varchi': { qui: [-1.46, 12.2], verso: [-1.46, 4], ora: 11, occhio: [[-1.9, 2.15, 15.2], [-2.3, 1.7, 4], 62] },
   'vero-imbarco': { qui: [5.5, 13], verso: [-2, 4], ora: 11, occhio: [[3.6, 2.1, 9.2], [-2.6, 1.5, 3.4], 62] }, 'vero-lato': { qui: [-9, 22], verso: [-3, 12], ora: 14.5, occhio: [[-13.5, 3.2, 25], [-1, 2.4, 6], 55] }, 'vero-casetta': { qui: [15, 9], verso: [9, 3], ora: 14.5, occhio: [[14.4, 2.3, 9.6], [7, 2, 0.5], 58] },
   'vero-sera': { qui: [-1.46, 18.6], verso: [-1.46, 9], ora: 18.4, occhio: [[-4.6, 2.5, 25], [-1.6, 2.4, 6], 58] }, 'vero-sera-imbarco': { qui: [5.5, 13], verso: [-2, 4], ora: 18.4, occhio: [[3.6, 2.1, 9.2], [-2.6, 1.7, 3], 62] },
+  'vero-rinneralm': { linea: 'Rinneralm', qui: [-1.46, 18.6], verso: [-1.46, 9], ora: 11, occhio: [[-4.2, 2.5, 25], [-2, 2.1, 7], 58] }, 'vero-rinneralm-sera': { linea: 'Rinneralm', qui: [-1.46, 18.6], verso: [-1.46, 9], ora: 18.4, occhio: [[-4.2, 2.5, 25], [-2, 2.1, 7], 58] },
   'vero-nevicata': { qui: [-1.46, 18.6], verso: [-1.46, 9], ora: 13, meteo: 'nevicata', neve: 0.6, occhio: [[-4.6, 2.5, 25], [-1.6, 2.2, 6], 58] },
 }
+for (const [n, da, a, fov] of [['rin-coda', [-3.6, 2.3, 22.5], [-2.5, 2.4, 9], 60], ['rin-portale', [-4.6, 2.4, 18.8], [-6.2, 2.9, 16.4], 60], ['rin-portale-dietro', [-4.6, 2.3, 13.4], [-6, 3.2, 16.4], 62], ['rin-piede', [-5.4, 1.2, 17.7], [-6.66, 0.4, 16.4], 48], ['rin-imbarco', [-3.5, 1.62, 13.6], [-1.2, 1.9, 8], 50], ['rin-casotto', [10.2, 2, 6], [7, 1.6, 1], 60]]) scene[n] = ['valle', da, a, fov, 'Rinneralm']
 const cartella = join(process.env.USCITE || 'prove/uscite/spigolo-stazioni', quando), nomi = (chieste.length ? chieste : Object.keys(scene)).filter((n) => !Object.hasOwn(vero, n)), nomiVeri = chieste.length ? chieste.filter((n) => Object.hasOwn(vero, n)) : Object.keys(vero)
 for (const n of nomi) if (!Object.hasOwn(scene, n)) throw Error('Vista sconosciuta ' + n)
 mkdirSync(cartella, { recursive: true })
@@ -215,7 +217,7 @@ try {
       const { foto, ...m } = await p.evaluate(async (q, livello) => {
         const { S, scena: sc } = window.__s, M = sc.ap, d = sc.d, c = sc.c, { qualita } = await import('/src/qualita.js'), { posaIdeale } = await import('/src/sciatore.js'), { finito } = await import('/src/fabbrica.js')
         S.fase = 'foto'; const passo = (sc.passoVero ??= sc.passo.bind(sc)); sc.passo = () => {}; sc.scegli(livello); sc.bloccaQualita = true
-        const imp = M.impianti.find((i) => i.nome === 'Saxner'), st = imp.stazioni[0].S, L = (x, y, z) => st.localToWorld(c.position.clone().set(x, y, z)); st.updateWorldMatrix(true, false)
+        const imp = M.impianti.find((i) => i.nome === (q.linea ?? 'Saxner')), st = imp.stazioni[0].S, L = (x, y, z) => st.localToWorld(c.position.clone().set(x, y, z)); st.updateWorldMatrix(true, false)
         const A = L(q.qui[0], 0, q.qui[1]), B = L(q.verso[0], 0, q.verso[1]), rotta = Math.atan2(B.x - A.x, A.z - B.z), dt = 1 / 30, dormi = (ms) => new Promise((r) => setTimeout(r, ms))
         M.cielo.auto = false; M.cielo.ora(q.ora, 0); M.cielo.meteo(q.meteo ?? 'sereno', 0)
         const posto = () => { d.metti(A.x, A.z, rotta); d.caduta = null; d.v = q.v ?? 0; d.immune = 0 }, nevica = () => q.neve && M.nevicata.imposta({ posata: q.neve, addosso: q.neve, pista: q.neve, fuori: q.neve })

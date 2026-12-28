@@ -11,16 +11,17 @@ import { lettere3D, misura } from './lettere.js'
 const PI = Math.PI, DIST = 2.5, box = (w, h, d) => new THREE.BoxGeometry(w, h, d), v3 = (...p) => new THREE.Vector3(...p), D45 = Math.SQRT1_2
 const ROSSO = { k: 'lucido', c: 0xcf241d }, STAFFA = { k: 'metallo', c: 0x9aa3ab }
 
-/** porte: [x, z, raggio] dove si entra: lì la neve è calpestata e non ammucchiata. */
-export function vera(C, porte = []) {
+/** porte: [x, z, raggio] dove si entra: lì la neve è calpestata e non ammucchiata.
+ *  zT: il centro del tamburo; portale, tinta delle bande e metri di corsia cambiano da stazione a stazione. */
+export function vera(C, porte = [], { zT = 2.2, portale = portaleSaxner, tinta = ROSSO, coda = 4 } = {}) {
   const T = new Tubi(C), K = new Cartelli(C, T)
-  return (C.vera = { T, K, dossi: [],
+  return (C.vera = { T, K, dossi: [], coda, tinta, portale: () => portale(C),
     varco: (x, z) => porte.reduce((q, [a, b, r]) => q * liscio(r * 0.45, r, Math.hypot(x - a, z - b)), 1),
     /** Quanto la neve riportata copre le orme in un punto: 1 = solo orme, 0 = solo neve pulita. */
     scoperto(x, z) { let q = 1; for (const f of this.dossi) q = Math.min(q, 1 - liscio(0.004, 0.045, f(x, z))); return q },
     chiudi(targhe) {
     // il comando d'emergenza sta sul tamburo tondo: si gira con lui invece di restare staccato
-    K.avvisi(targhe.map((q) => { if (q.tipo !== 58) return { ...q, y: q.y > 4.8 ? q.y + 0.003 : q.y, dietro: Math.abs(Math.abs(q.x) - 1.8) < 0.01 ? 0.021 : q.tipo === 56 ? 0.012 : 0.0028 }; const g = Math.asin(q.x / 1.78); return { ...q, x: 1.79 * Math.sin(g), z: 2.2 + 1.79 * Math.cos(g), ry: g, dietro: 0.018 } })); targhe.length = 0
+    K.avvisi(targhe.map((q) => { if (q.tipo !== 58) return { ...q, y: q.y > 4.8 ? q.y + 0.003 : q.y, dietro: Math.abs(Math.abs(q.x) - 1.8) < 0.01 ? 0.021 : q.tipo === 56 ? 0.012 : 0.0028 }; const g = Math.asin(q.x / 1.78); return { ...q, x: 1.79 * Math.sin(g), z: zT + 1.79 * Math.cos(g), ry: g, dietro: 0.018 } })); targhe.length = 0
     T.chiudi(); return K.chiudi()
   } })
 }
@@ -55,11 +56,38 @@ export function portaleSaxner(C, z = 16.4) {
   for (const [x, su, giu] of [[X[0], 'barra', 'punte'], [X[1], 'bimbo', 'zaino']]) for (const [zona, y] of [[su, 2.36], [giu, 1.68]]) K.metti(zona, x, y0 + y, z + 0.115, 0, { w: 0.47, h: 0.615, pali: [[0, -0.115, r]] })
 }
 
+/** Il portale di Rinneralm: due ritti e una trave di larice nelle scarpe di ferro, saette, l'insegna appesa sotto e una barra di luce. */
+export function portaleLarice(C, z = 16.4) {
+  const { T, K } = C.vera, X = [-DIST - 4.16, -DIST + 4.16], y0 = Math.min(C.suolo(X[0], z), C.suolo(X[1], z)), a = 0.1, yt = y0 + 3.86, h = 0.32, sotto = yt - h / 2
+  const legno = (w, k, d) => new RoundedBoxGeometry(w, k, d, 1, 0.012), ferro = [], dadi = [], P = 0.62
+  for (const [i, x] of X.entries()) {
+    const s = C.suolo(x, z), base = s + 0.36, d = i ? -1 : 1; C.add([[new RoundedBoxGeometry(P, 1.86, P, 2, 0.05), x, s + 0.26 - 0.93, z]], C.cemento); C.cumulo(x, z, P + 0.95, P + 0.95, 0.17); C.blocco(x, z, P, P)
+    C.add([[legno(2 * a, sotto - base + 0.01, 2 * a), x, (sotto + base) / 2, z]], C.larice)
+    ferro.push([box(0.34, 0.014, 0.34), x, s + 0.266, z], [box(0.05, 0.1, 0.05), x, s + 0.315, z], [box(0.24, 0.012, 0.24), x, base - 0.006, z]); for (const l of [-1, 1]) { ferro.push([box(0.008, 0.3, 0.13), x + l * (a + 0.004), base + 0.14, z]); for (const v of [0.08, 0.22]) dadi.push([new THREE.CylinderGeometry(0.014, 0.014, 0.012, 6), x + l * (a + 0.013), base + v, z, 0, 0, PI / 2]); for (const m of [-1, 1]) dadi.push([new THREE.CylinderGeometry(0.013, 0.013, 0.024, 6), x + l * 0.135, s + 0.284, z + m * 0.135]) }
+    // la saetta, dal ritto alla trave, e la squadra imbullonata sul retro
+    const L = 0.78, c = L * D45 / 2; C.add([[legno(0.11, L + 0.1, 0.12), x + d * (a + c), sotto - c, z, 0, 0, -d * PI / 4]], C.larice3)
+    ferro.push([box(0.15, 0.44, 0.008), x, sotto - 0.05, z - a - 0.004]); for (const v of [-0.2, -0.1, 0.06, 0.13]) dadi.push([new THREE.CylinderGeometry(0.013, 0.013, 0.012, 6), x, sotto + v, z - a - 0.013, PI / 2])
+  }
+  const larga = X[1] - X[0] + 0.9; C.add([[legno(larga, h, 0.2), -DIST, yt, z]], C.larice); C.minuto([[box(larga + 0.06, 0.012, 0.27), -DIST, yt + h / 2 + 0.006, z], ...[-1, 1].map((l) => [box(larga + 0.06, 0.04, 0.008), -DIST, yt + h / 2 - 0.012, z + l * 0.131])], STAFFA) // la scossalina che ripara la trave
+  C.add([[new RoundedBoxGeometry(larga - 0.4, 0.09, 0.22, 2, 0.04), -DIST - 0.12, yt + h / 2 + 0.05, z]], C.neve)
+  { // l'insegna, appesa con tre bandelle
+    const L = 5.0, H = 0.86, y = sotto - 0.09 - H / 2, zf = z + 0.0155; C.add([[box(L, H, 0.03), -DIST, y, z]], C.bianco); C.add([-1, 1].flatMap((s) => [[box(L + 0.012, 0.034, 0.042), -DIST, y + s * (H / 2 - 0.011), z], [box(0.034, H - 0.056, 0.0415), -DIST + s * (L / 2 - 0.011), y, z]]), STAFFA, false)
+    for (const u of [-2, 0, 2]) { ferro.push([box(0.06, 0.38, 0.006), -DIST + u, sotto - 0.05, z - 0.024], [box(0.06, 0.006, 0.09), -DIST + u, sotto - 0.003, z - 0.06]); for (const v of [-0.13, -0.2]) dadi.push([new THREE.CylinderGeometry(0.009, 0.009, 0.008, 6), -DIST + u, sotto + v, z - 0.031, PI / 2]) }
+    C.scritta('Rinneralm', `Seggiovia 6 posti · 6er-Sesselbahn${C.quote}`, 4.7, -DIST, y, zf - 0.0005, 0)
+    K.lista.push({ nome: 'insegna del portale', zona: null, centro: [-DIST, y, zf], giro: 0, w: L, h: H, su: 'appeso', ganci: [-2, 0, 2].map((u) => [-DIST + u, sotto - 0.02, z - 0.024]), dietro: 0.03, sp: 0.03 })
+  }
+  // la barra di luce sotto la trave, con la linea che sale dietro il ritto
+  C.minuto([[box(4.7, 0.05, 0.07), -DIST, sotto + 0.05, z + 0.137]], C.scuro); C.minuto([[box(4.6, 0.01, 0.045), -DIST, sotto + 0.0215, z + 0.139]], C.luce); for (const u of [-1.6, 1.6]) C.lume(-DIST + u, sotto - 0.05, z + 0.3, 2.0, '#fff0d6', { giu: 1, forza: 1.5 })
+  const s = C.suolo(X[1], z), v = z - a - 0.0118; T.guaina('linea del portale, ritto', [[X[1] - 0.085, s + 0.15, v], [X[1] - 0.085, sotto - 0.32, v]], 0.011, { verso: [0, 0, 1], ogni: 0.7 }); T.pressacavo(v3(X[1] - 0.085, sotto - 0.35, v), v3(0, -1, 0), 0.011); ferro.push([box(0.1, 0.1, 0.05), X[1] - 0.052, sotto - 0.3, z - a - 0.026])
+  C.minuto(ferro, STAFFA); C.minuto(dadi, { k: 'metalloD', c: 0x7c858d })
+  for (const [x, su, giu] of [[X[0], 'bimbo', 'barra'], [X[1], 'zaino', 'punte']]) for (const [zona, y] of [[su, 2.3], [giu, 1.64]]) K.metti(zona, x, y0 + y, z + a + 0.0225, 0, { w: 0.45, h: 0.589, muro: 0.022 })
+}
+
 /** Le corsie della coda: tubo da 48 a doppio corrente, i capi curvi scendono nei manicotti, bande rosse. `x`: dove stanno; z0…z1 dai varchi alla pista. */
 export function corsie(C, x, z0, z1) {
-  const { T } = C.vera, r = 0.024, zm = (z0 + z1) / 2
+  const { T, tinta } = C.vera, r = 0.024, zm = (z0 + z1) / 2
   const manicotto = (a, z) => { const y = C.suolo(a, z); C.minuto([[new THREE.CylinderGeometry(0.036, 0.04, 0.34, 14), a, y - 0.06, z]], STAFFA); C.piede(a, z, 0.12, 0.12) }
-  const banda = (p, t) => T.metti(T.posa(new THREE.CylinderGeometry(r + 0.0012, r + 0.0012, 0.14, fine() ? 16 : 10, 1, true).rotateX(PI / 2), p, t), ROSSO, { ombra: false })
+  const banda = (p, t) => T.metti(T.posa(new THREE.CylinderGeometry(r + 0.0012, r + 0.0012, 0.14, fine() ? 16 : 10, 1, true).rotateX(PI / 2), p, t), tinta, { ombra: false })
   x.forEach((a, i) => {
     const y = (z) => C.suolo(a, z), alto = Math.max(y(z0), y(zm), y(z1)) + 1.0, lungo = v3(0, 0, 1), nome = 'corsia ' + (i + 1)
     T.tubo(nome, [[a, y(z0) - 0.25, z0], [a, alto, z0], [a, alto, z1], [a, y(z1) - 0.25, z1]], r, { R: 0.22, capi: ['terra', 'terra'] })

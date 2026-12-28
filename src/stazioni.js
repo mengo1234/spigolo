@@ -15,7 +15,7 @@ import { finisciCassa, varchiOvovia, varchiSeggiovia } from './varchi-skipass.js
 import { cancelliNastro } from './cancelli-nastro.js'
 import { fiancoCalice, rivestiRimessa } from './facciate-impianti.js'
 import { depositoCalice, terrapieno } from './depositi-veri.js'
-import { colonne, condotta, corsie as corsieVere, nomeFianchi, portaleSaxner, scarichiCasetta, scarichiCasotto, traviUscita, vera, pedana, cartelliFila, casettaVissuta, casottoVissuto } from './stazione-saxner.js'
+import { colonne, condotta, corsie as corsieVere, nomeFianchi, portaleLarice, scarichiCasetta, scarichiCasotto, traviUscita, vera, pedana, cartelliFila, casettaVissuta, casottoVissuto } from './stazione-saxner.js'
 import { bilancieri, cisterna, coltre, ghiaccioli, gronda, ipe, liscio, montaGuscio, officina, parcheggio, pavimento, portale as portaleDiFerro, rivesti } from './finiture.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -445,7 +445,7 @@ function imbarco(C, posti, { zN = 7.4, zC = 9.4, xc = -DIST } = {}) {
   C.add([[scatola(w + 1.2, 0.2, 1.6), xc, -0.04, zN + 1.05]], C.nero, false) // il tappeto di gomma prima del nastro
   varchiSeggiovia(C, xc, zC, Math.max(3, Math.min(8, posti)))
   totem(C, xc + (w + 0.8) / 2 + 0.8, zC + 0.4)
-  if (C.vera) { pedana(C, { xc, w, z0, zN }); corsieVere(C, [xc - (w + 0.8) / 2, xc, xc + (w + 0.8) / 2], zC + 2, zC + 6) }
+  if (C.vera) { pedana(C, { xc, w, z0, zN }); corsieVere(C, [xc - (w + 0.8) / 2, xc, xc + (w + 0.8) / 2], zC + 2, zC + 2 + C.vera.coda) }
   const corsie = []; if (!C.vera) for (const x of [xc - (w + 0.8) / 2, xc, xc + (w + 0.8) / 2]) { const q = (z, h) => [x, C.suolo(x, z) + h, z]; corsie.push([gomiti([q(zC + 2.0, 0.95), q(zC + 4, 0.95), q(zC + 6, 0.95)], 0.024, 0.1, 6)]); for (const z of [zC + 2.0, zC + 4, zC + 6]) { corsie.push([asta(q(z, -0.3), q(z, 0.95), 0.024, 6)]); C.piede(x, z, 0.1, 0.1) } }
   if (corsie.length) C.minuto(corsie, C.rosso, true)
   C.coda = [[xc - w * 0.32, zC + 1.0], [xc + w * 0.1, zC + 0.9], [xc - w * 0.12, zC + 2.9], [xc + w * 0.33, zC + 2.6], [xc - w * 0.35, zC + 4.6], [xc + w * 0.2, zC + 4.9]]
@@ -595,9 +595,10 @@ const STAZIONI = {
   },
   Rinneralm: {
     valle(C) {
+      vera(C, [[7.34, 4.2, 1.5]], { zT: 2.6, portale: portaleLarice, tinta: C.blu, coda: 3.2 })
       const K = guscio(C, pianta(-9.6, 7.6), 2.6); for (const l of [-1, 1]) K.nome(l, -4.2, 3.6, LATO, 'Rinneralm', `Seggiovia 6 posti${C.quote}`)
       puleggia(C, 0xcf3a22); rotaia(C, 2.6); lama(C, -0.4, 2.5); lama(C, -8.6, -7.0, 4.3, 1.3); uscita(C); imbarco(C, 6)
-      casotto(C, 7.1, 0.2, { stile: 'bianco', w: 2.4, d: 6.8 }); passaggio(C, 9.4); C.scala(0, 2.72, 0.4, 3.4); C.steccato([[-6.2, -9], [-6.2, 0], [-6.2, 10]]); C.steccato([[1.4, 9], [1.4, 15]])
+      cartelliFila(C); casotto(C, 7.1, 0.2, { stile: 'bianco', w: 2.4, d: 6.8 }); passaggio(C, 9.4); C.scala(0, 2.72, 0.4, 3.4); C.steccato([[-6.2, -9], [-6.2, 0], [-6.2, 10]]); C.steccato([[1.4, 9], [1.4, 15]])
     },
     monte(C) { // la panoramica dalla cima: nome sulla testata, casotto bianco a sinistra, paravento di tavole a destra, telai grigi sotto
       const K = guscio(C, pianta(-9.6, 7.9), 2.6, { neve: 0.6 }); for (const l of [-1, 1]) K.nome(l, -4, 3.4, LATO, 'Rinneralm', `Seggiovia 6 posti${C.quote}`); K.nome(0, -1.9, 1.9, LATO, 'Rinneralm', '', { tinta: '#1b2430' })
@@ -915,7 +916,7 @@ export function stazione(imp, capo, sito = {}) {
   const C = cantiere(sito), fissa = imp.posti <= 2; C.motrice = capo === 'valle'; C.quote = imp.quote ? ` · ${imp.quote[0]} – ${imp.quote[1]} m` : ''; C.cima = imp.quote ? `${imp.quote[1]} m` : ''
   C.zona = capo === 'monte' ? [9, -9, 17, 0.4] : [8.5, -9, 18, 0.46]
   ;(STAZIONI[imp.nome] ?? STAZIONI.Enzian)[capo](C)
-  if (C.vera) portaleSaxner(C)
+  if (C.vera) C.vera.portale()
   else if (capo === 'valle' && imp.tipo !== 'cabinovia' && !fissa && imp.nome !== 'Malga Calice') { const P = portale(imp.nome, `Seggiovia ${imp.posti} posti${C.quote}`), y = Math.min(C.suolo(-6.6, 16.4), C.suolo(1.7, 16.4)); P.position.set(-DIST, y, 16.4); C.G.add(P); C.piede(-6.7, 16.4, 0.2, 0.2); C.piede(1.7, 16.4, 0.2, 0.2)
     for (const u of [-2.2, 2.2]) { const a = -DIST + u; C.minuto([[gomiti([[a, y + 3.86, 16.4], [a, y + 4.22, 16.5], [a, y + 4.3, 17.0], [a, y + 4.16, 17.2]], 0.018, 0.12, 6)], [scatola(0.62, 0.05, 0.15, 0.01), a, y + 4.13, 17.22, -0.35]], C.scuro); C.minuto([[scatola(0.54, 0.012, 0.09), a, y + 4.1, 17.205, -0.35]], C.luce); C.lume(a, y + 4.05, 17.2, 2.1, '#fff0d6', { giu: 1, forza: 1.7 }) } } // i faretti che di sera fanno leggere il nome
   // Le ante mobili seguono la stessa distanza di disegno dei lettori.
