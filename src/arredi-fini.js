@@ -167,6 +167,44 @@ export function sedia(C, M, seme = 1) {
   })
 }
 
+// ───────── Maniglie e pelli
+/** La maniglia di una porta: piastra di ferro bombata con le viti, la toppa e la leva d'ottone, più lucida dove la mano la stringe. `y` è il perno, `z` il legno, `lato` da che parte va la leva. */
+export function maniglia(C, M, x, y, z, lato = 1) {
+  C.entro(x, y, z, 0, () => {
+    const F = tono(M.ferroA, 0.9, 0), O = tono(M.ottone, 0.62, 0), cF = C.tinta(F), cO = C.tinta(O), vite = tono(M.zinco, 0.6, 0), N = 9, W = 0.021
+    const orlo = []; for (const s of [1, -1]) for (let k = 0; k <= N; k++) { const a = k / N * PI, u = Math.cos(a) * s, v = Math.sin(a) * s; orlo.push([u * W * (1 + 0.10 * Math.abs(v)), s * 0.096 + v * 0.021 - 0.026]) } // tonda in cima e in fondo
+    const n = orlo.length, giri = [[1, 0], [1, 0.0045], [0.90, 0.0075], [0.45, 0.0088], [0, 0.009]]
+    telo(C, F, n, giri.length - 1, (i, j) => { const [k, h] = giri[j], q = orlo[i % n], cy = Math.max(-0.122, Math.min(0.07, q[1])), p = [q[0] * k, cy + (q[1] - cy) * k, h], w = unita([q[0], q[1] - cy, j < 2 ? 0.004 : j < 3 ? 0.024 : 0.16]), t = j < 2 ? 0.8 : j < 3 ? 1.5 : 1; return [p, w, [0, 0], [cF[0] * t, cF[1] * t, cF[2] * t, 0]] }, cF)
+    C.minuti(() => { for (const h of [0.079, -0.131]) { C.tondo([0, h, 0.007], [0, h, 0.0108], 0.0052, vite, 10, 0.0042); C.asta([-0.0036, h, 0.0109], [0.0036, h, 0.0109], 0.0011, 0.0006, tono(M.buio, 1, 0), [0, 0, 1], true) }
+      C.tondo([0, -0.078, 0.006], [0, -0.078, 0.0118], 0.0105, O, 16, 0.0088); C.tondo([0, -0.076, 0.0115], [0, -0.076, 0.0121], 0.0032, tono(M.buio, 1, 0), 10); C.asta([0, -0.0765, 0.0119], [0, -0.0845, 0.0119], 0.0026, 0.0005, tono(M.buio, 1, 0), [0, 0, 1], true) })
+    C.tondo([0, 0, 0.006], [0, 0, 0.0135], 0.0185, O, 20, 0.0160); C.tondo([0, 0, 0.0135], [0, 0, 0.0185], 0.0125, O, 16, 0.0100)
+    // il collo esce, gira largo e la leva finisce ripiegata verso la porta: non impiglia maniche e zaini
+    const L = [[0, 0, 0.014], [0, 0, 0.034], [0.002, 0.0005, 0.046], [0.009, 0.001, 0.0545], [0.022, 0.0015, 0.0575], [0.045, 0.001, 0.058], [0.070, -0.0015, 0.0575], [0.095, -0.003, 0.0565], [0.114, -0.002, 0.052], [0.124, 0.000, 0.043], [0.1262, 0.0008, 0.034]].map(([a, b, c]) => [a * lato, b, c])
+    const T = 11, G = L.map((p, i) => unita(L[Math.min(L.length - 1, i + 1)].map((v, k) => v - L[Math.max(0, i - 1)][k]))), su = [0, 1, 0]
+    telo(C, O, T, L.length, (i, j) => { const e = Math.min(j, L.length - 1), t = j / (L.length - 1), capo = j === L.length, a = i / T * GIRO, X = unita(piena([0, 0, 0], su, G[e])), Y = piena([0, 0, 0], G[e], X), presa = Math.sin(PI * Math.min(1, Math.max(0, (t - 0.32) / 0.6))), rx = 0.0068 + 0.0008 * presa, ry = 0.0074 + 0.0030 * presa, ca = Math.cos(a), sa = Math.sin(a), k = capo ? 0.02 : 1, m = capo ? G[e] : unita(X.map((v, q) => v * ca / rx + Y[q] * sa / ry)), l = 0.78 + 0.75 * presa; return [L[e].map((v, q) => v + (X[q] * ca * rx + Y[q] * sa * ry) * k + (capo ? G[e][q] * 0.003 : 0)), m, [0, 0], [cO[0] * l, cO[1] * l, cO[2] * l * 0.94, 0]] }, cO)
+  })
+}
+/** Una pelle di pecora buttata sulla panca: gira sul bordo, è folta in mezzo, rada e a ciocche verso l'orlo. */
+export function pelle(C, M, x, y, z, giro0 = 0) {
+  C.entro(x, y, z, giro0, () => C.in(2, () => {
+    const seme = x * 7.7 + z * 3.1 + 5, m = { ...tono(M.pelo, 1, 0), base: M.B.tessuto ?? M.pelo.base }, b = C.tinta(m), q = 0.88 + 0.22 * caso(seme), caldo = 0.92 + 0.12 * caso(seme * 2), base = [b[0] * q, b[1] * q * (0.97 + 0.03 * caldo), b[2] * q * caldo], r = 0.026, su = 0.385, gomito = r * PI / 2, tutto = su + gomito + 0.155, NU = 15, NV = 17
+    const letto = (s) => { if (s < su) return [0.002, -0.187 + s, 1, 0]; if (s < su + gomito) { const a = (s - su) / r; return [0.002 - r + r * Math.cos(a), 0.198 + r * Math.sin(a), Math.cos(a), Math.sin(a)] } return [0.002 - r - (s - su - gomito), 0.198 + r, 0, 1] }
+    const largo = (v) => (0.175 + 0.085 * Math.sin(PI * Math.min(1, v * 1.12 + 0.08)) ** 0.7) * (1 + 0.07 * Math.sin(v * 17 + seme) + 0.05 * Math.sin(v * 31 + seme * 2)) * (v > 0.8 ? 1 - 0.62 * ((v - 0.8) / 0.2) ** 1.4 : 1), fine = (u) => tutto - 0.035 * (0.5 + 0.5 * Math.sin(u * 7 + seme)) - 0.03 * u * u
+    const ricci = (a, c) => 0.5 + 0.20 * Math.sin(a * 128 + 2.2 * Math.sin(c * 61 + seme)) * Math.sin(c * 117 + 1.9 * Math.sin(a * 73 + seme * 2)) + 0.17 * Math.sin(a * 211 + c * 57 + seme) + 0.13 * Math.sin(c * 243 - a * 91)
+    const folto = (u, v) => { const o = Math.max(0, 1 - Math.abs(u) ** 5) * Math.min(1, v * 9 + 0.05) * Math.min(1, (1 - v) * 7 + 0.05); return Math.sqrt(o) }
+    const P = (u, v) => { u = Math.max(-1, Math.min(1, u)); v = Math.max(0, Math.min(1, v)); const X = u * largo(v), s = v * fine(u), [h, zz, ny, nz] = letto(s), t = 0.0015 + folto(u, v) * (0.013 + 0.021 * ricci(X, s)); return [X, h + ny * t, zz + nz * t] }
+    const N = (u, v) => { const e = 0.03, A = P(u + e, v), B = P(u - e, v), D = P(u, v + e), E = P(u, v - e), n = unita(piena([0, 0, 0], D.map((w, k) => w - E[k]), A.map((w, k) => w - B[k]))), g = letto(v * fine(u)); return n[1] * g[2] + n[2] * g[3] < 0 ? n.map((w) => -w) : n }
+    const tinge = (u, v, k) => { const g = ricci(u * largo(v), v * fine(u)), t = (0.50 + 0.62 * g) * (0.72 + 0.28 * folto(u, v)) * k; return [base[0] * t, base[1] * t * (0.95 + 0.05 * g), base[2] * t * (0.86 + 0.14 * g), 0] }
+    telo(C, m, NU, NV, (i, j) => { const u = i / NU * 2 - 1, v = j / NV; return [P(u, v), N(u, v), [0, 0], tinge(u, v, 1)] }, base)
+    // le ciocche: cunei larghi alla radice e ricurvi in punta, fitti come scaglie; sull'orlo escono dal profilo
+    C.minuti(() => { const F = C.foglio(m), NI = 14, NJ = 15; for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
+      const c = (n) => caso(seme * 1.7 + i * 3.1 + j * 41.7 + n * 17.3), u = Math.max(-0.97, Math.min(0.97, ((i + 0.5 + 0.5 * (j & 1) - 0.25 + 0.7 * (c(1) - 0.5)) / NI) * 2 - 1)), v = Math.max(0.03, Math.min(0.975, (j + 0.5 + 0.7 * (c(2) - 0.5)) / NJ)), p = P(u, v), n = N(u, v), o = letto(v * fine(u)), giu = [0, -o[3], o[2]], orlo = Math.max(0, Math.abs(u) - 0.72) / 0.28, dietro = v < 0.09 ? -1 : 1
+      const g = (c(3) - 0.5) * 2.4, d = unita([Math.sin(g) + Math.sign(u) * orlo * 1.6, giu[1] * dietro * Math.cos(g * 0.6), giu[2] * dietro * Math.cos(g * 0.6)]), w = unita(piena([0, 0, 0], n, d)), l = 0.029 * (0.7 + 0.7 * c(4)), h = 0.0185 * (0.7 + 0.6 * c(5)), storta = (c(6) - 0.5) * 0.024, A = (a, b, e) => p.map((q, k) => q + d[k] * a + w[k] * b + n[k] * e)
+      const s0 = A(-0.004, h, -0.003), s1 = A(-0.004, -h, -0.003), dorso = A(l * 0.42, storta * 0.3, 0.0058 + 0.003 * c(7)), punta = A(l, storta, 0.0005 + 0.004 * c(8)), k = 0.86 + 0.34 * c(9), scuro = tinge(u, v, k * 0.62), chiaro = tinge(u, v, k * 1.18), cima = tinge(u, v, k * 0.98), nl = unita(n.map((q, e) => q + w[e] * 0.5)), nr = unita(n.map((q, e) => q - w[e] * 0.5)), nt = unita(n.map((q, e) => q + d[e] * 0.8)), R = [[s0, nl, [0, 0], scuro], [s1, nr, [0.02, 0], scuro], [dorso, n, [0.01, 0.012], chiaro], [punta, nt, [0.01, 0.024], cima]]
+      treSfumato(C, F, R[0], R[2], R[1]); treSfumato(C, F, R[0], R[3], R[2]); treSfumato(C, F, R[1], R[2], R[3]) } })
+  }))
+}
+
 // ───────── Luci
 /** Il vetro opalino di una lanterna: chiaro dove sta la fiamma, bruno in alto e verso gli angoli. */
 function vetri(C, M, x, y, z, r) {

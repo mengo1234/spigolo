@@ -35,6 +35,8 @@ export const VISTE = {
   'gronda': ["Saxnerhütte", [[-6.36,3.76,4.6,-6.8,3.6,4.4,50],[-4.95,4.05,3.87,-6.8,3.6,4.4,50],[-1.54,5.1,6.75,-6.8,3.6,4.4,60],[1.96,4.8,8.32,-6.8,3.6,4.4,40]]],
   'focolare': ["Bergrestaurant Rinneralm", [[-9.61,1.26,10.23,-9.4,1.1,9.8,50],[-8.56,1.55,11.53,-9.4,1.1,9.8,50],[-6.89,2.6,14.99,-9.4,1.1,9.8,60],[-5.22,2.3,18.44,-9.4,1.1,9.8,40]]],
 }
+/** Da dove si misura il costo di un fotogramma. */
+export const COSTI = { 'costo-kalcher': ['Kalcheralm', [-9.5, 2.3, 9.6, 1, 1.4, 4.5, 60]], 'costo-rinner': ['Bergrestaurant Rinneralm', [-11.5, 2.5, 17, 4, 1.3, 7, 60]], 'costo-tenne': ['Tenne Lodges', [-13.2, 1.8, 7, -11, 1.1, 2, 60]] }
 const NOMI = ['50cm', '2m', 'gioco', '10m']
 export const ALTRI = ['banco', 'cibi', 'casa-1', 'casa-2', 'casa-3', 'steccato', 'palina', 'strada']
 
@@ -65,7 +67,7 @@ async function prova() {
         return k
       }
       /** Una foto da P a T (metri del mondo). */
-      window.__scatta = async (P, T, fov, nuovo = false) => {
+      window.__scatta = async (P, T, fov, nuovo = false, misura = 0) => {
         const c = sc.c, giro = async () => { M.paese?.quartiere?.aggiorna(P[0], P[2], true); await M.paese?.macchine?.aggiorna(P[0], P[2]); M.paese?.steccati?.aggiorna(P[0], P[2]); M.paese?.grumi?.aggiorna(P[0], P[2]); for (const o of M.case) o.distanza?.(Math.hypot(o.p[0] - P[0], o.p[1] - P[2]), P[0], P[2]); await finito() }
         if (nuovo) { vicino = null; M.prepara(P[0], P[2]); await M.pronto; M.prepara(P[0], P[2]) }
         c.position.set(...P); c.up.set(0, 1, 0); c.fov = fov; c.near = 0.05; c.far = 60000; c.updateProjectionMatrix(); c.lookAt(...T); c.updateMatrixWorld(true)
@@ -76,6 +78,9 @@ async function prova() {
         for (let i = 0; i < 3; i++) { sc.r.shadowMap.needsUpdate = true; sc.ritrae(); await new Promise((r) => setTimeout(r, 30)) } // le prime passate sistemano ombre e riflessi
         const I = sc.r.info; I.autoReset = false; I.reset(); sc.r.shadowMap.needsUpdate = true; sc.ritrae()
         const o = { triangoli: I.render.triangles, chiamate: I.render.calls, geometrie: I.memory.geometries, trame: I.memory.textures, foto: sc.r.domElement.toDataURL('image/jpeg', 0.9) }; I.autoReset = true
+        if (misura) { // quanto dura un fotogramma intero, ombre comprese: si legge un punto della tela, così la scheda grafica deve aver finito davvero
+          const gl = sc.r.getContext(), uno = new Uint8Array(4), ms = []; for (let i = 0; i < misura + 8; i++) { sc.r.shadowMap.needsUpdate = true; const t = performance.now(); sc.ritrae(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, uno); if (i > 7) ms.push(performance.now() - t); if (i % 8 === 7) await new Promise((r) => setTimeout(r)) }
+          ms.sort((a, b) => a - b); o.ms = +ms[ms.length >> 1].toFixed(2); o.ms90 = +ms[Math.floor(ms.length * 0.9)].toFixed(2) }
         const q = document.createElement('canvas'); q.width = 32; q.height = 20; const x = q.getContext('2d'); x.drawImage(sc.r.domElement, 0, 0, 32, 20); const D = x.getImageData(0, 0, 32, 20).data; let luce = 0; for (let i = 0; i < D.length; i += 4) luce = Math.max(luce, D[i], D[i + 1], D[i + 2]); o.nera = luce < 12 || sc.r.getContext().isContextLost(); return o
       }
     }, livello)
@@ -85,7 +90,7 @@ async function prova() {
   try {
     await apri()
 
-    const tieni = (nome, r) => { writeFileSync(join(cartella, nome + '.jpg'), Buffer.from(r.foto.split(',')[1], 'base64')); delete r.foto; esiti.foto[nome] = r; console.log(nome, Math.round(r.triangoli / 1e3) + 'k', r.chiamate, ora()) }
+    const tieni = (nome, r) => { writeFileSync(join(cartella, nome + '.jpg'), Buffer.from(r.foto.split(',')[1], 'base64')); delete r.foto; esiti.foto[nome] = r; console.log(nome, Math.round(r.triangoli / 1e3) + 'k', r.chiamate, r.ms ? r.ms + ' ms' : '', ora()) }
     const provaci = async (nome, f, prepara) => {
       for (let volta = 0; ; volta++) try {
         const r = await f(); if (!r) { esiti.mancano.push(nome); console.log('manca', nome); break }
@@ -101,6 +106,11 @@ async function prova() {
       const M = window.__s.scena.ap, y0 = k.o.children[0].position.y, s = Math.sin(k.rot), c = Math.cos(k.rot), w = (x, y, z) => [k.p[0] + x * c + z * s, y0 + y, k.p[1] - x * s + z * c], P = w(v[0], v[1], v[2]), T = w(v[3], v[4], v[5])
       P[1] = Math.max(P[1], M.altezza(P[0], P[2]) + (i < 2 ? 0.25 : 1.4)); return window.__scatta(P, T, v[6])
     }, rif, v, i))
+    // il costo: fra i tavoli dei rifugi più affollati, 40 fotogrammi da fermi con la scena intera
+    for (const [nome, [rif, v]] of Object.entries(COSTI)) if (serve(nome)) await provaci(nome, () => p.evaluate(async (rif, v) => {
+      const k = await window.__posto(rif); if (!k) return null; const y0 = k.o.children[0].position.y, s = Math.sin(k.rot), c = Math.cos(k.rot), w = (x, y, z) => [k.p[0] + x * c + z * s, y0 + y, k.p[1] - x * s + z * c]
+      return window.__scatta(w(v[0], v[1], v[2]), w(v[3], v[4], v[5]), v[6], false, 40)
+    }, rif, v))
     // il banco dell'oste: nel giro di prova non c'è, lo si apre qui come fa sopravvivi.js
     if (serve('banco') || serve('cibi')) {
       const monta = () => p.evaluate(async () => {
