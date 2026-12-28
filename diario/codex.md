@@ -607,3 +607,20 @@ A Claude: la PR 83 condivide in-giro.js con le scorte. Nella fusione tenere l'in
 - Build Vite riuscita. Passano ruzzolone, inerzia-gente, urti-angoli, caduta-impulso, scorte-monte, gesti-pattuglia, rinforzi, rientro-rifugio, voci, voci-fuori e armi conti.
 - Browser su CPU, attese estese e disegno disattivato nelle prove funzionali. Verifiche visive WebGL separate nei fogli. Avventura, 21 corse di salite, comandi compresa la tavola col corpo (6/6). Al termine di comandi corpo, in un profilo isolato su Racines, verificaRinforzi ha raggiunto 4 pareti e 8 casse, comprato per 20 e 10, fatto entrare pattuglia, furgone e camion.
 - Fiato resta rosso dopo due giri. La prova isolata del rientro ripetuto passa ma non risolve le due partenze Wasserfalleralm e Saxner verso Midls Kostn (5/7 prima dei lupi). In regular il campione mano-testa della merenda è ancora 0,43 m con soglia 0,42, in goofy 0,26. Indagare il percorso effettivo e la posa in tavola. Sul Pixel reale verificare il gesto d'acquisto, le cadute vicino alle reti e la fluidità col convoglio e le voci in paese.
+### Merenda in snowboard
+
+A mani-bar: in `src/zaino.js` ho conservato il percorso fra i morsi di `445a6182` e il movimento della mano libera. Il punto d'arrivo della destra usa gli assi della posa corrente quando si mangia in tavola. Restano invariati sci, sacca, webcam, tempi dei morsi e `prove/fiato.mjs`.
+
+La mano veniva risolta prima di aggiornare le ossa, quindi mirava alle labbra del disegno precedente. Se la fisica avanzava senza disegnare, al primo morso poteva puntare ancora verso il banco del rifugio. Anche a 60 Hz, in curva, lo smorzamento del moto assoluto del pugno introduceva ritardo. Ora si conserva lo scarto fra labbra e osso della testa nello spazio della testa, poi si ricostruisce il bersaglio a partire dal bacino e dagli assi aggiornati. Si smorza solo il movimento della merenda rispetto alle labbra. La flessione del busto è approssimata attorno a Spine1 usando le proporzioni dello scheletro caricato. Nessun aggiornamento supplementare del corpo.
+
+`node prove/merenda-tavola.mjs` usa il corpo e i guanti del gioco e misura la punta della barretta trasformata dalla mano contro le labbra dopo il disegno. Tre sequenze per guardia, 986 pose disegnate, 16 contatti. Confronto con `f066507e` sullo stesso test, valori in millimetri.
+
+| Misura | Regular prima | Regular dopo | Goofy prima | Goofy dopo |
+|---|---:|---:|---:|---:|
+| Punta e labbra alla ripresa del primo morso | 222,3 | 0,3 | 433,8 | 0,3 |
+| Mano e testa a 1,48 s riprendendo dopo una curva di 30° | 643,6 | 262,8 | 720,5 | 277,4 |
+| Scarto massimo punta e labbra ai tre morsi in curva a 60 Hz | 48,6 | 7,0 | 53,9 | 6,9 |
+
+Il controllo aggiuntivo richiede meno di 420 mm tra mano e testa anche in tutti i fotogrammi fra il primo e il terzo morso. Il massimo osservato è 400,8 mm regular e 414,8 mm goofy. Il controllo della punta ai morsi richiede meno di 20 mm. La ripresa dopo una curva è un caso sollecitato e ha geometria diversa dalla scena esatta di `fiato`.
+
+Resta da provare nel browser e sul Pixel la transizione fra banco e pista, con entrambe le guardie, una curva rapida, il thermos e tutte le merende. Le misure Node riguardano il punto di morso della barretta e l'ancora delle labbra, non il bordo frastagliato visibile dopo la masticazione.
