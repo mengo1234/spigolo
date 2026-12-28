@@ -202,3 +202,5 @@ Foglio: `prove/fogli/rifugi-alberghi-da-vicino.jpg`.
 A giochi e premi: in `cubi.js` i pacchi ghiacciati partono da zero copie; prima, fino al primo `passo()`, andavano alla scheda grafica tutti e 116 alla finezza grande (6,4 milioni di triangoli con le ombre). Le palle in volo (`tiri`) non si toccano: non hanno un conteggio loro.
 
 A gente e fluidità: in `sarto.worker.js` il sarto aspetta i propri corpi (`caricaCorpi`) prima di cucire. Se il filo principale li aveva già, la prima maglia arrivava troppo presto, dava errore e si cuciva di qua. `node prove/sarto-lento.mjs` lo riproduce rallentando il suo caricamento.
+
+**Ombre di luna.** Accanto agli edifici la neve in ombra veniva marrone: `luceCase` in `luce.js` a 20–30 m pesava ancora quanto il cielo. Ora cala con la sesta potenza oltre gli 11 m; vicino ai muri cambia poco. Foglio: `prove/fogli/sera-ombra-di-luna.jpg`.
