@@ -273,7 +273,8 @@ export class CorpiPista {
   /** A fine giro: si cuce un pezzetto del corpo che serve di più, e si buttano quelli che non servono da un po'. */
   fine() {
     this.giro = (this.giro ?? 0) + 1; const Q = this.Q, tieni = Q.tieni + (this.attesa && preso(this.attesa) ? Q.inPiu : 0)
-    if (!this.lavoro && this.attesa && this.guasti < 3) {
+    // Un corpo cucito che la scheda sta ancora preparando non si butta per farne un altro: si cucivano caschi e vernici all'infinito e non se ne vestiva nessuno. Chi è a terra passa davanti lo stesso.
+    if (!this.lavoro && this.attesa && this.guasti < 3 && (preso(this.attesa) || ![...this.pronti.values()].some((o) => !o.n.corpoVero && !disegnabile(o.g)))) {
       if (this.pronti.size >= tieni) { let v = null; for (const o of this.pronti.values()) if (!o.n.corpoVero && (!v || o.visto < v.visto)) v = o; if (v) this.butta(v) }
       if (this.pronti.size < tieni) { const n = this.attesa; this.lavoro = this.cuci(n).catch((e) => { this.guasti++; console.warn('[corpi in pista]', e) }).finally(() => { this.lavoro = null }) }
     }

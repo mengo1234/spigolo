@@ -15,6 +15,7 @@ import * as FRONDE from './fronde.js'
 import { Palchi, SCUOTE, VENTO_ALBERI } from './palchi.js'
 import { alberiVeri } from './alberi-paese.js'
 import { sottoTorre } from './torre-scoiattoli.js'
+import { posa } from './fogli-di-lavoro.js'
 
 const TASS = 160, PASSO = 5.1
 // Dove un livello lascia il posto al successivo, metri: chi arriva è pieno (a metà fascia) prima che l'altro cominci a sparire, così nessun albero diventa trasparente.
@@ -662,13 +663,13 @@ export class Bosco {
   }
 
   /** Le foto dei rametti veri (src/rametti.js): servono prima di quelle dei cartelli. */
-  accendiRametti() { if (!this.M.r) return; const R = fotografaRametti(this.M.r); R.scatta(); ARIA_BOSCO.uRametti.value = R.trama; ARIA_BOSCO.uTagliaR.value.set(R.W * 6 / 2048, R.H * 3 / 1536) }
+  accendiRametti() { if (!this.M.r) return; const R = fotografaRametti(this.M.r); R.scatta(); posa(this.M.r, R.rt); ARIA_BOSCO.uRametti.value = R.trama; ARIA_BOSCO.uTagliaR.value.set(R.W * 6 / 2048, R.H * 3 / 1536) }
 
   /** Il cartello di ogni specie: l'albero vero fotografato da otto lati (src/alberi-lontani.js), appena l'atlante è arrivato. */
   fotografa(forme) {
     const mat = materialeBosco([-2, -1], [1e7, 2e7], true), foto = fotografa(this.M.r, forme, mat, this.M.paesaggio?.U?.uRumore?.value, NATURA.alberiLontani > 1500 ? 384 : 288); this.colori = foto.colori; this.normali = foto.normali
     this.matLontano = materialeLontano(foto, { uEntra: { value: new THREE.Vector2(...arriva(MEDIO)) }, uEsce: { value: new THREE.Vector2(...LONTANO) } }, { SOGLIE, ARIA, LUCE, PUNTINI, VELATO, TIPI, uSole: ARIA_BOSCO.uSole })
-    this.pronto = (async () => { await Promise.race([caricato, new Promise((r) => setTimeout(r, 8000))]); foto.scatta(); mat.dispose() })()
+    this.pronto = (async () => { await Promise.race([caricato, new Promise((r) => setTimeout(r, 8000))]); foto.scatta(); posa(this.M.r, foto.colori); posa(this.M.r, foto.normali); mat.dispose() })()
   }
 
   /** Gli alberi di un tassello: quelli veri, dove li ha visti il laser (`alberiRilevati` in src/aperto.js). */
