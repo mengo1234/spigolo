@@ -44,7 +44,7 @@ const BORDI = /* glsl */`uniform sampler2D tDa; uniform vec2 uIn;
     goccia(aC,aW,vec2(2.,0.)-pp,dir,len2,lob,clp,h_); goccia(aC,aW,vec2(1.,0.)-pp,dir,len2,lob,clp,g_); goccia(aC,aW,vec2(1.,2.)-pp,dir,len2,lob,clp,o_); goccia(aC,aW,vec2(0.,2.)-pp,dir,len2,lob,clp,n_);
     return clamp(aC/aW,min(min(f_,g_),min(j_,k_)),max(max(f_,g_),max(j_,k_))); }`
 
-const SCELTE = { STRETTO: 1.35, GOCCIA: 1.9, PENA: 1.2, MINIMO: 0.045, FIDO: 1.8, TETTO: 14, SOGLIA: 0.1, OFFX: 0, OFFY: 0 }, numeri = (o) => Object.entries(o).map(([k, v]) => `#ifndef ${k}\n#define ${k} ${Number.isInteger(v) ? v + '.' : v}\n#endif\n`).join('')
+const SCELTE = { STRETTO: 1.35, GOCCIA: 1.9, PENA: 1.2, MINIMO: 0.045, FIDO: 1.8, TETTO: 14, SOGLIA: 0.1 }, numeri = (o) => Object.entries(o).map(([k, v]) => `#ifndef ${k}\n#define ${k} ${Number.isInteger(v) ? v + '.' : v}\n#endif\n`).join('')
 // ───── i passi: per ogni punto disegnato, da dove viene. Prima su un foglio le cose che si muovono da sole (scatole di passi-altri.js, poi il corpo di chi scia), poi tutto insieme con la camera
 const LENTE = /* glsl */`uniform highp sampler2D tFondo; uniform vec2 uIn,uSposta; uniform vec4 uLente;
   float Z(ivec2 p){ return texelFetch(tFondo,clamp(p,ivec2(0),ivec2(uIn)-1),0).r; }
@@ -94,29 +94,21 @@ const TEMPO = /* glsl */`${numeri(SCELTE)}${BORDI}
     float stretto=STRETTO, nuovo=1.;
     #endif
     // che colori ci sono qui attorno, adesso
-    vec3 m=vec3(0.),q=vec3(0.),t; float tot=0.,w;
-    #ifdef PESATO
-    #define SOMMA(c,k,x,yy) t=y(c); w=exp(-PESATO*dot(vec2(x,yy)-pp,vec2(x,yy)-pp)); m+=t*w; q+=t*t*w; tot+=w;
-    #else
-    #define SOMMA(c,k,x,yy) t=y(c); m+=t*k; q+=t*t*k; tot+=k;
-    #endif
-    SOMMA(f_,2.,0.,0.) SOMMA(g_,2.,1.,0.) SOMMA(j_,2.,0.,1.) SOMMA(k_,2.,1.,1.) SOMMA(b_,1.,0.,-1.) SOMMA(c_,1.,1.,-1.) SOMMA(e_,1.,-1.,0.) SOMMA(h_,1.,2.,0.) SOMMA(i_,1.,-1.,1.) SOMMA(l_,1.,2.,1.) SOMMA(n_,1.,0.,2.) SOMMA(o_,1.,1.,2.)
+    vec3 m=vec3(0.),q=vec3(0.),t; float tot=0.;
+    #define SOMMA(c,k) t=y(c); m+=t*k; q+=t*t*k; tot+=k;
+    SOMMA(f_,2.) SOMMA(g_,2.) SOMMA(j_,2.) SOMMA(k_,2.) SOMMA(b_,1.) SOMMA(c_,1.) SOMMA(e_,1.) SOMMA(h_,1.) SOMMA(i_,1.) SOMMA(l_,1.) SOMMA(n_,1.) SOMMA(o_,1.)
     m/=tot; vec3 s=sqrt(max(q/tot-m*m,0.))*stretto+.004;
     // il campione di questo giro, stretto attorno al punto: conta tanto se cade vicino, poco se cade lontano
     vec2 r=uOut/uIn; vec4 D=vec4(dot(pp*r,pp*r),dot((pp-vec2(1.,0.))*r,(pp-vec2(1.,0.))*r),dot((pp-vec2(0.,1.))*r,(pp-vec2(0.,1.))*r),dot((pp-1.)*r,(pp-1.)*r)), W=exp(-GOCCIA*D);
     float peso=W.x+W.y+W.z+W.w; vec3 qui=(f_*W.x+g_*W.y+j_*W.z+k_*W.w)/max(peso,1e-4); peso=min(peso,1.);
     // dov'era
     vec4 P=texelFetch(tPassi,ivec2(clamp(floor(dove),vec2(0.),uIn-1.)),0); float via=fract(P.a)/.875; vec2 era; float davanti=1.;
-    #ifdef INTERPOLA
-    { vec2 g=dove-.5-vec2(OFFX,OFFY), gf=floor(g); g-=gf; ivec2 M=ivec2(uIn)-1, o=ivec2(gf); vec4 a=texelFetch(tPassi,clamp(o,ivec2(0),M),0), b=texelFetch(tPassi,clamp(o+ivec2(1,0),ivec2(0),M),0), c=texelFetch(tPassi,clamp(o+ivec2(0,1),ivec2(0),M),0), d=texelFetch(tPassi,clamp(o+1,ivec2(0),M),0); vec4 z=vec4(a.z,b.z,c.z,d.z);
-      if(max(max(a.a,b.a),max(c.a,d.a))<1. && max(max(z.x,z.y),max(z.z,z.w))<INTERPOLA*min(min(z.x,z.y),min(z.z,z.w))){ z=1./z; P.z=1./mix(mix(z.x,z.y,g.x),mix(z.z,z.w,g.x),g.y); } }
-    #endif
     if(P.a<1.){ float z=(uLente.y-uLente.x*uLente.y/P.z)/(uLente.y-uLente.x); vec4 e=uPrimaDa*vec4(v*2.-1.,z*2.-1.,1.); era=e.xy/e.w*.5+.5; davanti=step(0.,e.w); } else era=v+P.xy;
     float vale=uVale*davanti*step(0.,min(min(era.x,era.y),min(1.-era.x,1.-era.y)));
     vec4 h=passato(era); float f=fuori(y(h.rgb),m,s), n=texelFetch(tPrima,clamp(ivec2(era*uOut),ivec2(0),ivec2(uOut)-1),0).a*vale;
     n*=1.-.92*via; // appena scoperto: riparte da capo, senza aloni
     vec3 c=y(h.rgb), tenuto=rgb(m+(c-m)/max(1.,f)); n*=1./(1.+max(0.,f-1.)*PENA); // più il passato stona, meno pesa
-    float a=min(max(peso/(n+peso+1e-4),MINIMO*peso)*nuovo,1.); vec3 somma=mix(tenuto,qui,a); 
+    float a=min(max(peso/(n+peso+1e-4),MINIMO*peso)*nuovo,1.); vec3 somma=mix(tenuto,qui,a);
     #ifdef RETE
     float fido=clamp((n-.3)/manopola.z,0.,1.); fido*=fido*(3.-2.*fido);
     #else
@@ -133,7 +125,7 @@ const FILO = /* glsl */`uniform sampler2D tDa; uniform vec2 uOut; uniform float 
     #ifdef RETE
     forza*=manopole(tManopole,(v*uIn+uSposta)/uPiena).w;
     #endif
-     ivec2 p=ivec2(gl_FragCoord.xy), M=ivec2(uOut)-1;
+    ivec2 p=ivec2(gl_FragCoord.xy), M=ivec2(uOut)-1;
     #define P(x,y) texelFetch(tDa,clamp(p+ivec2(x,y),ivec2(0),M),0).rgb
     vec3 e=P(0,0), b=P(0,-1), d=P(-1,0), f=P(1,0), h=P(0,1), mn=min(min(b,d),min(f,h)), mx=max(max(b,d),max(f,h));
     vec3 a=min(mn,e)/(4.*max(mx,1e-4)), g=(1.-max(mx,e))/min(4.*mn-4.,-1e-4), l=max(-a,g); float k=max(-.1875,min(max(l.r,max(l.g,l.b)),0.))*forza;

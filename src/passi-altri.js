@@ -14,7 +14,9 @@ const scatole = new WeakMap()
 function scatola(g) {
   let q = scatole.get(g); if (q !== undefined) return q; q = null
   const pos = g.attributes.position, mosse = !!g.morphAttributes?.position?.length; let B = mosse ? null : g.boundingBox // con le mosse three.js somma tutte le pose e la scatola di un omino viene di dieci metri: si prende la prima, un po' più larga
-  if (!B && pos?.count && (pos.array ?? pos.data?.array)?.length) { B = new THREE.Box3().setFromBufferAttribute(pos); if (mosse) B.expandByScalar(0.18) }
+  if (!B && pos?.count && (pos.array ?? pos.data?.array)?.length) {
+    B = new THREE.Box3(); const ogni = Math.max(1, Math.floor(pos.count / 4000)); for (let i = 0; i < pos.count; i += ogni) B.expandByPoint(C.fromBufferAttribute(pos, i)) // una forma da centomila vertici si guarda a salti: tutta costava 7 ms
+    if (ogni > 1) B.expandByScalar(B.getSize(C).length() * 0.01); if (mosse) B.expandByScalar(0.18) }
   if (B) { const { min: a, max: b } = B; q = [(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, (b.x - a.x) / 2, (b.y - a.y) / 2, (b.z - a.z) / 2] } else if (g.boundingSphere) { const s = g.boundingSphere; q = [s.center.x, s.center.y, s.center.z, s.radius, s.radius, s.radius] }
   if (q && !q.every(Number.isFinite)) q = null; scatole.set(g, q); return q
 }
@@ -37,13 +39,15 @@ export class PassiAltri {
     for (const [o, r] of this.mobili) {
       let si = true; for (let q = o; q; q = q.parent) if (!q.visible) { si = false; break } else if (!q.parent && q !== scena) { this.mobili.delete(o); si = false }
       const n = o.isInstancedMesh ? Math.min(o.count, PEZZI) : 1, B = si && n ? scatola(o.geometry) : null; if (!B) { r.prima = null; if (++r.calma > 240) this.mobili.delete(o); continue }
+      const f = firma(o); if (r.prima && r.quante === n && r.firma === f) { if (++r.calma > 240) { this.mobili.delete(o); this.visti.delete(o) } continue } r.firma = f // fermo in questo fotogramma: niente conti
       const e = o.matrixWorld.elements, era = r.prima, quante = r.quante, ora = (r.poi?.length >= n * 16 ? r.poi : new Float64Array(n * 16))
       if (!o.isInstancedMesh) ora.set(e); else { const a = o.instanceMatrix.array; for (let i = 0; i < n; i++) { W.multiplyMatrices(o.matrixWorld, LOC.fromArray(a, i * 16)); ora.set(W.elements, i * 16) } }
-      let mosse = 0; const F = this.fermi; if (o.isInstancedMesh && era && vale) { F.clear(); for (let i = 0; i < n; i++) F.add(posto(ora, i * 16)) } // dove c'è qualcuno adesso
+      let mosse = 0, stesso = era && quante === n; this.fermi.n = 0 // dove c'è qualcuno adesso: si segna solo se serve
+      for (let i = 0; stesso && i < n; i++) { const k = i * 16; stesso = Math.abs(ora[k + 12] - era[k + 12]) + Math.abs(ora[k + 13] - era[k + 13]) + Math.abs(ora[k + 14] - era[k + 14]) < 0.4 } // quasi sempre l'ordine resta: ognuno è chi era
       if (era && vale) for (let i = 0; i < n; i++) {
-        const k = i * 16, j = o.isInstancedMesh ? this.chiEra(ora, k, era, quante, i) : 0; if (j < 0) continue
+        const k = i * 16, j = stesso ? i : o.isInstancedMesh ? this.chiEra(ora, k, era, quante, i, n) : 0; if (j < 0) continue
+        let dt = 0, dr = 0; for (let q = 0; q < 12; q++) { const v = Math.abs(ora[k + q] - era[j * 16 + q]); if (v > dr) dr = v } for (let q = 12; q < 15; q++) { const v = Math.abs(ora[k + q] - era[j * 16 + q]); if (v > dt) dt = v } if (dt > SALTO || dt + dr === 0) continue
         const s = Math.hypot(ora[k], ora[k + 1], ora[k + 2]); if (!(s > 1e-6)) continue; const g = Math.max(B[3] * s, B[4] * Math.hypot(ora[k + 4], ora[k + 5], ora[k + 6]), B[5] * Math.hypot(ora[k + 8], ora[k + 9], ora[k + 10])); if (g > GRANDE / 2) continue
-        let dt = 0, dr = 0; for (let q = 0; q < 12; q++) dr = Math.max(dr, Math.abs(ora[k + q] - era[j * 16 + q])); for (let q = 12; q < 15; q++) dt = Math.max(dt, Math.abs(ora[k + q] - era[j * 16 + q])); if (dt > SALTO) continue
         W.fromArray(ora, k); C.set(B[0], B[1], B[2]).applyMatrix4(W).applyMatrix4(c.matrixWorldInverse); const m = -C.z; if (m < -g || m - g > LONTANO) continue
         const lontano = Math.max(m, 0.5); if ((dt + dr * g / s) * alto / lontano < 6e-5) continue // meno di un ventesimo di punto: basta la camera
         if (m > g * 2 && (Math.abs(C.x) - g * 1.8) * c.projectionMatrix.elements[0] > m || m > g * 2 && (Math.abs(C.y) - g * 1.8) * alto > m) continue
@@ -62,9 +66,10 @@ export class PassiAltri {
     return n
   }
   /** Nelle serie il numero dell'istanza può cambiare da un fotogramma all'altro: chi sta dov'era qualcuno è fermo; se no è la più vicina fra quelle che non ci sono più. Torna -1 se non era lì. */
-  chiEra(ora, k, era, quante, i) {
+  chiEra(ora, k, era, quante, i, n) {
     const x = ora[k + 12], y = ora[k + 13], z = ora[k + 14], d = (j) => Math.abs(era[j * 16 + 12] - x) + Math.abs(era[j * 16 + 13] - y) + Math.abs(era[j * 16 + 14] - z)
-    if (i < quante && d(i) === 0) return i; let meglio = SALTO, chi = -1
-    for (let j = 0; j < quante; j++) { const q = d(j); if (q === 0) return j; if (q < meglio && !this.fermi.has(posto(era, j * 16))) { meglio = q; chi = j } } return chi
+    if (i < quante && d(i) === 0) return i
+    const F = this.fermi; if (!F.n) { F.clear(); for (let q = 0; q < n; q++) F.add(posto(ora, q * 16)); F.n = n } let meglio = SALTO, chi = -1
+    for (let j = 0; j < quante; j++) { const q = d(j); if (q === 0) return j; if (q < meglio && !F.has(posto(era, j * 16))) { meglio = q; chi = j } } return chi
   }
 }
