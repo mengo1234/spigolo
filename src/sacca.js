@@ -107,6 +107,7 @@ export class Sacca {
       if (!p.id) return; const su = v?.da === i ? 1 : 0; p.k += (su - p.k) * (1 - Math.exp(-dt * 8)); const q = p.k, x = (i - (POSTI - 1) / 2) * PASSO, s = p.sta + (p.mostra - p.sta) * q, arco = Math.sin(Math.PI * q)
       p.G.position.set(x * (1 - q), Math.max(-0.153 + p.lungo * p.sta / 2, -0.172 + ALTO + 0.075 - p.lungo * p.sta / 2) * (1 - q) + 0.105 * q + 0.05 * arco, -0.054 * (1 - q) + 0.17 * q); p.G.scale.setScalar(s); p.G.rotation.set(0.12 * q, (i % 2 ? 0.2 : -0.16) * (1 - q) + q * 0.62 * Math.sin(T * 0.9), (0.03 * (i - 1.5)) * (1 - q) + 0.34 * q)
     })
+    if (this.scena.liscia) { r.shadowMap.needsUpdate = true; return this.scena.finitura.dritto(this.s, c, true) } // sul computer: con i suoi campioni, poi sopra il fotogramma
     const auto = r.autoClear; r.autoClear = false; r.clearDepth(); r.shadowMap.needsUpdate = true; r.render(this.s, c); r.autoClear = auto
   }
 }

@@ -146,10 +146,18 @@ export class Finitura {
     this.angoli = [mezza(1, punti), mezza(1, punti)]; this.rimbalzi = [mezza(2, { ...punti, ...luce }), mezza(2, { ...punti, ...luce }), ...(alta ? [mezza(2, { ...punti, ...luce })] : [])]; this.raggi = mezza(2, luce); this.specchi = [mezza(1, luce), mezza(1, luce)]; this.giu = [1, 2, 3, 4, 5].map((k) => mezza(k, luce)); this.su = [1, 2, 3, 4].map((k) => mezza(k, luce))
   }
   libera() { if (!this.foto) return; this.foto.depthTexture.dispose(); for (const t of [this.foto, ...this.angoli, ...this.rimbalzi, ...this.specchi, this.raggi, ...this.giu, ...this.su]) t.dispose(); this.foto = null; this.w = 0 }
+  /** Chi disegna dritto sullo schermo (i livelli bassi, lo zaino): lo schermo non ha campioni suoi, qui ne ha quattro in un foglio che esiste solo finché serve. velo: sopra quello che c'è già. */
+  dritto(s, c, velo = false) {
+    const r = this.r, { x: w, y: h } = r.getDrawingBufferSize(this.D), info = r.info.autoReset, auto = r.autoClear, alfa = r.getClearAlpha(), tinta = r.getClearColor(new THREE.Color()); let f = this.diretto; this.fermo = 0
+    if (f?.width !== w || f.height !== h) { f?.dispose(); f = this.diretto = this.bersaglio(w, h, { depthBuffer: true, samples: 4 }); f.texture.colorSpace = THREE.SRGBColorSpace; f.texture.internalFormat = 'RGBA8'; f.isXRRenderTarget = true }
+    this.mCopia ??= Object.assign(passata({ tDa: u(null) }, 'uniform sampler2D tDa; void main(){ gl_FragColor=texture2D(tDa,v); }'), { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })
+    r.info.autoReset = false; if (info) r.info.reset(); r.setRenderTarget(f); if (velo) { r.setClearColor(0, 0); r.clear(); r.autoClear = false } r.render(s, c); r.setClearColor(tinta, alfa)
+    this.mCopia.uniforms.tDa.value = f.texture; r.autoClear = false; const S = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; this.fai(this.mCopia, null); r.shadowMap.autoUpdate = S; r.autoClear = auto; r.info.autoReset = info
+  }
   fai(m, dove) { this.tela.material = m; this.r.setRenderTarget(dove); this.r.render(this.scena, this.occhio) }
 
   /** Q: i numeri del livello (ao, bagliore, raggi, gamma, sfocato); aperto: siamo a Racines; fuoco: metri della cosa a fuoco, 0 = tutto nitido. */
-  ritrae(scena, c, Q, aperto, fuoco = 0, dove = null) { // dove: il quadro da ingrandire (src/nitidezza.js), se no lo schermo
+  ritrae(scena, c, Q, aperto, fuoco = 0, dove = null) { if (this.diretto && ++this.fermo > 90) { this.diretto.dispose(); this.diretto = null } // dove: il quadro da ingrandire (src/nitidezza.js), se no lo schermo
     const r = this.r, alta = !!(Q.gamma && this.gamma && aperto), info = r.info.autoReset, S = r.shadowMap.autoUpdate, e = c.projectionMatrix.elements, F = this.mFine.uniforms
     this.misura(alta, dove && this.D.set(dove.width, dove.height)); const lucidi = Q.specchi && aperto ? Q.specchi : 0; LUCE.uLineare.value = alta ? 1 : 0; LUCE.uSpecchia.value = lucidi ? 1 : 0; r.setRenderTarget(this.foto); r.render(scena, c); LUCE.uLineare.value = LUCE.uSpecchia.value = 0
     r.info.autoReset = r.shadowMap.autoUpdate = false; this.lente.value.set(c.near, c.far, 1 / e[0], 1 / e[5]); this.fondo.value = this.foto.depthTexture
