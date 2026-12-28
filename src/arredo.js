@@ -167,7 +167,7 @@ export function arrediImpianti({ altezza, impianti, piste, vicina, occupato }) {
       }
     }
     if (!solidi.length) continue
-    const G = new THREE.Group(); G.add(fondi(solidi)); if (teli.length) G.add(new THREE.Mesh(mergeGeometries(teli), cartoleria().stampa)); if (luci.length) G.add(new THREE.Mesh(mergeGeometries(luci), (_led ??= Object.assign(new THREE.MeshBasicMaterial({ map: cartoleria().mappa, color: 0xffffff }), { userData: { acceso: true } }))))
+    const G = new THREE.Group(); G.add(fondi(solidi)); if (teli.length) G.add(new THREE.Mesh(mergeGeometries(teli), cartoleria().stampa)); if (luci.length) G.add(new THREE.Mesh(mergeGeometries(luci), (_led ??= new THREE.MeshBasicMaterial({ map: cartoleria().mappa, color: 0xffffff }))))
     fuori.push({ o: G, x: ox, z: oz, r: 26, d: 'cartelloni' })
   }
   return fuori

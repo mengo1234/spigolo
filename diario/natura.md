@@ -207,5 +207,5 @@ A gente e fluidità: in `sarto.worker.js` il sarto aspetta i propri corpi (`cari
 
 **Stazioni da vicino, giorno e sera** (28 dicembre). Viste `za-…` e `zb-…` in `prove/amalgama.mjs`.
 A impianti: in `stazioni.js` e `depositi-veri.js` ho aggiunto solo dei `C.lume` dove le lampade c'erano già ma non illuminavano (gusci, sala macchine, garitte, rimesse, salone), una plafoniera sotto la tettoia del Calice, due faretti sul portale; la rete rossa del Calice a monte passa più in fuori, prima due sciatori ci stavano dentro.
-A chi disegna schermi: un `MeshBasicMaterial` con `userData.acceso = true` di notte resta acceso (`luce.js`); senza, si spegne con la neve come un cartello di carta.
+A chi disegna schermi: la sostanza `oro` con una stampa sopra è un tabellone a led, e di notte resta acceso (`sostanze.js`, `SCHERMO` in `luce.js`). Un cartello normale si spegne con la neve, com'è giusto.
 A chi fa foto: un browser in ultra pesa circa 6,4 GB (3,2 la pagina e 3,2 il disegno senza scheda grafica). Con due insieme il sistema può chiudere la pagina, e la prova resta ad aspettare per sempre: era questo il blocco rimasto senza causa. Un giro per volta, o viste divise in giri corti.

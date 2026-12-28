@@ -404,7 +404,7 @@ function macchine(C, K, zT, yS, alta) {
   for (const l of [-1, 1]) { for (const h of [0.55, 1.05]) ferri.push([asta([l * 0.95, yS + h, z0 + 0.6], [l * 0.95, yS + h, z1 - 0.4], 0.02, 4)]); for (let z = z0 + 0.6; z < z1; z += 1.5) ferri.push([asta([l * 0.95, yS, z], [l * 0.95, yS + 1.05, z], 0.02, 4)]); }
   C.minuto(ferri, C.dentro(C.giallo))
   const archi = []; for (let z = z0 + 0.4; z < z1; z += 2.1) { archi.push([gomiti([[-w - 0.1, yS + 0.1, z], [-w * 0.86, yS + (alta - yS) * 0.62, z], [-w * 0.42, alta - 0.1, z], [w * 0.42, alta - 0.1, z], [w * 0.86, yS + (alta - yS) * 0.62, z], [w + 0.1, yS + 0.1, z]], 0.05, 0.3, 5)]); luci.push([scatola(1.3, 0.05, 0.14), 0, alta - 0.22, z + 1.0]) }
-  C.add(archi, C.dentro(C.chiaro), false); C.add(luci, C.luce, false); C.lume(0, alta - 0.4, zc, 2.8, '#ffeccb', { giu: 1, forza: 1.3 })
+  C.add(archi, C.dentro(C.chiaro), false); C.add(luci, C.luce, false); C.lume(0, alta - 0.7, zc, 3.2, '#ffeccb', { forza: 1.7 })
 }
 /** Dove la fune esce: rulliere che la tengono giù, passerella in mezzo, e il palo centrale che regge tutto. */
 function uscita(C, { da = -8.2, a = -12.4, tinta = C.grigio, fascia = C.arancio } = {}) {
@@ -941,7 +941,7 @@ export function annesso(D, sito) {
   let basso = 0; for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) basso = Math.min(basso, C.suolo(x + u * w, z + v * d)) // lo zoccolo scende fino al terreno più basso
   C.add([[scatola(w + 0.16, 1.4 - basso, d + 0.16), x, (basso - 0.7) / 2, z]], C.cemento)
   const y0 = h * (D.vetrataAlta ? 0.47 : 0.6), y1 = h * (D.vetrataAlta ? 0.96 : 0.84)
-  rivestiRimessa(C, D, y0, y1, scatola); officina(C, D, y0); for (const l of [-1, 1]) C.lume(x, h - 0.7, z + l * d * 0.26, 4.6, '#ffecd4', { giu: 1, forza: 1.4 }) // di sera l'officina è accesa e si vede dai vetri
+  rivestiRimessa(C, D, y0, y1, scatola); officina(C, D, y0); for (const l of [-1, 1]) C.lume(x, h - 1.3, z + l * d * 0.26, 5.2, '#ffecd4', { forza: 2 }) // di sera l'officina è accesa e si vede dai vetri
   C.add([[scatola(w + 0.5, 0.42, d + 0.5, 0.05), x, h + 0.2, z]], C.pannello2); coltre(C, x, h + 0.41, z, w + 0.5, d + 0.5, 0.42, { seme: x + d })
   const sfiati = [], n = Math.max(2, Math.round(d / 9)); for (let i = 0; i < n; i++) { const q = z - d / 2 + (i + 0.5) * d / n, u = x + w * 0.3 * (i % 2 ? 1 : -1); sfiati.push([cil(0.28, 0.28, 0.9, 14), u, h + 1.0, q], [cil(0.42, 0.42, 0.1, 14), u, h + 1.5, q]) } C.add(sfiati, C.grigio)
   if (D.nome) for (const l of [-1, 1]) {
@@ -1054,7 +1054,7 @@ function salone(C, D) {
     travi.push([scatola(w, 0.31, 0.18), x, h - 0.45, v])
     if (k === nz) continue
     for (const u of [-3, 0, 3]) lampade.push([scatola(0.16, 0.08, 2.6), x + u, h - 0.334, v + d / nz / 2])
-    C.lume(x, h - 0.8, v + d / nz / 2, 5.6, '#ffecd4', { giu: 1, forza: 1.5 })
+    C.lume(x, h - 1.4, v + d / nz / 2, 6.2, '#ffecd4', { forza: 2.1 })
   }
   C.add(travi, C.chiaro, false); C.add(lampade, C.luce, false)
   C.add([[scatola(w + 0.45, 0.3, d + 0.45), x, h - 0.15, z]], C.pannello2)

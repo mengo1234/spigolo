@@ -207,9 +207,6 @@ C.opaque_fragment += `
 	if ( uInsieme > .5 ) {
 		#ifdef PIATTO
 			gl_FragColor.rgb *= uGiorno.z * mix( vec3( 1.0 ), uCubo[ 2 ] / max( .001, dot( uCubo[ 2 ], vec3( .3333 ) ) ), .25 );
-			#ifdef ACCESO
-				gl_FragColor.rgb *= 1.0 + 4.0 * uGiorno.w;
-			#endif
 		#endif
 		gl_FragColor.rgb = aria_( gl_FragColor.rgb );
 	}
@@ -227,6 +224,9 @@ const prima = (ru, me) => /* glsl */`
 			totalEmissiveRadiance *= uGiorno.y;
 		#else
 			totalEmissiveRadiance *= max( totalEmissiveRadiance.r, totalEmissiveRadiance.g ) > .9 ? uGiorno.y : uGiorno.x;
+		#endif
+		#ifdef SCHERMO // un pannello a led: di notte fa luce sua, qualunque sia la neve attorno
+			totalEmissiveRadiance += SCHERMO * uGiorno.w;
 		#endif
 	}
 #endif
@@ -330,7 +330,7 @@ export function aggancia(m, s) {
   if (s.skinning && !m.userData.insieme) { m.userData.insieme = [1, 0] } // chi si muove non si porta dietro la neve del posto
   if (s.insieme_) return; s.insieme_ = true // un materiale che chiama il gancio di un altro non lo riceve due volte
   s.uniforms.uMateria = materia(m); for (const k in LUCE) s.uniforms[k] ??= LUCE[k] // chi ne ha già uno suo (le catene lontane, le loro ombre) se lo tiene
-  if (m.isMeshBasicMaterial || m.isSpriteMaterial && m.toneMapped) s.fragmentShader = (m.userData.acceso ? '#define ACCESO\n' : '') + '#define PIATTO\n' + s.fragmentShader // userData.acceso: uno schermo, che di notte non si spegne con la neve
+  if (m.isMeshBasicMaterial || m.isSpriteMaterial && m.toneMapped) s.fragmentShader = '#define PIATTO\n' + s.fragmentShader
   if (nudo(m)) s.fragmentShader = '#define MANTO\n' + s.fragmentShader
   else if (mosso(m)) { s.vertexShader = '#define MOSSO\n' + s.vertexShader; s.fragmentShader = '#define MOSSO\n' + s.fragmentShader }
   if (m.isMeshLambertMaterial) s.fragmentShader = '#define CHIOMA\n' + s.fragmentShader // alberi e fronde: hanno già le loro macchie
@@ -358,7 +358,7 @@ Object.defineProperty(PRO, 'onBeforeCompile', {
   get() {
     let g = chiavi.get(this); if (g) return g
     const m = this, suo = propri.get(m)
-    g = function (s, r) { suo?.call(m, s, r); aggancia(m, s) }; g.toString = () => 'insieme:' + (m.userData?.acceso ? 'acceso:' : '') + (nudo(m) ? 'manto:' : mosso(m) ? 'mosso:' : '') + (suo ? suo.toString() : '') // three.js riconosce i materiali uguali da qui
+    g = function (s, r) { suo?.call(m, s, r); aggancia(m, s) }; g.toString = () => 'insieme:' + (nudo(m) ? 'manto:' : mosso(m) ? 'mosso:' : '') + (suo ? suo.toString() : '') // three.js riconosce i materiali uguali da qui
     chiavi.set(m, g); return g
   },
 })
