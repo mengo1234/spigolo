@@ -361,7 +361,7 @@ function testaCompleta(B, J, C, lod, vicina = false) {
   if (C.maschera === 'giu' || C.maschera === 'su') maschera(B, H, lod, C.maschera === 'su', C.berretto, C.occhiali, forma(C.casco ?? 'monte'))
   else if (C.maschera === 'occhiali') occhialiSole(B, H, lod)
   if (!vicina && C.capelli === 'lunghi') { const n = [10, 6, 4][lod]; griglia(B, lod ? 1 : 3, n, (i, j, v) => { const q = 1 - i / (lod ? 1 : 3), a = Math.PI + (j / n - 0.5) * -3.3, r = 0.086 + 0.028 * q + 0.004 * Math.sin(j * 4.7) * q; v.set(r * Math.sin(a) * 1.05, -0.005 - 0.165 * q - 0.012 * q * Math.abs(Math.sin(j * 3.1)), r * Math.cos(a) - 0.006).applyMatrix4(H) }, Z('capelli'), null, 0, false) }
-  if (!vicina && C.capelli === 'coda') { const P = spezzata(V(0, -0.02, -0.098), V(0, -0.075, -0.155), V(0.015, -0.2, -0.158), 0.2); tubo(B, { tagli: lod ? [0, 0.5, 1] : [0, 0.2, 0.45, 0.7, 0.88, 1], lati: lod ? 4 : 7, centro: (t) => P(t).applyMatrix4(H), assi: V(1, 0, 0).applyQuaternion(J.qTesta), raggi: (t) => { const r = 0.012 + 0.026 * Math.sin(Math.min(1, t * 1.15) * Math.PI) * (C.bimbo ? 0.9 : 1); return [t > 0.98 ? 0.001 : r, t > 0.98 ? 0.001 : r] }, zona: Z('capelli') }) }
+  if (!vicina && C.capelli === 'coda') codaSagoma(B, J, C, lod, H, { tubo, spezzata, V, Z })
   if (C.sciarpa && lod < 2) { const n = lod ? 6 : 14; griglia(B, lod ? 2 : 3, n, (i, j, v) => { const q = i / (lod ? 2 : 3), y = -0.15 + q * 0.046 /* abbassato sul collo: da vicino bocca, baffi e barba si vedono */, a = (0.5 - j / n) * 4.4, [w, da, di] = tab(TL, Math.max(-0.1, y)), c = Math.cos(a), naso = Math.exp(-((a / 0.3) ** 2)) * liscio(0.5, 1, q); v.set((w + 0.009) * Math.sin(a), y, c * ((c > 0 ? da : di) + 0.011 + naso * 0.012)).applyMatrix4(H) }, Z('sciarpa'), null, 0, false) }
 }
 
@@ -382,6 +382,7 @@ export function misureTeste(lod = 0) {
 }
 
 // ───────── Il corpo
+import { codaSagoma } from './coda-sagome.js'
 import { manicaSagoma } from './maniche-sagome.js'
 import { dorsoSagoma, sezioniGiacca } from './dorso-sagome.js'
 const MANICA = [[0, 0.03, 0.035], [0.07, 0.07, 0.076], [0.16, 0.078, 0.082], [0.34, 0.066, 0.069], [0.52, 0.058, 0.061], [0.62, 0.062, 0.064], [0.86, 0.049, 0.051], [1, 0.045, 0.047]]
@@ -1017,7 +1018,10 @@ function materialePersona(P) {
         diffuseColor.a = opacity;
       }`)
   }
-  m.customProgramCacheKey = () => 'gente-tavolozza-7'
+  // Come il corpo con scheletro, la figura animata conserva la neve
+  // meteorologica sul vestito ma non la brina statica ai piedi dei muri.
+  m.userData.insieme = [1, 0]
+  m.customProgramCacheKey = () => 'gente-tavolozza-8-mosso'
   return m
 }
 
