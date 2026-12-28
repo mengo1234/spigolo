@@ -7,7 +7,7 @@
 import { leggi, cuci, insieme, posti } from './programmi-insieme.js'
 
 export const FUSIONE = { spenta: true, condutture: 0, cuciti: 0, dentro: 0, scarti: [], ms: 0 }
-const SOGLIA = 92, TETTO = 80, OGNI = 20, MASSIMO = 8, IMMAGINI = 16, MEMORIA = 8 // sopra SOGLIA si cuce, finché il fotogramma scende a TETTO; si conta un fotogramma ogni OGNI; una conduttura non vista per MEMORIA conte non conta più
+const SOGLIA = 86, TETTO = 74, OGNI = 20, MASSIMO = 8, IMMAGINI = 16, MEMORIA = 8 // sopra SOGLIA si cuce, finché il fotogramma scende a TETTO; si conta un fotogramma ogni OGNI; una conduttura non vista per MEMORIA conte non conta più
 export const serve = (gl) => { const e = gl.getExtension('WEBGL_debug_renderer_info'), n = e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; return /Metal/i.test(n) && !!gl.getExtension('KHR_parallel_shader_compile') }
 
 class Gettone { constructor(cucito, k) { this.cucito = cucito; this.k = k; this.solo = null; this.mancano = []; this.unita = new Array(cucito.immagini.length).fill(-1) } }

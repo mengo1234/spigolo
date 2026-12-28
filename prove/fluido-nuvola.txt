@@ -1,11 +1,11 @@
-# come chi gioca: il gioco si regola da solo, coi programmi di sempre e coi cuciti, sullo stesso Mac (nei gruppi 3 e 4 in ordine rovescio)
+# il gioco nel livello più leggero, coi programmi cuciti: che cosa pesa ancora nel bosco e alla festa, fra processore e scheda
 # apre leggera
-G="node prove/giro-fluido.mjs"; export PORTA=5410 POSTI=saxner,bosco,stazione,festa,veloce
-libero() { $G libero x || echo "■ non riuscita"; }
+G="node prove/giro-fluido.mjs"; export PORTA=5410 APRE=leggera LIVELLO=leggera FUSIONE=1 MISURA=1920x1080
+POSTI=nessuno $G ricarica x || echo "■ non riuscita"
+caldo() { ATTESA=75 $G giro caldo 15; }
 case $GRUPPO in
-1) export MISURA=1920x1080; libero; FUSIONE=1 libero;;
-2) export MISURA=2560x1440; libero; FUSIONE=1 libero;;
-3) export MISURA=1920x1080; FUSIONE=1 libero; libero;;
-4) export MISURA=2560x1440; FUSIONE=1 libero; libero;;
+1) export POSTI=bosco; caldo; $G pesi x;;
+2) export POSTI=festa; caldo; $G pesi x;;
+3) export POSTI=bosco; caldo; $G conti x; export POSTI=stazione; caldo; $G conti x;;
+4) export POSTI=festa; caldo; $G conti x; $G ombre x;;
 esac
-# giro 2
