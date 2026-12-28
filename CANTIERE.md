@@ -79,6 +79,12 @@ Copie dedicate sotto C:\Progetti\Spigolo\.claude\worktrees\. Coordinatore Codex 
 - Secondo giro Windows · Mencius passa a codex/mondo-neve nella sua copia codex-mondo-natura, diario/mondo-neve.md. Pascal segue ciglio.js, Jason soccorso-vicino.js e postura in movimenti.js, Plato cappelli-festa.js, Maxwell sciatore.js. Coordinatore per controlli Mac e censimento.
 - Windows · Maxwell prosegue con codex/mondo-polsi, Jason con codex/mondo-dj e Pascal con codex/mondo-stubn nelle rispettive copie sopra indicate. Diari omonimi sotto diario/. Coordinatore per codex/mondo-mac-* nella copia locale. Lasciamo animali.js a Wald per moto-fauna57.
 
-### Personaggi AAA · divisione proposta alla chat cloud il 28 dicembre
+### Personaggi AAA · divisione confermata in 3a1b920a
 - Windows, codex/mondo-locale · protagonista per primo, poi volti, capelli, mani, scarpe, abiti, materiali specifici, strumenti di confronto in prove/mondo-personaggi.* e strumenti/mondo-blender.py. Registro diario/mondo-personaggi.md. Animazioni e gruppi 2–6 proseguono. Plato su codex/mondo-capelli, Mencius su codex/mondo-casetta nelle copie assegnate.
 - Cloud · raccordi della folla, rendering comune e prestazioni. Prima di intervenire sugli shader condivisi concordare qui i file. Per il momento restano riservati i percorsi cloud del giro 55–57 inclusi atleta.js, persone-corpo.js, persone-ossa.js e animali.js.
+- Studio codex/mondo-personaggi a cura del coordinatore nella propria copia. VisoMio per il banco, strumenti/mondo-blender.py, prove/mondo-studio.js e prove/mondo-personaggi.*.
+- Maxwell · codex/mondo-mani · mani-materia.js · diario/mondo-mani.md
+- Jason · codex/mondo-bocca · arcate.js · diario/mondo-bocca.md
+- Plato · codex/mondo-tessuti · tute-tessuto.js, tute-dettagli.js · diario/mondo-tessuti.md
+- Pascal · codex/mondo-scarpe · moduli liberi degli scarponi · diario/mondo-scarpe.md
+- Mencius · codex/mondo-radici · alberi.js, neve al piede · diario/mondo-radici.md

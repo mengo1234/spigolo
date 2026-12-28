@@ -1992,3 +1992,9 @@ Voto prima = ultima valutazione storica disponibile, da riconfermare in gioco. P
 - Nuovo incarico personaggi completo oltre ai gruppi 2–6. Vedi CANTIERE e diario/mondo-personaggi.md. Confermare la divisione leggendo gli altri rami. Nessun uso di crediti Tripo.
 - 52380365590 · Avventura, Fiato e build hanno superato il job. Ripresa interrotta dopo la prima foto a 1920×1080, Ultra nativo. Il cielo avanzava da 12 a 12,00129. Bloccato solo nel copione, da rieseguire. Controllare anche la fascia bianca alla base del tronco nella vista albero.
 - 52382159468 · ramo codex/mondo-mac-giocatore, candidato b9a777e0, controllo indipendente c44ed28b superato in Node. Escursione nastro 0,27 mm, residuo guanto 0,89 mm. Scaricare filmato e verificare costo, poi riallineare a 1932b63f o successivo e ripetere i controlli.
+
+## Giro 58 · divisione confermata dalla chat cloud in 3a1b920a
+- Nuova base 4f857d66 con iPhone e note. Prima della consegna rileggere i rami 56–58, tenere animali.js e Persone.muovi alla cloud. Riprese in code Mac separate per revisione.
+- Studio e sguardo al banco in codex/mondo-personaggi afd4026f. Prova 52384916141 su codex/mondo-mac-personaggi, 36 viste per versione. Confronto, animazione al banco, costo, verifica indipendente e integrazione da fare.
+- Il job Comandi e Salite del bosco 52380365590 è passato. Da rifare insieme al resto sul nuovo candidato. Non confondere gli artefatti del ramo 01fd9f90 con il lavoro su latifoglie e base degli alberi ancora successivo.
+- Rami con riprese da eseguire dopo il controllo dei sorgenti e contro main aggiornato, senza duplicare le misure già in corso. Rifugi 745f3c5a, abbigliamento 96f9abb0, edifici 7c3a51d9, neve 90f107c7, polsi ce4245d5, capelli 02e666f4, casetta 522c47b3, DJ f2e64506, Stub'n 963b930f. I rami codex/mondo-mac-* servono alle prove. Per la consegna mantenere i commit di gioco senza i manifest temporanei delle prove.
