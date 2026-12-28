@@ -6,6 +6,7 @@ Più lavori vanno avanti insieme, ognuno sul suo ramo. Che cosa c'è da fare sta
 
 - Chat locale Windows e suoi agenti — protagonista, corpo, abiti, volti, capelli, mani, scarpe, attrezzatura e materiali dei personaggi. Anche strumenti di confronto, viste e lavorazioni Blender.
 - Chat cloud e suoi agenti — raccordi della folla, continuità del movimento fra distanze, rendering condiviso della scena, prestazioni e stabilità sui telefoni. Restano qui il movimento della fauna e le misure già in corso.
+- Cloud, Wald su codex/raccordo-folla58, gestione del tempo e raccordo in Persone.muovi di src/persone.js. Le animazioni dei singoli gesti e gli abiti restano alla chat Windows.
 - Prima di cambiare un file comune, verificare i rami e le PR e segnare qui il punto di intervento. Il materiale del singolo personaggio resta alla chat locale anche se usato dalla folla. La chat cloud non apre un secondo studio dei personaggi.
 
 ## Coordinamento Codex, giro 55–56
