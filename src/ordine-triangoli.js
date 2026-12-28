@@ -55,3 +55,9 @@ export function fascia(g, perMetro) {
   const f = FASCE.get(g); if (!f) return; let k = 0; if (!VISTA.piene) for (let i = 1; i < f.length; i++) if (f[i][2] / 1000 * perMetro < QUARTO * (g.drawRange.start >= f[i][0] ? 1 : 0.92)) k = i // per tornare al pieno aspetta un filo: sul confine non fa avanti e indietro
   if (g.drawRange.start !== f[k][0]) g.setDrawRange(f[k][0], f[k][1])
 }
+/** Nell'ombra basta sempre la fascia più corta: un punto della carta delle ombre vicine è largo più di due centimetri, l'errore è di tre millimetri e lo scarto contro le macchie (normalBias) è di due centimetri. */
+export function ombraCorta(o) {
+  const g = o.geometry, f = FASCE.get(g); if (!f) return o; let da = 0, n = 0; const u = f[f.length - 1]
+  o.onBeforeShadow = () => { ({ start: da, count: n } = g.drawRange); if (!VISTA.piene && !VISTA.senzaOmbra) g.setDrawRange(u[0], u[1]) }
+  o.onAfterShadow = () => g.setDrawRange(da, n); return o
+}
