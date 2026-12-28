@@ -1,9 +1,8 @@
-# i programmi cuciti insieme: quanto si guadagna, e se l'immagine è uguale (senza upscaling, che mescola i fotogrammi)
+# i programmi cuciti insieme a gruppi grandi: quanto si guadagna, e se l'immagine è uguale
 G="node prove/giro-fluido.mjs"; export PORTA=5410
 case $GRUPPO in
-1) MISURA=640x360 LIVELLO=alta POSTI=bosco,stazione $G fusione x;;
-2) MISURA=1280x720 LIVELLO=alta POSTI=stazione,saxner $G fusione x;;
-3) MISURA=1280x720 LIVELLO=media POSTI=bosco,seggiovia $G fusione x;;
-4) MISURA=1280x720 LIVELLO=alta POSTI=festa,veloce $G fusione x;;
-5) $G chiudi x; for v in pc piedi; do for t in prova-scheda-gioco impostazioni-gioco; do VISTA=$v node prove/$t.mjs > r.txt 2>&1; e=$?; echo "■ $t $v esce $e: $(grep -c '^ok' r.txt) ok, $(grep -c '^NO' r.txt) NO"; grep '^NO' r.txt | head -5 | sed 's/^/■ /' | cut -c1-300; [ $e = 0 ] || tail -4 r.txt | sed 's/^/■ /' | cut -c1-300; done; done;;
+1) MISURA=1280x720 LIVELLO=alta POSTI=bosco,stazione $G fusione x;;
+2) LIVELLO=alta SU=prestazioni POSTI=stazione,saxner $G fusione x;;
+3) MISURA=1280x720 LIVELLO=media POSTI=saxner,seggiovia $G fusione x;;
+4) LIVELLO=alta SU=prestazioni POSTI=festa,veloce $G fusione x;;
 esac
