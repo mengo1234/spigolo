@@ -1,0 +1,47 @@
+# Diario: mezzi e macchine (tema N)
+
+Ramo `claude/spigolo-mezzi`. Incarico in `diario/claude-incarichi/mezzi.md`.
+
+## Stato
+Forme rifatte e guardate solo nell'anteprima Node (`strumenti/anteprima-mezzi.mjs`): lì stampe, trame e riflessi non si vedono. **Niente è ancora stato rivisto in partita, quindi niente è finito e i voti mancano.** Il primo giro Mac (52404845077) fotografa ancora il codice vecchio: serve da «prima».
+
+## Che cosa era grezzo e che cosa è cambiato
+Giudizi presi dall'anteprima, da confermare sulle foto.
+
+| Oggetto | Perché sembrava grezzo | Che cosa c'è ora |
+|---|---|---|
+| Cabina del gatto (la vede chi guida, sempre) | quasi vuota: si vedeva il cofano rosso al posto del cruscotto, due leve, niente dove stanno le mani | plancia che segue il parabrezza, strumenti, bocchette, volante sotto le mani, pedali, sedile a molla con cintura, leva della lama, schermo di lavoro, porte rivestite, cielo con radio. `src/cabina-gatto.js` |
+| Pedane del gatto (visibili da dietro mentre si guida) | lastre grigie piatte con cuscini di neve | tre lamiere bordate e imbullonate, bordo verniciato, risalti antiscivolo, cassette, luci d'ingombro, paraspruzzi. `src/pedana-gatto.js` |
+| Motoslitte sportiva, montagna, soccorso | scocca a spicchi, paraneve a foglio, bracci che finivano nel vuoto | scocca unica a pannelli con fughe, fari, griglia, consolle, vetro; paraneve stampato; bracci attaccati. `src/carena-moto.js` |
+| Un cannone e una lancia su tre | erano i modelli vecchi, molto più semplici degli altri | stesse macchine di `cannoni.js` con materasso arancio e botte chiara |
+| Cannone e lancia nuovi | cinghie frastagliate che bucavano il telo, manichetta staccata dall'attacco | cinghie tese sopra il telo, manichetta infilata |
+| Torretta del verricello | due lastre lisce | fianchi con costa, fori, mozzo imbullonato, traversi |
+| Cassa della navetta | fianchi piatti, sci poggiati sul nulla | pannelli coi rivetti, nervature, gocciolatoio, zoccolo, luci, corrimano sul tetto |
+| Lama e fresa | lisce, cordolo di neve tagliato di netto | fascia consumata, cordolo continuo, motori idraulici con tubi |
+
+Akja e slittino guardati nell'anteprima: non sono fra i peggiori, non toccati. Restano da giudicare in foto: auto, motoslitta dei carabinieri, vetri del gatto.
+
+## Costo (triangoli, dettaglio pieno / medio / lontano)
+| Oggetto | Prima, pieno | Ora |
+|---|---|---|
+| Gatto da pista | 219.100 | 246.004 / 74.256 / 28.084 |
+| Gatto verricello | 227.902 | 260.062 |
+| Gatto navetta | 208.104 | 231.536 |
+| Solo corpo guidato | 29.810 | 77.516 / 20.340 / 9.360 |
+| Motoslitta montagna | 53.266 | 64.388 |
+| Motoslitta soccorso | 40.378 | 48.272 |
+| Motoslitta sportiva | 51.168 | 62.290 |
+| Cannone nuovo | 58.240 | 60.016 / 19.976 / 6.918 |
+| Cannone gemello | 17.956 | 60.016 / 19.976 / 6.918 |
+| Lancia nuova | 24.894 | 26.526 / 9.608 / 2.942 |
+| Lancia gemella | 11.150 | 26.526 / 9.608 / 2.942 |
+
+I gradi medio e lontano di prima non li ho misurati. Chiamate di disegno, memoria e tempo per fotogramma: da leggere in `misure.json` del giro Mac.
+
+## Prove
+Passano in Node: `slitte --solo-forma`, `slitte-terra`, `meccanica-mezzi`, `fisica-mezzi`, `soccorso`, `carico-lama`, `sterzo-auto`.
+- `sterzo-auto` falliva prima di partire perché la tela finta della prova non aveva le funzioni che le targhe usano oggi: aggiornata la tela, i controlli sono gli stessi.
+- `carico-lama` è fallita una volta su undici, mentre girava insieme a un'altra prova. Non ho registrato quale voce; l'unica che dipende dal carico del PC è il passo più lungo sotto 12 ms.
+
+## Limiti
+- L'anteprima salta i triangoli che passano dietro la camera: dal posto di guida possono mancare pezzi grandi che in partita ci sono.
