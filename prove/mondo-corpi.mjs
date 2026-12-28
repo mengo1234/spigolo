@@ -14,10 +14,19 @@ try {
   await carica()
 } finally { globalThis.fetch = rete }
 
-const esiti = {}
+// Orlo piumino in ddf5d562. Per ogni tipo, curva negativa, positiva e ballo.
+// Lati sotto il 45% e picco di stiramento arrotondato per eccesso al millesimo.
+const prima = {
+  sciatrice: [[265, 2.110], [275, 2.104], [15, 1.598]],
+  sciatore: [[169, 1.839], [153, 1.819], [11, 1.482]],
+  bambina: [[229, 1.929], [238, 1.933], [13, 1.510]]
+}
+const esiti = {}, orli = []
 function misura(g, nome, scala) {
   const { position: A, ossa4: O, pesi4: W, chi: H } = g.attributes
   const punti = [], zone = []
+  const orlo = { corti: 0, max: 0 }
+  if (nome === 'piumino') orli.push(orlo)
   for (let i = 0; i < A.count; i++) {
     if ((H.getZ(i) & 15) === 13) continue
     const x = Math.abs(A.getX(i)), y = A.getY(i), z = A.getZ(i)
@@ -45,6 +54,10 @@ function misura(g, nome, scala) {
     if (d < .005 || d > .03) continue
     const r = punti[i].distanceTo(punti[j]) / (d * scala)
     const m = esiti[zone[i]] ??= { lati: 0, doppi: 0, max: 0, corti: 0 }
+    if (zone[i] === 'piumino/orlo') {
+      if (r < .45) orlo.corti++
+      orlo.max = Math.max(orlo.max, r)
+    }
     m.lati++
     if (r > 2) m.doppi++
     if (r < .45) m.corti++
@@ -97,6 +110,15 @@ for (const n of ['giacca', 'piumino', 'maglione']) {
 console.table(esiti)
 assert.equal(Object.keys(esiti).length, 6)
 if (!process.argv.includes('--misura')) {
+  assert.equal(orli.length, 9)
+  let i = 0
+  for (const [tipo, pose] of Object.entries(prima)) {
+    for (const [corti, max] of pose) {
+      const o = orli[i++]
+      assert(o.corti < corti && o.max > 0 && o.max <= max, tipo + ' orlo piumino, campione ' + i)
+    }
+  }
+  assert.equal(esiti['piumino/orlo'].doppi, 0)
   for (const [zona, m] of Object.entries(esiti)) {
     const orlo = zona.endsWith('/orlo')
     assert(m.lati > 50000, zona)
