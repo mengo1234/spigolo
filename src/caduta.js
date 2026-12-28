@@ -8,7 +8,7 @@ import { impatto, torsione } from './inerzia-caduta.js'
 import { limita } from './corpo.js'
 import { botta, corsaDi, maleDi, rimbalzo } from './botta.js'
 import { ferisci, lentezza } from './male.js'
-import { attesa, IN_PIEDI_DA, piantaAppoggi, pieghe, presaNeve, siGira } from './appoggi-caduta.js'
+import { alLacciolo, attesa, IN_PIEDI_DA, LACCIOLI, maniSopra, piantaAppoggi, posaPeso, puntaliFuori, pieghe, presaNeve, siGira, sottoSchiena } from './appoggi-caduta.js'
 
 export const DURATA = 3.4
 export const PERCHE = {
@@ -364,7 +364,7 @@ export function scegliModo(d, c, modo = d.modo) {
   c.seme = Math.random(); c.modo = modo ?? pesca(G !== undefined && G < 0.5 ? LEGGERA(m) : G > 0.84 ? PESSIMA(v, m) : reazione ?? P(v, m, r, f, B), U.slice(-2).map((q) => q[0]), Math.random())
   const T = MODI[c.modo], forte = limita((f - 0.16) / 0.5, 0, 1) // gli attacchi si aprono con la botta, non per caso: uno scivolone non sgancia niente
   c.sci = T.perde ? [0, 1] : T.tieni ? [] : [0, 1].filter((j) => dado(c, j) < 0.95 * forte); if (T.fine === 'pancia' && !T.svelto) c.sci = [0, 1] // da pancia sotto ci si inginocchia: gli sci sono via
-  c.asta = [0, 1].filter((j) => dado(c, 2 + j) < 0.8 * forte)
+  c.asta = LACCIOLI.has(c.modo) ? [0, 1] : [0, 1].filter((j) => dado(c, 2 + j) < 0.8 * forte)
   c.rialzo = T.rialzo ?? (T.svelto ? 'svelto' : pesca(Object.fromEntries(rialzi(T.fine, c.sci.length > 0, T.stordito).map((n) => [n, 1])), U.slice(-1).map((q) => q[1]), Math.random()))
   c.frena = (T.frena ?? 1) * (1 + 0.7 * m) * (1 - 0.35 * (d.gelo ?? 0)) * (1 - 0.3 * r); U.push([c.modo, c.rialzo]); if (U.length > 4) U.shift()
   c.batte = T.batte; c.tocca = T.tocca; c.su0 = rimbalzo(B) * (T.capriole ? 0.55 : 1) * (0.8 + 0.4 * dado(c, 44)); c.giace = T.svelto ? 0 : 2 * limita((f - 0.3) / 0.8, 0, 1) * (0.7 + 0.6 * dado(c, 45)); c.lento = 1
@@ -453,6 +453,7 @@ function gira(F, perno, u, ang) {
 function appoggia(F, c) {
   const su = unita(F.su), petto = piu(F.a, su, 0.47), x = vetto(unita(F.fr), su), testa = piu(piu(F.a, su, 0.8), unita(F.fr), 0.05)
   let sotto = Math.min(F.a[1] - 0.14, petto[1] - 0.13, testa[1] - 0.13, petto[1] + x[1] * 0.2 - 0.095, petto[1] - x[1] * 0.2 - 0.095)
+  if (c?.modo) sotto = Math.min(sotto, sottoSchiena(petto, unita(F.fr)))
   // Contatto unilaterale. Il vincolo vale subito in compressione,
   // il rilascio si smorza quando cambia il punto d'appoggio.
   if (c?.B) {
@@ -493,7 +494,7 @@ export function posaCaduta(p, c) {
   const sganci = [0, 0], cadute = [0, 0], passo = [0, 0]
   const viaSci = c.sci ?? stile.sci, viaAste = c.asta ?? stile.asta
   for (const j of viaSci) { const r = 2.5 + (viaSci.length > 1 ? j * 0.2 : 0.1); sganci[quale(j)] = persi(0.3 + j * 0.06, r); passo[quale(j)] = Math.sin(Math.PI * limita((c.t - r - 0.02) / 0.4, 0, 1)) }
-  for (const j of viaAste) cadute[quale(j)] = persi(0.26, 1.85)
+  for (const j of viaAste) cadute[quale(j)] = c.modo ? sfuma((c.t - 0.24) / 0.2) * (1 - sfuma((c.t - 2.4) / 0.42)) : persi(0.26, 1.85)
   F.p = F.p.map((q, i) => piu(q, [0, 0.12 * passo[i], 0])) // si alza il piede, lo sci arriva sotto, e si pesta il tallone nell'attacco
   const C = { k, ...F, sganci, cadute, s: c.s ?? 0, t: c.t, lato: c.lato, causa: c.causa }
   if (c.v0 === undefined) return { ...p, caduto: C } // senza la velocità di partenza resta il fotogramma pulito (così lo usa la folla)
@@ -529,14 +530,14 @@ export function posaCaduta(p, c) {
   gira(C, C.a, [0, 1, 0], angolo)
   const passato = limita((c.vero ?? c.t) - (c.posato ?? 0), 0, .25); c.posato = c.vero ?? c.t
   if (c.giace > 0.05) C.a[1] += 0.012 * Math.sin((c.vero ?? 0) * 5.2) * sfuma((c.t - 1) / 0.2) * (1 - sfuma((c.t - 1.9) / 0.2)) // giù, col fiatone
-  appoggia(C, c); if (c.h > 0) { C.a[1] += c.h; for (const n of ['m', 'p']) for (const q of C[n]) q[1] += c.h } molleggia(c, C, forza)
-  if (c.modo) { piantaAppoggi(c, C, passato); pieghe(c, C, passato) }
+  appoggia(C, c); if (c.modo) posaPeso(c, C, cap > 0 && u > 0 && u < 1 || c.t > 0.3 && c.t < stile.a); if (c.h > 0) { C.a[1] += c.h; for (const n of ['m', 'p']) for (const q of C[n]) q[1] += c.h } molleggia(c, C, forza)
+  if (c.modo) { piantaAppoggi(c, C, passato); maniSopra(C); pieghe(c, C, passato); puntaliFuori(C) }
   // storditi dalla botta, e prima di ripartire ci si scrolla la neve di dosso
   C.te[1] += 17 * Math.sin((c.t - 2.35) * 17) * sfuma((c.t - 2.35) / 0.12) * (1 - sfuma((c.t - 2.75) / 0.2))
   // sci e bastoni persi: scivolano per conto loro e si fermano accanto, già di traverso, dove poi li riprendi
   const posto = (x, z, y = 0.012) => attorno([x, y, z], [0, 1, 0], fermo)
   C.sciVia = [0, 1].map((i) => { const dietro = (c.resta ?? 0) * (0.75 + 0.5 * dado(c, 80 + i)) * (1 - sfuma((c.t - 2.1) / 0.35)); const q = posto((i ? 1 : -1) * 0.2 + 0.1 * L, -0.12 - 0.12 * i), v = 1 - sfuma((c.t - 0.3) / 1.2); return { libero: true, p: [q[0] + (i ? 0.5 : -0.4) * v, 0.012, q[2] - 0.42 - (c.B ? 0 : 1.1 * v) + dietro], giro: fermo + (i ? 0.3 : -0.42) * (viaSci.length > 1 ? 0.24 + 0.76 * v : 1) + (i ? 1.9 : -2.4) * v } })
-  C.astaVia = [0, 1].map((i) => { const q = posto((i ? 0.62 : -0.62), -0.45, 0.045), d = attorno(unita([(i ? 1 : -1) * 0.5, 0, 0.9]), [0, 1, 0], fermo); return { p: q, d } })
+  C.astaVia = [0, 1].map((i) => { if (c.modo) return alLacciolo(c, C, i, passato); const q = posto((i ? 0.62 : -0.62), -0.45, 0.045), d = attorno(unita([(i ? 1 : -1) * 0.5, 0, 0.9]), [0, 1, 0], fermo); return { p: q, d } })
   return { ...p, caduto: C }
 }
 

@@ -86,3 +86,35 @@ export function pieghe(c, C, dt) {
     M[k] = C[nome][i] = n
   }
 }
+
+// ───────── Il peso: chi è a terra tocca terra. Le quote vengono dalle maglie vere (prove/contatto-cadute.mjs)
+/** Quanto l'anca sta sopra la neve: coricati spessa 18 cm, seduti 6 perché C.a è già quasi in fondo al bacino. */
+const spessore = (su) => 0.18 - 0.12 * morbido((su[1] - 0.45) / 0.5)
+/** Di schiena sotto il petto c'è lo zaino. */
+export const sottoSchiena = (petto, fr) => petto[1] - 0.13 - 0.2 * Math.max(0, fr[1])
+/** Fa scendere chi resterebbe sospeso. `giro` dice se sta facendo una capriola: allora scende tutto il corpo finché tocca, e il volo resta solo a `c.h`. */
+export function posaPeso(c, C, giro) {
+  const t = c.vero ?? c.t, S = c.peso ??= { giu: 0, anca: 0, t }, dt = limita(t - S.t, 0, 0.1); S.t = t
+  const su = unita(C.su), fr = unita(C.fr), petto = piu(C.a, su, 0.47), testa = piu(piu(C.a, su, 0.8), fr, 0.05), r = spessore(su), batte = c.batte ?? 0.45
+  const basso = Math.min(C.a[1] - r, sottoSchiena(petto, fr), testa[1] - 0.13, C.m[0][1] - 0.07, C.m[1][1] - 0.07, C.p[0][1] - 0.13, C.p[1][1] - 0.13)
+  const giu = giro ? Math.max(0, basso) * morbido((c.t - batte + 0.05) / 0.2) : 0
+  S.giu += limita(giu - S.giu, -5 * dt, 7 * dt); if (S.giu > 1e-4) { const k = Math.min(S.giu, Math.max(0, basso)); C.a[1] -= k; for (const n of ['m', 'p']) for (const q of C[n]) q[1] -= k }
+  // seduti o coricati il bacino poggia davvero; quando ci si tira su lascia la neve insieme ai piedi
+  const vuoto = Math.min(C.a[1] - r, sottoSchiena(piu(C.a, su, 0.47), fr)), anca = C.a[1] < 0.36 && !giro ? Math.max(0, vuoto) * morbido((c.t - batte - 0.1) / 0.25) * (1 - morbido((c.t - 1.92) / 0.25)) : 0
+  S.anca += limita(anca - S.anca, -1.6 * dt, 1.6 * dt); if (S.anca > 1e-4) { const k = Math.min(S.anca, Math.max(0, vuoto)); C.a[1] -= k; for (const q of C.m) q[1] = Math.max(0.07, q[1] - k * 0.7) }
+}
+/** Chi finisce lungo sulla neve apre la mano: il bastone resta al lacciolo, coricato accanto al polso, e lo si riprende tirandosi su. Impugnato, a terra bucherebbe la neve: il polso non può coricarlo. */
+export const LACCIOLI = new Set(['tronco', 'fianco', 'faccia', 'spalla', 'scivola', 'stella', 'rotola', 'trottola', 'volo', 'schiaffo', 'botta', 'rimbalzo', 'schienata', 'scorpione', 'seduta', 'capriola'])
+/** Dove sta il manico al lacciolo: segue il polso con un po' di ritardo, sempre sulla neve; il puntale strascica dietro. */
+export function alLacciolo(c, C, i, dt) {
+  const S = c.lacci ??= [null, null], l = i ? 1 : -1, m = C.m[i], q = S[i] ??= [m[0], m[2], l * 0.45, 0.9], k = dt > 0 && dt < 0.2 ? 1 - Math.exp(-8 * dt) : 0
+  const tx = m[0] - q[0], tz = m[2] - q[1]; q[0] += tx * k; q[1] += tz * k
+  q[2] -= tx * k * 0.9; q[3] -= tz * k * 0.9; const n = Math.hypot(q[2], q[3]) || 1; q[2] /= n; q[3] /= n // la punta segue il manico, come una cosa trascinata
+  return { p: [q[0], 0.045, q[1]], d: [q[2], 0, q[3]] }
+}
+/** Col bastone in mano il puntale arriva alla neve, non oltre. */
+export function puntaliFuori(C) {
+  for (const i of [0, 1]) { const a = unita(C.as[i]), y = -Math.max(0, C.m[i][1] - 0.06) / 1.11; if (a[1] < y) { const h = Math.hypot(a[0], a[2]), f = Math.sqrt(1 - y * y) / Math.max(h, 1e-3); C.as[i] = h < 1e-3 ? [0, y, Math.sqrt(1 - y * y)] : [a[0] * f, y, a[2] * f] } }
+}
+/** La mano aperta è più lunga del pugno: sta più su, o le dita finiscono nella neve. */
+export function maniSopra(C) { for (const i of [0, 1]) C.m[i][1] = Math.max(C.m[i][1], 0.07 + 0.055 * limita(C.cadute[i] * 1.5, 0, 1)) }

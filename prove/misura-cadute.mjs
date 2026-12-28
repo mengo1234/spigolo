@@ -18,7 +18,7 @@ function snodo(a, b, l1, l2, polo, minimo) {
 /** I punti del corpo nel riferimento dello sciatore: [nome, punto, spessore]. */
 export function corpo(C) {
   const su = U(C.su), xc = U(X(C.fr, su)), fr = X(su, xc), petto = V(C.a, su, .47)
-  const P = { bacino: [C.a, .11], petto: [petto, .11], testa: [V(V(petto, su, .30), fr, .05), .11] }
+  const P = { bacino: [C.a, .06], petto: [petto, .11], testa: [V(V(petto, su, .30), fr, .05), .11] }
   for (const i of [0, 1]) {
     const l = i ? 'D' : 'S', sp = V(V(petto, xc, i ? .172 : -.172), su, -.012), d = D(C.m[i], sp), lm = L(d)
     const m = lm > .53 ? V(sp, d, .53 / lm) : lm < .27 ? V(sp, U(d), .27) : [...C.m[i]]; m[1] = Math.max(m[1], .07)
