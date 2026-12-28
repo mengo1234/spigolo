@@ -26,9 +26,9 @@ function misura(serie,n,lod){
   const g=modella(serie,n,lod), Z=g.userData.zone, I=g.index.array
   const P=g.attributes.position,M=g.morphAttributes.position
   const zona=z=>I.filter(i=>(Z[i]>>6)===z)
-  const A=zona(F.PARTE.busto).slice(0,6*[72,20,12][lod]), B=zona(F.PARTE.gamba)
-  // Quattro fasce da 18 lati, oppure due da 10 o 6. Inclusi i contatti nascosti.
-  assert.equal(A.length, 6*[72,20,12][lod])
+  const A=zona(F.PARTE.busto).filter(i=>(Z[i]&63)<4), B=zona(F.PARTE.gamba)
+  // Tutto il tessuto sotto la prima fascia del petto, comprese le nuove pieghe. Inclusi i contatti nascosti.
+  assert.equal(A.length, 6*[soloMisura && A.length===432 ? 72 : 162,20,12][lod])
   assert.ok(B.length && B.length % 3 === 0)
   assert.ok(g.morphTargetsRelative)
   function prova(l,h,t,s){

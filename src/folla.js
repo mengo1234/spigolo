@@ -383,7 +383,7 @@ export function misureTeste(lod = 0) {
 
 // ───────── Il corpo
 import { manicaSagoma } from './maniche-sagome.js'
-import { dorsoSagoma } from './dorso-sagome.js'
+import { dorsoSagoma, sezioniGiacca } from './dorso-sagome.js'
 const MANICA = [[0, 0.03, 0.035], [0.07, 0.07, 0.076], [0.16, 0.078, 0.082], [0.34, 0.066, 0.069], [0.52, 0.058, 0.061], [0.62, 0.062, 0.064], [0.86, 0.049, 0.051], [1, 0.045, 0.047]]
 import { bacino, orloGiacca, alzaOrlo } from './bacino-sagome.js'
 import { pantalone } from './pantaloni-sagome.js'
@@ -410,7 +410,7 @@ function lineaBusto(J, C) {
   linee.set(J, (L = { centro, assi, raggi, punto })); return L
 }
 function busto(B, J, C, lod) {
-  const L = lineaBusto(J, C), lati = [18, 10, 6][lod], tagli = tagliBusto(lod), bande = BANDE_BUSTO[lod]
+  const L = lineaBusto(J, C), lati = [18, 10, 6][lod], { tagli, bande } = sezioniGiacca(tagliBusto(lod), BANDE_BUSTO[lod], lod)
   tubo(B, {
     tagli, lati, centro: L.centro, assi: L.assi, raggi: L.raggi, posa: (t, a, v, c) => orloGiacca(J, C, t, a, v, c),
     // di fianco (le due colonne ai lati) la fantasia può cambiare colore

@@ -10,6 +10,24 @@ const campana = x => Math.exp(-x*x)
 const satura = x => Math.min(1, Math.max(0, x))
 const raccordo = x => { const t = satura(x); return t*t*(3-2*t) }
 
+// Conserva le cuciture, le zone di colore e la parametrizzazione di imbarco.
+// Solo la giacca vicina in pista ha bisogno di altre sezioni tra le cuciture.
+export function sezioniGiacca(tagli, bande, lod) {
+  if (lod) return { tagli, bande }
+  const frazioni = [1,2,3,3,3,2,1,1,1,1,1]
+  const quote = [], tinte = []
+  for (let i=0; i<bande.length; i++) {
+    const n = frazioni[i]
+    for (let j=0; j<n; j++) {
+      const k = j/n
+      quote.push(j === 0 ? tagli[i] : a => tagli[i](a)*(1-k) + tagli[i+1](a)*k)
+      tinte.push(bande[i])
+    }
+  }
+  quote.push(tagli.at(-1))
+  return { tagli:quote, bande:tinte }
+}
+
 export function dorsoSagoma(J, C, tab) {
   // Quanto il braccio trascina avanti la rispettiva scapola. Interpolare
   // fra le due braccia evita uno scalino alla chiusura dell'atlante.
@@ -34,12 +52,24 @@ export function dorsoSagoma(J, C, tab) {
     const fianco = lato*lato
     const pince = quota - .48 - .17*fianco - .04*tiro
     const vita = quota - .23 - .075*fianco
+    // Il tessuto si raccoglie sopra l'elastico. Le creste partono dai
+    // fianchi a quote diverse e si spengono prima della scapola opposta.
+    const stirata = tiro * flessione
+    const lombi = quota - .255 + .065*lato - .055*fianco
+    const costole = quota - .405 - .085*lato - .09*fianco
+    const scapola = quota - .575 - .13*fianco + .055*tiro
+    const spinta = dietro*dietro * (C.piuma ? .36 : 1) * (1-.32*stirata)
+    const drappeggio = spinta * (
+      (.011-.006*lato) * (campana(lombi/.045) - .65*campana((lombi+.055)/.04)) +
+      (.009+.008*lato) * (campana(costole/.054) - .72*campana((costole-.051)/.039)) +
+      (.006+.008*tiro) * (.32+fianco) * (campana(scapola/.045) - campana((scapola+.054)/.055))
+    )
     const piega = (C.piuma ? .35 : 1) * raccordo((t-.085)/.12) * raccordo((.82-t)/.16) *
       ((.004 + .006*fianco) * (campana(vita/.07) - .65*campana((vita-.09)/.052)) +
        (.004*dietro + .006*fianco) * (campana(pince/.065) - campana((pince+.075)/.052)))
     return [
       x*scala*(C.donna ? .94 : 1) + piega + .006*alto*tiro,
-      z*scala + petto + schiena + piega,
+      z*scala + petto + schiena + piega + drappeggio,
     ]
   }
 }
