@@ -136,3 +136,54 @@ Sono i giri senza freno (vedi sotto). Limite quasi ovunque: la scheda.
 - Provato e tolto: mandare le immagini con texImage invece di texStorage. In una pagina vuota le copie di Direct3D spariscono (1072 → 410 MB), nel gioco la memoria all'avvio resta uguale (4542 e 4578 MB).
 - Restano circa 3,8 GB che il processo grafico di Chrome tiene anche dopo aver buttato quasi tutte le risorse del gioco: non sono nostri.
 
+## 28 dicembre: Ultra a punti esatti, e gli alberi vicini a pezzi
+
+**Ultra sul PC disegna i punti dello schermo e non di più** (scelta dell'utente dopo le foto): in Full HD 1920×1080 invece di 2400×1350. Sui Mac la scheda passa da 121 a 95 ms nel bosco e da 120 a 93 in stazione. Bordi sottili un po' più a scalini. Sulla 890M è da misurare.
+
+**Alberi vicini, contati a tavolino.** I triangoli minuscoli non c'entrano: a 10-20 m solo lo 0-2% sta sotto quattro punti dello schermo, e l'ordine dei vertici è già al meglio (1,43 vertici per triangolo, 1,42 riordinando).
+
+**A pezzi, sui Mac, Ultra a 2560×1440** (due Mac nel bosco, 116 e 156 ms a fotogramma; tempi aspettando la scheda, quindi larghi):
+
+| Senza | Bosco, ms in meno |
+|---|---|
+| campioni 4 → 1 | 55 e 64 |
+| tutti i punti degli alberi vicini e medi | 44 e 49 |
+| le lame dei rametti | 35 e 31 |
+| i soli conti di luce degli alberi | 24 e 28 |
+
+Alla festa i quattro campioni valgono 239 ms su 281, gli alberi quasi niente.
+
+**Provato e tolto: lame ritagliate attorno agli aghi.** La foto di un rametto è vuota al 72-97%; con sei punti invece di quattro resta l'80% del cartoncino per l'abete e il 44-74% per il larice, ma i triangoli salgono da 5803 a 8905. Guadagno -0,8 e +1,3 ms, dentro il rumore, e l'immagine non resta uguale. I punti vuoti escono già all'inizio dello shader: non sono loro a pesare.
+
+
+## 28 dicembre: le fermate alla festa, viste dal processore
+
+Funzione per funzione sui Mac (`conti`), Ultra 1920×1080, 200-260 ms di JavaScript a fotogramma: disegno 80-130, `persone.js` 21-48, `aggiorna` di `aperto.js` 26-41, incontri 16-19, paesaggio 12-20.
+
+**Le forme rilette dalla scheda** (`getBufferSubData`, 21 e 29 ms a fotogramma su due Mac): colpa di `una-copia.js`. Due forme si dividono gli stessi vertici; buttata una, three.js li rimanda su per l'altra, e la copia non c'era più. Una sola attesa è arrivata a 5,4 secondi.
+
+- Adesso i vertici passano da un posto all'altro dentro la scheda. Lo strato della neve posata e la gobba dei colletti restano in memoria, perché li leggono gli appoggi e i colletti.
+- Riletture contate sugli stessi quattro giri: da oltre duecento a una (poi tolta anche quella).
+- **I fotogrammi al secondo sui Mac non sono cambiati** (festa 1,4-3,4): restano fermate di 3-9 secondi che vengono da altro.
+
+**Le rocce lontane** (`rocce.js`) si calcolano una riga per volta: un riquadro intero passava di molto il limite di 1,2 ms. `prove/rocce-piano.mjs` controlla che siano le stesse (10.674 confrontate col file di prima). Il guadagno non è ancora misurato.
+
+**Sulla 890M la misura delle 16:56 è da buttare**: processore al 100% per altri programmi, 0,6-1,4 GB liberi.
+
+**Posto per posto, al terzo passaggio** (Mac, Ultra 1920×1080, un Mac per posto, JavaScript a fotogramma): bosco 48 ms, discesa veloce 58, stazione 60, festa da 168 a 343 (non ancora assestata: in quel giro 127 ms in `bufferSubData` e 122 in `texSubImage2D`, attese della scheda). Le riletture non compaiono più. Fuori dalla festa nessuna funzione da sola passa i 6 ms: non c'è un colpevole unico.
+
+**Memoria del PC**: 32 GB montati, 16 erano riservati alla 890M e quasi 12 restavano vuoti. L'utente li ha portati a 8: Windows ne vede 23,6 invece di 15,6. Le misure sulla 890M fatte prima di così non si confrontano con quelle dopo.
+
+**La 890M dopo gli 8 GB, Ultra 1920×1080 a punti esatti, upscaling spento** (tre giri di 10 secondi per posto, 6-8 GB liberi; il processore ha frenato al 61% in una sola lettura, durante la festa del secondo giro):
+
+| Posto | fps | 1% peggiore | processore ms | scheda ms |
+|---|---|---|---|---|
+| Saxner | 20-36 | 1-6 | 21-22 | 21-23 |
+| Bosco | 19-22 | 3-4 | 19-23 | 39-41 |
+| Stazione | 25-28 | 2-9 | 24-26 | 29-31 |
+| Festa | 8-10 | 0,3-3 | 45-49 | 59-66 |
+
+- Prima, a 2400×1350 e con Windows a 15,6 GB: Saxner 26-28, stazione 19-20, bosco 16, festa 10-11. Sono cambiate più cose insieme: non si può dire quanto valga ciascuna.
+- Bosco e festa li frena soprattutto la scheda. Restano fermate di 0,2-3 secondi.
+- Alla festa dal secondo passaggio si disegnano 834-870 pezzi e 10,5-11,4 milioni di triangoli, al primo 522 e 4,4: i corpi dettagliati arrivano dopo.
+- Processore alla festa (`conti`, col registratore acceso che rallenta): `muovi` di `persone.js` 33 ms su 150, disegno 88.
