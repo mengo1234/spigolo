@@ -2,7 +2,7 @@
 // chiacchiera; la stessa frase non torna per minuti; mentre si parla con qualcuno di importante gli altri tacciono. E un registro di tutto, col motivo.
 import { FRASI } from './frasi.js'
 
-export const REGOLE = { insieme: 2, lontano: 34, ripete: 420, ripeteForte: 45, fiato: 7, urla: 2.6 } // fumetti insieme, metri, secondi prima di ridire una frase (o un ordine), fra due chiacchiere, fra due urla
+export const REGOLE = { insieme: 2, lontano: 34, ripete: 420, ripeteForte: 45, fiato: 7, urla: 2.6, battuta: 0.9, accanto: 0.32 } // fumetti insieme, metri, secondi prima di ridire una frase (o un ordine), fra due chiacchiere, fra due urla, quanto resta almeno una battuta, radianti fra due fumetti che si leggono tutti e due
 /** Che persona è: decide le parole. */
 export function chiParla(n) {
   if (n.ruolo === 'pattuglia') return 'carabiniere'; if (n.ruolo === 'soccorritori') return 'soccorso'; if (n.ruolo === 'maestro') return 'maestro'; if (n.bimbo) return 'bimbo'; if (n.gruppo?.tipo === 'famiglia') return 'padre'; if (n.gruppo?.lingua === 'de' || (!n.gruppo && (n.i ?? 0) % 9 === 5)) return 'turista'
@@ -17,6 +17,8 @@ export class Parlata {
   /** Un passo: d dove sei tu. Chi è più lontano di così non si legge, quindi non parla. */
   passo(dt, d) { this.t += dt; this.d = d; this.zitti = Math.max(0, this.zitti - dt); this.allarme = Math.max(0, this.allarme - dt); this.attivi = this.attivi.filter((a) => a.fino > this.t && a.n.vivo !== false) }
   lontano(n) { return this.d ? Math.hypot((n.x ?? this.d.x) - this.d.x, (n.z ?? this.d.z) - this.d.z) : 0 }
+  /** Due che da dove sei tu stanno quasi sulla stessa linea: i fumetti hanno sempre la stessa grandezza e uno coprirebbe l'altro. */
+  coperti(a, b) { const d = this.d; if (!d || a === b || a.x === undefined || b.x === undefined) return false; const u = Math.atan2(a.x - d.x, a.z - d.z) - Math.atan2(b.x - d.x, b.z - d.z); return Math.abs(Math.atan2(Math.sin(u), Math.cos(u))) < REGOLE.accanto }
   detta(testo, forte) { const t = this.dette.get(testo); return t !== undefined && this.t - t < (forte ? REGOLE.ripeteForte : REGOLE.ripete) }
   /** peso 4: carabinieri e storia · 3: ce l'ha con te, pericolo · 2: ti aiuta, risponde, avverte · 1: chiacchiere. Torna vero se può (e allora il posto è suo). */
   chiede(n, testo, secondi = 2.6, peso = 2, motivo = '') {
@@ -24,8 +26,9 @@ export class Parlata {
     if (peso === 1 && this.t < this.chiacchiera) return false
     if (this.allarme > 0 && (peso < 3 ? !SERVE.test(motivo) : FUORI_LUOGO.test(motivo))) return false // si è appena sparato, o viene giù la neve: nessuno chiacchiera
     const mio = this.attivi.find((a) => a.n === n); if (mio) { if (mio.peso > peso) return false; this.toglie(mio) }
+    for (const a of this.attivi) if (this.coperti(a.n, n)) { if (a.peso > peso || (a.peso === peso && this.t - a.da < REGOLE.battuta)) return false; this.toglie(a) } // i fumetti si coprirebbero: chi risponde prende il posto di chi ha appena detto la sua
     if (this.attivi.length >= REGOLE.insieme) { const m = this.attivi.reduce((a, b) => (b.peso < a.peso ? b : a)); if (m.peso >= peso) return false; this.toglie(m) } // ha più da dire lui
-    this.attivi.push({ n, peso, fino: this.t + secondi }); this.dette.set(testo, this.t); if (peso === 1) this.chiacchiera = this.t + REGOLE.fiato
+    this.attivi.push({ n, peso, da: this.t, fino: this.t + secondi }); this.dette.set(testo, this.t); if (peso === 1) this.chiacchiera = this.t + REGOLE.fiato
     this.registro.push({ t: +this.t.toFixed(1), chi: `${chiParla(n)} ${n.i ?? n.chi?.nome ?? ''}`.trim(), testo, motivo, dist: Math.round(this.lontano(n)) }); if (this.registro.length > 600) this.registro.shift(); return true
   }
   toglie(a) { a.fino = 0; a.n.parla = 0; if (a.n.fum) a.n.fum.visible = false; this.attivi = this.attivi.filter((b) => b !== a) }

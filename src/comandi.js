@@ -182,6 +182,8 @@ export class Comandi {
     // forte, il centro della levetta diventa più fine: i ritocchi non diventano sterzate
     const [x, y] = levetta(lx, ly, morta, morta ? 0.36 + 0.18 * Math.min(1, this.v / 20) : 0), [vx, vy] = levetta(cx, cy, 0.11, 0.6); this.L.x = x; this.L.y = y; this.C.x = vx; this.C.y = vy; this.grezza = [lx, ly]
     if (this.miraFissa && this.tipo === 'tocco') { if (this.armato?.() === false) this.miraFissa = false; else ora.add('mira') }
+    const A = this.fuoco?.() ?? null; if (A && this.tipo === 'tocco' && ora.has('spara')) ora.add('mira') // sul telefono basta un dito: tieni premuto il rosso, si mira trascinando, e parte
+    this.arma(A)
     this.premuti.clear(); this.lasciati.clear(); for (const k of ora) if (!this.prima.has(k)) this.premuti.add(k); for (const k of this.prima) if (!ora.has(k)) this.lasciati.add(k)
     this.tremito.passo(vero); this.tremito.continuo(0, 0)
     if (st !== 'gioca' || !this.acceso) { this.uovo = false; this.sguardo[0] = this.sguardo[1] = 0; this.carica = 0; if (this.mira) this.mandaMira(false); this.menuPad(dt, p); return }
@@ -250,10 +252,16 @@ export class Comandi {
     const L = this.L, l = Math.hypot(L.x, L.y); if (this.premuti.has('corre') || (this.tipo === 'tocco' && this.premuti.has('trick'))) this.corre = !this.corre; if (l < 0.1) this.corre = false; this.carica = 0; d.carica = 0; this.scioltezza.azzera()
     const m = misura({ x: 0, y: 0 }, null, { t: performance.now(), usa: this.premuti.has('usa') }); m.sterzo = L.x; m.passo = { x: L.x, y: L.y, corri: this.corre || (this.tipo !== 'tocco' && this.giu.has('trick')), salto: this.premuti.has('salto') }; if (d.scena) { m.passo.x = m.passo.y = 0; m.passo.salto = false; for (const [k, giu] of [[this.premuti, true], [this.lasciati, false]]) if (k.has('salto')) vivo.manda('comando', { che: 'si', giu, dx: 0, dy: 0, da: 'leva' }) } return m
   }
+  /** Il tasto del fuoco racconta l'arma: c'è solo se ce l'hai, il bordo si riempie mentre è pronta di nuovo, si accende col bersaglio nel mirino, si spegne se davanti c'è chi non si tocca. */
+  arma(A) {
+    const B = this.bottoni.spara, k = A ? Math.round(A.carica * 20) / 20 : 1, stato = A ? `si${A.fermo ? 'no' : A.preda ? 'preda' : ''}` : ''
+    if (stato !== this.eraArma) { this.eraArma = stato; const E = this.el.classList; E.toggle('armato', !!A); B.classList.toggle('preda', !!A?.preda && !A.fermo); B.classList.toggle('no', !!A?.fermo); if (!!A !== this.eraFuoco) { this.eraFuoco = !!A; B.querySelector('use').setAttribute('href', A ? '#i-colpo' : this.piedi ? '#i-pugno' : '#i-spara'); B.ariaLabel = A ? 'Spara' : this.piedi ? 'Pugno' : 'Spara' } }
+    if (k !== this.eraCarica) { this.eraCarica = k; B.style.setProperty('--carica', k); B.classList.toggle('carica', k < 1) }
+  }
   /** I pulsanti cambiano mestiere quando si scende dagli sci. `piedi` e `offerta` li mette in-giro.js. */
   aspetto() {
     const p = !!this.piedi, o = this.offerta, b = !p && this.mestiere('usa') === 'racchetta', k = `${p}${o?.figura}${!!o?.ladro}${!!o?.z}${this.corre}${b}`; if (k === this.eraK) return; this.eraK = k; const E = this.el.classList, B = this.bottoni, metti = (b, i, n) => { B[b]?.querySelector('use')?.setAttribute('href', `#i-${i}`); if (B[b]) B[b].ariaLabel = n }
-    E.toggle('piedi', p); E.toggle('attacca', !!o); E.toggle('infila', !!o?.z); E.toggle('corre', p && !!this.corre); if (o) metti('attacchi', o.figura, o.che); if (p !== this.eraP) { this.eraP = p; metti('trick', p ? 'corri' : 'stella', p ? 'Corri' : 'Trick');  metti('spara', p ? 'pugno' : 'spara', p ? 'Pugno' : 'Spara'); this.segna() }; metti('usa', p ? 'palla' : b ? 'racchette' : 'mano', p ? 'Neve' : b ? 'Racchetta' : 'Usa')
+    E.toggle('piedi', p); E.toggle('attacca', !!o); E.toggle('infila', !!o?.z); E.toggle('corre', p && !!this.corre); if (o) metti('attacchi', o.figura, o.che); if (p !== this.eraP) { this.eraP = p; metti('trick', p ? 'corri' : 'stella', p ? 'Corri' : 'Trick');  metti('spara', this.eraFuoco ? 'colpo' : p ? 'pugno' : 'spara', p && !this.eraFuoco ? 'Pugno' : 'Spara'); this.segna() }; metti('usa', p ? 'palla' : b ? 'racchette' : 'mano', p ? 'Neve' : b ? 'Racchetta' : 'Usa')
   }
   /** Sci ai piedi, quasi fermi o piano sul piatto: qui la levetta avanti racchetta da sé. */
   piano(d) {
