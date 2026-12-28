@@ -17,7 +17,7 @@ export function lungo(via, x, z, da = null, avanti = 60, dietro = 40) {
 }
 
 /** Quanto dura una frase detta con quel ritmo. */
-export const durata = (testo, ritmo = 1) => limita(0.7 + testo.length / (15.5 * ritmo), 1.3, 7)
+export const durata = (testo, ritmo = 1) => limita(0.7 + testo.length / (15.5 * ritmo), 1.3, 20)
 
 let conta = 0
 export class Comparsa {

@@ -1,6 +1,6 @@
 // La storia: il capitolo primo (trama-valquieta.js) e poi la Discesa, dodici missioni in tre atti, e i capitoli cinque e sei (trama-firma.js). Tutta gente inventata. Solo dati e battute; chi la fa girare è storia.js.
 // Una battuta: ['chi', 'testo', { g: gesto, u: umore, p: inquadratura, de: come lo dice in tedesco }]. x è quello che la storia ricorda:
-// x.scelte, x.tecnica (0..1 per ogni cosa imparata), x.errori (tentativi in questa missione), x.fine. Le frasi stanno sotto i 70 caratteri: si leggono da tre metri.
+// x.scelte, x.tecnica (0..1 per ogni cosa imparata), x.errori (tentativi in questa missione), x.fine. Le frasi sono lunghe quanto serve per capirsi: chi parla dice chi è, che cosa succede e perché ti chiede una mano.
 // Ogni missione: chi la dà e dove sta, cosa bisogna aver fatto prima, la proposta, le tappe (ognuna è un punto da cui si riparte), il premio.
 import { VALQUIETA } from './trama-valquieta.js'
 import { FIRMA } from './trama-firma.js'
