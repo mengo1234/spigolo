@@ -5,7 +5,10 @@ import * as THREE from 'three'
 import { LUCE } from './luce.js'
 
 const VERTICE = 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }'
-const passata = (uniforms, fragmentShader, sano = SANO) => { const m = new THREE.ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: 'varying vec2 v;\n' + sano + fragmentShader, depthTest: false, depthWrite: false, toneMapped: false }); m.userData.insieme = [0, 0]; return m }
+// Le carte delle passate non hanno versioni rimpicciolite: si legge sempre la prima e lo si dice (textureLod). Con texture2D il compilatore di Direct3D doveva sapere quanto cambia la posizione fra un punto e l'altro, e per saperlo
+// eseguiva SEMPRE anche i rami spenti: mFine faceva in ogni punto i 29 passi della sfocatura delle scene filmate. Sulla Radeon 890M, 2560×1365: da 6,9 a 0,9 ms, immagine identica al bit (prove/passate-svelte.mjs).
+const PRIMA = '#undef texture2D\n#define texture2D(t,p) textureLod(t,p,0.)\n'
+const passata = (uniforms, fragmentShader, sano = SANO) => { const m = new THREE.ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: PRIMA + 'varying vec2 v;\n' + sano + fragmentShader, depthTest: false, depthWrite: false, toneMapped: false }); m.userData.insieme = [0, 0]; return m }
 const u = (value) => ({ value }), V2 = () => u(new THREE.Vector2())
 const PROFONDITA = /* glsl */`uniform highp sampler2D tFondo; uniform vec4 uLente; // vicino, lontano, tangenti di mezzo campo
   float metri(vec2 p){ float z=texture2D(tFondo,p).r; return uLente.x*uLente.y/(uLente.y-z*(uLente.y-uLente.x)); }`
@@ -44,7 +47,11 @@ export class Finitura {
           libero=mix(libero,1.,smoothstep(22.,34.,d)); }
         gl_FragColor=vec4(mix(clamp(1.-chiuso/uGiri*3.8,0.,1.),1.,smoothstep(55.,95.,d)), floor(d*2.)/255., fract(d*2.), libero); }`)
     // ───── un rimbalzo di luce, a un quarto di finezza: da ogni punto partono raggi verso le cose vicine e ne riportano il colore. In a c'è la distanza
-    this.mRimbalzo = passata({ tFondo: fondo, tFoto: u(null), uLente: lente, uPunto: V2(), uGiri: u(8), uAlta: u(1) }, /* glsl */`${PROFONDITA} uniform sampler2D tFoto; uniform vec2 uPunto; uniform float uGiri, uAlta;
+    // le cose lontane da cui rimbalza si leggono da una copia piccola (colore e distanza insieme): pescare in punti sparsi della foto intera costava il doppio di tutto il resto
+    this.piccola = true; this.mPiccola = passata({ tFondo: fondo, tFoto: u(null), uLente: lente, uPasso: V2() }, /* glsl */`${PROFONDITA} uniform sampler2D tFoto; uniform vec2 uPasso;
+      vec3 c(vec2 o){ return sano(texture2D(tFoto,v+o*uPasso).rgb,4.); }
+      void main(){ gl_FragColor=vec4((c(vec2(-1.,-1.))+c(vec2(1.,-1.))+c(vec2(-1.,1.))+c(vec2(1.,1.)))*.25,min(metri(v),400.)); }`)
+    this.mRimbalzo = passata({ tPiccola: u(null), uPiccola: u(0), tFondo: fondo, tFoto: u(null), uLente: lente, uPunto: V2(), uGiri: u(8), uAlta: u(1) }, /* glsl */`${PROFONDITA} uniform sampler2D tFoto, tPiccola; uniform vec2 uPunto; uniform float uGiri, uAlta, uPiccola;
       vec3 qui(vec2 q){ float d=metri(q); return vec3((q*2.-1.)*uLente.zw*d,-d); }
       void main(){
         vec3 p=qui(v); float d=-p.z; if(d>70.){ gl_FragColor=vec4(0.,0.,0.,1.); return; }
@@ -53,8 +60,9 @@ export class Finitura {
         float R=mix(1.9,7.,smoothstep(3.,45.,d)), giro=${CASO}*6.283; vec2 raggio=min(vec2(.26),R/(d*uLente.zw*2.));
         for(int i=0;i<14;i++){ if(float(i)>=uGiri) break;
           float k=(float(i)+.5)/uGiri, a=giro+float(i)*2.39996; vec2 s=v+vec2(cos(a),sin(a))*raggio*k; if(s.x<0. || s.x>1. || s.y<0. || s.y>1.) continue;
-          vec3 q=qui(s)-p; float l=length(q)+1e-4, w=max(0.,dot(q/l,n)-.06)*smoothstep(R*1.7,R*.3,l); if(!(w>0.)) continue;
-          vec3 c=sano(texture2D(tFoto,s).rgb,4.); luce+=(uAlta>.5?c:c*c)*w; }
+          vec4 t=vec4(0.); if(uPiccola>.5){ s=(floor(s/uPunto)+.5)*uPunto; t=texture2D(tPiccola,s); }
+          vec3 q=(uPiccola>.5 ? vec3((s*2.-1.)*uLente.zw*t.a,-t.a) : qui(s))-p; float l=length(q)+1e-4, w=max(0.,dot(q/l,n)-.06)*smoothstep(R*1.7,R*.3,l); if(!(w>0.)) continue;
+          vec3 c=uPiccola>.5 ? t.rgb : sano(texture2D(tFoto,s).rgb,4.); luce+=(uAlta>.5?c:c*c)*w; }
         luce*=(1.-smoothstep(45.,70.,d))/uGiri; gl_FragColor=vec4(uAlta>.5?luce:sqrt(luce),min(d/80.,1.)); }`)
     // ───── specchi: dove una cosa è lucida (il quarto canale della foto dice quanto) un raggio cammina sullo schermo e riporta quello che incontra: gli alberi nel lago, lo sciatore nel ghiaccio, la neve sulle carrozzerie
     this.mSpecchi = passata({ tFondo: fondo, tFoto: u(null), uLente: lente, uPunto: V2(), uGiri: u(12), uSu: u(new THREE.Vector3()) }, /* glsl */`${PROFONDITA} uniform sampler2D tFoto; uniform vec2 uPunto; uniform float uGiri; uniform vec3 uSu;
@@ -127,7 +135,7 @@ export class Finitura {
   prepara() {
     return (this.programmi ??= (async () => {
       const r = this.r, compila = (lista, dove) => { const p = r.getRenderTarget(); r.setRenderTarget(dove); const pr = r.compileAsync({ traverse: (f) => lista.forEach((m) => f(new THREE.Mesh(this.tela.geometry, m))), traverseVisible() {} }, this.occhio, this.scena); r.setRenderTarget(p); return pr }
-      const rt = this.bersaglio(4, 4); await compila([this.mAngoli, this.mLiscia, this.mRimbalzo, this.mStendi, this.mSpecchi, this.mVelo, this.mGiu, this.mSu, this.mRaggi], rt); rt.dispose(); await compila([this.mFine], null); this.pronta = true
+      const rt = this.bersaglio(4, 4); await compila([this.mAngoli, this.mLiscia, this.mPiccola, this.mRimbalzo, this.mStendi, this.mSpecchi, this.mVelo, this.mGiu, this.mSu, this.mRaggi], rt); rt.dispose(); await compila([this.mFine], null); this.pronta = true
     })())
   }
   bersaglio(w, h, o = {}) { return new THREE.WebGLRenderTarget(Math.max(2, w | 0), Math.max(2, h | 0), { depthBuffer: false, ...o }) }
@@ -138,13 +146,21 @@ export class Finitura {
     const f = this.foto = this.bersaglio(w, h, { depthBuffer: true, samples: this.campioni, type: alta ? THREE.HalfFloatType : THREE.UnsignedByteType }); f.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType)
     f.texture.colorSpace = THREE.SRGBColorSpace; if (!alta) f.texture.internalFormat = 'RGBA8'; f.isXRRenderTarget = true // three.js ci scrive come sullo schermo: stessi programmi
     const mezza = (k, o) => this.bersaglio(w >> k, h >> k, o), luce = { type: alta ? THREE.HalfFloatType : THREE.UnsignedByteType }, punti = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }
-    this.angoli = [mezza(1, punti), mezza(1, punti)]; this.rimbalzi = [mezza(2, { ...punti, ...luce }), mezza(2, { ...punti, ...luce })]; this.raggi = mezza(2, luce); this.specchi = [mezza(1, luce), mezza(1, luce)]; this.giu = [1, 2, 3, 4, 5].map((k) => mezza(k, luce)); this.su = [1, 2, 3, 4].map((k) => mezza(k, luce))
+    this.angoli = [mezza(1, punti), mezza(1, punti)]; this.rimbalzi = [mezza(2, { ...punti, ...luce }), mezza(2, { ...punti, ...luce }), ...(alta ? [mezza(2, { ...punti, ...luce })] : [])]; this.raggi = mezza(2, luce); this.specchi = [mezza(1, luce), mezza(1, luce)]; this.giu = [1, 2, 3, 4, 5].map((k) => mezza(k, luce)); this.su = [1, 2, 3, 4].map((k) => mezza(k, luce))
   }
   libera() { if (!this.foto) return; this.foto.depthTexture.dispose(); for (const t of [this.foto, ...this.angoli, ...this.rimbalzi, ...this.specchi, this.raggi, ...this.giu, ...this.su]) t.dispose(); this.foto = null; this.w = 0 }
+  /** Chi disegna dritto sullo schermo (i livelli bassi, lo zaino): lo schermo non ha campioni suoi, qui ne ha quattro in un foglio che esiste solo finché serve. velo: sopra quello che c'è già. */
+  dritto(s, c, velo = false) {
+    const r = this.r, { x: w, y: h } = r.getDrawingBufferSize(this.D), info = r.info.autoReset, auto = r.autoClear, alfa = r.getClearAlpha(), tinta = r.getClearColor(new THREE.Color()); let f = this.diretto; this.fermo = 0
+    if (f?.width !== w || f.height !== h) { f?.dispose(); f = this.diretto = this.bersaglio(w, h, { depthBuffer: true, samples: 4 }); f.texture.colorSpace = THREE.SRGBColorSpace; f.texture.internalFormat = 'RGBA8'; f.isXRRenderTarget = true }
+    this.mCopia ??= Object.assign(passata({ tDa: u(null) }, 'uniform sampler2D tDa; void main(){ gl_FragColor=texture2D(tDa,v); }'), { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })
+    r.info.autoReset = false; if (info) r.info.reset(); r.setRenderTarget(f); if (velo) { r.setClearColor(0, 0); r.clear(); r.autoClear = false } r.render(s, c); r.setClearColor(tinta, alfa)
+    this.mCopia.uniforms.tDa.value = f.texture; r.autoClear = false; const S = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; this.fai(this.mCopia, null); r.shadowMap.autoUpdate = S; r.autoClear = auto; r.info.autoReset = info
+  }
   fai(m, dove) { this.tela.material = m; this.r.setRenderTarget(dove); this.r.render(this.scena, this.occhio) }
 
   /** Q: i numeri del livello (ao, bagliore, raggi, gamma, sfocato); aperto: siamo a Racines; fuoco: metri della cosa a fuoco, 0 = tutto nitido. */
-  ritrae(scena, c, Q, aperto, fuoco = 0, dove = null) { // dove: il quadro da ingrandire (src/nitidezza.js), se no lo schermo
+  ritrae(scena, c, Q, aperto, fuoco = 0, dove = null) { if (this.diretto && ++this.fermo > 90) { this.diretto.dispose(); this.diretto = null } // dove: il quadro da ingrandire (src/nitidezza.js), se no lo schermo
     const r = this.r, alta = !!(Q.gamma && this.gamma && aperto), info = r.info.autoReset, S = r.shadowMap.autoUpdate, e = c.projectionMatrix.elements, F = this.mFine.uniforms
     this.misura(alta, dove && this.D.set(dove.width, dove.height)); const lucidi = Q.specchi && aperto ? Q.specchi : 0; LUCE.uLineare.value = alta ? 1 : 0; LUCE.uSpecchia.value = lucidi ? 1 : 0; r.setRenderTarget(this.foto); r.render(scena, c); LUCE.uLineare.value = LUCE.uSpecchia.value = 0
     r.info.autoReset = r.shadowMap.autoUpdate = false; this.lente.value.set(c.near, c.far, 1 / e[0], 1 / e[5]); this.fondo.value = this.foto.depthTexture
@@ -159,7 +175,7 @@ export class Finitura {
       this.da.value = a.texture; L.uVerso.value.set(1 / a.width, 0); this.fai(this.mLiscia, this.angoli[1]); this.da.value = this.angoli[1].texture; L.uVerso.value.set(0, 1 / a.height); this.fai(this.mLiscia, a)
       F.tAngoli.value = a.texture; F.uQuanto.value.x = 1; F.uRimbalza.value.w = giorno
       if (Q.rimbalzo && aperto) {
-        const [x, y] = this.rimbalzi, B = this.mRimbalzo.uniforms, Z = this.mStendi.uniforms.uVerso.value; B.tFoto.value = this.foto.texture; B.uPunto.value.set(1 / x.width, 1 / x.height); B.uGiri.value = Q.rimbalzo; B.uAlta.value = alta ? 1 : 0; this.fai(this.mRimbalzo, x)
+        const [x, y, z] = this.rimbalzi, B = this.mRimbalzo.uniforms, p = this.piccola && z ? 1 : 0; if (p) { const q = this.mPiccola.uniforms; q.tFoto.value = this.foto.texture; q.uPasso.value.set(1 / this.foto.width, 1 / this.foto.height); this.fai(this.mPiccola, z); B.tPiccola.value = z.texture } B.uPiccola.value = p; const Z = this.mStendi.uniforms.uVerso.value; B.tFoto.value = this.foto.texture; B.uPunto.value.set(1 / x.width, 1 / x.height); B.uGiri.value = Q.rimbalzo; B.uAlta.value = alta ? 1 : 0; this.fai(this.mRimbalzo, x)
         this.da.value = x.texture; Z.set(1 / x.width, 0); this.fai(this.mStendi, y); this.da.value = y.texture; Z.set(0, 1 / x.height); this.fai(this.mStendi, x); F.tRimbalzo.value = x.texture; F.uRimbalza.value.set(1 / x.width, 1 / x.height, 3.6, giorno)
       }
     }
