@@ -33,7 +33,7 @@ for (const livello of ['media','ultra']) for (const intervalli of [[1/60],[1/12]
   K.avvia()
   n.fuori = 0
   const p = new Vector3()
-  let picco = 0, cambio = 0, velocita = 0, passaggi = 0
+  let retro = 0, picco = 0, cambio = 0, velocita = 0, passaggi = 0
   for (let t=0,i=0;t<30;i++) {
     const dt = intervalli[i % intervalli.length]
     t += dt
@@ -50,11 +50,14 @@ for (const livello of ['media','ultra']) for (const intervalli of [[1/60],[1/12]
     if (t<1) continue
     const l = p.distanceTo(n.g.position)
     assert.ok(Number.isFinite(l))
+    const discesa = (n.g.position.x-p.x)*Math.sin(n.yaw) + (n.g.position.z-p.z)*Math.cos(n.yaw)
+    if (t >= 11.6 && t < 13.1) retro = Math.max(retro, -discesa/dt)
     picco = Math.max(picco,l)
     velocita = Math.max(velocita,l/dt)
     if (lontano !== !!n.va) { passaggi++; cambio = Math.max(cambio,l) }
   }
-  console.log(livello,intervalli.length===1 ? 1/intervalli[0] : 'misti',{passaggi,picco,cambio,velocita})
+  console.log(livello,intervalli.length===1 ? 1/intervalli[0] : 'misti',{passaggi,picco,cambio,velocita,retro})
   assert.ok(passaggi >= 8)
+  if (!prima) assert.ok(retro < .005, 'arretramento in m/s ' + retro)
   if (!prima) assert.ok(velocita < 8, "picco in m/s " + velocita)
 }
