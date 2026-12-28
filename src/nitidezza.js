@@ -12,6 +12,7 @@
 // EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
 // ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 import * as THREE from 'three'
+import { PASSI_CORPO, PassiCorpo } from './passi-corpo.js'
 
 const VERTICE = 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }'
 const u = (value) => ({ value }), V2 = () => u(new THREE.Vector2())
@@ -40,7 +41,7 @@ const BORDI = /* glsl */`uniform sampler2D tDa; uniform vec2 uIn;
     goccia(aC,aW,vec2(2.,0.)-pp,dir,len2,lob,clp,h_); goccia(aC,aW,vec2(1.,0.)-pp,dir,len2,lob,clp,g_); goccia(aC,aW,vec2(1.,2.)-pp,dir,len2,lob,clp,o_); goccia(aC,aW,vec2(0.,2.)-pp,dir,len2,lob,clp,n_);
     return clamp(aC/aW,min(min(f_,g_),min(j_,k_)),max(max(f_,g_),max(j_,k_))); }`
 
-const TEMPO = /* glsl */`${BORDI}
+const TEMPO = /* glsl */`${BORDI}${PASSI_CORPO}
   uniform highp sampler2D tFondo; uniform sampler2D tPrima; uniform vec2 uOut,uSposta; uniform mat4 uPrimaDa; uniform vec4 uTu,uPassoTu,uLente; uniform vec3 uSu; uniform float uVale;
   vec3 y(vec3 c){ return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25))); }
   vec3 rgb(vec3 c){ float t=c.x-c.z; return vec3(t+c.y,c.x+c.z,t-c.y); }
@@ -62,14 +63,17 @@ const TEMPO = /* glsl */`${BORDI}
     float peso=W.x+W.y+W.z+W.w; vec3 qui=(f_*W.x+g_*W.y+j_*W.z+k_*W.w)/max(peso,1e-4); peso=min(peso,1.);
     // dov'era: la cosa più vicina lì attorno, riportata nella camera di prima. Così i bordi si muovono con chi sta davanti
     vec2 fp=floor(dove-.5); float z=1.; for(int i=0;i<16;i++) z=min(z,Z(fp+vec2(float(i&3)-1.,float(i>>2)-1.))); float metri=uLente.x*uLente.y/(uLente.y-z*(uLente.y-uLente.x));
-    vec4 p=uPrimaDa*vec4(v*2.-1.,z*2.-1.,1.); vec3 d=vec3((v*2.-1.)*uLente.zw*metri,-metri)-uTu.xyz; float alto=dot(d,uSu); // chi scia: quello che sta sopra la neve, attorno ai suoi piedi
-    if(uTu.w>0. && alto>.06 && alto<2.5 && length(d-uSu*alto)<1.7) p-=uPassoTu/metri;
+    bool corpo=false; vec4 p=uPrimaDa*vec4(v*2.-1.,z*2.-1.,1.); vec3 vedo=vec3((v*2.-1.)*uLente.zw*metri,-metri), d=vedo-uTu.xyz; float alto=dot(d,uSu); // chi scia: quello che sta sopra la neve, attorno ai suoi piedi
+    if(uTu.w>0. && alto<2.6 && length(d-uSu*alto)<2.1){ vec4 suo; if(uParti>0 && delCorpo(vedo,suo)){ p=suo; corpo=true; } else if(uParti<1 && alto>.06 && length(d-uSu*alto)<1.7) p-=uPassoTu/metri; } // ogni parte del corpo col suo passo
     vec2 era=p.xy/p.w*.5+.5;
     float vale=uVale*step(0.,p.w)*step(0.,min(min(era.x,era.y),min(1.-era.x,1.-era.y)));
     vec4 h=passato(era); float f=fuori(y(h.rgb),m,s);
-    float n=h.a*vale; vec3 c=y(h.rgb), tenuto=rgb(m+(c-m)/max(1.,f)); n*=1./(1.+max(0.,f-1.)*1.2); // più il passato stona, meno pesa
+    ivec2 e0=ivec2(era*uOut), E=ivec2(uOut)-1; float n=mod(texelFetch(tPrima,clamp(e0,ivec2(0),E),0).a,16.)*vale; // nel passato è scritto anche di chi era il punto: 16 in più = del corpo
+    #define SUO(x,y) texelFetch(tPrima,clamp(e0+ivec2(x,y),ivec2(0),E),0).a
+    if(!corpo && max(SUO(0,0),max(max(SUO(-1,0),SUO(1,0)),max(SUO(0,-1),SUO(0,1))))>=16.) n*=.08; // qui c'era il corpo e se n'è andato: lo sfondo riparte da capo, senza aloni
+    vec3 c=y(h.rgb), tenuto=rgb(m+(c-m)/max(1.,f)); n*=1./(1.+max(0.,f-1.)*1.2); // più il passato stona, meno pesa
     float a=max(peso/(n+peso+1e-4),.045*peso); vec3 somma=mix(tenuto,qui,a); float fido=smoothstep(.3,1.8,n);
-    gl_FragColor=vec4(mix(solo,somma,fido),min(n+max(peso,.35),14.));
+    gl_FragColor=vec4(mix(solo,somma,fido),min(n+max(peso,.35),14.)+(corpo?16.:0.));
   }`
 
 const FILO = /* glsl */`uniform sampler2D tDa; uniform vec2 uOut; uniform float uForza;
@@ -86,9 +90,9 @@ export class Nitidezza {
     this.r = r; this.pronta = false; this.filo = 1; /* quanto incidere, dalle impostazioni */ this.i = 0; this.vale = false; this.w = this.h = this.W = this.H = 0
     this.tela = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)), null); this.tela.frustumCulled = false
     this.scena = new THREE.Scene(); this.scena.add(this.tela); this.occhio = new THREE.Camera(); this.mezzi = !!r.getContext().getExtension('EXT_color_buffer_float') || !!r.getContext().getExtension('EXT_color_buffer_half_float')
-    const da = u(null), uIn = V2(), uOut = V2()
+    const da = u(null), uIn = V2(), uOut = V2(); this.passi = new PassiCorpo()
     this.mSolo = passata({ tDa: da, uIn }, {}, `${BORDI} void main(){ gl_FragColor=vec4(bordi(v*uIn),1.); }`)
-    this.mTempo = passata({ tDa: da, uIn, uOut, tFondo: u(null), tPrima: u(null), uSposta: V2(), uPrimaDa: u(new THREE.Matrix4()), uTu: u(new THREE.Vector4()), uPassoTu: u(new THREE.Vector4()), uSu: u(new THREE.Vector3()), uLente: u(new THREE.Vector4()), uVale: u(0) }, {}, TEMPO)
+    this.mTempo = passata({ tDa: da, uIn, uOut, tFondo: u(null), tPrima: u(null), uSposta: V2(), uPrimaDa: u(new THREE.Matrix4()), uTu: u(new THREE.Vector4()), uPassoTu: u(new THREE.Vector4()), uSu: u(new THREE.Vector3()), uLente: u(new THREE.Vector4()), uVale: u(0), uParteA: u(this.passi.a), uParteB: u(this.passi.b), uParteM: u(this.passi.m), uParti: u(0) }, {}, TEMPO)
     this.mFilo = passata({ tDa: u(null), uOut, uForza: u(0.7) }, {}, FILO)
     this.PV = new THREE.Matrix4(); this.M = new THREE.Matrix4(); this.occhioPrima = new THREE.Vector3(1e9, 0, 0); this.tuPrima = new THREE.Vector3(); this.A = new THREE.Vector3(); this.B = new THREE.Vector3(); this.E = [0, 0]
   }
@@ -119,13 +123,13 @@ export class Nitidezza {
     const giro = Math.max(8, Math.round(8 * (this.W / this.w) ** 2)); this.i = (this.i + 1) % giro; S.set(halton(this.i + 1, 2) - 0.5, halton(this.i + 1, 3) - 0.5)
     e[8] -= 2 * S.x / this.w; e[9] -= 2 * S.y / this.h
   }
-  /** Dopo: la camera torna al suo posto, e il fotogramma (colori pronti per lo schermo, più la profondità) diventa grande. tu: i piedi di chi scia; su: la normale della neve lì sotto. */
-  mostra(c, colori, fondo, tu = null, su = null) {
+  /** Dopo: la camera torna al suo posto, e il fotogramma (colori pronti per lo schermo, più la profondità) diventa grande. tu: i piedi di chi scia; su: la normale della neve lì sotto; corpo: lo sciatore, con le sue ossa. */
+  mostra(c, colori, fondo, tu = null, su = null, corpo = null) {
     const r = this.r, info = r.info.autoReset, O = r.shadowMap.autoUpdate, e = c.projectionMatrix.elements, U = this.mTempo.uniforms; e[8] = this.E[0]; e[9] = this.E[1]
     r.info.autoReset = r.shadowMap.autoUpdate = false; U.tDa.value = colori; U.uIn.value.set(this.w, this.h); U.uOut.value.set(this.W, this.H); const [prima, dopo] = this.passati
     if (this.tempo) {
       const VP = this.M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), A = this.A.setFromMatrixPosition(c.matrixWorld); const mosso = A.distanceTo(this.occhioPrima); if (mosso > 8) this.vale = false // un taglio: si ricomincia
-      U.uTu.value.w = 0; if (tu) { const B = this.B.subVectors(tu, this.tuPrima); if (this.vale && B.length() < 5) { U.uPassoTu.value.set(B.x, B.y, B.z, 0).applyMatrix4(this.PV); B.copy(tu).applyMatrix4(c.matrixWorldInverse); U.uTu.value.set(B.x, B.y, B.z, 1); U.uSu.value.copy(su).transformDirection(c.matrixWorldInverse) } this.tuPrima.copy(tu) }
+      U.uTu.value.w = 0; U.uParti.value = tu && corpo ? this.passi.passo(corpo, c, this.PV, this.vale) : 0; if (tu) { const B = this.B.subVectors(tu, this.tuPrima); if (this.vale && B.length() < 5) { U.uPassoTu.value.set(B.x, B.y, B.z, 0).applyMatrix4(this.PV); B.copy(tu).applyMatrix4(c.matrixWorldInverse); U.uTu.value.set(B.x, B.y, B.z, 1); U.uSu.value.copy(su).transformDirection(c.matrixWorldInverse) } this.tuPrima.copy(tu) }
       const F = this.mFilo.uniforms.uForza; F.value += (Math.min(1, (mosso > 0.01 ? 0.9 : 0.7) * this.filo) - F.value) * 0.1 // andando i fotogrammi sommati si ammorbidiscono un filo: si incide un po' di più
       U.uPrimaDa.value.copy(VP).invert().premultiply(this.PV); this.PV.copy(VP); this.occhioPrima.copy(A)
       U.tFondo.value = fondo; U.tPrima.value = prima.texture; U.uVale.value = this.vale ? 1 : 0; U.uLente.value.set(c.near, c.far, 1 / e[0], 1 / e[5]); this.fai(this.mTempo, dopo); this.vale = true
