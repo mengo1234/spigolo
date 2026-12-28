@@ -46,7 +46,19 @@ export class Pattuglia {
   /** Tu hai fatto qualcosa e loro sono qui: da adesso li guida l'inseguimento, dal punto esatto dove stanno. */
   parte(d, vivi, C) {
     if (!this.forza.pronti || vivi.some((n) => n.azione || n.giu)) { for (const n of vivi) if (!n.azione && !n.giu) { n.guardaTe = 2; n.voltato = 1; if (this.t - this.detto > 6) { this.detto = this.t; this.G.mente.dice(n, 'pattugliaFermo', 4, 2) } } return }
-    for (const n of vivi) { const u = { tipo: 'sci', taglia: false, x: n.x, z: n.z, v: n.vc ?? 0, yaw: n.yaw, t: 0, fase: n.i, indole: 1, fiato: 32 + fra(0, 12), attesa: 1.5 + n.rango, n: (C.contati = (C.contati ?? 0) + 1), vede: true, curva: 0 }; C.unita.push(u); C.manda('arriva', { u }); this.G.spegni(n) }
+    for (const n of vivi) {
+      // La posa visibile può essere ancora fra due decisioni dello sciatore.
+      // In pista destra è positiva, mentre in Caccia un imbardamento positivo
+      // carica la sinistra. Alla conduzione corrispondono i pesi 14 e 15.
+      const ferma = n.forma !== 'scia', pesi = n.maglie[0].morphTargetInfluences.slice()
+      const spigolo = ferma ? 0 : Math.max(-1, Math.min(1, (pesi[1] ?? 0) - (pesi[0] ?? 0) + (pesi[15] ?? 0) - (pesi[14] ?? 0)))
+      const ronda = { da: n, ferma, pesi, spigolo, t: 0, mix: n.corpoVero?.mix, posa: n.corpoVero?.fatta?.slice() }
+      // A distanza si interpola anche la rotazione. posa() applica la
+      // pendenza dopo lo yaw, senza componente Y nella prima rotazione.
+      const q = n.g.quaternion, yaw = n.va || n.rientro ? 2 * Math.atan2(q.y, q.w) : n.yaw
+      const u = { tipo: 'sci', taglia: false, x: n.x, z: n.z, v: n.vc ?? 0, yaw, t: 0, fase: n.i, indole: 1, fiato: 32 + fra(0, 12), attesa: 1.5 + n.rango, n: (C.contati = (C.contati ?? 0) + 1), vede: true, curva: spigolo / 1.15, ronda }
+      C.unita.push(u); C.manda('arriva', { u }); this.G.spegni(n)
+    }
     this.gruppo = null; this.aiuta = null; this.reato = null; this.attesa = RONDA.dopo
   }
   togli() { for (const f of this.fili) f() }
