@@ -3,15 +3,14 @@
 import { montagna, pianta } from './bivio-mondo.mjs'
 import { Percorsi } from '../src/percorsi-segreti.js'
 import { DiscesaLibera } from '../src/libero.js'
-import { BIVIO, cervello } from '../src/bivio-bosco.js'
+import { cervello } from '../src/bivio-bosco.js'
 import * as BB from '../src/bivio-bosco.js'
 
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), giro = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 export function campo() {
   const ap = montagna(), P = new Percorsi(ap), V = P.lista.find((v) => v.id === 'bivio'); ap.mira = (x, z, r) => P.mira(x, z, r); const bosco = pianta(ap)
   V.vivo = cervello(V); V.monete = BB.monete(V)
-  for (const c of BIVIO.campane) { const p = c.ramo ? V.su(c.ramo, c.s, c.l) : V.posto(c.s, c.l), w = BB.largoPalo(c); for (const q of BB.pali(c)) V.ostacoli.push([p.x + p.tz * w * q, p.z - p.tx * w * q, 0.75]) }
-  const L = V.posto(BIVIO.larice, 0.5); V.ostacoli.push([L.x, L.z, 1.15])
+  V.ostacoli.push(...BB.intralci(V))
   const gettoni = V.monete.map(([s, l, alto]) => { const p = V.posto(s, l); return { s, l, x: p.x, z: p.z, y: ap.altezza(p.x, p.z) + alto, volo: alto > 1.3 } })
   return { ap, P, V, bosco, gettoni }
 }
