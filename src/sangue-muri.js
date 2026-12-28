@@ -38,7 +38,7 @@ function materia(U) {
     s.vertexShader = TESTA_V + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vPiano=piano; vCome=come; { vec4 o_=mvPosition; o_.xyz*=1.-min(.2,.010/length(o_.xyz)); gl_Position=projectionMatrix*o_; }')
     s.fragmentShader = TESTA_F + s.fragmentShader
       .replace('#include <map_fragment>', `float eta_=max(0.,uT-vCome.z), c_=bagnato(vPiano.xy,eta_); fresco=exp(-eta_/70.); if(c_<.01) discard;
-        diffuseColor=vec4(mix(vec3(.140,.0028,.0020),vec3(.038,.0012,.0010),spesso)*mix(vec3(.52,.50,.55),vec3(1.),fresco),c_*mix(.86,.985,spesso)*min(1.,vCome.y+.25)); if(vCome.x>15.5) diffuseColor.a*=smoothstep(1.3,2.7,length(vViewPosition)); /* un tronco a un passo dagli occhi diventa trasparente: il sangue con lui */`)
+        diffuseColor=vec4(mix(vec3(.140,.0028,.0020),vec3(.038,.0012,.0010),spesso)*mix(vec3(.52,.50,.55),vec3(1.),fresco),c_*mix(.86,.985,spesso)*min(1.,vCome.y+.25)); if(vCome.x>15.5) diffuseColor.a*=smoothstep(1.8,2.6,length(vViewPosition)); /* un tronco a un passo dagli occhi diventa trasparente: il sangue con lui */`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.72,mix(.55,.27,spesso),fresco);')
       .replace('#include <normal_fragment_maps>', `{ vec3 a_=dFdx(-vViewPosition), b_=dFdy(-vViewPosition), r1_=cross(b_,normal), r2_=cross(normal,a_); float D_=dot(a_,r1_); vec3 g_=sign(D_)*(dFdx(rilievo)*r1_+dFdy(rilievo)*r2_)*.0016*smoothstep(.0040,.0008,fwidth(vPiano.x)+fwidth(vPiano.y)); normal=normalize(abs(D_)*normal-g_); }`)
   }
