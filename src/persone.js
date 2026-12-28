@@ -202,22 +202,70 @@ export class Persone {
     if ((this.giro = (this.giro ?? 0) + 1) % 90 === 0) for (const l of [0, 1]) { let n = 0; for (const p of this.ordine) if (p.maglie[l]) n++; const max = (l ? this.Q.medi * 1.6 : this.Q.vicini * 1.8) | 0; for (let i = this.ordine.length - 1; i >= 0 && n > max; i--) { const p = this.ordine[i]; if (p.maglie[l] && p.liv !== l && !(p.mix < 1)) { p.gruppo.G.remove(p.maglie[l]); p.maglie[l].geometry.dispose(); p.maglie[l] = null; n-- } } }
   }
   muovi(p, dt, b, coro, hey) {
-    const { corpo: c, m, gruppo: g, rif } = p, D = K.datiOssa, o = p.riga * K.RIGA + LIV
+    const { corpo: c, rif } = p, D = K.datiOssa, o = p.riga * K.RIGA + LIV
     // scrivi() segnala già ogni posa aggiornata. Fra due pose basta inviare le variazioni di livello.
     if (D[o] !== p.liv || D[o + 1] !== p.prima || D[o + 2] !== Math.fround(p.mix) || D[o + 3] !== 1) {
       D[o] = p.liv; D[o + 1] = p.prima; D[o + 2] = p.mix; D[o + 3] = 1; manda(p.riga)
     }
     for (const l of [0, 1]) if (p.maglie[l]) p.maglie[l].visible = p.davanti && (p.liv === l || p.mix < 1 && p.prima === l)
     if (p.maglie[0]?.visible) fascia(p.maglie[0].geometry, this.punti / Math.max(.3, p.dist - .6))
-    p.resto += dt; p.t += dt; if (p.liv === 4 && p.mix >= 1) { if (p.vista) { p.vista = false; for (const q of p.cose) this.cose.nascondi(q.h) } this.torna(p, p.resto); p.resto = 0; return }
-    const ogni = p.davanti ? this.Q.ogni[Math.min(3, p.liv)] : .16; if (p.resto < ogni && !p.nuovo) return; const h = Math.max(.002, Math.min(.12, p.resto)); p.resto = 0; p.nuovo = false // appena diventa vicino si rifà subito: gomiti, pieghe e orli da lontano non si calcolano
+    p.t += dt
+    if (p.liv === 4 && p.mix >= 1) {
+      if (p.vista) { p.vista = false; for (const q of p.cose) this.cose.nascondi(q.h) }
+      this.torna(p, p.resto + dt); p.resto = 0; p.inVista = false; return
+    }
+
+    // Nessun debito iniziale casuale da percorrere. Chi avanza o maneggia
+    // qualcosa vicino deve avere nello stesso istante piedi, mani e oggetti.
+    const entra = p.davanti && !p.inVista
+    if (p.fasePose === undefined) {
+      // Sfasare il primo intervallo senza aggiungere strada o tempo.
+      p.fasePose = ((p.seme >>> 0) * .61803398875) % 1
+      p.resto = 0
+    }
+    const esce = !p.davanti && p.inVista !== false
+    if (esce) p.attesaPose = p.fasePose * .1
+    p.inVista = p.davanti
+    const diretto = p.dist < 8 || p.d.via || p.d.recita || rif.stato !== 'festa' ||
+      p.allarme || p.rientra || c.cade || c.leva || p.dist <= this.Q.cose && p.cose.length
+    const ogni = !p.davanti ? p.attesaPose ?? .10 : diretto ? 0 : Math.min(.09, this.Q.ogni[Math.min(3, p.liv)])
+    const raccorda = p.davanti && !entra && !p.nuovo && !c.nuovo && ogni > dt * 1.35
+    const r = raccorda ? (p.raccordo ??= new Raccordo(c.posa)) : p.raccordo
+    p.resto += dt
+    if (!raccorda && r) r.attivo = false
+    const rifai = (p.davanti && !raccorda) || p.nuovo || c.nuovo || p.resto + 1e-8 >= ogni ||
+      raccorda && (!r.attivo || r.t + 1e-8 >= r.durata)
+    if (rifai) {
+      if (raccorda) r.da(c.posa)
+      // Dietro alla camera il tempo continua. Un intervallo lungo si
+      // divide in due passi invece di perdere la parte oltre 120 ms.
+      const h = Math.max(.002, p.resto)
+      if (h > .12) {
+        const ora = p.t
+        p.t -= h / 2
+        this.gesto(p, h / 2, b, coro, hey)
+        p.t = ora
+      }
+      this.gesto(p, h > .12 ? h / 2 : h, b, coro, hey)
+      p.resto = 0; p.nuovo = false
+      if (!p.davanti && !esce) p.attesaPose = .10
+      if (raccorda) r.a(c.posa, r.attivo ? ogni : Math.max(dt, ogni * p.fasePose))
+      this.aggiornaRif(p)
+    } else if (!raccorda) return
+    if (raccorda) r.avanza(c.posa, dt)
+    c.posa.scrivi(p.riga)
+    if (p.cose.length) this.posaCose(p, dt)
+    this.tocca = true
+  }
+  gesto(p, h, b, coro, hey) {
+    const { corpo: c, m, gruppo: g, rif } = p
     m.b = b; m.coro = coro && g.musica && !g.spaventati; m.hey = hey && g.musica && !g.spaventati; c.fermi = false; c.punte = 0; c.fretta = 1; if (!m.hey) c.aria = 0
     const st = rif.stato; if (st === 'festa') { if (!this.riparo.pensa(p, h)) this.vive(p, h) } else if (st === 'entra') this.riparo.entra(p, h, AZIONI); else if (st === 'giu') Urto.giu(this, p, h); else this.scappa(p, h)
     if (rif.stato === 'festa' && m.bicchiere >= 0 && p.d.fa !== 'siede' && !p.d.recita) gestoSorso(c, p.t, m, p, p.d.fa)
     this.riparo.gesto(p, h)
     const voce = st === 'festa' && labbra(rif)
     if (voce) c.T[B.bocca] = .74 * voce.apertura
-    c.quadro(h, p.riga); this.aggiornaRif(p); this.posaCose(p, h); this.tocca = true
+    c.quadro(h, -1)
   }
   /** La vita normale: la sua attività, chi arriva da salutare, la strada da fare. */
   vive(p, dt) {
@@ -374,3 +422,36 @@ export class Persone {
   togli() { for (const f of this.via) f(); for (const g of this.gruppi) if (g.pronto) g.spegni(); this.gruppi.length = 0; this.sfuse.via(); this.cose.togli(); this.schizzi.togli(); this.fumo.togli(); this.mat.m.dispose(); this.gemella?.dispose(); this.mat.d.dispose() }
 }
 const FUORI = { boccale: .052, bombardino: .042, grappino: .032, vino: .022, magnum: .055, slitta: .03, forchetta: .022, coltello: .022, telefono: .024, vassoio: .030, sigaretta: .004, palla: .050, cucchiaio: .022 }, LUNGO = { forchetta: .150, coltello: .150, cucchiaio: .150, telefono: .092, vassoio: .10, sigaretta: .150, vino: .10, magnum: .09, slitta: .10, grappino: .11 }
+
+// Gesti sul posto oltre il primo piano. Si raccordano le rotazioni
+// relative di ogni osso, mai le matrici finite che schiaccerebbero gli
+// arti. La gerarchia di Posa restituisce anche le falangi e gli accessori.
+class Raccordo {
+  constructor(P) {
+    this.prima = new Float32Array(P.q.length + 5)
+    this.dopo = new Float32Array(P.q.length + 5)
+  }
+  salva(P, v) {
+    const n = P.q.length
+    v.set(P.q); v[n] = P.bx; v[n + 1] = P.by; v[n + 2] = P.bz; v[n + 3] = P.y; v[n + 4] = P.giro
+  }
+  da(P) { this.salva(P, this.prima) }
+  a(P, durata) {
+    this.salva(P, this.dopo)
+    this.attivo = true; this.t = 0; this.durata = durata
+  }
+  avanza(P, dt) {
+    const a = this.prima, b = this.dopo, q = P.q, n = q.length
+    this.t += dt
+    const u = Math.min(1, this.t / this.durata), w = 1 - u
+    for (let i = 0; i < n; i += 4) {
+      const k = a[i] * b[i] + a[i+1] * b[i+1] + a[i+2] * b[i+2] + a[i+3] * b[i+3] < 0 ? -u : u
+      const x = w*a[i] + k*b[i], y = w*a[i+1] + k*b[i+1], z = w*a[i+2] + k*b[i+2], r = w*a[i+3] + k*b[i+3]
+      const f = 1 / Math.sqrt(x*x + y*y + z*z + r*r)
+      q[i] = x*f; q[i+1] = y*f; q[i+2] = z*f; q[i+3] = r*f
+    }
+    P.bx = w*a[n] + u*b[n]; P.by = w*a[n+1] + u*b[n+1]; P.bz = w*a[n+2] + u*b[n+2]
+    P.y = w*a[n+3] + u*b[n+3]; P.giro = a[n+4] + u*gira(b[n+4] - a[n+4])
+    P.avanti()
+  }
+}
