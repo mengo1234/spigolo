@@ -8,6 +8,7 @@ import { Aereo } from './aereo-evento.js'
 import { Luoghi } from './aereo-luogo.js'
 import { ScenaAereo } from './aereo-scena.js'
 import { Marmotta } from './montagna-marmotta.js'
+import { apriOfficina } from './aereo-officina.js'
 import { Lanterne } from './montagna-lanterne.js'
 import { Vassoi } from './montagna-vassoi.js'
 import { Vie } from './montagna-vie.js'
@@ -43,7 +44,7 @@ class EventoAereo {
   prepara() { if (this.luoghi.finito) return true; const da = performance.now(); while (performance.now() - da < 1) if (this.lavoro.next().done) break; return this.luoghi.finito }
   get attivo() { return this.E.attivo || (this.E.vola && !this.E.rinuncia && this.E.s < 600) || (this.E.stato === 'aperto' && this.E.t < 30) }
   adatto(k) { return this.luoghi.finito && k.notte < 0.25 && k.ora > 7.5 && k.ora < 16.9 && !['nevicata', 'bufera', 'nebbia'].includes(k.tempo) && k.zona !== 'paese' && !this.E.pacco }
-  inizia(k) { const si = this.E.prova(k.d, { tempo: k.tempo, notte: k.notte, scarta: this.fatti.slice(-2) }); if (si) this.fatti.push(this.E.contenuto); return si }
+  inizia(k) { const si = this.E.avvia(k.d, { tempo: k.tempo, notte: k.notte, scarta: this.fatti.slice(-2), futuro: this.R.futuro(k.d) }); if (si) this.fatti.push(this.E.contenuto); return si }
   passo(dt, k) { this.E.passo(dt, k.d, k.interagisce) }
   disegna(dt, camera) { this.scena.passo(dt, this.E, camera) }
   chiudi() { this.E.azzera(); this.scena.azzera() }
@@ -53,7 +54,7 @@ class EventoAereo {
 
 export class RegiaMontagna {
   /** W: le Stranezze, che danno il passo e gli attrezzi (polvere, indizi, record). */
-  constructor(W, { caso = Math.random } = {}) {
+  constructor(W, { caso = Math.random } = {}) { apriOfficina();
     Object.assign(this, { W, M: W.M, scena: W.scena, polvere: W.polvere, caso, S: null, A: null, G: null, k: {}, vie: new Vie(W.M) }); this.aereo = new EventoAereo(this); this.marmotta = new Marmotta(this); this.lanterne = new Lanterne(this); this.vassoi = new Vassoi(this)
     this.eventi = [this.aereo, this.marmotta, this.lanterne, this.vassoi]; this.regia = new Regia(this.eventi, caso)
     // la cassa posata è un ostacolo come gli altri: ci si ferma accanto, non ci si passa dentro
@@ -102,5 +103,10 @@ export class RegiaMontagna {
     if (this.scrivi && this.A?.record) { this.scrivi = false; this.A.record.montagna = Object.fromEntries(this.eventi.filter((e) => e.salva).map((e) => [e.id, e.salva()])); this.A.salva?.() }
   }
   /** Per le prove e per chi racconta una storia: fa partire subito un evento, se qui si può. */
+  /** Dove sarà fra t secondi chi scende da qui con l'andatura di adesso; null se non è in pista: allora non si indovina niente. */
+  futuro(d) {
+    const q = this.vie.qui(d.x, d.z, 60); if (!q) return null; const v = d.v > 1 ? Math.min(15, d.v * 0.9) : 0, M = this.M
+    return (t) => { const o = this.vie.punto(q.v, Math.min(q.v.lunga - 3, q.s + v * t)); return { x: o.x, z: o.z, y: M.grezza(o.x, o.z), rotta: v ? Math.atan2(o.tx, -o.tz) : d.rotta ?? 0 } }
+  }
   parti(id) { const e = this.eventi.find((q) => q.id === id), k = this.k; if (!e || !k.d || this.regia.ora?.attivo) return false; if (!e.inizia(k)) return false; this.regia.parte(e, k.d); return true }
 }

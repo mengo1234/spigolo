@@ -1,7 +1,7 @@
 // L'aereo di montagna, dall'inizio alla fine, senza grafica: chi lo disegna è aereo-scena.js, chi decide quando è regia-montagna.js.
 //   arriva → sgancia → scende → posato → aperto (da te, da chi passava, o insieme) → tracce → finito
 // Il mondo non aspetta: se non ci vai tu, ci va qualcun altro, e quello che resta dipende da lui. Col vento sbagliato l'aereo passa e non lancia.
-import { Pacco, TELO, VOLO, limita, piano, prevedi } from './aereo-volo.js'
+import { Pacco, TELO, VOLO, limita, pianoPiano, prevedi } from './aereo-volo.js'
 import { SPAZIO } from './aereo-luogo.js'
 const { hypot, sin, cos, max, min, PI } = Math
 
@@ -11,34 +11,49 @@ export const BRUTTO = ['nevicata', 'bufera', 'nebbia'], TROPPO = 7 // tempo in c
 const VICINO = 3.6, PIANO = 3.2, ATTESA = 0.7 // metri e velocità per aprire la cassa, e per quanto
 const RESTA = 210, SCORDA = 620 // secondi prima che la cassa aperta diventi una traccia · e che anche la traccia sparisca, se non c'è nessuno
 
+/** Sta nell'inquadratura di chi scia (davanti, non troppo alto) e niente lo copre? d: { x, z, y, rotta }. */
+export function inVista(M, d, x, y, z, largo = 0.72, alto = 0.24) {
+  const dx = x - d.x, dz = z - d.z, D = hypot(dx, dz) || 1, y0 = (d.y ?? M.grezza(d.x, d.z)) + 2.2; if ((dx * sin(d.rotta ?? 0) - dz * cos(d.rotta ?? 0)) / D < cos(largo) || (y - y0) / D > alto) return false
+  for (let i = 1; i < 12; i++) { const k = (i / 12) ** 1.6; if (M.grezza(d.x + dx * k, d.z + dz * k) > y0 + (y - y0) * k) return false } return true
+}
 export class Aereo {
   /** soffio(x, z, h): l'aria (campo.soffio); quota(x, z): la neve; manda(tipo, dati): i fatti. */
   constructor({ M, luoghi, soffio, quota, caso, manda = () => {}, gente = () => false }) { Object.assign(this, { M, luoghi, soffio, quota, caso, manda, gente }); this.stato = 'fermo'; this.t = 0; this.volo = {}; this.pacco = null; this.npc = null; this.finiti = [] }
-  get attivo() { return ['arriva', 'scende', 'posato'].includes(this.stato) }
+  get attivo() { return ['cerca', 'arriva', 'scende', 'posato'].includes(this.stato) }
   /** In aria, o appena passato: finché vola si disegna anche se il pacco è già giù. */
   get vola() { return !!this.R && this.s < this.R.fino }
 
   /** Sceglie radura e rotta per chi sta in d. Torna falso se qui, adesso, non si può: il tempo, il vento, nessuna radura. */
-  prova(d, { tempo = 'sereno', notte = 0, scarta = [] } = {}) {
+  prova(d, opzioni) { const G = this.scegli(d, opzioni); let r = G.next(); while (!r.done) r = G.next(); return r.value }
+  /** Lo stesso, a fette di un millesimo per fotogramma: torna vero se vale la pena cercare; se poi la rotta non c'è, torna tutto fermo. */
+  avvia(d, opzioni) { const G = this.scegli({ ...d }, opzioni), r = G.next(); if (r.done) return !!r.value; this.stato = 'cerca'; this.R = null; this.pacco = null; this.lavoro = G; return true }
+  cerca() { const da = performance.now(); let r; do r = this.lavoro.next(); while (!r.done && performance.now() - da < 1); if (r.done) { this.lavoro = null; if (!r.value) this.stato = 'fermo' } }
+  * scegli(d, { tempo = 'sereno', notte = 0, scarta = [], futuro = null } = {}) {
     if (this.attivo || this.vola || BRUTTO.includes(tempo) || notte > 0.25) return false
     if (this.ventoAlto(d.x, d.z) > TROPPO) return false
-    for (const q of this.luoghi.vicine(d, this.caso, this.gente)) {
+    // l'aereo ci mette quaranta secondi ad arrivare: la radura si sceglie per dove sarà chi scia, e fra le possibili vince quella col telo davanti agli occhi
+    const T = VOLO.prima / VOLO.v, poi = futuro?.(T + 4), L = this.luoghi.vicine(poi ?? d, this.caso, this.gente, poi ? 90 : 110, 460, poi ? 14 : 5); if (poi) { const V = new Map(L.map((q) => [q, this.mostra(q, futuro, T)])); L.sort((a, b) => V.get(b) - V.get(a)); if (!(V.get(L[0]) > 1)) return false }
+    const C = CONTENUTI.filter((c) => !scarta.includes(c)); this.contenuto = C[Math.floor(this.caso() * C.length)] ?? 'festa'; if (L.length) yield
+    for (const q of L) {
       if (this.traccia && hypot(q.x - this.traccia.x, q.z - this.traccia.z) < 60) continue
-      const R = this.scegliRotta(q, d); if (!R) continue
+      const R = yield* this.scegliRotta(q, poi ?? d, futuro); if (!R) continue
       this.t = 0; this.stato = 'arriva'; this.q = q; this.meta = { x: q.x, z: q.z }; this.R = R; this.s = R.da; this.R.a(this.s, this.volo); this.pacco = null; this.npc = null; this.chi = null; this.preso = 0; this.motore = 0; this.rinuncia = null; this.visto = false; this.gioco = null; this.id = (this.id ?? 0) + 1
-      const C = CONTENUTI.filter((c) => !scarta.includes(c)); this.contenuto = C[Math.floor(this.caso() * C.length)] ?? 'festa'; this.giro = this.caso() * 2 * PI
+      this.giro = this.caso() * 2 * PI
       return true
     }
     return false
   }
   ventoAlto(x, z) { const w = this.soffio(x, z, 40); return hypot(w[0], w[2]) }
+  /** Quanti dei momenti in cui il telo scende li vedrebbe chi scia, senza girarsi. */
+  mostra(q, futuro, T) { let n = 0; const y = this.M.grezza(q.x, q.z); for (let i = 0; i < 6; i++) { const p = futuro(T + 3 + i * 2.2); if (hypot(p.x - q.x, p.z - q.z) > 25 && inVista(this.M, p, q.x, y + 62 - i * 10, q.z, 0.62)) n++ } return n }
   /** Dodici direzioni: la più bassa sul lancio, dentro la carta, e che si veda arrivare. */
-  scegliRotta(q, d) {
+  * scegliRotta(q, d, futuro = null) {
     let b = null, m = 1e9; const g = (x, z) => this.M.grezza(x, z), verso = Math.atan2(q.x - d.x, q.z - d.z), k0 = Math.floor(this.caso() * 12)
     for (let i = 0; i < 12; i++) {
-      const dir = (i + k0) * PI / 6, lato = i % 2 ? 1 : -1, R = piano(g, q, dir, lato, this.soffio); if (R.errore > 3 || R.minimo < 45 || R.lancio > 135) continue
+      const dir = (i + k0) * PI / 6, lato = i % 2 ? 1 : -1, R = yield* pianoPiano(g, q, dir, lato, this.soffio); if (R.errore > 3 || R.minimo < 45 || R.lancio > 135) continue
       let fuori = 0; for (const s of [-1200, -800, 800, 1300]) { const a = R.a(s, {}); if (a.x < this.M.min[0] || a.z < this.M.min[1] || a.x > this.M.max[0] || a.z > this.M.max[1]) fuori++ }
-      const voto = R.lancio + 14 * fuori + 26 * cos(dir - verso); if (voto < m) { m = voto; b = R } // di fronte o di traverso, non da dietro la nuca
+      let visto = 0; if (futuro) for (const s of [-330, -240, -150, -60, 30, 120]) { const a = R.a(s, {}); if (inVista(this.M, futuro((s - R.da) / VOLO.v), a.x, a.y, a.z)) visto++ }
+      const voto = R.lancio + 14 * fuori + 26 * cos(dir - verso) - 14 * visto; if (voto < m) { m = voto; b = R } // di fronte o di traverso, non da dietro la nuca
     }
     return b
   }
@@ -46,6 +61,7 @@ export class Aereo {
   /** d: chi gioca, { x, z, y, v }. puo: si può interagire (niente gare, dialoghi, voli, mezzi). */
   passo(dt, d, puo = true) {
     if (!(dt > 0) || (this.stato === 'fermo' && !this.vola && !this.traccia && !this.npc)) return
+    if (this.stato === 'cerca') return this.cerca()
     this.t += dt; if (this.vola) this.naviga(dt, d)
     if (this.stato === 'scende') this.cala(dt, d)
     else if (this.stato === 'posato') this.aspetta(dt, d, puo)
@@ -144,5 +160,5 @@ export class Aereo {
     this.traccia = { x: q.x, z: q.z, giro: +q.giro || 0, contenuto: q.contenuto, chi: q.chi === 'altri' || q.chi === 'insieme' ? q.chi : 'tu', eta: limita(+q.eta || 0, 0, SCORDA), trovata: !!q.trovata }; this.nuovaTraccia = true; return true
   }
   /** Si esce dal mondo aperto, o comincia una modalità protetta: via tutto, senza lasciare niente a metà. */
-  azzera() { this.R = null; this.pacco = null; this.npc = null; this.gioco = null; this.stato = 'fermo' }
+  azzera() { this.R = null; this.lavoro = null; this.pacco = null; this.npc = null; this.gioco = null; this.stato = 'fermo' }
 }

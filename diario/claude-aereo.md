@@ -1,6 +1,6 @@
 # Claude · aereo, pacco e regia degli eventi
 
-Ramo `claude/spigolo-aereo`. Incarico F, 28/12. **Mai visto in partita**: sul PC solo prove Node. Le foto le fa `prove/spigolo-aereo.mjs` quando la regia lancia il giro Mac.
+Ramo `claude/spigolo-aereo`. Incarico F, 28/12. Visto in partita una volta, giro Mac 52399109359 sul commit `90541012`: esiti A e B riusciti, nessun errore. **I modelli e le correzioni di questa pagina sono successivi a quelle foto**: serve un giro nuovo.
 
 ## Che cosa c'era già
 | Che cosa | Quando | Che cosa si ripete |
@@ -26,14 +26,22 @@ Il tempo cambia ogni 200–400 s, una raffica ogni 26–60 s, un'ora di gioco du
 - **Fiaccolata** (16.4–20.5): nove lanterne su slittini. Nella scia se ne accendono fino a nove, che in cielo si mettono a stella; se no ne salgono tre.
 - **Vassoi**: da un banchetto all'altro vicino a un rifugio. Ogni strattone rovescia un bicchiere.
 
-File nuovi: `aereo-volo`, `aereo-luogo`, `aereo-evento`, `aereo-forme`, `aereo-scena`, `regia-montagna`, `montagna-vie`, `montagna-marmotta`, `montagna-lanterne`, `montagna-vassoi`. Agganci in `stranezze.js`: 7 righe. Nessun file altrui, tranne la documentazione in `MONDO_VIVO.md`.
+File nuovi: `aereo-materia`, `aereo-officina`, `aereo.worker`, `montagna-cose`, `aereo-volo`, `aereo-luogo`, `aereo-evento`, `aereo-forme`, `aereo-scena`, `regia-montagna`, `montagna-vie`, `montagna-marmotta`, `montagna-lanterne`, `montagna-vassoi`. Agganci in `stranezze.js`: 7 righe. Nessun file altrui, tranne la documentazione in `MONDO_VIVO.md`.
+
+## Dopo le prime foto
+- **Il difetto più grosso**: chi scia non vedeva mai il paracadute (0 passaggi su 60) e l'aereo in meno della metà, perché al momento del lancio la radura era già alle spalle. Ora radura e rotta si scelgono per dove sarai fra una quarantina di secondi. Ora su 48 passaggi l'aereo entra nell'inquadratura nel 96%, il telo aperto nel 60%, nessuno dei due nel 4%. Misura: `node prove/aereo.mjs vista 0` e `vista 1`.
+- **Niente scatti**: la rotta si cerca a fette di circa un millesimo per fotogramma; i modelli li scolpisce `aereo.worker.js` fuori dalla partita. Senza operaio si fanno in pagina, più semplici.
+- **Modelli rifatti** con le sostanze di `sostanze.js`. Aereo: fori veri con guarnizioni e cornice spessa, ribattini, battistrada, comandi che si muovono, pilota, abitacolo. Cassa: cinghie avvolte con fibbia, maniglie di corda, assi smussate. Telo: orlo doppio, si rovescia sottovento e si affloscia a pieghe. Marmotta: saldature incavate, si schiaccia quando rimbalza, si sgonfia in una pelle grinzosa.
+- **Tre livelli**: aereo 152.000 triangoli entro 55 m, 45.000 fino a 190 m, 20.000 oltre; sui telefoni lenti il più fitto non si chiede.
+- `prove/spigolo-aereo.mjs`: il cielo segue la camera (nelle foto di prima era nero per colpa della prova), giro C su una pista vera visto dagli occhi di chi scia, giocatore vicino quando la cassa la apre un altro, foto di marmotta, vassoi e fiaccolata.
+- `prove/aereo-anteprime.mjs` disegna le forme in Node, senza browser: serve a giudicare la sagoma, **non è un'immagine del gioco**.
 
 ## Misure (Node, rilievo vero, dadi fissi)
 - **Lanci**: 468 partiti con dodici venti (da 0 a 6 m/s liberi, metà con raffiche), 440 posati, 28 rinunce per vento, **0 in zone vietate**. Scarto dalla radura: massimo 1,7 m; colpo massimo 8,4 m/s; dal via al contatto 59 s (mediana); l'aereo sta almeno 72 m sopra la neve sul tratto del lancio.
 - **Radure**: 117 su tutta la carta, cercate un millesimo per fotogramma. Lo stesso lancio a 20, 60 e 144 fotogrammi finisce entro 2 cm.
 - **Esiti**: rinuncia per vento, nebbia e gente; aperto da te con tutti e quattro i contenuti; da altri; insieme; arrivo tardi; allontanamento a 3 km; tracce dopo la riapertura; salvataggio rotto; uscita a metà.
 - **Regia**: in dieci ore finte 91 eventi, uno ogni 6,6 minuti, mai due insieme, almeno 156 s di quiete. Zero eventi in quindici minuti di Scuola, dimostrazione, primi passi, gara, griglia, percorso, yeti, seggiovia.
-- **Calcolo per fotogramma** (mediana / 99%, con altre sei prove accese): aereo 0,01 / 0,4 ms; discesa 0,26 / 1,2; telo che si posa 0,78 / 2,0 per 6 secondi; cassa aperta 0,01 / 0,1; nessun evento 0,006. Triangoli: aereo 2316, pacco e telo 3920.
+- **Calcolo per fotogramma** (mediana / 99%, con altre sei prove accese): aereo 0,01 / 0,4 ms; discesa 1,1 / 5,9; telo che si posa 1,2 / 6,0 per 6 secondi (il telo più fitto costa di più); cassa aperta 0,01 / 0,1; nessun evento 0,006.
 - Come si rifà: `node prove/aereo.mjs lanci 0`, `lanci 1`, `esiti`, `regia`, `altre`, `gente`, `scena`; ognuna sotto i 35 s, anche insieme.
 
 Difetti trovati dalle prove e corretti: col vento forte le funi non bastavano e quattro pacchi finivano sul ripido; sul pendio il tempo di discesa si contava dalla neve sotto il pacco e non dalla radura; `persone.vicine` salta i bambini, quindi per gli spazi liberi si leggono i gruppi.
@@ -47,8 +55,7 @@ Difetti trovati dalle prove e corretti: col vento forte le funi non bastavano e 
 - **Alla regia**: giro Mac con `prove/spigolo-mac.txt` = `<hash di prima> aereo`.
 
 ## Limiti
-- Aspetto, suono e fluidità mai visti nel gioco: forma dell'aereo, telo a terra, gesti di chi apre la cassa e vassoio in mano vanno giudicati dalle foto.
-- `prove/spigolo-aereo.mjs` è controllata solo nella sintassi: non è mai girata in un browser.
+- I modelli nuovi, l'operaio e il giro C della prova non sono mai girati in un browser. Suono e fluidità mai giudicati nel gioco; gesti di chi apre la cassa e vassoio in mano neppure.
 - Il vassoio segue la mano, ma la posa di chi scia non cambia.
 - Il costo misurato è solo di calcolo, su questo PC; quello della scheda grafica e del telefono non è misurato.
 - Un pacco ancora in aria quando si chiude il gioco si perde.
