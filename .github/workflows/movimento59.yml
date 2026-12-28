@@ -1,7 +1,7 @@
 name: Continuità dei movimenti
 on:
   push:
-    branches: ['codex/mac-ripartenza60']
+    branches: ['codex/mac-film60']
 permissions:
   contents: read
 jobs:
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scena: [pista, comandi, menu]
+        scena: [scuola]
     env:
       AZIONE: ${{ matrix.scena }}
       PORTA: 5410
@@ -31,25 +31,11 @@ jobs:
           if [ "$AZIONE" = prima ]; then cp prove/guida-prima59.txt src/guidare.js; cp prove/impianti-prima59.txt src/impianti.js; cp prove/veicoli-prima59.txt src/veicoli.js; fi
           npx vite --port 5410 --strictPort >resoconto/vite.log 2>&1 &
           for n in {1..30}; do curl -fsS http://127.0.0.1:5410/ >/dev/null 2>&1 && break; sleep 1; done
-          esito=0
-          verifica() {
-            nome="$1"
-            shift
-            node "prove/$nome.mjs" "$@" >"resoconto/$nome.log" 2>&1 || esito=1
-          }
-          case "$AZIONE" in
-            pista) verifica avventura; verifica fiato; verifica salite;;
-            comandi) verifica comandi pad tocco tasti;;
-            menu) verifica comandi menu corpo;;
-          esac
-          for f in resoconto/*.log; do tail -5 "$f" |cut -c1-144;done
-          exit "$esito"
+          node prove/scuola60.mjs >resoconto/film.log 2>&1
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: movimento-${{ matrix.scena }}
+          name: scuola-film
           path: |
             resoconto
-            prove/uscite/mezzi/guida*.jpg
-            prove/uscite/ronda
-            prove/uscite/cabina
+            prove/uscite/fluido/film150
