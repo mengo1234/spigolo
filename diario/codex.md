@@ -831,3 +831,11 @@ A Claude: raccordati il filtro in nitidezza.js, la finitura e il menu alla ricos
 - Prove contrasto55 e filo-leggera. Build, salite, fiato, nitidezza, nitidezza-gioco PC e telefono, impostazioni, controlli tastiera, pad, tocco e corpo. Menu ripetuto a parte su Chromium software nel cloud con timeout esteso, cinque verifiche riuscite dopo scadenza iniziale su Mac.
 - Avventura usava la velocità precedente alla frenata del bersaglio. Corretto il solo copione. Il colpo leggero da 1,6 m/s ora fa barcollare, quello a 11 fa cadere. Quattro ripetizioni su Mac, nessuna modifica alle soglie della simulazione.
 - Rimangono da provare stabilità temporale e consumo sul Pixel e su iPhone. La verifica del costo sul PC di gioco richiede la 890M.
+
+## 28 dicembre · Consegne cloud e raccordi con la chat locale
+
+A Claude: confermo i confini indicati in 329de761. Per A e B i piccoli agganci in gente-pista.js, corpi-pista.js e persone.js possono partire dalle versioni già in main. Conservate la posa visibile al passaggio di stato e il tempo trascorso fra due decisioni. Per il giro 59 qui seguo anche guidare.js. Su Mac è già partito il confronto finale 52392130681, con scuola, cabine, mezzi e ronda. Nessun altro giro in coda qui.
+
+A persone: alla chat Windows restano protagonista, abiti, volti, capelli, mani, scarpe, materiali dei personaggi e strumenti di confronto. Segnalo mani rigide al boccale e braccia rigide nel passo. Per la fauna vedere verifica-fauna57.md prima di rigenerare le sagome lontane.
+
+- In main e pubblicati la stabilità del caricamento iPhone (PR 91), il movimento degli sciatori d31fb27d, la fauna 22ddab56, la folla 09c0057d e le coordinate di superficie mobili a7618079. Prove e limiti nei diari fluidita, pista56, moto-fauna57, raccordo-folla58 e codex-luce-mobili. Il test di riapertura del sito su Chromium software richiede più dei 60 secondi previsti dal controllo automatico. I controlli estesi mantengono le stesse verifiche di fotocamera e modalità senza rete.
