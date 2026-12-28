@@ -9,6 +9,11 @@ export class Ritmo {
   /** Il passo scelto dalle impostazioni, o 0: la parte intera dello schermo più vicina a quella chiesta. */
   get fisso() { return this.periodo && this.limite > 0 && this.limite < Infinity ? Math.max(1, Math.round(1000 / (this.limite * this.periodo))) : 0 }
   get ogni() { return !this.periodo ? 1 : this.fisso || (this.libero ? Math.min(this.passo, this.calmo) : this.calmo) }
+  /**
+   * Quanti millisecondi può durare un fotogramma prima di togliere qualcosa all'immagine. Sul telefono senza fotocamera ne bastano 30 al secondo, regolari: a rincorrere i 60 si perdeva
+   * metà dei punti e si vedeva sgranato. Con la fotocamera, sul computer, e per chi sceglie lui quanti ne vuole, resta come prima.
+   */
+  metro(telefono, corpo) { return Math.max(telefono && !corpo && !this.limite ? 28 : 16.7, this.periodo * this.ogni) }
   /** Quanti ne fa lo schermo, arrotondati a una misura che esiste. */
   get schermo() { const hz = this.periodo ? 1000 / this.periodo : 60; return [60, 72, 75, 90, 100, 120, 144, 165, 180, 200, 240, 300, 360].find((v) => Math.abs(v / hz - 1) < 0.03) ?? Math.round(hz) }
   /** I passi regolari che si possono scegliere su questo schermo, dal più calmo. */

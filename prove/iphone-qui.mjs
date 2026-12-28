@@ -1,0 +1,7 @@
+// Il conto della memoria come lo chiederebbe un iPhone, ma nel Chrome di questo PC: node prove/iphone-qui.mjs <secondi>   (prima: node prove/iphone-servi.mjs dist 5480)
+import puppeteer from 'puppeteer-core'
+const b = await puppeteer.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio'] }); const p = (await b.pages())[0]
+await p.emulate({ viewport: { width: 393, height: 760, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' })
+await p.goto('http://127.0.0.1:5480/', { waitUntil: 'domcontentloaded' }); const t0 = Date.now()
+while (Date.now() - t0 < (+process.argv[2] || 80) * 1000) { await new Promise((s) => setTimeout(s, 6000)); const m = await Promise.race([p.metrics().catch(() => null), new Promise((s) => setTimeout(s, 5000))]), v = await Promise.race([p.evaluate(() => performance.memory.usedJSHeapSize).catch(() => 0), new Promise((s) => setTimeout(s, 3000))]); console.log(((Date.now() - t0) / 1000).toFixed(0), 's · pagina', ((v || 0) / 1048576).toFixed(0), 'MB', m ? '' : '(occupata)') }
+await p.screenshot({ path: 'prove/uscite/iphone-qui.png' }).catch(() => {}); await b.close()
