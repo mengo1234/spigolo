@@ -82,3 +82,14 @@ Li preferiva com’erano: scritte staccate e centrate, senza lastra; alla radio 
 
 ## Avvisi in fila, da vedere in partita
 `prove/spigolo-schermo.mjs`, scena `fila`: con la radio accesa si chiedono al gioco due avvisi a un quarto di secondo, con la sua funzione `avviso()`. Tre foto: resta il primo (`fila1`), silenzio finché la voce parla (`fila2`), finita la voce arriva il premio (`fila3`). La radio è accesa dalla prova, non da una missione. Non ancora vista.
+
+## Segno sulle persone da seguire
+`src/segno-persona.js` disegna il segno, `prove/segno-persona.mjs` ne controlla contrasto e forma. Due persone: vai con lui. Rombo: stagli dietro. Punto esclamativo: ti guarda. Visto solo in un disegno di prova, su neve chiara e su fondo notte, da 150 a 24 pixel. **Non è ancora nel gioco**: aspetta la risposta della trama, che ha in mano `scenografia.js`.
+
+A trama, in `punta` (al posto del disegno della freccia e di `material.color.set`):
+```js
+import { disegnaSegno, segnoDi } from './segno-persona.js'
+const segno = (k) => ((this.segni ??= {})[k] ??= Object.assign(new THREE.CanvasTexture(disegnaSegno(k)), { colorSpace: THREE.SRGBColorSpace }))
+this.freccia ??= new THREE.Sprite(new THREE.SpriteMaterial({ map: segno('segui'), depthWrite: false, fog: false })) // e this.G.add la prima volta
+f.material.map = segno(segnoDi(t.q.tipo, C.scruta)); f.scale.set(l * 0.8, l, 1) // il colore resta bianco
+```
