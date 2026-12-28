@@ -25,6 +25,7 @@ const SCENE = {
   fine: { cartello: ['Secondi, ma insieme', 2, 40] },
   dialogo: { riga: ['Rag. Fumagalli', 'Fumagalli, piacere. Sono qui in ferie, il gruppo è andato avanti.', '#fff07a'] },
   scelta: { riga: ['Maresciallo Cardamone', 'Ho visto tutto da sopra. Il quaderno, per favore.', '#9dbcff'], scelte: [['no', 'Lascialo andare', 'cuore'], ['si', 'È stato lui', 'pugno']] },
+  fila: { radio: ['Rag. Fumagalli', 'Più piano, per favore, non le sto dietro.', '#fff07a'], fila: true }, // la coda vera: vedi FILA
   tre: { riga: ['Marta', 'Mi hai fatto male, lo sai?', '#dfe9f5'], scelte: [['no', 'Levati', 'pugno'], ['si', 'Scusa', 'scusa'], ['parla', 'Che sarà mai', 'ride']] }, // le figure sono quelle vere di src/figure.js
 }
 const ACCENDI = (q) => {
@@ -52,6 +53,15 @@ const ACCENDI = (q) => {
   const r = q.radio ?? q.riga; if (r) { const L = D.querySelector('.riga'); L.style.setProperty('--tinta', r[2]); L.children[0].textContent = r[0]; L.children[1].textContent = r[1]; D.className = q.radio ? 'su radio' : `su scena${q.scelte ? ' conScelta' : ''}`; if (!q.radio) document.body.classList.add('dialogo') }
   if (q.scelte) D.querySelector('.scelte').append(...q.scelte.map(([c, t, , disegno], i) => { const b = document.createElement('button'); b.className = c; b.innerHTML = `<i>${disegno}</i>`; b.append(t); if (!i) b.firstChild.style.setProperty('--k', .6); return b }))
   if (q.cartello) { const c = document.createElement('div'); c.className = `cartello${q.cartello[3] ? ' capitolo' : ''}`; c.innerHTML = `<small>${q.cartello[3] ? 'Capitolo primo finito' : 'Missione fatta'}</small><b></b><span class="st">${'★'.repeat(q.cartello[1])}<i>${'★'.repeat(3 - q.cartello[1])}</i></span><span class="mo">+${q.cartello[2]}${seg('moneta')}<em>+ vestito nuovo</em></span>`; c.children[1].textContent = q.cartello[0]; D.parentNode.append(c); c.getAnimations().forEach((a) => { a.currentTime = 1500; a.pause() }) }
+}
+/** Due avvisi a un quarto di secondo mentre qualcuno parla, chiesti al gioco con la sua funzione. Il primo resta, il premio aspetta che la voce finisca e poi arriva. Tre foto. */
+async function fila(p, v, foto) {
+  const vede = () => p.evaluate(() => { const A = document.querySelector('#avviso'); return A.classList.contains('su') ? A.textContent : '' }), dorme = (ms) => new Promise((r) => setTimeout(r, ms)), guai = [], misure = []
+  const passo = async (n, giusto, che) => { const t = await vede(), q = await p.evaluate(MISURA); misure.push(q); await foto(`fila${n}`); if (!giusto(t)) guai.push(`avvisi in fila, ${che}: si legge «${t}»`); guai.push(...q.urti, ...q.tagli) }
+  await p.evaluate(() => __s.avviso('Attento agli ostacoli', 'occhio', 2200)); await dorme(250); await p.evaluate(() => __s.avviso('Tre curve pulite di fila', '', 2200, { premio: 'stella', sopra: 'Sfida del giorno! +30' })); await dorme(500)
+  await passo(1, (t) => t.includes('ostacoli'), 'il primo deve restare'); await dorme(2300); await passo(2, (t) => !t, 'finché parla il premio aspetta')
+  await p.evaluate(() => { document.querySelector('#dialogo').className = '' }); await dorme(700); await passo(3, (t) => t.includes('curve'), 'finita la voce arriva il premio')
+  await p.waitForFunction(() => !document.querySelector('#avviso').classList.contains('su'), { timeout: 6000, polling: 100 }).catch(() => guai.push('avvisi in fila: il premio non se ne va')); return { ...misure[0], guai }
 }
 /** Dentro la pagina: i rettangoli di quello che si vede, chi si tocca, chi è tagliato, chi è troppo piccolo per un dito. */
 const MISURA = () => {
@@ -83,6 +93,7 @@ async function gruppo(viste) {
       ora = v; const V = VISTE[v], E = esiti[v]; await p.setViewport({ width: V.w, height: V.h, hasTouch: dita, isMobile: dita }); await new Promise((r) => setTimeout(r, 700))
       if (V.modo === 'corpo') await p.evaluate(() => { document.body.classList.remove('leva'); document.body.dataset.leva = 'tocco' }) // senza fotocamera: le misure sono quelle del corpo
       for (const n of scene) {
+        if (n === 'fila') { await p.evaluate(ACCENDI, SCENE[n]); await new Promise((r) => setTimeout(r, 480)); const q = E[n] = await fila(p, v, (x) => p.screenshot({ path: `${USCITE}/${FASE}-${v}-${x}.png` })); difetti += q.guai.length; console.log(`${q.guai.length ? 'NO ' : 'ok '} ${v} fila${q.guai.length ? `\n     ${q.guai.join('\n     ')}` : ''}`); continue }
         await p.evaluate(ACCENDI, SCENE[n]); await new Promise((r) => setTimeout(r, 480)); let q = E[n] = await p.evaluate(MISURA); const manca = () => ATTESE.filter(([k, s]) => SCENE[n][k] && (k !== 'parla' || dita && V.modo === 'joystick') && !q.cose.some((x) => x.startsWith(s))).map(([, s]) => s); if (manca().length) { await p.evaluate(ACCENDI, SCENE[n]); await new Promise((r) => setTimeout(r, 480)); q = E[n] = await p.evaluate(MISURA) } await p.screenshot({ path: `${USCITE}/${FASE}-${v}-${n}.png` })
         const guai = [...manca().map((s) => `${s} non si vede`), ...q.urti, ...q.tagli, ...q.dita.map((x) => `piccolo per il dito: ${x}`)]; difetti += guai.length; console.log(`${guai.length ? 'NO ' : 'ok '} ${v} ${n} · copre ${q.coperto}%${guai.length ? `\n     ${guai.join('\n     ')}` : ''}`)
       }

@@ -79,3 +79,6 @@ Li preferiva com’erano: scritte staccate e centrate, senza lastra; alla radio 
 - `src/main.js`: la coda degli avvisi, cioè `diario/claude-schermo-main.patch` e niente altro (13 righe aggiunte, 9 tolte).
 - `src/regia.js`: una riga, il cartello legge `q.capitolo` e in quel caso resta 7,5 s.
 - Il giro Mac 52399431437 era sul vecchio b9324553. I difetti in `corpotraverso` erano veri: avvisi, radio e cartelli toccavano il tachimetro o la meta. Corretti stringendo le lastre e facendo tacere la meta o i contatori, senza cambiare le soglie.
+
+## Avvisi in fila, da vedere in partita
+`prove/spigolo-schermo.mjs`, scena `fila`: con la radio accesa si chiedono al gioco due avvisi a un quarto di secondo, con la sua funzione `avviso()`. Tre foto: resta il primo (`fila1`), silenzio finché la voce parla (`fila2`), finita la voce arriva il premio (`fila3`). La radio è accesa dalla prova, non da una missione. Non ancora vista.
