@@ -3,6 +3,7 @@
 // tuffo in avanti, sedere a terra, ruzzolone. Poi ci si tira su puntando i bastoni e si rimettono gli sci.
 // Quanto è forte la botta lo dice botta.js (salto, velocità, sci storti, neve): decide lei se è uno scivolone o un ruzzolone lungo, e quanto male fa.
 // La stessa causa non dà sempre la stessa caduta: MODI è il catalogo, `scegliModo` pesa causa, velocità, neve e pendio e scarta le ultime due.
+import { impatto, torsione } from './inerzia-caduta.js'
 import { limita } from './corpo.js'
 import { botta, corsaDi, maleDi, rimbalzo } from './botta.js'
 import { ferisci, lentezza } from './male.js'
@@ -26,9 +27,11 @@ export const PERCHE = {
 }
 
 /** `grave` 0..1, se c'è, dice quanto male è andata: poco è un sederata, tutto è un volo. */
-export function cadi(d, causa, lato, grave) {
+export function cadi(d, causa, lato, grave, urto) {
   if (!d.cade || d.caduta || d.immune > 0) return false
-  d.caduta = { t: 0, causa, lato: lato ?? (Math.sign(d.spigolo) || 1), s: 0, v0: d.v, grave }; scegliModo(d, d.caduta); d.rischio = 0; d.aria = 0; d.spinta = 0; d.daAtterrare = 0
+  const u = urto && impatto(d, urto)
+  if (u && Math.abs(u.lato) > .02) lato = Math.sign(u.lato)
+  d.caduta = { t: 0, causa, urto: u, lato: lato ?? (Math.sign(d.spigolo) || 1), s: 0, v0: d.v, grave }; scegliModo(d, d.caduta); d.rischio = 0; d.aria = 0; d.spinta = 0; d.daAtterrare = 0
   d.eventi.push({ tipo: 'caduta', causa })
   return true
 }
@@ -317,8 +320,16 @@ function pesca(pesi, usati, caso) { const L = Object.entries(pesi).filter(([, p]
 export function scegliModo(d, c, modo = d.modo) {
   const P = PESI[c.causa]; if (!P) return
   const v = c.v0 ?? d.v ?? 8, m = limita(d.fresca ?? 0, 0, 1), U = d.cadute ??= [], r = d.mondo?.altezza && d.z !== undefined ? limita((Math.hypot(d.mondo.altezza(d.x + 2, d.z) - d.mondo.altezza(d.x - 2, d.z), d.mondo.altezza(d.x, d.z + 2) - d.mondo.altezza(d.x, d.z - 2)) / 4 - 0.2) / 0.4, 0, 1) : 0.3
-  const T0 = d.tonfo?.t < 0.3 ? d.tonfo : null, B = c.B = botta({ causa: c.causa, vn: T0?.vn, v, storto: T0?.storto ?? 0, soffice: T0?.soffice ?? m, ripido: r, gambe: T0?.gambe }), G = c.grave; if (G !== undefined) B.forza = limita(G < 0.5 ? B.forza * 0.45 : Math.max(B.forza, 0.2 + 0.7 * G) * (0.7 + 0.5 * G), 0, G < 0.5 ? 0.3 : 1.3); const f = B.forza
-  c.seme = Math.random(); c.modo = modo ?? pesca(G !== undefined && G < 0.5 ? LEGGERA(m) : G > 0.84 ? PESSIMA(v, m) : P(v, m, r, f, B), U.slice(-2).map((q) => q[0]), Math.random())
+  const T0 = d.tonfo?.t < 0.3 ? d.tonfo : null, B = c.B = botta({ causa: c.causa, vn: T0?.vn, v: c.urto ? Math.hypot(c.urto.impulso, .18 * c.urto.vt) : v, storto: T0?.storto ?? 0, soffice: T0?.soffice ?? m, ripido: r, gambe: T0?.gambe }), G = c.grave; if (G !== undefined) B.forza = limita(G < 0.5 ? B.forza * 0.45 : Math.max(B.forza, 0.2 + 0.7 * G) * (0.7 + 0.5 * G), 0, G < 0.5 ? 0.3 : 1.3); const f = B.forza
+  // Un impatto centrato arresta il busto. Una spalla presa di sbieco
+  // cede di lato. Conserviamo le varianti e i modi imposti dagli studi.
+  const urto = c.urto
+  const reazione = urto && !modo && G === undefined && (c.causa === 'urto' || c.causa === 'scontro')
+    ? Math.abs(urto.lato) > .42
+      ? { fianco: 3, scivola: 2, schiaffo: 1 + f * 2 }
+      : { botta: 3, rimbalzo: 1 + f, seduta: 2, schiaffo: 1 }
+    : null
+  c.seme = Math.random(); c.modo = modo ?? pesca(G !== undefined && G < 0.5 ? LEGGERA(m) : G > 0.84 ? PESSIMA(v, m) : reazione ?? P(v, m, r, f, B), U.slice(-2).map((q) => q[0]), Math.random())
   const T = MODI[c.modo], forte = limita((f - 0.16) / 0.5, 0, 1) // gli attacchi si aprono con la botta, non per caso: uno scivolone non sgancia niente
   c.sci = T.perde ? [0, 1] : T.tieni ? [] : [0, 1].filter((j) => dado(c, j) < 0.95 * forte); if (T.fine === 'pancia' && !T.svelto) c.sci = [0, 1] // da pancia sotto ci si inginocchia: gli sci sono via
   c.asta = [0, 1].filter((j) => dado(c, 2 + j) < 0.8 * forte)
@@ -326,7 +337,7 @@ export function scegliModo(d, c, modo = d.modo) {
   c.frena = (T.frena ?? 1) * (1 + 0.7 * m) * (1 - 0.35 * (d.gelo ?? 0)) * (1 - 0.3 * r); U.push([c.modo, c.rialzo]); if (U.length > 4) U.shift()
   c.batte = T.batte; c.tocca = T.tocca; c.su0 = rimbalzo(B) * (T.capriole ? 0.55 : 1) * (0.8 + 0.4 * dado(c, 44)); c.giace = T.svelto ? 0 : 2 * limita((f - 0.3) / 0.8, 0, 1) * (0.7 + 0.6 * dado(c, 45)); c.lento = 1
   if (T.ruzzola) { // si ruzzola finché c'è velocità: i giri vengono dai metri, il tempo dal freno della neve
-    const C = corsaDi(v, freno(c)), n = Math.max(1, Math.round(C.metri / (T.ruzzola * (0.85 + 0.3 * dado(c, 46))))); c.dura = limita(C.tempo, 0.9, 4.6); if (T.capriole) { c.capriole = Math.min(n, 5); c.rotoli = dado(c, 47) < 0.5 ? 1 : 0 } else { c.rotoli = Math.min(n, 9); c.capriole = dado(c, 47) < 0.25 && f > 0.5 ? 1 : 0 }
+    const C = corsaDi(v, freno(c)), n = Math.max(1, Math.round(C.metri / (T.ruzzola * (0.85 + 0.3 * dado(c, 46))))); c.dura = limita(C.tempo, 0.9, 4.6); if (T.capriole) { c.capriole = Math.min(n, Math.floor(c.dura / .78) || 1); c.rotoli = 0 } else { c.rotoli = Math.min(n, Math.floor(c.dura / .68) || 1); c.capriole = 0 }
   }
 }
 /** I tempi cambiano: chi va piano è già su, chi ruzzola dura finché dura la discesa, chi ha preso una botta resta giù un po' e si alza più piano. */
@@ -338,7 +349,11 @@ function ritmo(c) {
   return (T.svelto ? 1.35 : 0.92 + 0.2 * dado(c, 7)) * (c.lento ?? 1)
 }
 /** A che punto dei giri si è, 0..1: veloci all'inizio, poi si spengono. */
-export const giri = (c, S) => 1 - (1 - limita((c.t - S.da) / (S.a - S.da), 0, 1)) ** (c.dura ? 1.45 : 1.7)
+export function giri(c, S) {
+  const u = limita((c.t - S.da) / (S.a - S.da), 0, 1)
+  // Accelerazione iniziale breve e arresto tangente alla posa a terra.
+  return u * u * (3 - 2 * u) + 1.7 * u * u * (1 - u) ** 2
+}
 const fatti = new Map()
 /** Il modo pronto da disegnare: caduta più rialzo. Senza `modo` vale la caduta di sempre per quella causa (figure ferme, manifesti). */
 export function stileDi(c) {
@@ -442,25 +457,32 @@ export function posaCaduta(p, c) {
   const forza = limita((c.v0 - 3) / 9, 0.35, 1.15)
   // ruzzoloni: attorno al corpo disteso e a testa in giù; veloci all'inizio, poi si spengono
   const u = stile.da === undefined ? 0 : limita((c.t - stile.da) / (stile.a - stile.da), 0, 1), corsa = stile.da === undefined ? 0 : giri(c, stile), largo = Math.sin(Math.PI * Math.min(1, u * 1.02)) ** 0.6
-  const rot = c.rotoli ?? Math.round((stile.rotoli ?? 0) * Math.min(1, forza) * (c.modo ? 0.75 + 0.5 * dado(c, 8) : 1)), cap = c.capriole ?? (c.v0 > 7 || c.B?.vn > 5 ? stile.capriole ?? 0 : 0), stretto = stile.largo ? 0.15 : 1 - 0.45 * !!c.dura
+  const cap = c.capriole ?? (c.v0 > 7 || c.B?.vn > 5 ? stile.capriole ?? 0 : 0)
+  const rot = cap ? 0 : c.rotoli ?? (stile.rotoli && c.v0 > 6 ? 1 : 0)
+  const stretto = stile.largo ? 0.15 : 1 - 0.45 * !!c.dura
   if (u > 0 && u < 1 && (rot || cap)) {
     const su = unita(C.su), fr = unita(C.fr)
     if (rot) { // braccia e gambe si raccolgono, se no non si rotola
       C.m = C.m.map((q, i) => misto(q, piu(piu(C.a, su, 0.5), piu([(i ? 0.24 : -0.24), 0.06, 0], fr, 0.24)), 0.55 * stretto * largo)); C.p = C.p.map((q, i) => misto(q, piu(piu(C.a, su, -0.6), fr, 0.2 + 0.16 * i), 0.5 * stretto * largo))
     }
     if (cap) { C.a = piu(C.a, [0, 0.42 * (c.B ? Math.sin(Math.PI * u) : largo) * (1 - 0.6 * u), 0]); const sb = (stile.obliquo ?? 0.25) * (0.5 + dado(c, 48)) * L * Math.sin(Math.PI * u); gira(C, piu(C.a, su, 0.2), unita([1, 0.25 * sb, sb]), -Math.PI * 2 * cap * corsa) }
-    if (rot) { const asse = unita(C.su); gira(C, C.a, asse, -Math.sign(asse[0] || L) * Math.PI * 2 * rot * corsa) }
+    if (rot) { const asse = unita(C.su); gira(C, C.a, asse, -L * Math.PI * 2 * rot * corsa) }
   }
-  // si gira su se stessi scivolando e si finisce di traverso; rialzandosi gli sci tornano verso valle
-  // Se cadi a monte gli sci sono già dalla parte giusta; se finisci a valle dei tuoi sci devi prima farli passare di sotto, gambe in aria.
-  const fermo = limita((c.rotta ?? 0) - RIPOSO * L, -2.7, 2.7), aValle = sfuma((-L * (c.rotta ?? 0) - 0.3) / 0.35), giro = (stile.giro ?? 0) * (c.modo ? Math.round((0.6 + 0.9 * dado(c, 9)) * forza) || (stile.giro ? 1 : 0) : 1) * L * Math.PI * 2 * (1 - (1 - limita(c.t / 1.25, 0, 1)) ** 2.2), traverso = fermo * (sfuma((c.t - 0.12) / 1.15) * (1 - 0.7 * aValle) + 0.7 * aValle * sfuma((c.t - 1.12) / 0.62))
-  const sopra = aValle * Math.sin(Math.PI * limita((c.t - 1.02) / 0.8, 0, 1)) ** 0.8 // le gambe che passano sopra
-  if (sopra > 0) {
-    const su = unita(misto(C.su, [C.su[0] * 0.5, 0.35, 0.94], 0.6 * sopra)); C.fr = unita(misto(C.fr, [0, 0.94, -0.35], 0.6 * sopra)); C.su = su
-    C.m = C.m.map((q) => { const v = meno(q, C.a), w = piu(v, su, 0.4 * sopra * (1 - punto(unita(v), su))); return piu(C.a, w) })
-    C.p = C.p.map((q, i) => misto(q, piu(C.a, [(i ? 0.16 : -0.16), 0.6 + 0.06 * i, -0.3]), 0.85 * sopra)); C.gi = C.gi.map((q) => misto(q, [0, 0.7, -0.7], sopra)); C.sc = C.sc.map((q) => misto(q, [q[0], 0.35, -0.94], sopra))
+  // Il bacino prende il colpo prima di mani e piedi. L'asse della
+  // scivolata può cambiare senza far voltare il corpo verso il rimbalzo.
+  const U = c.urto
+  if (U) {
+    const t = c.vero ?? c.t, spinta = Math.min(.25, .017 * U.impulso) * 11 * t * Math.exp(1 - 11 * t)
+    const scarto = [U.lato * spinta, 0, U.dietro * spinta]
+    C.a = piu(C.a, scarto)
+    C.m = C.m.map(q => piu(q, scarto, .58))
+    C.p = C.p.map(q => piu(q, scarto, .18))
   }
-  gira(C, C.a, [0, 1, 0], giro + traverso * (1 - sfuma((c.t - 2.5 + 0.25 * aValle) / (0.6 + 0.22 * aValle))))
+  const verso = (c.rotta ?? 0) - RIPOSO * L
+  const fermo = limita(verso, -1.45, 1.45) * (U ? .28 + .72 * limita(Math.abs(U.vt) / 10, 0, 1) : 1)
+  const traverso = fermo * sfuma((c.t - .12) / 1.45)
+  const angolo = limita(traverso + torsione(c, stile), -1.65, 1.65) * (1 - sfuma((c.t - 2.1) / 1.18))
+  gira(C, C.a, [0, 1, 0], angolo)
   appoggia(C, c); if (c.h > 0) { C.a[1] += c.h; for (const n of ['m', 'p']) for (const q of C[n]) q[1] += c.h } molleggia(c, C, forza)
   if (c.giace > 0.05) C.a[1] += 0.012 * Math.sin((c.vero ?? 0) * 5.2) * sfuma((c.t - 1) / 0.2) * (1 - sfuma((c.t - 1.9) / 0.2)) // giù, col fiatone
   // storditi dalla botta, e prima di ripartire ci si scrolla la neve di dosso

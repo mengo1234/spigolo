@@ -1,11 +1,13 @@
 // Quello che chi guarda non può vedere non si manda alla scheda. Solo per l'occhio: le carte delle ombre, le fotografie e gli specchi continuano a disegnare tutto.
 //   maglie   dietro un monte: la palla intera sta sotto l'orizzonte del terreno visto da qui (non dipende da dove si gira la testa: ai bordi non sparisce niente)
+//   coperte  dietro a una casa, a un bosco, a un dosso: lo dice la scheda (src/coperti.js)
 //   serie    nessuna istanza nel campo visivo: non si chiama; se sono poche, quelle nel campo si mettono per prime e si disegnano solo loro (come alle-spalle.js)
 // Il conto dell'orizzonte sbaglia sempre dalla parte di chi disegna: terreno preso più basso di com'è, palla più grande.
 import * as THREE from 'three'
 import { alleSpalle } from './alle-spalle.js'
 import { TELEFONO } from './edifici-livelli.js'
 import { ALZA } from './rilievo.js'
+import { Coperti } from './coperti.js'
 
 export const CAMPO = { senzaMonti: false, senzaSerie: false, dietro: 0, serie: 0 } // le prime due per le prove: true = si disegna come una volta
 const CELLA = 20, GIRI = 1024, DA = 60, FINO = 4200, PASSI = 64, RAPPORTO = (FINO / DA) ** (1 / (PASSI - 1)), SOTTO = 4, SCARTO = 5, SU = 2.5, MOSSO = 240, // da qui in là il programma alza e abbassa il terreno disegnato, fino ad ALZA metri (rilievo.js)
@@ -36,7 +38,8 @@ function* orizzonte(C, O, x, y, z) {
 export class DietroIMonti {
   constructor(ap) {
     Object.assign(this, { ap, C: null, O: new Float32Array(GIRI * PASSI), N: new Float32Array(GIRI * PASSI), da: new THREE.Vector3(1e9, 0, 0), poi: new THREE.Vector3(), lavoro: null, campo: campoBasso(ap), vale: false, occhio: null }); qui = this
-    ap.scena.onBeforeRender = (r, scena, camera) => { attivo = !!camera && camera === this.occhio; principale = null; if (attivo) { CAMPO.dietro = CAMPO.serie = 0; this.e = camera.position; this.vale = !!this.C && this.lontanoDa(this.da) } }
+    this.coperti = TELEFONO ? null : new Coperti(ap.scena, () => this.occhio)
+    ap.scena.onBeforeRender = (r, scena, camera) => { attivo = !!camera && camera === this.occhio; principale = null; if (attivo) { this.coperti?.via(r, camera); CAMPO.dietro = CAMPO.serie = 0; this.e = camera.position; this.vale = !!this.C && this.lontanoDa(this.da) } }
     ap.scena.onAfterRender = () => { attivo = false }
   }
   /** I conti fatti da «p» valgono ancora per dove si guarda adesso? */
@@ -82,10 +85,10 @@ const dellOcchio = (f) => attivo && (principale ??= f) === f
   const vede = THREE.Mesh.prototype.intersectsFrustum
   THREE.Mesh.prototype.intersectsFrustum = function (f) {
     const occhio = dellOcchio(f); if (!vede.call(this, f)) return false
-    if (!occhio || CAMPO.senzaMonti || !qui.vale || this.isSkinnedMesh || this.isInstancedMesh) return true
-    const g = this.geometry; S.copy(g.boundingSphere).applyMatrix4(this.matrixWorld)
-    if (!qui.nasconde(S.center, S.radius, cimaDi(g, this.matrixWorld.elements))) return true
-    CAMPO.dietro++; return false
+    if (!occhio || this.isSkinnedMesh || this.isInstancedMesh) return true
+    const g = this.geometry, cima = cimaDi(g, this.matrixWorld.elements); S.copy(g.boundingSphere).applyMatrix4(this.matrixWorld)
+    if (!CAMPO.senzaMonti && qui.vale && qui.nasconde(S.center, S.radius, cima)) { CAMPO.dietro++; return false }
+    return !(qui.coperti && this.material !== qui.ap.matNeve && qui.coperti.salta(this, S.center.distanceTo(qui.e) - S.radius, cima < 1e9 && g.boundingBox))
   }
 }
 

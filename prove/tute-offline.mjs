@@ -1,31 +1,16 @@
 // Dopo vite build. Esegue il service worker del sito, poi carica i corpi del gioco.
 import { readFile } from 'node:fs/promises'
-import { runInNewContext } from 'node:vm'
 import assert from 'node:assert/strict'
 import * as K from '../src/persone-corpo.js'
 import { caricaPezze } from '../src/tute-dettagli.js'
+import { Copie, lavoratore, BASE as url } from './finto-sw.js'
 
 const sw = await readFile('dist/sw.js', 'utf8')
-const url = 'https://esempio.invalid/spigolo/'
 const pezze = ['atleti/paramenti.bin', 'gente/paramenti.bin']
 for (const manca of [...pezze, 'gente/persone.bin']) {
-  const eventi = {}, location = new URL(url + 'sw.js?audio=ogg')
-  const presente = new Set()
-  const cache = {
-    add: async r => {
-      if (r.url === url + manca) throw new Error('senza ' + manca)
-      presente.add(r.url)
-    },
-    put: async r => presente.add(r.url),
-  }
-  runInNewContext(sw, {
-    URL, location,
-    self: { location, addEventListener: (k, f) => { eventi[k] = f }, skipWaiting() {} },
-    Request: class { constructor(f) { this.url = new URL(f, url).href } },
-    caches: { open: async () => cache, match: async r => presente.has(r.url) ? { ok: true } : undefined },
-    fetch: async () => ({ ok: true, clone() { return this } }),
-  })
-  const installazione = eventi.install({ waitUntil: p => p })
+  const copie = new Copie(); let guasta = true
+  const L = lavoratore(sw, copie, { rete: async (f) => { if (guasta && f === manca) throw new Error('senza ' + manca); return readFile('dist/' + (f || 'index.html')) } })
+  const presente = { has: (u) => [...copie.tutte.values()].some((m) => m.has(u)) }, installazione = L.installa()
   if (!pezze.includes(manca)) {
     await assert.rejects(installazione, /persone.bin/)
     continue
@@ -34,10 +19,7 @@ for (const manca of [...pezze, 'gente/persone.bin']) {
   assert(presente.has(url + 'gente/persone.bin'))
   assert(!presente.has(url + manca))
   assert(presente.has(url + pezze.find(n => n !== manca)))
-  let salvataggio, risposta
-  eventi.fetch({ request: { url: url + manca, method: 'GET' }, respondWith: p => { risposta = p }, waitUntil: p => { salvataggio = p } })
-  await risposta
-  await salvataggio
+  guasta = false; await L.chiedi(manca)
   assert(presente.has(url + manca))
 }
 console.log('Installazione con finiture mancanti, recupero e rifiuto della cache senza corpi verificati')

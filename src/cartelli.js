@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { INCISO, STAMPA, SUOLO, tipografia } from './sostanze.js'
 import { caso, cerchio, targa } from './banco.js'
 import { scorta } from './scorta.js'
+import { accendi } from './lumi.js'
 import { guida, piede } from './protezioni-cartelli.js'
 
 const PI = Math.PI, T = (k, w, h, f) => tipografia().zona(k, w, h, f), font = (px, peso = 800) => `${peso} ${px}px "Barlow Condensed", "Arial Narrow", sans-serif`
@@ -143,6 +144,7 @@ function* bacheca(B, mappa) {
   const n = B.grado > 1 ? 7 : B.grado ? 3 : 1; for (let k = 0; k < n; k++) B.con(k % 2 ? C : '#9a6b41', 'legno', 0.08).scatola([W, 2.28 / n - 0.008, 0.045], [0, y - 1.14 + (k + 0.5) * 2.28 / n, -0.005], null, 0.006)
   B.con('#d9dcdc', 'alluminio').scatola([3.14, 1.97, 0.018], [0, y, 0.03], null, 0.003); B.con('#ffffff', 'vetro', 0.03).scatola([3.06, 1.9, 0.008], [0, y, 0.042], null, 0.001, { davanti: mappa }); B.con(L, 'legno', 0.25); for (const s of [-1, 1]) { B.scatola([W + 0.02, 0.12, 0.1], [0, y + s * 1.06, 0.03], null, 0.014); B.scatola([0.1, 2.0, 0.09], [s * 1.64, y, 0.03], null, 0.012) } if (B.grado > 1) for (const a of [-1, 1]) for (const b of [-1, 0, 1]) B.bullone(a * 1.5, y + b * 0.93, 0.047, 0.01); yield
   B.qui([0, 3.3, 0.16], [0.16, 0, 0], () => { const m = B.grado > 1 ? 12 : 1; for (let k = 0; k < m; k++) B.con(['#6a4629', '#745032', '#5f3f26'][k % 3], 'legno', 0.3).scatola([4.1 / m - 0.008, 0.04, 1.2], [(k + 0.5) / m * 4.1 - 2.05, 0, 0], null, 0.008); B.cappello([4.06, 1.18], [0, 0.022, 0], null, 0.23, 7) })
+  B.con('#2b2e32', 'vernice', 0.05).scatola([1.5, 0.045, 0.07], [0, 3.17, 0.5], [0.5, 0, 0], 0.01) // la plafoniera che di sera fa leggere la cartina
 }
 const disegnaLed = (impianti) => T('ledImpianti', 320, 280, (x) => {
   x.scale(320 / 384, 280 / 336); const w = 384, h = 336
@@ -201,9 +203,9 @@ export function piantaCartelli({ scena, altezza, piste, vicina, libero, occupato
     for (const imp of impianti) for (const capo of ['valle', 'monte']) {
       const L = Math.hypot(imp.monte[0] - imp.valle[0], imp.monte[1] - imp.valle[1]), v = capo === 'valle' ? -1 : 1, g = Math.atan2((imp.monte[0] - imp.valle[0]) / L * v, (imp.monte[1] - imp.valle[1]) / L * v), c = Math.cos(g), s = Math.sin(g), [ox, oz] = imp[capo], W = (a, b) => [ox + a * c + b * s, oz - a * s + b * c], h0 = h(ox, oz), usati = []
       const trova = (largo, lati, righe) => { for (const b of righe) for (const a of lati) { const Q = [-largo / 2, 0, largo / 2].map((d) => W(a + d, b)), H = Q.map((q) => h(...q)); if (Math.max(...H) - Math.min(...H) > 0.8 || Math.abs(H[1] - h0) > 1.3 || Q.some((q) => occupato(...q) || S.urto(...q)) || [[-1.6, 0], [1.6, 0], [0, 1.6], [0, -1.6]].some(([i, j]) => occupato(...W(a + i, b + j)))) continue; if (usati.some(([q, r, m]) => Math.abs(q - a) < (m + largo) / 2 + 0.6 && Math.abs(r - b) < 4)) continue; usati.push([a, b, largo]); const [x, z] = W(a, b); return { x, z, y: H[1], a, b } } return null }
-      const unico = (tipo, q, giro, fa, piedi) => { const G = g + giro, C = Math.cos(G), Z = Math.sin(G); S.unico({ x: q.x, z: q.z, y: q.y, giro: G, r: 2.2, fa, suolo: (a, b) => h(q.x + a * C + b * Z, q.z - a * Z + b * C) - q.y, piedi }); posti[tipo].push({ x: q.x, z: q.z, da: [Math.sin(G), Math.cos(G)] }); tutti.push([q.x, q.z]) }
+      const unico = (tipo, q, giro, fa, piedi, luci) => { const G = g + giro, C = Math.cos(G), Z = Math.sin(G); const o = S.unico({ x: q.x, z: q.z, y: q.y, giro: G, r: 2.2, fa, suolo: (a, b) => h(q.x + a * C + b * Z, q.z - a * Z + b * C) - q.y, piedi }); if (luci) accendi(o, luci); posti[tipo].push({ x: q.x, z: q.z, da: [Math.sin(G), Math.cos(G)] }); tutti.push([q.x, q.z]) }
       const N = capo === 'valle' ? 0 : PI, m = trova(3.6, capo === 'valle' ? [9.5, -10.5, 12, -13, 15, -16] : [-8, 8.5, -11, 11, -14, 14], capo === 'valle' ? [15, 18, 21, 12] : [19, 22, 25, 16])
-      if (m) unico('cartina', m, N - Math.sign(m.a) * 0.25 * (capo === 'valle' ? 1 : -1), (B) => bacheca(B, mappa), [[-1.76, 0, 0.45], [0, 0, 0.9], [1.76, 0, 0.45]])
+      if (m) unico('cartina', m, N - Math.sign(m.a) * 0.25 * (capo === 'valle' ? 1 : -1), (B) => bacheca(B, mappa), [[-1.76, 0, 0.45], [0, 0, 0.9], [1.76, 0, 0.45]], [[0, 3.1, 0.75, 1.9, '#fff0d8', { giu: 0.6, forza: 1.25 }]])
       if (capo === 'valle') { const q = trova(2, [7.5, -8.5, 13.5, -14.5, 17, -18], [16, 19, 13, 22]); if (q) unico('led', q, -Math.sign(q.a) * 0.3, (B) => quadro(B, led), [[0, -0.14, 0.45]]); continue }
       const visti = new Set(), Q = discesa.filter((D) => D.p.n && Math.hypot(D.P[0][0] - ox, D.P[0][1] - oz) < 170).sort((a, b) => (b.p.r ? 1 : 0) - (a.p.r ? 1 : 0)).filter((D) => !visti.has(D.p.n) && visti.add(D.p.n)).slice(0, 5), q = Q.length && trova(1.8, [6.5, -6.5, 9, -9, 12, -12], [15, 18, 21, 24]); if (q) frecce(q.x, q.z, g + N, Q.map((D) => { const t = D.P[Math.min(3, D.P.length - 1)]; return { p: D.p, destra: verso(g + N, t[0] - q.x, t[1] - q.z) } }))
     }
