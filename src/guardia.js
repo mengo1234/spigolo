@@ -10,10 +10,10 @@ export function disegnabile(g) {
 }
 /** Un'immagine qualunque, non lo schermo né quella che fa da schermo (src/finitura.js): lì three.js vuole altri programmi. */
 const altrove = (dove) => !!dove && !dove.isXRRenderTarget
-const FUORI = 1 << 30, LATO = 28
+const FUORI = 1 << 30, LATO = 28, NUOVI = 5
 export class Guardia {
   constructor(r) {
-    this.r = r; this.provate = new WeakSet(); this.finiti = new WeakSet(); this.viva = false; this.stati = new WeakMap(); this.ultimo = new WeakMap(); this.fuori = new WeakMap(); this.forma = new WeakMap(); this.fila = []; this.corso = []; this.dopo = []; this.segno = null; this.attesa = 0; this.tocca = false; this.quadro = -1e9
+    this.r = r; this.provate = new WeakSet(); this.finiti = new WeakSet(); this.viva = false; this.stati = new WeakMap(); this.ultimo = new WeakMap(); this.fuori = new WeakMap(); this.forma = new WeakMap(); this.fila = []; this.corso = []; this.dopo = []; this.segno = null; this.attesa = 0; this.tocca = false; this.piano = false; this.disegnati = new WeakMap(); this.nuovi = this.mancano = this.saltati = 0; this.quadro = -1e9
     const disegna = r.renderBufferDirect; una = this
     r.renderBufferDirect = (camera, scena, geometria, materiale, oggetto, gruppo) => {
       // le fotografie per gli specchi (src/fabbrica.js) si fanno con quello che è già pronto: il resto va in fila e c'è alla prossima
@@ -22,12 +22,20 @@ export class Guardia {
         if (scena === null) { // ombre: prima deve essere pronto l'oggetto, poi il materiale che disegna la sua ombra
           const suo = oggetto.material; if (suo && !Array.isArray(suo) && this.ultimo.get(oggetto) !== suo && !this.vede(suo, oggetto, this.camera ?? camera, this.dove)) return
           if (!this.vede(materiale, oggetto, camera, r.getRenderTarget(), true)) return
-        } else if (scena === this.ora) { this.camera = camera; const dove = r.getRenderTarget(); if (!dove?.texture.generateMipmaps) this.dove = dove /* quella con le miniature è la copia che serve ai vetri */; if (!this.solito(oggetto, materiale, dove) && !this.vede(materiale, oggetto, camera, dove)) return }
+        } else if (scena === this.ora) { this.camera = camera; const dove = r.getRenderTarget(); if (!dove?.texture.generateMipmaps) this.dove = dove /* quella con le miniature è la copia che serve ai vetri */; if (!this.solito(oggetto, materiale, dove) && !this.vede(materiale, oggetto, camera, dove) || this.piano && !this.suoTurno(oggetto, materiale, dove)) return }
       }
       disegna.call(r, camera, scena, geometria, materiale, oggetto, gruppo)
     }
   }
-  get libera() { return !this.fila.length && !this.corso.length }
+  get libera() { return !this.fila.length && !this.corso.length && !(this.piano && this.saltati) }
+  /**
+   * Sull'iPhone, dietro al sipario: un programma pronto costa ancora molto al primo disegno, e tutti insieme tenevano ferma la scheda per decine di secondi, finché il telefono non la staccava.
+   * Qui a ogni fotogramma se ne disegnano pochi mai visti; il sipario si apre quando non ne manca nessuno (`libera`).
+   */
+  suoTurno(o, m, dove) {
+    const k = specie(o) * 2 + (altrove(dove) ? 1 : 0); let v = this.disegnati.get(m); if (!v) this.disegnati.set(m, (v = new Set())); if (v.has(k)) return true
+    if (this.nuovi >= NUOVI) { this.mancano++; return false } this.nuovi++; v.add(k); return true
+  }
   /** Già disegnato così, sullo schermo (o su un'immagine: lì i colori escono in un altro modo e il programma è un altro), con la stessa forma. */
   solito(o, m, dove) { const u = (altrove(dove) ? this.fuori : this.ultimo).get(o); return u === m && this.forma.get(o) === o.geometry && this.stati.get(m)?.versione === m.version }
   stato(m) {
@@ -61,7 +69,7 @@ export class Guardia {
   /** Prima di ogni fotogramma si finisce quello che è pronto. Leggere le variabili di un programma e mandare un'immagine fa aspettare che la scheda abbia smaltito tutto quello che ha in coda:
    *  subito dopo un disegno è un fotogramma intero. Qui la coda è vuota, e se non lo è ancora (il segno lasciato dopo il disegno non è passato) si riprova al prossimo, quattro volte al massimo. */
   finisci(quanti = 1) {
-    this.quadro = performance.now(); if (!this.corso.length && !this.dopo.length) return
+    this.saltati = this.mancano; this.mancano = this.nuovi = 0; this.quadro = performance.now(); if (!this.corso.length && !this.dopo.length) return
     this.svelti()
     const r = this.r; if (this.segno) { const g = r.getContext(); if (quanti === 1 && this.attesa++ < 4 && g.getSyncParameter(this.segno, g.SYNC_STATUS) !== g.SIGNALED) return; g.deleteSync(this.segno); this.segno = null }
     if (this.dopo.length && (this.tocca = !this.tocca || !this.corso.length)) { for (let n = 0; n < quanti && this.dopo.length; n++) this.dopo.shift()(); if (quanti === 1) return } // una volta per uno

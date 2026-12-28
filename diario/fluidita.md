@@ -207,3 +207,12 @@ Regola di questo giro: nessuna qualità in meno. Ogni cosa è misurata a turno c
 - **Versione intera contro quella online prima**, 890M, 2560×1365, upscaling spento, ms della scheda (tipico): pista 40 → 26, bosco 61 → 55, stazione 46 → 37-50, festa 78-89 → 62-86. Le due versioni si aprono una dopo l'altra col PC a 80-92 °C: sono indicazioni, non misure precise.
 - **Festa al secondo passaggio:** 10,9 milioni di triangoli a fotogramma, 6,8 in vista e 4,1 nelle ombre. È ancora il posto più pesante.
 - **Per chi prova:** dopo aver cambiato `src` riavviare Vite prima di aprire il gioco. Con il server acceso può caricare due volte `src/luce.js`, e gli shader non si compilano più.
+
+## iPhone: si carica e poi cade (28 dicembre 2026) — APERTO
+
+- L'utente: su iPhone il gioco si carica e poi cade; sul Pixel 10 Pro XL l'immagine sembra sgranata.
+- **Riprodotto** in Safari su un iPhone simulato (`.github/workflows/iphone.yml`, `prove/iphone-nuvola.sh`): la scheda si stacca (webglcontextlost) mentre si prepara Racines e all'apertura del sipario, quasi sempre dopo un blocco di 15-37 secondi. Succede anche con la versione del 27 mattina: non è un guasto di oggi. Il simulatore è molto più lento di un iPhone vero: non è provato che sia la stessa caduta.
+- **Memoria**, vista iPhone nel Chrome del PC: pagina 1,6 GB dopo 10 secondi di pista (prima della pulizia, può esserci roba già da buttare), immagini sulla scheda 820 MB, vertici 266 MB. Chi tiene la pagina non si sa ancora: `prove/iphone-qui.mjs` lo dice, non è ancora girato.
+- **Fatto**, solo iPhone (`macchina().apple`): `Scena.compila` prepara cinque programmi per volta e aspetta; dietro al sipario `Guardia.suoTurno` disegna cinque materiali mai visti per fotogramma. In Safari simulato la scheda non si è più staccata e si entra in pista (una prova sola; prima, cinque su cinque la perdevano). Su un iPhone vero non è ancora provato.
+- **Scartato**: `unaCopia` sul telefono. Persa la scheda non restano i vertici per riprendersi, e la pagina si ricarica a ripetizione.
+- **Telefono senza fotocamera**: `Ritmo.metro` chiede 30 fotogrammi e non 60, così il regolatore tiene più punti (a tavolino 1,40 per lato contro 1,12 su un telefono medio). Con la fotocamera, o se si scelgono i fotogrammi a mano, è come prima. Non ancora visto su un telefono vero.

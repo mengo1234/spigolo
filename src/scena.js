@@ -137,8 +137,8 @@ export class Scena {
       for (const m of [o.material].flat()) { const k = [m.uuid, o.isInstancedMesh ? 1 : 0, o.instanceColor ? 1 : 0, o.isSkinnedMesh ? 1 : 0, Object.values(o.geometry?.morphAttributes ?? {}).map((v) => v.length), o.receiveShadow ? 1 : 0, a.color?.itemSize, a.uv ? 1 : 0, a.uv1 ? 1 : 0, a.normal ? 1 : 0, a.tangent ? 1 : 0].join(); if (!visti.has(k)) { visti.add(k); lista.push(o) } }
     }
     for (const q of radici) if (nascosti) q.traverse(prendi); else q.traverseVisible(prendi)
-    const attese = [], cam = this.c
-    for (let i = 0; i < lista.length; i += 5) { if (cede) await turno(); const pezzo = lista.slice(i, i + 5); attese.push(this.r.compileAsync({ traverse: (f) => pezzo.forEach(f), traverseVisible() {} }, cam, scena)); await respiro(pausa) }
+    const attese = [], cam = this.c, piano = this.macchina.apple // sull'iPhone cinque per volta: tutti insieme tenevano occupata la scheda così a lungo che il telefono la staccava
+    for (let i = 0; i < lista.length; i += 5) { if (cede) await turno(); const pezzo = lista.slice(i, i + 5); attese.push(this.r.compileAsync({ traverse: (f) => pezzo.forEach(f), traverseVisible() {} }, cam, scena)); if (piano) await attese.at(-1); await respiro(pausa) }
     await Promise.all(attese)
     for (const q of [...this.r.info.programs]) if (!q.usato && q.isReady()) { /* chi è ancora in cottura l'ha chiesto qualcun altro (la gente, qui sotto): su Windows ci mette mezzo minuto, e pretenderlo adesso fermava la pagina finché non era pronto. Lo finisce la guardia */ if (cede) await turno(); q.usato = true; await this.guardia.quando(() => { q.getUniforms(); q.getAttributes() }); await (pausa ? respiro(pausa) : calma()) } // anche la prima chiacchierata con la scheda si fa adesso
     return lista
@@ -397,7 +397,7 @@ export class Scena {
     this.lavori.shift()?.()
     if (!this.bloccaQualita) this.crono.via()
     r.info.autoReset = false; r.info.reset()
-    const G = this.guardia; G.ora = libero ? this.scenaAp : this.s; G.viva = this.modo !== 'casa' && !G.spenta; G.accesa = G.viva; const quanti = document.body.classList.contains('sipario') ? 6 : 1; G.finisci(quanti); if (libero) this.anticipo?.passo(this.scenaAp, this.c, quanti)
+    const G = this.guardia; G.ora = libero ? this.scenaAp : this.s; G.viva = this.modo !== 'casa' && !G.spenta; G.accesa = G.viva; const quanti = document.body.classList.contains('sipario') ? 6 : 1; G.piano = quanti > 1 && this.macchina.apple; G.finisci(quanti); if (libero) this.anticipo?.passo(this.scenaAp, this.c, quanti)
     this.ritrae(); G.viva = false; G.passo(quanti); this.fusione?.passo()
     this.sopra?.(this.r, dt) // lo zaino aperto si disegna sopra il gioco: src/sacca.js
     this.dopo?.() // la dissolvenza della salita copia il fotogramma appena disegnato
