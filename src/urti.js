@@ -7,7 +7,7 @@ import { cadi } from './caduta.js'
 import { protetto } from './armi.js'
 import { Frantumi } from './frantumi.js'
 import { Schegge, MISURE } from './schegge.js'
-import { AMMACCA, calcola, controFermo, Corpo, effetto, LARGO, molla, MORBIDO, pienezza, scambio, SCHEDE, SCIATORE } from './urti-conti.js'
+import { AMMACCA, calcola, controFermo, datiUrto, toccaCerchio, Corpo, effetto, LARGO, molla, MORBIDO, pienezza, scambio, SCHEDE, SCIATORE } from './urti-conti.js'
 import { suonaRami, suonaUrto } from './urti-suoni.js'
 import { PIEGHEVOLE } from './neve-rami.js'
 import { scorta } from './scorta.js'
@@ -61,25 +61,56 @@ export class Urti {
   /** persa: metri al secondo tolti di colpo; (nx, nz): da che parte ti spinge. */
   suChi(d, persa, nx, nz, causa = 'urto', passa = false) { // passa: la cosa ha ceduto, non ti ferma
     d.scossa = Math.max(d.scossa ?? 0, limita(0.04 + persa * 0.11, 0, 1)); this.M.nevicata?.scrollata?.daDosso(d, persa / 6); if (d.caduta) return 'giu'
-    const come = effetto(persa, d.aiuto ?? 0), dove = d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta, lato = Math.sign(Math.cos(dove) * nx + Math.sin(dove) * nz) || 1; if (come === 'niente') return come
-    if (come === 'lancia') { const v = d.v; if (cadi(d, causa, lato)) { if (passa) { d.v = v; d.caduta.secco = 1.15 } return come } d.eventi?.push({ tipo: 'urto' }) }
+    const come = effetto(persa, d.aiuto ?? 0), dove = d.corsa ?? (d.attrezzo === 'tavola' ? d.moto : undefined) ?? d.rotta
+    const vx = this.entrante === d ? this.vx : Math.sin(dove) * d.v, vz = this.entrante === d ? this.vz : -Math.cos(dove) * d.v
+    const urto = datiUrto(nx, nz, vx, vz, persa), lato = Math.abs(urto.vt) > 1e-5 ? Math.sign(urto.vt) : Math.sign(d.spigolo) || 1; if (come === 'niente') return come
+    urto.rotta = this.entrante === d ? this.rottaIn : d.rotta
+    if (come === 'lancia') { const v = d.v; if (cadi(d, causa, lato, undefined, urto)) { if (passa) { d.v = v; d.caduta.secco = 1.15 } return come } d.eventi?.push({ tipo: 'urto' }) }
     const k = come === 'sbilancia' ? 0.08 + 0.10 * persa : 0.55 + 0.16 * persa; d.torce = limita((d.torce ?? 0) + lato * Math.min(1.5, k), -1.7, 1.7) // la botta ti gira, ma ci mette un attimo: lo fa `passo`
     d.rischio = Math.min(0.92, (d.rischio ?? 0) + persa * 0.14); return come
   }
   /** La nuova velocità di chi scia, come vettore. */
-  velocita(d, vx, vz) { d.v = Math.hypot(vx, vz); if (d.v < 0.4) return; const a = Math.atan2(vx, -vz); if (d.attrezzo === 'tavola') d.moto = a; else d.rotta = a; d.corsa = undefined; d.derapata = 0 }
+  velocita(d, vx, vz) { d.v = Math.hypot(vx, vz); if (d.v < 1e-6) return; const a = Math.atan2(vx, -vz); if (d.caduta) { d.caduta.direzione = a; return } if (d.attrezzo === 'tavola') d.moto = a; else d.rotta = a; d.corsa = undefined; d.derapata = 0 }
   /** Contro una cosa ferma: si rimbalza un poco, di striscio si scivola via. (nx, nz) guarda verso chi arriva. */
-  contro(d, px, pz, r, nx, nz, ux, uz) {
-    const pieno = limita(-(ux * nx + uz * nz), 0, 1), c = controFermo({ v: d.v, pieno }); d.x = px + nx * (r + 0.03); d.z = pz + nz * (r + 0.03); if (pieno < 0.02) return 0
-    const tx = ux + nx * pieno, tz = uz + nz * pieno, l = Math.hypot(tx, tz) || 1; this.velocita(d, tx / l * c.vt + nx * c.indietro, tz / l * c.vt + nz * c.indietro); if (d.v < 1.2 && !d.caduta) { d.rotta = this.valle(d); d.v = 1.4 } return c.persa
+  contro(d, px, pz, r, nx, nz, ux, uz, urto) {
+    const pieno = urto?.pieno ?? limita(-(ux * nx + uz * nz), 0, 1), v = d.v
+    // Riprendi la frazione di passo rimasta: il contatto radente non congela lo scorrimento.
+    const resto = urto && v > 0 ? Math.max(0, ((d.x - px - nx * r) * ux + (d.z - pz - nz * r) * uz) / v) : 0
+    d.x = px + nx * (r + 0.012); d.z = pz + nz * (r + 0.012)
+    if (!pieno) return 0
+    const c = controFermo({ v, pieno }), k = v * (1 - 0.25 * pieno)
+    const vx = (ux + nx * pieno) * k + nx * c.indietro, vz = (uz + nz * pieno) * k + nz * c.indietro
+    d.x += vx * resto; d.z += vz * resto
+    this.velocita(d, vx, vz)
+    // Se il contatto lento non può provocare una caduta, resta lo svincolo
+    // verso valle, purché non rimandi gli sci dentro il tronco.
+    if (!d.caduta && d.attrezzo !== 'tavola' && d.v < .4 && c.persa < 4.4) {
+      const a = this.valle(d)
+      if (Math.sin(a) * nx - Math.cos(a) * nz > 0) d.rotta = a
+    }
+    return c.persa
   }
   valle(d) { const e = 1.5, gx = this.h(d.x + e, d.z) - this.h(d.x - e, d.z), gz = this.h(d.x, d.z + e) - this.h(d.x, d.z - e), giu = Math.atan2(-gx, gz); return d.rotta + verso(giu - d.rotta) * 0.35 + (Math.sign(verso(giu - d.rotta)) || 1) * 0.4 }
 
   /** Chi scia è passato da (x0, z0) a dove sta adesso. Restituisce un punto da cui allontanarsi (muri, piloni: come prima) oppure niente. */
-  sciatore(d, x0, z0) { this.M.tu = d; try { return this.passaggio(d, x0, z0) } finally { this.M.tu = null } }
+  sciatore(d, x0, z0) {
+    const { rotta, moto, caduta } = d
+    this.M.tu = this.entrante = d; this.rottaIn = rotta
+    try {
+      const u = this.passaggio(d, x0, z0)
+      // Lo scivolamento può invertire verso. Il busto resta orientato come all'impatto.
+      if (!caduta && d.caduta) {
+        d.caduta.direzione = (d.attrezzo === 'tavola' ? d.moto : undefined) ?? d.corsa ?? d.rotta
+        d.rotta = rotta
+        if (d.attrezzo === 'tavola') d.moto = moto
+      }
+      return u
+    } finally { this.M.tu = this.entrante = null }
+  }
   passaggio(d, x0, z0) {
     const M = this.M, mx = d.x - x0, mz = d.z - z0, L = Math.hypot(mx, mz); this.d = d; if (L > 4) return d.aria ? null : M.urto(d.x, d.z)
     const rotta = d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta, ux = L > 1e-3 ? mx / L : Math.sin(rotta), uz = L > 1e-3 ? mz / L : -Math.cos(rotta), su = d.aria ? (d.y ?? 0) - this.h(d.x, d.z) : 0
+    this.vx = ux * d.v; this.vz = uz * d.v
     if (this.giu.size) this.detriti(d, ux, uz, su)
     M.festa?.sale(this, d, x0, z0, ux, uz)
     this.rami.passa(d, x0, z0, ux, uz, su); if (this.sassi.passa(d, x0, z0, ux, uz, su)) return null
@@ -94,10 +125,35 @@ export class Urti {
   muro(d, x0, z0, ux, uz, u) {
     const M = this.M, libero = (x, z) => { M.senzaAlberi = this.S.soloMuti = true; const q = M.urto(x, z); M.senzaAlberi = this.S.soloMuti = false; return !q }
     this.incastro = this.t - (this.toccato ?? -9) < 0.25 ? (this.incastro ?? 0) + this.t - this.toccato : 0; this.toccato = this.t; if (this.incastro > 2.2 || !libero(x0, z0)) { this.incastro = 0; return false }
-    let nx = 0, nz = 0; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, c = Math.cos(a), s = Math.sin(a); if (libero(d.x + c * 0.55, d.z + s * 0.55)) { nx += c; nz += s } } // da che parte si apre
-    let l = Math.hypot(nx, nz); if (l < 0.4) { nx = d.x - u[0]; nz = d.z - u[1]; l = Math.hypot(nx, nz) || 1 } nx /= l; nz /= l; if (ux * nx + uz * nz > -0.02) { nx = -ux; nz = -uz }
-    const v = d.v, pieno = limita(-(ux * nx + uz * nz), 0, 1), c = controFermo({ v, pieno }), tx = ux + nx * pieno, tz = uz + nz * pieno, L = Math.hypot(tx, tz) || 1; d.x = x0; d.z = z0; if (libero(x0 + nx * 0.04, z0 + nz * 0.04)) { d.x += nx * 0.04; d.z += nz * 0.04 }
-    this.velocita(d, tx / L * c.vt + nx * c.indietro, tz / L * c.vt + nz * c.indietro); if (d.v < 1.2 && !d.caduta) { d.rotta = Math.atan2(tx / L + nx * 0.35, -(tz / L + nz * 0.35)); d.v = 1.3 }
+    // Trova l'ingresso, non la faccia opposta di un pilone già attraversato a metà.
+    const dx = d.x - x0, dz = d.z - z0, v = d.v
+    let da = 0, a = 1
+    for (let i = 0; i < 9; i++) {
+      const t = (da + a) / 2
+      if (libero(x0 + t * dx, z0 + t * dz)) da = t
+      else a = t
+    }
+    const x = x0 + da * dx, z = z0 + da * dz
+    // Le due direzioni tangenti delimitano l'arco libero intorno al contatto.
+    const angolo = Math.atan2(-uz, -ux)
+    let centro = 0
+    for (const lato of [-1, 1]) {
+      let min = 0, max = Math.PI
+      for (let i = 0; i < 7; i++) {
+        const m = (min + max) / 2, alfa = angolo + lato * m
+        if (libero(x + Math.cos(alfa) * .075, z + Math.sin(alfa) * .075)) min = m
+        else max = m
+      }
+      centro += lato * (min + max) / 4
+    }
+    const nx = Math.cos(angolo + centro), nz = Math.sin(angolo + centro)
+    const pieno = limita(-(ux * nx + uz * nz), 0, 1), c = controFermo({ v, pieno }), k = v * (1 - 0.25 * pieno)
+    const vx = (ux + nx * pieno) * k + nx * c.indietro, vz = (uz + nz * pieno) * k + nz * c.indietro
+    const dt = v > 0 ? (1 - da) * Math.hypot(dx, dz) / v : 0
+    d.x = x; d.z = z
+    const px = x + nx * .012 + vx * dt, pz = z + nz * .012 + vz * dt
+    if (libero(px, pz)) { d.x = px; d.z = pz }
+    this.velocita(d, vx, vz)
     if (v * pieno > 1 && !this.presoDaPoco('muro', 0.4)) { const y = this.h(d.x, d.z); this.suona(M.paesaggio?.urto?.(u[0], u[1]) ? 'pietra' : 'legno', Math.min(1, v * pieno / 12), d.x, d.z, false, { alto: 2.6, largo: 0.8 }); this.sbuffo(d.x - nx * 0.4, y + 0.4, d.z - nz * 0.4, nx * 2, nz * 2, 4 + v * pieno | 0); this.suChi(d, c.persa, nx, nz) }
     return true
   }
@@ -145,28 +201,37 @@ export class Urti {
     const folto = this.M.mughi?.folto; if (folto) d.v = Math.max(Math.min(d.v, 1.2), d.v - folto * Math.hypot(d.x - x0, d.z - z0) * (0.06 + 0.012 * d.v)) // nei mughi si passa, ma tengono
     const C = this.M.boschi?.carico, qui = C?.attorno; if (!qui?.length) return false
     for (const a of qui) {
-      const piccolo = a.h < PIEGHEVOLE, r = piccolo ? 0.40 + 0.030 * a.h : 0.36 + 0.013 * a.h; if (su > a.h * 0.85 || Math.abs(d.x - a.x) > 2 || Math.abs(d.z - a.z) > 2 || this.passa(a.x, a.z, x0, z0, d) > r) continue
-      const s = C.trova(a.x, a.z, 0.05); if (!s || s.rotto) continue; let nx = x0 - a.x, nz = z0 - a.z; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; const b = Math.abs((a.x - x0) * uz - (a.z - z0) * ux), pieno = Math.sqrt(Math.max(0, 1 - (b / r) ** 2)), v = d.v, vn = v * pieno, E = 0.5 * SCIATORE * vn * vn
+      const piccolo = a.h < PIEGHEVOLE, r = piccolo ? 0.40 + 0.030 * a.h : 0.36 + 0.013 * a.h
+      if (su > a.h * 0.85 || Math.abs(d.x - a.x) > r + Math.abs(d.x - x0) || Math.abs(d.z - a.z) > r + Math.abs(d.z - z0)) continue
+      const urto = toccaCerchio(x0, z0, d.x, d.z, a.x, a.z, r); if (!urto) continue
+      const s = C.trova(a.x, a.z, 0.05); if (!s || s.rotto) continue
+      const { nx, nz, pieno } = urto, v = d.v, vn = v * pieno, E = 0.5 * SCIATORE * vn * vn
       if (piccolo) { if (this.presoDaPoco(s.k)) continue; const q = C.alberello(s, E, ux, uz, v); d.v = Math.max(0.8, d.v - q.persa); this.conti[q.rotto ? 'rotti' : 'piegati']++; this.suona('legno', Math.min(1, vn / 13), a.x, a.z, q.rotto); this.sbuffo(a.x, a.y + 0.5, a.z, ux * v * 0.4, uz * v * 0.4, 6 + v | 0); this.suChi(d, q.persa * BOSCO, nx, nz); return true }
-      if (ux * nx + uz * nz > 0.05) { continue } const persa = this.contro(d, a.x, a.z, r, nx, nz, ux, uz)
+      const persa = this.contro(d, a.x, a.z, r, nx, nz, ux, uz, urto)
       if (vn > 0.8 && !this.presoDaPoco(s.k, 0.4)) { C.colpo(s, E, ux, uz, v); this.suona('legno', Math.min(1, vn / 12), a.x, a.z); this.sbuffo(a.x + nx * r, a.y + 0.9, a.z + nz * r, nx * 2, nz * 2, 5 + vn | 0); this.suChi(d, persa * (this.t - (this.botta ?? -9) < 3 ? BOSCO * 0.6 : BOSCO), nx, nz); this.botta = this.t } return true
     }
     return false
   }
 
   cose(d, x0, z0, ux, uz, su) {
-    for (const v of this.S.vicini(d.x, d.z)) {
-      const e = v.e; if (!e || !v.r || this.passa(v.x, v.z, x0, z0, d) > v.r + LARGO) continue; const s = e.s, K = SCHEDE[s.nome]; if (!K || su > this.misure(s).alto * 0.9) continue
-      let nx = x0 - v.x, nz = z0 - v.z; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; const b = Math.abs((v.x - x0) * uz - (v.z - z0) * ux), pieno = Math.sqrt(Math.max(0.02, 1 - (Math.max(0, b - LARGO) / v.r) ** 2)), v0 = d.v
-      if (ux * nx + uz * nz > 0.05) continue
+    let primo, v
+    for (const q of this.S.vicini(d.x, d.z)) {
+      if (!q.r || !q.e || !SCHEDE[q.e.s.nome]) continue
+      const urto = toccaCerchio(x0, z0, d.x, d.z, q.x, q.z, q.r + LARGO)
+      if (!urto || (primo && urto.t >= primo.t) || su > this.misure(q.e.s).alto * 0.9) continue
+      primo = urto; v = q
+    }
+    if (primo) {
+      const { nx, nz, pieno } = primo, e = v.e, K = SCHEDE[e.s.nome], v0 = d.v
+      if (!pieno) { this.contro(d, v.x, v.z, v.r + LARGO, nx, nz, ux, uz, primo); return true }
       const c = calcola(K, { v: v0, pieno }), fuori = limita((v.x - d.x) * -uz + (v.z - d.z) * ux, -0.4, 0.4); let persa = c.persa, passa = false
-      if (c.grado < 2) { persa = this.contro(d, v.x, v.z, v.r + LARGO * 0.6, nx, nz, ux, uz); if (!this.presoDaPoco(e, 0.3)) { this.piega(e, ux, uz, c); this.ammacca(e, d.x, this.h(v.x, v.z) + 0.9, d.z, ux, uz, c.energia, K.cede === 'snodo' ? 'gomma' : K.materia) // i pali di ferro hanno il materasso attorno
+      if (c.grado < 2) { persa = this.contro(d, v.x, v.z, v.r + LARGO, nx, nz, ux, uz, primo); if (!this.presoDaPoco(e, 0.3)) { this.piega(e, ux, uz, c); this.ammacca(e, d.x, this.h(v.x, v.z) + 0.9, d.z, ux, uz, c.energia, K.cede === 'snodo' ? 'gomma' : K.materia) // i pali di ferro hanno il materasso attorno
         this.conti[c.grado ? 'piegati' : 'sfiorati']++ } }
       else {
         passa = true; this.conti[c.grado === 3 ? 'rotti' : 'staccati']++; const rotto = c.grado === 3, vn = v0 * pieno
         if (!rotto && K.cede === 'snodo') { this.corica(e, { ux, uz, v: c.resta, fuori, x: v.x, z: v.z }); persa = Math.min(vn, vn - c.resta + c.resta * 0.33 * K.massa / (SCIATORE + 0.33 * K.massa) * 2) } // un palo che gira sul piede pesa un terzo; poi te lo trascini sotto
         else { const R = this.parte(e, { ux, uz, v: c.resta, massa: SCIATORE, fuori: K.massa > 30 ? 0 : fuori, x: K.massa > 30 ? d.x : v.x, z: K.massa > 30 ? d.z : v.z, rotto }); persa = Math.min(vn, vn - c.resta + R.J / SCIATORE) }
-        const n = vn - persa; d.v = Math.max(0.6, Math.sqrt(n * n + v0 * v0 - vn * vn))
+        this.velocita(d, ux * v0 + nx * persa, uz * v0 + nz * persa); d.v = Math.max(0.6, d.v)
       }
       this.suona(K.materia, limita(v0 * pieno / 14, 0.05, 1), v.x, v.z, c.grado === 3); this.sbuffo(v.x, this.h(v.x, v.z) + 0.1, v.z, ux * v0 * 0.35, uz * v0 * 0.35, 3 + v0 * 0.6 | 0); this.suChi(d, persa, nx, nz, passa ? 'scontro' : 'urto', passa && K.massa < 120); return true
     }
