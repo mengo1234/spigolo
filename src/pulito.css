@@ -24,7 +24,7 @@ body.leva[data-leva=tocco] #leve .leva { --r: clamp(92px, 25vmin, 132px) } body.
 body.leva[data-leva=tocco] #leve .l-sin:not(.su) { left: calc(var(--r) * .5 + 18px + var(--sx)); top: calc(100% - var(--r) * .5 - 22px - var(--giu)) }
 body.leva[data-leva=tocco] .bottoni { --b: clamp(46px, 12.2vmin, 66px); --lato: clamp(46px, 12.2vmin, 66px); right: calc(10px + var(--dx)); bottom: calc(12px + var(--giu)) }
 body.leva[data-leva=tocco] .tasto { --s: 13px; opacity: .72 } body.leva[data-leva=tocco] .tasto.giu { opacity: 1 } body.leva[data-leva=tocco] .tasto:not(.giu) { scale: 1 } body.leva[data-leva=tocco] .t-salto { opacity: .84 }
-body.leva[data-leva=tocco] #leve.solo .t-parla, body.leva[data-leva=tocco] #leve.disarmato:not(.piedi) .t-mira, body.leva[data-leva=tocco] #leve.disarmato.piedi .t-mira, body.leva[data-leva=tocco]:has(.sacca.vuota) #leve .t-zaino { display: none } /* src/pulito.js: un tasto c'è quando fa qualcosa */
+body.leva[data-leva=tocco] #leve.solo .t-parla, body.leva[data-leva=tocco] #leve.disarmato:not(.piedi) .t-mira, body.leva[data-leva=tocco] #leve.disarmato.piedi .t-mira, body.leva[data-leva=tocco]:has(.sacca.vuota) #leve:not(.infila) .t-zaino { display: none } /* src/pulito.js: un tasto c'è quando fa qualcosa */
 
 /* le frasi che escono sciando: in alto, sotto la riga della meta, mai sopra chi scia */
 body.leva[data-leva=tocco] #sci #avviso:not(.conta, .medaglia) { top: calc(var(--mappa) + 26px + var(--su)); font-size: clamp(23px, 6.4vmin, 34px); max-width: min(78vw, 480px) }

@@ -428,7 +428,7 @@ export class Urti {
         const o = new THREE.Mesh(g, materiaGente()), k = tra(0.4, 1.1)
         o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.userData.condivisa = true; this.M.scena.add(o)
         Q.setFromAxisAngle(SU, tra(-0.5, 0.5) - (n.yaw ?? 0)).multiply(Q2.setFromAxisAngle(A.set(1, 0, 0), tra(-0.6, 0.6)))
-        F.lancia('bastoncini0', new THREE.Matrix4().compose(V.set(n.x + tra(-0.25, 0.25), y + 0.9, n.z + tra(-0.25, 0.25)), Q, A.setScalar(1)), [e.vx * k + tra(-0.9, 0.9), 1.2 + v * 0.3 * Math.random(), e.vz * k + tra(-0.9, 0.9)], null, { o, scatola: misura(o) })
+        const s = F.lancia('bastoncini0', new THREE.Matrix4().compose(V.set(n.x + tra(-0.25, 0.25), y + 0.9, n.z + tra(-0.25, 0.25)), Q, A.setScalar(1)), [e.vx * k + tra(-0.9, 0.9), 1.2 + v * 0.3 * Math.random(), e.vz * k + tra(-0.9, 0.9)], null, { o, scatola: misura(o) }); if (s) s.preda = { di: n, asta: true }
       }
       if (n.tel?.visible) { n.tel.visible = false; F.lancia('telefono', new THREE.Matrix4().makeTranslation(n.x, y + 1.4, n.z), [e.vx + tra(-1, 1), 2, e.vz + tra(-1, 1)]) } if (v > 5 && Math.random() < 0.05 * (v - 4) && !(this.caschi?.length)) n.azione.perso.casco = 'vuole'; if (v > 3) n.azione.perso.lente = v / 6 * tra(0.2, 1.3); return
     }
