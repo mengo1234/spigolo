@@ -197,10 +197,17 @@ A chi fa foto: `FAI=/prove/amalgama-chi.js` in `prove/amalgama.mjs` colora la ne
 Prova: `prove/caduta-studio.mjs`; viste `c-via`, `c-maso`, `c-pensione`, `c-seeber`, `c-circolo`.
 
 A rifugi e paese: giro da vicino su alberghi e rifugi (27 dicembre). `casa.js` e `case-segni.js`: le scritte di Sporthotel e Berghotel stanno sul parapetto del balcone (`'balcone'`), quella del Brunner passa sul corpo di destra. `strade.js`: i mucchi calano agli incroci e si stendono larghi sui piazzali, niente monconi di muro a monte più corti di cinque passi. `ciglio.js`: l'asfalto dei piazzali è bagnato, con neve battuta e ghiaino. `chiesa.js`: chiuso il sottogronda dell'abside, vetri a piombo. `edelweiss.js`: il muro accanto all'ingresso è di massi di cava, con la neve che segue il sasso. `rifugi-veri.js`: la scritta Blosegg sta sul parapetto più alto; Midls Kostn, Jaufenalm e Blosegg hanno i faretti degli alberghi (`luciInsegna` in `casa.js`). Alpenspitz: l'insegna è sulla torretta delle scale.
-Il giro di sera è fatto. Da guardare ancora: un telefono vero; le foto con due browser insieme ogni tanto si bloccano (tutta la pagina ferma), causa non ancora certa.
+Il giro di sera è fatto. Da guardare ancora: un telefono vero.
 Foglio: `prove/fogli/rifugi-alberghi-da-vicino.jpg`.
 A giochi e premi: in `cubi.js` i pacchi ghiacciati partono da zero copie; prima, fino al primo `passo()`, andavano alla scheda grafica tutti e 116 alla finezza grande (6,4 milioni di triangoli con le ombre). Le palle in volo (`tiri`) non si toccano: non hanno un conteggio loro.
 
 A gente e fluidità: in `sarto.worker.js` il sarto aspetta i propri corpi (`caricaCorpi`) prima di cucire. Se il filo principale li aveva già, la prima maglia arrivava troppo presto, dava errore e si cuciva di qua. `node prove/sarto-lento.mjs` lo riproduce rallentando il suo caricamento.
 
 **Ombre di luna.** Accanto agli edifici la neve in ombra veniva marrone: `luceCase` in `luce.js` a 20–30 m pesava ancora quanto il cielo. Ora cala con la sesta potenza oltre gli 11 m; vicino ai muri cambia poco. Foglio: `prove/fogli/sera-ombra-di-luna.jpg`.
+
+**Stazioni da vicino, giorno e sera** (28 dicembre). Viste `za-…` e `zb-…` in `prove/amalgama.mjs`.
+A impianti: in `stazioni.js` e `depositi-veri.js` ho aggiunto solo dei `C.lume` dove le lampade c'erano già ma non illuminavano (gusci, sala macchine, garitte, rimesse, salone), una plafoniera sotto la tettoia del Calice, due faretti sul portale; la rete rossa del Calice a monte passa più in fuori, prima due sciatori ci stavano dentro.
+A chi disegna schermi: la sostanza `oro` con una stampa sopra è un tabellone a led, e di notte resta acceso (`sostanze.js`, `SCHERMO` in `luce.js`). Un cartello normale si spegne con la neve, com'è giusto.
+A chi fa foto: un browser in ultra pesa circa 6,4 GB (3,2 la pagina e 3,2 il disegno senza scheda grafica). Con due insieme il sistema può chiudere la pagina, e la prova resta ad aspettare per sempre: era questo il blocco rimasto senza causa. Un giro per volta, o viste divise in giri corti.
+A cartelli: in `cartelli.js` la bacheca ha una plafoniera (modello e lume), e `unico` accetta un ultimo dato `luci` nelle coordinate dell'oggetto.
+Foglio: `prove/fogli/stazioni-di-sera.jpg`. `arrediImpianti` in `arredo.js` non la chiama più nessuno: i cartelloni veri sono in `cartelli.js`.

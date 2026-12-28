@@ -31,6 +31,7 @@ for (const [k, n, d = 17, g = 14, su = 2] of [['sport', 'Sporthotel Ratschings',
 for (const [k, n, d = 24, g = 20, su = 2] of [['saxner', 'Saxner', 24, -25], ['fleckner', 'Fleckner'], ['jaufen', 'Jaufenalm'], ['edel', 'Edelweiss', 30, 20, 9], ['panorama', 'Panorama'], ['rinner', 'Bergrestaurant', 30], ['stubn', 'Ratsch', 30], ['sepp', 'Pizzeria'], ['tenne', 'Tenne', 28], ['midls', 'Midls'], ['wasser', 'Wasserfaller', 26, -28], ['wald', 'Waldh'], ['enzian', 'Enzian', 26, 20, 10], ['kalcher', 'Kalcher', 20, 8]]) VISTE['f-' + k] = ['r', n, d, g, su, 60] // i rifugi, tutti
 VISTE['m-noleggio'] = ['p', 285, -1351, 2, 166, 3, 62]; VISTE['m-gnomi'] = ['p', -588.8, -91.9, 1.9, -22, -5, 62] // di notte (ORA=21): il negozio della stazione dalla strada e le lanterne del sentiero
 VISTE['m-festa'] = ['fe', 'Ratsch', 1, 8, 1.8, 46]; VISTE['m-festa2'] = ['fe', 'Ratsch', -3, 2.4, 1.9, 60] // lo striscione della festa, dentro il gioco
+for (const [k, n] of [['giovo', 'Racines-Giovo'], ['wasser', 'Wasserfalleralm'], ['saxner', 'Saxner'], ['calice', 'Malga Calice'], ['rinner', 'Rinneralm'], ['enzian', 'Enzian'], ['blosegg', 'Blosegg']]) for (const capo of ['valle', 'monte']) for (const [lato, a, b] of [['a', 14, 25], ['b', -15, 17]]) VISTE[`z${lato}-${k}-${capo}`] = ['sl', n, capo, a, b, 2.2, 62] // le stazioni dalla parte della gente: «a» da destra, «b» da vicino a sinistra
 ;(process.env.QUI ?? '').split(';').filter(Boolean).forEach((q, k) => { VISTE[`qui${k}`] = ['q', ...q.split(',').map(Number)] })
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 400000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); await p.setViewport({ width: W, height: H })
@@ -43,7 +44,7 @@ await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 30
 await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important } .schermo, .schermo * { visibility: hidden !important }' })
 const prefissi = scelti.split(',').filter(Boolean), [quale, su] = (process.env.PARTE ?? '0/1').split('/').map(Number); let k = 0
 for (const [nome, V] of Object.entries(VISTE)) {
-  if (!prefissi.length && /^[mif]-|^t\d/.test(nome)) continue // solo a richiesta: sono tante
+  if (!prefissi.length && /^[mif]-|^z[ab]-|^t\d/.test(nome)) continue // solo a richiesta: sono tante
   if (prefissi.length && !prefissi.some((q) => nome.startsWith(q))) continue
   if (k++ % su !== quale) continue
   const via = Date.now()
@@ -68,6 +69,10 @@ for (const [nome, V] of Object.entries(VISTE)) {
       const { LATI } = await import('/src/casa.js'); let e; for (const i of M.paese.quartiere.lista) for (const { c, che } of i.case) if (che === 'casa' && c.nome === V[1]) e = c
       const p = e.parti.find((q) => q.scritta), [, l, k] = p.scritta, [, cx, cz, g] = LATI(p)[l], gira = (u, v, a) => [u * Math.cos(a) + v * Math.sin(a), v * Math.cos(a) - u * Math.sin(a)], [a, b] = gira(cx, cz, p.g), [u, v] = gira(a + p.u, b + p.v, e.giro)
       guarda(e.x + u, e.z + v, V[2], 180 - (e.giro + p.g + g) / rad + V[3], V[4], V[5]); ty = e.y + (k + e.sotto) * p.hp - 1.6; M.paese.aggiorna(x, z, true)
+    }
+    if (V[0] === 'sl') { // nelle misure della stazione: z negativa verso la linea
+      const i = M.impianti.find((o) => o.nome === V[1]), v = V[2] === 'valle', s0 = v ? 0 : i.L, [px, pz] = i.punto(s0), g = i.giro(s0) + (v ? Math.PI : 0), C = Math.cos(g), s = Math.sin(g)
+      x = px + V[3] * C + V[4] * s; z = pz - V[3] * s + V[4] * C; y = M.altezza(x, z) + V[5]; tx = px; tz = pz; ty = Math.max(M.altezza(px, pz) + 2.8, y - 2); fov = V[6]
     }
     if (V[0] === 's') { const i = M.impianti.find((o) => o.nome === V[1]), q = i[V[2]]; guarda(q[0], q[1], V[3], V[4], V[5], V[6], 2.6) }
     if (V[0] === 'c') { // dietro a chi è appena sceso dalla seggiovia, verso la partenza della pista
