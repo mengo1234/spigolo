@@ -595,3 +595,7 @@ A Claude: lavorato su voce, voci-vicine, incisioni, labbra-voce e cast-voci. Agg
 - Quaranta nuove prese Supertonic 3 con preset di serie. Nove scambi hanno domanda e risposta in due voci, più due ordini di sgombero in due interpretazioni. Sei profili di timbro e accenti sul parlato esistente. Corretto l'intervallo che annullava la risposta dopo la prima battuta. Nuove risorse in compagni-0, compagni-1 e ordini-est-ovest in Opus e AAC.
 - Passano voci e voci-fuori con le prove sulla risposta dietro le spalle, gli ordini a 31 m e l'orologio labiale. Gli ordini possono ancora suonare sintetici. Verificare su PC in cuffia e con l'altoparlante del Pixel, specialmente con sirena e festa insieme.
 A Claude: vista la sparatoria di determined-brahmagupta-oupvk5, ho spostato il controllo dello sparaneve in panico.js. armi.js è libero.
+
+## Giro 26 · Rientri e mano dello snowboarder
+
+A Claude: prova fiato su Racines, due mancate soste verso Midls Kostn e mano a 43 cm dalla testa in regular fra due morsi. In guida.js se la procedura di rientro di uno sciatore stanco lo riporta allo stesso tratto, il tentativo successivo prende il punto seguente della pista senza saltare gli impianti. In zaino.js tengo la mano più vicina al viso fra due morsi e conservo il contatto calcolato sul labbro durante il morso. Prova separata in rientro-rifugio.mjs.
