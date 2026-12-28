@@ -16,20 +16,21 @@ Giudizi presi dall'anteprima, da confermare sulle foto.
 | Un cannone e una lancia su tre | erano i modelli vecchi, molto più semplici degli altri | stesse macchine di `cannoni.js` con materasso arancio e botte chiara |
 | Cannone e lancia nuovi | cinghie frastagliate che bucavano il telo, manichetta staccata dall'attacco | cinghie tese sopra il telo, manichetta infilata |
 | Torretta del verricello | due lastre lisce | fianchi con costa, fori, mozzo imbullonato, traversi |
+| Cassa della navetta | fianchi piatti, sci poggiati sul nulla | pannelli coi rivetti, nervature, gocciolatoio, zoccolo, luci, corrimano sul tetto |
 | Lama e fresa | lisce, cordolo di neve tagliato di netto | fascia consumata, cordolo continuo, motori idraulici con tubi |
 
-Akja e slittino guardati nell'anteprima: non sono fra i peggiori, non toccati. Restano da giudicare in foto: auto, motoslitta dei carabinieri, cassa della navetta (fianchi piatti), vetri del gatto.
+Akja e slittino guardati nell'anteprima: non sono fra i peggiori, non toccati. Restano da giudicare in foto: auto, motoslitta dei carabinieri, vetri del gatto.
 
 ## Costo (triangoli, dettaglio pieno / medio / lontano)
 | Oggetto | Prima, pieno | Ora |
 |---|---|---|
 | Gatto da pista | 219.100 | 246.004 / 74.256 / 28.084 |
 | Gatto verricello | 227.902 | 260.062 |
-| Gatto navetta | 208.104 | 228.188 |
+| Gatto navetta | 208.104 | 231.536 |
 | Solo corpo guidato | 29.810 | 77.516 / 20.340 / 9.360 |
 | Motoslitta montagna | 53.266 | 64.388 |
 | Motoslitta soccorso | 40.378 | 48.272 |
-| Motoslitta sportiva | 51.168 | 59.610 prima del paraneve nuovo, da rimisurare |
+| Motoslitta sportiva | 51.168 | 62.290 |
 | Cannone nuovo | 58.240 | 60.016 / 19.976 / 6.918 |
 | Cannone gemello | 17.956 | 60.016 / 19.976 / 6.918 |
 | Lancia nuova | 24.894 | 26.526 / 9.608 / 2.942 |
