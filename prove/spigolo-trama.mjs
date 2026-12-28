@@ -1,5 +1,5 @@
 // La storia vista in partita, prima e dopo: gli stessi due momenti di sempre e, dove esiste, il capitolo della Valquieta scena per scena.
-// PORTA=5410 USCITE=cartella [SCENE=a,b] node prove/spigolo-trama.mjs prima|dopo   (serve il gioco acceso; sui Mac lo lancia la regia)
+// PORTA=5410 USCITE=cartella [SCENE=a,b,testi] node prove/spigolo-trama.mjs prima|dopo   (serve il gioco acceso; sui Mac lo lancia la regia)
 // Gioco vero a passo fisso: caso, pilota, camera e misure sono uguali nelle due versioni. Quello che nella vecchia manca si annota e non ferma niente.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -72,6 +72,18 @@ try {
     const persa = Object.values(viste).some((v) => v.persa || !v.triangoli); if (persa && L.prove < 2) { console.log('! grafica persa in', nome, '· riapro e riprovo'); fatte = 99; continue }
     const ok = !persa && q.ok && Object.values(viste).every((v) => !v.fuori.length && v.pronti && !v.sopra && v.qualita === 'ultra'); if (!ok) no++; esiti.push({ nome, ok, prove: L.prove, ...q, viste }); console.log(ok ? '✓' : '✗ NO', nome, JSON.stringify(q), ok ? '' : JSON.stringify(viste)); break
   } catch (e) { no++; esiti.push({ nome, errore: e.message }); console.log('✗ NO', nome, e.message.slice(0, 300)); fatte = 99; break }
+  // le battute sono lunghe quanto serve: qui si misurano tutte, una per una, sui tre schermi e coi tasti della scelta quando ci sono
+  if (versione === 'dopo' && (!solo || solo.includes('testi'))) for (const [m, [width, height]] of Object.entries(MISURE)) {
+    await p.setViewport({ width, height, deviceScaleFactor: 1 }); await new Promise((r) => setTimeout(r, 200)); const T = await p.evaluate(async () => {
+      const { MISSIONI, FINALI } = await import('/src/trama.js'), { EPILOGHI, DOPO } = await import('/src/trama-firma.js'), { PRESENZE } = await import('/src/trama-valquieta.js'), R = __s.S.R.extra.vivi.regia, B = R.box, male = []; let quante = 0, alta = 0; await document.fonts.ready
+      B.classList.remove('radio'); B.classList.add('su', 'scena'); const [nome, testo] = R.r.children
+      for (const c of [...MISSIONI.flatMap((M) => [M.proposta, ...M.tappe.map((t) => t.scena ?? [])]), ...Object.values(FINALI).map((f) => f.scena), ...Object.values(EPILOGHI).map((f) => f.scena), ...[...PRESENZE, ...DOPO].map((q) => q.dice)]) c.forEach((b, i) => {
+        if (!Array.isArray(b)) return; quante++; const S = c[i + 1]?.scelte; nome.textContent = b[0]; testo.textContent = b[1]; B.classList.toggle('conScelta', !!S); R.s.replaceChildren(...(S ?? []).map(([, parole], k) => { const q = document.createElement('button'); q.className = ['no', 'si', 'parla'][k]; q.innerHTML = '<i></i>'; q.append(parole); return q }))
+        const r = R.r.getBoundingClientRect(), tasti = [...R.s.children].map((q) => q.getBoundingClientRect().top), sotto = Math.min(innerHeight, ...tasti); alta = Math.max(alta, r.height / innerHeight); if (r.top < 0 || r.left < 0 || r.right > innerWidth || r.bottom > sotto + 1 || r.height > innerHeight * 0.45) male.push(`${b[1].slice(0, 50)}… alta ${Math.round(r.height)} fino a ${Math.round(r.bottom)} su ${Math.round(sotto)}`)
+      })
+      B.classList.remove('conScelta', 'scena', 'su'); R.s.replaceChildren(); return { quante, alta: +alta.toFixed(2), male } })
+    if (T.male.length) no++; esiti.push({ nome: 'testi-' + m, ok: !T.male.length, ...T }); console.log(T.male.length ? '✗ NO' : '✓', 'testi', m, T.quante, 'battute, la più alta', T.alta, T.male.length, T.male.slice(0, 5).join(' · '))
+  }
 } catch (e) { no++; errori.push('avvio: ' + e.message); console.log('✗ NO avvio', e.message.slice(0, 400)) } finally { await b.close() }
 for (const e of [...new Set(errori)].slice(0, 8)) console.log('ERR', e)
 writeFileSync(join(DOVE, 'esiti.json'), JSON.stringify({ versione, no, errori: [...new Set(errori)], esiti }, null, 1))
