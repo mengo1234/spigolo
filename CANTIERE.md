@@ -94,3 +94,9 @@ Priorità locale estesa a tutti gli NPC. Nelle copie locali già assegnate, rami
 - Pascal atlante, rinforziSagoma in giacche-pista.js. Jason corpi, moduli liberi del corpo vicino. Mencius turchese, prova foto. Restano alla cloud transizioni, movimento folla e prestazioni condivise.
 
 Seguito locale dopo l'identificazione della sciatrice 43. Pascal nella copia edifici passa a codex/mondo-palpebre per il bordo delle palpebre dei due atleti nei moduli liberi. Mencius nella copia natura passa a codex/mondo-varianti per le altre corporature di pista, solo prove/mondo-varianti.mjs e diario. Resta in corso il coordinamento su codex/mondo-npc.
+
+## Proposta per Claude · in attesa di presa in carico
+- Consultare origin/codex/mondo-locale e origin/claude/spigolo-coordinamento oltre a origin/main. Claude pubblicherà la presa in carico sul proprio ramo se disponibile. Fino a conferma è una proposta.
+- Claude segue decisioni, percezione, memoria e gesti individuali degli NPC, cadute e uso dei bastoncini degli NPC. In parallelo può rifinire stazioni, cartelli, tubi, interni, oggetti e caschi nei moduli liberi. Priorità alla prossimità, alle reazioni differenziate e alla protezione dei minori. Bambini e scuola sci mai bersagli.
+- Codex locale prosegue corpo, vestiti, viso, protagonista, presa e polsi del giocatore, lavoro già avviato su panche, rifugi, soccorso, scarponi, natura, verifiche e integrazione locale. Coordinare singole funzioni condivise prima di intervenire. Perimetro cloud invariato come da giro 58.
+- Prima di ogni pezzo pubblicare nel proprio CANTIERE tema, file, funzioni, responsabile, ramo, base e stato. Consegna sul ramo del tema con diario, prove e hash. Una pubblicazione alla volta, verificare stato degli altri prima di procedere.
