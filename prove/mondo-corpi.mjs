@@ -100,6 +100,7 @@ if (!process.argv.includes('--misura')) {
   for (const [zona, m] of Object.entries(esiti)) {
     const orlo = zona.endsWith('/orlo')
     assert(m.lati > 50000, zona)
+    if (zona === 'piumino/spalla') assert(m.corti / m.lati < .006, 'compressione del piumino sotto il braccio')
     assert(m.max < (orlo ? 2.4 : 4.2), zona + ' picco')
     assert(m.doppi / m.lati < (orlo ? .0003 : .025), zona + ' trazione')
     assert(m.corti / m.lati < (orlo ? .016 : .010), zona + ' compressione')
