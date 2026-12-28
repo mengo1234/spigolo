@@ -141,3 +141,24 @@ body:has(#avviso.caduta.su) :is(.cartello, #trickOra, #trickCarta) { visibility:
 body.leva.libero:not([data-leva=tocco]) #guidaBox { bottom: calc(clamp(88px, 11vmin, 150px) + var(--giu)) }
 /* col corpo e di traverso lo spazio è poco: mentre qualcuno parla alla radio tacciono i contatori, vicino a un mezzo tace la meta */
 @media (orientation: landscape) { body:not(.leva):has(#dialogo.radio.su) .pillole, body:not(.leva):has(#guidaBox.su) #nomePista { opacity: 0 } }
+
+/* ───── Fine di un capitolo: l'unica scritta da un bordo all'altro. Una fascia di notte, due fili d'oro, il titolo scolpito ───── */
+.cartello.capitolo { width: 100vw; max-width: none; padding: .9em 8vw 1em; animation-duration: 7.5s } .cartello.capitolo::before { clip-path: none; background: linear-gradient(90deg, transparent, var(--s-oro) 30% 70%, transparent) 0 0 / 100% 2px no-repeat, linear-gradient(90deg, transparent, var(--s-oro) 30% 70%, transparent) 0 100% / 100% 2px no-repeat, linear-gradient(90deg, rgba(15, 21, 31, .5), rgba(15, 21, 31, .92) 14% 86%, rgba(15, 21, 31, .5)) } .cartello.capitolo > b { font-size: 1.7em } .cartello.capitolo > small { font-size: .72em; color: var(--s-oro) }
+
+body:has(.cartello.capitolo) #sci > :is(.alto, .piega, .peso, #minimappa, #nomePista, #impresa, #garaBox), body:has(.cartello.capitolo) :is(#fps, #ricercato) { opacity: 0 } /* sette secondi di montagna e basta */
+
+/* ───── Le stelle dei ricercati: cinque, sulla stessa lastra. Accese sono le luci di una pattuglia ───── */
+body #ricercato { box-sizing: border-box; align-items: center; padding: 5px 9px 6px; background: var(--lastra-s); clip-path: var(--taglio); --s-spenta: rgba(255, 255, 255, .26) }
+body #ricercato i { aspect-ratio: 1; border: 0; border-radius: 0; box-shadow: none; clip-path: none; background: var(--s-spenta); -webkit-mask: var(--g-stella) center / contain no-repeat; mask: var(--g-stella) center / contain no-repeat }
+body #ricercato i.si:nth-child(odd) { background: #8db8ff; animation-name: pattuglia } body #ricercato i.si:nth-child(even) { background: var(--s-rosso); animation-name: pattuglia } @keyframes pattuglia { 0%, 50% { opacity: 1 } 60%, 90% { opacity: .5 } }
+
+/* ───── «Parla»: il tasto c'è solo quando qualcuno ascolta, e lo dice ───── */
+body.leva[data-leva=tocco] #leve .t-parla { border-color: var(--s-info) } body.leva[data-leva=tocco] #leve .t-parla > b { display: block; position: absolute; left: 50%; bottom: calc(100% + 3px); translate: -50% 0; padding: 1px 8px 3px; color: #fff; background: var(--lastra-s); font: 700 15px/1.1 "Barlow Condensed", sans-serif; white-space: nowrap; pointer-events: none } body.leva[data-leva=tocco] #leve .t-parla > b::before { content: "Parla" }
+
+/* ───── Il banco del rifugio e lo zaino: lastre, e gli stessi due cartelli delle scelte. I posti sono in src/locanda.js e src/sacca.js ───── */
+body #locanda .carta { border: 0; border-radius: 0; box-shadow: none; color: #fff; background: linear-gradient(var(--s-oro) 0 5px, transparent 0), var(--lastra-s) } body #locanda .carta b { font-family: "Barlow Condensed", sans-serif } body #locanda .fig svg { color: var(--s-oro) } body #locanda .caro { background: linear-gradient(#5d6a7e 0 5px, transparent 0), var(--lastra-s) }
+body #locanda .casa::before { right: 0; top: 5px; width: 44px; height: 40px; border: 0; border-radius: 0; box-shadow: none; color: #161e2a; background: var(--s-oro) }
+body :is(#locanda, #sacca3) .r > span { border-radius: 0; padding: 3px 12px 5px; background: rgba(255, 255, 255, .14); clip-path: var(--taglio) } body #sacca3 .che .r > span { background: var(--lastra-s) } body :is(#locanda, #sacca3) .r .f { background: #14703a !important } body #locanda .caro .r .p { background: #9d1c14 }
+body #sacca3 .che b { padding: .12em .6em .18em; background: linear-gradient(90deg, var(--s-oro) 0 .3em, transparent calc(.3em + .5px)), var(--lastra-s); clip-path: var(--taglio); text-shadow: none; font-family: "Barlow Condensed", sans-serif } body #sacca3 .giu { border-radius: 0; background: var(--lastra-s); clip-path: var(--taglio) }
+body :is(#locanda, #sacca3) .fai button { border: 0; border-radius: 0; box-shadow: none; padding: 8px 18px 10px; background: linear-gradient(var(--s-info) 0 5px, transparent 0), var(--lastra-s) } body :is(#locanda, #sacca3) .fai .no { clip-path: var(--punta-sx); padding-left: 28px } body :is(#locanda, #sacca3) .fai .si { clip-path: polygon(0 0, calc(100% - .72em) 0, 100% 50%, calc(100% - .72em) 100%, 0 100%); padding-right: 28px; background: linear-gradient(var(--s-bene) 0 5px, transparent 0), var(--lastra-s) } body :is(#locanda, #sacca3) .fai button::before { background: rgba(255, 197, 49, .5) }
+body :is(#locanda, #sacca3) .via { border: 0; border-radius: 0; box-shadow: none; background: var(--lastra-s); clip-path: var(--taglio) } body #locanda .bil { border-radius: 0; border-width: 3px; box-shadow: none } body #locanda .bil i { border-radius: 0 }

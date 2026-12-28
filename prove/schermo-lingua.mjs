@@ -18,7 +18,7 @@ for (const i of new Set([...`${html}\n${codice}`.matchAll(/href=\\?"#(i-[\w-]+)"
 for (const id of new Set([...css.matchAll(/#([a-zA-Z][\w-]*)(?=[\s.,:)>{])/g)].map((m) => m[1]).filter((x) => !/^[0-9a-f]{3,8}$/i.test(x)))) ok(`segnavia.css: #${id} esiste`, fatti.has(id))
 const tipi = new Set([...codice.matchAll(/avviso(?:\?\.)?\((?:[^()]|\([^()]*\))*?, ?'([a-z ]*)', ?\d/g)].flatMap((m) => m[1].split(' ')).filter(Boolean)); tipi.delete('su')
 ok('i tipi di avviso si trovano nel codice', tipi.size >= 5, [...tipi].join(' ')); for (const t of tipi) ok(`avviso «${t}» ha un grado`, t in GRADI || t === 'brava')
-for (const f of ['stile', 'spigolo', 'pulito', 'comandi', 'dialogo', 'blocchi', 'armi']) { const v = leggi(`src/${f}.css`).replace(/\/\*[\s\S]*?\*\//g, '').match(/(?:^|[};])\s*[^{};]*(?:#avviso|#impresa|\.cartello|#dialogo \.\w+|#garaBox|#compito\.|#trickCarta\.su|#trickOra)[^{}:]*\{[^}]*(?:font|padding|background|top|bottom|zoom):/g) ?? []; ok(`${f}.css non ridisegna le comparse`, !v.length, v.map((x) => x.trim().slice(0, 70)).join(' | ')) }
+for (const f of ['stile', 'spigolo', 'pulito', 'comandi', 'dialogo', 'blocchi', 'armi']) { const v = leggi(`src/${f}.css`).replace(/\/\*[\s\S]*?\*\//g, '').match(/(?:^|[};])\s*[^{};]*(?:#avviso|#impresa|\.cartello|#dialogo \.\w+|#garaBox|#compito\.|#trickCarta\.su|#trickOra|#ricercato i|#locanda \.carta|#sacca3)[^{}:]*\{[^}]*(?:font|padding|background|top|bottom|zoom):/g) ?? []; ok(`${f}.css non ridisegna le comparse`, !v.length, v.map((x) => x.trim().slice(0, 70)).join(' | ')) }
 
 // ───── 2. i contrasti, sul caso peggiore: neve al sole o notte dietro la lastra
 const VAR = {}; for (const m of css.slice(0, css.indexOf('body.leva {')).matchAll(/(--[\w-]+):\s*([^;}]+)/g)) VAR[m[1]] ??= m[2].trim()

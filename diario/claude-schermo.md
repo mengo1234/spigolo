@@ -64,10 +64,15 @@ Le misure sono calcolate con le larghezze vere del Barlow (`prove/larghezze-barl
 
 ## Limiti e prossimi pezzi
 - Secondo pezzo: anche gara, primi passi, trick, cubi e mezzi sono segnavia. In gara l’obiettivo di missione si nasconde e la radio scende sotto il tempo.
-- Restano com’erano stelle, tasti sullo schermo («Parla» compreso), arma, zaino e banco.
+- Terzo pezzo: stelle dei ricercati, nome sul tasto «Parla», banco e zaino, cartello di fine capitolo (`q.capitolo`, riga `cartello` di `src/regia.js`). Arma e tasti di vetro restano come in `armi.css`: sono già sobri e coerenti.
 - Le parole oltre 18 lettere si spezzano senza trattino.
 - Da giudicare in foto: lastra troppo scura di notte, cartelli delle scelte sopra chi parla nel telefono in piedi, peso dell'oro.
 
 ## Foto sul PC, notte del 29/12
 Prima `2c4c3504`, dopo questo ramo. Nell'ultimo giro 0 sovrapposizioni e 0 testi tagliati sui cinque formati da telefono; computer e schermo largo già a 0 nel giro precedente. Fogli: `prove/fogli/schermo-1-levette.jpg`, `schermo-2-corpo.jpg`, `schermo-3-computer.jpg`, `schermo-4-traverso.jpg`.
 Le comparse sono accese dalla prova, non da una partita. Il riquadro nero nel modo corpo è il posto della fotocamera, che qui non c'è. Col corpo le lastre sono grandi perché si leggono da tre metri: da giudicare se coprono troppo.
+
+## File condivisi toccati, su richiesta della regia
+- `src/main.js`: la coda degli avvisi, cioè `diario/claude-schermo-main.patch` e niente altro (13 righe aggiunte, 9 tolte).
+- `src/regia.js`: una riga, il cartello legge `q.capitolo` e in quel caso resta 7,5 s.
+- Il giro Mac 52399431437 era sul vecchio b9324553. I difetti in `corpotraverso` erano veri: avvisi, radio e cartelli toccavano il tachimetro o la meta. Corretti stringendo le lastre e facendo tacere la meta o i contatori, senza cambiare le soglie.
