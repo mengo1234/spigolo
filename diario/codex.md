@@ -717,3 +717,7 @@ L'opzione sangue disattivata impedisce la preparazione e il disegno. La disattiv
 ## Incontri facoltativi
 
 A Claude: src/copione.js e src/incontri.js aspettano un comando anche se ci si ferma dopo un urto. src/palco.js proietta il pulsante di src/invito-pista.js sulla persona, con testo diverso per una gara o per chiarire un urto. Rimangono il saluto volontario con la mano e i tasti Parla. Le scene interne alle missioni accettate proseguono come prima. La guida di bordo in src/libero.js rimane solo durante le tappe accettate. In prove/storia.mjs il pilota ora preme Parla. Verifiche mirate in prove/invito-pista.mjs. Da provare su Pixel la leggibilità mentre un rivale si affianca.
+
+## Gara con Volpe
+
+A Claude: solo src/trama.js, ritmo di Volpe da 0,98 a 0,91. Anche sul main d7bb4540 tre prove della Discesa non riuscivano. Nella discesa di verifica a 1.800 m Volpe aveva 137 m di vantaggio pur con una sola porta saltata. Ora sono 55 m, si riesce a metterlo sotto pressione e chi rinuncia all'uovo perde ancora. Nessun cambiamento alle soglie della prova.

@@ -197,7 +197,7 @@ export const MISSIONI = [
         '#vendo', { fa: 'finisci', come: 'venduto' }, '>fine',
         '#corro', ['volpe', 'Come vuoi. Ci vediamo giù.', { g: 'ride', u: 'sornione' }], ['greta', 'Tieni, mettiti questo. È il pettorale 7. Era il mio.', { g: 'petto', u: 'serio' }], ['greta', 'Nell’89 ero io. Dopo quella caduta non ho più sciato.', { g: 'annuisce', u: 'felice', p: 'primo' }],
       ] },
-      { tipo: 'gara', chi: 'volpe', da: 34, a: 2470, bravura: 0.98, molle: 0.94, sbaglia: 0.76, ogni: 54, amp: 7.5, largo: 5, pubblico: true, radio: [[30, 'toni', 'Tienila in lamina, non farla scappare.'], [520, 'toni', 'Adesso spiana. Basso.'], [1100, 'greta', 'Curva lunga a destra. Entra larga, esci stretta.'], [1700, 'toni', 'Questo è il pezzo del quaderno. Lascia correre gli sci.']], urlo: 'Il ginocchio! Aiuto!', perde: 'Ha vinto Volpe' },
+      { tipo: 'gara', chi: 'volpe', da: 34, a: 2470, bravura: 0.91, molle: 0.94, sbaglia: 0.76, ogni: 54, amp: 7.5, largo: 5, pubblico: true, radio: [[30, 'toni', 'Tienila in lamina, non farla scappare.'], [520, 'toni', 'Adesso spiana. Basso.'], [1100, 'greta', 'Curva lunga a destra. Entra larga, esci stretta.'], [1700, 'toni', 'Questo è il pezzo del quaderno. Lascia correre gli sci.']], urlo: 'Il ginocchio! Aiuto!', perde: 'Ha vinto Volpe' },
       { se: (x) => x.arrivo === 'corda', finale: 'corda' }, { finale: 'oro' },
     ], premio: { monete: 200 } },
 ]
