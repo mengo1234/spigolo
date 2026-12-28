@@ -1,10 +1,18 @@
-# tredicesimo giro: il processore posto per posto, con le rocce a righe e senza riletture; ogni posto tre volte, conta l'ultima
 # apre ultra
-G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra APRE=ultra
-due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
-case $GRUPPO in
-1) POSTI=festa,festa,festa due $G conti x;;
-2) POSTI=stazione,stazione,stazione due $G conti x;;
-3) POSTI=bosco,bosco,bosco due $G conti x;;
-4) POSTI=veloce,veloce,veloce due $G conti x;;
+set -eu
+export PORTA=5410 PASSO_FISSO=1
+D=prove/uscite/fluido
+node prove/giro-fluido.mjs chiudi
+case "$GRUPPO" in
+1) SPECIE=cervo; METRI=60; PROVA=avventura;;
+2) SPECIE=aquila; METRI=60; PROVA=salite;;
+3) SPECIE=cervo; METRI=150; PROVA=fiato;;
+4) SPECIE=aquila; METRI=150; PROVA=comandi;;
 esac
+export METRI SPECIE
+errore=0
+node prove/fauna57-film.mjs >"$D/film.log" 2>&1 || errore=1
+tail -15 "$D/film.log"|cut -c1-160
+node "prove/$PROVA.mjs" >"$D/$PROVA.log" 2>&1 || errore=1
+tail -8 "$D/$PROVA.log"|cut -c1-154
+exit "$errore"
