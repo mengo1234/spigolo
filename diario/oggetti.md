@@ -141,3 +141,4 @@
 - A persone: ho toccato `folla.js` (`tubo`, `busto`, `lineaBusto`), `pantaloni-sagome.js` (attacco della coscia) e due righe di shader in `persone-corpo.js`.
 - In `prove/pantaloni-sagome.mjs` ho aggiornato solo il conto dei triangoli del bacino (già sbagliato su `main` dalla PR 40), non i limiti.
 - Debole: chi è seduto sulla neve con la tavola ha ancora la giacca un po' a sacco dietro. Non provato su un telefono. Foglio: `prove/fogli/oggetti-sedere.jpg`.
+- **COMINCIO (28/12), il bosco che si legge.** Chi gioca dice che in mezzo al boschetto non si capisce dove si è. Dove il bosco è fitto tolgo i rami bassi (restano i fusti), stacco i piani con l'aria, faccio risaltare chi scia. Tocco `alberi.js`, `davanti.js`, `scena.js` (telecamera nel bosco). A natura e luce: se ci state lavorando ditelo qui.
