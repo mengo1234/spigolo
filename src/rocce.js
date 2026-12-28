@@ -88,10 +88,12 @@ export function stampi(mondo, dati, forme, quanti) {
 const T = 80, N = 13   // riquadri di 80 m come i massi; tredici numeri per affioramento: x, y, z, misura, giro, inclinazione, forma, pendenza x, pendenza z, quota della neve, tre curvature (la neve al piede segue il dosso, non un piano)
 export const AFFIORAMENTI = {
   /** Gli affioramenti di un riquadro: dove il rilievo vero e' roccia, sui salti ripidi e sulle creste. Mai sulle piste, sulle strade, sotto le funi. */
-  affiora(i, j) {
+  affiora(i, j) { const L = this.affioraPiano(i, j); let q; while (!(q = L.next()).done); return q.value },
+  /** Lo stesso, una riga per volta: un riquadro intero di roccia fitta fermava il gioco per decine di millisecondi. */
+  *affioraPiano(i, j) {
     const chiave = j * 4096 + i; let f = this.affioraPer.get(chiave); if (f) return f
     const ap = this.ap, out = [], P = 6.4, x0 = i * T, z0 = j * T, p = {}, h = (a, b) => ap.altezza(a, b)
-    for (let cz = Math.floor(z0 / P); cz * P < z0 + T; cz++) for (let cx = Math.floor(x0 / P); cx * P < x0 + T; cx++) {
+    for (let cz = Math.floor(z0 / P); cz * P < z0 + T; cz++, yield) for (let cx = Math.floor(x0 / P); cx * P < x0 + T; cx++) {
       const x = (cx + 0.15 + 0.7 * caso(cx + 13, cz + 5)) * P, z = (cz + 0.15 + 0.7 * caso(cz + 41, cx + 3)) * P
       if (x < x0 || z < z0 || x >= x0 + T || z >= z0 + T) continue
       const u = Math.round((x - this.x0) / this.p), v = Math.round((z - this.z0) / this.p); if (u < 3 || v < 3 || u >= this.w - 3 || v >= this.h - 3) continue
@@ -122,9 +124,9 @@ export const AFFIORAMENTI = {
   /** Rimette gli affioramenti attorno a (x, z): i riquadri nuovi si calcolano a piccoli sorsi. */
   aggiornaAffioramenti(x, z, tutto) {
     if (!this.scogli) return
-    const R = NATURA.affioramenti, V = NATURA.massiVicini, A = this.giroPietre; if (tutto || Math.hypot(x - A.x, z - A.z) > 18) { A.x = x; A.z = z; A.rifai = true; A.coda = []; const m = Math.ceil(R / T), a = Math.floor(x / T), b = Math.floor(z / T); for (let j = b - m; j <= b + m; j++) for (let i = a - m; i <= a + m; i++) { const d = Math.hypot((i + 0.5) * T - x, (j + 0.5) * T - z); if (d < R + 57 && !this.affioraPer.has(j * 4096 + i)) A.coda.push([d, i, j]) } A.coda.sort((p, q) => q[0] - p[0]) }
-    const t0 = performance.now(); let nuovi = 0; while (A.coda.length && (tutto ? A.coda.at(-1)[0] < 420 : performance.now() - t0 < 1.2)) { const [, i, j] = A.coda.pop(); this.affiora(i, j); nuovi++ }
-    if (nuovi) A.nuovi += nuovi; if (!A.rifai && !(A.nuovi && (!A.coda.length || A.nuovi > 60))) return
+    const R = NATURA.affioramenti, V = NATURA.massiVicini, A = this.giroPietre; if (A.x > 1e8) A.lavoro = null; if (tutto || Math.hypot(x - A.x, z - A.z) > 18) { A.x = x; A.z = z; A.rifai = true; A.coda = []; const m = Math.ceil(R / T), a = Math.floor(x / T), b = Math.floor(z / T); for (let j = b - m; j <= b + m; j++) for (let i = a - m; i <= a + m; i++) { const d = Math.hypot((i + 0.5) * T - x, (j + 0.5) * T - z); if (d < R + 57 && !this.affioraPer.has(j * 4096 + i)) A.coda.push([d, i, j]) } A.coda.sort((p, q) => q[0] - p[0]) }
+    const t0 = performance.now(); let nuovi = 0; while ((A.lavoro || A.coda.length) && (tutto ? A.lavoro || A.coda.at(-1)[0] < 420 : performance.now() - t0 < 1.2)) { if (!A.lavoro) { const [, i, j] = A.coda.pop(); A.lavoro = this.affioraPiano(i, j) } if (A.lavoro.next().done) { A.lavoro = null; nuovi++ } }
+    if (nuovi) A.nuovi += nuovi; if (!A.rifai && !(A.nuovi && (!A.coda.length && !A.lavoro || A.nuovi > 60))) return
     A.rifai = false; A.nuovi = 0; const n = new Uint16Array(9), o = new THREE.Object3D()
     for (let j = Math.floor((z - R) / T); j <= Math.floor((z + R) / T); j++) for (let i = Math.floor((x - R) / T); i <= Math.floor((x + R) / T); i++) {
       const f = this.affioraPer.get(j * 4096 + i); if (!f) continue
