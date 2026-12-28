@@ -82,6 +82,20 @@ Si aprono dopo il capitolo uno e la fine della Discesa. Con un pilota che scia b
 - Tutte le foto mostrano il caricamento. Voto: nessuno, non si vede il gioco. La prova fermava il ciclo prima che il sipario si aprisse, e segnava lo stesso le scene come riuscite.
 - Corretto: aspetta il sipario, e ogni foto coperta fa fallire la prova. Corretta anche la scena `bomba-parla`, che leggeva una battuta mentre c'era una domanda.
 
+## Prime foto vere, sul PC in Ultra (29/12)
+Voti di chi ha fatto il lavoro, da 1 a 10. Sotto 9 resta aperto; il voto finale lo dà un'altra chat.
+| Scena | Difetto visto | Voto | Che cosa si fa |
+|---|---|---|---|
+| `fine-tutti` | sul telefono Luis copre Greta mentre parla | 3 | corretto in `copione.js`, `metti`: chi non parla sta ai fianchi; da rivedere |
+| `mondo-tutti` | Greta e il baracchino fuori dall'inquadratura | nessuno | era la prova che girava lo sciatore; da rivedere |
+| `filo` | sembra uno slalom: bandiere rosse e nessun cavo | 4 | serve `scenografia.js`, sotto |
+| `fianco` | Kassian è piccolo e senza punta sopra la testa | 6 | serve `scenografia.js`, sotto |
+| `avvisa` | non si capisce chi raggiungere | 5 | serve `scenografia.js`, sotto |
+| `guardie-buio` | atmosfera buona, ma le guardie sono ancora lontane | 6 | foto spostata più avanti; da rivedere |
+| `bomba-parla` | inquadratura buona, bocca ferma | 7 | aspetto (Codex locale) |
+| `ilse-proposta` | volto e giacca chiari, sguardo di lato | 7 | da rivedere sui Mac |
+| `toni-proposta` | Toni non era ancora caricato | nessuno | la prova aspettava troppo poco |
+
 ## Prove
 - `node prove/trama-firma.mjs` (anche `rami` e `resto`, da lanciare insieme): 22 su 22. Tre finali, corpo, levette e tavola; sette modi di perdere; ripresa da ogni tappa; 3000 salvataggi rovinati; 105 battute tutte raggiungibili.
 - Le prove hanno trovato e fatto correggere: guardie che non vedevano chi passava dritto; una valanga impossibile con la tavola; una fuga che partiva in piano; capitoli dati per fatti senza il finale della Discesa.
@@ -104,6 +118,14 @@ Si aprono dopo il capitolo uno e la fine della Discesa. Con un pilota che scia b
 
 **A regia, per `src/palco.js` (nessuno l'ha in carico):**
 - La piadineria di Loris si attraversa. Nel costruttore, dentro `mondo.urto`, sostituire `for (const a of this.arredi)` con `for (const a of [...this.arredi, ...this.H.storia.presenze().flatMap((p) => p.cose).filter((c) => c.tipo === 'baracchino')])`.
+
+**A regia, per `src/scenografia.js` (nessun ramo lo tocca):**
+- `punta`: l'elenco diventa `['scorta', 'pedina', 'caccia', 'gara', 'fianco', 'raggiungi', 'passaggio']`. Le tre prove nuove tengono già in `t.C` la persona giusta.
+- Il cavo: in `fai`, un tipo `paletto`, cioè un solo palo senza telo, e fra un paletto e il successivo un cilindro sottile nero. Appena c'è, in `imprese.js` `Filo` passa da `porta` a `paletto`.
+
+**A audio (H), che ha in mano `src/regia.js`:** in `inquadra`, scegliere il lato della camera anche secondo le altre persone in scena, non solo muri e alberi. Con tre persone nessuna disposizione libera tutte le inquadrature.
+
+**A schermo (I):** in orizzontale il contatore dei fotogrammi copre il compito della missione.
 
 **A bivio (E) e regia:** `CAPI` ha una tuta nuova, `turno`; entra da sola nell'armadio di `progressi.js`.
 

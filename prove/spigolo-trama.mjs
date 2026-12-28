@@ -15,14 +15,15 @@ const SCENE = {
   ascolto: { m: 'ronzio', tipo: 'ascolto', s: 60 }, 'thea-incontro': { m: 'ronzio', scena: 2, riga: 0 }, fianco: { m: 'fianco', tipo: 'fianco', s: 120 }, 'kassian-zaino': { m: 'fianco', scena: 2, scelta: 1 },
   'nastro-scelta': { m: 'nastro', scena: 0, scelta: 1 }, leggero: { m: 'nastro', tipo: 'leggero', s: 120, nastro: 1 }, fuga: { m: 'nastro', tipo: 'fuga', s: 90, nastro: 0 }, 'ilse-firma': { m: 'nastro', scena: 4, nastro: 1, riga: 5 },
   'mondo-loris': { chi: 'loris', nastro: 0 }, 'mondo-thea': { chi: 'thea', nastro: 1 }, 'loris-saluto': { chi: 'loris', nastro: 0, parla: 1 },
-  'giacca-scelta': { m: 'giacca', scena: 1, scelta: 1 }, filo: { m: 'giacca', tipo: 'filo', s: 130 }, 'guardie-buio': { m: 'ufficio', tipo: 'passaggio', s: 75 }, 'thea-ottobre': { m: 'ufficio', scena: 2, riga: 3 },
+  'giacca-scelta': { m: 'giacca', scena: 1, scelta: 1 }, filo: { m: 'giacca', tipo: 'filo', s: 130 }, 'guardie-buio': { m: 'ufficio', tipo: 'passaggio', s: 112 }, 'thea-ottobre': { m: 'ufficio', scena: 2, riga: 3 },
   avvisa: { m: 'versante', tipo: 'raggiungi', s: 40 }, 'loris-neve': { m: 'versante', scena: 2, scelta: 1 }, 'ilse-giovedi': { m: 'versante', scena: 2, di: 'ilse' }, 'kassian-magazzino': { m: 'squadra', scena: 1, riga: 0 },
   'firma-fuga': { m: 'firma', tipo: 'fuga', s: 90 }, 'firma-scelta': { m: 'firma', scena: 2, scelta: 1 }, 'fine-zero': { m: 'firma', scena: 2, fine: 'zero', riga: 2 }, 'fine-sette': { m: 'firma', scena: 2, fine: 'sette', riga: 0 }, 'fine-tutti': { m: 'firma', scena: 2, fine: 'tutti', riga: 1 },
   'mondo-zero': { chi: 'ilse', epilogo: 'zero' }, 'mondo-sette': { chi: 'sepp', epilogo: 'sette' }, 'mondo-tutti': { chi: 'greta', epilogo: 'tutti' },
 }
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const solo = process.env.SCENE?.split(','), esiti = [], errori = []; let no = 0 // SCENE=filo,fuga: solo quelle
-try {
+/** Una pagina nuova col gioco in pista e fermo: serve all'inizio e ogni volta che la scheda grafica cede. */
+async function apri() {
   const p = await b.newPage(); p.setDefaultNavigationTimeout(150000); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 1 })
   p.on('pageerror', (e) => errori.push(e.stack?.split('\n').slice(0, 4).join(' | ') ?? String(e)))
   await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo && document.body.dataset.schermo==='casa'", { timeout: 200000 })
@@ -45,23 +46,32 @@ try {
       else if (C.m) {
         const i = C.scena ?? g.M.tappe.findIndex((t) => t.tipo === C.tipo); vai(g); passo(fermo()); T.ora = { id, tappa: i, s: 300, arrivo: null }; H.storia.parte(g, i)
         if (C.tipo) { const da = H.storia.ora.t.s; for (let n = 0; n < 60 * 90 && H.storia.ora?.t && H.storia.ora.t.s - da < C.s; n++) passo(sciatore(H, S, true)); ok = !!H.storia.ora?.t } else { if (C.fine) H.dialogo = null, H.dopo = null, H.storia.finale(C.fine); ok = battute(C) }
-      } else { const q = H.storia.presenze().find((p) => p.Q.chi === C.chi); vai({ x: q.x, z: q.z, tx: q.cose[0].tx, tz: q.cose[0].tz }, C.parla ? 5 : 16); for (let n = 0; n < 60; n++) passo(fermo()); if (C.parla) { H.salutaPresenza(); ok = battute({ riga: 0 }) } }
+      } else { const q = H.storia.presenze().find((p) => p.Q.chi === C.chi); vai({ x: q.x, z: q.z, tx: q.cose[0].tx, tz: q.cose[0].tz }, C.parla ? 5 : 16); for (let n = 0; n < 60; n++) { d.trattieni = true; d.v = 0; passo({ ...fermo(), lato: 0 }) } // di traverso si girerebbe, e nella foto non ci sarebbe nessuno
+        if (C.parla) { H.salutaPresenza(); ok = battute({ riga: 0 }) } }
       const t = H.storia.ora?.t; return { ok, riga: H.dialogo?.riga?.testo, scelte: H.dialogo?.scelta?.opzioni.map((o) => o.parole), compito: t?.compito?.()?.testo, a: t && Math.round(t.s), dove: [d.x, d.z].map((v) => +v.toFixed(1)), chi: H.tutte().filter((c) => Math.hypot(c.x - d.x, c.z - d.z) < 60).map((c) => c.chi.id) }
     }
     window.__foto = async () => {
-      sc.dimensiona(); S.R.extra.guida.spento = !!H.dialogo; S.R.extra.segnali.zitti = !!(H.dialogo || H.storia.ora); const da = performance.now(), A = vivi.compagnia; sc.passo(0.016, vivi.inPiedi(posa(), H.dialogo ? 1 : 0.016)); while (performance.now() - da < 25000 && [...A.attori.values()].some((a) => !a.pronto)) await new Promise((r) => setTimeout(r, 100))
+      document.getElementById('avviso')?.classList.remove('su'); { const f = document.getElementById('fps'); if (f) f.style.display = 'none' } /* a ciclo fermo il contatore mostra numeri vecchi: qualità e triangoli veri stanno in esiti.json */ sc.dimensiona(); S.R.extra.guida.spento = !!H.dialogo; S.R.extra.segnali.zitti = !!(H.dialogo || H.storia.ora); const da = performance.now(), A = vivi.compagnia; sc.passo(0.016, vivi.inPiedi(posa(), H.dialogo ? 1 : 0.016)); while (performance.now() - da < 60000 && [...A.attori.values()].some((a) => !a.pronto)) await new Promise((r) => setTimeout(r, 100))
       for (let i = 0; i < 10; i++) vivi.fotogramma(sc.c, (vivi.tPrima ?? 0) + 0.05); vivi.regia.mostra(H.dialogo, null, vivi.voce, () => {}); sc.passo(0.016, vivi.inPiedi(posa(), H.dialogo ? 1 : 0.016)); disegna(0.016); sc.r.getContext().finish(); await new Promise((r) => setTimeout(r, 250)); sc.passo(0.016, vivi.inPiedi(posa(), H.dialogo ? 1 : 0.016)); disegna(0.016)
       const fuori = [...document.querySelectorAll('#dialogo.scena .riga, #dialogo.conScelta .scelte button, #impresa.su')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) }).map((e) => e.className || e.id)
       const sopra = [[0.5, 0.35], [0.2, 0.2], [0.8, 0.5]].map(([x, y]) => document.elementFromPoint(innerWidth * x, innerHeight * y)?.closest('#attesa')).some(Boolean) || document.body.dataset.schermo !== 'sci' || document.body.classList.contains('sipario')
-      return { sopra, qualita: sc.scelta, livello: sc.regola?.tacca, disegni: sc.r.info.render.calls, triangoli: sc.r.info.render.triangles, fuori, pronti: [...A.attori.values()].every((a) => a.pronto) }
+      return { sopra, persa: sc.r.getContext().isContextLost(), qualita: sc.scelta, livello: sc.regola?.tacca, disegni: sc.r.info.render.calls, triangoli: sc.r.info.render.triangles, fuori, pronti: [...A.attori.values()].every((a) => a.pronto) }
     }
   })
-  for (const [nome, C] of Object.entries(SCENE).filter(([n]) => !solo || solo.includes(n))) try {
+  return p
+}
+try {
+  let p = await apri(), fatte = 0
+  const lista = Object.entries(SCENE).filter(([n]) => !solo || solo.includes(n)).map(([nome, C]) => ({ nome, C, prove: 0 }))
+  for (const L of lista) for (const { nome, C } = L; ;) try {
+    if (fatte >= 10) { await p.close(); p = await apri(); fatte = 0 } // memoria pulita ogni dieci scene: dopo una ventina il Mac perdeva la grafica
+    L.prove++; fatte++
     await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 1 }); const q = await p.evaluate((c) => window.__scena(c), C), viste = {}
-    if (q.manca) { esiti.push({ nome, manca: true }); console.log('–', nome, 'manca in questa versione'); if (versione === 'dopo') no++; continue }
+    if (q.manca) { esiti.push({ nome, manca: true }); console.log('–', nome, 'manca in questa versione'); if (versione === 'dopo') no++; break }
     for (const [m, [width, height]] of Object.entries(MISURE)) { await p.setViewport({ width, height, deviceScaleFactor: 1 }); await new Promise((r) => setTimeout(r, 150)); viste[m] = await p.evaluate(() => window.__foto()); await p.screenshot({ path: join(DOVE, `${nome}-${m}.jpg`), type: 'jpeg', quality: 88 }) }
-    const ok = q.ok && Object.values(viste).every((v) => !v.fuori.length && v.pronti && !v.sopra && v.qualita === 'ultra'); if (!ok) no++; esiti.push({ nome, ok, ...q, viste }); console.log(ok ? '✓' : '✗ NO', nome, JSON.stringify(q), ok ? '' : JSON.stringify(viste))
-  } catch (e) { no++; esiti.push({ nome, errore: e.message }); console.log('✗ NO', nome, e.message.slice(0, 300)) }
+    const persa = Object.values(viste).some((v) => v.persa || !v.triangoli); if (persa && L.prove < 2) { console.log('! grafica persa in', nome, '· riapro e riprovo'); fatte = 99; continue }
+    const ok = !persa && q.ok && Object.values(viste).every((v) => !v.fuori.length && v.pronti && !v.sopra && v.qualita === 'ultra'); if (!ok) no++; esiti.push({ nome, ok, prove: L.prove, ...q, viste }); console.log(ok ? '✓' : '✗ NO', nome, JSON.stringify(q), ok ? '' : JSON.stringify(viste)); break
+  } catch (e) { no++; esiti.push({ nome, errore: e.message }); console.log('✗ NO', nome, e.message.slice(0, 300)); fatte = 99; break }
 } catch (e) { no++; errori.push('avvio: ' + e.message); console.log('✗ NO avvio', e.message.slice(0, 400)) } finally { await b.close() }
 for (const e of [...new Set(errori)].slice(0, 8)) console.log('ERR', e)
 writeFileSync(join(DOVE, 'esiti.json'), JSON.stringify({ versione, no, errori: [...new Set(errori)], esiti }, null, 1))

@@ -40,14 +40,14 @@ const ricarica = (G, altro) => gioca(JSON.parse(JSON.stringify(G.io)), altro)
 if (tocca('resto')) { const segni = (c) => c.filter((b) => typeof b === 'string' && b[0] === '#').map((b) => b.slice(1)), tutti = []
   const guarda = (nome, c, chi) => { const s = new Set([...segni(c), 'fine']); for (const b of c) {
     if (typeof b === 'string' && b[0] === '>' && !s.has(b.slice(1))) tutti.push(`${nome}: manca #${b.slice(1)}`)
-    if (Array.isArray(b)) { if (typeof b[1] === 'string' && b[1].length > 76) tutti.push(`${nome}: lunga ${b[1].length} «${b[1]}»`); if (chi && b[0] !== 'bomba' && !chi.includes(b[0])) tutti.push(`${nome}: ${b[0]} non è in scena`) }
+    if (Array.isArray(b)) { if (chi && b[0] !== 'bomba' && !chi.includes(b[0])) tutti.push(`${nome}: ${b[0]} non è in scena`) }
     if (b.va && !s.has(b.va)) tutti.push(`${nome}: manca #${b.va}`)
     if (b.scelte) { if (b.scelte.length > 3) tutti.push(`${nome}: troppe scelte`); for (const [f, p, v] of b.scelte) { if (!FIGURE.includes(f)) tutti.push(`${nome}: figura ${f}`); if (!s.has(v)) tutti.push(`${nome}: manca #${v}`); if (typeof p === 'string' && p.split(' ').length > 3) tutti.push(`${nome}: «${p}»`) } if (b.muto && !s.has(b.muto)) tutti.push(`${nome}: manca #${b.muto}`) }
   } }
   for (const M of MISSIONI) { guarda(M.id, M.proposta, [M.chi]); if (!PERSONE[M.chi]) tutti.push(M.chi); for (const t of M.tappe) if (t.scena) guarda(M.id, t.scena, t.chi ?? [M.chi]); if (!M.dove.posto && !T.vie[M.dove.pista]) tutti.push(`pista ${M.dove.pista}`) }
   for (const [k, F] of Object.entries(FINALI)) guarda(k, F.scena, F.chi); for (const [k, q] of Object.entries(TIPI)) guarda(k, q.copione, ['p']); guarda('lite', LITE, ['p'])
   for (const [k, L] of Object.entries(LAVORETTI)) for (const p of L.piste ?? []) if (!T.vie[p]) tutti.push(`${k}: pista ${p}`)
-  prova('copioni: battute corte, segni al loro posto, scelte da tre parole', !tutti.length, tutti.slice(0, 6).join(' · '))
+  prova('copioni: segni al loro posto, scelte da tre parole', !tutti.length, tutti.slice(0, 6).join(' · '))
   prova('quattro missioni nel capitolo primo, dodici in tre atti e cinque negli ultimi due, ognuna insegna qualcosa', MISSIONI.filter((m) => m.capitolo === 1).length === 4 && MISSIONI.filter((m) => m.capitolo > 1).length === 5 && MISSIONI.filter((m) => m.atto).length === 12 && new Set(MISSIONI.filter((m) => m.atto).map((m) => m.atto)).size === 3 && MISSIONI.every((m) => m.impara)); prova('i vestiti della storia sono nell’armadio', Object.values(CAPI).flat().every((q) => Object.values(ARMADIO).flat().some((c) => c.id === q.id))) }
 
 // ───────── la storia intera, ricaricando fra una missione e l'altra

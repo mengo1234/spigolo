@@ -32,10 +32,11 @@ export class Copione {
     this.metti(persone, giraTi); this.dialogo = new Dialogo(copione, { persone, x, tu: this.d }); this.dopo = poi; this.cenni.azzera?.()
     if (this.dialogo.finito) this.chiudi() // un copione vuoto passa subito oltre
   }
-  /** Chi parla ti sta davanti, a portata di voce; gli altri un passo di lato, girati verso di voi. */
+  /** Chi parla ti sta davanti, a portata di voce; gli altri ai vostri fianchi, girati verso di voi. */
   metti(persone) {
-    const d = this.d, sx = Math.sin(d.rotta), cx = -Math.cos(d.rotta); Object.values(persone).forEach((C, i) => {
-      const avanti = i ? 2.5 : 1.95, lato = i ? (i % 2 ? 1.25 : -1.25) : 0.25; if (C.fa === 'scia') C.fa = 'fermo'
+    const d = this.d, sx = Math.sin(d.rotta), cx = -Math.cos(d.rotta); Object.values(persone).forEach((C, i, tutti) => {
+      const soli = tutti.length < 2, avanti = i ? 1.4 : soli ? 1.95 : 2.1, lato = i ? (i % 2 ? 2.5 : -2.5) : soli ? 0.25 : 0; // a ventaglio: più stretti, nei primi piani uno copriva l'altro
+      if (C.fa === 'scia') C.fa = 'fermo'
       C.x = d.x + sx * avanti - cx * lato; C.z = d.z + cx * avanti + sx * lato; C.via = null; C.v = 0; C.spigolo = 0; C.rotta = Math.atan2(d.x - C.x, -(d.z - C.z)); C.gira = null; C.guarda = 'tu'; C.gesto = null; C.y = null; if (!this.comparse.includes(C)) this.comparse.push(C)
     })
   }
