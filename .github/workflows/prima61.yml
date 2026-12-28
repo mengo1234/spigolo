@@ -1,0 +1,52 @@
+name: Continuità dei movimenti
+on:
+  push:
+    branches: ['codex/mac-prima61']
+permissions:
+  contents: read
+jobs:
+  misura:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        scena: [prima]
+    env:
+      AZIONE: ${{ matrix.scena }}
+      PORTA: 5410
+      ANGOLO: metal
+      CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+      PASSO_FISSO: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          npm ci --no-audit --no-fund
+          mkdir -p resoconto
+          npx vite --port 5410 --strictPort >resoconto/vite.log 2>&1 &
+          for n in {1..30}; do curl -fsS http://127.0.0.1:5410/ >/dev/null 2>&1 && break; sleep 1; done
+          esito=0
+          verifica() {
+            nome="$1"
+            shift
+            node "prove/$nome.mjs" "$@" >"resoconto/$nome.log" 2>&1 || esito=1
+          }
+          case "$AZIONE" in
+            pista) verifica avventura; verifica fiato; verifica salite;;
+            comandi) verifica comandi pad tocco tasti;;
+            prima) verifica film61;;
+          esac
+          for f in resoconto/*.log; do tail -5 "$f" |cut -c1-144;done
+          exit "$esito"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: movimento-${{ matrix.scena }}
+          path: |
+            resoconto
+            prove/uscite/fluido/film61
