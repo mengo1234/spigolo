@@ -67,3 +67,20 @@ Strumenti nuovi: `prove/avvio-pc.mjs` (entra in pista da solo e dice se cade; `S
 - **Due campioni invece di quattro con l'upscaling**: 0-18% in meno, ma sui rami compare una retina di puntini. Scartato.
 - **Upscaling, ms della scheda sul Mac in 2K** (spento / qualità / prestazioni): Alta bosco 137 / 98 / 82, Alta paese 62 / 56 / 35, Media bosco 88 / 81 / 68, Media paese 37 / 34 / 30. Alta con «Prestazioni» costa circa come Media piena.
 - Sul PC di casa Google Drive teneva 19 GB (memoria del PC: 16): in pista 1-5 fps, contro 6-23 con la memoria più libera.
+
+## 28 dicembre: Ultra sul PC di casa (GPD, Radeon 890M)
+
+**Il freno vero.** Mentre il gioco gira la scheda sta a 600 MHz (il suo minimo; al massimo ne fa circa 2900) e tutto il chip consuma 14-15 W, attaccato alla corrente. A vuoto fa 2,3-2,9 TFLOPS su circa 5,9. Il profilo di Motion Assistant dice 28 W, ma il programma non è aperto. Dei 32 GB di memoria 16 sono riservati alla scheda e al resto resta poco: 0,6-1,1 GB liberi durante le misure.
+
+**Fatto.**
+- `src/coperti.js`: si chiede alla scheda quali cose sono coperte da case, alberi e dossi, e quelle non si disegnano (solo per l'occhio; ombre e specchi no). Nel bosco 160-175 maglie, in pista veloce fino a 227, in paese circa 40. A coppie nel bosco: scheda -10 ms, processore -3,3 ms; in paese e alla Saxner dentro il rumore. Immagine confrontata in movimento, 24 fotogrammi per posto: uguale al rumore, tranne un fotogramma con 61 punti su 921.600.
+- `Respiro` in `src/risoluzione.js`, upscaling «Automatico» e «45 fps»: ombre, alberi e luci restano quelli del livello, cambia solo quanti punti si calcolano prima di ricostruire l'immagine, fra tutti e metà per lato. «Automatico» lo accende solo con Ultra o Estrema scelte a mano su una scheda integrata da PC. I vecchi «spento» salvati diventano «Automatico» una volta sola.
+
+| Ultra, 2560×1440 | fps prima | fps dopo | scheda ms | processore ms |
+|---|---|---|---|---|
+| Saxner | 8,8 | 21,2 | 106 → 41 | 33 → 26 |
+| bosco | 5,5 | 14,1 | 190 → 66 | 35 → 20 |
+
+I «dopo» sono alla riduzione massima (1280×720 ricostruiti a 2560×1440): chi scia è un filo più morbido. I 45 a questa potenza non ci sono.
+
+**Provato e scartato.** Un campione solo per punto con i bordi tirati a sorte a ogni fotogramma: nel bosco nessun guadagno (±4 ms, dentro il rumore) e la retina di puntini si vede ancora sulla neve dei rami.

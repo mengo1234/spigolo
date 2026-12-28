@@ -33,7 +33,11 @@ export class DiscesaLibera extends Discesa {
     dt = Math.min(dt, 0.05)
     if (this.trattieni) { this.trattieni = false; this.v = 0; this.spigolo *= 0.9; return } // al cancelletto di partenza
     // Mentre freni di traverso gli sci puntano da una parte e tu scivoli ancora dall'altra: `corsa` è dove vai.
-    if (this.corsa !== undefined) { this.rotta = this.corsa; this.corsa = undefined }
+    if (this.corsa !== undefined) {
+      if (this.caduta) this.caduta.direzione ??= this.corsa
+      else this.rotta = this.corsa
+      this.corsa = undefined
+    }
     if (equilibrio(this, frenando(this) ? null : m, dt)) return this.scivola(dt)
     leggiFreno(this, m, dt)
     const M = this.mondo, piega = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : m.piega ?? 45) : 45
@@ -100,7 +104,8 @@ export class DiscesaLibera extends Discesa {
 
 DiscesaLibera.prototype.scivola = function (dt) {
   aTerra(this, dt)
-  const x0 = this.x, z0 = this.z, x = x0 + Math.sin(this.rotta) * this.v * dt, z = z0 - Math.cos(this.rotta) * this.v * dt
+  const direzione = this.caduta?.direzione ?? this.rotta
+  const x0 = this.x, z0 = this.z, x = x0 + Math.sin(direzione) * this.v * dt, z = z0 - Math.cos(direzione) * this.v * dt
   if (this.mondo.urti) { this.x = x; this.z = z; if (this.mondo.urti.sciatore(this, x0, z0)) { this.v = 0; this.x = x0; this.z = z0 } }
   else if (this.mondo.urto(x, z)) this.v = 0; else { this.x = x; this.z = z }
   this.mondo.barriere?.ferma(this, x0, z0, dt)

@@ -11,6 +11,11 @@ const LEGGERO = [11, 11, 14, 9, 9, 5.5, 2.2, 2.2, 1.2, 1.2, 7, 7, 3.5, 3.5].map(
 const OSSA = [[AS, AD], [AS, VI], [AD, VI], [SS, SD], [SS, VI], [SD, VI], [SS, GS], [SD, GD], [GS, MS], [GD, MD], [AS, KS], [AD, KD], [KS, CS], [KD, CD]]
 const LIMITI = [[AS, SS, .80, 1.04], [AD, SD, .80, 1.04], [AS, SD, .82, 1.05], [AD, SS, .82, 1.05], [TE, SS, .84, 1.20], [TE, SD, .84, 1.20], [TE, VI, .90, 1.01], [KS, KD, -.17], [CS, CD, -.15], [MS, MD, -.15], [MS, VI, -.21], [MD, VI, -.21], [GS, VI, -.20], [GD, VI, -.20], [KS, SS, -.36], [KD, SD, -.36], [CS, AD, -.32], [CD, AS, -.32], [MS, TE, -.17], [MD, TE, -.17]]
 const caso = (n) => { const x = Math.sin(n * 91.7 + 47.3) * 43758.5453; return x - Math.floor(x) }, liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+// L'IK parte dall'ultimo orientamento dell'arto. Se ripartisse ogni volta
+// dal riposo, allineandosi all'asse opposto potrebbe ruotare di mezzo giro
+// anche se la punta del guanto si è spostata solo di pochi millimetri.
+const ARTI = ['L', 'R'].flatMap(l => ['UpperArm', 'Forearm', 'Thigh', 'Calf'].map(o => l + '_' + o))
+const ESTREMI = ['L_Hand', 'R_Hand', 'L_Foot', 'R_Foot']
 const u = new Vector3(), v = new Vector3(), w = new Vector3(), M = new Matrix4(), qa = new Quaternion(), qb = new Quaternion(), qc = new Quaternion(), uno = new Quaternion()
 /** L'orientamento di un pezzo di busto: sinistra, destra e un punto sopra (o sotto, se verso = -1). */
 function telaio(q, p, s, d, alto, verso) {
@@ -47,6 +52,21 @@ export class Caduta {
     for (let n = 0; n < 7; n++) {
       for (let i = 0; i < OSSA.length; i++) this.lega(OSSA[i][0], OSSA[i][1], this.L[i], this.L[i]); for (let i = 0; i < LIMITI.length; i++) if (!(this.incrocia && (i === 7 || i === 8))) this.lega(LIMITI[i][0], LIMITI[i][1], this.G[i][0], this.G[i][1], .6)
       const reg = this.braccio * (.30 + .42 * tono); this.lega(SS, MS, reg, 9, .25); this.lega(SD, MD, reg, 9, .25); this.lega(AS, CS, .36 * this.gamba, 9, .7); this.lega(AD, CD, .36 * this.gamba, 9, .7)
+      // Il busto cede fra anche e spalle, ma non può avvitarsi di mezzo
+      // giro. Sopra i 60 gradi riportiamo gli assi nello stesso emisfero
+      // con forze opposte sulle due estremità, senza traslare il baricentro.
+      u.fromArray(p, AS * 3).sub(v.fromArray(p, AD * 3)).normalize()
+      w.fromArray(p, SS * 3).sub(v.fromArray(p, SD * 3)).normalize()
+      const ang = u.dot(w)
+      if (ang < .50) {
+        const e = Math.min(.0015, (.50 - ang) * .012) * k
+        for (let j = 0; j < 3; j++) {
+          const a = u.getComponent(j), b = w.getComponent(j)
+          const anca = (b - ang * a) * e, spalla = (a - ang * b) * e
+          p[AS * 3 + j] += anca; p[AD * 3 + j] -= anca
+          p[SS * 3 + j] += spalla; p[SD * 3 + j] -= spalla
+        }
+      }
       // ginocchia e gomiti si piegano da una parte sola; la coscia non va dietro la schiena
       for (const [a, b, c, x, y, z, m] of [[AS, KS, CS, fx, fy, fz, .02], [AD, KD, CD, fx, fy, fz, .02], [SS, GS, MS, -cx, -cy, -cz, -.02], [SD, GD, MD, -cx, -cy, -cz, -.02]]) { const A = a * 3, B = b * 3, C = c * 3, d = (p[B] - (p[A] + p[C]) / 2) * x + (p[B + 1] - (p[A + 1] + p[C + 1]) / 2) * y + (p[B + 2] - (p[A + 2] + p[C + 2]) / 2) * z; if (d < m * k) { const e = Math.min(.004, (m * k - d) * .5); p[B] += x * e; p[B + 1] += y * e; p[B + 2] += z * e; p[C] -= x * e * .7; p[C + 1] -= y * e * .7; p[C + 2] -= z * e * .7 } }
       for (const [a, b] of [[AS, KS], [AD, KD]]) { const A = a * 3, B = b * 3, d = (p[B] - p[A]) * fx + (p[B + 1] - p[A + 1]) * fy + (p[B + 2] - p[A + 2]) * fz, m = -.12 * k; if (d < m) { const e = Math.min(.004, (m - d) * .5); p[B] += fx * e; p[B + 1] += fy * e; p[B + 2] += fz * e } }
@@ -54,7 +74,10 @@ export class Caduta {
       let toc = 0; for (let i = 0; i < N; i++) {
         const j = i * 3, R = this.spesso(i) * k; for (const q of this.ostacoli) { const s = Math.sin(q.giro ?? 0), c = Math.cos(q.giro ?? 0), ux = (p[j] - q.x) * c - (p[j + 2] - q.z) * s, uz = (p[j] - q.x) * s + (p[j + 2] - q.z) * c, ex = q.w / 2 + R - Math.abs(ux), ez = q.d / 2 + R - Math.abs(uz); if (ex > 0 && ez > 0 && p[j + 1] - this.suolo0 < .75) { const e = Math.min(ex, ez, .02), a = ex < ez ? Math.sign(ux) : 0, b = ex < ez ? 0 : Math.sign(uz); p[j] += (a * c + b * s) * e; p[j + 2] += (-a * s + b * c) * e } }
         let h = suolo(p[j], p[j + 2]) + R; if (h - p[j + 1] > .24 * k) { p[j] = o[j]; p[j + 2] = o[j + 2]; h = suolo(p[j], p[j + 2]) + R } if (p[j + 1] >= h) continue
-        const giu = h - p[j + 1]; p[j + 1] = h; const vx = p[j] - o[j], vz = p[j + 2] - o[j + 2], l = Math.hypot(vx, vz), presa = (i >= CS ? .9 : .42) * (this.a && i >= CS ? .5 : 1) * giu + 1.2e-4, e = l > presa ? presa / l : 1; p[j] -= vx * e; p[j + 2] -= vz * e; if (n === 6) { if (o[j + 1] > p[j + 1]) { const urto = (o[j + 1] - p[j + 1]) / PASSO; if (i <= TE) this.botta = Math.max(this.botta ?? 0, urto) } o[j + 1] = p[j + 1] } if (i <= SD) toc++
+        // La prima proiezione può già togliere il contatto. Campionare
+        // soltanto all'ultima iterazione perdeva gran parte degli impatti.
+        if (i <= TE && o[j + 1] > h) this.botta = Math.max(this.botta ?? 0, (o[j + 1] - h) / PASSO)
+        const giu = h - p[j + 1]; p[j + 1] = h; const vx = p[j] - o[j], vz = p[j + 2] - o[j + 2], l = Math.hypot(vx, vz), presa = (i >= CS ? .9 : .42) * (this.a && i >= CS ? .5 : 1) * giu + 1.2e-4, e = l > presa ? presa / l : 1; p[j] -= vx * e; p[j + 2] -= vz * e; if (n === 6) o[j + 1] = p[j + 1]; if (i <= SD) toc++
       } this.colpo = toc
     }
     // nessun arto va più svelto di quanto può andare davvero
@@ -64,6 +87,12 @@ export class Caduta {
     if (this.a) { const e = liscio(this.a + .5, this.a + 1.1, t) * (1 - liscio(this.a + 1.2, this.a + 1.6, t)), i = caso(this.seme * 4.9) > .5 ? 1 : 0; if (e > .01) { const m = (i ? MD : MS), T = TE * 3; if (caso(this.seme * 8.3) > .35) this.tira(m, p[T] + cx * .1 * k, p[T + 1] + .1 * k, p[T + 2] + cz * .1 * k, e * 34) } this.riprende = e; this.quale = i ? 0 : 1 }
     if (!this.a && this.colpo >= 1) this.a = t
     if (this.a) this.distende(suolo)
+    // Alla fine della distensione smorziamo le oscillazioni residue
+    // solo mentre il busto tocca terra. Il volo conserva la sua inerzia.
+    if (this.colpo && this.a && t > this.a + 2.4) {
+      const perdita = .075 * liscio(2.4, 2.9, t - this.a)
+      for (let j = 0; j < p.length; j++) o[j] += (p[j] - o[j]) * perdita
+    }
     this.t += PASSO
   }
   /** Quanto è spesso quel punto: la mano, passato il colpo, si spiana sulla neve. */
@@ -130,8 +159,36 @@ export class Caduta {
       u.x -= P.P[C]; u.z -= P.P[C + 2]; const oriz = Math.hypot(u.x, u.z); if (oriz < .03) break; v.set(-u.z / oriz, 0, u.x / oriz); qa.setFromAxisAngle(v, Math.min(.6, manca / oriz))
       const S = I.Spine2 * 4, n = I.Neck * 4; qc.set(P.R[S], P.R[S + 1], P.R[S + 2], P.R[S + 3]); qb.copy(qc).invert().multiply(qa).multiply(qc); qc.set(q[n], q[n + 1], q[n + 2], q[n + 3]); met(I.Neck, qb.multiply(qc)); P.avanti()
     }
+    const prima = this.arti ??= new Float32Array(this.dq)
+    const poli = this.poli ??= [new Vector3(), new Vector3()]
+    // Alla ripresa finita() riallinea l'intera persona con la neve.
+    if (this.assePoli !== undefined && this.assePoli !== c.giro) {
+      v.set(0, 1, 0)
+      for (const polo of poli) polo.applyAxisAngle(v, this.assePoli - c.giro)
+    }
+    this.assePoli = c.giro
+    const dt = Math.max(0, this.t - (this.ultimo ?? 0))
+    for (const osso of ARTI) { const b = I[osso] * 4; for (let j = b; j < b + 4; j++) q[j] = prima[j] }
     for (const [l, a, g, m, h, n, f, i] of [['L', SS, GS, MS, AS, KS, CS, 0], ['R', SD, GD, MD, AD, KD, CD, 1]]) {
-      const verso = (A, B, C, da, a1, a2, a3) => { const x = Lo[B * 3] - (Lo[A * 3] + Lo[C * 3]) / 2, y = Lo[B * 3 + 1] - (Lo[A * 3 + 1] + Lo[C * 3 + 1]) / 2, z = Lo[B * 3 + 2] - (Lo[A * 3 + 2] + Lo[C * 3 + 2]) / 2; P.due(I[l + da], I[l + a1], I[l + a2], Lo[C * 3], Lo[C * 3 + 1], Lo[C * 3 + 2], x, y, z) }
+      const verso = (A, B, C, da, a1, a2) => {
+        const x = Lo[B * 3] - (Lo[A * 3] + Lo[C * 3]) / 2, y = Lo[B * 3 + 1] - (Lo[A * 3 + 1] + Lo[C * 3 + 1]) / 2, z = Lo[B * 3 + 2] - (Lo[A * 3 + 2] + Lo[C * 3 + 2]) / 2
+        u.set(x, y, z)
+        if (A === a) {
+          // A braccio quasi teso il gomito può cambiare lato di colpo.
+          // Ruota il suo piano attorno all'asse spalla-polso. Il bersaglio
+          // della mano resta esattamente sul punto misurato dal risolutore.
+          v.fromArray(Lo, C * 3).sub(w.fromArray(Lo, A * 3)).normalize()
+          u.addScaledVector(v, -u.dot(v)).normalize()
+          const polo = poli[i]
+          polo.addScaledVector(v, -polo.dot(v)).normalize()
+          if (polo.lengthSq() > .5) {
+            const angolo = Math.atan2(w.crossVectors(polo, u).dot(v), polo.dot(u))
+            u.copy(polo).applyAxisAngle(v, Math.max(-29 * dt, Math.min(29 * dt, angolo)))
+          }
+          polo.copy(u)
+        }
+        P.due(I[l + da], I[l + a1], I[l + a2], Lo[C * 3], Lo[C * 3 + 1], Lo[C * 3 + 2], u.x, u.y, u.z)
+      }
       verso(a, g, m, '_UpperArm', '_Forearm', '_Hand'); verso(h, n, f, '_Thigh', '_Calf', '_Foot')
       // la mano a terra si apre col palmo in giù; il piede continua lo stinco, e se è a terra si adagia
       const G = g * 3, J = m * 3, bassa = 1 - liscio(.05, .22, Lo[J + 1]); let x = Lo[J] - Lo[G], y = Lo[J + 1] - Lo[G + 1], z = Lo[J + 2] - Lo[G + 2]; const d = Math.hypot(x, y, z) || 1; y = y / d * (1 - bassa * .92)
@@ -139,6 +196,16 @@ export class Caduta {
       const molle = this.a && !this.prono ? liscio(.3, 1.2, this.t - this.a) * bassa : 0, mx = (Lo[VI * 3] - Lo[a * 3]) * molle, mz = (Lo[VI * 3 + 2] - Lo[a * 3 + 2]) * molle; P.palmo(l, x / d, y, z / d, mx * 2.6, -1 + 1.75 * molle, mz * 2.6, .35 + .6 * bassa); if (this.a) P.dita(l, .16 + .24 * molle, .12 + .22 * molle, .25)
     }
     const e = liscio(0, .14, this.t); if (e < 1) { const a = this.dq; for (let i = 0; i < q.length; i += 4) { const g = q[i] * a[i] + q[i + 1] * a[i + 1] + q[i + 2] * a[i + 2] + q[i + 3] * a[i + 3] < 0 ? -1 : 1; let n = 0; for (let j = 0; j < 4; j++) { q[i + j] = q[i + j] * e + a[i + j] * g * (1 - e); n += q[i + j] ** 2 } n = 1 / Math.sqrt(n || 1); for (let j = 0; j < 4; j++) q[i + j] *= n } }
+    // Il palmo si rovescia con l'avambraccio. Limitiamo solo la rotazione
+    // del polso e della scarpa, senza frenare il contatto calcolato dall'IK.
+    for (const osso of ESTREMI) {
+      const b = I[osso] * 4
+      qa.fromArray(prima, b).normalize()
+      qb.fromArray(q, b).normalize()
+      qa.rotateTowards(qb, 16 * dt).toArray(q, b)
+    }
+    prima.set(q)
+    this.ultimo = this.t
   }
   /** Da che parte è finito: 1 a pancia in giù, -1 sulla schiena. Gira il Corpo in modo che la testa punti dove la vuole rialzarsi.js: il corpo steso resta dov'è. */
   finita(c) {

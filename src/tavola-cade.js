@@ -1,3 +1,4 @@
+import { torsione } from './inerzia-caduta.js'
 // Le cadute di chi va in tavola, coi piedi sempre legati: ci si siede, si finisce in ginocchio, si vola sopra la punta, di faccia con la tavola che
 // passa sopra la schiena, piantati nella farina, o si ruzzola giù. Quale tocca lo decide caduta.js (c.modo); qui c'è solo la figura.
 // E gli acciacchi di chi è già in piedi sulla tavola. Tutto per chi ha il petto a destra (F = +1), come in tavola-posa.js.
@@ -101,8 +102,10 @@ export function cadutaTavola(c, F) {
   if (c.giace > 0.05) f.a[1] += 0.012 * Math.sin((c.vero ?? 0) * 5.2) * dolce(1, 1.2, t) * (1 - dolce(1.8, 2, t)) // giù, col fiatone
   posa(f)
   // scivolando la tavola si mette di traverso, chi più chi meno, col corpo a monte; chi ruzzola lo fa solo alla fine. Per ripartire si torna a guardare la discesa
-  const lato = c.punte || chiavi.at(-3) === DALLE_GINOCCHIA[0] ? -1 : 1, inizio = gira ? (S.a ?? 1.2) - 0.1 : 0.15, giro = S?.giro && !gira ? Math.max(1, Math.round((0.6 + 0.9 * D(9)) * forza * S.giro)) : 0
-  f.gira = lato * (82 - 26 * D(16)) * dolce(inizio, inizio + 0.75, t) * (1 - dolce(2.7, 3.36, t)) + (giro ? 360 * lato * giro * dolce(0, 1, limita((t - 0.08) / 1.5, 0, 1) ** 0.8) : 0)
+  const lato = c.punte || chiavi.at(-3) === DALLE_GINOCCHIA[0] ? -1 : 1, inizio = gira ? (S.a ?? 1.2) - 0.1 : 0.15
+  const traverso = lato * (82 - 26 * D(16)) * dolce(inizio, inizio + 1, t)
+  const spazio = c.urto ? .28 + .72 * Math.min(1, Math.abs(c.urto.vt) / 10) : 1
+  f.gira = limita(traverso * spazio + torsione(c, S) * 180 / Math.PI, -95, 95) * (1 - dolce(2.1, 3.36, t))
   return f
 }
 /** Fra due fotogrammi, con le tangenti continue: niente fermate a ogni posa. */
@@ -116,7 +119,7 @@ function posa(f) {
   const su = f.su = unito(f.su), sotto = Math.min(f.a[1] - 0.14, f.a[1] + su[1] * 0.47 - 0.12, f.a[1] + su[1] * 0.78 - 0.07); if (sotto < 0) f.a[1] -= sotto; for (const m of f.m) m[1] = Math.max(m[1], 0.07)
 }
 
-const giriTavola = (c) => { const S = stileDi(c), lungo = c.modo === 'tronco' || c.modo === 'rotola'; return S.da === undefined ? 0 : lungo ? Math.max(1, Math.round(c.rotoli ?? S.rotoli ?? 1)) : c.capriole ?? (c.v0 > 7 || c.B?.vn > 5 ? S.capriole ?? 0 : 0) }
+const giriTavola = (c) => { const S = stileDi(c), lungo = c.modo === 'tronco' || c.modo === 'rotola'; return S.da === undefined ? 0 : lungo ? (c.rotoli ?? (c.v0 > 6 ? 1 : 0)) : c.capriole ?? (c.v0 > 7 || c.B?.vn > 5 ? S.capriole ?? 0 : 0) }
 const Q = new Quaternion(), Q2 = new Quaternion(), P0 = new Vector3(), W = new Vector3(), ASSE = new Vector3(), Z = new Vector3(0, 0, 1)
 /**
  * Con la tavola ruzzola la figura intera, già posata (g: il gruppo dello sciatore, P: la Posa di tavola-posa.js). Non gira per aria: quello che sta più in basso

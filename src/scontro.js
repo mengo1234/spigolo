@@ -19,7 +19,7 @@ export class Scontri {
   persona(n, S) {
     const U = this.U, d = S.d, w = n.azione ? (n.azione.terra ? Math.hypot(n.azione.vx, n.azione.vz) : n.azione.v ?? 0) : n.stato === 'fermo' || n.stato === 'parte' ? 0 : n.vc ?? 0, terra = !!(n.giu || n.azione?.terra)
     if ((d.immune > 0 && !d.caduta) || (d.caduta && d.v < 1.5) || (terra && this.legati?.n === n)) return
-    const rotta = d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta, v = [Math.sin(rotta) * d.v, -Math.cos(rotta) * d.v], W = n.azione?.terra ? [n.azione.vx, n.azione.vz] : (w > 0 && this.corre(n)) || [Math.sin(n.yaw ?? 0) * w, Math.cos(n.yaw ?? 0) * w], c = contatto(n.x - d.x, n.z - d.z, v[0] - W[0], v[1] - W[1], this.dg ?? this.dt)
+    const rotta = d.caduta?.direzione ?? (d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta), v = [Math.sin(rotta) * d.v, -Math.cos(rotta) * d.v], W = n.azione?.terra ? [n.azione.vx, n.azione.vz] : (w > 0 && this.corre(n)) || [Math.sin(n.yaw ?? 0) * w, Math.cos(n.yaw ?? 0) * w], c = contatto(n.x - d.x, n.z - d.z, v[0] - W[0], v[1] - W[1], this.dg ?? this.dt)
     if (!c || U.presoDaPoco(n, 1.2)) return
     const salvo = protetto(n), u = calcolaUrto({ v, w: W, b: c.b, su: d.aria ? Math.max(0, (d.y ?? n.y) - n.y) : 0, uovo: limita(((S.m?.piegaS ?? 40) - 45) / 45, 0, 1), ma: TU, mb: n.bimbo || n.bambino ? 34 : LUI, yaw: n.yaw ?? 0, stato: terra ? 'terra' : n.fai === 'seduto' && n.stato === 'fermo' ? 'seduto' : n.stato === 'fermo' ? 'fermo' : 'scia', scivola: !!d.caduta, innocuo: salvo })
     if (!terra) u.corre = Math.hypot(W[0], W[1]); this.addosso(n, u, S, salvo)
@@ -44,8 +44,14 @@ export class Scontri {
   colpisci(n, e, S, P) { const C = S.R?.extra?.azione?.carabinieri, u = n.servizio && C?.caccia.unita.find((q) => q.f === n); return u ? C.colpito(u, e, S) : P.colpito(n, e, S) }
   /** Quello che resta a chi gioca: la velocità persa nella direzione dell'urto, la botta, le ferite. */
   te(d, u, S) {
-    const U = this.U, rotta = d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta, via = limita(Math.sin(rotta) * u.n[0] - Math.cos(rotta) * u.n[1], 0, 1); if (d.caduta) { d.v = Math.max(0, d.v - u.persa * via); return }
+    const U = this.U, rotta = d.caduta?.direzione ?? (d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta), via = limita(Math.sin(rotta) * u.n[0] - Math.cos(rotta) * u.n[1], 0, 1); if (d.caduta) { d.v = Math.max(0, d.v - u.persa * via); return }
+    const prima = d.v
     d.v = Math.max(0.6, d.v - u.persa * via * 0.9); const come = U.suChi(d, u.persa, -u.n[0], -u.n[1], 'scontro', u.zona === 'gambe' || u.groviglio); if (come !== 'lancia' || !d.caduta) return
+    // L'altro sciatore può anche investirti di lato mentre sei fermo.
+    const vx = prima * Math.sin(rotta) - u.n[0] * u.persa
+    const vz = -prima * Math.cos(rotta) - u.n[1] * u.persa
+    d.v = Math.hypot(vx, vz)
+    if (d.v > .01) d.caduta.direzione = Math.atan2(vx, -vz)
     const { dove, quanto } = u.tuo; if (quanto >= 0.12) ferisci(d, { dove, quanto, lato: Math.sign(-u.b) }) // la botta contro l'altro; quella contro la neve la conta caduta.js
   }
 
@@ -74,7 +80,7 @@ export class Scontri {
   }
   gira(dt, d, n, lato, gente) {
     const a = n.azione
-    const rotta = d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta, ux = Math.sin(rotta), uz = -Math.cos(rotta); let dx = n.x - d.x, dz = n.z - d.z
+    const rotta = d.caduta?.direzione ?? (d.moto !== undefined && d.attrezzo === 'tavola' ? d.moto : d.rotta), ux = Math.sin(rotta), uz = -Math.cos(rotta); let dx = n.x - d.x, dz = n.z - d.z
     if (a?.terra) { const q = this.sfere(n, a); for (const p of q) if (Math.hypot(p[0] - d.x, p[2] - d.z) < Math.hypot(dx, dz)) { dx = p[0] - d.x; dz = p[2] - d.z } }
     const largo = a?.terra ? 0.42 : 0.56, lungo = dx * ux + dz * uz, b = dx * uz - dz * ux, manca = Math.sqrt(Math.max(0, largo * largo - Math.min(largo, Math.max(0, Math.abs(lungo) - 0.12)) ** 2)) - Math.abs(b); if (manca <= 0) return
     const s = Math.min(manca, (1.4 + 0.42 * d.v) * dt), l = Math.abs(b) > 0.06 ? Math.sign(b) : lato, mia = a?.terra ? 0.8 : 0.55; d.x -= uz * l * s * mia; d.z += ux * l * s * mia; if (lungo > 0) d.v = Math.max(0.6, d.v * (1 - Math.min(0.5, 1.6 * dt)))
@@ -89,8 +95,14 @@ export class Scontri {
     const tu = this.U.M.fx?.corpo, J = tu?.punti; if (!J?.petto) return null; const Q = this.mieSfere ??= PUNTI.map(([, r]) => [0, 0, 0, r]); [J.anche, J.petto, J.testa, J.ginocchia[0], J.ginocchia[1], J.cav[0], J.cav[1]].forEach((p, i) => { V.copy(p); tu.gruppo.localToWorld(V); Q[i][0] = V.x; Q[i][1] = V.y; Q[i][2] = V.z })
     return Math.hypot(Q[0][0] - d.x, Q[0][2] - d.z) < 2 ? { d, m: TU, S: Q } : null
   }
-  velocita(p) { if (p.d) { const r = p.d.rotta; return [Math.sin(r) * p.d.v, -Math.cos(r) * p.d.v] } return [p.a.vx, p.a.vz] }
-  spingi(p, x, z) { if (p.d) { const r = p.d.rotta; p.d.v = Math.max(0, p.d.v + x * Math.sin(r) - z * Math.cos(r)) } else { p.a.vx += x; p.a.vz += z } }
+  velocita(p) { if (p.d) { const r = p.d.caduta?.direzione ?? p.d.rotta; return [Math.sin(r) * p.d.v, -Math.cos(r) * p.d.v] } return [p.a.vx, p.a.vz] }
+  spingi(p, x, z) {
+    if (p.d) {
+      const [vx, vz] = this.velocita(p)
+      p.d.v = Math.hypot(vx + x, vz + z)
+      if (p.d.caduta && p.d.v > .01) p.d.caduta.direzione = Math.atan2(vx + x, -vz - z)
+    } else { p.a.vx += x; p.a.vz += z }
+  }
   sposta(p, x, z) { if (p.d) { p.d.x += x; p.d.z += z } else { p.a.x += x; p.a.z += z } for (const q of p.S) { q[0] += x; q[2] += z } }
   /** Uno non entra nell'altro: si allontanano secondo il peso, si scambiano la velocità, e chi è preso di lato gira. */
   scosta(p, q) {

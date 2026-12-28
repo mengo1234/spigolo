@@ -263,10 +263,18 @@ export class Panico {
     if (a.fer && this.sangue.acceso && t > 0.2) { // la ferita che tocca la neve striscia, se è alta gocciola
       const p = this.sangue.dove(a.fer, this.p ??= new THREE.Vector3()), h = p.y - this.M.altezza(p.x, p.z); if (h < 0.34) this.sangue.striscia(a, p.x, p.z, limita(v / 7, 0.12, 1) * (a.parte === 'braccio' ? 0.55 : 1)); else { a.sx = undefined; this.sgocciola(n, a, dt, 14, p) }
     }
-    // l'orientamento: gira verso il colpo, poi frulla con la velocità
-    if (!vivo) a.giro *= Math.exp(-dt * (ferma ? 6 : 0.9)); a.yaw = (a.yaw ?? a.yaw0) + a.giro * dt * limita(v / 5, 0, 1.4) + a.mira * dt / 0.4 * (t < 0.4 ? 1 : 0)
-    // i ruzzoloni sull'asse del corpo
-    const R = a.rotoli ? liscio(0.35, 0.35 + 0.75 * a.rotoli, t) : 0, ang = R * a.rotoli * 6.2832 * (a.vx * Math.cos(a.yaw) - a.vz * Math.sin(a.yaw) > 0 ? -1 : 1); if (a.rotoli && R < 1) a.ang = ang
+    // La sagoma segue il corpo fisico. Senza scheletro il verso di
+    // rotolamento resta quello del primo contatto, anche in un rimbalzo.
+    if (!vivo && a.fase2 === undefined) {
+      a.giro = limita(a.giro, -4, 4) * Math.exp(-dt * (ferma ? 7 : a.h > .05 ? .9 : 3.4))
+      const mira = limita(a.mira, -.75, .75) * (liscio(0, .45, t) - liscio(0, .45, t - dt))
+      const scarto = (a.yaw ?? a.yaw0) - a.yaw0 + a.giro * dt * limita(v / 5, 0, 1) + mira
+      a.yaw = a.yaw0 + limita(scarto, -1.65, 1.65)
+    }
+    if (a.rotoli) a.versoRotolo ??= a.vx * Math.cos(a.yaw) - a.vz * Math.sin(a.yaw) > 0 ? -1 : 1
+    const R = a.rotoli ? liscio(.35, .35 + .9 * a.rotoli, t) : 0
+    const ang = R * a.rotoli * 2 * Math.PI * (a.versoRotolo ?? 1)
+    if (a.rotoli && R < 1) a.ang = ang
     this.gente.posa(n, a.x, a.z, a.yaw, 0.03 + a.h); const c = n.corpo; if (a.rotoli && R > 0 && R < 1) { c.rotation.z = ang; c.position.set(0.17 * Math.sin(ang), 0.17 - 0.17 * Math.cos(ang) + 0.12 * Math.sin(Math.PI * R), 0) } else c.position.set(0, 0, 0)
     if (a.ribalta) { const g = t < 0.75 ? Math.sin(Math.PI * t / 0.75) * a.ribalta : 0, k = a.come === 'fianco' ? 'z' : 'x', s = a.come === 'avanti' ? 1 : -1; if (k === 'x') { c.rotation.x = s * g; c.position.y += 0.6 - 0.6 * Math.cos(g); c.position.z -= 0.6 * Math.sin(s * g) } else { c.rotation.z += s * a.lato * g; c.position.y += 0.6 - 0.6 * Math.cos(g); c.position.x += 0.6 * Math.sin(s * a.lato * g) } if (!g) { a.ribalta = 0; c.rotation.x = 0 } } else if (!(a.rotoli && R > 0 && R < 1)) c.rotation.z = 0 // i piedi volano via, o la testa va avanti
     // le pose della caduta
