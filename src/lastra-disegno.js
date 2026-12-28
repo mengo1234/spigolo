@@ -21,7 +21,7 @@ export const GLSL_LASTRA_COLORE = /* glsl */`
             float bordo=geloV+(l1.g-.5)*.26+(l2.r-.5)*.12*vicL; las=smoothstep(.16,.16+mix(.34,.24,vicL),bordo);
             if(las>.003){
               vec3 occhio=normalize(cameraPosition-vM); vec2 giuL=occhio.xz/max(.22,occhio.y);                     // di quanto si sposta ciò che sta sotto, per metro di fondo
-              vec2 nvL=vec2(dot(vM.xz,vec2(.86,.51)),dot(vM.xz,vec2(-.51,.86))), nvX=vec2(dot(gX_.xz,vec2(.86,.51)),dot(gX_.xz,vec2(-.51,.86))), nvY=vec2(dot(gY_.xz,vec2(.86,.51)),dot(gY_.xz,vec2(-.51,.86)));
+              vec2 nvL=vec2(dot(vM.xz,vec2(.86,.51)),dot(vM.xz,vec2(-.51,.86)));
               // il corpo del ghiaccio: vene più chiare e più cupe, il fondo più scuro dove è più spesso
               vec4 f1=texture2D(uRumore,(vM.xz-giuL*.22)/5.3), f2=texture2D(uRumore,(vM.zx-giuL.yx*.12)/1.9); float spesso=smoothstep(.22,.75,geloV+(f1.b-.5)*.5), latte=smoothstep(.42,.72,f1.r*.6+f2.g*.4);
               vec3 corpo=mix(vec3(.50,.605,.68),vec3(.175,.275,.355),spesso); corpo=mix(corpo,vec3(.60,.69,.75),latte*.6);
@@ -36,12 +36,12 @@ export const GLSL_LASTRA_COLORE = /* glsl */`
               corpo=mix(corpo,vec3(.80,.875,.915),clamp(arg,0.,1.)*mix(.35,.88,vicL));
               // i graffi delle lamine: righe lunghe e sottili, ognuna in una direzione un po' sua
               float gf=0.; if(vicL>.01) for(int k=0;k<3;k++){ float a=k==0?.30:k==1?-.42:1.02, ca=cos(a), sa=sin(a); vec2 u=vec2(dot(nvL,vec2(ca,sa)),dot(nvL,vec2(-sa,ca))); u.y+=.11*sin(u.x*.31+float(k)*2.);
-                  float kv=k==0?5.2:3.7, v=u.y*kv, id=floor(v), storce=.0341*cos(u.x*.31+float(k)*2.), fv=kv*(abs(dot(nvX,vec2(-sa,ca)+storce*vec2(ca,sa)))+abs(dot(nvY,vec2(-sa,ca)+storce*vec2(ca,sa)))); vec2 h=hl2(vec2(id,float(k)*17.+3.)); float seg=fract(u.x/(2.5+5.*h.x)+h.y*7.), lungo=smoothstep(0.,.12,seg)*smoothstep(.35+.6*h.x,.2+.3*h.x,seg), sp_=.008+.03*h.y*h.x;
+                  float v=u.y*(k==0?5.2:3.7), id=floor(v), fv=fwidth(v); vec2 h=hl2(vec2(id,float(k)*17.+3.)); float seg=fract(u.x/(2.5+5.*h.x)+h.y*7.), lungo=smoothstep(0.,.12,seg)*smoothstep(.35+.6*h.x,.2+.3*h.x,seg), sp_=.008+.03*h.y*h.x;
                   gf+=lungo*step(.3,h.y)*(1.-smoothstep(sp_,sp_+max(.018,fv*1.2),abs(fract(v)-.2-.6*h.x)))*min(1.,.09/max(.03,fv))*(.45+.55*l2.a); }
               gf=min(1.,gf)*vicL;
               float brina=smoothstep(.46,.70,l2.g*.55+texture2D(uRumore,vM.xz/.13).r*.45)*piu; corpo=mix(corpo,vec3(.70,.78,.83),brina*.20);      // a un passo: la pelle opaca, a granelli
               // la neve che il vento ferma sopra: lingue sottili, e la crosta sull'orlo
-              float ling=textureGrad(uRumore,vec2(nvL.x/7.5,nvL.y/1.7),vec2(nvX.x/7.5,nvX.y/1.7),vec2(nvY.x/7.5,nvY.y/1.7)).g*.62+l1.b*.26+l2.g*.12, coperta=smoothstep(.555,.66,ling)*.92; float orloL=1.-smoothstep(.0,.20,bordo-.22); coperta=max(coperta,orloL*smoothstep(.40,.62,l2.b*.5+l1.r*.5)*.85);
+              float ling=texture2D(uRumore,vec2(nvL.x/7.5,nvL.y/1.7)).g*.62+l1.b*.26+l2.g*.12, coperta=smoothstep(.555,.66,ling)*.92; float orloL=1.-smoothstep(.0,.20,bordo-.22); coperta=max(coperta,orloL*smoothstep(.40,.62,l2.b*.5+l1.r*.5)*.85);
               vec3 neveL=diffuseColor.rgb*vec3(.985,.995,1.01), sopra=mix(corpo,vec3(.74,.82,.87),gf*.72);
               sopra=mix(diffuseColor.rgb*mix(vec3(.835,.875,.915),vec3(.808,.879,.955),vicL),sopra,.24*vicL);                       // è neve dura e lucida: un tono più grigia del resto, le crepe si indovinano solo da vicino
               diffuseColor.rgb=mix(diffuseColor.rgb,mix(sopra,neveL,coperta),las);

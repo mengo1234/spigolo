@@ -98,15 +98,15 @@ export const GLSL_GOBBE = /* glsl */`
  *  Dove un pixel copre già mezza gobba non si disegnano più una per una: restano ondulazioni larghe e irregolari. Torna altezza e pendenza (come `gobba`). */
 export const GLSL_GOBBE_LONTANE = /* glsl */`
   uniform sampler2D uUso; uniform vec2 uUsoDa, uUsoDim;
-  float gobbaForma_(vec2 p, float fitto, vec2 pX, vec2 pY){
-    vec4 w=textureGrad(uRumore,p/83.,pX/83.,pY/83.), u=textureGrad(uRumore,p.yx/51.+.37,pX.yx/51.,pY.yx/51.); vec2 q=p+15.*(w.rg-.5)+7.*(u.ba-.5); vec2 c=cos(q*1.01342);
-    float sola=(pow(max(0.,.5+.5*c.x*c.y),.9)-.5)*clamp(1.+3.4*(textureGrad(uRumore,p/29.+.61,pX/29.,pY/29.).r-.5),.15,1.9);          // ognuna alta a modo suo
-    float onda=1.5*(textureGrad(uRumore,p/67.+.13,pX/67.,pY/67.).g-.5)+.9*(u.r-.5);
+  float gobbaForma_(vec2 p, float fitto){
+    vec4 w=texture2D(uRumore,p/83.), u=texture2D(uRumore,p.yx/51.+.37); vec2 q=p+15.*(w.rg-.5)+7.*(u.ba-.5); vec2 c=cos(q*1.01342);
+    float sola=(pow(max(0.,.5+.5*c.x*c.y),.9)-.5)*clamp(1.+3.4*(texture2D(uRumore,p/29.+.61).r-.5),.15,1.9);          // ognuna alta a modo suo
+    float onda=1.5*(texture2D(uRumore,p/67.+.13).g-.5)+.9*(u.r-.5);
     return mix(onda,sola,fitto); }
-  vec3 gobbeLontane_(vec2 p, float ripido, float quanto, vec2 pX, vec2 pY){
-    float passo=max(length(pX),length(pY))/SCARTO_; if(quanto<.004) return vec3(0.);
-    float fitto=1.-smoothstep(.3,1.15,passo), A=(.34+.76*smoothstep(.07,.27,ripido))*smoothstep(.36,.60,textureGrad(uRumore,p/210.,pX/210.,pY/210.).b+.08)*quanto*textureLod(uUso,(p-uUsoDa)/uUsoDim,0.).r*1.6*mix(.55,1.,fitto)*(1.-smoothstep(1.3,3.4,passo)), e=max(.6,passo*.6);
+  vec3 gobbeLontane_(vec2 p, float ripido, float quanto){
+    float passo=max(length(dFdx(p)),length(dFdy(p))); if(quanto<.004) return vec3(0.);
+    float fitto=1.-smoothstep(.3,1.15,passo), A=(.34+.76*smoothstep(.07,.27,ripido))*smoothstep(.36,.60,texture2D(uRumore,p/210.).b+.08)*quanto*textureLod(uUso,(p-uUsoDa)/uUsoDim,0.).r*1.6*mix(.55,1.,fitto)*(1.-smoothstep(1.3,3.4,passo)), e=max(.6,passo*.6);
     #ifndef TUTTO
     if(A<=0.) return vec3(0.);   // qui gobbe non ce ne sono: niente dodici letture per moltiplicarle per zero
     #endif
-    float h=gobbaForma_(p,fitto,pX,pY); return A*vec3(h,(gobbaForma_(p+vec2(e,0.),fitto,pX,pY)-h)/e,(gobbaForma_(p+vec2(0.,e),fitto,pX,pY)-h)/e); }`
+    float h=gobbaForma_(p,fitto); return A*vec3(h,(gobbaForma_(p+vec2(e,0.),fitto)-h)/e,(gobbaForma_(p+vec2(0.,e),fitto)-h)/e); }`

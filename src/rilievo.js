@@ -6,7 +6,6 @@
 import * as THREE from 'three'
 import { ASPETTO, seCambia } from './aspetto.js'
 import { GLSL_FINE } from './luce.js'
-import { GLSL_SCARTO, pari } from './sfumature.js'
 import { GLSL_FORME, VERTICE_CARTA } from './lontano.js'
 
 export const DIM = 8192, ALZA = 7 // lato della carta e dislivello massimo aggiunto, in metri
@@ -18,23 +17,20 @@ export const GLSL_ALZA = /* glsl */`
   float alza_(vec3 p){ if(uRilOk<.01) return 0.; vec2 u=(p.xz-uRilDa)/${DIM}.; vec2 b=abs(u-.5); if(max(b.x,b.y)>.499) return 0.;
     return (textureLod(uRilievo,u,1.).b-.5)*${(2 * ALZA).toFixed(1)}*uRilOk*smoothstep(260.,480.,distance(p,cameraPosition))*(1.-smoothstep(.47,.495,max(b.x,b.y))); }`
 /** Per i punti: pendenza vera più rilievo fine, e la pelle ventata della neve che resta ugualmente nitida a ogni distanza. Vuole GLSL_NEVE e GLSL_ROCCIA prima. */
-export const GLSL_RILIEVO = GLSL_FINE + GLSL_SCARTO + /* glsl */`
+export const GLSL_RILIEVO = GLSL_FINE + /* glsl */`
   uniform sampler2D uRilievo, uLargo; uniform vec2 uRilDa; uniform vec3 uLargoDa; uniform float uRilOk;
   // xy pendenza, z accumulo (−1…1), w quanto vale
-  vec4 rilievo_(vec2 p, vec2 pX, vec2 pY){ vec2 u=(p-uRilDa)/${DIM}., b=abs(u-.5); float ok=uRilOk*(1.-smoothstep(.47,.495,max(b.x,b.y))); if(ok<.01) return vec4(0.);
-    vec4 t=textureGrad(uRilievo,u,pX/${DIM}.,pY/${DIM}.); vec2 g=(t.rg-.50196)*2.; return vec4(g*abs(g)*2.5,t.a*2.-1.,ok); }
-  vec4 rilievo_(vec2 p){ return rilievo_(p,${pari('p')}); }
+  vec4 rilievo_(vec2 p){ vec2 u=(p-uRilDa)/${DIM}., b=abs(u-.5); float ok=uRilOk*(1.-smoothstep(.47,.495,max(b.x,b.y))); if(ok<.01) return vec4(0.);
+    vec4 t=texture2D(uRilievo,u); vec2 g=(t.rg-.50196)*2.; return vec4(g*abs(g)*2.5,t.a*2.-1.,ok); }
   // come sopra ma fino all'orizzonte; w qui è la cresta: sopra lo zero i crinali, sotto i canaloni
-  vec4 largo_(vec2 p, vec2 pX, vec2 pY){ vec4 t=textureGrad(uLargo,(p-uLargoDa.xy)/uLargoDa.z,pX/uLargoDa.z,pY/uLargoDa.z); vec2 g=(t.rg-.50196)*2.; vec4 L=vec4(g*abs(g)*2.5,t.a*2.-1.,t.b-.5); vec4 v=rilievo_(p,pX,pY); L.xyz=mix(L.xyz,v.xyz,v.w); return L; }
+  vec4 largo_(vec2 p){ vec4 t=texture2D(uLargo,(p-uLargoDa.xy)/uLargoDa.z); vec2 g=(t.rg-.50196)*2.; vec4 L=vec4(g*abs(g)*2.5,t.a*2.-1.,t.b-.5); vec4 v=rilievo_(p); L.xyz=mix(L.xyz,v.xyz,v.w); return L; }
   // la trama si allarga con la distanza, a raddoppi che si sfumano: mai sfocata, mai a retino
   // le creste del vento stanno a chiazze: fra una e l'altra la neve è a cuscini, se no diventa un retino di righe
-  float chiazze_(vec2 p, float m, vec2 pX, vec2 pY){ vec4 t=textureGrad(uRumore,p/(m*2.6)+.17,pX/(m*2.6),pY/(m*2.6)); return smoothstep(.50,.72,t.g*.62+t.a*.38); }
-  float chiazze_(vec2 p, float m){ return chiazze_(p,m,${pari('p')}); }
-  vec2 ventata_(vec2 p, float dst, float soffice, vec2 pX, vec2 pY){
-    float k=max(0.,log2(dst*uPixel/34.)), a=floor(k), f=smoothstep(.25,.75,k-a), m=13.*exp2(a); soffice=1.-(1.-soffice)*.8*chiazze_(p,m,pX,pY); mat2 R=mat2(.956,.292,-.292,.956); vec2 q=p; if(mod(a,2.)>.5) q=R*q+31.; vec2 q2=mod(a,2.)>.5 ? p : R*p+31., aX=pX, aY=pY, bX=R*pX, bY=R*pY; if(mod(a,2.)>.5){ aX=bX; aY=bY; bX=pX; bY=pY; }
+  float chiazze_(vec2 p, float m){ vec4 t=texture2D(uRumore,p/(m*2.6)+.17); return smoothstep(.50,.72,t.g*.62+t.a*.38); }
+  vec2 ventata_(vec2 p, float dst, float soffice){
+    float k=max(0.,log2(dst*uPixel/34.)), a=floor(k), f=smoothstep(.25,.75,k-a), m=13.*exp2(a); soffice=1.-(1.-soffice)*.8*chiazze_(p,m); mat2 R=mat2(.956,.292,-.292,.956); vec2 q=p; if(mod(a,2.)>.5) q=R*q+31.; vec2 q2=mod(a,2.)>.5 ? p : R*p+31.;
     if(uFine<.5) f=step(.5,f);
-    vec2 g=vec2(0.), h=vec2(0.); if(f<.995) g=neveTrama(q,m,soffice,aX,aY); if(f>.005) h=neveTrama(q2,m*2.,soffice,bX,bY); if(mod(a,2.)>.5) g=g*R; else h=h*R; return mix(g,h,f); }
-  vec2 ventata_(vec2 p, float dst, float soffice){ return ventata_(p,dst,soffice,${pari('p')}); }   // il secondo disegno si legge solo dove i due si sfumano`
+    vec2 g=vec2(0.), h=vec2(0.); if(f<.995) g=neveTrama(q,m,soffice); if(f>.005) h=neveTrama(q2,m*2.,soffice); if(mod(a,2.)>.5) g=g*R; else h=h*R; return mix(g,h,f); }   // il secondo disegno si legge solo dove i due si sfumano`
 
 // Tutto in giri e letture senza sfumatura: il compilatore di Windows srotola i giri, e così com'era ci metteva da dieci a cinquanta secondi; adesso uno e mezzo.
 const FORMA = /* glsl */`

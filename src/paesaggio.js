@@ -12,7 +12,6 @@ import { PAESAGGIO } from './paesaggio-misure.js'
 import { Filari } from './filari.js'
 import { RILIEVO, GLSL_ALZA, GLSL_RILIEVO } from './rilievo.js'
 import { Lontano } from './lontano.js'
-import { GLSL_SCARTO, GLSL_PENDENZE, GLSL_PENDENZE_QUI, pari, sfuma } from './sfumature.js'
 import { GLSL_NEVE, tramaNeve } from './trame-neve.js'
 import { GLSL_GNEISS, tramaGneiss } from './pietra.js'
 import { NEVE_FINE } from './natura.js'
@@ -35,19 +34,18 @@ export async function scaricaPaesaggio(base) {
 }
 
 // ───────── Pezzi di shader in comune: pietra, cenge innevate, marmo
-export const GLSL_ROCCIA = GLSL_SCARTO + /* glsl */`
+export const GLSL_ROCCIA = /* glsl */`
   uniform sampler2D uRoccia, uRumore;
   // le zone di marmo chiaro: le Cime Bianche (Ratschinger Weißen) e le Cime Bianche di Telves
   float marmo(vec2 p){ return max(1.-smoothstep(900.,1900.,length((p-vec2(-7200.,-2250.))*vec2(1.,1.25))), 1.-smoothstep(500.,1300.,length((p-vec2(3400.,-7750.))*vec2(.7,1.2)))); }
   // la trama di roccia proiettata dai tre lati, con gli strati un poco inclinati: x chiaro/scuro, y tenuta della neve
-  vec2 sasso(vec3 p, vec3 n, float s, out vec3 dn, vec3 pX, vec3 pY){
-    vec3 w=n*n; w*=w; w/=w.x+w.y+w.z+1e-5; const vec3 SU=vec3(.23,1.,.11);
-    float su=p.y+.23*p.x+.11*p.z, sX=dot(pX,SU), sY=dot(pY,SU);
-    vec4 a=textureGrad(uRoccia,vec2(p.z,su)*s,vec2(pX.z,sX)*s,vec2(pY.z,sY)*s), b=textureGrad(uRoccia,p.xz*s*.9+.37,pX.xz*s*.9,pY.xz*s*.9), c=textureGrad(uRoccia,vec2(p.x,su)*s+.61,vec2(pX.x,sX)*s,vec2(pY.x,sY)*s);
+  vec2 sasso(vec3 p, vec3 n, float s, out vec3 dn){
+    vec3 w=n*n; w*=w; w/=w.x+w.y+w.z+1e-5;
+    float su=p.y+.23*p.x+.11*p.z;
+    vec4 a=texture2D(uRoccia,vec2(p.z,su)*s), b=texture2D(uRoccia,p.xz*s*.9+.37), c=texture2D(uRoccia,vec2(p.x,su)*s+.61);
     dn=w.x*vec3(0.,a.b-.5,a.g-.5)+w.y*vec3(b.g-.5,0.,b.b-.5)+w.z*vec3(c.g-.5,c.b-.5,0.);
     return vec2(a.r*w.x+b.r*w.y+c.r*w.z, a.a*w.x+b.a*w.y+c.a*w.z);
   }
-  vec2 sasso(vec3 p, vec3 n, float s, out vec3 dn){ return sasso(p,n,s,dn,${pari('p')}); }
   float cengiaNeve(float tiene, float ny){ return smoothstep(.43,.55,(tiene-.5)*.8+(ny-.53)*.85+.35); }
   vec3 pietra(float t, float m, float v){
     vec3 bruno=mix(vec3(.085,.080,.080),vec3(.315,.285,.25),smoothstep(.2,.8,t));
@@ -211,8 +209,8 @@ export class Paesaggio {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vM;' + (cinta ? 'attribute vec2 aCarta; varying vec2 vCarta;' : GLSL_ALZA)).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (cinta ? 'vCarta=aCarta;' : 'transformed.y+=alza_(position);') + ' vM=transformed;')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
         varying vec3 vM; ${cinta ? 'uniform sampler2D uOrizzonte; varying vec2 vCarta;' : ''} uniform sampler2D uChiome, uBosco; uniform float uBoscoDa, uBoscoDim, uQuota0;
-        ${GLSL_PENDENZE + GLSL_ROCCIA + GLSL_NEVE + GLSL_GNEISS + GLSL_RILIEVO}`)
-        .replace('#include <color_fragment>', `#include <color_fragment>${GLSL_PENDENZE_QUI}
+        ${GLSL_ROCCIA + GLSL_NEVE + GLSL_GNEISS + GLSL_RILIEVO}`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
           float dst=length(vViewPosition); ${cinta ? 'vec4 L=vec4(0.); { vec4 o=texture2D(uOrizzonte,vCarta); L.w=o.b-.5; L.xy=1.-o.rg*2.; } vec3 n0; n0.xz=-L.xy; n0.y=sqrt(max(.04,1.-dot(n0.xz,n0.xz)));' : 'vec4 L=largo_(vM.xz); vec3 n0=normalize(vec3(-L.x,1.,-L.y));'}
           float acc=L.z, cresta=L.w, quota=vM.y+uQuota0, ripido=1.-n0.y, mm=marmo(vM.xz);   // acc: neve accumulata (canaloni, sottovento) o spazzata (costole)
           // le macchie grandi stanno ferme sul terreno; il disegno fine si allarga a raddoppi con la distanza, così è nitido ovunque e non si ripete mai
@@ -231,8 +229,7 @@ export class Paesaggio {
           float alSole=dot(n0.xz,vec2(-.30,.95));
           // i solchi che l'acqua e la neve scavano lungo la massima pendenza: la neve resta dentro, l'erba e il sasso affiorano sui fili. Senza, un versante nudo è una macchia sfocata
           float solco=0.; vec2 dSolco=vec2(0.); if(ripido>.05){ float fi=smoothstep(.35,.65,n0.x*n0.x/(n0.x*n0.x+n0.z*n0.z+1e-4)), storto=(r1.r-.5)*.9+(r2.r-.5)*.10, giu_=vM.y/1700.; vec2 a_=vec2(vM.x/230.+storto,giu_), b_=vec2(vM.z/230.+storto+.37,giu_);
-            vec2 aX=vec2(gX_.x/230.,gX_.y/1700.), aY=vec2(gY_.x/230.,gY_.y/1700.), bX=vec2(gX_.z/230.,gX_.y/1700.), bY=vec2(gY_.z/230.,gY_.y/1700.);
-            vec2 g0=mix(textureGrad(uRumore,a_,aX,aY).ga,textureGrad(uRumore,b_,bX,bY).ga,fi), g1=mix(textureGrad(uRumore,a_+vec2(.02,0.),aX,aY).ga,textureGrad(uRumore,b_+vec2(.02,0.),bX,bY).ga,fi); float forte=smoothstep(.05,.16,ripido);
+            vec2 g0=mix(texture2D(uRumore,a_).ga,texture2D(uRumore,b_).ga,fi), g1=mix(texture2D(uRumore,a_+vec2(.02,0.)).ga,texture2D(uRumore,b_+vec2(.02,0.)).ga,fi); float forte=smoothstep(.05,.16,ripido);
             solco=(g0.x*.62+g0.y*.38-.5)*2.*forte; float d_=dot(g1-g0,vec2(.62,.38))*forte; dSolco=vec2(1.-fi,fi)*d_; }
           float nudo=smoothstep(.44,.74, orlo*.30+ripido*1.20+alSole*.58-smoothstep(1500.,2350.,quota)*.36-smoothstep(2300.,2650.,quota)*.6+cresta*.35-acc*.42-solco*.42+(r2.r-.5)*.18+(r1.g-.5)*.30-uFresca.w*.34);   // versanti ripidi al sole: la neve scivola via, resta erba secca
           float roccia=smoothstep(.225,.345,ripido+orlo*.13+(r2.r-.5)*.15+(r1.g-.5)*.08-solco*.045+cresta*.24-acc*.13+mm*.055+smoothstep(2300.,2800.,quota)*.02);
@@ -263,7 +260,6 @@ export class Paesaggio {
         .replace('#include <normal_fragment_maps>', `
           { vec3 nn=n0+dn+vec3(dSolco.x,0.,dSolco.y)*2.2*spoglia_; if(scoperto<.97){ vec2 pelle=ventata_(vM.xz,dst,.25+.4*max(0.,acc))*.30*(1.-scoperto); nn-=vec3(pelle.x,0.,pelle.y); }
             normal=normalize((viewMatrix*vec4(normalize(nn),0.)).xyz); }`)
-      s.fragmentShader = sfuma(s.fragmentShader)
     }
     if (cinta) m.customProgramCacheKey = () => 'cinta'
     return m

@@ -29,7 +29,6 @@ import { Paesaggio, scaricaPaesaggio, GLSL_ROCCIA } from './paesaggio.js'
 import { Contatti, GLSL_CONTATTI } from './contatti.js'
 import { Colletti } from './colletti.js'
 import { Manto } from './manto.js'
-import { GLSL_PENDENZE, GLSL_PENDENZE_QUI, sfuma } from './sfumature.js'
 import { GLSL_NEVE, tramaNeve } from './trame-neve.js'
 import { NEVE_FINE, regolaNatura } from './natura.js'
 import { regolaPaesaggio } from './paesaggio-misure.js'
@@ -266,7 +265,7 @@ export class Aperto {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 dati; varying vec3 vM,vD,vN; varying vec3 vGo;' + GLSL_ALZA + GLSL_GOBBE)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y+=alza_(position)+gobba.x*gobbaSu_(position); vM=transformed; vD=dati; vGo=gobba*uGobbe; vN=normalize(normal-vec3(gobba.y,0.,gobba.z)*uGobbe*normal.y);')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        ${GLSL_PENDENZE}varying vec3 vM,vD,vN; uniform vec3 uSole; varying vec3 vGo; uniform float uGobbe; ${GRUMI}
+        varying vec3 vM,vD,vN; uniform vec3 uSole; varying vec3 vGo; uniform float uGobbe; ${GRUMI}
         float hh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
         uniform float uDettaglio;
         // SE: quello che verrebbe moltiplicato per zero non si calcola. TUTTO lo calcola lo stesso: serve a prove/giro-fluido.mjs per vedere che l'immagine è la stessa
@@ -278,14 +277,14 @@ export class Aperto {
         uniform sampler2D uMappa, uBosco; uniform vec2 uMappaDa, uMappaDim, uLago; uniform float uBoscoDa, uBoscoDim;
         ${GLSL_ROCCIA}
         // rumore dai tre lati: sulle pareti la proiezione dall'alto si stirerebbe in strisce
-        vec4 ru3(vec3 p, vec3 n, float s, vec3 pX, vec3 pY){ vec3 w=n*n; w*=w; w/=w.x+w.y+w.z+1e-5; return textureGrad(uRumore,p.zy*s,pX.zy*s,pY.zy*s)*w.x+textureGrad(uRumore,p.xz*s+.3,pX.xz*s,pY.xz*s)*w.y+textureGrad(uRumore,p.xy*s+.6,pX.xy*s,pY.xy*s)*w.z; }
+        vec4 ru3(vec3 p, vec3 n, float s){ vec3 w=n*n; w*=w; w/=w.x+w.y+w.z+1e-5; return texture2D(uRumore,p.zy*s)*w.x+texture2D(uRumore,p.xz*s+.3)*w.y+texture2D(uRumore,p.xy*s+.6)*w.z; }
         ${GLSL_GNEISS}
         ${GLSL_CONTATTI}
         ${GLSL_NEVE}
         ${GLSL_LASTRA}
         ${GLSL_RILIEVO}
         ${GLSL_GOBBE_LONTANE}`)
-        .replace('#include <color_fragment>', `#include <color_fragment>${GLSL_PENDENZE_QUI}
+        .replace('#include <color_fragment>', `#include <color_fragment>
           vec3 pd=piede(vM.xz);                                          // tronchi, massi e pali vicini: pendenza e ombra al piede
           vec4 carta=texture2D(uMappa,(vM.xz-uMappaDa)/uMappaDim);        // roccia, dentro la pista, dal mezzo, pietrisco
           float marg=carta.g*10.-6., dstm=carta.b*48.-24.;
@@ -374,7 +373,7 @@ export class Aperto {
           diffuseColor.rgb*=1.-.14*vD.z; diffuseColor.rgb*=1.-clamp(vD.y-6.,0.,.5); vec3 buche_=vec3(0.); float cade_=smoothstep(.06,.40,vD.z)*(1.-smossa)*(1.-bt)*(1.-roccia)*(1.-smoothstep(.1,.9,uFresca.w))*(1.-smoothstep(16.,42.,dst)); if(cade_>.01){ vec4 a1=texture2D(uRumore,vM.xz/1.9), a2=texture2D(uRumore,vM.zx/.31); vec4 a3=texture2D(uRumore,vM.xz/.083+a2.rb*.6); float aghi=smoothstep(.50,.74,a1.g*.62+a2.a*.38), punti_=smoothstep(.62,.76,a3.g*.7+a3.b*.3+(a1.b-.5)*.22+aghi*.08)*(1.-smoothstep(4.,13.,dst)); diffuseColor.rgb*=1.-vec3(.05,.085,.13)*aghi*cade_; diffuseColor.rgb*=1.-vec3(.42,.50,.60)*punti_*aghi*cade_;
             { float tk=cade_*smoothstep(.10,.45,vD.z)*(1.-smoothstep(12.,30.,dst)); if(tk>.01){ buche_=(tonfi(vM.xz,1.35,.62)+tonfi(vM.zx+3.7,.52,.48).yxz*vec3(.8,.8,.6))*tk; diffuseColor.rgb*=1.-vec3(.20,.15,.09)*min(1.,buche_.z); } } vec2 q0=vM.xz/.46, c0=floor(q0), h0=fract(sin(vec2(dot(c0,vec2(127.1,311.7)),dot(c0,vec2(269.5,183.3))))*43758.5453), p0=(fract(q0)-.5)*.46-(h0-.5)*.24; float g0=h0.x*37.7, lu=.025+.085*h0.y, fi=fwidth(vM.x)+fwidth(vM.z); vec2 d0=vec2(cos(g0),sin(g0)); float l0=length(p0-d0*clamp(dot(p0,d0),-lu,lu)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.125,.08),step(.38,fract(h0.x*7.13+h0.y*3.7))*(1.-smoothstep(.0022,.0022+fi*.8+.001,l0))*min(1.,.006/(fi+.0005))*cade_*.85); }   // sotto gli alberi: aghi caduti a chiazze e rametti; una nevicata li copre
           // la neve sciolta dei mucchi: grumi di quaranta, quindici e cinque centimetri, uguali anche sui fianchi ripidi; fra l'uno e l'altro c'è ombra
-          float sciolta_=clamp(vD.y-6.,0.,1.)*(1.-smoothstep(60.,140.,dst)); vec3 grumi_=vec3(0.); if(sciolta_>.01){ vec3 p0=vM; float px=length(abs(gX_)+abs(gY_)); vec4 a=nG(p0*2.6), b=nG(p0.zxy*6.8+3.), c=nG(p0*19.+7.), e=nG(p0.yzx*62.); float kb=1.-smoothstep(.05,.16,px), kc=1.-smoothstep(.016,.055,px), ke=1.-smoothstep(.005,.018,px);
+          float sciolta_=clamp(vD.y-6.,0.,1.)*(1.-smoothstep(60.,140.,dst)); vec3 grumi_=vec3(0.); if(sciolta_>.01){ vec3 p0=vM; float px=length(fwidth(vM)); vec4 a=nG(p0*2.6), b=nG(p0.zxy*6.8+3.), c=nG(p0*19.+7.), e=nG(p0.yzx*62.); float kb=1.-smoothstep(.05,.16,px), kc=1.-smoothstep(.016,.055,px), ke=1.-smoothstep(.005,.018,px);
             grumi_=(a.xyz*.34+b.yzx*.40*kb+c.xyz*.36*kc+e.zxy*.22*ke)*sciolta_; float fossa=(1.-smoothstep(.18,.52,a.w))*.5+(1.-smoothstep(.15,.5,b.w))*.6*kb+(1.-smoothstep(.15,.5,c.w))*.45*kc; diffuseColor.rgb*=1.-sciolta_*fossa*vec3(.20,.155,.10); }
           diffuseColor.rgb*=1.-pd.z*vec3(1.,.84,.62);`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(roughnessFactor,.52,gelo),.15+.19*smoothstep(12.,120.,dst),lasLuce),.95,roccia);')
@@ -411,7 +410,6 @@ export class Aperto {
             float lu=dot(normal,directionalLights[0].direction), contro=pow(max(0.,dot(-V,directionalLights[0].direction)),3.); outgoingLight+=diffuseColor.rgb*directionalLights[0].color*insGrande*vec3(.92,.98,1.05)*(1.-roccia)*(1.-spoglio)*(.012+.075*contro)*smoothstep(-.45,.05,lu)*(1.-smoothstep(.05,.55,lu)); }
           #include <opaque_fragment>
           if(uSpecchia>.5 && lasLuce>.02 && dst<140.){ float sv_=1.-clamp(dot(normalize((viewMatrix*vec4(vN,0.)).xyz),normalize(vViewPosition)),0.,1.); gl_FragColor.a=min(gl_FragColor.a,1.-min(1.,lasLuce*1.25)*(.07+.80*sv_*sv_*sv_*sv_)); } // il ghiaccio nudo specchia chi ci passa sopra`)
-      s.fragmentShader = sfuma(s.fragmentShader)
     }
     return m
   }
