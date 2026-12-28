@@ -17,7 +17,8 @@ import { NUMERI, PassiAltri } from './passi-altri.js'
 
 const VERTICE = 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }'
 const u = (value) => ({ value }), V2 = () => u(new THREE.Vector2())
-const passata = (uniforms, defines, fragmentShader, vertexShader = VERTICE, o) => { const m = new THREE.ShaderMaterial({ uniforms, defines, vertexShader, fragmentShader: (vertexShader === VERTICE ? 'varying vec2 v;\n' : '') + fragmentShader, depthTest: false, depthWrite: false, toneMapped: false, ...o }); m.userData.insieme = [0, 0]; return m }
+const SVELTE = '#undef texture2D\n#define texture2D(t,p) textureLod(t,p,0.)\n' // carte senza mipmap: con texture2D il compilatore di Direct3D esegue anche i rami spenti, perché gli servono le derivate
+const passata = (uniforms, defines, fragmentShader, vertexShader = VERTICE, o) => { const m = new THREE.ShaderMaterial({ uniforms, defines, vertexShader, fragmentShader: SVELTE + (vertexShader === VERTICE ? 'varying vec2 v;\n' : '') + fragmentShader, depthTest: false, depthWrite: false, toneMapped: false, ...o }); m.userData.insieme = [0, 0]; return m }
 
 /** I bordi: dodici punti attorno, si trova la direzione del bordo e si allunga il filtro lungo di lui. */
 const BORDI = /* glsl */`uniform sampler2D tDa; uniform vec2 uIn;

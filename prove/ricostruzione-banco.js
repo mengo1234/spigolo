@@ -54,6 +54,12 @@ window.confronta = async ({ posto, versioni, modi, foto = [], ritagli, salta = 1
   for (const o of L) { const t = (k) => o.S.reduce((a, s) => a + s[k], 0), N = t('n'); out[o.nome] = { dB: db(t('e') / N), mio: db(t('em') / t('nm')), altri: t('na') ? db(t('ea') / t('na')) : 0, peggio: db(media(o.S.map((s) => s.p))), ssim: 100 * t('ss') / N, nitido: 100 * t('a') / t('b'), nitidoMio: 100 * t('am') / t('bm'), dettaglio: 100 * (1 - t('d') / t('bl')), sfarfallio: 255 * Math.sqrt(t('f') / N) }; o.R?.via(); o.prima.dispose() }
   for (const m of modi) for (const t of G[m].slice(0, 2)) t.dispose(); for (const t of [vera, fitta, fittaPrima, uno, due]) t.dispose(); return { numeri: out, foto: F }
 }
+/** Il foglio dei passi di ogni fotogramma, su disco: serve a provare e allenare fuori dal browser. */
+window.scriviPassi = async ({ posto, modo, versione }) => {
+  const J = await apri(posto), d = J.modi.find((q) => q.n === modo), R = await monta(versione, d, J.W, J.H), zn = d.fondo === false ? J.modi.find((q) => q.k === d.k && q.fondo !== false).n : modo, c = immagine(d.w, d.h), z = immagine(d.w, d.h, 'fondo'), b = new Float32Array(d.w * d.h * 4)
+  for (let i = 0; i < J.righe.length; i++) { const X = await J.leggi(i); c.image.data = X[modo]; z.image.data = X[zn + 'z']; c.needsUpdate = z.needsUpdate = true; R.passo(J.righe[i], c, z); r.setRenderTarget(R.N.passo[1]); gl.readPixels(0, 0, d.w, d.h, gl.RGBA, gl.FLOAT, b); await fetch(`http://127.0.0.1:5415/${posto}-${modo}.passi${i ? '' : '?primo'}`, { method: 'POST', body: b.slice() }) }
+  return J.righe.length
+}
 /** Quanto costa: i passaggi veri, col cronometro della scheda, versioni alternate. */
 window.costo = async ({ versioni, modo = { n: 'p4', k: 2 }, W, H, giri = 12, volte = 8, riga }) => {
   const X = gl.getExtension('EXT_disjoint_timer_query_webgl2'), m = { ...modo, w: Math.round(W / modo.k), h: Math.round(H / modo.k) }, c = immagine(m.w, m.h), z = immagine(m.w, m.h, 'fondo'), d = new Uint8Array(m.w * m.h * 4), f = new Float32Array(m.w * m.h); for (let i = 0; i < d.length; i++) d[i] = (i * 2654435761 >>> 24) & 255; for (let i = 0; i < f.length; i++) f[i] = 0.9 + 0.09 * ((i / m.w | 0) / m.h); c.image.data = d; z.image.data = f; c.needsUpdate = z.needsUpdate = true
