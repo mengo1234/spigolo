@@ -150,6 +150,11 @@ export class Brecce {
     for (const s of L) if (s.strato !== 'vetro') { const k = Object.entries(s.voti).sort((x, y) => y[1] - x[1])[0][0]; s.strato = isNaN(k) ? k : +k } return L.filter((s) => s.area > 0.12).sort((x, y) => x.l - y.l)
   }
 
+  /** Le facce ferme in una scatola (c ± r, coordinate dell'edificio), senza mobili: f(maglia, i, j, k). Per chi ci disegna sopra (sangue-muri.js). */
+  facce(E, c, r, f, ry = r) { const mobili = this.mobili(E, c, r); for (const o of maglieDi(E)) { if (!o.visible || o.isPoints || o.material?.visible === false) continue; const I = o.geometry.index.array, P = o.geometry.attributes.position; vicine(o.geometry, c.x - r, c.y - ry, c.z - r, c.x + r, c.y + ry, c.z + r, (i) => { if (!mobili.length || !delMobile(mobili, P, I[i])) f(o, I[i], I[i + 1], I[i + 2]) }) } }
+  /** Un numero che cambia quando cambiano le facce di un edificio (una breccia, i pezzi fini che arrivano o se ne vanno). */
+  firma(E) { let s = 7; for (const o of maglieDi(E)) if (o.visible) s = (s * 31 + o.geometry.id) % 1e9; return s }
+
   /** Apre un foro. s: la superficie; centro: nelle coordinate dell'edificio; r: raggio; spinta(P): la velocità di un pezzo che parte da lì (mondo). */
   apri(E, s, centro, r, spinta, opz) { this.finisciUno(); this.fretta = true; const g = this.apre(E, s, centro, r, spinta, opz); let q = g.next(); while (!q.done) q = g.next(); this.fretta = false; return q.value }
   /** Lo stesso, a passi: si taglia e si preparano i pezzi un poco per fotogramma, e solo alla fine il buco si vede, tutto insieme. */

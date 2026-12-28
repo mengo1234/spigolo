@@ -440,7 +440,7 @@ function eventi() {
 const comboTasti = new Combo({ dove: $('sci'), tipo: () => comandi.tipo, spento: () => !S || !!S.passi || S.demo || !!S.giro?.salita })
 const trick = new Trick({ combo: comboTasti, carta: Object.assign(document.createElement('div'), { id: 'trickCarta' }), targhetta: Object.assign(document.createElement('div'), { id: 'trickOra' }) })
 $('sci').append(trick.carta, trick.targhetta); trick.segno = (k) => comandi.segno(k); comandi.combo = comboTasti
-comandi.armato = () => { const az = S?.R?.extra.azione; return !!(az?.armi.arma || az?.granate.ho) }; comandi.oggetto = () => !!S?.R?.extra.giochi?.cubi.ho; comandi.aggancio = () => S?.R?.extra.azione?.armi.aiutoK ?? 0
+comandi.armato = () => { const az = S?.R?.extra.azione; return !!(az?.armi.arma || az?.granate.ho) }; comandi.oggetto = () => !!S?.R?.extra.giochi?.cubi.ho; comandi.fuoco = () => S?.R?.extra.azione?.armi.fuoco ?? null; comandi.aggancio = () => S?.R?.extra.azione?.armi.aiutoK ?? 0
 // Un attimo prima di toccare: è il momento di piegare le ginocchia.
 const piegaOra = Object.assign(document.createElement('div'), { id: 'piegaOra', textContent: 'PIEGA!' }); $('sci').append(piegaOra)
 function atterraggio() {

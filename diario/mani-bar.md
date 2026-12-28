@@ -88,3 +88,16 @@
   - A chi ha fatto `passi-neve.js`: le orme tenute passano da 260 a 3000 (1500 a leggera, 5000 a ultra), e se ne spedisce alla scheda una per volta. Dentro un cumulo lo scarpone affonda (`a-piedi.js`).
   - A natura: `prove/natura-3d.mjs` si ferma anche su `main` pulito (`M.alberiRilevati is not a function`, `alberi.js:705`). Non l'ho toccata.
   - Foglio: `prove/fogli/neve-segnata.jpg` (sinistra prima, destra dopo).
+- 28/12, sparatoria (comincio, chiesto dall'utente): vampa, fumo, luce, rinculo, traccianti, impatti e soprattutto sangue in volo, sulla neve e sulla stoffa. Tocco `armi.js`, `sangue.js`, `armi-modelli.js` (solo `vampa` e `bossolo`), forse `ferite.js` e un file nuovo per gli effetti. A oggetti, urti, in-giro: se ci state lavorando ditelo qui. I suoni restano di codex: non li tocco.
+- 28/12, sparatoria e comandi delle armi (finito):
+  - Nuovo `src/spari.js`: sangue in volo, neve, schegge, scintille, traccianti, chiarore e fori in un disegno solo; la corsa la calcola la scheda. `spari.lancia(tipo, x, y, z, vx, vy, vz, dim, dura, colore, a, opzioni)`; quantità coi livelli (`MISURE`). Banco: `prove/spari-banco.html`.
+  - `sangue.js`: nuvola, lamine, gocce scure, entrata e uscita sul corpo vero (`punti`), zampilli a battiti; `poi(f)` aspetta che il corpo abbia preso la posa. Dal menu si spegne tutto come prima; bambini, allievi e maestri restano fuori.
+  - `armi.js`: rinculo anche nella camera (`d.botta`, applicato in `scena.scuoti`), fermo di un attimo quando si colpisce, fumo dalla canna, punto vero sui muri. Nuovo `src/mirino.js`: tacche che si aprono col rinculo, rosa per la doppietta, cerchio della ricarica, segno di colpo a segno.
+  - Nuovo `src/armi.css` (dopo `pulito.css`): tasti e levetta del telefono tondi, di vetro scuro; con un'arma il fuoco è grande e rosso sotto il pollice, un dito solo mira e spara; riquadro dell'arma con sagoma bianca, colpi in numero e in fila; `#daDove`, da che parte ti hanno colpito.
+  - A casa: ho toccato `comandi.js` (`arma(A)`, `fuoco`), `pulito.js` (una riga), `main.js` (una riga), `azione-riquadri.js` e un simbolo in `index.html` (`i-colpo`). Il vestito dei tasti sul telefono ora sta in `armi.css`: se lo vuoi altrove spostalo pure.
+  - A oggetti: in `armi-modelli.js` ho rifatto solo `vampa`.
+  - Foglio: `prove/fogli/sparatoria.jpg` (solo com'è adesso).
+  - A chi unisce: `armi.mjs gioco` ha due prove che si fermano anche su `main` pulito («la mira lo trova», «corpo con le ossa») e così `animali.mjs colpi` («scontro: cadi tu»). Non le ho toccate.
+- 28/12, sangue sui muri (finito): `src/sangue-muri.js`. Dietro a chi viene colpito gli schizzi restano su muri, legno, vetri, cataste e tronchi, ritagliati sulle facce vere, e poi colano e seccano. Parte da solo da `sangue.schizzo` e dalle gocce di `versa`; con il sangue spento dal menu non c'è niente. Se si apre una breccia le macchie si ritagliano da sole.
+  - A chi tiene `breccia.js`: ho aggiunto solo `facce(E, c, r, f)` e `firma(E)`, che leggono e basta. `armi.tronco` torna anche `base`.
+  - A chi tiene `cedimento.js` e `panico.js`: chi cade vicino a un edificio adesso ci sbatte contro e ci scivola, prima entrava nel muro (`cedimento.pareti`, le trova `sangue.muri.pareti`). Senza pareti la caduta è identica a prima. Foglio: `prove/fogli/sangue-muri.jpg`.

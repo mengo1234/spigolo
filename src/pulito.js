@@ -1,5 +1,6 @@
 // Lo schermo pulito: un tasto si vede solo quando fa qualcosa. Lo stile sta in src/pulito.css; qui si guarda, cinque volte al secondo, che cosa serve.
 import './pulito.css'
+import './armi.css' // dopo: con un'arma in mano i tasti si dispongono attorno al fuoco
 
 /** Che cosa manca attorno a chi scia: `solo`, nessuno con cui parlare; `disarmato`, niente da puntare. */
 export function serve(S) {
