@@ -4,7 +4,7 @@
 
 export const NOMI = ['leggera', 'media', 'alta', 'ultra', 'estrema']
 /**
- * punti: milioni di punti disegnati, al massimo. scala: punti veri per punto dello schermo, al massimo; oltre: sui monitor da PC si disegna più fitto dello schermo, bordi e rami più netti (alla tacca bassa si torna pari). ombra: lato della carta delle ombre vicine; raggio: metri attorno a te; morbida: sfumatura.
+ * punti: milioni di punti disegnati, al massimo. scala: punti veri per punto dello schermo, al massimo; oltre: sui monitor da PC si disegna più fitto dello schermo, bordi e rami più netti (alla tacca bassa si torna pari); esatti: senza upscaling non si va mai oltre i punti dello schermo, `oltre` vale solo per quello che l'upscaling mostra. ombra: lato della carta delle ombre vicine; raggio: metri attorno a te; morbida: sfumatura.
  * mostra: milioni di punti dell'immagine ingrandita (src/nitidezza.js), al massimo. come: per i moduli che non lo conoscono vale quest'altro livello.
  * lontane: lato della carta delle ombre di boschi e case fino a `raggioOmbra` metri, 0 = niente; si rifà solo ogni tanto. ombraMonti, ombraNubi: 0-1, le montagne e le nuvole fanno ombra a tutto. gente/impianti: distanze. paese: quante persone vivono il paese attorno alla stazione (gente-paese.js).
  * natura, paesaggio: le misure di natura.js e paesaggio-misure.js. corpo: finezza dello sciatore (0 = tutta). neve: finezza dei tasselli. dettaglio: quanto lavora lo shader della neve (0-3).
@@ -27,7 +27,7 @@ export const LIVELLI = {
     lontane: 1024, raggioOmbra: 300, ombraMonti: 1, ombraNubi: 1, nubi: 2, rilievo: 2048, rilievoLargo: 2048, scartoMonti: 0.0008, suolo: 256, finezza: 1, trame: 4, gamma: 0, sfocato: 0, grana: 0.6, vignetta: 0.55,
     natura: { alberiVicini: 21, alberiMedi: 42, alberiLontani: 1400, sottobosco: 70, massi: 330, affioramenti: 700, massiVicini: 70, contatti: 1, vento: 1, cascate: 1, neveFine: 1 },
     paesaggio: { boscoLontano: 3800, nervature: 1, tramaRoccia: 512, tramaBosco: 512 } },
-  ultra: { punti: 5.6, mostra: 8.3, scala: 2, oltre: 1.25, ombra: 4096, raggio: 56, morbida: 1.3, gente: 1.3, paese: 34, impianti: 1.4, neve: 1.35, dettaglio: 3, ao: 2, contatto: 12, rimbalzo: 14, specchi: 28, bagliore: 0.5, raggi: 1, particelle: 1.3, fiocchi: 900, nevicata: 24000, tracce: 1100, aniso: 16, corpo: 0,
+  ultra: { punti: 5.6, mostra: 8.3, scala: 2, oltre: 1.25, esatti: true, ombra: 4096, raggio: 56, morbida: 1.3, gente: 1.3, paese: 34, impianti: 1.4, neve: 1.35, dettaglio: 3, ao: 2, contatto: 12, rimbalzo: 14, specchi: 28, bagliore: 0.5, raggi: 1, particelle: 1.3, fiocchi: 900, nevicata: 24000, tracce: 1100, aniso: 16, corpo: 0,
     lontane: 2048, raggioOmbra: 420, ombraMonti: 1, ombraNubi: 1, nubi: 2, rilievo: 4096, rilievoLargo: 4096, scartoMonti: 0.0004, suolo: 512, finezza: 2, trame: 8, gamma: 1, sfocato: 1, grana: 0.6, vignetta: 0.55,
     natura: { alberiVicini: 34, alberiMedi: 74, alberiLontani: 2400, sottobosco: 120, massi: 480, affioramenti: 1100, massiVicini: 120, contatti: 1, vento: 1, cascate: 1, neveFine: 1 },
     paesaggio: { boscoLontano: 4800, nervature: 1, tramaRoccia: 512, tramaBosco: 512 } },
