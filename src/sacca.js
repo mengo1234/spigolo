@@ -1,3 +1,5 @@
+import {elencoArmi,mostraArma} from './zaino-armi.js'
+import {ARMI} from './armi.js'
 // Lo zaino aperto: da fermi ci si guarda dentro. Le merende sono i modelli veri, infilate nei loro taschini; quella scelta viene avanti,
 // grande, e gira piano. Si comanda come il banco: piegati a destra prendi, a sinistra passi alla prossima.
 import * as THREE from 'three'
@@ -73,7 +75,7 @@ export class Sacca {
 
   apri(S) {
     if (this.attiva || !vivo.occupa('zaino', 1)) return false
-    this.monta(); this.S = S; this.voci = this.riempi(); this.i = 0; this.attiva = true; this.t = 0; this.quieto = 0; this.scelta.azzera(); this.versoL = 0; document.body.classList.add('nelloZaino'); this.box.classList.add('su'); this.scena.sopra = (r, dt) => this.disegna(r, dt); this.scrivi(); return true
+    this.monta(); this.S = S; this.voci = this.riempi(); this.voci.splice(-1,0,...elencoArmi(S.R?.extra?.azione?.armi)); this.i = 0; this.attiva = true; this.t = 0; this.quieto = 0; this.scelta.azzera(); this.versoL = 0; document.body.classList.add('nelloZaino'); this.box.classList.add('su'); this.scena.sopra = (r, dt) => this.disegna(r, dt); this.scrivi(); return true
   }
   /** subito: senza dissolvenza, quando si esce dal gioco o un'altra scena prende il posto. */
   chiudi(subito = false) {
@@ -81,13 +83,14 @@ export class Sacca {
     if (subito) { this.k = 0; if (this.scena.sopra) this.scena.sopra = null }
   }
   scrivi() {
+    if(mostraArma(this,this.voci[this.i],ARMI))return
     const v = this.voci[this.i], C = CIBI[v.id]; this.box.querySelector('.che b').textContent = C?.nome ?? 'Si riparte'; this.box.querySelector('.che .r').innerHTML = C ? `${v.n > 1 ? `<span>×${v.n}</span>` : ''}<span class="f">${fulmini(C.forza)}</span>` : ''
     this.bSi.firstElementChild.textContent = !C ? 'Vado' : v.id === 'thermos' ? 'Bevo' : 'Mangio'
   }
   gira(v) { this.i = (this.i + v + this.voci.length) % this.voci.length; this.quieto = 0; this.scrivi(); this.A.suono.nota(620, 0.06, 0.07) }
   comando({ che, giu }) {
     if (!this.attiva || !giu || this.t < 0.3) return; const ora = performance.now(); if (che === this.ultimo && ora - this.quando < 160) return; this.ultimo = che; this.quando = ora
-    if (che === 'no') this.gira(1); else if (che === 'usa' || che === 'zaino') this.chiudi(); else if (che === 'si') { const v = this.voci[this.i]; this.chiudi(); if (CIBI[v.id]) this.mangia(v.id) }
+    if (che === 'no') this.gira(1); else if (che === 'usa' || che === 'zaino') this.chiudi(); else if (che === 'si') { const v = this.voci[this.i]; this.chiudi(); if(v.arma){const a=this.S.R.extra.azione;a.posaArmi();a.armi.equipaggia(v.arma)} else if (CIBI[v.id]) this.mangia(v.id) }
   }
   passo(dt, m) {
     this.t += dt; if ((this.quieto += dt) > 25) return this.chiudi() // dimenticato aperto
@@ -107,6 +110,7 @@ export class Sacca {
       if (!p.id) return; const su = v?.da === i ? 1 : 0; p.k += (su - p.k) * (1 - Math.exp(-dt * 8)); const q = p.k, x = (i - (POSTI - 1) / 2) * PASSO, s = p.sta + (p.mostra - p.sta) * q, arco = Math.sin(Math.PI * q)
       p.G.position.set(x * (1 - q), Math.max(-0.153 + p.lungo * p.sta / 2, -0.172 + ALTO + 0.075 - p.lungo * p.sta / 2) * (1 - q) + 0.105 * q + 0.05 * arco, -0.054 * (1 - q) + 0.17 * q); p.G.scale.setScalar(s); p.G.rotation.set(0.12 * q, (i % 2 ? 0.2 : -0.16) * (1 - q) + q * 0.62 * Math.sin(T * 0.9), (0.03 * (i - 1.5)) * (1 - q) + 0.34 * q)
     })
+    if(this.anteprima?.visible)this.anteprima.rotation.y=-Math.PI/2+.36*Math.sin(T*.94)
     const auto = r.autoClear; r.autoClear = false; r.clearDepth(); r.shadowMap.needsUpdate = true; r.render(this.s, c); r.autoClear = auto
   }
 }
