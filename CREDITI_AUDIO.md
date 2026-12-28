@@ -407,4 +407,16 @@ Vento, neve, lamina, raschio, fresca e cassa della tavola sono generati al momen
 
 Motori, elica, pale, spari, ruggito dello yeti, eventi della montagna e ronzio dei pali nascono allo stesso modo da `src/scoppi.js`, `src/guida-suoni.js`, `src/armi-suoni.js`, `src/ruggito.js` e `src/montagna-suoni.js`.
 
+## Musica che segue la partita
+
+`public/voci/colonna26-*` (aria, cetra, polso, tensione, corsa, fatta, persa) è musica originale di Spigolo: note scritte per il gioco e suoni calcolati da `strumenti/incidi-colonna.py`. Nessun campione, nessun brano esistente, nessun modello generativo.
+
+## Strumenti usati per provare le voci nuove
+
+- Voci: [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) di Supertone, versione `3cadd1ee`, licenza Open RAIL-M. I timbri sono miscele dei dieci di serie: nessuna registrazione e nessuna clonazione di persone.
+- Riascolto delle parole: [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (MIT) con il modello Whisper «small» di OpenAI (MIT).
+- Confronto fra i timbri: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0) con il modello CAM++ di [WeSpeaker](https://github.com/wenet-e2e/wespeaker) (codice Apache 2.0; modello CC BY 4.0, come i dati VoxCeleb su cui è addestrato).
+
+I modelli di riascolto e confronto servono solo a misurare: non sono nel gioco né nel repository.
+
 I file in `prove/ascolto-audio` servono solo al confronto: suoni generati dal codice del gioco e ritagli delle voci sintetiche elencate sopra.

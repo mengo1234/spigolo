@@ -29,8 +29,8 @@ def altoatesino(t):
     t = _cambia(t.replace('’', "'"), [
         (r"(?i)c'è", '1eh'), (r"(?i)c'era", '1era'), (r'(?i)sci(?=[aou])', '2'), (r'(?i)sc(?=[eiéèì])', '2'),
         (r'(?i)gli(?=[aeou])', '3'), (r'(?i)gli\b', '3i'), (r'(?i)gn', '4'),
-        (r'(?i)c?ci(?=[aou])', '1'), (r'(?i)c?c(?=[eiéèì])', '1'), (r'(?i)g?gi(?=[aouàòù])', '5'), (r'(?i)g?g(?=[eiéèì])', '5'),
-        (r'(?i)c?ch(?=[eiéèì])', 'k'), (r'(?i)g?gh(?=[eiéèì])', 'g'), (r'(?i)qu', 'ku'), (r'(?i)cc', 'ck'), (r'(?i)c', 'k'),
+        (r'(?i)c?ci(?=[aou])', '1'), (r'(?i)c?c(?=[eiéèì])', '1'), (r'(?i)ggi(?![aouàòù])', 'd5i'), (r'(?i)g?gi(?=[aouàòù])', '5'), (r'(?i)g?g(?=[eiéèì])', '5'),
+        (r'(?i)c?chi(?=[aouàòù])', 'kj'), (r'(?i)c?ch(?=[eiéèì])', 'k'), (r'(?i)g?gh(?=[eiéèì])', 'g'), (r'(?i)qu', 'ku'), (r'(?i)cc', 'ck'), (r'(?i)c', 'k'),
         (r'(?i)zz', 'tz'), (r'(?i)v', 'w'), (r"(?<=[a-zA-Z])'(?=\w)", ''),
         ('à', 'ah'), ('[èéÈ]', 'eh'), ('ì', 'ih'), ('[òó]', 'oh'), ('ù', 'uh'),
         ('1', 'tsch'), ('2', 'sch'), ('3', 'lj'), ('4', 'nj'), ('5', 'dsch')])
@@ -86,7 +86,8 @@ if __name__ == '__main__':
     import sys
     sys.stdout.reconfigure(encoding='utf8')
     assert altoatesino('C’è chi vince sciando.')[1] == 'Tscheh ki wintsche schando.'
-    assert altoatesino('Gli occhiali, già.')[1] == 'Lji okjali, dschah.'.replace('okjali', 'okiali')
+    assert altoatesino('Gli occhiali, già.')[1] == 'Lji okjali, dschah.'
+    assert altoatesino('Oggi chiude.')[1] == 'Oddschi kjude.'
     assert toscano('la casa')[1] == 'la hasa' and veneto('tutto bello')[1] == 'tuto belo' and meridionale('gente contenta')[1] == 'gende condenda'
     assert pulito('Ciao.') == ('it', 'Ciao.')
     for n, f in ACCENTI.items():

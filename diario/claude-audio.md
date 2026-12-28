@@ -88,6 +88,21 @@ Il picco a -4 è una voce a 12,5 s (altezza mobile fra 120 e 290 Hz), assente ne
 
 Fotogramma più caro di tutta la sequenza: 4,9 → 6,8 ms. `scia()` in questo giro 21 → 101 µs (nel giro prima 40): da tenere d'occhio. Sono i suoni veri in un browser vero, ma non ancora durante una partita guidata.
 
+## Costo di vento e neve
+- Fra i due giri che davano 40 e 101 µs il codice di `scia()` era identico: la differenza è della macchina o della lunghezza della prova, non di una modifica.
+- Il costo vero erano i comandi all'audio: 30 per fotogramma, anche per strati muti. Ora 13,5 a 60 Hz e 15 a 30 Hz. Si salta ciò che è muto o cambia meno di 0,1 dB, e si aggiorna una trentina di volte al secondo; una sterzata passa subito (ritardo 45 ms, come prima).
+- In Node il tempo del solo codice resta circa 1,5 µs: il guadagno si può vedere solo in un browser. Da misurare nel giro Mac 52408636278.
+
+## Musica che segue la partita (`src/colonna.js`)
+- Cinque strati originali a 100 battiti sullo stesso orologio: aria (archi), cetra, polso (tamburi e bassi), tensione, corsa. Entrano sul battito. Due chiuse brevi per missione riuscita e persa.
+- Tranquilli: musica per 70 s e silenzio per 80. Velocità: entra il polso. Stelle e yeti: tensione che sale con le stelle. Gara, percorso, sfida: corsa. Caduta: ovattata. Festa del rifugio: tace, e `battito()` non è toccato. Fuori partita o con la voce spenta: zitta.
+- `node prove/colonna.mjs [cartella]`, partita finta di 82 s: calma -26,5 dB, veloce -25,1, una stella -24,4, quattro stelle -20,9, gara -22,1, caduta -29,7. Picco -3,6, niente saturazione. I 24 «scatti» sono attacchi di corde e tamburi: lo strato di archi ne ha zero. Circa 5 µs per fotogramma.
+- Peso: 1,2 MB per formato, caricati solo quando servono. Volume dalla manopola «Musica» che c'è già.
+- A orecchio restano da giudicare melodia, volume rispetto al vento e quanto stanca.
+
+## Partita guidata
+La parte `guidata` di `prove/spigolo-audio.mjs` sale su motoslitta e gatto coi tasti, spara, sveglia lo yeti e scia mentre passano i fatti di aereo ed eventi. L'aereo vero sta sul suo ramo: qui i suoi fatti sono mandati a mano sul bus. Giro Mac 52408636278, in attesa.
+
 ## Voci di prova incise (28/12, dopo il sì di Fabio)
 - Supertonic 3 dalla pagina ufficiale di Supertone, versione `3cadd1ee`, licenza Open RAIL-M, circa 401 MB. Dimensioni e impronte dei file grandi verificate. Pacchetto `supertonic` 1.3.1 in un ambiente separato.
 - Tutto fuori dal repository, in `C:/Progetti/Spigolo-dati/supertonic-3`: `modello`, `ambiente` (229 MB), `ciak` (prese grezze).
@@ -108,4 +123,4 @@ Fotogramma più caro di tutta la sequenza: 4,9 → 6,8 ms. `scia()` in questo gi
 - A regia: `prove/spigolo-audio.mjs` è pronta per un nuovo giro Mac, prima = main 7d16bf23.
 
 ## Resta aperto
-Scelta di Fabio sulle voci, musica (più dinamica e più varietà), animali, fatti del tema acqua. Ascolto in partita di tutto.
+Scelta di Fabio sulle voci, animali, fatti del tema acqua. Ascolto in partita di tutto.
