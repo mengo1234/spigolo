@@ -101,6 +101,7 @@ export class Spruzzi {
         if(vTipo<.5) c=mix(c,vec3(.93,.95,1.),.2);
         if(uAvanti>0.) c=mix(vec3(.75,.82,.94),vec3(1.,.985,.955),luce)+vec3(.1,.08,.05)*vContro; else // tante nuvole una sull'altra: niente bordi accesi, farebbero una ragnatela
         c+=vec3(1.,.86,.62)*vContro*(1.-t.a*.6)*.7; // controsole la polvere si accende
+        c*=uLineare>.5 ? vec3(.955,.985,1.045) : vec3(.985,1.,1.02); // la stessa tinta della neve a terra: in alta gamma lo sviluppo finale scalda i bianchi
         gl_FragColor=vec4(ariaNeve(c*uScuro),a);
       }`,
     })
