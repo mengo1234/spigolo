@@ -96,15 +96,34 @@ async function prepara({ id, panni }) {
       if (!corpo) throw Error('Corpo 43 assente')
       await corpo.rifinisci()
       if (!corpo.maglie[0]) throw Error('Corpo vicino incompleto')
+      // Il ciclo è sospeso. Come in Scena.disegna, completa i lavori del
+      // giro precedente e avvia quelli richiesti da disegnabile dentro veste.
+      const G = sc.guardia, gl = r.getContext()
+      function diagnosi(motivo,k) {
+        const sospesi = []
+        corpo.g.traverse(o => {
+          if (o.material && !Array.isArray(o.material) && !G.solito(o,o.material,G.dove))
+            sospesi.push(o.material.name || o.material.type)
+        })
+        return Error('Corpo 43 ' + motivo + ' ' + JSON.stringify({
+          tentativi:k, d, entra:B.Q.entra, usati:B.usati, limite:B.Q.quanti,
+          presente:B.pronti.get(n) === corpo, ossuto:!!n.ossuto, guasti:B.guasti,
+          disegnabile:!!corpo.g.userData.disegnabile, sospesi,
+          fila:G.fila.length, corso:G.corso.length, dopo:G.dopo.length,
+          accesa:G.accesa, camera:!!G.camera, persa:!!G.persa || gl.isContextLost()
+        }))
+      }
       for (let k=0; k<300 && !n.corpoVero; k++) {
+        if (G.persa || gl.isContextLost()) throw diagnosi('contesto perso',k)
+        G.finisci(6)
         B.veste(n,C,d,0)
         if (!n.corpoVero) {
-          ap.aggiorna(c,n.g.position,sc.t)
-          sc.ritrae()
+          G.passo(6)
+          gl.flush()
           await new Promise(resolve => requestAnimationFrame(resolve))
         }
       }
-      if (!n.corpoVero) throw Error('Corpo 43 non pronto dopo 300 tentativi')
+      if (!n.corpoVero) throw diagnosi('non pronto',300)
       for (let i=0; i<30; i++) B.veste(n,C,d,1/60)
     } else B.veste(n,C,d,ferma ? 0 : 1/60)
     if (!n.corpoVero?.g.visible || n.corpoVero.mix !== 1 || lod.visible)
