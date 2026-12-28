@@ -1,5 +1,5 @@
 // Otto persone fianco a fianco sullo stesso pendio, coi corpi veri: si muovono tutte in modo diverso? Filmato e numeri (server acceso; PORTA, CHROME, ANGOLO).
-// node prove/gente-diversa.mjs cartella [scia fermi] → prove/uscite/<cartella>/<scena>-NNN.jpg, .mp4 e numeri.json. SECONDI=8, FPS=8, W, H · MISURA=36 secondi misurati prima del filmato
+// node prove/gente-diversa.mjs cartella [scia fermi] → prove/uscite/<cartella>/<scena>-NNN.jpg, .mp4 e numeri.json. SECONDI=8, FPS=8, W, H · FAI=foto,cartina,… (otto: quello che fanno i fermi) · MISURA=36 secondi misurati prima del filmato
 // Numeri: durata delle curve, larghezza del passo, ginocchio, inclinazione (persona per persona e quanto cambiano fra loro), e quanto si somigliano due a due nel tempo.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -36,7 +36,7 @@ try {
     window.__via = async (c, misura) => {
       che = c; spegni(); s0 = 77; const passoLargo = Math.min(2.7, (via.w - 5) / 7)
       otto.forEach((n, k) => { G.parte(n, Q.indexOf(via), da + 6, LIV[k]); [n.x, n.z] = via.p(da + 6); Object.assign(n, { blend: 0, vc: n.v, vs: 0, as: 0 }); const l = (k - 3.5) * passoLargo; n.amp = Math.min(n.amp, 1.5); n.onda = Math.min(n.onda, 24); n.linea = l; n.scarto = l
-        if (c === 'fermi') { const [x, z, tx, tz] = via.qui ? via.qui(da + 40, []) : [...via.p(da + 40), 0, 0], r = d3v(via, da + 40); const o = (k - 3.5) * 1.7; G.fermati(n, x + r[1] * o + r[0] * 6, z - r[0] * o + r[1] * 6, Math.atan2(-r[0], -r[1]), ['guarda', 'riposa', 'guarda', 'chiacchiera', 'riposa', 'guarda', 'allaccia', 'chiacchiera'][k]); n.quanto = 1e9; n.verso = null } })
+        if (c === 'fermi') { const [x, z, tx, tz] = via.qui ? via.qui(da + 40, []) : [...via.p(da + 40), 0, 0], r = d3v(via, da + 40); const o = (k - 3.5) * 1.7; G.fermati(n, x + r[1] * o + r[0] * 6, z - r[0] * o + r[1] * 6, Math.atan2(-r[0], -r[1]), (E_.FAI?.split(',') ?? ['guarda', 'riposa', 'guarda', 'chiacchiera', 'riposa', 'guarda', 'allaccia', 'chiacchiera'])[k]); n.quanto = 1e9; n.verso = null } })
       for (let k = 0; k < 90; k++) { passo(); if (k % 6 === 0) await new Promise((r) => setTimeout(r, 160)) } for (let k = 0; k < 40 && otto.some((n) => !n.corpoVero); k++) { passo(); await new Promise((r) => setTimeout(r, 250)) }
       const R = otto.map(() => []); for (let k = 0; k < misura * 60; k++) { passo(); if (k % 6 === 0) otto.forEach((n, i) => { const o = n.corpoVero; if (o && !n.giu) R[i].push({ t: k / 60, curva: n.curva, yaw: n.yaw, s: n.s, w: Array.from(n.pesi), ...vista(o) }) }); if (k % 600 === 0) await new Promise((r) => setTimeout(r, 5)) }
       return { via: via.nome, w: via.w, corpi: otto.filter((n) => n.corpoVero).length, chi: otto.map((n, k) => ({ i: n.i, liv: LIV[k], tipo: n.tipo, tavola: n.tavola, tecnica: n.tec?.nome, piede: n.tec?.goffo })), R }
@@ -47,7 +47,7 @@ try {
       const V = otto, x = V.reduce((a, q) => a + q.x, 0) / 8, z = V.reduce((a, q) => a + q.z, 0) / 8, r = d3v(via, che === 'scia' ? meta() : da + 40), D = che === 'scia' ? 19 : -10, c = sc.c, cx = x + r[0] * D, cz = z + r[1] * D
       c.position.set(cx, Math.max(h(cx, cz) + 1.6, h(x, z) + (che === 'scia' ? 1.2 : 1.7)), cz); c.up.set(0, 1, 0); c.lookAt(x, h(x, z) + 0.95, z); c.fov = che === 'scia' ? 40 : 36; c.updateProjectionMatrix(); c.updateMatrixWorld(); disegna(1 / 60); return sc.r.domElement.toDataURL('image/jpeg', 0.92)
     }
-  }, { FINE: E.FINE })
+  }, { FINE: E.FINE, FAI: E.FAI })
   const fuori = {}
   for (const che of voglio.length ? voglio : ['scia', 'fermi']) {
     const t = Date.now(), { R, chi, ...dove } = await p.evaluate((c, m) => window.__via(c, m), che, +(E.MISURA ?? 36)), N = R.map((r, i) => {

@@ -14,6 +14,7 @@ import { specchio, tecnica } from './tecnica.js'
 import { passoPista, appoggioBastone } from './passo-pista.js'
 import { esceDiPista, cambioInPista, fineDissolvenza, preparaCambio, raccordaCambio } from './cambio-presa.js'
 import { impugnaPista, imbottisciPresa } from './presa-pista.js'
+import { cosaInMano } from './in-mano.js'
 import { gestoInPista, liberaPunta, ditaGesto } from './gesti-pista.js'
 import * as THREE from 'three'
 import { disegnabile } from './guardia.js'
@@ -338,6 +339,7 @@ export class CorpiPista {
       ditaGesto(o, n, l)
     }
     const T = P.R, VISO_ = VISO; VISO_.occhi = Math.sin(this.giro * 0.05 + n.i * 9) > 0.995 ? 1 : 0; VISO_.sorriso = n.fai === 'chiacchiera' ? 0.55 : n.giu ? 0 : 0.18; VISO_.bocca = labbra(n)?.apertura ?? (n.parla > 0 ? 0.35 + 0.35 * Math.sin(this.giro * 0.4) : n.giu && n.giu < 2 ? 0.7 : 0); VISO_.stupore = n.giu && n.giu < 2 ? 1 : 0; VISO_.broncio = n.giu >= 2 ? 1 : 0; P.viso(z?.semi ? smorfia(z) : VISO_); P.avanti(); P.marcia(o.g); P.scrivi(o.riga)
+    cosaInMano(o, n, P, I, su, fr, sx) // il telefono, la cartina, la borraccia di chi si è fermato
     // gli attrezzi, il casco e lo zaino seguono le ossa
     if (o.sci) {
       for (let i = 0; i < 2; i++) { q.fromArray(X, 51 + i * 4).normalize(); a.set(0, 0, AVANTI * P.scala).applyQuaternion(q); a.x += X[45 + i * 3]; a.y += X[46 + i * 3]; a.z += X[47 + i * 3]; o.sci.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, P.scala)))

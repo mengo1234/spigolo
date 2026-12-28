@@ -4,6 +4,7 @@
 // gente-pista.js chiede dove passa e con che posa (vale anche da lontano); il corpo da vicino (corpi-pista.js) ha in più gambe, bacino e spalle suoi: `corpo()`.
 import * as THREE from 'three'
 import { sarto } from './folla.js'
+import { gusti } from './persona.js'
 const PI = Math.PI, sin = Math.sin, cos = Math.cos, limita = (x, a, b) => Math.min(b, Math.max(a, x)), sale = (a, b, x) => { const u = limita((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u) }
 export const caso = (n) => { const x = sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
 /** Rumore lento senza periodo, fra −1 e 1: ognuno il suo (s). */
@@ -42,29 +43,63 @@ export function tecnica(n) {
   return (n.tec = T)
 }
 
+// ───────── L'estro: nessuno scende sempre uguale. Per un pezzo stringe, poi si apre, poi lascia correre; quanto dura e che cosa gli va dipende da chi è, da com'è il pendio e da quanto è stanco
+/** onda, amp: lunghezza e larghezza delle curve · tondo · passo · uovo: raccolto · va(pendio 0..1, gusti, stanchezza): quanto gli va adesso, per livello. */
+const ESTRI = {
+  solito: { onda: 1, amp: 1, tondo: 0, passo: 1, uovo: 0, va: () => 1 },
+  corte: { onda: 0.58, amp: 0.6, tondo: 0.12, passo: 0.9, uovo: 0, va: (l, g, st, r) => (l ? 0.35 + 0.5 * g.ordine + r : 0.15) * (1 - 0.7 * st) },
+  larghe: { onda: 1.5, amp: 1.55, tondo: 0.18, passo: 1.06, uovo: 0, va: (l, g, st) => 0.55 + 0.6 * g.spazio },
+  dritto: { onda: 1.45, amp: 0.3, tondo: 0, passo: 1.16, uovo: 0.75, va: (l, g, st, r) => (r > 0.45 || !l ? 0 : (0.9 - 1.6 * r) * (0.25 + g.coraggio)) },
+  pigro: { onda: 1.3, amp: 1.05, tondo: -0.3, passo: 0.84, uovo: 0, va: (l, g, st) => 0.2 + 1.3 * st },
+  taglia: { onda: 1.4, amp: 1.6, tondo: -0.55, passo: 0.86, uovo: 0, va: (l, g, st, r) => (l === 2 ? 0.1 : 0.3 + 1.3 * r * (1 - g.coraggio)) },
+  gioca: { onda: 0.78, amp: 1.25, tondo: 0.1, passo: 1.03, uovo: 0, va: (l, g) => (l ? 1.1 * g.gioco : 0) },
+}
+const NOMI = Object.keys(ESTRI)
+/** Che cosa gli va di fare a `s` metri: cambia ogni 40–200 metri. */
+function estro(n, s, ripida) {
+  const E = n.estro; if (n.classe || n.serve || n.ruolo === 'maestro') return ESTRI.solito; if (E && E.q === n.q && s < E.fino) return ESTRI[E.nome]
+  const T = tecnica(n), g = gusti(n), j = (n.estri = (n.estri ?? 0) + 1), e = T.seme * 2.3 + j * 4.17, r = sale(0.12, 0.42, ripida), st = n.stanco ?? 0
+  let tot = 0; const P = NOMI.map((k, i) => { const w = k === E?.nome && k !== 'solito' ? 0 : Math.max(0, ESTRI[k].va(n.liv, g, st, r)) * (0.4 + 1.2 * caso(e + i * 1.3)) * (n.gruppo && k === 'dritto' ? 0 : 1); tot += w; return w }); let x = caso(e + 31) * tot, k = 0; while (k < P.length - 1 && (x -= P[k]) > 0) k++
+  n.estro = { nome: NOMI[k], q: n.q, fino: s + (40 + 160 * caso(e + 17)) * (0.6 + 0.8 * g.costanza) }; return ESTRI[n.estro.nome]
+}
+
 // ───────── La strada: una curva dopo l'altra
-/** Da un'estrema all'altra: { a, b } metri lungo la pista, { ya, yb } di lato, q quanto è tonda, chiusa: frena in fondo. */
+/** Da un'estrema all'altra: { a, b } metri lungo la pista, { ya, yb } di lato, c quanto gira ai capi (tonda se è alta), chiusa: frena in fondo; ka, kb: quanto curva a inizio e fine, uguale alla vicina. */
 function nuova(n, G, a, ya, verso) {
-  const T = tecnica(n), j = (n.curve = (n.curve ?? 0) + 1), e = T.seme + j * 3.31, r = (k) => caso(e + k) * 2 - 1, st = n.stanco ?? 0, liv = n.liv
-  let ripida = 0.2; const Q = n.q; if (Q?.qui) { const s = limita(a, 1, Q.lunga - 14), o = Q.qui(s, []), o2 = Q.qui(s + 12, []); ripida = Math.max(0, (G.altezza(o[0], o[1]) - G.altezza(o2[0], o2[1])) / 12) }
-  const erta = liv === 0 ? 1 + 1.1 * sale(0.16, 0.34, ripida) : liv === 1 ? 1 : 1 - 0.18 * sale(0.25, 0.5, ripida), corta = liv === 0 ? 1 : 1 - 0.32 * sale(0.2, 0.45, ripida) + 0.35 * sale(0.13, 0.05, ripida) // il ripido: chi impara taglia largo, gli altri stringono; sul piano si allunga
-  let L = n.onda / 2 * T.onda * corta * (1 + T.vario * r(1)) * (1 + T.manca * verso) * (1 + 0.15 * st), A = n.amp * T.amp * (1 + T.vario * r(2)) * Math.min(erta, 1.35), q = limita(-0.42 * (T.tondo + 0.15 * r(3)), -0.25, 0.2), diritta = false
-  if (caso(e + 4) < T.diag * (1 + 0.6 * st) * (liv ? 1 : 0.6 + sale(0.1, 0.3, ripida))) { L *= 1.35 + 0.5 * caso(e + 5); A *= 1.25; q = 0.2; diritta = true } // una diagonale
+  const T = tecnica(n), j = (n.curve = (n.curve ?? 0) + 1), e = T.seme + j * 3.31, r = (k) => caso(e + k) * 2 - 1, st = n.stanco ?? 0, liv = n.liv, Q = n.q
+  let ripida = 0.2; if (Q?.qui) { const s = limita(a, 1, Q.lunga - 14), o = Q.qui(s, []), o2 = Q.qui(s + 12, []); ripida = Math.max(0, (G.altezza(o[0], o[1]) - G.altezza(o2[0], o2[1])) / 12) }
+  const erta = liv === 0 ? 1 + 1.1 * sale(0.16, 0.34, ripida) : liv === 1 ? 1 : 1 - 0.18 * sale(0.25, 0.5, ripida), corta = liv === 0 ? 1 : 1 - 0.32 * sale(0.2, 0.45, ripida) + 0.35 * sale(0.13, 0.05, ripida), E = estro(n, a, ripida) // il ripido: chi impara taglia largo, gli altri stringono; sul piano si allunga
+  let L = n.onda / 2 * T.onda * corta * E.onda * (1 + T.vario * r(1)) * (1 + T.manca * verso) * (1 + 0.15 * st), A = n.amp * T.amp * E.amp * (1 + T.vario * r(2)) * Math.min(erta, 1.35), q = limita(-0.42 * (T.tondo + E.tondo + 0.15 * r(3)), -0.28, 0.22), diritta = false
+  if (caso(e + 4) < T.diag * (1 + 0.6 * st) * (liv ? 1 : 0.6 + sale(0.1, 0.3, ripida))) { L *= 1.35 + 0.5 * caso(e + 5); A *= 1.25; q = 0.22; diritta = true } // una diagonale
   else if (caso(e + 6) < 0.12) { L *= 0.62; A *= 0.5 } // un cambio veloce
   const chiusa = !diritta && ripida > 0.12 && caso(e + 7) < T.frena * (0.6 + 2 * sale(0.15, 0.4, ripida)) ? 0.6 + 0.4 * caso(e + 8) : 0
-  let yb = limita(verso * A, -n.q.w * 0.34, n.q.w * 0.34); L = Math.max(L, 5.5); const max = (liv === 0 ? 0.92 : 0.74) * L * 2 / PI / (1 - Math.min(0, q)); if (Math.abs(yb - ya) > max) yb = ya + Math.sign(yb - ya || verso) * max // di traverso non si va più forte che in discesa
-  return { a, b: a + L, ya, yb, q, chiusa }
+  // quanto regge un corpo: più va forte più la curva è lunga, e dove le gambe non bastano sbanda meno di lato
+  const v = Math.max(2, Math.min(n.vc || n.v || 6, (n.v || 6) * 1.2)), c = 4.93 * (1 - 2.3 * q), gambe = [5, 9.5, 14][liv] * (1 - 0.25 * st); L = Math.max(L, 5.5, v * [1.25, 0.85, 0.62][liv], 0.8 * v * Math.sqrt(c * 2 * A / gambe))
+  const largo = (Q?.mezza ? Q.mezza(a + L) : Q.w / 2) - 1.3, l0 = n.linea ?? 0; let yb = limita(verso * A, Math.min(-0.8, -largo - l0), Math.max(0.8, largo - l0)) // sta nella pista anche chi scia lungo il bordo
+  const max = Math.min((liv === 0 ? 1.05 : 0.86) * L / 1.57, gambe * L * L / (c * v * v)); if (Math.abs(yb - ya) > max) yb = ya + Math.sign(yb - ya || verso) * max // più di traverso di così non si va
+  const k = c * Math.abs(yb - ya) / (L * L); return { a, b: a + L, ya, yb, c, ka: k, kb: k, wa: PI / L, wb: PI / L, chiusa }
 }
+/** Due curve vicine hanno la stessa forza dove si toccano: nessuno scatto nel cambio, né degli sci né del corpo. */
+function salda(u, w) { const f = (c) => Math.abs(c.yb - c.ya) / (c.b - c.a) ** 2, k = Math.min((u.c * f(u) + w.c * f(w)) / 2, 8.5 * Math.min(f(u), f(w))); u.kb = w.ka = k; u.wb = w.wa = (PI / (u.b - u.a) + PI / (w.b - w.a)) / 2 }
 /** La curva di quella persona a `s` metri; ne inventa di nuove davanti e dimentica le vecchie. */
 export function curvaA(n, G, s) {
   let L = n.svolte; if (!L || L.q !== n.q || s < L[0].a - 90) { const T = tecnica(n), v = sin(n.fase ?? 0) < 0 ? 1 : -1, a = s - 30 - n.onda * 0.5 * caso(T.seme + (n.fase ?? 0)); L = n.svolte = [nuova(n, G, a, -v * n.amp * T.amp * 0.8, v)]; L.q = n.q }
-  while (L[L.length - 1].b < s) { const u = L[L.length - 1]; L.push(nuova(n, G, u.b, u.yb, u.yb > u.ya ? -1 : 1)); if (L.length > 9) L.shift() }
+  while (L[L.length - 1].a <= s) { const u = L[L.length - 1], w = nuova(n, G, u.b, u.yb, u.yb > u.ya ? -1 : 1); salda(u, w); L.push(w); if (L.length > 9) L.shift() }
   let k = L.length - 1; while (k > 0 && L[k].a > s) k--; return L[k]
 }
-const dentro = (c, s) => { const u = limita((s - c.a) / (c.b - c.a), 0, 1); return u + c.q * sin(2 * PI * u) / (2 * PI) } // q 0.2: diagonale dritta con le svolte ai capi; q negativo: arco tondo, il taglio è rapido
-export function lato(n, G, s) { const c = curvaA(n, G, s); return c.ya + (c.yb - c.ya) * (1 - cos(PI * dentro(c, s))) / 2 }
-/** A che punto della curva è e quanta forza ha: fase come in un seno (π/2 = l'apice a destra della curva), forza 0..1. */
-export function momento(n, G) { const c = curvaA(n, G, n.s), u = dentro(c, n.s), D = Math.abs(c.yb - c.ya), su = c.yb > c.ya; return { fase: su ? PI * u - PI / 2 : PI * u + PI / 2, forza: D / 2 * PI / (c.b - c.a), u: (n.s - c.a) / (c.b - c.a), chiusa: c.chiusa } }
+// una quintica fra le due estreme: posizione, direzione e curvatura continue. y1 = di quanto si va di lato per metro, y2 = quanto si gira
+const F_ = { y: 0, y1: 0, y2: 0, u: 0 }
+function forma(c, s) {
+  const L = c.b - c.a, x = (s - c.a) / L, u = x < 0 ? 0 : x > 1 ? 1 : x, u2 = u * u, u3 = u2 * u, D = c.yb - c.ya, g = D < 0 ? -1 : 1, A = g * c.ka * L * L, B = -g * c.kb * L * L
+  F_.u = u; F_.y = c.ya + D * u3 * (10 - 15 * u + 6 * u2) + 0.5 * (A * u2 * (1 - 3 * u + 3 * u2 - u3) + B * u3 * (1 - 2 * u + u2))
+  F_.y1 = (D * 30 * u2 * (1 - 2 * u + u2) + 0.5 * (A * u * (2 - 9 * u + 12 * u2 - 5 * u3) + B * u2 * (3 - 8 * u + 5 * u2))) / L
+  F_.y2 = (D * 60 * u * (1 - 3 * u + 2 * u2) + 0.5 * (A * (2 - 18 * u + 36 * u2 - 20 * u3) + B * u * (6 - 24 * u + 20 * u2))) / (L * L); return F_
+}
+export function lato(n, G, s) { return forma(curvaA(n, G, s), s).y }
+/** A che punto della curva è e quanta forza ha: fase come in un seno (π/2 = l'apice a destra della curva), forza 0..1; storta: di quanto va di traverso (tangente). */
+export function momento(n, G) { const c = curvaA(n, G, n.s), F = forma(c, n.s), m = sin(PI * F.u) ** 2, w = (F.u < 0.5 ? c.wa : c.wb) * (1 - m) + PI / (c.b - c.a) * m, a = -F.y2 / w; return { fase: Math.atan2(a, F.y1), forza: Math.hypot(a, F.y1), u: F.u, chiusa: c.chiusa, storta: F.y1 } }
+/** Gli sci scorrono verso valle e si frenano di traverso: quanto avanza lungo la pista chi va storto così. Un attimo di ritardo: la velocità presa sulla massima pendenza si porta nella curva. */
+export function avanza(n, dt, storta) { const c = 1 / Math.sqrt(1 + storta * storta), e = [0.25, 0.95, 1.1][n.liv] * (n.piatto ?? 1); n.slancio = (n.slancio ?? 1) + (c ** e - (n.slancio ?? 1)) * Math.min(1, dt * 3.4); return n.slancio * c * [1.1, 1.17, 1.18][n.liv] }
 
 // ───────── Mentre scende: la fatica, le frenate, gli sbagli
 const SBAGLI = [['lamina', 0.95], ['dietro', 1.5], ['scivola', 1.15], ['quasi', 1.8], ['braccia', 1.1]]
@@ -72,15 +107,15 @@ const SBAGLI = [['lamina', 0.95], ['dietro', 1.5], ['scivola', 1.15], ['quasi', 
 const ORA = { passo: 1, gira: 0, uovo: 0, braccia: 0 }
 export function istante(n, dt, m, dist) {
   const T = tecnica(n); n.strada = (n.strada ?? 0) + n.vc * dt; n.stanco = 1 - Math.exp(-n.strada / T.fiato); n.orologio = (n.orologio ?? 0) + dt
-  ORA.passo = 1 - 0.14 * n.stanco * (n.liv === 2 ? 0.5 : 1) + 0.07 * vaga(n.orologio * 0.5, T.seme); ORA.gira = ORA.uovo = ORA.braccia = 0
+  ORA.passo = 1 - 0.14 * n.stanco * (n.liv === 2 ? 0.5 : 1) + 0.07 * vaga(n.orologio * 0.5, T.seme); ORA.gira = ORA.uovo = ORA.braccia = 0; { const E = n.estro && !n.classe ? ESTRI[n.estro.nome] : ESTRI.solito, k = Math.min(1, dt * 1.6); n.estroP = (n.estroP ?? 1) + (E.passo - (n.estroP ?? 1)) * k; n.estroU = (n.estroU ?? 0) + ((n.stato === 'scia' ? E.uovo : 0) - (n.estroU ?? 0)) * k; ORA.passo *= n.estroP; ORA.uovo = n.estroU }
   if (m.chiusa) { const f = m.chiusa * sale(0.55, 0.8, m.u) * (1 - sale(0.92, 1, m.u)); ORA.passo *= 1 - 0.42 * f; ORA.gira -= 0.55 * f * Math.sign(sin(m.fase)); n.chiudo = f } else n.chiudo = 0
   const E = n.sbaglio_
   if (E) {
     E.t += dt; const u = E.t / E.dura; if (u >= 1) { n.sbaglio_ = null; n.sbilico = null } else {
       const k = sin(PI * Math.min(1, u ** 0.6)) * E.k; n.sbilico = E; E.w = k
       if (E.nome === 'lamina') { ORA.gira += 0.3 * E.lato * k * cos(u * 9); ORA.passo *= 1 - 0.2 * k; ORA.braccia = 0.6 * k } // lo spigolo prende: uno scarto secco
-      else if (E.nome === 'scivola') { ORA.gira += 0.5 * E.lato * k; ORA.passo *= 1 - 0.3 * k; ORA.uovo = 0.3 * k }
-      else if (E.nome === 'quasi') { ORA.gira += 0.35 * E.lato * k * cos(u * 6); ORA.passo *= 1 - 0.4 * k; ORA.uovo = 0.75 * k; ORA.braccia = k }
+      else if (E.nome === 'scivola') { ORA.gira += 0.5 * E.lato * k; ORA.passo *= 1 - 0.3 * k; ORA.uovo = Math.max(ORA.uovo, 0.3 * k) }
+      else if (E.nome === 'quasi') { ORA.gira += 0.35 * E.lato * k * cos(u * 6); ORA.passo *= 1 - 0.4 * k; ORA.uovo = Math.max(ORA.uovo, 0.75 * k); ORA.braccia = k }
       else if (E.nome === 'dietro') { ORA.passo *= 1 + 0.08 * k; ORA.braccia = 0.35 * k } else ORA.braccia = 0.8 * k }
   } else if (dist < 90 && n.stato === 'scia' && !n.salto && n.vc > 2) {
     n.regge = (n.regge ?? T.saldo * (0.25 + caso(T.seme + n.strada))) - dt * (1 + 1.4 * n.stanco) * (0.6 + 0.9 * m.forza) * (1 + 2.2 * (n.gelo ?? 0))
@@ -97,10 +132,13 @@ export function reazione(n) { const T = tecnica(n), x = (T.nervi + ((n.spaventi 
 const POSE = {
   niente: [{}, 2.5, 7], bastoni: [{ appoggiato: 0.8 }, 5, 14, null, true], sinistra: [{ sinistra: 0.85 }, 1.4, 4.5], destra: [{ destra: 0.85 }, 1.4, 4.5], pesoS: [{ pesoS: 0.9 }, 4, 11], pesoD: [{ pesoD: 0.9 }, 4, 11],
   parla: [{ parla: 0.9 }, 1.6, 4], indica: [{ indica: 0.9 }, 1.4, 2.8], occhiali: [{}, 1.8, 3.2, 'occhiali'], guanti: [{}, 2.4, 4.5, 'guanti'], collo: [{}, 1.6, 3, 'collo'], spolvera: [{}, 1.6, 3, 'spolvera'], scarponi: [{ allaccia: 0.96 }, 3, 6], batte: [{}, 1.6, 3, 'batte'], schiena: [{}, 1.6, 2.8, 'schiena'], saluta: [{ saluta: 0.9 }, 1.2, 2], beve: [{}, 2.2, 3.4, 'beve'],
+  scatta: [{}, 3.2, 6, 'filma'], selfie: [{}, 3, 5, 'selfie'], legge: [{}, 4, 8, 'legge'], digita: [{}, 5, 11, 'digita'], chiama: [{}, 5, 10, 'telefona'], morde: [{}, 2.2, 3.6, 'morde'], soffia: [{}, 2, 3.6, 'soffia'], allunga: [{}, 2.6, 4.5, 'allunga'], ripara: [{}, 2.4, 4.5, 'ripara'], piega: [{ allaccia: 0.4 }, 2.5, 4.5, 'schiena'],
 }
 const FA = {
   chiacchiera: { parla: 5, indica: 2, niente: 3, pesoS: 2, pesoD: 2, sinistra: 2, destra: 2, bastoni: 1.5, guanti: 0.7, occhiali: 0.7, batte: 0.4, spolvera: 0.4 }, guarda: { sinistra: 4, destra: 4, niente: 2, pesoS: 2, pesoD: 2, occhiali: 1, guanti: 1, batte: 1, collo: 0.7, bastoni: 1.5, beve: 0.5 },
-  riposa: { bastoni: 8, sinistra: 1.2, destra: 1.2, pesoS: 1.5, pesoD: 1.5, occhiali: 1, collo: 1, schiena: 1.2, niente: 1, beve: 0.8 }, allaccia: { scarponi: 7, niente: 1.5, guanti: 1, spolvera: 1, pesoS: 0.7, pesoD: 0.7, batte: 1 }, seduto: { niente: 4, occhiali: 1, guanti: 1, spolvera: 1, saluta: 0.2 },
+  riposa: { bastoni: 8, sinistra: 1.2, destra: 1.2, pesoS: 1.5, pesoD: 1.5, occhiali: 1, collo: 1, schiena: 1.2, niente: 1, beve: 0.8 }, allaccia: { scarponi: 7, niente: 1.5, guanti: 1, spolvera: 1, pesoS: 0.7, pesoD: 0.7, batte: 1 }, seduto: { niente: 4, occhiali: 1, guanti: 1, spolvera: 1, saluta: 0.2, digita: 0.5, beve: 0.5 },
+  foto: { scatta: 6, selfie: 2, ripara: 1.5, niente: 1.5, sinistra: 1, destra: 1, guanti: 0.8 }, cartina: { legge: 6, indica: 2, ripara: 1.5, sinistra: 1, destra: 1, niente: 0.7 }, telefono: { digita: 6, chiama: 2.5, niente: 1, pesoS: 1, pesoD: 1, guanti: 0.6 },
+  spuntino: { morde: 5, beve: 3, niente: 1.5, sinistra: 1, destra: 1, spolvera: 0.7 }, scalda: { batte: 4, soffia: 4, pesoS: 1.5, pesoD: 1.5, collo: 1.2, niente: 0.6 }, studia: { ripara: 2.5, indica: 1.2, bastoni: 3, sinistra: 1.5, destra: 1.5, niente: 1.5, occhiali: 1 }, stira: { allunga: 5, piega: 4, schiena: 2, niente: 1, pesoS: 1, pesoD: 1 },
 }
 /** Riempie v (nell'ordine di FERMO) con quello che sta facendo adesso. n.pose: la sua regia; ognuno preferisce cose sue. */
 export function fermo(n, dt, v, F, fa) {
