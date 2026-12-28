@@ -71,6 +71,7 @@ async function prova() {
         c.position.set(...P); c.up.set(0, 1, 0); c.fov = fov; c.near = 0.05; c.far = 60000; c.updateProjectionMatrix(); c.lookAt(...T); c.updateMatrixWorld(true)
         for (let i = 0; i < 3 || (M.boschi?.coda?.length && i < 400); i++) M.aggiorna(c, { x: P[0], y: P[1], z: P[2] }, 3)
         await giro(); await giro()
+        sc.meteoAp?.vel.set(0, 0, 0); sc.meteoAp?.fiocchi?.u.uCorsa.value.set(0, 0, 0) // la camera qui è ferma: senza, i fiocchi restano stirati come in corsa
         for (const q of M.case) for (const s of q.o?.children[0]?.children ?? []) if (s.isSprite) s.visible = false // niente cartellini col nome
         for (let i = 0; i < 3; i++) { sc.r.shadowMap.needsUpdate = true; sc.ritrae(); await new Promise((r) => setTimeout(r, 30)) } // le prime passate sistemano ombre e riflessi
         const I = sc.r.info; I.autoReset = false; I.reset(); sc.r.shadowMap.needsUpdate = true; sc.ritrae()
