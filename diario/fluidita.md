@@ -173,3 +173,17 @@ Funzione per funzione sui Mac (`conti`), Ultra 1920×1080, 200-260 ms di JavaScr
 **Posto per posto, al terzo passaggio** (Mac, Ultra 1920×1080, un Mac per posto, JavaScript a fotogramma): bosco 48 ms, discesa veloce 58, stazione 60, festa da 168 a 343 (non ancora assestata: in quel giro 127 ms in `bufferSubData` e 122 in `texSubImage2D`, attese della scheda). Le riletture non compaiono più. Fuori dalla festa nessuna funzione da sola passa i 6 ms: non c'è un colpevole unico.
 
 **Memoria del PC**: 32 GB montati, 16 erano riservati alla 890M e quasi 12 restavano vuoti. L'utente li ha portati a 8: Windows ne vede 23,6 invece di 15,6. Le misure sulla 890M fatte prima di così non si confrontano con quelle dopo.
+
+**La 890M dopo gli 8 GB, Ultra 1920×1080 a punti esatti, upscaling spento** (tre giri di 10 secondi per posto, 6-8 GB liberi; il processore ha frenato al 61% in una sola lettura, durante la festa del secondo giro):
+
+| Posto | fps | 1% peggiore | processore ms | scheda ms |
+|---|---|---|---|---|
+| Saxner | 20-36 | 1-6 | 21-22 | 21-23 |
+| Bosco | 19-22 | 3-4 | 19-23 | 39-41 |
+| Stazione | 25-28 | 2-9 | 24-26 | 29-31 |
+| Festa | 8-10 | 0,3-3 | 45-49 | 59-66 |
+
+- Prima, a 2400×1350 e con Windows a 15,6 GB: Saxner 26-28, stazione 19-20, bosco 16, festa 10-11. Sono cambiate più cose insieme: non si può dire quanto valga ciascuna.
+- Bosco e festa li frena soprattutto la scheda. Restano fermate di 0,2-3 secondi.
+- Alla festa dal secondo passaggio si disegnano 834-870 pezzi e 10,5-11,4 milioni di triangoli, al primo 522 e 4,4: i corpi dettagliati arrivano dopo.
+- Processore alla festa (`conti`, col registratore acceso che rallenta): `muovi` di `persone.js` 33 ms su 150, disegno 88.
