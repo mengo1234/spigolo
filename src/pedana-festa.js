@@ -146,10 +146,21 @@ export function pavimento(C, M, W, D, suolo, assi) {
   const campate = Math.ceil(d/.74), passo = (d-.057)/campate
   // Le superfici finite sostituiscono il secondo strato di legno del laboratorio
   // che allargava le assi una volta vicine, coprendo le teste dei chiodi.
+  // Posa sfalsata sui tre travetti centrali. Si parte dal centro per
+  // conservare il giunto a zero anche nelle pedane con un numero pari di file.
+  const centro = Math.floor(n/2), tagli = new Array(n)
+  tagli[centro] = 0
+  for (const verso of [-1,1]) {
+    for (let i=centro+verso;i>=0 && i<n;i+=verso) {
+      const precedente = tagli[i-verso], scelta = caso(i*5.1)>.5
+      if (precedente===0) tagli[i] = scelta ? passo : -passo
+      else tagli[i] = scelta ? -precedente : 0
+    }
+  }
   C.senza(()=>{
     for (let i=0;i<n;i++) {
       const x = -l+(i+.5)*w, m = assi[Math.floor(caso(i*3.3)*assi.length)]
-      const taglio = i===Math.floor(n/2) ? 0 : Math.round((caso(i*5.1)-.5)*D*.7/passo)*passo
+      const taglio = tagli[i]
       asse(C,m,x,w,-d,taglio-.0027,2*i)
       asse(C,m,x,w,taglio+.0027,d,2*i+1)
       C.in(1,()=>{
