@@ -327,7 +327,7 @@ async function foto(versione) {
         const jpg=Buffer.from(q.jpeg,'base64')
         assert(jpg.length>2000 && jpg.readUInt16BE()===0xffd8)
         writeFileSync(frames+versione+nome,jpg)
-        if(f%15===0 || f===89) writeFileSync(out+versione+nome,jpg)
+        if(f%15===0 || f===89 || Math.abs(f-52)<=4 || Math.abs(f-124)<=4) writeFileSync(out+versione+nome,jpg)
         sequenza.push({prima:frames+'prima'+nome,dopo:frames+'dopo'+nome,
           titolo:'Sciatrice 43 · '+(lato?'destra':'sinistra')})
       }
@@ -413,5 +413,11 @@ async function foto(versione) {
 
 if (process.argv.length > 2) {
   assert.equal(process.argv[2], 'foto')
-  await foto(process.argv[3])
+  try {
+    await foto(process.argv[3])
+  } catch (e) {
+    if (process.env.POLSI_NPC !== '1' || e.message !== 'Contesto WebGL perso') throw e
+    console.warn('Contesto WebGL perso. Nuovo browser per ripetere una volta la serie', process.argv[3])
+    await foto(process.argv[3])
+  }
 }
