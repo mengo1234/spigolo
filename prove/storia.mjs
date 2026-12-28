@@ -48,7 +48,7 @@ if (tocca('resto')) { const segni = (c) => c.filter((b) => typeof b === 'string'
   for (const [k, F] of Object.entries(FINALI)) guarda(k, F.scena, F.chi); for (const [k, q] of Object.entries(TIPI)) guarda(k, q.copione, ['p']); guarda('lite', LITE, ['p'])
   for (const [k, L] of Object.entries(LAVORETTI)) for (const p of L.piste ?? []) if (!T.vie[p]) tutti.push(`${k}: pista ${p}`)
   prova('copioni: battute corte, segni al loro posto, scelte da tre parole', !tutti.length, tutti.slice(0, 6).join(' · '))
-  prova('quattro missioni nel capitolo primo e dodici in tre atti, ognuna insegna qualcosa', MISSIONI.filter((m) => m.capitolo === 1).length === 4 && MISSIONI.filter((m) => m.atto).length === 12 && new Set(MISSIONI.filter((m) => m.atto).map((m) => m.atto)).size === 3 && MISSIONI.every((m) => m.impara)); prova('i vestiti della storia sono nell’armadio', Object.values(CAPI).flat().every((q) => Object.values(ARMADIO).flat().some((c) => c.id === q.id))) }
+  prova('quattro missioni nel capitolo primo, dodici in tre atti e cinque negli ultimi due, ognuna insegna qualcosa', MISSIONI.filter((m) => m.capitolo === 1).length === 4 && MISSIONI.filter((m) => m.capitolo > 1).length === 5 && MISSIONI.filter((m) => m.atto).length === 12 && new Set(MISSIONI.filter((m) => m.atto).map((m) => m.atto)).size === 3 && MISSIONI.every((m) => m.impara)); prova('i vestiti della storia sono nell’armadio', Object.values(CAPI).flat().every((q) => Object.values(ARMADIO).flat().some((c) => c.id === q.id))) }
 
 // ───────── la storia intera, ricaricando fra una missione e l'altra
 const FINI = { oro: { scelte: { resta: 1, consegna: 1 } }, corda: { fermati: true, scelte: { pulisco: 1, perdona: 1 } }, conto: { scelte: { conto: 1 }, perde: true }, venduto: { scelte: { vendo: 1 } } }
@@ -63,7 +63,7 @@ if (tocca('finali')) for (const [come, F] of Object.entries(FINI)) {
   if (come === 'oro') { dopoOro = G; prova('con la fonduta la scelta resta scritta', Q.scelte.fonduta === 1 && Q.scelte.milo === 0) }
   if (come === 'corda') prova('gli sci puliti e il perdono restano scritti', Q.scelte.fonduta === 0 && Q.scelte.milo === 1)
 }
-if (!dopoOro) { const io = nuovo(); io.trama = { fatte: Object.fromEntries(MISSIONI.map((m) => [m.id, 3])), scelte: { fonduta: 1, milo: 0, registro: 0, nastro: 1 }, fini: { oro: 1 }, fine: 'oro' }; dopoOro = gioca(io) } // chi prova solo un pezzo parte da un salvataggio a storia finita
+if (!dopoOro) { const io = nuovo(); io.trama = { fatte: Object.fromEntries(MISSIONI.map((m) => [m.id, 3])), scelte: { fonduta: 1, milo: 0, registro: 0, nastro: 1 }, fini: { oro: 1 }, fine: 'oro', epilogo: 'sette', epiloghi: { sette: 1 } }; dopoOro = gioca(io) } // chi prova solo un pezzo parte da un salvataggio a storia finita
 if (tocca('finali')) { // dopo un finale si può rifare la Discesa e vederne un altro
   const G = ricarica(dopoOro, { fermati: true }); G.io.trama.scelte.fonduta = 1; const m = G.io.monete; G.missione('finale'); prova('dopo la fine si rifà la Discesa e cambia finale', G.io.trama.fini.oro === 1 && G.io.trama.fini.corda === 1 && G.io.trama.fine === 'corda', Object.keys(G.io.trama.fini).join()); prova('il premio nuovo arriva, quello vecchio non si ripete', G.io.monete > m) }
 

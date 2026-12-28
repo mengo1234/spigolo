@@ -58,17 +58,17 @@ export class Copione {
   sgombra() { this.comparse.length = 0; this.cose.length = 0; this.aria.notte = 0; this.aria.valanga = null; if (this.d) this.d.porta = null; this.passanti = [] }
   sposta({ x, z, tx, tz }) { this.S?.giro?.vai(x, z, Math.atan2(tx, -tz)); if (this.S) this.S.d.trattieni = true; this.scena?.taglio?.(x, z); this.cambiata = true }
   /** Chi va disegnato: chi è in scena e chi ti aspetta per strada. */
-  tutte() { const L = this.lista ??= []; L.length = 0; L.push(...this.comparse); if (this.incontri?.C && !L.includes(this.incontri.C)) L.push(this.incontri.C); if (this.sfide?.C) L.push(this.sfide.C); for (const C of this.passanti ?? []) { const r = Math.hypot(C.x - this.d.x, C.z - this.d.z); if (!L.includes(C) && r < 130 && !(this.dialogo && r < 7)) L.push(C) } /* chi hai già salutato non si mette davanti a chi parla */; { const p = this.presente(160); if (p && !L.some((C) => C.chi === p.C.chi)) L.push(p.C) } if (!this.storia.ora) for (const g of this.storia.datori) if (!L.includes(g.C) && Math.hypot(g.x - this.d.x, g.z - this.d.z) < 160) L.push(g.C); return L }
+  tutte() { const L = this.lista ??= []; L.length = 0; L.push(...this.comparse); if (this.incontri?.C && !L.includes(this.incontri.C)) L.push(this.incontri.C); if (this.sfide?.C) L.push(this.sfide.C); for (const C of this.passanti ?? []) { const r = Math.hypot(C.x - this.d.x, C.z - this.d.z); if (!L.includes(C) && r < 130 && !(this.dialogo && r < 7)) L.push(C) } /* chi hai già salutato non si mette davanti a chi parla */; for (const p of this.storia?.presenze?.() ?? []) if (Math.hypot(p.x - this.d.x, p.z - this.d.z) < 160 && !L.some((C) => C.chi === p.C.chi)) L.push(p.C); if (!this.storia.ora) for (const g of this.storia.datori) if (!L.includes(g.C) && Math.hypot(g.x - this.d.x, g.z - this.d.z) < 160) L.push(g.C); return L }
   meta() { return this.sfide?.meta() ?? this.storia.meta() }
   /** Con gli sci piatti, in missione si segue la sua via e non quella che la incrocia. */
   mira(x, z, rotta) { const t = this.attivo && this.storia.ora?.t; if (!t?.via || Math.abs(t.l) > t.via.w / 2 + 6) return null; const [a, b] = t.via.p(t.s + 18), r = Math.atan2(a - x, z - b); return Math.cos(r - rotta) > 0 ? rotta + Math.atan2(Math.sin(r - rotta), Math.cos(r - rotta)) * 0.4 : null }
   interrompi(da) { this.dialogo = this.dopo = null; if (!this.storia.ora) { for (const C of this.comparse) { const g = this.storia.datori.find((q) => q.C === C); if (g) this.torna(g); else this.incontri.saluta(C, null) } this.comparse = [] } if (this.storia.ora) this.storia.lascia(da === 'arresto' ? 'Missione rimandata' : 'Missione lasciata'); this.incontri.smetti(); this.filo.lascia('incontro'); this.filo.lascia('missione') }
 
-  /** Chi la tua scelta ha lasciato sulla montagna, se è entro r metri. */
-  presente(r) { const p = this.storia?.presenza?.(); return p && Math.hypot(p.x - this.d.x, p.z - this.d.z) < r ? p : null }
-  /** Le sue cose restano lì anche in missione: la Slavina e la caccia passano proprio da quelle parti. */
-  arreda() { const p = this.storia.presenza(); if (p && !this.cose.includes(p.cose[0])) this.cose.push(...p.cose) }
-  salutaPresenza() { if (!this.filo.occupa('incontro', 1)) return false; this.incontri.smetti(); const via = () => this.filo.lascia('incontro'); if (!this.storia.parlaPresenza(() => { this.comparse = this.comparse.filter((C) => C !== this.storia.lui.C); via() })) { via(); return false } return true }
+  /** Chi le tue scelte hanno lasciato sulla montagna, entro r metri: il più vicino. */
+  presente(r) { let m = null; for (const p of this.storia?.presenze?.() ?? []) { const l = Math.hypot(p.x - this.d.x, p.z - this.d.z); if (l < r) { r = l; m = p } } return m }
+  /** Le loro cose restano lì anche in missione: la valanga e la caccia passano proprio da quelle parti. */
+  arreda() { const P = this.storia.presenze(); for (const p of P) if (!this.cose.includes(p.cose[0])) this.cose.push(...p.cose); if (this.cose.some((c) => c.resta && !P.some((p) => p.cose.includes(c)))) this.cose = this.cose.filter((c) => !c.resta || P.some((p) => p.cose.includes(c))) }
+  salutaPresenza() { const p = this.presente(9); if (!p || !this.filo.occupa('incontro', 1)) return false; this.incontri.smetti(); const via = () => this.filo.lascia('incontro'); if (!this.storia.parlaPresenza(p, () => { this.comparse = this.comparse.filter((C) => C !== p.C); via() })) { via(); return false } return true }
   /** La Brandner chiama una volta sola, dopo Toni e mai sopra qualcun altro. */
   chiamata(dt) { const T = this.storia.T; if (T.turno || T.fatte.timbro || T.ora || !T.invito) return; if ((this.squillo = (this.squillo ?? 12) - dt) > 0) return; T.turno = 1; this.salva(); this.radio(...CHIAMATA) }
 
