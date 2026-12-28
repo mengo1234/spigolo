@@ -143,9 +143,10 @@ export class Traffico {
     // ogni tanto una di quelle che arrivano cerca posto: prende il primo libero che ha davanti, dalla sua parte
     if (this.posti.length && (this.cerca = (this.cerca ?? 4) - dt) < 0) { this.cerca = 9; if (this.posti.filter((p) => p.preso).length < 3) for (const c of this.auto) { if (c.bus || c.servizio || c.posto || c.fine || c.paura || this.tratti[c.i].stretta) continue; const p = this.posti.find((p) => !p.preso && p.t === c.i && p.verso === c.verso && (p.k - c.k) * c.verso > 4 && (p.k - c.k) * c.verso < 60); if (p) { p.preso = c; c.posto = p; break } } }
     if (dt) {
-      const O = [{ x, z, r: 2.3, piedi: true }, { x: x + this.vx * 0.9, z: z + this.vz * 0.9, r: 1.9, piedi: true }, ...gente.map(([a, b, r, strisce]) => ({ x: a, z: b, r: r ?? 1.7, piedi: true, strisce }))]; for (const c of this.auto) for (const d of [-1.5, 0, 1.5]) O.push({ x: c.x + c.fx * d, z: c.z + c.fz * d, r: 1.65, c })
+      const O = [{ x, z, r: 2.3, piedi: true }, { x: x + this.vx * 0.9, z: z + this.vz * 0.9, r: 1.9, piedi: true }, ...gente.map(([a, b, r, strisce]) => ({ x: a, z: b, r: r ?? 1.7, piedi: true, strisce }))]; for (const c of this.auto) for (const d of [-1.5, 0, 1.5]) O.push({ x: c.x + c.fx * d, z: c.z + c.fz * d, r: 1.65, c }); for (const f of this.ferme ?? []) for (const d of [-1.5, 0, 1.5]) O.push({ x: f.x + Math.sin(f.rotta) * d, z: f.z - Math.cos(f.rotta) * d, r: 1.65 }) // auto lasciate per strada (guida-auto.js)
       this.conta = (this.conta ?? 0) + 1; this.gente = gente
       this.auto.forEach((c, i) => {
+        if (c.trattenuta) { c.v = Math.max(0, c.v - 6 * dt); if (!c.sta) c.s += c.v * dt; c.frena = true; this.metti(c, dt); return } // qualcuno sta aprendo la portiera: guida-auto.js
         if (c.sta || c.esce) return this.manovra(c, dt)
         if (c.paura && this.scappa(c, dt)) return
         this.allunga(c); if ((this.conta + i) % 3 === 0 || c.davanti === undefined) { c.chi = c.piedi = null; c.davanti = this.libero(c, O) } else c.davanti -= c.v * dt
@@ -168,7 +169,7 @@ export class Traffico {
       })
     }
     colonna(this,macchine,x,z,t)
-    macchine.muovi(this.auto.map((c) => c.posa), x, z)
+    macchine.muovi(this.auto.filter((c) => !c.nascosta).map((c) => c.posa), x, z) // nascosta: al suo posto c'è l'auto che si apre (guida-auto.js)
   }
   /** Posteggiata: aspetta chi è sceso (`c.torna`), poi esce in retromarcia quando la strada è libera e riparte. */
   manovra(c, dt) {
