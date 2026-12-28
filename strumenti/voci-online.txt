@@ -1,0 +1,5 @@
+# Che cosa incide la macchina di GitHub (.github/workflows/voci.yml). Cambiare questo file e spingere fa partire il lavoro.
+set -eo pipefail
+mkdir -p uscita
+python strumenti/timbri.py esplora /tmp/modello uscita/miscele | tee uscita/esplora.txt
+python strumenti/timbri.py provini /tmp/modello uscita/provini uscita/miscele/misure.json uscita/provini.json | tee uscita/provini.txt

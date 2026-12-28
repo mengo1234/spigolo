@@ -1,7 +1,8 @@
 // node prove/spigolo-audio.mjs prima|dopo   (server acceso su PORTA, risultati in USCITE)
 // 1. La stessa discesa di 42 secondi suonata dal vero src/suono.js dentro Chrome, campione per campione: non dipende da quanto è veloce la macchina.
 // 2. Motori, spari, yeti, aereo ed eventi, sempre dal codice vero dentro Chrome.
-// 3. Venti secondi di partita vera, registrati dall'uscita del gioco. Se una parte manca nella versione vecchia lo annota e va avanti.
+// 3. Una partita guidata: slitta, gatto, spari, yeti, aereo ed eventi mentre si gioca.
+// 4. Venti secondi di partita vera, registrati dall'uscita del gioco. Se una parte manca nella versione vecchia lo annota e va avanti.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 const versione = process.argv[2]; if (!['prima', 'dopo'].includes(versione)) throw Error('Uso: node prove/spigolo-audio.mjs prima|dopo')
@@ -61,19 +62,71 @@ await parte('mondo', async () => {
   writeFileSync(`${uscite}/audio-mondo-${versione}.wav`, Buffer.from(r.wav, 'base64')); await p.close(); return r.misure
 })
 
-await parte('partita', async () => {
+const apri = async () => {
   const p = await b.newPage(), errori = []; p.on('pageerror', e => errori.push(e.message)); p.setDefaultTimeout(240000); await p.setViewport({ width: 960, height: 540 }); await p.evaluateOnNewDocument(caso); await p.evaluateOnNewDocument(attrezzi)
   await p.evaluateOnNewDocument(() => {
     localStorage.setItem('spigolo', JSON.stringify({ qualita: 'media', voce: true }))
     const lega = AudioNode.prototype.connect; AudioNode.prototype.connect = function (n, ...a) { if (n instanceof AudioDestinationNode && this.context instanceof AudioContext) { const c = this.context; window.__presa ??= c.createMediaStreamDestination(); if (window.__presa.context === c) lega.call(this, window.__presa) } return lega.call(this, n, ...a) }
   })
   await p.goto(base + '/'); await p.waitForFunction('document.body.dataset.vivo'); await p.click('#giretto').catch(() => p.evaluate(() => document.getElementById('giretto').click())); await p.waitForFunction("window.__s?.S?.fase === 'scia'"); await p.waitForFunction('!!window.__presa')
+  return { p, errori }
+}
+
+await parte('partita', async () => {
+  const { p, errori } = await apri()
   const r = await p.evaluate(async () => {
     const pezzi = [], m = new MediaRecorder(window.__presa.stream), v = []; m.ondataavailable = e => pezzi.push(e.data); m.start(); const spia = setInterval(() => v.push(+(window.__s?.S?.d?.v ?? 0).toFixed(1)), 1000); await new Promise(f => setTimeout(f, 20000)); clearInterval(spia)
     await new Promise(f => { m.onstop = f; m.stop() }); const y = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(await new Blob(pezzi).arrayBuffer()), L = y.getChannelData(0), R = y.numberOfChannels > 1 ? y.getChannelData(1) : L; return { misure: { ...misura(L, R, 48000), velocita: v }, wav: wav(L, R, 48000) }
   })
-  writeFileSync(`${uscite}/audio-partita-${versione}.wav`, Buffer.from(r.wav, 'base64')); if (errori.length) esito.note.push('errori in pagina: ' + errori.slice(0, 5).join(' | ')); return r.misure
+  writeFileSync(`${uscite}/audio-partita-${versione}.wav`, Buffer.from(r.wav, 'base64')); if (errori.length) esito.note.push('errori in pagina: ' + errori.slice(0, 5).join(' | ')); await p.close(); return r.misure
 })
+
+// Una partita guidata: si sale sui mezzi coi tasti, si spara, si sveglia lo yeti, passa l'aereo mentre si scia. Tutto registrato dall'uscita del gioco.
+await parte('guidata', async () => {
+  const { p, errori } = await apri(), tappe = [], dorme = ms => new Promise(f => setTimeout(f, ms))
+  await p.waitForFunction('__s.S.gente?.pronti && __s.S.R.mondo.mezzi?.A', { timeout: 120000 })
+  await p.evaluate(() => {
+    const S = __s.S, A = S.R.mondo.mezzi.A, s = A.suono, scia = s.scia.bind(s), T = window.__costo = []; s.scia = (...a) => { const t = performance.now(); scia(...a); T.push(performance.now() - t) }
+    const F = window.__quadri = []; let prima = performance.now(); const giro = t => { F.push(t - prima); prima = t; requestAnimationFrame(giro) }; requestAnimationFrame(giro)
+    const pezzi = window.__pezzi = [], m = window.__reg = new MediaRecorder(window.__presa.stream); m.ondataavailable = e => pezzi.push(e.data); m.start(); window.__da = performance.now()
+    window.__via = (x, z, rotta, v = 0) => { const d = S.d; S.giro.vai(x, z, rotta); d.v = v; d.caduta = null; d.immune = 2 }
+  })
+  const tappa = async (nome, f) => { const da = await p.evaluate(() => (performance.now() - window.__da) / 1000); let note = null, stato = null; try { stato = await f() } catch (e) { note = String(e.message ?? e).slice(0, 200) } tappe.push({ nome, da: +da.toFixed(2), a: +(await p.evaluate(() => (performance.now() - window.__da) / 1000)).toFixed(2), ...(stato ? { stato } : {}), ...(note ? { note } : {}) }) }
+  const guida = di => async () => {
+    await p.evaluate(di => { const S = __s.S, M = S.R.mondo.mezzi, d = S.d, q = M.lista.filter(q => q.T.di === di && !q.perso && !q.chi && !q.f?.giu).sort((a, b) => Math.hypot(a.x - d.x, a.z - d.z) - Math.hypot(b.x - d.x, b.z - d.z))[0]; if (!q) throw Error('nessun mezzo: ' + di); const g = Math.PI - q.giro, l = di === 'gatto' ? 3 : 1.4; __via(q.x + Math.cos(g) * l, q.z + Math.sin(g) * l, g); window.__q = q }, di)
+    await p.waitForFunction(() => { __s.S.d.v = 0; return __s.S.R.mondo.mezzi.puo === window.__q }, { timeout: 15000 }); await p.keyboard.press('KeyE', { delay: 120 }); await p.waitForFunction("__s.S.R.mondo.mezzi.fase === 'guida'", { timeout: 15000 })
+    await dorme(1200); await p.keyboard.down('KeyW'); let v = 0; for (let i = 0; i < 12; i++) { await dorme(500); v = Math.max(v, await p.evaluate(() => Math.abs(__s.S.R.mondo.mezzi.q?.f.v ?? 0))) } await p.keyboard.up('KeyW'); await dorme(1500)
+    await p.evaluate(() => { const M = __s.S.R.mondo.mezzi; if (M.q) { M.q.f.v = 0; M.scendi() } }); await dorme(2200); return { velocita: +v.toFixed(1) }
+  }
+  await tappa('slitta', guida('slitta')); await tappa('gatto', guida('gatto'))
+  await tappa('spari', async () => {
+    await p.evaluate(async () => { const S = __s.S, X = S.R.extra, imp = S.R.mondo.impianti[0]; S.giro.parti(imp); window.__vivo = (await import('/src/vivo.js')).vivo; window.__n = 0; __vivo.su('sparo', () => window.__n++); X.azione.raccogli('caccia', S, S.R.mondo.mezzi.A) }); await dorme(2500)
+    for (let i = 0; i < 2; i++) { await p.evaluate(() => { __vivo.manda('comando', { che: 'mira', giu: true, dx: 0, dy: .6 }) }); await dorme(900); await p.evaluate(() => { __vivo.manda('comando', { che: 'spara', giu: true }) }); await dorme(300); await p.evaluate(() => { __vivo.manda('comando', { che: 'spara', giu: false }); __vivo.manda('comando', { che: 'mira', giu: false }) }); await dorme(3200) }
+    return p.evaluate(() => { __s.S.R.extra.azione.armi.via(); return { spari: window.__n } })
+  })
+  await tappa('yeti', async () => {
+    await p.evaluate(() => { const S = __s.S, Y = S.R.extra.giochi.yeti; if (!Y.C) Y.crea(); const q = Y.tane[0]; Y.tana = q; Y.riposo = 0; Y.liv = 0; Y.acasa(); __via(q.ex + q.tx * 6, q.ez + q.tz * 6, Math.atan2(q.tx, -q.tz), 8); window.__svegli = 0 })
+    await p.waitForFunction("__s.S.R.extra.giochi.yeti.caccia", { timeout: 15000 }); await dorme(9000); const stato = await p.evaluate(() => { const Y = __s.S.R.extra.giochi.yeti, s = Y.stato; Y.riposo = 1e9; Y.acasa(); return s }); return { yeti: stato }
+  })
+  // l'aereo vive ancora sul suo ramo: qui i fatti sono quelli scritti in MONDO_VIVO.md, mandati sul bus vero mentre si scia
+  await tappa('aereo', async () => p.evaluate(async () => {
+    const S = __s.S, d = S.d; S.giro.parti(S.R.mondo.impianti[0]); const y0 = (d.y ?? 0) + 95, x0 = d.x - 620, z0 = d.z - 70, da = performance.now(); let presi = 0, n = 0
+    while (performance.now() - da < 27000) { const t = (performance.now() - da) / 1000, q = { x: x0 + 45 * t, y: y0, z: z0, vx: 45, vy: 0, vz: 0, sale: 0 }; q.dist = Math.hypot(q.x - d.x, q.y - (d.y ?? 0), q.z - d.z); q.forza = Math.max(0, 1 - q.dist / 1300) ** 1.6; __vivo.manda('motore', q); n++; if (q.suonato) presi++; await new Promise(f => setTimeout(f, 500)) } return { fatti: n, suonati: presi }
+  }))
+  await tappa('eventi', async () => p.evaluate(async () => {
+    const d = __s.S.d, qui = (x, y = 0) => ({ x: d.x + x, y: (d.y ?? 0) + y, z: d.z - 8 }), no = []
+    for (const [k, q, ms] of [['paracadute', { stato: 'aperto', ...qui(10, 50) }, 2200], ['pacco', { stato: 'posato', forza: .7, ...qui(8) }, 1600], ['pacco', { stato: 'aperto', ...qui(5) }, 1800], ['marmotta', { stato: 'presa', ...qui(4) }, 3800], ['vassoio', { stato: 'cade', restano: 5 }, 1500]]) { __vivo.manda(k, q); if (!q.suonato) no.push(k); await new Promise(f => setTimeout(f, ms)) }
+    for (let i = 0; i < 20; i++) { const v = i / 20; __vivo.manda('ronzio', { ...qui(40 * (1 - v)), forza: 1, vicino: v }); await new Promise(f => setTimeout(f, 400)) } return { nonSuonati: no }
+  }))
+  const r = await p.evaluate(async (tappe) => {
+    const m = window.__reg; await new Promise(f => { m.onstop = f; m.stop() }); const y = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(await new Blob(window.__pezzi).arrayBuffer()), L = y.getChannelData(0), R = y.numberOfChannels > 1 ? y.getChannelData(1) : L, SR = 48000
+    for (const t of tappe) t.misure = misura(L.slice(t.da * SR, t.a * SR), R.slice(t.da * SR, t.a * SR), SR)
+    const q = (v, k) => { const s = [...v].sort((a, b) => a - b); return +(s[Math.floor(s.length * k)] ?? 0).toFixed(3) }
+    return { misure: { ...misura(L, R, SR), scia_ms: { mediana: q(__costo, .5), p95: q(__costo, .95), n: __costo.length }, quadro_ms: { mediana: q(__quadri, .5), p95: q(__quadri, .95) }, tappe }, wav: wav(L, R, SR) }
+  }, tappe)
+  writeFileSync(`${uscite}/audio-guidata-${versione}.wav`, Buffer.from(r.wav, 'base64')); if (errori.length) esito.note.push('errori nella guidata: ' + [...new Set(errori)].slice(0, 5).join(' | ')); await p.close(); return r.misure
+})
+if (versione === 'dopo' && (!esito.guidata || esito.guidata.saturi || esito.guidata.tappe.some(t => t.note))) { console.error('Partita guidata incompleta o satura'); male = 1 }
 await b.close(); writeFileSync(`${uscite}/audio-${versione}.json`, JSON.stringify(esito, null, 1)); console.log(JSON.stringify(esito, null, 1))
 if (versione === 'dopo' && (!esito.mondo || esito.mondo.saturi)) { console.error('Suoni del mondo assenti o saturi'); male = 1 }
 const d = esito.discesa; if (versione === 'dopo' && d && (d.saturi || d.scatti || d.picco > -1)) { console.error('Limiti superati nella discesa'); male = 1 }
