@@ -41,7 +41,7 @@ export function tornaAlPosto(p, dt) {
   const { corpo: c, d, benvenuto: q } = p
   if (d.via || d.sul) return
   const balla = d.fa === 'balla', meta = balla ? c.giroVoluto : d.giro ?? 0
-  if (meta === undefined) { p.benvenuto = null; return }
+  if (meta === undefined) { if (q) p.benvenuto = null; return }
   const errore = angolo(meta - c.giro)
   if (q) {
     volta(c, q, errore, dt)
@@ -59,7 +59,7 @@ function inizio(p) {
   if (c.cenno) c.cenno.ultimo = -Infinity
   return p.benvenuto = {
     fa, bicchiere: m.bicchiere, mano: sinistra ? 0 : 1, richiesta: m.saluto,
-    da: p.t, gesto: null, fine: p.t + p.saluta, w: p.benvenuto?.w ?? 0,
+    tempo: 0, gesto: null, resta: p.saluta, w: p.benvenuto?.w ?? 0,
     sguardo: 0, lato: 0, attesa: .045 + .017 * c.s
   }
 }
@@ -92,23 +92,28 @@ function braccia(p, q, u, distanza) {
   } else {
     if (p.d.fa === 'fuma') AZIONI.fuma(c, p.t, p.m)
     else AZIONI.sta(c, p.t, riposo)
-    if (q.fa === 'saluta' && q.gesto !== null) saluto(c, p.t, B, q.mano)
+    if (q.fa === 'saluta' && q.gesto !== null) saluto(c, u, B, q.mano, q.finestra)
   }
 }
 
 export function accogli(p, dt, eroe) {
   const c = p.corpo, T = c.T
   let q = p.benvenuto
-  if (!q || q.richiesta !== p.m.saluto || p.t + p.saluta > q.fine + .05 || c.nuovo) q = inizio(p)
+  if (!q || q.richiesta !== p.m.saluto || p.saluta > q.resta + .05 || c.nuovo) q = inizio(p)
+  else q.tempo += dt
+  q.resta = p.saluta
   const dx = eroe.x - c.x, dz = eroe.z - c.z, d = Math.hypot(dx, dz)
   let a = d < .14 ? 0 : angolo(Math.atan2(dx, dz) - c.giro)
   if (Math.abs(a) > 2.92 && q.lato && Math.sign(a) !== q.lato) a += 2 * Math.PI * q.lato
   if (Math.abs(a) > .3) q.lato = Math.sign(a)
-  const t = p.t - q.da - q.attesa
+  const t = q.tempo - q.attesa
   const segue = liscio(0, .12, t) * liscio(0, .42, p.saluta)
   volta(c, q, a * liscio(.12, .45, t) * liscio(.18, .56, d), dt)
-  if (q.gesto === null && t >= .13 && Math.abs(a) < 1.23) q.gesto = p.t
-  const u = q.gesto === null ? 0 : p.t - q.gesto
+  if (q.gesto === null && t >= .13 && Math.abs(a) < 1.23 && p.saluta >= 1.8) {
+    q.gesto = q.tempo
+    q.finestra = p.saluta
+  }
+  const u = q.gesto === null ? 0 : q.tempo - q.gesto
   braccia(p, q, u, d)
 
   // Lo sguardo anticipa il mento. Un bersaglio virtuale limitato al campo

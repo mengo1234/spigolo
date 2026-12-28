@@ -22,12 +22,17 @@ function appoggio(c,B,t,k){
 
 // Una sola alzata, due o tre cenni, poi il braccio torna al fianco.
 // L'orologio parte quando l'ospite vede il giocatore, anche a festa iniziata.
-export function saluto(c,t,B,mano=1){
+export function saluto(c,t,B,mano=1,finestra=Infinity){
   const q=c.cenno??={da:t,ultimo:t}
   if(t<q.ultimo || t-q.ultimo>.48 || c.nuovo)q.da=t
   q.ultimo=t
   const T=c.T,u=t-q.da,v=c.s*.1
-  const alza=.70+.14*v, n=2+(Math.floor(c.s*3)&1), periodo=.50+.055*v
+  // Dopo un mezzo giro resta meno tempo. Togli un cenno, mai la
+  // discesa del braccio. Tiene conto anche dei quadri saltati nei LOD.
+  const alza=.70+.14*v, spazio=finestra-alza-.65
+  const passo=.50+.055*v
+  const n=Math.max(1,Math.min(2+(Math.floor(c.s*3)&1),Math.floor(spazio/passo)))
+  const periodo=Math.min(passo,spazio/n)
   const posa=alza+n*periodo, fine=posa+.65
   if(u>=fine)return
   const k=curva(u/.26)*curva((fine-u)/.28)
