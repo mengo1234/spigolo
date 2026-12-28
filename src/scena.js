@@ -369,13 +369,13 @@ export class Scena {
     const tu = grande && this.tu.gruppo.visible ? this.tu.gruppo.position : null; if (tu) (fuori ? this.ap : this.mondo).normale(tu.x, tu.z, this.sottoTu ??= V()) // chi scia, sullo schermo, si muove con la camera
     if (!passate(Q) || !this.finitura.pronta) {
       if (!grande) return r.render(s, this.c)
-      N.sposta(this.c); r.setRenderTarget(N.foto); r.render(s, this.c); return N.mostra(this.c, N.foto.texture, N.foto.depthTexture, tu, this.sottoTu, this.tu)
+      N.sposta(this.c); r.setRenderTarget(N.foto); r.render(s, this.c); return N.mostra(this.c, N.foto.texture, N.foto.depthTexture, tu, this.sottoTu, this.tu, s)
     }
     const su = fuori && Q.sfocato && this.giro?.salita && this.tu.gruppo.visible // sfondo sfocato solo in seggiovia
     const scenaVera = fuori && Q.sfocato && this.film && !su && this.film.nome !== 'valanga' // nelle scene è a fuoco quello che si guarda
     if (grande) N.sposta(this.c)
     this.finitura.ritrae(s, this.c, Q, fuori, su ? Math.max(1.2, this.c.position.distanceTo(this.tu.gruppo.position)) : scenaVera ? Math.max(0.6, this.pos.distanceTo(this.mira)) : 0, grande ? N.quadro : null)
-    if (grande) N.mostra(this.c, N.quadro.texture, this.finitura.foto.depthTexture, tu, this.sottoTu, this.tu)
+    if (grande) N.mostra(this.c, N.quadro.texture, this.finitura.foto.depthTexture, tu, this.sottoTu, this.tu, s)
   }
 
   disegna(dt) {
