@@ -91,6 +91,36 @@ const TAGLIO = {
 }
 /** Attorno a gomiti e ginocchia la maglia è fitta anche dove a riposo la stoffa è liscia: lì piega dopo, quando ci si muove (pieghe.js). */
 const snodo = (a, b) => { const x = Math.abs(a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, z = (a[2] + b[2]) / 2; return Math.hypot(x - .416, y - 1.230, z + .019) < .105 || x < .24 && Math.hypot((y - .497) * .9, 0) < .115 }
+// Ai due lati di un triangolo dell'ascella possono alternarsi clavicola e
+// braccio fra i quattro pesi. Ripartisci il carico lungo il giro manica,
+// passando per l'osso a mezza rotazione (62/63). Al fondo la tela scavalca
+// le due cosce, con una sola transizione morbida al centro del bacino.
+function raccorda(q) {
+  const x = Math.abs(q.p[0]), y = q.p[1], sx = q.p[0] > 0
+  let t, ossa, pesi
+  if (y < .96) {
+    t = .85 * S(.96, .84, y)
+    const gambe = .53 * S(.99, .78, y), lato = S(-.13, .13, q.p[0])
+    ossa = [0, 1, 2, 6]
+    pesi = [.97 - gambe, .03, gambe * lato, gambe * (1 - lato)]
+  } else {
+    t = S(.065, .135, x) * S(.37, .275, x) * S(1.09, 1.21, y) * S(1.55, 1.44, y)
+    if (!t) return
+    const manica = S(.105, .28, x + .14 * (y - 1.31))
+    const braccio = S(.185, .35, x + .35 * (1.36 - y))
+    const petto = S(1.15, 1.42, y)
+    ossa = [10, 11, sx ? 62 : 63, sx ? 15 : 34]
+    pesi = [(1 - manica) * (1 - petto), (1 - manica) * petto, manica * (1 - braccio), manica * braccio]
+  }
+  const m = new Map(ossa.map((o, i) => [o, pesi[i] * t * 255]))
+  for (let i = 0; i < 4; i++) m.set(q.o[i], (m.get(q.o[i]) ?? 0) + q.w[i] * (1 - t))
+  const a = [...m].sort((a, b) => b[1] - a[1]).slice(0, 4)
+  const s = a.reduce((r, p) => r + p[1], 0)
+  q.o = a.map(p => p[0])
+  q.w = a.map(p => Math.round(p[1] * 255 / s))
+  q.w[0] += 255 - q.w.reduce((r, x) => r + x, 0)
+}
+
 export const CAPI = Object.keys(TAGLIO).map((n) => [n, TAGLIO[n].da ?? n]) // [capo, pezzo del file da cui è tagliato]
 /** Cuce un capo per chi è vicino, a fettine: chi la chiama decide quando andare avanti, così non ci sono scatti. B: i dati del file; z: il pezzo; scala: metri per unità. */
 export function* cuciCapo(B, z, nome, scala, aggiunte) {
@@ -127,6 +157,12 @@ export function* cuciCapo(B, z, nome, scala, aggiunte) {
     // quanto un punto sta in una valle (+) o su un dosso (−): serve alle ombre e ai colori consumati
     let L = new Float32Array(N), Q = new Float32Array(N); for (let k = 0; k < T.length; k++) { const a = T[k], b = T[k - k % 3 + (k + 1) % 3], d = meno(V[b].p, V[a].p), l = Math.hypot(...d) || 1; L[gr[a]] += dot(d, V[a].n) / l; Q[gr[a]]++; L[gr[b]] -= dot(d, V[b].n) / l; Q[gr[b]]++ }
     for (let g = 0; g < N; g++) L[g] /= Q[g] || 1; const M = new Float32Array(N), K = new Float32Array(N); for (let k = 0; k < T.length; k++) { const a = gr[T[k]], b = gr[T[k - k % 3 + (k + 1) % 3]]; M[a] += L[b]; K[a]++; M[b] += L[a]; K[b]++ } V.forEach((_, k) => { const g = gr[k]; cav[k] = Math.max(-1, Math.min(1, (L[g] * .5 + M[g] / (K[g] || 1) * .5) * 4.2)) })
+  }
+  if (nome !== 'calzoni') {
+    for (let i = 0; i < V.length; i++) {
+      if (i % 500 === 0) yield
+      raccorda(V[i])
+    }
   }
   yield; const X = [], agg = (q, p, nn, extra) => { V.push({ ...q, p, n: nn, ...extra }); return V.length - 1 }
   // l'orlo: la stoffa gira, ha uno spessore e dentro si vede la fodera
