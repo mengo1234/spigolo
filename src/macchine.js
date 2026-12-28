@@ -3,10 +3,10 @@
 import { akjaSoccorso, slittinoLarice } from './slitte-pista.js'
 import { cestinoDoghe, pancaLarice } from './arredo-piazzole.js'
 import { tipografia } from './sostanze.js'
-import { cerchio, targa } from './banco.js'
 import { cingolo } from './cingoli.js'
+import { lancia as lanciaNuova, ventola as cannoneNuovo } from './cannoni.js'
 import { paramano, scocca } from './carena-moto.js'
-import { logoIn, stampaMarca } from './stampe-marche.js'
+import { logoIn } from './stampe-marche.js'
 import { SCI, foglioAttrezzo, formaSci } from './attrezzi-grafiche.js'
 import { sceltaGente } from './attrezzi-gente.js'
 
@@ -17,96 +17,10 @@ export const scritta = (testo, w, h, fondo, colore, { px = h * 0.72, peso = 800,
   x.fillStyle = fondo; x.fillRect(0, 0, w, h); if (orlo) { x.strokeStyle = orlo; x.lineWidth = h * 0.06; x.strokeRect(h * 0.06, h * 0.06, w - h * 0.12, h - h * 0.12) }
   x.fillStyle = colore; x.font = (corsivo ? 'italic ' : '') + font(px, peso); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(testo, w / 2, h * 0.54, w * 0.92)
 })
-const pericolo = () => T('triangolo', 64, 64, (x) => { x.fillStyle = '#d9a514'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#17181a'; x.beginPath(); x.moveTo(32, 6); x.lineTo(60, 56); x.lineTo(4, 56); x.fill(); x.fillStyle = '#e9b41a'; x.beginPath(); x.moveTo(32, 15); x.lineTo(53, 52); x.lineTo(11, 52); x.fill(); x.fillStyle = '#17181a'; x.beginPath(); x.moveTo(35, 21); x.lineTo(25, 37); x.lineTo(32, 37); x.lineTo(28, 49); x.lineTo(40, 32); x.lineTo(33, 32); x.fill() })
-const manopole = () => T('quadro', 128, 176, (x) => { // la porta del quadro: spie, tasti, etichette
-  x.fillStyle = '#d4d6d3'; x.fillRect(0, 0, 128, 176); x.fillStyle = '#15191e'; x.fillRect(14, 16, 100, 52); x.fillStyle = '#5fc7a4'; x.fillRect(20, 22, 88, 26); x.fillStyle = '#0c2b22'; x.font = font(20, 700); x.fillText('-6,4°  82%', 24, 42)
-  for (const [i, c] of ['#1f9a4a', '#c22a22', '#d99a16'].entries()) { x.fillStyle = '#555b60'; x.beginPath(); x.arc(30 + i * 34, 92, 12, 0, 7); x.fill(); x.fillStyle = c; x.beginPath(); x.arc(30 + i * 34, 92, 9, 0, 7); x.fill() }
-  x.fillStyle = '#7b8084'; x.fillRect(16, 118, 96, 2); x.fillStyle = '#23282d'; x.font = font(15, 600); x.fillText('BUFERA 60 · 400 V', 18, 138); x.fillText('Vorsicht · Attenzione', 18, 158, 96)
-})
 
-/** Il piede comune di cannoni e lance: palo zincato, flangia bullonata, materasso allacciato, neve attorno. */
-function piede(B, alto, colore) {
-  B.con('#b9bfc4', 'zinco', 0.25).palo(0, 0, -0.4, alto, 0.105, 16)
-  B.tornio([[0.24, 0.02], [0.245, 0.03], [0.245, 0.055], [0.23, 0.065], [0.12, 0.065]], 20)
-  for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + 0.3; B.bullone(Math.cos(a) * 0.19, 0.07, Math.sin(a) * 0.19, 0.018, [-PI / 2, 0, 0]) }
-  // materasso: spicchi di gommapiuma cuciti, un po' schiacciati, chiusi da tre cinghie
-  const h = 2.16, y0 = -0.2, CINGHIE = [0.294, 0.586, 0.88], r = (a, v) => 0.285 + 0.016 * Math.abs(Math.sin(a * 4)) - CINGHIE.reduce((s, c) => s + 0.016 * Math.exp(-(((v - c) / 0.028) ** 2)), 0) - 0.03 * (Math.max(0, v - 0.95) / 0.05) ** 2 - 0.03 * (Math.max(0, 0.05 - v) / 0.05) ** 2
-  B.con(colore, 'materasso', 0.35).griglia(B.tondo(40), B.grado > 1 ? 34 : 10, (u, v) => { const a = u * 2 * PI, R = r(a, v); return [Math.cos(a) * R, y0 + v * h, Math.sin(a) * R] }, { giro: true, rovescia: true, metri: [1.8, h] })
-  B.tornio([[0.265, y0 + h - 0.004], [0.12, y0 + h - 0.012]], 24)
-  if (B.grado) for (const v of CINGHIE) { B.con('#1b1d20', 'tessuto').tornio([[0.287, y0 + v * h - 0.022], [0.292, y0 + v * h - 0.02], [0.292, y0 + v * h + 0.02], [0.287, y0 + v * h + 0.022]], 28); B.con('#aeb4b8', 'alluminio').scatola([0.07, 0.055, 0.016], [0.11, y0 + v * h, 0.272], [0, 0.38, 0], 0.006) }
-  B.con('#ffffff', 'pvc', 0.2).etichetta(stampaMarca('bufera', 256, 72, { fondo: colore, colore: '#f1f2ee', filo: '#8fe3ff' }), 0.306, -0.62, 0.62, 1.22, 1.52)
-  B.cumulo(0, 0, 0.95, 0.17, 0.27, 2.2, 4)
-}
-
-/** Il cannone a ventola, sul palo: bocca con la corona degli ugelli, girante, griglia dietro, quadro elettrico, manichette. */
-export function* ventola(B) {
-  const GIALLO = '#d9a21c', NERO = '#1c1f22'
-  piede(B, 2.42, '#1c3f78'); yield
-  // ralla e forcella
-  B.con('#6f767b', 'zinco').tornio([[0.12, 2.32], [0.2, 2.34], [0.2, 2.34], [0.2, 2.42], [0.23, 2.42], [0.23, 2.42], [0.23, 2.48], [0.2, 2.5], [0, 2.5]], 22)
-  B.con(NERO, 'vernice', 0.5).scatola([0.42, 0.1, 0.26], [0, 2.55, 0], null, 0.02)
-  for (const l of [-1, 1]) { B.curvo([[l * 0.12, 2.56, 0], [l * 0.42, 2.58, 0], [l * 0.6, 2.66, 0], [l * 0.655, 2.82, 0], [l * 0.655, 3.28, 0]], 0.052, 10); B.con('#8b9297', 'zinco', 0.3).tornio([[0, 0.05], [0.05, 0.05], [0.09, 0.035], [0.09, 0.035], [0.09, -0.06], [0.07, -0.07]], 16, [l * 0.67, 3.2, 0], [0, 0, -l * PI / 2]); B.bullone(l * 0.725, 3.2, 0, 0.03, [0, l * PI / 2, 0]); B.con(NERO, 'vernice', 0.5) }
-  B.con('#a9afb4', 'alluminio').tubo([[0.3, 2.62, -0.3], [0.3, 2.94, -0.46]], 0.028, 8); B.con('#2a2d30', 'vernice').tubo([[0.3, 2.58, -0.26], [0.3, 2.78, -0.38]], 0.044, 8) // il martinetto dell'alzo
-  yield
-  yield* B.dentro([0, 3.2, 0], [-0.3, 0, 0], function* () {
-    // la botte: bordo dietro a tromba, corpo che si stringe, labbro davanti, e la pelle interna
-    B.con(GIALLO, 'vernice', 0.75).tornio([[0.50, -0.86], [0.585, -0.85], [0.6, -0.82], [0.59, -0.79], [0.55, -0.74], [0.535, -0.6], [0.525, -0.3], [0.525, -0.3], [0.532, -0.29], [0.532, -0.25], [0.525, -0.24], [0.525, -0.24], [0.505, 0.1], [0.475, 0.5], [0.475, 0.5], [0.483, 0.51], [0.483, 0.55], [0.474, 0.56], [0.465, 0.72]], 36, [0, 0, 0], [PI / 2, 0, 0])
-    B.con('#3b3e40', 'vernice').tornio([[0.435, 0.8], [0.44, 0.6], [0.485, -0.2], [0.505, -0.6], [0.5, -0.86]], 30, [0, 0, 0], [PI / 2, 0, 0]); yield
-    // corona: tre tubi d'acqua e gli ugelli d'ottone, inclinati verso il centro
-    B.con('#aab0b4', 'alluminio', 0.2); for (const [R, z] of [[0.475, 0.72], [0.478, 0.79], [0.47, 0.86]]) B.anello(R, 0.036, [0, 0, z], null, 40, 8)
-    B.con('#aab0b4', 'alluminio', 0.2).tornio([[0.44, 0.885], [0.455, 0.9], [0.49, 0.89], [0.5, 0.87]], 36, [0, 0, 0], [PI / 2, 0, 0])
-    if (B.grado > 1) for (let c = 0; c < 3; c++) for (let k = 0; k < 20; k++) { const a = (k + c / 3) / 20 * 2 * PI, R = 0.452 - c * 0.004; B.con(c === 1 ? '#c9cdd0' : '#b88a3a', 'alluminio').tornio([[0.016, 0], [0.016, 0.022], [0.009, 0.03], [0.006, 0.03]], 6, [Math.cos(a) * R, Math.sin(a) * R, 0.73 + c * 0.07], [0.6 * 0, 0, a + PI / 2]) }
-    yield
-    // girante, raddrizzatori e motore al centro
-    B.con('#2b2e31', 'vernice').tornio([[0, 0.62], [0.05, 0.6], [0.1, 0.5], [0.135, 0.36], [0.14, 0.3], [0.14, -0.4], [0.12, -0.5], [0.06, -0.56], [0, -0.57]], 20, [0, 0, 0], [PI / 2, 0, 0])
-    const pale = B.grado ? 1 : 0; if (pale) for (let k = 0; k < 11; k++) { const a = k / 11 * 2 * PI; B.con('#b98c1e', 'vernice'); B.qui([0, 0, 0.32], [0, 0, a], () => B.griglia(1, 3, (u, v) => [0.13 + u * 0.33, Math.sin((v - 0.5) * 1.1) * 0.05, (v - 0.5) * 0.3], { metri: [0.33, 0.3] })) }
-    if (pale) for (let k = 0; k < 9; k++) { const a = k / 9 * 2 * PI + 0.2; B.con('#8f969b', 'alluminio'); B.qui([0, 0, -0.45], [0, 0, a], () => B.griglia(3, 3, (u, v) => { const g = 0.85 - u * 0.45, l = (v - 0.5) * (0.24 - u * 0.05); return [0.12 + u * 0.36, Math.cos(g) * l + 0.02 * Math.sin(v * 3), Math.sin(g) * l] }, { metri: [0.36, 0.24] })) }
-    yield
-    // la griglia di dietro, bombata
-    B.con('#23262a', 'vernice', 0.15); const bomba = (r) => -0.88 - 0.13 * (1 - (r / 0.56) ** 2); if (B.grado) { for (let r = B.grado > 1 ? 0.07 : 0.14; r < 0.565; r += B.grado > 1 ? 0.07 : 0.14) B.anello(r, 0.0055, [0, 0, bomba(r)], null, 26, 4); for (let k = 0; k < 10; k++) { const a = k / 10 * PI * 2; B.tubo([0.03, 0.2, 0.38, 0.55].map((r) => [Math.cos(a) * r, Math.sin(a) * r, bomba(r) - 0.006]), 0.007, 4, { tappi: false }) } }
-    else B.disco(0.55, [0, 0, -0.86], [0, PI, 0])
-    // compressore appeso sotto, con le alette, e la maniglia per puntarlo
-    B.con(NERO, 'vernice', 0.3).scatola([0.44, 0.24, 0.52], [0, -0.66, -0.36], null, 0.03); if (B.grado > 1) for (let k = 0; k < 9; k++) B.scatola([0.46, 0.2, 0.012], [0, -0.66, -0.56 + k * 0.05], null, 0.003)
-    B.con('#a9afb4', 'alluminio').curvo([[-0.3, 0.1, -0.86], [-0.34, 0.1, -1.05], [0.34, 0.1, -1.05], [0.3, 0.1, -0.86]].map(([x, y, z]) => [x * 1.5, y, z]), 0.016, 7)
-    // il nome sui fianchi e il faro da lavoro
-    const nome = stampaMarca('bufera', 320, 80, { fondo: GIALLO, colore: '#17233a', filo: '#fff7df' }); B.con('#ffffff', 'vernice'); for (const l of [-1, 1]) B.qui([0, 0, 0], [PI / 2, 0, 0], () => B.griglia(8, 2, (u, v) => { const t = l > 0 ? 1 - v : v, z = l > 0 ? 0.44 - u * 0.62 : -0.18 + u * 0.62, R = 0.4835 + (0.5 - z) * 0.071 + 0.003, a = l * (PI / 2) + (0.5 - t) * 0.42; return [Math.sin(a) * R, z, Math.cos(a) * R] }, { zona: nome, rovescia: false }))
-    B.con(NERO, 'vernice', 0.6).scatola([0.16, 0.1, 0.07], [0.2, 0.62, 0.42], [-0.1, 0, 0], 0.014); B.con('#e9edf0', 'vetro').scatola([0.135, 0.075, 0.01], [0.2, 0.62, 0.458], [-0.1, 0, 0], 0.003)
-    B.con('#eef2f9', 'neve').griglia(12, 18, (u, v) => { const z = -0.8 + v * 1.36, a = (u - 0.5) * 1.75 * (0.8 + 0.2 * Math.sin(v * 9 + 1)), k = Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2)) * Math.sqrt(Math.max(0, 1 - Math.max(0, Math.abs(2 * v - 1) - 0.75) ** 2 * 16)), R = 0.518 + (z < -0.6 ? (-0.6 - z) * 0.22 : (0.2 - Math.max(0.0, z)) * 0.06) + 0.082 * k * (0.85 + 0.2 * Math.sin(z * 6 + a * 3)); return [Math.sin(a) * R, Math.cos(a) * R, z] }, { metri: [0.9, 1.4], rovescia: true })
-  }); yield
-  // quadro elettrico, manichetta dell'acqua, cavi
-  B.con('#cfd2cf', 'vernice', 0.5).scatola([0.42, 0.6, 0.24], [0, 1.75, -0.47], [0, PI, 0], 0.012, { davanti: manopole() }); B.con('#8b9297', 'zinco').scatola([0.46, 0.02, 0.29], [0, 2.065, -0.48], [-0.08, 0, 0], 0.004); B.cappello([0.42, 0.25], [0, 2.075, -0.48], [-0.08, 0, 0], 0.06, 5)
-  B.con('#8b9297', 'zinco'); for (const y of [1.55, 1.95]) B.scatola([0.05, 0.05, 0.22], [0, y, -0.27], null, 0.006)
-  B.con('#ffffff', 'rifrangente').scatola([0.1, 0.1, 0.003], [0.13, 1.58, -0.593], [0, PI, 0], 0.001, { davanti: pericolo() })
-  B.con('#17191b', 'gomma', 0.3).curvo([[0.34, 0.14, -0.53], [0.342, 0.15, -0.43], [0.36, 0.3, -0.34], [0.385, 0.7, -0.31], [0.38, 1.3, -0.3], [0.42, 2.1, -0.24], [0.52, 2.7, -0.1], [0.56, 3.05, 0.25], [0.53, 3.35, 0.66]], 0.034, 9)
-  B.con('#17191b', 'gomma', 0.2).curvo([[-0.12, 2.05, -0.45], [-0.2, 2.3, -0.42], [-0.18, 2.62, -0.42], [-0.05, 2.62, -0.46]], 0.016, 6); B.curvo([[-0.14, 1.44, -0.46], [-0.18, 1.0, -0.42], [-0.3, 0.4, -0.5], [-0.42, 0.0, -0.75]], 0.018, 6)
-  // l'idrante che esce dalla neve
-  B.con('#b0281f', 'vernice', 0.8).tornio([[0.1, -0.55], [0.1, 0.26], [0.13, 0.27], [0.13, 0.3], [0.09, 0.34], [0, 0.36]], 14, [0.36, 0, -0.72]); B.con('#8b9297', 'alluminio').tornio([[0.045, 0], [0.05, 0.09], [0.045, 0.1]], 10, [0.34, 0.14, -0.62], [PI / 2, 0, 0]); B.cumulo(0.36, -0.72, 0.4, 0.07, 0.1, 4, 4)
-}
-
-/** La lancia: asta alta undici passi su un cardine, contrappeso, manichette fascettate, testa con le corone d'ugelli. */
-export function* lancia(B) {
-  piede(B, 2.2, '#1c3f78'); yield
-  B.con('#8b9297', 'zinco', 0.3).tornio([[0.17, 2.185], [0.175, 2.19], [0.175, 2.212], [0.17, 2.217], [0, 2.217]], 24); for (let k = 0; k < (B.grado > 1 ? 8 : 0); k++) { const a = (k + 0.5) / 8 * 2 * PI; B.bullone(Math.cos(a) * 0.145, 2.219, Math.sin(a) * 0.145, 0.013, [-PI / 2, 0, 0]) }
-  for (const l of [-1, 1]) { B.con('#8b9297', 'zinco', 0.3).qui([l * 0.096, 2.215, 0], [0, PI / 2, 0], () => B.lastra([[-0.115, 0], [0.115, 0], [0.115, 0.05], [0.066, 0.17], [0.045, 0.195], [0, 0.205], [-0.045, 0.195], [-0.066, 0.17], [-0.115, 0.05]], 0.016)); B.con('#6c7378', 'alluminio').tornio([[0, 0.026], [0.026, 0.024], [0.032, 0.012], [0.032, 0]], 6, [l * 0.105, 2.33, 0], [0, 0, -l * PI / 2]) }
-  if (B.grado) B.qui([0.2, 2.02, 0.02], [0, 0, 0], () => { B.con('#c2551a', 'vernice', 0.2).tornio([[0.055, -0.05], [0.06, -0.045], [0.06, -0.036], [0.03, -0.034], [0.03, 0.034], [0.06, 0.036], [0.06, 0.045], [0.055, 0.05]], 18, [0, 0, 0], [0, 0, PI / 2]); B.con('#8b9297', 'zinco', 0.2).scatola([0.13, 0.012, 0.13], [-0.005, -0.068, 0], null, 0.003).tubo([[0.05, 0, 0], [0.085, 0, 0], [0.085, 0, 0], [0.09, -0.15, 0.04], [0.09, -0.15, 0.04], [0.15, -0.15, 0.04]], 0.009, 7); B.con('#17191b', 'gomma').tubo([[0.10, -0.15, 0.04], [0.165, -0.15, 0.04]], 0.015, 8) })
-  yield* B.dentro([0, 2.33, 0], [0.3, 0, 0], function* () {
-    B.con('#bcc3c8', 'alluminio', 0.2).tubo([[0, -0.75, 0], [0, 2.6, 0], [0, 2.6, 0], [0, 7.3, 0]], (t) => 0.062 - 0.026 * t, 12); B.tornio([[0.062, 2.5], [0.075, 2.51], [0.075, 2.68], [0.055, 2.7]], 14)
-    B.con('#3a3e42', 'vernice', 0.2).tornio([[0, -1.02], [0.12, -1.0], [0.13, -0.98], [0.13, -0.62], [0.11, -0.6], [0.06, -0.6]], 16)
-    B.con('#17191b', 'gomma').tubo([[0.05, -0.4, -0.07], [0.055, 2, -0.075], [0.045, 7.1, -0.05]], 0.021, 7).tubo([[-0.05, -0.4, -0.07], [-0.055, 2, -0.075], [-0.045, 7.1, -0.05]], 0.015, 6); if (B.grado) for (let y = 0.6; y < 7; y += 0.9) { B.con('#c9a21e', 'gomma').tornio([[0.066, -0.018], [0.082, -0.014], [0.082, 0.014], [0.066, 0.018]], 12, [0, y, -0.026]) }
-    yield
-    B.con('#c9ced2', 'alluminio', 0.5).tornio([[0.036, 7.25], [0.06, 7.3], [0.06, 7.3], [0.075, 7.33], [0.075, 7.42], [0.06, 7.45], [0.06, 7.5], [0.08, 7.53], [0.08, 7.62], [0.06, 7.65], [0.06, 7.7], [0.075, 7.73], [0.075, 7.8], [0.03, 7.86], [0, 7.865]], 18)
-    if (B.grado > 1) for (const y of [7.375, 7.575, 7.765]) for (let k = 0; k < 6; k++) { const a = k / 6 * 2 * PI + y * 5; B.con('#b88a3a', 'alluminio').tornio([[0.014, 0], [0.014, 0.018], [0.007, 0.026], [0, 0.026]], 6, [Math.cos(a) * 0.078, y, Math.sin(a) * 0.078], [0, -a, -PI / 2]) }
-    B.con('#c2551a', 'rifrangente'); for (const y of [1.2, 1.5]) B.tornio([[0.062, y], [0.064, y + 0.004], [0.063, y + 0.12], [0.06, y + 0.124]], 12)
-  })
-  B.con('#a9afb4', 'alluminio').tubo([[0, 1.95, 0.12], [0, 2.95, 0.42]], 0.022, 8); B.con('#2a2d30', 'vernice').tubo([[0, 1.86, 0.1], [0, 2.4, 0.26]], 0.036, 8)
-  B.con('#1c3f78', 'vernice', 0.7).scatola([0.5, 1.22, 0.42], [0, 0.25, -0.62], null, 0.03); B.con('#ffffff', 'vernice').scatola([0.3, 0.09, 0.004], [0, 0.66, -0.832], [0, PI, 0], 0.001, { davanti: scritta('ACQUA · WASSER', 220, 48, '#1c3f78', '#eef1f4', { px: 28 }) }); B.con('#ffffff', 'rifrangente').scatola([0.12, 0.12, 0.003], [0.12, 0.46, -0.832], [0, PI, 0], 0.001, { davanti: pericolo() }); B.con('#9aa1a6', 'zinco').tubo([[-0.12, 0.42, -0.84], [-0.12, 0.42, -0.87], [-0.12, 0.54, -0.87], [-0.12, 0.54, -0.84]], 0.008, 6); B.cappello([0.5, 0.42], [0, 0.862, -0.62], null, 0.11, 2); B.cumulo(0, -0.66, 0.6, 0.1, 0.3, 6, 4)
-  if (B.grado) { // sportello: fuga, cerniere, feritoie, zoccolo; i tubi entrano dal cielo con gli attacchi rapidi
-    B.con('#0f1a2e', 'gomma').tubo([[-0.22, -0.30, -0.8325], [-0.22, 0.80, -0.8325], [-0.22, 0.80, -0.8325], [0.22, 0.80, -0.8325], [0.22, 0.80, -0.8325], [0.22, -0.30, -0.8325]], 0.0035, 4); B.con('#9aa1a6', 'zinco', 0.2); for (const y of [0.68, 0.1]) B.tubo([[0.228, y - 0.045, -0.838], [0.228, y + 0.045, -0.838]], 0.011, 8)
-    if (B.grado > 1) for (const l of [-1, 1]) for (let k = 0; k < 5; k++) B.con('#132a55', 'vernice', 0.3).scatola([0.012, 0.012, 0.24], [l * 0.252, 0.60 + k * 0.036, -0.62], [0, 0, l * 0.5], 0.003)
-    for (const [x, r] of [[0.14, 0.026], [-0.12, 0.018]]) { B.con('#a9b0b5', 'alluminio', 0.2).tornio([[r * 1.9, 0], [r * 1.9, 0.02], [r * 1.35, 0.025], [r * 1.35, 0.075], [r * 1.6, 0.08], [r * 1.6, 0.11], [r * 1.05, 0.115]], 16, [x, 0.86, -0.46]); for (const l of [-1, 1]) B.scatola([0.012, 0.05, 0.014], [x + l * r * 1.75, 0.915, -0.46], [0, 0, l * 0.18], 0.004) }
-  }
-  B.con('#17191b', 'gomma', 0.3).curvo([[0.14, 0.93, -0.46], [0.15, 1.15, -0.45], [0.2, 1.4, -0.36], [0.16, 1.75, -0.30], [0.08, 2.08, -0.2]], 0.026, 10); B.curvo([[-0.12, 0.93, -0.46], [-0.13, 1.12, -0.45], [-0.18, 1.4, -0.35], [-0.1, 1.82, -0.28], [-0.05, 2.08, -0.18]], 0.018, 8)
-}
+/** Il cannone e la lancia dell'altra stazione: stesse macchine di cannoni.js, col materasso arancio e la botte chiara. */
+export const ventola = (B) => cannoneNuovo(B, null, { telo: '#c2561a', botte: '#d4d8d8', giunti: '#2f5f8c' })
+export const lancia = (B) => lanciaNuova(B, null, { telo: '#c2561a' })
 
 /** Il gatto delle nevi. Largo 4,3 m con la lama; la cabina guarda +z. */
 export function* gattoNevi(B, tinta = '#a81d1a', numero = '7', solo = null) {
