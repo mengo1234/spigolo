@@ -45,9 +45,35 @@ export class Classe {
     if (n.gira2 > 0) { n.gira2 -= dt; v = Math.min(v, 2.2) } n.scansa += limita(n.steso ? n.steso : (n.gira2 > 0 ? 1.5 * n.verso2 : 0) - n.scansa, -1.1 * dt, 1.1 * dt); if (n.steso) v = Math.min(v, 2.6) // da chi è a terra si passa larghi, anche se la traccia ci va addosso
     n.vc += (v - n.vc) * Math.min(1, dt * (v < n.vc ? 4 : 1.3)); n.vero = n.vc; n.d = Math.max(n.d, Math.min(n.d + n.vc * dt, davanti - this.C.fermi + 0.05)); if (n.contatto > 0) n.contatto -= dt; else if (n.ox || n.oz) { const k = Math.max(0, 1 - dt * 1.2); n.ox *= k; n.oz *= k; if (Math.abs(n.ox) + Math.abs(n.oz) < 0.01) n.ox = n.oz = 0 }
     const [a, b, f] = this.su(n.d), [, g] = this.su(Math.min(this.L, n.d + 1)), x = a.x + (b.x - a.x) * f, z = a.z + (b.z - a.z) * f, yaw = Math.atan2(g.x - a.x || b.x - a.x, g.z - a.z || b.z - a.z), w = n.fuori * Math.sin(G.t * 0.5 + n.i) + n.scansa
-    n.s = a.s; n.qi = a.q; n.q = a.V; const giro = Math.atan2(Math.sin(yaw - n.yaw), Math.cos(yaw - n.yaw)); n.svolta = (n.svolta ?? 0) + ((n.vc > 0.5 ? limita(giro / Math.max(dt, 0.01) * n.vc * -0.16, -1, 1) : 0) - (n.svolta ?? 0)) * Math.min(1, dt * 3)
-    let px = x + Math.cos(yaw) * w + (n.ox || 0), pz = z - Math.sin(yaw) * w + (n.oz || 0); const l = Math.hypot(px - n.x, pz - n.z), largo = (n.vc + 1.5) * dt; if (l > largo && l < 2.5) { px = n.x + (px - n.x) * largo / l; pz = n.z + (pz - n.z) * largo / l } // rialzandosi torna sulla traccia, senza scatti
-    return { x: px, z: pz, yaw: n.yaw + giro * Math.min(1, dt * 7), curva: n.svolta, plow: n.liv === 0 ? 1 : 0 }
+    n.s = a.s; n.qi = a.q; n.q = a.V
+    // Dopo il rialzo guarda avanti lungo la traccia. Rientrare puntando
+    // direttamente al punto saltato fa traslare gli sci di lato.
+    let px = x + Math.cos(yaw) * w + (n.ox || 0), pz = z - Math.sin(yaw) * w + (n.oz || 0)
+    const dx = px - n.x, dz = pz - n.z, l = Math.hypot(dx, dz), largo = (n.vc + 1.5) * dt
+    // Se sta evitando qualcuno o subisce un contatto, conserva la
+    // precedenza della frenata e della correzione già calcolata.
+    const rientra = l > largo && !n.ostacolo && !n.steso && !(n.contatto > 0) && !(n.gira2 > 0)
+    let mira = yaw
+    if (rientra) {
+      const avanti = n.vc * Math.max(0, .35 - dt)
+      mira = Math.atan2(dx + Math.sin(yaw) * avanti, dz + Math.cos(yaw) * avanti)
+    }
+    const giro = Math.atan2(Math.sin(mira - n.yaw), Math.cos(mira - n.yaw))
+    const direzione = n.yaw + limita(giro * Math.min(1, dt * 7), -dt * 2.8, dt * 2.8)
+    if (rientra) {
+      const obiettivo = Math.atan2(dx, dz)
+      const scarto = Math.atan2(Math.sin(obiettivo - direzione), Math.cos(obiettivo - direzione))
+      const verso = direzione + limita(scarto, -.18, .18)
+      const recupero = Math.min(1.5 * dt, (l - n.vc * dt) * Math.min(1, dt * 6))
+      const passo = (n.vc * dt + recupero) * limita(1 + Math.cos(scarto), 0, 1)
+      px = n.x + Math.sin(verso) * passo
+      pz = n.z + Math.cos(verso) * passo
+    } else if (l > largo) {
+      px = n.x + dx * largo / l
+      pz = n.z + dz * largo / l
+    }
+    n.svolta = (n.svolta ?? 0) + ((n.vc > 0.5 ? limita(giro / Math.max(dt, 0.01) * n.vc * -0.16, -1, 1) : 0) - (n.svolta ?? 0)) * Math.min(1, dt * 3)
+    return { x: px, z: pz, yaw: direzione, curva: n.svolta, plow: n.liv === 0 ? 1 : 0 }
   }
 
   /** La regia: chi sbaglia, dove ci si ferma, quando si riparte. */
