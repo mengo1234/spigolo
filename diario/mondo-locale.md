@@ -1987,3 +1987,8 @@ Voto prima = ultima valutazione storica disponibile, da riconfermare in gioco. P
 | scorte-forme/baule e supporti | P? | Plato | Da riprendere | src/scorte-forme.js | — | — | — | — | — | — | — |
 | testa-nuda/casco e mascherina sganciati | P? | Plato | Da riprendere | src/testa-nuda.js | — | — | — | — | — | — | — |
 | in-mano/oggetti dei passanti sulla pista | P? | Plato | Da riprendere | src/in-mano.js | — | — | — | — | — | — | — |
+
+## 20:51 UTC · ripresa Windows
+- Nuovo incarico personaggi completo oltre ai gruppi 2–6. Vedi CANTIERE e diario/mondo-personaggi.md. Confermare la divisione leggendo gli altri rami. Nessun uso di crediti Tripo.
+- 52380365590 · Avventura, Fiato e build hanno superato il job. Ripresa interrotta dopo la prima foto a 1920×1080, Ultra nativo. Il cielo avanzava da 12 a 12,00129. Bloccato solo nel copione, da rieseguire. Controllare anche la fascia bianca alla base del tronco nella vista albero.
+- 52382159468 · ramo codex/mondo-mac-giocatore, candidato b9a777e0, controllo indipendente c44ed28b superato in Node. Escursione nastro 0,27 mm, residuo guanto 0,89 mm. Scaricare filmato e verificare costo, poi riallineare a 1932b63f o successivo e ripetere i controlli.

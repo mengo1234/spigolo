@@ -35,6 +35,7 @@ try {
         s.tu.gruppo.visible = false
         M.prepara(x,z)
         await M.pronto
+        M.cielo.auto = false
         M.cielo.meteo('sereno',0)
         M.cielo.ora(ora,0)
         const y = M.altezza(x,z)+h, a = angolo*Math.PI/180

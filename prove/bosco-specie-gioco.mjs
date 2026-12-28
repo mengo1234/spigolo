@@ -47,7 +47,8 @@ try {
   for (const ora of [12,16]) {
     await p.evaluate(ora => {
       const M = __s.scena.ap
-      M.cielo.meteo('sereno',0)
+      M.cielo.auto = false
+        M.cielo.meteo('sereno',0)
       M.cielo.ora(ora,0)
     }, ora)
     for (const d of [.2,2,8,20,40,65,112]) {
