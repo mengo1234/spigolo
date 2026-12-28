@@ -1,10 +1,10 @@
-# decimo giro: chi occupa il processore alla festa, funzione per funzione, in Ultra 1920×1080 (secondo passaggio: a programmi pronti)
+# undicesimo giro: le forme rilette dalla scheda, con lo strato della neve tenuto: chi le chiede ancora?
 # apre ultra
 G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra APRE=ultra
 due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
 case $GRUPPO in
-1) POSTI=festa,festa,festa due $G conti x;;
-2) POSTI=festa,stazione,festa due $G conti x;;
-3) POSTI=festa,paese,festa due $G conti x;;
-4) POSTI=festa,festa due $G conti x;;
+1) POSTI=festa,saxner,festa due $G riletture x;;
+2) POSTI=stazione,festa,stazione,festa due $G riletture x;;
+3) POSTI=paese,festa,paese due $G riletture x;;
+4) POSTI=bosco,festa,veloce,festa due $G riletture x;;
 esac

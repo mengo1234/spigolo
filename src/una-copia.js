@@ -3,6 +3,7 @@
 // · se un modulo se n'è tenuta una per sé (e magari ci scrive), è ancora viva e torna proprio quella;
 // · se non la teneva più nessuno si rilegge dalla scheda, identica, e da allora resta.
 // Le posizioni e gli indici restano: li leggono ombre, urti, contatti e piedi, e rileggerli ferma il gioco una sessantina di millisecondi l'uno (149 volte in due minuti: provato).
+// Resta anche lo strato della neve posata: lo leggono gli appoggi (src/appoggi.js) quando si arriva a una festa o a un rifugio, e rileggerlo costava oltre 20 ms a fotogramma.
 // Si lasciano normali, colori, trame, pesi delle ossa. Le forme mobili, le serie e quelle piccole non si toccano. Sul telefono non si usa: lì la scheda può perdere tutto quando si cambia app, e la copia serve a riprendersi.
 //   unaCopia(r) appena fatto il disegnatore, prima che salga qualcosa · COPIA dice quanto si è liberato e chi ha chiesto indietro
 import { BufferAttribute, BufferGeometry, InterleavedBuffer, StaticDrawUsage } from 'three'
@@ -15,10 +16,10 @@ export function unaCopia(r, ogni = 1000) {
   const finite = new FinalizationRegistry((b) => butta(b))
   const rileggi = (s) => {
     const t = performance.now(), v = new s.Tipo(s.n), era = gl.getParameter(gl.COPY_READ_BUFFER_BINDING); gl.bindBuffer(gl.COPY_READ_BUFFER, s.buffer); gl.getBufferSubData(gl.COPY_READ_BUFFER, 0, v); gl.bindBuffer(gl.COPY_READ_BUFFER, era)
-    COPIA.lette++; COPIA.mbLette += v.byteLength / 1048576; COPIA.ms += performance.now() - t; COPIA.chi?.(v.byteLength); return v
+    COPIA.lette++; COPIA.mbLette += v.byteLength / 1048576; COPIA.ms += performance.now() - t; COPIA.chi?.(v.byteLength, s.di.deref(), performance.now() - t); return v
   }
   const togli = (a, buffer) => {
-    const v = a.array, s = { buffer, Tipo: v.constructor, n: v.length, viva: new WeakRef(v) }; tolte.set(buffer, { a: new WeakRef(a), s }); COPIA.tolte++; COPIA.mb += v.byteLength / 1048576
+    const v = a.array, s = { buffer, Tipo: v.constructor, n: v.length, viva: new WeakRef(v), di: new WeakRef(a) }; tolte.set(buffer, { a: new WeakRef(a), s }); COPIA.tolte++; COPIA.mb += v.byteLength / 1048576
     Object.defineProperty(a, 'array', { enumerable: true, configurable: true, get() { const q = s.viva.deref() ?? rileggi(s); metti(a, q); tolte.delete(s.buffer); COPIA.tornate++; return q }, set(q) { metti(a, q); tolte.delete(s.buffer) } })
     a.pesoTolto = v.byteLength; a.tipoTolto = v.constructor // chi vuole solo il peso o il tipo non deve farla tornare
   }
@@ -31,7 +32,7 @@ export function unaCopia(r, ogni = 1000) {
     }
     if (b) morti.add(b); butta(b)
   }
-  const da = BufferGeometry.prototype.setAttribute; BufferGeometry.prototype.setAttribute = function (nome, a) { if (nome === 'position' && a) posizioni.add(a.data ?? a); return da.call(this, nome, a) }
+  const da = BufferGeometry.prototype.setAttribute; BufferGeometry.prototype.setAttribute = function (nome, a) { if (a && (nome === 'position' || nome === 'strato')) posizioni.add(a.data ?? a); return da.call(this, nome, a) }
   const salita = function () { // la chiama three.js appena mandati i vertici; se non sono passati di qui è un altro disegnatore
     const v = this.array, u = ultima; ultima = null; if (COPIA.spento || u?.dati !== v || posizioni.has(this) || this.usage !== StaticDrawUsage || this.isInstancedBufferAttribute || v.byteLength < COPIA.minimo || v.byteLength !== v.buffer.byteLength) return
     fila.push({ a: new WeakRef(this), buffer: u.buffer, versione: this.version, t: performance.now() })
