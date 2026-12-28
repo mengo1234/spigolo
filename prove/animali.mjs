@@ -1,7 +1,7 @@
-// node prove/animali.mjs [cartella] [parti: luoghi,fughe,mira,colpi,lupi,tempi] (server acceso): habitat, fughe, colpi, mira e branco si controllano con i numeri; poi le foto nel mondo vero.
+// node prove/animali.mjs [cartella] [parti: luoghi,incroci,fughe,mira,colpi,lupi,tempi] (server acceso): habitat, fughe, colpi, mira e branco si controllano con i numeri; poi le foto nel mondo vero.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
-const [, , dove = 'prove/uscite', parti = 'luoghi,fughe,mira,colpi,lupi,tempi'] = process.argv, PORTA = process.env.PORTA ?? 5410; mkdirSync(dove, { recursive: true })
+const [, , dove = 'prove/uscite', parti = 'luoghi,incroci,fughe,mira,colpi,lupi,tempi'] = process.argv, PORTA = process.env.PORTA ?? 5410; mkdirSync(dove, { recursive: true })
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 200000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const p = await b.newPage(); await p.setViewport({ width: 320, height: 200 }); let male = 0
 p.on('pageerror', (e) => { male++; console.log('ERR', e.stack?.split('\n').slice(0, 4).join(' | ')) }); p.on('console', (m) => /error|warn/.test(m.type()) && !/404|GPU stall|GL Driver/.test(m.text()) && console.log('·', m.text().slice(0, 300)))
@@ -19,6 +19,41 @@ await p.evaluate(() => {
   window.verso = (b, x, y, z) => { const d = Math.hypot(b[0] - x, b[1] - y, b[2] - z); return [(b[0] - x) / d, (b[1] - y) / d, (b[2] - z) / d, d] }
 })
 const fa = (n) => parti.includes(n)
+if (fa('incroci')) {
+  const conti = await p.evaluate(async () => {
+    const {passaggio} = await import('/src/passaggio-fauna.js')
+    // Copie dei gruppi con le posizioni iniziali reali. Mantiene reti, edifici, bosco e pendio.
+    const C = Object.assign(Object.create(A), {vivi:[], me:{}, prossimoPassaggio:0})
+    for (const g of A.gruppi) if (!g.casa && ['lepre','cervo','capriolo','stambecco','camoscio','volpe'].includes(g.s))
+      C.accendi({...g, lista:[]})
+    const tipi = new Set()
+    let piste=0, usciti=0
+    for (const p of M.M.piste) {
+      for (let i=1;i<p.p.length;i++) {
+        const [x,z]=p.p[i-1],[u,w]=p.p[i], rotta=Math.atan2(u-x,z-w)
+        C.t+=1
+        Object.assign(C.me,{x,z,v:10,rotta})
+        if (!passaggio(C,{d:{}},()=>0)) continue
+        piste++
+        for (const b of C.vivi.filter(b=>b.passaggio)) {
+          tipi.add(b.nome)
+          let dentro=false
+          for(let k=0;k<600 && b.passaggio;k++) {
+            C.me.x=x+Math.sin(rotta)*k/3
+            C.me.z=z-Math.cos(rotta)*k/3
+            C.uno(b,1/30)
+            if(C.margine(b.x,b.z)>=0)dentro=true
+          }
+          if(dentro && C.margine(b.x,b.z)<-3)usciti++
+        }
+        C.prossimoPassaggio=0
+        break
+      }
+    }
+    return {piste,tipi:[...tipi],usciti}
+  })
+  prova('passaggi con reti e terreno reali', conti.usciti>=2 && conti.piste>=2, conti)
+}
 if (fa('luoghi')) {
   const conti = await p.evaluate(() => { const o = {}; for (const g of A.gruppi) o[g.s] = (o[g.s] ?? 0) + 1; return o }); prova('dieci specie e i cani, tutte con un posto', Object.keys(conti).length === 10 || Object.keys(conti).length >= 10, conti)
   const luoghi = await p.evaluate(() => {
