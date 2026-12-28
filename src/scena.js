@@ -9,6 +9,7 @@ import { cascoVia } from './casco-via.js'
 import { cameraA } from './atterraggio.js'
 import { giraTrick, posaTrick } from './trick.js'
 import * as THREE from 'three'
+import { VISTA } from './ordine-triangoli.js'
 import { LUCE, senzaPiede } from './luce.js'
 import { Finitura } from './finitura.js'
 import { nitide } from './aspetto.js'
@@ -360,6 +361,7 @@ export class Scena {
 
   /** Una foto: il mondo aperto con la luce comune (src/luce.js), la Scuola con la sua di sempre; ai livelli alti con le passate di src/finitura.js. */
   ritrae() {
+    VISTA.alto = this.r.domElement.height
     const fuori = this.modo === 'libero', s = fuori ? this.ap.scena : this.s, r = this.r, L = LUCE, Q = qualita.ora
     L.uInsieme.value = L.uPresa.value.x = fuori ? 1 : 0; r.toneMappingExposure = fuori ? this.ap.cielo.esposizione * (this.ap.cielo.occhio ?? 1) : 0.76; L.uEspo.value = r.toneMappingExposure; r.toneMappingExposure *= this.chiaro // la luminosità scelta da chi gioca
     const N = this.nitida, grande = !!N.foto; if (grande) { L.uSchermo.value.set(N.w, N.h); if (this.eraFuori !== fuori) N.vale = false; this.eraFuori = fuori } else r.getDrawingBufferSize(L.uSchermo.value)

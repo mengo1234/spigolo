@@ -48,6 +48,7 @@ export const QUALITA = {
 }
 /** Il livello scelto dal gioco (src/qualita.js, se c'è), altrimenti quello che la macchina sembra reggere. */
 import { qualita as SCELTA } from './qualita.js'
+import { fascia, VISTA } from './ordine-triangoli.js'
 import { genteNelCampo, pallaDelGruppo, pallaDi } from './gente-campo.js'
 import * as Urto from './scontro-festa.js'
 export function livelloDi() {
@@ -159,6 +160,7 @@ export class Persone {
 
   // ───────── A ogni quadro
   passo(dt, camera, eroe) {
+    this.punti = camera.projectionMatrix.elements[5] * VISTA.alto / 2 // quanti punti dello schermo fa un metro, a un metro
     this.lanciNeve.passo(this, dt); this.riparo.passo(dt)
     this.t += dt; const raf = NATURA.vento * (1.5 + 1.1 * Math.sin(this.t * .31) + .8 * Math.sin(this.t * .83 + 2)); const soffio = ARIA_VIVA.campo?.soffio(camera.position.x, camera.position.z, 1.4); if (soffio) K.aria(this.t, soffio[0] + raf * .25, 0, soffio[2] - raf * .2); else K.aria(this.t, raf * .8, 0, -raf * .6); /* l'aria di quel posto (flusso.js), con un filo di brezza */ this.cose.guarda(camera.position, this.Q.casco); const b = battito(), Q = this.Q, coro = eCoro(b), hey = eHey(b), e = camera.matrixWorld.elements, cp = camera.position; this.tocca = false
     for (const g of this.gruppi) {
@@ -195,6 +197,7 @@ export class Persone {
   muovi(p, dt, b, coro, hey) {
     const { corpo: c, m, gruppo: g, rif } = p, D = K.datiOssa, o = p.riga * K.RIGA + LIV; D[o] = p.liv; D[o + 1] = p.prima; D[o + 2] = p.mix; D[o + 3] = 1; manda(p.riga)
     for (const l of [0, 1]) if (p.maglie[l]) p.maglie[l].visible = p.davanti && (p.liv === l || p.mix < 1 && p.prima === l)
+    if (p.maglie[0]?.visible) fascia(p.maglie[0].geometry, this.punti / Math.max(.3, p.dist - .6))
     p.resto += dt; p.t += dt; if (p.liv === 4 && p.mix >= 1) { if (p.vista) { p.vista = false; for (const q of p.cose) this.cose.nascondi(q.h) } this.torna(p, p.resto); p.resto = 0; return }
     const ogni = p.davanti ? this.Q.ogni[Math.min(3, p.liv)] : .16; if (p.resto < ogni && !p.nuovo) return; const h = Math.max(.002, Math.min(.12, p.resto)); p.resto = 0; p.nuovo = false // appena diventa vicino si rifà subito: gomiti, pieghe e orli da lontano non si calcolano
     m.b = b; m.coro = coro && g.musica && !g.spaventati; m.hey = hey && g.musica && !g.spaventati; c.fermi = false; c.punte = 0; c.fretta = 1; if (!m.hey) c.aria = 0

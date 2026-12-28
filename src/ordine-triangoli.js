@@ -28,3 +28,30 @@ export function inOrdine(z) {
 }
 /** Via i triangoli ridotti a niente (quello che sta sotto la giacca): i loro vertici non si calcolano più. */
 export function senzaNiente(I) { let q = 0; for (let i = 0; i < I.length; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2]; if (a === b || b === c || a === c) continue; I[q++] = a; I[q++] = b; I[q++] = c } return q === I.length ? I : I.slice(0, q) }
+
+// ───── Il corpo intero visto da qualche metro
+// Un corpo da vicino ha oltre centomila triangoli; a quindici metri è alto duecento punti dello schermo, e se ne disegnavano decine per punto. Qui dagli stessi vertici si ricavano elenchi di triangoli più corti,
+// ognuno con un errore garantito in millimetri, e a ogni quadro si usa il più corto che sbaglia meno di un quarto di punto dello schermo. A schermi più fitti o avvicinandosi torna da solo quello pieno.
+// La riduzione è di meshoptimizer (MIT, Arseny Kapoulkine), che sta dentro three.js. La fa il sarto, una volta sola per capo.
+export const FASCE_MM = [0.8, 1.6, 3], QUARTO = 0.25, VISTA = { alto: 1440, piene: false } // alto: i punti dello schermo in altezza (li scrive scena.js); piene: per le prove
+let M = null
+export async function raffina() { if (!M) { const m = (await import('three/examples/jsm/libs/meshopt_simplifier.module.js')).MeshoptSimplifier; await m.ready; M = m } }
+export const raffinato = () => !!M
+/** z: un capo già in ordine; P: posizioni in metri, A: normale e posto sulla stoffa, 5 numeri a vertice. Torna un elenco di triangoli per ogni fascia. */
+const brevi = new WeakMap()
+export function semplici(z, dati, stretto = 1) { // stretto: quota dell'errore concesso (le ciocche sono strisce sottili: con tutto l'errore si assottigliano)
+  let q = brevi.get(z.i); if (q) return q; const { P, A } = dati(), scala = M.getScale(P, 3); let I = z.i instanceof Uint32Array ? z.i : Uint32Array.from(z.i); q = []
+  for (const mm of FASCE_MM) { const [r] = M.simplifyWithAttributes(z.i, P, 3, A, 5, [0.3, 0.3, 0.3, 0.5, 0.5], null, 0, mm * stretto / 1000 / scala, []); if (r.length < I.length) I = ordina(r, 0, r.length, z.n); q.push(I) }
+  brevi.set(z.i, q); return q
+}
+const FASCE = new WeakMap()
+/** f: [[da, quanti indici, millimetri], …], la prima è quella piena. Non sta in userData: chi copia la geometria per tagliarla non se la porta dietro. */
+export function conFasce(g, f) { if (f?.length > 1) { FASCE.set(g, f); g.setDrawRange(f[0][0], f[0][1]) } return g }
+export const fasceDi = (g) => FASCE.get(g)
+/** Gli indici del corpo pieno, qualunque fascia si stia disegnando. */
+export const indici = (g) => { const f = FASCE.get(g); return f ? g.index.array.subarray(f[0][0], f[0][0] + f[0][1]) : g.index.array }
+/** perMetro: quanti punti dello schermo fa un metro a quella distanza. */
+export function fascia(g, perMetro) {
+  const f = FASCE.get(g); if (!f) return; let k = 0; if (!VISTA.piene) for (let i = 1; i < f.length; i++) if (f[i][2] / 1000 * perMetro < QUARTO * (g.drawRange.start >= f[i][0] ? 1 : 0.92)) k = i // per tornare al pieno aspetta un filo: sul confine non fa avanti e indietro
+  if (g.drawRange.start !== f[k][0]) g.setDrawRange(f[k][0], f[k][1])
+}
