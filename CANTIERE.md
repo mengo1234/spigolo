@@ -68,3 +68,4 @@ Copie dedicate sotto C:\Progetti\Spigolo\.claude\worktrees\. Coordinatore Codex 
 - Pascal · 5 terrazze e interni après-ski, solo geometrie costruite, consulta riferimenti Racines · codex/mondo-edifici · codex-mondo-edifici · diario/mondo-edifici.md
 - Mencius · 6 natura, prima alberi, solo vegetazione · codex/mondo-natura · codex-mondo-natura · diario/mondo-natura.md
 - Secondo giro Windows · Mencius passa a codex/mondo-neve nella sua copia codex-mondo-natura, diario/mondo-neve.md. Pascal segue ciglio.js, Jason soccorso-vicino.js e postura in movimenti.js, Plato cappelli-festa.js, Maxwell sciatore.js. Coordinatore per controlli Mac e censimento.
+- Windows · Maxwell prosegue con codex/mondo-polsi, Jason con codex/mondo-dj e Pascal con codex/mondo-stubn nelle rispettive copie sopra indicate. Diari omonimi sotto diario/. Coordinatore per codex/mondo-mac-* nella copia locale. Lasciamo animali.js a Wald per moto-fauna57.
