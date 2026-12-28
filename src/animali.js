@@ -102,7 +102,7 @@ export class Animali {
   // ───────── Accendere e spegnere
   nuovo(n, x, z, r, g) {
     const X = this.disegno.specie.get(n), S = SPECIE[n], femmina = r() < 0.62
-    const b = { nome: n, S, X, g, x, z, y: this.suolo(x, z), rotta: r() * 6.283, v: 0, vuole: 0, verso: 0, stato: 'pascola', t: r() * 3, dura: 3 + 5 * r(), k: 0.92 + 0.14 * r(), tinta: (r() - 0.5) * 0.24, D: 1e9, vivo: true, giu: false, vita: S.vita, ferita: new Float32Array(4), sangue: 0, perde: 0, muore: 0, goccia: 0, fondo: 0.05, sguardo: 0, conto: Math.floor(r() * 8), attesa: 0, fiato: r() * 3, base: r() * 6.283, mx: x, mz: z, rx: 0, presto: 0, roccia: 0, salto: 0, ritardo: 0.1 + 0.6 * r(), nascosto: false, senza: 0, crollo: null, pozza: -1, affanno: 0, andatura: 'passo' }
+    const b = { nome: n, S, X, g, x, z, y: this.suolo(x, z), rotta: r() * 6.283, v: 0, vuole: 0, verso: 0, stato: 'pascola', t: r() * 3, dura: 3 + 5 * r(), k: 0.92 + 0.14 * r(), tinta: (r() - 0.5) * 0.24, D: 1e9, vivo: true, giu: false, vita: S.vita, ferita: new Float32Array(4), sangue: 0, perde: 0, muore: 0, goccia: 0, fondo: 0.05, sguardo: 0, riposo: .06 + .04 * r(), attesa: 0, fiato: r() * 3, base: r() * 6.283, mx: x, mz: z, rx: 0, presto: 0, roccia: 0, salto: 0, ritardo: 0.1 + 0.6 * r(), nascosto: false, senza: 0, crollo: null, pozza: -1, affanno: 0, andatura: 'passo' }
     if (X.F.uccello) { b.C = new Volatile(X.O, b.k); b.C.posa(x, z, b.rotta, b.y); return b }
     b.C = new Corpo(X.O, b.k)
     if (n === 'cervo' && femmina && g?.lista.length) { b.k *= 0.86; b.C.k = b.k; b.C.corna = 0; b.C.collo = 0.8; b.tinta += 0.05 } else if (n === 'capriolo' && (femmina || r() < 0.5)) b.C.corna = 0; else if (n === 'stambecco' && femmina && g?.lista.length) { b.k *= 0.78; b.C.k = b.k; b.C.corna = 0.45; b.C.collo = 0.88 } else if (n === 'camoscio' && femmina) { b.k *= 0.93; b.C.k = b.k; b.C.corna = 0.85 }
@@ -174,10 +174,16 @@ export class Animali {
     if (b.branco) { b.branco.pensa(b, dt) } else this.pensa(b, dt, D)
     if (b.nascosto) return
     if (b.alza > 0) { b.alza -= dt; b.C.accucciato = Math.max(0, b.alza / 0.9); b.v *= 1 - b.C.accucciato * 0.9 }
+    // Dietro alla camera possiamo diradare il calcolo degli appoggi.
+    // Consuma il tempo rimasto sulla posizione precedente se il prossimo
+    // passo supererebbe il limite di 120 ms o tornano visibili le orme.
+    if (b.senza && (b.senza + dt > .12 || D < 75)) this.recupera(b)
     this.cammina(b, dt); this.testa(b, dt, dx, dz, D)
-    // il corpo: vicino a ogni quadro, più lontano più di rado
-    b.conto++; b.senza += dt; const ogni = D < 45 ? 1 : D < 110 ? 2 : D < 200 ? 4 : 7
-    if (b.conto % ogni === 0 || b.C.salta) { this.muoviCorpo(b, b.senza, D < 75); b.senza = 0 }
+    b.senza += dt
+    if (!b.fuoriVista || D < 75 || b.C.salta || b.branco?.guidato || b.senza >= b.riposo) {
+      this.muoviCorpo(b, b.senza, D < 75)
+      b.senza = 0
+    }
     if (b.perde > 0 && this.sangue && b.v > 0.3 && (b.goccia -= b.v * dt) < 0 && D < 160) { b.goccia = 0.35 + Math.random() * 0.9; const h = b.C.O.anca * b.k, l = (Math.random() - 0.5) * 0.2; this.tracce.metti(I.goccia, b.x + Math.cos(b.rotta) * l, b.z - Math.sin(b.rotta) * l, (0.03 + 0.05 * Math.random()) * (0.5 + h), Math.random() * 6, Math.min(1, b.perde)) }
     if (!b.segnato && D < 72) { b.segnato = true; this.calpesta(b) }
     // addosso a chi scia
@@ -282,6 +288,10 @@ export class Animali {
     b.affanno = limita(b.affanno + (b.v > S.trotta * 1.2 ? 0.12 : -0.05) * dt, 0, 1)
   }
   cercaFondo(b) { const M = this.mondo, q = this.margine(b.x, b.z), r = b.roccia = b.S.cerca === 'su' ? M.paesaggio?.roccia(b.x, b.z) || 0 : 0; b.margine = q; const h = b.X.O.anca * b.k; b.fondoVero = Math.min(b.S.affonda * h * (0.75 + 0.5 * Math.abs(Math.sin(b.x * 0.13 + b.z * 0.09))) * liscio(0.5, -4, q) * (1 - 0.85 * liscio(0.2, 0.6, r)) + 0.006, 0.35 * h) }
+  recupera(b) {
+    this.muoviCorpo(b, b.senza, false)
+    b.senza = 0
+  }
   muoviCorpo(b, dt, segni) {
     this.fondoOra = b.fondo; const C = b.C, tocca = C.muovi(Math.min(dt, 0.12), b.x, b.z, b.rotta, b.v, b.andatura, this.suolo, this.affonda); b.y = C.y; if (!tocca || !segni) return
     const [forma, r] = b.S.orma, k = b.k, fondo = limita(b.fondo / 0.16, 0.08, 1)
@@ -341,7 +351,7 @@ export class Animali {
       if (rientra && l < 0.25) { b.inAria = false; b.x = tx; b.z = tz; b.t = 0; C.aperte = 0 }
       if (aq && D < 400 && Math.random() < dt * 0.02) this.voci.aquila(Math.hypot(D, b.y - m.y), this.lato(b.x, b.z))
     }
-    b.conto++; b.senza += dt; if (D < 120 || b.conto % 3 === 0) { C.x = b.x; C.y = b.y; C.z = b.z; C.rotta = b.rotta; C.aggiorna(b.senza); b.senza = 0 }
+    C.x = b.x; C.y = b.y; C.z = b.z; C.rotta = b.rotta; C.aggiorna(dt)
   }
 
   // ───────── Colpiti
@@ -395,6 +405,7 @@ export class Animali {
     this.crolla(b, Math.sin(b.rotta) * b.v, Math.cos(b.rotta) * b.v, vx / l * s, vz / l * s)
   }
   crolla(b, vx, vz, sx = 0, sz = 0) {
+    if (b.senza) this.recupera(b)
     const lato = Math.sign(Math.cos(b.rotta) * sx - Math.sin(b.rotta) * sz) || (b.base > 3.14 ? 1 : -1); if (b.v > 3) for (let i = 0; i < 26; i++) this.sp.lancia(b.x, b.y + 0.1, b.z, vx * 0.5 * Math.random() + (Math.random() - 0.5) * 3, 1 + 2.4 * Math.random(), vz * 0.5 * Math.random() + (Math.random() - 0.5) * 3, 0.04, GRANELLO, b.y)
     b.vivo = false; b.giu = true; b.stato = 'giu'; b.t = 0; b.solco = 0; b.C.siede = b.C.accucciato = b.C.bruca = 0; b.crollo = new Crollo(b.C, vx, vz, this.suolo, { sx, sz, lato, molle: b.v > 3 ? 0.18 : 0.42, affonda: b.fondo * 0.55 }); if (b.muore <= 0) b.muore = 0
   }
@@ -423,7 +434,15 @@ export class Animali {
   disegna(camera, t, sciatore) {
     if (!this.mosso && sciatore) { const m = this.me; m.x = sciatore.x; m.y = sciatore.y; m.z = sciatore.z; m.v = 0; this.quieto = true; this.muovi(limita(t - (this.tPrima ?? t), 0, 0.1)); this.toccato = null } this.mosso = false; this.tPrima = t // in seggiovia si guarda e basta
     const c = camera.position, e = camera.matrixWorld.elements, D = this.disegno, vx = -e[8], vy = -e[9], vz = -e[10]; this.occhio = c; D.comincia(c.x, c.y, c.z); this.ombre.comincia(); this.boccone.visible = false
-    const metti = (b, vista) => { const dx = b.x - c.x, dy = b.y + 0.6 - c.y, dz = b.z - c.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d > vista || (d > 14 && dx * vx + dy * vy + dz * vz < d * 0.25)) return; D.metti(b.X, b.C, d, b.tinta, this.sangue ? b.sangue : 0, this.sangue ? b.ferita : undefined); this.ombreDi(b, d); if (b.preso) { const o = this.boccone; o.visible = true; o.position.set(b.C.muso[0] - 0.02 * Math.sin(b.rotta), b.C.muso[1] - 0.008, b.C.muso[2] - 0.02 * Math.cos(b.rotta)); o.rotation.set(0, b.rotta, Math.PI / 2) } }
+    const metti = (b, vista) => {
+      const dx = b.x - c.x, dy = b.y + 0.6 - c.y, dz = b.z - c.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz)
+      b.fuoriVista = d > vista || (d > 14 && dx * vx + dy * vy + dz * vz < d * 0.25)
+      if (b.fuoriVista) return
+      // Se la camera si gira, riprendi già al primo quadro con la posa
+      // corrente, prima di scrivere sia le ossa che le ombre a terra.
+      if (b.senza) this.recupera(b)
+      D.metti(b.X, b.C, d, b.tinta, this.sangue ? b.sangue : 0, this.sangue ? b.ferita : undefined); this.ombreDi(b, d); if (b.preso) { const o = this.boccone; o.visible = true; o.position.set(b.C.muso[0] - 0.02 * Math.sin(b.rotta), b.C.muso[1] - 0.008, b.C.muso[2] - 0.02 * Math.cos(b.rotta)); o.rotation.set(0, b.rotta, Math.PI / 2) }
+    }
     if (this.attivo) { for (const b of this.vivi) if (!b.nascosto) metti(b, VISTA); for (const b of this.uccelli) metti(b, b.nome === 'aquila' ? 900 : 200) }
     const v = D.U.uVento?.value; if (v) v.w = t; if (D.U.uBrilla) D.U.uBrilla.value = this.notte; const luce = this.mondo.sole?.intensity; this.luceNeve.value = luce >= 0 ? limita(0.12 + 0.88 * luce / this.sole0, 0.12, 1) : 1; D.finisci(); this.ombre.finisci(); if (this.eraSangue && !this.sangue) this.tracce.pulisci(); this.eraSangue = this.sangue; this.tracce.aggiorna()
   }
