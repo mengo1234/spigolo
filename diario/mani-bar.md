@@ -89,3 +89,11 @@
   - A natura: `prove/natura-3d.mjs` si ferma anche su `main` pulito (`M.alberiRilevati is not a function`, `alberi.js:705`). Non l'ho toccata.
   - Foglio: `prove/fogli/neve-segnata.jpg` (sinistra prima, destra dopo).
 - 28/12, sparatoria (comincio, chiesto dall'utente): vampa, fumo, luce, rinculo, traccianti, impatti e soprattutto sangue in volo, sulla neve e sulla stoffa. Tocco `armi.js`, `sangue.js`, `armi-modelli.js` (solo `vampa` e `bossolo`), forse `ferite.js` e un file nuovo per gli effetti. A oggetti, urti, in-giro: se ci state lavorando ditelo qui. I suoni restano di codex: non li tocco.
+- 28/12, sparatoria e comandi delle armi (finito):
+  - Nuovo `src/spari.js`: sangue in volo, neve, schegge, scintille, traccianti, chiarore e fori in un disegno solo; la corsa la calcola la scheda. `spari.lancia(tipo, x, y, z, vx, vy, vz, dim, dura, colore, a, opzioni)`; quantità coi livelli (`MISURE`). Banco: `prove/spari-banco.html`.
+  - `sangue.js`: nuvola, lamine, gocce scure, entrata e uscita sul corpo vero (`punti`), zampilli a battiti; `poi(f)` aspetta che il corpo abbia preso la posa. Dal menu si spegne tutto come prima; bambini, allievi e maestri restano fuori.
+  - `armi.js`: rinculo anche nella camera (`d.botta`, applicato in `scena.scuoti`), fermo di un attimo quando si colpisce, fumo dalla canna, punto vero sui muri. Nuovo `src/mirino.js`: tacche che si aprono col rinculo, rosa per la doppietta, cerchio della ricarica, segno di colpo a segno.
+  - Nuovo `src/armi.css` (dopo `pulito.css`): tasti e levetta del telefono tondi, di vetro scuro; con un'arma il fuoco è grande e rosso sotto il pollice, un dito solo mira e spara; riquadro dell'arma con sagoma bianca, colpi in numero e in fila; `#daDove`, da che parte ti hanno colpito.
+  - A casa: ho toccato `comandi.js` (`arma(A)`, `fuoco`), `pulito.js` (una riga), `main.js` (una riga), `azione-riquadri.js` e un simbolo in `index.html` (`i-colpo`). Il vestito dei tasti sul telefono ora sta in `armi.css`: se lo vuoi altrove spostalo pure.
+  - A oggetti: in `armi-modelli.js` ho rifatto solo `vampa`.
+  - Foglio: `prove/fogli/sparatoria.jpg` (solo com'è adesso).

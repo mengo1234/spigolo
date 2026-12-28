@@ -52,7 +52,7 @@ export class Azione {
   /** Dov'è la mano i (0 sinistra, 1 destra) adesso, nel mondo. */
   mano(i) { return this.A?.mano?.(i) }
   maniSu(S) { return !!this.vale && this.carabinieri.maniSu(S) }
-  crea() { this.carabinieri.prepara(); if (this.fatto) return; this.fatto = true; this.armi.crea(this.M.scena); this.granate.crea(this.M.scena); this.sangue.fumo = this.granate.fumo; this.sangue.sole = this.M.sole }
+  crea() { this.carabinieri.prepara(); if (this.fatto) return; this.fatto = true; this.armi.crea(this.M.scena); this.granate.crea(this.M.scena); this.sangue.sole = this.M.sole; this.armi.spari = this.sangue.spari; this.armi.sangue = this.sangue; this.sangue.spari.scalda() }
   comando(c) {
     if (!this.vale) return; if (c.che === 'usa' && c.giu && this.armi.arma && this.granate.ho && !this.giochi.cubi.ho) { this.scambia(); return }
     if (c.che === 'cambia') { if (c.giu) this.scambia(); return }
@@ -73,7 +73,7 @@ export class Azione {
     if (tipo === 'gente') giu = this.panico.colpito(chi, e, S)
     else if (tipo === 'carabiniere') giu = this.carabinieri.colpito(chi, e, S)
     else if (tipo === 'festa') e.presa = this.festaColpita.colpita(chi, e)
-    if (sangue) { const D = e.dir ?? { x: e.vx / l, y: 0.1, z: e.vz / l }; this.sangue.schizzo(e.x, e.y, e.z, D.x, D.y, D.z, limita(e.forza, 0.5, 1.5), e.presa?.parte) }
+    if (sangue) { const D = { ...(e.dir ?? { x: e.vx / l, y: 0.1, z: e.vz / l }) }, f = e.presa?.f, fa = () => { const P = f && e.come === 'sparo' ? this.sangue.punti(f, D) : null, vero = P && Math.hypot(P.entra.x - e.x, P.entra.y - e.y, P.entra.z - e.z) < 1.3 ? P : null; this.sangue.schizzo(e.x, e.y, e.z, D.x, D.y, D.z, limita(e.forza, 0.5, 1.5), e.presa?.parte, vero); if (vero && e.forza > 0.7 && e.presa.parte !== 'braccio') this.sangue.zampilla(f, { x: -D.x * 0.7, y: 0.45, z: -D.z * 0.7 }, 1.1) }; if (f && e.come === 'sparo') this.sangue.poi(fa); else fa() } // il corpo colpito cambia posa subito: gli schizzi partono dalla ferita dov'è al fotogramma dopo
     vivo.manda('colpito', { chi: tipo === 'festa' ? 'gente' : tipo, rif: chi, x: e.x, y: e.y, z: e.z, vx: e.vx, vy: e.vy, vz: e.vz, come: e.come === 'botto' && tipo !== 'festa' ? 'sparo' : e.come, forza: e.forza, giu })
     if (e.come !== 'palla') vivo.manda('reato', { tipo: tipo === 'animale' ? 'animale' : 'ferito', x: e.x, z: e.z, gravita: tipo === 'carabiniere' ? 3 : tipo === 'animale' ? 1 : 2, chi: tipo })
     return true

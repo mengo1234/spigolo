@@ -4,6 +4,8 @@ import * as THREE from 'three'
 import { Banco } from './attrezzi.js'
 import { FATTE, fatta } from './armi-fatte.js'
 import { cruscotto, manometro, pelleElicottero, pelleMotoslitta, similpelle } from './pelli-mezzi.js'
+import { GLSL_FUOCO, grana as tramaViva } from './spari.js'
+import { GLSL_ARIA } from './luce.js'
 
 const caso = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x) }
 const tela = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); f(x, w, h); return c }
@@ -111,13 +113,22 @@ export function bossolo(d) {
   if (d === 'cartuccia') { B.metti(new THREE.CylinderGeometry(0.0095, 0.0095, 0.048, 12, 1, true), m.rosso, 0, 0.008, 0); B.metti(new THREE.CylinderGeometry(0.0102, 0.0102, 0.018, 12), m.ottone, 0, -0.024, 0) } else B.metti(new THREE.LatheGeometry([[0, -0.028], [0.0062, -0.028], [0.0062, -0.024], [0.0058, 0.012], [0.0042, 0.018], [0.0042, 0.028]].map(([r, y]) => new THREE.Vector2(r, y)), 12), m.ottone)
   const g = B.monta(new THREE.Group()); g.traverse((o) => { if (o.isMesh) o.geometry.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(o.geometry.attributes.position.count * 3).fill(255), 3, true)) }); return g
 }
-/** La vampa: quattro lingue e un cuore, disegnate una volta. */
+/**
+ * La vampa: una stella di fronte e tre getti di fianco, mossi dalla stessa grana, diversi a ogni colpo; dura tre fotogrammi e copre, così si vede
+ * anche sulla neve al sole. userData.accendi(misura) e passo(dt); chi la mostra e basta (i carabinieri) la vede ripartire da sola.
+ */
 export function vampa() {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.translate(128, 128); x.globalCompositeOperation = 'lighter'
-  for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283 + caso(i) * 0.5, l = 62 + 62 * caso(i + 3), w = 13 + 13 * caso(i + 5), g = x.createLinearGradient(0, 0, l, 0); g.addColorStop(0, 'rgba(255,236,180,.95)'); g.addColorStop(0.4, 'rgba(255,168,60,.7)'); g.addColorStop(1, 'rgba(200,60,10,0)'); x.save(); x.rotate(a); x.fillStyle = g; x.beginPath(); x.moveTo(0, -w); x.quadraticCurveTo(l * 0.6, -w * 0.5, l, 0); x.quadraticCurveTo(l * 0.6, w * 0.5, 0, w); x.fill(); x.restore() }
-  const r = x.createRadialGradient(0, 0, 4, 0, 0, 62); r.addColorStop(0, 'rgba(255,255,245,1)'); r.addColorStop(0.4, 'rgba(255,220,130,.85)'); r.addColorStop(1, 'rgba(255,120,30,0)'); x.fillStyle = r; x.fillRect(-128, -128, 256, 256)
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
-  const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }), G = new THREE.Group()
-  G.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m)); for (const a of [0, Math.PI / 2]) { const o = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.62), m); o.rotation.set(0, Math.PI / 2, 0); o.rotation.order = 'ZYX'; o.rotation.z = a; o.position.z = -0.55; G.add(o) }
-  G.userData.m = m; G.visible = false; return G
+  const Q = [], D = [], A = []; for (const [tipo, x, z, l, w] of [[0, 0, 0, 0, 0.52], [1, 0, -1, 1.15, 0.21], [1, 0.62, -0.78, 0.58, 0.14], [1, -0.62, -0.78, 0.58, 0.14]]) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { Q.push(a, b, 0); D.push(x * l, 0.04 * l, z * l, w); A.push(tipo, Q.length * 0.37) }
+  const g = new THREE.BufferGeometry(); for (const [n, a, k] of [['position', Q, 3], ['getto', D, 4], ['quale', A, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, k))
+  const U = { uN: { value: tramaViva() }, uEta: { value: 1 }, uSeme: { value: 0 } }, m = new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    vertexShader: `attribute vec4 getto; attribute vec2 quale; uniform float uEta; varying vec3 vU; void main(){ vU=vec3(position.xy,quale.x); if(uEta>=1.){ gl_Position=vec4(2.,2.,2.,1.); return; } vec4 o=modelViewMatrix*vec4(0.,0.,0.,1.); float k=length(modelViewMatrix[0].xyz), apre=.72+.4*sqrt(uEta);
+      if(quale.x<.5){ o.xy+=position.xy*getto.w*k*apre; o.xyz*=1.-min(.3,.05/length(o.xyz)); } else { vec3 b=(modelViewMatrix*vec4(getto.xyz*apre,1.)).xyz, a=o.xyz, c=mix(a,b,position.x*.5+.5), l=cross(b-a,-c); float q=length(l); o.xyz=c+(q>1e-5?l/q:vec3(0.,1.,0.))*position.y*getto.w*k; } gl_Position=projectionMatrix*o; }`,
+    fragmentShader: `${GLSL_ARIA} ${GLSL_FUOCO} varying vec3 vU; uniform sampler2D uN; uniform float uEta,uSeme; void main(){ float i, n;
+      if(vU.z<.5){ float r=length(vU.xy), an=atan(vU.y,vU.x)/6.28318; float p=texture2D(uN,vec2(an*.5+uSeme,.2+uSeme*3.)).a; p=smoothstep(.30,.85,p); n=texture2D(uN,vec2(an+uSeme,r*.35-uEta*.2)).g; float R=mix(.30,1.,p*p); i=max(1.-r/R,0.)*(.35+.75*n)+1.1*exp(-r*r*30.)+.22*exp(-r*r*5.)*(1.-r); }
+      else { float x=vU.x*.5+.5, w=mix(.35,1.,sin(3.14159*pow(x,.6))); n=texture2D(uN,vec2(x*.55-uEta*.35+uSeme,vU.y*.16+uSeme*2.)).r; float f=texture2D(uN,vec2(vU.y*.12+uSeme,x*.4)).a; float n2=texture2D(uN,vec2(x*1.3-uEta*.6+uSeme*4.,vU.y*.34+uSeme)).g; i=pow(max(0.,1.-abs(vU.y)/w),1.35)*(1.35-1.25*x)*(.35+.9*n+.55*n2)+(f-.5)*.35*(1.-x); i*=smoothstep(0.,.05,x+.03); }
+      i=clamp(i*(1.-uEta*.75),0.,1.4); float a=smoothstep(0.,.80,i); a*=a*.35+.65; if(a<.01) discard; vec3 c=mix(vec3(1.,.50,.17),vec3(1.,.74,.36),smoothstep(.10,.48,i)); c=mix(c,vec3(1.,.95,.82),smoothstep(.38,.92,i)); gl_FragColor=vec4(fuoco(c*(1.+1.1*smoothstep(.5,1.1,i)))*a,a*mix(.45,.95,smoothstep(.1,.7,i))); /* il gas è trasparente e sfuma: niente contorno */ }` })
+  const G = new THREE.Mesh(g, m); G.frustumCulled = false; G.renderOrder = 6; let mano = false, visto = -1e9, nato = 0; const nuova = () => { U.uSeme.value = Math.random() }
+  G.userData.accendi = (misura) => { mano = true; G.scale.setScalar(misura); nuova(); U.uEta.value = 0 }; G.userData.passo = (dt) => { mano = true; if (U.uEta.value < 1) U.uEta.value += dt / 0.052 }
+  G.onBeforeRender = () => { if (mano) return; const t = performance.now(); if (t - visto > 120) { nato = t; nuova() } visto = t; U.uEta.value = Math.min(0.9, (t - nato) / 60) }
+  G.visible = false; return G
 }
