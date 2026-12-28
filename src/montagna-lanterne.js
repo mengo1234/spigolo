@@ -1,8 +1,8 @@
 // La fiaccolata senza nessuno: all'imbrunire nove lanterne su slittini scendono in fila per la pista. Chi resta nella scia le accende una a una; in fondo salgono in cielo.
 // Se le accendi tutte, lassù si mettono a stella. Se tiri dritto, scendono lo stesso e in cielo ne vanno tre. Fatto «fiaccolata»: { stato: 'parte'|'accesa'|'vola', n, x, y, z, premio }.
 import * as THREE from 'three'
-import { conCalma } from './scolpito.js'
-import { asta, cuci, di, maglia, scatola } from './aereo-materia.js'
+import { maglia } from './aereo-materia.js'
+import { slitta } from './montagna-cose.js'
 import * as F from './strane-forme.js'
 import { limita, liscio } from './aereo-volo.js'
 const { PI, sin, cos, hypot, min, max } = Math
@@ -40,11 +40,3 @@ export class Lanterne {
   }
   chiudi() { this.stato = 'no'; this.verso = null; if (this.g) this.g.visible = false }
 }
-/** Uno slittino di frassino: pattini curvati col ferro sotto, traverse, assicelle con un po' di neve, la corda per tirarlo. */
-const slitta = conCalma(() => {
-  const P = [], F2 = '#a8733f'; for (const l of [-1, 1]) {
-    const Q = []; for (let i = 0; i <= 12; i++) { const u = i / 12; Q.push([l * (0.26 - 0.03 * max(0, u - 0.7)), 0.045 + 0.26 * max(0, u - 0.66) ** 1.7 / 0.16, -0.55 + 1.24 * u]) } di('legno'); for (let i = 0; i < 12; i++) P.push(asta(Q[i], Q[i + 1], 0.024, F2, 1, 8)); di('zinco'); for (let i = 0; i < 11; i++) P.push(asta([Q[i][0], Q[i][1] - 0.026, Q[i][2]], [Q[i + 1][0], Q[i + 1][1] - 0.026, Q[i + 1][2]], 0.008, '#aeb5ba', 1, 5))
-    di('legno'); for (const z of [0.25, -0.35]) P.push(asta([l * 0.26, 0.05, z], [l * 0.23, 0.20, z], 0.018, F2, 1, 8)); di('corda'); P.push(asta([l * 0.25, 0.27, 0.68], [0, 0.17, 0.98], 0.008, '#c23a2e', 1, 6))
-  }
-  di('legno'); for (const z of [0.25, -0.35]) P.push(scatola(0.52, 0.03, 0.04, F2, [0, 0.185, z])); di('legno', 0.45); for (let i = 0; i < 5; i++) P.push(scatola(0.095, 0.018, 0.98, i % 2 ? '#c08f58' : '#cb9c66', [-0.23 + i * 0.115, 0.21, -0.05], [0, 0, 0], 0.006)); return cuci(P)
-})

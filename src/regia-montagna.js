@@ -8,6 +8,7 @@ import { Aereo } from './aereo-evento.js'
 import { Luoghi } from './aereo-luogo.js'
 import { ScenaAereo } from './aereo-scena.js'
 import { Marmotta } from './montagna-marmotta.js'
+import { apriOfficina } from './aereo-officina.js'
 import { Lanterne } from './montagna-lanterne.js'
 import { Vassoi } from './montagna-vassoi.js'
 import { Vie } from './montagna-vie.js'
@@ -53,7 +54,7 @@ class EventoAereo {
 
 export class RegiaMontagna {
   /** W: le Stranezze, che danno il passo e gli attrezzi (polvere, indizi, record). */
-  constructor(W, { caso = Math.random } = {}) {
+  constructor(W, { caso = Math.random } = {}) { apriOfficina();
     Object.assign(this, { W, M: W.M, scena: W.scena, polvere: W.polvere, caso, S: null, A: null, G: null, k: {}, vie: new Vie(W.M) }); this.aereo = new EventoAereo(this); this.marmotta = new Marmotta(this); this.lanterne = new Lanterne(this); this.vassoi = new Vassoi(this)
     this.eventi = [this.aereo, this.marmotta, this.lanterne, this.vassoi]; this.regia = new Regia(this.eventi, caso)
     // la cassa posata è un ostacolo come gli altri: ci si ferma accanto, non ci si passa dentro

@@ -1,7 +1,7 @@
 // L'aereo, il pacco e chi va a prenderlo, visti: legge aereo-evento.js e non decide niente. Quello che sta lontano o non c'è non si disegna e non si calcola.
 import * as THREE from 'three'
 import * as F from './aereo-forme.js'
-import { maglia } from './aereo-materia.js'
+import { maglia, scegli } from './aereo-materia.js'
 import { senzaPiede } from './luce.js'
 import { AZIONI, B } from './movimenti.js'
 import { liscio } from './aereo-volo.js'
@@ -13,7 +13,7 @@ export class ScenaAereo {
 
   // ───────── L'aereo
   crea() {
-    const n = this.nave = new THREE.Group(); n.name = 'aereo-montagna'; n.rotation.order = 'YXZ'; n.userData.inAria = true; const corpo = this.maglia(F.aereo()); corpo.castShadow = false; const vetro = new THREE.Mesh(F.vetri(), new THREE.MeshStandardMaterial({ color: '#31505c', roughness: 0.06, metalness: 0.35, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })); senzaPiede(vetro); this.elica = F.elica(); this.ali = [-1, 1].map((l) => { const m = this.maglia(F.alettone(), false); m.position.set(l * 4.35, 1.315, -0.40); m.rotation.z = l * 0.035; return m })
+    const n = this.nave = new THREE.Group(); n.name = 'aereo-montagna'; n.rotation.order = 'YXZ'; n.userData.inAria = true; const corpo = this.fusto = this.maglia(F.aereo(1)); corpo.castShadow = false; const vetro = new THREE.Mesh(F.vetri(), new THREE.MeshStandardMaterial({ color: '#31505c', roughness: 0.06, metalness: 0.35, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })); senzaPiede(vetro); this.elica = F.elica(); this.ali = [-1, 1].map((l) => { const m = this.maglia(F.alettone(), false); m.position.set(l * 4.35, 1.315, -0.40); m.rotation.z = l * 0.035; return m })
     this.coda = this.maglia(F.equilibratore(), false); this.coda.position.set(0, 0.515, -5.16); this.timone = this.maglia(F.timone(), false); this.timone.position.set(0, 1.12, -5.20); this.mosso = [0, 0, 0]; n.add(corpo, ...this.ali, this.coda, this.timone, vetro, this.elica)
     this.luci = [['#ff3020', -6.2], ['#30ff70', 6.2]].map(([c, x]) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ color: c, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.position.set(-x, 1.42, 0.55); s.scale.setScalar(0.28); n.add(s); return s })
     this.ombra = new F.Steso(16, 8, F.sagoma, { opaco: 0.4 }); this.scena.add(n, this.ombra.m)
@@ -21,7 +21,7 @@ export class ScenaAereo {
   volo(E, camera) {
     if (!E.vola) { if (this.nave) this.nave.visible = this.ombra.m.visible = false; return } if (!this.nave) this.crea()
     const a = E.volo, n = this.nave, D = hypot(a.x - camera.position.x, a.z - camera.position.z); n.visible = D < LONTANO; if (!n.visible) { this.ombra.m.visible = false; return }
-    const t = this.t; n.position.set(a.x, a.y + 0.18 * sin(t * 0.9) + 0.07 * sin(t * 2.7), a.z); n.rotation.set(-a.becco - 0.035 + 0.008 * sin(t * 1.7), a.muso + 0.01 * sin(t * 0.7), a.rollio + 0.022 * sin(t * 1.13) + 0.012 * sin(t * 2.9)); this.elica.rotation.z = t * 47 % (2 * PI) // l'aria mossa: mai fermo del tutto
+    scegli(this.fusto, F.aereo, hypot(D, a.y - camera.position.y), [55, 190]); const t = this.t; n.position.set(a.x, a.y + 0.18 * sin(t * 0.9) + 0.07 * sin(t * 2.7), a.z); n.rotation.set(-a.becco - 0.035 + 0.008 * sin(t * 1.7), a.muso + 0.01 * sin(t * 0.7), a.rollio + 0.022 * sin(t * 1.13) + 0.012 * sin(t * 2.9)); this.elica.rotation.z = t * 47 % (2 * PI) // l'aria mossa: mai fermo del tutto
     // chi pilota lavora di comandi: alettoni contro il rollio, equilibratore sul becco, timone in virata, e tutto trema un po'
     const C = this.mosso, dr = (a.rollio - (this.rollio0 ?? a.rollio)) * 24, dm = Math.atan2(sin(a.muso - (this.muso0 ?? a.muso)), cos(a.muso - (this.muso0 ?? a.muso))) * 30, q = [dr + 0.06 * sin(t * 2.9 + 1), a.becco * 1.2 + 0.05 * sin(t * 1.7), dm + 0.04 * sin(t * 1.3)]; this.rollio0 = a.rollio; this.muso0 = a.muso; for (let i = 0; i < 3; i++) C[i] += (max(-0.42, min(0.42, q[i])) - C[i]) * 0.12
     this.ali[0].rotation.x = C[0]; this.ali[1].rotation.x = -C[0]; this.coda.rotation.x = C[1]; this.timone.rotation.y = C[2]
@@ -37,13 +37,13 @@ export class ScenaAereo {
 
   // ───────── Il pacco
   apparecchia(E) {
-    const g = this.g = new THREE.Group(); g.name = 'pacco-aereo'; this.telo = new F.Telo(); this.appeso = new THREE.Group(); this.appeso.add(this.telo.m, this.telo.funi); this.corpo = new THREE.Group(); this.corpo.add(this.maglia(F.cassa())); this.tappo = this.maglia(F.coperchio()); this.tappo.position.y = 1.02; this.corpo.add(this.tappo); g.add(this.appeso, this.corpo); this.scena.add(g); this.di = E.id; this.cose = null; this.posato = false; this.alza = 0
+    const g = this.g = new THREE.Group(); g.name = 'pacco-aereo'; this.telo = new F.Telo(); this.appeso = new THREE.Group(); this.appeso.add(this.telo.m, this.telo.funi); this.corpo = new THREE.Group(); this.corpo.add((this.legni = this.maglia(F.cassa(1)))); this.tappo = this.maglia(F.coperchio()); this.tappo.position.y = 1.02; this.corpo.add(this.tappo); g.add(this.appeso, this.corpo); this.scena.add(g); this.di = E.id; this.cose = null; this.posato = false; this.alza = 0
   }
   viaMira() { this.mira?.togli(); this.mira = null; for (const m of this.paletti ?? []) m.removeFromParent(); this.paletti = null }
   sparecchia() { this.telo?.togli(); this.g?.removeFromParent(); this.viaMira(); this.scatole?.forEach((s) => s.geometry.dispose()); this.g = this.telo = this.cose = this.scatole = null; this.di = null }
   pacco(E, camera, dt) {
     const p = E.pacco, T = E.traccia, q = p ?? T; if (!q) { if (this.g) this.sparecchia(); return } const chiave = p ? E.id : `t${Math.round(T.x)}`; if (this.g && this.di !== chiave && !(E.nuovaTraccia && !p)) this.sparecchia()
-    const D = hypot(q.x - camera.position.x, q.z - camera.position.z); if (D > 900) { if (this.g) this.g.visible = false; return } if (!this.g) this.apparecchia(E); this.di = chiave; E.nuovaTraccia = false; const g = this.g; g.visible = true
+    const D = hypot(q.x - camera.position.x, q.z - camera.position.z); if (D > 900) { if (this.g) this.g.visible = false; return } if (!this.g) this.apparecchia(E); scegli(this.legni, F.cassa, D, [35]); this.di = chiave; E.nuovaTraccia = false; const g = this.g; g.visible = true
     const y = p ? p.y : this.quota(q.x, q.z), affonda = 0.10 * (p ? liscio(0, 0.2, p.terra) : 1), aperto = !p || E.stato === 'aperto', steso = p ? p.steso : 1, giro = p?.giro ?? T.giro ?? 0; g.position.set(q.x, y - affonda, q.z)
     // appeso: tutto pende dalla stessa fune; a terra la cassa segue il pendio
     const ax = p?.ax ?? 0, az = p?.az ?? 0; this.appeso.rotation.set(-az, 0, ax); const pende = p ? liscio(0, 0.35, p.terra) : 1; if (pende > 0) { const e = 0.6; V.set(this.quota(q.x - e, q.z) - this.quota(q.x + e, q.z), 2 * e, this.quota(q.x, q.z - e) - this.quota(q.x, q.z + e)).normalize(); Q2.setFromUnitVectors(SU, V) } else Q2.identity()
