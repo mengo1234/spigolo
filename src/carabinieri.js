@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import { officina as O } from './folla.js'
 import { DIVISA, mosseServizio, P, preparaFigure, SERVIZIO } from './figure-azione.js'
-import { alpino,allontana,impugna,uniforme } from './gesti-pattuglia.js'
+import { alpino,allontana,impugna,uniforme,recupero } from './gesti-pattuglia.js'
 import { sgombero } from './rinforzi.js'
 import { Caccia } from './inseguimento.js'
 import { Elicottero, Motoslitta } from './mezzi.js'
@@ -65,10 +65,10 @@ export class Carabinieri {
     else {
       const A = this.arresto, v = u.v, c = limita(u.curva * 1.15, -1, 1), r = 1 - Math.abs(c), t = n.t
       if (A && (u === A.guardia || u === A.agente)) { if (u.arrivato) { if (u === A.guardia) T[P.mira] = 1; else if (A.t > DURA.mani) T[P.manette] = 1; else T[P.alt] = 1 } else T[P.fermo] = 1 }
-      else if (u.varco && v<3) allontana(T,5+this.caccia.t-u.fineGuida)
-      else if (u.mira > 0 || n.lampo > -0.25) { if (v < 2.5) T[n.lampo > -0.12 && n.lampo < 0.06 ? P.rincula : P.mira] = 1; else T[P.miraSci] = 1; k = 13 }
+      else if (u.varco && v<3) allontana(T,5+this.caccia.t-u.fineGuida,u)
+      else if (u.mira > 0 || n.lampo > -0.25) { if (v < 2.5) { T[P.rincula]=recupero(n.lampo); T[P.mira]=1-T[P.rincula] } else T[P.miraSci] = 1; k = 13 }
       else if (v < 1.2) { if (this.caccia.stato === 'insegue' && l < 14) T[P.alt] = 1; else if ((t + n.i * 2.7) % 9 < 3.4) T[P.radio] = 1; else T[P.fermo] = 1 }
-      else if (v < 5.2 && (u.pend ?? 0) < 0.06) { const b = 0.5 + 0.5 * Math.sin(t * 8.8); T[P.spingeA] = b; T[P.spingeB] = 1 - b }
+      else if (v < 5.2 && (u.pend ?? 0) < 0.06) { n.passo=(n.passo??n.i*2.39)+dt*(4.4+.98*v); const b=.5+.5*Math.sin(n.passo); T[P.spingeA] = b; T[P.spingeB] = 1 - b }
       else { T[P.sinistra] = Math.max(0, c); T[P.destra] = Math.max(0, -c); const uovo = liscio(9, 15, v) * (l > 18 ? 1 : 0.4); T[P.uovo] = r * uovo; if (u.carica > 0 && l < 9) { T[P.uovo] *= 0.3; T[P.miraSci] = 0 } }
     }
     if (!u.terra) {
@@ -76,8 +76,8 @@ export class Carabinieri {
       if (u.tipo === 'moto') { const m = u.mezzo ?? (u.mezzo = this.slitta(!!u.esercito)); m.passo(dt, u, l < 90 ? this.az.scena?.fxAp.sp : null); if (n.g.parent !== m.telaio) { m.telaio.add(n.g); n.corpo.rotation.set(0, 0, 0); n.corpo.position.set(0, 0, 0) } n.g.position.set(0, 0, 0); n.g.quaternion.identity(); n.corpo.rotation.z = -limita(u.curva ?? 0, -1, 1) * 0.07; n.x = u.x; n.z = u.z; n.yaw = u.yaw }
       else { G.posa(n, u.x, u.z, u.yaw, 0.035); const sp = this.az.scena?.fxAp.sp; if (sp && l < 55 && Math.abs(u.curva) > 0.35 && u.v > 6) for (let q = 0; q < 2; q++) { const s = Math.sign(u.curva); sp.lancia(u.x, u.y + 0.06, u.z, -Math.cos(u.yaw) * s * caso(1.5, 4) + Math.sin(u.yaw) * u.v * 0.3, caso(0.8, 2.6), Math.sin(u.yaw) * s * caso(1.5, 4) + Math.cos(u.yaw) * u.v * 0.3, q ? 0.3 : 0.045, q) } }
     }
-    const f = Math.min(1, dt * k), w = n.w, m = n.maglie[0].morphTargetInfluences; for (let i = 0; i < SERVIZIO; i++) { w[i] += (T[i] - w[i]) * f; if (i) m[i - 1] = w[i] } G.pesi(n, m); const o = l < 45; if (n.ombra !== o) { n.ombra = o; for (const q of n.maglie) q.castShadow = o }
-    const c = this.az.scena?.c.position, chi = (this.agenti ??= [5, 12, 23].map((seme, i) => ({ nome: `agente${i}`, spec: divisa(seme), colori: COLORI_DIVISA, mosse: (this.punti ??= puntiDi(mosseServizio())) })))[n.i % 3]; if(n.arma.visible) impugna(n.arma,chi.mosse,w,Math.max(0,n.lampo/.06))
+    const f = -Math.expm1(-dt*k), w = n.w, m = n.maglie[0].morphTargetInfluences; for (let i = 0; i < SERVIZIO; i++) { w[i] += (T[i] - w[i]) * f; if (i) m[i - 1] = w[i] } G.pesi(n, m); const o = l < 45; if (n.ombra !== o) { n.ombra = o; for (const q of n.maglie) q.castShadow = o }
+    const c = this.az.scena?.c.position, chi = (this.agenti ??= [5, 12, 23].map((seme, i) => ({ nome: `agente${i}`, spec: divisa(seme), colori: COLORI_DIVISA, mosse: (this.punti ??= puntiDi(mosseServizio())) })))[n.i % 3]; if(n.arma.visible) impugna(n.arma,chi.mosse,w,recupero(n.lampo))
     if (c) this.veri.veste(n, u.esercito ? (this.alpino ??= alpino(chi.mosse)) : chi, w, Math.hypot(u.x - c.x, u.y + 1 - c.y, u.z - c.z), dt) // da vicino il corpo con le ossa
   }
   slitta(esercito=false) { let m = this.moto.find((q) => q.libera && !!q.esercito===esercito); if (!m) { m = new Motoslitta(this.M.scena, (x, z) => this.T.altezza(x, z), esercito); m.esercito=esercito; m.orme = this.M.altezza ? orme(this.M) : null; this.moto.push(m) } m.libera = false; return m }

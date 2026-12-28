@@ -78,7 +78,9 @@ export function dotazione(z, fine = 0) {
     const pendenza=(r[0]-r[2])/(fine ? .068 : .048)
     for (let k=0;k<H.length;k++) {
       const [h,d,b]=H[k], R=r[k<3 ? 0 : k===3 ? 1 : 2]+d
-      const ny=b||pendenza/Math.hypot(pendenza,1), nx=Math.sqrt(1-ny*ny)
+      // I bordi smussati hanno una normale propria. Su una giacca
+      // svasata quella della faccia centrale può puntare sotto lo smusso.
+      const ny=b||(k===2?-.21:k===4?.21:pendenza/Math.hypot(pendenza,1)), nx=Math.sqrt(1-ny*ny)
       F.P.push(s*R,Y+h,c*R)
       F.N.push(s*nx,ny,c*nx)
       F.T.push(b ? 2 : 0)
@@ -153,6 +155,22 @@ export function dotazione(z, fine = 0) {
       metti(scatola(.042,.026,.026,.005),su(M,0,.018,0),2,w)
       vite(M,w,0,.012,.014,.003)
     }
+  }
+  // Borsa lombare. La patta supera il soffietto, due nastri la serrano
+  // fino ai fermagli. Il centro della cintura dà i pesi a tutto il blocco.
+  {
+    const M=cintura(Math.PI,.037),w=pesi(M)
+    metti(scatola(.192,.114,.083,.018),su(M,0,-.013,0),2,w)
+    metti(ottagono(.193,.059,.013,.012),su(M,0,.014,.042),0,w)
+    for(const s of [-1,1]){
+      const x=.062*s
+      metti(new THREE.BoxGeometry(.019,.117,.009),su(M,x,-.013,.048),2,w)
+      if(!fine){
+        metti(ottagono(.025,.027,.009,.004),su(M,x,-.02,.054),1,w)
+        bordo(M,w,x,-.02,.059,.015,.017,0)
+      }
+    }
+    if(!fine) bordo(M,w,0,.018,.05,.058,.007,1)
   }
   // Radio fissata alla destra di chi la porta. La sacca si piega col
   // pannello del busto, il corpo rigido resta solidale alla sua clip.

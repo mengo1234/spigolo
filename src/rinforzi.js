@@ -1,3 +1,4 @@
+import {portaruota,segnalatori,sequenza} from './equipaggiamento-mezzi.js'
 import { cassone } from './telone.js'
 // I veicoli di servizio entrano sulla rete stradale normale. Condividono
 // corsie, precedenze, frenata davanti ai pedoni e collisioni col traffico.
@@ -44,7 +45,9 @@ function corredo(tipo) {
   const decal = new THREE.MeshStandardMaterial({map:texture})
   if (verde) {
     const lod=new THREE.LOD()
-    lod.addLevel(cassone(),0)
+    const vicino=new THREE.Group()
+    vicino.add(cassone(),portaruota())
+    lod.addLevel(vicino,0)
     lod.addLevel(box(0,1.56,-1.5,1.9,1.16,2,0x535f46),48)
     g.add(lod)
   }
@@ -55,15 +58,7 @@ function corredo(tipo) {
     if (!verde) box(u*l,.755,-.16,.015,.045,2.55,0xd02830)
 
   }
-  const z = verde ? .47 : .16
-  for(const l of [-1,1]) {
-    box(.41*l,alto-.072,z,.114,.145,.16,0x161b1f)
-    box(.39*l,alto+.071,z,.414,.084,.214,verde?0xbb7821:0x103e86)
-    for(let i=0;i<4;i++) box(l*(.24+i*.094),alto+.079,z,.057,.044,.219,verde?0xe5b05a:0x518ec6)
-  }
-  box(0,alto,z,1.18,.075,.22,0x1b2025)
-  box(0,alto+.072,z,.34,.071,.203,0x565e68)
-  for(const l of [-1,1]) box(l*.39,alto+.082,z,.39,.096,.222,verde?0xffab29:0x168cff,true).name=l<0?'sx':'dx'
+  segnalatori(g,alto,verde?.47:.16,verde)
   forme.set(tipo,g)
   return g.clone()
 }
@@ -84,9 +79,9 @@ export function colonna(T,macchine,x,z,t) {
     let g=m.get(c)
     if(!g) {g=corredo(c.servizio);g.matrixAutoUpdate=false;macchine.gruppo.add(g);m.set(c,g)}
     g.matrix.copy(c.posa.m);g.matrixWorldNeedsUpdate=true
-    const lampeggia=attiva && a.stelle>=({pattuglia:2,furgone:3,camion:4})[c.servizio] && (t*3+c.seme*.13)%1
-    g.getObjectByName('sx').visible=!!lampeggia && lampeggia<.31
-    g.getObjectByName('dx').visible=lampeggia>.5 && lampeggia<.81
+    const lampeggia=attiva && a.stelle>=({pattuglia:2,furgone:3,camion:4})[c.servizio] ? sequenza(t+c.seme*.13) : 0
+    g.getObjectByName('sx').visible=lampeggia===-1
+    g.getObjectByName('dx').visible=lampeggia===1
   }
 }
 
@@ -127,7 +122,7 @@ export function sgombero(forza,paese) {
     for(const u of pattuglia) {
       const l=Math.hypot(u.x-x,u.z-z)
       if(l>=minimo || Math.hypot(u.x-forza.d.x,u.z-forza.d.z)<6) continue
-      minimo=l;agente=u;punto={x,z};est=r.via.at(-1)[0]>x
+      minimo=l;agente=u;punto={x,z,uscita:r.via.at(-1)};est=r.via.at(-1)[0]>x
     }
   }
   if(!agente) return

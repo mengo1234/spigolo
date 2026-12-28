@@ -2,7 +2,7 @@ import { P,DIVISA } from './figure-azione.js'
 import { COLORI_DIVISA,divisa } from './corpo-vero.js'
 
 const colori = new Map([
-  ['#121d40','#535e47'],['#0a1024','#2e352a'],['#b8121c','#8d896d'],
+  ['#15171b','#303629'],['#23262c','#49503c'],['#121d40','#535e47'],['#0a1024','#2e352a'],['#b8121c','#8d896d'],
   ['#eef1f4','#525c43'],['#1b3a8c','#303a2b'],['#0e1733','#393f30']
 ])
 export const uniforme = (parte,k) => {
@@ -19,7 +19,7 @@ export function alpino(mosse) {
     // L'ultima riga della divisa seleziona il distintivo sul petto.
     s.num.pop()
     return s
-  },colori:{...COLORI_DIVISA,casco:{...COLORI_DIVISA.casco,base:'#525c43',riga:'#2b3626',terzo:'#6e755a',sigla:'ESERCITO',fiamma:false,finitura:'opaca'},
+  },colori:{...COLORI_DIVISA,tinte:{fianco:0x757358,c1:0x343a2e,c2:0x535e47},casco:{...COLORI_DIVISA.casco,base:'#525c43',riga:'#2b3626',terzo:'#6e755a',sigla:'ESERCITO',fiamma:false,finitura:'opaca'},
     occhi:{telaio:'#14181f',fascia:'#2e352a',filo:'#8d896d'}}}
 }
 
@@ -36,12 +36,28 @@ export function impugna(arma,mosse,w,rinculo=0) {
   arma.rotateX(.16*rinculo)
 }
 
-// Fischietto alla bocca, braccio disteso, richiamo e ritorno in guardia.
-export function allontana(T,tempo) {
-  const t=Math.max(0,tempo), k=Math.min(1,t/.35)
-  const gesto=Math.max(0,Math.sin((t-.3)*3.9))
-  const radio=Math.max(0,1-t/.84)
+// Il lato è relativo alla direzione dell'agente, non alla telecamera.
+// Prima chiama, poi attira l'attenzione e indica l'uscita due volte.
+export function allontana(T,tempo,u) {
+  const t=Math.max(0,tempo), r=u?.varco
+  if(r?.uscita && !r.lato) {
+    const [x,z]=r.uscita
+    r.lato=(x-u.x)*Math.cos(u.yaw)-(z-u.z)*Math.sin(u.yaw)>=0?1:-1
+  }
+  const curva=(a,b)=>{
+    const x=Math.min(1,Math.max(0,(t-a)/(b-a)))
+    return x*x*(3-2*x)
+  }
+  const radio=1-curva(.39,.84), alt=curva(.46,.86)*(1-curva(1,1.42))
+  const indica=curva(1,1.42)*(1-curva(2.18,2.77))+curva(2.82,3.21)*(1-curva(4.21,4.87))
   T[P.radio]=radio
-  T[P.alt]=(1-radio)*k*(.48+.52*gesto)
-  T[P.fermo]=1-T[P.radio]-T[P.alt]
+  T[P.alt]=(1-radio)*alt
+  T[r?.lato===-1?P.indicaD:P.indicaS]=indica
+  T[P.fermo]=Math.max(0,1-radio-T[P.alt]-indica)
+}
+
+// La spalla assorbe il colpo, poi il braccio si ridistende.
+export function recupero(lampo) {
+  const t=.06-lampo
+  return t<0||t>.36?0:Math.min(1,t/.038)*Math.exp(-Math.max(0,t-.038)*14)
 }
