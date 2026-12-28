@@ -25,6 +25,7 @@ export const FIGURE = {
   tunnel: (x) => { x.lineWidth = 10; for (const r of [36, 18]) { x.beginPath(); x.arc(64, 66, r, 0, 7); x.stroke() } },
   cascata: (x) => { x.lineWidth = 9; x.lineCap = 'round'; linea(x, [[30, 34], [98, 34]]); for (const [a, b] of [[38, 74], [52, 98], [66, 82], [80, 102], [92, 70]]) linea(x, [[a, 34], [a, b]]) },
   vecchia: (x) => { x.lineWidth = 7; x.lineCap = 'round'; linea(x, [[44, 28], [44, 102]]); pieno(x, [[44, 30], [92, 40], [76, 50], [90, 62], [44, 60]]); linea(x, [[34, 102], [56, 102]]) },
+  bivio: (x) => { x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); x.moveTo(64, 104); x.lineTo(64, 78); x.bezierCurveTo(64, 58, 38, 62, 36, 34); x.moveTo(64, 78); x.bezierCurveTo(64, 58, 90, 62, 92, 34); x.stroke(); pieno(x, [[26, 44], [36, 24], [46, 44]]); pieno(x, [[82, 44], [92, 24], [102, 44]]); cerchio(x, 64, 38, 6) },
 }
 export function figura(x, id, colore = '#fff') { x.save(); x.fillStyle = x.strokeStyle = colore; FIGURE[id]?.(x); x.restore() }
 
