@@ -3,9 +3,14 @@ export async function verificaRinforzi(S) {
   const G=S.R.extra.inGiro, Q=G.scorte, M=G.M, T=M.paese.traffico, macchine=M.paese.macchine
   const { invia,colonna }=await import('../src/rinforzi.js')
   const esiti={pareti:[],casse:0,arrivi:[],acquisti:[]}
+  // Carica prima del teletrasporto. Durante il download la simulazione
+  // continua e potrebbe allontanare lo sciatore dal punto di acquisto.
+  const { ARMI }=await import('../src/armi.js')
+  await Promise.all([macchine.aggiorna(266,-1356),...Object.keys(ARMI).map(id=>Q.carica(id))])
   const a=Q.az, saldo=a.io.monete, vecchia=S.fase,demo=S.demo
   try {
     S.demo=false; S.passi=null;G.S=S; S.fase='scia';S.giro.salita=null;S.d.caduta=null;S.d.aria=null;S.fermati=false
+    S.d.scena=null;G.G.stacco=null;a.posaArmi()
     a.io.monete=60
     for(const q of Q.posti) {
       const x=q.x+1.65*Math.sin(q.giro),z=q.z+1.65*Math.cos(q.giro)
@@ -29,7 +34,7 @@ export async function verificaRinforzi(S) {
       }
       T.allarme=meta;colonna(T,macchine,266,-1356,T.t??0)
     }
-    if(esiti.acquisti.slice().sort().join(',')!=='10,20' || esiti.casse!==8 || esiti.pareti.length!==4) {
+    if(esiti.arrivi.length!==3 || esiti.acquisti.slice().sort().join(',')!=='10,20' || esiti.casse!==8 || esiti.pareti.length!==4) {
       throw new Error(JSON.stringify({...esiti,disponibile:Q.disponibile(),attiva:!!a.A,offerta:Q.offerta()?.nome}))
     }
     return esiti

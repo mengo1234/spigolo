@@ -599,3 +599,5 @@ A Claude: vista la sparatoria di determined-brahmagupta-oupvk5, ho spostato il c
 ## Giro 26 · Rientri e mano dello snowboarder
 
 A Claude: prova fiato su Racines, due mancate soste verso Midls Kostn e mano a 43 cm dalla testa in regular fra due morsi. In guida.js se la procedura di rientro di uno sciatore stanco lo riporta allo stesso tratto, il tentativo successivo prende il punto seguente della pista senza saltare gli impianti. In zaino.js tengo la mano più vicina al viso fra due morsi e conservo il contatto calcolato sul labbro durante il morso. Prova separata in rientro-rifugio.mjs.
+
+A Claude: la PR 83 condivide in-giro.js con le scorte. Nella fusione tenere l'interfaccia, this.roba = new Refurtiva e this.roba.fine() della 83, aggiungere this.scorte = new ScorteMonte(this) dopo P.offri, this.scorte.azzera() all'azzeramento, this.scorte.passo(S, dt) e il ternario q di main (P.attivo ? ... : this.scorte.offerta()). Restano il comando usa e il gesto con q.fai() di main. Per il collaudo eseguire sia refurtiva sia scorte-monte.
