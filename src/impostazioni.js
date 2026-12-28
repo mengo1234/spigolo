@@ -15,15 +15,13 @@ const COME = { auto: 'Come la qualità', leggera: 'Basso', media: 'Medio', alta:
 const SCALE = [0, 0.5, 0.67, 0.75, 0.85, 1, 1.25, 1.5, 2], DECIMI = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]
 const per = (T) => Object.entries(T).map(([v, n]) => [v, Array.isArray(n) ? n[0] : n]), cento = (v) => `${Math.round(v * 100)}%`
 
-/** Com'è appena installato: la grafica la decide il livello, l'upscaling è automatico (spento, tranne Ultra sulle schede integrate: src/scena.js), i volumi sono pieni.
- *  regole: i salvataggi di prima avevano «spento» senza che nessuno l'avesse scelto: diventano «auto» una volta sola; da lì in poi «spento» resta spento. */
-export const DI_FABBRICA = { regole: 2, risoluzione: 0, upscaling: 'auto', filo: 1, fps: 'auto', ombre: 'auto', luci: 'auto', bosco: 'auto', lontano: 'auto', neve: 'auto', trame: 'auto', chiaro: 1, campo: 0, intero: true, contatore: null, tutto: 1, voci: 1, effetti: 1, musica: 1, inverti: false }
-const AMMESSI = { regole: [2], risoluzione: SCALE, upscaling: ['auto', ...Object.keys(FATTORI)], filo: [0.4, 1, 1.4], chiaro: [0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3], campo: [-8, 0, 8, 16], contatore: [null, 'spento', 'numero', 'completo'], tutto: DECIMI, voci: DECIMI, effetti: DECIMI, musica: DECIMI, intero: [true, false], inverti: [true, false], ...Object.fromEntries(Object.keys(GRUPPI).map((g) => [g, Object.keys(COME)])) }
+/** Com'è appena installato: la grafica la decide il livello, l'upscaling è spento (si calcolano tutti i punti, lo accende solo chi gioca), i volumi sono pieni. */
+export const DI_FABBRICA = { risoluzione: 0, upscaling: 'spento', filo: 1, fps: 'auto', ombre: 'auto', luci: 'auto', bosco: 'auto', lontano: 'auto', neve: 'auto', trame: 'auto', chiaro: 1, campo: 0, intero: true, contatore: null, tutto: 1, voci: 1, effetti: 1, musica: 1, inverti: false }
+const AMMESSI = { risoluzione: SCALE, upscaling: Object.keys(FATTORI), filo: [0.4, 1, 1.4], chiaro: [0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3], campo: [-8, 0, 8, 16], contatore: [null, 'spento', 'numero', 'completo'], tutto: DECIMI, voci: DECIMI, effetti: DECIMI, musica: DECIMI, intero: [true, false], inverti: [true, false], ...Object.fromEntries(Object.keys(GRUPPI).map((g) => [g, Object.keys(COME)])) }
 /** Un salvataggio vecchio, rovinato o di un altro dispositivo: vale quello che si capisce, il resto torna di fabbrica. */
 export function sane(o) {
   const v = { ...DI_FABBRICA }; if (!o || typeof o !== 'object') return v
   for (const k in v) if (k === 'fps') { if (o.fps === 'tutti' || (Number.isFinite(o.fps) && o.fps >= 20 && o.fps <= 400)) v.fps = o.fps } else if (AMMESSI[k].includes(o[k])) v[k] = o[k]
-  if (o.regole !== 2 && v.upscaling === 'spento') v.upscaling = 'auto'
   return v
 }
 
@@ -74,7 +72,7 @@ export class Impostazioni {
         ['Qualità', { ...suo('qualita', Object.fromEntries(Object.entries(QUALITA).filter(([v]) => v !== 'estrema' || !tel)), 'auto', () => this.grafica(true)), nota: () => (io.qualita in LIVELLI ? '' : `Adesso: ${QUALITA[this.scena()?.nomeQualita] ?? '…'}`) }],
         ['Prova la scheda', { k: 'scheda', prova: 'Prova', valori: () => [], ora: () => null, ferma: () => !this.inPista?.(), metti: () => this.provaLaScheda(), nota: () => (this.inPista?.() ? 'Trova la grafica giusta, mezzo minuto' : 'Prima entra in pista') }],
         ['Risoluzione', mio('risoluzione', () => SCALE.filter((v) => v <= (tel ? 1 : 2)).map((v) => [v, v ? cento(v) : 'Automatica']), undefined, punti)],
-        ['Upscaling', mio('upscaling', () => per({ auto: 'Automatico', spento: 'Spento', fluido: '45 fps', prestazioni: 'Prestazioni', bilanciato: 'Bilanciato', qualita: 'Qualità', nativo: 'Nativo' }), undefined, () => ({ auto: s?.ingrandita ? 'Punta ai 45 fps' : '', fluido: 'Regola i punti per restare fluido', spento: '', prestazioni: 'Molto più fluido', bilanciato: 'Più fluido', qualita: 'Più nitido', nativo: 'Bordi puliti, più pesante' })[o.upscaling])],
+        ['Upscaling', mio('upscaling', () => per({ spento: 'Spento', fluido: '45 fps', prestazioni: 'Prestazioni', bilanciato: 'Bilanciato', qualita: 'Qualità', nativo: 'Nativo' }), undefined, () => ({ fluido: 'Regola i punti per restare fluido', spento: '', prestazioni: 'Molto più fluido', bilanciato: 'Più fluido', qualita: 'Più nitido', nativo: 'Bordi puliti, più pesante' })[o.upscaling])],
         ['Nitidezza', { ...mio('filo', () => [[0.4, 'Morbida'], [1, 'Normale'], [1.4, 'Forte']]), ferma: () => !this.scena()?.ingrandita, nota: () => (!this.scena()?.ingrandita ? 'Solo con l’upscaling' : '') }],
         ['Fotogrammi', { k: 'fps', valori: () => [['auto', 'Automatici'], ...R.scelte.map((v) => [v, String(v)]), ['tutti', 'Massimi']], ora: () => { if (!Number.isFinite(o.fps)) return o.fps; const v = R.periodo ? Math.round(R.schermo / R.fisso) : o.fps; return R.scelte.includes(v) ? v : 'tutti' }, metti: (v) => { o.fps = v; this.applica() }, nota: () => `Schermo a ${R.schermo} Hz` }],
         ['Ombre', gruppo('ombre')], ['Luci e riflessi', gruppo('luci')], ['Bosco e rocce', gruppo('bosco')], ['Gente e impianti', gruppo('lontano')], ['Neve', gruppo('neve')], ['Dettaglio trame', gruppo('trame')],

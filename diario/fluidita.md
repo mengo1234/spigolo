@@ -84,3 +84,11 @@ Strumenti nuovi: `prove/avvio-pc.mjs` (entra in pista da solo e dice se cade; `S
 I «dopo» sono alla riduzione massima (1280×720 ricostruiti a 2560×1440): chi scia è un filo più morbido. I 45 a questa potenza non ci sono.
 
 **Provato e scartato.** Un campione solo per punto con i bordi tirati a sorte a ogni fotogramma: nel bosco nessun guadagno (±4 ms, dentro il rumore) e la retina di puntini si vede ancora sulla neve dei rami.
+
+### Lo stesso giorno, dopo: 28 watt e upscaling di nuovo spento
+
+- **28 W.** Aperto Motion Assistant, col suo profilo: la scheda passa da 600 a circa 1700 MHz sotto carico. Stesso lavoro, stessi punti: Saxner 106 → 53 ms, bosco 190 → 89. Il chip arriva a 90-95 gradi. Le misure a 15 W non si confrontano con queste.
+- **«Automatico» tolto.** A chi gioca la perdita di dettaglio si vedeva: di fabbrica l'upscaling è spento e «45 fps» lo accende solo chi lo sceglie. Chi aveva «auto» salvato torna a «spento».
+- **Quanti punti.** Sullo schermo del GPD (2560×1600 al 175%) Ultra calcola un punto per punto, 3,5-4,1 milioni. Le prove a 2560×1440 con scala 1 ne calcolavano 5,6: si misura con `risoluzione = 1`.
+- **Ultra senza upscaling, 2560×1365:** Saxner 30 fps (scheda 30-33 ms), bosco 15 (54-65), paese 31-39 ms di scheda. Nel bosco pesano i quattro campioni (19-25 ms), gli alberi vicini (17), le passate degli angoli (7).
+- **Provato e scartato.** Prima la sola profondità dei rami vicini e poi la luce dove si vedono: immagine uguale, 59,8 contro 58,5 ms. Lo stesso senza `discard` e senza copertura nel secondo passaggio: 61,4 contro 61,1. Colori a 8 bit invece di 16: 2-3 ms.

@@ -49,6 +49,9 @@ export function materiaZolle({ sforma = 0 } = {}) { // sforma: quanto ogni zolla
       #endif`).replace('#include <begin_vertex>', `#include <begin_vertex>
       transformed*=gonfio;
       #ifdef USE_INSTANCING
+        transformed*=smoothstep(.9,2.6,distance((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz,cameraPosition)); // un blocco a un palmo dall'obiettivo coprirebbe tutto
+      #endif
+      #ifdef USE_INSTANCING
         { vec3 l3=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz)); float l=(l3.x+l3.y+l3.z)/3.; vGrana=transformed*clamp(l*13.,2.4,10.)+fract(l3/max(l,1e-4)*10.3)*5.; vFine=transformed*l*150.+fract(l3/max(l,1e-4)*7.1)*40.; vGiro=normalMatrix*mat3(instanceMatrix)/max(l,1e-4); }
       #else
         vGrana=position*3.; vFine=position*length(modelMatrix[0].xyz)*150.; vGiro=normalMatrix/max(length(normalMatrix[0]),1e-4); // la grana non dipende da quanto è grande la cosa
