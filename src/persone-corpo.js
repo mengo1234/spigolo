@@ -32,7 +32,9 @@ import { ORLI } from './orli.js'
 import { GONNA } from './gonna.js'
 import { mani, GUANTO } from './mani-gente.js'
 import { SCARPE, scarpe, nelMondo, DITA } from './scarpe-gente.js'
-const DOVE = `${import.meta.env?.BASE_URL ?? "/"}gente/`
+let DOVE = `${import.meta.env?.BASE_URL ?? "/"}gente/`
+/** Un operaio legge gli indirizzi a partire dal suo file, non dalla pagina: la cartella gliela dice chi lo apre. */
+export const cartella = (d) => (d ? (DOVE = d) : DOVE)
 export const PESO = { tessuto: 1024, maschere: 512, pelli: 1024, filo: 4, posti: 188 }
 const GRANDI = 8   // le prime otto stoffe esistono anche a 2048 (public/gente/alta): le scaricano solo i computer
 export const OSSA = [], INDICE = {}, PADRE = [], RIPOSO = []   // nomi, nome -> numero, padri, posizioni a riposo [x,y,z]
@@ -46,6 +48,7 @@ let D = null, B = null, promessa = null, primi = null
 /** Il minimo per cucire dalla media distanza in poi (livelli 1, 2, 3): ossa, pezzi del file, teste. */
 export function caricaCorpi() {
   return primi ??= (async () => {
+    fuori?.('corpi') // intanto si prepara anche lui
     const [d, b] = await Promise.all([fetch(DOVE + 'persone.json').then((r) => r.json()), fetch(DOVE + 'persone.bin').then((r) => r.arrayBuffer())])
     // le cosce pendono dal bacino e le clavicole dal petto (nel modello d'origine erano appese a schiena e collo)
     d.ossa.forEach(([n, p, x, y, z], i) => { OSSA[i] = n; INDICE[n] = i; PADRE[i] = p; RIPOSO[i] = [x, y, z] })
@@ -60,6 +63,13 @@ export function caricaCorpi() {
     ordine(); return d
   })().catch(e => { primi = null; throw e })
 }
+/** Chi cuce fuori dal filo principale (sarto-fuori.js); senza, si cuce qui a fettine. Un passo torna i pezzi già fatti, o niente se tocca farli qui. */
+let fuori = null
+export const chiCuce = (f) => { fuori = f }
+const daFuori = async (passo) => { const c = fuori && await fuori(passo).catch(() => null); if (!c) return false; Object.assign(VICINI, c.V); Object.assign(NUOVI, c.N); Object.assign(RICUCITI, c.R); for (const n in c.T) NUOVI[n][0] = c.T[n]; return true }
+/** I pezzi fatti a ogni passo, per chi li manda di là. */
+export const cassetti = {}
+const FETTA = typeof document === 'undefined' ? 40 : 6 // millesimi alla volta: davanti a chi gioca pochi, nell'operaio non aspetta nessuno
 const SCOPERTI = /^(corpo_|pantaloncini|busto|braccia)/
 /** Tutto: anche i vestiti da vicino, che la sartoria taglia qui (un secondo, a fettine), e la pelle scoperta. Serve prima di cucire un livello 0. Dandogli l'abito di chi è vestito fino al collo non aspetta la pelle. */
 export function carica(spec) {
@@ -68,19 +78,22 @@ export function carica(spec) {
 let sarti = null
 function vestiti() {
   return sarti ??= (async () => {
-    const [d, pezze] = await Promise.all([caricaCorpi(), caricaPezze(DOVE)])
-    for (const [n, da] of CAPI) { const g = cuciCapo(B, d.pezzi[da], n, d.scala); let q, t = performance.now(); while (!(q = g.next()).done) if (performance.now() - t > 6) { await new Promise((r) => setTimeout(r)); t = performance.now() } VICINI[n] = foderaGente(q.value, pezze?.[n]) }
+    const p = fuori ? null : caricaPezze(DOVE), d = await caricaCorpi(); if (await daFuori('vestiti')) return d
+    const pezze = await (p ?? caricaPezze(DOVE))
+    for (const [n, da] of CAPI) { const g = cuciCapo(B, d.pezzi[da], n, d.scala); let q, t = performance.now(); while (!(q = g.next()).done) if (performance.now() - t > FETTA) { await new Promise((r) => setTimeout(r)); t = performance.now() } VICINI[n] = foderaGente(q.value, pezze?.[n]) }
     for (const n of ['mani', 'guanti']) { await new Promise((r) => setTimeout(r)); VICINI[n] = mani(B, d.pezzi[n], RIPOSO, INDICE, n === 'guanti') }
     await new Promise((r) => setTimeout(r)); NUOVI.dotazione = [dotazione(VICINI.giacca, 0), dotazione(prendi1({ n: 'giacca' }, 1), 1), NIENTE, NIENTE] // il cinturone di media distanza sta sulla giacca di media distanza, più larga di quella stirata
-    return d
+    cassetti.vestiti = { V: { ...VICINI }, N: { dotazione: NUOVI.dotazione } }; return d
   })().catch(e => { sarti = null; throw e })
 }
 async function scopri(d) {
-    { const piano = async (g) => { let q, t = performance.now(); while (!(q = g.next()).done) if (performance.now() - t > 6) { await new Promise((r) => setTimeout(r)); t = performance.now() } return q.value } // la pelle scoperta: corpo-nudo.js
+    if (await daFuori('scoperti')) { tutto = true; return d }
+    { const piano = async (g) => { let q, t = performance.now(); while (!(q = g.next()).done) if (performance.now() - t > FETTA) { await new Promise((r) => setTimeout(r)); t = performance.now() } return q.value } // la pelle scoperta: corpo-nudo.js
       const { M, ...parti } = await piano(scolpisci(B, d.pezzi, d.scala)); Object.assign(VICINI, parti); const { M: MC, ...costumi } = await piano(corpiInCostume(d.scala)); Object.assign(NUOVI, costumi); await new Promise((r) => setTimeout(r))
       // ogni testa e ogni mano ha due versioni: ricucita sul corpo vestito e su quello in costume
       const doppia = (z, m, che) => { const c = { ...z, i16: z.i16.slice() }; c.i8 = new Int8Array(c.i16.buffer); c.u8 = new Uint8Array(c.i16.buffer); ricuci(c, m, d.scala, che); return c }
-      for (const [n, z, che] of [['testa_tu', NUOVI.testa_tu[0], 'collo'], ['testa_maestro', NUOVI.testa_maestro[0], 'collo'], ['mani', VICINI.mani, 'polso']]) { for (const q of ['corpo_uomo', 'corpo_donna']) { RICUCITI[n + q] = doppia(z, MC[q], che); await new Promise((r) => setTimeout(r)) } ricuci(z, M, d.scala, che) } }
+      for (const [n, z, che] of [['testa_tu', NUOVI.testa_tu[0], 'collo'], ['testa_maestro', NUOVI.testa_maestro[0], 'collo'], ['mani', VICINI.mani, 'polso']]) { for (const q of ['corpo_uomo', 'corpo_donna']) { RICUCITI[n + q] = doppia(z, MC[q], che); await new Promise((r) => setTimeout(r)) } ricuci(z, M, d.scala, che) }
+      cassetti.scoperti = { V: { ...parti, mani: VICINI.mani }, N: costumi, R: RICUCITI, T: { testa_tu: NUOVI.testa_tu[0], testa_maestro: NUOVI.testa_maestro[0] } } }
     tutto = true; return d
 }
 let tutto = false
@@ -189,6 +202,11 @@ export function* cuciPiano(persone, livello) {
     if (c.sfila) { const basso = (k) => B.i16[(v0 + B.i[i0 + k]) * 11 + 1] * sc < c.sfila; for (let k = 0; k < m; k += 3) if (basso(k) && basso(k + 1) && basso(k + 2)) idx[i + k + 1] = idx[i + k + 2] = idx[i + k] } // e lo stesso per la pelle sotto il corpetto
     v += n; i += m; yield
   } }
+  return maglia({ pos, nor, chi, uv, oss, pes, idx })
+}
+/** Quanti punti ha un capo a un livello. */
+export const quanti = (c, l) => ((c.da ?? 0) > l ? 0 : prendi1(c, l).n)
+export function maglia({ pos, nor, chi, uv, oss, pes, idx }) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('chi', new THREE.BufferAttribute(chi, 4)); g.setAttribute('uvp', new THREE.BufferAttribute(uv, 2, true)); g.setAttribute('ossa4', new THREE.BufferAttribute(oss, 4)); g.setAttribute('pesi4', new THREE.BufferAttribute(pes, 4, true)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g
 }
 export const triangoli = (capi, livello) => capi.reduce((s, c) => (c.da ?? 0) > livello ? s : s + prendi1(c, livello).m / 3, 0)
@@ -516,6 +534,7 @@ export const GANCI = []
 export function provino() { const g = new THREE.BufferGeometry(); for (const [n, q] of [['position', 3], ['normal', 4], ['chi', 4], ['uvp', 2], ['ossa4', 4], ['pesi4', 4]]) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(q * 3), q)); return g }
 export function materiale() {
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1, metalness: 1, ...BORDI }), d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })
+  m.defines.CON_FERITE = ''
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, comune, { seraLume: sera })
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <beginnormal_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec3 objectNormal = vec3(dot(oA.xyz, normal.xyz), dot(oB.xyz, normal.xyz), dot(oC.xyz, normal.xyz)); vec4 pR = vec4(position, 1.); vec3 nC = normal.xyz; copre(pR, nC, oA, oB, oC); objectNormal = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)); vec3 vivo = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); snoda(oA, oB, oC, normal.xyz, vivo, objectNormal); drappeggia(oA, normal.xyz, objectNormal, vivo); orla(oA, oB, oC, objectNormal, vivo); imbianca(objectNormal, vivo); vUvp = uvp; { float z = floor(chi.z + .5), k = z > 254.5 ? 0. : floor(z / 16. + .001); vCav = k < .5 ? -9. : (k - 8.) / 6.; vChi = vec4(chi.xy, z > 254.5 ? 255. : z - k * 16., mod(chi.w + .1, 32.) - .1); if (chi.x > 63.5) vChi.x -= 49.; } /* nel terzo numero: la mappa del capo + 16 × quanto il punto sta in una piega (8 = piano, 15 = fodera, 0 = capo senza sartoria) */ vRest = position; if (abs(vChi.w - 8.) < .1) vCav = gMimica;').replace('#include <begin_vertex>', 'vec3 transformed = vivo + soffia();').replace('#include <project_vertex>', `#include <project_vertex>

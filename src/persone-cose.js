@@ -2,6 +2,8 @@
 // Una maglia a istanze per tipo, un materiale opaco e uno di vetro per tutti. Schizzi e fumo stanno qui: sono due vasche sole.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { soloPiene } from './istanze-piene.js'
+import { serieNelCampo } from './fuori-dal-campo.js'
 import { ARANCIO, casco, occhiali } from './caschi.js'
 import { copricapo } from './copricapi.js'
 import { cappello } from './berretti.js'
@@ -153,6 +155,8 @@ function sottoCappuccio(m) {
   c.onBeforeCompile = (S, r) => { era?.call(m, S, r); S.vertexShader = S.vertexShader.replace('#include <project_vertex>', '#ifdef USE_INSTANCING\nfloat preme = smoothstep(.0, .1, 1. - length(instanceMatrix[1].xyz) / max(1e-6, length(instanceMatrix[0].xyz)));\nif (preme > .001) { float su = max(0., transformed.y - .085); transformed.y -= preme * su * (1. - .030 / (.030 + su)); transformed.xz *= 1. - preme * .35 * smoothstep(.12, .20, position.y); }\n#endif\n#include <project_vertex>') }
   c.customProgramCacheKey = () => chiave + 'premuto'; premuti.set(m, c); return c
 }
+// Si disegnano solo i posti pieni, e solo se uno almeno sta nel campo visivo. La coperta no: la sua piega è legata al numero del posto.
+const vascaDi = (o, tipo) => { if (tipo !== 'coperta') soloPiene(serieNelCampo([o], { largo: 1.4, piu: 0.3 })[0]); return o }
 export class Cose {
   constructor(scena, posti = 96) { this.scena = scena; this.posti = posti; this.vasche = new Map(); this.fini = [1, 2]; this.fermi = [] }
   // Scelta identica all'apertura e quando si riapparecchia dopo un urto.
@@ -181,28 +185,30 @@ export class Cose {
     return v.carica(v.tipo).then(([[g, m]]) => {
       if (this.vasche.get(v.tipo) !== v) { g.dispose(); return }
       const o = new THREE.InstancedMesh(g, m, v.posti)
-      o.count = v.n
       o.castShadow = o.receiveShadow = o.userData.condivisa = true
       o.visible = o.frustumCulled = false
       o.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
-      for (let i = 0; i < v.n; i++) o.setMatrixAt(i, ZERO)
+      vascaDi(o, v.tipo).userData.presi = v.n
       this.scena.add(o)
       v.maglie.push({o, banda: 0})
       v.inAttesa = false
     }).catch(e => console.warn(v.tipo + ' in versione leggera', e.message))
   }
-  vasca(tipo) {
+  vasca(tipo) { const pronta = this.vasche.get(tipo); if (pronta) return pronta; const g = this.vascaPiano(tipo); let q = g.next(); while (!q.done) q = g.next(); return q.value }
+  /** La stessa vasca a passi: modellare un berretto o uno zaino costa anche due decimi di secondo. */
+  * vascaPiano(tipo) {
     let v = this.vasche.get(tipo); if (v) return v
     if (tipo.includes('/')) { // un pezzo rotto (rotti.js): le maglie dell'oggetto intero, senza la lente o con lo schermo crepato
-      const posti = Math.min(16, this.posti), maglie = rotti(this, tipo).map(({ g, m, banda, ombra, ordine }) => { const o = new THREE.InstancedMesh(g, m, posti); o.frustumCulled = o.visible = false; o.count = 0; o.castShadow = ombra; o.userData.condivisa = true; o.renderOrder = ordine; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(o); return { o, banda } })
+      const posti = Math.min(16, this.posti), maglie = rotti(this, tipo).map(({ g, m, banda, ombra, ordine }) => { const o = new THREE.InstancedMesh(g, m, posti); o.frustumCulled = o.visible = false; o.count = 0; o.castShadow = ombra; o.userData.condivisa = true; o.renderOrder = ordine; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(vascaDi(o, tipo)); return { o, banda } })
       v = { maglie, fine: true, liberi: [], n: 0, posti, bande: [0, 0], accesi: 0 }; this.vasche.set(tipo, v); return v
     }
     const gruppi = new Map(), T = ADDOSSO[tipo], vicina = vicine[tipo], carica = modelloVicino(tipo)
     const pezzi = banda => T ? T(this.fini[banda]) : !banda && vicina ? vicina() : FORME[tipo === 'giacca1L' ? 'giacca1' : tipo]()
     const conBanda = banda => pezzi(banda).map(q => [q[0], q[1], q[2], q[3], banda])
-    const parti = T || vicina ? [...conBanda(0), ...conBanda(1)] : carica ? conBanda(1) : pezzi()
+    const parti = []; if (T || vicina) { parti.push(...conBanda(0)); yield; parti.push(...conBanda(1)); yield } else parti.push(...(carica ? conBanda(1) : pezzi()))
+    if ((v = this.vasche.get(tipo))) return v // nel frattempo è servita a qualcun altro, che l'ha finita subito
     for (const [g, m, pieno, intera, banda] of parti) { const k = m.uuid + (pieno ? 'p' : '') + (banda ?? '') + (intera ? Object.keys(g.attributes).sort().join() + !!g.index : ''); (gruppi.get(k) ?? gruppi.set(k, { m, pieno, intera, banda, l: [] }).get(k)).l.push(g) }
-    const maglie = [...gruppi.values()].map(({ m, pieno, intera, banda, l }) => { if (!intera) l = l.map((g) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); if (m === vetro || m === metallo) g.deleteAttribute('color'); return g }); const o = new THREE.InstancedMesh(l.length > 1 ? mergeGeometries(l) : l[0], m, T ? Math.min(40, this.posti) : this.posti); o.frustumCulled = false; o.count = 0; o.castShadow = !m.transparent && banda !== 1; o.userData.condivisa = true; o.renderOrder = m.transparent ? 3 : 0; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(o); return { o, pieno, banda } })
+    const maglie = [...gruppi.values()].map(({ m, pieno, intera, banda, l }) => { if (!intera) l = l.map((g) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); if (m === vetro || m === metallo) g.deleteAttribute('color'); return g }); const o = new THREE.InstancedMesh(l.length > 1 ? mergeGeometries(l) : l[0], m, T ? Math.min(40, this.posti) : this.posti); o.frustumCulled = false; o.count = 0; o.castShadow = !m.transparent && banda !== 1; o.userData.condivisa = true; o.renderOrder = m.transparent ? 3 : 0; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(vascaDi(o, tipo)); return { o, pieno, banda } })
     if (tipo.startsWith('berretto')) for (const { o } of maglie) o.material = sottoCappuccio(o.material)
     if (tipo === 'coperta') preparaCoperta(maglie[0].o)
     v = { maglie, fine: !!vicina, liberi: [], n: 0, posti: maglie[0].o.instanceMatrix.count, bande: [0, 0] }; this.vasche.set(tipo, v)
@@ -211,7 +217,7 @@ export class Cose {
     return v
   }
   /** Prende un oggetto dalla vasca; torna una maniglia da passare a metti() e lascia(). */
-  prendi(tipo) { const v = this.vasca(tipo), i = v.liberi.pop() ?? (v.n < v.posti ? v.n++ : -1); if (i < 0) return null; const h = { v, i, visto: false }; if (v.accesi === undefined) { v.accesi = 0; for (const { o } of v.maglie) o.visible = false } for (const { o } of v.maglie) { o.count = v.n; o.setMatrixAt(i, ZERO); o.instanceMatrix.needsUpdate = true } return h }
+  prendi(tipo) { const v = this.vasca(tipo), i = v.liberi.pop() ?? (v.n < v.posti ? v.n++ : -1); if (i < 0) return null; const h = { v, i, visto: false }; if (v.accesi === undefined) { v.accesi = 0; for (const { o } of v.maglie) o.visible = false } for (const { o } of v.maglie) { if ('presi' in o.userData) o.userData.presi = v.n; else o.count = v.n; o.setMatrixAt(i, ZERO); o.instanceMatrix.needsUpdate = true } return h }
   /** pieno 0..1: quanto liquido resta (il livello scende, l'oggetto no). lontano: per le cose addosso, la versione leggera. */
   metti(h, m, pieno = 1, lontano = false) {
     const v = h.v, banda = v.inAttesa ? 1 : +lontano; if (!h.visto) { h.visto = true; h.banda = banda; v.bande[banda]++; v.accesi++; this.accendi(v) } else if (h.banda !== banda) { v.bande[h.banda]--; v.bande[banda]++; h.banda = banda; for (const q of v.maglie) if (q.banda !== undefined && q.banda !== banda) { q.o.setMatrixAt(h.i, ZERO); q.o.instanceMatrix.needsUpdate = true } this.accendi(v) }

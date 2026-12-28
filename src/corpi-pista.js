@@ -18,6 +18,7 @@ import { gestoInPista, liberaPunta, ditaGesto } from './gesti-pista.js'
 import * as THREE from 'three'
 import { disegnabile } from './guardia.js'
 import * as K from './persone-corpo.js'
+import { cuciFuori } from './sarto-fuori.js'
 import { Posa, spegni } from './persone-ossa.js'
 import { tinteggia, vesti } from './persone-guardaroba.js'
 import { misuraCapo, misuraSchiena, livelloDi } from './persone.js'
@@ -140,13 +141,20 @@ function cavallo(g) {
   const p = g.attributes.position, chi = g.attributes.chi, S = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u) }
   for (let i = 0; i < p.count; i++) { const z = chi.getX(i); if (z < K.POSTO.gambe || z >= K.POSTO.scarponi) continue; const x = p.getX(i), y = p.getY(i), h = K.RIPOSO[K.INDICE.L_Thigh][1] / 0.93; if (y > 0.44 * h && y < 0.82 * h) p.setY(i, y + 0.19 * h * Math.exp(-((x / 0.062) ** 2)) * S(0.44, 0.56, y / h) * (1 - S(0.62, 0.82, y / h))) }
 }
+/** Lo scollo, spicchio per spicchio: il punto più alto della giacca da quella parte. I punti buoni sono poche centinaia su settantamila: si scelgono una volta sola. */
+export function scollo(P, chi, nu) {
+  const S = K.POSTO, p = P.array, q = chi.array, buoni = [], rim = []
+  for (let i = 0; i < P.count; i++) { const c = q[i * 4], y = p[i * 3 + 1]; if (c < S.sopra || c >= S.sotto || y < 1.3 || Math.abs(p[i * 3]) > 0.13) continue; buoni.push(i, y, Math.atan2(p[i * 3], p[i * 3 + 2] - 0.012)) }
+  for (let j = 0; j < nu; j++) {
+    const a0 = j / nu * 2 * Math.PI; let m = -1, alto = -1
+    for (let k = 0; k < buoni.length; k += 3) { const y = buoni[k + 1]; if (y <= alto) continue; const g = buoni[k + 2] - a0, d = Math.abs(Math.atan2(Math.sin(g), Math.cos(g))); if (d < 0.32 && y - d * 0.03 > alto) { alto = y - d * 0.03; m = buoni[k] } } rim.push(m)
+  }
+  return rim
+}
 /** Il colletto chiuso fin sotto il mento: nasce dallo scollo della giacca (stessa stoffa e stesso colore) e segue schiena, collo e testa. */
 const ORLO = [[0, -0.003], [0.3, 0.004], [0.75, 0.005], [0.97, 0.002], [1, -0.003], [0.9, -0.007], [0.45, -0.009]]
 function colletto(g, forma, L) {
-  const A = g.attributes, P = A.position, chi = A.chi, nu = L ? 16 : 32, nr = ORLO.length, I = K.INDICE, da = P.count, su_ = (v) => { K.deforma(v, forma); return v }, rim = [], S = K.POSTO
-  for (let j = 0; j < nu; j++) { // lo scollo, spicchio per spicchio: il punto più alto della giacca da quella parte
-    const a0 = j / nu * 2 * Math.PI; let m = -1, alto = -1; for (let i = 0; i < da; i++) { const c = chi.getX(i); if (c < S.sopra || c >= S.sotto) continue; const x = P.getX(i), z = P.getZ(i) - 0.012, y = P.getY(i); if (Math.abs(x) > 0.13 || y < 1.3) continue; const d = Math.abs(Math.atan2(Math.sin(Math.atan2(x, z) - a0), Math.cos(Math.atan2(x, z) - a0))); if (d < 0.32 && y - d * 0.03 > alto) { alto = y - d * 0.03; m = i } } rim.push(m)
-  }
+  const A = g.attributes, P = A.position, chi = A.chi, nu = L ? 16 : 32, nr = ORLO.length, I = K.INDICE, da = P.count, su_ = (v) => { K.deforma(v, forma); return v }, rim = scollo(P, chi, nu)
   if (rim.includes(-1)) return g; const nv = nu * nr, G = new THREE.BufferGeometry(), D = {}
   for (const [n, a] of Object.entries(A)) { const v = new a.array.constructor((da + nv) * a.itemSize); v.set(a.array); D[n] = v; G.setAttribute(n, new THREE.BufferAttribute(v, a.itemSize, a.normalized)) }
   const f = D.position, base = new Float32Array(nu * 3), cima = []; for (let j = 0; j < nu; j++) for (const n of [-1, 0, 1]) for (let c = 0; c < 3; c++) base[j * 3 + c] += P.getComponent(rim[(j + n + nu) % nu], c) / 3 // un filo più dolce dei vertici
@@ -278,7 +286,7 @@ export class CorpiPista {
     const A = attrezzi(n.i, C), P = n.panni ?? panniPista(n.i,n.taglia), spec = abito(n, P, C), riga = S.righe.pop(), mento = n.maglie?.[0]?.material.userData.uViso; if (mento && spec.capi.some((c) => /barba(piena|lunga|corta)|pizzetto/.test(c.n))) mento.value = .75
     const k = C.bimbo ? 0.73 : 1; tinteggia(spec, riga); spegni(riga); await respiro()
     const o = { n, C, riga, spec, k, P: Object.assign(new Posa(spec.forma, spec.scala), { brina: n.i % 2 ? .25 + .06 * (n.i % 7) : 0 }), X: new Float32Array(N), g: new THREE.Group(), maglie: [null, null], ferri: [], teste: [], mix: 0, L: 1, visto: this.giro, capo: misuraCapo(spec.forma), cav: [V(), V()], qp: [Q_(), Q_()] }, mia = (m) => { m.frustumCulled = false; m.userData.condivisa = true; o.g.add(m); return m }
-    const via = () => this.chiuso || this.pronti.get(n) !== o, maglia = async (l) => { if (!l) await K.carica(spec); const f = K.cuciPiano([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > (l ? this.ritmo : this.urgente === o ? Math.max(5, Q.ms) : Q.ms)) { do await respiro(); while (!l && (this.urgente ? this.urgente !== o : this.fretta && this.lavoro)); if (!l && via()) return; t0 = performance.now() } if (!l && via()) return r.value.dispose(); cavallo(r.value); if (l === 1 && !C.tavola) imbottisciPresa(r.value,o.P); const m = o.maglie[l] = mia(new THREE.Mesh(colletto(r.value, spec.forma, l), S.mat.m)); m.customDepthMaterial = S.mat.d; m.castShadow = m.receiveShadow = true; await respiro() }; await maglia(1)
+    const via = () => this.chiuso || this.pronti.get(n) !== o, maglia = async (l) => { if (!l) await K.carica(spec); const f = cuciFuori([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (r.value?.then) { await r.value; if (!l && via()) return; t0 = performance.now() } else if (performance.now() - t0 > (l ? this.ritmo : this.urgente === o ? Math.max(5, Q.ms) : Q.ms)) { do await respiro(); while (!l && (this.urgente ? this.urgente !== o : this.fretta && this.lavoro)); if (!l && via()) return; t0 = performance.now() } if (!l && via()) return r.value.dispose(); cavallo(r.value); if (l === 1 && !C.tavola) imbottisciPresa(r.value,o.P); const m = o.maglie[l] = mia(new THREE.Mesh(colletto(r.value, spec.forma, l), S.mat.m)); m.customDepthMaterial = S.mat.d; m.castShadow = m.receiveShadow = true; await respiro() }; await maglia(1)
     const copie = (forme, quante) => { const m = mia(new THREE.InstancedMesh(forme[0], materiaGente(), quante)); m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.forme = forme; o.ferri.push(m); return m }
     if (C.tavola) o.tavola = copie(A.assi, 1); else { o.sci = copie(A.assi, 2); o.aste = copie(A.aste, 2); o.lacci = copie(A.lacci, 2) } await respiro()
     for (const f of Q.caschi) { const T = testa(P, C, f); T.scale.setScalar(o.capo[1] * spec.scala); T.visible = false; o.g.add(T); o.teste.push(T); await respiro() }

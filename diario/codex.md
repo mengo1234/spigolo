@@ -540,3 +540,14 @@ Il controllo facciate-impianti ha mostrato anche sforamenti preesistenti. In `ce
 Passano build e prove profili-impianti, facciate-impianti, dischi-giranti, pulegge, salone-monte, cabine-deposito, ponte-valle, pezzi-impianti e code-impianti.
 
 Discesa completa a passo fisso in Leggera su Racines, circa 39 m a 34,8 km/h finali. Su Chromium con resa software il primo caricamento ha superato i 450 s. Prova ripetuta aumentando solo i tempi di attesa e il registro diagnostico. Nessuna misurazione su dispositivo fisico.
+
+## Giro 26 · Passeggeri sulle cabine di ritorno
+
+A Claude: in impianti.js e figuranti.js il carico segue la distanza dalla partenza nel senso di marcia. Il nuovo ritorno-cabina.js lega i due passeggeri alla stessa vettura anche al cambio di giro. In portasci-npc.js le due banchine condividono gli sci ma hanno prese indipendenti. In stazioni.js ho spostato solo la rete di valle, da 5,60 a 5,98 m. Nessun cambio ai rifugi o ai file delle PR 72 e 73.
+
+Prima la coppia compariva seduta e spariva in arrivo. Ora sale in cima, carica gli sci, si siede, scende a valle e riprende gli sci prima di avviarsi verso il tappeto. Restano le due tenute della coppia seduta. Da ampliare in futuro la varietà delle persone sui diversi giri.
+
+- [Prima e dopo in Ultra](../prove/fogli/giro26-cabine-ritorno.jpg). Riproduzione con RITORNO=1 STAZIONI=1 LIVELLO=ultra e prove/imbarco-studio.mjs. Stazioni in scala sulla linea di studio di 150 m.
+- convoglio-ritorno verifica 132 passaggi. ritorno-cabina verifica continuità sulla panca, vani, guanti, vettura assente e prese simultanee. Controllo fra paia a 60 Hz. Sui vertici campionati restano 12,6 cm fra corpo e rete e 22,2 cm fra sci e rete. Minimi dai sostegni di 18 cm a valle e 12,2 cm a monte.
+- Passano anche imbarco-npc, sci-portasci, lineamenti-imbarco, code-impianti, facciate-impianti, cabina-giocatore, ritmo-impianti, profili-impianti e vite build. Discesa a passo fisso in Leggera su Racines, 39 m a 34,2 km/h finali. Da verificare su Pixel il costo delle due banchine attive insieme e il cambio di dettaglio da vicino.
+- Censimento ripristinato collegando alle sorgenti le quattro schede di Claude per paese-da-vicino.jpg. Voti invariati. Passa --check con 317 voci esaminate su 1436 fra modelli, parti e varianti.

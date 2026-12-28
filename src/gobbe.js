@@ -106,4 +106,7 @@ export const GLSL_GOBBE_LONTANE = /* glsl */`
   vec3 gobbeLontane_(vec2 p, float ripido, float quanto){
     float passo=max(length(dFdx(p)),length(dFdy(p))); if(quanto<.004) return vec3(0.);
     float fitto=1.-smoothstep(.3,1.15,passo), A=(.34+.76*smoothstep(.07,.27,ripido))*smoothstep(.36,.60,texture2D(uRumore,p/210.).b+.08)*quanto*texture2D(uUso,(p-uUsoDa)/uUsoDim).r*1.6*mix(.55,1.,fitto)*(1.-smoothstep(1.3,3.4,passo)), e=max(.6,passo*.6);
+    #ifndef TUTTO
+    if(A<=0.) return vec3(0.);   // qui gobbe non ce ne sono: niente dodici letture per moltiplicarle per zero
+    #endif
     float h=gobbaForma_(p,fitto); return A*vec3(h,(gobbaForma_(p+vec2(e,0.),fitto)-h)/e,(gobbaForma_(p+vec2(0.,e),fitto)-h)/e); }`

@@ -92,5 +92,5 @@ b.setupNameTable({'familyName': 'Spigolo Scolpito', 'styleName': 'Regular', 'cop
 if 'GPOS' in f: pass
 b.font['COLR'] = buildCOLR(strati, version=0)
 rgb = lambda s: tuple(int(s[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (1.,)
-b.font['CPAL'] = buildCPAL([[rgb(c) for c in p.split()] for p in ('ffffff e9edf3 b3bdcb 8592a6', 'ffe2b4 ffa83c ee850e b25c02', 'fff3b8 ffd34a e09a12 a3650a', 'd5ffe2 6fe39a 1fa45c 0f6e3c', 'd5dbe5 566884 2b3b52 17222f')])
+b.font['CPAL'] = buildCPAL([[rgb(c) for c in p.split()] for p in ('ffffff e9edf3 b3bdcb 8592a6', 'ffe2b4 ffa83c ee850e b25c02', 'fff3b8 ffd34a e09a12 a3650a', 'd5ffe2 6fe39a 1fa45c 0f6e3c', 'd5dbe5 566884 2b3b52 17222f', '4a5d7a 2b3b52 1b2636 0e151f')])
 os.makedirs(DOVE, exist_ok=True); b.font.flavor = 'woff2'; p = os.path.join(DOVE, 'spigolo-scolpito.woff2'); b.save(p); print(len(nomi), 'glifi', os.path.getsize(p) // 1024, 'KB')

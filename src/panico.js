@@ -51,7 +51,7 @@ export class Panico {
   prepara() {
     const G = this.gente; if (this.preparo || !G?.fermiPronti || G.lista.length === this.contati) return; const d = this.d, l = (n) => (n.vivo && d ? Math.hypot(n.x - d.x, n.z - d.z) : 1e6), quanti = G.lista.length, chieste = this.chieste ??= new Set()
     const C = [...new Set(G.lista.filter((n) => !protetto(n)).sort((a, b) => l(a) - l(b)).map((n) => (n.maglie[0].geometry.userData.corpo ??= n.taglia ?? G.F.corpoPista(n.i))))].filter((c) => !chieste.has(c)); this.contati = quanti; if (!C.length) return; for (const c of C) chieste.add(c)
-    this.preparo = true; preparaFigure(C.map((c) => [c, corpoDi(c)]), (q) => (q.tavola ? mosseSpaventoTavola() : mosseSpavento()), this.forme, () => G.chiusa === true).then(() => { this.pronto = true; this.preparo = false })
+    this.preparo = true; preparaFigure(C.map((c) => [c, corpoDi(c)]), 'spavento', this.forme, () => G.chiusa === true).then(() => { this.pronto = true; this.preparo = false })
   }
   haForma(n) { return this.forme.has(`${n.taglia ?? this.gente.F.corpoPista(n.i)}:2`) }
 
