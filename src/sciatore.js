@@ -1,3 +1,4 @@
+import { fasciaPolso, sospendi } from './laccio-polso.js'
 import { sopraNeve } from './contatto-arto.js'
 // Lo sciatore 3D. Lo scheletro è ricostruito dalle misure del corpo, con i piedi sempre sugli sci;
 // giacca e pantaloni sono superfici continue ricalcolate a ogni fotogramma, quindi si piegano senza giunture.
@@ -431,7 +432,10 @@ export class Sciatore {
       verso(l * 0.2 * oltre, -giu, oltre, limita((p.spinge ?? 0) * 1.4, 0, 1))
       // puntata: il puntale va avanti, tocca, e resta lì mentre tu gli passi davanti
       const passato = limita((0.72 - (p.fasePunta?.[i] ?? 1)) / 0.6, 0, 1)
-      verso(l * 0.75 * oltre, -giu, (-0.66 + 1.05 * passato) * oltre, limita((p.punta?.[i] ?? 0) * 1.3, 0, 1))
+      // La mano automatica è già avanzata: il puntale arriva davanti
+      // allo sciatore senza ribaltare il polso oltre la verticale.
+      const rinvio = p.paliAutomatici ? .12 + .27 * passato : -.66 + 1.05 * passato
+      verso(l * 0.75 * oltre, -giu, rinvio * oltre, limita((p.punta?.[i] ?? 0) * 1.3, 0, 1))
       verso(l * 0.75, 0.12, 0.66, p.presa?.[i] ?? 0)
       if (p.sede) { const { w, appesi } = p.sede; if (appesi) verso(l * 0.1, -1, -0.1, w); else verso(l * 0.12, -giu, -oltre, w) } // da seduti: penzolano fuori dalle ginocchia, o puntano sul pavimento della cabina
       verso(l * 0.38, -1, -0.12, p.ciondola?.[i] ?? 0) // la mano fa altro: il bastone pende dal laccio
@@ -444,6 +448,14 @@ export class Sciatore {
       const b = this.bastoni[i], via = C ? C.cadute[i] : 0, appeso = kT(i) > 0.02 || !C && p.appeso?.[i] > 0.02, g = this.guanti[i].mano
       if (A) this.punti.manine[i].copy(g.position)
       this.dita.vuole(i, p.mani?.[i] ?? (kT(i) > 0.3 ? T[i].presa ?? (i ? 'grilletto' : 'canna') : via > 0.3 || C?.nascosta ? (g.position.y < 0.22 ? 'neve' : 'sciolta') : (p.presa?.[i] ?? 0) > 0.4 ? 'sbarra' : appeso ? 'sciolta' : 'bastone'), stretto ? 34 : 12); const q0 = p.sparisce?.[i] ?? 0; this.dita.lacci(i, !via && !C?.nascosta && q0 < 0.5, appeso); b.scale.setScalar(Math.max(1e-4, 1 - q0)) // si ritira nel pugno, e ne rispunta
+      const guanto = this.guanti[i]
+      const lascia = A?.tipo === 'tu' && !C && !stretto && !p.mani?.[i] && !kT(i) && !(p.presa?.[i] > .4)
+      guanto.rilascio = lascia && (p.appeso?.[i] > 0 || guanto.rilascio > 0) ? limita(p.appeso?.[i] ?? 0, 0, 1) : null
+      if (A?.tipo === 'tu' && guanto.laccio && !this.dita.senza && (guanto.laccio.visible || guanto.appeso.visible)) {
+        guanto.appeso.visible = false
+        guanto.laccio.visible = true
+        fasciaPolso(guanto, b)
+      }
       if (via > 0) { // il bastone sfuggito resta sulla neve, coricato
         const S = C.astaVia?.[i], mira = S ? vec(S.p) : V(l * 0.95, 0.045, -0.35 + limita(C.s * 0.12, 0, 0.8))
         b.position.lerp(mira, via); b.position.y += 0.35 * Math.sin(Math.PI * via)
@@ -471,9 +483,16 @@ export class Sciatore {
   }
   /** Il bastone lasciato: pende dal polso per il lacciolo e dondola. */
   appendi(i, polso, p, k) {
-    const o = p.dondolo?.[i], l = i ? 1 : -1, cima = polso.clone().add(V(l * 0.03, -0.15, 0.02)), giu = V(l * 0.12 + (o?.x ?? 0) * 0.7, -1, 0.34 + (o?.z ?? 0) * 0.7).normalize(), basso = (0.03 - cima.y) / LUNGA
-    if (giu.y < basso) { const y = Math.max(-1, basso), f = Math.sqrt((1 - y * y) / Math.max(1e-4, giu.x * giu.x + giu.z * giu.z)); giu.set(giu.x * f, y, giu.z * f) }
-    const b = this.bastoni[i]; b.position.lerp(cima, k); b.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), giu), k)
+    const o = p.dondolo?.[i], l = i ? 1 : -1, b = this.bastoni[i]
+    const giu = V(l * .12 + (o?.x ?? 0) * .7, -1, .34 + (o?.z ?? 0) * .7).normalize()
+    if (this.atleta?.tipo === 'tu' && !this.dita.senza) return sospendi(b, polso, giu, k, LUNGA, l)
+    const cima = polso.clone().add(V(l * .03, -.15, .02)), basso = (.03 - cima.y) / LUNGA
+    if (giu.y < basso) {
+      const y = Math.max(-1, basso), f = Math.sqrt((1 - y * y) / Math.max(1e-4, giu.x * giu.x + giu.z * giu.z))
+      giu.set(giu.x * f, y, giu.z * f)
+    }
+    b.position.lerp(cima, k)
+    b.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), giu), k)
   }
 
   /** La mano senza niente dentro: dritta sull'avambraccio, col pollice verso `verso`. k quanto, cade: da quanti secondi ha lasciato il bastone. */
