@@ -263,7 +263,7 @@ export class Voce {
         }
         if (tagli.every(([nome]) => this.banca.pronte.has(nome))) {
           const ambiente = q.o.ambiente ?? (q.banco ? 'rifugio' : q.o.detto ? 'valle' : null)
-          const traccia = this.banca.sequenza(tagli, uscitaVoce(this.suono, ambiente), () => this.fatto(q))
+          const traccia = this.banca.sequenza(tagli, uscitaVoce(this.suono, ambiente), () => this.fatto(q), q.testo)
           clearTimeout(q.timer)
           q.ferma = traccia.ferma
           if (q.o.detto) {

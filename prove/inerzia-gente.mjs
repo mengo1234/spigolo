@@ -16,7 +16,8 @@ try {
 
 const estremi = ['Pelvis', 'Spine', 'Neck', 'Head', ...['L','R'].flatMap(l => ['UpperArm','Forearm','Hand','Thigh','Calf','Foot'].map(n => l+'_'+n))]
 const massimi = {}, picchi = {}
-let scarto = 0, botta = 0
+let scarto = 0, botta = 0, sotto = 0
+const punto = {}
 for (let n = 0; n < 16; n++) {
   const d = vesti(n % 2 ? 'sciatore' : 'montanaro', n + 4)
   const P = new Posa(d.forma, d.scala), c = new Corpo(P, 1 + n * 1.37), dt = 1/60
@@ -35,6 +36,8 @@ for (let n = 0; n < 16; n++) {
     AZIONI.giu(c, 6 + j * dt,{ang:1,verso:k.prono?1:-1,muove:0})
     c.quadro(dt,-1)
     for (const osso of estremi) {
+      P.punto(punto, osso)
+      sotto = Math.max(sotto, c.suolo(punto.x, punto.z) - punto.y)
       const i=INDICE[osso]*4
       let dot=0
       for(let a=i;a<i+4;a++) dot+=P.q[a]*ultimo[a]
@@ -68,16 +71,12 @@ if (!process.argv.includes('--misura')) {
 
 // I casi critici di cadute-gente, con la medesima fase iniziale del passo.
 // Controlliamo anche la transizione verso la cattura di chi si rialza.
-const appoggi = ['Pelvis', 'Head', ...['L', 'R'].flatMap(l => ['Hand', 'Calf', 'Foot', 'UpperArm', 'Forearm'].map(o => l + '_' + o))]
-let sotto = 0, alto = 0
-for (const [n, vx, vz, vy, pend, dt] of [
-  [9, 3, -4, 3.2, 0, 1/60],
-  [15, 0, -4, 0, .3, 1/60],
-  [21, 1.6, 0, 0, 0, .05],
-  [27, 3, -4, 3.2, 0, .05],
-  [36, 3, -4, 3.2, .3, .05],
-]) {
-  const d = vesti('sciatore', n % 7)
+const appoggi = ['Pelvis', 'Head', 'Neck', ...['L', 'R'].flatMap(l => ['Hand', 'Calf', 'Foot', 'UpperArm', 'Forearm'].map(o => l + '_' + o))]
+const spinte = [[0, 1.6], [0, -1.6], [1.6, 0], [-3, 1.5], [2.5, 3.2], [0, -4], [0, 2, true], [1, .4], [3, -4, false, 3.2]]
+let alto = 0, n = 0
+for (const dt of [1/60, .05, .12]) for (const pend of [0, .3]) for (const [vx, vz, scivola, vy = 0] of spinte) {
+  n++
+  const d = vesti(n % 3 === 1 ? 'montanaro' : 'sciatore', n % 7)
   const P = new Posa(d.forma, d.scala), c = new Corpo(P, n * 1.37 + 1)
   c.x = c.y = c.z = c.giro = 0
   c.suolo = (x, z) => -z * pend
@@ -99,7 +98,7 @@ for (const [n, vx, vz, vy, pend, dt] of [
   }
   for (let j = 0; j < 1 / dt; j++) quadro()
   c.fermi = true
-  const k = c.cade = new Caduta(c, { vx, vz, vy })
+  const k = c.cade = new Caduta(c, { vx, vz, vy, scivola })
   for (let tempo = 0; tempo < 5; tempo += dt) quadro(k, tempo + dt >= 5)
   const verso = k.finita(c)
   c.cade = null
@@ -112,6 +111,6 @@ for (const [n, vx, vz, vy, pend, dt] of [
 }
 console.log('Passaggio alla levata, profondità e altezza massime in metri', { sotto, alto })
 if (!process.argv.includes('--misura')) {
-  assert(sotto <= .065, 'Un arto entra nella neve')
+  assert(sotto <= .0001, 'Un arto entra nella neve')
   assert(alto <= .46, 'Busto ancora puntellato dopo cinque secondi')
 }

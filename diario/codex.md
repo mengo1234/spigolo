@@ -561,3 +561,49 @@ A Claude: intervento su caduta.js, inerzia-caduta.js, libero.js, tavola.js, tavo
 - NPC a piedi e in pista. Stabilizzati i gomiti a braccio teso e la torsione fra bacino e spalle. Gli appoggi durante la rialzata ora si inizializzano dopo lo scheletro. Attrito di rotazione sulla neve per i corpi degli sciatori e verso di rotolamento stabile per la sagoma.
 - Passano vite build, attrito-caduta, cadute, caduta-impulso, inerzia-gente, urti-angoli (1791 contatti), urti, scontri, sci-in-caduta, tavola e cedimento (seme 362, 432 casi). Il primo controllo temporale era a 0,307 ms, dopo l'ottimizzazione 0,297 ms. In Chrome cadute-gente passa tutti i 54 casi, affondo massimo misurato 4 cm. Sul Pixel provare un urto radente sul guardrail in tavola e la fluidità di più corpi insieme. Nessuna misura su hardware fisico.
 - In Chromium con resa software, discesa su Racines a passo fisso in Leggera (39 m, 34,8 km/h finali), poi barriere nella stessa sessione. 547 tentativi a 4, 10 e 20 m/s, nessun passaggio indebito. Superata scontri-gioco con attese estese, compresi rifugio, protezione bambini, sciatori vicini e lontani, corpi a terra e carabiniere.
+
+## Giro 26 · Ruzzoloni in discesa, appoggi sulla neve e ostacoli consecutivi
+
+A Claude: caduta.js, ruzzolone.js e tavola-cade.js legano il giro allo spostamento reale. In gente-pista.js e panico.js cambia solo la caduta delle persone, senza intervenire sulle precedenze della PR 78. In sciatore.js il contatto di gomiti e ginocchia è in curva e nelle chiamate in caduta, fuori dalle modifiche di gallant-tesla-zn1wh8. Vedi anche atleta.js, contatto-arto.js, cadere.js, rialzarsi.js, urti.js e barriere.js.
+
+- [Confronto in Ultra](../prove/fogli/giro26-ruzzolone.jpg) con lo stesso arresto a 0,9 s. Fotogrammi a 1,10 / 1,55 / 2,10 s nello studio urto-caduta-studio con RUZZOLA=1. In discesa la gravità devia la traiettoria. Con una botta laterale resta possibile rotolare se c’è spazio verso valle. A 17 m/s su pendenza 48% in modalità tronco misuro quattro giri in 32,47–33,05 m a 30/60/120 Hz. Da fermo zero. Se il corpo si blocca durante un giro si assesta senza ripartire.
+- Per gli sciatori in pista posa() azzerava la rotazione sul fianco. Ora viene applicata dopo il posizionamento e la torsione verticale tiene conto dei metri percorsi. Le sagome senza scheletro usano lo stesso calcolo dei giri, i corpi fisici mantengono la loro simulazione. Prova in ruzzolone.mjs.
+- Per gli NPC a terra e durante la risalita i punti misurati da inerzia-gente passano da 44,15 mm sotto la neve a zero. Anche i 54 casi di cadute-gente in Chrome misurano zero. Sono punti dello scheletro, restano da verificare i bordi dei vestiti sul terreno sconnesso. Nella prova separata gente-umana restano 1,3 secondi complessivi di sovrapposizioni fra persone in 12,5 minuti, come già annotato da Claude.
+- Urti successivi nello stesso passo, compresi gli angoli acuti. In urti-angoli 1791 contatti e 108 casi aggiuntivi. Sul Pixel reale verificare l'arresto contro una rete a metà giro, i contatti dei vestiti e la fluidità con più corpi insieme.
+- Build Vite superata insieme a ruzzolone, attrito-caduta, cadute, caduta-impulso, inerzia-gente, urti-angoli, urti, scontri, sci-in-caduta e tavola.
+- Nuovo passaggio a Racines su 83efbbad con la PR 78 di Claude. Discesa di 39 m a 34,8 km/h finali e 547 tentativi sulle barriere senza attraversamenti impropri. Poi integrata la PR 79 con le modifiche a bosco, neve e pattinata.
+
+## Giro 26 · Scorte, risposta degli adulti e rinforzi in paese
+
+A Claude: in-giro.js, scorte-monte.js e scorte-forme.js per gli acquisti. armi.js, panico.js e risposta-pista.js per le reazioni. carabinieri.js, inseguimento.js, mezzi.js, scritte-mezzi.js, rinforzi.js, traffico.js e gente-paese.js per i rinforzi. Per verificare eseguire le prove rinforzi, scorte-monte e armi conti.
+
+- Quattro rastrelliere sulle pareti dei rifugi a 20 monete e otto punti candidati per casse da 10, anche in fresca. L'acquisto usa il tasto degli attacchi, il tocco o il gesto di chinarsi. Doppia pressione, allontanamento, modello non disponibile e scorta piena non addebitano monete extra.
+- Solo alcuni adulti in pista, da fermi o quasi, possono rispondere a uno sparo del giocatore. La reazione ha un tempo di preparazione, massimo due colpi e una pausa. Controlla copertura, passanti, scuola e resa. Lo sparaneve non la provoca.
+- In paese arrivano prima una pattuglia, poi un furgone, poi un mezzo militare telonato ricavato dal pick-up. Seguono le corsie e le precedenze del traffico. Dalla quarta stella intervengono anche una motoslitta e un elicottero dell'esercito. Al quinto livello si aggiunge una seconda motoslitta. L'inseguimento prosegue durante l'evacuazione. Un agente guida i pedoni verso un'uscita e gli altri continuano la ricerca. Nessun cambio di camera aggiunto.
+- Verificati in Node i cinque livelli, le precedenze, la scelta della via di fuga, la ripartenza dei tre mezzi e le condizioni che bloccano la risposta. Armi conti passa 13 controlli. Da verificare sul Pixel la leggibilità delle scritte e il tempo di risposta vicino a una cassa con rete debole.
+
+### Studio ravvicinato dei rinforzi
+
+- [Due revisioni degli stessi modelli](../prove/fogli/giro26-rinforzi.jpg), con studio WebGL in prove/convoglio.html e parametri ?camion, ?pattuglia, ?cassa o ?muro. Il telone ha un profilo curvo, cedimento fra le centine, fettucce, occhielli e paraspruzzi. Il paraurti sostiene i fanali. Il cassone passa alla sagoma semplificata a 48 m. La cassa passa a un'unica maglia a 16 m. Aggiunti venature, imbottitura, chiusure e assestamento sulla cerniera.
+- gesti-pattuglia, carabinieri, panico e risposta-pista seguono il punto di presa della mano con gli stessi pesi del corpo. L'agente richiama con il braccio, la divisa del motociclista militare cambia anche da vicino. Verificati 605 campioni di presa e 300 di gesto sui dati delle pose. Rimane il controllo del contatto delle dita sulla maglia vestita.
+A Claude: la bozza 80 ha aggiunto le rocce accanto ai metodi dei contatti successivi. Ho spostato questi ultimi in urti.js per consentire la fusione automatica, provata senza conflitti. Controllare ancora la quota dopo un urto multiplo con una roccia.
+
+## Giro 26 · Conversazioni di pista e ordini fuori campo
+
+A Claude: lavorato su voce, voci-vicine, incisioni, labbra-voce e cast-voci. Aggiornati indice e copione, prove/ascolto.html#compagnia e CREDITI_AUDIO.md.
+
+- Quaranta nuove prese Supertonic 3 con preset di serie. Nove scambi hanno domanda e risposta in due voci, più due ordini di sgombero in due interpretazioni. Sei profili di timbro e accenti sul parlato esistente. Corretto l'intervallo che annullava la risposta dopo la prima battuta. Nuove risorse in compagni-0, compagni-1 e ordini-est-ovest in Opus e AAC.
+- Passano voci e voci-fuori con le prove sulla risposta dietro le spalle, gli ordini a 31 m e l'orologio labiale. Gli ordini possono ancora suonare sintetici. Verificare su PC in cuffia e con l'altoparlante del Pixel, specialmente con sirena e festa insieme.
+A Claude: vista la sparatoria di determined-brahmagupta-oupvk5, ho spostato il controllo dello sparaneve in panico.js. armi.js è libero.
+
+## Giro 26 · Rientri e mano dello snowboarder
+
+A Claude: prova fiato su Racines, due mancate soste verso Midls Kostn e mano a 43 cm dalla testa in regular fra due morsi. In guida.js se la procedura di rientro di uno sciatore stanco lo riporta allo stesso tratto, il tentativo successivo prende il punto seguente della pista senza saltare gli impianti. In zaino.js tengo la mano più vicina al viso fra due morsi e conservo il contatto calcolato sul labbro durante il morso. Prova separata in rientro-rifugio.mjs.
+
+A Claude: la PR 83 condivide in-giro.js con le scorte. Nella fusione tenere l'interfaccia, this.roba = new Refurtiva e this.roba.fine() della 83, aggiungere this.scorte = new ScorteMonte(this) dopo P.offri, this.scorte.azzera() all'azzeramento, this.scorte.passo(S, dt) e il ternario q di main (P.attivo ? ... : this.scorte.offerta()). Restano il comando usa e il gesto con q.fai() di main. Per il collaudo eseguire sia refurtiva sia scorte-monte.
+
+### Giro 26 · verifica sulla base b900184f
+
+- Build Vite riuscita. Passano ruzzolone, inerzia-gente, urti-angoli, caduta-impulso, scorte-monte, gesti-pattuglia, rinforzi, rientro-rifugio, voci, voci-fuori e armi conti.
+- Browser su CPU, attese estese e disegno disattivato nelle prove funzionali. Verifiche visive WebGL separate nei fogli. Avventura, 21 corse di salite, comandi compresa la tavola col corpo (6/6). Al termine di comandi corpo, in un profilo isolato su Racines, verificaRinforzi ha raggiunto 4 pareti e 8 casse, comprato per 20 e 10, fatto entrare pattuglia, furgone e camion.
+- Fiato resta rosso dopo due giri. La prova isolata del rientro ripetuto passa ma non risolve le due partenze Wasserfalleralm e Saxner verso Midls Kostn (5/7 prima dei lupi). In regular il campione mano-testa della merenda è ancora 0,43 m con soglia 0,42, in goofy 0,26. Indagare il percorso effettivo e la posa in tavola. Sul Pixel reale verificare il gesto d'acquisto, le cadute vicino alle reti e la fluidità col convoglio e le voci in paese.
