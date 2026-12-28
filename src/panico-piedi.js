@@ -232,13 +232,16 @@ function fermo(P, p, dt) {
   m.come = p.reaz; const D = pericolo(g); m.da = D.x === undefined ? p.da : { x: D.x, y: 1.4, z: D.z }; m.sbircia = 0; m.tiene = 1; AZIONI.paura(c, p.t, m); if (p.reaz === 'filma' && m.da) c.giro += gira(Math.atan2(m.da.x - c.x, m.da.z - c.z) - c.giro) * Math.min(1, dt * 3)
   if (p.reaz === 'filma' ? F && D.x !== undefined && (Math.hypot(D.x - c.x, D.z - c.z) < 15 || F.scosso && F.scossa > 0 && F.caso() < .02) : p.tf > p.poi) { p.reaz = 'fugge'; rif.stato = 'fugge'; p.vf = F?.v ?? 3.1; p.tf = 0; if (F) { F.t = 0; F.modo = F.modo === 'filma' ? 'filma' : F.modo; F.prove = Math.max(1, F.prove); if (!F.strada) richiede(P, p) } } else if (g.calma > 20 + p.seme % 9 && !P.mondo.mobili?.manca(p)) { rif.stato = 'riparo'; p.ritorno = true; p.tf = 0; if (F) { F.strada = null; F.cercata = false } }
 }
+const NESSUNO = { x: NaN, z: NaN } // nessun pericolo da cui stare lontani: ogni confronto è falso
 /** Si torna a camminare verso il proprio posto, per una strada vera. */
 function torna(P, p, dt) {
   const { corpo: c, m, gruppo: g } = p, F = p.fuga ?? (p.fuga = {}), Q = P.casaDi(p), lontana = Math.hypot(Q.x - c.x, Q.z - c.z); m.basso = m.copre = m.indietro = m.incia = m.scossa = 0; F.spinta = undefined; p.compagno = null
-  if (P.t > (F.guardo ?? 0)) { if (F.guardo && lontana > 3 && lontana > F.mancava - 2) F.cercata = false; F.guardo = P.t + 6; F.mancava = lontana } // sei secondi senza avvicinarsi: di lì non si passa, si cerca un'altra strada
-  if (!F.cercata && lontana > 3 && g.campo) { F.cercata = true; F.strada = g.campo.strada(c.x, c.z, Q.x, Q.z, { x: 1e6, z: 1e6 }, 2600); F.k = 0 }
+  if (P.t > (F.guardo ?? 0)) { if (F.guardo && lontana > F.mancava - 2) { F.infila = P.t + 4; if (lontana > 3) F.cercata = false } F.guardo = P.t + 6; F.mancava = lontana } // sei secondi senza avvicinarsi: di lì non si passa, si cerca un'altra strada
+  if (!F.cercata && lontana > 3 && g.campo) { F.cercata = true; F.strada = g.campo.strada(c.x, c.z, Q.x, Q.z, NESSUNO, F.guardato ? 6000 : 2600, true); F.guardato = true; F.k = 0 }
   let { x, z } = Q; const V = F.strada; if (V && lontana > 2.4) { while (F.k < V.length - 1 && Math.hypot(V[F.k][0] - c.x, V[F.k][1] - c.z) < .7) F.k++; if (F.k < V.length - 1) [x, z] = V[F.k] }
-  P.versoPunto(p, x, z, p.zoppo ? 1.2 : vecchio(p) ? 1.15 : 1.45 + .35 * ((p.seme * 13 % 10) / 10) + .4 * liscio(5, 14, lontana), dt, lontana < 2.4); AZIONI.cammina(c, p.t, m); if (lontana < .3 || p.tf > (p.davanti && p.dist < 70 ? 120 : 60)) { // al suo posto di colpo solo se non lo si vede
+  // fra due tavoli ci si infila piano, anche quando per sei secondi non si è andati avanti; mai dentro un muro
+  const C = g.campo, l = Math.hypot(x - c.x, z - c.z) || 1, a = c.x + (x - c.x) * .4 / l, b = c.z + (z - c.z) * .4 / l, stretto = !!C && lontana > 2.4 && !C.muro(a, b) && (P.t < (F.infila ?? 0) || !!V && (C.chiuso(c.x, c.z) || C.chiuso(x, z) || C.chiuso(a, b)))
+  P.versoPunto(p, x, z, stretto ? .85 : p.zoppo ? 1.2 : vecchio(p) ? 1.15 : 1.45 + .35 * ((p.seme * 13 % 10) / 10) + .4 * liscio(5, 14, lontana), dt, lontana < 2.4 || stretto); AZIONI.cammina(c, p.t, m); if (lontana < .3 || p.tf > (p.davanti && p.dist < 70 ? 120 : 60)) { // al suo posto di colpo solo se non lo si vede
     p.fuga = null; p.tiene = null; p.aCasa() }
 }
 function aiuta(P, p, dt) { P.soccorri(p, dt); if (p.reaz === 'fugge' && p.fuga) { p.fuga.t = 0; p.fuga.strada = null; p.fuga.prove = 1 } }

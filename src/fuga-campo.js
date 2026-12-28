@@ -62,9 +62,9 @@ export class Campo {
   /** Il riparo r copre ancora da un pericolo in (x, z)? */
   copre(r, x, z) { const dx = x - r.x, dz = z - r.z, l = Math.hypot(dx, dz) || 1; return (dx * r.nx + dz * r.nz) / l }
   /** La strada da (ax, az) a (bx, bz) lontano dal pericolo D: [[x, z], …] o null. Le vie già prese da altri costano di più: così non ci si mette in fila. */
-  strada(ax, az, bx, bz, D, max = 2200) { const R = this.cercaStrada(ax, az, bx, bz, D, max, SUBITO); let q; do q = R.next(); while (!q.done); return q.value }
+  strada(ax, az, bx, bz, D, max = 2200, casa = false) { const R = this.cercaStrada(ax, az, bx, bz, D, max, SUBITO, casa); let q; do q = R.next(); while (!q.done); return q.value }
   /** La stessa ricerca, che si ferma ogni pochi nodi: nel mondo vero le celle mai guardate costano, e tutte insieme fanno saltare un fotogramma. */
-  * cercaStrada(ax, az, bx, bz, D, max = 2200, Q = PEZZI) {
+  * cercaStrada(ax, az, bx, bz, D, max = 2200, Q = PEZZI, casa = false) { // casa: chi torna al suo posto fra tavoli e panche può anche infilarsi fra i mobili, ma costa: solo dove non c'è altro modo
     const { w, h } = this, a = this.i(ax, az), b = this.i(bx, bz), N = w * h; if (a < 0 || b < 0) return null
     if (Q.costo.length < N) { Q.costo = new Float32Array(N); Q.stima = new Float32Array(N); Q.padre = new Int32Array(N); Q.giro = new Uint32Array(N); Q.chiusa = new Uint32Array(N); Q.volta = 0 }
     const { costo, stima, padre, giro, chiusa, mucchio } = Q, volta = ++Q.volta; mucchio.length = 0; const d0 = Math.hypot(ax - D.x, az - D.z), dritta = (i) => { const u = Math.abs(i % w - b % w), v = Math.abs(((i / w) | 0) - ((b / w) | 0)); return (u + v - .586 * Math.min(u, v)) * PASSO }
@@ -74,9 +74,9 @@ export class Campo {
       const u = i % w, v = (i / w) | 0, li = this.tipo(i) === LIBERA, y = this.y[i], vinto = Math.hypot(this.px(i) - ax, this.pz(i) - az)
       for (const [du, dv, l] of V8) {
         const U = u + du, V = v + dv; if (U < 0 || V < 0 || U >= w || V >= h) continue; const j = V * w + U; if (chiusa[j] === volta) continue
-        const lj = this.tipo(j) === LIBERA; if (!lj && (li || vinto > 1.6) && j !== b) continue // chi parte da dentro un tavolo ne può uscire, nessuno ci rientra
-        if (li && (Math.abs(this.y[j] - y) > .45 || du && dv && (this.tipo(i + du) !== LIBERA || this.tipo(i + dv * w) !== LIBERA))) continue
-        const d = Math.hypot(this.px(j) - D.x, this.pz(j) - D.z), c = costo[i] + l * PASSO * (1 + this.folla[j] * .8 + (lj ? 0 : 1.5) + (d < d0 - .8 ? 5 : 0) + (d < 5 ? 6 : 0))
+        const lj = this.tipo(j) === LIBERA; if (!lj && (li || vinto > 1.6) && j !== b && !(casa && this.tipo(j) === BASSA)) continue // chi parte da dentro un tavolo ne può uscire, nessuno ci rientra
+        if (li && (Math.abs(this.y[j] - y) > .45 || du && dv && (casa ? this.tipo(i + du) === ALTA || this.tipo(i + dv * w) === ALTA : this.tipo(i + du) !== LIBERA || this.tipo(i + dv * w) !== LIBERA))) continue
+        const d = Math.hypot(this.px(j) - D.x, this.pz(j) - D.z), c = costo[i] + l * PASSO * (1 + this.folla[j] * .8 + (lj ? 0 : casa ? 5 : 1.5) + (d < d0 - .8 ? 5 : 0) + (d < 5 ? 6 : 0))
         if (giro[j] !== volta || c < costo[j]) { costo[j] = c; stima[j] = c + dritta(j); padre[j] = i; giro[j] = volta; metti(mucchio, stima, j) }
       }
     }
