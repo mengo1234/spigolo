@@ -41,3 +41,11 @@ Sui Mac confrontare 93654c53 e il commit del bordo strada con DIR diverso per re
     done
 
 Da controllare in gioco in movimento anche a livello del ciglio, presso un marciapiede e un parapetto. La prova geometrica misura i centri, non la sagoma dei singoli pezzi, il costo GPU o i cambi di dettaglio. Nessun voto nuovo.
+
+## Confronti automatici edifici
+
+Usare come base comune 1e204c16202c7355fda8f8fc92dde37492a3bd59, che precede entrambe le correzioni e include le ultime modifiche alla nitidezza. Il workflow mondo.yml serve prima e dopo su 5410. Il copione prove/mondo-foto-edifici.sh usa l’ambiente del Mac, esegue mondo-ciglio e pedana-festa solo sul dopo. Il workflow esegue già mondo-edifici.
+
+In prove/uscite/mondo/{prima,dopo}-edifici sono previsti otto JPG fissi per versione e due sequenze da 16 JPG a mezzogiorno. Camera in movimento a scena ferma. In gioco si guarda il piano della Stub’n e si segue il ciglio più vicino al punto 330, -1405 con profilo idoneo. In studio la strada è la curva sintetica della prova Node e le luci sono direzionali, non la simulazione del cielo. Il controllo finale confronta pose, campo visivo, dimensioni e profilo fra le revisioni.
+
+campioni.json conserva sette tempi di disegno con lettura sincrona di un pixel per ciascuna vista fissa, più contatori del renderer. Non comprende aggiornamento del mondo, caricamento o codifica JPG. Verifiche locali a secco, nessuna cattura né misura eseguita su Windows.
