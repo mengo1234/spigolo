@@ -106,11 +106,11 @@ export class Solchi {
    */
   sezione(k, o, forza, monte) {
     this.visto[k] = this.scesa
-    const px = -o.dz, pz = o.dx, D = o.prof * forza, R = o.rotta, w = o.largo * (0.55 + 0.45 * forza), S = o.mezzo + w, s = (o.s ?? this.s) / PASSO, H = this.h, Q = this.q, P = this.P.array, A = this.D.array, mar = this.margine(o.x, o.z)
+    const px = -o.dz, pz = o.dx, D = o.prof * forza, R = o.rotta, w = o.largo * (0.55 + 0.45 * forza), S = o.mezzo + w, s = (o.s ?? this.s) / PASSO, H = this.h, Q = this.q, P = this.P.array, A = this.D.array, mar = Math.min(4, this.margine(o.x, o.z)) /* come nel terreno: oltre 6 il manto la prende per neve scavata, e la scurisce */
     const dentro = Math.max(0, o.mezzo - w), due = dentro * 1.5 > D + 0.04, filo = Math.min(0.024, 0.007 + D * 0.3), dorso = dentro - D * 0.6 - 0.012 // filo: quanto sta sopra la neve il coperchio
     const V = this.v_ ??= [0, 0]; let colmo = 0
     const st = o.stretto ?? 0; for (let lato = 0; lato < 2; lato++) {
-      const v = lato ? 1 : -1, ciglio = this.in_piu(o.x + px * v * (S + 0.06), o.z + pz * v * (S + 0.06)),  gr = onda(s * 0.31, lato + 3), md = onda(s * 0.83, lato + 5), fi = caso(Math.floor(s), lato + 9) * 2 - 1, z = limita(R * (0.42 * gr + 0.26 * md + (0.04 + 0.55 * st) * fi), -0.68, 1), sb = st * 0.016 * (caso(Math.floor(s) * 1.7, lato + 21) * 2 - 1), su = monte * (1 + 0.45 * z) // sb: il ciglio sbocconcellato
+      const v = lato ? 1 : -1, ciglio = this.in_piu(o.x + px * v * (S + 0.06), o.z + pz * v * (S + 0.06)),  gr = onda(s * 0.31, lato + 3), md = onda(s * 0.83, lato + 5), fi = caso(Math.floor(s), lato + 9) * 2 - 1, z = limita(R * (0.4 * gr + 0.34 * md + (0.24 + 0.35 * st) * fi), -0.68, 1), sb = st * 0.016 * (caso(Math.floor(s) * 1.7, lato + 21) * 2 - 1), su = monte * (1 + 0.45 * z) // sb: il ciglio sbocconcellato
       const orlo = 0.16 * ciglio * forza * (1 + z) + Math.max(filo + 0.004, o.orlo * (0.4 + 0.6 * forza) * (1 + 0.9 * v * o.fuori) * (1 + z)), a = D * (0.5 + 0.35 * z) + 0.008 + ciglio * forza * (0.42 + 0.3 * z), r = (0.02 + 0.6 * Math.min(0.04, D) + Math.min(0.62, (orlo * 2.1 + su * 1.7) / (1 + 0.8 * z))) * (1 - 0.5 * (o.stretto ?? 0)) /* sul battuto la lamina alza un filo di briciole, non un argine */, jj = R * D * 0.14
       const pos = [S + a + r * 1.5, S + a + r * 0.95 + sb * 1.6, S + a + r * 0.42 + sb, S + a + sb * 0.3, S + a * (0.4 + 0.25 * R * md), S + jj * gr, dentro, due ? dorso : dentro * 0.45, due ? dorso - 0.025 : 0]
       const alt = [-0.05, orlo * (0.5 + 0.3 * R * md) + su * 0.5, orlo + su, filo + 0.002 + su * 0.9, -D * (0.45 + 0.2 * R * md) + su * 0.7, -D + jj * 0.4 * (1 + fi) + su * 0.6, -D + su * 0.6, due ? filo + 0.004 : -D + Math.min(D * 0.8, dentro * 0.8) + su * 0.6, due ? -0.04 : -D + Math.min(D * 0.9, dentro * 1.1) + su * 0.6]
@@ -165,7 +165,7 @@ export class Solchi {
         const q = (k * C + i) * 3, A = Math.abs(P[(a * C + i) * 3 + 1] - P[q + 1]) > 1.5 ? q : (a * C + i) * 3, B = Math.abs(P[(b * C + i) * 3 + 1] - P[q + 1]) > 1.5 ? q : (b * C + i) * 3, l = (k * C + Math.max(0, i - 1)) * 3, r = (k * C + Math.min(C - 1, i + 1)) * 3
         const ux = P[r] - P[l], uy = P[r + 1] - P[l + 1], uz = P[r + 2] - P[l + 2], vx = P[B] - P[A], vy = P[B + 1] - P[A + 1], vz = P[B + 2] - P[A + 2]
         let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const m = Math.hypot(x, y, z); if (m < 1e-7) { N[q] = 0; N[q + 1] = 1; N[q + 2] = 0; continue }
-        const f = (y < 0 ? -1 : 1) / m; N[q] = x * f; N[q + 1] = y * f; N[q + 2] = z * f
+        const f = (y < 0 ? -1 : 1) / m, d = i < M ? i : C - 1 - i, s = d < 3 ? 0.5 : 1 /* il fianco dell'orlo è neve in briciole: si schiarisce, non è un muro */; x *= f * s; z *= f * s; y = y * f * s + 1 - s; const g = 1 / Math.hypot(x, y, z); N[q] = x * g; N[q + 1] = y * g; N[q + 2] = z * g
       } }
   }
   manda(da, quanti, usa = this.usa) { // sempre con i pezzi detti: se nello stesso fotogramma ce n'è anche uno solo, un aggiornamento intero non partirebbe

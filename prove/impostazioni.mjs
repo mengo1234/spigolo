@@ -8,7 +8,7 @@ import { Ritmo } from '../src/ritmo.js'
 // src/impostazioni.js vuole la pagina: qui si prova solo la parte che legge i salvataggi
 const testo = readFileSync(new URL('../src/impostazioni.js', import.meta.url), 'utf8'), pezzo = testo.slice(testo.indexOf('const COME'), testo.indexOf('export class')).replace(/export /g, '')
 const { sane, DI_FABBRICA } = new Function('FATTORI', 'GRUPPI', `${pezzo}; return { sane, DI_FABBRICA }`)(FATTORI, GRUPPI)
-assert.equal(DI_FABBRICA.upscaling, 'auto', 'l’upscaling parte automatico'); assert.equal(sane({ upscaling: 'spento' }).upscaling, 'auto', 'uno «spento» di prima nessuno l’aveva scelto'); assert.equal(sane({ regole: 2, upscaling: 'spento' }).upscaling, 'spento', 'scelto adesso, resta')
+assert.equal(DI_FABBRICA.upscaling, 'spento', 'l’upscaling parte spento'); assert.equal(sane({ regole: 2, upscaling: 'auto' }).upscaling, 'spento', 'l’«automatico» del 28 dicembre torna spento'); assert.equal(sane({ upscaling: 'fluido' }).upscaling, 'fluido', 'scelto a mano, resta')
 for (const rotto of [undefined, null, 7, 'x', [], {}, { upscaling: true }, { upscaling: 'fsr9', risoluzione: 40, fps: NaN, ombre: 3, tutto: -1, intero: 'no' }, { fps: -5 }, { risoluzione: null }]) assert.deepEqual(sane(rotto), DI_FABBRICA)
 { const mie = { ...DI_FABBRICA, upscaling: 'qualita', risoluzione: 0.75, fps: 60, ombre: 'ultra', musica: 0, inverti: true }; assert.deepEqual(sane(JSON.parse(JSON.stringify(mie))), mie) }
 
