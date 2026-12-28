@@ -138,6 +138,43 @@ function* generatore(B, x, z, giro) {
   }); B.cumulo(x, z, 0.75, 0.07, 0); yield
 }
 
+/** Il nodo d'angolo dell'americana: otto manicotti torniti tenuti da un telaio di tubo, con le spine che lo legano alle travi. */
+function nodo(B, x, y, d) {
+  const G = B.grado; if (!G) return B.con('#a9afb4', 'alluminio', 0.7).scatola([0.36, 0.36, 0.36], [x, y, 0], null, 0.03)
+  B.con('#b9bfc4', 'alluminio', 0.45); const V = [-d, d], lati = G > 1 ? 9 : 5
+  for (const a of V) for (const b of V) { B.tubo([[x + a, y - d, b], [x + a, y + d, b]], 0.026, lati); B.tubo([[x - d, y + a, b], [x + d, y + a, b]], 0.024, lati); B.tubo([[x + a, y + b, -d], [x + a, y + b, d]], 0.024, lati) }
+  for (const b of V) B.tubo([[x - d, y - d, b], [x + d, y + d, b]], 0.011, 5); for (const a of V) B.tubo([[x + a, y - d, d], [x + a, y + d, -d]], 0.011, 5)
+  if (G > 1) for (const a of V) for (const b of V) { B.con('#9aa1a6', 'alluminio', 0.3).tornio([[0.027, -0.05], [0.035, -0.045], [0.035, 0.045], [0.027, 0.05]], 10, [x + a, y - d - 0.03, b]); B.con('#8b9297', 'zinco').tubo([[x + a - 0.05, y - d - 0.03, b], [x + a + 0.05, y - d - 0.03, b]], 0.006, 6); B.anello(0.012, 0.0022, [x + a + 0.05, y - d - 0.042, b], [0, PI / 2, 0], 10, 4) }
+}
+/** Una zavorra di calcestruzzo: più larga sotto, spigoli sbeccati, il ferro per alzarla in una conca, la cinghia che lo lega al piede. */
+function zavorra(B, x, z, y, f, l) {
+  const G = B.grado, h = 0.44, W = 0.39, P = 0.27; if (!G) return B.con('#8f918c', 'vernice', 0.7).scatola([0.75, 0.42, 0.5], [x, y + 0.14, z], null, 0.03)
+  const nu = G > 1 ? 44 : 20, F = G > 1 ? [0, 0.1, 0.22, 0.34, 0.40, 0.418, 0.432, 0.44] : [0, 0.15, 0.41, 0.44]
+  B.qui([x, y - 0.09, z], [0, 0.05 * f * l, 0], () => {
+    const pezzo = (u, q) => { const g = u * 2 * PI, c = Math.cos(g), s = Math.sin(g), k = 0.9 / (Math.abs(c) ** 14 + Math.abs(s) ** 14) ** (1 / 14) / 0.9, giu = 1 - 0.13 * q / h, orlo = q > 0.41 ? 1 - 0.75 * (q - 0.41) : 1, rotto = G > 1 && q > 0.4 ? 0.012 * Math.max(0, Math.sin(u * 71 + q * 40 + x) * Math.sin(u * 29 + z * 5)) : 0
+      return [c * k * W * giu * orlo - Math.sign(c) * rotto, q, s * k * P * giu * orlo - Math.sign(s) * rotto] }
+    B.con('#8f918c', 'vernice', 0.35); const q0 = B.rgb, sporca = (u, q) => { const m = 0.5 + 0.3 * Math.sin(u * 37 + q * 9) + 0.2 * Math.sin(u * 83 - q * 21), k = (0.78 + 0.22 * Math.min(1, q / 0.3)) * (0.86 + 0.2 * m); B.rgb = [q0[0] * k, q0[1] * k, q0[2] * k * 0.98] }
+    B.griglia(nu, F.length - 1, (u, v) => pezzo(u, F[Math.round(v * (F.length - 1))]), { giro: true, rovescia: true, uv: (u, v) => { const q = F[Math.round(v * (F.length - 1))]; sporca(u, q); return [u * 2.1, q] } })
+    B.griglia(nu, 3, (u, v) => { const p = pezzo(u, h), k = [1, 0.4, 0.22, 0][Math.round(v * 3)]; return [p[0] * k, h - (k < 0.3 ? 0.035 : 0), p[2] * k] }, { giro: true, rovescia: true, uv: (u, v) => { sporca(u, 0.35); return [Math.cos(u * 2 * PI) * v * 0.4, Math.sin(u * 2 * PI) * v * 0.3] } })
+    if (G > 1) B.con('#7a5a44', 'zinco', 0.2).curvo([[-0.07, h - 0.05, 0], [-0.06, h + 0.05, 0], [0.06, h + 0.05, 0], [0.07, h - 0.05, 0]], 0.009, 7)
+    // la cinghia a cricchetto che la lega al piede
+    if (G > 1) { const C = [[P + 0.004, 0.06], [P * 0.9 + 0.006, h - 0.02], [P * 0.85, h + 0.004], [-P * 0.85, h + 0.004], [-P * 0.9 - 0.006, h - 0.02], [-P - 0.004, 0.06]]; B.con('#c2551a', 'tessuto', 0.2).griglia(1, 5, (u, v) => { const p = C[Math.round(v * 5)]; return [0.2 + (u - 0.5) * 0.05, p[1], p[0]] }, { metri: [0.05, 1.3] }); B.con('#8b9297', 'zinco', 0.1).scatola([0.07, 0.024, 0.11], [0.2, h + 0.016, 0.06], null, 0.005); B.tubo([[0.16, h + 0.03, 0.10], [0.24, h + 0.03, 0.10]], 0.008, 7) }
+  })
+}
+/** Il materasso che fascia il piede: due pezzi di telo imbottito a spicchi cuciti, strozzati dalle cinghie, sporchi e segnati in basso. */
+function materassoPiede(B, x, y, l) {
+  const G = B.grado, nu = G > 1 ? 56 : G ? 20 : 8, CI = [0.36, 0.72, 1.32, 1.70]
+  const pelle = (g, h, a, b) => { const sp = Math.abs(Math.sin(g * 4)), e = Math.min(h - a, b - h), c = Math.min(...CI.map((q) => Math.abs(h - q))); return 0.292 + (G ? 0.036 * sp ** 0.45 * (1 - 0.72 * Math.exp(-((c / 0.07) ** 2))) + (G > 1 ? 0.007 * Math.exp(-((c / 0.10) ** 2)) * Math.sin(g * 27 + c * 30) + 0.005 * Math.sin(h * 9 + g * 3) : 0) : 0.03) - 0.075 * Math.max(0, 1 - e / 0.05) ** 2 }
+  for (const [a, b] of [[0.0, 0.99], [1.0, 1.96]]) {
+    const H = G > 1 ? [0, 0.012, 0.03, 0.055, 0.12, 0.2, 0.29, 0.335, 0.36, 0.385, 0.44, 0.52, 0.65, 0.695, 0.72, 0.745, 0.82, 0.9, 0.935, 0.96, 0.978, 0.99] : G ? [0, 0.05, 0.25, 0.36, 0.5, 0.72, 0.94, 0.99] : [0, 0.05, 0.94, 0.99], n = H.length - 1, q = (v) => a + H[Math.round(v * n)] * (b - a) / 0.99
+    B.con('#c2551a', 'materasso', 0.3); const c0 = B.rgb
+    B.griglia(nu, n, (u, v) => { const g = u * 2 * PI, h = q(v), r = pelle(g, h, a, b); return [x + Math.cos(g) * r, y + h + 0.01, Math.sin(g) * r] }, { giro: true, rovescia: true, uv: (u, v) => { const g = u * 2 * PI, h = q(v), cuci = G ? Math.exp(-((Math.abs(Math.sin(g * 4)) / 0.16) ** 2)) * 0.4 : 0, m = 0.5 + 0.3 * Math.sin(g * 5 + h * 7) + 0.2 * Math.sin(g * 11 - h * 13), p = Math.min(0.8, Math.max(0, 1 - h / 1.1) * (0.15 + 0.55 * m) + cuci), k = 1 + 0.10 * (h / 2) * m; B.rgb = [c0[0] * (1 - p) * k + 26 * p, c0[1] * (1 - p) * k + 22 * p, c0[2] * (1 - p) * k + 20 * p]; return [g * 0.31, h] } })
+    if (!G) continue
+    for (const c of CI) if (c > a && c < b) { const Q = [[-0.026, 0.001], [-0.022, 0.007], [0.022, 0.007], [0.026, 0.001]]; B.con('#17191c', 'tessuto', 0.15).griglia(G > 1 ? 40 : 16, 3, (u, v) => { const g = u * 2 * PI, k = Q[Math.round(v * 3)], r = 0.314 + k[1]; return [x + Math.cos(g) * r, y + c + 0.01 + k[0], Math.sin(g) * r] }, { giro: true, rovescia: true, metri: [2, 0.05] })
+      if (G > 1) { const g = -PI / 2 + 0.39 * l, r = 0.326; B.con('#8b9297', 'zinco', 0.1).scatola([0.085, 0.062, 0.016], [x + Math.cos(g) * r, y + c + 0.01, Math.sin(g) * r], [0, PI / 2 - g + PI, 0], 0.004); B.con('#17191c', 'tessuto').scatola([0.04, 0.17, 0.004], [x + Math.cos(g) * (r - 0.002), y + c - 0.09, Math.sin(g) * (r - 0.002)], [0, PI / 2 - g + PI, 0], 0.001) } }
+  }
+}
+
 /** Il portale di traliccio delle discese: americana d'alluminio, telone teso con gli elastici, zavorre di cemento. */
 export function* traliccio(B, { mezzo = 5, alto = 5.9, colore = '#1c3f78', testo = 'ARRIVO', sotto = 'ZIEL', scacchi = false }) {
   const su = B.suolo, G = B.grado, S = 0.29, D = S / 2, ALU = '#b9bfc4'
@@ -151,11 +188,10 @@ export function* traliccio(B, { mezzo = 5, alto = 5.9, colore = '#1c3f78', testo
   const cima = alto - 0.18; for (const l of [-1, 1]) { const x = l * mezzo, y = su(x, 0); trave([x, y - 0.1], [x, cima + 0.15]); yield }
   trave([-mezzo + 0.16, cima], [mezzo - 0.16, cima]); yield
   for (const l of [-1, 1]) {
-    const x = l * mezzo, y = su(x, 0); B.con('#a9afb4', 'alluminio', 0.7).scatola([0.36, 0.36, 0.36], [x, cima, 0], null, 0.03)
-    B.con('#8f918c', 'vernice', 0.7); for (const f of [-1, 1]) { const yz = su(x, f * 0.62); B.scatola([0.75, 0.42, 0.5], [x, yz + 0.14, f * 0.6], [0, 0.04 * f, 0], 0.03); B.con('#1c1e21', 'tessuto').scatola([0.06, 0.03, 0.52], [x, yz + 0.355, f * 0.6], null, 0.006); B.con('#8f918c', 'vernice', 0.7) }
-    B.cappello([0.7, 0.42], [x, su(x, -0.6) + 0.35, -0.62], null, 0.09, 2); B.cumulo(x, 0, 1.35, 0.15, 0.35, l + 3)
-    // materasso attorno al piede
-    B.con('#c2551a', 'materasso', 0.35).tornio([[0.26, y + 0.02], [0.33, y + 0.05], [0.33, y + 1.0], [0.315, y + 1.02], [0.33, y + 1.04], [0.33, y + 1.92], [0.27, y + 1.97], [0.2, y + 1.97]], 18, [x, 0, 0]); B.con('#1c1e21', 'tessuto'); for (const h of [0.4, 1.5]) B.tornio([[0.331, y + h], [0.337, y + h + 0.004], [0.337, y + h + 0.046], [0.331, y + h + 0.05]], 18, [x, 0, 0])
+    const x = l * mezzo, y = su(x, 0); nodo(B, x, cima, D + 0.02)
+    for (const f of [-1, 1]) zavorra(B, x, f * 0.66, su(x, f * 0.66), f, l)
+    B.cappello([0.58, 0.32], [x, su(x, -0.66) + 0.345, -0.68], null, 0.075, 2); B.cumulo(x, 0, 1.35, 0.15, 0.35, l + 3)
+    materassoPiede(B, x, y, l)
     for (const f of [-1, 1]) { const px = l * (mezzo + 1.9), pz = f * 2.2, b = su(px, pz); B.con('#5d6266', 'zinco').tubo([[x, cima - 0.1, 0], [px, b + 0.1, pz]], 0.006, 5); if (G) { B.con('#8b9297', 'zinco', 0.2).tubo([[px + l * 0.05, b + 0.2, pz], [px - l * 0.1, b - 0.4, pz]], 0.014, 6); B.cumulo(px, pz, 0.24, 0.05, 0.03) } }
   }
   B.cappello([2 * mezzo - 0.5, 0.26], [0, cima + D + 0.02, 0], null, 0.075, 4); yield
@@ -182,7 +218,7 @@ export function bandiera(B, [x, z], { alto = 4.8, largo = 0.95, verso = 1, zona 
   const y = B.suolo(x, z), G = B.grado, curva = (v) => (v > 0.66 ? ((v - 0.66) / 0.34) ** 2 : 0), asta = (v) => 0.012 * Math.sin(v * PI) * alto + curva(v) * largo * 0.86, q = (v) => 0.17 + 0.83 * v - 0.075 * curva(v)
   const fase = caso(x, z)
   const onda = (px, py) => { const u = Math.max(0, Math.min(1, (px - x) * verso / largo)), v = (py - y) / alto; return [0.03 * v * v, 0, 0.17 * u ** 1.2 * (0.35 + 0.65 * Math.sin(Math.min(1, v) * PI)) + 0.05 * v * v, fase - u * 0.16 - v * 0.1] }
-  B.con('#2a2d30', 'pvc', 0, { vento: (px, py) => { const v = (py - y) / alto; return [0.03 * v * v, 0, 0.05 * v * v, fase] } }).tubo(Array.from({ length: 15 }, (_, i) => { const v = i / 14, h = i ? q((i - 1) / 13) * alto : -0.1; return [x + verso * (i ? asta((i - 1) / 13) : 0), y + h, z] }), (t) => 0.02 - 0.012 * t, 7)
+  B.con('#2a2d30', 'pvc', 0, { vento: (px, py) => { const v = (py - y) / alto; return [0.03 * v * v, 0, 0.05 * v * v, fase] } }).tubo([-1, ...(G > 1 ? [0, 0.17, 0.34, 0.5, 0.6, 0.66, 0.71, 0.76, 0.81, 0.85, 0.89, 0.93, 0.965, 1] : [0, 0.33, 0.66, 0.78, 0.89, 1])].map((v) => v < 0 ? [x, y - 0.1, z] : [x + verso * asta(v), y + q(v) * alto, z]), (t) => 0.02 - 0.012 * t, 7)
   B.con('#ffffff', 'tessuto', 0, { vento: onda }).griglia(G > 1 ? 10 : G ? 5 : 2, G > 1 ? 30 : 12, (u, v) => {
     const a = asta(v), f = Math.max(a + 0.03, largo * (0.90 + 0.1 * Math.sin(v * 2.6)) - curva(v) * largo * 0.06 - 0.12 * largo * (v < 0.1 ? (1 - v / 0.1) ** 2 : 0)); const px = a + (f - a) * u; return [x + verso * px, y + q(v) * alto, z + 0.055 * u * Math.sin(u * 5 - v * 13 + fase * 9) + 0.02 * u * Math.sin(v * 31 + u * 4)]
   }, { zona, stampa: (u, v) => [verso > 0 ? 1 - u : u, v], metri: [largo, alto], rovescia: verso < 0 })
