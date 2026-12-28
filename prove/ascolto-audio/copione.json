@@ -7,7 +7,8 @@
   "lingua": "it",
   "seme": 9001,
   "ritmo": 1.08,
-  "passi": 16
+  "passi": 16,
+  "forza": 1
  },
  {
   "id": "02-toni",
@@ -29,7 +30,8 @@
     "ritmo": 0.92,
     "livello": 0.85
    }
-  ]
+  ],
+  "forza": -3
  },
  {
   "id": "03-greta",
@@ -57,7 +59,8 @@
     "ritmo": 1.02,
     "livello": 1
    }
-  ]
+  ],
+  "forza": -2
  },
  {
   "id": "04-volpe",
@@ -79,7 +82,8 @@
     "ritmo": 0.84,
     "livello": 0.75
    }
-  ]
+  ],
+  "forza": -1.5
  },
  {
   "id": "05-cardamone",
@@ -106,7 +110,8 @@
     "ritmo": 0.8,
     "livello": 1
    }
-  ]
+  ],
+  "forza": 0
  },
  {
   "id": "06-milo",
@@ -128,7 +133,8 @@
     "ritmo": 1.2,
     "livello": 1.4
    }
-  ]
+  ],
+  "forza": 5
  },
  {
   "id": "07-sepp",
@@ -148,7 +154,8 @@
     "testo": "Se si vince, si vince sciando.",
     "ritmo": 0.93
    }
-  ]
+  ],
+  "forza": 0
  },
  {
   "id": "08-speaker",
@@ -170,7 +177,8 @@
     "ritmo": 0.95,
     "livello": 1.4
    }
-  ]
+  ],
+  "forza": 3
  },
  {
   "id": "09-barista",
@@ -190,7 +198,8 @@
     "testo": "Che dopo devi sciare, eh!",
     "ritmo": 1.08
    }
-  ]
+  ],
+  "forza": 0
  },
  {
   "id": "10-bomba-M1",
@@ -224,7 +233,8 @@
     "ritmo": 0.96,
     "livello": 1.15
    }
-  ]
+  ],
+  "forza": 2
  },
  {
   "id": "10-bomba-M2",
@@ -258,7 +268,8 @@
     "ritmo": 0.96,
     "livello": 1.15
    }
-  ]
+  ],
+  "forza": 2
  },
  {
   "id": "10-bomba-M4",
@@ -292,6 +303,7 @@
     "ritmo": 0.96,
     "livello": 1.15
    }
-  ]
+  ],
+  "forza": 2
  }
 ]

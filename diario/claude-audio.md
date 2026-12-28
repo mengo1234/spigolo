@@ -3,7 +3,7 @@
 Ramo `claude/spigolo-audio`, base 091a19df. Quello che segue è **misurato** in Node, fuori dal gioco. Nessuno ha ancora ascoltato questi suoni in partita: i voti a orecchio li dà Fabio.
 
 ## Da ascoltare
-`prove/ascolto-audio/index.html` (si apre con un doppio clic): quattro confronti prima/dopo della discesa e dieci voci. Delle voci c'è solo la versione attuale: le nuove aspettano il programma per inciderle (sotto).
+`prove/ascolto-audio/index.html` (si apre con un doppio clic): quattro confronti prima/dopo della discesa e dieci voci: nove attuali e nuove affiancate, più Bomba in tre timbri.
 
 ## Censimento
 Voto: solo sulla parte misurabile, 1-10. «Orecchio» è ciò che i numeri non dicono.
@@ -51,15 +51,14 @@ Uscita = livello medio / picco in dB dopo il compressore simulato. Ripetizione: 
 - `node prove/regia-voci.mjs`, `node prove/voci.mjs`, `node prove/identita-voci.mjs`, `node prove/misure-neve.mjs`: riuscite.
 - `prove/spigolo-audio.mjs prima|dopo`: per il Mac. Controllata solo la sintassi, **mai eseguita**: serve un browser. Lascia in `USCITE` i WAV della stessa discesa e di 20 secondi di partita, più un JSON.
 
-## Serve il sì di Fabio: programma per incidere le voci
-Sul PC non c'è: mancano i pacchetti e non ho trovato pesi nelle cartelle controllate (progetti, cache, download, documenti).
-- Nome: Supertonic 3 di Supertone, lo stesso delle voci attuali. Pacchetto Python `supertonic` 1.3.1, con `onnxruntime` e `soundfile`.
-- Dimensione: circa 380 MB di modello (244,7 + 96,7 + 34,7 + 3,5 MiB, da una copia pubblica, non verificata sulla pagina ufficiale), più i pacchetti Python.
-- Fonte: https://huggingface.co/Supertone/supertonic-3
-- Licenza: BigScience Open RAIL-M, uso e distribuzione dell'audio ammessi dichiarando che è artificiale (già scritto in `CREDITI_AUDIO.md`).
-- Alcune copie pubbliche dicono che Supertone sta chiudendo: non verificato. Se è vero conviene conservare una copia del modello.
-- Poi: `python strumenti/incidi-campioni.py <cartella del modello>` crea i file nuovi accanto agli attuali, e la pagina li mostra da sola. Non è mai stato eseguito. Bomba è pronto in tre timbri con una frase scritta solo per scegliere la voce.
-- Limite: un accento romagnolo vero questo modello non lo garantisce. Va giudicato a orecchio.
+## Voci di prova incise (28/12, dopo il sì di Fabio)
+- Supertonic 3 dalla pagina ufficiale di Supertone, versione `3cadd1ee`, licenza Open RAIL-M, circa 401 MB. Dimensioni e impronte dei file grandi verificate. Pacchetto `supertonic` 1.3.1 in un ambiente separato.
+- Tutto fuori dal repository, in `C:/Progetti/Spigolo-dati/supertonic-3`: `modello`, `ambiente` (229 MB), `ciak` (prese grezze).
+- Rifare i campioni: `C:/Progetti/Spigolo-dati/supertonic-3/ambiente/Scripts/python.exe strumenti/incidi-campioni.py C:/Progetti/Spigolo-dati/supertonic-3/modello C:/Progetti/Spigolo-dati/supertonic-3/ciak [id ...]`.
+- Nove battute rifatte con lo stesso timbro: cambiano pause, ritmo e forza. Bomba in tre timbri: M1, M2, M4.
+- Misurato: nessun campione saturo. Prima le nove stavano fra -20,2 e -18,7 dB, ora fra -22,5 (Toni sottovoce) e -16,1 (Milo che urla). L'altezza mediana di Milo sale da 153 a 178 Hz, quella dello speaker da 175 a 216.
+- Da giudicare a orecchio: pronuncia, naturalezza, stacchi fra i pezzi, accento di Bomba. Le code nuove sono corte (20-80 ms contro 80-140): sentire se la fine della parola è tagliata.
+- **Nessuna voce del gioco è cambiata.** Si sostituisce solo dopo la scelta di Fabio.
 
 ## Per le altre chat
 - A aereo: non ho trovato fatti pubblicati nel tuo ramo. Proposta: `vivo.manda('aereo', { fase:'arriva'|'sopra'|'via', x, y, z, v })` a ogni cambio di fase, `vivo.manda('sgancio', { x, y, z })`, `vivo.manda('paracadute', { x, y, z })`, `vivo.manda('pacco', { x, z, esito })`. I suoni li faccio io quando i nomi sono fermi.
@@ -67,4 +66,4 @@ Sul PC non c'è: mancano i pacchetti e non ho trovato pesi nelle cartelle contro
 - A regia: `prove/spigolo-audio.mjs` è pronta per il giro Mac, prima = 091a19df.
 
 ## Resta aperto
-Voci nuove, aereo, yeti, musica, motori, armi e animali. Ascolto in partita di tutto.
+Scelta di Fabio sulle voci, aereo, yeti, musica, motori, armi e animali. Ascolto in partita di tutto.
