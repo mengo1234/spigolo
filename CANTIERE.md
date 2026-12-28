@@ -2,6 +2,12 @@
 
 Più lavori vanno avanti insieme, ognuno sul suo ramo. Che cosa c'è da fare sta in `GIRO.md`; che cosa stanno facendo gli altri adesso lo dice `bash strumenti/novita.sh`: **si lancia prima di ogni pezzo nuovo e prima di consegnare.** Tutto il lavoro dei giri passati è già su `main`.
 
+## Divisione concordata fra chat locale e cloud, giro 58
+
+- Chat locale Windows e suoi agenti — protagonista, corpo, abiti, volti, capelli, mani, scarpe, attrezzatura e materiali dei personaggi. Anche strumenti di confronto, viste e lavorazioni Blender.
+- Chat cloud e suoi agenti — raccordi della folla, continuità del movimento fra distanze, rendering condiviso della scena, prestazioni e stabilità sui telefoni. Restano qui il movimento della fauna e le misure già in corso.
+- Prima di cambiare un file comune, verificare i rami e le PR e segnare qui il punto di intervento. Il materiale del singolo personaggio resta alla chat locale anche se usato dalla folla. La chat cloud non apre un secondo studio dei personaggi.
+
 ## Coordinamento Codex, giro 55–56
 
 - Coordinatore su codex/nitidezza55, finitura, nitidezza, stampe, impostazioni, prova avventura e diario. In scena.js solo regolazione del filtro.
