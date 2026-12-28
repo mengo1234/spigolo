@@ -442,6 +442,13 @@ export class Sciatore {
       this.impugna(i, polso, v, voluta, Math.max(sciolto * (1 - k), molle), p.sede?.appesi ? p.sede.w : molle, punta, p.uovo ?? 0, p.paliAutomatici, !!stretto)
       if (kT(i) > 0.02) this.afferra(i, polso, v, T[i], p); else if (!C && p.appeso?.[i] > 0.02) this.appendi(i, polso, p, limita(p.appeso[i], 0, 1))
       const b = this.bastoni[i], via = C ? C.cadute[i] : 0, appeso = kT(i) > 0.02 || !C && p.appeso?.[i] > 0.02, g = this.guanti[i].mano
+      // Lo sgancio può clonare anche il nastro nascosto per lasciarlo sulla neve.
+      const asola = this.guanti[i].appeso
+      if (!appeso && asola?.visible && A?.tipo === 'tu') {
+        asola.position.set(0, 0, 0)
+        asola.quaternion.identity()
+        asola.scale.y = 1
+      }
       if (A) this.punti.manine[i].copy(g.position)
       this.dita.vuole(i, p.mani?.[i] ?? (kT(i) > 0.3 ? T[i].presa ?? (i ? 'grilletto' : 'canna') : via > 0.3 || C?.nascosta ? (g.position.y < 0.22 ? 'neve' : 'sciolta') : (p.presa?.[i] ?? 0) > 0.4 ? 'sbarra' : appeso ? 'sciolta' : 'bastone'), stretto ? 34 : 12); const q0 = p.sparisce?.[i] ?? 0; this.dita.lacci(i, !via && !C?.nascosta && q0 < 0.5, appeso); b.scale.setScalar(Math.max(1e-4, 1 - q0)) // si ritira nel pugno, e ne rispunta
       if (via > 0) { // il bastone sfuggito resta sulla neve, coricato
@@ -471,9 +478,30 @@ export class Sciatore {
   }
   /** Il bastone lasciato: pende dal polso per il lacciolo e dondola. */
   appendi(i, polso, p, k) {
-    const o = p.dondolo?.[i], l = i ? 1 : -1, cima = polso.clone().add(V(l * 0.03, -0.15, 0.02)), giu = V(l * 0.12 + (o?.x ?? 0) * 0.7, -1, 0.34 + (o?.z ?? 0) * 0.7).normalize(), basso = (0.03 - cima.y) / LUNGA
-    if (giu.y < basso) { const y = Math.max(-1, basso), f = Math.sqrt((1 - y * y) / Math.max(1e-4, giu.x * giu.x + giu.z * giu.z)); giu.set(giu.x * f, y, giu.z * f) }
-    const b = this.bastoni[i]; b.position.lerp(cima, k); b.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), giu), k)
+    const asola = this.atleta?.tipo === 'tu' && this.guanti[i].appeso
+    const o = p.dondolo?.[i], l = i ? 1 : -1, b = this.bastoni[i]
+    // Il centro dell'asola è 165 mm sopra il pugno (mani-addosso.js).
+    // Il pendolo parte dal polso anche quando il puntale arriva alla neve.
+    const sospensione = asola ? .165 : 0
+    const cima = asola ? polso.clone() : polso.clone().add(V(l * .03, -.15, .02))
+    const giu = V(l * .12 + (o?.x ?? 0) * .7, -1, .34 + (o?.z ?? 0) * .7).normalize()
+    const basso = limita((.03 - cima.y) / (LUNGA + sospensione), -1, 1)
+    if (giu.y < basso) {
+      const f = Math.sqrt((1 - basso * basso) / Math.max(1e-4, giu.x * giu.x + giu.z * giu.z))
+      giu.set(giu.x * f, basso, giu.z * f)
+    }
+    b.position.lerp(cima.addScaledVector(giu, sospensione), k)
+    b.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), giu), k)
+    if (!asola) return
+
+    // Mentre la mano si apre o si richiude, il nastro gira sul pomolo.
+    // Adatta la lunghezza visibile senza allargare l'asola né muovere il nodo.
+    const nodo = V(0, .083, .006)
+    const verso = polso.clone().sub(b.position).applyQuaternion(b.quaternion.clone().invert()).sub(nodo)
+    asola.scale.y = limita(verso.length() / (sospensione - nodo.y), .8, 1.3)
+    const asse = V(0, sospensione, .004).sub(nodo).multiply(asola.scale)
+    asola.quaternion.setFromUnitVectors(asse.normalize(), verso.normalize())
+    asola.position.copy(nodo).multiply(asola.scale).applyQuaternion(asola.quaternion).negate().add(nodo)
   }
 
   /** La mano senza niente dentro: dritta sull'avambraccio, col pollice verso `verso`. k quanto, cade: da quanti secondi ha lasciato il bastone. */
