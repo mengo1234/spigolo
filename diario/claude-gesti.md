@@ -1,0 +1,40 @@
+# Gesti · tema S · claude/spigolo-gesti
+
+## Che cosa c'è
+- `src/gesti-vivi.js`: il motore. Ogni parte del corpo sa posizione, velocità e accelerazione; ogni gesto nuovo parte da lì, anche a metà di un altro. Braccio, avambraccio, polso e dita partono e arrivano in fila. Dentro ci sono riposi, colpi, vezzi, ascolto, attesa e il carattere di ogni persona (`INDOLI`).
+- `src/gesti-parola.js`: legge la battuta (italiano e tedesco), trova accenti, frasi e senso delle parole. Pochi gesti, la mano arriva sull'accento. I tempi vengono da `labbra(detto)`, gli stessi della bocca.
+- `src/attori.js`, `src/corpo-attore.js`: collegati. Peso che passa da una gamba all'altra coi piedi fermi, spalle che salgono, palmi, dita, busto che accompagna lo sguardo lontano, passaggio morbido fra stare fermi e sciare, cose lasciate e prese in 0,36 s.
+- `prove/gesti-vivi.mjs` (Node, 27 s, scheletro vero) e `prove/spigolo-gesti.mjs prima|dopo` (partita).
+
+## Misure (stesso copione, 16 interruzioni)
+| | prima | dopo |
+|---|---|---|
+| strappo più grande in un quadro, a 120 quadri | 6,00 m/s | 0,61 m/s (0,40 con la riga di `atleta.js` qui sotto) |
+| quanto dello strappo resta passando da 30 a 120 quadri (0,25 = liscio) | 0,91 | 0,40 (0,26 con quella riga) |
+| stesso dialogo a 30 e 120 quadri, distanza massima | 53 cm | 9 cm |
+| piedi che scivolano | 0,02 cm | 0,11 cm |
+| attesa di 90 s: somiglianza con sé stessi | 0,99 | 0,70 |
+| attesa: due vicini insieme (1 = gemelli) | 1,00 | 0,38 |
+| gesti a testa in 90 s di attesa | 0 | 7–14 |
+| mani prima dell'accento, rispetto alla media | 0,70 | 1,42 |
+| la stessa frase due volte: mani lontane fra loro | 3 cm | 12 cm |
+| cenni di chi ascolta in 27 s | 0 | 16 |
+
+## Agganci chiesti
+**A chi tiene `atleta.js` (regia decide):** riga 424, la clavicola salta di 5 mm quando il braccio passa la quota del riposo (0,24 da una parte, 0,20 dall'altra). Provato su una copia, basta: `Q().slerp(giro, 0.24 + 0.16 * limita(alzato, 0, 1.2) ** 2 / 1.2)`.
+
+**A trama / regia, `palco.js`, `inPiedi`:** chi gioca oggi sta immobile mentre parla. `import { Tuo } from './gesti-vivi.js'` e, al posto del `return` finale:
+```js
+const D = this.H.dialogo, R = D?.riga, C = R && D.persone[R.chi], mia = R?.chi === 'bomba' ? R : null
+return (this.tuo ??= new Tuo('bomba')).posa(p, e, dt, { detto: mia, riga: C?.detto && { detto: C.detto, voce: null, x: C.x, z: C.z }, tocca: !!D?.scelta, neutre: BRACCIA })
+```
+e in `fotogramma`, prima di `this.compagnia.passo`: `this.compagnia.voceTua = H.dialogo?.riga?.chi === 'bomba' ? H.dialogo.riga : null`, così chi sta davanti a Bomba lo ascolta.
+
+**A Codex locale, `movimenti.js` (`codex/mondo-rifugi`):** chi chiacchiera cambia turno sempre ogni 4,5 secondi esatti. `import { turno } from './gesti-vivi.js'`; in `AZIONI.parla` `fase = turno(t, c.s)` al posto di `t * .11 + c.s * .31`; in `AZIONI.siede` `fase = turno(t, c.s, .09)` al posto di `t * .09 + c.s * .4`. `conversazione(c, B, m, fase)` non cambia. I turni vanno da 2 a 11 secondi, sempre in avanti.
+
+**A parlato:** `attori.js` guarda `this.bocca`: se c'è, i miei cenni sugli accenti tacciono e restano i vostri (`cenno`). Se offrite gli accenti misurati sull'audio, li leggo volentieri: `accenti(detto)` → `[{ u: 0..1, peso }]`.
+
+## Limiti
+- La folla dei rifugi e delle code cambia solo con l'aggancio di `movimenti.js`: è di un'altra chat.
+- Chi cade e si rialza passa ancora di colpo dalla posa della caduta a quella in piedi: tema cadute.
+- `sguardo-gente.js` non è stato toccato.
