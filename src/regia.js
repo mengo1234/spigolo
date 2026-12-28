@@ -9,7 +9,7 @@ const V = () => new THREE.Vector3(), A = V(), B = V(), P = V(), M = V(), L = V()
 
 export class Regia {
   constructor(dove = document.getElementById('sci')) {
-    this.box = el('div'); this.box.id = 'dialogo'; this.box.setAttribute('aria-live', 'polite'); this.box.append(el('div', 'ombra'), (this.r = el('div', 'riga', '<b></b><span></span>')), (this.attesa = el('div', 'attesa', '<i></i>')), (this.s = el('div', 'scelte')))
+    this.box = el('div'); this.box.id = 'dialogo'; this.box.setAttribute('aria-live', 'polite'); globalThis.ResizeObserver && queueMicrotask(() => new ResizeObserver(() => this.r.offsetHeight && document.body.style.setProperty('--h-radio', `${this.r.offsetHeight}px`)).observe(this.r)); this.box.append(el('div', 'ombra'), (this.r = el('div', 'riga', '<b></b><span></span>')), (this.attesa = el('div', 'attesa', '<i></i>')), (this.s = el('div', 'scelte')))
     this.compito = el('div', '', '<svg class="ico"></svg><b></b><span class="quanto"><i></i></span><button aria-label="Lascia la missione">✕</button>'); this.compito.id = 'impresa'
     this.lampo = el('div'); this.lampo.id = 'lampo'; this.buio = el('div'); this.buio.id = 'buio'; dove.append(this.compito, this.box, this.lampo, this.buio)
     this.compito.lastChild.onclick = () => this.lascia?.(); this.t = 0; this.scatto = 0
