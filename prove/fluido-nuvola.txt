@@ -1,10 +1,10 @@
-# l'ombra di chi scia: c'è prima di cucire, dopo, e tornando indietro?
+# programmi cuciti senza copie e senza parti morte: quanto si accorciano le fermate, e l'immagine
 # apre leggera
 G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1280x720 LIVELLO=leggera APRE=leggera
 due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
 case $GRUPPO in
-1) POSTI=festa due $G ombratuta x;;
-2) POSTI=saxner due $G ombratuta x;;
-3) POSTI=stazione due $G ombratuta x;;
-4) export LIVELLO=media APRE=media; POSTI=festa due $G ombratuta x;;
+1) POSTI=festa due $G fusione x;;
+2) export LIVELLO=alta APRE=alta; POSTI=stazione due $G fusione x;;
+3) export LIVELLO=media; POSTI=stazione due $G fusione x;;
+4) export MISURA=1920x1080; POSTI=saxner,stazione,festa FUSIONE=1 $G libero x || echo "■ non riuscita";;
 esac

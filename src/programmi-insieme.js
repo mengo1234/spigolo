@@ -63,15 +63,47 @@ export function leggi(vertici, punti) {
   ;[v, S] = dichiarati(v, 'uniform', /sampler/);[f, Z] = dichiarati(f, 'uniform', /sampler/)
   return { v, f, attributi: A, passa: V, immaginiV: S, immaginiF: Z, est, butta: /\bdiscard\b/.test(f), fondo: /\bgl_FragDepth\b/.test(f) }
 }
-/** Tutti i nomi suoi prendono un marchio; quelli in comune no. */
-export function marca(testo, k, comuni) {
-  const T = testo.match(PEZZI), macro = new Set([...testo.matchAll(/^#define (\w+)/gm)].map((m) => m[1])), strutture = new Set(); let out = '', prima = '', dentro = 0, attesa = false
+/** Il testo diviso nelle cose dichiarate in cima (funzioni, strutture, costanti, #define…): `nomi` che cosa dichiara, `usa` che cosa nomina, `tieni` se non si può né togliere né spartire. */
+export function pezzi(testo) {
+  const out = []; let da = 0, graffe = 0, tonde = 0, tonda = false, dentro = false
+  const chiudi = (a) => { const t = testo.slice(da, a); da = a; if (t.trim()) out.push(voce(t.trim(), dentro)); graffe = tonde = 0; tonda = dentro = false }
+  for (let i = 0; i < testo.length; i++) {
+    const c = testo[i]
+    if (c === '#') { const f = testo.indexOf('\n', i), fine = f < 0 ? testo.length : f; if (!graffe && !tonde && !testo.slice(da, i).trim()) { da = i; chiudi(fine) } else dentro = true; i = fine - 1; continue }
+    if (c === '(') tonde++; else if (c === ')') { tonde--; tonda = true } else if (c === '{') { if (!graffe++) tonda &&= /\)\s*$/.test(testo.slice(da, i)) } else if (c === '}') { if (!--graffe && tonda) chiudi(i + 1) } else if (c === ';' && !graffe && !tonde) chiudi(i + 1)
+  }
+  chiudi(testo.length); return out
+}
+function voce(t, dentro) {
+  const usa = new Set(); let prima = ''; for (const q of t.match(PEZZI)) { if (NOME.test(q) && prima !== '.' && !fissa(q)) usa.add(q); if (!/^\s/.test(q)) prima = q }
+  const v = { t, nomi: [], usa, tieni: dentro, suo: dentro }; let m
+  if ((m = t.match(/^#define (\w+)/))) v.nomi = [m[1]]
+  else if (t[0] === '#' || /^precision\b/.test(t)) v.tieni = v.suo = true
+  else if ((m = t.match(/^struct\s+(\w+)\s*\{[^{}]*\}\s*;$/))) v.nomi = [m[1]]
+  else if ((m = t.match(/^(?:(?:const|highp|mediump|lowp)\s+)*\w+\s+(\w+)\s*\([^{}]*\)\s*(?:\{[\s\S]*\}|;)$/)) && !/^(?:uniform|const)\b/.test(t)) v.nomi = [m[1]]
+  else if (/^[\w\s]+[^{}]*;$/.test(t)) { // variabili: anche più d'una, con o senza valore
+    let g = 0, x = ''; const L = []; for (const c of t.slice(0, -1)) { if (c === '(' || c === '[') g++; if (c === ')' || c === ']') g--; if (c === ',' && !g) { L.push(x); x = '' } else x += c } L.push(x)
+    v.nomi = L.map((q) => q.split('=')[0].replace(/\[[^\]]*\]/g, '').trim().match(/(\w+)$/)?.[1]); v.suo ||= !/^const\b/.test(t); if (v.nomi.some((n) => !n)) v.tieni = v.suo = true // solo le costanti si possono spartire: ogni programma ha i suoi valori
+  } else v.tieni = v.suo = true
+  return v
+}
+/** Quello che non si raggiunge da main si toglie: la scheda lo leggeva per buttarlo. `chiave(n)` dice che cos'è il nome n con tutto quello che usa, '' se è solo di questo programma. */
+export function asciuga(testo, comuni) {
+  const P = pezzi(testo), di = new Map(), vivi = new Set(), coda = ['main']; for (const v of P) { for (const n of v.nomi) { if (!di.has(n)) di.set(n, []); di.get(n).push(v) } if (v.tieni) coda.push(...v.usa) }
+  while (coda.length) { const n = coda.pop(); if (vivi.has(n)) continue; vivi.add(n); for (const v of di.get(n) ?? []) for (const u of v.usa) if (!vivi.has(u)) coda.push(u) }
+  const voci = P.filter((v) => v.tieni || v.nomi.some((n) => vivi.has(n))); for (const v of voci) for (const n of v.nomi) vivi.add(n)
+  const giri = new Map(), chiusi = (n) => { if (giri.has(n)) return giri.get(n); const S = new Set(), Q = [n]; let suo = false; while (Q.length) { const x = Q.pop(); if (S.has(x)) continue; S.add(x); for (const v of di.get(x) ?? []) { if (v.suo) suo = true; Q.push(...v.usa) } } const k = suo || n === 'main' ? '' : [...S].filter((x) => di.has(x) || comuni.has(x)).sort().map((x) => `${x}${comuni.get(x) ?? ''}{${(di.get(x) ?? []).map((v) => v.t.replace(/\s+/g, ' ')).join('|')}}`).join('\n'); giri.set(n, k); return k }
+  return { voci, chiave: (n) => (di.has(n) ? chiusi(n) : '') }
+}
+/** Tutti i nomi suoi prendono un marchio; quelli in comune no. `segno(n)`: il marchio di chi è spartito. */
+export function marca(testo, k, comuni, segno = () => null, noto = testo) {
+  const T = testo.match(PEZZI) ?? [], macro = new Set([...noto.matchAll(/^#define (\w+)/gm)].map((m) => m[1])), strutture = new Set([...noto.matchAll(/\bstruct\s+(\w+)/g)].map((m) => m[1])); let out = '', prima = '', dentro = 0, attesa = false
   for (const t of T) {
     if (NOME.test(t)) {
       if (attesa === 'nome') { strutture.add(t); attesa = 'graffa' }
       if (t === 'struct') attesa = 'nome'
       const campo = prima === '.' || (dentro && !strutture.has(t) && attesa === false && !macro.has(t)) // dentro una struttura restano com'erano i nomi dei campi, non le misure scritte coi #define
-      out += fissa(t) || campo || comuni.has(t) ? t : `${t}zq${k}`
+      out += fissa(t) || campo || comuni.has(t) ? t : `${t}zq${segno(t) ?? k}`
     } else { out += t; if (t === '{') { if (attesa) { dentro = 1; attesa = false } else if (dentro) dentro++ } else if (t === '}' && dentro) dentro-- }
     if (!/^\s/.test(t)) prima = t
   }
@@ -95,7 +127,14 @@ export function cuci(L) {
   for (const [n, d] of IV) if (IF.has(n) && IF.get(n) !== d) throw new Error('immagini diverse: ' + n)
   const est = [...new Set(L.flatMap((p) => [...p.est]))].join('\n'), base = '#version 300 es\n' + est + '\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp samplerCube;\nprecision highp sampler3D;\nprecision highp sampler2DArray;\nprecision highp sampler2DShadow;\nprecision highp samplerCubeShadow;\nprecision highp sampler2DArrayShadow;\nprecision highp isampler2D;\nprecision highp usampler2D;\nuniform highp int qualeProgramma;\n'
   const fine = `\nvoid main() { ${L.map((_, k) => `${k ? 'else ' : ''}${k < L.length - 1 ? `if ( qualeProgramma == ${k} ) ` : ''}mainzq${k}();`).join(' ')} }\n`
-  const corpo = (che) => L.map((p, k) => { const V = che === 'v', c = new Set([...p.passa.keys(), ...(V ? [...p.attributi.keys(), ...p.immaginiV.keys()] : p.immaginiF.keys())]); return marca(p[che], k, c) }).join('\n')
+  const corpo = (che) => { // le funzioni e le costanti identiche, con identico tutto quello che usano, si scrivono una volta sola: prima ogni programma portava la sua copia di mezzo three.js
+    const V = che === 'v', C = L.map((p) => new Map([...p.passa, ...(V ? [...p.attributi, ...p.immaginiV] : p.immaginiF)])), Q = L.map((p, k) => (p.asciutti ??= {})[che] ??= asciuga(p[che], C[k])), quanti = new Map(), numeri = new Map(), fatti = new Set()
+    for (const q of Q) for (const c of new Set(q.voci.flatMap((v) => v.nomi.map(q.chiave)))) if (c) quanti.set(c, (quanti.get(c) ?? 0) + 1)
+    const numero = (c) => { if (!c || quanti.get(c) < 2) return null; if (!numeri.has(c)) numeri.set(c, numeri.size); return `c${numeri.get(c)}` }
+    return L.map((p, k) => { const q = Q[k], miei = new Map(), segno = (n) => { if (!miei.has(n)) miei.set(n, numero(q.chiave(n))); return miei.get(n) }
+      const T = q.voci.filter((v) => { const s = v.nomi.length ? v.nomi.map(segno) : [null]; if (s.includes(null)) return true; return !s.every((x) => fatti.has(x)) });
+      const t = marca(T.map((v) => v.t).join('\n'), k, new Set(C[k].keys()), segno, p[che]); for (const v of T) for (const n of v.nomi) if (segno(n)) fatti.add(segno(n)); return t }).join('\n')
+  }
   const v = `${base}${messi(A.values(), 'in')}\n${messi(V.values(), 'out')}\n${messi(IV.values(), 'uniform')}\n${corpo('v')}${fine}`, f = `${base}layout(location = 0) out highp vec4 pc_fragColor;\n${messi(V.values(), 'in')}\n${messi(IF.values(), 'uniform')}\n${corpo('f')}${fine}`
   return { v, f, attributi: A, immagini: new Map([...IV, ...IF]), quanteF: IF.size, quantiPassa: V.size, nome: (k, n) => { const b = n.match(/^\w+/)[0]; return L[k].immaginiF.has(b) || L[k].immaginiV.has(b) ? n : `${b}zq${k}${n.slice(b.length)}` } }
 }
