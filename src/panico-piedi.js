@@ -235,8 +235,10 @@ function fermo(P, p, dt) {
 /** Si torna a camminare verso il proprio posto, per una strada vera. */
 function torna(P, p, dt) {
   const { corpo: c, m, gruppo: g } = p, F = p.fuga ?? (p.fuga = {}), Q = P.casaDi(p), lontana = Math.hypot(Q.x - c.x, Q.z - c.z); m.basso = m.copre = m.indietro = m.incia = m.scossa = 0; F.spinta = undefined; p.compagno = null
+  if (P.t > (F.guardo ?? 0)) { if (F.guardo && lontana > 3 && lontana > F.mancava - 2) F.cercata = false; F.guardo = P.t + 6; F.mancava = lontana } // sei secondi senza avvicinarsi: di lì non si passa, si cerca un'altra strada
   if (!F.cercata && lontana > 3 && g.campo) { F.cercata = true; F.strada = g.campo.strada(c.x, c.z, Q.x, Q.z, { x: 1e6, z: 1e6 }, 2600); F.k = 0 }
   let { x, z } = Q; const V = F.strada; if (V && lontana > 2.4) { while (F.k < V.length - 1 && Math.hypot(V[F.k][0] - c.x, V[F.k][1] - c.z) < .7) F.k++; if (F.k < V.length - 1) [x, z] = V[F.k] }
-  P.versoPunto(p, x, z, p.zoppo ? 1.2 : vecchio(p) ? 1.15 : 1.45 + .35 * ((p.seme * 13 % 10) / 10), dt, lontana < 2.4); AZIONI.cammina(c, p.t, m); if (lontana < .3 || p.tf > 60) { p.fuga = null; p.tiene = null; p.aCasa() }
+  P.versoPunto(p, x, z, p.zoppo ? 1.2 : vecchio(p) ? 1.15 : 1.45 + .35 * ((p.seme * 13 % 10) / 10) + .4 * liscio(5, 14, lontana), dt, lontana < 2.4); AZIONI.cammina(c, p.t, m); if (lontana < .3 || p.tf > (p.davanti && p.dist < 70 ? 120 : 60)) { // al suo posto di colpo solo se non lo si vede
+    p.fuga = null; p.tiene = null; p.aCasa() }
 }
 function aiuta(P, p, dt) { P.soccorri(p, dt); if (p.reaz === 'fugge' && p.fuga) { p.fuga.t = 0; p.fuga.strada = null; p.fuga.prove = 1 } }
