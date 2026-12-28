@@ -70,8 +70,10 @@ export function prevedi(q, soffio, quota) {
   const p = new Pacco({ x: q.x, y: q.y, z: q.z, vx: q.vx, vy: q.vy, vz: q.vz }); for (let i = 0; i < 1800 && !p.terra; i++) p.uno(1 / 30, soffio, quota); return p
 }
 /** Il punto del lancio che porta sulla meta, e la rotta che ci passa. */
-export function piano(quota, meta, dir, lato, soffio) {
+export function piano(...q) { const G = pianoPiano(...q); let r = G.next(); while (!r.done) r = G.next(); return r.value }
+/** Lo stesso, un pezzo per volta: chi gioca non deve accorgersene. */
+export function* pianoPiano(quota, meta, dir, lato, soffio) {
   let x = meta.x - sin(dir) * 30, z = meta.z - cos(dir) * 30, R = null; const base = quota(meta.x, meta.z)
-  for (let i = 0; i < 4; i++) { R = rotta(quota, x, z, dir, lato, base); const p = prevedi(R.a(0, {}), soffio, quota), ex = p.x - meta.x, ez = p.z - meta.z; if (hypot(ex, ez) < 1.5) return Object.assign(R, { errore: hypot(ex, ez), dura: p.t }); x -= ex; z -= ez }
+  for (let i = 0; i < 4; i++) { yield; R = rotta(quota, x, z, dir, lato, base); yield; const p = prevedi(R.a(0, {}), soffio, quota), ex = p.x - meta.x, ez = p.z - meta.z; if (hypot(ex, ez) < 1.5) return Object.assign(R, { errore: hypot(ex, ez), dura: p.t }); x -= ex; z -= ez }
   return Object.assign(R, { errore: 9, dura: 0 })
 }

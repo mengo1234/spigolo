@@ -1,8 +1,8 @@
 // La fiaccolata senza nessuno: all'imbrunire nove lanterne su slittini scendono in fila per la pista. Chi resta nella scia le accende una a una; in fondo salgono in cielo.
 // Se le accendi tutte, lassù si mettono a stella. Se tiri dritto, scendono lo stesso e in cielo ne vanno tre. Fatto «fiaccolata»: { stato: 'parte'|'accesa'|'vola', n, x, y, z, premio }.
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { conCalma, pezzo } from './scolpito.js'
+import { conCalma } from './scolpito.js'
+import { asta, cuci, di, maglia, scatola } from './aereo-materia.js'
 import * as F from './strane-forme.js'
 import { limita, liscio } from './aereo-volo.js'
 const { PI, sin, cos, hypot, min, max } = Math
@@ -28,11 +28,11 @@ export class Lanterne {
       if (this.s > this.fine) { this.stato = 'vola'; this.t = 0; const p = this.P[0], D = hypot(p.x - d.x, p.z - d.z), a = this.P.length; this.da = this.P.map((q) => ({ ...q })); this.centro = [this.P[a >> 1].x, this.P[a >> 1].y, this.P[a >> 1].z]; this.dici('vola', { dist: D, premio: this.n > LANTERNE.accese && D < 160 ? (this.n - LANTERNE.accese) * 2 + (this.n === LANTERNE.quante ? 12 : 0) : 0 }) }
     } else if (this.stato === 'vola') {
       const w = R.soffio(this.centro[0], this.centro[2], 20), wx = w[0] * 0.3, wz = w[2] * 0.3, t = this.t, tutte = this.n === LANTERNE.quante, u = tutte ? liscio(5, 13, t) : 0, fx = d.x - this.centro[0], fz = d.z - this.centro[2], l = hypot(fx, fz) || 1; this.verso ??= [fz / l, -fx / l]
-      this.P.forEach((p, i) => { if (i >= this.n) { p.luce *= 1 - min(1, dt); return } const q = this.da[i], e = max(0, t - i * 0.5), su = 1.15 * e * liscio(0, 3, e), a = i ? (i - 1) / 8 * 2 * PI : 0, r = i ? (i % 2 ? 5.5 : 2.6) : 0, L = r * sin(a) * 1.4, H = 24 + t * 0.55 + r * cos(a) * 1.4; p.x = q.x + wx * e * (1 - u) + (this.centro[0] + wx * t + this.verso[0] * L - q.x) * u; p.z = q.z + wz * e * (1 - u) + (this.centro[2] + wz * t + this.verso[1] * L - q.z) * u; p.y = q.y + su * (1 - u) + (this.centro[1] + H - q.y) * u; p.luce = 1 - liscio(34, 42, t) })
+      this.P.forEach((p, i) => { if (i >= this.n) { p.luce *= 1 - min(1, dt); return } const q = this.da[i], e = max(0, t - i * 0.5), su = 1.15 * e * liscio(0, 3, e), a = i ? (i - 1) / 8 * 2 * PI : 0, r = i ? (i % 2 ? 6 : 2) : 0, L = r * sin(a) * 1.4, H = 24 + t * 0.55 + r * cos(a) * 1.4; p.x = q.x + wx * e * (1 - u) + (this.centro[0] + wx * t + this.verso[0] * L - q.x) * u; p.z = q.z + wz * e * (1 - u) + (this.centro[2] + wz * t + this.verso[1] * L - q.z) * u; p.y = q.y + su * (1 - u) + (this.centro[1] + H - q.y) * u; p.luce = 1 - liscio(34, 42, t) })
       if (t > 42) this.chiudi()
     }
   }
-  crea() { const { R } = this, m = F.materiale('liscia'); this.g = new THREE.Group(); this.g.name = 'fiaccolata'; this.g.userData.senzaPiede = true; this.L = Array.from({ length: LANTERNE.quante }, () => { const c = new THREE.Group(), l = new THREE.Mesh(F.lanterna(), F.materiale('liscia', { acceso: 1 })), s = new THREE.Mesh(slitta(), m), a = F.alone('#ffa24a', 4.2), t = F.alone('#ff9a40', 6); l.position.y = 0.26; a.position.y = 0.7; t.position.y = 0.1; t.scale.set(6, 1.6, 1); s.castShadow = l.castShadow = true; c.add(l, s, a, t); this.g.add(c); return { c, l, s, a, t } }); R.scena.add(this.g) }
+  crea() { const { R } = this; this.g = new THREE.Group(); this.g.name = 'fiaccolata'; this.g.userData.senzaPiede = true; this.L = Array.from({ length: LANTERNE.quante }, () => { const c = new THREE.Group(), l = new THREE.Mesh(F.lanterna(), F.materiale('liscia', { acceso: 1 })), s = maglia(slitta()), a = F.alone('#ffa24a', 4.2), t = F.alone('#ff9a40', 6); l.position.y = 0.26; a.position.y = 0.7; t.position.y = 0.1; t.scale.set(6, 1.6, 1); l.castShadow = true; c.add(l, s, a, t); this.g.add(c); return { c, l, s, a, t } }); R.scena.add(this.g) }
   disegna(dt, camera) {
     if (this.stato === 'no') { if (this.g) this.g.visible = false; return } if (!this.g) this.crea(); this.g.visible = true; const vola = this.stato === 'vola', t = this.R.t ?? this.t
     this.P.forEach((p, i) => { const { c, l, s, a, t: terra } = this.L[i]; c.position.set(p.x, p.y, p.z); c.rotation.y = p.giro; const su = vola && i < this.n, tremola = 1 + 0.10 * sin(this.t * 11 + i * 3) + 0.06 * sin(this.t * 23 + i); l.material.userData.U.uAcceso.value = p.luce * tremola; l.rotation.z = 0.07 * sin(this.t * 2.2 + i); s.visible = !su; if (su) l.position.y = 0.26; a.material.opacity = p.luce * tremola * 0.75; a.scale.setScalar(4.2 + (su ? 2 : 0)); terra.visible = !su; terra.material.opacity = 0.35 * p.luce; c.visible = !(su && p.luce < 0.02) })
@@ -40,4 +40,11 @@ export class Lanterne {
   }
   chiudi() { this.stato = 'no'; this.verso = null; if (this.g) this.g.visible = false }
 }
-const slitta = conCalma(() => { const P = [], L = '#8c6238', q = (w, h, d, x, y, z, a = 0, c = L) => P.push(pezzo(new THREE.BoxGeometry(w, h, d), c, 0, 0, [x, y, z], [a, 0, 0])); for (const l of [-1, 1]) { q(0.05, 0.05, 1.0, l * 0.26, 0.04, -0.05); q(0.05, 0.05, 0.32, l * 0.26, 0.12, 0.56, -0.6); q(0.04, 0.16, 0.04, l * 0.26, 0.12, 0.25); q(0.04, 0.16, 0.04, l * 0.26, 0.12, -0.35) } for (let i = 0; i < 4; i++) q(0.62, 0.03, 0.17, 0, 0.21, -0.36 + i * 0.22, 0, '#b98a56'); return mergeGeometries(P) })
+/** Uno slittino di frassino: pattini curvati col ferro sotto, traverse, assicelle con un po' di neve, la corda per tirarlo. */
+const slitta = conCalma(() => {
+  const P = [], F2 = '#a8733f'; for (const l of [-1, 1]) {
+    const Q = []; for (let i = 0; i <= 12; i++) { const u = i / 12; Q.push([l * (0.26 - 0.03 * max(0, u - 0.7)), 0.045 + 0.26 * max(0, u - 0.66) ** 1.7 / 0.16, -0.55 + 1.24 * u]) } di('legno'); for (let i = 0; i < 12; i++) P.push(asta(Q[i], Q[i + 1], 0.024, F2, 1, 8)); di('zinco'); for (let i = 0; i < 11; i++) P.push(asta([Q[i][0], Q[i][1] - 0.026, Q[i][2]], [Q[i + 1][0], Q[i + 1][1] - 0.026, Q[i + 1][2]], 0.008, '#aeb5ba', 1, 5))
+    di('legno'); for (const z of [0.25, -0.35]) P.push(asta([l * 0.26, 0.05, z], [l * 0.23, 0.20, z], 0.018, F2, 1, 8)); di('corda'); P.push(asta([l * 0.25, 0.27, 0.68], [0, 0.17, 0.98], 0.008, '#c23a2e', 1, 6))
+  }
+  di('legno'); for (const z of [0.25, -0.35]) P.push(scatola(0.52, 0.03, 0.04, F2, [0, 0.185, z])); di('legno', 0.45); for (let i = 0; i < 5; i++) P.push(scatola(0.095, 0.018, 0.98, i % 2 ? '#c08f58' : '#cb9c66', [-0.23 + i * 0.115, 0.21, -0.05], [0, 0, 0], 0.006)); return cuci(P)
+})

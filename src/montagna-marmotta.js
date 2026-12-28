@@ -2,10 +2,10 @@
 // Rimbalza sopra la gente, non la travolge: è piena d'aria. Fatto «marmotta»: { stato: 'scappa'|'passa'|'presa'|'impigliata'|'trovata', x, y, z, vx, vy, vz, premio }.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { bastone, conCalma, pezzo, scolpisci, uovo } from './scolpito.js'
-import { materiale } from './strane-forme.js'
+import { bastone, scolpisci, uovo } from './scolpito.js'
+import { aFette, anelloDi, cuci, di, maglia, palla, pezzo, tondo, vestita } from './aereo-materia.js'
 import { limita, liscio } from './aereo-volo.js'
-const { PI, sin, cos, hypot, min, max } = Math, RAGGIO = 1.65, G = 5.2, Q = new THREE.Quaternion(), W = new THREE.Vector3()
+const { PI, sin, cos, hypot, min, max } = Math, RAGGIO = 1.65, G = 5.2, Q = new THREE.Quaternion(), W = new THREE.Vector3(), ALTO = new THREE.Vector3(0, 1, 0)
 
 /** Solo numeri: una palla leggera che scende lungo una pista, spinta dal vento. */
 export class Gonfia {
@@ -46,20 +46,40 @@ export class Marmotta {
   }
   /** Dove resta impigliata: sull'orlo della pista, non in mezzo. */
   bordo(p) { const { M } = this.R, o = {}; for (let r = 0; r < 40; r += 3) for (const l of [-1, 1]) { this.R.vie.punto(p.v, min(p.s, p.v.lunga - 3), l * (p.v.w / 2 + r), o); if (M.piste.vicina(o.x, o.z, {}).margine < -1 && !M.urto(o.x, o.z)) return { x: o.x, z: o.z } } return { x: p.x, z: p.z } }
-  crea() { this.g = new THREE.Group(); this.g.name = 'marmotta-gonfiabile'; this.g.userData.inAria = true; this.dentro = new THREE.Mesh(forma(), materiale('liscia')); this.dentro.castShadow = this.dentro.receiveShadow = true; this.g.add(this.dentro); this.R.scena.add(this.g); this.gira = new THREE.Quaternion() }
+  crea() { this.g = new THREE.Group(); this.g.name = 'marmotta-gonfiabile'; this.g.userData.inAria = true; this.dentro = maglia(forma()); this.dentro.frustumCulled = false; this.molle = { c: 0, vc: 0, a: 0, va: 0 }; this.g.add(this.dentro); this.R.scena.add(this.g); this.gira = new THREE.Quaternion() }
   disegna(dt, camera) {
     const p = this.p, s = this.pelle, q = p ?? s; if (!q) { if (this.g) this.g.visible = false; return } if (!this.g) this.crea(); const g = this.g, D = hypot(q.x - camera.position.x, q.z - camera.position.z); g.visible = D < 700; if (!g.visible) return
-    if (p) { const v = hypot(p.vx, p.vz) || 1; W.set(p.vz / v, 0, -p.vx / v); this.gira.premultiply(Q.setFromAxisAngle(W, (this.stato === 'fischia' ? 9 : v / RAGGIO * 0.55) * dt)); this.dentro.quaternion.copy(this.gira); g.rotation.set(0, 0, 0); g.position.set(p.x, p.y, p.z); const u = this.stato === 'fischia' ? 1 - 0.72 * this.vuoto : 1, c = p.schiaccia; g.scale.set(u * (1 + 0.16 * c), u * (1 - 0.24 * c), u * (1 + 0.16 * c)); if (p.tocco) { p.tocco = false; if (D < 120) for (let i = 0; i < 14; i++) { const a = i / 14 * 2 * PI; this.R.polvere?.lancia(p.x + sin(a), p.y - RAGGIO + 0.1, p.z + cos(a), sin(a) * 2.5, 1 + this.R.caso() * 1.5, cos(a) * 2.5, 0.3) } } }
-    else { g.position.set(s.x, this.R.M.altezza(s.x, s.z) + 0.10, s.z); g.rotation.set(0, s.giro, 0); g.scale.set(1.25, 0.11, 1.15); this.dentro.quaternion.setFromAxisAngle(W.set(1, 0, 0), -1.35) }
+    if (p) { const v = hypot(p.vx, p.vz) || 1; W.set(p.vz / v, 0, -p.vx / v); this.gira.premultiply(Q.setFromAxisAngle(W, (this.stato === 'fischia' ? 9 : v / RAGGIO * 0.55) * dt)); this.dentro.quaternion.copy(this.gira); g.rotation.set(0, 0, 0); g.position.set(p.x, p.y, p.z); 
+      // piena d'aria: la botta la schiaccia, poi trema come un palloncino; zampe, testa e coda restano indietro e tornano
+      const S = this.molle, I = this.dentro.morphTargetInfluences, h = min(0.033, dt), via = this.stato === 'fischia'; if (p.tocco) { S.vc += 5.5 * p.schiaccia; S.va += 7 * p.schiaccia }
+      S.vc += (-150 * S.c - 6.5 * S.vc) * h; S.c += S.vc * h; S.va += (-70 * S.a - 4 * S.va + (via ? 30 * sin(this.t * 38) : 0)) * h; S.a += S.va * h; const c = max(-0.5, min(1, S.c)), aria = max(-0.25, min(0.35, p.vy * 0.03)); g.scale.set(1 + 0.30 * c - 0.10 * aria, 1 - 0.40 * c + 0.18 * aria, 1 + 0.30 * c - 0.10 * aria)
+      I[0] = via ? liscio(0.05, 1, this.vuoto) : 0; I[1] = max(-1.2, min(1.2, S.a * 1.6 + 0.18 * sin(p.t * 6)))
+      if (p.tocco) { p.tocco = false; if (D < 120) for (let i = 0; i < 14; i++) { const a = i / 14 * 2 * PI; this.R.polvere?.lancia(p.x + sin(a), p.y - RAGGIO + 0.1, p.z + cos(a), sin(a) * 2.5, 1 + this.R.caso() * 1.5, cos(a) * 2.5, 0.3) } } }
+    else { // distesa sulla schiena, floscia, stesa sul pendio
+      const I = this.dentro.morphTargetInfluences, A = this.R.M, e = 1.1; I[0] = 1; I[1] = 0; g.position.set(s.x, A.altezza(s.x, s.z) + 0.06, s.z); g.scale.set(1, 1, 1)
+      W.set(A.altezza(s.x - e, s.z) - A.altezza(s.x + e, s.z), 2 * e, A.altezza(s.x, s.z - e) - A.altezza(s.x, s.z + e)).normalize(); g.quaternion.setFromUnitVectors(ALTO, W).multiply(Q.setFromAxisAngle(ALTO, s.giro)); this.dentro.quaternion.setFromAxisAngle(W.set(1, 0, 0), -PI / 2)
+    }
   }
   chiudi() { this.stato = 'no'; this.p = null; if (this.g) this.g.visible = false }
   salva() { const s = this.pelle; return s ? { x: +s.x.toFixed(2), z: +s.z.toFixed(2), giro: +s.giro.toFixed(2), eta: Math.round(s.eta), trovata: s.trovata } : null }
   riprendi(q) { if (Number.isFinite(q?.x) && Number.isFinite(q?.z) && q.eta < 700 && !this.R.M.urto(q.x, q.z)) this.pelle = { x: q.x, z: q.z, giro: +q.giro || 0, eta: +q.eta || 0, trovata: !!q.trovata } }
 }
-const forma = conCalma(() => { // gonfiata: corpo a pera, testa larga e bassa col muso avanti, guance chiare, orecchie piccole di lato, cuciture e valvola
-  const M = '#a3713f', C = '#ecd5a8', S = '#5f3c20', P = [uovo([0, -0.55, -0.02], [1.10, 1.08, 1.0], { colore: M }), uovo([0, 0.15, 0.02], [0.86, 0.80, 0.78], { colore: M }), uovo([0, -0.45, 0.42], [0.76, 0.92, 0.68], { colore: C }), uovo([0, 1.05, 0.10], [0.78, 0.56, 0.80], { colore: M }), uovo([0, 1.36, -0.05], [0.56, 0.24, 0.62], { colore: S }), uovo([0, 0.94, 0.86], [0.40, 0.30, 0.38], { colore: C }), uovo([0, 1.10, 0.92], [0.24, 0.17, 0.36], { colore: M })]
-  for (const l of [-1, 1]) P.push(uovo([l * 0.48, 0.86, 0.48], [0.36, 0.32, 0.38], { colore: C }), uovo([l * 0.70, 1.36, -0.14], [0.13, 0.17, 0.11], { colore: S, k: 0.06 }), bastone([l * 0.90, 0.10, 0.18], [l * 0.52, -0.22, 0.98], 0.22, 0.17, { colore: M }), uovo([l * 0.48, -0.22, 1.05], [0.17, 0.14, 0.17], { colore: S }), uovo([l * 0.66, -1.50, 0.50], [0.34, 0.20, 0.58], { colore: S })); P.push(bastone([0, -1.10, -0.85], [0, -0.95, -1.55], 0.26, 0.33, { colore: M }), uovo([0, -0.92, -1.72], [0.30, 0.30, 0.26], { colore: S }))
-  const palla = (r, c, x, y, z, s = [1, 1, 1]) => pezzo(new THREE.SphereGeometry(r, 22, 16), c, 0, 0, [x, y, z], [0, 0, 0], s), O = [scolpisci(P, { da: [-1.45, -1.85, -2.15], a: [1.45, 1.75, 1.5], passo: [0.095, 0.095, 0.095], k: 0.17, ombra: 0.3 }), palla(0.12, '#1c1c20', 0, 1.13, 1.27, [1.25, 0.8, 0.7])]
-  for (const l of [-1, 1]) O.push(palla(0.115, '#17171b', l * 0.40, 1.22, 0.74), palla(0.035, '#ffffff', l * 0.38, 1.27, 0.845), pezzo(new THREE.CapsuleGeometry(0.055, 0.12, 4, 10), '#fffaf0', 0, 0, [l * 0.06, 0.68, 1.15], [-0.1, 0, 0], [1, 1, 0.55]))
-  O.push(pezzo(new THREE.TorusGeometry(0.80, 0.10, 12, 44), '#e8762a', 0.05, 0, [0, 0.50, 0.08], [PI / 2 - 0.12, 0, 0], [1, 1, 1]), pezzo(new THREE.CylinderGeometry(0.07, 0.09, 0.12, 16), '#e8762a', 0, 0, [0.35, -0.55, -1.04], [-PI / 2, 0, 0])); return mergeGeometries(O)
+export const forma = aFette(function* () { // gonfiata: corpo a pera, testa larga e bassa col muso avanti, guance chiare, orecchie piccole di lato, cuciture e valvola
+  const M = '#a3713f', C = '#ecd5a8', S = '#5f3c20'; const pezzi = () => { const P = [uovo([0, -0.55, -0.02], [1.10, 1.08, 1.0], { colore: M }), uovo([0, 0.15, 0.02], [0.86, 0.80, 0.78], { colore: M }), uovo([0, -0.45, 0.42], [0.76, 0.92, 0.68], { colore: C }), uovo([0, 1.05, 0.10], [0.78, 0.56, 0.80], { colore: M }), uovo([0, 1.36, -0.05], [0.56, 0.24, 0.62], { colore: S }), uovo([0, 0.88, 0.86], [0.40, 0.29, 0.38], { colore: C }), uovo([0, 1.03, 0.92], [0.22, 0.15, 0.36], { colore: M })]
+  for (const l of [-1, 1]) P.push(uovo([l * 0.48, 0.86, 0.48], [0.36, 0.32, 0.38], { colore: C }), uovo([l * 0.70, 1.36, -0.14], [0.13, 0.17, 0.11], { colore: S, k: 0.06 }), bastone([l * 0.90, 0.10, 0.18], [l * 0.52, -0.22, 0.98], 0.22, 0.17, { colore: M }), uovo([l * 0.48, -0.22, 1.05], [0.17, 0.14, 0.17], { colore: S }), uovo([l * 0.66, -1.50, 0.50], [0.34, 0.20, 0.58], { colore: S })); P.push(bastone([0, -1.10, -0.85], [0, -0.95, -1.55], 0.26, 0.33, { colore: M }), uovo([0, -0.92, -1.72], [0.30, 0.30, 0.26], { colore: S })); return P }
+  // a fasce sulla stessa griglia: ognuna riprende due file della precedente, così i bordi coincidono e non si vede dove finisce un pezzo di lavoro
+  const F = [], u = 0.10, fila = 4; for (let n = 0; n < 37; n += fila) { F.push(scolpisci(pezzi(), { da: [-1.45, -1.85, -2.15 + (n - (n ? 1 : 0)) * u], a: [1.45, 1.75, -2.15 + min(37, n + fila) * u - 1e-6], passo: [u, u, u], k: 0.17, ombra: 0.12 })); yield }
+  di('gonfiato'); const O = [vestita(mergeGeometries(F.filter((g) => g.index?.count)), 1.05)]; yield; di('pvc'); O.push(palla(0.12, '#1c1c20', [0, 1.05, 1.27], [1.25, 0.8, 0.7], 26))
+  for (const l of [-1, 1]) O.push(palla(0.115, '#17171b', [l * 0.33, 1.29, 0.76], [1, 1, 1], 26), palla(0.035, '#ffffff', [l * 0.31, 1.34, 0.86]), pezzo(new THREE.CapsuleGeometry(0.055, 0.12, 6, 14), '#fffaf0', [l * 0.06, 0.62, 1.13], [-0.1, 0, 0], [1, 1, 0.55]))
+  di('tessuto'); O.push(anelloDi(0.80, 0.085, '#e8762a', [0, 0.50, 0.08], [PI / 2 - 0.12, 0, 0], 48)); di('zinco'); for (let i = 0; i < 4; i++) { const a = i * PI / 2 + PI / 4; O.push(anelloDi(0.055, 0.012, '#c3c8cc', [0.9 * sin(a), 0.47, 0.08 + 0.9 * cos(a)], [0, a + PI / 2, 0], 18)) }
+  di('gomma'); O.push(tondo(0.09, 0.07, 0.12, '#e8762a', [0.35, -0.55, -1.04], [-PI / 2, 0, 0]), tondo(0.05, 0.05, 0.05, '#23262b', [0.35, -0.55, -1.12], [-PI / 2, 0, 0])) // il collare con gli anelli degli ormeggi, la valvola
+  // due forme in più, che si mescolano dal vivo: vuota (una pelle grinzosa) e in ritardo (zampe, testa e coda che oscillano)
+  yield; const g = cuci(O); yield; const p = g.attributes.position, n = p.count, A = new Float32Array(n * 3), B = new Float32Array(n * 3), gia = new Map(), capo = new Uint32Array(n)
+  for (let i = 0; i < n; i++) { const k = `${Math.round(p.getX(i) * 2e3)},${Math.round(p.getY(i) * 2e3)},${Math.round(p.getZ(i) * 2e3)}`; if (!gia.has(k)) gia.set(k, i); capo[i] = gia.get(k) } // i punti doppi dove cambia la trama hanno una normale sola: niente cuciture di luce quando si deforma
+  const giri = new THREE.BufferAttribute(Uint32Array.from(g.index.array, (i) => capo[i]), 1), f = (F) => { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(F, 3)); q.setIndex(giri); q.computeVertexNormals(); const N = q.attributes.normal.array; for (let i = 0; i < n; i++) if (capo[i] !== i) for (let k = 0; k < 3; k++) N[i * 3 + k] = N[capo[i] * 3 + k]; return q.attributes.normal }
+  for (let i = 0; i < n; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = 0.5 + 0.5 * sin(x * 7 + 2 * sin(y * 3)), r2 = 0.5 + 0.5 * sin(y * 8 + 2.4 * sin(x * 2.7 + 1)); A.set([x * 1.16 + 0.06 * sin(y * 5), y * 1.06 + 0.07 * sin(x * 4 + 1), 0.02 + max(0, (z + 1) / 2.3) * (0.10 + 0.20 * r * r + 0.13 * r2 * r2)], i * 3)
+    const lontano = min(1, (x * x * 0.8 + y * y * 0.3 + z * z * 0.8) / 2.2), testa = liscio(0.5, 1.4, y), coda = z < -1 ? min(1, (-1 - z) / 0.6) : 0; B.set([x + 0.06 * lontano * sin(y * 2.2), y + 0.20 * lontano * (z > 0.6 || Math.abs(x) > 0.75 ? 1 : 0.3) + 0.12 * coda, z + 0.16 * testa + 0.05 * lontano], i * 3)
+  }
+  g.morphAttributes.position = [new THREE.BufferAttribute(A, 3), new THREE.BufferAttribute(B, 3)]; g.morphAttributes.normal = [f(A), f(B)]; return g
 })

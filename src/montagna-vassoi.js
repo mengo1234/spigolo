@@ -1,9 +1,8 @@
 // La staffetta dei vassoi: vicino al rifugio un cameriere ha bisogno di un paio di sci. Prendi il vassoio al banchetto, portalo a chi aspetta più in basso: ogni strattone rovescia un bicchiere.
 // Se non ti fermi, dopo un po' il cameriere si arrangia. Fatto «vassoio»: { stato: 'preso'|'cade'|'consegnato'|'lasciato'|'se ne va', restano, x, y, z, premio }.
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { conCalma, pezzo } from './scolpito.js'
-import { materiale } from './strane-forme.js'
+import { conCalma } from './scolpito.js'
+import { anelloDi, asta, bandierina, cuci, di, giro, maglia, palla, scatola } from './aereo-materia.js'
 import { AZIONI } from './movimenti.js'
 import { limita } from './aereo-volo.js'
 const { PI, sin, cos, hypot, min, max, abs } = Math, V = new THREE.Vector3()
@@ -44,7 +43,7 @@ export class Vassoi {
     else if (this.stato === 'saluta' && (min(a, b) > 90 || this.t > 240)) this.chiudi()
   }
   finisce() { this.stato = 'saluta'; this.t = 0 } // la gente resta finché non te ne vai: nessuno sparisce sotto gli occhi
-  crea() { this.g = new THREE.Group(); this.g.name = 'staffetta-vassoi'; const m = this.mat ??= materiale('liscia'), f = (g) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; this.g.add(o); return o }; this.banchi = [f(banco()), f(banco())]; this.piatto = new THREE.Group(); const p = f(piatto()); this.piatto.add(p); this.vetri = Array.from({ length: VASSOIO.bicchieri }, (_, i) => { const o = new THREE.Mesh(bicchiere(), m); o.castShadow = true; const u = i / VASSOIO.bicchieri * 2 * PI; o.position.set(0.135 * sin(u), 0.02, 0.135 * cos(u)); this.piatto.add(o); return o }); this.g.add(this.piatto); this.R.scena.add(this.g) }
+  crea() { this.g = new THREE.Group(); this.g.name = 'staffetta-vassoi'; const f = (g) => { const o = maglia(g); this.g.add(o); return o }; this.banchi = [f(banco()), f(banco())]; this.piatto = new THREE.Group(); const p = f(piatto()); this.piatto.add(p); this.vetri = Array.from({ length: VASSOIO.bicchieri }, (_, i) => { const o = maglia(bicchiere()); const u = i / VASSOIO.bicchieri * 2 * PI; o.position.set(0.135 * sin(u), 0.02, 0.135 * cos(u)); this.piatto.add(o); return o }); this.g.add(this.piatto); this.R.scena.add(this.g) }
   disegna(dt) {
     if (this.stato === 'no') { if (this.g) this.g.visible = false; return } if (!this.g) this.crea(); this.g.visible = true; const { A, B } = this, davanti = (p, k) => [p.x + sin(p.giro) * k, p.z + cos(p.giro) * k];[A, B].forEach((p, i) => { const [x, z] = davanti(p, 0.75), o = this.banchi[i]; o.position.set(x, this.R.M.altezza(x, z) - 0.05, z); o.rotation.y = p.giro })
     const n = this.E?.restano ?? VASSOIO.bicchieri, o = this.piatto; this.vetri.forEach((v, i) => { v.visible = i < n })
@@ -57,7 +56,12 @@ export class Vassoi {
   }
   chiudi() { this.stato = 'no'; if (this.g) this.g.visible = false; const N = this.R.M.persone; for (const g of this.squadre ?? []) { g.via = true; if (g.pronto) g.spegni(); const i = N?.gruppi?.indexOf(g) ?? -1; if (i >= 0) N.gruppi.splice(i, 1); g.G.removeFromParent() } this.squadre = null }
 }
-const S = (w, h, d, c, x, y, z, a = [0, 0, 0]) => pezzo(new THREE.BoxGeometry(w, h, d), c, 0, 0, [x, y, z], a)
-const banco = conCalma(() => { const P = []; for (let i = 0; i < 4; i++) P.push(S(1.15, 0.035, 0.125, i % 2 ? '#b98a56' : '#c49763', 0, 0.98, -0.2 + i * 0.133)); for (const x of [-0.5, 0.5]) for (const l of [-1, 1]) P.push(S(0.06, 1.15, 0.06, '#8c6238', x, 0.42, l * 0.19, [l * -0.08, 0, 0])); P.push(S(1.0, 0.34, 0.02, '#17606b', 0, 0.72, 0.24), S(0.9, 0.05, 0.024, '#efe6cf', 0, 0.80, 0.242)); for (let i = 0; i < 5; i++) P.push(pezzo(new THREE.ConeGeometry(0.07, 0.15, 3), i % 2 ? '#e8762a' : '#efe6cf', 0, 0, [-0.4 + i * 0.2, 0.62, 0.262], [PI, 0, 0], [1, 1, 0.1])); return mergeGeometries(P) })
-const piatto = conCalma(() => mergeGeometries([pezzo(new THREE.CylinderGeometry(0.23, 0.215, 0.012, 32), '#c9ced4', 0, 0, [0, 0.006, 0]), pezzo(new THREE.TorusGeometry(0.228, 0.010, 8, 36), '#e2e6ea', 0, 0, [0, 0.016, 0], [PI / 2, 0, 0])]))
-const bicchiere = conCalma(() => mergeGeometries([pezzo(new THREE.CylinderGeometry(0.036, 0.029, 0.10, 14), '#e8762a', 0.10, 0, [0, 0.055, 0]), pezzo(new THREE.CylinderGeometry(0.038, 0.037, 0.018, 14), '#fff4dc', 0.05, 0, [0, 0.112, 0]), pezzo(new THREE.TorusGeometry(0.026, 0.006, 6, 12), '#f0b92f', 0.1, 0, [0.036, 0.118, 0], [0, 0.4, 0])]))
+/** Un banco da festa: assi con la neve sul bordo, cavalletti incrociati, un telo con le bandierine. */
+const banco = conCalma(() => {
+  const P = [], C = ['#c08f58', '#cb9c66', '#b38250']; di('legno', 0.12); for (let i = 0; i < 4; i++) P.push(scatola(1.15 + 0.012 * sin(i * 4), 0.032, 0.126, C[i % 3], [0.005 * sin(i * 7), 0.98, -0.2 + i * 0.133], [0, 0, 0], 0.008))
+  di('legno'); for (const x of [-0.48, 0.48]) { P.push(asta([x, -0.12, 0.30], [x, 0.96, -0.12], 0.024, '#8c6238', 1, 10), asta([x, -0.12, -0.30], [x, 0.96, 0.12], 0.024, '#8c6238', 1, 10), scatola(0.05, 0.05, 0.50, '#8c6238', [x, 0.94, 0])) } P.push(asta([-0.48, 0.42, 0], [0.48, 0.42, 0], 0.018, '#8c6238'))
+  di('zinco'); for (const x of [-0.42, 0.42]) for (let i = 0; i < 4; i++) P.push(palla(0.007, '#8f959a', [x, 0.997, -0.2 + i * 0.133], [1, 0.4, 1], 8)); di('corda'); for (let i = 0; i < 10; i++) { const y = (u) => 0.93 - 0.22 * u * (1 - u), a = i / 10, b = (i + 1) / 10; P.push(asta([-0.54 + a * 1.08, y(a), 0.272], [-0.54 + b * 1.08, y(b), 0.272], 0.005, '#e6dcc2', 1, 6)) }
+  di('tessuto'); for (let i = 0; i < 7; i++) { const u = (i + 0.5) / 7; P.push(bandierina(0.17, 0.13, ['#e8762a', '#17606b', '#f0b92f', '#efe6cf'][i % 4], [-0.54 + u * 1.08, 0.93 - 0.22 * u * (1 - u), 0.272], 0, true)) } return cuci(P)
+})
+const piatto = conCalma(() => { di('alluminio'); const P = [giro([[0.001, 0], [0.20, 0], [0.222, 0.004], [0.236, 0.020], [0.240, 0.020], [0.226, 0.001], [0.205, -0.005], [0.001, -0.005]], '#dfe3e6', [0, 0.006, 0], [0, 0, 0], 44)]; for (const l of [-1, 1]) P.push(anelloDi(0.034, 0.006, '#c9ced4', [l * 0.262, 0.024, 0], [PI / 2, 0, 0], 18)); return cuci(P) })
+const bicchiere = conCalma(() => { di('liscio'); const P = [giro([[0.001, 0.004], [0.029, 0.004], [0.030, 0.012], [0.036, 0.100], [0.038, 0.102], [0.036, 0.104], [0.033, 0.090]], '#e8762a', [0, 0, 0], [0, 0, 0], 24), giro([[0.001, 0.112], [0.012, 0.113], [0.024, 0.104], [0.034, 0.094]], '#fff4dc', [0, 0, 0], [0, 0, 0], 20), anelloDi(0.022, 0.005, '#f0b92f', [0.036, 0.112, 0], [0, 0.4, 0], 18)]; di('pvc'); P.push(asta([-0.012, 0.09, 0.004], [-0.034, 0.165, 0.012], 0.0028, '#c23a2e', 1, 6)); return cuci(P) })
