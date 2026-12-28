@@ -70,7 +70,7 @@ for (const F of FORMATI) for (const grande of [1, 1.3]) {
     for (let i = 0; i < k.length; i++) { const a = R[k[i]]; ok(`${titolo}: ${k[i]} dentro lo schermo`, a.x0 >= 0 && a.x1 <= W && a.y0 >= 0 && a.y1 <= H, dico(a)); for (let j = i + 1; j < k.length; j++) ok(`${titolo}: ${k[i]} e ${k[j]} non si toccano (${cose.join('+')})`, !tocca(a, R[k[j]]), `${dico(a)} ${dico(R[k[j]])}`) }
   }
   // le scelte: tre cartelli, parole lunghe, dito
-  const q = variabili(F, [], grande), u = q.px('var(--u)'), tre = Math.min(W - 24 - 2 * Math.max(q.px('var(--sx)'), q.px('var(--dx)')), 24 * u), corpo = (W > H ? 0.95 : 1) * u, uno = W > H ? (tre - u) / 3 - 1.5 * corpo : tre * 0.9 - (1.75 + 0.5 + 1.8) * u
+  const q = variabili(F, [], grande), u = q.px('var(--u)'), tre = Math.min(W - 24 - 2 * Math.max(q.px('var(--sx)'), q.px('var(--dx)')), 24 * u), corpo = (W > H ? 0.95 : 1) * u, uno = W > H ? (tre - u) / 3 - 1.5 * corpo : tre * 0.9 - (2.15 + 0.5 + 1.8) * u
   for (const t of ['Lascialo andare', 'Qui è pericoloso', 'Non dire niente', 'Entschuldigung']) ok(`${titolo}: scelta «${t}» ci sta`, righe(t, 700, corpo, uno).p <= uno, `${Math.round(righe(t, 700, corpo, uno).p)} ≤ ${Math.round(uno)}`)
   ok(`${titolo}: scritta più piccola leggibile`, Math.max(0.74 * u, 13) >= 13 && u * 0.92 >= (modo === 'corpo' ? 21 : 15), `${u.toFixed(1)}`)
 }

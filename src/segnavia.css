@@ -113,14 +113,15 @@ body[data-leva] #guidaBox { font-size: max(17px, calc(var(--u) * .95)) } body #g
 #dialogo .scelte { position: relative; display: flex; align-items: stretch; gap: .5em; width: min(100%, 24em) } #dialogo .scelte:empty { display: none }
 #dialogo .scelte button { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; padding: .45em .5em .55em; border: 0; border-radius: 0; background: none; font-size: .95em; line-height: 1.06; text-align: center; text-wrap: balance; pointer-events: auto; cursor: pointer; transition: transform var(--entra) }
 #dialogo .scelte button::before { background: linear-gradient(var(--c) 0 .22em, transparent 0), var(--l); clip-path: none }
-#dialogo .scelte .no { order: 0; --c: var(--s-rosso); padding-left: 1em } #dialogo .scelte .no::before { clip-path: var(--punta-sx) } #dialogo .scelte .parla { order: 1 } #dialogo .scelte .si { order: 2; --c: var(--s-bene); padding-right: 1em } #dialogo .scelte .si::before { clip-path: polygon(0 0, calc(100% - .72em) 0, 100% 50%, calc(100% - .72em) 100%, 0 100%) }
-#dialogo .scelte i { position: relative; display: grid; place-items: center; width: min(var(--fig), 100%); aspect-ratio: 1; margin: 0 auto .2em; border-radius: 50%; background: conic-gradient(var(--c) calc(var(--k, 0) * 1turn), rgba(255, 255, 255, .2) 0) } #dialogo .scelte i::before { content: ""; position: absolute; inset: 7%; border-radius: 50%; background: #0f151f } #dialogo .scelte svg { position: relative; width: 60%; height: 60%; color: var(--c) }
-#dialogo .scelte .tiene { transform: scale(1.05) } #dialogo .scelte button:active { transform: scale(.97) }
+/* il gioco non giudica: tutte dello stesso colore, le distinguono figura, parole e verso. Oro mentre la tieni */
+#dialogo .scelte .no { order: 0; padding-left: 1em } #dialogo .scelte .no::before { clip-path: var(--punta-sx) } #dialogo .scelte .parla { order: 1 } #dialogo .scelte .si { order: 2; padding-right: 1em } #dialogo .scelte .si::before { clip-path: polygon(0 0, calc(100% - .72em) 0, 100% 50%, calc(100% - .72em) 100%, 0 100%) }
+#dialogo .scelte i { position: relative; display: grid; place-items: center; width: min(var(--fig), 100%); aspect-ratio: 1; margin: 0 auto .2em; border-radius: 50%; background: conic-gradient(var(--c) calc(var(--k, 0) * 1turn), rgba(255, 255, 255, .2) 0) } #dialogo .scelte i::before { content: ""; position: absolute; inset: 7%; border-radius: 50%; background: #0f151f } #dialogo .scelte svg { position: relative; width: 66%; height: 66%; color: #fff }
+#dialogo .scelte .tiene { --c: var(--s-oro); transform: scale(1.05) } #dialogo .scelte button:active { transform: scale(.97) }
 #dialogo .attesa { position: relative; order: 3; display: none; width: min(60%, 14em); height: 5px; background: rgba(255, 255, 255, .28); overflow: hidden } #dialogo.conScelta .attesa { display: block } #dialogo .attesa i { display: block; height: 100%; background: #fff; transform-origin: left; transform: scaleX(var(--k, 1)) }
 @media (orientation: landscape) { #dialogo.scena.conScelta .riga { margin-bottom: auto } #dialogo.scena .riga { max-width: min(100%, 30em) } #dialogo .scelte button { --fig: calc(var(--u) * 2.6) } }
 /* telefono in piedi: tre cartelli sullo stesso palo, uno sopra l'altro, sporgenti dalla parte che indicano. Le parole lunghe hanno tutta la riga */
 @media (orientation: portrait) {
-  #dialogo .scelte { flex-direction: column; gap: .22em } #dialogo .scelte button { --fig: calc(var(--u) * 1.75); flex: none; min-height: 46px; display: flex; align-items: center; gap: .5em; padding-block: .2em .24em; font-size: 1em; text-align: left }
+  #dialogo .scelte { flex-direction: column; gap: .22em } #dialogo .scelte button { --fig: calc(var(--u) * 2.15); flex: none; min-height: 46px; display: flex; align-items: center; gap: .5em; padding-block: .2em .24em; font-size: 1em; text-align: left }
   #dialogo .scelte .no { margin-right: 10%; padding-left: 1.1em } #dialogo .scelte .parla { margin-inline: 5%; padding-left: .7em } #dialogo .scelte .si { margin-left: 10%; padding-left: .7em; padding-right: 1.1em } #dialogo .scelte i { flex: none; margin: 0 } }
 body.dialogo:is(.cartina, .inPausa) #dialogo { visibility: hidden } /* chi apre la cartina o la pausa mentre qualcuno parla vede quella, e poi il discorso riprende */
 
@@ -138,3 +139,5 @@ body:has(#avviso.caduta.su) :is(.cartello, #trickOra, #trickCarta) { visibility:
 @media (orientation: landscape) { body.libero:not(.leva):has(#cuboBox.su) #sci #nomePista { right: calc(clamp(92px, 24vmin, 200px) + 24px + var(--dx)) } }
 /* sul computer i cartelli dei mezzi stanno sopra il nome della meta, non addosso */
 body.leva.libero:not([data-leva=tocco]) #guidaBox { bottom: calc(clamp(88px, 11vmin, 150px) + var(--giu)) }
+/* col corpo e di traverso lo spazio è poco: mentre qualcuno parla alla radio tacciono i contatori, vicino a un mezzo tace la meta */
+@media (orientation: landscape) { body:not(.leva):has(#dialogo.radio.su) .pillole, body:not(.leva):has(#guidaBox.su) #nomePista { opacity: 0 } }

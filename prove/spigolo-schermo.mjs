@@ -4,6 +4,7 @@
 // In USCITE: <fase>-<vista>-<scena>.png e <fase>-schermo.json. «dopo» esce con 1 se trova difetti, «prima» li elenca soltanto. Si carica una volta sola col telefono e una col computer: poi cambia solo il formato, a gioco acceso (il corpo per ultimo). ATTESA=secondi per il caricamento, di solito 90.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { figuraScelta } from '../src/figure.js'
 import { OROLOGIO } from './orologio.js'
 const FASE = process.argv[2] ?? 'dopo'; if (!['prima', 'dopo'].includes(FASE)) { console.log('serve «prima» o «dopo»'); process.exit(2) }
 const PORTA = process.env.PORTA ?? 5410, USCITE = process.env.USCITE ?? 'uscite/spigolo-schermo'; mkdirSync(USCITE, { recursive: true })
@@ -21,12 +22,13 @@ const SCENE = {
   primipassi: { compito: 2 }, trick: { trick: true }, volo: { volo: ['STELLA ✓', true] }, cubo: { cubo: 'tazza' }, mezzo: { mezzo: true },
   fine: { cartello: ['Secondi, ma insieme', 2, 40] },
   dialogo: { riga: ['Rag. Fumagalli', 'Fumagalli, piacere. Sono qui in ferie, il gruppo è andato avanti.', '#fff07a'] },
-  scelta: { riga: ['Maresciallo Cardamone', 'I carabinieri cercano qualcuno vestito come te. Che cosa hai visto?', '#9dbcff'], scelte: [['no', 'Non dire niente'], ['si', 'Lascialo andare'], ['parla', 'Entschuldigung']] },
+  scelta: { riga: ['Maresciallo Cardamone', 'Ho visto tutto da sopra. Il quaderno, per favore.', '#9dbcff'], scelte: [['no', 'Lascialo andare', 'cuore'], ['si', 'È stato lui', 'pugno']] },
+  tre: { riga: ['Marta', 'Mi hai fatto male, lo sai?', '#dfe9f5'], scelte: [['no', 'Levati', 'pugno'], ['si', 'Scusa', 'scusa'], ['parla', 'Che sarà mai', 'ride']] }, // le figure sono quelle vere di src/figure.js
 }
 const ACCENDI = (q) => {
   const $ = (s) => document.querySelector(s), S = __s.S; S.fase = 'pausa'
   const A = $('#avviso'), I = $('#impresa'), D = $('#dialogo'), R = $('#ricercato'); if (!I || !D) throw new Error('la regia non c’è ancora')
-  const seg = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`, fig = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" d="M12 26l9 9 17-22"/></svg>'
+  const seg = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`, fig = q.figura
   document.querySelectorAll('.cartello').forEach((e) => e.remove()); document.body.classList.remove('dialogo'); A.className = ''; I.className = ''; D.className = ''; D.querySelector('.scelte').replaceChildren(); R?.classList.remove('su'); $('#trickCarta')?.classList.remove('su'); $('#trickOra')?.classList.remove('su', 'ok')
   const X = S.R.extra, C = $('#compito'), G = $('#garaBox'), T = $('#trickCarta'), O = $('#trickOra'), M = $('#guidaBox'); if (C) C.className = ''; G?.classList.remove('su'); M?.classList.remove('su'); if (X.giochi.cubi?.ho) X.giochi.cubi.posa(); $('#cuboBox')?.classList.remove('su')
   const uomo = '<svg viewBox="0 0 120 128"><circle cx="60" cy="18" r="12"/><path d="M60 41 L60 78"/><path d="M60 46 L38 42 L16 36"/><path d="M60 46 L82 42 L104 36"/><path d="M60 78 L38 92 L22 112"/><path d="M60 78 L82 92 L98 112"/></svg>'
@@ -42,7 +44,7 @@ const ACCENDI = (q) => {
   if (q.impresa) { I.firstElementChild.outerHTML = fig; I.querySelector('b').textContent = q.impresa[1]; I.querySelector('.quanto i').style.setProperty('--k', q.impresa[2]); I.className = `su ${q.impresa[3]}` }
   if (q.stelle && R) { R.classList.add('su'); [...R.children].forEach((e, i) => e.classList.toggle('si', i < q.stelle)) }
   const r = q.radio ?? q.riga; if (r) { const L = D.querySelector('.riga'); L.style.setProperty('--tinta', r[2]); L.children[0].textContent = r[0]; L.children[1].textContent = r[1]; D.className = q.radio ? 'su radio' : `su scena${q.scelte ? ' conScelta' : ''}`; if (!q.radio) document.body.classList.add('dialogo') }
-  if (q.scelte) D.querySelector('.scelte').append(...q.scelte.map(([c, t], i) => { const b = document.createElement('button'); b.className = c; b.innerHTML = `<i>${fig}</i>`; b.append(t); if (!i) b.firstChild.style.setProperty('--k', .6); return b }))
+  if (q.scelte) D.querySelector('.scelte').append(...q.scelte.map(([c, t, , disegno], i) => { const b = document.createElement('button'); b.className = c; b.innerHTML = `<i>${disegno}</i>`; b.append(t); if (!i) b.firstChild.style.setProperty('--k', .6); return b }))
   if (q.cartello) { const c = document.createElement('div'); c.className = 'cartello'; c.innerHTML = `<small>Missione fatta</small><b></b><span class="st">${'★'.repeat(q.cartello[1])}<i>${'★'.repeat(3 - q.cartello[1])}</i></span><span class="mo">+${q.cartello[2]}${seg('moneta')}<em>+ vestito nuovo</em></span>`; c.children[1].textContent = q.cartello[0]; D.parentNode.append(c); c.getAnimations().forEach((a) => { a.currentTime = 1500; a.pause() }) }
 }
 /** Dentro la pagina: i rettangoli di quello che si vede, chi si tocca, chi è tagliato, chi è troppo piccolo per un dito. */
@@ -57,6 +59,7 @@ const MISURA = () => {
   let area = 0; const N = 6, g = L.filter((q) => q.mia); for (let y = 0; y < H; y += N) for (let x = 0; x < W; x += N) if (g.some((q) => x >= q.r[0] && x < q.r[2] && y >= q.r[1] && y < q.r[3])) area += N * N
   return { coperto: +(area / W / H * 100).toFixed(1), urti, tagli: [...new Set(tagli)], dita, cose: L.map((q) => `${q.nome} ${q.r}`) }
 }
+for (const q of Object.values(SCENE)) { q.figura = figuraScelta('aiuto'); q.scelte = q.scelte?.map((s) => [...s, figuraScelta(s[2])]) }
 const quali = process.env.VISTE?.split(',') ?? Object.keys(VISTE), scene = process.env.SCENE?.split(',') ?? Object.keys(SCENE), esiti = {}; let difetti = 0
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'default'}`, '--ignore-gpu-blocklist', '--no-sandbox'] })
 const ATTESE = [['avviso', '#avviso'], ['premio', '#avviso'], ['medaglia', '#avviso'], ['radio', '#dialogo'], ['riga', '#dialogo'], ['scelte', 'scelta'], ['cartello', '.cartello'], ['gara', '#garaBox'], ['compito', '#compito'], ['trick', '#trickCarta'], ['volo', '#trickOra'], ['cubo', '#cuboBox'], ['mezzo', '#guidaBox']] // quello che deve esserci: una foto vuota è un difetto
