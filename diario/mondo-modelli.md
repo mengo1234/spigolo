@@ -48,3 +48,12 @@ CELLE="$CELLE" LATO=640 COLONNE=3 PORTA=5420 node prove/berretti-studio.mjs prov
 ```
 
 Da verificare anche in gioco contro neve e cielo in luce radente, in movimento e al cambio di dettaglio. Controllare punte isolate, contatto fronte e capelli, lacci sul collo e costo di generazione. Nessuna verifica visiva della nuova versione su Windows.
+
+## Riprese del ramo modelli sul Mac
+
+Base comune per entrambi i cambi `452690c9bf124a5c1fe21a41fdb05c40606e993c`, tema `modelli`. Comprende la finitura aggiornata e precede entrambe le correzioni. Il workflow del coordinatore esegue mondo-modelli.mjs e serve prima la base e poi il ramo. Con ciascun server attivo chiama dalla radice del dopo `bash prove/mondo-foto-modelli.sh prima` oppure `bash prove/mondo-foto-modelli.sh dopo`. Solo sul dopo esegue anche mondo-colbacchi, pantaloni-sagome, feltro e inerzia-lana.
+
+- Regia in prove/mondo-film-modelli.mjs. Partita libera, uscita Saxner, seme 127, sereno alle 11 e alle 16, Ultra nativo 1600 × 1000, FOV 30°. Sequenze di flessione su sci e tavola, 24 JPG consecutivi per secondo e per luce. Le pose sono guidate a passo fisso, la velocità di acquisizione non rappresenta gli FPS.
+- Soggetti messi in posa nel mondo di gioco. Le sagome 6 e 3 usano i tre livelli automatici a distanze di gioco, poi forzati nello studio a camera fissa. Si isola la sagoma dal corpo con ossa. Il primo piano del ginocchio segue i pesi delle pose. I colbacchi 1, 2 e 0 usano il guardaroba sulla testa del giocatore come nello studio. Da verificare separatamente il passaggio al corpo con ossa e la vestibilità sui singoli NPC.
+- Per versione sono previsti 168 JPG e un JSON sotto prove/uscite/mondo con prefisso prima-modelli- o dopo-modelli-. Il JSON registra inquadratura, luce, parti disegnate, prima creazione dei cappelli e 8 campioni dopo 3 riscaldamenti per 20 viste. Misura invio CPU e tempo complessivo fino alla lettura di un pixel della scena, escluso JPEG. Non isola il tempo GPU del modello. Controllare visivamente anche eventuali occlusioni.
+- Windows ha superato bash -n, node --check, entrambe le invocazioni con --secco e le cinque prove Node. Il controllo a secco verifica elenco e nomi, campioni previsti e giunti delle pose. Nessun browser, build o workflow avviato. Restano da eseguire le riprese sui Mac e il confronto indipendente.
