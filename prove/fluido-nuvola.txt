@@ -1,10 +1,10 @@
-# i programmi cuciti: la seconda volta che si apre il gioco si aspetta meno? e in 2K quanto si guadagna? (se la scheda perde il disegno si riprova una volta)
-# apre alta
-G="node prove/giro-fluido.mjs"; export PORTA=5410 APRE=alta
-due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
+# come chi gioca: il gioco si regola da solo, coi programmi di sempre e coi cuciti, sullo stesso Mac (nei gruppi 3 e 4 in ordine rovescio)
+# apre leggera
+G="node prove/giro-fluido.mjs"; export PORTA=5410 POSTI=saxner,bosco,stazione,festa,veloce
+libero() { $G libero x || echo "■ non riuscita"; }
 case $GRUPPO in
-1) export MISURA=640x360 LIVELLO=alta POSTI=stazione; due $G fusione x; POSTI=nessuno $G ricarica x; due $G fusione x;;
-2) export LIVELLO=alta SU=prestazioni POSTI=stazione,festa; due $G fusione x;;
-3) export LIVELLO=media SU=prestazioni POSTI=bosco,saxner; due $G fusione x;;
-4) export MISURA=1920x1080 LIVELLO=media SU=prestazioni POSTI=seggiovia,veloce; due $G fusione x;;
+1) export MISURA=1920x1080; libero; FUSIONE=1 libero;;
+2) export MISURA=2560x1440; libero; FUSIONE=1 libero;;
+3) export MISURA=1920x1080; FUSIONE=1 libero; libero;;
+4) export MISURA=2560x1440; FUSIONE=1 libero; libero;;
 esac

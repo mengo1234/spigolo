@@ -7,7 +7,7 @@
 import { leggi, cuci, insieme, posti } from './programmi-insieme.js'
 
 export const FUSIONE = { spenta: true, condutture: 0, cuciti: 0, dentro: 0, scarti: [], ms: 0 }
-const TETTO = 76, OGNI = 20, MASSIMO = 6, IMMAGINI = 16, MEMORIA = 8 // si cuce finché il fotogramma sta sotto TETTO; si conta un fotogramma ogni OGNI; una conduttura non vista per MEMORIA conte non conta più
+const SOGLIA = 92, TETTO = 80, OGNI = 20, MASSIMO = 8, IMMAGINI = 16, MEMORIA = 8 // sopra SOGLIA si cuce, finché il fotogramma scende a TETTO; si conta un fotogramma ogni OGNI; una conduttura non vista per MEMORIA conte non conta più
 export const serve = (gl) => { const e = gl.getExtension('WEBGL_debug_renderer_info'), n = e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; return /Metal/i.test(n) && !!gl.getExtension('KHR_parallel_shader_compile') }
 
 class Gettone { constructor(cucito, k) { this.cucito = cucito; this.k = k; this.solo = null; this.mancano = []; this.unita = new Array(cucito.immagini.length).fill(-1) } }
@@ -52,49 +52,50 @@ export class Fusione {
   }
   leggi(w) {
     let L = this.letti.get(w); if (L !== undefined) return L
-    try { const g = this.gl; L = leggi(g.getShaderSource(w.vertexShader), g.getShaderSource(w.fragmentShader)); L.gruppo = `${L.butta}${L.fondo}`; L.passaggi = posti(L.passa.values()) } catch (e) { L = null; FUSIONE.scarti.push(String(e.message).slice(0, 160)) }
+    try { const g = this.gl; L = leggi(g.getShaderSource(w.vertexShader), g.getShaderSource(w.fragmentShader)); L.gruppo = `${L.butta}${L.fondo}`; L.lungo = L.v.length + L.f.length } catch (e) { L = null; FUSIONE.scarti.push(String(e.message).slice(0, 160)) }
     this.letti.set(w, L); return L
   }
   /** Dopo ogni fotogramma. */
   passo() {
     if (FUSIONE.spenta) return
     if (this.corso) return this.guarda()
-    if (this.daLeggere?.length) { const t0 = performance.now(); while (this.daLeggere.length && performance.now() - t0 < 4) { const w = this.daLeggere.pop(); if (w.program && !(w.program instanceof Gettone)) this.leggi(w) } FUSIONE.ms = Math.max(FUSIONE.ms, performance.now() - t0); if (!this.daLeggere.length) this.scegli(); return } // pochi per volta, e si sceglie quando si sono letti tutti: se no si cuciono a coppie i primi arrivati
+    if (this.daLeggere?.length) { const t0 = performance.now(); while (this.daLeggere.length && performance.now() - t0 < 4) { const w = this.daLeggere.pop(); if (w.program && !(w.program instanceof Gettone)) this.leggi(w) } FUSIONE.ms = Math.max(FUSIONE.ms, performance.now() - t0); if (!this.daLeggere.length) this.scelta = this.scegli(); return } // pochi per volta, e si sceglie quando si sono letti tutti: se no si cuciono a coppie i primi arrivati
+    if (this.scelta) { const t0 = performance.now(); while (performance.now() - t0 < 3) if (this.scelta.next().done) { this.scelta = null; break } FUSIONE.msScegli = Math.max(FUSIONE.msScegli ?? 0, performance.now() - t0); return }
     if (this.piano?.length) return this.parti(this.piano.shift())
-    if (this.conta) { FUSIONE.condutture = this.conta.size; this.conta = null; if (FUSIONE.condutture > TETTO && this.volta > 2) this.daLeggere = [{ program: null }, ...[...this.visti.keys()].filter((w) => !this.letti.has(w))] } else if (++this.n % OGNI === 0) { this.conta = new Set(); this.volta++ }
+    if (this.conta) { FUSIONE.condutture = this.conta.size; this.conta = null; if (FUSIONE.condutture > SOGLIA && this.volta > 2) this.daLeggere = [{ program: null }, ...[...this.visti.keys()].filter((w) => !this.letti.has(w))] } else if (++this.n % OGNI === 0) { this.conta = new Set(); this.volta++ }
   }
-  /** Fra quelli visti da poco, i gruppi che ne tolgono di più: il più grosso per primo, e nessun programma in due gruppi. */
-  scegli() {
-    const t0 = performance.now(), vivi = new Set(this.r.info.programs), G = new Map(), presi = new Set(); this.piano = []; let restano = FUSIONE.condutture
+  /** Fra quelli visti da poco, i gruppi che ne tolgono di più con meno da compilare. Nessun programma in due gruppi. */
+  *scegli() {
+    const vivi = new Set(this.r.info.programs), G = new Map(), presi = new Set(); piano = []; let restano = FUSIONE.condutture
     for (const [w, q] of this.visti) {
       if (!vivi.has(w) || !w.program) { this.visti.delete(w); this.letti.delete(w); continue }
       for (const [k, v] of q.modi) if (this.volta - v.volta > MEMORIA) q.modi.delete(k)
       if (w.program instanceof Gettone || !q.piena || !q.modi.size) continue
       const L = this.letti.get(w); if (!L) continue; for (const { resto, F } of q.modi.values()) { const c = resto + L.gruppo; let g = G.get(c); if (!g) G.set(c, (g = new Map())); if (!g.has(w)) g.set(w, F) }
     }
-    for (const [c, g] of G) G.set(c, [...g].sort((a, b) => this.letti.get(a[0]).passaggi - this.letti.get(b[0]).passaggi)) // chi passa poco sta con chi passa poco: ai vertici costa quello che passano tutti insieme
+    for (const [c, g] of G) G.set(c, [...g].sort((a, b) => this.letti.get(a[0]).lungo - this.letti.get(b[0]).lungo)) // corti con corti: il compilatore ci mette in proporzione, e mentre compila il gioco può fermarsi
     while (restano > TETTO) {
-      let meglio = null
+      let meglio = null, voto = 0
       for (const [c, tutti] of G) {
-        const g = tutti.filter(([w]) => !presi.has(w)); if (g.length < 2) { G.delete(c); continue } if (meglio && Math.min(g.length, MASSIMO) <= meglio.length) continue
-        for (let da = 0; da < g.length - 1 && !(meglio?.length >= MASSIMO); da++) { // si prova a partire da ognuno: se il primo della fila non va con nessuno, gli altri possono ancora stare insieme
+        const g = tutti.filter(([w]) => !presi.has(w)); if (g.length < 2) { G.delete(c); continue }
+        for (let da = 0; da < g.length - 1; da++) { yield // si prova a partire da ognuno: se il primo della fila non va con nessuno, gli altri possono ancora stare insieme
           const U = [], T = new Map(); for (let i = da; i < g.length && U.length < MASSIMO; i++) {
             const [w, F] = g[i]; if (!stanno(T, F) || U.some((u) => this.nemici.has(this.coppia(u, w)))) continue
             if (U.length) { const n = insieme([...U, w].map((x) => this.letti.get(x))); if (n < 0 || n > IMMAGINI) continue }
             U.push(w); for (const [n, f] of F) T.set(n, f)
           }
-          if (U.length > 1 && U.length > (meglio?.length ?? 1)) { meglio = U; U.forme = T }
+          const q = (U.length - 1) / (15000 + U.reduce((a, w) => a + this.letti.get(w).lungo, 0)); if (U.length > 1 && q > voto) { voto = q; meglio = U; U.forme = T } // quante condutture si tolgono per quanto c'è da compilare
         }
       }
-      if (!meglio) break; for (const w of meglio) presi.add(w); restano -= meglio.length - 1; this.piano.push(meglio)
+      if (!meglio) break; for (const w of meglio) presi.add(w); restano -= meglio.length - 1; piano.push(meglio)
     }
-    FUSIONE.piano = this.piano.map((U) => U.length); FUSIONE.msScegli = performance.now() - t0
+    this.piano = piano; FUSIONE.piano = piano.map((U) => U.length)
   }
   coppia(a, b) { const x = this.numero(a), y = this.numero(b); return x < y ? `${x}-${y}` : `${y}-${x}` }
   parti(W) {
     if (W.some((w) => !w.program || w.program instanceof Gettone)) return // nel frattempo se n'è andato
     const t0 = performance.now(), g = this.gl, C = cuci(W.map((w) => this.letti.get(w))), p = g.createProgram(), S = (t, s) => { const q = g.createShader(t); g.shaderSource(q, s); g.compileShader(q); g.attachShader(p, q); return q }
-    const v = S(g.VERTEX_SHADER, C.v), f = S(g.FRAGMENT_SHADER, C.f); let l = 0; for (const [n, d] of [...C.attributi].sort((a, b) => (b[0] === 'position') - (a[0] === 'position'))) { g.bindAttribLocation(p, l, n); l += posti([d]) } g.linkProgram(p); this.corso = { W, C, p, v, f, t: performance.now() }; FUSIONE.msCuci = Math.max(FUSIONE.msCuci ?? 0, this.corso.t - t0)
+    const v = S(g.VERTEX_SHADER, C.v), f = S(g.FRAGMENT_SHADER, C.f); let l = 0; for (const [n, d] of [...C.attributi].sort((a, b) => (b[0] === 'position') - (a[0] === 'position'))) { g.bindAttribLocation(p, l, n); l += posti([d]) } g.linkProgram(p); this.corso = { W, C, p, v, f, t: performance.now() }; FUSIONE.lungo = (FUSIONE.lungo ?? 0) + C.v.length + C.f.length; FUSIONE.msCuci = Math.max(FUSIONE.msCuci ?? 0, this.corso.t - t0)
   }
   guarda() {
     const g = this.gl, { W, C, p, v, f, t } = this.corso; if (!g.getProgramParameter(p, this.COMPLETO)) return; this.corso = null
