@@ -2,19 +2,27 @@
 // Qui si guarda quante ne usa il fotogramma e, se sono troppe, si cuciono insieme i programmi che si disegnano nello stesso modo (src/programmi-insieme.js). Ognuno fa gli stessi conti di prima: l'immagine è la stessa.
 // three.js non se ne accorge: tiene i suoi programmi, ma il loro `program` diventa un gettone, e gl.useProgram col gettone accende il cucito e dice quale dei programmi deve girare.
 // Per ora è SPENTA (FUSIONE.spenta): si accende quando le prove sui Mac dicono che l'immagine è la stessa e che conviene (node prove/giro-fluido.mjs fusione x).
+// Quasi ogni oggetto ha vertici fatti a modo suo (chi ha il colore, chi le ossa…), e la forma dei vertici fa parte della conduttura: a chi manca un attributo che un altro del gruppo ha si dà un attributo vuoto, uguale per forma. Non lo legge nessuno.
 //   new Fusione(r) solo su Mac (serve(gl)) · passo() dopo ogni fotogramma · scambia(si) mette e toglie i cuciti, per i confronti · FUSIONE dice che cosa ha fatto
-import { leggi, cuci, insieme } from './programmi-insieme.js'
+import { leggi, cuci, insieme, posti } from './programmi-insieme.js'
 
 export const FUSIONE = { spenta: true, condutture: 0, cuciti: 0, dentro: 0, scarti: [], ms: 0 }
 const TETTO = 76, OGNI = 20, MASSIMO = 6, IMMAGINI = 16, MEMORIA = 8 // si cuce finché il fotogramma sta sotto TETTO; si conta un fotogramma ogni OGNI; una conduttura non vista per MEMORIA conte non conta più
 export const serve = (gl) => { const e = gl.getExtension('WEBGL_debug_renderer_info'), n = e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; return /Metal/i.test(n) && !!gl.getExtension('KHR_parallel_shader_compile') }
 
-class Gettone { constructor(cucito, k) { this.cucito = cucito; this.k = k; this.unita = new Array(cucito.immagini.length).fill(-1) } }
+class Gettone { constructor(cucito, k) { this.cucito = cucito; this.k = k; this.solo = null; this.mancano = []; this.unita = new Array(cucito.immagini.length).fill(-1) } }
 class Immagine { constructor(posti) { this.posti = posti } } // il posto di un'immagine nel cucito: è in comune, e chi la usa ci mette il suo numero
+
+const TIPI = { Int8Array: 5120, Uint8Array: 5121, Uint8ClampedArray: 5121, Int16Array: 5122, Uint16Array: 5123, Int32Array: 5124, Uint32Array: 5125, Float32Array: 5126, Mezzo: 5131 }, scritta = (f) => (f ? `${f.misura}.${f.tipo}.${+f.norma}.${+f.intero}.${f.passo}.${f.ogni}` : '-')
+/** Le forme di due programmi stanno insieme? Quello che hanno in comune dev'essere fatto uguale. */
+const stanno = (A, B) => { for (const [n, f] of B) if (A.has(n) && scritta(A.get(n)) !== scritta(f)) return false; return true }
 
 export class Fusione {
   constructor(r) {
     const gl = this.gl = r.getContext(); this.r = r; this.n = 0; this.conta = null; this.visti = new Map(); this.letti = new Map(); this.numeri = new WeakMap(); this.ultimo = 0; this.corso = null; this.tutti = []; this.nemici = new Set(); this.volta = 0; this.COMPLETO = gl.getExtension('KHR_parallel_shader_compile').COMPLETION_STATUS_KHR
+    this.vuoti = [0, 0].map(() => ({ b: null, byte: 0, passo: 4 })) // gli attributi vuoti: uno per vertice, uno per copia
+    const lega = gl.bindVertexArray, leva = gl.deleteProgram; gl.bindVertexArray = (v) => { lega.call(gl, v); const c = this.ora?.cucito; if (v && c && this.ora.mancano.length && !c.fatti.has(v)) { c.fatti.add(v); this.pareggia(this.ora) } }
+    gl.deleteProgram = (p) => { if (!(p instanceof Gettone)) return leva.call(gl, p); leva.call(gl, p.solo); if (--p.cucito.vivi === 0) leva.call(gl, p.cucito.p) }
     const usa = gl.useProgram, uno = gl.uniform1i, tanti = gl.uniform1iv; this.ora = null; this.acceso = null
     gl.useProgram = (p) => {
       if (!(p instanceof Gettone)) { this.ora = null; this.acceso = null; return usa.call(gl, p) }
@@ -26,24 +34,25 @@ export class Fusione {
     gl.uniform1i = (dove, v) => { if (dove instanceof Immagine) metti(dove.posti[0], v); else uno.call(gl, dove, v) }
     gl.uniform1iv = (dove, v, ...x) => { if (dove instanceof Immagine) for (let i = 0; i < dove.posti.length && i < v.length; i++) metti(dove.posti[i], v[i]); else tanti.call(gl, dove, v, ...x) }
     const disegna = r.renderBufferDirect, io = this
-    r.renderBufferDirect = function (camera, scena, forma, m, o, gruppo) { disegna.call(this, camera, scena, forma, m, o, gruppo); if (io.conta) io.segna(forma, m, o) }
+    r.renderBufferDirect = function (camera, scena, forma, m, o, gruppo) { if (io.tutti.length) io.basta(forma, o); disegna.call(this, camera, scena, forma, m, o, gruppo); if (io.conta) io.segna(forma, m, o) }
   }
   numero(o) { if (!o) return 0; let n = this.numeri.get(o); if (!n) this.numeri.set(o, (n = ++this.ultimo)); return n }
   /** La conduttura di questo disegno, come la distingue Chrome. */
   segna(forma, m, o) {
-    const w = this.r.properties.get(m).currentProgram; if (!w?.program || !w.isReady()) return; let k = ''
-    for (const n in w.getAttributes()) {
-      const a = n === 'instanceMatrix' ? o.instanceMatrix : n === 'instanceColor' ? o.instanceColor : forma?.attributes?.[n]; if (!a) { k += n + '-,'; continue }
-      const d = a.isInterleavedBufferAttribute ? a.data : a, v = d.array; k += `${n}${a.itemSize}${v?.constructor?.name ?? a.gpuType ?? ''}${a.normalized ? 'n' : ''}${a.isInterleavedBufferAttribute ? d.stride : ''}${a.isInstancedBufferAttribute || d.isInstancedInterleavedBuffer ? 'd' : ''},`
+    const w = this.r.properties.get(m).currentProgram; if (!w?.program || !w.isReady()) return; const F = new Map(), att = w.getAttributes()
+    for (const n in att) {
+      const a = n === 'instanceMatrix' ? o.instanceMatrix : n === 'instanceColor' ? o.instanceColor : forma?.attributes?.[n]; if (!a) { F.set(n, null); continue }
+      const d = a.isInterleavedBufferAttribute ? a.data : a, v = d.tipoTolto ?? d.array?.constructor, tipo = TIPI[a.isFloat16BufferAttribute ? 'Mezzo' : v?.name]; if (!tipo) return; const l = att[n].locationSize
+      F.set(n, { misura: a.itemSize / l, tipo, norma: !!a.normalized, intero: tipo === 5124 || tipo === 5125 || a.gpuType === 1013, passo: (a.isInterleavedBufferAttribute ? d.stride : a.itemSize) * v.BYTES_PER_ELEMENT, ogni: a.isInstancedBufferAttribute || d.isInstancedInterleavedBuffer ? d.meshPerAttribute : 0, l, byte: v.BYTES_PER_ELEMENT })
     }
     const t = this.r.getRenderTarget(), mescola = m.transparent || (m.blending !== 1 && m.blending !== 0) || m.alphaToCoverage && m.blending !== 1 ? `${m.blending}.${m.blendSrc}.${m.blendDst}.${m.blendEquation}.${m.blendSrcAlpha}.${m.blendDstAlpha}.${m.premultipliedAlpha}` : 'no'
     const posto = t ? `${t.samples}.${t.texture?.type}.${t.texture?.format}.${t.texture?.internalFormat}.${t.count ?? 1}.${t.depthBuffer}.${t.depthTexture?.type}` : 'schermo'
-    k += `|${mescola}|${m.colorWrite}|${m.alphaToCoverage}|${posto}|${o.isPoints ? 'p' : o.isLine || m.wireframe ? 'l' : 't'}`; this.conta.add(k + '#' + this.numero(w.program instanceof Gettone ? w.program.cucito : w)); const piena = !t || t.depthBuffer || t.depthTexture
-    let q = this.visti.get(w); if (!q) this.visti.set(w, (q = { modi: new Map(), piena: false })); q.modi.set(k, this.volta); q.piena ||= piena
+    let k = `|${mescola}|${m.colorWrite}|${m.alphaToCoverage}|${posto}|${o.isPoints ? 'p' : o.isLine || m.wireframe ? 'l' : 't'}`; const G = w.program instanceof Gettone ? w.program : null, nomi = [...F, ...(G ? G.mancano.map((x) => [x.n, x.f]) : [])].map(([n, f]) => n + scritta(f)).sort().join(); this.conta.add(`${k}${nomi}#${this.numero(G ? G.cucito : w)}`); const piena = !t || t.depthBuffer || t.depthTexture
+    let q = this.visti.get(w); if (!q) this.visti.set(w, (q = { modi: new Map(), piena: false })); q.modi.set(k + nomi, { volta: this.volta, resto: k, F }); q.piena ||= piena
   }
   leggi(w) {
     let L = this.letti.get(w); if (L !== undefined) return L
-    try { const g = this.gl; L = leggi(g.getShaderSource(w.vertexShader), g.getShaderSource(w.fragmentShader)); L.posti = Object.entries(w.getAttributes()).map(([n, q]) => [n, q.location]); L.gruppo = `${L.butta}${L.fondo}${L.posti.map(([n, l]) => n + l).sort()}` } catch (e) { L = null; FUSIONE.scarti.push(String(e.message).slice(0, 160)) }
+    try { const g = this.gl; L = leggi(g.getShaderSource(w.vertexShader), g.getShaderSource(w.fragmentShader)); L.gruppo = `${L.butta}${L.fondo}`; L.passaggi = posti(L.passa.values()) } catch (e) { L = null; FUSIONE.scarti.push(String(e.message).slice(0, 160)) }
     this.letti.set(w, L); return L
   }
   /** Dopo ogni fotogramma. */
@@ -59,16 +68,23 @@ export class Fusione {
     const t0 = performance.now(), vivi = new Set(this.r.info.programs), G = new Map(), presi = new Set(); this.piano = []; let restano = FUSIONE.condutture
     for (const [w, q] of this.visti) {
       if (!vivi.has(w) || !w.program) { this.visti.delete(w); this.letti.delete(w); continue }
-      for (const [k, v] of q.modi) if (this.volta - v > MEMORIA) q.modi.delete(k)
+      for (const [k, v] of q.modi) if (this.volta - v.volta > MEMORIA) q.modi.delete(k)
       if (w.program instanceof Gettone || !q.piena || !q.modi.size) continue
-      const L = this.letti.get(w); if (!L) continue; for (const k of q.modi.keys()) { const c = k + L.gruppo; let g = G.get(c); if (!g) G.set(c, (g = [])); g.push(w) }
+      const L = this.letti.get(w); if (!L) continue; for (const { resto, F } of q.modi.values()) { const c = resto + L.gruppo; let g = G.get(c); if (!g) G.set(c, (g = new Map())); if (!g.has(w)) g.set(w, F) }
     }
+    for (const [c, g] of G) G.set(c, [...g].sort((a, b) => this.letti.get(a[0]).passaggi - this.letti.get(b[0]).passaggi)) // chi passa poco sta con chi passa poco: ai vertici costa quello che passano tutti insieme
     while (restano > TETTO) {
       let meglio = null
       for (const [c, tutti] of G) {
-        const g = tutti.filter((w) => !presi.has(w)); if (g.length < 2) { G.delete(c); continue } if (meglio && Math.min(g.length, MASSIMO) <= meglio.length) continue
-        const U = []; for (const w of g) { if (U.length >= MASSIMO) break; if (U.some((u) => this.nemici.has(this.coppia(u, w)))) continue; if (U.length) { const n = insieme([...U, w].map((x) => this.letti.get(x))); if (n < 0 || n > IMMAGINI) continue } U.push(w) }
-        if (U.length > 1 && U.length > (meglio?.length ?? 1)) meglio = U
+        const g = tutti.filter(([w]) => !presi.has(w)); if (g.length < 2) { G.delete(c); continue } if (meglio && Math.min(g.length, MASSIMO) <= meglio.length) continue
+        for (let da = 0; da < g.length - 1 && !(meglio?.length >= MASSIMO); da++) { // si prova a partire da ognuno: se il primo della fila non va con nessuno, gli altri possono ancora stare insieme
+          const U = [], T = new Map(); for (let i = da; i < g.length && U.length < MASSIMO; i++) {
+            const [w, F] = g[i]; if (!stanno(T, F) || U.some((u) => this.nemici.has(this.coppia(u, w)))) continue
+            if (U.length) { const n = insieme([...U, w].map((x) => this.letti.get(x))); if (n < 0 || n > IMMAGINI) continue }
+            U.push(w); for (const [n, f] of F) T.set(n, f)
+          }
+          if (U.length > 1 && U.length > (meglio?.length ?? 1)) { meglio = U; U.forme = T }
+        }
       }
       if (!meglio) break; for (const w of meglio) presi.add(w); restano -= meglio.length - 1; this.piano.push(meglio)
     }
@@ -78,19 +94,33 @@ export class Fusione {
   parti(W) {
     if (W.some((w) => !w.program || w.program instanceof Gettone)) return // nel frattempo se n'è andato
     const t0 = performance.now(), g = this.gl, C = cuci(W.map((w) => this.letti.get(w))), p = g.createProgram(), S = (t, s) => { const q = g.createShader(t); g.shaderSource(q, s); g.compileShader(q); g.attachShader(p, q); return q }
-    const v = S(g.VERTEX_SHADER, C.v), f = S(g.FRAGMENT_SHADER, C.f); for (const [n, l] of this.letti.get(W[0]).posti) if (l >= 0) g.bindAttribLocation(p, l, n); g.linkProgram(p); this.corso = { W, C, p, v, f, t: performance.now() }; FUSIONE.msCuci = Math.max(FUSIONE.msCuci ?? 0, this.corso.t - t0)
+    const v = S(g.VERTEX_SHADER, C.v), f = S(g.FRAGMENT_SHADER, C.f); let l = 0; for (const [n, d] of [...C.attributi].sort((a, b) => (b[0] === 'position') - (a[0] === 'position'))) { g.bindAttribLocation(p, l, n); l += posti([d]) } g.linkProgram(p); this.corso = { W, C, p, v, f, t: performance.now() }; FUSIONE.msCuci = Math.max(FUSIONE.msCuci ?? 0, this.corso.t - t0)
   }
   guarda() {
     const g = this.gl, { W, C, p, v, f, t } = this.corso; if (!g.getProgramParameter(p, this.COMPLETO)) return; this.corso = null
-    if (!g.getProgramParameter(p, g.LINK_STATUS)) { if (!g.isContextLost()) { FUSIONE.scarti.push(`${W.length}: ${(g.getShaderInfoLog(v) || g.getShaderInfoLog(f) || g.getProgramInfoLog(p) || '?').slice(0, 300)}`); if (W.length > 2) { this.parti(W.slice(0, W.length >> 1)); this.nemici.add(this.coppia(W[0], W.at(-1))) } else this.nemici.add(this.coppia(W[0], W[1])) } g.deleteProgram(p); g.deleteShader(v); g.deleteShader(f); return }
+    if (!g.getProgramParameter(p, g.LINK_STATUS)) { if (!g.isContextLost()) { FUSIONE.scarti.push(`${W.length}: ${(g.getShaderInfoLog(v) || g.getShaderInfoLog(f) || g.getProgramInfoLog(p) || '?').slice(0, 300)}`); if (W.length > 2) { const M = W.slice(0, W.length >> 1); M.forme = W.forme; if (M.length > 1) this.parti(M); this.nemici.add(this.coppia(W[0], W.at(-1))) } else this.nemici.add(this.coppia(W[0], W[1])) } g.deleteProgram(p); g.deleteShader(v); g.deleteShader(f); return }
     g.deleteShader(v); g.deleteShader(f); if (W.some((w) => !w.program)) { g.deleteProgram(p); return } // uno se n'è andato mentre si cuciva
-    const c = { p, quale: -1, dove: g.getUniformLocation(p, 'qualeProgramma'), immagini: [], messe: [] }, posti = new Map(), n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS)
+    const c = { p, fatti: new WeakSet(), vivi: W.length, quale: -1, dove: g.getUniformLocation(p, 'qualeProgramma'), immagini: [], messe: [] }, posti = new Map(), n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS)
     for (let i = 0; i < n; i++) { const a = g.getActiveUniform(p, i), base = a.name.replace(/\[0\]$/, ''); if (!C.immagini.has(base)) continue; const L = []; for (let j = 0; j < a.size; j++) { L.push(c.immagini.length); c.immagini.push({ dove: g.getUniformLocation(p, a.size > 1 ? `${base}[${j}]` : base), riserva: this.riserva(a.type) }); c.messe.push(-1) } posti.set(base, L) }
-    this.tutti.push(...W.map((w, k) => { const G = new Gettone(c, k), cambi = []
+    this.tutti.push(...W.map((w, k) => { const G = new Gettone(c, k), cambi = [], suoi = w.getAttributes(), lui = this.letti.get(w).attributi; G.solo = w.program; for (const [n, f] of W.forme) if (f && !lui.has(n)) { const l = g.getAttribLocation(p, n); if (l >= 0) G.mancano.push({ n, f, l }) }
+      const attributi = Object.entries(suoi).map(([n, a]) => [a, a.location, g.getAttribLocation(p, n)])
       const giro = (seq, testa) => { for (const u of seq) { const nome = testa === '' ? String(u.id) : /^\d+$/.test(u.id) ? `${testa}[${u.id}]` : `${testa}.${u.id}`; if (u.seq) { giro(u.seq, nome); continue } const base = nome.match(/^\w+/)[0]; cambi.push([u, u.addr, C.immagini.has(base) ? (posti.has(base) ? new Immagine(posti.get(base)) : null) : g.getUniformLocation(p, C.nome(k, nome))]) } }
-      giro(w.getUniforms().seq, ''); return { w, solo: w.program, G, cambi } }))
+      giro(w.getUniforms().seq, ''); return { w, solo: w.program, G, cambi, attributi, id: w.id, idUno: w.id + 1e7 } }))
     FUSIONE.cuciti++; FUSIONE.dentro += W.length; (FUSIONE.tempi ??= []).push(Math.round(performance.now() - t)); this.scambia(true)
   }
+  /** Gli attributi che questo programma non ha e un altro del gruppo sì: vuoti, ma fatti uguale. Una volta sola per ogni collegamento di vertici. */
+  pareggia(G) {
+    const g = this.gl; for (const { f, l } of G.mancano) {
+      const V = this.vuoti[f.ogni ? 1 : 0]; if (f.passo > V.passo) { V.passo = f.passo; this.cresci(V, V.copie ?? 1) } if (!V.b) this.cresci(V, V.copie ?? 1); g.bindBuffer(g.ARRAY_BUFFER, V.b)
+      for (let i = 0; i < f.l; i++) { g.enableVertexAttribArray(l + i); if (f.ogni) g.vertexAttribDivisor(l + i, f.ogni); if (f.intero) g.vertexAttribIPointer(l + i, f.misura, f.tipo, f.passo, i * f.misura * f.byte); else g.vertexAttribPointer(l + i, f.misura, f.tipo, f.norma, f.passo, i * f.misura * f.byte) }
+    }
+  }
+  /** I vuoti devono bastare per la forma che si sta per disegnare: se no il disegno salta. */
+  basta(forma, o) {
+    const [V, I] = this.vuoti, a = forma?.attributes; let n = a?.position?.count; if (n === undefined) { n = 0; for (const k in a) n = Math.max(n, a[k].count) } if (n > (V.copie ?? 0)) this.cresci(V, n)
+    const c = o.isInstancedMesh ? o.count : forma?.isInstancedBufferGeometry ? Math.min(forma.instanceCount, forma._maxInstanceCount ?? 65536) : 1; if (c > (I.copie ?? 0)) this.cresci(I, c)
+  }
+  cresci(V, n) { const g = this.gl; V.copie = Math.max(V.copie ?? 0, Math.ceil(n * 1.25)); const byte = (V.copie + 1) * V.passo; if (V.b && byte <= V.byte) return; V.b ??= g.createBuffer(); V.byte = byte; g.bindBuffer(g.ARRAY_BUFFER, V.b); g.bufferData(g.ARRAY_BUFFER, byte, g.STATIC_DRAW); FUSIONE.vuoti = this.vuoti.map((q) => q.byte) }
   /** Il posto fisso con un'immagine vuota di quel tipo: in cima, dove three.js non arriva mai. */
   riserva(tipo) {
     const g = this.gl; this.vuote ??= new Map(); if (this.vuote.has(tipo)) return this.vuote.get(tipo)
@@ -100,7 +130,8 @@ export class Fusione {
     g.activeTexture(era); this.vuote.set(tipo, u); return u
   }
   scambia(si) {
-    for (const q of this.tutti) { if (!q.w.program || q.si === si) continue; q.si = si; q.w.program = si ? q.G : q.solo; for (const [u, solo, uno] of q.cambi) { u.addr = si ? uno : solo; u.cache = [] } }
+    for (const q of this.tutti) { if (!q.w.program || q.si === si) continue; q.si = si; q.w.program = si ? q.G : q.solo; q.w.id = si ? q.idUno : q.id; for (const [a, solo, uno] of q.attributi) a.location = si ? uno : solo; // un numero suo: three.js tiene i collegamenti dei vertici per numero di programma, e qui gli attributi stanno in altri posti
+      for (const [u, solo, uno] of q.cambi) { u.addr = si ? uno : solo; u.cache = [] } }
     this.r.state.useProgram(null)
   }
 }

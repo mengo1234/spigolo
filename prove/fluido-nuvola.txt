@@ -1,9 +1,9 @@
-# da quante condutture in giù si guadagna, coi programmi di sempre e coi cuciti (se la scheda perde il disegno si riprova una volta)
+# i programmi cuciti coi vertici pareggiati: quanto si guadagna, e se l'immagine è uguale (se la scheda perde il disegno si riprova una volta)
 G="node prove/giro-fluido.mjs"; export PORTA=5410
-due() { "$@" || { echo "■ seconda prova"; $G ricarica nessuno; "$@"; }; }
+due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
 case $GRUPPO in
-1) export MISURA=640x360 LIVELLO=alta POSTI=bosco; due $G scalini x;;
-2) export MISURA=640x360 LIVELLO=alta POSTI=saxner; due $G scalini x;;
-3) export MISURA=640x360 LIVELLO=alta POSTI=stazione; due $G scalini x;;
-4) export LIVELLO=alta SU=prestazioni POSTI=bosco; due $G scalini x;;
+1) export MISURA=640x360 LIVELLO=alta POSTI=bosco,stazione; due $G fusione x;;
+2) export MISURA=640x360 LIVELLO=alta POSTI=festa,saxner; due $G fusione x;;
+3) export MISURA=640x360 LIVELLO=alta POSTI=seggiovia,veloce; due $G fusione x;;
+4) export MISURA=1280x720 LIVELLO=media POSTI=stazione,festa; due $G fusione x;;
 esac

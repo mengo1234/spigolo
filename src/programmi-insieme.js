@@ -78,10 +78,13 @@ export function marca(testo, k, comuni) {
   return out
 }
 const messi = (L, che) => [...L].map((d) => d.replace('@', che) + ';').join('\n')
-/** Si possono cucire? Quante immagini guardano i punti in tutto, o -1 se due cose diverse hanno lo stesso nome. Non tocca i testi: costa niente. */
-export function insieme(L) {
+const LARGO = { mat2: 2, mat3: 3, mat4: 4 }, largo = (d) => { const m = d.match(/(\w+) \w+(?:\[(\d+)\])?$/); return (LARGO[m?.[1]] ?? 1) * +(m?.[2] ?? 1) }
+/** Quanti posti occupano queste dichiarazioni (attributi, passaggi): la scheda ne ha un numero fisso. */
+export const posti = (D) => { let n = 0; for (const d of D) n += largo(d); return n }
+/** Si possono cucire? Quante immagini guardano i punti in tutto, o -1 se due cose diverse hanno lo stesso nome o non c'è posto. Non tocca i testi: costa niente. */
+export function insieme(L, attributi = 16, passaggi = 28) {
   const I = new Map(); let n = 0
-  for (const che of ['attributi', 'passa', 'immaginiV', 'immaginiF']) { const M = new Map(); for (const p of L) for (const [k, d] of p[che]) { if ((M.get(k) ?? d) !== d) return -1; if (che[0] === 'i') { if ((I.get(k) ?? d) !== d) return -1; I.set(k, d) } if (che === 'immaginiF' && !M.has(k)) n += +(d.match(/\[(\d+)\]/)?.[1] ?? 1); M.set(k, d) } }
+  for (const che of ['attributi', 'passa', 'immaginiV', 'immaginiF']) { const M = new Map(); for (const p of L) for (const [k, d] of p[che]) { if ((M.get(k) ?? d) !== d) return -1; if (che[0] === 'i') { if ((I.get(k) ?? d) !== d) return -1; I.set(k, d) } if (che === 'immaginiF' && !M.has(k)) n += +(d.match(/\[(\d+)\]/)?.[1] ?? 1); M.set(k, d) } if (che === 'attributi' && posti(M.values()) > attributi || che === 'passa' && posti(M.values()) > passaggi) return -1 }
   return n
 }
 /** Un programma solo da due o più letti. `nomi[k](n)` dice come si chiama nel cucito la variabile n del programma k. */

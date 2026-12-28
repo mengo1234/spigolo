@@ -20,7 +20,7 @@ export function unaCopia(r, ogni = 1000) {
   const togli = (a, buffer) => {
     const v = a.array, s = { buffer, Tipo: v.constructor, n: v.length, viva: new WeakRef(v) }; tolte.set(buffer, { a: new WeakRef(a), s }); COPIA.tolte++; COPIA.mb += v.byteLength / 1048576
     Object.defineProperty(a, 'array', { enumerable: true, configurable: true, get() { const q = s.viva.deref() ?? rileggi(s); metti(a, q); tolte.delete(s.buffer); COPIA.tornate++; return q }, set(q) { metti(a, q); tolte.delete(s.buffer) } })
-    a.pesoTolto = v.byteLength // chi vuole solo il peso non deve farla tornare
+    a.pesoTolto = v.byteLength; a.tipoTolto = v.constructor // chi vuole solo il peso o il tipo non deve farla tornare
   }
   gl.bufferData = (dove, dati, uso, ...altro) => { carica(dove, dati, uso, ...altro); ultima = dove === gl.ARRAY_BUFFER && ArrayBuffer.isView(dati) ? { dati, buffer: gl.getParameter(gl.ARRAY_BUFFER_BINDING) } : null }
   gl.deleteBuffer = (b) => { // una forma buttata può servire ancora: due forme si dividono gli stessi vertici, o torna in scena dopo. I vertici passano in un posto loro, senza aspettare la scheda
