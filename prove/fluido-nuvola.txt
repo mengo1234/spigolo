@@ -1,9 +1,9 @@
-# i programmi cuciti insieme a gruppi grandi: quanto si guadagna, e se l'immagine è uguale
+# da quante condutture in giù si guadagna, coi programmi di sempre e coi cuciti (se la scheda perde il disegno si riprova una volta)
 G="node prove/giro-fluido.mjs"; export PORTA=5410
+due() { "$@" || { echo "■ seconda prova"; $G ricarica nessuno; "$@"; }; }
 case $GRUPPO in
-1) MISURA=1280x720 LIVELLO=alta POSTI=bosco,stazione $G fusione x;;
-2) LIVELLO=alta SU=prestazioni POSTI=stazione,saxner $G fusione x;;
-3) MISURA=1280x720 LIVELLO=media POSTI=saxner,seggiovia $G fusione x;;
-4) LIVELLO=alta SU=prestazioni POSTI=festa,veloce $G fusione x;;
+1) export MISURA=640x360 LIVELLO=alta POSTI=bosco; due $G scalini x;;
+2) export MISURA=640x360 LIVELLO=alta POSTI=saxner; due $G scalini x;;
+3) export MISURA=640x360 LIVELLO=alta POSTI=stazione; due $G scalini x;;
+4) export LIVELLO=alta SU=prestazioni POSTI=bosco; due $G scalini x;;
 esac
-# giro 4: i nomi della lingua che il gioco cambia
