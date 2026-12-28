@@ -84,3 +84,25 @@ for (const tipo of ['bimbi', 'grandi']) for (const hz of Object.keys(tempi)) {
     'scarto gradi': cm(Math.max(...curve.map(q => q.lato))) / 100, 'min curva cm': cm(Math.min(...curve.map(q => q.minimo))), 'fermata cm': cm(stop.fermata) })
 }
 console.table(esiti)
+
+// Tra due decisioni a distanza il gioco anticipa la posizione visibile.
+// Se appare un ostacolo, la decisione deve partire dalla posizione simulata.
+for (const h of [.066, .2, .25]) for (const tipo of ['grandi', 'bimbi']) {
+  function frena(anticipa) {
+    const C = CLASSI[tipo], m = { vivo: true, x: 0, z: 50, v: C.v, vc: C.v, s: 50, qi: 0, q: {}, stato: 'scia' }
+    const n = { vivo: true, i: 0, liv: C.liv }, G = { t: 0, dove: (_, s) => [0, s], lista: [m, n] }
+    const K = new Classe({ G }, tipo, m, [n])
+    K.avvia()
+    n.fuori = 0
+    n.ostacolo = true
+    n.vc = 6
+    if (anticipa) {
+      n.va = [0, n.vc, 0, n.x, n.z]
+      n.z += n.vc * h
+    }
+    return K.segue(n, h, { x: 50, z: 0 })
+  }
+  const scarto = distanza(frena(false), frena(true))
+  console.log(tipo, h, 'scarto dopo la frenata in cm', cm(scarto))
+  if (!prima) assert.ok(scarto < 1e-8)
+}

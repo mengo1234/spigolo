@@ -414,6 +414,12 @@ export class AltriSciatori {
         const vz = (n.z - a[4]) / tempo + (n.z - z0) * correggi
         const k = fermo ? 0 : Math.min(1, ((n.vc ?? 0) * 1.5 + 2.5) / Math.max(.01, Math.hypot(vx, vz)))
         a[0] = vx * k; a[1] = vz * k
+        // Se un allievo frena, la previsione può superare il punto di
+        // arresto. Recupera solo lo scarto laterale finché la fila riparte.
+        if (n.ruolo === 'allievo' && n.stato === 'scia' && !n.giu) {
+          const sx = Math.sin(n.yaw), sz = Math.cos(n.yaw), avanti = a[0] * sx + a[1] * sz
+          if (avanti < 0) { a[0] -= avanti * sx; a[1] -= avanti * sz }
+        }
         a[3] = n.x; a[4] = n.z
         n.stacco = n.g.position.y - n.y
         if (!fermo && pensava) {
