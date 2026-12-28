@@ -810,7 +810,7 @@ export class Bosco {
       for (let k = 0; k < P.legna.length; k += 8) metti(P.legna, k, P.legna[k + 5], 1, P.legna[k + 6], P.legna[k + 7])
       for (let k = 0; k < P.zolle.length; k += 8) metti(P.zolle, k, TIPI + 4, P.zolle[k + 5], P.zolle[k + 6], P.zolle[k + 7])
     }
-    let folto = 0; for (let i = 0; i < n; i++) { const o = i * 24, d = Math.hypot(buf[o + 17] - x, buf[o + 18] - z); if (d < 24 && buf[o + 16] < TIPI) folto += nudo(buf[o + 22]) * (1 - d / 24) } this.folto = smooth(4, 16, folto) // quanto si è dentro il bosco
+    const qui = {}; M.piste?.vicina(x, z, qui); let folto = 0; for (let i = 0; i < n; i++) { const o = i * 24, d = Math.hypot(buf[o + 17] - x, buf[o + 18] - z); if (d < 24 && buf[o + 16] < TIPI) folto += nudo(buf[o + 22]) * (1 - d / 24) } this.folto = smooth(4, 16, folto) * smooth(-3, -12, qui.margine ?? -99) // quanto si è dentro il bosco: dalla pista l'aria resta quella di sempre
     this.vicini = this.carico.raccolti([buf, n]); this.centro.set(x, 0, z); this.taglio.x = 1e9
   }
 
