@@ -3,7 +3,7 @@
 Ramo `claude/spigolo-mezzi`. Incarico in `diario/claude-incarichi/mezzi.md`.
 
 ## Stato
-Forme rifatte e guardate solo nell'anteprima Node (`strumenti/anteprima-mezzi.mjs`): lì stampe, trame e riflessi non si vedono. **Niente è ancora stato rivisto in partita, quindi niente è finito e i voti mancano.** Il primo giro Mac (52404845077) fotografa ancora il codice vecchio: serve da «prima».
+Forme rifatte e guardate solo nell'anteprima Node (`strumenti/anteprima-mezzi.mjs`): lì stampe, trame e riflessi non si vedono. **Niente è ancora stato rivisto in partita, quindi niente è finito e i voti mancano.** Il primo giro Mac (52404845077) fotografa il codice vecchio. Di 113 foto per versione ne sono buone solo 28 del «prima» (tre gatti e motoslitta del soccorso): poi la scheda grafica del Mac virtuale ha ceduto («Metal command buffer execution failed») e le altre, comprese tutte quelle del «dopo», sono nere. La prova diceva «mancano: niente»: ora riavvia il gioco ogni tre oggetti, riconosce le foto nere, riprova e scrive che cosa manca. Il giro 52407010004, lanciato troppo presto con la prova vecchia, l'ho annullato mentre era in coda.
 
 ## Che cosa era grezzo e che cosa è cambiato
 Giudizi presi dall'anteprima, da confermare sulle foto.
@@ -24,7 +24,7 @@ Akja e slittino guardati nell'anteprima: non sono fra i peggiori, non toccati. R
 ## Costo (triangoli, dettaglio pieno / medio / lontano)
 | Oggetto | Prima, pieno | Ora |
 |---|---|---|
-| Gatto da pista | 219.100 | 246.004 / 74.256 / 28.084 |
+| Gatto da pista | 219.100 | 245.220 / 73.472 / 28.084 (prima 70.824 / 28.400) |
 | Gatto verricello | 227.902 | 260.062 |
 | Gatto navetta | 208.104 | 231.536 |
 | Solo corpo guidato | 29.810 | 77.516 / 20.340 / 9.360 |
@@ -36,12 +36,16 @@ Akja e slittino guardati nell'anteprima: non sono fra i peggiori, non toccati. R
 | Lancia nuova | 24.894 | 26.526 / 9.608 / 2.942 |
 | Lancia gemella | 11.150 | 26.526 / 9.608 / 2.942 |
 
-I gradi medio e lontano di prima non li ho misurati. Chiamate di disegno, memoria e tempo per fotogramma: da leggere in `misure.json` del giro Mac.
+Medio e lontano di prima, negli altri casi: in `misure.json` del primo giro. Chiamate di disegno, memoria e tempo per fotogramma: da leggere in `misure.json` del giro Mac.
 
 ## Prove
 Passano in Node: `slitte --solo-forma`, `slitte-terra`, `meccanica-mezzi`, `fisica-mezzi`, `soccorso`, `carico-lama`, `sterzo-auto`.
 - `sterzo-auto` falliva prima di partire perché la tela finta della prova non aveva le funzioni che le targhe usano oggi: aggiornata la tela, i controlli sono gli stessi.
 - `carico-lama` è fallita una volta su undici, mentre girava insieme a un'altra prova. Non ho registrato quale voce; l'unica che dipende dal carico del PC è il passo più lungo sotto 12 ms.
+
+## Errori corretti dopo la prima spinta
+- Scocca delle motoslitte: 25 punti del piede del vetro avevano coordinate non valide. L'anteprima li saltava in silenzio, ora li segnala.
+- Pedane del gatto: i paraspruzzi, vecchi e nuovi, passavano attraverso il cingolo. Ora c'è un labbro corto.
 
 ## Limiti
 - L'anteprima salta i triangoli che passano dietro la camera: dal posto di guida possono mancare pezzi grandi che in partita ci sono.
