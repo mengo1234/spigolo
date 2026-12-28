@@ -1,0 +1,97 @@
+// I mezzi e le macchine dentro il gioco vero: PORTA=5410 USCITE=… node prove/spigolo-mezzi.mjs prima|dopo [oggetto …]
+// Ogni oggetto sta dove il gioco lo mette; stessa ora, stesso tempo, stesso seme e stesse camere sulle due versioni. Distanze: 50 cm, 2 m, 10 m e quella di gioco.
+// Si avvia il gioco una volta sola e si aspetta finché la scorta ha finito di costruire, non un tempo fisso. Quello che manca in una versione si annota e si va avanti.
+import puppeteer from 'puppeteer-core'
+import { mkdirSync, writeFileSync } from 'node:fs'
+
+const [versione, ...chiesti] = process.argv.slice(2), E = process.env
+if (versione !== 'prima' && versione !== 'dopo') { console.error('Uso: node prove/spigolo-mezzi.mjs prima|dopo [oggetto …]'); process.exit(2) }
+// Camere nelle coordinate dell'oggetto, che guarda +z: [da, a, gradi]. x è la sua sinistra, y parte dal suolo sotto di lui.
+const GATTO = { 'cm50-cingolo': [[2.75, 0.75, 1.35], [1.7, 0.5, 0.9], 58], 'cm50-muso': [[0.75, 1.35, 2.95], [0.5, 1.15, 2.2], 58], 'cm50-cabina': [[1.65, 2.2, 0.55], [0, 1.75, 0.6], 62], 'm2-fronte': [[2.6, 2, 5.6], [0, 1.3, 1.6], 58], 'm2-dietro': [[-2.6, 2.3, -5.6], [0, 1.2, -1.6], 58], 'm10': [[8, 3.2, 8.5], [0, 1.3, 0], 34], gioco: [[-2.5, 4.7, -11], [0, 1, 4], 48] }
+const MOTO = { 'cm50-muso': [[0.62, 0.95, 1.65], [0.05, 0.65, 0.8], 58], 'cm50-sella': [[0.75, 1.35, -0.45], [0, 0.85, 0.15], 58], 'cm50-cingolo': [[0.85, 0.42, -1.2], [0.05, 0.25, -0.6], 58], 'm2-fronte': [[1.5, 1.25, 2.6], [0, 0.55, 0.1], 48], 'm2-dietro': [[-1.5, 1.35, -2.8], [0, 0.55, -0.2], 48], 'm10': [[7, 2.2, 7.5], [0, 0.6, 0], 24], gioco: [[0, 2.1, -5.4], [0, 0.95, 4.5], 48] }
+const AUTO = { 'cm50-faro': [[1.35, 0.95, 2.6], [0.55, 0.6, 1.8], 58], 'cm50-dentro': [[1.45, 1.4, 0.35], [0, 0.9, 0.35], 62], 'cm50-ruota': [[1.6, 0.6, 1.75], [0.8, 0.35, 1.25], 58], 'm2-fronte': [[2.4, 1.5, 4.1], [0, 0.7, 0.4], 50], 'm2-dietro': [[-2.4, 1.6, -4.1], [0, 0.7, -0.4], 50], 'm10': [[7.5, 2.4, 8], [0, 0.7, 0], 28] }
+const VENTOLA = { 'cm50-bocca': [[0.55, 3.55, 1.75], [0.1, 3.4, 0.7], 60], 'cm50-quadro': [[1, 1.6, 1], [0, 1.4, 0], 60], 'm2-fronte': [[2, 1.8, 3.2], [0, 2.3, 0], 62], 'm2-dietro': [[-2, 1.9, -3.2], [0, 2.3, 0], 62], 'm10': [[7, 2.2, 7.5], [0, 2, 0], 32] }
+const LANCIA = { 'cm50-piede': [[0.8, 1.35, 0.8], [0, 0.95, 0], 60], 'm2-fronte': [[1.9, 1.8, 2.7], [0, 2.4, 0], 70], 'm10': [[7, 2.2, 7.5], [0, 3.4, 0], 48] }
+const BASSA = { 'cm50-punta': [[0.5, 0.75, 1.45], [0, 0.2, 0.7], 58], 'cm50-dietro': [[-0.55, 0.8, -1.4], [0, 0.2, -0.6], 58], 'm2-fronte': [[1.4, 1.4, 2], [0, 0.2, 0], 48], 'm10': [[6.5, 2.4, 7.5], [0, 0.3, 0], 20] }
+/** nome: [da dove viene, camere] */
+const OGGETTI = {
+  'gatto-pista': [{ mezzo: 'gatto0' }, GATTO], 'gatto-verricello': [{ mezzo: 'gatto1' }, GATTO], 'gatto-navetta': [{ mezzo: 'gatto2' }, GATTO],
+  'moto-soccorso': [{ serie: 'motoslitta' }, MOTO], 'moto-sportiva': [{ serie: 'slitta-sportiva0' }, MOTO], 'moto-montagna': [{ serie: 'slitta-montagna0' }, MOTO], 'moto-carabinieri': [{ pattuglia: 1 }, MOTO],
+  'auto-compatta': [{ auto: 0 }, AUTO], 'auto-due-volumi': [{ auto: 1 }, AUTO], 'auto-familiare': [{ auto: 3 }, AUTO], 'auto-suv': [{ auto: 4 }, AUTO], 'auto-furgoncino': [{ auto: 5 }, AUTO],
+  'cannone-nuovo': [{ serie: 'ventolaNuova' }, VENTOLA], 'cannone-vecchio': [{ serie: 'ventola' }, VENTOLA], 'lancia-nuova': [{ serie: 'lanciaNuova' }, LANCIA], 'lancia-vecchia': [{ serie: 'lancia' }, LANCIA],
+  akja: [{ serie: 'akja' }, BASSA], slittino: [{ serie: 'slittino' }, BASSA],
+}
+const GUIDE = ['guida-gatto', 'guida-moto'], nomi = chiesti.length ? chiesti : [...Object.keys(OGGETTI), ...GUIDE]
+for (const n of nomi) if (!OGGETTI[n] && !GUIDE.includes(n)) { console.error('Oggetto sconosciuto', n); process.exit(2) }
+const cartella = `${E.USCITE ?? 'prove/uscite/spigolo'}/mezzi-${versione}`, t0 = Date.now(), errori = [], misure = {}, manca = []; mkdirSync(cartella, { recursive: true })
+const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 300000, args: ['--no-sandbox', '--use-angle=' + (E.ANGOLO ?? 'swiftshader'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+try {
+  const p = await b.newPage(); p.setDefaultTimeout(240000); p.setDefaultNavigationTimeout(240000); await p.setViewport({ width: +(E.L ?? 1280), height: +(E.A ?? 720) })
+  p.on('pageerror', (e) => errori.push(String(e.stack ?? e.message).slice(0, 400))); p.on('console', (m) => { if (/GL_INVALID|shader error|VALIDATE_STATUS|\[(macchine|sostanze|armi)\]|^CICLO/i.test(m.text())) errori.push(m.text().slice(0, 400)) })
+  await p.evaluateOnNewDocument(() => {
+    let s = 127; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647
+    const raf = requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => { if (f.name === 'ciclo') { window.__ciclo = f; if (window.__fermo) return 0 } return raf(f) }
+  })
+  await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`); await p.waitForFunction('document.body.dataset.vivo')
+  await p.evaluate((livello) => { try { __s.io.attrezzo = 'sci' } catch { /* versione vecchia */ } __s.scena.scegli(livello); __s.scena.bloccaQualita = true; document.querySelector('#aperta').click() }, E.LIVELLO ?? 'ultra')
+  await p.waitForFunction("document.body.dataset.schermo === 'scelta'"); await p.evaluate(() => { [...document.querySelectorAll('.pezzo')][1].click(); setTimeout(() => document.querySelector('.via-s').click(), 300) })
+  await p.waitForFunction("window.__s && __s.S?.fase === 'scia' && __s.S.gente?.pronti && !document.body.classList.contains('sipario')"); console.log(`avvio ${((Date.now() - t0) / 1000).toFixed(0)} s`)
+  await p.evaluate(async () => {
+    const S = __s.S, sc = __s.scena, M = sc.ap, d = S.d, X = S.R.extra; S.passi = null; sc.bloccaQualita = true; window.__fermo = true; await new Promise((r) => setTimeout(r, 150))
+    try { X.gare.tregua = X.giochi.percorsi.tregua = 1e9; if (X.vivi) X.vivi.tregua = 1e9 } catch { /* non c'è */ }
+    M.cielo.ora(11, 0); M.cielo.meteo('sereno', 0); document.body.classList.add('fotografia')
+    const { scorta } = await import('/src/scorta.js'), SC = scorta(M.scena), T = window.T = { S, sc, M, d, SC, L: { x: 0, y: 0 }, fissa: null }; let ora = performance.now() + 100
+    const leggi = __s.comandi.leggi.bind(__s.comandi); __s.comandi.leggi = (q, dt) => { const t = __s.comandi.tasti; t.clear(); if (T.L.y > 0.3) t.add('KeyW'); if (T.L.x > 0.3) t.add('KeyD'); return leggi(q, dt) }
+    const guarda = sc.c.lookAt.bind(sc.c); sc.c.lookAt = (...a) => { if (!T.fissa) return guarda(...a); sc.c.position.set(...T.fissa.da); sc.c.up.set(0, 1, 0); if (sc.c.fov !== T.fissa.fov || sc.c.near !== 0.05) { sc.c.fov = T.fissa.fov; sc.c.near = 0.05; sc.c.updateProjectionMatrix() } guarda(...T.fissa.a) }
+    T.passo = () => { ora += 1000 / 30; try { __ciclo(ora) } catch (e) { if (!T.rotto) { T.rotto = 1; console.error('CICLO ' + e.stack) } } }
+    T.muto = async (n, basta) => { const q = sc.disegna; sc.disegna = () => {}; try { for (let i = 0; i < n; i++) { T.passo(); if (i % 3 === 0) await new Promise((r) => setTimeout(r, 0)); if (basta?.(i)) return i } } finally { sc.disegna = q } return n }
+    T.metti = (x, z, r) => { d.caduta = null; S.giro.vai(x, z, r); d.v = 0; sc.salta = true; sc.trAp?.azzera(); M.prepara(x, z) }
+    /** La posa di un oggetto: origine, davanti e sinistra già sul pendio. */
+    const posa = (x, y, z, giro) => { const s = Math.sin(giro), c = Math.cos(giro), e = 0.9, gx = (M.altezza(x + e, z) - M.altezza(x - e, z)) / 1.8, gz = (M.altezza(x, z + e) - M.altezza(x, z - e)) / 1.8; return { x, z, giro, punto: ([a, h, v]) => { const X = x + a * c + v * s, Z = z - a * s + v * c; return [X, y + h + (X - x) * gx * 0.9 + (Z - z) * gz * 0.9, Z] } } }
+    T.trova = (o) => {
+      if (o.mezzo) { const q = M.mezzi.lista.find((q) => q.nome === o.mezzo); return q && posa(q.x, M.altezza(q.x, q.z), q.z, q.giro) }
+      if (o.serie) { const L = SC.serie.get(o.serie)?.lista.filter((e) => e.acceso); const e = L?.[0]; return e && posa(e.x, e.y, e.z, e.giro) }
+      if (o.auto !== undefined) { const p = M.paese.macchine.posti.find((p) => p.k === o.auto && !p.chi); if (!p) return null; const e = p.m.elements; return posa(e[12], e[13], e[14], Math.atan2(e[8], e[10])) }
+      if (o.pattuglia) { const q = S.gente.percorsi.filter((o) => o.lunga > 500)[0], [x, z] = q.p(220), [u, w] = q.p(224), yaw = Math.atan2(u - x, w - z); T.moto?.togli(); T.moto = new T.Motoslitta(M.scena, (a, b) => M.altezza(a, b)); T.moto.passo(1 / 30, { x, z, yaw, v: 0, curva: 0 }); return posa(x, M.altezza(x, z), z, yaw) }
+    }
+    T.Motoslitta = (await import('/src/mezzi.js')).Motoslitta
+    /** Si va all'oggetto: chi gioca sta qualche metro dietro la camera, poi si aspetta che la scorta abbia finito di costruire. */
+    T.vai = async (q, da) => { const v = q.punto(da), dx = v[0] - q.x, dz = v[2] - q.z, l = Math.hypot(dx, dz) || 1, k = (l + 3) / l; T.metti(q.x + dx * k, q.z + dz * k, Math.atan2(-dx, dz)); d.v = 0; let calmi = 0; return T.muto(420, (i) => { d.v = 0; calmi = SC.coda ? 0 : calmi + 1; return i > 12 && calmi > 8 }) }
+    T.scatta = async (n = 3) => { for (let i = 0; i < n; i++) { d.v = 0; T.passo(); await new Promise((r) => setTimeout(r, 15)) } sc.disegna(0); const I = sc.r.info, jpg = sc.r.domElement.toDataURL('image/jpeg', 0.92); return { jpg, triangoli: I.render.triangles, chiamate: I.render.calls, geometrie: I.memory.geometries, trame: I.memory.textures } }
+  })
+  const salva = (nome, r) => { writeFileSync(`${cartella}/${nome}.jpg`, Buffer.from(r.jpg.split(',')[1], 'base64')); delete r.jpg; misure[nome] = r }
+  // quanto pesano i modelli, senza disegnarli: triangoli per grado
+  misure.modelli = await p.evaluate(async () => {
+    const { Banco } = await import('/src/banco.js'), m = await import('/src/macchine.js'), c = await import('/src/cannoni.js'), s = await import('/src/slitte.js'), g = await import('/src/gatti.js'), out = {}
+    for (const [n, fa] of Object.entries({ gatto: (B) => g.gatto(B), verricello: (B) => g.gatto(B, 'verricello'), navetta: (B) => g.gatto(B, 'navetta'), motoslitta: (B) => m.motoslitta(B), sportiva: (B) => s.slitta(B, 'sportiva'), montagna: (B) => s.slitta(B, 'montagna'), cannone: (B) => c.ventola(B), 'cannone-vecchio': (B) => m.ventola(B), lancia: (B) => c.lancia(B), 'lancia-vecchia': (B) => m.lancia(B), akja: (B) => m.akja(B), slittino: (B) => m.slittino(B) })) {
+      out[n] = [2, 1, 0].map((grado) => { const B = new Banco(grado); try { for (const _ of fa(B) ?? []); return { triangoli: B.k / 3, vertici: B.n } } catch (e) { return String(e) } }) }
+    return out
+  })
+  for (const n of nomi.filter((n) => OGGETTI[n])) {
+    const [dove, camere] = OGGETTI[n], t = Date.now(); let prima = true
+    for (const [vista, [da, a, fov]] of Object.entries(camere)) {
+      const r = await p.evaluate(async (dove, da, a, fov, nuovo) => {
+        if (nuovo) T.ora = T.trova(dove); const q = T.ora; if (!q) return null; const A = q.punto(da), B = q.punto(a); A[1] = Math.max(A[1], T.M.altezza(A[0], A[2]) + 0.18); T.fissa = { da: A, a: B, fov }; const passi = await T.vai(q, da); return { passi, ...await T.scatta(nuovo ? 6 : 3) }
+      }, dove, da, a, fov, prima); prima = false
+      if (!r) { manca.push(n); break } salva(`${n}-${vista}`, r)
+    }
+    console.log(n, `${((Date.now() - t) / 1000).toFixed(1)} s`)
+  }
+  // alla guida: la camera del gioco, poi quello che si vede dal posto di guida
+  for (const n of nomi.filter((n) => GUIDE.includes(n))) {
+    const ok = await p.evaluate(async (gatto) => {
+      const { M, S, sc } = T, Z = M.mezzi, q = Z.lista.find((q) => (gatto ? q.nome === 'gatto0' : q.nome.startsWith('sportiva')) && !q.perso); if (!q) return false
+      const o = S.gente.percorsi.filter((o) => o.lunga > 500)[0], [x, z] = o.p(gatto ? 200 : 260), [u, w] = o.p(gatto ? 204 : 264), r = Math.atan2(u - x, z - w); T.fissa = null; sc.c.near = 0.2; Z.sveglia(q); q.f.metti(x, z, r, 0); q.guidato = false; T.metti(x + Math.cos(r) * 2, z + Math.sin(r) * 2, r); await T.muto(12); Z.sali(q); await T.muto(110, () => Z.fase === 'guida'); await T.muto(20); T.L.y = 1; await T.muto(gatto ? 60 : 45); T.L.y = 0; T.q = q; return Z.fase
+    }, n === 'guida-gatto'); if (ok !== 'guida') { manca.push(n + ':' + ok); continue }
+    salva(`${n}-gioco`, await p.evaluate(() => T.scatta(5)))
+    const V = n === 'guida-gatto' ? { posto: [[0, 2.36, 0.42], [0, 1.9, 2.4], 74], cruscotto: [[0.05, 2.25, 0.7], [0.3, 1.6, 1.35], 62], fianco: [[4.6, 2.2, 1.6], [0, 1.3, 0.3], 52], retro: [[-2.4, 2.4, -5.4], [0, 1.1, -1.4], 52] } : { posto: [[0, 1.52, -0.32], [0, 0.95, 1.3], 72], cruscotto: [[0.08, 1.42, -0.1], [0, 0.98, 0.32], 58], fianco: [[2.6, 1.1, 0.4], [0, 0.65, 0], 50], fronte: [[1.3, 1.1, 2.9], [0, 0.7, 0.2], 48] }
+    for (const [v, [da, a, fov]] of Object.entries(V)) salva(`${n}-${v}`, await p.evaluate(async (da, a, fov, io) => {
+      const g = T.q.visto.telaio, V3 = T.sc.c.position.constructor, w = (p) => g.localToWorld(new V3(...p)).toArray(); g.updateWorldMatrix(true, false); T.fissa = { da: w(da), a: w(a), fov }; const G = T.sc.tu.gruppo, f = G.onBeforeRender; if (io) G.scale.setScalar(0.001); try { return await T.scatta(2) } finally { G.scale.setScalar(1); G.onBeforeRender = f }
+    }, da, a, fov, v === 'posto' || v === 'cruscotto'))
+    await p.evaluate(async () => { T.M.mezzi.molla(); T.fissa = null; await T.muto(5) })
+  }
+} catch (e) { errori.push(String(e.stack ?? e).slice(0, 600)) } finally { await b.close() }
+writeFileSync(`${cartella}/misure.json`, JSON.stringify({ versione, livello: E.LIVELLO ?? 'ultra', secondi: (Date.now() - t0) / 1000, manca, errori, misure }, null, 1))
+console.table(Object.fromEntries(Object.entries(misure.modelli ?? {}).map(([k, v]) => [k, Object.fromEntries(v.map((q, i) => ['grado ' + (2 - i), q.triangoli ?? q]))])))
+console.log(`${Object.keys(misure).length - 1} foto in ${((Date.now() - t0) / 1000).toFixed(0)} s · mancano: ${manca.join(', ') || 'niente'}`); if (errori.length) console.error([...new Set(errori)].slice(0, 12).join('\n'))
+if (errori.length || Object.keys(misure).length < 2) process.exitCode = 1
