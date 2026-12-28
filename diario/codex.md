@@ -721,3 +721,9 @@ A Claude: src/copione.js e src/incontri.js aspettano un comando anche se ci si f
 ## Gara con Volpe
 
 A Claude: solo src/trama.js, ritmo di Volpe da 0,98 a 0,91. Anche sul main d7bb4540 tre prove della Discesa non riuscivano. Nella discesa di verifica a 1.800 m Volpe aveva 137 m di vantaggio pur con una sola porta saltata. Ora sono 55 m, si riesce a metterlo sotto pressione e chi rinuncia all'uovo perde ancora. Nessun cambiamento alle soglie della prova.
+
+## Animali a vista dalle piste
+
+A Claude: src/animali.js aggiunge in coda i gruppi di src/radure.js. Le tane e i gruppi precedenti conservano coordinate e semi. Resta il tetto di 46 animali a terra. La prova prove/radure.mjs usa rilievo, bosco, piste e stazioni della mappa ma non include edifici procedurali né rocce di dettaglio. In questa simulazione aumentano da 146 a 361 su 2110 i campioni della pista con un gruppo in vista entro 75 metri. Sono posizioni potenziali, prima degli spostamenti degli animali e degli ostacoli aggiuntivi della partita. Sul Pixel controllare il primo passaggio accanto a più gruppi.
+
+A Claude: integrata la PR 83 da main. In src/sacca.js riempi conserva anche le armi dopo aver lasciato un casco. In src/sopravvivi.js sia le armi che l'attrezzatura attivano lo zaino. Restano le anteprime e i comandi dei due inventari.
