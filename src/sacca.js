@@ -1,3 +1,5 @@
+import {elencoArmi,mostraArma} from './zaino-armi.js'
+import {ARMI} from './armi.js'
 // Lo zaino aperto: da fermi ci si guarda dentro. Le merende sono i modelli veri, infilate nei loro taschini; quella scelta viene avanti,
 // grande, e gira piano. Si comanda come il banco: piegati a destra prendi, a sinistra passi alla prossima.
 // Con le merende c'è la roba presa in giro (refurtiva.js): caschi e mascherine nella tasca grande, sci e tavole ritti dietro.
@@ -73,7 +75,7 @@ export class Sacca {
       if (asse === 'x') D.rotation.z = Math.PI / 2; else if (asse === 'z') D.rotation.set(Math.PI / 2, 0, 0) // in piedi: il lato lungo verso l'alto, il bello davanti
       const lungo = Math.max(q.x, q.y, q.z), largo = [q.x, q.y, q.z].sort((a, b) => b - a)[1]; p.lungo = lungo; p.sta = Math.min(1.15, PASSO * 0.72 / largo, 0.27 / lungo); p.mostra = 0.29 / Math.max(lungo, largo * 1.5); p.G.add(D)
     })
-    const V = []; for (const id of new Set(lista)) V.push({ id, n: lista.filter((q) => q === id).length, da: lista.indexOf(id) }); return [...V, ...this.stiva(), { id: 'esci' }]
+    const V = []; for (const id of new Set(lista)) V.push({ id, n: lista.filter((q) => q === id).length, da: lista.indexOf(id) }); return [...V, ...this.stiva(), ...elencoArmi(this.S?.R?.extra?.azione?.armi), { id: 'esci' }]
   }
 
   /** La roba: ogni cosa al suo posto. Le mascherine davanti, i caschi sopra, sci e tavole in piedi dietro lo schienale. */
@@ -96,13 +98,14 @@ export class Sacca {
     if (subito) { this.k = 0; if (this.scena.sopra) this.scena.sopra = null }
   }
   scrivi() {
+    if (mostraArma(this, this.voci[this.i], ARMI)) { this.bGiu.hidden = true; return }
     const v = this.voci[this.i], C = CIBI[v.id]; this.bGiu.hidden = !v.o; if (v.o) this.bGiu.innerHTML = `<span>Lascia</span>${this.segno?.('cambia') ?? ''}`; this.box.querySelector('.che b').textContent = C?.nome ?? v.nome ?? 'Si riparte'; this.box.querySelector('.che .r').innerHTML = v.modello ? Object.entries(tacche(v.modello)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `<span class="t">${ico('q-' + k)}${n}</span>`).join('') : C ? `${v.n > 1 ? `<span>×${v.n}</span>` : ''}<span class="f">${fulmini(C.forza)}</span>` : ''
     this.bSi.firstElementChild.textContent = v.roba ? 'Metto' : !C ? 'Vado' : v.id === 'thermos' ? 'Bevo' : 'Mangio'
   }
   gira(v) { this.i = (this.i + v + this.voci.length) % this.voci.length; this.quieto = 0; this.scrivi(); this.A.suono.nota(620, 0.06, 0.07) }
   comando({ che, giu }) {
     if (!this.attiva || !giu || this.t < 0.3) return; const ora = performance.now(); if (che === this.ultimo && ora - this.quando < 160) return; this.ultimo = che; this.quando = ora
-    if (che === 'no') this.gira(1); else if (che === 'usa' || che === 'zaino') this.chiudi(); else if (che === 'cambia') { const v = this.voci[this.i]; if (!v.o) return; this.roba().butta(v.o); this.voci = this.riempi(); this.i = Math.min(this.i, this.voci.length - 1); this.scrivi() } else if (che === 'si') { const v = this.voci[this.i]; this.chiudi(); if (v.roba) this.roba().chiedi(v); else if (CIBI[v.id]) this.mangia(v.id) }
+    if (che === 'no') this.gira(1); else if (che === 'usa' || che === 'zaino') this.chiudi(); else if (che === 'cambia') { const v = this.voci[this.i]; if (!v.o) return; this.roba().butta(v.o); this.voci = this.riempi(); this.i = Math.min(this.i, this.voci.length - 1); this.scrivi() } else if (che === 'si') { const v = this.voci[this.i]; this.chiudi(); if (v.arma) { const a = this.S.R.extra.azione; a.posaArmi(); a.armi.equipaggia(v.arma) } else if (v.roba) this.roba().chiedi(v); else if (CIBI[v.id]) this.mangia(v.id) }
   }
   passo(dt, m) {
     this.t += dt; if ((this.quieto += dt) > 25) return this.chiudi() // dimenticato aperto
@@ -126,6 +129,7 @@ export class Sacca {
       p.k += ((v?.id === id ? 1 : 0) - p.k) * (1 - Math.exp(-dt * 8)); const q = p.k, [x, y, z] = p.posto, s = p.sta + (p.mostra - p.sta) * q, via = p.lunga ? Math.sin(Math.PI * q) * 0.12 : 0 // gli sci passano sopra il bordo, non attraverso la stoffa
       p.G.position.set(x * (1 - q), y * (1 - q) + 0.09 * q + via, z * (1 - q) + (p.lunga ? 0.2 : 0.21) * q); p.G.scale.setScalar(s); p.G.rotation.set(0.1 * q, (p.i % 2 ? 0.25 : -0.2) * (1 - q) * (p.lunga ? 0.3 : 1) + q * (p.lunga ? 0.9 : 0.75) * Math.sin(T * 0.9), p.lunga ? (p.i - 1.5) * -0.045 * (1 - q) - 0.3 * q : 0)
     }
+    if(this.anteprima?.visible)this.anteprima.rotation.y=-Math.PI/2+.36*Math.sin(T*.94)
     const auto = r.autoClear; r.autoClear = false; r.clearDepth(); r.shadowMap.needsUpdate = true; r.render(this.s, c); r.autoClear = auto
   }
 }

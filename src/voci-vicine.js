@@ -2,9 +2,14 @@
 // Le posizioni sono in metri nel mondo, il lato è quello della camera.
 import { parlata } from './parlata.js'
 import { legaBocca } from './labbra-voce.js'
-import { registro } from './cast-voci.js'
+import { registro, timbro, presaScena } from './profili-voci.js'
 import { uscitaVoce } from './acustica-voci.js'
 
+// Punteggiatura finale delle incisioni ambientali, nello stesso ordine del copione.
+const intonazione = {
+  pista:'?!!!..?!!.?!?!!!.!?!!.?!.!?!',
+  terrazza:'?!?!!??.!!?!!!?.?!.!?!?!?!?!',
+}
 const distanza = (a,b) => Math.hypot(a.x - b.x, a.z - b.z)
 const parla = p => p.ruolo === 'festa' ? p.fum?.visible && p.fum.userData.fino > 0 : p.parla > 0
 const libero = n => !(n.giu > 0) && !n.azione && !(n.parla > 0)
@@ -46,8 +51,12 @@ export function coppia(S) {
       }
       if (!altro) continue
       min = primo.r
-      scelta = { a:primo.p, b:altro.p, zona:gruppo?'terrazza':'pista', gruppo,
-        timbri:voce(primo.q)+voce(altro.q) }
+      const timbri = voce(primo.q)+voce(altro.q)
+      const identificati = timbri.length === 2 && (gruppo
+        ? Number.isInteger(primo.q.seme) && Number.isInteger(altro.q.seme)
+        : Number.isInteger(primo.p.i) && Number.isInteger(altro.p.i))
+      scelta = { a:primo.p, b:altro.p, zona:gruppo?'terrazza':'pista', gruppo, timbri,
+        parti:identificati ? [registro(primo.q),registro(altro.q)] : null }
       break
     }
   }
@@ -82,8 +91,43 @@ export function proiezione(p, d, camera) {
     taglio: 1650 + (9400 - 4650 * dietro) * vicino ** 1.35 }
 }
 
+// Il fumetto della festa è figlio della pedana e riporta coordinate locali.
+// Si risale al commensale solo quando apre bocca, prima del test di distanza.
+// Il riferimento mondiale segue il corpo anche mentre l'ospite si muove.
+function alTavolo(chi, festa) {
+  const G = chi.fum?.parent
+  if (!G) return chi
+  const gruppo = festa?.persone?.gruppi?.find(g=>g.G===G) ??
+    festa?.posti?.find(q=>q.scena?.G===G)?.scena.gruppo
+  let vicino, minimo = .36
+  for (const p of gruppo?.gente ?? []) {
+    const d = distanza(chi,p.corpo)
+    if (d < minimo) { vicino = p; minimo = d }
+  }
+  if (vicino) {
+    const {rif,spec} = vicino
+    return { ruolo:'festa', fum:chi.fum, id:rif.id, stoffa:spec, parlante:rif,
+      profiloVoce:Number.isInteger(vicino.seme) ? registro(vicino) : registro(rif),
+      get vivo() { return rif.stato==='festa' && !rif.bambino && !spec.bambino },
+      get x() { return rif.x }, get z() { return rif.z } }
+  }
+  // Anche il richiamo del palco, privo di personaggio, viene dal suo punto.
+  const e = G.matrixWorld?.elements
+  if (!e) return chi
+  return { ...chi, x:chi.x*e[0] + chi.z*e[8] + e[12], z:chi.x*e[2] + chi.z*e[10] + e[14] }
+}
+
 function battuta(frasi, p, testo, ruolo) {
   const lato = p.stoffa?.donna ? 'F' : 'M'
+  if (ruolo === 'festa' && p.stoffa) {
+    const altra = frasi['tavolo-' + timbro('terrazza',lato,registro(p)) + '/' + testo]?.[0]
+    if (altra) return altra
+  }
+  if (ruolo === 'agente' && p.servizio) {
+    const timbro = registro(p) % 2 ? 'M4' : 'M3'
+    const altra = frasi['servizio-' + timbro + '/' + testo]?.[0]
+    if (altra) return altra
+  }
   if (ruolo === 'pista-' + lato && registro(p) % 2) {
     const altra = frasi['compagno-' + lato + '/' + testo]?.[0]
     if (altra) return altra
@@ -155,6 +199,7 @@ export class VociVicine {
   }
 
   ferma() {
+    this.preparata = null
     this.prossima = null
     this.tifo = null
     this.avviso = null
@@ -202,6 +247,10 @@ export class VociVicine {
     }
     if (this.avviso) {
       const avviso = this.avviso
+      if (avviso.ruolo === 'festa' && !avviso.attesa) {
+        avviso.p = alTavolo(avviso.p, X?.festa)
+        avviso.taglio = battuta(this.frasi, avviso.p, avviso.testo, 'festa')
+      }
       const {p, testo, taglio, ruolo, agente, scade} = avviso
       this.avviso = null
       if (c.currentTime > scade || p.vivo === false || !parla(p) || distanza(p,S.d) >= (agente ? 34 : 29) || agente !== (!!p.preso || p.ruolo === 'pattuglia')) return
@@ -251,11 +300,11 @@ export class VociVicine {
     if ((this.ritardo -= dt) > 0) return
     this.ritardo = .35
     if (this.risposta) {
-      const { b, taglio, scambio, gruppo } = this.risposta
+      const { b, taglio, scambio, gruppo, parte, testo } = this.risposta
       this.risposta = null
       if (distanza(b,S.d) < 26 && libero(b) && b.vivo !== false && (!scambio || disponibile(b,gruppo))) {
         // Se il pacchetto non è arrivato in tempo, o è già uscito dalla memoria, non si risponde.
-        if (this.dici(b, taglio, S.d, camera)) Object.assign(this.inVoce,{scambio,gruppo})
+        if (this.dici(b, taglio, S.d, camera, testo, parte)) Object.assign(this.inVoce,{scambio,gruppo})
       }
       this.ritardo = 5 + Math.random() * 6
       return
@@ -263,15 +312,7 @@ export class VociVicine {
     if (this.allegria(S,camera)) return
     const vicini = coppia(S)
     if (!vicini) return
-    const { a, b, zona, timbri, gruppo } = vicini
-    if (!this.banca.pronte.has(zona)) {
-      if (!this.banca.inCorso.has(zona) && !(this.riprova?.[zona] > c.currentTime)) {
-        this.riprova ??= {}
-        this.riprova[zona] = c.currentTime + 30
-        this.banca.carica(zona)
-      }
-      return
-    }
+    const { a, b, zona, timbri, gruppo, parti } = vicini
     const lista = this.scene[zona]
     const precedenti = this.ultime.get(zona) ?? []
     const ruoli = this.coppie[zona]
@@ -279,17 +320,40 @@ export class VociVicine {
     const inversi = timbri.split('').reverse().join('')
     const possibili = lista.filter((x,i) => !precedenti.includes(x) && (!abbinati || ruoli[i] === timbri || ruoli[i] === inversi))
     if (!possibili.length) return
-    const scena = possibili[Math.floor(Math.random() * possibili.length)]
-    const scambia = abbinati && ruoli[lista.indexOf(scena)] !== timbri
+    const preparata = this.preparata
+    const scena = preparata?.a === a && preparata.b === b ? preparata.scena :
+      possibili[Math.floor(Math.random() * possibili.length)]
+    const indice = lista.indexOf(scena), scambia = abbinati && ruoli[indice] !== timbri
+    const primo = scambia ? 1 : 0, altro = 1 - primo
+    const tagli = parti ? [
+      presaScena(this.frasi,zona,indice*2,timbri[primo],parti[primo],scena[0]),
+      presaScena(this.frasi,zona,indice*2+1,timbri[altro],parti[altro],scena[1]),
+    ] : scena
+    // Si aspetta la medesima coppia di battute. Nessun nuovo sorteggio
+    // durante il download, nessuna risposta assegnata a un altro timbro.
+    let pronta = true
+    for (const [nome] of tagli) {
+      if (this.banca.pronte.has(nome)) continue
+      pronta = false
+      if (!this.banca.inCorso.has(nome) && !(this.riprova?.[nome] > c.currentTime)) {
+        this.riprova ??= {}
+        this.riprova[nome] = c.currentTime + 30
+        this.banca.carica(nome)
+      }
+    }
+    if (!pronta) { this.preparata = {a,b,scena}; return }
+    this.preparata = null
     this.ultime.set(zona, [scena,...precedenti].slice(0, Math.min(3, lista.length-1)))
-    if (!this.dici(scambia ? b : a, scena[0], S.d, camera)) return
+    const segni = intonazione[zona]
+    if (!this.dici(scambia ? b : a, tagli[0], S.d, camera, segni[indice*2], parti?.[primo])) return
     Object.assign(this.inVoce,{scambio:true,gruppo})
-    this.risposta = { b: scambia ? a : b, taglio: scena[1], scambio:true, gruppo }
+    this.risposta = { b: scambia ? a : b, taglio: tagli[1], scambio:true, gruppo,
+      parte:parti?.[altro], testo:segni[indice*2+1] }
   }
 
   // Falso se la traccia non è in memoria: resta zitto, il gioco va avanti.
-  dici(p, taglio, d, camera, testo = '') {
-    const parte = taglio[0] === 'allegri26' ? undefined : registro(p)
+  dici(p, taglio, d, camera, testo = '', profilo) {
+    const parte = taglio[0] === 'allegri26' ? undefined : profilo ?? registro(p)
     const fonte = this.banca.crea(taglio, parte, testo)
     if (!fonte) return false
     const { c } = this.banca.suono, q = proiezione(p,d,camera)
@@ -299,7 +363,7 @@ export class VociVicine {
     if (stereo.pan) stereo.pan.value = q.pan
     fonte.gain.gain.value = q.volume
     fonte.gain.connect(filtro).connect(stereo).connect(fine)
-    const stacca = legaBocca(p, c, fonte.s.buffer, taglio, undefined, fonte.ritmo)
+    const stacca = legaBocca(p.parlante ?? p, c, fonte.s.buffer, fonte.taglio ?? taglio, undefined, fonte.ritmo)
     this.inVoce = { fonte, p, filtro, stereo, r:q.r, stacca }
     fonte.parti(() => {
       stacca?.()

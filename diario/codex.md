@@ -607,3 +607,131 @@ A Claude: la PR 83 condivide in-giro.js con le scorte. Nella fusione tenere l'in
 - Build Vite riuscita. Passano ruzzolone, inerzia-gente, urti-angoli, caduta-impulso, scorte-monte, gesti-pattuglia, rinforzi, rientro-rifugio, voci, voci-fuori e armi conti.
 - Browser su CPU, attese estese e disegno disattivato nelle prove funzionali. Verifiche visive WebGL separate nei fogli. Avventura, 21 corse di salite, comandi compresa la tavola col corpo (6/6). Al termine di comandi corpo, in un profilo isolato su Racines, verificaRinforzi ha raggiunto 4 pareti e 8 casse, comprato per 20 e 10, fatto entrare pattuglia, furgone e camion.
 - Fiato resta rosso dopo due giri. La prova isolata del rientro ripetuto passa ma non risolve le due partenze Wasserfalleralm e Saxner verso Midls Kostn (5/7 prima dei lupi). In regular il campione mano-testa della merenda è ancora 0,43 m con soglia 0,42, in goofy 0,26. Indagare il percorso effettivo e la posa in tavola. Sul Pixel reale verificare il gesto d'acquisto, le cadute vicino alle reti e la fluidità col convoglio e le voci in paese.
+### Merenda in snowboard
+
+A mani-bar: in `src/zaino.js` ho conservato il percorso fra i morsi di `445a6182` e il movimento della mano libera. Il punto d'arrivo della destra usa gli assi della posa corrente quando si mangia in tavola. Restano invariati sci, sacca, webcam, tempi dei morsi e `prove/fiato.mjs`.
+
+La mano veniva risolta prima di aggiornare le ossa, quindi mirava alle labbra del disegno precedente. Se la fisica avanzava senza disegnare, al primo morso poteva puntare ancora verso il banco del rifugio. Anche a 60 Hz, in curva, lo smorzamento del moto assoluto del pugno introduceva ritardo. Ora si conserva lo scarto fra labbra e osso della testa nello spazio della testa, poi si ricostruisce il bersaglio a partire dal bacino e dagli assi aggiornati. Si smorza solo il movimento della merenda rispetto alle labbra. La flessione del busto è approssimata attorno a Spine1 usando le proporzioni dello scheletro caricato. Nessun aggiornamento supplementare del corpo.
+
+`node prove/merenda-tavola.mjs` usa il corpo e i guanti del gioco e misura la punta della barretta trasformata dalla mano contro le labbra dopo il disegno. Tre sequenze per guardia, 986 pose disegnate, 16 contatti. Confronto con `f066507e` sullo stesso test, valori in millimetri.
+
+| Misura | Regular prima | Regular dopo | Goofy prima | Goofy dopo |
+|---|---:|---:|---:|---:|
+| Punta e labbra alla ripresa del primo morso | 222,3 | 0,3 | 433,8 | 0,3 |
+| Mano e testa a 1,48 s riprendendo dopo una curva di 30° | 643,6 | 262,8 | 720,5 | 277,4 |
+| Scarto massimo punta e labbra ai tre morsi in curva a 60 Hz | 48,6 | 7,0 | 53,9 | 6,9 |
+
+Il controllo aggiuntivo richiede meno di 420 mm tra mano e testa anche in tutti i fotogrammi fra il primo e il terzo morso. Il massimo osservato è 400,8 mm regular e 414,8 mm goofy. Il controllo della punta ai morsi richiede meno di 20 mm. La ripresa dopo una curva è un caso sollecitato e ha geometria diversa dalla scena esatta di `fiato`.
+
+Resta da provare nel browser e sul Pixel la transizione fra banco e pista, con entrambe le guardie, una curva rapida, il thermos e tutte le merende. Le misure Node riguardano il punto di morso della barretta e l'ancora delle labbra, non il bordo frastagliato visibile dopo la masticazione.
+### Voci degli avventori e della pattuglia
+
+Su f066507e ho inciso 68 nuove battute con i preset di serie di Supertonic 3, senza clonazione. Tre nuove voci per i dodici saluti, brindisi e richiami del rifugio si alternano alla voce F4 già presente. I sedici richiami di servizio hanno due nuovi interpreti, con enfasi sulle vocali forti e una ripresa di fiato fra i due comandi. Per lo sgombero ho ascoltato sedici provini e scelto quattro letture. Adesso anche «Si fermi!» durante lo scatto ha la sua registrazione. Restano disponibili le interpretazioni precedenti.
+
+I fumetti del palco usavano coordinate locali come se fossero mondiali. La regia risale invece all'avventore del gruppo giusto a partire dal palco e usa il suo riferimento per posizione, timbro e labbra. Il test copre anche due rifugi con la stessa disposizione. Nessuna modifica alle azioni di gioco.
+
+File in src sono cast-voci.js, voci-vicine.js e battute-incise.json. In prove sono ascolto.html, testi-voce.json e voci-fuori.mjs. CREDITI_AUDIO.md documenta le cinque coppie di file in public/voci, tavolo-M4, tavolo-M5, tavolo-F1, servizio-M3 e servizio-M4. Totale di 1.107.715 byte compresa la riserva AAC, su richiesta.
+
+Superati node prove/voci.mjs (29 controlli), node prove/voci-fuori.mjs (compresi 48 interventi al rifugio e 32 in servizio), verifica sintattica del copione e git diff --check sui file interessati. Confronto in /prove/ascolto.html#compagnia. Ho ascoltato i file e una simulazione locale delle curve degli ordini. Non ho avviato Chrome. Le letture brevi sono ancora riconoscibili come sintetiche. Restano da verificare intelligibilità durante la festa e passaggio da davanti a dietro in cuffia su Pixel.
+
+### Una voce per persona
+
+Dopo l’integrazione 1ca4eff2 ho aggiunto profili vocali individuali. Il profilo dei figuranti usa l’indice di costruzione, quello degli ospiti il rifugio, il seme della persona e il posto originario. Rimane costante quando cambia l’ordine della fila o si ricarica il gruppo. Al banco il profilo segue il nome del locale. Per personaggi ricorrenti, passanti, sfidanti e missioni il profilo segue il nome anche nei pacchetti misti e nelle frasi con misure.
+
+Ogni profilo determina registro, calore, frequenze di presenza, apertura delle vocali, enfasi e cadenza. La cadenza dei tagli fra 0,28 e 4 secondi varia separatamente dall’altezza tramite finestre sovrapposte allineate per somiglianza (WSOLA), esclusi gli ordini di servizio. La mascella segue direttamente il campione risultante. Restano intatte le correzioni del maestro. Non si aggiungono analisi della fotocamera né elaborazioni per fotogramma.
+
+Ho conservato le conversazioni preesistenti e inciso 88 parti mancanti con i preset di serie già usati, che completano altre 24 parti riutilizzate direttamente nei 28 scambi fra piste e terrazze. Per ciascun lato di queste conversazioni sono disponibili due registrazioni con voci diverse dello stesso genere. Ogni personaggio identificato usa sempre la propria. Il download avviene a richiesta nei soli pacchetti pertinenti, in totale 1.993.373 byte inclusa la riserva AAC.
+
+Nuovi moduli src/profili-voci.js e src/cadenza-voci.js. Aggiornati src/voce.js, src/voci-vicine.js, src/incisioni.js, src/cast-voci.js, src/battute-incise.json, prove/testi-voce.json, prove/ascolto.html e CREDITI_AUDIO.md. File nuovi in public/voci/insieme-*.ogg e .m4a.
+
+Verificati node prove/voci.mjs, node prove/voci-fuori.mjs, node prove/identita-voci.mjs, il copione di ascolto e git diff --check. Nel test 1.025 identità con registri e tempi diversi, 21 personaggi riconosciuti tra pacchetti, 112 parti verificate e 12 conversazioni dopo il ricaricamento. Ho ascoltato estratti dei nuovi pacchetti e due elaborazioni della stessa voce. In /prove/ascolto.html#compagnia le prime due opzioni confrontano lo stesso testo letto da persone diverse, poi si possono ascoltare tutti i 28 scambi.
+
+Restano dieci voci sintetiche di base. La differenziazione è individuale anche quando due persone usano la stessa registrazione, ma alcune battute isolate fuori dalle 28 conversazioni hanno una sola presa disponibile. Un evento anonimo senza personaggio identificabile conserva il cast originale. Se il gioco assegna a un nuovo figurante lo stesso indice dello sciatore scomparso, ne eredita il profilo. Restano da verificare naturalezza e carico sul Pixel durante una discesa affollata. Sul computer cloud, con altri controlli in parallelo, il tempo CPU mediano per adattare un campione di 1,325 s è stato 1,9 ms e il 95° percentile 7,1 ms.
+
+### La freccia verso il banco dei rifugi
+
+Base `f066507e`. Su `origin/main` e nei rami aperti di Claude controllati mancava la correzione di questi due percorsi. In `src/guida.js` ho conservato il rientro già esistente e separato due casi emersi nella discesa in Chrome.
+
+- Su Saxner II, a circa 55 m dal banco della Saxnerhütte, il nodo più vicino passava sulla pista che portava a Midls Kostn a 2.163 m. Ora la guida mantiene l'ultimo tratto finché ci si trova fra l'uscita e il banco entro i 16 m di aiuto già usati dalla mira. Dopo il bivio chi scende davvero a valle ritrova la guida lungo la pista.
+- Da Wasserfalleralm si arriva alla stazione a valle da ovest. La mira tagliava davanti alle transenne e ai pali. In prova lo sciatore si è girato quando mancavano 96 m e ha risalito quasi 400 m di pista. Dove il banco è oltre il piazzale, il tratto di accesso passa sul lato di arrivo a 26 m dal centro della stazione. Restano invariati i percorsi per chi deve imbarcarsi, il tracciato della pista, le collisioni, i comandi e il consumo di energia.
+
+`node prove/guida-rifugi.mjs` controlla il bivio, il cambio di destinazione e la curva sui punti di Racines. Su cinque secondi di sola correzione a 11 m/s, con posizione e rotta misurate in gioco, la distanza minima dai quattro ostacoli passa da 0,60 a 4,56 m. La simulazione di controllo sul terreno intero con i punti del banco registrati dal gioco, senza ostacoli, arriva a 15 m dal banco in 86 s da Saxner e 149 s da Wasserfalleralm.
+
+Sul telefono reale provare la discesa stanchi con sci e tavola, inclinandosi volontariamente verso valle al bivio, e il passaggio a lato dei cartelli davanti alla seggiovia. La guida non cerca dinamicamente un varco fra gli oggetti spostati in gioco.
+
+Verifica finale in Chromium con pagina isolata sul server 5420 e profilo leggero, simulazione a 60 Hz e rasterizzazione disattivata come in `/tmp/server36`. La sezione `strade` di `/tmp/37-fiato`, con test e soglie invariati, è passata da 5/7 a 7/7. Tempi di arrivo da Racines-Giovo 34,3 s, Wasserfalleralm 152,6 s, Saxner 86,9 s, Malga Calice 72,1 s, Rinneralm 82,9 s, Enzian 77,8 s e Blosegg 25,1 s. Media 76 s, massimo 153 s e 10,7 monete al minuto. Nessun finale coi lupi. Registro in `/tmp/esito41`.
+
+### Divise e pistole di servizio
+
+A persone: in `src/divisa.js` e `src/fascia-divisa.js` le spalline e il rinforzo del busto seguono la giacca esistente con gli stessi pesi delle ossa. La borsa lombare, il microfono, la spirale e il cinturone conservano ingombri e appoggi. Nessun intervento su `corpo-vero.js`, sull'atlante dei distintivi o sulle sagome di pista.
+
+A pattuglia: `src/pistola-servizio.js` si applica al gruppo esistente in `Carabinieri.figura` anche quando una figura viene riutilizzata per l'altro corpo. È sufficiente `vestePistola(n.arma, !!u.esercito, n.fiamma)` dopo il ripristino di `n.lampo`. Il modello, l'impugnatura, il rinculo e la logica restano quelli del gioco. Le PR 82 e 83 non sono state modificate.
+
+- La tasca frontale a soffietto ha patta e tirante in rilievo sotto il filetto originale. Le due bretelle posteriori si raccordano alla borsa e lasciano visibile la scritta. Le spalline seguono la superficie reale delle maniche in ciascun livello, con due strisce argento, bordo scuro e risvolti nella stoffa. La geometria si cuce una volta nel corpo, senza chiamate di disegno aggiuntive. I passanti sottili e alcune piastre interne hanno ora un profilo a otto lati.
+- Finiture blu acciaio per la pattuglia e oliva per gli alpini. I materiali derivano dagli originali, preservando zigrinatura, ombre e usura. La lampada spenta è un'unica maglia con ghiera, riflettore incassato, lente e morsetto. Aggiunge 752 triangoli e una chiamata fino a 9 m, senza luce dinamica. La vampa parte dal punto fornito dal modello, 58 mm più vicino alla mano. Nessun file 3D da scaricare in più.
+
+`node prove/divisa.mjs` conferma 5.896 triangoli vicini e 1.244 intermedi contro 6.088 e 892 alla partenza. I due livelli più lontani restano senza dotazione aggiuntiva. Tre taglie provate su tutte le pose e i raccordi radio. Scarto al tasto tra 0,1 e 0,8 mm, estremi del cavo sotto 0,05 mm.
+
+`node prove/spalline.mjs` proietta i vertici sulle facce reali della giacca cucita in tre taglie e sull'alpino. Massima sporgenza fra 10 e 13 mm, risvolti interni fino a 11,8 mm. La misura riguarda la posa di riposo. `node prove/pistola-servizio.mjs` verifica il modello binario con materiali di prova, le normali, gli ingombri, l'origine del lampo, la condivisione delle due varianti e 30 riusi fra i corpi.
+
+Da verificare su PC e Pixel le braccia alzate durante la mira, la resa delle finiture in controluce, il passaggio a 9 m e l'occlusione del taschino da parte della manica in torsione. I test Node non mostrano l'illuminazione né le texture finali.
+
+## Giro 27 · Pattuglie in montagna e zaino
+
+- L'agente disponibile più vicino prende il comando. Quando si ferma a sgomberare o cade, un collega lo rileva. I compagni si distribuiscono sui due lati, la motoslitta si sposta in base agli avvistamenti dall'elicottero, la ricerca si divide in settori sull'ultima segnalazione. Gli agenti non sparano attraverso un collega. I passanti si riparano e guardano indietro. Prove in squadra-pista, rinforzi, gesti-pattuglia, intervento, armi conti.
+- [Mezzi, prima a sinistra](../prove/fogli/giro27-mezzi.jpg) e [elicottero](../prove/fogli/giro27-elicottero.jpg). Lampeggianti bicolore fra i due corpi con doppio impulso, ruota di scorta, antenna, fascia blu direttamente nella vernice di pattuglia e furgone, livrea opaca con pannelli e sporco su elicottero e slitta, cesta e assetto di volo basato sull'accelerazione.
+- Lo zaino a gioco fermo mostra i modelli delle armi con i colpi e permette di sceglierle. Durante la discesa LB, L1, G o il riquadro sullo schermo le scorrono includendo l'eventuale granata. Più pistole raccolte hanno munizioni indipendenti. L'arresto e il reset svuotano l'inventario della partita. Il comando contestuale da vicino disarma un adulto armato fermo o un agente già a terra, mai bambini o scuola sci, con reazione e denuncia. Prove zaino-armi e zaino-armi-gioco.
+## Sfinimento e notte
+
+Il peso passa dalla gamba al ginocchio e al guanto, poi sul fianco. La neve frena il corpo per gradi. Il corpo conserva la direzione dello scorrimento se gli sci o la tavola erano di traverso. Se la pendenza supera l'attrito statico parte anche da fermo. La traiettoria segue la gravità e si esaurisce entro 3,55 secondi. Le sonde misurano il terreno e lo spazio occupato dalla parte alta del corpo, verificando salti di quota, muri, rocce, alberi e la rete lungo il percorso. La camera, il tramonto e il branco seguono il punto di arresto effettivo. A piedi la marcia si sospende sino alla fine della sequenza.
+
+A animali: in src/animali-branco.js il solo branco comandato evita le reti, cerca un accesso libero e applica il raccordo del collo dopo il passo del vero scheletro. Gli incontri spontanei continuano a usare la loro logica.
+
+In src/lupi-finale.js tre lupi cercano punti distinti della tuta, due restano di guardia e possono subentrare. Frenano, si abbassano e chiudono la mandibola. Le rotazioni dal garrese al cranio portano il muso sulla stoffa, seguendo i vertici deformati del giocatore. La trazione smorzata muove il bacino, le braccia e la testa. Nessuna ferita modellata. La macchia sulla neve resta facoltativa e più tenue. Con sangue disattivato la camera finisce sulla luna. Il tramonto e gli stacchi sono in src/finale.js, la scivolata e le pose in src/sfinimento.js. Nessuna modifica a sopravvivi.js, al test fiato o al controllo del corpo in partita.
+
+### Verifiche
+
+- `node prove/lupi-finale.mjs` esegue 72 finali con sci e tavola a 24, 30 e 60 Hz. Il secondo lupo arriva fra 10,96 e 11,55 s. Fra gli incisivi e il riferimento sulla stoffa lo scarto massimo a presa chiusa è 24 mm nelle discese simulate. Altre 12 sequenze affiancano il branco a una rete e controllano ogni segmento. In 35 prove da 10 a 120 Hz il corpo si ferma prima dei tre tipi di ostacolo e del dirupo, resta fermo su terreno dolce e accelera sul ripido. Al 77% a 60 Hz da fermo raggiunge 4,31 m/s e si arresta a 6,39 m. Con un salto di 15 m si arresta 94 cm prima del ciglio.
+- Il raccordo delle pose a 60 Hz limita la variazione per componente fra due fotogrammi a 9,8 mm per il bacino, 34,7 mm per la mano e 2,2 gradi per la testa. Una prima versione sommava due volte lo stesso sbilanciamento al cambio posa e raggiungeva 168 mm sulla mano.
+- `node prove/lupi-finale.mjs --tuta` ripete quattro discese a 30 Hz con il giocatore reale confrontando i denti trasformati dalle matrici inviate al disegno con i vertici della tuta. Senza la tuta dettagliata o quando mancano vertici compatibili restano i bersagli sulla posa dello scheletro.
+- `PORTA=5420 node prove/finale-foto.mjs prove/uscite/notte '0.72,1.52,2.2,3.35,5.6,8.52,10.36,11.3,11.68,12.25'` riprende la stessa sequenza. Verificare anche `PORTA=5420 node prove/fiato.mjs` nel browser.
+- Da controllare sul telefono la fluidità durante la prima comparsa della tuta al buio e l'inquadratura verticale in bosco fitto e vicino a edifici. Le misure Node usano pendii e ostacoli costruiti per le prove, senza simulare la visibilità di ogni punto del comprensorio. Il sistema evita le barriere vicine, non calcola un tragitto completo se tutte le vie di accesso sono chiuse.
+
+## Rientro volontario dal fuoripista
+
+A Claude: in main.js il ciclo usa tornaPista, la guida non sposta più il giocatore. In comandi.js riservo la freccia destra al rientro solo mentre c'è il pulsante. In libero.js la correzione verso la pista si ferma al bordo. Le simulazioni autonome di prova possono ancora richiamare Guida.perso esplicitamente.
+
+In src/torna-pista.js il gioco ricorda l'ultimo punto di neve battuta circa un metro all'interno della pista. Dopo 6 s quasi fermi oltre il bordo (9 s contro un ostacolo con velocità apparente), il pulsante accetta tocco, R o croce destra. Sparisce ripartendo e durante scene, gare, menu e cadute. Prova con node prove/torna-pista.mjs. Verificare su Pixel il pulsante in verticale e le soste al bordo. Senza un passaggio precedente in pista non si inventa una destinazione.
+## Sangue sulla neve nel finale
+
+Il primo contatto dei denti con la tuta lascia una macchia che si allarga sulla neve. A ogni richiamo della testa seguono una scia breve e due gocce che cadono verso il lupo. Se i denti non raggiungono la stoffa o la presa non tiene, il gesto non produce la scia. Il controllo è in src/lupi-finale.js e avviene una sola volta per stretta. I lupi che precedono il gruppo ora rallentano anche se il compagno più lento ha già occupato il loro passaggio. Le due sentinelle possono subentrare se un altro lupo rimane bloccato.
+
+A Claude: src/finale.js usa Sangue e DISEGNI di src/sangue.js senza cambiare quel file. L'istanza del finale è isolata per poter togliere tutti i suoi effetti senza cancellare quelli della partita. Nessuna ferita o parte anatomica aggiunta.
+
+L'opzione sangue disattivata impedisce la preparazione e il disegno. La disattivazione a scena avviata, il salto e la chiusura svuotano segni e gocce, poi staccano il gruppo. Al primo tramonto con sangue attivo, a 3,7 secondi, l'istanza avvia il caricamento dello stesso sangue.webp da 121 KiB già condiviso nel gioco. L'impronta di dimensione zero usata per richiedere l'atlante viene subito azzerata fuori scena. In assenza dell'immagine rimane il disegno precedente ancorato alla prima presa. Nessuna nuova risorsa all'avvio.
+
+- `node prove/lupi-finale.mjs` controlla 72 discese a 24, 30 e 60 Hz più 12 con rete. Il secondo lupo arriva fra 10,92 e 12,27 s nelle 72 discese. Tutte le 7.096 prese campionate a bocca chiusa restano entro 25 mm, massimo 3 mm. La verifica del segno a 11,3 s segue il criterio di fiato. Picco di 22 segni e sei gocce contemporanee, entro tre chiamate di disegno per i due materiali della neve e le gocce istanziate.
+- `node prove/lupi-finale.mjs --tuta` ripete quattro discese col modello del giocatore. 307 prese entro 1 mm, massimo 21 segni e quattro gocce. Entrambe le prove usano il sistema Sangue reale e sostituiscono il caricamento dell'immagine con una texture Node per verificare la singola richiesta, la disattivazione e il ripristino.
+- Verificare in browser `PORTA=5420 node prove/fiato.mjs` e `PORTA=5420 node prove/finale-foto.mjs prove/uscite/notte '10.7,11.3,11.67,12.25'`. Da controllare sul telefono la fluidità alla prima comparsa della macchia e la leggibilità con neve in controluce. I limiti osservati in Node non misurano il tempo GPU.
+
+## Incontri facoltativi
+
+A Claude: src/copione.js e src/incontri.js aspettano un comando anche se ci si ferma dopo un urto. src/palco.js proietta il pulsante di src/invito-pista.js sulla persona, con testo diverso per una gara o per chiarire un urto. Rimangono il saluto volontario con la mano e i tasti Parla. Le scene interne alle missioni accettate proseguono come prima. La guida di bordo in src/libero.js rimane solo durante le tappe accettate. In prove/storia.mjs il pilota ora preme Parla. Verifiche mirate in prove/invito-pista.mjs. Da provare su Pixel la leggibilità mentre un rivale si affianca.
+
+## Gara con Volpe
+
+A Claude: solo src/trama.js, ritmo di Volpe da 0,98 a 0,91. Anche sul main d7bb4540 tre prove della Discesa non riuscivano. Nella discesa di verifica a 1.800 m Volpe aveva 137 m di vantaggio pur con una sola porta saltata. Ora sono 55 m, si riesce a metterlo sotto pressione e chi rinuncia all'uovo perde ancora. Nessun cambiamento alle soglie della prova.
+
+## Animali a vista dalle piste
+
+A Claude: src/animali.js aggiunge in coda i gruppi di src/radure.js. Le tane e i gruppi precedenti conservano coordinate e semi. Resta il tetto di 46 animali a terra. La prova prove/radure.mjs usa rilievo, bosco, piste e stazioni della mappa ma non include edifici procedurali né rocce di dettaglio. In questa simulazione aumentano da 146 a 361 su 2110 i campioni della pista con un gruppo in vista entro 75 metri. Sono posizioni potenziali, prima degli spostamenti degli animali e degli ostacoli aggiuntivi della partita. Sul Pixel controllare il primo passaggio accanto a più gruppi.
+
+A Claude: integrata la PR 83 da main. In src/sacca.js riempi conserva anche le armi dopo aver lasciato un casco. In src/sopravvivi.js sia le armi che l'attrezzatura attivano lo zaino. Restano le anteprime e i comandi dei due inventari.
+
+## Verifiche integrate del giro 27
+
+Le otto immagini in prove/fogli/giro27-lupi.jpg sono catture WebGL a 704×396 in qualità leggera. Lo studio calcola le pose intermedie e attende i materiali allo scatto. La versione precedente del fotografo mostrava parti mancanti quando si avanzava a salti. La traccia a terra resta poco leggibile da lontano. Altri confronti in giro27-divise.jpg, giro27-gesti.jpg, giro27-mezzi.jpg e giro27-elicottero.jpg.
+
+49 prove storia superate. In Chrome sono passati avventura, fiato al rifugio e salite. Le sette strade per i rifugi sono state percorse dal pilota prima della modifica al rientro volontario. Nel test esteso del pad sono passati il cambio fra 2, 6 e 3 colpi, la scelta della seconda pistola, il rientro solo alla pressione della croce destra e Parla solo dopo il tocco. Nei test di logica su Chrome con SwiftShader ho allungato le attese, disattivato la rasterizzazione e usato il passo fisso dove previsto. I tempi delle prove non sono una misura degli fps. Il Pixel e un gamepad fisico restano da provare.
+
+Comandi completati in Chrome per pad, touch, tastiera, menu e corpo simulato. Superata anche refurtiva con il cambio di sci, il casco, l'esclusione dei bambini e la riapertura del salvataggio. Le munizioni degli esemplari sono verificate nella partita, non fra due sessioni.

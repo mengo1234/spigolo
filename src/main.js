@@ -1,3 +1,4 @@
+import { tornaPista } from './torna-pista.js'
 import '@fontsource/barlow/latin-500.css'
 import '@fontsource/barlow/latin-700.css'
 import '@fontsource/barlow-condensed/latin-600.css'
@@ -181,6 +182,7 @@ const comandi = new Comandi({
     const s = document.body.dataset.schermo
     if (k === 'indietro') { if (s === 'impostazioni') opzioni.chiudi(); else if (s === 'scelta') scelta.torna(); else if (s === 'mio') $('mioChiudi').click(); else if (s === 'sci' && S?.fase === 'pausa') riprendi(); else if (s === 'fine' || s === 'intoppo') casa(); else if (s === 'casa') casa(); return }
     if (!S || s !== 'sci') return
+    if (k === 'rifai' && comandi.torna) return comandi.torna()
     if (k === 'attacchi') return S.R?.extra.inGiro.tasto(q) // src/in-giro.js
     if (k === 'pausa') { if (S.fase === 'pausa') riprendi(); else pausa('', false, 'pausa') } else if (k === 'mappa') { if (S.fase === 'pausa') riprendi(); else $('minimappa').onclick() }
     else if (k === 'curva') { fatto('curva'); S.R?.extra.guida.curva(q) } else if (S.giro?.salita) { if (k === 'salto') $('salta').onclick() } else if (S.ancora && (k === 'rifai' || (k === 'parla' && comandi.tipo !== 'tasti'))) rifai()
@@ -552,6 +554,7 @@ function ciclo(t) {
     scrivi('tempo', orologio(S.lezione.tipo === 'gara' || S.giro ? S.tempo : Math.max(0, S.durata - S.tempo)))
     if (S.tempo >= S.durata) { termina(); return }
   }
+  tornaPista(S, dt, comandi, scena)
   cinema.passo(dt, S?.fase === 'scia' ? inOnda(S, dentro()) : null, scena)
   if (scena) scena.bella = S?.fase === 'scia' && !!((cinema.nome && cinema.nome !== 'valanga') || S.R?.extra?.vivi?.H?.dialogo || dentro()?.locanda?.attiva) // nelle scene la grafica sale: Regolatore.inScena
   if (s === 'mio' || s === 'scelta') scena.passo(dt, posaIdeale(0)); else if (S?.fase !== 'pausa') scena.passo(dt, S?.fluida ? (S.lezione.tipo === 'profilo' ? posaProfilo(S.fluida) : S.R?.extra?.vivi?.inPiedi(posaDa(S.fluida), dt) ?? posaDa(S.fluida)) : posaIdeale(0))
@@ -563,9 +566,6 @@ function accompagna(dt) {
   if (S.passi) impara(dt)
   if (G.attiva) ombra?.passo(G.attiva.t, d)
   if (S.ancora && (S.ancora.t -= dt) <= 0) S.ancora = null
-  if (S.demo) return
-  const via = X.guida.perso(dt, d, { margine: d.dove?.margine ?? 0, frena: frenando(d), occupato: !!(G.attiva || G.griglia || X.giochi.percorsi.attiva || X.azione?.occupato || S.giro.mezzo || S.passi || S.fermati || d.piedi || S.giro.stacco) })
-  if (via) { S.giro.vai(...via); d.immune = 2; scena.salta = true; scena.trAp.azzera(); scena.ap.prepara(d.x, d.z); avviso('Ti riporto in pista', 'info', 1800); voce.di('Ti riporto in pista') }
 }
 /** In seggiovia si guarda a che punto sei. */
 /** Seggiovia: si sale da soli, si riparte in cima. */

@@ -87,7 +87,7 @@ function materiali(tinte, dati, assi, ruote, perni, stanza) {
     const m = new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 1, clearcoat: 1, clearcoatRoughness: 0.035, side: vetri ? THREE.FrontSide : THREE.DoubleSide, transparent: vetri, depthWrite: !vetri })
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u)
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 avantreno; attribute vec4 fatto, moto; attribute vec2 neve; varying vec3 vTin, vPos; varying vec4 vChe, vLuci; varying vec2 vFog;')
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 avantreno; attribute vec4 fatto, moto; attribute vec2 neve; varying float vBanda; varying vec3 vTin, vPos; varying vec4 vChe, vLuci; varying vec2 vFog;')
         .replace('#include <beginnormal_vertex>', `vec3 objectNormal=normal.xyz; bool gira=fatto.x>1.5&&fatto.x<2.5&&fatto.z>0.; float cR=cos(moto.x), sR=sin(moto.x), cS=cos(moto.y), sS=sin(moto.y);
           float perno=0.;
           if(gira){
@@ -105,16 +105,23 @@ function materiali(tinte, dati, assi, ruote, perni, stanza) {
           if(fatto.x>4.5){ if(neve.x>0.) transformed.y+=fatto.y*neve.x*.1; else transformed=vec3(0.,.5,0.); }
           // Coordinate del battistrada prima del rotolamento e della sterzata.
           float centroX=position.x<0. ? avantreno.x : avantreno.y;
-          vTin=instanceColor; vChe=vec4(fatto.x,neve,position.x-centroX); vPos=position; vFog=uv;
+          vTin=instanceColor; vBanda=step(neve.y,-.01); vChe=vec4(fatto.x,neve.x,abs(neve.y),position.x-centroX); vPos=position; vFog=uv;
           vLuci=vec4(position.yz-fatto.zw,moto.zw);`).replace('#include <color_vertex>', '')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-          uniform sampler2D tinte, dati, targhe; uniform vec4 assi; uniform vec3 tergi; varying vec3 vTin, vPos; varying vec4 vChe, vLuci; varying vec2 vFog;
+          uniform sampler2D tinte, dati, targhe; uniform vec4 assi; uniform vec3 tergi; varying float vBanda; varying vec3 vTin, vPos; varying vec4 vChe, vLuci; varying vec2 vFog;
           float hA(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
           float nA(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hA(i),hA(i+vec3(1,0,0)),f.x),mix(hA(i+vec3(0,1,0)),hA(i+vec3(1,1,0)),f.x),f.y),mix(mix(hA(i+vec3(0,0,1)),hA(i+vec3(1,0,1)),f.x),mix(hA(i+vec3(0,1,1)),hA(i+vec3(1,1,1)),f.x),f.y),f.z); }
           ${SPECCHIATA} ${FINESTRE}`)
         .replace('#include <color_fragment>', `float che=floor(vChe.x+.5), bianco=step(4.5,che), eVetro=(che==1.)?1.:0.; vec3 qA=vPos+vChe.z*31.; float dentroA=(gl_FrontFacing||che>1.5)?0.:1.;
           vec4 dA=vec4(texture2D(dati,vFog).rgb,1.); vec3 tA=texture2D(tinte,vFog).rgb; float vernice=che<.5?dA.b:0.; tA=mix(tA,tA*vTin*1.18,vernice); if(che==0.) tA*=mix(.75,1.,vernice); if(che==0.&&vPos.y>scatola_.x+.03&&vPos.z<parabrezza.x&&vPos.z>min(lunotto.x,lunotto.z)-.05){ vec3 nO=cross(dFdx(vPos),dFdy(vPos)); if(dot(nO,vec3(vPos.x*1.6,vPos.y-scatola_.x,0.))<0.){ tA=(nO.y<-.6*length(nO)?vec3(.6,.59,.56):vec3(.3,.295,.285))*(.93+.14*nA(qA*500.)); vernice=0.; dA=vec4(.95,0.,0.,1.); dentroA=0.; } } // il cielo di stoffa e i montanti, dalla parte di chi sta dentro
          
+          // Livrea in coordinate della scocca, prima di sale, neve e riflessi.
+          if(vBanda>.5 && che==0. && abs(vPos.x)>.64){
+            float quota=vPos.y-.024*max(0.,-vPos.z-.9);
+            float fascia=1.-smoothstep(.172,.18,abs(quota-.91));
+            float filo=1.-smoothstep(.016,.022,abs(quota-.757));
+            tA=mix(tA,mix(vec3(.009,.058,.205),vec3(.69,.021,.027),filo),fascia*vernice);
+          }
           float n1=nA(qA*5.), n2=nA(qA*23.), nz=n1*.55+n2*.45;
           // il sale: una fascia bassa, i ventagli dietro le ruote, il velo sulla coda
           float dF=vPos.z-assi.x, dR=vPos.z-assi.y, ven=max(exp(-pow((dF+.42)/.34,2.)),exp(-pow((dR+.40)/.32,2.))*.8)*step(.55,abs(vPos.x)), coda=smoothstep(assi.y-.55,assi.y-1.,vPos.z);
@@ -176,7 +183,7 @@ export class Macchine {
   /** Un posto: { m: Matrix4 (posa e misura), seme }. */
 aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = { ...aspetto(seme, this.posti.map((o) => ({ k: o.k, tinta: o.tinta, d: Math.hypot(o.x - e[12], o.z - e[14]) })).filter((o) => o.d < 17)), m, x: e[12], z: e[14], moto: [0, 0, 0, 0] }, k = Math.floor(p.x / 16) * 8192 + Math.floor(p.z / 16); this.posti.push(p); let q = this.celle.get(k); if (!q) this.celle.set(k, (q = [])); q.push(p) } }
   /** Una macchina che andrà per strada: posa da riempire a ogni passo, moto = [giro ruote, sterzo, luci, freno]. */
-  nuova(seme, come = null) { const a = aspetto(seme, this.uscite ?? []); if (!come) this.uscite = [{ k: a.k, tinta: a.tinta, d: 0 }, ...(this.uscite ?? []).map((o) => ({ ...o, d: o.d + 3 }))].slice(0, 7); if (come) { a.k = come.k; a.c.set(come.tinta); a.neve = 0; a.s = 0.15 } return { ...a, neve: !come && caso(seme, 13) > 0.75 ? 0.3 : 0, s: 0.35 + 0.65 * a.s, m: new THREE.Matrix4(), x: 0, z: 0, moto: [0, 0, 1, 0], modello: this.modelli[a.k], chi: [Math.floor(caso(seme, 15) * 4), caso(seme, 17) > 0.6 ? 4 + Math.floor(caso(seme, 19) * 2) : -1] } }
+  nuova(seme, come = null) { const a = aspetto(seme, this.uscite ?? []); if (!come) this.uscite = [{ k: a.k, tinta: a.tinta, d: 0 }, ...(this.uscite ?? []).map((o) => ({ ...o, d: o.d + 3 }))].slice(0, 7); if (come) { a.k = come.k; a.banda = come.banda; a.c.set(come.tinta); a.neve = 0; a.s = 0.15 } return { ...a, neve: !come && caso(seme, 13) > 0.75 ? 0.3 : 0, s: 0.35 + 0.65 * a.s, m: new THREE.Matrix4(), x: 0, z: 0, moto: [0, 0, 1, 0], modello: this.modelli[a.k], chi: [Math.floor(caso(seme, 15) * 4), caso(seme, 17) > 0.6 ? 4 + Math.floor(caso(seme, 19) * 2) : -1] } }
   /** Contro una macchina ferma: il punto da cui allontanarsi, sull'asse lungo. */
   urto(x, z) {
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of this.celle.get((Math.floor(x / 16) + i) * 8192 + Math.floor(z / 16) + j) ?? []) {
@@ -196,7 +203,7 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
   /** L'abitacolo della i-esima: la posa, che cosa c'è dentro, il seme dei colori, gli strumenti accesi. */
   arreda(o, i, p) { p.cose ??= cose(p.s * 977 + p.k, this.modelli[p.k].dentro, { ferma: !p.chi, accanto: p.chi?.[1] > 0 }); o.setMatrixAt(i, p.m); o.abita.setXYZW(i, p.cose, p.s, p.chi ? 1 : 0, 0) }
   mostra(o, n) { o.count = n; o.visible = n > 0; o.instanceMatrix.needsUpdate = o.abita.needsUpdate = true }
-  scrivi(o, i, p) { o.setMatrixAt(i, p.m); o.setColorAt(i, p.c); o.neve.setXY(i, p.neve, p.s); o.moto.setXYZW(i, ...p.moto) }
+  scrivi(o, i, p) { o.setMatrixAt(i, p.m); o.setColorAt(i, p.c); o.neve.setXY(i, p.neve, p.banda ? -p.s : p.s); o.moto.setXYZW(i, ...p.moto) }
   riempi(o, lista) {
     o.ferme = Math.min(lista.length, o.posti); for (let i = 0; i < o.ferme; i++) this.scrivi(o, i, lista[i]); o.count = o.ferme; if (o.ferme) o.computeBoundingSphere(); else o.boundingSphere = new THREE.Sphere(new THREE.Vector3(), -1); o.base = o.boundingSphere.clone(); this.chiudi(o, o.ferme)
   }
