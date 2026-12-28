@@ -6,3 +6,4 @@ case $GRUPPO in
 3) MISURA=1920x1080 LIVELLO=media SU=prestazioni POSTI=bosco,saxner,stazione,festa $G taglio x;;
 4) LIVELLO=alta SU=prestazioni POSTI=bosco,saxner,stazione,festa $G taglio x;;
 esac
+# taglio corretto: i programmi tolti non disegnano nemmeno una volta
