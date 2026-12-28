@@ -1,9 +1,10 @@
 // Le stesse comparse, prima e dopo, su sette formati: foto, sovrapposizioni, testo tagliato, dita. Gira anche sulla versione vecchia, perché scrive nello stesso HTML di sempre
 // (#avviso, #impresa, #dialogo, .cartello) e non chiede niente al codice nuovo. Il gioco è vero e sta fermo dietro: la montagna, le levette, la cartina sono quelle.
 // Uso: PORTA=5424 USCITE=cartella node prove/spigolo-schermo.mjs prima|dopo   Facoltativi: VISTE=piedi,pc  SCENE=premio,dialogo  CHROME=…  ANGOLO=metal
-// In USCITE: <fase>-<vista>-<scena>.png e <fase>-schermo.json. «dopo» esce con 1 se trova difetti, «prima» li elenca soltanto. Le viste vanno due alla volta.
+// In USCITE: <fase>-<vista>-<scena>.png e <fase>-schermo.json. «dopo» esce con 1 se trova difetti, «prima» li elenca soltanto. Si carica una volta sola col telefono e una col computer: poi cambia solo il formato, a gioco acceso (il corpo per ultimo). ATTESA=secondi per il caricamento, di solito 90.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { figuraScelta } from '../src/figure.js'
 import { OROLOGIO } from './orologio.js'
 const FASE = process.argv[2] ?? 'dopo'; if (!['prima', 'dopo'].includes(FASE)) { console.log('serve «prima» o «dopo»'); process.exit(2) }
 const PORTA = process.env.PORTA ?? 5410, USCITE = process.env.USCITE ?? 'uscite/spigolo-schermo'; mkdirSync(USCITE, { recursive: true })
@@ -19,16 +20,19 @@ const SCENE = {
   radio: { impresa: ['aiuto', 'Fumagalli 120 m', 0.3, 'male'], radio: ['Rag. Fumagalli', 'Sono qui in ferie, il gruppo è andato avanti. Più piano, per favore, non le sto dietro.', '#fff07a'], avviso: ['occhio', 'Attento agli ostacoli'] },
   gara: { gara: ['Gigante Racines', '48,3 s', '12/18', '−1,2 s', true], avviso: ['bene', 'Porta presa, sei in vantaggio'], stelle: 0 }, garadietro: { gara: ['Gigante Racines', '148,3 s', '12/18', '+2,4 s', false] },
   primipassi: { compito: 2 }, trick: { trick: true }, volo: { volo: ['STELLA ✓', true] }, cubo: { cubo: 'tazza' }, mezzo: { mezzo: true },
+  stelle: { stelle: 3 }, capitolo: { cartello: ['La prima firma', 3, 60, 1] }, parla: { parla: true },
+  banco: { banco: true }, zaino: { zaino: ['Canederli', 2] },
   fine: { cartello: ['Secondi, ma insieme', 2, 40] },
   dialogo: { riga: ['Rag. Fumagalli', 'Fumagalli, piacere. Sono qui in ferie, il gruppo è andato avanti.', '#fff07a'] },
-  scelta: { riga: ['Maresciallo Cardamone', 'I carabinieri cercano qualcuno vestito come te. Che cosa hai visto?', '#9dbcff'], scelte: [['no', 'Non dire niente'], ['si', 'Lascialo andare'], ['parla', 'Entschuldigung']] },
+  scelta: { riga: ['Maresciallo Cardamone', 'Ho visto tutto da sopra. Il quaderno, per favore.', '#9dbcff'], scelte: [['no', 'Lascialo andare', 'cuore'], ['si', 'È stato lui', 'pugno']] },
+  tre: { riga: ['Marta', 'Mi hai fatto male, lo sai?', '#dfe9f5'], scelte: [['no', 'Levati', 'pugno'], ['si', 'Scusa', 'scusa'], ['parla', 'Che sarà mai', 'ride']] }, // le figure sono quelle vere di src/figure.js
 }
 const ACCENDI = (q) => {
   const $ = (s) => document.querySelector(s), S = __s.S; S.fase = 'pausa'
   const A = $('#avviso'), I = $('#impresa'), D = $('#dialogo'), R = $('#ricercato'); if (!I || !D) throw new Error('la regia non c’è ancora')
-  const seg = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`, fig = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" d="M12 26l9 9 17-22"/></svg>'
+  const seg = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`, fig = q.figura
   document.querySelectorAll('.cartello').forEach((e) => e.remove()); document.body.classList.remove('dialogo'); A.className = ''; I.className = ''; D.className = ''; D.querySelector('.scelte').replaceChildren(); R?.classList.remove('su'); $('#trickCarta')?.classList.remove('su'); $('#trickOra')?.classList.remove('su', 'ok')
-  const X = S.R.extra, C = $('#compito'), G = $('#garaBox'), T = $('#trickCarta'), O = $('#trickOra'), M = $('#guidaBox'); if (C) C.className = ''; G?.classList.remove('su'); M?.classList.remove('su'); $('#cuboBox')?.classList.remove('su')
+  const X = S.R.extra, C = $('#compito'), G = $('#garaBox'), T = $('#trickCarta'), O = $('#trickOra'), M = $('#guidaBox'); if (C) C.className = ''; G?.classList.remove('su'); M?.classList.remove('su'); if (X.giochi.cubi?.ho) X.giochi.cubi.posa(); $('#cuboBox')?.classList.remove('su')
   const uomo = '<svg viewBox="0 0 120 128"><circle cx="60" cy="18" r="12"/><path d="M60 41 L60 78"/><path d="M60 46 L38 42 L16 36"/><path d="M60 46 L82 42 L104 36"/><path d="M60 78 L38 92 L22 112"/><path d="M60 78 L82 92 L98 112"/></svg>'
   if (q.gara && G) { q.gara.slice(0, 4).forEach((t, i) => { G.children[i].textContent = t }); G.children[3].className = `dato ${q.gara[4] ? 'davanti' : 'dietro'}`; G.classList.add('su') }
   if (q.compito && C) { C.innerHTML = `${uomo}<b>Curva a sinistra</b><span class="punti">${'<i></i>'.repeat(6)}</span>`; for (let i = 0; i < q.compito; i++) C.lastChild.children[i].className = 'ok'; C.className = 'su' }
@@ -36,18 +40,22 @@ const ACCENDI = (q) => {
   if (q.volo && O) { O.textContent = q.volo[0]; O.classList.add('su', 'ok') }
   if (q.cubo && $('#cuboBox')) { const K = X.giochi.cubi; K.ho = { id: q.cubo, n: 3, t: 0 }; K.mostra(); K.ho = null }
   if (q.mezzo && M) { M.innerHTML = '<button type="button" class="forte">Sali <small>Gatto delle nevi</small></button><button type="button">Lama su</button>'; M.classList.add('su') }
+  const B = $('#locanda'), Z = $('#sacca3'), L = $('#leve'), P = L?.querySelector('.t-parla'); B?.classList.remove('su'); Z?.classList.remove('su'); document.body.classList.remove('inLocanda', 'nelloZaino'); P?.removeAttribute('style')
+  if (q.parla && P) P.style.display = 'grid'
+  if (q.banco && B) { document.body.classList.add('inLocanda'); B.querySelector('.giostra').innerHTML = [['Strudel', 4, ''], ['Canederli', 6, 'casa'], ['Speck', 14, 'caro']].map(([n, p, c], i) => `<div class="carta ${c}" style="transform:translateX(${(i - 1) * 74}%) scale(${i === 1 ? 1 : .72});opacity:${i === 1 ? 1 : .75};z-index:${i === 1 ? 5 : 4}"><div class="fig">${seg('moneta')}</div><b>${n}</b><span class="r"><span class="p">${seg('moneta')}${p}</span><span class="f"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 1L4 14h6l-1 9 11-14h-7z"/></svg></span></span></div>`).join(''); B.classList.add('su') }
+  if (q.zaino && Z) { document.body.classList.add('nelloZaino'); Z.querySelector('.che b').textContent = q.zaino[0]; Z.querySelector('.che .r').innerHTML = `<span>×${q.zaino[1]}</span>`; Z.querySelector('.si span').textContent = 'Mangio'; Z.classList.add('su') }
   if (q.avviso) { A.textContent = q.avviso[1]; A.className = `su ${q.avviso[0]}` }
   if (q.premio) { A.innerHTML = `${seg(q.premio[0])}<small></small><span></span>`; A.children[1].textContent = q.premio[1]; A.children[2].textContent = q.premio[2]; A.className = 'su premio' }
   if (q.medaglia) { A.innerHTML = `<span class="disco-m">${seg('coppa')}</span><span class="m-nome">Argento!</span><span class="m-tempo">48,3 s</span><span class="m-sotto"><span>Porte 17/18</span><span class="nuovo">Record!</span><span class="manca">Oro a 1,2 s</span></span><span class="m-ancora">Mano su: ancora</span>`; A.className = 'su medaglia argento' }
   if (q.impresa) { I.firstElementChild.outerHTML = fig; I.querySelector('b').textContent = q.impresa[1]; I.querySelector('.quanto i').style.setProperty('--k', q.impresa[2]); I.className = `su ${q.impresa[3]}` }
   if (q.stelle && R) { R.classList.add('su'); [...R.children].forEach((e, i) => e.classList.toggle('si', i < q.stelle)) }
   const r = q.radio ?? q.riga; if (r) { const L = D.querySelector('.riga'); L.style.setProperty('--tinta', r[2]); L.children[0].textContent = r[0]; L.children[1].textContent = r[1]; D.className = q.radio ? 'su radio' : `su scena${q.scelte ? ' conScelta' : ''}`; if (!q.radio) document.body.classList.add('dialogo') }
-  if (q.scelte) D.querySelector('.scelte').append(...q.scelte.map(([c, t], i) => { const b = document.createElement('button'); b.className = c; b.innerHTML = `<i>${fig}</i>`; b.append(t); if (!i) b.firstChild.style.setProperty('--k', .6); return b }))
-  if (q.cartello) { const c = document.createElement('div'); c.className = 'cartello'; c.innerHTML = `<small>Missione fatta</small><b></b><span class="st">${'★'.repeat(q.cartello[1])}<i>${'★'.repeat(3 - q.cartello[1])}</i></span><span class="mo">+${q.cartello[2]}${seg('moneta')}<em>+ vestito nuovo</em></span>`; c.children[1].textContent = q.cartello[0]; D.parentNode.append(c); c.getAnimations().forEach((a) => { a.currentTime = 1500; a.pause() }) }
+  if (q.scelte) D.querySelector('.scelte').append(...q.scelte.map(([c, t, , disegno], i) => { const b = document.createElement('button'); b.className = c; b.innerHTML = `<i>${disegno}</i>`; b.append(t); if (!i) b.firstChild.style.setProperty('--k', .6); return b }))
+  if (q.cartello) { const c = document.createElement('div'); c.className = `cartello${q.cartello[3] ? ' capitolo' : ''}`; c.innerHTML = `<small>${q.cartello[3] ? 'Capitolo primo finito' : 'Missione fatta'}</small><b></b><span class="st">${'★'.repeat(q.cartello[1])}<i>${'★'.repeat(3 - q.cartello[1])}</i></span><span class="mo">+${q.cartello[2]}${seg('moneta')}<em>+ vestito nuovo</em></span>`; c.children[1].textContent = q.cartello[0]; D.parentNode.append(c); c.getAnimations().forEach((a) => { a.currentTime = 1500; a.pause() }) }
 }
 /** Dentro la pagina: i rettangoli di quello che si vede, chi si tocca, chi è tagliato, chi è troppo piccolo per un dito. */
 const MISURA = () => {
-  const COSE = ['#avviso', '#impresa', '#dialogo .riga', '#dialogo .scelte button', '.cartello', '#garaBox', '#compito', '#trickCarta', '#trickOra', '#guidaBox', '#cuboBox', '#ricercato', '#minimappa', '#nomePista', '.tachimetro', '.pillole > span', '#fps', '#armaBox', '#sci > .chiudi', '#leve .tasto', '#leve .l-sin', '.peso', '.piega', '#specchio'], MIE = COSE.slice(0, 11), W = innerWidth, H = innerHeight, L = [], tagli = [], dita = []
+  const COSE = ['#avviso', '#impresa', '#dialogo .riga', '#dialogo .scelte button', '.cartello', '#garaBox', '#compito', '#trickCarta', '#trickOra', '#guidaBox', '#cuboBox', '#ricercato', '#locanda .fai button', '#locanda .giostra .carta[style*="scale(1)"]', '#sacca3 .che b', '#sacca3 .fai button', '#minimappa', '#nomePista', '.tachimetro', '.pillole > span', '#fps', '#armaBox', '#sci > .chiudi', '#leve .tasto', '#leve .l-sin', '.peso', '.piega', '#specchio'], MIE = COSE.slice(0, 16), W = innerWidth, H = innerHeight, L = [], tagli = [], dita = []
   const vede = (e) => { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || !e.checkVisibility({ visibilityProperty: true })) return false; let o = 1; for (let q = e; q; q = q.parentElement) o *= +getComputedStyle(q).opacity; return o > .1 }
   for (const s of COSE) for (const e of document.querySelectorAll(s)) if (vede(e)) { const r = e.getBoundingClientRect(); L.push({ s, e, mia: MIE.includes(s), nome: s === '#leve .tasto' ? `.${e.className.split(' ')[1]}` : s === '#dialogo .scelte button' ? `scelta ${e.textContent}` : s, r: [r.left, r.top, r.right, r.bottom].map(Math.round) }) }
   const urti = []; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const A = L[i], B = L[j]; if (!A.mia && !B.mia || A.e.contains(B.e) || B.e.contains(A.e)) continue; const x = Math.min(A.r[2], B.r[2]) - Math.max(A.r[0], B.r[0]), y = Math.min(A.r[3], B.r[3]) - Math.max(A.r[1], B.r[1]); if (x > 2 && y > 2) urti.push(`${A.nome} × ${B.nome} (${x}×${y})`) }
@@ -57,26 +65,32 @@ const MISURA = () => {
   let area = 0; const N = 6, g = L.filter((q) => q.mia); for (let y = 0; y < H; y += N) for (let x = 0; x < W; x += N) if (g.some((q) => x >= q.r[0] && x < q.r[2] && y >= q.r[1] && y < q.r[3])) area += N * N
   return { coperto: +(area / W / H * 100).toFixed(1), urti, tagli: [...new Set(tagli)], dita, cose: L.map((q) => `${q.nome} ${q.r}`) }
 }
+for (const q of Object.values(SCENE)) { q.figura = figuraScelta('aiuto'); q.scelte = q.scelte?.map((s) => [...s, figuraScelta(s[2])]) }
 const quali = process.env.VISTE?.split(',') ?? Object.keys(VISTE), scene = process.env.SCENE?.split(',') ?? Object.keys(SCENE), esiti = {}; let difetti = 0
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'default'}`, '--ignore-gpu-blocklist', '--no-sandbox'] })
-async function vista(v) {
-  const { w, h, dita = false, modo } = VISTE[v], c = await b.createBrowserContext(), p = await c.newPage(), errori = [], E = esiti[v] = { errori }; p.on('pageerror', (e) => errori.push(e.message))
+const ATTESE = [['avviso', '#avviso'], ['premio', '#avviso'], ['medaglia', '#avviso'], ['radio', '#dialogo'], ['riga', '#dialogo'], ['scelte', 'scelta'], ['cartello', '.cartello'], ['gara', '#garaBox'], ['compito', '#compito'], ['trick', '#trickCarta'], ['volo', '#trickOra'], ['cubo', '#cuboBox'], ['mezzo', '#guidaBox'], ['stelle', '#ricercato'], ['parla', '.t-parla'], ['banco', '#locanda'], ['zaino', '#sacca3']] // quello che deve esserci: una foto vuota è un difetto
+const ATTESA = +(process.env.ATTESA ?? 90) * 1000, t0 = Date.now(), dopo = () => `${((Date.now() - t0) / 1000).toFixed(0)} s`
+async function gruppo(viste) {
+  const { w, h, dita = false } = VISTE[viste[0]], c = await b.createBrowserContext(), p = await c.newPage(), errori = []; let ora = viste[0]; for (const v of viste) esiti[v] = { errori: [] }; p.on('pageerror', (e) => { errori.push(e.message); esiti[ora].errori.push(e.message) })
   try {
     await p.setViewport({ width: w, height: h, hasTouch: dita, isMobile: dita }); await p.evaluateOnNewDocument(() => localStorage.setItem('spigolo', JSON.stringify({ pratico: true, scelto: true, modo: 'joystick', attrezzo: 'sci', monete: 240 }))); await p.evaluateOnNewDocument(OROLOGIO)
-    await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction('window.__s?.scena?.mondo && document.body.dataset.schermo === "casa" && document.body.dataset.vivo', { timeout: 90000 }); await p.evaluate('__s.scena.scala = .5; __s.scena.dimensiona(); __s.scena.bloccaQualita = true')
+    await p.goto(`http://127.0.0.1:${PORTA}/`, { timeout: ATTESA }); await p.waitForFunction('window.__s?.scena?.mondo && document.body.dataset.schermo === "casa" && document.body.dataset.vivo', { timeout: ATTESA, polling: 250 }); console.log(`    ${ora}: copertina a ${dopo()}`); await p.evaluate('__s.scena.scala = .5; __s.scena.dimensiona(); __s.scena.bloccaQualita = true')
     if (dita) await p.tap('#aperta'); else { await p.keyboard.press('ArrowDown'); await p.click('#aperta') }
-    await p.waitForFunction('window.__s && __s.S?.fase === "scia"', { timeout: 90000 })
+    await p.waitForFunction('window.__s && __s.S?.fase === "scia"', { timeout: ATTESA, polling: 250 }); console.log(`    ${ora}: in pista a ${dopo()}`)
     await p.evaluate(() => { const S = __s.S; S.passi = null; S.R.extra.gare.tregua = 900; const g = S.R.extra.gare.lista[0], P = S.R.extra.gare.posto(g, 60); S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); S.d.v = 9; corri(1.5) })
-    if (modo === 'corpo') await p.evaluate(() => { document.body.classList.remove('leva'); document.body.dataset.leva = 'tocco' }) // senza fotocamera: le misure sono quelle del corpo
-    await p.waitForFunction('document.getElementById("dialogo") && document.getElementById("impresa")', { timeout: 20000 })
-    for (const n of scene) {
-      await p.evaluate(ACCENDI, SCENE[n]); await new Promise((r) => setTimeout(r, 480)); const q = E[n] = await p.evaluate(MISURA); await p.screenshot({ path: `${USCITE}/${FASE}-${v}-${n}.png` })
-      const guai = [...q.urti, ...q.tagli, ...q.dita.map((x) => `piccolo per il dito: ${x}`)]; difetti += guai.length; console.log(`${guai.length ? 'NO ' : 'ok '} ${v} ${n} · copre ${q.coperto}%${guai.length ? `\n     ${guai.join('\n     ')}` : ''}`)
+    await p.waitForFunction('document.getElementById("dialogo") && document.getElementById("impresa")', { timeout: 20000, polling: 250 })
+    for (const v of viste) {
+      ora = v; const V = VISTE[v], E = esiti[v]; await p.setViewport({ width: V.w, height: V.h, hasTouch: dita, isMobile: dita }); await new Promise((r) => setTimeout(r, 700))
+      if (V.modo === 'corpo') await p.evaluate(() => { document.body.classList.remove('leva'); document.body.dataset.leva = 'tocco' }) // senza fotocamera: le misure sono quelle del corpo
+      for (const n of scene) {
+        await p.evaluate(ACCENDI, SCENE[n]); await new Promise((r) => setTimeout(r, 480)); let q = E[n] = await p.evaluate(MISURA); const manca = () => ATTESE.filter(([k, s]) => SCENE[n][k] && (k !== 'parla' || dita && V.modo === 'joystick') && !q.cose.some((x) => x.startsWith(s))).map(([, s]) => s); if (manca().length) { await p.evaluate(ACCENDI, SCENE[n]); await new Promise((r) => setTimeout(r, 480)); q = E[n] = await p.evaluate(MISURA) } await p.screenshot({ path: `${USCITE}/${FASE}-${v}-${n}.png` })
+        const guai = [...manca().map((s) => `${s} non si vede`), ...q.urti, ...q.tagli, ...q.dita.map((x) => `piccolo per il dito: ${x}`)]; difetti += guai.length; console.log(`${guai.length ? 'NO ' : 'ok '} ${v} ${n} · copre ${q.coperto}%${guai.length ? `\n     ${guai.join('\n     ')}` : ''}`)
+      }
     }
-  } catch (e) { errori.push(String(e.message).split('\n')[0]) }
-  difetti += errori.length; if (errori.length) console.log(`NO  ${v}: ${errori.join(' | ')}`); await c.close()
+  } catch (e) { const m = String(e.message).split('\n')[0]; errori.push(m); esiti[ora].errori.push(m); await p.screenshot({ path: `${USCITE}/${FASE}-${ora}-guasto.png` }).catch(() => {}) }
+  difetti += errori.length; if (errori.length) console.log(`NO  ${ora} a ${dopo()}: ${errori.join(' | ')}`); await c.close()
 }
-const fila = [...quali]; await Promise.all([0, 1].map(async () => { while (fila.length) await vista(fila.shift()) }))
+const corpoUltimo = (L) => L.sort((a, b) => (VISTE[a].modo === 'corpo') - (VISTE[b].modo === 'corpo')); for (const L of [quali.filter((v) => VISTE[v].dita), quali.filter((v) => !VISTE[v].dita)]) if (L.length) await gruppo(corpoUltimo(L))
 await b.close(); const media = (k) => { const L = Object.values(esiti).flatMap((e) => Object.entries(e).filter(([n]) => n !== 'errori').map(([, q]) => q[k])); return L.length ? (L.reduce((a, x) => a + (x.length ?? x), 0) / (k === 'coperto' ? L.length : 1)).toFixed(1) : '–' }
 writeFileSync(`${USCITE}/${FASE}-schermo.json`, JSON.stringify({ fase: FASE, difetti, coperto: media('coperto'), urti: media('urti'), tagli: media('tagli'), esiti }, null, 1))
 console.log(`${FASE}: ${difetti} difetti · copre in media ${media('coperto')}% · sovrapposizioni ${media('urti')} · tagli ${media('tagli')}`); process.exit(FASE === 'dopo' && difetti ? 1 : 0)

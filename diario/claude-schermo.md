@@ -43,7 +43,7 @@ Letto dal codice, non da foto nuove. «Copre» viene dalle misure del foglio di 
 ## Il linguaggio: i segnavia
 Una lastra d'ardesia tagliata di spigolo, con una pennellata di colore, come i segni sui sentieri. Sta tutto in `src/segnavia.css`, uno solo; le regole vecchie sparse in cinque fogli sono state tolte.
 - **Forma.** Punta a destra: dove andare. Taglio obliquo: che cosa è successo. Tre cartelli a punta: da che parte piegarsi per scegliere.
-- **Colore, sempre con un segno.** Ghiaccio notizia, arancio attenzione, verde riuscito, rosso caduta, oro premio.
+- **Colore, sempre con un segno.** Ghiaccio notizia, arancio attenzione, verde riuscito, rosso caduta, oro premio. Le scelte hanno tutte lo stesso colore: prima «Lascialo andare» era rosso e «È stato lui» verde, solo per il lato.
 - **Lettere.** Barlow Condensed per tutto. Le scolpite restano solo a conto, medaglia e fine missione.
 - **Misura.** Una sola, `--u`: grande col corpo, piccola col telefono in mano, media sul computer. Le altre sono sue frazioni.
 - **Posti.** Obiettivo, sotto la radio, sotto l'avviso. Chi sta sopra spinge giù chi sta sotto.
@@ -52,9 +52,9 @@ Una lastra d'ardesia tagliata di spigolo, con una pennellata di colore, come i s
 
 ## Prove
 `node prove/schermo-lingua.mjs`, circa un secondo: 3443 controlli riusciti. Elementi e icone cercati dal codice, contrasti nel caso peggiore, misure su dodici formati anche col testo più grande del 30%, coda. Il contrasto delle scritte è almeno 7, dei nomi almeno 4,5; il segno rosso sulla lastra rossa 4.
-`PORTA=… USCITE=… node prove/spigolo-schermo.mjs prima|dopo`: diciotto comparse su sette formati, con foto, sovrapposizioni, testo tagliato. Controllata solo la sintassi, **mai eseguita**.
+`PORTA=… USCITE=… node prove/spigolo-schermo.mjs prima|dopo`: diciannove comparse su sette formati, con foto, sovrapposizioni, testo tagliato. Eseguita sul PC di Fabio, col suo permesso, sulla versione 2c4c3504 e su questa: il gioco è vero, le comparse sono accese dalla prova. Una partita giocata dall’inizio alla fine non è stata guardata.
 
-Le misure sono calcolate con le larghezze vere del Barlow (`prove/larghezze-barlow.json`), non prese da un browser: il giro Mac può smentirle.
+Le misure sono calcolate con le larghezze vere del Barlow (`prove/larghezze-barlow.json`), non prese da un browser. Le foto hanno confermato la forma e trovato quello che i conti non vedevano: tachimetro toccato di traverso, scelte basse per il dito, cartelli dei mezzi sopra la meta.
 
 ## Agganci richiesti
 **A regia:** la coda è pronta in `src/turno.js`, ma `avviso()` è in `main.js`. La modifica completa è in `diario/claude-schermo-main.patch`: `git apply diario/claude-schermo-main.patch`. Verificata per sintassi e applicazione, non in gioco. Senza, i colori e i posti nuovi ci sono già, ma l'ultimo avviso cancella ancora il precedente.
@@ -64,6 +64,15 @@ Le misure sono calcolate con le larghezze vere del Barlow (`prove/larghezze-barl
 
 ## Limiti e prossimi pezzi
 - Secondo pezzo: anche gara, primi passi, trick, cubi e mezzi sono segnavia. In gara l’obiettivo di missione si nasconde e la radio scende sotto il tempo.
-- Restano com’erano stelle, tasti sullo schermo («Parla» compreso), arma, zaino e banco.
+- Terzo pezzo: stelle dei ricercati, nome sul tasto «Parla», banco e zaino, cartello di fine capitolo (`q.capitolo`, riga `cartello` di `src/regia.js`). Arma e tasti di vetro restano come in `armi.css`: sono già sobri e coerenti.
 - Le parole oltre 18 lettere si spezzano senza trattino.
 - Da giudicare in foto: lastra troppo scura di notte, cartelli delle scelte sopra chi parla nel telefono in piedi, peso dell'oro.
+
+## Foto sul PC, notte del 29/12
+Prima `2c4c3504`, dopo questo ramo. Nell'ultimo giro 0 sovrapposizioni e 0 testi tagliati sui cinque formati da telefono; computer e schermo largo già a 0 nel giro precedente. Fogli: `prove/fogli/schermo-1-levette.jpg`, `schermo-2-corpo.jpg`, `schermo-3-computer.jpg`, `schermo-4-traverso.jpg`.
+Le comparse sono accese dalla prova, non da una partita. Il riquadro nero nel modo corpo è il posto della fotocamera, che qui non c'è. Col corpo le lastre sono grandi perché si leggono da tre metri: da giudicare se coprono troppo.
+
+## File condivisi toccati, su richiesta della regia
+- `src/main.js`: la coda degli avvisi, cioè `diario/claude-schermo-main.patch` e niente altro (13 righe aggiunte, 9 tolte).
+- `src/regia.js`: una riga, il cartello legge `q.capitolo` e in quel caso resta 7,5 s.
+- Il giro Mac 52399431437 era sul vecchio b9324553. I difetti in `corpotraverso` erano veri: avvisi, radio e cartelli toccavano il tachimetro o la meta. Corretti stringendo le lastre e facendo tacere la meta o i contatori, senza cambiare le soglie.

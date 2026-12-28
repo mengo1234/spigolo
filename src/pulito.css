@@ -34,7 +34,7 @@ body.leva[data-leva=tocco] .stampa { width: min(40vw, 220px) }
 body.leva[data-leva=tocco] #armaBox { --l: clamp(56px, 15vmin, 84px); border-width: 2px; bottom: calc(clamp(92px, 25vmin, 132px) + 40px + var(--giu, 0px)) } body.leva[data-leva=tocco] #armaBox .n { right: -8px; top: -9px }
 body.leva[data-leva=tocco] #ricercato { top: calc(var(--mappa) + 20px + var(--su, 0px)); right: calc(10px + var(--dx, 0px)); width: var(--mappa) }
 body.leva[data-leva=tocco] #sci #cuboBox, body.leva[data-leva=tocco] #cuboBox { --l: clamp(48px, 13vmin, 72px); border-width: 2px; bottom: calc(clamp(46px, 12.2vmin, 66px) * 3.6 + 22px + var(--giu)) }
-body.leva[data-leva=tocco] #guidaBox { font-size: 15px } body.leva.seggiovia[data-leva=tocco] #salta { font-size: clamp(18px, 5vmin, 26px); min-height: 48px }
+body.leva.seggiovia[data-leva=tocco] #salta { font-size: clamp(18px, 5vmin, 26px); min-height: 48px }
 
 /* i fotogrammi: un numerino in basso al centro. Un tocco e torna intero */
 [data-leva=tocco][data-schermo=sci] #fps { top: auto; bottom: calc(4px + var(--giu, 0px)); left: 50%; translate: -50% }

@@ -18,7 +18,7 @@ for (const i of new Set([...`${html}\n${codice}`.matchAll(/href=\\?"#(i-[\w-]+)"
 for (const id of new Set([...css.matchAll(/#([a-zA-Z][\w-]*)(?=[\s.,:)>{])/g)].map((m) => m[1]).filter((x) => !/^[0-9a-f]{3,8}$/i.test(x)))) ok(`segnavia.css: #${id} esiste`, fatti.has(id))
 const tipi = new Set([...codice.matchAll(/avviso(?:\?\.)?\((?:[^()]|\([^()]*\))*?, ?'([a-z ]*)', ?\d/g)].flatMap((m) => m[1].split(' ')).filter(Boolean)); tipi.delete('su')
 ok('i tipi di avviso si trovano nel codice', tipi.size >= 5, [...tipi].join(' ')); for (const t of tipi) ok(`avviso «${t}» ha un grado`, t in GRADI || t === 'brava')
-for (const f of ['stile', 'spigolo', 'pulito', 'comandi', 'dialogo', 'blocchi', 'armi']) { const v = leggi(`src/${f}.css`).replace(/\/\*[\s\S]*?\*\//g, '').match(/(?:^|[};])\s*[^{};]*(?:#avviso|#impresa|\.cartello|#dialogo \.\w+|#garaBox|#compito\.|#trickCarta\.su|#trickOra)[^{}:]*\{[^}]*(?:font|padding|background|top|bottom|zoom):/g) ?? []; ok(`${f}.css non ridisegna le comparse`, !v.length, v.map((x) => x.trim().slice(0, 70)).join(' | ')) }
+for (const f of ['stile', 'spigolo', 'pulito', 'comandi', 'dialogo', 'blocchi', 'armi']) { const v = leggi(`src/${f}.css`).replace(/\/\*[\s\S]*?\*\//g, '').match(/(?:^|[};])\s*[^{};]*(?:#avviso|#impresa|\.cartello|#dialogo \.\w+|#garaBox|#compito\.|#trickCarta\.su|#trickOra|#ricercato i|#locanda \.carta|#sacca3)[^{}:]*\{[^}]*(?:font|padding|background|top|bottom|zoom):/g) ?? []; ok(`${f}.css non ridisegna le comparse`, !v.length, v.map((x) => x.trim().slice(0, 70)).join(' | ')) }
 
 // ───── 2. i contrasti, sul caso peggiore: neve al sole o notte dietro la lastra
 const VAR = {}; for (const m of css.slice(0, css.indexOf('body.leva {')).matchAll(/(--[\w-]+):\s*([^;}]+)/g)) VAR[m[1]] ??= m[2].trim()
@@ -70,7 +70,7 @@ for (const F of FORMATI) for (const grande of [1, 1.3]) {
     for (let i = 0; i < k.length; i++) { const a = R[k[i]]; ok(`${titolo}: ${k[i]} dentro lo schermo`, a.x0 >= 0 && a.x1 <= W && a.y0 >= 0 && a.y1 <= H, dico(a)); for (let j = i + 1; j < k.length; j++) ok(`${titolo}: ${k[i]} e ${k[j]} non si toccano (${cose.join('+')})`, !tocca(a, R[k[j]]), `${dico(a)} ${dico(R[k[j]])}`) }
   }
   // le scelte: tre cartelli, parole lunghe, dito
-  const q = variabili(F, [], grande), u = q.px('var(--u)'), tre = Math.min(W - 24 - 2 * Math.max(q.px('var(--sx)'), q.px('var(--dx)')), 24 * u), corpo = (W > H ? 0.95 : 1) * u, uno = W > H ? (tre - u) / 3 - 1.5 * corpo : tre * 0.9 - (1.75 + 0.5 + 1.8) * u
+  const q = variabili(F, [], grande), u = q.px('var(--u)'), tre = Math.min(W - 24 - 2 * Math.max(q.px('var(--sx)'), q.px('var(--dx)')), 24 * u), corpo = (W > H ? 0.95 : 1) * u, uno = W > H ? (tre - u) / 3 - 1.5 * corpo : tre * 0.9 - (2.15 + 0.5 + 1.8) * u
   for (const t of ['Lascialo andare', 'Qui è pericoloso', 'Non dire niente', 'Entschuldigung']) ok(`${titolo}: scelta «${t}» ci sta`, righe(t, 700, corpo, uno).p <= uno, `${Math.round(righe(t, 700, corpo, uno).p)} ≤ ${Math.round(uno)}`)
   ok(`${titolo}: scritta più piccola leggibile`, Math.max(0.74 * u, 13) >= 13 && u * 0.92 >= (modo === 'corpo' ? 21 : 15), `${u.toFixed(1)}`)
 }

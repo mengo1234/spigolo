@@ -55,7 +55,7 @@ export class Regia {
   /** La fotografia appena scattata. */
   stampa(tela) { const f = el('div', 'stampa'); f.append(tela); this.box.parentNode.append(f); setTimeout(() => f.remove(), 3600) }
   /** Missione finita. q: { titolo, stelle, monete, capi, atto } */
-  cartello(q) { this.carta?.remove(); const c = this.carta = el('div', 'cartello', `<small>${q.atto ? `Atto ${['', 'primo', 'secondo', 'terzo'][q.atto]} finito` : q.primo ? 'Missione fatta' : 'Fatto'}</small><b></b><span class="st">${'★'.repeat(q.stelle)}<i>${'★'.repeat(3 - q.stelle)}</i></span><span class="mo">+${q.monete}<svg class="ico"><use href="#i-moneta"/></svg>${q.capi.length ? '<em>+ vestito nuovo</em>' : ''}</span>`); c.children[1].textContent = q.titolo; this.box.parentNode.append(c); setTimeout(() => c.remove(), 5200) }
+  cartello(q) { this.carta?.remove(); const c = this.carta = el('div', `cartello${q.capitolo ? ' capitolo' : ''}`, `<small>${q.capitolo ? `Capitolo ${['', 'primo', 'secondo', 'terzo', 'quarto'][q.capitolo]} finito` : q.atto ? `Atto ${['', 'primo', 'secondo', 'terzo'][q.atto]} finito` : q.primo ? 'Missione fatta' : 'Fatto'}</small><b></b><span class="st">${'★'.repeat(q.stelle)}<i>${'★'.repeat(3 - q.stelle)}</i></span><span class="mo">+${q.monete}<svg class="ico"><use href="#i-moneta"/></svg>${q.capi.length ? '<em>+ vestito nuovo</em>' : ''}</span>`); c.children[1].textContent = q.titolo; this.box.parentNode.append(c); setTimeout(() => c.remove(), q.capitolo ? 7500 : 5200) }
   scatta() { this.lampo.classList.remove('su'); void this.lampo.offsetWidth; this.lampo.classList.add('su') }
 
   /** La camera del dialogo. attori: chi disegna le comparse; tu: { x, z, occhio(v) }. Va chiamata dopo la camera del gioco. */
