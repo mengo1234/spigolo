@@ -131,7 +131,7 @@ async function prepara({ id, panni }) {
     return n.corpoVero.maglie[n.corpoVero.L]
   }
 
-  function posa({ f, s, lato, deriva, curva }, d) {
+  function posa({ f, s, lato, deriva, curva }, d, riferimento) {
     const [u,v,tx,tz] = q.qui(s, [])
     const yaw = Math.atan2(tx,tz) + Math.atan(deriva)
     B.giro = 6000 + f
@@ -145,15 +145,24 @@ async function prepara({ id, panni }) {
     const sx = Math.sin(yaw), sz = Math.cos(yaw)
     const salita = A.altezza(n.x - sx*d, n.z - sz*d) - n.y
     c.position.set(-sx*d, salita + .34, -sz*d).setLength(d).add(mira)
+    // La quota della neve può variare di pochi micrometri al caricamento.
+    // Verifica il percorso grezzo prima di rimettere la camera esattamente sul binario salvato.
+    if (riferimento) {
+      const grezzo = [...mira.toArray(),...c.position.toArray()]
+      const errore = Math.max(...grezzo.map((x,i)=>Math.abs(x-riferimento[i+3])))
+      if (!(errore < .00005)) throw Error('Percorso diverso al quadro '+f+' di '+errore+' m')
+      mira.fromArray(riferimento,3)
+      c.position.fromArray(riferimento,6)
+    }
     c.lookAt(mira)
     c.updateMatrixWorld()
     if (Math.abs(c.position.distanceTo(mira)-d) > 1e-6) throw Error('Camera fuori posizione')
     sc.t = 100 + f/60
     return [f,d,...mira.toArray(),...c.position.toArray()]
   }
-  window.turchese = async (modo,luce,passo,d,ferma) => {
+  window.turchese = async (modo,luce,passo,d,ferma,riferimento) => {
     if (ora !== luce) ap.cielo.ora(ora = luce,0)
-    const vista = posa(passo,d)
+    const vista = posa(passo,d,riferimento)
     let maglia
     if (modo === 'leggera') {
       if (iniziato || n.corpoVero || !lod.visible) throw Error('Sagoma non isolata')
@@ -231,8 +240,12 @@ async function foto(versione) {
     for (const modo of ['leggera','corpo']) {
       const viste = [], sequenza = [], tempi = []
       const base = '-turchese-' + modo
+      const prima = versione==='dopo' ? JSON.parse(readFileSync(out+'prima'+base+'.json','utf8')) : null
+      if(prima) assert.deepEqual(stato,prima.stato)
       async function scatta(ora,passo,d,ferma) {
-        const { vista, costo, jpeg } = await p.evaluate((...args) => window.turchese(...args), modo,ora,passo,d,ferma)
+        const riferimento=prima?.viste[viste.length]
+        if(prima) assert.deepEqual(riferimento.slice(0,3),[ora,passo.f,d])
+        const { vista, costo, jpeg } = await p.evaluate((...args) => window.turchese(...args), modo,ora,passo,d,ferma,riferimento)
         assert(vista.every(Number.isFinite))
         viste.push([ora,...vista])
         if (!ferma) tempi.push({f:passo.f,...costo})
@@ -270,7 +283,7 @@ async function foto(versione) {
       console.log(modo,'invio CPU senza lettura JPEG, mediana e p95 in ms', ...[.5,.95].map(q=>invii[Math.floor(q*invii.length)]))
       writeFileSync(out+versione+base+'.json', JSON.stringify(dati))
       if (versione === 'dopo') {
-        assert.deepEqual(dati, JSON.parse(readFileSync(out+'prima'+base+'.json','utf8')))
+        assert.deepEqual(dati,prima)
         await affianca(p,sequenza,out+'turchese-'+modo+'.ivf',60)
       }
     }
