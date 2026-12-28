@@ -262,6 +262,7 @@ export class Scena {
     const giu = this.molleggia(dt)
     const px = x - fx * die, pz = z - fz * die, m = limita(this.pendio, -0.6, 0.35)
     const pos = V(px, Math.max(piano - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira = V(x + fx * 5, piano + 5 * m + (this.verticale ? 0.75 : 1.05), z + fz * 5)
+    M.paesaggio?.sagome?.sguardo(pos, V(x, quota + 1.2, z)) // sopra le rocce, mai dentro
     gira(this, dt, pos, mira, x, z) // appena scesi dalla seggiovia
     this.giro.stacco?.inquadra?.(this, pos, mira) // gli attacchi da vicino: src/sgancio.js
     d.regia?.(pos, mira) // valanga e botti spostano la camera (giochi.js)

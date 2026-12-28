@@ -2,6 +2,7 @@
 // Un oggetto si iscrive con una scheda in urti-conti.js (massa, soglie in joule, materiale) e una riga: `scorta.ostacolo(x, z, raggio).e = esemplare`.
 // Piano oscilla, medio si piega o si stacca e scivola, forte si spezza. Quello che è rotto resta dov'è e torna su quando sei lontano.
 // Finché non si urta niente non c'è nessun conto da fare: gli insiemi degli svegli sono vuoti.
+import { BASSA } from './sagome.js'
 import * as THREE from 'three'
 import { cadi } from './caduta.js'
 import { protetto } from './armi.js'
@@ -94,10 +95,13 @@ export class Urti {
 
   /** Chi scia è passato da (x0, z0) a dove sta adesso. Restituisce un punto da cui allontanarsi (muri, piloni: come prima) oppure niente. */
   sciatore(d, x0, z0) {
-    const { rotta, moto, caduta } = d
+    const { rotta, moto, caduta, v } = d; this.M.paesaggio?.sagome?.prepara(d.x, d.z)
     this.M.tu = this.entrante = d; this.rottaIn = rotta
     try {
-      const u = this.passaggio(d, x0, z0)
+      let u = d.aria && this.pietraInVolo(d, x0, z0) ? null : this.passaggio(d, x0, z0)
+      if (!d.aria && this.fuoriDallePietre(d, x0, z0)) u = null
+      if (d.vy > 0 && d.v < v * 0.8) d.vy *= d.v / v // chi sbatte salendo si ferma: non parte verso il cielo
+      if (!d.aria && d.y != null && Math.hypot(d.x - x0, d.z - z0) > d.v * 0.02 + 0.25) { d.y = this.h(d.x, d.z); d.vy = 0; d.sotto = undefined } // spostati di colpo: la neve sotto è un'altra, non è un trampolino
       // Lo scivolamento può invertire verso. Il busto resta orientato come all'impatto.
       if (!caduta && d.caduta) {
         d.caduta.direzione = (d.attrezzo === 'tavola' ? d.moto : undefined) ?? d.corsa ?? d.rotta
@@ -106,6 +110,27 @@ export class Urti {
       }
       return u
     } finally { this.M.tu = this.entrante = null }
+  }
+  /** Per aria sopra una roccia: chi ci arriva da sopra ci striscia sulla cima e scivola giù, chi la prende di fianco sbatte. Vero se ha già pensato a tutto. */
+  pietraInVolo(d, x0, z0) {
+    const S = this.M.paesaggio?.sagome; if (!S || d.y == null) return false; const y = S.cima(d.x, d.z); if (!(y > this.h(d.x, d.z) + BASSA) || d.y >= y) return false
+    const L = Math.hypot(d.x - x0, d.z - z0), ux = L > 1e-3 ? (d.x - x0) / L : Math.sin(d.rotta), uz = L > 1e-3 ? (d.z - z0) / L : -Math.cos(d.rotta)
+    const y0 = S.cima(x0, z0), giaSu = y0 > this.h(x0, z0) + BASSA && d.y > y0 - 0.4; if (y - d.y > 0.6 && giaSu) { d.x = x0; d.z = z0; d.v *= 0.5; this.scendeDallaPietra(d, S); return true } // già in cima, e la pietra davanti sale ancora
+    if (y - d.y > 0.6) { this.d = d; const q = S.dentro(d.x, d.z), u = q && [q.x, q.z]; if (!u) return false; if (!this.muro(d, x0, z0, ux, uz, u) || S.dentro(d.x, d.z, 0)) S.fuori(d, 0.3, x0, z0); return true } // troppo alta: è una parete
+    const botta = Math.max(0, -(d.vy ?? 0)); d.y = y + 0.01; d.vy = botta * 0.12; d.v *= 0.985; const q = S.dentro(d.x, d.z, 0); if (d.v < 4.5) this.scendeDallaPietra(d, S) // dalla cima si scivola giù, non ci si resta in piedi
+    if (!this.presoDaPoco('cima', 0.35)) { this.suona('pietra', limita(0.15 + botta / 9, 0, 1), d.x, d.z); d.scossa = Math.max(d.scossa ?? 0, limita(0.1 + botta * 0.07, 0, 0.8)); if (botta > 2.5 && q) this.suChi(d, botta * 0.6, q.nx, q.nz) }
+    return true
+  }
+  /** In cima senza più slancio: ci si gira verso il bordo più vicino e si scivola di sotto. */
+  scendeDallaPietra(d, S) {
+    const q = S.dentro(d.x, d.z, 0); if (!q) return; d.v *= 0.8; d.x += q.nx * 0.055; d.z += q.nz * 0.055; d.rotta += verso(Math.atan2(q.nx, -q.nz) - d.rotta) * 0.07; d.corsa = undefined
+    const y = S.cima(d.x, d.z); if (y > this.h(d.x, d.z) + BASSA) { d.y = Math.max(d.y, y + 0.01); d.vy = Math.max(0, d.vy ?? 0) }
+  }
+  /** Qualunque cosa sia successa (un salto, una caduta, una spinta), nella pietra non si resta; e nemmeno le punte degli sci. */
+  fuoriDallePietre(d, x0, z0) {
+    const S = this.M.paesaggio?.sagome; if (!S) return false; const mosso = S.fuori(d, 0.3, x0, z0); if (mosso && !d.caduta) { const q = S.dentro(d.x, d.z, 0.42); if (q) d.rotta += limita(verso(Math.atan2(q.nx, -q.nz) - d.rotta), -0.05, 0.05) } // ci si gira da soli verso il largo
+    if (d.attrezzo === 'tavola' || d.caduta) return mosso
+    const q = S.dentro(d.x + Math.sin(d.rotta) * 0.85, d.z - Math.cos(d.rotta) * 0.85, 0); if (q) { const k = Math.min(0.07, q.r - q.l), x = d.x + q.nx * k, z = d.z + q.nz * k; if (!S.dentro(x, z)) { d.x = x; d.z = z } } return mosso
   }
   passaggio(d, x0, z0) {
     const M = this.M, mx = d.x - x0, mz = d.z - z0, L = Math.hypot(mx, mz); this.d = d; if (L > 4) return d.aria ? null : M.urto(d.x, d.z)
