@@ -3,6 +3,7 @@
 // Bocca, palpebre, sguardo e sopracciglia sono deformazioni della stessa maglia: costano come una testa ferma.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { raccordaCommissure } from './commissure.js'
 import { arrotondaLabbra } from './labbra.js'
 import { chiusuraPalpebre } from './palpebre.js'
 import { profiloViso } from './profilo-viso.js'
@@ -116,6 +117,7 @@ function testa(chi, da, dialogo = false) {
   if (dialogo) profiloViso(g)
   // Lo stesso contorno continuo e la parete orale servono anche a tavola.
   // La testa giocabile conserva il proprio profilo e i pesi delle palpebre.
+  raccordaCommissure(g, MOSSE.apri)
   arrotondaLabbra(g)
   g.computeBoundingSphere()
   GEO.set(chi.id, g); return g
