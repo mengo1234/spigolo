@@ -65,3 +65,4 @@ Copie dedicate sotto C:\Progetti\Spigolo\.claude\worktrees\. Coordinatore Codex 
 - Plato · 4 persone e abbigliamento, prima sagome e tessuti nei moduli liberi · codex/mondo-modelli · codex-mondo-modelli · diario/mondo-modelli.md
 - Pascal · 5 terrazze e interni après-ski, solo geometrie costruite, consulta riferimenti Racines · codex/mondo-edifici · codex-mondo-edifici · diario/mondo-edifici.md
 - Mencius · 6 natura, prima alberi, solo vegetazione · codex/mondo-natura · codex-mondo-natura · diario/mondo-natura.md
+- Secondo giro Windows · Mencius passa a codex/mondo-neve nella sua copia codex-mondo-natura, diario/mondo-neve.md. Pascal segue ciglio.js, Jason soccorso-vicino.js e postura in movimenti.js, Plato cappelli-festa.js, Maxwell sciatore.js. Coordinatore per controlli Mac e censimento.

@@ -22,7 +22,7 @@ try {
   const vista = await p.evaluate(async () => {
     const sc = __s.scena, M = sc.ap
     __s.S.fase = 'foto'; sc.passo = () => {}
-    if (sc.guardia) sc.guardia.spenta = true
+    sc.tu.gruppo.visible = false
     const x0 = -687, z0 = -626
     M.prepara(x0, z0); await M.pronto
     // Le stesse coordinate grezze su entrambe le versioni, dopo le esclusioni del gioco.
@@ -43,23 +43,38 @@ try {
     throw Error('Nessuna latifoglia con vista libera')
   })
   console.log('Verificare stessa vista nei due log', vista)
-  for (const d of [8,20,40,65]) {
-    const { foto, ...dati } = await p.evaluate(async ({ x,z,h,dx,dz }, d) => {
-      const sc = __s.scena, M = sc.ap, c = sc.c, u = x+dx*d, v = z+dz*d
-      M.prepara(u,v); await M.pronto
-      const y = M.altezza(u,v)+1.7
-      c.position.set(u,y,v); c.fov = 62; c.near = .15; c.updateProjectionMatrix()
-      c.lookAt(x,M.altezza(x,z)+h*.46,z); c.updateMatrixWorld()
-      const { ARIA_BOSCO } = await import('/src/alberi.js')
-      for (let i = 0; i < 6; i++) {
-        M.aggiorna(c, { x:u,y,z:v }, 100+i*.1)
-        ARIA_BOSCO.uChi.value.set(0,-1e4,0,0); sc.ritrae()
-      }
-      const { triangles, calls } = sc.r.info.render
-      return { foto: sc.r.domElement.toDataURL(), triangles, calls, upscaling:sc.ingrandisce, larghezza:sc.r.domElement.width }
-    }, vista, d)
-    console.log(d, dati)
-    writeFileSync(prefisso+'-'+d+'.png', Buffer.from(foto.split(',')[1], 'base64'))
+  // Una sola scena per i due orari. Non cambiare seme o pianta fra le distanze.
+  for (const ora of [12,16]) {
+    await p.evaluate(ora => {
+      const M = __s.scena.ap
+      M.cielo.meteo('sereno',0)
+      M.cielo.ora(ora,0)
+    }, ora)
+    for (const d of [.2,2,8,20,40,65,112]) {
+      const { foto, ...dati } = await p.evaluate(async ({ x,z,h,dx,dz }, d) => {
+        const sc = __s.scena, M = sc.ap, c = sc.c, u = x+dx*d, v = z+dz*d
+        M.prepara(u,v); await M.pronto
+        const y = M.altezza(u,v)+1.7
+        c.position.set(u,y,v); c.fov = 62
+        c.near = d < 1 ? .015 : .15; c.updateProjectionMatrix(); c.lookAt(x,d < 3 ? y : M.altezza(x,z)+h*.46,z); c.updateMatrixWorld()
+        const { ARIA_BOSCO } = await import('/src/alberi.js')
+        const { qualita } = await import('/src/qualita.js')
+        if (qualita.livello !== 'ultra' || sc.ingrandita) throw Error('Profilo inatteso')
+        const gl = sc.r.getContext(), ms = []
+        for (let i = 0; i < 20; i++) {
+          const t = performance.now()
+          M.aggiorna(c, { x:u,y,z:v }, 100+i*.1)
+          ARIA_BOSCO.uChi.value.set(0,-1e4,0,0); sc.ritrae(); gl.finish()
+          if (i>=6) ms.push(performance.now()-t)
+        }
+        const { triangles, calls } = sc.r.info.render
+        return { ms, ora:M.cielo.ora(), meteo:M.cielo.meteo(), livello:qualita.livello, foto: sc.r.domElement.toDataURL(), triangles, calls, upscaling:sc.ingrandisce, larghezza:sc.r.domElement.width }
+      }, vista, d)
+      const file = prefisso+'-'+ora+'-'+d
+      console.log(file, dati.triangles, dati.calls)
+      writeFileSync(file+'.json',JSON.stringify({vista,d,...dati}))
+      writeFileSync(file+'.png', Buffer.from(foto.split(',')[1], 'base64'))
+    }
   }
   if (errori.length) throw Error(errori.join('\n'))
 } finally { await b.close() }

@@ -9,9 +9,9 @@ Copie dedicate sotto C:\Progetti\Spigolo\.claude\worktrees\. Coordinatore Codex 
 - Pascal · 5 terrazze e interni après-ski, solo geometrie costruite, consulta riferimenti Racines · codex/mondo-edifici · codex-mondo-edifici · diario/mondo-edifici.md
 - Mencius · 6 natura, prima alberi, solo vegetazione · codex/mondo-natura · codex-mondo-natura · diario/mondo-natura.md
 
-## Ripresa · codex/mondo-locale · f2f3807f
+## Ripresa · codex/mondo-locale · b748775e
 
-Base aggiornata a 1e204c16. Censimenti aggiornati a 1480 parti e 260 controlli. Nei 41 moduli segnalati, 37 schede aggiunte, lotta.js collegato allo sgancio, tre moduli di rendering senza modello autonomo. La prova 52379574927 sulla vecchia base fc400c49 è stata ritirata in coda dopo la pubblicazione cloud. Ripetere confronto su 1e204c16, Avventura, Fiato, Salite, Comandi e build. Nessun voto visivo nuovo.
+Base aggiornata a 1e204c16. Censimenti aggiornati a 1480 parti e 260 controlli. Nei 41 moduli segnalati, 37 schede aggiunte, lotta.js collegato allo sgancio, tre moduli di rendering senza modello autonomo. La prova 52379574927 sulla vecchia base fc400c49 è stata ritirata in coda dopo la pubblicazione cloud. Prova Mac 52380365590 su 01fd9f90 per i soli rametti. Esaminare artefatti, poi confrontare le latifoglie di ee38ca09 su 1e204c16. Ripetere le verifiche di gioco sul candidato finale. Nessun voto visivo nuovo.
 
 | Ramo codex/mondo- | Primo commit | File e punto di controllo | Seguito |
 |---|---|---|---|
@@ -118,8 +118,8 @@ Voto prima = ultima valutazione storica disponibile, da riconfermare in gioco. P
 | lana/tirolese1 | P2 | Plato | Da riprendere | src/persone-guardaroba.js, src/cappelli-festa.js | 8 | Buono lo stacco sul feltro scuro, penna molto sottile. | codex-prima-casco5-casco6-tirolese0-tirolese1.jpg | — | — | — | — |
 | lana/tirolese2 | P2 | Plato | Da riprendere | src/persone-guardaroba.js, src/cappelli-festa.js | 8 | Nastro intrecciato ben visibile, la penna è quasi di taglio. | codex-prima-tirolese2-colbacco0-colbacco1-colbacco2.jpg | — | — | — | — |
 | lana/colbacco0 | P2 | Plato | Da riprendere | src/persone-guardaroba.js, src/cappelli-festa.js | 8 | Fodera trapuntata, cuciture sulle coste e peli di due lunghezze. A venti centimetri si distinguono ancora le fibre piatte. | giro26-pelo.jpg | — | — | — | — |
-| lana/colbacco1 | P2 | Plato | Da riprendere | src/persone-guardaroba.js, src/cappelli-festa.js | 7 | Il pelo grigio si perde contro la neve. Ciuffi regolari. | codex-prima-tirolese2-colbacco0-colbacco1-colbacco2.jpg | — | — | — | — |
-| lana/colbacco2 | P2 | Plato | Da riprendere | src/persone-guardaroba.js, src/cappelli-festa.js | 7 | Ciocche chiare a punte isolate, lacci poco visibili. | codex-prima-tirolese2-colbacco0-colbacco1-colbacco2.jpg | — | — | — | — |
+| lana/colbacco1 | P2 | Plato | In verifica | src/persone-guardaroba.js, src/cappelli-festa.js | 7 | Il pelo grigio si perde contro la neve. Ciuffi regolari. | codex-prima-tirolese2-colbacco0-colbacco1-colbacco2.jpg | 00e1c19e · mondo-colbacchi, tre livelli | — | — | Verificare contatto e punte |
+| lana/colbacco2 | P2 | Plato | In verifica | src/persone-guardaroba.js, src/cappelli-festa.js | 7 | Ciocche chiare a punte isolate, lacci poco visibili. | codex-prima-tirolese2-colbacco0-colbacco1-colbacco2.jpg | 00e1c19e · mondo-colbacchi, tre livelli | — | — | Verificare contatto e punte |
 | lana/corna0 | P2 | Plato | Da riprendere | src/persone-guardaroba.js, src/cappelli-festa.js | 8 | Corna con più sezioni e orecchie impunturate. Restano fili chiari sulle macchie nere. | giro26-copricapi.jpg | — | — | — | — |
 | lana/berretto0 | P2 | Plato | Da riprendere | src/persone-guardaroba.js | 8 | Buona maglia a trecce, pompon con ciuffi rigidi. | codex-prima-corna0-berretto0-berretto1-berretto2.jpg | — | — | — | — |
 | lana/berretto1 | P2 | Plato | Da riprendere | src/persone-guardaroba.js | 8 | Disegno della maglia nitido, pelo troppo regolare sul pompon. | codex-prima-corna0-berretto0-berretto1-berretto2.jpg | — | — | — | — |
@@ -447,8 +447,8 @@ Voto prima = ultima valutazione storica disponibile, da riconfermare in gioco. P
 | consolle-festa/diffusore | P2 | Pascal | Da riprendere | src/consolle-festa.js | 8 | Membrane profilate, griglia, maniglie, prese posteriori e piedini. Resta da controllare la risposta in controluce. | codex-palco-festa.jpg | — | — | — | — |
 | terrazza/chitarraSci | P? | Pascal | Da riprendere | src/terrazza.js | — | — | — | — | — | — | — |
 | terrazza/rastrelliera | P? | Pascal | Da riprendere | src/terrazza.js | — | — | — | — | — | — | — |
-| terrazza/pavimento | P? | Pascal | Da riprendere | src/pedana-festa.js | — | — | — | — | — | — | — |
-| pedana-festa/asse | P? | Pascal | Da riprendere | src/pedana-festa.js | — | — | — | — | — | — | — |
+| terrazza/pavimento | P? | Pascal | In verifica | src/pedana-festa.js | — | — | — | 5cd5290d · mondo-edifici, zero giunti adiacenti allineati | — | — | Tavolato stimato |
+| pedana-festa/asse | P? | Pascal | In verifica | src/pedana-festa.js | — | — | — | 5cd5290d · mondo-edifici, zero giunti adiacenti allineati | — | — | Tavolato stimato |
 | pedana-festa/bullone | P? | Pascal | Da riprendere | src/pedana-festa.js | — | — | — | — | — | — | — |
 | pedana-festa/staffa | P? | Pascal | Da riprendere | src/pedana-festa.js | — | — | — | — | — | — | — |
 | pedana-festa/chiodo | P? | Pascal | Da riprendere | src/pedana-festa.js | — | — | — | — | — | — | — |
@@ -932,7 +932,7 @@ Voto prima = ultima valutazione storica disponibile, da riconfermare in gioco. P
 
 | Elemento | Priorità | Responsabile | Stato | File | Prima | Difetto / nota storica | Prova storica | Nuova prova | Dopo indipendente | Main | Limite |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| pantaloni-sagome/pantalone | P? | Plato | Da riprendere | src/pantaloni-sagome.js, src/toppe-pista.js, src/folla.js | — | — | — | — | — | — | — |
+| pantaloni-sagome/pantalone | P? | Plato | In verifica | src/pantaloni-sagome.js, src/toppe-pista.js, src/folla.js | — | — | — | 00e1c19e · mondo-modelli, pieghe graduate su sci e tavola | — | — | Verificare passaggio dei dettagli |
 | corporatura in pista/N. 0 · sci · casco monte · occhiali cilindro | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
 | corporatura in pista/N. 1 · sci · casco bosco · occhiali sfera · zaino cresta | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
 | corporatura in pista/N. 2 · sci · casco parco · occhiali aperta | P? | Plato | Da riprendere | src/folla.js | — | — | — | — | — | — | — |
@@ -1540,7 +1540,7 @@ Voto prima = ultima valutazione storica disponibile, da riconfermare in gioco. P
 | paese/macchine | P2 | Pascal | Da riprendere | src/auto.js | 8 | Targhe italiane inventate, cerchi e passaruota tondi, sale e fango sulla vernice opaca. I modelli di partenza restano semplici negli interni. | rifugi-20-macchine.jpg | — | — | — | — |
 | paese/strada | P2 | Pascal | Da riprendere | src/strade.js | 8 | Marciapiede, strisce, fermata, lampioni, cartelli, sale e bagnato; gente che va in biglietteria, al pulmino e a spasso. | rifugi-21-paese.jpg | — | — | — | — |
 | paese/vialetti | P2 | Pascal | Da riprendere | src/paese.js | 8 | Porfido bagnato, neve pestata, sponde a zolle; prima strisce grigie sfocate bucate dal terreno | rifugi-24-vialetti-e-strade.jpg | — | — | — | — |
-| paese/bordo-strada | P2 | Pascal | Da riprendere | src/ciglio.js | 7.5 | Poltiglia, ghiaino e banco dello spazzaneve; prima un cordone liscio | rifugi-24-vialetti-e-strade.jpg | — | — | — | — |
+| paese/bordo-strada | P2 | Pascal | In verifica | src/ciglio.js | 7.5 | Poltiglia, ghiaino e banco dello spazzaneve; prima un cordone liscio | rifugi-24-vialetti-e-strade.jpg | 5cd5290d · mondo-ciglio, centri entro 0,159 mm su quattro profili | — | — | Verificare contorno della neve |
 | paese/alberi | P2 | Pascal | Da riprendere | src/alberi-paese.js | 8 | Rive del torrente, siepi e alberi soli come dal satellite; le latifoglie sono larici | rifugi-25-alberi-veri.jpg | — | — | — | — |
 | paese/neve sotto i tetti | P2 | Pascal | Da riprendere | src/caduta-tetti.js | 8 | Mucchi tondi con pezzi interi mezzi affondati, al posto delle lastre a spigoli. | paese-da-vicino.jpg | — | — | — | — |
 | paese/strade di notte | P2 | Pascal | Da riprendere | src/marciapiedi.js | 8 | 46 lampioni in più, bracci verso la strada, luce su neve e asfalto. Niente ombre proprie. | paese-da-vicino.jpg | — | — | — | — |
@@ -1580,7 +1580,7 @@ Voto prima = ultima valutazione storica disponibile, da riconfermare in gioco. P
 | esterni/striscione e bandierine | P2 | Pascal | Da riprendere | src/striscione.js | 8.5 | Tela appesa al cavo coi moschettoni, la muove il vento del posto. | striscione-vento.jpg | — | — | — | — |
 | esterni/facciata a valle | P2 | Pascal | Da riprendere | src/facciata-valle.js | 8.5 | Finestre a nastro con le tende a lamelle, scossalina, pluviali, lampade. Gli uffici dietro restano semplici. | stazioni-esterni.jpg | — | — | — | — |
 | esterni/vele a monte | P2 | Pascal | Da riprendere | src/stazioni.js | 8.5 | Vele a goccia con stecca e base, mosse dal vento. | stazioni-esterni.jpg | — | — | — | — |
-| bosco/specie | P2 | Mencius | Da riprendere | src/alberi.js | 7 | Specie dalla foto all'infrarosso e dalla carta dei boschi della Provincia; latifoglie lungo torrente, strada e siepi. Manca la forma di una latifoglia spoglia: per ora è il larice. | rifugi-30-specie.jpg | — | — | — | — |
+| bosco/specie | P2 | Mencius | In verifica | src/alberi.js, src/bosco-specie.js, src/alberi-lontani.js, src/palchi.js | 7 | Specie dalla foto all'infrarosso e dalla carta dei boschi della Provincia; latifoglie lungo torrente, strada e siepi. Manca la forma di una latifoglia spoglia: per ora è il larice. | rifugi-30-specie.jpg | ee38ca09 · bosco-specie, 1088 campioni teorici | — | — | Tronco centrale ancora condiviso col larice |
 | piste/prati-alti | P3 | Mencius | Da riprendere | public/racines/mappa.json | 9 | Larghezza e centro dal registro ufficiale delle piste, dal terreno spianato visto dal laser e dai cespugli nella foto. Isole fuori pista rispettate. | rifugi-29-piste-alte.jpg | — | — | — | — |
 | esterni/steccati e ringhiere | P2 | Pascal | Da riprendere | src/steccati-paese.js | 8.5 | Pali e mezzi tronchi uno diverso dall'altro, stanghe sfalsate e inchiodate, neve a mucchi. Da lontano resta la versione semplice. | steccati-portali.jpg | — | — | — | — |
 | esterni/transenne e casotti | P2 | Pascal | Da riprendere | src/stazioni.js | 8.5 | Transenne coi piedi e le sbarre tonde, casotto di tavole vere coi cantonali. | steccati-portali.jpg | — | — | — | — |
@@ -1597,7 +1597,7 @@ Voto prima = ultima valutazione storica disponibile, da riconfermare in gioco. P
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | fisa | P? | Jason | Da riprendere | src/movimenti.js, src/persone.js | — | Da riprendere | — | — | — | — | — |
 | scigrappa | P? | Jason | Da riprendere | src/movimenti.js, src/persone.js | — | Da riprendere | — | — | — | — | — |
-| soccorre | P2 | Jason | Da riprendere | src/movimenti.js, src/persone.js | 7 | In ginocchio su una gamba sola, scuote la spalla e chiama aiuto. Da rivedere accanto a chi è a terra. | animazioni-gesti-1.jpg | — | — | — | — |
+| soccorre | P2 | Jason | In verifica | src/movimenti.js, src/persone.js, src/soccorso-vicino.js | 7 | In ginocchio su una gamba sola, scuote la spalla e chiama aiuto. Da rivedere accanto a chi è a terra. | animazioni-gesti-1.jpg | 30432247 · mondo-soccorre, 16 casi, scarto massimo mano-torace 13 mm | — | — | Piano, dopo assestamento |
 | giu | P? | Jason | Da riprendere | src/movimenti.js, src/persone.js | — | Da riprendere | — | — | — | — | — |
 | sta | P? | Jason | Da riprendere | src/movimenti.js, src/persone.js | — | Da riprendere | — | — | — | — | — |
 | balla | P2 | Jason | Da riprendere | src/movimenti.js, src/persone.js | 8 | Un appoggio durante i passi a terra. Restano da rivedere le svolte vicino agli altri ballerini. | codex-npc-balla.jpg | — | — | — | — |
@@ -1631,7 +1631,7 @@ Voto prima = ultima valutazione storica disponibile, da riconfermare in gioco. P
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | mangia | P2 | Jason | Da riprendere | src/movimenti.js, src/gesto-tavola.js, src/gesto-sorso.js, src/boccone-tavola.js | 8 | La forchetta solleva un pezzetto di canederlo e lo porta alle labbra. La porzione si ripete senza esaurirsi. | codex-boccone.jpg | — | — | — | — |
 | beve | P? | Jason | Da riprendere | src/movimenti.js, src/gesto-tavola.js, src/gesto-sorso.js, src/boccone-tavola.js | — | Da riprendere | — | — | — | — | — |
-| parla | P2 | Jason | Da riprendere | src/movimenti.js, src/gesto-tavola.js, src/gesto-sorso.js, src/boccone-tavola.js | 8 | La cliente interrompe il gesto per bere dalla cannuccia. Controllare ancora la mano attorno al manico. | codex-npc-mangia.jpg | — | — | — | — |
+| parla | P2 | Jason | In verifica | src/movimenti.js, src/gesto-tavola.js, src/gesto-sorso.js, src/boccone-tavola.js, src/conversazione.js | 8 | La cliente interrompe il gesto per bere dalla cannuccia. Controllare ancora la mano attorno al manico. | codex-npc-mangia.jpg | 30432247 · mondo-rifugi, spalle 11,98–14,97° e caviglie entro 0,00042 mm | — | — | Solo senza bicchiere |
 | canta | P2 | Jason | Da riprendere | src/movimenti.js, src/gesto-tavola.js, src/gesto-sorso.js, src/boccone-tavola.js | 7 | Dondola con la panca e picchietta il tempo. La gonna si apre ancora sulle gambe. | animazioni-balli.jpg | — | — | — | — |
 | ride | P2 | Jason | Da riprendere | src/movimenti.js, src/gesto-tavola.js, src/gesto-sorso.js, src/boccone-tavola.js | 8 | La risata arriva a ondate: batte sul tavolo, poi si tiene la pancia. | animazioni-gesti-2.jpg | — | — | — | — |
 | dorme | P? | Jason | Da riprendere | src/movimenti.js, src/gesto-tavola.js, src/gesto-sorso.js, src/boccone-tavola.js | — | Da riprendere | — | — | — | — | — |
@@ -1781,7 +1781,7 @@ Voto prima = ultima valutazione storica disponibile, da riconfermare in gioco. P
 | aggancio | P? | Maxwell | Da riprendere | src/anima.js, src/atleta.js, src/sciatore.js, src/tavola-corpo.js, src/presa-bastoni.js, src/presa-sci.js, src/stacco.js | — | Da riprendere | — | — | — | — | — |
 | tavola | P? | Maxwell | Da riprendere | src/anima.js, src/atleta.js, src/sciatore.js, src/tavola-corpo.js, src/presa-bastoni.js, src/presa-sci.js, src/stacco.js | — | Da riprendere | — | — | — | — | — |
 | trasporto sci | P2 | Maxwell | Da riprendere | src/anima.js, src/atleta.js, src/sciatore.js, src/tavola-corpo.js, src/presa-bastoni.js, src/presa-sci.js, src/stacco.js | 8 | La mano raccoglie gli sci e li porta fino alla spalla. Restano da controllare i freni. | codex-presa-sci.jpg | — | — | — | — |
-| presa dei bastoni | P2 | Maxwell | Da riprendere | src/anima.js, src/atleta.js, src/sciatore.js, src/tavola-corpo.js, src/presa-bastoni.js, src/presa-sci.js, src/stacco.js | 8 | Presa sul manico e bastoni fuori dal fianco nella spinta e a uovo. | codex-presa-bastoni.jpg | — | — | — | — |
+| presa dei bastoni | P2 | Maxwell | In verifica | src/anima.js, src/atleta.js, src/sciatore.js, src/tavola-corpo.js, src/presa-bastoni.js, src/presa-sci.js, src/stacco.js | 8 | Presa sul manico e bastoni fuori dal fianco nella spinta e a uovo. | codex-presa-bastoni.jpg | beab93d5 · mondo-giocatore, 0,024 mm appeso e 24,18 mm in transizione | — | — | Controllare le dita e il cambio del laccio |
 | saluto | P? | Maxwell | Da riprendere | src/anima.js, src/atleta.js, src/sciatore.js, src/tavola-corpo.js, src/presa-bastoni.js, src/presa-sci.js, src/stacco.js | — | Da riprendere | — | — | — | — | — |
 
 ## animazioni · Trick sugli sci
