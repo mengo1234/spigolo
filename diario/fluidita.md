@@ -462,3 +462,36 @@ I due Mac virtuali caricano quantità diverse di dati. I contatori delle singole
 | 3 | 201 | 2 | 2 |
 
 Il tempo osservato è la distanza tra il primo e l’ultimo stato di sci a sipario aperto. Nel secondo tentativo del simulatore 2 l’ultima perdita avviene già in pista. Nel terzo avvio la scheda si stacca alla scelta e durante il caricamento, dopo blocchi di circa 15 e 16 secondi. Resta da verificare la tenuta in Safari sul dispositivo.
+
+## Safari, dal primo disegno alla pista (28 dicembre 2026)
+
+A scena: ho toccato solo l’avvio su iPhone e la memoria dei programmi in `src/scena.js` e `src/guardia.js`. Ho conservato i fine riga di ciascun file. Il lavoro di nitidezza su `d6434e78` entra nel ramo separato di prova su Mac.
+
+Il limite di cinque programmi per volta valeva per una chiamata, ma Racines, l’abbigliamento e gli attrezzi potevano sovrapporre più chiamate. Il primo fotogramma di copertina disegnava subito tutti i materiali. Se Safari perdeva il contesto, Three.js ricreava i programmi, mentre `Guardia` considerava ancora pronti i materiali della vecchia scheda.
+
+- `src/avvio-iphone.js` mette in fila le richieste di preparazione della scena. La copertina, a tela nascosta, prova al massimo cinque nuovi materiali per quadro. Se nel frattempo parte una lezione o si apre il guardaroba, la copertina lascia subito il posto alla posa reale.
+- All’arrivo dei pezzi di Racines si evita la compilazione anticipata e ripetuta di tutta la montagna. I programmi della scena si preparano in `arreda`. Le immagini arrivano sulla scheda quando le chiede un materiale in campo, anche per le ombre. Il passaggio dietro al sipario prepara quattro materiali per quadro anziché sei. Nessuna modifica ai livelli, alla risoluzione scelta, ai movimenti o al riconoscimento del corpo.
+- Al ripristino si scartano gli indici dei programmi e delle trame, il segnale di fine lavoro e le liste relative alla vecchia scheda. Un gruppo interrotto ricomincia. La copia dei vertici per il ripristino resta in memoria.
+
+### Misure nel simulatore
+
+[Serie precedente](https://github.com/mengo1234/spigolo/actions/runs/52359058499) sul codice di gioco di `e4279808`. [Nuova serie](https://github.com/mengo1234/spigolo/actions/runs/52373557719) su `25e71364` partito da `fc400c49`. Entrambe le volte il simulatore 2 è scaduto una volta in `simctl openurl` senza raggiungere il server, quindi ho rilanciato il singolo lavoro. Il controllo aggiunto poi in `13b411ad` riguarda solo chi passa a un’altra modalità prima di vedere la copertina.
+
+| Serie e prova | Perdite / ripristini | Blocco massimo copertina e scelta | Immagini / vertici in pista, MiB | Secondi dalla pagina alla pista | Secondi osservati in pista |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Prima 1 | 0 / 0 | 27,0 s | 808 / 84 | 531 | 102 |
+| Prima 2 | 4 / 4 | 21,4 s | 703 / 51 | 517 | 94 |
+| Prima 3 | 2 / 2 | 24,7 s | 700 / 49 | 542 | 201 |
+| Dopo 1 | 0 / 0 | 5,2 s | 578 / 85 | 526 | 129 |
+| Dopo 2 | 0 / 0 | 7,3 s | 572 / 85 | 453 | 92 |
+| Dopo 3 | 0 / 0 | 9,5 s | 582 / 85 | 449 | 93 |
+
+Il primo stato di sci a sipario aperto usa una tela di 562 × 999. Ho letto il primo `PESO` dopo quello stato e misurato l’intervallo dall’evento `APERTA` e l’intervallo fino all’ultimo stato di sci. Per il confronto del peso sono preferibili gli avvii senza perdita, perché al ripristino i contatori ripartono da zero. Le quantità sono stime delle risorse richieste a WebGL, non misure della memoria fisica. Durante la discesa le immagini possono ancora aumentare. Le tre prove nuove raggiungono la pista senza perdite di contesto. Nella seconda resta un blocco di 27,3 s durante la preparazione e nella terza uno di 15,2 s dietro al sipario. I Mac virtualizzati sono diversi e il simulatore è lento. Serve una prova su un iPhone vero.
+
+### Controlli ripetibili
+
+`node prove/avvio-iphone.mjs` controlla la perdita nel mezzo della compilazione, i passaggi immediati dalla copertina e l’invio delle sole 17 immagini in vista su 73 di prova. `node prove/copertina-iphone.mjs` usa il giocatore del gioco con un driver simulato. Prepara 20 disegni in quattro quadri nascosti, poi invia tutti e 20 i disegni al primo quadro visibile e dopo la ripresa.
+
+La cartella `src` di `451e265b`, ramo di verifica sul Mac, coincide byte per byte con quella integrata con `452690c9`. Sulla copia iPhone sono passati il build e 20 test Node inclusi `una-copia` con `--expose-gc`, `giacche-pista`, `contatto-sci` e i due test precedenti. Sul [ramo di misura integrato con nitidezza](https://github.com/mengo1234/spigolo/actions/runs/52376521658) sono passate le quattro combinazioni di `prova-scheda-gioco` e `impostazioni-gioco` in vista PC e in verticale. `comandi.mjs menu` passa in 73 s, compreso il rientro a scuola con gli sci. Il confronto a 30 Hz simulati restituisce ancora 472.064 → 737.856 punti.
+
+Su Chrome Mac in vista iPhone a dieci secondi di pista, dopo la pulizia, la sonda misura 1.088 MiB di blocchi, 120 MiB di oggetti e 14 MiB di pagina. Nell’ultima serie precedente erano 1.113, 120 e 15. All’ultimo campione, in entrambi i casi a 314 × 608, si contano 556 MiB di immagini richieste a WebGL contro 695. Le velocità di discesa sono diverse, quindi la misura resta indicativa. La stabilità a caldo e i tempi reali di apertura richiedono ancora un iPhone fisico.
