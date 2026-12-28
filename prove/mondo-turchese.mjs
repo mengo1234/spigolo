@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { vestito, panniPista, officina } from '../src/folla.js'
 
+import { AltriSciatori } from '../src/gente-pista.js'
+
 const id = 43
 const colori = {
   giacca: '#00a3a8', secondo: '#14181f', pantaloni: '#4b5320',
@@ -28,18 +30,31 @@ const moto = Array.from({ length: 181 }, (_, f) => passo(f))
 assert.equal(moto.at(-1).s - moto[0].s, 27)
 assert.equal(moto[45].curva, -.7)
 assert.equal(moto[135].curva, .7)
+const scatti = [12,16].flatMap(ora => [0,45,135].flatMap(f =>
+  [...distanze,.85].map(d => ({ ora, f, d }))))
+assert.equal(scatti.length,30)
+// Esercita muovi e pesi del gioco su Node senza creare scena o materiali.
+const prova = { giu:0, maglie:Array.from({ length:3 }, () => ({ morphTargetInfluences:Array(32).fill(0) })) }
+for (const p of moto) {
+  p.pesi = [Math.max(0,p.curva), Math.max(0,-p.curva), .55*(1-Math.abs(p.curva))]
+  AltriSciatori.prototype.muovi(prova,p.curva,0,0,.55)
+  for (const m of prova.maglie) assert.deepEqual(m.morphTargetInfluences.slice(0,3),p.pesi)
+}
 console.log('Sciatrice 43, taglia di pista 2, vestito 217', colori, panni.attrezzi)
 
 async function prepara({ id, panni }) {
   window.fermaTurchese = true
-  const { scena: sc, S } = window.__s
+  const gioco = window.__s
+  if (!gioco?.scena?.ap || !gioco.S?.gente?.pronti) throw Error('Avvio incompleto del mondo libero')
+  const { scena: sc, S } = gioco
   const { c, r, ap } = sc, A = S.gente, B = A.corpi
   const { panniPista } = await import('/src/folla.js')
   if (sc.modo !== 'libero' || sc.nomeQualita !== 'ultra' || sc.ingrandita || sc.nitida.foto)
     throw Error('Serve il mondo libero Ultra senza ingrandimento')
   sc.tu.gruppo.visible = false
-  while (A.lista.length <= id && A.manca()) {}
-  const n = A.lista[id]
+  // A.pronti segue crea(). Non aggiungere persone durante la ripresa.
+  const n = A.lista.find(o => o.i === id)
+  if (!n) throw Error('Manca la sciatrice 43 tra ' + A.lista.length + ' persone')
   const taglia = n.taglia ?? A.F.corpoPista(id)
   const C = A.F.corporatura(id, taglia)
   if (n.i !== id || taglia !== 2 || !C.donna || C.capelli !== 'coda' || n.tavola || n.panni)
@@ -67,12 +82,34 @@ async function prepara({ id, panni }) {
   n.g.scale.setScalar(1)
   n.corpo.scale.setScalar(1)
   n.corpo.position.set(0,0,0)
-  await B.lavoro
-  await B.scalda([[id,C]])
-  if (!B.pronti.has(n)) await B.cuci(n)
-  const corpo = B.pronti.get(n)
-  await corpo.rifinisci()
-  if (!corpo.maglie[0]) throw Error('Corpo vicino incompleto')
+  const lod = n.maglie[0].parent
+  lod.visible = true
+  let ora = 12, iniziato = false
+  async function indossa(d,ferma) {
+    if (!iniziato) {
+      iniziato = true
+      await B.lavoro
+      await B.scalda([[id,C]])
+      if (!B.pronti.has(n)) await B.cuci(n)
+      const corpo = B.pronti.get(n)
+      if (!corpo) throw Error('Corpo 43 assente')
+      await corpo.rifinisci()
+      if (!corpo.maglie[0]) throw Error('Corpo vicino incompleto')
+      for (let k=0; k<300 && !n.corpoVero; k++) {
+        B.veste(n,C,d,0)
+        if (!n.corpoVero) {
+          ap.aggiorna(c,n.g.position,sc.t)
+          sc.ritrae()
+          await new Promise(resolve => requestAnimationFrame(resolve))
+        }
+      }
+      if (!n.corpoVero) throw Error('Corpo 43 non pronto dopo 300 tentativi')
+      for (let i=0; i<30; i++) B.veste(n,C,d,1/60)
+    } else B.veste(n,C,d,ferma ? 0 : 1/60)
+    if (!n.corpoVero?.g.visible || n.corpoVero.mix !== 1 || lod.visible)
+      throw Error('Corpo non isolato a ' + d + ' m')
+    return n.corpoVero.maglie[n.corpoVero.L]
+  }
 
   function posa({ f, s, lato, deriva, curva }, d) {
     const [u,v,tx,tz] = q.qui(s, [])
@@ -84,7 +121,7 @@ async function prepara({ id, panni }) {
     A.muovi(n, curva, 0, 0, .55)
     // Dietro gli sci. Distanza ottica dal centro della figura lungo il pendio.
     const mira = n.g.position.clone()
-    mira.y += .85
+    mira.y += d === .85 ? 1.09 : .85
     const sx = Math.sin(yaw), sz = Math.cos(yaw)
     const salita = A.altezza(n.x - sx*d, n.z - sz*d) - n.y
     c.position.set(-sx*d, salita + .34, -sz*d).setLength(d).add(mira)
@@ -94,27 +131,35 @@ async function prepara({ id, panni }) {
     sc.t = 100 + f/60
     return [f,d,...mira.toArray(),...c.position.toArray()]
   }
-  window.turchese = async (passo,d,ferma) => {
+  window.turchese = async (modo,luce,passo,d,ferma) => {
+    if (ora !== luce) ap.cielo.ora(ora = luce,0)
     const vista = posa(passo,d)
-    if (!n.corpoVero) {
-      for (let k=0; k<300 && !n.corpoVero; k++) {
-        B.veste(n,C,d,0)
-        if (!n.corpoVero) {
-          ap.aggiorna(c,n.g.position,sc.t)
-          sc.ritrae()
-          await new Promise(resolve => requestAnimationFrame(resolve))
-        }
+    let maglia
+    if (modo === 'leggera') {
+      if (iniziato || n.corpoVero || !lod.visible) throw Error('Sagoma non isolata')
+      n.g.updateMatrixWorld(true)
+      lod.update(c)
+      maglia = n.maglie[d >= 16 ? 1 : 0]
+      if (n.maglie.filter(m => m.visible).length !== 1) throw Error('Maglie sovrapposte')
+      for (const m of n.maglie) {
+        const w = m.morphTargetInfluences
+        if (!w || w.length < 3 || !w.every((v,i) => Math.abs(v - (passo.pesi[i] ?? 0)) < 1e-6))
+          throw Error('Pesi inattesi al quadro ' + passo.f + ' a ' + d + ' m')
       }
-    }
-    // Una sola dissolvenza iniziale. Nessun avanzamento tra gli scatti fissi.
-    if (ferma && !passo.f && d === 2) {
-      for (let i=0; i<30; i++) B.veste(n,C,d,1/60)
-    } else B.veste(n,C,d,ferma ? 0 : 1/60)
-    if (!n.g.visible || !n.corpoVero?.g.visible || n.corpoVero.mix !== 1)
-      throw Error('Sciatrice non pronta a ' + d + ' m')
+    } else maglia = await indossa(d,ferma)
+    if (!n.g.visible || !n.corpo.visible || !maglia?.visible || !maglia.material.visible)
+      throw Error('Maglia invisibile ' + modo + ' a ' + d + ' m')
     ap.aggiorna(c,n.g.position,sc.t)
     if (ferma) sc.ritrae()
-    sc.ritrae()
+    // Controlla il passaggio della maglia nella camera principale, escluse le ombre.
+    let vistaInCamera = false
+    const dopo = maglia.onAfterRender
+    maglia.onAfterRender = function (...args) {
+      if (args[2] === c) vistaInCamera = true
+      dopo.apply(this,args)
+    }
+    try { sc.ritrae() } finally { maglia.onAfterRender = dopo }
+    if (!vistaInCamera) throw Error('Maglia fuori ripresa ' + modo + ' a ' + d + ' m')
     if (r.getContext().isContextLost()) throw Error('Contesto WebGL perso')
     return { vista, jpeg:r.domElement.toDataURL('image/jpeg',.96).split(',')[1] }
   }
@@ -152,38 +197,46 @@ async function foto(versione) {
     await p.goto('http://127.0.0.1:' + process.env.PORTA + '/')
     await p.waitForFunction(() => window.__s?.scena?.mondo && document.body.dataset.vivo)
     await p.evaluate(() => {
-      __s.scena.bloccaQualita = true
+      window.__s.scena.bloccaQualita = true
       document.getElementById('giretto').click()
     })
-    await p.waitForFunction(() => __s.S?.fase === 'scia' && __s.S.gente?.pronti && !document.body.classList.contains('sipario'))
+    await p.waitForFunction(() => window.__s?.S?.fase === 'scia' && window.__s.S.gente?.pronti && !document.body.classList.contains('sipario'))
     const stato = await p.evaluate(prepara, { id, panni })
     assert.deepEqual(stato.panni, panni)
     console.log(versione, stato)
-    const viste = [], sequenza = []
-    async function scatta(passo,d,ferma) {
-      const { vista, jpeg } = await p.evaluate((...args) => window.turchese(...args), passo,d,ferma)
-      assert(vista.every(Number.isFinite))
-      viste.push(vista)
-      const jpg = Buffer.from(jpeg,'base64')
-      assert(jpg.length > 2000 && jpg.readUInt16BE() === 0xffd8)
-      return jpg
-    }
-    for (const d of distanze) {
-      writeFileSync(out + versione + '-turchese-' + d + 'm.jpg', await scatta(moto[0],d,true))
-    }
-    for (const passo of moto) {
-      const jpg = await scatta(passo,4,passo.f === 0)
-      const nome = '-turchese-moto-' + String(passo.f).padStart(3,'0') + '.jpg'
-      writeFileSync(frames + versione + nome,jpg)
-      if (passo.f % 45 === 0) writeFileSync(out + versione + nome,jpg)
-      sequenza.push({ prima:frames+'prima'+nome, dopo:frames+'dopo'+nome, titolo:'Sciatrice 43 a 4 m' })
-    }
-    assert.deepEqual(errori,[])
-    const dati = { stato, viste }
-    writeFileSync(out+versione+'-turchese.json', JSON.stringify(dati))
-    if (versione === 'dopo') {
-      assert.deepEqual(dati, JSON.parse(readFileSync(out+'prima-turchese.json','utf8')))
-      await affianca(p,sequenza,out+'turchese.ivf',60)
+    // Prima l'intera serie leggera, video compreso. Il corpo entra solo nella seconda serie.
+    for (const modo of ['leggera','corpo']) {
+      const viste = [], sequenza = []
+      const base = '-turchese-' + modo
+      async function scatta(ora,passo,d,ferma) {
+        const { vista, jpeg } = await p.evaluate((...args) => window.turchese(...args), modo,ora,passo,d,ferma)
+        assert(vista.every(Number.isFinite))
+        viste.push([ora,...vista])
+        const jpg = Buffer.from(jpeg,'base64')
+        assert(jpg.length > 2000 && jpg.readUInt16BE() === 0xffd8)
+        return jpg
+      }
+      const foto = modo === 'leggera' ? scatti : distanze.map(d => ({ ora:12, f:0, d }))
+      for (const { ora, f, d } of foto) {
+        const posa = f === 0 ? 'diritta' : f === 45 ? 'sinistra' : 'destra'
+        const taglio = d === .85 ? 'schiena-0.85m' : d + 'm'
+        const nome = [out+versione+base,ora,posa,taglio].join('-')
+        writeFileSync(nome+'.jpg', await scatta(ora,moto[f],d,true))
+      }
+      for (const passo of moto) {
+        const jpg = await scatta(12,passo,4,passo.f === 0)
+        const nome = base+'-moto-' + String(passo.f).padStart(3,'0') + '.jpg'
+        writeFileSync(frames + versione + nome,jpg)
+        if (passo.f % 45 === 0) writeFileSync(out + versione + nome,jpg)
+        sequenza.push({ prima:frames+'prima'+nome, dopo:frames+'dopo'+nome, titolo:'Sciatrice 43 a 4 m / '+modo })
+      }
+      assert.deepEqual(errori,[])
+      const dati = { stato, viste }
+      writeFileSync(out+versione+base+'.json', JSON.stringify(dati))
+      if (versione === 'dopo') {
+        assert.deepEqual(dati, JSON.parse(readFileSync(out+'prima'+base+'.json','utf8')))
+        await affianca(p,sequenza,out+'turchese-'+modo+'.ivf',60)
+      }
     }
   } finally { await browser.close() }
 }
