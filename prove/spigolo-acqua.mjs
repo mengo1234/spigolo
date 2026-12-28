@@ -1,5 +1,5 @@
 // L'acqua del laghetto nel gioco vero, prima e dopo: stesso seme, stessa ora, stessi posti, stessi secondi, stessa camera. Server acceso.
-//   PORTA=5410 USCITE=cartella node prove/spigolo-acqua.mjs prima|dopo      Facoltativi: SCENE=surf,tavola,nuoto,gatto,slitta,gelo  CHROME=…  ANGOLO=metal
+//   PORTA=5410 USCITE=cartella node prove/spigolo-acqua.mjs prima|dopo      Facoltativi: SCENE=surf,tavola,nuoto,gatto,slitta,gelo  INSIEME=1  LIVELLO=ultra  CHROME=…  ANGOLO=metal
 // In USCITE: <fase>-<scena>-<secondi>.jpg e <fase>-acqua.json. Non chiede niente al codice nuovo: quello che manca nella versione di prima si annota e si va avanti.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -24,7 +24,7 @@ const pagina = async (nome, C) => {
   try {
     await p.evaluateOnNewDocument(OROLOGIO); await p.evaluateOnNewDocument((a) => { let s = 20261229; Math.random = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }; localStorage.setItem('spigolo', JSON.stringify({ pratico: true, scelto: true, modo: 'joystick', attrezzo: a })) }, C.attrezzo ?? 'sci')
     await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction('window.__s?.scena?.mondo && document.body.dataset.schermo === "casa" && document.body.dataset.vivo')
-    await p.keyboard.press('ArrowDown'); await p.click('#aperta'); await p.waitForFunction("window.__s && __s.S?.fase === 'scia' && __s.S.giro && __s.S.R?.extra?.giochi")
+    await p.keyboard.press('ArrowDown'); await p.click('#aperta'); await p.waitForFunction("window.__s && __s.S?.fase === 'scia' && __s.S.giro && __s.S.R?.extra?.giochi && !document.body.classList.contains('sipario')"); await p.evaluate((n) => { __s.scena.scegli?.(n); __s.scena.bloccaQualita = true }, process.env.LIVELLO ?? 'ultra'); R.livello = await p.evaluate(() => __s.scena.livello ?? null)
     R.posto = await p.evaluate(async (C) => {
       const S = __s.S, sc = __s.scena, M = sc.ap, P = M.paesaggio, X = S.R.extra, d = S.d; S.passi = null; sc.bloccaQualita = true; for (const k of ['gare', 'vivi']) if (X[k]) X[k].tregua = 1e9; if (X.giochi?.percorsi) X.giochi.percorsi.tregua = 1e9; if (M.cielo) { M.cielo.auto = false; M.cielo.meteo?.('sereno', 0); M.cielo.ora?.(11.5, 0) }
       const [cx, cz] = P.centro, [bx, bz] = [...P.contorno].sort((a, b) => Math.hypot(b[0] - cx, b[1] - cz) - Math.hypot(a[0] - cx, a[1] - cz))[0], r = Math.atan2(cx - bx, -(cz - bz)), s = Math.sin(r), c = Math.cos(r); let l = 1.5; while (l < 12 && M.altezza(bx + s * l, bz - c * l) > P.livello - 0.1) l += 0.5
@@ -51,5 +51,5 @@ const pagina = async (nome, C) => {
     console.log(`${nome}: ${R.metri} m sull’acqua, ${R.teletrasporti} salti di posto, ${R.fatti.map((f) => `${f.che} ${f.s}`).join(', ') || 'nessun fatto'}`); ok(C.vuole(R), `${nome}: ${C.dice}`); ok(!R.teletrasporti, `${nome}: nessun teletrasporto`)
   } catch (e) { note.errori.push(`${nome}: ${String(e.message).split('\n')[0]}`); console.log(`INTERROTTA ${nome}: ${e.message}`) } finally { await cx.close() }
 }
-const fila = Object.entries(SCENE).filter(([n]) => !quali || quali.includes(n)); await Promise.all([0, 1].map(async () => { while (fila.length) await pagina(...fila.shift()) })); await b.close()
+const fila = Object.entries(SCENE).filter(([n]) => !quali || quali.includes(n)); await Promise.all(Array.from({ length: +(process.env.INSIEME ?? 2) }).map(async () => { while (fila.length) await pagina(...fila.shift()) })); await b.close()
 ok(!note.errori.length, 'nessun errore nella pagina'); writeFileSync(`${USCITE}/${FASE}-acqua.json`, JSON.stringify({ ...note, difetti: ko }, null, 1)); console.log(`${FASE}: ${ko} cose non vanno`); process.exit(FASE === 'dopo' && ko ? 1 : 0)

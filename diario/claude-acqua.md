@@ -34,7 +34,7 @@ Ramo `claude/spigolo-acqua`, incarico in `diario/claude-incarichi/acqua.md`. **N
 | Continuità del corpo | nessun punto oltre 7,7 m/s; nuotando la testa resta almeno 4 cm sopra l'acqua |
 | Costo di un passo sull'acqua | circa 7 µs con gli sci e con la tavola (fino a 20 col PC occupato) |
 
-La motoslitta a tutto gas da 14 m/s attraversa il lago; una delle 16 partenze a 3 m/s non cede entro la prova.
+La motoslitta a tutto gas da 14 m/s attraversa il lago; una delle 16 partenze a 3 m/s (484, 521) resta arenata su un rialzo della sponda e non arriva mai all’acqua: è giusto che non affondi.
 
 ## Righe nei file condivisi
 - `src/libero.js`, in testa a `DiscesaLibera.passo`: `if (this.mondo.lago?.passo(this, m, dt)) return`. Nient'altro. `fisica.js` e `main.js` non sono toccati.
