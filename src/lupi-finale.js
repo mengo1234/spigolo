@@ -74,7 +74,7 @@ export class Stretta {
     b.gx=p.x; b.gz=p.z
     // Due restano in vedetta, passando da un fianco all'altro. Se un
     // compagno è rimasto dietro a un ostacolo possono prendere il suo posto.
-    const cerca=a.turno<3 || B.t>3.48 && B.addosso<2
+    const cerca=b.stato==='addosso' || a.turno<3 || B.t>2.72 && B.addosso<2
     if(!cerca) {
       B.punta(b,p.x+a.lato.x*1.72,p.z+a.lato.z*1.72)
       b.vuole=limita((D-1.6)*2,0,9)
@@ -86,16 +86,20 @@ export class Stretta {
       if(b.presto<=0){ b.presto=.10; B.punta(b,p.x+a.lato.x*1.35,p.z+a.lato.z*1.35) }
     } else b.verso=Math.atan2(dx+a.lato.x*.52*liscio(.85,2.1,D),dz+a.lato.z*.52*liscio(.85,2.1,D))
     // Frenata sulle zampe anteriori, prima di appoggiare il muso.
-    const avanzo=Math.max(0,D-.435*b.k), ve=Math.min(b.S.corre,Math.sqrt(26*avanzo),avanzo*10)
+    const avanzo=Math.max(0,D-.435*b.k)
+    let ve=Math.min(b.S.corre,Math.sqrt(26*avanzo),avanzo*10)
     // Se il posto è già occupato il lupo successivo aggira il compagno.
     if(D<2.8 && b.stato!=='addosso') for(const q of this.lupi) {
-      if(q===b || (!q.presa.tempo && q.presa.turno>a.turno)) continue
+      if(q===b) continue
       const x=b.x-q.x,z=b.z-q.z,L=Math.hypot(x,z)
-      if(L>=.75) continue
+      if(L>=.75 || L>.49 && !q.presa.tempo && q.presa.turno>a.turno) continue
       const impatto=liscio(.75,.41,L)
       const sx=Math.sin(b.verso),sz=Math.cos(b.verso)
       b.verso=Math.atan2(sx+impatto*x*3,sz+impatto*z*3)
-      if(sx*x+sz*z<0) b.v=Math.min(b.v,Math.max(0,(L-.39)*9))
+      if(Math.sin(b.rotta)*x+Math.cos(b.rotta)*z<0) {
+        b.v=Math.min(b.v,Math.max(0,(L-.39)*9))
+        if(L<.4)ve=0
+      }
     }
     const scarto=Math.abs(giro(b.verso-b.rotta))
     b.vuole=ve*limita(1.2-scarto*.55,.08,1); b.v=Math.min(b.v,ve)
@@ -109,7 +113,8 @@ export class Stretta {
       b.v=b.vuole=0
       a.tempo+=dt
     }
-    const fase=(a.tempo*(1.09+.057*b.i))%1
+    const ciclo=a.tempo*(1.09+.057*b.i), fase=ciclo%1
+    a.ciclo=Math.floor(ciclo)
     const stringe=liscio(.1,.22,fase)*(1-liscio(.64,.83,fase))
     a.tira=liscio(.19,.32,fase)*(1-liscio(.36,.66,fase))
     a.k=liscio(0,.15,a.tempo)*(1-.8*liscio(.67,.85,fase)*(1-liscio(.86,1,fase)))
@@ -122,6 +127,27 @@ export class Stretta {
     C.gYaw+=(limita(giro(h-b.rotta),-.9,.9)+.23*a.tira*Math.sin(fase*18+b.i)-C.gYaw)*aspetta
     if (!b.balzo && D<3.2) { b.balzo=1; B.A.voci.ringhio(b.D,B.A.lato(b.x,b.z)) }
     return true
+  }
+  // Un solo impulso per chiusura, anche se la posa è disegnata più volte.
+  // Se i denti non arrivano alla stoffa, il gesto non lascia tracce.
+  imprimi(sangue,disegni) {
+    for(const b of this.lupi) {
+      const a=b.presa
+      if(!b.vivo || b.stato!=='addosso' || a.k<.99 ||
+        a.scarto>.036 || a.segno===a.ciclo || a.ciclo>2) continue
+      const p=a.dente, sx=-Math.sin(b.rotta), sz=-Math.cos(b.rotta)
+      if(!a.macchia) {
+        a.macchia=true
+        sangue.macchia(p.x,p.z,disegni.pozza,.66,.82,-b.rotta,1,.65)
+      }
+      if(a.tira<.22)continue
+      a.segno=a.ciclo
+      // La scia e le gocce seguono il richiamo del muso, lontano dal busto.
+      const k=a.ciclo===0 ? 1 : .65
+      sangue.macchia(p.x+sx*.21,p.z+sz*.21,disegni.strisciata,.23*k,.69*k,Math.atan2(-sx,sz),.91,.16)
+      sangue.gocciola(p,sx*.88*k,sz*.88*k)
+      sangue.gocciola(p,sx*1.67*k,sz*1.67*k)
+    }
   }
   // Al momento della ripresa la pelle di chi gioca è aggiornata. Cerchiamo
   // i cinque vertici una sola volta nella tuta a riposo, poi leggiamo solo

@@ -5,15 +5,30 @@ import { officina } from './animali-officina.mjs'
 import { Animali } from '../src/animali.js'
 import { Corpo3 } from '../src/pose-vita.js'
 import { Stretta } from '../src/lupi-finale.js'
+import { Finale } from '../src/finale.js'
 import { Sfinimento } from '../src/sfinimento.js'
 import { Barriere } from '../src/barriere.js'
 
 const giocatore=process.argv.includes('--tuta') ? await import('./giocatore-nodo.mjs') : null
+// Il caricamento dell'immagine richiede il DOM. Simula solo il trasporto,
+// mantenendo la geometria, il materiale e la simulazione di Sangue reali.
+let richieste=0, gocce=0, macchie=0
+const caricaImmagine=T.TextureLoader.prototype.load
+T.TextureLoader.prototype.load=function(url,...args){
+  if(!url.endsWith('sangue.webp'))return caricaImmagine.call(this,url,...args)
+  richieste++
+  return new T.Texture({width:1024,height:1024})
+}
 const {carica}=await officina(), lupo=await carica('lupo')
 function sequenza(j,hz,rete=false) {
   const gx=Math.sin(j*1.7)*.4, gz=Math.cos(j*.8)*.35
   const M={altezza:(x,z)=>2000+gx*x+gz*z,normale:()=>new T.Vector3(-gx,1,-gz).normalize(),
     urto:()=>null,coperto:()=>.1,paesaggio:null}
+  M.scena=new T.Scene()
+  const effetto=Object.assign(Object.create(Finale.prototype),{mondo:M,t:6,io:{sangue:false}})
+  effetto.neveRossa(1/hz)
+  assert(!effetto.tracce)
+  effetto.io.sangue=true
   M.grezza=M.altezza
   const d={x:316,z:270,v:3+(j*13)%24,rotta:j*.4,attrezzo:j%2?'tavola':'sci',piega:j%2?-6:1,fresca:(j%4)/5}
   const dt=1/hz, slitta=new Sfinimento(d),corpo=new Corpo3()
@@ -52,7 +67,19 @@ function sequenza(j,hz,rete=false) {
         const [x,z]=primaRete[b.i]
         assert(!M.barriere.tocca(x,z,b.x,b.z), 'attraversamento della rete')
       }
-      if(!B.stretta)continue
+      effetto.t=t; effetto.rif=d; effetto.lupi=B
+      effetto.neveRossa(dt)
+      if(!B.stretta) {
+        assert(!effetto.rosso?.parent && !effetto.tracce?.k)
+        continue
+      }
+      const s=effetto.tracce
+      if(s.k) {
+        assert(effetto.rosso.parent===M.scena && s.m.visible)
+        assert(B.lupi.some(b=>b.presa.macchia))
+        gocce=Math.max(gocce,s.goccia.count)
+        macchie=Math.max(macchie,s.k)
+      }
       if(giocatore && t>10) {
         const {tu,posaIdeale}=giocatore
         tu.applica({...posaIdeale(0),caduto:corpo.caduto(1),tempo:t})
@@ -61,7 +88,10 @@ function sequenza(j,hz,rete=false) {
       }
       assert.equal(B.x,d.x); assert.equal(B.z,d.z)
       assert(corpo.ora.a[1]<.2)
-      if(!prima && B.lupi.filter(b=>b.stato==='addosso').length>=2) prima=t
+      if(!prima && B.lupi.filter(b=>b.stato==='addosso').length>=2) {
+        prima=t
+        assert(prima<11.3 || effetto.rosso.parent)
+      }
       allunga=Math.max(allunga,B.stretta.spinta.length())
       for(const b of B.lupi) {
         const a=b.presa
@@ -86,6 +116,11 @@ function sequenza(j,hz,rete=false) {
     }
   } finally {Math.random=primaR}
   const fine=B.lupi.filter(b=>b.stato==='addosso').length
+  assert(effetto.tracce.k>=2)
+  if(j%2)effetto.pulisciNeve()
+  else { effetto.io.sangue=false; effetto.neveRossa(dt) }
+  assert(!effetto.rosso.parent && !effetto.tracce.acceso && !effetto.tracce.volo.length)
+  assert(!effetto.tracce.goccia.count && !effetto.tracce.g.instanceCount && !effetto.tracce.m.visible)
   B.togli(); assert(!A.vivi.length && !A.branchi.length)
   return {prima:+prima.toFixed(2),nB,r,buoni:+(100*nB/r).toFixed(1),max:Math.round(max*1000),fine,allunga:+allunga.toFixed(2),collisioni}
 }
@@ -177,3 +212,8 @@ for(const inizio of ['sfinito','piegato']) {
   assert(massimi.a<.012 && massimi.m<.04 && massimi.te<2.5)
   assert(massimi.p<.02 && massimi.su<.03 && massimi.fr<.03)
 }
+
+assert.equal(richieste,1)
+assert(macchie<=50 && gocce<=10 && gocce>0)
+console.log('Atlante richiesto una sola volta. Picco', macchie,'segni e',gocce,'gocce')
+T.TextureLoader.prototype.load=caricaImmagine

@@ -5,6 +5,7 @@ import { vivo } from './vivo.js'
 import { Corpo3 } from './pose-vita.js'
 import { Sfinimento } from './sfinimento.js'
 import { Stretta } from './lupi-finale.js'
+import { Sangue, DISEGNI } from './sangue.js'
 import { Notte } from './notte.js'
 import { NUVOLA } from './spruzzi.js'
 import { SuoniGioco } from './suoni-gioco.js'
@@ -105,11 +106,53 @@ export class Finale {
     })
     this.lupi?.stretta?.posa(this.corpo.ora,dt)
     this.una('addosso', 10.4, () => { for (let i = 0; i < 6; i++) ringhia(s, i * 0.33, 0.6 + 0.3 * Math.random(), 0.24) })
-    this.una('sangue', 11.3, () => { if (this.io.sangue === false) return; this.rosso ??= macchia(); const g = this.rosso.geometry.attributes.position, y0 = M.altezza(rif.x, rif.z); this.rosso.position.set(rif.x, y0, rif.z); for (let i = 0; i < g.count; i++) g.setY(i, M.altezza(rif.x + g.getX(i), rif.z + g.getZ(i)) - y0 + 0.05); g.needsUpdate = true; this.rosso.geometry.computeVertexNormals(); M.scena.add(this.rosso) })
-    if (this.rosso?.parent) this.rosso.material.opacity = sfuma(11.3, 12.6, t) * 0.48
     this.lupi?.passo(dt); this.fiatoLupi(dt)
+    this.neveRossa(dt)
     this.una('grigio', TITOLO - 0.9, () => document.body.classList.add('grigio')); this.una('titolo', TITOLO, () => { this.box.classList.add('su'); s.nota(41, 2.6, 0.4); s.nota(61.5, 2.2, 0.2, 0.05); ulula(s, 0.8, 1, 0.85) })
     if (t >= FINE) this.chiudi(true)
+  }
+
+  // Istanza separata per non cancellare i segni dell'azione nel mondo.
+  // L'atlante di Sangue è condiviso. Scaldalo all'arrivo della notte
+  // con una macchia di area nulla, prima che i lupi arrivino a contatto.
+  neveRossa(dt) {
+    if(this.io.sangue===false || this.saltato) { this.pulisciNeve(); return }
+    if(this.t<3.7)return
+    const M=this.mondo
+    if(!this.tracce) {
+      this.rosso=new THREE.Group()
+      const s=this.tracce=new Sangue(this.rosso,(x,z)=>M.altezza(x,z))
+      s.sole=M.sole
+      s.macchia(this.rif.x,this.rif.z,DISEGNI.pozza,0,0,0,0)
+      s.accendi(false)
+    }
+    const s=this.tracce, stretta=this.lupi?.stretta
+    if(!stretta)return
+    if(!s.acceso)s.accendi(true)
+    if(this.t<TITOLO)stretta.imprimi(s,DISEGNI)
+    if(!s.k)return
+    s.passo(dt)
+    if(!this.rosso.parent)M.scena.add(this.rosso)
+    // Senza rete e senza atlante in cache rimane il disegno precedente,
+    // appoggiato al primo punto di contatto anziché al centro del quadro.
+    s.m.visible=!!s.U.uF.value.image
+    if(!s.m.visible && !this.riserva?.parent) {
+      const o=this.riserva??=macchia(), x=s.A.getX(0), z=s.A.getZ(0)
+      const g=o.geometry.attributes.position,y=M.altezza(x,z)
+      o.position.set(x,y,z)
+      for(let i=0;i<g.count;i++)g.setY(i,M.altezza(x+g.getX(i),z+g.getZ(i))-y+.05)
+      g.needsUpdate=true; o.geometry.computeVertexNormals()
+      this.rosso.add(o)
+    }
+    if(this.riserva) {
+      this.riserva.visible=!s.m.visible
+      this.riserva.material.opacity=sfuma(0,1.3,s.t-s.D.getZ(0))*.48
+    }
+  }
+  pulisciNeve() {
+    if(this.tracce?.acceso)this.tracce.accendi(false)
+    this.riserva?.removeFromParent()
+    this.rosso?.removeFromParent()
   }
 
   /** Il fiato dei lupi nella luce della luna, e il capobranco che scopre i denti. */
@@ -175,7 +218,7 @@ export class Finale {
     for (let i = 0; i < 17; i++) { const w = a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.24; let v = i * 0.5; for (const r of [1.5, 3, 4.6, 6.5, 9, 12, 15]) { const u = x + Math.sin(w) * r, q = z + Math.cos(w) * r, h = M.altezza(u, q) - y, occhio = 0.5 + r * 0.12 + Math.max(0, r - 6) * 0.45; if (h > occhio) v += 4 + h - occhio; if (M.urto(u, q) || M.paese?.occupato(u, q)) v += 7; if (r < 9) v += 3 * (M.coperto(u, q) > 0.35) } if (v < voto) { voto = v; meglio = w } } return meglio
   }
   chiudi(sveglia = false) {
-    if (!this.attivo) return; this.attivo = false; this.saltato = false; this.zoom(1); this.cartelli = rimettiBollini(this.cartelli); this.lupi?.togli(); this.lupi = null; if (this.mondo.animali) { this.mondo.animali.notte = 0; this.mondo.animali.tregua = 200 } if (this.rosso) this.mondo.scena.remove(this.rosso)
+    if (!this.attivo) return; this.attivo = false; this.saltato = false; this.zoom(1); this.cartelli = rimettiBollini(this.cartelli); this.lupi?.togli(); this.lupi = null; if (this.mondo.animali) { this.mondo.animali.notte = 0; this.mondo.animali.tregua = 200 } this.pulisciNeve()
     this.notte.spegni(); this.notte.nevica(false); this.k = 0; document.body.classList.remove('allaFine', 'grigio'); this.box.classList.remove('su'); vivo.lascia('finale')
     if(this.pedone) { this.S.d.piedi=this.pedone; this.pedone=null }
     if (sveglia) { vivo.manda('fine', { come: 'lupi' }); this.svegliati(this.persi) }
