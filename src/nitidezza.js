@@ -137,6 +137,9 @@ const FILO = /* glsl */`uniform sampler2D tDa; uniform vec2 uOut; uniform float 
     #define P(x,y) texelFetch(tDa,clamp(p+ivec2(x,y),ivec2(0),M),0).rgb
     vec3 e=P(0,0), b=P(0,-1), d=P(-1,0), f=P(1,0), h=P(0,1), mn=min(min(b,d),min(f,h)), mx=max(max(b,d),max(f,h));
     vec3 a=min(mn,e)/(4.*max(mx,1e-4)), g=(1.-max(mx,e))/min(4.*mn-4.,-1e-4), l=max(-a,g); float k=max(-.1875,min(max(l.r,max(l.g,l.b)),0.))*forza;
+    #ifdef RETE
+    const vec3 Y=vec3(.25,.5,.25); float B=dot(b,Y), D=dot(d,Y), F=dot(f,Y), H=dot(h,Y), E=dot(e,Y); k*=1.-float(PUNTINI)*clamp(abs((B+D+F+H)*.25-E)/(max(max(max(B,D),max(F,H)),E)-min(min(min(B,D),min(F,H)),E)+.01),0.,1.); // i puntini isolati (un rametto, un cristallo) non si incidono: se no diventano chiodi
+    #endif
     gl_FragColor=vec4(clamp((k*(b+d+f+h)+e)/(4.*k+1.),0.,1.),1.); }`
 
 const NIENTE = new Float32Array(4)
@@ -149,7 +152,7 @@ export class Nitidezza {
     this.scena = new THREE.Scene(); this.scena.add(this.tela); this.occhio = new THREE.Camera(); this.mezzi = !!r.getContext().getExtension('EXT_color_buffer_float') || !!r.getContext().getExtension('EXT_color_buffer_half_float')
     const da = u(null), uIn = V2(), uOut = V2(), tFondo = u(null), uSposta = V2(), uPrimaDa = u(new THREE.Matrix4()), uLente = u(new THREE.Vector4()), uVale = u(0), lente = { tFondo, uIn, uSposta, uLente }; this.passi = new PassiCorpo(); this.altri = new PassiAltri()
     this.mSolo = passata({ tDa: da, uIn }, {}, `${BORDI} void main(){ gl_FragColor=vec4(bordi(v*uIn),1.); }`)
-    this.mTempo = passata({ tDa: da, uIn, uOut, uSposta, uPrimaDa, uLente, uVale, tPassi: u(null), tPrima: u(null), tManopole: u(null), uPiena: V2() }, { RETE: 1 }, TEMPO)
+    this.mTempo = passata({ tDa: da, uIn, uOut, uSposta, uPrimaDa, uLente, uVale, tPassi: u(null), tPrima: u(null), tManopole: u(null), uPiena: V2() }, { RETE: 1 }, TEMPO); this.mTempoNativo = passata(this.mTempo.uniforms, {}, TEMPO)
     const TRE = { glslVersion: THREE.GLSL3 }, tA = u(null), tB = u(null), uRete = V2(), uPiena = this.mTempo.uniforms.uPiena; this.mGuarda = passata({ tDa: da, tPrima: this.mTempo.uniforms.tPrima, tPassi: this.mTempo.uniforms.tPassi, uIn, uSposta, uPrimaDa, uLente, uVale }, {}, GUARDA, VERTICE, TRE); this.mPrimo = PRIMO && passata({ tA, tB, uIn: uRete }, {}, PRIMO, VERTICE, TRE); this.mSecondo = passata({ tA, tB, uIn: uRete }, {}, SECONDO, VERTICE, TRE)
     this.mPassi = passata({ ...lente, uPrimaDa, uVale, tMossi: u(null), tPassiPrima: u(null), uSpostaPrima: V2(), uMossi: u(0) }, {}, PASSI)
     this.mCorpo = passata({ ...lente, uPrimaDa, uDove: u(new THREE.Vector4()), uTu: u(new THREE.Vector4()), uPassoTu: u(new THREE.Vector4()), uSu: u(new THREE.Vector3()), uParteA: u(this.passi.a), uParteB: u(this.passi.b), uParteM: u(this.passi.m), uParti: u(0) }, {}, CORPO, CORPO_V, { side: THREE.DoubleSide })
@@ -157,14 +160,14 @@ export class Nitidezza {
     const g = new THREE.InstancedBufferGeometry(), cubo = new THREE.BoxGeometry(2, 2, 2), D = this.scatole = new THREE.InstancedInterleavedBuffer(this.altri.dati, NUMERI).setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', cubo.attributes.position); g.setIndex(cubo.index); ['c0', 'c1', 'c2', 'a0', 'a1', 'a2', 'b0', 'b1', 'b2'].forEach((n, i) => g.setAttribute(n, new THREE.InterleavedBufferAttribute(D, 4, i * 4))); g.setAttribute('chi', new THREE.InterleavedBufferAttribute(D, 1, 36)); g.instanceCount = 0
     const quadro = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0], 3))
     this.loro = new THREE.Mesh(g, this.mScatole); this.mio = new THREE.Mesh(quadro, this.mCorpo); this.mio.renderOrder = 1; this.mosse = new THREE.Scene(); for (const o of [this.loro, this.mio]) { o.frustumCulled = false; this.mosse.add(o) }
-    this.mFilo = passata({ tDa: u(null), uOut, uForza: u(0.7) }, {}, FILO); this.mFiloRete = passata({ tDa: this.mFilo.uniforms.tDa, uOut, uForza: u(1), tManopole: this.mTempo.uniforms.tManopole, uIn, uSposta, uPiena }, { RETE: 1 }, FILO); this.rete = true
+    this.mFilo = passata({ tDa: u(null), uOut, uForza: u(0.7) }, {}, FILO); this.mFiloRete = passata({ tDa: this.mFilo.uniforms.tDa, uOut, uForza: u(1), tManopole: this.mTempo.uniforms.tManopole, uIn, uSposta, uPiena }, { RETE: 1, PUNTINI: 1 }, FILO); this.rete = true
     this.PV = new THREE.Matrix4(); this.M = new THREE.Matrix4(); this.occhioPrima = new THREE.Vector3(1e9, 0, 0); this.tuPrima = new THREE.Vector3(); this.A = new THREE.Vector3(); this.B = new THREE.Vector3(); this.E = [0, 0]
   }
   /** I programmi si preparano prima: finché non ci sono si disegna alla maniera di sempre. */
   prepara() {
     return (this.programmi ??= (async () => {
       const r = this.r, p = r.getRenderTarget(), rt = this.bersaglio(4, 4), compila = (l, dove) => { r.setRenderTarget(dove); return r.compileAsync({ traverse: (f) => l.forEach((m) => f(new THREE.Mesh(this.tela.geometry, m))), traverseVisible() {} }, this.occhio, this.scena) }
-      const tutte = [compila([this.mSolo, this.mTempo, this.mPassi, this.mGuarda, ...(this.mPrimo ? [this.mPrimo] : []), this.mSecondo], rt), compila([this.mFilo, this.mFiloRete], null)]; r.setRenderTarget(rt); tutte.push(r.compileAsync(this.mosse, this.occhio)); r.setRenderTarget(p); await Promise.all(tutte); rt.dispose(); this.pronta = true
+      const tutte = [compila([this.mSolo, this.mTempo, this.mTempoNativo, this.mPassi, this.mGuarda, ...(this.mPrimo ? [this.mPrimo] : []), this.mSecondo], rt), compila([this.mFilo, this.mFiloRete], null)]; r.setRenderTarget(rt); tutte.push(r.compileAsync(this.mosse, this.occhio)); r.setRenderTarget(p); await Promise.all(tutte); rt.dispose(); this.pronta = true
     })())
   }
   bersaglio(w, h, o = {}) { return new THREE.WebGLRenderTarget(Math.max(2, w | 0), Math.max(2, h | 0), { depthBuffer: false, ...o }) }
@@ -175,7 +178,7 @@ export class Nitidezza {
     const stessa = this.passati && W === this.W && H === this.H && tempo === this.tempo // cambia solo la finezza di partenza: il passato resta buono
     if (!stessa) { this.passati?.forEach((t) => t.dispose()); this.passati = null; this.vale = false } this.liberaFoto(); Object.assign(this, { w, h, W, H, tempo })
     this.foto = this.comeSchermo(this.bersaglio(w, h, { depthBuffer: true, samples: 4 })); this.foto.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); this.quadro = this.comeSchermo(this.bersaglio(w, h))
-    this.passati ??= [0, 1].map(() => this.bersaglio(W, H, tempo ? { type: THREE.HalfFloatType } : {})); this.passo = tempo ? [0, 1, 2].map(() => this.bersaglio(w, h, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter })) : null; this.passoVale = false; const wr = Math.ceil(w / 2), hr = Math.ceil(h / 2); this.strati = tempo ? [2, 1, 2].slice(0, this.mPrimo ? 3 : 2).map((count) => this.bersaglio(wr, hr, { count, type: THREE.HalfFloatType })) : null; this.mTempo.uniforms.uPiena.value.set(wr * 2, hr * 2); this.mSecondo.uniforms.uIn.value.set(wr, hr) // due fogli dei passi che si danno il cambio, e quello delle cose che si muovono da sole
+    this.passati ??= [0, 1].map(() => this.bersaglio(W, H, tempo ? { type: THREE.HalfFloatType } : {})); this.passo = tempo ? [0, 1, 2].map(() => this.bersaglio(w, h, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter })) : null; this.passoVale = false; this.conRete = tempo && this.rete && W / w > 1.2 /* allenata per ingrandire: a finezza piena restano i numeri scelti a mano */; const wr = Math.ceil(w / 2), hr = Math.ceil(h / 2); this.strati = this.conRete ? [2, 1, 2].slice(0, this.mPrimo ? 3 : 2).map((count) => this.bersaglio(wr, hr, { count, type: THREE.HalfFloatType })) : null; this.mTempo.uniforms.uPiena.value.set(wr * 2, hr * 2); this.mSecondo.uniforms.uIn.value.set(wr, hr) // due fogli dei passi che si danno il cambio, e quello delle cose che si muovono da sole
   }
   liberaFoto() { if (!this.foto) return; this.foto.depthTexture.dispose(); this.foto.dispose(); this.quadro.dispose(); this.passo?.forEach((t) => t.dispose()); this.strati?.forEach((t) => t.dispose()); this.foto = this.quadro = this.passo = this.strati = null }
   libera() { this.liberaFoto(); this.passati?.forEach((t) => t.dispose()); this.passati = null; this.vale = false; this.w = 0 }
@@ -209,9 +212,9 @@ export class Nitidezza {
       }
       U.uVale.value = this.vale && this.passoVale ? 1 : 0; S.tMossi.value = mossi.texture; S.tPassiPrima.value = passoPrima.texture; this.fai(this.mPassi, passo); S.uSpostaPrima.value.copy(U.uSposta.value); this.passo[0] = passoPrima; this.passo[1] = passo; this.passoVale = true
       U.uVale.value = this.vale ? 1 : 0; U.tPassi.value = passo.texture; U.tPrima.value = prima.texture
-      if (this.rete) { const [a, k, b] = this.strati, L = this.mSecondo.uniforms, da = (t) => { L.tA.value = t.textures[0]; L.tB.value = t.textures[1] }; this.fai(this.mGuarda, a); da(a); if (b) { this.fai(this.mPrimo, b); da(b) } this.fai(this.mSecondo, k); U.tManopole.value = k.texture }
-      this.fai(this.mTempo, dopo); this.vale = true
+      if (this.conRete) { const [a, k, b] = this.strati, L = this.mSecondo.uniforms, da = (t) => { L.tA.value = t.textures[0]; L.tB.value = t.textures[1] }; this.fai(this.mGuarda, a); da(a); if (b) { this.fai(this.mPrimo, b); da(b) } this.fai(this.mSecondo, k); U.tManopole.value = k.texture }
+      this.fai(this.conRete ? this.mTempo : this.mTempoNativo, dopo); this.vale = true
     } else this.fai(this.mSolo, dopo)
-    this.mFilo.uniforms.tDa.value = dopo.texture; this.mFiloRete.uniforms.uForza.value = this.filo; this.fai(this.tempo && this.rete ? this.mFiloRete : this.mFilo, null); this.passati.reverse(); r.shadowMap.autoUpdate = O; r.info.autoReset = info
+    this.mFilo.uniforms.tDa.value = dopo.texture; this.mFiloRete.uniforms.uForza.value = this.filo; this.fai(this.conRete ? this.mFiloRete : this.mFilo, null); this.passati.reverse(); r.shadowMap.autoUpdate = O; r.info.autoReset = info
   }
 }

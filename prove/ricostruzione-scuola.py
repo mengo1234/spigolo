@@ -1,6 +1,7 @@
 # scuola.py: la rete piccola che regola il ricostruttore. prepara <posto…> · impara <minuti> [riparti] · prova
 import sys,time,os; sys.path.insert(0,'prove'); from ricostruzione_torch import *
-import torch.nn as nn
+import torch.nn as nn, rifai
+rifai.PUNTINI=float(os.environ.get('PUNTINI',1)); PESO_Q=float(os.environ.get('PESO_Q',.4))
 R0='C:/Progetti/Spigolo-dati/ricostruzione/rete/'; os.makedirs(R0,exist_ok=True)
 def prepara(posti,modo='p4',per=14,L=128,seme=1):
     rng=np.random.default_rng(seme)
@@ -103,7 +104,7 @@ def cresci(X,rete,secondi,lr=3e-3,seme=0):
         q=X[rng.integers(len(X))]; i=rng.choice(len(q['T']),min(3,len(q['T'])),replace=False); fr=(time.time()-t0)/secondi
         for z in opt.param_groups: z['lr']=lr*(1-.95*fr)
         with torch.enable_grad():
-            fu,I=unisci(rete(q['ing'][i].float()),q['alto'][i].float(),q['dove'][i]); T=q['T'][i].float()/255; z=10; s=(...,slice(z,-z),slice(z,-z)); e=((fu-T)[s]**2).mean((1,2,3)); e2=((I-T)[s]**2).mean((1,2,3)); l=(lap(I)-lap(T))[s].abs().mean((1,2)); q8=lambda v:F.avg_pool2d(v.abs()[:,None],8); nn_=(q8(lap(I))-q8(lap(T))).abs().mean((1,2,3)); L_=(PESO_N*nn_+.5*e.clamp(min=1e-7).sqrt()+e2.clamp(min=1e-7).sqrt()+PESO_L*l).mean(); opt.zero_grad(); L_.backward(); torch.nn.utils.clip_grad_norm_(rete.parameters(),1.); opt.step()
+            fu,I=unisci(rete(q['ing'][i].float()),q['alto'][i].float(),q['dove'][i]); T=q['T'][i].float()/255; z=10; s=(...,slice(z,-z),slice(z,-z)); e=((fu-T)[s]**2).mean((1,2,3)); e2=((I-T)[s]**2).mean((1,2,3)); l=(lap(I)-lap(T))[s].abs().mean((1,2)); q8=lambda v:F.avg_pool2d(v.abs()[:,None],8); nn_=(q8(lap(I))-q8(lap(T))).abs().mean((1,2,3)); q4=((I-T)[s]**4).mean((1,2,3)).clamp(min=1e-9)**.25; L_=(PESO_Q*q4+PESO_N*nn_+.5*e.clamp(min=1e-7).sqrt()+e2.clamp(min=1e-7).sqrt()+PESO_L*l).mean(); opt.zero_grad(); L_.backward(); torch.nn.utils.clip_grad_norm_(rete.parameters(),1.); opt.step()
         g+=1; m.append(L_.item())
         if g%200==0: print(g,round(time.time()-t0),'s',round(float(np.mean(m[-200:]))*1000,2),flush=True)
     print('passi',g,round(float(np.mean(m[-200:]))*1000,2),flush=True)

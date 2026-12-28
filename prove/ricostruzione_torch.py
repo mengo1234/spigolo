@@ -37,7 +37,8 @@ m4=lambda a:np.array(a).reshape(4,4).T
 PUNTI=[(0,0,2),(1,0,2),(0,1,2),(1,1,2),(0,-1,1),(1,-1,1),(-1,0,1),(2,0,1),(-1,1,1),(2,1,1),(0,2,1),(1,2,1)]
 def filo(e,forza):
     q=F.pad(e,(1,1,1,1),mode='replicate'); b,h,d,f=q[...,:-2,1:-1],q[...,2:,1:-1],q[...,1:-1,:-2],q[...,1:-1,2:]; mn=torch.minimum(torch.minimum(b,d),torch.minimum(f,h)); mx=torch.maximum(torch.maximum(b,d),torch.maximum(f,h))
-    a=torch.minimum(mn,e)/(4*mx.clamp(min=1e-4)); g=(1-torch.maximum(mx,e))/(4*mn-4).clamp(max=-1e-4); l=torch.maximum(-a,g).amax(1,True); k=l.clamp(max=0).clamp(min=-.1875)*forza; return ((k*(b+d+f+h)+e)/(4*k+1)).clamp(0,1)
+    a=torch.minimum(mn,e)/(4*mx.clamp(min=1e-4)); g=(1-torch.maximum(mx,e))/(4*mn-4).clamp(max=-1e-4); l=torch.maximum(-a,g).amax(1,True); k=l.clamp(max=0).clamp(min=-.1875)*forza; Lq=lambda v:(v*torch.tensor([.25,.5,.25])[None,:,None,None]).sum(1,True); B_,H_,D_,F_,E_=map(Lq,(b,h,d,f,e)); alto=torch.maximum(torch.maximum(B_,H_),torch.maximum(torch.maximum(D_,F_),E_)); basso=torch.minimum(torch.minimum(B_,H_),torch.minimum(torch.minimum(D_,F_),E_)); k=k*(1-PUNTINI*(((B_+H_+D_+F_)*.25-E_).abs()/(alto-basso+.01)).clamp(0,1)); return ((k*(b+d+f+h)+e)/(4*k+1)).clamp(0,1)
+PUNTINI=0.
 def dB(a,b): return float(10*torch.log10(1/((a-b)**2).mean()))
 def lap(a): l=(a*Y[0][None,:,None,None]).sum(1); return 4*l[:,1:-1,1:-1]-l[:,1:-1,2:]-l[:,1:-1,:-2]-l[:,2:,1:-1]-l[:,:-2,1:-1]
 BASE=dict(STRETTO=1.35,GOCCIA=1.9,PENA=1.2,MINIMO=.045,FIDO=1.8,TETTO=14,filo=.63)
