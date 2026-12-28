@@ -27,10 +27,22 @@ export function via(q, altezza) {
   for (let i = 0; i < n; i++) { const a = Math.max(0, i - 3), b = Math.min(n - 1, i + 3); G[i] = (altezza(X[a], Z[a]) - altezza(X[b], Z[b])) / ((b - a) * h || 1) }
   // di lato ci si sposta lungo la direzione media dei dieci metri intorno: nei tornanti stretti si passa dal centro invece di saltare dall'altra parte
   const NX = new Float32Array(n), NZ = new Float32Array(n); for (let i = 0; i < n; i++) { let x = 0, z = 0; for (let k = -5; k <= 5; k++) { const j = limita(i + k, 0, n - 1); x += TX[j]; z += TZ[j] } const l = Math.max(10.4, Math.hypot(x, z)); NX[i] = x / l; NZ[i] = z / l }
-  const V = { lunga: q.lunga, w: q.w, c: q.c, nome: q.nome, X, Z, TX, TZ, G, h, n, seguiti: [], rifugi: [], fine: [],
+  // quanto è larga davvero, da una parte e dall'altra: dalla mappa se c'è (`larghi`, punto per punto), mai più del raggio della curva che fa la pista
+  const W = new Float32Array(n).fill(q.w / 2)
+  if (q.larghi && q.punti) { let j = 0, da = 0, L = Math.hypot(q.punti[1][0] - q.punti[0][0], q.punti[1][1] - q.punti[0][1]); for (let i = 0; i < n; i++) { while (i * h > da + L && j < q.punti.length - 2) { da += L; j++; L = Math.hypot(q.punti[j + 1][0] - q.punti[j][0], q.punti[j + 1][1] - q.punti[j][1]) } W[i] = (q.larghi[j] + (q.larghi[j + 1] - q.larghi[j]) * limita((i * h - da) / (L || 1), 0, 1)) / 2 } }
+  for (let i = 0; i < n; i++) { const a = Math.max(0, i - 4), b = Math.min(n - 1, i + 4), g = Math.abs(giro(Math.atan2(TX[a], TZ[a]), Math.atan2(TX[b], TZ[b]))); if (g > 0.02) W[i] = Math.max(4, Math.min(W[i], 0.8 * (b - a) * h / g)) }
+  { const B = W.slice(); for (let i = 0; i < n; i++) { let m = 1e9; for (let k = -3; k <= 3; k++) m = Math.min(m, B[limita(i + k, 0, n - 1)]); W[i] = m } for (let k = 0; k < 4; k++) { const B = W.slice(); for (let i = 1; i < n - 1; i++) W[i] = Math.min(B[i] + 0.5, (B[i - 1] + 2 * B[i] + B[i + 1]) / 4) } }
+  const V = { lunga: q.lunga, w: q.w, W,
+    /** Metri dalla mezzeria al bordo, a s metri dall'inizio. */
+    mezza(s) { return W[limita(Math.round(s / h), 0, n - 1)] }, c: q.c, nome: q.nome, X, Z, TX, TZ, G, h, n, seguiti: [], rifugi: [], fine: [],
     p(s) { const u = limita(s / h, 0, n - 1.0001), i = u | 0, f = u - i; return [X[i] + (X[i + 1] - X[i]) * f, Z[i] + (Z[i + 1] - Z[i]) * f] },
     /** [x, z, tx, tz] a s metri dall'inizio. */
-    qui(s, o) { const u = limita(s / h, 0, n - 1.0001), i = u | 0, f = u - i; o[0] = X[i] + (X[i + 1] - X[i]) * f; o[1] = Z[i] + (Z[i + 1] - Z[i]) * f; const a = TX[i] + (TX[i + 1] - TX[i]) * f, b = TZ[i] + (TZ[i + 1] - TZ[i]) * f, l = Math.hypot(a, b) || 1; o[2] = a / l; o[3] = b / l; o[4] = NX[i] + (NX[i + 1] - NX[i]) * f; o[5] = NZ[i] + (NZ[i + 1] - NZ[i]) * f; return o },
+    qui(s, o) { // una curva morbida (spline cubica), non una spezzata: chi scia non sente gli spigoli della mappa
+      const u = limita(s / h, 0, n - 1.0001), i = u | 0, f = u - i, i0 = i ? i - 1 : 0, i2 = i + 1, i3 = i + 2 < n ? i + 2 : n - 1, g = 1 - f, f2 = f * f, a = g * g * g / 6, d = f2 * f / 6, b = 2 / 3 - f2 * (1 - f / 2), c = 1 - a - b - d
+      o[0] = X[i0] * a + X[i] * b + X[i2] * c + X[i3] * d; o[1] = Z[i0] * a + Z[i] * b + Z[i2] * c + Z[i3] * d
+      const x = TX[i0] * a + TX[i] * b + TX[i2] * c + TX[i3] * d, z = TZ[i0] * a + TZ[i] * b + TZ[i2] * c + TZ[i3] * d, l = Math.sqrt(x * x + z * z) || 1; o[2] = x / l; o[3] = z / l
+      o[4] = NX[i0] * a + NX[i] * b + NX[i2] * c + NX[i3] * d; o[5] = NZ[i0] * a + NZ[i] * b + NZ[i2] * c + NZ[i3] * d; return o
+    },
     pend(s) { return G[limita(Math.round(s / h), 0, n - 1)] },
     /** Il punto della pista più vicino a (x, z): { s, lat, r }. */
     trova(x, z, da = 0, a = 1e9) { let m = 1e18, k = 0; for (let i = Math.max(0, da / h | 0), F = Math.min(n - 1, Math.ceil(a / h)); i <= F; i++) { const q = (X[i] - x) ** 2 + (Z[i] - z) ** 2; if (q < m) { m = q; k = i } } const dx = x - X[k], dz = z - Z[k]; return { s: limita(k * h + dx * TX[k] + dz * TZ[k], 0, q.lunga), lat: dx * TZ[k] - dz * TX[k], r: Math.sqrt(m) } } }
@@ -48,8 +60,8 @@ export class Affollamento {
       // dove si continua quando questa pista finisce
       const [x, z] = q.p(q.lunga - 2), [tx, tz] = [q.TX.at(-1), q.TZ.at(-1)]
       V.forEach((o, k) => { if (k === i) return; const t = o.trova(x, z); if (t.r < 26 && t.s < o.lunga - 90) { const j = Math.round(t.s / o.h); if (o.TX[j] * tx + o.TZ[j] * tz > -0.3) q.seguiti.push({ q: k, s: t.s }) } })
-      for (const r of rifugi) { const t = q.trova(r.p[0], r.p[1]); if (t.r < q.w / 2 + 34 && t.s > 60 && t.s < q.lunga - 50 && Math.abs(q.pend(t.s)) < 0.22) q.rifugi.push({ s: t.s, lato: Math.sign(t.lat) || 1, presi: 0 }) }
-      if (!q.seguiti.length) for (let r = 0; r < 2; r++) for (let k = 0; k < 6; k++) for (const lato of [-1, 1]) { const s = q.lunga - 9 - 2.3 * k - r * 1.1, lat = lato * (q.w / 2 - 1.4 - r * 1.5), o = q.qui(s, []); q.fine.push({ q: i, s, lato, lat, tx: o[2], tz: o[3], preso: null, fine: true }) }
+      for (const r of rifugi) { const t = q.trova(r.p[0], r.p[1]); if (t.r < q.mezza(t.s) + 26 && t.s > 60 && t.s < q.lunga - 50 && Math.abs(q.pend(t.s)) < 0.22) q.rifugi.push({ s: t.s, lato: Math.sign(t.lat) || 1, presi: 0 }) }
+      if (!q.seguiti.length) for (let r = 0; r < 2; r++) for (let k = 0; k < 6; k++) for (const lato of [-1, 1]) { const s = q.lunga - 9 - 2.3 * k - r * 1.1, lat = lato * (q.mezza(s) - 1.4 - r * 1.5), o = q.qui(s, []); q.fine.push({ q: i, s, lato, lat, tx: o[2], tz: o[3], preso: null, fine: true }) }
     })
     for (const i of impianti) this.cime.push({ imp: i, vie: V.map((q, k) => ({ q: k, ...q.trova(...i.monte) })).filter((t) => t.r < 75 && t.s < V[t.q].lunga - 120) })
     this.media = this.punti.reduce((a, p) => a + p.peso, 0) / (this.punti.length || 1)
