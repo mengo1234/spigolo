@@ -130,7 +130,7 @@ export class Tracce {
     if (this.k > this.usa - 40) this.memoria?.salva(this.k % this.usa, this.usa, this.visto)
     const p = piedi[0]; let u = penna.ult; const d = u ? Math.hypot(p.x - u.x, p.z - u.z) : 0
     if (u && (d > SALTO || u.era !== this.era || this.k - u.slot >= this.usa)) u = null // spostati di colpo: si ricomincia da qui
-    const fai = (q, v, w) => { const r = q.map((f) => this.sezione(f, v, w)); if (!r[1]) r[1] = r[0].map((f) => [...f.slice(0, 6), 0, f[7]]); return r } // la tavola lascia un solco solo
+    const fai = (q, v, w) => { const r = q.map((f, j) => { const P = w.passo?.[j]; if (!P) return this.sezione(f, v, w); const k = Math.cos(P.gira), s = Math.sin(P.gira); return this.sezione(f, { x: v.x * k - v.z * s, z: v.z * k + v.x * s }, { ...w, forza: (w.forza ?? 1) * P.giu, largo: w.largo + 0.16 * P.lamina, spigolo: (j ? -1 : 1) * P.lamina }) }); if (!r[1]) r[1] = r[0].map((f) => [...f.slice(0, 6), 0, f[7]]); return r } // la tavola lascia un solco solo
     if (!u) { const righe = fai(piedi, dir, o); for (const r of righe) for (const q of r) q[6] = 0; const n = penna.ult = { era: this.era, x: p.x, z: p.z, s: 0, righe, piedi: piedi.map((f) => ({ x: f.x, z: f.z })), dx: dir.x, dz: dir.z, o, slot: this.k++ }; this.pezzo(n, righe, 0, 0); return this.mostra() } // la punta del solco sfuma
     if (d < 0.02) return
     const raschia = Math.min(1, o.largo * 2.5), n = Math.ceil(d / LUNGO), da = { ...u, o: u.o } // un fotogramma lento a tutta velocità: si riempie in mezzo, senza buchi

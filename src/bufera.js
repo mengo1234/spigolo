@@ -6,12 +6,12 @@
 // Dietro una casa si sta al riparo. Vicino ai bambini non vola niente di pesante, e chi è seduto a un tavolo se lo tiene.
 import { LUCE } from './luce.js'
 import { VENTO } from './vento.js'
-import { ARIA_VIVA, VELO, NUVOLA } from './spruzzi.js'
+import { ARIA_VIVA, VELO } from './spruzzi.js'
 import { perLivello } from './qualita.js'
 
 /** Per ogni raffica: quante cose leggere e quanti mobili partono al massimo · strisce di neve dai tetti al secondo · veli di neve che attraversano la vista al secondo */
-export const PORTA = { cose: 12, mobili: 2, tetti: 26, veli: 46 }
-perLivello(PORTA, { leggera: { cose: 4, mobili: 1, tetti: 6, veli: 10 }, media: { cose: 8, mobili: 1, tetti: 14, veli: 24 }, ultra: { cose: 20, mobili: 3, tetti: 44, veli: 80 } })
+export const PORTA = { cose: 12, mobili: 2, tetti: 9, veli: 22 }
+perLivello(PORTA, { leggera: { cose: 4, mobili: 1, tetti: 3, veli: 6 }, media: { cose: 8, mobili: 1, tetti: 6, veli: 14 }, ultra: { cose: 20, mobili: 3, tetti: 14, veli: 34 } })
 const FONDO = 8, RAFFICA = 14, K = 0.0042, TETTO = 1.9 // metri al secondo di vento fisso e in più nella folata · resistenza dell'aria per chilo · accelerazione massima
 // chi si muove, con quanta aria (m/s) si rovescia
 const VOLA = { sedia: 12, panca: 18, lavagna: 14, sdraio: 14, slitta: 13, tondo: 15, botte: 21, ombrellone: 18 }
@@ -73,18 +73,18 @@ export class Bufera {
     const F = this.ap.persone?.sfuse; if (!F) return; const o = [0, 0, 0]
     for (const q of F.svegli) { if (q.fisso) continue; const c = q.c, k = Math.min(3, (q.R.aria ?? 0.05) * 1.6 + 0.12 / (c.massa + 0.25)); this.in(c.p[0], c.p[2], o); const h = 1 - Math.exp(-k * dt); c.v[0] += (o[0] - c.v[0]) * h; c.v[2] += (o[1] - c.v[2]) * h; if (q.R.aria > 0.5 && !q.R.mobile) c.v[1] += o[2] * 0.22 * tra(0, 1.3) * Math.min(1, k) * dt }
   }
-  /** Il muro di neve: veli larghi e nuvole basse che attraversano la vista di corsa, da sopravento. Radi fra una raffica e l'altra, fitti nella raffica. */
+  /** La neve che corre: una foschia larga e quasi trasparente che attraversa la vista, da sopravento. Radi fra una raffica e l'altra, fitti nella raffica. */
   muro(d, dt, f) {
     const sp = this.ap.fx?.sp; if (!sp) return; const o = [0, 0, 0]
     for (let n = Math.floor(PORTA.veli * f * (0.3 + 1.1 * this.qui) * dt + Math.random()); n > 0; n--) {
       const su = tra(4, 30), lato = tra(-24, 24), x = d.x - VENTO.x * su - VENTO.z * lato, z = d.z - VENTO.z * su + VENTO.x * lato, w = this.in(x, z, o)[2]; if (w < 5) continue
       const y = this.ap.altezza(x, z), basso = Math.random() < 0.55, g = tra(0.75, 1.1), X = x + o[0] * 0.5, Z = z + o[1] * 0.5, sale = (this.ap.altezza(X, Z) - y) / 0.5 // segue il pendio
-      sp.lancia(x, y + (basso ? tra(0.1, 0.8) : tra(0.8, 3.6)), z, o[0] * g, sale + tra(-0.3, 0.7), o[1] * g, basso ? tra(0.5, 1.1) : tra(1.1, 2.4), basso && Math.random() < 0.4 ? NUVOLA : VELO, y - 4, tra(1.3, 2.2), 1)
+      sp.lancia(x, y + (basso ? tra(0.1, 0.8) : tra(0.8, 3.6)), z, o[0] * g, sale + tra(-0.3, 0.7), o[1] * g, basso ? tra(1.6, 2.6) : tra(2.4, 4.2), VELO, y - 4, tra(0.3, 0.5), 0.9) // foschia che corre, non batuffoli
     }
   }
   /** La neve strappata dai colmi dei tetti. */
   tetti(d, dt, forte) {
     const sp = this.ap.fx?.sp; if (!sp || this.N.posata < 0.05) return; for (const c of this.ap.case ?? []) { if (!c.o || Math.abs(c.p[0] - d.x) > 70 || Math.abs(c.p[1] - d.z) > 70) continue
-      const s = Math.sin(c.rot), k = Math.cos(c.rot), base = c.o.children[0].position.y, alto = (c.colmo ??= colmo(c.o.children[0])) - 0.25; for (let n = Math.floor(PORTA.tetti * forte * dt + Math.random()); n > 0; n--) { const u = tra(-1, 1), v = tra(-6, 6), X = c.p[0] + u * k + v * s, Z = c.p[1] - u * s + v * k, g = tra(0.45, 0.8), w = FONDO + RAFFICA * forte; sp.lancia(X, base + alto + tra(-0.4, 0.3), Z, VENTO.x * w * g, tra(-0.4, 0.8), VENTO.z * w * g, tra(0.35, 1), Math.random() < 0.75 ? VELO : NUVOLA, base, tra(0.8, 1.5), 1) } }
+      const s = Math.sin(c.rot), k = Math.cos(c.rot), base = c.o.children[0].position.y, alto = (c.colmo ??= colmo(c.o.children[0])) - 0.25; for (let n = Math.floor(PORTA.tetti * forte * dt + Math.random()); n > 0; n--) { const u = tra(-1, 1), v = tra(-6, 6), X = c.p[0] + u * k + v * s, Z = c.p[1] - u * s + v * k, g = tra(0.45, 0.8), w = FONDO + RAFFICA * forte; sp.lancia(X, base + alto + tra(-0.4, 0.3), Z, VENTO.x * w * g, tra(-0.4, 0.8), VENTO.z * w * g, tra(0.8, 1.8), VELO, base, tra(0.35, 0.6), 1) } }
   }
 }
