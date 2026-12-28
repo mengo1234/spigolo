@@ -1,13 +1,15 @@
 // I mezzi e le macchine dentro il gioco vero: PORTA=5410 USCITE=… node prove/spigolo-mezzi.mjs prima|dopo [oggetto …]
 // Ogni oggetto sta dove il gioco lo mette; stessa ora, stesso tempo, stesso seme e stesse camere sulle due versioni. Distanze: 50 cm, 2 m, 10 m e quella di gioco.
-// Si avvia il gioco una volta sola e si aspetta finché la scorta ha finito di costruire, non un tempo fisso. Quello che manca in una versione si annota e si va avanti.
+// Il gioco si riavvia ogni pochi oggetti: sui Mac virtuali la scheda grafica cede e da lì in poi le foto escono nere. Una foto nera ferma il gruppo e lo si rifà.
+// Dentro un gruppo si avvia il gioco una volta sola e si aspetta finché la scorta ha finito di costruire, non un tempo fisso. Quello che manca in una versione si annota e si va avanti.
 import puppeteer from 'puppeteer-core'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 
 const [versione, ...chiesti] = process.argv.slice(2), E = process.env
 if (versione !== 'prima' && versione !== 'dopo') { console.error('Uso: node prove/spigolo-mezzi.mjs prima|dopo [oggetto …]'); process.exit(2) }
 // Camere nelle coordinate dell'oggetto, che guarda +z: [da, a, gradi]. x è la sua sinistra, y parte dal suolo sotto di lui.
-const GATTO = { 'cm50-cingolo': [[2.75, 0.75, 1.35], [1.7, 0.5, 0.9], 58], 'cm50-muso': [[0.75, 1.35, 2.95], [0.5, 1.15, 2.2], 58], 'cm50-cabina': [[1.65, 2.2, 0.55], [0, 1.75, 0.6], 62], 'm2-fronte': [[2.6, 2, 5.6], [0, 1.3, 1.6], 58], 'm2-dietro': [[-2.6, 2.3, -5.6], [0, 1.2, -1.6], 58], 'm10': [[8, 3.2, 8.5], [0, 1.3, 0], 34], gioco: [[-2.5, 4.7, -11], [0, 1, 4], 48] }
+const GATTO = { 'cm50-cingolo': [[2.75, 0.75, 1.35], [1.7, 0.5, 0.9], 58], 'cm50-muso': [[0.75, 1.35, 2.95], [0.5, 1.15, 2.2], 58], 'cm50-cabina': [[1.65, 2.2, 0.55], [0, 1.75, 0.6], 62], 'm2-fronte': [[2.6, 2, 5.6], [0, 1.3, 1.6], 58], 'm2-dietro': [[-2.6, 2.3, -5.6], [0, 1.2, -1.6], 58], 'm10': [[8, 3.2, 8.5], [0, 1.3, 0], 34], 'm10-destra': [[-8, 3.2, 8.5], [0, 1.3, 0], 34], gioco: [[-2.5, 4.7, -11], [0, 1, 4], 48] }
 const MOTO = { 'cm50-muso': [[0.62, 0.95, 1.65], [0.05, 0.65, 0.8], 58], 'cm50-sella': [[0.75, 1.35, -0.45], [0, 0.85, 0.15], 58], 'cm50-cingolo': [[0.85, 0.42, -1.2], [0.05, 0.25, -0.6], 58], 'm2-fronte': [[1.5, 1.25, 2.6], [0, 0.55, 0.1], 48], 'm2-dietro': [[-1.5, 1.35, -2.8], [0, 0.55, -0.2], 48], 'm10': [[7, 2.2, 7.5], [0, 0.6, 0], 24], gioco: [[0, 2.1, -5.4], [0, 0.95, 4.5], 48] }
 const AUTO = { 'cm50-faro': [[1.35, 0.95, 2.6], [0.55, 0.6, 1.8], 58], 'cm50-dentro': [[1.45, 1.4, 0.35], [0, 0.9, 0.35], 62], 'cm50-ruota': [[1.6, 0.6, 1.75], [0.8, 0.35, 1.25], 58], 'm2-fronte': [[2.4, 1.5, 4.1], [0, 0.7, 0.4], 50], 'm2-dietro': [[-2.4, 1.6, -4.1], [0, 0.7, -0.4], 50], 'm10': [[7.5, 2.4, 8], [0, 0.7, 0], 28] }
 const VENTOLA = { 'cm50-bocca': [[0.55, 3.55, 1.75], [0.1, 3.4, 0.7], 60], 'cm50-quadro': [[1, 1.6, 1], [0, 1.4, 0], 60], 'm2-fronte': [[2, 1.8, 3.2], [0, 2.3, 0], 62], 'm2-dietro': [[-2, 1.9, -3.2], [0, 2.3, 0], 62], 'm10': [[7, 2.2, 7.5], [0, 2, 0], 32] }
@@ -24,6 +26,21 @@ const OGGETTI = {
 const GUIDE = ['guida-gatto', 'guida-moto'], nomi = chiesti.length ? chiesti : [...Object.keys(OGGETTI), ...GUIDE]
 for (const n of nomi) if (!OGGETTI[n] && !GUIDE.includes(n)) { console.error('Oggetto sconosciuto', n); process.exit(2) }
 const cartella = `${E.USCITE ?? 'prove/uscite/spigolo'}/mezzi-${versione}`, t0 = Date.now(), errori = [], misure = {}, manca = []; mkdirSync(cartella, { recursive: true })
+if (!E.GRUPPO) { // chi guida la prova: un processo per gruppo, fino a tre tentativi, l'ultimo a qualità alta
+  const quante = (n) => (OGGETTI[n] ? Object.keys(OGGETTI[n][1]).length : 5), tutto = { versione, secondi: 0, manca: [], errori: [], livelli: {}, misure: {} }; let restano = nomi, c = 0
+  for (const [giro, livello] of [E.LIVELLO ?? 'ultra', E.LIVELLO ?? 'ultra', 'alta'].entries()) {
+    const da = restano, passo = giro ? 1 : 3; restano = []
+    for (let i = 0; i < da.length; i += passo) {
+      if (Date.now() - t0 > (+E.MINUTI || 38) * 60e3) { restano.push(...da.slice(i)); break } // il Mac chiude a 50 minuti: meglio fermarsi prima e dire che cosa manca
+      const g = da.slice(i, i + passo), f = `${cartella}/gruppo-${c++}.json`; spawnSync(process.execPath, [process.argv[1], versione, ...g], { stdio: 'inherit', timeout: 420000, env: { ...E, GRUPPO: f, LIVELLO: livello } })
+      const q = existsSync(f) ? JSON.parse(readFileSync(f)) : { misure: {}, manca: [], errori: ['gruppo senza esito: ' + g] }; rmSync(f, { force: true }); for (const k of Object.keys(q.misure)) if (k !== 'modelli') tutto.livelli[k] = livello
+      Object.assign(tutto.misure, q.misure); tutto.errori.push(...q.errori.map((e) => `[tentativo ${giro + 1}: ${g}] ${e}`)); for (const n of g) { const no = q.manca.find((m) => m.split(':')[0] === n); if (no) tutto.manca.push(no); else if (Object.keys(tutto.misure).filter((k) => k.startsWith(n + '-')).length < quante(n)) restano.push(n) }
+    }
+    if (!restano.length || Date.now() - t0 > (+E.MINUTI || 38) * 60e3) break; console.log(`tentativo ${giro + 1}: da rifare ${restano.join(', ')}`)
+  }
+  tutto.manca.push(...restano.map((n) => n + ':foto nere')); tutto.secondi = (Date.now() - t0) / 1000; writeFileSync(`${cartella}/misure.json`, JSON.stringify(tutto, null, 1)); console.log(`${Object.keys(tutto.livelli).length} foto buone in ${tutto.secondi.toFixed(0)} s · mancano: ${tutto.manca.join(', ') || 'niente'}`)
+  const gravi = tutto.errori.filter((e) => !/Metal command buffer|foto nera/.test(e)); if (tutto.errori.length) console.error([...new Set(tutto.errori)].slice(0, 14).join('\n')); process.exit(tutto.manca.length || gravi.length ? 1 : 0)
+}
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 300000, args: ['--no-sandbox', '--use-angle=' + (E.ANGOLO ?? 'swiftshader'), '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 try {
   const p = await b.newPage(); p.setDefaultTimeout(240000); p.setDefaultNavigationTimeout(240000); await p.setViewport({ width: +(E.L ?? 1280), height: +(E.A ?? 720) })
@@ -57,11 +74,11 @@ try {
     T.Motoslitta = (await import('/src/mezzi.js')).Motoslitta
     /** Si va all'oggetto: chi gioca sta qualche metro dietro la camera, poi si aspetta che la scorta abbia finito di costruire. */
     T.vai = async (q, da) => { const v = q.punto(da), dx = v[0] - q.x, dz = v[2] - q.z, l = Math.hypot(dx, dz) || 1, k = (l + 3) / l; T.metti(q.x + dx * k, q.z + dz * k, Math.atan2(-dx, dz)); d.v = 0; let calmi = 0; return T.muto(420, (i) => { d.v = 0; calmi = SC.coda ? 0 : calmi + 1; return i > 12 && calmi > 8 }) }
-    T.scatta = async (n = 3) => { for (let i = 0; i < n; i++) { d.v = 0; T.passo(); await new Promise((r) => setTimeout(r, 15)) } sc.disegna(0); const I = sc.r.info, jpg = sc.r.domElement.toDataURL('image/jpeg', 0.92); return { jpg, triangoli: I.render.triangles, chiamate: I.render.calls, geometrie: I.memory.geometries, trame: I.memory.textures } }
+    T.scatta = async (n = 3) => { for (let i = 0; i < n; i++) { d.v = 0; T.passo(); await new Promise((r) => setTimeout(r, 15)) } sc.disegna(0); const I = sc.r.info, jpg = sc.r.domElement.toDataURL('image/jpeg', 0.92), k = document.createElement('canvas'); k.width = 32; k.height = 18; const x = k.getContext('2d'); x.drawImage(sc.r.domElement, 0, 0, 32, 18); const v = x.getImageData(0, 0, 32, 18).data; let luce = 0; for (let i = 0; i < v.length; i += 4) luce = Math.max(luce, v[i], v[i + 1], v[i + 2]); return { jpg, nera: luce < 24 || sc.r.getContext().isContextLost(), triangoli: I.render.triangles, chiamate: I.render.calls, geometrie: I.memory.geometries, trame: I.memory.textures } }
   })
-  const salva = (nome, r) => { writeFileSync(`${cartella}/${nome}.jpg`, Buffer.from(r.jpg.split(',')[1], 'base64')); delete r.jpg; misure[nome] = r }
+  const salva = (nome, r) => { if (r.nera) throw new Error('foto nera: ' + nome); delete r.nera; writeFileSync(`${cartella}/${nome}.jpg`, Buffer.from(r.jpg.split(',')[1], 'base64')); delete r.jpg; misure[nome] = r }
   // quanto pesano i modelli, senza disegnarli: triangoli per grado
-  misure.modelli = await p.evaluate(async () => {
+  if (nomi.includes('gatto-pista')) misure.modelli = await p.evaluate(async () => {
     const { Banco } = await import('/src/banco.js'), m = await import('/src/macchine.js'), c = await import('/src/cannoni.js'), s = await import('/src/slitte.js'), g = await import('/src/gatti.js'), out = {}
     for (const [n, fa] of Object.entries({ gatto: (B) => g.gatto(B), verricello: (B) => g.gatto(B, 'verricello'), navetta: (B) => g.gatto(B, 'navetta'), motoslitta: (B) => m.motoslitta(B), sportiva: (B) => s.slitta(B, 'sportiva'), montagna: (B) => s.slitta(B, 'montagna'), cannone: (B) => c.ventola(B), 'cannone-vecchio': (B) => m.ventola(B), lancia: (B) => c.lancia(B), 'lancia-vecchia': (B) => m.lancia(B), akja: (B) => m.akja(B), slittino: (B) => m.slittino(B) })) {
       out[n] = [2, 1, 0].map((grado) => { const B = new Banco(grado); try { for (const _ of fa(B) ?? []); return { triangoli: B.k / 3, vertici: B.n } } catch (e) { return String(e) } }) }
@@ -91,7 +108,5 @@ try {
     await p.evaluate(async () => { T.M.mezzi.molla(); T.fissa = null; await T.muto(5) })
   }
 } catch (e) { errori.push(String(e.stack ?? e).slice(0, 600)) } finally { await b.close() }
-writeFileSync(`${cartella}/misure.json`, JSON.stringify({ versione, livello: E.LIVELLO ?? 'ultra', secondi: (Date.now() - t0) / 1000, manca, errori, misure }, null, 1))
-console.table(Object.fromEntries(Object.entries(misure.modelli ?? {}).map(([k, v]) => [k, Object.fromEntries(v.map((q, i) => ['grado ' + (2 - i), q.triangoli ?? q]))])))
-console.log(`${Object.keys(misure).length - 1} foto in ${((Date.now() - t0) / 1000).toFixed(0)} s · mancano: ${manca.join(', ') || 'niente'}`); if (errori.length) console.error([...new Set(errori)].slice(0, 12).join('\n'))
-if (errori.length || Object.keys(misure).length < 2) process.exitCode = 1
+writeFileSync(E.GRUPPO, JSON.stringify({ manca, errori, misure }))
+if (misure.modelli) console.table(Object.fromEntries(Object.entries(misure.modelli).map(([k, v]) => [k, Object.fromEntries(v.map((q, i) => ['grado ' + (2 - i), q.triangoli ?? q]))])))
