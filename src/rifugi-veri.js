@@ -17,7 +17,7 @@ import { capriataKalcher, portichettoKalcher, tendaKalcher } from './kalcher-fro
 import { zoccolatura, giunti } from './facciate.js'
 import { finestrePanorama, frontePanorama, segnaleGiovo } from './panorama-passo.js'
 import { padiglione } from './stubn-padiglione.js'
-import { Cantiere, caso, corpo, faccia, fila, balcone, parapetto, terrazza, tavolo, ombrellone, sciPiantati, rastrelliera, bandiera, lanterna, botte, legnaia, alberello, lavagna, lucine, inPiedi, tetto, tettoia, camino, coltre, cuscino, rami, menuMuro, festone, slitta, fungo, panca, steccato } from './edile.js'
+import { Cantiere, caso, corpo, faccia, fila, balcone, parapetto, terrazza, tavolo, ombrellone, sciPiantati, rastrelliera, bandiera, lanterna, botte, legnaia, alberello, lavagna, lucine, inPiedi, tetto, tettoia, camino, coltre, cuscino, rami, menuMuro, festone, slitta, fungo, panca, steccato, boccale } from './edile.js'
 
 const PI = Math.PI
 /** Un corpo col colmo parallelo alla facciata: `w` lungo il davanti, `d` la profondità; le facce si chiamano come sempre. */
@@ -112,7 +112,7 @@ function* kalcher(M) {
   yield
   corpo(C, M, { x: 9.9, z: 10.7, giro: -PI / 2, w: 2.6, d: 2.2, h: 2.05, pend: 0.4, quota: null, base: null, fasce: [{ m: M.T('legno', 0xe0a93c, { vert: true }) }], ap: { f: [{ x: 0, y: 0.95, w: 1.9, h: 0.95, tipo: 'buia', cornice: ocra }], s: [porta(0, { w: 0.8, h: 1.85, m: ocra, vetro: false })] }, copri: { manto: M.scandoleScure, sporto: 0.35, sf: 0.75, sfr: 0.25, sp: 0.24, seme: 9, legno: M.scuro, gronda: false, travetti: 0, saette: false, ghiaccio: 0 } })
   yield
-  C.entro(8.8, 0, 10.7, -PI / 2, () => { C.scatola(2.2, 0.07, 0.45, M.mieleP, 0, 1.5, 0.2); C.in(2, () => { for (let k = 0; k < 4; k++) C.tondo([-0.8 + k * 0.5, 1.54, 0.25], [-0.8 + k * 0.5, 1.7, 0.25], 0.045, M.birra, 7) }); C.scritta('Schirmbar', 1.5, 0, 2.62, 0.09, { stile: 'gotica', colore: '#5c2412', alto: 0.22 }) })
+  C.entro(8.8, 0, 10.7, -PI / 2, () => { C.scatola(2.2, 0.07, 0.45, M.mieleP, 0, 1.5, 0.2); C.in(2, () => { for (let k = 0; k < 4; k++) boccale(C, M, -0.8 + k * 0.5, 1.536, 0.25, 0.6 + k * 2.3, 0.95 - 0.17 * k) }); C.scritta('Schirmbar', 1.5, 0, 2.62, 0.09, { stile: 'gotica', colore: '#5c2412', alto: 0.22 }) })
   yield
   terrazza(C, M, { x0: -9.5, x1: 11.6, z0: 3.2, z1: 12.4, piano: 'lastre', recinto: { tipo: 'stanghe', m: M.grigio, legno: M.grigio }, accesso: { quota: 0 }, varchi: [[-1.4, 1.8]] })
   yield

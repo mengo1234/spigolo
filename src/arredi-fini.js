@@ -33,13 +33,6 @@ export function tubo(C, m, L, r, lati = 6, col = C.tinta(m), stringe = null) {
 const arco = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n))
 /** La vena corre lungo `lungo`, un'asse sola del disegno: (metri lungo la fibra, 0–1 di traverso). */
 const fibra = (seme) => { const u = caso(seme * 2.3) * 7, t = Math.floor(caso(seme * 5.1) * TAVOLE); return (l, v) => [u + l / METRI.legno, (t + 0.1 + 0.82 * v) / TAVOLE] }
-/** Il taglio di testa del legno: poligono convesso di punti [x, y] sul piano z, col cuore degli anelli in `cuore`. */
-function taglio(C, col, L, z, cuore, seme, scala = 1.5) {
-  const F = C.foglio(TESTA), id = Math.floor(caso(seme) * 16), cu = (id % 4 + 0.5) / 4, cv = (Math.floor(id / 4) + 0.5) / 4, a = caso(seme * 3) * GIRO, s = Math.sin(a), c = Math.cos(a), U = ([x, y]) => { const u = (x - cuore[0]) * scala, v = (y - cuore[1]) * scala, l = Math.max(1, Math.hypot(u, v) / 0.115); return [cu + (u * c - v * s) / l, cv + (u * s + v * c) / l] }, n = [0, 0, 1]
-  // il cuore più chiaro, il giro più scuro: è lì che il taglio prende l'umido
-  const m = [0, 1].map((k) => L.reduce((s, p) => s + p[k], 0) / L.length), scuro = [col[0] * 0.66, col[1] * 0.62, col[2] * 0.58, 0], vivo = [col[0] * 1.12, col[1] * 1.1, col[2] * 1.06, 0]
-  for (let i = 0; i < L.length; i++) { const a = L[i], b = L[(i + 1) % L.length]; treSfumato(C, F, [[m[0], m[1], z], n, U(m), vivo], [[a[0], a[1], z], n, U(a), scuro], [[b[0], b[1], z], n, U(b), scuro]) }
-}
 
 // ───────── Botte
 /** Ventidue doghe col ventre, sei cerchi di ferro ribattuti, il fondo di assi incassato sotto l'orlo e il cocchiume. */
@@ -82,22 +75,38 @@ function celle(w, h, passo, seme) {
     return { p, L }
   }).filter((q) => q.L.length > 2)
 }
-/** Gli angoli di un poligono smussati: un ceppo spaccato non ha spigoli da mattonella. */
-const smussato = (L, t) => L.flatMap((p, i) => { const a = L[(i + L.length - 1) % L.length], b = L[(i + 1) % L.length], q = (o) => { const d = Math.hypot(o[0] - p[0], o[1] - p[1]), k = Math.min(0.4, t / d); return [p[0] + (o[0] - p[0]) * k, p[1] + (o[1] - p[1]) * k] }; return [q(a), q(b)] })
+/** Un ceppo nella catasta: `L` è la testa, un poligono; `inclina` = di quanto il taglio non è a squadra. Testa tonda sul bordo, fianchi veri, scorza dalla parte `scorza(i)`. */
+function ceppo(C, M, L, z, fondo, cuore, seme, scala, col, inclina, scorza, coperta) {
+  const n = L.length, cx = [0, 1].map((k) => L.reduce((o, p) => o + p[k], 0) / n), N = unita([-inclina[0], -inclina[1], 1]), Z = (p, q = 0) => z + inclina[0] * (p[0] - cx[0]) + inclina[1] * (p[1] - cx[1]) + 0.0022 * Math.sin(p[0] * 190 + seme) * Math.sin(p[1] * 170 + seme * 2) - q, F = C.foglio(TESTA)
+  const id = Math.floor(caso(seme) * 16), cu = (id % 4 + 0.5) / 4, cv = (Math.floor(id / 4) + 0.5) / 4, g = caso(seme * 3) * GIRO, s = Math.sin(g), c = Math.cos(g), U = ([x, y]) => { const u = (x - cuore[0]) * scala, v = (y - cuore[1]) * scala, l = Math.max(1, Math.hypot(u, v) / 0.115); return [cu + (u * c - v * s) / l, cv + (u * s + v * c) / l] }
+  const stringi = (p, k) => [cx[0] + (p[0] - cx[0]) * k, cx[1] + (p[1] - cx[1]) * k], T = (p, k, q, t, m) => { const o = stringi(p, k); return [[o[0], o[1], Z(o, q)], m ?? N, U(o), [col[0] * t[0], col[1] * t[1], col[2] * t[2], 0]] }
+  const chiaro = [1.06, 1.05, 1.03], orlo = [0.80, 0.77, 0.74], umido = [0.52, 0.48, 0.44], C0 = [[cx[0], cx[1], Z(cx)], N, U(cx), col.map((v, k) => v * (chiaro[k] ?? 0))], fuori = L.map((p) => unita([p[0] - cx[0], p[1] - cx[1], 0]))
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = L[i], b = L[j], na = unita(N.map((v, k) => v + fuori[i][k] * 0.9)), nb = unita(N.map((v, k) => v + fuori[j][k] * 0.9)), A = T(a, 0.9, 0, orlo), B = T(b, 0.9, 0, orlo), A1 = T(a, 1, 0.0045, umido, na), B1 = T(b, 1, 0.0045, umido, nb); treSfumato(C, F, C0, A, B); treSfumato(C, F, A, A1, B1); treSfumato(C, F, A, B1, B) }
+  C.minuti(() => { const V = fibra(seme), dentro = [col[0] * 0.62, col[1] * 0.57, col[2] * 0.52, 0], buia = tinta(C, coperta, 0.75 + 0.5 * caso(seme))
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = L[i], b = L[j], S = scorza(i), t = S ? buia : dentro, nl = S ? fuori[i] : unita([b[1] - a[1], a[0] - b[0], 0]), nr = S ? fuori[j] : nl; telo(C, M.scuro, 1, 1, (e, q) => { const v = e ? b : a, k = q ? 1 : 0.42; return [[v[0], v[1], q ? Z(v, 0.0045) : fondo], e ? nr : nl, V(q * 0.15, (i + e) / n), [t[0] * k, t[1] * k, t[2] * k, 0]] }, t) } })
+}
+/** La cella con l'aria attorno: ogni lato è un po' storto, gli angoli della scorza sono tondi e quelli spaccati vivi. Restituisce i punti e, per ognuno, se lì c'è la scorza. */
+function spaccato(L, s, r) {
+  const n = L.length, c = [0, 1].map((k) => L.reduce((o, p) => o + p[k], 0) / n), q = Math.floor(caso(s * 6) * n), sc = (i) => (i + n - q) % n < (n > 4 ? 2 : 1), stretto = L.map((p, i) => { const d = Math.hypot(p[0] - c[0], p[1] - c[1]), k = 1 - Math.min(0.3, (0.0045 + 0.010 * caso(s * 3.7 + i)) / d); return [c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k] }), P = [], S = []
+  for (let i = 0; i < n; i++) {
+    const h = (i + n - 1) % n, j = (i + 1) % n, a = stretto[h], p = stretto[i], b = stretto[j], tondo = sc(i) || sc(h), t = tondo ? Math.min(0.03, r * 0.55) : 0.0035, verso = (o) => { const d = Math.hypot(o[0] - p[0], o[1] - p[1]) || 1, k = Math.min(0.42, t / d); return [p[0] + (o[0] - p[0]) * k, p[1] + (o[1] - p[1]) * k] }, u = verso(a), v = verso(b), m = [0, 1].map((k) => (u[k] + v[k]) / 4 + p[k] / 2)
+    P.push(u); S.push(sc(h) || sc(i)); if (tondo) { P.push(m); S.push(true) } P.push(v); S.push(sc(i))
+    const L2 = Math.hypot(b[0] - p[0], b[1] - p[1]); if (L2 > 0.035) { const e = 0.35 + 0.3 * caso(s + i * 2.9), f = sc(i) ? 0.004 : -0.002 - 0.0055 * caso(s * 1.3 + i), nx = (b[1] - p[1]) / L2, ny = -(b[0] - p[0]) / L2; P.push([p[0] + (b[0] - p[0]) * e + nx * f, p[1] + (b[1] - p[1]) * e + ny * f]); S.push(sc(i)) }
+  }
+  return { P, S }
+}
 export function legnaia(C, M, x, z, w, h, giro0 = 0, y = 0.57) {
   C.entro(x, y, z, giro0, () => C.in(2, () => {
     const seme = Math.abs(x * 1.7 + z * 2.9) % 90, ombra = tono(M.scuro, 0.34, 0), legno = tono(M.vecchio, 1, 0), passo = w * h > 5 ? 0.15 : 0.125
     C.scatola(w, h, 0.18, legno, 0, h / 2 + 0.03, 0.11); C.quad(ombra, [-w / 2, 0.03, 0.215], [w / 2, 0.03, 0.215], [w / 2, h + 0.03, 0.215], [-w / 2, h + 0.03, 0.215]) // le assi dietro, e il buio fra i ceppi
     for (const q of [0.10, 0.32]) C.smussa([-w / 2 - 0.1, 0.02, q], [w / 2 + 0.1, 0.02, q], 0.08, 0.05, M.scuro, 0.006)
-    const tinte = [0xe0c49a, 0xd2ae80, 0xc79a6c, 0xb9a78e, 0xd9b98c].map((q) => M.T('legno', q, { neve: 0 })), corteccia = tono(M.vecchio, 0.52, 0)
+    const tinte = [0xcdb491, 0xbfa078, 0xb08d68, 0xa79b88, 0xc9ab80, 0x968c7e].map((q) => M.T('legno', q, { neve: 0 })), corteccia = tono(M.vecchio, 0.42, 0)
     for (const { p, L } of celle(w, h, passo, seme)) {
-      const s = seme + p[0] * 13.7 + p[1] * 31.1, tondo = caso(s) > 0.86, X = (q) => [q[0] - w / 2, q[1] + 0.045], sporge = 0.372 + 0.052 * caso(s * 2.2) - (caso(s * 7) > 0.93 ? 0.09 : 0)
-      let P, cuore; const r = Math.min(...L.map((a, i) => { const b = L[(i + 1) % L.length], n = piena([a[0], a[1], 0], [b[0], b[1], 0], [p[0], p[1], 0])[2]; return Math.abs(n) / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1) }))
-      if (tondo && r > 0.028 && p[0] > r && p[0] < w - r) { P = Array.from({ length: 12 }, (_, i) => { const a = i / 12 * GIRO, q = r * (1.06 + 0.05 * Math.sin(a * 2 + s) + 0.03 * Math.sin(a * 3 + s * 2)); return X([p[0] + Math.cos(a) * q, p[1] + Math.sin(a) * q]) }); cuore = X([p[0] + r * 0.12, p[1]]) }
-      else { P = smussato(L, 0.0045).map(X); cuore = X(L[Math.floor(caso(s * 4) * L.length)]) } // spaccato: il cuore degli anelli sta su uno spigolo
-      const c = tinta(C, { ...tinte[Math.floor(caso(s * 5.3) * 5)], neve: 0 }, 0.70 + 0.42 * caso(s * 3.1)); taglio(C, c, P, sporge, cuore, s, tondo ? 1.6 : 1.15)
-      C.minuti(() => { const V = fibra(s), n = P.length, cu = [0, 1].map((k) => P.reduce((o, v) => o + v[k], 0) / n), scura = tono(M.telaioScuro, 1.2, 0), scorza = tinta(C, corteccia, 0.8 + 0.5 * caso(s)), dentro = [c[0] * 0.78, c[1] * 0.74, c[2] * 0.7, 0], q = Math.floor(caso(s * 6) * n)
-        for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], N = unita([b[1] - a[1], a[0] - b[0], 0]), l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.002) continue; const col = tondo || (i + n - q) % n < 3 ? scorza : dentro, nl = tondo ? unita([a[0] - p[0] + w / 2, a[1] - p[1] - 0.045, 0]) : N, nr = tondo ? unita([b[0] - p[0] + w / 2, b[1] - p[1] - 0.045, 0]) : N; if (col === scorza) { const g = (v) => { const k = tondo ? 0.9 : 0.93; return [cu[0] + (v[0] - cu[0]) * k, cu[1] + (v[1] - cu[1]) * k, sporge + 0.0006] }; C.quad(scura, [a[0], a[1], sporge + 0.0006], [b[0], b[1], sporge + 0.0006], g(b), g(a)) } telo(C, M.scuro, 1, 1, (e, j) => { const v = e ? b : a; return [[v[0], v[1], j ? sporge : 0.22], e ? nr : nl, V(j * 0.15, e)] }, col) } })
+      const s = seme + p[0] * 13.7 + p[1] * 31.1, tondo = caso(s) > 0.8, X = (q) => [q[0] - w / 2, q[1] + 0.045], sporge = 0.352 + 0.066 * caso(s * 2.2) - (caso(s * 7) > 0.9 ? 0.07 : 0)
+      const r = Math.min(...L.map((a, i) => { const b = L[(i + 1) % L.length], n = piena([a[0], a[1], 0], [b[0], b[1], 0], [p[0], p[1], 0])[2]; return Math.abs(n) / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1) }))
+      const c = tinta(C, { ...tinte[Math.floor(caso(s * 5.3) * 6)], neve: 0 }, 0.62 + 0.44 * caso(s * 3.1)), inclina = [0.34 * (caso(s * 8.1) - 0.5), 0.26 * (caso(s * 9.7) - 0.5)]
+      if (tondo && r > 0.028 && p[0] > r && p[0] < w - r) { const P = Array.from({ length: 16 }, (_, i) => { const a = i / 16 * GIRO, q = r * (1.02 + 0.05 * Math.sin(a * 2 + s) + 0.03 * Math.sin(a * 3 + s * 2) + 0.012 * Math.sin(a * 7 + s)); return X([p[0] + Math.cos(a) * q, p[1] + Math.sin(a) * q]) }); ceppo(C, M, P, sporge, 0.22, X([p[0] + r * 0.12, p[1]]), s, 1.6, c, inclina, () => true, corteccia); continue }
+      const { P, S } = spaccato(L, s, r); ceppo(C, M, P.map(X), sporge, 0.22, X(L[Math.floor(caso(s * 4) * L.length)]), s, 1.15, c, inclina, (i) => S[i], corteccia) // spaccato: il cuore degli anelli sta su uno spigolo
     }
     for (const l of [-1, 1]) { for (const q of [0.06, 0.36]) C.smussa([l * (w / 2 + 0.05), 0, q], [l * (w / 2 + 0.05), h + 0.09, q], 0.08, 0.07, M.scuro, 0.008); C.asta([l * (w / 2 + 0.05), 0.12, 0.21], [l * (w / 2 + 0.05), h - 0.02, 0.21], 0.035, 0.05, M.scuro, [0, 0, 1]); C.smussa([l * (w / 2 + 0.05), h * 0.5, 0.03], [l * (w / 2 + 0.05), h * 0.5, 0.39], 0.03, 0.09, M.scuro, 0.005) }
     // il tettuccio: due assi inclinate che sporgono, la neve sopra
@@ -161,23 +170,30 @@ export function sedia(C, M, seme = 1) {
 // ───────── Luci
 /** Il vetro opalino di una lanterna: chiaro dove sta la fiamma, bruno in alto e verso gli angoli. */
 function vetri(C, M, x, y, z, r) {
-  const Y = [-0.088, -0.05, -0.01, 0.045, 0.105], K = [0.42, 0.95, 1.5, 0.75, 0.2], base = C.tinta(M.luce)
-  for (let l = 0; l < 4; l++) { const g = l * PI / 2, c = Math.cos(g), s = Math.sin(g), n = [s, 0, c]; telo(C, M.luce, 4, 4, (i, h) => { const u = (i / 2 - 1) * r, q = K[h] * [0.5, 1, 1.18, 1, 0.5][i]; return [[x + u * c + r * s, y + Y[h], z - u * s + r * c], n, [0, 0], [Math.min(1, base[0] * q), Math.min(1, base[1] * q * (q > 1 ? 1 : 0.88)), Math.min(1, base[2] * q * (q > 1 ? 1.1 : 0.7)), 0]] }) }
+  const base = C.tinta(M.luce), NU = 8, NV = 12, y0 = -0.092, y1 = 0.108, morbido = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
+  for (let l = 0; l < 4; l++) { const g = l * PI / 2, c = Math.cos(g), s = Math.sin(g), n = [s, 0, c]
+    telo(C, M.luce, NU, NV, (i, j) => { const u = i / NU * 2 - 1, h = y0 + (y1 - y0) * j / NV, e = u * 0.056, fiamma = Math.exp(-(e * e * 2600 + (h + 0.006) ** 2 * (h > -0.006 ? 420 : 1500))), alone = Math.exp(-(e * e * 420 + (h + 0.004) ** 2 * 190)), cera = morbido(0.021, 0.013, Math.abs(e)) * morbido(-0.018, -0.030, h), onda = 1 + 0.05 * Math.sin(e * 210 + h * 90 + l * 2) * Math.sin(h * 170 + l), fumo = 1 - 0.55 * morbido(0.045, 0.108, h), angolo = 1 - 0.38 * u ** 6
+      const q = (0.20 + 0.62 * alone) * onda * fumo * angolo * (1 - 0.34 * cera), f = fiamma * 0.85; return [[x + u * r * c + r * s, y + h, z - u * r * s + r * c], n, [0, 0], [Math.min(1, base[0] * q + f), Math.min(1, base[1] * q * (0.62 + 0.38 * alone) + f * 0.86), Math.min(1, base[2] * q * (0.30 + 0.62 * alone) + f * 0.52), 0]] }) }
 }
 /** Lanterna da muro di ferro battuto: piastra, braccio a ricciolo, anello, tettuccio a due falde e fondo sagomato. Il muro è a z. */
 export function lanterna(C, M, x, y, z) {
   C.lume?.(x, y, z + 0.30, 1.35, '#ffcb8c', { forza: 1.7 })
   C.in(1, () => {
-    const F = tono(M.ferroA, 1.25, 0), filo = tono(M.ferroA, 2.1, 0), Z = z + 0.22, top = y + 0.30, col = C.tinta(F)
+    const F = tono(M.ferroA, 1.25, 0), filo = tono(M.ferroA, 2.1, 0), Z = z + 0.22, top = y + 0.30, col = C.tinta(F), filoC = C.tinta(filo)
     C.smussa([x, y + 0.06, z + 0.006], [x, y + 0.34, z + 0.006], 0.05, 0.012, F, 0.004, [0, 0, 1]); for (const h of [0.09, 0.31]) C.tondo([x, y + h, z + 0.010], [x, y + h, z + 0.017], 0.007, filo, 8)
-    tubo(C, F, [...arco(8, (t) => { const a = PI * 0.62 * t; return [x, y + 0.10 + 0.21 * Math.sin(a), z + 0.012 + 0.135 * (1 - Math.cos(a))] }), ...arco(5, (t) => { const a = -0.2 + 3.6 * t, r = 0.026 * (1 - 0.35 * t); return [x, top + 0.004 + r * Math.sin(a + 1.3) - 0.014, Z - 0.012 + r * Math.cos(a + 1.3)] })], 0.0072, 6, col)
-    tubo(C, F, arco(8, (t) => { const a = t * GIRO; return [x + 0.014 * Math.cos(a), y + 0.262 + 0.014 * Math.sin(a), Z] }), 0.003, 5, col) // l'anello che la tiene
+    tubo(C, F, [...arco(8, (t) => { const a = PI * 0.62 * t; return [x, y + 0.10 + 0.21 * Math.sin(a), z + 0.012 + 0.135 * (1 - Math.cos(a))] }), ...arco(5, (t) => { const a = -0.2 + 3.6 * t, r = 0.026 * (1 - 0.35 * t); return [x, top + 0.004 + r * Math.sin(a + 1.3) - 0.014, Z - 0.012 + r * Math.cos(a + 1.3)] })], 0.0072, 10, col)
+    tubo(C, F, arco(8, (t) => { const a = t * GIRO; return [x + 0.014 * Math.cos(a), y + 0.262 + 0.014 * Math.sin(a), Z] }), 0.003, 7, col) // l'anello che la tiene
     vetri(C, M, x, y, Z, 0.056)
     for (const a of [-1, 1]) for (const b of [-1, 1]) C.asta([x + a * 0.061, y - 0.095, Z + b * 0.061], [x + a * 0.061, y + 0.115, Z + b * 0.061], 0.013, 0.013, F, [0, 0, 1])
     for (let l = 0; l < 4; l++) C.entro(x, y, Z, l * PI / 2, () => { C.asta([-0.057, 0.045, 0.0605], [0.057, 0.045, 0.0605], 0.005, 0.007, F, [0, 1, 0], true); C.asta([0, -0.09, 0.0605], [0, 0.11, 0.0605], 0.007, 0.005, F, [0, 0, 1], true) }) // le crociere sul vetro
     const quadro = (K, m) => { for (let l = 0; l < 4; l++) C.entro(x, y, Z, l * PI / 2, () => { for (let j = 0; j + 1 < K.length; j++) { const [r, h] = K[j], [R, H] = K[j + 1]; if (Math.abs(r) + Math.abs(R) < 1e-4) continue; C.quad(m, [-r, h, r], [r, h, r], [R, H, R], [-R, H, R]) } }) }
     quadro([[0.001, -0.122], [0.05, -0.120], [0.076, -0.108], [0.078, -0.098], [0.066, -0.092], [0.001, -0.092]], F); quadro([[0.055, 0.108], [0.094, 0.108], [0.097, 0.116], [0.078, 0.138], [0.046, 0.180], [0.034, 0.188], [0.034, 0.206], [0.042, 0.210], [0.040, 0.218], [0.018, 0.236], [0.008, 0.250]], F)
     C.tondo([x, y - 0.142, Z], [x, y - 0.118, Z], 0.006, F, 8, 0.012)
+    C.minuti(() => C.entro(x, y, Z, 0, () => { // le nervature del tettuccio, il filo arrotolato della gronda, i ribattini e la cerniera dello sportello
+      for (const a of [-1, 1]) for (const b of [-1, 1]) { tubo(C, F, [[a * 0.0975, 0.116, b * 0.0975], [a * 0.079, 0.139, b * 0.079], [a * 0.047, 0.181, b * 0.047], [a * 0.035, 0.189, b * 0.035]], 0.0034, 6, filoC); C.tondo([a * 0.061, 0.099, b * 0.066], [a * 0.061, 0.099, b * 0.0705], 0.0042, filo, 8, 0.0026); C.tondo([a * 0.061, -0.083, b * 0.066], [a * 0.061, -0.083, b * 0.0705], 0.0042, filo, 8, 0.0026) }
+      for (let l = 0; l < 4; l++) C.entro(0, 0, 0, l * PI / 2, () => tubo(C, F, [[-0.097, 0.111, 0.097], [0, 0.111, 0.0975], [0.097, 0.111, 0.097]], 0.0036, 6, filoC))
+      for (const h of [-0.055, 0.07]) C.tondo([-0.069, h - 0.011, 0.060], [-0.069, h + 0.011, 0.060], 0.0042, filo, 8); tubo(C, filo, arco(6, (t) => [0.057 + 0.004 * Math.cos(t * PI), 0.004 + 0.022 * t, 0.068 + 0.008 * Math.sin(t * PI)]), 0.0022, 6)
+    }))
   })
 }
 /** Festone d'abete vero: rametti attorno a un cavo che pende, lampadine in mezzo, un fiocco ai capi. `n` campate fra a e b. */
@@ -236,18 +252,30 @@ export function tovaglia(C, M, L, larga, y, rossa, seme = 1) {
 // ───────── Abete nel mastello
 /** Dodici palchi di rami larghi che si coprono l'un l'altro, il cuore scuro che nasconde il fusto, neve sulle punte, lampadine e una stella di legno. */
 export function abetino(C, M, h, vaso, seme) {
-  const m = tono(vaso, 1, 0), N = 16, verde = { ...M.stampa, c: M.stampa.c.clone().setRGB(1.2, 1.3, 1.1), neve: 0 }, bianco = { ...verde, neve: 0.55 }, buio = tono(M.abete, 0.3, 0)
+  const m = tono(vaso, 1, 0), N = 16, verde = { ...M.stampa, c: M.stampa.c.clone().setRGB(1.2, 1.3, 1.1), neve: 0 }, buio = tono(M.abete, 0.3, 0)
   C.tocca(0, 0, 0.2, 0.2, { sfuma: 0.12 }); for (let k = 0; k < N; k++) { const a = (k + 0.5) / N * GIRO, w = GIRO / N * 0.485, V = fibra(seme + k), c = tinta(C, m, 0.8 + 0.4 * caso(seme + k * 1.7)), P = (u, y, r) => [Math.sin(a + u * w) * r, y, Math.cos(a + u * w) * r], n = [Math.sin(a), 0, Math.cos(a)]; telo(C, m, 1, 1, (i, j) => [P(i * 2 - 1, j ? 0.40 : 0, j ? 0.278 : 0.218), n, V(j * 0.4, i)], c); telo(C, m, 1, 1, (i, j) => [P(i * 2 - 1, 0.40, j ? 0.255 : 0.278), [0, 1, 0], V(j * 0.02, i)], c); telo(C, m, 1, 1, (i, j) => [P(i * 2 - 1, j ? 0.40 : 0.34, 0.255), n.map((q) => -q), V(j * 0.06, i)], c) }
   giro(C, buio, [[0.217, 0], [0.274, 0.392]], N); for (const [y, r] of [[0.075, 0.2325], [0.29, 0.2645]]) giro(C, tono(M.ferro, 1.15, 0), [[r, y], [r + 0.0045, y + 0.001], [r + 0.0045, y + 0.001], [r + 0.0095, y + 0.034], [r + 0.0095, y + 0.034], [r + 0.005, y + 0.035]], N * 2)
   giro(C, M.neve, [[0.25, 0.355], [0.21, 0.385], [0.12, 0.398], [0.001, 0.402]], 18)
   const base = 0.46, cima = 0.36 + h, giri = 17, R = (t) => h * (0.345 - 0.265 * t ** 0.95) // il raggio al palco t
   giro(C, buio, [[R(0) * 0.36, base - 0.03], [R(0.35) * 0.32, base + (cima - base) * 0.35], [R(0.8) * 0.2, base + (cima - base) * 0.8], [0.004, cima]], 9); C.tondo([0, 0.38, 0], [0, base, 0], 0.034, M.scuro, 9)
+  const ombra = { ...verde, c: verde.c.clone().multiplyScalar(0.42) }, verdi = [0x2c5a34, 0x24503a, 0x376537, 0x1d432e].map((q) => C.tinta({ ...M.abete, c: M.abete.c.clone().set(q), mosso: 0, neve: 0 })), punta = C.tinta({ ...M.abete, c: M.abete.c.clone().set(0x6f9450), mosso: 0, neve: 0 }), rametto = tono(M.scuro, 0.62, 0), Fa = () => C.foglio(M.abete)
+  /** Un rametto da A a B con gli aghi di qua, di là e di sopra: ogni ago è un triangolo sottile, chiaro in punta. */
+  const aghi = (A, B, su, lungo, passo, s0, tono_) => { const d = B.map((v, i) => v - A[i]), L = Math.hypot(...d) || 1, T = d.map((v) => v / L), X = unita(piena([0, 0, 0], T, su)), Y = piena([0, 0, 0], X, T), n = Math.max(3, Math.round(L / passo)), F = Fa(), base = verdi[Math.floor(caso(s0) * 4)].map((v) => v * tono_), cima = punta.map((v, i) => (v * 0.45 + base[i] * 0.7)) 
+    for (let i = 0; i < n; i++) { const t = (i + 0.4 * caso(s0 + i)) / n, l = lungo * (0.75 + 0.45 * caso(s0 * 3 + i * 1.7)) * (1 - 0.45 * t * t), lato = i % 3, a = lato === 2 ? PI / 2 + 0.9 * (caso(s0 + i * 7) - 0.5) : (lato ? PI : 0) + (lato ? -1 : 1) * (0.05 + 0.5 * caso(s0 + i * 5)), o = X.map((v, k) => v * Math.cos(a) + Y[k] * Math.sin(a)), p = A.map((v, k) => v + d[k] * t), q = p.map((v, k) => v + (T[k] * 0.62 + o[k] * 0.78) * l), w = unita(piena([0, 0, 0], T, o)).map((v) => v * 0.0021), nn = unita(Y.map((v, k) => v + o[k] * 0.35))
+      const g = T.map((v) => v * 0.0021); for (const e of [1, -1]) C.tri(F, base, ...(e > 0 ? [p.map((v, k) => v - g[k] - w[k]), p.map((v, k) => v + g[k] + w[k]), q] : [p.map((v, k) => v + g[k] + w[k]), p.map((v, k) => v - g[k] - w[k]), q]), nn, nn, nn, [0, 0], [0, 0], [0, 0]); for (const e of [2, 1]) { const da = F.n - e * 39 + 26 + 8; F.v[da] = cima[0]; F.v[da + 1] = cima[1]; F.v[da + 2] = cima[2] } } }
   for (let p = 0; p < giri; p++) { const t = p / (giri - 1), n = Math.round(10 - 4 * t), q = base + (cima - 0.1 - base) * t
-    for (let k = 0; k < n; k++) { const s0 = seme + p * 7 + k * 3.3, a = (k + 0.5 * (p % 2)) / n * GIRO + 0.4 * (caso(s0) - 0.5), l = R(t) * (0.86 + 0.26 * caso(s0 * 2)), s = Math.sin(a), c = Math.cos(a), w = Math.max(0.06, l * 0.40), giu = l * (0.42 + 0.10 * t), tw = 0.4 * (caso(s0 * 3) - 0.5), P = (r, f, e) => [s * r + c * f, q + e + f * tw, c * r - s * f], r0 = l * 0.16, m1 = l * 0.6, ramo = k % 3 ? 'ramo' : 'ramo2', mat = caso(s0 * 5) > 0.78 ? bianco : verde
-      C.ritaglia(mat, ramo, P(r0, -w, 0), P(m1, -w, -giu * 0.35 - w * 0.2), P(m1, w, -giu * 0.35 - w * 0.2), P(r0, w, 0), [0.05, 0.55, 0, 1]); C.ritaglia(mat, ramo, P(m1, -w, -giu * 0.35 - w * 0.2), P(l, -w * 0.9, -giu - w * 0.15 + 0.012), P(l, w * 0.9, -giu - w * 0.15 + 0.012), P(m1, w, -giu * 0.35 - w * 0.2), [0.55, 1, 0, 1])
-      C.ritaglia(verde, 'ramo2', P(r0, 0, -w * 0.7), P(l * 0.94, 0, -giu - w * 0.75), P(l * 0.94, 0, -giu + w * 0.3), P(r0, 0, w * 0.55))
-      if (!((k * 2 + p) % 5)) C.in(1, () => lampadina(C, tono(M.luce, 1, 0), M, P(l * 0.86, w * 0.1, -giu * 0.78 - w * 0.16 + 0.006), 0.0095, [s, 0.5, c], false)) } }
-  for (let k = 0; k < 3; k++) { const a = k * PI / 3, c = Math.cos(a), s = Math.sin(a), l = h * 0.06, y0 = cima - 0.14; C.ritaglia(verde, 'ramo2', [-c * l, y0, -s * l], [-c * l * 0.4, cima + 0.05, -s * l * 0.4], [c * l * 0.4, cima + 0.05, s * l * 0.4], [c * l, y0, s * l]) }
+    for (let k = 0; k < n; k++) { const s0 = seme + p * 7 + k * 3.3, a = (k + 0.5 * (p % 2)) / n * GIRO + 0.4 * (caso(s0) - 0.5), l = R(t) * (0.86 + 0.26 * caso(s0 * 2)), s = Math.sin(a), c = Math.cos(a), w = Math.max(0.05, l * 0.34), giu = l * (0.42 + 0.10 * t), tw = 0.4 * (caso(s0 * 3) - 0.5), P = (r, f, e) => [s * r + c * f, q + e + f * tw, c * r - s * f], r0 = l * 0.16, m1 = l * 0.6, ramo = k % 3 ? 'ramo' : 'ramo2'
+      // il fondo del ramo: i ritagli di prima, più stretti e scuri, che da lontano fanno la massa e da vicino l'ombra fra gli aghi
+      C.ritaglia(ombra, ramo, P(r0, -w, -0.008), P(m1, -w, -giu * 0.35 - w * 0.2 - 0.008), P(m1, w, -giu * 0.35 - w * 0.2 - 0.008), P(r0, w, -0.008), [0.05, 0.55, 0, 1]); C.ritaglia(ombra, ramo, P(m1, -w, -giu * 0.35 - w * 0.2 - 0.008), P(l * 0.95, -w * 0.9, -giu - w * 0.15), P(l * 0.95, w * 0.9, -giu - w * 0.15), P(m1, w, -giu * 0.35 - w * 0.2 - 0.008), [0.55, 1, 0, 1])
+      C.ritaglia(ombra, 'ramo2', P(r0, 0, -w * 0.7), P(l * 0.92, 0, -giu - w * 0.7), P(l * 0.92, 0, -giu + w * 0.25), P(r0, 0, w * 0.5))
+      const H = (r) => { const v = r / l; return -giu * (v < 0.6 ? 0.35 * v / 0.6 : 0.35 + 0.65 * ((v - 0.6) / 0.4) ** 1.25) + 0.10 * l * Math.max(0, v - 0.75) }, asse = [0.2, 0.42, 0.64, 0.84, 1.03].map((v) => P(l * v, 0, H(l * v))), luce = 0.72 + 0.5 * caso(s0 * 4.3) + 0.15 * t
+      C.minuti(() => { tubo(C, rametto, asse, 0.0030, 4, undefined, (v) => 1.25 - 0.85 * v)
+        for (let i = 0; i < 4; i++) aghi(asse[i], asse[i + 1], [0, 1, 0], 0.034, 0.0150, s0 + i * 11, luce * (0.8 + 0.1 * i))
+        for (let i = 0; i < 5; i++) { const v = 0.34 + 0.125 * i, e = i % 2 ? 1 : -1, lung = w * (1.12 - 0.62 * v) * (0.85 + 0.4 * caso(s0 + i * 13)), A = P(l * v, 0, H(l * v)), B = P(l * v + lung * 0.72, e * lung, H(l * v) - lung * (0.32 + 0.2 * caso(s0 + i))); aghi(A, B, [0, 1, 0], 0.031, 0.0165, s0 + i * 17 + 3, luce) } })
+      if (caso(s0 * 5) > 0.66) { const L0 = l * (0.40 + 0.12 * caso(s0 * 6)), L1 = l * (0.80 + 0.14 * caso(s0 * 7)), lw = w * (0.24 + 0.16 * caso(s0 * 8)), al = 0.020 + 0.014 * caso(s0 * 9), G = (i, j) => { const u = Math.min(1, Math.max(0, i / 7)), v = j / 4 * 2 - 1, r = L0 + (L1 - L0) * u, o = lw * Math.sin(PI * Math.min(1, Math.max(0, 0.06 + u * 0.88))) ** 0.6 * (0.85 + 0.25 * Math.sin(u * 11 + s0)); return P(r, v * o, H(r) - Math.abs(v) * o * 0.30 + al * Math.sqrt(Math.max(0, 1 - v * v)) * Math.sin(PI * (0.04 + u * 0.92)) ** 0.5 * (0.8 + 0.3 * Math.sin(u * 7 + s0 * 2)) + 0.004) }; telo(C, M.neve, 7, 4, (i, j) => { const m = G(i, j), A = G(i + 0.4, j), B = G(i - 0.4, j), D = G(i, Math.min(4, j + 0.4)), E = G(i, Math.max(0, j - 0.4)), N = unita(piena([0, 0, 0], D.map((v, z) => v - E[z]), A.map((v, z) => v - B[z]))); return [m, N[1] < 0 ? N.map((v) => -v) : N, [m[0], m[2]]] }) } // la neve posata sul ramo, a cuscino
+      if (!((k * 2 + p) % 5)) C.in(1, () => lampadina(C, tono(M.luce, 1, 0), M, P(l * 0.97, w * 0.1, H(l * 0.97) - 0.004), 0.0082, [s * 0.4, -1, c * 0.4])) } }
+  for (let k = 0; k < 3; k++) { const a = k * PI / 3, c = Math.cos(a), s = Math.sin(a), l = h * 0.06, y0 = cima - 0.14; C.ritaglia(ombra, 'ramo2', [-c * l, y0, -s * l], [-c * l * 0.4, cima + 0.02, -s * l * 0.4], [c * l * 0.4, cima + 0.02, s * l * 0.4], [c * l, y0, s * l]) }
+  C.minuti(() => { aghi([0, cima - 0.16, 0], [0.004, cima + 0.06, 0.002], [1, 0, 0], 0.022, 0.0035, seme + 5, 1); for (let k = 0; k < 9; k++) { const a = k * 2.4, y = cima - 0.15 + k * 0.014; aghi([0, y, 0], [Math.sin(a) * h * 0.055, y + 0.015, Math.cos(a) * h * 0.055], [0, 1, 0], 0.02, 0.009, seme + k * 9, 1) } })
 }
 
 // ───────── Il fungo che scalda

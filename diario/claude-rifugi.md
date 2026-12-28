@@ -6,4 +6,46 @@ Ramo `claude/spigolo-rifugi`. Incarico in `diario/claude-incarichi/rifugi.md`.
 - Prova `prove/spigolo-rifugi.mjs prima|dopo [oggetto …]`: 26 oggetti dei rifugi, il banco (10 viste), 13 cibi posati sul banco, tre case, steccato, palina e strada. Quattro distanze (50 cm, 2 m, 6 m di gioco, 10 m), camere fisse scelte in Node lanciando raggi sulle maglie vere, livello ultra. `misure.json` ha triangoli, chiamate, geometrie e trame di ogni foto, più ciò che manca e gli errori.
 - `SOLO=porta,scala` o i nomi in coda scelgono alcuni oggetti, per i giri brevi.
 - Le sale non si visitano: dietro i vetri c'è la stanza disegnata in `public/interni`. Bagni, radiatori, prese, battiscopa e appendiabiti dell'incarico oggi non esistono come spazi in cui entrare.
-- La prova è controllata solo nella sintassi: non è mai girata in un browser.
+- Prima corsa riuscita: giro Mac 52404272419 su 907caec4, 151 foto per versione, nessuna mancante, nessun errore.
+
+## 29/12, voti dalle foto in partita (giro 52404272419, codice 907caec4)
+Voti provvisori miei, dati guardando tutte le 151 foto; 9 = regge accanto a un grande gioco contemporaneo. Ordine: quanto si vede e quanto è brutto.
+
+| Oggetto | Dove | Si vede | Voto | Che cosa lo rende grezzo |
+|---|---|---|---|---|
+| Steccato di paese | lungo le strade | sempre | 3,5 | tubi marroni lisci, senza vena; giunti che si compenetrano, bullone enorme |
+| Maniglie | ogni porta | spesso | 3,5 | mattoncino giallo (edile.js) |
+| Ciglio della strada | ogni strada | sempre | 4,5 | ghiaia come monete, zolle sfaccettate, neve tagliata dritta (ciglio.js) |
+| Alberello | davanti alle porte | spesso | 5 | lastre con aghi disegnati, neve a chiazze piatte |
+| Legnaia | muri dei rifugi | spesso | 4,5 | mosaico piatto, senza profondità |
+| Tende, candele, figure alle finestre | ogni finestra | spesso | 4,5 | bordi a scalini, candelieri rettangolari, sale piatte |
+| Pelli di pecora | panche | spesso | 3 | due lastre piegate a spigolo (edile.js) |
+| Bicchieri dello Schirmbar | Kalcheralm | poco | 3 | quattro cilindri arancioni |
+| Retro del banco | banco dell'oste | poco | 4 | parete nera piatta |
+| Posate, tovaglioli, piatti, boccali | tavoli | spesso | 4 | piatti o sfaccettati (edile.js) |
+| Lanterna da muro | ogni porta | spesso | 5,5 | fiamma e alone poligonali, tetto liscio |
+| Focolare | terrazze | poco | 5 | braci a cubetti, ciocchi poligonali, alone viola |
+| Palina | strade | spesso | 5 | cilindri lisci e puliti |
+| Porte | ogni rifugio | spesso | 5 | poco spessore, ferramenta finta |
+| Finestre | ogni rifugio | spesso | 5,5 | cerniere rettangolari, neve a cuneo |
+| Piano e fronte del banco | banco | spesso | 5,5–6 | legno stirato, anelli bianchi perfetti |
+| Case | paese | sempre | 6 | civico coperto dal puntone, cassetta a scatola, panche sepolte |
+| Sedia, tavolo tondo, lavagna | terrazze | spesso | 6 | spigoli vivi, scritte sfocate |
+| Tavolo, ombrelloni, scala, gronda | rifugi | spesso | 6,5 | neve e giunti semplificati |
+| Cibi | banco | poco | 5–7 | grappa 5, tagliere e barretta 6, gli altri 6–7 |
+| Botte, fungo, parapetto | terrazze | spesso | 7 | usura e sporco deboli |
+
+Le foto di ombrellone-aperto 50 cm, facciata 50 cm e 2 m, scala 50 cm e 10 m, tavolo-tondo e botte 10 m, sedia gioco e 10 m, lavagna 2 m e vetrata-stubn 50 cm e 2 m erano coperte o buie: la camera è cambiata, quindi quei voti vanno rivisti.
+
+## 29/12, primi cinque rifatti (non ancora visti in partita)
+Scelti fra i file del tema: steccato, alberello, legnaia, lanterna, focolare. In più palina e bicchieri dello Schirmbar.
+- Steccato: stanghe testa a testa coi chiodi, due campate diverse, fibre, crepe, corteccia, anelli sulle teste, umido e neve al piede. È un programma grafico in più, nessuna immagine.
+- Alberello: aghi veri a portata di mano, ritagli scuri sotto per la massa, neve a cuscino, lampadine più piccole.
+- Legnaia: ogni ceppo ha fianchi, scorza, taglio storto e vuoti attorno. Lanterna: luce sfumata, cera e fiamma, nervature, ribattini, cerniera. Focolare: letto di cenere, tizzoni irregolari, ciocchi arsi.
+- Costo contato in Node su 14 rifugi e la capanna: 1.582.415 → 2.182.911 triangoli (+38%), quasi tutti nei particolari che spariscono oltre 95 m. Tempo di costruzione 19,3 → 18,7 s. Chiamate e memoria grafica: da misurare nel giro Mac.
+- Pezzo dello steccato: palo 420 → 684 triangoli, campata 876 → 1.592 e 1.544.
+- `strumenti/anteprima-arredi.mjs` e `.py`: forme senza browser, per trovare triangoli rotti. Non serve per i voti.
+
+## Segnalazioni
+- A regia: maniglie, pelli, posate e piatti stanno in `src/edile.js`, che non è di questo tema. Le foto sono porta-*-50cm, panca-50cm e tavolo-*-50cm del giro. Proposta: scrivo `maniglia(C, M, lato)` e `pelle(C, M, …)` in `src/arredi-fini.js` e in `edile.js` si cambiano solo le righe che oggi le disegnano (`C.lista([maniglia, …], M.ottone)` e la funzione `pelle`). Serve il vostro sì.
+- A codex: ciglio della strada in `src/ciglio.js`, foto strada-50cm e strada-2m. La ghiaia è fatta di dischi e il taglio della neve è diritto: servono sassi irregolari mezzi sepolti e un bordo sbriciolato.
