@@ -1,6 +1,7 @@
 // Gli oggetti di pista e l'attrezzatura visti in partita, prima e dopo: PORTA=5410 USCITE=cartella node prove/spigolo-oggetti.mjs prima|dopo [soggetto …]
 // Il mondo è quello del gioco, con la luce e le passate del gioco (scena.ritrae). Ogni oggetto a 50 cm, 2 m, 10 m e alla distanza di gioco (camera a 1,9 m
 // dalla neve, 20 m, 62 gradi). Seme, orologio, posto e camera sono uguali nelle due versioni. Quello che manca si annota in misure.json e non ferma niente.
+// Il gioco si riavvia ogni OGNI oggetti (12) e dopo una foto nera, che si rifa' fino a tre volte: sui Mac virtuali la scheda grafica a volte cede.
 // In USCITE/oggetti-<versione>: <soggetto>_<distanza>.jpg, un foglio ogni sei soggetti e misure.json. LIVELLO=ultra, L e A per la misura.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -9,12 +10,12 @@ const [versione, ...scelti] = process.argv.slice(2), E = process.env
 if (!['prima', 'dopo'].includes(versione)) { console.error('Uso: node prove/spigolo-oggetti.mjs prima|dopo [soggetto …]'); process.exit(2) }
 const DOVE = join(E.USCITE ?? 'prove/uscite/spigolo', 'oggetti-' + versione), L = +(E.L ?? 960), A = +(E.A ?? 640), DIST = { '50cm': 0.5, '2m': 2, '10m': 10, gioco: 20 }
 mkdirSync(DOVE, { recursive: true })
-const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] })
-const errori = [], mancano = {}, misure = {}, fatte = []
-try {
+const errori = [], scheda = [], mancano = {}, misure = {}, fatte = []; let b
+const apri = async () => {
+  await b?.close().catch(() => {}); b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] })
   const p = await b.newPage(); await p.setViewport({ width: L, height: A }); p.setDefaultTimeout(400000)
   p.on('pageerror', (e) => errori.push(e.stack?.split('\n').slice(0, 4).join(' | ') ?? String(e)))
-  p.on('console', (m) => m.type() === 'error' && !/404|Failed to load/.test(m.text()) && errori.push(m.text().slice(0, 700)))
+  p.on('console', (m) => m.type() === 'error' && !/404|Failed to load/.test(m.text()) && (/Metal command buffer|context lost/i.test(m.text()) ? scheda : errori).push(m.text().slice(0, 700)))
   await p.evaluateOnNewDocument(() => { let s = 127; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647 })
   await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa' && document.body.dataset.vivo")
   await p.evaluate((n) => { const s = __s.scena; s.scegli(n); s.bloccaQualita = true; document.getElementById('giretto').click() }, E.LIVELLO ?? 'ultra')
@@ -81,11 +82,16 @@ try {
     }
     window.OGG = { T, gruppi }; return { nomi: Object.keys(T), manca }
   })
-  Object.assign(mancano, manca)
+  Object.assign(mancano, manca); return [p, nomi]
+}
+try {
+  let [p, nomi] = await apri(), daAvvio = 0; const OGNI = +(E.OGNI ?? 12)
   for (const n of nomi) {
     if (scelti.length && !scelti.some((q) => (q.endsWith('*') ? n.startsWith(q.slice(0, -1)) : n === q))) continue
-    const t0 = Date.now(); misure[n] = {}
-    try {
+    if (daAvvio++ >= OGNI) { [p] = await apri(); daAvvio = 1 }
+    const t0 = Date.now()
+    for (let volta = 1; volta < 4; volta++) try {
+      misure[n] = {}; delete mancano[n]
       for (const [nd, dist] of Object.entries(DIST)) {
         const r = await p.evaluate(async (n, nd, dist) => {
           const { T, gruppi } = window.OGG, sc = __s.scena, M = sc.ap, X = __s.S.R.extra, c = sc.c; let q = T[n]
@@ -109,12 +115,17 @@ try {
           for (let k = 0; k < 4 || ((M.boschi?.coda?.length || M.segni.scorta?.coda) && k < 200); k++) M.aggiorna(c, { x: q.x, y: y0, z: q.z }, 3 + Math.min(k, 3) * 0.016)
           M.contatti.aggiorna(q.x, q.z, true); sc.r.shadowMap.needsUpdate = true; sc.r.info.autoReset = false
           let i = null; for (let k = 0; k < 8; k++) { sc.r.info.reset(); sc.ritrae(); i = { triangoli: sc.r.info.render.triangles, chiamate: sc.r.info.render.calls, geometrie: sc.r.info.memory.geometries, tessere: sc.r.info.memory.textures } }
-          return { i, camera: [x, y, z].map((v) => +v.toFixed(2)), guarda: [X0, yc, Z0].map((v) => +v.toFixed(2)), foto: sc.r.domElement.toDataURL('image/jpeg', 0.92).split(',')[1] }
+          const k = document.createElement('canvas'); k.width = 32; k.height = 20; const g2 = k.getContext('2d'); g2.drawImage(sc.r.domElement, 0, 0, 32, 20); const pt = g2.getImageData(0, 0, 32, 20).data; let luce = 0; for (let j = 0; j < pt.length; j += 4) luce += pt[j] + pt[j + 1] + pt[j + 2]
+          return { nera: luce / 1920 < 4 || sc.r.getContext().isContextLost(), i, camera: [x, y, z].map((v) => +v.toFixed(2)), guarda: [X0, yc, Z0].map((v) => +v.toFixed(2)), foto: sc.r.domElement.toDataURL('image/jpeg', 0.92).split(',')[1] }
         }, n, nd, dist)
+        if (r.nera) throw Error('foto nera a ' + nd)
         writeFileSync(join(DOVE, `${n}_${nd}.jpg`), Buffer.from(r.foto, 'base64')); misure[n][nd] = { ...r.i, camera: r.camera, guarda: r.guarda }
       }
-      fatte.push(n); console.log(n, ((Date.now() - t0) / 1000).toFixed(1) + ' s', Math.round(misure[n].gioco.triangoli / 1000) + 'k triangoli', misure[n].gioco.chiamate, 'chiamate')
-    } catch (e) { mancano[n] = e.message.split('\n')[0].slice(0, 300); console.log('manca', n, mancano[n]) }
+      fatte.push(n); console.log(n, ((Date.now() - t0) / 1000).toFixed(1) + ' s', Math.round(misure[n].gioco.triangoli / 1000) + 'k triangoli', misure[n].gioco.chiamate, 'chiamate'); break
+    } catch (e) {
+      mancano[n] = e.message.split('\n')[0].slice(0, 300); console.log('manca', n, 'tentativo', volta, mancano[n]); if (!/foto nera|closed|detached|crash/i.test(mancano[n])) break
+      ;[p] = await apri(); daAvvio = 1
+    }
   }
   // i fogli: sei oggetti per foglio, le quattro distanze in riga
   const f = await b.newPage(); for (let i = 0; i < fatte.length; i += 6) {
@@ -123,7 +134,7 @@ try {
     await f.screenshot({ path: join(DOVE, `foglio-${1 + i / 6}.jpg`), type: 'jpeg', quality: 84, fullPage: true })
   }
 } finally {
-  writeFileSync(join(DOVE, 'misure.json'), JSON.stringify({ versione, livello: E.LIVELLO ?? 'ultra', mancano, errori, misure }, null, 1)); await b.close()
+  writeFileSync(join(DOVE, 'misure.json'), JSON.stringify({ versione, livello: E.LIVELLO ?? 'ultra', mancano, errori, scheda, misure }, null, 1)); await b?.close()
 }
 console.log(fatte.length, 'oggetti,', Object.keys(mancano).length, 'mancano', mancano, errori.length, 'errori', errori.slice(0, 5))
 if (!fatte.length || (versione === 'dopo' && errori.length)) process.exit(1)
