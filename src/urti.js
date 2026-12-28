@@ -95,7 +95,7 @@ export class Urti {
 
   /** Chi scia è passato da (x0, z0) a dove sta adesso. Restituisce un punto da cui allontanarsi (muri, piloni: come prima) oppure niente. */
   sciatore(d, x0, z0) {
-    const { rotta, moto, caduta, v } = d; this.M.paesaggio?.sagome?.prepara(d.x, d.z)
+    const { rotta, moto, caduta, v, x: xa, z: za } = d; this.M.paesaggio?.sagome?.prepara(d.x, d.z)
     this.M.tu = this.entrante = d; this.rottaIn = rotta
     this.ultimo = null
     try {
@@ -104,7 +104,7 @@ export class Urti {
       // chi cade in cima a una roccia resta su lei e ruzzola giù: non ci passa attraverso
       if (!d.aria && this.fuoriDallePietre(d, x0, z0)) u = null
       if (d.vy > 0 && d.v < v * 0.8) d.vy *= d.v / v // chi sbatte salendo si ferma: non parte verso il cielo
-      if (!d.aria && d.y != null && Math.hypot(d.x - x0, d.z - z0) > d.v * 0.02 + 0.25) { d.y = this.h(d.x, d.z); d.vy = 0; d.sotto = undefined } // spostati di colpo: la neve sotto è un'altra, non è un trampolino
+      if (!d.aria && d.y != null && Math.hypot(d.x - xa, d.z - za) > 0.25 && Math.hypot(d.x - x0, d.z - z0) > d.v * 0.02 + 0.25) { d.y = this.h(d.x, d.z); d.vy = 0; d.sotto = undefined } // spostati di colpo: la neve sotto è un'altra, non è un trampolino. Conta solo la spinta ricevuta qui (xa, za): con pochi fotogrammi al secondo la strada di uno solo supera il limite, e sui trampolini non si volava più
       // Lo scivolamento può invertire verso. Il busto resta orientato come all'impatto.
       if (!caduta && d.caduta) {
         d.caduta.direzione = (d.attrezzo === 'tavola' ? d.moto : undefined) ?? d.corsa ?? d.rotta

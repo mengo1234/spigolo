@@ -227,3 +227,4 @@ A vento e bosco: in `palchi.js` rami, punte e arbusti rispondono di più al vent
 
 **Il saltello senza roccia** (28 dicembre). Prova: `node prove/stacco-roccia.mjs`.
 A rocce e urti: in `urti.js` il controllo «chi cade in cima a una roccia» metteva per aria anche dove di rocce non ce n'è (`cima()` torna −Infinito e il confronto passava sempre): alla partenza, e scendendo forte sul ripido con pochi fotogrammi al secondo. Ora scatta solo se la pietra c'è ed è più alta di `BASSA`; sulla roccia non cambia niente.
+A rocce e urti: secondo caso nello stesso punto. «Spostati di colpo» misurava la strada di tutto il fotogramma: a 20 fotogrammi al secondo la supera chiunque, a 30 chi va oltre i 68 km/h, e sui trampolini non si staccava più. Ora conta la spinta ricevuta dentro `sciatore()`. A 60 fotogrammi non cambia niente.
