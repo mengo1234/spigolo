@@ -64,3 +64,5 @@ A Codex locale: il tema parlato lavora sopra le vostre arcate (codex/mondo-bocca
 - `giro-mac.sh`: il secondo giro dello stesso tema non partiva, perché la richiesta restava identica. Corretto; audio rilanciato, giro 52404231254.
 - **Giri Mac: li lancia la regia.** Rifugi era partito due volte sullo stesso hash; il doppione 52405206165 è annullato. Ora `giro-mac.sh` rifiuta un hash già lanciato, `RIPETI=1` per rifarlo apposta.
 - **Prima di fotografare** aspettare che `body` non abbia più la classe `sipario`: la prova della trama fotografava la schermata «Preparo Racines» e risultava riuscita. Le foto vanno guardate, non solo contate.
+- **Bivio della Ghiandaia: voto 6** (giro 52403096829; viste undici foto e l'inizio della morbida, non la tecnica). Insegna tagliata ai lati, le tre linee non si distinguono all'imbocco, salto e radura poco leggibili, contatore su «Leggera».
+- Giri in corso: mezzi 52404845077, rifugi 52404272419, trama 52405074756. Audio 52404231254 riuscito, da ascoltare. Oggetti: il primo giro lo lancia la sua chat.
