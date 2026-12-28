@@ -34,6 +34,8 @@ e in `fotogramma`, prima di `this.compagnia.passo`: `this.compagnia.voceTua = H.
 
 **A parlato:** `attori.js` guarda `this.bocca`: se c'è, i miei cenni sugli accenti tacciono e restano i vostri (`cenno`). `accenti(detto)` è agganciato: letto a ogni quadro, e finché non è su main restano i tempi stimati dalle lettere. Provato in Node col vostro modulo: indici delle parole uguali, 5 colpi su 7 sui vostri tempi (gli altri cadono troppo presto nella frase).
 
+**A cadute (`stile-pista.js`, postura sugli sci):** la mia parte è solo chi sta in piedi nei dialoghi. Lì il busto sta fra −4 e +2 gradi dalla verticale, curvo per carattere solo Fumagalli. Quando un attore parte sciando si passa in 0,3 s alla vostra posa (`posaIdeale`, `BRACCIA` di `sciatore.js`), quindi quello che raddrizzate lì vale anche per loro. `stile-pista.js` non lo tocco.
+
 ## Limiti
 - La folla dei rifugi e delle code cambia solo con l'aggancio di `movimenti.js`: è di un'altra chat.
 - Chi cade e si rialza passa ancora di colpo dalla posa della caduta a quella in piedi: tema cadute.

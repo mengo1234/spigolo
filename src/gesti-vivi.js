@@ -80,28 +80,28 @@ const MODI = { parla: null, spiega: ['batti2', 'poi', 'grande', 'batti1'], mostr
 
 const C = COLPI
 // ───────── Il carattere: energia (quanti gesti), ampio, svelto, mano (0 mancino, 1 destro), riposi e vezzi preferiti, quanto annuisce, quanto ha freddo, il portamento
-const COMUNE = { energia: 0.5, ampio: 0.92, svelto: 1, mano: 0.8, riposi: ['giu', 'morbide', 'fianco', 'davanti'], vezzi: ['peso', 'guarda', 'guanto', 'spalle', 'sospira', 'colletto'], cenni: 0.55, freddo: 0.35, fermo: 0.5, busto: 2, su: 0, piegata: 0 }
+const COMUNE = { energia: 0.5, ampio: 0.92, svelto: 1, mano: 0.8, riposi: ['giu', 'morbide', 'fianco', 'davanti'], vezzi: ['peso', 'guarda', 'guanto', 'spalle', 'sospira', 'colletto'], cenni: 0.55, freddo: 0.35, fermo: 0.5, busto: 1, su: 0, piegata: 0 }
 export const INDOLI = {
   toni: { energia: 0.42, ampio: 0.85, svelto: 0.84, riposi: ['dritto', 'morbide', 'conserte', 'fianco'], vezzi: ['peso', 'guarda', 'monti', 'guanto', 'sospira'], cenni: 0.6, freddo: 0.05, fermo: 0.75, busto: 1 }, // una vita a insegnare: poche mosse, precise
-  greta: { energia: 0.62, ampio: 0.9, svelto: 1, riposi: ['davanti', 'fianchi', 'conserte', 'morbide'], vezzi: ['peso', 'guarda', 'sfrega', 'spalle', 'annuisce'], cenni: 0.75, freddo: 0.2, busto: 4 },
+  greta: { energia: 0.62, ampio: 0.9, svelto: 1, riposi: ['davanti', 'fianchi', 'conserte', 'morbide'], vezzi: ['peso', 'guarda', 'sfrega', 'spalle', 'annuisce'], cenni: 0.75, freddo: 0.2, busto: 1.5 },
   volpe: { energia: 0.7, ampio: 1.08, svelto: 0.95, mano: 0.35, riposi: ['fianco', 'fianchi', 'dietro', 'morbide'], vezzi: ['guarda', 'colletto', 'guanto', 'spalle', 'orologio'], cenni: 0.3, freddo: 0.05, busto: -2, su: 4 },
-  sepp: { energia: 0.38, ampio: 1.0, svelto: 0.78, riposi: ['giu', 'conserte', 'fianchi'], vezzi: ['peso', 'guarda', 'monti', 'nuca'], cenni: 0.45, freddo: 0, fermo: 0.8, busto: 3 },
+  sepp: { energia: 0.38, ampio: 1.0, svelto: 0.78, riposi: ['giu', 'conserte', 'fianchi'], vezzi: ['peso', 'guarda', 'monti', 'nuca'], cenni: 0.45, freddo: 0, fermo: 0.8, busto: 1.5 },
   cardamone: { energia: 0.6, ampio: 0.95, svelto: 0.98, riposi: ['dietro', 'dritto', 'conserte'], vezzi: ['colletto', 'orologio', 'guarda', 'spalle', 'freddo'], cenni: 0.4, freddo: 0.75, busto: -1.5, su: 2 },
-  milo: { energia: 0.9, ampio: 1.1, svelto: 1.2, mano: 0.4, riposi: ['morbide', 'giu', 'fianco'], vezzi: ['peso', 'molleggia', 'guarda', 'guanto', 'nuca'], cenni: 0.85, freddo: 0.2, fermo: 0.15, busto: 4 },
-  fumagalli: { energia: 0.72, ampio: 0.78, svelto: 1.12, riposi: ['davanti', 'morbide', 'giu'], vezzi: ['guanto', 'orologio', 'sfrega', 'freddo', 'colletto', 'peso'], cenni: 0.8, freddo: 0.8, fermo: 0.25, busto: 5, su: -3 },
+  milo: { energia: 0.9, ampio: 1.1, svelto: 1.2, mano: 0.4, riposi: ['morbide', 'giu', 'fianco'], vezzi: ['peso', 'molleggia', 'guarda', 'guanto', 'nuca'], cenni: 0.85, freddo: 0.2, fermo: 0.15, busto: 1.5 },
+  fumagalli: { /* l'unico curvo, per carattere */ energia: 0.72, ampio: 0.78, svelto: 1.12, riposi: ['davanti', 'morbide', 'giu'], vezzi: ['guanto', 'orologio', 'sfrega', 'freddo', 'colletto', 'peso'], cenni: 0.8, freddo: 0.8, fermo: 0.25, busto: 5, su: -3 },
   rudi: { energia: 0.55, ampio: 0.95, svelto: 1.02, riposi: ['conserte', 'fianco', 'dietro'], vezzi: ['guarda', 'spalle', 'orologio', 'peso'], cenni: 0.3, freddo: 0.1, busto: 0, su: 2 },
   // Bombardino: occupa spazio, si pianta largo, petto in fuori e mento alto; ma nel conflitto si asciuga (vedi umore), non è una macchietta
   bomba: { energia: 0.74, ampio: 1.14, svelto: 0.94, riposi: ['fianchi', 'morbide', 'fianco', 'conserte'], vezzi: ['spalle', 'colletto', 'guarda', 'peso', 'guanto'], cenni: 0.35, freddo: 0.15, fermo: 0.4, busto: -2.5, su: 3, piegata: 1.5 },
   ilse: { energia: 0.45, ampio: 0.82, svelto: 0.92, riposi: ['conserte', 'davanti', 'dritto'], vezzi: ['guarda', 'peso', 'monti', 'guanto'], cenni: 0.4, freddo: 0.1, fermo: 0.7, busto: 0 },
   thea: { energia: 0.6, ampio: 0.9, svelto: 1.06, riposi: ['morbide', 'fianco', 'davanti'], vezzi: ['peso', 'guarda', 'guanto', 'spalle'], cenni: 0.6, freddo: 0.2 },
   kassian: { energia: 0.34, ampio: 0.8, svelto: 0.86, riposi: ['dietro', 'dritto', 'davanti'], vezzi: ['orologio', 'guanto', 'guarda'], cenni: 0.2, freddo: 0.05, fermo: 0.9, busto: -1, su: 2 },
-  loris: { energia: 0.7, ampio: 1, svelto: 1.1, riposi: ['morbide', 'giu', 'fianco'], vezzi: ['nuca', 'peso', 'guanto', 'molleggia'], cenni: 0.7, freddo: 0.3, fermo: 0.3, busto: 4 },
+  loris: { energia: 0.7, ampio: 1, svelto: 1.1, riposi: ['morbide', 'giu', 'fianco'], vezzi: ['nuca', 'peso', 'guanto', 'molleggia'], cenni: 0.7, freddo: 0.3, fermo: 0.3, busto: 2 },
 }
 /** Chi non ha una scheda ne riceve una dal suo nome: sempre la stessa, mai quella di un altro. */
 export function indole(id) {
   if (INDOLI[id]) return { ...COMUNE, ...INDOLI[id] }
   const s = semina(String(id)), q = (k) => { const x = Math.sin((s * 97 + k) * 127.1) * 43758.5453; return x - Math.floor(x) }, gira = (L, k) => { const n = Math.floor(q(k) * L.length); return [...L.slice(n), ...L.slice(0, n)] }
-  return { ...COMUNE, energia: 0.35 + 0.45 * q(1), ampio: 0.8 + 0.28 * q(2), svelto: 0.86 + 0.3 * q(3), mano: q(4) < 0.2 ? 0.25 : 0.8, riposi: gira(['giu', 'conserte', 'morbide', 'fianco', 'davanti', 'fianchi'], 5).slice(0, 4), vezzi: gira(['peso', 'guarda', 'guanto', 'spalle', 'sospira', 'colletto', 'sfrega', 'orologio', 'nuca', 'molleggia', 'monti'], 6).slice(0, 7), cenni: 0.35 + 0.45 * q(7), freddo: 0.6 * q(8), fermo: 0.25 + 0.5 * q(9), busto: 4 * q(10) }
+  return { ...COMUNE, energia: 0.35 + 0.45 * q(1), ampio: 0.8 + 0.28 * q(2), svelto: 0.86 + 0.3 * q(3), mano: q(4) < 0.2 ? 0.25 : 0.8, riposi: gira(['giu', 'conserte', 'morbide', 'fianco', 'davanti', 'fianchi'], 5).slice(0, 4), vezzi: gira(['peso', 'guarda', 'guanto', 'spalle', 'sospira', 'colletto', 'sfrega', 'orologio', 'nuca', 'molleggia', 'monti'], 6).slice(0, 7), cenni: 0.35 + 0.45 * q(7), freddo: 0.6 * q(8), fermo: 0.25 + 0.5 * q(9), busto: 2 * q(10) }
 }
 
 const CALMA = { busto: 105, piega: 105, spalle: 130, su: 170, no: 190, piegata: 130 }
