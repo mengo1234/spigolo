@@ -1,5 +1,8 @@
-# Che cosa incide la macchina di GitHub (.github/workflows/voci.yml). Cambiare questo file e spingere fa partire il lavoro.
+# Che cosa fanno le macchine di GitHub (.github/workflows/voci.yml). Cambiare questo file e spingere fa partire il lavoro.
+# cerca N: cinque macchine provano timbri diversi. incide: una sceglie i 27 più lontani fra loro e li incide con l'accento.
 set -eo pipefail
 mkdir -p uscita
-python strumenti/timbri.py esplora /tmp/modello uscita/miscele | tee uscita/esplora.txt
-python strumenti/timbri.py provini /tmp/modello uscita/provini uscita/miscele/misure.json uscita/provini.json | tee uscita/provini.txt
+case "$1" in
+  cerca) python strumenti/timbri.py cerca /tmp/modello "uscita/timbri-$2.json" "$2" 160 ;;
+  incide) python strumenti/timbri.py provini /tmp/modello uscita/provini trovati uscita/provini.json | tee uscita/provini.txt ;;
+esac

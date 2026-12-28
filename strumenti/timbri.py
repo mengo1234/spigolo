@@ -22,10 +22,17 @@ class Studio:
         self.tts = TTS(model_dir=str(modello), auto_download=False, intra_op_num_threads=int(os.getenv('FILI_VOCE', '6')), inter_op_num_threads=1)
         self.serie = {v: self.tts.get_voice_style(v) for v in ('F1', 'F2', 'F3', 'F4', 'F5', 'M1', 'M2', 'M3', 'M4', 'M5')}
 
-    def stile(self, pesi):
+    def stile(self, pesi, passo=None, intreccio=None):
+        """passo: pesi a parte per il modo di scandire, se no gli stessi del colore. intreccio [seme, quota, pesi]: una parte dei 50 tratti del timbro viene da un'altra miscela."""
         from supertonic.core import Style
         assert abs(sum(pesi.values()) - 1) < 1e-6, pesi
-        return Style(sum(p * self.serie[v].ttl for v, p in pesi.items()).astype(np.float32), sum(p * self.serie[v].dp for v, p in pesi.items()).astype(np.float32))
+        misto = lambda w, che: sum(p * getattr(self.serie[v], che) for v, p in w.items())
+        ttl = misto(pesi, 'ttl')
+        if intreccio:
+            seme, quota, altri = intreccio
+            tratti = np.random.default_rng(seme).random(ttl.shape[1]) < quota
+            ttl = np.where(tratti[None, :, None], misto(altri, 'ttl'), ttl)
+        return Style(ttl.astype(np.float32), misto(passo or pesi, 'dp').astype(np.float32))
 
     def dice(self, testo, stile, seme=1, lingua='it', ritmo=1.0, passi=8, corpo=1.0):
         """corpo > 1: gola più lunga, voce più grande e grave. Il ritmo resta quello chiesto."""
@@ -172,22 +179,73 @@ if __name__ == '__main__' and sys.argv[1] == 'esplora':
     esplora(sys.argv[2], sys.argv[3])
 
 
-def scegli(misure, cast):
-    """Assegna a ogni personaggio la miscela dall'altezza giusta che resta più lontana da tutte quelle già prese."""
-    pool = [{'nome': k, **m, 'c': np.array(m['c']), 'e': np.array(m['e'])} for k, m in misure.items() if m['errore'] < .12 and m['pulita'] > .8 and m['picco'] > .1 and .75 < m['dura'] / np.median([q['dura'] for q in misure.values()]) < 1.35]
-    presi, scelta = [], {}
-    # prima chi ha l'altezza più estrema: ha meno candidati
-    centro = {'M': 120, 'F': 195}
-    for chi, P in sorted(cast.items(), key=lambda q: -abs(np.log(q[1]['altezza'] / centro[q[1]['sesso']]))):
-        def voto(m):
-            f = m['f0'] / P['corpo']
-            fuori = abs(12 * np.log2(f / P['altezza']))
-            vicino = min((distanza({**m, 'f0': f}, q) for q in presi), default=2)
-            return min(vicino, 2) - .35 * max(0, fuori - 1) - .5 * (m['pulita'] < .88)
-        m = max((m for m in pool if m['nome'][0] == P['sesso'] and m['nome'] not in scelta.values()), key=voto)
-        scelta[chi] = m['nome']
-        presi.append({**m, 'f0': m['f0'] / P['corpo']})
-    return scelta
+def cerca(modello, dove, parte, quanti=150):
+    """Molti timbri a caso ma sensati: colore, modo di scandire e corporatura scelti a parte. parte: ogni macchina ne prova di diversi."""
+    import time
+    S, O, caso, esito, da = Studio(modello), Orecchio(), np.random.default_rng(7000 + int(parte)), {}, time.time()
+    M, F = ['M1', 'M2', 'M3', 'M4', 'M5'], ['F1', 'F2', 'F3', 'F4', 'F5']
+    def mischia(sesso):
+        miei, altri = (M, F) if sesso == 'M' else (F, M)
+        chi = list(caso.permutation(miei)[:caso.integers(2, 4)])
+        w = {str(chi[0]): caso.uniform(.7, 1.9), **{str(k): caso.uniform(-.9, .6) for k in chi[1:]}}
+        if caso.random() < .5:
+            w[str(caso.choice(altri))] = caso.uniform(-.5, .55)
+        t = sum(w.values())
+        return {k: round(float(x / t), 4) for k, x in w.items()} if .7 < t < 1.8 else mischia(sesso)
+    def uno(w):  # la somma torna esattamente 1 dopo l'arrotondamento
+        k = next(iter(w))
+        w[k] = round(w[k] + 1 - sum(w.values()), 6)
+        return w
+    for n in range(int(quanti)):
+        if time.time() - da > 40 * 60:
+            break
+        sesso = 'M' if caso.random() < .66 else 'F'
+        pesi, passo, corpo = uno(mischia(sesso)), uno(mischia(sesso)), round(float(caso.uniform(.88, 1.17)), 3)
+        intreccio = [int(caso.integers(1e6)), round(float(caso.uniform(.2, .5)), 2), uno(mischia(sesso))] if caso.random() < .5 else None
+        y = S.dice(FRASE, S.stile(pesi, passo, intreccio), 11, corpo=corpo, passi=10)
+        q = impronta(y)
+        sentito, err = O.sente(y, FRASE)
+        esito[f'{sesso}{parte}-{n}'] = {'sesso': sesso, 'pesi': pesi, 'passo': passo, 'intreccio': intreccio, 'corpo': corpo, 'f0': q['f0'], 'corsa': q['corsa'], 'pulita': q['pulita'], 'dura': q['dura'], 'picco': float(abs(y).max()),
+                                        'errore': err, 'sentito': sentito, 'c': q['c'].round(3).tolist(), 'e': O.voce(y).round(4).tolist()}
+        Path(dove).write_text(json.dumps(esito), encoding='utf8')
+    print('parte', parte, len(esito), 'timbri in', round(time.time() - da), 's')
+
+
+def buoni(misure):
+    dura = np.median([q['dura'] for q in misure.values()])
+    return {k: m for k, m in misure.items() if m['errore'] < .04 and m['pulita'] > .84 and m['picco'] > .1 and .7 < m['dura'] / dura < 1.45 and 3 < m['corsa'] < 20}
+
+
+def scegli(misure, cast, giri=60000):
+    """Dà a ogni personaggio un timbro: altezza e corporatura vicine alle sue, e il meno possibile somigliante a tutti gli altri."""
+    pool, chi = buoni(misure), list(cast)
+    N = list(pool)
+    E = np.array([pool[k]['e'] for k in N])
+    E /= np.linalg.norm(E, axis=1, keepdims=True)
+    vicini = 10 * np.maximum(0, E @ E.T - .42)**2 + 60 * np.maximum(0, E @ E.T - .62)**2
+    np.fill_diagonal(vicini, 1e3)  # nessun timbro a due persone
+    costo = np.array([[1e3 if pool[k]['sesso'] != cast[c]['sesso'] else .05 * max(0, abs(12 * np.log2(pool[k]['f0'] / cast[c]['altezza'])) - 1.5)**2 + 8 * (pool[k]['corpo'] - cast[c]['corpo'])**2 for k in N] for c in chi])
+    meglio, tot = None, 1e9
+    for seme in range(4):
+        caso = np.random.default_rng(seme)
+        x = []
+        for i in range(len(chi)):
+            x.append(int(np.argmin(costo[i] + sum((vicini[j] for j in x), np.zeros(len(N))) + caso.random(len(N)) * .3)))
+        x = np.array(x)
+        ora = sum(costo[i, x[i]] for i in range(len(x))) + np.triu(vicini[np.ix_(x, x)], 1).sum()
+        for g in range(giri):
+            i, k = caso.integers(len(x)), caso.integers(len(N))
+            altri = np.delete(x, i)
+            d = costo[i, k] - costo[i, x[i]] + vicini[k, altri].sum() - vicini[x[i], altri].sum()
+            if d < 0 or caso.random() < np.exp(-d / (1.5 * (1 - g / giri)**3 + 1e-6)):
+                x[i] = k
+                ora += d
+        if ora < tot:
+            meglio, tot = x.copy(), ora
+    s = E[meglio] @ E[meglio].T
+    np.fill_diagonal(s, 0)
+    print(len(N), 'timbri buoni su', len(misure), '| somiglianza massima', round(float(s.max()), 2), '| media del più vicino', round(float(s.max(1).mean()), 2), flush=True)
+    return {c: N[k] for c, k in zip(chi, meglio)}
 
 
 def provini(modello, cartella, misure, dove, ciak=5):
@@ -196,17 +254,18 @@ def provini(modello, cartella, misure, dove, ciak=5):
     sys.path.insert(0, str(Path(__file__).parent))
     from accenti import ACCENTI
     cast = json.loads((Path(__file__).parent / 'cast-timbri.json').read_text(encoding='utf8'))
-    misure = json.loads(Path(misure).read_text(encoding='utf8'))
+    misure = {k: v for f in sorted(Path(misure).glob('**/*.json')) for k, v in json.loads(f.read_text(encoding='utf8')).items()}
     S, O, cartella, scelta, esito = Studio(modello), Orecchio(), Path(cartella), scegli(misure, cast), {}
     cartella.mkdir(parents=True, exist_ok=True)
     for chi, P in cast.items():
-        pesi = P.get('pesi') or misure[scelta[chi]]['pesi']
-        st = S.stile(pesi)
+        T = misure[scelta[chi]]
+        pesi, passo, intreccio, corpo = (P['pesi'], P.get('passo'), P.get('intreccio'), P['corpo']) if 'pesi' in P else (T['pesi'], T['passo'], T['intreccio'], T['corpo'])
+        st = S.stile(pesi, passo, intreccio)
         lingua, letto = ACCENTI[P['accento']](P['testo'])
-        liscia = S.dice(P['testo'].replace('’', "'"), st, 40, 'it', P['ritmo'], 12, P['corpo'])
+        liscia = S.dice(P['testo'].replace('’', "'"), st, 40, 'it', P['ritmo'], 12, corpo)
         prese = []
         for n in range(ciak):
-            y = S.dice(letto, st, 41 + n, lingua, P['ritmo'], 16, P['corpo'])
+            y = S.dice(letto, st, 41 + n, lingua, P['ritmo'], 16, corpo)
             q = impronta(y)
             q['scarto'] = stesso_testo(y, liscia)
             q['tempo'] = len(y) / len(liscia)
@@ -218,7 +277,7 @@ def provini(modello, cartella, misure, dove, ciak=5):
         voto, n, y, q = max(prese, key=lambda p: p[0])
         sf.write(cartella / f'{chi}.wav', y, R, subtype='FLOAT')
         sf.write(cartella / f'{chi}-liscia.wav', liscia, R, subtype='FLOAT')
-        esito[chi] = {'miscela': scelta[chi], 'pesi': pesi, 'letto': letto, 'lingua': lingua, 'presa': n, 'liscia': O.sente(liscia, P['testo']), 'impronta': {k: v if isinstance(v, str) else (np.round(v, 4).tolist() if k in 'ce' else round(float(v), 3)) for k, v in q.items()}, 'errori': [round(p[3]['errore'], 3) for p in prese]}
+        esito[chi] = {'miscela': scelta[chi], 'pesi': pesi, 'passo': passo, 'intreccio': intreccio, 'corpo': corpo, 'letto': letto, 'lingua': lingua, 'presa': n, 'liscia': O.sente(liscia, P['testo']), 'impronta': {k: v if isinstance(v, str) else (np.round(v, 4).tolist() if k in 'ce' else round(float(v), 3)) for k, v in q.items()}, 'errori': [round(p[3]['errore'], 3) for p in prese]}
         Path(dove).write_text(json.dumps(esito, ensure_ascii=False, indent=1), encoding='utf8')
     tabella(esito)
 
@@ -231,5 +290,5 @@ def tabella(esito):
         print(f"{k:10} {v['miscela']:14} {q['f0']:5.0f} Hz  corsa {q['corsa']:4.1f}  tempo {q['tempo']:.2f}  errore {q['errore']:.2f} (liscia {v['liscia'][1]:.2f})  più vicino {altro} {d:.2f} (stessa persona {float(np.dot(I[k]['e'], I[altro]['e'])):.2f})\n{'':10} letto: {v['letto']}\n{'':10} sentito: {q['sentito']}")
 
 
-if __name__ == '__main__' and sys.argv[1] == 'provini':
-    provini(*sys.argv[2:6])
+if __name__ == '__main__' and sys.argv[1] in ('cerca', 'provini'):
+    globals()[sys.argv[1]](*sys.argv[2:])
