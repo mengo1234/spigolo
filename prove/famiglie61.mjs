@@ -68,6 +68,17 @@ async function discesa(A, indici, passi, semeGiro) {
   assert.ok(G.nasce(d, true))
   const g = G.lista[0]
   assert.equal(g.membri.length, L.length)
+  // Cinque amici occupano il bordo. Il sesto può aprire una seconda fila
+  // solo se rimane il margine per una schivata durante la frenata.
+  for (const lato of [-1, 1]) for (const [margine, varia] of [[1.6,false],[2.5,false],[1.6,true]]) {
+    const P = { q: 0, lato, s: 100, lat: lato * (15 - margine) }
+    const lista = Array.from({length: 5}, (_, i) =>
+      ({ vivo: true, stato: 'arriva', posto: { ...P, s: P.s - i * 1.95 } }))
+    const [s, lat] = g.slot.call({ G: { lista } }, P, { s: 60, vc: 4, q: { mezza: t => varia && t < 100 ? 15.9 : 15 } })
+    assert.ok(lat * lato >= 15 - 3.9)
+    if (varia) assert.notEqual(s, 100)
+    else assert.ok(margine === 2.5 ? s > 101.85 : s === 100)
+  }
   for (const n of L) { A.posa(n, n.x, n.z, n.yaw, .03); A.muovi(n, 0); n.g.visible = true }
   const fasi = new Set()
   let scarto = 100, margine = 100, vMin = 10, sguardo = 0, vMax = 0, prova = 0, mostra = 0, lato = 0

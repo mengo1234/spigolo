@@ -59,8 +59,21 @@ export class Compagnia {
   /** Il primo posto libero, dal basso in su: la fila sul bordo, poi una seconda più verso la pista. Mai oltre chi è già fermo: per arrivarci gli si passerebbe addosso. */
   slot(P, n) {
     const presi = this.G.lista.filter((m) => m !== n && m.vivo && !m.giu && m.posto && m.stato !== 'scia' && (m.posto.q ?? m.qi) === P.q && Math.abs(m.posto.s - P.s) < 26).map((m) => (m.stato === 'fermo' || m.stato === 'parte' ? n.q.trova(m.x, m.z, P.s - 34, P.s + 34) : { s: m.posto.s, lat: m.latoPosto ?? m.posto.lat })), da = n.s + 6 + 1.5 * (n.vc ?? 5), bordo = (s) => P.lat + P.lato * (n.q.mezza(s) - n.q.mezza(P.s))
-    for (const f of [0, 2.05]) for (let k = 0; k < 5; k++) { const s = P.s - 1.95 * k, lat = bordo(s) - P.lato * (f + (f ? 0 : (k % 2) * 0.4)); if (s < da) break; if (presi.every((q) => Math.abs(q.s - s) > 1.85 || Math.abs(q.lat - lat) > 1.95)) return [s, lat] }
-    let s = Math.max(P.s, da); while (!presi.every((q) => Math.abs(q.s - s) > 1.85 || Math.abs(q.lat - bordo(s) + P.lato * 2.05) > 1.95)) s += 0.5; return [s, bordo(s) - P.lato * 2.05]
+    // Lascia spazio per scostarsi durante la frenata. Se la seconda fila
+    // finirebbe nel passaggio, si prolunga la prima lungo il bordo.
+    const libero = (s, lat) => presi.every(q => Math.abs(q.s - s) > 1.85 || Math.abs(q.lat - lat) > 1.95)
+    // La frenata finisce fino a 60 cm prima del punto prenotato.
+    const seconda = s => Math.max(n.q.mezza(s), n.q.mezza(s - .3), n.q.mezza(s - .6)) - Math.abs(bordo(s)) + 2.05 <= 3.9
+    for (const f of [0, 2.05]) for (let k = 0; k < 5; k++) {
+      const s = P.s - 1.95 * k
+      if (s < da) break
+      const lat = bordo(s) - P.lato * (f || (k % 2) * .4)
+      if ((!f || seconda(s)) && libero(s, lat)) return [s, lat]
+    }
+    let s = Math.max(P.s, da)
+    const fila = s => bordo(s) - (seconda(s) ? P.lato * 2.05 : 0)
+    while (!libero(s, fila(s))) s += .5
+    return [s, fila(s)]
   }
   /** Prima di muoversi si guarda che l'amico davanti se ne sia andato. */
   via(n) { return !this.membri.some((m) => m !== n && m.s > n.s - 1 && (m.stato === 'parte' || (m.stato === 'scia' && !m.giu && Math.hypot(m.x - n.x, m.z - n.z) < 4))) }
