@@ -1,6 +1,7 @@
 // Il sarto: taglia i vestiti e cuce i corpi della gente lontano dal filo principale. Usa lo stesso codice di chi li cucirebbe qui, quindi vengono uguali.
 import { carica, caricaCorpi, cartella, cassetti, cuciPiano, quanti } from './persone-corpo.js'
 import { FOLTO } from './chiome.js'
+import { fasceDi } from './ordine-triangoli.js'
 import { involucro } from './gusci.js'
 
 const PASSI = { corpi: () => caricaCorpi().then(() => true), vestiti: () => carica({ capi: [] }).then(() => cassetti.vestiti), scoperti: () => carica().then(() => cassetti.scoperti) }
@@ -11,7 +12,8 @@ function cuce({ persone, livello, folto }) {
   const f = cuciPiano(P, livello); let r; do r = f.next(); while (!r.done)
   let v = 0; for (const p of P) for (const c of p.capi) { const g = fogge.find((q) => q.c === c); if (g) g.da = v; v += quanti(c, livello) }
   const g = r.value, A = g.attributes, m = { pos: A.position.array, nor: A.normal.array, chi: A.chi.array, uv: A.uvp.array, oss: A.ossa4.array, pes: A.pesi4.array, idx: g.index.array }
-  return [{ m, fogge: fogge.map(({ a, b, da, punti }) => ({ a, b, da, punti: new Float64Array(punti) })) }, Object.values(m).map((q) => q.buffer)]
+  const porta = Object.values(m).map((q) => q.buffer); m.fasce = fasceDi(g)
+  return [{ m, fogge: fogge.map(({ a, b, da, punti }) => ({ a, b, da, punti: new Float64Array(punti) })) }, porta]
 }
 onmessage = async ({ data: { id, passo, lavoro, forma, dove } }) => {
   if (dove) return cartella(dove)

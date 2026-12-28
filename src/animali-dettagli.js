@@ -1,4 +1,5 @@
 import { padiglioni, gorgiera, unghioni, cuscinetti } from './animali-profili.js'
+import { inverno } from './animali-inverno.js'
 import { piume } from './animali-piume.js'
 
 // I pezzi scolpiti a parte (occhi, orecchie e corna) seguono già il cranio.
@@ -142,6 +143,7 @@ export function dettagliVicini(F, M) {
     mantello(F, A, M)
     tartufo(F, A, M, griglia)
     zampe(F, A, M, griglia)
+    inverno(F, M, griglia)
     if (F.nome === 'lupo') palato(F, A, M, griglia)
   }
   const n = F.n + V.length, k = 65.535 / F.scala

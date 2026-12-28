@@ -14,7 +14,7 @@ export const GLSL_CONTATTI = /* glsl */`
   vec3 piede(vec2 p){
     if(uPiediDove.z<=0.) return vec3(0.);
     vec2 u=(p-uPiediDove.xy)/uPiediDove.z; float bordo=1.-smoothstep(.40,.49,max(abs(u.x),abs(u.y))); if(bordo<=0.) return vec3(0.);
-    vec4 t=texture2D(uPiedi,u+.5); return vec3((t.rg-.50196)*3.6,1.-t.b)*bordo; }`
+    vec4 t=textureLod(uPiedi,u+.5,0.); return vec3((t.rg-.50196)*3.6,1.-t.b)*bordo; }`
 
 export class Contatti {
   constructor(ap) {

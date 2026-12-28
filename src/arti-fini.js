@@ -2,6 +2,7 @@
 // si incurva seguendo le sue normali: guanto, scarpone e manica tornano tondi. Attorno al taglio la stoffa ha uno spessore, si apre e si sfilaccia.
 // Lavora a fette mentre l'arto è ancora in volo; finché non ha finito si vede la forma di prima.
 import * as THREE from 'three'
+import { indici } from './ordine-triangoli.js'
 import * as K from './persone-corpo.js'
 import { perLivello } from './qualita.js'
 
@@ -30,7 +31,7 @@ export function oltre(P, T, mio = null) {
 }
 /** Una geometria con i soli triangoli dell'arto; margine: quanto si tiene anche prima del taglio. */
 export function ritaglia(g, S, riga, margine = 0.03) {
-  const I = g.index.array, da = new Map(), idx = [], usa = (i) => { let q = da.get(i); if (q === undefined) da.set(i, (q = da.size)); return q }
+  const I = indici(g), da = new Map(), idx = [], usa = (i) => { let q = da.get(i); if (q === undefined) da.set(i, (q = da.size)); return q }
   for (let i = 0; i < I.length; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2]; if (a !== b && b !== c && a !== c && S[a] > -9 && S[b] > -9 && S[c] > -9 && Math.max(S[a], S[b], S[c]) > -margine) idx.push(usa(a), usa(b), usa(c)) }
   if (idx.length < 60) return null; const G = new THREE.BufferGeometry()
   for (const [nome, A] of Object.entries(g.attributes)) { const z = A.itemSize, v = new A.array.constructor(da.size * z); for (const [i, j] of da) for (let q = 0; q < z; q++) v[j * z + q] = A.array[i * z + q]; if (nome === 'chi') for (let j = 0; j < da.size; j++) v[j * z + 1] = riga; G.setAttribute(nome, new THREE.BufferAttribute(v, z, A.normalized)) }
