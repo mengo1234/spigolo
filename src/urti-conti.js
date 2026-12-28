@@ -67,6 +67,32 @@ export function calcola(S, { v, pieno = 1, massa = SCIATORE }) {
 /** Contro una cosa che non si sposta (un tronco grosso): si torna indietro un poco, di striscio si scivola via. */
 export function controFermo({ v, pieno }) { const vn = v * pieno, vt = v * Math.sqrt(Math.max(0, 1 - pieno * pieno)); return { vn, vt: vt * (1 - 0.25 * pieno), persa: vn * 1.12, indietro: vn * 0.12 } }
 
+/** Primo contatto del segmento col cerchio dilatato dalle spalle.
+ * La normale è quella all'ingresso, indipendente dalla durata del fotogramma.
+ * Se il centro è già dentro, separa senza dare impulso a chi si allontana. */
+export function toccaCerchio(x0, z0, x, z, px, pz, r) {
+  const dx = x - x0, dz = z - z0, ax = x0 - px, az = z0 - pz
+  const a = dx * dx + dz * dz, b = dx * ax + dz * az, c = ax * ax + az * az - r * r
+  let t = 0
+  if (c >= 0) {
+    if (b >= 0 || !a) return null
+    const delta = b * b - a * c
+    if (delta <= 0) return null
+    t = c / (Math.sqrt(delta) - b)
+    if (t > 1) return null
+  } else if (b >= 0 && a + 2 * b + c >= 0) return null
+  const rx = ax + t * dx, rz = az + t * dz, l = Math.hypot(rx, rz), L = Math.sqrt(a)
+  const nx = l ? rx / l : L ? dx / L : 1, nz = l ? rz / l : L ? dz / L : 0
+  return { t, nx, nz, pieno: L ? Math.min(1, Math.max(0, -(dx * nx + dz * nz) / L)) : 0 }
+}
+
+export function datiUrto(nx, nz, vx, vz, persa) {
+  const l = Math.hypot(nx, nz)
+  if (l) { nx /= l; nz /= l }
+  else { const v = Math.hypot(vx, vz); nx = v ? -vx / v : 1; nz = v ? -vz / v : 0 }
+  return { nx, nz, vx, vz, vn: Math.max(0, -vx * nx - vz * nz), vt: vx * nz - vz * nx, persa }
+}
+
 /** Due che si scontrano e hanno tutti e due un peso: quanta velocità passa dall'uno all'altro lungo la linea dell'urto. */
 export const scambio = (ma, mb, v, molla = 0.12) => ({ a: v * mb * (1 + molla) / (ma + mb), b: v * ma * (1 + molla) / (ma + mb) })
 

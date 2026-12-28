@@ -40,7 +40,7 @@ export class Cedimento {
   teste(X) { s.fromArray(X, 3).normalize(); f.fromArray(X, 6); f.addScaledVector(s, -f.dot(s)).normalize(); x.crossVectors(s, f); base(qa, x, s, f); this.testa0.copy(qa).invert().multiply(qb.fromArray(X, 41).normalize()) }
   normale() { const p = this.p, a = (p[0] + p[3]) / 2, b = (p[2] + p[5]) / 2, e = 0.7, S = this.suolo; this.gx = (S(a + e, b) - S(a - e, b)) / (2 * e); this.gz = (S(a, b + e) - S(a, b - e)) / (2 * e); const l = 1 / Math.sqrt(1 + this.gx ** 2 + this.gz ** 2); this.nx = -this.gx * l; this.ny = l; this.nz = -this.gz * l }
   tira(i, X, Y_, Z, k, smorza = 0.04) { const { p, o } = this, j = i * 3, h = k * PASSO * PASSO; for (const [q, m] of [[X, 0], [Y_, 1], [Z, 2]]) { const g = j + m; p[g] += (q - p[g]) * h; const vm = (p[m] - o[m]); o[g] += (p[g] - o[g] - vm) * smorza } }
-  lega(a, b, min, max, forza = 1) { const p = this.p, A = a * 3, B = b * 3, dx = p[B] - p[A], dy = p[B + 1] - p[A + 1], dz = p[B + 2] - p[A + 2], d = Math.hypot(dx, dy, dz) || 1e-6; if (d >= min && d <= max) return 0; const wa = LEGGERO[a], wb = LEGGERO[b], e = d - (d < min ? min : max), g = e / d / (wa + wb) * forza; p[A] += dx * g * wa; p[A + 1] += dy * g * wa; p[A + 2] += dz * g * wa; p[B] -= dx * g * wb; p[B + 1] -= dy * g * wb; p[B + 2] -= dz * g * wb; return e }
+  lega(a, b, min, max, forza = 1) { const p = this.p, A = a * 3, B = b * 3, dx = p[B] - p[A], dy = p[B + 1] - p[A + 1], dz = p[B + 2] - p[A + 2], d = Math.sqrt(dx*dx + dy*dy + dz*dz) || 1e-6; if (d >= min && d <= max) return 0; const wa = LEGGERO[a], wb = LEGGERO[b], e = d - (d < min ? min : max), g = e / d / (wa + wb) * forza; p[A] += dx * g * wa; p[A + 1] += dy * g * wa; p[A + 2] += dz * g * wa; p[B] -= dx * g * wb; p[B + 1] -= dy * g * wb; p[B + 2] -= dz * g * wb; return e }
   /** Una giuntura che non si piega oltre: `b` va di `e` verso X, Y_, Z e gli altri due rinculano, `a` per la parte `fa` e `c` per il resto. Senza rinculo il corpo si spingeva da solo e ripartiva da terra. */
   leva(a, b, c, fa, X, Y_, Z, e) { const p = this.p, A = a * 3, B = b * 3, C = c * 3, fc = 1 - fa, g = e / (LEGGERO[b] + fa * fa * LEGGERO[a] + fc * fc * LEGGERO[c]), ha = g * fa * LEGGERO[a], hb = g * LEGGERO[b], hc = g * fc * LEGGERO[c]; p[A] -= X * ha; p[A + 1] -= Y_ * ha; p[A + 2] -= Z * ha; p[B] += X * hb; p[B + 1] += Y_ * hb; p[B + 2] += Z * hb; p[C] -= X * hc; p[C + 1] -= Y_ * hc; p[C + 2] -= Z * hc }
   /** Lo sci o il bastone di quel punto è ancora attaccato? */
@@ -53,7 +53,7 @@ export class Cedimento {
     const { p, o, t, S, taglia: k } = this, g = G * PASSO * PASSO, quieto = this.a && t - this.a > 0.5, n = this.tavola ? 16 : N; let mx = 0, my = 0, mz = 0, mm = 0
     for (let i = 0; i < 14; i++) { const j = i * 3, m = PESO[i]; mx += (p[j] - o[j]) * m; my += (p[j + 1] - o[j + 1]) * m; mz += (p[j + 2] - o[j + 2]) * m; mm += m } mx /= mm; my /= mm; mz /= mm; const V1 = Math.hypot(mx, my, mz) / PASSO; this.v = V1
     const fr = this.colpi > 3 ? (V1 < 1.5 ? 0.982 : 0.993) : 0.9985, max = 30 * PASSO // si smorza il moto di ognuno rispetto agli altri, non la corsa di tutti
-    for (let i = 0; i < n; i++) { const j = i * 3; let a = mx + (p[j] - o[j] - mx) * fr, b = my + (p[j + 1] - o[j + 1] - my) * fr, c = mz + (p[j + 2] - o[j + 2] - mz) * fr; const ra = a - mx, rb = b - my, rc = c - mz, rl = Math.hypot(ra, rb, rc), rm = 7 * PASSO; if (rl > rm) { const e = rm / rl; a = mx + ra * e; b = my + rb * e; c = mz + rc * e } /* nessun arto è una frusta */ const l = Math.hypot(a, b, c); if (l > max) { a *= max / l; b *= max / l; c *= max / l } o[j] = p[j]; o[j + 1] = p[j + 1]; o[j + 2] = p[j + 2]; p[j] += a; p[j + 1] += b - g; p[j + 2] += c }
+    for (let i = 0; i < n; i++) { const j = i * 3; let a = mx + (p[j] - o[j] - mx) * fr, b = my + (p[j + 1] - o[j + 1] - my) * fr, c = mz + (p[j + 2] - o[j + 2] - mz) * fr; const ra = a - mx, rb = b - my, rc = c - mz, rl = Math.sqrt(ra*ra + rb*rb + rc*rc), rm = 7 * PASSO; if (rl > rm) { const e = rm / rl; a = mx + ra * e; b = my + rb * e; c = mz + rc * e } /* nessun arto è una frusta */ const l = Math.sqrt(a*a + b*b + c*c); if (l > max) { a *= max / l; b *= max / l; c *= max / l } o[j] = p[j]; o[j + 1] = p[j + 1]; o[j + 2] = p[j + 2]; p[j] += a; p[j + 1] += b - g; p[j + 2] += c }
     const da = this.prima ??= new Float64Array(N * 3); da.set(o) // dov'era davvero ogni punto: `o` poi cambia, quando la neve lo rimette fuori
     const fb = this.davanti(z, AS, AD, AS, VI), bx = fb.x, by = fb.y, bz = fb.z, fc = this.davanti(w, SS, SD, VI, SS), cx = fc.x, cy = fc.y, cz = fc.z; this.prono = cx * this.nx + cy * this.ny + cz * this.nz < 0
     const tono = this.cosciente * (this.a ? Math.max(0.1, Math.exp(-(t - this.a) * 2.2)) : 1)
@@ -64,7 +64,8 @@ export class Cedimento {
     this.alza = 0; if (quieto && V1 < 3) this.soffre(cx, cy, cz)
     const posa = this.a ? liscio(1, 2.5, t - this.a) : 0, corsa = posa && this.moto(n); this.colpi = 0; const h = this.h ??= new Float64Array(N * 3); for (let i = 0; i < n; i++) { const j = i * 3; h[j] = p[j]; h[j + 2] = p[j + 2]; h[j + 1] = this.quota(p[j], p[j + 2]) } const { gx, gz, nx, ny, nz } = this, mu = (0.42 + Math.min(0.6, 0.09 * t) + 0.12 * Math.max(0, t - 6) + 0.0016 * V1 * V1) * (1 - 0.85 * this.alza), sc = this.sci
     for (let it = 0; it < 7; it++) {
-      for (const [a, b, l] of OSSA) this.lega(a, b, l * k, l * k); for (const [a, b, m, M] of LIMITI) this.lega(a, b, m * k, M * k, 0.6)
+      for (const osso of OSSA) this.lega(osso[0], osso[1], osso[2] * k, osso[2] * k)
+      for (const limite of LIMITI) this.lega(limite[0], limite[1], limite[2] * k, limite[3] * k, 0.6)
       for (const L of this.legami) { const i = L[0] >= PS ? L[0] : L[1], q = this.tavola ? -1 : i < PD ? 0 : 1; if (q >= 0 && !sc[q]) continue; const e = this.lega(L[0], L[1], L[2], L[2], 0.8); if (it === 6 && q >= 0 && (e > 0.1 || e < -0.1) && t > 0.08) this.sgancia[q] = Math.min(this.sgancia[q], t) } // troppa leva: l'attacco si apre
       for (let i = 0; i < 2; i++) if (this.aste[i]) this.lega(MS + i, BS + i, ASTA * k, ASTA * k)
       // ginocchia e gomiti si piegano da una parte sola; la coscia non va dietro la schiena
@@ -74,14 +75,14 @@ export class Cedimento {
         if (!this.addosso(i)) continue
         const j = i * 3, q = h[j + 1] + gx * (p[j] - h[j]) + gz * (p[j + 2] - h[j + 2]) + RAGGIO[i] * k / ny - p[j + 1]; if (q <= 0) continue; const d = q * ny
         if (it === 0) { if (i < 14) { const urto = -((p[j] - o[j]) * nx + (p[j + 1] - o[j + 1]) * ny + (p[j + 2] - o[j + 2]) * nz) / PASSO; if (i <= TE) this.botta = Math.max(this.botta, urto) } if (i <= TE) this.colpi++ }
-        p[j] += nx * d; p[j + 1] += ny * d; p[j + 2] += nz * d; let a = p[j] - o[j], b = p[j + 1] - o[j + 1], c = p[j + 2] - o[j + 2]; const e = a * nx + b * ny + c * nz; a -= nx * e; b -= ny * e; c -= nz * e; const l = Math.hypot(a, b, c), pr = mu * PRESA[i] * d + (this.a && i < PS ? 4e-5 : 0), m = l > pr ? pr / l : 1; p[j] -= a * m; p[j + 1] -= b * m; p[j + 2] -= c * m
+        p[j] += nx * d; p[j + 1] += ny * d; p[j + 2] += nz * d; let a = p[j] - o[j], b = p[j + 1] - o[j + 1], c = p[j + 2] - o[j + 2]; const e = a * nx + b * ny + c * nz; a -= nx * e; b -= ny * e; c -= nz * e; const l = Math.sqrt(a*a + b*b + c*c), pr = mu * PRESA[i] * d + (this.a && i < PS ? 4e-5 : 0), m = l > pr ? pr / l : 1; p[j] -= a * m; p[j + 1] -= b * m; p[j + 2] -= c * m
         if (e > 0 && it === 6) { o[j] += nx * e * 0.86; o[j + 1] += ny * e * 0.86; o[j + 2] += nz * e * 0.86 } // la neve non rimbalza
       }
     }
     // dopo i vincoli: chi è sbalzato molto più in fretta del corpo resta indietro: nessuno scatto
     const freno = (max) => {
       let ax = 0, ay = 0, az = 0, si = false; for (let i = 0; i < 14; i++) { const j = i * 3, m = PESO[i] / mm; ax += (p[j] - da[j]) * m; ay += (p[j + 1] - da[j + 1]) * m; az += (p[j + 2] - da[j + 2]) * m }
-      for (let i = 0; i < 14; i++) { const j = i * 3, a = p[j] - da[j] - ax, b = p[j + 1] - da[j + 1] - ay, c = p[j + 2] - da[j + 2] - az, l = Math.hypot(a, b, c), m = max * PASSO; if (l > m) { const e = (l - m) / l; p[j] -= a * e; p[j + 1] -= b * e; p[j + 2] -= c * e; si = true } } return si
+      for (let i = 0; i < 14; i++) { const j = i * 3, a = p[j] - da[j] - ax, b = p[j + 1] - da[j + 1] - ay, c = p[j + 2] - da[j + 2] - az, l = Math.sqrt(a*a + b*b + c*c), m = max * PASSO; if (l > m) { const e = (l - m) / l; p[j] -= a * e; p[j + 1] -= b * e; p[j + 2] -= c * e; si = true } } return si
     }
     if (freno(6.2)) { for (let q = 0; q < 3; q++) for (const [a, b, l] of OSSA) this.lega(a, b, l * k, l * k); freno(6.5); for (let i = 0; i < 14; i++) { const j = i * 3, q = h[j + 1] + gx * (p[j] - h[j]) + gz * (p[j + 2] - h[j + 2]) + RAGGIO[i] * k / ny - 0.05 - p[j + 1]; if (q > 0) p[j + 1] += q } } // le ossa, tirando, non lo rilanciano; e sotto la neve non si va
     { // gli sci puntati nella neve non fanno da catapulta: un rimbalzo piccolo sì, metri di volo no. Chi volava già (uno scoppio, un dosso) continua
@@ -90,7 +91,37 @@ export class Cedimento {
     }
     // caduto, e a terra da un po': ossa, giunture e neve correggono dov'è, non lo rilanciano. Chi era incastrato in tensione, quando si libera si assesta e basta: l'energia nuova viene solo dal peso e dai muscoli
     if (posa) { const e = this.moto(n); if (e > corsa) { const q = (1 - Math.sqrt(corsa / e)) * posa; for (let i = 0; i < n * 3; i++) o[i] += (p[i] - o[i]) * q } }
+    // Attrito torsionale quando il busto tocca terra. Il volo è libero.
+    if (this.colpi) this.frenaAvvitamento(nx, ny, nz, mm)
     if (!this.a && this.colpi >= 1) this.a = t || PASSO; this.t += PASSO
+  }
+  /** Riduce solo la componente che gira attorno alla normale alla pista.
+   * In Verlet il passo precedente o contiene la velocità. Correggerlo
+   * attorno al baricentro lascia invariata la quantità di moto lineare. */
+  frenaAvvitamento(nx, ny, nz, massa) {
+    const { p, o } = this
+    let x = 0, y = 0, z = 0
+    for (let i = 0; i < 14; i++) {
+      const j = 3 * i, m = PESO[i] / massa
+      x += p[j] * m; y += p[j+1] * m; z += p[j+2] * m
+    }
+    let inerzia = 0, momento = 0
+    for (let i = 0; i < 14; i++) {
+      const j = 3 * i, a = p[j]-x, b = p[j+1]-y, c = p[j+2]-z
+      const u = ny*c-nz*b, v = nz*a-nx*c, w = nx*b-ny*a
+      inerzia += PESO[i] * (u*u + v*v + w*w)
+      momento += PESO[i] * (u*(p[j]-o[j]) + v*(p[j+1]-o[j+1]) + w*(p[j+2]-o[j+2]))
+    }
+    if (inerzia < 1e-6) return
+    const passo = momento / inerzia
+    const attrito = 1.6 + .6 * this.colpi
+    const tolto = passo - Math.max(-4 * PASSO, Math.min(4 * PASSO, passo * Math.exp(-attrito * PASSO)))
+    for (let i = 0; i < 14; i++) {
+      const j = 3 * i, a = p[j]-x, b = p[j+1]-y, c = p[j+2]-z
+      o[j] += tolto * (ny*c-nz*b)
+      o[j+1] += tolto * (nz*a-nx*c)
+      o[j+2] += tolto * (nx*b-ny*a)
+    }
   }
   /** Chi è cosciente e si è fatto male: la mano sulla ferita, le ginocchia che salgono, il busto che gira; qualcuno si trascina. */
   soffre(cx, cy, cz) {

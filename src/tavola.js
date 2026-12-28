@@ -32,7 +32,7 @@ const gratta = (d, e, piano) => g * piano * (0.1 + 1.15 * Math.sin(e)) * Math.ma
 export function passoTavola(d, m, dt) {
   dt = Math.min(dt, 0.05)
   if (d.trattieni) { d.trattieni = false; d.v = 0; d.spigolo *= 0.9; d.corsa = undefined; return }
-  if (d.caduta && d.corsa !== undefined) { d.caduta.storta = giro(d.rotta - d.corsa); d.rotta = d.corsa; d.corsa = undefined }
+  if (d.caduta && d.corsa !== undefined) { d.caduta.direzione ??= d.corsa; d.corsa = undefined }
   if (equilibrio(d, null, dt)) { d.trav = 0; d.derapata = 0; d.spinge = d.piedeFuori = 0; return d.scivola(dt) }
   const C = d.carattere ?? NEUTRO, M = d.mondo, piega = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : 45) : 45, detta = d.corsa ?? d.rotta, prima = d.moto !== undefined && Math.abs(giro(d.moto - detta)) < 0.03 ? d.moto : detta, aria0 = d.aria
   d.pieg = piega
@@ -135,6 +135,7 @@ export function passoTavola(d, m, dt) {
     if (v > sogliaUrto(d) && !cadi(d, 'urto')) d.eventi.push({ tipo: 'urto' })
     if (!d.caduta) d.v = 2.4
   }
+  M.barriere?.ferma(d, x0, z0, dt, massima)
   d.s = -d.z; d.max = Math.max(d.max, d.v); d.ripido = Math.max(0, Math.atan(G) / RAD)
   M.gobbe?.sotto(d, dt); sulleGobbe(d, piega, dt); controllo(d, piega, dt, cadi); d.verticale(dt, piega)
   if (aria0 > 0.5 && !d.aria && !d.caduta && d.v > 5) { const q = Math.abs(Math.sin(giro(d.rotta - corsa))); if (q > 0.8) cadi(d, 'controlamina', Math.sign(giro(d.rotta - corsa)) || 1) } // atterrare di traverso

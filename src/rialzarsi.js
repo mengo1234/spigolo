@@ -97,7 +97,16 @@ function posa(P, presa, u, specchio) {
     rot(qa, o + 18).multiply(qb.setFromAxisAngle(Y, l === 'L' ? -.28 : .28)); const c = I[l + '_Calf'] * 4, f = I[l + '_Foot'] * 4; qb.set(P.R[c], P.R[c + 1], P.R[c + 2], P.R[c + 3]).invert().multiply(qa); q[f] = qb.x; q[f + 1] = qb.y; q[f + 2] = qb.z; q[f + 3] = qb.w
   }
 }
-const ARTI = []; for (const l of ['L', 'R']) ARTI.push([I[l + '_UpperArm'], I[l + '_Forearm'], I[l + '_Hand'], .05, .04], [I[l + '_Thigh'], I[l + '_Calf'], I[l + '_Foot'], .065, .075])
+// INDICE viene popolato da caricaCorpi(), anche dopo l'import del modulo.
+// Si risolvono le ossa solo alla prima levata, quando esiste la posa.
+const ARTI = []
+function arti() {
+  if (!ARTI.length) for (const l of ['L', 'R']) {
+    ARTI.push([I[l + '_UpperArm'], I[l + '_Forearm'], I[l + '_Hand'], .05, .04],
+      [I[l + '_Thigh'], I[l + '_Calf'], I[l + '_Foot'], .065, .075])
+  }
+  return ARTI
+}
 const OSSA = []; for (const l of ['L', 'R']) for (const o of ['Clavicle', 'UpperArm', 'Forearm', 'Hand', 'Thigh', 'Calf', 'Foot']) OSSA.push(l + '_' + o)
 /** Verso dove punta la testa nella prima chiave, attorno a y e rispetto a dove guarderà in piedi: chi arriva da una caduta vera ci si allinea prima di alzarsi. */
 export function versoTesta(c, avanti) { chiave(PRESE[avanti > 0 ? 'prono' : 'supino'], 0); if (caso(c.seme * 5.3) > .5) specchia(); vb.set(0, 1, 0).applyQuaternion(rot(qa, 7)); return Math.atan2(vb.x, vb.z) }
@@ -124,6 +133,6 @@ export function levata(c, dt) {
   P.piega = l.pend * (1 - liscio(.35, .85, u))
   if (prima > 0) { P.avanti(); const p = P.P, cp = Math.cos(P.piega), sp = Math.sin(P.piega), cg = Math.cos(c.giro), sg = Math.sin(c.giro), f = liscio(0, .06, u)
     const manca = (i, m) => { const x = p[i * 3], y = p[i * 3 + 1] * cp - p[i * 3 + 2] * sp, z = p[i * 3 + 1] * sp + p[i * 3 + 2] * cp, g = c.suolo ? (c.suolo(c.x + (x * cg + z * sg) * c.k, c.z + (-x * sg + z * cg) * c.k) - c.y) / c.k : 0; return Math.max(0, g + m - y) * f } // di quanto quel punto è sotto la neve vera
-    for (const [a, b, d, m, n] of ARTI) { const A = a * 3, B = b * 3, D = d * 3, e = manca(b, m), h = manca(d, n); if (e || h) P.due(a, b, d, p[D], p[D + 1] + h, p[D + 2], p[B] - (p[A] + p[D]) / 2, p[B + 1] - (p[A + 1] + p[D + 1]) / 2 + e * 3, p[B + 2] - (p[A + 2] + p[D + 2]) / 2) } }
+    for (const [a, b, d, m, n] of arti()) { const A = a * 3, B = b * 3, D = d * 3, e = manca(b, m), h = manca(d, n); if (e || h) P.due(a, b, d, p[D], p[D + 1] + h, p[D + 2], p[B] - (p[A] + p[D]) / 2, p[B + 1] - (p[A + 1] + p[D + 1]) / 2 + e * 3, p[B + 2] - (p[A + 2] + p[D + 2]) / 2) } }
   if (dopo > 0) { mischia(sotto, dopo); P.bx += (bx - P.bx) * dopo; P.by += (by - P.by) * dopo; P.bz += (bz - P.bz) * dopo }
 }
