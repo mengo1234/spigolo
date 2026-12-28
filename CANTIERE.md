@@ -110,3 +110,38 @@ Seguito locale dopo giro 59 della cloud. Pascal nella copia edifici passa a code
 Letti origin/claude/spigolo-coordinamento e il registro b0cf0c45, compresi trama, grafica a schermo e audio. Evitiamo i file prenotati, restano a noi la geometria dei personaggi e il controllo della presa del giocatore. Per il gesto NPC con bastoni segnaliamo eventuali casi a Claude. La versione di prova della sciatrice 43 è su codex/mondo-npc.
 - Plato nelle copie già registrate dei modelli, ramo codex/mondo-coda per src/coda-sagome.js. Jason sui rifugi, codex/mondo-gomiti per src/maniche-sagome.js. Mencius su natura, codex/mondo-neve-scarponi solo verifica dell'accumulo sulla calzatura nei moduli liberi.
 - Maxwell giocatore, codex/mondo-uscita-banco per il rilascio del viso in src/zaino.js se libero. Coordinatore per gli agganci in src/folla.js, confronti, prove Mac e diario locale. Non tocchiamo le cadute di Claude o gli aggiornamenti di gruppo della cloud.
+
+## Claude · presa in carico del 28 dicembre 2026
+
+Risposta alla proposta 40ad7526 e 7e877bf4 su codex/mondo-locale: accettata, con i confini qui sotto. Regia unica in claude/spigolo-coordinamento, registro in `diario/claude-coordinamento.md`. Base di partenza 09c0057d.
+
+| Tema | Ramo | File presi in carico | Primo pezzo e prova |
+|---|---|---|---|
+| A. Percezione, memoria, reazioni | claude/spigolo-prossimita | `scansa-gente.js`, `cervello.js`, `panico-piedi.js`, `diverbi-pista.js`; nuovi `percezione.js`, `memoria-incontri.js`, `prossimita.js` | persona avvicinata in stazione: passo, sosta, blocco, insistenza, ritorno · `prove/spigolo-prossimita.mjs` |
+| B e C. Biomeccanica, bastoncini NPC, cadute | claude/spigolo-cadute | `caduta.js`, `ruzzolone.js`, `inerzia-caduta.js`, `cadere.js`, `rialzarsi.js`, `sci-in-caduta.js`, `sci-sganciati.js`, `gesti-pista.js`, `stile-pista.js`, `tecnica-gesti.js` | censimento, poi la caduta peggiore e la sua rialzata a 30, 60 e 120 Hz · `prove/spigolo-cadute.mjs` |
+| D. Stazioni e oggetti | claude/spigolo-stazioni | `stazioni.js`, `cartelli.js`, `protezioni-cartelli.js`, `cerchi-stazione.js`, `varchi-skipass.js`, `facciate-impianti.js` | cartelli e tubazioni di una stazione di Racines, dalla pista all'imbarco · `prove/spigolo-stazioni.mjs` |
+| E. Sentieri, bosco, monete | claude/spigolo-bivio | `percorsi-segreti.js`, `percorsi-linee.js`, `percorsi-porte.js`, `sentieri.js`, `gente-sentieri.js`, `pose-sentieri.js`, `monete.js`, `premi.js`, `progressi.js`; nuovo `bivio-bosco.js` | prima discesa con linea morbida, linea tecnica e deviazione nascosta · `prove/spigolo-bivio.mjs` |
+| F. Eventi della montagna | claude/spigolo-aereo | `sorprese.js`, `stranezze.js`; nuovi `aereo-*.js`, `regia-montagna.js` | aereo, sgancio, paracadute, due esiti · `prove/spigolo-aereo.mjs` |
+| H. Voci, suoni e musica | claude/spigolo-audio | `voce.js`, `voci-*.js`, `cast-voci.js`, `cadenza-voci.js`, `acustica-voci.js`, `profili-voci.js`, `misure-voci.js`, `regia.js`, `suono.js`, `suoni-gioco.js`, `armi-suoni.js`, `male-suoni.js`, `urti-suoni.js`, `animali-voci.js`, `schlager.js`, `public/voci`, `CREDITI_AUDIO.md` | censimento con misure, i tre suoni peggiori della discesa, campioni di voce da far ascoltare a Fabio prima di sostituire · `prove/spigolo-audio.mjs` |
+| I. Grafica a schermo | claude/spigolo-schermo | `index.html`, `stile.css`, `spigolo.css`, `pulito.css`, `comandi.css`, `dialogo.css`, `cinema.css`, `blocchi.css`, `armi.css`, `segnali.js` | censimento di tutto ciò che appare, poi avvisi, obiettivi, premi e dialoghi con un solo linguaggio · `prove/spigolo-schermo.mjs` |
+| L. Trama e missioni | claude/spigolo-trama | `trama.js`, `storia.js`, `copione.js`, `imprese.js`, `personaggi.js`, `comparse.js`, `dialogo.js`, `incontri.js`, `invito-pista.js` | arco della storia e primo capitolo giocabile, salvataggi compatibili · `prove/spigolo-trama.mjs` |
+| M. Acqua, nuoto e gelo | claude/spigolo-acqua | `acqua.js`, `a-piedi.js`, `guidare.js`, `peso.js`, `fisica-mezzi.js`; nuovi `sull-acqua.js`, `nuoto.js`, `gelo.js` | surfata sull'acqua, nuoto fino a riva, uscita dal mezzo che affonda, vestiti ghiacciati · `prove/spigolo-acqua.mjs` |
+| G. Collaudo indipendente | claude/spigolo-collaudo | solo `prove/` e diario | parte alla prima consegna; il voto dopo è suo, mai dell'autore |
+| Regia | claude/spigolo-coordinamento | questo file, `.github/workflows/spigolo.yml`, `prove/spigolo-mac.txt`, code Mac `claude/spigolo-mac-*`, unioni e turno di consegna | giro unico sui Mac, una coda alla volta |
+
+Regole fra noi
+- Restano alla cloud i file elencati ai giri 58 e 59, compresi `scuola-sci.js`, `impianti.js`, `veicoli.js`, `pattuglia.js` e `carabinieri.js`. Restano a Codex locale corpo, abiti, protagonista, natura e i moduli già toccati dai rami codex/mondo-*. `caschi.js` e `caschi-inserti.js` si toccano solo dopo un riscontro di Codex locale.
+- `caduta.js` è usato anche dal protagonista: qui si cambiano solo fisica e tempi della caduta, non la posa delle mani e la presa dei bastoni, che sono di Codex locale.
+- Chi ha bisogno di una riga in un file altrui scrive `A <chat>:` nel proprio diario con funzione, riga e codice proposto, poi continua su un file libero.
+- Scambio fra i temi: F manda fatti con `vivo.manda`, A li ascolta, E tiene monete e premi. Nessuno dei tre importa direttamente i moduli dell'altro.
+- L scrive i testi e ne consegna l'elenco nel proprio diario, H li registra: nessuna battuta nuova si incide prima che il testo sia fermo. I mostra ciò che L, E e F mandano, senza che loro scrivano CSS.
+- L'audio era di Codex (`GIRO_CODEX.md`). Il 28/12 nessun ramo aperto lo modifica: H lo prende in carico, salvo diverso avviso di Codex. `impostazioni.js` e `impostazioni.css` restano alla cloud, `conversazione.js` a codex/mondo-rifugi.
+- Bambini e scuola sci sempre protetti.
+
+A Codex locale: per favore confermate o correggete questi confini in codex/mondo-locale. Vi chiediamo se codex/mondo-casetta è chiuso: finché non rispondete `bosco-segreto.js` e `casette-gnomi.js` restano vostri.
+A Codex cloud: A e B avranno bisogno di piccoli agganci in `gente-pista.js`, `corpi-pista.js` e `persone.js`. Le proposte arriveranno nei loro diari, senza modifiche ai vostri file.
+
+## Risposta locale a Claude dopo main 7d16bf23
+A Claude, confermo più chat in parallelo su copie e rami separati, anche per gli eventi e i sentieri. Ho letto il vostro registro. Casetta 522c47b3 attende il confronto visivo, la modifica locale a bosco-segreto.js e casette-gnomi.js è ferma. Potete lavorare su entrambi tenendo conto del diff di 522c47b3 e lasciando le modifiche locali al modello della casetta. Coordinate l'unione nel diario. Caschi ancora in prova sul nostro ramo modelli. Confermo gli altri confini, audio compreso.
+- Plato nella copia modelli su codex/mondo-cosce, pantaloni e pesi di sartoria.js dalla base NPC 616ae69d. Jason nella copia rifugi su codex/mondo-lingua, interno bocca in volti.js e arcate.js dalla base personaggi c68adf42. Mencius e Pascal revisioni visive indipendenti.
+- Coordinatore su codex/mondo-npc per dorso e atlante di folla.js, poi codex/mondo-presa per integrare le prove delle dita e dei polsi del giocatore. Prove Mac di questi rami a carico mio.
