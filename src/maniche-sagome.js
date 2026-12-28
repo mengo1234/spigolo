@@ -11,8 +11,8 @@ const profilo = [
   // quota, raggio laterale e profondità
   [0,.017,.021], [.07,.060,.062], [.12,.070,.078], [.14,.073,.080],
   [.19,.075,.081], [.24,.074,.079], [.31,.070,.073], [.40,.065,.067],
-  [.47,.061,.064], [.54,.059,.060], [.58,.061,.063], [.66,.064,.066],
-  [.76,.058,.060], [.82,.055,.057], [.87,.046,.048], [1,.035,.037],
+  [.47,.059,.062], [.54,.056,.059], [.58,.056,.059], [.66,.057,.060],
+  [.76,.055,.058], [.82,.053,.056], [.87,.046,.048], [1,.035,.037],
 ]
 const sat = x => Math.min(1, Math.max(0,x))
 
@@ -40,6 +40,9 @@ export function manicaSagoma(J,C,i,lod,tab) {
   const arretramento = curva * Math.tan(angolo*.25)
   const raggio = curva / Math.max(1e-6,Math.tan(angolo*.5))
   const normale = avambraccio.clone().addScaledVector(omero,-omero.dot(avambraccio)).normalize()
+  // In forte flessione l'arco si allontana dall'osso. La sezione a
+  // quattro lati richiede più margine sulla diagonale fra i vertici.
+  const sostegno = lod===2 ? 1.26 : .74 + .28*flessione*flessione
   const prima = gomito.clone().addScaledVector(omero,-curva)
   const dopo = gomito.clone().addScaledVector(avambraccio,curva)
   const controllo = prima.clone().addScaledVector(omero,-(lungo-curva)*.46)
@@ -80,19 +83,20 @@ export function manicaSagoma(J,C,i,lod,tab) {
     const piuma = C.piuma && t > .05 && t < .85 ? .055 + .043*Math.sin(12*Math.PI*t) : 0
     const scala = 1 + (taglia*(1+piuma)-1)*sat((.87-t)/.10)
     const delta = spalla.clone().sub(centro(t))
-    sezioni.set(t,{ sx:delta.dot(asse), sz:delta.dot(fronte), asse, x:x*scala, z:z*scala, a:interno.dot(asse), b:interno.dot(fronte) })
+    // Profilo con pendenza nulla alla punta e alle due estremità.
+    const cupola = sat(1 - ((t-.54)/.185)**2)
+    sezioni.set(t,{ teso:cupola*cupola, sx:delta.dot(asse), sz:delta.dot(fronte), asse, x:x*scala, z:z*scala, a:interno.dot(asse), b:interno.dot(fronte) })
   }
   const assi = t => sezioni.get(t).asse
   function raggi(t,a) {
     const q = sezioni.get(t)
     const piega = q.a*Math.cos(a) + q.b*Math.sin(a)
     const dentro = Math.max(0,piega), fuori = Math.max(0,-piega)
-    // Il gomito tende il tessuto esterno e raccoglie quello interno.
-    const distanza = Math.abs(t-.54)
-    const punta = flessione*sat(1-distanza/.14)
-    const rilievo = sat(1-distanza/.16)*arretramento*fuori*(lod===2 ? 1.22 : 1) - punta*.013*dentro
+    const rilievo = arretramento*q.teso*fuori*sostegno
     const limite = t>=inizio && t<=uscita ? .60*raggio/Math.max(.001,dentro) : Infinity
-    const grinza = (t===.47 || t===.58 ? .004 : 0)*flessione*dentro
+    // La stoffa si raccoglie sui lati della piega interna quando il braccio si chiude.
+    const piegato = flessione*dentro
+    const grinza = piegato*((t===.47 || t===.58 ? .003 : 0) - .012*q.teso*dentro)
     const calotta = t>0 && t<.40 ? Math.max(0, q.sx*Math.cos(a) + q.sz*Math.sin(a)) : 0
     const spessore = Math.min(.036,calotta*compenso)*sat((.40-t)/.22)
     const bordo = t===1 && lod===2 ? .93 : 1
