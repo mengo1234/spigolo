@@ -35,6 +35,11 @@ try {
     prova('partenza', () => ({ x: a0.x, z: a0.z, su: 2.6, da: [-a0.tx, -a0.tz], largo: 7, prima: via }))
     prova('partenza-piede', () => ({ x: a0.x + a0.tz * mezzo, z: a0.z - a0.tx * mezzo, su: 0.9, bordo: 0.5, vicino: { su: 0.5 }, da: [-a0.tx - a0.tz * 0.5, -a0.tz + a0.tx * 0.5], prima: via }))
     prova('arrivo', () => ({ x: a1.x, z: a1.z, su: 2.6, da: [-a1.tx, -a1.tz], largo: 7, prima: arrivo }))
+    prova('materassi', () => ({ x: a1.x + a1.tz * (mezzo + 2.1) + a1.tx * 2.85, z: a1.z - a1.tx * (mezzo + 2.1) + a1.tz * 2.85, su: 0.6, bordo: 0.3, vicino: { su: 0.6 }, da: [-a1.tx * 0.4 - a1.tz, -a1.tz * 0.4 + a1.tx], prima: arrivo }))
+    // le discese hanno il portale di traliccio al posto dell'arco: la partenza si costruisce da sola quando la gara è vicina
+    const gd = G.lista.find((q) => q.tipo === 'Discesa'), d0 = gd && G.posto(gd, 0), md = gd && Math.min(6.2, Math.max(4.4, gd.w * 0.3))
+    prova('traliccio', () => gd && ({ x: d0.x, z: d0.z, su: 2.8, da: [-d0.tx, -d0.tz], largo: 7, prima: via }))
+    prova('traliccio-piede', () => gd && ({ x: d0.x + d0.tz * md, z: d0.z - d0.tx * md, su: 0.9, bordo: 0.6, vicino: { su: 0.6 }, da: [-d0.tx - d0.tz * 0.5, -d0.tz + d0.tx * 0.5], prima: via }))
     prova('tabellone', () => ({ x: a1.x - a1.tz * (mezzo + 3.6) + a1.tx * 3.2, z: a1.z + a1.tx * (mezzo + 3.6) + a1.tz * 3.2, su: 2, bordo: 0.3, vicino: { su: 1.5 }, da: [-a1.tx + a1.tz * 0.4, -a1.tz - a1.tx * 0.4], prima: arrivo }))
     prova('podio', () => ({ x: a1.x + a1.tz * (mezzo + 4.4) + a1.tx * 9.5, z: a1.z - a1.tx * (mezzo + 4.4) + a1.tz * 9.5, su: 0.7, bordo: 1.1, vicino: { su: 0.5 }, da: [-a1.tx - a1.tz * 0.9, -a1.tz + a1.tx * 0.9], prima: arrivo }))
     prova('porta', () => () => { G.lascia(); G.parti(g, { v: 0 }); const o = G.attiva.porte.lista[1].o; o.visible = true; const q = G.posto(g, G.attiva.porte.lista[1].s); return { x: o.position.x, z: o.position.z, su: 0.9, bordo: 0.1, vicino: { su: 0.75, lato: 0.3 }, da: [-q.tx, -q.tz] } })
