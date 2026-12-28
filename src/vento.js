@@ -64,7 +64,7 @@ export class Vento {
     // ───── non tira dappertutto né sempre: conta il posto (flusso.js) e in mezzo ci sono minuti di calma; in bufera si sente ovunque
     this.qui ??= 0.6; this.meta ??= 0.6; this.qui += (this.meta - this.qui) * (1 - Math.exp(-dt * 0.7))
     const posto = this.qui + (1 - this.qui) * limita((tira - 1.1) / 1.5, 0, 0.75), onda = limita(0.55 + 0.75 * Math.sin(t * 0.075 + 1) + 0.2 * Math.sin(t * 0.19), 0, 1); VENTO.posto = posto
-    VENTO.brezza = limita((0.44 + 0.16 * Math.sin(t * 0.21) + 0.1 * Math.sin(t * 0.53 + 2)) * tira * posto * (0.12 + 0.88 * onda), 0, 1.1)
+    VENTO.brezza = limita((0.56 + 0.12 * Math.sin(t * 0.21) + 0.1 * Math.sin(t * 0.53 + 2)) * tira * (0.45 + 0.55 * posto) * (0.4 + 0.6 * onda), 0, 1.1) // mai ferma del tutto: un filo d'aria c'è sempre, e i rami lo dicono
     // ───── la neve che si alza: solo sulle dorsali scoperte, e per poco; fra una volta e l'altra passano minuti. In bufera dappertutto
     const forte = liscio(1.4, 2.4, tira), quando = liscio(0.62, 0.95, 0.5 + 0.5 * Math.sin(t * 0.017 + 0.6) * (0.75 + 0.25 * Math.sin(t * 0.0071 + 2))), vuole = Math.max(forte, 0.55 * liscio(0.72, 1, this.qui) * quando * Math.min(1, tira))
     VENTO.vela += (vuole - VENTO.vela) * (1 - Math.exp(-dt * 0.35)); const vela = this.u.uVela.value = VENTO.vela < 0.01 ? 0 : VENTO.vela * (1 + 0.8 * forte); this.m.visible = vela > 0
