@@ -51,10 +51,14 @@ export class AvvioIphone {
     g.anteprima = true
     try {
       if (this.attendi) await this.attendi
+      // Il menu è utilizzabile anche prima di vedere la tela. Una lezione o il
+      // guardaroba avviati nel frattempo aspettano la loro posa vera in ciclo().
+      if (scena.modo !== 'casa') return
       scena.passo(.001)
       for (let i = 0; i < 80 && (g.mancano || !g.libera || this.attendi); i++) {
         await pausa()
         if (this.attendi) await this.attendi
+        if (scena.modo !== 'casa') break
         scena.disegna(0)
       }
     } finally { g.anteprima = false }

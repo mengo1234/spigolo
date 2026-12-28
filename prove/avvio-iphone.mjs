@@ -36,7 +36,7 @@ const figura = () => {
 }
 const inVista = Array.from({length: 17}, figura), lontane = Array.from({length: 56}, figura)
 G.pronti([...inVista, ...lontane])
-const scena = { guardia: G, passo() { this.disegna() }, disegna() {
+const scena = { guardia: G, modo: 'casa', passo() { this.disegna() }, disegna() {
   G.viva = G.piano = true; G.ora = scena; G.finisci(4)
   const prima = disegni
   for (const o of inVista) r.renderBufferDirect({}, scena, o.geometry, o.material, o)
@@ -63,3 +63,13 @@ assert(!G.provate.has(inVista[0].material.map))
 await durante
 assert.equal(partite, 23)
 console.log('Copertina pronta, 17 immagini in vista su 73, al massimo 5 programmi simultanei e ripartenza dopo la perdita')
+
+// Il pulsante della Scuola e il guardaroba rispondono anche durante l’avvio.
+for (const modo of ['sci', 'confronto', 'libero']) {
+  await A.copertina({guardia: G, modo, passo() { assert.fail('posta una posa fittizia in ' + modo) }})
+  assert.equal(G.anteprima, false)
+}
+await A.copertina({guardia: G, modo:'casa', passo() { G.mancano = 1; this.modo = 'sci' },
+  disegna() { assert.fail('ripetuta la copertina dopo il passaggio alla Scuola') }})
+assert.equal(G.anteprima, false)
+console.log('Passaggi immediati a Scuola, guardaroba e montagna intatti')
