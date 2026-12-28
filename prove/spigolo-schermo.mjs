@@ -1,7 +1,7 @@
 // Le stesse comparse, prima e dopo, su sette formati: foto, sovrapposizioni, testo tagliato, dita. Gira anche sulla versione vecchia, perché scrive nello stesso HTML di sempre
 // (#avviso, #impresa, #dialogo, .cartello) e non chiede niente al codice nuovo. Il gioco è vero e sta fermo dietro: la montagna, le levette, la cartina sono quelle.
 // Uso: PORTA=5424 USCITE=cartella node prove/spigolo-schermo.mjs prima|dopo   Facoltativi: VISTE=piedi,pc  SCENE=premio,dialogo  CHROME=…  ANGOLO=metal
-// In USCITE: <fase>-<vista>-<scena>.png e <fase>-schermo.json. «dopo» esce con 1 se trova difetti, «prima» li elenca soltanto. Le viste vanno due alla volta.
+// In USCITE: <fase>-<vista>-<scena>.png e <fase>-schermo.json. «dopo» esce con 1 se trova difetti, «prima» li elenca soltanto. Si carica una volta sola col telefono e una col computer: poi cambia solo il formato, a gioco acceso (il corpo per ultimo). ATTESA=secondi per il caricamento, di solito 90.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { OROLOGIO } from './orologio.js'
@@ -28,7 +28,7 @@ const ACCENDI = (q) => {
   const A = $('#avviso'), I = $('#impresa'), D = $('#dialogo'), R = $('#ricercato'); if (!I || !D) throw new Error('la regia non c’è ancora')
   const seg = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`, fig = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" d="M12 26l9 9 17-22"/></svg>'
   document.querySelectorAll('.cartello').forEach((e) => e.remove()); document.body.classList.remove('dialogo'); A.className = ''; I.className = ''; D.className = ''; D.querySelector('.scelte').replaceChildren(); R?.classList.remove('su'); $('#trickCarta')?.classList.remove('su'); $('#trickOra')?.classList.remove('su', 'ok')
-  const X = S.R.extra, C = $('#compito'), G = $('#garaBox'), T = $('#trickCarta'), O = $('#trickOra'), M = $('#guidaBox'); if (C) C.className = ''; G?.classList.remove('su'); M?.classList.remove('su'); $('#cuboBox')?.classList.remove('su')
+  const X = S.R.extra, C = $('#compito'), G = $('#garaBox'), T = $('#trickCarta'), O = $('#trickOra'), M = $('#guidaBox'); if (C) C.className = ''; G?.classList.remove('su'); M?.classList.remove('su'); if (X.giochi.cubi?.ho) X.giochi.cubi.posa(); $('#cuboBox')?.classList.remove('su')
   const uomo = '<svg viewBox="0 0 120 128"><circle cx="60" cy="18" r="12"/><path d="M60 41 L60 78"/><path d="M60 46 L38 42 L16 36"/><path d="M60 46 L82 42 L104 36"/><path d="M60 78 L38 92 L22 112"/><path d="M60 78 L82 92 L98 112"/></svg>'
   if (q.gara && G) { q.gara.slice(0, 4).forEach((t, i) => { G.children[i].textContent = t }); G.children[3].className = `dato ${q.gara[4] ? 'davanti' : 'dietro'}`; G.classList.add('su') }
   if (q.compito && C) { C.innerHTML = `${uomo}<b>Curva a sinistra</b><span class="punti">${'<i></i>'.repeat(6)}</span>`; for (let i = 0; i < q.compito; i++) C.lastChild.children[i].className = 'ok'; C.className = 'su' }
@@ -59,24 +59,29 @@ const MISURA = () => {
 }
 const quali = process.env.VISTE?.split(',') ?? Object.keys(VISTE), scene = process.env.SCENE?.split(',') ?? Object.keys(SCENE), esiti = {}; let difetti = 0
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'default'}`, '--ignore-gpu-blocklist', '--no-sandbox'] })
-async function vista(v) {
-  const { w, h, dita = false, modo } = VISTE[v], c = await b.createBrowserContext(), p = await c.newPage(), errori = [], E = esiti[v] = { errori }; p.on('pageerror', (e) => errori.push(e.message))
+const ATTESE = [['avviso', '#avviso'], ['premio', '#avviso'], ['medaglia', '#avviso'], ['radio', '#dialogo'], ['riga', '#dialogo'], ['scelte', 'scelta'], ['cartello', '.cartello'], ['gara', '#garaBox'], ['compito', '#compito'], ['trick', '#trickCarta'], ['volo', '#trickOra'], ['cubo', '#cuboBox'], ['mezzo', '#guidaBox']] // quello che deve esserci: una foto vuota è un difetto
+const ATTESA = +(process.env.ATTESA ?? 90) * 1000, t0 = Date.now(), dopo = () => `${((Date.now() - t0) / 1000).toFixed(0)} s`
+async function gruppo(viste) {
+  const { w, h, dita = false } = VISTE[viste[0]], c = await b.createBrowserContext(), p = await c.newPage(), errori = []; let ora = viste[0]; for (const v of viste) esiti[v] = { errori: [] }; p.on('pageerror', (e) => { errori.push(e.message); esiti[ora].errori.push(e.message) })
   try {
     await p.setViewport({ width: w, height: h, hasTouch: dita, isMobile: dita }); await p.evaluateOnNewDocument(() => localStorage.setItem('spigolo', JSON.stringify({ pratico: true, scelto: true, modo: 'joystick', attrezzo: 'sci', monete: 240 }))); await p.evaluateOnNewDocument(OROLOGIO)
-    await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction('window.__s?.scena?.mondo && document.body.dataset.schermo === "casa" && document.body.dataset.vivo', { timeout: 90000 }); await p.evaluate('__s.scena.scala = .5; __s.scena.dimensiona(); __s.scena.bloccaQualita = true')
+    await p.goto(`http://127.0.0.1:${PORTA}/`, { timeout: ATTESA }); await p.waitForFunction('window.__s?.scena?.mondo && document.body.dataset.schermo === "casa" && document.body.dataset.vivo', { timeout: ATTESA, polling: 250 }); console.log(`    ${ora}: copertina a ${dopo()}`); await p.evaluate('__s.scena.scala = .5; __s.scena.dimensiona(); __s.scena.bloccaQualita = true')
     if (dita) await p.tap('#aperta'); else { await p.keyboard.press('ArrowDown'); await p.click('#aperta') }
-    await p.waitForFunction('window.__s && __s.S?.fase === "scia"', { timeout: 90000 })
+    await p.waitForFunction('window.__s && __s.S?.fase === "scia"', { timeout: ATTESA, polling: 250 }); console.log(`    ${ora}: in pista a ${dopo()}`)
     await p.evaluate(() => { const S = __s.S; S.passi = null; S.R.extra.gare.tregua = 900; const g = S.R.extra.gare.lista[0], P = S.R.extra.gare.posto(g, 60); S.giro.vai(P.x, P.z, Math.atan2(P.tx, -P.tz)); S.d.v = 9; corri(1.5) })
-    if (modo === 'corpo') await p.evaluate(() => { document.body.classList.remove('leva'); document.body.dataset.leva = 'tocco' }) // senza fotocamera: le misure sono quelle del corpo
-    await p.waitForFunction('document.getElementById("dialogo") && document.getElementById("impresa")', { timeout: 20000 })
-    for (const n of scene) {
-      await p.evaluate(ACCENDI, SCENE[n]); await new Promise((r) => setTimeout(r, 480)); const q = E[n] = await p.evaluate(MISURA); await p.screenshot({ path: `${USCITE}/${FASE}-${v}-${n}.png` })
-      const guai = [...q.urti, ...q.tagli, ...q.dita.map((x) => `piccolo per il dito: ${x}`)]; difetti += guai.length; console.log(`${guai.length ? 'NO ' : 'ok '} ${v} ${n} · copre ${q.coperto}%${guai.length ? `\n     ${guai.join('\n     ')}` : ''}`)
+    await p.waitForFunction('document.getElementById("dialogo") && document.getElementById("impresa")', { timeout: 20000, polling: 250 })
+    for (const v of viste) {
+      ora = v; const V = VISTE[v], E = esiti[v]; await p.setViewport({ width: V.w, height: V.h, hasTouch: dita, isMobile: dita }); await new Promise((r) => setTimeout(r, 700))
+      if (V.modo === 'corpo') await p.evaluate(() => { document.body.classList.remove('leva'); document.body.dataset.leva = 'tocco' }) // senza fotocamera: le misure sono quelle del corpo
+      for (const n of scene) {
+        await p.evaluate(ACCENDI, SCENE[n]); await new Promise((r) => setTimeout(r, 480)); let q = E[n] = await p.evaluate(MISURA); const manca = () => ATTESE.filter(([k, s]) => SCENE[n][k] && !q.cose.some((x) => x.startsWith(s))).map(([, s]) => s); if (manca().length) { await p.evaluate(ACCENDI, SCENE[n]); await new Promise((r) => setTimeout(r, 480)); q = E[n] = await p.evaluate(MISURA) } await p.screenshot({ path: `${USCITE}/${FASE}-${v}-${n}.png` })
+        const guai = [...manca().map((s) => `${s} non si vede`), ...q.urti, ...q.tagli, ...q.dita.map((x) => `piccolo per il dito: ${x}`)]; difetti += guai.length; console.log(`${guai.length ? 'NO ' : 'ok '} ${v} ${n} · copre ${q.coperto}%${guai.length ? `\n     ${guai.join('\n     ')}` : ''}`)
+      }
     }
-  } catch (e) { errori.push(String(e.message).split('\n')[0]) }
-  difetti += errori.length; if (errori.length) console.log(`NO  ${v}: ${errori.join(' | ')}`); await c.close()
+  } catch (e) { const m = String(e.message).split('\n')[0]; errori.push(m); esiti[ora].errori.push(m); await p.screenshot({ path: `${USCITE}/${FASE}-${ora}-guasto.png` }).catch(() => {}) }
+  difetti += errori.length; if (errori.length) console.log(`NO  ${ora} a ${dopo()}: ${errori.join(' | ')}`); await c.close()
 }
-const fila = [...quali]; await Promise.all([0, 1].map(async () => { while (fila.length) await vista(fila.shift()) }))
+const corpoUltimo = (L) => L.sort((a, b) => (VISTE[a].modo === 'corpo') - (VISTE[b].modo === 'corpo')); for (const L of [quali.filter((v) => VISTE[v].dita), quali.filter((v) => !VISTE[v].dita)]) if (L.length) await gruppo(corpoUltimo(L))
 await b.close(); const media = (k) => { const L = Object.values(esiti).flatMap((e) => Object.entries(e).filter(([n]) => n !== 'errori').map(([, q]) => q[k])); return L.length ? (L.reduce((a, x) => a + (x.length ?? x), 0) / (k === 'coperto' ? L.length : 1)).toFixed(1) : '–' }
 writeFileSync(`${USCITE}/${FASE}-schermo.json`, JSON.stringify({ fase: FASE, difetti, coperto: media('coperto'), urti: media('urti'), tagli: media('tagli'), esiti }, null, 1))
 console.log(`${FASE}: ${difetti} difetti · copre in media ${media('coperto')}% · sovrapposizioni ${media('urti')} · tagli ${media('tagli')}`); process.exit(FASE === 'dopo' && difetti ? 1 : 0)
