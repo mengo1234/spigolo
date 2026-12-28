@@ -27,6 +27,8 @@ mkdirSync(cartella, { recursive: true })
 VISTE['m-steccato'] = ['st', 0, .3, 4.5, 40, 1.6, 50]; VISTE['m-steccato2'] = ['st', 0, .7, 4, 150, 1.6, 50]; VISTE['m-palina'] = ['st', 3, .75, 3.4, 30, 1.6, 50]; VISTE['m-palina2'] = ['st', 3, .15, 3.4, 210, 1.6, 50]
 VISTE['m-nazioni'] = ['p', 288, -1288, 1.8, 14, 11, 60] // le otto bandiere sulla terrazza della stazione
 VISTE['c-lampione'] = ['la', 0.45, 19, 200, 1.8, 62]; VISTE['c-via'] = ['p', 262, -1366, 1.8, 98, 2, 62]; VISTE['c-maso'] = ['ca', 799.3, -1487.8, 12, -8, 1.9, 66]; VISTE['c-pensione'] = ['ca', 786.2, -1507.8, 15, -12, 2, 68]; VISTE['c-seeber'] = ['ca', 298.8, -1434.3, 27, 24, 2.2, 58]; VISTE['c-circolo'] = ['ca', 445.4, -1460.9, 20, -28, 1.9, 56] // case del paese da vicino
+for (const [k, n, d = 17, g = 14, su = 2] of [['sport', 'Sporthotel Ratschings', 20], ['berg', 'Berghotel'], ['scholz', 'Hotel Schölzhorn', 24], ['rosen', 'Hotel Rosenheim'], ['brunner', 'Pension Brunner', 11, -24, 3], ['alpen', 'Hotel Alpenspitz', 34, 14, 12], ['seeber', 'Hotel Seeber', 20]]) VISTE['i-' + k] = ['in', n, d, g, su, 50] // le insegne degli alberghi
+for (const [k, n, d = 24, g = 20, su = 2] of [['saxner', 'Saxner', 24, -25], ['fleckner', 'Fleckner'], ['jaufen', 'Jaufenalm'], ['edel', 'Edelweiss', 30, 20, 9], ['panorama', 'Panorama'], ['rinner', 'Bergrestaurant', 30], ['stubn', 'Ratsch', 30], ['sepp', 'Pizzeria'], ['tenne', 'Tenne', 28], ['midls', 'Midls'], ['wasser', 'Wasserfaller', 26, -28], ['wald', 'Waldh'], ['enzian', 'Enzian', 26, 20, 10], ['kalcher', 'Kalcher', 20, 8]]) VISTE['f-' + k] = ['r', n, d, g, su, 60] // i rifugi, tutti
 VISTE['m-noleggio'] = ['p', 285, -1351, 2, 166, 3, 62]; VISTE['m-gnomi'] = ['p', -588.8, -91.9, 1.9, -22, -5, 62] // di notte (ORA=21): il negozio della stazione dalla strada e le lanterne del sentiero
 VISTE['m-festa'] = ['fe', 'Ratsch', 1, 8, 1.8, 46]; VISTE['m-festa2'] = ['fe', 'Ratsch', -3, 2.4, 1.9, 60] // lo striscione della festa, dentro il gioco
 ;(process.env.QUI ?? '').split(';').filter(Boolean).forEach((q, k) => { VISTE[`qui${k}`] = ['q', ...q.split(',').map(Number)] })
@@ -41,7 +43,7 @@ await p.waitForFunction("document.body.dataset.schermo === 'sci'", { timeout: 30
 await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important } .schermo, .schermo * { visibility: hidden !important }' })
 const prefissi = scelti.split(',').filter(Boolean), [quale, su] = (process.env.PARTE ?? '0/1').split('/').map(Number); let k = 0
 for (const [nome, V] of Object.entries(VISTE)) {
-  if (!prefissi.length && /^m-|^t\d/.test(nome)) continue // solo a richiesta: sono tante
+  if (!prefissi.length && /^[mif]-|^t\d/.test(nome)) continue // solo a richiesta: sono tante
   if (prefissi.length && !prefissi.some((q) => nome.startsWith(q))) continue
   if (k++ % su !== quale) continue
   const via = Date.now()
@@ -59,9 +61,14 @@ for (const [nome, V] of Object.entries(VISTE)) {
     if (V[0] === 'q') guarda(V[1], V[2], V[3] || 7, V[4] || 0, V[5] || 1.8, V[6] || 50)
     if (V[0] === 'st') { const L = M.paese.steccati.serie[V[1]].L, q = L[Math.floor(V[2] * L.length)]; guarda(q.x, q.z, V[3], V[4], V[5], V[6]) } // steccati (0) e paline (3) del paese
     if (V[0] === 'fe') { const q = S.R.extra.festa.posti.find((o) => o.nome.startsWith(V[1])), s = Math.sin(q.rot), k = Math.cos(q.rot), P = (u, v) => [q.x + u * k + v * s, q.z - u * s + v * k]; [x, z] = P(V[2], V[3]); y = Math.max(q.y, M.altezza(x, z)) + V[4]; [tx, tz] = P(0, -q.d / 2); ty = q.y + 3.4; fov = V[5] }
-    if (V[0] === 'r') { const q = M.case.find((o) => o.n === V[1]); guarda(q.p[0], q.p[1], V[2], 180 - q.rot / rad + V[3], V[4], V[5], 2.4) } // dal davanti, girando di V[3] gradi
+    if (V[0] === 'r') { const q = M.case.find((o) => o.n.startsWith(V[1])); guarda(q.p[0], q.p[1], V[2], 180 - q.rot / rad + V[3], V[4], V[5], 2.4) } // dal davanti, girando di V[3] gradi
     if (V[0] === 'la') { const L = M.paese.lampioni, q = L[Math.floor(V[1] * L.length)]; console.warn('lampioni nuovi:', L.length); guarda(q.x, q.z, V[2], V[3], V[4], V[5], 3) } // un lampione delle vie del paese
     if (V[0] === 'ca') { let q; for (const i of M.paese.quartiere.lista) for (const { c: e, che } of i.case) if (che === 'casa' && (!q || Math.hypot(e.x - V[1], e.z - V[2]) < Math.hypot(q.x - V[1], q.z - V[2]))) q = e; guarda(q.x, q.z, V[3], 180 - q.giro / rad + V[4], V[5], V[6], 3.4); M.paese.aggiorna(x, z, true) } // una casa del paese dal davanti
+    if (V[0] === 'in') { // la scritta di un albergo, di fronte, girando di V[3] gradi
+      const { LATI } = await import('/src/casa.js'); let e; for (const i of M.paese.quartiere.lista) for (const { c, che } of i.case) if (che === 'casa' && c.nome === V[1]) e = c
+      const p = e.parti.find((q) => q.scritta), [, l, k] = p.scritta, [, cx, cz, g] = LATI(p)[l], gira = (u, v, a) => [u * Math.cos(a) + v * Math.sin(a), v * Math.cos(a) - u * Math.sin(a)], [a, b] = gira(cx, cz, p.g), [u, v] = gira(a + p.u, b + p.v, e.giro)
+      guarda(e.x + u, e.z + v, V[2], 180 - (e.giro + p.g + g) / rad + V[3], V[4], V[5]); ty = e.y + (k + e.sotto) * p.hp - 1.6; M.paese.aggiorna(x, z, true)
+    }
     if (V[0] === 's') { const i = M.impianti.find((o) => o.nome === V[1]), q = i[V[2]]; guarda(q[0], q[1], V[3], V[4], V[5], V[6], 2.6) }
     if (V[0] === 'c') { // dietro a chi è appena sceso dalla seggiovia, verso la partenza della pista
       const i = M.impianti.find((o) => o.nome.startsWith(V[1])) ?? M.impianti[0], m = i.monte, d = (q) => Math.min(...q.p.slice(0, 40).map((a) => Math.hypot(a[0] - m[0], a[1] - m[1]))), P = [...M.M.piste].sort((a, b) => d(a) - d(b)), q = P.find((o) => V[2] && (o.nome ?? o.n ?? '').includes(V[2])) ?? P[0]

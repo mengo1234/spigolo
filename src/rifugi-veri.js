@@ -8,6 +8,7 @@ import { abeteWald, fioriKalcher, genziana, tavolaWasser } from './malghe-intagl
 import { porticoMidls } from './malghe-portico.js'
 import { colmoWald, imbottiWald, vetroOculo } from './wald-testata.js'
 import { edelweiss } from './edelweiss.js'
+import { luciInsegna } from './casa.js'
 import { loggiaTenne, pilastroTenne, raccordiTenne, targaTenne } from './tenne-logge.js'
 import { bancoSaxner, verandaSaxner } from './malghe-veranda.js'
 import { bastioneEnzian, fioriera } from './enzian-bastione.js'
@@ -297,7 +298,7 @@ function* midls(M) {
   corpo(C, M, { x: 0.6, z: 4.4, w: 10.2, d: 8.2, y: 0.8, h: 2.45, pend: 0.32, zoccolo: 0.2, fasce: [{ a: 2.4, m: M.scuro }, { m: M.scuroV, sp: 0.07 }], ap: { f: [fin({ x: -3.9 }), fin({ x: -2.4, croce: [1, 1] }), fin({ x: -0.5, w: 1.03, sopra: true }), porta(3, { m: M.scuro })], s: fila(2, 3, fin({})), d: fila(2, 3, fin({})) }, copri: { manto: M.scandoleScure, sporto: 0.95, sf: 1.7, sfr: 0.6, sp: 0.42, legno: M.scuro, seme: 8 } })
   yield
   C.entro(0.6, 0.23, 8.5, 0, () => {
-    C.scritta('MIDLS KOSTN', 4.4, 0, 3.45, 0.12, { colore: '#f6f3ec', alto: 0.16, stile: 'rilievo', serif: true })
+    C.scritta('MIDLS KOSTN', 3.7, 0.12, 3.45, 0.12, { colore: '#f6f3ec', alto: 0.16, stile: 'rilievo', serif: true }); luciInsegna(C, M, 3.7, 3.45, 0.42) // fra i due puntoni, coi faretti sopra
   })
   C.entro(0.6, 0, 8.5, 0, () => porticoMidls(C, M))
   yield
@@ -317,7 +318,7 @@ function* midls(M) {
     copri: { manto: M.scandoleScure, sporto: 1.6, sf: 2.2, sfr: 1.4, sp: 0.6, legno: oro, seme: 1 },
   }); void T
   yield
-  davanti(C, 1, -9.6, 0, 18.4, () => { balcone(C, M, { y: 3.3, w: 13.6, p: 1.25, m: oro, legno: oro, fiori: 0.7, pali: 5.9, taglio: 'barocco' }); balcone(C, M, { y: 6.1, w: 13.6, p: 1.25, m: oro, legno: oro, fiori: 0.5, taglio: 'barocco' }); balcone(C, M, { y: 8.85, w: 5.4, p: 1.0, m: oro, legno: oro, taglio: 'barocco' }); C.scritta('BLOSEGG', 3.4, 0, 11.05, 0.14, { colore: '#4a2a12', alto: 0.17, serif: true, stile: 'rilievo' }) })
+  davanti(C, 1, -9.6, 0, 18.4, () => { balcone(C, M, { y: 3.3, w: 13.6, p: 1.25, m: oro, legno: oro, fiori: 0.7, pali: 5.9, taglio: 'barocco' }); balcone(C, M, { y: 6.1, w: 13.6, p: 1.25, m: oro, legno: oro, fiori: 0.5, taglio: 'barocco' }); balcone(C, M, { y: 8.85, w: 5.4, p: 1.0, m: oro, legno: oro, taglio: 'barocco' }); C.entro(0, 0, 1.04, 0, () => { C.scatola(3.5, 0.62, 0.05, M.scuro, 0, 9.38, 0.03); C.scritta('BLOSEGG', 2.9, 0, 9.38, 0.1, { colore: '#f4efe4', alto: 0.17, serif: true, stile: 'rilievo' }); luciInsegna(C, M, 2.9, 9.38, 0.56) }) /* sul parapetto più alto: contro il muro la copriva il balcone */ })
   yield
   C.entro(1, 0, -9.6, PI / 2, () => C.entro(0, 0, 7.9, 0, () => { for (const y of [3.3, 6.1]) balcone(C, M, { x: 3, y, w: 9, p: 1.15, m: oro, legno: oro, fiori: 0.6, taglio: 'barocco' }) }))
   yield
@@ -459,7 +460,7 @@ function* jaufenalm(M) {
   yield
   C.entro(0, 0, 0, 0, () => {
     C.entro(0, 0, D / 2, 0, () => {
-      angoli(W, 5.77); balcone(C, M, { y: 3.3, w: 8.9, p: 1.35, m: slavato, legno: grigio, fiori: 1, taglio: 'fessure' }); C.scritta('Jaufenalm', 3.2, 0, 6.12, 0.18, { colore: '#3a2417', serif: true, alto: 0.17, stile: 'rilievo' })
+      angoli(W, 5.77); balcone(C, M, { y: 3.3, w: 8.9, p: 1.35, m: slavato, legno: grigio, fiori: 1, taglio: 'fessure' }); C.scritta('Jaufenalm', 3.2, 0, 6.12, 0.18, { colore: '#3a2417', serif: true, alto: 0.17, stile: 'rilievo' }); luciInsegna(C, M, 3.2, 6.12, 0.45)
       for (const x of [-4.3, -2.35, 2.85, 4.3]) C.asta([x, 2.3, 0.02], [x, 3.12, 1.0], 0.13, 0.14, grigio)
       for (let k = 0; k < 9; k++) { const a = PI * (k + 0.5) / 9, c = Math.cos(a), q = Math.sin(a); C.entro(1.6 + c * 0.77, 2.45 + q * 0.42, 0.03, 0, () => C.asta([c * -0.16, q * -0.16, 0], [c * 0.16, q * 0.16, 0], 0.22, 0.12, M.conci, [0, 0, 1])) } // l'arco di conci sopra la porta
       menuMuro(C, M, 2.68, 1.3, 0.02, 'menu', 0.6); lanterna(C, M, 0.45, 2.0, 0.02); panca(C, M, -1.9, 0.42, 2.4, 0.57, 0, M.grigioP); alberello(C, M, 3.0, 0.7, 0.57, 1.1); slitta(C, M, 4.2, 0.12, 0.57, 0, true)
