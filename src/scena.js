@@ -1,5 +1,6 @@
 // Regia 3D: mondo, sciatori, camera, qualità adattiva.
 import { Guardia } from './guardia.js'
+import { AvvioIphone } from './avvio-iphone.js'
 import { Anticipo } from './anticipo.js'
 import { corpoFrena } from './corpo-frena.js'
 import { corica, posaCaduta } from './caduta.js'
@@ -61,6 +62,7 @@ export class Scena {
     this.r.debug.checkShaderErrors = import.meta.env.DEV // in produzione non si aspetta il compilatore per leggere errori che non ci sono
     this.macchina = macchina(this.r.getContext()); this.liscia = !this.r.getContextAttributes().antialias; // sul computer lo schermo non ha campioni suoi: quelli che servono li ha già la foto (src/finitura.js), qui erano 110 MB e una copia in più a ogni quadro
     if (!this.macchina.telefono) unaCopia(this.r); this.crono = new Cronometro(this.r.getContext()); this.regola = new Regolatore(); this.lavori = []; this.fusione = !this.macchina.telefono && serveFusione(this.r.getContext()) ? new Fusione(this.r) : null; this.guardia = new Guardia(this.r); ombreNude(this.r); this.anticipo = this.macchina.telefono ? null : new Anticipo(this.r); this.finitura = new Finitura(this.r); this.nitida = new Nitidezza(this.r); this.respiro = new Respiro(); this.ingrandisce = scelta.ingrandisce ?? 'spento'; this.risoluzione = scelta.risoluzione ?? 0; this.chiaro = 1; this.campo = 0; this.qualita = qualita
+    if (this.macchina.apple) this.iphone = new AvvioIphone(this.r, this.guardia)
     this.regola.tacca = scelta.tacca ?? indovina(this.macchina); metti(TACCHE[this.regola.tacca].nome)
     this.s = new THREE.Scene(); this.c = new THREE.PerspectiveCamera(52, 1, 0.2, 6000)
     this.passi = this.nasce(scelta); if (!scelta.adagio) for (const _ of this.passi);
@@ -137,16 +139,21 @@ export class Scena {
       for (const m of [o.material].flat()) { const k = [m.uuid, o.isInstancedMesh ? 1 : 0, o.instanceColor ? 1 : 0, o.isSkinnedMesh ? 1 : 0, Object.values(o.geometry?.morphAttributes ?? {}).map((v) => v.length), o.receiveShadow ? 1 : 0, a.color?.itemSize, a.uv ? 1 : 0, a.uv1 ? 1 : 0, a.normal ? 1 : 0, a.tangent ? 1 : 0].join(); if (!visti.has(k)) { visti.add(k); lista.push(o) } }
     }
     for (const q of radici) if (nascosti) q.traverse(prendi); else q.traverseVisible(prendi)
-    const attese = [], cam = this.c, piano = this.macchina.apple // sull'iPhone cinque per volta: tutti insieme tenevano occupata la scheda così a lungo che il telefono la staccava
-    for (let i = 0; i < lista.length; i += 5) { if (cede) await turno(); const pezzo = lista.slice(i, i + 5); attese.push(this.r.compileAsync({ traverse: (f) => pezzo.forEach(f), traverseVisible() {} }, cam, scena)); if (piano) await attese.at(-1); await respiro(pausa) }
+    const attese = [], cam = this.c, piano = this.iphone // sull'iPhone cinque per volta: tutti insieme tenevano occupata la scheda così a lungo che il telefono la staccava
+    for (let i = 0; i < lista.length; i += 5) { if (cede) await turno(); const pezzo = lista.slice(i, i + 5); if (piano) await this.iphone.prepara(pezzo, cam, scena); else attese.push(this.r.compileAsync({ traverse: (f) => pezzo.forEach(f), traverseVisible() {} }, cam, scena)); await respiro(pausa) }
     await Promise.all(attese)
-    for (const q of [...this.r.info.programs]) if (!q.usato && q.isReady()) { /* chi è ancora in cottura l'ha chiesto qualcun altro (la gente, qui sotto): su Windows ci mette mezzo minuto, e pretenderlo adesso fermava la pagina finché non era pronto. Lo finisce la guardia */ if (cede) await turno(); q.usato = true; await this.guardia.quando(() => { q.getUniforms(); q.getAttributes() }); await (pausa ? respiro(pausa) : calma()) } // anche la prima chiacchierata con la scheda si fa adesso
+    const scheda = this.r.info.programs
+    for (const q of [...scheda]) if (this.r.info.programs === scheda && !q.usato && q.isReady()) { /* chi è ancora in cottura l'ha chiesto qualcun altro (la gente, qui sotto): su Windows ci mette mezzo minuto, e pretenderlo adesso fermava la pagina finché non era pronto. Lo finisce la guardia */ if (cede) await turno(); if (this.r.info.programs !== scheda) break; q.usato = true; await this.guardia.quando(() => { q.getUniforms(); q.getAttributes() }); await (pausa ? respiro(pausa) : calma()) } // anche la prima chiacchierata con la scheda si fa adesso
     return lista
   }
   /** Mentre la montagna cresce la scheda grafica prepara già i programmi dei pezzi arrivati: due lavori insieme invece che in fila. */
-  anticipa(mondo) { this.fila_ = (this.fila_ ?? Promise.resolve()).then(() => this.compila(this.scenaAp === mondo.scena ? [mondo.scena, this.tu.gruppo] : [mondo.scena], mondo.scena, { cede: true })).catch((e) => console.warn('[programmi]', e)) }
+  anticipa(mondo) { if (this.iphone) return // arreda prepara già tutta la scena, senza ripeterla per ogni pezzo
+    this.fila_ = (this.fila_ ?? Promise.resolve()).then(() => this.compila(this.scenaAp === mondo.scena ? [mondo.scena, this.tu.gruppo] : [mondo.scena], mondo.scena, { cede: true })).catch((e) => console.warn('[programmi]', e)) }
   /** Le immagini salgono sulla scheda grafica una per volta. */
-  async carica(lista) {
+  async carica(lista, aperto = false) {
+    // In montagna Guardia vede gli oggetti effettivamente in campo e invia le
+    // loro immagini prima del disegno. Evita quelle di posti ancora lontani.
+    if (this.iphone && aperto) { this.guardia.pronti(lista); return }
     const viste = new Set()
     for (const o of lista) { for (const m of [o.material].flat()) for (const t of [...Object.values(m), ...Object.values(this.r.properties.get(m).uniforms ?? {}).map((u) => u?.value)]) if (t?.isTexture && !t.isRenderTargetTexture && t.image && t.image.complete !== false && !viste.has(t)) { viste.add(t); if (!this.r.properties.get(t).__webglTexture) { await this.guardia.quando(() => this.r.initTexture(t)); await respiro() } }; this.guardia.pronti([o]) }
   }
@@ -154,6 +161,7 @@ export class Scena {
   async copertina() {
     await this.mondo.pronto; await Promise.race([this.tu.pronto, respiro(6000)])
     await this.carica(await this.compila([this.s], this.s, { nascosti: false }))
+    if (this.iphone) { await this.iphone.copertina(this); return }
     this.maestro.pronto?.then(() => respiro(1500)).then(() => this.compila([this.s], this.s, { pausa: 60, cede: true })).catch((e) => console.warn('[programmi]', e))
   }
 
@@ -162,10 +170,10 @@ export class Scena {
     this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); await mondo.rilievo.pronto; mondo.prepara(x, z); await respiro()
     this.applica(true)
     if (mondo.persone?.provino) { // i due materiali più pesanti (la gente e i suoi attrezzi) partono per primi, e non li aspetta nessuno
-      const prepara = (L) => this.r.compileAsync({ traverse: (f) => L.forEach(f), traverseVisible() {} }, this.c, mondo.scena); if (!this.macchina.telefono) mondo.persone.leggera(); prepara([...mondo.persone.provino]).then(() => mondo.persone.provaSci()).then(prepara).then(() => { this.gentePronta = performance.now(); return respiro(3000) }).then(() => mondo.persone.intera(prepara)).catch((e) => console.warn('[programmi]', e))
+      const prepara = (L) => this.iphone ? this.iphone.prepara(L, this.c, mondo.scena) : this.r.compileAsync({ traverse: (f) => L.forEach(f), traverseVisible() {} }, this.c, mondo.scena); if (!this.macchina.telefono) mondo.persone.leggera(); prepara([...mondo.persone.provino]).then(() => mondo.persone.provaSci()).then(prepara).then(() => { this.gentePronta = performance.now(); return respiro(3000) }).then(() => mondo.persone.intera(prepara)).catch((e) => console.warn('[programmi]', e))
     }
-    await this.carica(await this.compila([mondo.scena, this.tu.gruppo], mondo.scena))
-    folla().then((F) => F.muoviti()).then(() => respiro(300)).then(() => this.compila([mondo.scena, ...(mondo.persone?.provino ?? [])], mondo.scena, { pausa: 40 })).then((l) => this.carica(l)).catch((e) => console.warn('[programmi]', e)) // gli altri sciatori arrivano dopo
+    await this.carica(await this.compila([mondo.scena, this.tu.gruppo], mondo.scena), true)
+    folla().then((F) => F.muoviti()).then(() => respiro(300)).then(() => this.compila([mondo.scena, ...(mondo.persone?.provino ?? [])], mondo.scena, { pausa: 40 })).then((l) => this.carica(l, true)).catch((e) => console.warn('[programmi]', e)) // gli altri sciatori arrivano dopo
   }
   vesti(mondo) {
     if (this.scenaAp === mondo.scena) return
@@ -397,8 +405,14 @@ export class Scena {
     this.lavori.shift()?.()
     if (!this.bloccaQualita) this.crono.via()
     r.info.autoReset = false; r.info.reset()
-    const G = this.guardia; G.ora = libero ? this.scenaAp : this.s; G.viva = this.modo !== 'casa' && !G.spenta; G.accesa = G.viva; const quanti = document.body.classList.contains('sipario') ? 6 : 1; G.piano = quanti > 1 && this.macchina.apple; G.finisci(quanti); if (libero) this.anticipo?.passo(this.scenaAp, this.c, quanti)
+    const G = this.guardia, sipario = document.body.classList.contains('sipario')
+    if (G.persa) { this.crono.stop(); return }
+    G.ora = libero ? this.scenaAp : this.s; G.viva = (this.modo !== 'casa' || G.anteprima || G.ripresa) && !G.spenta; G.accesa = G.viva
+    G.piano = this.macchina.apple && (sipario || G.anteprima || G.ripresa)
+    const quanti = G.piano ? 4 : sipario ? 6 : 1
+    G.finisci(quanti); if (libero) this.anticipo?.passo(this.scenaAp, this.c, quanti)
     this.ritrae(); G.viva = false; G.passo(quanti); this.fusione?.passo()
+    if (G.ripresa && G.libera && !G.mancano) G.ripresa = false
     this.sopra?.(this.r, dt) // lo zaino aperto si disegna sopra il gioco: src/sacca.js
     this.dopo?.() // la dissolvenza della salita copia il fotogramma appena disegnato
     this.crono.stop()
