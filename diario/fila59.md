@@ -19,3 +19,9 @@ Spostamento del primo fotogramma in centimetri, da 2,51 m fuori traccia. Il valo
 La fila si ricompone sempre, con distanze minime in movimento di 2,30 m per i bambini e 3,48 m per gli adulti. La fermata più vicina al giocatore resta a 1,297 m. Superata anche `node prove/scontri.mjs`, inclusi i 1.800 urti protetti.
 
 La prova forza lo scostamento iniziale e isola il movimento lungo la traccia. Restano da vedere sul telefono il rientro reale dopo una caduta in curva e l'interazione con il cambio di dettaglio a distanza.
+
+## Direzione degli sci al rientro
+
+La prima correzione 3e3bbcc8 eliminava il salto ma, in una serpentina di ampiezza 4 m, chi si rialzava a lato della traccia poteva traslare con gli sci quasi perpendicolari alla traiettoria per 2,78–2,93 m. Allora il voto tecnico indipendente si fermava a 8,8. In 0d71d4fe la mira anticipa la traccia di 0,35 s, il rientro curva con una velocità angolare limitata e la spinta di recupero diminuisce negli ultimi centimetri. Ostacoli e contatti mantengono la precedenza.
+
+Alle 66 prove iniziali si aggiungono 24 serpentine da 30 s, da entrambi i lati a 2,51 e 4 m, bambini e adulti, a 12 e 60 Hz e con intervalli misti. Il massimo scarto fra orientamento e traiettoria scende da 90,13° a 22,66° in curva, con zero metri oltre 60°. Il nuovo voto tecnico indipendente è 9,4/10. La prova inizia con lo scostamento già avvenuto. Da controllare a schermo il rialzo in curva con un ostacolo contemporaneo.
