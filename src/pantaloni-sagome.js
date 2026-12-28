@@ -59,6 +59,7 @@ export function pantalone(J,C,i,lod,tab) {
   const gambo=V().crossVectors(asse,su).normalize()
   const fianco=V().crossVectors(su,gambo)
   const taglio=tagli[lod], F=fianchi(J,C), perno=V()
+  const chiusura=F.chiusuraBusto*liscia((coscia.dot(F.su)-.12)/.40)
   const sezioni=taglio.map(t=>{
     // Un anello alla rotula, con un raccordo sopra e uno sotto a ogni distanza.
     const u=t
@@ -140,6 +141,15 @@ export function pantalone(J,C,i,lod,tab) {
       v.addScaledVector(F.X,-k*perno.dot(F.X))
        .addScaledVector(F.Z,-k*Math.max(0,perno.dot(F.Z)))
        .addScaledVector(F.su,-k*Math.max(0,perno.dot(F.su)))
+    }
+    // Nella flessione profonda la coscia risale sotto la giacca.
+    // Comprimi il tessuto verso l'asse femorale, sfumando prima della rotula.
+    if (u<.46 && chiusura>0) {
+      const t=liscia(u/.22)*(1-liscia((u-.34)/.12))
+      const piegaVita=chiusura*t*F.raccolta
+      v.lerp(perno.copy(K).addScaledVector(coscia,da),.20*chiusura*t)
+       .addScaledVector(F.su,-.028*piegaVita)
+       .addScaledVector(F.Z,.025*piegaVita)
     }
     if(u>.75) {
       const t=liscia((u-.75)/.23)

@@ -24,7 +24,17 @@ export function fianchi(J, C) {
     }
     return f
   }
-  pronti.set(J, F = { campo, O, X, su, Z, piega: Math.max(...G.map((g) => Math.hypot(Math.max(0, g.d[2]), .7 * g.d[0]))) }); return F
+  // Componenti del femore negli assi del busto. La coscia che sale davanti
+  // raccoglie la giacca sul ventre. In caduta può uscire di lato o dietro.
+  let raccolta = 0, apertura = 0, chiusuraBusto = 1
+  for (const { d: [x, y, z] } of G) {
+    // Se sale una gamba sola, la stoffa può scorrere sull'altro fianco.
+    chiusuraBusto = Math.min(chiusuraBusto,liscio(.05, .40, y))
+    raccolta = Math.max(raccolta, liscio(.26, .55, y) * liscio(.52, .69, z))
+    apertura = Math.max(apertura, liscio(-.55, -.15, y) * liscio(.56, .85, Math.max(Math.abs(x), -z)))
+  }
+  raccolta *= chiusuraBusto
+  pronti.set(J, F = { campo, O, X, su, Z, raccolta, apertura, chiusuraBusto, piega: Math.max(...G.map((g) => Math.hypot(Math.max(0, g.d[2]), .7 * g.d[0]))) }); return F
 }
 /** Porta v sulla pelle: se è più dentro di `fuori` esce lungo la direzione che lo allontana da c. massimo = quanto può uscire, rientra = quanto può tornare in dentro se sporge. */
 export function appoggia(F, v, c, fuori, quale = 2, massimo = .07, rientra = 0) {
@@ -48,13 +58,14 @@ const GIRO = 36, ALTEZZA = .29
 export function alzaOrlo(J, C, grezzo) {
   const F = fianchi(J, C); let A = new Float32Array(GIRO)
   const dx = J.ginocchia[0].clone().sub(J.ginocchia[1]).dot(F.Z)
+  const limite = ALTEZZA + .05 * F.raccolta
   const p = liscio(.34, .62, F.piega), basta = -.020 + .046 * p // in piedi la stoffa cede un po' e non sale
   for (let j = 0; j < GIRO; j++) {
-    const a = j / GIRO * Math.PI * 2, w = liscio(-.30, .45 - .15 * p, Math.sin(a)); if (!w) continue
-    const v = grezzo(a).sub(F.O), x = v.dot(F.X), y = v.dot(F.su), z = v.dot(F.Z); let s = 0; while (s < ALTEZZA && F.campo(x, y + s, z) < basta) s += .008
+    const a = j / GIRO * Math.PI * 2, w = Math.max(F.apertura, liscio(-.30, .45 - .15 * p, Math.sin(a))); if (!w) continue
+    const v = grezzo(a).sub(F.O), x = v.dot(F.X), y = v.dot(F.su), z = v.dot(F.Z); let s = 0; while (s < limite && F.campo(x, y + s, z) < basta) s += .008
     A[j] = s * w
   }
-  const B = A.map((_, j) => { let m = 0; for (let q = -5; q <= 5; q++) m = Math.max(m, A[(j + q + GIRO) % GIRO] * (1 - .014 * q * q)); return m * liscio(-.55, .55, Math.sin(j / GIRO * Math.PI * 2)) }); A = B // dai fianchi in là scende piano: dietro niente punta
+  const B = A.map((_, j) => { let m = 0; for (let q = -5; q <= 5; q++) m = Math.max(m, A[(j + q + GIRO) % GIRO] * (1 - .014 * q * q)); return m * Math.max(F.apertura, liscio(-.55, .55, Math.sin(j / GIRO * Math.PI * 2))) }); A = B // normalmente scende sui fianchi, in caduta segue anche la coscia arretrata
   for (let g = 0; g < 4; g++) A = A.map((q, j) => (A[(j + GIRO - 1) % GIRO] + 2 * q + A[(j + 1) % GIRO]) / 4)
   // Il lembo posteriore resta lungo al centro e si raccoglie sul
   // fianco della gamba che avanza. La differenza fra le ginocchia
@@ -83,7 +94,10 @@ export function orloGiacca(J, C, t, a, v, c, e = 0) {
   const aderenza = liscio(.05, .75, dietro) * (1 - liscio(0, .20, t))
   const spazio = .012 + .006 * alto - .006 * aderenza + .006 * bordo
   const rientro = .30 * Math.max(0, sale) * alto + .026 * aderenza
-  return appoggia(F, v, W, spazio + e, 2, J.seduto ? .03 : .12, rientro)
+  // A ginocchia alte il fondo già sollevato si piega tra ventre e coscia.
+  // Non spingerlo di nuovo oltre il ginocchio lungo il raggio del busto.
+  const spinta = J.seduto ? .03 : .12 * (1 - F.raccolta * liscio(.15, .26, sale))
+  return appoggia(F, v, W, spazio + e, 2, spinta, rientro)
 }
 export function bacino(B, J, C, lod, griglia, zona, uv) {
   const n = LAT[lod], m = LON[lod], F = fianchi(J, C)
