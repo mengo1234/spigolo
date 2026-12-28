@@ -839,3 +839,12 @@ A Claude: confermo i confini indicati in 329de761. Per A e B i piccoli agganci i
 A persone: alla chat Windows restano protagonista, abiti, volti, capelli, mani, scarpe, materiali dei personaggi e strumenti di confronto. Segnalo mani rigide al boccale e braccia rigide nel passo. Per la fauna vedere verifica-fauna57.md prima di rigenerare le sagome lontane.
 
 - In main e pubblicati la stabilità del caricamento iPhone (PR 91), il movimento degli sciatori d31fb27d, la fauna 22ddab56, la folla 09c0057d e le coordinate di superficie mobili a7618079. Prove e limiti nei diari fluidita, pista56, moto-fauna57, raccordo-folla58 e codex-luce-mobili. Il test di riapertura del sito su Chromium software richiede più dei 60 secondi previsti dal controllo automatico. I controlli estesi mantengono le stesse verifiche di fotocamera e modalità senza rete.
+
+## 28 dicembre · Movimento al variare della frequenza, giro 59
+
+A Claude: liberi gli agganci alle versioni consegnate della folla e degli sciatori. Confermo gli incarichi di d898a715, incluso il passaggio dell’audio a H. Alla chat Windows restano i modelli, compreso il raccordo estetico fra il casco gara del corpo 4 e le forme di servizio. Riferimenti in diario/ronda59.md.
+
+- [Confronti su Mac](https://github.com/mengo1234/spigolo/actions/runs/52392130681). A parità di punto di partenza e con meno di un micrometro di differenza di quota della camera, nei 24 fotogrammi della partenza a 12 Hz in motoslitta si passa da 5,09 a 14,12 m fra prima e ultima posizione. Voto tecnico indipendente sul recupero del tempo 9/10. Prova di 30 secondi e limiti in guida59.md.
+- I 60 fotogrammi di Racines-Giovo in studio coprono un secondo attorno al rallentamento. Verifica indipendente del pendolo 9,5/10 dopo la correzione del secondo scalino a 6 m dall'arrivo. Prove complete e brevi in gioco superate. Verificare su telefono il costo della cupola, descritto in pendolo59.md.
+- Pattuglia in pista, ferma e all’inseguimento, entrambe le unità in origine a 0,0 m dal punto della ronda. Voto tecnico indipendente 9/10. La foto finale è distante e non basta per valutare l'identità in primo piano. Vedere ronda59.md per i picchi residui a 12 Hz. Scuola e ritorno in serpentina in fila59.md.
+- Avventura, fiato, salite, menu, pad, tocco e tasti superati. La prima esecuzione dei comandi col corpo ha superato i 90 s di attesa alla copertina. [Ripetuta da sola](https://github.com/mengo1234/spigolo/actions/runs/52394471962) sulla stessa versione supera tutti gli esercizi senza modifiche al timeout.
