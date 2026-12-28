@@ -95,8 +95,8 @@ export class Urti {
   /** Chi scia è passato da (x0, z0) a dove sta adesso. Restituisce un punto da cui allontanarsi (muri, piloni: come prima) oppure niente. */
   sciatore(d, x0, z0) {
     const { rotta, moto, caduta } = d
-    this.ultimo = null
     this.M.tu = this.entrante = d; this.rottaIn = rotta
+    this.ultimo = null
     try {
       const u = this.passaggio(d, x0, z0)
       // Lo scivolamento può invertire verso. Il busto resta orientato come all'impatto.
@@ -111,46 +111,6 @@ export class Urti {
       }
       return u
     } finally { this.M.tu = this.entrante = null }
-  }
-  // Riparti dall'ultimo contatto, col solo tempo residuo. In questo tratto
-  // non si devono ripetere calci ai detriti, effetti o controlli delle missioni.
-  prosegui(d, x, z, vx, vz, dt) {
-    d.x = x + vx * dt; d.z = z + vz * dt
-    this.ultimo = { d, x, z, dt, fineX: d.x, fineZ: d.z }
-  }
-  residuo(d, x0, z0) {
-    let ultimo = null
-    for (let i = 0; i < 3; i++) {
-      const dx = d.x - x0, dz = d.z - z0, l = Math.hypot(dx, dz)
-      if (l < 1e-6 || d.aria) break
-      const ux = dx / l, uz = dz / l
-      this.ultimo = null
-      if (!this.alberi(d, x0, z0, ux, uz, 0, true) && !this.cose(d, x0, z0, ux, uz, 0)) {
-        const m = this.ostacolo(d.x, d.z)
-        if (!m) break
-        if (!this.muro(d, x0, z0, ux, uz, m)) {
-          d.v = 0
-          this.prosegui(d, x0, z0, 0, 0, 0)
-        }
-      }
-      if (!this.ultimo) break
-      ultimo = this.ultimo
-      x0 = ultimo.x; z0 = ultimo.z
-      if (i === 2) { d.v = 0; this.prosegui(d, x0, z0, 0, 0, 0); ultimo = this.ultimo }
-    }
-    this.ultimo = null
-    return ultimo
-  }
-  // Il tratto fino alla barriera è il solo sul quale cercare oggetti.
-  // Interroga la griglia solo se è stato trovato un ostacolo.
-  primaBarriera(d, x0, z0, t) {
-    const b = this.M.barriere
-    return b && !b.presa && !(b.lascia > 0) && b.tocca?.(x0, z0, d.x, d.z, d.y ?? undefined)?.tempo <= t
-  }
-  ostacolo(x, z) {
-    this.M.senzaAlberi = this.S.soloMuti = true
-    try { return this.M.urto(x, z) }
-    finally { this.M.senzaAlberi = this.S.soloMuti = false }
   }
   passaggio(d, x0, z0) {
     const M = this.M, mx = d.x - x0, mz = d.z - z0, L = Math.hypot(mx, mz); this.d = d; if (L > 4) return d.aria ? null : M.urto(d.x, d.z)
@@ -292,6 +252,46 @@ export class Urti {
 
   // ───────── Oggetti piantati
   /** Le misure vere di un modello, senza il mucchietto di neve ai piedi. */
+  // Riparti dall'ultimo contatto, col solo tempo residuo. In questo tratto
+  // non si devono ripetere calci ai detriti, effetti o controlli delle missioni.
+  prosegui(d, x, z, vx, vz, dt) {
+    d.x = x + vx * dt; d.z = z + vz * dt
+    this.ultimo = { d, x, z, dt, fineX: d.x, fineZ: d.z }
+  }
+  residuo(d, x0, z0) {
+    let ultimo = null
+    for (let i = 0; i < 3; i++) {
+      const dx = d.x - x0, dz = d.z - z0, l = Math.hypot(dx, dz)
+      if (l < 1e-6 || d.aria) break
+      const ux = dx / l, uz = dz / l
+      this.ultimo = null
+      if (!this.alberi(d, x0, z0, ux, uz, 0, true) && !this.cose(d, x0, z0, ux, uz, 0)) {
+        const m = this.ostacolo(d.x, d.z)
+        if (!m) break
+        if (!this.muro(d, x0, z0, ux, uz, m)) {
+          d.v = 0
+          this.prosegui(d, x0, z0, 0, 0, 0)
+        }
+      }
+      if (!this.ultimo) break
+      ultimo = this.ultimo
+      x0 = ultimo.x; z0 = ultimo.z
+      if (i === 2) { d.v = 0; this.prosegui(d, x0, z0, 0, 0, 0); ultimo = this.ultimo }
+    }
+    this.ultimo = null
+    return ultimo
+  }
+  // Il tratto fino alla barriera è il solo sul quale cercare oggetti.
+  // Interroga la griglia solo se è stato trovato un ostacolo.
+  primaBarriera(d, x0, z0, t) {
+    const b = this.M.barriere
+    return b && !b.presa && !(b.lascia > 0) && b.tocca?.(x0, z0, d.x, d.z, d.y ?? undefined)?.tempo <= t
+  }
+  ostacolo(x, z) {
+    this.M.senzaAlberi = this.S.soloMuti = true
+    try { return this.M.urto(x, z) }
+    finally { this.M.senzaAlberi = this.S.soloMuti = false }
+  }
   misure(s) {
     if (s.misure) return s.misure; if (!s.o) this.S.apri(s); const g = s.o[0].geometry, p = g.attributes.position, k = g.attributes.grana, a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]
     for (let i = 0; i < p.count; i++) { if (Math.floor(k.getZ(i) / 16) % 8 > 3) continue; const q = [p.getX(i), p.getY(i), p.getZ(i)]; if (q[1] < 0) q[1] = 0; for (let j = 0; j < 3; j++) { a[j] = Math.min(a[j], q[j]); b[j] = Math.max(b[j], q[j]) } }
