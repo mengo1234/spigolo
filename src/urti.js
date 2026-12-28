@@ -95,15 +95,16 @@ export class Urti {
 
   /** Chi scia è passato da (x0, z0) a dove sta adesso. Restituisce un punto da cui allontanarsi (muri, piloni: come prima) oppure niente. */
   sciatore(d, x0, z0) {
-    const { rotta, moto, caduta, v } = d; this.M.paesaggio?.sagome?.prepara(d.x, d.z)
+    const { rotta, moto, caduta, v, x: xa, z: za } = d; this.M.paesaggio?.sagome?.prepara(d.x, d.z)
     this.M.tu = this.entrante = d; this.rottaIn = rotta
     this.ultimo = null
     try {
       let u = d.aria && this.pietraInVolo(d, x0, z0) ? null : this.passaggio(d, x0, z0)
-      if (!d.aria && d.y > this.h(d.x, d.z) + BASSA && d.y > (this.M.paesaggio?.sagome?.cima(d.x, d.z) ?? Infinity) - 0.4) d.aria = 1 / 60 // chi cade in cima a una roccia resta su lei e ruzzola giù: non ci passa attraverso
+      if (!d.aria && d.y != null) { const c = this.M.paesaggio?.sagome?.cima(d.x, d.z) ?? -Infinity, h = this.h(d.x, d.z) + BASSA; if (c > h && d.y > h && d.y > c - 0.4) d.aria = 1 / 60 } // solo dove la pietra c'è: senza, in discesa ripida e alla partenza si saltava da soli
+      // chi cade in cima a una roccia resta su lei e ruzzola giù: non ci passa attraverso
       if (!d.aria && this.fuoriDallePietre(d, x0, z0)) u = null
       if (d.vy > 0 && d.v < v * 0.8) d.vy *= d.v / v // chi sbatte salendo si ferma: non parte verso il cielo
-      if (!d.aria && d.y != null && Math.hypot(d.x - x0, d.z - z0) > d.v * 0.02 + 0.25) { d.y = this.h(d.x, d.z); d.vy = 0; d.sotto = undefined } // spostati di colpo: la neve sotto è un'altra, non è un trampolino
+      if (!d.aria && d.y != null && Math.hypot(d.x - xa, d.z - za) > 0.25 && Math.hypot(d.x - x0, d.z - z0) > d.v * 0.02 + 0.25) { d.y = this.h(d.x, d.z); d.vy = 0; d.sotto = undefined } // spostati di colpo: la neve sotto è un'altra, non è un trampolino. Conta solo la spinta ricevuta qui (xa, za): con pochi fotogrammi al secondo la strada di uno solo supera il limite, e sui trampolini non si volava più
       // Lo scivolamento può invertire verso. Il busto resta orientato come all'impatto.
       if (!caduta && d.caduta) {
         d.caduta.direzione = (d.attrezzo === 'tavola' ? d.moto : undefined) ?? d.corsa ?? d.rotta
@@ -506,7 +507,7 @@ export class Urti {
         const o = new THREE.Mesh(g, materiaGente()), k = tra(0.4, 1.1)
         o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.userData.condivisa = true; this.M.scena.add(o)
         Q.setFromAxisAngle(SU, tra(-0.5, 0.5) - (n.yaw ?? 0)).multiply(Q2.setFromAxisAngle(A.set(1, 0, 0), tra(-0.6, 0.6)))
-        F.lancia('bastoncini0', new THREE.Matrix4().compose(V.set(n.x + tra(-0.25, 0.25), y + 0.9, n.z + tra(-0.25, 0.25)), Q, A.setScalar(1)), [e.vx * k + tra(-0.9, 0.9), 1.2 + v * 0.3 * Math.random(), e.vz * k + tra(-0.9, 0.9)], null, { o, scatola: misura(o) })
+        const s = F.lancia('bastoncini0', new THREE.Matrix4().compose(V.set(n.x + tra(-0.25, 0.25), y + 0.9, n.z + tra(-0.25, 0.25)), Q, A.setScalar(1)), [e.vx * k + tra(-0.9, 0.9), 1.2 + v * 0.3 * Math.random(), e.vz * k + tra(-0.9, 0.9)], null, { o, scatola: misura(o) }); if (s) s.preda = { di: n, asta: true }
       }
       if (n.tel?.visible) { n.tel.visible = false; F.lancia('telefono', new THREE.Matrix4().makeTranslation(n.x, y + 1.4, n.z), [e.vx + tra(-1, 1), 2, e.vz + tra(-1, 1)]) } if (v > 5 && Math.random() < 0.05 * (v - 4) && !(this.caschi?.length)) n.azione.perso.casco = 'vuole'; if (v > 3) n.azione.perso.lente = v / 6 * tra(0.2, 1.3); return
     }

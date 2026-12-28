@@ -15,6 +15,7 @@ export const LUCE = {
   uCubo: { value: Array.from({ length: 6 }, () => V3()) }, // la luce del cielo su +x −x +y −y +z −z
   uRimbalzo: { value: V3() }, // quella che torna su dalla neve al sole
   uCieloT: { value: vuota }, uRay: { value: V3() }, uAria: { value: V4(0, 0, 200, 0) }, // foschia: ovunque, di fondovalle, spessore, quota
+  uPiani: { value: V4(0, 11, 0.032, 0.6) }, // chi guarda sta in mezzo al bosco (0–1): da che distanza i piani si staccano, quanto in fretta, quanto al massimo (src/boschetto.js)
   uMonti: { value: vuota }, uMontiDove: { value: V4(0, 1, 0, 1) }, // da, lato, quanta, margine
   uNubi: { value: vuota }, uNubiDove: { value: V4(0, 0, 2600, 0) }, uNubiQ: { value: V4(0.6, 0.8, 0, 0) }, // vento x z, quota, scala · soglia, piena, ombra
   uSuolo: { value: vuota }, uSuoloDove: { value: V4(0, 0, 0, 0) }, // x, z, quota di riferimento, lato (0 = spenta)
@@ -74,7 +75,7 @@ cambia('fog_vertex', 'vFogDepth = - mvPosition.z;', `vFogDepth = - mvPosition.z;
 	vPosa = position * length( modelMatrix[ 0 ].xyz );
 #endif`) // MOSSO: chi si muove tiene la neve ferma addosso, non nel mondo
 cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float vFogDepth; varying vec3 vFoschiaDir;
-	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ], uLumi[ 8 ], uLumiC[ 8 ]; uniform sampler2D uMonti, uSuolo, uPolvere; uniform vec3 uMateria; uniform float uSpecchia; uniform vec4 uFresca, uSpoglie[ 6 ], uOrmeDove; uniform sampler2D uOrme; uniform float uAddosso;
+	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uPiani, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ], uLumi[ 8 ], uLumiC[ 8 ]; uniform sampler2D uMonti, uSuolo, uPolvere; uniform vec3 uMateria; uniform float uSpecchia; uniform vec4 uFresca, uSpoglie[ 6 ], uOrmeDove; uniform sampler2D uOrme; uniform float uAddosso;
 #ifdef MOSSO
 	varying vec3 vPosa;
 #endif
@@ -83,7 +84,9 @@ cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float
 	${GLSL_NUBI}
 	/** L'aria in mezzo: quella pulita di montagna (azzurra solo su molti chilometri) e il velo del fondovalle, più denso in basso. */
 	vec3 aria_( vec3 c ) {
-		float d = length( vFoschiaDir ); if ( d * ( uRay.b + uAria.x + uAria.y * 3.0 ) < .004 ) return c; // così vicino l'aria non si vede: meno di mezzo tono
+		float d = length( vFoschiaDir );
+		if ( uPiani.x > .01 && d > uPiani.y && d < 240.0 ) c = mix( c, ( uCubo[ 2 ] * .62 + uRimbalzo * .38 ) * .3183, uPiani.x * uPiani.w * ( 1.0 - exp( ( uPiani.y - d ) * uPiani.z ) ) * ( 1.0 - smoothstep( 90.0, 240.0, d ) ) ); // sotto le chiome i tronchi vicini restano scuri e quelli dietro schiariscono, un piano dopo l'altro
+		if ( d * ( uRay.b + uAria.x + uAria.y * 3.0 ) < .004 ) return c; // così vicino l'aria non si vede: meno di mezzo tono
 		vec3 r = vFoschiaDir / max( d, 1e-3 );
 		float dy = vFoschiaDir.y / uAria.z, e0 = exp( - max( cameraPosition.y - uAria.w, - uAria.z ) / uAria.z ), k = abs( dy ) < 1e-3 ? e0 : e0 * ( 1.0 - exp( - clamp( dy, -30.0, 30.0 ) ) ) / dy;
 		vec3 T = exp( - d * ( uRay + uAria.x + uAria.y * min( k, 3.0 ) ) );

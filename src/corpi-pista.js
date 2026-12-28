@@ -130,11 +130,16 @@ function abito(n, P, C) {
   s.tinte.push([S.pelle, CARNAGIONE[Math.max(0, F.PELLI.indexOf(P.pelle))], 0.7]); return s
 }
 /** Casco (o berretto) e occhiali, girati come vuole l'osso della testa. */
+/** Quello che ha in testa la persona n, e la sua tavola, detto a parole: { casco: { tipo, colori }, occhiali: { tipo, colori, dove }, tavola }. Per chi glielo porta via (refurtiva.js). */
+export function capoGente(n) { const C = n.stoffa ?? F.corporatura(n.i, n.taglia), P = n.panni ?? panniPista(n.i, n.taglia); return { ...inTesta(P, C), tavola: modello(n.i, { ...C, tavola: true }) } }
+function inTesta(P, C) {
+  const base = css(hex(P, 'casco')), riga = css(hex(P, 'casco', 1)), l = new THREE.Color(P.lente), lente = { colori: [P.lente, css(l.clone().lerp(new THREE.Color('#ffd98a'), 0.4).getHex()), css(l.clone().lerp(new THREE.Color('#9fe0ff'), 0.5).getHex())] }, col = { fascia: css(hex(P, 'maschera', 3)), scritta: '#f4f6f8', filo: riga, lente }, dove = C.maschera === 'su' ? 'casco' : 'occhi'
+  if (C.berretto) return { occhiali: C.maschera === 'su' ? { tipo: C.occhiali, colori: col, dove } : { tipo: 'sportivi', colori: { telaio: '#15171a' }, nudo: true } }
+  return { casco: { tipo: C.casco, colori: { base, riga, terzo: css(hex(P, 'casco', 3)), mento: [0, -0.148, -0.058], seme: P.corpo * 7 + P.posa, ...(C.casco === 'visiera' && { lente }) } }, occhiali: C.casco === 'visiera' ? null : { tipo: C.occhiali, colori: col, dove } }
+}
 function testa(P, C, fine) {
-  const G = new THREE.Group(), base = css(hex(P, 'casco')), riga = css(hex(P, 'casco', 1)), l = new THREE.Color(P.lente), lente = { colori: [P.lente, css(l.clone().lerp(new THREE.Color('#ffd98a'), 0.4).getHex()), css(l.clone().lerp(new THREE.Color('#9fe0ff'), 0.5).getHex())] }, col = { fascia: css(hex(P, 'maschera', 3)), scritta: '#f4f6f8', filo: riga, lente }
-  if (C.berretto) { G.add(cappello(C.berretto === 'pompon' ? (P.posa % 2 ? 'trecce' : 'pompon') : P.posa % 2 ? 'morbido' : 'marinaio', { base: css(hex(P, 'berretto')), secondo: css(hex(P, 'berretto', 1)), terzo: css(hex(P, 'berretto', 2)), seme: P.posa + 1 }, fine)); G.add(C.maschera === 'su' ? occhiali(C.occhiali, col, fine, { casco: 'monte', dove: 'casco' }) : occhiali('sportivi', { telaio: '#15171a' }, fine, { casco: null })) } else {
-    G.add(casco(C.casco, { base, riga, terzo: css(hex(P, 'casco', 3)), mento: [0, -0.148, -0.058], seme: P.corpo * 7 + P.posa, ...(C.casco === 'visiera' && { lente }) }, fine)); if (C.casco !== 'visiera') G.add(occhiali(C.occhiali, col, fine, { casco: C.casco, dove: C.maschera === 'su' ? 'casco' : 'occhi' }))
-  }
+  const G = new THREE.Group(), { casco: c, occhiali: o } = inTesta(P, C)
+  if (C.berretto) { G.add(cappello(C.berretto === 'pompon' ? (P.posa % 2 ? 'trecce' : 'pompon') : P.posa % 2 ? 'morbido' : 'marinaio', { base: css(hex(P, 'berretto')), secondo: css(hex(P, 'berretto', 1)), terzo: css(hex(P, 'berretto', 2)), seme: P.posa + 1 }, fine)); G.add(occhiali(o.tipo, o.colori, fine, o.nudo ? { casco: null } : { casco: 'monte', dove: 'casco' })) } else { G.add(casco(c.tipo, c.colori, fine)); if (o) G.add(occhiali(o.tipo, o.colori, fine, { casco: c.tipo, dove: o.dove })) }
   G.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.condivisa = true } }); return G
 }
 /** I calzoni delle feste hanno il cavallo a mezza coscia: per sciare sale di una spanna, e le gambe si vedono. */
@@ -273,7 +278,8 @@ export class CorpiPista {
   /** A fine giro: si cuce un pezzetto del corpo che serve di più, e si buttano quelli che non servono da un po'. */
   fine() {
     this.giro = (this.giro ?? 0) + 1; const Q = this.Q, tieni = Q.tieni + (this.attesa && preso(this.attesa) ? Q.inPiu : 0)
-    if (!this.lavoro && this.attesa && this.guasti < 3) {
+    // Un corpo cucito che la scheda sta ancora preparando non si butta per farne un altro: si cucivano caschi e vernici all'infinito e non se ne vestiva nessuno. Chi è a terra passa davanti lo stesso.
+    if (!this.lavoro && this.attesa && this.guasti < 3 && (preso(this.attesa) || ![...this.pronti.values()].some((o) => !o.n.corpoVero && !disegnabile(o.g)))) {
       if (this.pronti.size >= tieni) { let v = null; for (const o of this.pronti.values()) if (!o.n.corpoVero && (!v || o.visto < v.visto)) v = o; if (v) this.butta(v) }
       if (this.pronti.size < tieni) { const n = this.attesa; this.lavoro = this.cuci(n).catch((e) => { this.guasti++; console.warn('[corpi in pista]', e) }).finally(() => { this.lavoro = null }) }
     }

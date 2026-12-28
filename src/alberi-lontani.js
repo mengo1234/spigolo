@@ -43,40 +43,40 @@ export function materialeLontano(foto, u, { SOGLIE, ARIA: VELO, LUCE, PUNTINI, V
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u, { uSole })
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-        attribute vec4 albero, specie; varying vec3 vDestra,vVerso; varying vec2 vSoglie, vDove; varying vec4 vLato; varying vec3 vCaso; varying float vTinta,vVelo,vLungi; uniform vec2 uEntra,uEsce; uniform vec2 uLarghi[${TIPI}];`)
+        attribute vec4 albero, specie; varying float vNudo; varying vec3 vDestra,vVerso; varying vec2 vSoglie, vDove; varying vec4 vLato; varying vec3 vCaso; varying float vTinta,vVelo,vLungi; uniform vec2 uEntra,uEsce; uniform vec2 uLarghi[${TIPI}];`)
       // il cartello gira verso chi guarda e, visto dall'alto, si china un poco per non diventare una riga
       .replace('#include <begin_vertex>', `
         vec3 occhio=cameraPosition-(albero.xyz+vec3(0.,albero.w*.45,0.)), pie=albero.xyz;
         float lontananza=distance(albero.xz,cameraPosition.xz), piano=max(length(occhio.xz),.001);
-        vec2 verso=occhio.xz/piano; float china=clamp(atan(occhio.y,piano)*.6,-.25,.65);
+        float giro_=mod(specie.w,8.); vNudo=floor(specie.w*.125)*.25/albero.w; vec2 verso=occhio.xz/piano; float china=clamp(atan(occhio.y,piano)*.6,-.25,.65);
         vDestra=vec3(verso.y,0.,-verso.x); vVerso=vec3(verso.x,0.,verso.y);
         vec3 su=vec3(-verso.x*sin(china),cos(china),-verso.y*sin(china));
         vec2 largo_=uLarghi[int(specie.x+.5)]; vDove=vec2(position.x*mix(largo_.x,largo_.y,position.y), position.y*${f(CHI.alto)}-${f(CHI.giu)}); // in altezze d'albero
         vec3 transformed=albero.xyz+(vDestra*vDove.x*specie.z+su*vDove.y)*albero.w;
-        { float da=atan(verso.x,verso.y)-specie.w, q=fract(da/6.2831853+1.)*${LATI}.; vLato=vec4(floor(q),mod(floor(q)+1.,${LATI}.),fract(q),-da); }
+        { float da=atan(verso.x,verso.y)-giro_, q=fract(da/6.2831853+1.)*${LATI}.; vLato=vec4(floor(q),mod(floor(q)+1.,${LATI}.),fract(q),-da); }
         vCaso=albero.w>5. ? fract(sin(vec3(dot(pie.xz,vec2(.129898,.78233)),dot(pie.xz,vec2(.39346,.11135)),dot(pie.xz,vec2(.73156,.52235))))*437.585)*6.2831853 : vec3(-1.);
         vTinta=specie.y; vVelo=0.; vLungi=clamp((lontananza-40.)/360.,0.,1.); vMapUv=vec2(specie.x,0.);
         ${SOGLIE} ${VELO}
         if(vSoglie.x<=0. || vSoglie.y>=1.) transformed=vec3(0.,-9999.,0.);`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vDestra,vVerso; varying vec2 vSoglie, vDove; varying vec4 vLato; varying vec3 vCaso; varying float vTinta,vVelo,vLungi; uniform sampler2D uNorm; uniform vec3 uSole; vec2 doveA_, doveB_, dx_, dy_; float lato_;`)
+        varying float vNudo; varying vec3 vDestra,vVerso; varying vec2 vSoglie, vDove; varying vec4 vLato; varying vec3 vCaso; varying float vTinta,vVelo,vLungi; uniform sampler2D uNorm; uniform vec3 uSole; vec2 doveA_, doveB_, dx_, dy_; float lato_; bool fusto_=false;`)
       .replace('#include <opaque_fragment>', LUCE)
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + PUNTINI)
       .replace('#include <alphatest_fragment>', '#include <alphatest_fragment>' + VELATO)
       .replace('#include <map_fragment>', `
-        { vec2 p=vDove; bool fine_=vLungi<.2; float cala_=1.-vLungi*5.; /* oltre cento metri niente conti fini: ci si arriva a zero piano */ if(vCaso.x>=0. && fine_){ // la sagoma di quest'albero: gli stessi conti dei rami vicini, letti all'indietro
+        { vec2 p=vDove; if(p.y<vNudo*(.95+.05*sin(p.x*87.+vCaso.x*9.)+.04*sin(p.x*213.+vCaso.y*7.))-abs(p.x)*.10){ if(abs(p.x)>.0125) discard; fusto_=true; } /* nel fitto, sotto la chioma si vede solo il fusto: src/boschetto.js */ bool fine_=vLungi<.2; float cala_=1.-vLungi*5.; /* oltre cento metri niente conti fini: ci si arriva a zero piano */ if(vCaso.x>=0. && fine_){ // la sagoma di quest'albero: gli stessi conti dei rami vicini, letti all'indietro
             float y_=p.y; for(int k=0;k<3;k++) y_=p.y-cala_*max(y_,0.)*.055*sin(y_*6.+vCaso.z);
             p=vec2((p.x-cala_*.045*y_*y_*cos(vLato.w-vCaso.y))/(1.+cala_*(.12*sin(y_*5.+vCaso.x)+.07*sin(y_*13.+vCaso.y))),y_); }
           lato_=smoothstep(.5-.3*max(cala_,.02),.5+.3*max(cala_,.02),vLato.z); vec2 q=vec2(p.x/${f(CHI.largo)}+.5,(p.y+${f(CHI.giu)})/${f(CHI.alto)}); if(q.x<.01 || q.x>.99 || q.y<.004 || q.y>.996) discard;
           vec2 g=vec2(vDove.x/${f(CHI.largo)},vDove.y/${f(CHI.alto)})/vec2(${TIPI}.,${LATI}.); dx_=dFdx(g); dy_=dFdy(g); // le pendenze lisce: ai bordi delle foto niente righe
           doveA_=(vec2(vMapUv.x,vLato.x)+q)/vec2(${TIPI}.,${LATI}.); doveB_=(vec2(vMapUv.x,vLato.y)+q)/vec2(${TIPI}.,${LATI}.);
-          if(lato_>.5){ vec2 c_=doveA_; doveA_=doveB_; doveB_=c_; lato_=1.-lato_; } vec4 t=texture2D(map,doveA_); if(fine_ && lato_>.02) t=mix(t,texture2D(map,doveB_),lato_); if(t.a<.12) discard; diffuseColor=vec4(t.rgb/max(t.a,.02)*vTinta*mix(1.,uLungi,vLungi),t.a*(1.+.22*max(0.,log2(max(length(dx_*uCarta),length(dy_*uCarta))))));
-          if(uFresca.x>.004){ vec4 g=texture2D(uPolvere,vDove*vec2(1.9,2.6)+vCaso.xy); float sopra=(texture2D(uNorm,doveA_).g/max(t.a,.02)*2.-1.)*.45+(g.r-.5)*.8+(g.b-.5)*.6; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.73,.79),smoothstep(.70,1.12,sopra+uFresca.x*.66)*.62); } }`) // dopo una nevicata
+          if(lato_>.5){ vec2 c_=doveA_; doveA_=doveB_; doveB_=c_; lato_=1.-lato_; } vec4 t=texture2D(map,doveA_); if(fine_ && lato_>.02) t=mix(t,texture2D(map,doveB_),lato_); if(t.a<.12 && !fusto_) discard; diffuseColor=vec4(t.rgb/max(t.a,.02)*vTinta*mix(1.,uLungi,vLungi),t.a*(1.+.22*max(0.,log2(max(length(dx_*uCarta),length(dy_*uCarta))))));
+          if(uFresca.x>.004){ vec4 g=texture2D(uPolvere,vDove*vec2(1.9,2.6)+vCaso.xy); float sopra=(texture2D(uNorm,doveA_).g/max(t.a,.02)*2.-1.)*.45+(g.r-.5)*.8+(g.b-.5)*.6; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.73,.79),smoothstep(.70,1.12,sopra+uFresca.x*.66)*.62); } if(fusto_) diffuseColor=vec4(vec3(.150,.122,.104)*vTinta*mix(1.,uLungi,vLungi)*(.85+.3*fract(sin(floor(vDove.y*90.)*12.9+vCaso.x)*43.7)),1.); }`) // dopo una nevicata
       .replace('uniform sampler2D uNorm;', 'uniform sampler2D uNorm; uniform vec2 uCarta; uniform float uLungi;')
       .replace('#include <normal_fragment_maps>', `
-        { vec4 t=texture2D(uNorm,doveA_); vec3 nb=t.rgb/max(t.a,.02)*2.-1.; normal=normalize((viewMatrix*vec4(vDestra*nb.x+vec3(0.,nb.y,0.)+vVerso*nb.z,0.)).xyz); }`)
+        { vec4 t=texture2D(uNorm,doveA_); vec3 nb=t.rgb/max(t.a,.02)*2.-1.; normal=normalize((viewMatrix*vec4(vDestra*nb.x+vec3(0.,nb.y,0.)+vVerso*nb.z,0.)).xyz); if(fusto_) normal=normalize((viewMatrix*vec4(vDestra*vDove.x*62.+vVerso*.65,0.)).xyz); }`)
   }
   u.uLarghi = { value: foto.larghi }; u.uCarta = { value: new THREE.Vector2(foto.L * TIPI, foto.H * LATI) }; u.uLungi = { value: 0.42 } // da lontano fra un ramo e l'altro si vede il buio: il bosco si scurisce piano, in centinaia di metri
- ; m.customProgramCacheKey = () => 'lontani13'
+ ; m.customProgramCacheKey = () => 'lontani15'
   return m
 }

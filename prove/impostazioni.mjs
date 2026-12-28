@@ -15,7 +15,8 @@ for (const rotto of [undefined, null, 7, 'x', [], {}, { upscaling: true }, { ups
 // senza toccare niente: si disegna come prima, e quello che si disegna è quello che si mostra
 const schermi = [{ dpr: 3, w: 412, h: 915, telefono: true }, { dpr: 2.6, w: 915, h: 412, telefono: true }, { dpr: 1, w: 1920, h: 1080 }, { dpr: 1, w: 3840, h: 2160 }, { dpr: 2, w: 1512, h: 982 }]
 for (const s of schermi) for (const n of NOMI) for (const k of [0.8, 1]) {
-  const Q = LIVELLI[n], q = misura({ Q, k, ...s }), prima = Math.max(0.6, Math.min(s.telefono ? s.dpr : Math.max(s.dpr, Q.oltre ?? 0), Q.scala, Math.sqrt(Q.punti * 1e6 / (s.w * s.h))) * k)
+  const Q = LIVELLI[n], q = misura({ Q, k, ...s }), largo = Math.max(0.6, Math.min(s.telefono ? s.dpr : Math.max(s.dpr, Q.oltre ?? 0), Q.scala, Math.sqrt(Q.punti * 1e6 / (s.w * s.h))) * k)
+  const prima = n === 'ultra' && !s.telefono ? Math.min(s.dpr, largo) : largo // Ultra sul PC: i punti dello schermo e non di più
   assert(Math.abs(q.disegna - prima) < 1e-9 && q.mostra === q.disegna, `${n} ${k}`)
   let era = Infinity
   for (const u of ['nativo', 'qualita', 'bilanciato', 'prestazioni']) { const m = misura({ Q, k, ...s, upscaling: u }); assert(m.disegna <= m.mostra + 1e-9 && m.mostra * Math.max(s.w, s.h) <= 8193, `${n} ${u}`); if (u !== 'nativo') { assert(m.disegna <= era + 1e-9, `${u} deve disegnare meno`); era = m.disegna } }
@@ -37,4 +38,6 @@ for (const hz of [60, 90, 120, 144, 240]) {
   for (const v of R.scelte) for (const libero of [false, true]) { const q = giro(v, libero); assert(Math.abs(q.fps - v) <= 1, `${hz} Hz, chiesti ${v}, usciti ${q.fps}`) }
   assert(Math.abs(giro(Infinity, false).fps - hz) <= 1, 'massimi: anche sul telefono'); console.log(`${hz} Hz: ${R.scelte.join(', ')}, massimi`)
 }
+// Ultra in Full HD disegna 1920×1080 esatti a ogni tacca; Estrema resta più fitta; con l'upscaling Ultra mostra quanto prima
+{ const s = { dpr: 1, w: 1920, h: 1080 }; for (const k of [0.8, 1]) assert.equal(misura({ Q: LIVELLI.ultra, k, ...s }).disegna, 1); assert.equal(misura({ Q: LIVELLI.estrema, k: 1, ...s }).disegna, 1.5); assert.equal(misura({ Q: LIVELLI.ultra, k: 1, ...s, upscaling: 'qualita' }).mostra, 1.25) }
 console.log('tutto ok')
