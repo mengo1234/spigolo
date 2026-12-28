@@ -15,7 +15,7 @@ import { finisciCassa, varchiOvovia, varchiSeggiovia } from './varchi-skipass.js
 import { cancelliNastro } from './cancelli-nastro.js'
 import { fiancoCalice, rivestiRimessa } from './facciate-impianti.js'
 import { depositoCalice, terrapieno } from './depositi-veri.js'
-import { colonne, condotta, corsie as corsieVere, nomeFianchi, portaleSaxner, scarichiCasetta, scarichiCasotto, traviUscita, vera, cartelliFila, casettaVissuta, casottoVissuto } from './stazione-saxner.js'
+import { colonne, condotta, corsie as corsieVere, nomeFianchi, portaleSaxner, scarichiCasetta, scarichiCasotto, traviUscita, vera, pedana, cartelliFila, casettaVissuta, casottoVissuto } from './stazione-saxner.js'
 import { bilancieri, cisterna, coltre, ghiaccioli, gronda, ipe, liscio, montaGuscio, officina, parcheggio, pavimento, portale as portaleDiFerro, rivesti } from './finiture.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -445,7 +445,7 @@ function imbarco(C, posti, { zN = 7.4, zC = 9.4, xc = -DIST } = {}) {
   C.add([[scatola(w + 1.2, 0.2, 1.6), xc, -0.04, zN + 1.05]], C.nero, false) // il tappeto di gomma prima del nastro
   varchiSeggiovia(C, xc, zC, Math.max(3, Math.min(8, posti)))
   totem(C, xc + (w + 0.8) / 2 + 0.8, zC + 0.4)
-  if (C.vera) corsieVere(C, [xc - (w + 0.8) / 2, xc, xc + (w + 0.8) / 2], zC + 2, zC + 6)
+  if (C.vera) { pedana(C, { xc, w, z0, zN }); corsieVere(C, [xc - (w + 0.8) / 2, xc, xc + (w + 0.8) / 2], zC + 2, zC + 6) }
   const corsie = []; if (!C.vera) for (const x of [xc - (w + 0.8) / 2, xc, xc + (w + 0.8) / 2]) { const q = (z, h) => [x, C.suolo(x, z) + h, z]; corsie.push([gomiti([q(zC + 2.0, 0.95), q(zC + 4, 0.95), q(zC + 6, 0.95)], 0.024, 0.1, 6)]); for (const z of [zC + 2.0, zC + 4, zC + 6]) { corsie.push([asta(q(z, -0.3), q(z, 0.95), 0.024, 6)]); C.piede(x, z, 0.1, 0.1) } }
   if (corsie.length) C.minuto(corsie, C.rosso, true)
   C.coda = [[xc - w * 0.32, zC + 1.0], [xc + w * 0.1, zC + 0.9], [xc - w * 0.12, zC + 2.9], [xc + w * 0.33, zC + 2.6], [xc - w * 0.35, zC + 4.6], [xc + w * 0.2, zC + 4.9]]
@@ -504,7 +504,7 @@ function casotto(C, x, z, { stile = 'pannelli', w = 2.5, d = 3.4, h = 2.75, fasc
   { // vetri sottili sui tre lati e dentro la cabina di comando: pavimento, banco coi quadri accesi, sedia, armadio, lampada
     const y = h / 2 + 0.36, hv = h - 1.3
     C.add([[scatola(0.03, hv, d - 0.1), ...P(l0 * (w / 2 - 0.05), y, 0)], [scatola(w - 0.2, hv, 0.03), ...P(0, y, d / 2 - 0.05)], [scatola(w - 0.2, hv, 0.03), ...P(0, y, -d / 2 + 0.05)]], C.limpido, false)
-    C.add([[scatola(w - 0.2, 0.04, d - 0.2), ...P(0, 1.1, 0)], [scatola(0.03, hv, d - 0.2), ...P(-l0 * (w / 2 - 0.12), y, 0)], [scatola(w - 0.2, 0.03, d - 0.2), ...P(0, h - 0.36, 0)]], stile === 'legno' ? C.larice3 : C.intonaco, false)
+    C.add([[scatola(w - 0.2, 0.04, d - 0.2), ...P(0, 1.094, 0)], [scatola(0.03, hv, d - 0.2), ...P(-l0 * (w / 2 - 0.12), y, 0)], [scatola(w - 0.2, 0.03, d - 0.2), ...P(0, h - 0.36, 0)]], stile === 'legno' ? C.larice3 : C.intonaco, false)
     // dentro ci si lavora: banco d'angolo col pulpito inclinato, due schermi, tasti a fungo, telefono, sedia girevole, armadio elettrico, giacca al gancio
     const D = C.dentro, bx = l0 * (w / 2 - 0.42), Q = (u, v, yy, ...g) => [x + u, s + yy, z + v, ...g], nero = [], legno = [], chiari = [], sf = []
     legno.push([scatola(0.56, 0.045, d * 0.72), ...Q(bx, 0, 1.33)], [scatola(0.03, 0.2, d * 0.7), ...Q(bx - l0 * 0.26, 0, 1.22)])

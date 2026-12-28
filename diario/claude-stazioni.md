@@ -75,3 +75,5 @@ Da guardare nelle foto del Mac: niente di questo è ancora visto in partita.
 - **Corsie**: 540 arrivi in Node con la classe `Barriere` vera, sci e tavola: nessuna caduta sotto i 15 km/h, nessun attraversamento, 108 cadute a 45 km/h.
 - **Costo** in Node: media 234.998 triangoli, ultra 267.970, 22 chiamate.
 - `spigolo-stazioni.mjs` ha dieci viste `vero-*` nel gioco intero; il giro fallisce se il livello non è quello chiesto.
+- **Tornelli, cassa, casotto**: tolte tutte le facce coincidenti di colore diverso (erano 14 gruppi sui pannelli e sulla cassa); bande più staccate dal pannello. Vale per tutte le stazioni. Restano alcune facce di testa coincidenti nella sala macchine, in alto e al buio.
+- **Pedana d'imbarco** di Saxner: scivoli di gomma fino alla neve, pettini, bulloni, bordo giallo, gomma a coste. Tetto della prova alzato a 236.000 e 271.000 triangoli per questo pezzo.

@@ -35,7 +35,7 @@ const NEVE = [
 ]
 const suolo = (a, b) => { const u = Math.min(14.999, Math.max(0, (a + 14) / 2)), v = Math.min(22.999, Math.max(0, (b + 16) / 2)), i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j; return (NEVE[j][i] * (1 - f) + NEVE[j][i + 1] * f) * (1 - g) + (NEVE[j + 1][i] * (1 - f) + NEVE[j + 1][i + 1] * f) * g }
 // Com'era prima di questo lavoro (commit 2c4c3504), stesso suolo: [triangoli, chiamate].
-const PRIMA = { media: [187980, 33], ultra: [198446, 33] }, TETTO = { media: 235000, ultra: 268000 }
+const PRIMA = { media: [187980, 33], ultra: [198446, 33] }, TETTO = { media: 236000, ultra: 271000 }
 
 const { metti } = await import('../src/qualita.js'), { Tubi } = await import('../src/tubi-stazione.js'), { zone } = await import('../src/cartelli-stazione.js'), { stazione } = await import('../src/stazioni.js')
 const V = (...p) => new THREE.Vector3(...p), chiave = (p, i) => { let s = ''; for (let k = 0; k < 3; k++) s += Math.round((p[i + k] + p[i + 3 + k] + p[i + 6 + k]) * 3000) + ','; return s }

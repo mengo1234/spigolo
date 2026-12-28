@@ -80,6 +80,30 @@ export function cartelliFila(C) {
   }
 }
 
+/** La pedana del nastro finita ai bordi: scivoli di gomma che scendono sulla neve invece di un gradino, pettini d'alluminio dove la gomma gira
+ *  sul rullo, bulloni sui profili, gomma a coste davanti. w: larghezza del nastro; z0, zN: i due capi. */
+export function pedana(C, { xc, w, z0, zN }) {
+  const GOMMA = { k: 'opacoD', c: 0x20252a }, COSTE = { k: 'opacoD', c: 0x31373d }, GIALLO = { k: 'opacoD', c: 0xd9a514 }, ALLU = { k: 'metalloD', c: 0xaab2b9 }
+  // uno scivolo: dal bordo alto [a, b] scende di fianco per `sporge`, col piede sotto la neve
+  const scivoli = [], scivolo = (ax, az, bx, bz, y, nx, nz, sporge) => {
+    const n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 1.2)), g = new THREE.BufferGeometry(), pos = []
+    for (let k = 0; k < n; k++) { const q = [k / n, (k + 1) / n].map((t) => { const x = ax + (bx - ax) * t, z = az + (bz - az) * t; return [[x, y, z], [x + nx * sporge, Math.min(y - 0.05, C.suolo(x + nx * sporge, z + nz * sporge) - 0.03), z + nz * sporge]] }); pos.push(...q[0][0], ...q[0][1], ...q[1][0], ...q[1][0], ...q[0][1], ...q[1][1]) }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) { for (let i = 0; i < pos.length; i += 9) for (let k = 0; k < 3; k++) [pos[i + 3 + k], pos[i + 6 + k]] = [pos[i + 6 + k], pos[i + 3 + k]]; g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals() }
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); scivoli.push([g])
+  }
+  const X = w / 2 + 0.35, a = z0 - 0.25, b = zN + 0.25, M = (w + 1.2) / 2, d = zN + 1.85
+  for (const l of [-1, 1]) scivolo(xc + l * X, a, xc + l * X, b, 0.0995, l, 0, 0.34); for (const l of [-1, 1]) scivolo(xc + l * M, b, xc + l * M, d, 0.0595, l, 0, 0.26); scivolo(xc - M, d, xc + M, d, 0.0595, 0, 1, 0.3); scivolo(xc - X, a, xc + X, a, 0.0995, 0, -1, 0.34)
+  // gli angoli fra uno scivolo e l'altro: un triangolo dallo spigolo ai due piedi
+  const angolo = (x, z, y, lx, lz, sx, sz) => { const piede = (u, v) => [u, Math.min(y - 0.05, C.suolo(u, v) - 0.03), v], q = [piede(x + lx * sx, z), piede(x, z + lz * sz)], g = new THREE.BufferGeometry(); if (lx * lz > 0) q.reverse(); g.setAttribute('position', new THREE.Float32BufferAttribute([x, y, z, ...q[0], ...q[1]], 3)); g.computeVertexNormals(); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(6), 2)); scivoli.push([g]) }
+  for (const l of [-1, 1]) { angolo(xc + l * M, d, 0.0595, l, 1, 0.26, 0.3); angolo(xc + l * X, a, 0.0995, l, -1, 0.34, 0.34) }
+  C.add(scivoli, GOMMA, false)
+  const ferro = [], bulloni = [], giallo = [], coste = []
+  for (const l of [-1, 1]) { giallo.push([box(0.055, 0.006, zN - z0 + 0.3), xc + l * (w / 2 + 0.16), 0.103, (z0 + zN) / 2]); if (fine()) for (let z = z0 + 0.2; z < zN; z += 0.8) bulloni.push([new THREE.CylinderGeometry(0.013, 0.013, 0.008, 6), xc + l * (w / 2 + 0.05), 0.154, z]) }
+  for (const [z, v] of [[z0, -1], [zN, 1]]) { ferro.push([box(w, 0.012, 0.13), xc, 0.128, z + v * 0.085]); if (fine()) for (let u = -w / 2 + 0.03; u < w / 2; u += 0.06) ferro.push([box(0.022, 0.006, 0.05), xc + u, 0.133, z - v * 0.002]); if (fine()) for (let u = -w / 2 + 0.15; u < w / 2; u += 0.6) bulloni.push([new THREE.CylinderGeometry(0.011, 0.011, 0.006, 6), xc + u, 0.137, z + v * 0.11]) }
+  for (let z = b + 0.1; z < d - 0.04; z += fine() ? 0.085 : 0.17) coste.push([box(2 * M - 0.12, 0.012, 0.032), xc, 0.063, z])
+  C.minuto(ferro, ALLU); C.minuto(bulloni, STAFFA); C.minuto(giallo, GIALLO); C.minuto(coste, COSTE)
+}
+
 /** Le travi della rulliera in un pezzo, coi giunti a flangia, e il palo in mezzo sulla sua piastra. */
 export function traviUscita(C, da, a, tinta) {
   const { T } = C.vera, n = 4
