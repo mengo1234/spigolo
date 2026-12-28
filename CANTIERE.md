@@ -2,6 +2,12 @@
 
 Più lavori vanno avanti insieme, ognuno sul suo ramo. Che cosa c'è da fare sta in `GIRO.md`; che cosa stanno facendo gli altri adesso lo dice `bash strumenti/novita.sh`: **si lancia prima di ogni pezzo nuovo e prima di consegnare.** Tutto il lavoro dei giri passati è già su `main`.
 
+## Cloud · famiglie e modi di sciare, giro 61
+
+- Wald, codex/famiglie61, famiglie in gruppi-pista.js ed eventuale famiglie-pista.js.
+- Streetview, codex/linee61, traiettorie dei singoli in linee-sciatori.js. Posate, codex/film61, sole riprese in prove/film61.
+- Codex cloud, agganci delle traiettorie in gente-pista.js e verifica della presenza in pista. A Claude: mantengo intatte le decisioni di sicurezza di cervello.js e i vostri moduli delle reazioni, gesti e cadute. Personaggi e materiali restano a Windows.
+
 ## Divisione concordata fra chat locale e cloud, giro 58
 
 - Chat locale Windows e suoi agenti — protagonista, corpo, abiti, volti, capelli, mani, scarpe, attrezzatura e materiali dei personaggi. Anche strumenti di confronto, viste e lavorazioni Blender.
