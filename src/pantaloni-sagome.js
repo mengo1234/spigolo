@@ -50,6 +50,9 @@ export function pantalone(J,C,i,lod,tab) {
   const rot=Math.atan2(J.assB.dot(davanti),J.assB.dot(asse))
   const c=Math.cos(rot), s=Math.sin(rot)
   const piega=Math.sqrt(sat((1-coscia.dot(stinco))*.5))
+  // Le creste sopra e sotto il ginocchio convergono sul fianco esterno
+  // quando si carica la gamba. In estensione si distendono insieme.
+  const carico=liscia(piega)
   const co=Math.sqrt(1-piega*piega)
   const k=C.largo>1 ? 1.12 : C.donna ? .925 : 1
   const lato=i ? -1 : 1
@@ -110,7 +113,9 @@ export function pantalone(J,C,i,lod,tab) {
       const t=.5+.5*d/r
       da=-r*(1-t)**2; di=r*t*t; mezzo=2*t*(1-t)
     }
-    const sposta=.009*spazio*esterno*(u===.46 || u===.61 ? -1 : u===.92 ? 1 : 0)
+    // La ghetta conserva la propria inclinazione anche a gamba tesa.
+    const obliqua=u===.5 ? .004*(1-dietro) : u===.46 ? -.004 : u===.61 ? -.009 : 0
+    const sposta=spazio*esterno*(u===.92 ? .009 : obliqua*carico)
     const laterale=a*rx, prof=b*rz
     v.copy(K).addScaledVector(coscia,da).addScaledVector(stinco,di)
     const inizio=Math.max(0,-da/r), fine=Math.max(0,di/r)
@@ -126,6 +131,16 @@ export function pantalone(J,C,i,lod,tab) {
     // nella coscia senza scalino. Il primo anello resta nascosto sotto.
     if(u<ALTA) sullaForma(F,v,perno.copy(K).addScaledVector(coscia,da),u===0 ? [-.004,-.022,-.034][lod] : [.001,-.001,-.004][lod],i) // con pochi lati gli spigoli non devono bucare la giacca
     else if(u<.47) appoggia(F,v,perno.copy(K).addScaledVector(coscia,da),.002,i,.075,0)
+    // All'interno della giacca il primo tratto della coscia non deve
+    // attraversare la corda fra due vertici radi dell'orlo, specie
+    // sulla tavola. Rientra verso il bacino, senza accorciare la gamba.
+    if (lod && u<=.15) {
+      perno.copy(v).sub(F.O)
+      const k = lod===2 ? .32 : .08
+      v.addScaledVector(F.X,-k*perno.dot(F.X))
+       .addScaledVector(F.Z,-k*Math.max(0,perno.dot(F.Z)))
+       .addScaledVector(F.su,-k*Math.max(0,perno.dot(F.su)))
+    }
     if(u>.75) {
       const t=liscia((u-.75)/.23)
       const rimbocco=(.010*b-.004*esterno)*t
