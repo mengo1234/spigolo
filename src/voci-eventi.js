@@ -1,5 +1,6 @@
 import { vivo as mondo } from './vivo.js'
 import { SuoniMontagna } from './montagna-suoni.js'
+import { Colonna } from './colonna.js'
 
 // Gli eventi arrivano dal gioco anche se il banco e le pattuglie non sono
 // visibili. Una discesa del livello di ricerca non fa chiamare altri rinforzi.
@@ -10,6 +11,7 @@ export function ascoltaEventi(voce, vivo = mondo) {
   const suoni = voce.suono && new SuoniMontagna(voce.suono, () => { const e = voce.camera?.matrixWorld?.elements; return e && { x:e[12], y:e[13], z:e[14], destra:[e[0], e[2]] } })
   const via = [
     ...(suoni ? [suoni.ascolta(vivo)] : []),
+    ...(voce.suono ? [(voce.colonna = new Colonna(voce.suono)).ascolta(vivo)] : []),
     vivo.su('fumetto', ({n,testo}) => {
       if (voce.accesa && !voce.ora) voce.vicine.fumetto(n, testo)
     }),
