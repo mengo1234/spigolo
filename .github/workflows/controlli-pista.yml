@@ -1,0 +1,39 @@
+name: Controllo degli sciatori in pista
+on:
+  push:
+    branches: ['codex/mac-raccordi56']
+permissions:
+  contents: read
+jobs:
+  pista:
+    runs-on: macos-latest
+    timeout-minutes: 35
+    env:
+      PORTA: 5410
+      ANGOLO: metal
+      CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+      PASSO_FISSO: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          npm ci --no-audit --no-fund
+          mkdir -p resoconto
+          npx vite --port 5410 --strictPort >resoconto/vite.log 2>&1 &
+          for n in {1..30}; do curl -fsS http://127.0.0.1:5410/ >/dev/null 2>&1 && break; sleep 1; done
+          esito=0
+          node prove/comandi.mjs menu >resoconto/menu.log 2>&1 || esito=1
+          node prove/avventura.mjs >resoconto/avventura.log 2>&1 || esito=1
+          node prove/fiato.mjs >resoconto/fiato.log 2>&1 || esito=1
+          node prove/salite.mjs >resoconto/salite.log 2>&1 || esito=1
+          for f in resoconto/*.log; do tail -5 "$f" |cut -c1-144;done
+          exit "$esito"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: controlli-pista
+          path: resoconto
