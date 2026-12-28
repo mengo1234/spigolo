@@ -65,12 +65,12 @@ export function leggi(vertici, punti) {
 }
 /** Tutti i nomi suoi prendono un marchio; quelli in comune no. */
 export function marca(testo, k, comuni) {
-  const T = testo.match(PEZZI), strutture = new Set(); let out = '', prima = '', dentro = 0, attesa = false
+  const T = testo.match(PEZZI), macro = new Set([...testo.matchAll(/^#define (\w+)/gm)].map((m) => m[1])), strutture = new Set(); let out = '', prima = '', dentro = 0, attesa = false
   for (const t of T) {
     if (NOME.test(t)) {
       if (attesa === 'nome') { strutture.add(t); attesa = 'graffa' }
       if (t === 'struct') attesa = 'nome'
-      const campo = prima === '.' || (dentro && !strutture.has(t) && attesa === false && t !== t.toUpperCase())
+      const campo = prima === '.' || (dentro && !strutture.has(t) && attesa === false && !macro.has(t)) // dentro una struttura restano com'erano i nomi dei campi, non le misure scritte coi #define
       out += fissa(t) || campo || comuni.has(t) ? t : `${t}zq${k}`
     } else { out += t; if (t === '{') { if (attesa) { dentro = 1; attesa = false } else if (dentro) dentro++ } else if (t === '}' && dentro) dentro-- }
     if (!/^\s/.test(t)) prima = t
