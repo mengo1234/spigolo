@@ -4007,7 +4007,13 @@ uniform float uFine, uPixel;
 			vec3 v = mix( c, vec3( l ), .03 + .11 * smoothstep( .62, 1.0, sa ) * smoothstep( .05, .4, mx ) ); v = min( v, vec3( 1.0 ) ) * .86 + .014;
 			#ifndef CHIOMA
 			if ( vicino > 0.0 && uFine > .5 ) { // la polvere, le colature e il sole di anni: niente superfici uguali da un capo all'altro
-				vec2 q = abs( N.y ) > .7 ? P.xz : vec2( abs( N.x ) > abs( N.z ) ? P.z : P.x, P.y );
+				#ifdef MOSSO
+					// La patina si muove col pezzo. Proiezione obliqua della posa di riposo:
+					// un metro lungo ciascuno dei tre assi resta un metro sulla trama.
+					vec2 q = vPosa.xy + vPosa.z * vec2( .70710678, -.70710678 );
+				#else
+					vec2 q = abs( N.y ) > .7 ? P.xz : vec2( abs( N.x ) > abs( N.z ) ? P.z : P.x, P.y );
+				#endif
 				vec4 g = texture2D( uPolvere, q * .37 ), h = texture2D( uPolvere, q * vec2( 1.9, .16 ) + .31 );
 				float verticale = 1.0 - smoothstep( .3, .6, abs( N.y ) );
 				v *= 1.0 + vicino * ( ( g.r - .5 ) * .10 + ( g.b - .5 ) * .07 - verticale * smoothstep( .56, .80, h.g ) * .02 );
