@@ -86,6 +86,7 @@ export class Scena {
   }
 
   // ───────── Qualità (src/qualita.js decide, qui si applica)
+  get conFinitura() { return !!passate(qualita.ora) }
   get nomeQualita() { return qualita.livello }
   misure() { const T = TACCHE[this.regola.tacca]; return misura({ Q: LIVELLI[T.nome], k: T.k, dpr: devicePixelRatio, w: innerWidth, h: innerHeight, telefono: this.macchina.telefono, risoluzione: this.risoluzione, upscaling: this.ingrandita ? this.ingrandisce : 'spento', stretta: this.respiro.stretta, lato: Math.min(8192, this.macchina.trama) }) }
   finezza() { return this.misure().disegna }
@@ -375,6 +376,9 @@ export class Scena {
     const fuori = this.modo === 'libero', s = fuori ? this.ap.scena : this.s, r = this.r, L = LUCE, Q = qualita.ora
     L.uInsieme.value = L.uPresa.value.x = fuori ? 1 : 0; r.toneMappingExposure = fuori ? this.ap.cielo.esposizione * (this.ap.cielo.occhio ?? 1) : 0.76; L.uEspo.value = r.toneMappingExposure; r.toneMappingExposure *= this.chiaro // la luminosità scelta da chi gioca
     const N = this.nitida, grande = !!N.foto; if (grande) { L.uSchermo.value.set(N.w, N.h); if (this.eraFuori !== fuori) N.vale = false; this.eraFuori = fuori } else r.getDrawingBufferSize(L.uSchermo.value)
+    N.prima = !!this.contrastoPrima
+    this.finitura.incidi = N.prima || N.filo < .5 ? 0 : N.filo > 1 ? .86 : .52
+    L.uPassoStampa.value = grande && N.tempo && !N.prima ? Math.min(.42, 1 - N.w / N.W) : 0
     L.uScarto.value = grande && N.tempo ? Math.log2(N.w / N.W) : 0
     if (fuori && !((this.conta = (this.conta ?? 0) + 1) & 31)) { senzaPiede(this.tu.gruppo); primaDelCoperchio(this.tu.gruppo) } // sci, tavola e bastoncini arrivano quando sono pronti: la neve del posto non gli si attacca
     if (fuori) this.ap.ombre.alleggerisci(r)

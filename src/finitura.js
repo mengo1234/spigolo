@@ -1,6 +1,7 @@
 // La finitura da macchina fotografica, solo dove la scheda grafica ha margine: ombra negli angoli e dove le cose toccano la neve,
 // raggi sullo schermo (la luce che rimbalza da una cosa all'altra col suo colore, l'ombra sottile verso il sole), bagliore, raggi di sole e, in seggiovia, lo sfondo sfocato. Tutto nello stesso fotogramma: nessun ritardo fra il corpo e lo sciatore.
 // La scena si disegna sempre con gli stessi programmi (alta gamma o no lo dice un numero, `uLineare`): passare da un livello all'altro non ricompila niente.
+import { DETTAGLIO } from './contrasto-locale.js'
 import * as THREE from 'three'
 import { LUCE } from './luce.js'
 
@@ -107,10 +108,12 @@ export class Finitura {
       void main(){ vec2 d=(uSoleQui.xy-v)/uGiri; float s=${CASO}; vec2 p=v+d*s; vec3 t=vec3(0.); float k=1.;
         float cala=exp(-1.289/uGiri); for(int i=0;i<28;i++){ if(float(i)>=uGiri) break; t+=step(.99999,texture2D(tFondo,p).r)*min(texture2D(tDa,p).rgb,vec3(5.))*k; k*=cala; p+=d; } gl_FragColor=vec4(t/uGiri*uSoleQui.z,1.); }`)
     // ───── tutto insieme
-    this.mFine = passata({ tFoto: u(null), tFondo: fondo, tAngoli: u(nero), tRimbalzo: u(nero), uRimbalza: u(new THREE.Vector4()) /* un punto della carta, quanta luce torna, quanta ombra sottile */, tBagliore: u(nero), tRaggi: u(nero), tSpecchi: u(nero), uSpecchi: u(0), uLente: lente, uQuanto: u(new THREE.Vector4()), uFuoco: u(new THREE.Vector2()), uPunto: V2(), uPasso: V2(), uGrigio: LUCE.uGrigio }, /* glsl */`uniform float uGrigio; uniform float uSpecchi; uniform sampler2D tFoto,tAngoli,tRimbalzo,tBagliore,tRaggi,tSpecchi; uniform vec4 uQuanto, uRimbalza; uniform vec2 uFuoco,uPunto,uPasso; ${PROFONDITA}
+    this.mFine = passata({ uIncidi: u(0), tFoto: u(null), tFondo: fondo, tAngoli: u(nero), tRimbalzo: u(nero), uRimbalza: u(new THREE.Vector4()) /* un punto della carta, quanta luce torna, quanta ombra sottile */, tBagliore: u(nero), tRaggi: u(nero), tSpecchi: u(nero), uSpecchi: u(0), uLente: lente, uQuanto: u(new THREE.Vector4()), uFuoco: u(new THREE.Vector2()), uPunto: V2(), uPasso: V2(), uGrigio: LUCE.uGrigio }, /* glsl */`uniform float uGrigio; uniform float uSpecchi; uniform sampler2D tFoto,tAngoli,tRimbalzo,tBagliore,tRaggi,tSpecchi; uniform vec4 uQuanto, uRimbalza; uniform vec2 uFuoco,uPunto,uPasso; ${PROFONDITA}
+      ${DETTAGLIO}
       float cerchio(float z){ return clamp(abs(1./uFuoco.x-1./z)*uFuoco.x*uFuoco.y,0.,1.); }
       float m(vec4 t){ return (t.g*255.+t.b)*.5; }
       void main(){ vec4 foto=texture2D(tFoto,v); vec3 c=sano(foto.rgb,60.); float d=metri(v);
+        if(uIncidi>0.) c=incidi(c);
         if(uSpecchi>0. && foto.a<.975){ vec4 q=texture2D(tSpecchi,v); if(q.a>.004){ vec3 h=q.rgb/q.a; float k=(1.-foto.a)*min(1.,q.a)*uSpecchi; c=uQuanto.w>.5?mix(c,h,k):sqrt(mix(c*c,h*h,k)); } }
         if(uFuoco.x>0.){ float r=cerchio(d), w=1., g=${CASO}*6.2832;
           for(int k=1;k<30;k++){ float a=float(k)*2.39996+g, l=sqrt(float(k)/30.); vec2 p=v+vec2(cos(a),sin(a))*l*uPasso*11.; float zp=metri(p), rp=zp>d ? min(cerchio(zp),r) : cerchio(zp); float q=smoothstep(l-.12,l+.05,rp); c+=sano(texture2D(tFoto,p).rgb,12.)*q; w+=q; } c/=w; }
@@ -190,6 +193,7 @@ export class Finitura {
       q.uGiri.value = Q.raggi < 1 ? 14 : 28; const forza = z > 0.1 ? 0.05 * Q.raggi * (1 - LISCIO(Math.max(Math.abs(x), Math.abs(y)), 0.9, 1.7)) : 0
       if (forza > 0) { q.uSoleQui.value.set(x * 0.5 + 0.5, y * 0.5 + 0.5, forza); this.da.value = this.giu[0].texture; this.fai(this.mRaggi, this.raggi); F.tRaggi.value = this.raggi.texture; F.uQuanto.value.z = 1 }
     }
+    F.uIncidi.value = dove || fuoco || !aperto ? 0 : (this.incidi ?? 0)
     F.uFuoco.value.set(Q.sfocato ? fuoco : 0, 0.9 * Q.sfocato); F.uPasso.value.set(this.h / this.w / 1000, 1 / 1000)
     this.fai(this.mFine, dove); r.shadowMap.autoUpdate = S; r.info.autoReset = info
   }
