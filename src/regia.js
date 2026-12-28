@@ -22,7 +22,8 @@ export class Regia {
     if (this.radio) this.radio = null; this.box.classList.remove('radio')
     if (D.riga && D.riga !== this.nuova) {
       const riga = this.nuova = D.riga, C = D.persone[riga.chi]
-      const interprete = C?.chi.id
+      // Bomba è chi gioca: parla ma non ha una comparsa in scena
+      const interprete = C?.chi.id ?? (riga.chi === 'bomba' ? 'bomba' : undefined)
       const testo = voce?.sottotitolo?.(interprete, riga) ?? riga.testo
       if (testo) this.scrivi({ ...riga, testo }, C?.chi.tinta)
       if (riga.voce) this.parla(riga.suona, { ...riga.voce, detto:C?.detto, interprete }, voce)
