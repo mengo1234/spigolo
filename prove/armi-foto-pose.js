@@ -12,6 +12,16 @@ export async function FOTO(nomi) {
     async mira() { for (const id of ['caccia', 'doppietta', 'biathlon', 'neve']) { await dai(id); comando('mira', true, { dx: 0, dy: 0 }); giri(1.2, null, true); await salva(`mira-${id}`, tu([1.8, 1.5, -1.2], [0, 1.2, -0.4], 40)); await salva(`mira-${id}-s`, tu([-1.7, 1.5, -1.5], [0, 1.15, -0.4], 44)); if (id === 'caccia') { scena.salta = false; giri(0.5, null, true); await salva('mira-gioco', foto()) } comando('mira', false) } },
     async tavola() { d.attrezzo = 'tavola'; d.guardia ??= 1; for (const id of ['caccia', 'neve']) { await dai(id); giri(1, null, true); await salva(`tavola-schiena-${id}`, tu([-1.6, 1.5, 2.2])); comando('mira', true, { dx: 0, dy: 0 }); giri(1.2, null, true); await salva(`tavola-mira-${id}`, tu([-1.6, 1.4, -2.0])); await salva(`tavola-lato-${id}`, tu([2.2, 1.4, 0.2])); comando('mira', false); giri(0.6, null, true) } d.attrezzo = 'sci' },
     async sparo() { for (const id of ['caccia', 'doppietta', 'neve']) { await dai(id); comando('mira', true, { dx: 0, dy: 0 }); giri(1.2, null, true); comando('spara', true); giri(0.04, null, true); await salva(`sparo-${id}`, tu([1.9, 1.5, -1.6], [0, 1.2, -0.7], 50)); giri(0.16, null, true); await salva(`sparo-${id}-dopo`, tu([1.9, 1.5, -1.6], [0, 1.2, -0.5], 46)); comando('spara', false); comando('mira', false) } },
+    /** Lo sparo fotogramma per fotogramma: la bocca da vicino, la vista di chi gioca, il colpo che arriva addosso, nella neve e nel legno. */
+    async colpo() {
+      await pronto(); const fermo = () => { d.v = 0 }
+      for (const id of ['caccia', 'doppietta', 'biathlon']) {
+        togliGente(); await dai(id); d.v = 0; const n = persona(T, id === 'doppietta' ? 9 : 14, 0, 0); if (n) { n.yaw = Math.atan2(-T.tx, -T.tz); S.gente.posa(n, n.x, n.z, n.yaw); await vero(n) } scena.salta = true; comando('mira', true, { dx: 0, dy: 0 }); giri(1.4, fermo, true)
+        const bocca = () => tu([1.5, 1.45, -1.9], [0.1, 1.35, -1.25], 48), addosso = () => foto({ x: n.x, z: n.z, r: T.rotta, da: [2.3, 1.5, 0.5], a: [0, 1.15, -0.45], fov: 52 }); comando('spara', true); let k = 0; for (let i = 0; i < 12 && z.armi.colpoN === (this.nn ?? 0); i++) giri(1 / 60, fermo, true); this.nn = z.armi.colpoN; comando('spara', false)
+        for (const [i, t] of [0, 1, 2, 4, 8, 16, 34].entries()) { for (; k < t; k++) giri(1 / 60, fermo, true); await salva(`colpo-${id}-bocca-${i}`, bocca()); await salva(`colpo-${id}-gioco-${i}`, foto()); if (n) await salva(`colpo-${id}-addosso-${i}`, addosso()) }
+        comando('mira', false); giri(3.5, fermo, true); if (n) await salva(`colpo-${id}-neve`, foto({ x: n.x, z: n.z, r: T.rotta, da: [1.6, 2.6, 1.6], a: [0, 0, -1], fov: 58 }))
+      }
+    },
     /** Un colpo in pista: la persona ferma, poi quella che scia veloce; caduta, scivolata, sangue. */
     async caduta() {
       await dai('caccia'); await pronto(); const n = persona(T, 16, 1.5, 0), q = (k) => foto({ x: n.x, z: n.z, r: T.rotta, da: [2.4, 1.7, -2.6], a: [0, 0.75, 0], fov: 46 }).length && salva(k, foto({ x: n.x, z: n.z, r: T.rotta, da: [2.4, 1.7, -2.6], a: [0, 0.75, 0], fov: 46 })); giri(0.3, null, true)

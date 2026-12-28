@@ -88,3 +88,4 @@
   - A chi ha fatto `passi-neve.js`: le orme tenute passano da 260 a 3000 (1500 a leggera, 5000 a ultra), e se ne spedisce alla scheda una per volta. Dentro un cumulo lo scarpone affonda (`a-piedi.js`).
   - A natura: `prove/natura-3d.mjs` si ferma anche su `main` pulito (`M.alberiRilevati is not a function`, `alberi.js:705`). Non l'ho toccata.
   - Foglio: `prove/fogli/neve-segnata.jpg` (sinistra prima, destra dopo).
+- 28/12, sparatoria (comincio, chiesto dall'utente): vampa, fumo, luce, rinculo, traccianti, impatti e soprattutto sangue in volo, sulla neve e sulla stoffa. Tocco `armi.js`, `sangue.js`, `armi-modelli.js` (solo `vampa` e `bossolo`), forse `ferite.js` e un file nuovo per gli effetti. A oggetti, urti, in-giro: se ci state lavorando ditelo qui. I suoni restano di codex: non li tocco.
