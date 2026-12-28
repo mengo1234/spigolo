@@ -165,7 +165,8 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
       #ifdef SERIE
         varying vec4 vTaglio; varying float vFibra; float rotto_=0., dentro_=0.; float fibra_(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
       #endif
-      vec4 gr; float nevosa; vec2 incisa; int so;
+      vec4 gr; float nevosa; vec2 incisa; int so; vec3 schermo_=vec3(0.);
+      #define SCHERMO schermo_
       #ifdef ADDOSSO
         uniform vec4 uIncrosta; varying vec3 vLoc, vLn; float crosta_=0., alta_=0.;
       #endif`)
@@ -226,7 +227,7 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
         #endif
       }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(gr.a,.82,nevosa);')
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=METALLO[so]*(1.-nevosa); if(so==12&&gr.b<uSbuccia) metalnessFactor=.6*(1.-nevosa);')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=METALLO[so]*(1.-nevosa); if(so==12&&gr.b<uSbuccia) metalnessFactor=.6*(1.-nevosa); if(so==14&&vSo<15.5){ metalnessFactor=0.; roughnessFactor=max(roughnessFactor,.55); }')
       .replace('#include <normal_fragment_maps>', `
       #ifdef ADDOSSO
       { vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition), a0=cross(q1,normal), a1=cross(normal,q0); float det=dot(q0,a0), lontano=length(q0)+length(q1); // la crosta ha uno spessore: due centimetri che prendono luce sull'orlo
@@ -240,7 +241,7 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
       { vec3 V=normalize(cameraPosition-vPm), nm=normalize(vNm)*(gl_FrontFacing?1.:-1.); float sole=dot(nm,uSoleM);
         totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.9,.75)*PASSA[so]*(1.-nevosa)*max(0.,-sole)*1.5;                         // il telo in controluce si accende
         if(so==10) totalEmissiveRadiance+=diffuseColor.rgb*(.06+.75*pow(max(0.,dot(V,uSoleM)),5.)*step(0.,sole))*(1.-nevosa);     // la pellicola rimanda il sole a chi ce l'ha alle spalle
-        if(so==14) totalEmissiveRadiance+=diffuseColor.rgb*.22*uForte; }`)
+        if(so==14){ totalEmissiveRadiance+=diffuseColor.rgb*.22*uForte; if(vSo<15.5) schermo_=diffuseColor.rgb*(1.-nevosa)*.85; } }   // l'oro stampato è un tabellone a led`)
   }
   m.customProgramCacheKey = () => `sostanza${chiave}${ARREDO.sfuma}${ARREDO.nitide}`; if (!addosso) materiali.set(chiave, m); return m
 }

@@ -225,6 +225,9 @@ const prima = (ru, me) => /* glsl */`
 		#else
 			totalEmissiveRadiance *= max( totalEmissiveRadiance.r, totalEmissiveRadiance.g ) > .9 ? uGiorno.y : uGiorno.x;
 		#endif
+		#ifdef SCHERMO // un pannello a led: di notte fa luce sua, qualunque sia la neve attorno
+			totalEmissiveRadiance += SCHERMO * uGiorno.w;
+		#endif
 	}
 #endif
 `
