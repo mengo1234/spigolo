@@ -1,0 +1,9 @@
+# Sciatrice turchese nel mondo libero
+
+Base origin/main 4f857d66. Confronto della foto fornita con le 997 combinazioni di folla.js. L’unico vestito corrispondente è 217, cioè 43 × 5 + 2. La corporatura effettiva di pista è 2 con coda, diversa dal campo corpo del vestito generico. Giacca e guanti #00a3a8, spalle #14181f, fantasia 3, pantaloni #4b5320, casco #8fcf2a, capelli #3a2416, sci brace e scarponi s-cresta.
+
+Solo copione e diario. Controllati novità, PR, sovrapposizioni e rami Claude recenti. Su Windows passano node --check prove/mondo-turchese.mjs, node prove/mondo-turchese.mjs e bash -n prove/mondo-foto-turchese.sh. Nessun avvio locale del gioco, build o workflow.
+
+Sul ramo NPC con il workflow e prove/mondo-video.mjs di codex/mondo-mac-giocatore usare tema turchese. Il workflow serve prima e dopo separatamente e chiama lo stesso script Bash dalla copia dopo. Avvio giretto, Ultra senza ingrandimento, sereno a mezzogiorno. Prima pista oltre 500 m, progressiva 200. Si isola la sciatrice 43 di S.gente e si attende il corpo vicino. Posa e vestizione usano i metodi del gioco. Percorso e comandi di curva sono prestabiliti, senza decisioni autonome della folla. La foto identifica il completo, non la pista né la posizione originale.
+
+In prove/uscite/mondo cercare le viste posteriori turchese a 2, 4, 8 e 20 m dal centro figura a 85 cm sopra il riferimento degli sci. Campo verticale 58 gradi. Inseguimento a 4 m per una S di 27 m in tre secondi, 181 quadri compresi gli estremi. Cinque JPEG del moto per base e confronto turchese.ivf. I JSON devono coincidere per identità, pista, tela, punti di mira e camere. Controllare sul Mac casco e coda, spalle e vita, attacco dei bastoni alle mani, pantaloni e scarponi nelle due curve e leggibilità a distanza. Riprese e riscontro visivo ancora da eseguire a cura del coordinatore.
