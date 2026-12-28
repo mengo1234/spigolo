@@ -33,3 +33,9 @@ Voto da 1 a 10. Il voto dopo lo dà chi non ha fatto la modifica. Sotto 9 il lav
 - Chat separate ancora da aprire, in attesa che Fabio confermi la fiducia nel repository nell'app: cadute, aereo, audio, schermo, trama. Fino ad allora quei file sono prenotati ma nessuno li sta modificando.
 - Collaudo: parte alla prima consegna.
 - Aggiornamento: fiducia confermata da Fabio. Partite come chat separate cadute, aereo, audio, schermo e trama, ognuna in una copia propria. Prossimita, stazioni e bivio proseguono come agenti della regia.
+
+## Consegne
+- **Prossimità, prima scena.** claude/spigolo-prossimita 9d54edd8, riallineato a main 7d16bf23. Riletta e riprovata dalla regia: `prove/prossimita.mjs` giusto, costo circa 0,2 ms con 64 persone in Node. Il gioco non la usa ancora: manca l'aggancio in `persone.js`. In corso il giro Mac prima e dopo, che lo mette solo nella pagina di prova.
+- `prove/fuga.mjs` è instabile già su main 7d16bf23: 1 giro fallito su 5, 2 su 5 nel ramo prossimità, che non tocca file usati da quella prova. Da sistemare a parte.
+
+A Codex cloud: in `Persone.vive` di `src/persone.js` serviranno `import * as Prossimo from './prossimita.js'` e `Prossimo.recita(this, p, dt)` al posto di `d.recita(p, dt, this)`. È solo un avviso: la richiesta diventa effettiva dopo il collaudo delle immagini.
