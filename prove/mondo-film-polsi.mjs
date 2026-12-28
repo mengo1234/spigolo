@@ -35,6 +35,11 @@ try {
     document.getElementById('giretto').click()
   })
   await p.waitForFunction(() => __s.S?.fase === 'scia' && __s.S.gente?.pronti && !document.body.classList.contains('sipario'))
+  // Ripeti esattamente il punto di osservazione iniziale anche quando
+  // le correzioni alla spalla spostano il polso del secondo giocatore.
+  const traccia = out+'polsi-camere.json'
+  const riferimento = versione === 'prima' ? null : JSON.parse(readFileSync(traccia,'utf8'))
+  await p.evaluate(r => { window.riferimento = r; window.camere = [] }, riferimento)
   const stato = await p.evaluate(async () => {
     window.fermaGiocatore = true
     const { Anima } = await import('/src/anima.js')
@@ -68,6 +73,7 @@ try {
       const spigolo = curva ? 47 * Math.sin(2*Math.PI*f/60) : 0
       if (!curva && (f === 12 || f === 72)) racchette.batti(modo === 'rapida' ? 1 : 0)
       racchette.passo(null, 1/60)
+      r.info.reset()
       const inizio = performance.now()
       const d = { spigolo, v: curva ? 21 : 4, gradi: curva ? 16 : 5, vy: 0, mondo: true, racchette }
       tu.applica(a.passo(posaIdeale(spigolo), d, 1/60))
@@ -85,6 +91,13 @@ try {
       }
       c.position.copy(tu.gruppo.localToWorld(da.add(mira)))
       c.lookAt(tu.gruppo.localToWorld(mira))
+      if (window.riferimento) {
+        const [nome, fotogramma, posizione, rotazione] = window.riferimento[window.camere.length]
+        if (nome !== modo || fotogramma !== f) throw Error('sequenza camera incoerente')
+        c.position.fromArray(posizione)
+        c.quaternion.fromArray(rotazione)
+      }
+      window.camere.push([modo,f,c.position.toArray(),c.quaternion.toArray(),c.projectionMatrix.toArray()])
       c.updateMatrixWorld()
       if (!f) {
         ap.aggiorna(c,tu.gruppo.position,sc.t)
@@ -100,7 +113,7 @@ try {
       livello: tu.fine, tela: [r.domElement.width,r.domElement.height] }
   })
   console.log(versione, stato)
-  writeFileSync(out+versione+'-vista.json',JSON.stringify(stato))
+  writeFileSync(out+versione+'-polsi-vista.json',JSON.stringify(stato))
   if (versione==='dopo') assert.deepEqual(stato,JSON.parse(readFileSync(out+'prima-vista.json','utf8')))
   assert.equal(stato.qualita, 'ultra')
   assert.equal(stato.su, false)
@@ -116,7 +129,11 @@ try {
       if (f % 30 === 0) console.log(nome, jpg.length)
     }
   }
-  writeFileSync(out+versione+'-tempi.json',JSON.stringify(await p.evaluate(()=>window.tempi)))
+  writeFileSync(out+versione+'-polsi-tempi.json',JSON.stringify(await p.evaluate(()=>window.tempi)))
+  const camere = await p.evaluate(()=>window.camere)
+  assert.equal(camere.length,363)
+  if (riferimento) assert.deepEqual(camere,riferimento)
+  else writeFileSync(traccia,JSON.stringify(camere))
   assert.deepEqual(errori, [])
   // Il coordinatore ha il montaggio sul ramo Mac. I JPG bastano da soli.
   const video = new URL('./mondo-video.mjs', import.meta.url)
