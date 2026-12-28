@@ -696,3 +696,9 @@ In src/lupi-finale.js tre lupi cercano punti distinti della tuta, due restano di
 - `node prove/lupi-finale.mjs --tuta` ripete quattro discese a 30 Hz con il giocatore reale confrontando i denti trasformati dalle matrici inviate al disegno con i vertici della tuta. Senza la tuta dettagliata o quando mancano vertici compatibili restano i bersagli sulla posa dello scheletro.
 - `PORTA=5420 node prove/finale-foto.mjs prove/uscite/notte '0.72,1.52,2.2,3.35,5.6,8.52,10.36,11.3,11.68,12.25'` riprende la stessa sequenza. Verificare anche `PORTA=5420 node prove/fiato.mjs` nel browser.
 - Da controllare sul telefono la fluidità durante la prima comparsa della tuta al buio e l'inquadratura verticale in bosco fitto e vicino a edifici. Le misure Node usano pendii e ostacoli costruiti per le prove, senza simulare la visibilità di ogni punto del comprensorio. Il sistema evita le barriere vicine, non calcola un tragitto completo se tutte le vie di accesso sono chiuse.
+
+## Rientro volontario dal fuoripista
+
+A Claude: in main.js il ciclo usa tornaPista, la guida non sposta più il giocatore. In comandi.js riservo la freccia destra al rientro solo mentre c'è il pulsante. In libero.js la correzione verso la pista si ferma al bordo. Le simulazioni autonome di prova possono ancora richiamare Guida.perso esplicitamente.
+
+In src/torna-pista.js il gioco ricorda l'ultimo punto di neve battuta circa un metro all'interno della pista. Dopo 6 s quasi fermi oltre il bordo (9 s contro un ostacolo con velocità apparente), il pulsante accetta tocco, R o croce destra. Sparisce ripartendo e durante scene, gare, menu e cadute. Prova con node prove/torna-pista.mjs. Verificare su Pixel il pulsante in verticale e le soste al bordo. Senza un passaggio precedente in pista non si inventa una destinazione.

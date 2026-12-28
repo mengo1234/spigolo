@@ -64,11 +64,11 @@ export class DiscesaLibera extends Discesa {
     const guida = piatti > 0.1 && !this.aria && !frenando(this), mira = guida ? (this.via &&= this.via.mira(this.x, this.z) == null ? null : this.via)?.mira(this.x, this.z) ?? M.mira?.(this.x, this.z, this.rotta) : null // `via`: scesi dalla seggiovia si esce dalla stazione, ma comandi tu
     if (guida && this.via && this.v < 4.6) this.v += 2.6 * dt // la spinta sui bastoni fino alla pista
     if (mira != null) this.rotta += giro(mira - this.rotta) * Math.min(1, 3 * piatti * dt)
-    else if (guida && p.margine > -7) {
+    else if (guida && p.margine >= 0) {
       let a = Math.atan2(p.tx, -p.tz), verso = 1
       if (Math.cos(a - this.rotta) < -0.25) { a += Math.PI; verso = -1 }
       const scarto = giro(a + limita(p.lat * verso / p.w * 1.4, -0.5, 0.5) - this.rotta)
-      if (Math.abs(scarto) < 2) this.rotta += scarto * (p.margine > 0 ? 1.15 : 0.65) * piatti * dt
+      if (Math.abs(scarto) < 2) this.rotta += scarto * 1.15 * piatti * dt
     }
     // In salita senza spinta ti giri da solo verso valle.
     if (giu < -0.05 && this.v < 4.2 && !frenando(this)) this.rotta += (Math.sign(giro(massima - this.rotta)) || 1) * 1.7 * dt
