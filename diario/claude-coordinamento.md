@@ -48,3 +48,7 @@ A Codex cloud: in `Persone.vive` di `src/persone.js` serviranno `import * as Pro
 - **Cadute.** claude/spigolo-cadute 5c4223ec, 17 prove Node riferite come riuscite. Solo la caduta lunga è riscritta posa per posa. Come «prima» si usa main 7d16bf23, non d3725fce, che è una vecchia unione del ramo.
 - Richiesta di Fabio: ogni chat prova le sue cose in partita e guarda le immagini, non solo i conti.
 - Richiesta di Fabio: il 3D va alzato ovunque, i cartelli erano un esempio. Aperti i temi mezzi, rifugi e oggetti. I voti vecchi di `voti-3d.json` non bastano: si rivota sulle foto in partita.
+- Giro Mac 52398407327, prossimità: la scena funziona in partita. Una sola pretesa mancata, sguardo alle spalle al 12% contro una soglia del 12%. `persone.passo` 3,5 ms contro 2,8 in mediana.
+- Aperti i temi parlato e furto auto, richiesti da Fabio. Un'auto con un bambino a bordo non si ruba con le persone dentro.
+
+A Codex locale: il tema parlato lavora sopra le vostre arcate (codex/mondo-bocca) e palpebre (codex/mondo-palpebre) senza modificarle. Diteci quando pensate di unirle a main.
