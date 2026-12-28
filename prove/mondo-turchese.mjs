@@ -158,10 +158,13 @@ async function prepara({ id, panni }) {
       if (args[2] === c) vistaInCamera = true
       dopo.apply(this,args)
     }
+    const t0 = performance.now(), frame = r.info.render.frame, chiamate = r.info.render.calls, triangoli = r.info.render.triangles
     try { sc.ritrae() } finally { maglia.onAfterRender = dopo }
+    const invio = performance.now() - t0, reset = r.info.autoReset && frame !== r.info.render.frame
+    const costo = { invio, chiamate:r.info.render.calls - (reset ? 0 : chiamate), triangoli:r.info.render.triangles - (reset ? 0 : triangoli) }
     if (!vistaInCamera) throw Error('Maglia fuori ripresa ' + modo + ' a ' + d + ' m')
     if (r.getContext().isContextLost()) throw Error('Contesto WebGL perso')
-    return { vista, jpeg:r.domElement.toDataURL('image/jpeg',.96).split(',')[1] }
+    return { vista, costo, jpeg:r.domElement.toDataURL('image/jpeg',.96).split(',')[1] }
   }
   const effettivi = panniPista(id,taglia)
   return { id, taglia, pista, fov:c.fov, tela:[r.domElement.width,r.domElement.height],
@@ -206,12 +209,13 @@ async function foto(versione) {
     console.log(versione, stato)
     // Prima l'intera serie leggera, video compreso. Il corpo entra solo nella seconda serie.
     for (const modo of ['leggera','corpo']) {
-      const viste = [], sequenza = []
+      const viste = [], sequenza = [], tempi = []
       const base = '-turchese-' + modo
       async function scatta(ora,passo,d,ferma) {
-        const { vista, jpeg } = await p.evaluate((...args) => window.turchese(...args), modo,ora,passo,d,ferma)
+        const { vista, costo, jpeg } = await p.evaluate((...args) => window.turchese(...args), modo,ora,passo,d,ferma)
         assert(vista.every(Number.isFinite))
         viste.push([ora,...vista])
+        if (!ferma) tempi.push({f:passo.f,...costo})
         const jpg = Buffer.from(jpeg,'base64')
         assert(jpg.length > 2000 && jpg.readUInt16BE() === 0xffd8)
         return jpg
@@ -232,6 +236,9 @@ async function foto(versione) {
       }
       assert.deepEqual(errori,[])
       const dati = { stato, viste }
+      writeFileSync(out+versione+base+'-invio.json', JSON.stringify(tempi))
+      const invii = tempi.slice(10).map(p=>p.invio).sort((a,b)=>a-b)
+      console.log(modo,'invio CPU senza lettura JPEG, mediana e p95 in ms', ...[.5,.95].map(q=>invii[Math.floor(q*invii.length)]))
       writeFileSync(out+versione+base+'.json', JSON.stringify(dati))
       if (versione === 'dopo') {
         assert.deepEqual(dati, JSON.parse(readFileSync(out+'prima'+base+'.json','utf8')))
