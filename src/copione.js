@@ -7,6 +7,7 @@ import { Dialogo } from './dialogo.js'
 import { Storia } from './storia.js'
 import { Incontri } from './incontri.js'
 import { Comparsa } from './comparse.js'
+import { cadi } from './caduta.js'
 import { PERSONE, PASSANTI, BOMBA } from './personaggi.js'
 import { CHIAMATA } from './trama-valquieta.js'
 import { parlata } from './parlata.js'
@@ -91,6 +92,21 @@ export class Copione {
   // ───────── ogni passo di gioco
   /** Si può? Mai a scuola, senza fotocamera, nei primi passi, in gara o in seggiovia. */
   puo(S) { const X = S?.R?.extra; return !!S?.giro && !S.demo && !S.passi && !S.giro.salita && S.fase !== 'pausa' && !(X?.gare?.attiva || X?.gare?.griglia) }
+  /** Le cose dritte della storia si toccano: il palo della Valquieta non si sposta, il paletto del cavo si corica. Il cavo sta steso sulla neve e gli sci ci passano sopra. */
+  tocca(d) {
+    const p = this.primaQui, x0 = p?.x ?? d.x, z0 = p?.z ?? d.z; this.primaQui = { x: d.x, z: d.z }; const mx = d.x - x0, mz = d.z - z0, L = mx * mx + mz * mz; if (d.aria || L > 16) return
+    const vicino = (x, z) => { const k = L > 1e-9 ? Math.min(1, Math.max(0, ((x - x0) * mx + (z - z0) * mz) / L)) : 1, qx = x0 + mx * k, qz = z0 + mz * k; return { qx, qz, r: Math.hypot(qx - x, qz - z) } }
+    for (const c of this.cose) {
+      if (c.tipo === 'sonda') {
+        const q = vicino(c.x, c.z), R = 0.42; if (q.r >= R) continue
+        const v = Math.sqrt(L) || 1, ux = L > 1e-9 ? mx / v : -Math.sin(d.rotta), uz = L > 1e-9 ? mz / v : Math.cos(d.rotta); let nx = q.qx - c.x, nz = q.qz - c.z; const n = Math.hypot(nx, nz); if (n < 0.02) { nx = -ux; nz = -uz } else { nx /= n; nz /= n }
+        const pieno = Math.max(0, -(ux * nx + uz * nz)), botta = d.v * pieno; d.x = c.x + nx * R; d.z = c.z + nz * R; this.primaQui = { x: d.x, z: d.z }; d.v *= 1 - 0.85 * pieno; if (botta > 1) this.suona('tonfo'); if (botta > 6) cadi(d, 'urto')
+      } else if (c.tipo === 'paletto') for (let k = 0; k < 2; k++) {
+        if (c.giu?.[k]) continue; const l = (k ? 1 : -1) * c.largo / 2; if (vicino(c.x - c.tz * l, c.z + c.tx * l).r >= 0.34) continue
+        const v = Math.sqrt(L); (c.giu ??= [])[k] = { k: 0, x: v > 1e-4 ? mx / v : c.tx, z: v > 1e-4 ? mz / v : c.tz }; d.v *= 0.93; this.suona('tonfo')
+      }
+    }
+  }
   passo(S, dt, A) {
     if (S.d) S.d.percorsoMissione = !!this.storia.ora?.t && this.puo(S)
     this.attivo = this.puo(S) && !S.d?.scena; // al banco, con lo zaino aperto o nel finale nessuno attacca discorso
@@ -98,7 +114,7 @@ export class Copione {
     if (S !== this.S) { this.interrompi(); this.S = S; this.incontri.nuovoGiro() } this.A = A; const d = this.d = S.d; this.m = S.fluida ?? S.m; this.t += dt; this.sparo = Math.max(0, this.sparo - dt)
     const X = S.R?.extra; if (X?.giochi?.percorsi?.attiva) { if (this.storia.ora) X.giochi.percorsi.lascia?.(); else { this.misura(dt); return } }
     if (S.m && S.m !== this.letta) { this.letta = S.m; const D = this.dialogo; for (const e of this.cenni.leggi(S.m, { scelta: !!D?.scelta, vicino: !!D || (this.storia.ora ? this.fermo : !!this.vicino(15) || this.incontri.sentito || !!this.sfide?.ascolta) })) this.filo.manda('comando', e) }
-    this.misura(dt); this.arreda()
+    this.misura(dt); this.arreda(); this.tocca(d)
     if (this.dialogo) {
       parlata.zitti = 1.5 // mentre parli con qualcuno gli altri intorno tacciono
       d.trattieni = true; d.spinta = 0; d.immune = Math.max(d.immune ?? 0, 1.5); S.giro.riposo = Math.max(S.giro.riposo ?? 0, 1.5); if (X?.gare) X.gare.tregua = 3

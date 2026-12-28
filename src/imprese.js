@@ -438,6 +438,7 @@ class Filo extends Tappa {
     if (this.s > this.da + 25) this.tensione = limita(this.tensione + (fuori ? 0.1 + Math.min(fuori, 5) * 0.075 : -0.3) * dt + (d.caduta ? 0.12 * dt : 0), 0, 1)
     const u = this.cavo.punti.at(-1); if (!u || Math.hypot(u.x - d.x, u.z - d.z) > 1.5) this.cavo.punti.push({ x: d.x, z: d.z }); this.cavo.tensione = this.tensione // resta sulla neve dove sei passato
     for (const p of this.paletti) if (!p.stato && this.s >= p.s) { p.stato = fuori ? -1 : 1; this.X.suona(fuori ? 'sbaglio' : 'nota') }
+    for (const p of this.paletti) for (const u of p.giu ?? []) if (u && !u.contato) { u.contato = true; this.tensione = limita(this.tensione + 0.12, 0, 1) } // il cavo si impiglia nel paletto coricato
     if (this.tensione > 0.55 && !this.tira) { this.tira = true; this.X.suona('attento') } else if (this.tensione < 0.2) this.tira = false
     if (this.tensione >= 1) return { persa: 'Il cavo si è strappato' }
     if (!this.arrivato()) return null

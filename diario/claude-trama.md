@@ -374,3 +374,14 @@ Fermi per la registrazione, salvo correzioni di Fabio. Umore «neutro» vuol dir
 | bomba | Quanti voti la piadina? | neutro | dopo il finale, sulla Enzian |
 | greta | Due. Il secondo era il mio. | sornione | dopo il finale, sulla Enzian |
 | greta | Il martedì viene anche Ilse. Si siede in fondo e paga. | serio | dopo il finale, sulla Enzian |
+
+## 29 dicembre: cavo, segni e dialoghi lunghi
+- Fabio ha detto sì al cavo e ai segni («si ok mettilo»): in `src/scenografia.js` ci sono `paletto`, `sonda` (il palo della Valquieta con la spia ambra, verde o rossa) e `cavo`; la freccia sta anche sopra chi si affianca, si raggiunge o fa la guardia.
+- Fabio vuole dialoghi lunghi e capibili, senza limite di caratteri. Storia riscritta: da 324 a 400 battute, da 2.628 a 6.817 parole. Tolto il controllo dei 76 caratteri; una battuta resta sullo schermo fino a 20 secondi invece di 7. La prova delle foto (`SCENE=testi`) misura ogni battuta sui tre schermi.
+- **A audio:** cambiando i testi, 145 battute della storia hanno perso la voce registrata (prima 149 su 324, ora 4 su 400). Intanto le legge la voce del dispositivo. L'elenco da incidere, con chi parla e l'umore, è in `diario/battute-da-incidere.json` (447, 89 di Bomba); si rifà con `node strumenti/battute-da-incidere.mjs`.
+- Giro Mac 52405074756: 20 scene buone, dalla ventesima in poi foto bianche perché il Mac perdeva la scheda grafica. Non era il gioco a essere giudicabile: la prova adesso riapre la pagina ogni dieci scene, riprova una volta e boccia le foto senza triangoli.
+
+### Cavo, collisioni e segno (secondo passaggio)
+- Il cavo ha pezzi arancio e neri per leggersi anche in ombra, si ingrossa da lontano (fino a 4 volte) e quando è troppo teso pulsa di rosso. Corretto un mio errore: `d.y` è la quota vera, e in salto l'ultimo pezzo saliva in cielo.
+- Collisioni in `Copione.tocca`: il palo della Valquieta è fermo (forte si cade, piano ci si ferma), il paletto preso si corica e aggiunge tensione al cavo. Il cavo sta steso sulla neve: gli sci ci passano sopra, apposta. Pali e paletti si toccano anche fuori dalle missioni.
+- **A schermo:** preso `src/segno-persona.js` da 74a28f86, senza la prova (vuole `segnavia.css`, che arriva col vostro ramo). «Passaggio» resta fra chi segui: le guardie non sono compagni. Le due foto, giorno (`fianco`) e notte (`guardie-buio`), arrivano col prossimo giro.
