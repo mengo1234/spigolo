@@ -6,8 +6,8 @@ import { mosseSoccorso } from './figure-soccorso.js'
 import { calma } from './qualita.js'
 
 const { V, SUOLA, lato, euler, inclina, mano, dirs, posaSci, posaTavola, fermoSci, fermoTavola, sedutoTavola, cadutaTavola, conSci, piediSci, impugnati, piantati } = O
-export const P = { sci: 0, destra: 1, sinistra: 2, uovo: 3, fermo: 4, testa: 5, bassa: 6, urla: 7, filmaA: 8, filmaB: 9, telA: 10, telB: 11, maniSu: 12, indietro: 13, voloI: 14, supino: 15, supinoB: 16, avanti: 17, voloA: 18, prono: 19, pronoB: 20, cede: 21, fianco: 22, fiancoB: 23, seduto: 24, zoppoA: 25, zoppoB: 26, fugaA: 27, fugaB: 28, volta: 29, spingeA: 30, spingeB: 31, alt: 32, mira: 33, rincula: 34, manette: 35, radio: 36, miraSci: 37, guida: 38, passeggero: 39 }
-export const QUANTE = 32, SERVIZIO = 40
+export const P = { sci: 0, destra: 1, sinistra: 2, uovo: 3, fermo: 4, testa: 5, bassa: 6, urla: 7, filmaA: 8, filmaB: 9, telA: 10, telB: 11, maniSu: 12, indietro: 13, voloI: 14, supino: 15, supinoB: 16, avanti: 17, voloA: 18, prono: 19, pronoB: 20, cede: 21, fianco: 22, fiancoB: 23, seduto: 24, zoppoA: 25, zoppoB: 26, fugaA: 27, fugaB: 28, volta: 29, spingeA: 30, spingeB: 31, alt: 32, mira: 33, rincula: 34, manette: 35, radio: 36, miraSci: 37, guida: 38, passeggero: 39, indicaS: 40, indicaD: 41 }
+export const QUANTE = 32, SERVIZIO = 42
 
 const SPORT = { piega: 52, avanti: 30 }
 /** Bastoni lasciati cadere: sotto la neve, così non si vedono (quelli veri restano dov'erano: panico.js). */
@@ -89,6 +89,12 @@ export const mosseServizio = () => [
   () => inFuga([mano(0, 0.32, 0.98, 0.42), mano(1, 0.1, 1.3, 0.8, [1, -0.5, 0])], { piega: 56, avanti: 26 }, (J) => (J.bastoni = [0, 1].map((i) => ({ p: J.mani[i].clone(), d: V(lato(i) * 0.15, -0.55, -0.8) })))),
   () => ({ ...inclina(20), anca: V(0, 0.86, -0.34), piedi: [0, 1].map((i) => ({ p: V(lato(i) * 0.33, 0.46, 0), q: euler(0, 0, 0), sci: true })), ginocchia: [V(0.4, 0.5, 1), V(-0.4, 0.5, 1)], braccia: [mano(0, 0.33, 0.955, 0.0, [1, 0.25, -0.4]), mano(1, 0.33, 0.955, 0.0, [1, 0.25, -0.4])], testa: [0.02, 0, 0], senzaZaino: true, rifinisci: inSella }),
   () => ({ ...inclina(14), anca: V(0, 0.86, -0.36), piedi: [0, 1].map((i) => ({ p: V(lato(i) * 0.33, 0.46, 0), q: euler(0, 0, 0), sci: true })), ginocchia: [V(0.4, 0.5, 1), V(-0.4, 0.5, 1)], braccia: [mano(0, 0.33, 0.955, 0.0, [1, 0.25, -0.4]), mano(1, 0.06, 1.42, 0.28, [1, -0.5, 0])], testa: [0.05, 0, 0], senzaZaino: true, rifinisci: inSella }),
+  // Accompagna il braccio con lo sguardo e carica lo sci verso l'uscita.
+  ...[1,-1].map(s=>()=>ritto({
+    avanti:9,fianco:5*s,giro:19*s,anca:[.044*s,.904,-.06],larghi:.17,
+    braccia:[0,1].map(i=>lato(i)===s ? mano(i,.745,1.48,.21,[1,-.8,-.4]) : mano(i,.11,1.16,.29,[1,-.5,-.35])),
+    testa:[-.04,.46*s,-.06*s]
+  })),
 ]
 /** In motoslitta gli sci stanno nella rastrelliera, coricati lungo il predellino. */
 const inSella = (J) => { J.sci = [0, 1].map((i) => ({ p: V(lato(i) * 0.47, 0.4, -0.55), q: euler(0, 0, lato(i) * 1.45) })); J.bastoni = [0, 1].map((i) => ({ p: V(lato(i) * 0.44, 0.34, -1.1), d: V(0, 0, 1) })) }

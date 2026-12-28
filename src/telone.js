@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Un'unica maglia opaca per tela, cinghie e ferramenta. Il profilo è
 // continuo sui due spigoli alti. La tela cede fra le centine, è tesa sui tubi.
-export function cassone() {
+export function officina() {
   const parti=[], up=new Vector3(0,1,0)
   function aggiungi(g,h) {
     if(g.index) g=g.toNonIndexed()
@@ -22,6 +22,15 @@ export function cassone() {
     const g=new CylinderGeometry(r,r,d.length(),8).applyQuaternion(new Quaternion().setFromUnitVectors(up,d.clone().normalize()))
     v.addScaledVector(d,.5);aggiungi(g.translate(v.x,v.y,v.z),col)
   }
+  function chiudi(nome,roughness=.83) {
+    const m=new Mesh(mergeGeometries(parti),new MeshStandardMaterial({vertexColors:true,roughness}))
+    m.castShadow=m.receiveShadow=true;m.name=nome
+    return m
+  }
+  return {pezzo,tubo,aggiungi,chiudi}
+}
+export function cassone() {
+  const {pezzo,tubo,aggiungi,chiudi}=officina()
   const bordo=0x32392e, fibbia=0x82867b, oliva=0x4c553e
   const forma=[[-.949,1.02],[-.949,1.91],[-.927,2.01],[-.86,2.10],[-.77,2.14],[0,2.21],[.77,2.14],[.86,2.10],[.927,2.01],[.949,1.91],[.949,1.02]]
   const pos=[],ind=[],N=60
@@ -74,8 +83,5 @@ export function cassone() {
   for(let i=-6;i<=6;i++) pezzo(i*.078,.464,-2.70,.025,.009,.15,fibbia,.003)
   pezzo(0,1.95,-2.54,1.58,.115,.118,0x444f3d,.05)
   pezzo(0,1.485,-2.529,.039,.89,.036,bordo)
-  const g=mergeGeometries(parti)
-  const m=new Mesh(g,new MeshStandardMaterial({vertexColors:true,roughness:.83}))
-  m.castShadow=m.receiveShadow=true;m.name='Cassone telonato'
-  return m
+  return chiudi('Cassone telonato')
 }

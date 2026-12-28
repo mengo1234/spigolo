@@ -1,3 +1,4 @@
+import {disarmo} from './disarmo.js'
 // Accessori dell'avventura. Si comprano soltanto col comando contestuale
 // degli attacchi, anche a piedi. Nessun premio gratuito passando vicino.
 import * as T from 'three'
@@ -84,6 +85,8 @@ export class ScorteMonte {
     giro.P.offri(()=>this.offerta())
   }
   azzera() {
+    for(const n of this.disarmati??[])delete n.senzaPistola
+    this.disarmati?.clear()
     this.S = this.qui = this.attesa = null
     this.libera = 0
     for (const q of this.posti) {
@@ -102,7 +105,11 @@ export class ScorteMonte {
     if (q.id && (x-q.x)*Math.sin(q.giro)+(z-q.z)*Math.cos(q.giro)<.18) return false
     return !this.giro.M.barriere?.tocca(x,z,q.x,q.z,y??undefined)
   }
-  offerta() { return this.qui && this.disponibile() && this.raggiungibile(this.qui) ? this.qui.offerta : null }
+  offerta() {
+    if(!this.disponibile())return null
+    if(this.qui && this.raggiungibile(this.qui))return this.qui.offerta
+    return disarmo(this)
+  }
   usa() {
     const q=this.offerta()
     if (!q) return false

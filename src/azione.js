@@ -1,3 +1,4 @@
+import {prossima} from './zaino-armi.js'
 // L'azione nel mondo aperto, tutta da qui: armi, cose da lanciare, sangue, paura, carabinieri. Gli altri file hanno solo agganci di una riga.
 // Nella Scuola, nel giro senza fotocamera, nei primi passi e in gara non succede niente di tutto questo.
 import * as THREE from 'three'
@@ -48,7 +49,15 @@ export class Azione {
     A.fatto?.('cubo'); A.avviso(`${O.nome}!`, 'info', 1500); this.riquadro.arma(true); if (!(this.spiegati ??= new Set()).has(L ? 'lancio' : 'arma')) { this.spiegati.add(L ? 'lancio' : 'arma'); A.voce.di(L ? `${O.nome}. Carica il braccio e tira` : `${O.nome}. Braccia avanti per mirare, tira indietro una mano per sparare`, { forza: false }) }
   }
   /** Dall'arma alle granate e ritorno. */
-  scambia() { if (!this.armi.arma || !this.granate.ho) return; this.posaArmi(); this.armi.uso = this.armi.uso === 'arma' ? 'lancio' : 'arma'; this.riquadro.arma() }
+  scambia() {
+    const A=this.armi,l=this.granate.ho
+    if(!A.arma || (!l && A.zaino.length<2) || this.carabinieri.occupato || this.S?.fermati)return
+    const q=prossima(A,l)
+    this.posaArmi()
+    if(q===l)A.uso='lancio'
+    else A.equipaggia(q)
+    this.riquadro.arma()
+  }
   /** Dov'è la mano i (0 sinistra, 1 destra) adesso, nel mondo. */
   mano(i) { return this.A?.mano?.(i) }
   maniSu(S) { return !!this.vale && this.carabinieri.maniSu(S) }

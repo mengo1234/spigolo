@@ -52,17 +52,44 @@ export class Zaino {
     this.peso = k; p.braccia = { ...p.braccia }; for (const [i, n] of ['sopraD', 'sottoD'].entries()) { const q = verso(i); p.braccia[n] = p.braccia[n].map((v, j) => v + (q[j] - v) * k) }
     p.giroSpalle = (p.giroSpalle ?? 0) - 14 * cerca * k; p.testaS = (p.testaS ?? 0) + (O.id === 'thermos' ? 16 : 3) * su * morso * k; p.testaG = (p.testaG ?? 0) + 16 * cerca * k; p.uovo = (p.uovo ?? 0) * (1 - k); p.ciondola = [0, k]
     // dallo zaino in poi la mano la guida la merenda: il morso arriva alle labbra
-    const prima = p.tiene, w = su * k; p.mani = [p.mani?.[0], t > 0.45 ? O.id : t > 0.2 ? 'tesa' : 'bastone']; if (w > 0.001) p.tiene = (tu, ...a) => [prima?.(tu, ...a)?.[0] ?? NIENTE, this.stringe(tu, O, w, morso)]
+    const prima = p.tiene, w = su * k; p.mani = [p.mani?.[0], t > 0.45 ? O.id : t > 0.2 ? 'tesa' : 'bastone']
+    if (w > 0.001) p.tiene = (tu, petto, destra, alto, fronte) => [
+      prima?.(tu, petto, destra, alto, fronte)?.[0] ?? NIENTE,
+      this.stringe(tu, O, w, morso, avanti && destra, alto)
+    ]
     return p
   }
   /** La mano con la merenda: davanti al petto, e alla bocca a ogni morso. */
-  stringe(tu, O, k, morso) {
+  stringe(tu, O, k, morso, destra, su) {
     const dt = Math.min(0.2, this.dt ?? 0.016), H = (this.h ??= { p: new THREE.Vector3(), q: new THREE.Quaternion(), k: 0, polo: new THREE.Vector3(0.8, -0.75, 0.1), presa: '' }); this.dt = 0
     if (!tu.dita.pronte || !this.viso?.labbra(LAB)) return NIENTE
+    // Risolviamo il braccio prima che lo scheletro venga aggiornato. In tavola
+    // il bacino e le spalle sono solidali ma la testa può guardare di lato.
+    // Manteniamo solo lo scarto locale testa-labbra del disegno precedente.
+    const C = tu.posa?.caduto, A = tu.atleta, W = A?.W, tavola = destra && C?.libere && C.k === 1 && W?.Head
+    if (tavola) {
+      const L = A.legame, testa = tu.testa.quaternion
+      const spalle = SP.setFromRotationMatrix(M1.makeBasis(destra, su, XX.crossVectors(destra, su)))
+      LAB.sub(W.Head.p).applyQuaternion(INV.copy(W.Head.D).invert()).applyQuaternion(testa)
+      LAB.add(V.fromArray(C.a)).addScaledVector(su, 0.02) // origine del bacino di Atleta.applica
+      // Come in Atleta.applica il bacino è appena più verticale delle spalle.
+      // Approssimiamo il centro della flessione con la seconda vertebra.
+      const inclinazione = Math.atan2(0.05 * XX.y, 0.95 + 0.05 * su.y)
+      LAB.add(V.copy(L.Spine1.p).sub(L.Pelvis.p).applyAxisAngle(ASSE, inclinazione).applyQuaternion(spalle))
+      LAB.add(V.copy(L.Neck.p).sub(L.Spine1.p).applyQuaternion(spalle))
+      LAB.add(V.copy(L.Head.p).sub(L.Neck.p).applyQuaternion(spalle.slerp(testa, 0.5)))
+    }
     const beve = O.id === 'thermos', b = sfuma(0.15, 0.9, morso), alza = beve ? 0.95 * b : 0, T = tu.dita.posto(1, O.id) // il palmo guarda il viso; da bere la mano sta di fianco e piega
     if (beve) Q1.setFromEuler(EU.set(alza, 0.5, 0, 'XYZ')); else { const y = V.set(-0.3 * b - 0.1, 0.9 - 0.62 * b, 0.35 + 0.6 * b).normalize(), z = P1.set(0.75, -0.62, -0.1 + 0.2 * b).addScaledVector(y, -P1.dot(y)).normalize(); Q1.setFromRotationMatrix(M1.makeBasis(XX.crossVectors(y, z), y, z)) } // il morso esce dal pugno dalla parte del pollice, verso il viso
     const fine = V.set(...PUNTA[O.id](O.k ?? 0)).applyMatrix4(T).applyQuaternion(Q1); if (beve) { const y = XX.setFromMatrixColumn(T, 1).applyQuaternion(Q1).normalize(), z = y.z; fine.addScaledVector(y.multiplyScalar(-z).setZ(1 - z * z).normalize(), 0.0165) }
-     P1.copy(LAB).sub(fine); P1.x += 0.045 * (1 - b); P1.y -= 0.15 * (1 - b); P1.z -= 0.09 * (1 - b)
+    P1.copy(LAB).sub(fine); P1.x += 0.045 * (1 - b); P1.y -= 0.15 * (1 - b); P1.z -= 0.09 * (1 - b)
+    // Smorza il movimento del boccone rispetto alle labbra. Il cambio di
+    // lamina trascina insieme il viso e la mano, senza ritardo nella curva.
+    if (tavola) {
+      if (this.nuova === O && this.ultimaBocca) H.p.add(V.copy(LAB).sub(this.ultimaBocca))
+      this.ultimaBocca ??= new THREE.Vector3()
+      this.ultimaBocca.copy(LAB)
+    } else this.ultimaBocca = null
     const w = this.nuova === O ? 1 - Math.exp(-dt * 16) : 1; this.nuova = O; H.p.lerp(P1, w); H.q.slerp(Q1, w); H.k = k; H.presa = O.id; return H
   }
   /** Dopo la posa: la merenda sta nella mano, come la mano la stringe. */
@@ -83,3 +110,4 @@ export class Zaino {
   }
 }
 const V = new THREE.Vector3(), LAB = new THREE.Vector3(), P1 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), EU = new THREE.Euler(), M1 = new THREE.Matrix4(), NIENTE = { k: 0 }, XX = new THREE.Vector3()
+const SP = new THREE.Quaternion(), INV = new THREE.Quaternion(), ASSE = new THREE.Vector3(1, 0, 0)

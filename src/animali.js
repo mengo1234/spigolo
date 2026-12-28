@@ -1,3 +1,4 @@
+import { radure } from './radure.js'
 // Gli animali di Racines: chi vive dove, cosa fa quando non c'è nessuno, come si accorge di te e come scappa, cosa succede a chi viene
 // colpito. I corpi stanno in animali-corpo.js e animali-volo.js, il disegno in animali-disegno.js, i lupi in animali-branco.js.
 import * as THREE from 'three'
@@ -87,6 +88,7 @@ export class Animali {
     // l'aquila gira sulle creste
     const cime = M.impianti.map((i) => i.monte).filter((p) => p).sort((a, b) => M.grezza(b[0], b[1]) - M.grezza(a[0], a[1])), scelte = []
     for (const p of cime) if (scelte.length < 4 && scelte.every((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) > 700)) { scelte.push(p); this.gruppi.push({ s: 'aquila', x: p[0], z: p[1], n: 1, seme: Math.floor(r() * 1e9), acceso: false, lista: [] }) }
+    radure(this, dado(35021))
   }
   /** C'è strada dritta fra due punti, senza muri né tavoli in mezzo? */
   strada(x, z, u, w) { const l = Math.hypot(u - x, w - z), n = Math.ceil(l / 0.8); for (let i = 1; i < n; i++) if (this.mondo.urto(x + (u - x) * i / n, z + (w - z) * i / n)) return false; return true }

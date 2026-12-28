@@ -1,3 +1,4 @@
+import {pelleElicottero,pelleMotoslitta} from './pelli-mezzi.js'
 // Le scritte dei carabinieri su motoslitta ed elicottero: decalcomanie che seguono la carrozzeria (si ritagliano dalle maglie già scaricate).
 // Una tela e un materiale per tutto. La fiamma è disegnata da noi (marche.js), non è lo stemma dell'Arma.
 //   scrivi(id, gruppo)   → gruppo è quello di modello(id, 'mezzi'): le scritte compaiono insieme al modello
@@ -49,7 +50,11 @@ export function scrivi(id, gruppo, esercito=false) {
     if(esercito) for(const m of gruppo.children) if(['pelle_m','pelle_e'].includes(m.name)) {
       if(!scafi.has(m.name)) {
         const mat=m.material.clone()
-        mat.map=null;mat.color.set(0x515f42);mat.roughness=.74
+        const disegno=m.name==='pelle_e'?pelleElicottero:pelleMotoslitta
+        const tela=new THREE.CanvasTexture(disegno(true).colore)
+        tela.colorSpace=THREE.SRGBColorSpace
+        tela.wrapS=mat.map.wrapS;tela.wrapT=mat.map.wrapT
+        mat.map=tela;mat.color.set(0xffffff);mat.roughness=.74;mat.clearcoat=.08
         scafi.set(m.name,mat)
       }
       m.material=scafi.get(m.name)
