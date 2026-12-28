@@ -53,3 +53,15 @@ export function bacino(c,P) {
   P.by=a.y+(P.by-a.y)*a.q
   P.bz=a.z+(P.bz-a.z)*a.q+(a.entra ? .006 : .077)*a.spinta
 }
+
+// Il riferimento dell'anca è interno ai pantaloni. A parità di panca
+// la gamba corta scende più ripida e appoggia prima al bordo anteriore.
+export function appoggioPanca(c,B) {
+  const k=c.k
+  if(k<.8) {
+    c.avanti=.45
+    c.piediSu=.06/k
+    c.T[B.bz]=.229
+  } else c.T[B.bz]=.04
+  c.T[B.by]+=k<.8 ? .068 : Math.max(.044,Math.min(.11,.065+(1-k)*.4))
+}

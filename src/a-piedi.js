@@ -14,6 +14,7 @@ import { perLivello } from './qualita.js'
 import { Passi, andatura, fotogramma, inAria, liscio, misto, aTerraPer, cadenza } from './posa-piedi.js'
 import { passoScarponi, avanzaScarponi } from './passo-scarponi.js'
 import { dolce, fondi } from './attacco.js'
+import { contattiPedone } from './contatti-pedone.js'
 import { Calpestio } from './calpestio.js'
 
 const tra2 = (a, b, k) => a + (b - a) * k, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), g = 9.81, giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)), tra = (a, b) => a + (b - a) * Math.random()
@@ -167,9 +168,7 @@ export class Pedone {
       this.vx = (d.x - x0) / dt; this.vz = (d.z - z0) / dt; const v = Math.hypot(this.vx, this.vz), q = Math.hypot(x - x0, z - z0) / dt; if (v > q && v > 0) { this.vx *= q / v; this.vz *= q / v }
     }
     const dove = d.rotta, v = d.v; d.rotta = Math.atan2(this.vx, -this.vz); d.v = Math.hypot(this.vx, this.vz); if (M.barriere) M.barriere.aPiedi = this.calp.pronto; const preso = M.barriere?.ferma(d, x0, z0, dt); if (M.barriere) M.barriere.aPiedi = false; if (preso) { this.vx = (d.x - x0) / dt; this.vz = (d.z - z0) / dt; const q = Math.hypot(this.vx, this.vz); if (q > 5) { this.vx *= 5 / q; this.vz *= 5 / q } } d.rotta = dove; d.v = v
-    const scansa = (x, z, r) => { const a = d.x - x, b = d.z - z, l = Math.hypot(a, b); if (l < r && l > 1e-3) { d.x = x + a / l * r; d.z = z + b / l * r; return true } }
-    for (const n of this.gente?.lista ?? []) if (n.vivo && Math.abs(n.x - d.x) < 1 && Math.abs(n.z - d.z) < 1 && !n.azione?.terra) scansa(n.x, n.z, 0.56)
-    const C = this.vicini ??= []; C.length = 0; for (const q of M.persone?.vicine?.(d.x, d.z, 0.55, C) ?? []) if (q.stato !== 'giu') scansa(q.x, q.z, 0.5)
+    contattiPedone(this,x0,z0,dt)
     if (this.calp.pronto) { // i muri veri: ci si striscia lungo
       const y = d.y ?? this.neve(d.x, d.z), n = Math.max(1, Math.ceil(Math.hypot(d.x - x0, d.z - z0) / 0.1)), q = { x: x0, z: z0 }, mx = (d.x - x0) / n, mz = (d.z - z0) / n; let preso = false
       for (let i = 0; i < n; i++) { const a = q.x, b = q.z; q.x += mx; q.z += mz; if (this.calp.spingi(q, y)) { preso = true; if (Math.hypot(q.x - a, q.z - b) > 0.35) { q.x = a; q.z = b; break } } }

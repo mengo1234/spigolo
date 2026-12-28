@@ -57,25 +57,35 @@ export function sdraio(c, t, m, B) {
   T[B.brx] = -52
   T[B.sx] = (cappuccio ? -18 : caschetto ? -26 : -27) + .38 * fiato
   T[B.tx] = (nuca ? 16 : 12) + 1.5 * guarda + (nuca ? 0 : caschetto ? 5 * medio : 6 * lontano)
-  T[B.ty] = 8 * Math.sin(t * .23 + c.s)
+  T[B.ty] = (nuca ? 4 : 8) * Math.sin(t * .23 + c.s)
   T[B.occhi] = .86 + .08 * guarda
   T[B.sorriso] = .3
   // Il bordo del telo è a 55 cm dal centro. Per le gambe corte
   // passa più vicino alla caviglia.
   const rialzo = .174 + .72 * Math.max(0, .95 - c.k) - .010 * medio + .013 * lontano
   talloni(c, B, .085, (L.coscia + L.stinco) * .956 - .005, quota + rialzo, -53)
+  // Le posizioni delle mani seguono il busto, i versi di palmo e dita
+  // sono invece nello spazio della persona. Li incliniamo come Spine2.
+  const schiena = (T[B.brx] * .5 + T[B.sx]) / DEG
+  const co = Math.cos(schiena), si = Math.sin(schiena)
   for (let i = 0; i < 2; i++) {
     const s = i ? -1 : 1
     if (nuca) {
-      c.mano(i, s * .10, 1.69, cappuccio ? -.12 : -.073)
-      c.palmo(i, -s * .8, .22, -.2, 0, .1, 1)
+      // Ciascun palmo sostiene la propria metà della nuca. I pollici
+      // restano esterni e i polpastrelli si sfiorano senza incrociarsi.
+      const spessore = caschetto ? .108 + .014 * medio : .082 - .001 * medio
+      // Sulla maglia più lontana il pollice sinistro è più sporgente.
+      const ridotto = (caschetto ? .031 : .036) - s * .011
+      c.mano(i, s * .156, 1.65, -spessore + ridotto * lontano)
+      c.palmo(i, -s, .28 * co + .25 * si, .28 * si - .25 * co, -s * .32, .05 * co - si, .05 * si + co)
+      c.dita(i, .28, .12)
       c.gomito(i, s, .32, .55)
     } else {
       c.mano(i, s * .10, 1.08 + s * .03, .19 + .004 * fiato)
       c.palmo(i, -s * .9, .06, -.15, 0, -.77, -.63)
       c.gomito(i, s * .42, -.85, -.16)
+      c.dita(i, .3, .2)
     }
-    c.dita(i, .3, .2)
   }
 }
 
@@ -98,17 +108,20 @@ export function angelo(c, t, m, B) {
   T[B.occhi] = .25
   const angolo = .075 + .35 * (.5 + .5 * Math.sin(fase - .36))
   const corsa = (L.coscia + L.stinco) * .992
-  // Al primo quadro pianta() usa una quota sola. Poi ogni tallone
-  // sfiora la neve alla propria altezza anche sul pendio trasversale.
-  const zona = Math.cos(angolo) * corsa * c.k
-  const neve = c.terra(c.x + si * zona, c.z + co * zona)
+  // Con la punta sollevata di 78° il bordo del tallone è 6 cm
+  // più avanti della caviglia. La quota comune di pianta() è la
+  // media dei due appoggi. Poi ogni gamba segue il suo lato della neve.
+  const zona = (Math.cos(angolo) * corsa + .06) * c.k
+  const lato = (.09 + Math.sin(angolo) * corsa) * c.k
+  const sx = c.terra(c.x + si * zona + co * lato, c.z + co * zona - si * lato)
+  const dx = c.terra(c.x + si * zona - co * lato, c.z + co * zona + si * lato)
+  const neve = (sx + dx) * .5
   talloni(c, B, angolo, corsa, (neve - c.y) / c.k + .144, -78)
   for (let i = 0; i < 2; i++) {
     const s = i ? -1 : 1, a = .42 + 1.93 * u + .035 * s * Math.cos(fase)
     if (c.era && !c.seduta) {
-      const f = c.piedi[i], lato = s * (.09 + Math.sin(angolo) * corsa) * c.k
-      const h = c.terra(c.x + si * zona + co * lato, c.z + co * zona - si * lato)
-      f.y = f.y1 = f.y + h - neve
+      const f = c.piedi[i]
+      f.y = f.y1 = f.y + s * (sx - dx) * .5
     }
     const r = (L.braccio + L.avambraccio) * .95
     const x = s * (.20 + r * Math.sin(a)), z = -.51 + r * Math.cos(a)

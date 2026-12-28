@@ -14,6 +14,7 @@ const bicchieri = {
   grappino:   { bordo: .032, r: .0185, base: .030, dita: .36, pollice: .18, alza: 58, ...presa(.110, .032, -.019, -.002, .001) },
   vino:       { bordo: .085, r: .030,  base: .090, dita: .80, pollice: .16, alza: 57, ...presa(.100, .022, -.010,  .033, .004) }
 }
+export const presaBicchiere = tipo => bicchieri[tipo]
 // Estremità superiore della cannuccia dopo la rotazione dell'ansa.
 const b = bicchieri.bombardino, canna = .012 - .07 * Math.sin(.28)
 const cx = b.cs * canna + b.sn * .006, cy = .05 + .07 * Math.cos(.28), cz = b.cs * .006 - b.sn * canna
@@ -44,7 +45,8 @@ export function gestoSorso(c, t, m, p, azione = 'siede') {
   // si allungano in modo indipendente da durata, peso e rotazione della mano.
   const { T, k, s } = c, parla = (inPiedi ? azione : m.fa) === 'parla', segno = i ? 1 : -1
   const durata = (parla ? 11.6 : 8.8) + .27 * s
-  const giro = t / durata + s + .016 * Math.sin(.73 * t + s)
+  const base = inPiedi || m.daTavola == null ? t / durata + s : (t - m.daTavola - 1.45) / durata
+  const giro = base + .016 * Math.sin(.73 * t + s)
   // La regia sincronizza il rumore dei quattro vetri e gli schizzi a .135.
   const u = brindisi ? (m.fase ?? 0) * 9.6 - 2.45 : (giro - Math.floor(giro)) * durata
   const cin = brindisi ? fase(m.fase ?? 0, .015, .116, .165, .299) : 0

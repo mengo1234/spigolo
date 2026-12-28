@@ -28,7 +28,10 @@ function punta(c, mano, x, y, z, dx, dy, dz, nx, ny, nz) {
 export function gestoTavola(c, t, m) {
   AZIONI.siede(c, t, m)
   const { T, k, s } = c
-  const tempo = t / (6.2 + .14 * s) + s + .022 * Math.sin(t * .81 + s)
+  // Dopo il rientro la prima azione è incidere, mai un boccone già in volo.
+  const durata = 6.2 + .14 * s
+  const base = m.daTavola == null ? t / durata + s : (t - m.daTavola - 1.28) / durata
+  const tempo = base + .022 * Math.sin(t * .81 + s)
   const giro = Math.floor(tempo), u = tempo - giro
   m.fasePasto = u
   const pinza = fase(u, .018, .105, .29, .38)

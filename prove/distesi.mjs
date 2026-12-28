@@ -7,6 +7,7 @@ import { Posa } from '../src/persone-ossa.js'
 import { Corpo, AZIONI } from '../src/movimenti.js'
 import { calza } from '../src/scarpe-passo.js'
 import { terrazza } from '../src/terrazza.js'
+import { controlloNuca, controlloTalloni } from './nuca.mjs'
 import { atletiPronti } from '../src/atleta.js'
 await atletiPronti.catch(e=>{ if (!e.message.includes('BASE_URL')) throw e })
 globalThis.Worker = class { postMessage() {} }
@@ -91,6 +92,7 @@ function campioni(g) {
 
 for (const d of persone) {
   const spec = vesti(d.tipo,d.seme,d), telo = d.fa==='sdraio'
+  const talloni = !telo && controlloTalloni(spec)
   const campi = [0,1,2,3].map(l=>campioni(cuci([{ ...spec,riga:0 }],l)))
   for (const [liv,campo] of campi.entries()) for (const pendenza of (!telo && liv===0 ? [0,-.045,.045] : [0])) {
     const c = new Corpo(new Posa(spec.forma,spec.scala),d.seme)
@@ -98,13 +100,16 @@ for (const d of persone) {
     c.suolo = (x,z) => z*pendenza
     if (!telo) { c.y = .02; c.giro=d.giro }
     const min={}, max={}, passi=[]
-    for (let j=0; j<=144; j++) {
+    const nuca = d.m?.fa === 'nuca' && controlloNuca(spec,liv)
+    for (let j=0; j<=(nuca ? 810 : 144); j++) {
       c.punte = 0
       AZIONI[d.fa](c,j/30,d.m)
       c.quadro(1/30,0)
+      if (nuca) nuca(c,j)
+      if (talloni) talloni(c,j)
       const a = INDICE.L_Foot*3, b = INDICE.R_Foot*3
       passi.push((c.posa.P[a]-c.posa.P[b])*c.k)
-      if (j % (telo ? 36 : 18) !== 0) continue
+      if (j % (nuca ? 135 : telo ? 36 : 18) !== 0) continue
       const r = campo(telo,-.02*Math.sin(d.giro),.02*Math.cos(d.giro),c.suolo)
       for (const [k,v] of Object.entries(r)) {
         min[k] = Math.min(min[k] ?? Infinity,v)

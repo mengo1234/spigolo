@@ -37,7 +37,7 @@ for(const tipo of ['sciatore','sciatrice','nonno','maestro'])for(const hz of [20
         assert.ok(Math.min(...c.piedi.map(f=>Math.abs(f.y-d.y)))<.005,'entrambe le suole sollevate')
       }
       else {
-        quota=Math.max(quota,Math.abs((c.posa.by+c.posa.L.bacino-.095)*c.k-p.m.quota))
+        quota=Math.max(quota,Math.abs((c.posa.by+c.posa.L.bacino-.095-Math.max(.044,Math.min(.11,.065+(1-c.k)*.4)))*c.k-p.m.quota))
         for(const f of c.piedi)stacco=Math.max(stacco,Math.abs(f.y-d.y))
       }
     }
