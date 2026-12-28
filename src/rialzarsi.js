@@ -97,6 +97,38 @@ function posa(P, presa, u, specchio) {
     rot(qa, o + 18).multiply(qb.setFromAxisAngle(Y, l === 'L' ? -.28 : .28)); const c = I[l + '_Calf'] * 4, f = I[l + '_Foot'] * 4; qb.set(P.R[c], P.R[c + 1], P.R[c + 2], P.R[c + 3]).invert().multiply(qa); q[f] = qb.x; q[f + 1] = qb.y; q[f + 2] = qb.z; q[f + 3] = qb.w
   }
 }
+// L'IK può raggiungere la mano o lo scarpone col gomito o il ginocchio
+// sotto il pendio. Si correggono solo le due ossa, lasciando invariata
+// l'inclinazione del palmo o dello scarpone. Sale lungo la verticale del
+// mondo anche quando il corpo della persona è inclinato con la pista.
+const verticale = new Vector3(), spostamento = new Vector3()
+function appoggiaOsso(P, a, b, sale) {
+  const { q, R, P: p } = P
+  va.fromArray(p, b * 3).sub(vb.fromArray(p, a * 3))
+  const lunghezza2 = va.lengthSq(), lunghezza = Math.sqrt(lunghezza2)
+  // Riavvicina la seconda estremità al suo punto di presa.
+  vb.copy(va).sub(spostamento)
+  const h = Math.max(-lunghezza, Math.min(lunghezza, va.dot(verticale) + sale))
+  vb.addScaledVector(verticale, -vb.dot(verticale))
+  if (vb.lengthSq() < 1e-8) return
+  vb.setLength(Math.sqrt(Math.max(0, lunghezza2 - h * h))).addScaledVector(verticale, h)
+  spostamento.add(vb).sub(va)
+  // Correzione nello spazio dell'osso, annullata sul figlio. P.avanti()
+  // a fine quadro ricalcola tutte le matrici, comprese dita e punte.
+  qa.setFromUnitVectors(va.normalize(), vb.normalize())
+  qb.fromArray(R, a * 4).normalize()
+  qa.multiply(qb).premultiply(qb.invert())
+  qc.fromArray(q, a * 4).multiply(qa).normalize().toArray(q, a * 4)
+  qc.fromArray(q, b * 4).premultiply(qa.invert()).normalize().toArray(q, b * 4)
+}
+export function appoggiaSnodo(P, a, b, d, sale, cp = 1, sp = 0) {
+  if (sale <= 0) return
+  verticale.set(0, cp, -sp)
+  spostamento.set(0, 0, 0)
+  appoggiaOsso(P, a, b, sale)
+  appoggiaOsso(P, b, d, -spostamento.dot(verticale))
+}
+
 // INDICE viene popolato da caricaCorpi(), anche dopo l'import del modulo.
 // Si risolvono le ossa solo alla prima levata, quando esiste la posa.
 const ARTI = []
@@ -131,8 +163,19 @@ export function levata(c, dt) {
   if (prima > 0) { mischia(l.da, prima); P.bx += (l.x - P.r[0] - P.bx) * prima; P.by += (l.y - P.r[1] - P.by) * prima; P.bz += (l.z - P.r[2] - P.bz) * prima }
   // nel passaggio dalla posa di chi è steso, mani, gomiti, ginocchia e piedi restano sopra la neve
   P.piega = l.pend * (1 - liscio(.35, .85, u))
-  if (prima > 0) { P.avanti(); const p = P.P, cp = Math.cos(P.piega), sp = Math.sin(P.piega), cg = Math.cos(c.giro), sg = Math.sin(c.giro), f = liscio(0, .06, u)
-    const manca = (i, m) => { const x = p[i * 3], y = p[i * 3 + 1] * cp - p[i * 3 + 2] * sp, z = p[i * 3 + 1] * sp + p[i * 3 + 2] * cp, g = c.suolo ? (c.suolo(c.x + (x * cg + z * sg) * c.k, c.z + (-x * sg + z * cg) * c.k) - c.y) / c.k : 0; return Math.max(0, g + m - y) * f } // di quanto quel punto è sotto la neve vera
-    for (const [a, b, d, m, n] of arti()) { const A = a * 3, B = b * 3, D = d * 3, e = manca(b, m), h = manca(d, n); if (e || h) P.due(a, b, d, p[D], p[D + 1] + h, p[D + 2], p[B] - (p[A] + p[D]) / 2, p[B + 1] - (p[A + 1] + p[D + 1]) / 2 + e * 3, p[B + 2] - (p[A + 2] + p[D + 2]) / 2) } }
+  if (u < .80) {
+    if (prima > 0) P.avanti()
+    const p = P.P, cp = Math.cos(P.piega), sp = Math.sin(P.piega), cg = Math.cos(c.giro), sg = Math.sin(c.giro), f = liscio(0, .06, u)
+    const manca = (i, m, peso = f) => { const x = p[i * 3], y = p[i * 3 + 1] * cp - p[i * 3 + 2] * sp, z = p[i * 3 + 1] * sp + p[i * 3 + 2] * cp, g = c.suolo ? (c.suolo(c.x + (x * cg + z * sg) * c.k, c.z + (-x * sg + z * cg) * c.k) - c.y) / c.k : 0; return Math.max(0, g + m - y) * peso } // di quanto quel punto è sotto la neve vera
+    for (const [a, b, d, m, n] of arti()) {
+      if (prima > 0) {
+        const A = a * 3, B = b * 3, D = d * 3, e = manca(b, m), h = manca(d, n)
+        if (!e && !h) continue
+        P.due(a, b, d, p[D], p[D + 1] + h, p[D + 2], p[B] - (p[A] + p[D]) / 2,
+          p[B + 1] - (p[A + 1] + p[D + 1]) / 2 + e * 3, p[B + 2] - (p[A + 2] + p[D + 2]) / 2)
+      }
+      appoggiaSnodo(P, a, b, d, manca(b, .022, 1), cp, sp)
+    }
+  }
   if (dopo > 0) { mischia(sotto, dopo); P.bx += (bx - P.bx) * dopo; P.by += (by - P.by) * dopo; P.bz += (bz - P.bz) * dopo }
 }

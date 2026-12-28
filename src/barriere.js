@@ -72,37 +72,94 @@ export class Barriere {
     if (this.presa) { if (this.presa.d === d && Math.hypot(d.x - x0, d.z - z0) < 4) return this.tieni(d, x0, z0, dt); this.presa.c.tenuto = false; this.presa = null }
     if (this.lascia > 0) { this.lascia -= dt; return false } // incastrato fra due pezzi: dopo un po' ti lascia andare
     if (Math.hypot(d.x - x0, d.z - z0) > 4) return false // ti hanno appena spostato
-    let toccata = false
-    for (let giro = 0; giro < 2; giro++) {
+    // Se il passo è già stato deviato da un tronco o da una parete, riparti
+    // dal contatto. La corda fra partenza e arrivo può tagliare un angolo.
+    const tratto = this.urti?.ultimo
+    let resto = dt
+    if (d.caduta && tratto?.d === d && tratto.fineX === d.x && tratto.fineZ === d.z) {
+      x0 = tratto.x; z0 = tratto.z; resto = Math.min(dt, tratto.dt)
+      this.urti.ultimo = null
+    }
+    const daX = x0, daZ = z0
+    let toccata = false, precedente
+    for (let giro = 0; giro < 4; giro++) {
       const b = this.tocca(x0, z0, d.x, d.z, d.y ?? undefined); if (!b) break
-      toccata = true; const dove = d.caduta?.direzione ?? d.corsa ?? d.rotta, vx = Math.sin(dove) * d.v, vz = -Math.cos(dove) * d.v, vn = Math.max(0, -(vx * b.nx + vz * b.nz)), tx = -b.nz, tz = b.nx, vt = vx * tx + vz * tz, rete = b.s.tipo === 'rete' || b.s.tipo === 'corda'
-      d.x = b.px + b.nx * (RAGGIO + 0.02); d.z = b.pz + b.nz * (RAGGIO + 0.02)
+      toccata = true
+      const dove = d.caduta?.direzione ?? d.corsa ?? (d.attrezzo === 'tavola' ? d.moto : undefined) ?? d.rotta
+      const vx = Math.sin(dove) * d.v, vz = -Math.cos(dove) * d.v
+      const vn = Math.max(0, -(vx * b.nx + vz * b.nz)), tx = -b.nz, tz = b.nx, vt = vx * tx + vz * tz
+      const rete = b.s.tipo === 'rete' || b.s.tipo === 'corda'
+      d.x = b.px + b.nx * (RAGGIO + .001); d.z = b.pz + b.nz * (RAGGIO + .001)
       if (rete && vn > 1.2 && (b.s.maglia || b.s.tipo === 'corda')) { this.prendi(d, b, vn, vt); return true }
-      if (this.urti?.barriera(d, b, vn, vx / (d.v || 1), vz / (d.v || 1))) { d.v *= 0.62; this.urti.suChi(d, vn * 0.38, b.nx, b.nz); break } // sfondata: src/urti.js
+      if (this.urti?.barriera(d, b, vn, vx / (d.v || 1), vz / (d.v || 1))) { d.v *= 0.62; this.urti.suChi(d, vn * 0.38, b.nx, b.nz); break }
       const forte = vn > (rete ? 1.7 : 1) * sogliaUrto(d); if (vn > 1.5) this.colpo = { v: vn, tipo: b.s.tipo }
-      if (d.caduta) { d.v = rete ? Math.min(d.v, 0.6) : Math.abs(vt) * 0.7; if (d.v > 0.3) d.caduta.direzione = Math.atan2(tx * vt, -tz * vt); break }
-      let lungo = Math.abs(vt) > 0.4 ? Math.sign(vt) : massima === null ? 1 : Math.sign(Math.sin(massima) * tx - Math.cos(massima) * tz) || 1, via = rete ? 0.12 : vn * 0.4 / Math.max(1.5, Math.abs(vt))
-      const ux = tx * lungo + b.nx * Math.min(1.2, via), uz = tz * lungo + b.nz * Math.min(1.2, via)
-      if (forte && cadi(d, 'urto', undefined, undefined, datiUrto(b.nx, b.nz, vx, vz, vn))) {
-        // La componente normale si dissipa, quella lungo la barriera resta.
+      if (d.caduta) {
+        // Una strisciata quasi parallela dissipa poco. Un secondo urto
+        // contro la faccia adiacente può esaurire anche la tangente.
+        const lungo = vt * (1 - (rete ? .65 : .30) * vn / (d.v || 1))
+        const chiuso = precedente && (tx * precedente.nx + tz * precedente.nz) * lungo < -1e-6
+        d.v = chiuso || Math.abs(lungo) < .02 ? 0 : Math.abs(lungo)
+        if (d.v) d.caduta.direzione = Math.atan2(tx * lungo, -tz * lungo)
+      } else if (forte && cadi(d, 'urto', undefined, undefined, datiUrto(b.nx, b.nz, vx, vz, vn))) {
         const lungo = vt * (rete ? .48 : .78), rimbalzo = vn * (rete ? .035 : .11)
         d.v = Math.hypot(lungo, rimbalzo)
         d.caduta.direzione = Math.atan2(tx * lungo + b.nx * rimbalzo, -(tz * lungo + b.nz * rimbalzo))
-      } else { if (forte) d.eventi?.push({ tipo: 'urto' }); d.v = Math.max(1.6, rete ? Math.abs(vt) * (1 - Math.min(0.5, vn * 0.06)) : Math.hypot(vt * 0.9, vn * 0.4)) }
-      d.corsa = undefined; d.derapata = 0
-      // Per un urto radente resta ancora una parte del passo lungo il muro.
-      const viaDopo = d.caduta?.direzione ?? Math.atan2(ux, -uz)
-      if (!giro) {
-        x0 = d.x; z0 = d.z
-        const resto = dt * (1 - b.tempo)
-        d.x += Math.sin(viaDopo) * d.v * resto; d.z -= Math.cos(viaDopo) * d.v * resto
+      } else {
+        const lungo = Math.abs(vt) > 0.4 ? Math.sign(vt) : massima === null ? 1 : Math.sign(Math.sin(massima) * tx - Math.cos(massima) * tz) || 1
+        const via = Math.min(1.2, rete ? 0.12 : vn * 0.4 / Math.max(1.5, Math.abs(vt)))
+        const angolo = Math.atan2(tx * lungo + b.nx * via, -(tz * lungo + b.nz * via))
+        if (forte) d.eventi?.push({ tipo: 'urto' })
+        d.v = Math.max(1.6, rete ? Math.abs(vt) * (1 - Math.min(0.5, vn * 0.06)) : Math.hypot(vt * 0.9, vn * 0.4))
+        if (d.attrezzo === 'tavola') d.moto = d.corsa = angolo
+        else { d.rotta = angolo; d.corsa = undefined }
       }
-      if (d.caduta) break
-      if (d.attrezzo === 'tavola') d.moto = d.corsa = Math.atan2(ux, -uz)
-      else d.rotta = Math.atan2(ux, -uz)
+      d.derapata = 0
+      if (d.caduta) d.corsa = undefined
+      if (!d.v || giro === (d.caduta ? 3 : 1)) break
+      precedente = b
+      x0 = d.x; z0 = d.z; resto *= 1 - b.tempo
+      const viaDopo = d.caduta?.direzione ?? d.corsa ?? d.rotta
+      d.x += Math.sin(viaDopo) * d.v * resto; d.z -= Math.cos(viaDopo) * d.v * resto
+      if (d.caduta && this.urti?.residuo) {
+        const q = this.urti.residuo(d, x0, z0)
+        if (q) { x0 = q.x; z0 = q.z; resto = Math.min(resto, q.dt) }
+      }
     }
+    if (d.caduta && this.separa(d, daX, daZ)) toccata = true
     this.fermo = toccata ? this.fermo + dt : Math.max(0, this.fermo - dt * 0.5); if (this.fermo > 3.5) { this.fermo = 0; this.lascia = 1.2 }
     return toccata
+  }
+
+  /** Recupera anche una sovrapposizione iniziale, compresi gli estremi
+   * e i due lati di un angolo. Nessun impulso se ci si sta già allontanando. */
+  separa(d, x0, z0) {
+    const V = this.celle.get(chiave(Math.floor(d.x / CASELLA), Math.floor(d.z / CASELLA)))
+    if (!V) return false
+    let spostato = false, ultimoX = 0, ultimoZ = 0
+    for (let giro = 0; giro < 4; giro++) {
+      let dentro = false
+      for (const s of V) {
+        if (this.aPiedi && s.casa) continue
+        const dx = s.bx - s.ax, dz = s.bz - s.az, l2 = dx * dx + dz * dz
+        if (!l2) continue
+        const u = limita(((d.x - s.ax) * dx + (d.z - s.az) * dz) / l2, 0, 1)
+        const x = s.ax + u * dx, z = s.az + u * dz, ax = d.x - x, az = d.z - z, r2 = ax * ax + az * az
+        if (r2 >= RAGGIO * RAGGIO || d.y > this.altezza(x, z) + s.alto || s.varchi?.some(([a, b]) => Math.hypot(a - x, b - z) < .95)) continue
+        const r = Math.sqrt(r2), lato = Math.sign((x0 - x) * dz - (z0 - z) * dx) || 1
+        const nx = r > 1e-8 ? ax / r : lato * dz / Math.sqrt(l2), nz = r > 1e-8 ? az / r : -lato * dx / Math.sqrt(l2)
+        // Se allontanarsi da un lato ci rispinge nell'altro, avanza
+        // sulla tangente al primo fino all'incrocio dei due vincoli.
+        const cos = nx * ultimoX + nz * ultimoZ, s2 = 1 - cos * cos
+        const manca = RAGGIO + .001 - r
+        if (cos < 0 && s2 > 1e-6 && manca * manca < 16 * s2) {
+          d.x += (nx - cos * ultimoX) * manca / s2
+          d.z += (nz - cos * ultimoZ) * manca / s2
+        } else { d.x += nx * manca; d.z += nz * manca }
+        ultimoX = nx; ultimoZ = nz; spostato = dentro = true
+      }
+      if (!dentro) break
+    }
+    return spostato
   }
 
   // ───────── La rete che ti prende: si tende, ti frena in un metro, e se è troppo va giù o si strappa (src/rete-viva.js)
@@ -111,6 +168,7 @@ export class Barriere {
     this.urti?.barriera(d, b, vn, -b.nx, -b.nz); this.colpo = { v: vn, tipo: s.tipo }; const forte = vn > (corda ? 5 : 1.7) * sogliaUrto(d); if (forte && !d.caduta && cadi(d, corda ? 'scontro' : 'urto', undefined, undefined, datiUrto(b.nx, b.nz, -b.nx * vn - b.nz * vt, -b.nz * vn + b.nx * vt, vn))) d.caduta.secco = 0.5
     this.presa = { d, s, R, c: R.colpo(b.px, b.pz, -b.nx, -b.nz), nx: b.nx, nz: b.nz, vn, vt, v0: vn, pen: 0, t: 0, corda, sfilati: false }
     d.derapata = 0; d.corsa = undefined
+    if (d.caduta) d.caduta.direzione = Math.atan2(-b.nx * vn - b.nz * vt, b.nz * vn - b.nx * vt)
   }
   /** Un passo dentro la rete. Forze per chilo di sciatore: la maglia tira come una molla e si mangia l'energia, i pali che si sfilano tengono con forza quasi costante. */
   tieni(d, x0, z0, dt) {
@@ -122,14 +180,12 @@ export class Barriere {
       if (!c.squarcio && p.vn > (corda ? 0.8 : 7.5) && p.pen > (corda ? 0.75 : 1.25)) { this.strappa(p, x, z); p.vn *= corda ? 0.92 : 0.6; break }
     }
     d.x = x; d.z = z; c.a = Math.max(0, p.pen - 0.16); c.w = p.vn; if (c.giu > 0.12 && !p.sfilati) { p.sfilati = true; this.apre(p); this.urti?.suona('legno', 0.35, c.x, c.z); for (const l of [-2.1, 0, 2.1]) { const X = c.x + tx * l, Z = c.z + tz * l; this.urti?.strappo(X, this.altezza(X, Z), Z, -p.nx * 2, -p.nz * 2, corda ? 2 : 5) } }
-    d.v = Math.hypot(p.vn, p.vt); const via = c.squarcio || (p.vn <= 0 && (p.pen < 0.06 || c.giu > 0.45)) || p.t > 2.6; if (!via) { if (!d.caduta) d.rotta += Math.atan2(Math.sin(this.lungo(d, p) - d.rotta), Math.cos(this.lungo(d, p) - d.rotta)) * (1 - Math.exp(-dt * 5)); return true }
+    d.v = Math.hypot(p.vn, p.vt)
+    const uscita = Math.atan2(-p.nx * p.vn + tx * p.vt, -(-p.nz * p.vn + tz * p.vt))
+    if (d.caduta && d.v > 1e-6) d.caduta.direzione = uscita
+    const via = c.squarcio || (p.vn <= 0 && (p.pen < 0.06 || c.giu > 0.45)) || p.t > 2.6; if (!via) { if (!d.caduta) d.rotta += Math.atan2(Math.sin(this.lungo(d, p) - d.rotta), Math.cos(this.lungo(d, p) - d.rotta)) * (1 - Math.exp(-dt * 5)); return true }
     this.presa = null; if (c.giu > 0.12) { c.giu = Math.max(c.giu, c.giu > 0.5 ? 1 : c.giu) } c.tenuto = false; c.w = 0
-    if (c.squarcio) {
-      const via = Math.atan2(-p.nx * p.vn + tx * p.vt, -(-p.nz * p.vn + tz * p.vt))
-      if (d.caduta) d.caduta.direzione = via
-      else d.rotta = via
-      return true
-    }
+    if (c.squarcio) { if (!d.caduta) d.rotta = uscita; return true }
     if (c.giu > 0.45) { this.lascia = 0.4; if (!d.caduta) d.v = Math.max(1.4, d.v); return true } // sdraiato sulla rete: da lì si esce come si vuole
     const fuori = RAGGIO + 0.03 - ((d.x - p.s.ax) * p.nx + (d.z - p.s.az) * p.nz); if (fuori > 0 && fuori < 1.5) { d.x += p.nx * fuori; d.z += p.nz * fuori } if (!d.caduta) { d.rotta = this.lungo(d, p); d.v = Math.max(1.6, Math.abs(p.vt)) } else d.v = Math.min(d.v, 0.6)
     return true

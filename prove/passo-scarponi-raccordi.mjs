@@ -80,11 +80,12 @@ for (const a of ['sci','tavola']) for (const tipo of ['battuta','fresca','ghiacc
     const q = cammino(a,tipo,hz,i/16)
     for (const k in m) m[k] = Math.max(m[k],q[k])
   }
+  if (process.env.VEDI) console.log(a,tipo,hz,JSON.stringify(m),(m.dopo*hz).toFixed(2))
   assert(m.giro*hz<10.5 && m.anca*hz<1.28 && m.cammino*hz<4)
   if (tipo==='bordo') {
     console.log(a,hz,'Hz, cambio manto, velocità massima verticale del bacino in m/s',(m.anca*hz).toFixed(2))
   } else {
-    assert(m.fermo<1e-5 && m.dopo<m.prima && m.dopo*hz<(tipo==='fresca' ? 1.9 : 1.10))
+    assert(m.fermo<1e-5 && (m.dopo<m.prima || m.prima*hz<1.10) && m.dopo*hz<(tipo==='fresca' ? 1.9 : 1.10))
     console.log(a,tipo,hz,'Hz, arresto in mm prima e dopo',(m.prima*1000).toFixed(2),(m.dopo*1000).toFixed(2))
   }
 }

@@ -7,7 +7,7 @@ export const LIVELLI = [
   { sci: 2, moto: 0, eli: 0, calma: 16, taglia: 0 },
   { sci: 3, moto: 0, eli: 0, calma: 24, taglia: 1 },
   { sci: 4, moto: 0, eli: 0, calma: 32, taglia: 1, placca: true },
-  { sci: 4, moto: 1, eli: 0, calma: 40, taglia: 1, placca: true, spara: true },
+  { sci: 4, moto: 1, eli: 1, calma: 40, taglia: 1, placca: true, spara: true },
   { sci: 4, moto: 2, eli: 1, calma: 50, taglia: 2, placca: true, spara: true },
 ]
 export const PRESA = 2.7, QUANTO_PRESA = 2.3
@@ -15,7 +15,7 @@ export const PRESA = 2.7, QUANTO_PRESA = 2.3
 /** T: { altezza(x,z), coperto(x,z) 0..1, urto(x,z) → punto o null, dentro?(x,z), nascita?(d, tipo) → [x,z] } */
 export class Caccia {
   constructor(T, caso = Math.random) { this.T = T; this.caso = caso; this.eventi = []; this.azzera() }
-  azzera() { Object.assign(this, { t: 0, calore: 0, stelle: 0, stato: 'quieto', unita: [], ultimo: null, raggio: 0, perso: 0, visto: false, presa: 0, avvisato: 0, cambio: false, voci: [], attesa: 0, sguardo: 0, scappati: this.scappati ?? 0, fermoDa: 0, tregua: 0 }); this.eventi.length = 0 }
+  azzera() { Object.assign(this, { t: 0, guida:null, richiamo:0, calore: 0, stelle: 0, stato: 'quieto', unita: [], ultimo: null, raggio: 0, perso: 0, visto: false, presa: 0, avvisato: 0, cambio: false, voci: [], attesa: 0, sguardo: 0, scappati: this.scappati ?? 0, fermoDa: 0, tregua: 0 }); this.eventi.length = 0 }
   manda(tipo, dati = {}) { this.eventi.push({ tipo, ...dati }) }
 
   /** È successo qualcosa di grave. `testimoni`: quanti l'hanno visto (chi l'ha solo sentito vale mezzo). La voce arriva dopo qualche secondo. */
@@ -74,6 +74,7 @@ export class Caccia {
       const ci = vivi.filter((u) => u.tipo === tipo); if (ci.length > quanti) { ci[ci.length - 1].via = true; continue } if (ci.length >= quanti) continue
       const taglia = tipo === 'sci' && ci.filter((u) => u.taglia).length < (L.taglia ?? 0) && ci.length > 0, p = this.nasce(d, tipo, taglia); if (!p) continue
       const u = { tipo, taglia, x: p[0], z: p[1], v: tipo === 'sci' ? 7 : 9, yaw: Math.atan2(d.x - p[0], d.z - p[1]), t: 0, fase: this.caso() * 6.28, indole: 0.94 + this.caso() * 0.1, fiato: 20 + 3 * this.stelle + this.caso() * 14, attesa: 1 + this.caso() * 2, n: (this.contati = (this.contati ?? 0) + 1), vede: false, curva: 0 }
+      u.esercito = this.stelle>=4 && (tipo==='eli' || (tipo==='moto' && !ci.some(q=>q.esercito)))
       this.unita.push(u); this.manda('arriva', { u }); return
     }
   }
@@ -105,6 +106,7 @@ export class Caccia {
     if (this.stato === 'insegue' && l < 40 && (u.fiato -= dt) < 0) { u.via = true; this.manda('stanco', { u }); return } // il fiato finisce anche a loro: si stacca, e ne arriva un altro fra un po'
     // gli scatti: ogni tanto uno prova a prenderti; poi rifiata. È lì che si scarta
     u.attesa -= dt; if (u.carica > 0) u.carica -= dt; else if (this.stato === 'insegue' && l < 22 && u.attesa < 0) { u.carica = 1.25 + 0.09 * this.stelle; u.attesa = (7.4 - 0.45 * this.stelle) * (0.8 + 0.5 * this.caso()); this.manda('scatto', { u }) }
+    if(u.varco) {px=u.varco.x;pz=u.varco.z;u.carica=0}
     let meta = Math.atan2(px - u.x, pz - u.z)
     // alberi, case, compagni
     if ((u.schiva = (u.schiva ?? 0) - dt) <= 0) { u.schiva = 0.08; u.dev = 0; const vr = Math.max(4, u.v * 0.55); for (const r of [vr * 0.5, vr]) { const q = T.urto(u.x + Math.sin(u.yaw) * r, u.z + Math.cos(u.yaw) * r); if (q) { const dq = verso(u.yaw, Math.atan2(q[0] - u.x, q[1] - u.z)); u.dev = (dq > 0 ? -1 : 1) * 1.1; break } } }
@@ -114,13 +116,14 @@ export class Caccia {
     let tetto = moto ? 21 - 9 * Math.max(0, -pend) : pend > 0 ? 8.5 + 34 * pend : Math.max(3.2, 8.5 + 26 * pend); tetto = Math.min(moto ? 23 : 24, tetto) * (1 - (moto ? 0.75 : 0.58) * Math.min(1, bosco))
     let v = tetto * 0.7
     if (this.stato === 'insegue') { const f = 0.01 * this.stelle; v = l > 60 ? d.v * 1.35 + 5 : l > 24 ? d.v * (1.1 + f) + 2 : l > 7 ? d.v * (0.985 + f) + 0.7 : d.v * 0.985; if (u.carica > 0) v = d.v + 2.3 + 0.2 * this.stelle; if (d.v < 3) v = Math.max(v, Math.min(8, l * 0.9)); v *= u.indole; if (u.taglia && l > 30 && (d.x - u.x) * -fx + (d.z - u.z) * -fz > 0) v = Math.min(v, 5) } // chi taglia ti aspetta davanti
+    if(u.varco) v=Math.min(5,Math.max(0,Math.hypot(px-u.x,pz-u.z)-3))
     v = Math.min(v, tetto); if (u.mira > 0) v = Math.min(v, Math.max(3, d.v * 0.8)); if (l < 1.3) v = Math.min(v, d.v * 0.9)
     u.v += limita(v - u.v, -9 * dt, (moto ? 6.5 : 4.2) * dt); const g = limita(verso(u.yaw, meta), -1, 1) * (moto ? 2.1 : 2.9) * Math.min(1, 7 / (3 + u.v)) * 1.5; u.curva += (g - u.curva) * Math.min(1, dt * 7); u.yaw += u.curva * dt
     const nx = u.x + Math.sin(u.yaw) * u.v * dt, nz = u.z + Math.cos(u.yaw) * u.v * dt, q = T.urto(nx, nz); if (q) { const a = Math.atan2(u.x - q[0], u.z - q[1]); u.v *= 0.86; u.x += Math.sin(a) * dt * 2.5; u.z += Math.cos(a) * dt * 2.5; u.yaw += verso(u.yaw, meta) > 0 ? dt * 2 : -dt * 2; u.incastro = (u.incastro ?? 0) + dt } else { u.x = nx; u.z = nz; u.incastro = Math.max(0, (u.incastro ?? 0) - dt) }
     u.pend = pend; if ((u.incastro > 2.5 && l > 25) || (l > 210 && this.stato === 'insegue') || (this.stato === 'cerca' && l > 260)) { u.finito = true; return } // resta indietro: ne arriva un altro
     // il placcaggio, dal terzo livello; e gli spari, dal quarto, dopo l'avviso
     if (L.placca && u.tipo === 'sci' && u.carica > 0 && l < 1.7 && !d.caduta && !(d.immune > 0) && this.t - (this.placcato ?? -9) > 11) { this.placcato = this.t; u.carica = 0; if (this.caso() < 0.38) this.manda('placca', { u }) }
-    if (L.spara && u.vede && l > 7 && l < 48) { if (u.mira > 0) { u.mira -= dt; if (u.mira <= 0) { u.sparo = 2.6 + this.caso() * 2.8 - 0.25 * this.stelle; const p = limita(0.2 - l * 0.003 - d.v * 0.004 - Math.abs(d.giro ?? 0) * 0.1, 0.03, 0.17); this.manda('spara', { u, preso: !d.caduta && this.caso() < p }) } } else if ((u.sparo = (u.sparo ?? 2 + this.caso() * 2) - dt) <= 0 && this.t - (this.tiro ?? -9) > 1.1) { this.tiro = this.t; u.mira = 0.95; if (this.avvisato < 2) { this.avvisato = 2; this.manda('avviso', { u }) } } } else u.mira = 0
+    if (!u.varco && L.spara && u.vede && l > 7 && l < 48) { if (u.mira > 0) { u.mira -= dt; if (u.mira <= 0) { u.sparo = 2.6 + this.caso() * 2.8 - 0.25 * this.stelle; const p = limita(0.2 - l * 0.003 - d.v * 0.004 - Math.abs(d.giro ?? 0) * 0.1, 0.03, 0.17); this.manda('spara', { u, preso: !d.caduta && this.caso() < p }) } } else if ((u.sparo = (u.sparo ?? 2 + this.caso() * 2) - dt) <= 0 && this.t - (this.tiro ?? -9) > 1.1) { this.tiro = this.t; u.mira = 0.95; if (this.avvisato < 2) { this.avvisato = 2; this.manda('avviso', { u }) } } } else u.mira = 0
   }
   /** Chiusa la faccenda si allontanano da soli. */
   vaVia(u, dt, d) { u.t += dt; if (u.terra) { if (Math.hypot(u.x - d.x, u.z - d.z) > 80) u.finito = true; return } const a = u.tipo === 'eli' ? u.yaw : Math.atan2(u.x - d.x, u.z - d.z); u.yaw += verso(u.yaw, a) * Math.min(1, dt); u.v += ((u.tipo === 'eli' ? 26 : 8) - u.v) * Math.min(1, dt * 0.6); u.curva = 0; u.vede = false; u.mira = 0; u.carica = 0; const x = u.x + Math.sin(u.yaw) * u.v * dt, z = u.z + Math.cos(u.yaw) * u.v * dt; if (u.tipo === 'eli' || !this.T.urto(x, z)) { u.x = x; u.z = z } else u.yaw += dt * 2; if (Math.hypot(u.x - d.x, u.z - d.z) > (u.tipo === 'eli' ? 300 : 95)) u.finito = true }
