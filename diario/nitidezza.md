@@ -68,3 +68,18 @@ Nella nevicata e in pista il «nitido» di prima era gonfiato da scacchiere e pu
 **Provato e lasciato fuori**: stringere di più o di meno il passato, peso del campione, tetto dei campioni, interpolare i vettori (tutti entro 0,1 dB); trame ancora più fini (0,1-0,3 dB); un solo campione per punto (i rami vicini cambiano aspetto, meno 4 dB nel bosco); cercare il movimento rimasto confrontando le immagini (nessun guadagno nel bosco); allenare solo i numeri fissi, senza rete (+0,4 dB dove la rete fa +1,0); rete doppia alla finezza disegnata (da 1,2 a 2,3 ms in più: troppo cara); nitidezza fino a 1,8 (l'incisione esplode); allenamento che premia di più il dettaglio (immagine troppo incisa) o per niente (troppo morbida).
 
 **Resta indietro**: i rami mossi dal vento e quelli semitrasparenti vicino all'occhio (il loro passo lo sa solo lo shader degli alberi, `alberi.js`: dovrebbe scriverlo lui); la rete dello zaino e le scritte piccole in Prestazioni; qualche puntino sui rami sottili dei larici.
+
+## 28 dicembre · Contrasto sui bordi, giro 55
+
+Normale e Forte recuperano i bordi morbidi senza superare gli estremi locali con la correzione aggiuntiva. Morbida la disattiva. In nativa, nei livelli con finitura, si lavora nella passata esistente in pista senza un'altra immagine intermedia. Con ricostruzione il limite del filtro evita di invertire il contrasto, le trame stampate usano la scala interna anche in movimento. La ricostruzione resta spenta in partenza.
+
+Confronto A/B/A su Mac virtualizzati, Ultra, finestra 1920×1080, a Saxner, nel bosco, in stazione e alla festa. In nativa 1920×1080, con Qualità 1600×900 ricostruiti a 2400×1350. Si confrontano le varianti dello stesso modo. Il primo giro ha ripreso tutte le scene. Nel secondo la tela alla festa è cambiata durante Qualità in movimento. Manca quella serie lunga. La prova ora attende una tela stabile entro il limite esistente, modifica ancora da confermare sui Mac. Dati delle esecuzioni 52373641833 e 52376072460.
+
+| Modo | Terne valide | Contrasto mediano | Terne GPU in movimento | Delta mediano B − media A | Scarto mediano fra A |
+|---|---:|---:|---:|---:|---:|
+| Nativa | 78 | +5,95% | 70 | +1,49 ms | 5,37 ms |
+| Qualità | 61 | +3,25% | 54 | −0,95 ms | 6,63 ms |
+
+Solo terne con lo stesso numero di chiamate e scarto AB superiore ad AA. Contrasto misurato come differenza assoluta media di luminanza fra punti adiacenti prima della compressione. Nuovi canali saturi sotto 0,003%. Il delta GPU è dentro la variabilità, nessun guadagno FPS dimostrato. Non è una misura della 890M.
+
+Valutazione indipendente di Posate sui ritagli di Saxner in prove/fogli/giro30-nitidezza.jpg. Nativa 7,3 → 7,5. Qualità 5,9 → 6,4. Più chiari fibbie e polsini. La scritta sullo zaino e il secondo sciatore restano morbidi. Non aumentare indiscriminatamente il contrasto della rete. Controllare scintillio su rami, racchette e trama dello zaino sui dispositivi reali.

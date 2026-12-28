@@ -29,6 +29,7 @@ export const LUCE = {
   uLumi: { value: Array.from({ length: 8 }, () => V4(0, 0, 0, 0)) }, uLumiC: { value: Array.from({ length: 8 }, () => V4(0, 0, 0, 0)) }, // fuochi, lanterne e faretti più vicini, di notte: x, y, z, raggio (0 = finiti) · colore, solo in giù (src/lumi.js)
   uPresa: { value: V4(0, 0, 0, 0) }, // 1 = mondo aperto, vignetta, grana, saturazione
   uSchermo: { value: new THREE.Vector2(1, 1) },
+  uPassoStampa: { value: 0 }, // riduzione della zona letta da textureGrad su sci e stoffe
   uScarto: { value: 0 }, // con l'ingrandimento (src/nitidezza.js) trame e disegni si leggono fini come l'immagine finale, non come quella di partenza: 0 = pari
   uFresca: { value: V4(0, 0, 0, 0) }, // la nevicata (src/nevicata.js): posata sulle cose, fresca in pista, quanta ne cade, fresca fuori pista
   uGrigio: { value: 0 }, // quanto è coperto il cielo: 1 = niente sole, ombre senza azzurro
