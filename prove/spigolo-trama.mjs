@@ -22,7 +22,8 @@ const SCENE = {
 }
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
 const solo = process.env.SCENE?.split(','), esiti = [], errori = []; let no = 0 // SCENE=filo,fuga: solo quelle
-try {
+/** Una pagina nuova col gioco in pista e fermo: serve all'inizio e ogni volta che la scheda grafica cede. */
+async function apri() {
   const p = await b.newPage(); p.setDefaultNavigationTimeout(150000); await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 1 })
   p.on('pageerror', (e) => errori.push(e.stack?.split('\n').slice(0, 4).join(' | ') ?? String(e)))
   await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo && document.body.dataset.schermo==='casa'", { timeout: 200000 })
@@ -54,15 +55,23 @@ try {
       for (let i = 0; i < 10; i++) vivi.fotogramma(sc.c, (vivi.tPrima ?? 0) + 0.05); vivi.regia.mostra(H.dialogo, null, vivi.voce, () => {}); sc.passo(0.016, vivi.inPiedi(posa(), H.dialogo ? 1 : 0.016)); disegna(0.016); sc.r.getContext().finish(); await new Promise((r) => setTimeout(r, 250)); sc.passo(0.016, vivi.inPiedi(posa(), H.dialogo ? 1 : 0.016)); disegna(0.016)
       const fuori = [...document.querySelectorAll('#dialogo.scena .riga, #dialogo.conScelta .scelte button, #impresa.su')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) }).map((e) => e.className || e.id)
       const sopra = [[0.5, 0.35], [0.2, 0.2], [0.8, 0.5]].map(([x, y]) => document.elementFromPoint(innerWidth * x, innerHeight * y)?.closest('#attesa')).some(Boolean) || document.body.dataset.schermo !== 'sci' || document.body.classList.contains('sipario')
-      return { sopra, qualita: sc.scelta, livello: sc.regola?.tacca, disegni: sc.r.info.render.calls, triangoli: sc.r.info.render.triangles, fuori, pronti: [...A.attori.values()].every((a) => a.pronto) }
+      return { sopra, persa: sc.r.getContext().isContextLost(), qualita: sc.scelta, livello: sc.regola?.tacca, disegni: sc.r.info.render.calls, triangoli: sc.r.info.render.triangles, fuori, pronti: [...A.attori.values()].every((a) => a.pronto) }
     }
   })
-  for (const [nome, C] of Object.entries(SCENE).filter(([n]) => !solo || solo.includes(n))) try {
+  return p
+}
+try {
+  let p = await apri(), fatte = 0
+  const lista = Object.entries(SCENE).filter(([n]) => !solo || solo.includes(n)).map(([nome, C]) => ({ nome, C, prove: 0 }))
+  for (const L of lista) for (const { nome, C } = L; ;) try {
+    if (fatte >= 10) { await p.close(); p = await apri(); fatte = 0 } // memoria pulita ogni dieci scene: dopo una ventina il Mac perdeva la grafica
+    L.prove++; fatte++
     await p.setViewport({ width: 412, height: 915, deviceScaleFactor: 1 }); const q = await p.evaluate((c) => window.__scena(c), C), viste = {}
-    if (q.manca) { esiti.push({ nome, manca: true }); console.log('–', nome, 'manca in questa versione'); if (versione === 'dopo') no++; continue }
+    if (q.manca) { esiti.push({ nome, manca: true }); console.log('–', nome, 'manca in questa versione'); if (versione === 'dopo') no++; break }
     for (const [m, [width, height]] of Object.entries(MISURE)) { await p.setViewport({ width, height, deviceScaleFactor: 1 }); await new Promise((r) => setTimeout(r, 150)); viste[m] = await p.evaluate(() => window.__foto()); await p.screenshot({ path: join(DOVE, `${nome}-${m}.jpg`), type: 'jpeg', quality: 88 }) }
-    const ok = q.ok && Object.values(viste).every((v) => !v.fuori.length && v.pronti && !v.sopra && v.qualita === 'ultra'); if (!ok) no++; esiti.push({ nome, ok, ...q, viste }); console.log(ok ? '✓' : '✗ NO', nome, JSON.stringify(q), ok ? '' : JSON.stringify(viste))
-  } catch (e) { no++; esiti.push({ nome, errore: e.message }); console.log('✗ NO', nome, e.message.slice(0, 300)) }
+    const persa = Object.values(viste).some((v) => v.persa || !v.triangoli); if (persa && L.prove < 2) { console.log('! grafica persa in', nome, '· riapro e riprovo'); fatte = 99; continue }
+    const ok = !persa && q.ok && Object.values(viste).every((v) => !v.fuori.length && v.pronti && !v.sopra && v.qualita === 'ultra'); if (!ok) no++; esiti.push({ nome, ok, prove: L.prove, ...q, viste }); console.log(ok ? '✓' : '✗ NO', nome, JSON.stringify(q), ok ? '' : JSON.stringify(viste)); break
+  } catch (e) { no++; esiti.push({ nome, errore: e.message }); console.log('✗ NO', nome, e.message.slice(0, 300)); fatte = 99; break }
 } catch (e) { no++; errori.push('avvio: ' + e.message); console.log('✗ NO avvio', e.message.slice(0, 400)) } finally { await b.close() }
 for (const e of [...new Set(errori)].slice(0, 8)) console.log('ERR', e)
 writeFileSync(join(DOVE, 'esiti.json'), JSON.stringify({ versione, no, errori: [...new Set(errori)], esiti }, null, 1))

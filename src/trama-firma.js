@@ -114,7 +114,7 @@ export const EPILOGHI = {
 
 /** Quello che l'ultima firma lascia sulla Enzian, dove tutto è cominciato. */
 export const DOPO = [
-  { quando: (T) => T.epilogo === 'zero', chi: 'ilse', pista: 'Enzian II', s: 330, lato: 13, cose: [{ tipo: 'porta', ds: -40, dl: 1 }, { tipo: 'porta', ds: -20, dl: 1 }, { tipo: 'porta', ds: 20, dl: 1 }, { tipo: 'porta', ds: 40, dl: 1 }], dice: [
+  { quando: (T) => T.epilogo === 'zero', chi: 'ilse', pista: 'Enzian II', s: 330, lato: 13, cose: [{ tipo: 'sonda', ds: -40, dl: 1 }, { tipo: 'sonda', ds: -20, dl: 1 }, { tipo: 'sonda', ds: 20, dl: 1 }, { tipo: 'sonda', ds: 40, dl: 1 }], dice: [
     { se: (x) => !!x.detto, va: 'ancora' }, ['ilse', 'Tutto a zero. Bella giornata, vero?', { g: 'annuisce', u: 'sornione' }], ['bomba', 'Eh. Tranquillissima.'], '>fine', '#ancora', ['ilse', 'Sorridi, Bomba. Adesso ti guardano tutti.', { g: 'petto', u: 'sornione' }] ] },
   { quando: (T) => T.epilogo === 'sette', chi: 'sepp', pista: 'Enzian II', s: 330, lato: 13, cose: [{ tipo: 'cassa', ds: 2, dl: 1 }, { tipo: 'cassa', ds: 3.2, dl: 1.4 }, { tipo: 'cassa', ds: 2.6, dl: 2.4 }], dice: [
     { se: (x) => !!x.detto, va: 'ancora' }, ['sepp', 'Undici pali li abbiamo tolti. Ne mancano quindici.', { g: 'spiega', u: 'felice' }], ['bomba', 'Vengo domani. Dopo il corso di tedesco.'], '>fine', '#ancora', ['sepp', 'Stanotte la Brunhilde ha dormito. E pure io.', { g: 'ride', u: 'felice' }] ] },

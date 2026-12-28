@@ -316,7 +316,7 @@ class Gara extends Tappa {
 class Ronda extends Tappa {
   inizia() {
     const n = this.q.punti ?? 4, w = this.via.w / 2 - 5, passo = (this.a - this.da - 40) / n; this.resta = this.q.secondi ?? 170; this.i = this.fatti = this.fermo = this.freni = 0
-    this.pali = Array.from({ length: n }, (_, k) => { const s = this.da + 20 + passo * (k + 0.65), l = (k % 2 ? 1 : -1) * w * (0.55 + 0.35 * this.X.caso()); return { tipo: 'porta', s, l, ...this.punto(s, l), largo: 1.2, stato: 0, n: k } }); this.X.cose.push(...this.pali)
+    this.pali = Array.from({ length: n }, (_, k) => { const s = this.da + 20 + passo * (k + 0.65), l = (k % 2 ? 1 : -1) * w * (0.55 + 0.35 * this.X.caso()); return { tipo: 'sonda', s, l, ...this.punto(s, l), largo: 1.2, stato: 0, n: k } }); this.X.cose.push(...this.pali)
   }
   get salta() { return this.q.salta ?? 1 }
   passo(dt) {
@@ -427,8 +427,8 @@ class Fuga extends Tappa {
 class Filo extends Tappa {
   inizia() {
     this.tensione = 0; this.dentro = 0; this.fase = this.X.caso() * 6.28; this.paletti = []
-    for (let s = this.da + 30; s < this.a - 8; s += 26) { const l = this.linea(s); this.paletti.push({ tipo: 'porta', n: 0, s, l, ...this.punto(s, l), largo: 2 * this.largo, stato: 0 }) }
-    this.X.cose.push(...this.paletti, { tipo: 'arrivo', ...this.punto(this.a) })
+    for (let s = this.da + 30; s < this.a - 8; s += 26) { const l = this.linea(s); this.paletti.push({ tipo: 'paletto', n: 0, s, l, ...this.punto(s, l), largo: 2 * this.largo, stato: 0 }) }
+    this.cavo = { tipo: 'cavo', punti: [], tensione: 0, max: Math.ceil((this.a - this.da) / 1.5 * 1.6) + 40 }; this.X.cose.push(...this.paletti, this.cavo, { tipo: 'arrivo', ...this.punto(this.a) })
   }
   get largo() { return this.q.largo ?? 2.7 }
   linea(s) { const e = limita((s - this.da) / 60, 0, 1); return e * Math.min(this.via.w / 2 - 6, 7) * Math.sin((s - this.da) / (this.q.onda ?? 34) + this.fase) }
@@ -436,6 +436,7 @@ class Filo extends Tappa {
     const via = this.segui(dt); if (via) return via
     const { d } = this.X, r = this.scarto = this.linea(this.s) - this.l, fuori = Math.max(0, Math.abs(r) - this.largo); if (!fuori) this.dentro += dt
     if (this.s > this.da + 25) this.tensione = limita(this.tensione + (fuori ? 0.1 + Math.min(fuori, 5) * 0.075 : -0.3) * dt + (d.caduta ? 0.12 * dt : 0), 0, 1)
+    const u = this.cavo.punti.at(-1); if (!u || Math.hypot(u.x - d.x, u.z - d.z) > 1.5) this.cavo.punti.push({ x: d.x, z: d.z }); this.cavo.tensione = this.tensione // resta sulla neve dove sei passato
     for (const p of this.paletti) if (!p.stato && this.s >= p.s) { p.stato = fuori ? -1 : 1; this.X.suona(fuori ? 'sbaglio' : 'nota') }
     if (this.tensione > 0.55 && !this.tira) { this.tira = true; this.X.suona('attento') } else if (this.tensione < 0.2) this.tira = false
     if (this.tensione >= 1) return { persa: 'Il cavo si è strappato' }
