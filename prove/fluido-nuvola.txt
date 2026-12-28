@@ -1,10 +1,9 @@
-# ultima verifica, seconda metà: foto prima e dopo, 4K su macchine separate, e la stazione da sola
-G="node prove/giro-fluido.mjs"; P=7a6bfa031c727f19df7cc1ece35f75c692f8fcd4; D=prove/uscite/fluido
-git fetch -q --depth 1 origin $P; git worktree add -q ../prima $P; cp -cR node_modules ../prima/node_modules; (cd ../prima && nohup npx vite --port 5411 --strictPort > /tmp/prima.log 2>&1 &); sleep 6
-va() { PORTA=$1; export PORTA; node prove/scatti-fluido.mjs va $1; POSTI=nessuno $G ricarica vuota 1 | grep -E "pronta|Error"; }
+# i programmi cuciti insieme: quanto si guadagna, e se l'immagine è uguale (senza upscaling, che mescola i fotogrammi)
+G="node prove/giro-fluido.mjs"; export PORTA=5410
 case $GRUPPO in
-1) export POSTI=saxner,bosco,paese,festa; va 5411; $G foto prima; va 5410; $G foto adesso; va 5411; $G foto prima2;;
-2) export POSTI=saxner,bosco MISURA=3840x2160 PORTA=5410; for i in 1 2 3; do $G giro adesso-$i 12; done;;
-3) export POSTI=saxner,bosco; va 5411; export MISURA=3840x2160; for i in 1 2 3; do $G giro prima-$i 12; done;;
-*) export POSTI=stazione,paese ATTESA=15 PORTA=5410; for i in 1 2 3 4; do $G giro adesso-$i 15; va 5411; $G giro prima-$i 15; va 5410; done;;
+1) MISURA=640x360 LIVELLO=alta POSTI=bosco,stazione $G fusione x;;
+2) MISURA=1280x720 LIVELLO=alta POSTI=stazione,saxner $G fusione x;;
+3) MISURA=1280x720 LIVELLO=media POSTI=bosco,seggiovia $G fusione x;;
+4) MISURA=1280x720 LIVELLO=alta POSTI=festa,veloce $G fusione x;;
+5) $G chiudi x; for v in pc piedi; do for t in prova-scheda-gioco impostazioni-gioco; do VISTA=$v node prove/$t.mjs > r.txt 2>&1; e=$?; echo "■ $t $v esce $e: $(grep -c '^ok' r.txt) ok, $(grep -c '^NO' r.txt) NO"; grep '^NO' r.txt | head -5 | sed 's/^/■ /' | cut -c1-300; [ $e = 0 ] || tail -4 r.txt | sed 's/^/■ /' | cut -c1-300; done; done;;
 esac
