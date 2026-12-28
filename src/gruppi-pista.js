@@ -57,17 +57,17 @@ export class Compagnia {
       else if (this.lento && c.stato === 'scia' && this.manca(this.lento) > 14 && (this.volta = (this.volta ?? 3) - dt) < 0) { this.volta = fra(4, 7); c.occhiata = { n: this.lento, t: 1.1 }; if (dist < 26) G.mente.dice(c, 'arrivi', 1, 1.8) }
     }
     if (this.stato === 'raduno') {
-      const P = this.posto; for (const n of this.membri) if (n.stato === 'scia' && !n.giu && n.qi === P.q && !n.posto) { const s = Math.max(P.s - 1.55 * this.arrivati, n.s + 15); if (s - n.s < 38) { G.arrivaA(n, { ...P, s, lat: P.lat - P.lato * (this.arrivati % 2) * 0.55, preso: n }); this.arrivati++ } }
+      const P = this.posto; for (const n of this.membri) if (n.stato === 'scia' && !n.giu && n.qi === P.q && !n.posto) { const s = Math.max(P.s - 1.85 * this.arrivati, n.s + 15); if (s - n.s < 38) { G.arrivaA(n, { ...P, s, lat: P.lat - P.lato * (this.arrivati % 2) * 0.55, preso: n }); this.arrivati++ } }
       if (c.stato === 'fermo') { this.stato = 'sosta'; this.t = 0; this.scade = 1e9 }
     }
     if (this.stato === 'sosta') this.sosta(dt, d, dist, fermi)
-    if (this.stato === 'partenza') { for (const n of this.membri) if (n.stato === 'fermo' && !n.giu && this.t > (n === c ? 0.6 : 0.6 + n.rango * 0.8)) G.riparti(n); if (this.membri.every((n) => n.stato === 'scia') || this.t > 14) { this.stato = 'va'; this.t = 0; this.lascia() } }
+    if (this.stato === 'partenza') { for (const n of this.membri) if (n.stato === 'fermo' && !n.giu && this.t > 0.6 + 0.8 * this.membri.filter((o) => o !== n && o.stato === 'fermo' && o.s > n.s).length) G.riparti(n); if (this.membri.every((n) => n.stato === 'scia') || this.t > 14) { this.stato = 'va'; this.t = 0; this.lascia() } }
     return true
   }
 
   sosta(dt, d, dist, fermi) {
     const G = this.G, c = this.capo, tutti = fermi.length === this.membri.length; let cx = 0, cz = 0; for (const n of fermi) { cx += n.x / fermi.length; cz += n.z / fermi.length }
-    if (!this.girati || this.girati !== fermi.length) { this.girati = fermi.length; for (const n of fermi) if (n.posto && n.fai !== 'seduto') { const P = n.posto, pista = Math.atan2(-P.tz * P.lato, P.tx * P.lato), a = Math.atan2(cx - n.x, cz - n.z), l = Math.hypot(cx - n.x, cz - n.z); n.verso = l < 0.3 ? pista : pista + limita(Math.atan2(Math.sin(a - pista), Math.cos(a - pista)), -0.95, 0.95) }
+    if (!this.girati || this.girati !== fermi.length) { this.girati = fermi.length; for (const n of fermi) if (n.posto && n.fai !== 'seduto') { const P = n.posto, pista = Math.atan2(-P.tz * P.lato, P.tx * P.lato), a = Math.atan2(cx - n.x, cz - n.z), l = Math.hypot(cx - n.x, cz - n.z); n.verso = l < 0.3 ? pista : pista + limita(Math.atan2(Math.sin(a - pista), Math.cos(a - pista)), -0.55, 0.55) }
       if (tutti && this.t > 5 && this.lento?.stato === 'fermo' && !this.visto) { this.visto = true; if (G.mente.dice(c, 'eccoti', 2)) { G.mente.fa(c, 'saluta', 1.6); this.battute = [{ n: this.lento, motivo: 'scusaRitardo', t: 2.7 }] } } }
     const B = this.battute?.[0]; if (B && (B.t -= dt) < 0) { this.battute.shift(); if (B.n.vivo && !B.n.giu && !B.n.azione && (B.motivo ? G.mente.dice(B.n, B.motivo, 2) : dice(B.n, B.testo, 2.6, 2.3, 2, B.nota ?? 'fra loro'))) G.mente.fa(B.n, uno(['pollice', 'indicaS', 'indicaD']), 1.2); else this.battute = null; if (this.battute && !this.battute.length) this.battute = null }
     if (this.scade > 1e8 && (tutti || this.t > 34)) this.scade = this.t + fra(7, 17)
@@ -132,7 +132,7 @@ export class Gruppi {
   /** Fermi in un posto: in fila lungo il bordo, un po' sfalsati, voltati verso la pista e verso i compagni. */
   siedono(d, primo, P, tipo, membri) {
     const G = this.G, g = new Compagnia(this, tipo, membri), nati = []; membri.forEach((n, k) => {
-      const s = P.s - 1.55 * k, lat = P.lat - P.lato * (k % 2) * 0.55; if (!G.semina(n, d, d.rotta, primo, { q: P.q, s, stretto: true })) { n.gruppo = null; return }
+      const s = P.s - 1.85 * k, lat = P.lat - P.lato * (k % 2) * 0.55; if (!G.semina(n, d, d.rotta, primo, { q: P.q, s, stretto: true })) { n.gruppo = null; return }
       const o = n.q.qui(s, []), x = o[0] + o[3] * lat, z = o[1] - o[2] * lat, yaw = n.tavola ? Math.atan2(o[2], o[3]) : Math.atan2(-o[3] * P.lato, o[2] * P.lato)
       n.gruppo = g; g.linea(n); G.fermati(n, x, z, yaw, tipo === 'amici' && k === 2 && Math.random() < 0.35 ? uno(['seduto', 'allaccia', 'riposa']) : 'chiacchiera'); Object.assign(n, { posto: { ...P, s, lat, preso: n }, blend: 1, latoPosto: lat, scarto: 0, lato: P.lato, testa: (k ? 1 : -1) * P.lato }); nati.push(n)
     })

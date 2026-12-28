@@ -6,8 +6,8 @@ import { AFFOLLA } from './affollamento.js'
 const fra = (a, b) => a + Math.random() * (b - a), limita = (x, a, b) => Math.min(b, Math.max(a, x)), uno = (l) => l[Math.random() * l.length | 0]
 /** v: passo del maestro · amp: quanto è larga la serpentina (parte di pista) e il massimo in metri · passo: metri fra uno e l'altro mentre si scende, e da fermi. */
 export const CLASSI = {
-  bimbi: { v: 3, amp: 0.24, largo: 5, onda: 32, passo: 3, fermi: 1.7, chiude: 4.6, liv: 0, corpi: [6], sbaglia: [26, 55], spiega: [38, 70] },
-  grandi: { v: 4.3, amp: 0.22, largo: 5, onda: 36, passo: 4.4, fermi: 2.1, chiude: 6.4, liv: 1, corpi: [0, 2, 1, 5, 4], sbaglia: [34, 70], spiega: [45, 85] },
+  bimbi: { v: 3, amp: 0.24, largo: 5, onda: 32, passo: 3, fermi: 1.75, chiude: 4.6, liv: 0, corpi: [6], sbaglia: [26, 55], spiega: [38, 70] },
+  grandi: { v: 4.3, amp: 0.22, largo: 5, onda: 36, passo: 4.4, fermi: 2.25, chiude: 6.4, liv: 1, corpi: [0, 2, 1, 5, 4], sbaglia: [34, 70], spiega: [45, 85] },
 }
 const TRATTO = 0.4 // metri fra due punti della traccia
 
@@ -43,10 +43,10 @@ export class Classe {
     if ((n.turno = ((n.turno ?? n.i) + 1) % 4) === 0) { n.ostacolo = false; n.steso = 0; for (const o of G.lista) if (o.vivo && o.classe !== this) { const dx = o.x - n.x, dz = o.z - n.z, qd = dx * dx + dz * dz; if ((o.giu || o.recita?.ferito === o) && qd < 110) { const a = dx * Math.sin(n.yaw) + dz * Math.cos(n.yaw), l = dx * Math.cos(n.yaw) - dz * Math.sin(n.yaw); if (a > -2 && Math.abs(l) < 3.6) n.steso = (l > 0 ? -1 : 1) * (3.6 - Math.abs(l)) } if (qd > 25) continue; const a = dx * Math.sin(n.yaw) + dz * Math.cos(n.yaw); if (a > 0 && a < 1.4 + n.vc && Math.abs(dx * Math.cos(n.yaw) - dz * Math.sin(n.yaw)) < 1.2) { n.ostacolo = true; n.passaDi = dx * Math.cos(n.yaw) - dz * Math.sin(n.yaw) > 0 ? -1 : 1; break } } }
     n.scansa ??= 0; if (n.ostacolo && !(n.gira2 > 0)) { v = Math.min(v, 0.2); if ((n.tappo = (n.tappo ?? 0) + dt) > 1.4) { n.tappo = 0; n.gira2 = 5; n.verso2 = n.passaDi } } else if (!n.ostacolo) n.tappo = 0 // uno fermo sulla traccia: dopo un attimo gli si passa di fianco
     if (n.gira2 > 0) { n.gira2 -= dt; v = Math.min(v, 2.2) } n.scansa += limita(n.steso ? n.steso : (n.gira2 > 0 ? 1.5 * n.verso2 : 0) - n.scansa, -1.1 * dt, 1.1 * dt); if (n.steso) v = Math.min(v, 2.6) // da chi è a terra si passa larghi, anche se la traccia ci va addosso
-    n.vc += (v - n.vc) * Math.min(1, dt * (v < n.vc ? 4 : 1.3)); n.vero = n.vc; n.d = Math.max(n.d, Math.min(n.d + n.vc * dt, davanti - 1.4))
+    n.vc += (v - n.vc) * Math.min(1, dt * (v < n.vc ? 4 : 1.3)); n.vero = n.vc; n.d = Math.max(n.d, Math.min(n.d + n.vc * dt, davanti - this.C.fermi + 0.05)); if (n.contatto > 0) n.contatto -= dt; else if (n.ox || n.oz) { const k = Math.max(0, 1 - dt * 1.2); n.ox *= k; n.oz *= k; if (Math.abs(n.ox) + Math.abs(n.oz) < 0.01) n.ox = n.oz = 0 }
     const [a, b, f] = this.su(n.d), [, g] = this.su(Math.min(this.L, n.d + 1)), x = a.x + (b.x - a.x) * f, z = a.z + (b.z - a.z) * f, yaw = Math.atan2(g.x - a.x || b.x - a.x, g.z - a.z || b.z - a.z), w = n.fuori * Math.sin(G.t * 0.5 + n.i) + n.scansa
     n.s = a.s; n.qi = a.q; n.q = a.V; const giro = Math.atan2(Math.sin(yaw - n.yaw), Math.cos(yaw - n.yaw)); n.svolta = (n.svolta ?? 0) + ((n.vc > 0.5 ? limita(giro / Math.max(dt, 0.01) * n.vc * -0.16, -1, 1) : 0) - (n.svolta ?? 0)) * Math.min(1, dt * 3)
-    let px = x + Math.cos(yaw) * w, pz = z - Math.sin(yaw) * w; const l = Math.hypot(px - n.x, pz - n.z), largo = (n.vc + 1.5) * dt; if (l > largo && l < 2.5) { px = n.x + (px - n.x) * largo / l; pz = n.z + (pz - n.z) * largo / l } // rialzandosi torna sulla traccia, senza scatti
+    let px = x + Math.cos(yaw) * w + (n.ox || 0), pz = z - Math.sin(yaw) * w + (n.oz || 0); const l = Math.hypot(px - n.x, pz - n.z), largo = (n.vc + 1.5) * dt; if (l > largo && l < 2.5) { px = n.x + (px - n.x) * largo / l; pz = n.z + (pz - n.z) * largo / l } // rialzandosi torna sulla traccia, senza scatti
     return { x: px, z: pz, yaw: n.yaw + giro * Math.min(1, dt * 7), curva: n.svolta, plow: n.liv === 0 ? 1 : 0 }
   }
 

@@ -18,7 +18,7 @@ import { Pattuglia } from './pattuglia.js'
 import { Soccorsi, TERRA } from './soccorsi-pista.js'
 import { ScuolaSci, CLASSI } from './scuola-sci.js'
 import { arrivati } from './chi-sale.js'
-import { spazio } from './spazio.js'
+import { ingombro, spazio, stacca, uscita } from './spazio.js'
 import { terreno, lastra, NEVE } from './neve-gente.js'
 import { avanza, caso, fermo, istante, lato, momento, tecnica, vaga } from './tecnica.js'
 import { indole } from './persona.js'
@@ -266,8 +266,13 @@ export class AltriSciatori {
     else { if (fai === 'seduto') n.pesi[FERMO.seduto] = 1; this.muoviFermo(n, 1) }
   }
 
+  /** Lo stesso posto, spostato quanto basta perché ci si stia: conta chi è già fermo e chi sta arrivando. Gli sci stanno di traverso, quindi si cerca prima più su o più giù. */
+  posticino(n, p) {
+    const L = this.lista.filter((o) => o !== n && o.vivo && !o.giu && o.posto && o.posto !== p && o.stato !== 'scia' && (o.posto.q ?? o.qi) === p.q && Math.abs(o.posto.s - p.s) < 14).map((o) => (o.stato === 'fermo' || o.stato === 'parte' ? this.percorsi[p.q].trova(o.x, o.z, p.s - 20, p.s + 20) : { s: o.posto.s, lat: o.latoPosto ?? o.posto.lat })); if (!L.length) return
+    const s0 = p.s, l0 = p.lat, max = Math.max(n.s + 14, s0 - 9); for (const dl of [0, 2.3]) for (const ds of [0, -1.9, 1.9, -3.8, 3.8, -5.7, 5.7]) { const s = s0 + ds, lat = l0 - p.lato * dl; if (s < max || s > n.q.lunga - 3) continue; if (L.every((o) => Math.abs(o.s - s) > 1.75 || Math.abs(o.lat - lat) > 2.2)) { p.s = s; p.lat = lat; const o = this.percorsi[p.q].qui(s, []); if (p.x !== undefined) { p.x = o[0] + o[3] * lat; p.z = o[1] - o[2] * lat } return } }
+  }
   /** Va a fermarsi lì: accosta, frena di traverso, si gira verso la pista. */
-  arrivaA(n, posto) { const l = this.lat(n, n.s); n.blend = 0; n.scarto += l - this.lat(n, n.s); Object.assign(n, { stato: 'arriva', posto, latoPosto: posto.lat, da: n.s, spinto: 0 }); if (!posto.preso) posto.preso = n }
+  arrivaA(n, posto) { if (posto.preso === n) this.posticino(n, posto); const l = this.lat(n, n.s); n.blend = 0; n.scarto += l - this.lat(n, n.s); Object.assign(n, { stato: 'arriva', posto, latoPosto: posto.lat, da: n.s, spinto: 0 }); if (!posto.preso) posto.preso = n }
   /** La pista finisce: si prosegue su quella dopo, o ci si ferma di lato in fondo. Torna vero se ha già cambiato pista. */
   prosegue(n) {
     const V = n.q, L = V.seguiti.filter((t) => (n.classe ? this.percorsi[t.q].c !== 'nera' : this.quanta.adatto(n.liv, t.q)) && !this.chiusa?.(...this.percorsi[t.q].p(t.s))), T = L.length ? L : V.seguiti; if (!T.length) return false
@@ -334,6 +339,7 @@ export class AltriSciatori {
       else if (n.stato === 'fermo' || n.stato === 'parte') this.sta(n, h, d, dist)
       else this.scia(n, h, d, dist)
       if (!n.vivo) continue
+      if (!lontano) stacca(this, n, h)
       if (n.stato !== 'fermo' || n.azione || n.giu) n.la = null; else if (n.la) { [n.x, n.z, n.y] = n.la; n.la = null } // fermo più in là di dove lo si vede: ci arriva
       const salta = Math.hypot(n.x - x0, n.z - z0)
       if (lontano && n.vivo && (n.stato !== 'fermo' || salta > 0.05) && Number.isFinite(y0) && salta < 9) { // se era rimasto indietro recupera un po' per volta, mai di scatto
@@ -370,16 +376,17 @@ export class AltriSciatori {
     if (n.stato === 'parte') {
       const aValle = Math.atan2(n.posto?.tx ?? 0, n.posto?.tz ?? 1)
       if (n.t > 1.05 && n.t < 1.2 && !(n.fuga > 0) && (n.bada += dt) < 9 && this.arrivano(n)) n.t = 1.05 // guarda a monte: finché arriva qualcuno non si muove
-      if (n.t > 1.1) this.posa(n, n.x, n.z, n.yaw + verso(n.yaw, aValle) * Math.min(1, dt * 3.5), n.tavola ? 0.065 : 0.035)
+      if (n.t > 1.05 && n.t < 1.2 && n.posto) { const a = uscita(this, n, n.posto.tx, n.posto.tz, n.posto.lato); if (a === null && (n.stretto_ = (n.stretto_ ?? 0) + dt) < 8 && !(n.fuga > 0)) n.t = 1.05; else { n.esce = a ?? 1.3; n.stretto_ = 0 } } // davanti c'è gente: si aspetta che si muova, o si esce di lato
+      if (n.t > 1.1) { const g = n.yaw + verso(n.yaw, aValle + (n.esce ?? 0) * -(n.posto?.lato ?? 0)) * Math.min(1, dt * 3.5); if (ingombro(this, n, n.x, n.z, g) > Math.max(0, ingombro(this, n, n.x, n.z, n.yaw)) && (n.incastro = (n.incastro ?? 0) + dt) < 2.5) n.t = Math.min(n.t, 1.25); else this.posa(n, n.x, n.z, g, n.tavola ? 0.065 : 0.035) }
       if (n.t > 2.1) { // si va: dal bordo si rientra piano sulla linea delle curve
         const posto = n.posto, s = posto?.s ?? n.s, { x, z, gruppo, classe, fuga } = n
         this.libera(n); this.parte(n, n.qi, s, n.liv); if (gruppo) gruppo.linea(n); classe?.linea()
-        const o = n.q.qui(s, []); Object.assign(n, { blend: 1, latoPosto: (x - o[0]) * o[3] - (z - o[1]) * o[2], scarto: n.linea, vc: 1, x, z, lasciato: posto, fuga }); this.resta(n, x, z)
+        const o = n.q.qui(s, []); Object.assign(n, { blend: 1, latoPosto: (x - o[0]) * o[3] - (z - o[1]) * o[2], scarto: n.linea, vc: 1, x, z, lasciato: posto, fuga, fuori_: posto ? { t: 2.2, v: -posto.lato * Math.tan(Math.min(1.1, n.esce ?? 0)) } : null, incastro: 0 }); this.resta(n, x, z)
         return
       }
     } else {
       this.mente.fermo(n, dt, d, dist); if (n.guardaTe > 0) n.guardaTe -= dt; else n.guardaTe = 0; if (dist < 12 && !d.a && (n.guardaTe || (tecnica(n).nervi > 0.45 && vaga(this.t * 0.8, n.i) > 0.2))) { n.guardaTe ||= 1 + 2 * Math.random(); n.sguardo += (Math.max(-1.3, Math.min(1.3, verso(n.yaw, Math.atan2(d.x - n.x, d.z - n.z)))) - n.sguardo) * Math.min(1, dt * 5) }
-      if (n.verso !== null && n.verso !== undefined && n.fai !== 'seduto') { const g = verso(n.yaw, n.verso); if (Math.abs(g) > 0.03) this.posa(n, n.x, n.z, n.yaw + Math.max(-0.9 * dt, Math.min(0.9 * dt, g)), n.tavola ? 0.065 : 0.035) }
+      if (n.verso !== null && n.verso !== undefined && n.fai !== 'seduto') { const g = verso(n.yaw, n.verso); if (Math.abs(g) > 0.03) { const y = n.yaw + Math.max(-0.9 * dt, Math.min(0.9 * dt, g)); if (ingombro(this, n, n.x, n.z, y) <= Math.max(-0.05, ingombro(this, n, n.x, n.z, n.yaw))) this.posa(n, n.x, n.z, y, n.tavola ? 0.065 : 0.035) } }
       if (!n.gruppo && !n.classe && !n.finito && n.t > n.quanto) { const A = eAncora(this, n); if (A) { n.voglia = A.fai; n.fai = inPosa(A.fai); n.t = 0; n.quanto = A.quanto; n.aspettaTe = false; if (n.posto) this.simette(n, n.posto, n.yaw) } else { n.aspettaTe = false; this.riparti(n) } }
     }
     if (dist < 150) this.muoviFermo(n, dt); if (dist < 60 && n.stato === 'fermo') this.osserva(n, dt)
@@ -397,6 +404,7 @@ export class AltriSciatori {
     const [ax, az, tx, tz] = this.dove(n, n.s), x = ax, z = az
     const su = (this.altezza(x + tx, z + tz) - this.altezza(x - tx, z - tz)) / 2, discesa = Math.max(0, -su)
     let cede = n.v * (n.liv === 0 ? 1 : 0.8 + Math.min(0.45, discesa * 1.5)), plow = n.liv === 0 ? 1 : 0, meta = 0
+    if (n.fuori_) { const u = n.fuori_; u.t -= dt; if (n.blend > 0) n.latoPosto += u.v * Math.max(0.5, n.vc) * dt; if (u.t < 0 || n.blend <= 0) n.fuori_ = null }
     if (n.blend > 0 && n.stato === 'scia') n.blend = Math.max(0, n.blend - dt * Math.max(0.12, n.vc / 26))
 
     // la pista finisce: quella dopo, o di lato in fondo
@@ -442,7 +450,7 @@ export class AltriSciatori {
       let t = n.classe ? 0 : m.storta * (1 - n.blend); if (n.stato === 'arriva' || n.stato === 'frena') { const D = Math.max(1, n.posto.s - n.da - 3), u = Math.min(1, Math.max(0, (n.s - n.da) / D)); if (n.blend < 1) t += (n.latoPosto - (this.lat(n, n.s) - n.latoPosto * n.blend) / (1 - n.blend)) * 6 * u * (1 - u) / D }
       n.s += n.vc * (n.classe ? 1 / Math.sqrt(1 + t * t) : avanza(n, dt, t)) * dt
     }
-     if (n.ox || n.oz) { const l = Math.hypot(n.ox, n.oz), k = l < 0.03 ? 0 : Math.max(0, 1 - (1 + n.vc * 0.35 + 0.6 * l) * dt / l); n.ox *= k; n.oz *= k }
+    n.torna = Math.min(1, n.contatto > 0 ? 0 : (n.torna ?? 1) + dt * 1.6); if (n.contatto > 0) n.contatto -= dt; else if (n.ox || n.oz) { const l = Math.hypot(n.ox, n.oz), k = l < 0.004 ? 0 : Math.max(0, 1 - Math.min(l * 3, 1 + n.vc * 0.35 + 0.6 * l) * n.torna * dt / l); n.ox *= k; n.oz *= k }
     { const q = this.dove(n, n.s), qx = q[0] - x, qz = q[1] - z, D = Math.hypot(qx, qz), M = 3 * n.vc * dt + 0.12; if (D > M && D < 30) { n.ox = (n.ox || 0) - qx * (1 - M / D); n.oz = (n.oz || 0) - qz * (1 - M / D) } } // lontano dal centro, dove la pista fa gomito, il bordo salta: chi scia no
     n.vero = n.vc
     n.s = Math.min(n.s, n.q.lunga - 2); const [bx, bz] = this.dove(n, n.s + 1.2)

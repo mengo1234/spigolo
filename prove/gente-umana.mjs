@@ -1,6 +1,7 @@
 // La gente in pista sembra gente? Senza grafica, sul rilievo vero (il banco è quello di gente-scende.mjs): circa mezzo minuto.
 // node prove/gente-umana.mjs [minuti per pista] · SRC=cartella src di un'altra versione, per il confronto · SEME · DATI=1 stampa anche le soste una per una
 //   ritmo     quanto si va più forte sulla massima pendenza che di traverso (sotto 1 è al contrario del vero)
+//   intrecci  sci, tavole e corpi che si passano attraverso: volte e secondi, fra chi (deve essere zero o quasi)
 //   strappi   salti dell'accelerazione, m/s² da un quadro all'altro: il 99° centesimo (più è basso, più è fluido)
 //   bordi     quanta parte del tempo si scia lontano dalla mezzeria (oltre metà della mezza pista) · linee: quanto sono sparse le linee medie, in metri
 //   cambia    quanto cambia la lunghezza delle curve della stessa persona · simili: quanto due persone si somigliano in media nel modo di scendere
@@ -15,6 +16,16 @@ const A = new AltriSciatori({ scena: new THREE.Scene(), altezza, percorsi, quant
 for (let k = 0; k < 40 && !A.fermiPronti; k++) await new Promise((ok) => setTimeout(ok, 5)); await senzaForme(A)
 const VERE = percorsi.map((q) => via(q, altezza)), mezza = (n) => VERE[n.qi].mezza(n.s) // la larghezza vera, anche per le versioni che non la conoscevano
 const dt = 1 / 60, chi = new Map(), soste = [], strappi = [], dritti = [], traversi = [], lati = [], gesti = []; let ms = 0, N = 0
+// chi passa attraverso chi: gli sci (o la tavola) come segmenti lunghi quanto quelli veri, larghi 35 cm in due, e il corpo come un cerchio. Conta le volte e i secondi, per coppia di ruoli
+const TOCCA = new Map(), INCROCI = [], mezzoSci = (n) => (n.bimbo ? 0.6 : n.tavola ? 0.76 : 0.84), via_ = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - dx * t, z - az - dz * t) }
+function intreccia(A, d) {
+  const L = A.lista.filter((n) => n.vivo && !n.va && !n.azione && Math.hypot(n.x - d.x, n.z - d.z) < 70); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const a = L[i], b = L[j], X = b.x - a.x, Z = b.z - a.z; if (X * X + Z * Z > 4 || (a.recita && a.recita === b.recita) || a.giu || b.giu || a.serve || b.serve) continue
+    const P = (n) => { const m = mezzoSci(n), s = Math.sin(n.yaw) * m, c = Math.cos(n.yaw) * m; return [n.x - s, n.z - c, n.x + s, n.z + c] }, p = P(a), q = P(b), l = (u, v, w) => (v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0]), a0 = [p[0], p[1]], a1 = [p[2], p[3]], b0 = [q[0], q[1]], b1 = [q[2], q[3]]
+    const croce = l(a0, a1, b0) * l(a0, a1, b1) < 0 && l(b0, b1, a0) * l(b0, b1, a1) < 0, r = croce ? 0 : Math.min(via_(...a0, ...q), via_(...a1, ...q), via_(...b0, ...p), via_(...b1, ...p)); if (r > 0.3 && Math.hypot(X, Z) > 0.55) continue
+    const k = a.i + '-' + b.i, T = TOCCA.get(k), che = a.classe && a.classe === b.classe ? 'classe' : a.gruppo && a.gruppo === b.gruppo ? 'gruppo' : 'estranei', st = [a.stato, b.stato].map((x) => (x === 'scia' ? 'scia' : 'fermo')).sort().join('+'); if (T && N - T.N < 40) { T.N = N; T.o.sec += 0.05; T.o.r = Math.min(T.o.r, r) } else { const o = { che, st, sec: 0.05, r, chi: `${a.stato}/${b.stato} ${a.ruolo}/${b.ruolo} v${a.vc.toFixed(0)}/${b.vc.toFixed(0)} dv${Math.abs(a.yaw - b.yaw).toFixed(1)}` }; INCROCI.push(o); TOCCA.set(k, { N, o }) }
+  }
+}
 const vie = ['Saxner II', 'Kalcher Alm III', 'Enzian I', 'Rinneralm II', 'Blosegg'].map((n) => A.percorsi[percorsi.findIndex((q) => q.nome === n)]).filter(Boolean)
 for (const strada of vie) { const d = { a: false, caduta: false }; let s = 30; const prima = new Map()
   for (let t = 0; t < minuti * 60; t += dt, N++) { // chi gioca scende piano e ogni tanto si ferma a guardare
@@ -33,6 +44,7 @@ for (const strada of vie) { const d = { a: false, caduta: false }; let s = 30; c
         prima.set(n, { vivo: true, scia: true, st: n.stato, x: g.x, z: g.z, vx, vz, ax: q.ax2, az: q.az2, ge: n.gesto?.nome })
       } else prima.set(n, { vivo: n.vivo, scia: n.stato === 'scia' && !n.va, st: n.stato, x: g.x, z: g.z, ge: n.gesto?.nome })
     }
+    if (N % 3 === 0) intreccia(A, d)
     for (const S of soste) if (!S.fine) { if (!S.n.vivo || S.n.stato !== 'fermo') S.fine = true; else { S.t += dt; (S.pose ??= new Set()).add(S.n.pose?.nome) } }
   }
   await new Promise((ok) => setTimeout(ok, 0))
@@ -42,4 +54,4 @@ const P = [...chi.values()].filter((C) => C.v.length > 80 && C.curve.length > 5)
 const coppie = []; for (let i = 0; i < P.length; i++) { let m = 1e9; for (let j = 0; j < P.length; j++) if (i !== j) m = Math.min(m, Math.sqrt(P[i].reduce((a, v, k) => a + ((v - P[j][k]) / M_[k][1]) ** 2, 0))); coppie.push(m) }
 const o = { minuti: +(N / 3600).toFixed(1), ms: +(ms / N).toFixed(3), persone: P.length, ritmo: +(media(dritti) / media(traversi)).toFixed(2), strappi: +pezzo(strappi, 0.99).toFixed(2), bordi: Math.round(100 * lati.filter((q) => q > 0.5).length / lati.length) + '%', linee: +scarto(P.map((q) => q[3])).toFixed(2), cambia: +media(P.map((q) => q[2])).toFixed(2), diversi: +media(coppie).toFixed(2),
   soste: { quante: soste.length, persone: new Set(soste.map((q) => q.i)).size, dove: conta(soste.map((q) => q.dove)), fa: conta(soste.map((q) => q.fa)), bordo: [0.1, 0.5, 0.9].map((k) => +pezzo(soste.map((q) => q.bordo), k).toFixed(1)), giro: +scarto(soste.map((q) => q.yaw)).toFixed(2), secondi: [0.1, 0.5, 0.9].map((k) => Math.round(pezzo(soste.filter((q) => q.fine).map((q) => q.t), k))) }, gesti: conta(gesti) }
-o.campioni = [dritti.length, traversi.length]; console.log(JSON.stringify(o, null, 1)); if (process.env.DATI) for (const q of soste) console.log(q.i, q.n.tipo, q.dove, q.fa, q.t | 0, [...(q.pose ?? [])].join(' ')); process.exit()
+const I = {}; for (const q of INCROCI) { const k = q.che + ' ' + q.st; (I[k] ??= [0, 0])[0]++; I[k][1] = +(I[k][1] + q.sec).toFixed(1) } o.intrecci = { volte: INCROCI.length, secondi: +INCROCI.reduce((a, q) => a + q.sec, 0).toFixed(1), ...I }; if (process.env.DATI) for (const q of INCROCI) console.log('INTRECCIO', q.che, q.st, q.sec.toFixed(1) + 's', q.r.toFixed(2), q.chi); o.campioni = [dritti.length, traversi.length]; console.log(JSON.stringify(o, null, 1)); if (process.env.DATI) for (const q of soste) console.log(q.i, q.n.tipo, q.dove, q.fa, q.t | 0, [...(q.pose ?? [])].join(' ')); process.exit()
