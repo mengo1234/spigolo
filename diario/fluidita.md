@@ -155,3 +155,17 @@ Alla festa i quattro campioni valgono 239 ms su 281, gli alberi quasi niente.
 
 **Provato e tolto: lame ritagliate attorno agli aghi.** La foto di un rametto è vuota al 72-97%; con sei punti invece di quattro resta l'80% del cartoncino per l'abete e il 44-74% per il larice, ma i triangoli salgono da 5803 a 8905. Guadagno -0,8 e +1,3 ms, dentro il rumore, e l'immagine non resta uguale. I punti vuoti escono già all'inizio dello shader: non sono loro a pesare.
 
+
+## 28 dicembre: le fermate alla festa, viste dal processore
+
+Funzione per funzione sui Mac (`conti`), Ultra 1920×1080, 200-260 ms di JavaScript a fotogramma: disegno 80-130, `persone.js` 21-48, `aggiorna` di `aperto.js` 26-41, incontri 16-19, paesaggio 12-20.
+
+**Le forme rilette dalla scheda** (`getBufferSubData`, 21 e 29 ms a fotogramma su due Mac): colpa di `una-copia.js`. Due forme si dividono gli stessi vertici; buttata una, three.js li rimanda su per l'altra, e la copia non c'era più. Una sola attesa è arrivata a 5,4 secondi.
+
+- Adesso i vertici passano da un posto all'altro dentro la scheda. Lo strato della neve posata e la gobba dei colletti restano in memoria, perché li leggono gli appoggi e i colletti.
+- Riletture contate sugli stessi quattro giri: da oltre duecento a una (poi tolta anche quella).
+- **I fotogrammi al secondo sui Mac non sono cambiati** (festa 1,4-3,4): restano fermate di 3-9 secondi che vengono da altro.
+
+**Le rocce lontane** (`rocce.js`) si calcolano una riga per volta: un riquadro intero passava di molto il limite di 1,2 ms. `prove/rocce-piano.mjs` controlla che siano le stesse (10.674 confrontate col file di prima). Il guadagno non è ancora misurato.
+
+**Sulla 890M la misura delle 16:56 è da buttare**: processore al 100% per altri programmi, 0,6-1,4 GB liberi.
