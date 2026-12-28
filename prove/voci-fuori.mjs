@@ -113,3 +113,56 @@ prepara(t)
 const {tratti}=voci.sequenza([t,t],nodo(),()=>{},'Benvenuto!')
 assert.ok(Math.abs(tratti[1].quando-tratti[0].quando-1/tratti[0].ritmo-.075)<1e-5)
 console.log('OK · 36 dialoghi alle spalle, 4 ordini a 31 m, 6 profili, labbra, accenti e cambio turno')
+
+// Il palco è lontano dall'origine e ruotato. Le stesse coordinate locali sul
+// palco sbagliato non devono far parlare il commensale del rifugio vicino.
+delete S.R.extra.azione
+const G={matrixWorld:{elements:[0,0,-1,0,0,1,0,0,1,0,0,0,2340,1840,840,1]}}
+Object.assign(d,{x:2340,z:831})
+const fum={visible:true,userData:{fino:2},parent:G}
+const chi={ruolo:'festa',fum,x:2,z:3}
+const corpo={x:2,z:3}, rif={x:2343,z:838,stato:'festa'}
+const ospite={corpo,rif,spec:{}}
+const gruppo={G,pronto:true,gente:[ospite]}
+S.R.extra.festa={persone:{gruppi:[{G:{},gente:[{corpo,rif:{x:0,z:0},spec:{}}]},gruppo]}}
+const tavolo=testi.filter(t=>t.chiave?.startsWith('festa/'))
+assert.equal(tavolo.length,12)
+for(const [id,donna,ruolo] of [[0,false,'tavolo-M5'],[1,false,'tavolo-M4'],[2,true,'festa'],[3,true,'tavolo-F1']]){
+  rif.id=id;ospite.spec.donna=donna
+  for(const {testo} of tavolo){
+    const taglio=F[ruolo+'/'+testo][0]
+    prepara(taglio)
+    const v=new VociVicine(voci,dati.scene,{},F)
+    v.fumetto(chi,testo)
+    v.passo(S,camera,.016,false)
+    const q=v.inVoce
+    assert.equal(q.fonte.s.buffer.nome,taglio[0])
+    assert.equal(q.fonte.s.da,taglio[1])
+    assert.equal(q.r,Math.hypot(3,7))
+    assert.ok(labbra(rif)?.apertura>0)
+    rif.x-=6
+    v.passo(S,camera,.016,false)
+    assert.ok(q.stereo.pan.value<0)
+    rif.x+=6
+    v.ferma()
+    assert.equal(labbra(rif),null)
+    assert.equal(chi.x,2)
+  }
+}
+const allerta=testi.filter(t=>t.pacco==='servizio-M3')
+assert.equal(allerta.length,16)
+S.R.extra.azione={carabinieri:{caccia:{stelle:2}}}
+for(const {testo} of allerta) for(const [i,timbro] of [[0,'M3'],[1,'M4']]){
+  const n={i,preso:{},servizio:true,x:2340,z:842,parla:2,vivo:true}
+  const v=new VociVicine(voci,dati.scene,{},F), taglio=F['servizio-'+timbro+'/'+testo][0]
+  prepara(taglio)
+  v.fumetto(n,testo)
+  v.passo(S,camera,.016,false)
+  const {s,durata}=v.inVoce.fonte
+  assert.equal(s.buffer.nome,taglio[0])
+  assert.equal(s.da,taglio[1])
+  assert.ok(durata < (testo==='Basta, si fermi.' || testo==='Si fermi!' ? 1.4 : 2.2),testo)
+  assert.ok(Math.max(...s.detune.curva)-Math.min(...s.detune.curva)>125)
+  v.ferma()
+}
+console.log('OK · 48 battute al rifugio, labbra e posizione reale, 32 interventi in servizio')

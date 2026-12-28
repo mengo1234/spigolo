@@ -1,4 +1,6 @@
-import { interpreta, interprete } from './cast-voci.js'
+import { interpreta } from './cast-voci.js'
+import { profilo, interprete } from './profili-voci.js'
+import { cadenza } from './cadenza-voci.js'
 // Una traccia mono per zona. Tagli in secondi nello stesso file per Opus e AAC.
 // L'AudioContext è quello degli sci. Nessuna seconda uscita né timer di gioco.
 const canali = new WeakMap()
@@ -77,14 +79,14 @@ export class Incisioni {
   }
 
   // Un solo comando di arresto per tutte le sillabe e le frasi già programmate.
-  sequenza(tagli, uscita, fine, testo) {
+  sequenza(tagli, uscita, fine, testo, posto) {
     const fonti = [], tratti = []
     let quando = this.suono.c.currentTime
     try {
       for (const taglio of tagli) {
-        const fonte = this.crea(taglio, testo === undefined ? undefined : interprete(taglio[0]), testo, quando)
+        const fonte = this.crea(taglio, testo === undefined ? undefined : interprete(taglio[0],taglio[1],posto), testo, quando)
         fonti.push(fonte)
-        tratti.push({ quando, buffer:fonte.s.buffer, taglio, ritmo:fonte.ritmo })
+        tratti.push({ quando, buffer:fonte.s.buffer, taglio:fonte.taglio, ritmo:fonte.ritmo })
         fonte.gain.connect(uscita)
         fonte.parti(fonti.length === tagli.length ? fine : () => {}, quando)
         quando += fonte.durata + .075
@@ -103,16 +105,27 @@ export class Incisioni {
 
   // Il chiamante collega i filtri prima di avviare la sorgente.
   crea(taglio, parte, testo, quando) {
-    const [nome, da, durata] = taglio
+    const nome = taglio[0]
     const b = this.pronte.get(nome)
     if (!b) return null
     this.ricorda(nome)
     const c = this.suono.c, s = c.createBufferSource(), gain = c.createGain()
-    s.buffer = b
+    let campione = b
+    if (parte !== undefined && s.detune?.setValueCurveAtTime &&
+        !nome.startsWith('servizio-') && nome !== 'ordini-est-ovest') {
+      const {passo,tono} = profilo(parte)
+      // Compensa la velocità dovuta al registro prima di applicare il colore.
+      // Solo sul taglio che suona, senza alterare la traccia condivisa.
+      const fattore = Math.min(1.09, Math.max(.91, passo / 2 ** (tono/1200)))
+      const reso = cadenza(c,b,taglio,fattore)
+      if (reso) { campione = reso.buffer; taglio = reso.taglio }
+    }
+    s.buffer = campione
+    const [,da,durata] = taglio
     const ritmo = interpreta(c, s, gain, taglio, parte, testo, quando ?? c.currentTime)
     let finita = false
     return {
-      s, gain, ritmo, durata:durata / ritmo,
+      s, gain, ritmo, taglio, durata:durata / ritmo,
       parti(fine, quando = 0) {
         s.onended = () => { finita = true; s.disconnect(); gain.disconnect(); fine() }
         s.start(quando, da, durata)

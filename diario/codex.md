@@ -624,3 +624,26 @@ La mano veniva risolta prima di aggiornare le ossa, quindi mirava alle labbra de
 Il controllo aggiuntivo richiede meno di 420 mm tra mano e testa anche in tutti i fotogrammi fra il primo e il terzo morso. Il massimo osservato è 400,8 mm regular e 414,8 mm goofy. Il controllo della punta ai morsi richiede meno di 20 mm. La ripresa dopo una curva è un caso sollecitato e ha geometria diversa dalla scena esatta di `fiato`.
 
 Resta da provare nel browser e sul Pixel la transizione fra banco e pista, con entrambe le guardie, una curva rapida, il thermos e tutte le merende. Le misure Node riguardano il punto di morso della barretta e l'ancora delle labbra, non il bordo frastagliato visibile dopo la masticazione.
+### Voci degli avventori e della pattuglia
+
+Su f066507e ho inciso 68 nuove battute con i preset di serie di Supertonic 3, senza clonazione. Tre nuove voci per i dodici saluti, brindisi e richiami del rifugio si alternano alla voce F4 già presente. I sedici richiami di servizio hanno due nuovi interpreti, con enfasi sulle vocali forti e una ripresa di fiato fra i due comandi. Per lo sgombero ho ascoltato sedici provini e scelto quattro letture. Adesso anche «Si fermi!» durante lo scatto ha la sua registrazione. Restano disponibili le interpretazioni precedenti.
+
+I fumetti del palco usavano coordinate locali come se fossero mondiali. La regia risale invece all'avventore del gruppo giusto a partire dal palco e usa il suo riferimento per posizione, timbro e labbra. Il test copre anche due rifugi con la stessa disposizione. Nessuna modifica alle azioni di gioco.
+
+File in src sono cast-voci.js, voci-vicine.js e battute-incise.json. In prove sono ascolto.html, testi-voce.json e voci-fuori.mjs. CREDITI_AUDIO.md documenta le cinque coppie di file in public/voci, tavolo-M4, tavolo-M5, tavolo-F1, servizio-M3 e servizio-M4. Totale di 1.107.715 byte compresa la riserva AAC, su richiesta.
+
+Superati node prove/voci.mjs (29 controlli), node prove/voci-fuori.mjs (compresi 48 interventi al rifugio e 32 in servizio), verifica sintattica del copione e git diff --check sui file interessati. Confronto in /prove/ascolto.html#compagnia. Ho ascoltato i file e una simulazione locale delle curve degli ordini. Non ho avviato Chrome. Le letture brevi sono ancora riconoscibili come sintetiche. Restano da verificare intelligibilità durante la festa e passaggio da davanti a dietro in cuffia su Pixel.
+
+### Una voce per persona
+
+Dopo l’integrazione 1ca4eff2 ho aggiunto profili vocali individuali. Il profilo dei figuranti usa l’indice di costruzione, quello degli ospiti il rifugio, il seme della persona e il posto originario. Rimane costante quando cambia l’ordine della fila o si ricarica il gruppo. Al banco il profilo segue il nome del locale. Per personaggi ricorrenti, passanti, sfidanti e missioni il profilo segue il nome anche nei pacchetti misti e nelle frasi con misure.
+
+Ogni profilo determina registro, calore, frequenze di presenza, apertura delle vocali, enfasi e cadenza. La cadenza dei tagli fra 0,28 e 4 secondi varia separatamente dall’altezza tramite finestre sovrapposte allineate per somiglianza (WSOLA), esclusi gli ordini di servizio. La mascella segue direttamente il campione risultante. Restano intatte le correzioni del maestro. Non si aggiungono analisi della fotocamera né elaborazioni per fotogramma.
+
+Ho conservato le conversazioni preesistenti e inciso 88 parti mancanti con i preset di serie già usati, che completano altre 24 parti riutilizzate direttamente nei 28 scambi fra piste e terrazze. Per ciascun lato di queste conversazioni sono disponibili due registrazioni con voci diverse dello stesso genere. Ogni personaggio identificato usa sempre la propria. Il download avviene a richiesta nei soli pacchetti pertinenti, in totale 1.993.373 byte inclusa la riserva AAC.
+
+Nuovi moduli src/profili-voci.js e src/cadenza-voci.js. Aggiornati src/voce.js, src/voci-vicine.js, src/incisioni.js, src/cast-voci.js, src/battute-incise.json, prove/testi-voce.json, prove/ascolto.html e CREDITI_AUDIO.md. File nuovi in public/voci/insieme-*.ogg e .m4a.
+
+Verificati node prove/voci.mjs, node prove/voci-fuori.mjs, node prove/identita-voci.mjs, il copione di ascolto e git diff --check. Nel test 1.025 identità con registri e tempi diversi, 21 personaggi riconosciuti tra pacchetti, 112 parti verificate e 12 conversazioni dopo il ricaricamento. Ho ascoltato estratti dei nuovi pacchetti e due elaborazioni della stessa voce. In /prove/ascolto.html#compagnia le prime due opzioni confrontano lo stesso testo letto da persone diverse, poi si possono ascoltare tutti i 28 scambi.
+
+Restano dieci voci sintetiche di base. La differenziazione è individuale anche quando due persone usano la stessa registrazione, ma alcune battute isolate fuori dalle 28 conversazioni hanno una sola presa disponibile. Un evento anonimo senza personaggio identificabile conserva il cast originale. Se il gioco assegna a un nuovo figurante lo stesso indice dello sciatore scomparso, ne eredita il profilo. Restano da verificare naturalezza e carico sul Pixel durante una discesa affollata. Sul computer cloud, con altri controlli in parallelo, il tempo CPU mediano per adattare un campione di 1,325 s è stato 1,9 ms e il 95° percentile 7,1 ms.
