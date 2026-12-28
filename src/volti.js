@@ -113,7 +113,10 @@ function testa(chi, da, dialogo = false) {
   }
   g.morphTargetsRelative = true; g.morphAttributes = { position: T.map((t) => new THREE.BufferAttribute(t, 3)) }
   if (chi.id === 'gioca:tu' || chi.id === 'gioca:maestro') chiusuraPalpebre(g, MOSSE.palpebre)
-  if (dialogo) { profiloViso(g); arrotondaLabbra(g) }
+  if (dialogo) profiloViso(g)
+  // Lo stesso contorno continuo e la parete orale servono anche a tavola.
+  // La testa giocabile conserva il proprio profilo e i pesi delle palpebre.
+  arrotondaLabbra(g)
   g.computeBoundingSphere()
   GEO.set(chi.id, g); return g
 }

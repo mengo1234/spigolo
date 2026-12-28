@@ -21,6 +21,8 @@ for(const frame of [90,103,105,109,112])
   viste.push({nome:'profilo-'+frame,luce:'radente',parte:'occhi',gesto:'mastica',frame,angolo:38})
 for(const [gesto,angolo] of [['apre',0],['beve',35],['sorride',-25]])
   viste.push({nome:'labbra-'+gesto,luce:'interno',parte:'bocca',gesto,frame:35,angolo})
+for(const luce of ['radente','controluce','notte']) for(const angolo of [-38,38])
+  viste.push({nome:'interno-'+luce+'-'+angolo,luce,parte:'bocca',gesto:'apre',frame:35,angolo})
 // Misura la forma indipendentemente dal diverso orologio dei battiti.
 for(const chiusura of [0,.5,1]) for(const angolo of [0,38])
   viste.push({nome:'bordo-'+angolo+'-'+chiusura,luce:'radente',parte:'occhi',gesto:'riposo',frame:0,angolo,chiusura})
@@ -28,8 +30,12 @@ const film = process.env.FILM_VISO === '1'
 const riprese = []
 if(film) for(let frame=60;frame<150;frame++)
   riprese.push({nome:'gesto-'+frame,luce:'interno',parte:'volto',gesto:'mastica',angolo:12,frame})
-assert.equal(new Set(viste.map(q=>q.nome)).size,viste.length)
-if(process.argv.includes('--secco')) { console.log(viste.length,'viste',riprese.length,'fotogrammi'); process.exit(0) }
+const labbra = []
+if(film) for(const [gesto,angolo] of [['apre',0],['beve',35],['sorride',-25]])
+  for(let frame=0;frame<60;frame++)
+    labbra.push({nome:'labbra-film-'+gesto+'-'+frame,luce:'interno',parte:'bocca',gesto,angolo,frame})
+assert.equal(new Set([...viste,...riprese,...labbra].map(q=>q.nome)).size,viste.length+riprese.length+labbra.length)
+if(process.argv.includes('--secco')) { console.log(viste.length,'viste',riprese.length+labbra.length,'fotogrammi'); process.exit(0) }
 const b=await puppeteer.launch({executablePath:process.env.CHROME,headless:true,protocolTimeout:300000,
   args:['--enable-gpu','--ignore-gpu-blocklist','--use-angle='+(process.env.ANGOLO||'metal')]})
 try{
@@ -48,9 +54,9 @@ try{
     assert(ids.includes(id))
     if(id!=='tu') await p.evaluate(id=>studio.carica(id),id)
     const sequenze = 'prove/uscite/mondo/sequenze/'
-    const coppie = []
+    const coppie = [], bocca = []
     if(film) mkdirSync(sequenze,{recursive:true})
-    for(const vista of [...viste,...riprese]){
+    for(const vista of [...viste,...riprese,...labbra]){
       const {dati,jpg}=await p.evaluate(v=>{
         const dati=studio.disegna(v)
         return {dati,jpg:studio.foto()}
@@ -60,19 +66,23 @@ try{
       const nome=id+'-'+vista.nome
       const bytes=Buffer.from(jpg,'base64')
       assert(bytes.length>2000&&bytes.readUInt16BE()===0xffd8)
-      if(vista.nome.startsWith('gesto-')){
+      const dettaglio=vista.nome.startsWith('labbra-film-')
+      if(dettaglio || vista.nome.startsWith('gesto-')){
         const file = '-'+nome+'.jpg'
         writeFileSync(sequenze+versione+file,bytes)
-        coppie.push({prima:sequenze+'prima'+file,dopo:sequenze+'dopo'+file,titolo:id+' · masticazione'})
+        const pista=dettaglio ? bocca : coppie
+        pista.push({prima:sequenze+'prima'+file,dopo:sequenze+'dopo'+file,titolo:id+' · '+(dettaglio?vista.gesto:'masticazione')})
       } else writeFileSync(dir+'/'+nome+'.jpg',bytes)
       schede.push({nome,...dati})
-      if(!vista.nome.startsWith('gesto-')) console.log(nome,dati.calls,dati.triangles)
+      if(!dettaglio&&!vista.nome.startsWith('gesto-')) console.log(nome,dati.calls,dati.triangles)
     }
     if(film && versione==='dopo'){
       const traccia=schede.filter(v=>v.id===id && v.nome.startsWith(id+'-gesto-'))
       assert.equal(traccia.length,riprese.length)
       assert(traccia.some(v=>v.morfologia[4]>.99) && traccia.at(-1).morfologia[4]<.01)
       const lento=coppie.slice(34,61).flatMap(q=>Array(4).fill({...q,titolo:id+' · rallentatore 4×'}))
+      assert.equal(bocca.length,180)
+      await affianca(p,bocca,'prove/uscite/mondo/'+id+'-labbra.ivf',60)
       await affianca(p,[...coppie,...lento],'prove/uscite/mondo/'+id+'-viso.ivf',60)
     }
   }

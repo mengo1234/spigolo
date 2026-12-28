@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {arrotondaLabbra} from '../src/labbra.js'
 import {conBocca,MOSSE} from '../src/volti.js'
 globalThis.ProgressEvent ??= class {}
 globalThis.self ??= globalThis
@@ -13,7 +14,14 @@ for (const base of ['tu','maestro']) {
   const {scene}=await new GLTFLoader().parseAsync(JSON.stringify(d),'')
   let head
   scene.traverse(o=>{if(o.isSkinnedMesh&&o.material.name==='testa')head=o})
-  const orig=head.geometry
+  // Costruisci il riferimento senza eseguire il codice delle palpebre.
+  // Devono combaciare tutti gli attributi, inclusi i nuovi vertici orali.
+  const orig=head.geometry.clone()
+  const n=orig.attributes.position.count, facce=orig.index.count
+  orig.morphAttributes.position=[]
+  arrotondaLabbra(orig)
+  assert.equal(orig.attributes.position.count,n+97)
+  assert.equal(orig.index.count,facce+112*3)
   conBocca({atleta:{gruppo:scene}},base)
   const g=head.geometry,{position:P,uv:U}=g.attributes,T=g.morphAttributes.position[MOSSE.palpebre],I=g.index.array
 
