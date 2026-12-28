@@ -34,7 +34,7 @@ export function cadi(d, causa, lato, grave, urto) {
   if (!d.cade || d.caduta || d.immune > 0) return false
   const u = urto && impatto(d, urto)
   if (u && Math.abs(u.lato) > .02) lato = Math.sign(u.lato)
-  d.caduta = { t: 0, causa, urto: u, lato: lato ?? (Math.sign(d.spigolo) || 1), s: 0, v0: d.v, grave }; scegliModo(d, d.caduta); d.rischio = 0; d.aria = 0; d.spinta = 0; d.daAtterrare = 0
+  d.caduta = { t: 0, causa, urto: u, lato: lato ?? (Math.sign(d.spigolo) || 1), s: 0, v0: d.v, grave, tavola: d.attrezzo === 'tavola' }; scegliModo(d, d.caduta); d.rischio = 0; d.aria = 0; d.spinta = 0; d.daAtterrare = 0
   d.eventi.push({ tipo: 'caduta', causa })
   return true
 }
@@ -70,7 +70,7 @@ export function aTerra(d, dt) {
   const c = d.caduta; c.v0 ??= Math.max(d.v, 8); const era = c.t, vola = d.aria > 0.06, batte = c.batte ?? 0.45; c.t += dt * ritmo(c); if (vola && era < batte) c.t = Math.max(era, Math.min(c.t, batte - 0.04)) // chi è ancora per aria batte quando tocca, non prima
   c.vero = (c.vero ?? 0) + dt
   // ci si tira su quando la neve ha finito di portarti via, non in corsa
-  if (c.modo) { c.attesa = attesa(MODI[c.modo].chiavi, MODI[c.modo].a, vola ? 99 : d.v); if (era <= c.attesa && c.t > c.attesa) c.t = Math.max(era, c.attesa); if (c.sci?.length && c.resta > 0.03 && era <= 1.9 && c.t > 1.9) c.t = Math.max(era, 1.9) } // e quando gli sci sono arrivati
+  if (c.modo) { c.attesa = attesa(MODI[c.modo].chiavi, MODI[c.modo].a, vola ? 99 : d.v); if (era <= c.attesa && c.t > c.attesa) c.t = Math.max(era, c.attesa); if (c.sci?.length && !c.tavola && c.resta > 0.03 && era <= 1.9 && c.t > 1.9) c.t = Math.max(era, 1.9) } // e quando gli sci sono arrivati
   c.rotta ??= traverso(d)
   const stile = stileDi(c)
   if (stile.da !== undefined) {

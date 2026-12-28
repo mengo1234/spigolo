@@ -17,7 +17,7 @@ export const valle = (c) => (c.lato < 0 ? 1 : 0)
 export const finestra = (c, i, persi) => !persi[i] ? null : CALZA[persi[0] && persi[1] ? (i === valle(c) ? 0 : 1) : 0]
 
 /** Il tempo si allarga mentre si calzano gli sci: punta, appoggio e tallone si devono poter guardare. */
-export const lentoCalza = (c) => { const n = c.sci?.length ?? 0, t = c.t; return n && t >= CALZA[0][0] && t < CALZA[n - 1][1] ? (n > 1 ? 0.4 : 0.55) : t >= 2.8 && t < 2.98 ? 0.62 : 1 }
+export const lentoCalza = (c) => { if (c.tavola) return 1; const n = c.sci?.length ?? 0, t = c.t; return n && t >= CALZA[0][0] && t < CALZA[n - 1][1] ? (n > 1 ? 0.4 : 0.55) : t >= 2.8 && t < 2.98 ? 0.62 : 1 }
 
 /** Ci si alza a monte degli sci, non sopra: di quanto, verso monte. */
 export function aMonte(c) { const n = c.sci?.length ?? 0; return n ? (n > 1 ? 0.56 : 0.2) * morbido((c.t - 0.7) / 1) * (1 - morbido((c.t - 2.5) / 0.36)) : 0 }

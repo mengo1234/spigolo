@@ -76,6 +76,7 @@ Quel giro ha fotografato `5c4223ec`, non `98083a0e`: è partito prima della mia 
 - Meglio: `inciampo` da 25,1 a 5.9 m/s di strappo. Resta in piedi sui due sci; prima si inginocchiava con lo sci dritto in aria.
 - Peggio di prima: l'appoggio slitta fino a 40 cm in `scorpione`, 33 in `tuffo`, 30 in `faccia` e `tronco`: è il piede che va verso lo sci. La mano della `capriola` va ancora a 14,5 m/s (14,7): **non risolto**, il colpo è a testa in giù e il braccio deve arrivare alla neve in due decimi.
 - Durate: `lungo` 7,2 s, `urto` 3,8, `salto` 3,7, `arresto` 3,9. Chi è ferito forte arriva a 10 s.
+- Con la tavola la caduta aspettava e rallentava per calzare sci che non ci sono: `tavola.mjs` falliva circa una volta su venti. Ora 45 riuscite su 45.
 - `equilibrio.mjs` e `cadute.mjs` avevano trovato due miei errori (rialzata di 4,0 s, scarpone sotto la neve): corretti, prove non toccate.
 
 ### Limiti di adesso
