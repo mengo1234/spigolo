@@ -227,7 +227,7 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
         #endif
       }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(gr.a,.82,nevosa);')
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=METALLO[so]*(1.-nevosa); if(so==12&&gr.b<uSbuccia) metalnessFactor=.6*(1.-nevosa);')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=METALLO[so]*(1.-nevosa); if(so==12&&gr.b<uSbuccia) metalnessFactor=.6*(1.-nevosa); if(so==14&&vSo<15.5){ metalnessFactor=0.; roughnessFactor=max(roughnessFactor,.55); }')
       .replace('#include <normal_fragment_maps>', `
       #ifdef ADDOSSO
       { vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition), a0=cross(q1,normal), a1=cross(normal,q0); float det=dot(q0,a0), lontano=length(q0)+length(q1); // la crosta ha uno spessore: due centimetri che prendono luce sull'orlo
