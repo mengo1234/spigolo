@@ -83,3 +83,13 @@ for (const v of [A, B]) if (v) {
   console.log(v === A ? 'Prima' : 'Attuale', '· 64 presenti, ms CPU per fotogramma', v.tempi.map(x=>+x.toFixed(2)), '· mediana a caldo', ((med[3] + med[4])/2).toFixed(2), '· livelli', v.P.conti)
 }
 if (A) console.log('Le matrici di tutti i presenti coincidono esattamente dopo ogni gruppo di 50 fotogrammi')
+// Un gruppo uscito dal campo rientra per intero senza registrare due volte le stesse persone.
+const g = B.P.gruppi[0], orma = g.ormaNelMondo
+B.P.dopoSpegni(g)
+assert.equal(B.P.ordine.length, 0)
+for (let i=0; i<2; i++) {
+  B.P.passo(1/30, B.camera, B.eroe)
+  assert.equal(B.P.ordine.length, 64)
+  assert.equal(new Set(B.P.ordine).size, 64)
+  assert.equal(g.ormaNelMondo, orma)
+}
