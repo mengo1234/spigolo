@@ -18,7 +18,7 @@ function mano(X, i, su, lato, avanti, k, largo = 0.1) {
 const h = (n) => { const q = sin(n * 127.1) * 43758.5453; return (q - Math.floor(q)) * 2 - 1 }, scatti = (t, ogni, seme) => { const q = t / ogni + seme * 7.3, n = Math.floor(q), a = liscio(0, 0.25, q - n); return h(n - 1 + seme * 91) * (1 - a) + h(n + seme * 91) * a }
 
 export function spaventa(X, a, k = 1) {
-  const t = a.t, S = a.semi; if (!S || a.festa) return; assi(X); const fermo = 1 - min(1, (a.v ?? 0) / 3), e = liscio(0.02, 0.5, t), dove = a.dove ?? 0, ansia = 1 + 0.4 * S[7], scia = a.fa === 'fugge'
+  const t = a.t, S = a.semi; if (!S || a.festa) return; assi(X); if (a.senza && !a.tavola) { X[74] = X[75] = 0; X[60] = X[63] = -0.9 * k } /* i bastoni li ha persi: in curva non gli tornano in mano */ const fermo = 1 - min(1, (a.v ?? 0) / 3), e = liscio(0.02, 0.5, t), dove = a.dove ?? 0, ansia = 1 + 0.4 * S[7], scia = a.fa === 'fugge'
   // chi non ha capito: si volta verso il rumore. Il collo arriva dove arriva, il resto lo fa il busto
   const guarda = (quanto, su = 0) => { const y = limita(dove, -1.9, 1.9) * quanto; busto(X, SU, y * 0.32); gq(X, 41, SU, limita(y * 0.55, -1.05, 1.05)); if (su) gq(X, 41, x, su) }
   const fiato = sin(t * 9.5 * ansia + S[0] * 3), trema = (i) => (sin(t * 47 + i * 2 + S[1] * 5) + sin(t * 61 + i)) * 0.0045 * k
@@ -42,9 +42,9 @@ export function spaventa(X, a, k = 1) {
   } else if (scia) {
     const v = a.v ?? 0, forte = min(1, v / 8), c = [a.stile === 1 || a.senza, a.stile === 2, a.stile === 0 || a.stile === 3]
     if (!a.tavola) { const p = (1 - liscio(4.5, 9.5, v)) * liscio(0.1, 0.5, t); if (p > 0.02) pattina(X, t * (6.2 + S[4]) + S[0] * 3, p, k, !c[0]) }
-    const ap = 0.12 + 0.14 * forte + 0.03 * fiato; busto(X, x, ap * e)
+    const ap = (a.su ? 0.26 : 0.12) + 0.14 * forte + 0.03 * fiato; busto(X, x, ap * e)
     // si volta a vedere se lo inseguono: di colpo, da una parte o dall'altra
-    const g = t / (2.2 + 0.7 * S[5]) + S[3] * 5, n = Math.floor(g), q = g - n, l = h(n + S[2] * 50) > 0 ? 1 : -1, volta = liscio(0.1, 0.22, q) * (1 - liscio(0.42, 0.58, q)) * (h(n * 3 + S[1] * 40) > -0.35 ? 1 : 0) * e; if (volta > 0.01) { busto(X, SU, l * 0.42 * volta); gq(X, 41, SU, l * 1.05 * volta); if (!c[0]) mano(X, l > 0 ? 0 : 1, 0.3 * k, 0.42 * k, -0.02 * k, volta * 0.6, 0.06 * k) }
+    const g = t / (2.2 + 0.7 * S[5]) + S[3] * 5, n = Math.floor(g), q = g - n, l = a.vn === n ? a.vl : (a.vn = n, a.vl = abs(dove) > 0.6 ? Math.sign(dove) : h(n + S[2] * 50) > 0 ? 1 : -1), volta = liscio(0.1, 0.22, q) * (1 - liscio(0.42, 0.58, q)) * (h(n * 3 + S[1] * 40) > -0.35 ? 1 : 0) * e; if (volta > 0.01) { busto(X, SU, l * 0.42 * volta); gq(X, 41, SU, l * 1.05 * volta); if (!c[0]) mano(X, l > 0 ? 0 : 1, 0.3 * k, 0.42 * k, -0.02 * k, volta * 0.6, 0.06 * k) }
     // ogni tanto perde l'equilibrio e si riprende con le braccia
     const G = t / (3.4 + S[6]) + S[8] * 4, N = Math.floor(G), Q = (G - N) * (3.4 + S[6]), sb = h(N * 5 + S[7] * 30) > 0.1 && t > 0.8 ? max(0, sin(min(1, Q / 0.95) * PI)) ** 1.5 * liscio(0.8, 1.3, t) : 0; if (sb > 0.01) { const z = h(N + 7) > 0 ? 1 : -1; busto(X, f, z * 0.34 * sb); busto(X, x, 0.22 * sin(Q * 7) * sb); X[1] -= 0.09 * sb * k; for (const i of [0, 1]) mano(X, i, (0.5 + 0.18 * sin(Q * 13 + i * 2.4)) * k, 0.5 * k, (0.1 + 0.16 * cos(Q * 11 + i)) * k, sb * 0.9, 0.04 * k) }
     const libere = 1 - min(1, sb * 2.5), corsa = liscio(3.8, 5.8, v) * (1 - liscio(11.5, 13.5, v)) // niente si accende di netto: le braccia passano da una cosa all'altra

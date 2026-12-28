@@ -112,6 +112,19 @@ export const FRASI = {
   guarda: { turista: ['Ich warte auf jemanden.'], gente: ['Aspetto un amico. È rimasto su.', 'Guardo da che parte c’è meno gente.', 'Vai pure, io aspetto qui.'], anziano: ['Con questa luce si vede fino al Giovo.'] },
   // ───── In compagnia
   eccoti: { gente: ['Eccoti. Tutto bene?', 'Ti stavamo aspettando.', 'Sei indietro di tre curve.'], turista: ['Da bist du ja.', 'Alles gut?'], padre: ['Eccoti. Stai più vicino, dai.'] },
+  aspettiamo: { gente: ['Lo vedi?', 'Era dietro di me fino al muro.', 'Aspettiamolo qui.', 'Sarà caduto un’altra volta.'], turista: ['Siehst du ihn?', 'Warten wir hier.'], padre: ['Ne manca uno. Aspettiamo.', 'Fermi qui, che arriva.'], bimbo: ['Quando arriva?'] },
+  siamoQui: { gente: ['Siamo qui!', 'Di qua, a bordo pista!'], turista: ['Hier sind wir!'], padre: ['Qui, vieni qui!'], bimbo: ['Siamo qua!'] },
+  attento: { gente: ['Occhio!', 'Attento!', 'Oh, oh!'], turista: ['Achtung!', 'Vorsicht!'], principiante: ['Non riesco a fermarmi!'], anziano: ['Permesso!'] },
+  scampata: { gente: ['Ci è mancato poco!', 'Ehi, piano!'], turista: ['Das war knapp!'], anziano: ['Ma guarda questo.'], principiante: ['Mamma mia.'] },
+  male: { gente: ['Ma ti sembra?', 'Ehi! E guardare?'], turista: ['Hey! Spinnst du?'], anziano: ['Ma dove ha gli occhi?'], sbruffone: ['Oh! Ma ci sei?'], principiante: ['Ahia. Ma che fai?'] },
+  tuttoBene: { gente: ['Oddio. Tutto bene?', 'Ti sei fatto male?', 'Non ti ho visto. Come stai?'], turista: ['Alles in Ordnung?', 'Tut dir was weh?'], anziano: ['Si è fatto male?'] },
+  scusa: { gente: ['Scusa. Colpa mia, non guardavo.', 'Scusa, davvero.', 'Mi è scappato lo sci. Scusa.'], turista: ['Entschuldigung, mein Fehler.'], anziano: ['Chiedo scusa, non l’ho vista.'], principiante: ['Scusi, non riuscivo a fermarmi.'], sbruffone: ['Ok, colpa mia. Scusa.'] },
+  scusaAccetta: { gente: ['Va bene, dai. Niente di rotto.', 'Capita. Però occhio.', 'Tranquillo, sono intero.'], turista: ['Schon gut.', 'Nix passiert.'], anziano: ['Lasci stare. Vada piano, però.'], sbruffone: ['Figurati. Ho visto di peggio.'] },
+  liteApre: { gente: ['Chi viene da sopra deve guardare!', 'Ma dove guardi?', 'Mi sei venuto addosso da dietro!'], turista: ['Von hinten! Schau doch!', 'Kannst du nicht bremsen?'], anziano: ['La precedenza è di chi sta sotto!', 'Le regole le ha lette, sì o no?'], sbruffone: ['Ma hai presente cos’è una curva?', 'Se non sai frenare, vai sulla blu!'], principiante: ['Io stavo andando piano!'] },
+  liteRisponde: { gente: ['Hai girato di colpo!', 'E tu non occupare tutta la pista!', 'Mi hai tagliato la strada!'], turista: ['Du bist einfach rüber!'], anziano: ['È lei che si è infilato!', 'Scio qui da quarant’anni, io.'], sbruffone: ['Eri fermo in mezzo, praticamente.', 'Io la linea ce l’avevo.'], principiante: ['Non l’ho fatto apposta!'] },
+  liteInsiste: { gente: ['Ma quale curva!', 'Sì, adesso è colpa mia.', 'La pista è di tutti, sai?'], turista: ['So ein Blödsinn!'], anziano: ['Roba da matti.', 'Una volta si salutava, almeno.'], sbruffone: ['Ma impara a sciare, va’.'], principiante: ['Mi hai fatto prendere uno spavento!'] },
+  liteChiude: { gente: ['Lascia perdere, va’.', 'Vabbè. Buona giornata.'], turista: ['Vergiss es.'], anziano: ['Andiamo, che è meglio.'], sbruffone: ['Ciao, eh.'], principiante: ['Basta, io vado.'] },
+  spettatore: { gente: ['Oh, che botta.', 'Si calmeranno.', 'Ne ho visti tre così, oggi.'], turista: ['Oje, oje.'], anziano: ['Tutti col pepe addosso.'], padre: ['Non guardate, ragazzi.'] },
   scusaRitardo: { gente: ['Sì. Sopra è ghiacciato, andavo piano.', 'Mi si era slacciato lo scarpone.', 'Voi correte, io guardo il panorama.'], turista: ['Ja. Oben war es eisig.', 'Der Schuh war offen.'], bimbo: ['Ho fatto due cadute.', 'Andavi troppo forte.'] },
   arrivi: { gente: ['Ci sei?', 'Tutto bene lì dietro?', 'Troppo forte?'], turista: ['Kommst du?', 'Geht’s?'], padre: ['State vicini.', 'Ci siete tutti?'] },
   partiamo: { gente: ['Andiamo?', 'Io vado. Ci vediamo sotto.', 'Pronti? Si scende.'], turista: ['Gehen wir?', 'Ich fahre vor.'], padre: ['Andiamo. Dietro di me, uno alla volta.', 'Pronti? Piano, eh.'] },
@@ -181,4 +194,41 @@ export const SCAMBI = {
     [sempre, 'Come si frena?', 'A spazzaneve.', 'Giusto. Talloni in fuori.'], [sempre, 'State dietro di me, va bene?', 'Sì. Però non correre.'], [sempre, 'Chi sta sotto passa per primo. Perché?', 'Perché non ci vede.', 'Esatto.'], [sempre, 'Tutto bene lì dietro?', 'Ho preso un sasso.', 'Fa’ vedere lo sci.'],
   ],
   tedeschi: [ [pranzo, 'Hast du Hunger?', 'Ja. Eine noch, dann essen wir.'], [tardi, 'Noch eine Abfahrt?', 'Die letzte. Meine Beine sind müde.'], [nevica, 'Siehst du was?', 'Kaum. Bleib bei den Stangen.'], [sempre, 'Links oder rechts?', 'Links. Da ist weniger los.'], [sempre, 'Alles gut bei dir?', 'Ja. Kurze Pause, dann weiter.'], [mattina, 'Wie ist der Schnee?', 'Hart. Aber griffig.'] ],
+}
+
+// ───── Chi va a piedi al rifugio (gente-sentieri.js). Stesse regole: chi parla decide le parole.
+Object.assign(FRASI, {
+  sentieroSaluto: { gente: ['Salve.', 'Buongiorno.', 'Buona salita.', 'Buona passeggiata.'], anziano: ['Griaß enk.', 'Buongiorno a voi.', 'Buondì.'], turista: ['Grüß Gott.', 'Servus.'], padre: ['Salve. Dite buongiorno.', 'Buongiorno.'], bimbo: ['Ciao.', 'Buongiorno.'] },
+  sentieroSalutaTe: { gente: ['Buona sciata.', 'Bella neve, oggi?', 'Ciao.'], anziano: ['Vai piano, che è lunga.', 'Bella giornata, eh.'], turista: ['Schöne Abfahrt.', 'Servus.'], padre: ['Buona sciata.', 'Ciao. Com’è, sopra?'], bimbo: ['Ciao!'] },
+  sentieroManca: { gente: ['Scusi, manca tanto al rifugio?', 'Quanto c’è ancora, per il rifugio?', 'È ancora lunga?'], anziano: ['Senta, quanto manca?', 'Siamo vicini, sì?'], turista: ['Ist es noch weit?', 'Wie weit ist es noch?'], padre: ['Manca molto? Chiedo per le gambe corte.', 'Quanto c’è ancora, coi bambini?'] },
+  sentieroMancaPoco: { gente: ['Due minuti. Si sente già l’odore.', 'È lì dietro.', 'Ancora una curva e ci siete.'], anziano: ['Lo vede il tetto? È quello.', 'Due minuti, coi suoi passi.'], turista: ['Zwei Minuten.', 'Gleich da oben.'], padre: ['Ci siete quasi.', 'Due minuti.'] },
+  sentieroMancaMedio: { gente: ['Cinque minuti, con calma.', 'Siete oltre metà.', 'Cinque minuti, dieci se vi fermate.'], anziano: ['Cinque minuti. Il pezzo brutto è fatto.', 'Poca roba, ormai.'], turista: ['Fünf Minuten.', 'Nicht mehr weit.'], padre: ['Cinque minuti. I miei ce l’hanno fatta.', 'Siete a metà.'] },
+  sentieroMancaTanto: { gente: ['Dieci minuti buoni.', 'Un po’ sale. Ma ne vale la pena.', 'Dieci minuti. Poi c’è lo strudel.'], anziano: ['Dieci minuti, a passo mio.', 'Eh, appena cominciata.'], turista: ['Zehn Minuten. Geht schon.', 'Es lohnt sich.'], padre: ['Dieci minuti, senza fretta.', 'Un quarto d’ora coi piccoli.'] },
+  sentieroGrazie: { gente: ['Grazie.', 'Ah, bene. Grazie.', 'Grazie mille.'], anziano: ['Grazie, eh.', 'Bene, bene.'], turista: ['Danke.', 'Danke schön.'], padre: ['Grazie. Sentito? Forza.', 'Grazie.'] },
+  sentieroPrego: { gente: ['Passate, passate.', 'Prego, chi sale va avanti.', 'Venite pure su.'], anziano: ['Prego. Chi sale ha la precedenza.', 'Venga, venga.'], turista: ['Bitte.', 'Bitte schön.'], padre: ['Fermi un attimo, lasciamo passare.', 'Prego.'] },
+  sentieroBrontola: { gente: ['Ma qui si cammina!', 'Più largo, no?', 'Complimenti. E se cadevo?', 'La pista è di là.'], anziano: ['Piano, benedetta gente.', 'Un metro di neve non bastava?', 'Ai miei tempi si salutava.'], turista: ['He! Langsam!', 'Pass doch auf!'], padre: ['Ehi, ci sono i bambini.', 'Piano, qui si va a piedi.'] },
+  sentieroFiato: { gente: ['Un attimo solo.', 'Aspettate. Fiato.', 'Faccio finta di guardare il panorama.'], anziano: ['Fermiamoci un momento.', 'Le gambe vanno. È il fiato.'], turista: ['Kurze Pause.', 'Moment, bitte.'], padre: ['Sosta. Chi è stanco? Io.', 'Un minuto e ripartiamo.'], bimbo: ['Quanto manca?', 'Mi fanno male i piedi.'] },
+  sentieroAspetta: { gente: ['Con calma, vi aspetto.', 'Ci siete?', 'Dai, che è quasi piano.'], anziano: ['Ti aspetto qui.', 'Con comodo.'], turista: ['Kommt ihr?', 'Ich warte.'], padre: ['Aspettiamoci.', 'Non allontanatevi.'], bimbo: ['Siete lenti.', 'Dai!'] },
+  sentieroFoto: { gente: ['Stringetevi. Ancora. Ecco.', 'Fermi così.', 'Un’altra, che uno ha chiuso gli occhi.'], anziano: ['Dove si schiaccia?', 'Guardate qui. Credo.'], turista: ['Alle hersehen. Cheese.', 'Noch eins.'], padre: ['Guardate me, non la neve.', 'Dite formaggio.'] },
+  sentieroPanorama: { gente: ['Guarda laggiù.', 'Da qui si vede tutta la valle.', 'Quella deve essere la strada del passo.'], anziano: ['Lassù c’era la neve fino a giugno.', 'Quello è il Giovo.'], turista: ['Schau mal, da unten.', 'Herrlich.'], padre: ['Vedete la macchina? È quel puntino.', 'Guardate che giù.'], bimbo: ['Le macchine sembrano finte.'] },
+  sentieroArrivo: { gente: ['Eccoci.', 'Finalmente. Mi siedo.', 'Arrivati. Chi offre?'], anziano: ['Anche stavolta ci siamo arrivati.', 'Ecco. Adesso un tè.'], turista: ['Endlich.', 'Geschafft.'], padre: ['Eccoci. Bravi tutti.', 'Su la testa, siamo arrivati.'], bimbo: ['Ho vinto!', 'Ho fame.'] },
+  sentieroMenu: { gente: ['Canederli in brodo. Deciso.', 'Lo strudel c’è.', 'Io prendo la zuppa.'], anziano: ['Senza occhiali leggo solo i prezzi.', 'Una volta costava la metà.'], turista: ['Kaiserschmarrn für mich.', 'Zweimal Suppe.'], padre: ['Uno di voi divide con me.', 'Patatine no. Va bene, patatine.'], bimbo: ['Le patatine.', 'Cioccolata!'] },
+  sentieroAttento: { gente: ['Aspetta, scende qualcuno.', 'Guarda in su, prima.'], anziano: ['Prima si guarda a monte.', 'Questi arrivano forte.'], turista: ['Warte, da kommt einer.', 'Erst nach oben schauen.'], padre: ['Fermi. Prima guardiamo su.', 'Tutti insieme, quando dico io.'], bimbo: ['Adesso?'] },
+  sentieroVia: { gente: ['Andiamo.', 'Adesso. Via.'], anziano: ['Libero. Andiamo.'], turista: ['Jetzt.', 'Los.'], padre: ['Adesso, svelti.', 'Via, tutti insieme.'] },
+  sentieroRitorno: { gente: ['In discesa almeno si parla.', 'Andiamo, prima che geli.', 'Giù è un’altra cosa.'], anziano: ['Piano, che in giù si scivola.', 'Scendere è peggio, per le ginocchia.'], turista: ['Also, runter.', 'Gehen wir.'], padre: ['Guanti. Tutti.', 'In fila, si scende.'], bimbo: ['Di già?'] },
+})
+/** Due che camminano, o stanno in terrazza, e parlano: [chi, domanda, risposta]. a amici, c coppia, n anziani, f famiglia (chiede il grande, risponde il piccolo). */
+export const CHIACCHIERE = {
+  salita: [
+    ['a', 'Ma non si poteva salire in cabinovia?', 'Sì. Però poi lo strudel non te lo sei guadagnato.'], ['a', 'Quanti metri abbiamo fatto?', 'L’orologio dice trecento. Per me mille.'], ['a', 'Hai preso l’acqua?', 'L’avevi tu.'],
+    ['c', 'Vado troppo forte?', 'No. Cioè, sì.'], ['c', 'Senti che silenzio.', 'A parte me che ansimo.'], ['c', 'Ti stringono gli scarponi?', 'Solo il sinistro. Passa.'],
+    ['n', 'L’anno scorso eravamo già su.', 'L’anno scorso c’era meno neve.'], ['n', 'Il ginocchio?', 'Lo sento. Quindi c’è.'], ['f', 'Chi vede per primo il rifugio?', 'Io! No, è una roccia.'], ['f', 'Avete caldo?', 'Io ho le mani fredde e la testa calda.'],
+  ],
+  discesa: [
+    ['a', 'Domani si scia?', 'Domani dormo.'], ['a', 'Quanto hai lasciato di mancia?', 'Il resto. Tutto.'], ['c', 'Era meglio la zuppa o lo strudel?', 'Lo strudel. Ma lo dico piano.'], ['c', 'Occhio, qui è ghiacciato.', 'Visto. Dammi il braccio.'],
+    ['n', 'Con i bastoncini era un’altra cosa.', 'Sono in macchina. Come sempre.'], ['f', 'Vi è piaciuto?', 'La cioccolata sì.'],
+  ],
+  rifugio: [
+    ['a', 'Al sole si sta in maglietta.', 'Tu. Io tengo la giacca.'], ['a', 'Restiamo o si scende?', 'Ancora dieci minuti.'], ['c', 'Fame?', 'Tantissima. Ordina tu.'], ['c', 'Senti che aria.', 'E che profumo di burro.'], ['n', 'Hai messo la crema?', 'A dicembre?'], ['n', 'Ci sediamo?', 'Se mi siedo non mi alzo più.'], ['f', 'Avete i guanti asciutti?', 'Uno sì.'],
+  ],
 }
