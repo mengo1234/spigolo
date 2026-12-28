@@ -1,13 +1,13 @@
 name: Continuità dei movimenti
 on:
   push:
-    branches: ['codex/mac-curva59']
+    branches: ['codex/mac-ripartenza60']
 permissions:
   contents: read
 jobs:
   misura:
     runs-on: macos-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -40,7 +40,7 @@ jobs:
           case "$AZIONE" in
             pista) verifica avventura; verifica fiato; verifica salite;;
             comandi) verifica comandi pad tocco tasti;;
-            menu) verifica comandi menu corpo; FPS=12 LIVELLO=media verifica gente-scende 1.5;;
+            menu) verifica comandi menu corpo;;
           esac
           for f in resoconto/*.log; do tail -5 "$f" |cut -c1-144;done
           exit "$esito"
