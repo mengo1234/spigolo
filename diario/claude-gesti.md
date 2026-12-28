@@ -4,7 +4,7 @@
 - `src/gesti-vivi.js`: il motore. Ogni parte del corpo sa posizione, velocità e accelerazione; ogni gesto nuovo parte da lì, anche a metà di un altro. Braccio, avambraccio, polso e dita partono e arrivano in fila. Dentro ci sono riposi, colpi, vezzi, ascolto, attesa e il carattere di ogni persona (`INDOLI`).
 - `src/gesti-parola.js`: legge la battuta (italiano e tedesco), trova accenti, frasi e senso delle parole. Pochi gesti, la mano arriva sull'accento. I tempi vengono da `labbra(detto)`, gli stessi della bocca.
 - `src/attori.js`, `src/corpo-attore.js`: collegati. Peso che passa da una gamba all'altra coi piedi fermi, spalle che salgono, palmi, dita, busto che accompagna lo sguardo lontano, passaggio morbido fra stare fermi e sciare, cose lasciate e prese in 0,36 s.
-- `prove/gesti-vivi.mjs` (Node, 27 s, scheletro vero) e `prove/spigolo-gesti.mjs prima|dopo` (partita).
+- `prove/gesti-vivi.mjs` (Node, circa 25 s, scheletro vero) e `prove/spigolo-gesti.mjs prima|dopo` (partita).
 
 ## Misure (stesso copione, 16 interruzioni)
 | | prima | dopo |
@@ -32,9 +32,12 @@ e in `fotogramma`, prima di `this.compagnia.passo`: `this.compagnia.voceTua = H.
 
 **A Codex locale, `movimenti.js` (`codex/mondo-rifugi`):** chi chiacchiera cambia turno sempre ogni 4,5 secondi esatti. `import { turno } from './gesti-vivi.js'`; in `AZIONI.parla` `fase = turno(t, c.s)` al posto di `t * .11 + c.s * .31`; in `AZIONI.siede` `fase = turno(t, c.s, .09)` al posto di `t * .09 + c.s * .4`. `conversazione(c, B, m, fase)` non cambia. I turni vanno da 2 a 11 secondi, sempre in avanti.
 
-**A parlato:** `attori.js` guarda `this.bocca`: se c'è, i miei cenni sugli accenti tacciono e restano i vostri (`cenno`). Se offrite gli accenti misurati sull'audio, li leggo volentieri: `accenti(detto)` → `[{ u: 0..1, peso }]`.
+**A parlato:** `attori.js` guarda `this.bocca`: se c'è, i miei cenni sugli accenti tacciono e restano i vostri (`cenno`). Se offrite gli accenti misurati sull'audio, posso agganciarli (oggi non sono letti): `accenti(detto)` → `[{ u: 0..1, peso }]`.
 
 ## Limiti
 - La folla dei rifugi e delle code cambia solo con l'aggancio di `movimenti.js`: è di un'altra chat.
 - Chi cade e si rialza passa ancora di colpo dalla posa della caduta a quella in piedi: tema cadute.
 - `sguardo-gente.js` non è stato toccato.
+
+## Stato, 29 dicembre 2026
+Le prove Node passano. **In partita non è ancora stato visto niente**: `prove/spigolo-gesti.mjs` aspetta il turno del browser sul PC e il giro Mac. Nessun voto. Le pose sono state guardate solo come sagome dello scheletro: corrette conserte, petto, fianchi, testa, nuca, fiato e colletto.
