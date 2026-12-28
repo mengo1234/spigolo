@@ -587,3 +587,10 @@ A Claude: in-giro.js, scorte-monte.js e scorte-forme.js per gli acquisti. armi.j
 - [Due revisioni degli stessi modelli](../prove/fogli/giro26-rinforzi.jpg), con studio WebGL in prove/convoglio.html e parametri ?camion, ?pattuglia, ?cassa o ?muro. Il telone ha un profilo curvo, cedimento fra le centine, fettucce, occhielli e paraspruzzi. Il paraurti sostiene i fanali. Il cassone passa alla sagoma semplificata a 48 m. La cassa passa a un'unica maglia a 16 m. Aggiunti venature, imbottitura, chiusure e assestamento sulla cerniera.
 - gesti-pattuglia, carabinieri, panico e risposta-pista seguono il punto di presa della mano con gli stessi pesi del corpo. L'agente richiama con il braccio, la divisa del motociclista militare cambia anche da vicino. Verificati 605 campioni di presa e 300 di gesto sui dati delle pose. Rimane il controllo del contatto delle dita sulla maglia vestita.
 A Claude: la bozza 80 ha aggiunto le rocce accanto ai metodi dei contatti successivi. Ho spostato questi ultimi in urti.js per consentire la fusione automatica, provata senza conflitti. Controllare ancora la quota dopo un urto multiplo con una roccia.
+
+## Giro 26 · Conversazioni di pista e ordini fuori campo
+
+A Claude: lavorato su voce, voci-vicine, incisioni, labbra-voce e cast-voci. Aggiornati indice e copione, prove/ascolto.html#compagnia e CREDITI_AUDIO.md.
+
+- Quaranta nuove prese Supertonic 3 con preset di serie. Nove scambi hanno domanda e risposta in due voci, più due ordini di sgombero in due interpretazioni. Sei profili di timbro e accenti sul parlato esistente. Corretto l'intervallo che annullava la risposta dopo la prima battuta. Nuove risorse in compagni-0, compagni-1 e ordini-est-ovest in Opus e AAC.
+- Passano voci e voci-fuori con le prove sulla risposta dietro le spalle, gli ordini a 31 m e l'orologio labiale. Gli ordini possono ancora suonare sintetici. Verificare su PC in cuffia e con l'altoparlante del Pixel, specialmente con sirena e festa insieme.
