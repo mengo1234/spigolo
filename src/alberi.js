@@ -512,8 +512,17 @@ attribute float fronda, ramo; attribute vec4 perno; attribute vec2 pendio; attri
             vec3 dm=M-(instanceMatrix*vec4(transformed,1.)).xyz; transformed+=vec3(dot(dm,instanceMatrix[0].xyz)/(largo_*largo_),dot(dm,instanceMatrix[1].xyz)/(grande*grande),dot(dm,instanceMatrix[2].xyz)/(largo_*largo_)); }
           // le sagome intere seguono il pendio in basso, così non restano mezze sepolte a monte e sospese a valle
           if(fronda<-.1){ vec3 q=(instanceMatrix*vec4(position,1.)).xyz-instanceMatrix[3].xyz; transformed.y+=dot(pend_,q.xz)/length(instanceMatrix[1].xyz)*(1.-smoothstep(.0,.55,position.y)); } }`)
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vFronda,vVelo,vAlto,vManca; varying vec3 vCasa; varying vec2 vSoglie; uniform vec3 uSole; uniform vec4 uChi; uniform float uAlVolante, uRicco, uArbusto; uniform sampler2D uRametti; uniform vec2 uTagliaR; bool rovescio, vero_; float piede_, soffice_=0., posata_=0., grana_=.3;${SGOMBRA}
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vFronda,vVelo,vAlto,vManca; varying vec3 vCasa; varying vec2 vSoglie; uniform vec3 uSole; uniform vec4 uChi; uniform float uAlVolante, uRicco, uArbusto; uniform sampler2D uRametti; uniform vec2 uTagliaR; bool rovescio, vero_; float soffice_=0., posata_=0., grana_=.3;${SGOMBRA}
       float hA(vec2 p){ vec3 q=fract(p.xyx*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+      // Direzione radiale del legno a riposo e quota sul pendio in metri.
+      // Il terzo armonico è continuo anche sulla cucitura della corteccia.
+      float brinaPiede(float x, float z, float h) {
+        float lobo = z*(3.-4.*z*z);
+        float grumo = sin(11.*x+7.*z+16.*h);
+        float presa = smoothstep(-.35,.72,.52*x+.32*lobo+.16*grumo);
+        float bordo = .024+.23*presa;
+        return (.075+.36*presa)*(1.-smoothstep(bordo-.08,bordo+.065,h));
+      }
       // la corteccia a scaglie: distanza dalla scaglia più vicina e dalla seconda, e un numero per scaglia
       vec3 scaglie(vec2 p, float giro){ vec2 i=floor(p), f=fract(p); float a=9., b=9., n=0.; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y), c=vec2(mod(i.x+g.x+giro,giro),i.y+g.y), o=vec2(hA(c),hA(c+17.3))*.8+.1; vec2 d=g+o-f; float q=dot(d,d); if(q<a){ b=a; a=q; n=hA(c+5.1); } else b=min(b,q); } return vec3(sqrt(a),sqrt(b),n); }`)
       .replace('#include <opaque_fragment>', LUCE_VICINA)
@@ -531,7 +540,14 @@ attribute float fronda, ramo; attribute vec4 perno; attribute vec2 pendio; attri
             colto.rgb=mix(colto.rgb,c_,vic_*.92); soffice_=vic_*(solco_*.8+fine_*.25+.3*s_.z*solco_)*(fusto_ ? 1. : .25); } } // corteccia grigia e bruna, non arancio
         if(vFronda<-.02 && vFronda>-.04 && vMapUv.y>.3334) colto.rgb*=mix(vec3(2.5,2.35,2.05),vec3(1.28,1.26,1.18),smoothstep(-.55,.55,dot(normalize(vNormal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz))); // i ciuffi del cirmolo: da sotto li rischiara il manto
         if(vFronda>.02 && vFronda<.06) colto.rgb=vec3(dot(colto.rgb,vec3(.4,.5,.1)))*vec3(1.15,1.12,1.06)+.03; // i sassi delle zolle
-        piede_=abs(vFronda)<.02 ? 1.-smoothstep(.0,vFronda>.005 ? .16 : .07,vAlto-colto.r*(vFronda>.005 ? .22 : .8)-.04*sin(atan(vNormal.z,vNormal.x)*3.)) : 0.; colto.rgb=mix(colto.rgb,vFronda>.005 ? vec3(.40,.45,.55) : vec3(.60,.63,.69),piede_*(vFronda>.005 ? .6 : .75)); // la neve soffiata resta attaccata al piede della corteccia
+        if(abs(vFronda)<.02 && vAlto<.40){
+          vec2 radice_ = vCasa.xz / max(.0001,length(vCasa.xz));
+          float piede_ = brinaPiede(radice_.x,radice_.y,vAlto);
+          float contatto_ = 1.-smoothstep(.02,.40,vAlto);
+          // La brina smussa il rilievo della scorza. Il legno resta verticale.
+          soffice_ *= 1.-.85*piede_-.24*contatto_;
+          colto.rgb = mix(colto.rgb,vec3(.48,.51,.56),piede_)*(1.-.31*contatto_);
+        }
         float sepolto_=vero_ ? 0. : vFronda>.5 ? 1.-smoothstep(.0,.20,vAlto-colto.g*.5+.05) : 0.; colto.rgb=mix(colto.rgb,vec3(.50,.57,.70),sepolto_); // i rami bassi entrano nella neve e ne escono imbiancati, senza un taglio netto
         #ifdef USE_FOG
         if(uInsieme>.5 && !rovescio){ // la neve sta a cuscini sui rami, più fitta verso le punte alte: le righe bianche del disegno, da sole, sembrano nervature
@@ -542,7 +558,7 @@ attribute float fronda, ramo; attribute vec4 perno; attribute vec2 pendio; attri
               if(vManca>.93) discard; float qui_=min((orlo_-.03-(.62*n_+.17*(1.-aghi_)*step(uRicco,.5))*(1.-.6*smoothstep(12.,30.,length(vViewPosition)))-vManca*1.15),(vAlto-.22-.3*n_)*1.5);
               { float taglio_=dot(normalize(vNormal),normalize(vViewPosition)); qui_=min(qui_,(taglio_-(.10+.62*max(0.,n_-.12)+.10*g2.b)*(1.-smoothstep(16.,34.,length(vViewPosition))))*.8); orla_=clamp(qui_/max(fwidth(qui_),1e-4)+.5,0.,1.); if(orla_<.02) discard; } /* il profilo lo fa la polvere, non lo spigolo delle facce */ svela_*=uRicco>.5 && inverseTransformDirection(normalize(vNormal),viewMatrix).y>-.1 ? clamp(length(vViewPosition)*5.-1.2,0.,1.) : clamp(length(vViewPosition)*1.6-.75,0.,1.);
               soffice_=.35*g2.b+.3*g2.r; }
-            colto.rgb=vec3(.76,.785,.835)*(.84+.32*(g2.b-.3)+.08*(g1.r-.5)); if(vFronda>3.4 && vFronda<3.6){ vec4 o_=texture2D(uPolvere,vCasa.xz*.55), p_=texture2D(uPolvere,vCasa.xz*2.3); if(.5*o_.r+.3*p_.b+.2*p_.r<mix(.12,.70,smoothstep(3.46,3.57,vFronda))) discard; colto.rgb*=vec3(.90,.93,.98); } /* il colletto al piede: l'orlo si sbriciola nel manto */ if(cusc_) colto.rgb*=(.93+.12*smoothstep(.0,.5,g2.r))*(gl_FrontFacing ? 1. : .62); }
+            colto.rgb=vec3(.76,.785,.835)*(.84+.32*(g2.b-.3)+.08*(g1.r-.5)); if(vFronda>3.4 && vFronda<3.6){ vec4 o_=texture2D(uPolvere,vCasa.xz*.55), p_=texture2D(uPolvere,vCasa.xz*2.3); if(.5*o_.r+.3*p_.b+.2*p_.r<mix(.12,.70,smoothstep(3.46,3.57,vFronda))) discard; colto.rgb*=vec3(.90,.93,.98)*mix(.69,1.,smoothstep(3.44,3.55,vFronda)); } /* il colletto al piede: l'orlo si sbriciola nel manto */ if(cusc_) colto.rgb*=(.93+.12*smoothstep(.0,.5,g2.r))*(gl_FrontFacing ? 1. : .62); }
           else if(vero_){ // un rametto vero (src/fronde.js): la neve sta sopra, dove guarda in su, e lascia spuntare le punte degli aghi; sotto è verde scuro
             vec3 F_=normalize(cross(dFdx(vFoschiaDir),dFdy(vFoschiaDir))); if(dot(F_,vFoschiaDir)>0.) F_=-F_; float su_=(vFronda-3.1)*5., trama=dot(colto.rgb,vec3(.333));
             float posa_=su_*.70+F_.y*.55+(g1.r-.5)*1.5+(g2.b-.5)*.35+uFresca.x*.30-vManca*1.5-.62+.16*(1.-uRicco), nn_=smoothstep(.0,.20,posa_);
@@ -571,13 +587,13 @@ attribute float fronda, ramo; attribute vec4 perno; attribute vec2 pendio; attri
         if(vFronda>.5 && !(vMapUv.x>.7512 && vMapUv.x<.8112 && vMapUv.y>.25 && vMapUv.y<.334)) diffuseColor.a*=vero_ ? .80*smoothstep(.12,.45,length(vViewPosition)) : smoothstep(.5,2.1,length(vViewPosition)); // un ramo a un palmo dagli occhi si assottiglia ago per ago invece di riempire lo schermo
         #include <alphatest_fragment>${VELATO}
         if(rovescio) diffuseColor.rgb=vFronda<1.5 ? diffuseColor.rgb*vec3(1.35,1.32,1.12) : min(diffuseColor.rgb*.7,vec3(.045,.06,.055)+diffuseColor.rgb*.12);`)
-      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal+piede_*3.*(viewMatrix*vec4(0.,1.,0.,0.)).xyz);\n#ifdef USE_FOG\n{ float vicino_=1.-smoothstep(9.,16.,length(vViewPosition)); if(vicino_>0. && (vFronda>.5 || abs(vFronda)<.05) && uInsieme>.5){ vec3 px_=dFdx(-vViewPosition), py_=dFdy(-vViewPosition), r1_=cross(py_,normal), r2_=cross(normal,px_); float de_=dot(px_,r1_), h_=soffice_*.012; vec3 g_=sign(de_)*(dFdx(h_)*r1_+dFdy(h_)*r2_); normal=normalize(mix(normal,normalize(abs(de_)*normal-g_),vicino_*.8)); } }\n#endif') // luce morbida anche sul rovescio
+      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);\n#ifdef USE_FOG\n{ float vicino_=1.-smoothstep(9.,16.,length(vViewPosition)); if(vicino_>0. && (vFronda>.5 || abs(vFronda)<.05) && uInsieme>.5){ vec3 px_=dFdx(-vViewPosition), py_=dFdy(-vViewPosition), r1_=cross(py_,normal), r2_=cross(normal,px_); float de_=dot(px_,r1_), h_=soffice_*.012; vec3 g_=sign(de_)*(dFdx(h_)*r1_+dFdy(h_)*r2_); normal=normalize(mix(normal,normalize(abs(de_)*normal-g_),vicino_*.8)); } }\n#endif') // luce morbida anche sul rovescio
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nif(rovescio){ reflectedLight.directDiffuse*=.34; reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.13,.16,.20)*uGiorno.x; }') // sotto il ramo arriva solo il riflesso del manto
   }
   if (foto) { m.blending = THREE.NoBlending; m.alphaToCoverage = false; const prima = m.onBeforeCompile; m.onBeforeCompile = (s) => { prima(s)
     s.vertexShader = s.vertexShader.replace('grande_>5.', 'grande_>1e6') // la sagoma di ognuno la rimette il cartello
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform int uCosa;').replace(LUCE_VICINA, 'gl_FragColor=vec4(uCosa==0 ? diffuseColor.rgb*(rovescio ? .5 : 1.) : normalize(normal)*.5+.5, 1.); return;\n#include <opaque_fragment>') } }
-  m.customProgramCacheKey = () => foto ? 'bosco5foto' : 'bosco5'; m.userData.insieme = [0, 0]
+  m.customProgramCacheKey = () => foto ? 'bosco6foto' : 'bosco6'; m.userData.insieme = [0, 0]
   return m
 }
 
