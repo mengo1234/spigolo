@@ -1,10 +1,10 @@
-# ottavo giro: Ultra com'è ora contro 1920×1080 esatti, con le foto; e la versione unita parte?
+# nono giro: gli alberi vicini a pezzi (lame ritagliate, senza lame, luce finta, niente punti), in Ultra a punti esatti
 # apre ultra
-G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra APRE=ultra
+G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra APRE=ultra GIRI=9 SOLO="rami: lame strette,rami,alberi vicini,alberi medi,campioni"
 due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
 case $GRUPPO in
-1) POSTI=bosco due $G punti x;;
-2) POSTI=stazione due $G punti x;;
-3) POSTI=saxner due $G punti x;;
-4) POSTI=festa due $G punti x;;
+1) POSTI=bosco due $G pesi x;;
+2) POSTI=bosco due $G pesi x;;
+3) POSTI=stazione due $G pesi x;;
+4) POSTI=festa due $G pesi x;;
 esac

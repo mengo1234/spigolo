@@ -1,6 +1,10 @@
 // Le chiome degli alberi che hai addosso: dagli stessi rami maestri dell'albero di mezzo (`palchi`, scritti da src/alberi.js mentre li disegna) partono rami minori di legno,
 // e su questi i rametti veri di src/rametti.js, tre lame incrociate ciascuno, in ogni verso. La neve sta sopra a cuscini, sotto c'è ombra, fra un ramo e l'altro si vede dentro.
 import { inFoto, riquadro, TAGLIE, VISTE } from './rametti.js'
+import { STRETTI } from './rametti-stretti.js'
+
+/** strette: ogni lama è ritagliata attorno agli aghi, così la scheda non passa sui punti vuoti della foto. */
+export const LAME = { strette: false }
 
 const caso = (x, z) => { const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n) }
 const unita = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l] }, croce = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
@@ -13,11 +17,13 @@ export function lama(F, specie, A, V, L, luce, { quale = 0, gira = 0, trema = 1,
   const R = Math.hypot(A[0], A[2]) || 1e-6, ox = A[0] / R, oz = A[2] / R, T = TAGLIE[specie], prima = F.fl
   for (let k = 0; k < viste; k++) {
     const a = k * Math.PI / viste, c = Math.cos(a), s = Math.sin(a), D = [0, 1, 2].map((i) => -Y[i] * s + Z[i] * c), Q = foto(specie, quale, viste < 3 && k ? 2 : k), m = T.mezza[viste < 3 && k ? 2 : k], v = []
-    for (const lungo of [T.da, T.a]) for (const l of [-1, 1]) {
-      const [u, w] = inFoto(Q, lungo, l * m), x = lungo * L, q = l * m * L * largo; F.fl = trema * Math.max(0, lungo)
-      v.push(F.v(A[0] + V[0] * x + D[0] * q, A[1] + V[1] * x + D[1] * q, A[2] + V[2] * x + D[2] * q, [2, 0, 1, 1], u, w, ox * 0.62 + D[0] * l * 0.5 + V[0] * 0.3, 0.42 + D[1] * l * 0.55 + V[1] * 0.2, oz * 0.62 + D[2] * l * 0.5 + V[2] * 0.3, luce * (0.80 + 0.28 * Math.max(0, lungo)), 3.1 + 0.2 * D[1] * l))
+    const S = LAME.strette && STRETTI[specie + quale + (viste < 3 && k ? 2 : k)], su = (x) => T.a * (x - T.da) / (T.a - T.da) // su: quanto si è avanti, in linea retta fra i due capi come faceva la lama intera
+    for (const [j, lungo] of (S ? S.slice(0, 3) : [T.da, T.a]).entries()) for (const lato of [-1, 1]) {
+      const l = S ? S[(lato < 0 ? 3 : 6) + j] / m : lato, avanti = su(lungo)
+      const [u, w] = inFoto(Q, lungo, l * m), x = lungo * L, q = l * m * L * largo; F.fl = trema * avanti
+      v.push(F.v(A[0] + V[0] * x + D[0] * q, A[1] + V[1] * x + D[1] * q, A[2] + V[2] * x + D[2] * q, [2, 0, 1, 1], u, w, ox * 0.62 + D[0] * l * 0.5 + V[0] * 0.3, 0.42 + D[1] * l * 0.55 + V[1] * 0.2, oz * 0.62 + D[2] * l * 0.5 + V[2] * 0.3, luce * (0.80 + 0.28 * avanti), 3.1 + 0.2 * D[1] * l))
     }
-    F.quad(v[0], v[1], v[2], v[3])
+    F.quad(v[0], v[1], v[2], v[3]); if (S) F.quad(v[2], v[3], v[4], v[5])
   }
   F.fl = prima
 }
