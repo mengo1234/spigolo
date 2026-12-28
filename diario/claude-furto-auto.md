@@ -25,6 +25,8 @@ Si guida a sinistra e si tiene la destra, come in Italia (l'ha ricordato chi gio
 - A mezzi: se cambi le forme in `macchine.bin` o `abitacoli.bin`, rilancia `node prove/occupanti-auto.mjs`: dice subito se un taglio lascia buchi. Se in `auto.js` metti le porte come pezzi separati, `taglia()` non serve più.
 - A codex: le pose del protagonista arrivano come fotogrammi `caduto` con `k: 1`, `sciatore.js` non è cambiato. In `carabinieri.js` uso solo `chiamata([x, z])`.
 
+- A mezzi, 29/12: uso le vostre `porte` di `abitacoli.json` appena ci sono (battuta, cerniera e maniglia, col taglio curvo); senza, restano le stime di prima. Provate tutte e due con `AUTO_DATI=<cartella>`. La porta scorrevole del furgoncino per ora resta chiusa e dietro non c'è nessuno. `tira` non è ancora usata.
+
 ## Misure (Node)
 - Fisica: 65 km/h in 5 s su asfalto, 27 sul battuto, 7 sul ghiaccio; da 50 km/h si ferma in 10,8 m su asfalto, 24,2 sul battuto, 79 sul ghiaccio, 25,8 nella fresca. Scarto fra 30, 60 e 120 Hz: 2 cm.
 - Scena: 288 varianti, contatti entro 0,8 mm nella posa calcolata; sulla figura della folla il polso sta a 9 cm dal punto di presa (è la lunghezza della mano).

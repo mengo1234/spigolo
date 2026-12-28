@@ -9,10 +9,13 @@ export const liscio = (a, b, x) => { const t = limita((x - a) / (b - a || 1e-6),
 export const APERTA = 70 * R
 
 /** Le misure di porte, sedili e volante di un modello (`m` di macchine.json, `d` di abitacoli.json). */
+/** Una linea [[quota, z]…] dal basso in alto: la z a una quota, ferma agli estremi. */
+export const sulla = (L, y) => { if (y <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (y <= L[i][0]) { const [a, b] = L[i - 1], [c, e] = L[i]; return b + (e - b) * (y - a) / (c - a || 1) } return L.at(-1)[1] }
+/** Se abitacoli.json porta le fessure misurate sulla lamiera (`porte`) si usano quelle, altrimenti si stimano dai montanti. */
 export function misure(m, d) {
-  const [xv, yv, zv] = m.volante, X = d.fianco + 0.075, z0 = d.montanti[0] + 0.02, a = m.assi[0], b = m.assi[1], h = Math.min(z0 + 1.16, a[1] - a[2] - 0.06), yF = Math.max(0.2, a[0] - 0.02), dietro = Math.max(z0 - 0.86, b[1] + b[2] * 0.62)
+  const [xv, yv, zv] = m.volante, X = d.fianco + 0.075, P = d.porte, y1 = d.cintura - 0.15, z0 = P ? sulla(P.s.battuta, y1) : d.montanti[0] + 0.02, a = m.assi[0], b = m.assi[1], h = P ? sulla(P.s.cerniera, y1) : Math.min(z0 + 1.16, a[1] - a[2] - 0.06), yF = Math.max(0.2, a[0] - 0.02), dietro = P ? (P.ds && P.scorre !== 'ds' ? sulla(P.ds.battuta, y1) : z0) : Math.max(z0 - 0.86, b[1] + b[2] * 0.62)
   const siede = { o: xv, y: Math.min(yv - 0.33, d.tetto - 0.80), z: zv - 0.55 }
-  return { nome: m.nome, X, z0, h, soglia: a[0] + 0.03, alto: d.tetto + 0.03, cintura: d.cintura, tetto: d.tetto, piano: yF, siede, volante: { o: xv, y: yv, z: zv, r: 0.183, pende: 0.42 }, maniglia: { r: h - z0 - 0.16, y: d.cintura - 0.08, fuori: 0.035 },
+  return { nome: m.nome, X, z0, h, soglia: a[0] + 0.03, alto: d.tetto + 0.03, cintura: d.cintura, tetto: d.tetto, piano: yF, siede, volante: { o: xv, y: yv, z: zv, r: 0.183, pende: 0.42 }, maniglia: P ? { r: h - P.s.maniglia[2], y: P.s.maniglia[1], fuori: Math.max(0.01, P.s.maniglia[0] - X) } : { r: h - z0 - 0.16, y: d.cintura - 0.08, fuori: 0.035 },
     // le porte dietro ci sono solo dove c'è posto davanti alla ruota; il divano è una spanna davanti al suo schienale
     dietro: d.coda !== 'cabina' && z0 - dietro > 0.55 ? { z0: dietro, h: z0 - 0.03, siede: { o: 0.36, y: siede.y + 0.02, z: Math.max(dietro + 0.12, siede.z - 0.82) } } : null }
 }

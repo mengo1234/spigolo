@@ -2,7 +2,7 @@
 // attraversano, portiera che non passa addosso a nessuno, ripensamenti a metà, muro accanto, bambini.
 import fs from 'node:fs'
 import { APERTA, avanza, busto, CARATTERI, misure, porta, posto, scena, scendeDa, specchio, spalla, sullaPorta, tempi, USCITA } from '../src/furto-auto.js'
-const leggi = (n) => JSON.parse(fs.readFileSync(new URL(`../public/auto/${n}.json`, import.meta.url))), MOD = leggi('macchine'), DEN = leggi('abitacoli'), D3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); let male = 0; const NO = new Map(), no = (k, v, dove) => { const o = NO.get(k); if (!o || v > o.v) NO.set(k, { v, dove, n: (o?.n ?? 0) + 1 }); else o.n++ }
+const leggi = (n) => JSON.parse(fs.readFileSync(`${process.env.AUTO_DATI ?? 'public/auto'}/${n}.json`)), MOD = leggi('macchine'), DEN = leggi('abitacoli'), D3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); let male = 0; const NO = new Map(), no = (k, v, dove) => { const o = NO.get(k); if (!o || v > o.v) NO.set(k, { v, dove, n: (o?.n ?? 0) + 1 }); else o.n++ }
 const segue = (c, x) => c ?? x, BRACCIO = 0.62, GAMBA = 0.905; let quadri = 0, scene = 0; const tutto = { braccio: 0, gamba: 0, contatto: 0 }
 const anca = (b, i) => [0, 1, 2].map((k) => b.p[k] + b.B.l[k] * (i ? -0.095 : 0.095))
 function corpo(b, chi, dove, pavimento) {

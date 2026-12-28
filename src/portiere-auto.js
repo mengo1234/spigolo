@@ -3,11 +3,13 @@
 //   taglia(g, dentro, M)  → { corpo, porte: { s, d, ds, dd }, volante? }      solo conti: si prova a tavolino con prove/occupanti-auto.mjs
 //   new AutoVera(macchine, p, M) → { g, telaio, porta(quale, ang), volante(a), segui(f), togli() }
 import * as THREE from 'three'
+import { sulla } from './furto-auto.js'
 
 /** Le porte di un modello: da che piani sono chiuse (dentro = nx·x + ny·y + nz·z ≥ d), dove sta la cerniera. */
 export function varchi(M, d) {
   const [zp, yp, zt, yt] = d.parabrezza, l = Math.hypot(yt - yp, zp - zt), ny = -(zp - zt) / l, nz = -(yt - yp) / l // il montante del parabrezza: la porta gli sta dietro
-  const uno = (nome, lato, z0, h, davanti) => ({ nome, lato, z0, h, davanti, perno: [lato * (M.X - 0.02), h], piani: [[0, 0, 1, z0], [0, 0, -1, -h], [0, 1, 0, M.soglia], [0, -1, 0, -(d.tetto - 0.012)], ...(davanti ? [[0, ny, nz, ny * yp + nz * zp + 0.075]] : [])] })
+  const uno = (nome, lato, z0, h, davanti) => { const F = d.porte?.[davanti ? 's' : 'ds'], alta = F?.cerniera.at(-1)[0] > d.cintura + 0.2; return { nome, lato, z0, h, davanti, perno: [lato * (M.X - 0.02), h], linee: F ? [[F.battuta, 1], [F.cerniera, -1]] : [], a: (q, y) => (F ? sulla(q ? F.cerniera : F.battuta, y) : q ? h : z0), // le fessure vere sono curve
+    piani: [...(F ? [] : [[0, 0, 1, z0], [0, 0, -1, -h]]), [0, 1, 0, M.soglia], [0, -1, 0, -(d.tetto - 0.012)], ...(davanti && !alta ? [[0, ny, nz, ny * yp + nz * zp + 0.075]] : [])] } }
   const V = [uno('s', 1, M.z0, M.h, true), uno('d', -1, M.z0, M.h, true)]; if (M.dietro) V.push(uno('ds', 1, M.dietro.z0, M.dietro.h, false), uno('dd', -1, M.dietro.z0, M.dietro.h, false)); return V
 }
 /** Taglia una maglia. `dentro`: è la fodera (coordinate a decimi di millimetro). Torna le geometrie nuove, con gli stessi attributi. */
@@ -28,6 +30,7 @@ export function taglia(g, d, M, dentro = false) {
       if (!dentro && v.davanti && Math.abs(x) > M.X + 0.05 && y > cima - 0.12 && z > v.h - 0.5 && z < v.h + 0.12) { resta = []; poligono(pezzi[v.nome], gr, P); break } // lo specchietto va tutto con la sua porta
       let Q = resta ? resta : [P]; const fuori = []
       for (const [a, b, c, e] of v.piani) { const su = []; for (const p of Q) { const [i, o] = spezza(p, (q) => (q[oP] * a + q[oP + 1] * b + q[oP + 2] * c) * k - e, larga); if (i) su.push(i); if (o) fuori.push(o) } Q = su; if (!Q.length) break }
+      for (const [L, verso] of v.linee) { const su = []; for (const p of Q) lungo(p, L, verso, oP, k, larga, su, fuori); Q = su; if (!Q.length) break }
       for (const p of Q) poligono(pezzi[v.nome], gr, p); resta = fuori; if (!fuori.length) break
     }
     for (const p of resta ?? [P]) poligono(pezzi.corpo, gr, p)
@@ -47,11 +50,18 @@ function spezza(P, f, larga) {
   return [A.length > 2 ? A : null, B.length > 2 ? B : null]
 }
 
+/** Taglia lungo una fessura curva: prima a strisce, una per tratto della linea, poi ogni striscia con la sua retta. Il taglio è esatto anche sui triangoli grandi. */
+function lungo(P, L, verso, oP, k, larga, su, fuori) {
+  const Z = P.map((q) => q[oP + 2] * k), za = Math.min(...L.map((q) => q[1])), zb = Math.max(...L.map((q) => q[1])); if (Math.min(...Z) >= zb) return (verso > 0 ? su : fuori).push(P); if (Math.max(...Z) <= za) return (verso > 0 ? fuori : su).push(P)
+  let resta = P; const pezzo = (p, i) => { const [a, b] = L[Math.max(0, i - 1)], [c, e] = L[Math.min(L.length - 1, i)], m = c > a ? (e - b) / (c - a) : 0, [d, o] = spezza(p, (q) => verso * (q[oP + 2] * k - b - m * (q[oP + 1] * k - a)), larga); if (d) su.push(d); if (o) fuori.push(o) }
+  for (let i = 0; i < L.length && resta; i++) { const [alto, basso] = spezza(resta, (q) => q[oP + 1] * k - L[i][0], larga); if (basso) pezzo(basso, i); resta = alto } if (resta) pezzo(resta, L.length)
+}
+
 /** Il bordo della porta e quello del vano: la lamiera ha uno spessore, si vede solo a porta aperta. */
 function bordi(M, d, v, dellaPorta) {
-  const P = [], I = [], a = d.fianco - 0.005, b = M.X - 0.045, c = d.cintura - 0.015, y0 = M.soglia + 0.012, s = v.lato, quad = (A, B, C, D) => { const n = P.length / 3; P.push(...A, ...B, ...C, ...D); I.push(n, n + 1, n + 2, n, n + 2, n + 3) }, e = dellaPorta ? 0.006 : -0.003, z0 = v.z0 + e, h = v.h - e, y = y0 + (dellaPorta ? 0.004 : -0.008)
-  quad([s * a, y, z0], [s * b, y, z0], [s * b, c, z0], [s * a, c, z0]); quad([s * a, y, h], [s * b, y, h], [s * b, c, h], [s * a, c, h]); quad([s * a, y, z0], [s * b, y, z0], [s * b, y, h], [s * a, y, h])
-  if (dellaPorta) quad([s * a, c, z0], [s * b, c, z0], [s * b, c, h - 0.06], [s * a, c, h - 0.06])
+  const P = [], I = [], a = d.fianco - 0.005, b = M.X - 0.045, c = d.cintura - 0.015, y0 = M.soglia + 0.012, s = v.lato, quad = (A, B, C, D) => { const n = P.length / 3; P.push(...A, ...B, ...C, ...D); I.push(n, n + 1, n + 2, n, n + 2, n + 3) }, e = dellaPorta ? 0.006 : -0.003, y = y0 + (dellaPorta ? 0.004 : -0.008), Y = [y, ...v.linee.flatMap(([L]) => L.map((q) => q[0])).filter((q) => q > y + 0.01 && q < c - 0.01).sort((p, q) => p - q), c], z0 = v.a(0, y) + e, h = v.a(1, y) - e, c0 = v.a(0, c) + e, c1 = v.a(1, c) - e
+  for (const q of [0, 1]) for (let i = 1; i < Y.length; i++) { const p = Y[i - 1], u = Y[i], f = q ? -e : e, zp = v.a(q, p) + f, zu = v.a(q, u) + f; quad([s * a, p, zp], [s * b, p, zp], [s * b, u, zu], [s * a, u, zu]) } quad([s * a, y, z0], [s * b, y, z0], [s * b, y, h], [s * a, y, h])
+  if (dellaPorta) quad([s * a, c, c0], [s * b, c, c0], [s * b, c, c1 - 0.06], [s * a, c, c1 - 0.06])
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g
 }
 
