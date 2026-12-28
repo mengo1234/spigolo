@@ -23,6 +23,8 @@ export const CARATTERI = {
   giocoliere: { liv: 2, v: [8, 10.5], pronto: 0.2, cede: 4.6, spazio: 1.9, dietro: 16, sbaglia: 0.04, ampia: 1.15, corta: 0.85, salta: true },
   bimbo: { liv: 0, v: [2.8, 4.4], pronto: 0.3, cede: 2.6, spazio: 2.4, dietro: 20, sbaglia: 0.05, ampia: 1, corta: 0.9 },
 }
+/** I gesti che si possono cambiare con un altro (o lasciar perdere) se lì accanto ne è appena partito uno uguale. */
+const ALTRO = { saluta: 'pollice', pollice: 'saluta', esulta: 'pollice', sbraccia: 'allarga', spolvera: 'guanti', guanti: 'collo', occhiali: 'collo', collo: 'occhiali', batte: 'soffia', soffia: 'batte', schiena: null, allunga: 'schiena', ripara: 'occhiali', beve: null, morde: null, selfie: null, allarga: null, scusa: null, orologio: null, richiama: 'saluta' }
 /** Che cosa dice, se gli chiedi, chi sta facendo quella cosa. */
 const FRASE = { seduto: 'seduto', riposa: 'riposa', allaccia: 'allaccia', guarda: 'guarda', foto: 'guarda', studia: 'guarda', stira: 'riposa', spuntino: 'riposa', scalda: 'riposa' }
 const GIRO = ['tranquillo', 'velocista', 'imbranato', 'esperto', 'curioso', 'giocoliere', 'prudente', 'garista', 'tranquillo', 'testardo']
@@ -39,7 +41,11 @@ export class Cervello {
     n.tipo = carattereDi(n); n.C = indole(n)
     Object.assign(n, { vs: 0, as: 0, lato_: 0, tieni: 0, visto_: 0, calma: 0, inseguo: 0, davanti: null, aiuta: 0, piano: null, salto: null, alto: 0, gira: 0, sguardo: 0, gesto: null, trucco: fra(3, 12), inciampa: fra(18, 60), sbilancia: 0, spinta: 0, resto: 0, daYaw: null, chiesto: false, aiutaA: null, segnala: 0, soccorso: null, occhiata: null, eri: 0, molla: 0, detto: 0 })
   }
-  fa(n, nome, dura = 1.4, lato = 1) { if (!n.gesto || n.gesto.t > n.gesto.dura * 0.6) n.gesto = { nome, t: 0, dura, lato } }
+  fa(n, nome, dura = 1.4, lato = 1) {
+    if (n.gesto && n.gesto.t <= n.gesto.dura * 0.6) return
+    if (nome in ALTRO) { const L = this.G.lista, uguale = (k) => { for (const o of L) if (o !== n && o.vivo && o.gesto?.nome === k && o.gesto.t < 2.4 && Math.abs(o.x - n.x) < 11 && Math.abs(o.z - n.z) < 11) return true; return false }; if (uguale(nome)) { nome = ALTRO[nome]; if (!nome || uguale(nome)) return } } // lo sta già facendo il vicino: due uguali insieme sembrano due copie
+    n.gesto = { nome, t: 0, dura, lato }
+  }
   /** Dice qualcosa per quel motivo (frasi.js), se ha qualcosa da dire e se può parlare adesso (parlata.js). */
   dice(n, motivo, peso = 2, secondi = 2.6, grado = 1) { const t = n.giu > 0 && n.giu < 2.6 ? null : parlata.frase(motivo, n, grado, peso > 2); return !!t && this.scrive(n, t, secondi, n.fai === 'seduto' && n.stato === 'fermo' ? 1.5 : 2.3, peso, motivo) }
   passo() {}
@@ -124,10 +130,10 @@ export class Cervello {
       n.davanti = null; let presto = 2.8; const nx = Math.sin(n.yaw) * v, nz = Math.cos(n.yaw) * v, largo = C.liv === 2 ? 1.9 : 1.6
       const terra = G.perTerra ?? [], gente = G.lista.length // sci e tavole lasciati sulla neve: ci si gira attorno come a chi sta fermo
       for (let i = 0; i < gente + terra.length; i++) {
-        const o = i < gente ? G.lista[i] : terra[i - gente], ox = o.x - n.x, oz = o.z - n.z; if (o === n || !o.vivo || !(Math.abs(ox) < 40 && Math.abs(oz) < 40) || (n.classe && o.classe === n.classe)) continue
+        const o = i < gente ? G.lista[i] : terra[i - gente], ox = o.x - n.x, oz = o.z - n.z; if (o === n || !o.vivo || !(Math.abs(ox) < 40 && Math.abs(oz) < 40) || (n.classe && o.classe === n.classe) || (n.diverbio && n.diverbio === o.diverbio && n.diverbio.fase === 'arriva')) continue
         const ov = o.giu || o.stato === 'fermo' ? 0 : o.vc, ux = Math.sin(o.yaw) * ov - nx, uz = Math.cos(o.yaw) * ov - nz, a = ox * tx + oz * tz; if (a < -1.2) continue // chi è dietro ci pensa lui
         if (o.classe && a < 38 && Math.abs(ox * tz - oz * tx) < 22) n.scolari = o.classe // una classe: si passa dall'altra parte, larghi
-        if ((o.giu > 0.4 || o.recita?.ferito === o && o.recita.chiama) && a > (o.recita ? 6 : 3) && a < 26 && !n.serve && !n.aiuta && !o.soccorso && !o.classe && !o.azione && C.liv > 0 && !C.duro && !n.gruppo && !n.classe && !n.finito && n.stato === 'scia' && !(n.fuga > 0) && Math.abs(ox * tz - oz * tx) < 9) { n.aiuta = 11; n.aiutaA = o; n.segnala = 0; n.chiesto = false; o.soccorso = n }
+        if ((o.giu > 0.4 || o.recita?.ferito === o && o.recita.chiama) && a > (o.recita ? 6 : 3) && a < 26 && !n.serve && !n.aiuta && !o.soccorso && !o.classe && !o.azione && C.liv > 0 && !C.duro && (!n.gruppo || n.gruppo === o.gruppo) && !n.classe && !n.finito && !n.diverbio && n.stato === 'scia' && !(n.fuga > 0) && Math.abs(ox * tz - oz * tx) < 9) { n.aiuta = 11; n.aiutaA = o; n.segnala = 0; n.chiesto = false; o.soccorso = n }
         if (o.giu > 0 && o.giu < 0.6 && a > 0 && a < 24 && n.visto2 !== o && !n.aiuta && n.stato === 'scia') { n.visto2 = o; const che = a < 9 ? this.spavento(n, ox * tz - oz * tx, 0.8) : null; if (che !== 'tira dritto' && !n.occhiata) n.occhiata = { n: o, t: 1 + 1.4 * Math.random() } } // uno cade lì davanti
         if (o.recita?.ferito === o && a > 0 && a < 34 && n.serve !== 'soccorso' && Math.abs(ox * tz - oz * tx) < 11) { n.prudente = 0.6; n.aLargo = o.recita; if (n.visto3 !== o) { n.visto3 = o; n.occhiata = { n: o, t: 1.2 + 2 * Math.random() } } } // uno a terra: si passa piano e larghi, e si guarda
         const w = ux * ux + uz * uz; let t = w > 0.05 ? limita(-(ox * ux + oz * uz) / w, 0, 3) : 0, mx = ox + ux * t, mz = oz + uz * t, passa = mx * tz - mz * tx, r = Math.sqrt(mx * mx + mz * mz)
@@ -188,5 +194,5 @@ export class Cervello {
     n.alto = 0; n.gira = 0; const k = (t - volo) / 0.4; n.molla = Math.max(0, 0.9 * (1 - k)); if (k >= 1) { n.salto = null; n.molla = 0 }
   }
   /** Chi perde l'equilibrio da solo: nessuna colpa tua, e si rialza ridendoci su. */
-  cade(n, tx, tz, dist, causa = 'quasi') { const v = n.vc * 0.6; Object.assign(n, { yawGiu: n.yaw, fx: tx * v, fz: tz * v, giu: 0.001, lato: Math.random() < 0.5 ? -1 : 1, protesta: 0, prima: null, daSolo: true, motivoSolo: null, gesto: null, vs: 0, as: 0, salto: null, alto: 0, gira: 0 }); n.cade = this.G.comeCade(n, Math.atan2(tx, tz), v, causa); n.corpo.scale.x = n.lato; n.causa = { lamina: 'cadutoLamina', scivola: (n.gelo ?? 0) > 0.3 ? 'cadutoGhiaccio' : 'caduto', dietro: 'cadutoIndietro' }[causa] ?? 'caduto'; this.G.soccorsi.eCaduto(n); return null }
+  cade(n, tx, tz, dist, causa = 'quasi') { const v = n.vc * 0.6, l = n.liv ?? 1; n.siede = n.bimbo ? fra(0.3, 1.6) : [fra(1.2, 4.2), fra(0.6, 2.4), fra(0.1, 0.9)][l]; n.fiacca = [fra(0.4, 0.65), fra(0.6, 0.9), fra(0.85, 1.1)][l]; Object.assign(n, { yawGiu: n.yaw, fx: tx * v, fz: tz * v, giu: 0.001, lato: Math.random() < 0.5 ? -1 : 1, protesta: 0, prima: null, daSolo: true, motivoSolo: null, gesto: null, vs: 0, as: 0, salto: null, alto: 0, gira: 0 }); n.cade = this.G.comeCade(n, Math.atan2(tx, tz), v, causa); n.corpo.scale.x = n.lato; n.causa = { lamina: 'cadutoLamina', scivola: (n.gelo ?? 0) > 0.3 ? 'cadutoGhiaccio' : 'caduto', dietro: 'cadutoIndietro' }[causa] ?? 'caduto'; this.G.soccorsi.eCaduto(n); return null }
 }

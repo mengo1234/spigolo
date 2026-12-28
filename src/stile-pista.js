@@ -24,6 +24,15 @@ const GESTI = {
   spolvera: (t) => ({ s: [0.02, -0.92, 0.3 + 0.2 * Math.sin(t * 11), 1.05] }), batte: (t) => { const a = Math.abs(Math.sin(t * 6.7)); return { s: [-0.32 + 0.3 * a, -0.3, 0.85, 0.78], d: [-0.32 + 0.3 * a, -0.3, 0.85, 0.78] } }, schiena: (t) => ({ s: [0.45, -0.85, -0.42, 0.85], d: [0.45, -0.85, -0.42 + 0.03 * Math.sin(t * 3), 0.85] }), beve: (t) => ({ d: [-0.4, 0.1 + 0.05 * Math.sin(t * 2), 0.66, 0.62] }),
   selfie: (t) => ({ d: [0.5, 0.52 + 0.02 * Math.sin(t * 2.1), 0.86, 0.98], s: [0.3, 0.5, 0.35, 0.5] }), legge: (t) => ({ s: [-0.12, -0.12, 0.95, 0.68], d: [-0.12, -0.12 + 0.02 * Math.sin(t * 1.7), 0.95, 0.68] }), digita: (t) => ({ d: [-0.32, -0.26 + 0.012 * Math.sin(t * 9), 0.9, 0.62], s: [-0.3, -0.32, 0.86, 0.6] }),
   morde: (t) => ({ d: [-0.42, 0.14 + 0.09 * Math.max(0, Math.sin(t * 2.6)), 0.6, 0.6] }), soffia: (t) => ({ s: [-0.42, 0.1, 0.66, 0.58], d: [-0.42, 0.1 + 0.02 * Math.sin(t * 7), 0.62, 0.58] }), allunga: (t) => ({ s: [0.12 + 0.12 * Math.sin(t * 1.4), 1, 0.08, 1.02], d: [0.12 - 0.12 * Math.sin(t * 1.4), 1, 0.08, 1.02] }), ripara: () => ({ d: [-0.3, 0.58, 0.62, 0.68] }),
+  // fra persone: chi litiga, chi si scusa, chi aspetta uno che non arriva. Mani aperte, il busto ci mette del suo (BUSTO)
+  allarga: (t) => { const a = Math.min(1, t * 4) * (0.85 + 0.15 * Math.sin(t * 5)); return { s: [0.85, -0.32 + 0.34 * a, 0.5, 0.86], d: [0.85, -0.32 + 0.34 * a, 0.5, 0.86] } }, // «ma dove guardi?»
+  addita: (t) => { const c = Math.max(0, Math.sin(t * 8.5)); return { d: [-0.08, 0.02 + 0.1 * c, 1, 0.74 + 0.22 * c] } },
+  testa: (t) => ({ d: [0.1, 0.86, 0.3 + 0.03 * Math.sin(t * 13), 0.6 + 0.045 * Math.sin(t * 13)] }),
+  mano: (t) => { const u = Math.sin(t * 9.5); return { d: [-0.12, -0.02 + 0.15 * u, 0.86, 0.66 + 0.03 * u], s: [0.3, -0.85, 0.2, 0.9] } }, // la mano a carciofo, su e giù
+  monteS: (t) => ({ s: [0.98, 0.42 + 0.07 * Math.sin(t * 7), 0.12, 0.98] }), monteD: (t) => ({ d: [0.98, 0.42 + 0.07 * Math.sin(t * 7), 0.12, 0.98] }), // «venivo da lassù»
+  lascia: (t) => { const a = Math.min(1, Math.max(0, (t - 0.25) * 3.2)); return { d: [0.15 + 0.75 * a, 0.55 - 0.85 * a, 0.75 - 0.45 * a, 0.8 + 0.12 * a] } }, // una manata all'aria, basta così
+  scusa: (t) => ({ d: [-0.62, -0.18 + 0.02 * Math.sin(t * 5), 0.62, 0.5], s: [0.55, -0.35 + 0.05 * Math.sin(t * 3), 0.6, 0.72] }), chiede: (t) => ({ d: [0.12, -0.12 + 0.05 * Math.sin(t * 5), 0.95, 0.88], s: [0.35, -0.8, 0.3, 0.9] }),
+  richiama: (t) => { const u = 0.5 + 0.5 * Math.sin(t * 7); return { d: [0.55 - 0.35 * u, 0.85, 0.35 + 0.15 * u, 0.98 - 0.32 * u] } }, orologio: () => ({ s: [-0.48, -0.08, 0.72, 0.6], d: [-0.35, -0.12, 0.66, 0.62] }),
   afferra: () => ({ d: [0.25, -0.9, 0.25, 1.15], s: [0.85, 0.55, 0.1, 1] }),
 }
 /** Come si sta fermi quando non si fa niente: [fuori, su, avanti] in metri per la sinistra e la destra, e il busto [avanti, di lato, girato] in radianti. */
@@ -31,8 +40,10 @@ const STARE = [
   [0, 0, 0, 0, 0, 0, 0, 0, 0], [-0.13, 0.0, 0.17, -0.13, 0.01, 0.15, 0.2, 0, 0], [-0.03, -0.15, -0.02, -0.12, 0.02, 0.13, 0.04, 0.06, 0.16], [-0.12, 0.03, 0.14, -0.02, -0.17, -0.03, 0.05, -0.06, -0.18],
   [-0.05, -0.14, 0.01, -0.06, -0.16, 0.03, -0.05, 0.02, 0.1], [0.05, 0.05, 0.1, 0.07, 0.03, 0.06, 0.1, 0.03, -0.08], [-0.07, -0.05, -0.08, -0.04, -0.03, -0.1, -0.13, -0.03, 0.05],
 ]
-const LIBERA = new Set(['legge', 'digita', 'filma', 'selfie', 'telefona', 'beve', 'morde', 'soffia', 'batte', 'guanti'])
-const CHINA = { legge: 0.5, digita: 0.55, guanti: 0.45, morde: 0.12, soffia: 0.15, spolvera: 0.35, beve: -0.22, selfie: -0.06, filma: 0.04, allunga: -0.15 }
+/** Che cosa fa il busto in quel gesto: [avanti, girato]. */
+const BUSTO = { addita: (t) => [0.14 + 0.05 * Math.max(0, Math.sin(t * 8.5)), 0.12], allarga: (t) => [-0.06 + 0.04 * Math.sin(t * 5), 0.1 * Math.sin(t * 2.5)], mano: (t) => [0.1 + 0.03 * Math.sin(t * 9.5), 0.08], testa: () => [0.05, -0.08], monteS: () => [-0.04, 0.35], monteD: () => [-0.04, -0.35], lascia: (t) => [-0.05, -0.28 * Math.min(1, t * 1.4)], scusa: (t) => [0.2 * Math.min(1, t * 2), 0], chiede: () => [0.2, 0], richiama: () => [-0.05, 0.05] }
+const LIBERA = new Set(['allarga', 'testa', 'mano', 'scusa', 'chiede', 'orologio', 'legge', 'digita', 'filma', 'selfie', 'telefona', 'beve', 'morde', 'soffia', 'batte', 'guanti'])
+const CHINA = { scusa: 0.2, orologio: 0.5, testa: 0.06, legge: 0.5, digita: 0.55, guanti: 0.45, morde: 0.12, soffia: 0.15, spolvera: 0.35, beve: -0.22, selfie: -0.06, filma: 0.04, allunga: -0.15 }
 const su = V(), fr = V(), sx = V(), a = V(), b = V(), sp = V(), q = new THREE.Quaternion(), g = new THREE.Quaternion()
 
 export function stile(o, X, n, dt, tempo) {
@@ -47,19 +58,20 @@ export function stile(o, X, n, dt, tempo) {
   S.molla = liscia(S.molla, Math.max(n.molla ?? 0, 0), 16); const giu = -Math.abs(Math.sin(S.fase * 0.5)) * m[4] * w * k - 0.2 * S.molla * k
   X[1] += giu; const schiena = (m[3] + 0.05 * u(4)) * w + 0.3 * S.molla + 0.2 * bilico * Math.sin(tempo * 7 + e)
   g.setFromAxisAngle(sx, schiena); su.applyQuaternion(g); fr.applyQuaternion(g); g.setFromAxisAngle(fr, 0.03 * dondola / k * Math.sin(S.fase * 0.5 + 1) + 0.25 * bilico * Math.sin(tempo * 9 + e * 2)); su.applyQuaternion(g)
+  { const B = vivo || !n.gesto ? null : BUSTO[n.gesto.nome]?.(n.gesto.t), T = S.busto ??= [0, 0]; T[0] = liscia(T[0], B?.[0] ?? 0, 7); T[1] = liscia(T[1], B?.[1] ?? 0, 7); if (Math.abs(T[0]) + Math.abs(T[1]) > 0.004) { g.setFromAxisAngle(sx, T[0]); su.applyQuaternion(g); fr.applyQuaternion(g); g.setFromAxisAngle(su, T[1]); fr.applyQuaternion(g); sx.crossVectors(su, fr) } }
   // la testa ti cerca, e le spalle la seguono un poco
   S.guarda = liscia(S.guarda, n.sguardo ?? 0, 9); if (Math.abs(S.guarda) > 0.01) { g.setFromAxisAngle(su, limita(S.guarda, -1.35, 1.35) * 0.85); q.fromArray(X, 41).normalize().premultiply(g).toArray(X, 41); g.setFromAxisAngle(su, S.guarda * 0.2); fr.applyQuaternion(g) }
   // chi legge, scrive o si sistema qualcosa abbassa gli occhi
   const china = CHINA[n.gesto?.nome] ?? 0; S.china = liscia(S.china ?? 0, china, 5); if (Math.abs(S.china) > 0.01) { g.setFromAxisAngle(sx, S.china); q.fromArray(X, 41).normalize().premultiply(g).toArray(X, 41) }
   sx.crossVectors(su, fr); su.toArray(X, 3); fr.toArray(X, 6)
   // le braccia: il portamento, e sopra il gesto se c'è
-  const G = n.gesto; if (G) S.ultimo = G; const entra = G ? Math.min(1, G.t / 0.22, Math.max(0, (G.dura - G.t) / 0.3)) : 0; S.w = liscia(S.w, entra, 14); const A = S.w > 0.01 && S.ultimo ? GESTI[S.ultimo.nome]?.(S.ultimo.t) : null
+  const G = n.gesto; if (G) S.ultimo = G; const entra = G ? Math.min(1, G.t / 0.22, Math.max(0, (G.dura - G.t) / 0.3)) : 0; S.w = liscia(S.w, entra, 14); const A = S.w > 0.01 && S.ultimo ? GESTI[S.ultimo.nome]?.(S.ultimo.t * (0.82 + 0.4 * caso(e + 31)) + 0.25 * caso(e + 33)) : null, foga = 0.07 * u(7)
   for (let i = 0; i < 2; i++) {
     const l = i ? -1 : 1, p = 9 + i * 3, c = 15 + i * 3, onda = Math.sin(S.fase * 0.5 + i * 2.4)
     a.copy(sx).multiplyScalar(l * larghe).addScaledVector(su, alte + (i ? storta : -storta) + 0.022 * dondola * onda).addScaledVector(fr, avanti + 0.02 * dondola * Math.cos(S.fase * 0.5 + i * 2)); a.addScaledVector(sx, l * R[i * 3] * k).addScaledVector(su, R[i * 3 + 1] * k).addScaledVector(fr, R[i * 3 + 2] * k); a.y += giu
     const D = A?.[i ? 'd' : 's']; let mx = a.x, my = a.y, mz = a.z
     if (D) { // la mano va dove dice il gesto, partendo dalla spalla
-      sp.fromArray(X, 0).addScaledVector(su, 0.47 * k).addScaledVector(sx, l * 0.19 * k); b.copy(sx).multiplyScalar(l * D[0]).addScaledVector(su, D[1]).addScaledVector(fr, D[2]).normalize(); const L = 0.53 * k * D[3]
+      sp.fromArray(X, 0).addScaledVector(su, 0.47 * k).addScaledVector(sx, l * 0.19 * k); b.copy(sx).multiplyScalar(l * D[0]).addScaledVector(su, D[1] + foga).addScaledVector(fr, D[2]).normalize(); const L = 0.53 * k * D[3]
       const tx = sp.x + b.x * L - X[p], ty = sp.y + b.y * L - X[p + 1], tz = sp.z + b.z * L - X[p + 2], f = S.w; mx += (tx - mx) * f; my += (ty - my) * f; mz += (tz - mz) * f
       const gx = sp.x + b.x * L * 0.5 + sx.x * l * 0.08 * k, gy = sp.y + b.y * L * 0.5 - 0.09 * k, gz = sp.z + b.z * L * 0.5 - fr.z * 0.05 * k; X[c] += (gx - X[c]) * f; X[c + 1] += (gy - X[c + 1]) * f; X[c + 2] += (gz - X[c + 2]) * f
       const t = 65 + i * 3; X[t] += (0.12 * l - X[t]) * f * 0.8; X[t + 1] += (-1 - X[t + 1]) * f * 0.8; X[t + 2] += (-0.25 - X[t + 2]) * f * 0.8 // il bastone pende dalla mano

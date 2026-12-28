@@ -61,14 +61,25 @@ export class Panico {
   /** Uno sparo o un botto: chi lo sente, dopo un attimo, reagisce. */
   sparo({ x, z, botto, tipo, da, innocuo }) {
     const minaccia=da==='tu' && !innocuo && !botto && !ARMI[this.az.armi?.arma?.id]?.palle
-    if (tipo === 'botti') return this.guardaBotti(x, z); const r = tipo === 'granataNeve' ? 22 : botto ? 150 : 105; if (tipo !== 'granataNeve') this.livello = Math.min(1, this.livello + (botto ? 0.7 : 0.4)); this.da = [x, z]; this.ultimo = this.t; this.perche = botto ? 'botto' : 'sparo'
-    for (const n of this.gente.lista) if (n.vivo) { const l = Math.hypot(n.x - x, n.z - z); if (n.azione && !n.azione.terra && l < 60) n.azione.sobbalzo = n.azione.t + l / 340 + caso(0.03, 0.12); if (l < r || protetto(n)) this.attesi.push({ n, minaccia, t: this.t + l / 340 + caso(0.08, 0.5), l }) }
+    if (tipo === 'botti') return this.guardaBotti(x, z); const r = tipo === 'granataNeve' ? 22 : botto ? 150 : 105; if (tipo !== 'granataNeve') this.livello = Math.min(1, this.livello + (botto ? 0.7 : 0.4)); this.da = [x, z]; this.tuo = da === 'tu'; this.ultimo = this.t; this.perche = botto ? 'botto' : 'sparo'
+    for (const n of this.gente.lista) if (n.vivo) { const l = Math.hypot(n.x - x, n.z - z); if (n.azione && !n.azione.terra && l < 60) n.azione.sobbalzo = n.azione.t + l / 340 + caso(0.03, 0.12); if (l < r || protetto(n)) this.attesi.push({ n, minaccia, t: this.t + l / 340 + 0.07 + 0.95 * Math.random() ** 1.7, l }) }
   }
   guardaBotti(x, z) { this.da = [x, z]; for (const n of this.gente.lista) if (n.vivo && !protetto(n) && !n.azione && n.stato === 'fermo' && Math.hypot(n.x - x, n.z - z) < 60) this.comincia(n, Math.random() < 0.6 ? 'filma' : 'urla', { festa: true }) }
 
+  /** Dov'è il pericolo adesso: chi spara si muove, uno scoppio no. */
+  get pericolo() { return this.tuo && this.d && this.t - (this.ultimo ?? -99) < 14 ? [this.d.x, this.d.z] : this.da }
+  /** Il pericolo sta a valle, sulla sua discesa? Allora buttarsi giù vuol dire andargli in bocca. */
+  aValle(n) { if (!(n.valleFino > this.t) || n.valleFino > this.t + 0.4) { n.valle = this.guardaValle(n); n.valleFino = this.t + 0.35 } return n.valle }
+  guardaValle(n) {
+    const D = this.pericolo; if (!D || !n.q || this.livello < 0.05) return false; const d0 = Math.hypot(n.x - D[0], n.z - D[1]); if (d0 > 95) return false
+    let m = 1e9; for (let k = 8; k <= 72; k += 8) { const s = n.s + k; if (s > n.q.lunga) break; const [x, z] = n.q.p(s); m = Math.min(m, Math.hypot(x - D[0], z - D[1])) } return m < d0 - 4 && m < 32
+  }
   /** Che cosa fa, secondo il carattere, la distanza e se stava sciando. */
   scegli(n, l) {
     const k = (n.i * 0.6180339 + 0.37) % 1 * 0.55 + Math.random() * 0.45, scia = n.stato === 'scia' && (n.vc ?? 0) > 2.5
+    const giu = this.aValle(n); if (giu) { // la via buona è chiusa: si torna su pattinando, ci si schiaccia, si alzano le mani
+      let q = k; for (const [nome, p] of n.tavola ? [['accuccia', 0.5], ['maniSu', l < 40 ? 0.28 : 0.08], ['urla', 0.2]] : l < 18 ? [['accuccia', 0.36], ['maniSu', 0.3], ['fugge', 0.24]] : [['fugge', 0.5], ['accuccia', 0.24], ['urla', 0.1], ['telefona', 0.07]]) if ((q -= p) < 0) return nome; return n.tavola ? 'accuccia' : l < 45 ? 'cade' : 'filma'
+    }
     const T = scia ? (l < 16 ? [['cade', 0.12], ['fugge', 0.62], ['accuccia', 0.26]] : [['fugge', 0.74], ['filma', 0.1], ['accuccia', 0.16]]) : l < 15 ? [['accuccia', 0.32], ['maniSu', 0.16], ['urla', 0.24], ['fugge', 0.28]] : l < 48 ? [['fugge', 0.34], ['urla', 0.18], ['telefona', 0.15], ['filma', 0.17], ['accuccia', 0.16]] : [['filma', 0.34], ['telefona', 0.2], ['fugge', 0.24], ['accuccia', 0.08], ['urla', 0.14]]
     let q = k; for (const [nome, p] of T) if ((q -= p) < 0) return nome; return 'fugge'
   }
@@ -80,6 +91,7 @@ export class Panico {
     if (n.stato === 'arriva' || n.stato === 'frena') { G.libera(n); n.stato = 'scia' }
     const a = n.azione = { fa, t: 0, w: da?.w ?? new Float32Array(QUANTE), v: da?.v ?? (fermo ? 0 : n.vc ?? 0), dura: { urla: caso(1.1, 2.4), accuccia: caso(4, 10), filma: caso(7, 14), telefona: caso(5.5, 9), maniSu: caso(4, 8), fugge: 60 }[fa] ?? 5, alto: { accuccia: 1.05 }[fa] ?? 1.75, stile: Math.random() * 4 | 0, ritmo: caso(0.8, 1.25), pianta: fermo, tavola: n.tavola, prec: da?.terra ? null : da?.ultima, ...altro }
     if (!da) a.sobbalzo = 0.02
+    if (fa === 'fugge' && !altro.scontro && this.aValle(n)) { if (n.tavola) { a.fa = fa = Math.random() < 0.6 ? 'accuccia' : 'maniSu'; a.dura = caso(4, 9) } else { a.su = true; a.fino = caso(4.5, 10) } }
     if (nuova) { G.vestiForma(n, 'paura'); a.w.fill(0); a.w[fermo ? P.fermo : P.sci] = 1 } n.giu = 0; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0)
     if (['urla', 'accuccia', 'maniSu', 'filma', 'telefona', 'risponde'].includes(fa) || (fa === 'fugge' && a.stile === 1)) this.lascia(n) // i bastoni cadono
     if (fa === 'filma' || fa === 'telefona') this.telefono(n, fa); else if (n.tel) n.tel.visible = false
@@ -198,7 +210,7 @@ export class Panico {
     if (n.parla > 0 && dist > 90) n.parla = 0.01
     if (a.cede?.fine && (a.cede.fine.t += dt) > a.cede.fine.quanto) a.cede = null
     if (dist > 270 || (a.finito && dist > 60)) return G.spegni(n)
-    if (this.da) a.dove = verso(n.yaw, Math.atan2(this.da[0] - n.x, this.da[1] - n.z))
+    const Q = this.pericolo; if (Q) a.dove = verso(n.yaw, Math.atan2(Q[0] - n.x, Q[1] - n.z))
     if (a.terra) { k = this.aTerra(n, a, dt, d, dist, T); if (!n.azione) return }
     else {
       if (a.v > 0.05 && a.fa !== 'fugge' && a.fa !== 'zoppica' && a.fa !== 'barcolla') { a.v = Math.max(0, a.v - dt * 6.5); this.avanza(n, a, dt, a.v); T[a.v > 2 ? P.sinistra : P.fermo] = Math.min(1, a.v / 5) } // chi scia prima frena
@@ -221,6 +233,7 @@ export class Panico {
       else if (a.fa === 'maniSu') { T[P.maniSu] += w * (0.94 + 0.06 * s); this.gira(n, Math.atan2(d.x - n.x, d.z - n.z), dt * 4) }
       else if (a.fa === 'cade') { this.colpito(n, { vx: Math.sin(n.yaw) * 1.5, vy: 0.4, vz: Math.cos(n.yaw) * 1.5, come: 'scontro', forza: 0.5, k: 0 }); if (n.azione) n.azione.male = 0; return }
       else if (a.fa === 'fugge' || a.fa === 'zoppica') { if (!this.fuga(n, a, dt, d, dist, T)) return }
+      if (this.tuo && this.livello > 0.1 && dist < 7 && t > 0.8 && (a.fa === 'accuccia' || a.fa === 'urla' || a.fa === 'filma' || a.fa === 'telefona') && (a.scatta = (a.scatta ?? caso(0.15, 0.8)) - dt) < 0) { if (Math.random() < 0.35 && a.fa !== 'maniSu') this.comincia(n, 'maniSu', { senza: true }); else this.comincia(n, 'fugge', { senza: a.senza, stile: a.senza ? 1 : 2 }); return } // ti vede arrivare: scatta via
       if (a.fa !== 'fugge' && a.fa !== 'zoppica' && t > a.dura) return this.poi(n, a, dist)
     }
     const f = Math.min(1, dt * k), w = a.w, m = n.maglie[0].morphTargetInfluences; for (let i = 0; i < QUANTE; i++) { w[i] += (T[i] - w[i]) * f; if (i) m[i - 1] = w[i] } G.pesi(n, m)
@@ -237,19 +250,24 @@ export class Panico {
   }
   /** In piedi, girato verso di te: il pugno, le braccia aperte, e te ne dice quattro. */
   sgrida(n, a) { const b = this.comincia(n, 'sgrida', { urto: a.urto, v: a.v, senza: a.senza, dura: caso(2.6, 4.6), pianta: a.pianta, muto: true }); if (b) { b.linea = undefined; dice(n, uno(SGRIDA), 3, 2.1) } }
-  calmato(n, a) { const G = this.gente; if (n.tel) n.tel.visible = false; n.corpo.position.set(0, 0, 0); n.azione = null; if (a.pianta && n.posto && a.fa !== 'fugge') { G.fermati(n, n.x, n.z, n.yaw, 'chiacchiera') } else { G.vestiForma(n, 'scia'); n.stato = 'scia'; n.fermo = false; n.vc = a.v; const q = G.dove(n, n.s); n.scarto += (n.x - q[0]) * q[3] - (n.z - q[1]) * q[2]; n.maglie[0].morphTargetInfluences.fill(0) } }
+  calmato(n, a) { const G = this.gente; if (n.tel) n.tel.visible = false; n.corpo.position.set(0, 0, 0); n.azione = null; if (a.salito && a.fa !== 'fugge') { G.postoQui(n); G.fermati(n, n.x, n.z, n.yaw, 'chiacchiera') } else if (a.pianta && n.posto && a.fa !== 'fugge') { G.fermati(n, n.x, n.z, n.yaw, 'chiacchiera') } else { G.vestiForma(n, 'scia'); n.stato = 'scia'; n.fermo = false; n.vc = a.v; const q = G.dove(n, n.s); n.scarto += (n.x - q[0]) * q[3] - (n.z - q[1]) * q[2]; n.maglie[0].morphTargetInfluences.fill(0) } }
   /** Lungo la sua pista, dalla parte dove si trova. Chi parte da fuori (il bordo, un posto dove stava fermo) ci rientra in diagonale, girandosi come può girarsi un corpo. */
   avanza(n, a, dt, v) {
     const G = this.gente, nuova = a.linea === undefined; if (nuova) { const [ax, az] = n.q.p(n.s), [bx, bz] = n.q.p(n.s + 2), L = Math.hypot(bx - ax, bz - az) || 1; a.linea = (n.x - ax) * (bz - az) / L - (n.z - az) * (bx - ax) / L; a.fase = 0; a.volta = 0 }
     const mezza = Math.max(1, n.q.mezza(n.s) - 1.5), lat = (s, f) => limita(a.linea + (a.pianta ? Math.min(1, a.t / 3) : 1) * Math.sin(f) * Math.min(3.2, v * 0.26), -mezza, mezza), punto = (s, f) => { const [ax, az] = n.q.p(s), [bx, bz] = n.q.p(s + 2), L = Math.hypot(bx - ax, bz - az) || 1, l = lat(s, f); return [ax + (bz - az) / L * l, az - (bx - ax) / L * l] }
     if (nuova) { const [x, z] = punto(n.s, 0); a.fuori = [n.x - x, n.z - z] } // quanto manca per essere sulla linea
-    n.s += v * dt; a.fase += dt * (0.7 + v * 0.13) * a.ritmo; const F = a.fuori, m = Math.hypot(F[0], F[1]), k = m > 1e-4 ? Math.max(0, 1 - v * 0.5 * dt / m) : 0; F[0] *= k; F[1] *= k
-    const avanti = Math.max(0.6, v * 0.12), r = m > 1e-4 ? Math.min(1, avanti * 0.5 / m) : 0, [x, z] = punto(n.s, a.fase), [x2, z2] = punto(n.s + avanti, a.fase + 0.12 * (0.7 + v * 0.13) * a.ritmo), manca = verso(n.yaw, Math.atan2(x2 - x - F[0] * r, z2 - z - F[1] * r))
+    const su = a.su && !a.frena ? -1 : 1; n.s = Math.max(1, n.s + su * v * dt); a.fase += dt * (0.7 + v * 0.13) * a.ritmo; const F = a.fuori, m = Math.hypot(F[0], F[1]), k = m > 1e-4 ? Math.max(0, 1 - v * 0.5 * dt / m) : 0; F[0] *= k; F[1] *= k
+    const avanti = Math.max(0.6, v * 0.12), r = m > 1e-4 ? Math.min(1, avanti * 0.5 / m) : 0, [x, z] = punto(n.s, a.fase), [x2, z2] = punto(n.s + su * avanti, a.fase + 0.12 * (0.7 + v * 0.13) * a.ritmo), manca = verso(n.yaw, Math.atan2(x2 - x - F[0] * r, z2 - z - F[1] * r))
     a.volta += limita(limita(manca * 7, -4, 4) - a.volta, -30 * dt, 30 * dt); a.storto = Math.abs(manca); G.posa(n, x + F[0], z + F[1], n.yaw + a.volta * dt, 0.035); n.vc = n.vero = v; return Math.cos(a.fase)
   }
   /** Scappa sciando: chi a uovo, chi con le braccia per aria, chi pattinando coi bastoni, chi voltandosi indietro. */
   fuga(n, a, dt, d, dist, T) {
-    const G = this.gente, zoppo = a.fa === 'zoppica', t = a.t, [ax, az] = n.q.p(n.s), [bx, bz] = n.q.p(n.s + 4), pend = (this.M.altezza(ax, az) - this.M.altezza(bx, bz)) / 4, tetto = zoppo ? 1.9 + Math.max(0, pend) * 3 : (7.5 + Math.max(0, pend) * 17) * a.ritmo * (a.stile === 1 ? 0.85 : 1); if (n.fai === 'seduto') n.fai = null
+    const G = this.gente, zoppo = a.fa === 'zoppica', t = a.t, [ax, az] = n.q.p(n.s), [bx, bz] = n.q.p(n.s + 4), pend = (this.M.altezza(ax, az) - this.M.altezza(bx, bz)) / 4, tetto = zoppo ? 1.9 + Math.max(0, pend) * 3 : a.su ? (3.1 - 2.2 * limita(pend, 0, 0.5)) * a.ritmo : (7.5 + Math.max(0, pend) * 17) * a.ritmo * (a.stile === 1 ? 0.85 : 1); if (n.fai === 'seduto') n.fai = null
+    if (a.su !== undefined && !zoppo) {
+      if (a.su && a.frena === undefined) a.frena = a.v > 0.7 // chi stava scendendo prima si pianta, poi si gira
+      if (a.frena) { a.v = Math.max(0, a.v - dt * 7.5); const c = this.avanza(n, a, dt, a.v); T[c > 0 ? P.sinistra : P.destra] = Math.min(1, 0.35 + a.v / 6); T[P.fermo] = 1 - Math.min(1, 0.35 + a.v / 6); if (a.v < 0.3) { a.frena = false; a.volta = 0 } return true }
+      if (a.su && (a.guarda = (a.guarda ?? 0.6) - dt) < 0) { a.guarda = 0.6; if (!this.aValle(n) || n.s < 6) a.su = false; else if (t > a.fino) { this.comincia(n, Math.random() < 0.7 ? 'accuccia' : 'maniSu', { senza: a.senza, salito: true, pianta: true }); return false } } // senza fiato: giù dov'è
+    }
     // in mezzo agli altri: dietro a chi va piano, o di fianco se c'è posto; nessuno corre addosso a chi gli sta davanti
     { const sx = Math.sin(n.yaw), sz = Math.cos(n.yaw), L = this.vicini ??= []; let k = 0; for (const o of G.lista) if (o !== n && o.vivo && Math.abs(o.x - n.x) < 22 && Math.abs(o.z - n.z) < 22) { const q = L[k] ??= {}; k++; q.x = o.x / 1.9; q.z = o.z / 1.9; const w = (o.azione?.v ?? (o.stato === 'scia' ? o.vc : 0) ?? 0) / 1.9; q.vx = Math.sin(o.yaw) * w; q.vz = Math.cos(o.yaw) * w; q.pri = o.i } L.length = k // sugli sci ci vuole quasi il doppio dello spazio
       const mezza = Math.max(1, n.q.mezza(n.s) - 1.5), R = traLaGente({ x: n.x / 1.9, z: n.z / 1.9, pri: n.i }, sx, sz, a.v / 1.9, L, (l) => Math.abs(a.linea + l * 1.9) > mezza, { corre: true }); if (a.linea !== undefined) a.linea = limita(a.linea + limita(R.lato * 1.9 * 1.6, -2.6, 2.6) * dt, -mezza, mezza); if (R.v * 1.9 < a.v - 0.05) a.v += (R.v * 1.9 - a.v) * Math.min(1, dt * 3.2) }
@@ -261,7 +279,7 @@ export class Panico {
     else { const volta = Math.max(0, Math.sin(t * 1.3 + n.i)) ** 6; T[P.volta] = resto * volta; T[P.uovo] = resto * (1 - volta) * (a.stile === 0 ? 1 : 0.45); T[P.sci] = 0 }
     if (n.s > n.q.lunga - 8) { a.finito = true; if (dist > 45) { G.spegni(n); return false } n.s = n.q.lunga - 8; a.v = Math.min(a.v, 0.5) }
     if (!zoppo && !a.inciampa && t > 1.5 && Math.random() < dt * 0.02) { a.inciampa = true; this.colpito(n, { vx: Math.sin(n.yaw) * 0.6, vy: 1, vz: Math.cos(n.yaw) * 0.6, come: 'scontro', forza: 0.5, k: 0 }); n.azione.male = 0; return false }
-    if (!zoppo && this.livello < 0.03 && t > 9 && dist > 30) { a.pianta = false; this.calmato(n, a); return false }
+    if (!zoppo && !a.su && (a.su === undefined || (a.storto ?? 0) < 0.35) && this.livello < 0.03 && t > 9 && dist > 30) { a.pianta = false; this.calmato(n, a); return false }
     // chi scappa trascina gli altri, e butta giù chi trova sulla strada
     if ((a.voce = (a.voce ?? 0) - dt) < 0) { a.voce = 0.5; for (const o of G.lista) if (o !== n && o.vivo && !o.azione && !o.giu) { const l = Math.hypot(o.x - n.x, o.z - n.z); if (l < 16 && Math.random() < 0.35) this.attesi.push({ n: o, t: this.t + caso(0.1, 0.7), l: 30 }); if (l < 0.9 && !protetto(o)) this.colpito(o, { vx: Math.sin(n.yaw) * 2.5, vy: 0.8, vz: Math.cos(n.yaw) * 2.5, come: 'scontro', forza: 0.6, k: 0 }) } }
     return true
@@ -324,7 +342,7 @@ export class Panico {
         continue
       }
       if (n.azione) { if (n.azione.fa === 'filma' || n.azione.fa === 'telefona' || (n.azione.fa === 'maniSu' && Math.random() < 0.4)) this.comincia(n, Math.random() < 0.7 ? 'fugge' : 'accuccia', { senza: true }); else n.azione.dura += 1.5; continue }
-      if (attivo !== 0) { const fa = this.scegli(n, q.l); if (fa === 'accuccia' && !n.tavola && Math.random() < 0.35) this.siButta(n); else this.comincia(n, fa) }
+      if (attivo !== 0) { let fa = this.scegli(n, q.l); for (let k = 0; k < 3 && fa !== 'fugge' && this.gente.lista.some((o) => o !== n && o.vivo && o.azione?.fa === fa && o.azione.t < 2.5 && Math.hypot(o.x - n.x, o.z - n.z) < 7); k++) fa = this.scegli(n, q.l) /* due vicini non fanno lo stesso gesto insieme */; if (fa === 'accuccia' && !n.tavola && Math.random() < 0.35) this.siButta(n); else this.comincia(n, fa) }
     }
     // i bambini e la scuola escono di scena: via veloci lungo la pista, e appena non si vedono più non ci sono più
     if (this.nonDaBambini) for (const n of this.gente.lista) if (n.vivo && protetto(n)) { this.via(n); n.viaT = (n.viaT ?? 0) + dt; const l = this.dist(n), dietro = (n.x - this.d.x) * Math.sin(this.d.rotta) - (n.z - this.d.z) * Math.cos(this.d.rotta) < 0; if (l > 95 || (dietro && l > 7) || (n.viaT > 3 && l > 40) || (n.viaT > 5 && l > 22) || n.viaT > 8) { this.gente.spegni(n); n.viaT = 0 } } else n.viaT = 0
@@ -334,6 +352,6 @@ export class Panico {
     const F = this.az.festa; if (F?.musica && !this.M.persone && !F.musica.paura) { const suona = F.musica.suona.bind(F.musica); F.musica.suona = (f, ...r) => suona(this.livello > 0.15 ? 0 : f, ...r); F.musica.paura = true }
   }
   /** Un bambino, un maestro, un allievo: niente reazioni, solo andar via. */
-  via(n) { if (n.stato === 'fermo') this.gente.riparti(n); n.v = Math.max(n.v, 11); n.basso = 0.5; if (n.ruolo !== 'allievo') n.liv = Math.max(1, n.liv) }
+  via(n) { if (this.aValle(n)) { n.v = Math.min(n.v, 2.4); return } /* mai incontro a chi spara: chi li accompagna li ferma lì */ if (n.stato === 'fermo') this.gente.riparti(n); n.v = Math.max(n.v, 11); n.basso = 0.5; if (n.ruolo !== 'allievo') n.liv = Math.max(1, n.liv) }
   calma() { for (const n of this.gente?.lista??[]) if(n.difesa) n.difesa.visible=false; this.livello = 0; this.ultimo = undefined; this.attesi.length = 0; for (const n of this.gente?.lista ?? []) if (n.azione) { if (n.tel) n.tel.visible = false; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0); this.gente.spegni(n) } if (this.aste) { this.nAste = 0; for (const m of this.aste) m.count = 0 } }
 }

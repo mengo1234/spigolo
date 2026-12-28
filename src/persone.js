@@ -51,6 +51,7 @@ import { qualita as SCELTA } from './qualita.js'
 import { fascia, ombraCorta, VISTA } from './ordine-triangoli.js'
 import { genteNelCampo, pallaDelGruppo, pallaDi } from './gente-campo.js'
 import * as Urto from './scontro-festa.js'
+import * as Piedi from './panico-piedi.js'
 export function livelloDi() {
   if (QUALITA[globalThis.__gente]) return globalThis.__gente   // le prove lo impongono
   const g = SCELTA?.ora?.gente; if (g && (typeof g === 'object' || QUALITA[g])) return g; const n = SCELTA?.nome; if (QUALITA[n]) return n
@@ -78,7 +79,7 @@ export class Via {
 }
 const QUI = { x: 0, z: 0, g: 0 }, POSTO = {}
 
-class Persona {
+export class Persona {
   constructor(gruppo, d, seme) {
     this.gruppo = gruppo; this.d = d; this.seme = seme; this.spec = preparaGiubbotto(vesti(d.tipo, seme, d), seme, d); this.riga = -1; this.liv = 3; this.prima = 3; this.mix = 1; this.maglie = [null, null]; this.resto = Math.random() * .1; this.dist = 1e9; this.davanti = true
     this.corpo = new Corpo(new Posa(this.spec.forma, this.spec.scala * (d.scala ?? 1)), seme, d.energia ?? .35 + .6 * ((seme * 7919 % 97) / 97)); const c = this.corpo; c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.suolo = (x, z) => gruppo.suolo(x, z, this)
@@ -87,7 +88,7 @@ class Persona {
     this.t = (seme * 37 % 100); this.saluta = 0; this.riposoSaluto = 0; this.allarme = null; this.pieno = .55 + .45 * ((seme * 31 % 17) / 17); this.cose = []; this.s = d.s ?? 0; this.fermo = 0; this.vista = false; this.rientra = 0; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z; c.giro = QUI.g; c.y = c.suolo(c.x, c.z) }
   }
   /** Rimette la persona al suo posto, come se niente fosse. */
-  aCasa() { const { corpo: c, d } = this; this.gruppo.capo.sfuse.portaAddosso(this); this.m.f = 0; c.leva = c.cade = null; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z } else if (Math.hypot(c.x - d.x, c.z - d.z) < 1) this.rientra = 1.2; else { c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.nuovo = true } c.vx = c.vz = 0; c.posa.piega = c.posa.lato = 0; c.crollo = 0; c.alza = 0; this.rif.stato = 'festa'; this.allarme = null; this.fis = null; this.ritorno = false; this.meta = this.amico = null; this.zoppo = false; for (const q of this.cose) { q.via = !!q.persa; if (q.sfusa) { this.gruppo.capo.sfuse.togli(q.sfusa); q.sfusa = null } } }
+  aCasa() { const { corpo: c, d } = this; this.gruppo.capo.sfuse.portaAddosso(this); this.m.f = 0; c.leva = c.cade = null; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z } else if (Math.hypot(c.x - d.x, c.z - d.z) < 1) this.rientra = 1.2; else { c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.nuovo = true } c.vx = c.vz = 0; c.posa.piega = c.posa.lato = 0; c.crollo = 0; c.alza = 0; this.rif.stato = 'festa'; this.allarme = null; this.fis = null; this.ritorno = false; if (this.fuga?.riparo) this.fuga.riparo.presi = 0; this.meta = this.amico = this.fuga = this.tiene = this.compagno = null; this.zoppo = false; for (const q of this.cose) { q.via = !!q.persa; if (q.sfusa) { this.gruppo.capo.sfuse.togli(q.sfusa); q.sfusa = null } } }
 }
 
 export class Gruppo {
@@ -172,6 +173,7 @@ export class Persone {
       for (const p of g.gente) { const c = p.corpo, dx = c.x - g.loc.x, dy = c.y + 1 - g.loc.y, dz = c.z - g.loc.z; p.dist = Math.sqrt(dx * dx + dy * dy + dz * dz); V.set(w[0] * dx + w[8] * dz, dy, w[2] * dx + w[10] * dz); p.davanti = -(V.x * e[8] + V.y * e[9] + V.z * e[10]) > -1.6 }
       g.scene?.passo?.(g, dt, b, this)
     }
+    Piedi.passo(this, dt)
     // i più vicini alla camera hanno il corpo intero: l'ordine cambia poco da un quadro all'altro, basta riassettarlo
     const O = this.ordine; for (let i = 1; i < O.length; i++) { const p = O[i]; let j = i - 1; while (j >= 0 && O[j].dist > p.dist) { O[j + 1] = O[j]; j-- } O[j + 1] = p }
     let n0 = 0, n1 = 0; this.conti.fill(0)
@@ -242,14 +244,12 @@ export class Persone {
 
   // ───────── Paura, fuga, cadute
   spavento(x, z, r, perche = 'sparo') {
-    for (const g of this.gruppi) { if (!g.pronto) continue; const e = g.G.matrixWorld.elements, dg = Math.hypot(e[12] - x, e[14] - z); if (dg > r + 12) continue; V2.set(x, 0, z).applyMatrix4(g.inv); if (g.calma > 24) g.scene?.panico?.(g, this); g.calma = 0; g.da = { x: V2.x, y: 1.5, z: V2.z }
-      for (const p of g.gente) { const d = Math.hypot(p.corpo.x - V2.x, p.corpo.z - V2.z); if (d > r || p.rif.stato === 'giu' || p.rif.stato === 'via') continue; if (p.ritorno) { this.reagisce(p); continue } if (p.rif.stato === 'festa') p.allarme ??= { fra: (p.rif.bambino ? .05 : .12) + Math.min(.5, d / 340) + (p.seme % 7) * (p.rif.bambino ? .02 : .09) } } }
+    for (const g of this.gruppi) { if (!g.pronto) continue; const e = g.G.matrixWorld.elements, dg = Math.hypot(e[12] - x, e[14] - z); if (dg > r + 12) continue; V2.set(x, 0, z).applyMatrix4(g.inv); if (g.calma > 24) { g.scene?.panico?.(g, this); g.campo?.daCapo() } g.calma = 0; g.da = { x: V2.x, y: 1.5, z: V2.z }; g.perche = perche; g.daTe = perche === 'sparo' && Math.hypot(V2.x - g.eroe.x, V2.z - g.eroe.z) < 4
+      const { x: ax, z: az } = g.da; for (const p of g.gente) { const d = Math.hypot(p.corpo.x - ax, p.corpo.z - az); if (d <= r) Piedi.allarma(this, g, p, d, perche) } }
   }
+  /** Il sobbalzo e quello che gli cade di mano; che cosa fa poi sta in panico-piedi.js. */
   reagisce(p) {
-    const g = p.gruppo, r = dado(p.seme * 5 + (this.t * 3 | 0)), n = r(), c = p.corpo; p.allarme = null; p.ritorno = false; p.da = g.da; c.siede = 0; c.posa.piega = c.posa.lato = 0; p.tf = 0; p.lasciate = p.d.fa !== 'siede' || r.si(.7)
-    if (p.rif.bambino) { p.reaz = 'fugge'; p.rif.stato = 'fugge'; p.vf = 3.6 } else if (n < .52) { p.reaz = 'fugge'; p.rif.stato = 'fugge'; p.vf = r.fra(2.7, 4.1) } else { p.reaz = n < .72 ? 'copre' : n < .82 ? 'sotto' : n < .90 ? 'ferma' : 'filma'; p.rif.stato = 'paura'; p.poi = r.fra(2.5, 7) }
-    p.scivola = !p.rif.bambino && r.si(.22) ? r.fra(.6, 2.2) : -1
-    p.meta = this.viaDiFuga(p, r.fra(-.9, .9), r.fra(22, 42))
+    const g = p.gruppo, r = dado(p.seme * 5 + (this.t * 3 | 0)), c = p.corpo; Piedi.reagisce(this, p)
     if (p.lasciate && p.cose.length && p.dist < 40) { const q = p.cose[0]; if (/boccale|bombardino|vino|vassoio/.test(q.tipo)) { c.posa.punto(VA, 'R_Hand', 0, 0, 0); this.nelMondo(g, VA); for (let i = 0; i < 4; i++) this.schizzi.butta(V.x, V.y, V.z, (Math.random() - .5) * 2.4, 1 + Math.random() * 1.6, (Math.random() - .5) * 2.4, i % 3 ? '#d8942a' : '#fff4dc', .009, V.y - 1.15) } }
     if (p.lasciate) { const a = Math.random() * 6.28; this.perde(p, Math.sin(a) * .8, .6, Math.cos(a) * .8, 'paura'); if (p.d.fa === 'siede' && r.si(.4)) { this.nelMondo(g, c); this.sfuse.travolge(V.x + Math.sin(c.giro + g.angolo) * .5, V.z + Math.cos(c.giro + g.angolo) * .5, .5, [Math.sin(c.giro + g.angolo) * 1.1, 0, Math.cos(c.giro + g.angolo) * 1.1], .5) } }
   }
@@ -258,11 +258,11 @@ export class Persone {
   /** Chi c'è intorno a questa persona, per scansarlo: anche tu. Chi fa il trenino non scansa il suo trenino. */
   attorno(p, tu = true) {
     const L = this.vicini ??= [], g = p.gruppo, c = p.corpo; let n = 0; const su = (x, z, vx, vz, pri, stretto, via) => { const o = L[n] ??= {}; n++; o.x = x; o.z = z; o.vx = vx; o.vz = vz; o.pri = pri; o.stretto = stretto; o.via = via }
-    for (const q of g.gente) { if (q === p || q.dentro || q.rif.stato === 'via' || q.lotta) continue; const o = q.corpo; if (Math.abs(o.x - c.x) > 6.5 || Math.abs(o.z - c.z) > 6.5 || Math.abs(o.y - c.y) > .9) continue; su(o.x, o.z, o.vx || 0, o.vz || 0, q.seme, !!o.siede || !!q.rif.bambino, q.rif.stato === 'fugge' ? q.verso : undefined) }
+    for (const q of g.gente ?? []) { if (q === p || q.dentro || q.rif.stato === 'via' || q.lotta) continue; const o = q.corpo; if (Math.abs(o.x - c.x) > 6.5 || Math.abs(o.z - c.z) > 6.5 || Math.abs(o.y - c.y) > .9) continue; su(o.x, o.z, o.vx || 0, o.vz || 0, q.seme, !!o.siede || !!q.rif.bambino, q.rif.stato === 'fugge' ? q.verso : undefined) }
     if (tu && g.eroe) su(g.eroe.x, g.eroe.z, 0, 0, 1e9, false); L.length = n; return L
   }
   /** Un tavolo, un muro o un gradino. */
-  chiuso(p, x, z, largo = .24) { const g = p.gruppo, c = p.corpo; for (const o of g.ostacoli) { const s = Math.sin(o.giro ?? 0), k = Math.cos(o.giro ?? 0); if (Math.abs((x - o.x) * k - (z - o.z) * s) < o.w / 2 + largo && Math.abs((x - o.x) * s + (z - o.z) * k) < o.d / 2 + largo) return true } return Math.abs(c.suolo(x, z) - c.y) > .45 }
+  chiuso(p, x, z, largo = .24) { const g = p.gruppo, c = p.corpo; for (const o of g.ostacoli) { const s = Math.sin(o.giro ?? 0), k = Math.cos(o.giro ?? 0); if (Math.abs((x - o.x) * k - (z - o.z) * s) < o.w / 2 + largo && Math.abs((x - o.x) * s + (z - o.z) * k) < o.d / 2 + largo) return true } return Math.abs(c.suolo(x, z) - c.y) > .45 || !!g.campo?.muro(x, z) }
   /** Muove verso un punto scansando tavoli, muri e gente: dietro a chi va piano, di fianco a chi sta fermo, e se non c'è posto si aspetta. */
   versoPunto(p, x, z, v, dt, passa = false) {
     // Mentre le suole tornano da sotto il tavolo il bacino non può
@@ -275,24 +275,17 @@ export class Persone {
       p.fila = R.v < .12 ? (p.fila ?? 0) + dt : 0; v = p.fila > 3.5 ? Math.min(v, .5) : corre ? Math.max(R.v, v * .22) : R.v /* chi aspetta da troppo chiede permesso e passa piano */
       const a = dx + dz * l * 1.5, b = dz - dx * l * 1.5, m = Math.hypot(a, b) || 1; dx = a / m; dz = b / m; const [sx, sz] = addosso(c, L), s = Math.hypot(sx, sz); if (s > 1e-3) { const k = Math.min(1, (corre ? 2.6 : 1.3) * dt / s); c.x += sx * k; c.z += sz * k }
     }
-    p.vero = (p.vero ?? 0) + (v - (p.vero ?? 0)) * Math.min(1, dt * (v < (p.vero ?? 0) ? 7 : 4)); let nx = c.x + dx * p.vero * dt, nz = c.z + dz * p.vero * dt
+    const F = p.fuga?.spinta && !passa ? p.fuga : null; if (F) { const era = p.vero ?? 0, va = Math.atan2(dx, dz); if (era < .5 || p.dir === undefined) p.dir = va; const storta = gira(va - p.dir), w = (7.5 - Math.min(4.2, era)) * dt; p.dir += Math.max(-w, Math.min(w, storta * Math.min(1, dt * 10))); dx = Math.sin(p.dir); dz = Math.cos(p.dir); v *= Math.max(.12, liscio(.1, .9, Math.cos(gira(p.dir - c.giro)))) * (1 - .45 * liscio(.5, 1.6, Math.abs(storta))); p.vero = era + Math.max(-7.5 * dt, Math.min(F.spinta * (1 - .45 * Math.min(1, era / 5)) * dt, v - era)) } /* chi scappa ha peso: spinge, piega in curva, frena; e prima di correre si gira */
+    else p.vero = (p.vero ?? 0) + (v - (p.vero ?? 0)) * Math.min(1, dt * (v < (p.vero ?? 0) ? 7 : 4)); let nx = c.x + dx * p.vero * dt, nz = c.z + dz * p.vero * dt
     if (!passa) for (const o of g.ostacoli) { const s = Math.sin(o.giro ?? 0), k = Math.cos(o.giro ?? 0), ux = (nx - o.x) * k - (nz - o.z) * s, uz = (nx - o.x) * s + (nz - o.z) * k, fx = o.w / 2 + .3 - Math.abs(ux), fz = o.d / 2 + .3 - Math.abs(uz); if (fx <= 0 || fz <= 0) continue; const q = Math.min(Math.min(fx, fz), 3.2 * dt); let a = 0, b = 0; if (fx < fz) a = Math.sign(ux) || 1; else b = Math.sign(uz) || 1; nx += (a * k + b * s) * q; nz += (-a * s + b * k) * q; if (fx < fz) { const t = Math.sign(-dx * s * -1 + dz * k) || 1; nx += s * t * v * dt * .7; nz += k * t * v * dt * .7 } else { const t = Math.sign(dx * k - dz * s) || 1; nx += k * t * v * dt * .7; nz -= s * t * v * dt * .7 } }
-    c.vx = (nx - c.x) / dt; c.vz = (nz - c.z) / dt; c.x = nx; c.z = nz; c.giro += gira(Math.atan2(c.vx, c.vz) - c.giro) * Math.min(1, dt * 7); const y = c.suolo(nx, nz); c.y = y < c.y ? Math.max(y, c.y - dt * 3.4) : Math.min(y, c.y + dt * 2.6); return d
+    const C = passa ? null : g.campo; if (C && C.muro(nx, nz) && !C.muro(c.x, c.z)) { if (!C.muro(nx, c.z)) nz = c.z; else { nx = c.x; if (C.muro(c.x, nz)) nz = c.z } } // lungo il muro, mai dentro
+    const ox = c.vx, oz = c.vz; c.vx = (nx - c.x) / dt; c.vz = (nz - c.z) / dt; c.x = nx; c.z = nz; if (F) { const ax = c.vx - ox, az = c.vz - oz, l = Math.hypot(ax, az), q = 14 * dt; if (l > q) { c.vx = ox + ax * q / l; c.vz = oz + az * q / l } /* una spinta di lato non fa cambiare passo in un fotogramma */ const a = gira((p.vero > .4 && Math.hypot(c.vx, c.vz) > .4 ? Math.atan2(c.vx, c.vz) : p.dir) - c.giro); c.giro += Math.max(-9 * dt, Math.min(9 * dt, a * Math.min(1, dt * 11))) } else c.giro += gira(Math.atan2(c.vx, c.vz) - c.giro) * Math.min(1, dt * 7); const y = c.suolo(nx, nz); c.y = y < c.y ? Math.max(y, c.y - dt * 3.4) : Math.min(y, c.y + dt * 2.6); return d
   }
-  scappa(p, dt) {
-    const { corpo: c, rif, m, gruppo: g } = p; p.tf += dt; m.da = p.da; c.fretta = 1.25
-    if (p.ritorno) { if (p.d.via) { p.d.via.a(p.s, QUI); V2.set(QUI.x, 0, QUI.z) } else V2.set(p.d.x, 0, p.d.z); const lontana = Math.hypot(V2.x - c.x, V2.z - c.z), d = this.versoPunto(p, V2.x, V2.z, p.zoppo ? 1.2 : 1.7, dt, lontana < 2.4); AZIONI.cammina(c, p.t, m); if (d < .3 || p.tf > 60) p.aCasa(); return }
-    if (rif.stato === 'fugge') {
-      p.meta ??= this.viaDiFuga(p, (p.seme % 9 - 4) * .2, 26)
-      const residuo = Math.hypot(p.meta.x - c.x, p.meta.z - c.z) - 1
-      const d = this.versoPunto(p, p.meta.x, p.meta.z, velocitaArrivo(p.vf * (p.zoppo ? .45 : 1), residuo), dt); AZIONI.corre(c, p.t, m)
-      if (p.scivola > 0 && (p.scivola -= dt) <= 0) { this.crolla(p, Math.sin(c.giro) * 2.4, 0, Math.cos(c.giro) * 2.4, 'scivola'); return }
-      if (rif.bambino && (p.tf > 3.2 || Math.hypot(c.x - p.d.x, c.z - p.d.z) > 13)) { rif.stato = 'via'; p.tf = 0; return }
-      if (d < 1 || p.tf > 16) { rif.stato = 'riparo'; c.vx = c.vz = 0; p.tf = 0 } return
-    }
-    c.vx = c.vz = 0; const calma = g.calma; if (rif.stato === 'riparo') { m.come = p.seme % 3 ? 'copre' : 'ferma'; AZIONI.paura(c, p.t, m); if (calma > 24 + p.seme % 11 && !this.mondo.mobili?.manca(p)) { rif.stato = 'riparo'; p.ritorno = true; p.tf = 0 } return }
-    if (p.reaz === 'aiuta' && p.amico) { const a = p.amico.corpo, A = p.amico.fis?.su ? null : accanto(a, c, m, POSTO) ?? { x: a.x, z: a.z, giro: Math.atan2(a.x - c.x, a.z - c.z), largo: .62 }, residuo = A ? Math.hypot(A.x - c.x, A.z - c.z) - (A.largo ?? (c.ginocchio ? .16 : .05)) : 0; m.ferito = a; if (residuo > 0) { this.versoPunto(p, A.x, A.z, velocitaArrivo(2.6, residuo), dt); AZIONI.corre(c, p.t, m) } else { c.vx = c.vz = 0; if (A) c.giro += gira(A.giro - c.giro) * Math.min(1, dt * 6); if (A) AZIONI.soccorre(c, p.t, m); else { AZIONI.sta(c, p.t, NIENTE); sostiene(c, a, B) } } if (p.amico.rif.stato !== 'giu') { p.reaz = 'fugge'; rif.stato = 'fugge'; p.vf = 2.4; p.tf = 0; p.amico = m.ferito = m.lato = null } return }
-    m.come = p.reaz; AZIONI.paura(c, p.t, m); if (p.reaz !== 'filma' && p.tf > p.poi) { p.reaz = 'fugge'; rif.stato = 'fugge'; p.vf = 3.1; p.tf = 0 } else if (calma > 20 + p.seme % 9 && !this.mondo.mobili?.manca(p)) { rif.stato = 'riparo'; p.ritorno = true; p.tf = 0 }
+  scappa(p, dt) { Piedi.scappa(this, p, dt) }
+  /** Il suo posto, o il punto della sua strada. */
+  casaDi(p) { if (p.d.via) { p.d.via.a(p.s, QUI); return { x: QUI.x, z: QUI.z } } return { x: p.d.x, z: p.d.z } }
+  soccorri(p, dt) {
+    const { corpo: c, rif, m } = p; const a = p.amico.corpo, A = p.amico.fis?.su ? null : accanto(a, c, m, POSTO) ?? { x: a.x, z: a.z, giro: Math.atan2(a.x - c.x, a.z - c.z), largo: .62 }, residuo = A ? Math.hypot(A.x - c.x, A.z - c.z) - (A.largo ?? (c.ginocchio ? .16 : .05)) : 0; m.ferito = a; if (residuo > 0) { this.versoPunto(p, A.x, A.z, velocitaArrivo(2.6, residuo), dt); AZIONI.corre(c, p.t, m) } else { c.vx = c.vz = 0; if (A) c.giro += gira(A.giro - c.giro) * Math.min(1, dt * 6); if (A) AZIONI.soccorre(c, p.t, m); else { AZIONI.sta(c, p.t, NIENTE); sostiene(c, a, B) } } if (p.amico.rif.stato !== 'giu') { p.reaz = 'fugge'; rif.stato = 'fugge'; p.vf = 2.4; p.tf = 0; p.amico = m.ferito = m.lato = null }
   }
   /** Fuori scena: i bambini tornano per ultimi, gli altri quando è tutto finito. */
   torna(p, dt) { if (p.d.assente?.(p, dt)) return; p.tf += dt; const g = p.gruppo; if (p.dentro) return this.riparo.esce(p, dt); if (g.calma > 46 + p.seme % 9 && !this.mondo.mobili?.manca(p)) p.aCasa() }

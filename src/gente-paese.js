@@ -116,19 +116,31 @@ export class GentePaese {
     if(!a && !m.riparo) return false
     const x=c.x+this.ox,z=c.z+this.oz
     if (!a || Math.hypot(x-a.x,z-a.z)>(a.r??95)+12 || m.auto || ['scala','assente'].includes(m.piano[m.n]?.k)) {
-      if (m.riparo) {m.riparo=null;m.via=null;m.k=0;m.f=0;m.vuole=null}
+      if (m.riparo) {m.riparo=null;m.via=null;m.k=0;m.f=0;m.vuole=null;m.basso=m.indietro=0;c.fretta=1}
       return false
     }
     let r=m.riparo
     if (!r || Math.hypot(r.x-a.x,r.z-a.z)>18) {
       // Sfasare le reazioni evita che tutta la piazza parta insieme.
-      r=m.riparo={x:a.x,z:a.z,attesa:.18+.54*Math.abs(Math.sin(p.seme)),via:null}
+      r=m.riparo={x:a.x,z:a.z,attesa:.18+.95*Math.abs(Math.sin(p.seme))**1.7,via:null,t:0,q:Math.abs(Math.sin(p.seme*7.31)),m:{come:'sobbalzo',f:0,gesto:p.seme&3,da:{x:a.x-this.ox,y:c.y+1.3,z:a.z-this.oz}}}
       m.k=0;m.vuole=null;m.via=null
     }
     if ((r.attesa-=dt)<=0 && !r.scelta) {r.via=uscita(this,p,a,x,z);r.scelta=true}
-    if (!r.via || r.arrivato) {c.vx=c.vz=0;AZIONI.sta(c,p.t,VUOTO)}
-    else r.arrivato=this.passo(p,r.via,dt,Math.min(3.9,p.d.passo*(T.allarme?2.25:1.9)))
-    guardati(p,r,dt,B,x,z)
+    r.t+=dt; const occhi=()=>{r.t-=dt;guardati(p,r,dt,B,x,z)} // sgombero-gesti.js: la testa di chi cammina o sta in piedi; sobbalzo, corsa e riparo hanno già il corpo loro
+    // Prima il sobbalzo, ognuno col suo gesto; poi si parte. Chi non ha dove andare, e chi è arrivato, si tiene basso e ogni tanto guarda.
+    if (!r.scelta) {c.vx=c.vz=0;r.m.f=r.t;AZIONI.paura(c,p.t,r.m);return true}
+    if (!r.via || r.arrivato) {
+      c.vx=c.vz=0;c.fretta=1;m.basso=m.indietro=0;r.f=(r.f??0)+dt
+      const M=r.m, s=Math.sin(r.f*(.5+.35*r.q)+p.seme);M.f=r.f;M.come=r.q<.45?'basso':'fiato';M.tiene=r.q<.2?1:0;M.sbircia=r.f>2?Math.max(0,s)**4:0
+      const v=Math.atan2(M.da.x-c.x,M.da.z-c.z);c.giro+=gira(v-c.giro)*Math.min(1,dt*3)
+      if (r.q>.8 && r.f>3.5) {AZIONI.sta(c,p.t,VUOTO);occhi()} else AZIONI.paura(c,p.t,M)
+      return true
+    }
+    r.arrivato=this.passo(p,r.via,dt,Math.min(4.1,p.d.passo*(T.allarme?2.8:2.4)*(.9+.2*r.q)))
+    if (m.v>1.7) { // da qui in su non è più una camminata
+      const g=r.t*(.42+.2*r.q)+p.seme,u=g-Math.floor(g),volta=Math.max(0,Math.sin(Math.PI*Math.min(1,u*3.2)))**2
+      m.basso=r.q<.5?.75-r.q:.1;m.indietro=(Math.floor(g)+p.seme&1?1:-1)*volta*(r.q>.25?.9:0);c.fretta=1.2;AZIONI.corre(c,p.t,m)
+    } else {m.basso=m.indietro=0;c.fretta=1;occhi()}
     return true
   }
   strada(p, s) {
