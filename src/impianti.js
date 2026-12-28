@@ -122,17 +122,35 @@ const curveDi = (P) => P.map((p, i) => { if (!i || i === P.length - 1) return nu
 // ───────── Il convoglio: i veicoli fanno un anello solo. In linea vanno a passo costante; in stazione la morsa si stacca,
 // rallentano, girano attorno al fondo e riaccelerano. Le vecchie seggiole fisse girano alla velocità della fune.
 const PASSI = { cabinovia: [5.5, 0.9, 9], seggiovia: [4.6, 1.2, 8.4], fissa: [2.3, 2.3, 7.5] }, SPINTA = 1.38 // la rampa delle gomme finisce dove finisce la rotaia: lì la morsa ha la velocità della fune e si chiude
+// Il moto relativo a una spinta costante è una sinusoide smorzata. A ogni
+// cambio di spinta si sposta l'equilibrio, ma angolo e velocità restano
+// quelli del tratto prima. Prepariamo i due coefficienti una volta per linea.
+// Il primo giro raccoglie anche la coda della curva a valle per il secondo.
+const FRENO = 0.42, PULSAZIONE = 1.9
+function pendolo(tratti) {
+  let x = 0, v = 0
+  for (let giro = 0; giro < 2; giro++) for (const q of tratti) {
+    const a = q.coseno = x - q.acc, b = q.seno = (v + FRENO * a) / PULSAZIONE
+    const f = Math.exp(-FRENO * q.t), c = f * Math.cos(PULSAZIONE * q.t), s = f * Math.sin(PULSAZIONE * q.t)
+    x = q.acc + a * c + b * s
+    v = PULSAZIONE * (b * c - a * s) - FRENO * (x - q.acc)
+  }
+}
+function beccheggio(acc, t, a, b) {
+  return 0.062 * (acc + Math.exp(-FRENO * t) * (a * Math.cos(PULSAZIONE * t) + b * Math.sin(PULSAZIONE * t)))
+}
 function corsa(imp) {
   const fissa = imp.posti <= 2, [v, l, ogni] = PASSI[fissa ? 'fissa' : imp.tipo === 'cabinovia' ? 'cabinovia' : 'seggiovia'], zv = giroDi(imp.nome, 'valle'), zm = giroDi(imp.nome, 'monte')
   const da = -zv, a = imp.L + zm, lungo = a - da, semi = PI * DIST, rampa = (v * v - l * l) / (2 * SPINTA), kv = fissa ? 0 : zv + 1.2, km = fissa ? 0 : zm + 1.2, piena = Math.max(1, lungo - kv - km - 2 * rampa)
   const tratti = [[kv, l, l], [rampa, l, v], [piena, v, v], [rampa, v, l], [km, l, l], [semi, l, l], [km, l, l], [rampa, l, v], [piena, v, v], [rampa, v, l], [kv, l, l], [semi, l, l]].filter((t) => t[0] > 1e-6).map(([d, v0, v1]) => ({ d, v0, v1, t: 2 * d / (v0 + v1), acc: (v1 * v1 - v0 * v0) / (2 * d) }))
   tratti.forEach((q, i) => { q.prima = tratti[(i + tratti.length - 1) % tratti.length].acc })
+  pendolo(tratti)
   const T = tratti.reduce((s, q) => s + q.t, 0), n = Math.max(2, Math.round(T / ogni))
   // dove stanno le morse sulla fune: s = fase ± fune passata, a passo costante
   let d0 = 0, t0 = 0; const fasi = []; for (const q of tratti) { if (q.d === piena && q.v0 === v && q.v1 === v && fasi.length < 2) fasi.push(fasi.length ? a + lungo + semi - d0 + v * t0 : da + d0 - v * t0); d0 += q.d; t0 += q.t }
   return { v, da, a, lungo, semi, T, n, ogni: T / n, fasi, fissa, rampa: 1.2 + rampa, // da qui in fuori la morsa va come la fune
    
-    dove(t) { t = ((t % T) + T) % T; let d = 0; for (const q of tratti) { if (t <= q.t) return [d + q.v0 * t + q.acc * t * t / 2, q.acc, t, q.prima]; t -= q.t; d += q.d } return [0, 0, 0, 0] },
+    dove(t) { t = ((t % T) + T) % T; let d = 0; for (const q of tratti) { if (t <= q.t) return [d + q.v0 * t + q.acc * t * t / 2, q.acc, t, q.prima, q.coseno, q.seno]; t -= q.t; d += q.d } return [0, 0, 0, 0, 0, 0] },
     quando(d) { let t = 0; for (const q of tratti) { if (d <= q.d) return t + (q.acc ? (Math.sqrt(q.v0 * q.v0 + 2 * q.acc * d) - q.v0) / q.acc : d / q.v0); t += q.t; d -= q.d } return t }, // dopo quanto tempo ha fatto d metri
     passo(s) { let d = Math.max(0, s - da); for (const q of tratti) { if (d <= q.d) return Math.sqrt(q.v0 * q.v0 + 2 * q.acc * d); d -= q.d } return v } }
 }
@@ -197,6 +215,7 @@ export class Impianti {
       folla().then((f) => { for (const q of [2, 4]) imp.gente.push(per(q, ist(this.forme('gc' + q, () => ({ g: inCabina(f, q) })).g, materialeGente, nv))) }).catch(avvisa)
     } else {
       imp.veicoli = [ist(F.telaio, v.ferro, nv, true), ist(F.sedili, v.sedile, nv, true)]; imp.barra = ist(F.barra, v.ferro, nv); imp.leggeri = [ist(F.lontanoSu, v.lontano, lontani), ist(F.lontanoGiu, v.lontano, lontani)]
+      if (F.lontanoVetro) imp.leggeri.push(ist(F.lontanoVetro, v.lontano, 2 * lontani))
       if (F.vetro) imp.cupole = [ist(F.vetro, v.cupola(F.stile), nv), ist(F.bordo, v.scocca, nv)]
       folla().then((f) => { for (const q of [1, 2, 3, 4]) imp.gente.push(per(q, ist(this.forme('g' + imp.posti + q, () => ({ g: seduti(f, imp.posti, q) })).g, materialeGente, nv, true))) }).catch(avvisa)
     }
@@ -248,7 +267,7 @@ export class Impianti {
 
     const portasci = imp.vivi?.portasci
     portasci?.inizia(this.occhio?.position)
-    let n = 0; const l = [0, 0]; for (const o of imp.gente) o.userData.qui = 0
+    let n = 0; const l = [0, 0, 0]; for (const o of imp.gente) o.userData.qui = 0
     const intero = (pieno, alzata, numero, s, vetro = true, barra) => {
       (imp.chi ??= [])[n] = vetro ? numero : undefined; (imp.carichi ??= [])[n] = pieno // chi c'è in ogni posto disegnato: serve a crolli.js
       const ferma = 1 - smooth(5, 8.5, Math.min(s, imp.L - s)) // nelle stazioni la porta è aperta e la barra è su
@@ -268,7 +287,7 @@ export class Impianti {
     const riserva = sopra && imp.tipo === 'cabinovia' ? .7 * K.ogni * K.passo(0) : 9
     if (vicino) for (let i = 0; i < K.n; i++) {
       if (imp.persi?.has(i)) continue // è caduto
-      const [d, acc, da, prima] = K.dove(imp.tempo + i * K.ogni); let s, lat, gira = 0
+      const [d, acc, da, , coseno, seno] = K.dove(imp.tempo + i * K.ogni); let s, lat, gira = 0
       if (d < K.lungo) { s = K.da + d; lat = 1 } else if (d < K.lungo + K.semi) { const u = (d - K.lungo) / DIST; s = K.a + DIST * Math.sin(u); lat = Math.cos(u); gira = -u } else if (d < 2 * K.lungo + K.semi) { s = K.a - (d - K.lungo - K.semi); lat = -1; gira = PI } else { const u = (d - 2 * K.lungo - K.semi) / DIST; s = K.da - DIST * Math.sin(u); lat = -Math.cos(u); gira = PI - u }
       if (Math.abs(s - sc) > MISURE.veicoliLontani || (sopra && lat > 0 && Math.abs(s - sc) < riserva)) continue
       const q = Math.min(imp.L - 3.4, Math.max(3.4, s)), yaw = imp.giro(q), [px, pz] = imp.punto(s), sale = d < K.lungo
@@ -280,19 +299,33 @@ export class Impianti {
       const percorrenza = sale ? s : imp.L - s
       const occupata = cabina ? percorrenza > -.2 && percorrenza < imp.L - 1.2 : s > .5 && s < imp.L - .5
       const pieno = occupata ? (sale ? equipaggio(imp, numero(K, i, imp.tempo)) : ritorno) : 0
+      // Anche le sagome lontane seguono lo stesso pendolo. Le rulliere vicine
+      // possono lasciare due impulsi sovrapposti, che si spengono senza scalini.
+      const dir = sale ? 1 : -1, capo = Math.min(s, imp.L - s)
+      let colpo = 0
+      if (libero > 0) for (const p of imp.piloni) {
+        const m = (s - p.s) * dir
+        if (m > 0 && m < 40) {
+          const tau = m / K.v
+          colpo += 0.034 * Math.exp(-0.45 * tau) * Math.sin(1.9 * tau) * smooth(40, 30, m)
+        }
+      }
+      const larga = K.fissa ? 0 : beccheggio(acc, da, coseno, seno), raffica = 0.6 + 0.4 * Math.sin(t * 0.21 + s * 0.004), sale2 = pieno && capo < 9 ? 0.012 * Math.sin(t * 5.1 + i) * smooth(9, 5, capo) * smooth(-1.5, 0.5, percorrenza) * caricoSedile(imp, percorrenza) : 0
+      M.compose(V, Q.setFromEuler(E.set(larga + libero * (colpo + 0.009 * Math.sin(t * 1.9 + i * 2.4)), yaw + gira, sale2 + 0.017 * libero * raffica * Math.sin(t * 1.27 + i * 1.7))), uno)
+      // In stazione la cupola si apre anche sulle vuote. In linea alcuni
+      // passeggeri la tengono chiusa a qualunque distanza dall'osservatore.
+      const chiusa = pieno && i % 4 !== 1 ? 0 : sale ? smooth(10, 24, s) * smooth(10, 24, imp.L - s) : smooth(10, 24, imp.L - s) * smooth(8, 20, s)
       if (dist < soglia && n < quanti) {
         veicolo = Math.min(veicolo, Math.hypot(dist, V.y - y) - 2.5)
-        // il pendolo: quando la spinta cambia il veicolo la insegue e ci ballonzola sopra; ogni rulliera gli dà un colpetto; il vento lo culla
-        const molla = (tau, k) => Math.exp(-0.42 * tau) * Math.cos(k * tau), dir = sale ? 1 : -1, capo = Math.min(s, imp.L - s); let colpo = 0
-        if (libero > 0) { let vic = 1e9; for (const p of imp.piloni) { const m = (s - p.s) * dir; if (m > 0 && m < vic) vic = m } if (vic < 40) { const tau = vic / K.v; colpo = 0.034 * Math.exp(-0.45 * tau) * Math.sin(1.9 * tau) } }
-        const larga = K.fissa ? 0 : 0.062 * (acc + (prima - acc) * molla(da, 1.9)), raffica = 0.6 + 0.4 * Math.sin(t * 0.21 + s * 0.004), sale2 = pieno && capo < 9 ? 0.012 * Math.sin(t * 5.1 + i) * smooth(9, 5, capo) * smooth(-1.5, 0.5, percorrenza) * caricoSedile(imp, percorrenza) : 0 // chi sale e si siede lo fa ballare
-        M.compose(V, Q.setFromEuler(E.set(larga + colpo + 0.009 * libero * Math.sin(t * 1.9 + i * 2.4), yaw + gira, sale2 + 0.017 * libero * raffica * Math.sin(t * 1.27 + i * 1.7))), uno)
         if (capo < (cabina ? 8 : 6) && (lat > 0 || ritorno)) imp.vivi?.oscillazione(i, M, yaw + gira, imp.tempo, pieno)
         MM.compose(V, Q.setFromEuler(E.set(-Math.atan((imp.quota(q + 0.6) - imp.quota(q - 0.6)) / 1.2) * (sale ? 1 : gira === PI ? -1 : 0), yaw + gira, 0)), uno)
-        // la cupola: aperta in stazione; in linea chiusa sulle vuote e su chi ha freddo
-        const chiusa = pieno && i % 4 !== 1 ? 0 : sale ? smooth(10, 24, s) * (1 - smooth(-24, -10, s - imp.L)) : smooth(10, 24, imp.L - s) * smooth(8, 20, s)
         intero(pieno, 1 - chiusa, i, s)
-      } else { const k = imp.leggeri[1] && !pieno ? 1 : 0; if (l[k] < 90) { M.compose(V, Q.setFromAxisAngle(su, yaw + gira), uno); imp.leggeri[k].setMatrixAt(l[k]++, M) } }
+      } else {
+        const k = imp.leggeri[1] && !pieno ? 1 : 0
+        if (l[k] >= 90) continue
+        imp.leggeri[k].setMatrixAt(l[k]++, M)
+        if (imp.leggeri[2]) imp.leggeri[2].setMatrixAt(l[2]++, cupolaMondo(C, M, A, 1 - chiusa))
+      }
     }
     let tua = 0
     if (sopra) { // per ultima, così il vetro comune si ferma prima e la tua cabina ha il suo
@@ -366,7 +399,7 @@ export class Impianti {
 /** La cupola gira attorno al suo perno: alzata = 1 aperta sopra le teste, 0 chiusa. */
 const PP = new THREE.Vector3()
 export function cupolaMondo(out, veicolo, appoggio, alzata) {
-  const k = +alzata; if (k <= 0.001) return out.copy(veicolo)
+  const k = +alzata; if (k <= 0) return out.copy(veicolo)
   appoggio.makeRotationX(ALZATA * k); PP.copy(PERNO).applyMatrix4(appoggio); appoggio.setPosition(PERNO.x - PP.x, PERNO.y - PP.y, PERNO.z - PP.z)
   return out.multiplyMatrices(veicolo, appoggio)
 }
