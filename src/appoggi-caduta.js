@@ -23,17 +23,28 @@ export function presaNeve(c, v, freno, dt) {
 export function siGira(c, v, da, tempo, dt) { if (c.t > da) c.girato = Math.min(1, (c.girato ?? 0) + dt / tempo * limita(v / 1.6, 0, 1)) }
 
 // ───────── I passi: [da, a] nel tempo della caduta. Mentre un piede va, l'altro regge
+const DRITTO = [[-0.18, 0.13, 0], [0.18, 0.13, -0.02]] // i piedi di chi è in piedi (IN_PIEDI in caduta.js): lì arriva l'ultimo passo di ognuno
 const PASSI = [[1.98, 2.22, 0], [2.22, 2.46, 1], [2.46, 2.70, 0], [2.70, 2.94, 1]]
+/** Lo sci passa da un verso all'altro girando sulla neve, per la via già presa: in linea retta due versi opposti si annullano e la punta scatta. */
+function svolta(S, i, da, a, u) {
+  const q = Math.atan2(da[0], da[2]), G = S.gira ??= [0, 0], d = Math.atan2(a[0], a[2]) - q
+  G[i] = d + 2 * Math.PI * Math.round((G[i] - d) / (2 * Math.PI))
+  if (Math.abs(G[i]) > 4.2) G[i] -= 2 * Math.PI * Math.sign(G[i]) // oltre i 240 gradi conviene l'altra via
+  const l = Math.hypot(da[0], da[2]) * (1 - u) + Math.hypot(a[0], a[2]) * u, v = q + G[i] * u
+  return [Math.sin(v) * l, da[1] + (a[1] - da[1]) * u, Math.cos(v) * l]
+}
 /** Tiene piedi, sci e mani dove poggiano. `C` è la posa finale di questo istante, `dt` il tempo vero passato. */
 export function piantaAppoggi(c, C, dt) {
   const t = c.t, S = c.appoggi ??= { p: [null, null], sc: [null, null], m: [[0, 0], [0, 0]], q: [null, null] }
   const primo = c.lato > 0 ? 1 : 0 // va per primo il piede a valle: quello a monte è già sotto il peso
   if (t < PASSI[0][0]) { S.p = [null, null]; S.sc = [null, null] } else if (t < IN_PIEDI_DA + 0.3) for (const i of [0, 1]) {
-    const va = C.p[i], sc = C.sc[i]; S.p[i] ??= [va[0], va[2]]; S.sc[i] ??= [...sc]
+    let va = C.p[i], sc = C.sc[i]; S.p[i] ??= [va[0], va[2]]; S.sc[i] ??= [...sc]
     const N = PASSI.filter((q) => (q[2] ^ primo) === i), P = N.find((q) => t >= q[0] && t < q[1]), fatti = N.filter((q) => t >= q[1]).length
     if (fatti !== (S['n' + i] ?? 0)) { S['n' + i] = fatti; S.p[i] = S.arriva?.[i] ?? S.p[i]; S.sc[i] = S.punta?.[i] ?? S.sc[i] }
+    const ultimo = t >= N[1][0] ? morbido((t - N[1][0]) / (N[1][1] - N[1][0])) : 0
+    if (ultimo) { const w = 1 - morbido((t - IN_PIEDI_DA) / 0.3); va = va.map((q, j) => q + (DRITTO[i][j] - q) * w * (j === 1 ? ultimo : 1)); sc = sc.map((q, j) => q + ((j === 2 ? -1 : 0) - q) * w) }
     const libero = morbido((t - IN_PIEDI_DA) / 0.3), u = Math.max(P ? morbido((t - P[0]) / (P[1] - P[0])) : 0, libero)
-    const x = S.p[i][0] + (va[0] - S.p[i][0]) * u, z = S.p[i][1] + (va[2] - S.p[i][1]) * u, dir = S.sc[i].map((q, j) => q + (sc[j] - q) * u)
+    const x = S.p[i][0] + (va[0] - S.p[i][0]) * u, z = S.p[i][1] + (va[2] - S.p[i][1]) * u, dir = svolta(S, i, S.sc[i], sc, u)
     if (P) { (S.arriva ??= [])[i] = [x, z]; (S.punta ??= [])[i] = dir }
     const alza = P ? Math.min(0.07, 0.25 * Math.hypot(va[0] - S.p[i][0], va[2] - S.p[i][1])) * Math.sin(Math.PI * (t - P[0]) / (P[1] - P[0])) : 0
     C.p[i] = [x, va[1] + alza, z]; C.sc[i] = dir
