@@ -113,8 +113,9 @@ try {
       livello: tu.fine, tela: [r.domElement.width,r.domElement.height] }
   })
   console.log(versione, stato)
-  writeFileSync(out+versione+'-polsi-vista.json',JSON.stringify(stato))
-  if (versione==='dopo') assert.deepEqual(stato,JSON.parse(readFileSync(out+'prima-vista.json','utf8')))
+  const fileVista = v => out+v+'-polsi-vista.json'
+  writeFileSync(fileVista(versione),JSON.stringify(stato))
+  if (versione==='dopo') assert.deepEqual(stato,JSON.parse(readFileSync(fileVista('prima'),'utf8')))
   assert.equal(stato.qualita, 'ultra')
   assert.equal(stato.su, false)
   assert.equal(stato.livello, 0)
