@@ -1,0 +1,25 @@
+# Claude · coordinamento
+
+Registro della regia Claude. Confini e file in `CANTIERE.md`, sezione «Claude · presa in carico».
+
+## 28/12, avvio
+- Base 09c0057d. Lette le proposte 40ad7526 e 7e877bf4, i rami codex/* con modifiche a `src/` e gli ultimi giri Mac.
+- Nessuno dei file presi in carico risulta modificato nei rami recenti controllati. `bosco-segreto.js` è in codex/mondo-casetta e resta lì.
+- PC condiviso: prima di aprire una copia nuova o una prova si guarda la memoria libera. Sul PC solo modifiche e prove senza browser; un solo responsabile per le code Mac.
+
+## Registro dei pezzi
+Voto da 1 a 10. Il voto dopo lo dà chi non ha fatto la modifica. Sotto 9 il lavoro resta aperto.
+
+| Pezzo | Luogo, posa, distanza | Difetto | Voto prima | Ramo e commit | Prova | Costo | Voto dopo e di chi | Limiti |
+|---|---|---|---|---|---|---|---|---|
+| Persona avvicinata | stazione, da definire | da riprodurre | — | claude/spigolo-prossimita | — | — | — | — |
+| Caduta e rialzata | da censimento | da riprodurre | — | claude/spigolo-cadute | — | — | — | — |
+| Cartello e tubazioni | stazione di Racines, da scegliere | sembrano finti, tubi troppo semplici (Fabio) | — | claude/spigolo-stazioni | — | — | — | — |
+| Primo bivio nel bosco | da scegliere sul rilievo | manca | — | claude/spigolo-bivio | — | — | — | — |
+| Aereo e pacco | radura da scegliere | manca | — | claude/spigolo-aereo | — | — | — | — |
+
+## Come si chiede un giro Mac
+1. L'autore scrive `prove/spigolo-<tema>.mjs`, che riceve `prima` o `dopo`, si collega a `PORTA` e lascia tutto in `USCITE`.
+   Lo stesso file gira anche sulla versione di prima: seme, camera, luce e percorso devono restare uguali, e ciò che manca nella vecchia versione si annota senza interrompere.
+2. Lo prova in Node senza browser, spinge il ramo e scrive l'hash alla regia.
+3. La regia controlla i giri già attivi, poi spinge `claude/spigolo-mac-<tema>` con `prove/spigolo-mac.txt` (`<hash di prima> <tema>`).
