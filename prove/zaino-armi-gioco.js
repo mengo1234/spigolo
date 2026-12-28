@@ -2,8 +2,9 @@
 import {dentro} from '../src/sopravvivi.js'
 import {vivo} from '../src/vivo.js'
 
-export async function verificaZainoArmi(S) {
+export async function verificaZainoArmi(S,premi) {
   const az=S.R.extra.azione,A=az.armi
+  if(!az.vale || S.fermati)throw Error("Serve una discesa libera attiva, fuori dalla demo e dalle gare")
   await Promise.all(['caccia','pistola'].map(id=>A.modello(id).userData.pronto))
   az.crea();az.posaArmi()
   A.via();az.granate.via()
@@ -12,7 +13,7 @@ export async function verificaZainoArmi(S) {
   const b=A.arma
   A.dai('pistola',true,3)
   const c=A.arma
-  const pad=()=>{for(const giu of [true,false])vivo.manda('comando',{che:'cambia',giu})}
+  const pad=premi??(()=>{for(const giu of [true,false])vivo.manda('comando',{che:'cambia',giu})})
   pad()
   if(A.arma!==a || A.arma.colpi!==2)throw Error('Cambio al fucile')
   pad()
