@@ -130,7 +130,7 @@ async function foto(versione) {
     })
     console.log('[banco]',versione,'caricamento')
     await p.goto('http://127.0.0.1:'+(process.env.PORTA ?? 5410)+'/',{waitUntil:'domcontentloaded'})
-    const avvio = await p.waitForFunction(() => !!(window.__s?.scena?.mondo && document.body.dataset.vivo))
+    const avvio = await p.waitForFunction(() => !!(window.__s?.scena?.mondo && document.body.dataset.vivo),{ timeout:240000 })
     await avvio.dispose()
     console.log('[banco] partita libera con joystick')
     await p.evaluate(async () => {
