@@ -78,16 +78,19 @@ export function materialeRocce(mondo, { direzioni, tinte }) {
         float grani_=1.-smoothstep(2.5,7.,lon); if(grani_>.01){ vec3 al=abs(nl)*vec3(1.,1.15,1.); vec2 g_=al.y>max(al.x,al.z)?vL.xz:al.x>al.z?vL.zy:vL.xy; vec4 t1=texture2D(uRumore,g_/.115), t2=texture2D(uRumore,g_.yx/.047+.3);   // da vicinissimo: quarzo, feldspato e mica, coi grani allungati negli strati
           float chiari=smoothstep(.52,.68,t1.g*.6+t2.a*.4), scuri=smoothstep(.54,.70,t1.a*.55+t2.g*.45); sasso_*=1.+grani_*(.34*chiari-.36*scuri+.22*(t2.b-.5)); d3+=grani_*.32*vec3(t1.g-t2.a,t2.g-.5,t1.a-t2.b); }
         // la neve scolpita ha il bordo netto e sbriciolato; attorno una spolverata sugli appigli
-        float bordo_=1.-abs(tin.y*2.-1.), briciole=(r3.g-.5)*.7+ruvido*.8+(texture2D(uRumore,vM.xz/.43+vM.y*.7).a-.5)*.7*presso, a_=vNeve+briciole*.20+(rr.a-.5)*.16;
+        float bordo_=1.-abs(tin.y*2.-1.), briciole=(r3.g-.5)*.7+ruvido*.8+(texture2D(uRumore,vM.xz/.43+vM.y*.7).a-.5)*.7*presso, a_=vNeve;
+        // il disegno dell'orlo: letto di fronte alla faccia, cosi' sulle pareti ripide non si stira in frange
+        { vec3 to_=normalize(vTonda); float oriz_=smoothstep(.55,.85,to_.y), lato_=smoothstep(.35,.65,to_.x*to_.x/max(to_.x*to_.x+to_.z*to_.z,1e-4)); vec4 g1_=mix(mix(texture2D(uRumore,vM.xy/1.3),texture2D(uRumore,vM.zy/1.3),lato_),texture2D(uRumore,vM.xz/1.3),oriz_);
+          a_+=(g1_.a-.5)*.20+(g1_.g-.5)*.10; if(presso>0.){ vec4 g2_=mix(mix(texture2D(uRumore,vM.xy/.29),texture2D(uRumore,vM.zy/.29),lato_),texture2D(uRumore,vM.xz/.29),oriz_); a_+=(g2_.a-.5)*.055*presso; } }
         // la neve scolpita resta solo dove il piano la regge; il resto e' la coltre alzata qui sopra, che finisce con un orlo a briciole
-        float nv=smoothstep(.40,.60,tin.y+briciole*bordo_)*smoothstep(.02,.16,a_); nv=max(nv,smoothstep(.27,.36,a_));
+        float nv=smoothstep(.40,.60,tin.y+briciole*bordo_)*smoothstep(.02,.16,a_); nv=max(nv,smoothstep(.28,.32,a_));
         float spolvero_=smoothstep(.70,.84,s2.x*.42+max(0.,nw.y)*.62+(r3.a-.5)*.34)*.8*smoothstep(.22,.55,nw.y); nv=max(nv,spolvero_);
         nv=max(nv,smoothstep(.86,1.,nw.y*.7+.12*max(0.,dot(nw.xz,vec2(-.8,.6)))+ruvido*.8+uFresca.x*.62)*step(.004,uFresca.x));
         vec2 pf_=abs(nw.y)>.62?vM.xz:abs(nw.x)>abs(nw.z)?vM.zy:vM.xy; vec4 f1_=texture2D(uRumore,pf_/2.7), f2_=texture2D(uRumore,pf_/.47); float su=vSu+(f1_.g-.5)*.20+(f1_.a-.5)*.10+(f2_.a-.5)*.09*presso, sale=(1.-smoothstep(.0,.05,su-.20*max(0.,dot(normalize(vec3(nw.x,.001,nw.z)),vec3(-.8,0.,.6)))));   // il vento l'accumula da una parte; il bordo e' sottile, non una tenda
         vec3 cNeve, nNeve=neveSopra(vM,normalize(mix(mix(nw,normalize(vTonda),.65)+vec3(0.,.2,0.),normalize(vPiano)+nw*.30,sale)),lon,cNeve); nv=max(nv,sale);
-        // l'orlo tondo: la normale segue lo spessore; sotto, la pietra e' bagnata e in ombra
-        { vec3 px_=dFdx(vM), py_=dFdy(vM), r1_=cross(py_,nw), r2_=cross(nw,px_); float de_=dot(px_,r1_), colmo_=smoothstep(.24,.56,a_); vec3 gr_=(dFdx(colmo_)*r1_+dFdy(colmo_)*r2_)*sign(de_)/max(abs(de_),1e-7)*.055; float lg_=length(gr_); gr_*=min(1.,1.1/max(lg_,1e-4));
-          nNeve=normalize(nNeve-gr_*(1.-sale)*(1.-smoothstep(9.,30.,lon))); cNeve*=mix(vec3(.87,.925,1.),vec3(1.),max(sale,smoothstep(.28,.50,a_))); }
+        // l'orlo tondo: vicino al bordo la normale si piega in fuori; sotto, la pietra e' bagnata e in ombra
+        { float orlo_=(1.-smoothstep(.27,.58,a_))*(1.-sale)*(1.-smoothstep(14.,45.,lon)); vec3 to_=normalize(vTonda); nNeve=normalize(nNeve+vec3(to_.x,-.10,to_.z)*orlo_*1.15);
+          cNeve*=mix(vec3(.87,.925,1.),vec3(1.),max(sale,smoothstep(.28,.50,a_))); }
         float sotto_=smoothstep(.10,.27,a_)*(1.-nv)*(1.-smoothstep(12.,40.,lon));
         float umido=max((1.-nv)*smoothstep(.02,.35,tin.y),sotto_*1.25), ombra_=mix(tin.x,1.,max(max(sale,nv*.45),mezza*.55));
         diffuseColor.rgb=mix(sasso_*(1.-.35*umido)*mix(.72,1.,ombra_)*mix(.7,1.,smoothstep(.0,.7,vSu)),cNeve*mix(.84,1.,ombra_),nv); float posata=nv;`)

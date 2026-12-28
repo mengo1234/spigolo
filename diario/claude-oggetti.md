@@ -7,3 +7,59 @@ Ramo `claude/spigolo-oggetti`. Incarico in `diario/claude-incarichi/oggetti.md`.
 
 ## La prova in partita
 `prove/spigolo-oggetti.mjs prima|dopo [soggetto …]`: mondo, luce e passate del gioco, stesso seme e stesse camere, a 50 cm, 2 m, 10 m e alla distanza di gioco. Lascia foto, fogli e `misure.json` in `USCITE`. Le armi sono sospese in pista e non in mano; lo zaino è addosso al protagonista.
+
+## Classifica dalle foto del giro 52406114589 (com'era prima)
+Voti miei, provvisori: quello finale lo dà la regia. 9 = regge accanto a un grande gioco contemporaneo per console. Ordine: quanto si vede per quanto è brutto.
+
+| Oggetto | Dove | Quanto si vede | Voto prima | Che cosa lo rende grezzo | Stato |
+|---|---|---|---|---|---|
+| Masso | fuoripista, bordo pista, torrenti | sempre | 5 | neve come un foglio, orlo a punta, becchi sottili | rifatto |
+| Arco gonfiabile | partenza e arrivo di ogni gara | spesso | 5,5 | toppe quadrate, gomiti tagliati, teli lisci | rifatto |
+| Materassi dell'arrivo | arrivo di ogni gara | spesso | 5,5 | scatole smussate | rifatto |
+| Portale di traliccio | gare di discesa | a volte | mai fotografato | nodi compenetrati, materassi lisci | rifatto |
+| Materasso del pilone | sotto ogni impianto | sempre | 6,5 | cinghie seghettate, cuciture a macchie nere | rifatto |
+| Trampolino | snowpark e piste | spesso | 6 | solchi enormi e sfocati, ciglio a coltello, base poligonale | rifatto |
+| Box e tubo | snowpark | a volte | 6,5 | pannelli di un solo colore | pannelli del box rifatti |
+| Pedana delle Folate | piste | spesso | 6,5 | telaio a cassetta, bordo netto sulla neve | aperto |
+| Tabellone dei tempi | arrivo | a volte | 7 | piedi semplici | ora su zavorre vere |
+| Rete | bordi pista | sempre | 7,5 | neve a rombi pieni nelle celle | proposta qui sotto |
+| Cubo, seggiola, affioramento | piste, impianti | sempre | 7,5 | da vicino poche variazioni | aperti |
+| Zaino, armi | addosso, in mano | sempre | 8 | – | aperti |
+| Panchina, cestino, rastrelliera, podio, porta | pista e rifugi | spesso | 7,5–8 | – | aperti |
+
+## Che cosa è cambiato e quanto costa
+Triangoli da vicino, prima e dopo. Nessuna chiamata di disegno, nessuna immagine da scaricare in più; le versioni di mezzo e lontane restano agli stessi scatti.
+
+| Pezzo | Prima | Dopo | Lontano | Che cosa |
+|---|---|---|---|---|
+| Arco | 20.088 | 41.996 | 624 → 696 | pelle unica, gomiti a spicchi, cuciture, grinze, zavorre con cinghie, soffiante |
+| Traliccio | 20.688 | 38.272 | uguale | nodi di tubo, materassi trapuntati, blocchi di calcestruzzo |
+| Materasso del pilone | 13.956 | 21.566 | 732 → 978 | cinghie tese sopra le cuciture, doppio filo, fibbie a cricchetto, laccio, neve sull'orlo |
+| Trampolino | 16.204 | 26.122 | 522 → 522 | pettine da 7 cm invece di 11, ciglio spalato e tondo, solchi di sci, vernice spruzzata, orlo che sfuma |
+| Masso e affioramento | – | uguale | uguale | la coltre si alza davvero fino a 9 cm (nel materiale), orlo tondo, pietra bagnata sotto, becchi smussati |
+| Pannelli del box | – | uguale | uguale | una stampa di 384 × 82 nella tela comune |
+
+La scena d'arrivo intera è una maglia sola e deve restare sotto 65.536 vertici: ora 64.190 con l'arco, 63.863 col traliccio. **Il margine è finito**: altri dettagli all'arrivo vanno in una maglia a parte.
+Scarto fra la rampa disegnata e quella della fisica dove si scia: 4,8 cm (prima 5,1).
+La neve dei massi è più alta di qualche centimetro della forma usata per gli urti: chi ci sale affonda di tanto.
+
+## Il visore delle forme
+`strumenti/visore-forme.mjs` disegna un pezzo senza browser, in pochi secondi. Serve a controllare sagome, facce girate e compenetrazioni. Non mostra materiali né luce del gioco e non vale per i voti.
+
+## Proposte per altri
+`A chi tiene src/recinti.js:` in `maglia()` la neve nelle celle riempie il rombo intero e da vicino sembra una scacchiera (foto `rete_50cm`, giro 52406114589, in basso a sinistra). Farla crescere dai fili verso il centro, con un foro tondo e irregolare: dentro il blocco `cella`, al posto di `tappo*smoothstep(orlo*.2-.004,orlo*.2+.002,.03-foro)`:
+
+    vec2 cc=(fract(q)-.5)*c; float buco=length(cc*vec2(1.,1.25))+.006*(nR(vTela.xy*140.)-.5), apre=c*(.10+.34*hR(cel+29.));
+    tappo*smoothstep(apre-px.x,apre+px.x+.002,buco)
+
+Non provata in partita.
+
+## Giro 52410287220: i primi cinque visti in partita
+152 foto, nessuna nera, nessun errore di pagina, 38 soggetti su 38. Codice a3a6e19a.
+- **Arco**: regge a tutte le distanze; da 50 cm il bordo grigio al piede è un po' rigido.
+- **Portale di traliccio**: regge; dove si toccano i due materassi si vede una striscia chiara.
+- **Materassi dell'arrivo**: cuciture e imbottitura buone; le cinghie fra un blocco e l'altro restavano per aria. Corrette: ora partono da un cuscino e arrivano sull'altro.
+- **Materasso del pilone**: cinghie e laccio buoni; mancava il doppio filo sulla cucitura accanto al laccio. Corretto.
+- **Masso e affioramento**: lo spessore c'è, ma l'orlo era venuto a frange e aghi, peggio di prima. Causa: il disegno dell'orlo era letto dall'alto e si stirava sulle facce ripide, e la normale nasceva dalle differenze fra punti vicini. Rifatto leggendolo di fronte alla faccia e piegando la normale secondo la forma. Da rivedere.
+
+Le correzioni sono provate solo con Node e col visore: il giro seguente le mostra in partita.

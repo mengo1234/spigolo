@@ -77,14 +77,14 @@ export function materassoPilone(colore) {
   const passi = ni / 6, giro = (i) => { const k = Math.floor(i / passi), t = i / passi - k; return -(k + t - 0.11 * Math.sin(t * G) * (F ? 1 : 0.6)) * SP }
   const telo = griglia(ni, nj, (i, j) => {
     const a = giro(i), v = j / nj, y = base + v * alto, R = raggio(a, y), d = orlo(a), u = (((a % G) + G) % G) / G * 18, cinta = Math.min(...CINGHIE.map((c) => Math.abs(y - c)))
-    const sporco = (1 - dolce(v, 0.02, 0.42)) * (0.12 + 0.55 * dolce(nube(u * 2, y * 5, 36), 0.3, 0.8)) + 0.35 * dolce(nube(u, y * 9, 18), 0.80, 0.97), stinto = dolce(v, 0.45, 1) * 0.15 + dolce(nube(u, y * 3.1, 18) * 0.6 + nube(u * 3, y * 8, 54) * 0.4, 0.50, 0.85) * 0.14, ombra = 0.30 * (1 - dolce(d, 0, 0.035)) + 0.16 * (1 - dolce(cinta, 0.03, 0.075))
+    const sporco = (1 - dolce(v, 0.02, 0.42)) * (0.12 + 0.55 * dolce(nube(u * 2, y * 5, 36), 0.3, 0.8)) + 0.35 * dolce(nube(u, y * 9, 18), 0.80, 0.97), stinto = dolce(v, 0.45, 1) * 0.15 + dolce(nube(u, y * 3.1, 18) * 0.6 + nube(u * 3, y * 8, 54) * 0.4, 0.50, 0.85) * 0.14, ombra = 0.24 * (1 - dolce(d, 0, 0.022)) + 0.16 * (1 - dolce(cinta, 0.03, 0.075))
     return [Math.cos(a) * R, y, Math.sin(a) * R, tinta(tinta(tinta(colore, 0xf0d9c8, stinto), 0x5a4a40, sporco), 0x1c0f10, ombra)]
   }), p = [[telo, null]]
   // il bordino tondo dell'orlo, sopra e sotto
   for (const y of [base + 0.004, base + alto - 0.004]) { const n = F ? 48 : 18, m = F ? 6 : 3; p.push([griglia(n, m, (i, j) => { const a = -i / n * G, b = j / m * G, R = raggio(a, y) + 0.004 + 0.011 * Math.cos(b); return [Math.cos(a) * R, y + 0.011 * Math.sin(b), Math.sin(a) * R, tinta(colore, 0x1a1012, 0.45)] }), null]) }
   if (F) { // doppio filo ai lati di ogni cucitura: punti separati, interrotti sotto le cinghie
     const P = [], Q = [], I = [], filo = new THREE.Color(0xe6d6c4), passo = 0.034
-    for (let k = 0; k < 6; k++) { if (k === 4) continue; for (const e of [-1, 1]) for (let y = base + 0.05; y < base + alto - 0.05; y += passo) { // k = 4: li' passa il laccio
+    for (let k = 0; k < 6; k++) { for (const e of [-1, 1]) for (let y = base + 0.05; y < base + alto - 0.05; y += passo) {
       if (CINGHIE.some((c) => Math.abs(y + passo * 0.3 - c) < 0.042)) continue; const a = k * SP + e * 0.030, n = P.length / 3, w = 0.0026 / 0.58
       for (const [da, dy] of [[-w, 0], [w, 0], [w, passo * 0.62], [-w, passo * 0.62]]) { const R = raggio(a + da, y + dy) + 0.0035; P.push(Math.cos(a + da) * R, y + dy, Math.sin(a + da) * R); Q.push(filo.r, filo.g, filo.b) } I.push(n, n + 2, n + 1, n, n + 3, n + 2) } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(Q, 3)); g.setIndex(I); g.computeVertexNormals(); p.push([g, null])
@@ -93,7 +93,7 @@ export function materassoPilone(colore) {
     // tesa: poggia sui pannelli e passa dritta sopra i solchi
     const n = F ? 72 : 20, T0 = Array.from({ length: n }, (_, i) => { const a = -i / n * G; return Math.max(...[-0.02, 0, 0.02].map((q) => raggio(a, c + q))) }), teso = T0.map((_, i) => { let m = 0; for (let k = -5; k <= 5; k++) m = Math.max(m, T0[(i + k + n) % n] - Math.abs(k) * 0.0018 * (72 / n)); return m })
     const lento = teso.map((_, i) => (teso[(i + n - 1) % n] + teso[i] * 2 + teso[(i + 1) % n]) / 4), R0 = (a) => { const t = (((-a % G) + G) % G) / G * n, i = Math.floor(t) % n, k = t - Math.floor(t); return lento[i] * (1 - k) + lento[(i + 1) % n] * k }
-    const B = [[-0.026, -0.006], [-0.025, 0.004], [-0.012, 0.0052], [0.012, 0.0052], [0.025, 0.004], [0.026, -0.006]]
+    const B = [[-0.026, -0.022], [-0.025, 0.004], [-0.012, 0.0052], [0.012, 0.0052], [0.025, 0.004], [0.026, -0.022]]
     p.push([griglia(n, 5, (i, j) => { const a = -i / n * G, R = lento[i % n] + B[j][1]; return [Math.cos(a) * R, c + B[j][0], Math.sin(a) * R, tinta(0x24262b, 0x6d6a66, (j === 0 || j === 5 ? 0.1 : 0.05) + 0.35 * dolce(nube(i / n * 24, c * 7, 24), 0.55, 0.95))] }), null])
     // la fibbia a cricchetto: piastra, culla col rullo, leva piegata, coda della cinghia che pende
     const b = 1.28, R = R0(b) + 0.008, q = (g, t, r, dy = 0, dt = 0) => [g, t, Math.cos(b) * r + Math.sin(b) * dt, c + dy, Math.sin(b) * r - Math.cos(b) * dt, 0, PI / 2 - b]
