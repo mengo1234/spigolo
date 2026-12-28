@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { arrotondaLabbra } from './labbra.js'
+import { chiusuraPalpebre } from './palpebre.js'
 import { profiloViso } from './profilo-viso.js'
 import { arcate } from './arcate.js'
 import { cappelloDialogo } from './berretti.js'
@@ -111,6 +112,7 @@ function testa(chi, da, dialogo = false) {
     P.setXYZ(i, q.x, q.y, q.z)
   }
   g.morphTargetsRelative = true; g.morphAttributes = { position: T.map((t) => new THREE.BufferAttribute(t, 3)) }
+  if (chi.id === 'gioca:tu' || chi.id === 'gioca:maestro') chiusuraPalpebre(g, MOSSE.palpebre)
   if (dialogo) { profiloViso(g); arrotondaLabbra(g) }
   g.computeBoundingSphere()
   GEO.set(chi.id, g); return g
