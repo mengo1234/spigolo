@@ -295,7 +295,7 @@ async function partenza() {
     await new Promise((r) => setTimeout(r, 30))
     if (S !== mia) return
   }
-  if (R) { sipario = 240; document.body.classList.add('sipario') } // i primi fotogrammi, dove la scheda grafica riceve tutto, si fanno dietro al caricamento
+  if (R) { segno(true); sipario = 240; document.body.classList.add('sipario') } // i primi fotogrammi, dove la scheda grafica riceve tutto, si fanno dietro al caricamento
   suono.nota(1046, 0.35); schermo('sci'); if (io.ritardo && !S.demo) prova.metti(true); scritti.clear(); contaMonete(); $('lezN').textContent = S.demo ? 'Demo' : L.nome
   document.body.classList.toggle('profilo', L.tipo === 'profilo'); document.body.classList.toggle('gara', L.tipo === 'gara'); $('specchio').style.display = S.demo ? 'none' : ''
   S.m = S.fluida = null; $('punti').textContent = '0'
@@ -503,13 +503,16 @@ function scegliMeta() {
 }
 const ritmo = new Ritmo(), opzioni = new Impostazioni({ inPista: () => !!S, io, salva, suono, voce, comandi, ritmo, fps, prova, scena: () => scena, sangue: (si) => racines?.then((R) => R.extra.azione.sanguina(si)).catch(() => {}), camera: () => { if (S && !S.demo && posa.flusso) { posa.spegni(); posa.accendi(io.lato).then(() => posa.prepara()).catch((e) => intoppo(e, S.lezione)) } } })
 opzioni.applica()
+// Un segno mentre si entra: se alla prossima apertura c'è ancora, la pagina era caduta (lo legge index.html)
+function segno(si) { try { si === true ? localStorage.setItem('spigolo-entrava', '1') : localStorage.removeItem('spigolo-entrava') } catch {} }
+addEventListener('pagehide', segno)
 let prima = 0, lento = 1, sipario = 0, apriSipario = null
 function ciclo(t) {
   requestAnimationFrame(ciclo)
   if (!ritmo.tocca(t, !!scena && !scena.macchina.telefono && !posa.attiva, scena?.crono.ms)) return
   if (sipario) { // prima la scheda grafica si prepara a gioco fermo, poi il gioco parte e dopo qualche fotogramma si apre
     const via = document.body.dataset.schermo !== 'sci', pronta = scena?.guardia.libera
-    if (apriSipario && (via || !--sipario || (sipario < 236 && pronta))) { apriSipario(); apriSipario = null; sipario = 90 } else if (!apriSipario && (via || !--sipario || (sipario < 84 && pronta))) { sipario = 0; document.body.classList.remove('sipario') }
+    if (apriSipario && (via || !--sipario || (sipario < 236 && pronta))) { apriSipario(); apriSipario = null; sipario = 90 } else if (!apriSipario && (via || !--sipario || (sipario < 84 && pronta))) { sipario = 0; document.body.classList.remove('sipario'); setTimeout(segno, 20000) }
   }
   fps.passo(t)
   const vero = limita((t - prima) / 1000, 0.001, 0.1); lento += ((S?.leva && S.fase === 'scia' ? trick.lento : 1) - lento) * (1 - Math.exp(-vero / 0.07)); const dt = vero * (S?.giro ? Math.min(lento, S.R.extra.azione.tempo) : lento); prima = t // mirando il tempo va un po' più piano
@@ -710,6 +713,12 @@ function termina() {
 }
 
 // ───────── Avvio
+if ('serviceWorker' in navigator && import.meta.env.PROD && navigator.serviceWorker.controller) { // versione nuova pronta mentre si guarda la copertina: si passa subito a quella
+  const W = navigator.serviceWorker, fermo = () => document.body.dataset.schermo === 'casa' && !S; let chiesto = false
+  const passa = (w) => { if (w && fermo()) { chiesto = true; w.postMessage('ora') } }
+  W.addEventListener('controllerchange', () => { if (chiesto && fermo()) location.reload() })
+  W.getRegistration().then((r) => { if (!r) return; passa(r.waiting); const segui = (w) => w?.addEventListener('statechange', () => { if (w.state === 'installed') passa(w) }); segui(r.installing); r.addEventListener('updatefound', () => segui(r.installing)) }).catch(() => {})
+}
 casa(); if (window.tocco) entra() // il tasto toccato mentre il gioco arrivava
 await Promise.race([document.fonts.load('700 40px "Barlow Condensed"'), new Promise((r) => setTimeout(r, 1500))]) // le scritte nella scena vogliono il carattere
 await new Promise((r) => setTimeout(r, 60))
