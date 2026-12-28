@@ -71,6 +71,7 @@ export class Sagome {
     libero ||= !this.dentro(d.x, d.z, margine)
     if (x0 !== null && (!libero || Math.hypot(d.x - x0, d.z - z0) > 0.4) && !this.dentro(x0, z0, 0)) { d.x = x0; d.z = z0; return true }
     for (let r = 0.4; r < 12 && !libero; r += 0.4) for (let a = 0; a < 16 && !libero; a++) { const X = x + Math.cos(a * 0.3927) * r, Z = z + Math.sin(a * 0.3927) * r; if (!this.dentro(X, Z, margine)) { d.x = X; d.z = Z; libero = true } } // in mezzo a un mucchio: il primo posto libero
+    if (x0 !== null) { const a = d.x - x0, b = d.z - z0, l = Math.hypot(a, b); if (l > 0.5) { d.x = x0 + a / l * 0.5; d.z = z0 + b / l * 0.5 } } // ci si scivola, in qualche fotogramma, senza sparire da una parte all'altra
     return true
   }
   /** La camera non finisce nella pietra, e fra lei e chi guarda non ce n'è: se serve si alza. */
