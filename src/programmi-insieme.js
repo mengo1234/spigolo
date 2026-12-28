@@ -1,0 +1,77 @@
+// Più programmi della scheda grafica cuciti in uno solo: ognuno resta scritto com'era, coi nomi suoi, e un numero (`qualeProgramma`) dice quale gira. Quello che disegna è identico.
+// Serve su Mac: Chrome (ANGLE, mtl_pipeline_cache.h) tiene pronte meno di 96 condutture; a un fotogramma che ne chiede di più le rifà tutte ogni volta (misurato: la stazione da 30 a 9 fotogrammi al secondo).
+// Qui c'è solo il testo, senza scheda grafica: si prova con node prove/programmi-insieme.mjs. Chi lo usa mentre si gioca è src/fusione.js.
+//   leggi(vertici, punti) → il programma senza i rami spenti, e che cosa dichiara · cuci([letti]) → { v, f, nomi } un programma solo
+const PAROLE = new Set(`attribute const uniform varying layout centroid flat smooth break continue do for while switch case default if else in out inout float int void bool true false invariant discard return struct precision lowp mediump highp
+mat2 mat3 mat4 mat2x2 mat2x3 mat2x4 mat3x2 mat3x3 mat3x4 mat4x2 mat4x3 mat4x4 vec2 vec3 vec4 ivec2 ivec3 ivec4 bvec2 bvec3 bvec4 uint uvec2 uvec3 uvec4 sampler2D sampler3D samplerCube sampler2DShadow samplerCubeShadow sampler2DArray sampler2DArrayShadow isampler2D isampler3D isamplerCube isampler2DArray usampler2D usampler3D usamplerCube usampler2DArray location std140
+radians degrees sin cos tan asin acos atan sinh cosh tanh asinh acosh atanh pow exp log exp2 log2 sqrt inversesqrt abs sign floor trunc round roundEven ceil fract mod modf min max clamp mix step smoothstep isnan isinf floatBitsToInt floatBitsToUint intBitsToFloat uintBitsToFloat packSnorm2x16 unpackSnorm2x16 packUnorm2x16 unpackUnorm2x16 packHalf2x16 unpackHalf2x16
+length distance dot cross normalize faceforward reflect refract matrixCompMult outerProduct transpose determinant inverse lessThan lessThanEqual greaterThan greaterThanEqual equal notEqual any all not
+textureSize texture textureProj textureLod textureOffset texelFetch texelFetchOffset textureProjOffset textureLodOffset textureProjLod textureProjLodOffset textureGrad textureGradOffset textureProjGrad textureProjGradOffset dFdx dFdy fwidth
+texture2D textureCube texture2DProj texture2DLodEXT texture2DProjLodEXT textureCubeLodEXT texture2DGradEXT texture2DProjGradEXT textureCubeGradEXT pc_fragColor define undef ifdef ifndef endif elif error pragma line version extension defined`.split(/\s+/))
+const PEZZI = /\d+\.?\d*(?:[eE][+-]?\d+)?[uUfF]?|\.\d+(?:[eE][+-]?\d+)?[fF]?|[A-Za-z_]\w*|\s+|[^\w\s]/g, NOME = /^[A-Za-z_]/, fissa = (t) => PAROLE.has(t) || t.startsWith('gl_') || t.startsWith('GL_') || t.startsWith('__')
+
+/** Toglie commenti e rami spenti (#if, #ifdef): quello che resta è quello che la scheda compila davvero. I #define restano. */
+export function accesi(testo) {
+  const D = new Map([['GL_ES', '1'], ['__VERSION__', '300'], ['GL_FRAGMENT_PRECISION_HIGH', '1']]), out = [], pila = []
+  const valore = (e) => {
+    let s = e.replace(/\bdefined\s*(?:\(\s*(\w+)\s*\)|(\w+))/g, (_, a, b) => (D.has(a ?? b) ? ' 1 ' : ' 0 '))
+    for (let i = 0; i < 12 && /[A-Za-z_]\w*/.test(s); i++) s = s.replace(/[A-Za-z_]\w*/g, (n) => { const v = D.get(n); return v === undefined ? '0' : v === '' ? '1' : `(${v})` })
+    if (!/^[\d\s()+\-*/%<>=!&|.]*$/.test(s)) throw new Error('condizione che non so leggere: ' + e)
+    return !!Function(`return (${s})`)()
+  }
+  for (const riga of testo.replace(/\r/g, '').replace(/\\\n/g, ' ').replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, '').split('\n')) {
+    const m = riga.match(/^\s*#\s*(\w+)\s*(.*?)\s*$/), vivo = pila.every((q) => q.ora)
+    if (!m) { if (vivo && riga.trim()) out.push(riga); continue }
+    const [, che, e] = m
+    if (che === 'ifdef' || che === 'ifndef' || che === 'if') { const si = vivo && (che === 'if' ? valore(e) : D.has(e.split(/\s/)[0]) === (che === 'ifdef')); pila.push({ ora: si, fatto: si || !vivo }) }
+    else if (che === 'elif') { const q = pila.at(-1); q.ora = false; if (!q.fatto && valore(e)) q.ora = q.fatto = true }
+    else if (che === 'else') { const q = pila.at(-1); q.ora = !q.fatto; q.fatto = true }
+    else if (che === 'endif') pila.pop()
+    else if (vivo) { if (che === 'define') { const d = e.match(/^(\w+)(\([^)]*\))?\s*(.*)$/); if (!d[2]) D.set(d[1], d[3]); else D.set(d[1], '0') } else if (che === 'undef') D.delete(e); if (che !== 'line') out.push(`#${che} ${e}`) }
+  }
+  if (pila.length) throw new Error('#if senza fine'); return out.join('\n')
+}
+
+// Dichiarazioni in cima al programma che i cuciti possono avere in comune: attributi, quello che passa dai vertici ai punti, immagini.
+const DICHIARA = (che) => new RegExp(`(^|[;}\\n])([ \\t]*)((?:(?:flat|smooth|centroid|highp|mediump|lowp)\\s+)*)${che}\\s+((?:(?:highp|mediump|lowp)\\s+)?)(\\w+)\\s+([^;(){}]+);`, 'g')
+function dichiarati(testo, che, soloTipo) {
+  const M = new Map(); let t = testo, m
+  const re = DICHIARA(che), via = []
+  while ((m = re.exec(t))) { const [tutto, prima, , qual, prec, tipo, nomi] = m; re.lastIndex = m.index + tutto.length - 1; if (soloTipo && !soloTipo.test(tipo)) continue; for (const n of nomi.split(',')) { const q = n.trim().match(/^(\w+)\s*(\[[^\]]*\])?$/); if (!q) throw new Error('dichiarazione che non so leggere: ' + tutto.trim()); M.set(q[1], `${qual.replace(/\s+/g, ' ')}@ ${prec}${tipo} ${q[1]}${(q[2] ?? '').replace(/\s/g, '')}`) } via.push([m.index + prima.length, m.index + tutto.length]) }
+  for (const [a, b] of via.reverse()) t = t.slice(0, a) + t.slice(b); return [t, M]
+}
+/** Vertici e punti come li manda three.js. */
+export function leggi(vertici, punti) {
+  let v = accesi(vertici), f = accesi(punti); const est = new Set(), pulito = (t) => t.replace(/^#version[^\n]*\n?/gm, '').replace(/^#extension[^\n]*\n?/gm, (r) => { est.add(r.trim()); return '' }).replace(/^#define (?:attribute|varying)\s[^\n]*\n?/gm, '').replace(/layout\s*\(\s*location\s*=\s*0\s*\)\s*out\s+(?:highp\s+)?vec4\s+pc_fragColor\s*;/g, '')
+  if (!/pc_fragColor/.test(f)) throw new Error('non scrive in pc_fragColor'); v = pulito(v); f = pulito(f); if (/\blayout\b/.test(v + f)) throw new Error('ha un layout suo')
+  let A, V, W, S, Z;[v, A] = dichiarati(v, '(?:attribute|in)');[v, V] = dichiarati(v, '(?:varying|out)');[f, W] = dichiarati(f, '(?:varying|in)'); for (const [n, d] of W) if (!V.has(n)) V.set(n, d); else if (V.get(n).replace(/\b(highp|mediump|lowp)\s+/g, '') !== d.replace(/\b(highp|mediump|lowp)\s+/g, '')) throw new Error('passa in due modi: ' + n)
+  ;[v, S] = dichiarati(v, 'uniform', /sampler/);[f, Z] = dichiarati(f, 'uniform', /sampler/)
+  return { v, f, attributi: A, passa: V, immaginiV: S, immaginiF: Z, est, butta: /\bdiscard\b/.test(f), fondo: /\bgl_FragDepth\b/.test(f) }
+}
+/** Tutti i nomi suoi prendono un marchio; quelli in comune no. */
+export function marca(testo, k, comuni) {
+  const T = testo.match(PEZZI), strutture = new Set(); let out = '', prima = '', dentro = 0, attesa = false
+  for (const t of T) {
+    if (NOME.test(t)) {
+      if (attesa === 'nome') { strutture.add(t); attesa = 'graffa' }
+      if (t === 'struct') attesa = 'nome'
+      const campo = prima === '.' || (dentro && !strutture.has(t) && attesa === false && t !== t.toUpperCase())
+      out += fissa(t) || campo || comuni.has(t) ? t : `${t}zq${k}`
+    } else { out += t; if (t === '{') { if (attesa) { dentro = 1; attesa = false } else if (dentro) dentro++ } else if (t === '}' && dentro) dentro-- }
+    if (!/^\s/.test(t)) prima = t
+  }
+  return out
+}
+const messi = (L, che) => [...L].map((d) => d.replace('@', che) + ';').join('\n')
+/** Un programma solo da due o più letti. `nomi[k](n)` dice come si chiama nel cucito la variabile n del programma k. */
+export function cuci(L) {
+  const unisci = (che) => { const M = new Map(), storti = new Set(); for (const p of L) for (const [n, d] of p[che]) if (!M.has(n)) M.set(n, d); else if (M.get(n) !== d) storti.add(n); return [M, storti] }
+  const [A, a0] = unisci('attributi'), [V, v0] = unisci('passa'), [IV, i0] = unisci('immaginiV'), [IF, i1] = unisci('immaginiF')
+  if (a0.size) throw new Error('attributi diversi: ' + [...a0]); if (v0.size) throw new Error('passaggi diversi: ' + [...v0]); if (i0.size || i1.size) throw new Error('immagini diverse: ' + [...i0, ...i1])
+  for (const [n, d] of IV) if (IF.has(n) && IF.get(n) !== d) throw new Error('immagini diverse: ' + n)
+  const est = [...new Set(L.flatMap((p) => [...p.est]))].join('\n'), base = '#version 300 es\n' + est + '\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp samplerCube;\nprecision highp sampler3D;\nprecision highp sampler2DArray;\nprecision highp sampler2DShadow;\nprecision highp samplerCubeShadow;\nprecision highp sampler2DArrayShadow;\nprecision highp isampler2D;\nprecision highp usampler2D;\nuniform highp int qualeProgramma;\n'
+  const fine = `\nvoid main() { ${L.map((_, k) => `${k ? 'else ' : ''}${k < L.length - 1 ? `if ( qualeProgramma == ${k} ) ` : ''}mainzq${k}();`).join(' ')} }\n`
+  const corpo = (che) => L.map((p, k) => { const V = che === 'v', c = new Set([...p.passa.keys(), ...(V ? [...p.attributi.keys(), ...p.immaginiV.keys()] : p.immaginiF.keys())]); return marca(p[che], k, c) }).join('\n')
+  const v = `${base}${messi(A.values(), 'in')}\n${messi(V.values(), 'out')}\n${messi(IV.values(), 'uniform')}\n${corpo('v')}${fine}`, f = `${base}layout(location = 0) out highp vec4 pc_fragColor;\n${messi(V.values(), 'in')}\n${messi(IF.values(), 'uniform')}\n${corpo('f')}${fine}`
+  return { v, f, attributi: A, immagini: new Map([...IV, ...IF]), quanteF: IF.size, quantiPassa: V.size, nome: (k, n) => { const b = n.match(/^\w+/)[0]; return L[k].immaginiF.has(b) || L[k].immaginiV.has(b) ? n : `${b}zq${k}${n.slice(b.length)}` } }
+}

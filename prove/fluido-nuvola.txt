@@ -1,9 +1,9 @@
-# quanto pesa davvero passare il limite dei programmi pronti: a immagine minuscola (solo processore) e a quella vera, sette volte a testa
+# i programmi cuciti insieme: quanto si guadagna, e se l'immagine è uguale
 G="node prove/giro-fluido.mjs"; export PORTA=5410
 case $GRUPPO in
-1) MISURA=320x180 LIVELLO=alta POSTI=bosco,saxner,stazione,seggiovia $G taglio x;;
-2) MISURA=320x180 LIVELLO=media POSTI=bosco,saxner,stazione,festa $G taglio x;;
-3) MISURA=1920x1080 LIVELLO=media SU=prestazioni POSTI=bosco,saxner,stazione,festa $G taglio x;;
-4) LIVELLO=alta SU=prestazioni POSTI=bosco,saxner,stazione,festa $G taglio x;;
+1) MISURA=320x180 LIVELLO=alta POSTI=bosco,stazione $G fusione x;;
+2) LIVELLO=alta SU=prestazioni POSTI=stazione,saxner $G fusione x;;
+3) LIVELLO=media SU=prestazioni POSTI=bosco,seggiovia $G fusione x;;
+4) LIVELLO=alta SU=prestazioni POSTI=festa,veloce $G fusione x;;
 esac
-# taglio corretto: i programmi tolti non disegnano nemmeno una volta
+grep -iE "error|warn|pageerror" prove/uscite/fluido/*.log | head -20 | cut -c1-300 | sed 's/^/■ log /'
