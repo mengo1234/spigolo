@@ -2,7 +2,7 @@
 
 Indice generato con `node strumenti/censimento-3d.mjs`. Valutazioni in `diario/voti-3d.json` e `diario/voti-giro26.json`.
 
-**317 di 1436 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
+**322 di 1443 modelli, parti e varianti esaminati.** Il trattino indica una verifica ancora da fare. Si contano anche componenti, varianti e impronte del paese. Un edificio può essere riposizionato o escluso dal gioco per lasciare libera la pista.
 
 Sono collegati 68 file pubblici di geometria e dati. Il gioco costruisce anche oggetti da codice. Le fonti accanto a ogni voce riuniscono descrizione, geometria e versioni da vicino. Una variante con geometria propria ha una voce distinta. Repliche, tinte e suddivisioni per materiale restano nella stessa voce.
 
@@ -172,6 +172,8 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 | in mano | bastoncini0 | [persone-cose.js](../src/persone-cose.js) · [rastrelliera-vicina.js](../src/rastrelliera-vicina.js) · [sci-fermi.js](../src/sci-fermi.js) · [appoggio-rastrelliera.js](../src/appoggio-rastrelliera.js) | 8 | 8 | [Colori del paio su costole, fasce e rotella. I lacci sono ancora immobili.](../prove/fogli/recupero-rastrelliera.jpg) |
 | in mano | bastoncini1 | [persone-cose.js](../src/persone-cose.js) · [rastrelliera-vicina.js](../src/rastrelliera-vicina.js) · [sci-fermi.js](../src/sci-fermi.js) · [appoggio-rastrelliera.js](../src/appoggio-rastrelliera.js) | 8 | 8 | [Colori del paio su costole, fasce e rotella. I lacci sono ancora immobili.](../prove/fogli/recupero-rastrelliera.jpg) |
 | in mano | bastoncini2 | [persone-cose.js](../src/persone-cose.js) · [rastrelliera-vicina.js](../src/rastrelliera-vicina.js) · [sci-fermi.js](../src/sci-fermi.js) · [appoggio-rastrelliera.js](../src/appoggio-rastrelliera.js) | 8 | 8 | [Colori del paio su costole, fasce e rotella. I lacci sono ancora immobili.](../prove/fogli/recupero-rastrelliera.jpg) |
+| in mano | racchetta0 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
+| in mano | racchetta1 | [persone-cose.js](../src/persone-cose.js) | — | — | — |
 | in mano | slitta | [persone-cose.js](../src/persone-cose.js) · [accessori-vicini.js](../src/accessori-vicini.js) | 5 | 8 | [Due manici forati e fondo nervato. Manca la neve nella seduta.](../prove/fogli/codex-slitta-guanti1.jpg) |
 | in mano | magnum | [persone-cose.js](../src/persone-cose.js) · [calici-vicini.js](../src/calici-vicini.js) | 4 | 8 | [Etichetta incurvata, vetro scuro e collo con capsula pieghettata.](../prove/fogli/codex-vassoio.jpg) |
 | in mano | coperta | [persone-cose.js](../src/persone-cose.js) · [tessili.js](../src/tessili.js) · [gesto-coperta.js](../src/gesto-coperta.js) | 4 | 8 | [Orlo jacquard e frange a piccoli gruppi seguono il drappeggio.](../prove/fogli/codex-tessili.jpg) |
@@ -1513,6 +1515,9 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
+| paese | insegne degli alberghi | [case-segni.js](../src/case-segni.js) | 4 | 8.5 | [Tutte leggibili di giorno e di sera, sul balcone o sulla torretta. Prima alcune erano nascoste o scure su scuro.](../prove/fogli/rifugi-alberghi-da-vicino.jpg) |
+| rifugi | massi Edelweiss | [edelweiss.js](../src/edelweiss.js) | 3 | 8 | [Massi spaccati con gli strati e la neve che segue il sasso. Prima plastilina.](../prove/fogli/rifugi-alberghi-da-vicino.jpg) |
+| strade | piazzale del passo | [strade.js](../src/strade.js) · [ciglio.js](../src/ciglio.js) | 3 | 8 | [Asfalto bagnato, neve battuta e ghiaino. Il bordo della strada resta un po' dritto.](../prove/fogli/rifugi-alberghi-da-vicino.jpg) |
 | rifugi | Flecknerhütte fuori | [rifugi-veri.js](../src/rifugi-veri.js) | 6 | 8.5 | [Casa bassa e larga, veranda di assi grigie, terrazza a ponente come dal satellite. Stimati i lati nord ed est.](../prove/fogli/rifugi-dic-6-fleckner-prima-dopo.jpg) |
 | rifugi | Jaufenalm fuori | [rifugi-veri.js](../src/rifugi-veri.js) | 6.5 | 8.5 | [Terrazza dritta lungo il frontone, fienile a mezzogiorno, ripiano col muretto e uscita libera. Stimato il lato nord.](../prove/fogli/rifugi-dic-7-jaufen-prima-dopo.jpg) |
 | rifugi | Edelweisshütte fuori | [edelweiss.js](../src/edelweiss.js) | 5 | 9 | [Ponte di larice a ventaglio, vetrate piegate, terrazza bassa, passerella e portale come dal satellite. Stimati i sostegni e il posto esatto del portale.](../prove/fogli/rifugi-dic-8-edelweiss-prima-dopo.jpg) |
@@ -1544,6 +1549,8 @@ Per le foto di studio la base è `2a2b8a8`. Gli oggetti della pista sono stati r
 
 | Tipo | Modello | Fonte | Prima | Dopo | Verifica |
 |---|---|---|---:|---:|---|
+| stazioni di sera | luci | [stazioni.js](../src/stazioni.js) · [luce.js](../src/luce.js) · [arredo.js](../src/arredo.js) | 6 | 9 | [Le lampade illuminano davvero imbarchi, garitte, rimesse e salone. Nessuna fa ombre proprie.](../prove/fogli/stazioni-di-sera.jpg) |
+| stazioni di sera | tabellone e cartina | [cartelli.js](../src/cartelli.js) · [sostanze.js](../src/sostanze.js) · [stazioni.js](../src/stazioni.js) | 5 | 9 | [Il tabellone a led resta acceso e non riflette la luna; plafoniera sulla cartina.](../prove/fogli/stazioni-di-sera.jpg) |
 | stazione | finestre-nastro | [stazioni.js](../src/stazioni.js) | 3 | 8 | [Vetro scuro con telaio, ante e davanzale al posto dei riquadri bianchi](../prove/fogli/rifugi-26-stazione-finestre.jpg) |
 | bosco | posizioni | [alberi.dat](../public/racines/alberi.dat) · [aperto.js](../src/aperto.js) | 3 | 9 | [Ogni albero dove sta davvero: rilievo laser della Provincia e foto aerea 2023. Le specie restano decise dalla quota.](../prove/fogli/rifugi-27-alberi-montagna.jpg) |
 | piste | tracciati | [mappa.json](../public/racines/mappa.json) · [aperto.js](../src/aperto.js) | 5 | 8 | [Nel bosco centro e larghezza seguono il corridoio vero. Sui prati alti resta la larghezza fissa.](../prove/fogli/rifugi-28-piste-vere.jpg) |
