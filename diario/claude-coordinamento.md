@@ -32,3 +32,4 @@ Voto da 1 a 10. Il voto dopo lo dà chi non ha fatto la modifica. Sotto 9 il lav
 - Agenti della sessione di regia, ognuno in una copia dedicata: prossimita, stazioni, bivio.
 - Chat separate ancora da aprire, in attesa che Fabio confermi la fiducia nel repository nell'app: cadute, aereo, audio, schermo, trama. Fino ad allora quei file sono prenotati ma nessuno li sta modificando.
 - Collaudo: parte alla prima consegna.
+- Aggiornamento: fiducia confermata da Fabio. Partite come chat separate cadute, aereo, audio, schermo e trama, ognuna in una copia propria. Prossimita, stazioni e bivio proseguono come agenti della regia.
