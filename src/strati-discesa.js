@@ -28,7 +28,8 @@ class Strato {
   }
   /** x volume, k quanto in fretta, passo: la velocità della traccia (gli strappi si infittiscono con gli sci). */
   vai(x, k = 0.06, passo = 1) {
-    const t = this.c.currentTime; this.livello = x; this.g.gain.setTargetAtTime(x, t, k)
+    const t = this.c.currentTime, prima = this.livello; if (x < SUONA && prima < SUONA) return // muto e resta muto: nessun comando all'audio
+    if (Math.abs(x - prima) > 0.012 * prima || x < SUONA) { this.livello = x; this.g.gain.setTargetAtTime(x, t, k) } // sotto un decimo di dB non si sente
     if (Math.abs(passo - this.passo) > 0.02) { this.passo = passo; for (const q of this.vive) q.s.playbackRate.setTargetAtTime(passo * q.suo, t, 0.08) }
     if (x > SUONA && t > this.fino - 0.35) this.pezzo(t)
   }
@@ -43,7 +44,7 @@ class Strato {
 export class StratiDiscesa {
   /** g: il canale degli effetti. */
   constructor(c, g) {
-    this.c = c; this.strada = Math.random() * 500; this.prima = c.currentTime; this.carico = 0
+    this.c = c; this.strada = Math.random() * 500; this.prima = c.currentTime; this.carico = 0; this.detto = new Map(); this.sentito = -1; this.grattava = 0
     const A = traccia(c, 6, 24000, aria), C = traccia(c, 6, c.sampleRate, cristalli), S = traccia(c, 6, 24000, strappi), lato = this.lato = c.createStereoPanner(); lato.connect(g) // la lamina si sente dalla parte in cui curvi
     // due orecchie, due venti: ognuno con le sue raffiche
     this.vento = [-0.75, 0.75].map((p) => new Strato(c, A, [['lowpass', 400, 0.3]], g, p))
@@ -61,20 +62,22 @@ export class StratiDiscesa {
     const q = Math.min(1, v / 18), Q = limita(v / 28), su = d?.aria ? 0 : 1, fr = d?.fresca ?? 0, gelo = d?.gelo ?? 0, T = d?.attrezzo === 'tavola' ? 1 : 0
     const gratta = limita(Math.max(sbando, Math.abs(d?.derapata ?? 0), 0.4 * (d?.spazza ?? 0))), e = Math.min(1, Math.abs(spigolo) / 55), inciso = liscio(e) * (1 - gratta), va = Math.min(1, v / 7)
     this.carico += (limita(v * Math.abs(d?.giro ?? 0) / 9.81, 0, 1.6) - this.carico) * (1 - Math.exp(-dt * 9)); const G = this.carico * su
+    // l'orecchio non segue 60 ritocchi al secondo: ne bastano una trentina, ma una sterzata si sente subito
+    if (t - this.sentito < 0.024 && t >= this.sentito && Math.abs(gratta - this.grattava) < 0.08) return; this.sentito = t; this.grattava = gratta
     const s = this.strada, grana = 1 + 0.2 * mosso(s / 2.3) + 0.14 * mosso(s / 0.55 + 90) // la pista non è liscia: la trama la decide la strada fatta, non l'orologio
-    const f = (p, x, k) => p.setTargetAtTime(x, t, k)
+    const f = (p, x, k) => { const y = this.detto.get(p); if (y !== undefined && Math.abs(x - y) < (p === this.lato.pan ? 0.01 : 0.012 * y)) return; this.detto.set(p, x); p.setTargetAtTime(x, t, k) }, tono = (S, x, k) => { if (S.livello > SUONA) f(S.k.frequency, x, k) }
     this.vento.forEach((V, i) => {
       const r = 1 + (0.12 + 0.24 * Q) * mosso(t * 0.7 + i * 333) + (0.05 + 0.22 * Q) * mosso(t * (3 + 4 * Q) + i * 517) // l'aria sbatte sulle orecchie, più in fretta quando corri
-      V.vai(((0.026 + 0.38 * Q ** 1.7) * (su ? 1 : 1.3) + 0.015 * brezza + 0.1 * folata) * r, 0.09); f(V.k.frequency, (240 + 900 * Q + 260 * folata) * (0.7 + 0.3 * r), 0.12)
+      V.vai(((0.026 + 0.38 * Q ** 1.7) * (su ? 1 : 1.3) + 0.015 * brezza + 0.1 * folata) * r, 0.09); tono(V, (240 + 900 * Q + 260 * folata) * (0.7 + 0.3 * r), 0.12)
     })
-    this.fischio.vai(0.16 * Q ** 2.4 * (1 + 0.35 * mosso(t * 1.3 + 40)), 0.15); f(this.fischio.k.frequency, 900 + 900 * Q + 160 * mosso(t * 0.9 + 70), 0.2)
+    this.fischio.vai(0.16 * Q ** 2.4 * (1 + 0.35 * mosso(t * 1.3 + 40)), 0.15); tono(this.fischio, 900 + 900 * Q + 160 * mosso(t * 0.9 + 70), 0.2)
     const ritmo = 0.82 + 0.36 * q
-    for (const N of this.neve) { N.vai(su * va * (0.066 + 0.15 * q) * (1 - 0.8 * fr) * (1 - 0.35 * gratta) * grana, 0.03, ritmo); f(N.k.frequency, (T ? 800 : 1250) + 900 * q + 1300 * gelo, 0.1) }
-    this.lama.vai(su * inciso * va * (0.12 + 0.31 * q) * (0.65 + 0.45 * G) * (1 - 0.8 * fr) * grana, 0.04, ritmo); f(this.lama.k.frequency, (T ? 1300 : 2100) + 1200 * e + 700 * q + 900 * gelo, 0.07)
-    this.corpo.vai(su * inciso * va * 0.34 * G * (1 - 0.5 * fr), 0.07); f(this.corpo.k.frequency, (T ? 150 : 200) + 90 * q + 60 * G, 0.1)
-    this.raschia.vai(su * va * (gratta * (0.36 + 0.76 * q) + 0.24 * gelo * inciso) * (1 + 0.35 * gelo) * (1 - 0.8 * fr) * grana, 0.02, 0.6 + 0.75 * q); f(this.raschia.k.frequency, (T ? 1350 - 520 * gratta : 2200 - 900 * gratta) * (1 + 0.6 * gelo), 0.07)
-    this.farina.vai(su * fr * va * (0.13 + 0.2 * q + 0.13 * G + 0.1 * limita(d?.affondo ?? 0)) * (1 + 0.8 * (grana - 1)), 0.08); f(this.farina.k.frequency, 340 + 520 * q, 0.1); this.pulviscolo.vai(su * fr * va * (0.02 + 0.055 * q + 0.03 * G) * grana, 0.08, 0.8)
-    this.cassa.vai(T * su * va * (gratta * (0.36 + 0.66 * q) + 0.12 * q) * (1 - 0.8 * fr) * grana, 0.04, 0.6 + 0.6 * q); f(this.cassa.k.frequency, 170 + 130 * q + 60 * e, 0.1)
+    for (const N of this.neve) { N.vai(su * va * (0.066 + 0.15 * q) * (1 - 0.8 * fr) * (1 - 0.35 * gratta) * grana, 0.03, ritmo); tono(N, (T ? 800 : 1250) + 900 * q + 1300 * gelo, 0.1) }
+    this.lama.vai(su * inciso * va * (0.12 + 0.31 * q) * (0.65 + 0.45 * G) * (1 - 0.8 * fr) * grana, 0.04, ritmo); tono(this.lama, (T ? 1300 : 2100) + 1200 * e + 700 * q + 900 * gelo, 0.07)
+    this.corpo.vai(su * inciso * va * 0.34 * G * (1 - 0.5 * fr), 0.07); tono(this.corpo, (T ? 150 : 200) + 90 * q + 60 * G, 0.1)
+    this.raschia.vai(su * va * (gratta * (0.36 + 0.76 * q) + 0.24 * gelo * inciso) * (1 + 0.35 * gelo) * (1 - 0.8 * fr) * grana, 0.02, 0.6 + 0.75 * q); tono(this.raschia, (T ? 1350 - 520 * gratta : 2200 - 900 * gratta) * (1 + 0.6 * gelo), 0.07)
+    this.farina.vai(su * fr * va * (0.13 + 0.2 * q + 0.13 * G + 0.1 * limita(d?.affondo ?? 0)) * (1 + 0.8 * (grana - 1)), 0.08); tono(this.farina, 340 + 520 * q, 0.1); this.pulviscolo.vai(su * fr * va * (0.02 + 0.055 * q + 0.03 * G) * grana, 0.08, 0.8)
+    this.cassa.vai(T * su * va * (gratta * (0.36 + 0.66 * q) + 0.12 * q) * (1 - 0.8 * fr) * grana, 0.04, 0.6 + 0.6 * q); tono(this.cassa, 170 + 130 * q + 60 * e, 0.1)
     f(this.lato.pan, limita(spigolo / 90, -0.45, 0.45), 0.08)
   }
   ferma() { for (const s of this.tutti) { s.livello = 0; s.g.gain.setTargetAtTime(0, this.c.currentTime, 0.3) } }
