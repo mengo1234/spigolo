@@ -2,7 +2,7 @@
 // Il corpo è fatto di canali (braccia, polsi, dita, busto, testa, peso). Ogni canale sa dove sta, quanto va veloce e quanto accelera, e ogni movimento nuovo
 // parte da lì: un gesto si può interrompere in qualunque istante senza scatti. Il braccio parte per primo, poi avambraccio, polso e dita.
 // I gesti nascono dalle parole (gesti-parola.js) e arrivano sull'accento; chi ascolta risponde; chi aspetta non è mai fermo e mai uguale a chi gli sta accanto.
-import { spartito, punto, leggi, seme as semina } from './gesti-parola.js'
+import { spartito, punto, manca, leggi, seme as semina } from './gesti-parola.js'
 
 const lim = (x, a, b) => Math.min(b, Math.max(a, x)), liscio = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 // ───────── I canali
@@ -174,16 +174,16 @@ export class Gesti {
     this.tiene = tiene; this.lascia = null; this.segna(nome)
   }
   segna(tipo) { this.tipo = tipo; this.fresco = 0 }
-  parla(detto, voce, dt, modo) {
+  parla(detto, voce, dt, modo, accenti = null) {
     const io = this.io, U = this.umore, { u, D } = punto(detto, voce)
     if (detto !== this.detto) { // una battuta nuova: si legge tutta prima di aprire bocca, come fa chi parla
-      this.detto = detto; const s = spartito(detto.testo, D, { energia: lim(io.energia + 0.25 * U.rabbia + 0.15 * U.sorriso - 0.25 * U.triste, 0.1, 1), pausa: 3 - 1.4 * io.energia, sorte: this.a() * 50, rabbia: U.rabbia, triste: U.triste }); this.colpi = s.colpi; this.cenni = s.cenni; this.frasi = s.frasi.slice(1); this.tiene = null; this.altrove = null
+      this.detto = detto; const s = spartito(detto.testo, D, { energia: lim(io.energia + 0.25 * U.rabbia + 0.15 * U.sorriso - 0.25 * U.triste, 0.1, 1), pausa: 3 - 1.4 * io.energia, sorte: this.a() * 50, rabbia: U.rabbia, triste: U.triste }); this.colpi = s.colpi; this.cenni = s.cenni; this.parole = leggi(detto.testo).parole.length; this.frasi = s.frasi.slice(1); this.tiene = null; this.altrove = null
       if (this.riposo === 'conserte' && this.colpi.length && this.a() < 0.7) this.riposo = this.scegli(io.riposi.filter((x) => x !== 'conserte').concat('morbide'))
       if (this.a() < 0.5) this.va('busto', io.busto + this.fra(1, 4), 0.7)
     }
     if (u === null) return
     const c = this.colpi[0]
-    if (c) { const r = (c.u - u) * D; if (r < 0.95) { this.colpi.shift(); this.colpisci(c.senso, c.forza, Math.max(0.52, r), c.tiene, modo) } }
+    if (c) { const r = manca(accenti, c.i, this.parole) ?? (c.u - u) * D; if (r < 0.95) { this.colpi.shift(); this.colpisci(c.senso, c.forza, Math.max(0.52, r), c.tiene, modo) } }
     else if (!this.colpi.length && u > 0.97 && this.tiene !== null) this.tiene = Math.min(this.tiene, u)
     if (this.tiene !== null && u >= this.tiene && this.alzate && this.lascia === null) { const pr = this.colpi[0], r = pr ? (pr.u - u) * D : 9; this.lascia = r < 1.5 ? 'mezza' : 'riposo'; if (r >= 1.1) { if (this.lascia === 'mezza') { for (const l of ['D', 'S']) if (this.libera(l) && (this.alzate === 'due' || l === this.manoMia)) this.forma(l, F.mezza, 0.75) } else this.posa(0, 0.06) } this.corpo({}, 0.8) }
     const n = this.cenni[0]; if (n && (n.u - u) * D < 0.16) { this.cenni.shift(); if (!this.cenniVoce && !this.K.fila.some((e) => e.i === I.su || e.i === I.no)) { this.va('su', this.io.su - 2.6 * n.forza, 0.17); this.K.dopo(I.su, this.io.su, 0.34, 0.19); if (n.forza > 0.75) { this.va('arco', 0.3 * n.forza, 0.16); this.K.dopo(I.arco, 0, 0.5, 0.3) } } }
@@ -284,7 +284,7 @@ export class Gesti {
     else {
       if (this.fisico) { this.fisico = false; this.posa(0.8); this.va('piega', 8, 0.7) }
       const modo = g ? MODI[g.nome] : null, mimo = g && MODI[g.nome] === undefined
-      if (parla) { this.quiete = 0; this.chiesto = 0; if (mimo) { while (this.colpi.length && this.detto === s.detto && this.colpi[0].u < 0.99 && (this.colpi[0].u * s.detto.dura) < s.detto.t + (g.dura - g.t) + 0.5) this.colpi.shift() } const alz = this.alzate; this.parla(s.detto, s.voce, dt, modo); if (mimo) { this.alzate = alz } }
+      if (parla) { this.quiete = 0; this.chiesto = 0; if (mimo) { while (this.colpi.length && this.detto === s.detto && this.colpi[0].u < 0.99 && (this.colpi[0].u * s.detto.dura) < s.detto.t + (g.dura - g.t) + 0.5) this.colpi.shift() } const alz = this.alzate; this.parla(s.detto, s.voce, dt, modo, s.accenti); if (mimo) { this.alzate = alz } }
       else if (this.detto) { this.detto = null; this.colpi = []; this.cenni = []; if (this.alzate && !mimo) { this.posa(0, this.fra(0.12, 0.35)); this.corpo({}, 0.9, 0.1) } this.cambioRiposo = Math.max(this.cambioRiposo, 3); this.prossimo = Math.max(this.prossimo, 1.5) }
       else if (s.riga && !g) { this.quiete = 0; this.quale = 2; this.ascolta(s.riga); this.quale = 0; this.prossimoPeso -= dt; if (this.prossimoPeso < 0) this.sposta() }
       else if (!g) { if (s.forzato && RIPOSI[s.forzato] && this.riposo !== s.forzato) { this.riposo = s.forzato; this.cambioRiposo = 1e9; this.posa(0.9) } else if (!s.forzato && this.cambioRiposo > 1e8) this.cambioRiposo = 0.4; this.quale = 2; this.aspetta(dt, s.tocca); this.quale = 0 }
