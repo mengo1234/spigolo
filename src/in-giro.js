@@ -12,6 +12,7 @@ import { P as POSE } from './figure-azione.js'
 import { vestito } from './folla.js'
 import { Gesti } from './gesti.js'
 import { Pedone } from './a-piedi.js'
+import { ascoltaAPiedi } from './ascolta-a-piedi.js'
 import { Pugni } from './pugni.js'
 import { SciLasciati, disteso } from './sci-lasciati.js'
 import { calpesta } from './sci-fisica.js'
@@ -194,6 +195,7 @@ export class InGiro {
 
   /** Sul corpo: chinarsi a prendere o a raddrizzare, e lo sci in spalla con la mano davanti. */
   sopra(F, p, dt) {
+    ascoltaAPiedi(this,F,p,dt)
     const f = this.fase, k0 = f?.che === 'calza' ? liscio(0, 0.32, f.t) * (1 - liscio(0.6, 0.95, f.t)) : 0, c = f?.che === 'cambio' ? liscio(0, 0.34, f.t) * (1 - liscio(0.5, 0.8, f.t)) : f?.che === 'china' ? liscio(0, 0.34, f.t) : f?.che === 'su' ? 1 - liscio(0, 0.32, f.t) : f?.che === 'raddrizza' ? liscio(0, 0.22, f.t) * (1 - liscio(0.7, 0.95, f.t)) : f?.che === 'tira' ? 0.35 * liscio(0, 0.2, f.t) * (1 - liscio(0.6, 0.95, f.t)) : 0, w = this.mano ? liscio(0, 0.3, f?.che === 'su' ? f.t : 1) : 0
     const ks = f?.che === 'strappa' ? liscio(0, 0.24, f.t) * (1 - liscio(0.32, 0.55, f.t)) : 0; if (ks > 0) for (const s of [-1, 1]) { const i = s < 0 ? 0 : 1; misto(F.m[i], [0.13 * s + F.a[0], F.a[1] + 0.68, F.a[2] - 0.52], ks * 2.6); misto(F.g[i], [0.8 * s, -0.5, 0.1], ks) }
     if (k0 > 0) { F.te[0] += 9 * k0; for (const s of [-1, 1]) { const i = s < 0 ? 0 : 1; misto(F.m[i], [0.15 * s + F.a[0], F.a[1] + 0.74, F.a[2] - 0.05], k0 * 2.6); misto(F.g[i], [0.95 * s, -0.1, -0.3], k0) } }

@@ -17,7 +17,7 @@ const dati = (w,h)=>({data:new Uint8ClampedArray(w*h*4)})
 const ctx = new Proxy({
   measureText:()=>({width:200}), createImageData:dati, getImageData:(x,y,w,h)=>dati(w,h),
 },{get:(o,k)=>o[k]??(()=>ctx)})
-globalThis.document = {createElement:()=>({getContext:()=>ctx})}
+globalThis.document = {createElementNS:()=>({addEventListener(){},removeEventListener(){}}),createElement:()=>({getContext:()=>ctx})}
 const rete = globalThis.fetch
 try {
   globalThis.fetch = async f => new Response(await readFile('public' + f))

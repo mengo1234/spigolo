@@ -1,5 +1,7 @@
 // Le persone del mondo aperto: chi c'è, con quanto dettaglio, cosa fa e come reagisce. Contratto in MONDO_VIVO.md («Persone»).
 // Un gruppo = una festa o una terrazza. Ogni persona ha una riga nella texture delle ossa; i livelli di dettaglio si danno il cambio sfumando.
+import { accogli, invita, tornaAlPosto } from './saluto-arrivo.js'
+import { accosta } from './prendi-posto.js'
 import { calza } from './scarpe-passo.js'
 import { posaSci } from './sci-spalla.js'
 import { posaCoperta } from './gesto-coperta.js'
@@ -207,16 +209,18 @@ export class Persone {
   /** La vita normale: la sua attività, chi arriva da salutare, la strada da fare. */
   vive(p, dt) {
     const { corpo: c, m, gruppo: g, d } = p, t = p.t
-    if (p.rientra > 0) { p.rientra -= dt; const k = 1 - Math.exp(-dt * 6); c.x += (d.x - c.x) * k; c.z += (d.z - c.z) * k; c.y += ((d.y ?? 0) - c.y) * k; c.giro += gira((d.giro ?? 0) - c.giro) * k }
+    const alPosto = p.rientra > 0 && !d.via && !d.recita && d.fa === 'siede'
+    if (!alPosto && p.rientra > 0) { p.rientra -= dt; const k = 1 - Math.exp(-dt * 6); c.x += (d.x - c.x) * k; c.z += (d.z - c.z) * k; c.y += ((d.y ?? 0) - c.y) * k; c.giro += gira((d.giro ?? 0) - c.giro) * k }
     if (p.allarme) { if ((p.allarme.fra -= dt) <= 0) { this.reagisce(p); return this.scappa(p, dt) } }
+    if (alPosto && accosta(p,dt)) return AZIONI.cammina(c,t,m)
     if (d.recita) { p.saluta = 0; d.recita(p, dt, this); return } // chi segue un copione suo (follie.js)
     if (d.via) this.cammina(p, dt); else { c.vx = c.vz = 0 }
     p.riposoSaluto -= dt; p.saluta -= dt; const dx = g.eroe.x - c.x, dz = g.eroe.z - c.z, de = Math.hypot(dx, dz), libero = d.fa !== 'selfie' && !d.via && !m.davanti && d.fa !== 'siede' && d.fa !== 'abbraccio' && d.fa !== 'sdraio' && d.fa !== 'male' && d.fa !== 'scigrappa' && d.fa !== 'fisa' && d.fa !== 'dj' && d.fa !== 'gioca' && d.fa !== 'brinda' && d.fa !== 'angelo' && !d.sul
-    if (libero && de < 5.5 && p.riposoSaluto <= 0 && g.accolti < 4) { p.saluta = 3.2 + (p.seme % 5) * .5; p.riposoSaluto = 26 + p.seme % 13; g.accolti++; g.ultimoSaluto = this.t; m.saluto = m.bicchiere >= 0 || (p.seme % 3 === 0 && p.cose.length) ? 'offre' : p.seme % 2 ? 'saluta' : 'acclama' }
+    if (libero && de < 5.5 && p.riposoSaluto <= 0 && g.accolti < 4) invita(p, this.t)
     if (this.t - (g.ultimoSaluto ?? -99) > 9) g.accolti = 0
     HERO.x = g.eroe.x; HERO.y = g.eroe.y + 1.5; HERO.z = g.eroe.z
-    if (p.saluta > 0) { const meta = Math.atan2(dx, dz); c.giro += gira(meta - c.giro) * Math.min(1, dt * 4); m.verso = HERO; const f = m.fa; m.fa = m.saluto; AZIONI.accoglie(c, t, m); m.fa = f; return }
-    if (!d.via && !d.sul && d.fa !== 'balla') c.giro += gira((d.giro ?? 0) - c.giro) * Math.min(1, dt * 2.5); else if (d.fa === 'balla' && c.giroVoluto !== undefined) c.giro += gira(c.giroVoluto - c.giro) * Math.min(1, dt * 5)
+    if (p.saluta > 0) return accogli(p, dt, HERO)
+    tornaAlPosto(p, dt)
     if (d.fa === 'siede' && m.fa === 'mangia') return gestoTavola(c, t, m)
     if (d.fa === 'siede' && (m.fa === 'beve' || m.fa === 'parla' && m.bicchiere >= 0)) return gestoSorso(c, t, m, p)
     if (d.fa === 'selfie') return fotoRicordo(c, this.t, m)
