@@ -57,13 +57,41 @@ export function ciuffo(peli, O, r, n, tinte, spesso) {
   }
 }
 const lin = (c) => { const q = new THREE.Color(c); return [q.r, q.g, q.b] }
-/** Da un disegno in grigio (l'altezza) alle tre trame: colore (scuro nei solchi), rilievo, ruvidezza. */
+/** Un solo disegno in grigio. Three legge il rilievo dal rosso e la ruvidità dal verde. */
 export function trameDa(W, H, disegna, { fondo, cima, ruvido = [0.7, 0.2], macchie = 0 }) {
-  const k = document.createElement('canvas'); k.width = W; k.height = H; const x = k.getContext('2d', { willReadFrequently: true }); disegna(x, W, H); const A = x.getImageData(0, 0, W, H).data, c = document.createElement('canvas'), r = document.createElement('canvas'); c.width = r.width = W; c.height = r.height = H
-  const xc = c.getContext('2d'), xr = r.getContext('2d'), ic = xc.createImageData(W, H), ir = xr.createImageData(W, H), a = fondo, b = cima
-  for (let i = 0; i < W * H; i++) { const h = A[i * 4] / 255, m = macchie ? macchie * (caso(Math.floor(i % W / 37), Math.floor(i / W / 31)) - 0.5) : 0, t = lim(h * 1.15 - 0.08 + m, 0, 1), o = i * 4; for (let q = 0; q < 3; q++) ic.data[o + q] = a[q] + (b[q] - a[q]) * t; ic.data[o + 3] = 255; const z = 255 * (ruvido[0] + (ruvido[1] - ruvido[0]) * t); ir.data[o] = ir.data[o + 1] = ir.data[o + 2] = z; ir.data[o + 3] = 255 }
-  xc.putImageData(ic, 0, 0); xr.putImageData(ir, 0, 0); const T = (q, srgb) => { const t = new THREE.CanvasTexture(q); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t }
-  return { map: T(c, true), bumpMap: T(k), roughnessMap: T(r) }
+  const tela = document.createElement('canvas')
+  tela.width = W; tela.height = H
+  let A
+  try {
+    const x = tela.getContext('2d', { willReadFrequently: true })
+    disegna(x, W, H)
+    A = x.getImageData(0, 0, W, H).data
+  } finally { tela.width = tela.height = 0 }
+  // L'array del disegno diventa il colore. Si conserva l'arrotondamento di ImageData.
+  const superficie = new Uint8ClampedArray(W * H * 2)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, o = i * 4, h = A[o] / 255
+    const m = macchie ? macchie * (caso(Math.floor(x / 37), Math.floor(y / 31)) - 0.5) : 0
+    const t = lim(h * 1.15 - 0.08 + m, 0, 1)
+    superficie[i * 2] = A[o]
+    superficie[i * 2 + 1] = 255 * (ruvido[0] + (ruvido[1] - ruvido[0]) * t)
+    for (let q = 0; q < 3; q++) A[o + q] = fondo[q] + (cima[q] - fondo[q]) * t
+    A[o + 3] = 255
+  }
+  function trama(dati, formato) {
+    const t = new THREE.DataTexture(new Uint8Array(dati.buffer, dati.byteOffset, dati.length), W, H, formato)
+    t.flipY = true
+    t.wrapS = t.wrapT = THREE.RepeatWrapping
+    t.anisotropy = 8
+    t.magFilter = THREE.LinearFilter
+    t.minFilter = THREE.LinearMipmapLinearFilter
+    t.generateMipmaps = true
+    if (formato === THREE.RGBAFormat) t.colorSpace = THREE.SRGBColorSpace
+    t.needsUpdate = true
+    return t
+  }
+  const comune = trama(superficie, THREE.RGFormat)
+  return { map: trama(A, THREE.RGBAFormat), bumpMap: comune, roughnessMap: comune }
 }
 /** Un tratto in rilievo: tondo di profilo, come un filo sbalzato. */
 export const sbalzo = (x, w, traccia, da = 95, a = 235) => { x.lineCap = x.lineJoin = 'round'; for (let k = 0; k < 9; k++) { const t = k / 8, g = Math.round(da + (a - da) * Math.sin(t * PI / 2)); x.strokeStyle = `rgb(${g},${g},${g})`; x.lineWidth = w * Math.cos(t * PI / 2 * 0.94); x.beginPath(); traccia(x); x.stroke() } }

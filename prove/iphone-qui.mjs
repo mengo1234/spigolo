@@ -1,17 +1,41 @@
 // Il conto della memoria come lo chiederebbe un iPhone, ma nel Chrome di questo PC: chi tiene i blocchi grossi, col nome di chi li ha chiesti.
 //   npx vite build --minify false --outDir prove/uscite/chiaro ; node prove/iphone-servi.mjs prove/uscite/chiaro 5480 ; node prove/iphone-qui.mjs <secondi>
 import puppeteer from 'puppeteer-core'
-const b = await puppeteer.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 60000, args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--mute-audio'] }); const p = (await b.pages())[0]
-await p.emulate({ viewport: { width: 393, height: 760, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' })
-await p.evaluateOnNewDocument(() => {
-  const nati = (window.__nati = []); Error.stackTraceLimit = 14; const segna = (B) => { if (B && B.byteLength >= 65536) nati.push([new WeakRef(B), B.byteLength, new Error().stack]) }
-  for (const n of ['ArrayBuffer', 'Float32Array', 'Float64Array', 'Uint8Array', 'Uint8ClampedArray', 'Uint16Array', 'Uint32Array', 'Int8Array', 'Int16Array', 'Int32Array']) { const V = window[n]; window[n] = new Proxy(V, { construct(T, q, N) { const o = Reflect.construct(T, q, N === window[n] ? T : N); if (n === 'ArrayBuffer') segna(o); else if (!(q[0] instanceof V.prototype.constructor && 0) && Object.prototype.toString.call(q[0]) !== '[object ArrayBuffer]') segna(o.buffer); return o } }); V.prototype.constructor = V }
-  const s = V => { const v = V.prototype.slice; V.prototype.slice = function (...q) { const o = v.apply(this, q); segna(o.buffer ?? o); return o } }; s(Object.getPrototypeOf(Int8Array)); const ab = Response.prototype.arrayBuffer; Response.prototype.arrayBuffer = async function () { const o = await ab.call(this); segna(o); return o }; const gi = CanvasRenderingContext2D.prototype.getImageData; CanvasRenderingContext2D.prototype.getImageData = function (...q) { const o = gi.apply(this, q); segna(o.data.buffer); return o }
+import { seguiBlocchi } from './memoria-iphone.mjs'
+const linux = process.platform === 'linux'
+const b = await puppeteer.launch({
+  executablePath: process.env.CHROME || (linux ? '/usr/bin/chromium' : 'C:/Program Files/Google/Chrome/Application/chrome.exe'),
+  headless: true, protocolTimeout: 300000,
+  args: ['--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', ...(linux ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', ...(process.getuid() === 0 ? ['--no-sandbox'] : [])] : [`--use-angle=${process.env.ANGOLO || (process.platform === 'darwin' ? 'metal' : 'd3d11')}`])]
 })
-const c = await p.createCDPSession(), uso = async (nome) => { await c.send('HeapProfiler.collectGarbage').catch(() => {}); const u = await c.send('Runtime.getHeapUsage').catch(() => ({})); console.log(nome, '· oggetti', ((u.usedSize ?? 0) / 1048576).toFixed(0), 'MB · blocchi', ((u.backingStorageSize ?? 0) / 1048576).toFixed(0), 'MB · pagina', ((u.embedderHeapUsedSize ?? 0) / 1048576).toFixed(0), 'MB') }
-await p.goto('http://127.0.0.1:5480/', { waitUntil: 'domcontentloaded' }); const t0 = Date.now(), fine = (+process.argv[2] || 80) * 1000; let k = 0
-while (Date.now() - t0 < fine) { await new Promise((s) => setTimeout(s, 5000)); if (++k % 4 === 0) await uso(((Date.now() - t0) / 1000).toFixed(0) + ' s') }
-await uso('alla fine')
-const v = await p.evaluate(() => { const g = {}, visti = new Set(); let tot = 0; for (const [w, n, s] of window.__nati) { const B = w.deref(); if (!B || visti.has(B)) continue; visti.add(B); tot += n; const f = s.split('\n').slice(1).map((r) => r.match(/at (?:new |async )?([\w.$<>]+)? ?.*?:(\d+):\d+\)?$/)).filter((m) => m && m[1] && !/construct|segna|Proxy|slice|arrayBuffer|getImageData/.test(m[1])).map((m) => m[1] + ':' + m[2]).slice(0, 4).join(' < '); const q = (g[f] ??= [0, 0]); q[0] += n; q[1]++ } return [tot, Object.entries(g).sort((a, b) => b[1][0] - a[1][0]).slice(0, 45)] })
-console.log('blocchi seguiti', (v[0] / 1048576).toFixed(0), 'MB'); for (const [f, q] of v[1]) console.log((q[0] / 1048576).toFixed(1).padStart(7), 'MB', String(q[1]).padStart(5), f)
-await p.screenshot({ path: 'prove/uscite/iphone-qui.png' }).catch(() => {}); await b.close()
+try {
+  const p = (await b.pages())[0]
+  p.on('pageerror', e => console.error(e.message))
+  await p.emulate({ viewport: { width: 393, height: 760, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' })
+  await p.evaluateOnNewDocument(seguiBlocchi)
+  const c = await p.createCDPSession()
+  const uso = async (nome) => {
+    await c.send('HeapProfiler.collectGarbage')
+    // Non attribuire al gioco le tracce di allocazioni che nel frattempo sono state liberate.
+    await p.evaluate(() => { const v = window.__nati; let n = 0; for (const q of v) if (q[0].deref()) v[n++] = q; v.length = n })
+    await c.send('HeapProfiler.collectGarbage')
+    const u = await c.send('Runtime.getHeapUsage'); console.log(nome, '· oggetti', ((u.usedSize ?? 0) / 1048576).toFixed(0), 'MB · blocchi', ((u.backingStorageSize ?? 0) / 1048576).toFixed(0), 'MB · pagina', ((u.embedderHeapUsedSize ?? 0) / 1048576).toFixed(0), 'MB')
+  }
+  await p.goto('http://127.0.0.1:5480/', { waitUntil: 'domcontentloaded', timeout: 120000 })
+  const t0 = Date.now(), fine = (+process.argv[2] || 80) * 1000
+  let k = 0, da = 0, sci = 0
+  while (Date.now() - t0 < fine) {
+    await new Promise((s) => setTimeout(s, 5000))
+    const [schermo, tela, ora] = await p.evaluate(() => { const c = document.getElementById('pista'); return [document.body.classList.contains('sipario') ? 'sipario' : document.body.dataset.schermo, c?.width + '×' + c?.height, performance.now()] })
+    da = schermo === 'sci' ? (da || ora) : 0
+    sci = da ? ora - da : 0
+    console.log(Math.round((Date.now() - t0) / 1000), 's', schermo, tela, '· in pista', Math.round(sci / 1000), 's')
+    if (sci >= 10000) break
+    if (++k % 4 === 0) await uso('intermedia')
+  }
+  await uso(sci >= 10000 ? 'in pista' : 'prima della pista')
+  const v = await p.evaluate(() => { const g = {}, visti = new Set(); let tot = 0; for (const [w, n, s] of window.__nati) { const B = w.deref(); if (!B || visti.has(B)) continue; visti.add(B); tot += n; const f = s.split('\n').slice(1).map((r) => r.match(/at (?:new |async )?([\w.$<>]+)? ?.*?:(\d+):\d+\)?$/)).filter((m) => m && m[1] && !/construct|segna|Proxy|slice|arrayBuffer|getImageData/.test(m[1])).map((m) => m[1] + ':' + m[2]).slice(0, 4).join(' < '); const q = (g[f] ??= [0, 0]); q[0] += n; q[1]++ } return [tot, Object.entries(g).sort((a, b) => b[1][0] - a[1][0]).slice(0, 45)] })
+  console.log('blocchi seguiti', (v[0] / 1048576).toFixed(0), 'MB'); for (const [f, q] of v[1]) console.log((q[0] / 1048576).toFixed(1).padStart(7), 'MB', String(q[1]).padStart(5), f)
+  await p.screenshot({ path: 'prove/uscite/iphone-qui.png' })
+  if (sci < 10000) throw new Error('Non sono passati 10 secondi in pista, misura incompleta')
+} finally { await b.close() }

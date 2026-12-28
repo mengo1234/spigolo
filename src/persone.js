@@ -159,7 +159,7 @@ export class Persone {
   gruppo(o) { const g = new Gruppo(this, o); this.gruppi.push(g); return g }
   /** Fa posto spegnendo il gruppo acceso più lontano (mai più vicino di chi chiede). */
   libera(chiede) { let peggio = null; for (const g of this.gruppi) if (g.pronto && g !== chiede && g.visto > (chiede.visto ?? 0) && (!peggio || g.visto > peggio.visto)) peggio = g; if (!peggio) return false; peggio.spegni(); return true }
-  dopoSpegni(g) { for (let i = this.ordine.length - 1; i >= 0; i--) if (this.ordine[i].gruppo === g) this.ordine.splice(i, 1); for (let i = this.coda.length - 1; i >= 0; i--) if (this.coda[i].p.gruppo === g) this.coda.splice(i, 1) }
+  dopoSpegni(g) { g.inOrdine = false; for (let i = this.ordine.length - 1; i >= 0; i--) if (this.ordine[i].gruppo === g) this.ordine.splice(i, 1); for (let i = this.coda.length - 1; i >= 0; i--) if (this.coda[i].p.gruppo === g) this.coda.splice(i, 1) }
 
   // ───────── A ogni quadro
   passo(dt, camera, eroe) {
@@ -170,7 +170,10 @@ export class Persone {
       g.G.updateWorldMatrix(true, false); const w = g.G.matrixWorld.elements, d = Math.hypot(w[12] - cp.x, w[14] - cp.z), de = Math.hypot(w[12] - eroe.x, w[14] - eroe.z); g.visto = Math.min(d, de)
       if (g.visto < Q.d3 * .8 && !g.pronto && !g.monta) { g.via = false; g.attiva() } else if (g.visto > Q.d3 && g.pronto) g.spegni(); else if (g.visto > Q.d3 && g.monta) g.via = true
       if (!g.pronto) continue
-      if (!g.inOrdine) { g.inOrdine = true } if (g.gente[0] && !this.ordine.includes(g.gente[0])) for (const p of g.gente) this.ordine.push(p)
+      if (!g.inOrdine && g.gente.length) {
+        if (!this.ordine.includes(g.gente[0])) for (const p of g.gente) this.ordine.push(p)
+        g.inOrdine = true
+      }
       g.calma += dt; g.inv.copy(g.G.matrixWorld).invert(); g.loc.copy(cp).applyMatrix4(g.inv); V.set(eroe.x, eroe.y ?? cp.y, eroe.z); g.eroe.copy(V).applyMatrix4(g.inv); g.angolo = Math.atan2(w[8], w[0])
       for (const p of g.gente) { const c = p.corpo, dx = c.x - g.loc.x, dy = c.y + 1 - g.loc.y, dz = c.z - g.loc.z; p.dist = Math.sqrt(dx * dx + dy * dy + dz * dz); V.set(w[0] * dx + w[8] * dz, dy, w[2] * dx + w[10] * dz); p.davanti = -(V.x * e[8] + V.y * e[9] + V.z * e[10]) > -1.6 }
       g.scene?.passo?.(g, dt, b, this)
@@ -188,7 +191,7 @@ export class Persone {
       this.muovi(p, dt, b, coro, hey)
     }
     for (const g of this.gruppi) if (g.pronto) { let a = false, c = false; for (const p of g.gente) { const s = p.mix < 1; if (p.liv === 2 || s && p.prima === 2) a = true; if (p.liv === 3 || s && p.prima === 3) c = true } g.maglia[2].visible = a; g.maglia[2].castShadow = Q.ombre > 0 && g.visto < Math.max(60, Q.ombre * 1.6); g.maglia[3].visible = c }
-    this.costruisci(); this.orme.passo(cp); for (const p of O) { if (p.liv > 2 || p.lotta) continue; const g = p.gruppo; this.orme.piedi(p.corpo, (o) => { V.set(o.x, o.y, o.z).applyMatrix4(g.G.matrixWorld); o.x = V.x; o.y = V.y; o.z = V.z }, dt) }
+    this.costruisci(); this.orme.passo(cp); for (const p of O) { if (p.liv > 2 || p.lotta) continue; const g = p.gruppo; this.orme.piedi(p.corpo, g.ormaNelMondo ??= (o) => { V.set(o.x, o.y, o.z).applyMatrix4(g.G.matrixWorld); o.x = V.x; o.y = V.y; o.z = V.z }, dt) }
     if (this.sfuse.M.mobili?.pronti(this.sfuse.svegli) ?? true) this.sfuse.passo(dt, cp); this.schizzi.passo(dt); this.fumo.passo(dt)
   }
   chiedi(p, l) { for (const q of this.coda) if (q.p === p && q.l === l) return; this.coda.push({ p, l, g: null }) }
@@ -199,7 +202,11 @@ export class Persone {
     if ((this.giro = (this.giro ?? 0) + 1) % 90 === 0) for (const l of [0, 1]) { let n = 0; for (const p of this.ordine) if (p.maglie[l]) n++; const max = (l ? this.Q.medi * 1.6 : this.Q.vicini * 1.8) | 0; for (let i = this.ordine.length - 1; i >= 0 && n > max; i--) { const p = this.ordine[i]; if (p.maglie[l] && p.liv !== l && !(p.mix < 1)) { p.gruppo.G.remove(p.maglie[l]); p.maglie[l].geometry.dispose(); p.maglie[l] = null; n-- } } }
   }
   muovi(p, dt, b, coro, hey) {
-    const { corpo: c, m, gruppo: g, rif } = p, D = K.datiOssa, o = p.riga * K.RIGA + LIV; D[o] = p.liv; D[o + 1] = p.prima; D[o + 2] = p.mix; D[o + 3] = 1; manda(p.riga)
+    const { corpo: c, m, gruppo: g, rif } = p, D = K.datiOssa, o = p.riga * K.RIGA + LIV
+    // scrivi() segnala già ogni posa aggiornata. Fra due pose basta inviare le variazioni di livello.
+    if (D[o] !== p.liv || D[o + 1] !== p.prima || D[o + 2] !== Math.fround(p.mix) || D[o + 3] !== 1) {
+      D[o] = p.liv; D[o + 1] = p.prima; D[o + 2] = p.mix; D[o + 3] = 1; manda(p.riga)
+    }
     for (const l of [0, 1]) if (p.maglie[l]) p.maglie[l].visible = p.davanti && (p.liv === l || p.mix < 1 && p.prima === l)
     if (p.maglie[0]?.visible) fascia(p.maglie[0].geometry, this.punti / Math.max(.3, p.dist - .6))
     p.resto += dt; p.t += dt; if (p.liv === 4 && p.mix >= 1) { if (p.vista) { p.vista = false; for (const q of p.cose) this.cose.nascondi(q.h) } this.torna(p, p.resto); p.resto = 0; return }

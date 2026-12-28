@@ -216,3 +216,93 @@ Regola di questo giro: nessuna qualità in meno. Ogni cosa è misurata a turno c
 - **Fatto**, solo iPhone (`macchina().apple`): `Scena.compila` prepara cinque programmi per volta e aspetta; dietro al sipario `Guardia.suoTurno` disegna cinque materiali mai visti per fotogramma. In Safari simulato la scheda non si è più staccata e si entra in pista (una prova sola; prima, cinque su cinque la perdevano). Su un iPhone vero non è ancora provato.
 - **Scartato**: `unaCopia` sul telefono. Persa la scheda non restano i vertici per riprendersi, e la pagina si ricarica a ripetizione.
 - **Telefono senza fotocamera**: `Ritmo.metro` chiede 30 fotogrammi e non 60, così il regolatore tiene più punti (a tavolino 1,40 per lato contro 1,12 su un telefono medio). Con la fotocamera, o se si scelgono i fotogrammi a mano, è come prima. Non ancora visto su un telefono vero.
+
+## Zaino, memoria e movimenti sul telefono (28 dicembre 2026)
+
+Il pacchetto non compresso si fermava perché il misuratore sostituiva i costruttori degli array. Three.js distingueva i vertici normalizzati confrontando il costruttore con quello di `Uint8Array`. La lettura della giacca falliva, i guanti non si montavano e il ciclo chiedeva `passo()` allo zaino provvisorio.
+
+`prove/iphone-qui.mjs` conserva ora l’identità dei costruttori e toglie dal conto le tracce dei blocchi già liberati. Aspetta dieci secondi in pista a sipario aperto, esegue la pulizia e distingue il totale dei blocchi da quelli attribuiti a un punto del codice. `src/sciatore.js` conserva lo zaino precedente finché il nuovo non è pronto. Se il primo montaggio fallisce, il gruppo provvisorio segue la schiena e i guanti funzionano.
+
+| Controllo ripetibile | Prima | Dopo |
+| --- | ---: | ---: |
+| `node prove/zaino-iphone.mjs`, GLTF del gioco e sonda attiva | errore alla prima lettura del giubbotto | zaino montato, 60 pose di riserva e ritorno |
+| `node prove/memoria-rilievo.mjs`, copia persistente delle quote lontane | 4.202.500 byte | 0 |
+| Copia delle quote vicine durante la preparazione di ciascuna carta | 2.890.384 byte | 0 |
+| Risorse liberate al cambio di livello durante la preparazione | 1 su 5 | 5 su 5 |
+| CPU di `Persone.passo` con 64 presenti, prova 1 | 9,49 ms | 8,38 ms |
+| Stessa prova 2 | 11,82 ms | 10,96 ms |
+| Stessa prova 3 | 6,67 ms | 5,41 ms |
+
+In `src/lontano.js` e `src/rilievo.js` le carte leggono direttamente le quote originali in virgola mobile. La prova usa le dimensioni effettive di Racines con una lettura simulata, controlla tutti i valori delle quote lontane con e senza risposta della scheda e conta gli eventi di rilascio degli oggetti Three. Misura il peso dei soli duplicati. La memoria totale della scheda dipende anche dal driver e dal browser.
+
+A persone: `src/persone-ossa.js` conserva gli indici degli arti, usa gli indici delle dita già disponibili ed evita copie temporanee durante la rotazione. Con la PR 84 aperta ho lasciato intatti `src/persone.js` e `src/movimenti.js`, compresi `fascia` e `genteNelCampo(ombraCorta(o), ...)`.
+
+`node prove/cpu-festa.mjs prove/uscite/prima-ossa.js` confronta il codice corrente con `git show c0fb512a:src/persone-ossa.js > prove/uscite/prima-ossa.js`. Stessa scena di prova, con 26 persone vicine e 38 a distanza media. I tempi riguardano il solo calcolo delle pose e del passo in Node 24 su Linux, esclusi il disegno, il confezionamento dei vestiti e gli effetti. Ciascuna prova alterna 12 gruppi da 50 fotogrammi a 30 Hz e misura la mediana degli ultimi otto. Le matrici di tutti i presenti coincidono byte per byte a ogni controllo.
+
+### Prove su main con il rientro di chi fugge
+
+Con `2f8744a0` sono arrivate le pose di ritorno di Claude. Ho ripetuto i tre giri sul passo aggiornato. In millisecondi di CPU per fotogramma, 10,60 → 7,88, 14,98 → 15,32 e 9,34 → 8,48. Il secondo confronto è lievemente peggiore e i tempi sono molto variabili. Le matrici coincidono ancora esattamente a tutti i campioni. Questi tempi misurano il cambio di calcolo delle ossa, prima del lavoro sulle righe.
+
+A persone: dopo l’arrivo di `49c5b049` ho aggiornato `passo` e `muovi` in `src/persone.js`. L’elenco dei presenti si registra all’apertura del gruppo e si azzera quando si spegne. Le impronte condividono la stessa trasformazione per gruppo. Le pose segnalano già le righe variate. Fra due pose segnalo solo i cambi di dettaglio, includendo i passaggi in dissolvenza. Restano `fascia` e `genteNelCampo(ombraCorta(o), ...)`.
+
+| `node prove/righe-festa.mjs`, 64 persone lontane | Prima, byte richiesti | Dopo, byte richiesti |
+| --- | ---: | ---: |
+| Prima comparsa | 667.776 | 667.776 |
+| Fotogramma senza cambi | 667.776 | 0 |
+| Una persona cambia livello | 667.776 | 3.552 |
+| Un cambio di livello e una posa nuova | 667.776 | 7.104 |
+
+Il test usa il caricatore WebGL di Three.js. Conta le righe consegnate a `texSubImage2D` e verifica i loro indici. La chiamata al driver è simulata in Node. Quando nello stesso quadro cambiano più di venti righe, si invia ancora tutta la texture.
+
+### Telefono e memoria
+
+Con `FOTO_PUNTI=1 VISTA=piedi node prove/impostazioni-gioco.mjs` la scena resta ferma e la prova legge la larghezza e l’altezza effettive del buffer WebGL. Ho usato lo stesso livello medio per simulare una cadenza di 30 Hz senza fotocamera e con comandi a levette. È una verifica del cambiamento di `Ritmo.metro` già su main.
+
+| Vista di 412 × 915, carico simulato | [Metro precedente](../prove/fogli/ritmo-telefono-prima.png) | [Metro attuale](../prove/fogli/ritmo-telefono-dopo.png) |
+| --- | ---: | ---: |
+| Dimensioni disegnate | 461 × 1.024 | 576 × 1.281 |
+| Punti effettivi | 472.064 | 737.856 |
+
+Le due foto, prese sulla pista con Chrome sul Mac, mostrano un aumento del 56,3% dei punti. Va ancora verificato quanto regga il Pixel 10 Pro XL vero, in particolare a caldo. L’impostazione manuale e la fotocamera conservano la propria regolazione.
+
+Su [Chrome del Mac in vista iPhone](https://github.com/mengo1234/spigolo/actions/runs/52356994670), dopo due pulizie il contatore dei blocchi passa da 193 MiB in copertina a 1.093 MiB a dieci secondi in pista, con 118 MiB di oggetti e 15 MiB di pagina. Solo 634 MiB di blocchi sono attribuibili nello script. Spiccano le stazioni con 136,6 MiB di forme accorpate, le versioni vicine e lontane degli impianti con 85,2 MiB e le parti in movimento con 66 MiB. Il dato precedente di 1,6 GB era prima della pulizia su un altro computer, quindi non consente di calcolare un risparmio. Non ho attivato `unaCopia` sul telefono.
+
+[Prima serie di tre simulazioni Safari](https://github.com/mengo1234/spigolo/actions/runs/52353641639), con il controllo dello zaino e prima delle correzioni di memoria. Tutti e tre gli iPhone simulati raggiungono la discesa dopo il sipario. Il primo perde il contesto grafico in copertina e il secondo durante il caricamento, poi entrambi si riprendono. Solo il terzo non lo perde mai. Lì la sonda stima 780 MiB di immagini e 105 MiB di vertici alla fine. In `prove/iphone-servi.mjs` elimino ora dal conto gli identificativi della scheda persa e segnalo il ripristino. Le stime precedenti al cambio non sono affidabili dopo una perdita.
+
+A persone: nel secondo caso, appena prima della perdita, Safari segnala un errore in `getImageData` durante la produzione del filato. In `src/copricapi.js` riuso i pixel letti per il colore e conservo sulla stessa texture il rilievo nel rosso e la ruvidità nel verde. La tela viene liberata subito. Con tutti e tre i materiali caricati, i dati di base per 2.097.152 punti passano da 24 a 12 MiB. `node prove/memoria-copricapi.mjs` confronta tutti i canali su disegni di prova di pari dimensione. L’avviso da solo non identifica la causa della perdita.
+
+### Tre giri su Mac
+
+[Misura su Mac in prestito](https://github.com/mengo1234/spigolo/actions/runs/52356994670), grafica Apple paravirtualizzata, Ultra a 1.920 × 1.080 senza ingrandimento. Giri da dieci secondi per posto sulla versione con le ossa e le carte aggiornate, prima del risparmio sulle trame e sulle righe.
+
+| Posto | Giro 1, fps | Giro 2, fps | Giro 3, fps |
+| --- | ---: | ---: | ---: |
+| Saxner | 5,3 | 7,3 | 5,9 |
+| Bosco | 6,9 | 8,1 | 6,4 |
+| Stazione | 7,1 | 7,9 | 7,1 |
+| Festa | 2,8 | 2,8 | 4,4 |
+
+I 30–45 fps restano lontani su questa macchina. Il cloud non ha una Radeon 890M. Restano da effettuare i tre giri sulla scheda richiesta e le verifiche di stabilità su un iPhone vero.
+
+### Verifiche finali
+
+Ho unito `cd5595b6` con le nuove pose dei rifugi e controllato i due build, normale e senza compressione. Superate 30 prove Node, comprese `giacche-pista`, `contatto-sci`, `una-copia` con `--expose-gc`, i gesti al tavolo, l’uscita e il rientro dei gruppi. Sul passo con le nuove pose la mediana nel confronto delle sole ossa è stata 7,62 → 6,99 ms per fotogramma. Le matrici coincidono.
+
+[Seconda serie su Mac](https://github.com/mengo1234/spigolo/actions/runs/52360679310) con tutte le modifiche di questo ramo prima dell’arrivo di `cd5595b6`. Le quattro combinazioni di `prova-scheda-gioco` e `impostazioni-gioco` con `VISTA=pc` e `VISTA=piedi` passano di nuovo. Il confronto delle immagini restituisce ancora 472.064 e 737.856 punti.
+
+| Chrome su Mac in vista iPhone, dopo due pulizie a dieci secondi in pista | Blocchi | Oggetti | Pagina |
+| --- | ---: | ---: | ---: |
+| Prima serie | 1.093 MiB | 118 MiB | 15 MiB |
+| Seconda serie | 1.113 MiB | 120 MiB | 15 MiB |
+
+I due Mac virtuali caricano quantità diverse di dati. I contatori delle singole risorse verificano il risparmio delle copie e dei canali, ma sul totale si osservano 20 MiB in più. Il problema della memoria in pista resta aperto. Le due voci principali delle stazioni danno ancora 96,3 + 40,3 MiB.
+
+[Seconda serie Safari sul simulatore](https://github.com/mengo1234/spigolo/actions/runs/52359058499), sul codice del gioco di `e4279808`. Il simulatore 2 è scaduto nell’apertura dell’indirizzo locale prima di chiedere il gioco. Ho ripetuto solo quel lavoro.
+
+| Simulatore | Secondi osservati in discesa | Perdite della scheda | Ripristini |
+| --- | ---: | ---: | ---: |
+| 1 | 102 | 0 | 0 |
+| 2, secondo tentativo | 94 | 4 | 4 |
+| 3 | 201 | 2 | 2 |
+
+Il tempo osservato è la distanza tra il primo e l’ultimo stato di sci a sipario aperto. Nel secondo tentativo del simulatore 2 l’ultima perdita avviene già in pista. Nel terzo avvio la scheda si stacca alla scelta e durante il caricamento, dopo blocchi di circa 15 e 16 secondi. Resta da verificare la tenuta in Safari sul dispositivo.
