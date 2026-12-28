@@ -4,7 +4,7 @@ import { vivo } from './vivo.js'
 
 // Tratto stabile del personaggio, indipendente da quante volte si spara.
 export function haPistola(n) {
-  return n.vivo && !protetto(n) && !n.classe && !n.servizio && !n.tavola &&
+  return n.vivo && !n.senzaPistola && !protetto(n) && !n.classe && !n.servizio && !n.tavola &&
     n.ruolo!=='pattuglia' && n.ruolo!=='soccorritori' && !n.pattuglia && !n.soccorso && Number.isInteger(n.i) && n.i%9===4
 }
 

@@ -93,11 +93,11 @@ input{width:100%;accent-color:#c6360b}
 <p id="nota"></p>
 <section id="compagnia">
 <h2>Due voci alle spalle</h2>
-<p>Ascolta in cuffia. Chi chiede è alla tua sinistra, chi risponde a destra. Posizione e distanza restano uguali nelle due prove.</p>
+<p>Ascolta in cuffia. Chi parla per primo è alla tua sinistra, la seconda voce a destra. Posizione e distanza restano uguali nelle due prove.</p>
 <select id="duetto" aria-label="Scambio da confrontare"></select>
 <div class="azioni"><button id="vecchie">A · Voci precedenti</button><button id="nuove" class="nuovo">B · Nuovo cast</button><button id="stopAB">Ferma</button></div>
 <p id="statoAB" role="status"></p>
-<small>Per i due nuovi ordini, A riproduce le incisioni di base e B la versione in gioco. Tutte le voci sono sintetiche.</small>
+<small>A riproduce le incisioni precedenti e B il nuovo cast in gioco. Tutte le voci sono sintetiche.</small>
 </section>
 <section>
 <h2>Neve, azione e rifugio</h2>
@@ -112,6 +112,7 @@ import { esempiMisure } from '../src/misure-voci.js'
 import { uscitaVoce } from '../src/acustica-voci.js'
 import { Incisioni } from '../src/incisioni.js'
 import { SCAMBI } from '../src/frasi.js'
+import { presaScena, registro } from '../src/profili-voci.js'
 import { VociVicine, proiezione } from '../src/voci-vicine.js'
 import { FRASI, segmenti } from '../src/voce.js'
 import dati from '../src/battute-incise.json' with { type: 'json' }
@@ -331,6 +332,22 @@ el('#ora').onclick=async()=>{
   parla(0)
 }
 const duetti=[], selettore=el('#duetto'), statoAB=el('#statoAB')
+for(const lato of ['M','F']){
+  const frase='Chi ha messo la neve per terra?'
+  duetti.push({lato,frasi:[frase,frase],parti:[registro({i:10}),registro({i:0})]})
+  selettore.add(new Option('Stessa presa · '+(lato==='M'?'due sciatori':'due sciatrici')))
+}
+for(const [nome,frasi,voci] of [
+  ['Pattuglia · Est e ovest',['Via dalla strada! Andate a est!','Liberate la strada! Verso ovest!']],
+  ['Pattuglia · Richiamo',['Alt! Carabinieri!','Basta, si fermi.']],
+  ['Pattuglia · Ricerca',['È lì, sulla pista.','Cercate nel bosco.']],
+  ['Rifugio · A tavola',['Buoni, i canederli.','Noch a Runde?'],['M5','M4']],
+  ['Rifugio · Brindisi',['Prost!','Servus!'],['M5','F1']],
+  ['Rifugio · Saluto',['Se vuoi, c’è posto.','Ciao.'],['M5','F1']],
+]){
+  duetti.push({frasi,voci})
+  selettore.add(new Option(nome))
+}
 for(const [,domanda,risposta] of [...SCAMBI.amici,...SCAMBI.coppia]){
   for(const lato of ['M','F']){
     if(!dati.frasi['compagno-'+lato+'/'+risposta])continue
@@ -338,33 +355,44 @@ for(const [,domanda,risposta] of [...SCAMBI.amici,...SCAMBI.coppia]){
     selettore.add(new Option((lato==='M'?'Due sciatori':'Due sciatrici')+' · '+domanda))
   }
 }
-duetti.push({frasi:[...new Set(testi.filter(r=>r.pacco==='ordini-est-ovest').map(r=>r.testo))]})
-selettore.add(new Option('Pattuglia · Est e ovest'))
+for(const zona of ['pista','terrazza']){
+  const originali=testi.filter(t=>t.pacco===zona)
+  for(const [j,scena] of dati.scene[zona].entries()){
+    const frasi=originali.slice(j*2,j*2+2).map(r=>r.testo)
+    duetti.push({zona,frasi,scena,j,parti:[registro({i:8}),registro({i:15})]})
+    selettore.add(new Option((zona==='pista'?'Pista':'Terrazza')+' · '+frasi[0]))
+  }
+}
 el('#stopAB').onclick=selettore.onchange=stop
 el('#vecchie').onclick=()=>confronta(false)
 el('#nuove').onclick=()=>confronta(true)
 async function confronta(nuove){
   stop()
-  const giro=sequenza, {lato,frasi}=duetti[selettore.selectedIndex]
+  const giro=sequenza, {lato,frasi,voci,zona,scena,j,parti}=duetti[selettore.selectedIndex]
   const c=suono.c??=new AudioContext()
   suono.fine=c.destination
   statoAB.textContent='Caricamento…'
   await c.resume()
   if(giro!==sequenza)return
-  const tagli=frasi.map((testo,i)=>lato ?
-    dati.frasi[(nuove && i?'compagno-':'pista-')+lato+'/'+testo][0] :
-    dati.frasi['agente/'+testo][i])
+  const tagli=frasi.map((testo,i)=>{
+    if(scena)return nuove?presaScena(dati.frasi,zona,j*2+i,dati.coppie[zona][j][i],parti[i],scena[i]):scena[i]
+    if(lato)return dati.frasi[(nuove && i && !parti?'compagno-':'pista-')+lato+'/'+testo][0]
+    if(voci)return dati.frasi[(nuove?'tavolo-'+voci[i]:'festa')+'/'+testo][0]
+    if(nuove)return dati.frasi[(i?'servizio-M4/':'servizio-M3/')+testo][0]
+    const precedenti=dati.frasi['agente/'+testo]
+    return precedenti[i]??precedenti[0]
+  })
   const caricati=await Promise.all(tagli.map(([nome])=>banca.carica(nome)))
   if(giro!==sequenza)return
   if(caricati.some(v=>!v)){statoAB.textContent='Traccia non disponibile.';return}
   function turno(i){
-    const fonte=traccia=banca.crea(tagli[i],nuove?i:undefined,frasi[i])
-    const q=proiezione({x:i?2:-2,z:4,ruolo:lato?'':'pattuglia'},d,camera)
+    const fonte=traccia=banca.crea(tagli[i],nuove?(parti?.[i]??i):undefined,frasi[i])
+    const q=proiezione({x:i?2:-2,z:4,ruolo:lato||voci||scena?'':'pattuglia'},d,camera)
     const filtro=c.createBiquadFilter(), pan=c.createStereoPanner?.()??c.createGain()
     filtro.type='lowpass';filtro.frequency.value=q.taglio
     if(pan.pan)pan.pan.value=q.pan
     fonte.gain.gain.value=q.volume
-    fonte.gain.connect(filtro).connect(pan).connect(uscitaVoce(suono,'valle'))
+    fonte.gain.connect(filtro).connect(pan).connect(uscitaVoce(suono,voci||zona==='terrazza'?'rifugio':'valle'))
     statoAB.textContent=(nuove?'B':'A')+(i?' · Destra · ':' · Sinistra · ')+frasi[i]
     fonte.parti(()=>{
       filtro.disconnect();pan.disconnect()

@@ -3,6 +3,7 @@
 const caso = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x) }
 const tela = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); f(x, w, h); return c }
 const BLU = '#14285a', BLU2 = '#0f1f49', ROSSO = '#b8141f', BIANCO = '#e9edf0'
+const livrea=[BLU2,ROSSO,BIANCO]
 /** Prepara un disegno in metri su due tele: il colore e il rilievo (grigio = piano). */
 function pelle(W, H, [z0, z1, y0, y1], colore, rilievo) {
   const px = (w, h) => (z, y) => [(z - z0) / (z1 - z0) * w, (1 - (y - y0) / (y1 - y0)) * h]
@@ -20,9 +21,26 @@ function sporco({ x, w, h, p }, alto, n, forza) {
   for (let i = 0; i < n; i++) { const t = Math.sqrt(caso(i + 7)), v = y + (h - y) * t; x.fillStyle = `rgba(222,230,240,${0.06 + 0.3 * caso(i + 3) * t})`; x.beginPath(); x.ellipse(caso(i) * w, v, 0.6 + 2.4 * caso(i + 5) * t, 0.5 + 1.2 * caso(i + 9), 0, 0, 7); x.fill() }
 }
 
-export function pelleMotoslitta() {
+// Disegno opaco della pattuglia alpina. Lo stesso riferimento UV conserva
+// giunti, targhette, sfoghi e depositi di sale della carrozzeria originale.
+function alpina({x,w,h}) {
+  x.fillStyle='#596348';x.fillRect(0,0,w,h)
+  for(let i=0;i<32;i++) {
+    x.fillStyle=['#485340','#666c53','#414a3b','#70745a'][i%4]
+    const a=caso(i+35)*w,b=caso(i+64)*h
+    x.beginPath()
+    for(let j=0;j<12;j++){
+      const r=.55+.5*caso(i*25+j), u=r*Math.cos(j*Math.PI/6),v=r*Math.sin(j*Math.PI/6)
+      x.lineTo(a+w*(u+.55*v)*.105,b+h*v*.135)
+    }
+    x.closePath();x.fill()
+  }
+}
+export function pelleMotoslitta(militare=false) {
   return pelle(2048, 512, [-1.2, 1.6, 0.25, 0.95], (a) => {
     const { x, campo, linea } = a
+    const [BLU2,ROSSO,BIANCO]=militare?['#374035','#30392e','#a6a688']:livrea
+    if(militare)alpina(a)
     campo([[-1.2, 0.95], [1.6, 0.95], [1.6, 0.80], [-0.2, 0.80], [-1.2, 0.56]], BLU2) // più scuro sopra, contro i riflessi
     campo([[-1.2, 0.462], [-0.95, 0.468], [-0.62, 0.482], [-0.32, 0.545], [0.09, 0.60], [0.09, 0.545], [-0.3, 0.488], [-0.6, 0.44], [-0.95, 0.432], [-1.2, 0.432]], ROSSO); linea([[-1.2, 0.426], [-0.95, 0.425], [-0.6, 0.432], [-0.3, 0.479], [0.09, 0.536]], 0.005, BIANCO, true)
     campo([[1.2, 0.665], [1.6, 0.665], [1.6, 0.615], [1.2, 0.615]], ROSSO); linea([[1.2, 0.607], [1.6, 0.607]], 0.005, BIANCO)
@@ -31,10 +49,12 @@ export function pelleMotoslitta() {
   }, ({ linea, rivetti }) => { linea([[-0.36, 0.42], [-0.05, 0.43]], 0.004, '#303030'); rivetti([-0.95, 0.405], [-0.1, 0.385], 0.17, 0.007, '#d8d8d8'); rivetti([-0.32, 0.44], [-0.30, 0.6], 0.075, 0.006, '#d8d8d8') })
 }
 
-export function pelleElicottero() {
+export function pelleElicottero(militare=false) {
   const pannelli = [[[-0.64, 0.80], [-0.64, 2.14]], [[-1.66, 0.86], [-1.62, 1.36]], [[0.27, 0.78], [0.27, 2.2]], [[-1.66, 2.14], [0.27, 2.17]], [[1.15, 0.95], [1.15, 2.3]], [[1.75, 1.3], [1.75, 2.25]], [[2.35, 1.6], [2.35, 2.2]], [[3.4, 1.8], [3.4, 2.25]], [[4.55, 1.9], [4.55, 2.3]], [[-2.1, 0.93], [1.15, 0.90]]], sportelli = [[0.52, 1.08, 0.46, 0.3], [1.28, 1.72, 0.3, 0.22], [0.86, 1.66, 0.2, 0.2], [2.6, 1.98, 0.26, 0.09]]
   return pelle(2048, 1024, [-2.5, 5.7, 0.55, 3.25], (a) => {
     const { x, campo, linea, p } = a
+    const [BLU2,ROSSO,BIANCO]=militare?['#374035','#30392e','#a6a688']:livrea
+    if(militare)alpina(a)
     // la fascia rossa nasce sottile sul muso, corre sotto le porte e sale fino alla deriva
     const su = [[-2.5, 1.235], [-1.7, 1.235], [-0.6, 1.245], [0.4, 1.30], [1.2, 1.56], [1.9, 1.86], [2.6, 2.015], [3.6, 2.085], [4.7, 2.15]], giu = [[4.7, 2.10], [3.6, 2.02], [2.6, 1.93], [1.9, 1.72], [1.2, 1.36], [0.4, 1.09], [-0.6, 1.055], [-1.7, 1.10], [-2.5, 1.18]]
     x.beginPath(); const Q = [...su, ...giu].map(([z, y]) => p(z, y)); x.moveTo(...Q[0]); for (let i = 1; i < Q.length; i++) { const b = Q[Math.min(i + 1, Q.length - 1)]; x.quadraticCurveTo(...Q[i], (Q[i][0] + b[0]) / 2, (Q[i][1] + b[1]) / 2) } x.closePath(); x.fillStyle = ROSSO; x.fill()

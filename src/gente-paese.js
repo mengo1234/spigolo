@@ -1,3 +1,4 @@
+import {guardati} from './sgombero-gesti.js'
 // Chi vive il paese attorno alla stazione: arriva a piedi, col pulmino o in macchina, porta gli sci in spalla, fa la fila alla biglietteria, sale la
 // scala della cabinovia, va in sala, torna alla fermata o alla sua macchina, passeggia, si ferma a parlare. Corpi, livelli, paura e cadute sono quelli
 // di persone.js: qui c'è solo il copione di ognuno (`recita`) e le strade da fare (passeggio.js). Chi attraversa lo dice al traffico, che si ferma.
@@ -125,8 +126,9 @@ export class GentePaese {
       m.k=0;m.vuole=null;m.via=null
     }
     if ((r.attesa-=dt)<=0 && !r.scelta) {r.via=uscita(this,p,a,x,z);r.scelta=true}
-    if (!r.via || r.arrivato) {AZIONI.sta(c,p.t,VUOTO);return true}
-    r.arrivato=this.passo(p,r.via,dt,Math.min(3.9,p.d.passo*(T.allarme?2.25:1.9)))
+    if (!r.via || r.arrivato) {c.vx=c.vz=0;AZIONI.sta(c,p.t,VUOTO)}
+    else r.arrivato=this.passo(p,r.via,dt,Math.min(3.9,p.d.passo*(T.allarme?2.25:1.9)))
+    guardati(p,r,dt,B,x,z)
     return true
   }
   strada(p, s) {

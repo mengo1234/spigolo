@@ -37,7 +37,7 @@ function arrotonda(l,a,p,r=.004) {
 }
 
 export function dotazione(z, fine = 0) {
-  const {fuori,vicino}=appoggi(z), F=new Nastri(), scatola=fine ? ottagono : arrotonda
+  const {fuori,vicino,sommo}=appoggi(z), F=new Nastri(), scatola=fine ? ottagono : arrotonda
   const metti=(g,m,tinta,ossa)=>{
     const n=F.P.length/3, P=g.attributes.position, N=g.attributes.normal
     const p=V(0,0,0), q=new THREE.Matrix3().getNormalMatrix(m)
@@ -78,7 +78,9 @@ export function dotazione(z, fine = 0) {
     const pendenza=(r[0]-r[2])/(fine ? .068 : .048)
     for (let k=0;k<H.length;k++) {
       const [h,d,b]=H[k], R=r[k<3 ? 0 : k===3 ? 1 : 2]+d
-      const ny=b||pendenza/Math.hypot(pendenza,1), nx=Math.sqrt(1-ny*ny)
+      // I bordi smussati hanno una normale propria. Su una giacca
+      // svasata quella della faccia centrale può puntare sotto lo smusso.
+      const ny=b||(k===2?-.21:k===4?.21:pendenza/Math.hypot(pendenza,1)), nx=Math.sqrt(1-ny*ny)
       F.P.push(s*R,Y+h,c*R)
       F.N.push(s*nx,ny,c*nx)
       F.T.push(b ? 2 : 0)
@@ -109,7 +111,7 @@ export function dotazione(z, fine = 0) {
       }
       for (const a of [-.405,.39,-1.055,-2.16,2.18,3.14]) {
         const P=cintura(a,.007), q=pesi(P)
-        metti(scatola(.021,.055,.011,.003),P,2,q)
+        metti(ottagono(.021,.055,.011,.003),P,2,q)
         vite(P,q,0,.013,.0064,.0042)
         bordo(P,q,0,-.018,.0057,.016,.0018,0)
       }
@@ -154,16 +156,35 @@ export function dotazione(z, fine = 0) {
       vite(M,w,0,.012,.014,.003)
     }
   }
+  // Borsa lombare. La patta supera il soffietto, due nastri la serrano
+  // fino ai fermagli. Il centro della cintura dà i pesi a tutto il blocco.
+  {
+    const M=cintura(Math.PI,.037),w=pesi(M)
+    metti(scatola(.192,.114,.083,.018),su(M,0,-.013,0),2,w)
+    metti(ottagono(.193,.059,.013,.012),su(M,0,.014,.042),0,w)
+    for(const s of [-1,1]){
+      const x=.062*s
+      metti(new THREE.BoxGeometry(.019,.117,.009),su(M,x,-.013,.048),2,w)
+      if(!fine){
+        metti(ottagono(.025,.027,.009,.004),su(M,x,-.02,.054),1,w)
+        bordo(M,w,x,-.02,.059,.015,.017,0)
+      }
+    }
+    if(!fine) bordo(M,w,0,.018,.05,.058,.007,1)
+  }
+  // La tasca di servizio riprende il filetto già tracciato sulla giacca.
+  // Le due bretelle dietro seguono invece gli attacchi della borsa lombare.
+  pannelli(F,fuori,vicino,sommo,fine)
   // Radio fissata alla destra di chi la porta. La sacca si piega col
   // pannello del busto, il corpo rigido resta solidale alla sua clip.
   const M=base(RADIO,-.62,.016,-.095), w=pesi(M)
   metti(scatola(.056,.10,.032,.006),su(M,0,-.012,0),0,w)
   metti(scatola(.050,.062,.025,.005),su(M,0,.052,.001),2,w)
-  metti(scatola(.034,.018,.004,.0015),su(M,0,.058,.0125),0,w)
+  metti(ottagono(.034,.018,.004,.0015),su(M,0,.058,.0125),0,w)
   metti(new THREE.CylinderGeometry(.0034,.0046,.105,fine ? 6 : 10),su(M,-.016,.133,0),0,w)
   if (!fine) {
     // Alloggiamento cucito, patta ripiegata e bottone automatico.
-    metti(scatola(.063,.107,.015,.004),su(M,0,-.012,-.015),2,w)
+    metti(ottagono(.063,.107,.015,.004),su(M,0,-.012,-.015),2,w)
     metti(scatola(.06,.018,.036,.004),su(M,0,.018,0),2,w)
     bordo(M,w,0,.011,.018,.051,.001,0)
     vite(M,w,0,.021,.019,.0041)
@@ -187,7 +208,7 @@ export function dotazione(z, fine = 0) {
   const Q=su(base(SPALLA,fine ? -.263 : -.283,.014,-.52),0,0,0,0,0,.12), wq=pesi(Q)
   metti(scatola(.04,.054,.022,.006),Q,0,wq)
   if (!fine) {
-    metti(scatola(.030,.064,.016,.004),su(Q,0,0,-.014),2,wq)
+    metti(ottagono(.030,.064,.016,.004),su(Q,0,0,-.014),2,wq)
     for (let k=0;k<5;k++) bordo(Q,wq,0,.014-k*.005,.011,.027,.0022)
     vite(Q,wq,0,-.016,.011,.0027)
   }
@@ -208,4 +229,68 @@ export function dotazione(z, fine = 0) {
   const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curva),passi,fine ? .0044 : .0017,lati)
   metti(g,new THREE.Matrix4(),0,i=>anelli[Math.floor(i/(lati+1))])
   return F.pezzo(7)
+}
+
+// Ogni riga segue una sezione del tessuto. Due risvolti ai lati e alle
+// estremità chiudono la pezza nella giacca, anche durante una torsione.
+function pannelli(F,fuori,vicino,sommo,fine) {
+  function pezza(righe, tinta, orlo, fondo=-.009) {
+    let prima
+    for (const [y,a,arco,rilievo] of righe) {
+      const r=fuori(y,a), pesi=vicino(V(Math.sin(a)*r,y,Math.cos(a)*r))
+      const sez=fine ? [-1,-.82,0,.82,1] : [-1,-.91,-.77,0,.77,.91,1]
+      const punti=sez.map(u=>{
+        const q=a+arco*u, l=Math.abs(u), sp=l===1 ? fondo : rilievo-(l>.84 ? .002 : l>.6 ? .001 : 0)
+        const d=fuori(y,q)+sp
+        return {p:V(Math.sin(q)*d,y,Math.cos(q)*d),pesi}
+      })
+      if(prima) for(let j=1;j<sez.length;j++){
+        const c=j===1||j===sez.length-1 ? 0 : !fine&&(j===2||j===sez.length-2) ? orlo : tinta
+        tria(prima[j-1],prima[j],punti[j],c)
+        tria(prima[j-1],punti[j],punti[j-1],c)
+      }
+      prima=punti
+    }
+  }
+  function tria(a,b,c,tinta) {
+    const n=new THREE.Triangle(a.p,b.p,c.p).getNormal(V())
+    for(const {p,pesi} of [a,b,c]) {
+      F.I.push(F.P.length/3); F.P.push(p.x,p.y,p.z); F.N.push(n.x,n.y,n.z)
+      F.T.push(tinta); F.U.push(.5,.5); F.O.push(...pesi[0]); F.W.push(...pesi[1])
+    }
+  }
+  // Spalline imbottite, bordino e due traverse riflettenti sopra la
+  // scritta di servizio. Gli estremi ritornano nella cucitura della manica.
+  for (const s of [-1,1]) {
+    const sezioni=fine ? [-1,-.8,0,.8,1] : [-1,-.9,-.73,0,.73,.9,1]
+    let prima
+    for(const [x,larghezza,sp,colore] of [
+      [.12,.012,-.007,0],[.13,.021,.008,0],[.14,.026,.008,2],[.163,.027,.009,2],
+      [.17,.027,.01,1],[.176,.027,.009,0],[.183,.027,.010,1],[.195,.027,.009,2],
+      [.209,.026,.008,0],[.217,.025,-.009,0]
+    ]) {
+      const punti=sezioni.map(u=>{
+        const z=-s*u*larghezza, y=sommo(s*x,z)
+        const alza=Math.abs(u)===1 ? -.01 : Math.max(-.007,sp-.003*u*u)
+        return {p:V(s*x,y+alza,z),pesi:vicino(V(s*x,y,z))}
+      })
+      if(prima) for(let j=1;j<sezioni.length;j++) {
+        const c=j===1||j===sezioni.length-1||!fine&&(j===2||j===sezioni.length-2) ? 0 : colore
+        tria(prima[j-1],punti[j-1],punti[j],c)
+        tria(prima[j-1],punti[j],prima[j],c)
+      }
+      prima=punti
+    }
+  }
+  // Soffietto, patta sporgente e linguetta per la presa con i guanti.
+  const a=.675
+  pezza([[1.055,a,.26,-.005],[1.10,a,.32,.022],[1.145,a,.32,.023],[RADIO,a,.32,.022],[1.205,a,.31,.017],[1.23,a,.28,-.005]],2,0)
+  pezza([[1.145,a,.30,.012],[RADIO,a,.34,.033],[1.205,a,.34,.029],[1.23,a,.32,-.004]],0,3)
+  pezza([[1.10,a,.049,.015],[1.145,a,.064,.031],[RADIO,a,.066,.038],[1.205,a,.064,.023]],3,2,.014)
+  const p=Math.PI
+  for (const s of [-1,1]) {
+    const A=p+s*.43
+    pezza([[VITA,A,.14,-.003],[1.055,A,.135,.014],[1.10,A,.14,.012],[1.145,p+s*.50,.17,.013],[RADIO,p+s*.62,.18,.011],[1.205,p+s*.74,.17,.009],[1.23,p+s*.81,.14,-.006]],0,2)
+  }
+  pezza([[1.10,p,.42,-.004],[1.145,p,.56,.018],[RADIO,p,.61,.017],[1.205,p,.62,-.003]],2,0)
 }

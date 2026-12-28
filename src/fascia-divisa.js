@@ -4,13 +4,13 @@
 import { SCALA } from './capelli.js'
 
 export const VITA = 1.005, RADIO = 1.18, SPALLA = 1.415
-const quote = [VITA-.0205,VITA,VITA+.0205,RADIO,SPALLA]
+const quote = [VITA-.0205,VITA,VITA+.0205,1.055,1.10,1.145,RADIO,1.205,1.23,SPALLA]
 const sezioni = new WeakMap()
 
 export function appoggi(z) {
   if (sezioni.has(z)) return sezioni.get(z)
   const tagli = new Map(quote.map(y=>[y,[]]))
-  const v = new Array(z.n), torso=[]
+  const v = new Array(z.n), torso=[], spalle=[]
   for (let j=0; j<z.n; j++) {
     const k=(z.v0+j)*11
     const p=[z.i16[k]*SCALA,z.i16[k+1]*SCALA,z.i16[k+2]*SCALA,k*2]
@@ -24,6 +24,7 @@ export function appoggi(z) {
   for (let k=z.i0; k<z.i0+z.m; k+=3) {
     const a=v[z.i[k]], b=v[z.i[k+1]], c=v[z.i[k+2]]
     const min=Math.min(a[1],b[1],c[1]), max=Math.max(a[1],b[1],c[1])
+    if(max>1.32 && Math.min(a[2],b[2],c[2])<.044 && Math.max(a[2],b[2],c[2])>-.044) spalle.push(a,b,c)
     if (max<=quote[0] || min>SPALLA) continue
     for (const y of quote) if (min<=y && max>y) {
       const t=tagli.get(y)
@@ -53,7 +54,20 @@ export function appoggi(z) {
     }
     return [[...z.u8.subarray(k+14,k+18)],[...z.u8.subarray(k+18,k+22)]]
   }
-  const dati={fuori,vicino}
+  // Proiezione verticale sulla spalla. Al livello intermedio la manica
+  // ha meno vertici, perciò usiamo la faccia reale in entrambi i casi.
+  function sommo(x,z) {
+    let y=0
+    for(let i=0;i<spalle.length;i+=3) {
+      const a=spalle[i],b=spalle[i+1],c=spalle[i+2]
+      const u=b[0]-a[0], v=b[2]-a[2], w=c[0]-a[0], q=c[2]-a[2], det=u*q-v*w
+      if(Math.abs(det)<1e-10) continue
+      const t=((x-a[0])*q-(z-a[2])*w)/det, l=((z-a[2])*u-(x-a[0])*v)/det
+      if(t>=0 && l>=0 && t+l<=1) y=Math.max(y,a[1]+t*(b[1]-a[1])+l*(c[1]-a[1]))
+    }
+    return y
+  }
+  const dati={fuori,vicino,sommo}
   sezioni.set(z,dati)
   return dati
 }

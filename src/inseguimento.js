@@ -1,3 +1,4 @@
+import {squadra,passaggioLibero} from './squadra-pista.js'
 // La testa dell'inseguimento: quanto ti cercano, dove ti hanno visto, chi va dove. Senza grafica: gira uguale nel gioco e nelle prove (prove/armi.mjs).
 // Regole: si può sempre scappare (bosco, vie segrete, seggiovia, tempo, tuta nuova) e non ci si blocca mai: presi, si riparte da valle.
 const limita = (x, a, b) => Math.min(b, Math.max(a, x)), verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
@@ -15,7 +16,7 @@ export const PRESA = 2.7, QUANTO_PRESA = 2.3
 /** T: { altezza(x,z), coperto(x,z) 0..1, urto(x,z) → punto o null, dentro?(x,z), nascita?(d, tipo) → [x,z] } */
 export class Caccia {
   constructor(T, caso = Math.random) { this.T = T; this.caso = caso; this.eventi = []; this.azzera() }
-  azzera() { Object.assign(this, { t: 0, guida:null, richiamo:0, calore: 0, stelle: 0, stato: 'quieto', unita: [], ultimo: null, raggio: 0, perso: 0, visto: false, presa: 0, avvisato: 0, cambio: false, voci: [], attesa: 0, sguardo: 0, scappati: this.scappati ?? 0, fermoDa: 0, tregua: 0 }); this.eventi.length = 0 }
+  azzera() { Object.assign(this, { t: 0, ordine:null, prossimoOrdine:0, prossimaRadio:0, primo:null, guida:null, richiamo:0, calore: 0, stelle: 0, stato: 'quieto', unita: [], ultimo: null, raggio: 0, perso: 0, visto: false, presa: 0, avvisato: 0, cambio: false, voci: [], attesa: 0, sguardo: 0, scappati: this.scappati ?? 0, fermoDa: 0, tregua: 0 }); this.eventi.length = 0 }
   manda(tipo, dati = {}) { this.eventi.push({ tipo, ...dati }) }
 
   /** È successo qualcosa di grave. `testimoni`: quanti l'hanno visto (chi l'ha solo sentito vale mezzo). La voce arriva dopo qualche secondo. */
@@ -57,9 +58,9 @@ export class Caccia {
       this.perso += dt * (fuori ? 1.5 : 1) * (this.cambio ? 3 : 1) * (d.nascosto === 'su' ? 2 : 1)
       if (this.perso > L.calma) { this.stelle--; this.calore = this.stelle; this.perso = LIVELLI[this.stelle].calma * 0.4; this.manda('stelle', { stelle: this.stelle, su: false }); if (!this.stelle) { this.stato = 'quieto'; this.scappati++; this.tuta = undefined; this.calore = 0; this.manda('scappato'); return } }
     }
-    this.organico(dt, d, L); for (const u of this.unita) if (u.via) this.vaVia(u, dt, d); else this.muovi(u, dt, d, L); this.unita = this.unita.filter((u) => !u.finito)
+    this.organico(dt, d, L); squadra(this); for (const u of this.unita) if (u.via) this.vaVia(u, dt, d); else this.muovi(u, dt, d, L); this.unita = this.unita.filter((u) => !u.finito)
     // presi: qualcuno accanto a te abbastanza a lungo. Da fermo o a terra è un attimo, in corsa basta scartare.
-    let acc = 0; for (const u of this.unita) if (!u.terra && u.tipo !== 'eli') { const l = Math.hypot(u.x - d.x, u.z - d.z); if (l < PRESA && !d.nascosto) acc = Math.max(acc, d.caduta ? 0.42 : d.v < 1.2 ? 2.4 : Math.abs((u.v ?? 0) - d.v) < 5 ? 0.8 : 0.25) }
+    let acc = 0; for (const u of this.unita) if (!u.terra && !u.via && !u.varco && u.tipo !== 'eli') { const l = Math.hypot(u.x - d.x, u.z - d.z); if (l < PRESA && !d.nascosto) acc = Math.max(acc, d.caduta ? 0.42 : d.v < 1.2 ? 2.4 : Math.abs((u.v ?? 0) - d.v) < 5 ? 0.8 : 0.25) }
     this.presa = limita(this.presa + (acc ? acc * (1 - 0.6 * limita(this.T.coperto(d.x, d.z), 0, 1)) * dt / QUANTO_PRESA : -dt * 0.7), 0, 1); if (this.presa >= 1) this.arresta('preso')
   }
   arresta(come) { if (this.stato === 'arresto' || !this.stelle) return false; this.stato = 'arresto'; this.presa = 1; this.manda('arresto', { come, stelle: this.stelle }); return true }
@@ -100,12 +101,17 @@ export class Caccia {
     if (this.stato === 'insegue') {
       const anticipo = u.taglia && l > 24 ? Math.min(55, d.v * 3.4) : limita(l / Math.max(6, u.v) * d.v * 0.55, 0, 26); px = d.x + fx * anticipo; pz = d.z + fz * anticipo
       if (l < 26) { const s = (u.n % 2 ? 1 : -1) * (u.carica > 0 ? 0.6 : 2.6 + (u.n % 3) * 0.9), k = u.carica > 0 ? 1.2 : -1.5 - (u.n % 3) * 1.2; px = d.x - fz * s + fx * k; pz = d.z + fx * s + fz * k } // ai fianchi, un po' dietro
+      if(u.scarto && !u.varco && !u.carica) {
+        const passo=u.ruolo==='staffetta'?Math.min(34,d.v*(1.55+u.anticipo)):u.ruolo==='anticipa'?Math.min(50,d.v*2.7):Math.min(22,(l-23)*.26)
+        const x=d.x+fx*passo-fz*u.scarto,z=d.z+fz*passo+fx*u.scarto
+        if(!T.urto(x,z) && T.coperto(x,z)<.65){px=x;pz=z}
+      }
     } else {
-      if (!u.meta || Math.hypot(u.meta[0] - u.x, u.meta[1] - u.z) < 7 || u.t > u.metaT) { const a = u.fase + u.n * 2.1 + this.caso() * 1.4, r = this.raggio * (0.25 + this.caso() * 0.75), g = this.ultimo.r ?? 0, k = Math.min(40, this.perso * 1.5); u.meta = [this.ultimo.x + Math.sin(g) * k + Math.sin(a) * r, this.ultimo.z - Math.cos(g) * k + Math.cos(a) * r]; u.metaT = u.t + 9 } [px, pz] = u.meta
+      if (!u.meta || Math.hypot(u.meta[0] - u.x, u.meta[1] - u.z) < 7 || u.t > u.metaT) { const a = (u.settore??u.fase) + (this.ultimo.r??0) + (this.caso()-.5)*.8, r = this.raggio * (0.25 + this.caso() * 0.75), g = this.ultimo.r ?? 0, k = Math.min(40, this.perso * 1.5); u.meta = [this.ultimo.x + Math.sin(g) * k + Math.sin(a) * r, this.ultimo.z - Math.cos(g) * k + Math.cos(a) * r]; u.metaT = u.t + 9 } [px, pz] = u.meta
     }
     if (this.stato === 'insegue' && l < 40 && (u.fiato -= dt) < 0) { u.via = true; this.manda('stanco', { u }); return } // il fiato finisce anche a loro: si stacca, e ne arriva un altro fra un po'
     // gli scatti: ogni tanto uno prova a prenderti; poi rifiata. È lì che si scarta
-    u.attesa -= dt; if (u.carica > 0) u.carica -= dt; else if (this.stato === 'insegue' && l < 22 && u.attesa < 0) { u.carica = 1.25 + 0.09 * this.stelle; u.attesa = (7.4 - 0.45 * this.stelle) * (0.8 + 0.5 * this.caso()); this.manda('scatto', { u }) }
+    u.attesa -= dt; if (u.carica > 0) u.carica -= dt; else if (this.stato === 'insegue' && l < 22 && u.attesa < 0 && !u.varco && u===this.primo) { u.carica = 1.25 + 0.09 * this.stelle; u.attesa = (7.4 - 0.45 * this.stelle) * (0.8 + 0.5 * this.caso()); this.manda('scatto', { u }) }
     if(u.varco) {px=u.varco.x;pz=u.varco.z;u.carica=0}
     let meta = Math.atan2(px - u.x, pz - u.z)
     // alberi, case, compagni
@@ -116,6 +122,7 @@ export class Caccia {
     let tetto = moto ? 21 - 9 * Math.max(0, -pend) : pend > 0 ? 8.5 + 34 * pend : Math.max(3.2, 8.5 + 26 * pend); tetto = Math.min(moto ? 23 : 24, tetto) * (1 - (moto ? 0.75 : 0.58) * Math.min(1, bosco))
     let v = tetto * 0.7
     if (this.stato === 'insegue') { const f = 0.01 * this.stelle; v = l > 60 ? d.v * 1.35 + 5 : l > 24 ? d.v * (1.1 + f) + 2 : l > 7 ? d.v * (0.985 + f) + 0.7 : d.v * 0.985; if (u.carica > 0) v = d.v + 2.3 + 0.2 * this.stelle; if (d.v < 3) v = Math.max(v, Math.min(8, l * 0.9)); v *= u.indole; if (u.taglia && l > 30 && (d.x - u.x) * -fx + (d.z - u.z) * -fz > 0) v = Math.min(v, 5) } // chi taglia ti aspetta davanti
+    if(u.ruolo==='staffetta' && !u.varco) v=Math.min(v,Math.hypot(px-u.x,pz-u.z)*.85)
     if(u.varco) v=Math.min(5,Math.max(0,Math.hypot(px-u.x,pz-u.z)-3))
     v = Math.min(v, tetto); if (u.mira > 0) v = Math.min(v, Math.max(3, d.v * 0.8)); if (l < 1.3) v = Math.min(v, d.v * 0.9)
     u.v += limita(v - u.v, -9 * dt, (moto ? 6.5 : 4.2) * dt); const g = limita(verso(u.yaw, meta), -1, 1) * (moto ? 2.1 : 2.9) * Math.min(1, 7 / (3 + u.v)) * 1.5; u.curva += (g - u.curva) * Math.min(1, dt * 7); u.yaw += u.curva * dt
@@ -123,7 +130,7 @@ export class Caccia {
     u.pend = pend; if ((u.incastro > 2.5 && l > 25) || (l > 210 && this.stato === 'insegue') || (this.stato === 'cerca' && l > 260)) { u.finito = true; return } // resta indietro: ne arriva un altro
     // il placcaggio, dal terzo livello; e gli spari, dal quarto, dopo l'avviso
     if (L.placca && u.tipo === 'sci' && u.carica > 0 && l < 1.7 && !d.caduta && !(d.immune > 0) && this.t - (this.placcato ?? -9) > 11) { this.placcato = this.t; u.carica = 0; if (this.caso() < 0.38) this.manda('placca', { u }) }
-    if (!u.varco && L.spara && u.vede && l > 7 && l < 48) { if (u.mira > 0) { u.mira -= dt; if (u.mira <= 0) { u.sparo = 2.6 + this.caso() * 2.8 - 0.25 * this.stelle; const p = limita(0.2 - l * 0.003 - d.v * 0.004 - Math.abs(d.giro ?? 0) * 0.1, 0.03, 0.17); this.manda('spara', { u, preso: !d.caduta && this.caso() < p }) } } else if ((u.sparo = (u.sparo ?? 2 + this.caso() * 2) - dt) <= 0 && this.t - (this.tiro ?? -9) > 1.1) { this.tiro = this.t; u.mira = 0.95; if (this.avvisato < 2) { this.avvisato = 2; this.manda('avviso', { u }) } } } else u.mira = 0
+    if (!u.senzaPistola && !u.varco && L.spara && u.vede && l > 7 && l < 48 && passaggioLibero(this,u,d)) { if (u.mira > 0) { u.mira -= dt; if (u.mira <= 0) { u.sparo = 2.6 + this.caso() * 2.8 - 0.25 * this.stelle; const p = limita(0.2 - l * 0.003 - d.v * 0.004 - Math.abs(d.giro ?? 0) * 0.1, 0.03, 0.17); this.manda('spara', { u, preso: !d.caduta && this.caso() < p }) } } else if ((u.sparo = (u.sparo ?? 2 + this.caso() * 2) - dt) <= 0 && this.t - (this.tiro ?? -9) > 1.1) { this.tiro = this.t; u.mira = 0.95; if (this.avvisato < 2) { this.avvisato = 2; this.manda('avviso', { u }) } } } else u.mira = 0
   }
   /** Chiusa la faccenda si allontanano da soli. */
   vaVia(u, dt, d) { u.t += dt; if (u.terra) { if (Math.hypot(u.x - d.x, u.z - d.z) > 80) u.finito = true; return } const a = u.tipo === 'eli' ? u.yaw : Math.atan2(u.x - d.x, u.z - d.z); u.yaw += verso(u.yaw, a) * Math.min(1, dt); u.v += ((u.tipo === 'eli' ? 26 : 8) - u.v) * Math.min(1, dt * 0.6); u.curva = 0; u.vede = false; u.mira = 0; u.carica = 0; const x = u.x + Math.sin(u.yaw) * u.v * dt, z = u.z + Math.cos(u.yaw) * u.v * dt; if (u.tipo === 'eli' || !this.T.urto(x, z)) { u.x = x; u.z = z } else u.yaw += dt * 2; if (Math.hypot(u.x - d.x, u.z - d.z) > (u.tipo === 'eli' ? 300 : 95)) u.finito = true }

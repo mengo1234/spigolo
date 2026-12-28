@@ -204,7 +204,11 @@ export class Voce {
     const id = o.interprete ?? (o.detto && o.detto === rivale?.detto ? rivale.chi.id : null)
     const chiave = id && id + '/' + testo
     const incontro = chiave && segmenti(chiave).length ? chiave : null
-    const banco = chiaveBanco(testo, this.locanda?.(), incise.frasi)
+    const locanda = this.locanda?.()
+    const banco = chiaveBanco(testo, locanda, incise.frasi)
+    // Una battuta in coda conserva la persona che l’ha pronunciata anche
+    // se nel frattempo il giocatore esce dal locale o conclude la sfida.
+    const posto = banco ? locanda.posto.nome : sfida ? id : undefined
     // Il banco aspetta la traccia anche se il primo ordine arriva a cache fredda.
     // Una battuta interrotta non deve far ripartire il movimento a tempo stimato.
     if (banco && o.detto) o.detto.attendiAudio = true
@@ -214,7 +218,7 @@ export class Voce {
       const ora = performance.now()
       const ciglio = salto ? ora + o.ciglio * 1000 : null
       const tempo = salto ? 220 : priorita === 1 ? 1800 : 4500
-      const q = { testo, banco, sfida, incontro, o, priorita, fine, ciglio, scade: ora + tempo }
+      const q = { testo, banco, sfida, incontro, posto, o, priorita, fine, ciglio, scade: ora + tempo }
       if (!this.ora) return this.parti(q)
       if (priorita > this.ora.priorita || (priorita === this.ora.priorita && o.forza !== false)) {
         this.taglia()
@@ -263,7 +267,7 @@ export class Voce {
         }
         if (tagli.every(([nome]) => this.banca.pronte.has(nome))) {
           const ambiente = q.o.ambiente ?? (q.banco ? 'rifugio' : q.o.detto ? 'valle' : null)
-          const traccia = this.banca.sequenza(tagli, uscitaVoce(this.suono, ambiente), () => this.fatto(q), q.testo)
+          const traccia = this.banca.sequenza(tagli, uscitaVoce(this.suono, ambiente), () => this.fatto(q), q.testo, q.posto)
           clearTimeout(q.timer)
           q.ferma = traccia.ferma
           if (q.o.detto) {

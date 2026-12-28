@@ -12,6 +12,7 @@ const caso = (a, b) => a + Math.random() * (b - a), VUOTO = new Map(), TASS = 16
 
 /** pallini = quanti ne partono; sparso = quanto si aprono; forza = quanto butta indietro chi è colpito; calcio = rinculo. */
 export const ARMI = {
+  pistola: { nome:'Pistola',colpi:9,peso:0,cadenza:.38,pallini:1,sparso:.009,forza:.56,calcio:.49,lontano:68,bossolo:'bossolo',zoom:5,fumo:.45 },
   caccia: { nome: 'Fucile da caccia', colpi: 5, peso: 0.035, cadenza: 1.25, pallini: 1, sparso: 0.0015, forza: 1.25, calcio: 1, lontano: 320, bossolo: 'bossolo', zoom: 13, fumo: 1 },
   doppietta: { nome: 'Doppietta', colpi: 6, peso: 0.035, cadenza: 0.42, canne: 2, ricarica: 1.6, pallini: 9, sparso: 0.04, forza: 1.5, calcio: 1.35, lontano: 60, bossolo: 'cartuccia', zoom: 7, fumo: 1.7 },
   biathlon: { nome: 'Carabina da biathlon', colpi: 10, peso: 0.035, cadenza: 0.55, pallini: 1, sparso: 0.0006, forza: 0.6, calcio: 0.32, lontano: 260, bossolo: 'bossolo', zoom: 17, fumo: 0.35 },
@@ -32,7 +33,7 @@ export function cilindro(ox, oy, oz, dx, dy, dz, x, y, z, r, alto) {
 
 export class Armi {
   constructor({ mondo, suoni }) {
-    Object.assign(this, { M: mondo, suoni, arma: null, k: 0, premuto: false, dx: 0, dy: 0, sx: 0, sy: 0, attesa: 0, rinculo: 0, rinculoV: 0, voglia: 0, fiato: 1, mirato: null, t: 0, L: [], modelli: {}, dir: V(0, 0, -1), q: new THREE.Quaternion(), prepara: 0, vicini: [], uso: 'arma' })
+    Object.assign(this, { M: mondo, suoni, zaino: [], arma: null, k: 0, premuto: false, dx: 0, dy: 0, sx: 0, sy: 0, attesa: 0, rinculo: 0, rinculoV: 0, voglia: 0, fiato: 1, mirato: null, t: 0, L: [], modelli: {}, dir: V(0, 0, -1), q: new THREE.Quaternion(), prepara: 0, vicini: [], uso: 'arma' })
     this.T = [0, 1].map(() => ({ k: 0, p: V(), asse: V(0, 1, 0), polo: V() })); this.bocca = V(); this.versoLocale = V(0, 0, -1)
   }
   /** La prima volta che serve: mirino, vampa, scia, bossoli. */
@@ -53,11 +54,39 @@ export class Armi {
     const C = [...Object.entries(ARMI), ...altri]; for (const [id, o] of C) if ((tira -= o.peso) < 0) return id
     return null
   }
-  dai(id) {
-    const A = ARMI[id]; if (this.arma) this.via(); this.arma = { id, colpi: A.colpi, canna: 0 }; this.attesa = 0.4; this.uso = 'arma'
-    const g = this.modello(id); g.visible = true; this.gruppo = g; this.suSchiena = 1; this.mostra?.(); return A
+  dai(id, altra=false, colpi=ARMI[id].colpi) {
+    const vecchia=!altra && this.zaino.find(a=>a.id===id)
+    const a=vecchia || {id}
+    if (!vecchia) this.zaino.push(a)
+    a.colpi=colpi;a.canna=0
+    this.equipaggia(a)
+    return ARMI[id]
   }
-  via() { if (this.gruppo) { this.gruppo.removeFromParent(); this.gruppo.visible = false } this.arma = this.gruppo = null; this.mirato = null; if (this.mirino) this.mirino.visible = false; this.mostra?.() }
+  equipaggia(a) {
+    if(!this.zaino.includes(a) || a.colpi<=0)return
+    if(this.arma?.colpi<=0 && this.arma!==a) {
+      const i=this.zaino.indexOf(this.arma)
+      if(i>=0)this.zaino.splice(i,1)
+    }
+    this.riponi()
+    this.arma=a;this.attesa=.4;this.uso='arma'
+    const g=this.modello(a.id)
+    g.visible=true;this.gruppo=g;this.suSchiena=1;this.mostra?.()
+  }
+  riponi() {
+    if(this.gruppo){this.gruppo.removeFromParent();this.gruppo.visible=false}
+    this.arma=this.gruppo=this.mirato=null
+    if(this.mirino)this.mirino.visible=false
+    this.k=this.kk=this.voglia=this.trattieni=this.scarica=this.rinculo=this.rinculoV=0
+    this.premuto=this.grilletto=false
+  }
+  esaurita() {
+    const i=this.zaino.indexOf(this.arma)
+    if(i>=0)this.zaino.splice(i,1)
+    if(this.zaino.length)this.equipaggia(this.zaino[i]??this.zaino[0])
+    else this.via()
+  }
+  via() { this.zaino.length=0;this.riponi();this.mostra?.() }
 
   comando({ che, giu, dx, dy, svelta }) {
     if (che === 'mira') { this.premuto = !!giu; this.svelta = !!svelta; // dalle levette il mirino è già dove lo vuoi: niente rincorsa
@@ -124,19 +153,21 @@ export class Armi {
     // alla spalla: il calcio nell'incavo, la canna dove guardi
     const qM = this.qLocale, indietro = V(0, 0, 1).applyQuaternion(qM), spalla = U.grossa ? petto.clone().addScaledVector(assS, 0.15).addScaledVector(su, 0.02).addScaledVector(fronte, 0.1) : petto.clone().addScaledVector(assS, 0.252).addScaledVector(su, 0.172).addScaledVector(indietro, -0.052) // il calcio si ferma sulla giacca, davanti alla spalla vera; preso dal petto, che è fermo: la spalla sale col braccio e i due si inseguirebbero
     const pM = spalla.clone().sub(U.calcio ? U.calcio.clone().applyQuaternion(qM) : V()).addScaledVector(indietro, this.rinculo * 0.02)
+    if(this.arma.id==='pistola')pM.copy(petto).addScaledVector(assS,.065).addScaledVector(su,.095).addScaledVector(indietro,-.49+.035*this.rinculo)
     // dalla schiena alla spalla passa di fianco, non attraverso il corpo
     const u = liscio(0.3, 1, kk), giro = Math.sin(Math.PI * u); g.quaternion.copy(qS).slerp(qM, u); g.position.copy(pS).lerp(pM, u).addScaledVector(assS, 0.24 * giro).addScaledVector(fronte, 0.05 * giro)
     const T = this.T, q = g.quaternion, su3 = V(0, 1, 0).applyQuaternion(q)
     T[1].k = liscio(0.3, 0.68, kk); T[1].p.copy(g.position); // la mano prende l'arma quando arriva al fianco: dietro la schiena una spalla non ci va, e la giacca si strappava
     T[1].asse.copy(su3).addScaledVector(V(0, 0, 1).applyQuaternion(q), -0.28).normalize(); T[1].polo.copy(assS).multiplyScalar(0.5).addScaledVector(su, -1)
     T[0].k = liscio(0.5, 0.95, kk); this.sotto ??= new THREE.Matrix4().makeBasis(V(-0.5, 0.866, 0), V(0, 0, -1), V(-0.866, -0.5, 0)); T[0].q ??= new THREE.Quaternion() // il palmo sotto l'astina, le dita su per il fianco, il pollice dall'altra parte
-    if (tu.dita?.pronte) tu.dita.per(0, 'canna', new THREE.Matrix4().compose(V(0, 0.015, 0).add(U.avanti ?? V(0, 0, -0.22)).applyQuaternion(q).add(g.position), q, V(1, 1, 1)).multiply(this.sotto), T[0]); T[0].polo.copy(su).multiplyScalar(-1).addScaledVector(assS, -0.35)
+    if (tu.dita?.pronte) tu.dita.per(0, 'canna', new THREE.Matrix4().compose(V(0, 0.015, 0).add(U.avanti ?? (this.arma.id==='pistola'?V(-.039,-.014,-.023):V(0, 0, -0.22))).applyQuaternion(q).add(g.position), q, V(1, 1, 1)).multiply(this.sotto), T[0]); T[0].polo.copy(su).multiplyScalar(-1).addScaledVector(assS, -0.35)
     return T
   }
 
   /** Un passo: comandi → mira → colpi. `scena` è la Scena di main. */
   passo(S, dt, scena, carabinieri) {
-    this.t += dt; const d = S.d, A = this.arma && ARMI[this.arma.id]; this.attesa -= dt; this.voglia = Math.max(0, this.voglia - dt); this.trattieni = Math.max(0, (this.trattieni ?? 0) - dt); this.effetti(dt)
+    this.t += dt; const d = S.d; this.attesa -= dt; this.voglia = Math.max(0, this.voglia - dt); this.trattieni = Math.max(0, (this.trattieni ?? 0) - dt); this.effetti(dt)
+    const A = this.arma && ARMI[this.arma.id]
     const puo = A && !d.caduta && !d.trick && !this.bloccate, mira = puo && this.miraOra
     this.k = limita(this.k + (mira ? dt / (this.svelta ? 0.24 : 0.4) : -dt / (this.svelta ? 0.32 : 0.5)), 0, 1); this.kk = liscio(0, 1, this.k)
     this.rinculoV += (-260 * this.rinculo - 23 * this.rinculoV) * dt; this.rinculo += this.rinculoV * dt
@@ -216,7 +247,7 @@ export class Armi {
     if (this.vampa.visible) { this.vampaT += dt; this.vampa.userData.m.opacity = Math.max(0, 1 - this.vampaT / 0.075); if (this.vampaT > 0.075) this.vampa.visible = false }
     if (this.scia.visible) { this.sciaT += dt; this.scia.material.opacity = 0.5 * Math.max(0, 1 - this.sciaT / 0.1); if (this.sciaT > 0.1) this.scia.visible = false }
     for (const b of this.bossoli) { if (b.t > 6) { b.g.visible = false; continue } const prima = b.t; b.t += dt; if (b.t < 0) continue; if (prima < 0) { b.fuori(); b.g.visible = true } if (b.fermo && b.t > 0.2) continue; b.fermo = false; b.v.y -= 9.81 * dt; b.g.position.addScaledVector(b.v, dt); b.g.rotation.x += b.w.x * dt; b.g.rotation.y += b.w.y * dt; b.g.rotation.z += b.w.z * dt; const h = this.M.altezza(b.g.position.x, b.g.position.z) + 0.008; if (b.g.position.y < h && b.t > 0.1) { b.g.position.y = h; b.fermo = true; if (b.suona) { b.suona = false } } }
-    if (this.scarica && (this.scarica -= dt) <= 0) { this.scarica = 0; if (this.arma && this.arma.colpi <= 0) this.via() } // scarica: la lasci cadere
+    if (this.scarica && (this.scarica -= dt) <= 0) { this.scarica = 0; if (this.arma && this.arma.colpi <= 0) this.esaurita() } // scarica: la lasci cadere
   }
   /** La camera sopra la spalla destra mentre miri. */
   regia(d, pos, mira) {
