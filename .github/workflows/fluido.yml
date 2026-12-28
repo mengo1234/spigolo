@@ -10,7 +10,7 @@ jobs:
   misura:
     runs-on: macos-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { gruppo: [1, 2, 3, 4, 5] } }
+    strategy: { fail-fast: false, matrix: { gruppo: [1, 2, 3, 4] } }
     env: { GRUPPO: "${{ matrix.gruppo }}", CHROME: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ANGOLO: metal }
     steps:
       - uses: actions/checkout@v4
@@ -22,6 +22,7 @@ jobs:
       - name: apre
         run: |
           mkdir -p prove/uscite/fluido
+          export PARLA=1 APRE=$(sed -n 's/^# apre //p' prove/fluido-nuvola.txt)
           export NASCITE=$(grep -c '^# nascite' prove/fluido-nuvola.txt) # le maglie si ricordano chi le ha create
           nohup npx vite > prove/uscite/fluido/vite.log 2>&1 &
           sleep 5
