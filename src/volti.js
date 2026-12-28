@@ -306,15 +306,51 @@ function denti(da) {
   if (ARCATE) return ARCATE
   const P = [], C = [], I = [], sotto = [], w = new THREE.Color()
   arcate(P, C, I, sotto, BOCCA)
-  const dorso = []
-  { const S = new THREE.SphereGeometry(1, 28, 18), p = S.attributes.position, inizio = P.length / 3, buio = colore('#4a1416'), lingua = colore('#a34a4c') // il cavo della bocca, con la lingua sul fondo
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), l = liscio(-.13, -.48, y) * liscio(.86, .32, Math.abs(x)) * liscio(.95, .48, z)
-      const solco = gob(x, .12) * l, rilievo = l * (1 - .5 * x * x) - .22 * solco
-      dorso.push([inizio + i, rilievo])
-      P.push(x * 0.034, BOCCA - 0.001 + y * 0.0125 + rilievo * 0.0040, 0.092 + z * 0.024); sotto.push(liscio(0.5, -0.5, y)); w.copy(buio).multiplyScalar(0.35 + 0.65 * liscio(-0.6, 0.7, z)).lerp(lingua, l * (.62 + .24 * z - .12 * solco)); C.push(w.r, w.g, w.b)
+  // Il fondo segue gradualmente la mandibola. Resta dietro alla punta
+  // della lingua, senza il bordo anteriore lucido della vecchia sfera.
+  const gola = new THREE.SphereGeometry(1, 28, 18)
+  const p = gola.attributes.position, inizio = sotto.length
+  const buio = colore('#682431'), parete = colore('#963d47')
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i)
+    P.push(x*.033, BOCCA - .001 + y*(y < 0 ? .016 : .0125), .092 + z*.024)
+    sotto.push(liscio(.5, -.5, y))
+    w.copy(buio).lerp(parete, liscio(-.84, .55, z)).multiplyScalar(.63 + .37*liscio(-1, .2, z))
+    C.push(w.r, w.g, w.b)
+  }
+  for (let i = 0; i < gola.index.count; i += 3) {
+    const a = gola.index.getX(i), b = gola.index.getX(i+1), c = gola.index.getX(i+2)
+    if (Math.max(p.getZ(a), p.getZ(b), p.getZ(c)) < .58) I.push(inizio+a, inizio+b, inizio+c)
+  }
+  gola.dispose()
+
+  // Sezioni chiuse dalla radice alla punta. Il solco sfuma prima del bordo
+  // arrotondato, dietro agli incisivi inferiori anche durante il morso.
+  const dorso = [], rosa = colore('#ce6871'), bordo = colore('#a53d50')
+  const radice = sotto.length, file = 14, lati = 24
+  for (let j = 0; j <= file; j++) {
+    const a = Math.PI*j/file, lungo = -Math.cos(a), sezione = Math.sin(a)
+    for (let h = 0; h < (j === 0 || j === file ? 1 : lati); h++) {
+      const b = h*2*Math.PI/lati, x = Math.sin(b)*sezione, y = Math.cos(b)*sezione
+      const alto = Math.max(0,y), solco = gob(x,.14)*alto*alto
+      const rilievo = alto*(1-.35*lungo) - .18*solco
+      dorso.push([sotto.length, rilievo])
+      P.push(.016*x*(1-.19*lungo), BOCCA-.009 + .006*y - .0011*solco + .0013*lungo,
+        .095 + .019*lungo)
+      sotto.push(1)
+      w.copy(bordo).lerp(rosa, .25 + .64*alto - .17*solco)
+        .multiplyScalar(.46 + .54*liscio(-.9,.65,lungo))
+      C.push(w.r, w.g, w.b)
     }
-    for (let i = 0; i < S.index.count; i += 3) { const t = [0, 1, 2].map((j) => S.index.getX(i + j)); if (t.every((v) => p.getZ(v) < 0.5 || (p.getY(v) < -0.3 && p.getZ(v) < 0.9))) I.push(...t.map((v) => v + inizio)) }
+  }
+  const anello = (j,h) => radice + 1 + (j-1)*lati + h%lati
+  for (let h = 0; h < lati; h++) {
+    I.push(radice, anello(1,h), anello(1,h+1))
+    for (let j = 1; j < file-1; j++) {
+      const a = anello(j,h), b = anello(j,h+1)
+      I.push(a, a+lati, b, b, a+lati, b+lati)
+    }
+    I.push(sotto.length-1, anello(file-1,h+1), anello(file-1,h))
   }
   const g = new THREE.BufferGeometry(), n = sotto.length, q = da.attributes, U = q.uv, k = Array.from({ length: U.count }, (_, i) => i).find((i) => { const x = U.getX(i) * 1024, y = U.getY(i) * 1024; return x > 105 && x < 141 && y > 760 && y < 900 })
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals()
@@ -326,7 +362,23 @@ function denti(da) {
     T[MOSSE.stretta][i * 3 + 1] = k * .0018
     T[MOSSE.stretta][i * 3 + 2] = -k * .0025
   }
-  g.morphTargetsRelative = true; g.morphAttributes = { position: T.map((t) => new THREE.BufferAttribute(t, 3)) }; return ARCATE = g
+  // Anche il riflesso segue la rotazione della mandibola e il dorso che
+  // si solleva. Si calcola una volta, solo per le due mosse della bocca.
+  const ferme = new THREE.BufferAttribute(new Float32Array(n*3), 3)
+  const normali = T.map((delta, indice) => {
+    if (indice !== MOSSE.apri && indice !== MOSSE.stretta) return ferme
+    const posa = new THREE.BufferGeometry().setIndex(g.index)
+    const punti = g.attributes.position.clone()
+    for (let j = 0; j < delta.length; j++) punti.array[j] += delta[j]
+    posa.setAttribute('position', punti)
+    posa.computeVertexNormals()
+    const N = posa.attributes.normal
+    for (let j = 0; j < delta.length; j++) N.array[j] -= g.attributes.normal.array[j]
+    return N
+  })
+  g.morphTargetsRelative = true
+  g.morphAttributes = { position: T.map(t => new THREE.BufferAttribute(t, 3)), normal: normali }
+  return ARCATE = g
 }
 const FATTI = { divisa, chioma, treccia, occhiali }
 /** Ciocche vere: nastrini sottili che partono dalla pelle, scendono e si assottigliano. Danno la direzione e il bordo; sotto, pochi gusci fanno il fitto. */
@@ -378,14 +430,40 @@ const LUCIDI = new Set(['occhiali'])
 const TAGLIO = { marinaio: [1.764, 0.045, 0.010], maglia: [1.75, 0.05, 0.016], cappellino: [1.752, 0.026, 0], divisa: [1.74, 0.02, 0.004] }
 const chiCopre = (chi) => { for (const [t, q] of chi.addosso ?? []) if (t === 'divisa' || q.cappello) return t === 'divisa' || q.cappello === 'cappellino' ? (t === 'divisa' ? t : 'cappellino') : q.cappello === 'marinaio' ? 'marinaio' : 'maglia' }
 
+// Un solo materiale per la cavità, con riflesso più largo sulle mucose.
+// L'illuminazione indiretta delle corone non va tinta due volte di bruno.
+function materialeBocca() {
+  const M = new THREE.MeshStandardMaterial({
+    vertexColors: true, color: 0xffffff, metalness: 0, roughness: .69,
+    side: THREE.DoubleSide, envMapIntensity: .68
+  })
+  M.onBeforeCompile = q => {
+    const comune = '#include <common>\nvarying float vIngresso;'
+    q.vertexShader = q.vertexShader.replace('#include <common>', comune)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvIngresso=smoothstep(.068,.121,position.z);')
+    q.fragmentShader = q.fragmentShader.replace('#include <common>', comune)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        float smalto = smoothstep(.44,.74,diffuseColor.g/max(.001,diffuseColor.r));
+        roughnessFactor = mix(roughnessFactor, .51, smalto);`)
+      .replace('#include <opaque_fragment>', `
+        // Luce rimbalzata dalle pareti, proporzionale alla luce di scena.
+        float luceBocca = 0.;
+        #if NUM_DIR_LIGHTS > 0
+          luceBocca = dot(directionalLights[0].color, vec3(.2126,.7152,.0722));
+        #endif
+        float luceRiflessa = luceBocca/(2.+luceBocca);
+        vec3 diffusa = totalDiffuse*.76 + diffuseColor.rgb*luceRiflessa*mix(.24,.42,smalto);
+        vec3 velo = totalSpecular / (vec3(1.) + totalSpecular*mix(65.,24.,smalto));
+        outgoingLight = (diffusa + velo)*mix(.36,.86,vIngresso);
+        #include <opaque_fragment>`)
+  }
+  return M
+}
+
 /** Solo la bocca che si apre, coi suoi denti, sulla faccia che c'è già: per chi gioca (src/viso-mio.js). Restituisce le maglie da muovere. */
 export function conBocca(sciatore, base) {
   let o = null; sciatore.atleta.gruppo.traverse((q) => { if (q.isSkinnedMesh && q.material.name === 'testa') o = q }); const g = o.geometry = testa({ id: `gioca:${base}`, base }, o.geometry); o.updateMorphTargets()
-  const M = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, side: THREE.DoubleSide, color: '#a39a90', envMapIntensity: 0.5 })
-  M.onBeforeCompile = (q) => { // la bocca è una grotta: poca luce davanti, buio in fondo, anche col sole in faccia
-    q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFuori;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFuori=smoothstep(.055,.118,position.z);')
-    q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFuori;').replace('#include <opaque_fragment>', 'outgoingLight*=mix(.08,.62,vFuori);\n#include <opaque_fragment>')
-  }
+  const M = materialeBocca()
   const m = new THREE.SkinnedMesh(denti(g), M); m.frustumCulled = false; o.parent.add(m); m.bind(o.skeleton, o.bindMatrix); m.updateMorphTargets(); return [o, m]
 }
 
@@ -395,7 +473,7 @@ export function daiVolto(sciatore, chi) {
   const g = testa(chi, testaM.geometry, true); testaM.geometry = g; testaM.updateMorphTargets()
   const coperto = chiCopre(chi); unisciVolto(testaM.material, chi, coperto && TAGLIO[coperto])
   const teste = [testaM]
-  { const m = new THREE.SkinnedMesh(denti(g), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, side: THREE.DoubleSide })); m.frustumCulled = false; testaM.parent.add(m); m.bind(testaM.skeleton, testaM.bindMatrix); m.updateMorphTargets(); teste.push(m) }
+  { const m = new THREE.SkinnedMesh(denti(g), materialeBocca()); m.frustumCulled = false; testaM.parent.add(m); m.bind(testaM.skeleton, testaM.bindMatrix); m.updateMorphTargets(); teste.push(m) }
   const vecchi = teste.vecchi = [] // barba, baffi e chiome di prima: restano solo se i corpi comuni non ci sono (corpo-attore.js li spegne)
   const cresce = (tipo, q, n) => { const G = guscio(chi, tipo, g, n, q.lunga), m = new THREE.SkinnedMesh(G, pelo(q.colore ?? chi.capelli, q.lunga, tipo)); m.frustumCulled = false; m.castShadow = false; testaM.parent.add(m); m.bind(testaM.skeleton, testaM.bindMatrix); m.updateMorphTargets(); teste.push(m) }
   const peli = (tipo, q, quante, largo) => { const m = new THREE.SkinnedMesh(ciocche(chi, tipo, g, quante, q.lunga, largo), ciocca(q.colore ?? chi.capelli)); m.frustumCulled = false; m.receiveShadow = true; testaM.parent.add(m); m.bind(testaM.skeleton, testaM.bindMatrix); m.updateMorphTargets(); teste.push(m) }
