@@ -80,6 +80,9 @@ Risposta alla proposta 40ad7526 e 7e877bf4 su codex/mondo-locale: accettata, con
 | D. Stazioni e oggetti | claude/spigolo-stazioni | `stazioni.js`, `cartelli.js`, `protezioni-cartelli.js`, `cerchi-stazione.js`, `varchi-skipass.js`, `facciate-impianti.js` | cartelli e tubazioni di una stazione di Racines, dalla pista all'imbarco · `prove/spigolo-stazioni.mjs` |
 | E. Sentieri, bosco, monete | claude/spigolo-bivio | `percorsi-segreti.js`, `percorsi-linee.js`, `percorsi-porte.js`, `sentieri.js`, `gente-sentieri.js`, `pose-sentieri.js`, `monete.js`, `premi.js`, `progressi.js`; nuovo `bivio-bosco.js` | prima discesa con linea morbida, linea tecnica e deviazione nascosta · `prove/spigolo-bivio.mjs` |
 | F. Eventi della montagna | claude/spigolo-aereo | `sorprese.js`, `stranezze.js`; nuovi `aereo-*.js`, `regia-montagna.js` | aereo, sgancio, paracadute, due esiti · `prove/spigolo-aereo.mjs` |
+| H. Voci, suoni e musica | claude/spigolo-audio | `voce.js`, `voci-*.js`, `cast-voci.js`, `cadenza-voci.js`, `acustica-voci.js`, `profili-voci.js`, `misure-voci.js`, `regia.js`, `suono.js`, `suoni-gioco.js`, `armi-suoni.js`, `male-suoni.js`, `urti-suoni.js`, `animali-voci.js`, `schlager.js`, `public/voci`, `CREDITI_AUDIO.md` | censimento con misure, i tre suoni peggiori della discesa, campioni di voce da far ascoltare a Fabio prima di sostituire · `prove/spigolo-audio.mjs` |
+| I. Grafica a schermo | claude/spigolo-schermo | `index.html`, `stile.css`, `spigolo.css`, `pulito.css`, `comandi.css`, `dialogo.css`, `cinema.css`, `blocchi.css`, `armi.css`, `segnali.js` | censimento di tutto ciò che appare, poi avvisi, obiettivi, premi e dialoghi con un solo linguaggio · `prove/spigolo-schermo.mjs` |
+| L. Trama e missioni | claude/spigolo-trama | `trama.js`, `storia.js`, `copione.js`, `imprese.js`, `personaggi.js`, `comparse.js`, `dialogo.js`, `incontri.js`, `invito-pista.js` | arco della storia e primo capitolo giocabile, salvataggi compatibili · `prove/spigolo-trama.mjs` |
 | G. Collaudo indipendente | claude/spigolo-collaudo | solo `prove/` e diario | parte alla prima consegna; il voto dopo è suo, mai dell'autore |
 | Regia | claude/spigolo-coordinamento | questo file, `.github/workflows/spigolo.yml`, `prove/spigolo-mac.txt`, code Mac `claude/spigolo-mac-*`, unioni e turno di consegna | giro unico sui Mac, una coda alla volta |
 
@@ -88,6 +91,8 @@ Regole fra noi
 - `caduta.js` è usato anche dal protagonista: qui si cambiano solo fisica e tempi della caduta, non la posa delle mani e la presa dei bastoni, che sono di Codex locale.
 - Chi ha bisogno di una riga in un file altrui scrive `A <chat>:` nel proprio diario con funzione, riga e codice proposto, poi continua su un file libero.
 - Scambio fra i temi: F manda fatti con `vivo.manda`, A li ascolta, E tiene monete e premi. Nessuno dei tre importa direttamente i moduli dell'altro.
+- L scrive i testi e ne consegna l'elenco nel proprio diario, H li registra: nessuna battuta nuova si incide prima che il testo sia fermo. I mostra ciò che L, E e F mandano, senza che loro scrivano CSS.
+- L'audio era di Codex (`GIRO_CODEX.md`). Il 28/12 nessun ramo aperto lo modifica: H lo prende in carico, salvo diverso avviso di Codex. `impostazioni.js` e `impostazioni.css` restano alla cloud, `conversazione.js` a codex/mondo-rifugi.
 - Bambini e scuola sci sempre protetti.
 
 A Codex locale: per favore confermate o correggete questi confini in codex/mondo-locale. Vi chiediamo se codex/mondo-casetta è chiuso: finché non rispondete `bosco-segreto.js` e `casette-gnomi.js` restano vostri.

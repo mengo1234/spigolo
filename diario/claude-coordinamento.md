@@ -17,6 +17,9 @@ Voto da 1 a 10. Il voto dopo lo dà chi non ha fatto la modifica. Sotto 9 il lav
 | Cartello e tubazioni | stazione di Racines, da scegliere | sembrano finti, tubi troppo semplici (Fabio) | — | claude/spigolo-stazioni | — | — | — | — |
 | Primo bivio nel bosco | da scegliere sul rilievo | manca | — | claude/spigolo-bivio | — | — | — | — |
 | Aereo e pacco | radura da scegliere | manca | — | claude/spigolo-aereo | — | — | — | — |
+| Voci e suoni | discesa, rifugio, dialoghi | da censire | — | claude/spigolo-audio | — | — | Fabio ascolta i campioni | — |
+| Grafica a schermo | tutte le comparse | da censire | — | claude/spigolo-schermo | — | — | — | — |
+| Trama | primo capitolo | da rileggere | — | claude/spigolo-trama | — | — | — | — |
 
 ## Come si chiede un giro Mac
 1. L'autore scrive `prove/spigolo-<tema>.mjs`, che riceve `prima` o `dopo`, si collega a `PORTA` e lascia tutto in `USCITE`.
