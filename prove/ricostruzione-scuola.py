@@ -19,9 +19,13 @@ def prepara(posti,modo='p4',per=14,L=128,seme=1):
             for i,(x,y) in enumerate(O): C[i,t]=c[y:y+L,x:x+L]; Z[i,t]=p[y:y+L,x:x+L]; T[i,t]=g[O1[i][1]:O1[i][1]+G,O1[i][0]:O1[i][0]+G]
         np.savez(R0+f'{f}-{modo}.npz',C=C,Z=Z,T=T,M=M,S=S,NF=NF,O=np.array(O),O1=np.array(O1),w=w,h=h,W=d.W,H=d.H,k=k); print(f,modo,len(O),'ritagli',flush=True)
 class Rete(nn.Module):
-    """Due strati a bassa finezza, 8 canali: guarda il fotogramma e il passato lì attorno, decide quanto fidarsi, quanto stringere, quanto largo il campione, quanto incidere."""
-    def __init__(s,n=8): super().__init__(); s.a=nn.Conv2d(8,n,3,padding=1); s.b=nn.Conv2d(n,n,3,padding=1); s.c=nn.Conv2d(n,4,1); nn.init.zeros_(s.c.weight); nn.init.zeros_(s.c.bias)
-    def forward(s,x): return s.c(F.relu(s.b(F.relu(s.a(x)).clamp(max=4))).clamp(max=4))
+    """Due strati, 8 canali: guarda il fotogramma e il passato lì attorno, decide quanto stringere, quanto pesa il nuovo, quanto fidarsi, quanto incidere. mezza: a metà della finezza bassa; corta: uno strato solo."""
+    def __init__(s,n=8,mezza=False,corta=False): super().__init__(); s.mezza=mezza; s.a=nn.Conv2d(8,n,3,padding=1); s.b=None if corta else nn.Conv2d(n,n,3,padding=1); s.c=nn.Conv2d(n,4,1); nn.init.zeros_(s.c.weight); nn.init.zeros_(s.c.bias)
+    def forward(s,x):
+        if s.mezza: x=F.avg_pool2d(x,2)
+        x=F.relu(s.a(x)).clamp(max=4)
+        if s.b: x=F.relu(s.b(x)).clamp(max=4)
+        return s.c(x)
 class Fissa(nn.Module):
     def __init__(s): super().__init__(); s.p=nn.Parameter(torch.zeros(4))
     def forward(s,x): return s.p[None,:,None,None].expand(len(x),4,*x.shape[2:])
@@ -60,14 +64,14 @@ def lotto(D,B,Tn,rng,dv,fissi=None):
     d=D[rng.integers(len(D))]; i=rng.choice(len(d['C']),B,replace=len(d['C'])<B) if fissi is None else fissi; t0=int(rng.integers(0,d['C'].shape[1]-Tn+1)); s=slice(t0,t0+Tn); q=lambda a:torch.from_numpy(a).to(dv)
     return dict(c=q(d['C'][i,s]).permute(0,1,4,2,3).float()/255,p=q(d['Z'][i,s]).permute(0,1,4,2,3),T=q(d['T'][i,s]).permute(0,1,4,2,3).float()/255,S=q(d['S'][s]),M=q(d['M'][s].reshape(-1,4,4).astype(np.float32)),nf=[float(x) for x in d['NF'][0]],o0=q(d['O'][i].astype(np.float32)),o1=q(d['O1'][i].astype(np.float32)),k=float(d['k']),w=int(d['w']),h=int(d['h']),W=int(d['W']),H=int(d['H']))
 def corri(b,rete,cost,da=3):
-    st=None; e=0; l=0; sf=0; n=0; pri=None
+    st=None; e=0; l=0; sf=0; n=0; pri=None; na=0; nb=0
     for t in range(b['c'].shape[1]):
         st,I,_=passo(st,b['c'][:,t],b['p'][:,t],b['S'][t].expand(len(b['c']),2),b['M'][t].expand(len(b['c']),4,4),b['nf'],b['o0'],b['o1'],b['k'],b['w'],b['h'],b['W'],b['H'],rete,cost)
         if I is None or t<da: continue
-        T=b['T'][:,t]; z=8; dI=(I-T)[...,z:-z,z:-z]; e=e+(dI**2).mean((1,2,3)); l=l+(lap(I)-lap(T))[...,z:-z,z:-z].abs().mean((1,2)); L_=dI.mean(1); 
+        T=b['T'][:,t]; z=8; dI=(I-T)[...,z:-z,z:-z]; e=e+(dI**2).mean((1,2,3)); na=na+lap(I)[...,z:-z,z:-z].abs().mean((1,2)); nb=nb+lap(T)[...,z:-z,z:-z].abs().mean((1,2)); l=l+(lap(I)-lap(T))[...,z:-z,z:-z].abs().mean((1,2)); L_=dI.mean(1); 
         if pri is not None: sf=sf+(L_-pri).abs().mean((1,2))
         pri=L_; n+=1
-    return e/n,l/n,sf/n
+    return e/n,l/n,sf/n,na/n,nb/n
 def giudica(D,rete,cost,dv,B=6,Tn=24):
     out={}
     with torch.no_grad():
@@ -75,7 +79,7 @@ def giudica(D,rete,cost,dv,B=6,Tn=24):
             E=[]
             for i0 in range(0,len(d['C']),B):
                 b=lotto([d],B,Tn,np.random.default_rng(0),dv,np.arange(i0,min(i0+B,len(d['C'])))); E.append(torch.stack(corri(b,rete,cost,8)))
-            E=torch.cat(E,1).mean(1).tolist(); out[d['nome']]=(round(10*np.log10(1/E[0]),3),round(E[1]*1000,2),round(E[2]*1000,2))
+            E=torch.cat(E,1).mean(1).tolist(); out[d['nome']]=(round(float(10*np.log10(1/E[0])),3),round(E[1]*1000,2),round(E[2]*1000,2),round(100*E[3]/E[4],1))
     return out
 def unisci(o,A,dove):
     """le manopole applicate a un fotogramma solo: la stessa cosa che fa passo(), senza rileggere niente"""
@@ -83,7 +87,7 @@ def unisci(o,A,dove):
     for i in range(4): g=torch.exp(-1.9*A[:,25+i:26+i]); qui=qui+A[:,13+3*i:16+3*i]*g; peso=peso+g
     qui=qui/peso.clamp(min=1e-4); peso=peso.clamp(max=1); ff=((hh-m).abs()/s).amax(1,True); ten=m+(hh-m)/ff.clamp(min=1); n=n/(1+(ff-1).clamp(min=0)*1.2); a=(torch.maximum(peso/(n+peso+1e-4),.045*peso)*kA).clamp(max=1); som=ten+(qui-ten)*a; fi=((n-.3)/kG).clamp(0,1); fi=fi*fi*(3-2*fi)
     fu=rgb(solo+(som-solo)*fi).clamp(0,1); return fu,filo(fu,kF)
-def semina(posti,modi,rete,quota=5,seme=0):
+def semina(posti,modi,rete,quota=int(os.environ.get('QUOTA',5)),seme=0):
     rng=np.random.default_rng(seme); X=[]
     with torch.no_grad():
         for d in carica(posti,modi):
@@ -91,7 +95,7 @@ def semina(posti,modi,rete,quota=5,seme=0):
                 ix=np.arange(i0,min(i0+6,len(d['C']))); N=d['C'].shape[1]; b=lotto([d],6,N,rng,'cpu',ix); st=None; scelti=set(rng.choice(np.arange(4,N),quota,replace=False).tolist())
                 for t in range(N):
                     K={} if t in scelti else None; st,I,_=passo(st,b['c'][:,t],b['p'][:,t],b['S'][t].expand(len(ix),2),b['M'][t].expand(len(ix),4,4),b['nf'],b['o0'],b['o1'],b['k'],b['w'],b['h'],b['W'],b['H'],rete,torch.zeros(4),K)
-                    if K: X.append(dict(ing=K['ing'].half(),alto=K['alto'].half(),dove=K['dove'].float(),T=(b['T'][:,t]*255).byte()))
+                    if K: j=torch.from_numpy(rng.choice(len(ix),min(3,len(ix)),replace=False)); X.append(dict(ing=K['ing'][j].half(),alto=K['alto'][j].half(),dove=K['dove'][j].float(),T=(b['T'][j,t]*255).byte()))
     return X
 def cresci(X,rete,secondi,lr=3e-3,seme=0):
     rng=np.random.default_rng(seme); opt=torch.optim.Adam(rete.parameters(),lr=lr); t0=time.time(); g=0; m=[]
@@ -99,16 +103,16 @@ def cresci(X,rete,secondi,lr=3e-3,seme=0):
         q=X[rng.integers(len(X))]; i=rng.choice(len(q['T']),min(3,len(q['T'])),replace=False); fr=(time.time()-t0)/secondi
         for z in opt.param_groups: z['lr']=lr*(1-.95*fr)
         with torch.enable_grad():
-            fu,I=unisci(rete(q['ing'][i].float()),q['alto'][i].float(),q['dove'][i]); T=q['T'][i].float()/255; z=10; s=(...,slice(z,-z),slice(z,-z)); e=((fu-T)[s]**2).mean((1,2,3)); e2=((I-T)[s]**2).mean((1,2,3)); l=(lap(I)-lap(T))[s].abs().mean((1,2)); L_=(.5*e.clamp(min=1e-7).sqrt()+e2.clamp(min=1e-7).sqrt()+PESO_L*l).mean(); opt.zero_grad(); L_.backward(); torch.nn.utils.clip_grad_norm_(rete.parameters(),1.); opt.step()
+            fu,I=unisci(rete(q['ing'][i].float()),q['alto'][i].float(),q['dove'][i]); T=q['T'][i].float()/255; z=10; s=(...,slice(z,-z),slice(z,-z)); e=((fu-T)[s]**2).mean((1,2,3)); e2=((I-T)[s]**2).mean((1,2,3)); l=(lap(I)-lap(T))[s].abs().mean((1,2)); q8=lambda v:F.avg_pool2d(v.abs()[:,None],8); nn_=(q8(lap(I))-q8(lap(T))).abs().mean((1,2,3)); L_=(PESO_N*nn_+.5*e.clamp(min=1e-7).sqrt()+e2.clamp(min=1e-7).sqrt()+PESO_L*l).mean(); opt.zero_grad(); L_.backward(); torch.nn.utils.clip_grad_norm_(rete.parameters(),1.); opt.step()
         g+=1; m.append(L_.item())
         if g%200==0: print(g,round(time.time()-t0),'s',round(float(np.mean(m[-200:]))*1000,2),flush=True)
     print('passi',g,round(float(np.mean(m[-200:]))*1000,2),flush=True)
-PESO_L=float(os.environ.get('PESO_L',.3))
+PESO_N=float(os.environ.get('PESO_N',0)); PESO_L=float(os.environ.get('PESO_L',.3))
 if __name__=='__main__':
     che=sys.argv[1]; torch.set_num_threads(int(os.environ.get('FILI',10)))
     if che=='prepara': prepara(sys.argv[2].split(','),*(sys.argv[3:4] or ['p4']))
     if che=='scuola': # posti prova nome modi giri secondi
-        posti,prova,nome,modi=sys.argv[2:6]; giri=int(sys.argv[6]); sec=float(sys.argv[7]); posti=posti.split(','); prova=prova.split(','); torch.manual_seed(0); rete=Fissa() if 'fissa' in nome else Rete(int(os.environ.get('CANALI',8))); f=R0+nome+'.pt'; nuova=not os.path.exists(f)
+        posti,prova,nome,modi=sys.argv[2:6]; giri=int(sys.argv[6]); sec=float(sys.argv[7]); posti=posti.split(','); prova=prova.split(','); torch.manual_seed(0); rete=Fissa() if 'fissa' in nome else Rete(int(os.environ.get('CANALI',8)),'mezza' in nome,'corta' in nome); f=R0+nome+'.pt'; nuova=not os.path.exists(f)
         if not nuova: rete.load_state_dict(torch.load(f))
         V=carica(prova,modi); print('a mano',giudica(V,None,torch.zeros(4),'cpu'),flush=True)
         for g in range(giri):
