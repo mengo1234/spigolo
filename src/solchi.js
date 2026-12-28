@@ -106,7 +106,7 @@ export class Solchi {
    */
   sezione(k, o, forza, monte) {
     this.visto[k] = this.scesa
-    const px = -o.dz, pz = o.dx, D = o.prof * forza, R = o.rotta, w = o.largo * (0.55 + 0.45 * forza), S = o.mezzo + w, s = (o.s ?? this.s) / PASSO, H = this.h, Q = this.q, P = this.P.array, A = this.D.array, mar = this.margine(o.x, o.z)
+    const px = -o.dz, pz = o.dx, D = o.prof * forza, R = o.rotta, w = o.largo * (0.55 + 0.45 * forza), S = o.mezzo + w, s = (o.s ?? this.s) / PASSO, H = this.h, Q = this.q, P = this.P.array, A = this.D.array, mar = Math.min(4, this.margine(o.x, o.z)) /* come nel terreno: oltre 6 il manto la prende per neve scavata, e la scurisce */
     const dentro = Math.max(0, o.mezzo - w), due = dentro * 1.5 > D + 0.04, filo = Math.min(0.024, 0.007 + D * 0.3), dorso = dentro - D * 0.6 - 0.012 // filo: quanto sta sopra la neve il coperchio
     const V = this.v_ ??= [0, 0]; let colmo = 0
     const st = o.stretto ?? 0; for (let lato = 0; lato < 2; lato++) {
@@ -165,7 +165,7 @@ export class Solchi {
         const q = (k * C + i) * 3, A = Math.abs(P[(a * C + i) * 3 + 1] - P[q + 1]) > 1.5 ? q : (a * C + i) * 3, B = Math.abs(P[(b * C + i) * 3 + 1] - P[q + 1]) > 1.5 ? q : (b * C + i) * 3, l = (k * C + Math.max(0, i - 1)) * 3, r = (k * C + Math.min(C - 1, i + 1)) * 3
         const ux = P[r] - P[l], uy = P[r + 1] - P[l + 1], uz = P[r + 2] - P[l + 2], vx = P[B] - P[A], vy = P[B + 1] - P[A + 1], vz = P[B + 2] - P[A + 2]
         let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const m = Math.hypot(x, y, z); if (m < 1e-7) { N[q] = 0; N[q + 1] = 1; N[q + 2] = 0; continue }
-        const f = (y < 0 ? -1 : 1) / m; N[q] = x * f; N[q + 1] = y * f; N[q + 2] = z * f
+        const f = (y < 0 ? -1 : 1) / m, d = i < M ? i : C - 1 - i, s = d < 3 ? 0.5 : 1 /* il fianco dell'orlo è neve in briciole: si schiarisce, non è un muro */; x *= f * s; z *= f * s; y = y * f * s + 1 - s; const g = 1 / Math.hypot(x, y, z); N[q] = x * g; N[q + 1] = y * g; N[q + 2] = z * g
       } }
   }
   manda(da, quanti, usa = this.usa) { // sempre con i pezzi detti: se nello stesso fotogramma ce n'è anche uno solo, un aggiornamento intero non partirebbe

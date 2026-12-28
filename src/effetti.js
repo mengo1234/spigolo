@@ -223,9 +223,9 @@ export class Effetti {
       const lungo = (da, fino, w) => { const t = tra(da, fino); return [f.x + ax * t + fx * w, f.z + az * t + fz * w] }
       if (q.su < 0.02 && lam > 0.05) {
         const g = lam * (1 - 0.6 * gelo) * limita(0.35 + v / 5, 0.35, 1.2)
-        for (let n = quante((300 + 160 * fr) * g, dt); n > 0; n--) { const [x, z] = lungo(-0.8, 0.45, 0.05), w = tra(0.35, 2.1) * (0.6 + 0.6 * lam), b = tra(0.1, 1.2); sp.lancia(x, y + 0.02, z, cx * v * 0.45 + fx * w - ax * b, tra(0.3, 1.7) * (0.75 + 0.5 * fr), cz * v * 0.45 + fz * w - az * b, taglia(0.012, 0.038 + 0.024 * fr), GRANELLO, y - 0.05) }
-        for (let n = quante((16 + 34 * fr) * g, dt); n > 0; n--) { const [x, z] = lungo(-0.7, 0.3, 0.06), w = tra(0.3, 1.2); Z.lancia(x, y + 0.03, z, cx * v * 0.35 + fx * w - ax * 0.4, tra(0.3, 1), cz * v * 0.35 + fz * w - az * 0.4, taglia(0.006, 0.02 + 0.03 * fr), 8) }
-        for (let n = quante((14 + 16 * fr) * g, dt); n > 0; n--) { const [x, z] = lungo(-0.7, 0.3, 0.08), w = tra(0.2, 0.8); sp.lancia(x, y + 0.04, z, cx * v * 0.4 + fx * w, tra(0.15, 0.6), cz * v * 0.4 + fz * w, tra(0.05, 0.08) + 0.05 * fr, NUVOLA, y - 0.04, 0.4 + 0.2 * fr) }
+        for (let n = quante((520 + 180 * fr) * g, dt); n > 0; n--) { const [x, z] = lungo(-0.8, 0.45, 0.05), w = tra(0.35, 2.1) * (0.6 + 0.6 * lam), b = tra(0.1, 1.2); sp.lancia(x, y + 0.02, z, cx * v * 0.45 + fx * w - ax * b, tra(0.35, 2.3) * (0.75 + 0.4 * fr), cz * v * 0.45 + fz * w - az * b, taglia(0.014, 0.05 + 0.02 * fr), GRANELLO, y - 0.05) }
+        for (let n = quante((34 + 34 * fr) * g, dt); n > 0; n--) { const [x, z] = lungo(-0.7, 0.3, 0.06), w = tra(0.3, 1.2); Z.lancia(x, y + 0.03, z, cx * v * 0.35 + fx * w - ax * 0.4, tra(0.3, 1), cz * v * 0.35 + fz * w - az * 0.4, taglia(0.006, 0.02 + 0.03 * fr), 8) }
+        for (let n = quante((26 + 14 * fr) * g, dt); n > 0; n--) { const [x, z] = lungo(-0.7, 0.3, 0.08), w = tra(0.2, 0.8); sp.lancia(x, y + 0.04, z, cx * v * 0.4 + fx * w, tra(0.15, 0.6), cz * v * 0.4 + fz * w, tra(0.05, 0.08) + 0.05 * fr, NUVOLA, y - 0.04, 0.4 + 0.2 * fr) }
       }
       if (q.su > 0.03) { // scivola giù dallo sci sollevato, prima tanta e poi più niente
         if (prima[i] <= 0.03) this.carico = Object.assign(this.carico ?? [0, 0], { [i]: 1 }); const c = this.carico?.[i] ?? 0; if (this.carico) this.carico[i] = c * Math.exp(-dt * 6)
@@ -274,11 +274,11 @@ export class Effetti {
     // ───── il ventaglio della lamina: granelli dalla coda dello sci esterno, e dietro la farina
     const qc = liscio(2.5, 11, v) * (liscio(0.1, 0.85, e) * 1.15 + sk * 0.9) * duro * (1 - der)
     const sci = d.spigolo > 0 ? 0 : 1
-    for (let i = quante(620 * qc * limita(v / 14, 0.5, 1.4), dt); i > 0; i--) {
+    for (let i = quante(1150 * qc * limita(v / 14, 0.5, 1.4), dt); i > 0; i--) {
       const f = piedi[Math.random() < 0.72 ? sci : 1 - sci], a = tra(-0.95, 0.15), fuori = tra(1.2, 4.8) * (0.55 + 0.6 * e), su = tra(0.7, 3.4) * (0.45 + 0.75 * e)
-      sp.lancia(f.x + dir.x * a, f.y + 0.03, f.z + dir.z * a, cx * v * tra(0.45, 0.75) + lx * fuori, su, cz * v * tra(0.45, 0.75) + lz * fuori, taglia(0.012, 0.05), GRANELLO, f.y - 0.1)
+      sp.lancia(f.x + dir.x * a, f.y + 0.03, f.z + dir.z * a, cx * v * tra(0.45, 0.75) + lx * fuori, su, cz * v * tra(0.45, 0.75) + lz * fuori, taglia(0.012, 0.044), GRANELLO, f.y - 0.1)
     }
-    for (let i = quante(230 * qc, dt); i > 0; i--) {
+    for (let i = quante(330 * qc, dt); i > 0; i--) {
       const f = piedi[sci], a = tra(-1.2, -0.35), fuori = tra(0.6, 2.6) * (0.5 + e)
       sp.lancia(f.x + dir.x * a + lx * 0.15, f.y + 0.1, f.z + dir.z * a + lz * 0.15, cx * v * tra(0.25, 0.5) + lx * fuori, tra(0.4, 1.7) * (0.4 + e), cz * v * tra(0.25, 0.5) + lz * fuori, 0.055 + 0.07 * e * Math.random(), NUVOLA, f.y - 0.04, 0.8, 0.85)
     }
