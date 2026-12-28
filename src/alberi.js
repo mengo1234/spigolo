@@ -1,6 +1,7 @@
 // Il bosco di Racines d'inverno: abete rosso (tre forme), larice spoglio, cirmolo e alberelli.
 // Tre livelli di dettaglio che si sfumano uno nell'altro, tutti nati dallo stesso albero: modelli veri vicino, gli stessi con un quarto delle facce a media distanza,
 // lontano un cartello per albero con la foto di quello vero da otto lati (src/alberi-lontani.js).
+import { SGOMBRA } from './davanti.js'
 import { alleSpalle } from './alle-spalle.js'
 import * as THREE from 'three'
 import { GLSL_ARIA } from './luce.js'
@@ -399,10 +400,11 @@ function texture() {
 
 const PUNTINI = /* glsl */`
   float pu=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-  float svela_=min(vSoglie.x,1.-vSoglie.y), orla_=1.; if(svela_*4.+pu<1.) discard;`
-// un ramo fra chi guarda e chi scia si fa trasparente, in un tondo attorno a chi scia: nel bosco si vede sempre dove si va
+  float svela_=min(vSoglie.x,1.-vSoglie.y), orla_=1.;`
+// un ramo fra chi guarda e chi scia sparisce, in un tondo attorno a chi scia, e così quello che sta addosso all'obiettivo: src/davanti.js. Vicino niente puntini: velature intere
 const DAVANTI = `
-  if(uChi.w>0.){ vec3 o_=(viewMatrix*vec4(uChi.xyz,1.)).xyz; if(o_.z<-1.5 && o_.z>-16.){ float d_=length(vViewPosition.xy/max(vViewPosition.z,.05)-o_.xy/o_.z)*-o_.z; if(uAlVolante<.5 || distance(-vViewPosition,o_)>8.) svela_*=1.-.75*smoothstep(3.4,1.3,d_)*smoothstep(.5,1.8,-vViewPosition.z-o_.z); } }`
+  pu=mix(.5,pu,smoothstep(26.,44.,vViewPosition.z)); svela_*=vicinoAllOcchio_(-vViewPosition);
+  if(uChi.w>0.){ vec3 o_=(viewMatrix*vec4(uChi.xyz,1.)).xyz; if(uAlVolante<.5 || distance(-vViewPosition,o_)>8.) svela_*=sgombra_(-vViewPosition,o_); } if(svela_*4.+pu<1.) discard;`
 // quanto resta lo dicono i quattro campioni di ogni punto dello schermo, non i puntini: un velo, non una retina
 const VELATO = '\ndiffuseColor.a*=orla_; if(svela_<.999){ diffuseColor.a*=min(1.,floor(svela_*4.+pu)*.25); if(diffuseColor.a<.02) discard; }'
 // un piano visto di taglio è solo una riga scura: si dirada prima di arrivarci
@@ -447,13 +449,14 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7], foto = false
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float fronda, ramo; attribute vec4 perno; attribute vec2 pendio; attribute vec3 spoglio, moto; varying float vFronda,vVelo,vAlto,vManca; varying vec3 vCasa;
       // quanta neve manca qui: tre altezze, quattro spicchi, otto passi (src/neve-rami.js); moto: di quanto è piegato l'albero e verso dove
       float mancaA(vec3 p){ float q=p.y<.33?spoglio.x:p.y<.62?spoglio.y:spoglio.z; if(q<.5) return 0.; float s=floor(fract(atan(p.z,p.x)/6.2831853+1.)*4.); q=floor(q/(s<.5?1.:s<1.5?8.:s<2.5?64.:512.)+.001); return (q-8.*floor(q/8.))/7.; }
-       varying vec2 vSoglie; uniform vec2 uEntra,uEsce; uniform float uTempo,uVento,uArbusto; uniform float uBotte; uniform vec4 uChi, uSoffio, uScosse[8], uScia[6]; uniform vec3 uVa, uSciaV[6]; uniform vec2 uSoffioV;${SCUOTE}`)
+       varying vec2 vSoglie; uniform vec2 uEntra,uEsce; uniform float uTempo,uVento,uArbusto,uAlVolante; uniform float uBotte; uniform vec4 uChi, uSoffio, uScosse[8], uScia[6]; uniform vec3 uVa, uSciaV[6]; uniform vec2 uSoffioV;${SCUOTE}${SGOMBRA}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         // .5 = legno che segue il ramo o mazzetto del cirmolo
         vCasa=position*14.; vFronda=fronda==.5 ? -.03 : fronda; vManca=abs(fronda)<.1 || (fronda>3.4 && fronda<3.6) ? 0. : mancaA(perno.y>=1. ? vec3(cos(fract(perno.y)*6.2831853)*.1,perno.x,sin(fract(perno.y)*6.2831853)*.1) : position); // la neve si stacca dal ramo intero
         { vec3 q=(instanceMatrix*vec4(position,1.)).xyz-instanceMatrix[3].xyz; vAlto=q.y-(uArbusto>.5 ? .14+.2*length(instanceMatrix[1].xyz) : fronda>.005 && fronda<.02 ? .0 : .25)-dot(pendio,q.xz); if(uArbusto<.5 && spoglio.x>=246000.) vAlto=1.; } // metri sopra la neve, che qui segue il pendio; un fusto caduto non ha più niente di sepolto
         { vec3 pie=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz; float lontananza=distance(pie.xz, cameraPosition.xz); ${SOGLIE} ${ADDOSSO} ${ARIA}
           bool appeso_=ramo!=0. && pende(int(abs(ramo)+.5)); if(ramo!=0. && !(appeso_ && ramo<0.) && (((int(moto.z)>>(int(abs(ramo)+.5)-1))&1)==1)==(ramo>0.)){ gl_Position=vec4(2.,2.,2.,1.); return; } // il ramo che si è spezzato non c'è più, e al suo posto si vede il moncone (src/rami-rotti.js)
+          if(uChi.w>0. && uArbusto<.5 && uAlVolante<.5) vSoglie.x*=scansa_(pie,cameraPosition,uChi.xyz,(modelMatrix*instanceMatrix*vec4(position,1.)).y-uChi.y);
           if(vSoglie.x<=0. || vSoglie.y>=1.){ gl_Position=vec4(2.,2.,2.,1.); return; } // ha già lasciato il posto a un altro livello: niente vento, niente pixel (l'ombra la fa lo stesso)
           float grande_=length(instanceMatrix[1].xyz);
           if(grande_>5. && !(fronda>3.4 && fronda<3.6)){ // ogni albero ha la sua sagoma: palchi più alti o più bassi, più larghi o più stretti, il fusto appena curvo. Sono conti che dipendono solo dall'altezza, così il cartello lontano li rifà identici da ogni lato (src/alberi-lontani.js)
@@ -497,12 +500,12 @@ export function materialeBosco(entra = [-2, -1], esce = [1e7, 2e7], foto = false
             vec3 dm=M-(instanceMatrix*vec4(transformed,1.)).xyz; transformed+=vec3(dot(dm,instanceMatrix[0].xyz)/(largo_*largo_),dot(dm,instanceMatrix[1].xyz)/(grande*grande),dot(dm,instanceMatrix[2].xyz)/(largo_*largo_)); }
           // le sagome intere seguono il pendio in basso, così non restano mezze sepolte a monte e sospese a valle
           if(fronda<-.1){ vec3 q=(instanceMatrix*vec4(position,1.)).xyz-instanceMatrix[3].xyz; transformed.y+=dot(pendio,q.xz)/length(instanceMatrix[1].xyz)*(1.-smoothstep(.0,.55,position.y)); } }`)
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vFronda,vVelo,vAlto,vManca; varying vec3 vCasa; varying vec2 vSoglie; uniform vec3 uSole; uniform vec4 uChi; uniform float uAlVolante, uRicco, uArbusto; uniform sampler2D uRametti; uniform vec2 uTagliaR; bool rovescio, vero_; float piede_, soffice_=0., posata_=0., grana_=.3;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vFronda,vVelo,vAlto,vManca; varying vec3 vCasa; varying vec2 vSoglie; uniform vec3 uSole; uniform vec4 uChi; uniform float uAlVolante, uRicco, uArbusto; uniform sampler2D uRametti; uniform vec2 uTagliaR; bool rovescio, vero_; float piede_, soffice_=0., posata_=0., grana_=.3;${SGOMBRA}
       float hA(vec2 p){ vec3 q=fract(p.xyx*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
       // la corteccia a scaglie: distanza dalla scaglia più vicina e dalla seconda, e un numero per scaglia
       vec3 scaglie(vec2 p, float giro){ vec2 i=floor(p), f=fract(p); float a=9., b=9., n=0.; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y), c=vec2(mod(i.x+g.x+giro,giro),i.y+g.y), o=vec2(hA(c),hA(c+17.3))*.8+.1; vec2 d=g+o-f; float q=dot(d,d); if(q<a){ b=a; a=q; n=hA(c+5.1); } else b=min(b,q); } return vec3(sqrt(a),sqrt(b),n); }`)
       .replace('#include <opaque_fragment>', LUCE_VICINA)
-      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + PUNTINI + DAVANTI + TAGLIO)
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + PUNTINI + (foto ? ' if(svela_*4.+pu<1.) discard;' : DAVANTI) + TAGLIO)
       // visto da sotto un ramo di abete è un altro disegno: niente neve, rametti e aghi in ombra
       .replace('#include <map_fragment>', `
         vero_=vFronda>2.85 && vFronda<3.35 && vMapUv.x>1.9; bool neve_=vMapUv.x>.7512 && vMapUv.x<.8112 && vMapUv.y>.25 && vMapUv.y<.334; rovescio=!gl_FrontFacing && vFronda>.5 && !neve_ && vFronda<2.5; bool ramo=rovescio && vFronda<1.5 && vMapUv.x<.313; bool cusc_=vFronda>3.9;

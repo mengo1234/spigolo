@@ -247,7 +247,7 @@ export class Scena {
     const K = inStacco(this, this.giro.stacco, p, dt), T = !K && inTavola(this, d, p, posa, dt); if (!T && !K) { const q = posaCaduta(posaTrick(p, posa, d.trick), d.caduta); this.tu.applica(d.ritocca?.(q, dt) ?? q) } // src/tavola-scena.js, sopravvivi.js
     this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); if (T) ruzzolaTavola(this.tu.gruppo, d.caduta, this.posaT); giraTrick(this.tu.gruppo, d.trick); cascoVia(this.tu, d, M) // nella neve fresca sci e scarponi spariscono sotto
     const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
-    if (!T) this.sbuffi(p, this.fxAp.sp, dt)
+    if (!T) this.sbuffi(p, this.fxAp.sp, dt); d.passoSci = T || K || d.caduta || d.aria ? null : this.tu.passo
     if (this.salta) this.fxAp.salto(); else this.colpo(T ? sciaTavola(this.fxAp, this.posaT.T, dt, d, this.tu.gruppo.localToWorld(V()), dir, p.uovo) : this.fxAp.scia(dt, d, piedi, dir, p.uovo))
     this.fxAp.scrolla(dt, d, this.tu); if (this.salta) this.yaw = rot
     const vai = d.corsa ?? rot // frenando la camera guarda dove scivoli, e vedi gli sci di traverso
@@ -316,8 +316,8 @@ export class Scena {
   sbuffi(p, polvere, dt) {
     for (const i of [0, 1]) {
       const forza = Math.max(p.spinge ?? 0, p.punta?.[i] ?? 0), q = this.tu.punti.punte?.[i]
-      if (forza < 0.3 || !q || q.y > 0.09 || this.d.aria) continue
-      const w = this.tu.gruppo.localToWorld(q.clone())
+      const morde = forza >= 0.3 && q && q.y <= 0.09 && !this.d.aria, w = morde && this.tu.gruppo.localToWorld(q.clone()); if (polvere === this.fxAp?.sp) this.fxAp.puntale(i, w, this.d)
+      if (!morde) continue
       for (let n = 0; n < (this.d.v < 8 ? 70 : 45) * dt * forza + Math.random() - 0.5; n++) polvere.lancia(w.x, w.y + 0.05, w.z, (Math.random() - 0.5) * 1.3, 0.4 + Math.random() * 1.1, (Math.random() - 0.5) * 1.3, 0.014 + 0.018 * Math.random(), GRANELLO, w.y - 0.05)
     }
   }
