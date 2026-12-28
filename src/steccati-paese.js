@@ -26,14 +26,15 @@ const LEGNO = /* glsl */`
     float presso=1.-smoothstep(4.,16.,lontan); vec3 fL=normalize(vFl+1e-4), qL=vPl-fL*dot(vPl,fL), d=vec3(vCaso*37.,vCaso*61.,vCaso*17.); float al=dot(vPl,fL), palo=step(.5,fL.y);
     float fib=mix(.5,in3(qL*210.+fL*al*5.+d),presso), fas=in3(qL*62.+fL*al*1.7+d.yzx), dove=smoothstep(.46,.62,in3(qL*9.+fL*al*2.3+d+11.));
     float testa=smoothstep(.72,.9,abs(dot(normalize(vNl),fL))), crepa=(1.-smoothstep(0.,.055,abs(in3(qL*38.+fL*al*1.1+d+3.)-.5)))*dove*(1.-testa)*(1.-smoothstep(6.,20.,lontan));
-    float scorza=smoothstep(.60,.65,in3(qL*15.+fL*al*3.1+d+23.)*.72+in3(vPl*58.+d)*.28)*(1.-testa);
-    diffuseColor.rgb*=(.66+.46*fas+.26*fib)*(.86+.26*vCaso); float g=dot(diffuseColor.rgb,vec3(.3,.5,.2)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.05,1.03,.98)*g*1.12,.25+.5*fract(vCaso*7.3)); // l'argento che dà il sole, più o meno da palo a palo
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.078,.058)*(.55+.9*fib),scorza*.82); diffuseColor.rgb*=1.-.74*crepa;
+    float fine2=mix(.5,in3(qL*540.+fL*al*11.+d+5.),1.-smoothstep(1.,4.,lontan)), solco=(smoothstep(.56,.24,fib)*.62+smoothstep(.50,.22,fine2)*.38)*(1.-testa); // i solchi fra una fibra e l'altra: il legno dolce se ne va per primo
+    float scorza=smoothstep(.62,.70,in3(qL*24.+fL*al*1.5+d+23.)*.62+fib*.20+in3(qL*70.+fL*al*24.+d)*.18)*smoothstep(.35,.60,in3(fL*al*1.3+d+41.))*(1.-testa);
+    diffuseColor.rgb*=(.66+.46*fas+.26*fib)*(.86+.26*vCaso)*(1.-.52*solco*presso); float g=dot(diffuseColor.rgb,vec3(.3,.5,.2)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.05,1.03,.98)*g*1.12,.25+.5*fract(vCaso*7.3)); // l'argento che dà il sole, più o meno da palo a palo
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.070,.050,.036)*(.35+1.3*fib),scorza*.92); diffuseColor.rgb*=1.-.74*crepa;
     vec2 cu=palo>.5?vPl.xz-vec2(.016,.008):vec2(vPl.y-(vPl.y>.6?${STANGHE[1].toFixed(2)}:${STANGHE[0].toFixed(2)}),vPl.z-${LATO.toFixed(3)}+.012); float R=length(cu)+.0035*in3(vPl*40.+d), giri=.5+.5*sin(R*1500.), spacco=1.-smoothstep(.0,.0016+.02*R,abs(cu.x*.8+cu.y*.6));
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.31,.21)*(.62+.34*mix(.5,giri,presso))*(1.-.6*spacco),testa*.85);
     float piede=palo*(1.-smoothstep(.02,.34,vPl.y+.16*(in3(vPl*vec3(38.,6.,38.)+d)-.5))); diffuseColor.rgb*=1.-.42*piede; ruvida-=.14*piede;
     float schizzi=palo*smoothstep(.0,.05,in3(vPl*64.+d)*.55+in3(vPl*21.+d)*.45-.40-vPl.y*1.35); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.84,.90),schizzi*.92);
-    ruvida+=.10*(fib-.5)-.05*scorza; altoL=(fib*.00035+fas*.0009-crepa*.0022+scorza*.0016+schizzi*.0022+testa*giri*.0002)*presso; storta*=0.;
+    ruvida+=.10*(fib-.5)-.05*scorza; altoL=(-solco*.0009+fas*.0011-crepa*.0022+scorza*.0016+schizzi*.0022+testa*giri*.0002)*presso; storta*=0.;
   } else if(gen==0){ // la palina: sale e fanghiglia che la strada le butta addosso, più fitti in basso
     float s=in3(vPl*46.+vCaso*30.)*.5+in3(vPl*vec3(150.,90.,150.)+vCaso*9.)*.5, fango=smoothstep(.0,.16,s-.30-vPl.y*.42), righe=smoothstep(.62,.8,in3(vPl*vec3(70.,2.6,70.)+vCaso*20.))*(1.-smoothstep(.2,1.3,vPl.y));
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.35,.33),clamp(fango*.75+righe*.35,0.,.85)); ruvida+=.4*fango+.15*righe;
