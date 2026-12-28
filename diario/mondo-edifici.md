@@ -24,3 +24,20 @@ Confrontare la base e la punta del ramo con Vite sulla 5420 e CHROME impostato. 
     node prove/pedana-studio.mjs "$DIR/dettagli" incastro passaggio sdraio panca
 
 Controllare in movimento se i tre allineamenti diventano troppo regolari e se i chiodi cambiano al passaggio di dettaglio. Restano da verificare le distanze da 20 cm a oltre 20 m, i tempi e gli interni. Nessun browser, build o workflow avviato qui.
+
+## Paese · bordo strada
+
+La voce scritte degli alberghi (7,5) descrive dc630ae8 e il controllo del solo Seeber. Lo stesso src/case-segni.js è stato poi rivisto in 65e4b562 e documentato in 49577a21 con il confronto delle sette insegne di giorno e di sera (8,5 storico, [foglio](../prove/fogli/rifugi-alberghi-da-vicino.jpg)). Trattare le due righe come un solo tema, ancora sotto 9. Nessuna modifica alle insegne o ai voti.
+
+Base del confronto 93654c53 dopo l’unione di origin/main 1e204c16. In src/ciglio.js i grumi seguivano la media tra due sezioni, mentre il banco è formato da triangoli. Ora posizione e quota seguono la diagonale di Tela.faccia anche in curva. I centri oltre il ciglio rientrano sulla neve e quelli a valle restano davanti alla copertura del parapetto. Stessi modelli, quantità impostate, distanze e materiali.
+
+Prova ripetibile con node prove/mondo-ciglio.mjs. Su un tracciato sintetico in curva costruito da strade.js in Ultra, raggi verticali sulla maglia misurano lo scarto dalla quota del centro prevista (12% del raggio sopra il banco). Nel primo passaggio in piano 168 su 290 superavano 1 mm, massimo 25,882 mm. Sul marciapiede 188 su 289, massimo 21,069 mm. Dopo la correzione nessuno oltre 1 mm nei quattro profili, massimo 0,159 mm, anche spostando il punto di osservazione di 20 m e tornando indietro. Una prima versione portava ancora otto centri sotto la copertura a valle. Corretto il margine e ripetuta la prova. Passa anche node prove/pedana-festa.mjs dopo il merge.
+
+Sui Mac confrontare 93654c53 e il commit del bordo strada con DIR diverso per revisione, CHROME configurato, Vite sulla 5420 e Ultra senza upscaling da verificare.
+
+    export PORTA=5420 ANGOLO=swiftshader LIVELLO=ultra LATO=1920x1080
+    for ora in 12 17.5; do
+      ORA=$ora MISURA=1 node prove/amalgama.mjs "$DIR/paese-$ora" 15-strada-paese
+    done
+
+Da controllare in gioco in movimento anche a livello del ciglio, presso un marciapiede e un parapetto. La prova geometrica misura i centri, non la sagoma dei singoli pezzi, il costo GPU o i cambi di dettaglio. Nessun voto nuovo.
