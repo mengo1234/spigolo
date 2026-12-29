@@ -7,10 +7,14 @@ const lerp = (a, b, k) => a + (b - a) * k
 const VIOLENTI = /^(rissa|spavento|urto|spintone)$/
 /** Di uno che mena o travolge chi è prudente ha paura; gli altri diffidano. */
 export const cheUmore = (t, fatto, male) => (VIOLENTI.test(fatto ?? '') && t.prudenza + 0.35 * male > 0.78 ? 'paura' : 'diffida')
-/** mani: [sinistra, destra] libere adesso. siede: a tavola. a: dov'è chi gioca, in radianti rispetto al corpo. porta: come si porta una mano (prossimita.js). quieta: non muove le braccia. u: da quanti secondi (per il saluto di chi ti stima). 'allegria': come la stima, col viso che ride. */
-export function umore(T, che, k, { t = 0, seme = 0, mani = null, siede = false, a = 0, porta = null, quieta = false, parla = false, u = -1 } = {}) {
+/** mani: [sinistra, destra] libere adesso. siede: a tavola. a: dov'è chi gioca, in radianti rispetto al corpo. porta: come si porta una mano (prossimita.js). quieta: non muove le braccia. u: da quanti secondi (per il saluto di chi ti stima). 'allegria': ride e fa festa coi suoi. altri: da che parte stanno. */
+export function umore(T, che, k, { t = 0, seme = 0, mani = null, siede = false, a = 0, porta = null, quieta = false, parla = false, u = -1, altri = 0 } = {}) {
   if (k < 0.01) return; faccia(T, che, k, { parla }); const giu = siede ? -0.36 : 0
-  if (che === 'stima' || che === 'allegria') { // si sporge verso di te, petto aperto, testa di lato, e una mano aperta, bassa, che ti fa posto
+  if (che === 'allegria') { // ride con tutto il corpo: le spalle che ballano, la testa indietro, si gira verso i suoi e torna da te; la mano libera va su
+    const via = sale(1, 1.4, u) * (1 - sale(2.2, 2.7, u)) * Math.sign(altri) * Math.min(1.1, Math.abs(altri)) * 57.3, r = Math.sin(u * 27) * (0.8 + 0.2 * Math.sin(u * 2.9)), ride = k * sale(0.2, 0.6, u)
+    T[B.sx] += (-8 + 2.6 * r) * ride; T[B.tx] += (-11 + 2 * r) * ride; T[B.spL] += (9 + 8 * r) * ride; T[B.spR] += (9 + 8 * r) * ride; T[B.sy] += 0.4 * via * k; T[B.ty] += 0.5 * via * k; T[B.sz] += (seme & 1 ? 5 : -5) * ride
+    const i = mani?.[1] ? 1 : mani?.[0] ? 0 : -1, su = k * sale(0.3, 0.7, u) * (1 - sale(2.8, 3.4, u)); if (su > 0.01 && i >= 0 && porta && !quieta) porta(T, i, su, 0.34, (siede ? 1.36 : 1.6) + 0.025 * r, 0.24, 0.1, 0.97, 0.1, -0.25, 0, 0.95, 0.55, 0.9, -0.5, -0.3)
+  } else if (che === 'stima') { // si sporge verso di te, petto aperto, testa di lato, e una mano aperta, bassa, che ti fa posto
     T[B.sx] += 6 * k; T[B.tz] += (seme & 1 ? 11 : -11) * k; T[B.tx] -= 5 * k; T[B.spL] -= 4 * k; T[B.spR] -= 4 * k
     const i = mani?.[1] ? 1 : mani?.[0] ? 0 : -1, su = k * sale(0.35, 0.8, u) * (1 - sale(2.4, 3, u)); if (su > 0.01 && i >= 0 && porta && !quieta) { const o = 0.02 * Math.sin(u * 4) * sale(0.7, 1, u); porta(T, i, su, 0.3, (siede ? 0.93 : 1.08) + o, 0.4, 0.35, 0.12, 0.92, -0.35, 0.9, -0.1, 0.12, 0.6, -0.95, -0.3) }
   } else if (che === 'diffida') { // mento basso, busto indietro e voltato: ti guarda con la coda dell'occhio. Le mani restano dove stavano: conserte sembravano messe in posa
