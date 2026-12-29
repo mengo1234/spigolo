@@ -121,7 +121,7 @@ export class Armi {
   carica() {
     const a = this.arma; if (!a || this.ric || this.uso !== 'arma' || this.bloccate || !(mancano(a) > 0)) return false
     const n = mancano(a), S = ricarica(a.id, { mancano: n, vuota: caricati(a) === 0 }); if (!S) return false
-    this.finisciCiclo(); this.ric = { S, n, messi: 0 }; this.maneggio.parte(S, a.id, this.gruppo); this.daRicaricare = false; this.attesa = Math.max(this.attesa, .05); return true
+    this.finisciCiclo(); this.ric = { S, n, messi: 0 }; this.maneggio.parte(S, a.id, this.gruppo); if (!this.suoni?.momento) this.suoni?.ricarica?.(a.id) /* finché i suoni non sanno i momenti */; this.attesa = Math.max(this.attesa, .05); return true
   }
   /** Una caduta, una botta, un colpo da sparare: quello che è già dentro resta dentro, il resto torna in tasca. */
   interrompi() { if (!this.ric) return; this.ric = null; if (this.ferme) this.resto = { m: this.ferme, t: 0 }; this.maneggio.finisce(); this.attesa = Math.max(this.attesa, .22); this.mostra?.() }
@@ -131,7 +131,7 @@ export class Armi {
     const m = this.maneggio, a = this.arma; if (!m.S) return; if (!puo) { this.finisciCiclo(); return this.interrompi() }
     if (this.ric && this.kr < .9) return // prima l'arma arriva davanti, poi le mani lavorano
     for (const che of m.passo(dt)) this.cade(che, d)
-    for (const x of cominciati(m.S, m.prima, m.t)) { if (x.nome !== 'torna') this.suoni?.momento?.(a.id, x.nome, x.dura, x.pezzo); if (m.S.ciclo && x.nome !== 'chiude') this.dopo = x.t + x.dura * .6 }
+    for (const x of cominciati(m.S, m.prima, m.t)) { if (x.nome !== 'torna' && !m.S.ciclo /* fra un colpo e l'altro lo suona già lo sparo */) this.suoni?.momento?.(a.id, x.nome, x.dura, x.pezzo); if (m.S.ciclo && x.nome !== 'chiude') this.dopo = x.t + x.dura * .6 }
     if (m.S.ciclo && this.dopo && m.t >= this.dopo) { this.dopo = 0; const A = ARMI[a.id]; this.espelli(A.bossolo, this.gruppo.userData, this.dir, Math.sin(d.rotta) * d.v, -Math.cos(d.rotta) * d.v, 0) }
     const R = this.ric; if (R) { const n = dentro(R.S, m.t, R.n); if (n > R.messi) { a.dentro = caricati(a) + n - R.messi; R.messi = n; a.canna = 0; this.mostra?.() }
       if (R.S.unoAllaVolta && this.voglia > 0 && caricati(a) > 0 && adesso(R.S, m.t)?.nome !== 'arma' && !(R.S.momenti.some((x) => x.nome === 'chiude') && m.t < R.S.momenti[0].dura)) { return this.interrompi() } } // hai fretta: si spara con quelle che ci sono
@@ -225,6 +225,7 @@ export class Armi {
     }
     // dalla schiena alla spalla passa di fianco, non attraverso il corpo
     const u = liscio(0.3, 1, kk), giro = Math.sin(Math.PI * u); g.quaternion.copy(qS).slerp(qM, u); g.position.copy(pS).lerp(pM, u).addScaledVector(assS, 0.24 * giro).addScaledVector(fronte, 0.05 * giro)
+    { const c = this.cambio, w = c ? 1 - liscio(.16, .4, c.t) : 0; g.visible = !c || c.t > .16; if (w > 0 && !kk) this.nelloZaino(g, qS, pS, fronte, w); else g.scale.setScalar(1 - .55 * w) }
     const T = this.T, q = g.quaternion, su3 = V(0, 1, 0).applyQuaternion(q)
     T[1].k = liscio(0.3, 0.68, kk); T[1].p.copy(g.position); // la mano prende l'arma quando arriva al fianco: dietro la schiena una spalla non ci va, e la giacca si strappava
     T[1].asse.copy(su3).addScaledVector(V(0, 0, 1).applyQuaternion(q), -0.28).normalize(); T[1].polo.copy(assS).multiplyScalar(0.5).addScaledVector(su, -1)
@@ -246,7 +247,11 @@ export class Armi {
 
   /** Mentre si cambia arma, quella di prima finisce il giro dietro lo zaino. */
   riponeVecchia(tu, qS, pS, assS, fronte) {
-    const c = this.cambio, o = c?.da; if (!o) return; if (o.parent !== tu.gruppo) tu.gruppo.add(o); const u = liscio(0, .34, c.t); o.quaternion.copy(qS); o.position.copy(pS).addScaledVector(assS, .3 * (1 - u) * (c.fuori ?? 0)).addScaledVector(fronte, -.03); if (c.t > .36) { o.removeFromParent(); o.visible = false; c.da = null }
+    const c = this.cambio, o = c?.da; if (!o) return; if (o.parent !== tu.gruppo) tu.gruppo.add(o)
+    this.nelloZaino(o, qS, pS, fronte, liscio(0, .3, c.t)); if (c.t > .3) { o.removeFromParent(); o.visible = false; o.scale.setScalar(1); c.da = null }
+  }
+  /** w: 0 appesa alla schiena, 1 giù nello zaino (dentro la stoffa si accorcia, e nessuno la vede). */
+  nelloZaino(o, qS, pS, fronte, w) { o.quaternion.copy(qS); o.position.copy(pS).addScaledVector(V(0, 0, 1).applyQuaternion(qS), .24 * w).addScaledVector(fronte, .17 * w); o.scale.setScalar(1 - .55 * w)
   }
 
   /** Un passo: comandi → mira → colpi. `scena` è la Scena di main. */
@@ -258,9 +263,9 @@ export class Armi {
     this.rinculoV += (-260 * this.rinculo - 23 * this.rinculoV) * dt; this.rinculo += this.rinculoV * dt; this.scuote(d, dt)
     this.fiato = limita(this.fiato + (mira ? -dt / 7 : dt / 5), 0, 1) // il rallentatore è una riserva: finita quella si mira a tempo pieno
     const f = this.svelta && this.k > 0.3 ? 1 - Math.exp(-dt * 45) : Math.min(1, dt * 11); this.sx += ((mira ? this.dx * 0.98 : 0) - this.sx) * f; this.sy += ((mira ? this.dy * 0.44 : 0) - this.sy) * f
-    this.tirato = Math.max(0, (this.tirato ?? 0) - dt); this.caldo = Math.max(0, (this.caldo ?? 0) - dt * 2.4); if (this.resto) this.resto.t += dt; if (this.cambio) { this.cambio.t += dt; if (this.cambio.t > .5) this.cambio = null }
+    this.tirato = Math.max(0, (this.tirato ?? 0) - dt); this.caldo = Math.max(0, (this.caldo ?? 0) - dt * 2.4); if (this.resto) this.resto.t += dt; if (this.cambio) { this.cambio.t += dt; if (this.cambio.t > 1.15) this.cambio = null }
     for (let n = Math.ceil(dt / .008), h = dt / n; n--;) { this.spintaV += (-95 * this.spinta - 13 * this.spintaV) * h; this.spinta += this.spintaV * h }
-    this.kr = limita(this.kr + (this.ric ? dt / .3 : -dt / .28), 0, 1)
+    this.kr = limita(this.kr + (this.ric || (this.cambio?.t > .24 && this.cambio.t < .95 && puo && !mira && this.uso === 'arma') ? dt / .3 : -dt / .28), 0, 1)
     if (!this.gruppo) return
     this.maneggia(dt, d, puo); if (!this.gruppo) return
     if (puo && !this.ric && !this.maneggio.S && this.uso === 'arma' && this.arma.colpi > 0) { // vuota: subito. A metà: appena la abbassi, prima di rimetterla in spalla

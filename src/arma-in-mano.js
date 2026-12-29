@@ -29,8 +29,8 @@ export function chiavi(S, id) {
     else if (x.nome === 'prende') { M.push([t(.62), 'tasca'], [t(.8), 'tasca']); lascia(t(.55)); prendi(t(.7), 'nuovo') }
     else if (x.nome === 'infila') { M.push([t(.62), 'da'], [t(.95), 'dentro']); lascia(t(.95)) }
     else if (x.pezzo === 'canne') { pezzo('canne', t(x.nome === 'apre' ? .15 : .1), x.nome === 'apre' ? 0 : 1); pezzo('canne', t(x.nome === 'apre' ? .85 : .7), x.nome === 'apre' ? 1 : 0); if (x.nome === 'chiude') mani.S.push([t(.12), 'avanti'], [t(1), 'avanti']) }
-    else if (x.nome === 'arma') { M.push([t(.28), 'leva0'], [t(.6), 'leva1'], [t(.94), 'leva0']); pezzo(x.pezzo, t(.28), 0); pezzo(x.pezzo, t(.6), 1); pezzo(x.pezzo, t(x.pezzo === 'pompa' ? .94 : .72), 0) }
-    else if (x.nome === 'apre') { M.push([t(.38), 'leva0'], [t(.7), 'leva1']); if (x.mano === 'D') M.push([t(1), S.ciclo ? 'leva1' : 'pugno']); pezzo(x.pezzo, t(.38), 0); pezzo(x.pezzo, t(.7), 1) }
+    else if (x.nome === 'arma') { if (x.mano === 'D') M.push([t(0), 'pugno']); M.push([t(.28), 'leva0'], [t(.6), 'leva1'], [t(.94), 'leva0']); pezzo(x.pezzo, t(.28), 0); pezzo(x.pezzo, t(.6), 1); pezzo(x.pezzo, t(x.pezzo === 'pompa' ? .94 : .72), 0); if (x.mano === 'D') M.push([t(1), 'pugno']) }
+    else if (x.nome === 'apre') { if (x.mano === 'D') M.push([t(0), 'pugno']); M.push([t(.38), 'leva0'], [t(.7), 'leva1']); if (x.mano === 'D') M.push([t(1), S.ciclo ? 'leva1' : 'pugno']); pezzo(x.pezzo, t(.38), 0); pezzo(x.pezzo, t(.7), 1) }
     else if (x.nome === 'chiude') { M.push([t(.36), 'leva1'], [t(.7), 'leva0']); if (x.mano === 'D') M.push([t(1), 'pugno']); pezzo(x.pezzo, t(.36), 1); pezzo(x.pezzo, t(.7), 0) }
     else if (x.nome === 'torna') { mani.S.push([t(1), 'avanti']); mani.D.push([t(1), 'pugno']) } }
   return { mani, pezzi, tiene, vola, P }

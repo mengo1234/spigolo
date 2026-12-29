@@ -213,7 +213,7 @@ export class Posa {
     if (d && !d.caduta) p.inPiedi?.(C) // chi mira o ricarica gira busto e testa: src/armi.js
     if (this.fuso) this.sfuma(C)
     const tiene = presa ? (...arg) => { p.tiene?.(...arg); return presa } : p.tiene
-    this.T.metti(true); this.tu.applica({ ...p, tiene, spigolo: 0, spazza: 0, apre: 0, raccolta: 0, presa: null, caduto: C })
+    this.T.metti(true); this.tu.applica({ ...p, tiene, sparisce: [1, 1] /* sulla tavola niente bastoncini, e niente laccioli vuoti al polso */, spigolo: 0, spazza: 0, apre: 0, raccolta: 0, presa: null, caduto: C })
     if (f.molle && this.tu.atleta) { const x = V().crossVectors(o.fr, o.su).normalize(); this.spalle = ['L_UpperArm', 'R_UpperArm'].map((n, i) => { const v = this.tu.atleta.W[n].p.clone().sub(o.a), w = [v.dot(x), v.dot(o.su), v.dot(o.fr)], e = this.spalle?.[i]; return e ? e.map((q, z) => q + (w[z] - q) * 0.3) : w }); this.anche = this.tu.atleta.gambe.map(({ anca }) => { const v = anca.clone().sub(o.a); return [v.dot(x), v.dot(o.su), v.dot(o.fr)] }) }
     // lasciata la lamina, la mano finisce di girarsi con calma
     const lui = presa?.[0].q ? 0 : 1; if (presa) { accompagnaPresa(this.tu, presa[lui], dt); this.lascia = f.molle ? { j: lui, da: this.tu.guanti[lui].mano.quaternion.clone() } : null }

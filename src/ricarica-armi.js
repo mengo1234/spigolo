@@ -28,6 +28,6 @@ export function adesso(S, t) { const x = S.momenti.findLast((q) => t >= q.t); re
 export const cominciati = (S, prima, ora) => S.momenti.filter((x) => x.t > prima && x.t <= ora)
 /** Quante munizioni sono davvero dentro a t secondi: una botta a metà lascia solo quelle già infilate. */
 export function dentro(S, t, mancano) { const e = 1e-9; return S.unoAllaVolta ? S.momenti.filter((x) => x.nome === 'infila' && t + e >= x.t + x.dura).length : t + e >= S.carica.t + S.carica.dura ? mancano : 0 }
-/** Quello che si fa fra un colpo e l'altro, con l'arma ancora alla spalla. Comincia da: secondi dopo lo sparo. */
-export const CICLI = { pompa: [.16, [m('arma', .46, 'pompa')]], caccia: [.2, [m('apre', .42, 'otturatore', 'D'), m('chiude', .42, 'otturatore', 'D')]] }
+/** Quello che si fa fra un colpo e l'altro, con l'arma ancora alla spalla. Comincia da: secondi dopo lo sparo. Il suono lo fa partire SuoniAzione.sparo con gli stessi tempi (CICLO in armi-suoni.js): prove/ricarica-armi.mjs controlla che restino uguali. */
+export const CICLI = { pompa: [.2, [m('arma', .42, 'pompa')]], caccia: [.26, [m('apre', .31, 'otturatore', 'D'), m('chiude', .31, 'otturatore', 'D')]], biathlon: [.1, [m('arma', .3, 'otturatore', 'D')]] }
 export function ciclo(id) { const C = CICLI[id]; if (!C) return null; let t = C[0]; const momenti = C[1].map((x) => { const q = { ...x, t }; t += x.dura; return q }); return { id, momenti, durata: t, unoAllaVolta: false, carica: null, ciclo: true } }
