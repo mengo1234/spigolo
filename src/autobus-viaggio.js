@@ -82,7 +82,7 @@ export class ViaggioAutobus {
   giu() {
     const P = this.P, d = P.d, c = this.c, r = this.r + this.volta; let yaw = P.yaw; if (!c) return; const y = c.posa.m.elements[13], X = Math.min(this.x, -1.75); let [x, z] = this.mondo(c, X, this.z)
     const lato = this.piano(...this.mondo(c, -9.3, this.z), y); if (!lato || !this.libero(x, z, y)) for (const [a, b] of [...(lato ? [[-1.55, 0], ...[1, -1, 2, -2, 3, -3, 4.5, -4.5].map((q) => [-1.6, q])] : []), [0, 5.6 - this.z], [0, -5.8 - this.z], [2, 0], [2, 2], [2, -2]]) { const [u, v] = this.mondo(c, a, this.z + b); if (this.libero(u, v, y)) { x = u; z = v; break } } // contro un muro: il primo punto buono attorno all'autobus
-    { const f = giro(yaw - this.volta), s = Math.sin(f); if (s < -0.12) yaw = this.volta + (Math.cos(f) > 0 ? -0.12 : 0.12 - Math.PI) } // la camera sta alle spalle: guardando via dall'autobus ci finirebbe dentro, allora si guarda lungo la fiancata
+    { const f = giro(yaw - this.volta), s = Math.sin(f); if (s < 0.2) yaw = this.volta + (Math.cos(f) > 0 ? 0.2 : Math.PI - 0.2) } // la camera sta alle spalle: guardando via dall'autobus ci finirebbe dentro, allora si guarda lungo la fiancata
     this.lascia(); P.ultimo = null; d.x = x; d.z = z; P.scendi(giro(r)); P.yaw = yaw; P.d.immune = 1.5
   }
   lascia() { if (!this.c) return; this.c = null; this.P.porta = null; this.libera(); this.stato = null; this.dice(null); this.occhio(this.sc, false) }
@@ -178,7 +178,7 @@ export class ViaggioAutobus {
     const alto = (this.yy ?? PIANO) + 1.50, C = [limita(this.x + 0.2 * Math.cos(a), Math.min(-0.8, this.x), 0.8), alto, this.z + 0.2 * Math.sin(a)]; let l = 0.25; const D = this.x < -0.5 ? 2.6 : 1.7, aperte = this.c.porte; for (let q = 0.25; q <= D; q += 0.05) { const x = C[0] - f[0] * q, y = C[1] - f[1] * q, z = C[2] - f[2] * q; if (x < -1.34 ? y < 0.6 : x < -0.98 ? !aperte || y > 2.28 || y < 0.7 || !PORTE.some((p) => Math.abs(z - p.z) < p.l - 0.1) : x > 0.98 || y > 2.60 || y < (x < -0.5 && aperte ? 1.2 : 1.75) || z < -3.95 || z > 3.45 + (x < -0.5 ? 0.4 : 0) || (z > 2.5 && x > 0.05)) break; l = q } // la porta aperta lascia passare anche la camera
     this.l = this.l == null || l < this.l ? l : this.l + (l - this.l) * (1 - Math.exp(-dt * 4)); const pos = A.set(C[0] - f[0] * this.l, C[1] - f[1] * this.l, C[2] - f[2] * this.l)
     const k = Math.max(da, 1 - liscio(0.5, 0.95, this.l)) // contro una parete la camera finirebbe nella spalla: si guarda coi propri occhi
-    if (k > 0) { M2.copy(W).invert(); const o = sc.tu.testa.getWorldPosition(B).applyMatrix4(M2), O = this.vista ??= o.clone(); O.lerp(o, 1 - Math.exp(-dt * 14)); pos.lerp(B.set(O.x + f[0] * 0.05, O.y + 0.03, O.z + f[2] * 0.05), k) } else this.vista = null
+    if (k > 0) { M2.copy(W).invert(); const o = sc.tu.testa.getWorldPosition(B).applyMatrix4(M2), O = this.vista ??= o.clone(); O.lerp(o, 1 - Math.exp(-dt * 14)); pos.lerp(B.set(O.x + f[0] * 0.05, O.y + 0.03 - 0.28 * (1 - da), O.z + f[2] * 0.05), k) } else this.vista = null
     const testa = k > 0.55 || this.l < 0.55; pos.y += 0.0012 * Math.min(1, this.c.v / 4) * Math.sin(sc.t * 47); const mira = B.set(pos.x + f[0] * 4, pos.y + f[1] * 4, pos.z + f[2] * 4).applyMatrix4(W).clone(); pos.applyMatrix4(W); const p = pos.clone()
     this.occhio(sc, !fuori || k > 0, testa); sc.yaw = P.yaw; d.regia?.(p, mira); sc.fissa = !!d.ripresa?.(p, mira); const era = sc.campo; sc.campo = era + 14; sc.allarga(dt, 0); sc.campo = era; sc.salta = !this.eraFuori || !fuori; this.eraFuori = fuori; sc.inquadra(p, mira, dt, 18, 0)
   }
