@@ -35,8 +35,8 @@ export class Montaggio {
   }
 }
 
-/** Quanto sta lontana la camera, in metri: [schermo largo, telefono in piedi]. Da qui si arretra o ci si avvicina in tutti i dialoghi. `stringe`: quanto toglie il momento più pesante, ma mai sotto `minimo`. Nei primi piani di solito vince il posto a tre quarti della distanza, che ha il quadro più pulito: la distanza vera è 2,5 m sul largo. */
-export const LONTANO = { primo: [3.65, 5.4], stringe: [0.9, 1.3], minimo: [2.3, 3.5], spalla: [3.2, 3.8], lato: [1.5, 2.2], due: 5.5, totale: 7.5 }
+/** Di quanto si arretra rispetto al posto scelto: 1 = da dove il quadro è più pulito. Si prende il primo valore, o uno vicino se lì la camera tocca qualcosa, qualcuno copre o resta tagliato a metà sul bordo. `minimo`: metri sotto cui non si stringe mai, neanche nei momenti pesanti: [schermo largo, telefono in piedi]. */
+export const LONTANO = { primo: [1.28, 1.36, 1.2, 1.1, 1], altri: [1.17, 1.24, 1.1, 1], minimo: [2.25, 3.4] }
 const V = () => new THREE.Vector3(), A = V(), B = V(), P = V(), M = V(), L = V()
 const posto = (C, compagnia, mondo, v) => { const a = compagnia.attori.get(C.chi.id); return a?.pronto && a.s.gruppo.visible ? a.occhio(v) : v.set(C.x, mondo.altezza(C.x, C.z) + (C.fa === 'seduto' || C.fa === 'caduto' ? 0.9 : 1.62), C.z) }
 
@@ -51,22 +51,23 @@ export function inquadra(R, camera, D, compagnia, mondo, tu, dt) {
   let dx = fb.x - fa.x, dz = fb.z - fa.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l
   // Campo e controcampo stanno dalla stessa parte della linea fra i due: chi guarda a destra continua a guardare a destra. Girando la coppia si gira anche il lato.
   const verso = m.chi === 'tu' ? -1 : 1; let fov = 34; const entra = 1 - Math.exp(-R.scatto * (0.10 + 0.14 * m.stretto))
-  const prova = (lato, u, v, q0 = 1) => {
+  const prova = (lato, u, v, q0 = 1, k0 = 1) => {
     const s = lato * verso, sx = -dz * s, sz = dx * s
-    if (m.piano === 'spalla') { const d = LONTANO.spalla[+alto] * q0, w = LONTANO.lato[+alto] * q0 * (alto ? 1 : 1 + 0.6 * lim((fb.y - fa.y - 0.25) / 0.45, 0, 1)) /* chi è seduto sta più in basso: la linea passerebbe dalle mani di chi ha davanti, ci si sposta di lato */; P.set(fb.x + dx * d + sx * w, fb.y + 0.24, fb.z + dz * d + sz * w); M.set(fa.x + sx * (alto ? 0.05 : 0.2), fa.y - (alto ? 0.72 : 0.36), fa.z + sz * (alto ? 0.05 : 0.2)); fov = (alto ? 42 : 30) - 1.5 * entra }
-    else if (m.piano === 'due' || m.piano === 'totale') { const mx = (fa.x + fb.x) / 2, mz = (fa.z + fb.z) / 2, largo = m.piano === 'totale', d = LONTANO[m.piano] * q0 * (alto ? 1.32 : 1) * Math.max(1, l / 2.6) - 0.3 * entra, k = alto ? 0.5 : u < 0.5 ? 0.97 : 0.86, q = Math.sqrt(1 - k * k); P.set(mx + (sx * k + dx * q) * d, Math.max(fa.y, fb.y) + (largo ? 0.5 : 0.12), mz + (sz * k + dz * q) * d); M.set(mx, (fa.y + fb.y) / 2 - (alto ? 0.62 : 0.4), mz); fov = alto ? 46 : 34 }
+    if (m.piano === 'spalla') { const d = (alto ? 3 : 2.5) * k0, w = (alto ? 1.75 : 1.2 * (1 + 0.6 * lim((fb.y - fa.y - 0.25) / 0.45, 0, 1))) * k0 /* chi è seduto sta più in basso: la linea passerebbe dalle mani di chi ha davanti, ci si sposta di lato */; P.set(fb.x + dx * d + sx * w, fb.y + 0.24, fb.z + dz * d + sz * w); M.set(fa.x + sx * (alto ? 0.05 : 0.2), fa.y - (alto ? 0.72 : 0.36), fa.z + sz * (alto ? 0.05 : 0.2)); fov = (alto ? 42 : 30) - 1.5 * entra }
+    else if (m.piano === 'due' || m.piano === 'totale') { const mx = (fa.x + fb.x) / 2, mz = (fa.z + fb.z) / 2, largo = m.piano === 'totale', d = (largo ? 6.4 : 4.7) * k0 * (alto ? 1.32 : 1) * Math.max(1, l / 2.6) - 0.3 * entra, k = alto ? 0.5 : u < 0.5 ? 0.97 : 0.86, q = Math.sqrt(1 - k * k); P.set(mx + (sx * k + dx * q) * d, Math.max(fa.y, fb.y) + (largo ? 0.5 : 0.12), mz + (sz * k + dz * q) * d); M.set(mx, (fa.y + fb.y) / 2 - (alto ? 0.62 : 0.4), mz); fov = alto ? 46 : 34 }
     else { // da mezza figura a primo piano, secondo quello che si dice; poi si avvicina piano
-      const d = Math.max(LONTANO.minimo[+alto], (LONTANO.primo[+alto] - LONTANO.stringe[+alto] * m.stretto) * (1 - 0.08 * entra) * q0); P.set(fa.x + (dx * u + sx * v) * d, fa.y - 0.02, fa.z + (dz * u + sz * v) * d); M.set(fa.x + dx * (alto ? 0 : 0.10) * d, fa.y - (alto ? 0.135 : 0.105) * d, fa.z + dz * (alto ? 0 : 0.10) * d); fov = 34 }
+      const d = Math.max(k0 > 1 ? LONTANO.minimo[+alto] : 0, ((alto ? 4.6 : 3.1) - (alto ? 1.6 : 1.15) * m.stretto) * (1 - 0.10 * entra) * q0 * k0); P.set(fa.x + (dx * u + sx * v) * d, fa.y - 0.02, fa.z + (dz * u + sz * v) * d); M.set(fa.x + dx * (alto ? 0 : 0.10) * d, fa.y - (alto ? 0.135 : 0.105) * d, fa.z + dz * (alto ? 0 : 0.10) * d); fov = 34 }
   }
   // Il posto si sceglie al taglio e poi non cambia: quello con meno roba davanti. Muri, alberi e pali contano più di tutto, poi una faccia coperta, poi una schiena che ruba il quadro; scavalcare la linea costa un poco.
   if (nuovo) {
     const a = alto ? 0.8 : 0.66, escluso = m.chi === 'tu' ? null : C.chi.id, altro = m.piano === 'due' || m.piano === 'totale' ? C.chi.id : null, io = m.chi === 'tu' || m.piano !== 'primo' ? null : tu.occhio(new THREE.Vector3()), chiE = m.chi === 'tu' ? tu : compagnia.attori.get(C.chi.id), F = m.piano === 'primo' ? chiE?.fronte?.(new THREE.Vector3()) : null, G = F ? chiE.petto?.(new THREE.Vector3()) ?? F : null; let meglio = 1e9
-    for (const [s, costa] of [[1, 0], [-1, 0.14]]) for (const [i, u] of (m.piano === 'primo' ? [a, 0.88, 0.4, 0.98, 0.15, -0.2, -0.55, -0.85] : [a, 0.88, 0.4, 0.98, 0.15]).entries()) for (const q0 of m.piano === 'primo' ? [1, 0.86, 0.72] : [1, 0.85]) { // se dietro non c'è posto ci si ferma prima
-      prova(R.lato * s, u, Math.sqrt(1 - u * u), q0); const x = costa + 0.03 * i + 0.18 * (1 - q0) + (occupato(mondo, P, M) ? 20 : 0) + ingombro(compagnia, escluso, altro, io, fa, fov, camera.aspect, D.evita?.()) + (F ? 0.6 * diSpalle(F, fa) + diSpalle(G, fa) : 0); if (x < meglio) { meglio = x; R.angolo = [s, u, q0] }
+    for (const [s, costa] of [[1, 0], [-1, 0.14]]) for (const [i, u] of (m.piano === 'primo' ? [a, 0.88, 0.4, 0.98, 0.15, -0.2, -0.55, -0.85] : [a, 0.88, 0.4, 0.98, 0.15]).entries()) for (const q0 of m.piano === 'primo' ? [1, 0.72] : [1]) {
+      prova(R.lato * s, u, Math.sqrt(1 - u * u), q0); const x = costa + 0.03 * i + (q0 < 1 ? 0.05 : 0) + (occupato(mondo, P, M) ? 20 : 0) + ingombro(compagnia, escluso, altro, io, fa, fov, camera.aspect, D.evita?.()) + (F ? 0.6 * diSpalle(F, fa) + diSpalle(G, fa) : 0); if (x < meglio) { meglio = x; R.angolo = [s, u, q0] }
     }
-    R.lato *= R.angolo[0]
+    R.lato *= R.angolo[0]; const [, u, q0] = R.angolo, K = m.piano === 'primo' ? LONTANO.primo : LONTANO.altri; meglio = 1e9
+    for (const k0 of K) { prova(R.lato, u, Math.sqrt(1 - u * u), q0, k0); const x = 2.5 * Math.abs(k0 - K[0]) + (occupato(mondo, P, M) ? 20 : 0) + ingombro(compagnia, escluso, altro, io, fa, fov, camera.aspect, D.evita?.()) + 0.3 * tagliati(compagnia, escluso, altro, io, fov, camera.aspect); if (x < meglio - 1e-6) { meglio = x; R.angolo[3] = k0 } } // lo stesso quadro, da più indietro
   }
-  prova(R.lato, R.angolo[1], Math.sqrt(1 - R.angolo[1] ** 2), R.angolo[2])
+  prova(R.lato, R.angolo[1], Math.sqrt(1 - R.angolo[1] ** 2), R.angolo[2], R.angolo[3])
   const h = mondo.altezza(P.x, P.z) + 0.42; if (P.y < h) P.y = h
   const t = R.t; P.x += Math.sin(t * 0.9) * 0.006; P.y += Math.sin(t * 1.3 + 1) * 0.005 // a mano, appena
   R.vista ??= { position: new THREE.Vector3() }; R.vista.position.copy(P); camera.position.copy(P); camera.up.set(0, 1, 0); camera.lookAt(M); R.fov = fov; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix() } camera.updateMatrixWorld()
@@ -92,4 +93,10 @@ function ingombro(compagnia, chi, altro, io, faccia, fov, aspect, evita = []) {
   for (const q of evita) s += uno(q, 0.4) // chi parla ma non è della compagnia: i due agenti di un fermo
   for (const b of compagnia.piantati ?? []) if (b.visible) s += 0.6 * uno(b.position, 0.05) // i bastoni piantati nella neve
   return s
+}
+/** Quante persone resterebbero tagliate a metà dal bordo del quadro, vicine o dietro chi si guarda. */
+function tagliati(compagnia, chi, altro, io, fov, aspect) {
+  const mx = M.x - P.x, mz = M.z - P.z, ml = Math.hypot(mx, mz) || 1, meta = Math.atan(Math.tan(fov * Math.PI / 360) * aspect); let n = 0
+  const uno = (q) => { const x = q.x - P.x, z = q.z - P.z, d = Math.hypot(x, z); if (d < 0.5 || d > 14 || x * mx + z * mz <= 0) return; const c = Math.abs(Math.atan2(mx * z - mz * x, mx * x + mz * z)), w = Math.asin(Math.min(1, 0.36 / d)); if (c - w < meta && c + w > meta) n++ }
+  if (io) uno(io); for (const a of compagnia.attori.values()) if (a.pronto && a.s.gruppo.visible && a.chi.id !== chi && a.chi.id !== altro) uno(a.occhio(O)); return n
 }
