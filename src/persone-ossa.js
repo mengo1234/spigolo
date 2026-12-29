@@ -16,7 +16,7 @@ function qTra(o, i, ax, ay, az, bx, by, bz) {   // la rotazione più corta che p
 export const RITOCCHI = { fa: null }
 export class Posa {
   constructor(forma = {}, scala = 1) {
-    this.q = new Float32Array(NOSSA * 4); this.r = scheletro(forma); this.R = new Float32Array(NOSSA * 4); this.P = new Float32Array(NOSSA * 3); this.scala = scala
+    this.q = new Float32Array(NOSSA * 4); this.r = scheletro(forma); this.R = new Float32Array(NOSSA * 4); this.forma = forma; this.P = new Float32Array(NOSSA * 3); this.scala = scala
     this.x = this.y = this.z = 0; this.giro = this.piega = this.lato = 0; this.su = 0; this.azzera()   // radice: piedi a terra, giro attorno a y
     const d = (a, b) => Math.hypot(this.r[a * 3] - this.r[b * 3], this.r[a * 3 + 1] - this.r[b * 3 + 1], this.r[a * 3 + 2] - this.r[b * 3 + 2]), I = INDICE
     this.L = { braccio: d(I.L_UpperArm, I.L_Forearm), avambraccio: d(I.L_Forearm, I.L_Hand), coscia: d(I.L_Thigh, I.L_Calf), stinco: d(I.L_Calf, I.L_Foot), bacino: this.r[I.Pelvis * 3 + 1], caviglia: this.r[I.L_Foot * 3 + 1] }
@@ -63,7 +63,19 @@ export class Posa {
     this._mondo(i, 36); this._figlio(i, f)
   }
   /** Mano verso un punto (spazio della persona). lato 'L' | 'R'. gomito: direzione. */
-  mano(lato, x, y, z, gx = lato === 'L' ? .5 : -.5, gy = -1, gz = -.45, quanto = 1) { const m = this.M[lato]; this.due(m.braccio, m.avambraccio, m.mano, x, y, z, gx, gy, gz, quanto) }
+  mano(lato, x, y, z, gx = lato === 'L' ? .5 : -.5, gy = -1, gz = -.45, quanto = 1) { const m = this.M[lato]; z += this._davanti(x, y, z); this._spalla(m, lato === 'L' ? 1 : -1, x, y, z, quanto); this.due(m.braccio, m.avambraccio, m.mano, x, y, z, gx, gy, gz, quanto) }
+  /** Quanto portare avanti una mano che finirebbe dentro il petto o la pancia di chi la muove: le azioni sono scritte per un busto solo, le corporature sono tante. */
+  _davanti(x, y, z) {
+    const f = this.forma; if (f.nudo && !f.donna) return 0; const i = INDICE.Spine2, a = i * 3, dy = y - this.P[a + 1]; if (dy > .10 || dy < -.42) return 0; ruota(T, 44, this.R, i * 4, 0, 0, 1); if (T[46] < .5) return 0
+    const d = f.bambino ? 0 : f.donna || 0, w = Math.max(0, 1 - Math.max(0, Math.abs(x - this.P[a]) - .11) / .10) * Math.min(1, (.10 - dy) / .06, (dy + .42) / .10), pe = d * (.030 + .055 * (f.petto ?? .5)) * Math.exp(-(((dy + .06) / .13) ** 2)), pa = f.bambino ? 0 : .075 * (f.pancia || 0) * Math.exp(-(((dy + .27) / .16) ** 2)) + .02 * Math.max(0, f.robusto || 0)
+    const z0 = this.P[a + 2] - T[45] / T[46] * -dy * -1 + .222 + pe + pa; return z < z0 && z > z0 - .24 ? (z0 - z) * w : 0
+  }
+  /** A braccio alzato clavicola e scapola salgono col braccio: senza, tutta l'alzata cadeva sul deltoide e l'ascella tirava il fianco. Aggiunge solo quello che manca, così chiamarla due volte non somma. */
+  _spalla(m, s, x, y, z, quanto) {
+    const { r, R, P, q } = this, a = m.braccio, c = PADRE[a], l = this.L.braccio + this.L.avambraccio, su = (y - P[a * 3 + 1]) / l; if (su < .12) return
+    const t = Math.min(1, (su - .12) / .80), vuole = 30 * t * t * (3 - 2 * t) * quanto, ha = 2 * Math.atan2(q[c * 4 + 2], q[c * 4 + 3]) * 180 / Math.PI * s, manca = vuole - Math.max(0, ha); if (manca < .05) return
+    this.gira(c, 0, 0, s * manca); qPer(R, c * 4, R, PADRE[c] * 4, q, c * 4); this._figlio(c, a)
+  }
   /** Orienta la mano: le dita verso (dx,dy,dz), il palmo verso (px,py,pz). */
   palmo(lato, dx, dy, dz, px, py, pz, quanto = 1) {
     const { mano: i, d: vd, n: vn } = this.M[lato]; qTra(T, 8, vd[0], vd[1], vd[2], dx, dy, dz)

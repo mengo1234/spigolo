@@ -9,13 +9,41 @@ const K = await import('../src/persone-corpo.js'), { vesti } = await import('../
   globalThis.OffscreenCanvas ??= class { constructor(w, h) { this.width = w; this.height = h } getContext() { return ctx() } } } // tele finte: qui i disegni non servono
 const { metti } = await import('../src/qualita.js'); metti('ultra'); await K.carica(); export { K, vesti, Posa }
 let berretti = null; export const lane = async () => (berretti ??= await import('../src/berretti.js'))
+const S_ = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+/** La stessa pelle sulle ossa che fa la scheda grafica (posa, snoda e l'ala in src/persone-corpo.js), senza le grinze. PP, NN a riposo → pos, nor. */
+export function pelle(g, riga, pos, nor) {
+  const { position, normal, chi, ossa4, pesi4 } = g.attributes, n = position.count, D = K.datiOssa, B0 = riga * K.RIGA, PP = position.array, NN = normal.array, ns = normal.itemSize, O = ossa4.array, W = pesi4.array, C = chi.array, cel = (k) => D.subarray(B0 + k * 4, B0 + k * 4 + 4), m = new Float64Array(12)
+  const mette = (M, x, y, z, i, j) => { for (let r = 0; r < 3; r++) i[j + r] = M[r * 4] * x + M[r * 4 + 1] * y + M[r * 4 + 2] * z + M[r * 4 + 3] }, giri = (M, v) => [0, 1, 2].map((r) => M[r * 4] * v[0] + M[r * 4 + 1] * v[1] + M[r * 4 + 2] * v[2]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], uni = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l) }
+  for (let i = 0; i < n; i++) {
+    const x = PP[i * 3], y = PP[i * 3 + 1], z = PP[i * 3 + 2], N = [NN[i * ns], NN[i * ns + 1], NN[i * ns + 2]]; let t = 0; for (let k = 0; k < 4; k++) t += W[i * 4 + k]; m.fill(0)
+    for (let k = 0; k < 4; k++) { const w = W[i * 4 + k] / t; if (w) for (let c = 0, o = B0 + O[i * 4 + k] * 12; c < 12; c++) m[c] += w * D[o + c] } mette(m, x, y, z, pos, i * 3); let nn = giri(m, N)
+    const tipo = C[i * 4 + 3] % 32, st = C[i * 4 + 2] > 254.5 ? 9 : C[i * 4 + 2] % 16, strato = st === 13 && C[i * 4] === K.POSTO.gambe ? 3 : st; if (tipo !== 8 && tipo < 20 && tipo !== 6) {
+      const s = x < 0 ? 1 : 0, peso = (o) => { let q = 0; for (let k = 0; k < 4; k++) if (O[i * 4 + k] === o) q += W[i * 4 + k] / t; return q }; let A = 15 + 19 * s, B = 16 + 19 * s, wa = peso(A), wb = peso(B), br = true; if (wa + wb < .5) { br = false; A = 2 + 4 * s; B = 3 + 4 * s; wa = peso(A); wb = peso(B) }
+      if (wa > .004 && wb > .004 && wa + wb > .5) { const G = cel((br ? 192 : 194) + s), de = cel((br ? 208 : 210) + s), su = cel((br ? 196 : 212) + s); if (G[3] > .02) {
+        const ra = br ? .058 : .080, q = [x - G[0], y - G[1], z - G[2]], as = uni([G[0] - su[0], G[1] - su[1] + 1e-6, G[2] - su[2]]), a = D.subarray(B0 + A * 12, B0 + A * 12 + 12), b = D.subarray(B0 + B * 12, B0 + B * 12 + 12), k2 = a[0] ** 2 + a[1] ** 2 + a[2] ** 2; let w = wb / (wa + wb); w += (S_(.16, .84, w) - w) * .8
+        const M = Array.from({ length: 12 }, (_, c) => a[c] + (b[c] - a[c]) * w), R = (Q, r) => [Q[r * 4], Q[r * 4 + 1], Q[r * 4 + 2]], h = [dot(R(b, 2), R(a, 1)) - dot(R(b, 1), R(a, 2)), dot(R(b, 0), R(a, 2)) - dot(R(b, 2), R(a, 0)), dot(R(b, 1), R(a, 0)) - dot(R(b, 0), R(a, 1))].map((v) => v / k2), sn = Math.hypot(...h), co = .5 * ((dot(R(b, 0), R(a, 0)) + dot(R(b, 1), R(a, 1)) + dot(R(b, 2), R(a, 2))) / k2 - 1), H = h.map((v) => v / Math.max(sn, 1e-4))
+        const l = dot(q, as), rag = uni(q.map((v, k) => v - as[k] * l + 1e-5)), dentro = dot(rag, de); let sT = 1 / Math.max(.22, Math.sqrt(Math.max(0, (1 - w) ** 2 + w * w + 2 * w * (1 - w) * co))); const entra = S_(.55, .95, wa + wb) * S_(.01, .06, sn), qt = 1 - S_(-.35, .55, dentro); sT = Math.min(sT, 1.05) + (sT - Math.min(sT, 1.05)) * qt
+        const gira = (v) => { const d = giri(M, v); if (sn < .01) return d; const e = dot(H, d); return d.map((u, k) => H[k] * e + (u - H[k] * e) * sT) }, d = gira(q), e = gira(N), f = giri(M, [de[0], de[1], de[2]]).map((v) => -v * sT), fuori = Math.max(0, -dentro), sp = S_(.3, 1.7, G[3]) * Math.exp(-l * l / (ra * ra * .8)) * fuori * fuori * ra * .20, pc = [0, 0, 0]; mette(M, G[0], G[1], G[2], pc, 0)
+        for (let k = 0; k < 3; k++) { pos[i * 3 + k] += (pc[k] + d[k] + f[k] * sp - pos[i * 3 + k]) * entra; nn[k] += (e[k] - nn[k]) * entra } } }
+      if ((strato < 5.5 || st === 13) && strato !== 3 && Math.abs(x) < .27 && !(strato > 4.5 && strato < 5.5 && y < 1.06)) { const sp = cel(196 + s), u = S_(-.35, .6, sp[3]); if (u > .01) { const qx = Math.abs(x) - Math.abs(sp[0]), qy = y - sp[1], k = u * .85 * S_(.88, 1.08, y) * S_(-.05, -.13, qy) * S_(.045, -.02, qx + .12 * Math.min(0, qy + .13)), v = S_(1.10, 1.30, y), Q = Array.from({ length: 12 }, (_, c) => D[B0 + 120 + c] * (1 - v) + D[B0 + 132 + c] * v), T = [0, 0, 0]; mette(Q, x, y, z, T, 0); const e = giri(Q, N); for (let a = 0; a < 3; a++) { pos[i * 3 + a] += (T[a] - pos[i * 3 + a]) * k; nn[a] += (e[a] - nn[a]) * k } } }
+    } for (let k = 0; k < 3; k++) nor[i * 3 + k] = nn[k]
+  }
+}
+/** Braccia da provare: mano sinistra e destra rispetto alla spalla, in lunghezze di braccio, e verso del gomito. */
+export const BRACCIA = {
+  giu: [[.10, -.93, .10], [.3, -.3, -1]], avanti: [[-.05, -.05, .90], [.5, -1, -.2]], alto: [[.10, .90, .10], [1, .1, .4]], incrociate: [[-.42, -.36, .34], [.6, -1, .3]], bastoncini: [[.06, -.45, .60], [.4, -1, -.5]], volante: [[-.12, -.18, .62], [.7, -1, -.1]], bicchiere: [[-.26, .10, .30], [.6, -1, .2]], seduto: [[-.02, -.62, .40], [.6, -.4, -1]],
+  piega0: 0, piega45: 45, piega90: 90, piega140: 140 }
+export function braccia(P, nome) {
+  P.azzera(); P.avanti(); const b = BRACCIA[nome], l = P.L.braccio + P.L.avambraccio
+  for (const [L, s] of [['L', 1], ['R', -1]]) { const a = P.M[L].braccio * 3, S = [P.P[a], P.P[a + 1], P.P[a + 2]]; if (typeof b === 'number') { const d = Math.sqrt(P.L.braccio ** 2 + P.L.avambraccio ** 2 + 2 * P.L.braccio * P.L.avambraccio * Math.cos(b * Math.PI / 180)), v = [.20, -.97, .10]; P.mano(L, S[0] + s * v[0] * d, S[1] + v[1] * d, S[2] + v[2] * d, s * .4, -.1, -1) } else P.mano(L, S[0] + s * b[0][0] * l, S[1] + b[0][1] * l, S[2] + b[0][2] * l, s * b[1][0], b[1][1], b[1][2]) }
+  P.avanti(); return P
+}
 /** La persona in posa: { pos, nor, col, idx } nel suo spazio, alta quanto è davvero. */
 export function figura(tipo, seme, { posa = 'riposo', senza = {}, liv = 0, solo = null } = {}) {
   const spec = vesti(tipo, seme, senza), riga = 0; if (solo) spec.capi = spec.capi.filter(solo); const g = K.cuci([{ ...spec, riga }], liv), P = new Posa(spec.forma, spec.scala)
-  if (posa === 'nessuna') P.avanti(); else { const c = new Corpo(P, seme), m = { fa: 'parla', bicchiere: -1, b: 0, quota: .472, tavolo: .783, centro: { x: 0, y: 1.25, z: .76 } }; c.suolo = () => 0; for (let i = 0; i <= 90; i++) { if (AZIONI[posa]) AZIONI[posa](c, 3 + i / 60, m); else c.riposo(); c.quadro(1 / 60, riga) } } P.scrivi(riga)
+  if (posa === 'nessuna') P.avanti(); else if (posa in BRACCIA) braccia(P, posa); else { const c = new Corpo(P, seme), m = { fa: 'parla', bicchiere: -1, b: 0, quota: .472, tavolo: .783, centro: { x: 0, y: 1.25, z: .76 } }; c.suolo = () => 0; for (let i = 0; i <= 90; i++) { if (AZIONI[posa]) AZIONI[posa](c, 3 + i / 60, m); else c.riposo(); c.quadro(1 / 60, riga) } } P.scrivi(riga)
   const { position, normal, chi, ossa4, pesi4 } = g.attributes, n = position.count, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), D = K.datiOssa, tinte = new Map(spec.tinte.map(([s, h]) => [s, h])), PP = position.array, NN = normal.array, O = ossa4.array, W = pesi4.array, C = chi.array
-  for (let i = 0; i < n; i++) { const x = PP[i * 3], y = PP[i * 3 + 1], z = PP[i * 3 + 2], ns = normal.itemSize, a = NN[i * ns], b = NN[i * ns + 1], c = NN[i * ns + 2]; let t = 0; for (let k = 0; k < 4; k++) t += W[i * 4 + k]
-    for (let k = 0; k < 4; k++) { const w = W[i * 4 + k] / t; if (!w) continue; const o = riga * K.RIGA + O[i * 4 + k] * 12; for (let r = 0; r < 3; r++) { const q = o + r * 4; pos[i * 3 + r] += w * (D[q] * x + D[q + 1] * y + D[q + 2] * z + D[q + 3]); nor[i * 3 + r] += w * (D[q] * a + D[q + 1] * b + D[q + 2] * c) } }
+  pelle(g, riga, pos, nor); for (let i = 0; i < n; i++) {
     const h = tinte.get(C[i * 4]) ?? 0x888888; col[i * 3] = ((h >> 16) / 255) ** 2.2; col[i * 3 + 1] = ((h >> 8 & 255) / 255) ** 2.2; col[i * 3 + 2] = ((h & 255) / 255) ** 2.2 }
   return { pos, nor, col, idx: g.index.array, spec, P, chi: C, riposo: PP }
 }

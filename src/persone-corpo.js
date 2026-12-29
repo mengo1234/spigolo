@@ -129,7 +129,7 @@ export function deforma(p, f) {
     const vita = C(y, 1.12, .10), fianchi = C(y, .92, .10), torace = C(y, 1.33, .12), pancia = C(y, 1.06, .15), k = 1 + tr * (d * (-(.09 + .13 * V) * (1 - .42 * cade) * vita + (.02 + .15 * FI) * (1 - .30 * cade) * fianchi - .085 * torace) - uo * (.050 * vita + .045 * fianchi) + r * (.15 + .10 * pancia)), kz = 1 + tr * (d * (-(.06 + .07 * V) * (1 - .6 * cade) * vita + (.02 + .07 * FI) * (1 - .5 * cade) * fianchi - .07 * torace) + r * .13)
     x *= k; z *= kz; if (z > 0) z += tr * S(.02, .08, z) * ((r > 0 ? r * .05 * pancia : 0) + PA * .085 * C(y, 1.045, .145) * (1 - .45 * S(.05, .19, x)))
     // giacche, piumini e maglioni non fasciano: la stoffa va tesa da un seno all'altro e dal punto più sporgente scende dritta
-    if (z > 0 && d && !b && cade) { const pe = f.petto ?? .5, cl = .018 * pe + .030 * (f.cala || 0), su = S(1.445 - cl, 1.285 - cl, y), giu = 1 - S(1.275 - cl, 1.10 - .10 * cade, y) * (.96 - .10 * cade * pe), lar = 1 - S(.070, .185, x), va = 1 - (.16 - .10 * cade) * Math.exp(-((x / .026) ** 2)) * C(y, 1.29, .07); z += tr * d * S(.0, .075, z) * (.040 - .014 * cade + .062 * pe) * su * giu * lar * va }
+    if (z > 0 && d && !b && cade) { const pe = f.petto ?? .5, cl = .018 * pe + .030 * (f.cala || 0), su = S(1.445 - cl, 1.285 - cl, y), giu = 1 - S(1.275 - cl, 1.10 - .10 * cade, y) * (.96 - .10 * cade * pe), lar = 1 - S(.070, .185, x), va = 1 - (.16 - .10 * cade) * Math.exp(-((x / .026) ** 2)) * C(y, 1.29, .07); z += tr * d * S(.0, .075, z) * (.034 - .014 * cade + .050 * pe) * su * giu * lar * va }
     else if (z > 0 && d && !b && !f.nudo) { const pe = f.petto ?? .5, cy = 1.272 - .014 * pe - .034 * (f.cala || 0), qx = (x - .079) / (x < .079 ? .080 : .086 + .012 * pe), qy = (y - cy) / (y < cy ? .086 - .006 * pe : .150), w = Math.pow(1 - S(.0, 1.14, Math.hypot(qx, qy)), 1.05); z += tr * d * (b ? 0 : 1) * S(.02, .08, z) * (.034 + .062 * pe) * w; x += tr * d * (b ? 0 : 1) * S(.02, .08, z) * .018 * pe * w * S(.06, .13, x) }
   }
   if (z < 0 && d && !b && !f.nudo && y < 1.08) { // il sedere: i calzoni lo seguono morbidi, giacca e gonna si appoggiano al punto più sporgente e da lì cadono dritte
@@ -149,7 +149,7 @@ export function deforma(p, f) {
       }
     }
   }
-  x += -(.031 * d + .018 * b + .010 * d * AN - .02 * (f.spalle || 0) - .012 * Math.max(0, r)) * S(.08, .21, x) * S(1.0, 1.25, y + br * .5) * (1 - testa)
+  x += -(.038 * d + .018 * b + .010 * d * AN - .02 * (f.spalle || 0) - .012 * Math.max(0, r)) * S(.08, .21, x) * S(1.0, 1.25, y + br * .5) * (1 - testa)
   { const t = S(1.50, 1.58, y); const k = 1 + (b ? .24 * b : f.nudo ? 0 : .025 + .07 * Math.max(0, r)) * t; /* chi è robusto ha anche la testa più piena: prima si allargava solo il corpo */ if (t) { x *= k; z *= k; y = 1.55 + (y - 1.55) * k } y -= .05 * b * S(.1, .9, y) }
   if (f.vecchio && !f.nudo) z += .030 * S(1.22, 1.52, y) // l'età curva un poco le spalle
   p[0] = x * s; p[1] = y; p[2] = z; return p

@@ -3,7 +3,7 @@
 /** quota a riposo → [largo, davanti, dietro]: per quanto si moltiplica la distanza dal centro del corpo. Sopra l'ultima e sotto la prima quota vale l'estremo. */
 const GIACCA = [[.78, .99, .86, .93], [.85, .98, .845, .905], [.90, .95, .775, .865], [.95, .925, .80, .885], [1.0, .905, .83, .858], [1.05, .935, .853, .853], [1.10, .98, .879, .834], [1.15, 1, .913, .855], [1.20, 1, .95, .897], [1.25, 1, .98, .936], [1.31, 1, 1, 1]]
 const LARGHI = {
-  giacca: GIACCA, piumino: GIACCA, dotazione: GIACCA, maglione: GIACCA,
+  giacca: GIACCA, cappuccio: GIACCA, piumino: GIACCA, dotazione: GIACCA, maglione: GIACCA,
   calzoni: [[.86, 1, 1, 1], [.90, .97, .97, .97], [.925, .93, .80, .92], [.95, .88, .66, .87]],
   cuoio: [[.74, 1, 1, 1], [.80, 1, .93, 1], [.85, .97, .85, .98], [.90, .95, .83, .96], [1.0, .93, .81, .95], [1.06, .92, .81, .95]],
 }
@@ -11,9 +11,19 @@ const S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); 
 // una tabella al mezzo centimetro, raccordata senza spigoli (Hermite con le pendenze dei vicini)
 const PASSO = .005, DA = .74, N = Math.round((1.34 - DA) / PASSO) + 1, TAGLI = {}
 for (const [n, T] of Object.entries(LARGHI)) { const t = TAGLI[n] = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const y = DA + i * PASSO; let k = 0; while (k < T.length - 1 && T[k + 1][0] < y) k++; const b = T[k], c = T[Math.min(T.length - 1, k + 1)], a = T[Math.max(0, k - 1)], d = T[Math.min(T.length - 1, k + 2)], h = c[0] - b[0], u = h ? Math.min(1, Math.max(0, (y - b[0]) / h)) : 0, m = (q, w, j) => w[0] === q[0] ? 0 : h * (w[j] - q[j]) / (w[0] - q[0]); for (let j = 1; j < 4; j++) t[i * 3 + j - 1] = h ? (1 + 2 * u) * (1 - u) ** 2 * b[j] + u * (1 - u) ** 2 * m(a, c, j) + u * u * (3 - 2 * u) * c[j] - u * u * (1 - u) * m(b, d, j) : b[j] } }
-/** Porta un punto a riposo alla larghezza giusta. Le maniche restano come sono: conta solo il busto. */
+// Le maniche: a metà avambraccio la giacca era larga 16 cm su un braccio di 9, il doppio del vero. [punto fra spalla e polso, quanto resta del raggio]
+const MANICHE = { giacca: [[-.1, .97], [.12, .93], [.35, .84], [.55, .80], [.80, .83], [.93, .90], [1, 1]], piumino: [[-.1, .96], [.12, .92], [.35, .85], [.55, .83], [.80, .86], [.93, .93], [1, 1]], maglione: [[-.1, .97], [.12, .91], [.35, .80], [.55, .79], [.80, .82], [.93, .92], [1, 1]] }; MANICHE.dotazione = MANICHE.cappuccio = MANICHE.giacca; MANICHE.dirndl = [[-.1, .95], [.15, .84], [.45, .84], [.6, .9], [1, 1]]
+const SP = [.21, 1.428, -.020], AS = [.378, -.382, .101], LL = AS[0] ** 2 + AS[1] ** 2 + AS[2] ** 2
+function manica(p, T) {
+  const x = Math.abs(p[0]), s = p[0] < 0 ? -1 : 1, qx = x - SP[0], qy = p[1] - SP[1], qz = p[2] - SP[2], t = (qx * AS[0] + qy * AS[1] + qz * AS[2]) / LL; if (t > 1.02 || p[1] < .9) return
+  // il confine col busto segue la cucitura dell'ascella: sopra la spalla entra piano, sotto il braccio non tira il fianco
+  const w = S(.150, .235, x + .25 * Math.max(0, p[1] - 1.40)) * S(-.14, .02, t); if (!w) return
+  let k = 1; while (k < T.length - 1 && T[k][0] < t) k++; const a = T[k - 1], b = T[k], f = 1 + (a[1] + (b[1] - a[1]) * S(a[0], b[0], t) - 1) * w, q = Math.max(0, t), ax = SP[0] + AS[0] * q, ay = SP[1] + AS[1] * q, az = SP[2] + AS[2] * q
+  p[0] = s * (ax + (x - ax) * f); p[1] = ay + (p[1] - ay) * f; p[2] = az + (p[2] - az) * f
+}
+/** Porta un punto a riposo alla larghezza giusta. Il busto con le tabelle sopra, le maniche attorno al loro asse. */
 export function sulCorpo(p, capo) {
-  const t = TAGLI[capo]; if (!t || p[1] > 1.335) return
+  if (MANICHE[capo] && Math.abs(p[0]) > .145) manica(p, MANICHE[capo]); const t = TAGLI[capo]; if (!t || p[1] > 1.335) return
   const x = Math.abs(p[0]), y = p[1], br = y > .95 ? S(.165, .235, x - Math.max(0, y - 1.4) * .5) : y > .74 && capo !== 'calzoni' && capo !== 'cuoio' ? S(.235, .27, x) : 0; if (br >= 1) return
   const q = Math.min(N - 1.001, Math.max(0, (y - DA) / PASSO)), i = q | 0, f = q - i, v = (j) => t[i * 3 + j] * (1 - f) + t[i * 3 + 3 + j] * f, w = 1 - br
   p[0] *= 1 + (v(0) - 1) * w; const k = p[2] > 0 ? v(1) : v(2), c = S(0, .05, Math.abs(p[2])); p[2] *= 1 + (k - 1) * w * c
