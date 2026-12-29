@@ -385,8 +385,10 @@ def scrivi(nome, S, V, N, uv, W, D, M, pelo, lod, J, H, av):
     # gzip senza data: stesso ingresso, stesso file
     (FUORI / f'{nome}.dat').write_bytes(gzip.compress(struct.pack('<I', len(j)) + j + corpo, 9, mtime=0))
 
-def maglia_pelo(nome, quanti=5000):
-    """Una maglia in più nel file, per i soli gusci del pelo: più leggera e senza le parti nude (palchi, corna, zoccoli, occhi)."""
+def maglia_pelo(nome, quanti=None):
+    """Una maglia in più nel file, per i soli gusci del pelo: più leggera e senza le parti nude (palchi, corna, zoccoli, occhi).
+    Se è troppo grezza, sulle curve il pelo finisce sotto la pelle e si vedono chiazze lisce: le bestie grandi ne vogliono di più (`gusci` nella scheda)."""
+    from animali_forme import SPECIE; quanti = quanti or SPECIE.get(nome, {}).get('gusci', 5000)
     b = gzip.decompress((FUORI / f'{nome}.dat').read_bytes()); L = struct.unpack_from('<I', b)[0]; T = json.loads(b[4:4 + L]); n = T['n']; o = 4 + L; dove = {}
     for k, tipo, c in (('pos', '<u2', 3), ('uv', '<u2', 2), ('nor', 'i1', 3), ('ver', 'i1', 3), ('pelo', 'u1', 1), ('mat', 'u1', 1), ('osso', 'u1', 4), ('peso', 'u1', 4)): a = np.frombuffer(b, tipo, n * c, o); o += (a.nbytes + 3) & ~3; dove[k] = a.reshape(n, c)
     if 'lodGusci' in T: T['lod'] = T['lod'][:T['lodGusci']]
@@ -401,7 +403,7 @@ def maglia_pelo(nome, quanti=5000):
 if __name__ == '__main__':
     sys.path.insert(0, str(QUI)); from animali_forme import SPECIE; import animali_uccelli
     chi = sys.argv[1:] or list(SPECIE)
-    if chi[0] == 'pelo': [maglia_pelo(q) for q in SPECIE if (FUORI / f'{q}.dat').exists() and not SPECIE[q].get('uccello')]
+    if chi[0] == 'pelo': [maglia_pelo(q) for q in chi[1:] or SPECIE if (FUORI / f'{q}.dat').exists() and not SPECIE[q].get('uccello')]
     elif len(chi) == 1: costruisci(chi[0], SPECIE[chi[0]]); SPECIE[chi[0]].get('uccello') or maglia_pelo(chi[0])
     else:
         import subprocess
