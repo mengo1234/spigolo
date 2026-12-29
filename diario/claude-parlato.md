@@ -186,3 +186,5 @@ Scaricati GNM Head 4.0 (impronta uguale a quella pubblicata), i due campionatori
 - Corretti ma non ancora rivisti in foto: bordi dei peli, sopracciglia piu' leggere, capelli lunghi sopra la giacca (`appoggia`: punti dentro da 287 a 6), tinta di Thea, fiato di notte (`src/alito.js`).
 - La prova `testa-attore` passava l'umore come parola: le facce restavano serie. Corretta; le espressioni sui personaggi interi vanno riguardate.
 - In coda: foto di tutti e dodici e costo, poi espressioni di Thea, Toni e Cardamone. Poi: partita, gente comune (servono altre pelli, chiedere a Fabio), nonni e bambini, foglio per il voto.
+
+**Otto donne per la gente comune** (chiara, nora, marta, amina, giulia, elena, sofia, irene): ricette in `strumenti/volti-nuovi/`, pelli chiara con lentiggini, olivastra e scura ricavate dalla stessa foto con `pelli.py`, nessun download nuovo. Viste solo in Blender, non ancora agganciate al gioco. Prova in partita dei dodici personaggi: `prove/spigolo-visi.mjs`, giro Mac 52558804936 in corso.
