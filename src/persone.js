@@ -311,7 +311,7 @@ export class Persone {
     if (this.t - (g.ultimoSaluto ?? -99) > 9) g.accolti = 0
     HERO.x = g.eroe.x; HERO.y = g.eroe.y + 1.5; HERO.z = g.eroe.z
     if (p.saluta > 0) { p.fa_ = fa; return accogli(p, dt, HERO) }
-    const calmi = !g.spaventati && !!g.gente; if (calmi) pensa(p, this.t, dt)
+    const calmi = !g.spaventati && !!g.gente; if (calmi) g.mondo_ ??= this.mondo; if (calmi) pensa(p, this.t, dt)
     if (calmi) passetti(p, dt)
     tornaAlPosto(p, dt)
     agisce.call(this, p, dt, de)
