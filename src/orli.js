@@ -1,3 +1,4 @@
+import { MANICHE_FAMIGLIA } from './abiti-npc-maniche.js'
 import { FAMIGLIA } from './abiti-npc-famiglia.js'
 import { PERSONALE } from './abiti-npc-personale.js'
 import { deposita } from './manto-gente.js'
@@ -40,6 +41,7 @@ ${PERSONALE}
   // Zip, linguette e tasche condividono il movimento del pannello.
   if (strato == 13. && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.)) strato = 0.;
   bool guscio = strato < .5 && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.);
+${MANICHE_FAMIGLIA}
   bool calzone = strato == 3. && chi.x >= 25. && chi.x < 30.;
   if (strato < 2.5) {
     if (x > .34 || y > 1.06) return;
