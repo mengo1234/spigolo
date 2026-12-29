@@ -4,6 +4,7 @@ import { nomeRifugio } from './insegne.js'
 import * as THREE from 'three'
 import { caso, fondiMaterie, ricco } from './scultura.js'
 import { costruisci, foglio, rinominaLavagna, vetroTinto, vapore, leva, LAMPADE, SPINA, STILI } from './chiosco.js'
+import { arredoDi } from './gazebi.js'
 import { qualita, calma } from './qualita.js'
 import { Oste } from './oste.js'
 import { neveVista } from './festa.js'
@@ -100,7 +101,7 @@ export class Bancone {
   sposta(p) {
     if (this.qui === p) return; this.rovina.rimetti(); this.qui = p; const M = this.mondo, G = this.G
     if (p.visto === undefined) { const y = M.altezza(p.x, p.z), h = neveVista(M, { x: p.x, y, z: p.z, rot: p.rot, w: 2, d: 2 }, 2); p.visto = y + h(0, TU); p.casa = Math.max(y + h(0, 0), y + h(-1, 0), y + h(1, 0), p.visto - 0.12) }
-    G.position.set(p.x, Math.min(p.casa, p.visto + 0.18), p.z); G.rotation.y = p.rot; const n = this.posti.indexOf(p) % STILI.length, nome = nomeRifugio(p.nome); this.insegna.userData.scrivi(nome, STILI[n]); this.arreda(n, nome).catch((e) => console.warn('[chiosco]', e)); this.segno.position.set(p.tu[0], p.visto + 0.05, p.tu[1])
+    G.position.set(p.x, Math.min(p.casa, p.visto + 0.18), p.z); G.rotation.y = p.rot; const n = arredoDi(p.nome, this.posti.indexOf(p)), nome = nomeRifugio(p.nome); this.insegna.userData.scrivi(nome, STILI[n]); this.arreda(n, nome).catch((e) => console.warn('[chiosco]', e)); this.segno.position.set(p.tu[0], p.visto + 0.05, p.tu[1])
   }
 
   /** Costruisce il chiosco di questo rifugio, a fettine: finché non c'è resta quello di prima. */
@@ -127,7 +128,7 @@ export class Bancone {
     this.t += dt; const [p, D] = this.vicino(x, z); if (!p && !this.qui) return [null, 1e9]
     if (p && this.qui !== p && (!this.qui || D < 330 && !(this.qui.rotto && Math.hypot(this.qui.x - x, this.qui.z - z) < 260))) this.sposta(p)
     const l = this.qui ? Math.hypot(this.qui.x - x, this.qui.z - z) : 1e9; this.G.visible = l < 420
-    if (this.G.visible) { const c = this.pronta >= 0; this.casa.visible = c; this.dentro.visible = c && l < 32; this.dentro.castShadow = l < 9; const sp = c && STILI[this.pronta].cose.includes('spina'); this.leva.visible = sp && l < 48; this.oste.spina = sp ? this.leva : null; this.carte.visible = c && l < 34; this.vetri.visible = c && l < 40; this.fuoco.visible = c && l < 240; this.vapore.visible = c && l < 26; if (l < 26) { this.vapore.material.uniforms.t.value = this.t; this.fuoco.material.color.setScalar(0.94 + 0.05 * Math.sin(this.t * 9) * Math.sin(this.t * 5.3) + 0.03 * Math.sin(this.t * 23)) } }
+    if (this.G.visible) { const c = this.pronta >= 0; this.casa.visible = c; this.dentro.visible = c && l < 32; this.dentro.castShadow = l < 9; const sp = c && STILI[this.pronta].cose.includes('spina'); this.leva.visible = sp && l < 48; this.oste.spina = sp ? this.leva : null; this.carte.visible = c && l < 34; this.vetri.visible = c && l < 40; this.fuoco.visible = c && l < 240; this.vapore.visible = c && l < 26 && STILI[this.pronta].paiolo !== false; if (l < 26) { this.vapore.material.uniforms.t.value = this.t; this.fuoco.material.color.setScalar(0.94 + 0.05 * Math.sin(this.t * 9) * Math.sin(this.t * 5.3) + 0.03 * Math.sin(this.t * 23)) } }
     const S = this.segno, U = S.userData; S.visible = segno && l < 300 && l > 1.5
     if (S.visible) { const q = 0.5 + 0.5 * Math.sin(this.t * 3.2); U.a.scale.setScalar(1 + 0.07 * q); U.m.opacity = (0.55 + 0.35 * q) * Math.min(1, (300 - l) / 60); const g = Math.max(0.62, l * 0.04) * (1 + 0.2 * stanco * q); U.s.scale.set(g, g, 1); U.s.position.set(0, 3.7 + l * 0.022, 0); U.s.material.opacity = Math.min(1, (l - 5) / 6, (300 - l) / 60) }
     if (this.qui && !this.qui.rotto && l < 160) this.oste.cambia(this.mondo.persone, this.posti.indexOf(this.qui) % 5, () => (this.qui?.visto ?? 0) - this.G.position.y)

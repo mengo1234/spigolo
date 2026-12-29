@@ -1,5 +1,5 @@
 // Il chiosco del bar, da un metro di distanza: assi una per una con chiodi, nodi e testate segate, bottiglie di vetro vero col livello e l'etichetta, spina,
-// macchina del caffè, paiolo che fuma, speck, pane, cassa, lavagna; tetto a scandole con la neve. Cinque arredi diversi, uno per rifugio.
+// macchina del caffè, paiolo che fuma, speck, pane, cassa, lavagna; tetto a scandole con la neve. Gli arredi e la merce di ogni rifugio stanno in src/gazebi.js.
 //   for (const _ of costruisci(n, U)) …   → riempie U a fettine: { casa, dentro, vetri, carte, luci, neve } (geometrie) e U.stile
 // Sistema del banco: +z verso chi ordina, il piano a 1,052. `casa` e `neve` si vedono da lontano, il resto solo da vicino.
 import * as THREE from 'three'
@@ -9,6 +9,7 @@ import { CIBI } from './dispensa.js'
 import { caffeChiosco } from './caffe-chiosco.js'
 import { cassaChiosco } from './cassa-chiosco.js'
 import { spinaChiosco } from './spina-chiosco.js'
+import { NUOVI, MERCE } from './gazebi.js'
 export { SPINA, leva } from './spina-chiosco.js'
 /** Un colore scritto come tre numeri vale per tutto il pezzo: scultura.js accetta solo nomi e funzioni, e senza questo il pezzo resta bianco. */
 const materia = (g, colore, o) => materiaPiena(g, Array.isArray(colore) ? () => colore : colore, o)
@@ -29,6 +30,7 @@ export const STILI = [
   { nome: 'malga', assi: ['#a79a87', '#978a78', '#b3a793', '#8c8070'], scuro: '#5d5447', trave: '#7b6f60', piano: '#b99a72', tazze: ['#24598f', '#f4f2ea', '#5f8fb8'], stoffa: '#2f5f96', luce: [1.8, 1.3, 0.72], lucine: [[1.8, 1.4, 0.9]], cose: ['caffe', 'fiori', 'pane', 'cassa'], fronte: 'cassette', dietro: 'finestra' },
   { nome: 'stube', assi: ['#a8683c', '#99592f', '#b57747', '#8c4f29'], scuro: '#5a2f18', trave: '#6d3b1f', piano: '#bf7f49', tazze: ['#e9e2d0', '#a3201f', '#e9e2d0'], stoffa: '#8c2020', luce: [2, 1.15, 0.42], lucine: [[1.9, 0.35, 0.16], [1.7, 1.2, 0.35], [0.3, 1.2, 0.3], [0.35, 0.6, 1.8]], cose: ['spina', 'salumi', 'cassa', 'pane'], fronte: 'losanghe', dietro: 'legna' },
   { nome: 'abete', assi: ['#cda573', '#c39a67', '#d6b080', '#b98f5d'], scuro: '#33302c', trave: '#a97f50', piano: '#8d6a44', tazze: ['#22262b', '#e8e4da', '#c76a24'], stoffa: '#4a5158', luce: [1.8, 1.25, 0.62], lucine: [[1.8, 1.3, 0.7]], cose: ['caffe', 'spina', 'fiori', 'pane'], fronte: 'tondelli', dietro: 'finestra' },
+  ...NUOVI, // uno per rifugio: src/gazebi.js
 ]
 export const LAMPADE = [[-1.18, 2.03, 0.62], [1.18, 2.03, 0.62]], LUCINE = Array.from({ length: 15 }, (_, i) => { const u = i / 14; return [-1.86 + 3.72 * u, 2.215 - 0.075 * Math.sin((u * 4 % 1) * PI), 0.86] })
 /** Dove la luce non arriva: sotto il tetto, verso il fondo, vicino a terra. */
@@ -46,6 +48,9 @@ const chiodo = (x, y, z, gira = [0, 0, 0], r = 0.0055) => poni(materia(tornio([[
 /** Un nodo nell'asse, o una fessura lunga l. */
 const nodo = (x, y, z, r, seme) => poni(materia(velo((u, v) => { const q = -u * TAU, k = r * v * (1 + 0.15 * Math.sin(q * 2 + seme)); return [Math.cos(q) * k * 1.5, 0.0005 * (1 - v ** 4), Math.sin(q) * k] }, 22, 9), (a, b, c) => { const k = Math.hypot(a / 1.5, c) / r, w = 0.6 + 0.4 * Math.sin(k * 16 + seme); return k > 0.9 ? [0.05, 0.026, 0.012] : [0.17 * w + 0.03, 0.082 * w + 0.014, 0.036 * w + 0.006] }, { ruvido: 0.55 }), [x, y, z], [PI / 2, 0, 0])
 const fessura = (x, y, z, l, seme, gira = 0) => poni(materia(velo((u, v) => { const q = (u - 0.5) * l, h = 0.0016 * Math.sin(PI * u) * (v - 0.5) * 2; return [q, h + 0.003 * Math.sin(q * 30 + seme), 0] }, 16, 1, false), '#150b05', { ruvido: 0.95 }), [x, y, z], [0, 0, gira])
+
+/** Quello che src/gazebi.js usa per fare la merce, alla finezza scelta qui. */
+const ATTREZZI = { legno, testata, materia, velo, tornio, filo, pallina, pezzo, tinta, spegne, carta, ombra, lin, misto }
 
 // ───────── Il lavoro grosso, a fettine
 export function* costruisci(n, U, fine = 0.55) {
@@ -80,10 +85,11 @@ export function* costruisci(n, U, fine = 0.55) {
   for (const y of MENSOLE) { C.push(legno(2 * L - 0.24, 0.034, 0.23, S.piano, [0, y, -1.385], [0, 0, 0], { seme: ++m, tondo: 0.008 })); D.push(spegne(materia(filo([[-L + 0.13, y + 0.05, -1.28], [0, y + 0.05, -1.28], [L - 0.13, y + 0.05, -1.28]], 0.0045, 8, 12), OTTONE, metallo(0.32)))); for (const x of [-1.15, 0, 1.15]) C.push(spegne(materia(filo([[x, y - 0.02, -1.29], [x, y - 0.045, -1.38], [x, y - 0.16, -1.5]], 0.014, 10, 16), S.scuro, { tipo: 'legno', ruvido: 0.6, seme: ++m })), poni(materia(filo([[x, y + 0.05, -1.28], [x, y + 0.016, -1.28]], 0.0035, 8, 2), OTTONE, metallo(0.32)))) }
   U.casa = null; yield
   // ───────── le cose
-  let b = 0; for (const [r, y] of MENSOLE.entries()) { const p = 21; for (let i = 0; i < p; i++) { const s = n * 53 + r * 29 + i, x = -L + 0.21 + i * (2 * L - 0.42) / (p - 1) + 0.012 * (caso(s) - 0.5); if (S.dietro === 'finestra' && Math.abs(x + 0.62) < 0.27 && r === 1) continue; if (caso(s * 7.3) < 0.06) continue; bottiglia(s, x, y + 0.017, -1.39 + 0.03 * (caso(s * 9) - 0.5), D, G, K); if (++b % 7 === 0) yield } }
+  let b = 0; for (const [r, y] of MENSOLE.entries()) { const p = 21; for (let i = 0; i < p; i++) { const s = n * 53 + r * 29 + i, x = -L + 0.21 + i * (2 * L - 0.42) / (p - 1) + 0.012 * (caso(s) - 0.5); if (S.bott && (x < S.bott[r][0] || x > S.bott[r][1])) continue; if (S.dietro === 'finestra' && Math.abs(x + 0.62) < 0.27 && r === 1) continue; if (caso(s * 7.3) < 0.06) continue; bottiglia(s, x, y + 0.017, -1.39 + 0.03 * (caso(s * 9) - 0.5), D, G, K); if (++b % 7 === 0) yield } }
   if (S.dietro === 'finestra') finestra(S, D, G, luci); else catasta(D); yield
   bicchieri(D, G); tazze(S, D); yield
-  paiolo(D); yield
+  if (S.paiolo !== false) { paiolo(D); yield }
+  if (S.merce) { yield* MERCE[S.merce](ATTREZZI, S, D, G, K); yield }
   for (const c of S.cose) { const r = COSE[c](D, G, K, S, luci); if (r?.next) yield* r; yield } // le più lunghe si fermano anche a metà
   piccole(S, D, K); lavagna(S, D, K, n); yield
   // ───────── il tetto
