@@ -1,4 +1,4 @@
-**Pronto per main: `29b7780f`**, con dentro scatti (A), percorsi (B) e meno copione (C), unito a main 3b429621. Chi vuole solo gli scatti prende `83fd302d`. Non li ho portati io su main perché il mio incarico lo vieta: lo fa la regia. I messaggi alla regia da qui non partono (rifiutati), quindi vale questo diario.
+**Pronto per main: `4fc3afe7`**, con dentro scatti (A), percorsi (B), meno copione (C) e la gente in piedi che cambia posto. Chi vuole fermarsi prima dei giretti prende `29b7780f`; chi vuole solo gli scatti, `83fd302d`. Non li ho portati io su main perché il mio incarico lo vieta: lo fa la regia. I messaggi alla regia da qui non partono (rifiutati), quindi vale questo diario.
 
 # Gente viva — chi scia e chi fa festa
 
@@ -165,6 +165,29 @@ Costo: Stub'n, Saxner e Kalcher come prima di questo giro (differenze entro il 3
 4. Il corpo: la persona ha `assente` e `recita` nella scheda, e `strada()` in `intenzioni.js` pensa da sola a sfumare le pose, agli occhi e alle chiacchiere. Il copione sceglie solo la posa del momento, e deve darne una a **ogni** fotogramma, anche in quello in cui finisce una cosa.
 5. Un campo nuovo su `Corpo` va dichiarato nel costruttore, dopo aver controllato che il nome non ci sia già: `posato` c'era, l'ho riusato, e i piedi hanno cominciato a scivolare.
 
+## Quinto giro: chi è in piedi cambia posto (`src/giretti.js`)
+
+Fabio: «sistema la Saxner, chi è in primo piano resta fermo». Era vero dappertutto: alla festa ognuno aveva un posto fisso e le intenzioni cambiavano solo i gesti. In quattro minuti facevano un paio di metri, e quelli davanti davano le spalle il 100% del tempo.
+
+- Quando gli va, uno sceglie coi bisogni di `bisogni.js`: il fuoco, il bordo con la vista, un gruppo di amici, chi è a tavola, chi suona. Dove c'è già folla ci va meno volentieri.
+- Guarda dove va, si volta, sposta il peso, cammina fra i tavoli e la gente col bicchiere fermo in mano, e all'arrivo entra nel discorso di chi trova. A volte l'amico lo segue.
+- Al massimo uno su cinque è in cammino nello stesso momento. Il primo si muove entro mezzo minuto.
+- Il posto nuovo diventa la sua casa (`d.x`, `d.z`, `d.giro`): se scappa per uno spavento, torna lì.
+- Non si muovono mai: bambini, chi balla, chi siede, chi ha un copione o un posto preciso (`fisso`, `via`, `vicini`, `davanti`).
+- Serve `g.pedana`; il braciere lo trova da solo accanto a chi si scalda. Un gruppo nuovo con una pedana, gli ostacoli e gente in piedi ce l'ha senza fare altro.
+
+Rilevatore: `node prove/giretti.mjs [saxner stubn kalcher]` (`DIMMI=1` una riga a testa).
+
+| quattro minuti (main → adesso) | Saxner | Stub'n |
+| --- | --- | --- |
+| spostamenti a testa | 0 → 3,6 | 0 → 3,2 |
+| di spalle a chi guarda dalla telecamera | 75% → 42% | 29% → 37% |
+| più a lungo nello stesso punto, in media | 240 → 74 s | 240 → 89 s |
+
+Chi cammina non entra mai in un tavolo; una volta su 1852 misure, alla Stub'n, è passato a 24 cm da un altro. Le 106 prove: 11 rosse, tutte rosse anche su main.
+Foglio (rosso prima, verde adesso): `prove/fogli/gente-viva-saxner.jpg`.
+Costo: circa 0,05 ms alla Saxner e niente di misurabile alla Stub'n. Contro main, tutto compreso: Saxner 0,75 → 0,88 ms, Stub'n 1,84 → 2,01.
+
 ## Quanto costa
 
 Quarto giro (B e C) contro main di oggi, in Node, tre misure alternate, valore a metà: Stub'n 1,99 → 2,04 ms, Saxner 0,81 → 0,85, paese 1,32 → 1,02, sentieri 0,79 → 0,81. Meno di un decimo di millisecondo in più; il tetto è 1.
@@ -199,7 +222,8 @@ Giri precedenti:
 ## Non è finito
 
 - In paese lo strappo è 33, ancora sopra il limite di 30 di `PASSA=1`: scalini della cassa con gli sci in spalla.
-- Alla Saxner chi è in primo piano nel filmino resta quasi fermo e di spalle per tutti i trenta secondi: è ancora la scena meno viva.
+- Uno in piedi può ancora restare nello stesso punto fino a un minuto e un quarto. Chi balla, chi è seduto, chi fa il trenino e i bambini non cambiano posto.
+- Alla Kalcheralm in piedi c'è una persona sola: lì cambia poco.
 - Restano scatti rari di un braccio oltre i 1000 °/s: in paese, e alla Stub'n chi barcolla mentre si siede o cade.
 - `giornata-paese.mjs`: la storia «ritrovo» parte sempre, ma quando lo decide il caso. Prima di unire `main` arrivava una volta dopo 561 s e la prova ne aspetta 480; unito `main` è verde. Se torna rossa, guardare prima quello.
 - Non visto: il gioco vero sul PC di Fabio, i 45 fps, il costo della scheda grafica con le tracce più lunghe. Paese e sentieri sono misurati e disegnati dall'alto, mai filmati da vicino.
