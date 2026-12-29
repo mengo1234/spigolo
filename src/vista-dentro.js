@@ -44,7 +44,7 @@ export class VistaDentro {
   /** Prima della scena di sempre: la camera torna com'era, così da dietro nessuno si accorge di niente. */
   prima(sc) { this.sc = sc; if (this.dentro) { sc.c.near = this.vicino; this.capo(sc.tu, true) } }
   /** La testa di chi guida: casco e capelli sono nel gruppo, viso e collo sono del corpo e si tagliano nel loro materiale (l'ombra per terra resta intera). */
-  capo(tu, si) { tu.testa.visible = si; const t = tu.atleta?.taglio; if (!t) return; if (si) { if (this.collo !== undefined) t.value = this.collo; this.collo = undefined } else { this.collo ??= t.value; t.value = 9 } }
+  capo(tu, si) { tu.testa.visible = si; const D = tu.viso?.teste?.[1]; if (D) D.visible = si /* i denti sono una maglia a parte (conBocca): il taglio non li toglie */; const t = tu.atleta?.taglio; if (!t) return; if (si) { if (this.collo !== undefined) t.value = this.collo; this.collo = undefined } else { this.collo ??= t.value; t.value = 9 } }
   /** Quello che serve a questo mezzo. */
   prendi(q) {
     if (this.corredo?.q === q) return this.corredo; this.lascia(); const casa = q.visto?.telaio; if (!casa) return null; const C = this.corredo = { q, casa, g: new THREE.Group(), nuovo: true }; C.g.name = 'vista-dentro'; C.g.visible = false; casa.add(C.g)
