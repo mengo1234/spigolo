@@ -176,7 +176,8 @@ export class Traffico {
         this.metti(c, dt)
       })
     }
-    colonna(this,macchine,x,z,t)
+    const finto = !this.allarme && this.auto.some((c) => c.pilota); if (finto) this.allarme = { x, z, stelle: 0 } // la pattuglia che insegue in auto ha scritta e lampeggianti anche senza l'allarme in paese
+    colonna(this,macchine,x,z,t); if (finto) this.allarme = null; this.dopo?.(t)
     macchine.muovi(this.auto.filter((c) => !c.nascosta).map((c) => c.posa), x, z) // nascosta: al suo posto c'è l'auto che si apre (guida-auto.js)
   }
   /** Posteggiata: aspetta chi è sceso (`c.torna`), poi esce in retromarcia quando la strada è libera e riparte. */

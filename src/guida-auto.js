@@ -22,6 +22,7 @@ import { vivo } from './vivo.js'
 import { disegnabile } from './guardia.js'
 import * as Riparte from './riparte-auto.js'
 import { StradeVive } from './strade-vive.js'
+import { InseguimentoAuto } from './inseguimento-auto.js'
 
 const R = Math.PI / 180, limita = (v, a, b) => Math.min(b, Math.max(a, v)), V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), caso = (a, b) => a + Math.random() * (b - a), gira = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 const NOMI = { compatta: 'Utilitaria', 'due-volumi': 'Due volumi', berlina: 'Berlina', familiare: 'Familiare', suv: 'Suv', furgoncino: 'Furgoncino', pickup: 'Pick-up', fuoristrada: 'Fuoristrada' }
@@ -129,7 +130,7 @@ export class GuidaAuto {
 
   // ───────── Ogni fotogramma
   passo(dt, S, A) {
-    this.S = S; this.A = A; this.ora += dt; const d = S.d, G = this.G; if (!this.P || !d) return; if (!this.vive && this.M.paese?.traffico?.nasciSpazza) this.vive = new StradeVive(this); this.vive?.passo(dt, d, S, A)
+    this.S = S; this.A = A; this.ora += dt; const d = S.d, G = this.G; if (!this.P || !d) return; if (!this.vive && this.M.paese?.traffico?.nasciSpazza) this.vive = new StradeVive(this); this.vive?.passo(dt, d, S, A); if (this.vive) (this.insegue ??= new InseguimentoAuto(this)).passo(dt, d, S, A)
     if (!this.filtrata) { this.filtrata = true; const P = this.P, era = P.vicine.bind(P); P.vicine = (x, z, r, L = []) => { const n = L.length; era(x, z, r, L); for (let i = L.length - 1; i >= n; i--) if (L[i].aBordo) L.splice(i, 1); return L } } // chi è seduto in macchina non è per strada
     { const P = this.M.pedone; if (P && this.calca !== P) { this.calca = P; const era = P.rialzo; P.rialzo = (x, z) => { const r = era?.(x, z) ?? 0; if (!this.via(x, z)) return r; const h = this.M.altezza(x, z); return Math.max(r, this.sopra(x, z, h) - h) } } } // anche a piedi si cammina sull'asfalto, non sotto
     if (!G.q && (this.guarda -= dt) < 0) { this.guarda = 0.2; this.cerca(d) } if (this.cand) this.segui(this.cand, dt, d)

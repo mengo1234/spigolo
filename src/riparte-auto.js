@@ -40,8 +40,8 @@ function strada(io, q) {
   const t = W.tratti[da.i]; q.autista.mano = t.stretta ? 0.2 : t.m / 2; q.autista.segui(meglio ?? t.P)
 }
 /** Quello che c'è davanti: chi gioca, la gente, le altre auto. */
-export function ostacoli(io, q) {
-  const f = q.f, O = [], d = io.d, T = io.M.paese?.traffico; if (io.G.q !== q) O.push(io.G.q?.auto ? { x: d.x, z: d.z, r: 1.6 } : { x: d.x, z: d.z, r: 1.3, tu: true }); for (const g of io.P.gruppi) if (g.pronto) for (const { rif: p } of g.gente) if (!p.aBordo && p.stato !== 'via' && Math.abs(p.x - f.x) < 40 && Math.abs(p.z - f.z) < 40) O.push({ x: p.x, z: p.z, r: p.bambino ? 2.4 : 1.1 }); /* i bambini larghi il doppio: ci si ferma ben prima */ for (const [x, z, r] of T?.gente ?? []) O.push({ x, z, r: Math.min(r ?? 1.3, 1.4) })
+export function ostacoli(io, q, insegue = false) {
+  const f = q.f, O = [], d = io.d, T = io.M.paese?.traffico; if (io.G.q !== q && !(insegue && io.G.q?.auto)) O.push(io.G.q?.auto ? { x: d.x, z: d.z, r: 1.6 } : { x: d.x, z: d.z, r: 1.3, tu: true }); for (const g of io.P.gruppi) if (g.pronto) for (const { rif: p } of g.gente) if (!p.aBordo && p.stato !== 'via' && Math.abs(p.x - f.x) < 40 && Math.abs(p.z - f.z) < 40) O.push({ x: p.x, z: p.z, r: p.bambino ? 2.4 : 1.1 }); /* i bambini larghi il doppio: ci si ferma ben prima */ for (const [x, z, r] of T?.gente ?? []) O.push({ x, z, r: Math.min(r ?? 1.3, 1.4) })
   for (const g of io.gruppi) g.gruppo.gente.forEach((p, i) => { if (g.chi[i]?.stato === 'fuori' && p.rif.stato !== 'via') { P1.set(p.corpo.x, 0, p.corpo.z).applyMatrix4(g.palco.matrixWorld); O.push({ x: P1.x, z: P1.z, r: 1.1 }) } })
   for (const c of T?.auto ?? []) if (c !== q.c) for (const k of [-1.5, 0, 1.5]) O.push({ x: c.x + c.fx * k, z: c.z + c.fz * k, r: 1.15 }); for (const o of io.mie) if (o !== q && o !== io.G.q && !o.perso) for (const k of [-1.5, 0, 1.5]) O.push({ x: o.f.x + Math.sin(o.f.rotta) * k, z: o.f.z - Math.cos(o.f.rotta) * k, r: 1.15 }); return O
 }

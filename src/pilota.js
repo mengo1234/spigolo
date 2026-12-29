@@ -53,6 +53,7 @@ export class Pilota {
     }
     if (liberi < 90) vuole = Math.min(vuole, liberi < 1 ? 0 : Math.sqrt(1.2 * tiene * (liberi - 1)))
     const err = gira(Math.atan2(T.x - a.x, a.z - T.z) - a.rotta), L = Math.hypot(T.x - a.x, T.z - a.z) || 1
+    if (Math.abs(err) > 1.7) vuole = Math.min(vuole, 3) // è dall'altra parte: si rallenta e si fa manovra
     // incastrato: un paio di secondi indietro, sterzando dalla parte opposta
     if (vuole > 2 && va < 0.35 && !this.indietro) this.fermo += dt; else if (va > 1) this.fermo = 0; if (this.fermo > 1.6) { this.fermo = 0; this.indietro = 1.7 } if (Math.abs(err) > 2 && va < 2 && !this.indietro && vuole > 0.5) this.indietro = 1.4
     if (this.indietro > 0) { this.indietro = Math.max(0, this.indietro - dt); c.gas = -0.75; c.sterzo = limita(-err * 1.6, -1, 1); c.freno = false; a.passo(dt, c); return c }
