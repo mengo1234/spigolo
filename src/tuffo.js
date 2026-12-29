@@ -132,8 +132,8 @@ export function giraTuffo(gruppo, d, dt = 0, piedi) {
 export function inquadraTuffo(d, yaw, x, y, z, pos, mira, dt = 1 / 60) {
   const T = d.tuffo, volo = T && !d.caduta; if (!volo) return d.vistaTuffo ? (gira(d, 0, x, z, pos, mira, dt, 1.7), 0) : 0
   const M = d.mondo, k = dolce(0, 1, T.k) * (1 - 0.75 * dolce(0, 1, T.piedi)), giu = Math.max(0, -d.vy), forte = limita((giu - 10) / 40, 0, 1), q = T.testa, arriva = 1 - limita((T.manca ?? 4) / 1.1, 0, 1)
-  const fx = Math.sin(yaw), fz = -Math.cos(yaw), mix = (a, b) => a + (b - a) * q, die = mix(4.7 + 1.1 * forte, 4.7 + 0.7 * forte), su = mix(2.7 + 1.3 * forte, 1.35 + 0.5 * forte + 0.9 * arriva), c = y + 0.86
-  P0.set(x - fx * die, c + su, z - fz * die); P1.set(x + fx * mix(1.6, 0.8), c - mix(1.1 + 1.7 * forte, 1.9 + 0.8 * forte), z + fz * mix(1.6, 0.8))
+  const fx = Math.sin(yaw), fz = -Math.cos(yaw), mix = (a, b) => a + (b - a) * q, die = mix(4.7 + 1.1 * forte, 5.1 + 0.6 * forte), su = mix(2.7 + 1.3 * forte, 1.35 + 0.5 * forte + 0.9 * arriva), c = y + 0.86
+  P0.set(x - fx * die, c + su, z - fz * die); P1.set(x + fx * mix(1.6, 0.8), c - mix(1.1 + 1.7 * forte, Math.max(0.4, 2 - 1.6 * forte)), z + fz * mix(1.6, 0.8))
   const f = 1 - Math.exp(-dt * 9), resta = (a) => giu * dt * (1 - Math.min(1, a)) / Math.max(0.01, Math.min(1, a)); P0.y -= resta(f * 1.6); P1.y -= resta(f * 2.2) // la camera insegue: senza questo, a sessanta metri al secondo chi cade esce dal quadro
   pos.lerp(P0, k); mira.lerp(P1, k)
   // da che parte: dove il terreno sta più basso, e lontano da alberi e massi; se non c'è posto si resta dietro
