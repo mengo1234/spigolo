@@ -1,6 +1,6 @@
 # Parapendio
 
-Ramo `claude/spigolo-parapendio`, partito da `claude/spigolo-aereo` (`ca4c3725`) unito a origin/main. 29/12. **Non ancora visto in partita**: ci sono le prove in Node e i disegni fatti sul PC, non le foto del gioco.
+Ramo `claude/spigolo-parapendio`, partito da `claude/spigolo-aereo` (`ca4c3725`) unito a origin/main. 29/12. **Visto nello studio; in partita solo la corsa a piedi e il divieto col brutto tempo.** Il volo intero nel gioco non è ancora visto.
 
 ## Come si gioca
 - Vicino alle cime degli impianti ci sono sette prati di partenza, segnati da una manica a vento vera (si gira e si riempie col vento del posto). Si cercano da soli: discesa giusta, niente alberi, piste, funi o monte davanti.
@@ -25,6 +25,16 @@ Ramo `claude/spigolo-parapendio`, partito da `claude/spigolo-aereo` (`ca4c3725`)
 - `node prove/parapendio.mjs`: volo, aria, monte, bersaglio, partita. 14 partenze su 14 volano (sette prati, sci e piedi). Dal prato al rifugio un pilota che usa solo i comandi di chi gioca arriva entro 22 m in circa metà dei casi, quindi **centrare è difficile**: da giudicare in partita.
 - `node prove/aereo-anteprime.mjs cartella 10-para`: disegni, con una sagoma al posto della persona.
 - Costo in Node: vela, funi e imbrago 0,26 ms a fotogramma mentre si vola, il passo del volo circa 0,05 ms, da spento 0,002 ms. **I ms del gioco e quelli visti dall'alto in Ultra non sono misurati.**
+
+## Visto nello studio, 29 dicembre
+Pagina `prove/parapendio-studio.html`, corpo e mani veri: `giro-mac.sh montagna-studio dopo` (ultimo giro 52529927814).
+- **Reggono**: vela stesa e che sale, corsa sugli sci e a piedi, volo, virata, stallo, mani sulle maniglie (scarto 0–0,3 cm), tocco, vela che cade dietro.
+- **Corretti**: sci ai piedi nella corsa a piedi, seduta dentro le cosce, spallacci dentro la giacca, vela raccolta a schegge, camera coperta dalla vela, «Si vola!» ripetuto. Corretti dopo le ultime foto e da rivedere: braccia che restavano su a terra, maniglie sospese mentre si raccoglie.
+- **Frenata tenuta**: chi teneva i freni a fondo vicino a terra stallava e cadeva sempre. Ora chi frena da meno di sette metri si posa, anche in discesa e col vento (48 atterraggi in Node, nessuno duro). Senza vento sul 40% la vela segue il pendio e non tocca.
+- **Resta**: in piedi la seduta sembra un po' staccata dallo zaino.
+
+## Primo giro nel gioco, 52530926109: volo interrotto
+La prova girava il vento contro e premeva subito, ma il gioco guarda la media del vento e rifiutava, con ragione. Ora la prova aspetta. Vista la corsa a piedi: bella, ma lo zaino normale spuntava sopra l'imbrago (corretto). Con bufera e nevicata non si parte. Dall'alto, in Ultra sul Mac: 189, 131 e 127 ms; manca il confronto con prima.
 
 ## Da vedere in partita
 - La persona vera: posa seduta, mani sulle maniglie, corsa a piedi, scarponi. Nei disegni c'è una sagoma: non dicono niente su questo.
