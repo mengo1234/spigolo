@@ -30,3 +30,7 @@ Misure: gomito 69–75°, polso 3–23° guardando e al massimo 48° nel gesto, 
 I Mac di prova hanno «riduci movimento» acceso: lì il gesto non si fa, ed è voluto. La prova `spigolo-telefono` ora lo spegne, aspetta che il telefono sia fuori prima di toccarlo e scrive quale condizione ferma il gesto. **Visto in partita** (giro 52534363155): il braccio arriva in fondo e nel selfie si vede Bomba che regge il telefono e lo guarda; menu, cartina e obiettivi nuovi su computer.
 Giro finale 52537513564: sette formati, 0 difetti, il gesto arriva in fondo in tutti.
 **Difetto piccolo:** nel selfie il telefono si vede in mano, anche se è lui che scatta.
+
+## I messaggi delle quattro storie personali
+Main ha preso le dodici missioni di `trama-storie.js` senza il messaggio che ti chiama, e `prove/telefono.mjs` non passava più nemmeno su main. Il diario della trama lasciava i messaggi al telefono: li ho scritti in `src/telefono-messaggi.js`, solo con fatti già detti nelle proposte. Milo ne ha due, secondo se l'hai perdonato (`scelte.milo`). Otto dà del lei, come nella storia.
+**Alla trama:** da rileggere, sono testi nuovi. **Non ci sono ancora** i messaggi di dopo le scelte `occhi`, `gara`, `sbarra`, `video`.
