@@ -4,9 +4,12 @@ import * as THREE from 'three'
 import { CASSA } from './aereo-forme.js'
 import { cielo, inVista, OCCHIATA } from './aereo-evento.js'
 import { limita, liscio } from './aereo-volo.js'
+import { PRESE } from './prese.js'
 const { sin, cos, hypot, abs, max, min, PI } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
-const ORLO = 0.985, BRACCIO = 0.545, TEMPO = { aereo: 5, telo: 5 } // altezza dell'orlo della cassa · quanto arriva la mano dalla spalla · secondi in cui lo sguardo aiuta, per ogni passaggio
-const Q = new THREE.Quaternion(), S1 = V(), D1 = V()
+const ORLO = 0.994, ASSE = 0.018, BRACCIO = 0.545, TEMPO = { aereo: 5, telo: 5 } // altezza dell'orlo della cassa · quanto arriva la mano dalla spalla · secondi in cui lo sguardo aiuta, per ogni passaggio
+/** L'asse della cassa nella mano: 26 mm di legno, il taglio contro il palmo, le quattro dita che scendono dentro e il pollice fuori, di fronte. */
+PRESE.orlo ??= { forma: (x, y, z) => { const p = abs(x + 0.15) - 0.146, q = abs(y) - 0.196, s = abs(z) - 0.009; return hypot(max(p, 0), max(q, 0), max(s, 0)) + min(0, max(p, q, s)) - 0.004 }, posto: [0, 0, 0.001], pollice: [-0.035, 0.02, 0.022] }
+const Q = new THREE.Quaternion(), M4 = new THREE.Matrix4(), SU = V(0, 1, 0), X1 = V(), Y1 = V(), Z1 = V(), S1 = V(), D1 = V()
 
 /** Dove ci si mette per aprire: di fianco al lato più vicino, gli sci paralleli alla cassa. giro: rotation.y della cassa. Torna { x, z, rotta, lato }: lato 1 se la cassa resta a destra. */
 export function accanto(p, giro, d, fuori = 0.44) {
@@ -17,7 +20,7 @@ export function accanto(p, giro, d, fuori = 0.44) {
 }
 
 export class Mani {
-  constructor(R) { this.R = R; this.k = 0; this.T = [0, 1].map(() => ({ k: 0, p: V(), asse: V(0, 1, 0), polo: V(), presa: 'sbarra' })); this.mira = [V(), V()]; this.asse = [V(), V()]; this.alza = this.gira = 0; this.resta = { ...TEMPO }; this.stretta = [0, 0]; this.dove = V() }
+  constructor(R) { this.R = R; this.k = 0; this.T = [0, 1].map(() => ({ k: 0, p: V(), asse: V(0, 1, 0), polo: V(), presa: 'sbarra', q: null })); this.mira = [V(), V()]; this.asse = [V(), V()]; this.verso = [0, 1].map(() => new THREE.Quaternion()); this.alza = this.gira = 0; this.resta = { ...TEMPO }; this.stretta = [0, 0]; this.dove = V() }
   /** Una volta sola per chi scia: dopo, d.vesti e d.regia passano anche di qui. I segni degli altri si copiano, se no ci si avvolgerebbe a vicenda all'infinito. */
   aggancia(d) {
     if (d.vesti && !d.vesti.montagna) { const prima = d.vesti; d.vesti = Object.assign((p) => { prima(p); this.vesti(p) }, prima, { montagna: true }) }
@@ -37,16 +40,16 @@ export class Mani {
       M[1].set(0.17, 1.08, -0.30); M[0].copy(M[1]).addScaledVector(this.dir, 0.24); for (const i of [0, 1]) { g.localToWorld(M[i]); A[i].copy(this.dir).applyQuaternion(Q) } return true }
     const s = this.R.aereo.scena, p = this.R.aereo.E.pacco; if (!s.corpo || !p) return false; const a = accanto(p, p.giro ?? 0, d), fx = sin(a.rotta), fz = -cos(a.rotta), lungo = limita((d.x - p.x) * fx + (d.z - p.z) * fz, -0.12, 0.12), fuori = a.mezzo
     const su = (s.alza ?? 0) < 0.22 ? 0.55 * sin(PI * s.alza) : 0 // il coperchio parte sotto le dita
-    for (const i of [0, 1]) { const l = lungo + ((i ? 1 : -1) === a.lato ? 0.04 : 0.30); M[i].set(p.x + a.nx * fuori + fx * l, s.corpo.position.y + s.g.position.y + ORLO + su, p.z + a.nz * fuori + fz * l); A[i].set(fx, 0, fz); if ((i ? 1 : -1) !== a.lato) A[i].negate() } this.lato = a.lato; return true
+    for (const i of [0, 1]) { const l = lungo + ((i ? 1 : -1) === a.lato ? 0.04 : 0.30); M[i].set(p.x + a.nx * (fuori - ASSE) + fx * l, s.corpo.position.y + s.g.position.y + ORLO + 0.0045 + su, p.z + a.nz * (fuori - ASSE) + fz * l); /* il polso resta fuori e un poco più alto, le nocche guardano dentro */ Z1.set(a.nx, 0.16, a.nz).normalize(); X1.copy(SU).addScaledVector(Z1, -Z1.y).normalize(); if (!i) X1.negate(); this.verso[i].setFromRotationMatrix(M4.makeBasis(X1, Y1.crossVectors(Z1, X1), Z1)); A[i].set(fx, 0, fz); if ((i ? 1 : -1) !== a.lato) A[i].negate() } this.lato = a.lato; return true
   }
   vesti(p) {
     const K = this.k; if (K < 0.01 || !this.che || p.caduto) { this.stretta[0] = this.stretta[1] = 0; if (K < 0.01) this.dir = null; return } const w = liscio(0, 1, K), fune = this.che === 'fune', prima = p.tiene
     if (fune) { const t = this.R.mongolfiera.tesa ?? 0; p.bustoAvanti = (p.bustoAvanti ?? 10) - (4 + 9 * t) * w; p.piega = (p.piega ?? 30) + 8 * t * w } else { p.bustoAvanti = (p.bustoAvanti ?? 10) + 13 * w; p.giroSpalle = (p.giroSpalle ?? 0) + 26 * (this.lato ?? 1) * w; p.testaG = (p.testaG ?? 0) + 24 * (this.lato ?? 1) * w; p.testaS = (p.testaS ?? 0) - 12 * w }
-    p.mani = [0, 1].map((i) => (this.stretta[i] > 0.3 ? 'sbarra' : p.mani?.[i])); if (!p.mani[0] && !p.mani[1]) delete p.mani
+    p.mani = [0, 1].map((i) => (this.stretta[i] > 0.3 ? (fune ? 'sbarra' : 'orlo') : p.mani?.[i])); if (!p.mani[0] && !p.mani[1]) delete p.mani
     p.tiene = (tu, petto, assS, ...altro) => {
       const P = prima?.(tu, petto, assS, ...altro); if (!this.punti(tu)) return P ?? this.T.map((t) => ({ ...t, k: 0 })); tu.gruppo.getWorldQuaternion(Q).invert()
       return [0, 1].map((i) => {
-        if (P?.[i]?.k > 0.05) return P[i]; const t = this.T[i], l = i ? 1 : -1; t.p.copy(this.mira[i]); tu.gruppo.worldToLocal(t.p); t.asse.copy(this.asse[i]).applyQuaternion(Q); S1.copy(petto).addScaledVector(assS, l * 0.172); D1.copy(t.p).sub(S1); const L = D1.length()
+        if (P?.[i]?.k > 0.05) return P[i]; const t = this.T[i], l = i ? 1 : -1; t.p.copy(this.mira[i]); tu.gruppo.worldToLocal(t.p); t.asse.copy(this.asse[i]).applyQuaternion(Q); t.presa = fune ? 'sbarra' : 'orlo'; t.q = fune ? null : (t.giro ??= new THREE.Quaternion()).copy(Q).multiply(this.verso[i]); S1.copy(petto).addScaledVector(assS, l * 0.172); D1.copy(t.p).sub(S1); const L = D1.length()
         const arriva = fune ? 1 : 1 - liscio(BRACCIO + 0.05, BRACCIO + 0.13, L); if (L > BRACCIO) t.p.copy(S1).addScaledVector(D1, BRACCIO / L); t.k = w * arriva; t.manca = max(0, L - BRACCIO); t.polo.set(l * 0.75, -0.7, 0.35); this.stretta[i] = t.k; return t
       })
     }

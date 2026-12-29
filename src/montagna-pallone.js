@@ -9,23 +9,24 @@ const CREMA = '#efe6cf', OTTANIO = '#17606b', ARANCIO = '#e8762a', GIALLO = '#f0
 export function fianco(v) { const a = v * PI * 0.94 + 0.06 * PI, r = LARGO * sin(a) ** 0.92 * (0.60 + 0.40 * liscio(0.02, 0.62, v)) + 0.45 * (1 - v) ** 7, y = BOCCA + (CIMA - BOCCA) * (0.5 - 0.5 * cos(min(1, v ** 0.94) * PI * 0.985)) / (0.5 - 0.5 * cos(PI * 0.985)); return [v > 0.997 ? 0.02 : r, y] }
 const liscio = (a, b, v) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
 const FILE = 18
-/** I pannelli fanno una greca che gira attorno al pallone: monti arancio e ottanio su crema, come le creste qui sopra. */
-const tinta = (s, f) => { const z = abs(s % 8 - 4) * 0.9, q = f - z; if (f >= 16) return OTTANIO; if (f === 0) return ROSSO; return q < 3.2 ? OTTANIO : q < 4.4 ? GIALLO : q < 7.4 ? ARANCIO : q < 8.6 ? ROSSO : CREMA }
+/** I colori fanno una punta che sale e scende attorno al pallone, come le creste qui sopra. Ogni spicchio è tagliato di sbieco lungo la punta: il bordo è una linea sola, senza gradini. [da dove, quanti pannelli, colore] */
+const punta = (s) => abs(s % 8 - 4) * 0.9
+const FASCE = [[() => 0, 1, ROSSO], [() => 1, 4, OTTANIO], [(s) => punta(s) + 3.2, 1, GIALLO], [(s) => punta(s) + 4.4, 3, ARANCIO], [(s) => punta(s) + 7.4, 1, ROSSO], [(s) => punta(s) + 8.6, 6, CREMA], [() => 16, 2, OTTANIO], [() => FILE]]
 /** Un punto della tela: s spicchi (anche a metà), v altezza. Fra una cucitura e l'altra l'aria la gonfia. */
 export function tela(s, v, giuV, o) { const [r, y] = fianco(v), u = s % 1, gonfia = 4 * u * (1 - u), w = 4 * giuV * (1 - giuV), a = s / SPICCHI * 2 * PI, R = r * (1 + 0.026 * gonfia * liscio(0, 0.14, v)) + 0.035 * w * gonfia; o[0] = R * sin(a); o[1] = y; o[2] = R * cos(a); return o }
 export const pallone = forma('pallone', function* () {
   const L = [], a = n(6, 2), b = n(4, 1), o = [0, 0, 0]; di('tessuto')
-  for (let f = 0; f < FILE; f++) { yield
-    for (let s = 0; s < SPICCHI; s++) {
-      const g = new THREE.PlaneGeometry(1, 1, a, b), P = g.attributes.position, N = g.attributes.normal, e = 1e-3, A = [0, 0, 0], B = [0, 0, 0], C = [0, 0, 0], D = [0, 0, 0]
-      for (let j = 0, i = 0; j <= b; j++) for (let k = 0; k <= a; k++, i++) { const u = min(0.9999, k / a), q = 1 - j / b, v = (f + q) / FILE; tela(s + u, v, q, o); P.setXYZ(i, ...o); tela(s + max(0, u - e), v, q, A); tela(s + min(0.99999, u + e), v, q, B); tela(s + u, max(0, v - e), max(0, q - e * FILE), C); tela(s + u, min(1, v + e), min(1, q + e * FILE), D); const x = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], y = [D[0] - C[0], D[1] - C[1], D[2] - C[2]], m = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]], l = hypot(...m); const an = (s + u) / SPICCHI * 2 * PI; if (l < 1e-9) N.setXYZ(i, 0, 1, 0); else { const z = m[0] * sin(an) + m[2] * cos(an) + m[1] * (v > 0.6 ? 0.5 : 0) < 0 ? -1 : 1; N.setXYZ(i, m[0] / l * z, m[1] / l * z, m[2] / l * z) } }
-      L.push(vestitaTinta(g, tinta(s, f)))
-    } }
+  for (let f = 0; f < FASCE.length - 1; f++) { const [giu, righe, colore] = FASCE[f], su = FASCE[f + 1][0]
+    for (let r = 0; r < righe; r++) { yield; for (let s = 0; s < SPICCHI; s++) {
+      const g = new THREE.PlaneGeometry(1, 1, a, b), P = g.attributes.position, N = g.attributes.normal, e = 1e-3, A = [0, 0, 0], B = [0, 0, 0], C = [0, 0, 0], D = [0, 0, 0], q1 = (q) => min(1, max(0, q))
+      const qui = (u, q, o) => { const x = s + u, d = giu(x), k = su(x) - d; return tela(x, (d + k * (r + q) / righe) / FILE, q, o) } // un punto di questo pannello
+      for (let j = 0, i = 0; j <= b; j++) for (let k = 0; k <= a; k++, i++) { const u = min(0.9999, k / a), q = 1 - j / b; qui(u, q, o); P.setXYZ(i, ...o); qui(max(0, u - e), q, A); qui(min(0.99999, u + e), q, B); qui(u, q1(q - e * 9), C); qui(u, q1(q + e * 9), D); const x = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], y = [D[0] - C[0], D[1] - C[1], D[2] - C[2]], m = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]], l = hypot(...m), an = (s + u) / SPICCHI * 2 * PI, v = giu(s + u) / FILE; if (l < 1e-9) N.setXYZ(i, 0, 1, 0); else { const z = m[0] * sin(an) + m[2] * cos(an) + m[1] * (v > 0.6 ? 0.5 : 0) < 0 ? -1 : 1; N.setXYZ(i, m[0] / l * z, m[1] / l * z, m[2] / l * z) } }
+      L.push(pezzo(g, colore))
+    } } }
   // le fettucce che portano il peso, dalla gonna alla corona; e l'anello di cima
   yield; di('corda'); if (GRANA.k > 0.3) for (let s = 0; s < SPICCHI; s++) L.push(cordone(Array.from({ length: 14 }, (_, i) => { const v = 0.001 + 0.985 * i / 13, [r, y] = fianco(v), an = s / SPICCHI * 2 * PI; return [(r + 0.012) * sin(an), y, (r + 0.012) * cos(an)] }), 0.016, s % 8 === 4 ? OTTANIO : '#d9cba6', 40, 5))
   di('alluminio'); L.push(anelloDi(0.34, 0.03, '#c9ced4', [0, CIMA - 0.02, 0], [PI / 2, 0, 0], 24), anelloDi(fianco(0)[0], 0.022, '#c9ced4', [0, BOCCA, 0], [PI / 2, 0, 0], 48)); return cuci(L)
 }, 3)
-const vestitaTinta = (g, c) => pezzo(g, c)
 /** La gonna sotto la bocca: ripara la fiamma, e il vento la muove. */
 export const gonna = forma('gonna', () => { di('tessuto'); const r = fianco(0)[0], g = new THREE.CylinderGeometry(r, r * 0.86, 1.05, n(96, 24), n(8, 2), true), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const a = Math.atan2(P.getX(i), P.getZ(i)), giu = 0.5 - P.getY(i) / 1.05, k = 1 + 0.045 * giu * cos(a * 12); P.setX(i, P.getX(i) * k); P.setZ(i, P.getZ(i) * k) } g.computeVertexNormals(); const L = [pezzo(g, ROSSO, [0, BOCCA - 0.52, 0])]; di('corda'); L.push(anelloDi(r * 0.86, 0.014, CORDA, [0, BOCCA - 1.05, 0], [PI / 2, 0, 0], 48)); return cuci(L) })
 const A = 0.68, B = 0.56, ALTO = 1.12

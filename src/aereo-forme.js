@@ -303,12 +303,51 @@ export class Telo {
 const bandierine = (a, b, n, giu, C) => { const P = [], q = (t) => a.map((v, i) => v + (b[i] - v) * t - (i === 1 ? giu * 4 * t * (1 - t) : 0)), gira = Math.atan2(b[0] - a[0], b[2] - a[2]) - PI / 2; di('corda'); for (let i = 0; i < n * 2; i++) P.push(asta(q(i / n / 2), q((i + 1) / n / 2), 0.005, CORDA, 1, 6)); di('tessuto'); for (let i = 0; i < n; i++) P.push(bandierina(0.13, 0.105, C[i % C.length], q((i + 0.5) / n), gira, true)); return P }
 /** Trucioli di legno: il letto su cui poggiano le cose. */
 const trucioli = (y) => { di('legno'); const P = [scatola(1.02, 0.02, 0.78, '#cfae7a', [0, y - 0.03, 0])]; for (let i = 0; i < 90; i++) { const x = 0.42 * sin(i * 12.9), z = 0.30 * sin(i * 7.3 + 1), r = 0.016 + 0.010 * sin(i * 4.1), giri = 1.1 + 0.8 * sin(i * 2.7), m = 11, A = []; for (let k = 0; k <= m; k++) { const a = k / m * giri * 2 * PI, q = r * (1 - 0.35 * k / m), s = k * 0.0035; A.push([[s - 0.008, 0], [s + 0.008, 0], [s + 0.008, 0.0012], [s - 0.008, 0.0012]].map(([u, h]) => [u, (q + h) * sin(a), (q + h) * cos(a)])) } P.push(pezzo(pelle(A), i % 3 ? '#e2c88c' : '#cba863', [x, y + 0.004 + 0.012 * sin(i * 3), z], [i * 1.3, i * 2.4, 0.4 * sin(i)])) } return P }
+/** Una pelle che si può increspare: p(u, v) dà il punto (u attorno, v dal basso in alto), tinta(u, v) il colore. Le normali vengono dalla forma vera, increspature comprese; fine: quante volte più minuta è la trama. */
+const crespa = (p, nu, nv, tinta, fine = 1) => {
+  nu = fino(nu, 10); nv = fino(nv, 6); const K = new Float32Array((nu + 1) * (nv + 1) * 3), N = new Float32Array(K.length), C = new Float32Array(K.length), I = [], c = new THREE.Color(), o = p(0, 0).map((v, i) => (v + p(0.5, 1)[i]) / 2), e = 0.004, D = (a, b) => a.map((v, i) => v - b[i])
+  for (let j = 0, i = 0; j <= nv; j++) for (let k = 0; k <= nu; k++, i += 3) { const u = k / nu, v = j / nv, w = min(1 - 2 * e, max(2 * e, v)), q = p(u, v), a = D(p(u + e, w), p(u - e, w)), b = D(p(u, w + e), p(u, w - e)), m = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = Math.hypot(...m) || 1; K.set(q, i); N.set(m.map((x) => x / l), i); C.set(c.set(tinta(u, v)).toArray(), i) }
+  let verso = 0; for (let i = 0; i < K.length; i += 3) verso += N[i] * (K[i] - o[0]) + N[i + 1] * (K[i + 1] - o[1]) + N[i + 2] * (K[i + 2] - o[2]); if (verso < 0) for (let i = 0; i < N.length; i++) N[i] *= -1
+  for (let j = 0; j < nv; j++) for (let k = 0; k < nu; k++) { const a = j * (nu + 1) + k, b = a + 1, d = a + nu + 1, f = d + 1; if (verso < 0) I.push(a, d, b, b, d, f); else I.push(a, b, d, b, f, d) }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(K, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('dati', new THREE.BufferAttribute(new Float32Array(K.length / 3 * 2), 2)); g.setIndex(I)
+  const r = vestita(g), G = r.attributes.grana.array; for (let i = 0; i < G.length; i += 4) { G[i] *= fine; G[i + 1] *= fine } return r
+}
+const misto = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), min(1, max(0, k))).getHexString()
+/** Una lanterna di carta: tante pieghe tenute da cerchietti di filo, la carta spiegazzata e un po' scolorita, i due cerchi di cartone e il manico. Una su tre è ancora mezza chiusa. */
+const lanterna = ([x, y, z], colore, i) => {
+  const E = new THREE.Euler(0.2 * sin(i * 3), i * 1.3, 0.25 * cos(i * 2)), v3 = new THREE.Vector3(), metti = (a, b, c) => v3.set(a, b, c).applyEuler(E).toArray().map((q, k) => q + [x, y, z][k]), chiusa = i % 3 === 1, alta = chiusa ? 0.115 : 0.20, giri = chiusa ? 7 : 9, R = 0.105, P = []
+  const profilo = (v) => max(0.040, R * max(0, sin(v * PI)) ** (chiusa ? 0.42 : 0.55)), sacca = (v) => abs(sin(v * giri * PI)) ** 0.7
+  const carta = (u, v) => { const a = u * 2 * PI, s = sacca(v), r = profilo(v) * (0.925 + 0.085 * s) + s * 0.0016 * (sin(a * 17 + 9 * v * giri + i) + sin(a * 29 - 5 * v * giri)); return metti(r * sin(a), (v - 0.5) * alta + 0.0012 * sin(a * 5 + i), r * cos(a)) }
+  const tinta = (u, v) => misto(misto(colore, '#fff3da', 0.10 + 0.13 * sacca(v) + 0.05 * sin(u * 40 + v * 23 + i) + 0.04 * sin(u * 97 + v * 61)), '#3a1d14', 0.30 * (1 - sacca(v)) ** 2)
+  di('tessuto'); P.push(crespa(carta, 28, giri * 4, tinta, 0.6))
+  di('legno'); for (const l of [-1, 1]) P.push(pezzo(new THREE.TorusGeometry(0.041, 0.0042, 5, 20).rotateX(PI / 2).applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(E)), '#c79a5e', metti(0, l * alta / 2, 0)), pezzo(new THREE.CylinderGeometry(0.039, 0.039, 0.003, 18).applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(E)), '#e6d3a6', metti(0, l * (alta / 2 - 0.002), 0)))
+  di('zinco'); P.push(cordone([[-0.040, 0, 0], [-0.034, 0.020, 0.006], [0, 0.034 - 0.01 * (i % 2), 0.014], [0.034, 0.020, 0.006], [0.040, 0, 0]].map(([a, b, c]) => metti(a, alta / 2 + b, c)), 0.0013, '#b9bec2', 12, 4))
+  return P
+}
+/** Un orsetto di stoffa: due metà cucite con lo spago, l'imbottitura che fa le gobbe, una toppa sulla schiena, muso ricamato e zampe sul bordo. */
+const peluche = ([X, Y, Z]) => {
+  const LANA = '#a87443', SCURA = '#7d5230', CHIARA = '#e3c795', FILO = '#efe0bd', P = [], esp = Math.exp
+  // un lobo: palla schiacciata con la cucitura nel mezzo (piano x = 0), che tira la stoffa in tante piegoline
+  const lobo = (c, r, gonfio, cuce = 1) => (u, v, fuori = 0) => { const a = u * 2 * PI, b = (v - 0.5) * PI, x = cos(b) * sin(a), y = sin(b), z = cos(b) * cos(a), t = abs(x), lungo = Math.atan2(y, z), k = 1 + 0.022 * sin(5 * x + 3 * y + gonfio) + 0.018 * sin(7 * z - 4 * y + gonfio * 2) - cuce * (0.055 * esp(-((t / 0.075) ** 2)) + 0.016 * esp(-((t / 0.26) ** 2)) * (1 + sin(lungo * 26))) + 0.004 * sin(23 * x + 17 * y) * sin(19 * z + 5) + fuori; return [c[0] + x * r[0] * k, c[1] + y * r[1] * k, c[2] + z * r[2] * k] }
+  const lana = (c0) => (u, v) => { const x = abs(cos((v - 0.5) * PI) * sin(u * 2 * PI)); return misto(misto(c0, '#f3dcae', 0.10 + 0.09 * sin(u * 151 + v * 87) * sin(v * 131)), '#3b2413', 0.42 * esp(-((x / 0.09) ** 2))) }
+  const punti = (f, da, a, n0) => { for (let i = 0; i < n0; i++) { const l = da + (a - da) * i / (n0 - 1), q = (d, su) => { const y = sin(l), z = cos(l), b = Math.asin(max(-1, min(1, y * cos(d)))), g = Math.atan2(sin(d), z * cos(d)); return f(g / 2 / PI, b / PI + 0.5, su) }; P.push(cordone([q(-0.10, -0.01), q(-0.05, 0.022), q(0.05, 0.022), q(0.10, -0.01)], 0.0017, FILO, 4, 4)) } }
+  di('tessuto'); const corpo = lobo([X, Y, Z], [0.205, 0.13, 0.155], 1), capo = lobo([X, Y + 0.135, Z + 0.035], [0.132, 0.108, 0.115], 4), muso = lobo([X, Y + 0.108, Z + 0.135], [0.062, 0.046, 0.045], 2, 0.6)
+  P.push(crespa(corpo, 50, 26, lana(LANA), 2.6), crespa(capo, 50, 26, lana(LANA), 2.6), crespa(muso, 28, 16, lana(CHIARA), 2.6))
+  for (const l of [-1, 1]) P.push(crespa(lobo([X + l * 0.100, Y + 0.222, Z + 0.025], [0.040, 0.042, 0.020], l, 0), 20, 12, lana(SCURA), 2.6), crespa(lobo([X + l * 0.098, Y + 0.220, Z + 0.038], [0.025, 0.027, 0.012], l, 0), 14, 8, () => CHIARA, 2.6), crespa(lobo([X + l * 0.115, Y + 0.126, Z + 0.158], [0.044, 0.034, 0.050], 3 + l, 0.5), 22, 13, lana(LANA), 2.6))
+  // la toppa: un ritaglio d'altra stoffa seguendo la schiena, infilato sotto agli orli e cucito tutto attorno
+  const dove = (u, v) => [0.54 + 0.10 * u, 0.60 + 0.19 * v], toppa = (u, v) => { const [a, b] = dove(u, v), o = min(u, 1 - u, v, 1 - v); return corpo(a, b, o < 0.02 ? 0 : 0.028) }
+  P.push(crespa(toppa, 12, 12, (u, v) => ((Math.floor(u * 6) + Math.floor(v * 6)) % 2 ? '#2f7f7a' : '#3b948d'), 2.6)); for (let i = 0; i < 24; i++) { const t = (i % 6 + 0.5) / 6, L = i / 6 | 0, q = (d, su) => { const [a, b] = dove(...[[t, d], [t, 1 - d], [d, t], [1 - d, t]][L]); return corpo(a, b, su) }; P.push(cordone([q(-0.09, 0), q(0, 0.045), q(0.12, 0.030)], 0.0016, FILO, 3, 4)) }
+  di('corda'); punti(corpo, 0.75, PI * 0.98, 17); punti(capo, 0.55, PI * 0.92, 15)
+  P.push(cordone([[X, Y + 0.108, Z + 0.181], [X, Y + 0.092, Z + 0.179], [X - 0.012, Y + 0.082, Z + 0.174], [X - 0.024, Y + 0.084, Z + 0.166]], 0.0022, SCURO, 10, 5), cordone([[X, Y + 0.092, Z + 0.179], [X + 0.012, Y + 0.082, Z + 0.174], [X + 0.024, Y + 0.084, Z + 0.166]], 0.0022, SCURO, 8, 5))
+  di('tessuto'); P.push(palla(0.017, SCURO, [X, Y + 0.122, Z + 0.176], [1.2, 0.8, 0.6], 16)); di('gomma'); for (const l of [-1, 1]) P.push(palla(0.0125, SCURO, [X + l * 0.050, Y + 0.158, Z + 0.133], [1, 1, 0.7], 16)) // il naso ricamato e gli occhi a bottone
+  return P
+}
 /** festa: lampade di carta, un altoparlante a tromba, bandierine sul bordo e la marmotta da gonfiare, ancora piegata. */
 export const dentroFesta = forma('dentroFesta', function* () {
   const Q = ['#e0502c', '#f0b92f', '#2f8f86', '#d9417a'], P = trucioli(0.80)
   di('vernice'); P.push(scatola(0.22, 0.20, 0.20, OTTANIO, [-0.34, 0.92, 0.12], [0, 0, 0], 0.02), giro([[0.03, 0], [0.045, 0.10], [0.07, 0.20], [0.12, 0.30], [0.20, 0.38], [0.205, 0.385], [0.19, 0.375], [0.06, 0.20], [0.001, 0.12]], ARANCIO, [-0.34, 1.02, 0.12], [0.95, 0, 0.25], 36)); di('zinco'); P.push(tondo(0.018, 0.018, 0.02, '#c9ced4', [-0.30, 0.95, 0.225], [PI / 2, 0, 0]))
-  yield; for (let i = 0; i < 6; i++) { yield; const x = 0.03 + 0.19 * (i % 3) - (i > 2) * 0.05, y = 0.93 + 0.02 * (i % 2), z = i > 2 ? 0.02 : -0.24; di('tessuto'); P.push(giro(Array.from({ length: 13 }, (_, k) => [max(0.03, 0.105 * max(0, sin(k / 12 * PI)) ** 0.6) * (k % 2 ? 1 : 0.94), (k / 12 - 0.5) * 0.20]), Q[i % 4], [x, y, z], [0.2 * sin(i * 3), 0, 0.25 * cos(i * 2)], 22)); di('liscio'); P.push(tondo(0.034, 0.034, 0.02, SCURO, [x, y + 0.10, z])) }
-  yield; di('gonfiato'); P.push(palla(0.20, '#a3713f', [0.30, 0.90, 0.27], [1.25, 0.55, 0.75], 28), palla(0.12, '#a3713f', [0.30, 1.01, 0.30], [1.2, 0.8, 1], 26), palla(0.075, '#e9cfa0', [0.30, 0.99, 0.40], [1.2, 0.75, 0.7]), palla(0.024, SCURO, [0.30, 1.02, 0.45])); for (const l of [-1, 1]) P.push(palla(0.017, SCURO, [0.30 + l * 0.06, 1.06, 0.40]), palla(0.032, '#6d4626', [0.30 + l * 0.115, 1.09, 0.28])) // la marmotta sgonfia sbircia dal bordo
+  for (let i = 0; i < 6; i++) { yield; P.push(lanterna([0.03 + 0.19 * (i % 3) - (i > 2) * 0.05, 0.93 + 0.02 * (i % 2), i > 2 ? 0.02 : -0.24], Q[i % 4], i)) }
+  yield; P.push(peluche([0.30, 0.90, 0.27])) // sbircia dal bordo
   return cuci([P, bandierine([-0.58, 1.02, 0.475], [0.58, 1.02, 0.475], 8, 0.09, Q), bandierine([0.60, 1.02, 0.46], [0.60, 1.02, -0.46], 6, 0.08, Q)])
 })
 /** precisione: paletti e bandierine per segnare il centro, avanzati nella cassa, e la corda arrotolata. */
