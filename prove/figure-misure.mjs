@@ -18,9 +18,9 @@ for (const tipo of TIPI) for (let seme = 1; seme <= SEMI; seme++) {
   const { forma: f, bambino, donna } = vesti(tipo, seme), m = misure(f), b = bambino ? 2 : 0; if (f.figura) (figure[(donna ? 'donna ' : 'uomo ') + f.figura] ??= 0, figure[(donna ? 'donna ' : 'uomo ') + f.figura]++)
   for (const [k, L] of Object.entries(LIMITI)) { const q = fascia[(bambino ? 'bambini ' : 'adulti ') + k] ??= { da: 999, a: 0, 'min umano': L[b], 'max umano': L[b + 1] }; q.da = Math.min(q.da, +m[k].toFixed(1)); q.a = Math.max(q.a, +m[k].toFixed(1)); if (m[k] < L[b] || m[k] > L[b + 1]) fuori.push(`${tipo}:${seme} ${k} ${m[k].toFixed(1)}`) }
   if (bambino) { minori++
-    for (const k of ['donna', 'petto', 'vita', 'fianchi', 'sedere', 'pancia', 'cala']) assert(!f[k], `${tipo}:${seme} ha ${k} ${f[k]}`)
+    for (const k of ['donna', 'petto', 'vita', 'fianchi', 'sedere', 'pancia', 'cala', 'seno', 'pieno']) assert(!f[k], `${tipo}:${seme} ha ${k} ${f[k]}`)
     // e anche se qualcuno glieli desse: il corpo di un bambino non li guarda nemmeno
-    assert(liscia(f, { ...f, donna: 1, viso: f.viso, petto: 1, vita: 1, fianchi: 1, sedere: 1, pancia: 1, cala: 1 }) < 1e-9, `${tipo}:${seme}: la forma da adulto arriva al corpo di un bambino`)
+    assert(liscia(f, { ...f, donna: 1, viso: f.viso, petto: 1, vita: 1, fianchi: 1, sedere: 1, pancia: 1, cala: 1, seno: 1, pieno: 1 }) < 1e-9, `${tipo}:${seme}: la forma da adulto arriva al corpo di un bambino`)
   }
 }
 console.table(fascia); console.log(figure); console.log(fuori.length + ' misure fuori su ' + TIPI.length * SEMI * 8); const conta = {}; for (const x of fuori) { const [t, ...k] = x.split(' '); const c = t.split(':')[0] + ' ' + k.slice(0, -1).join(' '); conta[c] = (conta[c] ?? 0) + 1 } console.log(conta); console.log(minori + ' minori: nessuna forma da adulto'); assert.equal(fuori.length, 0); process.exit(0)
