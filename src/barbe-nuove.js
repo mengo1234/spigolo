@@ -34,14 +34,16 @@ function vertici(sh, U, n, quante, ombra) {
     .replace('#include <project_vertex>', `#include <project_vertex>
   { vec3 tg_ = tan3;
   #ifdef USE_SKINNING
-    tg_ = (skinMatrix * vec4(tan3, 0.)).xyz;
+    tg_ = mat3(boneMatX) * tan3 * skinWeight.x + mat3(boneMatY) * tan3 * skinWeight.y;
   #endif
-    vTg = normalize((modelViewMatrix * vec4(tg_, 0.)).xyz); vec3 guarda = isOrthographic ? vec3(0., 0., 1.) : normalize(-mvPosition.xyz); float w = abs(lar) * uLargo * length(modelViewMatrix[0].xyz), m = ${ombra ? '0.' : '.55 * uPx * -mvPosition.z'}; vCop = w > m ? 1. : max(.38, w / m); vE = ext;
-    mvPosition.xyz += normalize(cross(vTg, guarda) + 1e-5) * max(w, m) * sign(lar); gl_Position = projectionMatrix * mvPosition; }`)
+    vTg = normalize((modelViewMatrix * vec4(tg_, 0.)).xyz); vec3 guarda = isOrthographic ? vec3(0., 0., 1.) : normalize(-mvPosition.xyz); float w = abs(lar) * uLargo * length(modelViewMatrix[0].xyz), m = ${ombra ? '0.' : '.5 * uPx * -mvPosition.z'}; vE = ext;
+    // più sottile di un pixel: invece di sbiadire tutti insieme (la barba diventava un velo), i peli restano pieni e ne rimane uno ogni tanti, sempre gli stessi: a occhio copre uguale
+    float cop = m > 0. ? .000105 * uLargo * length(modelViewMatrix[0].xyz) / m : 1.; vCop = 1.; if (fract(ext.y * 97.31 + ext.w * 41.7) > cop * 1.25 + .06) { vCop = 0.; gl_Position = vec4(2., 2., 2., 1.); }
+    mvPosition.xyz += normalize(cross(vTg, guarda) + 1e-5) * max(w, m * mix(1., .55, ext.x)) * sign(lar); if (vCop > .5) gl_Position = projectionMatrix * mvPosition; }`)
 }
 /** Il materiale dei peli. rovescio: la risposta alla luce di testa-nuova.js (luce, NEVE). */
 function materiale(nome, J, U, n, quante, { luce, NEVE }) {
-  const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, roughness: .55, alphaToCoverage: true }); m.name = nome; m.customProgramCacheKey = () => 'peli-nuovi-1'
+  const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, roughness: .55 }); m.name = nome; m.customProgramCacheKey = () => 'peli-nuovi-2'
   const t = J.tintaBarba ?? J.tinta, barba = nome === 'barba', V = { ...U, scuro: { value: new THREE.Color(t[0], t[1], t[2]).multiplyScalar(barba ? .92 : .8) }, chiaro: { value: barba ? new THREE.Color(t[3] * 1.10, t[4] * .98, t[5] * .90) : new THREE.Color(t[3], t[4], t[5]).lerp(new THREE.Color(t[0], t[1], t[2]), .55) } } // la barba è un filo più calda dei capelli, le sopracciglia più scure
   m.onBeforeCompile = (sh) => {
     vertici(sh, V, n, quante, false)
@@ -52,7 +54,7 @@ function materiale(nome, J, U, n, quante, { luce, NEVE }) {
       reflectedLight.directSpecular += directLight.color * gO_ * smoothstep(-.1, .45, nl) * (vec3(.020) * p1 + gC_ * .22 * p2);
       reflectedLight.directDiffuse += directLight.color * gC_ * .10 * pow(saturate(dot(-V, L)), 5.) * gO_;`)
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 scuro, chiaro; uniform float uBrina; varying vec4 vE; varying vec3 vTg; varying float vCop;')
-      .replace('#include <map_fragment>', `diffuseColor.a = vCop * (1. - .55 * smoothstep(.72, 1., vE.x)); vec3 cc = mix(scuro, chiaro, clamp(vE.y * .72 + vE.x * .30 - .04, 0., 1.)); cc = mix(cc, vec3(.50, .485, .46) * (.75 + .5 * vE.y), step(.5, vE.z));
+      .replace('#include <map_fragment>', `vec3 cc = mix(scuro, chiaro, clamp(vE.y * .72 + vE.x * .30 - .04, 0., 1.)); cc = mix(cc, vec3(.50, .485, .46) * (.75 + .5 * vE.y), step(.5, vE.z));
       cc = mix(cc, vec3(.80, .85, .91), uBrina * smoothstep(.45, 1., vE.x + (vE.y - .5) * .5) * .85); diffuseColor.rgb = cc; gO_ = mix(.42, 1., smoothstep(0., .62, vE.x)) * (1. - .38 * vE.w * (1. - .5 * vE.x)); gC_ = cc;`)
       .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal), nonPerturbedNormal = normal;')
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gO_ * 1.45; reflectedLight.indirectSpecular *= gO_ * .20;' + NEVE('gO_ * .55'))
