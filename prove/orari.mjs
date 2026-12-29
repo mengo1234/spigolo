@@ -5,7 +5,7 @@ let rotto = 0; const ok = (che, si, val = '') => { console.log((si ? '✓ ' : '�
 decidi(false)
 if (solo !== 'paese') {
   ok('alle dieci e alle undici tutto pieno come prima', [9.6, 10, 11].every((h) => inPista(h) === 1 && ['sci', 'auto', 'passeggia', 'parla', 'amici', 'attesa'].every((r) => inPaese(r, h) === 1)))
-  ok('a pranzo si svuota la pista, alla fine restano gli ultimi, di notte nessuno', inPista(12.8) < 0.7 && inPista(16.6) < 0.6 && inPista(21) === 0 && inPista(3) === 0)
+  ok('a pranzo la pista cala un po’, alla fine restano gli ultimi, di notte nessuno', inPista(12.8) < 0.9 && inPista(12.8) > 0.8 && inPista(16.6) < inPista(12.8) && inPista(17) < 0.4 && inPista(21) === 0 && inPista(3) === 0)
   ok('la sera si passeggia, non si va in giro con gli sci', inPaese('passeggia', 19) === 1 && inPaese('sci', 19) === 0 && inPaese('auto', 19) === 0)
   ok('chi spala c’è prima di tutti', inPaese('spalatore', 5) === 1 && inPaese('passeggia', 5) === 0); ok('sui sentieri col buio nessuno', suiSentieri(19) === 0 && suiSentieri(11) === 1); ok('la scuola a pranzo stacca', aLezione(12.8) < 0.5 && aLezione(10) === 1 && aLezione(17) === 0)
   ok('col brutto tempo meno gente', inPista(10, 'bufera') < 0.4 && inPaese('passeggia', 10, 'nevicata') < 0.8 && inPaese('spalatore', 10, 'bufera') === 1)

@@ -1,5 +1,6 @@
 // Gli oggetti che la gente tiene in mano o posa sul tavolo: boccali col livello che scende, bombardini, bicchierini, posate, telefoni…
 // Una maglia a istanze per tipo, un materiale opaco e uno di vetro per tutti. Schizzi e fumo stanno qui: sono due vasche sole.
+import { disegnabile } from './guardia.js'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { soloPiene } from './istanze-piene.js'
@@ -200,8 +201,15 @@ export class Cose {
       o.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       vascaDi(o, v.tipo).userData.presi = v.n
       this.scena.add(o)
-      v.maglie.push({o, banda: 0})
-      v.inAttesa = false
+      // Finché la scheda non sa disegnarlo resta la forma leggera: se no la persona vicina restava con le mani a mezz'aria e niente sci.
+      const entra = (n = 0) => {
+        if (this.vasche.get(v.tipo) !== v) return
+        if (n < 80 && !disegnabile(o)) return void setTimeout(entra, 100, n + 1)
+        o.userData.presi = v.n
+        v.maglie.push({o, banda: 0})
+        v.inAttesa = false
+      }
+      entra()
     }).catch(e => console.warn(v.tipo + ' in versione leggera', e.message))
   }
   vasca(tipo) { const pronta = this.vasche.get(tipo); if (pronta) return pronta; const g = this.vascaPiano(tipo); let q = g.next(); while (!q.done) q = g.next(); return q.value }
