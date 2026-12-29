@@ -451,3 +451,11 @@ Parole sue: «battute senza voce incisa non va bene, ognuna incisa con la tonali
 - Contro l'indice di `claude/spigolo-audio` (f66c228b) mancano 554 battute: le quattro storie, «dopo la storia» (66), le voci di paese (72) e le frasi in pista della trama che il vecchio elenco saltava. Elenco in `diario/battute-da-incidere.json`.
 - **A audio:** in `incidi` (`strumenti/timbri.py`) mancano `p0` → luca e `p3` → otto. Otto ha 81 battute.
 - Le storie non vanno su main finché `--controlla` non passa.
+- Le 554 battute le incide audio (accordo del 29/12), dal nostro elenco 24576426. I testi sono fermi: ogni modifica va detta ad audio.
+
+### Giro Mac 52506752142 (codice f9127cfb): visto in partita
+- **Vestiti:** Toni con le braccia alzate, Otto con le braccia alzate, Otto col braccio teso. La stoffa ad ala fra braccio e fianco non c'è più e il quadro del maglione segue la spalla. Restano pieghe dure dietro il collo e vicino all'ascella del piumino: difetto piccolo.
+- **Segno rosso «ti guarda»:** fotografato per la prima volta, sopra Milo (`segno-milo`). In `segno-toni` Toni non è nell'inquadratura: da rifare.
+- **Fari:** buca davanti e gatto visibili. Le due scene coi fari riuscite.
+- **Non riuscite:** `testi` di traverso, 33 battute con scelta sotto la X (erano 33 anche prima; chiesto a schermo, `dialogo.css` è suo); `otto-proposta`, «window.__foto is not a function»: foto solo da telefono, causa non cercata.
+- **Da correggere:** `milo-corda` di traverso, Milo è di spalle con la battuta sulla testa.
