@@ -5,9 +5,9 @@ chi,usc,F=sys.argv[1],sys.argv[2],float(sys.argv[3]); S=2048; k=S/1100; r=np.ran
 def linea(P,larga,fonda,trema=1.,due=True,spezza=.35):
     for s in ((1,-1) if due else (1,)):
         P_=np.array(P,float); n=max(60,int(np.hypot(*np.diff(P_,axis=0).T).sum()*k/1.5)); t=np.linspace(0,1,len(P_)); u=np.linspace(0,1,n); x=np.interp(u,t,P_[:,0]); y=np.interp(u,t,P_[:,1]); g=max(2,n/22); x=gf(x,g,mode='nearest'); y=gf(y,g,mode='nearest')
-        q=gf(r.normal(size=n),n/14); y+=q/q.std()*trema*.6; q=gf(r.normal(size=n),n/20); x+=q/q.std()*trema*.5; q=gf(r.normal(size=n),n/12); a=np.sin(np.pi*np.clip(u*.94+.03,0,1))**.7*np.clip(1-spezza+spezza*q/q.std(),.12,1.3); w=larga*k*(.6+.4*np.sin(np.pi*u))*np.clip(1+.2*gf(r.normal(size=n),n/15)*5,.6,1.4)
+        q=gf(r.normal(size=n),n/14); y+=q/q.std()*trema*.6; q=gf(r.normal(size=n),n/20); x+=q/q.std()*trema*.5; q=gf(r.normal(size=n),n/12); a=np.sin(np.pi*np.clip(u*.94+.03,0,1))**.7*np.clip(1-spezza+spezza*q/q.std(),.12,1.3); w=(larga*.8+.75)*k*(.6+.4*np.sin(np.pi*u))*np.clip(1+.2*gf(r.normal(size=n),n/15)*5,.6,1.4)
         x=(549+s*(x-549))*k; y=y*k; m=int(larga*k*5+3); x0,x1,y0,y1=[int(v) for v in (max(0,x.min()-m),min(S,x.max()+m),max(0,y.min()-m),min(S,y.max()+m))]; B=np.zeros((y1-y0,x1-x0)); C=B.copy(); Y_,X_=np.mgrid[y0:y1,x0:x1]
-        for i in range(0,n,2):
+        for i in range(n):
             d2=(X_-x[i])**2+(Y_-y[i])**2; B=np.maximum(B,a[i]*np.exp(-np.sqrt(d2+.15*w[i]**2)/(w[i]*.8)*1.25)); C=np.maximum(C,a[i]*np.exp(-d2/(w[i]*3.1)**2)) # il fondo a V, la spalla larga
         H[y0:y1,x0:x1]+=fonda*(-1.35*B+.42*C)
 lei=chi=='f001'
@@ -36,9 +36,9 @@ for i in range(150): x,y=r.uniform(612,742),r.uniform(338,520); a=r.choice([r.no
 # collo: anelli e pelle incrociata
 for y,f in ((588,1.),(609,.7),(630,.95),(656,.6)): linea([(395,y-26),(470,y-5),(549,y+4),(628,y-5),(703,y-26)],2.1,.75*f*F,3.2,False)
 for i in range(110): x,y=r.uniform(470,628),r.uniform(560,680); a=r.choice([r.normal(1.2,.2),r.normal(1.95,.2)]); l=r.uniform(8,24); linea([(x,y),(x+l*np.cos(a),y+l*np.sin(a))],.8,.2*F,.8,False)
-g1=gf(r.normal(size=(S,S)),(1.0,3.4)); g2=gf(r.normal(size=(S,S)),(3.4,1.0)); H+=(g1/g1.std()+g2/g2.std())*.022*F
+g1=gf(r.normal(size=(S,S)),(1.0,3.4)); g2=gf(r.normal(size=(S,S)),(3.4,1.0)); H+=(g1/g1.std()+g2/g2.std())*.011*F
 # la mappa e' alla maniera di DirectX: x a destra, y in giu'
-gy,gx=np.gradient(gf(H,.6)); N2=np.dstack([N[...,0]*.9-gx*3.2,N[...,1]*.9-gy*3.2]); q=np.sqrt((N2**2).sum(2)); N2/=np.maximum(1,q/.86)[...,None]; z=np.sqrt(1-(N2**2).sum(2)); Image.fromarray(((np.dstack([N2,z])+1)*127.5).round().astype(np.uint8)).save(f'{usc}_n.jpg',quality=93)
+gy,gx=np.gradient(gf(H,1.25)); N2=np.dstack([N[...,0]*.9-gx*6.,N[...,1]*.9-gy*6.]); q=np.sqrt((N2**2).sum(2)); N2/=np.maximum(1,q/.86)[...,None]; z=np.sqrt(1-(N2**2).sum(2)); Image.fromarray(((np.dstack([N2,z])+1)*127.5).round().astype(np.uint8)).save(f'{usc}_n.jpg',quality=93)
 # colore: nel solco appena caldo; la pelle sottile e' meno satura, piu' rosa su guance e naso, giallina in fronte
 # le palpebre truccate della foto tornano pelle
 for sx in (1,-1):
@@ -51,6 +51,6 @@ X*=1-np.clip(.9*m(104,378,38,28)+.7*m(20,372,14,18),0,1)*ve*.30*F*np.array([.15,
 for i in range(int(64*F)): # macchie del sole: tempie, zigomi, fronte alta; bordo irregolare, leggere
     if r.random()<.65: cx,cy=549+r.choice([-1,1])*r.uniform(95,190),r.uniform(255,440)
     else: cx,cy=r.uniform(430,668),r.uniform(170,250)
-    w=r.choice([r.uniform(1.,2.4),r.uniform(2.4,6.)],p=[.7,.3]); a=slice(max(0,int((cy-3*w)*k)),int((cy+3*w)*k)),slice(max(0,int((cx-3*w)*k)),int((cx+3*w)*k)); an=np.arctan2(V[a]-cy,U[a]-cx); p=r.uniform(0,6.3,3); d=np.hypot(U[a]-cx,(V[a]-cy)*r.uniform(.8,1.3))/(w*(1+.18*np.sin(2*an+p[0])+.14*np.sin(3*an+p[1])+.08*np.sin(5*an+p[2]))); X[a]*=1-(np.clip((1.25-d)/.5,0,1)*r.uniform(.07,.22))[...,None]*np.array([.55,1.,1.2])
+    w=r.choice([r.uniform(1.,2.4),r.uniform(2.4,6.)],p=[.7,.3]); a=slice(max(0,int((cy-3*w)*k)),int((cy+3*w)*k)),slice(max(0,int((cx-3*w)*k)),int((cx+3*w)*k)); an=np.arctan2(V[a]-cy,U[a]-cx); p=r.uniform(0,6.3,3); d=np.hypot(U[a]-cx,(V[a]-cy)*r.uniform(.8,1.3))/(w*(1+.18*np.sin(2*an+p[0])+.14*np.sin(3*an+p[1])+.08*np.sin(5*an+p[2]))); X[a]*=1-(np.clip((1.25-d)/.5,0,1)*r.uniform(.10,.30))[...,None]*np.array([.55,1.,1.2])
 Image.fromarray((np.clip(X,0,1)**(1/2.2)*255).round().astype(np.uint8)).save(f'{usc}_c.jpg',quality=92)
 c=[(int(y*k),int(x*k)) for x in (549-105,549+105) for y in (395,)]; print(chi,'media guancia',np.mean([X[y-60:y+60,x-60:x+60].mean((0,1)) for y,x in c],0).round(3).tolist())

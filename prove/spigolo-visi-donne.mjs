@@ -15,7 +15,7 @@ try {
   const foglio = async (n, chi, o) => { const q = await p.evaluate((c, o) => window.foglio(c, o), chi, o); writeFileSync(join(dove, n + '.jpg'), Buffer.from(q.u.split(',')[1], 'base64')); dati[n] = q.dati }
   const V = { vero: v !== 'cucito' }
   // dodici donne e otto anziani, sempre gli stessi: il dado li ha scelti una volta, noi no
-  const DONNE = [['sciatrice', 12], ['piumino', 31], ['cameriera', 14], ['sciatrice', 57], ['dirndl', 44], ['anni80', 235], ['piumino', 54], ['sciatrice', 103], ['maestro', 22], ['cameriera', 91], ['sciatrice', 148], ['piumino', 167]], ANZIANI = [['nonna', 5], ['nonno', 9], ['nonna', 60], ['nonno', 84], ['nonna', 23], ['nonno', 31], ['nonna', 112], ['nonno', 140]]
+  const DONNE = [['sciatrice', 12], ['piumino', 31], ['cameriera', 14], ['sciatrice', 57], ['dirndl', 44], ['anni80', 235], ['piumino', 54], ['sciatrice', 103], ['maestro', 83], ['cameriera', 91], ['sciatrice', 148], ['piumino', 110]], ANZIANI = [['nonna', 5], ['nonno', 9], ['nonna', 60], ['nonno', 84], ['nonna', 23], ['nonno', 31], ['nonna', 112], ['nonno', 140]]
   const parte = (L, n) => Array.from({ length: Math.ceil(L.length / n) }, (_, i) => L.slice(i * n, i * n + n)), ride = (L) => L.map(([t, s]) => [t, s, 'allegria'])
   const GRUPPI = [...parte(DONNE, 6).map((L, i) => ['donne-' + (i + 1), L]), ...parte(ANZIANI, 4).map((L, i) => ['anziani-' + (i + 1), L])]
   // per correggere: vicino, di fronte e di tre quarti, senza cappello

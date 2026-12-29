@@ -31,6 +31,8 @@ co=lambda x,w:np.exp(-((X-x-(Y-560)*.12)/w)**2)*np.clip((Y-545)/22,0,1)*np.clip(
 E=lungo(-1.1*(gb(0,428,46,9)+gb(0,474,44,8))-.5*sum(gb(x,429,2.6,9) for x in (8,20,32,44))); E[:,2]-=.0010*gb(0,450,52,30); D['bocca_eta']=pari(E) # il labbro rientra e sopra si increspa
 # un sorriso negli occhi: la guancia sale e la palpebra di sotto fa la sua ondina. Serve a riposo, a chi e' simpatico
 E=lungo(1.0*gb(80,337,30,7)+1.1*gb(94,372,30,24)); E[:,1]+=1e-3*(1.0*gb(84,331,34,8)+1.3*gb(92,380,34,30)); D['allegro']=pari(E)
+# la bocca che si chiude: il bordo di sotto del labbro di sopra scende, quello di sopra dell'altro sale. Mezzo millimetro per parte; quanta ne serve a ciascuno lo sa visi-donne.js
+ap=MO['apri'][:,1]; so=np.clip(ap/np.quantile(ap[est&(X<30)&(abs(Y-456)<6)],.2),0,1); E=np.zeros_like(V0); E[:,1]=.5e-3*(2*(so>.4)-1)*np.exp(-(X/52)**4)*np.where(so>.4,np.exp(-(np.clip(Y-452,0,99)/11)**2),np.exp(-(np.clip(448-Y,0,99)/11)**2))*(abs(Y-450)<34)*est; D['chiusa']=pari(E)
 T_=S[i:]
 for a,b in (("/gente.bin","/gente-adulti.bin"),("/gente.json","/gente-adulti.json"),("/campo.bin","/campo-adulti.bin"),("/campo.json","/campo-adulti.json")): assert a in T_,a; T_=T_.replace(a,b)
 fine=T_.index("F.J['centro']"); T_=T_[:fine]+"""

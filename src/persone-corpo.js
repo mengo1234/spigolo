@@ -217,7 +217,7 @@ export function* cuciPiano(persone, livello) {
       if (c.alto && p[1] > .17) { const k = Math.min(1, (p[1] - .17) / .12); p[1] += .085 * k; p[2] += .010 * k; if (c.n === 'scarponi') { const a = Math.sign(p[0]) * .113; p[0] = a + (p[0] - a) * (1 + .26 * k); p[2] = -.004 + (p[2] + .004) * (1 + .20 * k) } }   // a gambe scoperte si vede il gambetto intero, fino a metà polpaccio
       if (c.cala && p[2] < -.088 && p[1] < 1.80) { const k = S(-.088, -.112, p[2]); p[1] -= .055 * k; p[2] += .040 * k }   // sotto il berretto la coda esce più in basso, alla nuca
       if (livello && c.n === 'busto' && p[1] > 1.524) { p[1] += .004 + .020 * livello; p[0] *= .92; p[2] = -.004 + (p[2] + .004) * .92 }   // oltre i pochi metri il collo della testa è tagliato più su: questo gli entra dentro, se no alla nuca resta una fessura
-      if (entra && c.disegno === DISEGNO.testa && p[1] < 1.552) { const k = S(1.552, 1.522, p[1]); p[1] -= .042 * k; p[0] *= 1 + .10 * k; p[2] = -.01 + (p[2] + .01) * (1 + .10 * k) } // il collo entra nella maglia: finiva un centimetro sopra l'orlo e alla nuca si vedeva il vuoto
+      if (entra && c.disegno === DISEGNO.testa && p[1] < 1.542) { const k = S(1.542, 1.530, p[1]); p[1] -= .042 * k; p[0] *= 1 - .05 * k; p[2] = -.01 + (p[2] + .01) * (1 - .05 * k) } // il collo entra nella maglia: finiva un centimetro sopra l'orlo e alla nuca si vedeva il vuoto
       let freno = 0
       if (c.lungo) allunga(p, c.lungo)
       if (c.disegno === DISEGNO.ciocche && !c.lana && c.testa) gonfia(p, c.n, c.testa, c.seme ?? 0, c.vol)

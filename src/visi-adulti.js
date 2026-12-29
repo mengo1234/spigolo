@@ -18,6 +18,7 @@ export const COLORE_ADULTI = /* glsl */`{ vec4 ad = suo(12); if (ad.y > .5) { ve
 export function pelleAdulti(D, o, spec) {
   if (spec.forma.tratti?.ricetta?.di !== 'donne') return; const seme = Math.abs(Math.round(spec.forma.naso * 1e4)) % 97, trucco = spec.forma.vecchio || !spec.donna ? 0 : (spec.num.find((t) => t[0] === 60)?.[2] ?? 0) // 60: trucco, da persone-guardaroba.js
   D[o] = Math.max(0, trucco - .15); D[o + 1] = 1; D[o + 2] = spec.forma.vecchio ? .75 : .25 + .6 * (seme % 7) / 7; D[o + 3] = seme
+  if (!spec.capi.some((c) => c.n === 'busto')) D[o - 20] -= .022 // dentro una maglia il collo da vicino scende fin sotto l'orlo: più in basso quello del corpo è un'altra pelle, e la giunta si vedeva
 }
 /** Le mosse a riposo stanno in visi-donne.js (riposo): qui niente in più. */
 export function mosseAdulti() { }
