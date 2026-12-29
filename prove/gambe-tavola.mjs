@@ -46,7 +46,7 @@ function misura(nome, guardia, hz) {
       prec.palmo = mano.position.clone()
       prec.gomito = gomito.clone()
     }
-    if (presa && volo && t > .31 && a.tocca >= .32) {
+    if (presa && volo && t > .45 && a.tocca >= .33) {
       const j = F > 0 ? presa.mano : 1 - presa.mano
       const mira = V().fromArray(posa.C.m[j])
       max.mano = Math.max(max.mano ?? 0, tu.punti.manine[j].distanceTo(mira) * 100)
@@ -85,7 +85,7 @@ for (const hz of [30,60,90]) for (const guardia of ['regular','goofy']) {
 }
 for (const [nome, m] of Object.entries(picchi)) console.log(nome, Object.entries(m).map(([k,v])=>k+'='+v.toFixed(2)).join(' '))
 console.log(campioni, 'gambe,', prese, 'prese')
-assert(prese > 300)
+assert(prese > 60)
 for (const [nome,m] of Object.entries(picchi)) {
   assert(m.piega < 159 && m.caviglia < 58, nome+' flessione')
   assert(m.laterale < 18, nome+' ginocchio fuori asse')

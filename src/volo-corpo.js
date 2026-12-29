@@ -94,7 +94,7 @@ export class CorpoTavola {
   /** Il peso della presa, 0..1, e di quale: per cambiare presa la mano prima lascia, poi va sull'altra. */
   afferra(nome, vuole, dt) {
     const cambia = this.quale && nome && nome !== this.quale; if (!this.quale || (cambia && this.presa.x[0] < 0.12 && this.mano.x[0] < 0.07)) this.quale = nome ?? this.quale
-    const m = nome && nome === this.quale ? vuole : 0, x = this.presa.va([m], dt, m > 0.5 ? 24 : cambia ? 40 : 18)[0]; this.arriva = dolce(0.02, 0.97, this.mano.va([m > 0.5 ? x : Math.min(x, this.mano.x[0])], dt, m > 0.5 ? 19 : cambia ? 36 : 26)[0]); return dolce(0.03, 0.95, x) // prima si china il corpo, poi arriva la mano
+    const m = nome && nome === this.quale ? vuole : 0, x = this.presa.va([m], dt, m > 0.5 ? 24 : cambia ? 40 : 14)[0]; this.arriva = dolce(0.02, 0.97, this.mano.va([m > 0.5 ? x : Math.min(x, this.mano.x[0])], dt, m > 0.5 ? 19 : cambia ? 36 : 26)[0]); return dolce(0.03, 0.95, x) // prima si china il corpo, poi arriva la mano
   }
   uno(n, v, w, dt) { const k = dolce(0, 1, this.R.k), m = (this.M[n] ??= new Molla(w)); if (k <= 0) { m.segue(v, dt); return v } const x = m.va(v, dt); return v.map((q, i) => q + (x[i] - q) * k) }
   /** La tavola e lo sguardo. */

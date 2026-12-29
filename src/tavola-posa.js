@@ -25,7 +25,7 @@ const sfumaF = (a, b, k) => { const o = {}; for (const n of ['a', 'su', 'fr', 'c
 
 /** Le prese: quale mano (0 avanti, 1 dietro), dove sulla tavola [verso le punte, lungo la tavola], e come si mette il corpo. */
 export const PRESE = {
-  indy: { mano: 1, p: [0.13, 0.03], piega: 102, t: [6, 0, 10] }, melon: { mano: 0, p: [-0.13, -0.04], piega: 104, t: [-4, 0, -14] },
+  indy: { mano: 1, p: [0.13, 0.03], piega: 102, t: [6, 0, 10] }, melon: { mano: 0, p: [-0.13, -0.04], piega: 104, t: [-3, 0, -24], siede: 0.17 },
   method: { mano: 0, p: [-0.13, -0.06], piega: 74, t: [0, -16, -46], inarca: 1 }, nose: { mano: 0, p: [0.02, -0.7], piega: 90, t: [26, 0, 0], stende: 1 }, tail: { mano: 1, p: [0.02, 0.7], piega: 90, t: [-26, 0, 0], stende: 0 },
 }
 
@@ -61,14 +61,14 @@ export class Posa {
     // contributo automatico di distensione mentre la tavola si stacca.
     const scatto = p.dondolo && volo > 0.05 ? dolce(0.35, 0.75, volo + (p.tocca ?? 0)) * (1 - dolce(0.06, 0.26, volo)) * (1 - 0.50 * dolce(0.05, 0.19, volo)) : 0
     const scende = gira && !volo ? gira.forza * 30 * botta(gira.dopo, 0.12) : 0
-    let piega = limita(p.piega + scende + (gira ? 12 * gira.gira * gira.pieno - 12 * gira.pop : 0) + 26 * scatto * (1 - (p.uovo ?? 0)) + 6 + 10 * tall + 14 * carica + 24 * raccolta, 12, 112); piega = tra(piega, presa?.piega ?? 0, w); piega = tra(piega, 30, spinge)
+    let piega = limita(p.piega + scende + (gira ? 12 * gira.gira * gira.pieno + 4 * gira.pop : 0) + 26 * scatto * (1 - (p.uovo ?? 0)) + 6 + 10 * tall + 14 * carica + 24 * raccolta, 12, 112); piega = tra(piega, presa?.piega ?? 0, w); piega = tra(piega, 30, spinge)
     const tib = (4 + piega * 0.34) * R, cos = piega * R - tib, dritte = TIBIA * Math.cos(tib) + COSCIA * Math.cos(cos), h = Math.sqrt(Math.max(0.09, dritte * dritte - (PASSO * 0.62) ** 2)), dietro = -TIBIA * Math.sin(tib) + COSCIA * Math.sin(cos)
     // la tavola: sulla lamina si alza dall'altra parte; per l'ollie la coda si carica; in volo ci si gioca
     const sl = Math.sin(Math.abs(e) * R), su = sl * this.T.larga - 0.005 * Math.min(1, sl / 0.3), SOPRA = this.T.sopra, // la lamina incide mezzo centimetro
       pop = volo ? dolce(0, 0.12, volo) * (1 - dolce(0.12, 0.3, volo)) * dolce(0, 0.20, p.tocca ?? 1) : 0, tira = 0.2 * raccolta * (1 - w) + 0.16 * w
     const t = [10 * pop - 8 * raccolta * (1 - w), 0, -e]; if (w) for (let i = 0; i < 3; i++) t[i] = tra(t[i], presa.t[i] * (0.8 + 0.3 * tiro), w)
     const G = gira, spalle = G ? limita(G.guida, -1, 1) : 0, sotto = G ? G.barcolla : 0, verso = G?.verso ?? 1, piatta = d?.nollie ? -1 : 1
-    if (G) { t[0] += piatta * (16 * G.pop * dolce(0, 0.05, G.aria) - 7 * G.grande * dolce(0.16, 0.4, G.aria) * (1 - G.cerca) * (1 - w)) + piatta * 3 * G.carica; t[1] += 20 * F * spalle; t[2] += 7 * sotto * Math.sin(G.dopo * 7) * F } // la tavola resta indietro sulle spalle e poi le riprende
+    if (G) { t[0] += piatta * (6 * G.pop * dolce(0, 0.05, G.aria) - 7 * G.grande * dolce(0.16, 0.4, G.aria) * (1 - G.cerca) * (1 - w)) + piatta * 3 * G.carica; t[1] += 20 * F * spalle; t[2] += 7 * sotto * Math.sin(G.dopo * 7) * F } // la tavola resta indietro sulle spalle e poi le riprende
     const c = [0, su + tira, 0]
     // il bacino: sopra la tavola, verso le punte o seduto indietro; la caviglia sta un po' dietro il centro del piede
     const L = lean * R, sx = -TALLONE + 0.07 * punte - dietro * (0.62 + 0.3 * tall) - 0.02, avanti = -0.03 - 0.1 * carica * -1 + 0.05 * tr * 0 - 0.05 * dolce(6, 20, v) + 0.1 * (d?.fresca ?? 0) * dolce(2, 8, v) // in fresca il peso sta sul piede dietro
@@ -175,26 +175,27 @@ export class Posa {
       const P = f.presa, j = P.mano ? I : D
       const t = presaLamina(this.T.F, f, F, j, q, c, d?.fakie)
       if (f.molle) t.k = this.volo.arriva
-      const sopra = t.polo.clone(); guidaPresa(this.tu, j, t, F, dt); if (f.molle) { t.piano = true; if (!P.inarca) o.g[j].lerp(V(F * -0.75, 0.3, j === D ? -0.5 : 0.5), f.w) } // il gomito resta sul suo piano, fuori e un po' indietro
+      const sopra = t.polo.clone(); guidaPresa(this.tu, j, t, F, dt); if (f.molle) { t.piano = true; if (!P.inarca && !P.siede) o.g[j].lerp(V(F * -0.75, 0.3, j === D ? -0.5 : 0.5), f.w) } // il gomito resta sul suo piano, fuori e un po' indietro
       presa = j ? [{ k: 0 }, t] : [t, { k: 0 }]
       const centroPrima = o.a.clone().addScaledVector(o.su, 0.47)
       const mira = t.p, su = o.su.clone().normalize(), x = V().crossVectors(o.fr, su).normalize()
       // Per la lamina dei talloni e le estremità ci si inclina di più
       // col busto per non chiudere tutta la gamba sul tallone.
-      const rannicchia = P.p[0] > 0.1 || P.inarca, bacino = rannicchia ? 0.45 : 0.29, busto = rannicchia ? 0.8 : 1.3
+      const rannicchia = P.p[0] > 0.1 || P.inarca, bacino = P.siede && f.molle ? 0.5 : rannicchia ? 0.45 : 0.29, busto = P.siede && f.molle ? 0.5 : P.inarca && f.molle ? 1.2 : rannicchia ? 0.8 : 1.3
       const da = [o.a.clone(), o.su.clone(), o.fr.clone()], pieno = this.volo.R.k > 0 || f.w >= 1 ? 1 : f.w // il corpo intero si calcola già sulla presa, poi ci si va col peso della mano: niente tuffi
       // la spalla vera (la clavicola la porta avanti e giù) e il polso vero: il braccio arriva quasi disteso, mai tirato
       const E = (f.molle && this.spalle?.[j]) || [j ? 0.17 : -0.17, 0.46, 0], spalla = () => o.a.clone().addScaledVector(V().crossVectors(o.fr, o.su).normalize(), E[0]).addScaledVector(o.su, E[1]).addScaledVector(o.fr, E[2]), dovePolso = f.molle ? V(POLSO.x * (j ? 1 : -1), POLSO.y, POLSO.z).applyQuaternion(t.q).add(mira) : mira, lungo = f.molle ? 0.548 : 0.5, corto = f.molle ? 0.4 : 0.43
       if (f.molle) f.arriva = { t, spalla, dovePolso }
-      for (let n = 0; n < (f.molle ? 16 : 5); n++) { const sp = f.molle ? spalla() : o.a.clone().addScaledVector(su, 0.46).addScaledVector(x, j ? 0.17 : -0.17), v = dovePolso.clone().sub(sp), l = v.length() - lungo; if (l <= 0) break; v.normalize(); o.a.addScaledVector(v, l * bacino * pieno); su.addScaledVector(v, l * busto * pieno).normalize(); o.su.copy(su); o.fr.addScaledVector(su, -o.fr.dot(su)).normalize() }
+      if (P.siede && f.molle) { o.a.y -= P.siede; o.a.x += F * 0.03 } // ci si siede sui talloni invece di tuffarsi a testa in giù
+      for (let n = 0; n < (f.molle ? 16 : 5); n++) { const sp = f.molle ? spalla() : o.a.clone().addScaledVector(su, 0.46).addScaledVector(x, j ? 0.17 : -0.17), v = dovePolso.clone().sub(sp), l = v.length() - lungo; if (l <= 0) break; v.normalize(); o.a.addScaledVector(v, l * bacino * pieno); if (f.molle) o.a.y = Math.max(o.a.y, c.y + (P.inarca ? 0.315 : 0.36)); su.addScaledVector(v, l * busto * pieno).normalize(); o.su.copy(su); o.fr.addScaledVector(su, -o.fr.dot(su)).normalize() }
       // La mano parte dal petto che sta già ruotando. Lasciarla ferma
       // nello spazio durante questa fase invertiva il piano del gomito.
       if (P.stende !== undefined) o.m[j].addScaledVector(centroPrima.sub(o.a).addScaledVector(o.su, -0.47), -0.6)
       { const v = spalla().sub(dovePolso), l = v.length(); if (l < corto) { v.divideScalar(l || 1); o.a.addScaledVector(v, (corto - l) * 0.75 * pieno); o.su.addScaledVector(v, (corto - l) * 0.6 * pieno).normalize(); o.fr.addScaledVector(o.su, -o.fr.dot(o.su)).normalize() } } // troppo vicina il gomito si chiuderebbe: ci si solleva
-      if (f.molle && P.inarca) o.g[j].lerp(dovePolso.clone().sub(spalla()).multiplyScalar(0.5).add(sopra).normalize().addScaledVector(V(F * -0.75, 0.3, j === D ? -0.5 : 0.5), 0.6), f.w) // schiena inarcata: l'avambraccio scende dritto sul polso, che non si piega
+      if (f.molle && (P.inarca || P.siede)) o.g[j].lerp(dovePolso.clone().sub(spalla()).multiplyScalar(0.5).add(sopra).normalize().addScaledVector(V(F * -0.75, 0.3, j === D ? -0.5 : 0.5), 0.6), f.w) // mano dietro, dalla parte dei talloni: l'avambraccio scende dritto sul polso, che non si piega
       if (pieno > f.w) { o.a.lerpVectors(da[0], o.a, f.w); o.su.lerpVectors(da[1], o.su, f.w).normalize(); o.fr.lerpVectors(da[2], o.fr, f.w).addScaledVector(o.su, -o.fr.dot(o.su)).normalize() }
       o.m[j].lerp(mira, f.w)
-      if (P.inarca) o.m[1 - j].lerp(V(F * 0.05, o.a.y + 1.05, P.mano ? -0.35 : 0.5), f.w)
+      if (P.inarca) o.m[1 - j].lerp(f.molle ? V(F * 0.28, o.a.y + 0.86, (P.mano ? -1 : 1) * 0.68) : V(F * 0.05, o.a.y + 1.05, P.mano ? -0.35 : 0.5), f.w)
     }
     if (f.molle) {
       this.volo.corpo(o, dt, f.mie && !f.w)
@@ -211,7 +212,9 @@ export class Posa {
     const tiene = presa ? (...arg) => { p.tiene?.(...arg); return presa } : p.tiene
     this.T.metti(true); this.tu.applica({ ...p, tiene, spigolo: 0, spazza: 0, apre: 0, raccolta: 0, presa: null, caduto: C })
     if (f.molle && this.tu.atleta) { const x = V().crossVectors(o.fr, o.su).normalize(); this.spalle = ['L_UpperArm', 'R_UpperArm'].map((n, i) => { const v = this.tu.atleta.W[n].p.clone().sub(o.a), w = [v.dot(x), v.dot(o.su), v.dot(o.fr)], e = this.spalle?.[i]; return e ? e.map((q, z) => q + (w[z] - q) * 0.3) : w }) }
-    if (presa) accompagnaPresa(this.tu, presa[0].k ? presa[0] : presa[1], dt)
+    // lasciata la lamina, la mano finisce di girarsi con calma
+    const lui = presa?.[0].q ? 0 : 1; if (presa) { accompagnaPresa(this.tu, presa[lui], dt); this.lascia = f.molle ? { j: lui, da: this.tu.guanti[lui].mano.quaternion.clone() } : null }
+    else if (this.lascia && f.molle && dt) { const l = this.lascia, q = this.tu.guanti[l.j].mano.quaternion.clone(); if (l.da.angleTo(q) < 0.05) this.lascia = null; else accompagnaPresa(this.tu, { k: 0, j: l.j, da: l.da, q }, dt) }
     Object.assign(this.o, { aperti, centro: c, q, z: zeta, gira, rovescia: d?.fakie, curva: f.curva, galla: f.galla, carica: f.carica, punta: f.punta, scarico: f.scarico }); this.T.segui(this.o)
   }
 
