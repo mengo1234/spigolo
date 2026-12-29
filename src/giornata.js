@@ -1,7 +1,7 @@
 // La giornata del paese: che ora è, chi fa che cosa, dove. Al mattino si spala, si mette fuori la lavagna e arriva il pane; a pranzo chi lavora stacca e chi scia
 // va a mangiare; la sera si scopa, si ritira la lavagna e si torna a casa. E ogni tanto succede qualcosa fra due persone che si capisce senza parole:
 // una lite che finisce, un guanto perso, due che si ritrovano. Nessuno in più: sono le stesse persone di prima, con qualcosa da fare.
-import { AZIONI, B, liscio } from './movimenti.js'
+import { AZIONI, B, conserte, liscio } from './movimenti.js'
 import { appoggia, braccio, caso, cavo, cosaDi, frac, lerp, onda } from './mestieri.js'
 import * as THREE from 'three'
 
@@ -188,8 +188,6 @@ export class Giornata {
     const sc = onda(1.6, 2.0, 2.9, 3.3, f); if (sc) { braccio(c, 1, sc, [-0.13, 1.12 + 0.025 * Math.sin(f * 24), 0.34], [0.2, -0.3, 0.9], [0.3, -0.9, 0], 0.7, [1, -0.7, -0.1]); T[B.tx] += 14 * sc } if (f > 3.2) { if (!S.chi[1]) M.in = null; poi() } // lo scuote dalla neve
   }
 }
-/** Braccia conserte, sopra a tutto. */
-function conserte(c, k) { braccio(c, 0, k, [-0.10, 1.21, 0.22], [-1, 0.05, 0], [0, 0, -1], 0.3, [1, -0.7, 0.3]); braccio(c, 1, k, [0.11, 1.17, 0.245], [1, 0.15, -0.15], [0, 0, -1], 0.3, [1, -0.7, 0.3]) }
 /** Il braccio alto che saluta, dal gomito. */
 function ciao(c, i, k, t) { if (k <= 0) return; const s = i ? -1 : 1, u = Math.sin(t * 9); braccio(c, i, k, [s * (0.36 + 0.09 * u), 1.80, 0.12], [s * (0.15 + 0.35 * u), 1, 0], [0, 0, 1], 0.05, [1, -0.2, 0]); c.T[i ? B.spR : B.spL] += 10 * k }
 /** Le due destre si trovano a metà strada, su e giù tre volte. */

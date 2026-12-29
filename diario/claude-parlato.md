@@ -159,3 +159,5 @@ Fabio ha visto le prime (su main con `b4cd298e`): i sorrisi fanno paura. Causa: 
 - `src/volti.js`: denti separati uno a uno, colletto caldo, bordo chiaro; lingua con papille e solco.
 - `prove/visi-sagome.mjs`: disegna visi e chiome senza browser, in pochi secondi. Non mostra la pelle dipinta dalla scheda grafica.
 - `capelli-vicini` e `ciocche-dialoghi` falliscono già su main `e419c40e`, agli stessi punti.
+- **Unito `claude/spigolo-figure` (`c99baa86`)**: questo ramo entra su main solo dopo quello. In `deforma()` il viso di chi ha i tratti lo fa `visi.js` (campo `forma.tratti`); `forma.viso` resta il numero dei corpi (quanto il viso è di donna, 0,35 per le bambine). `testaModello()` serve anche ad attaccatura e capelli dipinti. Il volume dei capelli lo dà `gonfia()`, al posto di `chiomaPiena()`.
+- `figure-cappelli`, `figure-misure` (600 minori senza forme da adulto), `figure-giunture`, `figure-lontane`, `facce-gente`, `chioma-lunga`, `volto-vivo`, `protetti-urti` passano. `capelli-berretti` fallisce (9 invece di 7) anche su `c99baa86` da solo: i corpi hanno cambiato quanti berretti ci sono.
