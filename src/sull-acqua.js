@@ -9,6 +9,7 @@ import { limita } from './corpo.js'
 import { spigoloDa, chinato, raccoltoDa } from './fisica.js'
 import { attrito, frenando, leggiFreno } from './frenata.js'
 import { Gelo } from './gelo.js'
+import { regge, spessoreLago } from './lago-ghiaccio.js'
 import { perLivello } from './qualita.js'
 import { Gocce, Scia } from './schizzi-lago.js'
 import { vivo } from './vivo.js'
@@ -49,7 +50,9 @@ export class Lago {
   dentro(x, z) { return this.peso.dentro(x, z) }
   buco(x, z) { return this.peso.buchi.some((b) => Math.hypot(b.x - x, b.z - z) < b.r * 0.85) }
   /** Qui il ghiaccio non c'è o non regge `massa` kg. */
-  aperta(x, z, massa = PERSONA) { const D = this.dentro(x, z); return D > 0 && (!this.peso.regge(D, massa) || this.buco(x, z)) }
+  aperta(x, z, massa = PERSONA) { const D = this.dentro(x, z); return D > 0 && (regge(spessoreLago(x, z, D)) < massa || this.buco(x, z)) }
+  /** Metri di ghiaccio sotto i piedi (0 fuori dal lago, nei buchi e sull'acqua aperta). */
+  spesso(x, z) { const D = this.dentro(x, z); return D > 0 && !this.buco(x, z) ? spessoreLago(x, z, D) : 0 }
   /** Il ghiaccio copre anche l'orlo dove il terreno resta sotto l'acqua. */
   quota(x, z, h) { const P = this.M.paesaggio; if (!P?.centro || h > P.livello || Math.abs(x - P.centro[0]) > 100 || Math.abs(z - P.centro[1]) > 80) return h; return this.riva(x, z) < 1.6 ? P.livello + 0.02 : h }
   /** L'urto finto con cui il mondo tiene tutti fuori dal lago (massi.js): chi può entrarci lo salta. */
@@ -113,9 +116,9 @@ export class Lago {
   // ───────── In acqua
   /** Si finisce a mollo: gli attrezzi si staccano, da qui si nuota. `da`: planata, bordo, caduta, piedi, mezzo. */
   tuffa(d, { v = 0, da = 'piedi', giu = 0 } = {}) {
-    const P = this.M.pedone, D = this.dentro(d.x, d.z); if (!P) return false
+    const P = this.M.pedone; if (!P) return false
     const a = d.corsa ?? d.rotta, conSci = !d.piedi && !P.dentro, rotta = a, I = this.peso.G.S?.R?.extra?.inGiro; this.su = false; d.plana = null; this.s.z = 0; d.caduta = null; d.trick = null; d.aria = 0; d.corsa = undefined
-    if (D < 9.8 && !this.buco(d.x, d.z) && da !== 'mezzo') { this.peso.buco(d.x, d.z, 1.1); if (da === 'piedi') this.peso.G.A?.avviso?.('Il ghiaccio ha ceduto!', 'occhio', 1700) }
+    if (this.spesso(d.x, d.z) > 0.03 && da !== 'mezzo') { this.peso.buco(d.x, d.z, 1.1); if (da === 'piedi') this.peso.G.A?.avviso?.('Il ghiaccio ha ceduto!', 'occhio', 1700) }
     if (conSci) { if (I) { I.fase = I.mano = null; I.G.stacco = null } this.attrezzi(d, I) } else if (I?.mano) I.posa?.(1)
     const yaw = P.attivo ? P.yaw : rotta; if (!P.attivo) { P.ultimo = null; P.scendi(rotta) } P.yaw = yaw; P.scena ??= I?.scena; if (this.peso.G.giro) this.peso.G.giro.riposo = 2
     P.tuffa(this, { vx: Math.sin(a) * v, vz: -Math.cos(a) * v, giu: Math.max(giu, 0.8 + v * 0.18) }); this.gelo.bagna(0.7)

@@ -25,7 +25,7 @@ function gioco(attrezzo = 'sci') {
   Z.peso = new Peso(Z); Z.peso.buco = function (x, z, r) { this.buchi.push({ x, z, r, L: [], t: 0, g: null }); if (this.buchi.length > 8) this.buchi.shift() }
   Z.T = { h: (x, z) => Z.peso.quota(x, z, 0), fresca: (x, z) => Z.peso.fresca(x, z) }; Z.urti = { salva: () => 0, passo: vuoto, tonfo: vuoto }
   M.case = []; Z.peso.aggancia(d); const A = { avviso: vuoto, sposta: () => { throw new Error('teletrasporto') } }, ped = new Pedone(M, giro)
-  return { d, S, Z, ped, L: Z.peso.lago, passo(m, dt) { if (giro.mezzo) Z.passo(dt, m); else if (d.piedi) d.piedi.passo(m, dt); else d.passo(m, dt); for (const q of Z.lista) if (q !== Z.q && !q.perso) Z.daSolo(q, dt); Z.peso.sciatore(d, dt, A); for (const k of ['x', 'z', 'v', 'rotta']) if (!Number.isFinite(d[k])) throw new Error(`${k} non è un numero`) } }
+  return { d, S, Z, ped, L: Z.peso.lago, passo(m, dt) { M.pedone = ped; M.lago = Z.peso.lago; if (giro.mezzo) Z.passo(dt, m); else if (d.piedi) d.piedi.passo(m, dt); else d.passo(m, dt); for (const q of Z.lista) if (q !== Z.q && !q.perso) Z.daSolo(q, dt); Z.peso.sciatore(d, dt, A); for (const k of ['x', 'z', 'v', 'rotta']) if (!Number.isFinite(d[k])) throw new Error(`${k} non è un numero`) } }
 }
 const cammina = (y = 1, x = 0, corri = false) => ({ leva: true, passo: { x, y, corri } }), fuoriDi = (g) => P.riva(g.d.x, g.d.z) > 1.2
 /** Dall'acqua a terra, solo con i comandi: su verso la riva, poi a piedi cercando un varco. Torna i secondi. */
@@ -77,7 +77,7 @@ if (parte === 'piedi') {
   // da ogni punto dell'acqua: chi nuota e chi non tocca niente
   for (const [nome, m] of [['nuotando', null], ['senza toccare niente', { leva: true, passo: { x: 0, y: 0 } }]]) {
     const T = [], no = []; for (let i = -9; i <= 9; i += 2) for (let j = -7; j <= 7; j += 2) { const x = C[0] + i * 9, z = C[1] + j * 7, g = gioco(), { d, ped, L } = g; g.Z.peso.sciatore(d, 1 / 60, {}); if (!L.aperta(x, z)) continue; d.metti(x, z, 1); d.v = 0; L.tuffa(d, { v: 0 }); assert(ped.nuoto); let t = 0; if (m) while (ped.nuoto && t < 150) { g.passo(m, 1 / 30); t += 1 / 30 } else { const r = torna(g, 1 / 30); t = r.no ? 999 : r.inAcqua } if (ped.nuoto || t > 149) no.push([r2(x), r2(z)]); T.push(t) }
-    console.log(`${nome}: ${T.length} punti, fuori dall’acqua in ${r2(media(T))} s (il peggiore ${r2(Math.max(...T))})`); assert.deepEqual(no, []); assert(T.length > 25)
+    console.log(`${nome}: ${T.length} punti, fuori dall’acqua in ${r2(media(T))} s (il peggiore ${r2(Math.max(...T))})`); assert.deepEqual(no, []); assert(T.length > 10) // il resto è la baia gelata
   }
   // senza più forze non si affoga e il finale aspetta la riva
   { const g = gioco(), { d, ped, L } = g; g.Z.peso.sciatore(d, 1 / 60, {}); d.metti(C[0], C[1], 0); L.tuffa(d, { v: 0 }); ped.fiacco = 1; let t = 0; while (ped.nuoto && t < 200) { g.passo(cammina(), 1 / 30); assert(d.aria > 0 || !ped.nuoto || ped.nuoto.fase === 'esce'); t += 1 / 30 } console.log(`dal centro senza forze: ${r2(t)} s`); assert(!ped.nuoto && d.aria === 0) }
