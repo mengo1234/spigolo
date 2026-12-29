@@ -176,7 +176,7 @@ export function cuci(persone, livello) { const g = cuciPiano(persone, livello); 
 /** Come cuci, ma si ferma dopo ogni pezzo: chi la chiama decide quando andare avanti (niente scatti mentre si gioca). */
 export function* cuciPiano(persone, livello) {
   let nv = 0, ni = 0; const presi = new Map(), serve = (c) => (c.da ?? 0) <= livello; if (livello < 2) for (const { capi } of persone) for (const c of capi) if (serve(c) && TAGLI[c.n]) yield* taglioPiano(c.n, livello, c.testa, c.seme); for (const { capi } of persone) for (const c of capi) if (serve(c)) { const l = SARTO ? inOrdine(prendi1(c, livello)) : prendi1(c, livello); presi.set(c, l); nv += l.n; ni += l.m }
-  const corti = SARTO && !livello && persone.length === 1 && raffinato() ? FASCE_MM.map(() => []) : null
+  const corti = SARTO && !livello && persone.length === 1 && raffinato() ? [...FASCE_MM, Infinity].map(() => []) : null // l'ultimo è per l'ombra
   const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), chi = new Uint8Array(nv * 4), uv = new Uint16Array(nv * 2), oss = new Uint8Array(nv * 4), pes = new Uint8Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), p = [0, 0, 0], sc = D.scala / 32767; let v = 0, i = 0
   for (const { capi, forma: sua, riga } of persone) { const sopra = Math.max(0, ...capi.map(c => CADE[c.n] ?? 0)); for (const c of capi) {
     const forma = sua?.donna && (CADE[c.n] || c.n === 'dirndl' || c.n === 'calzoni' && sopra) ? { ...sua, cade: CADE[c.n], gonna: c.n === 'dirndl', sotto: c.n === 'calzoni' ? sopra : 0 } : sua
@@ -218,7 +218,7 @@ export function* cuciPiano(persone, livello) {
     v += n; i += m; yield
   } }
   if (!SARTO) return maglia({ pos, nor, chi, uv, oss, pes, idx }); const pieno = senzaNiente(idx); if (!corti) return maglia({ pos, nor, chi, uv, oss, pes, idx: pieno })
-  const tutti = new idx.constructor(corti.reduce((s, l) => s + l.length, pieno.length)), fasce = [[0, pieno.length, 0]]; tutti.set(pieno); let da = pieno.length; corti.forEach((l, q) => { tutti.set(l, da); fasce.push([da, l.length, FASCE_MM[q]]); da += l.length })
+  const tutti = new idx.constructor(corti.reduce((s, l) => s + l.length, pieno.length)), fasce = [[0, pieno.length, 0]]; tutti.set(pieno); let da = pieno.length; corti.forEach((l, q) => { tutti.set(l, da); fasce.push([da, l.length, FASCE_MM[q] ?? Infinity]); da += l.length })
   return maglia({ pos, nor, chi, uv, oss, pes, idx: tutti, fasce })
 }
 /** Quanti punti ha un capo a un livello. */

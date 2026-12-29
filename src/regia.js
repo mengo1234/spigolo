@@ -2,6 +2,7 @@
 import './dialogo.css'
 import { figuraScelta } from './figure.js'
 import { limita } from './corpo.js'
+import { partenza } from './partenza.js'
 import { inquadra } from './inquadrature.js'
 
 const el = (tag, cls, dentro = '') => { const o = document.createElement(tag); if (cls) o.className = cls; o.innerHTML = dentro; return o }
@@ -11,7 +12,7 @@ export class Regia {
     this.box = el('div'); this.box.id = 'dialogo'; this.box.setAttribute('aria-live', 'polite'); globalThis.ResizeObserver && queueMicrotask(() => new ResizeObserver(() => this.r.offsetHeight && document.body.style.setProperty('--h-radio', `${this.r.offsetHeight}px`)).observe(this.r)); this.box.append(el('div', 'ombra'), (this.r = el('div', 'riga', '<b></b><span></span>')), (this.attesa = el('div', 'attesa', '<i></i>')), (this.s = el('div', 'scelte')))
     this.compito = el('div', '', '<svg class="ico"></svg><b></b><span class="quanto"><i></i></span><button aria-label="Lascia la missione">✕</button>'); this.compito.id = 'impresa'
     this.lampo = el('div'); this.lampo.id = 'lampo'; this.buio = el('div'); this.buio.id = 'buio'; dove.append(this.compito, this.box, this.lampo, this.buio)
-    this.compito.lastChild.onclick = () => this.lascia?.(); this.t = 0; this.scatto = 0
+    partenza.radio = () => !!this.radio || !!this.vociando; this.compito.lastChild.onclick = () => this.lascia?.(); this.t = 0; this.scatto = 0
   }
   /** Mostra (o toglie) il dialogo. tenuta: { che, k } dell'anello mentre ci si piega. */
   mostra(D, tenuta, voce, manda) {
@@ -33,10 +34,11 @@ export class Regia {
     if (D.scelta) { this.attesa.firstChild.style.setProperty('--k', (1 - D.scelta.t / D.scelta.dura).toFixed(3)); for (const b of this.s.children) { const k = tenuta?.che === b.dataset.che ? tenuta.k : 0; b.classList.toggle('tiene', k > 0); b.firstChild.style.setProperty('--k', k.toFixed(2)) } }
   }
   scrivi(r, tinta) { this.r.style.setProperty('--tinta', tinta ?? '#ffd66b'); this.r.children[0].textContent = r.nome; this.r.children[1].textContent = r.testo }
-  parla(testo, o, voce) { this.vociando = true; const n = (this.giro = (this.giro ?? 0) + 1); Promise.resolve(voce?.di(testo.replace(/[«»“”]/g, ''), o)).then(() => { if (n === this.giro) this.vociando = false }) }
+  parla(testo, o, voce) { this.voce = voce; this.vociando = true; const n = (this.giro = (this.giro ?? 0) + 1); Promise.resolve(voce?.di(testo.replace(/[«»“”]/g, ''), o)).then(() => { if (n === this.giro) this.vociando = false }) }
   /** Una frase detta mentre si scia: solo sottotitolo e voce. */
   viaRadio(C, testo, voce, dura = 2 + testo.length / 16, forza = true) {
     if (this.aperto) return
+    if (partenza.zitti) { this.dopo = [C, testo, voce, dura, forza]; return } // si sta contando: la dice dopo il «Via!»
     const chi = C.chi ?? C, interprete = chi.id
     this.radio = { t: dura }
     this.box.classList.add('su', 'radio')
@@ -44,7 +46,10 @@ export class Regia {
     this.scrivi({ nome: chi.nome, testo: parole }, chi.tinta)
     this.parla(testo, { tono: 1, ritmo: 1.05, ...chi.voce, forza, ambiente: 'radio', interprete }, voce)
   }
-  passo(dt) { this.t += dt; if (this.radio && (this.radio.t -= dt) <= 0) { this.radio = null; this.box.classList.remove('radio'); if (!this.aperto) { this.box.classList.remove('su'); this.r.children[1].textContent = this.r.children[0].textContent = '' } } }
+  passo(dt) {
+    this.t += dt; partenza.passo(dt); if (partenza.zitti && this.radio) { this.radio.t = 0; this.voce?.taglia?.() }
+    if (this.dopo && !partenza.zitti) { const q = this.dopo; this.dopo = null; this.viaRadio(...q) }
+    if (this.radio && (this.radio.t -= dt) <= 0) { this.radio = null; this.box.classList.remove('radio'); if (!this.aperto) { this.box.classList.remove('su'); this.r.children[1].textContent = this.r.children[0].textContent = '' } } }
   /** Il compito: { figura, testo, k 0..1 o null, tono: 'bene' | 'occhio' | 'male' } o null. */
   scriviCompito(q) {
     const c = this.compito, su = !!q && !this.aperto; c.classList.toggle('su', su); if (!q) { this.vecchio = null; return }
