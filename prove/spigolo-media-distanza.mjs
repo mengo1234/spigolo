@@ -81,7 +81,7 @@ try {
     const r = await p.evaluate(async () => {
       const { sc, M, G, d, F, occhio, sposta, disegna, dormi, info } = __q, C = G.corpi, gl = sc.r.getContext(), uno = new Uint8Array(4), med = (L) => +[...L].sort((a, b) => a - b)[L.length >> 1].toFixed(2), out = []
       const Q = G.percorsi, v = [...Q].sort((a, b) => b.w - a.w)[0], s0 = Math.min(200, v.lunga * .3), [x0, z0] = v.p(s0), [x1, z1] = v.p(s0 + 60), l = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / l, uz = (z1 - z0) / l, guarda = () => occhio([x0, M.altezza(x0, z0) + 4, z0], [x1, M.altezza(x1, z1) + 1, z1], 46)
-      guarda(); await sposta(x0, z0, Math.atan2(ux, -uz), 1, guarda); for (const n of G.lista) if (n.vivo) G.spegni(n); while (G.lista.length < 150) G.aggiungi('solo', G.lista.length % 12)
+      guarda(); await sposta(x0, z0, Math.atan2(ux, -uz), 1, guarda); for (const n of G.lista) if (n.vivo) G.spegni(n); while (G.lista.length < 150) G.aggiungi('solo')
       const L = G.lista.slice(0, 150); for (const [k, n] of L.entries()) { const D = 9 + 100 * (k * .618 % 1), b = D * .36 * ((k * .7548 % 1) * 2 - 1), x = x0 + ux * D - uz * b, z = z0 + uz * D + ux * b; G.parte(n, 0, 10, G.livello(n)); Object.assign(n, { vivo: true, giu: 0, vc: 8, v: 8, alto: 0, stato: 'scia', stoffa: F.corporatura(n.i, n.taglia) }); G.posa(n, x, z, k); n.g.visible = true; n.g.scale.setScalar(1); n.maglie[0].morphTargetInfluences.fill(0) }
       let cuci = 0; if (C.medie) for (const n of L) if (!n.media) { const t = performance.now(); await C.medie.lavoro; if (!n.media) await C.medie.cuoci(n); cuci += performance.now() - t }
       for (const quanti of [0, 50, 100, 150]) for (const fig of ['leggera', ...(C.medie ? ['media'] : [])]) {
