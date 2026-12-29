@@ -20,7 +20,8 @@ import { soloChiSiVede } from './folla-corta.js'
 import { Posa, manda, spegni } from './persone-ossa.js'
 import { vesti, tinteggia, dado } from './persone-guardaroba.js'
 import { fotoRicordo } from './foto-ricordo.js'
-import { adesso, pensa, rifinisci, strada } from './intenzioni.js'
+import { adesso, pensa, rifinisci, strada, passetti } from './intenzioni.js'
+import './sci-grappa.js'
 import { LanciNeve } from './neve-npc.js'
 import { OrmeGente } from './orme-gente.js'
 import { serviBoccone } from './boccone-tavola.js'
@@ -86,7 +87,7 @@ export class Via {
 const QUI = { x: 0, z: 0, g: 0 }, POSTO = {}
 
 /** I campi che la scheda di una persona può avere, già tutti pronti: così le schede hanno la stessa forma e leggerle costa meno. */
-const SCHEDA = Object.fromEntries('tavolo libere apre sul vetro x0 y0 z0 dx dz giu davanti quota centro panca fasePasto ora punto fase catena vicini alto bevi tiene obiettivo vicino mani saluto'.split(' ').map((k) => [k, undefined]))
+const SCHEDA = Object.fromEntries('tavolo libere apre sul vetro x0 y0 z0 dx dz giu davanti quota centro panca fasePasto ora punto fase catena vicini alto bevi tiene obiettivo vicino mani saluto meta primo h su asse u tieneSci'.split(' ').map((k) => [k, undefined]))
 export class Persona {
   constructor(gruppo, d, seme) {
     this.gruppo = gruppo; this.d = d; this.seme = seme; this.spec = preparaGiubbotto(vesti(d.tipo, seme, d), seme, d); this.riga = -1; this.liv = 3; this.prima = 3; this.mix = 1; this.maglie = [null, null]; this.resto = Math.random() * .1; this.dist = 1e9; this.davanti = true
@@ -308,6 +309,7 @@ export class Persone {
     HERO.x = g.eroe.x; HERO.y = g.eroe.y + 1.5; HERO.z = g.eroe.z
     if (p.saluta > 0) { p.fa_ = fa; return accogli(p, dt, HERO) }
     const calmi = !g.spaventati && !!g.gente; if (calmi) pensa(p, this.t, dt)
+    if (calmi) passetti(p, dt)
     tornaAlPosto(p, dt)
     agisce.call(this, p, dt, de)
     if (calmi) rifinisci(p, dt)

@@ -40,7 +40,7 @@ function volta(c, q, errore, dt) {
 export function tornaAlPosto(p, dt) {
   const { corpo: c, d, benvenuto: q } = p
   if (d.via || d.sul) return
-  const balla = d.fa === 'balla', meta = balla ? c.giroVoluto : d.giro ?? 0
+  const balla = d.fa === 'balla', meta = balla ? c.giroVoluto : p.m.meta ? p.m.meta.giro : (d.giro ?? 0) + (p.mente?.giraPosto ?? 0)
   if (meta === undefined) { if (q) p.benvenuto = null; return }
   const errore = angolo(meta - c.giro)
   if (q) {

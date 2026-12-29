@@ -7,7 +7,7 @@
 //   ciclo     0..1 quanto la scena di uno si ripete a intervalli fissi (autocorrelazione delle mani e della testa, 4–45 s)
 //   insieme   quanto del tempo in cui si muove ha un vicino (3 m) che fa lo stesso movimento nello stesso momento
 //   appese    quanto del tempo in cui sta fermo in piedi ha tutte e due le braccia lungo i fianchi
-//   scivola   centimetri al minuto fatti da un piede appoggiato
+//   scivola   centimetri al minuto fatti dalla suola appoggiata, misurati dove tocca (punta o tallone): la caviglia si muove anche quando il piede rotola bene
 import { writeFileSync } from 'node:fs'
 import { festa, orologio, TERRAZZE, K, vero } from './banco-festa.mjs'
 const FUORI = { paese: 'Paese', sentieri: 'Sentieri' }, quali = process.argv.slice(2).filter((q) => TERRAZZE[q] || FUORI[q]), SEC = +(process.env.SEC ?? 120), dt = 1 / 60, G = 180 / Math.PI
@@ -30,7 +30,7 @@ for (const quale of quali.length ? quali : ['stubn', 'saxner', 'kalcher']) {
       const d = dove(s.p, new Float32Array(9)); if (s.d) { const su = c.y - s.y0, v = d.map((x, k) => (x - s.d[k] + (k % 3 === 1 ? su : 0)) / dt); /* sui gradini conta dove sta davvero il corpo */ if (s.v) { let m = 0; for (let k = 0; k < 9; k += 3) m = Math.max(m, Math.hypot(v[k] - s.v[k], v[k + 1] - s.v[k + 1], v[k + 2] - s.v[k + 2]) / dt); s.strappo.push(m) } s.v = v } s.d = d; s.y0 = c.y
       if (i % 6 === 0) s.scia.push(d)
       if (!c.siede && Math.hypot(c.vx, c.vz) < .05) { s.fermo++; if (d[1] / c.k < .95 && d[4] / c.k < .95 && Math.abs(d[0]) / c.k > .21 && Math.abs(d[3]) / c.k > .21) s.appese++ }
-      if (!c.siede && !['sdraio', 'bagno'].includes(s.p.d.fa)) for (let k = 0; k < 2; k++) { const f = c.piedi[k]; P.punto(U, k ? 'R_Foot' : 'L_Foot'); const e = s.piede[k]; if (f.t >= 1 && Math.abs(f.punta) < 1 && e?.giu) { const l = Math.hypot(U.x - e.x, U.z - e.z); if (l > 2e-4) s.scivola += l } s.piede[k] = { x: U.x, z: U.z, giu: f.t >= 1 && Math.abs(f.punta) < 1 } }
+      if (!c.siede && !['sdraio', 'bagno'].includes(s.p.d.fa)) for (let k = 0; k < 2; k++) { const f = c.piedi[k], n = k ? 'R_Foot' : 'L_Foot', h = -P.L.caviglia, [av, di] = c.calzata ? c.calzata.rigida ? [.188, -.128] : [.125, -.092] : [.125, -.078]; P.punto(U, n, 0, h, av); const ax = U.x, ay = U.y, az = U.z; P.punto(U, n, 0, h, di); const e = s.piede[k]; if (f.t >= 1 && e?.giu && Math.abs(ay - e.ay) < .05) { const l = Math.min(Math.hypot(ax - e.ax, az - e.az), Math.hypot(U.x - e.x, U.z - e.z)); if (l < .3) s.scivola += l } s.piede[k] = { ax, ay, az, x: U.x, z: U.z, giu: f.t >= 1 } }
     }
   }
   for (const s of S) {

@@ -25,11 +25,14 @@ export class Scie {
     const v = o.v ?? passo / Math.max(dt, 1e-3); if (v < 0.25 || passo < 1e-4) return
     const dir = { x: Math.sin(yaw), z: Math.cos(yaw) }, corsa = { x: dx / passo, z: dz / passo }, storto = Math.abs(dir.x * corsa.z - dir.z * corsa.x), t = o.taglia ?? 1, frena = Math.max(o.frena ?? 0, storto > 0.35 ? storto : 0), c = o.curva ?? 0
     const raspa = Math.min(1, Math.max(0, storto - 0.05) * 2.6) * Math.min(1, v / 3) // gli sci non puntano dove si va: la coda scivola in fuori, il solco si allarga e la neve si ammucchia
-    O.spigolo = c; O.largo = Math.min(1, 0.55 * (o.plow ?? 0) + 0.2 * frena + 0.75 * raspa); O.rado = 1 + Math.min(1.4, Math.max(0, o.dist - 18) / 40); O.fresca = this.fresca(chi, p, x, z, dt); O.mezza = o.tavola || frena > 0.4 ? (o.tavola ? 0.12 : 0.1) + 0.7 * frena * t : undefined
+    O.spigolo = c; O.largo = Math.min(1, 0.55 * (o.plow ?? 0) + 0.2 * frena + 0.75 * raspa); O.rado = 1 + Math.min(1.4, Math.max(0, o.dist - 18) / 40); O.fresca = this.fresca(chi, p, x, z, dt); p.da_ = (p.da_ ?? 9) + passo; { const l = frena > (p.largo ? 0.22 : 0.46); if (l !== !!p.largo && p.da_ > 1.2) { p.largo = l; p.da_ = 0 } } /* due solchi o uno solo: chi sta sul filo non cambia a ogni passo */ O.mezza = o.tavola || p.largo ? (o.tavola ? 0.12 : 0.1) + 0.7 * frena * t : undefined
     if (O.mezza) { p.m = p.m ? p.m + (O.mezza - p.m) * (1 - Math.exp(-dt * 7)) : 0.16; O.mezza = p.m * Math.min(1, 0.25 + v / 2.5) } else p.m = 0 // si allarga scivolando e si stringe fermandosi, mai uno scalino
     O.forza = 1.25 / (1 + 0.15 * Math.min(4, this.passati(chi, x, z))) // chi segue nella stessa traccia la pesta un po': quanto pesa il segno sopra il segno lo decide già Tracce.gia
     const g = (0.11 + 0.16 * (o.plow ?? 0)) * t
-    this.tr.aggiungi(O.mezza ? [{ x, z }] : [{ x: x - dir.z * g, z: z + dir.x * g }, { x: x + dir.z * g, z: z - dir.x * g }], corsa, O, p)
+    // Il solco lo fa uno sci lungo, non un punto: segue i piedi con mezzo sci di ritardo, e uno scarto secco diventa una piega.
+    if (!p.ult || p.tx === undefined || Math.hypot(x - p.tx, z - p.tz) > 1.5) { p.tx = x; p.tz = z; p.dx = corsa.x; p.dz = corsa.z } else { const k = 1 - Math.exp(-passo / (0.38 * t)), ax = (x - p.tx) * k, az = (z - p.tz) * k, l = Math.hypot(ax, az); p.tx += ax; p.tz += az; if (l > 1e-5) { p.dx = ax / l; p.dz = az / l } }
+    const X = p.tx, Z = p.tz, solco = { x: p.dx, z: p.dz }
+    this.tr.aggiungi(O.mezza ? [{ x: X, z: Z }] : [{ x: X - dir.z * g, z: Z + dir.x * g }, { x: X + dir.z * g, z: Z - dir.x * g }], solco, O, p)
     // ── lo spruzzo: in curva dalla lamina di fuori, in frenata davanti a sé
     const sp = this.mondo.spruzzi; if (!sp || o.dist > SPRUZZO) { p.quota = null; return }
     const k = (qualita.ora?.particelle ?? 1) * dt * Math.min(1, v / 7) * (1 - 0.6 * o.dist / SPRUZZO), e = Math.min(1, Math.abs(c) * (0.7 + 1.1 * raspa)), lato = Math.sign(c) || 1, fx = dir.z * lato, fz = -dir.x * lato
