@@ -101,3 +101,6 @@ Limiti delle foto: il cibo sul banco è una moneta segnaposto, il riquadro nero 
 ## Giro Mac 52409419576, sulla versione ee2e9310
 189 foto guardate, sette formati, 14 segnalazioni: tutte già fra quelle corrette in 771b9588, nessun difetto nuovo. Lo schermo largo non ha segnalazioni; telefono piccolo e computer solo il contatore sotto i tasti di banco e zaino. Da confermare con le foto sul PC della versione corretta.
 Resta aperto, a giudizio di Fabio: col corpo in piedi le lastre sono grandi e coprono la testa di chi scia.
+
+## Frase lunga sotto la X (segnalato dalla trama, giro 52410759745)
+Di traverso, con le scelte, la frase sta in alto e poteva finire sotto la X. Ora lascia 78 pixel liberi per lato, in `src/segnavia.css`: su questo ramo comanda lui, `dialogo.css` non serve toccarlo. La scena `lunga` della prova accende la X e misura.
