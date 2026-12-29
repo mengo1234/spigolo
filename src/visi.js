@@ -61,7 +61,7 @@ function macchie(L, k, x, y, z) { for (const [cx, cy, lx, ly, dx, dy, dz, zm] of
 const SEMPLICI = Object.keys(T).filter((k) => !['donna', 'vecchia', 'uomo', 'occhi'].includes(k))
 /** Sposta un punto della testa a riposo. p in metri, x già positiva. d: quanto è donna, b: quanto è bambino. */
 export function scolpisciViso(p, v, d, b, testa, lato) {
-  if (v.fatto || v.ricetta && sposta(p, v.ricetta, testa, lato)) { const c = G((p[1] - 1.6) * 1000, -74, 34) * (d && !b ? d : b ? .5 : 0); p[0] -= p[0] * .085 * c; if (p[2] > 0) p[2] -= p[2] * .05 * c; return true }
+  if (v.fatto || v.ricetta && sposta(p, v.ricetta, testa, lato)) { const c = G((p[1] - 1.6) * 1000, -74, 34) * (d && !b ? d : b ? 1.4 : 0); p[0] -= p[0] * .085 * c; if (p[2] > 0) p[2] -= p[2] * .05 * c; return true }
   const x = p[0] * 1000, y = (p[1] - 1.6) * 1000, z = p[2] * 1000; if (y < -110 || y > 175) return
   O[0] = O[1] = O[2] = 0
   if (z > -20 && y > -60) {
@@ -77,6 +77,6 @@ export function scolpisciViso(p, v, d, b, testa, lato) {
       const g = b * G(x, 45, 19) * G(y, 32, 20) * S(30, 60, z); O[0] += g * 3.8; O[1] -= g * .6; O[2] += g * 4.6
       O[2] += b * G(y, 128, 26) * G(x, 0, 50) * S(50, 80, z) * 1.8; O[2] -= b * G(y, 104, 12) * G(x, 0, 60) * S(60, 85, z) * 4.5; O[0] -= x * .17 * b * G(x, 0, 30) * G(y, 17, 13) * S(85, 105, z); O[1] += b * G(x, 25, 8) * G(y, 17, 9) * S(85, 105, z) * 1.6 }
   }
-  const col = G(y, -74, 34) * (d && !b ? d : b ? .5 : 0); O[0] -= x * .085 * col; O[2] -= z * .05 * col * (z > 0 ? 1 : 0) // il collo
+  const col = G(y, -74, 34) * (d && !b ? d : b ? 1.4 : 0); O[0] -= x * .085 * col; O[2] -= z * .05 * col * (z > 0 ? 1 : 0) // il collo
   p[0] = Math.max(0, x + O[0]) / 1000; p[1] = 1.6 + (y + O[1]) / 1000; p[2] = (z + O[2]) / 1000
 }
