@@ -1,7 +1,8 @@
 // Cartina, pausa, obiettivi e pagina dello sciatore nello studio (menu.html), nei sette formati: foto e misure.  PORTA=5424 USCITE=cartella node prove/spigolo-menu.mjs prima|dopo     «prima» fotografa soltanto; «dopo» esce con 1 se trova difetti.
 import puppeteer from 'puppeteer-core'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, existsSync, copyFileSync } from 'node:fs'
 const FASE = process.argv[2] ?? 'dopo', PORTA = process.env.PORTA ?? 5410, USCITE = process.env.USCITE ?? 'prove/uscite/menu'; mkdirSync(USCITE, { recursive: true })
+for (const f of ['menu.html', 'scritte-stili.js']) { const qui = new URL(f, import.meta.url), nuova = new URL('../../prove/' + f, import.meta.url); if (!existsSync(qui) && existsSync(nuova)) copyFileSync(nuova, qui) } // sui Mac il gioco di prima sta in «prima/» e riceve solo questo file
 const VISTE = { piedi: [412, 915, 'tocco'], piccolo: [375, 667, 'tocco'], traverso: [915, 412, 'tocco'], corpo: [412, 915, 'corpo'], corpotraverso: [915, 412, 'corpo'], pc: [1280, 800, 'tasti'], largo: [2560, 1080, 'tasti'] }, SCENE = ['giro', 'casa', 'missione', 'mappa', 'scelto', 'pausa', 'pausagara', 'pausapersa', 'mio', 'armadio']
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'default'}`, '--ignore-gpu-blocklist', '--no-sandbox'] })
 let difetti = 0; const no = (t) => { difetti++; console.log('NO  ' + t) }, p = await b.newPage(); p.on('pageerror', (e) => no('errore: ' + e.message))

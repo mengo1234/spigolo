@@ -5,8 +5,8 @@ const pagina = new DOMParser().parseFromString(await (await fetch('/index.html')
 pagina.querySelectorAll('script').forEach((s) => s.remove()); document.head.append(...[...pagina.head.children].filter((e) => e.tagName === 'STYLE' || e.rel === 'stylesheet'))
 document.body.replaceChildren(...pagina.body.childNodes); Object.assign(document.body.dataset, { schermo: 'sci', vivo: '1' })
 await import('/prove/scritte-stili.js')
-const c_e = async (p) => { const r = await fetch(p, { headers: { accept: 'text/javascript' } }); return r.ok && !/html/.test(r.headers.get('content-type')) }, NUOVO = await c_e('/src/obiettivi.js?raw')
-const nuovi = NUOVO ? { ...(await import(/* @vite-ignore */ '/src/' + 'obiettivi.js')), ...(await import(/* @vite-ignore */ '/src/' + 'pagina-mia.js')) } : null; if (NUOVO) await import(/* @vite-ignore */ '/src/' + 'menu.css')
+const SRC = location.origin + '/src/', c_e = async (p) => { const r = await fetch(p, { headers: { accept: 'text/javascript' } }); return r.ok && !/html/.test(r.headers.get('content-type')) }, NUOVO = await c_e('/src/obiettivi.js?raw')
+const nuovi = NUOVO ? { ...(await import(/* @vite-ignore */ SRC + 'obiettivi.js')), ...(await import(/* @vite-ignore */ SRC + 'pagina-mia.js')) } : null; if (NUOVO) await import(/* @vite-ignore */ SRC + 'menu.css')
 const { Schermo } = await import('/src/telefono-vista.js'), { Mappa } = await import('/src/libero.js'), { scaricaRacines, Piste } = await import('/src/aperto.js'), { Progressi, ARMADIO } = await import('/src/progressi.js'), { figurina } = await import('/src/figurine.js'), { figuraScelta } = await import('/src/figure.js'), { Comandi } = await import('/src/comandi.js'), { MISSIONI } = await import('/src/storia.js').then((m) => (m.MISSIONI ? m : import('/src/trama.js'))).catch(() => ({ MISSIONI: [] }))
 const $ = (q) => document.querySelector(q), sci = $('#sci'), ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`
 const io = { monete: 249, record: {}, pratico: true, trama: { fatte: {}, gente: {} } }, pro = new Progressi(io, () => {}); pro.p.tot.km = 14; pro.p.miei.push('ghiaccio')
@@ -15,7 +15,7 @@ const comandi = new Comandi({ dove: sci, stato: () => 'gioca', che() {} })
 const D = await scaricaRacines(), M = D.M, B = M.bosco, piste = new Piste(M.piste)
 const mondo = { M, q: D.vicino, piste, impianti: M.impianti, bosco: (x, z, h, m) => (m > -6 ? 0 : (D.bosco[Math.round((z - B.z0) / B.passo) * B.w + Math.round((x - B.x0) / B.passo)] ?? 0) / 255) }
 const mappa = new Mappa(mondo); await mappa.pronta
-const io_ = [40, 520], rotta = 0.4, L0 = M.impianti.find((i) => /Rinneralm/.test(i.nome)) ?? M.impianti[2], strada = { imp: L0, lunga: 1320, punti: [[60, 300], [120, 60], [220, -220], [L0.valle[0], L0.valle[1]]] }
+const io_ = [40, 520], rotta = 0.4, L0 = M.impianti.find((i) => /Rinneralm/.test(i.nome)) ?? M.impianti[2], strada = { imp: L0, lunga: 1320, punti: piste.lista.filter((q) => q.p.length > 6).map((q) => q.p).sort((a, b) => Math.min(...a.map((q) => Math.hypot(q[0] - 40, q[1] - 520))) - Math.min(...b.map((q) => Math.hypot(q[0] - 40, q[1] - 520))))[0].filter((_, i) => i % 2 === 0) }
 let ora = null
 const adesso = () => nuovi.obiettivi({ ora, meta: { nome: strada.imp.nome, figura: 'impianto', lunga: strada.lunga }, sfida: pro.sfida(), disegna: figuraScelta })
 const puntini = (c, P, s) => { c.save(); c.lineCap = c.lineJoin = 'round'; for (const [col, l] of [['#0f151f', s * 1.5], ['#ffc531', s]]) { c.strokeStyle = col; c.lineWidth = l; c.setLineDash([0.1, s * 1.9]); c.beginPath(); c.moveTo(...P(io_)); for (const q of strada.punti) c.lineTo(...P(q)); c.stroke() } c.restore() }
@@ -25,7 +25,7 @@ const posti = () => ({
 const tel = new Schermo({ io, dove: $('#telefono'), gioco: { posti, missioni: MISSIONI, avviso() {}, suono: { nota() {} }, salva() {}, riprendi() {}, sfida: () => pro.sfida(), dove: () => 'Pista', pausa() {}, storia: () => ({ ...io.trama, cerca: {} }), ricorda() {}, inquadra() {},
   obiettivi: nuovi ? adesso : undefined,
   piccola: (t) => { if (!nuovi) return mappa.piccola(t, ...io_, rotta); const L = t.width, c = t.getContext('2d'), [a, b] = mappa.P(io_); c.setTransform(L / 480, 0, 0, L / 480, 0, 0); mappa.piccola({ width: 480, height: 480, nitida: L / 480, getContext: () => c }, ...io_, rotta); puntini(c, (q) => { const [u, v] = mappa.P(q); return [240 + (u - a) * 3, 240 + (v - b) * 3] }, 9); mappa.freccia(c, 240, 240, rotta, 32); c.setTransform(1, 0, 0, 1, 0, 0) },
-  grande: (t) => { mappa.grande(t, ...io_, rotta); if (nuovi) { const c = t.getContext('2d'), k = Math.min(devicePixelRatio, 2); puntini(c, mappa.schermo, 5 * k); mappa.freccia(c, ...mappa.schermo(io_), rotta, 15 * k) } return mappa.schermo } } })
+  grande: (t, scelto) => { if (nuovi) { mappa.via = (c, k) => puntini(c, mappa.schermo, 5 * k); mappa.scelto = scelto?.p ? scelto : null } mappa.grande(t, ...io_, rotta); return mappa.schermo } } })
 Object.assign(tel.T, { h: 10.3, campo: 4, segnale: 4 }); tel.T.T.batt = 78; tel.T.previsto = { nome: 'velato', gradi: -2, quota: 1800, h: 10, vento: 0.7 }
 mappa.piccola($('#minimappa'), ...io_, rotta)
 const fermo = document.createElement('style'); fermo.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}body{background:linear-gradient(#5f93cf,#cfe3f4 34%,#f7fafd 36%,#dbe7f3 70%,#b9cde3)!important}#pista,#attesa{display:none!important}'; document.head.append(fermo)

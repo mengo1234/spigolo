@@ -7,7 +7,7 @@ const pulito = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;',
 export const striscia = ({ figura, disegno, sotto = '', nome, conto = '', k = null, tono = '' }) => `<div class="ob ${tono}">${disegno ?? ico(figura)}<span>${sotto ? `<small>${pulito(sotto)}</small>` : ''}${pulito(nome)}</span>${conto === '' ? '' : `<b>${pulito(conto)}</b>`}${k == null ? '' : `<i style="--k:${Math.min(1, Math.max(0, k)).toFixed(3)}"></i>`}</div>`
 
 /** Un traguardo o la sfida del giorno: { figura, nome, n, fino }. */
-export const daTraguardo = (t, fatto, sotto = '', tono = '') => ({ figura: fatto ? 'coppa' : t.figura, sotto, nome: t.nome, conto: fatto ? '✓' : t.fino > 1 ? `${virgola(t.n)}/${virgola(t.fino)}` : '', k: fatto ? null : t.n / t.fino, tono: fatto ? 'bene' : tono })
+export const daTraguardo = (t, fatto, sotto = '', tono = '') => ({ figura: fatto ? 'coppa' : t.figura, sotto, nome: t.nome, conto: fatto ? '✓' : t.fino > 1 ? `${virgola(t.n)}/${virgola(t.fino)}` : '', k: fatto || t.fino <= 1 ? null : t.n / t.fino, tono: fatto ? 'bene' : tono })
 export const daSfida = (s) => daTraguardo(s, s.fatta, s.fatta ? 'Sfida di oggi fatta' : 'Sfida di oggi', 'oro')
 
 export const strada = (m) => (m > 995 ? `${virgola((m / 1000).toFixed(1))} km` : `${Math.max(10, Math.round(m / 10) * 10)} m`)
