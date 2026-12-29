@@ -12,7 +12,7 @@ const MISURE = { telefono: [412, 915], steso: [915, 412], computer: [1280, 800] 
 const SCENE = {
   'toni-proposta': { d: 'lama', riga: 0 }, valanga: { m: 'ladro', tipo: 'valanga', s: 110 },
   'ilse-proposta': { d: 'timbro', riga: 0 }, 'ilse-scelta': { d: 'timbro', scelta: 1 }, ronda: { m: 'timbro', tipo: 'ronda', s: 75 }, 'bomba-parla': { m: 'timbro', scena: 1, di: 'bomba' },
-  ascolto: { m: 'ronzio', tipo: 'ascolto', s: 60 }, 'thea-incontro': { m: 'ronzio', scena: 2, riga: 0 }, fianco: { m: 'fianco', tipo: 'fianco', s: 120 }, 'kassian-zaino': { m: 'fianco', scena: 2, scelta: 1 },
+  ascolto: { m: 'ronzio', tipo: 'ascolto', s: 60 }, 'thea-incontro': { m: 'ronzio', scena: 2, riga: 0 }, fianco: { m: 'fianco', tipo: 'fianco', s: 120 }, 'fianco-aspetta': { m: 'fianco', tipo: 'fianco', s: 120, fermati: 5 }, 'kassian-zaino': { m: 'fianco', scena: 2, scelta: 1 },
   'nastro-scelta': { m: 'nastro', scena: 0, scelta: 1 }, leggero: { m: 'nastro', tipo: 'leggero', s: 120, nastro: 1 }, fuga: { m: 'nastro', tipo: 'fuga', s: 90, nastro: 0 }, 'ilse-firma': { m: 'nastro', scena: 4, nastro: 1, riga: 5 },
   'mondo-loris': { chi: 'loris', nastro: 0 }, 'mondo-thea': { chi: 'thea', nastro: 1 }, 'loris-saluto': { chi: 'loris', nastro: 0, parla: 1 },
   'giacca-scelta': { m: 'giacca', scena: 1, scelta: 1 }, filo: { m: 'giacca', tipo: 'filo', s: 130 }, 'guardie-buio': { m: 'ufficio', tipo: 'passaggio', s: 112 }, 'thea-ottobre': { m: 'ufficio', scena: 2, riga: 3 },
@@ -46,7 +46,7 @@ async function apri() {
       if (C.d) { vai(g); passo(fermo()); H.proponi(g); ok = battute(C) }
       else if (C.m) {
         const i = C.scena ?? g.M.tappe.findIndex((t) => t.tipo === C.tipo); vai(g); passo(fermo()); T.ora = { id, tappa: i, s: 300, arrivo: null }; H.storia.parte(g, i)
-        if (C.tipo) { const da = H.storia.ora.t.s; for (let n = 0; n < 60 * 90 && H.storia.ora?.t && H.storia.ora.t.s - da < C.s; n++) passo(sciatore(H, S, true)); ok = !!H.storia.ora?.t } else { if (C.fine) H.dialogo = null, H.dopo = null, H.storia.finale(C.fine); ok = battute(C) }
+        if (C.tipo) { const da = H.storia.ora.t.s; for (let n = 0; n < 60 * 90 && H.storia.ora?.t && H.storia.ora.t.s - da < C.s; n++) passo(sciatore(H, S, true)); for (let n = 0; n < 60 * (C.fermati ?? 0); n++) { d.trattieni = true; d.v = 0; passo({ ...fermo(), lato: 0 }) } ok = !!H.storia.ora?.t } else { if (C.fine) H.dialogo = null, H.dopo = null, H.storia.finale(C.fine); ok = battute(C) }
       } else { const q = H.storia.presenze().find((p) => p.Q.chi === C.chi); vai({ x: q.x, z: q.z, tx: q.cose[0].tx, tz: q.cose[0].tz }, C.parla ? 5 : 16); for (let n = 0; n < 60; n++) { d.trattieni = true; d.v = 0; passo({ ...fermo(), lato: 0 }) } // di traverso si girerebbe, e nella foto non ci sarebbe nessuno
         if (C.parla) { H.salutaPresenza(); ok = battute({ riga: 0 }) } }
       const t = H.storia.ora?.t; return { ok, riga: H.dialogo?.riga?.testo, scelte: H.dialogo?.scelta?.opzioni.map((o) => o.parole), compito: t?.compito?.()?.testo, a: t && Math.round(t.s), dove: [d.x, d.z].map((v) => +v.toFixed(1)), chi: H.tutte().filter((c) => Math.hypot(c.x - d.x, c.z - d.z) < 60).map((c) => c.chi.id) }
