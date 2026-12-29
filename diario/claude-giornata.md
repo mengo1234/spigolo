@@ -61,3 +61,10 @@ In più, misurato: **chi entra nella sala rispunta subito fuori.** Nel paese del
 - Se la gente scappa, l'attrezzo in mano sparisce invece di cadere.
 - I camerieri ci sono solo nelle tre terrazze di `terrazza.js`; negli altri rifugi i tavoli seguono le ore ma nessuno serve.
 - `prove/prossimita-folla.mjs`: il limite di 1 ms con 64 persone addosso è sul filo (1,001 e 1,283 ms in due giri sul PC, con altre prove accese nel secondo). Il codice della prossimità non è cambiato.
+
+## Visto nello studio, 29 dicembre (Mac 52510690383, codice 27144c09; cameriere anche sul PC)
+
+- **Bene:** l'abbraccio si vede tutto, la lite si legge, l'oste apre la lavagna, allo Stub'n il boccale arriva sul tavolo, Toni cambia mano.
+- **Corretto dopo, da rivedere nello studio:** il cameriere passava nello schienale (ora serve dalla testata; chi siede in mezzo non viene servito); la gente davanti all'oste si ammucchiava, corpi uno dentro l'altro (`discosta()` in `gente-paese.js`, tre posti per leggere la lavagna, l'oste di fianco); lo spalatore si fermava addosso a chi si abbraccia; la mano di Toni entrava nella giacca; Bomba muoveva solo le braccia.
+- Coppie più vicine di 45 cm, in media per istante, prima e dopo: alle 12:24 1,31 e 0,09; alle 10 0,27 e 0,08; alle 14:36 0,34 e 0,08; alle 16:36 0,59 e 0,09.
+- Restano: gli sci in spalla possono ancora toccare chi passa vicino; il volto cambia quando arriva il modello fine (visto nello studio, non controllato in partita).
