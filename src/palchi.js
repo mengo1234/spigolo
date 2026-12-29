@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import { perLivello } from './qualita.js'
 import { ARIA_VIVA } from './spruzzi.js'
 import { nudo, potato } from './boschetto.js'
+import { branche } from './latifoglia.js'
 
 /** alberi: quanti si muovono coi conti veri nello stesso momento; altri: metri entro cui contano anche gli altri che passano. */
 export const PALCHI = { alberi: 14, altri: 45 }
@@ -46,9 +47,9 @@ export function passaFraIRami(chi, x, y, z, dist) { if (adesso && dist < PALCHI.
 export class Palchi {
   constructor(carico) { adesso = this; this.C = carico; this.posti = Array.from({ length: POSTI }, () => null); this.corpi = new Map(); this.celle = new Map(); this.t = 0; this.fila = 0; this.forme = [] }
   /** I rami di una specie, coi punti già pronti: raggio, angolo, altezza (in altezze d'albero). */
-  forma(tipo) {
-    if (this.forme[tipo]) return this.forme[tipo]; const C = this.C, st = tipo === C.TIPI ? C.stampi[C.TIPI * 2] : C.stampi[tipo], P = st?.geometry.userData.palchi; if (!P?.length) return null
-    return this.forme[tipo] = P.map((p) => p && { i: p.i, num: p.num ?? 0, a: p.a, L: p.L, y: p.y, punti: U.map((u) => { const [x, y, z] = p.P(u); return [Math.hypot(x, z), Math.atan2(z, x), y, Math.min(1.2, (x * Math.cos(p.a) + z * Math.sin(p.a)) / p.L)] }) }).filter(Boolean)
+  forma(tipo, scheletro = 0) {
+    const quale = tipo + 100 * scheletro; if (this.forme[quale]) return this.forme[quale]; const C = this.C, st = tipo === C.TIPI ? C.stampi[C.TIPI * 2] : C.stampi[tipo], P = st?.geometry.userData.palchi; if (!P?.length) return null
+    return this.forme[quale] = (scheletro ? branche(scheletro, P) : P).map((p) => p && { i: p.i, num: p.num ?? 0, a: p.a, L: p.L, y: p.y, punti: U.map((u) => { const [x, y, z] = p.P(u); return [Math.hypot(x, z), Math.atan2(z, x), y, Math.min(1.2, (x * Math.cos(p.a) + z * Math.sin(p.a)) / p.L)] }) }).filter(Boolean)
   }
   /** Qualcuno è qui adesso. alto: fin dove arriva sopra i piedi. Il verso e la velocità li trova da solo. */
   corpo(chi, x, y, z, raggio = 0.30, alto = 1.75) { let b = this.corpi.get(chi); if (!b) this.corpi.set(chi, b = { x, y, z, px: x, pz: z, vx: 0, vz: 0, chi }); b.x = x; b.y = y; b.z = z; b.R = raggio; b.alto = alto; b.visto = this.t; return b }
@@ -60,9 +61,9 @@ export class Palchi {
   /** Dà un posto all'albero s: da lì in poi i suoi rami sono molle vere. */
   prendi(s) {
     if (s.posto) return s.posto; let k = 0, calmo = 1e9; for (let i = 1; i <= Math.min(PALCHI.alberi, POSTI - 1); i++) { const q = this.posti[i]; if (!q) { k = i; break } if (!q.dentro && q.moto < calmo) { calmo = q.moto; k = i } } if (!k || (this.posti[k] && calmo > 0.25)) return 0
-    if (this.posti[k]) this.lascia(k); const F = this.forma(s.tipo); if (!F) return 0; const b = this.C.B.vicini[0], o = s.io * PASSO, largo = Math.hypot(b[o], b[o + 2]) || s.h
-    const h = [[0.129898, 0.78233], [0.39346, 0.11135], [0.73156, 0.52235]].map(([u, v]) => { const n = Math.sin(s.x * u + s.z * v) * 437.585; return (n - Math.floor(n)) * G2 }), latifoglia = b[o + 20] < 0, sua = s.h > 5 // la sagoma di quest'albero: gli stessi conti dello shader (src/alberi.js)
-    const n = nudo(b[o + 22]), rami = F.filter((f) => !potato(f.y * s.h, f.a, n)).map((f) => ({ f, g: 0, s: 0, vg: 0, vs: 0, libero: 0, tocco: 0, P: f.punti.map(([r, a, y, q]) => { const m = sua ? 1 + profilo(y, h[0], latifoglia) + 0.07 * Math.sin(y * 13 + h[1]) : 1, w = sua ? 0.045 * y * y : 0, x = Math.cos(a) * r * m + Math.cos(h[1]) * w, z = Math.sin(a) * r * m + Math.sin(h[1]) * w; return [Math.hypot(x, z) * largo, Math.atan2(z, x) - s.giro, (y + (sua ? y * 0.055 * Math.sin(y * 6 + h[2]) : 0)) * s.h, 0.45 + 0.55 * q] }), om: G2 * (1.0 + 0.6 * ((f.i * 0.618) % 1)) * limita(1.5 / Math.sqrt(Math.max(0.1, f.L * largo)), 0.8, 2.4), L: f.L * largo }))
+    if (this.posti[k]) this.lascia(k); const b = this.C.B.vicini[0], o = s.io * PASSO, F = this.forma(s.tipo, Math.max(0, Math.floor((b[o + 23] + 4) / 8) - 1)); if (!F) return 0; const largo = Math.hypot(b[o], b[o + 2]) || s.h
+    const h = [[0.129898, 0.78233], [0.39346, 0.11135], [0.73156, 0.52235]].map(([u, v]) => { const n = Math.sin(s.x * u + s.z * v) * 437.585; return (n - Math.floor(n)) * G2 }), sua = s.h > 5 // la sagoma di quest'albero: gli stessi conti dello shader (src/alberi.js)
+    const n = nudo(b[o + 22]), rami = F.filter((f) => !potato(f.y * s.h, f.a, n)).map((f) => ({ f, g: 0, s: 0, vg: 0, vs: 0, libero: 0, tocco: 0, P: f.punti.map(([r, a, y, q]) => { const m = sua ? 1 + profilo(y, h[0]) + 0.07 * Math.sin(y * 13 + h[1]) : 1, w = sua ? 0.045 * y * y : 0, x = Math.cos(a) * r * m + Math.cos(h[1]) * w, z = Math.sin(a) * r * m + Math.sin(h[1]) * w; return [Math.hypot(x, z) * largo, Math.atan2(z, x) - s.giro, (y + (sua ? y * 0.055 * Math.sin(y * 6 + h[2]) : 0)) * s.h, 0.45 + 0.55 * q] }), om: G2 * (1.0 + 0.6 * ((f.i * 0.618) % 1)) * limita(1.5 / Math.sqrt(Math.max(0.1, f.L * largo)), 0.8, 2.4), L: f.L * largo }))
     this.posti[k] = { s, rami, k, moto: 1, dentro: true, q: s.q.slice(), quieto: 0 }; s.posto = k; s.cambiato = true; return k
   }
   lascia(k) { const p = this.posti[k]; if (!p) return; p.s.posto = 0; p.s.cambiato = true; this.posti[k] = null; VENTO_ALBERI.uPalchi.value.image.data.fill(0, k * TANTI * 4, (k + 1) * TANTI * 4); VENTO_ALBERI.uPalchi.value.needsUpdate = true }
@@ -79,7 +80,7 @@ export class Palchi {
       if (b.visto < t - 0.3 || b.visto > t + 1) { this.corpi.delete(k); continue }
       const mx = b.x - b.px, mz = b.z - b.pz, m = Math.hypot(mx, mz), v = dt > 0 ? m / dt : 0; b.vx = v < 45 ? mx / (dt || 1) : 0; b.vz = v < 45 ? mz / (dt || 1) : 0; b.v = v < 45 ? v : 0; b.daX = v < 45 ? b.px : b.x; b.daZ = v < 45 ? b.pz : b.z; b.px = b.x; b.pz = b.z
       const I = Math.floor(b.x / 6), J = Math.floor(b.z / 6), a = this.C.B.vicini[0]; for (let i = I - 1; i <= I + 1; i++) for (let j = J - 1; j <= J + 1; j++) for (const o of this.celle.get(i * 65536 + j) ?? []) {
-        const h = a[o + 5], su = (b.y + b.alto * 0.5 - a[o + 13]) / h; if (su > 1.05 || su < -0.4) continue; const tipo = a[o + 16], dx = a[o + 17] - b.x, dz = a[o + 18] - b.z, R = Math.min(5.5, h * (tipo === this.C.TIPI ? 0.42 : tipo === 4 ? 0.31 : tipo === 3 ? 0.23 : 0.30)) + b.R; if (dx * dx + dz * dz > R * R) continue
+        const h = a[o + 5], su = (b.y + b.alto * 0.5 - a[o + 13]) / h; if (su > 1.05 || su < -0.4) continue; const tipo = a[o + 16], dx = a[o + 17] - b.x, dz = a[o + 18] - b.z, R = Math.min(5.5, h * (tipo === this.C.TIPI ? 0.42 : tipo === 4 ? 0.31 : tipo === 3 ? 0.23 : tipo === 5 ? 0.38 : 0.30)) + b.R; if (dx * dx + dz * dz > R * R) continue
         const io = o / PASSO; if (this.C.conStato[io]?.c) continue; const s = this.C.scheda(o); if (s.rotto) continue; const k = this.prendi(s); if (k) { const p = this.posti[k]; p.dentro = true; (p.chi ??= []).push(b) } }
     }
     let scritto = false

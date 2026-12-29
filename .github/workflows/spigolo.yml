@@ -1,5 +1,5 @@
-# I giri Mac delle chat Claude: partono solo dai rami claude/spigolo-mac-*, quando cambia prove/spigolo-mac.txt («<hash di prima> <tema> <confronto|dopo|tutto|node>», terza riga le prove di node).
-# confronto: solo immagini e misure, per correggere in fretta. tutto: anche avventura, fiato, comandi, salite e build, prima della consegna. dopo: solo il lavoro nuovo. node: prove senza browser, su Linux. Si lanciano con strumenti/giro-mac.sh.
+# I giri Mac delle chat Claude: partono solo dai rami claude/spigolo-mac-*, quando cambia prove/spigolo-mac.txt («<hash di prima> <tema> <confronto|tutto>»).
+# confronto: solo immagini e misure, per correggere in fretta. tutto: anche avventura, fiato, comandi, salite e build, prima della consegna. Li lancia solo la regia, con strumenti/giro-mac.sh.
 name: Spigolo Claude su Mac
 run-name: Claude ${{ github.event.head_commit.message }}
 on:
@@ -11,44 +11,18 @@ permissions:
 jobs:
   scelta:
     runs-on: ubuntu-latest
-    outputs: { prove: "${{ steps.s.outputs.prove }}", modo: "${{ steps.s.outputs.modo }}" }
+    outputs: { prove: "${{ steps.s.outputs.prove }}" }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - id: s
         run: |
           read -r _ _ modo < prove/spigolo-mac.txt
-          [[ "$modo" =~ ^(confronto|dopo|tutto|node)$ ]]
-          echo "modo=$modo" >> "$GITHUB_OUTPUT"
-          if [[ "$modo" == node ]]; then
-            riga=$(sed -n 3p prove/spigolo-mac.txt); [[ "$riga" =~ ^[a-z0-9:\ -]+$ ]]
-            echo "prove=$(jq -cn --arg r "$riga" '$r|split(" ")')"
-          elif [[ "$modo" == tutto ]]; then echo 'prove=["confronto","avventura","comandi"]'
-          else echo 'prove=["confronto"]'; fi >> "$GITHUB_OUTPUT"
-  node:
-    needs: scelta
-    if: needs.scelta.outputs.modo == 'node'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        prova: "${{ fromJSON(needs.scelta.outputs.prove) }}"
-    env: { PROVA: "${{ matrix.prova }}" }
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0, persist-credentials: false }
-      - uses: actions/setup-node@v4
-        with: { node-version: 24 }
-      - run: npm ci --no-audit --no-fund
-      - run: |
-          argomento=; [[ "$PROVA" == *:* ]] && argomento=${PROVA#*:}
-          node "prove/${PROVA%%:*}.mjs" ${argomento:+"$argomento"}
+          if [[ "$modo" == confronto ]]; then echo 'prove=["confronto"]'; else echo 'prove=["confronto","avventura","comandi"]'; fi >> "$GITHUB_OUTPUT"
   prova:
     needs: scelta
-    if: needs.scelta.outputs.modo != 'node'
     runs-on: macos-latest
-    timeout-minutes: 170
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -71,23 +45,21 @@ jobs:
         with: { node-version: 24 }
       - id: base
         run: |
-          read -r base tema modo < prove/spigolo-mac.txt
+          read -r base tema _ < prove/spigolo-mac.txt
           [[ "$base" =~ ^[0-9a-f]{40}$ && "$tema" =~ ^[a-z-]+$ ]]
           echo "sha=$base" >> "$GITHUB_OUTPUT"
           echo "TEMA=$tema" >> "$GITHUB_ENV"
-          if [[ "$modo" == dopo ]]; then echo "VERSIONI=dopo"; else echo "VERSIONI=prima dopo"; fi >> "$GITHUB_ENV"
           npm ci --no-audit --no-fund
           mkdir -p "$USCITE"
       - if: matrix.prova == 'confronto'
         uses: actions/checkout@v4
         with: { ref: "${{ steps.base.outputs.sha }}", path: prima, persist-credentials: false }
       - if: matrix.prova == 'confronto'
-        timeout-minutes: 150 # scade prima il passo del lavoro: le foto già fatte si salvano lo stesso
         run: |
           ln -s "$PWD/node_modules" prima/node_modules
           cp prove/spigolo-*.mjs prima/prove/
           esito=0
-          for versione in $VERSIONI; do
+          for versione in prima dopo; do
             cartella=.; [[ "$versione" == prima ]] && cartella=prima
             (cd "$cartella" && exec node node_modules/vite/bin/vite.js --port "$PORTA" --strictPort) > "$USCITE/vite-$versione.log" 2>&1 &
             pid=$!

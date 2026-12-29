@@ -1,6 +1,7 @@
 // I trick con le levette. In volo la sinistra ti avvita; il tasto dei trick con una direzione è la presa. Si va avanti a mescolarli
 // finché c'è aria: conta quello che hai tenuto davvero e i giri chiusi. Chi tocca la neve ancora in presa, o a metà giro, la paga.
 import { cadi } from './caduta.js'
+import { dolce } from './volo-corpo.js'
 import { figura, LENTO, quanti, SALVO } from './trick-tasti.js'
 
 const TAU = Math.PI * 2, giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)), DIREZIONI = { razzo: [0, 1], grab: [0, 0], aereo: [-1, 0], stella: [1, 0], giro: null }
@@ -23,6 +24,7 @@ export function passoLeva(T, dt, d, m, avanti, lista) {
   if (T.idea && ((T.ideaT += dt) > 4 || d.aria > 0.25)) T.carta.classList.remove('su')
   if (C?.pronta && !d.aria && (T.ideaT = (T.ideaT ?? 0) + dt) > 4) C.via() // girato al largo
   const M = m?.trick ?? { giu: false, x: 0, y: 0 }
+  if (!d.aria && d.attrezzo === 'tavola' && !q) d.nollie = (m?.basso ?? 0) > 0.5 // peso avanti allo stacco: si salta dalla punta. Solo da vedere
   if (d.aria && !q) q = d.trick = { t: lista[0], libera: true, fase: 'aria', fatto: false, aria: 0, giu: 0, angolo: 0, w: 0, figure: [], sbanda: 0, latoS: 1, prese: [], tenuta: 0, rotta0: d.rotta, gira: 0 }
   if (!q?.libera) return e
   if (d.aria) {
@@ -30,7 +32,7 @@ export function passoLeva(T, dt, d, m, avanti, lista) {
     const x = m?.avvita ?? 0, tocca = tempo(d)
     if (C && !zitta) e = premuti(C, q, d, dt, tocca, lista) ?? e; if (C?.impegnata && tocca > 0.12) T.lento = LENTO
     if (d.attrezzo === 'tavola') { q.gira += giro(d.rotta - (q.prima ?? d.rotta)); q.prima = d.rotta } else { // gli sci girano solo in aria: la strada resta quella
-      q.w += (x * 7.2 * Math.min(1, q.aria / 0.16) - q.w) * (1 - Math.exp(-dt * 10))
+      q.w += (x * 7.2 * stretto(q, tocca) * Math.min(1, q.aria / 0.16) - q.w) * (1 - Math.exp(-dt * 10))
       if (Math.abs(x) < 0.25 && Math.abs(q.angolo) > 0.05) { const manca = Math.round(q.angolo / TAU) * TAU - q.angolo; if (Math.abs(manca) < 2) q.w += (manca * 7 - q.w) * (1 - Math.exp(-dt * 14)) } // mollata la leva si finisce il giro e ci si raddrizza
       q.angolo += q.w * dt; q.gira = q.angolo
     }
@@ -41,18 +43,20 @@ export function passoLeva(T, dt, d, m, avanti, lista) {
   // ── a terra: si fanno i conti una volta sola
   if (!q.chiuso) {
     q.chiuso = true; const lunga = q.aria, storto = d.attrezzo === 'tavola' ? 0 : Math.abs(giro(q.angolo)), n = quarti(q, d), T2 = q.prese.length || n
-    if (lunga > 0.5 && storto > 1.75) { T.togli(d); cadi(d, 'trick'); return { tipo: 'mancato' } }
+    if (lunga > 0.5 && storto > 1.75) { T.togli(d); d.giroResto = giro(q.angolo); cadi(d, 'trick'); return { tipo: 'mancato' } }
     const R = C?.impegnata ? C.chiudi() : (C?.via(), null) // i conti dei tasti: di poco si barcolla, di più si cade, di tanto si vola via
-    if (R) { const grave = R.grave; if (grave > SALVO) { T.togli(d); cadi(d, 'trick', q.latoS, grave * (1 - 0.35 * (d.aiuto ?? 0))); return { tipo: 'mancato', grave } } if (grave > 0) { d.v *= 1 - 0.5 * grave; d.sbando = 0.9; d.scossa = Math.min(1, (d.scossa ?? 0) + 0.6); q.sbanda = Math.max(q.sbanda, 0.7) } q.fatto = false
+    if (R) { const grave = R.grave; if (grave > SALVO) { T.togli(d); d.giroResto = giro(q.angolo); cadi(d, 'trick', q.latoS, grave * (1 - 0.35 * (d.aiuto ?? 0))); return { tipo: 'mancato', grave } } if (grave > 0) { d.v *= 1 - 0.5 * grave; d.sbando = 0.9; d.scossa = Math.min(1, (d.scossa ?? 0) + 0.6); q.sbanda = Math.max(q.sbanda, 0.7) } q.fatto = false
       q.angolo = q.resto = giro(q.angolo); T.idea = null; if (R.giusti) { const P = R.figure.map((v) => figura(lista, v)); q.prese = P; return { tipo: 'fatto', perfetto: !R.grave, t: { id: P[0].id, nome: nome(q, d) }, tutti: [...new Set([...P.map((t) => t.id), ...(n ? ['giro'] : [])])], premio: 5 * (R.giusti + n * (d.attrezzo === 'tavola' ? 1 : 2)) * (R.grave ? 1 : 2) } } return e }
-    if (M.giu && q.fatto && lunga > 0.7) { if (lunga > 1.05 && (d.aiuto ?? 0) < 0.5) { T.togli(d); cadi(d, 'trick'); return { tipo: 'mancato' } } d.v *= 0.7; d.sbando = 0.8 } else if (storto > 0.7) { d.v *= 0.82; d.sbando = 0.7 }
+    if (M.giu && q.fatto && lunga > 0.7) { if (lunga > 1.05 && (d.aiuto ?? 0) < 0.5) { T.togli(d); d.giroResto = giro(q.angolo); cadi(d, 'trick'); return { tipo: 'mancato' } } d.v *= 0.7; d.sbando = 0.8 } else if (storto > 0.7) { d.v *= 0.82; d.sbando = 0.7 }
     q.resto = giro(q.angolo); q.fatto = false
     if (T2 && lunga > 0.3) { const doppio = q.prese.includes(T.idea) ? 2 : 1; e = { tipo: 'fatto', t: { id: n && !q.prese.length ? 'giro' : q.prese[0].id, nome: nome(q, d) }, tutti: [...new Set([...q.prese.map((t) => t.id), ...(n ? ['giro'] : [])])], premio: 5 * (q.prese.length + n * (d.attrezzo === 'tavola' ? 1 : 2)) * doppio, doppio: doppio > 1 } }
     T.idea = null
   }
-  sfuma(q, dt); q.angolo = q.resto * Math.max(0, 1 - (q.giu += dt) / 0.2); if (q.giu > 0.24) T.togli(d) // l'ultimo pezzo di giro lo riprendono gli sci sulla neve
+  sfuma(q, dt); q.angolo = q.resto * (1 - dolce(0, 0.23, q.giu += dt)); if (q.giu > 0.24) T.togli(d) // l'ultimo pezzo di giro lo riprendono gli sci sulla neve
   return e
 }
+/** Raccolti si gira più svelti, aperti più piano: in media il giro resta quello di prima. */
+const stretto = (q, tocca) => 0.88 + 0.26 * dolce(0.12, 0.38, q.aria) * dolce(0.1, 0.4, tocca)
 /** I tasti a schermo durante il volo: quando partono, quelli premuti, quanto tempo resta. */
 function premuti(C, q, d, dt, tocca, lista) {
   const tutto = q.aria + tocca; if (!C.vive && !q.senza) { const n = quanti(tutto); if (n) { C.parti(n); q.tutto = tutto } else if (q.aria > 0.22) { q.senza = true; C.via() } } // il volo si misura nei primi istanti: dopo non si aggiunge più niente
@@ -66,7 +70,7 @@ export const piuForte = (L) => { let m = null; for (const f of L ?? []) if (f.t.
 /** Le figure sfumano una nell'altra, lo sbandamento passa (mai del tutto, se hai sbagliato). */
 function sfuma(q, dt) {
   if (q.fatto && !q.giu && !q.figure.some((f) => f.t === q.t)) q.figure.push({ t: q.t, k: 0 })
-  for (const f of q.figure) f.k = Math.min(1, Math.max(0, f.k + (q.fatto && f.t === q.t && !q.giu ? dt / 0.17 : -dt / 0.15))); q.figure = q.figure.filter((f) => f.k > 0 || (f.t === q.t && q.fatto)); q.sbanda = Math.max(q.giu ? 0 : 0.22 * Math.min(3, q.sbagli ?? 0) / 3, q.sbanda - dt * 1.5)
+  for (const f of q.figure) { f.eta = (f.eta ?? 0) + dt; f.k = Math.min(1, Math.max(0, f.k + (q.fatto && f.t === q.t && !q.giu ? dt / 0.17 : -dt / 0.15))) } q.figure = q.figure.filter((f) => f.k > 0 || (f.t === q.t && q.fatto)); q.sbanda = Math.max(q.giu ? 0 : 0.22 * Math.min(3, q.sbagli ?? 0) / 3, q.sbanda - dt * 1.5)
 }
 const tempo = (d) => { const h = d.terreno ? Math.max(0, d.y - d.terreno(d.x, d.s)) : 0; return (d.vy + Math.sqrt(Math.max(0, d.vy * d.vy + 19.6 * h))) / 9.81 }
 /** Mezzi giri (tavola) o giri interi (sci) davvero chiusi: si perdona mezzo quarto. */
