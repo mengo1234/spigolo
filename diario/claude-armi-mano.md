@@ -1,7 +1,7 @@
 # Armi in mano (ramo `claude/spigolo-armi-mano`)
 
 ## 29 dicembre 2026 — ricarica vera, fucile a pompa, cinque armi, mitraglietta e lanciavernice
-**Stato: visto nello studio Node (posa, taglia e maglie vere, luce semplice). Non visto in partita. Aspetta il giudizio della regia sul foglio, poi `su-main`.**
+**Stato: visto nello studio Node (posa, taglia e maglie vere, luce semplice), non ancora in partita. Portato su main con l'ok della regia, insieme ai modelli di oggetti. Il lanciavernice resta `provvisoria` e non si trova in gioco finché non arriva `vernice.js`; il cecchino ha modello e suoni, non ancora l'arma.**
 
 - `src/ricarica-armi.js`: una sola sequenza di momenti, letta da mano, pezzi e suoni. `ciclo(id)` è il gesto fra un colpo e l'altro (pompa, caccia).
 - `src/arma-in-mano.js` (nuovo): dai momenti ai posti delle due mani e ai pezzi che si muovono. I pezzi sono quelli veri di oggetti (`muovi` di armi-modelli.js): cartuccia, caricatore, serbatoio, canne, otturatore e tamburo si vedono in mano e nell'arma. `SORREGGE`: la sinistra attorno al pugno della pistola e sull'impugnatura del lanciavernice.
