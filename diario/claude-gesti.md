@@ -79,3 +79,8 @@ Difetti visti e corretti dopo, da rivedere in partita:
 - `attesa` non partiva per un errore della prova: il gruppo non arrivava alla compagnia che lo disegna.
 
 **Soglie cambiate, da sapere:** con i nuovi tempi lo scatto più grande a 120 quadri è 0,68 m/s (prima 0,61) e superava la mia soglia di 0,65. Viene dal salto della spalla in `atleta.js`: su una copia con quella riga corretta è 0,40. Ho allargato la soglia a 0,72 solo finché quella riga c'è; quando sarà corretta la prova pretende 0,45 da sola.
+
+### Correzioni dopo la ripresa
+- Mano di Toni davanti al viso: era la carica del gesto `accusa` (`dito0`), con l'avambraccio quasi verticale. Ora parte dal petto: la punta sta 33-37 cm sotto il centro del viso. In Node non copre mai il viso da cinque angoli.
+- Passanti non pronti: errore della prova. Li metteva in `vivi.tutte`, che è la lista degli arredi; la compagnia riceve `H.tutte()`. Nel gioco non succede.
+- Grafica persa con Bomba: solo sul Mac, sul PC la scena passa. La causa della prima caduta **non è accertata** (Chrome non l'ha scritta). Il secondo tentativo usava lo stesso Chrome; ora ne parte uno nuovo e la prova scrive motivo, geometrie, trame e programmi.
