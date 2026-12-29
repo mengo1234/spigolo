@@ -74,7 +74,7 @@ export class Posa {
   /** A braccio alzato clavicola e scapola salgono col braccio: senza, tutta l'alzata cadeva sul deltoide e l'ascella tirava il fianco. Aggiunge solo quello che manca, così chiamarla due volte non somma. */
   _spalla(m, s, x, y, z, quanto) {
     const { r, R, P, q } = this, a = m.braccio, c = PADRE[a], l = this.L.braccio + this.L.avambraccio, su = (y - P[a * 3 + 1]) / l; if (su < .12) return
-    const t = Math.min(1, (su - .12) / .80), vuole = 30 * t * t * (3 - 2 * t) * quanto, ha = 2 * Math.atan2(q[c * 4 + 2], q[c * 4 + 3]) * 180 / Math.PI * s, manca = vuole - Math.max(0, ha); if (manca < .05) return
+    const t = Math.min(1, (su - .12) / .80), vuole = 25 * t * t * (3 - 2 * t) * quanto, ha = 2 * Math.atan2(q[c * 4 + 2], q[c * 4 + 3]) * 180 / Math.PI * s, manca = vuole - Math.max(0, ha); if (manca < .05) return
     this.gira(c, 0, 0, s * manca); qPer(R, c * 4, R, PADRE[c] * 4, q, c * 4); this._figlio(c, a)
   }
   /** Orienta la mano: le dita verso (dx,dy,dz), il palmo verso (px,py,pz). */
