@@ -1,0 +1,21 @@
+# Cartina, menu e obiettivi: un disegno solo · il gesto del telefono
+
+## Che cosa non andava
+Il telefono parlava ardesia e tagli obliqui; la pausa era un cartello bianco gonfio con la neve sopra; i nomi sulla cartina erano pillole bianche; «dove vai» era una scatola tonda; i traguardi erano blocchi di neve. E la mappa della prima schermata era sgranata.
+
+## La regola, una per tutti
+- Fondo ardesia `#0f151f`, righe `#1c2636`, angoli tagliati, Barlow Condensed; solo i titoli sono scolpiti.
+- **Oro:** quello che scegli, dove vai, il premio (anche la via a puntini sulla mappa). **Verde:** la missione e le cose fatte. **Rosso:** si esce o va male. **Ghiaccio:** il resto.
+- Un obiettivo si dice sempre con la stessa striscia, `striscia()` di `src/obiettivi.js`: prima schermata del telefono, pausa, pagina dello sciatore. In alto quello che fai adesso (la missione, o il posto dove vai), sotto la sfida di oggi.
+- I nomi sulla cartina sono targhe (`targa()`); il posto scelto ha anche il nome, col bordo d'oro.
+
+## Dove sta
+`src/menu.css` (si carica per ultimo), `src/obiettivi.js`, `src/pagina-mia.js` (quello che c'è scritto nella pagina dello sciatore, tolto da `main.js`). Le vecchie regole di `#pausa`, `.scheda` e `.traguardi` sono state tolte da `stile.css`, `spigolo.css`, `comandi.css`, `impostazioni.css`.
+**Righe toccate nei file degli altri:** `libero.js` (targhe, filo bianco sulle piste, mappa vicina ridisegnata a fuoco), `palco.js` e `guidare.js` (`!mappa.daVicino`: da vicino i segni li mette già la mappa piccola), `scena.js` e `a-piedi.js` (due chiamate al gesto), `prese.js` (la presa `telefono`).
+
+## Il gesto (`src/gesto-telefono.js`)
+Il bastone resta appeso al laccio, la mano va alla tasca, tira fuori il telefono e lo porta davanti agli occhi; chiudendo torna in tasca. Il telefono sullo schermo sale mezzo secondo dopo. Non si fa in seggiovia, alla guida, in volo, da caduti, mirando, mangiando, con «riduci movimento»: lì il telefono si apre subito. Sul computer lui resta vivo di fianco al telefono; sugli altri il mondo sta fermo.
+Misure: gomito 69–75°, polso 3–23° guardando e al massimo 48° nel gesto, mano sotto i 3,2 m/s.
+
+## Prove
+`node prove/telefono-mano.mjs` (scheletro vero, senza browser) · `prove/spigolo-telefono-mano.mjs` e `prove/spigolo-menu.mjs prima|dopo` (studio) · `prove/spigolo-telefono.mjs` (in partita).

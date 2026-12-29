@@ -7,7 +7,7 @@ import { modella, sarto as F } from '../src/folla.js'
 const V=()=>new Vector3()
 const {guanto,imbottito,bastone}=F.PARTE
 const media=(v)=>v.reduce((p,q)=>p.add(q),V()).divideScalar(v.length)
-const minimi={polso:1, contatto:1, area:1, orientamento:1}
+const minimi={margine:Infinity,polso:1, contatto:1, area:1, orientamento:1}
 const massimi={manica:0,dueAste:0,contatto:0, punta:0, polso:0, falange:0, pollice:0}
 let afferrati=0, liberi=0, movimenti=0, facce=0, dita=0, invertiti=0
 const delta=V(), prova=V(), q=V()
@@ -68,9 +68,27 @@ function studia(serie,id,lod,pose,lato,passo=false) {
       if(posa){
         assert(polso.distanceTo(posa.mani[i])<1e-6)
         const fineManica=maniche.length/2*(i+1), latiManica=l?6:9
+        // La manica finisce 44 mm prima del polso, dentro il primo
+        // tronco del manicotto. Intersechiamo i suoi spigoli con quel
+        // piano e controlliamo tutti i semipiani del poligono reale.
+        const asse=polso.clone().sub(posa.gomiti[i]).normalize()
+        const centro=polso.clone().addScaledVector(asse,-.044)
+        const sezione=Array.from({length:lati-1},(_,k)=>{
+          const u=punto(guanti[mano*n+2*k]), v=punto(guanti[mano*n+2*k+1])
+          const du=u.clone().sub(centro).dot(asse), dv=v.clone().sub(centro).dot(asse)
+          assert(du<0 && dv>0, 'Polsino fuori dalla fascia di copertura')
+          return u.lerp(v,-du/(dv-du))
+        })
         for(let j=fineManica-latiManica*6;j<fineManica;j+=6){
-          const spessore=punto(maniche[j+1]).distanceTo(polso)
-          massimi.manica=Math.max(massimi.manica,spessore)
+          const p=punto(maniche[j+1])
+          const r=p.clone().sub(centro)
+          assert(Math.abs(r.dot(asse))<1e-6, 'Bordo manica fuori piano')
+          massimi.manica=Math.max(massimi.manica,r.length())
+          sezione.forEach((v,k)=>{
+            const normale=sezione[(k+1)%sezione.length].clone().sub(v).cross(asse).normalize()
+            if(normale.dot(centro.clone().sub(v))<0)normale.negate()
+            minimi.margine=Math.min(minimi.margine,normale.dot(p.clone().sub(v)))
+          })
         }
       }
       const distanza=p=>q.subVectors(p,medio).addScaledVector(D,-q.dot(D)).length()
@@ -133,7 +151,7 @@ console.log({afferrati,liberi,movimenti,facce,dita,invertiti,minimi,massimi})
 
 assert(afferrati>=180 && liberi>=26 && movimenti>=400 && dita===44)
 assert(facce>200000 && minimi.area>1e-10 && invertiti===0)
-assert(massimi.manica<.03, 'Manica troppo larga per il polsino')
+assert(massimi.manica < .037001 && minimi.margine > .007, 'Bordo fuori dal manicotto o copertura insufficiente')
 assert(massimi.punta<1e-6, 'Punta spostata sulla neve')
 assert(minimi.polso>.056 && massimi.polso<.105, 'Manopola nel polso o fuori portata')
 assert(massimi.contatto<.002, 'Presa persa durante il movimento')

@@ -35,3 +35,14 @@ Un oggetto solo al posto dei menu sparsi: Bomba lo tira fuori, ci guarda dentro,
 - Prove aggiornate ai nuovi tasti: `comandi`, `impostazioni-gioco`, `schermo-momenti`, `scatti-storia`, `schermo-pulito`.
 
 **A cloud:** in `src/impostazioni.css` la riga con `#cartina .tasti button` non serve più: si può togliere. **A chi tiene `locanda.js` e `sacca.js`:** `#menu` nei loro stili non esiste più, è innocuo.
+
+## Che cosa si è visto in partita (12a48341, 29 dicembre)
+- **Mac, 7 formati** (in piedi, piccolo, steso, corpo, corpo steso, computer, 2560×1080): 0 difetti con `prove/spigolo-telefono.mjs dopo`; foto guardate una per una. **PC:** gli stessi 7 formati, un difetto (sotto, già corretto).
+- **Prove vecchie sul PC:** `impostazioni-gioco`, `schermo-momenti` (piedi), `schermo-pulito` e, in `comandi`, pad, tasti, menu e corpo: tutte bene.
+- Difetti trovati solo guardando le foto: con «riduci movimento» il lampo bianco della foto non spariva più (ora a riposo è trasparente); «In tasca» prendeva mezzo telefono nella prima schermata; la pausa sul computer tagliava «Termina» (ora i tasti piccoli stanno a coppie). La prova adesso li riconosce.
+- Chi scattava e apriva subito l'album non trovava l'ultima foto: `album.js` ora aspetta i salvataggi in corso.
+
+**Non visto:** un gamepad vero (solo quello finto delle prove), il gesto della mano, i messaggi dei capitoli nuovi finché il ramo della trama non è unito.
+**A trama:** il segno sulle persone va bene di giorno e di notte. A telefono steso, di notte, il rombo a 45 metri è troppo piccolo: si vede il giallo ma non la forma. Conviene una misura minima un po' più grande per chi è lontano.
+
+**29 dicembre, prova del tocco e consegna.** La prova `comandi tocco` è passata tutta sui Mac (gara fino all'arrivo, 16 porte su 16, salti e trick col dito, nessun errore): la mancata partenza sul PC era la pagina che non si caricava in 30 secondi. Il telefono va su main con `strumenti/su-main.mjs`. Restano non visti: un gamepad vero e il gesto della mano.
