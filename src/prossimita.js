@@ -13,6 +13,7 @@ import * as Chiac from './chiacchiera.js'
 import * as Voci from './dicerie-segni.js'
 import * as Favori from './favori.js'
 import { cheUmore, umore } from './umori.js'
+import { faccia } from './facce-gente.js'
 import { SCI, conSci, sciDa } from './sci-in-spalla.js'
 export { presenza } from './dicerie-segni.js'
 export { SCI, conSci, sciDa } from './sci-in-spalla.js'
@@ -134,6 +135,7 @@ export function recita(P, p, dt) {
   const vicino = dx * dx + dz * dz < MISURE.attento * MISURE.attento
   const teme = PERICOLO.attivo; if (teme) Pericolo.iscrivi(P, p, API); const desta = teme && Pericolo.desta(p)
   if (!vicino && !S?.vivo && !desta && !Salvi.dentro(p) && !(p.rif.bambino && Salvi.SALVI.attivo && !p.allarme && Salvi.allerta(P, p, motoTuo(P, g)))) { copione(P, p, dt); Voci.segni(P, p, dt); return }
+  if (p.d.gioca && !p.rif.bambino) { if (S) { Chiac.interrompe(p, S, 'altro'); lascia(S) } return copione(P, p, dt) } // a metà partita non ci si scansa e non si saluta (lago: hockey, birilli)
   if (p.rif.stato !== 'festa' || p.allarme || p.m.riparo || c.nuovo) { if (S) { Chiac.interrompe(p, S, 'altro'); lascia(S) } return copione(P, p, dt) } // un pericolo vero, o appena comparsa
   if (!S) STATI.set(p, S = nuovo(p))
   if (!S.vivo) { S.vivo = true; S.dir = c.giro; S.incontro = false; S.contato = false; S.via = 9; S.nota = 0; S.ric = 0; S.reagisce = null; S.rimedio = 0; S.detto2 = false; S.tensione = Math.max(S.tensione, 0.6 * mondoDi(P).memoria.fastidio(chiE(p), P.t)) }
@@ -340,7 +342,7 @@ function mostra(P, p, S, dt) {
     T[B.sy] = lerp(T[B.sy], S.busto * G, w); const collo = lim(S.testa * G - T[B.sy] * 0.8, -62, 62); T[B.ty] = lerp(T[B.ty], collo, w); T[B.tx] = lerp(T[B.tx], 1 - T[B.sx] * 0.4 + (q.dist < 0.8 ? -3 : 0), w); T[B.gx] = lerp(T[B.gx], lim(S.occhi * G - T[B.ty] - T[B.sy], -24, 24), w); T[B.gy] = lerp(T[B.gy], 0, w)
   }
   const piccolo = t.eta === 'bambino', male = sa ? sale(0.18, 0.7, S.tensione) : 0; S.faccia += (male - S.faccia) * verso(dt, 3); S.chiude += ((M === 'chiusa' || M === 'chiede' && S.chiuso ? 1 : 0) - S.chiude) * verso(dt, 4)
-  if (S.faccia > 0.01) { T[B.broncio] = Math.max(T[B.broncio], 0.75 * S.faccia); T[B.sorriso] *= 1 - S.faccia; T[B.sx] -= 3.5 * S.faccia } // si tira un po' indietro
+  if (S.faccia > 0.01) { faccia(T, 'diffida', 0.75 * S.faccia); T[B.sx] -= 3.5 * S.faccia } // si tira un po' indietro
   if (S.chiude > 0.01) { T[B.spL] += 7 * S.chiude; T[B.spR] += 7 * S.chiude; T[B.sx] -= 3 * S.chiude } // non ha dove andare: si stringe
   const g = S.gesto; if (g) { g.t += dt; const finito = g.t > g.dura || (g.nome !== 'sussulto' && !sa) || (g.nome === 'permesso' && (M === 'vita' || M === 'torna' || M === 'discosta')) || (g.nome === 'basta' && S.quieto > 0.4); if (finito && !g.via) g.via = g.t; const su = g.nome === 'sussulto' ? 26 : 7.5; S.kg += ((g.via ? 0 : 1) - S.kg) * verso(dt, g.via ? 5.5 : su); if (g.via && S.kg < 0.015) { S.kg = 0; S.gesto = null } }
   muso(P, p, S, T, dt, a); if (!S.gesto) return; const n = S.gesto.nome, k = S.kg, u = S.gesto.t

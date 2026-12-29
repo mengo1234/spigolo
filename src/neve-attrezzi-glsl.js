@@ -24,6 +24,7 @@ export const VERTICE = /* glsl */`
     else if(pz==4) q=mix(A.z,A.w,smoothstep(.10,.15,o.y));
     else if(pz==5){ q=B.z*(1.-.62*smoothstep(.10,.34,o.y))*(1.+.35*uStatoN[i].x*clamp(o.x/.05,-1.,1.)); q=mix(q,B.y,smoothstep(.034,.016,o.y)*smoothstep(.2,-.4,n.y)); q=max(q,.8*B.y*smoothstep(.05,.02,o.y)); }
     else if(pz==7) q=B.w*smoothstep(-.96,-1.0,o.y)*(1.-smoothstep(-1.055,-1.075,o.y));
+    if(pz<4||pz==6) q*=mix(.42+1.02*grumoN(o*vec3(13.,9.,7.5)+float(i)*4.),1.,smoothstep(.72,1.,q)); // il vento la lascia a lingue lunghe, non un velo uguale
     return clamp(q,0.,1.);
   }`
 export const POSTO = /* glsl */`

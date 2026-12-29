@@ -3,6 +3,7 @@
 import * as THREE from 'three'
 import { taglio, piegaCon } from './attrezzi-forme.js'
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), lis = (a, b, v) => { const t = lim((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+const tra = (a, b, t) => a + (b - a) * t
 const caso = (x, z, s) => { const h = Math.sin(x * 127.1 + z * 311.7 + s * 74.7) * 43758.5453; return h - Math.floor(h) }
 const rumore = (x, z, s) => { const i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j, f = a * a * (3 - 2 * a), h = b * b * (3 - 2 * b); return (caso(i, j, s) * (1 - f) + caso(i + 1, j, s) * f) * (1 - h) + (caso(i, j + 1, s) * (1 - f) + caso(i + 1, j + 1, s) * f) * h }
 
@@ -62,13 +63,13 @@ export class Manto {
   }
   scolpisci(q, crosta) {
     const { p, tavola } = this, { nx, nz, X, Y, Z, C, bordo, via } = p, P = this.m.geometry.attributes.position, V = P.array, S = Math.max(0, this.piede) * 7 + 3, H = this.H ??= new Float32Array(nx * nz)
-    p.g ??= [0, 1].map((s) => Float32Array.from(X, (x, k) => { const z = Z[(k / nx) | 0], t = s * 7 + 3; return 0.5 * rumore(x * 31, z * 26, t) + 0.3 * rumore(x * 78, z * 66, t + 1) + 0.2 * rumore(x * 150, z * 120, t + 2) })); const G = p.g[S > 5 ? 1 : 0]
+    p.g ??= [0, 1].map((s) => Float32Array.from(X, (x, k) => { const z = Z[(k / nx) | 0], t = s * 7 + 3; return 0.5 * rumore(x * 31, z * 26, t) + 0.3 * rumore(x * 78, z * 66, t + 1) + 0.2 * rumore(x * 150, z * 120, t + 2) })); p.l ??= [0, 1].map((s) => Float32Array.from(X, (x, k) => rumore(x * 13, Z[(k / nx) | 0] * 7.5, s * 7 + 11))); const G = p.g[S > 5 ? 1 : 0], L = p.l[S > 5 ? 1 : 0] // G i grumi, L le lingue lunghe del vento
     for (let j = 0; j < nz; j++) {
       const s = -Z[j]; let k0
       if (tavola) { const no = lis(0.36, 0.52, s), ta = lis(0.36, 0.52, -s), fr = 1 - lis(0.10, 0.19, Math.abs(s)); k0 = q[0] * no + q[4] * ta + q[1] * fr + q[2] * Math.max(0, 1 - no - ta - fr) }
       else { const sp = lis(0.48, 0.74, s), pu = lis(0.08, 0.15, s) * (1 - lis(0.24, 0.32, s)), ta = lis(0.09, 0.15, -s) * (1 - lis(0.31, 0.39, -s)), da = lis(0.24, 0.32, s) * (1 - sp), di = lis(0.31, 0.39, -s); k0 = q[0] * sp + q[1] * da + q[2] * pu + q[3] * ta + q[4] * di + 0.3 * (q[2] + q[3]) * Math.max(0, 1 - sp - pu - ta - da - di) }
       for (let i = 0; i < nx; i++) {
-        const a = j * nx + i, k = lim(k0 * (1 + 0.6 * q[5] * lim(X[a] / (tavola ? 0.12 : 0.045), -1, 1)), 0, 1), g = G[a], cop = g - (1.0 - 0.95 * k - 0.30 * lis(0, 0.3, k))
+        const a = j * nx + i, k1 = k0 * (1 + 0.6 * q[5] * lim(X[a] / (tavola ? 0.12 : 0.045), -1, 1)), k = lim(k1 * tra(0.42 + 1.02 * L[a], 1, lis(0.72, 1, k1)), 0, 1), g = G[a], cop = g - (1.0 - 0.95 * k - 0.30 * lis(0, 0.3, k))
         H[a] = via[a] ? -0.02 : k < 0.02 ? -0.004 : lim(cop * 0.022, -0.004, 0.0026) + lis(-0.05, 0.07, cop) * (0.0078 * k * k * (0.35 + 1.1 * g) * bordo[a] + C[a] * lis(0.12, 0.8, k) * (0.62 + 0.6 * g)) * (1 - 0.3 * crosta) - 0.003 * (1 - bordo[a]); V[a * 3 + 1] = Y[a] + H[a]
       }
     }
