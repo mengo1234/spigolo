@@ -31,12 +31,13 @@ const carica = () => (file ??= Promise.all(['macchine.json', 'macchine.bin', 'ab
     const p = new Int16Array(b, o, v * 4); o += v * 8; const n = new Int16Array(b, o, v * 4); o += v * 8; const t = new Uint16Array(b, o, v * 2); o += v * 4; const I = new Uint16Array(b, o, i); o += i * 2 + (i % 2) * 2
     const P = new Float32Array(v * 3), c = new Float32Array(v * 4) // c: di che è fatto, spessore della neve, e per le ruote il centro (y, z)
     for (let k = 0; k < v; k++) {
-      const q = n[k * 4 + 3], z = p[k * 4 + 2] / 10000
+      let q = n[k * 4 + 3]; const z = p[k * 4 + 2] / 10000
       n[k * 4 + 3] = 0
       for (let j = 0; j < 3; j++) P[k * 3 + j] = p[k * 4 + j] / 10000
       if (q === TARGA) P[k * 3 + 2] += Math.sign(z) * 0.016 // la targa sta sul suo portatarga, davanti ai listelli del paraurti
       const centro = m.ruote?.[(z > 0 ? 0 : 2) + (p[k * 4] > 0 ? 1 : 0)]
       const a = m.assi[z > 0 ? 0 : 1], y0 = centro?.[1] ?? a[0], z0 = centro?.[2] ?? a[1]
+      if (q === 0 && centro && Math.abs(P[k * 3]) > Math.abs(centro[0]) - 0.05 && Math.hypot(P[k * 3 + 1] - y0, z - z0) < centro[3] * 0.7) q = RUOTA // le razze del suv erano segnate come carrozzeria: restavano ferme mentre la ruota girava
       const gira = q === RUOTA && Math.hypot(P[k * 3 + 1] - y0, z - z0) < (centro?.[3] ?? a[2]) * 1.05
       c.set([q, p[k * 4 + 3] / 10000, gira ? y0 : 0, z0], k * 4)
     }
@@ -161,8 +162,8 @@ function materiali(tinte, dati, assi, ruote, perni, stanza, fascia, lenti) { // 
           float dF=vPos.z-assi.x, dR=vPos.z-assi.y, ven=max(exp(-pow((dF+.42)/.34,2.)),exp(-pow((dR+.40)/.32,2.))*.8)*step(.55,abs(vPos.x)), coda=smoothstep(assi.y-.55,assi.y-1.,vPos.z);
           float sale=(1.-bianco)*clamp(smoothstep(.62,.16,vPos.y+(n1-.5)*.35-ven*.34-coda*.28)+coda*.18*n1,0.,1.)*(che==2.?.55:1.)*(.3+.6*vChe.z);
           // asciutto è un velo che sfuma in alto; da vicino si vedono le gocce seccate e le colature, non una macchia
-          float lA=length(vViewPosition), finoA=1.-smoothstep(3.,14.,lA), gr=finoA>0.?nA(qA*vec3(170.,170.,170.)):.5, co=nA(vec3(qA.x*46.,qA.y*3.5,qA.z*46.));
-          sale*=.66+.2*n1+.16*co+finoA*(.42*smoothstep(.52,.86,gr)-.12);
+          float lA=length(vViewPosition), finoA=1.-smoothstep(3.,14.,lA), gr=finoA>0.?.62*nA(mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6)*qA*230.)+.38*nA(mat3(.8,0.,.6,.36,.8,-.48,-.48,.6,.64)*qA*610.):.5 /* girato: allineato agli assi si vedevano i quadretti */, co=nA(vec3(qA.x*46.,qA.y*3.5,qA.z*46.));
+          sale*=.66+.2*n1+.16*co+finoA*(.17*smoothstep(.34,.76,gr)-.08);
           // nessuna è appena lavata, e nessuna è sporca come quella accanto: un velo dappertutto, di più sui piani e in coda, con le righe dell'acqua che cola
           float sporca=.35+.65*fract(vChe.z*7.31+.17), alto_=smoothstep(.35,.95,abs(vNormal.y)), righe=smoothstep(.45,.8,nA(vec3(qA.x*31.,qA.y*1.6,qA.z*31.)))*(1.-alto_);
           float basso_=smoothstep(.92,.34,vPos.y+(n1-.5)*.22-ven*.22), velo_=(1.-bianco)*sporca*(.010+.014*n1+(basso_*.62+coda*.36*smoothstep(1.15,.7,vPos.y))*(.03+.12*n1+.11*righe)+basso_*.05*alto_), schizzi=(1.-bianco)*sporca*finoA*max(spruzzi(qA*vec3(92.,78.,92.)),max(spruzzi(qA*vec3(170.,150.,170.)+7.3),.7*spruzzi(qA*310.+3.7)))*smoothstep(.30,.62,n1)*smoothstep(1.05,.3,vPos.y)*(.12+.5*n2*n2);
