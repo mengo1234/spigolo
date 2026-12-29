@@ -5,6 +5,8 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { OROLOGIO } from './orologio.js'
 
+import { campione, provaPasso, sequenzaRitardo, rapporto, archivio, tutti } from './mondo-ritardo-oggetti.mjs'
+
 const tipi=['vassoio','forchetta','coltello']
 function originali(dir){
   for(const tema of ['panca','soccorre']){
@@ -275,7 +277,11 @@ function banco(){
   // Un solo ingresso per passo come nel banco di origine.
   const misura=Function('return function misura(x){window.apriOggetti();const foto=('+
     api.passo.toString()+')(x);return {foto,d:window.chiudiOggetti()}}')()
-  return {...api,avvia,misura}
+  // Anche in modalità densa un solo ingresso pagina, un solo passo.
+  // Restituisce i dati completi solo per i campioni già previsti dal banco.
+  const cronometra=Function('return function(x){const {foto,d}=('+misura.toString()+
+    ')(x);return {foto,d:x.completo?d:null,righe:('+campione.toString()+')(d),fila:d.fila,corso:d.corso}}')()
+  return {...api,avvia,misura,cronometra}
 }
 
 function riassumi(d){
@@ -321,17 +327,24 @@ function secco(B){
   assert.equal(nomi.size,34)
   assert.equal(foto.length,4)
   assert.equal(B.piani[2].ripresa?.nome ?? 'originale',process.env.SOCCORSO || 'originale')
+  provaPasso(B)
+  const normale=[...B.sequenza(B.piani[0])]
+  const estesa=[...sequenzaRitardo(B,B.piani[0],()=>true)]
+  assert.deepEqual(estesa.slice(0,normale.length),normale)
+  assert.deepEqual(estesa.filter(x=>x.foto).map(x=>x.t*30),[120])
+  assert.equal(estesa.at(-1).t*30,720)
+  assert.deepEqual([...sequenzaRitardo(B,B.piani[0],()=>false)],normale)
   console.log(process.env.SOCCORSO,nomi.size,'campioni',foto)
 }
 
-async function mac(B,porta,out){
+async function mac(B,porta,out,ritardo=false){
   assert(process.env.CHROME && /^\d+$/.test(porta) && out,'--mac PORTA CARTELLA_NUOVA con CHROME')
   mkdirSync(out)
   const salva=(nome,dati)=>writeFileSync(join(out,nome),dati,{flag:'wx'})
   const {default:puppeteer}=await import('puppeteer-core')
   const browser=await puppeteer.launch({executablePath:process.env.CHROME,headless:true,protocolTimeout:600000,
     args:['--enable-gpu','--ignore-gpu-blocklist','--use-angle='+(process.env.ANGOLO||'metal'),'--autoplay-policy=no-user-gesture-required']})
-  const viste=[],riferimenti={},indice=[]
+  const viste=[],riferimenti={},indice=[],tempi=[]
   try{
     for(const copione of [true,false]){
       const ctx=await browser.createBrowserContext()
@@ -341,11 +354,22 @@ async function mac(B,porta,out){
       await B.avvia(page,{...process.env,PORTA:porta},OROLOGIO,B.posiziona,B.osserva,copione,B.prepara)
       await page.evaluate(installa,tipi)
       for(const [i,p] of B.piani.entries()){
+        if(ritardo&&i>0)break
         if(copione)viste[i]=await page.evaluate(p=>window.inizia(p),p)
         else await page.evaluate(B.controllo,viste[i],p.ora)
-        for(const x of B.sequenza(p)){
+        let avvio=-24
+        const passi=ritardo?sequenzaRitardo(B,p,()=>!tutti(tempi.at(-1).righe)):B.sequenza(p)
+        for(const x of passi){
           const misura=misuraPasso(x)
-          const esito=await page.evaluate(misura?B.misura:B.passo,{copione,...x})
+          const esito=ritardo
+            ?await page.evaluate(B.cronometra,{copione,...x,completo:misura})
+            :await page.evaluate(misura?B.misura:B.passo,{copione,...x})
+          if(ritardo){
+            const n=x.t<0?avvio++:Math.round(x.t*30)
+            const {righe,fila,corso}=esito
+            if(misura)assert.deepEqual(righe,campione(esito.d))
+            tempi.push({modo,n,righe,fila,corso})
+          }
           if(x.t<0)await new Promise(r=>setTimeout(r,35))
           if(!misura)continue
           const {foto,d}=esito
@@ -372,7 +396,8 @@ async function mac(B,porta,out){
       }
       await ctx.close()
     }
-    assert.equal(indice.length,34)
+    assert.equal(indice.length,ritardo?18:34)
+    if(ritardo)rapporto(tempi,salva)
   }finally{
     try{
       salva('indice.json',JSON.stringify(indice,null,2))
@@ -384,9 +409,10 @@ async function mac(B,porta,out){
 const B=banco()
 const [modo,porta,out]=process.argv.slice(2)
 if(modo==='--secco')secco(B)
-else if(modo==='--mac')await mac(B,porta,out)
+else if(modo==='--mac'||modo==='--ritardo')await mac(B,porta,out,modo==='--ritardo')
+else if(modo==='--archivio')rapporto(archivio(porta))
 else{
-  assert(!modo||modo==='--originali','Usare --originali CARTELLA oppure --mac PORTA CARTELLA_NUOVA')
+  assert(!modo||modo==='--originali','Usare --originali o --archivio CARTELLA oppure --mac o --ritardo PORTA CARTELLA_NUOVA')
   if(modo)originali(porta)
   await locale()
 }
