@@ -379,7 +379,7 @@ export class CorpiPista {
 function sganciato(o, n) {
   let vede = false; const vicino = o.sci.geometry !== o.sci.userData.forme[1]
   for (let i = 0; i < 2; i++) {
-    const via = vicino && !!n.giu && o.X[76 + i] > .5; if (via) vede = true
+    const via = vicino && !!o.perso && !!n.giu && o.X[76 + i] > .5; if (via) vede = true
     if (via && !o.aperti) { const m = o.aperti = new THREE.InstancedMesh(o.perso(), materiaGente(), 2); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.condivisa = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.forme = [m.geometry, m.geometry]; o.ferri.push(m); o.g.add(m) }
     if (!o.aperti) continue
     if (via) { o.sci.getMatrixAt(i, M4); o.aperti.setMatrixAt(i, M4); o.sci.setMatrixAt(i, NIENTE) } else o.aperti.setMatrixAt(i, NIENTE)
