@@ -1,7 +1,9 @@
 # Le armi del mondo vivo, scolpite in Blender (vedi officina.py). Origine nel pugno destro, canna verso −z. Nessuna marca vera.
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from officina import *
-OUT=sys.argv[1] if len(sys.argv)>1 else 'public/armi'; SOLO=sys.argv[2:]
+# Con Blender installato: blender -b --python strumenti/armi.py -- public/armi pompa
+ARG=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:]
+OUT=ARG[0] if ARG else 'public/armi'; SOLO=ARG[1:]
 F=0.056 # quota della canna sul pugno
 
 def ponte(P,m,z=-0.05,y=0.002,largo=0.0058,lungo_=0.043,due=False):
@@ -193,6 +195,201 @@ def pistola():
     P.metti('scuro',scatola((0,y+0.0172,-0.108),(0.0036,0.0056,0.0085),0.0007)); P.metti('bianco_l',sfera((0,y+0.0178,-0.1035),0.0012,n=10))
     P.scrivi(OUT,'pistola',dict(bocca=[0,y+0.003,-0.142],espelle=[0.013,y+0.0095,-0.03]),0.03)
 
-T=dict(caccia=caccia,doppietta=doppietta,biathlon=biathlon,neve=neve,lanci=lanci,pistola=pistola)
+def cartuccia(P,c=(0,0,0),asse='z',verso=1,plastica='plastica'):
+    """Cartuccia calibro grosso: bossolo di plastica rigato con la piega a stella, fondello d'ottone col bordo e la capsula. Lunga 66 mm, il fondello sta dalla parte di verso."""
+    def giro(T,n=36):
+        T=[(verso*z,r) for z,r in T]
+        return tornito([(z+c[2],r) for z,r in T],n,(c[0],c[1])) if asse=='z' else tornito([(z+c[1],r) for z,r in T],n,(c[0],c[2]),'y')
+    n=36; R=[]
+    for z,r,st in [(0.019,0.0101,0),(0.012,0.0101,1),(-0.026,0.0100,1),(-0.0285,0.0099,0),(-0.0312,0.0095,0),(-0.0322,0.0084,0),(-0.0312,0.0068,2),(-0.0290,0.0042,3),(-0.0282,0.0012,0)]:
+        g=[]
+        for j in range(n):
+            a=2*math.pi*j/n; k=math.cos(a*12) if st==1 else 0; q=r+0.00016*k; zz=z+(0.0009*abs(math.sin(a*3))*(1 if st==2 else 1.5) if st>=2 else 0); u,v=q*math.cos(a),q*math.sin(a); zz*=verso
+            g.append((c[0]+u,c[1]+v,c[2]+zz) if asse=='z' else (c[0]+u,c[1]+zz,c[2]+v))
+        R.append(g)
+    P.metti(plastica,anelli(R),0.7); P.metti('ottone',giro([(0.0155,0.0100),(0.0158,0.0104),(0.0312,0.0104),(0.0316,0.0112),(0.0332,0.0112),(0.0336,0.0108),(0.0336,0.0042),(0.0332,0.0040)]),0.5); P.metti('acciaio',giro([(0.0328,0.0039),(0.0332,0.0037),(0.0331,0.0001)],20))
+def pompa():
+    """Fucile a pompa da rifugio: castello d'acciaio squadrato, bindella ventilata, astina di noce rigata che scorre sul serbatoio, calcio vissuto col portacartucce di cuoio. Forma nostra."""
+    P=Pezzo(); S=0.029 # quota del serbatoio
+    # il castello: vuoto dentro, finestra a destra, bocca di caricamento sotto
+    c=smussa(prisma([(-0.196,0.0135),(-0.196,0.0735),(-0.012,0.0735),(0.024,0.064),(0.035,0.050),(0.035,0.020),(0.024,0.0135)],-0.0172,0.0172,0.005),0.0052,4)
+    taglia(c,scatola((0,F,-0.09),(0.0258,0.0262,0.226),0.003)); taglia(c,scatola((0.0165,F+0.0015,-0.105),(0.02,0.0205,0.076),0.004)); taglia(c,scatola((0,0.02,-0.132),(0.0236,0.045,0.082),0.004))
+    for s in (-1,1): taglia(c,prisma([(-0.186,0.0195),(-0.186,0.0225),(-0.03,0.0225),(-0.012,0.0345),(0.02,0.0345),(0.02,0.0315),(-0.0095,0.0315),(-0.028,0.0195)],s*0.0166,s*0.03)) # la linea fresata sul fianco
+    for k in range(20): taglia(c,scatola((0,0.0737,-0.188+k*0.0082),(0.0072,0.0011,0.0022),0)) # rigatura contro i riflessi
+    P.metti('brunito',c,0.4,fitta=0.02)
+    P.metti('scuro',scatola((0,0.0205,-0.130),(0.0215,0.0026,0.078),0.001,rx=-0.05)); P.metti('acciaio',scatola((0,0.0193,-0.1),(0.0095,0.0012,0.012),0.0004)) # l'elevatore
+    for z,y in ((-0.028,0.041),(-0.074,0.0275)):
+        for s in (-1,1): P.metti('acciaio',cilindro((s*0.0165,y,z),(s*0.0178,y,z),0.0031,22,0.0005))
+    for s in (-1,1): P.metti('acciaio',vite((s*0.0172,0.0425,0.0215),0.0036,(s,0,0),0.4+s*0.5))
+    # canna, bindella coi ponticelli, mirino d'ottone
+    P.metti('brunito',tornito([(-0.17,0.0158),(-0.206,0.0158),(-0.209,0.0150),(-0.235,0.0132),(-0.33,0.0119),(-0.668,0.0113),(-0.6815,0.0112),(-0.6835,0.0107),(-0.6838,0.0101),(-0.682,0.0094),(-0.62,0.0092)],60,(0,F))); P.metti('buio',tornito([(-0.622,0.0093),(-0.621,0.0001)],28,(0,F)))
+    b=scatola((0,F+0.0178,-0.434),(0.0074,0.0024,0.486),0.0005,2)
+    for k in range(56): taglia(b,scatola((0,F+0.0191,-0.215-k*0.0082),(0.0056,0.0007,0.0018),0))
+    P.metti('brunito',b,0.4)
+    for k in range(9): P.metti('brunito',corpo([(-0.222-k*0.0555,0,F+0.0142,0.0026,0.0036,0.7),(-0.234-k*0.0555,0,F+0.0142,0.0026,0.0036,0.7)],3,16))
+    P.metti('ottone',sfera((0,F+0.0208,-0.669),0.0025)); P.metti('scuro',cilindro((0,F+0.0186,-0.669),(0,F+0.0198,-0.669),0.0032,18,0.0003))
+    # serbatoio tubolare, tappo zigrinato, anello che lo lega alla canna
+    P.metti('brunito',tornito([(-0.18,0.0134),(-0.585,0.0134)],48,(0,S))); P.metti('scuro',godrone((0,S,-0.6),'z',0.0152,0.028,36)); P.metti('acciaio',tornito([(-0.6135,0.0108),(-0.6165,0.0098),(-0.6175,0.0072),(-0.6165,0.0055),(-0.6172,0.0001)],36,(0,S)))
+    P.metti('brunito',fondi([taglia(tornito([(-0.552,0.0162),(-0.553,0.017),(-0.573,0.017),(-0.574,0.0162)],48,(0,S)),cilindro((0,S,-0.6),(0,S,-0.5),0.0130,40,0)),scatola((0,F-0.0135,-0.563),(0.0125,0.009,0.0195),0.002),taglia(tornito([(-0.554,0.0136),(-0.572,0.0136)],48,(0,F)),cilindro((0,F,-0.6),(0,F,-0.5),0.0110,40,0))],0.0009,4,6000))
+    P.metti('acciaio',cilindro((0,S-0.0135,-0.563),(0,S-0.0225,-0.563),0.003,16)); P.metti('acciaio',anello((0,S-0.0285,-0.563),0.0088,0.0016,'z',32,8))
+    # calcio di noce: collo, pugno a pistola, pala
+    L=fondi([corpo([(0.004,0,0.0375,0.0135,0.018,0.5),(0.034,0,0.0362,0.0155,0.0205,0.4),(0.062,0,0.0300,0.0168,0.0205,0.15),(0.1,0,0.0215,0.0186,0.0290,0.12),(0.17,0,0.0085,0.0205,0.0455,0.22),(0.262,0,-0.0045,0.0205,0.0625,0.3)],80,56),lungo([(0,0.020,-0.002,0.0155,0.020,0.1),(0,-0.008,0.012,0.0172,0.0220,0.1),(0,-0.028,0.028,0.0176,0.0202,0.1),(0,-0.045,0.044,0.0165,0.0190,0.1),(0,-0.0525,0.0525,0.0160,0.0186,0.1)],40,32),lungo([(0,-0.012,0.03,0.0155,0.016,0),(0,-0.0125,0.056,0.0155,0.0165,0),(0,-0.012,0.085,0.015,0.0165,0),(0,-0.0145,0.12,0.015,0.018,0)],24,28)],0.0015,7,9000)
+    taglia(L,prisma([(-0.05,0.0137),(-0.05,0.09),(0.0345,0.09),(0.0345,0.0137)],-0.05,0.05)) # combacia col castello
+    fascia=taglia(gonfia(L,0.0019),scatola((0,0.01,0.176),(0.2,0.2,0.112),0),'INTERSECT')
+    for q in ([(-0.002,-0.001),(0.016,0.012),(0.047,0.010),(0.062,-0.008),(0.070,-0.028),(0.043,-0.049),(0.011,-0.026)],): P.metti('zigrino',taglia(gonfia(L,0.00035),sagoma([(a,b_,1) for a,b_ in q],[],0.2,0.0),'INTERSECT'))
+    P.metti('noce_v',L)
+    P.metti('nero',corpo([(0.2615,0,-0.0045,0.0206,0.0626,0.3),(0.2645,0,-0.0048,0.0206,0.0627,0.3)],4,56)); P.metti('gomma',smussa(corpo([(0.2645,0,-0.0048,0.0207,0.0630,0.3),(0.275,0,-0.0055,0.0205,0.0628,0.3),(0.285,0,-0.006,0.0188,0.0602,0.28)],10,56),0.0025,3))
+    for y in (0.034,-0.043): P.metti('buio',cilindro((0,y,0.2835),(0,y,0.2853),0.0036,18,0.0003))
+    for k in range(6): P.metti('nero',scatola((0,0.022-k*0.0105,0.2849),(0.029,0.0022,0.0012),0.0004))
+    P.metti('scuro',lungo([(0,-0.0522,0.0522,0.0164,0.0190,0.1),(0,-0.0545,0.0545,0.0159,0.0184,0.1)],4,32)); P.metti('acciaio',vite((0,-0.0547,0.0547),0.0034,(0,-0.71,0.71)))
+    # portacartucce di cuoio: fascia cucita e cinque occhielli con le cartucce di scorta
+    P.metti('cuoio',fascia,0.5,fitta=0.02)
+    for k in range(5):
+        z=0.134+k*0.021; P.metti('cuoio',tornito([(-0.012,0.0108),(-0.0122,0.0124),(0.0108,0.0126),(0.0112,0.0108)],26,(0.0318,z),'y'),0.7); cartuccia(P,(0.0318,0.004,z),'y',1)
+    for z in (0.1225,0.2295): P.metti('corda',filo([(0.0215,-0.02+k*0.0055+(0.0008 if k%2 else 0),z) for k in range(11)],0.0005,24,6))
+    # ponticello e sicura
+    P.metti('brunito',nastro([(0,0.0145,0.004),(0,-0.003,-0.006),(0,-0.0185,-0.026),(0,-0.0225,-0.052),(0,-0.0185,-0.076),(0,-0.003,-0.089),(0,0.0145,-0.0905)],0.0062,0.0012)); P.metti('scuro',cilindro((-0.0186,0.0215,-0.018),(0.0186,0.0215,-0.018),0.0036,22,0.0008)); P.metti('rosso',cilindro((-0.0180,0.0215,-0.018),(-0.0176,0.0215,-0.018),0.0041,22,0.0001))
+    # ───── i pezzi mobili
+    P.pezzo('grilletto',(0,0.019,-0.048)); P.metti('acciaio',lungo([(0,0.020,-0.048,0.0036,0.0036,0.4),(0,0.008,-0.0505,0.0036,0.0028,0.4),(0,-0.004,-0.0495,0.0037,0.0022,0.4),(0,-0.0135,-0.0435,0.0033,0.0015,0.4)],26,16))
+    P.pezzo('otturatore',(0,F,-0.105)); o=tornito([(-0.147,0.0085),(-0.146,0.0112),(-0.068,0.0112),(-0.0665,0.0102)],48,(0,F)); taglia(o,scatola((0.0112,F+0.004,-0.131),(0.0075,0.0065,0.032),0.0008)); P.metti('acciaio',o,0.5); P.metti('scuro',scatola((0.0096,F+0.004,-0.131),(0.0032,0.0046,0.029),0.0008)); P.metti('acciaio',cilindro((0.0088,F-0.0045,-0.08),(0.0108,F-0.0045,-0.08),0.0024,16,0.0003))
+    P.pezzo('pompa',(0,S,-0.38)); righe=[(-0.462,0.0172,0.0166),(-0.4605,0.0196,0.0186),(-0.452,0.0212,0.0202)]
+    for k in range(11): z=-0.444+k*0.0118; righe+=[(z-0.0034,0.0216,0.0208),(z-0.0016,0.0196,0.0189),(z+0.0016,0.0196,0.0189),(z+0.0034,0.0216,0.0208)]
+    righe+=[(-0.312,0.0208,0.0198),(-0.3035,0.0186,0.0176),(-0.302,0.0162,0.0156)]
+    a=corpo([(z,0,S-0.0015,w,h,0.3) for z,w,h in righe],78,40); taglia(a,cilindro((0,S,-0.5),(0,S,-0.25),0.0140,44,0)); taglia(a,cilindro((0,F,-0.5),(0,F,-0.25),0.0134,44,0)); P.metti('noce_v',a,0.7)
+    P.metti('scuro',taglia(taglia(tornito([(-0.4625,0.0140),(-0.4665,0.0145),(-0.4665,0.0168),(-0.4615,0.0178)],44,(0,S)),cilindro((0,S,-0.5),(0,S,-0.4),0.0138,44,0)),cilindro((0,F,-0.5),(0,F,-0.4),0.0134,44,0)))
+    for s in (-1,1): P.metti('acciaio',scatola((s*0.0149,S+0.001,-0.247),(0.0016,0.0078,0.122),0.0004)); P.metti('acciaio',vite((s*0.0209,S-0.002,-0.3095),0.0026,(s,0,0),0.7*s))
+    P.pezzo('munizione',(0,0,0),True); cartuccia(P)
+    P.scrivi(OUT,'pompa',dict(bocca=[0,F,-0.684],calcio=[0,-0.004,0.285],avanti=[0,S-0.012,-0.38],espelle=[0.02,F+0.0015,-0.105],espulsione=[0.02,F+0.0015,-0.105],manoD=[0,0,0],manoS=[0,S-0.012,-0.38],presaCaricatore=[0,0.004,-0.125],
+        mosse=dict(pompa=dict(p=[0,0,0.082]),otturatore=dict(p=[0,0,0.076]),grilletto=dict(r=[-0.3,0,0]),munizione=dict(da=[0,-0.022,-0.108],p=[0,0.047,-0.05],r0=[0.35,0,0])),grossa=True))
+
+def lanciavernice():
+    """Lanciavernice da officina di pista: corpo di lamiera verniciata e scrostata, serbatoio trasparente avvitato sopra, bombola sotto il calcio, tubo a spirale, ugello largo incrostato. Forma nostra."""
+    P=Pezzo(); SZ,SY=-0.105,F+0.024 # dove si avvita il serbatoio
+    # corpo: un tubo grosso con la culatta tonda e due fasce
+    c=tornito([(0.060,0.004),(0.058,0.016),(0.050,0.0235),(0.036,0.0275),(0.020,0.0285),(-0.205,0.0285),(-0.216,0.0265),(-0.222,0.021)],56,(0,F)); taglia(c,scatola((0.030,F,-0.03),(0.008,0.024,0.09),0.003)); P.metti('giallo',c,0.5,fitta=0.02)
+    P.metti('scuro',scatola((0.0258,F,-0.03),(0.002,0.0225,0.0885),0.0008))
+    for z in (-0.062,0.002): P.metti('acciaio',vite((0.0268,F+0.0065,z),0.0028,(1,0,0),z*20)); P.metti('acciaio',vite((0.0268,F-0.0065,z),0.0028,(1,0,0),1+z*9))
+    for z in (0.012,-0.168): P.metti('acciaio',tornito([(z-0.006,0.0286),(z-0.006,0.0302),(z-0.005,0.0308),(z+0.005,0.0308),(z+0.006,0.0302),(z+0.006,0.0286)],56,(0,F))); P.metti('acciaio',scatola((0,F-0.034,z),(0.011,0.009,0.010),0.0014)); P.metti('acciaio',vite((0.0055,F-0.034,z),0.0032,(1,0,0),0.3))
+    # canna grossa col manicotto forato e l'ugello a tromba
+    P.metti('acciaio',tornito([(-0.21,0.0165),(-0.40,0.0165)],44,(0,F)))
+    m=taglia(tornito([(-0.222,0.0215),(-0.224,0.0236),(-0.372,0.0236),(-0.376,0.0218)],52,(0,F)),cilindro((0,F,-0.5),(0,F,-0.1),0.0205,44,0))
+    for k in range(5):
+        for a in range(6):
+            g=a*math.pi/3+(k%2)*math.pi/6; u,v=math.cos(g),math.sin(g); taglia(m,cilindro((u*0.014,F+v*0.014,-0.246-k*0.026),(u*0.03,F+v*0.03,-0.246-k*0.026),0.0066,16,0))
+    P.metti('scuro',m,0.5)
+    P.metti('ottone',tornito([(-0.372,0.0172),(-0.374,0.0232),(-0.388,0.0232),(-0.391,0.0198),(-0.402,0.0190),(-0.436,0.0262),(-0.441,0.0268),(-0.4435,0.0258),(-0.442,0.0238),(-0.404,0.0148),(-0.380,0.0132)],56,(0,F))); P.metti('buio',tornito([(-0.388,0.0136),(-0.386,0.0001)],28,(0,F)))
+    for a in range(8): g=a*math.pi/4; P.metti('scuro',cilindro((0.0229*math.cos(g),F+0.0229*math.sin(g),-0.381),(0.0244*math.cos(g),F+0.0244*math.sin(g),-0.381),0.0030,12,0.0004))
+    # la bocca sporca: crosta spessa sull'orlo, grumi e colature che pendono (il colore lo decide il gioco)
+    rng=np.random.default_rng(7); n=64; R=[]
+    for t in range(9):
+        b=2*math.pi*t/9; R.append([])
+        for j in range(n):
+            a=2*math.pi*j/n; giu=max(0,-math.sin(a)); w=0.0021+0.0011*math.sin(a*3+1)+0.0008*math.sin(a*7+2)+0.0021*giu**2; q=0.0258+w*math.cos(b)*0.9; R[-1].append((q*math.cos(a),F+q*math.sin(a),-0.4415+w*1.35*math.sin(b)))
+    P.metti('vernice_c',volta(nuovo([p for r_ in R for p in r_],[(i*n+j,i*n+(j+1)%n,((i+1)%9)*n+(j+1)%n,((i+1)%9)*n+j) for i in range(9) for j in range(n)])),1.2)
+    for a,l in ((-1.57,0.021),(-1.15,0.011),(-2.05,0.014),(-0.7,0.006),(-2.6,0.007)):
+        x,y=0.0272*math.cos(a),F+0.0272*math.sin(a); P.metti('vernice_c',lungo([(x*0.96,y+0.004,-0.4405,0.0026,0.0022,0),(x,y-0.001,-0.4425,0.0027,0.0021,0),(x,y-l*0.55,-0.4425,0.0014,0.0013,0),(x,y-l*0.85,-0.4422,0.0021,0.0019,0),(x,y-l,-0.442,0.0009,0.0008,0)],14,12),1.2)
+    for k in range(26):
+        z=-0.436+rng.random()**1.6*0.19; a=rng.random()*6.283; q=(0.0262 if z<-0.43 else 0.0192+(-z-0.402)*0.2 if z<-0.402 else 0.0236); d=0.0012+0.0026*rng.random()**2; P.metti('vernice_c',sfera((q*math.cos(a),F+q*math.sin(a),z),d,(1,1,1.3),12),1.2)
+    # impugnature di gomma: pugno e manicotto davanti
+    L=fondi([lungo([(0,0.030,-0.006,0.0150,0.0205,0.2),(0,0.010,0.002,0.0165,0.0215,0.2),(0,-0.020,0.014,0.0172,0.0205,0.2),(0,-0.050,0.027,0.0165,0.0205,0.25),(0,-0.066,0.034,0.0170,0.0215,0.3)],40,32),scatola((0,0.026,-0.036),(0.024,0.018,0.11),0.005)],0.0014,5,5000)
+    for k in range(3): taglia(L,filo([(-0.03,-0.006-0.0185*k,-0.0135+0.0075*k),(0.03,-0.006-0.0185*k,-0.0135+0.0075*k)],0.0056,3,18))
+    for q in (1,-1): P.metti('zigrino_n',taglia(gonfia(L,0.0005),prisma([(0.006,0.012),(0.022,0.004),(0.042,-0.052),(0.020,-0.056)],q*0.004,q*0.04,0.004),'INTERSECT'))
+    P.metti('polimero',L); P.metti('scuro',lungo([(0,-0.0655,0.0338,0.0175,0.0222,0.3),(0,-0.0705,0.036,0.0172,0.0218,0.3)],4,32))
+    P.metti('gomma',fondi([lungo([(0,F-0.028,-0.300,0.0145,0.015,0.2),(0,F-0.052,-0.297,0.0155,0.0160,0.1),(0,F-0.085,-0.291,0.0165,0.0165,0.1),(0,F-0.112,-0.287,0.0150,0.0155,0.1),(0,F-0.117,-0.286,0.0110,0.0115,0)],36,28),taglia(tornito([(-0.275,0.0262),(-0.277,0.0275),(-0.323,0.0275),(-0.325,0.0262)],44,(0,F)),cilindro((0,F,-0.5),(0,F,-0.1),0.0238,40,0))],0.0014,4,5200),1.0)
+    for k in range(7): P.metti('gomma',anello((0,F-0.056-k*0.0078,-0.2965+k*0.0013),0.0158,0.0015,'y',30,8))
+    P.metti('scuro',nastro([(0,0.022,0.0),(0,0.0,-0.013),(0,-0.0145,-0.034),(0,-0.0165,-0.058),(0,-0.008,-0.080),(0,0.012,-0.088),(0,F-0.027,-0.088)],0.0068,0.0014))
+    # bombola d'aria come calcio, con la valvola, il manometro e la fascia
+    BY=0.022; P.metti('acciaio',tornito([(0.052,0.0085),(0.076,0.0085),(0.078,0.0150),(0.088,0.0150),(0.090,0.0100)],36,(0,BY+0.012))); P.metti('verde',tornito([(0.088,0.0110),(0.094,0.0190),(0.104,0.0262),(0.118,0.0305),(0.132,0.0318),(0.245,0.0318),(0.260,0.0300),(0.271,0.0245),(0.277,0.0150),(0.279,0.0001)],56,(0,BY+0.012)),0.7,fitta=0.03)
+    for z in (0.142,0.226): P.metti('cuoio',tornito([(z-0.009,0.0318),(z-0.009,0.0336),(z+0.009,0.0336),(z+0.009,0.0318)],48,(0,BY+0.012)))
+    P.metti('gomma',taglia(tornito([(0.262,0.030),(0.268,0.0345),(0.283,0.0350),(0.290,0.0325),(0.291,0.0001)],48,(0,BY+0.012)),cilindro((0,BY+0.012,0.2),(0,BY+0.012,0.262),0.0322,40,0)))
+    P.metti('ottone',cilindro((0,BY+0.026,0.083),(0,BY+0.045,0.083),0.0052,18,0.0006)); P.metti('scuro',cilindro((-0.004,BY+0.058,0.083),(0.009,BY+0.058,0.083),0.0150,36,0.0012)); P.metti('quadrante',cilindro((0.0088,BY+0.058,0.083),(0.0094,BY+0.058,0.083),0.0132,36,0),uv=('fianco',0.0698,0.0962,BY+0.0448,BY+0.0712)); P.metti('acciaio',taglia(cilindro((0.0085,BY+0.058,0.083),(0.0112,BY+0.058,0.083),0.0152,36,0.0005),cilindro((0.0,BY+0.058,0.083),(0.03,BY+0.058,0.083),0.0130,36,0)))
+    # il tubo a spirale dalla bombola al collo del serbatoio
+    T=[(-0.010,BY+0.030,0.083),(-0.030,BY+0.036,0.074)]
+    for k in range(97): t=k/96; a=t*math.pi*2*8; T.append((-0.0375+0.0082*math.cos(a),F+0.002+0.0082*math.sin(a),0.058-t*0.128))
+    T+=[(-0.034,F+0.010,-0.084),(-0.026,F+0.021,-0.096),(-0.016,F+0.0245,-0.102)]; P.metti('gomma',filo(T,0.0027,190,6)); P.metti('ottone',cilindro((-0.016,F+0.0245,-0.102),(-0.028,F+0.0215,-0.0965),0.0046,6,0.0005)); P.metti('ottone',cilindro((-0.006,BY+0.028,0.083),(-0.019,BY+0.0325,0.080),0.0046,6,0.0005))
+    # collare che riceve il serbatoio
+    P.metti('acciaio',taglia(tornito([(F+0.018,0.0300),(SY+0.006,0.0300),(SY+0.0075,0.0310),(SY+0.0125,0.0310),(SY+0.0135,0.0300),(SY+0.0135,0.0262),(SY+0.007,0.0262),(SY+0.0065,0.001)],52,(0,SZ),'y'),cilindro((0,F,-0.3),(0,F,0.1),0.0283,48,0)))
+    for a in range(3): g=a*2.0944+0.5; P.metti('scuro',cilindro((0.0305*math.cos(g),SY+0.010,SZ+0.0305*math.sin(g)),(0.0335*math.cos(g),SY+0.010,SZ+0.0335*math.sin(g)),0.0032,14,0.0004))
+    # ───── i pezzi mobili
+    P.pezzo('grilletto',(0,0.022,-0.046)); P.metti('acciaio',lungo([(0,0.024,-0.046,0.0052,0.0042,0.4),(0,0.010,-0.0485,0.0052,0.0032,0.4),(0,-0.002,-0.0475,0.0054,0.0026,0.4),(0,-0.0105,-0.0425,0.0048,0.0018,0.4)],22,16))
+    P.pezzo('serbatoio',(0,SY+0.007,SZ)); b=SY+0.007
+    def bott(d,su=0.0): return [(b+0.004+d,0.0245-d),(b+0.012+d*0.7,0.0252-d),(b+0.020+d*0.4,0.0330-d),(b+0.030,0.0410-d),(b+0.042,0.0440-d),(b+0.128,0.0440-d),(b+0.138,0.0415-d),(b+0.144-d,0.0350-d)]
+    P.metti('scuro',godrone((0,b+0.007,SZ),'y',0.0258,0.013,40))
+    P.metti('vetro_t',tornito(bott(0)+bott(0.0022)[::-1],64,(0,SZ),'y'),0.9)
+    for y in (b+0.048,b+0.122): P.metti('vetro_t',anello((0,y,SZ),0.0440,0.0012,'y',64,8),1.2)
+    P.metti('giallo',tornito([(b+0.139,0.0405),(b+0.140,0.0432),(b+0.152,0.0432),(b+0.156,0.0405),(b+0.158,0.0300),(b+0.1575,0.0001)],56,(0,SZ),'y')); P.metti('gomma',tornito([(b+0.1365,0.0420),(b+0.137,0.0438),(b+0.1395,0.0438),(b+0.140,0.0420)],56,(0,SZ),'y'))
+    for a in range(12): g=a*math.pi/6; P.metti('giallo',scatola((0.0434*math.cos(g),b+0.146,SZ+0.0434*math.sin(g)),(0.0042,0.0100,0.0072),0.0012,ry=g))
+    P.metti('ottone',cilindro((0,b+0.157,SZ),(0,b+0.166,SZ),0.0066,6,0.0006)); P.metti('scuro',cilindro((0,b+0.166,SZ),(0,b+0.170,SZ),0.0046,20,0.0008))
+    P.metti('acciaio',cilindro((0,b+0.012,SZ),(0,b+0.132,SZ),0.0030,14,0.0004)) # il pescante
+    for k in range(4): a=0.35+k*0.05; P.metti('bianco_v',scatola((0.0446*math.cos(0.1),b+0.052+k*0.021,SZ+0.0446*math.sin(0.1)),(0.0006,0.0011,0.010 if k%2 else 0.016),0.0001,ry=0.1))
+    # la vernice dentro: si ferma al pelo alto, il gioco la taglia e la fa ondeggiare
+    P.metti('vernice_l',tornito([(b+0.0062,0.0001)]+bott(0.0026)+[(b+0.1412,0.0001)],56,(0,SZ),'y'),0.9)
+    P.scrivi(OUT,'lanciavernice',dict(bocca=[0,F,-0.445],calcio=[0,0.03,0.291],avanti=[0,F-0.08,-0.292],manoD=[0,0,0],manoS=[0,F-0.08,-0.292],presaCaricatore=[0,b+0.09,SZ],livello=[round(b+0.006-(SY+0.007),5),0.1350,0.0414],
+        mosse=dict(grilletto=dict(r=[-0.25,0,0]),serbatoio=dict(p=[0,0.075,0],r=[0,2.1,0]))))
+
+def colpo(P,c=(0,0,0),verso=-1,lungo_=0.0265,r=0.0049):
+    """Un colpo corto d'ottone con la palla di rame, lungo z; la palla sta dalla parte di verso."""
+    a=lungo_/2; P.metti('ottone',tornito([(c[2]+verso*z,q) for z,q in [(-a,r*0.95),(-a+0.0010,r*1.0),(-a+0.0014,r*0.88),(-a+0.0022,r*0.88),(-a+0.0028,r),(a*0.32,r*0.97)]],20,(c[0],c[1])),0.5); P.metti('rame',tornito([(c[2]+verso*z,q) for z,q in [(a*0.30,r*0.92),(a*0.55,r*0.88),(a*0.8,r*0.62),(a*0.95,r*0.3),(a,0.0001)]],20,(c[0],c[1])),0.8)
+def caricatore_curvo(P,top,L,w,h,mat,curva_=0.0,n=9):
+    """Lamiera piegata con le nervature e i fori per contare, bocca aperta con i due colpi in vista. top = centro della bocca, L = lunghezza."""
+    x,y,z=top; C=[]
+    for k in range(n): t=k/(n-1); C.append((x,y-L*t,z-curva_*t*t,w/2,h/2,0.78))
+    o=lungo(C,n*2,32)
+    for s_ in (-1,1):
+        for dz in (-0.22,0.22): taglia(o,filo([(x+s_*(w/2+0.0007),y-L*0.22,z+dz*h-curva_*0.05),(x+s_*(w/2+0.0007),y-L*0.55,z+dz*h-curva_*0.30),(x+s_*(w/2+0.0007),y-L*0.88,z+dz*h-curva_*0.77)],0.0016,12,8))
+        for k in range(5): t=0.24+k*0.15; taglia(o,cilindro((x+s_*w*0.35,y-L*t,z-curva_*t*t),(x+s_*w,y-L*t,z-curva_*t*t),0.0021,14,0))
+    P.metti(mat,o,0.5)
+    for k in range(5): t=0.24+k*0.15; P.metti('ottone',cilindro((x-w*0.42,y-L*t,z-curva_*t*t),(x+w*0.42,y-L*t,z-curva_*t*t),0.0020,12,0))
+    P.metti('scuro',lungo([(x,y-L+0.001,z-curva_,w/2+0.0014,h/2+0.0018,0.78),(x,y-L-0.0065,z-curva_*1.06,w/2+0.0014,h/2+0.0018,0.78)],4,32),0.5); P.metti('scuro',lungo([(x,y+0.0012,z,w/2-0.0012,h/2-0.002,0.7),(x,y+0.0022,z,w/2-0.0016,h/2-0.0024,0.7)],3,24))
+    colpo(P,(x+w*0.12,y+0.0058,z-0.001),-1,min(0.0265,h*0.92),min(0.0047,w*0.24)); colpo(P,(x-w*0.14,y+0.0012,z-0.001),-1,min(0.0265,h*0.92),min(0.0047,w*0.24))
+def mitraglietta():
+    """Mitraglietta compatta delle guardie di Valquieta: guscio di polimero spigoloso, slitta sopra, caricatore curvo davanti al grilletto, calcio a filo piegato sul fianco, mirino a punto. Forma nostra."""
+    P=Pezzo(); y=0.052
+    g=smussa(prisma([(-0.170,0.030),(-0.168,0.0745),(0.052,0.0745),(0.062,0.066),(0.064,0.034),(0.046,0.0215),(-0.030,0.0215),(-0.078,0.0215),(-0.084,0.004),(-0.137,0.004),(-0.142,0.022)],-0.0175,0.0175,0.003),0.0042,3)
+    taglia(g,scatola((0.014,y+0.009,-0.052),(0.02,0.0155,0.052),0.0022)); taglia(g,scatola((0,y+0.008,-0.05),(0.0245,0.021,0.19),0.002)); taglia(g,scatola((0,0.012,-0.1115),(0.0225,0.05,0.0375),0.002)); taglia(g,scatola((-0.0165,y+0.0115,-0.100),(0.008,0.0052,0.100),0.001))
+    for s in (-1,1):
+        taglia(g,prisma([(-0.018,0.029),(-0.018,0.0315),(0.040,0.0315),(0.052,0.043),(0.0545,0.041),(0.041,0.029)],s*0.0168,s*0.03))
+        for k in range(5): taglia(g,scatola((s*0.0182,0.016,-0.127+k*0.0078),(0.003,0.017,0.0026),0.0004,rx=0.25))
+    P.metti('polimero',g,0.4,fitta=0.022)
+    for z,yy in ((0.030,0.038),(-0.022,0.0375),(-0.150,0.040)):
+        for s in (-1,1): P.metti('acciaio',vite((s*0.0176,yy,z),0.0030,(s,0,0),z*40+s))
+    # paramano con le finestre, canna con la volata forata
+    m=smussa(prisma([(-0.262,0.0335),(-0.262,0.0700),(-0.166,0.0725),(-0.166,0.0285),(-0.186,0.0245),(-0.250,0.0265)],-0.0185,0.0185,0.003),0.0052,3); taglia(m,cilindro((0,y,-0.3),(0,y,-0.1),0.0126,32,0))
+    for s in (-1,1):
+        for k in range(4): taglia(m,scatola((s*0.0175,y+0.0045,-0.186-k*0.0195),(0.016,0.0085,0.0125),0.003))
+        for k in range(8): taglia(m,scatola((s*0.0186,0.0355,-0.182-k*0.0092),(0.0024,0.0105,0.0030),0.0006))
+    P.metti('polimero',m,0.4)
+    v=tornito([(-0.16,0.0088),(-0.262,0.0088),(-0.264,0.0098),(-0.268,0.0112),(-0.311,0.0112),(-0.3135,0.0106),(-0.314,0.0094),(-0.312,0.0050),(-0.27,0.0046)],44,(0,y))
+    for k in range(3):
+        for a in range(6): q=a*math.pi/3+math.pi/6; taglia(v,cilindro((0.004*math.cos(q),y+0.004*math.sin(q),-0.279-k*0.011),(0.02*math.cos(q),y+0.02*math.sin(q),-0.279-k*0.011),0.0024,12,0))
+    P.metti('brunito',v,0.5); P.metti('buio',tornito([(-0.272,0.0047),(-0.271,0.0001)],20,(0,y)))
+    # slitta sopra, tacche; mirino a punto col vetrino, mira di riserva
+    b=scatola((0,0.0770,-0.090),(0.0190,0.0056,0.262),0.0008,2)
+    for k in range(25): taglia(b,scatola((0,0.0792,-0.214+k*0.0102),(0.03,0.0032,0.0052),0.0004,1))
+    P.metti('scuro',b,0.4)
+    o=smussa(prisma([(-0.082,0.0795),(-0.082,0.1130),(-0.074,0.1165),(-0.054,0.1165),(-0.050,0.1000),(-0.028,0.0935),(-0.026,0.0795)],-0.0165,0.0165,0.0025),0.0024,3); taglia(o,scatola((0,0.1015,-0.068),(0.0265,0.0235,0.06),0.0035)); P.metti('scuro',o,0.5); P.metti('vetro_c',scatola((0,0.1015,-0.0775),(0.0270,0.0240,0.0010),0)); P.metti('luce_r',sfera((0,0.1015,-0.0768),0.00045,n=8)); P.metti('acciaio',vite((0.0166,0.0855,-0.040),0.0032,(1,0,0),0.5)); P.metti('scuro',godrone((0.0185,0.0850,-0.058),'x',0.0062,0.0062,20))
+    P.metti('scuro',scatola((0,0.0838,-0.206),(0.0125,0.0085,0.0085),0.0012)); P.metti('acciaio',cilindro((0,0.0865,-0.206),(0,0.0950,-0.206),0.0012,10,0.0003)); 
+    for s in (-1,1): P.metti('scuro',lungo([(s*0.0052,0.086,-0.206,0.0013,0.0034,0.6),(s*0.0062,0.0925,-0.206,0.0013,0.0030,0.6),(s*0.0052,0.0975,-0.206,0.0013,0.0022,0.6)],8,12))
+    # impugnatura con gli incavi e la grana, ponticello, selettore e sgancio
+    L=fondi([lungo([(0,0.030,-0.004,0.0140,0.0205,0.3),(0,0.006,0.006,0.0155,0.0212,0.3),(0,-0.024,0.0165,0.0162,0.0205,0.3),(0,-0.054,0.0265,0.0158,0.0210,0.35),(0,-0.068,0.0305,0.0162,0.0222,0.4)],36,32),scatola((0,0.026,0.004),(0.026,0.016,0.075),0.005)],0.0013,4,5200)
+    for k in range(3): taglia(L,filo([(-0.03,-0.002-0.0182*k,-0.0145+0.0062*k),(0.03,-0.002-0.0182*k,-0.0145+0.0062*k)],0.0054,3,18))
+    for q in (1,-1): P.metti('zigrino_n',taglia(gonfia(L,0.0005),prisma([(0.000,0.010),(0.020,0.008),(0.038,-0.052),(0.016,-0.057)],q*0.004,q*0.04,0.004),'INTERSECT'))
+    P.metti('polimero',L); P.metti('scuro',lungo([(0,-0.0675,0.0303,0.0166,0.0226,0.4),(0,-0.0720,0.0315,0.0163,0.0222,0.4)],4,32))
+    P.metti('polimero',nastro([(0,0.022,-0.008),(0,0.001,-0.0155),(0,-0.0115,-0.033),(0,-0.0125,-0.058),(0,-0.003,-0.074),(0,0.010,-0.0835)],0.0070,0.0016))
+    for s in (-1,1): P.metti('scuro',cilindro((s*0.017,0.0345,0.006),(s*0.0195,0.0345,0.006),0.0062,24,0.0008)); P.metti('scuro',lungo([(s*0.0200,0.0345,0.006,0.0011,0.0030,0.5),(s*0.0204,0.0305,-0.0085,0.0011,0.0024,0.5)],8,12)); P.metti('rosso',cilindro((s*0.0172,0.0445,-0.0025),(s*0.0178,0.0445,-0.0025),0.0014,12,0)); P.metti('bianco_v',cilindro((s*0.0172,0.0445,0.0125),(s*0.0178,0.0445,0.0125),0.0014,12,0))
+    P.metti('scuro',scatola((-0.0182,0.0135,-0.0865),(0.0035,0.0125,0.0085),0.001))
+    # calcio a filo, piegato sul fianco sinistro
+    P.metti('scuro',scatola((-0.0135,0.0475,0.066),(0.017,0.027,0.012),0.0025)); P.metti('acciaio',cilindro((-0.0215,0.0325,0.068),(-0.0215,0.0625,0.068),0.0036,18,0.0006))
+    P.metti('brunito',filo([(-0.0215,0.0585,0.066),(-0.0262,0.0585,0.052),(-0.0268,0.0585,0.020),(-0.0268,0.0570,-0.120),(-0.0268,0.0535,-0.142),(-0.0268,0.0450,-0.147),(-0.0268,0.0365,-0.142),(-0.0268,0.0345,-0.120),(-0.0268,0.0365,0.020),(-0.0262,0.0365,0.052),(-0.0215,0.0365,0.066)],0.0029,80,12)); P.metti('gomma',lungo([(-0.0272,0.0580,-0.1435,0.0042,0.0050,0.3),(-0.0272,0.0465,-0.1490,0.0044,0.0050,0.3),(-0.0272,0.0340,-0.1435,0.0042,0.0050,0.3)],16,18))
+    P.metti('acciaio',anello((-0.0215,0.0265,0.068),0.0062,0.0013,'x',26,8))
+    # ───── i pezzi mobili
+    P.pezzo('grilletto',(0,0.020,-0.040)); P.metti('scuro',lungo([(0,0.022,-0.040,0.0036,0.0038,0.4),(0,0.011,-0.0425,0.0036,0.0030,0.4),(0,0.001,-0.0415,0.0038,0.0023,0.4),(0,-0.0060,-0.0370,0.0034,0.0016,0.4)],20,16))
+    P.pezzo('otturatore',(0,y+0.008,-0.06)); P.metti('acciaio',smussa(scatola((0,y+0.008,-0.058),(0.0232,0.0195,0.066),0),0.0016,2),0.5); P.metti('scuro',scatola((0.0112,y+0.0118,-0.076),(0.0016,0.0048,0.022),0.0004)); P.metti('scuro',cilindro((-0.010,y+0.0115,-0.080),(-0.0330,y+0.0115,-0.080),0.0032,16,0.0005)); P.metti('scuro',godrone((-0.0300,y+0.0115,-0.080),'x',0.0056,0.0145,18))
+    P.pezzo('caricatore',(0,0.012,-0.1115)); caricatore_curvo(P,(0,0.030,-0.1115),0.168,0.0205,0.0345,'brunito',0.020)
+    P.pezzo('munizione',(0,0,0),True); colpo(P)
+    P.scrivi(OUT,'mitraglietta',dict(bocca=[0,y,-0.314],calcio=[0,0.045,0.064],avanti=[0,0.026,-0.215],espelle=[0.018,y+0.009,-0.052],espulsione=[0.018,y+0.009,-0.052],manoD=[0,0,0],manoS=[0,0.026,-0.215],presaCaricatore=[0,-0.075,-0.116],
+        mosse=dict(otturatore=dict(p=[0,0,0.046]),grilletto=dict(r=[-0.28,0,0]),caricatore=dict(p=[0,-0.19,0.012],r=[-0.10,0,0]),munizione=dict(p=[0,0,0]))),0.04)
+
+T=dict(pompa=pompa,lanciavernice=lanciavernice,mitraglietta=mitraglietta,caccia=caccia,doppietta=doppietta,biathlon=biathlon,neve=neve,lanci=lanci,pistola=pistola)
 for k,f in T.items():
     if not SOLO or k in SOLO: f()
