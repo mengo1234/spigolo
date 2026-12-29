@@ -1,13 +1,15 @@
 // I tunnel di ghiaccio sul terreno vero, senza grafica: node prove/tunnel.mjs
 import { mondoVero } from './mondo-vero.mjs'
 import * as THREE from 'three'
+import { strade } from './strade-sci.mjs'
 let ko = 0; const ok = (c, t) => { if (!c) ko++; console.log(c ? '  ok ' : '  NO ', t) }, { hypot, sin, cos, atan2, abs, max, min, PI } = Math
 const M = await mondoVero(), nuda = M.altezza.bind(M), { Tunnel, TUNNEL } = await import('../src/tunnel-ghiaccio.js'); M.materialeNeve = null
 const A = { record: {}, soldi: 0, detti: [], salvati: 0, avviso(t) { this.detti.push(t) }, moneta(n) { this.soldi += n }, salva() { this.salvati++ }, suono: { n: 0, nota() { this.n++ } } }
-const R = { M, scena: new THREE.Scene(), A, G: null }, U = new Tunnel(R), d = { x: 0, z: 0, v: 9, rotta: 0, y: null }, k = { d, puoToccare: true, interagisce: true }
+const V = strade(M), R = { M, scena: new THREE.Scene(), A, G: null }, U = new Tunnel(R), d = { x: 0, z: 0, v: 9, rotta: 0, y: null }, k = { d, puoToccare: true, interagisce: true }
 for (const T of U.lista) {
   const G = T.G; console.log(`\n${G.nome}: ${(G.a - G.da)} m al coperto, quota ${G.fondo(G.da).toFixed(0)} → ${G.fondo(G.a).toFixed(0)}`)
   // il posto
+  { const a = G.posto(0), b = G.posto(G.n), i = V.arriva([a.x, a.z]), o = V.torna([b.x, b.z]); ok(i && o, `ci si arriva sciando da ${i?.dove} (${i?.metri} m) e si torna in ${o?.dove} (${o?.metri} m)`) }
   let pista = -99, bosco = 0, urti = 0, sotto = 9, sopra = 0, pmin = 9, pmax = -9; const u0 = M.urto
   for (let s = 0; s <= G.n; s++) for (const l of [-8, -4, -2, 0, 2, 4, 8]) { const p = G.posto(s, l); pista = max(pista, M.piste.vicina(p.x, p.z, {}).margine); bosco = max(bosco, M.coperto(p.x, p.z)); if (abs(l) <= 2 && u0(p.x, p.z)) urti++; if (abs(l) <= 4 && s > G.da && s < G.a) { const h = M.altezza(p.x, p.z) - nuda(p.x, p.z); sotto = min(sotto, h); sopra = max(sopra, h) } }
   for (let s = 4; s < G.n - 4; s++) { const a = G.posto(s), b = G.posto(s + 1), q = M.altezza(a.x, a.z) - M.altezza(b.x, b.z); pmin = min(pmin, q); pmax = max(pmax, q) }

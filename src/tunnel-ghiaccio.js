@@ -13,7 +13,7 @@ const lim = (x, a, b) => min(b, max(a, x))
 
 /** I tunnel della montagna. linea: per dove si scende, da monte a valle; da, a: metri della linea coperti. */
 export const TUNNEL = [
-  { id: 'organo', nome: 'L’Organo di Ghiaccio', linea: [[2120, 1082], [2138, 1084], [2156, 1083], [2173, 1079], [2189, 1071], [2203, 1060]], da: 16, a: 68, sala: 42 },
+  { id: 'organo', nome: 'L’Organo di Ghiaccio', linea: [[1910, 672], [1904, 659], [1899, 646], [1892, 634], [1884, 623], [1876, 611], [1868, 600]], da: 16, a: 68, sala: 42 },
 ]
 
 /** La via al coperto: punti ogni metro, fondo liscio sopra la neve, larghezza e altezza della volta. l positivo = a sinistra di chi scende. */
