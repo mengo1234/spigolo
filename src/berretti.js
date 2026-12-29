@@ -26,7 +26,7 @@ export const CAPPELLI = {
   pompon: { nome: 'berretto col pompon', maglia: true, disegno: 'righe', cima: 0.009, alto: 0.006, risvolto: 0.062, pompon: 0.036 },
   trecce: { nome: 'berretto alto a trecce', maglia: true, disegno: 'liscio', cima: 0.011, alto: 0.017, trecce: 14, risvolto: 0.058, pompon: 0.038 },
   marinaio: { nome: 'berretto da marinaio', maglia: true, disegno: 'liscio', cima: 0.006, risvolto: 0.052, corto: 0.022 },
-  morbido: { nome: 'berretto morbido', maglia: true, disegno: 'melange', cima: 0.007, alto: 0.006, dietro: 0.022, risvolto: 0 },
+  morbido: { nome: 'berretto morbido', maglia: true, disegno: 'melange', cima: 0.0035, alto: 0.003, dietro: 0.011, risvolto: 0 },
   norvegese: { nome: 'berretto norvegese', maglia: true, disegno: 'fiocchi', cima: 0.008, risvolto: 0, orecchie: true, pompon: 0.026 },
   cappellino: { nome: 'cappellino' },
   fascia: { nome: 'fascia di maglia', maglia: true, disegno: 'greca' },
@@ -153,10 +153,10 @@ function berretto(G, T, C, d, seme) {
     // con chi lo porta, lasciando ferme la fronte e l'imboccatura.
     const cede = T.dietro ?? 0
     p[0] += raccolta * (.003 + cede * .28) * Math.sin(seme)
-    p[1] -= raccolta * cede * .31
+    p[1] -= cede * (raccolta * .25 + 1.15 * sfuma(-.015, .105, p[2]) * sfuma(.03, .085, p[1])) // verso la nuca la stoffa scende in tondo: prima restava in piano e il berretto sembrava una scatola
     // Piccolo rigonfiamento di lana libera fra fronte e cucitura.
     p[1] += .0038 * raccolta * (1-.32*Math.sin(a*3+seme)*sfuma(0,.3,v))
-    p[2] += raccolta * (cede * 1.65 + (T.alto ?? 0) * .36)
+    p[2] += raccolta * (cede * 1.1 + (T.alto ?? 0) * .36)
     return p
   }
   const righe = 47
@@ -191,7 +191,7 @@ function berretto(G, T, C, d, seme) {
     }
     P.stendi(giri, nv, (u, v) => costa(dove(u), ...pr(v)),
       (u, v) => { const [h] = pr(v); return uv(u, FASCIA + 1 + (1 - h) * 13) }, (u, v) => { const c = Math.abs(((u * coste) % 1) * 2 - 1), o = 1 - 0.5 * c ** 5; return [o, o, o] }, { giro: true })
-  } else { const o = 0.0032; P.stendi(giri, [10, 6, 3][d], (u, v) => { const a = dove(u), g = v * PI2, s = lungo(angoli, a) - 0.012; return suTesta(a, s + Math.sin(g) * o * 5.2 + 0.014, 0.0038 + 0.003 * Math.max(0, Math.cos(a)) ** 0.6 + Math.cos(g) * o) }, (u, v) => uv(u, FASCIA + 2 + v * 6), null, { giro: true }) } // l'orlo a tubolare
+  } else { const o = 0.0032; P.stendi(giri, [10, 6, 3][d], (u, v) => { const a = dove(u), g = v * PI2, s = lungo(angoli, a) - 0.012; return suTesta(a, s + Math.sin(g) * o * 5.2 + 0.014, 0.0030 + 0.0012 * Math.max(0, Math.cos(a)) ** 0.6 + Math.cos(g) * o) }, (u, v) => uv(u, FASCIA + 2 + v * 6), null, { giro: true }) } // l'orlo a tubolare
   const peli = [], nappe = [], tinte = [C.base, C.secondo, C.terzo].map(lin)
   if (T.orecchie) for (const l of [1, -1]) { // i paraorecchi con la treccia
     const a0 = l * 1.62, y0 = orlo(a0, corto) + 0.012, alto = 0.082, largo = (v) => 0.047 * Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.25) / 0.75) ** 2.6)) + 0.002, p = (u, v, e) => { const y = y0 - v * alto, az = a0 + (u - 0.5) * 2 * largo(v) / 0.1; const q = versoY(az, Math.max(-0.075, y)), r = Math.sin(q) * raggio(az, q) + e + .0022; return [Math.sin(az) * r, y, -Math.cos(az) * r] }
