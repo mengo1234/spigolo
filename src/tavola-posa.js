@@ -219,9 +219,10 @@ export class Posa {
     // Anche questa usa il percorso delle mani libere di Sciatore.applica.
     C.disteso = f.presa?.libera ? 0.13 * f.w : 0 // la clavicola va dietro alla mano: con la misura solita il braccio teso restava piegato
     Object.assign(C, { a: A(o.a), su: A(o.su), fr: A(o.fr), m: o.m.map(A), g: o.g.map(A), gi: o.gi.map(A), p: piedi.map(A), te: [f.te[0], f.te[1] * F], fissi, libere: !!d && !d.caduta && (!f.w || !!presa), t: d?.caduta ? d.caduta.t : 9, s: d?.caduta?.s ?? 0, lato: F, causa: d?.caduta?.causa })
+    if (d && !d.caduta) p.inPiedi?.(C) // chi mira o ricarica gira busto e testa: src/armi.js
     if (this.fuso) this.sfuma(C)
     const tiene = presa ? (...arg) => { p.tiene?.(...arg); return presa } : p.tiene
-    this.T.metti(true); this.tu.applica({ ...p, tiene, spigolo: 0, spazza: 0, apre: 0, raccolta: 0, presa: null, caduto: C })
+    this.T.metti(true); this.tu.applica({ ...p, tiene, sparisce: [1, 1] /* sulla tavola niente bastoncini, e niente laccioli vuoti al polso */, spigolo: 0, spazza: 0, apre: 0, raccolta: 0, presa: null, caduto: C })
     if (f.molle && this.tu.atleta) { const x = V().crossVectors(o.fr, o.su).normalize(); this.spalle = ['L_UpperArm', 'R_UpperArm'].map((n, i) => { const v = this.tu.atleta.W[n].p.clone().sub(o.a), w = [v.dot(x), v.dot(o.su), v.dot(o.fr)], e = this.spalle?.[i]; return e ? e.map((q, z) => q + (w[z] - q) * 0.3) : w }); this.anche = this.tu.atleta.gambe.map(({ anca }) => { const v = anca.clone().sub(o.a); return [v.dot(x), v.dot(o.su), v.dot(o.fr)] }) }
     // lasciata la lamina, la mano finisce di girarsi con calma
     const lui = presa?.[0].q ? 0 : 1; if (presa) { accompagnaPresa(this.tu, presa[lui], dt); this.lascia = f.molle ? { j: lui, da: this.tu.guanti[lui].mano.quaternion.clone() } : null }
