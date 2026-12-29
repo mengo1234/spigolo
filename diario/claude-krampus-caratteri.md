@@ -1,6 +1,6 @@
 # I Krampus del villaggetto: chi sono, come vivono, come reagiscono
 
-Ramo `claude/spigolo-krampus`. Per ora c'è solo la logica, provata in Node: **non si vede ancora niente nel gioco**. Da approvare: nomi, caratteri e battute.
+Ramo `claude/spigolo-krampus`. Per ora c'è solo la logica, provata in Node: **non si vede ancora niente nel gioco**. **Nomi, caratteri e battute approvati da Fabio il 29 dicembre 2026: i testi sono congelati**, ogni riga cambiata va detta prima ad audio.
 
 ## In due righe
 Sette adulti in costume, nomadi da tre inverni: ogni sera dicono che domani si riparte, ma nessuno vuole spostare le balle di paglia. Non lavorano per la Valquieta, e quando passa a chiedere l'affitto della neve gliene danno un secchio a testa, dentro la macchina.
@@ -24,7 +24,7 @@ Nessun orario. Ognuno ha fame, sonno, noia, freddo, voglia di compagnia e stanch
 
 Una giornata uscita dalla prova (cambia ogni volta):
 - **Mattina:** si alzano con la luce, uno per volta. Colazione, fuoco, chi si annoia dice «io vado a sciare» e due o tre si alzano con lui.
-- **Giorno:** una, due o tre discese sulla **Kalcher Alm III**, che parte 75 metri più in basso del villaggio. Poi tornano a piedi, piano. Zack e Ploff al park.
+- **Giorno:** partono dal villaggio verso nord e scendono la **Piste 2b**, da poco sotto la conca fino in fondo. Risalgono con l'impianto e lasciano la pista dove c'è l'imbocco, per tornare a casa sciando. Zack e Ploff al park: salti veri, uno alla volta.
 - **Sera:** col buio nessuno parte più. Cena quasi sempre insieme, fuoco, chiacchiere. Vroni e Zack sono gli ultimi a dormire.
 - **Notte:** dormono quasi tutti. Zottel ogni tanto si alza perché ha fame.
 - **Con la bufera** restano a casa.
@@ -53,7 +53,7 @@ Regole fisse: sempre uno contro uno, gli altri fanno il tifo. Chi dorme non se n
 Le altre sono in `src/krampus.js` (`SFIDE`, `FRASI`, `DISCORSI`). L'elenco per audio, con chi parla, a chi, umore e forza, è `diario/battute-krampus-bomba.json`: 431 incisioni, 193 testi, comprese 31 risposte brevi di Bomba a chi gli parla, lo urta o lo insulta (`src/bomba-risposte.js`, prova `prove/bomba-risposte.mjs`, non ancora agganciate al gioco). Si rifà con `node strumenti/battute-krampus.mjs`. **Le voci si incidono solo dopo l'approvazione**, perché poi i testi si congelano.
 
 ## Che cosa serve dagli altri
-- **rifugi:** `POSTI` = `{ letti[7], fuoco[7], tavolo[7], rampe[{ ingresso, uscita }], partenza, arrivo }`, ognuno `{ x, z, giro }`. Finché non c'è uso posti finti attorno a 1560, 1532.
+- **rifugi:** `POSTI` = `{ letti[7], fuoco[7], tavolo[7], rampe[{ ingresso, uscita }], partenza, arrivo }`, ognuno `{ x, z, giro }`. Ora sono quelli veri di `src/krampus-posti.js` (212, 1306); la giornata usa porte, sponde dei letti, spalti e rampe.
 - **parlato:** sette maschere che facciano capire il carattere da lontano. `k.faccia` (sorriso, rabbia, triste, stupore) e `k.detto` come una Comparsa.
 - **gesti:** legge `k.stato` e `k.fase`. Gli arrivano gli eventi `krampus:fissa, viene, faccia, spinge, ruba, rende, rissa, stordito, inchino, saluta, tifo, sfidaPark`; a fine rissa chiama `finita(id, 'tu' | 'lui' | 'niente')`.
 - **audio:** `k.campane` falso = silenzio. Evento `krampus:campane` con `n` rintocchi: è la voce di Ploff.

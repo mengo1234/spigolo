@@ -93,11 +93,11 @@ export const DISCORSI = [
   { quando: 'fuoco', u: 'serio sornione serio sornione sornione', righe: [['a', 'Domani si riparte?'], ['b', 'Lo dici tutte le sere.'], ['a', 'Perché siamo nomadi.'], ['b', 'Nomadi, sì. Ma chi le sposta le balle di paglia?'], ['a', '…Dopodomani.']] },
 ]
 
-/** Il ponte col gioco. mondo: { quota, via, posti, vede(x, z), libera(x0, z0, x1, z1): niente in mezzo, bimbi(x, z, r): c'è un bambino, un allievo o un maestro }
+/** Il ponte col gioco. mondo: { quota, pista (pistaDi), posti, vede(x, z), libera(x0, z0, x1, z1): niente in mezzo, bimbi(x, z, r): c'è un bambino, un allievo o un maestro }
  *  gioco: { b(id): quanto ti rispettano −3…3, ricorda(id, n, perche), apri(copione, persone, x, fine): apre un dialogo, manda(tipo, dati) } */
 export class Krampus {
   constructor({ mondo = {}, gioco = {}, caso = Math.random } = {}) {
-    this.M = { libera: () => true, bimbi: () => false, ...mondo }; this.G = { b: () => 0, ricorda() {}, apri: null, manda() {}, ...gioco }; this.caso = caso; this.banda = new Banda({ posti: mondo.posti, quota: mondo.quota, via: mondo.via, vede: mondo.vede, caso }); this.t = 0; this.con = null; this.detti = []; this.giaDetto = []; this.fila = null; this.muti = 12; this.prossimo = 20; this.letti = 0; this.quiete = 0
+    this.M = { libera: () => true, bimbi: () => false, ...mondo }; this.G = { b: () => 0, ricorda() {}, apri: null, manda() {}, ...gioco }; this.caso = caso; this.banda = new Banda({ posti: mondo.posti, quota: mondo.quota, pista: mondo.pista, vede: mondo.vede, caso }); this.t = 0; this.con = null; this.detti = []; this.giaDetto = []; this.fila = null; this.muti = 12; this.prossimo = 20; this.letti = 0; this.quiete = 0
     for (const k of this.L) Object.assign(k, { fase: null, visto_: 0, pausa: 0, detto: null, berretto: false, campane: true, faccia: {}, gesto: null, // le stesse mani di una Comparsa: così il dialogo del gioco li fa parlare senza saperne niente
       dice: (testo, dura) => { k.detto = { testo, t: 0, dura } }, fai: (nome, dura = 1.6, v = 0) => { k.gesto = { nome, t: 0, dura, v } }, senti: (u = {}) => { k.faccia = { sorriso: 0, rabbia: 0, triste: 0, stupore: 0, ...u } }, siGira: (x, z) => { k.gira = Math.atan2(x - k.x, -(z - k.z)) } })
   }
@@ -163,7 +163,7 @@ export class Krampus {
   }
   lascia(k, perche) { if (this.con === k) this.con = null; if (perche !== 'smette') this.quiete = this.t + SGUARDO.quiete /* finita con uno, il vicino non ricomincia subito */; k.fase = null; k.fermo = null; k.visto_ = 0; k.campane = true; k.stato = k.prima && k.prima !== 'sfida' ? k.prima : 'siede'; k.meta ??= this.posto(k); this.manda('lascia', k, { perche }) }
   /** Torna a quello che faceva, dal punto in cui è rimasto. */
-  posto(k) { const P = this.banda.P; return k.stato === 'scia' ? (k.l = lim(k.l ?? 0, -8, 8), null) : k.stato === 'dorme' ? P.letti[k.i] : k.stato === 'mangia' ? P.tavolo[k.i] : k.stato === 'siede' || k.stato === 'parla' ? P.fuoco[k.i] : k.perso || k.cerca ? null : k.stato === 'park' ? k.rampa?.ingresso ?? P.fuoco[k.i] : P.arrivo }
+  posto(k) { const P = this.banda.P; return k.stato === 'scia' ? (k.l = lim(k.l ?? 0, -8, 8), null) : k.stato === 'dorme' ? P.letti[k.i] : k.stato === 'mangia' ? this.banda.sedia(k) : k.stato === 'siede' || k.stato === 'parla' ? P.fuoco[k.i] : k.perso || k.cerca ? null : k.stato === 'park' ? k.rampa?.ingresso ?? P.fuoco[k.i] : P.arrivo }
   tifo(k) { const L = this.L.filter((q) => q !== k && !q.nascosto && !q.fermo && q.stato !== 'dorme' && Math.hypot(q.x - k.x, q.z - k.z) < 22); this.fila = null; L.slice(0, 3).forEach((q, i) => (q.tifa = this.t + 1.5 + 2.6 * i)); this.manda('tifo', k, { chi: L.map((q) => q.id) }) }
 
   // ───────── parlano fra loro, solo se sei abbastanza vicino da sentirli
