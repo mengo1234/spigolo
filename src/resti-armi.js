@@ -18,8 +18,8 @@ export function cadeSulla(q, dt, altezza) {
   return tocca
 }
 export class RestiArmi {
-  /** altezza(x, z): la neve disegnata. suoni: caduta(tipo, distanza), se c'è. */
-  constructor(scena, altezza, suoni) { Object.assign(this, { scena, alt: altezza, suoni, T: {}, C: [] }) }
+  /** altezza(x, z): la neve disegnata. suoni: quelli delle armi. occhio(): dove sei, per la distanza. */
+  constructor(scena, altezza, suoni, occhio) { Object.assign(this, { scena, alt: altezza, suoni, occhio, T: {}, C: [] }) }
   tipo(n) {
     return (this.T[n] ??= (() => { const P = PROFILI[n], M = materiali(), D = P.parti.map(([m, p]) => { const g = new THREE.LatheGeometry(p.map(([y, r]) => new THREE.Vector2(r, y)), 14); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(g.attributes.position.count * 4).fill(255), 4, true)); const o = new THREE.InstancedMesh(g, M[m], POSTI); o.count = 0; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(o); return o }); return { P, D, L: [], sporco: false } })())
   }
@@ -31,7 +31,7 @@ export class RestiArmi {
     if (this.C.length >= 5) this.C.shift().g.removeFromParent(); const q = { g, x: g.position.x, y: g.position.y, z: g.position.z, vx: v.x, vy: v.y, vz: v.z, r: 0.012, giro: caso(3, 6), asse: new THREE.Vector3(1, 0, caso(-0.4, 0.4)).normalize(), q: g.quaternion.clone(), t: 0, tipo: 'caricatore' }; this.C.push(q); return q
   }
   muove(q, dt, asseLungo) {
-    q.t += dt; if (q.ferma) return; if (cadeSulla(q, dt, this.alt)) this.suoni?.caduta?.(q.tipo, q)
+    q.t += dt; if (q.ferma) return; if (cadeSulla(q, dt, this.alt)) { const o = this.occhio?.(); this.suoni?.cade?.(q.tipo === 'caricatore' || q.tipo === 'cartuccia' ? q.tipo : 'bossolo', 'neve', o ? Math.hypot(o.x - q.x, o.z - q.z) : 1.5) }
     q.q.premultiply(_r.setFromAxisAngle(q.asse, q.giro * dt)); if (q.sdraia) { const l = _a.copy(asseLungo).applyQuaternion(q.q), e = 0.5, n = _n.set(this.alt(q.x - e, q.z) - this.alt(q.x + e, q.z), 2 * e, this.alt(q.x, q.z - e) - this.alt(q.x, q.z + e)).normalize(), m = _m.copy(l).addScaledVector(n, -l.dot(n)); q.ritto = Math.abs(l.dot(n)); if (m.lengthSq() > 1e-4) q.q.premultiply(_r.setFromUnitVectors(l, m.normalize()).slerp(_i, 1 - Math.min(1, dt * 14))) } // si corica lungo il pendio
   }
   passo(dt) {

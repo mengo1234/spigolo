@@ -55,6 +55,10 @@ function consumato(m, nudo, forza = 1, lucido = 0.3) {
 
 /** Il freddo addosso alle armi: x = brina 0–1, y = neve posata sopra 0–1. Una manopola sola per tutte. */
 export const GELO = { value: new THREE.Vector2(0, 0) }
+/** Quanta brina e quanta neve vuole il tempo che fa. ora 0–24, addosso: la neve sulle persone (nevicata.js). Di notte e all'alba gela, a mezzogiorno resta solo nelle fessure in ombra. */
+export function geloDi(ora = 12, addosso = 0, caldo = false) { if (caldo) return [0, 0]; const sole = Math.max(0, Math.sin((ora - 6.5) / 11 * Math.PI)) * (ora > 6.5 && ora < 17.5 ? 1 : 0); return [Math.min(1, 0.72 - 0.60 * sole + 0.2 * addosso), Math.min(0.8, addosso * 0.85)] }
+/** A ogni quadro: la brina cresce in un paio di minuti, al caldo se ne va in venti secondi. mosso: quanto scuoti l'arma, che fa cadere la neve. */
+export function gela(dt, ora, addosso, caldo = false, mosso = 0) { const g = GELO.value, [b, posa] = geloDi(ora, addosso, caldo), n = posa * (1 - 0.6 * Math.min(1, mosso)); g.x += (b - g.x) * (1 - Math.exp(-dt / (b > g.x ? 45 : 7))); g.y += (n - g.y) * (1 - Math.exp(-dt / (n > g.y ? 25 : 4))); if (b < g.x && g.x < 0.004) g.x = 0; if (n < g.y && g.y < 0.004) g.y = 0; return g }
 /** La brina cresce a cristalli dalle fessure e sulle facce in alto; la neve si posa solo dove l'arma guarda in su. Con GELO a zero il ramo si salta. */
 function gelata(m) {
   const prima = m.onBeforeCompile, chiave = m.customProgramCacheKey?.() ?? ''
@@ -67,8 +71,8 @@ function gelata(m) {
         #if defined(USE_COLOR_ALPHA)||defined(USE_COLOR)
         om=vColor.r;
         #endif
-        float b=smoothstep(.95,.35,om)*.35+su*.55, br=smoothstep(1.02-uGelo.x*.75,1.32-uGelo.x*.75,b+g*.75)*(.45+.55*nG(vGp*1500.)), ne=smoothstep(.62,.86,gn.y+(g-.5)*.9)*smoothstep(1.-uGelo.y,1.25-uGelo.y,g+.25);
-        geloS=max(br*.8,ne); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.91,.97),geloS); }
+        float b=smoothstep(.95,.35,om)*.35+su*.55, br=smoothstep(1.02-uGelo.x*.75,1.32-uGelo.x*.75,b+g*.75)*(.75+.25*nG(vGp*1500.)), ne=smoothstep(.62,.86,gn.y+(g-.5)*.9)*smoothstep(1.-uGelo.y,1.25-uGelo.y,g+.25);
+        geloS=max(br*.55,ne); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.91,.97),geloS); }
         #include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.82,geloS);`)
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor*=1.-geloS;')
   }
@@ -93,8 +97,8 @@ function vernicePiena() {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vLp; uniform vec4 uPelo; uniform vec2 uOnda; uniform mat3 normalMatrix; float peloS;
       float hL(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); } float nL(vec2 x){ vec2 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(hL(i),hL(i+vec2(1,0)),f.x),mix(hL(i+vec2(0,1)),hL(i+vec2(1,1)),f.x),f.y); }`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        float su=vLp.y-(uPelo.x+dot(vLp.xz,uPelo.yz)+uOnda.x*sin(vLp.x*95.+uOnda.y)*cos(vLp.z*80.-uOnda.y*.7)), an=atan(vLp.z,vLp.x), cola=nL(vec2(an*7.,vLp.y*9.))*.7+nL(vec2(an*23.,vLp.y*26.))*.3; peloS=0.;
-        if(su>0.){ if(!gl_FrontFacing||su>uPelo.w*cola*cola*1.9) discard; peloS=.5; } else if(!gl_FrontFacing) peloS=1.;`)
+        float su=vLp.y-(uPelo.x+dot(vLp.xz,uPelo.yz)+uOnda.x*sin(vLp.x*95.+uOnda.y)*cos(vLp.z*80.-uOnda.y*.7)), an=atan(vLp.z,vLp.x), cola=nL(vec2(an*2.6+3.,1.))*.62+nL(vec2(an*6.5,4.))*.38; cola=smoothstep(.12,.95,cola);  peloS=0.;
+        if(su>0.){ if(!gl_FrontFacing||su>uPelo.w*(.10+.62*cola)) discard; peloS=.5; } else if(!gl_FrontFacing) peloS=1.;`)
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
         if(peloS>.75) normal=normalize(normalMatrix*vec3(-uPelo.y-uOnda.x*95.*cos(vLp.x*95.+uOnda.y),1.,-uPelo.z)); `)
       .replace('#include <color_fragment>', '#include <color_fragment>\n if(peloS>.75) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),.10); else if(peloS>.25) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),.16);')
@@ -115,7 +119,7 @@ export function materiali() {
     zigrino: std({ map: noce, color: 0xb59a88, roughness: 0.7, ...N(R, 1.1) }), zigrino_b: std({ map: betulla, color: 0xbfae98, roughness: 0.7, ...N(R, 1) }), zigrino_n: std({ color: 0x17191c, roughness: 0.72, ...N(R, 1.1) }), zigrino_f: std({ color: 0xaab0b6, metalness: 0.9, roughness: 0.4, ...N(R, 0.9) }),
     betulla: fis({ map: betulla, roughness: 0.4, clearcoat: 0.55, clearcoatRoughness: 0.24, ...N(fine, 0.2) }),
     brunito: consumato(std({ color: 0x4b4f56, metalness: 0.86, roughness: 0.36, ...N(fine, 0.22) }), 0xaeb6bd), scuro: consumato(std({ color: 0x15171a, metalness: 0.55, roughness: 0.46, ...N(buccia, 0.18) }), 0x8d9399, 0.8), acciaio: consumato(std({ color: 0xbfc5cb, metalness: 0.96, roughness: 0.24, ...N(fine, 0.2) }), 0xf2f5f7, 0.6, 0.18), argento: std({ color: 0xc9c5b8, metalness: 0.92, roughness: 0.3 }), inciso: std({ color: 0xc6c1b2, metalness: 0.9, roughness: 0.33, ...N(inciso, 0.9) }), ottone: std({ color: 0xc9973f, metalness: 0.95, roughness: 0.24 }), rame: std({ color: 0xb8653a, metalness: 0.95, roughness: 0.3 }),
-    nero: std({ color: 0x0f1113, roughness: 0.55 }), polimero: consumato(std({ color: 0x202327, roughness: 0.6, ...N(buccia, 0.5) }), 0x4a4e54, 0.5, 0.5), gomma: std({ color: 0x17181a, roughness: 0.88, ...N(buccia, 0.6) }), cuoio: std({ color: 0x5b3216, roughness: 0.66, ...N(cuoio, 0.6) }), tessuto: std({ color: 0x16181c, roughness: 0.95, ...N(trama(rilievo(tessuto(), 1.4), false, 20, 14), 0.8) }), corda: std({ color: 0x1b1c1f, roughness: 0.95 }), cartone: std({ color: 0xb98a55, roughness: 0.92 }), carta: std({ color: 0xc31f2c, roughness: 0.62 }),
+    nero: std({ color: 0x0f1113, roughness: 0.55 }), polimero: consumato(std({ color: 0x2f3338, roughness: 0.55, ...N(buccia, 0.5) }), 0x4a4e54, 0.5, 0.5), gomma: std({ color: 0x17181a, roughness: 0.88, ...N(buccia, 0.6) }), cuoio: std({ color: 0x5b3216, roughness: 0.66, ...N(cuoio, 0.6) }), tessuto: std({ color: 0x16181c, roughness: 0.95, ...N(trama(rilievo(tessuto(), 1.4), false, 20, 14), 0.8) }), corda: std({ color: 0x1b1c1f, roughness: 0.95 }), cartone: std({ color: 0xb98a55, roughness: 0.92 }), carta: std({ color: 0xc31f2c, roughness: 0.62 }),
     lente: fis({ color: 0x081022, roughness: 0.03, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.02, iridescence: 0.9, iridescenceIOR: 1.7, emissive: 0x1a0f3c, emissiveIntensity: 0.35, vertexColors: false }), lente_r: fis({ color: 0x07140f, roughness: 0.03, metalness: 0.35, clearcoat: 1, iridescence: 0.7, vertexColors: false }), buio: new THREE.MeshStandardMaterial({ color: 0x030304, roughness: 1, side: THREE.DoubleSide }),
     rosso: fis({ color: 0xc4161f, roughness: 0.3, clearcoat: 0.7 }), azzurro: fis({ color: 0x1597aa, roughness: 0.3, clearcoat: 0.7, side: THREE.DoubleSide }), vernice: consumato(fis({ color: 0x1596a8, roughness: 0.32, clearcoat: 0.85, clearcoatRoughness: 0.12, ...N(buccia, 0.05), side: THREE.DoubleSide }), 0xc9ced2, 0.8), giallo: consumato(fis({ color: 0xf5b51c, roughness: 0.34, clearcoat: 0.6 }), 0xd8d2c0, 0.6), bianco_v: consumato(fis({ color: 0xe9edf0, roughness: 0.34, clearcoat: 0.7 }), 0xb7bcc0, 0.5),
     neve: std({ color: 0xf5f9ff, roughness: 0.96, emissive: 0x2c4468, emissiveIntensity: 0.25, ...N(cristalli, 0.7) }), verde: std({ color: 0x3f4c2b, roughness: 0.56, metalness: 0.3, ...N(buccia, 0.35) }), quadrante: std({ map: trama(manometro(), true), roughness: 0.4 }), scintilla: new THREE.MeshBasicMaterial({ color: 0xffc050, toneMapped: false }),
@@ -136,8 +140,23 @@ export function materiali() {
 
 // ───────── Dal file alla scena
 const FILE = new Map(), radice = () => import.meta.env?.BASE_URL ?? '/'
+const STACCA = ['caricatore', 'serbatoio'], NOMI = { vernice: 'lanciavernice' } // i pezzi che la mano porta via · nel gioco si chiama «vernice», il file no
+/**
+ * Il patto con la mano (src/arma-in-mano.js): i pezzi che si staccano hanno l'origine al loro centro, dove si stringono; ogni mossa ha `p` e `r` d'arrivo anche quando va a tempi;
+ * quello che entra nell'arma dice da dove arriva (`da`) e dove sta infilato (`porta`), in coordinate dell'arma.
+ */
+export function patto({ parti, dati }) {
+  const M = dati.mosse ??= {}, perni = dati.pezzi ?? {}, scosta = {}
+  for (const n of STACCA) if (perni[n]) {
+    const B = new THREE.Box3(); for (const [, g, p] of parti) if (p === n) { g.computeBoundingBox(); B.union(g.boundingBox) } if (B.isEmpty()) continue
+    const c = B.getCenter(new THREE.Vector3()).toArray(); scosta[n] = c.map((v) => -v); perni[n] = perni[n].map((v, i) => v + c[i]); const m = M[n] ??= {}; m.porta = perni[n]; m.da = perni[n].map((v, i) => v + (m.p?.[i] ?? 0))
+  }
+  for (const n in M) { const m = M[n], a = m.fasi?.[0], b = m.fasi?.at(-1); if (n === 'munizione') { if (a) { m.da = a.slice(1, 4); m.porta = b.slice(1, 4) } else if (m.da) m.porta = m.da.map((v, i) => v + m.p[i]) } else if (b) { m.p = b.slice(1, 4); m.r = b.slice(4, 7) } }
+  return (dati.scosta = scosta)
+}
 /** Scarica e scompone un modello (una volta sola). Parti: [materiale, geometria]. */
 export function scarica(id, dove = 'armi') {
+  if (dove === 'armi') id = NOMI[id] ?? id
   if (!FILE.has(id)) FILE.set(id, Promise.all([fetch(`${radice()}${dove}/${id}.json`).then((r) => { if (!r.ok) throw new Error(`${id}: ${r.status}`); return r.json() }), fetch(`${radice()}${dove}/${id}.bin`).then((r) => r.arrayBuffer())]).then(([T, b]) => {
     let o = 0; const leggi = (Q, n) => { const a = new Q(b, o, n); o += a.byteLength; return a }
     const parti = T.parti.map(({ m, p, v, i }) => {
@@ -146,7 +165,7 @@ export function scarica(id, dove = 'armi') {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); return [m, g, p]
     })
     const punti = {}; for (const k of ['bocca', 'calcio', 'avanti', 'espelle', 'sella', 'dietro', 'mani', 'piedi', 'lampo', 'rotore', 'coda', 'faro', 'espulsione', 'manoD', 'manoS', 'presaCaricatore']) if (T[k]) punti[k] = new THREE.Vector3(...T[k]); for (const k of ['doppia', 'grossa', 'raggio']) punti[k] = T[k]; punti.mosse = T.mosse; punti.livello = T.livello
-    return { parti, punti, dati: T }
+    patto({ parti, dati: T }); return { parti, punti, dati: T }
   }).catch((e) => { FILE.delete(id); throw e })) // senza rete si riprova la volta dopo
   return FILE.get(id)
 }
@@ -155,7 +174,7 @@ export function modello(id, dove = 'armi') {
   if (dove === 'armi' && FATTE[id]) { const g = new THREE.Group(); g.add(fatta(id)); const pezzi = mobili(id); g.add(...Object.values(pezzi)); g.userData = { id, pezzi, raggio: FATTE[id][1], pronto: Promise.resolve(g) }; return g } // queste nascono al banco, senza file: src/armi-fatte.js
   const g = new THREE.Group(); g.userData = { id, pronto: scarica(id, dove).then(({ parti, punti, dati }) => { Object.assign(g.userData, punti); const m = materiali(), P = (g.userData.pezzi = { corpo: g })
     for (const [k, c] of Object.entries(dati.pezzi ?? {})) { const o = (P[k] = new THREE.Group()); o.name = k; o.position.set(...c); o.userData.casa = o.position.clone(); if (k === 'munizione') o.visible = false; g.add(o) }
-    for (const [n, q, p] of parti) { const o = new THREE.Mesh(q, m[n] ?? m.nero); o.castShadow = o.receiveShadow = true; o.name = n; o.userData.condivisa = true; (P[p] ?? g).add(o) } return g }) }
+    for (const [n, q, p] of parti) { const o = new THREE.Mesh(q, m[n] ?? m.nero); o.castShadow = o.receiveShadow = true; o.name = n; o.userData.condivisa = true; if (dati.scosta[p]) o.position.set(...dati.scosta[p]); (P[p] ?? g).add(o) } return g }) }
   g.userData.pronto.catch((e) => console.warn('[armi]', e)); return g
 }
 
@@ -171,7 +190,7 @@ export function muovi(g, nome, u) {
     const a = F[i - 1], b = F[i], k = Math.min(1, Math.max(0, (u - a[0]) / (b[0] - a[0]))), m = (j) => a[j] + (b[j] - a[j]) * k, c = nome === 'munizione' ? _zero : o.userData.casa
     o.position.set(c.x + m(1), c.y + m(2), c.z + m(3)); o.rotation.set(m(4), m(5), m(6)); if (nome === 'munizione') o.visible = u < 1; return true
   }
-  const da = q.da ?? o.userData.casa.toArray(), p = q.p ?? [0, 0, 0], r0 = q.r0 ?? [0, 0, 0], r = q.r ?? r0
+  const da = (nome === 'munizione' && q.da) || o.userData.casa.toArray(), p = q.p ?? [0, 0, 0], r0 = q.r0 ?? [0, 0, 0], r = q.r ?? r0
   o.position.set(da[0] + p[0] * u, da[1] + p[1] * u, da[2] + p[2] * u); if (q.r0) o.rotation.set(r0[0] * (1 - u), r0[1] * (1 - u), r0[2] * (1 - u)); else o.rotation.set(r[0] * u, r[1] * u, r[2] * u)
   if (nome === 'munizione') o.visible = u < 1; return true
 }

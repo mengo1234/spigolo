@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 const E = process.env, dir = `${E.USCITE ?? 'prove/uscite'}/armi-studio`, chiesti = process.argv.slice(2), t0 = Date.now(), errori = []; mkdirSync(dir, { recursive: true })
 // ogni scena: cosa mettere [id, quota], che cosa muovere, gelo, e le viste [da, a, campo]
 const SCENE = {
-  pompa: { armi: [['pompa', 0]], viste: { destra: [[1.9, 0.25, -0.2], [0, 0, -0.2], 34], sinistra: [[-1.9, 0.25, -0.2], [0, 0, -0.2], 34], castello: [[0.42, 0.18, -0.02], [0, 0.035, -0.07], 40], calcio: [[0.45, 0.16, 0.3], [0.01, 0, 0.14], 40], astina: [[0.40, 0.17, -0.55], [0, 0.03, -0.42], 40], bocca: [[0.16, 0.12, -0.82], [0, 0.04, -0.64], 40] } },
+  pompa: { armi: [['pompa', 0]], viste: { destra: [[1.9, 0.25, -0.2], [0, 0, -0.2], 34], sinistra: [[-1.9, 0.25, -0.2], [0, 0, -0.2], 34], castello: [[0.42, 0.18, -0.02], [0, 0.035, -0.07], 27], calcio: [[0.45, 0.16, 0.3], [0.01, 0, 0.14], 40], astina: [[0.40, 0.17, -0.55], [0, 0.03, -0.42], 40], bocca: [[0.16, 0.12, -0.82], [0, 0.04, -0.64], 40] } },
   pompaMossa: { armi: [['pompa', 0]], muovi: { pompa: 1, otturatore: 1, grilletto: 1, munizione: 0.35 }, viste: { finestra: [[0.40, 0.14, -0.1], [0, 0.04, -0.1], 38], sotto: [[0.26, -0.26, -0.16], [0, 0.0, -0.1], 42] } },
   pompaGelo: { armi: [['pompa', 0]], gelo: [0.75, 0.5], viste: { destra: [[1.1, 0.4, -0.3], [0, 0.03, -0.14], 40], castello: [[0.36, 0.24, -0.02], [0, 0.035, -0.07], 40] } },
   lanciavernice: { armi: [['lanciavernice', 0]], vernice: [0.72, '#ff2f7a'], viste: { destra: [[1.35, 0.3, -0.08], [0, 0.06, -0.08], 38], sinistra: [[-1.35, 0.3, -0.08], [0, 0.06, -0.08], 38], serbatoio: [[0.42, 0.2, -0.05], [0, 0.14, -0.1], 40], bocca: [[0.17, 0.13, -0.62], [0, 0.05, -0.42], 40], bombola: [[-0.36, 0.22, 0.22], [0, 0.05, 0.08], 44] } },
@@ -20,6 +20,9 @@ const SCENE = {
   pistolaAperta: { armi: [['pistola', 0]], muovi: { otturatore: 1, caricatore: 0.6 }, viste: { lato: [[0.42, 0.1, -0.03], [0, -0.01, -0.02], 40] } },
   granate: { armi: [['fumogena', 0]], viste: { fumogena: [[-0.16, 0.12, 0.26], [0, 0.005, 0], 34] } },
   accecante: { armi: [['accecante', 0]], viste: { accecante: [[-0.16, 0.12, 0.26], [0, 0.005, 0], 32] } },
+  incendiaria: { armi: [['incendiaria', 0]], viste: { incendiaria: [[0.14, 0.10, 0.25], [0, 0, 0], 32] } },
+  appiccicosa: { armi: [['appiccicosa', 0]], viste: { appiccicosa: [[-0.10, 0.12, 0.20], [0, 0, 0], 32] } },
+  granataVernice: { armi: [['granataVernice', 0]], viste: { granataVernice: [[0.15, 0.10, 0.22], [0, 0.002, 0], 32] } },
   granateOggi: { armi: [['granata', 0]], viste: { granata: [[-0.14, 0.11, 0.24], [0, 0.01, 0], 34] } },
   confronto: { armi: [['pompa', 0.42], ['lanciavernice', 0.14], ['caccia', -0.04], ['doppietta', -0.27]], viste: { fianco: [[2.3, 0.2, -0.22], [0, 0.03, -0.22], 34] } },
 }
@@ -33,6 +36,6 @@ try {
     const m = await p.evaluate((L) => window.metti(L), S.armi); if (S.muovi) await p.evaluate((L) => window.muovi(0, L), S.muovi); if (S.gira) await p.evaluate((L) => window.gira(0, ...L), S.gira); if (S.vernice) await p.evaluate((L) => window.vernice(0, ...L), S.vernice); await p.evaluate((g) => window.gelo(...g), S.gelo ?? [0, 0])
     let k = 0; for (const [q, v] of Object.entries(S.viste)) { await p.evaluate((v) => window.scatta(...v), v); writeFileSync(`${dir}/${n}-${q}.jpg`, Buffer.from(await p.evaluate((v) => window.scatta(...v), v), 'base64')); if (!k++) console.log(n, JSON.stringify(m), 'costo ms', await p.evaluate(() => window.costo())) }
   }
-  if (!chiesti.length || chiesti.includes('fumo')) { await p.evaluate(() => window.metti([])); for (const t of [2, 8, 16]) { const n = await p.evaluate((t) => window.fumo(t), t), v = [[0, 1.4, 12], [1, 1.2, -9], 50]; await p.evaluate((v) => window.scatta(...v), v); writeFileSync(`${dir}/fumo-${t}s.jpg`, Buffer.from(await p.evaluate((v) => window.scatta(...v), v), 'base64')); const fuori = await p.evaluate(() => window.costoFumo()); await p.evaluate(() => window.scatta([3, 1.3, -6], [3, 1.2, -12], 60)); console.log('fumo', t, 's volute', n, 'costo da fuori', fuori, 'dentro', await p.evaluate(() => window.costoFumo())) } }
+  if (!chiesti.length || chiesti.includes('fumo')) { await p.evaluate(() => window.metti([])); for (const t of [2, 8, 16]) { const n = await p.evaluate((t) => window.fumo(t), t), v = [[0, 1.4, 12], [1, 1.2, -9], 50]; await p.evaluate((v) => window.scatta(...v), v); writeFileSync(`${dir}/fumo-${t}s.jpg`, Buffer.from(await p.evaluate((v) => window.scatta(...v), v), 'base64')); const fuori = await p.evaluate(() => window.costoFumo()); for (let k = 0; k < 14; k++) { await p.evaluate(() => window.scatta([3, 1.3, -6], [3, 1.2, -12], 60)); await new Promise((f) => setTimeout(f, 60)) } writeFileSync(`${dir}/fumo-${t}s-dentro.jpg`, Buffer.from(await p.evaluate(() => window.scatta([3, 1.3, -6], [3, 1.2, -12], 60)), 'base64')); console.log('fumo', t, 's volute', n, 'costo da fuori', fuori, 'dentro', await p.evaluate(() => window.costoFumo())) } }
 } catch (e) { errori.push(String(e.stack ?? e).slice(0, 700)) } finally { await b.close(); await server.close() }
 console.log(errori.length ? 'ERRORI\n' + errori.join('\n') : `nessun errore, ${((Date.now() - t0) / 1000).toFixed(0)} s`); process.exit(errori.length ? 1 : 0)
