@@ -98,7 +98,7 @@ async function catalogo() {
     const corpo = ({ spec }, n) => { const k = new Corpo(new Posa(spec.forma, spec.scala), n); k.suolo = () => 0; calza(k, spec, g); k.riposo(); k.quadro(1 / 60, -1); return k }
     const ferito = modello('sciatore', 7), aiuto = modello('sciatrice', 5), coppia = new g.G.constructor(); g.G.add(coppia); coppia.add(ferito.o, aiuto.o)
     const f = corpo(ferito, 7), k = corpo(aiuto, 5); f.cade = new Caduta(f, { vz: -2 }); for (let j = 0; j < 240; j++) f.cade.avanti(f, 1 / 60, f.suolo); f.quadro(1 / 60, -1)
-    const F = steso(f), m = { ferito: f, lato: 1 }; Object.assign(k, accanto(f, k, m)); k.pianta(); for (const o of [ferito.o, aiuto.o]) o.position.set(-F.x, 0, -F.z)
+    const F = steso(f), m = { ferito: f, lato: 1 }; Object.assign(k, accanto(f, k, m)); k.giroPrima = k.giro; k.pianta(); for (const o of [ferito.o, aiuto.o]) o.position.set(-F.x, 0, -F.z)
     coppia.position.set(-.84, 0, 1.21); coppia.rotation.y = -Math.PI / 2 - Math.atan2(F.ax, F.az); coppia.updateWorldMatrix(true, true)
     const t0 = (6 - k.s) * 9, R = ([x, y, z]) => locale(coppia)([-x * F.ax + z * F.az, y, -x * F.az - z * F.ax]); for (let i = -120; i < 0; i++) { AZIONI.soccorre(k, t0 + i / 60, m); k.quadro(1 / 60, -1) }
     let i = 0; const fino = (s) => () => { for (; i <= s * 60; i++) { AZIONI.soccorre(k, t0 + i / 60, m); k.quadro(1 / 60, -1) } k.posa.scrivi(aiuto.riga); f.posa.scrivi(ferito.riga) }
@@ -107,7 +107,8 @@ async function catalogo() {
     const cl = g.gente.find((p) => p.d.fa === 'siede' && p.m.fa === 'parla' && p.m.bicchiere === -1 && p.m.panca), viste = []
     if (cl) {
       const vero = P.muovi.bind(P), kc = cl.corpo; P.muovi = (p, ...r) => { if (p !== cl) vero(p, ...r) }; C.dopoPezzo = () => { P.muovi = vero; g.G.remove(coppia) }
-      const y = kc.y + .75, siede = (s) => () => { const tt = (6 - .4 * kc.s) / .09 + s; for (let j = -120; j <= 0; j++) { AZIONI.siede(kc, tt + j / 60, cl.m); kc.quadro(1 / 60, -1) } kc.posa.scrivi(cl.riga) }
+      const { turno } = await import('/src/gesti-vivi.js'); let parola = 60; const intero = Math.ceil(turno(60, kc.s, .09)); while (turno(parola, kc.s, .09) < intero) parola += 1 / 240 // da quando prende la parola
+      const y = kc.y + .75, siede = (s) => () => { const tt = parola + s; for (let j = -120; j <= 0; j++) { AZIONI.siede(kc, tt + j / 60, cl.m); kc.quadro(1 / 60, -1) } kc.posa.scrivi(cl.riga) }
       const fx = Math.sin(kc.giro), fz = Math.cos(kc.giro), O = (a, su, d) => W([kc.x + fx * d + fz * a, y + su, kc.z + fz * d - fx * a])
       for (const [n, s] of [['panca-parla', 4], ['panca-ascolta', 8]]) viste.push({ n, occhio: O(1.5, .45, 1.5), mira: O(0, .1, 0), fov: 46, qui, fai: siede(s) })
     }

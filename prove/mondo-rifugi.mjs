@@ -4,6 +4,7 @@ import { caricaCorpi } from '../src/persone-corpo.js'
 import { vesti } from '../src/persone-guardaroba.js'
 import { Posa } from '../src/persone-ossa.js'
 import { Corpo, AZIONI } from '../src/movimenti.js'
+import { turno } from '../src/gesti-vivi.js'
 
 const rete = globalThis.fetch
 try {
@@ -22,7 +23,10 @@ function misura(hz, seme, u, v, d) {
   c.giro = v > 0 ? Math.PI : 0
   const m = { fa:'parla', bicchiere:-1, quota:.472, tavolo:.783,
     panca:{u,v,d}, centro:{x:0,y:1.25,z:0} }
-  const inizio = (6 - .4*c.s)/.09
+  // I turni non durano più tutti uguale: si parte da quando questa persona prende la parola.
+  let inizio = 60
+  const parte = Math.ceil(turno(inizio, c.s, .09))
+  while (turno(inizio, c.s, .09) < parte) inizio += 1/240
   let piedi, deriva = 0, somma = 0, n = 0, velocita = 0, prima
   for (let i = -hz; i <= 7*hz; i++) {
     AZIONI.siede(c, inizio + i/hz, m)

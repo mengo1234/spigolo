@@ -75,6 +75,7 @@ for (const vz of [-2,2]) {
     const c = adulto(seme), m = {ferito:q,lato}
     const A = accanto(q,c,m)
     Object.assign(c,A)
+    c.giroPrima = c.giro // è già voltata: in gioco ci arriva girando un poco a ogni quadro
     c.pianta()
     const vicina = F.s.map(a=>new Vector3(...a)).sort((a,b)=>a.distanceTo(c)-b.distanceTo(c))[0]
     const capo = c.locale({},...F.t).x > c.locale({},F.x,F.y,F.z).x?'L':'R'
