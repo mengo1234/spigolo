@@ -1,11 +1,12 @@
 // node prove/rifiniture-pista.mjs — le rifiniture cucite degli sciatori di pista e lo ski-stopper dello sci perso.
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { GRUPPI, CORSIA, scegliRifiniture } from '../src/rifiniture-pista.js'
 import { caricaRifiniture } from '../src/tute-dettagli.js'
 
 globalThis.fetch = async (u) => { const b = await readFile(u); return { ok: true, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) } }
-const capi = await caricaRifiniture(new URL('../public/gente/', import.meta.url).pathname)
+const capi = await caricaRifiniture(fileURLToPath(new URL('../public/gente/', import.meta.url)))
 assert.deepEqual(Object.keys(capi).sort(), [...GRUPPI].sort(), 'il file e il catalogo hanno gli stessi gruppi')
 for (const [n, c] of Object.entries(capi)) {
   assert.equal(c.i.length, c.m, n); for (const j of c.i) assert(j < c.n, `${n}: indice fuori`)

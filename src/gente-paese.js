@@ -271,7 +271,7 @@ export class GentePaese {
   sci(p, eng) {
     const c = p.corpo, m = p.m, H = p.cose.filter((q) => q.tipo === 'scio').map((q) => q.h); if (H.length < 2) return; c.mano(1, -0.25, 1.32, 0.34); c.palmo(1, 0.3, 0.4, 0.7, 0.6, -0.7, 0); c.dita(1, 0.8, 0.5); c.gomito(1, -0.7, -1, -0.1)
     m.sci = 'spalla'; if (p.dist > eng.Q.cose * 2.4) return; const coppia = (m.sciTetto ??= [{ dx: 0, dy: 0, dz: 0 }, { dx: 0, dy: 0, dz: 0 }]), guanti = (m.guantiSci ??= p.spec?.capi.some((k) => k.n === 'guanti') ?? true), Q = SPALLA
-    if (c.nuovo) { Q.x = c.x - 0.2 * c.k * Math.cos(c.giro); Q.y = c.y + 1.4 * c.k; Q.z = c.z + 0.2 * c.k * Math.sin(c.giro) } else { c.posa.punto(Q, 'R_UpperArm'); const a = c.giro - c.posa.giro, dx = Q.x - c.posa.x, dz = Q.z - c.posa.z; Q.x = c.x + dx * Math.cos(a) + dz * Math.sin(a); Q.z = c.z - dx * Math.sin(a) + dz * Math.cos(a); Q.y += c.y - c.posa.y }
+    if (c.nuovo) { Q.x = c.x - 0.2 * c.k * Math.cos(c.giro); Q.y = c.y + 1.4 * c.k; Q.z = c.z + 0.2 * c.k * Math.sin(c.giro) } else { c.posa.punto(Q, 'R_UpperArm'); const a = c.giro - c.posa.giro, dx = Q.x - c.posa.x, dz = Q.z - c.posa.z; Q.x = c.x + dx * Math.cos(a) + dz * Math.sin(a); Q.z = c.z - dx * Math.sin(a) + dz * Math.cos(a); const su = c.y - c.posa.y; Q.y += c.cala && Math.abs(su) < 0.3 ? c.cala[3] / 60 : su /* sui gradini la spalla sale col corpo, non coi piedi */ }
     const limite = eng.Q.casco; for (const i of [0, 1]) { const h = H[i], q = mettiSci(c, i, Q, c.piedi[i], 0, 0, coppia[i]); q.h = h; afferraSci(c, i, q, 0, B, guanti); if (limite > 0 && h.v.inAttesa && p.dist < limite + 8) h.v.pronta ??= eng.cose.preparaVicino(h.v); q.lontano = limite <= 0 || p.dist > limite * (h.banda ? 1 : 1.15) }
   }
 }

@@ -32,7 +32,15 @@ export function gestoTavola(c, t, m) {
   const durata = 6.2 + .14 * s
   const base = m.daTavola == null ? t / durata + s : (t - m.daTavola - 1.28) / durata
   const tempo = base + .022 * Math.sin(t * .81 + s)
-  const giro = Math.floor(tempo), u = tempo - giro
+  const M = c.mente
+  let giro = Math.floor(tempo), u = tempo - giro
+  if (M) {
+    // Un boccone quando ne ha voglia. Fra due bocconi mastica, posa i polsi, ascolta e parla. Ogni tanto smette per un po'.
+    const q = M.giri.boccone, lunga = q && q.n % 4 === 3
+    if (m.daTavola != null && q && q.da < m.daTavola + 1.28) q.da = m.daTavola + 1.28
+    u = M.giro('boccone', t, 6.9, .995, lunga ? 12 : 1, lunga ? 26 : 8.5)
+    giro = M.giri.boccone.n; M.boccone = u < .7
+  }
   m.fasePasto = u
   const pinza = fase(u, .018, .105, .29, .38)
   const taglia = fase(u, .07, .14, .256, .319)
@@ -67,6 +75,14 @@ export function gestoTavola(c, t, m) {
   T[B.bocca] = .66 * morde + mastica * (.102 + .095 * ritmo)
   T[B.sorriso] = .08 + guarda * (.29 + .14 * lato)
   T[B.occhi] = Math.max(T[B.occhi], .31 * morde)
+  if (M && u > .8) {
+    // finito il boccone la testa si alza verso chi parla, e si racconta anche con la bocca mezza piena
+    const libero = liscio(.8, .97, u)
+    T[B.tx] -= 13 * libero * liscio(-.35, .25, vaga(t * .37, s + 2))
+    T[B.gy] *= 1 - .6 * libero
+    T[B.bocca] = Math.max(T[B.bocca], .30 * M.voce * Math.abs(Math.sin(t * 8.1 + s) * Math.sin(t * 5.3)), .05 * libero * (1 + ritmo) * liscio(0, .4, vaga(t * .5, s)))
+    T[B.sorriso] = Math.max(T[B.sorriso], .8 * M.rido)
+  }
   T[B.broncio] = .21 * taglia
 
   // La sinistra incide avanti e indietro accanto alla forchetta, poi si sposta di lato.
