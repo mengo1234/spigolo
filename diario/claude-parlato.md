@@ -76,3 +76,9 @@ Agganci attivi nel «dopo», nessuna foto nera nei fogli guardati, labbra che si
 - `src/accenti-parole.js`: dove cade l'accento quando non è sulla penultima (tàvola, scìvola, piadinerìa). Vale per bocca e gesti.
 - `stima` usa le durate misurate nelle voci del gioco. Scarto dai tempi veri: mediano da 47 a 35 ms, 90% entro 109 invece di 128 (misurato sulle stesse frasi da cui vengono le durate). Se il testo resta sullo schermo più della voce, la bocca finisce e si chiude.
 - `node prove/parlato-nuove.mjs <elenco>`: le 447 battute della trama, 1973 chiusure su 1973. Non serve preparare un file di tempi: si calcolano dal testo nel gioco.
+
+## Stato e prossimo passo (29/12)
+- **Agganci:** `palco.js` è su questo ramo (la trama è d'accordo e non lo tocca), `attori.js` su gesti `2569c151`, `incisioni.js`, `regia.js` e `prove/voci.mjs` su audio `6777bd13`. Uniti in una copia temporanea con questo ramo: nessun conflitto, `voci`, `volti-vicini` e `parlato` (suono, chiuse, scatti) passano. Anche la trama si unisce senza conflitti. Da soli i rami di gesti e audio non hanno tutti i pezzi: vanno uniti insieme.
+- Guardati anche i fogli a 3 metri e il movimento di Sepp, Greta, Bomba e Milo: il buco nero di tre quarti si vede in quasi tutti i quadri a bocca aperta. A 3 metri la bocca si legge poco, tranne le vocali larghe.
+- La lente di Bomba compare una volta sola, durante le prime foto, e poi resta: sembra un caricamento della prova, non verificato.
+- **Prossimo passo:** guardare la prova sul PC (Toni e Bomba) e il giro 52417023621 con le correzioni; nessun altro giro finché non lo dice Fabio. Controllare prima di tutto l'interno della bocca di tre quarti, l'apertura delle vocali di Greta e lo scaldacollo di Bomba che torna su.
