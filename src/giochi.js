@@ -103,7 +103,7 @@ export class Giochi {
     const d = S.d, P = this.percorsi, gara = this.gara; A.gioco ??= new SuoniGioco(A.suono); const G = A.gioco
     if (!this.record) { this.record = A.record; if (this.cartina) this.linee(this.cartina, this.cartina.base.getContext('2d'), 1, P.lista.filter((V) => V.nascosta)) } // quelle nascoste già trovate
     for (const e of P.passo(dt, d, gara || this.yeti.caccia)) this.racconta(e, S, A, G)
-    this.raccolta(dt, A, G); this.valanga?.passo(S, dt, A, G); if (!this.nives && (this.via ??= this.percorsi.lista.find((v) => v.id === 'slavina'))?.vicino) this.nives = prepara(S.R.extra) ?? null
+    this.raccolta(dt, A, G); this.valanga?.passo(S, dt, A, G); if (!this.nives && (this.via ??= this.percorsi.lista.find((v) => v.id === 'slavina'))?.vicino) { this.nives = prepara(S.R.extra) ?? null; const W = this.valanga ??= new ScenaValanga(this); W.prepara(S, A, G); W.scalda() }
     const T = P.attiva; G.rombo(T?.V.id === 'slavina' && T.preso !== undefined ? T.forza ?? 0.1 : 0)
     if (T?.dentro && Math.random() < dt * 0.9) G.goccia()
     d.scossa = Math.max(0, (d.scossa ?? 0) - dt * 2.2); d.regia ??= (pos, mira) => { this.valanga?.fotogramma(); this.regia(d, pos, mira); this.valanga?.regia(d, pos, mira) }
