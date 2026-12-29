@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { OROLOGIO } from './orologio.js'
 
-// Riusa letteralmente il posizionamento e la regia di 76a02020, senza
+// Riusa letteralmente il posizionamento e la regia del film, senza
 // eseguire il suo programma Node (film, studio e confronto fra revisioni).
 const testo = readFileSync(new URL('./mondo-film-rifugi.mjs', import.meta.url),'utf8').replaceAll('\r','')
 function estrai(inizio, fine) {
@@ -13,11 +13,13 @@ function estrai(inizio, fine) {
 }
 const prepara = estrai('async function prepara(', 'const {default:puppeteer}')
 const posiziona = estrai('()=>{\n        const {scena:s,S}=window.__s', ')\n      await page.waitForFunction(()=>window.posto')
+const ripresaSoccorso=estrai('function ripresaSoccorso(', 'const soccorso=')
+const ripresa=ripresaSoccorso(process.env.SOCCORSO || 'originale')
 const giorno = n => Array.from({length:n},(_,i)=>i/30)
 const piani = [
   {tema:'panca', ora:11, tempi:giorno(360)},
   {tema:'panca', ora:16.5, tempi:[0,2,4,5.6,8]},
-  {tema:'soccorre', ora:11, tempi:giorno(121)}
+  {tema:'soccorre', ripresa, ora:11, tempi:giorno(121)}
 ]
 
 function controllo({occhio,mira,fov},ora) {
@@ -144,7 +146,7 @@ async function osserva(copione) {
       .flatMap(o=>o.children.map(m=>m.geometry?.attributes.chi?.getY(0))).filter(Number.isInteger)
     const ospiti=g.gente.map(p=>({seme:p.seme,riga:p.riga,fa:p.d.fa,liv:p.liv,prima:p.prima,mix:p.mix,
       davanti:p.davanti,dist:p.dist,maglie:p.maglie.map(m=>m?.id),oggetti:p.cose.map(q=>[q.tipo,q.lato])}))
-    window.esitoTerrazza={jpg,camera:[...c.matrixWorld.elements,...c.projectionMatrix.elements],
+    window.esitoTerrazza={jpg,punti:window.puntiSoccorso?.(),camera:[...c.matrixWorld.elements,...c.projectionMatrix.elements],
       ossa:K.OSSA,posti:K.POSTO,passo:K.RIGA,intervalli,scritture:[...scritture],ospiti,maglie,
       aggiunte:aggiunte.map(y=>({riga:y,eraLibera:libere.has(y),occupanti:occupate[y]??[],libera:C.righe.includes(y)})),
       conflitti:Object.entries(occupate).filter(([y,l])=>l.length>1 || C.righe.includes(+y))}
@@ -195,6 +197,23 @@ const E=process.env, versione=process.argv[2]??'dopo'
 assert.ok(['prima','dopo'].includes(versione))
 if(process.argv.includes('--secco')) {
   for(const f of [prepara,posiziona,osserva,controllo,passo]) Function('return ('+f.toString()+')')()
+  assert.ok(!piani[0].ripresa && !piani[1].ripresa)
+  assert.equal(ripresaSoccorso('originale'),null)
+  assert.throws(()=>ripresaSoccorso('ignota'),/SOCCORSO/)
+  // Punti locali arrotondati dalla posa dei semi 7 e 5 a t=4 s.
+  // Questa verifica i margini, non l'occlusione del contatto.
+  const {PerspectiveCamera,Vector3}=await import('three')
+  for(const nome of ['laterale','alta']) {
+    const {occhio,mira,fov}=ripresaSoccorso(nome)
+    const c=new PerspectiveCamera(fov,1600/900,.4,70000)
+    c.position.fromArray(occhio)
+    c.lookAt(...mira)
+    c.updateMatrixWorld()
+    for(const p of [[1.12,.06,.20],[1.09,.06,-.29],[-.11,.17,.22],[.06,.30,.04]]) {
+      const v=new Vector3(...p).project(c)
+      assert.ok(Math.abs(v.x)<.9 && Math.abs(v.y)<.85 && Math.abs(v.z)<1,nome)
+    }
+  }
   const giri=piani.map(p=>[...sequenza(p)])
   assert.deepEqual(giri.map(g=>g.reduce((n,x)=>n+x.passi,0)),[719,481,241])
   assert.deepEqual(giri.flat().filter(x=>x.foto).map(x=>x.t),[4,4])
@@ -236,7 +255,7 @@ try {
     for(const [i,p] of piani.entries()) {
       if(copione) viste[i]=await page.evaluate(p=>window.inizia(p),p)
       else await page.evaluate(controllo,viste[i],p.ora)
-      console.log(modo,p.tema,p.ora)
+      console.log(modo,p.tema,p.ora,p.ripresa?.nome ?? 'originale')
       for(const x of sequenza(p)) {
         const risultato=await page.evaluate(passo,{copione,...x})
         if(x.t<0) await new Promise(resolve=>setTimeout(resolve,35))
@@ -244,9 +263,17 @@ try {
         const {jpg,...dati}=risultato
         const foto=Buffer.from(jpg,'base64')
         assert.ok(foto.length>5000 && foto[0]===255 && foto[1]===216)
-        const nome=out+versione+'-terrazza-'+p.tema+'-'+modo+'-120'
+        const nome=out+versione+'-terrazza-'+p.tema+(p.ripresa?'-'+p.ripresa.nome:'')+'-'+modo+'-120'
         writeFileSync(nome+'.jpg',foto)
         writeFileSync(nome+'.json',JSON.stringify({vista:viste[i],...dati},null,2))
+        if(copione && p.tema==='soccorre') {
+          assert.equal(Object.keys(dati.punti).length,4)
+          console.log('Palmi e piedi in pixel, profondità normalizzata',dati.punti)
+          for(const [k,[x,y,z]] of Object.entries(dati.punti)) {
+            assert.ok([x,y,z].every(Number.isFinite),k)
+            if(p.ripresa) assert.ok(x>0 && x<1600 && y>0 && y<900 && Math.abs(z)<1,k+' fuori quadro')
+          }
+        }
         assert.ok(dati.maglie.some(m=>m.inviata),'Nessuna maglia del gruppo inviata alla camera')
         const righe=dati.maglie.filter(m=>m.inviata).flatMap(m=>Object.entries(m.righe))
         console.log(nome,'conflitti',dati.conflitti,'aggiunte',dati.aggiunte,

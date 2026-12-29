@@ -9,21 +9,35 @@ const [versione, modo] = process.argv.slice(2)
 assert.ok(['prima','dopo'].includes(versione))
 const E = process.env, base = 'http://127.0.0.1:' + (E.PORTA || 5410)
 const prefisso = 'prove/uscite/mondo/' + versione + '-'
+// Coordinate relative al petto, in metri. X verso i piedi, Z verso chi
+// soccorre. Il banco terrazza legge la stessa funzione per il controllo.
+function ripresaSoccorso(nome) {
+  switch(nome) {
+    case 'originale': return null
+    case 'laterale': return {nome,occhio:[.35,1.42,-1.95],mira:[.34,.31,.06],fov:48}
+    case 'alta': return {nome,occhio:[.36,2.36,-1.32],mira:[.32,.28,.05],fov:43}
+    default: throw Error('SOCCORSO deve essere originale, laterale o alta')
+  }
+}
+const soccorso=ripresaSoccorso(E.SOCCORSO || 'originale')
 const piani = []
 for (const ambiente of ['gioco','studio']) for (const tema of ['panca','soccorre']) {
   for (const [luce,ora] of [['giorno',11],['sera',16.5]]) {
-    const nome = [ambiente,tema,luce].join('-')
+    const ripresa=ambiente==='gioco' && tema==='soccorre' && soccorso
+    const nome = [ambiente,tema,luce].join('-')+(ripresa?'-'+ripresa.nome:'')
     const secondi = tema === 'panca' ? 12 : 9
     const fermi = tema === 'panca' ? [0,2,4,5.6,8] : [0,1.5,4,6.2,8]
     const fps=ambiente==='gioco'?30:10
     const tempi = Array.from({length:secondi*fps},(_,i)=>i/fps)
-    piani.push({ambiente,tema,luce,ora,nome,fps,tempi:luce==='giorno'?tempi:fermi})
+    piani.push({...(ripresa && {ripresa}),ambiente,tema,luce,ora,nome,fps,tempi:luce==='giorno'?tempi:fermi})
   }
 }
 const nomeFoto = (p,t) => prefisso+p.nome+'-'+String(Math.round(t*p.fps)).padStart(3,'0')+'.jpg'
 if (modo === '--secco') {
   const nomi = piani.flatMap(p=>p.tempi.map(t=>nomeFoto(p,t)))
   assert.equal(new Set(nomi).size,860)
+  assert.equal(piani.filter(p=>p.ripresa).length,soccorso?2:0)
+  assert.ok(piani.every(p=>!p.ripresa || (p.ambiente==='gioco' && p.tema==='soccorre')))
   assert.equal(E.LIVELLO,'ultra')
   assert.equal(E.SU,'spento')
   console.log(base, E.ANGOLO, nomi.length, nomi[0], nomi.at(-1))
@@ -145,7 +159,7 @@ async function prepara(gioco, seme) {
     s.scorri=(...args)=>{scorri(...args); if(occhio) inquadra()}
     s.ritrae=()=>attore ? disegna(ritrae) : ritrae()
   }
-  window.inizia = ({tema,ora:ore}) => {
+  window.inizia = ({tema,ora:ore,ripresa}) => {
     const panca=tema==='panca'
     if (tavolo) tavolo.visible=seduta.o.visible=panca
     adulto.o.visible=aiuto.o.visible=!panca
@@ -193,6 +207,14 @@ async function prepara(gioco, seme) {
       const distanza=gioco?2.1:1.19
       occhio=campo(vettore(-distanza*F.ax+.6*F.az,gioco ? .98 : .89,-distanza*F.az-.6*F.ax))
       fov=gioco?49:41
+      if(gioco && ripresa) {
+        // La coppia è già orientata nella terrazza. Solo camera e mira
+        // cambiano, prima del primo passo e per tutta la durata del piano.
+        const locale=([x,y,z])=>campo(vettore(-x*F.ax+z*F.az,y,-x*F.az-z*F.ax))
+        occhio=locale(ripresa.occhio)
+        mira=locale(ripresa.mira)
+        fov=ripresa.fov
+      }
     }
     indice=-120
     while(indice<0) {
@@ -202,6 +224,23 @@ async function prepara(gioco, seme) {
     inquadra()
     if(gioco) s.nitida.vale=false
     return {seme,occhio:occhio.toArray(),mira:mira.toArray(),fov}
+  }
+  // Solo lettura al fotogramma campionato dal banco terrazza. Il centro
+  // del palmo segue la stessa convenzione di mondo-soccorre.mjs.
+  if(gioco) window.puntiSoccorso=()=>{
+    if(!attore.q) return
+    const pixel=(a,p)=>{
+      p.applyMatrix4(a.o.matrixWorld).project(camera)
+      return [tela.width*(1+p.x)/2,tela.height*(1-p.y)/2,p.z]
+    }
+    const punti={}
+    for(const l of ['L','R']) {
+      const {d,n}=attore.c.posa.M[l]
+      const v=vettore(...d).normalize().multiplyScalar(.085).addScaledVector(vettore(...n).normalize(),.022)
+      punti['palmo'+l]=pixel(aiuto,attore.c.posa.punto(v,l+'_Hand',v.x,v.y,v.z))
+      punti['piede'+l]=pixel(adulto,attore.q.posa.punto(v,l+'_Foot',0,0,0))
+    }
+    return punti
   }
   window.fotoRifugi = t => {
     let passi=0
