@@ -271,4 +271,7 @@ Tutto sintesi nostra, calcolata campione per campione: niente registrazioni, nie
 - **Da chiamare:** `momento(id, nome, dura, pezzo)` · `cade(che, dove, d, pan)` · `vernice(d, pan)` · `getto(forza, denso)` a ogni quadro, 0 per spegnere · `spiaccica(dove, d, pan, k)` · `spoletta()` `leva()` `rimbalzo(dove, d, pan, k)` · `soffia(chi, forza, d, pan)` e `brucia(...)` a ogni quadro, 0 per spegnere · `acceca(d, pan, k)` · `attacca(d, pan)` `conta(d, pan)`.
 - **A schermo:** serve una voce nelle impostazioni, «Fischio alle orecchie», che scriva `volumi.fischio` da 0 a 1 (oggi vale 1). A zero toglie il fischio e accorcia l'ovatta.
 - **Prove:** `node prove/armi-suoni.mjs` (26 scene) e `node prove/armi-browser.mjs` (col turno: lavoratore e costo). Pagina: `python strumenti/pagina-armi.py`.
-- Mai sentite in partita. Il voto è di Fabio.
+- **Fabio ha ascoltato la pagina: «Vanno bene».**
+- Peso provato in Chrome su una macchina di GitHub (`prove/armi-browser.mjs`): il lavoratore parte e ogni chiamata sta sotto il millisecondo. Non ancora misurato dentro il gioco.
+- La voce «Fischio alle orecchie» c'è già nelle impostazioni, fatta da schermo.
+- Mai sentite in partita.
