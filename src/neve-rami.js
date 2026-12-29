@@ -42,7 +42,7 @@ export class CaricoRami {
     for (const e of this.extra) { if ((n + 1) * PASSO > b.length) { const c = new Float32Array(b.length * 2); c.set(b); b = c } e.io = n; e.posti = []; this.conStato[n] = e; this.metti(b, n++, e) }
     return [b, n]
   }
-  metti(b, i, e) { const o = i * PASSO, c = e.c, p = c.p, q = c.q, h = e.h; Q.set(q[0], q[1], q[2], q[3]); V.set(0, -h * e.meta, 0).applyQuaternion(Q); M.compose(S.set(p[0] + V.x, p[1] + V.y, p[2] + V.z), Q, V.set(e.largo, h, e.largo)); if (e.piatto < 1) { const m = M.elements; m[1] *= e.piatto; m[5] *= e.piatto; m[9] *= e.piatto; m[13] -= (1 - e.piatto) * h * 0.1 } /* schiacciato dai cingoli: src/sotto-cingoli.js */ b.set(M.elements, o); b[o + 16] = e.tipo; b[o + 17] = p[0]; b[o + 18] = p[2]; b.set(e.tinta, o + 19); b[o + 22] = e.nudo ?? 0; b[o + 23] = 0 }
+  metti(b, i, e) { const o = i * PASSO, c = e.c, p = c.p, q = c.q, h = e.h; Q.set(q[0], q[1], q[2], q[3]); V.set(0, -h * e.meta, 0).applyQuaternion(Q); M.compose(S.set(p[0] + V.x, p[1] + V.y, p[2] + V.z), Q, V.set(e.largo, h, e.largo)); if (e.piatto < 1) { const m = M.elements; m[1] *= e.piatto; m[5] *= e.piatto; m[9] *= e.piatto; m[13] -= (1 - e.piatto) * h * 0.1 } /* schiacciato dai cingoli: src/sotto-cingoli.js */ b.set(M.elements, o); b[o + 16] = e.tipo; b[o + 17] = p[0]; b[o + 18] = p[2]; b.set(e.tinta, o + 19); b[o + 22] = e.nudo ?? 0; b[o + 23] = e.scheletro ?? 0 }
   /** Si rifanno gli stampi: i posti di prima non valgono più. Torna falso se nessuno ha una scheda. */
   riparti() { for (const s of this.stati.values()) s.posti.length = 0; for (const e of this.extra) e.posti.length = 0; if (!this.stati.size && !this.sporchi) return false; this.sporchi = !!this.stati.size; this.finiti = true; return true }
   /** L'albero i è finito nello stampo s, al posto j. */
@@ -114,7 +114,7 @@ export class CaricoRami {
   rompi(s, dx, dz, via) {
     if (s.rotto) return null; const b = this.B.vicini[0], o = s.io * PASSO, h = s.h, largo = Math.hypot(b[o], b[o + 2]), tinta = [b[o + 19], b[o + 20], b[o + 21]], tipo = s.tipo, meta = 0.42; s.rotto = true; s.a = s.w = 0
     const c = new Corpo({ p: [s.x, s.y + 0.25 + h * (meta + 0.06), s.z], q: [0, Math.sin(s.giro / 2), 0, Math.cos(s.giro / 2)], v: [dx * via, 1.1 + via * 0.12, dz * via], w: [-dz * via * 0.42 + tra(-0.5, 0.5), tra(-1, 1), dx * via * 0.42 + tra(-0.5, 0.5)], mezzi: [h * 0.12, h * meta, h * 0.12], massa: 2.2 * h * h, materia: 'legno', aria: 0.35 })
-    const e = { c, h, largo, tinta, tipo, meta, q: s.q.slice(), a: 0, posti: [], di: s, posto: 63 /* caduto: src/palchi.js */, nudo: unisci(0, nudo(b[o + 22])), verso: [dx, dz] }; this.extra.push(e); if (this.extra.length > 24) this.extra.shift(); this.svegli.add(e); this.B.centro.x = 1e9 // al prossimo giro si riraccoglie
+    const e = { c, h, largo, tinta, tipo, meta, q: s.q.slice(), a: 0, posti: [], di: s, posto: 63 /* caduto: src/palchi.js */, nudo: unisci(0, nudo(b[o + 22])), scheletro: Math.floor((b[o + 23] + 4) / 8) * 8 /* src/latifoglia.js */, verso: [dx, dz] }; this.extra.push(e); if (this.extra.length > 24) this.extra.shift(); this.svegli.add(e); this.B.centro.x = 1e9 // al prossimo giro si riraccoglie
     for (let i = 0; i < 12; i++) if (s.q[i] > 0.05) this.scarica(s, i / SPICCHI | 0, i % SPICCHI, 0.75, via * 0.5, dx, dz); e.q.fill(0.2); vivo.manda('schianto', { x: s.x, y: s.y + 0.6, z: s.z, dx, dz, v: via, h }); return e
   }
   /** Un alberello preso in pieno. Torna { rotto, persa } per chi ci va contro. */
