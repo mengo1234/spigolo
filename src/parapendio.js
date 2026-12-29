@@ -174,7 +174,8 @@ export class Parapendio {
   inPiano(tu, q, x, y, z) { const a = this.d.rotta, s = sin(a), c = -cos(a), p = atan2(this.M.altezza(x + s * 0.8, z + c * 0.8) - this.M.altezza(x - s * 0.8, z - c * 0.8), 1.6); Q1.setFromEuler(E.set(p, -a, 0, 'YXZ')); tu.gruppo.quaternion.copy(Q1); tu.gruppo.position.set(x, y, z); void q }
   /** Dove vanno le mani, nel sistema del petto della vela. */
   appigli(p, k) {
-    const v = this.volo, sale = this.fase === 'vola' && v.fase === 'gonfia' ? 1 - liscio(0.7, 1, v.su) : this.fase === 'stesa' ? 1 : 0; for (const i of [0, 1]) { const l = i ? 1 : -1, f = this.fr[i], m = this.mani[i]; m.set(l * (0.25 + 0.07 * sin(PI * f)), 0.37 - 0.66 * f, -0.13 - 0.10 * sin(PI * f)); if (sale) m.lerp(B.set(l * 0.27, -0.02 + 0.34 * v.su, 0.02 - 0.16 * v.su), sale); m.k = k } return this.mani
+    const v = this.volo, sale = this.fase === 'vola' && (v.fase === 'gonfia' || v.fase === 'giu') ? 1 - liscio(0.7, 1, v.su) : this.fase === 'stesa' || this.fase === 'ripone' ? 1 : 0, posa = this.fase === 'ripone' ? liscio(0, 0.35, this.t) : 0; // a terra le mani scendono con la vela, e chi raccoglie lascia le maniglie appoggiate agli spallacci
+     for (const i of [0, 1]) { const l = i ? 1 : -1, f = this.fr[i], m = this.mani[i]; m.set(l * (0.25 + 0.07 * sin(PI * f)), 0.37 - 0.66 * f, -0.13 - 0.10 * sin(PI * f)); if (sale) m.lerp(B.set(l * 0.27, -0.02 + 0.34 * v.su, 0.02 - 0.16 * v.su), sale); if (posa) m.lerp(B.set(l * 0.20, -0.17, -0.12), posa); m.k = k } return this.mani
   }
   presa(tu, i, m) {
     const l = i ? 1 : -1, f = this.fr[i], T = TIENE[i], N = tu.punti, c = N?.petto; // le nocche in su con le mani alte, in avanti quando si tira
