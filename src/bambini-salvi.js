@@ -150,7 +150,7 @@ export function posa(P, p, S, dt) {
   if (F.fase === 'dietro' || F.fase === 'calma' && F.scelta === 'dietro') {
     if (piccolo) for (const i of [0, 1]) { const s = i ? -1 : 1; e.posa.punto(H2, 'Spine1', s * 0.1, -0.06, -0.13); mano(c, i, H2, 0.9 * forza, s, 0.55) } // le mani alla giacca del grande
     else { const i = F.i, s = i ? -1 : 1; e.posa.punto(H2, i ? 'L_UpperArm' : 'R_UpperArm', 0, 0.02, 0.05); mano(c, i, H2, 0.85 * forza, s, 0.2); T[B.sy] += -s * 12 * forza } return } // un braccio indietro, a tenerlo
-  const M = stretta(F, H2), tira = piccolo ? F.g.corpo : F.p.corpo, i = piccolo ? 1 - F.i : F.i; if (Math.hypot(tira.x - c.x, tira.z - c.z) < 0.95) { mano(c, i, M, forza, i ? -1 : 1, 0.7); if (piccolo) T[B.sz] += (i ? -1 : 1) * -4 * forza }
+  const M = stretta(F, H2); { const a = F.g.corpo, b = F.p.corpo; M.x += (lerp(a.vx || 0, b.vx || 0, 0.56) - (c.vx || 0)) * 0.07; M.z += (lerp(a.vz || 0, b.vz || 0, 0.56) - (c.vz || 0)) * 0.07 } /* la mano arriva un po' dopo il bersaglio: chi corre incontro mira più avanti */ const tira = piccolo ? F.g.corpo : F.p.corpo, i = piccolo ? 1 - F.i : F.i; if (Math.hypot(tira.x - c.x, tira.z - c.z) < 0.95) { mano(c, i, M, forza, i ? -1 : 1, 0.7); if (piccolo) T[B.sz] += (i ? -1 : 1) * -4 * forza }
 }
 function mano(c, i, o, k, s, chiude) { const l = c.locale(H, o.x, o.y, o.z), T = c.T, b = i ? B.R : B.L; c.mano(i, lerp(T[b], l.x, k), lerp(T[b + 1], l.y, k), lerp(T[b + 2], l.z, k), k); c.palmo(i, s * 0.5, -0.75, 0.2, -s * 0.8, 0, -0.2); c.dita(i, chiude, chiude * 0.8); c.gomito(i, s * 0.5, -0.8, -0.6) }
 /** Il grande: giù con le ginocchia, mani sotto le ascelle, su, poi un braccio sotto e uno sulla schiena, col peso sull'altro fianco. */
