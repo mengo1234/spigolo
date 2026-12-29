@@ -85,7 +85,11 @@ export function manicaSagoma(J,C,i,lod,tab) {
     const delta = spalla.clone().sub(centro(t))
     // Profilo con pendenza nulla alla punta e alle due estremità.
     const cupola = sat(1 - ((t-.54)/.185)**2)
-    sezioni.set(t,{ teso:cupola*cupola, sx:delta.dot(asse), sz:delta.dot(fronte), asse, x:x*scala, z:z*scala, a:interno.dot(asse), b:interno.dot(fronte) })
+    // La stoffa che scorre lungo l'avambraccio si raccoglie prima
+    // del polsino. Identica sezione di contatto con il guanto.
+    const raccolta = t===.76 ? .0038 : t===.82 ? -.0018 : t===.66 ? -.001 : 0
+    const risvolto = raccolta * (.28+.72*flessione) * (C.piuma ? 1.25 : 1)
+    sezioni.set(t,{ risvolto, teso:cupola*cupola, sx:delta.dot(asse), sz:delta.dot(fronte), asse, x:x*scala, z:z*scala, a:interno.dot(asse), b:interno.dot(fronte) })
   }
   const assi = t => sezioni.get(t).asse
   function raggi(t,a) {
@@ -96,7 +100,7 @@ export function manicaSagoma(J,C,i,lod,tab) {
     const limite = t>=inizio && t<=uscita ? .60*raggio/Math.max(.001,dentro) : Infinity
     // La stoffa si raccoglie sui lati della piega interna quando il braccio si chiude.
     const piegato = flessione*dentro
-    const grinza = piegato*((t===.47 || t===.58 ? .003 : 0) - .012*q.teso*dentro)
+    const grinza = q.risvolto*(.45+.55*dentro) + piegato*((t===.47 || t===.58 ? .003 : 0) - .012*q.teso*dentro)
     const calotta = t>0 && t<.40 ? Math.max(0, q.sx*Math.cos(a) + q.sz*Math.sin(a)) : 0
     const spessore = Math.min(.036,calotta*compenso)*sat((.40-t)/.22)
     const bordo = t===1 && lod===2 ? .93 : 1

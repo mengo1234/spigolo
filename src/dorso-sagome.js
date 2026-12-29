@@ -54,6 +54,13 @@ export function dorsoSagoma(J, C, tab) {
     const vita = quota - .23 - .075*fianco
     // Il tessuto si raccoglie sopra l'elastico. Le creste partono dai
     // fianchi a quote diverse e si spengono prima della scapola opposta.
+    // Sotto la vita la spinta di orloGiacca diminuisce rapidamente.
+    // La tela tesa scavalca il vuoto fra l'elastico e la piega alta.
+    // Lascia libera la parte anteriore a contatto con le cosce.
+    const ponte = raccordo((t-.085)/.115) * (1-raccordo((t-.20)/.15))
+    const agio = raccordo((t-.30)/.15) * (1-raccordo((t-.49)/.19))
+    const tensione = fianco * (1-Math.max(0,avanti)) * (C.tavola ? .55 : 1)
+    const sostegno = tensione * ((.009+.005*flessione)*ponte + (C.piuma ? .005 : .009)*agio)
     const stirata = tiro * flessione
     const lombi = quota - .255 + .065*lato - .055*fianco
     const costole = quota - .405 - .085*lato - .09*fianco
@@ -68,7 +75,7 @@ export function dorsoSagoma(J, C, tab) {
       ((.004 + .006*fianco) * (campana(vita/.07) - .65*campana((vita-.09)/.052)) +
        (.004*dietro + .006*fianco) * (campana(pince/.065) - campana((pince+.075)/.052)))
     return [
-      x*scala*(C.donna ? .94 : 1) + piega + .006*alto*tiro,
+      x*scala*(C.donna ? .94 : 1) + piega + sostegno + .006*alto*tiro,
       z*scala + petto + schiena + piega + drappeggio,
     ]
   }
