@@ -87,8 +87,8 @@ export class Tracce {
             float g=nn(vQ*22.+w*40.)*.6+nn(vQ*47.+w*11.)*.4, k=(1.-smoothstep(.42,1.02,d+(g-.5)*.62))*(1.-smoothstep(1.12,1.28,length(vQ))), denso=smoothstep(.72,.08,d+(g-.5)*.16); k*=mix(.62,1.,denso)*vC.z*lontano; if(k<.01) discard;
             gl_FragColor=vec4(mix(vec3(.5),mix(vec3(.90,.36,.31),vec3(.40,.018,.016),denso)*.5,k),1.); return; }
           if(vC.y>5.15){ // la goccia tirata nel verso del colpo: coda sottile, testa piena, uno spruzzo davanti
-            float w=vC.w*50., y=vQ.y, x=vQ.x+(nn(vec2(y*2.6,w))-.5)*.22, l=mix(.035,.27,smoothstep(-1.05,.45,y))*sqrt(max(0.,1.-pow(max(0.,(y-.30)/.42),2.))), g=(nn(vQ*9.+w)-.5)*.07;
-            float k=(1.-smoothstep(l*.7,l*1.15+.02,abs(x)+g))*smoothstep(-1.12,-.8,y)*(1.-step(.72,y)); k=max(k,1.-smoothstep(.05,.10,length((vQ-vec2((fract(w)-.5)*.3,.98))*vec2(1.3,.8)))); k*=vC.z*lontano; if(k<.01) discard;
+            float w=vC.w*50., y=vQ.y, x=vQ.x+(nn(vec2(y*2.6,w))-.5)*.22, l=mix(.035,.27,smoothstep(-1.05,.45,y))*sqrt(max(0.,1.-pow(max(0.,(y-.30)/.42),2.))), g=(nn(vQ*9.+w)-.5)*.10;
+            float k=(1.-smoothstep(l*.45,l*1.2+.03,abs(x)+g))*smoothstep(-1.15,-.55,y)*(1.-smoothstep(.62,.72,y)); k=max(k,1.-smoothstep(.03,.10,length((vQ-vec2((fract(w)-.5)*.3,.98))*vec2(1.3,.8)))); k*=vC.z*lontano; if(k<.01) discard;
             gl_FragColor=vec4(mix(vec3(.5),mix(vec3(.80,.17,.13),vec3(.42,.02,.018),smoothstep(.0,.5,y+.4))*.5,k),1.); return; }
           if(vC.y>4.5){ // il sangue: gocce tonde con gli schizzi, o la macchia che si allarga
             float r=length(vQ), a=atan(vQ.y,vQ.x), n=nn(vQ*(vC.y>5.5?2.6:3.4)+vC.w*50.), k; k=1.-smoothstep(.55,.72,r+(n-.5)*.75+(vC.y>5.5?0.:.12*sin(a*7.+vC.w*40.)));

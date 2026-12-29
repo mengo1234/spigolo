@@ -402,7 +402,7 @@ export class Animali {
   apri(b, x, y, z, vx, vz, come) {
     if (!this.sangue || come === 'scontro') return; if (b.appena !== this.t) this.ferite.colpo(b, { x, y, z, vx, vz, come, forza: 0.6, dist: 30 }, this.ferite.sangue)
     const q = b.ferite?.quanto ?? 0.5, l = Math.hypot(vx, vz) || 1, ux = vx / l, uz = vz / l, piccolo = b.S.peso < 1 ? 0.6 : 1 // le gocce cadono dove andava il colpo, tirate in quel verso
-    for (let k = Math.round(2 + 7 * q); k--;) { const d = (0.1 + (0.35 + q) * Math.random()) * (0.5 + 0.5 * piccolo), s = (Math.random() + Math.random() - 1) * (0.06 + 0.35 * d); this.tracce.metti(I.schizzo, b.x + ux * d + uz * s, b.z + uz * d - ux * s, (0.016 + 0.05 * Math.random() ** 2) * (0.6 + 0.6 * q) * piccolo * 1.5, Math.atan2(ux, uz) + (Math.random() - 0.5) * 0.5, 0.9) }
+    for (let k = Math.round(2 + 7 * q); k--;) { const d = (0.1 + (0.35 + q) * Math.random()) * (0.5 + 0.5 * piccolo), s = (Math.random() + Math.random() - 1) * (0.06 + 0.35 * d); this.tracce.metti(I.schizzo, b.x + ux * d + uz * s, b.z + uz * d - ux * s, (0.014 + 0.05 * Math.random() ** 3) * (0.6 + 0.6 * q) * piccolo * 1.2, Math.atan2(ux, uz) + (Math.random() - 0.5) * 0.5, 0.9) }
   }
   abbatti(b, vx, vz, come) {
     b.vita = 0; vivo.manda('animale', { specie: b.nome, stato: 'morto', x: b.x, z: b.z, rif: b, come }); const l = Math.hypot(vx, vz) || 1, s = Math.min(3.2, l * 0.02 + 0.5) * Math.min(1.6, 14 / (b.S.peso + 8) + 0.35)
