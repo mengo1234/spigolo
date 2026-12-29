@@ -16,6 +16,7 @@ try {
   if (parti.includes('foto')) for (const id of CHI) {
     await foglio(id, [[id, 'serio', null, .8, 12, .75, .02], [id, 'felice', null, 1, 12, .75, .02], [id, 'felice', DICE, .55, 25, .75, .02], [id, 'felice', DICE, 1.05, 25, .75, .02], [id, 'arrabbiato', null, 1, 12, .75, .02], [id, 'stupito', null, .7, 12, .75, .02], [id, 'triste', null, 1, 12, .75, .02], [id, 'serio', null, .8, 90, .75, .02]], 4, 400, 480)
     await foglio(id + '-prima-dopo', [[id + '*', 'felice', null, 1, 15, 1.1, .12], [id, 'felice', null, 1, 15, 1.1, .12], [id + '*', 'felice', DICE, 1.05, 40, 1.1, .12], [id, 'felice', DICE, 1.05, 40, 1.1, .12]], 4, 450, 620) }
+  if (parti.includes('scollo')) for (const id of CHI) await foglio(id + '-scollo', [[id, 'serio', null, .8, 0, .8, .24], [id, 'felice', null, 1, 40, .8, .24], [id, 'serio', null, .8, 90, .8, .24], [id, 'felice', null, 1, 10, 1.8, .28]], 4, 480, 640)
   if (parti.includes('tutti')) for (const [n, az, d, giu] of [['tutti-davanti', 0, .8, .02], ['tutti-tre-quarti', 38, .8, .02], ['tutti-profilo', 88, .9, .04], ['tutti-metro', 20, 1.6, .16]]) await foglio(n, CHI.map((id) => [id, 'serio', null, .8, az, d, giu]), 4, 450, 520)
   if (parti.includes('costo')) for (const [id, d] of [[CHI[0], 1], [CHI[0] + '*', 1], [CHI[0], 4], [CHI[0] + '*', 4]]) console.log('costo', JSON.stringify(await p.evaluate((...a) => window.costo(...a), id, d)))
 } catch (e) { male = 1; console.log('ERR', String(e.stack ?? e).slice(0, 500)) } finally { await b?.close().catch(() => {}); await server.close() } process.exit(male)
