@@ -124,6 +124,7 @@ export function pedana(C, { xc, w, z0, zN }) {
   // gli angoli fra uno scivolo e l'altro: un triangolo dallo spigolo ai due piedi
   const angolo = (x, z, y, lx, lz, sx, sz) => { const piede = (u, v) => [u, Math.min(y - 0.05, C.suolo(u, v) - 0.03), v], q = [piede(x + lx * sx, z), piede(x, z + lz * sz)], g = new THREE.BufferGeometry(); if (lx * lz > 0) q.reverse(); g.setAttribute('position', new THREE.Float32BufferAttribute([x, y, z, ...q[0], ...q[1]], 3)); g.computeVertexNormals(); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(6), 2)); scivoli.push([g]) }
   for (const l of [-1, 1]) { angolo(xc + l * M, d, 0.0595, l, 1, 0.26, 0.3); angolo(xc + l * X, a, 0.0995, l, -1, 0.34, 0.34) }
+  scivoli.push([box(2 * M - 0.01, 0.006, d - b - 0.01), xc, 0.0596, (b + d) / 2]) // sul piano sotto si posava la neve e, fra una costa e l'altra, sembrava un passaggio pedonale
   C.add(scivoli, GOMMA, false)
   const ferro = [], bulloni = [], giallo = [], coste = []
   for (const l of [-1, 1]) { giallo.push([box(0.055, 0.006, zN - z0 + 0.3), xc + l * (w / 2 + 0.16), 0.103, (z0 + zN) / 2]); if (fine()) for (let z = z0 + 0.2; z < zN; z += 0.8) bulloni.push([new THREE.CylinderGeometry(0.013, 0.013, 0.008, 6), xc + l * (w / 2 + 0.05), 0.154, z]) }

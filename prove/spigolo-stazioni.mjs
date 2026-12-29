@@ -225,13 +225,15 @@ try {
         const avanti = async (n, scia) => { for (let k = 0; k < n; k++) { if (scia) d.passo({ piegaS: 45, piegaD: 45, gambe: 0, busto: 0, angolazione: 0, bustoAvanti: 28, caricoD: 0.5, visto: 1, lato: 0, largo: 1 }, dt); else if (!q.v) { d.x = A.x; d.z = A.z; d.rotta = rotta; d.v = 0 } nevica(); passo(dt, posaIdeale(0)); guarda(); if (k % 6 === 5) await dormi(5) } }
         posto(); M.prepara(A.x, A.z); await M.pronto; M.prepara(A.x, A.z); posto(); sc.salta = true; passo(dt, posaIdeale(0)); sc.salta = false; await imp.vivi?.pronti
         // si aspetta quello che aspetta chi gioca: forme della fabbrica, ombre d'angolo, gente vestita
-        const inizio = performance.now(); let manca = 1; while (performance.now() - inizio < 40000 && (manca || performance.now() - inizio < 6000)) { posto(); await avanti(4, false); await Promise.race([finito(), dormi(400)]); manca = 0; st.traverse((o) => { if (o.isMesh && o.geometry.attributes.mat && !o.material.transparent && !o.geometry.attributes.ao) manca++ }) }
+        const inizio = performance.now(); let manca = 1, prima = -1, fermo = inizio; while (performance.now() - inizio < 40000 && (performance.now() - inizio < 6000 || manca && performance.now() - fermo < 9000)) { if (manca !== prima) { prima = manca; fermo = performance.now() } posto(); await avanti(4, false); await Promise.race([finito(), dormi(400)]); manca = 0; st.traverse((o) => { if (o.isMesh && o.geometry.attributes.mat && !o.material.transparent && !o.geometry.attributes.ao) manca++ }) }
         posto(); await avanti(q.v ? Math.round(q.sec / dt) : 75, !!q.v)
         guarda(); M.suolo.aggiorna(d.x, d.z, true); const y = M.altezza(d.x, d.z); M.ombre.aggiorna(c, d.x, y, d.z, true); const info = sc.r.info, auto = info.autoReset; sc.ritrae(); info.autoReset = false; info.reset(); sc.ritrae(); const conto = { triangoli: info.render.triangles, chiamate: info.render.calls }; info.autoReset = auto
+        if (sc.r.getContext().isContextLost()) throw Error('la scheda grafica ha perso il contesto: la foto sarebbe nera'); if (![...c.position.toArray(), d.x, d.z, d.v].every(Number.isFinite)) throw Error('camera o sciatore non validi')
         const foto = sc.r.domElement.toDataURL('image/jpeg', 0.93).split(',')[1], P = st.worldToLocal(c.position.clone().set(d.x, d.y ?? y, d.z))
         return { foto, livello: qualita.livello, scelta: sc.scelta, schermo: [sc.r.domElement.width, sc.r.domElement.height], ...conto, manca, attesa: Math.round((performance.now() - inizio) / 1000), gioca: [+P.x.toFixed(2), +P.z.toFixed(2)], caduto: !!d.caduta, v: +(d.v * 3.6).toFixed(1), ora: q.ora, meteo: M.cielo.nome, camera: st.worldToLocal(c.position.clone()).toArray().map((n) => +n.toFixed(2)) }
       }, vero[nome], E.LIVELLO || 'ultra')
       writeFileSync(join(cartella, nome + '.jpg'), Buffer.from(foto, 'base64')); veri[nome] = m; console.log(nome, JSON.stringify(m))
+      if (!m.triangoli) { rotti++; console.log('NO ', nome, 'non ha disegnato niente') }
       if (m.livello !== (E.LIVELLO || 'ultra') || m.scelta !== m.livello) { rotti++; console.log('NO  non è', E.LIVELLO || 'ultra', 'ma', m.livello) }
     } catch (e) { rotti++; console.log('NO ', nome, e.message) }
   }

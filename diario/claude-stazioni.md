@@ -80,5 +80,7 @@ Da guardare nelle foto del Mac: niente di questo è ancora visto in partita.
 
 **Chiusura (29 dicembre)**
 - Fatto: Saxner punti 1-7, pedana, tornelli; Rinneralm a valle con portale di larice. Prove Node a posto; foto di studio di Saxner (e74e8dfb) guardate in parte: cartelli, divieto, casetta e fianco buoni, neve del plinto migliore ma col bordo ancora un po' visibile.
-- Non visto in partita: niente. Nel giro 52407605374 le dieci foto `vero-*` sono nere, prima e dopo: posa sbagliata che manda in NaN velocità e camera nella prima scena, più un errore Metal. La posa è corretta ma non riprovata; il conteggio dei triangoli dà 0. Pedana, tornelli e Rinneralm mai fotografati.
-- Prossimo passo: un giro `dopo`; se le `vero-*` restano nere, cercare l'errore Metal. Poi rete arancio e bordo della neve al plinto.
+- Visto in partita sul PC, ultra, otto foto: coda, varchi, imbarco, arrivo sciando, sera, nevicata, casetta, Rinneralm. Montagne, bosco e gente ci sono; cartelli di lato e leggibili; attorno ai plinti il bordo della neve non si nota più (resta appena nello studio).
+- Giro Mac 52407605374: la prima scena mandava in NaN velocità e camera per una posa sbagliata della prova; foto nere anche nella versione vecchia, quindi colpa della prova e non della stazione. Corretta la posa, sul PC le stesse viste vengono. Sul Mac non è stata rilanciata: l'errore Metal è probabilmente una conseguenza, non è dimostrato. Ora la prova fallisce se il contesto è perso o non si disegna niente.
+- Corretto dopo le foto e non rivisto: sulla gomma davanti al nastro la neve faceva strisce bianche da passaggio pedonale.
+- Prossimo passo: un giro Mac `dopo` per confermare, e guardare quella gomma. Rete arancio non toccata.
