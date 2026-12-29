@@ -19,7 +19,7 @@ import * as K from './persone-corpo.js'
 import { cuciFuori } from './sarto-fuori.js'
 import { soloChiSiVede } from './folla-corta.js'
 import { Posa, manda, spegni } from './persone-ossa.js'
-import { vesti, tinteggia, dado } from './persone-guardaroba.js'
+import { vesti, tinteggia, dado, scoperta } from './persone-guardaroba.js'
 import { fotoRicordo } from './foto-ricordo.js'
 import { adesso, pensa, rifinisci, strada } from './intenzioni.js'
 import { LanciNeve } from './neve-npc.js'
@@ -139,6 +139,8 @@ function orpelliDi(p) {
   if (['sciatore', 'sciatrice', 'maestro', 'montanaro'].includes(spec.tipo) && ['sta', 'parla', 'fuma', 'cammina'].includes(d.fa) && !ha('cappuccio') && seme % 5 < 2) L.push(['zaino' + (seme >> 1) % 4, 'Z'])
   return L
 }
+/** Una cosa che copriva i capelli e adesso non è più in testa. */
+const copreVia = (q) => q.via && q.lato === 'T' && /^(casco|berretto|colbacco|tirolese|corna|fascia)/.test(q.tipo)
 /** Il berretto che ha: sotto la mascherina è quello schiacciato. */
 const lanaDi = (p) => p.spec.lana + (orpelliDi(p).some(([t]) => t.startsWith('mascherina')) ? 'm' : '')
 function orpelli(p) { for (const [tipo, lato] of orpelliDi(p)) p.cose.push({ h: p.gruppo.capo.cose.prendi(tipo), lato, tipo }); p.cose = p.cose.filter((q) => q.h) }
@@ -212,6 +214,7 @@ export class Persone {
     for (const p of O) {
       const k = p.liv <= 0 ? 1.12 : 1, k1 = p.liv <= 1 ? 1.08 : 1, k2 = p.liv <= 2 ? 1.05 : 1; let vuole = p.rif.stato === 'via' ? 4 : p.dist < Q.d0 * k && n0 < Q.vicini ? 0 : p.dist < Q.d1 * k1 && n1 < Q.medi ? 1 : p.dist < Q.d2 * k2 ? 2 : 3
       if (!p.davanti && vuole < 2) vuole = p.maglie[vuole] ? vuole : 2; if (vuole === 0) n0++; else if (vuole === 1) n1++
+      if (p.liv < 2 && p.cose.length) { const via = p.cose.some(copreVia); if (via !== !!p.spec.coperta) this.scopre(p, via) }
       if (vuole < 2 && !p.maglie[vuole]) { this.chiedi(p, vuole); vuole = vuole === 0 && p.maglie[1] ? 1 : p.maglie[vuole] ? vuole : p.liv < 2 && p.maglie[p.liv] ? p.liv : 2 }
       if (vuole !== p.liv && p.mix >= 1) { p.nuovo = vuole < 2; p.prima = p.liv; p.liv = vuole; p.mix = 0 }
       if (p.mix < 1) p.mix = Math.min(1, p.mix + (this.fretta ? 1 : dt / .28)); if (p.liv < 4) this.conti[p.liv]++
@@ -221,11 +224,13 @@ export class Persone {
     this.costruisci(); this.orme.passo(cp); for (const p of O) { if (p.liv > 2 || p.lotta) continue; const g = p.gruppo; this.orme.piedi(p.corpo, g.ormaNelMondo ??= (o) => { V.set(o.x, o.y, o.z).applyMatrix4(g.G.matrixWorld); o.x = V.x; o.y = V.y; o.z = V.z }, dt) }
     if (this.sfuse.M.mobili?.pronti(this.sfuse.svegli) ?? true) this.sfuse.passo(dt, cp); this.schizzi.passo(dt); this.fumo.passo(dt)
   }
-  chiedi(p, l) { for (const q of this.coda) if (q.p === p && q.l === l) return; this.coda.push({ p, l, g: null }) }
+  chiedi(p, l, rifai = false) { for (const q of this.coda) if (q.p === p && q.l === l) { q.rifai ||= rifai; return } this.coda.push({ p, l, g: null, rifai }) }
+  /** Il cappello è volato (o è tornato in testa): sotto ci sono i capelli, non il cranio dipinto. Si ricuce chi è vicino; finché non è pronto resta com'era. */
+  scopre(p, via) { p.spec = via ? scoperta(p.spec) : p.spec.coperta; const q = p.spec.num.find(([s]) => s === K.POSTO.viso + 1); if (q) K.numeri(p.riga, q[0], q[1], q[2], q[3], via ? 0 : q[4]); for (const l of [0, 1]) if (p.maglie[l]) this.chiedi(p, l, true) }
   /** Cuce i corpi dettagliati a fettine da pochi millesimi, uno per volta, il più vicino per primo; butta quelli che non servono più. */
   costruisci() {
-    const t0 = performance.now(); let q = this.fetta; if (!q && this.coda.length) { let m = 0; for (let i = 1; i < this.coda.length; i++) if (this.coda[i].p.dist < this.coda[m].p.dist) m = i; q = this.fetta = this.coda.splice(m, 1)[0]; if (q.p.riga < 0 || q.p.dist > this.Q.d1 * 1.4 || q.p.maglie[q.l] || !q.p.gruppo.pronto) { this.fetta = null; return } q.g = cuciFuori([{ ...q.p.spec, riga: q.p.riga }], q.l) }
-    if (q) while (performance.now() - t0 < (this.fretta ? 200 : this.Q.ms)) { if (!q.p.gruppo.pronto) { this.fetta = null; break } const r = q.g.next(); if (r.value?.then) break; if (r.done) { const o = new THREE.Mesh(r.value, this.mat.m), Q = this.Q; o.customDepthMaterial = this.mat.d; genteNelCampo(ombraCorta(o), pallaDi(q.p), () => this.mondo); o.castShadow = Q.ombre > 0; o.receiveShadow = true; o.userData.condivisa = true; o.visible = false; /* la accende muovi() quando tocca a lei */ q.p.maglie[q.l] = o; q.p.gruppo.G.add(o); this.fetta = null; break } }
+    const t0 = performance.now(); let q = this.fetta; if (!q && this.coda.length) { let m = 0; for (let i = 1; i < this.coda.length; i++) if (this.coda[i].p.dist < this.coda[m].p.dist) m = i; q = this.fetta = this.coda.splice(m, 1)[0]; if (q.p.riga < 0 || q.p.dist > this.Q.d1 * 1.4 || q.p.maglie[q.l] && !q.rifai || !q.p.gruppo.pronto) { this.fetta = null; return } q.g = cuciFuori([{ ...q.p.spec, riga: q.p.riga }], q.l) }
+    if (q) while (performance.now() - t0 < (this.fretta ? 200 : this.Q.ms)) { if (!q.p.gruppo.pronto) { this.fetta = null; break } const r = q.g.next(); if (r.value?.then) break; if (r.done) { const o = new THREE.Mesh(r.value, this.mat.m), Q = this.Q; o.customDepthMaterial = this.mat.d; genteNelCampo(ombraCorta(o), pallaDi(q.p), () => this.mondo); o.castShadow = Q.ombre > 0; o.receiveShadow = true; o.userData.condivisa = true; o.visible = false; /* la accende muovi() quando tocca a lei */ const era = q.p.maglie[q.l]; if (era) { o.visible = era.visible; q.p.gruppo.G.remove(era); era.geometry.dispose() } q.p.maglie[q.l] = o; q.p.gruppo.G.add(o); this.fetta = null; break } }
     if ((this.giro = (this.giro ?? 0) + 1) % 90 === 0) for (const l of [0, 1]) { let n = 0; for (const p of this.ordine) if (p.maglie[l]) n++; const max = (l ? this.Q.medi * 1.6 : this.Q.vicini * 1.8) | 0; for (let i = this.ordine.length - 1; i >= 0 && n > max; i--) { const p = this.ordine[i]; if (p.maglie[l] && p.liv !== l && !(p.mix < 1)) { p.gruppo.G.remove(p.maglie[l]); p.maglie[l].geometry.dispose(); p.maglie[l] = null; n-- } } }
   }
   muovi(p, dt, b, coro, hey) {

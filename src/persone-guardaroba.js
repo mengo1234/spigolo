@@ -101,6 +101,12 @@ export function vesti(tipo, seme, senza = {}) {
   if (cappello) for (const x of capi) if (CHIOME.includes(x.n) || lana && x.n.startsWith('testa')) x.lana = cappello === 'berretto' ? LANE[lana][0] : cappello // i capelli restano sotto la maglia
   { const m = tipo === 'maestro' ? 'maestro' : marcaPer(capi.some((c) => c.n === 'piumino') ? 'piumino' : 'giacca', seme * 7 + TIPI.indexOf(tipo)); num.push([P.viso + 4, (POSTI_ATLANTE.indexOf(m) + 1) / 255, (tipo === 'maestro' ? 3 : seme % 3 ? 0 : capi.some((c) => c.n === 'cappuccio') ? 2 : 1) / 255, seme * .618 % 1, 0]) } // la marca sul giaccone
   rifinisciVestito({ tipo, seme, capi, num, tinte }, P, D)
-  return { lana, tipo, seme, capi, forma, scala, tinte, num, bambino: bimbo, donna, eta, cappello, casco, chioma, nudo }
+  return { pettine: chioma ? { posto: P.capelli, disegno: D.ciocche, testa, seme: taglio6, ...misure } : null, lana, tipo, seme, capi, forma, scala, tinte, num, bambino: bimbo, donna, eta, cappello, casco, chioma, nudo }
+}
+/** La stessa persona quando il cappello o il casco non c'è più: i capelli che aveva sotto, un po' schiacciati, e le orecchie libere. */
+export function scoperta(spec) {
+  const capi = spec.capi.filter((c) => c.n !== 'sottoCasco' && c.da !== 3).map((c) => (c.lana ? { ...c, lana: undefined, cala: undefined, ...(c.vol && { vol: c.vol * .6 }) } : c))
+  if (spec.chioma && !capi.some((c) => CHIOME.includes(c.n))) capi.push({ n: spec.chioma, ...spec.pettine, vol: spec.pettine.vol * .6 })
+  return { ...spec, capi, coperta: spec }
 }
 export function tinteggia(spec, riga) { copri(riga, 0, 1); for (const [s, h, a] of spec.tinte) tingi(riga, s, h, a); for (const [s, a, b, c, d] of spec.num) numeri(riga, s, a, b, c, d) }
