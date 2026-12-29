@@ -24,20 +24,22 @@ async function quadro() {
 }
 
 /** Il fotogramma a fette: a ogni cambio di famiglia si chiude un cronometro e se ne apre un altro. Le fette costano un filo in più dell'intero, ma dicono dove vanno i millisecondi. */
-export async function fette(quanti = 8) {
-  const S = s(), R = S.r, G = gl(), F = S.finitura, M = S.ap, T = new Map(); let ora = null, coda = []
-  const via = (k) => { if (ora?.k === k) return; if (ora) { G.endQuery(X.TIME_ELAPSED_EXT); coda.push(ora) } ora = null; if (k) { ora = { k, q: G.createQuery(), tr: R.info.render.triangles, ch: R.info.render.calls }; G.beginQuery(X.TIME_ELAPSED_EXT, ora.q) } }
+export async function fette(quanti = 8, perOggetto = false) {
+  const S = s(), R = S.r, G = gl(), F = S.finitura, M = S.ap, T = new Map(), peso = new Map(); let ora = null, coda = []
+  const via = (k) => { if (ora?.k === k) return; if (ora) { G.endQuery(X.TIME_ELAPSED_EXT); ora.tr = R.info.render.triangles - ora.tr; ora.ch = R.info.render.calls - ora.ch; coda.push(ora) } ora = null; if (k) { ora = { k, q: G.createQuery(), tr: R.info.render.triangles, ch: R.info.render.calls }; G.beginQuery(X.TIME_ELAPSED_EXT, ora.q) } }
   const B = M.boschi, vicini = new Set([...(B?.modelli ?? []), ...(B?.ricchi ?? [])]), medi = new Set(B?.leggeri ?? []), lontani = new Set([...(B?.lontani?.values() ?? [])]), gente = new Set((M.persone?.gruppi ?? []).map((g) => g.gruppo))
   const chi = (o, m) => { if (vicini.has(o)) return 'alberi vicini'; if (medi.has(o)) return 'alberi medi'; if (lontani.has(o)) return 'alberi lontani'; if (o === M.volta) return 'cielo'; let q = o, su = null, dentro = null; while (q && q !== M.scena) { if (q === M.gruppoNeve) return 'neve'; if (q === S.tu.gruppo) return 'chi scia'; if (gente.has(q)) dentro = 'gente'; su = q; q = q.parent } if (dentro || o.isSkinnedMesh) return 'gente'; return (m.transparent ? 'trasp. ' : '') + (su?.name || o.name || m.name || m.type) }
+  // per oggetto: la strada dei nomi fino alla scena, il materiale, quanti punti ha la forma
+  const strada = new WeakMap(), chiE = (o, m) => { let k = strada.get(o); if (!k) { const L = []; let q = o; while (q && q !== M.scena && L.length < 5) { const u = Object.keys(q.userData).filter((x) => typeof q.userData[x] !== 'function').slice(0, 3).join('+'); L.push((q.name || q.type) + (u ? `{${u}}` : '')); q = q.parent } strada.set(o, k = L.reverse().join('/') + `#${o.geometry?.attributes.position?.count}`) } return `${chi(o, m)} ‹${k} ${m.name || m.type}${o.isInstancedMesh ? ' ist' : ''}›` }
   const disegna = R.renderBufferDirect, fai = F.fai, risolvi = G.blitFramebuffer
   const nomi = new Map(Object.entries(F).filter(([k, v]) => /^m[A-Z]/.test(k) && v?.isMaterial).map(([k, v]) => [v, k]))
-  R.renderBufferDirect = function (c, sc, g, m, o, gr) { if (!dentroPassata) via(c.isOrthographicCamera ? `ombra${c.right > 200 ? ' lontana' : ''} · ${chi(o, o.material ?? m)}` : chi(o, m)); return disegna.call(this, c, sc, g, m, o, gr) }
+  R.renderBufferDirect = function (c, sc, g, m, o, gr) { if (!dentroPassata) via(c.isOrthographicCamera ? `ombra${c.right > 200 ? ' lontana' : ''} · ${(perOggetto ? chiE : chi)(o, [o.material ?? m].flat()[0])}` : (perOggetto ? chiE : chi)(o, m)); return disegna.call(this, c, sc, g, m, o, gr) }
   let dentroPassata = false; F.fai = function (m, d) { via('passata ' + (nomi.get(m) ?? '?')); dentroPassata = true; try { return fai.call(this, m, d) } finally { dentroPassata = false } }
   G.blitFramebuffer = function (...a) { via('unione dei campioni'); return risolvi.apply(G, a) }
   try { for (let i = 0; i < quanti; i++) { coda = []; R.info.autoReset = false; R.info.reset(); via('inizio'); S.ritrae(); via(null); G.flush(); const U = {}
-    for (const c of coda) { const v = await aspetta(c.q); U[c.k] = (U[c.k] ?? 0) + v } for (const k in U) { const L = T.get(k) ?? []; T.set(k, L); L.push(U[k]) } } }
+    for (const c of coda) { const v = await aspetta(c.q); U[c.k] = (U[c.k] ?? 0) + v; if (i === quanti - 1) { const p = peso.get(c.k) ?? [0, 0]; p[0] += c.tr; p[1] += c.ch; peso.set(c.k, p) } } for (const k in U) { const L = T.get(k) ?? []; T.set(k, L); L.push(U[k]) } } }
   finally { R.renderBufferDirect = disegna; F.fai = fai; delete G.blitFramebuffer }
-  return [...T].map(([k, L]) => [k, +(meta(L)[L.length >> 1]).toFixed(2)]).sort((a, b) => b[1] - a[1]).filter((q) => q[1] > 0.05)
+  return [...T].map(([k, L]) => [k, +(meta(L)[L.length >> 1]).toFixed(2), ...(peso.get(k) ?? [])]).sort((a, b) => b[1] - a[1]).filter((q) => q[1] > 0.05)
 }
 
 /** Le leve: ognuna si accende e torna indietro. Le prime tre servono da metro. */
