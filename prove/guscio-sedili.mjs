@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { cabina, giro, seggiola, sgrossata, STILI, colorati, largoPosto } from '../src/veicoli.js'
-import { pancaIntera, pancaMedia } from '../src/guscio-sedili.js'
+import { pancaIntera, pancaMedia, RETRO_ALTO, RETRO_BASSO, RETRO_LONTANO } from '../src/guscio-sedili.js'
 const raggi = new T.Raycaster(), p = new T.Vector3(), v = new T.Vector3(), mat = new T.MeshBasicMaterial({ side: T.DoubleSide }), tri = (g) => (g.index?.count ?? g.attributes.position.count) / 3
 const maglia = (g) => { g.computeBoundingSphere(); const o = new T.Mesh(g, mat); o.updateMatrixWorld(); return o }
 const spara = (o, da, verso) => { raggi.set(p.set(...da), v.set(...verso).normalize()); return raggi.intersectObject(o)[0] }
@@ -33,6 +33,9 @@ for (const [nome, fa] of Object.entries(forme)) for (const lato of [-1, 1]) {
 }
 const F = sgrossata(cabina); conta.cabina = tri({ attributes: { position: { count: F.nero.userData.magri[0] } } })
 assert(conta.intera < 5200 && conta.media < 700, JSON.stringify(conta))
+{ // da lontano il guscio si vede ancora: la striscia chiara c'è sulle due testate, alla quota giusta
+  const { position: q, color: c } = F.lontano.attributes, k = new T.Color(), lati = new Set(); for (let i = 0; i < q.count; i++) if (k.fromBufferAttribute(c, i).getHex() === RETRO_LONTANO) { assert(q.getY(i) > RETRO_BASSO - 1e-4 && q.getY(i) < RETRO_ALTO + 1e-4); lati.add(Math.sign(q.getZ(i))) }
+  assert.equal(lati.size, 2, 'manca il guscio sulla sagoma lontana') }
 // le seggiole: lungo tutta la fila, all'altezza della schiena, non passa più luce
 for (const nome of Object.keys(STILI)) for (const posti of [2, 6, 8]) {
   const S = seggiola(posti, nome); if (S.semplice) continue

@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { colorati, griglia, sfoltisci } from './veicoli.js'
-import { FASCIA, FASCIA_ALTA, pancaMedia } from './guscio-sedili.js'
+import { RETRO_ALTO, RETRO_BASSO, RETRO_LONTANO, pancaMedia } from './guscio-sedili.js'
 
 const LIMITE = 24, VETRO_LONTANO = new THREE.Color(0x1a2530)
 const sagome = new WeakMap()
@@ -53,7 +53,7 @@ function conSedili(F) {
     position.getY(i)>=-3.061 && position.getY(i)<=-1.799
   for (let i = 0; i < color.count; i += 3) {
     tinta.fromBufferAttribute(color,i)
-    if (tinta.getHex()===0x1a2530 || tinta.getHex()===FASCIA || (barra(i) && barra(i+1) && barra(i+2))) continue
+    if (tinta.getHex()===0x1a2530 || tinta.getHex()===RETRO_LONTANO || (barra(i) && barra(i+1) && barra(i+2))) continue
     indici.push(i, i + 1, i + 2)
   }
   scocca.setIndex(indici)
@@ -95,7 +95,7 @@ function vetratura(m) {
     // La brina e i riflessi restano quelli della cabina in linea. Fra 18
     // e 24 m il vetro si chiude sulla tinta della sagoma più distante.
     s.uniforms.uFondo = { value: VETRO_LONTANO }
-    s.uniforms.uFascia = { value: new THREE.Color(FASCIA) } // il guscio dei sedili, come sulla sagoma lontana
+    s.uniforms.uFascia = { value: new THREE.Color(RETRO_LONTANO) } // il guscio dei sedili, come sulla sagoma lontana
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vDeposito; varying vec3 vPanca;')
       .replace('#include <project_vertex>', `#include <project_vertex>
         vec3 centro = (modelViewMatrix * vec4(instanceMatrix[3].xyz + vec3(0.,-2.6,0.), 1.)).xyz;
@@ -103,7 +103,7 @@ function vetratura(m) {
         vDeposito = smoothstep(324., ${LIMITE * LIMITE}., dot(centro,centro));`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDeposito; varying vec3 vPanca; uniform vec3 uFondo, uFascia;')
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        float panca = step(.88,abs(vPanca.z))*step(vPanca.y,${FASCIA_ALTA});
+        float panca = step(.88,abs(vPanca.z))*step(vPanca.y,${RETRO_ALTO})*step(${RETRO_BASSO},vPanca.y);
         diffuseColor = mix(diffuseColor, vec4(mix(uFondo,uFascia,panca),1.), vDeposito);
         roughnessFactor = mix(roughnessFactor, ${m.scocca.roughness.toFixed(3)}, vDeposito);`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
