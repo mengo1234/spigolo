@@ -10,9 +10,9 @@ import { LUCE_STOFFA } from './luce-stoffa.js'
 import { sera } from './lanterne.js'
 
 /** posti: quante persone; vertici e indici: la casella di ognuna; pose: quante se ne rifanno al massimo in un quadro. */
-export const MEDIA = { posti: 160, vertici: 5400, indici: 24000, pose: 14, fini: 46, medie: 17, ombra: 45 }
+export const MEDIA = { posti: 160, vertici: 4900, indici: 23400, pose: 14, fini: 46, medie: 17, ombra: 45 }
 /** Triangoli di ogni pezzo ai tre livelli, e quanti millimetri può sbagliare. */
-const QUANTI = { corpo: [2700, 1000, 330], capelli: [420, 170, 60], testa: [760, 300, 110], zaino: [300, 130, 50], ferri: [430, 240, 90], aste: [260, 130, 60] }, MM = [5, 16, 60]
+const QUANTI = { corpo: [2700, 1000, 330], capelli: [420, 170, 60], guscio: [300, 130, 64], sotto: [360, 130, 30], lente: [100, 40, 16], cappuccio: [200, 90, 36], zaino: [300, 130, 50], sci: [210, 110, 44], tavola: [430, 240, 90], asta: [130, 64, 30] }, MM = [5, 16, 60]
 const TIPO = { liscio: 0, giacca: 1, calzoni: 2, pelle: 3, lucido: 4, capelli: 5, lente: 6, asta: 7, stoffa: 8 }
 
 // ───── Lo scheletro corto: le ossa che muovono il corpo, più i due aiuti delle spalle e quattro posti per gli attrezzi
@@ -72,7 +72,7 @@ function pezziCorpo(g, spec, P) {
   const { verso } = scheletro(), A = g.attributes, S = K.POSTO, chi = A.chi.array, T = new Map(spec.tinte.map(([s, h]) => [s, h])), Q = new Map(spec.num.map(([s, ...q]) => [s, q])), I = g.index.array, n = A.position.count
   // Il pugno: le dita si chiudono qui, una volta sola, e poi seguono la mano. La posa è quella di chi impugna un bastone.
   const p = new Posa(spec.forma, 1); p.dita('L', .82, .55); p.dita('R', .82, .55); p.avanti(); const R = p.R, W = p.P, r = p.r, q = new THREE.Quaternion(), d = new THREE.Vector3(), somma = new THREE.Vector3(), versoN = new THREE.Vector3()
-  const dito = (i) => verso[i] === 9 || verso[i] === 13 ? K.OSSA[i].includes('Finger') : false, capelli = [], stoffe = []; for (let i = 0; i < I.length; i += 3) (((chi[I[i] * 4 + 3] % 32) === K.DISEGNO.ciocche) ? capelli : stoffe).push(I[i], I[i + 1], I[i + 2])
+  const dito = (i) => verso[i] === 9 || verso[i] === 13 ? K.OSSA[i].includes('Finger') : false, capelli = [], stoffe = [], cappuccio = []; for (let i = 0; i < I.length; i += 3) (((chi[I[i] * 4 + 3] % 32) === K.DISEGNO.ciocche) ? capelli : chi[I[i] * 4] >= S.cappuccio && chi[I[i] * 4] < S.cappuccio + 5 ? cappuccio : stoffe).push(I[i], I[i + 1], I[i + 2])
   const z = vuoto(n, 0), ha = T.has(S.capelli) ? T.get(S.capelli) : 0x2a211b; let strati = new Uint8Array(n)
   for (let i = 0; i < n; i++) {
     const c = i * 4, x = A.position.getX(i), y = A.position.getY(i), w = A.position.getZ(i); let posto = chi[c], zz = chi[c + 2], dis = chi[c + 3] % 32; if (posto > 63) posto -= 49
@@ -80,6 +80,7 @@ function pezziCorpo(g, spec, P) {
     // ossa: si sommano i pesi che finiscono sullo stesso osso corto, e si tengono i tre più grandi
     const pesi = {}; let conDita = 0; for (let k = 0; k < 4; k++) { const u = A.pesi4.array[c + k]; if (!u) continue; const os = A.ossa4.array[c + k]; pesi[verso[os]] = (pesi[verso[os]] ?? 0) + u; if (dito(os)) conDita += u }
     if (conDita) { somma.set(0, 0, 0); versoN.set(0, 0, 0); let t = 0; for (let k = 0; k < 4; k++) { const u = A.pesi4.array[c + k], os = A.ossa4.array[c + k]; if (!u || os >= K.NOSSA) continue; t += u; q.fromArray(R, os * 4); d.set(x - r[os * 3], y - r[os * 3 + 1], w - r[os * 3 + 2]).applyQuaternion(q); d.x += W[os * 3]; d.y += W[os * 3 + 1]; d.z += W[os * 3 + 2]; somma.addScaledVector(d, u); versoN.addScaledVector(d.copy(N3).applyQuaternion(q), u) } if (t) { V3.copy(somma).multiplyScalar(1 / t); N3.copy(versoN).normalize() } }
+    if (posto >= S.cappuccio && posto < S.cappuccio + 5) V3.addScaledVector(N3, .004) // posato sulla schiena: ridotto ci affonderebbe
     V3.toArray(z.pos, i * 3); N3.toArray(z.nor, i * 3); z.uv[i * 2] = A.uvp.getX(i); z.uv[i * 2 + 1] = A.uvp.getY(i)
     const L = Object.entries(pesi).sort((a, b) => b[1] - a[1]).slice(0, 3); let t = 0; for (const [, u] of L) t += u; L.forEach(([o, u], k) => { z.oss[c + k] = +o; z.pes[c + k] = Math.round(u / t * 255) })
     // che cos'è: giacca e calzoni si tagliano nel disegno, sugli stessi confini di quelli veri; il resto porta il suo colore
@@ -96,7 +97,7 @@ function pezziCorpo(g, spec, P) {
   }
   const num = (s) => Q.get(s) ?? [0, 0, 0, 0], colore = (h) => { C3.setHex(h ?? 0x808080, THREE.LinearSRGBColorSpace); return [C3.r ** 2.2, C3.g ** 2.2, C3.b ** 2.2] }, viso = num(S.viso), ac = num(S.gambe + 4)
   const dati = [...colore(T.get(S.sopra)), Math.round((num(S.viso + 4)[3] ?? 0) * 255) - 1, ...colore(T.get(S.sopra + 1)), spec.capi.some((c) => c.n === 'piumino') ? 1 : 0, ...colore(T.get(S.sopra + 3)), Math.floor(viso[0] * 4 + .5), ...ac.slice(0, 3).map((v) => Math.max(0, v) ** 2.2), Math.round((ac[3] ?? 0) * 255) - 1]
-  return { stoffe: { ...z, idx: Uint32Array.from(stoffe) }, capelli: capelli.length ? { ...z, idx: Uint32Array.from(capelli) } : null, dati }
+  return { stoffe: { ...z, idx: Uint32Array.from(stoffe) }, capelli: capelli.length ? { ...z, idx: Uint32Array.from(capelli) } : null, cappuccio: cappuccio.length ? { ...z, idx: Uint32Array.from(cappuccio) } : null, dati }
 }
 /** Un oggetto rigido (casco, occhiali, zaino, sci) legato a un osso: colore del materiale, dei vertici e del disegno, cotto sui vertici. in_: da spazio dell'oggetto a spazio di riposo dell'osso. */
 function pezzoRigido(g, m, in_, osso, tipo, lente = null) {
@@ -209,13 +210,14 @@ export class GenteMedia {
     const { pezzi: Z } = this, respiro = Z.respiro, C = n.stoffa, P = n.panni ?? Z.panni(n), spec = Z.abito(n, P, C); await K.caricaCorpi(); await K.caricaTrame(); await riduttore(); scheletro(); const k = C.bimbo ? .73 : 1
     const f = Z.cuci([{ ...spec, riga: 0 }], 1); let r, t0 = performance.now(); while (!(r = f.next()).done) if (r.value?.then) { await r.value; t0 = performance.now() } else if (performance.now() - t0 > 3) { await respiro(); t0 = performance.now() }
     let g = r.value; Z.cavallo(g); await respiro(); g = Z.colletto(g, spec.forma, 1); await respiro(); const corpo = pezziCorpo(g, spec, P); g.dispose(); await respiro()
-    const parti = [riduci(corpo.stoffe, QUANTI.corpo)]; await respiro(); if (corpo.capelli) { parti.push(riduci(corpo.capelli, QUANTI.capelli)); await respiro() }
+    const parti = [riduci(corpo.stoffe, QUANTI.corpo)]; await respiro(); if (corpo.cappuccio) parti.push(riduci(corpo.cappuccio, QUANTI.cappuccio)); if (corpo.capelli) { parti.push(riduci(corpo.capelli, QUANTI.capelli)); await respiro() }
     // testa e zaino seguono un osso solo: si portano nel suo riposo, così non serve un osso in più
     const posa = new PosaCorta(spec.forma, spec.scala), I = K.INDICE, capo = Z.misuraCapo(spec.forma), riposo = (osso) => new THREE.Vector3().fromArray(posa.r, I[osso] * 3), inv = 1 / spec.scala
-    { const T = Z.testa(P, C, 2, spec, capo), s = capo[1] * spec.scala; T.scale.setScalar(s); Z.lana?.(T, C, spec, capo); T.quaternion.set(0, 1, 0, 0); T.position.set(0, (capo[0] + .004) * spec.scala, (.01 * capo[1] - .004) * spec.scala); T.updateMatrixWorld(true); const base = new THREE.Matrix4().compose(riposo('Head'), new THREE.Quaternion(), new THREE.Vector3(inv, inv, inv)), L = [], lente = Z.lente(P, C)
-      T.traverse((o) => { if (!o.isMesh || o.visible === false) return; const v = !!o.geometry.attributes.orlo, im = base.clone().multiply(o.matrixWorld); L.push(pezzoRigido(o.geometry, o.material, im, 5, v ? TIPO.lente : o.material.isMeshPhysicalMaterial ? TIPO.lucido : TIPO.liscio, v ? lente : null)) }); parti.push(riduci(unisci(L), QUANTI.testa)); Z.buttaTesta(T); await respiro() }
+    { const T = Z.testa(P, C, 2, spec, capo), s = capo[1] * spec.scala; T.scale.setScalar(s); Z.lana?.(T, C, spec, capo); T.quaternion.set(0, 1, 0, 0); T.position.set(0, (capo[0] + .004) * spec.scala, (.01 * capo[1] - .004) * spec.scala); T.updateMatrixWorld(true); const base = new THREE.Matrix4().compose(riposo('Head'), new THREE.Quaternion(), new THREE.Vector3(inv, inv, inv)), L = { guscio: [], sotto: [], lente: [] }, lente = Z.lente(P, C)
+      T.traverse((o) => { if (!o.isMesh || o.visible === false) return; const v = !!o.geometry.attributes.orlo, im = base.clone().multiply(o.matrixWorld); L[v ? 'lente' : o.material.isMeshPhysicalMaterial ? 'guscio' : 'sotto'].push(pezzoRigido(o.geometry, o.material, im, 5, v ? TIPO.lente : o.material.isMeshPhysicalMaterial ? TIPO.lucido : TIPO.liscio, v ? lente : null)) }); for (const k in L) if (L[k].length) parti.push(riduci(unisci(L[k]), QUANTI[k])); Z.buttaTesta(T); await respiro() }
     if (C.zaino) { const [zg, zm] = Z.zaino(P, C, 1), sch = Z.misuraSchiena(spec.forma), im = new THREE.Matrix4().compose(riposo('Spine2'), new THREE.Quaternion(), new THREE.Vector3(sch[0], sch[0], sch[1])); parti.push(riduci(pezzoRigido(zg, zm, im, 3, TIPO.liscio), QUANTI.zaino)); await respiro() }
-    { const A = Z.attrezzi(n.i, C), uno = new THREE.Matrix4(), mat = Z.materiaGente(); await mat.userData.pronta; const L = C.tavola ? [pezzoRigido(A.assi[1], mat, uno, FERRI, TIPO.lucido)] : [0, 1].map((i) => pezzoRigido(A.assi[1], mat, uno, FERRI + i, TIPO.lucido)); parti.push(riduci(unisci(L), QUANTI.ferri)); if (A.aste) parti.push(riduci(unisci([0, 1].map((i) => pezzoRigido(A.aste[1], mat, uno, FERRI + 2 + i, TIPO.asta))), QUANTI.aste)); await respiro() }
+    { const A = Z.attrezzi(n.i, C), uno = new THREE.Matrix4(), mat = Z.materiaGente(); await mat.userData.pronta; const due = (g, tipo, da, q) => { const u = riduci(pezzoRigido(g, mat, uno, da, tipo), q), v = { ...u, oss: u.oss.slice() }; for (let i = 0; i < v.n; i++) v.oss[i * 4] = da + 1; parti.push(u, v) } // si riduce uno e si copia: insieme, nello stesso posto, si confondevano
+      if (C.tavola) parti.push(riduci(pezzoRigido(A.assi[1], mat, uno, FERRI, TIPO.lucido), QUANTI.tavola)); else { due(A.assi[1], TIPO.lucido, FERRI, QUANTI.sci); due(A.aste[1], TIPO.asta, FERRI + 2, QUANTI.asta) } await respiro() }
     if (this.chiusa || !this.libere.length) return null; const o = { n, C, k, spec, media: true, riga: this.libere.pop(), P: posa, X: new Float32Array(83), g: n.corpo, maglie: [null, null], ferri: [], teste: [], mix: 1, L: 1, capo, cav: [new THREE.Vector3(), new THREE.Vector3()], qp: [new THREE.Quaternion(), new THREE.Quaternion()], da: null, prima: new Float32Array(NUMERI), poi: new Float32Array(NUMERI), quando: -1, dura: 0, liv: 1, cop: 0, vista: 0 }
     if (C.tavola) o.tavola = coppia(); else { o.sci = coppia(); o.aste = coppia() }; o.da = null; o.pezzi = this.riponi(o.riga, parti); const D = this.D, b = (o.riga * LARGA + MONDO + 4) * 4; D.set(corpo.dati, b); this.di.set(n, o); n.media = o; return o
   }
