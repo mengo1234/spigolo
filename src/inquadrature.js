@@ -35,8 +35,8 @@ export class Montaggio {
   }
 }
 
-/** Quanto sta lontana la camera, in metri: [schermo largo, telefono in piedi]. Da qui si arretra o ci si avvicina in tutti i dialoghi. `stringe`: quanto toglie il momento più pesante. */
-export const LONTANO = { primo: [3.95, 5.75], stringe: [1.4, 1.95], spalla: [3.2, 3.8], lato: [1.5, 2.2], due: 5.5, totale: 7.5 }
+/** Quanto sta lontana la camera, in metri: [schermo largo, telefono in piedi]. Da qui si arretra o ci si avvicina in tutti i dialoghi. `stringe`: quanto toglie il momento più pesante, ma mai sotto `minimo`. Nei primi piani di solito vince il posto a tre quarti della distanza, che ha il quadro più pulito: la distanza vera è 2,5 m sul largo. */
+export const LONTANO = { primo: [3.65, 5.4], stringe: [0.9, 1.3], minimo: [2.3, 3.5], spalla: [3.2, 3.8], lato: [1.5, 2.2], due: 5.5, totale: 7.5 }
 const V = () => new THREE.Vector3(), A = V(), B = V(), P = V(), M = V(), L = V()
 const posto = (C, compagnia, mondo, v) => { const a = compagnia.attori.get(C.chi.id); return a?.pronto && a.s.gruppo.visible ? a.occhio(v) : v.set(C.x, mondo.altezza(C.x, C.z) + (C.fa === 'seduto' || C.fa === 'caduto' ? 0.9 : 1.62), C.z) }
 
@@ -56,13 +56,13 @@ export function inquadra(R, camera, D, compagnia, mondo, tu, dt) {
     if (m.piano === 'spalla') { const d = LONTANO.spalla[+alto] * q0, w = LONTANO.lato[+alto] * q0 * (alto ? 1 : 1 + 0.6 * lim((fb.y - fa.y - 0.25) / 0.45, 0, 1)) /* chi è seduto sta più in basso: la linea passerebbe dalle mani di chi ha davanti, ci si sposta di lato */; P.set(fb.x + dx * d + sx * w, fb.y + 0.24, fb.z + dz * d + sz * w); M.set(fa.x + sx * (alto ? 0.05 : 0.2), fa.y - (alto ? 0.72 : 0.36), fa.z + sz * (alto ? 0.05 : 0.2)); fov = (alto ? 42 : 30) - 1.5 * entra }
     else if (m.piano === 'due' || m.piano === 'totale') { const mx = (fa.x + fb.x) / 2, mz = (fa.z + fb.z) / 2, largo = m.piano === 'totale', d = LONTANO[m.piano] * q0 * (alto ? 1.32 : 1) * Math.max(1, l / 2.6) - 0.3 * entra, k = alto ? 0.5 : u < 0.5 ? 0.97 : 0.86, q = Math.sqrt(1 - k * k); P.set(mx + (sx * k + dx * q) * d, Math.max(fa.y, fb.y) + (largo ? 0.5 : 0.12), mz + (sz * k + dz * q) * d); M.set(mx, (fa.y + fb.y) / 2 - (alto ? 0.62 : 0.4), mz); fov = alto ? 46 : 34 }
     else { // da mezza figura a primo piano, secondo quello che si dice; poi si avvicina piano
-      const d = (LONTANO.primo[+alto] - LONTANO.stringe[+alto] * m.stretto) * (1 - 0.08 * entra) * q0; P.set(fa.x + (dx * u + sx * v) * d, fa.y - 0.02, fa.z + (dz * u + sz * v) * d); M.set(fa.x + dx * (alto ? 0 : 0.10) * d, fa.y - (alto ? 0.135 : 0.105) * d, fa.z + dz * (alto ? 0 : 0.10) * d); fov = 34 }
+      const d = Math.max(LONTANO.minimo[+alto], (LONTANO.primo[+alto] - LONTANO.stringe[+alto] * m.stretto) * (1 - 0.08 * entra) * q0); P.set(fa.x + (dx * u + sx * v) * d, fa.y - 0.02, fa.z + (dz * u + sz * v) * d); M.set(fa.x + dx * (alto ? 0 : 0.10) * d, fa.y - (alto ? 0.135 : 0.105) * d, fa.z + dz * (alto ? 0 : 0.10) * d); fov = 34 }
   }
   // Il posto si sceglie al taglio e poi non cambia: quello con meno roba davanti. Muri, alberi e pali contano più di tutto, poi una faccia coperta, poi una schiena che ruba il quadro; scavalcare la linea costa un poco.
   if (nuovo) {
     const a = alto ? 0.8 : 0.66, escluso = m.chi === 'tu' ? null : C.chi.id, altro = m.piano === 'due' || m.piano === 'totale' ? C.chi.id : null, io = m.chi === 'tu' || m.piano !== 'primo' ? null : tu.occhio(new THREE.Vector3()), chiE = m.chi === 'tu' ? tu : compagnia.attori.get(C.chi.id), F = m.piano === 'primo' ? chiE?.fronte?.(new THREE.Vector3()) : null, G = F ? chiE.petto?.(new THREE.Vector3()) ?? F : null; let meglio = 1e9
     for (const [s, costa] of [[1, 0], [-1, 0.14]]) for (const [i, u] of (m.piano === 'primo' ? [a, 0.88, 0.4, 0.98, 0.15, -0.2, -0.55, -0.85] : [a, 0.88, 0.4, 0.98, 0.15]).entries()) for (const q0 of m.piano === 'primo' ? [1, 0.86, 0.72] : [1, 0.85]) { // se dietro non c'è posto ci si ferma prima
-      prova(R.lato * s, u, Math.sqrt(1 - u * u), q0); const x = costa + 0.03 * i + 0.6 * (1 - q0) + (occupato(mondo, P, M) ? 20 : 0) + ingombro(compagnia, escluso, altro, io, fa, fov, camera.aspect, D.evita?.()) + (F ? 0.6 * diSpalle(F, fa) + diSpalle(G, fa) : 0); if (x < meglio) { meglio = x; R.angolo = [s, u, q0] }
+      prova(R.lato * s, u, Math.sqrt(1 - u * u), q0); const x = costa + 0.03 * i + 0.18 * (1 - q0) + (occupato(mondo, P, M) ? 20 : 0) + ingombro(compagnia, escluso, altro, io, fa, fov, camera.aspect, D.evita?.()) + (F ? 0.6 * diSpalle(F, fa) + diSpalle(G, fa) : 0); if (x < meglio) { meglio = x; R.angolo = [s, u, q0] }
     }
     R.lato *= R.angolo[0]
   }

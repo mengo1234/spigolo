@@ -188,7 +188,7 @@ export function guarda(scena, S, dt, posaIdeale) {
   } else if (quadro === 'sotto') { // dalla neve, con la seggiola che ti passa sopra
     S.fisso ??= dalBasso(S, ap, lx, lz); pos = V(...S.fisso); mira = F(-0.3, -3.4 - 1.2 * (1 - e), 0); fov += 6
   } else if (quadro === 'valle') { // davanti e sopra, con la valle dietro le spalle di chi sale
-    pos = sopra(F(3.4 - e * 1.8, 0.7 + e * 0.5, 8.6), 2); mira = F(-0.5, -2.5, -4); fov += 6
+    pos = sopra(F(2.9 - e * 1.6, 0.4 + e * 0.5, 7.4), 2); mira = F(-0.5, -2.5, -4); fov += 6
   } else if (quadro === 'fianco') { pos = sopra(F(6.9 - e * 0.5, -1.4 + e * 0.4, 6.2 - e * 5.8), 2); mira = F(0, -2.3, 0.3)
   } else if (quadro === 'alto') { pos = sopra(F(9 - e * 2.6, 2.6 + e * 1.4, -7.6 + e * 2.4), 3); mira = F(-0.5, -1.9, 1.6)
   } else if (quadro === 'arrivo') { // dietro le spalle, com'è mentre scii: da qui al comando non si stacca più

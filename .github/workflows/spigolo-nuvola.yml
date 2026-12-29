@@ -1,0 +1,62 @@
+# Prove leggere delle chat Claude su Linux e Windows di GitHub: partono solo dai rami claude/spigolo-nuvola-*, quando cambia prove/spigolo-nuvola.json. Li lancia strumenti/giro-nuvola.sh.
+# Niente fps né tempi buoni per il PC di Fabio: solo prove Node, costruzione e confronti.
+name: Spigolo leggero
+run-name: Leggero ${{ github.event.head_commit.message }}
+on:
+  push:
+    branches: ['claude/spigolo-nuvola-*']
+    paths: [prove/spigolo-nuvola.json]
+permissions:
+  contents: read
+  actions: read
+concurrency: # un giro nuovo dello stesso tema ferma quello vecchio
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  scelta:
+    runs-on: ubuntu-latest
+    outputs: { lavori: "${{ steps.s.outputs.lavori }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - id: s
+        run: echo "lavori=$(jq -ce 'if length > 15 then error("troppi lavori") else . end' prove/spigolo-nuvola.json)" >> "$GITHUB_OUTPUT"
+  prova:
+    needs: scelta
+    name: ${{ matrix.dove }} ${{ matrix.nome }}
+    runs-on: ${{ matrix.dove }}-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        include: "${{ fromJSON(needs.scelta.outputs.lavori) }}"
+    env:
+      FAI: ${{ matrix.fai }}
+      CHROME: ${{ matrix.dove == 'windows' && 'C:/Program Files/Google/Chrome/Application/chrome.exe' || '/usr/bin/google-chrome' }}
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund && mkdir -p prove/uscite/nuvola
+      - run: bash -eo pipefail -c "$FAI" 2>&1 | tee prove/uscite/nuvola/giro.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "nuvola-${{ matrix.dove }}-${{ matrix.nome }}", path: prove/uscite/nuvola, if-no-files-found: ignore }
+  riassunto:
+    needs: prova
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { path: esiti, pattern: nuvola-* }
+        continue-on-error: true
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          export LAVORI=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=50" --jq '[.jobs[] | {name, conclusion}]')
+          node strumenti/prove-nuvola.mjs riassunto esiti
