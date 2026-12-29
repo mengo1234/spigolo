@@ -12,3 +12,10 @@ Buona la base; da rifare facciata gonfia, neve ritagliata davanti alla bocca, ra
 ## Limiti
 - Mai visto in partita: né con la neve vera né con la nevicata, che potrebbe cadere anche dentro.
 - Nasce in circa 450 fotogrammi, il più lungo 45 ms in Node sul PC occupato.
+
+## La Culla dei Mammut e la madre nel bosco
+- `src/mammut-forma.js` scolpisce il cucciolo e l'adulto in un lavoratore a parte (`mammut.worker.js`); `src/mammut.js` li muove: ossa, passo da elefante coi piedi fermi a terra, proboscide in ritardo, pelo a strati e ciocche.
+- `src/tunnel-cuccioli.js`: tunnel a -900, 1150. Tre cuccioli dormono nel nido, si svegliano, spruzzano 3 monete a testa, ti corrono dietro. All'uscita tre lupi veri: scappano se spari o se gli vai addosso sciando (+40 la prima volta, +10 dopo, mai più spesso di ogni 7 minuti). Senza arma si passa lo stesso. I cuccioli non si possono colpire.
+- `src/mammut-bosco.js`: la madre nella radura a -250, 450. La prima volta +50. Se le spari o le vai sotto avvisa, poi carica dritto: di lato ci si salva (+15). Dopo sei colpi se ne va. Salvati i cuccioli, due stanno con lei.
+- Prove: `prove/mammut.mjs`, `prove/mammut-bosco.mjs`, `prove/tunnel.mjs cuccioli`. Studio: `prove/mammut-studio.html`.
+- Limiti: i lupi nello studio non ci sono; niente di tutto questo è ancora stato visto in partita.
