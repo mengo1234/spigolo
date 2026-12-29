@@ -1,11 +1,14 @@
 // Il lago vero e la fisica vera, a 30, 60 e 120 passi al secondo: sci, tavola, piedi, mezzi, gelo, gente. Niente disegno.
-//   node prove/acqua.mjs            tutte le parti insieme, una per processo
+//   node prove/acqua.mjs            tutte le parti, due processi per volta
 //   node prove/acqua.mjs sci        una sola: sci, tavola, piedi, mezzi, gelo, gente, attrezzi
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 const PARTI = ['sci', 'tavola', 'piedi', 'mezzi', 'gelo', 'gente', 'attrezzi'], parte = process.argv[2]
 if (!parte) {
-  const esiti = await Promise.all(PARTI.map((p) => new Promise((ok) => { let t = ''; const f = spawn(process.execPath, [new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1'), p]); f.stdout.on('data', (b) => { t += b }); f.stderr.on('data', (b) => { t += b }); f.on('close', (k) => { console.log(`── ${p}\n${t.split('\n').filter((r) => !/ImageBitmap|^\[/.test(r)).join('\n').trim()}`); ok(k) }) })))
+  const esiti = [], coda = [...PARTI], file = new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')
+  const una = (p) => new Promise((ok) => { let t = '', chiuso = false; const fine = (k, perche) => { if (chiuso) return; chiuso = true; console.log(`── ${p}${perche ? `: NO, ${perche}` : ''}\n${t.split('\n').filter((r) => !/ImageBitmap/.test(r)).join('\n').trim()}`); esiti.push(k || perche ? p : null); ok() }; const f = spawn(process.execPath, [file, p]); f.stdout.on('data', (b) => { t += b }); f.stderr.on('data', (b) => { t += b }); f.on('error', (e) => fine(1, `non parte: ${e.message}`)); f.on('close', (k, segnale) => fine(k, segnale ? `fermata dal sistema (${segnale})` : /heap out of memory|Allocation failed|bad_alloc/i.test(t) ? 'memoria finita' : k ? `uscita con codice ${k}${t.trim() ? '' : ' senza dire niente: di solito è la memoria'}` : '')) })
+  const fila = async () => { while (coda.length) await una(coda.shift()) }; await Promise.all([fila(), fila()]) // due per volta: ognuna carica la montagna intera
+  const no = esiti.filter(Boolean); if (no.length) { console.log('NO:', no.join(', ')); process.exit(1) } console.log('\nIl lago va.'); process.exit(0)
   if (esiti.some(Boolean)) { console.log('NO'); process.exit(1) } console.log('\nIl lago va.'); process.exit(0)
 }
 const { tu } = await import('./giocatore-nodo.mjs'), { mondoVero } = await import('./mondo-vero.mjs')
