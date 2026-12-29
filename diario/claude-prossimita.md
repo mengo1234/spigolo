@@ -1,8 +1,34 @@
 # Persone che capiscono la situazione · ramo `claude/spigolo-prossimita`
 
-- **Fatto:** sei difetti delle prime foto, amici, famiglia, pericolo sentito (spento). Prove Node tutte giuste. Sul PC viste in partita solo le foto di `davanti` (prima parte): a piedi, sci di fianco, sguardo che si legge; il posto resta mezzo in ombra e il passo per scostarsi sembra troppo lungo.
-- **Non visto in partita:** tutte le altre scene. Il giro Mac 52408258050 (versione ba3ea13d, senza famiglia e pericolo) è finito ma foto e registri non sono stati scaricati né letti: rete caduta.
-- **Prossimo passo:** scaricare quel giro e guardarlo, accorciare il passo, cercare un posto al sole; poi la riga in `persone.js` e, dopo averlo visto, `accendi()`.
+- **Fatto:** i sei difetti delle prime foto, amici, famiglia, pericolo sentito (spento), memoria lunga, bambini in salvo. Prove Node tutte giuste.
+- **Visto in partita:** VISTO
+- **Prossimo passo:** gli agganci qui sotto, poi un giro.
+
+## La gente si ricorda di te (`src/memoria-incontri.js`)
+Il nervoso passa in un paio di minuti; il fatto resta: un blocco qualche discesa, uno spavento a un bambino quattro ore di gioco, un urto dieci, rissa e furto più di un giorno (tempo in cui si dimezza). 96 persone, via prima i fatti lievi e vecchi. Ti riconosce chi ti vede bene da vicino, dal viso o dagli stessi vestiti. Poi sguardo storto, un passo di lato, avvisa l'amico, borbotta, o fa finta di niente: due per volta, mai la stessa scena di fila. Scuse, aiuto, da bere e spazio lasciato fanno pace; chi hai aiutato ti saluta. Per i bambini se ne ricorda il grande.
+
+## Bambini in salvo (`src/bambini-salvi.js`)
+Prevede la strada di chi arriva fino a 3,4 secondi prima. Il bambino corre dal grande; poi mano, braccio, dietro di lui o dietro un riparo, secondo tempo, distanza, taglia, carattere, mani libere e ultima scelta. Chi è solo va dall'adulto più vicino o si toglie da sé. Dopo, il grande ti fa segno di smettere e se ne ricorda. Al terzo spavento in due minuti e mezzo `senzaBambini(P, x, z)` dice di non farne nascere lì per dieci minuti e parte l'avviso `bambini-spaventati` con fase `chiama`.
+Se il tempo non basta, `cedi` (mezzi) e `devia` (sci, tavola) tolgono la velocità che porterebbe addosso: niente colpi, niente cadute.
+
+### Buchi della protezione di oggi
+- `scontro.js` `persona` e `urti.js` `travolge`: bambini, allievi e maestro presi in pieno **ruzzolano a terra** (`ruzzola`). È il buco vero.
+- `scontro.js`: un altro sciatore che cade può spingere un bambino (urti.js, il giro «chi scivola prende chi trova»).
+- Armi e mezzi li proteggono già: il colpo non parte, il mezzo frena (`urti-mezzi.js` `salva`). Botti e valanghe non li ho controllati.
+
+## Agganci da mettere
+Senza il primo non succede niente di tutto questo.
+- A Codex cloud: `src/persone.js`, `import * as Prossimo from './prossimita.js'` e in `Persone.vive`, al posto della riga di `d.recita`: `if (d.recita) { p.saluta = 0; Prossimo.recita(this, p, dt); return }`
+- A Codex cloud: `src/gente-pista.js`, dove c'è `const o = K.segue(n, dt, d)`: `const o = raduna(K, n, dt, d, this.t, [chiArriva(d)])`, con `import { raduna, chiArriva } from './bambini-salvi.js'`
+- A urti: `src/avventura.js`, in `incontri`, prima di `const n = S.gente?.passo(dt, …)`: `if (S.giro && S.R?.mondo) devia(d, [...protetti(S.R.mondo, S.gente?.lista, d.x, d.z, 40)], dt)`, con `import { devia, protetti } from './bambini-salvi.js'`. Vale anche in volo.
+- A urti: `src/scontro.js`, prima riga di `persona(n, S)`: `if (protetto(n)) return`. Chiude il buco anche se il resto manca.
+- A Codex cloud: `src/veicoli.js` o `guidare.js`, a ogni passo: `FONTI.add(() => mezzi.map((f) => ({ x: f.x, z: f.z, vx: f.vx, vz: f.vz, raggio: 1.1, tipo: 'mezzo', daTe: f === mio })))`, una volta sola. Senza, i bambini vedono arrivare solo te.
+- Alle armi: finché l'arma è in mano, `segnala({ x: d.x, z: d.z, r: 18, dura: 1, tipo: 'arma', daTe: true })`
+- Alla regia: `src/main.js`, dopo `const io`: `collega(io, null)` da `./memoria-incontri.js`; i ricordi stanno in `io.ricordi` e li scrive il prossimo `salva()`.
+- A incontri: come terzo argomento di `collega`, `{ leggi: (id) => H.storia.T.gente[id], scrivi: (id, n, perche) => incontri.ricorda(id, n, perche) }`, e `d.chi = id` alle persone con un nome.
+- A chi fa risse, furti, spinte, aiuti, scuse: `vivo.manda('ricordo', { rif, fatto })`, con `fatto` fra spintone, urto, rissa, furto, scuse, aiuto, bere.
+- Al parlato: `vivo.su('borbotta', ({ rif, fatto }) => …)`: la bocca si muove già, manca la voce.
+- Al guardaroba: tenere aggiornato `ASPETTO` (`casco`, `maschera`, `abito`) di `memoria-incontri.js`. Senza, vale sempre casco e maschera, stessi vestiti.
 
 ## Difetti visti nelle foto e corretti
 | Che cosa si vedeva | Che cosa era | Adesso |
@@ -65,6 +91,7 @@ Per accendere anche il pericolo, dopo averlo visto: `import { accendi } from './
 ## Prove
 Tutte a 30, 60 e 120 Hz, senza browser; ognuna sta sotto il minuto tranne la folla.
 - `prossimita.mjs`: le scene con una persona. `prossimita-corpi.mjs`: corpi e sci veri, suolo. `prossimita-insieme.mjs`: amici. `prossimita-famiglia.mjs`. `prossimita-pericolo.mjs`. `prossimita-tu.mjs`: il giocatore a piedi delle foto.
+- `prossimita-memoria.mjs`: cinque e trenta minuti dopo, ricarica, rimedi, tetto, costo. `bambini-salvi.mjs`: 48 arrivi da 14 a 108 km/h, spari, muri, chi è solo, scuola vera (circa 70 s).
 - `prossimita-folla.mjs`: sei minuti a caso e il costo. 64 persone in 7×7 m con te in mezzo: da 0,4 a 0,9 ms in più a fotogramma secondo quanto è occupato il PC; prima delle correzioni 0,06-0,8.
 - `spigolo-prossimita.mjs prima|dopo [filtro]`: le stesse scene in partita, con tre camere.
 - `fuga.mjs`, dopo aver toccato `panico-piedi.js`: due giri su due tutto a posto (prima del ramo era instabile). `scansa.mjs`: tutto giusto.

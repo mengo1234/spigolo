@@ -201,6 +201,8 @@ export function devia(d, L, dt) {
 
 // ───────── La scuola di sci
 const CLASSI = new WeakMap()
+/** Lo sciatore com'è in gente-pista.js, come minaccia. */
+export const chiArriva = (d) => ({ x: d.x, z: d.z, vx: Math.sin(d.rotta) * (d.v || 0), vz: -Math.cos(d.rotta) * (d.v || 0), raggio: 0.4 })
 /** Il maestro raduna: tutti dalla parte della pista lontana da chi arriva, stretti dietro di lui. Al posto di `classe.segue(n, dt, d)`: torna le stesse cose.
  *  Si aggiunge uno scarto che cresce e cala piano, con gli sci che guardano dove vanno. */
 export function raduna(classe, n, dt, d, t, minacce) {
