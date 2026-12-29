@@ -1,0 +1,12 @@
+{"bomba-a":{"chi":"bomba","alta":2.2,"giro":25,"umore":"sornione","sci":false,"bastoni":false},
+"bomba-b":{"chi":"bomba","alta":2.2,"giro":-30,"umore":"felice"},
+"toni-a":{"chi":"toni","alta":2.2,"giro":20,"riposo":"conserte","umore":{"sorriso":0.25}},
+"toni-b":{"chi":"toni","alta":2.2,"giro":-25,"gesto":"beve","u":0.12,"cosa":"thermos","umore":{"sorriso":0.4}},
+"greta-a":{"chi":"greta","alta":2.2,"giro":-20,"cosa":"boccale","riposo":"fianchi","umore":{"sorriso":0.5}},
+"greta-b":{"chi":"greta","alta":2.2,"giro":20,"riposo":"fianchi","umore":{"rabbia":0.4}},
+"volpe-a":{"chi":"volpe","alta":2.2,"giro":30,"riposo":"fianchi","umore":{"sorriso":0.4}},
+"volpe-b":{"chi":"volpe","alta":2.2,"giro":-20,"riposo":"conserte","umore":{"sorriso":0.2}},
+"milo-a":{"chi":"milo","alta":2.2,"giro":35,"gesto":"filma","cosa":"telecamera","umore":{"sorriso":0.6}},
+"milo-b":{"chi":"milo","alta":2.2,"giro":-15,"gesto":"aiuto","umore":{"sorriso":1}},
+"luis-a":{"chi":"sepp","alta":2.2,"giro":20,"riposo":"conserte","umore":{"sorriso":0.2}},
+"cardamone-a":{"chi":"cardamone","alta":2.2,"giro":-25,"riposo":"fianchi","umore":{"rabbia":0.3}}}
