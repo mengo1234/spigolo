@@ -44,7 +44,7 @@ async function prova() {
   const { default: puppeteer } = await import('puppeteer-core')
   const E = process.env, [quando, ...coda] = process.argv.slice(2)
   if (!['prima', 'dopo'].includes(quando)) { console.error('Uso: node prove/spigolo-rifugi.mjs prima|dopo [oggetto …]'); process.exit(2) }
-  const pre = [...coda, ...(E.SOLO ?? '').split(',').filter(Boolean)], serve = (n) => !pre.length || pre.some((q) => n.startsWith(q))
+  const pre = [...coda, ...(E.SOLO ?? '').split(',').filter(Boolean)], serve = (n) => !pre.length || pre.some((q) => n.startsWith(q) || q.startsWith(n + '-'))
   const cartella = join(E.USCITE || 'prove/uscite/spigolo-rifugi', quando); mkdirSync(cartella, { recursive: true })
   const livello = E.LIVELLO || 'ultra', esiti = { quando, livello, foto: {}, mancano: [], errori: [] }, t0 = Date.now(), ora = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s'
   let b, p
@@ -92,7 +92,8 @@ async function prova() {
     await apri()
 
     const tieni = (nome, r) => { writeFileSync(join(cartella, nome + '.jpg'), Buffer.from(r.foto.split(',')[1], 'base64')); delete r.foto; esiti.foto[nome] = r; console.log(nome, Math.round(r.triangoli / 1e3) + 'k', r.chiamate, r.ms ? r.ms + ' ms' : '', ora()) }
-    const provaci = async (nome, f, prepara) => {
+    const provaci = async (nome, f, prepara) => { if (pre.length && !pre.some((q) => nome.startsWith(q))) return // si può chiedere anche una foto sola: palina-50cm
+     
       for (let volta = 0; ; volta++) try {
         const r = await f(); if (!r) { esiti.mancano.push(nome); console.log('manca', nome); break }
         if (r.nera && volta < 2) { esiti.riaperture = (esiti.riaperture ?? 0) + 1; console.log('foto nera, riapro il gioco:', nome, ora()); await apri(); await prepara?.(); continue }
