@@ -128,3 +128,18 @@ Corretto dopo quelle foto (02b517e8, nel giro 52412081990): fibre e solchi dello
 | Focolare | 5 | 7 | braci giuste, alone viola della fiamma |
 | Alberello | 5 | 7 | neve ancora un po' a placche |
 | Steccato | 3,5 | 7,5 | niente di grave |
+
+## 29/12, prova sul PC di 4d8e010f (porta propria, copia servita controllata, turno `rifugi`)
+Una prova precedente era finita sulla porta 5461, già occupata dal server di un'altra chat: foto e tempi scartati. Questa vale: 15 foto, 0 errori. Tempi Ultra in millisecondi (fra parentesi il 90° percentile), la mia copia due volte e in mezzo il main di partenza (01fb7b9e):
+
+| Terrazza | Mia, 1ª | Main | Mia, 2ª | Triangoli main → mia |
+|---|---|---|---|---|
+| Kalcher | 29,0 (35,7) | 30,0 (37,9) | 32,7 (42,8) | 1,81 → 1,98-2,13 M |
+| Rinner | 32,8 (35,9) | 38,8 (42,9) | 39,1 (49,2) | 2,20 → 2,63-2,66 M |
+| Tenne | 36,6 (41,3) | 37,1 (41,9) | 37,0 (42,1) | 3,01 → 3,23-3,28 M |
+
+La differenza sta dentro lo scarto fra le mie due passate: nessun peso misurabile, quindi alberelli e legnaia non alleggeriti. Una passata sola di main: non esclude differenze di 1-3 ms.
+
+- Visti in partita: vetrata Stubn (la sala si vede; prima il fondo nero stava 1 cm davanti al vetro) 7,5; muretto 8 a 2 m, 7 a 50 cm (orli delle pietre sgranati); pelle 7 a 2 m, 6 a 50 cm (ricci a punta); posate 6,5; lanterna 7,5.
+- Tende a gradini e candele nei riquadri arancioni: visti anche sul PC, stessa causa. `vetri()` somma il colore del telo anche dove l'alfa è zero, e in `tende.webp` lì c'erano avanzi a blocchi. Ora `strumenti/candele.py` moltiplica il colore per l'alfa; `disegni.js` non è toccato. Immagine 204 → 366 KB. **Controllato solo simulando il vetro fuori dal gioco, non in partita.**
+- Restano: orli sgranati del muretto da vicinissimo, cerniere bianche lisce, spiragli chiari fra i tratti di muro davanti alla Stubn, schienali quasi bianchi nella stanza dipinta della Stubn.

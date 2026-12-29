@@ -1,8 +1,10 @@
 """Ridipinge le sette candele dell'arco nel foglio delle tende (public/interni/tende.webp): cilindro di cera ombreggiato, stoppino, fiamma a goccia con l'alone.
-  python strumenti/candele.py   → da rilanciare dopo tende.py"""
+Poi moltiplica il colore per l'alfa: il vetro (disegni.js) il telo lo SOMMA, e il colore rimasto dove è trasparente si vedeva: gradini lungo le tende, riquadri attorno alle fiamme.
+  python strumenti/candele.py   → una volta sola, dopo tende.py"""
 import numpy as np
 from PIL import Image
 F='public/interni/tende.webp'; T=np.asarray(Image.open(F).convert('RGBA')).astype(float)/255
+if T[...,:3][T[...,3]==0].max()<.2: raise SystemExit('gia fatto: prima rilancia tende.py')
 X=[1660,1704,1748,1792,1836,1880,1924]; Y=[474,438,413,406,413,438,474]; K=4   # piede di ogni candela
 liscia=lambda a,b,v: (lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
 for n,(cx,cy) in enumerate(zip(X,Y)):
@@ -20,4 +22,5 @@ for n,(cx,cy) in enumerate(zip(X,Y)):
     H,W=y1-y0,x1-x0; P=np.concatenate([rgb*a[...,None],a[...,None]],-1).reshape(H,K,W,K,4).mean((1,3)); A=P[...,3:]; C=P[...,:3]/np.maximum(A,1e-4)
     z=T[y0:y1,x0:x1]; giu=(np.mgrid[y0:y1,x0:x1][0]<cy-1)&(abs(np.mgrid[y0:y1,x0:x1][1]+.5-cx)<8)&(z[...,:3].mean(-1)>.32); z[giu]=[1,.74,.36,0]   # via la vecchia
     b=z[...,3:]; o=A+b*(1-A); z[...,:3]=np.where(o>1e-4,(C*A+z[...,:3]*b*(1-A))/np.maximum(o,1e-4),[1,.74,.36]); z[...,3:]=o
+T=np.clip(T,0,1); c=T[...,:3]; c=np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)*T[...,3:]; T[...,:3]=np.where(c<=.0031308,c*12.92,1.055*c**(1/2.4)-.055)
 Image.fromarray((np.clip(T,0,1)*255+.5).astype('uint8')).save(F,quality=93,alpha_quality=100,method=6,exact=True)
