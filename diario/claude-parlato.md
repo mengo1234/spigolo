@@ -225,3 +225,6 @@ Dal disco tolti 6 GB di mie copie vecchie.
 ## 29 dicembre, 20:10: lo scollo di Greta (segnalato da Fabio)
 Fabio: «questa tipa atacco magletta da fixare per bene». Il maglione ha un girocollo normale: era la pelle della testa nuova che lo bucava, fino a 2,4 cm, a dentini. Ora la pelle segue il tubo vero del colletto e sta 6 mm sotto la stoffa. `prove/scollo-misure.mjs`: 0 punti fuori con maglione, giacca e piumino su Greta, Thea, Ilse, Sepp e Toni; col codice di prima ne trova 153 su 374. **Da vedere** in studio e in partita.
 Visto in partita nel giro 52583791453 (3670cbab, riuscito): grigi non più viola, barba di Milo a posto. Corretti dopo: ciuffetti sotto il berretto di Rudi e Kassian.
+
+## 29 dicembre, 20:45: unione di main e girocollo
+Visto nello studio (`n8`): fronti di Rudi e Kassian pulite, colletti delle giacche a posto; Greta aveva ancora l'orlo seghettato e, in posa, un lembo di pelle dietro la spalla. Ora la pelle coperta prende i pesi della stoffa e il maglione ha un girocollo a coste (`colletto()` in `testa-nuova.js`). `scollo-misure.mjs` prova anche testa girata, spalle su e busto curvo: 0 punti fuori. **Girocollo da vedere.** Unito main (cd533d6f); la mascherina si adatta alla testa nuova (`calzaSciatore` in `corpo-attore.js`), da vedere.
