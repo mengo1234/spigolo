@@ -13,6 +13,7 @@ T.righe.forEach((r, i) => { SCENE[`riga ${i}`] = { riga: r } }); T.scelte.forEac
 const lunghi = lungo(T.avvisi, (q) => q[0].length)
 Object.assign(SCENE, {
   'foto avviso': { avviso: lunghi[0], nome: NOME }, 'foto radio': { radio: RADIO[0], nome: NOME }, 'foto radioeavviso': { radio: RADIO[0], avviso: ['Attento agli ostacoli', 'occhio'], nome: NOME, impresa: IMPRESA }, 'foto garaeradio': { gara: GARA, radio: RADIO[1], avviso: ['Porta saltata: +3 s', 'occhio'], nome: NOME },
+  'foto inauto': { valle: ['Radio Valquieta', 'Notizie dalla valle: impianti fermi per vento'], radio: RADIO[0], avviso: ['Attento agli ostacoli', 'occhio'], nome: NOME },
   'foto conta': { avviso: ['3', 'conta'], nome: NOME, impresa: IMPRESA }, 'foto via': { avviso: ['Via!', 'bene'], gara: GARA, nome: NOME }, 'foto missione': { impresa: IMPRESA, avviso: lunghi.find((q) => q[1] === 'occhio'), nome: NOME },
   'foto riga': { riga: T.righe[0] }, 'foto scelta': { riga: T.righe[0], scelte: lungo(T.scelte, (q) => JSON.stringify(q).length)[0] }, 'foto premio': { premio: ['Traguardo! +50', 'Rinneralm Talabfahrt'] }, 'foto medaglia': { medaglia: { nome: 'Argento', tempo: '1:28,4', porte: '17/18', manca: 'Oro −1,2 s' } }, 'foto capitolo': { cartello: { titolo: 'Senza rovesciare', stelle: 2, monete: 60, capi: ['tuta'], primo: true, capitolo: 1 } },
 })
@@ -27,6 +28,10 @@ if (process.env.SOLO !== 'fumetti') {
     const uguali = new Map(); for (const [n, g, q] of G) for (const t of g) { const k = t.replace(/\d+(\.\d+)?/g, '#').replace(/«.*/, ''); (uguali.get(k) ?? uguali.set(k, []).get(k)).push([n, t, q]) }
     for (const L of uguali.values()) { const [n, t, q] = L[0]; no(`${v}: ${t} · ${L.length} volte, per esempio «${n}» ${q}`) }
     for (const n of Object.keys(SCENE).filter((n) => n.startsWith('foto '))) { await p.evaluate((q) => window.metti(q), SCENE[n]); await new Promise((r) => setTimeout(r, 90)); await p.screenshot({ path: `${USCITE}/${v}-${n.slice(5)}.png` }) }
+    { // la partenza di una gara, un decimo per volta: radio, numeri e «Via!» uno dopo l'altro
+      await p.evaluate(() => { window.partenza = { t: 0, T: 3.6, n: 4, via: false } }); let prima = '', fatti = [], n = 0
+      for (let i = 0; i < 120; i++) { const q = await p.evaluate(() => ({ ...window.avanti(0.1), guai: window.misura() })), ora = `${q.radio && 'radio'}${q.radio && q.avviso && ' + '}${q.avviso}`; for (const g of q.guai) if (!fatti.includes(g)) { fatti.push(g); no(`${v} partenza a ${q.t} s: ${g}`) } if (q.radio && /^[123]$/.test(q.avviso)) no(`${v} partenza: radio e ${q.avviso} insieme`); if (ora !== prima) { prima = ora; if (ora) { n++; await p.screenshot({ path: `${USCITE}/${v}-partenza${n}.png` }); if (v === 'piedi') console.log(`    ${q.t} s: ${ora}`) } } }
+    }
     console.log(`${v}: ${Object.keys(SCENE).length} scritte, ${uguali.size} tipi di difetto, ${((Date.now() - t0) / 1000).toFixed(0)} s`)
   }
   await p.close()
