@@ -20,4 +20,13 @@ for (const come of Object.keys(ATTESI)) {
   { const S = V.vivo, C = V.vivo.L.lei; if (fine === 'ricerca') { for (let i = 0; i < 360; i++) S.anima(t + i / 60, 1 / 60, d, null); const p = V.posto(C.s, C.l), su = S.sopra(p.x, p.z); S.copri(p.x, p.z, 0.95); const colmo = S.sopra(p.x, p.z); S.scava(p.x, p.z, 1); const buca = S.sopra(p.x, p.z); assert(su > 0.05 && colmo > 0.7 && buca < 0.15, `${come}: deposito ${su}, cumulo ${colmo}, buca ${buca}`) } else if (esito === 'sepolto') assert(S.righe > 50, `${come}: il deposito resta (${S.righe} file)`) }
   assert.equal(F.at(-1), fine, `${come}: finisce con ${F.at(-1)}`); assert.equal(V.vivo.L.esito, esito, come); assert(!F.includes('lasciata') && !F.includes('riporta'), `${come}: mai rimesso o lasciato mentre succede qualcosa`); assert(cadute <= 1, `${come}: una caduta sola`)
 }
+// La scena si gioca solo nel browser: qui si controlla almeno che ogni metodo che chiama su di sé esista.
+{
+  const { readFileSync } = await import('node:fs')
+  for (const file of ['valanga-scena', 'valanga', 'ricerca-valanga']) {
+    const testo = readFileSync(new URL(`../src/${file}.js`, import.meta.url), 'utf8')
+    const mancano = [...new Set([...testo.matchAll(/\bthis\.(\w+)\(/g)].map((m) => m[1]))].filter((n) => !new RegExp(`(^|\\n)\\s*(get |static |async )?${n}\\(|this\\.${n} = |constructor\\([^)]*\\b${n}\\b`).test(testo))
+    assert.deepEqual(mancano, [], `${file}: chiama metodi che non ha: ${mancano}`)
+  }
+}
 console.table(righe); console.log('via della valanga: tutto a posto'); process.exit(0)

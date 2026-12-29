@@ -156,7 +156,7 @@ export class ScenaValanga {
     // schermo: si tocca solo quello che cambia
     const mano = !!(mio && L?.maniglia); if (mano !== this.nome.mano) { this.nome.mano = mano; this.eMano.classList.toggle('su', mano); this.eMano.lastElementChild.innerHTML = mano ? this.segno('zaino') : '' }
     const nuota = mio && L?.fase === 'preso' && !L.airbag; if (nuota !== this.nome.nuota) { this.nome.nuota = nuota; this.eNuota.classList.toggle('su', !!nuota); if (nuota) this.eNuota.innerHTML = `Nuota! Resta a galla ${this.segno('si')}` } if (nuota) this.eNuota.style.transform = `scale(${1 + 0.06 * Math.max(0, Math.sin(this.t * 13))})`
-    this.schermo(dt, mio ? L : null); this.valQ(d)
+    this.schermo(dt, mio ? L : null); this.quadro(d)
     const g = L?.airbag && (mio || this.R && !this.X.inGiro?.P.attivo) ? L.airbag : 0; this.gonfio += (g - this.gonfio) * (1 - Math.exp(-dt * (g ? 14 : 3))); if (!g && this.gonfio < 0.02) this.gonfio = 0
   }
   schermo(dt, L) {
