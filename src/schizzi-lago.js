@@ -12,7 +12,7 @@ const RUMORE = /* glsl */`
   float rete_(vec2 p){ vec2 q=p+.35*vec2(ru_(p*1.7),ru_(p*1.7+9.)); vec2 i=floor(q),f=fract(q); float a=8.,b=8.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 c=vec2(float(x),float(y)); vec2 d=c+vec2(cs_(i+c),cs_(i+c+31.7))-f; float l=dot(d,d); if(l<a){b=a;a=l;}else if(l<b)b=l; } return 1.-smoothstep(.02,.32,sqrt(b)-sqrt(a)); }`
 
 export class Gocce {
-  constructor(scena, n = 1500) {
+  constructor(scena, n = 2200) {
     this.n = n; this.i = 0; this.t = 0; this.fino = 0; this.da = 1e9; this.a = -1; const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3])
     this.D = new Float32Array(n * PASSO); this.buf = new THREE.InstancedInterleavedBuffer(this.D, PASSO); this.buf.setUsage(THREE.DynamicDrawUsage); for (const [k, da] of [['dove', 0], ['moto', 4], ['altro', 8]]) g.setAttribute(k, new THREE.InterleavedBufferAttribute(this.buf, 4, da)); g.instanceCount = n
     for (let i = 0; i < n; i++) this.D[i * PASSO + 3] = -99
@@ -26,7 +26,7 @@ export class Gocce {
         if(tipo>1.5){ r*=tipo<2.5 ? .25+1.6*sqrt(k) : .45+.75*sqrt(k); float a=vSeme*6.283, c=cos(a), s=sin(a); vec3 p=dove.xyz+vec3(moto.x,0.,moto.z)*(1.-exp(-t*1.4))/1.4+vec3(c*vQ.x-s*vQ.y,.022+.004*vSeme,s*vQ.x+c*vQ.y)*r; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); return; }
         float at=tipo<.5?.35:1.1, f=(1.-exp(-at*t))/at; vec3 v=vec3(moto.xyz)*exp(-at*t)-vec3(0.,9.81*f,0.), p=dove.xyz+moto.xyz*f-vec3(0.,9.81*(t-f)/at,0.);
         vec4 mv=viewMatrix*vec4(p,1.); vec2 vv=(mat3(viewMatrix)*v).xy; float l=length(vv); vec2 asse=l>.05?vv/l:vec2(1.,0.), sc=vec2(r);
-        if(tipo<.5) sc.x+=min(l*.011,r*5.); else { r*=.55+1.1*sqrt(k); sc=vec2(r*(1.+min(l*.16,.9)),r*.72); }
+        if(tipo<.5) sc.x+=min(l*.006,r*2.5); else { r*=.55+1.1*sqrt(k); sc=vec2(r*(1.+min(l*.05,.45)),r*.9); }
         sc=min(sc,vec2(-mv.z*.2)); vec2 o=vQ*sc; o=vec2(asse.x*o.x-asse.y*o.y,asse.y*o.x+asse.x*o.y); vSu=p.y+(vec3(o,0.)*mat3(viewMatrix)).y-altro.w; gl_Position=projectionMatrix*(mv+vec4(o,0.,0.));
       }`,
       fragmentShader: /* glsl */`
@@ -36,7 +36,7 @@ export class Gocce {
       void main(){
         float d=length(vQ), a; vec3 c;
         if(vTipo<.5){ a=smoothstep(1.,.45,d)*.92; float luce=smoothstep(.55,.0,length(vQ-vec2(-.1,.35))); c=mix(vec3(.50,.64,.74),vec3(1.05,1.05,1.03),.35+.65*luce); }
-        else if(vTipo<1.5){ float n=fb_(vQ*vec2(1.5,3.4)+vSeme*40.), g=cs_(floor(vQ*vec2(13.,19.)+vSeme*70.)); float s=mix(.30,.74,vK)+.42*d*d; a=smoothstep(s,s+.16,n)*.62+step(.90+.06*vK,g)*(1.-d)*.5; a*=smoothstep(1.,.75,d)*(1.-vK*vK); c=mix(vec3(.60,.72,.80),vec3(.98,1.,1.01),smoothstep(s,s+.35,n)); }
+        else if(vTipo<1.5){ float n=fb_(vQ*vec2(3.1,4.6)+vSeme*40.)*.62+ru_(vQ*vec2(11.,15.)+vSeme*90.)*.38; vec2 h=vQ*vec2(12.,12.)+vSeme*70.; float g=cs_(floor(h))*smoothstep(.5,.2,length(fract(h)-.5))*1.02; float s=mix(.34,.72,vK)+.34*d*d; a=smoothstep(s,s+.20,n)*.5+smoothstep(.78,.9,g)*(1.-d)*.8; a*=smoothstep(1.,.75,d)*(1.-vK*vK); c=mix(vec3(.60,.72,.80),vec3(.98,1.,1.01),smoothstep(s,s+.35,n)); }
         else if(vTipo<2.5){ float n=ru_(vQ*5.+vSeme*30.); a=smoothstep(.16,.0,abs(d-.86-.05*(n-.5)))*(1.-vK)*(1.-vK)*.5*(.4+.6*n); c=vec3(.90,.95,.98); }
         else { float n=fb_(vQ*2.4+vSeme*50.), s=.18+.62*vK; a=smoothstep(s,s+.3,n*(1.15-d*d))*mix(1.,rete_(vQ*7.+vSeme*20.),.35+.6*vK)*(1.-vK)*.85; c=vec3(.88,.93,.96); }
         a*=smoothstep(-.03,.03,vSu); if(a<.015) discard; gl_FragColor=vec4(ariaNeve(c),min(a,1.));
@@ -72,14 +72,14 @@ export class Scia {
       ${RUMORE}
       varying vec3 vD; varying vec2 vP;
       void main(){ // vD: di traverso −1..1, età 0..1, forza
-        float u=abs(vD.x), t=vD.y, n=fb_(vP*2.6), m=fb_(vP*9.+4.), orlo=u+.30*(n-.5)+.12*(m-.5);
-        float dentro=(1.-smoothstep(.35,.95,orlo))*(1.-smoothstep(.0,.45,t)), cresta=smoothstep(.45,.74,orlo)*(1.-smoothstep(.80,.97,orlo))*(1.-.55*t), denso=max(dentro,cresta)*vD.z;
-        float bolle=mix(1.,rete_(vP*6.5),smoothstep(.03,.4,t)), s=.22+.6*t, a=smoothstep(s,s+.34,denso*(.55+.75*n)+.12*(m-.5))*mix(.92,.6,t)*bolle*(1.-smoothstep(.55,1.,t));
-        a*=1.-smoothstep(.93,1.,u); if(a<.012) discard; gl_FragColor=vec4(ariaNeve(mix(vec3(.74,.84,.90),vec3(.98,1.,1.),smoothstep(.2,.8,a*(.6+.6*m)))),a);
+        float u=abs(vD.x), t=vD.y, n=fb_(vP*2.6), m=fb_(vP*9.+4.), orlo=u+.62*(n-.5)+.30*(m-.5);
+        float dentro=(1.-smoothstep(.15,.85,orlo))*(1.-smoothstep(.0,.24,t)), cresta=smoothstep(.42,.70,orlo)*(1.-smoothstep(.74,.95,orlo))*(1.-.6*t), denso=max(dentro,cresta)*vD.z;
+        float bolle=mix(1.,rete_(vP*6.5),.45+.55*smoothstep(.0,.25,t)), s=.30+.5*t, a=smoothstep(s,s+.42,denso*(.45+.75*n)+.30*(m-.5))*mix(.80,.5,t)*bolle*(1.-smoothstep(.55,1.,t));
+        a*=1.-smoothstep(.93,1.,u); if(a<.012) discard; gl_FragColor=vec4(ariaNeve(mix(vec3(.55,.68,.76),vec3(.93,.97,.99),smoothstep(.15,.75,a*(.5+.8*m)))),a);
       }` })); this.o.frustumCulled = false; this.o.renderOrder = 2; this.o.visible = false; this.o.userData.senzaPiede = true; scena.add(this.o)
   }
   passo(dt, x, z, larga, forza) {
-    const L = this.punti, DURA = 5; for (const p of L) { p.t += dt; p.l += dt * 0.6 * Math.exp(-p.t * 0.5) } while (L.length && L[L.length - 1].t > DURA) L.pop()
+    const L = this.punti, DURA = 5; for (const p of L) { p.t += dt; p.l += dt * 1.15 * Math.exp(-p.t * 0.6) } while (L.length && L[L.length - 1].t > DURA) L.pop()
     if (forza > 0) { const u = L[0]; if (u?.testa) Object.assign(u, { x, z, l: larga * 0.5, k: forza, t: 0 }); else L.unshift({ x, z, l: larga * 0.5, k: forza, t: 0, testa: true }); if (!L[1] || Math.hypot(L[1].x - x, L[1].z - z) > 0.4) { L[0].testa = false; L[0].l = larga; L.unshift({ x, z, l: larga * 0.5, k: forza, t: 0, testa: true }); if (L.length > this.n) L.pop() } } else if (L[0]?.testa) { L[0].testa = false; L[0].k = 0; L[0].l = larga } // la testa del nastro segue chi passa: niente scatti, e la punta è stretta; finito il passaggio si chiude sfumando
     if (!(this.o.visible = L.length > 1)) return
     const { P, C, y } = this, n = L.length; for (let i = 0; i < n; i++) {

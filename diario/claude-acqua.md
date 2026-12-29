@@ -63,3 +63,6 @@ Prima volta vista in partita. Il giro vecchio conferma il teletrasporto; in quel
 - I mezzi spruzzavano neve sull'acqua: tolto. Le lastre rotte comparivano anche al largo: ora solo dove c'è ghiaccio.
 - Il ghiaccio di riva si confondeva con l'acqua: ora in `acqua.js` si vede dove regge davvero.
 - Aperti: un salto di posto da spiegare con la tavola; la prova usciva dal lago nel verso lungo e non faceva in tempo a mostrare bordo e gelo (corretta).
+
+## Foto sul PC della surfata (commit 87ef0e2a): voto dell'autore 6
+È acqua e non più fumo. Difetti: scia troppo bianca e piena, lembi come pennellate, schizzi bassi. Corretti subito dopo (scia rotta in due creste, più gocce e più alte, lembi sgranati): **questo ritocco compila ma non è stato visto in partita**. Prove Node su Linux, giro 52415391860: 7 parti su 7; un passo sull'acqua costa circa 4 µs.
