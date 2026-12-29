@@ -50,7 +50,7 @@ Regole fisse: sempre uno contro uno, gli altri fanno il tifo. Chi dorme non se n
 
 > *(Ploff, tre rintocchi)* **Vroni:** Ha detto che lo fissi da un pezzo e che vuole sapere se gli devi dei soldi. — **Bomba:** Tutto questo con tre colpi? — **Vroni:** Il terzo era lungo.
 
-Le altre sono in `src/krampus.js` (`SFIDE`, `FRASI`, `DISCORSI`). **Le voci si incidono solo dopo l'approvazione**, perché poi i testi si congelano.
+Le altre sono in `src/krampus.js` (`SFIDE`, `FRASI`, `DISCORSI`). L'elenco per audio, con chi parla, a chi, umore e forza, è `diario/battute-krampus-bomba.json`: 431 incisioni, 193 testi, comprese 31 risposte brevi di Bomba a chi gli parla, lo urta o lo insulta (`src/bomba-risposte.js`, prova `prove/bomba-risposte.mjs`, non ancora agganciate al gioco). Si rifà con `node strumenti/battute-krampus.mjs`. **Le voci si incidono solo dopo l'approvazione**, perché poi i testi si congelano.
 
 ## Che cosa serve dagli altri
 - **rifugi:** `POSTI` = `{ letti[7], fuoco[7], tavolo[7], rampe[{ ingresso, uscita }], partenza, arrivo }`, ognuno `{ x, z, giro }`. Finché non c'è uso posti finti attorno a 1560, 1532.

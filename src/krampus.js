@@ -56,7 +56,7 @@ export const SFIDE = {
     '#mena', ['p', 'Ah. Di solito a questo punto se ne vanno.', g('gratta', 'preoccupato')], ['p', 'Va bene, piano però, che la maschera è in prestito.', g('calma', 'preoccupato')], { fa: 'k', che: 'mena' } ],
 }
 /** Senza nessuno accanto Ploff non ha chi lo traduce: se la cava Bomba. */
-const DA_SOLO = [{ fa: 'k', che: 'campane', n: 3, pausa: 2 }, ['bomba', 'Non ho capito niente. Però hai una bella voce.', g('spalle', 'sornione')], { fa: 'k', che: 'campane', n: 1, pausa: 1.4 }, { scelte: [['scusa', 'Ciao, eh', 'ciao'], ['pugno', 'Vuoi menarti?', 'mena']], muto: 'ciao' }, '#ciao', { fa: 'k', che: 'campane', n: 1, pausa: 1 }, { fa: 'k', che: 'pace' }, '>fine', '#mena', { fa: 'k', che: 'campane', n: 7, pausa: 1.6 }, { fa: 'k', che: 'mena' }]
+export const DA_SOLO = [{ fa: 'k', che: 'campane', n: 3, pausa: 2 }, ['bomba', 'Non ho capito niente. Però hai una bella voce.', g('spalle', 'sornione')], { fa: 'k', che: 'campane', n: 1, pausa: 1.4 }, { scelte: [['scusa', 'Ciao, eh', 'ciao'], ['pugno', 'Vuoi menarti?', 'mena']], muto: 'ciao' }, '#ciao', { fa: 'k', che: 'campane', n: 1, pausa: 1 }, { fa: 'k', che: 'pace' }, '>fine', '#mena', { fa: 'k', che: 'campane', n: 7, pausa: 1.6 }, { fa: 'k', che: 'mena' }]
 
 /** Una frase sola, detta da lui mentre succede. smette: hai guardato altrove in tempo · scappa: te ne vai · vince, perde: dopo la rissa · rispetto: ormai ti conosce · tifo: gli altri intorno. */
 export const FRASI = {
@@ -69,25 +69,28 @@ export const FRASI = {
   lumpi: { smette: ['Ha funzionato! L’ho spaventato con lo sguardo!', 'Mi ha guardato e non è scappato. Contiamolo lo stesso.'], scappa: ['È scappato! Murl, è scappato davvero!'], vince: ['Oddio, ho vinto. Ti sei fatto male? Scusa.'], perde: ['Non dirlo agli altri. Sono tutti qui? Ecco.'], rispetto: ['Ciao! Cioè: trema. Ciao.'], tifo: ['Forza! Non so per chi, ma forza!'] },
 }
 
+/** Con che umore e quanto forte si dicono le FRASI: 'piano' fra sé, 'normale', 'alta' da qualche metro, 'grido'. */
+export const TONO = { smette: ['sornione', 'piano'], scappa: ['sornione', 'grido'], vince: ['felice', 'normale'], perde: ['stupito', 'normale'], rispetto: ['felice', 'alta'], tifo: ['felice', 'grido'] }
+
 // ───────── Fra di loro. Botta e risposta che nascono da quello che succede (gli eventi della giornata) o da una serata al fuoco.
 // 'a' è chi c'entra (chi parte, chi manca, chi cerca), 'b' un altro lì vicino; un nome vuole proprio lui. quando: evento che la fa partire.
 export const DISCORSI = [
-  { quando: 'andiamo', righe: [['a', 'Io vado a sciare. Chi viene?'], ['b', 'Paghi tu l’impianto?'], ['a', 'Non lo paga nessuno, l’impianto. Ci siedi sopra e fai la faccia.'], ['b', 'Quale faccia?'], ['a', 'Questa. L’abbiamo già addosso.']] },
-  { quando: 'andiamo', righe: [['a', 'Mi si addormentano le corna. Due discese e torno.'], ['b', 'Ieri hai detto due ed erano sei.'], ['a', 'Erano due. Lunghe.']] },
-  { quando: 'atavola', di: 'perchta', righe: [['perchta', 'È pronto!'], ['zottel', 'Che cos’è?'], ['perchta', 'È caldo.'], ['zottel', 'Mi piace.'], ['perchta', 'Giù la maschera, quando si mangia. L’ultima volta ho dovuto lavare la barba con la zuppa dentro.']] },
-  { quando: 'atavola', righe: [['a', 'Io mangio. Chi c’è c’è.'], ['b', 'Lasciane.'], ['a', 'Ne lascio.'], ['b', 'Più di ieri.'], ['a', 'Ieri era un cucchiaio. Va bene, due.']] },
-  { quando: 'manca', righe: [['a', 'Quanti siamo?'], ['b', 'I soliti.'], ['a', 'I soliti fanno più rumore. Manca qualcuno.'], ['b', 'Aspetta, conto le corna e divido per due.']] },
-  { quando: 'manca', chi: 'lumpi', righe: [['a', 'Lumpi dov’è?'], ['b', 'Ha detto che conosceva una scorciatoia.'], ['a', 'Oh, no.'], ['b', 'Gliel’ho detto anch’io. Oh, no, gli ho detto.']] },
-  { quando: 'vado', righe: [['a', 'Vado io. Ma se lo trovo seduto, si siede per un motivo.'], ['b', 'Portagli il pane.'], ['a', 'Gli porto il pane e gli tiro anche quello.']] },
-  { quando: 'trovato', chi: 'lumpi', righe: [['a', 'Eccoti. Ti eri perso?'], ['lumpi', 'No. Stavo guardando la montagna.'], ['a', 'Da due ore?'], ['lumpi', 'È grande.'], ['a', 'Alzati, che si raffredda la zuppa.']] },
-  { quando: 'trovato', righe: [['a', 'Ti sei seduto e basta?'], ['chi', 'Avevo un piede che non era d’accordo.'], ['a', 'E adesso?'], ['chi', 'Abbiamo parlato. Andiamo.']] },
-  { quando: 'fuoco', righe: [['a', 'Quelli della Valquieta sono passati ancora.'], ['b', 'Che volevano?'], ['a', 'L’affitto della neve.'], ['b', 'E tu?'], ['a', 'Gliel’ho data. Un secchio a testa, dentro la macchina.']] },
-  { quando: 'fuoco', righe: [['a', 'Mi hanno offerto un lavoro, quelli con la giacca color prugna. Dovevo spaventare chi non firma.'], ['b', 'E perché non l’hai preso?'], ['a', 'C’era da timbrare. Io spavento quando me la sento.']] },
-  { quando: 'fuoco', righe: [['zack', 'Oggi ho fatto un salto che chi non c’era non ci crede.'], ['vroni', 'Io c’ero.'], ['zack', 'E?'], ['vroni', 'Non ci credo lo stesso.']] },
-  { quando: 'fuoco', righe: [['lumpi', 'Oggi un signore mi ha chiesto una foto.'], ['murl', 'E tu hai fatto paura?'], ['lumpi', 'Ho fatto il pollice.'], ['murl', 'Il pollice.'], ['lumpi', 'Però era un pollice cattivo.']] },
-  { quando: 'fuoco', righe: [['zottel', 'Ho fame.'], ['perchta', 'Hai mangiato adesso.'], ['zottel', 'Ho fame per dopo.']] },
-  { quando: 'fuoco', righe: [['murl', 'Chi ha messo legna bagnata?'], ['vroni', 'Era asciutta. Poi ci si è seduto Zottel.'], ['zottel', 'Ero bagnato io.'], ['murl', 'Allora la prossima volta accendo te.']] },
-  { quando: 'fuoco', righe: [['a', 'Domani si riparte?'], ['b', 'Lo dici tutte le sere.'], ['a', 'Perché siamo nomadi.'], ['b', 'Nomadi, sì. Ma chi le sposta le balle di paglia?'], ['a', '…Dopodomani.']] },
+  { quando: 'andiamo', u: 'felice seccato sornione stupito sornione', righe: [['a', 'Io vado a sciare. Chi viene?'], ['b', 'Paghi tu l’impianto?'], ['a', 'Non lo paga nessuno, l’impianto. Ci siedi sopra e fai la faccia.'], ['b', 'Quale faccia?'], ['a', 'Questa. L’abbiamo già addosso.']] },
+  { quando: 'andiamo', u: 'sornione seccato sornione', righe: [['a', 'Mi si addormentano le corna. Due discese e torno.'], ['b', 'Ieri hai detto due ed erano sei.'], ['a', 'Erano due. Lunghe.']] },
+  { quando: 'atavola', di: 'perchta', u: 'felice preoccupato serio felice seccato', righe: [['perchta', 'È pronto!'], ['zottel', 'Che cos’è?'], ['perchta', 'È caldo.'], ['zottel', 'Mi piace.'], ['perchta', 'Giù la maschera, quando si mangia. L’ultima volta ho dovuto lavare la barba con la zuppa dentro.']] },
+  { quando: 'atavola', u: 'serio seccato seccato serio sornione', righe: [['a', 'Io mangio. Chi c’è c’è.'], ['b', 'Lasciane.'], ['a', 'Ne lascio.'], ['b', 'Più di ieri.'], ['a', 'Ieri era un cucchiaio. Va bene, due.']] },
+  { quando: 'manca', u: 'preoccupato serio preoccupato sornione', righe: [['a', 'Quanti siamo?'], ['b', 'I soliti.'], ['a', 'I soliti fanno più rumore. Manca qualcuno.'], ['b', 'Aspetta, conto le corna e divido per due.']] },
+  { quando: 'manca', chi: 'lumpi', u: 'preoccupato sornione preoccupato sornione', righe: [['a', 'Lumpi dov’è?'], ['b', 'Ha detto che conosceva una scorciatoia.'], ['a', 'Oh, no.'], ['b', 'Gliel’ho detto anch’io. Oh, no, gli ho detto.']] },
+  { quando: 'vado', u: 'seccato serio sornione', righe: [['a', 'Vado io. Ma se lo trovo seduto, si siede per un motivo.'], ['b', 'Portagli il pane.'], ['a', 'Gli porto il pane e gli tiro anche quello.']] },
+  { quando: 'trovato', chi: 'lumpi', u: 'sornione serio seccato serio felice', righe: [['a', 'Eccoti. Ti eri perso?'], ['lumpi', 'No. Stavo guardando la montagna.'], ['a', 'Da due ore?'], ['lumpi', 'È grande.'], ['a', 'Alzati, che si raffredda la zuppa.']] },
+  { quando: 'trovato', u: 'stupito sornione serio sornione', righe: [['a', 'Ti sei seduto e basta?'], ['chi', 'Avevo un piede che non era d’accordo.'], ['a', 'E adesso?'], ['chi', 'Abbiamo parlato. Andiamo.']] },
+  { quando: 'fuoco', u: 'seccato serio sornione stupito sornione', righe: [['a', 'Quelli della Valquieta sono passati ancora.'], ['b', 'Che volevano?'], ['a', 'L’affitto della neve.'], ['b', 'E tu?'], ['a', 'Gliel’ho data. Un secchio a testa, dentro la macchina.']] },
+  { quando: 'fuoco', u: 'serio stupito sornione', righe: [['a', 'Mi hanno offerto un lavoro, quelli con la giacca color prugna. Dovevo spaventare chi non firma.'], ['b', 'E perché non l’hai preso?'], ['a', 'C’era da timbrare. Io spavento quando me la sento.']] },
+  { quando: 'fuoco', u: 'felice serio felice sornione', righe: [['zack', 'Oggi ho fatto un salto che chi non c’era non ci crede.'], ['vroni', 'Io c’ero.'], ['zack', 'E?'], ['vroni', 'Non ci credo lo stesso.']] },
+  { quando: 'fuoco', u: 'felice serio preoccupato stupito sornione', righe: [['lumpi', 'Oggi un signore mi ha chiesto una foto.'], ['murl', 'E tu hai fatto paura?'], ['lumpi', 'Ho fatto il pollice.'], ['murl', 'Il pollice.'], ['lumpi', 'Però era un pollice cattivo.']] },
+  { quando: 'fuoco', u: 'triste seccato triste', righe: [['zottel', 'Ho fame.'], ['perchta', 'Hai mangiato adesso.'], ['zottel', 'Ho fame per dopo.']] },
+  { quando: 'fuoco', u: 'seccato sornione serio seccato', righe: [['murl', 'Chi ha messo legna bagnata?'], ['vroni', 'Era asciutta. Poi ci si è seduto Zottel.'], ['zottel', 'Ero bagnato io.'], ['murl', 'Allora la prossima volta accendo te.']] },
+  { quando: 'fuoco', u: 'serio sornione serio sornione sornione', righe: [['a', 'Domani si riparte?'], ['b', 'Lo dici tutte le sere.'], ['a', 'Perché siamo nomadi.'], ['b', 'Nomadi, sì. Ma chi le sposta le balle di paglia?'], ['a', '…Dopodomani.']] },
 ]
 
 /** Il ponte col gioco. mondo: { quota, via, posti, vede(x, z), libera(x0, z0, x1, z1): niente in mezzo, bimbi(x, z, r): c'è un bambino, un allievo o un maestro }
@@ -165,8 +168,8 @@ export class Krampus {
 
   // ───────── parlano fra loro, solo se sei abbastanza vicino da sentirli
   manda(tipo, k, d = {}) { this.G.manda('krampus:' + tipo, { chi: k.id, x: k.x, z: k.z, ...d }) }
-  frase(k, tipo) { const L = FRASI[k.id]?.[tipo]; if (!L) { this.manda('campane', k, { n: tipo === 'vince' ? 5 : 2 }); return } this.dice(k, this.una(L)) }
-  dice(k, testo) { k.detto = { testo, t: 0, dura: durata(testo, k.voce?.ritmo ?? 1) }; this.G.manda('krampus:dice', { chi: k.id, testo, x: k.x, z: k.z }); return k.detto.dura }
+  frase(k, tipo) { const L = FRASI[k.id]?.[tipo]; if (!L) { this.manda('campane', k, { n: tipo === 'vince' ? 5 : 2 }); return } this.dice(k, this.una(L), ...TONO[tipo]) }
+  dice(k, testo, u = 'serio', forza = 'normale') { k.detto = { testo, t: 0, dura: durata(testo, k.voce?.ritmo ?? 1) }; this.G.manda('krampus:dice', { chi: k.id, testo, u, forza, x: k.x, z: k.z }); return k.detto.dura }
   sente(k, r = 26) { return !!this.tu && Math.hypot(k.x - this.tu.x, k.z - this.tu.z) < r }
   ascolta() {
     const E = this.banda.eventi; for (const e of E) if (e.t > this.letti && e.tipo !== 'stato') this.comincia(e.tipo, e); this.letti = this.banda.t
@@ -177,10 +180,10 @@ export class Krampus {
     if (this.fila || this.con) return; const a = this.banda.di(e.chi); if (!a || a.muto || !this.sente(a)) return; const vicini = (e.L ?? this.L).filter((k) => k !== a && !k.muto && !k.nascosto && k.stato !== 'dorme' && Math.hypot(k.x - a.x, k.z - a.z) < 14), b = vicini.length ? this.una(vicini) : null
     const chi = (n) => (n === 'a' ? a : n === 'b' ? b : n === 'chi' ? this.banda.di(e.di) : this.banda.di(n)), va = (k) => k && !k.muto && !k.nascosto && k.stato !== 'dorme' && Math.hypot(k.x - a.x, k.z - a.z) < 14
     const L = DISCORSI.filter((D) => D.quando === quando && (!D.di || D.di === e.chi) && (!D.chi || D.chi === e.di) && !this.giaDetto.includes(D) && D.righe.every(([n]) => va(chi(n))) && new Set(D.righe.map(([n]) => chi(n))).size === new Set(D.righe.map(([n]) => n)).size); if (!L.length) return
-    const D = L.find((q) => q.chi || q.di) ?? this.una(L); this.giaDetto.push(D); if (this.giaDetto.length > 9) this.giaDetto.shift(); this.fila = { righe: D.righe.map(([n, t]) => [chi(n), t]), i: 0, t: 0.4 }
+    const D = L.find((q) => q.chi || q.di) ?? this.una(L); this.giaDetto.push(D); if (this.giaDetto.length > 9) this.giaDetto.shift(); this.fila = { righe: D.righe.map(([n, t], i) => [chi(n), t, D.u.split(' ')[i]]), i: 0, t: 0.4 }
   }
   parlano(dt) {
-    const F = this.fila; if (!F || (F.t -= dt) > 0) return; if (this.con || F.i >= F.righe.length) { this.fila = null; return } const [k, testo] = F.righe[F.i++]; if (k.stato === 'dorme' || k.nascosto) { this.fila = null; return }
-    F.t = this.dice(k, testo) + 0.25 + 0.5 * this.caso()
+    const F = this.fila; if (!F || (F.t -= dt) > 0) return; if (this.con || F.i >= F.righe.length) { this.fila = null; return } const [k, testo, u] = F.righe[F.i++]; if (k.stato === 'dorme' || k.nascosto) { this.fila = null; return }
+    F.t = this.dice(k, testo, u, testo.endsWith('!') ? 'alta' : 'normale') + 0.25 + 0.5 * this.caso()
   }
 }
