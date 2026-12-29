@@ -232,7 +232,7 @@ const RIPOSI = [
 conserte, // conserte
   (c, k) => { const i = c.seme >> 1 & 1; posa1(c, i, k, [.185, 1.045, .035], [-.35, -.5, .75], [-.9, 0, -.3], [.3, .1], [1, .05, -.75]); c.T[B.brz] += (i ? -1 : 1) * 2 * k }, // una mano sul fianco
   (c, k) => { posa1(c, 0, k, [.03, .985, .185], [-.75, -.5, .3], [-.1, 0, -1], [.35, .3], [.9, -.8, 0]); posa1(c, 1, k, [.0, .96, .215], [-.75, -.5, .3], [-.1, 0, -1], [.4, .3], [.9, -.8, 0]) }, // una nell'altra, davanti
-  (c, k) => { for (const i of [0, 1]) posa1(c, i, k, [.05, .955, -.165], [-.7, -.6, -.1], [0, 0, -1], [.35, .3], [1, .05, -.6]); c.T[B.sx] -= 2 * k },                        // dietro la schiena
+  (c, k) => { const g = c.posa.forma?.gonnella; for (const i of [0, 1]) posa1(c, i, k, g ? [.055, 1.01, -.205] : [.05, .955, -.165], g ? [-.93, -.3, -.12] : [-.7, -.6, -.1], [0, 0, -1], [.35, .3], [1, .05, -.6]); c.T[B.sx] -= 2 * k }, /* con la gonna le mani stanno più su, alla cintura: più giù ci entravano dentro */                        // dietro la schiena
 ]
 // piccole cose che si fanno senza pensarci: (c, k = quanto, u = 0..1 lungo il gesto, i = quale mano)
 const VEZZI = [
