@@ -1,7 +1,8 @@
 // La gente fra 8 e 60 metri, nel gioco vero e con la sua finitura (Ultra, 1920×1080): quanta ce n'è per fascia e con quale figura, e com'è.
-// PORTA=5410 USCITE=cartella node prove/spigolo-gente-media.mjs prima|dopo [conta file costo]     (server acceso; CHROME, ANGOLO, LIVELLO come le altre)
+// PORTA=5410 USCITE=cartella node prove/spigolo-gente-media.mjs prima|dopo [conta file cambio costo]     (server acceso; CHROME, ANGOLO, LIVELLO come le altre)
 //   conta  pista affollata, fila della seggiovia, terrazza, paese: persone nell'inquadratura per fascia di distanza e figura, più una foto → distanza-<versione>-<posto>.jpg
 //   file   le stesse quattro persone (sciatore, sciatrice, tavola, bambino) a 8, 15, 25, 40 e 60 metri, con ogni figura che il gioco può dare loro → distanza-<versione>-file.jpg (ritagli ingranditi)
+//   cambio uno sciatore della pista che scende davvero verso chi guarda: un secondo prima e uno dopo ogni cambio di figura, anche col cannocchiale e col mirino → distanza-<versione>-cambio-<nome>.jpg
 //   costo  50, 100 e 150 persone in vista: chiamate, triangoli, millesimi del processore (quelli della scheda qui valgono solo come confronto)
 // I numeri stanno in distanza-<versione>.json.
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -34,8 +35,8 @@ try {
       M.scena.traverseVisible((o) => { if (o.isInstancedMesh && o.geometry.attributes?.lucido && o.count) { const m = o.matrixWorld.clone(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m).applyMatrix4(o.matrixWorld); if (m.elements[0] || m.elements[2]) segna(v.x, v.y, v.z, 'folla a istanze') } } })
       return out }
     // il gruppo più fitto entro `raggio`, e da dove si guarda senza niente davanti
-    const { Raycaster, Vector3 } = await import('/prove/tre.js'), ritratto = (x, z, raggio, dist, h) => {
-      tutti = []; conta(); const L = tutti.filter((q) => Math.hypot(q[0] - x, q[2] - z) < raggio); tutti = null; if (!L.length) return null; let C = null, m = -1; for (const q of L) { const n = L.filter((p) => Math.hypot(p[0] - q[0], p[2] - q[2]) < 22).length; if (n > m) { m = n; C = q } }
+    const { Raycaster, Vector3 } = await import('/prove/tre.js'), ritratto = (x, z, raggio, dist, h, solo) => {
+      tutti = []; if (solo) for (const n of G.lista) { if (n.vivo && n.g.visible) tutti.push([n.x, n.y + 1, n.z]) } else conta(); const L = tutti.filter((q) => Math.hypot(q[0] - x, q[2] - z) < raggio); tutti = null; if (!L.length) return null; let C = null, m = -1; for (const q of L) { const n = L.filter((p) => Math.hypot(p[0] - q[0], p[2] - q[2]) < 22).length; if (n > m) { m = n; C = q } }
       const V = L.filter((p) => Math.hypot(p[0] - C[0], p[2] - C[2]) < 22).slice(0, 12), ray = new Raycaster(); let meglio = -1, da = null; for (let a = 0; a < 16; a++) { const t = a * Math.PI / 8, X = C[0] + Math.sin(t) * dist, Z = C[2] + Math.cos(t) * dist, o = new Vector3(X, M.altezza(X, Z) + h, Z); let voto = 0; for (const p of V) { const v = new Vector3(...p).sub(o), l = v.length(); ray.set(o, v.normalize()); ray.camera = sc.c; ray.far = l - 0.8; let libero = true; try { libero = !ray.intersectObject(M.scena, true).some((q) => q.object.visible && q.object.material?.visible !== false) } catch { } voto += libero ? 1 : 0 } if (voto > meglio) { meglio = voto; da = [X, Z] } }
       return { da, a: C, gente: m, libere: meglio } }
     window.__q = { ritratto, S, sc, M, G, P, d, dormi, disegna, occhio, sposta, conta, qualita, livello: qualita.livello, F: G.F, foto: (q = 0.92) => sc.r.domElement.toDataURL('image/jpeg', q), info: () => { const r = sc.r.info; r.autoReset = false; r.reset(); disegna(1 / 60); const o = { ...r.render }; r.autoReset = true; return { chiamate: o.calls, triangoli: o.triangles } } }
@@ -50,7 +51,7 @@ try {
       else if (posto === 'terrazza') { const r = P.gruppi.filter((g) => !/paese|sentiero|lago|dentro|banco/.test(g.nome)).map((g) => { g.G.updateWorldMatrix(true, false); const e = g.G.matrixWorld.elements; return { n: g.dati.length, x: e[12], z: e[14], nome: g.nome } }).sort((a, b) => b.n - a.n)[0] ?? { x: M.M.rifugi[0].p[0], z: M.M.rifugi[0].p[1] }; X = r.x; Z = r.z; x = X + 14; z = Z + 20 }
       else { X = 256; Z = -1346; x = X + 12; z = Z + 24 }
       const guarda = () => { const h2 = posto === 'terrazza' ? 5 : h; occhio(alto(x, z, h2), alto(X, Z, 0.8), 46) }; guarda(); await sposta(x, z, Math.atan2(X - x, z - Z), posto === 'pista' ? 40 : 14, guarda)
-      const R = __q.ritratto(X, Z, posto === 'pista' ? 260 : 90, posto === 'pista' ? 18 : 13, h); if (R && posto !== 'terrazza') { [x, z] = R.da; const g2 = () => occhio(alto(x, z, h), [R.a[0], R.a[1], R.a[2]], 46); const tu = { x, y: M.altezza(x, z), z }; for (let k = 0; k < 90; k++) { g2(); M.aggiorna(sc.c, tu, sc.t += 1 / 60); G.corpi.conMedie?.(G.scena, G.lista, 1 / 60); if (k % 3 === 0) __q.disegna(1 / 60); await __q.dormi(12) } }
+      const R = __q.ritratto(X, Z, posto === 'pista' ? 260 : posto === 'fila' ? 22 : 90, posto === 'pista' ? 18 : 13, h, posto === 'pista'); if (R && posto !== 'terrazza') { [x, z] = R.da; const g2 = () => occhio(alto(x, z, h), [R.a[0], R.a[1], R.a[2]], 46); const tu = { x, y: M.altezza(x, z), z }; for (let k = 0; k < 90; k++) { g2(); M.aggiorna(sc.c, tu, sc.t += 1 / 60); G.corpi.conMedie?.(G.scena, G.lista, 1 / 60); if (k % 3 === 0) __q.disegna(1 / 60); await __q.dormi(12) } }
       __q.disegna(1 / 60); const c = conta(); await window.salva(posto, foto()); return { posto, gente: R && [R.gente, R.libere], fasce: c, medie: G.corpi.medie && { cucite: G.corpi.medie.di.size, ...G.corpi.medie.conto }, ...info() }
     }, posto).catch((e) => { male++; return { posto, errore: e.message } })
     console.log(JSON.stringify(r)); (tutto.conta ??= []).push(r)
@@ -77,6 +78,23 @@ try {
       return { chi: chi.map((n) => n.i), pista: v.nome, s: s0, punti, tri: chi.map((n) => ({ leggera: n.maglie.map((m) => tri(m.geometry)), corpo: C.pronti.get(n)?.maglie.map((m) => m && tri(m.geometry)) })) }
     }).catch((e) => { male++; return { errore: e.message } }); console.log(JSON.stringify(r)); tutto.file = r
   }
+  if (vuole('cambio')) for (const [nome, lontano, apre, quale] of [['occhio', 62, 46, 1], ['tavola', 62, 46, 2], ['cannocchiale', 135, 17, 1], ['mirino', 85, 30, 3]]) {
+    const r = await p.evaluate(async (nome, lontano, apre, quale) => {
+      const { sc, M, G, d, F, occhio, sposta, disegna, dormi } = __q, C = G.corpi, Q = G.percorsi; let v = null, qi = 0, s1 = 0, voto = 1e9
+      for (const [i, q] of Q.entries()) for (let s = lontano + 30; s < q.lunga - 60; s += 20) { const [ax, az] = q.p(s), [bx, bz] = q.p(s - lontano / 2), [cx, cz] = q.p(s - lontano), o = M.altezza(ax, az) + 2, b = M.altezza(bx, bz), c = M.altezza(cx, cz), copre = Math.max(0, b + .5 - (o + c + 1) / 2) * 30, storta = Math.abs((bx - ax) * (cz - az) - (bz - az) * (cx - ax)) / lontano, w = copre + storta * 2 + Math.max(0, (c - o) / lontano - .3) * 60 - Math.min(8, q.w) * .3; if (w < voto) { voto = w; v = q; qi = i; s1 = s } }
+      const [x0, z0] = v.p(s1), [x1, z1] = v.p(s1 - lontano), l = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / l, uz = (z1 - z0) / l; let n = null; const guarda = () => occhio([x0, M.altezza(x0, z0) + 2, z0], n ? [n.x, n.y + .9, n.z] : [x1, M.altezza(x1, z1) + 1, z1], apre)
+      guarda(); await sposta(x0, z0, Math.atan2(ux, -uz), 1, guarda); for (const m of G.lista) if (m.vivo) G.spegni(m)
+      const di = (m) => F.corporatura(m.i, m.taglia), adatta = [(c) => !c.tavola && !c.bimbo, (c) => !c.tavola && !c.donna && !c.bimbo, (c) => c.tavola && !c.bimbo, (c) => !c.tavola && c.donna && !c.bimbo][quale]; n = G.lista.find((m) => !m.panni?.divisa && adatta(di(m))); G.parte(n, qi, s1 - lontano, G.livello(n)); n.vivo = true; if (C.medie) C.medie.togli(n); n.stoffa = di(n); if (!C.pronti.has(n)) { while (C.lavoro) await dormi(20); await C.cuci(n) }
+      const foto = [], passi = []; const tu = { x: x0, y: d.y, z: z0 }; let prima = ''
+      for (let f = 0; f < 330; f++) { G.passo(1 / 30, d); for (const m of G.lista) if (m !== n && m.vivo) G.spegni(m); if (!n.vivo) break; guarda(); M.aggiorna(sc.c, tu, sc.t += 1 / 30); disegna(1 / 30); const o = n.corpoVero, D = Math.hypot(n.x - x0, n.z - z0), fig = o ? o.copre >= 1 ? 'vero' : `${n.media?.cop ? 'media' : 'leggera'}+vero` : n.maglie[0].parent.visible ? n.media?.cop ? 'leggera+media' : 'leggera' : 'media'
+        if (fig.includes('+') && !prima.includes('+')) passi.push([f, fig, +D.toFixed(1)]); prima = fig; await dormi(4)
+        if (f % 3 === 0) { const R = sc.r.domElement, m = R.height / (2 * Math.tan(apre * Math.PI / 360) * Math.max(3, D)), w = 1.9 * m, h = w * 330 / 230, t = document.createElement('canvas'); t.width = 230; t.height = 330; const g = t.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(R, R.width / 2 - w / 2, R.height / 2 - h / 2, w, h, 0, 0, 230, 330); g.fillStyle = '#000a'; g.fillRect(0, 0, 150, 20); g.fillStyle = '#fff'; g.font = '600 12px sans-serif'; g.fillText(`${D.toFixed(0)} m ${fig}`, 5, 14); foto.push([f, t]) }
+        if (D < 14 || passi.length > 1 && f > passi.at(-1)[0] + 40 && fig === 'vero') break }
+      for (const [k, [da, fig]] of passi.entries()) { const X = foto.filter(([f]) => f >= da - 31 && f <= da + 32).slice(0, 22), t = document.createElement('canvas'); t.width = 230 * 11; t.height = 660; const g = t.getContext('2d'); X.forEach(([, q], j) => g.drawImage(q, j % 11 * 230, (j / 11 | 0) * 330)); await window.salva(`cambio-${nome}-${k}`, t.toDataURL('image/jpeg', .94)) }
+      return { nome, pista: v.nome, chi: n.i, passi, fotogrammi: foto.length }
+    }, nome, lontano, apre, quale).catch((e) => { male++; return { nome, errore: e.stack.slice(0, 500) } }); console.log(JSON.stringify(r)); (tutto.cambio ??= []).push(r)
+  }
+
   if (vuole('costo')) {
     const r = await p.evaluate(async () => {
       const { sc, M, G, d, F, occhio, sposta, disegna, dormi, info } = __q, C = G.corpi, gl = sc.r.getContext(), uno = new Uint8Array(4), med = (L) => +[...L].sort((a, b) => a - b)[L.length >> 1].toFixed(2), out = []
