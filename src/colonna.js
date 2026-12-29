@@ -4,7 +4,9 @@ import { canaleMusica, formati } from './incisioni.js'
 const BATTITO = 0.6, LUNGO = { aria: 38.4, cetra: 38.4, polso: 19.2, tensione: 19.2, corsa: 19.2 }
 export const STRATI = Object.keys(LUNGO)
 const FORTE = 0.56 // in partita, a 0,8, copriva vento e motori
-const SUONA = 70, RIPOSA = 80 // sciando tranquilli la musica va e viene: poi restano vento e neve
+// Sciando tranquilli la musica nasce dalla discesa: cresce con lo slancio, si scioglie quando ti fermi. Dopo un po' tace comunque
+// e torna solo quando ha ripreso fiato: SUONA secondi per consumarlo, RIPOSA per rifarlo. In cima e nel rifugio non c'è.
+const SUONA = 95, RIPOSA = 60, PARTE = 0.3
 const limita = (x) => Math.max(0, Math.min(1, x))
 
 /** Che cosa sta succedendo, dai dati della partita. */
@@ -13,7 +15,7 @@ export function momento(S) {
   if (!S?.giro || S.demo || S.fase !== 'scia' || !d) return null
   return {
     stelle: X?.azione?.carabinieri?.stelle ?? 0, yeti: !!X?.giochi?.yeti?.caccia, gara: !!(X?.gare?.attiva || X?.giochi?.percorsi?.attiva || X?.giochi?.sfide?.fase === 'corre'),
-    v: S.giro.mezzo ? Math.abs(S.giro.mezzo.q?.f?.v ?? 0) : d.v ?? 0, salita: !!S.giro.salita, caduto: !!d.caduta, festa: S.R?.mondo?.festa?.forza ?? 0,
+    v: S.giro.mezzo ? Math.abs(S.giro.mezzo.q?.f?.v ?? 0) : d.v ?? 0, salita: !!S.giro.salita, caduto: !!d.caduta, festa: S.R?.mondo?.festa?.forza ?? 0, inVolo: !!d.aria,
   }
 }
 
@@ -31,7 +33,7 @@ export function arrangia(q, calma = 1) {
 }
 
 export class Colonna {
-  constructor(suono, base = './voci/') { this.suono = suono; this.base = base; this.dischi = new Map(); this.fonti = new Map(); this.volumi = {}; this.t = 0; this.dopo = 0; this.ansia = 0; this.colpo = 0 }
+  constructor(suono, base = './voci/') { this.suono = suono; this.base = base; this.dischi = new Map(); this.fonti = new Map(); this.volumi = {}; this.t = 0; this.dopo = 0; this.ansia = 0; this.colpo = 0; this.slancio = 0; this.riserva = 1; this.aperta = false; this.stringe = 1 }
 
   /** Un disco alla volta, solo quando serve; a 24 kHz occupa metà memoria. */
   disco(nome) {
@@ -48,19 +50,28 @@ export class Colonna {
     const c = this.suono?.c; if (!c || c.state !== 'running') return false; if (this.c === c) return true
     this.c = c; this.inizio = c.currentTime + 0.05; this.fonti.clear(); this.volumi = {}
     this.tono = c.createBiquadFilter(); this.tono.type = 'lowpass'; this.tono.frequency.value = 9000; this.g = c.createGain(); this.g.gain.value = FORTE
-    this.tono.connect(this.g).connect(canaleMusica(c, this.suono.musica ?? this.suono.g)); return true
+    this.quieta = c.createGain(); this.quieta.gain.value = 1; this.stringe = 1; this.tono.connect(this.quieta).connect(this.g).connect(canaleMusica(c, this.suono.musica ?? this.suono.g)); return true
+  }
+
+  /** Quanto spazio ha la musica sciando: lo slancio sale in pochi secondi di discesa e scende da fermi. */
+  cresce(q, passati) {
+    const vuole = !q || this.dentro ? 0 : q.salita ? 0.6 : q.inVolo || q.caduto ? this.slancio : limita((q.v - 2.5) / 9.5)
+    this.slancio += (vuole - this.slancio) * (1 - Math.exp(-passati / (vuole > this.slancio ? 6 : 3.5)))
+    if (this.aperta) { this.riserva -= passati / SUONA; if (this.riserva <= 0 || this.slancio < 0.1) this.aperta = false } else { this.riserva = Math.min(1, this.riserva + passati / RIPOSA); if (this.riserva > 0.6 && this.slancio > PARTE) this.aperta = true }
+    return this.aperta ? this.slancio : 0
   }
 
   /** A ogni fotogramma, da voce.intorno: decide quattro volte al secondo. */
   passo(S, dt, accesa = true) {
-    this.t += dt; if (this.t < this.dopo) return; const passati = this.t - (this.ultimo ?? this.t); this.ultimo = this.t; this.dopo = this.t + 0.25
+    this.t += dt
+    if (this.c) { const k = 1 - 0.75 * (this.suono.trattiene ?? 0); if (k !== this.stringe) { this.quieta.gain.setTargetAtTime(k, this.c.currentTime, k < this.stringe ? 0.08 : 0.5); this.stringe = k } } // il fiato trattenuto vale anche per la musica
+    if (this.t < this.dopo) return; const passati = this.t - (this.ultimo ?? this.t); this.ultimo = this.t; this.dopo = this.t + 0.25
     if (!this.collega()) return
     const q = accesa ? momento(S) : null, vivo = q && (q.stelle > 0 || q.yeti || q.gara)
     // finita la caccia la tensione non si spegne di colpo: resta qualche secondo e poi si scioglie
-    if (vivo) { this.ansia = 5; this.preso = q; this.respiro = 0 } else this.ansia = Math.max(0, this.ansia - passati)
-    if (!vivo) this.respiro = (this.respiro ?? 0) + passati
-    const ciclo = (this.respiro ?? 0) % (SUONA + RIPOSA), calma = ciclo < SUONA ? 1 : 0, usa = q && !vivo && this.ansia > 0 ? { ...this.preso, v: q.v, caduto: q.caduto, festa: q.festa } : q
-    this.metti(arrangia(usa, q?.salita ? 1 : calma), !!vivo); const taglio = q?.caduto ? 700 : 9000; if (taglio !== this.taglio) { this.taglio = taglio; this.tono.frequency.setTargetAtTime(taglio, this.c.currentTime, 0.25) }
+    if (vivo) { this.ansia = 5; this.preso = q } else this.ansia = Math.max(0, this.ansia - passati)
+    const calma = this.cresce(q, passati), usa = q && !vivo && this.ansia > 0 ? { ...this.preso, v: q.v, caduto: q.caduto, festa: q.festa } : q
+    this.metti(arrangia(this.dentro ? null : usa, calma), !!vivo); const taglio = q?.caduto ? 700 : 9000; if (taglio !== this.taglio) { this.taglio = taglio; this.tono.frequency.setTargetAtTime(taglio, this.c.currentTime, 0.25) }
   }
 
   metti(voluti, svelto) {
@@ -85,6 +96,7 @@ export class Colonna {
     this.g.gain.setTargetAtTime(0.1, da, 0.08); this.g.gain.setTargetAtTime(FORTE, da + buf.duration - 0.8, 0.7); this.ansia = 0; s.onended = () => { s.disconnect(); g.disconnect() }
   }
   ascolta(vivo) {
+    vivo.su('rifugio', ({ dentro }) => { this.dentro = !!dentro })
     return vivo.su('missione', ({ stato }) => { if (stato === 'parte') { if (this.collega()) { this.disco('fatta'); this.disco('persa') } } else if (stato === 'fatta' || stato === 'persa') this.chiusa(stato) })
   }
 }
