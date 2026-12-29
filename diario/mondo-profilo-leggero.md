@@ -12,3 +12,20 @@ Nelle foto dopo-turchese-leggera del giro 52406851604, soprattutto profilo 135 e
 ## Ripresa Mac da fare
 
 Confrontare 43 leggera con defd62a7 a parità di atlante. Usare profili 45 e 135 per rotula e zona dietro il ginocchio, retro a 2 e 4 m e le due curve per interno coscia e orlo. In movimento controllare la gamba scarica e il cambio di dettaglio. Restano separati la forma centrale del bacino e i segni dipinti, comprese le quattro righe in Q.gamba di folla.js nella base. Nessuna verifica visiva della nuova versione su Windows.
+
+## 29 dicembre 2026 · fascia e fodera dopo a4143035
+
+Integrato a4143035, che comprende origin/main dcc095d2. La prova estesa fallisce sulla base. Legge la prima quota della zona scura dalla V della maglia indicizzata della 43 e misura il bordo esterno meno la fodera lungo l'asse del gambale, settore per settore su entrambe le gambe dei corpi 0, 2 e 8.
+
+In LOD 2 ho spostato il taglio .48 a .84 mantenendo sei intervalli e la rotula a .55. Ora la fascia inizia a .84 per tutti e tre i livelli invece di .99 in lontananza. Il taglio esterno a .985 è comune e il rimbocco posteriore lascia almeno 1 mm sopra la fodera.
+
+Margini minimi nelle prime quattro pose di pista, in mm. Un valore negativo indica il bordo sotto la fodera.
+
+| Attrezzo | LOD | Prima | Dopo |
+| --- | --- | --- | --- |
+| Sci | 1 | -2,22 | 1,98 |
+| Sci | 2 | -1,57 | 2,63 |
+| Tavola | 1 | -1,49 | 2,63 |
+| Tavola | 2 | -1,49 | 2,63 |
+
+Passano node prove/mondo-profilo-leggero.mjs e node prove/pantaloni-sagome.mjs. Su tutte le pose scia e fermo misurate il minimo passa da -3,93 a 1,00 mm. Su 180320 facce nessun rovescio e sui 9240 campioni di fodera nessuna uscita. Nessuna ripresa. Su Mac resta da osservare il passaggio da LOD 1 a 2 anche sul profilo sopra il ginocchio.

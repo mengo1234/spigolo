@@ -16,8 +16,10 @@ const misure = [
 ]
 const tagli = [
   [0,.1,.22,.34,.41,.46,.5,.55,.61,.72,.84,.92,.985,1],
-  [0,.15,.34,.41,.5,.55,.61,.72,.84,.92,.99,1],
-  [0,.34,.48,.55,.64,.99,1],
+  [0,.15,.34,.41,.5,.55,.61,.72,.84,.92,.985,1],
+  // A distanza sposta il taglio sopra la rotula all'inizio della
+  // fascia scura. Restano sei intervalli e la rotula a .55.
+  [0,.34,.55,.64,.84,.985,1],
 ]
 const lati = [12,8,6]
 const campioni = tagli.map((quote,l) => Array.from({length:lati[l]+1},(_,j)=>{
@@ -62,7 +64,7 @@ export function pantalone(J,C,i,lod,tab) {
   const sezioni=taglio.map(t=>{
     // Un anello alla rotula, con un raccordo sopra e uno sotto a ogni distanza.
     const u=t
-    const [a,b]=tab(misure,t===.99 ? .985 : u)
+    const [a,b]=tab(misure,u)
     const scala=1+(k-1)*(1-liscia((u-.75)/.25)*.60)
     const d=u<.55 ? (u-.55)*alta/.55 : (u-.55)*bassa/.45
     return {u,d,x:a*scala,z:b*scala}
@@ -162,7 +164,9 @@ export function pantalone(J,C,i,lod,tab) {
     if(u>.75) {
       const t=liscia((u-.75)/.23)
       const rimbocco=(.010*b-.004*esterno)*t
-      v.addScaledVector(su,rimbocco)
+      // A .985 il bordo segue esattamente su, a bassa-d dalla fodera.
+      // Lascia un millimetro anche sul retro della gamba più raccolta.
+      v.addScaledVector(su,u===.985 ? Math.max(rimbocco,.001-(bassa-d)) : rimbocco)
       v.addScaledVector(su,(bassa-d)*t).addScaledVector(stinco,(bassa-d)*t)
         .addScaledVector(fianco,laterale*t).addScaledVector(asse,-laterale*t)
         .addScaledVector(gambo,prof*t).addScaledVector(dopo,-prof*t)
