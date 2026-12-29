@@ -41,9 +41,9 @@ export function raccordaCambio(o) {
   // Mezzo decimo di margine sulla dissolvenza per il passo di 30 Hz.
   const t = Math.max(0,(o.mix-.30)/.70)
   const w = 1-t*t*(3-2*t)
-  for (let j=0; j<21; j++) X[j] += (base[j]-X[j])*w
-  for (let j=41; j<45; j++) X[j] += (base[j]-X[j])*w
-  for (let j=59; j<74; j++) X[j] += (base[j]-X[j])*w
+  // Anche gambe, sci e tavola: la tecnica di ognuno raddrizza le ginocchia, e
+  // partendo di colpo si vedeva. Il pugno e gli attrezzi persi restano veri.
+  for (let j=0; j<X.length; j++) if (j<74 || j>77 || o.tavola && j>75) X[j] += (base[j]-X[j])*w
 }
 
 // Chi scia porta con sé slancio, passo, stile e gesti a metà. Passando dalla
