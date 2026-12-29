@@ -14,7 +14,7 @@ const pagina = async (nome, porta = E.PORTA ?? 5410) => {
   await p.exposeFunction('salva', (n, foto) => { writeFileSync(join(DOVE, `${versione}-${n}.jpg`), Buffer.from(foto, 'base64')); console.log(versione, n) })
   await p.goto(`http://127.0.0.1:${porta}/prove/${nome}.html`); for (let k = 0; ; k++) try { await p.waitForFunction('window.pronto', { timeout: 60000 }); break } catch (e) { if (k > 2) throw e; errori.length = 0; await p.reload() } return p
 }
-const ORA = ['alzate', 'ms'] // senza argomenti (i giri sui Mac) solo quello che si sta rifacendo; vuoto = tutto
+const ORA = ['teste'] // senza argomenti (i giri sui Mac) solo quello che si sta rifacendo; vuoto = tutto
 const vuole = (n) => parti.length ? parti.includes(n) : !ORA.length || ORA.includes(n)
 try {
   if (vuole('pista')) await (await pagina('gente')).evaluate(async () => {
@@ -122,10 +122,18 @@ try {
     }
     const U = {}; for (const tre of [['divisi', 'soloCapelli', 'soloVestiti'], ['petto', 'senzaTrecce'], ['calvi', 'calviMedi'], ['senzaSpalla', 'figuraMedia']]) { const p = await pagina('persone-studio'); Object.assign(U, await p.evaluate(VENTI, tre)); await p.close() } scrivi('ms-pezzi', U)
   }
+  // il fianco dei vestiti a braccia giù, larghe e in alto: uomo e donna, tutti i capi di sopra
+  if (vuole('fianco')) await (await pagina('persone-studio')).evaluate(async (prendi) => {
+    const lana = await (0, eval)(prendi)
+    for (const [nome, tipo, seme] of [['quadri-uomo', 'tirolese', 2], ['gilet-uomo', 'cameriere', 1], ['camicetta-donna', 'cameriera', 13], ['giacca-uomo', 'sciatore', 6], ['giacca-donna', 'sciatrice', 14], ['piumino-uomo', 'piumino', 8], ['piumino-donna', 'piumino', 2]]) {
+      ST.pulisci(); const q = ST.aggiungi(tipo, seme), P = q.posa, l = (P.L.braccio + P.L.avambraccio) * .985
+      for (const g of [0, 90, 180]) { P.azzera(); P.avanti(); for (const [L, s] of [['L', 1], ['R', -1]]) { const a = P.M[L].braccio * 3, r = Math.max(g, 14) / 57.2958; P.mano(L, P.P[a] + s * Math.sin(r) * l, P.P[a + 1] - Math.cos(r) * l, P.P[a + 2] + .1 * l, s * .2, -.5, -1) } P.avanti(); P.scrivi(q.riga); const D = lana(q); for (const [v, az] of [['fronte', 0], ['trequarti', 40]]) { ST.scatta([0, 1.18 * q.spec.scala, 0], az, 2.1, .02, 34); await window.salva(`fianco-${nome}-${g}-${v}`, ST.r.domElement.toDataURL('image/jpeg', .93).split(',')[1]) } if (D) ST.s.remove(D) }
+    }
+  }, LANA)
   // braccia alzate di fronte e da dietro, con la giacca e con la camicia; l'ultima è l'esultanza vera del gioco. Poi la gonna della cameriera 13 e le conserte del piumino
   if (vuole('alzate')) await (await pagina('persone-studio')).evaluate(async (prendi) => {
     const { K } = ST, lana = await (0, eval)(prendi), { Corpo, AZIONI } = await import('/src/movimenti.js'), foto = async (n, y, az, d, campo) => { ST.scatta([0, y, 0], az, d, .06, campo); await window.salva(n, ST.r.domElement.toDataURL('image/jpeg', .93).split(',')[1]) }, viste = [['fronte', 8], ['dietro', 172], ['trequarti', 45], ['lato', 90]]
-    for (const [nome, tipo, seme] of [['giacca', 'sciatore', 6], ['giacca-donna', 'sciatrice', 14], ['camicia', 'tirolese', 2], ['camicia-gilet', 'cameriere', 1], ['camicia-pancia', 'cameriere', 3], ['camicia-donna', 'cameriera', 13]]) {
+    for (const [nome, tipo, seme] of [['giacca', 'sciatore', 6], ['giacca-donna', 'sciatrice', 14], ['camicia', 'tirolese', 2], ['camicia-gilet', 'cameriere', 1], ['camicia-pancia', 'cameriere', 3], ['camicia-donna', 'cameriera', 13], ['piumino', 'piumino', 6], ['maglione', 'nonno', 3]]) {
       ST.pulisci(); const q = ST.aggiungi(tipo, seme), P = q.posa, l = (P.L.braccio + P.L.avambraccio) * .985
       for (const g of [90, 135, 180]) { P.azzera(); P.avanti(); for (const [L, s] of [['L', 1], ['R', -1]]) { const a = P.M[L].braccio * 3, r = g / 57.2958; P.mano(L, P.P[a] + s * Math.sin(r) * l, P.P[a + 1] - Math.cos(r) * l, P.P[a + 2] + .1 * l, s * .2, -.5, -1) } P.avanti(); P.scrivi(q.riga); const D = lana(q); for (const [v, az] of viste) await foto(`alzate-${nome}-${g}-${v}`, 1.42 * q.spec.scala, az, 2.1, 38); if (D) ST.s.remove(D) }
       const c = new Corpo(P, seme); c.suolo = () => 0; for (let i = 0; i <= 150; i++) { K.aria(i / 60, 0, 0, 0); AZIONI.accoglie(c, i / 60, { fa: 'acclama' }); c.quadro(1 / 60, q.riga) } const D = lana(q); for (const [v, az] of viste) await foto(`alzate-${nome}-esulta-${v}`, 1.42 * q.spec.scala, az, 2.1, 38); if (D) ST.s.remove(D)
