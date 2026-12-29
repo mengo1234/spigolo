@@ -16,6 +16,7 @@ import { orientaBastone } from './presa-bastoni.js'
 import { oscillaLana } from './inerzia-lana.js'
 import { ManiAddosso, carica as caricaMani, POLSO, PUGNO } from './mani-addosso.js'
 import { casco, occhiali, BRINA } from './caschi.js'
+import { calzaSciatore } from './mascherine.js'
 import { Zaino, ZAINI_DI } from './zaini.js'
 import { Attrezzatura, passoRigido } from './attrezzatura.js'
 import { manette } from './manette.js'
@@ -198,7 +199,7 @@ export class Sciatore {
     // Se la giacca non si può leggere, tieni lo zaino semplice e monta comunque viso e guanti.
     try { this.metti(...ZAINI_DI[tipo]) } catch (e) { console.warn('[zaino]', e) }
     this.testa.children[0].visible = false; this.testa.scale.setScalar(1.02) // il viso è quello del modello
-    this.dita.monta(C.spalle); this.applica(this.posa); if (this.fine) this.dettaglio(this.fine)
+    this.dita.monta(C.spalle); this.applica(this.posa); if (this.fine) this.dettaglio(this.fine); calzaSciatore(this)
   }
 
   /** Che zaino ha addosso: metti('vetta', { base: '#…' }), i tipi e i colori stanno in src/zaini.js. */
@@ -219,7 +220,7 @@ export class Sciatore {
     const A = this.inTesta = { ...this.inTesta, ...cosa }, d = this.fine ?? 0, k = JSON.stringify([A, d]); if (k === this.chiaveTesta) return this; this.chiaveTesta = k
     for (const o of this.capo ?? []) { this.testa.remove(o); o.traverse((m) => { m.geometry?.dispose(); if (m.material?.map?.isCanvasTexture && m.material.isMeshPhysicalMaterial) m.material.dispose() }) }
     this.capo = [casco(A.casco.tipo, A.casco.colori, d)]; if (A.occhiali && A.casco.tipo !== 'visiera') this.capo.push(occhiali(A.occhiali.tipo, A.occhiali.colori, d, { casco: A.casco.tipo, dove: A.occhiali.dove }))
-    this.testa.add(...this.capo); return this
+    this.testa.add(...this.capo); calzaSciatore(this); return this
   }
 
   /** Quanto è fine lo sciatore: 0 tutto, 1 telefoni medi, 2 telefoni deboli (meno triangoli, vernici semplici, niente grana e neve sulla tuta).
