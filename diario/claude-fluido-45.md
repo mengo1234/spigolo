@@ -56,3 +56,21 @@ L'elenco nuovo per l'ombra ammette 5 mm d'errore, contro i 27 mm di un punto del
 ## Alberi divisi per specie: primo prototipo
 
 Un programma per ogni specie di triangolo. Bosco -7,07 ms di scheda [-11,22 … -6,02] su circa 50, ma +2,0 ms di processore per 72 chiamate in più. Saxner, stazione e festa dentro il rumore. In foto cambiano 7.514 punti su 2.073.600 (815 di rumore), quasi tutti sul filo dei tronchi. La versione in `src/alberi-divisi.js` divide solo lame e cuscini, per avere meno chiamate e tronchi identici: da misurare.
+
+## Alberi divisi, versione vera: accesa
+
+Una riga in `src/alberi.js` (`dividi(...)` dopo `fotografa(alti)`), senza toccare le righe che sta cambiando `codex/ultra63`. Differenza a coppie alternate a 1920×1080, 20 coppie, mediana [quartili], PC carico:
+
+| Leva | Saxner | Bosco | Stazione | Festa |
+| --- | --- | --- | --- | --- |
+| niente (rumore) | -0,16 [-0,65 … 0,22] | 1,70 [-0,84 … 3,67] | 1,73 [-1,18 … 2,96] | -0,95 [-4,41 … 1,03] |
+| alberi divisi, scheda | -0,11 [-1,27 … 1,56] | **-9,0 [-10,86 … -5,12]** | -1,44 [-3,38 … 0,76] | -2,46 [-6,64 … 4,52] |
+| corpi corretti, scheda | -0,13 | -2,41 [-5,27 … 0,59] | **-4,14 [-5,80 … -2,87]** | -2,57 [-8,74 … 2,85] |
+
+Nel bosco gli alberi divisi costano 0,8 ms di processore [0 … 2,3]. Il guadagno dei corpi è fuori dal rumore solo alla stazione.
+
+Foto ferme, punti diversi su 2.073.600, fra parentesi rifacendo la stessa foto. Alberi: bosco 5.332 (950), stazione 625 (0), festa 202 (8), Saxner 27 (27). Nel bosco sono punti isolati. Corpi: Saxner, bosco e stazione come il rumore; **festa 12.155 (13)**, 420 oltre 10 livelli su 255, massimo 32. Nei ritagli si trovano sul filo di qualche ombra a terra e nelle pieghe di un cappuccio: affiancando le due foto non li distinguo, ma il voto è della regia. In movimento le foto non sono ancora state fatte.
+
+## Scartata: matrici rifatte solo se qualcosa si muove
+
+`updateMatrixWorld` è la voce più alta del processore (4,1 ms da sola a Saxner, a PC carico). Prova: ogni oggetto ricorda posizione, giro e misura e rifà il conto solo se cambiano. In Node, a turni alterni: 12.000 oggetti con 60 in movimento 6,69 → 6,72 e 5,29 → 5,40 ms; 4.000 quasi fermi 2,38 → 2,22 e 3,00 → 2,10; 4.000 con un sesto in movimento 2,49 → 3,26 e 1,22 → 1,95. Il tempo va nel visitare gli oggetti, non nel conto. In più non era identica se qualcuno scrive a mano la matrice di un oggetto automatico. Codice tolto. Resta da vedere se si possono non visitare i rami invisibili o fermi.

@@ -72,3 +72,13 @@ export async function foto(nome) {
   const diversi = (a, b) => { let n = 0, n3 = 0, max = 0, somma = 0; for (let i = 0; i < a.length; i += 4) { const d = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); if (d) { n++; somma += d; if (d > 3) n3++; if (d > max) max = d } } return { punti: n, oltre3: n3, max, medio: +(somma / (a.length / 4)).toFixed(5) } }
   try { S.ritrae(); S.ritrae(); const a = scatta(), ua = url(), torna = leva(); let b, ub; try { b = scatta(); ub = url() } finally { torna() } const c = scatta(); return { su: W * H, con: diversi(a, b), rumore: diversi(a, c), foto: [ua, ub] } } finally { delete performance.now }
 }
+
+/** Quanti oggetti visita three.js per rifare le matrici, quanti sono in rami invisibili, quali rami pesano, e quanto tempo costa il giro. */
+export function oggetti() {
+  const S = s(), R = S.scenaAp; let tutti = 0, visti = 0; R.traverse(() => tutti++); R.traverseVisible(() => visti++)
+  const nome = (o) => { const L = []; for (let q = o; q && q !== R && L.length < 5; q = q.parent) L.unshift((q.name || q.type) + '{' + Object.keys(q.userData).slice(0, 3).join('+') + '}'); return L.join('/') }
+  const spenti = [], fermi = []; const giu = (o) => { for (const f of o.children) { let n = 0; if (!f.visible) { f.traverse(() => n++); if (n > 20) spenti.push([n, nome(f)]) } else { if (o === R) { f.traverseVisible(() => n++); if (n > 20) fermi.push([n, nome(f)]) } giu(f) } } }; giu(R)
+  const T = []; for (let i = 0; i < 41; i++) { const a = performance.now(); R.updateMatrixWorld(); T.push(performance.now() - a) }
+  const gruppi = (L) => { const m = new Map(); for (const [n, k] of L) { const q = m.get(k) ?? [0, 0]; q[0] += n; q[1]++; m.set(k, q) } return [...m].sort((a, b) => b[1][0] - a[1][0]).slice(0, 12).map(([k, [n, c]]) => `${n} (${c}) ${k}`) }
+  return { tutti, visti, ms: +T.sort((a, b) => a - b)[20].toFixed(2), spenti: gruppi(spenti), visibili: gruppi(fermi) }
+}

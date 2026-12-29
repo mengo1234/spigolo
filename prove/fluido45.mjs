@@ -1,6 +1,6 @@
 // La 890M in Ultra nativa: apre server e gioco da sé, misura e chiude solo quello che ha aperto. Un comando, un turno:
 //   node <coordinamento>/strumenti/turno-pc.mjs fluido-45 --minuti 20 -- node prove/fluido45.mjs nome fase fase…
-// fasi: vivo:1080 vivo:fabio (gioco in moto) · fette · leve=bordi,niente… · foto=bordi · conti   POSTI=saxner,bosco,stazione,festa   GIRI=12   SECONDI=10
+// fasi: vivo:1080 vivo:fabio (gioco in moto) · fette · leve=bordi,niente… · foto=bordi · conti · oggetti   POSTI=saxner,bosco,stazione,festa   GIRI=12   SECONDI=10
 // Accanto a ogni misura c'è quanto correva il processore (100 = la velocità di targa): sotto, il PC si stava frenando.
 import puppeteer from 'puppeteer-core'
 import { spawn } from 'node:child_process'
@@ -40,6 +40,7 @@ try {
       const da = Date.now(), c = await L('congela', n); console.log(`■ ${n} ferma: ${JSON.stringify(c)} altri ${E.CALMA ? await calma() : '?'}`)
       if (che === 'fette') { const f = await L('fette', 8); scrivi({ fase, posto: n, fette: f, ...clima(da) }); console.log(`  somma ${t1(f.reduce((x, y) => x + y[1], 0))} ms · ` + f.slice(0, 34).map(([k, v]) => `${k} ${v}`).join(' · ')) }
       if (che === 'pesi' || che === 'vertici') { const f = await L('fette', 5, true, che === 'vertici'); scrivi({ fase, posto: n, pesi: f, ...clima(da) }); for (const [k, ms, tr, ch] of f.slice(0, +(E.RIGHE ?? 40))) console.log(`  ${String(ms).padStart(6)} ms ${String(((tr ?? 0) / 1e6).toFixed(3)).padStart(7)} M ${String(ch).padStart(4)}  ${k}`) }
+      if (che === 'oggetti') { const f = await L('oggetti'); scrivi({ fase, posto: n, ...f, ...clima(da) }); console.log(JSON.stringify(f, null, 1)) }
       if (che === 'leve') for (const l of arg.split(',')) { const d0 = Date.now(), o = await L('coppie', l, GIRI).catch((e) => ({ guasto: e.message.slice(0, 200) })), k = clima(d0); scrivi({ fase: 'leve', posto: n, leva: l, ...o, ...k }); console.log(`  ${l.padEnd(24)} ${JSON.stringify(o)} corre ${k?.corre}`) }
       if (che === 'foto') for (const l of arg.split(',')) { const { foto, ...o } = await L('foto', l); foto.forEach((u, i) => writeFileSync(`${DOVE}/${nome}-${n}-${l.replaceAll(' ', '-')}-${i ? 'con' : 'senza'}.png`, Buffer.from(u.split(',')[1], 'base64'))); scrivi({ fase: 'foto', posto: n, leva: l, ...o }); console.log(`  foto ${l} ${JSON.stringify(o)}`) }
       await L('scongela')
