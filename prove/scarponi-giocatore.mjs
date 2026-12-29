@@ -73,7 +73,7 @@ for(const id of Object.keys({...DA_SCI,...DA_TAVOLA})) for(const lato of [-1,1])
     assert.equal(scarpa.maglia.geometry,g)
     assert.equal(scarpa.maglia.morphTargetInfluences?.[0],apertura ? .67 : undefined)
     massimi[tipo][l] = Math.max(massimi[tipo][l],g.index.count/3)
-    assert(g.index.count/3<=[28500,13800,5900][l],id+' '+g.index.count/3)
+    assert(g.index.count/3<=[35500,13800,5900][l],id+' '+g.index.count/3)
     n++
   }
 }

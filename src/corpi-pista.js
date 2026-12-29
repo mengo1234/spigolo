@@ -87,9 +87,11 @@ function paura(tavola, k) { const c = `p${+tavola}${k}`; let L = MOSSE.get(c); i
 
 // ───────── L'attrezzatura: gli stessi sci, bastoni e tavole di chi gioca (attrezzi-gente.js), ognuno col suo disegno; due copie per persona, una chiamata
 const ASTE = new Map(), asta = (id, l) => { const k = `${id}${l}`; if (!ASTE.has(k)) ASTE.set(k, geometriaBastone(id, l, null, true)); return ASTE.get(k) }
-/** Quelli che la persona ha già ai piedi da lontano: [forma fine, forma leggera] di sci (o tavola) e bastoni. */
+/** Quelli che la persona ha già ai piedi da lontano: [forma fine, forma leggera, forma di mezzo] di sci (o tavola) e bastoni.
+ *  La fine ha viti, giunte e raccordi tondi: serve a un passo. Oltre A_UN_PASSO metri quella di mezzo ha gli stessi pezzi con meno facce. */
+const A_UN_PASSO = 4.5, formaAttrezzo = (m, dist, fine) => { const f = m.userData.forme; return dist >= fine * 1.2 ? f[1] : !f[2] || dist < A_UN_PASSO * (m.geometry === f[0] ? 1.06 : 0.94) ? f[0] : f[2] }
 function modello(i, C) { const A = sceltaGente(i * 5 + 2, C.bimbo); return C.tavola ? A.tavola : A.sci }
-function attrezzi(i, C) { const id = modello(i, C); return { assi: ['vicino', 'medio'].map((l) => geometriaPista(id, l)), aste: C.tavola ? null : [0, 2].map((l) => asta(id, l)), lacci: C.tavola ? null : [0, 1].map((l) => laccioGente(l, SCI[id]?.c1 ?? 0xd9dde2)) } }
+function attrezzi(i, C) { const id = modello(i, C); return { assi: ['vicino', 'medio', 'calzato'].map((l) => geometriaPista(id, l)), aste: C.tavola ? null : [0, 2, 1].map((l) => asta(id, l)), lacci: C.tavola ? null : [0, 1, 1].map((l) => laccioGente(l, SCI[id]?.c1 ?? 0xd9dde2)) } }
 
 // ───────── Come si veste
 const hex = (P, parte, k = 0) => F.tinta(P, F.PARTE[parte] * 64 + k).getHex(), css = (n) => `#${n.toString(16).padStart(6, '0')}`
@@ -267,7 +269,7 @@ export class CorpiPista {
     const Q = this.Q, L = o.maglie[0] && dist < this.daVicino(o) * (o.L ? 0.9 : 1.1) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV, cose = cambio ? o.mix >= fineDissolvenza : o.mix > 0.5
     const copertura = cambio ? Math.min(1,o.mix/fineDissolvenza) : o.mix
     o.L = L; o.visto = this.giro; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = copertura; D[k + 3] = 1; if (o.maglie[0]) o.maglie[0].visible = !L; o.maglie[1].visible = !!L; n.maglie[0].parent.visible = copertura < 1
-    for (const m of o.ferri) { m.visible = cose; m.geometry = m.userData.forme[dist < Q.fine * 1.2 ? 0 : 1] } o.teste[0].visible = cose && dist < Q.fine * 1.2; o.teste[1].visible = cose && !o.teste[0].visible; if (o.zaini) { o.zaini[0].visible = cose && dist < Q.fine * 1.2; o.zaini[1].visible = cose && !o.zaini[0].visible }
+    for (const m of o.ferri) { m.visible = cose; m.geometry = formaAttrezzo(m, dist, Q.fine) } o.teste[0].visible = cose && dist < Q.fine * 1.2; o.teste[1].visible = cose && !o.teste[0].visible; if (o.zaini) { o.zaini[0].visible = cose && dist < Q.fine * 1.2; o.zaini[1].visible = cose && !o.zaini[0].visible }
     const ombra = n.ombra !== false; if (o.ombra !== ombra) { o.ombra = ombra; for (const m of o.maglie) if (m) m.castShadow = ombra }
     o.dt = dt; this.posa(o, n.maglie[0].morphTargetInfluences, n.forma === 'soccorso' ? senzaSci(o.k, o.C) : n.forma === 'paura' ? paura(n.tavola, o.k) : mosse(n.tavola, n.forma === 'ferma', o.k), n); const perso = n.azione?.perso; if (perso?.casco === 'vuole') this.salta?.(n, o, o.teste[0].visible ? 0 : 1); this.viso?.(n, o); if (perso?.casco === 'via') for (const T of o.teste) T.visible = false
   }

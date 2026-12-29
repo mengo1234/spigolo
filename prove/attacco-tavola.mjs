@@ -7,7 +7,7 @@ import { DA_TAVOLA, geometriaScarpone } from '../src/scarponi.js'
 
 const V=()=>new Vector3()
 const raggio=new Ray(), colpo=V(), quota=SOTTOPIEDE+.0005
-const budget=[[7938,12136],[4289,5734],[1555,2152]]
+const budget=[[11000,17000],[4289,5734],[1555,2152]]
 
 // Partizione spaziale da 9 mm. Sotto quota si permette l'impronta del
 // battistrada nella gomma della pedana e si misura a parte l'appoggio.

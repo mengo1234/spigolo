@@ -171,8 +171,8 @@ function piena(id, livello, colori, registro, suPersona) {
 // Il primo piano Ultra condivide lo stampo del giocatore. La chiave
 // distingue gli stampi anche quando si cambia qualità dalla cartina.
 const primoPiano = livello => livello === 'vicino' && qualita.ora.finezza >= 2
-const LIVELLI = { compatto: -2, trasporto: -1, vicino: -1, medio: 0, lontano: 1, puntino: 2 }
-/** La geometria di uno sci solo o di una tavola, punta verso +z. livello: 'vicino' (tutti i particolari), 'compatto' (stesso stampo alleggerito), 'medio' (circa 230 triangoli), 'lontano', 'puntino'. Non si modifica: è in comune. */
+const LIVELLI = { compatto: -2, trasporto: -1, calzato: -1, vicino: -1, medio: 0, lontano: 1, puntino: 2 }
+/** La geometria di uno sci solo o di una tavola, punta verso +z. livello: 'vicino' (tutti i particolari), 'calzato' (gli stessi pezzi ai piedi, con meno facce), 'compatto' (stesso stampo alleggerito), 'medio' (circa 230 triangoli), 'lontano', 'puntino'. Non si modifica: è in comune. */
 export function geometriaGente(id, livello = 'medio', colori = {}, calzato = false) {
   return costruisciAttrezzo(id, livello, colori, calzato, false)
 }
@@ -185,7 +185,7 @@ export function geometriaPista(id, livello) {
 function costruisciAttrezzo(id, livello, colori, calzato, suPersona) {
   // Gli attrezzi portati conservano l'assetto da trasporto. Quando sono ai piedi,
   // spoiler alzato e attacchi aperti verso le punte anche cambiando distanza.
-  const indosso = calzato && (eTavola(id) || livello === 'medio' || livello === 'vicino')
+  const indosso = calzato && (eTavola(id) || livello === 'medio' || livello === 'vicino' || livello === 'calzato')
   const junior = suPersona && SCI[id]?.forma === 'bimbo'
   const t = eTavola(id), D = (t ? TAVOLE : SCI)[id] ?? SCI.cresta, K = { fianco: D.fianco, c1: D.c1, c2: D.c2, ...colori }, base = `${junior ? "junior," : ""}${id},${livello},${Number(primoPiano(livello))},${K.fianco},${K.c1},${K.c2},`, k = base + Number(indosso); if (FATTE.has(k)) return FATTE.get(k)
   const F = t ? formaTavola(id) : junior ? formaInScala(formaSci(id)) : formaSci(id), l = LIVELLI[livello] ?? 0
