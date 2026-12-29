@@ -87,32 +87,86 @@ export function granito(m) {
   m.customProgramCacheKey = () => 'granito' + m.transparent + !!m.map; return m
 }
 
-/** Muro di pietra a spacco: 3,2 × 1,6 m per ripetizione, coi giunti e la luce dall'alto già disegnata. */
-export function sassi() {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d')
-  x.fillStyle = '#7d786f'; x.fillRect(0, 0, 512, 256)
-  for (let r = 0, y = 0; y < 256; r++) {
-    const a = Math.min(256 - y, [44, 36, 50, 40, 46, 40][r % 6])
-    for (let k = 0, u = -caso(r, 2) * 40; u < 512; k++) {
-      const w = 40 + 62 * caso(r * 17, k), v = 138 + 66 * caso(k * 5, r), caldo = 14 * (caso(r, k + 9) - 0.4)
-      for (const du of [0, 512, -512]) {
-        const X = u + du, punti = [[4, 5], [w * 0.4, 2], [w - 5, 4], [w - 2, a * 0.55], [w - 6, a - 4], [w * 0.45, a - 2], [3, a - 5], [2, a * 0.45]]
-        x.beginPath(); punti.forEach(([p, q], i) => x[i ? 'lineTo' : 'moveTo'](X + p + (caso(k + i, r) - 0.5) * 5, y + q + (caso(r + i, k) - 0.5) * 4)); x.closePath()
-        const g = x.createLinearGradient(0, y, 0, y + a); g.addColorStop(0, `rgb(${v + 34 + caldo},${v + 30},${v + 24 - caldo})`); g.addColorStop(1, `rgb(${v - 22 + caldo},${v - 24},${v - 28 - caldo})`); x.fillStyle = g; x.fill()
-      }
-      for (let p = 0; p < 34; p++) { x.fillStyle = caso(p, k) > 0.5 ? 'rgba(255,255,255,.16)' : 'rgba(0,0,0,.18)'; x.fillRect(u + 5 + caso(p + k, r) * (w - 12), y + 5 + caso(r + p, k) * (a - 11), 2.5, 2) }
-      u += w
-    }
-    y += a
+/** Muro di pietra a spacco, 3,2 × 1,6 m per ripetizione: nei tre colori la pietra senza luci disegnate, nel quarto canale quanto sporge. */
+export function sassi(LX = 1024, LY = 512) {
+  const D = new Uint8Array(LX * LY * 4), liscia = (t) => t * t * (3 - 2 * t), lim = (v) => Math.max(0, Math.min(1, v))
+  const n = (x, y, fx, fy, q) => { // rumore che si richiude ai bordi della ripetizione (x e y fra 0 e 1)
+    const X = x * fx, Y = y * fy, i = X | 0, j = Y | 0, a = X - i, b = Y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b), i0 = (i % fx) * 57 + q * 977, i1 = ((i + 1) % fx) * 57 + q * 977, j0 = (j % fy) * 131, j1 = ((j + 1) % fy) * 131
+    return (G[(i0 + j0) & 4095] * (1 - u) + G[(i1 + j0) & 4095] * u) * (1 - v) + (G[(i0 + j1) & 4095] * (1 - u) + G[(i1 + j1) & 4095] * u) * v }
+  const G = Float32Array.from({ length: 4096 }, (_, i) => caso(i * 0.37, i % 7)), giro = (d, L) => (d > L / 2 ? d - L : d < -L / 2 ? d + L : d), PIATTA = 0.66
+  // il pietrame: prima i massi, poi le pietre, poi le scaglie nei vuoti; ognuna finisce dove comincia la vicina, a spigolo vivo
+  const S = []; for (const [r0, r1, prove] of [[0.17, 0.12, 90], [0.115, 0.075, 700], [0.06, 0.04, 900], [0.028, 0.02, 700]]) for (let k = 0; k < prove; k++) {
+    const s = S.length + k * 1.37 + r0 * 900, r = r1 + (r0 - r1) * caso(s, 1), x = caso(s, 2) * 3.2, y = caso(s, 3) * 1.6
+    if (S.every((o) => Math.hypot(giro(o.x - x, 3.2) * PIATTA, giro(o.y - y, 1.6)) > (o.r + r) * (r > 0.06 ? 0.70 : 0.80))) S.push({ x, y, r, s: S.length * 3.7 + 1 })
   }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t
+  for (const o of S) { // le facce: piani tagliati ognuno per conto suo, che s'incontrano in spigoli
+    o.alta = 0.62 + 0.30 * caso(o.s, 1) - (o.r < 0.035 ? 0.30 : o.r < 0.06 ? 0.12 : 0); o.tono = 0.80 + 0.36 * caso(o.s, 6); o.caldo = caso(o.s, 5) > 0.8 ? 1 : 0; o.piega = (caso(o.s, 9) - 0.5) * 0.7
+    o.piani = Array.from({ length: 6 }, (_, i) => { const a = (i + caso(o.s, 20 + i)) * Math.PI / 3, q = 0.12 + 0.75 * caso(o.s, 30 + i) ** 1.6; return [Math.cos(a) * q / o.r * 0.6, Math.sin(a) * q / o.r * 0.6, -0.02 + 0.20 * caso(o.s, 40 + i)] })
+  }
+  const CX = 32, CY = 16, celle = Array.from({ length: CX * CY }, (_, c) => { const x = (c % CX + 0.5) * 0.1, y = (Math.floor(c / CX) + 0.5) * 0.1; return S.map((o) => [Math.hypot(giro(o.x - x, 3.2) * PIATTA, giro(o.y - y, 1.6)) - o.r, o]).filter((v) => v[0] < 0.24).sort((v, w) => v[0] - w[0]).slice(0, 13).map((v) => v[1]) }).map((L) => ({ L, N: Float64Array.from(L.flatMap((o) => [o.x, o.y, o.r * o.r])) }))
+  for (let j = 0, o = 0; j < LY; j++) for (let i = 0; i < LX; i++, o += 4) {
+    const fx = i / LX, fy = j / LY, f = n(fx, fy, 64, 32, 3), g = n(fx, fy, 210, 105, 4), k = n(fx, fy, 30, 15, 5), w = n(fx, fy, 90, 45, 8), sale = G[(i * 131 + j * 977 + ((i * j) & 63)) & 4095]
+    const x = fx * 3.2 + (k - 0.5) * 0.022 + (w - 0.5) * 0.012, y = fy * 1.6 + (f - 0.5) * 0.016 + (g - 0.5) * 0.007, L = celle[Math.min(CY - 1, j * CY / LY | 0) * CX + Math.min(CX - 1, i * CX / LX | 0)]
+    const { N } = L, M = N.length; let m = 1e9, z0 = 0; for (let z = 0; z < M; z += 3) { const dx = giro(x - N[z], 3.2) * PIATTA, dy = giro(y - N[z + 1], 1.6), d = dx * dx + dy * dy - N[z + 2]; if (d < m) { m = d; z0 = z } }
+    const P = L.L[z0 / 3], qx = N[z0], qy = N[z0 + 1]; let bordo = 1; for (let z = 0; z < M; z += 3) if (z !== z0) { const dx = giro(x - N[z], 3.2) * PIATTA, dy = giro(y - N[z + 1], 1.6), v = dx * dx + dy * dy - N[z + 2] - m; if (v < bordo * 0.5) { const ex = giro(N[z] - qx, 3.2) * PIATTA, ey = giro(N[z + 1] - qy, 1.6), e = v / (2 * Math.sqrt(ex * ex + ey * ey)); if (e < bordo) bordo = e } }
+    const px = giro(x - P.x, 3.2), py = giro(y - P.y, 1.6), fuga = 0.0025 + 0.006 * caso(P.s, 7) * k * 2, su = lim((bordo - fuga) / (0.005 + 0.007 * caso(P.s, 8)))
+    let taglio = 0.12; for (const [u, v, h] of P.piani) taglio = Math.min(taglio, h - u * px - v * py)
+    const rotta = 0.5 * n(fx, fy, 46, 23, 9) + 0.5 * w, strati = n(fx, (((fy + px * P.piega * 0.2) % 1) + 1) % 1, 10, 140, 6), faccia = P.alta + taglio * 0.95 + 0.06 * (strati - 0.5) + 0.16 * (rotta - 0.5) + 0.04 * Math.floor(rotta * 7 + strati * 0.8) / 3 + 0.05 * (g - 0.5)
+    const fondo = 0.06 + 0.10 * f + 0.06 * g, alto = lim(fondo * (1 - su) + faccia * su)
+    const sporco = lim((n(fx, fy, 14, 7, 7) - 0.48) * 3), ruggine = P.caldo * lim((f * 0.5 + k * 0.6 - 0.42) * 2.4), luce = P.tono * (0.80 + 0.20 * strati + 0.12 * g + 0.10 * f + 0.10 * (sale - 0.5)) * (1 - 0.20 * sporco) * (0.80 + 0.20 * lim(bordo / 0.03))
+    for (let z = 0; z < 3; z++) { const pietra = ([127, 125, 120][z] * (1 - 0.5 * ruggine) + [140, 116, 90][z] * 0.5 * ruggine) * luce, malta = [84, 80, 74][z] * (0.70 + 0.35 * f + 0.2 * g); D[o + z] = Math.max(0, Math.min(255, malta * (1 - su) + pietra * su)) }
+    D[o + 3] = alto * 255
+  }
+  const t = new THREE.DataTexture(D, LX, LY, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t
+}
+
+const FONDO = 0.055 // metri fra il fondo dei giunti e la pietra che sporge di più
+const MURO_PRIMA = /* glsl */`
+varying vec3 vPmu; vec3 muStorta=vec3(0.); float muNeve=0., muSole=1.;
+float muh(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+float mun(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(muh(i),muh(i+vec3(1,0,0)),f.x),mix(muh(i+vec3(0,1,0)),muh(i+vec3(1,1,0)),f.x),f.y),mix(mix(muh(i+vec3(0,0,1)),muh(i+vec3(1,0,1)),f.x),mix(muh(i+vec3(0,1,1)),muh(i+vec3(1,1,1)),f.x),f.y),f.z); }`
+/** Le pietre hanno spessore: lo sguardo entra nei giunti, le facce prendono luce ognuna per conto suo, quella che sporge fa ombra alla vicina. Le lastre sopra (v oltre 20) sono pezzi veri e qui prendono solo la grana. */
+const MURO_COLORE = /* glsl */`
+{ vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition), gN=normalize(cross(q0,q1)), a=cross(q1,gN), b=cross(gN,q0); float det=dot(q0,a); vec2 u=vMapUv, d0=dFdx(u), d1=dFdy(u); det=abs(det)<1e-9?1e-9:det;
+  vec3 gu=(a*d0.x+b*d1.x)/det, gv=(a*d0.y+b*d1.y)/det, V=normalize(vViewPosition); float lon=length(vViewPosition), presso=1.-smoothstep(16.,30.,lon), vicino=1.-smoothstep(3.,8.,lon); bool lastra=u.y>20.;
+  vec4 t=vec4(.24,.23,.21,.5); float larga=mun(vPmu*.55), media=mun(vPmu*3.1+7.);
+  if(!lastra){
+    if(presso>.0){ float co=max(dot(gN,V),.16), passi=mix(22.,9.,co); vec3 W=(gN*dot(gN,V)-V)/co*${FONDO}*presso; vec2 giu=vec2(dot(gu,W),dot(gv,W))/passi; float s=1., h=textureGrad(map,u,d0,d1).a, hp=h, sp=1.;
+      for(int i=0;i<22;i++){ if(h>=s||float(i)>=passi) break; sp=s; hp=h; s-=1./passi; u+=giu; h=textureGrad(map,u,d0,d1).a; }
+      float x0=sp-hp, x1=h-s; u-=giu*(x0+x1>1e-5?clamp(x1/(x0+x1),0.,1.):0.); }
+    t=textureGrad(map,u,d0,d1); vec2 e=max(vec2(1./1024.,1./512.),.7*vec2(length(vec2(d0.x,d1.x)),length(vec2(d0.y,d1.y))));
+    float hx=textureGrad(map,u+vec2(e.x,0.),d0,d1).a-textureGrad(map,u-vec2(e.x,0.),d0,d1).a, hy=textureGrad(map,u+vec2(0.,e.y),d0,d1).a-textureGrad(map,u-vec2(0.,e.y),d0,d1).a;
+    muStorta=(gu*hx/(2.*e.x)+gv*hy/(2.*e.y))*${FONDO};
+    t.rgb*=mix(.34,1.,smoothstep(.10,.55,t.a)); // in fondo ai giunti arriva poca luce
+    #if NUM_DIR_LIGHTS > 0
+      if(presso>.0){ vec3 L=directionalLights[0].direction; float su=dot(gN,L); if(su>.03){ vec3 W=(L-gN*su)/max(su,.22)*${FONDO}; vec2 v=vec2(dot(gu,W),dot(gv,W)); float om=0.; for(int i=1;i<=7;i++){ float k=float(i)/7.*(1.-t.a); om=max(om,(textureGrad(map,u+v*k,d0,d1).a-t.a-k)*(1.2-float(i)/14.)); } muSole=1.-presso*smoothstep(.02,.16,om)*.9; } }
+    #endif
+  } else { float pezzo=muh(vec3(floor(u.y*.1),floor(u.y),3.)); t.rgb*=.80+.5*mun(vPmu*9.)*media+.25*larga; }
+  if(vicino>0.){ // da vicino la grana della pietra, che la mappa non può tenere
+    float g1=mun(vPmu*95.), g2=mun(vPmu*260.), g3=mun(vPmu*31.+4.); t.rgb*=1.+vicino*((g1-.5)*.34+(g2-.5)*.26+(g3-.5)*.20); vec3 dg=vec3(mun(vPmu*95.+vec3(.35,0.,0.))-g1,mun(vPmu*95.+vec3(0.,.35,0.))-g1,mun(vPmu*95.+vec3(0.,0.,.35))-g1); muStorta+=mat3(viewMatrix)*dg*vicino*.42; }
+  t.rgb*=mix(vec3(.80,.79,.78),vec3(1.12,1.10,1.06),larga)*(.90+.2*media); // le ripetizioni non si riconoscono più
+  float cola=smoothstep(.56,.82,mun(vec3(vPmu.xz*3.4,vPmu.y*.5)))*(lastra?0.:1.); t.rgb*=1.-.30*cola*smoothstep(.2,.7,larga); // l'acqua che cola dalla copertina
+  vec3 nW=normalize(inverseTransformDirection(normalize(gN-muStorta),viewMatrix)); if(!lastra) muNeve=smoothstep(.40,.68,nW.y+.30*(mun(vPmu*23.)-.5))*smoothstep(.44,.66,mun(vPmu*1.7+3.)*.65+media*.35)*(1.-smoothstep(26.,60.,lon)*.6);
+  else muNeve=smoothstep(.7,.95,nW.y)*smoothstep(.40,.56,mun(vPmu*5.3)*.6+media*.4);
+  diffuseColor.rgb*=t.rgb; }`
+function muraglia(m) {
+  const prima = m.onBeforeCompile
+  m.onBeforeCompile = (s, r) => {
+    prima?.call(m, s, r)
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPmu;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPmu=(modelMatrix*vec4(position,1.)).xyz;')
+    s.fragmentShader = s.fragmentShader.replace('void main() {', MURO_PRIMA + '\nvoid main() {').replace('#include <map_fragment>', MURO_COLORE)
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.84,.90),muNeve);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal-muStorta*(1.-.6*muNeve));')
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse*=muSole; reflectedLight.directSpecular*=muSole;')
+  }
+  m.customProgramCacheKey = () => 'muraglia'; return m
 }
 
 export function materialiStrade() {
   const foglioT = foglio(), pietra = sassi()
   return {
     via: granito(new THREE.MeshStandardMaterial({ map: foglioT, vertexColors: true, roughness: 0.86, envMapIntensity: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6, side: THREE.DoubleSide })),
-    muro: new THREE.MeshStandardMaterial({ map: pietra, vertexColors: true, roughness: 0.95, side: THREE.DoubleSide }),
+    muro: muraglia(new THREE.MeshStandardMaterial({ map: pietra, vertexColors: true, roughness: 0.92, side: THREE.DoubleSide })),
   }
 }
 
@@ -240,11 +294,23 @@ function una({ p, largo }, id, q, altra, aggancia) {
         const u0 = prima.lungo / 3.2, u1 = lungo / 3.2, py = y0[k - 1]
         const P = (j, d, dy) => { const [a, b] = su(j, s, m + d); return [a, (j === k ? y : py) + dy, b] }
         const Q = (a, b, c, d, va, vb, tinta = BIANCO, M = W) => M.quad(a, b, c, d, [u0, va], [u1, va], [u1, vb], [u0, vb], tinta)
+        // le lastre della copertina: pezzi veri da mezzo metro abbondante, ognuno col suo sbalzo, il filo smussato e la fuga
+        const lastre = (h0, h1, da, a, dietro) => {
+          const A0 = P(k - 1, da, h0), A1 = P(k, da, h1), B0 = P(k - 1, a, h0), B1 = P(k, a, h1), n = Math.max(1, Math.round(Math.hypot(A1[0] - A0[0], A1[2] - A0[2]) / 0.72)), tagli = Array.from({ length: n + 1 }, (_, i) => (i + (i && i < n ? 0.36 * (caso(k * 3.1 + i, id + s) - 0.5) : 0)) / n), L = Math.hypot(A1[0] - A0[0], A1[2] - A0[2]) || 1
+          for (let i = 0; i < n; i++) {
+            const c = caso(k * 7.3 + i, id * 5 + s), e = 0.007 / L, t0 = tagli[i] + e, t1 = tagli[i + 1] - e, esce = 0.03 * (c - 0.4), alza = 0.014 * (caso(c, 3) - 0.5), v = 40 + Math.floor(c * 50), K = SCURO.clone().multiplyScalar(0.84 + 0.36 * caso(c, 9)), larga = a - da
+            const X = (t, d, dy) => { const f = (d - da) / larga; return [0, 1, 2].map((q) => (A0[q] + (A1[q] - A0[q]) * t) * (1 - f) + (B0[q] + (B1[q] - B0[q]) * t) * f + (q === 1 ? dy + alza : 0)) }
+            const F = [[da - esce + 0.012, -0.085], [da - esce, -0.070], [da - esce + 0.002, 0.0], [da - esce + 0.018, 0.018], ...(dietro ? [[a - 0.015, 0.018], [a, 0.002], [a, -0.085]] : [[a, 0.024]])], uv = (t, j) => [(prima.lungo + (lungo - prima.lungo) * t) / 3.2, v + j * 0.06]
+            for (let j = 0; j + 1 < F.length; j++) W.quad(X(t0, ...F[j]), X(t1, ...F[j]), X(t1, ...F[j + 1]), X(t0, ...F[j + 1]), uv(t0, j), uv(t1, j), uv(t1, j + 1), uv(t0, j + 1), K)
+            const f0 = F[1], f1 = F[2], g0 = [a, F.at(-1)[1] > 0 ? -0.06 : -0.07], g1 = [a, 0.01]; for (const t of [t0, t1]) W.quad(X(t, ...f0), X(t, ...g0), X(t, ...g1), X(t, ...f1), [0, v], [larga / 3.2, v], [larga / 3.2, v + 0.06], [0, v + 0.06], K) // i fianchi, dentro la fuga
+            W.quad(X(t0, ...F[0]), X(t1, ...F[0]), X(t1, da + 0.09, -0.085), X(t0, da + 0.09, -0.085), uv(t0, 0), uv(t1, 0), uv(t1, 1), uv(t0, 1), K) // il sotto dello sbalzo
+          }
+        }
         if (t === 'valle') {
           const giu = [k - 1, k].map((j) => Math.max(-9, Math.min(-0.4, q.suolo(...su(j, s, m + 1.3)) - y0[j] - 0.5)))
           const cala = (j) => { let d = 0; while (d < 4 && tipo[j - d] === t && tipo[j + d] === t && ok[j - d] && ok[j + d]) d++; return 0.62 * Math.min(1, 0.12 + d * 0.22) }, H0 = cala(k - 1), H = cala(k) // in testa il parapetto scende e muore, non si interrompe
           Q(P(k - 1, 0.55, -0.2), P(k, 0.55, -0.2), P(k, 0.55, H), P(k - 1, 0.55, H0), 0, 0.5) // verso la strada
-          Q(P(k - 1, 0.5, H0), P(k, 0.5, H), P(k, 1.0, H), P(k - 1, 1.0, H0), 0.62, 0.94, SCURO) // la copertina
+          Q(P(k - 1, 0.55, H0 - 0.04), P(k, 0.55, H - 0.04), P(k, 1.0, H - 0.04), P(k - 1, 1.0, H0 - 0.04), 0.62, 0.94, SCURO); lastre(H0, H, 0.485, 1.035, true) // il letto di malta e la copertina
           W.quad(P(k - 1, 1.0, H0), P(k, 1.0, H), P(k, 1.0, giu[1]), P(k - 1, 1.0, giu[0]), [u0, H0 / 1.6], [u1, H / 1.6], [u1, giu[1] / 1.6], [u0, giu[0] / 1.6], BIANCO) // il muro di sostegno
           // il cuscino di neve sopra il parapetto
           const sp = (j) => 0.1 + 0.17 * (0.5 + 0.3 * Math.sin(j * 0.9 + id) + 0.2 * Math.sin(j * 2.3 + s)), c = [[0.52, 0], [0.57, 0.62], [0.7, 0.97], [0.85, 0.93], [0.98, 0.5], [1.03, 0]].map(([d, f]) => [P(k - 1, d, H0 - 0.02 + f * sp(k - 1)), P(k, d, H - 0.02 + f * sp(k))])
@@ -252,7 +318,7 @@ function una({ p, largo }, id, q, altra, aggancia) {
         } else if (t === 'monte') {
           const wh = [k - 1, k].map((j) => alzato(diff[j]))
           Q(P(k - 1, 0.66, -0.08), P(k, 0.66, -0.08), P(k, 0.88, wh[1]), P(k - 1, 0.88, wh[0]), 0, (wh[1] + 0.08) / 1.6)
-          Q(P(k - 1, 0.84, wh[0]), P(k, 0.84, wh[1]), P(k, 1.3, wh[1] + 0.05), P(k - 1, 1.3, wh[0] + 0.05), 0.02, 0.3, SCURO) // la copertina
+          Q(P(k - 1, 0.86, wh[0] - 0.04), P(k, 0.86, wh[1] - 0.04), P(k, 1.3, wh[1] + 0.05), P(k - 1, 1.3, wh[0] + 0.05), 0.02, 0.3, SCURO); lastre(wh[0], wh[1], 0.81, 1.12, false) // il letto di malta e la copertina
           A.quad(P(k - 1, 0.95, wh[0] + 0.03), P(k, 0.95, wh[1] + 0.03), P(k, 1.3, wh[1] + 0.12), P(k - 1, 1.3, wh[0] + 0.12), [0.8, u0], [0.8, u1], [0.95, u1], [0.95, u0], NEVE)
         }
         // alle estremità il muro si chiude

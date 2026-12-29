@@ -75,3 +75,32 @@ Scelti fra i file del tema: steccato, alberello, legnaia, lanterna, focolare. In
 
 - La prova ora misura i millisecondi: `costo-kalcher`, `costo-rinner`, `costo-tenne`, 40 fotogrammi interi in Ultra con la gente seduta; mediana (`ms`) e 90° percentile (`ms90`) in `misure.json`, accanto alle chiamate.
 - Aperto: la legnaia nel paese costa ancora il doppio di prima. Si decide coi millisecondi.
+
+## 29/12, giro 52408182538 guardato (codice 0182dc68 contro 158b1255)
+151 foto per versione, 0 nere, 0 errori: il programma nuovo dello steccato si compila. Immagine intera: triangoli +2,8% in media, chiamate 453 → 448. Voti proposti, quello vero lo dà la regia.
+
+| Pezzo | Prima | Dopo | Che cosa mancava nella foto |
+|---|---|---|---|
+| Steccato | 3,5 | 6,5 | fibre deboli a 50 cm, corteccia a macchie chiare |
+| Alberello | 5 | 6,5 | neve a lenzuolo, uguale su ogni ramo |
+| Legnaia | 4,5 | 7 | fianchi dei ceppi lisci |
+| Lanterna | 5,5 | 6 | macchia verdina dal bordo netto nel vetro, c'era già prima |
+| Focolare | 5 | 6 | braci spente chiare, sembravano cristalli rosa |
+
+Corretto dopo quelle foto (02b517e8, nel giro 52412081990): fibre e solchi dello steccato, neve a mucchietti, braci spente quasi nere, fiamma sotto la soglia della macchia. La causa della macchia è un'ipotesi: la conferma o la smentisce la foto.
+
+## 29/12, tavolo tondo e sedia (visti solo in anteprima, non in partita)
+- Tavolo: doghe di larice con vena, fili smussati e viti dentro il cerchio d'alluminio, al posto del disco bianco di un solo colore.
+- Sedia: montanti e nodi alternati, bordo arrotolato, tubo più tondo, al posto delle losanghe piatte.
+- Costo: sedia 5.056 triangoli, tavolo circa 3.250. Rinneralm 301.150 → 352.354 (a inizio tema 181.830), Edelweiss 216.307 → 241.909 (a inizio tema 191.315); 14 rifugi e capanna 2.560.161. Quasi tutto sparisce oltre 95 m. Se `costo-rinner` pesa, la prima cosa da ridurre è l'intreccio.
+
+## 29/12, fermo in attesa di Fabio
+- Fatto: steccato, alberello, legnaia, lanterna, focolare, banco, maniglie, pelli, tavolo tondo e sedia, tutto spinto.
+- Non visto in partita: correzioni dopo il giro 52408182538, banco, maniglie, pelli (nel giro 52412081990, partito e non guardato); tavolo e sedia non sono in nessun giro. Millisecondi non letti.
+- Prossimo passo: scaricare il giro 52412081990, guardare foto e tempi `costo-*`, alleggerire l'intreccio se il Rinneralm pesa, poi un giro nuovo per tavolo e sedia.
+
+## 29/12, muretto delle strade (chiesto da Fabio, non ancora visto in partita)
+- Prima: un pannello liscio con le pietre dipinte e la copertina a striscia. Ora: pietrame spaccato grigio incastrato, scaglie nei vuoti, 5,5 cm di profondità calcolata lungo lo sguardo, ombre fra le pietre, umido e neve sulle sporgenze; sopra, lastre vere di circa 70 cm che sporgono, con fughe e filo smussato.
+- `src/strade.js`: `sassi`, `muraglia`, `lastre`. Un programma grafico in più, compilato con glslang. Mappa 1024×512 con l'altezza nel quarto canale, circa 0,6 s al caricamento sul PC.
+- Costo in Node su 240 m di prova, muro dai due lati: 598 → 11.040 triangoli. Costo grafico della profondità: da misurare in partita (palina-50cm e palina-2m).
+- `strumenti/anteprima-muro.mjs`: vista e controllo del programma senza browser.
