@@ -1,5 +1,5 @@
 // La gente fra 8 e 60 metri, nel gioco vero e con la sua finitura (Ultra, 1920×1080): quanta ce n'è per fascia e con quale figura, e com'è.
-// PORTA=5410 USCITE=cartella node prove/spigolo-media-distanza.mjs prima|dopo [conta file costo]     (server acceso; CHROME, ANGOLO, LIVELLO come le altre)
+// PORTA=5410 USCITE=cartella node prove/spigolo-gente-media.mjs prima|dopo [conta file costo]     (server acceso; CHROME, ANGOLO, LIVELLO come le altre)
 //   conta  pista affollata, fila della seggiovia, terrazza, paese: persone nell'inquadratura per fascia di distanza e figura, più una foto → distanza-<versione>-<posto>.jpg
 //   file   le stesse quattro persone (sciatore, sciatrice, tavola, bambino) a 8, 15, 25, 40 e 60 metri, con ogni figura che il gioco può dare loro → distanza-<versione>-file.jpg (ritagli ingranditi)
 //   costo  50, 100 e 150 persone in vista: chiamate, triangoli, millesimi del processore (quelli della scheda qui valgono solo come confronto)
