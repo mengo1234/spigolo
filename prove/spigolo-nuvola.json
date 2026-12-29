@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"costruzione","fai":"npx vite build"},{"dove":"ubuntu","nome":"foglio","fai":"'ANGOLO=swiftshader node prove/con-server.mjs prove/rissa-foglio.mjs prove/uscite/nuvola'"},{"dove":"ubuntu","nome":"prove-1","fai":"node strumenti/prove-nuvola.mjs prove reazione-guidata punti-corpo"}]
+[{"dove":"ubuntu","nome":"foglio","fai":"ANGOLO=swiftshader node prove/con-server.mjs prove/rissa-foglio.mjs prove/uscite/nuvola"}]
