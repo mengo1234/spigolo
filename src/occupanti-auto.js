@@ -15,6 +15,7 @@ export const FRASI = {
   strattone: ['Ehi! Ma che fai?', 'Lasciami! La macchina è mia!'], aggrappa: ['No! Non scendo!', 'Mollami! Aiuto!'], mani: ['Va bene, va bene! Prendila!', 'Calma! Scendo, scendo!'],
   scende: ['Desidera?… Oh no, la mia auto!', 'Serve aiuto? Ehi, fermo!'], reagisce: ['Giù le mani!', 'Adesso ti faccio vedere io!'],
   scappa: ['Via, via!', 'Aiuto!'], protesta: ['Ma si vergogni!', 'Torni subito qui!', 'Ho visto la sua faccia!'], aiuta: ['Ti sei fatto male?', 'Vieni, ti tiro su!'], telefona: ['Pronto, carabinieri? Ci rubano l’auto!'],
+  riprende: ['Ridammi la macchina!', 'Scendi subito!', 'Apri! Apri questa portiera!', 'Fermo! È mia!'],
   resta: ['Mi faccia scendere!', 'Si fermi! Si fermi subito!', 'Ma dove mi porta?'], saluto: ['Sì? Dica.', 'Ha bisogno?', 'Attento alla portiera!'], riparte: ['Non ho tempo, scusi!'], ancora: ['Ancora lei! Questa volta no!', 'Quello è il ladro! Via!'],
 }
 export const frase = (che, n) => { const L = FRASI[che]; return L ? L[Math.floor(caso(n, 41) * L.length)] : '' }
@@ -28,8 +29,10 @@ export function aBordo({ seme, chi, cose = 0, s = 0, dietro = false, ladro = fal
   if (chi[1] > 0) uno('d', 20)
   if (dietro && !bimbo && (s * 5.31) % 1 > 0.62) { if (caso(seme, 30) < 0.30) uno('ds', 50); if (caso(seme, 31) < 0.30) uno('dd', 60) } // solo dietro ai vetri scuri: da fuori non si sapeva
   if (altri.filter((p) => p.fa === 'aiuta').length > 1) altri.at(-1).fa = 'telefona'
-  return { vuota: false, bimbo, guida: { tipo: g(uomo, 7, eta), come, cade: !eta && caso(seme, 9) < (come === 'mani' || come === 'scende' ? 0 : 0.62), seme: seme * 31 + 1 }, altri }
+  return { vuota: false, bimbo, guida: { tipo: g(uomo, 7, eta), come, cade: !eta && caso(seme, 9) < (come === 'mani' || come === 'scende' ? 0 : 0.85), dopo: dopo(seme, come, eta), seme: seme * 31 + 1 }, altri }
 }
+/** Buttato fuori, che cosa fa: quasi sempre prova a riprendersela, se no urla, telefona o scappa. */
+const dopo = (seme, come, eta) => { const r = caso(seme, 11); return eta ? 'telefona' : come === 'mani' ? 'scappa' : come === 'reagisce' ? 'riprende' : come === 'scende' ? (r < 0.4 ? 'riprende' : 'telefona') : r < 0.7 ? 'riprende' : r < 0.85 ? 'protesta' : 'scappa' }
 /** Il comando compare solo qui. Un'auto vuota è solo un'auto: il seggiolino vuoto non cambia niente. */
 export const rubabile = (B) => !!B && (B.vuota || !B.bimbo)
 /** Porte delle auto parcheggiate: qualcuna è rimasta accostata, qualcuna aperta, molte sono chiuse a chiave. */

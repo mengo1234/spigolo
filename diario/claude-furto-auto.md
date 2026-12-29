@@ -39,3 +39,13 @@ Si guida a sinistra e si tiene la destra, come in Italia (l'ha ricordato chi gio
 - Chi guida viene disegnato in modo semplice da lontano e come persona vera da circa 15 m: i vestiti possono cambiare in quel momento.
 - Un'auto rovinata fuma e si spegne, ma non prende fuoco.
 - **Non ancora visto in partita**: aspetto il primo giro Mac.
+
+## Dopo il giro Mac 52411085617 (visto in partita, col codice di prima)
+Bene: furto completo in 6 scene su 8, volante a sinistra, nessuna foto nera. La scena neve non è partita per il tempo; bimbo non c'era ancora.
+Difetti visti e corretti, **ma le correzioni non sono ancora state viste in partita**:
+- carrozzeria invisibile fino a 3-6 s: ora `GuidaAuto.pronti` aspetta la guardia dei materiali prima dello scambio;
+- auto e persone affondate nell'asfalto (`altezza` è il terreno scavato sotto la strada): ora `GuidaAuto.sopra` usa il profilo di `traffico.tratti`, anche per chi cammina (`pedone.rialzo`);
+- casco fuori dal tetto: posto `guido` più basso e reclinato.
+Richiesta di Fabio: chi è buttato a terra cerca quasi sempre di riprendersi l'auto (`dopo: 'riprende'`): la rincorre, urla, batte sul vetro, tira la portiera. Altri urlano, telefonano o scappano. Non riesce ancora a tirare fuori il giocatore e ripartire.
+Da fare: foto PC `strattone neve`, poi un solo giro `dopo`; nella prova sono già misurati `casco`, `affonda`, `sotto`.
+A codex (gente-paese.js:186): `coda(m.sp)` riassegna la fila e in partita dà «Cannot set properties of null (setting '1')», visto in tutte le scene del giro: `m.via` è null quando `m.sp` è già scritto; proposta `m.via ??= [this.sportello(m.sp, 2.6), this.sportello(m.sp, 2.6)]` prima di `m.via[1] = q`.
