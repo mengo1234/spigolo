@@ -236,7 +236,7 @@ const insegna = (testo, fondo, colore = '#f6f3ea', resto = {}) => ({ tipo: 'inse
 /** Quello che ogni scelta lascia sulla montagna: chi ci trovi, che cosa c'è scritto, che cosa è aperto e che cosa no. */
 export const TRACCE = [
   { quando: (T) => T.scelte.occhi === 1, chi: 'toni', pista: 'Saxner I', s: 640, lato: 13, cose: [insegna(['SCUOLA A ORECCHIO', 'chiedere di Toni'], '#7d1c17'), { tipo: 'panca', ds: 1.2, dl: 0.9 }], dice: [
-    { se: (x) => !!x.detto, va: 'ancora' }, ['toni', 'Fermo, non dirmi chi sei. Sci larghi, peso indietro, coscienza sporca. Sei Bomba.', { g: 'dito', u: 'sornione' }], ['bomba', 'Sei ancora arrabbiato con me?'], ['toni', 'Sì. Però adesso sto seduto qui, la gente mi scende davanti, e io sento le curve che grattano. Marta dice che la correggo meglio di prima.', { g: 'spiega', u: 'serio' }], ['bomba', 'Allora ho fatto bene.'], ['toni', 'Hai fatto quello che dovevo fare io. Non è la stessa cosa.', { g: 'nega', u: 'serio', p: 'primo' }], '>fine',
+    { se: (x) => !!x.detto, va: 'ancora' }, ['toni', 'Fermo, non dirmi chi sei. Sci larghi, peso indietro, coscienza sporca. Sei Bomba.', { g: 'dito', u: 'sornione' }], ['bomba', 'Sei ancora arrabbiato con me?'], ['toni', 'Sì. Però adesso sto fermo qui, la gente mi scende davanti, e io sento le curve che grattano. Marta dice che la correggo meglio di prima.', { g: 'spiega', u: 'serio' }], ['bomba', 'Allora ho fatto bene.'], ['toni', 'Hai fatto quello che dovevo fare io. Non è la stessa cosa.', { g: 'nega', u: 'serio', p: 'primo' }], '>fine',
     '#ancora', ['toni', 'Stamattina ne ho corretti nove. Uno mi ha chiesto dov’era il cane guida.', { g: 'ride', u: 'sornione' }], ['bomba', 'E tu?'], ['toni', 'Gli ho detto che il cane non ce l’ho. Ho Greta, che è più severa.', { g: 'annuisce', u: 'felice' }] ] },
   { quando: (T) => T.scelte.occhi === 0, chi: 'p1', pista: 'Saxner I', s: 640, lato: 13, cose: [insegna(['SCUOLA SCI · TONI', 'oggi lezione'], '#7d1c17'), { tipo: 'stampelle', ds: 0.9, dl: 0.5 }, { tipo: 'panca', ds: 2, dl: 1.6 }], dice: [
     { se: (x) => !!x.detto, va: 'ancora' }, ['p1', 'Ciao, Bomba. No, non è niente: tre settimane di stampelle. C’era una rete arrotolata a bordo pista.', { g: 'calma', u: 'serio' }], ['bomba', 'E Toni che cosa ti aveva detto?'], ['p1', 'Via libera.', { g: 'spalle', u: 'triste', p: 'primo' }], '>fine',
@@ -273,7 +273,7 @@ export const TRACCE = [
 
 /** Quello che si dice in giro: una voce per ogni scelta fatta. La dicono i passanti, quando ti fermi. */
 export const VOCI = [
-  { non: ['p1', 'p4'], quando: (s) => s.occhi === 1, dice: 'Hai sentito del maestro Toni? Fa lezione da seduto. A mio cognato ha corretto una curva dandogli le spalle.' },
+  { non: ['p1', 'p4'], quando: (s) => s.occhi === 1, dice: 'Hai sentito del maestro Toni? Fa lezione da fermo. A mio cognato ha corretto una curva dandogli le spalle.' },
   { non: ['p1', 'p4'], quando: (s) => s.occhi === 0, dice: 'Il maestro Toni ieri ha salutato la mia ombra. Due volte. Secondo me è solo stanco.' },
   { non: ['p4', 'p5'], quando: (s) => s.gara === 1, dice: 'Sport Volpe ha chiuso. Era antipatico, per carità. Ma adesso per un paio di lacci devo scendere a Vipiteno.' },
   { non: ['p4', 'p5'], quando: (s) => s.gara === 0, dice: 'Domenica avevo messo dieci euro su di te. Non dico niente. Dieci euro.' },
