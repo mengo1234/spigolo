@@ -2,18 +2,19 @@
 // pista: sciatore, sciatrice 43, snowboarder e un bambino, fermi e in curva, col corpo vero a 10 m, 2 m e 50 cm (inquadratura) e la sagoma leggera. teste: visi, cappelli, spalle e gomiti. sala: divisa, cameriera, cameriere e ospiti seduti.
 // Stessa posa e stessa camera nelle due versioni. In USCITE/figure/<versione>-<nome>.jpg; confronto con strumenti a parte.
 import puppeteer from 'puppeteer-core'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
 import { join } from 'node:path'
 const [versione, ...parti] = process.argv.slice(2), E = process.env, DOVE = join(E.USCITE ?? 'prove/uscite', 'figure'); mkdirSync(DOVE, { recursive: true })
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] }), errori = []
-const pagina = async (nome) => {
+const pagina = async (nome, porta = E.PORTA ?? 5410) => {
   const p = await b.newPage(); await p.setViewport({ width: 720, height: 800 }); p.setDefaultTimeout(240000)
   p.on('pageerror', (e) => errori.push(e.message)); p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && errori.push(m.text().slice(0, 400)))
   await p.evaluateOnNewDocument(() => { window.__gente = 'ultra'; let s = 127; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647 })
   await p.exposeFunction('salva', (n, foto) => { writeFileSync(join(DOVE, `${versione}-${n}.jpg`), Buffer.from(foto, 'base64')); console.log(versione, n) })
-  await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/prove/${nome}.html`); await p.waitForFunction('window.pronto'); return p
+  await p.goto(`http://127.0.0.1:${porta}/prove/${nome}.html`); await p.waitForFunction('window.pronto'); return p
 }
-const ORA = ['ms'] // senza argomenti (i giri sui Mac) solo quello che si sta rifacendo; vuoto = tutto
+const ORA = ['alzate', 'ms'] // senza argomenti (i giri sui Mac) solo quello che si sta rifacendo; vuoto = tutto
 const vuole = (n) => parti.length ? parti.includes(n) : !ORA.length || ORA.includes(n)
 try {
   if (vuole('pista')) await (await pagina('gente')).evaluate(async () => {
@@ -97,19 +98,43 @@ try {
     }
   }, LANA)
   // il protagonista e il maestro, con la loro tuta: spalle e gomiti nelle stesse pose, e il braccio che sale e si piega
-  // quanto costano: venti persone in posa davanti alla camera, tempo di un quadro con la scheda svuotata, e quanto ci mette la sartoria
-  if (vuole('ms')) await (await pagina('persone-studio')).evaluate(async () => {
-    const { K } = ST, { Corpo } = await import('/src/movimenti.js'), T = ['sciatrice', 'sciatore', 'cameriera', 'cameriere', 'piumino', 'nonno'], cuce = [], gl = ST.r.getContext(), px = new Uint8Array(4), G = []; ST.pulisci()
-    for (let i = 0; i < 20; i++) { const t = performance.now(), q = ST.aggiungi(T[i % 6], 40 + i, (i % 5 - 2) * .8, -(i / 5 | 0) * .9, 0); cuce.push(performance.now() - t); const c = new Corpo(q.posa, i); c.x = (i % 5 - 2) * .8; c.z = -(i / 5 | 0) * .9; c.suolo = () => 0; G.push([c, q]) }
-    const quadri = [], conti = []; let tri = 0; for (let k = 0; k < 330; k++) { const t0 = performance.now(); K.aria(k / 60, 0, 0, 0); for (const [c, q] of G) { c.riposo(); c.quadro(1 / 60, q.riga) } const t1 = performance.now(); tri = ST.scatta([0, 1, -1], 10, 5, .1, 45); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (k > 29) { conti.push(t1 - t0); quadri.push(performance.now() - t1) } }
-    const mezzo = (L) => +L.sort((a, b) => a - b)[L.length >> 1].toFixed(2), alto = (L) => +L.sort((a, b) => a - b)[L.length * .95 | 0].toFixed(2); // pezzo per pezzo, a turni nella stessa pagina: ogni riga è lo stesso quadro senza una cosa sola, tre volte; «punti» è il quadro minuscolo, dove restano solo i conti dei vertici
-    const m = ST.gente[0].o.material, d = ST.gente[0].o.customDepthMaterial; let via = 0; for (const x of [m, d]) { const b = x.onBeforeCompile, k = x.customProgramCacheKey(); x.onBeforeCompile = (s, r) => { b.call(x, s, r); if (via & 1) s.vertexShader = s.vertexShader.replace(/\n[^\n]*giraSpalla\(a, b, c, n, t, nn\);/, ''); if (via & 2) s.vertexShader = s.vertexShader.replace(/\n[^\n]*saleCapo\(a, b, c, strato, t\);/, '') }; x.customProgramCacheKey = () => k + via }
-    const veri = ST.gente.map((q) => q.o.geometry), rifa = (f) => ST.gente.map((q) => K.cuci([f({ ...q.spec, riga: q.riga })], 0)); globalThis.STOFFA_PRIMA = true; const pesi = rifa((q) => q); globalThis.STOFFA_PRIMA = false; const calvi = rifa((q) => ({ ...q, capi: q.capi.filter((c) => ![K.POSTO.capelli, K.POSTO.barba].includes(c.posto)) })), lisci = rifa((q) => ({ ...q, forma: { donna: q.forma.donna, bambino: 0, robusto: 0 } }))
-    const con = (o) => rifa((q) => ({ ...q, forma: { ...q.forma, ...o } }))
-    const w = innerWidth, h = innerHeight, casi = { tutto: [0, veri], senzaSpalla: [3, veri], senzaCapelli: [0, calvi], formaMedia: [0, lisci], magri: [0, con({ robusto: 0 })], giovani: [0, con({ vecchio: 0, cala: 0 })], figuraMedia: [0, con({ petto: .5, vita: .5, fianchi: .3, sedere: .45, pancia: 0 })], spalleMedie: [0, con({ spalle: 0 })], chiomaPiatta: [0, con({ volume: 0 })], visiMedi: [0, con({ mandibola: 0, guance: 0, fronte: 0, naso: 0, mento: 0 })], ancora: [0, veri], punti: [0, veri, 1], puntiSenzaSpalla: [3, veri, 1], puntiPesiPrima: [3, pesi, 1] }, tempi = {}
-    for (let g = 0; g < 3; g++) for (const [n, [v, L, piccolo]] of Object.entries(casi)) { if (v !== via) { via = v; m.needsUpdate = d.needsUpdate = true } ST.gente.forEach((q, i) => { q.o.geometry = L[i] }); ST.r.setSize(piccolo ? 32 : w, piccolo ? 32 : h, false); const T = []; for (let k = 0; k < 45; k++) { const t1 = performance.now(); ST.scatta([0, 1, -1], 10, 5, .1, 45); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (k > 9) T.push(performance.now() - t1) } (tempi[n] ??= []).push(mezzo(T)) }
-    ST.r.setSize(w, h, false); await window.salva('ms', btoa(JSON.stringify({ tempi, persone: 20, triangoli: tri, terzi: [0, 1, 2].map((t) => mezzo(quadri.slice(t * 100, t * 100 + 100))), quadro: [mezzo(quadri), alto(quadri)], pose: [mezzo(conti), alto(conti)], cucire: [mezzo(cuce), alto(cuce)] })))
-  })
+  // quanto costano: venti persone vicine, tempo di un quadro con la scheda svuotata. Sui Mac main sta in prima/: qui si alternano le due versioni, A/B tre volte nello stesso giro.
+  // Poi una cosa alla volta, ognuna fra due misure di «tutto»; le forme si cuciono e si buttano subito, se no la memoria del Mac finisce e il giro dura un'ora.
+  const VENTI = async (casi) => {
+    const { K } = ST, { Corpo } = await import('/src/movimenti.js'), T = ['sciatrice', 'sciatore', 'cameriera', 'cameriere', 'piumino', 'nonno'], gl = ST.r.getContext(), px = new Uint8Array(4), G = []; ST.pulisci()
+    for (let i = 0; i < 20; i++) { const x = (i % 5 - 2) * .8, z = -(i / 5 | 0) * .9, q = ST.aggiungi(T[i % 6], 40 + i, x, z, 0), c = new Corpo(q.posa, i); c.x = x; c.z = z; c.suolo = () => 0; G.push([c, q]) }
+    for (let k = 0; k < 60; k++) { K.aria(k / 60, 0, 0, 0); for (const [c, q] of G) { c.riposo(); c.quadro(1 / 60, q.riga) } }
+    const mezzo = (L) => +L.sort((a, b) => a - b)[L.length >> 1].toFixed(2), giro = (n = 70) => { const L = []; for (let k = 0; k < n; k++) { const t = performance.now(); ST.scatta([0, 1, -1], 10, 5, .1, 45); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (k > 9) L.push(performance.now() - t) } return mezzo(L) }
+    if (!casi) return [giro(), giro(), giro()]
+    const m = ST.gente[0].o.material, d = ST.gente[0].o.customDepthMaterial, veri = ST.gente.map((q) => q.o.geometry), uscite = {}; let via = 0
+    for (const x of [m, d]) { const b = x.onBeforeCompile, k = x.customProgramCacheKey(); x.onBeforeCompile = (s, r) => { b.call(x, s, r); if (via) s.vertexShader = s.vertexShader.replace(/\n[^\n]*giraSpalla\(a, b, c, n, t, nn\);/, '').replace(/\n[^\n]*saleCapo\(a, b, c, strato, t\);/, '') }; x.customProgramCacheKey = () => k + via }
+    const con = (o, chi = () => true) => [(q) => chi(q) ? { ...q, forma: { ...q.forma, ...o } } : q], senza = (...n) => [(q) => ({ ...q, capi: q.capi.filter((c) => !n.some((p) => c.posto === K.POSTO[p])) })], donna = (q) => q.forma.donna > 0, uomo = (q) => !q.forma.donna, F = { petto: .5, vita: .5, fianchi: .3, sedere: .45, pancia: 0 }
+    const prove = { senzaSpalla: null, senzaCapelli: senza('capelli', 'barba'), figuraMedia: con(F), soloDonneMedie: con(F, donna), soloUominiMedi: con(F, uomo), petto: con({ petto: .5 }, donna), vita: con({ vita: .5 }, donna), fianchi: con({ fianchi: .3 }, donna), sedere: con({ sedere: .45 }, donna), pancia: con({ pancia: 0 }), magri: con({ robusto: 0 }), spalle: con({ spalle: 0 }) }
+    const mette = (L) => ST.gente.forEach((q, i) => { q.o.geometry = L[i] }), spalla = (v) => { via = v; m.needsUpdate = d.needsUpdate = true }
+    for (const n of casi) { const f = prove[n], L = f && ST.gente.map((q) => K.cuci([f[0]({ ...q.spec, riga: q.riga })], 0)), R = uscite[n] = { tutto: [], cosi: [] }; for (let g = 0; g < 3; g++) { mette(veri); spalla(0); R.tutto.push(giro(40)); if (L) mette(L); else spalla(1); R.cosi.push(giro(40)) } mette(veri); spalla(0); if (L) for (const g of L) g.dispose() }
+    return uscite
+  }
+  if (vuole('ms') && versione === 'dopo') {
+    const scrivi = (n, o) => { writeFileSync(join(DOVE, n + '.json'), JSON.stringify(o)); console.log(n, JSON.stringify(o)) }, qui = +(E.PORTA ?? 5410); let altro
+    if (existsSync('prima/prove/persone-studio.html')) {
+      altro = spawn('node', ['node_modules/vite/bin/vite.js', '--port', String(qui + 1), '--strictPort'], { cwd: 'prima', stdio: 'ignore' }); for (let i = 0; i < 60; i++) { if (await fetch(`http://127.0.0.1:${qui + 1}/`).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 1000)) }
+      const T = { main: [], ramo: [] }; for (let g = 0; g < 4; g++) for (const [n, porta] of [['main', qui + 1], ['ramo', qui]]) { const p = await pagina('persone-studio', porta); T[n].push(await p.evaluate(VENTI)); await p.close() } scrivi('ms-aba', T); altro.kill()
+    }
+    const U = {}; for (const tre of [['figuraMedia', 'soloDonneMedie', 'soloUominiMedi'], ['petto', 'vita', 'fianchi'], ['sedere', 'pancia', 'senzaCapelli'], ['senzaSpalla', 'magri', 'spalle']]) { const p = await pagina('persone-studio'); Object.assign(U, await p.evaluate(VENTI, tre)); await p.close() } scrivi('ms-pezzi', U)
+  }
+  // braccia alzate di fronte e da dietro, con la giacca e con la camicia; l'ultima è l'esultanza vera del gioco. Poi la gonna della cameriera 13 e le conserte del piumino
+  if (vuole('alzate')) await (await pagina('persone-studio')).evaluate(async (prendi) => {
+    const { K } = ST, lana = await (0, eval)(prendi), { Corpo, AZIONI } = await import('/src/movimenti.js'), foto = async (n, y, az, d, campo) => { ST.scatta([0, y, 0], az, d, .06, campo); await window.salva(n, ST.r.domElement.toDataURL('image/jpeg', .93).split(',')[1]) }, viste = [['fronte', 8], ['dietro', 172], ['trequarti', 45]]
+    for (const [nome, tipo, seme] of [['giacca', 'sciatore', 6], ['giacca-donna', 'sciatrice', 14], ['camicia', 'tirolese', 2], ['camicia-gilet', 'cameriere', 1], ['camicia-donna', 'cameriera', 13]]) {
+      ST.pulisci(); const q = ST.aggiungi(tipo, seme), P = q.posa, l = (P.L.braccio + P.L.avambraccio) * .985
+      for (const g of [90, 135, 180]) { P.azzera(); P.avanti(); for (const [L, s] of [['L', 1], ['R', -1]]) { const a = P.M[L].braccio * 3, r = g / 57.2958; P.mano(L, P.P[a] + s * Math.sin(r) * l, P.P[a + 1] - Math.cos(r) * l, P.P[a + 2] + .1 * l, s * .2, -.5, -1) } P.avanti(); P.scrivi(q.riga); const D = lana(q); for (const [v, az] of viste) await foto(`alzate-${nome}-${g}-${v}`, 1.42 * q.spec.scala, az, 2.1, 38); if (D) ST.s.remove(D) }
+      const c = new Corpo(P, seme); c.suolo = () => 0; for (let i = 0; i <= 150; i++) { K.aria(i / 60, 0, 0, 0); AZIONI.accoglie(c, i / 60, { fa: 'acclama' }); c.quadro(1 / 60, q.riga) } const D = lana(q); for (const [v, az] of viste) await foto(`alzate-${nome}-esulta-${v}`, 1.42 * q.spec.scala, az, 2.1, 38); if (D) ST.s.remove(D)
+    }
+    for (const [nome, tipo, seme, mani] of [['cameriera-13', 'cameriera', 13, undefined], ['cameriera-3', 'cameriera', 3, 'tasche'], ['piumino-6', 'piumino', 6, 'conserte']]) {
+      ST.pulisci(); const q = ST.aggiungi(tipo, seme), c = new Corpo(q.posa, seme); c.suolo = () => 0; for (let i = 0; i <= 180; i++) { K.aria(i / 60, 0, 0, 0); AZIONI.sta(c, 60 + i / 60, { mani, libere: true, bicchiere: -1, b: 0 }); c.quadro(1 / 60, q.riga) } const D = lana(q)
+      for (const [v, az] of [['fronte', 5], ['lato', 90], ['dietro', 175]]) await foto(`gonna-${nome}-${v}`, 1.02 * q.spec.scala, az, 2.2, 46); if (D) ST.s.remove(D)
+    }
+  }, LANA)
   if (vuole('tu')) await (await pagina('persone-studio')).evaluate(async () => {
     const { THREE: T } = ST; (await import('/src/qualita.js')).metti('ultra'); const { Sciatore, posaIdeale } = await import('/src/sciatore.js'); ST.pulisci()
     const due = (a, b, c = a, d = b) => ({ sopraS: a.map((v, i) => i ? v : -v), sottoS: b.map((v, i) => i ? v : -v), sopraD: c, sottoD: d }), misto = (a, b, k) => Object.fromEntries(Object.keys(a).map((n) => [n, a[n].map((v, i) => v + (b[n][i] - v) * k)]))
