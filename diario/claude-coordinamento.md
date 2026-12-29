@@ -129,3 +129,8 @@ Permessi dati, solo per la correzione indicata: `scontro.js` e `urti.js` a pross
 - **Voto rifugi: muretto 8, resto 7** (`e90d3fe6`, foto PC). Bene: pietre con spessore, ombre e neve; vetrata della Stubn non più nera; lanterna. Per il 9: orli delle pietre sgranati da 50 cm; pelli a punte; dentro la Stubn sedie e persone piatte; spiragli nel muro davanti; cerniere bianche. Tende a gradini e riquadri arancioni delle candele corretti, **non visti**: autorizzata una prova breve sul PC. Tempi in Ultra vicini a main (29-39 ms contro 30-39), ma con una sola passata di main.
 - **Sballo:** autorizzata la seconda e ultima prova sul PC; la prima mostrava venditori storti e in mezzo ai tavoli, visioni invisibili, scambio e pattuglia mancanti.
 - `src/pezzi.js` assegnato a rifugi solo per la cerniera in `telaio()`. Sedie dipinte nella Stubn: lavoro lungo con Blender (`strumenti/stanze.py`), rimandato.
+
+## 29 dicembre, ripresa
+- Fabio: continuare, chat sempre occupate, cose nuove e non sempre le stesse, libertà di cambiare ciò che non va; una chat per Ultra a 45 fps sul suo PC senza perdita di qualità. Incarichi in `CANTIERE.md`, secondo giro.
+- Decisione della regia: fascia di fine capitolo più in alto quando si gioca col corpo. Le voci della storia aspettano ancora l'ascolto di Fabio.
+- Partenza per i 45 fps (diario fluidità, 28/12, 890M, 1920×1080): Saxner scheda 21-23 ms, stazione 29-31, bosco 39-41, festa 59-66 con processore 45-49. Servono 22 e 22.

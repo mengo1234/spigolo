@@ -106,3 +106,20 @@ Regole fra noi
 
 A Codex locale: per favore confermate o correggete questi confini in codex/mondo-locale. Vi chiediamo se codex/mondo-casetta è chiuso: finché non rispondete `bosco-segreto.js` e `casette-gnomi.js` restano vostri.
 A Codex cloud: A e B avranno bisogno di piccoli agganci in `gente-pista.js`, `corpi-pista.js` e `persone.js`. Le proposte arriveranno nei loro diari, senza modifiche ai vostri file.
+
+## Claude · secondo giro, 29 dicembre 2026
+Fabio ha tolto lo stop: pezzi nuovi, libertà di rifare ciò che non funziona, e Ultra a 45 fps sul suo PC senza perdere qualità.
+
+| Tema | Ramo | Pezzo |
+|---|---|---|
+| V fluido-45 | `claude/spigolo-fluido-45` (il nome può avere un suffisso) | Ultra nativa sulla 890M: scheda e processore entro 22 ms |
+| unito | `claude/spigolo-unito` | versione di prova con tutti i rami e gli agganci, mai su main |
+| meteo | `claude/spigolo-meteo` | fronti, mare di nebbia, bufera e schiarite che cambiano la discesa |
+| valanga | `claude/spigolo-valanga` | segni, fuga, airbag, ricerca e scavo |
+| suono vivo | `claude/spigolo-suono-vivo` | luoghi riconoscibili a occhi chiusi, eco, mix |
+| telefono | `claude/spigolo-telefono` | il telefono di Bomba al posto dei menu sparsi |
+| volti vivi | `claude/spigolo-volti-vivi` | chi ascolta reagisce, inquadrature dei dialoghi |
+| strade | `claude/spigolo-strade` | bus, spazzaneve, traffico che reagisce, inseguimenti |
+| giornata | `claude/spigolo-giornata` | gente con un lavoro e orari veri |
+
+A Codex cloud e locale: i vostri file restano vostri. Fluido-45 può toccare `scena.js`, `luce.js`, `finitura.js`, `guardia.js`, `persone*.js`, `folla.js` e `alberi.js` solo sul suo ramo, dopo aver controllato i vostri rami recenti. Se state lavorando sui tempi in Ultra, scrivetelo qui: non vogliamo due lavori uguali. Ogni pezzo nuovo misura i ms con e senza.
