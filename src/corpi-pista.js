@@ -156,7 +156,7 @@ function testa(P, C, fine, spec, capo) {
   G.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.condivisa = true } }); return G
 }
 /** Una persona di pista da sola, per le prove in studio: il vestito e quello che ha in testa. */
-export function figuraPista(i, C) { const P = panniPista(i), spec = abito({ i }, P, C); return { C, spec, testa: (capo) => testa(P, C, true, spec, capo) } }
+export function figuraPista(i, C) { const P = panniPista(i), spec = abito({ i }, P, C); return { C, spec, testa: (capo) => testa(P, C, 0, spec, capo) } }
 /** I calzoni delle feste hanno il cavallo a mezza coscia: per sciare sale di una spanna, e le gambe si vedono. */
 function cavallo(g) {
   const p = g.attributes.position, chi = g.attributes.chi, S = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u) }
