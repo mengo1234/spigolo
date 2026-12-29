@@ -49,7 +49,8 @@ def dove_barba(p):
     if barba.get('solo')=='pizzo': k&=(d<88)&(y>404)
     return k
 bu=np.zeros(len(V))
-if barba: bu=np.mean([dove_barba(uvv+o) for o in off*.7],0)*Vk; bu[~est]=0; cu=np.maximum(cu,bu*barba.get('ombra',.42))
+rasa=bool(barba) and barba.get('mento',.009)<.009 # la barba di pochi giorni: tanti peli fini, con un verso, che sfumano sulle guance
+if barba: bu=np.mean([dove_barba(uvv+o) for o in off*(1.5 if rasa else .7)],0)*Vk; bu[~est]=0; cu=np.maximum(cu,bu*barba.get('ombra',.42))
 key=np.c_[F.ravel(),np.round(fu.reshape(-1,2)*8192)].astype(np.int64); _,pr,inv=np.unique(key,axis=0,return_index=True,return_inverse=True); vv=F.ravel()[pr]; uv=fu.reshape(-1,2)[pr]
 f=inv.reshape(-1,3); yb=V[F].mean(1); soc=(G['eye_sockets']>.5).astype(float); boc=(G['mouth_sock']>.5).astype(float)
 pezzo('pelle',V[vv],N[vv],np.c_[uv[:,0],uv[:,1]],f,np.c_[ao[vv],cu[vv],soc[vv],boc[vv]],da=vv)
@@ -122,10 +123,12 @@ for sg in (1,-1):
     R=np.einsum('ni,nij->nj',b,V[f[i]]); NR=uni(np.einsum('ni,nij->nj',b,N[f[i]])); da=f[i][np.arange(n),b.argmax(1)]; t_=tt_[j]; giu_=(uvp[:,1]-cc_[j,1])/np.maximum(cc_[j,2],.5); d=np.c_[sg*np.interp(t_,[0,.12,.35,.7,1],[.25,.6,1,1,1]),np.interp(t_,[0,.12,.35,.7,1],[1.,.75,.30,-.30,-.62])+giu_*np.interp(t_,[0,.3,1],[.1,.42,.25]),np.zeros(n)]+r.normal(0,.13,(n,3)); d=uni(d-NR*(d*NR).sum(1,keepdims=True)); L=ci['peli']*np.interp(t_,[0,.2,.7,1],[.75,1,.9,.6])*r.uniform(.75,1.15,n)
     q=4; t=np.linspace(0,1,q)[None,:,None]; P=(R-NR*.0002)[:,None]+L[:,None,None]*(d[:,None]*t+NR[:,None]*(.16*t-.12*t**2)); NN=np.broadcast_to(NR[:,None],P.shape); strisce('ciglio',P,np.broadcast_to(r.uniform(.4,.95,n)[:,None],(n,q)),NN,np.clip(L*.26,.0014,.0023)*r.uniform(.8,1.2,n),r.choice([1,2,2,3],n).astype(float),np.clip(r.uniform(.8,1,n),0,1),np.c_[r.random(n)*.6,r.random(n)*.6],.4,.5,da)
 if barba: # peli corti: dal punto dove crescono scendono e si aprono, quelli dei baffi vanno verso gli angoli della bocca
-    f=T[(bu[T].min(1)>.05)&Mt[T].all(1)]; a=np.linalg.norm(np.cross(V[f[:,1]]-V[f[:,0]],V[f[:,2]]-V[f[:,0]]),axis=1); n=barba.get('n',1300); i=r.choice(len(f),n*2,p=a/a.sum()); b=r.dirichlet((1,1,1),n*2); de=np.einsum('ni,ni->n',b,bu[f[i]]); uvp=np.einsum('ni,nij->nj',b,uvv[f[i]]); ok=r.random(n*2)<np.clip(de*1.2,0,1); i,b,de,uvp=[q[ok][:n] for q in (i,b,de,uvp)]; n=len(i)
+    f=T[(bu[T].min(1)>.05)&Mt[T].all(1)]; a=np.linalg.norm(np.cross(V[f[:,1]]-V[f[:,0]],V[f[:,2]]-V[f[:,0]]),axis=1); n=barba.get('n',1300); z=5 if rasa else 2; i=r.choice(len(f),n*z,p=a/a.sum()); b=r.dirichlet((1,1,1),n*z); de=np.einsum('ni,ni->n',b,bu[f[i]]); uvp=np.einsum('ni,nij->nj',b,uvv[f[i]]); fitta=np.clip(de*1.2,0,1); dx=abs(uvp[:,0]-549)
+    if rasa: fitta=fitta**1.6*np.clip(.42+.58*np.maximum(np.exp(-(dx/95)**2)*(uvp[:,1]>455),(uvp[:,1]<436)&(dx<78))+.30*np.clip((uvp[:,1]-470)/60,0,1),0,1) # più fitti su mento e baffi, radi sulla guancia
+    ok=r.random(n*z)<fitta; i,b,de,uvp=[q[ok][:n] for q in (i,b,de,uvp)]; n=len(i)
     R=np.einsum('ni,nij->nj',b,V[f[i]]); NR=uni(np.einsum('ni,nij->nj',b,N[f[i]])); da=f[i][np.arange(n),b.argmax(1)]; dx=abs(uvp[:,0]-549); baf=(uvp[:,1]<436)&(dx<78); mt=np.exp(-(dx/75)**2)*(uvp[:,1]>465)
-    L=np.where(baf,barba.get('baffi',.008),barba.get('guance',.006)*(1-mt)+barba.get('mento',.009)*mt)*r.uniform(.7,1.15,n)*np.clip(.4+.65*de,0,1); s=np.sign(R[:,0]); d=np.c_[np.where(baf,s*np.clip(dx/25,.15,1)*1.0,s*.18),np.where(baf,-.75,-.95),np.where(baf,.05,.10+.25*mt)]+r.normal(0,barba.get('disordine',.16),(n,3)); d=uni(d-NR*(d*NR).sum(1,keepdims=True)); al=barba.get('su',.35)
-    q=5; t=np.linspace(0,1,q)[None,:,None]; P=(R-NR*.0004)[:,None]+L[:,None,None]*(d[:,None]*t+NR[:,None]*(al*t-.25*al*t**2)+g*(.16*t**2)); P,j=ciuffi(P,max(10,n//4),.35); NN=np.broadcast_to(NR[:,None],P.shape); ro=r.normal(0,.35,n)[:,None,None]; T_=uni(np.gradient(P,axis=1)); NN=uni(NN*np.cos(ro)+uni(np.cross(T_,NN))*np.sin(ro)); lar=np.clip(L*.42,.0016,.0065)*r.uniform(.8,1.2,n)
+    L=np.where(baf,barba.get('baffi',.008),barba.get('guance',.006)*(1-mt)+barba.get('mento',.009)*mt)*r.uniform(.7,1.15,n)*np.clip(.4+.65*de,0,1); s=np.sign(R[:,0]); d=np.c_[np.where(baf,s*np.clip(dx/25,.15,1)*1.0,s*.18),np.where(baf,-.75,-.95),np.where(baf,.05,.10+.25*mt)-np.where(baf|(mt>.3),0,.35 if rasa else 0)]+r.normal(0,barba.get('disordine',.13 if rasa else .16),(n,3)); d=uni(d-NR*(d*NR).sum(1,keepdims=True)); al=barba.get('su',.22 if rasa else .35)
+    q=3 if rasa else 5; t=np.linspace(0,1,q)[None,:,None]; P=(R-NR*.0004)[:,None]+L[:,None,None]*(d[:,None]*t+NR[:,None]*(al*t-.25*al*t**2)+g*(.16*t**2)); P,j=ciuffi(P,max(10,n//4),.12 if rasa else .35); NN=np.broadcast_to(NR[:,None],P.shape); ro=r.normal(0,.35,n)[:,None,None]; T_=uni(np.gradient(P,axis=1)); NN=uni(NN*np.cos(ro)+uni(np.cross(T_,NN))*np.sin(ro)); lar=np.clip(L*.42,.0016,.0065)*r.uniform(.8,1.2,n)
     strisce('barba',P,np.broadcast_to(r.uniform(.15,.95,n)[:,None],(n,q)),NN,lar,r.choice([1,2,2,3],n).astype(float),np.clip(r.uniform(.8,1,n),0,1),np.c_[r.random(n),r.random(n)[j%n]],.5,.45,da)
 for a in pelo['mani']: fai(*a)
 np.savez(f"fatti/{J['nome']}.npz",base=C0,palpebre=ap(V)/ap(gnm.V0)*1.04,**CRUDI)
