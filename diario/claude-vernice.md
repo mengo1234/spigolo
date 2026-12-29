@@ -43,3 +43,8 @@ Manca: auto, reti e vetri dei mezzi non si sporcano; il tempo della scheda grafi
 - Getto raccolto e spezzato in gocce con la coda sottile. Macchie addosso: orlo irregolare, dita corte, tre colature che escono dalla macchia e scavalcano tasche e cerniere, colore che scurisce asciugando. Visto nello studio, non ancora in partita.
 - Compilazione su Windows, un giro solo, prima dell'ultimo ritocco: 78,2 s senza, 82,8 s con.
 - A metà: arma vera in mano e scia in discesa in partita (giro Mac 52614079403), millisecondi della scheda sul PC, vernice su auto, reti e vetri.
+
+## 29 dicembre, notte: fascia unica sul muro
+- src/vernice-fascia.js: i colpi vicini del getto fanno una fascia sola (bordo solo fuori, spessore che cambia, colature rade di lunghezza diversa). Addosso: una colatura lunga e due corte, che serpeggiano e scansano pieghe e cerniere. Visto nello studio.
+- Il giro Mac 52614079403 diceva tutto ok, ma nelle foto la vernice non si vedeva: il gioco nasconde un materiale finche la scheda non lo ha preparato, e la prova disegnava una volta sola. Ora la vernice si prepara appena si prende l arma (azione.js) e la prova conta i punti di colore nella foto. Da rivedere in partita prima di main.
+- Scheda grafica, PC, Ultra 1920x1080: getto, neve e scia insieme 1,30 ms (nello studio). Muro e persone da misurare.

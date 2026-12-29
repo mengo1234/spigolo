@@ -1,6 +1,7 @@
 // Quanto pesa la vernice alla scheda grafica. Serve un server Vite su PORTA (lo accende da sé con ACCENDI=1).
 //   node prove/vernice-peso.mjs hlsl     scrive in prove/uscite/nuvola i programmi della gente con e senza vernice, tradotti per Windows: con «cronometra» in coda li fa anche compilare (strumenti/cronometra-hlsl.py)
 //   node prove/vernice-peso.mjs scheda   millisecondi con e senza getto, macchie e scia (sul PC, col turno)
+//   node prove/vernice-peso.mjs muro     millisecondi della striscia su una parete vista da vicino
 //   node prove/vernice-peso.mjs gente    millisecondi di dodici persone senza vernice nel programma, pulite e sporche
 import puppeteer from 'puppeteer-core'
 import { spawn, spawnSync, execFileSync } from 'node:child_process'
@@ -25,7 +26,10 @@ try {
   } else if (che === 'scheda') {
     const p = await apri(''); await p.evaluate(() => { const { V, pista, quota, scendi, corri, verso } = ST; scendi(12, 3.4, 'fucsia'); for (let i = 0; i < 40; i++) { const [x, z] = pista(1 + i * 0.03, 12); V.palla({ x: x + 1.5 * Math.sin(i * 2), y: quota(x, z) + 1.5, z: z + 1, dx: 0, dy: -0.9, dz: -0.4 }, i); corri(0.06) } const [x, z] = pista(1, 12), y = quota(x, z); corri(0.5, (t, dt) => V.spruzza({ x: x - 0.4, y: y + 1.2, z, dx: 0.35, dy: 0.25, dz: -0.9 }, dt, 1, 'lime')); ST.vedi([x - 0.4, y + 1.6, z + 1.2], [x + 0.6, y, z - 4], 60) })
     console.log(await p.evaluate(() => ({ volo: ST.V.volo.length, macchie: ST.V.z.instanceCount })), await misura(p, `(() => { const V = ST.V, O = [V.m, V.s, V.muri.m, V.scia.m], v = O.map((o) => o.visible), f = (k) => () => O.forEach((o, i) => { o.visible = v[i] && (k === 9 || k === i) }); return { senza: f(-1), tutta: f(9), getto: f(0), neve: f(1), scia: f(3) } })()`))
-  } else for (const coda of ['&gente&senza', '&gente']) {
+  } else if (che === 'muro') { // una parete piena da vicino, dopo quattro secondi di getto
+    const p = await apri(''); await p.evaluate(() => { const { V, corri, verso } = ST; corri(4, (t, dt) => V.spruzza(verso([-1.5, 1.4, 1], [-1.9 + 1.2 * Math.sin(t * 2.1), 1.2 + 0.35 * Math.sin(t * 5), -3]), dt, 1, 'viola')); corri(4); ST.vedi([-1.9, 1.3, -0.9], [-1.9, 1.1, -3], 50) })
+    console.log(await misura(p, '(() => { const m = ST.V.muri.m; return { senza() { m.visible = false }, muro() { m.visible = true } } })()'))
+  } else for (const coda of E.SOLO ? ['&gente'] : ['&gente&senza', '&gente']) {
     const p = await apri(coda), t = Date.now(); await p.evaluate(() => { for (let i = 0; i < 12; i++) ST.persona('sciatore', i + 3, (i % 6 - 2.5) * 0.7, 2 - (i / 6 | 0) * 0.8, 0); ST.corri(0.02); ST.vedi([0, 1.3, 5], [0, 1, 1.6], 50); const g = ST.r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)) }); console.log(coda, 'primo disegno', Date.now() - t, 'ms', await misura(p, '{ pulite() {} }'))
     if (!coda.includes('senza')) { await p.evaluate(() => { for (let g = 0; g < 6; g++) for (const q of ST.gente) { ST.V.palla(ST.verso([q.x, 1.4, q.z + 0.7], [q.x + 0.1 * Math.sin(g * 3), 0.9 + g * 0.1, q.z]), g); ST.corri(0.08) } ST.corri(8); ST.V.via() }); console.log('  sporche, colpi', await p.evaluate(() => ST.colpiti.length), await misura(p, '{ sporche() {} }')) } await p.close()
   }
