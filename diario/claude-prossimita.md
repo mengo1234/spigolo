@@ -2,10 +2,26 @@
 
 - **Fatto:** i sei difetti delle prime foto, amici, famiglia, pericolo sentito (spento), memoria lunga, bambini in salvo. Prove Node tutte giuste.
 - **Visto in partita:** avvicinamento, blocco, insistenza, spalle e amici (giro Mac 52408258050). Sul PC, 29 dicembre: bambino per mano, bambino in braccio, famiglia, colpo vicino, classe dei bambini (nessuno toccato, al minimo 1,68 m; il maestro è quasi sempre fuori dall'inquadratura).
-- **Non visti in partita:** la gente che ti riconosce e chi ti aspetta quando resti indietro. Le due scene sono girate dopo lo sparo, col paese ancora in allarme: chi doveva camminare è rimasta ferma, e la scena della memoria è partita con il discorso ancora aperto. Corretto (ora il discorso interrotto da fuori si chiude da solo, gli spari sono per ultimi) e giusto nelle prove Node, ma non rifotografato.
+- **Non vista in partita:** la frenata in gara davanti ai bambini. `famiglia` e `salvi-braccio` rivisti il 29 dicembre, tutti i controlli giusti.
+- **Difetto aperto, si vede in `famiglia`:** se segui da vicino chi porta via il bambino, le code degli sci in spalla ti restano accanto al viso (0,26 m dal centro della testa). Farlo andare più svelto era peggio (il bambino restava indietro, contro il muro): tolto. La via giusta è fermare te contro gli sci: a chi tiene `contatti-pedone.js`, `sciDa(corpo, giro, x, z)` di `prossimita.js` dà la distanza.
+- **`parla` e `memoria` viste sul PC (ultra), tutti i controlli giusti:** chi ti parla camminando si volta e ti aspetta se resti indietro, poi riparte con te (sci a 0,60 m, corpi a 0,56 m); chi avevi bloccato ti riconosce cinque minuti dopo e ti guarda storto. I cinque minuti li fa passare la prova: non è una discesa sciata per intero.
 - **Sci in spalla con il bambino, corretto ma solo in Node:** il piccolo sta alla sinistra del grande (dalle punte passa ora 0,13 m nel caso peggiore, 0,32 o più negli altri; prima gli finivano sopra), e il grande si gira prima di partire. Se gli stai incollato dal lato degli sci restano a 0,28 m dal centro del tuo corpo: ti sfiorano, non ti entrano dentro.
 - **Costo:** con 64 persone che parlano tutte insieme fra 0 e 0,6 ms in più, misura ballerina a PC carico; ogni tanto la prova supera il suo limite di 0,5.
-- **Prossimo passo:** gli agganci qui sotto; poi le sole scene `^(parla|memoria)$` di `prove/spigolo-prossimita.mjs`.
+- **Prossimo passo:** gli agganci qui sotto; poi una gara con la scuola sulla pista.
+
+## Le voci che girano (`src/dicerie.js`, `src/dicerie-segni.js`, `src/mezze-frasi.js`)
+Chi ti ha visto o subito tiene al massimo tre storie. La racconta solo a chi gli sta a meno di 2,1 m (2,8 a tavola; dal tavolo accanto qualcuno origlia), si muove con lui e non ha un muro in mezzo, dopo 4-13 secondi secondo quanto è socievole; se arrivi a 2,4 m tacciono. A ogni passaggio (quattro al massimo) cala la certezza, si perde il colore della giacca, chi esagera la gonfia (un blocco diventa spintone o urto) e chi è prudente la smorza.
+Chi l'ha solo sentita deve guardarti bene, poi fa la faccia scura, si volta, lo dice al vicino. Chi ti deve un favore non crede al male; sorride, offre, ti copre, indica la pattuglia. Le scuse girano sulla stessa strada e riducono la voce a un terzo. Si dimezza in 12-55 minuti giocati, secondo il carattere.
+Se la piazza si spegne perché sei lontano, al ritorno hanno parlato solo quelli che erano fermi insieme. Fra un posto e l'altro la porta chi sale in cabinovia o scende in pista, dopo un tempo calcolato sulla distanza: il viaggio non si vede. Bambini, allievi, maestro con la classe e pattuglia sono fuori: non sentono, non raccontano, e di quello che tocca a loro non si parla.
+**Visto sul PC (ultra), con gli agganci messi dalla prova:** una palla di neve butta giù uno in piazza; arriva un amico che non c'era e lui glielo racconta; discesa di 1090 m col pilota del gioco, la piazza si spegne; al ritorno l'amico ti guarda male e borbotta, un terzo a sei metri no. Al Saxnerhütte: occhiate, «Ha messo le mani addosso a uno», e dopo un aiuto «Questa la metto io». Costo: 1,8 ms con e senza.
+**Messo dalla prova, non dal gioco:** salita e rientro in paese sono spostamenti; al ritorno le tre persone sono rimesse al loro posto; chi porta la voce al rifugio ci mette tre secondi. La pista finiva lontano dal paese.
+**Solo in Node:** scuse, dimenticare, chi non ci crede, chi ti copre o indica la pattuglia, chiudere e riaprire, voci portate dagli sciatori. **Da migliorare:** sui visi giovani il broncio si vede poco.
+Agganci (senza i primi due non si vede niente; il terzo serve per ricordare dopo aver chiuso il gioco, le voci stanno in `io.voci`):
+- `src/persone.js`, `vive`: la riga di `Prossimo.recita` qui sotto.
+- `src/persone.js`, `gesto`: `if (!this.riparo.pensa(p, h)) { this.vive(p, h); Prossimo.presenza(this, p, h) }` (gente dei rifugi).
+- `src/main.js`: `collega(io, null)` qui sotto.
+- `src/carabinieri.js`, nel costruttore: `PATTUGLIE.add(() => this.caccia.unita)` da `./dicerie-segni.js`. Senza, chi ti vuole bene ti copre ma non sa da che parte sono.
+- Facoltativi: ascoltare `'offerta'` `{ rif, cosa: 'bere' }` per darti davvero il bicchiere, e `'copre'` `{ rif, x, z }` per mandare altrove i carabinieri. Oggi sono gesto e frase.
 
 ## La gente si ricorda di te (`src/memoria-incontri.js`)
 Il nervoso passa in un paio di minuti; il fatto resta: un blocco qualche discesa, uno spavento a un bambino quattro ore di gioco, un urto dieci, rissa e furto più di un giorno (tempo in cui si dimezza). 96 persone, via prima i fatti lievi e vecchi. Ti riconosce chi ti vede bene da vicino, dal viso o dagli stessi vestiti. Poi sguardo storto, un passo di lato, avvisa l'amico, borbotta, o fa finta di niente: due per volta, mai la stessa scena di fila. Scuse, aiuto, da bere e spazio lasciato fanno pace; chi hai aiutato ti saluta. Per i bambini se ne ricorda il grande.
@@ -102,6 +118,7 @@ Tutte a 30, 60 e 120 Hz, senza browser; ognuna sta sotto il minuto tranne la fol
 - `prossimita-memoria.mjs`: cinque e trenta minuti dopo, ricarica, rimedi, tetto, costo. `prossimita-parla.mjs`: tu fermo, lento, svelto, via e ritorno, tre caratteri, amici, pericolo. `bambini-salvi.mjs`: 48 arrivi da 14 a 108 km/h, spari, muri, chi è solo, scuola vera (circa 70 s).
 - `prossimita-folla.mjs`: sei minuti a caso e il costo. 64 persone in 7×7 m con te in mezzo: da 0,4 a 0,9 ms in più a fotogramma secondo quanto è occupato il PC; prima delle correzioni 0,06-0,8.
 - `spigolo-prossimita.mjs prima|dopo [filtro]`: le stesse scene in partita, con tre camere.
+- `dicerie.mjs`: le voci, a 30, 60 e 120 Hz, e il costo. `spigolo-dicerie.mjs`: danno, discesa, ritorno e rifugio in partita.
 - `fuga.mjs`, dopo aver toccato `panico-piedi.js`: due giri su due tutto a posto (prima del ramo era instabile). `scansa.mjs`: tutto giusto.
 
 ## Limiti
