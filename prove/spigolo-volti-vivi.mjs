@@ -9,7 +9,8 @@ const E = process.env, DOVE = join(E.USCITE ?? 'prove/uscite/spigolo', 'volti-vi
 const dico = (si, che) => { if (!si && versione === 'dopo') no++; console.log(si ? '✓' : versione === 'dopo' ? '✗ NO' : '·', che) }
 async function apri(livello) {
   await b?.close().catch(() => {}); b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })
-  const p = await b.newPage(); p.setDefaultNavigationTimeout(150000); await p.setViewport({ width: 960, height: 540, deviceScaleFactor: 1 }); p.on('pageerror', (e) => errori.push(e.stack?.split('\n').slice(0, 4).join(' | ') ?? String(e)))
+  const p = await b.newPage(); p.setDefaultNavigationTimeout(150000); await p.setViewport({ width: 960, height: 540, deviceScaleFactor: 1 }); p.on('console', (m) => { const t = m.text(); if (/Shader Error|not compiled|VALIDATE_STATUS false/.test(t) && !/context lost/i.test(t) && !/VALIDATE_STATUS (null|true)/.test(t)) errori.push('programma grafico: ' + (t.match(/ERROR:.*/)?.[0] ?? t.slice(0, 300))) }) // un programma che non compila sparisce dalla scena senza fermare niente
+  p.on('pageerror', (e) => errori.push(e.stack?.split('\n').slice(0, 4).join(' | ') ?? String(e)))
   await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`); await p.waitForFunction("document.body.dataset.vivo && document.body.dataset.schermo==='casa'", { timeout: 200000 })
   await p.evaluate(() => document.getElementById('giretto').click()); await p.waitForFunction("window.__s && __s.S?.fase === 'scia' && __s.S.gente?.pronti", { timeout: 400000 }); await p.waitForFunction("!document.body.classList.contains('sipario')", { timeout: 60000 }).catch(() => {})
   await p.evaluate(async (livello) => {
