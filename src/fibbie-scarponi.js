@@ -8,6 +8,9 @@ import { COSA as C, normali } from './attrezzi-forme.js'
 // della leva seguono la curvatura del guscio. Il bordo libero si solleva
 // per far presa con il guanto. Le quote del meccanismo sono in metri.
 export function fibbia(o,L,W,assi,colore,acceso) {
+  // La versione a densità ridotta per il paio posato conserva le normali
+  // condivise: la semplificazione offline salda gli spigoli molto vicini.
+  const compatta=o.densita!=null && o.densita<.5
   const centri=L.map(p=>new Vector3(...p))
   const orlo=[.77,.91,.96,.93,.87,.82,.84,.83,.68]
   const sezione=o.livello ? [-1,-.73,-.34,.34,.73,1] : [-1,-.82,-.45,-.34,.34,.45,.82,1]
@@ -17,19 +20,40 @@ export function fibbia(o,L,W,assi,colore,acceso) {
     const dir=centri[Math.min(fine,i+1)].clone().sub(centri[Math.max(0,i-1)]).normalize()
     const l=assi.clone().addScaledVector(dir,-assi.dot(dir)).normalize()
     const f=l.clone().cross(dir).normalize()
-    return {p,l,f}
+    return {p,l,f,dir}
   })
-  for(const lato of [1,-1]) for(const [i,{p,l,f}] of piani.entries()) {
+  for(const lato of [1,-1]) for(const [i,{p,l,f,dir}] of piani.entries()) {
     for(const v of sezione) {
       const bordo=Math.abs(v)===1, vano=Math.abs(v)===.34&&i>=2&&i<=5
       const x=v*W*.5*orlo[i]*(vano&&(i===2||i===5) ? .77 : 1)
       const piega=i===0 ? -.0015 : i===1 ? -.0003 : i===7 ? .0012 : i===8 ? .0028 : 0
       const h=piega+lato*(bordo||vano ? .00079 : .00155)
       const q=p.clone().addScaledVector(l,x).addScaledVector(f,h)
+      // Smusso agli angoli della finestra e punta della leva rastremata.
+      if(!compatta && vano && (i===2 || i===5)) q.addScaledVector(dir,i===2 ? .00065 : -.00065)
+      if(!compatta && i===fine) q.addScaledVector(dir,-.00165*v*v)
       P.push(...q.toArray());N.push(0,0,0);U.push(i*.0055,x);Q.push(bordo ? 1 : v)
     }
   }
-  const parete=(a,b)=>I.push(b,a,a+n,b,a+n,b+n)
+  // Una normale diversa sul taglio dell'alluminio evita che il riflesso
+  // del dorso attraversi lo spessore del foro. I duplicati seguono lo
+  // stesso perno tramite o.aggiungi, anche durante l'apertura.
+  const spigoli=new Map()
+  function fianco(i) {
+    if(compatta)return i
+    if(spigoli.has(i))return spigoli.get(i)
+    const j=Q.length
+    spigoli.set(i,j)
+    P.push(P[3*i],P[3*i+1],P[3*i+2])
+    N.push(0,0,0)
+    U.push(U[2*i],U[2*i+1])
+    Q.push(Q[i])
+    return j
+  }
+  function parete(a,b) {
+    const A=fianco(a),B=fianco(b),D=fianco(a+n),E=fianco(b+n)
+    I.push(B,A,D,B,D,E)
+  }
   for(let i=0;i<fine;i++) for(let j=0;j<w-1;j++) {
     if(j===centro&&i>=2&&i<5)continue
     const a=i*w+j,b=a+1,c=a+w,d=c+1
@@ -47,7 +71,7 @@ export function fibbia(o,L,W,assi,colore,acceso) {
   for(let i=0;i<Q.length;i++) {
     const fila=Math.floor((i%n)/w)
     const d=Math.abs(Q[i]),foro=d===.34 && fila>=2 && fila<=5
-    const k=i>=n ? .28 : foro ? .16 : d===1 ? .82 : d>.6 ? .42 : .60
+    const k=i>=2*n ? (d===.34 ? .18 : .46) : i>=n ? .28 : foro ? (compatta ? .16 : .74) : d===1 ? .82 : d>.6 ? .42 : .60
     const j=da+3*i
     for(let c=0;c<3;c++)o.C[j+c]*=k
   }
