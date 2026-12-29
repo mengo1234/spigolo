@@ -42,6 +42,12 @@ GENTE = {
     'zack': ('M', 138, 1.0, 1.14, 'pulito', 'giovane', 'Hai visto che salto? No? Allora lo rifaccio.'),
     'perchta': ('F', 164, 1.08, .94, 'pulito', 'anziano', 'Copriti il collo. Non te lo dico due volte.'),
     'lumpi': ('M', 156, .96, 1.05, 'pulito', 'giovane', 'Io sono il terrore dell’inverno! Aspetta, come faceva?'),
+    'gidi': ('M', 107, 1.12, .98, 'pulito', 'adulto', 'Tieni l’asse. No, dall’altra parte. Ecco, adesso è un incastro.'),
+    'urschl': ('F', 186, .97, 1.04, 'pulito', 'adulto', 'Senti il motore? Gira tondo. Allora non toccarlo.'),
+    'hias': ('M', 146, 1.04, 1.12, 'pulito', 'giovane', 'Scommetto che non resisti nemmeno fino a...'),
+    'burga': ('F', 174, 1.12, 1.06, 'pulito', 'adulto', 'Batti le mani! A tempo, però. Uno, due, e balla!'),
+    'vigil': ('M', 101, 1.0, .82, 'pulito', 'anziano', 'Nel settantotto ho vinto tutto. Anche quello che non c’era.'),
+    'nandl': ('F', 228, .93, 1.1, 'pulito', 'adulto', 'Fermo così! Ti manca solo un po’ di rosso.'),
 }
 
 
@@ -89,3 +95,4 @@ def main(cartella):
 
 if __name__ == '__main__':
     main(sys.argv[1])
+# hias e hois (i gemelli) sono scelti a mano: timbri fratelli (M2-122 e M4-120, somiglianza 0,82), Hias con la gola accorciata a 0,97 per stare tre semitoni più in alto
