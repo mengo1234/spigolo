@@ -156,7 +156,7 @@ function testa(P, C, fine, spec, capo) {
   G.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.condivisa = true } }); return G
 }
 /** Una persona di pista da sola, per le prove in studio: il vestito e quello che ha in testa. */
-export function figuraPista(i) { const C = F.corporatura(i), P = panniPista(i), spec = abito({ i }, P, C); return { C, spec, testa: (capo) => testa(P, C, true, spec, capo) } }
+export function figuraPista(i, C) { const P = panniPista(i), spec = abito({ i }, P, C); return { C, spec, testa: (capo) => testa(P, C, true, spec, capo) } }
 /** I calzoni delle feste hanno il cavallo a mezza coscia: per sciare sale di una spanna, e le gambe si vedono. */
 function cavallo(g) {
   const p = g.attributes.position, chi = g.attributes.chi, S = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u) }
@@ -314,7 +314,7 @@ export class CorpiPista {
   get ritmo() { return this.fretta ? Math.max(8, this.Q.ms) : this.Q.ms }
   async cuci(n) {
     await K.caricaCorpi(); await K.caricaTrame(); const S = this.fonte, C = n.stoffa, Q = this.Q; if (this.chiuso || !S.righe.length) return
-    const A = attrezzi(n.i, C), P = n.panni ?? panniPista(n.i,n.taglia), spec = abito(n, P, C), riga = S.righe.pop(), mento = n.maglie?.[0]?.material.userData.uViso; if (mento && spec.capi.some((c) => /barba(piena|lunga|corta)|pizzetto/.test(c.n))) mento.value = .75
+    const A = attrezzi(n.i, C), P = n.panni ?? panniPista(n.i,n.taglia), spec = abito(n, P, C), riga = S.righe.pop(), mento = n.maglie?.[0]?.material.userData.uViso; if (mento && spec.capi.some((c) => /barba(piena|lunga|corta|incolta)|montanara|pizz/.test(c.n))) mento.value = .75
     const k = C.bimbo ? 0.73 : 1; tinteggia(spec, riga); spegni(riga); await respiro()
     const o = { n, C, riga, spec, k, P: Object.assign(new Posa(spec.forma, spec.scala), { brina: n.i % 2 ? .25 + .06 * (n.i % 7) : 0 }), X: new Float32Array(N), g: new THREE.Group(), maglie: [null, null], ferri: [], teste: [], mix: 0, L: 1, visto: this.giro, capo: misuraCapo(spec.forma), cav: [V(), V()], qp: [Q_(), Q_()] }, mia = (m) => { m.frustumCulled = false; m.userData.condivisa = true; o.g.add(m); return m }
     const via = () => this.chiuso || this.pronti.get(n) !== o, maglia = async (l) => { if (!l) await K.carica(spec); const f = cuciFuori([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (r.value?.then) { await r.value; if (!l && via()) return; t0 = performance.now() } else if (performance.now() - t0 > (l ? this.ritmo : this.urgente === o ? Math.max(5, Q.ms) : Q.ms)) { do await respiro(); while (!l && (this.urgente ? this.urgente !== o : this.fretta && this.lavoro)); if (!l && via()) return; t0 = performance.now() } if (!l && via()) return r.value.dispose(); cavallo(r.value); if (l === 1 && !C.tavola) imbottisciPresa(r.value,o.P); const m = o.maglie[l] = mia(ombraCorta(new THREE.Mesh(colletto(r.value, spec.forma, l), S.mat.m))); m.customDepthMaterial = S.mat.d; m.castShadow = m.receiveShadow = true; await respiro() }; await maglia(1)

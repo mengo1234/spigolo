@@ -6,14 +6,14 @@ const uni = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] /
 const CY = 1.703, CZ = .012, G = Math.PI / 180, C = [0, CY, CZ]
 
 /** Cuce le colonne fra loro. colonne: [[punti dalla radice alla punta]]; v(k, j): 0 radice, sotto .35 pieno, 1 punta aperta. */
-function cuci(N, colonne, v, seme, molle, ossa) {
+function cuci(N, colonne, v, seme, molle, ossa, unica = null) {
   const J = colonne.length, K = colonne[0].length
   const no = colonne.map((c, j) => c.map((p, k) => {
     const a = colonne[Math.max(0, j - 1)][k], b = colonne[Math.min(J - 1, j + 1)][k], d = c[Math.max(0, k - 1)], e = c[Math.min(K - 1, k + 1)], fuori = uni([p[0], (p[1] - CY) * (p[1] > CY ? 1 : .1), p[2] - CZ + .01])
     let n = cro([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [e[0] - d[0], e[1] - d[1], e[2] - d[2]]); if (Math.hypot(...n) < 1e-9) return fuori; n = uni(n); const s = pun(n, fuori) < 0 ? -1 : 1; return uni([0, 1, 2].map((i) => n[i] * s + fuori[i] * .8))
   }))
   for (let j = 0; j < J - 1; j++) {
-    const v0 = N.P.length / 3, x = caso(j, seme + 4), tinta = x < .16 ? 3 : x > .86 ? 2 : 0, se = 24 + Math.floor(caso(j, seme + 9) * 7.9)
+    const v0 = N.P.length / 3, x = caso(j, seme + 4), tinta = unica ?? (x < .16 ? 3 : x > .86 ? 2 : 0), se = 24 + Math.floor(caso(j, seme + 9) * 7.9)
     for (let k = 0; k < K; k++) for (const l of [0, 1]) {
       const p = colonne[j + l][k], os = ossa(p); N.P.push(...p); N.N.push(...no[j + l][k]); N.T.push(tinta)
       N.U.push((se + .02 + .96 * mis(.23, .77, l)) / 32, (molle + .01 + .98 * lim(v(k, j + l), 0, 1)) / 16); N.O.push(...os[0]); N.W.push(...os[1])
@@ -76,7 +76,7 @@ export function teloSciolto(N, liv, c, seme, { riga, fine, mossi, frangia }, A, 
 
 /** Raccolti: dal contorno della testa tutti verso T. meta: 1 o -1 solo quel lato, con la scriminatura in mezzo; 0 tutta la testa. */
 export function teloRaccolto(N, liv, c, seme, T, meta, A, ossa) {
-  const J = Math.round([0, 30, 14, 9][liv] * (meta ? .8 : 1)), K = [0, 6, 4, 3][liv], giro = [], uT = uni([T[0], T[1] - CY, T[2] - CZ])
+  const J = Math.round([0, 30, 22, 14][liv] * (meta ? .8 : 1)), K = [0, 6, 6, 4][liv], giro = [], uT = uni([T[0], T[1] - CY, T[2] - CZ])
   const orlo = (g) => { const a = g * G, y = A.attaccatura(Math.abs(g), .08) + .001; let r = .1; for (let k = 0; k < 4; k++) { const u = uni([Math.sin(a) * r, y - CY, Math.cos(a) * r - .004]), R = A.raggio(u, c); r = Math.sqrt(Math.max(1e-4, R * R - (y - CY) ** 2)) } return uni([Math.sin(a) * r, y - CY, Math.cos(a) * r - .004]) }
   for (let j = 0; j <= J; j++) { const q = j / J
     if (!meta) giro.push(orlo(mis(-180, 180, q))); else if (q < .55) giro.push(orlo(mis(0, 180, q / .55) * meta)); else { const f = mis(-1.95, 1.0, (q - .55) / .45); giro.push(uni([.0006 * meta, Math.cos(f), Math.sin(f)])) } }
@@ -98,7 +98,7 @@ export function massa(guide, c, A, stem) {
     orlo: (gradi) => { const x = ((gradi / 360 + 1.5) % 1) * NA - .5 + NA, i = Math.floor(x), f = x - i; return mis(giu[i % NA], giu[(i + 1) % NA], f) } }
 }
 /** I corti: un telo chiuso dal cocuzzolo alle punte, alto quanto la massa vera. */
-export function teloCorto(N, liv, c, seme, stem, M, A) {
+export function teloCorto(N, liv, c, seme, stem, M, A, unica = null) {
   const J = [0, 34, 18, 11][liv], K = [0, 6, 5, 4][liv], V = uni([.012 * (seme % 2 ? 1 : -1), .985, -.20]), col = []
   for (let j = 0; j <= J; j++) {
     const g = mis(-180, 180, j / J), a = g * G, basso = M.orlo(g), y = basso + .006 * (caso(j % J, seme + 3) - .5); let r = .1
@@ -107,5 +107,5 @@ export function teloCorto(N, liv, c, seme, stem, M, A) {
     for (let k = 0; k <= K; k++) { const t = Math.pow(k / K, .85), u = uni([0, 1, 2].map((i) => V[i] * Math.sin((1 - t) * fi) / sa + u1[i] * Math.sin(t * fi) / sa)), R = A.raggio(u, c) + Math.max(.0012, M.alto(u) * mis(1, .55, S(.72, 1, t))) * (1 + .10 * Math.sin(j * 2.4 + seme + k)); pt.push([u[0] * R, CY + u[1] * R, CZ + u[2] * R]) }
     col.push(pt)
   }
-  cuci(N, col, (k) => mis(.22, .34, Math.min(1, k / (K - 1.5))) + (k >= K - 1 ? (k === K ? .60 : .10) : 0), seme * 7 + 31, 1, () => [[13, 0, 0, 0], [255, 0, 0, 0]])
+  cuci(N, col, (k) => mis(.22, .34, Math.min(1, k / (K - 1.5))) + (k >= K - 1 ? (k === K ? .60 : .10) : 0), seme * 7 + 31, 1, () => [[13, 0, 0, 0], [255, 0, 0, 0]], unica)
 }

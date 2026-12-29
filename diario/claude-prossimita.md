@@ -157,7 +157,7 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 **Giro in partita** (Mac 52580516881, Saxnerhütte, ultra, scheda grafica mai caduta):
 - Visti: posto negato con la mano, uno che si alza ed entra dalla porta, scusa (0,95 → 0,65), da bere pagato (0,65 → 0,30), chi ti tradisce indicandoti. La pattuglia riceve la tua posizione, ma nei secondi ripresi non si è avvicinata.
 - **Sorso: NO.** Fra te e chi offriva c'era una panca: camminavi sul posto contro il legno e il bicchiere non arrivava. Corretto: te lo offre, e il tasto compare, solo se c'è strada fino a un braccio da lei; chi si scusa o paga da dietro una panca resta lì e si gira.
-- **Caschi sui tavoli: zero**, anche dopo aver aspettato che siano seduti (secondo giro). Causa non ancora trovata: in partita chi nega il posto lo fa con la mano.
+- **Caschi sui tavoli: zero**, anche dopo aver aspettato che siano seduti (secondo giro). In partita chi nega il posto lo fa con la mano. Sulla terrazza della Saxnerhütte montata in Node nessuno ha insieme un posto vuoto accanto e una mano che di solito non tiene niente (chi mangia ha le due posate, gli altri hanno un vicino a meno di un metro); per la gente dei tavoli in partita non l'ho contato. Il casco resta un caso raro.
 - **«Sei ore dopo non te ne vuole più»:** sbagliava la prova. Una rissa si dimezza in 25 ore di gioco: dopo sei ore il rancore va da 0,30 a 0,25, come deve. Ora la prova aspetta tre giorni.
 - **Maestro:** la classe era già raccolta prima del tuo arrivo e la distanza minima è stata 27 m: non dimostra che raduni per te.
 - **Gara:** un bambino c'era (7 · Kalcher Alm), ma le foto finiscono a 16 m, a 12,4 m/s: la frenata comincia, la fine non è ripresa.
