@@ -57,6 +57,7 @@ import './comandi.css'
 import './blocchi.css'
 import './spigolo.css' // il vestito
 import { Ritmo } from './ritmo.js'
+import { vivo } from './vivo.js'
 import { pulisci } from './pulito.js' // lo schermo pulito: per ultimo
 
 const $ = (id) => document.getElementById(id)
@@ -322,8 +323,10 @@ let spegni = 0, scade = 0, ombra = null
 // ───────── Premi: si contano subito, si festeggiano quando c'è un momento tranquillo
 const coda = []
 const SOPRA = { traguardo: 'Traguardo!', sfida: 'Sfida del giorno!', grado: 'Nuovo grado!' }
-function fatto(tipo, q) { if (!S || S.demo) return; coda.push(...pro.segna(tipo, q)); contaMonete() }
+const sospesi = [] // i premi maturati durante un fermo si danno dopo: venti monete a metà scena sembrano un regalo dei carabinieri
+function fatto(tipo, q) { if (!S || S.demo) return; if (vivo.padrone === 'arresto') return void (sospesi.length < 40 && sospesi.push([tipo, q])); coda.push(...pro.segna(tipo, q)); contaMonete() }
 function festeggia() {
+  if (sospesi.length && vivo.padrone !== 'arresto') for (const [t, q] of sospesi.splice(0)) fatto(t, q)
   if (!coda.length || performance.now() < scade + 400 || S.R?.extra.gare.attiva || S.R?.extra.gare.griglia || S.R?.extra.giochi.percorsi.attiva || S.d?.aria || S.d?.caduta || S.d?.trick || S.passi) return
   const n = coda.shift(); avviso(n.nome, '', 3000, { premio: n.tipo === 'grado' ? 'coppa' : n.figura ?? 'stella', sopra: n.stelle ? '★'.repeat(n.stelle) : `${SOPRA[n.tipo]} +${n.premio}` }); suono.bene()
   if (n.tipo === 'grado') { festa(); voce.di(`Nuovo grado: ${n.nome}`, { forza: false }) } else if (n.tipo === 'sfida') voce.di('Sfida del giorno fatta!', { forza: false })

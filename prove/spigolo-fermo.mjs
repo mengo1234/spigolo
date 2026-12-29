@@ -9,8 +9,9 @@ const E = process.env, SCENE = {
   auto: { reati: [{ tipo: 'auto', visto: 2 }], addosso: {}, scegli: ['si', 'si', 'si'] },
   fuga: { reati: [{ tipo: 'auto', visto: 2 }], addosso: {}, scegli: ['parla'] },
 }
-const nomi = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SCENE), cartella = `${E.USCITE ?? 'prove/uscite'}/fermo`, porta = +(E.PORTA ?? 5467), t0 = Date.now(), errori = [], esiti = {}; mkdirSync(cartella, { recursive: true })
-const server = await createServer({ server: { port: porta, strictPort: true, host: '127.0.0.1', fs: { strict: false }, hmr: false, watch: null }, logLevel: 'error' }); await server.listen()
+const voluti = process.argv.slice(2).filter((q) => !['prima', 'dopo'].includes(q)), nomi = voluti.length ? voluti : Object.keys(SCENE) // sui Mac arriva «dopo»
+const cartella = `${E.USCITE ?? 'prove/uscite'}/fermo`, porta = +(E.PORTA ?? 5467), t0 = Date.now(), errori = [], esiti = {}; mkdirSync(cartella, { recursive: true })
+const aperto = await fetch(`http://127.0.0.1:${porta}/`).then((r) => r.ok, () => false), server = aperto ? null : await createServer({ server: { port: porta, strictPort: true, host: '127.0.0.1', fs: { strict: false }, hmr: false, watch: null }, logLevel: 'error' }); await server?.listen()
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 420000, args: ['--no-sandbox', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--ignore-gpu-blocklist', '--mute-audio'] })
 const salva = (n, j) => writeFileSync(`${cartella}/${n}.jpg`, Buffer.from(j.split(',')[1], 'base64'))
 try {
@@ -59,5 +60,5 @@ try {
     for (;;) { const r = await p.evaluate(() => T.avanza()); for (const f of r.foto) { const q = `${n}-${String(++k).padStart(2, '0')}-${f}`; writeFileSync(`${cartella}/${q}.jpg`, await p.screenshot({ type: 'jpeg', quality: 88 })); if (r.lato) salva(q + '-lato', r.lato) } if (++giri % 12 === 0 || r.fine) { await fogli(n); esiti[n] = { come, finita: r.fine, ...(await p.evaluate(() => T.esito())) }; scrivi() } if (r.fine) break }
     if (!esiti[n].libero) errori.push(n + ': chi gioca non torna libero'); scrivi(); console.log(n, JSON.stringify(esiti[n]), `${((Date.now() - t0) / 1000).toFixed(0)} s`)
   }
-} catch (e) { errori.push(String(e.stack ?? e).slice(0, 700)) } finally { await b.close(); await server.close() }
+} catch (e) { errori.push(String(e.stack ?? e).slice(0, 700)) } finally { await b.close(); await server?.close() }
 writeFileSync(`${cartella}/misure.json`, JSON.stringify({ esiti, errori }, null, 1)); if (errori.length) console.error([...new Set(errori)].slice(0, 10).join('\n')); process.exit(errori.length ? 1 : 0)
