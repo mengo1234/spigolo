@@ -124,6 +124,13 @@ const TAPPE = {
   /** Dieci minuti di fila nella stessa pagina: piste diverse, cadute, seggiovie, passeggiate in paese, incontri e tempo che cambia da soli. Ogni mezzo minuto si pesa tutto: quello che cresce sempre è una perdita. */
   dieci: async () => {
     await p.evaluate(async () => { await T.libera(); const { M, X } = T; if (M.cielo) M.cielo.auto = true; for (const q of ['gare', 'vivi']) if (X[q]) X[q].tregua = 0; if (X.giochi?.percorsi) X.giochi.percorsi.tregua = 0; T.piste = T.S.gente.percorsi.filter((q) => q.lunga > 400); T.dialoghi = 0; T.eraD = null })
+    if (E.FORME) await p.evaluate(() => { // chi nasce e non viene buttato: la scheda grafica si iscrive al 'dispose' di ogni forma che carica
+      let g = null; T.sc.scenaAp.traverse((o) => { if (!g && o.geometry?.isBufferGeometry) g = o.geometry }); let B = Object.getPrototypeOf(g); while (!Object.hasOwn(B, 'computeVertexNormals')) B = Object.getPrototypeOf(B); const vive = (T.vive = new Map()), nate = new WeakMap(), mette = B.setAttribute, ascolta = B.addEventListener, butta = B.dispose; Error.stackTraceLimit = 14; T.giroForme = 0
+      const riga = (t) => t.split('\n').slice(2).filter((q) => /\/src\//.test(q)).slice(0, 4).map((q) => q.replace(/^.*?at /, '').replace(/https?:\/\/[^/]+\/src\//, '').replace(/\?[^:)]*/, '')).join(' < ')
+      B.setAttribute = function (...a) { if (!nate.has(this)) nate.set(this, new Error().stack); return mette.apply(this, a) }
+      B.addEventListener = function (t, f) { if (t === 'dispose' && !vive.has(this.id)) vive.set(this.id, [T.giroForme, riga(nate.get(this) ?? '') || 'nata prima o altrove: ' + this.type + ' ' + (this.name || ''), this.attributes.position?.count ?? 0]); return ascolta.call(this, t, f) }
+      B.dispose = function () { vive.delete(this.id); return butta.call(this) }
+    })
     const giri = []; for (let k = 0; k < 20; k++) giri.push(await p.evaluate(async (k) => {
       const { S, M, X, d, sc } = T, H = X.vivi.H, che = ['pista', 'caduta', 'seggiovia', 'paese'][k % 4], P = T.piste[k * 7 % T.piste.length], da = performance.now(), ora = T.ora; T.giu.clear(); T.salti.length = 0; let passi = 0, conti = 0
       const risponde = () => { passi++; const D = H.dialogo; if (D && D !== T.eraD) { T.dialoghi++; T.eraD = D } if (D?.scelta?.t > 0.6) H.comando('si') }
@@ -135,7 +142,7 @@ const TAPPE = {
       else { await T.metti(256 - k, -1340 + k, 0); M.pedone?.scendi?.(d.rotta); T.giu.add('KeyW'); await T.va(30, { ogni: 29, nome: `${k} paese`, guida: () => { risponde(); if (M.pedone && passi % 240 === 0) M.pedone.yaw += 1.3 } }) }
       T.giu.clear(); const reali = performance.now() - da; sc.scenaAp.traverse(() => conti++); const I = sc.r.info, t0 = performance.now(); for (let i = 0; i < 20; i++) sc.disegna(1 / 60); const dis = (performance.now() - t0) / 20
       return { k, che, reali: +(reali / 1000).toFixed(0), sim: +(T.ora - ora).toFixed(0), disegna: +dis.toFixed(1), js: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6), geo: I.memory.geometries, tex: I.memory.textures, prog: I.programs.length, nodi: conti, dom: document.querySelectorAll('*').length, salti: T.salti.length, dialoghi: T.dialoghi, dove: T.dove(), scritte: T.scritte().map((e) => (e.id || e.className) + ':' + e.textContent.trim().slice(0, 40)).slice(0, 6), classi: document.body.className }
-    }, k)), console.log('  dieci', JSON.stringify(giri.at(-1)))
+    }, k)), console.log('  dieci', JSON.stringify(giri.at(-1))), E.FORME && console.log('  forme', k, JSON.stringify(await p.evaluate((k) => { T.giroForme = k + 1; const C = {}; for (const [n, q] of T.vive.values()) if (n > 4) C[q] = (C[q] ?? 0) + 1; return [T.vive.size, ...Object.entries(C).sort((a, b) => b[1] - a[1]).slice(0, k > 17 ? 45 : 6)] }, k)))
     await pagina('dieci-fine'); const g = (q) => giri.map((o) => o[q]); return { minuti: +(g('sim').reduce((a, b) => a + b, 0) / 60).toFixed(1), js: g('js'), geo: g('geo'), tex: g('tex'), nodi: g('nodi'), dom: g('dom'), disegna: g('disegna'), dialoghi: giri.at(-1).dialoghi, ok: await p.evaluate(() => T.mai === 0 && Number.isFinite(T.d.x + T.d.z + T.d.v)) }
   },
 }
