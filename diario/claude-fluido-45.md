@@ -229,3 +229,5 @@ I triangoli non lo spiegano: è il programma della gente. Sospetti: `accoscia()`
 Il peso sta nei disegni nuovi del colore; presi uno alla volta quelli provati non bastano. Restano mimetica e cuoio, o un effetto di soglia: `bottoncino` usa `fwidth` dentro rami annidati e D3D non può saltare i conti da cui dipende una derivata. Giro `derivate1`, che salva anche il programma tradotto per studiarlo con `fxc`.
 
 «Teste svelte», foto a festa: ferma 138 punti su 2 milioni diversi (5 oltre tre livelli; A/A 13 e 0); in quattro scatti a gioco in corsa e poi fermato 190-495 (al più 27 oltre tre livelli). Il guadagno è misurato solo alla festa: stazione e Saxner non rifatte.
+
+«Teste svelte» è su main: `bfb6d8b3`, otto prove Node verdi più `protetti-urti`.
