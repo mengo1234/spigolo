@@ -11,4 +11,16 @@ if [ "$GRUPPO" -le 2 ]; then
   tail -12 "$D/serie.log" |cut -c1-230
   node prove/giro-fluido.mjs chiudi
 fi
+verifica() {
+ nome=$1
+ shift
+ node "prove/$nome.mjs" "$@" >"$D/$nome.log" 2>&1 || errore=1
+ tail -4 "$D/$nome.log" |cut -c1-180
+}
+case "$GRUPPO" in
+1) verifica avventura; verifica fiato;;
+2) verifica salite;;
+3) verifica comandi tasti menu corpo;;
+4) verifica comandi pad tocco;;
+esac
 exit "$errore"
