@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { STILI, costruisci } from '../src/chiosco.js'
 import { arredoDi } from '../src/gazebi.js'
+import { CARTE } from '../src/dispensa.js'
 const chiesti = process.argv.slice(2).map(Number)
 for (const [n, S] of STILI.entries()) {
   if (chiesti.length && !chiesti.includes(n)) continue
@@ -13,4 +14,4 @@ for (const [n, S] of STILI.entries()) {
   assert.equal(viso, 0, `${S.nome}: roba davanti al viso dell'oste`); assert.equal(piatto, 0, `${S.nome}: roba dove si serve`)
   console.log(n, S.nome, `${Math.round(p - t)} ms, fettina più lunga ${Math.round(peggio)}`, JSON.stringify(tri))
 }
-assert.equal(arredoDi('Flecknerhütte'), 5); console.log('gazebi a posto')
+const dove = Object.keys(CARTE).map((q) => arredoDi(q)); assert.equal(new Set(dove).size, 14, 'due rifugi con lo stesso gazebo'); console.log('gazebi a posto')
