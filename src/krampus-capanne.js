@@ -1,6 +1,6 @@
 // Le tre case dei Krampus, tirate su con quello che si trova: tronchi, assi di ogni età, pallet, lamiere, teloni, gomme sul tetto perché non voli via.
 // Sistema della capanna (krampus-posti.js): origine al centro sul pavimento, +z la porta verso il fuoco. `suolo(a, b)` è la neve rispetto al pavimento.
-import { PI, caso, gira, box, metti, tronco, curvo, mossa, balla, pallet, gomma, lamiera, corno, teschio, campanaccio, pelliccia, neveSu, duna, sasso, corda, pestata, ciocche, tornio, velo, fili, nuvole } from './krampus-cose.js'
+import { PI, caso, gira, box, metti, tronco, curvo, mossa, balla, pallet, gomma, lamiera, corno, teschio, campanaccio, pelliccia, neveSu, duna, sasso, corda, pestata, ciocche, colora, ruggine, tornio, velo, fili, nuvole } from './krampus-cose.js'
 import { lanterna, candela, botte } from './arredi-fini.js'
 import { legnaia, slitta } from './edile.js'
 
@@ -39,7 +39,7 @@ function appesi(C, K, x, y, w, seme) {
 }
 /** La stufa fatta con un bidone coricato, il tubo che esce dal tetto e la catasta di legna accanto. */
 function stufaBidone(C, K, x, z, cima, seme) {
-  C.entro(x, 0, z, 0, () => { gira(C, [0, 0.42, 0], [0, 0, PI / 2], () => metti(C, K.ruggine, tornio([[0, -0.42], [0.25, -0.42], [0.265, -0.41], [0.258, -0.39], [0.258, -0.15], [0.268, -0.14], [0.258, -0.13], [0.258, 0.13], [0.268, 0.14], [0.258, 0.15], [0.258, 0.39], [0.265, 0.41], [0.25, 0.42], [0, 0.42]], { lati: 36, duro: true })))
+  C.entro(x, 0, z, 0, () => { colora(C, () => gira(C, [0, 0.42, 0], [0, 0, PI / 2], () => metti(C, K.ruggine, tornio([[0, -0.42], [0.25, -0.42], [0.265, -0.41], [0.258, -0.39], [0.258, -0.15], [0.268, -0.14], [0.258, -0.13], [0.258, 0.13], [0.268, 0.14], [0.258, 0.15], [0.258, 0.39], [0.265, 0.41], [0.25, 0.42], [0, 0.42]], { lati: 36, duro: true }))), (x, y, z) => ruggine(x, y, z, seme, 0.35 + 0.5 * Math.max(0, (y - 0.45) * 4) + 0.4 * Math.max(0, x)))
     for (const u of [-0.3, 0.3]) for (const l of [-1, 1]) C.tondo([u, 0, l * 0.22], [u, 0.24, l * 0.14], 0.016, K.ferro, 8); gira(C, [0.43, 0.42, 0], [0, PI / 2, 0], () => { box(C, K.ferro, 0.26, 0.24, 0.02, 0.008, [0, 0, 0]); for (let k = 0; k < 4; k++) box(C, K.M.brace, 0.15, 0.014, 0.006, 0.002, [0, -0.05 + k * 0.03, 0.011]); C.tondo([-0.1, 0, 0.012], [-0.1, 0, 0.06], 0.007, K.ferro, 8); C.tondo([-0.1, 0, 0.055], [-0.02, 0, 0.055], 0.008, K.osso, 8) })
     C.tondo([-0.2, 0.64, 0], [-0.2, cima, 0], 0.062, K.ruggine, 18); for (let y = 1.1; y < cima; y += 0.6) C.tondo([-0.2, y, 0], [-0.2, y + 0.03, 0], 0.068, K.ferro, 18); metti(C, K.ruggine, tornio([[0.12, cima + 0.1], [0.125, cima + 0.095], [0.06, cima + 0.17], [0, cima + 0.19]], { lati: 20, duro: true }), [-0.2, 0, 0]); for (let k = 0; k < 3; k++) C.tondo([-0.2 + 0.06 * Math.cos(k * 2.1), cima - 0.02, 0.06 * Math.sin(k * 2.1)], [-0.2 + 0.1 * Math.cos(k * 2.1), cima + 0.11, 0.1 * Math.sin(k * 2.1)], 0.005, K.ferro, 6)
     C.fuma(-0.2, cima + 0.2, 0); C.lume(0.75, 0.55, 0, 1.7, '#ff9a50', { trema: 1, forza: 1.8 }); metti(C, K.ferro, tornio([[0, 0], [0.09, 0], [0.105, 0.02], [0.105, 0.12], [0.112, 0.125], [0.105, 0.13], [0.09, 0.03], [0, 0.02]], { lati: 24, duro: true }), [0.12, 0.68, 0]) })

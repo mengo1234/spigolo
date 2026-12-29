@@ -1,5 +1,6 @@
 // I pezzi del villaggio dei Krampus pronti da costruire: gira nel lavoratore degli edifici (officina-case.js), quindi niente pagina e niente scena.
 import { Cantiere, materiali } from './edile.js'
+import { vissuto } from './vissuto.js'
 import { tinte } from './krampus-cose.js'
 import * as CASE from './krampus-capanne.js'
 import * as PARK from './krampus-park.js'
@@ -20,4 +21,4 @@ export function pezzi(alt) {
 export const X0 = 105, Z0 = 1222, NX = 246, NZ = 156
 export const suLaGriglia = (h) => (x, z) => { const u = Math.min(NX - 1.001, Math.max(0, x - X0)), v = Math.min(NZ - 1.001, Math.max(0, z - Z0)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * NX + i; return (h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + NX] * (1 - a) + h[k + NX + 1] * a) * b }
 /** Un pezzo solo, chiuso e pronto da rifinire: lo chiama officina-case.js, nel lavoratore. */
-export function officina({ id, h }) { const C = new Cantiere(); pezzi(suLaGriglia(h)).find((p) => p.id === id).fa(C, tinte(materiali())); return C.chiudi({ lato: 0.75, voxel: 0.24, suolo: -60 }) }
+export function officina({ id, h }) { const C = new Cantiere(), alt = suLaGriglia(h), p = pezzi(alt).find((q) => q.id === id); p.fa(C, tinte(materiali())); vissuto(C, null, { piede: (a, b) => { const q = nelMondo(p, a, b); return alt(q.x, q.z) - p.y }, seme: p.x }); return C.chiudi({ lato: 0.75, voxel: 0.24, suolo: -60 }) }
