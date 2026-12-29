@@ -21,12 +21,11 @@ this.fermo = new Fermo(this.carabinieri)
 ```
 `carabinieri.js` e `pattuglia.js` non cambiano: `Fermo` avvolge i metodi dell'istanza. Se cambiate nome a `comincia scena vesti regia veste passo salita azzera restituisci figura vesteTutti` o a `caccia.vaVia`, ditelo qui.
 
-**2. Tema sballo.** L'erba in tasca, il fatto e il sequestro:
-```js
-F.fonti.push(() => ({ erba: grammiAddosso() }))
-vivo.manda('reato', { tipo: 'erba', x, z, gravita: 0.5, quanta: grammi })
-vivo.su('sequestro', (e) => { if (e.cosa === 'erba') svuota() })
-```
+**2. Tema sballo: niente da aggiungere**, leggo i campi che già passa (`bec46be9`): `reati`, `visto`, `visti: { comprare, fumare }`, `buttata`, `addosso: null`, `pattuglia`, più i grammi da `fonti`. Valgono sia in `ferma` sia nel fatto `reato`.
+- Buttata con `visto: 2`: pesa di più e la bugia non regge. Buttata con `visto: 0` e niente addosso: la bugia regge, al massimo una ramanzina.
+- Se ne hai ancora addosso, l'odore è un motivo per guardare nello zaino. Se i grammi calano mentre ti parlano, l'hanno vista cadere.
+- Quando la tengono parte `vivo.manda('sequestro', { cosa: 'erba' })`, una volta sola, anche in arresto. Il tuo zaino si svuota lì.
+
 **3. Tema furto auto**, in `src/furto-auto.js`: aggiungere `cosa: 'auto'` al `vivo.manda('reato', { tipo: 'furto', … })`. Senza, si capisce lo stesso se chi gioca è sul mezzo.
 
 **4. Audio**, quando si vuole: le frasi di `src/fermo-dialoghi.js` non sono incise, parla la voce di riserva. Gli id sono `fermo-moroder fermo-pichler fermo-sanna fermo-costa fermo-rinaldi`.

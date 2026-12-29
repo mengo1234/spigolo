@@ -57,11 +57,14 @@ export function coppia(M, caso = Math.random, voluti = []) {
 
 // ───────── Un fermo
 export class Caso {
-  /** reati: [{ tipo, visto }] · addosso: { erba: grammi, roba: quanti attrezzi rubati, arma: bool } · agente: uno di AGENTI */
-  constructor({ reati = [], addosso = {}, agente = AGENTI[0], memoria = memoriaNuova(), caso = Math.random, resa = false, stelle = 0 } = {}) {
+  /** reati: [{ tipo, visto }] · addosso: { erba: grammi, roba: quanti attrezzi rubati, arma: bool } · visti: { comprare, fumare } e buttata, dal tema sballo · rilegge(): che cosa hai addosso adesso · agente: uno di AGENTI */
+  constructor({ reati = [], addosso = {}, agente = AGENTI[0], memoria = memoriaNuova(), caso = Math.random, resa = false, stelle = 0, visti = null, buttata = false, rilegge = null } = {}) {
     Object.assign(this, { agente, C: CARATTERI[agente.carattere], M: memoria, caso, stelle, delta: resa ? -0.6 : 0, dette: [], sequestro: new Set(), cercato: false, bugia: false, scappato: false })
     this.addosso = { erba: num(addosso.erba), roba: num(addosso.roba, 0, 99), arma: !!addosso.arma }; this.reati = []
     for (const r of reati) this.aggiungi(r.tipo, r.visto ?? 0)
+    this.visti = { comprare: !!visti?.comprare, fumare: !!visti?.fumare }; this.buttata = !!buttata; this.rilegge = rilegge
+    const e = this.erba; if (e && (visti?.comprare || visti?.fumare)) e.visto = 2
+    if (e && e.visto === 2) this.delta += (this.visti.comprare && this.visti.fumare ? 0.35 : this.visti.comprare ? 0.2 : 0) + (this.buttata ? 0.6 : 0) // buttarla sotto i loro occhi la fa pesare di più
     if (!this.reati.length) this.aggiungi('sospetto', 2)
     const a = memoria.agenti[agente.id]; this.conosce = a?.volte ?? 0; this.ricordaBugia = !!a?.bugie; this.ricordaBattute = a?.battute ?? 0
     this.principale = this.ordina()[0]
@@ -72,6 +75,14 @@ export class Caso {
     let r = this.reati.find((q) => q.tipo === tipo); if (!r) this.reati.push(r = { tipo, visto: 0, volte: 0 })
     r.visto = Math.max(r.visto, limita(Math.round(num(visto, 0, 2)), 0, 2)); r.volte++; r.trovato ||= trovato; return r
   }
+  get erba() { return this.reati.find((r) => r.tipo === 'erbaPoca' || r.tipo === 'erbaTanta') }
+  /** Buttata senza che nessuno la vedesse: non resta la prova. */
+  get sparita() { return this.buttata && !!this.erba && this.erba.visto === 0 && !this.addosso.erba }
+  /** Quello che hai in tasca può cambiare mentre si parla. Se l'erba sparisce davanti a loro, l'hanno vista cadere. */
+  guardaAddosso() {
+    const q = this.cercato ? null : this.rilegge?.(); if (!q) return; const era = this.addosso.erba; this.addosso = { erba: num(q.erba), roba: num(q.roba, 0, 99), arma: !!q.arma }
+    if (this.addosso.erba < era) { this.buttata = true; this.delta += 0.6; this.aggiungi(era > TANTA ? 'erbaTanta' : 'erbaPoca', 2); if (this.bugia === 'regge') { this.bugia = 'smascherata'; this.delta += 1.1 } }
+  }
   ordina() { return [...this.reati].sort((a, b) => (b.visto > 0 ? 100 : 0) - (a.visto > 0 ? 100 : 0) || REATI[b.tipo].peso - REATI[a.tipo].peso) }
   /** Un reato si può contestare se l'hanno visto, raccontato, trovato, o se l'hai ammesso tu. */
   provato(r) { return r.visto > 0 || !!r.trovato || !!r.ammesso }
@@ -79,12 +90,12 @@ export class Caso {
   get grave() { return this.provati.some((r) => REATI[r.tipo].grave) }
   get peso() { const L = this.provati.map((r) => REATI[r.tipo].peso * (r.restituito ? 0.62 : 1)).sort((a, b) => b - a); return (L[0] ?? 0) + 0.35 * L.slice(1).reduce((s, x) => s + x, 0) }
   /** Hanno un motivo vero per guardare nello zaino? */
-  get motivo() { return this.grave || this.reati.some((r) => REATI[r.tipo].prova && r.visto > 0) }
+  get motivo() { return this.grave || !!this.erba && this.addosso.erba > 0 /* l'odore c'è ancora */ || this.reati.some((r) => REATI[r.tipo].prova && r.visto > 0) }
   vuoleCercare() { return !this.cercato && (this.motivo || this.reati.some((r) => REATI[r.tipo].prova) || this.M.precedenti >= 3 && this.caso() < 0.5) }
 
   /** Lo zaino aperto: quello che c'è, si trova. */
   cerca() {
-    if (this.cercato) return []; this.cercato = true; const T = [], A = this.addosso
+    if (this.cercato) return []; this.guardaAddosso(); this.cercato = true; const T = [], A = this.addosso
     if (A.erba > 0) { this.aggiungi(A.erba > TANTA ? 'erbaTanta' : 'erbaPoca', 0, true); T.push('erba') }
     if (A.roba > 0) { this.aggiungi('attrezzi', 0, true); T.push('roba') }
     if (A.arma) { this.aggiungi('arma', 0, true); T.push('arma') }
@@ -96,16 +107,16 @@ export class Caso {
 
   /** La tua risposta. Torna { come, trovato } : come la prende chi hai davanti. */
   rispondi(che) {
-    const C = this.C, gia = this.dette.filter((q) => q === che).length, k = gia ? 0.4 : 1, serio = this.peso >= 4; this.dette.push(che); let come = 'ok', trovato = []
+    if (!this.cercato) this.guardaAddosso(); const C = this.C, gia = this.dette.filter((q) => q === che).length, k = gia ? 0.4 : 1, serio = this.peso >= 4; this.dette.push(che); let come = 'ok', trovato = []
     if (che === 'collabora') this.delta -= 0.6 * k
     else if (che === 'scusa') { this.delta += C.scusa * k; if (this.principale.visto === 0 && this.principale.tipo !== 'sospetto') this.principale.ammesso = true }
     else if (che === 'spiega') { this.delta -= 0.3 * k; come = serio ? 'freddo' : 'ok' }
     else if (che === 'battuta') { const x = serio ? 0.5 : C.battuta + 0.25 * Math.min(3, this.ricordaBattute) * (C.battuta < 0 ? 1 : 0.4); this.delta += (gia ? Math.max(0.3, x) : x); come = this.grave ? 'freddo' : x < 0 && !gia ? 'ride' : 'freddo' }
     else if (che === 'mente') {
       const r = this.principale, sa = this.provato(r)
-      if (sa) { this.bugia = 'smascherata'; this.delta += (r.visto === 2 || r.trovato ? 1.2 : 0.8) * k; come = 'smascherata' } else { r.negato = true; if (this.bugia !== 'smascherata') this.bugia = 'regge'; this.delta += this.ricordaBugia ? 0.4 : 0.05; come = this.ricordaBugia ? 'dubbio' : 'regge' }
+      if (sa) { this.bugia = 'smascherata'; this.delta += (r.visto === 2 || r.trovato ? 1.2 : 0.8) * k; come = 'smascherata' } else { r.negato = true; if (this.bugia !== 'smascherata') this.bugia = 'regge'; this.delta += this.ricordaBugia ? 0.4 : 0.05; come = this.ricordaBugia ? 'dubbio' : r === this.erba && this.addosso.erba > 0 ? 'odore' : 'regge' }
     } else if (che === 'restituisce') {
-      const A = this.addosso, c = ['roba', 'erba', 'arma'].filter((q) => A[q]); if (!c.length) { this.delta -= 0.2; come = 'niente' } else { trovato = this.cerca(); for (const r of this.reati) if (r.trovato) r.restituito = true; this.delta -= 0.5 * k; come = 'reso' }
+      this.guardaAddosso(); const A = this.addosso, c = ['roba', 'erba', 'arma'].filter((q) => A[q]); if (!c.length) { this.delta -= 0.2; come = 'niente' } else { trovato = this.cerca(); for (const r of this.reati) if (r.trovato) r.restituito = true; this.delta -= 0.5 * k; come = 'reso' }
     } else if (che === 'tace') { this.delta += C.silenzio * k; come = 'silenzio' }
     else if (che === 'rifiuta') { this.delta += 0.5 * k; come = this.motivo ? 'cercano' : 'rispettano' }
     else if (che === 'scappa') { this.scappato = true; this.aggiungi('fuga', 2); come = 'fuga' }

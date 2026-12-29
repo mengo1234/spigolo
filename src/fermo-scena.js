@@ -85,10 +85,13 @@ export class Fermo {
   segna(e) {
     const C = this.C; if (!C.az.vale || this.q || C.arresto) return; const x = e.x ?? C.d?.x, z = e.z ?? C.d?.z, vede = (u, r) => Math.hypot(u.x - x, u.z - z) < r, G = C.gente?.pattuglia
     const loro = C.caccia.unita.some((u) => !u.terra && (u.vede || vede(u, 45)) && vede(u, 90)) || (G?.due ?? []).some((n) => n.vivo && vede(n, 70)), tipo = daFatto(e, { mezzo: !!(C.M.mezzi?.q || C.M.mezzi?.fase) })
-    const visto = loro ? 2 : (e.testimoni ?? C.testimoni?.(x, z) ?? 0) >= 1 ? 1 : 0; this.nota(tipo, visto)
+    const visto = Number.isFinite(e.visto) ? e.visto : loro ? 2 : (e.testimoni ?? C.testimoni?.(x, z) ?? 0) >= 1 ? 1 : 0; this.nota(tipo, visto, e)
     if (this.M.occhio > 0 && visto < 2) C.caccia.reato({ x, z, gravita: 0.4 * (e.gravita ?? 1), testimoni: 2 }) // ti tengono d'occhio: la voce arriva prima
   }
-  nota(tipo, visto) { const r = this.reati.find((q) => q.tipo === tipo); if (r) { r.visto = Math.max(r.visto, visto); r.t = this.t } else this.reati.push({ tipo, visto, t: this.t }) }
+  nota(tipo, visto, { visti = null, buttata = false } = {}) {
+    let r = this.reati.find((q) => q.tipo === tipo); if (r) { r.visto = Math.max(r.visto, visto); r.t = this.t } else this.reati.push(r = { tipo, visto, t: this.t })
+    if (visti) r.visti = { comprare: !!(r.visti?.comprare || visti.comprare), fumare: !!(r.visti?.fumare || visti.fumare) }; if (buttata) r.buttata = true
+  }
   /** Quello che hai addosso adesso e che non dovresti avere. fonti: altri temi possono aggiungere la loro (l'erba). */
   addosso() {
     const az = this.C.az, R = this.S?.R?.extra?.inGiro?.roba, A = { erba: 0, roba: R?.lista?.filter((o) => o.dove !== 'fuori').length ?? 0, arma: !!(az.armi?.arma || az.armi?.zaino?.length || az.granate?.ho) }
@@ -97,10 +100,10 @@ export class Fermo {
 
   // ───────── L'ingresso
   /** Ferma chi gioca. Torna 'subito', 'attesa' (arrivano appena possono) o false (nessuno qui vicino, o c'è già un'altra scena). */
-  ferma({ reati = [], visto = 2, addosso = null, pattuglia = null, resa = false } = {}) {
+  ferma({ reati = [], visto = 2, addosso = null, pattuglia = null, resa = false, visti = null, buttata = false } = {}) {
     const C = this.C, S = C.S ?? C.az.S; if (this.q || C.arresto || this.attesa || !S?.d || !C.az.vale) return false
-    const L = (Array.isArray(reati) ? reati : [reati]).map((r) => (typeof r === 'string' ? { tipo: r, visto } : { visto, ...r })), voluti = { reati: L, addosso, pattuglia, resa, t: 0 }
-    const vicini = this.chiCe(S.d, pattuglia); if (!vicini) { for (const r of L) this.nota(r.tipo, r.visto); return false }
+    const L = (Array.isArray(reati) ? reati : [reati]).map((r) => (typeof r === 'string' ? { tipo: r, visto } : { visto, ...r })), voluti = { reati: L, addosso, pattuglia, resa, visti, buttata, t: 0 }
+    const vicini = this.chiCe(S.d, pattuglia); if (!vicini) { for (const r of L) this.nota(r.tipo, r.visto, { visti, buttata }); return false }
     C.prepara?.(); this.attesa = voluti; return this.prova(S, C.A ?? C.az.A) ? 'subito' : 'attesa'
   }
   chiCe(d, pattuglia) { const C = this.C, l = (n) => Math.hypot(n.x - d.x, n.z - d.z); return pattuglia?.length || C.caccia.unita.some((u) => !u.terra && u.tipo !== 'eli' && l(u) < 60) || (C.gente?.pattuglia?.due ?? []).some((n) => n.vivo && l(n) < 60) }
@@ -112,7 +115,7 @@ export class Fermo {
   /** Prima di ogni passo dei carabinieri. */
   prima(S, dt, A) {
     this.S = S; this.memoria(); this.t += dt; passaTempo(this.M, dt); this.reati = this.reati.filter((r) => this.t - r.t < 180); if (this.C.caccia.stato === 'insegue' && !this.C.arresto) { if ((this.corsa = (this.corsa ?? 0) + dt) > 9 && S.d?.v > 5) this.nota('fuga', 2) } else if (!this.C.caccia.stelle) this.corsa = 0
-    if (this.attesa) { this.attesa.t += dt; if (!this.prova(S, A) && this.attesa?.t > 12) { for (const r of this.attesa.reati) this.nota(r.tipo, r.visto); this.attesa = null } }
+    if (this.attesa) { this.attesa.t += dt; if (!this.prova(S, A) && this.attesa?.t > 12) { for (const r of this.attesa.reati) this.nota(r.tipo, r.visto, this.attesa); this.attesa = null } }
   }
   /** Skipass sospeso: in seggiovia si sale lo stesso, ma si paga la corsa. */
   biglietto(S, A) { const s = S.giro?.salita; if (!s || s === this.pagata) return; this.pagata = s; this.memoria(); if (this.M.skipass > 0) { const m = Math.min(5, this.io.monete ?? 0); if (m) A.moneta?.(-m); A.avviso?.(m ? `Skipass sospeso: corsa a ${m} monete` : 'Skipass sospeso: per stavolta si sale', 'info', 2600) } }
@@ -123,7 +126,7 @@ export class Fermo {
     if (!this.filo.occupa('arresto', 3)) this.filo.azzera(), this.filo.occupa('arresto', 3); C.az.posaArmi?.(); if (S.giro?.mezzo) C.M.mezzi?.scendi?.()
     for (const u of L.slice(0, 2)) if (u.tipo === 'moto') { if (u.mezzo) C.abbandonate.push({ m: u.mezzo, u: { x: u.x, z: u.z, yaw: u.yaw, v: u.v, curva: 0 } }); u.mezzo = null; u.tipo = 'sci'; C.M.scena.add(u.f.g); u.f.w.fill(0); u.f.w[P.fermo] = 1 }
     const V0 = e.voluti, reati = [...(V0?.reati ?? []), ...this.reati]; if (e.stelle >= 3 && !reati.some((r) => REATI[r.tipo]?.peso >= 2.5)) reati.push({ tipo: 'fuga', visto: 2 })
-    const [a, b] = L, [ca, cb] = coppia(M, Math.random, [a.chi?.id, b?.chi?.id]); a.chi = ca; if (b) b.chi = cb; const resa = e.come === 'resa', caso_ = new Caso({ reati, addosso: V0?.addosso ?? this.addosso(), agente: ca, memoria: M, resa, stelle: e.stelle })
+    const [a, b] = L, [ca, cb] = coppia(M, Math.random, [a.chi?.id, b?.chi?.id]); a.chi = ca; if (b) b.chi = cb; const resa = e.come === 'resa', caso_ = new Caso({ reati, addosso: V0?.addosso ?? this.addosso(), agente: ca, memoria: M, resa, stelle: e.stelle, visti: V0?.visti ?? reati.find((r) => r.visti)?.visti, buttata: V0?.buttata || reati.some((r) => r.buttata), rilegge: V0?.addosso ? null : () => this.addosso() })
     this.q = { t: 0, tf: 0, fase: 'arriva', a, b, A, caso: caso_, resa, stelle: e.stelle, lato: this.lato(d), gesto: null, buio: 0, carta: null }; const Q = this.q
     C.arresto = { fermo: Q, t: 0, come: e.come, stelle: e.stelle, multa: 0, lato: Q.lato }; for (const u of L) { u.arrivato = false; u.mira = 0; u.carica = 0; u.via = false }
     for (const u of [a, b]) if (u) this.prende(u); C.suoni?.fischietto?.(); C.parla?.(a, resa ? 'Bene così. Arriviamo.' : 'Alt! Si fermi un momento.', 2)
@@ -185,7 +188,7 @@ export class Fermo {
   // ───────── Come finisce
   chiude(come) {
     const Q = this.q, C = this.C, K0 = Q.caso, d = this.S.d; if (come === 'fuga') return this.fugge()
-    const E = K0.esito(); if (E.sequestra.length) this.sequestra(); K0.ricorda(); this.salva(); this.reati.length = 0; Q.E = E; this.ultimo = E; this.filo.manda('fermo', { esito: E.tipo, livello: ESITI.indexOf(E.tipo), multa: E.multa })
+    const E = K0.esito(); if (E.tipo === 'arresto') { K0.cerca(); E.sequestra = [...K0.sequestro] } if (E.sequestra.length) this.sequestra(); K0.ricorda(); this.salva(); this.reati.length = 0; Q.E = E; this.ultimo = E; this.filo.manda('fermo', { esito: E.tipo, livello: ESITI.indexOf(E.tipo), multa: E.multa })
     if (E.tipo === 'arresto') { // le manette: la scena di sempre, dal punto in cui siamo
       const { a, b, stelle, lato } = Q; this.lascia(true); for (const u of [a, b]) if (u) u.arrivato = false; C.arresto = { t: 0, come: 'fermo', stelle: Math.max(3, stelle), agente: a, guardia: b, r: d.rotta, multa: 0, lato }; return }
     if (E.tipo === 'valle' || E.tipo === 'skipass') { Q.fase = 'buio'; Q.tf = 0; return }
