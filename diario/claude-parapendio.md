@@ -67,6 +67,13 @@ Visti in partita: vela stesa, tirata e corsa sugli sci, stacco, posa seduta, man
 
 **Visto nello studio** (giro 52556556138, ramo f0ade1b6): neve della stoffa tirata, caduta e raccolta; pieghe e fili a terra; colori sulle cuciture; busto a valle; mani nelle maniglie in tutte le pose. Dopo: ombra più chiara e stoffa di sotto che non spunta più, da rivedere.
 
+## Quinto volo nel gioco vero (giro 52558617295, ramo f5426be9): quattro «no»
+- **Visto in partita**: tocco con gli sci riuscito (botta 2,7 m/s), neve alzata, vela a terra a pieghe, raccolta, ombra dell'ala.
+- **No**: volo lungo finito sul tetto accanto al bersaglio (due «no»); la valle dall'alto interrotta perché la pagina si è ricaricata, causa non trovata (due «no»).
+- **Difetto grave visto nelle foto, non dal controllo, corretto**: dopo l'urto il corpo spariva e le maniche restavano nere. Alla caduta mancava la velocità laterale e la posa diventava NaN. Ora si usa `datiUrto`, e la prova controlla che il corpo sia intero.
+- **Bersaglio**: 54 m almeno dal rifugio invece di 42. Chi pilota nella prova gira attorno alle case: in Node, con gli edifici al loro posto, otto arie su otto.
+- **Visto nello studio, dopo**: imbrago in un pezzo solo, elevatori tesi quando si tira e pendenti a terra.
+
 ## Da vedere in partita
 - La persona vera: posa seduta, mani sulle maniglie, corsa a piedi, scarponi. Nei disegni c'è una sagoma: non dicono niente su questo.
 - La camera in volo, la neve all'atterraggio, i suoni, il cartellino dei tasti.
