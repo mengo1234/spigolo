@@ -9,6 +9,8 @@ import { BufferAttribute, BufferGeometry, Vector3, Quaternion, Matrix4 } from 't
 import * as K from '../src/persone-corpo.js'
 import { Posa } from '../src/persone-ossa.js'
 import { distendi, inJS, ponte, VESTE } from '../src/vestiti-tesi.js'
+import { NOMI, pesiSpallaSubito } from '../src/spalla-gente.js'
+import { giraSpalla } from './giro-spalla.mjs'
 globalThis.STOFFA_PRIMA = true // i capi si cuciono com'erano; la correzione la si mette qui sotto, così si confronta sulla stessa maglia
 const rete = globalThis.fetch
 try { globalThis.fetch = async (f) => new Response(await readFile('public' + f)); await (process.env.PRONTI && existsSync(process.env.PRONTI) ? K.caricaCorpi() : K.carica({ capi: [] })) } finally { globalThis.fetch = rete }
@@ -52,6 +54,7 @@ export function vertici(g) {
     p.fromBufferAttribute(P, i); const o = O.array.slice(i * 4, i * 4 + 4), w = Array.from(W.array.slice(i * 4, i * 4 + 4), (x) => x / 255), is = p.x < 0 ? 1 : 0
     let m = M12(); for (let k = 0; k < 4; k++) if (w[k] > .003) { const b = riga(o[k]); for (let j = 0; j < 12; j++) m[j] += b[j] * w[k] }
     let t = ap(m, p); const peso = (b) => o.reduce((s, x, k) => s + (x === b ? w[k] : 0), 0); let A = 15 + 19 * is, B = A + 1, br = true, wa = peso(A), wb = peso(B)
+    if (!PRIMA && !g.gambe && wb < .002) { const q = giraSpalla([p.x, p.y, p.z], [0, 1, 0], m, riga(A), wa, cella(196 + is), cella(192 + is)); if (q) t = V(...q.t) }
     if (wa + wb < .5) { br = false; A = 2 + 4 * is; B = A + 1; wa = peso(A); wb = peso(B) }
     if (wa + wb > .5) { const g4 = cella((br ? 192 : 194) + is), de = cella((br ? 208 : 210) + is), ra = br ? .058 : .08, G = V(g4[0], g4[1], g4[2]), DE = V(de[0], de[1], de[2]), s4 = cella((br ? 196 : 212) + is), q = p.clone().sub(G), asse = G.clone().sub(V(s4[0], s4[1], s4[2])).normalize()
       if (wa > .004 && wb > .004 && g4[3] > .02) { const a = riga(A), b = riga(B), k2 = a[0] ** 2 + a[1] ** 2 + a[2] ** 2; let u = wb / (wa + wb); u = mx(u, li(.16, .84, u), .8); const M = misto(a, b, u), d3 = (x, i, y, j) => x[i] * y[j] + x[i + 1] * y[j + 1] + x[i + 2] * y[j + 2]
@@ -89,7 +92,7 @@ export function png(file, img, W, H) { const crc = (b) => { let c = ~0; for (con
 const PR = process.env.PRONTI, tenuti = PR && existsSync(PR) ? JSON.parse(readFileSync(PR)) : {}, TIPO = { position: Float32Array, ossa4: Uint8Array, pesi4: Uint8Array }
 function capo(n, fai) {
   if (!tenuti[n]) { const g = fai(); tenuti[n] = { index: [...g.index.array], ...Object.fromEntries(Object.keys(TIPO).map((a) => [a, [...g.attributes[a].array]])) }; if (PR) writeFileSync(PR, JSON.stringify(tenuti)) }
-  const q = tenuti[n], g = new BufferGeometry(); if (!PRIMA && VESTE.test(n)) { const k = q.position.length / 3, b = new ArrayBuffer(k * 22), z = { i16: new Int16Array(b), u8: new Uint8Array(b), i: q.index, v0: 0, n: k, i0: 0, m: q.index.length }, sc = 2.2 / 32767; for (let i = 0; i < k; i++) for (let a = 0; a < 4; a++) { if (a < 3) z.i16[i * 11 + a] = Math.round(q.position[i * 3 + a] / sc); z.u8[i * 22 + 14 + a] = q.ossa4[i * 4 + a]; z.u8[i * 22 + 18 + a] = q.pesi4[i * 4 + a] } const t = performance.now(), d = distendi(z, sc, K.RIPOSO, I); console.log(n, 'pesi nuovi in', Math.round(performance.now() - t), 'ms'); q.ossa4 = d.oss; q.pesi4 = d.pes } g.setIndex(q.index); for (const a in TIPO) g.setAttribute(a, new BufferAttribute(new TIPO[a](q[a]), a === 'position' ? 3 : 4)); return g
+  const q = tenuti[n], g = new BufferGeometry(); if (!PRIMA && VESTE.test(n)) { const k = q.position.length / 3, b = new ArrayBuffer(k * 22), z = { i16: new Int16Array(b), u8: new Uint8Array(b), i: q.index, v0: 0, n: k, i0: 0, m: q.index.length }, sc = 2.2 / 32767; for (let i = 0; i < k; i++) for (let a = 0; a < 4; a++) { if (a < 3) z.i16[i * 11 + a] = Math.round(q.position[i * 3 + a] / sc); z.u8[i * 22 + 14 + a] = q.ossa4[i * 4 + a]; z.u8[i * 22 + 18 + a] = q.pesi4[i * 4 + a] } const t = performance.now(), d = pesiSpallaSubito(z, sc, NOMI.map((n) => I[n]), false, distendi(z, sc, K.RIPOSO, I)); console.log(n, 'pesi nuovi in', Math.round(performance.now() - t), 'ms'); q.ossa4 = d.o; q.pesi4 = d.w } g.setIndex(q.index); for (const a in TIPO) g.setAttribute(a, new BufferAttribute(new TIPO[a](q[a]), a === 'position' ? 3 : 4)); return g
 }
 const nomi = scelte ? scelte.split(',') : Object.keys(POSE), capi = quali.split(','), posa = new Posa({ petto: .4 }, 1), DISEGNI = { giacca: K.DISEGNO.liscio, piumino: K.DISEGNO.trapunta, maglione: K.DISEGNO.maglia, calzoni: K.DISEGNO.liscio }
 const w = +(process.env.LATO ?? 300), h = w * 1.1 | 0, viste = (process.env.VISTE ?? "0,2.6").split(",").map(Number), W = w * nomi.length, H = h * capi.length * viste.length, img = new Uint8Array(W * H * 3).fill(205); let peggio = 0, tese = 0
