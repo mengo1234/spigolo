@@ -1,5 +1,6 @@
 // Il paese ai piedi della cabinovia (Racines di Dentro), i masi, le strade e i parcheggi, e dove stanno davvero i rifugi.
 // Posizioni, misure e versi letti dalle mappe viste dall'alto; le forme e i disegni sono nostri, nessuna immagine è copiata.
+import { STUBN } from './stubn-viva.js'
 import { iscrivi } from './breccia.js'
 import { STRATI } from './disegni-misure.js'
 import * as THREE from 'three'
@@ -28,6 +29,7 @@ import { SteccatiPaese, STANGHE, LATO } from './steccati-paese.js'
 import { costaEnzian } from './costa-enzian.js'
 import { FERMATA, tettoFermata, NAZIONI } from './fermata.js'
 import { drappi } from './bandiere.js'
+import { nelVillaggio } from './krampus-posti.js'
 
 /** Il posto vero di ogni rifugio: punto, verso del davanti (gradi), raggio spianato, piazzale [mezza larghezza, da, a], altezza del nome; rastrelli [angolo dal davanti, metri]: da dove si cerca posto per le rastrelliere. */
 const POSTI = {
@@ -547,7 +549,7 @@ function abbaino(M, P, a, h, alzata, l, v, riga, hex, neve) {
 
 export class Paese {
   constructor(mondo) {
-    this.mondo = mondo; this.gruppo = new THREE.Group(); this.edifici = []
+    this.mondo = STUBN.mondo = mondo; this.gruppo = new THREE.Group(); this.edifici = []
     this.celle = new Set(); this.muri = new Map(); this._p = {}
     this.zone = new Map()
     // i contorni veri di OpenStreetMap; CASE (a occhio) serve a dare tipo e colori, vedi strumenti/edifici.mjs
@@ -602,8 +604,8 @@ export class Paese {
   /** A ogni fotogramma: il traffico. */
   passa(t, x, z) { this.gente ??= new GentePaese(this); (this.sentieri ??= new GenteSentieri(this)).passa(t, x, z); this.traffico.muovi(t, x, z, this.macchine, ADESSO.nome, this.gente.passa(t, x, z)) }
   occupa(x, z, r) { for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) this.celle.add(i * 8192 + j) }
-  /** Qui c'è una casa, una strada o un parcheggio: niente alberi. */
-  occupato(x, z) { return this.celle.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) }
+  /** Qui c'è una casa, una strada, un parcheggio o il villaggio dei Krampus: niente alberi. */
+  occupato(x, z) { return nelVillaggio(x, z) || this.celle.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) }
   ingombra(x, z, w, d, giro) {
     const e = { x, z, c: Math.cos(giro), s: Math.sin(giro), w: w / 2, d: d / 2 }; this.edifici.push(e)
     const P = posa(x, z, giro); for (let u = -w / 2; u <= w / 2; u += 3) for (let v = -d / 2; v <= d / 2; v += 3) { const [a, , b] = P(u, 0, v); this.occupa(a, b, 4) }

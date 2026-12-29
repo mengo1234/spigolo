@@ -32,6 +32,7 @@ export class Calpestio {
     for (const c of M.case ?? []) if (Math.hypot(c.p[0] - x, c.p[1] - z) < 60) { if (!c.o) return null; L.push(c.o.children[0]) }
     for (const q of M.paese?.quartiere?.lista ?? []) if (Math.hypot(q.x - x, q.z - z) - q.r < FINESTRA + 4) { if (!q.pronto) return null; L.push(q.G) }
     for (const q of M.festa?.posti ?? []) if (q.casaPedana && Math.hypot(q.x - x, q.z - z) < 26) L.push(q.casaPedana)
+    for (const R of M.krampus?.children ?? []) if (Math.hypot(R.position.x - x, R.position.z - z) < 45) L.push(R)
     for (const o of M.stazioni ?? []) if (Math.hypot(o.position.x - x, o.position.z - z) < 60) L.push(o)
     return L
   }
