@@ -4,11 +4,14 @@
 import * as THREE from 'three'
 import { ADESSO } from './edifici-livelli.js'
 import { disegnabile } from './guardia.js'
+import { RuoteVere } from './ruote-vere.js'
 import { modellata, officina as O } from './folla.js'
 import { DINTORNI } from './disegni.js'
 import { forme, materiaDentro, cose, finestre, FINESTRE } from './abitacolo.js'
 
 const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
+/** Quante auto vicine hanno le ruote vere, e fin dove (metri). */
+const RUOTATE = { leggera: 0, media: 1, alta: 3, ultra: 5 }, VERE = 11
 const COLORI = [ // tinte da listino, una famiglia per riga: due vicine non pescano dalla stessa
   [0xe9e9e6, 0xf1f1ee, 0xdcd9d0], [0xaeb4ba, 0x7d8286, 0x9a9d98], [0x5b656d, 0x3f454b, 0x24292f], [0x0d0f12, 0x15181d], [0xa01616, 0x8f1414, 0xb3261c], [0x55161f, 0x3f1a2c],
   [0x143a78, 0x1f56a3, 0x0f2447], [0x5f8fb8, 0x3a6f94, 0x3a4c5c], [0x123d31, 0x2d5140, 0x4c5a3a], [0x7f9180, 0x5e7d78, 0x1e5c63], [0xb8a88a, 0x8d7a5e, 0x5a4632], [0xb4551d, 0xc98a1a, 0x9c3f1c],
@@ -109,11 +112,12 @@ function materiali(tinte, dati, assi, ruote, perni, stanza, fascia, lenti) { // 
         .replace('#include <begin_vertex>', `vec3 transformed=position;
           if(gira){ vec2 q=position.yz-fatto.zw; transformed.yz=fatto.zw+vec2(cR*q.x-sR*q.y,sR*q.x+cR*q.y); if(fatto.w>0.){ vec2 h=vec2(position.x-perno,transformed.z-fatto.w); transformed.xz=vec2(perno,fatto.w)+vec2(cS*h.x+sS*h.y,cS*h.y-sS*h.x); } }
           if(fatto.x>4.5){ if(neve.x>0.) transformed.y+=fatto.y*neve.x*.1; else transformed=vec3(0.,.5,0.); }
+          if(gira&&moto.w>1.5) transformed=vec3(0.,.3,0.); // al loro posto ci sono le ruote vere (ruote-vere.js)
           // Coordinate del battistrada prima del rotolamento e della sterzata.
           float centroX=position.x<0. ? avantreno.x : avantreno.y;
           vTin=instanceColor; vBanda=step(neve.y,-.01); { mat4 mI=modelMatrix*instanceMatrix; vec3 oc=(cameraPosition-mI[3].xyz)*mat3(mI); vIn=vec4(oc,1.); vIn.w=step(abs(oc.x),scatola_.z)*step(scatola_.x-.1,oc.y)*step(oc.y,scatola_.y+.05)*step(min(lunotto.x,lunotto.z),oc.z)*step(oc.z,parabrezza.x); } /* chi guarda sta dentro questa cabina */
           vNd=mat3(modelViewMatrix)*(mat3(instanceMatrix)*vec3(-position.x*1.3,-(position.y-scatola_.x)*1.1,-(position.z-(parabrezza.x+lunotto.x)*.5)*.22)); /* da dentro, verso il centro della cabina: cambia piano da un punto all'altro */ vChe=vec4(fatto.x,neve.x,abs(neve.y),position.x-centroX); vPos=position; vFog=uv;
-          vLuci=vec4(position.yz-fatto.zw,moto.zw);`).replace('#include <color_vertex>', '')
+          vLuci=vec4(position.yz-fatto.zw,moto.z,moto.w-2.*step(1.5,moto.w));`).replace('#include <color_vertex>', '')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
           uniform sampler2D tinte, dati, targhe; uniform vec4 assi; uniform vec3 tergi; uniform float fascia; varying float vBanda; varying vec3 vTin, vPos, vNd; varying vec4 vIn; varying vec4 vChe, vLuci; varying vec2 vFog; float stoffaD=0.; float faroQ=-1.; uniform vec3 lenti[2];
           float hA(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
@@ -223,6 +227,7 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
     if (!this.maglie) { if (this.chiesto) return; if (!this.posti.some((p) => Math.hypot(p.x - x, p.z - z) < VIA + 250)) return; this.chiesto = true; return carica().then((M) => { this.monta(M); this.aggiorna(x, z) }).catch((e) => console.warn('[macchine]', e)) }
     this.da = [x, z]; const [pieno, quante, medio] = QUANTO[ADESSO.nome] ?? QUANTO.media, L = this.maglie.map((q) => q.map(() => [])), ombre = []
     const vicine = this.posti.map((p) => [Math.hypot(p.x - x, p.z - z), p]).filter(([d]) => d < VIA).sort((a, c) => a[0] - c[0])
+    this.ferme4 = []; for (const [d, p] of vicine) { p.vere = !!this.ruote?.pronte && d < VERE + 4 && d < pieno && this.ferme4.length < (RUOTATE[ADESSO.nome] ?? 1); if (p.vere) this.ferme4.push(p) }
     vicine.forEach(([d, p], i) => { const l = d < pieno && i < quante ? 0 : d < medio ? 1 : 2; L[p.k][l].push(p); if (l < 2) L[p.k][3].push(p); if (d < 120) ombre.push(p) })
     L.forEach((q, k) => { q.forEach((lista, l) => this.riempi(this.maglie[k][l], lista)); const o = this.dentro[k]; o.ferme = Math.min(q[0].length, o.posti); for (let i = 0; i < o.ferme; i++) this.arreda(o, i, q[0][i]); this.mostra(o, o.ferme) }); const o = this.sotto; o.ferme = o.count = ombre.length; o.visible = !!o.count; ombre.forEach((p, i) => o.setMatrixAt(i, this.pianta(p))); o.instanceMatrix.needsUpdate = true
   }
@@ -231,13 +236,19 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
   /** La carrozzeria di questo abitacolo si può già disegnare? La guardia prepara un programma per volta: arrivando di colpo si vedeva prima l'interno da solo, un guscio nero senza macchina. */
   pronta(o) { return disegnabile({ userData: {}, traverse: (f) => { for (const m of o.corpo.material) f(Object.create(o.corpo, { material: { value: m } })) } }) }
   mostra(o, n) { o.count = n; o.visible = n > 0 && this.pronta(o); o.instanceMatrix.needsUpdate = o.abita.needsUpdate = true }
-  scrivi(o, i, p) { o.setMatrixAt(i, p.m); o.setColorAt(i, p.c); o.neve.setXY(i, p.neve, p.banda ? -p.s : p.s); o.moto.setXYZW(i, ...p.moto) }
+  scrivi(o, i, p) { o.setMatrixAt(i, p.m); o.setColorAt(i, p.c); o.neve.setXY(i, p.neve, p.banda ? -p.s : p.s); o.moto.setXYZW(i, p.moto[0], p.moto[1], p.moto[2], p.moto[3] + (p.vere ? 2 : 0)) }
   riempi(o, lista) {
     o.ferme = Math.min(lista.length, o.posti); for (let i = 0; i < o.ferme; i++) this.scrivi(o, i, lista[i]); o.count = o.ferme; if (o.ferme) o.computeBoundingSphere(); else o.boundingSphere = new THREE.Sphere(new THREE.Vector3(), -1); o.base = o.boundingSphere.clone(); this.chiudi(o, o.ferme)
   }
   chiudi(o, n) { o.visible = !!n; for (const a of [o.instanceMatrix, o.instanceColor, o.neve, o.moto]) a.needsUpdate = true; if (o.ombra) { o.quante = n; o.count = 0 } else o.count = n }
   /** A ogni fotogramma: le macchine in marcia si accodano alle ferme nelle stesse maglie, con chi guida dentro quelle vicine. */
   muovi(lista, x, z) {
+    if (this.maglie) { // le ruote vere: prima chi si muove, poi le ferme più vicine
+      this.ruote ??= new RuoteVere(this.gruppo); const quante = RUOTATE[ADESSO.nome] ?? 1, erano = this.ruote.pronte, si = this.ruote.prepara() && quante > 0; if (si && !erano) this.da = [1e9, 1e9]
+      const L = []; for (const p of lista) p.d_ = Math.hypot(p.x - x, p.z - z); for (const p of [...lista].sort((a, b) => a.d_ - b.d_)) { p.vere = si && p.d_ < VERE && L.length < quante; if (p.vere) L.push(p) }
+      // una ferma già scelta ha il guscio senza ruote: non si può lasciarla senza, quindi le ferme non si contano sul limite di chi passa
+      if (L.length || this.ferme4 !== this.messe || this.mosseV) { this.ruote.passo([...(this.ferme4 ?? []), ...L].map((p) => ({ m: p.m, modello: this.modelli[p.k], moto: p.moto, s: p.s }))); this.messe = this.ferme4; this.mosseV = L.length }
+    }
     if (!this.maglie || (!lista.length && !this.mosse)) return
     this.mosse = lista.length; const [pieno, , medio] = QUANTO[ADESSO.nome] ?? QUANTO.media, dentro = GUIDA.map(() => []), uso = new Map()
     const metti = (o, p) => { const i = o.ferme + (uso.get(o) ?? 0); if (i >= o.posti + IN_MOTO) return; uso.set(o, i - o.ferme + 1); this.scrivi(o, i, p); (o.boundingSphere ??= new THREE.Sphere()).copy(uso.get(o) > 1 ? o.boundingSphere : o.base).union(SFERA.set(PUNTO.set(p.x, p.m.elements[13] + 0.7, p.z), 3.2)) }

@@ -1,0 +1,9 @@
+suv:ruota50,fianco2
+berlina:ruota50
+familiare:fianco2
+compatta:ruota50,fianco2
+due-volumi:ruota50,fianco2
+furgoncino:ruota50
+pickup:ruota50,davanti2+curva
+fuoristrada:ruota50,ruota50+curva,fianco10
+carabinieri:fianco2+sera
