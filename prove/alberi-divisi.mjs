@@ -21,4 +21,9 @@ for (const [k, g] of Object.entries(forme)) {
       for (let i = q.start; i < q.start + q.count; i++) assert.equal(vale(A.array[dopo[i] * A.itemSize + j], Math.abs), r === 'true', `${k}: ${c}`) } }
   console.log(k.padEnd(10), 'triangoli lame/cuscini/resto', g.groups.map((q) => q.count / 3).join(' '), '· confronti decisi', decisi)
 }
+{ // gli alberi divisi si fermano all'ultimo ancora utile, come quelli con un materiale solo (campo-bosco.js); con un materiale estraneo decide il programma
+  const T = await import('three'), { dividi } = await import('../src/alberi-divisi.js'), { nelLivello } = await import('../src/campo-bosco.js'), u = { uEntra: { value: new T.Vector2(10, 14) }, uEsce: { value: new T.Vector2(40, 50) } }
+  const m = new T.MeshLambertMaterial(); m.userData.u = u; const fai = () => { const o = new T.InstancedMesh(F.alberello(), m, 30); for (let i = 0; i < 30; i++) o.setMatrixAt(i, new T.Matrix4().makeTranslation(3 * i, 0, 1)); return o }, solo = fai(), diviso = fai(); dividi([diviso]); const c = new T.PerspectiveCamera(); c.updateMatrixWorld()
+  const quanti = nelLivello(solo, c, m, 30); assert(quanti > 5 && quanti < 30); assert(Array.isArray(diviso.material)); for (const q of diviso.material) assert.equal(nelLivello(diviso, c, q, 30), quanti); assert.equal(nelLivello(diviso, c, new T.MeshBasicMaterial(), 30), 30)
+}
 console.log('ok'); process.exit(0)

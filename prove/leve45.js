@@ -83,3 +83,14 @@ export function oggetti() {
   const gruppi = (L) => { const m = new Map(); for (const [n, k] of L) { const q = m.get(k) ?? [0, 0]; q[0] += n; q[1]++; m.set(k, q) } return [...m].sort((a, b) => b[1][0] - a[1][0]).slice(0, 12).map(([k, [n, c]]) => `${n} (${c}) ${k}`) }
   return { tutti, visti, ms: +T.sort((a, b) => a - b)[20].toFixed(2), spenti: gruppi(spenti), visibili: gruppi(fermi) }
 }
+
+/** Un istante del gioco in moto: si blocca dove si trova, senza rimettere niente a posto. */
+export async function istante() {
+  scongela(); const S = s(); X ??= gl().getExtension('EXT_disjoint_timer_query_webgl2'); const { passo, disegna } = S, auto = S.r.info.autoReset; S.passo = () => {}; S.disegna = () => {}
+  fermata = () => { S.passo = passo; S.disegna = disegna; S.r.info.autoReset = auto }; await dormi(60); return { v: +(__s.S.d.v ?? 0).toFixed(1), x: Math.round(__s.S.d.x), z: Math.round(__s.S.d.z) }
+}
+/** Tutti i vuoti fra un fotogramma e l'altro da qui in avanti, in ms. */
+export function vuoti(accendi) {
+  if (accendi) { const L = globalThis.__vuoti45 = []; let t = performance.now(); const k = () => { if (globalThis.__vuoti45 !== L) return; const o = performance.now(); if (o - t > 250) L.push([Math.round(t - L.da), Math.round(o - t), s().guardia.fila.length + s().guardia.corso.length]); L.n = (L.n ?? 0) + 1; t = o; requestAnimationFrame(k) }; L.da = t; requestAnimationFrame(k); return }
+  const L = globalThis.__vuoti45; globalThis.__vuoti45 = null; return { quadri: L.n, secondi: Math.round((performance.now() - L.da) / 1000), vuoti: L.slice() }
+}
