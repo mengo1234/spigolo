@@ -8,7 +8,7 @@ import { vesti } from '../src/persone-guardaroba.js'
 import { Posa } from '../src/persone-ossa.js'
 import { Corpo } from '../src/movimenti.js'
 import { Mezzi } from '../src/guidare.js'
-import { busto, misure, scena, specchio, tempi } from '../src/furto-auto.js'
+import { busto, corona, misure, scena, spalla, specchio, tempi } from '../src/furto-auto.js'
 import { fotogrammaAuto, vesti as siede } from '../src/guida-auto.js'
 import { vivo } from '../src/vivo.js'
 if (!process.argv[2]) { // quattro processi indipendenti: stessi controlli, un quarto del tempo
@@ -104,4 +104,8 @@ for (const asfalto of [true, false]) { const W = mondo({ k: 0, seme: semeDi('man
 if (resto) { const r = []; for (const m of modelli) { const M = misure(m, m.dentro), S = M.guido, b = { p: [S.o, S.y, S.z], psi: 0, lean: S.lean, fianco: 7, stretto: 1, piedi: [1, -1].map((w) => ({ p: [S.o + w * 0.105, M.piano, M.volante.z + 0.12], psi: 6 * w, giu: 1, u: 0 })), mani: [1, -1].map((w) => ({ p: [M.volante.o + w * 0.17, M.volante.y, M.volante.z] })) }; b.B = busto(b)
   const C = fotogrammaAuto(b), V = (a) => new THREE.Vector3(-a[0], a[1], -a[2]), A = new THREE.Vector3(S.o, S.y, S.z).addScaledVector(new THREE.Vector3(...b.B.l), 0.095), F = V(C.p[0]), u = F.clone().sub(A), l = u.length(), g = V(C.gi[0]); u.normalize(); g.addScaledVector(u, -g.dot(u)).normalize(); const K = A.clone().addScaledVector(u, l / 2).addScaledVector(g, Math.sqrt(Math.max(0, 0.45 ** 2 - l * l / 4))); r.push([m.nome, M.X - 0.08 - (K.x + 0.10)]) }
   ok(r.every(([, k]) => k > 0), 'il ginocchio non passa la portiera', r.map(([n, k]) => `${n} ${(k * 100).toFixed(0)} cm`).join(', ')) }
+// 6. e il gomito dalla parte della portiera resta sotto il finestrino, dentro
+if (resto) { const r = []; for (const m of modelli) { const M = misure(m, m.dentro), S = M.guido; let min = 9; for (const gv of [-1.2, -0.5, 0, 0.5, 1.2]) for (const fi of [-7, 0, 7]) { const b = { p: [S.o, S.y, S.z], psi: 0, lean: S.lean, fianco: fi, stretto: 1, piedi: [1, -1].map((w) => ({ p: [S.o + w * 0.105, M.piano, M.volante.z + 0.12], psi: 0, giu: 1, u: 0 })), mani: [1, -1].map((w) => ({ p: corona(M.volante, w * 74 * Math.PI / 180, gv) })) }; b.B = busto(b)
+  const C = fotogrammaAuto(b), V = (a) => new THREE.Vector3(-a[0], a[1], -a[2]), a = new THREE.Vector3(...spalla(b, b.B, 0)), c = V(C.m[0]), d = c.clone().sub(a), D = Math.max(0.05, Math.min(0.5347, d.length())), x = (0.285 ** 2 - 0.25 ** 2 + D * D) / (2 * D); d.normalize(); const n = V(C.g[0]); n.addScaledVector(d, -n.dot(d)).normalize(); const g = a.addScaledVector(d, x).addScaledVector(n, Math.sqrt(Math.max(0, 0.285 ** 2 - x * x))); min = Math.min(min, M.X - g.x - 0.07) } r.push([m.nome, min]) }
+  ok(r.every(([, k]) => k > 0), 'il gomito non esce dal finestrino', r.map(([n, k]) => `${n} ${(k * 100).toFixed(0)} cm`).join(', ')) }
 console.log(male ? `${male} cose non vanno` : 'tutto bene'); process.exit(male ? 1 : 0)
