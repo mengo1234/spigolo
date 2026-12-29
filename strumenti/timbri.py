@@ -396,6 +396,8 @@ def incidi(modello, copione, cartella, parte, parti, rifai=None):
                 unite.append(f)
         if len(unite) > 1 and len(unite[-1]) < 9:
             unite[-2:] = [unite[-2] + ' ' + unite[-1]]
+        if rifai and len(toni[str(i)]) > 2:
+            unite = [re.sub(r'[.!?…]+ (\w)', lambda m: ', ' + m[1].lower(), q['testo'])]  # «Grazie lo stesso.» da sola fa continuare la voce a vanvera: si dice tutto in un fiato
         prese = []
         def presa(n, legge, nome):
             pezzi = []
@@ -415,7 +417,7 @@ def incidi(modello, copione, cartella, parte, parti, rifai=None):
             via = 0 if tedesco else perse(q['testo'], sentito)
             fuori = 0
             if rifai or 'tono' in q:
-                tono, passo = toni[str(i)] if rifai else (q['tono'], q['passo'])
+                tono, passo = toni[str(i)][:2] if rifai else (q['tono'], q['passo'])
                 corre = len(re.findall(r'\w', q['testo'])) / (len(y) / R) / passo
                 fuori = max(0, abs(np.log2(max(v['f0'], 1) / tono)) - .2) + max(0, corre - (1.15 if rifai else 1.35)) + 3 * max(0, .6 - corre)
                 via = distanza(q['testo'], sentito)  # sui suoni: un numero scritto in cifre non è un errore, una frase che continua a vanvera sì
