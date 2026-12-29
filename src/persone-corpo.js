@@ -122,6 +122,7 @@ export const ORDINE = []
 function ordine() { ORDINE.length = 0; const fatto = new Set([-1]); while (ORDINE.length < NOSSA) for (let i = 0; i < NOSSA; i++) if (!fatto.has(i) && fatto.has(PADRE[i])) { ORDINE.push(i); fatto.add(i) } }
 const S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, C = (x, c, l) => { const q = (x - c) / l; return Math.exp(-q * q) }
 const SPALLA = [.21, 1.428, 0], MANO = [.588, 1.046, .081]
+const TONDO = (q) => q < 0 ? 1 : Math.pow(1 - S(0, 1.12, q), .85) // il sedere: pieno al suo punto più sporgente, tondo verso la vita
 /** Campo di deformazione della corporatura: vale per i punti e per le ossa, così il corpo resta attaccato allo scheletro.
  *  f: { donna 0..1, petto 0..1, robusto -.4..1, bambino 0..1, spalle -1..1, naso, mandibola, guance, mento, occhi: -1..1 } */
 /** Più si scende sotto l'ascella più il braccio è lontano: prima il fianco largo di giacche e maglioni era preso per braccio, restava fuori dalle misure e sporgeva a campana. */
@@ -136,16 +137,17 @@ export function deforma(p, f) {
   }
   const tr = (1 - br) * S(.80, .90, y) * (1 - testa), uo = f.nudo ? 0 : 1 - d // l'uomo vestito: un accenno di vita e l'orlo che non fa campana
   if (tr > 0) {
-    const vita = C(y, 1.12, .10), fianchi = C(y, .92, .10), torace = C(y, 1.33, .12), pancia = C(y, 1.06, .15), k = 1 + tr * (d * (-(.09 + .15 * V) * (1 - .38 * cade) * vita + (.02 + .21 * FI) * (1 - .22 * cade) * (f.gonna ? .35 : 1) * fianchi - .100 * torace) - uo * (.050 * vita + .045 * fianchi) + r * (.15 + .10 * pancia)), kz = 1 + tr * (d * (-(.06 + .07 * V) * (1 - .6 * cade) * vita + (.02 + .07 * FI) * (1 - .5 * cade) * fianchi - .07 * torace) + r * .13)
+    const vita = C(y, 1.12, .10), fianchi = f.cade ? .85 * C(y, .90, .14) : C(y, .92, .10), torace = C(y, 1.33, .12), pancia = C(y, 1.06, .15), k = 1 + tr * (d * (-(.09 + .15 * V) * (1 - .38 * cade) * vita + (.02 + .18 * FI) * (1 - .25 * cade) * (f.gonna ? .35 : 1) * fianchi - .100 * torace) - uo * (.050 * vita + .045 * fianchi) + r * (.15 + .10 * pancia)), kz = 1 + tr * (d * (-(.06 + .07 * V) * (1 - .6 * cade) * vita + (.02 + .07 * FI) * (1 - .5 * cade) * fianchi - .07 * torace) + r * .13)
     x *= k; z *= kz; if (z > 0) z += tr * S(.02, .08, z) * ((r > 0 ? r * .05 * pancia : 0) + PA * .085 * C(y, 1.045, .145) * (1 - .45 * S(.05, .19, x)))
     // giacche, piumini e maglioni non fasciano: la stoffa va tesa da un seno all'altro e dal punto più sporgente scende dritta
-    if (z > 0 && d && !b && cade) { const pe = f.petto ?? .5, cl = .018 * pe + .030 * (f.cala || 0), su = S(1.445 - cl, 1.285 - cl, y), giu = 1 - S(1.275 - cl, 1.10 - .10 * cade, y) * (.96 - .10 * cade * pe), lar = 1 - S(.070, .185, x), va = 1 - (.16 - .10 * cade) * Math.exp(-((x / .026) ** 2)) * C(y, 1.29, .07); z += tr * d * S(.0, .075, z) * (.022 - .010 * cade + .066 * pe) * su * giu * lar * va }
-    else if (z > 0 && d && !b && !f.nudo) { const pe = f.petto ?? .5, cy = 1.272 - .014 * pe - .034 * (f.cala || 0), qx = (x - .079) / (x < .079 ? .080 : .086 + .012 * pe), qy = (y - cy) / (y < cy ? .086 - .006 * pe : .150), w = Math.pow(1 - S(.0, 1.14, Math.hypot(qx, qy)), 1.05); z += tr * d * (b ? 0 : 1) * S(.02, .08, z) * (.030 + .080 * pe) * w; x += tr * d * (b ? 0 : 1) * S(.02, .08, z) * .018 * pe * w * S(.06, .13, x) }
+    if (z > 0 && d && !b && cade) { const pe = f.petto ?? .5, cl = .018 * pe + .030 * (f.cala || 0), su = Math.pow(S(1.475 - cl, 1.262 - cl, y), 1.15), giu = 1 - S(1.275 - cl, 1.10 - .10 * cade, y) * (.96 - .10 * cade * pe), lar = 1 - S(.070, .185, x), va = 1 - (.16 - .10 * cade) * Math.exp(-((x / .026) ** 2)) * C(y, 1.29, .07); z += tr * d * S(.0, .075, z) * (.022 - .010 * cade + .066 * pe) * su * giu * lar * va }
+    else if (z > 0 && d && !b && !f.nudo) { const pe = f.petto ?? .5, cy = 1.272 - .014 * pe - .034 * (f.cala || 0), qx = (x - .079) / (x < .079 ? .080 : .086 + .012 * pe), qy = (y - cy) / (y < cy ? .086 - .006 * pe : .182), w = Math.pow(1 - S(.0, 1.14, Math.hypot(qx, qy)), y < cy ? 1.05 : 1.05 + .30 * S(cy, cy + .05, y)); z += tr * d * (b ? 0 : 1) * S(.02, .08, z) * (.030 + .080 * pe) * w; x += tr * d * (b ? 0 : 1) * S(.02, .08, z) * .018 * pe * w * S(.06, .13, x) }
   }
+  if (f.gonna && d && !b) { const g = 1 - .20 * (1 - br) * C(y, .965, .055); x *= g; z *= g } // la gonna parte stretta sotto la cintura e si apre scendendo, non fa mensola
   if (z < 0 && d && !b && !f.nudo && y < 1.08) { // il sedere: i calzoni lo seguono morbidi, giacca e gonna si appoggiano al punto più sporgente e da lì cadono dritte
     const di = S(.0, .085, -z) * (1 - br)
-    if (f.cade || f.gonna) z -= di * d * (f.gonna ? .018 + .040 * SE : .008 + .040 * SE) * S(f.gonna ? 1.015 : 1.13, f.gonna ? .885 : .925, y) * (f.gonna ? 1 : 1 - .55 * S(.91, .80, y)) * (1 - S(.085, .235, x)) * (1 - .10 * Math.exp(-((x / .03) ** 2)))
-    else if (y > .70) z -= di * d * (.016 + .068 * SE) * (1 - .4 * cade) * Math.pow(1 - S(.0, 1.12, Math.hypot((x - .076) / (x < .076 ? .100 : .108), (y - .885) / (y < .885 ? .165 : .150))), .85) * (1 - .7 * S(.17, .25, -z))
+    if (f.cade || f.gonna) z -= di * d * (f.gonna ? (.010 + .030 * SE) * S(1.03, .80, y) : (.010 + .050 * SE) * TONDO((y - .872) / .200) * (1 - .30 * S(.872, .78, y))) * (1 - S(.085, .235, x)) * (1 - .10 * Math.exp(-((x / .03) ** 2)))
+    else if (y > .70) z -= di * d * (.016 + .068 * SE) * (1 - .4 * cade) * Math.pow(1 - S(.0, 1.12, Math.hypot((x - .076) / (x < .076 ? .100 : .108), (y - .872) / (y < .872 ? .205 : .165))), .85) * (1 - .7 * S(.17, .25, -z))
   }
   if (gam > 0) { const t = Math.max(0, Math.min(1, (.895 - y) / .8)), ax = .088 + .029 * t, k = 1 + gam * (S(.12, .4, y)) * (-.06 * d + .13 * r + (.05 + .13 * FI) * d * S(.52, .80, y)); x = ax + (x - ax) * k; z *= k }
   if (y > 1.44 && x < .2 && br < 1) {   // collo e viso
@@ -304,7 +306,7 @@ void snoda(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn){
       float st = 1. / max(.22, sqrt(max(0., (1. - w) * (1. - w) + w * w + 2. * w * (1. - w) * co))), entra = smoothstep(.55, .95, wa + wb) * smoothstep(.01, .06, sn); st = mix(min(st, 1.05), st, smoothstep(.55, -.35, dot(normalize(q - asse * dot(q, asse) + 1e-5), de.xyz))); // nell'incavo la stoffa rientra: a gonfiarla la manica si rovescia fuori
       vec3 d = vec3(dot(m0.xyz, q), dot(m1.xyz, q), dot(m2.xyz, q)), e = vec3(dot(m0.xyz, n), dot(m1.xyz, n), dot(m2.xyz, n)); d = mix(d, h * dot(h, d) + (d - h * dot(h, d)) * st, step(.01, sn)); e = mix(e, h * dot(h, e) + (e - h * dot(h, e)) * st, step(.01, sn));
       vec4 pc = vec4(g.xyz, 1.); float l = dot(q, asse), fuori = max(0., -dot(normalize(q - asse * l + 1e-5), de.xyz)); vec3 f = -vec3(dot(m0.xyz, de.xyz), dot(m1.xyz, de.xyz), dot(m2.xyz, de.xyz)) * st;
-      d += f * smoothstep(.3, 1.7, g.w) * exp(-l * l / (ra * ra * .8)) * fuori * fuori * ra * .20; t = mix(t, vec3(dot(m0, pc), dot(m1, pc), dot(m2, pc)) + d, entra); nn = mix(nn, e, entra); }
+      d += f * smoothstep(.3, 1.7, g.w) * exp(-l * l / (ra * ra * .45)) * fuori * fuori * ra * .28; t = mix(t, vec3(dot(m0, pc), dot(m1, pc), dot(m2, pc)) + d, entra); nn = mix(nn, e, entra); }
     if (da) t += normalize(nn) * length(a.xyz) * pSnodo(position, g.xyz, asse, de.xyz, g.w, ra, mor); }
   // l'ala: a braccio alzato il fianco del busto non lo segue (osso 11 = petto, 10 = schiena). Sotto la vita non vale più: l'orlo è del bacino e delle cosce
   if (strato < 2.5 && chi.w < 95.5) tesi(is, t, nn); // giacche, piumini e maglioni: src/vestiti-tesi.js

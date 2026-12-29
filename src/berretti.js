@@ -268,7 +268,7 @@ function etichetta(B, p, n = 0) {
 
 // ───────── La fascia: due strati di maglia, più alta sulle orecchie
 function fascia(G, T, C, d, seme) {
-  const P = new Pelle(), Q = QUALITA_CAPPELLI, mezzo = (a) => -.004 + .026 * Math.cos(davanti(a)), alto = (a) => .018 + .019 * Math.exp(-(((davanti(a) - 1.6) / .8) ** 2)), nv = [30, 18, 8][d]
+  const P = new Pelle(), Q = QUALITA_CAPPELLI, mezzo = (a) => { const c = Math.cos(davanti(a)); return .0025 + (c > 0 ? .030 : .005) * c * c } /* il bordo di sopra è in piano, quello di sotto scende sulle orecchie: come pressioneLana() in filamenti.js */, alto = (a) => .022 + .016 * Math.exp(-(((davanti(a) - 1.6) / .7) ** 2)) + .004 * Math.max(0, Math.cos(davanti(a))), nv = [30, 18, 8][d]
   P.stendi(Q.giri[d], nv, (u, v) => {
     const a = (u - .5) * PI2, g = v * PI2, c = Math.cos(g), s = Math.sin(g)
     const h = Math.sign(c) * Math.abs(c) ** .42, k = Math.sign(s) * Math.abs(s) ** .6
@@ -276,7 +276,7 @@ function fascia(G, T, C, d, seme) {
     // Due cordoncini di maglia ribattuti ai bordi e una ripresa dietro la nuca.
     const costa = .002 * Math.exp(-(((Math.abs(h) - .943) / .046) ** 2))
     const chiusura = -.0016 * Math.exp(-(((PI - Math.abs(a)) / .042) ** 2))
-    const r = .0052 + .0022 * Math.exp(-(((davanti(a) - 1.57) / .3) ** 2)) + k * .0032 + (.0007 * Math.sin(a * 9 + seme) + costa + chiusura) * Math.max(0, k)
+    const r = .0044 + .0020 * Math.exp(-(((davanti(a) - 1.57) / .3) ** 2)) + k * .0032 - .0034 * sfuma(-.35, -1, h) * sfuma(.5, 1.1, davanti(a)) + (.0007 * Math.sin(a * 9 + seme) + costa + chiusura) * Math.max(0, k)
     return suTesta(a, versoY(a, y), r)
   }, (u, v) => [u * PUNTI / 8, -(v < 0.5 ? v * 2 * 21 : 21 + (v - 0.5) * 4) / 8], (u, v) => (v < 0.5 ? [1, 1, 1] : [0.5, 0.5, 0.5]), { giro: true, rovescia: false })
   pezzo(G, P.forma(), lana(T.disegno, C, seme))
