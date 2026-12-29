@@ -24,6 +24,11 @@ try {
   ap.boschi = new Studio(ap)
 } finally { T.TextureLoader.prototype.load = load }
 const B = ap.boschi, c = B.occhio = new T.PerspectiveCamera(), foto = new T.PerspectiveCamera()
+// Le sei fotografie dei vetri in fabbrica.js, foto ortografica e luce.
+const t = new T.WebGLCubeRenderTarget(1), vetri = new T.CubeCamera(.6,4000,t)
+for (const faccia of vetri.children) faccia.userData.occhio = true
+const orto = new T.OrthographicCamera(-40,40,40,-40,.1,500)
+const luce = new T.DirectionalLight().shadow.camera
 const f = Math.fround
 function controlla(o, i) {
   const u = o.material.userData.u, I = o.instanceMatrix.array
@@ -64,6 +69,16 @@ for (const [livello, param] of Object.entries(LIVELLI)) {
         const t = o.geometry.index.count/3
         era += t*prima[j]; ora += t*n
         assert.equal(disegna(o,foto),o.count)
+        if (!ds) {
+          for (const occhio of [orto, luce, ...vetri.children]) assert.equal(disegna(o,occhio),o.count)
+          // La camera del gioco cambia, il riferimento viene riletto ogni volta.
+          foto.matrixWorld.copy(c.matrixWorld)
+          B.occhio = foto
+          assert.equal(disegna(o,c),o.count)
+          assert.equal(disegna(o,foto),n)
+          B.occhio = c
+          assert.equal(disegna(o,c),n)
+        }
         assert.equal(disegna(o,c,{}),prima[j])
         if (o.castShadow) {
           const tutti = o.count
@@ -80,6 +95,7 @@ for (const [livello, param] of Object.entries(LIVELLI)) {
   console.log(livello, tolti, 'istanze omesse in 108 viste, triangoli medi alberi', Math.round(era/108), '→',Math.round(ora/108), ((ora/era-1)*100).toFixed(2)+'%')
   assert.ok(ora < era)
 }
+t.dispose()
 
 // Piedi sui limiti delle fasce e discontinuità di fract a coordinate grandi.
 primaBosco63(B,false)
