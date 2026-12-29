@@ -27,7 +27,7 @@ export function mostraArma(S,v,nomi){
   const riempi=()=>{
     if(S.voci[S.i]!==v || !g.visible)return
     const o=new Group()
-    for(const p of m.children)if(p.isMesh)o.add(p.clone(false))
+    for(const p of m.children)if(p.name!=='munizione'&&(p.isMesh||m.userData.pezzi?.[p.name]===p)){const c=p.clone(true);c.visible=true;o.add(c)}
     const b=new Box3().setFromObject(o)
     if(b.isEmpty())return
     const dim=b.getSize(new Vector3())

@@ -36,6 +36,22 @@ Fanali di dietro: colore dal foglio sfocato, prismi e riflettore nello shader.
 Studio: `prove/abitacoli-studio.txt` va scritto solo quando serve lo studio e tolto prima di main, altrimenti il giro `abitacoli` non prova il gioco.
 Ruote viste nello studio (otto modelli) e nel gioco sulle auto parcheggiate (suv, berlina, compatta, fuoristrada). In prima persona si spengono anche i denti di chi guida (`vista-dentro.js`): sono una maglia a parte. Da fare: ms sul PC, motoslitta e gatto da dentro in partita.
 
+## Autobus e viaggio a bordo
+- Modello da Blender: `strumenti/autobus.py` → `public/auto/autobus.*`, montato a fette da `src/autobus.js`; finché non è pronto si vede quello semplice di `mezzi-strada.js`. Misure (posti, porte, pali, guida) in `src/autobus-misure.js`: le leggono `bordo-autobus.js`, `autobus-viaggio.js` e il modello semplice, vanno cambiate insieme allo script di Blender.
+- La porta davanti deve stare tutta sul fianco dritto: prima arrivava dove il muso già curva e l'anta, girando, entrava nel montante. Ora è larga 0,90 al centro z 3,36 e l'angolo del muso è più raccolto (`LM` 0,50 in `strumenti/autobus.py`). Le ante girano verso dentro mentre il perno scorre in fuori (`muovi` in `src/autobus.js`): il bordo libero si ferma sul ciglio del gradino e non taglia il pianale.
+- `src/autobus-viaggio.js`: si sale dalla porta davanti, si cammina, ci si tiene a pali e maniglie, ci si siede (vista dagli occhi), si prenota e si scende. La fermata a richiesta vale solo dove le porte non danno su un muro o un parapetto (`largo`): se non c'è posto l'autobus va avanti fino al primo punto buono.
+- La gente è quella del tema strade (`bordo-autobus.js`). Corretto lì: chiamava `G.giornata` come funzione, ma ora è un oggetto (il piano è `G.piano`) e dava errore quando arrivava l'autobus.
+- Perché restava fermo o si incastrava, e che cosa è cambiato: (1) il sedile davanti sta a un metro dal punto che `traffico.js` usa come muso, e chi ci sedeva era un «pedone in strada» (`sagoma` in `bordo-autobus.js` toglie chi è a bordo); (2) le strisce già passate dal muso contavano ancora, e autobus e pedoni si aspettavano per sempre (`libero` in `traffico.js`); (3) chi era in coda da 5 secondi passava attraverso l'autobus fermo: ora si passa solo se ci si aspetta davvero a vicenda (`giro` in `traffico.js`); (4) chi sale o viaggia non si scansa dal giocatore (`rif.suBus` in `prossimita.js`) e dopo 2,5 secondi passa lo stesso.
+- A bordo valgono solo le offerte dell'autobus: «Chiedi scusa» copriva «Scendi».
+- Da sistemare in `a-piedi.js` (altro tema): `terreno()` con `y` vuota e pavimenti non pronti ridà `null` dove la quota è negativa (`null > -506` è vero). Qui è aggirato con `terra()`; altrove può mandare in cielo chi scende dagli sci in paese.
+- Prove: `node prove/autobus-viaggio.mjs`; in partita `prove/spigolo-autobus.mjs`; studio `prove/autobus-studio.txt` (la gente dello studio sta in `prove/autobus-gente.js`).
+- Difetti piccoli: di sera l'interno è illuminato ma le persone sedute restano scure (servirebbe una luce vera a bordo); la neve sul tetto vista da sopra ha il bordo seghettato; con quattro persone in fila la salita dura circa 40 secondi.
+
 ## Carrozzerie delle auto
 - Guarnizioni e fughe continue (`src/guarnizioni.js`), portellone del pickup in tinta, sporco senza nuvolette, vaschette delle maniglie con l'orlo e lamiera spianata sotto (`spiana` in `src/auto.js`).
 - Visto nello studio su tutti i modelli, non in partita dopo le ultime maniglie. Difetto piccolo: la manica sinistra oltre il finestrino nella compatta.
+
+## Cosce che si avvitavano (29 dicembre 2026)
+- Sintomo visto in partita: a un uomo alla fermata le righe del fianco dei calzoni finivano davanti. Il disegno era giusto: era la coscia a essere girata. `Posa._punta` riparte dalla rotazione del quadro prima e camminando si accumulava una torsione, fino a 179° in due minuti, per tutta la gente a piedi.
+- Rimedio in `src/persone-ossa.js`: `piede()` rimette coscia e stinco a riposo (`_dritta`) prima di `due()`. Prova: `prove/gambe-dritte.mjs` (ora al massimo 6°). Foto: `prove/strisce-calzoni.mjs`, dopo due minuti di cammino, anche su Linux di GitHub.
+- Resta: le braccia hanno la stessa deriva (fino a 64° sul braccio), segnalata alla chat dei gesti. Pancia e profili delle corporature: alla chat dei corpi.
