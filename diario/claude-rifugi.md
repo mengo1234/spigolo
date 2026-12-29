@@ -81,9 +81,9 @@ Scelti fra i file del tema: steccato, alberello, legnaia, lanterna, focolare. In
 
 | Pezzo | Prima | Dopo | Che cosa mancava nella foto |
 |---|---|---|---|
-| Steccato | 4,5 | 6,5 | fibre deboli a 50 cm, corteccia a macchie chiare |
+| Steccato | 3,5 | 6,5 | fibre deboli a 50 cm, corteccia a macchie chiare |
 | Alberello | 5 | 6,5 | neve a lenzuolo, uguale su ogni ramo |
-| Legnaia | 6 | 7 | fianchi dei ceppi lisci |
+| Legnaia | 4,5 | 7 | fianchi dei ceppi lisci |
 | Lanterna | 5,5 | 6 | macchia verdina dal bordo netto nel vetro, c'era già prima |
 | Focolare | 5 | 6 | braci spente chiare, sembravano cristalli rosa |
 
@@ -92,4 +92,4 @@ Corretto dopo quelle foto (02b517e8, nel giro 52412081990): fibre e solchi dello
 ## 29/12, tavolo tondo e sedia (visti solo in anteprima, non in partita)
 - Tavolo: doghe di larice con vena, fili smussati e viti dentro il cerchio d'alluminio, al posto del disco bianco di un solo colore.
 - Sedia: montanti e nodi alternati, bordo arrotolato, tubo più tondo, al posto delle losanghe piatte.
-- Costo: sedia 5.056 triangoli, tavolo circa 3.250. Rinneralm 301.150 → 352.354 (a inizio tema 181.830), Edelweiss circa 192.000 → 241.909; 14 rifugi e capanna 2.560.161. Quasi tutto sparisce oltre 95 m. Se `costo-rinner` pesa, la prima cosa da ridurre è l'intreccio.
+- Costo: sedia 5.056 triangoli, tavolo circa 3.250. Rinneralm 301.150 → 352.354 (a inizio tema 181.830), Edelweiss 216.307 → 241.909 (a inizio tema 191.315); 14 rifugi e capanna 2.560.161. Quasi tutto sparisce oltre 95 m. Se `costo-rinner` pesa, la prima cosa da ridurre è l'intreccio.
