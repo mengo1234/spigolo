@@ -49,8 +49,10 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
       // ogni giacca ha il suo orlo: piegati si raccoglie per tutte attorno a quota .80, sui fianchi un po' di più, se no ci pende una punta
       float corsa = .050 - .024 * smoothstep(.10, .17, abs(p.x)) * smoothstep(-.09, -.03, p.z), alto = mix(p.y, p.y < .85 ? .85 - corsa * tanh((.85 - p.y) / corsa) : p.y, smoothstep(.75, 1.45, max(g0, g1)));
       vec3 q = p; q.y = mix(alto, p.y, smoothstep(.04, .12, p.z)); q.x *= 1. + .05 * fondo * fr; q.y += su * ramo; q.z -= su * .10 * ramo; q.y += .075 * smoothstep(2.45, 2.85, max(g0, g1)) * smoothstep(-.02, .05, p.z) * smoothstep(.93, .80, p.y); // gamba tutta al petto: la punta davanti usciva dietro la coscia
+      float solo = max(smoothstep(.4, 1.1, p.x > 0. ? g1 - g0 : g0 - g1), .7 * smoothstep(.8, 1.4, .5 * (g0 + g1))) * smoothstep(1.06, .86, p.y) * smoothstep(.05, .13, abs(p.x)); // una gamba al petto e l'altra distesa: dal lato della distesa il fianco sporgeva oltre la coscia e pendeva a punta, qui si accosta e sale. Con tutte e due piegate (uovo) lo stesso, un po' meno
+      float entra = sign(p.x) * max(abs(p.x) - .10, 0.) * .50 * solo * smoothstep(-.12, -.04, p.z); q.x -= entra; q.y += .045 * solo * smoothstep(.93, .80, p.y);
       vec3 qo = osso(0, int(chi.y + .5), q), o0 = osso(0, int(chi.y + .5), vec3(0.)), nq = osso(0, int(chi.y + .5), normalize(normal.xyz)) - o0, mo = cella(216).xyz * .4;
-      if (fr < .999) { vec3 mc, qc = curvaAnca(vec3(p.x, alto, p.z), normalize(normal.xyz), .007 * tanto * fondo + 2e-4, mc); qo = mix(qc, qo, fr); nq = mix(mc, normalize(nq), fr); } // dietro e di fianco l'orlo segue la stessa curva dei calzoni: a riposo li copre senza toccarli, quindi li copre anche piegati
+      if (fr < .999) { vec3 mc, qc = curvaAnca(vec3(p.x - entra, alto + .045 * solo * smoothstep(.93, .80, p.y) * smoothstep(-.10, -.01, p.z), p.z), normalize(normal.xyz), .007 * tanto * fondo + 2e-4, mc); qo = mix(qc, qo, fr); nq = mix(mc, normalize(nq), fr); } // dietro e di fianco l'orlo segue la stessa curva dei calzoni: a riposo li copre senza toccarli, quindi li copre anche piegati
       t = mix(t, qo + mo * min(1., .012 / max(length(mo), 1e-5)) * ramo, tiene); nn = normalize(mix(normalize(nn), nq, tiene)); return;
     }
   } else {
