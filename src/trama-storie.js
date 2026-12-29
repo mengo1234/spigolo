@@ -125,7 +125,7 @@ export const STORIE = [
     ], premio: { monete: 100 } },
 
   // ───────── Otto: la Valquieta da dentro
-  { id: 'notte', atto: 0, storia: 'otto', parte: 1, titolo: 'Turno di notte', chi: 'p3', abiti: OTTO, figura: 'spia', dove: { pista: STRADA, s: 40, lato: 6 }, dopo: ['nastro'], impara: 'Aprire la strada a chi viene dietro: né troppo avanti né troppo vicino.',
+  { id: 'notte', atto: 0, storia: 'otto', parte: 1, titolo: 'Turno di notte', chi: 'p3', abiti: OTTO, notte: true, figura: 'spia', dove: { pista: STRADA, s: 40, lato: 6 }, dopo: ['nastro'], impara: 'Aprire la strada a chi viene dietro: né troppo avanti né troppo vicino.',
     proposta: [
       ['p3', 'Lei è Bombardino, turno di giorno. Io sono Otto, turno di notte. È in ritardo di quattro minuti, ma stasera non lo scrivo.', { g: 'orologio', u: 'sornione' }], ['bomba', 'Quattro minuti! E che cosa può succedere in quattro minuti, di notte, sulla neve?'], ['p3', 'Niente. È proprio questo il mio lavoro: fare in modo che non succeda niente.', { g: 'petto', u: 'felice' }],
       ['p3', 'Devo portare le batterie ai pali, con il gatto della ditta. Ma la strada è piena di buche: il vento le scava, e la neve nuova le nasconde.', { g: 'spiega', u: 'serio' }], ['p3', 'Lei scia davanti, nella luce dei fari, e mette una bandierina su ogni buca. Se esce dalla luce non la vedo più, e undici tonnellate non frenano per simpatia.', { g: 'dito', u: 'serio' }], ['bomba', 'Mettere bandierine. A Cesenatico lo facevo sui castelli di sabbia, e non mi inseguiva nessuno.'],
@@ -133,14 +133,14 @@ export const STORIE = [
     ],
     tappe: [
       { tipo: 'fari', buio: true, da: 60, a: 480, radio: [[5, 'p3', 'La vedo. Resti nella luce.'], [170, 'p3', 'Preciso. Mi piace lavorare con la gente precisa.'], [300, 'bomba', 'È la prima volta che me lo dicono. In qualunque lingua.']] },
-      { chi: ['p3'], scena: [
+      { buio: true, chi: ['p3'], scena: [
         ['p3', 'Batterie consegnate, nessun danno al mezzo. Lo scrivo. Vuole un tè? È caldo, l’ha fatto Rosa.', { g: 'aiuto', u: 'felice' }], ['bomba', 'Otto, posso farti una domanda? Tu lo sai che cosa fanno questi pali?'], ['p3', 'Certo. Tengono ferma la neve sopra la strada. Ho il manuale. L’ho letto due volte, la seconda sottolineando.', { g: 'petto', u: 'serio' }], ['bomba', 'E tu ci credi?'], ['p3', 'Io non credo. Io conto.', { g: 'dito', u: 'serio', p: 'primo' }],
         ['p3', 'L’inverno prima dei pali, questa strada è rimasta chiusa undici giorni. Rosa è mia moglie. Fa la dialisi, giù in ospedale, tre volte alla settimana. Undici giorni.', { g: 'spiega', u: 'triste', p: 'primo' }], ['bomba', 'E come avete fatto?'], ['p3', 'Due volte con l’elicottero. Poi c’era troppo vento. Poi non glielo racconto.', { g: 'nega', u: 'triste' }],
         ['p3', 'Dopo sono arrivati loro, con la giacca viola. Sei inverni. Giorni di chiusura: zero. Lei mi chiede se credo alla Valquieta. Io le rispondo: zero.', { g: 'annuisce', u: 'serio' }], ['bomba', 'Io gli zeri li firmo e basta. Non avevo mai pensato che a qualcuno servissero.'], ['p3', 'Beva il tè, che si raffredda. E domani arrivi puntuale.', { g: 'orologio', u: 'sornione' }],
       ] },
     ], premio: { monete: 80 } },
 
-  { id: 'palonove', atto: 0, storia: 'otto', parte: 2, titolo: 'Il palo nove', chi: 'p3', abiti: OTTO, figura: 'segreto', dove: { pista: STRADA, s: 40, lato: 6 }, dopo: ['notte'], impara: 'Al buio si cerca con le orecchie: più piano vai, più senti.',
+  { id: 'palonove', atto: 0, storia: 'otto', parte: 2, titolo: 'Il palo nove', chi: 'p3', abiti: OTTO, notte: true, figura: 'segreto', dove: { pista: STRADA, s: 40, lato: 6 }, dopo: ['notte'], impara: 'Al buio si cerca con le orecchie: più piano vai, più senti.',
     proposta: [
       ['p3', 'Bombardino. Stasera lei è in orario, e io ho un problema. Preferivo il contrario.', { g: 'orologio', u: 'preoccupato' }], ['p3', 'È il palo nove. Sul registro segna zero da quarantadue notti. Zero preciso. Neanche il mio orologio è così preciso.', { g: 'spiega', u: 'serio' }], ['bomba', 'Magari è un palo tranquillo di carattere.'],
       ['p3', 'Stanotte Rosa si è svegliata e mi ha detto: Otto, il muro canta. Le ho detto che era il frigorifero. Poi sono andato a vedere. Il frigorifero era staccato.', { g: 'gratta', u: 'preoccupato', p: 'primo' }], ['p3', 'Prima di scriverlo voglio trovarlo. Lei ha l’orecchio buono, me l’ha detto Kassian. Vada piano, e dove il ronzio è più forte si fermi.', { g: 'calma', u: 'serio' }],
@@ -149,14 +149,14 @@ export const STORIE = [
     tappe: [
       { tipo: 'ascolto', buio: true, da: 60, a: 640, fonti: 2, sviste: 3, trovata: ['bomba', 'Eccolo, il nove. Altro che zero: trema come un frullatore.'], radio: [[5, 'p3', 'Piano. Di notte i rumori si nascondono dietro ai suoi sci.'], [120, 'p3', 'Questo potrebbe essere l’otto. L’otto è sempre stato chiacchierone.']] },
       { tipo: 'leggero', buio: true, da: 'qui', per: 330, voce: 'p3', radio: [[4, 'p3', 'Bombardino, il pendio sopra di lei è carico. Venga via. Piano, la prego.'], [170, 'p3', 'Non ho mai detto «la prego» alla radio. Continui così.']] },
-      { chi: ['p3'], scena: [
+      { buio: true, chi: ['p3'], scena: [
         ['p3', 'Ho aperto la cassetta. La batteria è calda. Un palo che segna zero dovrebbe essere freddo.', { g: 'indica', u: 'preoccupato' }], ['bomba', 'Perché la neve non la tiene ferma, Otto. La muove. Un po’ alla volta, finché scende quando vogliono loro.'], ['p3', 'Nel manuale non c’è.', { g: 'nega', u: 'serio' }], ['bomba', 'No.'], ['p3', 'L’ho sottolineato, il manuale.', { g: 'gratta', u: 'triste', p: 'primo' }],
         ['p3', 'Quarantadue notti, quarantadue zeri. E sotto c’è scritto Otto, turno di notte. Ho una firma molto leggibile, me lo dicono tutti.', { g: 'petto', u: 'triste' }], ['bomba', 'Ti capisco più di quanto credi.'],
         ['p3', 'Se lo scrivo, spengono la linea. Se spengono la linea, la strada chiude fino a primavera. E Rosa martedì ha l’ospedale. Anche giovedì. Anche sabato.', { g: 'spiega', u: 'preoccupato' }], ['bomba', 'E se non lo scrivi?'], ['p3', 'Se non lo scrivo, martedì passiamo tutti qui sotto. Rosa, io, e chi capita.', { g: 'spalle', u: 'triste', p: 'primo' }],
       ] },
     ], premio: { monete: 90 } },
 
-  { id: 'sbarra', atto: 0, storia: 'otto', parte: 3, titolo: 'La sbarra', chi: 'p3', abiti: OTTO, figura: 'aiuto', dove: { pista: STRADA, s: 40, lato: 6 }, dopo: ['palonove'], impara: 'Andare in fretta senza strappi: si può, ma bisogna guardare lontano.',
+  { id: 'sbarra', atto: 0, storia: 'otto', parte: 3, titolo: 'La sbarra', chi: 'p3', abiti: OTTO, notte: true, figura: 'aiuto', dove: { pista: STRADA, s: 40, lato: 6 }, dopo: ['palonove'], impara: 'Andare in fretta senza strappi: si può, ma bisogna guardare lontano.',
     proposta: [
       ['p3', 'Ha soffiato tutta la notte, e la strada è di nuovo piena di buche. Rosa deve essere giù alle sei. L’ambulanza aspetta in fondo.', { g: 'orologio', u: 'preoccupato' }], ['p3', 'È già sul gatto, seduta dietro, con la coperta. Dice che lei le sta simpatico. Dalla voce le sembra uno che mangia.', { g: 'spiega', u: 'sornione' }], ['bomba', 'Dille che ha un ottimo orecchio.'], ['p3', 'Bandierine, come l’altra volta. Ma più in fretta e più dolce. Le due cose insieme, se ci riesce.', { g: 'calma', u: 'serio' }],
       SI('aiuto', 'Vado davanti'), ...accetta, '#no', ['p3', 'La prego, Bombardino. Io posso aspettare. Lei no.', { g: 'aiuto', u: 'triste' }],
@@ -168,7 +168,7 @@ export const STORIE = [
         ['bomba', 'Dille che non ho sonno.'], ['p3', 'Gliel’ho già detto io. Lei dice che uno senza sonno sta a casa a guardare il soffitto. Uno che viene qui si è affezionato a qualcuno.', { g: 'spiega', u: 'serio', p: 'primo' }], ['bomba', 'Eh. Ai biscotti no di sicuro.'], ['p3', 'Adesso si passa sotto il palo nove. Più piano di prima, e senza parlare. Neanche dei biscotti.', { g: 'calma', u: 'preoccupato' }],
       ] },
       { tipo: 'fari', buio: true, da: 360, a: 680, ogni: 42, svelto: 6.8, colpi: 2, radio: [[20, 'p3', 'Adesso passiamo sotto il nove. Non parli forte.'], [130, 'bomba', 'Non sto parlando. Non sto neanche respirando.']] },
-      { chi: ['p3'], scena: [
+      { buio: true, chi: ['p3'], scena: [
         ['p3', 'Le cinque e cinquantuno. Nove minuti di anticipo. L’ambulanza l’ha già presa.', { g: 'orologio', u: 'serio' }], ['p3', 'Quando siamo passati sotto il nove, Rosa ha spento la radio. Non le avevo detto niente.', { g: 'gratta', u: 'triste', p: 'primo' }], ['p3', 'Il foglio è questo. Fermo impianto. Se firmiamo in due, la linea si spegne stanotte e la sbarra resta giù fino a primavera.', { g: 'spiega', u: 'serio' }], ['bomba', 'E Rosa?'],
         ['p3', 'Rosa fa così ogni volta. Di notte, con il gatto, e con uno davanti che mette le bandierine. Se qualcuno viene. Tre volte alla settimana, fino ad aprile.', { g: 'indica', u: 'triste' }], ['p3', 'Oppure scrivo zero. Stanotte non è successo niente. È il mio lavoro.', { g: 'calma', u: 'triste' }], ['p3', 'Io non sono capace di decidere contro Rosa. Per questo lo chiedo a lei. È una vigliaccheria, lo so. Almeno è puntuale.', { g: 'petto', u: 'serio', p: 'primo' }],
         { scelte: [['tempo', 'Scrivi zero', 'aperta'], ['pugno', 'Firmiamo', 'chiusa']], muto: 'aperta', t: 18 },
@@ -232,7 +232,7 @@ export const STORIE = [
     ], premio: { monete: 110 } },
 ]
 
-const insegna = (testo, fondo, colore = '#f6f3ea', resto = {}) => ({ tipo: 'insegna', testo, fondo, colore, ds: -9, dl: 0.6, ...resto }), senzaPali = (T) => T.epilogo === 'sette' || T.epilogo === 'tutti'
+const insegna = (testo, fondo, colore = '#f6f3ea', resto = {}) => ({ tipo: 'insegna', testo, fondo, colore, ds: -2.5, dl: 3, ...resto }), senzaPali = (T) => T.epilogo === 'sette' || T.epilogo === 'tutti'
 /** Quello che ogni scelta lascia sulla montagna: chi ci trovi, che cosa c'è scritto, che cosa è aperto e che cosa no. */
 export const TRACCE = [
   { quando: (T) => T.scelte.occhi === 1, chi: 'toni', pista: 'Saxner I', s: 640, lato: 13, cose: [insegna(['SCUOLA A ORECCHIO', 'chiedere di Toni'], '#7d1c17'), { tipo: 'panca', ds: 1.2, dl: 0.9 }], dice: [
@@ -242,12 +242,12 @@ export const TRACCE = [
     { se: (x) => !!x.detto, va: 'ancora' }, ['p1', 'Ciao, Bomba. No, non è niente: tre settimane di stampelle. C’era una rete arrotolata a bordo pista.', { g: 'calma', u: 'serio' }], ['bomba', 'E Toni che cosa ti aveva detto?'], ['p1', 'Via libera.', { g: 'spalle', u: 'triste', p: 'primo' }], '>fine',
     '#ancora', ['p1', 'Toni viene a trovarmi tutti i giorni. Mi porta la zuppa di Greta, e guarda sempre il muro di fianco a me. Tu sai perché?', { g: 'gratta', u: 'serio' }], ['bomba', 'No. Non lo so.'], ['p1', 'Strano. Lui mi ha detto di chiederlo a te.', { g: 'conserte', u: 'serio', p: 'primo' }] ] },
 
-  { quando: (T) => T.scelte.gara === 1, chi: 'rudi', pista: 'Kalcher Alm I', s: 640, lato: 12, cose: [{ tipo: 'bottega', chiusa: true, testo: ['SPORT VOLPE', 'CHIUSO · GESCHLOSSEN'], ds: 0.6, dl: 4.6 }, { tipo: 'cassa', ds: -3.6, dl: 2 }, { tipo: 'cassa', ds: -4.3, dl: 2.9 }], dice: [
+  { quando: (T) => T.scelte.gara === 1, chi: 'rudi', pista: 'Kalcher Alm I', s: 640, lato: 12, cose: [{ tipo: 'bottega', chiusa: true, testo: ['SPORT VOLPE', 'CHIUSO · GESCHLOSSEN'], ds: 3.4, dl: 4.4, gira: -2.5 }, { tipo: 'cassa', ds: -3.6, dl: 2 }, { tipo: 'cassa', ds: -4.3, dl: 2.9 }], dice: [
     { se: (x) => !!x.detto, va: 'ancora' }, ['rudi', 'Sto portando via gli scaffali. Se ti serve qualcosa prendila, domani viene il furgone.', { g: 'indica', u: 'triste' }], ['bomba', 'E Volpe?'], ['rudi', 'La mattina dà lezioni. È bravo, urla poco. La sera viene qui, mi aiuta a svuotare e non dice niente.', { g: 'spiega', u: 'serio' }], ['bomba', 'E tu?'], ['rudi', 'Io ho le mani. Le mani trovano sempre qualcosa da fare.', { g: 'spalle', u: 'serio', p: 'primo' }], '>fine',
     '#ancora', ['rudi', 'Ieri Nives è scesa con la slitta nuova. Dodici minuti. L’ho cronometrata io, volevo vedere se ne valeva la pena.', { g: 'orologio', u: 'serio' }], ['bomba', 'E ne valeva la pena?'], ['rudi', 'Dodici minuti, Bomba.', { g: 'annuisce', u: 'triste', p: 'primo' }] ] },
   { quando: (T) => T.scelte.gara === 1, chi: 'p4', pista: 'Kalcher Alm III', s: 640, lato: 13, cose: [insegna(['SOCCORSO', 'BERGRETTUNG'], '#b3161d'), { tipo: 'slitta', ds: 1.6, dl: 1.2 }], dice: [
     { se: (x) => !!x.detto, va: 'ancora' }, ['p4', 'Guardala: va dritta! Non tira da nessuna parte. La prima volta che l’ho provata mi sono messa a piangere.', { g: 'mostra', u: 'felice' }], ['bomba', 'E lo scotch?'], ['p4', 'Rudi me ne ha portato un rotolo, come regalo. Ha detto: per ricordo. Non rideva.', { g: 'gratta', u: 'serio' }], '>fine', '#ancora', ['p4', 'Lo sai che il negozio ha chiuso? Io gli scarponi li compravo lì. Adesso devo scendere fino a Vipiteno.', { g: 'spalle', u: 'triste' }] ] },
-  { quando: (T) => T.scelte.gara === 0, chi: 'rudi', pista: 'Kalcher Alm I', s: 640, lato: 12, cose: [{ tipo: 'bottega', testo: ['SPORT VOLPE', 'APERTO · OFFEN'], ds: 0.6, dl: 4.6 }, { tipo: 'rastrelliera', ds: -4.6, dl: 3, gira: -1.57 }], dice: [
+  { quando: (T) => T.scelte.gara === 0, chi: 'rudi', pista: 'Kalcher Alm I', s: 640, lato: 12, cose: [{ tipo: 'bottega', testo: ['SPORT VOLPE', 'APERTO · OFFEN'], ds: 3.4, dl: 4.4, gira: -2.5 }, { tipo: 'rastrelliera', ds: -1.6, dl: 3.4, gira: -2.5 }], dice: [
     { se: (x) => !!x.detto, va: 'ancora' }, ['rudi', 'Entra, entra. Solo stamattina abbiamo venduto sei paia. Sul manifesto c’è lui che sorride. Io con i denti fuori non l’avevo mai visto.', { g: 'indica', u: 'felice' }], ['bomba', 'E ti ha pagato?'], ['rudi', 'Tutto. Anche gli arretrati.', { g: 'annuisce', u: 'felice' }], '>fine',
     '#ancora', ['rudi', 'Nives passa qui davanti tutti i giorni e non entra mai. Mi guarda le mani.', { g: 'gratta', u: 'triste' }], ['bomba', 'E tu che cosa fai?'], ['rudi', 'Le metto in tasca.', { g: 'spalle', u: 'triste', p: 'primo' }] ] },
   { quando: (T) => T.scelte.gara === 0, chi: 'p4', pista: 'Kalcher Alm III', s: 640, lato: 13, cose: [insegna(['SOCCORSO', 'BERGRETTUNG'], '#b3161d'), { tipo: 'slitta', vecchia: true, ds: 1.6, dl: 1.2 }], dice: [
@@ -266,7 +266,7 @@ export const TRACCE = [
   { quando: (T) => T.scelte.video === 1, chi: 'milo', pista: 'Saxner II', s: 760, lato: 13, cose: [{ tipo: 'corda', ds: 1, dl: 1.6, lungo: 22 }, insegna(['PERICOLO VALANGHE', 'LAWINENGEFAHR'], '#e0a21a', '#14181f')], dice: [
     { se: (x) => !!x.detto, va: 'ancora' }, ['milo', 'Nodo doppio. Me l’ha insegnato Samuel. Dice che quello di prima si apriva anche solo a guardarlo.', { g: 'mostra', u: 'serio' }], ['bomba', 'E i video?'], ['milo', 'Quando ho finito di pagare la multa, forse. Adesso monto le corde con il soccorso. Nascondono uno zaino sotto la neve, e io lo devo trovare.', { g: 'spiega', u: 'serio' }], ['bomba', 'E lo trovi?'], ['milo', 'Sempre. In otto minuti. Voglio scendere sotto i cinque.', { g: 'orologio', u: 'serio', p: 'primo' }], '>fine',
     '#ancora', ['milo', 'Quei dodici secondi non li ho pubblicati. Li ho dati a Samuel. Li ha guardati una volta sola.', { g: 'filma', u: 'triste' }], ['bomba', 'E che cosa ha detto?'], ['milo', 'Bella luce.', { g: 'spalle', u: 'triste', p: 'primo' }] ] },
-  { quando: (T) => T.scelte.video === 0, chi: 'p2', pista: 'Saxner II', s: 760, lato: 13, cose: [insegna(['SENZA CORDE', 'un film di Milo'], '#5b4fb0', '#ffd23e', { grande: true, dl: 2.4 }), { tipo: 'cassa', ds: 1.6, dl: 1.4 }, { tipo: 'cassa', ds: 2.6, dl: 1 }], dice: [
+  { quando: (T) => T.scelte.video === 0, chi: 'p2', pista: 'Saxner II', s: 760, lato: 13, cose: [insegna(['SENZA CORDE', 'un film di Milo'], '#5b4fb0', '#ffd23e', { grande: true, ds: 1, dl: 4 }), { tipo: 'cassa', ds: 1.6, dl: 1.4 }, { tipo: 'cassa', ds: 2.6, dl: 1 }], dice: [
     { se: (x) => !!x.detto, va: 'ancora' }, ['p2', 'Ciao, Bomba. Sto portando via la mia roba. Il contratto me l’hanno chiuso. Per la corda, dicono.', { g: 'spalle', u: 'serio' }], ['bomba', 'Mi dispiace.'], ['p2', 'La cosa strana è che io me la ricordo già slegata. Ma il medico dice che non mi devo fidare.', { g: 'gratta', u: 'serio', p: 'primo' }], '>fine',
     '#ancora', ['p2', 'Hai visto il manifesto? Ci sono anch’io, di spalle. Due milioni di persone hanno guardato la mia schiena.', { g: 'indica', u: 'sornione' }], ['bomba', 'E la multa?'], ['p2', 'A rate. Milo si è offerto di pagarne una. Non ho capito perché.', { g: 'nega', u: 'serio', p: 'primo' }] ] },
 ]

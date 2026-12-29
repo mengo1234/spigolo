@@ -1,6 +1,7 @@
 // Le cose delle quattro storie come si vedono: insegne, il negozio di Volpe aperto o chiuso, i segnavia nella bufera, le buche e le bandierine davanti al gatto,
 // la neve caduta, la corda, la sbarra. Qui solo forme: le decide imprese-storie.js, le tiene in vita scenografia.js.
 import * as THREE from 'three'
+import { LUCE } from './luce.js'
 import { fondi, gatto, metti, scatola, tinto, tubo } from './oggetti.js'
 
 const limita = (x, a, b) => Math.min(b, Math.max(a, x)), misto = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) } // sorte ferma: lo stesso cumulo, ogni volta
@@ -20,9 +21,9 @@ function stesa(M, x, z, raggio, colore, su) {
 }
 /** Blocchi di neve caduta: una maglia sola. */
 function blocchi(M, c) {
-  const n = c.blocchi ?? 60, g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position, V = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i); const k = 0.82 + 0.36 * misto(Math.round(V.x * 40) + Math.round(V.y * 40) * 7 + Math.round(V.z * 40) * 13); p.setXYZ(i, V.x * k, V.y * k, V.z * k) } g.computeVertexNormals()
-  const o = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: '#e9f0f8', roughness: 0.92, flatShading: true }), n), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), W = new THREE.Matrix4(); let y = 0
-  for (let i = 0; i < n; i++) { const a = (misto(i + (c.n ?? 0) * 91) - 0.5) * 2, b = (misto(i * 3 + 7) + misto(i * 5 + 2) - 1), s = a * c.lungo / 2, l = b * c.largo, x = c.x + c.tx * s - c.tz * l, z = c.z + c.tz * s + c.tx * l, r = 0.12 + 0.62 * misto(i * 7 + 1) ** 2.6; y = M.altezza(x, z); o.setMatrixAt(i, W.compose(V.set(x, y + r * 0.22, z), Q.setFromEuler(E.set(misto(i) * 6, misto(i + 50) * 6, misto(i + 90) * 6)), S.set(r * (0.8 + 0.6 * misto(i * 11)), r * 0.75, r))) }
+  const n = c.blocchi ?? 60, g = new THREE.IcosahedronGeometry(1, 4), p = g.attributes.position, V = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i); const k = 0.9 + 0.16 * Math.sin(V.x * 3.1 + V.y * 1.7) * Math.cos(V.z * 2.6 - V.y) + 0.07 * Math.sin(V.x * 7.3 + V.z * 6.1) + 0.035 * Math.sin(V.y * 15 + V.x * 11) * Math.cos(V.z * 13); /* tonda ma ammaccata: a spigoli sembrava vetro */ p.setXYZ(i, V.x * k, V.y * k, V.z * k) } g.computeVertexNormals()
+  const o = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: '#e9f0f8', roughness: 0.92 }), n), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), W = new THREE.Matrix4(); let y = 0
+  for (let i = 0; i < n; i++) { const a = (misto(i + (c.n ?? 0) * 91) - 0.5) * 2, b = (misto(i * 3 + 7) + misto(i * 5 + 2) - 1), s = a * c.lungo / 2, l = b * c.largo, x = c.x + c.tx * s - c.tz * l, z = c.z + c.tz * s + c.tx * l, r = 0.12 + 0.62 * misto(i * 7 + 1) ** 2.6; y = M.altezza(x, z); o.setMatrixAt(i, W.compose(V.set(x, y + r * 0.1, z), Q.setFromEuler(E.set(misto(i) * 6, misto(i + 50) * 6, misto(i + 90) * 6)), S.set(r * (0.8 + 0.6 * misto(i * 11)), r * 0.7, r))) }
   o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.userData.suo = true; return o
 }
 const FORME = {
@@ -44,13 +45,20 @@ function bottega(c) {
   }
   g.add(fondi(P), faccia(scritta(c.testo, c.chiusa ? '#4a4f57' : '#b3161d', '#f6f3ea', 3.6, 0.72), 3.6, 0.72, 2.12, 0.42)); return g
 }
+/** Il fascio dei fari sulla neve: un cono lungo quanto dice la regola del gioco (imprese-storie.js, inLuce), steso sulle gobbe. Chi ne esce, esce dalla luce che si vede. */
+const LUNGO = 26, LARGO = 9
+function fascio(S) {
+  const p = [], k = [], I = []; for (let j = 0; j < LUNGO; j++) for (let i = 0; i < LARGO; i++) { const a = 3 + j / (LUNGO - 1) * 47, u = i / (LARGO - 1) * 2 - 1, v = (1 - u * u) ** 1.3 * limita((a - 3) / 5, 0, 1) * limita((50 - a) / 22, 0, 1) * (0.45 + 0.55 * Math.exp(-a / 22)); p.push(u * (5.5 + a * 0.3), 0, a); k.push(v, v, v); if (i < LARGO - 1 && j < LUNGO - 1) { const q = j * LARGO + i; I.push(q, q + LARGO, q + 1, q + 1, q + LARGO, q + LARGO + 1) } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(k, 3)); g.setIndex(I)
+  const m = new THREE.Mesh(g, S.matFascio ??= S.notturna.tinta(new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 1, 0.9, 0.68, 0.34)); m.frustumCulled = false; m.userData.base = Float32Array.from(p); return m
+}
 /** Chi costruisce che cosa. S è la scenografia, g il gruppo già nel mondo. */
 export const FAI = {
   segnavia(c, S, g) { const m = (c.m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, transparent: true })), o = fondi(FORME.segnavia(), m); S.posa(o, c.x, c.z, c.rotta + Math.PI); g.add(o) },
   buca(c, S, g) { const M = S.mondo; g.add(stesa(M, c.x, c.z, 1.55, (r) => (r < 0.62 ? '#2c3a4e' : r < 0.8 ? '#7f93ab' : '#eef4fb'), (r) => (r > 0.7 && r < 0.95 ? 0.13 : 0.035))); c.asta = fondi(FORME.bandierina()); S.posa(c.asta, c.x, c.z, c.rotta + Math.PI); c.asta.visible = false; g.add(c.asta) },
   gatto(c, S, g) { // quello di Luis sta fermo; quello della ditta cammina, e fa luce davanti a sé
     const col = c.colore ?? '#e8761e', o = ((S.gatti ??= {})[col] ??= gatto(col)); c.o = o; S.posa(o, c.x, c.z, c.rotta, 1); g.add(o); if (!c.fari) return
-    c.lumi = [-0.75, 0.75].map((x) => { const f = new THREE.Sprite(S.matFaro ??= S.notturna.tinta(new THREE.SpriteMaterial({ map: S.tex, blending: THREE.AdditiveBlending, depthWrite: false }), 1, 0.92, 0.72, 1.3)); f.scale.set(2, 2, 1); f.userData.x = x; g.add(f); return f }); c.fascio = [11, 26].map((a, i) => { const m = S.notturna.pozza(c.x, c.z, 9 + i * 6); m.userData = { a, r: 9 + i * 6, suo: false }; g.add(m); return m })
+    c.lumi = [-0.75, 0.75].map((x) => { const f = new THREE.Sprite(S.matFaro ??= S.notturna.tinta(new THREE.SpriteMaterial({ map: S.tex, blending: THREE.AdditiveBlending, depthWrite: false }), 1, 0.92, 0.72, 1.3)); f.scale.set(2, 2, 1); f.userData.x = x; g.add(f); return f }); c.fascio = [fascio(S)]; g.add(c.fascio[0])
   },
   insegna(c, S, g) { const k = c.grande ? 1.7 : 1, l = 2.3 * k, a = 0.92 * k, y = 1.75 + (k - 1) * 1.1, m = scritta(c.testo, c.fondo, c.colore, 2.3, 0.92), o = new THREE.Group(); o.add(fondi([-1, 1].map((s) => tubo([s * l * 0.42, -0.6, 0], [s * l * 0.42, y + a / 2 + 0.08, 0], 0.045 * k, '#5d3d24', 8)).concat(scatola(l + 0.08, a + 0.08, 0.05, '#3f3027', [0, y, 0]))), faccia(m, l, a, y, 0.03), faccia(m, l, a, y, -0.03, Math.PI)); S.posa(o, c.x, c.z, c.rotta + Math.PI + 0.3); g.add(o) },
   bottega(c, S, g) { const o = bottega(c); S.posa(o, c.x, c.z, c.rotta); g.add(o) },
@@ -73,11 +81,12 @@ export const MUOVI = {
   gatto(c, S) {
     if (!c.mobile) return; const M = S.mondo, si = Math.sin(c.rotta), co = -Math.cos(c.rotta); S.posa(c.o, c.x, c.z, c.rotta, 1); c.o.position.y += 0.015 * Math.sin(S.t * 31)
     for (const f of c.lumi ?? []) { f.position.set(-f.userData.x, 2.62, 0.8).applyQuaternion(c.o.quaternion).add(c.o.position) }
-    for (const m of c.fascio ?? []) { const { a, r } = m.userData, x = c.x + si * a, z = c.z + co * a, p = m.geometry.attributes.position; m.position.set(x, 0, z); for (let i = 0; i < p.count; i++) p.setY(i, M.altezza(x + p.getX(i), z + p.getZ(i)) + 0.06); p.needsUpdate = true; m.frustumCulled = false }
+    for (const m of c.fascio ?? []) { const b = m.userData.base, p = m.geometry.attributes.position; m.position.set(c.x, 0, c.z); for (let i = 0; i < p.count; i++) { const l = b[i * 3], a = b[i * 3 + 2], x = si * a - co * l, z = co * a + si * l; p.setXYZ(i, x, M.altezza(c.x + x, c.z + z) + 0.06, z) } p.needsUpdate = true }
   },
 }
 /** La neve che corre di traverso nella raffica: passa davanti agli occhi, nel verso del vento. */
 export function raffica(S, B, dt, d) {
-  if (!B) return; S.portata = (S.portata ?? 0) + dt * (18 + 90 * B.forza ** 2); const v = 7 + 13 * B.forza
+  if (!B) return; LUCE.uAria.value.x = Math.max(LUCE.uAria.value.x, 1 / (105 - 50 * B.forza)) // qui dentro si vede da un segnavia all'altro e poco più; il cielo riscrive il suo appena la raffica smette di chiederlo
+  S.portata = (S.portata ?? 0) + dt * (18 + 90 * B.forza ** 2); const v = 7 + 13 * B.forza
   for (; S.portata > 1; S.portata--) { const a = (Math.random() - 0.35) * 16, l = 5 + Math.random() * 5, x = d.x - B.x * l + Math.sin(d.rotta) * a, z = d.z - B.z * l - Math.cos(d.rotta) * a; S.fumo.lancia(x, S.mondo.altezza(x, z) + 0.15 + Math.random() ** 1.6 * 2.6, z, B.x * v, 0.4 * (Math.random() - 0.3), B.z * v, Math.random() < 0.3 * B.forza ? 0.42 : 0.12) }
 }
