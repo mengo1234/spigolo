@@ -15,7 +15,7 @@ export function vestiFigura(c, O, alta = LAMA.alta, dt = 1 / 60) {
 }
 /** La mazza in mano: P è dove la paletta tocca il ghiaccio (x destra, z avanti, y in su), lato 1 = destra. Torna { alto, basso, d } nel sistema del corpo, coi piedi a `alta` dal ghiaccio. */
 export function impugna(O, P, lato, W = {}) {
-  const a = O.a, bx = a[0] + 0.03 * lato * -1, bz = a[2] + 0.30 + 0.25 * O.busto; let dx = P.x - bx, dz = P.z - bz, D = Math.hypot(dx, dz); const max = Math.sqrt(ASTA ** 2 - 0.8 ** 2); let hx = bx, hz = bz; if (D > max) { const k = (D - max) / D; hx += dx * k; hz += dz * k; D = max } const hy = Math.min(1.14, P.y + Math.sqrt(Math.max(0.3, ASTA ** 2 - D * D))); dx = P.x - hx; dz = P.z - hz; const dy = P.y - hy, l = Math.hypot(dx, dy, dz); W.alto = [hx, hy, hz]; W.d = [dx / l, dy / l, dz / l]; W.basso = [hx + W.d[0] * 0.47, hy + W.d[1] * 0.47, hz + W.d[2] * 0.47]; W.lunga = l; return W
+  const a = O.a, gi = limita(O.gira, -0.9, 0.9), bx = a[0] - 0.03 * lato + 0.30 * Math.sin(gi), bz = a[2] + 0.30 * Math.cos(gi) + 0.25 * O.busto; /* la mano alta gira col petto */ let dx = P.x - bx, dz = P.z - bz, D = Math.hypot(dx, dz); const max = Math.sqrt(ASTA ** 2 - 0.8 ** 2); let hx = bx, hz = bz; if (D > max) { const k = (D - max) / D; hx += dx * k; hz += dz * k; D = max } const hy = Math.min(1.14, P.y + Math.sqrt(Math.max(0.3, ASTA ** 2 - D * D))); dx = P.x - hx; dz = P.z - hz; const dy = P.y - hy, l = Math.hypot(dx, dy, dz); W.alto = [hx, hy, hz]; W.d = [dx / l, dy / l, dz / l]; W.basso = [hx + W.d[0] * 0.47, hy + W.d[1] * 0.47, hz + W.d[2] * 0.47]; W.lunga = l; return W
 }
 /** Le due mani di una persona su quella mazza. alta: di quanto il corpo sta sopra il ghiaccio. */
 export function maniMazza(c, W, lato, alta) {

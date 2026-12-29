@@ -6,7 +6,7 @@ import { limita } from './corpo.js'
 import { vivo } from './vivo.js'
 import { CAMPO } from './lago-ghiaccio.js'
 import { VARCO } from './lago-cose.js'
-import { Partita, REGOLE } from './hockey-conti.js'
+import { Partita, REGOLE, fermaCampo } from './hockey-conti.js'
 import { Pattinata, LAMA } from './pattini-conti.js'
 import { impugna, maniMazza, matriceMazza, giro } from './lago-pose.js'
 import { Lame, Voce, radice } from './lago-gente.js'
@@ -36,13 +36,13 @@ export class HockeyLago {
     return { x: VARCO.x, z: VARCO.z, r: 2.6, prima: 1, nome: 'Entra in partita', figura: 'gara', fai: () => this.entra(m) }
   }
   entra(m) {
-    if (this.tu) return; this.dentro = false; this.via = 0; const P = this.partita, g = P.G[4]; g.tu = true; this.tu = m; const L = this.persone.find((q) => q.g === g); if (L) { L.panca = new Pattinata(g.S.x, g.S.z, g.S.rotta); L.panca.vx = g.S.vx; L.panca.vz = g.S.vz; L.S = L.panca } g.S = m.S; g.tiro = null; g.lato = 1; m.W = {}; m.e = new Float32Array(16)
+    if (this.tu) return; this.dentro = false; this.via = 0; this.libero = false; const P = this.partita, g = P.G[4]; g.tu = true; this.tu = m; const L = this.persone.find((q) => q.g === g); if (L) { L.panca = new Pattinata(g.S.x, g.S.z, g.S.rotta); L.panca.vx = g.S.vx; L.panca.vz = g.S.vz; L.S = L.panca } g.S = m.S; g.tiro = null; g.lato = 1; m.W = {}; m.e = new Float32Array(16)
     if (P.fase !== 'ingaggio') P.nuova(); P.punti = [0, 0]; P.tempo = REGOLE.tempo; P.fase = 'ingaggio'; P.da = 0
     m.mano = (F, dt) => this.maniTue(F, dt); m.salto = () => this.tira(12.5); m.colpo = (c) => { if (c.che !== 'spara') return; if (c.giu) this.carica = 0.01; else if (this.carica) { this.tira(8 + 8.5 * this.carica); this.carica = 0 } }
     vivo.manda('hockey', { che: 'entra', x: m.S.x, z: m.S.z, forza: 1 }); this.vita.avviso('Coi blu: si segna nella porta verso monte. Il salto tira o passa dove guardi', 'info', 4200); this.segnapunti(true)
   }
   esce() {
-    const m = this.tu; if (!m) return; const g = this.partita.G[4], L = this.persone.find((q) => q.g === g); this.tu = null; g.tu = false; g.tiro = null; const S = L?.panca ?? new Pattinata(...g.casa()); g.S = S; if (L) { L.S = S; L.panca = null } if (this.partita.porta === g) this.partita.porta = null; m.mano = m.salto = m.colpo = null; this.carica = 0; vivo.manda('hockey', { che: 'esce', x: m.S.x, z: m.S.z, forza: 0.5 }); this.segnapunti(false)
+    const m = this.tu; if (!m) return; const g = this.partita.G[4], L = this.persone.find((q) => q.g === g); this.tu = null; g.tu = false; g.tiro = null; const S = L?.panca ?? new Pattinata(...g.casa()); g.S = S; if (L) { L.S = S; L.panca = null; L.rientra = S.x < VARCO.x + 0.9 } if (this.partita.porta === g) this.partita.porta = null; m.mano = m.salto = m.colpo = null; this.carica = 0; vivo.manda('hockey', { che: 'esce', x: m.S.x, z: m.S.z, forza: 0.5 }); this.segnapunti(false)
   }
   /** Tira dove guarda la camera; se lì c'è un compagno gliela passa, se lì c'è la porta l'aggiusta un poco. */
   tira(v) {
@@ -54,13 +54,18 @@ export class HockeyLago {
   }
   // ───────── Loro
   gioca(p, dt) {
-    const L = p.lagoL, g = L?.g; if (!L) return; const S = L.S; if (L.panca) this.allaPanca(L, dt); g.fuori = false; const mazza = !L.panca || L.panca.v > 0.2, c = p.corpo
+    const L = p.lagoL, g = L?.g; if (!L) return; const S = L.S; if (L.panca) this.allaPanca(L, dt); else if (L.rientra) this.rientra(L, dt); g.fuori = !!L.rientra; const mazza = !L.panca || L.panca.v > 0.2, c = p.corpo
     L.posa(p, dt); const O = L.O, k = c.k, fest = (this.partita.fase === 'gol' || this.partita.fase === 'fine') && g.gesto && !L.panca; let P = L.panca ? { x: 0.42, y: 0.012, z: 0.9 } : { x: g.mx, y: 0.012 + (g.my ?? 0), z: g.mz }; if (fest) { const a = Math.sin(p.t * 7 + p.seme); P = { x: 0.5 * g.lato, y: 1.9 + 0.12 * a, z: 0.55 } } void mazza
     impugna(O, P, g.lato, L.W); if (fest) { L.W.alto = [-0.12 * g.lato, 1.5, 0.3]; const d = [0.62 * g.lato, 0.72 + 0.1 * Math.sin(p.t * 7 + p.seme), 0.1], l = Math.hypot(...d); L.W.d = d.map((v) => v / l); L.W.basso = L.W.alto.map((v, i) => v + L.W.d[i] * 0.42) } maniMazza(c, L.W, g.lato, LAMA.alta)
     matriceMazza(L.e, L.W, S.x, this.vita.y, S.z, S.rotta, g.lato); const D = this.partita.disco; c.guarda(D.x - CAMPO.x, 0.1, D.z - CAMPO.z, 0.75); if (fest) { c.T[B.sorriso] = 1; c.T[B.bocca] = 0.5 } void k
   }
-  /** Chi ti lascia il posto esce dal varco e guarda dalla sponda. */
-  allaPanca(L, dt) { const S = L.panca, dentro = S.x > VARCO.x + 0.2, t = dentro && (Math.abs(S.z - VARCO.z) > 0.5 || S.x > VARCO.x + 1.6) ? [VARCO.x + 1.2, VARCO.z] : S.x > VARCO.x - 0.9 ? [VARCO.x - 1.6, VARCO.z] : [VARCO.x - 1.3, VARCO.z - 2.4], dx = t[0] - S.x, dz = t[1] - S.z, l = Math.hypot(dx, dz); S.passo(dt, l < 0.35 ? { guarda: Math.PI / 2, frena: S.v > 0.8 } : { verso: Math.atan2(dx, -dz), quanto: Math.min(1, 0.3 + l / 3), tetto: 2.6 }) }
+  /** Chi ti lascia il posto si scosta, aspetta che tu sia passato, poi esce dal varco e guarda dalla sponda, fra gli altri. */
+  allaPanca(L, dt) {
+    const S = L.panca, tu = this.tu?.S, dentro = S.x > VARCO.x + 0.2; if (tu && tu.x > VARCO.x + 2.4) this.libero = true; const t = dentro && !this.libero ? [VARCO.x + 3.4, VARCO.z - 4.4] : dentro ? (Math.abs(S.z - VARCO.z) > 0.5 || S.x > VARCO.x + 1.6 ? [VARCO.x + 1.2, VARCO.z] : [VARCO.x - 1.6, VARCO.z]) : S.z > VARCO.z - 1.2 ? (S.x > VARCO.x - 1.2 ? [VARCO.x - 1.6, VARCO.z] : [VARCO.x - 2.8, VARCO.z - 1.7]) : [VARCO.x - 2.3, VARCO.z - 4.6]; this.va(S, t, dt)
+  }
+  /** Finita la tua partita riprende il suo posto, sempre dal varco. */
+  rientra(L, dt) { const S = L.S, t = S.x > VARCO.x - 0.3 || Math.abs(S.z - VARCO.z) < 0.35 ? [VARCO.x + 2.4, VARCO.z] : S.z < VARCO.z - 1.4 && S.x > VARCO.x - 2.6 ? [VARCO.x - 2.8, VARCO.z - 1.7] : [VARCO.x - 1.6, VARCO.z]; this.va(S, t, dt); if (S.x > VARCO.x + 1.5) L.rientra = false }
+  va(S, t, dt) { const x0 = S.x, z0 = S.z, dx = t[0] - S.x, dz = t[1] - S.z, l = Math.hypot(dx, dz); S.passo(dt, l < 0.35 ? { guarda: Math.PI / 2, frena: S.v > 0.8 } : { verso: Math.atan2(dx, -dz), quanto: Math.min(1, 0.3 + l / 3), tetto: 2.6 }); fermaCampo(S, x0, z0, 0.1) }
   tifa(p, dt) { const c = p.corpo, D = this.partita.disco, k = limita(this.esulta, 0, 1); c.vx = c.vz = 0; AZIONI.sta(c, p.t, p.m); c.guarda(D.x - CAMPO.x, 0.1, D.z - CAMPO.z, 0.95); if (k > 0) for (const i of [0, 1]) { const l = i ? -1 : 1, s = Math.sin(p.t * 9 + p.seme + i); c.mano(i, l * (0.3 + 0.04 * s), 1.2 + k * (0.62 + 0.06 * s), 0.16, 0.3); c.gomito(i, l, -0.2, 0.1); c.T[B.ginocchia] += 0.03 * k * Math.abs(s); c.T[B.bocca] = 0.55 * k; c.T[B.sorriso] = k } void dt }
 
   passo(dt, d) {
