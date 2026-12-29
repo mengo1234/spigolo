@@ -14,6 +14,7 @@ import { rialzati } from './rialzarsi.js'
 import { AlRiparo, posataSulTavolo, preparaGiubbotto } from './al-riparo.js'
 import { labbra } from './labbra-voce.js'
 import * as THREE from 'three'
+import { calzaLana } from './figure-forme.js'
 import * as K from './persone-corpo.js'
 import { cuciFuori } from './sarto-fuori.js'
 import { soloChiSiVede } from './folla-corta.js'
@@ -129,6 +130,7 @@ export class Gruppo {
 /** Quanto sta sopra l'osso il centro della testa, e quanto è grande rispetto a quella del modello (bambini e donne l'hanno diversa). */
 /** Quanto è largo e profondo il busto rispetto a quello del modello, per gli zaini. */
 export function misuraSchiena(f) { const o = K.scheletro(f), i = K.INDICE.Spine2 * 3, r = K.RIPOSO[K.INDICE.Spine2], q = [.15, 1.32, r[2]], z = [0, 1.30, -.12]; K.deforma(q, f); K.deforma(z, f); return [q[0] / .15, (z[2] - o[i + 2]) / (-.12 - r[2])] }
+const LANA_VERA = /^(berretto|fascia|colbacco|tirolese|corna)\d/ // i berretti seguono il cranio di chi li porta: src/figure-forme.js
 export function misuraCapo(f) { const o = K.scheletro(f), q = [0, 1.702, .018], r = [.085, 1.70, .018]; K.deforma(q, f); K.deforma(r, f); return [q[1] - o[K.INDICE.Head * 3 + 1], Math.max(.965, r[0] / .085)] }
 /** Mascherina alzata sul berretto e occhiali da sole: li ha chi viene dalle piste, non tutti. Coppie [tipo, dove]. */
 function orpelliDi(p) {
@@ -423,7 +425,7 @@ export class Persone {
       if ((q.lato === 'T' || q.lato === 'Z' ? testa : via) || q.tipo === 'palla' && !c.palla) { if (q.tipo === 'palla' && q.era && !via) this.lancia(p, q); q.era = false; this.cose.nascondi(q.h); continue } q.era = true
       if (q.lato === 'Z') { const P = c.posa, i = K.INDICE.Spine2, e = M.elements, [kx, kz] = p.schiena ??= misuraSchiena(p.spec.forma); P.punto(HERO, i, 0, 0, 0); P.punto(VA, i, 1, 0, 0); P.punto(VB, i, 0, 1, 0); P.punto(V, i, 0, 0, 1)
         e[0] = (VA.x - HERO.x) * kx; e[1] = (VA.y - HERO.y) * kx; e[2] = (VA.z - HERO.z) * kx; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = (V.x - HERO.x) * kz; e[9] = (V.y - HERO.y) * kz; e[10] = (V.z - HERO.z) * kz; e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 }
-      else if (q.lato === 'T') { const P = c.posa, i = K.INDICE.Head, e = M.elements, [su, k] = p.capo ??= misuraCapo(p.spec.forma), h = q.tipo === 'cuffie' ? q.dopo ?? .09 : su; P.punto(HERO, i, 0, h, .01 * k); P.punto(VA, i, k, h, .01 * k); P.punto(VB, i, 0, k + h, .01 * k); e[0] = VA.x - HERO.x; e[1] = VA.y - HERO.y; e[2] = VA.z - HERO.z; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = (e[1] * e[6] - e[2] * e[5]) / (k * c.k); e[9] = (e[2] * e[4] - e[0] * e[6]) / (k * c.k); e[10] = (e[0] * e[5] - e[1] * e[4]) / (k * c.k); if (p.cop?.su > .15 && q.tipo.startsWith('berretto')) { const s = 1 - .10 * Math.min(1, (p.cop.su - .15) / .5); e[4] *= s; e[5] *= s; e[6] *= s } /* sotto il cappuccio cima e pompon si schiacciano: sottoCappuccio in persone-cose.js */ e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 } else this.presa(p, q.lato, M, FUORI[q.tipo] ?? .03, LUNGO[q.tipo] ?? .088)
+      else if (q.lato === 'T') { const P = c.posa, i = K.INDICE.Head, e = M.elements, [su, k] = p.capo ??= misuraCapo(p.spec.forma), h = q.tipo === 'cuffie' ? q.dopo ?? .09 : su; P.punto(HERO, i, 0, h, .01 * k); P.punto(VA, i, k, h, .01 * k); P.punto(VB, i, 0, k + h, .01 * k); e[0] = VA.x - HERO.x; e[1] = VA.y - HERO.y; e[2] = VA.z - HERO.z; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = (e[1] * e[6] - e[2] * e[5]) / (k * c.k); e[9] = (e[2] * e[4] - e[0] * e[6]) / (k * c.k); e[10] = (e[0] * e[5] - e[1] * e[4]) / (k * c.k); if (LANA_VERA.test(q.tipo)) { const t = p.calzata ??= calzaLana(p.spec.forma, K, su), kx = t.x / k, ky = t.y / k, kz = t.z / k, d = t.dz / k; HERO.x += e[8] * d; HERO.y += e[9] * d; HERO.z += e[10] * d; for (let a = 0; a < 3; a++) { e[a] *= kx; e[4 + a] *= ky; e[8 + a] *= kz } } if (p.cop?.su > .15 && q.tipo.startsWith('berretto')) { const s = 1 - .10 * Math.min(1, (p.cop.su - .15) / .5); e[4] *= s; e[5] *= s; e[6] *= s } /* sotto il cappuccio cima e pompon si schiacciano: sottoCappuccio in persone-cose.js */ e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 } else this.presa(p, q.lato, M, FUORI[q.tipo] ?? .03, LUNGO[q.tipo] ?? .088)
       // Il manico poggia tra pollice e indice, con l'asse Y orientato verso il pollice su entrambe le mani.
       if (p.d?.fa === 'siede' || p.m.vetro === q.tipo) correggiPresaSorso(M, p.m, q.tipo)
       if (p.m.fa === 'mangia' && (q.tipo === 'forchetta' || q.tipo === 'coltello')) {

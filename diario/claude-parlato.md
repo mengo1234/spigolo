@@ -150,3 +150,14 @@ Fabio ha visto le prime (su main con `b4cd298e`): i sorrisi fanno paura. Causa: 
 - **Errore mio, su main da `c64ddec6` e corretto dopo:** i muscoli del viso scrivevano nelle caselle 218-219 della riga delle ossa, già usate dalle molle di `orli.js` (216-219). Con la stoffa in movimento il sorriso si cancellava. Ora la riga ha due caselle in più, 222-223, solo del viso (`VISO` in `muscoli-viso.js`). `prove/facce-gente.mjs` lo controlla: col vecchio posto 0 quadri su 30, ora 30 su 30.
 - Bocca della gente: denti con colore vero (nella foto erano già in ombra), lingua e guance interne scure e calde (prima riflettevano il cielo ed erano viola), denti arretrati di 2,5 mm perché bucavano il labbro.
 - Foto finali: giro Mac 52535003092, studio. Non ancora visto in partita.
+
+## Visi e capelli della gente (29/12, ramo `claude/spigolo-visi`, in lavorazione)
+**Perché sembravano rasati.** Sciatore, montanaro, piumino, nonna e bambini nel gioco portano il berretto, che schiaccia i capelli apposta; la pagina di prova non disegnava il berretto. Il foglio nuovo (`prove/spigolo-visi.mjs`) mostra le teste scoperte e, a parte, col berretto vero.
+- `src/visi.js`: tratti scolpiti sopra le due teste di partenza; otto donne con nome (`DONNE`), nonne, bambini. Ci passano anche ossa, ciglia e capelli.
+- `src/pelle-viso.js`: palpebre, sopracciglia, narici, lentiggini, trucco, rughe, pieghe delle orecchie. I bambini non hanno trucco. Casella 60 delle tinte: lentiggini, trucco, rosso delle labbra, età.
+- `src/capelli.js`: `gonfia()` dà volume mentre si cuce, solo a testa scoperta; attaccatura più bassa e irregolare; coda, trecce e chignon con uno strato largo sotto e il bordo più fitto. `src/chiome.js`: un capello che piega oltre 35 gradi si distende.
+- `src/volti.js`: denti separati uno a uno, colletto caldo, bordo chiaro; lingua con papille e solco.
+- `prove/visi-sagome.mjs`: disegna visi e chiome senza browser, in pochi secondi. Non mostra la pelle dipinta dalla scheda grafica.
+- `capelli-vicini` e `ciocche-dialoghi` falliscono già su main `e419c40e`, agli stessi punti.
+- **Unito `claude/spigolo-figure` (`c99baa86`)**: questo ramo entra su main solo dopo quello. In `deforma()` il viso di chi ha i tratti lo fa `visi.js` (campo `forma.tratti`); `forma.viso` resta il numero dei corpi (quanto il viso è di donna, 0,35 per le bambine). `testaModello()` serve anche ad attaccatura e capelli dipinti. Il volume dei capelli lo dà `gonfia()`, al posto di `chiomaPiena()`.
+- `figure-cappelli`, `figure-misure` (600 minori senza forme da adulto), `figure-giunture`, `figure-lontane`, `facce-gente`, `chioma-lunga`, `volto-vivo`, `protetti-urti` passano. `capelli-berretti` falliva (9 invece di 7) anche su `c99baa86` da solo: ora anche la testa porta il segno `lana`, per schiacciare l'orecchio, e la prova la contava fra i capelli. Corretta la prova.
