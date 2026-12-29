@@ -62,11 +62,23 @@ A furto-auto: `public/auto/abitacoli.json` ha per ogni modello `porte: { s, ds?,
 
 Rifatto: maniglia a leva con serratura dove c'era solo la fossetta (compatta, due volumi, berlina, fuoristrada, e dietro nella familiare), presa interna sulle porte, corona del volante tonda (56 lati, non semplificata), angolo dei piedi chiuso. Le maniglie stanno nella maglia dell'abitacolo ma prendono la luce di fuori (`luce` = 1 in `src/abitacolo.js`). Carrozzeria non toccata; il generatore, rifatto, le limava qualche triangolo e ora non lo fa più. Peso: `abitacoli.bin` da 2.861.272 a 3.144.012 byte. Da vedere in partita.
 
-## Ripresa (fermo dal 29 dicembre 2026, si riparte quando lo dice Fabio)
-1. Guardare le foto del giro Mac 52407676514 (codice 8a7381d6: cabina e pedane nuove, auto ancora vecchie, buchi neri ancora presenti).
-2. Misura della memoria, mai girata: `node prove/spigolo-mezzi.mjs dopo memoria` col turno del PC. Mandare alla regia geometrie e texture dopo ognuno dei sei giri e dopo il minuto fermi.
-3. Lanciare un giro «dopo» sulla punta del ramo: maniglie delle auto e lastre di neve del cingolo non sono ancora state viste in partita.
-4. Furto-auto usa già `porte`; `tira` non ancora.
+## Giro Mac 52407676514 (codice 8a7381d6, 116 foto su 116, nessuna nera)
+Voti proposti, severi, solo su ciò che si vede; quello finale lo dà la regia.
+
+| Mezzo | Voto | Che cosa si vede |
+|---|---|---|
+| Gatto da pista e navetta | 7 | cabina vera e pedane buone; quadri neri nel cingolo (corretti dopo, f73f4c13), fessura e strappo della mascherina (corretti dopo, 25fe6d91) |
+| Gatto col verricello | 7,5 | senza neve addosso il cingolo è pulito; stessa mascherina |
+| Guida del gatto | 7 | posto di guida leggibile; plancia molto scura |
+| Motoslitta sportiva e da montagna | 8 | scocca a pannelli, sospensioni e pattini reggono a 50 cm |
+| Motoslitta del soccorso | 6 | bella la scocca, ma è affondata: dei pattini spuntano solo le punte |
+| Cannoni e lance | 8 | reggono da vicino; fascia e telo un po' lisci |
+| Akja e slittini | 7,5 | bene a 2 m |
+| Auto | non giudicabili | la prova scattava prima che fossero pronte |
+| Motoslitta dei carabinieri | non giudicabile | come sopra |
+
+- Auto mancanti o ridotte a un guscio nero: `src/guardia.js` prepara un programma per fotogramma e intanto salta chi non è pronto; l'abitacolo finiva prima della carrozzeria. La prova ora aspetta `guardia.libera`. In partita può capitare a chi compare di colpo accanto alle auto: `Macchine.pronta` (`src/auto.js`) ora tiene nascosto l'abitacolo finché la carrozzeria non si può disegnare.
+- Non mia, da passare a chi tiene la gente: alla malga (`moto-montagna-m10`, `moto-montagna-m2-dietro`) una donna in costume è senza camicetta, col corpo tagliato dove la camicetta lo copriva. Probabile stessa causa delle auto: quel pezzo non era ancora pronto. Proposta: mostrare la persona solo quando `disegnabile(gruppo)` dice sì.
 
 ## Limiti
 - L'anteprima salta i triangoli che passano dietro la camera: dal posto di guida possono mancare pezzi grandi che in partita ci sono.
