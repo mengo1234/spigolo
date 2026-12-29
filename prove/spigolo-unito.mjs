@@ -24,7 +24,7 @@ async function apri(prima) {
   const da = Date.now(); await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena?.mondo && document.body.dataset.vivo && document.body.dataset.schermo === 'casa'"); const casa = Date.now() - da
   if (prima) await pagina('01-casa')
   await p.keyboard.press('ArrowDown'); await p.click('#aperta'); await p.waitForFunction("__s.S?.fase === 'scia' && __s.S.gente?.pronti && __s.S.R?.extra?.giochi && !document.body.classList.contains('sipario')"); const pista = Date.now() - da
-  await p.evaluate((l) => { __s.scena.scegli(l); __s.scena.bloccaQualita = true }, E.LIVELLO ?? 'ultra'); await new Promise((r) => setTimeout(r, 4000)); if (prima) await pagina('02-in-pista')
+  await p.evaluate((l) => { __s.scena.scegli(l); __s.scena.bloccaQualita = true }, E.LIVELLO ?? 'ultra'); await new Promise((r) => setTimeout(r, 3000)); await p.waitForFunction('__s.scena.guardia.libera', { timeout: 60000 }).catch(() => {}); if (prima) await pagina('02-in-pista')
   await p.evaluate(async () => {
     const S = __s.S, sc = __s.scena, M = sc.ap, X = S.R.extra, d = S.d, K = __s.comandi, { vivo } = await import('/src/vivo.js'), riposa = (ms) => new Promise((r) => setTimeout(r, ms)); unPasso(); if (S.passi) S.passi = null
     const T = window.T = { S, sc, M, X, d, K, vivo, ora: 0, giu: new Set(), fatti: [], visti: [], k: null, salti: [], mai: 0 }
@@ -84,8 +84,8 @@ const TAPPE = {
   },
   dialogo: async () => {
     const r = await p.evaluate(async () => {
-      const H = T.X.vivi.H, { d } = T, g = H.storia.datori.find((q) => q.storia); if (!g) return { manca: 'nessuno con una storia' }; T.g = g; T.X.vivi.tregua = 0; await T.daMonte(g.x, g.z, 15, 3); T.H = H; T.dette = []
-      await T.va(16, { ogni: 2, nome: 'arriva', guida: () => { const l = Math.hypot(g.x - d.x, g.z - d.z); if (l > 7) T.verso(g.x, g.z, 3.5); else { T.giu.clear(); T.giu.add('KeyS') } }, basta: () => H.dialogo || Math.hypot(g.x - d.x, g.z - d.z) < 7 && d.v < 0.6 }); T.giu.clear(); await T.va(0.6); if (!H.dialogo) await T.tocca('KeyQ'); await T.va(1.6); T.quadro('parla'); return { chi: g.M.id, lontano: +Math.hypot(g.x - d.x, g.z - d.z).toFixed(1), aperto: !!H.dialogo, dove: T.dove() }
+      const H = T.X.vivi.H, { d } = T, g = H.storia.datori.find((q) => q.storia); if (!g) return { manca: 'nessuno con una storia' }; T.g = g; T.X.vivi.tregua = 0; T.H = H; T.dette = []; await T.metti(g.x + g.tx * 5, g.z + g.tz * 5, Math.atan2(-g.tx, g.tz), 0); T.giu.clear(); T.giu.add('KeyS')
+      await T.va(3, { ogni: 1, nome: 'arriva' }); T.giu.clear(); await T.tocca('KeyQ'); await T.va(1.6); T.quadro('parla'); return { chi: g.M.id, lontano: +Math.hypot(g.x - d.x, g.z - d.z).toFixed(1), aperto: !!H.dialogo, dove: T.dove() }
     }); await pagina('dialogo-1'); if (!r.aperto) return { ...r, ok: false }
     const s = await p.evaluate(async () => { const { H } = T; let ultima = null, da = T.ora; const lunghe = []; await T.va(90, { ogni: 9, nome: 'parla', guida: () => { const R = H.dialogo?.riga; if (R !== ultima) { if (ultima) lunghe.push(+(T.ora - da).toFixed(1)); da = T.ora; ultima = R; if (R) T.dette.push(`${R.nome ?? R.chi}: ${R.testo}`) } }, basta: () => !H.dialogo || H.dialogo.scelta && H.dialogo.scelta.t > 0.8 }); return { lunghe, scelte: H.dialogo?.scelta?.opzioni.map((o) => o.parole) ?? null } }); await pagina('dialogo-scelta')
     return { ...r, ...s, ...(await p.evaluate(async () => { const { H } = T; for (let k = 0; k < 6 && H.dialogo; k++) { await T.va(90, { basta: () => !H.dialogo || H.dialogo.scelta && H.dialogo.scelta.t > 0.8 }); if (H.dialogo?.scelta) await T.tocca('KeyY') } await T.va(3, { ogni: 1.4, nome: 'dopo' }); const o = H.storia.ora; return { dette: T.dette, missione: o?.M?.id ?? o?.id ?? null, compito: o?.t?.compito?.()?.testo ?? null, ok: !H.dialogo } })) }

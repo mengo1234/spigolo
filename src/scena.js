@@ -393,7 +393,7 @@ export class Scena {
     const su = fuori && Q.sfocato && this.giro?.salita && this.tu.gruppo.visible // sfondo sfocato solo in seggiovia
     const scenaVera = fuori && Q.sfocato && this.film && !su && this.film.nome !== 'valanga' // nelle scene è a fuoco quello che si guarda
     if (grande) N.sposta(this.c)
-    this.finitura.ritrae(s, this.c, Q, fuori, su ? Math.max(1.2, this.c.position.distanceTo(this.tu.gruppo.position)) : scenaVera ? Math.max(0.6, this.pos.distanceTo(this.mira)) : 0, grande ? N.quadro : null)
+    this.finitura.ritrae(s, this.c, Q, fuori, su ? Math.max(1.2, this.c.position.distanceTo(this.tu.gruppo.position)) : scenaVera ? Math.max(0.6, this.aFuoco ?? this.pos.distanceTo(this.mira)) : 0, grande ? N.quadro : null)
     if (grande) N.mostra(this.c, N.quadro.texture, this.finitura.foto.depthTexture, tu, this.sottoTu, this.tu, s)
   }
 
