@@ -460,3 +460,10 @@ Parole sue: «battute senza voce incisa non va bene, ognuna incisa con la tonali
 - **Non riuscite:** `testi` di traverso, 33 battute con scelta sotto la X (erano 33 anche prima; chiesto a schermo, `dialogo.css` è suo); `otto-proposta`, «window.__foto is not a function»: foto solo da telefono, causa non cercata.
 - **Corretto, non ancora rivisto a schermo:** nelle scelte a tre, sul computer e col telefono di traverso, il terzo poteva coprire chi parla (`milo-corda`: Samuel davanti a Milo). Con la testa di Bomba sporta come nel gioco la prova lo ritrova in 7 scelte su 20, cinque già su main: nastro, finale, giacca, versante, corda. Ora si sceglie sempre da dietro la spalla (`src/dialogo.js`); `prove/inquadrature.mjs` prova ogni scelta con tutti i conteggi: 556 righe e 20 scelte libere. Va su main con le storie.
 - **33 battute sotto la X:** schermo le ha già corrette nel suo ramo (`src/segnavia.css`; visto nel suo studio, non in partita). Arriva su main con `claude/spigolo-telefono`: poi si unisce main, si rifà la prova `testi` e quello che resta va a schermo. Se `dialogo.css` va in conflitto, vale la versione di main.
+
+### Voci approvate e unite (29/12)
+- Fabio ha ascoltato la pagina con le voci e ha risposto «Vanno bene».
+- Uniti main (212d049d) e le voci di audio (5a80ce24): 87 pacchetti `storia26-*`, zero battute senza voce. Rifatti i tempi della bocca con `allinea-parlato.mjs --nuove`. Costruzione riuscita.
+- La camera nuova di main (`src/inquadrature.js`) evita già chi copre: tolta la correzione in `dialogo.js`, tenuta la prova delle scelte (536 righe, 1078 tagli, 20 scelte libere).
+- Prove Node riuscite: trama-storie 18+21, capitolo 37, firma 26, compagni 20, storia 2+8+39, regia-voci, inquadrature.
+- **Aperto:** `identita-voci` si ferma alla riga 99 (fase delle labbra); da vedere se succede anche su main. Voci mai sentite in partita. `su-main.mjs` rifiuta ancora `storia26`: lo deve sbloccare la regia. Studio (guardia, segno di Toni, scelte, vestiti da vicino) in fila.

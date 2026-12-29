@@ -24,7 +24,7 @@ export class Dialogo {
       if (Array.isArray(b)) return this.battuta(b)
       if (b.se) { if (b.se(this.x)) this.vai(b.va); continue }
       if (b.fa) { this.x.fa?.(b.fa, b); if (this.finito) return; if (b.pausa) { this.riga = { chi: null, testo: '', t: 0, dura: b.pausa }; return } continue }
-      if (b.scelte) { this.scelta = { opzioni: b.scelte.filter((s) => !s[3] || s[3](this.x)).map(([figura, parole, segno], k) => ({ figura, parole: typeof parole === 'function' ? parole(this.x) : parole, segno, che: COMANDI[k] })), t: 0, dura: b.t ?? 11, muto: b.muto }; this.cambi += this.cambi % 2 && Object.keys(this.persone).length > 1 ? 2 : 1 /* in tre si sceglie da dietro la tua spalla (conto dispari, src/regia.js): di lato il terzo copriva chi ha chiesto */; return }
+      if (b.scelte) { this.scelta = { opzioni: b.scelte.filter((s) => !s[3] || s[3](this.x)).map(([figura, parole, segno], k) => ({ figura, parole: typeof parole === 'function' ? parole(this.x) : parole, segno, che: COMANDI[k] })), t: 0, dura: b.t ?? 11, muto: b.muto }; this.cambi++; return }
     }
   }
   battuta([chi, testo, o = {}]) {

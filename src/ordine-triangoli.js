@@ -41,7 +41,7 @@ export const raffinato = () => !!M
 const brevi = new WeakMap()
 export function semplici(z, dati, stretto = 1) { // stretto: quota dell'errore concesso (le ciocche sono strisce sottili: con tutto l'errore si assottigliano)
   let q = brevi.get(z.i); if (q) return q; const { P, A } = dati(), scala = M.getScale(P, 3); let I = z.i instanceof Uint32Array ? z.i : Uint32Array.from(z.i); q = []
-  for (const mm of FASCE_MM) { const [r] = M.simplifyWithAttributes(z.i, P, 3, A, 5, [0.3, 0.3, 0.3, 0.5, 0.5], null, 0, mm * stretto / 1000 / scala, []); if (r.length < I.length) I = ordina(r, 0, r.length, z.n); q.push(I) }
+  for (const mm of FASCE_MM) { const [r] = M.simplifyWithAttributes(z.i, P, 3, A, 5, [0.3, 0.3, 0.3, 0.5, 0.5], z.fermi ?? null, 0, mm * stretto / 1000 / scala, []); if (r.length < I.length) I = ordina(r, 0, r.length, z.n); q.push(I) }
   brevi.set(z.i, q); return q
 }
 const FASCE = new WeakMap()
