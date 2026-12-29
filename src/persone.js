@@ -3,6 +3,7 @@
 import { accogli, invita, tornaAlPosto } from './saluto-arrivo.js'
 import { rientroTavola } from './posate-rientro.js'
 import * as Prossimo from './prossimita.js'
+import { accendi as sentePericolo } from './pericolo.js'
 import { calza } from './scarpe-passo.js'
 import { posaSci } from './sci-spalla.js'
 import { posaCoperta } from './gesto-coperta.js'
@@ -136,6 +137,7 @@ function orpelli(p) { for (const [tipo, lato] of orpelliDi(p)) p.cose.push({ h: 
 
 export class Persone {
   constructor(mondo, livello = livelloDi()) {
+    sentePericolo() // spari e liti si sentono
     this.lanciNeve = new LanciNeve(); this.riparo = new AlRiparo(this)
     this.mondo = mondo; this.scena = mondo.scena; this.orme = new OrmeGente(mondo); this.Q = {}; this.qualita(livello); this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.provino = [new THREE.Mesh(K.provino(), this.mat.m)]; this.provino[0].receiveShadow = true; this.cose = new Cose(this.scena); this.cose.fini = this.Q.caschi; this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.sfuse = new Sfuse({ mondo, cose: this.cose, schizzi: this.schizzi, gruppi: () => this.gruppi }); this.ordine = []; this.coda = []; this.t = 0; this.conti = [0, 0, 0, 0]
     this.via = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 130, 'sparo')), vivo.su('paura', (e) => this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => { if (e.chi === 'gente' && e.rif) this.butta(e.rif, e) })]; const via = SCELTA?.suCambio?.(() => this.qualita(livelloDi())); if (typeof via === 'function') this.via.push(via)

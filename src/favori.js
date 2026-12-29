@@ -71,13 +71,15 @@ function disegna(P, O) {
 // ───────── Chi gioca lo prende e lo beve
 let pezzi = null
 /** Zaino, fiato, modello e viso: arrivano quando qualcuno offre, così al momento di prenderlo sono già lì. */
-function pronti() { return (pezzi ??= Promise.all([import('./sopravvivi.js'), import('./cibi.js'), import('./viso-mio.js')]).then(([S, C, W]) => { pezzi.ora = { dentro: S.dentro, ...C, VisoMio: W.VisoMio, bicchiere: C.modello(BERE) }; return pezzi.ora }).catch(() => (pezzi = null))) }
+function pronti() { return (pezzi ??= Promise.all([import('./sopravvivi.js'), import('./cibi.js'), import('./viso-mio.js')]).then(([S, C, W]) => { pezzi.ora = { dentro: () => A.vita?.() ?? S.dentro(), // vita: la sala di posa ne porta una sua
+      ...C, VisoMio: W.VisoMio, bicchiere: C.modello(BERE) }; return pezzi.ora }).catch(() => (pezzi = null))) }
 const ORLO = [0.1235, 0.0345], X = new THREE.Vector3(1, 0, 0), UNO = new THREE.Vector3(1, 1, 1), LAB = new THREE.Vector3(0, 1.6, -0.12), P1 = new THREE.Vector3(), P2 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), EU = new THREE.Euler(), S1 = new THREE.Vector3(), N1 = new THREE.Matrix4(), OUT = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, DURA = 5.6, PRENDE = 0.6, RENDE = 4.7
-/** La bevuta (o l'inchino di chi si scusa) passa sopra la posa dello zaino, solo finché dura: poi lo zaino torna com'era. */
+/** La bevuta (o l'inchino di chi si scusa) passa sopra la posa dello zaino, solo finché dura: poi lo zaino torna com'era.
+ *  D: chi va a piedi (a-piedi.js). Finché dura la posa è quella «semplice», come quando si mangia: con l'altra le braccia non le comanda nessuno da qui. */
 const BEVI = {
   O: null, z: null, t: 0, che: null, h: { p: new THREE.Vector3(), q: new THREE.Quaternion(), k: 0, polo: new THREE.Vector3(0.8, -0.75, 0.1), presa: BERE },
-  parte(z, che, O = null) { if (this.z) return false; const io = this, N = Object.getPrototypeOf(z); Object.assign(this, { z, che, O, t: 0, preso: false }); z.apri = () => null; z.posa = function (p, avanti) { return io.vesti(N.posa.call(this, p, avanti), this) }; z.segui = function (tu) { N.segui.call(this, tu); io.segui(tu) }; return true },
-  via() { const z = this.z; if (!z) return; this.modello?.removeFromParent(); delete z.posa; delete z.segui; delete z.apri; if (this.che === 'beve') z.viso?.finisce(); z.peso = 0; this.z = this.O = this.che = null },
+  parte(z, che, O = null, D = null) { if (this.z) return false; const io = this; if (D) { const era = D.semplice; D.semplice = () => true; this.rimetti = () => { D.semplice = era } } const N = Object.getPrototypeOf(z); Object.assign(this, { z, che, O, t: 0, preso: false }); z.apri = () => null; z.posa = function (p, avanti) { return io.vesti(N.posa.call(this, p, avanti), this) }; z.segui = function (tu) { N.segui.call(this, tu); io.segui(tu) }; return true },
+  via() { const z = this.z; if (!z) return; this.rimetti?.(); this.rimetti = null; this.modello?.removeFromParent(); delete z.posa; delete z.segui; delete z.apri; if (this.che === 'beve') z.viso?.finisce(); z.peso = 0; this.z = this.O = this.che = null },
   k() { return sale(0, 0.4, this.t) * (1 - sale(this.che === 'beve' ? DURA - 0.4 : 1.5, this.che === 'beve' ? DURA : 2, this.t)) },
   vesti(p, z) {
     const k = this.k(), t = this.t; if (k < 0.001) return p; const m = (a, b) => a.map((v, j) => v + (b[j] - v) * k), via = (n, d) => { p.braccia[n] = m(p.braccia[n], d) }; p.braccia = { ...p.braccia }; z.peso = Math.max(z.peso, k); p.uovo = (p.uovo ?? 0) * (1 - k)
@@ -104,17 +106,17 @@ const BEVI = {
 export const bevuta = () => BEVI
 /** Ti giri verso chi hai davanti e, se sei lontano, ci vai: poi si comincia. */
 function davanti(P, p, l, poi) { const D = P.mondo?.pedone, d = D?.d; if (!d) return poi(); const dx = p.rif.x - d.x, dz = p.rif.z - d.z, q = Math.hypot(dx, dz) || 1, k = q > l + 0.15 ? q - l : 0; D.porta = { x: d.x + dx / q * k, z: d.z + dz / q * k, rotta: Math.atan2(dx, -dz), t: 0, fine: poi } }
-async function prende(P) { const O = stato(P).off; if (!O || O.fase !== 'porge' || O.chiesto) return; O.chiesto = true; O.t = Math.min(O.t, 4); const C = await pronti(), z = C?.dentro()?.zaino; if (!z || z.ora) { O.chiesto = false; return } davanti(P, O.p, 1.02, () => { O.chiesto = false; if (stato(P).off !== O || O.fase !== 'porge') return; O.t = Math.min(O.t, 4); const tu = z.tu; if (tu) (z.viso = tu.viso ??= new C.VisoMio(tu)).comincia(); BEVI.parte(z, 'beve', O) }) }
-const gestoTuo = (che) => pronti()?.then((C) => { const z = C?.dentro()?.zaino; if (z && !z.ora) BEVI.parte(z, che) })
+async function prende(P) { const O = stato(P).off; if (!O || O.fase !== 'porge' || O.chiesto) return; O.chiesto = true; O.t = Math.min(O.t, 4); const C = await pronti(), z = C?.dentro()?.zaino; if (!z || z.ora) { O.chiesto = false; return } davanti(P, O.p, 1.02, () => { O.chiesto = false; if (stato(P).off !== O || O.fase !== 'porge') return; O.t = Math.min(O.t, 4); const tu = z.tu; if (tu) (z.viso = tu.viso ??= new C.VisoMio(tu)).comincia(); BEVI.parte(z, 'beve', O, P.mondo?.pedone) }) }
+const gestoTuo = (P, che) => pronti()?.then((C) => { const z = C?.dentro()?.zaino; if (z && !z.ora) BEVI.parte(z, che, null, P.mondo?.pedone) })
 
 // ───────── Chiedere scusa, riparare
 const rancore = (P, p) => { const o = A.sente(P, p, {}); return { mio: A.mondoDi(P).memoria.rancore(chiE(p), P.t), voce: 0.9 * (o.male ?? 0) } }
 /** Chiedi scusa a chi hai davanti. Le prime scuse valgono; ripetute a raffica no. Torna quanto rancore gli resta. */
 export function scusa(P, p) {
-  const F = stato(P), chi = chiE(p), era = F.scuse.get(chi) ?? -1e9; if (P.t - era < FAVORI.scuse) return null; F.scuse.set(chi, P.t); if (typeof document !== 'undefined') gestoTuo('scusa'); A.ricorda(P, p, 'scuse'); const r = rancore(P, p), resta = Math.max(r.mio, r.voce); risponde(P, p, resta < 0.36 ? 'accetta' : 'nonbasta'); vivo.manda('scuse', { p, rif: p.rif, resta }); return resta
+  const F = stato(P), chi = chiE(p), era = F.scuse.get(chi) ?? -1e9; if (P.t - era < FAVORI.scuse) return null; F.scuse.set(chi, P.t); if (typeof document !== 'undefined') gestoTuo(P, 'scusa'); A.ricorda(P, p, 'scuse'); const r = rancore(P, p), resta = Math.max(r.mio, r.voce); risponde(P, p, resta < 0.36 ? 'accetta' : 'nonbasta'); vivo.manda('scuse', { p, rif: p.rif, resta }); return resta
 }
 /** Gli paghi da bere. Costa, e si può fare una volta al giorno o quasi. */
-export function ripara(P, p, paga = null) { const F = stato(P), chi = chiE(p); if (P.t - (F.pagato.get(chi) ?? -1e9) < 3600 || paga && !paga(FAVORI.prezzo)) return null; F.pagato.set(chi, P.t); if (typeof document !== 'undefined') gestoTuo('paga'); A.ricorda(P, p, 'bere'); const r = rancore(P, p), resta = Math.max(r.mio, r.voce); risponde(P, p, 'ripagato'); vivo.manda('riparato', { p, rif: p.rif, resta }); return resta }
+export function ripara(P, p, paga = null) { const F = stato(P), chi = chiE(p); if (P.t - (F.pagato.get(chi) ?? -1e9) < 3600 || paga && !paga(FAVORI.prezzo)) return null; F.pagato.set(chi, P.t); if (typeof document !== 'undefined') gestoTuo(P, 'paga'); A.ricorda(P, p, 'bere'); const r = rancore(P, p), resta = Math.max(r.mio, r.voce); risponde(P, p, 'ripagato'); vivo.manda('riparato', { p, rif: p.rif, resta }); return resta }
 function risponde(P, p, che) { A.risponde(P, p, che); stato(P).dopo = { p, che, t: P.t + 1.2 } }
 const paga = (n) => { const v = pezzi?.ora?.dentro(), io = v?.io; if (!io || !((io.monete ?? 0) >= n)) { v?.A?.avviso?.(`Servono ${n} monete`, 'occhio', 1600); return false } if (v.A?.moneta) v.A.moneta(-n); else io.monete -= n; return true }
 /** Che cosa c'è da fare con chi hai davanti, a piedi: prendere il bicchiere, scusarsi, pagare da bere. (pedone.offri, a-piedi.js) */
