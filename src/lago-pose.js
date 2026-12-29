@@ -11,7 +11,7 @@ export function subito(c, i) { const o = i ? B.R : B.L, m = i ? B.mR : B.mL; for
 export function vestiFigura(c, O, alta = LAMA.alta, dt = 1 / 60) {
   const T = c.T, k = c.k, C = Math.cos(c.giro), S = Math.sin(c.giro), g = 57.3; c.fermi = true; c.punte = 0
   T[B.bx] = -O.a[0] / k; T[B.bz] = O.a[2] / k; T[B.ginocchia] = Math.max(0.01, 0.955 - O.a[1]); T[B.sx] = O.busto * g; T[B.brx] = O.busto * g * 0.3; T[B.sz] = O.rolla * g; T[B.brz] = O.rolla * g * 0.35; T[B.sy] = -O.gira * g; T[B.tx] = -O.busto * g * 0.55; T[B.ty] = O.gira * g * 0.8
-  for (const i of [0, 1]) { const q = O.p[i], f = c.piedi[i], x = -q.x, z = q.z; f.x = f.x1 = c.x + x * C + z * S; f.z = f.z1 = c.z - x * S + z * C; f.y = f.y1 = c.y + q.y; f.g = f.g1 = c.giro - q.r; f.t = 1; f.punta = q.punta * g; c.mano(i, -O.m[i][0] / k, O.m[i][1] / k, O.m[i][2] / k, 1); c.gomito(i, (i ? -1 : 1) * 0.8, -0.6, -0.5) } void dt
+  for (const i of [0, 1]) { const q = O.p[i], f = c.piedi[i], x = -q.x, z = q.z; f.x = f.x1 = c.x + x * C + z * S; f.z = f.z1 = c.z - x * S + z * C; f.y = f.y1 = c.y + q.y; f.g = f.g1 = c.giro - q.r; f.t = 1; f.punta = q.punta * g; c.mano(i, -O.m[i][0] / k, O.m[i][1] / k, O.m[i][2] / k, 1); c.gomito(i, (i ? -1 : 1) * 0.32, -0.5, -0.9) } void dt
 }
 /** La mazza in mano: P è dove la paletta tocca il ghiaccio (x destra, z avanti, y in su), lato 1 = destra. Torna { alto, basso, d } nel sistema del corpo, coi piedi a `alta` dal ghiaccio. */
 export function impugna(O, P, lato, W = {}) {

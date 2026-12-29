@@ -1,8 +1,7 @@
 // La partita di hockey sul lago: chi gioca sono adulti del paese, rossi contro blu, tre per parte. Si può entrare coi pattini dal varco nella sponda e si gioca coi blu.
-// Regole e testa di chi gioca: hockey-conti.js. Qui: corpi, mazze, pettorine, i tuoi comandi (salto o fuoco = tiro o passaggio dove guardi), il punteggio, le voci.
-import * as THREE from 'three'
+// Regole e testa di chi gioca: hockey-conti.js. Qui: corpi, mazze, colori delle squadre, i tuoi comandi (salto o fuoco = tiro o passaggio dove guardi), il punteggio, le voci.
 import { AZIONI, B } from './movimenti.js'
-import { INDICE as INDICE_ } from './persone-corpo.js'
+import { POSTO, tingi } from './persone-corpo.js'
 import { limita } from './corpo.js'
 import { vivo } from './vivo.js'
 import { CAMPO } from './lago-ghiaccio.js'
@@ -12,7 +11,7 @@ import { Pattinata, LAMA } from './pattini-conti.js'
 import { impugna, maniMazza, matriceMazza, giro } from './lago-pose.js'
 import { Lame, Voce, radice } from './lago-gente.js'
 
-const ROSSO = new THREE.Color(0xa8161c), BLU = new THREE.Color(0x15439c), VA = {}, VB = {}, VC = {}, VD = {}
+const TINTE = [[0xb3161c, 0x7d0f14], [0x1a4db0, 0x12357c]] // rossi e blu: la maglia di sopra e i suoi disegni
 const CORPI = [['sciatore', 31], ['montanaro', 32], ['sciatrice', 35], ['sciatore', 38], ['maestro', 41], ['montanaro', 44]]
 const DICE = { gol: ['Goool!', 'Dentro! L’avete vista?', 'Bravo, bel tiro!'], tuo: ['Gran gol! Da dove sbuchi?', 'Questo lo teniamo con noi!'], entra: ['Dai, vieni coi blu! Porta di là, verso monte.', 'Ci manca uno: entra!'], fine: ['Buona partita! Il vin brulé lo pagano loro.', 'Stretta di mano e si rigioca.'], guarda: ['Alza la testa, passala!', 'Dai blu, dai!', 'Che partita, oggi.'] }
 
@@ -23,7 +22,7 @@ export class HockeyLago {
       ...this.partita.G.map((g, i) => ({ tipo: CORPI[i][0], seme: CORPI[i][1], ...q(...g.casa()), giro: g.squadra ? Math.PI : 0, fa: 'sta', recita: (p, dt) => this.gioca(p, dt) })),
       { tipo: 'piumino', ...q(384.7, 450.2), giro: 1.5, fa: 'sta', recita: tifo }, { tipo: 'sciatrice', ...q(384.6, 454.3), giro: 1.7, fa: 'sta', recita: tifo }, { tipo: 'nonno', ...q(384.8, 446.5), giro: 1.4, fa: 'sta', m: { mani: 'tasche' }, recita: tifo }] })
   }
-  nasce(g) { this.persone = g.gente.slice(0, 6).map((p, i) => { const L = new Lame(this.vita, this.partita.G[i].S, this.G); L.g = this.partita.G[i]; L.p = p; L.W = {}; L.e = new Float32Array(16); p.lagoL = L; return L }) }
+  nasce(g) { this.persone = g.gente.slice(0, 6).map((p, i) => { const L = new Lame(this.vita, this.partita.G[i].S, this.G); L.g = this.partita.G[i]; L.p = p; L.W = {}; L.e = new Float32Array(16); p.lagoL = L; const [a, b] = TINTE[L.g.squadra]; for (const q of [POSTO.sopra, POSTO.cappuccio]) { tingi(p.riga, q, a); tingi(p.riga, q + 1, b) } tingi(p.riga, POSTO.sopra + 2, 0xe9e7e0); return L }) }
   /** I suoni li fa chi ascolta «hockey»: { che, x, z, forza }. */
   fatto(che, x, z, forza, o) {
     vivo.manda('hockey', { che, x, z, forza: forza ?? 1, ...o }); const uno = (k) => DICE[k][Math.random() * DICE[k].length | 0], P = this.partita
@@ -70,10 +69,6 @@ export class HockeyLago {
     if (this.tu) { const x = d.x - CAMPO.x, z = d.z - CAMPO.z; const fuori = Math.abs(x) > CAMPO.a + 0.3 || Math.abs(z) > CAMPO.b + 0.3; if (!fuori) this.dentro = true; this.via = fuori ? (this.via ?? 0) + dt : 0; if (this.via > (this.dentro ? 8 : 25)) this.esce(); else this.scrive() } else if (Math.hypot(d.x - VARCO.x, d.z - VARCO.z) < 7 && this.vita.t > (this.poi ?? 0)) { this.poi = this.vita.t + 24; const a = this.persone[3]?.p; if (a) this.voce.di(a, DICE[this.vita.tuoi ? 'entra' : 'guarda'][Math.random() * 2 | 0], 3.2, 1) }
   }
   * mazze() { for (const L of this.persone) if (L.p.rif.stato === 'festa' && L.p.liv < 4) yield L.e; const m = this.tu; if (m?.conMazza && !m.P.d.caduta) { matriceMazza(m.e, m.W, m.S.x, this.vita.y, m.S.z, m.S.rotta, 1); yield m.e } }
-  /** La pettorina segue lo sterno: la stessa terna dello zaino (persone.js, posaCose). */
-  * pettorine() {
-    for (const L of this.persone) { const P = L.p.corpo.posa, i = INDICE_.Spine2, e = L.b ??= new Float32Array(16), g = this.G.position; P.punto(VA, i, 0, 0, 0); P.punto(VB, i, 1, 0, 0); P.punto(VC, i, 0, 1, 0); P.punto(VD, i, 0, 0, 1); e[0] = VB.x - VA.x; e[1] = VB.y - VA.y; e[2] = VB.z - VA.z; e[4] = VC.x - VA.x; e[5] = VC.y - VA.y; e[6] = VC.z - VA.z; e[8] = VD.x - VA.x; e[9] = VD.y - VA.y; e[10] = VD.z - VA.z; e[3] = e[7] = e[11] = 0; e[12] = VA.x + g.x; e[13] = VA.y + g.y; e[14] = VA.z + g.z; e[15] = 1; yield [e, L.g.squadra ? BLU : ROSSO] }
-  }
   segnapunti(si) { if (typeof document === 'undefined' || !document.createElement) return; if (si && !this.el) { const e = this.el = document.createElement('div'); e.id = 'punti-lago'; e.style.cssText = 'position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:7px 16px;border-radius:12px;background:rgba(12,18,28,.62);color:#fff;font:600 19px/1.2 inherit;font-family:inherit;font-variant-numeric:tabular-nums;z-index:6;pointer-events:none'; document.body.append?.(e) } if (this.el) this.el.style.display = si ? 'flex' : 'none'; this.scritto = '' }
   scrive() { const P = this.partita, s = Math.ceil(P.tempo), t = `${P.punti[0]}|${P.punti[1]}|${s}`; if (!this.el || t === this.scritto) return; this.scritto = t; this.el.innerHTML = `<span style="color:#ff8d86">Rossi ${P.punti[0]}</span><span style="opacity:.8;font-weight:500">${s / 60 | 0}:${String(s % 60).padStart(2, '0')}</span><span style="color:#8fb9ff">${P.punti[1]} Blu</span>` }
 }

@@ -15,17 +15,17 @@ export class Solchi {
   constructor(scena, livello) {
     const n = this.n = MIE.tratti, g = new THREE.BufferGeometry(), I = new Uint32Array(n * 6); for (let i = 0; i < n; i++) I.set([0, 1, 2, 2, 1, 3].map((q) => q + i * 4), i * 6)
     this.P = new THREE.BufferAttribute(new Float32Array(n * 12), 3); this.S = new THREE.BufferAttribute(new Float32Array(n * 16), 4); const N = new Float32Array(n * 12); for (let i = 1; i < N.length; i += 3) N[i] = 1; for (const a of [this.P, this.S]) a.setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', this.P); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('segno', this.S); g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(0, 0)
-    this.y = livello + 0.004; this.k = 0; this.pieno = 0; this.da = 1e9; this.a = -1; this.ora = { value: 0 }
+    this.y = livello + 0.006; this.k = 0; this.pieno = 0; this.da = 1e9; this.a = -1; this.ora = { value: 0 }
     // segno: di lato −1…1 · quanto è profondo · quanto è grattato · quando è nato
     const m = materiale('{ float eta=uOra-vS.w, l=abs(vS.x), px=fwidth(vS.x); float filo=1.-smoothstep(.55-min(.5,px),1.,l), strie=.45+.55*hS(floor(vec2(vS.x*24.,(vP.x+vP.y)*13.))); float q=mix(filo,(1.-smoothstep(.8,1.,l))*strie,vS.z); diffuseColor=vec4(mix(vec3(.80,.88,.93),vec3(.90,.94,.97),vS.z),q*vS.y*(1.-smoothstep(420.,600.,eta))*min(1.,1.6/max(1.,px*1.2))); }'); m.userData.u = { uOra: this.ora }
-    this.o = new THREE.Mesh(g, m); this.o.frustumCulled = false; this.o.receiveShadow = true; this.o.renderOrder = 1; this.o.visible = false; scena.add(this.o)
+    this.o = new THREE.Mesh(g, m); this.o.frustumCulled = false; this.o.receiveShadow = true; this.o.renderOrder = 3 /* dopo la lastra, che è trasparente e sta a 1 (acqua.js) */; this.o.visible = false; scena.add(this.o)
   }
   /** Un tratto. e: { x, z } di un attimo prima (o null). */
   lama(e, q, gratta = 0, rotta = 0) {
     if (!e) return; const dx = q.x - e.x, dz = q.z - e.z, l = Math.hypot(dx, dz); if (l < 0.004 || l > 1.2) return; const tr = limita(gratta / 3, 0, 1)
     // dritta è un filo di 9 mm (la lama ne fa 3, il ghiaccio attorno si sbianca); di traverso è larga quanto la lama vista da chi scivola
-    let wx = -dz / l, wz = dx / l, w = 0.0045 + 0.003 * tr; if (tr > 0.05) { const a = Math.sin(rotta), b = -Math.cos(rotta), s = Math.abs(a * wx + b * wz); w = Math.max(w, 0.15 * s * tr); wx = wx * (1 - tr) + a * tr * Math.sign(a * wx + b * wz || 1); wz = wz * (1 - tr) + b * tr * Math.sign(a * wx + b * wz || 1); const m = Math.hypot(wx, wz) || 1; wx /= m; wz /= m }
-    this.tratto(e.x, e.z, q.x, q.z, wx * w, wz * w, 0.5 + 0.35 * tr, tr)
+    let wx = -dz / l, wz = dx / l, w = 0.007 + 0.003 * tr; if (tr > 0.05) { const a = Math.sin(rotta), b = -Math.cos(rotta), s = Math.abs(a * wx + b * wz); w = Math.max(w, 0.15 * s * tr); wx = wx * (1 - tr) + a * tr * Math.sign(a * wx + b * wz || 1); wz = wz * (1 - tr) + b * tr * Math.sign(a * wx + b * wz || 1); const m = Math.hypot(wx, wz) || 1; wx /= m; wz /= m }
+    this.tratto(e.x, e.z, q.x, q.z, wx * w, wz * w, 0.8 + 0.15 * tr, tr)
   }
   tratto(x0, z0, x1, z1, wx, wz, forte, tr) {
     const i = this.k, p = this.P.array, s = this.S.array, y = this.y; this.k = (i + 1) % this.n; this.pieno = Math.max(this.pieno, i + 1)
@@ -39,7 +39,7 @@ export class Solchi {
 
 const TRATTI = 220 // per crepa, rami compresi
 export class Crepe {
-  constructor(scena, livello, dove) { this.scena = scena; this.y = livello + 0.006; this.dove = dove; this.L = []; this.i = 0; this.ora = { value: 0 } }
+  constructor(scena, livello, dove) { this.scena = scena; this.y = livello + 0.008; this.dove = dove; this.L = []; this.i = 0; this.ora = { value: 0 } }
   /** dove(x, z) vero se lì c'è ghiaccio. Torna quanto è lunga davvero. */
   corre(x, z, verso, lunga = 14, forza = 1, rami = 2) {
     let C = this.L[this.i]; if (!C) C = this.L[this.i] = this.nuova(); this.i = (this.i + 1) % MIE.crepe; const p = C.P.array, s = C.S.array; let k = 0, fine = 0
@@ -54,7 +54,7 @@ export class Crepe {
     g.setAttribute('position', P); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('segno', S); g.setIndex(new THREE.BufferAttribute(I, 1)); const u = { uFin: { value: 0 }, uEta: { value: 0 }, uOra: this.ora }
     // segno: di lato · metri dall'inizio · forza · caso. Il fronte corre; appena passato la crepa è più bianca, poi si richiude piano
     const m = materiale('{ if(vS.y>uFin) discard; float l=abs(vS.x), px=fwidth(vS.x), nata=exp(-max(0.,uFin-vS.y)*.05-uEta*1.4); diffuseColor=vec4(mix(vec3(.72,.83,.89),vec3(1.),nata),(1.-smoothstep(.35,1.,l))*(.62+.38*nata)*vS.z*(.7+.3*vS.w)*(1.-smoothstep(150.,240.,uEta))*min(1.,2./max(1.,px))); }', { roughness: 0.4 }); m.userData.u = u; const era = m.onBeforeCompile; m.onBeforeCompile = (s) => { era(s); s.fragmentShader = s.fragmentShader.replace('uniform float uOra;', 'uniform float uOra, uFin, uEta;') }; m.customProgramCacheKey = () => 'crepa del lago'
-    const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.visible = false; o.renderOrder = 2; this.scena.add(o); return { o, P, S, u, t: 0, fine: 0, v: 100 }
+    const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.visible = false; o.renderOrder = 4; this.scena.add(o); return { o, P, S, u, t: 0, fine: 0, v: 100 }
   }
   passo(dt) { for (const C of this.L) { if (!C.o.visible) continue; C.t += dt; C.u.uFin.value = Math.min(C.fine + 1, C.t * C.v); C.u.uEta.value = Math.max(0, C.t - C.fine / C.v); if (C.u.uEta.value > 240) C.o.visible = false } }
   togli() { for (const C of this.L) { C.o.removeFromParent(); C.o.geometry.dispose(); C.o.material.dispose() } this.L = [] }
