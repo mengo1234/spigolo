@@ -32,6 +32,9 @@ for (const M of Object.values(LAVORETTI)) for (const p of PASSANTI) { for (const
 { const s = readFileSync('src/incontri.js', 'utf8'), da = s.indexOf('\n  voce: {'), blocco = s.slice(da, s.indexOf("esito: 'zitto' }] }", da)); if (da < 0) throw Error('manca l’incontro «voce»')
   for (const p of PASSANTI) { for (const v of VOCI) if (!v.non?.includes(p.id)) u(p.id, v.dice, 'voci di paese', { u: 'serio' }); for (const riga of blocco.matchAll(/\['p', una\(\[(.*?)\]\)(?:, \{([^}]*)\})?/g)) for (const t of testi(riga[1])) u(p.id, t, 'voci di paese', { u: riga[2]?.match(/u: '(\w+)'/)?.[1] }) } }
 
+// ── chi riprende una missione lasciata a metà (src/storia.js, propone): due frasi per ognuno che dà una missione
+{ const codice = readFileSync(new URL('../src/storia.js', import.meta.url), 'utf8').match(/const copione = riprende \? (.*) : M\.proposta/)?.[1] ?? '', frasi = [...codice.matchAll(/\[M\.chi, '([^']+)'/g)].map((m) => m[1]); if (frasi.length !== 2) throw Error('storia.js: non trovo le due frasi di chi riprende una missione'); for (const M of MISSIONI) for (const f of frasi) u(M.chi, f, 'riprende') }
+
 // ── la voce che annuncia la missione finita (src/palco.js, fatta): si cerca col titolo, ma dice una frase vera, giusta qualunque scelta sia stata fatta. Chi finisce con un epilogo porta il titolo dell'epilogo.
 const ANNUNCI = {
   'Il palo quattro': ['Il primo giro di pali è finito. Il quattro, però, ronza ancora.', 'serio'], 'Sotto la neve': ['Adesso lo sai anche tu: sotto la neve c’è qualcosa che ronza.', 'preoccupato'], 'Fare finta di niente': ['Sei arrivato in fondo con la faccia di chi non sa niente. Bravo, ma non farci l’abitudine.', 'sornione'],
