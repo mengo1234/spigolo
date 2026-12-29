@@ -11,6 +11,7 @@ import { ferisci } from './male.js'
 import { dice } from './gente-pista.js'
 import { passa } from './reazione-punti.js'
 import { Reazione } from './reazione.js'
+import { ZONA, dove as sullaPelle, tocca } from './punti-corpo.js'
 import { perLivello } from './qualita.js'
 import { misura } from './sfuse.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
@@ -38,9 +39,15 @@ class Colpito {
   basso() { return this.R.giu ? !!this.R.A?.a || this.punto('petto', this.pb ??= {}).y - this.L.P.d.y < 0.75 : !!this.c.leva && this.punto('petto', this.pb ??= {}).y - this.L.P.d.y < 0.75 }
   /** Il punto del corpo che il pugno deve toccare, nel mondo. */
   punto(nome, o = {}) { dove(this.c.posa, nome, o); return this.fuori(o) }
+  /** Lo stesso punto, ma sulla pelle (punti-corpo.js): lato + la sua sinistra. */
+  pelle(nome, lato, o = {}) { sullaPelle(this.c.posa, nome, lato, o); return this.fuori(o) }
+  /** Le nocche vanno da un punto all'altro (nel mondo): cosa incontrano di questo corpo, adesso. Torna nel mondo, o null se passano a vuoto. */
+  toccato(da, a, r) { const A = this.dentro(da.x, da.y, da.z, this.t0 ??= {}), B = this.dentro(a.x, a.y, a.z, this.t1 ??= {}), t = tocca(this.c.posa, A, B, r, {}) ?? tocca(this.c.posa, A, B, r + 0.05, {}); return t && this.fuori(t) }
   umore(f) { if (f !== 'affronta' && this.L.turno === this) this.L.turno = null }
   tocca() { const L = this.L; if (L.tu.occupato || L.tu.giu) return L.turno === this; if (!L.turno || L.turno.morto) L.turno = this; return L.turno === this }
-  colpisce(e) { const w = this.verso(e.x, e.z); return this.L.tu.prende({ ...e, x: w[0], z: w[1] }, this) }
+  colpisce(e) {
+    const w = this.verso(e.x, e.z), P = this.c.posa, l = e.mano ? 'R' : 'L', M = P.punto({}, I[l + '_Hand']), G = P.punto({}, I[l + '_Forearm']), n = Math.hypot(M.x - G.x, M.y - G.y, M.z - G.z) || 1, k = 0.1 / n; for (const c of ['x', 'y', 'z']) M[c] += (M[c] - G[c]) * k // le sue nocche, e la strada che fanno
+    e.da = this.fuori({ x: M.x - e.x * 0.3, y: M.y, z: M.z - e.z * 0.3 }); e.a = this.fuori({ x: M.x + e.x * 0.18, y: M.y, z: M.z + e.z * 0.18 }); return this.L.tu.prende({ ...e, x: w[0], z: w[1] }, this) }
   carica() { this.L.suoni('fiato', 0.5, this) }
   scatta(e) { }
   botto(v, amico) { if (!amico) { const p = this.punto('petto', {}); this.L.P.M?.urti?.scrolla('legno', Math.min(1, v / 5), p.x, p.z) } this.L.suoni(amico ? 'stoffa' : 'muro', Math.min(1, v / 2), this) }
@@ -129,7 +136,7 @@ export class Tu extends Colpito {
   prende(e, chi) {
     const P = this.L.P, d = P.d, c = this.c, R = this.R; if (!P.attivo || d.caduta || this.occupato || P.volo) return 0; this.chi = chi
     if (!this.attivo) { if (I.Pelvis === undefined) return 0; this.attivo = true; this.x0 = d.x; this.z0 = d.z; this.y0 = P.neve(d.x, d.z); c.x = c.z = 0; c.y = c.suolo(0, 0); c.giro = PI - d.rotta; c.nuovo = true; c.cade = c.leva = null; R.A = null; R.giu = R.lev = false; R.cede = null; R.vx = P.vx; R.vz = P.vz; R.barcolla = 0; R.va('sta'); c.riposo(); c.vx = c.vz = 0; c.quadro(1 / 60, -1); this.eredita(P.passi); this.k = 0 }
-    const lato = Math.sign(Math.sin(gira(Math.atan2(-e.x, -e.z) - c.giro))) || 1, giu = R.prende({ ...e, lato, fermo: 0.05 }); if (e.dove === 'testa') this.L.testaMia.colpo(e.che, e.x, e.z); this.presa = 0; if (R.vita < 0.9) this.tregua = 5; ferisci(d, { dove: e.dove === 'testa' ? 'viso' : 'busto', quanto: e.che === 'jab' ? 0.14 : 0.24, lato: -lato, sangue: e.dove === 'testa' && e.che !== 'jab' && R.vita < 0.75 }); this.L.scossa(e, 1); this.L.suoni(e.dove === 'testa' ? 'testa' : 'pancia', e.che === 'jab' ? 0.6 : 0.95, this); this.L.suoni('verso', giu ? 1 : 0.6, this); vivo.manda('colpito', { chi: 'tu', rif: d, x: d.x, y: (d.y ?? 0) + 1.4, z: d.z, vx: e.x * 2, vz: e.z * 2, come: 'pugno', giu }); this.L.trema(giu ? 1 : 0.7, giu ? 260 : 140); return 0.06
+    const lato = Math.sign(Math.sin(gira(Math.atan2(-e.x, -e.z) - c.giro))) || 1, k = e.da ? this.toccato(e.da, e.a, 0.04) : null, punto = k?.punto ?? e.dove, zona = ZONA[punto] ?? e.dove, testa = zona === 'testa', giu = R.prende({ ...e, dove: punto, parte: k?.lato || 0, lato, fermo: 0.05 }); this.ultimo = { punto, tocco: k, che: e.che }; if (testa) this.L.testaMia.colpo(e.che, e.x, e.z); this.presa = 0; if (R.vita < 0.9) this.tregua = 5; ferisci(d, { dove: testa ? 'viso' : 'busto', quanto: e.che === 'jab' ? 0.14 : 0.24, lato: -lato, sangue: testa && e.che !== 'jab' && R.vita < 0.75 }); this.L.scossa(e, 1); this.L.suoni(testa ? 'testa' : zona === 'pancia' ? 'pancia' : 'petto', e.che === 'jab' ? 0.6 : 0.95, this); this.L.suoni('verso', giu ? 1 : 0.6, this); vivo.manda('colpito', { chi: 'tu', rif: d, x: d.x, y: (d.y ?? 0) + 1.4, z: d.z, vx: e.x * 2, vz: e.z * 2, come: 'pugno', giu }); this.L.trema(giu ? 1 : 0.7, giu ? 260 : 140); return 0.06
   }
   /** I piedi restano dove li aveva il passo: quello a terra regge, quello in aria finisce la sua discesa. Poi i passi per non cadere li sceglie il corpo, uno alla volta. */
   eredita(W) {
@@ -177,9 +184,9 @@ export class Lotta {
   azzera() { for (const v of this.vivi) if (!v.morto) v.n ? v.via() : v.lascia('fugge'); this.vivi.length = 0; this.turno = null; if (this.tu.attivo) this.tu.smetti(); this.testaMia.azzera() }
 
   /** Un colpo andato a segno su v: il sangue, e se era l'ultimo. */
-  pesta(v, C, w, d) {
-    v.capo ??= new Testa(v); if (C.dove === 'testa') v.capo.colpo(C.che, d.x, d.z)
-    if (v.R.presi > 6 && v.botte?.morto && C.che !== 'calcio') return false; const B = v.botte ??= new Pestaggio(v, this.az); if (!B.colpo(C.che, C.dove, d.x, d.z)) return false
+  pesta(v, C, w, d, zona = C.dove) {
+    v.capo ??= new Testa(v); if (zona === 'testa') v.capo.colpo(C.che, d.x, d.z)
+    if (v.R.presi > 6 && v.botte?.morto && C.che !== 'calcio') return false; const B = v.botte ??= new Pestaggio(v, this.az); if (!B.colpo(C.che, zona, d.x, d.z)) return false
     B.muore(); v.R.muore(w[0], w[1]); v.spento(); if (this.turno === v) this.turno = null; this.suoni('rantolo', 1, v); return true
   }
   passo(S, dt) {
