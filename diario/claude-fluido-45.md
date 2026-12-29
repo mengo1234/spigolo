@@ -170,3 +170,26 @@ Corpi non più disegnati quattro volte, alberi divisi per specie, folla corta. G
 three.js ordina gli oggetti opachi per numero del materiale, cioè per data di nascita, e solo dopo per distanza. La neve nasce fra i primi: probabilmente si colora anche dove poi la coprono gente e muri. Tre leve in `prove/ordine45.js`: neve per ultima, dal vicino, dal vicino a fasce (meno cambi di programma). L'immagine deve restare la stessa.
 
 In coda dopo: `vivo2` (fotogrammi veri su main, discesa veloce e finestra di Fabio), `pesi2` (bosco e stazione), `festa2` e `forme1`.
+
+## Festa: il limite e una strada nuova (`festa2`)
+
+Giro valido solo per le proporzioni: la scheda era lenta circa il doppio di `pronto1` (111-154 ms contro 57). Quota della festa che sparisce togliendo:
+
+| Cosa si toglie (solo per misurare) | Quota |
+|---|---|
+| tutti i corpi | 53% |
+| solo i corpi vicini | 33% |
+| i corpi a media distanza | 8% |
+| l'ombra dei corpi | 6% |
+| la folla | 5% |
+| tre campioni su quattro | 16% |
+| tutti i pezzi del calcolo dei vertici, tranne le ossa | 19% |
+| … di cui `orla` da sola | 13% |
+
+**Conseguenza**: riportata ai 57 ms di `pronto1`, la festa senza nessuna persona starebbe attorno ai 27 ms. Sopra i 22. I 45 fps alla festa non si raggiungono lavorando solo sulla gente.
+
+**Strada nuova**: testa e ciocche sono il 56% dei vertici dei corpi vicini (20 tipi di persona, contati in Node). Per loro `snoda`, `drappeggia`, `orla` e `imbianca` escono senza cambiare niente, ma il programma ci passa. Saltarle prima dà lo stesso risultato. Leva `prove/teste45.js`, giro `teste1` in coda; `prove/teste-svelte.mjs` controlla che la condizione resti esatta. Non ancora nel gioco.
+
+## Memoria
+
+La chat degli oggetti ha corretto su main (`1f6efaca`) caschi, occhiali e visiere che non venivano buttati. `forme1` parte da lì e dice che cosa resta ancora.
