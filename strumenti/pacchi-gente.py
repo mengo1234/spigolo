@@ -1,6 +1,8 @@
 """Monta le voci della gente comune (strumenti/battute-gente.json) in pacchetti piccoli, uno per voce e per gruppo di frasi: in gioco si carica solo quello che serve.
 
-python strumenti/pacchi-gente.py CARTELLA [ALTRE] [--parziale]   (le cartelle gente-* scaricate dai giri; quelle dopo vincono). Serve ffmpeg.
+python strumenti/pacchi-gente.py --gruppo N CARTELLA [ALTRE]   (le cartelle gente-* scaricate dai giri; quelle dopo vincono). Serve ffmpeg.
+Un gruppo per volta (GRUPPI): si toccano solo le sue voci, le altre restano come sono; una persona non mescola mai voce nuova e vecchia.
+Le battute dubbie stanno in strumenti/voci-dubbie.json e restano fuori. Col quinto gruppo fatto escono le incisioni di prima.
 Chi ha un fumetto finisce in public/voci/gente-VOCE-N e in src/voci-gente-indice.json; i dialoghi (fermo, lavori in auto, venditori, risposte scelte) in dialoghi26-* e in src/battute-incise.json.
 Dopo: node strumenti/allinea-parlato.mjs --nuove, per la bocca.
 """
@@ -21,6 +23,13 @@ QUI, R, LUNGO, VUOTO = M.QUI, M.R, 24, .06
 DIALOGHI = ('fermo', 'strade-missioni', 'spacciatori', 'scelte di', 'incontri')
 # quello che si dice di colpo sta nel primo pacchetto, che il gioco tiene pronto per chi è vicino
 SUBITO = ('sfiorato', 'urtato', 'scansa-gente', 'attento', 'passoDestra', 'passoSinistra', 'bomba scusa', 'bomba scontro', 'bomba caduta')
+
+
+GRUPPI = {1: r'[ntb][mf]', 2: r'g\d[mf]', 3: 'bomba', 4: r'(?!p\d).{4,}', 5: r'p\d'}
+
+
+def gruppo(chi):
+    return next(n for n in (1, 2, 3, 5, 4) if re.fullmatch(GRUPPI[n], chi))
 
 
 VECCHIE = re.compile(r'^(pista-[MF]|compagno-[MF]|tavolo-\w+|servizio-\w+|agente|scuola|festa|istruttore)/')
@@ -50,24 +59,35 @@ def togli_vecchie(indice, testi):
 
 
 def main(*cartelle):
-    parziale, cartelle = '--parziale' in cartelle, [c for c in cartelle if c != '--parziale']
+    assert cartelle[0] == '--gruppo', 'manca --gruppo N'
+    ora, cartelle = int(cartelle[1]), cartelle[2:]
+    leggi = lambda f, v: json.loads(f.read_text(encoding='utf8')) if f.exists() else v
+    pf = QUI / 'strumenti/voci-gruppi.json'
+    fatti = sorted({*leggi(pf, []), ora})
+    dubbie = set(leggi(QUI / 'strumenti/voci-dubbie.json', []))
     cast, copione = (json.loads((QUI / 'strumenti' / f).read_text(encoding='utf8')) for f in ('cast-timbri.json', 'battute-gente.json'))
-    P = {(q['chiave'], q.get('lettura', 0)): q for c in cartelle for q in M.prese(c)}
-    manca = [q['chiave'] for q in copione if (q['chiave'], q.get('lettura', 0)) not in P]
-    assert parziale or not manca, (len(manca), manca[:5])
+    copione = [q for q in copione if gruppo(q['chi']) == ora]
+    P = {(q['chiave'], q.get('lettura', 0)): q for c in cartelle for q in M.prese(c) if q['chiave'] not in dubbie}
+    manca = [q['chiave'] for q in copione if (q['chiave'], q.get('lettura', 0)) not in P and q['chiave'] not in dubbie]
+    assert not manca, (len(manca), manca[:5])
     pi, pt = QUI / 'src/battute-incise.json', QUI / 'prove/testi-voce.json'
     indice, testi = json.loads(pi.read_text(encoding='utf8')), json.loads(pt.read_text(encoding='utf8'))
-    for k in [k for k, v in indice['frasi'].items() if v[0][0].startswith('dialoghi26-')]:
+    mio = lambda nome: (m := re.fullmatch(r'(?:gente|dialoghi26)-(.+)-\d+', nome)) and gruppo(m[1]) == ora
+    for k in [k for k, v in indice['frasi'].items() if mio(v[0][0])]:
         del indice['frasi'][k]
-    testi = [r for r in testi if not r['pacco'].startswith('dialoghi26-')]
-    if not parziale:
+    testi = [r for r in testi if not mio(r['pacco'])]
+    if len(fatti) == len(GRUPPI):
         testi = togli_vecchie(indice, testi)
     gruppi = {}
     for i, q in enumerate(copione + [{**q, 'dove': q['anche']} for q in copione if q.get('anche') and not q.get('lettura')]):  # una frase detta in giro e anche in un dialogo sta in tutti e due i posti
         if (q['chiave'], q.get('lettura', 0)) in P:
             # un dialogo coi carabinieri è di chi parla: se la stessa frase serve anche in pista ci pensa la prima regola
             gruppi.setdefault(('dialoghi26' if q['dove'].startswith(DIALOGHI) else 'gente', q['chi']), []).append((not q['dove'].startswith(SUBITO), i, q))
+    prima = leggi(QUI / 'src/voci-gente-indice.json', {'testi': [], 'voci': {}})
     elenco, voci, lavori = {}, {}, []
+    for v, righe in prima['voci'].items():
+        if gruppo(v) != ora:
+            voci[v] = [[elenco.setdefault(prima['testi'][r[0]], len(elenco)), *r[1:]] for r in righe]
     for (che, chi), L in gruppi.items():
         pacchi = [[]]
         for _, _, q in sorted(L, key=lambda x: x[:2]):
@@ -92,7 +112,7 @@ def main(*cartelle):
 
     def fai(x):
         nome, y = x
-        for est, codec, kb in (('ogg', 'libopus', '24k'), ('m4a', 'aac', '28k')):
+        for est, codec, kb in (('ogg', 'libopus', '20k'), ('m4a', 'aac', '26k')):
             for tetto in (.9, .8, .7, .6):
                 z = np.where(abs(y) > tetto - .3, np.sign(y) * (tetto - .3 + .3 * np.tanh((abs(y) - tetto + .3) / .3)), y) if tetto < .9 else y
                 if M.comprimi(z, QUI / 'public/voci' / f'{nome}.{est}', codec, kb) < .98:
@@ -104,13 +124,15 @@ def main(*cartelle):
     with cf.ThreadPoolExecutor(4) as E:
         list(E.map(fai, lavori))
     for f in (QUI / 'public/voci').glob('*'):
-        if f.name.startswith(('gente-', 'dialoghi26-')) and f.stem not in nuovi:
+        if mio(f.stem) and f.stem not in nuovi:
             f.unlink()  # pacchetti di un montaggio di prima, non più nell'indice
     (QUI / 'src/voci-gente-indice.json').write_text('{"testi":' + json.dumps(list(elenco), ensure_ascii=False, separators=(',', ':')) + ',\n"voci":{\n' + ',\n'.join(json.dumps(k) + ':' + json.dumps(v, separators=(',', ':')) for k, v in voci.items()) + '\n}}\n', encoding='utf8', newline='\n')
     pi.write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf8', newline='\n')
     pt.write_text(json.dumps(testi, ensure_ascii=False, indent=1), encoding='utf8', newline='\n')
+    pf.write_text(json.dumps(fatti) + '\n', encoding='utf8', newline='\n')
     peso = sum(f.stat().st_size for n in nuovi for f in (QUI / 'public/voci').glob(n + '.*'))
-    print(len(lavori), 'pacchetti,', round(peso / 1e6, 1), 'MB, mancano', len(manca), 'battute')
+    print(len(lavori), 'pacchetti,', round(peso / 1e6, 1), 'MB nel gruppo', ora, '- dubbie lasciate fuori:', len({q['chiave'] for q in copione} & dubbie))
+    print('gruppi fatti', fatti, '- tutta la gente', round(sum(f.stat().st_size for f in (QUI / 'public/voci').glob('*') if f.name.startswith(('gente-', 'dialoghi26-'))) / 1e6, 1), 'MB')
 
 
 if __name__ == '__main__':

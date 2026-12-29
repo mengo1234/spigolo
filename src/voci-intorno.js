@@ -19,8 +19,15 @@ export function apri({ testi, voci }) {
   const o = {}; for (const [voce, righe] of Object.entries(voci)) { const M = o[voce] = new Map(); for (const [t, p, da, dura] of righe) { const k = testi[t]; if (!M.has(k)) M.set(k, []); M.get(k).push([`gente-${voce}-${p}`, da / 1000, dura / 1000]) } } return o
 }
 
+/** Finché una voce nuova non è montata parlano le incisioni di prima, scelte dal ruolo; quando ci sono tutte queste chiavi non esistono più. */
+export function diPrima(frasi, p, testo) {
+  const lato = p.stoffa?.donna || p.persona?.spec?.donna ? 'F' : 'M', ruolo = p.preso || p.ruolo === 'pattuglia' ? 'agente' : p.ruolo === 'festa' ? 'festa' : p.bimbo || p.ruolo === 'allievo' || p.persona?.spec?.bambino ? 'scuola' : p.ruolo === 'maestro' ? 'istruttore' : 'pista-' + lato
+  return (frasi[ruolo + '/' + testo] ?? (ruolo === 'agente' || ruolo === 'istruttore' ? frasi['pista-' + lato + '/' + testo] : null))?.[0] ?? null
+}
+
 export class VociIntorno {
-  constructor(suono, indice = null) {
+  constructor(suono, indice = null, prima = {}) {
+    this.prima = prima
     this.suono = suono; this.banca = new Incisioni(suono); this.banca.quanti = VOCI.memoria; this.indice = indice && apri(indice); this.vive = []; this.attesa = []; this.ultime = new Map(); this.sentiti = []; this.risposta = null; this.zitto = 0; this.pronte = 0; this.mute = []; this.eraCaduto = false; this.risponde = new Risponde(); this.forse = new Risponde(() => 0) // forse: sa solo se la trama ha qualcosa da dire per quel motivo
   }
   prepara() { return (this.chiesto ??= this.indice ? Promise.resolve() : import('./voci-gente-indice.json').then((m) => { this.indice = apri(m.default); return import('./visemi-gente.js').then((v) => altriDati(v.default)).catch(() => {}) }).catch(() => { this.chiesto = null })) }
@@ -31,7 +38,7 @@ export class VociIntorno {
   /** È comparso un fumetto. motivo: perché parla (parlata.js). */
   fumetto(n, testo, motivo = '') {
     const c = this.suono?.c; if (!c) return null; if (!this.indice) { this.prepara(); return null }
-    const p = n.ruolo === 'festa' && !n.persona ? alTavolo(n, this.S?.R?.extra?.festa) : n, voce = voceDi(p, this.sentiti), taglio = this.presa(voce, testo)
+    const p = n.ruolo === 'festa' && !n.persona ? alTavolo(n, this.S?.R?.extra?.festa) : n, voce = voceDi(p, this.sentiti), taglio = this.presa(voce, testo) ?? diPrima(this.prima, p, testo)
     if (!taglio) { this.mute.push([voce, testo]); if (this.mute.length > 50) this.mute.shift(); return null }
     for (const v of [...this.vive]) if (v.n === n) this.ferma(v); this.attesa = this.attesa.filter((q) => q.n !== n)
     if (!this.sentiti.includes(p)) { this.sentiti.push(p); if (this.sentiti.length > 12) this.sentiti.shift() }

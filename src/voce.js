@@ -76,7 +76,7 @@ export class Voce {
     this.banca = new Incisioni(suono)
     this.banca.fisse = new Set(pacchi)
     this.vicine = new VociVicine(this.banca, incise.scene, incise.coppie, incise.frasi)
-    this.attorno = new VociIntorno(suono)
+    this.attorno = new VociIntorno(suono, null, incise.frasi)
     this.attorno.detta_ = (n, S) => { if (n.ruolo === 'maestro') this.vicine.rispondi(n, S) }
     this.coda = []
     this.ultime = new Map()
