@@ -40,3 +40,13 @@ Acqua e meteo: mano di chi nuota tutta sotto il pelo, cingolo della motoslitta c
 
 ## Per l'unione
 `src/atleta.js` è toccato anche da `claude/spigolo-volti-vivi`; `a-piedi.js`, `in-giro.js`, `acqua.js`, `peso.js` e `atleta.js` anche da `claude/spigolo-unito`.
+
+## 29/12, terzo passaggio: movimenti rivisti da vicino e nel gioco
+
+Giro Mac 52517606362. **Visto in partita:** birilli dall'inizio alla fine (4 mani, 13 a 3), pattinata (spinta, curva, frenata), ghiaccio che avvisa, cede e si risale, angolo dei bambini. **Visto nello studio:** raccolta e lancio del birillo (gente e giocatore), hockey da vicino, bambini, motoslitta sull'acqua nelle scene dell'acqua.
+- Tacca di legno: stava sotto il birillo; ora è dietro, sotto la punta del piede che spinge.
+- Chi porta il birillo passava sulla fila di chi aspetta: ora gira dietro (corridoio a x 406,15) e al cambio di lato partono uno alla volta. `prove/lago-strada.mjs`: in una partita intera mai meno di 73 cm fra due persone.
+- Niente pedate sul ghiaccio, chi gioca a hockey ha i guanti, braccia dei bambini larghe e basse.
+- Schermo nero nel giro 52512230444: è la scheda grafica virtuale dei Mac («Metal command buffer»), non il lago. `prove/spigolo-lago.mjs` apre un browser per scena e rifà quella in cui la scheda cede.
+- Costo nella baia, sul Mac virtuale: 121 ms senza le cose del lago, 126,3 con. Serve solo a confrontare, non sono gli fps del PC.
+- Limiti: il riflesso del sole basso ha ancora un punto bianco vicino alla camera; la schiuma dietro la motoslitta a volte si legge a celle.

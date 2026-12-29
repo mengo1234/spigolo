@@ -57,7 +57,7 @@ export class LagoVita {
   metti(v, i, x, y, z, ry = 0, rx = 0, rz = 0) /* ordine: giro, poi pendenza, poi rollio */ { v.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), UNO)) }
   disegna() {
     const H = this.hockey, D = H.partita.disco; this.metti(this.disco, 0, D.x, this.y + D.y, D.z, D.gira); this.disco.count = 1; this.disco.instanceMatrix.needsUpdate = true
-    let n = 0; const lame = (figure) => { for (const f of figure) if (f.p.liv < 4 && f.p.riga >= 0) for (const q of f.lame ?? []) if (n < 28) this.metti(this.lame, n++, q.x, this.y + q.y, q.z, -q.r, 0, -q.rolla) }; lame(H.persone); lame(this.gente.persone); this.lame.count = n; this.lame.instanceMatrix.needsUpdate = true
+    let n = 0; const lame = (figure) => { for (const f of figure) if (f.p.liv < 4 && f.p.riga >= 0 && f.p.rif.stato === 'festa') /* chi scappa corre a piedi: niente lame rimaste sul ghiaccio */ for (const q of f.lame ?? []) if (n < 28) this.metti(this.lame, n++, q.x, this.y + q.y, q.z, -q.r, 0, -q.rolla) }; lame(H.persone); lame(this.gente.persone); this.lame.count = n; this.lame.instanceMatrix.needsUpdate = true
     n = 0; for (const e of H.mazze()) { M.fromArray(e); this.mazze.setMatrixAt(n++, M) } this.mazze.count = n; this.mazze.instanceMatrix.needsUpdate = true
     this.birilli.disegna(this.stock, this.dadi)
   }
