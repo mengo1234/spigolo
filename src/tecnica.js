@@ -5,6 +5,7 @@
 import * as THREE from 'three'
 import { sarto } from './folla.js'
 import { gusti } from './persona.js'
+import { FORZE } from './fisica-sci.js'
 const PI = Math.PI, sin = Math.sin, cos = Math.cos, limita = (x, a, b) => Math.min(b, Math.max(a, x)), sale = (a, b, x) => { const u = limita((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u) }
 export const caso = (n) => { const x = sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
 /** Rumore lento senza periodo, fra −1 e 1: ognuno il suo (s). */
@@ -74,7 +75,7 @@ function nuova(n, G, a, ya, verso) {
   else if (caso(e + 6) < 0.12) { L *= 0.62; A *= 0.5 } // un cambio veloce
   const chiusa = !diritta && ripida > 0.12 && caso(e + 7) < T.frena * (0.6 + 2 * sale(0.15, 0.4, ripida)) ? 0.6 + 0.4 * caso(e + 8) : 0
   // quanto regge un corpo: più va forte più la curva è lunga, e dove le gambe non bastano sbanda meno di lato
-  const v = Math.max(2, Math.min(n.vc || n.v || 6, (n.v || 6) * 1.2)), c = 4.93 * (1 - 2.3 * q), gambe = [5, 9.5, 14][liv] * (1 - 0.25 * st); L = Math.max(L, 5.5, v * [1.25, 0.85, 0.62][liv], 0.8 * v * Math.sqrt(c * 2 * A / gambe))
+  const v = Math.max(2, Math.min(n.vc || n.v || 6, (n.v || 6) * 1.2)), c = 4.93 * (1 - 2.3 * q), gambe = FORZE.lato[liv] * (1 - 0.25 * st); L = Math.max(L, 5.5, v * [1.25, 0.85, 0.62][liv], 0.8 * v * Math.sqrt(c * 2 * A / gambe))
   const largo = (Q?.mezza ? Q.mezza(a + L) : Q.w / 2) - 1.3, l0 = n.linea ?? 0; let yb = limita(verso * A, Math.min(-0.8, -largo - l0), Math.max(0.8, largo - l0)) // sta nella pista anche chi scia lungo il bordo
   const max = Math.min((liv === 0 ? 1.05 : 0.86) * L / 1.57, gambe * L * L / (c * v * v)); if (Math.abs(yb - ya) > max) yb = ya + Math.sign(yb - ya || verso) * max // più di traverso di così non si va
   const k = c * Math.abs(yb - ya) / (L * L); return { a, b: a + L, ya, yb, c, ka: k, kb: k, wa: PI / L, wb: PI / L, chiusa }
@@ -97,9 +98,9 @@ function forma(c, s) {
 }
 export function lato(n, G, s) { return forma(curvaA(n, G, s), s).y }
 /** A che punto della curva è e quanta forza ha: fase come in un seno (π/2 = l'apice a destra della curva), forza 0..1; storta: di quanto va di traverso (tangente). */
-export function momento(n, G) { const c = curvaA(n, G, n.s), F = forma(c, n.s), m = sin(PI * F.u) ** 2, w = (F.u < 0.5 ? c.wa : c.wb) * (1 - m) + PI / (c.b - c.a) * m, a = -F.y2 / w; return { fase: Math.atan2(a, F.y1), forza: Math.hypot(a, F.y1), u: F.u, chiusa: c.chiusa, storta: F.y1 } }
-/** Gli sci scorrono verso valle e si frenano di traverso: quanto avanza lungo la pista chi va storto così. Un attimo di ritardo: la velocità presa sulla massima pendenza si porta nella curva. */
-export function avanza(n, dt, storta) { const c = 1 / Math.sqrt(1 + storta * storta), e = [0.25, 0.95, 1.1][n.liv] * (n.piatto ?? 1); n.slancio = (n.slancio ?? 1) + (c ** e - (n.slancio ?? 1)) * Math.min(1, dt * 3.4); return n.slancio * c * [1.1, 1.17, 1.18][n.liv] }
+export function momento(n, G) { const c = curvaA(n, G, n.s), F = forma(c, n.s), m = sin(PI * F.u) ** 2, w = (F.u < 0.5 ? c.wa : c.wb) * (1 - m) + PI / (c.b - c.a) * m, a = -F.y2 / w; return { fase: Math.atan2(a, F.y1), forza: Math.hypot(a, F.y1), u: F.u, chiusa: c.chiusa, storta: F.y1, gira: F.y2 } }
+/** Quanto avanza lungo la pista chi va storto così: i metri sono quelli veri sulla neve, la velocità la fa fisica-sci.js. */
+export function avanza(n, dt, storta) { return 1 / Math.sqrt(1 + storta * storta) }
 
 // ───────── Mentre scende: la fatica, le frenate, gli sbagli
 const SBAGLI = [['lamina', 0.95], ['dietro', 1.5], ['scivola', 1.15], ['quasi', 1.8], ['braccia', 1.1]]
@@ -118,7 +119,7 @@ export function istante(n, dt, m, dist) {
       else if (E.nome === 'quasi') { ORA.gira += 0.35 * E.lato * k * cos(u * 6); ORA.passo *= 1 - 0.4 * k; ORA.uovo = Math.max(ORA.uovo, 0.75 * k); ORA.braccia = k }
       else if (E.nome === 'dietro') { ORA.passo *= 1 + 0.08 * k; ORA.braccia = 0.35 * k } else ORA.braccia = 0.8 * k }
   } else if (dist < 90 && n.stato === 'scia' && !n.salto && n.vc > 2) {
-    n.regge = (n.regge ?? T.saldo * (0.25 + caso(T.seme + n.strada))) - dt * (1 + 1.4 * n.stanco) * (0.6 + 0.9 * m.forza) * (1 + 2.2 * (n.gelo ?? 0))
+    n.regge = (n.regge ?? T.saldo * (0.25 + caso(T.seme + n.strada))) - dt * Math.min(1, n.vc / Math.max(1, n.v)) * (1 + 1.4 * n.stanco) * (0.6 + 0.9 * m.forza) * (1 + 2.2 * (n.gelo ?? 0))
     if (n.regge < 0) { const j = (n.quantiSbagli = (n.quantiSbagli ?? 0) + 1), c = caso(T.seme * 2.7 + j * 5.9), S = SBAGLI[(n.gelo ?? 0) > 0.4 && caso(c * 17) < 0.75 ? 2 : Math.floor(c * (n.liv === 2 ? 3 : 5))]; n.sbaglio_ = { nome: S[0], dura: S[1] * (0.8 + 0.5 * caso(c * 91)), t: 0, w: 0, lato: caso(c * 37) < 0.5 ? -1 : 1, k: (n.liv === 2 ? 0.45 : 0.7) + 0.3 * caso(c * 53) }; n.regge = T.saldo * (0.5 + 1.2 * caso(c * 71 + j)) }
   }
   return ORA
@@ -175,7 +176,7 @@ export function specchio(X) {
 const sposta = (X, x, y, z, m = 1) => { X[0] += x; X[1] += y; X[2] += z; for (const i of [9, 12, 15, 18, 59, 62]) { X[i] += x * m; X[i + 1] += y * m; X[i + 2] += z * m } }
 export function corpo(o, X, n, dt) {
   const T = tecnica(n), k = o.k, S = (o.tecnica ??= { c: 0, w: 0, t: caso(T.seme) * 60, g: 0 }), h = Math.min(0.1, dt); S.t += h; const liscia = (a, b, f) => a + (b - a) * (1 - Math.exp(-h * f))
-  const scia = n.stato !== 'fermo' && n.stato !== 'parte' ? 1 - (n.frenata || 0) : 0; S.w = liscia(S.w, scia, 4); S.c = liscia(S.c, limita(n.curva || 0, -1, 1), 9); const w = S.w, c = S.c, st = n.stanco ?? 0, s = T.seme, t = S.t, E = n.sbilico, ew = E ? E.w : 0, cambio = 1 - Math.abs(c)
+  const scia = n.stato !== 'fermo' && n.stato !== 'parte' ? 1 - (n.frenata || 0) : 0; S.w = liscia(S.w, scia, 4); S.c = liscia(S.c, limita(n.curva || 0, -1, 1), 9); S.g = liscia(S.g, Math.min(1.3, Math.abs(n.lato_g || 0)) * scia, 6); const w = S.w, c = S.c, st = n.stanco ?? 0, s = T.seme, t = S.t, E = n.sbilico, ew = E ? E.w : 0, cambio = 1 - Math.abs(c)
   // da fermo ognuno pianta i piedi a modo suo
   const fermoLargo = n.tavola || n.fai === 'seduto' ? 0 : (0.09 * caso(s * 2.2) - 0.02) * (1 - w), apri = (T.largo * w + fermoLargo + 0.02 * w * vaga(t * 0.7, s + 4)) * k + (E?.nome === 'quasi' ? 0.09 * ew * k : 0)
   if (!n.tavola && n.fai !== 'seduto') for (let i = 0; i < 2; i++) {
@@ -185,7 +186,7 @@ export function corpo(o, X, n, dt) {
     v.set(0, sarto.SUOLA * k, 0).applyQuaternion(q); X[f] = X[a] + v.x; X[f + 1] = X[a + 1] + v.y; X[f + 2] = X[a + 2] + v.z; X[g] += dx * 0.6 - l * T.ginocchia * w * k; X[g + 2] += dz * 0.6
   }
   // alto o seduto, e quanto si distende nel cambio; stanchi si sta più dritti e indietro
-  const seduto = (T.basso * (1 - 0.25 * cambio) + 0.03 * (T.molleggio - 1) * cos(PI * Math.min(1, Math.abs(c))) * (n.liv ? 1 : 0.4) - 0.03 * st + 0.012 * vaga(t * 1.3, s + 8)) * w + (n.fai === 'seduto' ? 0 : 0.035 * (caso(s * 5.5) - 0.4) * (1 - w)) + (E?.nome === 'quasi' ? 0.2 * ew : E?.nome === 'dietro' ? 0.13 * ew : 0)
+  const seduto = (T.basso * (1 - 0.25 * cambio) + 0.03 * (T.molleggio - 1) * cos(PI * Math.min(1, Math.abs(c))) * (n.liv ? 1 : 0.4) + 0.075 * (S.g - 0.3) * (n.liv ? 1 : 0.6) - 0.03 * st + 0.012 * vaga(t * 1.3, s + 8)) * w + (n.fai === 'seduto' ? 0 : 0.035 * (caso(s * 5.5) - 0.4) * (1 - w)) + (E?.nome === 'quasi' ? 0.2 * ew : E?.nome === 'dietro' ? 0.13 * ew : 0)
   const dietro = (T.dietro + 0.06 * st * (n.liv === 2 ? 0.3 : 1)) * w + (E?.nome === 'dietro' ? 0.2 * ew : 0); sposta(X, 0, -seduto * k, -dietro * k, 0.75)
   // il busto: quanto resta dritto mentre le gambe pendono, quanto si piega in avanti
   su.fromArray(X, 3).normalize(); fr.fromArray(X, 6).normalize(); const pende = (T.angola * c + 0.02 * vaga(t * 0.6, s + 6) * (n.liv === 0 ? 2 : 1)) * w + (E ? (E.nome === 'lamina' ? 0.28 : E.nome === 'quasi' ? 0.34 : E.nome === 'scivola' ? 0.2 : 0.08) * E.lato * ew : 0), piega = seduto * 0.9 - (E?.nome === 'dietro' ? 0.38 * ew : 0) + 0.07 * (caso(s * 7.9) - 0.5) * (1 - w)
