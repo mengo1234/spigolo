@@ -80,11 +80,10 @@ export async function scaricaAnimale(nome, base = `${import.meta.env.BASE_URL}an
   const ib = new THREE.InterleavedBuffer(nor, 4), iv = new THREE.InterleavedBuffer(ver, 4)
   A.normal = new THREE.InterleavedBufferAttribute(ib, 3, 0, true); A.verso = new THREE.InterleavedBufferAttribute(iv, 3, 0, true); A.pelo = new THREE.BufferAttribute(pm, 4, true)
   A.osso = new THREE.BufferAttribute(prendi(Uint8Array, n * 4), 4, false); A.osso.gpuType = THREE.IntType; A.peso = new THREE.BufferAttribute(prendi(Uint8Array, n * 4), 4, true)
-  modellaMuso(T, A.position.array, nor, A.osso.array, A.peso.array, mat)
-  legaCranio(T, A, mat)
+  if (!T.finito) { modellaMuso(T, A.position.array, nor, A.osso.array, A.peso.array, mat); legaCranio(T, A, mat) } // finito: escono già completi da strumenti/uccelli.py
   mappa.colorSpace = THREE.SRGBColorSpace; mappa.flipY = false; mappa.anisotropy = 4
   const F = { ...T, attributi: A, indici: T.lod.map((q) => new THREE.BufferAttribute(prendi(Uint16Array, q * 3), 1)), mappa }
-  dettagliVicini(F, mat)
+  if (!T.finito) dettagliVicini(F, mat)
   return F
 }
 
@@ -107,8 +106,9 @@ export class Disegno {
   /** I materiali di una specie: pelle (col pelo solo dipinto) e gusci di pelo. */
   materiale(F, tipo) {
     const guscio = tipo === 'guscio', ciuffo = tipo === 'ciuffo'
-    const m = new THREE.MeshStandardMaterial({ map: F.mappa, roughness: 0.92, metalness: 0, envMapIntensity: 0.9 }), U = { ...this.U, uScatola: { value: new THREE.Vector4(...F.da, F.scala) }, uPelo: { value: F.pelo }, uIride: { value: new THREE.Color().setRGB(...(F.iride ?? [0.05, 0.02, 0.008])) }, uPupilla: { value: F.pupilla ?? 1 }, uTetto: { value: 0.030 * (F.pelo > 0.03 ? 1 : F.pelo / 0.03) }, uCiuffi: { value: tramaCiuffi() }, uBrina: { value: F.brina ?? 0.5 }, uFascia: { value: F.fascia ?? 0 }, uLucido: { value: F.lucido ?? 1 } }
+    const m = new THREE.MeshStandardMaterial({ map: F.mappa, roughness: F.ruvido ?? 0.92, metalness: 0, envMapIntensity: 0.9 }), U = { ...this.U, uScatola: { value: new THREE.Vector4(...F.da, F.scala) }, uPelo: { value: F.pelo }, uIride: { value: new THREE.Color().setRGB(...(F.iride ?? [0.05, 0.02, 0.008])) }, uPupilla: { value: F.pupilla ?? 1 }, uTetto: { value: 0.030 * (F.pelo > 0.03 ? 1 : F.pelo / 0.03) }, uCiuffi: { value: tramaCiuffi() }, uBrina: { value: F.brina ?? 0.5 }, uFascia: { value: F.fascia ?? 0 }, uLucido: { value: F.lucido ?? 1 }, uRilievo: { value: F.rilievo ?? 0 }, uLustro: { value: new THREE.Vector3(...(F.lustro ?? [0, 0, 0])) }, uOpaco: { value: F.opaco ?? 0 } }
     if (ciuffo) m.side = THREE.DoubleSide
+    if (F.finito) m.userData.insieme = [1, 0, 0] // uccelli: la neve del posto e i suoi luccichii non gli si attaccano addosso (src/luce.js)
     // la trasparenza dei peli decide solo la copertura: se finisse nell'immagine, da lì si vedrebbe la pagina dietro al gioco (puntini chiari)
     if (guscio || ciuffo) { m.alphaToCoverage = true; m.alphaTest = 0.02; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.ZeroFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor }
     m.onBeforeCompile = (s) => {
@@ -123,7 +123,7 @@ export class Disegno {
           ${guscio || ciuffo ? '' : 'transformed+=(objectNormal*.42+pett*.36-vec3(0.,.10,0.))*pelo.x*uPelo*length(MP[1])*chi.y; ' + AFFONDA} // chi è troppo lontano per avere i peli tiene il volume del mantello (chi.y: quanto)
           ${ciuffo ? `{ vNastro=nastro; float t=nastro.x, r=nastro.z, r2=fract(nastro.w), lC=pelo.x*uPelo*length(MP[1])*(.75+.55*r2); vec3 L=normalize(cross(pett,objectNormal)+vec3(1e-4,0.,0.)), dir=normalize(pett*(.95+.25*r)+objectNormal*(.62-.34*r)+L*(r2-.5)*.38), lato=normalize(L+objectNormal*(r-.5)*1.1);
             transformed+=dir*lC*t+(pett*.22-vec3(0.,.30,0.)-objectNormal*.16)*lC*t*t+lato*nastro.y*lC*(.135+.08*r)*(1.-.25*t)-objectNormal*lC*.05+uVento.xyz*lC*t*t*(.7+.5*sin(uVento.w+dot(transformed,vec3(9.,5.,7.)))); }` : ''}`)
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vChi; varying vec2 vPelo; ${VARIE} ${FRAMMENTO} uniform sampler2D uCiocche; uniform vec3 uIride; uniform float uPupilla, uBrilla, uBrina, uFascia, uLucido; ${ciuffo ? 'varying vec4 vNastro; uniform sampler2D uCiuffi;' : ''}`)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vChi; varying vec2 vPelo; ${VARIE} ${FRAMMENTO} uniform sampler2D uCiocche; uniform vec3 uIride; uniform float uPupilla, uBrilla, uBrina, uFascia, uLucido, uRilievo, uOpaco; uniform vec3 uLustro; ${ciuffo ? 'varying vec4 vNastro; uniform sampler2D uCiuffi;' : ''}`)
         .replace('#include <map_fragment>', `#include <map_fragment>
           // il verso del pelo dentro la trama: il rumore si stira lungo il pelo e diventa ciocche, non puntini
           vec2 lungoPelo; { vec3 dx=dFdx(vViewPosition), dy=dFdy(vViewPosition), t=normalize(vPett); float a=dot(dx,dx), b=dot(dx,dy), c=dot(dy,dy), u=-dot(t,dx), w=-dot(t,dy), D=max(a*c-b*b,1e-14); lungoPelo=(dFdx(vMapUv)*(c*u-b*w)+dFdy(vMapUv)*(a*w-b*u))/D; float l=length(lungoPelo); lungoPelo*=min(1.,3./max(l,1e-4)); }
@@ -149,22 +149,27 @@ export class Disegno {
             { float verso=max(dot(normalize(vViewPosition),normalize(vNormal)),0.); brillaO=uBrilla*vec3(.82,1.10,.44)*(smoothstep(.25,.9,verso)*2.2+.25)*mix(1.-smoothstep(.38,.84,R),1.,smoothstep(3.,8.,length(vViewPosition))); } }`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           vec3 Tp=normalize(vPett-normal*dot(vPett,normal)+vec3(1e-5)), Bp=cross(normal,Tp);
-          normal=normalize(normal+ePelo*(Tp*(cio.g-.5)*.42+Bp*((cio.g-.5)*.5+(ciuffo-.55)*.75))+umido*(1.-ePelo)*(Tp*(cio.r-.4)*.5+Bp*(cio.g-.5)*.4)+duro*(Tp*(cio.b-.5)*.5+Bp*((cio.g-.5)*.9+(ciuffo-.55)*1.1)));`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(roughnessFactor,.27,umido),.46,duro),.30,pelle*.8); if(eOcchio>.5) roughnessFactor=.045;')
+          normal=normalize(normal+ePelo*(Tp*(cio.g-.5)*.42+Bp*((cio.g-.5)*.5+(ciuffo-.55)*.75))+umido*(1.-ePelo)*(Tp*(cio.r-.4)*.5+Bp*(cio.g-.5)*.4)+duro*${F.finito ? '.22' : '1.'}*(Tp*(cio.b-.5)*.5+Bp*((cio.g-.5)*.9+(ciuffo-.55)*1.1)));${F.finito && !guscio ? `
+          if(eOcchio<.5&&duro<.5){ // il rilievo delle penne sta nell'alfa della trama: ogni punta fa gradino su quella dopo
+            vec2 ux=dFdx(vMapUv), uy=dFdy(vMapUv); float h0=texture2D(map,vMapUv).a; vec2 dh=vec2(texture2D(map,vMapUv+ux).a-h0,texture2D(map,vMapUv+uy).a-h0)*uRilievo*1.54;
+            vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition), r1=cross(py,normal), r2=cross(normal,px); float de=dot(px,r1); vec3 gr=sign(de)*(dh.x*r1+dh.y*r2); normal=normalize(abs(de)*normal-gr*(gl_FrontFacing?1.:-1.)); }` : ''}`)
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(roughnessFactor,.27,umido),${F.finito ? '.26' : '.46'},duro),.30,pelle*.8); if(eOcchio>.5) roughnessFactor=.045;`)
         .replace('#include <opaque_fragment>', `
           { float vv=clamp(dot(normal,normalize(vViewPosition)),0.,1.), luce=dot(reflectedLight.directDiffuse,vec3(.333))/max(.012,dot(diffuseColor.rgb,vec3(.333)));
             outgoingLight+=reflectedLight.indirectDiffuse*(.18+1.05*(.5-.5*vOcchio.w))*(1.-eOcchio);   // la neve rimanda la luce da sotto
+            ${F.finito ? `{ float piuma=(1.-eOcchio)*(1.-duro); outgoingLight-=(reflectedLight.indirectSpecular+reflectedLight.directSpecular)*uOpaco*piuma;   // le barbe rompono il riflesso: il nero resta nero
+              float taglio=pow(1.-vv,4.); outgoingLight+=uLustro*mix(vec3(1.),vec3(1.9,.7,1.15),smoothstep(.35,.75,cio.g))*taglio*piuma*(reflectedLight.indirectDiffuse+reflectedLight.directDiffuse)/max(.012,dot(diffuseColor.rgb,vec3(.333)))*.20; }   // blu e viola solo di taglio` : ''}
             outgoingLight+=diffuseColor.rgb*pow(1.-vv,3.)*(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*1.1*ePelo;   // il pelo si accende di taglio
             #if NUM_DIR_LIGHTS > 0
             if(ePelo>.5){ vec3 Lp=directionalLights[0].direction, Hp=normalize(Lp+normalize(vViewPosition)); float t1=dot(normalize(Tp+normal*(.10+.25*(cio.g-.5))),Hp), t2=dot(normalize(Tp-normal*.18),Hp);
               outgoingLight+=luce*(pow(max(1.-t1*t1,0.),42.)*.030*uLucido+pow(max(1.-t2*t2,0.),11.)*.42*diffuseColor.rgb)${guscio ? '*smoothstep(.15,.9,vChi.y)' : ciuffo ? '*smoothstep(.1,.8,vNastro.x)' : '*.7'}; }
             #endif
             if(eOcchio>.5){ vec3 V=normalize(vViewPosition), Rv=reflect(-V,normal), Rw=(vec4(Rv,0.)*viewMatrix).xyz; float gi=clamp(dot(irradiance,vec3(.333))*.32,0.,1.2), fr=.035+.55*pow(1.-vv,4.);   // l'occhio bagnato riflette cielo e neve, e ha il suo punto di luce
-              outgoingLight+=gi*(mix(vec3(.80,.86,.95),vec3(.30,.48,.85),smoothstep(-.05,.25,Rw.y))*fr+vec3(1.,.98,.94)*smoothstep(.955,.985,dot(Rw,normalize(vec3(.35,.80,.48))))*.85); }
+              outgoingLight+=gi*(mix(vec3(.80,.86,.95),vec3(.30,.48,.85),smoothstep(-.05,.25,Rw.y))*fr+vec3(1.,.98,.94)*smoothstep(${F.finito ? '.90,.95' : '.955,.985'},dot(Rw,normalize(vec3(.35,.80,.48))))*${F.finito ? '1.6' : '.85'}); }
             outgoingLight+=brillaO+magia*(diffuseColor.rgb*.85+vec3(1.,.55,.16)*pow(1.-vv,2.)*.55); }
           #include <opaque_fragment>`)
     }
-    m.customProgramCacheKey = () => `animale${tipo || ''}${F.fitto ?? 9}`; return m
+    m.customProgramCacheKey = () => `animale${tipo || ''}${F.fitto ?? 9}${F.finito ? 'piume' : ''}`; return m
   }
   ombra(F) {
     const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), U = { ...this.U, uScatola: { value: new THREE.Vector4(...F.da, F.scala) }, uPelo: { value: F.pelo } }

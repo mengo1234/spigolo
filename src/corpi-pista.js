@@ -17,6 +17,7 @@ import { specchio, tecnica } from './tecnica.js'
 import { passoPista, appoggioBastone } from './passo-pista.js'
 import { esceDiPista, cambioInPista, fineDissolvenza, preparaCambio, raccordaCambio, passaStato } from './cambio-presa.js'
 import { impugnaPista, imbottisciPresa } from './presa-pista.js'
+import { scansaCorpo } from './asta-libera.js'
 import { cosaInMano } from './in-mano.js'
 import { gestoInPista, liberaPunta, ditaGesto } from './gesti-pista.js'
 import * as THREE from 'three'
@@ -29,7 +30,9 @@ import { Posa, spegni } from './persone-ossa.js'
 import { dado, tinteggia, vesti } from './persone-guardaroba.js'
 import { calzaLana } from './figure-forme.js'
 import { misuraCapo, misuraSchiena, livelloDi } from './persone.js'
-import { zainoGente } from './persone-cose.js'
+import { schiena } from './persone-cose.js'
+import { zainoFermo } from './zaini.js'
+import { SOPRA, buttaZaino, ombraZaino, stoffaDi, suMisura } from './zaino-gente.js'
 import { qualita } from './qualita.js'
 import { coloriPista } from './giacche-pista.js'
 import { FERMO, sarto as F, panniPista } from './folla.js'
@@ -203,16 +206,8 @@ export function colletto(g, forma, L) {
   for (const [inizio, n, mm] of vecchie) { idx.set(g.index.array.subarray(inizio, inizio + n), qui); idx.set(orlo, qui + n); fasce.push([qui, n + giro, mm]); qui += n + giro }
   G.setIndex(new THREE.BufferAttribute(idx, 1)); g.dispose(); return conFasce(G, fasce)
 }
-const ZAINI = new Map()
-/** Lo zaino di folla.js con le forme vere di zaini.js: stessi colori, cucito una volta per persona. */
-function zaino(P, C, fine) { const z = F.ZAINI[(P.posa * 5 + P.corpo * 3 + P.fantasia) % F.ZAINI.length], k = `${C.zaino}${z}${fine}`; let q = ZAINI.get(k); if (!q) ZAINI.set(k, (q = zainoGente(C.zaino, { base: z[0], secondo: z[1], nastri: '#14181d', vivo: z[2], scritta: '#f4f6f8' }, fine), scostaDavanti(q[0]), q)); return q }
-/** La giacca della sartoria sul petto è più gonfia di quella su cui è tagliato lo zaino: gli spallacci ci affondavano. Davanti e sulle spalle vengono in fuori di un dito; lo schienale resta dov'è. */
-function scostaDavanti(g) {
-  const p = g.attributes.position, S = THREE.MathUtils.smoothstep
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = S(z, -0.01, 0.07), alto = S(y, 0.02, 0.10); p.setXYZ(i, x + Math.sign(x) * 0.006 * k * S(Math.abs(x), 0.05, 0.15), y + 0.010 * alto * S(z, -0.12, -0.02), z + (0.007 + 0.007 * S(y, -0.16, 0)) * k) }
-  p.needsUpdate = true; g.computeBoundingSphere()
-}
-
+/** Lo zaino di folla.js con le forme vere di zaini.js: stessi colori, cucito sulla giacca di chi lo porta (zaino-gente.js). */
+function zaino(P, C, fine, addosso) { const z = F.ZAINI[(P.posa * 5 + P.corpo * 3 + P.fantasia) % F.ZAINI.length], colori = { base: z[0], secondo: z[1], nastri: '#14181d', vivo: z[2], scritta: '#f4f6f8' }; return addosso ? suMisura(schiena(), C.zaino, colori, fine, addosso) : zainoFermo(schiena(), C.zaino, colori, fine) }
 // ───────── I corpi
 const su = V(), fr = V(), sx = V(), ab = V(), a = V(), b = V(), c = V(), t = V(), qT = Q_(), qB = Q_(), qP = Q_(), q = Q_(), q2 = Q_(), base = (o, x, y, z) => o.setFromRotationMatrix(M4.makeBasis(x, y, z))
 const SPL = Q_().setFromAxisAngle(Y, -PIEDE.gira), SPR = Q_().setFromAxisAngle(Y, PIEDE.gira)
@@ -302,7 +297,7 @@ export class CorpiPista {
     const Q = this.Q, L = o.maglie[0] && dist < this.daVicino(o) * (o.L ? 0.9 : 1.1) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV, cose = cambio ? o.mix >= fineDissolvenza : o.mix > 0.5
     const copertura = cambio ? Math.min(1,o.mix/fineDissolvenza) : o.mix
     o.L = L; o.visto = this.giro; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = copertura; D[k + 3] = 1; if (o.maglie[0]) o.maglie[0].visible = !L; o.maglie[1].visible = !!L; if (!L) { const punti = this.persone?.()?.punti; if (punti) fascia(o.maglie[0].geometry, punti / Math.max(.3, dist - .6)) } n.maglie[0].parent.visible = copertura < 1 && !o.daMedia; o.copre = copertura; o.cose = cose
-    for (const m of o.ferri) { m.visible = cose; m.geometry = formaAttrezzo(m, dist, Q.fine) } o.teste[0].visible = cose && dist < Q.fine * 1.2; o.teste[1].visible = cose && !o.teste[0].visible; if (o.zaini) { o.zaini[0].visible = cose && dist < Q.fine * 1.2; o.zaini[1].visible = cose && !o.zaini[0].visible }
+    for (const m of o.ferri) { m.visible = cose; m.geometry = formaAttrezzo(m, dist, Q.fine) } o.teste[0].visible = cose && dist < Q.fine * 1.2; o.teste[1].visible = cose && !o.teste[0].visible; if (o.zaini) { const v = cose && dist < Q.fine * 1.2; o.zaini[1].visible = cose && !v; if (o.zaini[0] !== o.zaini[1]) o.zaini[0].visible = v; else o.zaini[0].visible = cose }
     const ombra = n.ombra !== false; if (o.ombra !== ombra) { o.ombra = ombra; for (const m of o.maglie) if (m) m.castShadow = ombra }
     NeveA.passo(o, n, dist, dt, this.persone?.()?.mondo); o.dt = o.recupera || dt; o.recupera = 0; const mix = o.mix; if (o.daMedia) o.mix = 1 /* la posa non riparte dalla leggera */; this.posa(o, n.maglie[0].morphTargetInfluences, n.forma === 'soccorso' ? senzaSci(o.k, o.C) : n.forma === 'paura' ? paura(n.tavola, o.k) : mosse(n.tavola, n.forma === 'ferma', o.k), n); o.mix = mix; const perso = n.azione?.perso; if (perso?.casco === 'vuole') this.salta?.(n, o, o.teste[0].visible ? 0 : 1); this.viso?.(n, o); if (perso?.casco === 'via') for (const T of o.teste) T.visible = false; capoScoperto(o, perso?.casco === 'via', o.maglie[0]?.visible ? 0 : 1)
     if (!L && o.mix >= 1 && dist < 12 && !n.azione?.monco && !n.azione?.aperto) { const q = o.primoPiano ??= { chi: o, spec: o.spec, posa: o.P, riga: o.riga, maglia: null, dist: 0 }; q.maglia = o.maglie[0]; q.dist = dist; propone(q) } // il viso da vicino: src/visi-vicini.js
@@ -339,11 +334,11 @@ export class CorpiPista {
     const copie = (forme, quante) => { const m = mia(new THREE.InstancedMesh(forme[0], materiaGente(), quante)); m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.forme = forme; o.ferri.push(m); return m }
     if (C.tavola) o.tavola = copie(A.assi, 1); else { o.sci = copie(A.assi, 2); o.perso = A.perso; o.aste = copie(A.aste, 2); o.lacci = copie(A.lacci, 2) } NeveA.vesti(o); await respiro()
     for (const f of Q.caschi) { const T = testa(P, C, f, spec, o.capo); T.scale.setScalar(o.capo[1] * spec.scala); if (C.berretto) { const t = calzaLana(spec.forma, K, o.capo[0]), k = o.capo[1], su = T.children.filter((h) => !h.userData.impronta?.punto); for (const h of su) { h.scale.set(t.x / k, t.y / k, t.z / k); h.position.z = -t.dz / k } } /* la lana segue il cranio e la mascherina alzata va con lei; quella sugli occhi resta sul naso */ T.visible = false; o.g.add(T); o.teste.push(T); await respiro() }
-    if (C.zaino) { o.schiena = misuraSchiena(spec.forma); o.zaini = []; for (const f of Q.caschi) { const [g, m] = zaino(P, C, f); const M = mia(new THREE.Mesh(g, m)); M.castShadow = M.receiveShadow = true; o.zaini.push(M); await respiro() } }
+    if (C.zaino) { o.zaini = []; const come = { g: o.maglie[1].geometry, forma: spec.forma, riga, largo: misuraSchiena(spec.forma)[0], sopra: SOPRA + (C.piuma ? .004 : 0) }; come.G = stoffaDi(come.g); await respiro(); for (const f of Q.caschi) { if (o.zaini.length && f === Q.caschi[0]) { o.zaini.push(o.zaini[0]); break } const L = zaino(P, C, f, come); let r, t0 = performance.now(); while (!(r = L.next()).done) if (performance.now() - t0 > this.ritmo) { await respiro(); t0 = performance.now() } const M = mia(new THREE.Mesh(r.value.geometria, r.value.materiale)); M.customDepthMaterial = ombraZaino; M.castShadow = M.receiveShadow = true; o.zaini.push(M); await respiro() } }
     o.carne = new Carne(riga, () => o.maglie[1]); o.g.visible = false; if (this.chiuso) return this.libera(o); this.pronti.set(n, o); o.rifinisci = () => (o.finendo ??= via() || o.maglie[0] ? Promise.resolve() : maglia(0).catch((e) => console.warn('[corpi in pista]', e))); if (Q.fine) this.fini = (this.fini ?? Promise.resolve()).then(() => o.rifinisci()) // si fa vedere subito con la maglia media; quella da vicino si cuce con comodo, senza tenere in fila chi è appena caduto
   }
   butta(o) { this.pronti.delete(o.n); this.libera(o) }
-  libera(o) { buttaScoperto(o); for (const m of o.maglie) m?.geometry.dispose(); for (const m of o.ferri) m.dispose(); NeveA.via(o); for (const T of o.teste) for (const G of T.children) (G.userData.libera ?? (() => G.traverse((m) => m.geometry?.dispose())))() /* i berretti si buttano da soli; caschi e occhiali sono cuciti su misura e restavano sulla scheda per sempre */; spegni(o.riga); this.fonte.righe.push(o.riga) }
+  libera(o) { buttaScoperto(o); for (const m of o.maglie) m?.geometry.dispose(); for (const m of new Set(o.zaini)) buttaZaino(m.geometry); for (const m of o.ferri) m.dispose(); NeveA.via(o); for (const T of o.teste) for (const G of T.children) (G.userData.libera ?? (() => G.traverse((m) => m.geometry?.dispose())))() /* i berretti si buttano da soli; caschi e occhiali sono cuciti su misura e restavano sulla scheda per sempre */; spegni(o.riga); this.fonte.righe.push(o.riga) }
   togli() { this.chiuso = true; this.medie?.chiudi(); this.medie = null; for (const o of [...this.pronti.values()]) { this.svesti(o.n); this.butta(o) } this.mia?.mat.m.dispose(); this.mia?.mat.d.dispose() }
 
   /** Il corpo nella mossa: w sono i pesi delle mosse di folla.js (la prima è la base). */
@@ -395,7 +390,7 @@ export class CorpiPista {
       for (let i = 0; i < 2; i++) { q.fromArray(X, 51 + i * 4).normalize(); a.set(0, 0, AVANTI * P.scala).applyQuaternion(q); a.x += X[45 + i * 3]; a.y += X[46 + i * 3]; a.z += X[47 + i * 3]; o.sci.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, P.scala)))
         const presa = o.prese?.[i]
         if (presa?.attiva) { o.aste.setMatrixAt(i, M4.compose(presa.centro, presa.rotazione, c.setScalar(o.k))); if (o.lacci) { o.lacci.setMatrixAt(i, M4.compose(presa.centro, presa.rotazione, c.set(i ? -o.k : o.k, o.k, o.k))); const s = (o.molli ??= [{}, {}])[i]; (s.q ??= Q_()).copy(presa.rotazione); s.molle = 0 } continue }
-        P.punto(a, i ? I.R_Hand : I.L_Hand, 0, 0, 0); P.punto(t, i ? I.R_Finger2 : I.L_Finger2, 0, 0, 0); a.lerp(t, 0.9); a.lerp(c.fromArray(X, 59 + i * 3), 1 - X[74 + i]); b.fromArray(X, 65 + i * 3).normalize(); appoggioBastone(o, i, a, b); liberaPunta(o, n, a, b); q.setFromUnitVectors(c.set(0, -1, 0), b); o.aste.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k)))
+        P.punto(a, i ? I.R_Hand : I.L_Hand, 0, 0, 0); P.punto(t, i ? I.R_Finger2 : I.L_Finger2, 0, 0, 0); a.lerp(t, 0.9); a.lerp(c.fromArray(X, 59 + i * 3), 1 - X[74 + i]); b.fromArray(X, 65 + i * 3).normalize(); appoggioBastone(o, i, a, b); liberaPunta(o, n, a, b); if (scansaCorpo(b.negate(), a, i ? -1 : 1, 1.113 * o.k, P) && !n.alto) { const su_ = (a.y + .01) / (1.113 * o.k); if (b.y > su_ && su_ > 0) { const h = Math.sqrt((1 - su_ * su_) / Math.max(1e-6, 1 - b.y * b.y)); b.set(b.x * h, su_, b.z * h) } } b.negate(); q.setFromUnitVectors(c.set(0, -1, 0), b); o.aste.setMatrixAt(i, M4.compose(a, q, c.set(o.k, o.k, o.k)))
         // la mano ha lasciato la presa: il nastro resta appeso al fermo
         if (o.lacci) o.lacci.setMatrixAt(i, laccioAppeso(M4, a, q, o.k, i, -(n.alto || 0), (o.molli ??= [{}, {}])[i], o.dt ?? 1 / 60, .1 * Math.sin(this.giro * .07 + i + n.i))) }
       sganciato(o, n)
@@ -403,7 +398,6 @@ export class CorpiPista {
       o.sci.instanceMatrix.needsUpdate = o.aste.instanceMatrix.needsUpdate = true; if (o.lacci) o.lacci.instanceMatrix.needsUpdate = true
     } else { q.fromArray(X, 79).normalize(); a.fromArray(X, 76); o.tavola.setMatrixAt(0, M4.compose(a, q, UNO)); o.tavola.instanceMatrix.needsUpdate = true }
     P.punto(a, I.Head, 0, o.capo[0] + 0.004, 0.01 * o.capo[1] - 0.004); q.fromArray(T, I.Head * 4).multiply(MEZZO); for (const G of o.teste) { G.position.copy(a); G.quaternion.copy(q) }
-    if (o.zaini) { P.punto(a, I.Spine2, 0, 0, 0); q.fromArray(T, I.Spine2 * 4); for (const G of o.zaini) { G.position.copy(a); G.quaternion.copy(q); G.scale.set(o.schiena[0] * k, o.schiena[0] * k, o.schiena[1] * k) } }
   }
 }
 /** Lo sci volato via in una caduta ha l'attacco scattato e lo ski-stopper giù. La maglia in più nasce alla prima caduta vista da vicino e si disegna solo finché serve. */

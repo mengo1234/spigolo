@@ -23,6 +23,7 @@ import { vesti, tinteggia, dado, scoperta } from './persone-guardaroba.js'
 import { fotoRicordo } from './foto-ricordo.js'
 import { adesso, pensa, rifinisci, strada, passetti } from './intenzioni.js'
 import './sci-grappa.js'
+import { giretto } from './giretti.js'
 import { LanciNeve } from './neve-npc.js'
 import { OrmeGente } from './orme-gente.js'
 import { serviBoccone } from './boccone-tavola.js'
@@ -96,7 +97,7 @@ export class Persona {
     this.corpo = new Corpo(new Posa(this.spec.forma, this.spec.scala * (d.scala ?? 1)), seme, d.energia ?? .35 + .6 * ((seme * 7919 % 97) / 97)); const c = this.corpo; c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.suolo = (x, z) => gruppo.suolo(x, z, this)
     calza(c, this.spec, gruppo)
     this.corpo.posa.brina = !this.spec.nudo && ['sciatore', 'sciatrice', 'maestro', 'montanaro'].includes(d.tipo) && seme % 3 === 0 ? .30 + .35 * ((seme * 13 % 11) / 11) : 0; this.m = { b: 0, coro: false, hey: false, fa: d.fa2, bicchiere: -1, ...SCHEDA, ...d.m }; this.m.libere ??= !d.recita && this.m.bicchiere < 0 && !(d.cose ?? []).some(([l]) => l !== 'T'); this.rif = { id: contaId++, x: 0, y: 0, z: 0, r: .32, alto: 1.7, bambino: this.spec.bambino, stato: 'festa', rifugio: gruppo.nome }
-    this.t = (seme * 37 % 100); this.mente = this.cerchio = this.duetto = this.vicini_ = null; this.fa_ = d.fa; this.saluta = 0; this.riposoSaluto = 0; this.allarme = null; this.pieno = .55 + .45 * ((seme * 31 % 17) / 17); this.cose = []; this.s = d.s ?? 0; this.fermo = 0; this.vista = false; this.rientra = 0; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z; c.giro = QUI.g; c.y = c.suolo(c.x, c.z) }
+    this.t = (seme * 37 % 100); this.mente = this.cerchio = this.duetto = this.vicini_ = null; this.strada_ = this.vuole_ = this.con_ = this.ultimo_ = this.dove_ = null; this.giri_ = undefined; this.va_ = 0; this.vero = this.piegato = this.fila = 0; this.benvenuto = null; /* le usa versoPunto: dichiarate qui, le schede restano tutte della stessa forma */ this.fa_ = d.fa; this.saluta = 0; this.riposoSaluto = 0; this.allarme = null; this.pieno = .55 + .45 * ((seme * 31 % 17) / 17); this.cose = []; this.s = d.s ?? 0; this.fermo = 0; this.vista = false; this.rientra = 0; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z; c.giro = QUI.g; c.y = c.suolo(c.x, c.z) }
   }
   /** Rimette la persona al suo posto, come se niente fosse. */
   aCasa() { const { corpo: c, d } = this; this.gruppo.capo.sfuse.portaAddosso(this); this.m.f = 0; c.leva = c.cade = null; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z } else if (Math.hypot(c.x - d.x, c.z - d.z) < 1) this.rientra = 1.2; else { c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.nuovo = true } c.vx = c.vz = 0; c.posa.piega = c.posa.lato = 0; c.crollo = 0; c.alza = 0; this.rif.stato = 'festa'; this.allarme = null; this.fis = null; this.ritorno = false; if (this.fuga?.riparo) this.fuga.riparo.presi = 0; this.meta = this.amico = this.fuga = this.tiene = this.compagno = null; this.zoppo = false; for (const q of this.cose) { q.via = !!q.persa; if (q.sfusa) { this.gruppo.capo.sfuse.togli(q.sfusa); q.sfusa = null } } }
@@ -267,7 +268,7 @@ export class Persone {
     const esce = !p.davanti && p.inVista !== false
     if (esce) p.attesaPose = p.fasePose * .1
     p.inVista = p.davanti
-    const diretto = p.dist < 8 || p.d.via || p.d.recita || rif.stato !== 'festa' ||
+    const diretto = p.dist < 8 || p.d.via || p.strada_ || p.d.recita || rif.stato !== 'festa' ||
       p.allarme || p.rientra || c.cade || c.leva || p.dist <= this.Q.cose && p.cose.length
     const ogni = !p.davanti ? p.attesaPose ?? .10 : diretto ? 0 : Math.min(.09, this.Q.ogni[Math.min(3, p.liv)])
     const raccorda = p.davanti && !entra && !p.nuovo && !c.nuovo && ogni > this.medio * (p.raccordo?.attivo ? 1.25 : 1.45)
@@ -321,11 +322,12 @@ export class Persone {
     if (d.recita) { p.saluta = 0; Prossimo.recita(this, p, dt); return } // chi segue un copione suo (follie.js)
     if (d.via) this.cammina(p, dt); else { c.vx = c.vz = 0 }
     p.riposoSaluto -= dt; p.saluta -= dt; const dx = g.eroe.x - c.x, dz = g.eroe.z - c.z, de = Math.hypot(dx, dz), fa = d.fa
-    if (de < 5.5 && p.riposoSaluto <= 0 && g.accolti < 4 && fa !== 'selfie' && !d.via && !m.davanti && fa !== 'siede' && fa !== 'abbraccio' && fa !== 'sdraio' && fa !== 'male' && fa !== 'scigrappa' && fa !== 'fisa' && fa !== 'dj' && fa !== 'gioca' && fa !== 'brinda' && fa !== 'angelo' && !d.sul) invita(p, this.t)
+    if (de < 5.5 && p.riposoSaluto <= 0 && !p.strada_ && g.accolti < 4 && fa !== 'selfie' && !d.via && !m.davanti && fa !== 'siede' && fa !== 'abbraccio' && fa !== 'sdraio' && fa !== 'male' && fa !== 'scigrappa' && fa !== 'fisa' && fa !== 'dj' && fa !== 'gioca' && fa !== 'brinda' && fa !== 'angelo' && !d.sul) invita(p, this.t)
     if (this.t - (g.ultimoSaluto ?? -99) > 9) g.accolti = 0
     HERO.x = g.eroe.x; HERO.y = g.eroe.y + 1.5; HERO.z = g.eroe.z
     if (p.saluta > 0) { p.fa_ = fa; return accogli(p, dt, HERO) }
-    const calmi = !g.spaventati && !!g.gente; if (calmi) pensa(p, this.t, dt)
+    const calmi = !g.spaventati && !!g.gente; if (calmi) g.mondo_ ??= this.mondo; if (calmi) pensa(p, this.t, dt)
+    if (calmi && giretto(this, p, dt)) { p.fa_ = 'cammina'; rifinisci(p, dt); return } // va da un'altra parte: giretti.js
     if (calmi) passetti(p, dt)
     tornaAlPosto(p, dt)
     agisce.call(this, p, dt, de)
