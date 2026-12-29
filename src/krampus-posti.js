@@ -79,7 +79,7 @@ export const POSTI = {
     { id: 'palco', ...PALCO }, { id: 'muro', ...MURO }, { id: 'cavalletti', ...CAVALLETTI }, ...RASTRELLIERE,
     { id: 'recinto', ...RECINTO, vuoto: true }, { id: 'serra', ...SERRA, dentro: true },
   ],
-  lavori: LAVORI, ganci: GANCI, luoghi: [],
+  lavori: LAVORI, ganci: GANCI, luoghi: [['cancello', RECINTO, 0, 5.6], ['serra', SERRA, 0, 2.7]].map(([id, c, a, b]) => ({ id, ...nelMondo(c, a, b, PI) })), // dove si sta in piedi, e da che parte si guarda
 }
 /** Le cose grosse in mezzo al villaggio: chi cammina ci gira attorno. Capanne, primo fuoco e tavola li sa già chi legge. */
 POSTI.ingombri = [{ x: FUOCO2.x, z: FUOCO2.z, giro: 0, w: 1.9, d: 1.9 }, ...POSTI.altre.filter((c) => !c.vuoto).map((c) => ({ id: c.id, x: c.x, z: c.z, giro: c.giro, w: c.w ?? c.r * 1.8, d: c.d ?? c.r * 1.8 }))]
