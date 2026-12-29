@@ -9,14 +9,16 @@ import { bestie } from './armi.js'
 import { Gesti } from './gesti.js'
 import { FUMO, FUOCO, SCINTILLA, Fumo } from './fumo.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
+import { Cortina, CORTINA } from './cortina.js'
 import { colpetto, palo } from './palo.js'
 import { vivo } from './vivo.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), caso = (a, b) => a + Math.random() * (b - a)
-const PRESA = { granata: 'granata', granataNeve: 'bomba', botti: 'scatola' } // src/prese.js
+const PRESA = { granata: 'granata', granataNeve: 'bomba', botti: 'scatola', fumogena: 'granata' } // src/prese.js
 export const LANCI = {
   granata: { nome: 'Granata', quante: 2, peso: 0.03, miccia: 2.6, raggio: 7.5 },
   granataNeve: { nome: 'Bomba di neve', quante: 3, peso: 0.04, miccia: 1.9, raggio: 7 },
+  fumogena: { nome: 'Fumogena', quante: 2, peso: 0.03, miccia: 1.5, raggio: 6, fumo: true },
   botti: { nome: 'Scatola di botti', quante: 1, peso: 0.04, miccia: 2.2, raggio: 2.5 },
 }
 const G = 9.81, POSTO = new THREE.Matrix4()
@@ -33,9 +35,9 @@ export function vola(q, dt, altezza) {
 /** L'onda dello scoppio: un velo tondo che sfuma da tutte e due le parti e sta coricato sul pendio. */
 function anello() { const g = new THREE.RingGeometry(0.5, 1, 72, 6).rotateX(-Math.PI / 2), p = g.attributes.position, c = new Float32Array(p.count * 4).fill(1); for (let i = 0; i < p.count; i++) { const r = (Math.hypot(p.getX(i), p.getZ(i)) - 0.5) / 0.5; c[i * 4 + 3] = r * r * Math.min(1, (1 - r) * 4) * 1.6 } g.setAttribute('color', new THREE.BufferAttribute(c, 4)); return g }
 export class Granate {
-  constructor({ mondo, suoni }) { Object.assign(this, { M: mondo, suoni, ho: null, volo: [], palle: [], gesti: new Gesti(), botti: [], slavine: [], crateri: [], t: 0, braccio: 9, premuto: false, dx: 0, dy: 0, k: 0 }); this.alt = (x, z) => mondo.altezza(x, z) }
+  constructor({ mondo, suoni }) { Object.assign(this, { M: mondo, suoni, ho: null, volo: [], palle: [], gesti: new Gesti(), leve: [], botti: [], slavine: [], crateri: [], t: 0, braccio: 9, premuto: false, dx: 0, dy: 0, k: 0 }); this.alt = (x, z) => mondo.altezza(x, z) }
   crea(scena, scena3) {
-    if (this.pronto) return; this.pronto = true; this.scena = scena; this.fumo = new Fumo(scena)
+    if (this.pronto) return; this.pronto = true; this.scena = scena; this.fumo = new Fumo(scena); this.cortina = new Cortina(scena, this.alt)
     this.punti = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, toneMapped: false, depthTest: true }), 30); this.punti.frustumCulled = false; this.punti.count = 0; scena.add(this.punti)
     this.cerchio = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff7a45, transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); this.cerchio.visible = false; scena.add(this.cerchio)
     this.nevi = new THREE.InstancedMesh(pallaPigiata(0.7), materiaNeve(), 12); this.nevi.frustumCulled = false; this.nevi.count = 0; this.nevi.castShadow = true; scena.add(this.nevi)
@@ -63,7 +65,7 @@ export class Granate {
       const g = this.inMano?.userData.id === h.id ? this.inMano : (this.inMano && (this.inMano.visible = false), this.inMano = this.miei?.[h.id] ?? ((this.miei ??= {})[h.id] = modello(h.id), this.miei[h.id].userData.id = h.id, scena.tu.gruppo.add(this.miei[h.id]), this.miei[h.id]))
       g.visible = manoLibera && !d.caduta && this.braccio > 0.7; if (g.parent !== scena.tu.gruppo) scena.tu.gruppo.add(g); scena.tu.dita.dove(1, PRESA[h.id], POSTO); POSTO.decompose(g.position, g.quaternion, g.scale) // stretta fra le dita
       if (!d.caduta && !d.trick && manoLibera) { const e = this.gesti.leggi(S.m, 'lancio'); if (e) { this.lancio = true; this.dx = this.dy = 0 } }
-      if (this.lancio && !d.caduta && !d.trick) { this.lancio = false; this.braccio = 0; this.daLanciare = 0.13 }
+      this.sicura(g, dt); if (this.lancio && !d.caduta && !d.trick) { this.lancio = false; this.braccio = 0; this.daLanciare = 0.13 }
     } else this.lancio = false
     if (this.daLanciare && (this.daLanciare -= dt) <= 0) { this.daLanciare = 0; if (h && mano) { const q = this.tiro(d, mano); this.butta(h.id, q); if (--h.n <= 0) this.via(); else this.mostra?.() } }
     // l'arco: dove va e dove si ferma
@@ -72,19 +74,35 @@ export class Granate {
     for (let i = this.volo.length - 1; i >= 0; i--) {
       const q = this.volo[i]; q.t += dt; for (let k = 0; k < 2; k++) if (vola(q, dt / 2, this.alt)) { this.sbuffo(scena, q.x, q.y, q.z, 5); if (q.id === 'botti') q.attrito = 7 }
       const M = this.M.urto(q.x, q.z); if (M && q.y < this.alt(q.x, q.z) + 3 && !q.urtato) { const a = q.x - M[0], b = q.z - M[1], l = Math.hypot(a, b) || 1, vn = (q.vx * a + q.vz * b) / l; if (vn < 0) { q.vx -= 1.4 * vn * a / l; q.vz -= 1.4 * vn * b / l } q.urtato = 1 } else if (!M) q.urtato = 0
-      const v = Math.hypot(q.vx, q.vz); q.g.position.set(q.x, q.y, q.z); if (q.id !== 'botti' || q.t < 0.8) { q.g.rotation.x += v * dt * (q.id === 'botti' ? 0.5 : 5); q.g.rotation.y = Math.atan2(q.vx, q.vz) } else { q.g.rotation.x += -Math.sin(q.g.rotation.x) * dt * 9; q.g.rotation.z = 0 }
+      const v = Math.hypot(q.vx, q.vz); q.g.position.set(q.x, q.y, q.z); this.scattaLeva(q, dt); if (LANCI[q.id].fumo) { this.fuma(S, q, dt, v, i); continue } if (q.id !== 'botti' || q.t < 0.8) { q.g.rotation.x += v * dt * (q.id === 'botti' ? 0.5 : 5); q.g.rotation.y = Math.atan2(q.vx, q.vz) } else { q.g.rotation.x += -Math.sin(q.g.rotation.x) * dt * 9; q.g.rotation.z = 0 }
       if (q.id !== 'granataNeve' && Math.random() < dt * 26) this.fumo.lancia(FUMO, q.x, q.y + 0.06, q.z, caso(-0.2, 0.2), 0.5, caso(-0.2, 0.2), 0.05, 0.6, 0.75)
       if (q.t > q.miccia) { this.volo.splice(i, 1); q.g.visible = false; q.g.removeFromParent(); if (q.id === 'botti') this.accendi(q); else this.scoppia(S, scena, az, q.x, q.y, q.z, q.id) }
     }
-    this.nevica(S, dt, scena, az); this.festaDiBotti(S, dt, az); this.scivola(S, dt, scena, az)
+    this.leveInGiro(dt); this.nevica(S, dt, scena, az); this.festaDiBotti(S, dt, az); this.scivola(S, dt, scena, az)
   }
   /** Lampo, onda e fumo si spengono sempre, anche se sei su un mezzo o dentro una scena. */
   sfuma(dt) {
-    if (this.pronto) this.fumo.passo(dt)
+    if (this.pronto) { this.fumo.passo(dt); this.cortina.passo(dt) }
     if (this.lampo?.visible) { this.lampoT += dt; const u = this.lampoT / 0.13; this.lampo.scale.setScalar(this.lampoR * (0.35 + u)); this.lampo.material.opacity = Math.max(0, 1 - u) * 0.9; if (u > 1) this.lampo.visible = false }
     if (this.onda?.visible) { this.ondaT += dt; const u = this.ondaT / 0.42, r = this.lampoR * (0.6 + 4.2 * u ** 0.6); this.onda.scale.set(r, 1, r); this.onda.material.opacity = 0.34 * Math.max(0, 1 - u); if (u > 1) this.onda.visible = false }
   }
-  butta(id, q) { const g = modello(id); this.scena.add(g); g.visible = true; g.position.set(q.x, q.y, q.z); Object.assign(q, { id, g, t: 0, miccia: LANCI[id].miccia, r: id === 'granata' ? 0.036 : id === 'botti' ? 0.02 : 0.058, molla: id === 'granataNeve' ? 0.1 : 0.32 }); this.volo.push(q); return q }
+  butta(id, q) { const g = modello(id); this.scena.add(g); g.visible = true; g.position.set(q.x, q.y, q.z); Object.assign(q, { id, g, t: 0, miccia: LANCI[id].miccia, r: id === 'granata' ? 0.036 : id === 'botti' ? 0.02 : id === 'fumogena' ? 0.032 : 0.058, molla: id === 'granataNeve' ? 0.1 : 0.32 }); this.volo.push(q); return q }
+  /** In mano: caricando il lancio la spina si sfila, la leva resta ferma sotto le dita. Se ci ripensi, torna. */
+  sicura(g, dt) { const s = g.userData.pezzi?.spina; if (!s) return; const v = (g.userData.sfilata = limita((g.userData.sfilata ?? 0) + (this.k > 0.5 ? dt / 0.22 : -dt / 0.3), 0, 1)); s.position.z = 0.030 * v; s.rotation.z = 0.5 * v; s.visible = v < 0.98 }
+  /** Appena fuori dalla mano la leva scatta, gira sulla cerniera e vola via per conto suo. */
+  scattaLeva(q, dt) {
+    const P = q.g.userData.pezzi, l = P?.leva; if (!l || q.senzaLeva) return; P.spina.visible = false; l.rotation.z -= dt * 26; if (l.rotation.z > -1.9) return; q.senzaLeva = true
+    const w = l.getWorldPosition(V()), r = l.getWorldQuaternion(new THREE.Quaternion()); this.scena.attach(l); l.position.copy(w); l.quaternion.copy(r); this.leve.push({ g: l, x: w.x, y: w.y, z: w.z, vx: q.vx * 0.55 + caso(-1.2, 1.2), vy: q.vy * 0.5 + 2.2, vz: q.vz * 0.55 + caso(-1.2, 1.2), r: 0.006, molla: 0.15, attrito: 9, giro: caso(14, 22), t: 0 }); if (this.leve.length > 6) this.leve.shift().g.removeFromParent()
+  }
+  leveInGiro(dt) { for (let i = this.leve.length - 1; i >= 0; i--) { const q = this.leve[i]; q.t += dt; if (q.t > 25) { q.g.removeFromParent(); this.leve.splice(i, 1); continue } if (q.ferma) continue; const tocca = vola(q, dt, this.alt), v = Math.hypot(q.vx, q.vy, q.vz); q.g.position.set(q.x, q.y, q.z); if (tocca) q.giro *= 0.4; q.g.rotateZ(q.giro * dt); q.giro *= Math.exp(-dt * (q.t > 0.6 ? 3 : 0.4)); if (q.t > 1 && v < 0.25) q.ferma = true } }
+  /** La lattina: in aria capriola, sulla neve rotola sul fianco lungo il pendio, sfiata dai fori, poi resta lì spenta e annerita. */
+  fuma(S, q, dt, v, i) {
+    const suolo = q.y - this.alt(q.x, q.z) < q.r + 0.04, a = (q.asse ??= V(1, 0, 0)), Q = q.g.quaternion
+    if (!suolo) { q.g.rotateX(dt * 9); q.g.rotateZ(dt * 3) } else { if (v > 0.15) a.set(-q.vz / v, 0, q.vx / v); const su = V(0, 1, 0).applyQuaternion(Q); if (su.dot(a) < 0) a.negate(); Q.premultiply(new THREE.Quaternion().setFromUnitVectors(su, su.clone().lerp(a, Math.min(1, dt * 9)).normalize())); Q.premultiply(new THREE.Quaternion().setFromAxisAngle(V(q.vz, 0, -q.vx).normalize(), v * dt / q.r)) }
+    const t = q.t - q.miccia; if (t < 0) return; if (!q.accesa) { q.accesa = true; const l = Math.hypot(S.d.x - q.x, S.d.z - q.z); if (this.suoni.fumogena) this.suoni.fumogena(l, CORTINA.dura); else if (l < 60) this.suoni.sibilo(0) }
+    if (t < CORTINA.dura) { const b = V(0, 1, 0).applyQuaternion(Q), l = Math.hypot(b.x, b.z) || 1; this.cortina.soffia(q, dt, b.x / l, b.z / l, Math.min(1, t * 3) * Math.min(1, (CORTINA.dura - t) / 1.5)); q.vx -= b.x * dt * 0.5; q.vz -= b.z * dt * 0.5 } // il soffio la spinge appena
+    else if (t > CORTINA.dura + 14) { q.g.removeFromParent(); this.volo.splice(i, 1) }
+  }
   sbuffo(scena, x, y, z, n) { for (let k = 0; k < n; k++) scena.fxAp.sp.lancia(x, y, z, caso(-1.5, 1.5), caso(0.8, 2.6), caso(-1.5, 1.5), k % 3 ? 0.03 : 0.14, k % 3 ? GRANELLO : NUVOLA, y - 0.05) }
 
   /** Lo scoppio. `az` è l'azione: sa chi c'è intorno e come farlo cadere. */

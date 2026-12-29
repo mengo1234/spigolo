@@ -12,6 +12,12 @@ const SCENE = {
   lanciaverniceScossa: { armi: [['lanciavernice', 0]], gira: [0.35, 0, 0.25], vernice: [0.4, '#18b6d8', 9], viste: { serbatoio: [[0.42, 0.2, -0.05], [0, 0.14, -0.1], 40] } },
   mitraglietta: { armi: [['mitraglietta', 0]], viste: { destra: [[1.0, 0.24, -0.08], [0, 0, -0.1], 34], sinistra: [[-1.0, 0.24, -0.08], [0, 0, -0.1], 34], castello: [[0.34, 0.16, -0.02], [0, 0.05, -0.07], 40] } },
   mitragliettaMossa: { armi: [['mitraglietta', 0]], muovi: { caricatore: 0.6, otturatore: 1, grilletto: 1 }, viste: { destra: [[0.65, 0.1, -0.02], [0, -0.03, -0.1], 38] } },
+  oggi: { armi: [['caccia', 0.30], ['doppietta', 0.02], ['biathlon', -0.24]], viste: { fianco: [[2.1, 0.25, -0.2], [0, 0.03, -0.22], 34] } },
+  cacciaAperta: { armi: [['caccia', 0]], muovi: { otturatore: 1, munizione: 0.3 }, viste: { lato: [[0.42, 0.22, 0.05], [0, 0.05, -0.02], 42] } },
+  doppiettaAperta: { armi: [['doppietta', 0]], muovi: { canne: 1, munizione: 0.35 }, viste: { lato: [[0.5, 0.3, 0.16], [0, 0.04, -0.08], 46] } },
+  biathlonAperto: { armi: [['biathlon', 0]], muovi: { otturatore: 1, caricatore: 0.6 }, viste: { lato: [[0.5, 0.12, 0.02], [0, 0.01, -0.06], 42] } },
+  neveAperta: { armi: [['neve', 0]], muovi: { tamburo: 1, munizione: 0.4 }, viste: { lato: [[1.0, 0.4, 0.3], [0, 0.12, -0.08], 44] } },
+  pistolaAperta: { armi: [['pistola', 0]], muovi: { otturatore: 1, caricatore: 0.6 }, viste: { lato: [[0.42, 0.1, -0.03], [0, -0.01, -0.02], 40] } },
   confronto: { armi: [['pompa', 0.42], ['lanciavernice', 0.14], ['caccia', -0.04], ['doppietta', -0.27]], viste: { fianco: [[2.3, 0.2, -0.22], [0, 0.03, -0.22], 34] } },
 }
 const porta = +(E.PORTA_STUDIO ?? 5474), server = await createServer({ server: { port: porta, strictPort: true, host: '127.0.0.1', fs: { strict: false }, hmr: false, watch: null }, logLevel: 'error' }); await server.listen()

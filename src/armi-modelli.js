@@ -2,7 +2,7 @@
 // Assi: la canna guarda −z, y in su, l'origine è nel pugno destro. Unità: metri. Una maglia per materiale, ombre delle fessure sui vertici.
 import * as THREE from 'three'
 import { Banco } from './attrezzi.js'
-import { FATTE, fatta } from './armi-fatte.js'
+import { FATTE, fatta, mobili } from './armi-fatte.js'
 import { cruscotto, manometro, pelleElicottero, pelleMotoslitta, similpelle } from './pelli-mezzi.js'
 import { GLSL_FUOCO, grana as tramaViva } from './spari.js'
 import { GLSL_ARIA } from './luce.js'
@@ -152,19 +152,25 @@ export function scarica(id, dove = 'armi') {
 }
 /** Il gruppo pronto: compare appena il file è arrivato; in `userData` i punti che servono (bocca, calcio, avanti, espelle). */
 export function modello(id, dove = 'armi') {
-  if (dove === 'armi' && FATTE[id]) { const g = new THREE.Group(); g.add(fatta(id)); g.userData = { id, raggio: FATTE[id][1], pronto: Promise.resolve(g) }; return g } // queste nascono al banco, senza file: src/armi-fatte.js
+  if (dove === 'armi' && FATTE[id]) { const g = new THREE.Group(); g.add(fatta(id)); const pezzi = mobili(id); g.add(...Object.values(pezzi)); g.userData = { id, pezzi, raggio: FATTE[id][1], pronto: Promise.resolve(g) }; return g } // queste nascono al banco, senza file: src/armi-fatte.js
   const g = new THREE.Group(); g.userData = { id, pronto: scarica(id, dove).then(({ parti, punti, dati }) => { Object.assign(g.userData, punti); const m = materiali(), P = (g.userData.pezzi = { corpo: g })
     for (const [k, c] of Object.entries(dati.pezzi ?? {})) { const o = (P[k] = new THREE.Group()); o.name = k; o.position.set(...c); o.userData.casa = o.position.clone(); if (k === 'munizione') o.visible = false; g.add(o) }
     for (const [n, q, p] of parti) { const o = new THREE.Mesh(q, m[n] ?? m.nero); o.castShadow = o.receiveShadow = true; o.name = n; o.userData.condivisa = true; (P[p] ?? g).add(o) } return g }) }
   g.userData.pronto.catch((e) => console.warn('[armi]', e)); return g
 }
 
+const _zero = new THREE.Vector3()
 /**
  * Muove un pezzo del modello lungo la sua corsa: u = 0 al suo posto, 1 in fondo. Le corse (metri e radianti) escono da strumenti/armi.py con il modello, qui non si copia niente.
  * munizione: 0 = appena presentata alla bocca di caricamento, 1 = sparita dentro; si mostra e si nasconde da sé.
  */
 export function muovi(g, nome, u) {
   const o = g.userData.pezzi?.[nome], q = g.userData.mosse?.[nome]; if (!o || !q) return false
+  if (q.fasi) { // più tempi: [u, x, y, z, rx, ry, rz], la munizione parte da zero, gli altri dal loro posto
+    const F = q.fasi; let i = 1; while (i < F.length - 1 && F[i][0] < u) i++
+    const a = F[i - 1], b = F[i], k = Math.min(1, Math.max(0, (u - a[0]) / (b[0] - a[0]))), m = (j) => a[j] + (b[j] - a[j]) * k, c = nome === 'munizione' ? _zero : o.userData.casa
+    o.position.set(c.x + m(1), c.y + m(2), c.z + m(3)); o.rotation.set(m(4), m(5), m(6)); if (nome === 'munizione') o.visible = u < 1; return true
+  }
   const da = q.da ?? o.userData.casa.toArray(), p = q.p ?? [0, 0, 0], r0 = q.r0 ?? [0, 0, 0], r = q.r ?? r0
   o.position.set(da[0] + p[0] * u, da[1] + p[1] * u, da[2] + p[2] * u); if (q.r0) o.rotation.set(r0[0] * (1 - u), r0[1] * (1 - u), r0[2] * (1 - u)); else o.rotation.set(r[0] * u, r[1] * u, r[2] * u)
   if (nome === 'munizione') o.visible = u < 1; return true
