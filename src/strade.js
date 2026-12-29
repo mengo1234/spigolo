@@ -301,6 +301,7 @@ function una({ p, largo }, id, q, altra, aggancia) {
       A.faccia(prima.asf[0], asf[0], asf[1], prima.asf[1]); A.faccia(prima.asf[1], asf[1], asf[2], prima.asf[2])
       bordi.forEach((b, l) => { const a = prima.bordi[l].ids; for (let i = 0; i < 5; i++) if (lati[l].s > 0) A.faccia(a[i], b.ids[i], b.ids[i + 1], a[i + 1]); else A.faccia(a[i], a[i + 1], b.ids[i + 1], b.ids[i]) })
       // i muri di pietra: fra due passi dello stesso tipo
+      let da = W.i.length; const volta = (s) => { if (s > 0) for (let i = da; i < W.i.length; i += 3) [W.i[i + 1], W.i[i + 2]] = [W.i[i + 2], W.i[i + 1]]; da = W.i.length } // da un lato le facce nascono al rovescio: senza girarle il muro si fa ombra da solo e resta nero al sole
       for (const [l, { s, tipo, diff }] of lati.entries()) {
         const t = tipo[k]; if (t !== tipo[k - 1]) continue
         const u0 = prima.lungo / 3.2, u1 = lungo / 3.2, py = y0[k - 1]
@@ -346,6 +347,7 @@ function una({ p, largo }, id, q, altra, aggancia) {
           const j = prima2 ? k - 1 : k, H = t === 'valle' ? 0.62 * 0.34 : alzato(diff[j]), d0 = t === 'valle' ? 0.5 : 0.7, B0 = t === 'valle' ? Math.max(-9, Math.min(-0.4, q.suolo(...su(j, s, m + 1)) - y0[j] - 0.5)) : -0.2
           W.quad(P(j, d0, B0), P(j, d0 + 0.5, B0), P(j, d0 + 0.5, H), P(j, d0, H), [0, B0 / 1.6], [0.16, B0 / 1.6], [0.16, H / 1.6], [0, H / 1.6], SCURO)
         }
+        volta(s)
       }
     }
     // le paline da neve sulla statale, gli steccati in paese
