@@ -87,7 +87,7 @@ export const TIPI = {
       C.va(limita(F.l + G.lato * 3.2, -w, w), 2.4)
       if (!G.tira && G.t2 < 0 && Math.hypot(C.x - d.x, C.z - d.z) < 24 && !d.caduta) { G.tira = 0.62; C.fai('lancio', 1.15); C.guarda = 'tu'; F.suona('attento') }
       if (G.tira && (G.tira -= dt) <= 0) { G.tira = 0; G.t2 = 3 - 0.28 * G.liv + F.caso() * 1.5; F.lancia(C) }
-      for (const b of F.palle) if (!b.via && Math.hypot(b.x - d.x, b.z - d.z) < 0.62 && Math.abs(b.y - F.alt(d.x, d.z) - 1.1) < 1) { b.via = true; G.suo++; d.scossa = 0.9; F.suona('tonfo'); F.disegno?.sbuffo(b.x, b.y, b.z, 1.4); F.dico(`${G.mio} a ${G.suo}`, 'occhio', 1100) }
+      for (const b of F.palle) if (!b.via && Math.hypot(b.x - d.x, b.z - d.z) < 0.62 && Math.abs(b.y - F.alt(d.x, d.z) - 1.1) < 1) { b.via = true; G.suo++; if (!F.X.giochi?.cubi?.corpo?.presa(b)) { d.scossa = 0.9; F.suona('tonfo'); F.disegno?.sbuffo(b.x, b.y, b.z, 1.4) } F.dico(`${G.mio} a ${G.suo}`, 'occhio', 1100) }
       // chi è bravo vede arrivare la tua e scarta
       if (G.liv > 1 && !G.scarta && F.X.giochi?.cubi?.palle.some((b) => !b.rotola && b.t < 0.2 && Math.hypot(b.x - C.x, b.z - C.z) < 16)) { G.scarta = 1.2; if (F.caso() < 0.14 * G.liv) { C.vl += -G.lato * 5; G.lato *= -1 } } G.scarta = Math.max(0, (G.scarta ?? 0) - dt)
       F.riarma(dt); return G.mio >= 3 ? 'vinta' : G.suo >= 3 ? 'persa' : F.s >= G.a ? (G.mio === G.suo ? 'pari' : G.mio > G.suo ? 'vinta' : 'persa') : null },
