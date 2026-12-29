@@ -122,7 +122,11 @@ export class Vernice {
     this.muri = new SangueMuri(scena, this.U.uF, materiaMuri); this.muri.m.renderOrder = 5.1; this.muri.mondo = mondo; this.muri.tronco = tronco
   }
   scalda() { this.U.uF.value ??= forme(); this.muri.scalda(); this.prova = 8; this.m.visible = this.s.visible = true }
-  colore(c) { return typeof c === 'number' ? c % NOMI.length : Math.max(0, NOMI.indexOf(c)) }
+  /** Un nome, un posto in NOMI, o un colore esadecimale (0xff3322): allora la tinta che gli somiglia di più. */
+  colore(c) {
+    if (typeof c !== 'number') return Math.max(0, NOMI.indexOf(c)); if (c < NOMI.length) return c; const q = new THREE.Color(c), m = Math.max(q.r, q.g, q.b, 1e-4); let k = 0, meno = 9
+    NOMI.forEach((n, i) => { const t = TINTE[n], M = Math.max(...t), d = Math.hypot(t[0] / M - q.r / m, t[1] / M - q.g / m, t[2] / M - q.b / m); if (d < meno) { meno = d; k = i } }); return k
+  }
 
   // ───────── Chi non si tocca
   vietato(x, y, z, r = VIETATO) { for (const p of this.protetti(x, z, r + 0.5)) if (Math.hypot(p.x - x, p.z - z) < r && y > p.y - 0.6 && y < p.y + 2.4) return true; return false }
@@ -144,8 +148,8 @@ export class Vernice {
     this.U.uF.value ??= forme(); if (!this.puo(da)) return false; const c = this.colore(colore), v = 16 * forza; let era = null; this.getto++
     for (const [i, r] of [0.052, 0.024, 0.017, 0.011].entries()) { const k = v * (1 - i * 0.045), q = this.nasce(da.x - da.dx * i * 0.06, da.y - da.dy * i * 0.06, da.z - da.dz * i * 0.06, da.dx * k + (da.vx ?? 0) + fra(-0.12, 0.12) * i, da.dy * k + (da.vy ?? 0), da.dz * k + (da.vz ?? 0) + fra(-0.12, 0.12) * i, r, c, { sola: !i }); if (era && q) { era.dopo = q; q.prima = era } era = q } return true
   }
-  /** Una granata che si apre: palle e fili in tutte le direzioni. */
-  scoppio(p, colore = 0, n = 46) { this.U.uF.value ??= forme(); const c = this.colore(colore); for (let i = 0; i < n; i++) { const a = i * 2.39996, s = fra(-0.1, 0.95), l = Math.sqrt(1 - s * s), v = fra(3, 9.5), q = this.nasce(p.x, p.y + 0.1, p.z, Math.cos(a) * l * v, s * v + 1.2, Math.sin(a) * l * v, fra(0.016, 0.05), c); if (q && i % 3 === 0) { const w = this.nasce(p.x, p.y + 0.1, p.z, q.vx * 0.8, q.vy * 0.8, q.vz * 0.8, q.r * 0.6, c); if (w) { q.dopo = w; w.prima = q } } } }
+  /** Una granata che si apre: palle e fili in tutte le direzioni, fino a p.raggio metri; p.vx e p.vz: come arrivava. */
+  scoppio(p, colore = 0, n = 46) { this.U.uF.value ??= forme(); const c = this.colore(colore), k = p.raggio ? Math.sqrt(p.raggio / 14) : 1, ax = limita(p.vx ?? 0, -6, 6) * 0.3, az = limita(p.vz ?? 0, -6, 6) * 0.3; for (let i = 0; i < n; i++) { const a = i * 2.39996, s = fra(-0.1, 0.95), l = Math.sqrt(1 - s * s), v = fra(3, 9.5) * k, q = this.nasce(p.x, p.y + 0.1, p.z, Math.cos(a) * l * v + ax, s * v + 1.2 * k, Math.sin(a) * l * v + az, fra(0.016, 0.05), c); if (q && i % 3 === 0) { const w = this.nasce(p.x, p.y + 0.1, p.z, q.vx * 0.8, q.vy * 0.8, q.vz * 0.8, q.r * 0.6, c); if (w) { q.dopo = w; w.prima = q } } } }
 
   // ───────── Dove batte
   /** Le facce del muro davanti a una palla. Se ne tengono sei gruppi insieme: più colpi in posti diversi non se li rubano. Uno nuovo per quadro al massimo. */
@@ -156,7 +160,7 @@ export class Vernice {
     this.quadro = this.t; const N = M.raccogli(x, y, z, 2.4, null); N.visto = this.t; this.zone.push(N); if (this.zone.length > 6) this.zone.shift(); return N.F.length > 0
   }
   muro(q, C) {
-    const v = Math.hypot(q.vx, q.vy, q.vz), u = { x: q.vx / v, y: q.vy / v, z: q.vz / v }, n = C.F.n, piatto = 1 + n[0] * u.x + n[1] * u.y + n[2] * u.z, R = q.r * 3.1 * (0.8 + v * 0.028), c = q.c * 32; if (this.vietato(...C.p)) return
+    this.batte?.('legno', q); const v = Math.hypot(q.vx, q.vy, q.vz), u = { x: q.vx / v, y: q.vy / v, z: q.vz / v }, n = C.F.n, piatto = 1 + n[0] * u.x + n[1] * u.y + n[2] * u.z, R = q.r * 3.1 * (0.8 + v * 0.028), c = q.c * 32; if (this.vietato(...C.p)) return
     if (q.r > 0.013) { this.muri.metti(C, u, (piatto > 0.4 ? a(TIRATE) : a(q.sola ? PIENE : [...PIENE, ...TONDE])) + c, R * (q.sola ? 1.5 : 1.15), 1); if (q.sola) this.muri.metti(C, u, a(POLVERE) + c, R * 2.6, 1) } else this.muri.metti(C, u, a(GOCCE) + c, R * 0.8, 1)
     this.schizza(q, C.p[0] + n[0] * 0.02, C.p[1] + n[1] * 0.02, C.p[2] + n[2] * 0.02, n, v)
   }
@@ -166,7 +170,7 @@ export class Vernice {
     for (let i = 0; i < m; i++) { let a = fra(-1, 1), b = fra(-1, 1), c = fra(-1, 1); const k = a * n[0] + b * n[1] + c * n[2], w = fra(0.10, 0.34) * v, su = fra(0.05, 0.30) * Math.abs(vn); a -= k * n[0]; b -= k * n[1]; c -= k * n[2]; const l = Math.hypot(a, b, c) || 1; this.nasce(x, y, z, a / l * w + n[0] * su + tx * 0.3, b / l * w + n[1] * su + ty * 0.3, c / l * w + n[2] * su + tz * 0.3, q.r * fra(0.10, 0.30), q.c, { figlia: true }) }
   }
   terra(q, y) {
-    if (this.vietato(q.x, y, q.z)) return; const v = Math.hypot(q.vx, q.vy, q.vz), h = Math.hypot(q.vx, q.vz), raso = h / (Math.abs(q.vy) + 0.5)
+    if (this.vietato(q.x, y, q.z)) return; this.batte?.('neve', q); const v = Math.hypot(q.vx, q.vy, q.vz), h = Math.hypot(q.vx, q.vz), raso = h / (Math.abs(q.vy) + 0.5)
     const grossa = q.r > 0.013 && !q.figlia; if (grossa && q.getto && this.scia?.cade(q, y, this.t)) { if (Math.random() < 0.3) this.schizza(q, q.x, y + 0.02, q.z, [0, 1, 0], v * 0.7); return } // tante palle in fila sono una striscia, non tante macchie
     const R = q.r * (grossa ? 3.6 : 3.2) * (0.8 + v * 0.025); if (R < 0.012) return; const tira = limita(1 + raso * 0.28, 1, 2.1)
     this.macchia(q.x, q.z, grossa ? (raso > 1.1 ? a(TIRATE) : q.sola ? a(PIENE) : a([...PIENE, ...TONDE])) : raso > 1.4 ? FILA : a(GOCCE), R * (grossa ? 1.35 : 1), Math.atan2(-q.vx, q.vz), tira, q.r * (grossa ? 0.42 : 0.6), q.c); this.schizza(q, q.x, y + 0.02, q.z, [0, 1, 0], v)

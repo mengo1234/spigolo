@@ -23,3 +23,9 @@ Prove: `node prove/vernice-protetti.mjs` (bambini, scuola, maestri, reazioni), `
 Il segno «ha vernice addosso» è la casella 224 della riga delle ossa: la riga è diventata larga 225.
 
 Manca: auto, reti e vetri dei mezzi non si sporcano; il tempo della scheda grafica in Ultra con e senza non è misurato (solo il processore: 0,1-0,3 ms di media) e nemmeno quanto allunga la prima compilazione dei vestiti (ne parla anche fluido-45); nel gioco intero non è ancora stata vista; la mano e il grilletto veri.
+
+## Agganci fatti (29 dicembre, sera)
+- `armi.getto` (cadute, ramo spigolo-armi-mano) → `azione.vernice.getto(q)`; null spegne. Finché quel ramo non è su main nel gioco non spara nessuno.
+- Suoni (già su main): getto, spiaccica su neve, legno, giacca e maschera. Non ancora ascoltati in partita.
+- Granata (oggetti): `granate.vernice({ x, y, z, vx, vz, colore, raggio })`, la imposta azione.js. Tinta più vicina al colore dato. Prove dei protetti comprese.
+- Limite di peso: 2 ms in Ultra (Fabio, dalla regia). Scheda grafica ancora da misurare.
