@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {arrotondaLabbra} from '../src/labbra.js'
+import {arrotondaLabbra} from '../src/bordo-labbra.js'
 import {conBocca,MOSSE} from '../src/volti.js'
 globalThis.ProgressEvent ??= class {}
 globalThis.self ??= globalThis
@@ -20,8 +20,8 @@ for (const base of ['tu','maestro']) {
   const n=orig.attributes.position.count, facce=orig.index.count
   orig.morphAttributes.position=[]
   arrotondaLabbra(orig)
-  assert.equal(orig.attributes.position.count,n+97)
-  assert.equal(orig.index.count,facce+112*3)
+  assert.equal(orig.attributes.position.count,n+193)
+  assert.equal(orig.index.count,facce+208*3)
   conBocca({atleta:{gruppo:scene}},base)
   const g=head.geometry,{position:P,uv:U}=g.attributes,T=g.morphAttributes.position[MOSSE.palpebre],I=g.index.array
 

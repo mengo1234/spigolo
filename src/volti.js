@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { raccordaCommissure } from './commissure.js'
-import { arrotondaLabbra } from './labbra.js'
+import { arrotondaLabbra } from './bordo-labbra.js'
 import { chiusuraPalpebre } from './palpebre.js'
 import { profiloViso } from './profilo-viso.js'
 import { arcate } from './arcate.js'
