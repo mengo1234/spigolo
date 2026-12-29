@@ -6,11 +6,13 @@
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-const DA_RIVEDERE = ['stubn', 'latifoglia', 'terrazza'] // senza nomi si rifanno questi; «tutti» li fa tutti
+import { spawnSync } from 'node:child_process'
+const DA_RIVEDERE = ['latifoglia', 'rive'] // senza nomi si rifanno questi; «tutti» li fa tutti
 const [versione, ...nomi_] = process.argv.slice(2), E = process.env, scelti = nomi_.includes('tutti') ? [] : nomi_.length ? nomi_ : DA_RIVEDERE
 if (!['prima', 'dopo'].includes(versione)) { console.error('Uso: node prove/spigolo-codex-piccoli.mjs prima|dopo [pezzo …]'); process.exit(2) }
 const DOVE = join(E.USCITE ?? 'prove/uscite/spigolo', 'codex-piccoli-' + versione), L = +(E.L ?? 1280), A = +(E.A ?? 800)
 mkdirSync(DOVE, { recursive: true })
+if (!nomi_.length) spawnSync(process.execPath, ['prove/spigolo-codex-alberi.mjs', versione], { stdio: 'inherit', timeout: 280000, env: { ...E, SOLO: 'latifoglia,larice', USCITE: DOVE } }) // prima la latifoglia da sola sul banco
 
 /** Gira nella pagina: prepara gli attrezzi comuni e il catalogo dei pezzi. */
 async function catalogo() {
@@ -180,7 +182,9 @@ async function catalogo() {
     for (const lungo of [42, 22, 10]) for (const [x, z, h, s] of L) { if (!buono(h, s)) continue; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, dx = Math.sin(a), dz = Math.cos(a); if (L.some(([u, v]) => { const t = (u - x) * dx + (v - z) * dz; return t > 1 && t < lungo && Math.abs((u - x) * dz - (v - z) * dx) < 2.2 })) continue; if ([8, 20, 40].every((d) => d > lungo || Math.abs(M.altezza(x + dx * d, z + dz * d) - M.altezza(x, z)) < d * .5)) return { x, z, h, a } } }
     throw Error('nessun albero con la vista libera: ' + L.length + ' vivi, ' + L.filter((q) => buono(q[2], q[3])).length + ' giusti')
   }
-  T.latifoglia = async () => { const { x, z, h, a } = await alberi(-687, -626, (h, s) => s === 3 && h > 5), y = M.altezza(x, z), P = (d) => [x + Math.sin(a) * d, z + Math.cos(a) * d]; return [[40, 'lontano'], [20, '20m'], [8, '8m']].map(([d, n]) => ({ n, occhio: terra(...P(d)), mira: [x, y + h * .46, z], fov: d > 30 ? 34 : 62 })).concat([[2, '2m'], [.75, '50cm']].map(([d, n]) => ({ n, occhio: terra(...P(d)), mira: [x, y + 1.9, z], fov: 60, near: .03 }))) }
+  T.latifoglia = async () => { const { x, z, h, a } = await alberi(-687, -626, (h, s) => s === 3 && h > 5), y = M.altezza(x, z), P = (d) => [x + Math.sin(a) * d, z + Math.cos(a) * d]; return [[40, 'lontano'], [20, '20m'], [8, '8m']].map(([d, n]) => ({ n, occhio: terra(...P(d)), mira: [x, y + h * .46, z], fov: d > 30 ? 34 : 62 })).concat([[2, '2m'], [.75, '50cm']].map(([d, n]) => ({ n, occhio: terra(...P(d)), mira: [x, y + 1.9, z], fov: 60, near: .03 })), [{ n: 'da-sotto', occhio: terra(...P(2.6), 1.6), mira: [x, y + h * .62, z], fov: 74, near: .03 }]) }
+  // gli ontani lungo il torrente e gli alberi soli in paese
+  T.rive = async () => { await vai(290, -1352); return [['torrente', [268, -1372], [300, -1345], 3], ['passerella', [232, -1378], [250, -1354], 3], ['soli', [318, -1376], [312, -1396], 3], ['prato', [166, -1476], [158, -1500], 4], ['rio', [140, -1290], [100, -1288], 3]].map(([n, o, m, su]) => ({ n, occhio: terra(...o), mira: terra(...m, su), fov: 56 })) }
   T.radici = async () => { const { x, z, a } = await alberi(-445, -437, (h, s) => s !== 3 && h > 12), y = M.altezza(x, z), P = (d, g) => [x + Math.sin(a + g) * d, z + Math.cos(a + g) * d]; return [[12, 0, 'lontano', 1.7, 40], [2.4, 0, '2m', 1.4, 50], [.95, 0, '50cm', .6, 60], [2.4, 1.2, '2m-girando', 1.4, 50], [2.4, 2.4, '2m-dietro', 1.4, 50]].map(([d, g, n, su, fov]) => ({ n, occhio: terra(...P(d, g), su), mira: [x, y + (d > 5 ? 2 : .25), z], fov, near: .03 })) }
   T.casette = async () => {
     const V = X.giochi.percorsi.lista.find((v) => v.id === 'gnomi'), viste = []; V.gruppo.visible = true

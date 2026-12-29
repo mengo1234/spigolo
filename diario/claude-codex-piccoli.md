@@ -27,6 +27,10 @@ Codex ha finito i crediti. Questo ramo raccoglie i suoi lavori piccoli e indipen
 
 In `src/cappelli-festa.js` Codex aveva lasciato una «à» scritta in un altro formato. Le prove Node passavano, ma il gioco non si costruiva più. Un solo carattere, ora a posto.
 
+Chi soccorre in ginocchio chiamava aiuto con la faccia verso terra. Il busto resta chino, perché la mano deve restare sul petto del ferito, ma adesso alza la testa e si vede in viso mentre grida.
+
+Due prove della terrazza contavano sui vecchi turni di parola, uguali per tutti. Main nel frattempo li ha resi vari: ho aggiornato le prove, non il gioco.
+
 ## Lasciati fuori
 
 - Il pantalone di mondo-modelli e tutto mondo-gomiti: la catena dei corpi ha una versione più nuova degli stessi file.
@@ -36,4 +40,20 @@ In `src/cappelli-festa.js` Codex aveva lasciato una «à» scritta in un altro f
 
 ## Come si guardano
 
-`node prove/spigolo-codex-piccoli.mjs prima|dopo [pezzo …]` fotografa ogni pezzo da lontano, a 2 m e a 50 cm, con lo stesso posto e la stessa luce. Sui Mac: `giro-mac.sh codex-piccoli confronto`.
+`node prove/spigolo-codex-piccoli.mjs prima|dopo [tutti | pezzo …]` fotografa ogni pezzo da lontano, a 2 m e a 50 cm, con lo stesso posto e la stessa luce. Sui Mac: `giro-mac.sh codex-piccoli confronto`.
+
+## Visto in partita sui Mac
+
+Due giri, prima e dopo, con foto guardate una per una. Giro 52506414557 per tutti i pezzi, giro 52515551377 per padiglione, latifoglie e terrazza. Nessun errore nella pagina e nessuna foto nera.
+
+- Si nota subito: fermata, campanile, abbaini, casette, padiglione, mano del DJ sul vinile, caschetto.
+- Si nota poco: aquila, lupo, pompon, colbacchi, mani, scarponi, ciglio, pedana, latifoglia. La forma è a posto ma la differenza è piccola.
+- Non si distingue dalle foto ferme: il salto a fine ciclo della nevicata e la brina sul piede dei tronchi. Lì valgono le prove Node.
+
+## Difetti piccoli rimasti
+
+- Casetta Stella: i gradini sono quasi neri e la neve accanto finisce con un taglio dritto.
+- Padiglione: sul fronte del banco c'è una macchia di legno di un altro colore, con bordi a triangolo. C'era già prima.
+- Mano nuda sul bastone: il mignolo entra nel manico di quasi 5 mm. C'era già prima, non si vede col guanto.
+- La latifoglia si vede libera solo da 8 m: da 20 e 40 m la coprono altri alberi.
+- Non ho visto i movimenti in un filmato, solo istanti fermi.
