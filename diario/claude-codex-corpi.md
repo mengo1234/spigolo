@@ -61,3 +61,12 @@ Rosse anche senza le mie modifiche: cappucci-giacca, panca-calzoni (i calzoni en
 - Segno scuro fra spalla e collo a braccia dritte in alto; bordo alto della fascia che sporge dalla fronte; corporature ancora poco diverse fra loro; manica a sbuffo che pende larga a braccia alzate (anche prima).
 - In curva la gamba interna esce di lato dallo scarpone: 20-29 gradi, fino a 45 in conduzione. La correzione della posa è pronta e va su main a parte, dopo la giacca e il petto.
 - Le figure nuove sono state viste nello studio, non ancora in partita.
+
+## Gamba interna in curva e prove del bacino
+
+- In curva il ginocchio interno ora entra nella curva insieme all'altro: la tibia resta dentro lo scarpone. Lo storto alla caviglia scende da 44,9 a 29,5 gradi al massimo. Visto nello studio, non in partita. Voto della regia: 8. Su main con `d389132f`.
+- Berretti: 8. La fascia resta 7: sulla fronte il bordo alto sta staccato. È un ritocco piccolo, da fare quando si riapre `src/berretti.js`.
+- Le prove `mondo-bacino-curva` e `mondo-bacino-43` erano rosse da `b1d10a74` («Chi scia sta più dritto»): confrontavano i pantaloni di prima e di adesso su pose che quel commit ha cambiato. Con le pose di allora passavano ancora.
+- Adesso il confronto fra pantaloni si fa sulle pose di allora, scritte dentro la prova. I limiti assoluti si misurano sulle pose di oggi. Nessuna soglia è cambiata.
+- `mondo-bacino-curva` è verde. `mondo-bacino-43` resta rossa apposta per un solo punto: nella posa di oggi, a metà del passaggio (fotogramma 90), il solco fra le cosce è profondo 9,14 mm e il limite è 10. Era 9,14 anche coi pantaloni di prima, quindi dipende dalla posa.
+- Che cosa si vede: ho disegnato i due casi da dietro, senza luci vere. Nel solco non si nota differenza. Nella posa di oggi c'è una scheggia di stoffa grande pochi millimetri sul fianco sinistro, sotto il bordo del bacino: da guardare quando si riaprono i pantaloni, che sono della chat delle tute.

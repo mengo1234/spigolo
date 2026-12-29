@@ -105,9 +105,9 @@ Triangoli (lontano, medio, vicino):
 
 | Casa | Prima | Adesso |
 |---|---|---|
-| Stella | 2628 / 7334 / 11277 | 2524 / 8948 / 15879 |
-| Luna | 2718 / 7386 / 11267 | 2614 / 8810 / 15205 |
-| Abete | 2569 / 7119 / 10930 | 2465 / 8505 / 14764 |
+| Stella | 2628 / 7334 / 11277 | 2548 / 8988 / 15943 |
+| Luna | 2718 / 7386 / 11267 | 2638 / 8850 / 15269 |
+| Abete | 2569 / 7119 / 10930 | 2489 / 8545 / 14828 |
 
 Disegni: due per casa con l'ombra, come prima. Per questo ho alzato i limiti nelle prove `gnomi` e `mondo-casetta`: medio da 8000 a 9000, vicino da 12000 a 16000; il lontano resta sotto 3000.
 
@@ -123,6 +123,7 @@ Tempo sui Mac, stessa pagina, casa Stella a 2 m con e senza, cinque volte a test
 | 52573499665 | vecchia | 40,9 ms | 42,9 ms |
 | 52573499665 | nuova, coi ritocchi | 44,9 ms | 46,4 ms |
 | 52575852087 | nuova, coi ritocchi e la neve a valle | 51,2 ms | 50,4 ms |
+| 52583557648 | nuova, con lo spiazzo di Abete | 49,6 ms | 50,1 ms |
 
 La differenza cambia segno da un giro all'altro: il costo della casa sta dentro il rumore della misura, che è di qualche millisecondo. Un costo piccolo non si può escludere.
 
@@ -139,6 +140,20 @@ Casa Luna sta sul pendio: a valle la neve ai lati dei gradini restava per aria c
 - Padiglione: sul fronte del banco c'è una macchia di legno di un altro colore, con bordi a triangolo. C'era già prima.
 - Mano nuda sul bastone: il mignolo entra nel manico di quasi 5 mm. C'era già prima, non si vede col guanto.
 - La latifoglia fra 30 e 60 m ha i rametti un po' più grossi che da vicino.
-- Casa Luna: a valle, guardando i gradini dall'alto, fra la neve di sinistra e la base resta una fessura stretta.
 - Casette: di notte i vetri della lanterna sono quasi bianchi, la fiamma si distingue poco.
-- Casetta Abete: nella foto a 2 m c'è una conca davanti alla porta. C'era già: è la camera che taglia un dosso di neve.
+
+## Lo spiazzo davanti ad Abete
+
+- Davanti alla porta c'era un albero di 26 metri, messo lì dal rilievo laser. Il dosso di neve ai suoi piedi copriva i gradini. La lama di neve e la conca aperta venivano da lì: prima avevo scritto che era la camera, e avevo sbagliato.
+- Ora quell'albero non si pianta, la neve davanti è spianata e la casa è appoggiata poco sopra. Il sentiero degli gnomi è rimasto com'era.
+- Chiusa la fessura di Luna fra la neve di sinistra e la base.
+- Visto in partita, giro Mac 52583557648: Abete da lontano, a 2 m, da sotto, dai gradini e all'imbrunire; Luna dai gradini. Nessun errore di pagina.
+- Prova: `node prove/casetta-spiazzo.mjs`.
+- Resta: altri due alberi del rilievo cadono davanti alla porta di Stella e dentro la pianta di Luna. Non li ho toccati.
+
+## Alberi dentro le case e davanti alle porte
+
+- Il rilievo laser metteva un albero di 10,6 m davanti alla porta di Stella e uno di 9,7 m dentro la Luna. Ora non si piantano. I dati del laser non sono cambiati.
+- La regola vale per tutti (`src/pianta-libera.js`): nessuna pianta entro 30 cm dai muri, né nei cinque metri davanti a una porta. Vale per alberi, alberelli, cespugli e tronchi a terra.
+- Contate prima di toglierle, su tutto il mondo: 298 muri, 287 porte, 287.802 piante. Le uniche due di troppo erano quelle. Dopo ne restano 287.800: non è sparito altro.
+- `prove/alberi-case.mjs` usa i muri e le porte montati davvero, in paese, ai rifugi e alle stazioni. Con `--senza` conta che cosa succede senza la regola.

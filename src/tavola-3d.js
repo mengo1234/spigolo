@@ -9,6 +9,8 @@ import { materiaAttrezzi } from './attrezzi-materia.js'
 import { TAVOLE, formaTavola } from './attrezzi-grafiche.js'
 import { CAVIGLIA_TAVOLA, foglioScarpone } from './scarponi.js'
 import { SOTTOPIEDE, attaccoTavola, geometriaAttrezzo } from './attacchi.js'
+import { perScheda } from './neve-attrezzi.js'
+import { Manto } from './neve-manto.js'
 import { Scarpa, caratteri, flessione, prendiFoglio, segueNeve } from './attrezzatura.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), R = Math.PI / 180, v0 = V(), q0 = new THREE.Quaternion(), DRITTO = V(0, 1, -0.2).normalize()
@@ -21,9 +23,10 @@ const FORME = new Map(), una = (k, f) => { if (!FORME.has(k)) FORME.set(k, f());
 export class Tavola {
   constructor(tu) {
     this.tu = tu; tu.tavola3d = this; const g = this.gruppo = new THREE.Group(), bianco = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); bianco.needsUpdate = true
-    this.mat = materiaAttrezzi(bianco); this.matS = materiaAttrezzi(bianco, { scritte: true }); const maglia = () => { const m = new THREE.Mesh(new THREE.BufferGeometry(), this.mat); m.castShadow = m.receiveShadow = true; m.visible = false; m.userData.fatto = true; g.add(m); return m }
-    this.lama = maglia(); this.lama.frustumCulled = false; this.lama.morphTargetInfluences = [0, 0, 0]; this.attacchi = [maglia(), maglia()]
-    this.scarponi = [0, 1].map((i) => new Scarpa(i ? 1 : -1, this.matS, true))
+    this.mat = materiaAttrezzi(bianco, { pezzo: 3 }); this.matsA = [0, 1].map((i) => materiaAttrezzi(bianco, { pezzo: 4, piede: i })); this.matsS = [0, 1].map((i) => materiaAttrezzi(bianco, { scritte: true, pezzo: 5, piede: i })); [this.matS] = this.matsS
+    for (const m of [...this.matsA, ...this.matsS]) for (const k of ['uZone', 'uStatoN']) m.userData.U[k] = this.mat.userData.U[k]; const maglia = (q = this.mat) => { const m = new THREE.Mesh(new THREE.BufferGeometry(), q); m.castShadow = m.receiveShadow = true; m.visible = false; m.userData.fatto = true; g.add(m); return m }
+    this.lama = maglia(); this.lama.frustumCulled = false; this.lama.morphTargetInfluences = [0, 0, 0]; this.attacchi = this.matsA.map(maglia); this.manto = new Manto(this.lama, -1)
+    this.scarponi = [0, 1].map((i) => new Scarpa(i ? 1 : -1, this.matsS[i], true))
     this.addosso = false; this.livello = tu.fine ?? 0; this.id = 't-cresta'; this.idS = 'm-duna'; this.misure(); caratteri.then(() => { this.pronta = true; this.monta() })
   }
   /** La forma scelta: F le misure, sopra la quota della suola, mezza e larga per la scia. */
@@ -33,14 +36,14 @@ export class Tavola {
   monta() {
     if (!this.pronta) return; const { id, idS, livello: l } = this, k = `${id},${l}`, D = TAVOLE[id]
     if (this.quale !== k) {
-      this.quale = k; this.foglio = prendiFoglio(id, l, this.foglio); this.mat.map = this.foglio.t; const L = this.lama, m = [...L.morphTargetInfluences]; L.geometry = una(k, () => geometriaAttrezzo(id, l)); L.updateMorphTargets(); L.morphTargetInfluences.splice(0, 3, ...m); L.visible = true
+      this.quale = k; this.foglio = prendiFoglio(id, l, this.foglio); for (const m of [this.mat, ...this.matsA]) m.map = this.foglio.t; this.manto.forma(k, this.F, true); const L = this.lama, m = [...L.morphTargetInfluences]; L.geometry = una(k, () => geometriaAttrezzo(id, l)); L.updateMorphTargets(); L.morphTargetInfluences.splice(0, 3, ...m); L.visible = true
       this.attacchi.forEach((a, i) => { const s = i ? 1 : -1; const m = a.morphTargetInfluences?.slice(); a.geometry = una(`${s},${k}`, () => attaccoTavola(s, l, D.c1, D.c2, this.F.alto < 0.01)); a.updateMorphTargets(); if (m) a.morphTargetInfluences.splice(0, 3, ...m); a.visible = true })
     }
     for (const s of this.scarponi) {
       s.forma(idS, l)
       s.maglia.geometry = gambaleAllacciato(s.maglia.geometry)
     }
-    this.matS.userData.U.uScritte.value = foglioScarpone(idS)
+    for (const m of this.matsS) m.userData.U.uScritte.value = foglioScarpone(idS)
   }
   /** Mette la tavola ai piedi (o rimette gli sci). */
   metti(si) {
@@ -58,7 +61,7 @@ export class Tavola {
     const G = gira ? { ...F, larghi: [...F.larghi].reverse(), tocca: [F.tocca[1], F.tocca[0]], avanti: F.dietro, dietro: F.avanti } : F, w = this.piega = flessione(G, T.curva ?? 0, T.galla ?? 0, T.scarico ?? 0, [0.13, 0.012]); if (gira) w.reverse(); w[gira ? 1 : 0] += 1.6 * (T.carica ?? 0)
     if (T.punta) w[gira ? 1 : 0] += 1.6 * T.punta // il nollie carica la punta
     m[0] = w[0]; m[1] = w[1]; m[2] = gira ? 0 : T.carica ?? 0
-    const [n, l, bagnato = 0] = this.tu.addosso ?? [0, 0]; this.mat.userData.U.uSciolta.value = this.matS.userData.U.uSciolta.value = bagnato; this.mat.userData.U.uNeve.value = 0.16 + 0.5 * Math.max(n, l, T.galla ?? 0); this.matS.userData.U.uNeve.value = 0.08 + 0.72 * Math.max(n, l, l > 0.15 ? 1 + 0.58 * Math.min(1, (l - 0.15) / 0.75) : 0)
+    { const N = this.tu.attrezzi?.nevi; if (N) { perScheda(N, this.mat.userData.U); this.manto.passo(N, this.livello < 2) } } // la neve è una sola: attrezzatura.js
     for (const i of [0, 1]) { this.attacchi[i].position.set(INDIETRO * Math.sin(T.gira[i]), this.dorso, T.z[i] + INDIETRO * Math.cos(T.gira[i])); if (this.attacchi[i].morphTargetInfluences) apriFasce(this.attacchi[i].morphTargetInfluences, T.aperti?.[i] ?? 0); this.attacchi[i].rotation.set(0, T.gira[i], 0) }
     const A = this.tu.atleta; let pieghe = 0
     for (const i of [0, 1]) { // il gambale morbido segue la tibia, e la caviglia fa le grinze
@@ -68,7 +71,7 @@ export class Tavola {
       if (this.addosso) appoggiaOrlo(A,i,P,this.scarponi[i])
       pieghe += limita(Math.atan2(-v0.z, v0.y) / 0.6, 0, 1) / 2
     }
-    this.matS.userData.U.uPieghe.value = 0.12 + 0.88 * pieghe
+    for (const m of this.matsS) m.userData.U.uPieghe.value = 0.12 + 0.88 * pieghe
   }
   /** Le gobbe sotto punta e coda. */
   terreno(mondo, vale) { if (this.piega) segueNeve(this.gruppo, this.F, this.piega, this.lama.morphTargetInfluences, mondo, vale, this.gira) }

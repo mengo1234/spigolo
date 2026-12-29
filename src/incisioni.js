@@ -43,7 +43,7 @@ export class Incisioni {
     if (this.fisse.has(nome)) return
     this.recenti.delete(nome)
     this.recenti.add(nome)
-    while (this.recenti.size > 4) {
+    while (this.recenti.size > (this.quanti ?? 4)) {
       const primo = this.recenti.values().next().value
       this.recenti.delete(primo)
       this.pronte.delete(primo)
