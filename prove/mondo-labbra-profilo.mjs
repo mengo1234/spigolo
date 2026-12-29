@@ -137,7 +137,7 @@ const tipi=['tu','maestro']
 if (!versione) {
   for(const tipo of tipi)misura(tipo,sequenza(tipo))
 } else {
-  assert(['secco','prima','dopo'].includes(versione))
+  assert(['secco','prima','canini','dopo'].includes(versione))
   const viste=[]
   for(const tipo of tipi) for(const posa of sequenza(tipo).pose) {
     const completa=['riposo','sorride-35','rilascio-35','m-1','u-1'].includes(posa.nome)
@@ -165,7 +165,7 @@ async function riprese(viste) {
         await pagina.evaluate(id=>studio.carica(id),vista.tipo)
         ultimo=vista.tipo
       }
-      const {dati,jpg}=await pagina.evaluate(async({nome,pesi,angolo})=>{
+      const {dati,jpg,png}=await pagina.evaluate(async({nome,pesi,angolo})=>{
         // Congela gli stessi pesi della prova CPU solo durante questa foto.
         const {VisoMio}=await import('/src/viso-mio.js')
         const passo=VisoMio.prototype.passo
@@ -175,10 +175,28 @@ async function riprese(viste) {
             for(const m of this.teste)m.morphTargetInfluences.splice(0,pesi.length,...pesi)
           }
           const dati=studio.disegna({parte:'bocca',luce:'interno',zoom:1,angolo,gesto:nome,frame:0})
-          return {dati,jpg:studio.foto()}
+          const canvas=document.querySelector('canvas')
+          // Conserva il centro senza compressione con perdita per distinguere aliasing e artefatti JPEG.
+          const ritaglio=document.createElement('canvas')
+          ritaglio.width=600
+          ritaglio.height=400
+          ritaglio.getContext('2d').drawImage(canvas,300,400,600,400,0,0,600,400)
+          return {dati,jpg:studio.foto(),png:ritaglio.toDataURL('image/png').split(',')[1]}
         } finally {VisoMio.prototype.passo=passo}
       },vista)
       assert.equal(dati.id,vista.tipo)
+      assert.equal(dati.angolo,vista.angolo)
+      assert.equal(dati.gesto,vista.nome)
+      assert.equal(dati.parte,'bocca')
+      assert.equal(dati.luce,'interno')
+      assert.equal(dati.frame,0)
+      for(const punto of [dati.mira,dati.camera]) {
+        assert.equal(punto.length,3)
+        assert(punto.every(Number.isFinite))
+      }
+      vista.camera=dati.camera
+      vista.mira=dati.mira
+      writeFileSync(dir+'/'+[vista.tipo,vista.nome,vista.angolo].join('-')+'.png',Buffer.from(png,'base64'))
       assert.deepEqual(dati.morfologia,vista.pesi)
       writeFileSync(dir+'/'+[vista.tipo,vista.nome,vista.angolo].join('-')+'.jpg',Buffer.from(jpg,'base64'))
     }
