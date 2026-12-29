@@ -12,7 +12,7 @@ const vivo = (p) => { try { process.kill(p, 0); return true } catch (e) { return
 let mio = false; const lascia = () => { if (mio) { mio = false; rmSync(T, { recursive: true, force: true }) } }; process.on('exit', lascia)
 const fine = Date.now() + (+process.env.ORE_ATTESA || Infinity) * 3600e3; let detto = 0
 for (;;) {
-  try { mkdirSync(T); mio = true; writeFileSync(join(T, 'chi.json'), JSON.stringify({ chi, pid: process.pid })) } catch (e) { if (e.code !== 'EEXIST') throw e }
+  try { mkdirSync(T); mio = true; writeFileSync(join(T, 'chi.json'), JSON.stringify({ chi, pid: process.pid })) } catch (e) { if (!['EEXIST', 'EPERM', 'EACCES', 'EBUSY'].includes(e.code)) throw e } // Windows dà EPERM se chi lo aveva lo sta lasciando proprio ora
   if (mio && freemem() >= SERVE) break
   const p = mio ? null : padrone(); let perche = mio ? `memoria libera ${(freemem() / 2 ** 30).toFixed(1)} GB, ne servono ${SERVE / 2 ** 30}` : `lo sta usando ${p?.chi ?? '?'}`
   if (p && !vivo(p.pid)) { const via = `${T}-vecchio-${process.pid}`; try { renameSync(T, via); rmSync(via, { recursive: true, force: true }) } catch {} continue } // chi l'aveva è morto senza lasciarlo

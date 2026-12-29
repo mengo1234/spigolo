@@ -6,6 +6,9 @@ import { iscrivi } from './breccia.js'
 import { nomeRifugio } from './insegne.js'
 import './luce.js'
 import { Cielo } from './cielo.js'
+import { ImpiantiVento } from './impianti-vento.js'
+import { CartelloVento } from './cartello-vento.js'
+import { aggiornaLed } from './led-vento.js'
 import { DietroIMonti } from './fuori-dal-campo.js'
 import { OmbreLontane } from './ombre-lontane.js'
 import { Suolo } from './suolo.js'
@@ -638,6 +641,7 @@ export class Aperto {
     if (passo > 14) { this.ultimo.set(x, 0, z); this.segni?.aggiorna(x, z); this.lontaniVia(x, z) }
     this.boschi.tocca(x, y, z, t); this.boschi.aggiorna(camera, t); this.mughi.aggiorna(x, z); this.mughi.folto = this.mughi.tocca(x, y, z, t)
     if (passo > 14) for (const m of this.cumuli) { const [a, b, r] = m.userData.centro; m.visible = Math.hypot(a - x, b - z) < 190 + r }
+    { const dt = Math.min(0.1, Math.max(0, t - (this.tVento ?? t))); this.tVento = t; (this.ventoImpianti ??= new ImpiantiVento(this)).passo(dt, this.cielo.fronte); if (this.ventoImpianti.led !== this.ventoImpianti.giri && aggiornaLed(this.r, this.impianti)) this.ventoImpianti.led = this.ventoImpianti.giri; for (const i of this.impianti) if (i.cartelloVento || i.vento.stato !== 'aperto') (i.cartelloVento ??= new CartelloVento(this, i)).passo(i.vento.stato, t, x, z) }
     this.funi.guarda(camera); this.aggiornaRifugi(x, z); this.muoviImpianti(x, z, t, y); this.segni?.muovi(x, y, z, t); this.barriere?.muovi(t); this.paese?.passa(t, x, z); this.paesaggio.aggiorna(x, z, t); this.contatti.aggiorna(x, z); this.colletti.aggiorna(x, z)
     this.campo.passo(camera); this.ombre.aggiorna(camera, x, y, z); this.suolo.aggiorna(x, z); this.rilievo.aggiorna()
   }
