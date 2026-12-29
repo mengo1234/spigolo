@@ -400,3 +400,89 @@ Il campione di ascolto `prove/ascolto/toni.mp3` è un estratto delle prese di To
 `prove/ascolto/toni-parlato.mp3` è la seconda lettura accelerata del 3% senza alzare l'intonazione. `prove/ascolto/toni-in-gioco.mp3` contiene le due battute del pacco `neve26-trama-0` con il testo originale, montate per frase e accelerate del 3%. Supertone, Supertonic 3, preset M3, Open RAIL-M.
 
 `public/voci/allegri26.ogg` e `public/voci/allegri26.m4a` contengono una risata, risate di gruppo, un grido di gioia della scuola sci e un'esultanza della folla adulta. Effetti non verbali originali di Spigolo generati con OpenAI Sound, senza registrazioni di persone reali. Uso e distribuzione secondo le [condizioni di OpenAI](https://openai.com/policies/terms-of-use/).
+
+## Strati continui della discesa
+
+Vento, neve, lamina, raschio, fresca e cassa della tavola sono generati al momento da `src/strati-discesa.js` con rumore matematico. Nessun campione e nessuna fonte esterna.
+
+Motori, elica, pale, spari, ruggito dello yeti, eventi della montagna e ronzio dei pali nascono allo stesso modo da `src/scoppi.js`, `src/guida-suoni.js`, `src/armi-suoni.js`, `src/ruggito.js` e `src/montagna-suoni.js`.
+
+## Musica che segue la partita
+
+`public/voci/colonna26-*` (aria, cetra, polso, tensione, corsa, fatta, persa) è musica originale di Spigolo: note scritte per il gioco e suoni calcolati da `strumenti/incidi-colonna.py`. Nessun campione, nessun brano esistente, nessun modello generativo.
+
+Fischio, accendino e sbuffo nascono da `src/fumo-suoni.js`, calcolati al momento: nessun campione.
+
+## Strumenti usati per provare le voci nuove
+
+- Voci: [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) di Supertone, versione `3cadd1ee`, licenza Open RAIL-M. I timbri sono miscele dei dieci di serie: nessuna registrazione e nessuna clonazione di persone.
+- Riascolto delle parole: [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (MIT) con il modello Whisper «small» di OpenAI (MIT).
+- Confronto fra i timbri: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0) con il modello CAM++ di [WeSpeaker](https://github.com/wenet-e2e/wespeaker) (codice Apache 2.0; modello CC BY 4.0, come i dati VoxCeleb su cui è addestrato).
+
+I modelli di riascolto e confronto servono solo a misurare: non sono nel gioco né nel repository.
+
+I file `voce-*` e `scena-*` in `prove/ascolto-audio` sono incisi con Supertonic 3 (Open RAIL-M) su macchine di GitHub.
+
+I file in `prove/ascolto-audio` servono solo al confronto: suoni generati dal codice del gioco e ritagli delle voci sintetiche elencate sopra.
+
+## Voci della storia
+
+Battute della storia incise su macchine di GitHub con [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) di Supertone, versione `3cadd1ee`, licenza Open RAIL-M. I timbri sono miscele originali dei dieci di serie (`strumenti/cast-timbri.json`): nessuna registrazione e nessuna clonazione di persone reali.
+
+- `public/voci/storia26-chiamata-0.ogg` e `public/voci/storia26-chiamata-0.m4a`
+- `public/voci/storia26-timbro-0.ogg` e `public/voci/storia26-timbro-0.m4a`
+- `public/voci/storia26-timbro-1.ogg` e `public/voci/storia26-timbro-1.m4a`
+- `public/voci/storia26-ronzio-0.ogg` e `public/voci/storia26-ronzio-0.m4a`
+- `public/voci/storia26-ronzio-1.ogg` e `public/voci/storia26-ronzio-1.m4a`
+- `public/voci/storia26-ronzio-2.ogg` e `public/voci/storia26-ronzio-2.m4a`
+- `public/voci/storia26-fianco-0.ogg` e `public/voci/storia26-fianco-0.m4a`
+- `public/voci/storia26-fianco-1.ogg` e `public/voci/storia26-fianco-1.m4a`
+- `public/voci/storia26-nastro-0.ogg` e `public/voci/storia26-nastro-0.m4a`
+- `public/voci/storia26-nastro-1.ogg` e `public/voci/storia26-nastro-1.m4a`
+- `public/voci/storia26-nastro-2.ogg` e `public/voci/storia26-nastro-2.m4a`
+- `public/voci/storia26-lama-0.ogg` e `public/voci/storia26-lama-0.m4a`
+- `public/voci/storia26-lama-1.ogg` e `public/voci/storia26-lama-1.m4a`
+- `public/voci/storia26-brodo-0.ogg` e `public/voci/storia26-brodo-0.m4a`
+- `public/voci/storia26-brodo-1.ogg` e `public/voci/storia26-brodo-1.m4a`
+- `public/voci/storia26-smarrito-0.ogg` e `public/voci/storia26-smarrito-0.m4a`
+- `public/voci/storia26-gatta-0.ogg` e `public/voci/storia26-gatta-0.m4a`
+- `public/voci/storia26-gatta-1.ogg` e `public/voci/storia26-gatta-1.m4a`
+- `public/voci/storia26-festa-0.ogg` e `public/voci/storia26-festa-0.m4a`
+- `public/voci/storia26-ombra-0.ogg` e `public/voci/storia26-ombra-0.m4a`
+- `public/voci/storia26-ombra-1.ogg` e `public/voci/storia26-ombra-1.m4a`
+- `public/voci/storia26-camoscio-0.ogg` e `public/voci/storia26-camoscio-0.m4a`
+- `public/voci/storia26-camoscio-1.ogg` e `public/voci/storia26-camoscio-1.m4a`
+- `public/voci/storia26-soccorso-0.ogg` e `public/voci/storia26-soccorso-0.m4a`
+- `public/voci/storia26-soccorso-1.ogg` e `public/voci/storia26-soccorso-1.m4a`
+- `public/voci/storia26-sciolina-0.ogg` e `public/voci/storia26-sciolina-0.m4a`
+- `public/voci/storia26-trucchi-0.ogg` e `public/voci/storia26-trucchi-0.m4a`
+- `public/voci/storia26-ladro-0.ogg` e `public/voci/storia26-ladro-0.m4a`
+- `public/voci/storia26-ladro-1.ogg` e `public/voci/storia26-ladro-1.m4a`
+- `public/voci/storia26-finale-0.ogg` e `public/voci/storia26-finale-0.m4a`
+- `public/voci/storia26-finale-1.ogg` e `public/voci/storia26-finale-1.m4a`
+- `public/voci/storia26-giacca-0.ogg` e `public/voci/storia26-giacca-0.m4a`
+- `public/voci/storia26-giacca-1.ogg` e `public/voci/storia26-giacca-1.m4a`
+- `public/voci/storia26-giacca-2.ogg` e `public/voci/storia26-giacca-2.m4a`
+- `public/voci/storia26-ufficio-0.ogg` e `public/voci/storia26-ufficio-0.m4a`
+- `public/voci/storia26-ufficio-1.ogg` e `public/voci/storia26-ufficio-1.m4a`
+- `public/voci/storia26-versante-0.ogg` e `public/voci/storia26-versante-0.m4a`
+- `public/voci/storia26-versante-1.ogg` e `public/voci/storia26-versante-1.m4a`
+- `public/voci/storia26-squadra-0.ogg` e `public/voci/storia26-squadra-0.m4a`
+- `public/voci/storia26-squadra-1.ogg` e `public/voci/storia26-squadra-1.m4a`
+- `public/voci/storia26-firma-0.ogg` e `public/voci/storia26-firma-0.m4a`
+- `public/voci/storia26-finaleoro-0.ogg` e `public/voci/storia26-finaleoro-0.m4a`
+- `public/voci/storia26-finalecorda-0.ogg` e `public/voci/storia26-finalecorda-0.m4a`
+- `public/voci/storia26-finalecorda-1.ogg` e `public/voci/storia26-finalecorda-1.m4a`
+- `public/voci/storia26-finaleconto-0.ogg` e `public/voci/storia26-finaleconto-0.m4a`
+- `public/voci/storia26-finalevenduto-0.ogg` e `public/voci/storia26-finalevenduto-0.m4a`
+- `public/voci/storia26-finalezero-0.ogg` e `public/voci/storia26-finalezero-0.m4a`
+- `public/voci/storia26-finalesette-0.ogg` e `public/voci/storia26-finalesette-0.m4a`
+- `public/voci/storia26-finaletutti-0.ogg` e `public/voci/storia26-finaletutti-0.m4a`
+- `public/voci/storia26-dopolastoria-0.ogg` e `public/voci/storia26-dopolastoria-0.m4a`
+- `public/voci/storia26-dopolastoria-1.ogg` e `public/voci/storia26-dopolastoria-1.m4a`
+
+## I luoghi (29 dicembre 2026)
+
+Fondi e segni dei luoghi: cresta, bosco, conca, paese, interno del rifugio, stazione degli impianti, uccelli, rami, neve che cade, campana, cane, bandiera, fune e porta. **Tutti originali**, calcolati da `strumenti/incidi-luoghi.py` (rumori filtrati, modi risonanti, frequenze modulate): nessuna registrazione altrui, nessun campione scaricato. Il brusio della gente nel rifugio e in paese è fatto con le battute dei tavoli già presenti nel gioco (sintesi Supertonic 3, licenza e fonte sopra), sovrapposte e in gran parte rovesciate; non contiene le voci della storia né persone reali.
+
+- `public/voci/luoghi26-cresta`, `-bosco`, `-conca`, `-paese`, `-stube`, `-stazione`, `-segni`, ognuno in `.ogg` e `.m4a`
