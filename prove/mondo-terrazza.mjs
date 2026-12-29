@@ -193,6 +193,25 @@ function confronta(a,b) {
   return scarto
 }
 
+// Condivisa con la sonda degli oggetti per tutte le angolazioni.
+function verificaFoto(copione,p,nome,dati,foto) {
+  assert.ok(foto.length>5000 && foto[0]===255 && foto[1]===216)
+  assert.ok(dati.camera.length===32 && dati.camera.every(Number.isFinite),'Matrice camera non valida')
+  if(copione && p.tema==='soccorre') {
+    assert.equal(Object.keys(dati.punti).length,4)
+    console.log('Palmi e piedi in pixel, profondità normalizzata',dati.punti)
+    for(const [k,[x,y,z]] of Object.entries(dati.punti)) {
+      assert.ok([x,y,z].every(Number.isFinite),k)
+      if(p.ripresa) assert.ok(x>0 && x<1600 && y>0 && y<900 && Math.abs(z)<1,k+' fuori quadro')
+    }
+  }
+  assert.ok(dati.maglie.some(m=>m.inviata),'Nessuna maglia del gruppo inviata alla camera')
+  const righe=dati.maglie.filter(m=>m.inviata).flatMap(m=>Object.entries(m.righe))
+  console.log(nome,'conflitti',dati.conflitti,'aggiunte',dati.aggiunte,
+    'righe non finite',[...new Set(righe.filter(([,a])=>a.nonFiniti.length).map(([y])=>y))],
+    'via sotto 0.74 o invalida',righe.filter(([,a])=>a.via===null || a.via<.74).map(([y])=>y))
+}
+
 const E=process.env, versione=process.argv[2]??'dopo'
 assert.ok(['prima','dopo'].includes(versione))
 if(process.argv.includes('--secco')) {
@@ -262,23 +281,10 @@ try {
         if(!x.foto) continue
         const {jpg,...dati}=risultato
         const foto=Buffer.from(jpg,'base64')
-        assert.ok(foto.length>5000 && foto[0]===255 && foto[1]===216)
         const nome=out+versione+'-terrazza-'+p.tema+(p.ripresa?'-'+p.ripresa.nome:'')+'-'+modo+'-120'
+        verificaFoto(copione,p,nome,dati,foto)
         writeFileSync(nome+'.jpg',foto)
         writeFileSync(nome+'.json',JSON.stringify({vista:viste[i],...dati},null,2))
-        if(copione && p.tema==='soccorre') {
-          assert.equal(Object.keys(dati.punti).length,4)
-          console.log('Palmi e piedi in pixel, profondità normalizzata',dati.punti)
-          for(const [k,[x,y,z]] of Object.entries(dati.punti)) {
-            assert.ok([x,y,z].every(Number.isFinite),k)
-            if(p.ripresa) assert.ok(x>0 && x<1600 && y>0 && y<900 && Math.abs(z)<1,k+' fuori quadro')
-          }
-        }
-        assert.ok(dati.maglie.some(m=>m.inviata),'Nessuna maglia del gruppo inviata alla camera')
-        const righe=dati.maglie.filter(m=>m.inviata).flatMap(m=>Object.entries(m.righe))
-        console.log(nome,'conflitti',dati.conflitti,'aggiunte',dati.aggiunte,
-          'righe non finite',[...new Set(righe.filter(([,a])=>a.nonFiniti.length).map(([y])=>y))],
-          'via sotto 0.74 o invalida',righe.filter(([,a])=>a.via===null || a.via<.74).map(([y])=>y))
         if(copione) riferimenti[p.tema]=dati
         else console.log('Scarto camera',confronta(riferimenti[p.tema],dati))
       }

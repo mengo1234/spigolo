@@ -141,6 +141,7 @@ async function locale(){
     assert.equal(dati.camere[0].scarto,0)
     const righe=riassumi(dati)
     assert.equal(righe.length,3)
+    assert.equal(tabella([{nome:'cpu',righe}]).trim().split('\n').length,4)
     for(const q of righe){
       assert(q.matrici && q.visibili && q.visto)
       assert.equal(q.richieste,q.parti)
@@ -264,8 +265,9 @@ function banco(){
   }
   const corpo=parte('const testo =','const E=process.env').replaceAll('import.meta.url','url')
   const api=Function('readFileSync','assert','url',corpo+
-    '\nreturn {prepara,posiziona,piani,osserva,controllo,passo,sequenza,confronta}')(readFileSync,assert,url)
+    '\nreturn {prepara,posiziona,piani,osserva,controllo,passo,sequenza,confronta,verificaFoto}')(readFileSync,assert,url)
   const avvio=parte('page.setDefaultTimeout(', 'for(const [i,p] of piani.entries())')
+  assert(avvio.includes('window.unPasso(window.__s.S.R.extra.festa.prima)'), 'Ancoraggio festa mancante')
   const avvia=Function('return async function(page,E,OROLOGIO,posiziona,osserva,copione,prepara){'+avvio+'}')()
   for(const f of [api.osserva,api.prepara,api.passo,api.posiziona,api.controllo,installa])
     Function('return ('+f.toString()+')')()
@@ -283,17 +285,49 @@ function riassumi(d){
     const eventi=parti.flatMap(p=>p.eventi.filter(e=>e.principale&&!e.miniature))
     const inviate=parti.filter(p=>p.eventi.some(e=>e.principale&&!e.miniature&&e.chiamate>0)).length
     const rinvii=eventi.filter(e=>e.chiamate===0&&(e.vede===false||e.suoTurno===false)).length
-    righe.push({seme:q.seme,tipo:q.tipo,parti:parti.length,inviate,rinvii,
+    righe.push({seme:q.seme,tipo:q.tipo,lato:q.lato,banda:q.banda,
+      centroInQuadro:parti.some(p=>p.finita && Math.abs(p.det)>1e-8 &&
+        p.ndc.every(v=>Number.isFinite(v) && Math.abs(v)<=1)),
+      parti:parti.length,inviate,rinvii,
       richieste:eventi.length,attesa:q.inAttesa,visto:q.visto,
-      matrici:parti.every(p=>p.finita&&Math.abs(p.det)>1e-8),
-      visibili:parti.every(p=>p.inScena&&p.catena.every(a=>a[1])&&p.livelli&&p.count>0&&
+      matrici:parti.length>0 && parti.every(p=>p.finita&&Math.abs(p.det)>1e-8),
+      visibili:parti.length>0 && parti.every(p=>p.inScena&&p.catena.every(a=>a[1])&&p.livelli&&p.count>0&&
         p.materiale.visibile&&p.materiale.opacita>0&&p.materiale.colore)})
   }
   return righe
 }
+
+// L'invio è della maglia condivisa, il centro è quello dell'istanza.
+// Nessuno dei due segnali certifica la copertura dei pixel.
+function tabella(indice){
+  const colonne=['seme','tipo','lato','banda','visto','matrici','visibili','centroInQuadro',
+    'parti','richieste','inviate','rinvii','attesa']
+  const righe=[['campione',...colonne]]
+  for(const {nome,righe:oggetti} of indice)for(const o of oggetti)
+    if(tipi.includes(o.tipo))righe.push([nome,...colonne.map(k=>o[k])])
+  return righe.map(r=>r.join('\t')).join('\n')+'\n'
+}
+const misuraPasso=x=>x.foto || x.t>=0 && [0,30,60,90,150,180,240,330].includes(Math.round(x.t*30))
+const nomePasso=(modo,p,x)=>[modo,p.tema,p.ora,Math.round(x.t*30)].join('-')
+function secco(B){
+  const nomi=new Set(), foto=[]
+  for(const modo of ['copione','scena'])for(const p of B.piani)for(const x of B.sequenza(p)){
+    if(!misuraPasso(x))continue
+    const nome=nomePasso(modo,p,x)
+    assert(!nomi.has(nome),nome)
+    nomi.add(nome)
+    if(x.foto)foto.push(nome)
+  }
+  assert.equal(nomi.size,34)
+  assert.equal(foto.length,4)
+  assert.equal(B.piani[2].ripresa?.nome ?? 'originale',process.env.SOCCORSO || 'originale')
+  console.log(process.env.SOCCORSO,nomi.size,'campioni',foto)
+}
+
 async function mac(B,porta,out){
   assert(process.env.CHROME && /^\d+$/.test(porta) && out,'--mac PORTA CARTELLA_NUOVA con CHROME')
   mkdirSync(out)
+  const salva=(nome,dati)=>writeFileSync(join(out,nome),dati,{flag:'wx'})
   const {default:puppeteer}=await import('puppeteer-core')
   const browser=await puppeteer.launch({executablePath:process.env.CHROME,headless:true,protocolTimeout:600000,
     args:['--enable-gpu','--ignore-gpu-blocklist','--use-angle='+(process.env.ANGOLO||'metal'),'--autoplay-policy=no-user-gesture-required']})
@@ -310,26 +344,26 @@ async function mac(B,porta,out){
         if(copione)viste[i]=await page.evaluate(p=>window.inizia(p),p)
         else await page.evaluate(B.controllo,viste[i],p.ora)
         for(const x of B.sequenza(p)){
-          const misura=x.foto || x.t>=0 && [0,30,60,90,150,180,240,330].includes(Math.round(x.t*30))
+          const misura=misuraPasso(x)
           const esito=await page.evaluate(misura?B.misura:B.passo,{copione,...x})
           if(x.t<0)await new Promise(r=>setTimeout(r,35))
           if(!misura)continue
           const {foto,d}=esito
-          const nome=[modo,p.tema,p.ora,Math.round(x.t*30)].join('-')
+          const nome=nomePasso(modo,p,x)
           const righe=riassumi(d)
-          assert(righe.some(q=>q.tipo==='vassoio')&&righe.some(q=>q.tipo==='forchetta'))
+          salva(nome+'.json',JSON.stringify({vista:viste[i],...d},null,2))
+          for(const tipo of tipi)assert(righe.some(q=>q.tipo===tipo),nome+' senza '+tipo)
           indice.push({nome,camere:d.camere.map(c=>c.scarto),fila:d.fila,corso:d.corso,righe})
-          writeFileSync(join(out,nome+'.json'),JSON.stringify({vista:viste[i],...d},null,2))
-          writeFileSync(join(out,'indice.json'),JSON.stringify(indice,null,2))
           if(x.foto){
             const {jpg,...dati}=foto
-            writeFileSync(join(out,nome+'.jpg'),Buffer.from(jpg,'base64'))
-            writeFileSync(join(out,nome+'-corpi.json'),JSON.stringify(dati))
+            const jpeg=Buffer.from(jpg,'base64')
+            salva(nome+'.jpg',jpeg)
+            salva(nome+'-corpi.json',JSON.stringify({vista:viste[i],...dati}))
+            B.verificaFoto(copione,p,nome,dati,jpeg)
             assert.deepEqual(dati.camera,d.finale)
             assert(d.camere.length,'Passo della folla non osservato')
-            assert(dati.maglie.some(m=>m.inviata))
             if(copione)riferimenti[p.tema]=dati
-            else B.confronta(riferimenti[p.tema],dati)
+            else console.log('Scarto camera',B.confronta(riferimenti[p.tema],dati))
             console.log(nome,'scarti camera',d.camere.map(c=>c.scarto),'fila',d.fila,'in corso',d.corso)
             console.table(righe.filter(q=>[10158,10192,10396].includes(q.seme)))
           }
@@ -338,12 +372,19 @@ async function mac(B,porta,out){
       }
       await ctx.close()
     }
-  }finally{await browser.close()}
+    assert.equal(indice.length,34)
+  }finally{
+    try{
+      salva('indice.json',JSON.stringify(indice,null,2))
+      salva('visibilita.tsv',tabella(indice))
+    }finally{await browser.close()}
+  }
 }
 
 const B=banco()
 const [modo,porta,out]=process.argv.slice(2)
-if(modo==='--mac')await mac(B,porta,out)
+if(modo==='--secco')secco(B)
+else if(modo==='--mac')await mac(B,porta,out)
 else{
   assert(!modo||modo==='--originali','Usare --originali CARTELLA oppure --mac PORTA CARTELLA_NUOVA')
   if(modo)originali(porta)
