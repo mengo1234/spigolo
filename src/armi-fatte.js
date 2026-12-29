@@ -3,6 +3,7 @@
 import * as THREE from 'three'
 import { Banco, caso, targa } from './banco.js'
 import { sostanza, tipografia } from './sostanze.js'
+import { rovinata } from './superfici-armi.js'
 
 const PI = Math.PI, PI2 = PI * 2, T = (k, w, h, f) => tipografia().zona(k, w, h, f), F = (n, p = 800) => `${p} ${n}px system-ui, "Segoe UI", sans-serif`
 /** Un nastro con il suo spessore lungo una curva: p(t) → [punto, fuori, di traverso]; largo(t), spesso. */
@@ -140,9 +141,10 @@ export function accecante(B, parte = 'corpo') {
 /** L'incendiaria: fiasca panciuta di lamiera sottile con la saldatura a vista, collo stretto, tappo a sfregamento, laccio di cuoio e la fiamma stampigliata a mano. */
 export function incendiaria(B, parte = 'corpo') {
   if (parte === 'corpo') {
-    const pancia = [[-0.56, 0.0], [-0.56, 0.17], [-0.535, 0.205], [-0.46, 0.262], [-0.33, 0.322], [-0.17, 0.352], [0.0, 0.340], [0.13, 0.292], [0.24, 0.222], [0.33, 0.158], [0.41, 0.122], [0.50, 0.112]], n = pancia.length - 1
-    B.con('#a3301b', 'vernice', 0.05).griglia(72, 40, (u, v) => { const g = u * PI2, i = Math.min(n - 1, Math.floor(v * n)), k = v * n - i, y = pancia[i][0] + (pancia[i + 1][0] - pancia[i][0]) * k, r = pancia[i][1] + (pancia[i + 1][1] - pancia[i][1]) * k, m = 0.0045 * Math.sin(g * 7 + y * 21) * Math.sin(y * 33 + g * 3) - 0.020 * Math.exp(-(((g - 4.1) / 0.30) ** 2) - ((y + 0.22) / 0.11) ** 2); return [Math.cos(g) * (r + m * Math.min(1, r * 5)), y, Math.sin(g) * (r + m * Math.min(1, r * 5))] }, { giro: true, rovescia: true, metri: [2.1, 1.3] })
-    B.con('#8d9296', 'zinco'); B.tubo(Array.from({ length: 73 }, (_, i) => { const g = i / 72 * PI2, r = 0.3525 + 0.0025 * Math.sin(g * 41); return [Math.cos(g) * r, -0.150 + 0.003 * Math.sin(g * 53), Math.sin(g) * r] }), 0.0095, 7, { tappi: false }) // il cordone della saldatura
+    const pancia = [[-0.56, 0.0], [-0.56, 0.17], [-0.535, 0.205], [-0.46, 0.262], [-0.33, 0.322], [-0.17, 0.352], [0.0, 0.340], [0.13, 0.292], [0.24, 0.222], [0.33, 0.158], [0.41, 0.122], [0.50, 0.112]]
+    const liscio = new THREE.CatmullRomCurve3(pancia.slice(1).map(([y, r]) => new THREE.Vector3(r, y, 0)), false, 'centripetal') // vetro soffiato: una curva sola, senza bozzi
+    B.con('#c07a2c', 'vetro').griglia(72, 44, (u, v) => { const g = u * PI2, q = v < 0.04 ? { x: 0.17 * v / 0.04, y: -0.56 } : liscio.getPoint((v - 0.04) / 0.96); return [Math.cos(g) * q.x, q.y, Math.sin(g) * q.x] }, { giro: true, rovescia: true, metri: [2.1, 1.3] })
+    B.con('#c07a2c', 'vetro').tornio([[0.112, 0.44], [0.132, 0.446], [0.136, 0.456], [0.130, 0.468], [0.10, 0.470]], 40) // il labbro
     B.con('#1d2023', 'gomma', 0.1).tornio([[0.10, 0.46], [0.140, 0.47], [0.146, 0.485], [0.146, 0.60], [0.138, 0.615], [0.10, 0.622], [0, 0.624]], 30); for (let i = 0; i < 16; i++) { const g = i / 16 * PI2; B.qui([Math.cos(g) * 0.146, 0.542, Math.sin(g) * 0.146], [0, -g, 0], () => B.scatola([0.012, 0.100, 0.022], [0, 0, 0], null, 0.005)) }
     B.con('#6d5136', 'liscio').tornio([[0.0, 0.626], [0.085, 0.628], [0.090, 0.634], [0.085, 0.642], [0, 0.644]], 24) // la pasta che si accende sfregando
     const q = (x, y) => { const g = 1.2 + x * 2.6, r = 0.3545 - 1.05 * y * y; return [Math.cos(g) * r, y - 0.02, Math.sin(g) * r] }; B.con('#f0e6d2', 'liscio'); for (const [x0, h, w] of [[-0.055, 0.12, 0.030], [0, 0.20, 0.040], [0.055, 0.13, 0.030]]) B.griglia(6, 8, (u, v) => { const l = w * Math.sin(PI * Math.min(1, v * 0.86 + 0.14)) * (1 - v * 0.3); return q(x0 + (u - 0.5) * 2 * l + 0.012 * Math.sin(v * 5), -0.09 + v * h) }, { rovescia: true, metri: [0.05, 0.1] })
@@ -175,9 +177,9 @@ export function granataVernice(B, parte = 'corpo') {
 
 /** nome: [come si costruisce, raggio in metri, pezzi che si muovono, cerniera della leva in metri] */
 export const FATTE = { granata: [granata, 0.036, ['leva', 'spina'], [-0.0055, 0.064, 0]], fumogena: [fumogena, 0.032, ['leva', 'spina'], [-0.002, 0.0764, 0]], accecante: [accecante, 0.027, ['leva', 'spina'], [-0.002, 0.0706, 0]], incendiaria: [incendiaria, 0.034, ['spina']], appiccicosa: [appiccicosa, 0.018, ['spina']], granataVernice: [granataVernice, 0.034, ['spina']], granataNeve: [bombaNeve, 0.058], botti: [botti, 0.075] }
-const pronte = new Map()
+const pronte = new Map(); let vissuta = null, fiasca = null
 /** La geometria in metri, costruita una volta sola. */
-function maglia(id, parte) { const k = `${id}/${parte}`; if (!pronte.has(k)) { const c = parte === 'leva' ? FATTE[id][3] : [0, 0, 0], B = new Banco(2); B.qui([-c[0], -c[1], -c[2]], [], () => FATTE[id][0](B, parte), 0.1); pronte.set(k, B.forma()) } const o = new THREE.Mesh(pronte.get(k), sostanza()); o.castShadow = o.receiveShadow = true; o.name = parte === 'corpo' ? id : parte; o.userData.condivisa = true; return o }
+function maglia(id, parte) { const k = `${id}/${parte}`; if (!pronte.has(k)) { const c = parte === 'leva' ? FATTE[id][3] : [0, 0, 0], B = new Banco(2); B.qui([-c[0], -c[1], -c[2]], [], () => FATTE[id][0](B, parte), 0.1); pronte.set(k, B.forma()) } const o = new THREE.Mesh(pronte.get(k), id === 'granataNeve' || id === 'botti' ? sostanza() : id === 'incendiaria' ? (fiasca ??= rovinata(sostanza(), true)) : (vissuta ??= rovinata(sostanza()))); o.castShadow = o.receiveShadow = true; o.name = parte === 'corpo' ? id : parte; o.userData.condivisa = true; return o }
 export function fatta(id) { return maglia(id, 'corpo') }
 /** I pezzi che si muovono: { leva, spina }, ognuno già al suo posto. La leva gira sulla sua cerniera. */
 export function mobili(id) { return Object.fromEntries((FATTE[id][2] ?? []).map((p) => { const o = maglia(id, p); if (p === 'leva') o.position.set(...FATTE[id][3]); return [p, o] })) }

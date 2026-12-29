@@ -1,6 +1,6 @@
 # Uccelli nuovi
 
-Fabio ha chiesto più uccelli e più specie. Primo gruppo: corvo imperiale, gipeto, pernice bianca d'inverno, cincia dal ciuffo. Secondo gruppo: gallo forcello, picchio nero, nocciolaia, civetta capogrosso; forme e vita ci sono, le foto in partita no.
+Fabio ha chiesto più uccelli e più specie. Primo gruppo: corvo imperiale, gipeto, pernice bianca d'inverno, cincia dal ciuffo. Secondo gruppo: gallo forcello, picchio nero, nocciolaia, civetta capogrosso; fatto anche quello.
 
 ## Dove sta il lavoro
 - `strumenti/uccelli.py` e `uccelli_specie.py`: fanno le forme e dipingono le penne. `python strumenti/uccelli.py [specie]`.
@@ -30,6 +30,13 @@ Fabio ha chiesto più uccelli e più specie. Primo gruppo: corvo imperiale, gipe
 - In volo le punte delle remiganti hanno un osso loro (`orecchioS` e `orecchioD`, che agli uccelli non servivano): si piegano in su quando l'ala spinge. Zampe più raccolte.
 - Sbagli fatti: una graffa di troppo nello shader rendeva gli uccelli invisibili e lo studio diceva lo stesso "0 errori". Ora lì un errore di shader ferma la prova.
 - `node prove/uccelli-foto.mjs cartella vicino corvoImperiale`: i dettagli da vicino e la battuta.
+
+## Secondo giro di voti
+- Gipeto, pernice, cincia, nocciolaia e civetta: 8. Forcello 7: ora ha la coda a lira aperta anche da posato (`chiudeCoda` in `src/uccelli-specie.js`), il bianco sotto la coda, il blu sul collo e il sopracciglio rosso in rilievo.
+- Corvo più nero: pigmento dimezzato e riflessi larghi quasi tolti.
+- Una nocciolaia scendendo entrava in una chioma: ora la curva d'arrivo si controlla ogni 30 cm, su tutta la sua larghezza.
+- Nelle foto da un metro chi sta su un ramo sembra sospeso: il gioco toglie i rami a meno di 1,8 metri dall'occhio (`src/davanti.js`). I ritratti si fanno da 2,8 metri con lo zoom.
+- Costo: `node strumenti/turno-pc.mjs uccelli --minuti 5 -- node prove/uccelli-costo.mjs`, sedici uccelli schierati, con e senza, alternati.
 
 ## Prove
 - `node prove/uccelli-vita.mjs`: boschi veri, senza grafica. Zampe sull'appoggio, nessuno sotto terra, nei tronchi o nelle chiome, partenza davanti a chi scia, riparo in bufera. `SEME=7` cambia il caso.

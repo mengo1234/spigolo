@@ -37,6 +37,9 @@ for (const s of ['galloForcello', 'picchioNero', 'nocciolaia', 'civettaCapogross
   meteo = 'bufera'; vai(g.x + 60, g.z); corri(60); (S['bufera ' + s] ??= []).push(g.lista.filter((q) => q.modo === 'posato').length + '/' + g.lista.length)
 }
 { via(); ora = 12; meteo = 'sereno'; const g = U.gruppi.find((g) => g.s === 'civettaCapogrosso'); vai(g.x + 20, g.z); g.riprova = 0; U.contaCielo = -1; corri(5); if (g.acceso) nota('civetta di giorno', 1) }
+// chi è colpito in volo cade fino a terra, chi non è dei nostri non lo tocchiamo
+for (const s of ['corvoImperiale', 'perniceBianca', 'nocciolaia']) { via(); ora = 11; meteo = 'sereno'; const g = U.gruppi.find((g) => g.s === s && g.n); semina(g.x, g.z); vai(g.x + 30, g.z); g.riprova = 0; U.accendi(g); corri(2); const b = g.lista[0]; if (!b) continue; if (b.modo !== 'vola') { U.fuggi(b); corri(2.5) }
+  const come = { chi: 'animale', rif: b, x: b.x, y: b.y, z: b.z, vx: 30, vz: 0, come: 'sparo' }; if (U.colpito({ ...come, rif: {} })) nota('prende un estraneo', s); if (!U.colpito(come) || b.vivo) nota(s + ' non colpito', b.modo); let k = 0; while (!b.giu && k++ < 600) U.muovi(1 / 30); const su = b.y - M.altezza(b.x, b.z); if (!b.giu || Math.abs(su) > 0.4) nota(s + ' resta in aria', +su.toFixed(2)) }
 console.log('modi', JSON.stringify(visti)); console.log('misure', JSON.stringify(S)); console.log('costo per passo', (tempo / passi).toFixed(3), 'ms')
 for (const [k, v] of Object.entries(guai)) console.log('GUAIO', k, v.length, JSON.stringify(v.slice(0, 4)))
 assert.deepEqual(Object.keys(guai), [])
