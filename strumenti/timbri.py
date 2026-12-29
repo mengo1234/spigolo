@@ -379,7 +379,7 @@ def incidi(modello, copione, cartella, parte, parti, rifai=None):
     cast, righe = json.loads((Path(__file__).parent / 'cast-timbri.json').read_text(encoding='utf8')), json.loads(Path(copione).read_text(encoding='utf8'))
     S, O, cartella, esito = Studio(modello), Orecchio(), Path(cartella), []
     cartella.mkdir(parents=True, exist_ok=True)
-    toni = json.loads(Path(rifai).read_text(encoding='utf8')) if rifai else {}  # numero della battuta: tono abituale di chi parla
+    toni = json.loads(Path(rifai).read_text(encoding='utf8')) if rifai else {}  # numero della battuta: tono e lettere al secondo abituali di chi parla
     for i, q in [(i, q) for i, q in enumerate(righe) if not rifai or str(i) in toni][int(parte)::int(parti)]:
         P = cast[q.get('timbro') or {'p0': 'luca', 'p1': 'marta', 'p2': 'samuel', 'p3': 'otto', 'p4': 'nives', 'p5': 'jonas'}.get(q['chi'], q['chi'])]  # timbro: chi presta la voce, quando chi parla è la folla
         ritmo, forza, pausa, vivo = UMORI[q['umore']]
@@ -399,7 +399,7 @@ def incidi(modello, copione, cartella, parte, parti, rifai=None):
             pezzi = []
             for k, f in enumerate(unite):
                 lingua, letto = ('de', f) if tedesco else legge(f)
-                y = S.dice(letto, st, 5000 + 41 * i + 11 * n + k, lingua, P['ritmo'] * ritmo, 14, P['corpo'])
+                y = S.dice(letto, st, 5000 + 41 * i + 11 * n + k, lingua, P['ritmo'] * ritmo * (.8 if rifai and n % 2 else .9 if rifai else 1), 14, P['corpo'])
                 forte = np.flatnonzero(abs(y) > .012)
                 if not len(forte):
                     return
@@ -411,7 +411,10 @@ def incidi(modello, copione, cartella, parte, parti, rifai=None):
             v = impronta(y)
             sentito, err = O.sente(y, q['testo'], q['lingua'])
             via = 0 if tedesco else perse(q['testo'], sentito)
-            fuori = max(0, abs(np.log2(max(v['f0'], 1) / toni[str(i)])) - .2) if rifai else 0
+            fuori = 0
+            if rifai:
+                tono, passo = toni[str(i)]
+                fuori = max(0, abs(np.log2(max(v['f0'], 1) / tono)) - .2) + max(0, len(re.findall(r'\w', q['testo'])) / (len(y) / R) / passo - 1.15)
             prese.append((-3 * fuori - 4 * via - 2 * err + .5 * vivo * min(v['corsa'], 14) / 14 + .5 * v['pulita'], n, y, sentito, err, via, v, nome))
         for n in range(20, 28) if rifai else range(3):
             presa(n, ACCENTI[P['accento']], P['accento'])

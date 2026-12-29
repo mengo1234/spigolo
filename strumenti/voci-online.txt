@@ -7,6 +7,7 @@ case "$1" in
   prove) mkdir -p trovati; python strumenti/timbri.py provini /tmp/modello uscita/provini trovati uscita/provini.json 10 jonas,bomba,bomba-b,bomba-c | tee uscita/provini.txt ;;
   scena) python strumenti/timbri.py scena /tmp/modello strumenti/scena-prova.json uscita/scena 5 | tee uscita/scena.txt ;;
   rifai) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storie.json uscita/rifai "$2" 12 strumenti/battute-storie-rifai.json | tee "uscita/rifai-$2.txt" ;;
+  corse) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storie.json uscita/corse/storie "$2" 5 strumenti/battute-storie-rifai.json; python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storia.json uscita/corse/storia "$2" 5 strumenti/battute-storia-rifai.json ;;
   storie) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storie.json uscita/storie "$2" 12 | tee "uscita/storie-$2.txt" ;;
   storia) python strumenti/timbri.py incidi /tmp/modello strumenti/battute-storia.json uscita/storia "$2" 12 | tee "uscita/storia-$2.txt" ;;
 esac
