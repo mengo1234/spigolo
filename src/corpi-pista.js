@@ -26,6 +26,7 @@ import * as K from './persone-corpo.js'
 import { cuciFuori } from './sarto-fuori.js'
 import { buttaScoperto, capoScoperto } from './capo-scoperto.js'
 import { Posa, spegni } from './persone-ossa.js'
+import { ANNI_PISTA } from './visi-bambini.js'
 import { dado, tinteggia, vesti } from './persone-guardaroba.js'
 import { calzaLana } from './figure-forme.js'
 import { misuraCapo, misuraSchiena, livelloDi } from './persone.js'
@@ -131,7 +132,7 @@ export function calzaturaPista(forma, scala, k, tavola) {
 }
 
 function abito(n, P, C) {
-  const s = vesti(C.bimbo ? (n.i % 2 ? 'bambina' : 'bambino') : C.donna ? 'sciatrice' : 'sciatore', n.i * 7 + 3, { cappello: true, casco: true, anni: [5, 9.6] /* sci e mosse sono fatti per quella statura */ }), S = K.POSTO, D = K.DISEGNO, chioma = chiomaPista(C, n.i), piuma = C.piuma
+  const s = vesti(C.bimbo ? (n.i % 2 ? 'bambina' : 'bambino') : C.donna ? 'sciatrice' : 'sciatore', n.i * 7 + 3, { cappello: true, casco: true, anni: ANNI_PISTA }), S = K.POSTO, D = K.DISEGNO, chioma = chiomaPista(C, n.i), piuma = C.piuma
   s.scala *= C.bimbo ? 1 : 0.96
   s.capi = [...s.capi.filter((c) => c.n.startsWith('testa') || c.n === 'sopracciglia' || BARBE.includes(c.n)), { n: piuma ? 'piumino' : 'giacca', posto: S.sopra, disegno: piuma ? D.trapunta : D.liscio }, { n: 'calzoni', posto: S.gambe, disegno: D.liscio, stringi: [0.82, 0.87, -0.026], cima: 0.95 }, { n: 'guanti', posto: S.guanti, disegno: D.liscio }, calzaturaPista(s.forma, s.scala, C.bimbo ? .73 : 1, C.tavola)]
   s.capi.push({ n: chioma ?? 'sottoCasco', posto: S.capelli, disegno: D.ciocche, testa: s.capi.some((c) => c.n === 'testa_maestro') ? 'maestro' : 'tu', seme: n.i % 6, ...(chioma && { ...s.pettine, seme: n.i % 6, lana: C.berretto ? 'berretto' : 'casco' }), ...(chioma === 'coda' && { cala: 1 }) }) // sotto il casco escono comunque la nuca e le basette

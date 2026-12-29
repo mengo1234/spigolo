@@ -7,6 +7,8 @@ const lim = (x, a, b) => Math.min(b, Math.max(a, x)), caso = (n, k) => { const x
 const lungo = (T, a) => { let i = 0; while (i < T.length - 2 && a > T[i + 1][0]) i++; const [x, y] = T[i], [u, v] = T[i + 1]; return y + (v - y) * lim((a - x) / (u - x), 0, 1) }
 /** Quanti anni ha: quattro gruppi, dai quattro ai quindici. da, a: chi scia in classe non ha quindici anni. */
 export function anniDi(seme, tipo = 0, [da, a] = [4, 15.9]) { const x = caso(seme * 3 + tipo, 1), y = caso(seme * 3 + tipo, 2), [m, n] = x < .26 ? [4, 6.9] : x < .60 ? [7, 9.9] : x < .84 ? [10, 12.9] : [13, 15.9], t = m + (n - m) * y; return t < da || t > a ? da + (a - da) * caso(seme * 3 + tipo, 3) : t }
+/** Chi scia in pista: sci e mosse sono fatti per quella statura. Vale per il corpo (corpi-pista.js) e per la sagoma lontana (misure-sagome.js). */
+export const ANNI_PISTA = [5, 9.6]
 /** Il corpo: statura, quanto è da bambino (testa grande, spalle strette: 1 fino agli otto anni) e di quanto cambia da uno all'altro. Mai forme da adulto. */
 export const corpoDi = (anni, k = .5) => ({ scala: lungo([[4, .62], [5, .645], [6, .67], [8, .735], [10, .795], [12, .86], [14, .915], [16, .94]], anni) * (.975 + .05 * k), bambino: lungo([[8, 1], [10, .80], [12, .58], [14, .46], [16, .45]], anni) })
 
@@ -22,10 +24,10 @@ export const tinte = {
 }
 /** Come si sente, da fermo: angoli della bocca, labbra (meno: chiuse), palpebre, stupore. */
 const UMORI = {
-  contento: { sorriso: .62, stretta: -.10, chiudi: .06, stupore: .04 },
-  curioso: { sorriso: .30, stretta: -.04, chiudi: -.03, stupore: .24 },
-  infreddolito: { sorriso: .20, stretta: .30, chiudi: .15, stupore: 0 },
-  concentrato: { sorriso: .16, stretta: -.26, chiudi: .09, stupore: 0 },
+  contento: { sorriso: .44, stretta: -.10, chiudi: .01, stupore: .04 },
+  curioso: { sorriso: .24, stretta: -.04, chiudi: -.05, stupore: .24 },
+  infreddolito: { sorriso: .20, stretta: .30, chiudi: .09, stupore: 0 },
+  concentrato: { sorriso: .16, stretta: -.26, chiudi: .04, stupore: 0 },
 }, MOSSI = Object.keys(UMORI)
 export function ricetta(r, chi, R) {
   const anni = chi.anni ?? 8, g = () => (r() + r() + r() - 1.5) * 1.1, f = R.f = {}, s = R.s = {}, prima = pesca(r()), seconda = pesca(r(), prima), k = r.fra(.05, .32), P = lungo([[4, 1.12], [5, 1], [8, .62], [10, .28], [12, 0]], anni), Q = lungo([[5, 0], [8, .45], [10, .78], [12, 1], [14, .72], [16, .5]], anni)
@@ -37,5 +39,5 @@ export function ricetta(r, chi, R) {
 /** Da vicino: la foto da bambino, freddo su guance e naso, labbra del colore loro, niente trucco. */
 export function pelle(spec, a, seme) {
   const R = spec.forma.tratti.ricetta, scura = a.pelle[1] < .17; a.foto = ['b001', 'b001']; a.eta = a.trucco = a.rossetto = a.barba = a.baffi = a.sole = a.uomo = 0
-  a.freddo = scura ? .22 : .55 + .45 * caso(seme, 1); a.lucido = .55 + .35 * caso(seme, 2); a.labbra = 1; a.lentiggini = scura ? 0 : R.lentiggini ?? 0; a.sopracciglia = .16; a.riposo = { ...UMORI[R.umore ?? 'curioso'] }
+  a.freddo = scura ? .15 : .26 + .34 * caso(seme, 1); a.lucido = .22 + .25 * caso(seme, 2); a.labbra = 1; a.lentiggini = scura ? 0 : R.lentiggini ?? 0; a.sopracciglia = .16; a.riposo = { ...UMORI[R.umore ?? 'curioso'] }
 }

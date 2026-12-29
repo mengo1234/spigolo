@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"nudi","fai":"ANGOLO=swiftshader PARTI=nudi node prove/spigolo-visi-bambini.mjs a"},{"dove":"ubuntu","nome":"berretto","fai":"ANGOLO=swiftshader PARTI=berretto,lontano node prove/spigolo-visi-bambini.mjs a"},{"dove":"ubuntu","nome":"casco","fai":"ANGOLO=swiftshader PARTI=casco node prove/spigolo-visi-bambini.mjs a"}]
+[{"dove":"ubuntu","nome":"nudi","fai":"ANGOLO=swiftshader PARTI=nudi node prove/spigolo-visi-bambini.mjs b"},{"dove":"ubuntu","nome":"berretto","fai":"ANGOLO=swiftshader PARTI=berretto,lontano node prove/spigolo-visi-bambini.mjs b"}]
