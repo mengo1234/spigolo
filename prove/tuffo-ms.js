@@ -1,5 +1,6 @@
 // Quanto costa il tuffo: stesso salto da 110 m, con e senza tuffo, alternati nella stessa pagina. Il tempo è quello del fotogramma intero, scheda compresa.
-//   node strumenti/turno-pc.mjs tuffo-ms --minuti 5 -- node prove/tuffo-ms.mjs
+//   node strumenti/turno-pc.mjs tuffo-ms --minuti 6 -- node prove/tuffo-ms.mjs
+import './tuffo-scene.js'
 import { misura } from '/src/comandi.js'
 import { TUFFO } from '/src/tuffo.js'
 const { passi, via, posto, scatto, D } = SCENE, soglia = TUFFO.aria
