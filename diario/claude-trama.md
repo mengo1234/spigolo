@@ -506,3 +506,13 @@ Parole sue: «battute senza voce incisa non va bene, ognuna incisa con la tonali
 - La testa di chi è seduto non seguiva mai chi parla (`C.te` copre `testaG/testaS`): ora la segue.
 - **Chi si volta a guardarti resta in quadro.** Per fermarti ti metti di traverso e la camera girava con te: sul telefono Toni era fuori dal 50 al 66% del tempo, ora al massimo 2% (calcolo, tre semi). `bada()` in `src/imprese.js`, una riga in `src/scena.js`. Visto in partita con Toni; la guardia è solo calcolata, la sua foto è precedente alla correzione della pagina di prova.
 - Difetto vecchio aperto: in barella chi è seduto sta spostato a destra, mezzo fuori. Chiesto a parlato.
+
+### Il solco dei talloni (giro Mac 52557490375)
+- **Fabio: «con il tallone dietro che poggia deve fare solco nella neve».** Nuovo `src/solco-seduti.js`: chi si siede preme la neve con `impronta.js`, lo stesso sistema di Bomba che cade. Solco di 36 cm che finisce dove il tallone si pianta (circa 6 cm), conca del sedere, mani. Il tallone affonda davvero: `affonda` in `src/sciatore.js`, usato solo da chi è seduto.
+- **Visto in partita** da vicino con Samuel e Toni (scene `solco-davanti`, `solco-lato`, `solco-toni`). Prova: `prove/seduti.mjs`. Barella esclusa.
+- Difetto piccolo: in `samuel-fuori` al computer il guanto di Bomba arriva accanto alla guancia di Samuel; il lato lo sceglie `inquadrature.js`.
+
+### Barella e camera su chi è seduto (giro Mac 52560275570)
+- **Barella** (ok di parlato): `POSA_BARELLA` in `src/attori.js`. Al centro, gambe distese, mani sui bordi. **Vista in partita** da dietro, davanti e di lato; prima stava mezzo fuori a destra. Prova: `prove/seduti.mjs`.
+- **Seduti sulla neve:** mani pari, 3 cm; prima i guanti sparivano sotto.
+- **Samuel:** il guanto di Bomba non è più accanto alla faccia. In `src/inquadrature.js` la camera di spalla si sposta di lato quando chi parla è molto più basso (ok di parlato). **Visto in partita** al computer, faccia in quadro.

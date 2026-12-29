@@ -124,6 +124,7 @@ export const ORDINE = []
 function ordine() { ORDINE.length = 0; const fatto = new Set([-1]); while (ORDINE.length < NOSSA) for (let i = 0; i < NOSSA; i++) if (!fatto.has(i) && fatto.has(PADRE[i])) { ORDINE.push(i); fatto.add(i) } }
 const S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, C = (x, c, l) => { const q = (x - c) / l; return Math.exp(-q * q) }
 const V3 = [0, 0, 0], SPALLA = [.21, 1.428, 0], MANO = [.588, 1.046, .081]
+const TONDO = (q) => q < 0 ? 1 : Math.pow(1 - S(0, 1.12, q), .85) // il sedere: pieno al suo punto più sporgente, tondo verso la vita
 /** Campo di deformazione della corporatura: vale per i punti e per le ossa, così il corpo resta attaccato allo scheletro.
  *  f: { donna 0..1, petto 0..1, robusto -.4..1, bambino 0..1, spalle -1..1, naso, mandibola, guance, mento, occhi: -1..1 } */
 /** Più si scende sotto l'ascella più il braccio è lontano: prima il fianco largo di giacche e maglioni era preso per braccio, restava fuori dalle misure e sporgeva a campana. */
@@ -138,24 +139,40 @@ export function deforma(p, f) {
   }
   const tr = (1 - br) * S(.80, .90, y) * (1 - testa), uo = f.nudo ? 0 : 1 - d // l'uomo vestito: un accenno di vita e l'orlo che non fa campana
   if (tr > 0) {
-    const vita = C(y, 1.12, .10), fianchi = C(y, .92, .10), torace = C(y, 1.33, .12), pancia = C(y, 1.06, .15), k = 1 + tr * (d * (-(.09 + .13 * V) * (1 - .55 * cade) * vita + (.02 + .15 * FI) * (1 - .30 * cade) * (f.gonna ? .35 : 1) * fianchi - .085 * torace) - uo * (.050 * vita + .045 * fianchi) + r * (.15 + .10 * pancia)), kz = 1 + tr * (d * (-(.06 + .07 * V) * (1 - .6 * cade) * vita + (.02 + .07 * FI) * (1 - .5 * cade) * fianchi - .07 * torace) + r * .13)
+    const vita = C(y, 1.12, .10), fianchi = f.cade ? .85 * C(y, .90, .14) : C(y, .92, .10), torace = C(y, 1.33, .12), pancia = C(y, 1.06, .15), k = 1 + tr * (d * (-(.09 + .15 * V) * (1 - .38 * cade) * vita + (.02 + .18 * FI) * (1 - .25 * cade) * (f.gonna ? .35 : 1) * fianchi - .100 * torace) - uo * (.050 * vita + .045 * fianchi) + r * (.15 + .10 * pancia)), kz = 1 + tr * (d * (-(.06 + .07 * V) * (1 - .6 * cade) * vita + (.02 + .07 * FI) * (1 - .5 * cade) * fianchi - .07 * torace) + r * .13)
     x *= k; z *= kz; if (z > 0) z += tr * S(.02, .08, z) * ((r > 0 ? r * .05 * pancia : 0) + PA * .085 * C(y, 1.045, .145) * (1 - .45 * S(.05, .19, x)))
     // giacche, piumini e maglioni non fasciano: la stoffa va tesa da un seno all'altro e dal punto più sporgente scende dritta
-    if (z > 0 && d && !b && cade) { const pe = f.petto ?? .5, cl = .018 * pe + .030 * (f.cala || 0), su = S(1.445 - cl, 1.285 - cl, y), giu = 1 - S(1.275 - cl, 1.10 - .10 * cade, y) * (.96 - .10 * cade * pe), lar = 1 - S(.070, .185, x), va = 1 - (.16 - .10 * cade) * Math.exp(-((x / .026) ** 2)) * C(y, 1.29, .07); z += tr * d * S(.0, .075, z) * (.028 - .012 * cade + .042 * pe) * su * giu * lar * va }
-    else if (z > 0 && d && !b && !f.nudo) { const pe = f.petto ?? .5, cy = 1.272 - .014 * pe - .034 * (f.cala || 0), qx = (x - .079) / (x < .079 ? .080 : .086 + .012 * pe), qy = (y - cy) / (y < cy ? .086 - .006 * pe : .150), w = Math.pow(1 - S(.0, 1.14, Math.hypot(qx, qy)), 1.05); z += tr * d * (b ? 0 : 1) * S(.02, .08, z) * (.034 + .062 * pe) * w; x += tr * d * (b ? 0 : 1) * S(.02, .08, z) * .018 * pe * w * S(.06, .13, x) }
+    if (z > 0 && d && !b && cade) { const pe = f.petto ?? .5, su = S(1.445, 1.285, y), giu = 1 - S(1.275, 1.10 - .12 * cade, y) * .96, lar = 1 - S(.070, .185, x), va = 1 - (.16 - .10 * cade) * Math.exp(-((x / .026) ** 2)) * C(y, 1.29, .07); z += tr * d * S(.0, .075, z) * (.064 - .020 * cade + .024 * pe) * su * giu * lar * va }
+    else if (z > 0 && d && !b && !f.nudo) { const pe = f.petto ?? .5, qx = (x - .079) / (x < .079 ? .080 : .086), qy = (y - 1.272) / (y < 1.272 ? .086 : .150), w = Math.pow(1 - S(.0, 1.14, Math.hypot(qx, qy)), 1.05); z += tr * d * (b ? 0 : 1) * S(.02, .08, z) * (.054 + .030 * pe) * w; x += tr * d * (b ? 0 : 1) * S(.02, .08, z) * .010 * w * S(.06, .13, x) }
   }
+  if (f.gonna && d && !b) { const g = 1 - .20 * (1 - br) * C(y, .965, .055); x *= g; z *= g } // la gonna parte stretta sotto la cintura e si apre scendendo, non fa mensola
   if (z < 0 && d && !b && !f.nudo && y < 1.08) { // il sedere: i calzoni lo seguono morbidi, giacca e gonna si appoggiano al punto più sporgente e da lì cadono dritte
     const di = S(.0, .085, -z) * (1 - br)
-    if (f.cade || f.gonna) z -= di * d * (f.gonna ? .018 + .040 * SE : .010 + .040 * SE) * S(f.gonna ? 1.015 : 1.07, f.gonna ? .885 : .90, y) * (1 - S(.085, .235, x)) * (1 - .10 * Math.exp(-((x / .03) ** 2)))
-    else if (y > .70) z -= di * d * (.020 + .054 * SE) * (1 - .4 * cade) * Math.pow(1 - S(.0, 1.12, Math.hypot((x - .076) / (x < .076 ? .100 : .108), (y - .890) / (y < .890 ? .112 : .150))), .85) * (1 - .7 * S(.17, .25, -z))
+    if (f.cade || f.gonna) z -= di * d * (f.gonna ? (.004 + .018 * SE) * S(1.03, .74, y) : (.008 + .036 * SE) * TONDO((y - .872) / .200) * (1 - .30 * S(.872, .78, y))) * (1 - S(.085, .235, x)) * (1 - .10 * Math.exp(-((x / .03) ** 2)))
+    else if (y > .56) z -= di * d * (.015 + .056 * SE) * (1 - .4 * cade) * Math.pow(1 - S(.0, 1.12, Math.hypot((x - .076) / (x < .076 ? .100 : .108), (y - .872) / (y < .872 ? .270 : .165))), .85) * (1 - .7 * S(.17, .25, -z))
   }
-  if (gam > 0) { const t = Math.max(0, Math.min(1, (.895 - y) / .8)), ax = .088 + .029 * t, k = 1 + gam * (S(.12, .4, y)) * (-.06 * d + .13 * r + (.05 + .13 * FI) * d * S(.52, .80, y)); x = ax + (x - ax) * k; z *= k }
+  if (gam > 0) { const t = Math.max(0, Math.min(1, (.895 - y) / .8)), ax = f.gonna ? 0 /* la gonna è una sola: allargata attorno alle due gambe, in mezzo i lati si scavalcavano */ : .088 + .029 * t, k = 1 + gam * (S(.12, .4, y)) * (-.06 * d + .13 * r + (.05 + .13 * FI) * d * S(.52, .80, y)); x = ax + (x - ax) * k; z *= k }
   if (y > 1.44 && x < .2 && br < 1) {   // collo e viso
-    if (f.tratti) { V3[0] = x; V3[1] = y; V3[2] = z; scolpisciViso(V3, f.tratti, dv, b); x = V3[0]; y = V3[1]; z = V3[2] }
-    const c = C(y, 1.52, .06) * (1 - br); x *= 1 + c * (-.12 * dv + .14 * r); z = .0 + z * (1 + c * (-.10 * dv + .10 * r)); const k = S(1.545, 1.58, y); if (k) {
+    if (f.tratti) { // i visi nuovi (visi.js) scolpiscono da sé; collo, mandibola e guance restano quelli del corpo
+      V3[0] = x; V3[1] = y; V3[2] = z; scolpisciViso(V3, f.tratti, dv, b); x = V3[0]; y = V3[1]; z = V3[2]
+    const c = C(y, 1.52, .06) * (1 - br); x *= 1 + c * (-.12 * dv - .05 * d + .14 * r); z = .0 + z * (1 + c * (-.10 * dv - .03 * d + .10 * r)); const k = S(1.545, 1.58, y); if (k) {
       const g = -.045 * dv + .02 * r; x *= 1 + k * g; y = 1.66 + (y - 1.66) * (1 + k * -.035 * dv); const av = S(.0, .06, z)
       const orecchio = 1 - S(.074, .081, x) * S(.036, .022, z) /* mandibola e guance si allargano, l'orecchio no */; x *= 1 + k * orecchio * (C(y, 1.605, .032) * ((f.mandibola || 0) * .07 * (1 - .6 * dv) - .030 * dv + .05 * r + .02 * AN) + C(y, 1.648, .024) * ((f.guance || 0) * .045 * (1 - .5 * dv) + .05 * r) + C(y, 1.76, .06) * (f.fronte || 0) * .04)
-      if (av && !f.tratti) { const n = Math.exp(-(x * x) / .00028) * C(y, 1.652, .021) * S(.11, .135, z); z += n * (f.naso || 0) * .011 + av * k * C(y, 1.583, .014) * (f.mento || 0) * .007 }
+    } } else {
+    const c = C(y, 1.52, .06) * (1 - br); x *= 1 + c * (-.12 * dv - .05 * d + .14 * r); z = .0 + z * (1 + c * (-.10 * dv - .03 * d + .10 * r)); const k = S(1.545, 1.58, y); if (k) {
+      const g = -.045 * dv + .02 * r; x *= 1 + k * g; y = 1.66 + (y - 1.66) * (1 + k * (y < 1.66 ? -.075 * dv : -.030 * dv)); const av = S(.0, .06, z)
+      const orecchio = 1 - S(.074, .081, x) * S(.036, .022, z); /* mandibola e guance si allargano, l'orecchio no */ x *= 1 + k * orecchio * (C(y, 1.605, .032) * ((f.mandibola || 0) * .07 - .105 * dv + .05 * r + .05 * AN) - C(y, 1.578, .022) * .10 * dv * (b ? 0 : 1) + C(y, 1.648, .024) * ((f.guance || 0) * .045 + .05 * r + .060 * dv) + C(y, 1.688, .016) * .02 * dv + C(y, 1.76, .06) * (f.fronte || 0) * .04)
+      if (av) { const n = Math.exp(-(x * x) / .00028) * C(y, 1.652, .021) * S(.11, .135, z); z += n * ((f.naso || 0) * .011 * (1 - .5 * dv) - .0065 * dv + .003 * AN) + av * k * C(y, 1.583, .014) * ((f.mento || 0) * .007 - .006 * dv) - av * k * C(y, 1.706, .012) * .0085 * dv + av * k * C(y, 1.617, .009) * Math.exp(-(x * x) / .0004) * .0035 * dv; y += av * k * dv * (C(y, 1.700, .008) - C(y, 1.676, .008)) * Math.exp(-(((x - .033) / .02) ** 2)) * .0016; y += n * ((f.punta || 0) * .005 * (1 - .5 * dv) + .0012 * dv - .003 * AN); x *= 1 + n * ((f.narici || 0) * .22 - .22 * dv)
+        if (av && dv) { const g = dv * (b ? 0 : 1 - .6 * AN) * av, h = (y - 1.6135) / .0085, l = Math.exp(-h * h - ((x / .024) ** 4)); y += g * l * h * .0026; z += g * .0030 * Math.exp(-(((Math.abs(h) - .75) / .7) ** 2) - ((x / .018) ** 2))   // labbra piene
+          y += g * .0022 * Math.exp(-(((x - .0225) / .010) ** 2) - h * h * .5)   // gli angoli della bocca non sono imbronciati
+          const ex = x - .0335, ey = y - 1.6855, e = (b ? 0 : dv) * av * .19 * Math.exp(-(((ex * ex + ey * ey) / .00036) ** 2)); x += ex * e; y += ey * e * 1.15 }   // occhi più grandi
+        if (av && b) { const g = b * av, qy = y - 1.66; // un bambino non è un adulto piccolo: occhi grandi, naso corto, mento e mandibola piccoli, guance piene
+          const ex = x - .0335, ey = y - 1.6855, e = g * .17 * Math.exp(-(((ex * ex + ey * ey) / .00040) ** 2)); x += ex * e; y += ey * e * 1.1
+          z -= g * Math.exp(-(x * x) / .00030) * C(y, 1.655, .022) * S(.108, .135, z) * .0085; y += g * Math.exp(-(x * x) / .0009) * C(y, 1.645, .014) * .0025
+          const giu = S(-.045, -.085, qy); y += g * giu * .0085; x *= 1 - g * giu * .07; z -= g * giu * .004
+          const gu = g * Math.exp(-(((x - .043) / .020) ** 2) - (((y - 1.634) / .020) ** 2)); x += gu * .0035; z += gu * .0045 }
+      }
+    }
     }
   }
   x += -(.028 * d + .018 * b - .0095 * (f.spalle || 0) - .002 * Math.max(0, r)) * S(.08, .21, x) * S(1.0, 1.25, y + br * .5) * (1 - testa)
@@ -174,7 +191,7 @@ function rigira(p, nor, o, f) {
 /** Posizioni a riposo delle ossa di una corporatura. */
 export function scheletro(f) { const o = new Float32Array(NOSSA * 3), p = [0, 0, 0]; for (let i = 0; i < NOSSA; i++) { p[0] = RIPOSO[i][0]; p[1] = RIPOSO[i][1]; p[2] = RIPOSO[i][2]; deforma(p, f); o.set(p, i * 3) } return o }
 /** Quanto un capo cade dal petto invece di fasciarlo. */
-const CADE = { giacca: .85, piumino: 1, maglione: .45, dotazione: .85 }
+const CADE = { giacca: .72, piumino: .85, maglione: .30, dotazione: .70 }
 const SARTO = typeof document === 'undefined' // l'ordine dei triangoli lo mette l'operaio, che non ferma nessuno
 /** Cuce una persona: capi = [{ n: pezzo, posto: POSTO.x, disegno: DISEGNO.y, senza: (x,y,z) => bool }]. Restituisce una BufferGeometry. */
 export function cuci(persone, livello) { const g = cuciPiano(persone, livello); let r; do r = g.next(); while (!r.done); return r.value }
@@ -185,7 +202,7 @@ export function* cuciPiano(persone, livello) {
   const corti = SARTO && !livello && persone.length === 1 && raffinato() ? [...FASCE_MM, Infinity].map(() => []) : null // l'ultimo è per l'ombra
   const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), chi = new Uint8Array(nv * 4), uv = new Uint16Array(nv * 2), oss = new Uint8Array(nv * 4), pes = new Uint8Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), p = [0, 0, 0], sc = D.scala / 32767; let v = 0, i = 0
   for (const { capi, forma: sua, riga } of persone) { const sopra = Math.max(0, ...capi.map(c => CADE[c.n] ?? 0)); for (const c of capi) {
-    const nome = c.come ?? c.n, forma = sua?.donna && (CADE[nome] || c.n === 'dirndl' || nome === 'calzoni' && sopra) ? { ...sua, cade: CADE[nome], gonna: c.n === 'dirndl', sotto: nome === 'calzoni' ? sopra : 0 } : sua
+    const nome = c.come ?? c.n, forma = sua?.donna && (CADE[nome] || c.n === 'dirndl' || nome === 'calzoni' && sopra) ? { ...sua, cade: CADE[nome], gonna: c.n === 'dirndl', sotto: nome === 'calzoni' ? sopra : 0 } : sua?.donna && sopra && c.posto === POSTO.capelli ? { ...sua, cade: sopra } /* trecce e ciocche lunghe si appoggiano alla giacca, non al corpo che c'è sotto: se no restano per aria */ : sua
     if (!serve(c)) continue
     const z = presi.get(c), { v0, n, i0, m } = z, B = z, st = c.sfila && c.stringi && livello > 1 ? [1.440, 1.372, -.034] /* da lontano i triangoli sono grandi: la pelle bucava la camicetta */ : c.stringi, sp = m && c.posto !== POSTO.capelli && c.posto !== POSTO.barba && c.posto !== POSTO.scarponi && !globalThis.STOFFA_PRIMA ? yield* pesiSpalla(z, sc, JS, c.n === 'busto' || c.n === 'braccia', VESTE.test(c.n) && livello < 3 ? yield* distendiPiano(z, sc, RIPOSO, INDICE) : null) : null
     for (let k = 0; k < n; k++) {
@@ -301,7 +318,7 @@ void snoda(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn){
       float st = 1. / max(.22, sqrt(max(0., (1. - w) * (1. - w) + w * w + 2. * w * (1. - w) * co))), entra = smoothstep(.55, .95, wa + wb) * smoothstep(.01, .06, sn); st = mix(min(st, 1.05), st, smoothstep(.55, -.35, dot(normalize(q - asse * dot(q, asse) + 1e-5), de.xyz))); // nell'incavo la stoffa rientra: a gonfiarla la manica si rovescia fuori
       vec3 d = vec3(dot(m0.xyz, q), dot(m1.xyz, q), dot(m2.xyz, q)), e = vec3(dot(m0.xyz, n), dot(m1.xyz, n), dot(m2.xyz, n)); d = mix(d, h * dot(h, d) + (d - h * dot(h, d)) * st, step(.01, sn)); e = mix(e, h * dot(h, e) + (e - h * dot(h, e)) * st, step(.01, sn));
       vec4 pc = vec4(g.xyz, 1.); float l = dot(q, asse), fuori = max(0., -dot(normalize(q - asse * l + 1e-5), de.xyz)); vec3 f = -vec3(dot(m0.xyz, de.xyz), dot(m1.xyz, de.xyz), dot(m2.xyz, de.xyz)) * st;
-      d += f * smoothstep(.3, 1.7, g.w) * exp(-l * l / (ra * ra * .8)) * fuori * fuori * ra * .20; t = mix(t, vec3(dot(m0, pc), dot(m1, pc), dot(m2, pc)) + d, entra); nn = mix(nn, e, entra); }
+      d += f * smoothstep(.3, 1.7, g.w) * exp(-l * l / (ra * ra * .45)) * fuori * fuori * ra * .28; t = mix(t, vec3(dot(m0, pc), dot(m1, pc), dot(m2, pc)) + d, entra); nn = mix(nn, e, entra); }
     if (da) t += normalize(nn) * length(a.xyz) * pSnodo(position, g.xyz, asse, de.xyz, g.w, ra, mor); }
   // l'ala: a braccio alzato il fianco del busto non lo segue (osso 11 = petto, 10 = schiena). Sotto la vita non vale più: l'orlo è del bacino e delle cosce
   if (strato < 2.5 && chi.w < 95.5) tesi(is, t, nn); // giacche, piumini e maglioni: src/vestiti-tesi.js
