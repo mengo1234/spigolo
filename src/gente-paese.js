@@ -8,6 +8,8 @@ import { AZIONI, B } from './movimenti.js'
 import { mettiSci, afferraSci } from './sci-spalla.js'
 import { SALA } from './biglietteria.js'
 import { qualita } from './qualita.js'
+import { Giornata, LAVORO, ARNESI } from './giornata.js'
+import { DA_SE, MESTIERI, porta, riponi } from './mestieri.js'
 
 const PRIMA = 4.6 // a che distanza dalle strisce si ferma il muso
 const CENTRO = [262, -1354], VUOTO = {}, SPALLA = { x: 0, y: 0, z: 0 }
@@ -24,14 +26,14 @@ const CHI = [
 
 import { uscita } from './rinforzi.js'
 export class GentePaese {
-  constructor(paese) { this.paese = paese; this.mondo = paese.mondo; this.gente = []; this.punti = []; this.file = new Map(); this.G = new THREE.Object3D() }
+  constructor(paese) { this.paese = paese; this.mondo = paese.mondo; this.gente = []; this.punti = []; this.file = new Map(); this.G = new THREE.Object3D(); this.giornata = new Giornata(this) }
   /** A ogni fotogramma, prima del traffico: restituisce i punti dove le macchine devono fermarsi. */
   passa(t, x, z) {
-    const N = this.mondo.persone, lontano = Math.hypot(x - CENTRO[0], z - CENTRO[1])
+    const dt = Math.min(0.1, Math.max(0, t - (this.tPrima ?? t))); this.tPrima = t; const N = this.mondo.persone, lontano = Math.hypot(x - CENTRO[0], z - CENTRO[1])
     if (!N || lontano > 420) return this.punti.length ? (this.punti = []) : this.punti
     if (!this.pronta) { if (lontano < 380) { this.lavoro ??= this.prepara(); const da = performance.now(); while (performance.now() - da < 2.5) if (this.lavoro.next().done) { this.pronta = true; break } } return this.punti }
     if (this.capo !== N || this.quanti !== qualita.ora.paese) this.nasce(N)
-    this.punti = []; const g = this.gruppo; if (!g?.pronto) return this.punti
+    this.punti = []; const g = this.gruppo; if (!g?.pronto) return this.punti; this.giornata.passo(N, dt)
     for (const p of g.gente) { if (p.rif.stato === 'via') continue; const a = p.corpo.x + this.ox, b = p.corpo.z + this.oz, k = this.P.tipo(a, b); if (k === 2 || k === 3) { this.punti.push([a, b, 1.7]); if (k === 3) this.punti.push([a, b, PRIMA, true]) } else if (p.m.vuole) this.punti.push(...p.m.vuole) }
     return this.punti
   }
@@ -51,7 +53,7 @@ export class GentePaese {
     }
     const P = this.P = new Passeggio({ vie: paese.vieStese, suolo: (a, b) => mondo.altezza(a, b), muro, piazza: (a, b) => paese.spiazzi.some((q) => inR(q, a, b)) }); yield * P.prepara()
     const F = this.sportello(2, 1.6), scala = this.fuori(RAMPA.corsie[0], RAMPA.z0 + 0.7), sala = this.fuori(SALA.x1 - 0.75, SALA.muro + 0.9)
-    this.mete = { cassa: F, scala, sala, fermata: [264.6, -1371.4], ovest: [208, -1352], est: [329, -1355], parco: [300, -1362], piazza: [256, -1344.6] }
+    this.mete = { cassa: F, scala, sala, fermata: [264.6, -1371.4], ovest: [208, -1352], est: [329, -1355], parco: [300, -1362], piazza: [256, -1344.6], ...this.giornata.prepara() }
     for (const [n, [a, b]] of Object.entries(this.mete)) { yield * P.calcola(n, a, b); yield }
     paese.traffico.fermata(265.2, -1376); const posti = []; for (const q of paese.parchi) if (q[0] > 270 && q[0] < 335 && q[1] < -1345) { const g = q[4] * Math.PI / 180; for (let k = -q[2] / 2 + 2; k < q[2] / 2 - 1; k += 2.7) { const v = q[3] / 2 - 3, a = q[0] + k * Math.cos(g) + v * Math.sin(g), b = q[1] - k * Math.sin(g) + v * Math.cos(g); if (!paese.macchine.urto(a, b)) posti.push([a, mondo.altezza(a, b) + 0.1, b]) } }
     paese.traffico.posteggi(posti); paese.traffico.scende = (c) => { c.torna = undefined; this.arrivata = c }
@@ -68,19 +70,21 @@ export class GentePaese {
   }
   nasce(N) {
     if (this.gruppo) { this.gruppo.via = true; if (this.gruppo.pronto) this.gruppo.spegni(); const i = this.capo.gruppi.indexOf(this.gruppo); if (i >= 0) this.capo.gruppi.splice(i, 1) }
-    this.capo = N; this.quanti = qualita.ora.paese; this.file.clear(); if (!this.P || !this.quanti) return (this.gruppo = null)
-    const y = this.mondo.altezza(...CENTRO); this.ox = CENTRO[0]; this.oz = CENTRO[1]; this.oy = y; this.G.position.set(CENTRO[0], y, CENTRO[1]); this.mondo.scena.add(this.G)
+    this.capo = N; this.quanti = qualita.ora.paese; this.file.clear(); this.giornata.togli(); if (!this.P || !this.quanti) return (this.gruppo = null)
+    const y = this.mondo.altezza(...CENTRO); this.ox = CENTRO[0]; this.oz = CENTRO[1]; this.oy = y; this.G.position.set(CENTRO[0], y, CENTRO[1]); this.mondo.scena.add(this.G); this.giornata.nasce()
     let righe = CHI.slice(0, this.quanti); if (righe.at(-1)[3]) righe = righe.slice(0, -1)
-    this.gruppo = N.gruppo({ G: this.G, nome: 'paese', seme: 71, suolo: (a, b) => this.quota(a + this.ox, b + this.oz) - y, gente: righe.map(([tipo, ruolo, v], i) => {
-      const m = this.mete[['fermata', 'piazza', 'ovest', 'est', 'cassa', 'parco'][i % 6]], sci = /^sciat|maestro|anni80/.test(tipo) && ruolo !== 'passeggia' && ruolo !== 'parla' && ruolo !== 'con'
+    this.gruppo = N.gruppo({ G: this.G, nome: 'paese', seme: 71, suolo: (a, b) => this.quota(a + this.ox, b + this.oz) - y, gente: righe.map(([tipo, solito, v], i) => {
+      const ruolo = LAVORO[i] ?? solito
+      const m = this.mete[['fermata', 'piazza', 'ovest', 'est', 'cassa', 'parco'][i % 6]], sci = /^sciat|maestro|anni80/.test(tipo) && ruolo !== 'passeggia' && ruolo !== 'parla' && ruolo !== 'con' && !LAVORO[i]
       return { tipo, ruolo, passo: v * (0.94 + 0.12 * ((i * 7) % 10) / 10), x: m[0] - this.ox + (i % 3 - 1) * 0.8, z: m[1] - this.oz + (i % 2) * 0.8, y: 0, fa: 'sta', sul: true, capo: ruolo === 'con' ? i - 1 : undefined, sci, energia: undefined, lato: ((i * 5) % 7 - 3) * 0.13,
-        cose: sci ? [['X', 'scio'], ['X', 'scio']] : [], recita: (p, dt, eng) => this.recita(p, dt, eng), assente: (p, dt) => this.assente(p, dt) }
+        cose: sci ? [['X', 'scio'], ['X', 'scio']] : (ARNESI[ruolo] ?? []).map((q) => ['X', q]), recita: (p, dt, eng) => this.recita(p, dt, eng), assente: (p, dt) => this.assente(p, dt) }
     }) })
   }
 
   // ───────── Che cosa fa ognuno
   /** La prossima parte della giornata: passi { k, … } fatti uno dopo l'altro. */
-  giornata(p) {
+  piano(p) {
+    const oggi = this.giornata.piano(p); if (oggi) return oggi // giornata.js: chi lavora e chi segue le ore
     const r = p.d.ruolo, salta = { k: 'assente' }
     if (r === 'passeggia') return [{ k: 'vai', a: 'ovest' }, { k: 'sta', t: fra(4, 12) }, { k: 'vai', a: uno(['piazza', 'fermata']) }, { k: 'sta', t: fra(6, 16), fa: 'parla' }, { k: 'vai', a: 'est' }, { k: 'sta', t: fra(4, 10) }, ...(Math.random() < 0.4 ? [{ k: 'vai', a: 'sala' }, { ...salta, da: 'sala', t: fra(20, 60) }] : [])]
     if (r === 'parla') return [{ k: 'vai', a: uno(['piazza', 'fermata', 'parco']), largo: 3 }, { k: 'sta', t: fra(25, 60), fa: 'parla' }]
@@ -89,7 +93,7 @@ export class GentePaese {
     if (r === 'auto') return [{ ...salta, da: 'auto', t: 0 }, ...sale, { k: 'vai', a: 'auto' }, { k: 'sale' }]
     return [...sale, ...uno([[{ k: 'vai', a: 'sala' }, { ...salta, da: 'sala', t: fra(15, 50) }], [{ k: 'vai', a: 'fermata', largo: 2.2 }, { k: 'bus' }, { ...salta, da: 'bus', t: fra(10, 30) }], [{ k: 'vai', a: uno(['ovest', 'est']) }, { ...salta, da: 'bordo', t: fra(8, 25) }]])]
   }
-  avanti(p) { const m = p.m; m.via = m.vuole = null; m.f = 0; m.n = (m.n ?? -1) + 1; if (!m.piano || m.n >= m.piano.length) { m.piano = this.giornata(p); m.n = 0 } }
+  avanti(p) { const m = p.m; m.via = m.vuole = null; m.f = 0; m.n = (m.n ?? -1) + 1; if (!m.piano || m.n >= m.piano.length) { m.piano = this.piano(p); m.n = 0 } }
   recita(p, dt, eng) {
     const c = p.corpo, m = p.m, d = p.d; m.f = (m.f ?? 0) + dt
     if (!m.entrato) { m.entrato = m.attende = true; return this.sparisce(p) } // ventidue persone vestite nello stesso fotogramma si sentono: entrano una alla volta
@@ -98,16 +102,20 @@ export class GentePaese {
       if (d.sci) this.sci(p,eng)
       return
     }
-    if (d.capo !== undefined) this.segue(p, dt)
+    if (d.capo !== undefined) m.storia ? this.giornata.recita(p, dt) : this.segue(p, dt)
     else {
-      if (!m.piano) this.inizio(p); const s = m.piano[m.n]; if (s.k === 'assente') { if (s.da !== 'bordo' || this.nascosto(c.x + this.ox, c.z + this.oz)) this.sparisce(p); else { AZIONI.sta(c, p.t, VUOTO); this.avanti(p) } } else this[s.k](p, s, dt)
+      if (!m.piano) this.inizio(p); const s = m.piano[m.n], D = this.giornata
+      if (m.storia) D.recita(p, dt)
+      else if (s.k !== 'assente' && s.k !== 'fila' && s.k !== 'scala' && s.k !== 'bus' && this.P.tipo(c.x + this.ox, c.z + this.oz) !== 3 && this.P.tipo(c.x + this.ox, c.z + this.oz) !== 2 && D.nota(p, dt)) m.f -= dt
+      else if (s.k === 'assente') { if (s.da !== 'bordo' || this.nascosto(c.x + this.ox, c.z + this.oz)) this.sparisce(p); else { AZIONI.sta(c, p.t, VUOTO); this.avanti(p) } } else if (this[s.k]) this[s.k](p, s, dt); else if (D[s.k]) D[s.k](p, s, dt); else MESTIERI[s.k](this, p, s, dt, eng)
     }
+    if (d.cose.length && !d.sci) { if (p.rif.stato === 'festa' && !(m.piano && DA_SE.includes(m.piano[m.n]?.k) && !(m.occhi?.ora > 0))) porta(p, eng, dt); riponi(p, eng) }
     if (p.rif.stato === 'festa') { d.x = c.x; d.z = c.z; d.y = c.y; d.giro = c.giro } // dopo uno spavento torna dov'era
     if (d.sci) this.sci(p, eng)
   }
   /** Quando ci si accorge del paese la giornata è già cominciata: ognuno è a un punto diverso della sua. */
   inizio(p) {
-    const m = p.m, c = p.corpo; m.piano = this.giornata(p); m.n = 0; m.f = 0; const v = m.piano.findIndex((s) => s.k === 'vai'); m.n = p.d.ruolo === 'auto' ? 0 : Math.max(0, v); const s = m.piano[m.n]; if (s.k !== 'vai') return
+    const m = p.m, c = p.corpo; m.piano = this.piano(p); m.n = 0; m.f = 0; const v = m.piano.findIndex((s) => s.k === 'vai'); m.n = p.d.ruolo === 'auto' ? 0 : Math.max(0, v); m.porta = null; for (const q of m.piano.slice(0, m.n)) if (q.k === 'arnese') m.porta = q.che; const s = m.piano[m.n]; if (s.k !== 'vai') return
     const via = this.strada(p, s); if (via) { const i = Math.floor(via.length * Math.random() * 0.85), q = via[i]; c.x = q[0] - this.ox; c.z = q[1] - this.oz; c.y = c.suolo(c.x, c.z); c.nuovo = true; m.via = null }
   }
   sgombera(p,dt) {
@@ -201,7 +209,7 @@ export class GentePaese {
   }
   sale(p) { const a = p.m.auto; if (a) a.torna = true; p.m.auto = null; this.avanti(p) }
   /** Il passo «assente»: entra e non si vede più, finché non tocca a lui uscire. */
-  sparisce(p) { p.rif.stato = 'via'; p.m.fuori = 0 }
+  sparisce(p) { p.rif.stato = 'via'; p.m.fuori = 0; p.liv = p.prima = 4; p.mix = 1 } // subito al livello «assente»: nei tre decimi di dissolvenza persone.js lo prendeva per uno che scappa e lo rimandava in strada
   assente(p, dt) {
     const m = p.m, c = p.corpo; if (m.fuori === undefined) return false; m.fuori += dt; const g = p.gruppo, T = g.capo.t
     if (m.attende) { if (p.d.capo !== undefined) m.attende = false; else { if (T < (this.turno ?? 0)) return true; this.turno = T + 0.12; m.attende = false; this.inizio(p); if (m.piano[m.n].k !== 'assente') return this.appare(p, c.x + this.ox, c.z + this.oz, c.giro); m.fuori = 0 } }
@@ -211,7 +219,7 @@ export class GentePaese {
     if (s.da === 'bus') { const b = this.pulmino(); if (!b?.porte || b.v > 0.1 || p.gruppo.capo.t < (this.scesi ?? 0)) return true; this.scesi = p.gruppo.capo.t + 1.7; const [a, z] = this.portiera(b, -1); this.avanti(p); return this.appare(p, a, z, Math.atan2(-b.fz, b.fx)) }
     if (s.da === 'auto') { const a = this.arrivata; if (!a) return true; this.arrivata = null; if (!a.sta) return true; a.torna = false; m.auto = a; const [u, z] = this.portiera(a, 1); this.avanti(p); return this.appare(p, u, z, Math.atan2(a.fz, -a.fx)) }
     if (s.da === 'scala') { const [u, z] = this.fuori(RAMPA.corsie[1], RAMPA.fondo); this.avanti(p); return this.appare(p, u, z, this.S.giro) }
-    if (s.da === 'sala') { const [u, z] = this.mete.sala; this.avanti(p); return this.appare(p, u, z, this.S.giro) }
+    if (s.da === 'sala') { const [u, z] = this.mete.sala; m.porta = s.porta ?? null; this.avanti(p); return this.appare(p, u, z, this.S.giro) }
     const q = c.x + this.ox < CENTRO[0] ? this.mete.ovest : this.mete.est; if (!this.nascosto(q[0], q[1])) return true; this.avanti(p); return this.appare(p, q[0], q[1], 0)
   }
   /** Lontano, o alle spalle di chi guarda. */
