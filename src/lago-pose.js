@@ -28,7 +28,7 @@ export function presaVera(c, i, W = [0, 0, 0]) {
   const C = Math.cos(P.giro), S = Math.sin(P.giro), X = O3.x - P.x, Z = O3.z - P.z; W[0] = -(X * C - Z * S); W[1] = O3.y - P.y; W[2] = X * S + Z * C; return W
 }
 /** Chi ha una mazza sta più chinato e gira le spalle verso la paletta: è il busto che porta giù le mani, non le braccia tirate. */
-export function china(O, P) { const a = Math.atan2(P.x, Math.max(0.25, P.z)); O.busto += 0.2; O.a[1] -= 0.035; O.gira = 0.35 * O.gira + 0.45 * limita(a, -1.2, 1.2) }
+export function china(O, P, k = 1) { const a = Math.atan2(P.x, Math.max(0.25, P.z)); O.busto += 0.2 * k; O.a[1] -= 0.035 * k; O.gira += (0.45 * limita(a, -1.2, 1.2) - 0.65 * O.gira) * k }
 /** La mazza in mano: P è dove la paletta tocca il ghiaccio (x destra, z avanti, y in su), lato 1 = destra. Torna { alto, basso, d } nel sistema del corpo, coi piedi a `alta` dal ghiaccio. */
 export function impugna(O, P, lato, W = {}) {
   // la mano alta sta davanti all'anca di qua e gira col petto; l'asta è sempre lunga uguale, quindi la quota viene da quanto è lontano il disco. Solo se verrebbe troppo alta o troppo bassa la mano si sposta

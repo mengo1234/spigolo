@@ -8,7 +8,7 @@ import { CAMPO } from './lago-ghiaccio.js'
 import { VARCO } from './lago-cose.js'
 import { Partita, REGOLE, fermaCampo } from './hockey-conti.js'
 import { Pattinata, LAMA } from './pattini-conti.js'
-import { impugna, maniMazza, matriceMazza, mazzaDaMani, mazzaInMano, pugnoTuo, stringe, giro } from './lago-pose.js'
+import { china, impugna, maniMazza, matriceMazza, mazzaDaMani, mazzaInMano, pugnoTuo, stringe, giro } from './lago-pose.js'
 import { Lame, Voce, radice } from './lago-gente.js'
 
 const TINTE = [[0xb3161c, 0x7d0f14], [0x1a4db0, 0x12357c]] // rossi e blu: la maglia di sopra e i suoi disegni
@@ -38,11 +38,11 @@ export class HockeyLago {
   entra(m) {
     if (this.tu) return; this.dentro = false; this.via = 0; this.libero = false; const P = this.partita, g = P.G[4]; g.tu = true; this.tu = m; const L = this.persone.find((q) => q.g === g); if (L) { L.panca = new Pattinata(g.S.x, g.S.z, g.S.rotta); L.panca.vx = g.S.vx; L.panca.vz = g.S.vz; L.S = L.panca } g.S = m.S; g.tiro = null; g.lato = 1; m.W = {}; m.prende = 0; m.e = new Float32Array(16)
     if (P.fase !== 'ingaggio') P.nuova(); P.punti = [0, 0]; P.tempo = REGOLE.tempo; P.fase = 'ingaggio'; P.da = 0
-    m.mano = (F, dt) => this.maniTue(F, dt); m.salto = () => this.tira(12.5); m.colpo = (c) => { if (c.che !== 'spara') return; if (c.giu) this.carica = 0.01; else if (this.carica) { this.tira(8 + 8.5 * this.carica); this.carica = 0 } }
+    m.mano = (F, dt) => this.maniTue(F, dt); m.chino = (O) => china(O, { x: g.mx, z: g.mz }, m.prende ?? 0); m.salto = () => this.tira(12.5); m.colpo = (c) => { if (c.che !== 'spara') return; if (c.giu) this.carica = 0.01; else if (this.carica) { this.tira(8 + 8.5 * this.carica); this.carica = 0 } }
     vivo.manda('hockey', { che: 'entra', x: m.S.x, z: m.S.z, forza: 1 }); this.vita.avviso('Coi blu: si segna nella porta verso monte. Il salto tira o passa dove guardi', 'info', 4200); this.segnapunti(true)
   }
   esce() {
-    const m = this.tu; if (!m) return; const g = this.partita.G[4], L = this.persone.find((q) => q.g === g); this.tu = null; g.tu = false; g.tiro = null; const S = L?.panca ?? new Pattinata(...g.casa()); g.S = S; if (L) { L.S = S; L.panca = null; L.rientra = S.x < VARCO.x + 0.9 } if (this.partita.porta === g) this.partita.porta = null; m.mano = m.salto = m.colpo = m.tiene = null; m.conMazza = false; this.carica = 0; vivo.manda('hockey', { che: 'esce', x: m.S.x, z: m.S.z, forza: 0.5 }); this.segnapunti(false)
+    const m = this.tu; if (!m) return; const g = this.partita.G[4], L = this.persone.find((q) => q.g === g); this.tu = null; g.tu = false; g.tiro = null; const S = L?.panca ?? new Pattinata(...g.casa()); g.S = S; if (L) { L.S = S; L.panca = null; L.rientra = S.x < VARCO.x + 0.9 } if (this.partita.porta === g) this.partita.porta = null; m.mano = m.chino = m.salto = m.colpo = m.tiene = null; m.conMazza = false; this.carica = 0; vivo.manda('hockey', { che: 'esce', x: m.S.x, z: m.S.z, forza: 0.5 }); this.segnapunti(false)
   }
   /** Tira dove guarda la camera; se lì c'è un compagno gliela passa, se lì c'è la porta l'aggiusta un poco. */
   tira(v) {
@@ -56,7 +56,7 @@ export class HockeyLago {
   gioca(p, dt) {
     const L = p.lagoL, g = L?.g; if (!L) return; const S = L.S; if (L.panca) this.allaPanca(L, dt); else if (L.rientra) this.rientra(L, dt); g.fuori = !!L.rientra; const c = p.corpo
     const vuole = (this.partita.fase === 'gol' || this.partita.fase === 'fine') && g.gesto && !L.panca ? 1 : 0; L.fest = (L.fest ?? 0) + (vuole - (L.fest ?? 0)) * (1 - Math.exp(-dt * 6)); if (L.fest < 0.004) L.fest = 0; const f = L.fest, a = Math.sin(p.t * 6.4 + p.seme), l = g.lato
-    L.posa(p, dt); const O = L.O, P = L.P3 ??= { x: 0, y: 0, z: 0 }; P.x = L.panca ? 0.42 * l : g.mx; P.y = 0.012 + (L.panca ? 0 : g.my ?? 0); P.z = L.panca ? 0.9 : g.mz; impugna(O, P, l, L.W); const W = L.W
+    const O = L.O, P = L.P3 ??= { x: 0, y: 0, z: 0 }; P.x = L.panca ? 0.42 * l : g.mx; P.y = 0.012 + (L.panca ? 0 : g.my ?? 0); P.z = L.panca ? 0.9 : g.mz; L.posa(p, dt, (O) => china(O, P, 1 - f)); impugna(O, P, l, L.W); const W = L.W
     if (f) { const su = [-0.4 * l, 1.7 + 0.05 * a, 0.14], d = [-0.34 * l + 0.1 * a, 0.92, 0.2], n = Math.hypot(...d); W.alto = W.alto.map((v, i) => v + (su[i] - v) * f); const e = W.d.map((v, i) => v + ((i === 0 ? d[0] : d[i]) / n - v) * f); if (f > 0.05 && f < 0.95) e[0] -= 0.9 * l * Math.sin(Math.PI * f); const m = Math.hypot(...e) || 1; W.d = e.map((v) => v / m); W.basso = W.alto.map((v, i) => v + W.d[i] * 0.42); W.pugno = 0.06 * Math.sin(p.t * 6.4 + p.seme + 1.2) }
     maniMazza(c, W, l, LAMA.alta, f); const D = this.partita.disco; c.guarda(D.x - CAMPO.x, 0.1, D.z - CAMPO.z, 0.75 * (1 - 0.6 * f)); c.T[B.sorriso] = Math.max(c.T[B.sorriso], f); c.T[B.bocca] = Math.max(c.T[B.bocca], 0.5 * f)
   }

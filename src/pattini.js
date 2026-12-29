@@ -50,7 +50,7 @@ export class Pattini {
     if (!sp) return; for (this.gratta += dt * S.gratta * S.v * 26; this.gratta >= 1; this.gratta--) { const i = Math.random() < 0.5 ? 0 : 1, p = this.era[i]; if (!p) continue; const k = caso(0.35, 1); sp.lancia(p.x + caso(-0.1, 0.1), y, p.z + caso(-0.1, 0.1), S.vx * k + caso(-0.6, 0.6), caso(0.4, 1.9) * Math.min(1, S.v / 4), S.vz * k + caso(-0.6, 0.6), Math.random() < 0.16 ? caso(0.05, 0.12) : caso(0.005, 0.014), Math.random() < 0.16 ? NUVOLA : GRANELLO, y) }
   }
   fotogramma(F, dt) {
-    const { S, P } = this, O = posaPattini(S, this.O), cb = Math.cos(O.busto), sb = Math.sin(O.busto), cr = Math.cos(O.rolla), sr = Math.sin(O.rolla), sg = Math.sin(O.gira), cg = Math.cos(O.gira); F.fusi = null; F.libere = false
+    const { S, P } = this, O = (posaPattini(S, this.O), this.chino?.(this.O), this.O), cb = Math.cos(O.busto), sb = Math.sin(O.busto), cr = Math.cos(O.rolla), sr = Math.sin(O.rolla), sg = Math.sin(O.gira), cg = Math.cos(O.gira); F.fusi = null; F.libere = false
     F.a = [O.a[0], O.a[1] + 0.055, -O.a[2]]; F.su = [sr * cb, cr * cb, -sb]; F.fr = [sg, -sb * cg, -cb * cg]; const occhi = limita(giro(P.yaw - P.d.rotta) * 38, -52, 52); F.te = [limita(O.busto * 40 + (P.alza ?? 0) * 18, -20, 40), occhi * (P.scena?.libera ? 1 : 0)]
     for (const i of [0, 1]) {
       const l = i ? 1 : -1, q = O.p[i]; E.set(-q.punta, -q.r, -q.rolla); const Q = this.fissi[i].setFromEuler(E); V.set(0, CAVIGLIA, TALLONE).applyQuaternion(Q); F.p[i] = [q.x + V.x, q.y + V.y, -q.z + V.z - TALLONE]
