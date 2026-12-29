@@ -1,6 +1,6 @@
 import { registerHooks } from 'node:module'
 import assert from 'node:assert/strict'
-import { Vector3 as V } from 'three'
+import { Ray, Vector3 as V } from 'three'
 import { sarto, officina } from '../src/folla.js'
 import { execFileSync } from 'node:child_process'
 import * as b from '../src/bacino-sagome.js'
@@ -9,6 +9,12 @@ import * as p from '../src/pantaloni-sagome.js'
 // Le superfici attuali usano gli agganci reali. Solo il riferimento vive in memoria.
 const hook = registerHooks({
   load(url, context, next) {
+    if (url.endsWith('?mac')) {
+      const file = new URL(url).pathname.split('/').pop()
+      const source = execFileSync('git', ['show', '31238c81:src/' + file], { encoding: 'utf8' })
+        .replace(/(\.\/(?:bacino-sagome|fianco-leggero)\.js)'/g, "$1?mac'")
+      return { format: 'module', source, shortCircuit: true }
+    }
     if (!url.endsWith('?prima')) return next(url, context)
     const file = new URL(url).pathname.split('/').pop()
     const source = execFileSync('git', ['show', 'a8a2b11b:src/' + file], { encoding: 'utf8' })
@@ -18,6 +24,8 @@ const hook = registerHooks({
 })
 const { bacino } = await import('../src/bacino-sagome.js?prima')
 const { pantalone } = await import('../src/pantaloni-sagome.js?prima')
+const vecchioB = await import('../src/bacino-sagome.js?mac')
+const vecchioP = await import('../src/pantaloni-sagome.js?mac')
 hook.deregister()
 
 function tab(r, u) {
@@ -58,7 +66,7 @@ function misure(pose, frame) {
       angoli.push(g(h).sub(g(h - 1)).angleTo(g(h + 1).sub(g(h))) * 180 / Math.PI)
     }
   }
-  return { centro, angoli }
+  return { centro, angoli, v }
 }
 
 const C = officina.CORPI[2]
@@ -94,3 +102,62 @@ for (const [i, corpo] of officina.CORPI.entries()) {
 
 const seduto = sarto.giunti(sarto.mosse(false, true)[7])
 assert.deepEqual(posa(seduto, C, 0, bacino, pantalone), posa(seduto, C, 0, b.bacino, p.pantalone))
+
+// Profondità della superficie vera, stessa diagonale di griglia in folla.js.
+// In mm rispetto all'anca, lungo +Z dal retro del modello.
+function profilo({ v }) {
+  const triangoli = []
+  for (const id of ['B', 'S', 'D']) {
+    const n = id === 'B' ? 18 : 12
+    const punto = (h, j) => v(id + h + '/' + j % n)
+    for (let h = 0; h < (id === 'B' ? 9 : 3); h++) for (let j = 0; j < n; j++) {
+      const a = punto(h, j), b = punto(h + 1, j), c = punto(h, j + 1), d = punto(h + 1, j + 1)
+      triangoli.push([a, b, c], [b, d, c])
+    }
+  }
+  const r = new Ray(new V(), new V(0, 0, 1)), q = new V()
+  function z(x, y) {
+    r.origin.set(x, y, -500)
+    let distanza = Infinity
+    for (const t of triangoli) if (r.intersectTriangle(...t, false, q)) distanza = Math.min(distanza, q.z)
+    assert.ok(Number.isFinite(distanza))
+    return distanza
+  }
+  const lati = (x, y) => (z(x, y) + z(-x, y)) / 2
+  return [z(0, -30) - lati(60, -30), z(0, -100) - lati(40, -100), lati(120, -40)]
+}
+
+for (const [i, corpo] of officina.CORPI.entries()) {
+  const mosse = sarto.mosse(!!corpo.tavola, false)
+  const vecchie = [], attuali = []
+  let massimo = 0
+  for (const [indice, m] of [...mosse, sarto.mosse(!!corpo.tavola, true)[7]].entries()) {
+    const J = sarto.giunti(m)
+    const a = posa(J, corpo, 0, vecchioB.bacino, vecchioP.pantalone)
+    const d = posa(J, corpo, 0, b.bacino, p.pantalone)
+    const k = indice
+    if (corpo.tavola || k === mosse.length || (k >= 4 && k <= 9)) assert.deepEqual(d, a)
+    for (const [id, punto] of a) {
+      const delta = punto.distanceTo(d.get(id))
+      if (/^[SD]([4-9]|1\d)\//.test(id)) assert.equal(delta, 0)
+      massimo = Math.max(massimo, delta)
+    }
+    if (k < 4) { vecchie.push(a); attuali.push(d) }
+  }
+  assert.ok(massimo < 13)
+  if (corpo.tavola) continue
+  for (const frame of [45, 90, 135]) {
+    const a = misure(vecchie, frame), d = misure(attuali, frame)
+    const fondo = ({ v }) => v('B1/0').z - (v('B1/2').z + v('B1/16').z) / 2
+    assert.deepEqual(d.angoli, a.angoli)
+    assert.ok(fondo(a) < 0 && fondo(d) > 0 && fondo(d) < 4)
+    if (frame === 90) {
+      const x = profilo(a), y = profilo(d)
+      assert.ok(y[0] > x[0] && y[0] < 12)
+      assert.ok(x[1] < 0 && y[1] > 0 && y[1] < 12)
+      assert.ok(y[2] > x[2] && y[2] - x[2] < 9)
+      const mm = v => v.map(q => q.toFixed(2)).join(' ')
+      console.log(i, 'centro alto, basso e Z fianco (mm)', mm(x), '->', mm(y))
+    }
+  }
+}
