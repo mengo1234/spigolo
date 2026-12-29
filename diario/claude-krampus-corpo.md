@@ -19,4 +19,4 @@ Costo misurato, 1280x720, PC occupato anche da altri: Vroni 16,8 ms a 1,5 m, 17,
 
 ## 30 dicembre, 0:15: le altre sette, nello studio (Linux di GitHub, giro 52623793871)
 Viste **nello studio, non in partita**: Burga, Vigil (schiena non più blu-nera), Hias e Hois (gemelli allo specchio), Gidi, Urschl, Nandl, più Zottel corretto. `alleggerisci.py` riscrive le immagini a qualità 75: tutta `public/krampus` è 27,6 MB (limite 30).
-Aperto: Gidi visto di lato e da dietro ha la punta di un corno piatta come un disco; Urschl quasi nera da dietro; costo ancora 9,4 ms a 1,5 m e 2,2 oltre 12 m (misura vecchia di Murl), il limite è 2 ms per tutto il villaggio.
+Aperto: il corno piatto di Gidi è voluto (segato, da scheda); Urschl quasi nera da dietro; costo ancora 9,4 ms a 1,5 m e 2,2 oltre 12 m (misura vecchia di Murl), il limite è 2 ms per tutto il villaggio.
