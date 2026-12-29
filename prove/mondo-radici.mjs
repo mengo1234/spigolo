@@ -26,7 +26,7 @@ try {
     const s = { ...ShaderLib.lambert, uniforms: {} }
     m.onBeforeCompile(s)
     const frag = compatta(s.fragmentShader)
-    assert.ok(compatta(s.vertexShader).includes('vCasa=position*14.;'))
+    assert.ok(compatta(s.vertexShader).includes('vCasa=pos_*14.;'))
     assert.ok(compatta(s.vertexShader).includes('-dot(pend_,q.xz)'))
     assert.doesNotMatch(frag,/atan\(vNormal\.z,vNormal\.x\)|vNormal\+piede_/)
     const glsl = frag.match(/floatbrinaPiede\([^{}]*\)\{([^{}]*)\}/)
