@@ -85,7 +85,13 @@ export function versoForma(F, v, n) { // niente se v non sta sulla forma
 const GIRO = 36, ALTEZZA = .29
 export function alzaOrlo(J, C, grezzo) {
   const F = fianchi(J, C); let A = new Float32Array(GIRO)
-  const dx = J.ginocchia[0].clone().sub(J.ginocchia[1]).dot(F.Z)
+  const ginocchia = D.subVectors(J.ginocchia[0], J.ginocchia[1])
+  const dx = ginocchia.dot(F.Z)
+  // In conduzione il ginocchio interno risale mentre l'asse del bacino
+  // pende dal lato opposto. La sola torsione del busto non basta.
+  const pendenza = J.assB.dot(F.su)
+  F.curva = J.seduto || C.tavola || F.pieghe ? 0
+    : Math.sign(pendenza) * liscio(.003, .012, -pendenza * ginocchia.dot(F.su))
   const limite = ALTEZZA + .05 * F.raccolta
   const p = Math.max(F.apertura, liscio(.34, .62, F.piega)), basta = -.020 + .046 * p // in piedi la stoffa cede un po' e non sale
   for (let j = 0; j < GIRO; j++) {
@@ -121,7 +127,12 @@ export function orloGiacca(J, C, t, a, v, c, e = 0) {
   // con la prima e torna gradualmente nella stoffa del busto.
   const bordo = liscio(0, .085, t) * (1 - liscio(.085, .32, t))
   const fondo = (1 - F.apertura) * (.028 + .016 * dietro * dietro) * dietro
-  const su = sale * (1 - t / .62) - alto * (J.seduto ? 0 : fondo)
+  // Il lembo si raccoglie sopra la coscia interna e si distende fuori.
+  // La seconda fila sale meno, così l'elastico si comprime senza scalini.
+  const carico = -(F.curva || 0) * Math.cos(a) * (1 - liscio(.05, .32, t))
+  const presa = Math.abs(carico) * fianco
+  const raccolto = carico * (.45 + .55 * fianco * fianco) * (.012 - .005 * bordo)
+  const su = raccolto + sale * (1 - t / .62) - alto * (J.seduto ? 0 : fondo)
     - bordo * (.013 + .008 * fianco) * (1 - liscio(0, .18, sale))
   W.copy(c).addScaledVector(F.su, su)
   v.addScaledVector(F.su, su)
@@ -135,7 +146,8 @@ export function orloGiacca(J, C, t, a, v, c, e = 0) {
   // Sulla tavola la coscia sale di traverso sotto l'elastico.
   // Lascia spazio al pannello che unisce fianco e ventre.
   const spazio = .012 + (C.tavola ? .012 : .006) * alto - .006 * aderenza + .006 * bordo
-  const rientro = (F.distende ? .12 : .30) * Math.max(0, sale) * alto + .026 * aderenza
+    - presa * (.005 - .002 * bordo)
+  const rientro = (F.distende ? .12 : .30) * Math.max(0, sale) * alto + .026 * aderenza + .006 * presa
   // A ginocchia alte il fondo già sollevato si piega tra ventre e coscia.
   // Non spingerlo di nuovo oltre il ginocchio lungo il raggio del busto.
   const spinta = J.seduto ? .03 : .12 * (1 - F.raccolta * liscio(.15, .26, sale))
