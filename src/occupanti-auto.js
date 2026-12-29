@@ -32,7 +32,7 @@ export function aBordo({ seme, chi, cose = 0, s = 0, dietro = false, ladro = fal
   return { vuota: false, bimbo, guida: { tipo: g(uomo, 7, eta), come, cade: !eta && caso(seme, 9) < (come === 'mani' || come === 'scende' ? 0 : 0.85), dopo: dopo(seme, come, eta), seme: seme * 31 + 1 }, altri }
 }
 /** Buttato fuori, che cosa fa: quasi sempre prova a riprendersela, se no urla, telefona o scappa. */
-const dopo = (seme, come, eta) => { const r = caso(seme, 11); return eta ? 'telefona' : come === 'mani' ? 'scappa' : come === 'reagisce' ? 'riprende' : come === 'scende' ? (r < 0.4 ? 'riprende' : 'telefona') : r < 0.7 ? 'riprende' : r < 0.85 ? 'protesta' : 'scappa' }
+const dopo = (seme, come, eta) => { const r = caso(seme, 11); return eta ? 'telefona' : come === 'mani' ? 'scappa' : come === 'reagisce' ? 'riprende' : come === 'scende' ? (r < 0.4 ? 'riprende' : 'telefona') : r < 0.85 ? 'riprende' : r < 0.93 ? 'protesta' : 'scappa' }
 /** Il comando compare solo qui. Un'auto vuota è solo un'auto: il seggiolino vuoto non cambia niente. */
 export const rubabile = (B) => !!B && (B.vuota || !B.bimbo)
 /** Porte delle auto parcheggiate: qualcuna è rimasta accostata, qualcuna aperta, molte sono chiuse a chiave. */
