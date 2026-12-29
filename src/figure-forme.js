@@ -1,0 +1,51 @@
+// Le forme della gente: quanto un capo sta largo sul corpo e che corporatura ha ognuno. Solo misure; le applica src/persone-corpo.js.
+// I capi del file sono nati a botte: all'orlo la giacca stava a 9 cm dal bacino davanti e a 6 dietro, larga da qualunque parte la si guardasse. Qui cade dritta dal petto.
+/** quota a riposo → [largo, davanti, dietro]: per quanto si moltiplica la distanza dal centro del corpo. Sopra l'ultima e sotto la prima quota vale l'estremo. */
+const GIACCA = [[.78, .99, .86, .93], [.85, .98, .845, .905], [.90, .95, .775, .865], [.95, .925, .80, .885], [1.0, .905, .83, .858], [1.05, .935, .853, .853], [1.10, .98, .879, .834], [1.15, 1, .913, .855], [1.20, 1, .95, .897], [1.25, 1, .98, .936], [1.31, 1, 1, 1]]
+const LARGHI = {
+  giacca: GIACCA, piumino: GIACCA, dotazione: GIACCA, maglione: GIACCA,
+  calzoni: [[.86, 1, 1, 1], [.90, .97, .97, .97], [.925, .93, .80, .92], [.95, .88, .66, .87]],
+  cuoio: [[.74, 1, 1, 1], [.80, 1, .93, 1], [.85, .97, .85, .98], [.90, .95, .83, .96], [1.0, .93, .81, .95], [1.06, .92, .81, .95]],
+}
+const S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+// una tabella al mezzo centimetro, raccordata senza spigoli (Hermite con le pendenze dei vicini)
+const PASSO = .005, DA = .74, N = Math.round((1.34 - DA) / PASSO) + 1, TAGLI = {}
+for (const [n, T] of Object.entries(LARGHI)) { const t = TAGLI[n] = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const y = DA + i * PASSO; let k = 0; while (k < T.length - 1 && T[k + 1][0] < y) k++; const b = T[k], c = T[Math.min(T.length - 1, k + 1)], a = T[Math.max(0, k - 1)], d = T[Math.min(T.length - 1, k + 2)], h = c[0] - b[0], u = h ? Math.min(1, Math.max(0, (y - b[0]) / h)) : 0, m = (q, w, j) => w[0] === q[0] ? 0 : h * (w[j] - q[j]) / (w[0] - q[0]); for (let j = 1; j < 4; j++) t[i * 3 + j - 1] = h ? (1 + 2 * u) * (1 - u) ** 2 * b[j] + u * (1 - u) ** 2 * m(a, c, j) + u * u * (3 - 2 * u) * c[j] - u * u * (1 - u) * m(b, d, j) : b[j] } }
+/** Porta un punto a riposo alla larghezza giusta. Le maniche restano come sono: conta solo il busto. */
+export function sulCorpo(p, capo) {
+  const t = TAGLI[capo]; if (!t || p[1] > 1.335) return
+  const x = Math.abs(p[0]), y = p[1], br = y > .95 ? S(.165, .235, x - Math.max(0, y - 1.4) * .5) : y > .74 && capo !== 'calzoni' && capo !== 'cuoio' ? S(.235, .27, x) : 0; if (br >= 1) return
+  const q = Math.min(N - 1.001, Math.max(0, (y - DA) / PASSO)), i = q | 0, f = q - i, v = (j) => t[i * 3 + j] * (1 - f) + t[i * 3 + 3 + j] * f, w = 1 - br
+  p[0] *= 1 + (v(0) - 1) * w; const k = p[2] > 0 ? v(1) : v(2), c = S(0, .05, Math.abs(p[2])); p[2] *= 1 + (k - 1) * w * c
+}
+/** La corporatura di un adulto: vita, fianchi, sedere, petto e pancia da 0 a 1, ognuno per conto suo. d è un dado solo per questo, così il resto della persona non cambia. */
+export function corporatura(d, donna, vecchio) {
+  if (donna) {
+    const q = vecchio ? d.uno(['morbida', 'morbida', 'media', 'minuta']) : d.uno(['minuta', 'atletica', 'atletica', 'media', 'media', 'formosa', 'formosa', 'formosa', 'morbida', 'pera'])
+    const [petto, vita, fianchi, sedere, robusto] = { minuta: [.12, .45, .12, .22, -.22], atletica: [.32, .55, .28, .55, -.08], media: [.48, .55, .42, .48, .06], formosa: [.90, .95, .85, .86, .04], morbida: [.80, .30, .78, .68, .50], pera: [.36, .70, .95, .88, .14] }[q], v = (x, a) => Math.min(1, Math.max(0, x + d.fra(-a, a)))
+    return { tipo: q, petto: v(petto, .10), vita: v(vita, .08) * (vecchio ? .55 : 1), fianchi: v(fianchi, .09), sedere: v(sedere, .09), robusto: robusto + d.fra(-.08, .08), pancia: (q === 'morbida' ? d.fra(.15, .4) : 0) + (vecchio ? .12 : 0), cala: vecchio ? 1 : 0 }
+  }
+  const q = vecchio ? d.uno(['pancia', 'pancia', 'largo', 'asciutto', 'medio']) : d.uno(['asciutto', 'asciutto', 'medio', 'medio', 'medio', 'atletico', 'atletico', 'largo', 'pancia'])
+  const [robusto, spalle, pancia] = { asciutto: [-.24, -.25, 0], medio: [.06, 0, .05], atletico: [.12, .75, 0], largo: [.52, .60, .18], pancia: [.42, .05, .85] }[q]
+  return { tipo: q, robusto: robusto + d.fra(-.08, .08), spalle: spalle + d.fra(-.25, .25), pancia: Math.max(0, pancia + d.fra(-.12, .15) * (pancia ? 1 : 0)), petto: 0, vita: 0, fianchi: 0, sedere: 0, cala: 0 }
+}
+/** Le chiome erano una calotta dipinta sul cranio: il volume cresce dietro la fronte e in cima, all'attaccatura resta zero. */
+export function chiomaPiena(p, f) {
+  const d = f.bambino ? .5 : f.donna || .25, y = p[1] - 1.70, z = p[2] - .010, r = Math.hypot(p[0], y, z); if (r < .06 || p[1] < 1.60) return
+  const su = S(.045, .085, y) * S(.095, .045, z) , dietro = S(.01, -.06, z) * S(-.035, .02, y), h = .0085 * d * Math.min(1, su + .8 * dietro), k = 1 + h / r
+  p[0] *= k; p[1] += y * (k - 1); p[2] += z * (k - 1)
+}
+/** Sotto la maglia l'orecchio si schiaccia sulla tempia, non buca la lana. */
+export function orecchieSotto(p, lana, pressione) {
+  const x = Math.abs(p[0]); if (x < .083 || p[1] < 1.60 || p[1] > 1.73) return
+  const t = pressione(lana, Math.atan2(x, p[2] - .012), p[1]); if (t) p[0] = Math.sign(p[0]) * (x + (Math.min(x, .083 + (x - .083) * .22) - x) * t)
+}
+// Il cranio delle due teste e la testa di prova su cui sono disegnati i berretti (src/berretti.js), dal centro del berretto: fianco, fronte, nuca, cima.
+const CRANI = [[.0855, .1075, .1170, .1040], [.0835, .1075, .1040, .1030]], PROVA = [.0975, .1040, .1285, .1090], ARIA = [.0060, .0055, .0060, .0055]
+/** Come si calza un berretto su questa testa: scala nei tre versi e quanto va spostato avanti. K è src/persone-corpo.js. */
+export function calza(f, K, su) {
+  const C = CRANI[f.maestra ? 1 : 0], o = K.scheletro(f), h = K.INDICE.Head * 3, m = f.bambino ? 1.6 : 1, q = (x, y, z) => { const p = [x, y, z]; K.deforma(p, f); return p }
+  const yc = o[h + 1] + su, zc = o[h + 2] + .010, fianco = q(C[0], 1.706, .008), davanti = q(0, 1.735, .018 + C[1] * .953), dietro = q(0, 1.706, .018 - C[2]), cima = q(0, 1.702 + C[3], .018)
+  const a = davanti[2] - zc + ARIA[1] * m, b = zc - dietro[2] + ARIA[2] * m, kz = (a + b) / (PROVA[1] + PROVA[2])
+  return { x: (fianco[0] + ARIA[0] * m) / PROVA[0], y: (cima[1] - yc + ARIA[3] * m) / PROVA[3], z: kz, dz: a - PROVA[1] * kz }
+}

@@ -13,6 +13,7 @@ import { CAPPUCCIO } from './cappuccio-stoffa.js'
 import { sera } from './lanterne.js'
 import * as THREE from 'three'
 import { pressioneLana } from './filamenti.js'
+import { sulCorpo, chiomaPiena, orecchieSotto } from './figure-forme.js'
 import { BATTITO, SGUARDO, CORNEA } from './sguardo-gente.js'
 import { FIBRA } from './fibra-capelli.js'
 import { GIACCHE, taschePiumino } from './giacche-pista.js'
@@ -117,39 +118,40 @@ const SPALLA = [.21, 1.428, 0], MANO = [.588, 1.046, .081]
 /** Campo di deformazione della corporatura: vale per i punti e per le ossa, così il corpo resta attaccato allo scheletro.
  *  f: { donna 0..1, petto 0..1, robusto -.4..1, bambino 0..1, spalle -1..1, naso, mandibola, guance, mento, occhi: -1..1 } */
 export function deforma(p, f) {
-  let [x, y, z] = p; const cade = f.cade || (f.sotto ? f.sotto * S(.83, .90, y) : 0), s = x < 0 ? -1 : 1, d = f.donna || 0, r = f.robusto || 0, b = f.bambino || 0; x = Math.abs(x)
+  let [x, y, z] = p; const AN = f.vecchio || 0, cade = f.cade || (f.sotto ? f.sotto * S(.83, .90, y) : 0), s = x < 0 ? -1 : 1, b = f.bambino || 0, d = b ? 0 : f.donna || 0, dv = f.viso ?? d, r = f.robusto || 0, V = f.vita ?? .5, FI = f.fianchi ?? .3, SE = f.sedere ?? .45, PA = b ? 0 : f.pancia || 0; x = Math.abs(x) // di chi è bambino il corpo non sa mai se è donna: dv vale solo per il viso
   const br = y > .74 && y < 1.53 && !(f.nudo && y < .99 && x < .4) ? S(.165, .235, x - Math.max(0, y - 1.4) * .5) * (f.nudo && x < .4 ? S(.99, 1.05, y) : 1) : 0, testa = S(1.50, 1.56, y) * (1 - br), gam = 1 - S(.80, .90, y)
   if (br > 0) {   // il braccio si assottiglia o ingrossa attorno al suo asse
-    const ux = .378, uy = -.382, uz = .081, L = ux * ux + uy * uy + uz * uz, t = Math.max(-.1, Math.min(1.35, ((x - SPALLA[0]) * ux + (y - SPALLA[1]) * uy + (z - SPALLA[2]) * uz) / L)), ax = SPALLA[0] + ux * t, ay = SPALLA[1] + uy * t, az = SPALLA[2] + uz * t, k = 1 + br * (1 - S(.85, 1, t)) * (-.12 * d + .16 * r - .05 * b) + br * S(.9, 1, t) * (-.08 * d - .06 * b)
+    const ux = .378, uy = -.382, uz = .081, L = ux * ux + uy * uy + uz * uz, t = Math.max(-.1, Math.min(1.35, ((x - SPALLA[0]) * ux + (y - SPALLA[1]) * uy + (z - SPALLA[2]) * uz) / L)), ax = SPALLA[0] + ux * t, ay = SPALLA[1] + uy * t, az = SPALLA[2] + uz * t, k = 1 + br * (1 - S(.85, 1, t)) * (d * (-.20 + .07 * FI) + .16 * r - .05 * b) + br * S(.9, 1, t) * (-.10 * d - .06 * b)
     x = ax + (x - ax) * k; y = ay + (y - ay) * k; z = az + (z - az) * k
   }
-  const tr = (1 - br) * S(.80, .90, y) * (1 - testa), uo = f.nudo || b ? 0 : 1 - d // l'uomo vestito: un accenno di vita e l'orlo che non fa campana
+  const tr = (1 - br) * S(.80, .90, y) * (1 - testa), uo = f.nudo ? 0 : 1 - d // l'uomo vestito: un accenno di vita e l'orlo che non fa campana
   if (tr > 0) {
-    const vita = C(y, 1.12, .10), fianchi = C(y, .92, .10), torace = C(y, 1.33, .12), pancia = C(y, 1.06, .15), k = 1 + tr * (d * (-.15 * (1 - .55 * cade) * vita + (b ? .055 : .075 - .125 * cade) * fianchi - .06 * torace) - uo * (.050 * vita + .045 * fianchi) + r * (.15 + .10 * pancia)), kz = 1 + tr * (d * (-.10 * (1 - .75 * cade) * vita + (.06 - .16 * cade) * fianchi - .07 * torace) + r * .13)
-    x *= k; z *= kz; if (z > 0) z += tr * S(.02, .08, z) * (r > 0 ? r * .115 * pancia : 0)
+    const vita = C(y, 1.12, .10), fianchi = C(y, .92, .10), torace = C(y, 1.33, .12), pancia = C(y, 1.06, .15), k = 1 + tr * (d * (-(.09 + .13 * V) * (1 - .42 * cade) * vita + (.02 + .15 * FI) * (1 - .30 * cade) * fianchi - .085 * torace) - uo * (.050 * vita + .045 * fianchi) + r * (.15 + .10 * pancia)), kz = 1 + tr * (d * (-(.06 + .07 * V) * (1 - .6 * cade) * vita + (.02 + .07 * FI) * (1 - .5 * cade) * fianchi - .07 * torace) + r * .13)
+    x *= k; z *= kz; if (z > 0) z += tr * S(.02, .08, z) * ((r > 0 ? r * .05 * pancia : 0) + PA * .085 * C(y, 1.045, .145) * (1 - .45 * S(.05, .19, x)))
     // giacche, piumini e maglioni non fasciano: la stoffa va tesa da un seno all'altro e dal punto più sporgente scende dritta
-    if (z > 0 && d && !b && cade) { const pe = f.petto ?? .5, su = S(1.445, 1.285, y), giu = 1 - S(1.275, 1.10 - .12 * cade, y) * .96, lar = 1 - S(.070, .185, x), va = 1 - (.16 - .10 * cade) * Math.exp(-((x / .026) ** 2)) * C(y, 1.29, .07); z += tr * d * S(.0, .075, z) * (.064 - .020 * cade + .024 * pe) * su * giu * lar * va }
-    else if (z > 0 && d && !b && !f.nudo) { const pe = f.petto ?? .5, qx = (x - .079) / (x < .079 ? .080 : .086), qy = (y - 1.272) / (y < 1.272 ? .086 : .150), w = Math.pow(1 - S(.0, 1.14, Math.hypot(qx, qy)), 1.05); z += tr * d * (b ? 0 : 1) * S(.02, .08, z) * (.054 + .030 * pe) * w; x += tr * d * (b ? 0 : 1) * S(.02, .08, z) * .010 * w * S(.06, .13, x) }
+    if (z > 0 && d && !b && cade) { const pe = f.petto ?? .5, cl = .018 * pe + .030 * (f.cala || 0), su = S(1.445 - cl, 1.285 - cl, y), giu = 1 - S(1.275 - cl, 1.10 - .10 * cade, y) * (.96 - .10 * cade * pe), lar = 1 - S(.070, .185, x), va = 1 - (.16 - .10 * cade) * Math.exp(-((x / .026) ** 2)) * C(y, 1.29, .07); z += tr * d * S(.0, .075, z) * (.040 - .014 * cade + .062 * pe) * su * giu * lar * va }
+    else if (z > 0 && d && !b && !f.nudo) { const pe = f.petto ?? .5, cy = 1.272 - .014 * pe - .034 * (f.cala || 0), qx = (x - .079) / (x < .079 ? .080 : .086 + .012 * pe), qy = (y - cy) / (y < cy ? .086 - .006 * pe : .150), w = Math.pow(1 - S(.0, 1.14, Math.hypot(qx, qy)), 1.05); z += tr * d * (b ? 0 : 1) * S(.02, .08, z) * (.034 + .062 * pe) * w; x += tr * d * (b ? 0 : 1) * S(.02, .08, z) * .018 * pe * w * S(.06, .13, x) }
   }
   if (z < 0 && d && !b && !f.nudo && y < 1.08) { // il sedere: i calzoni lo seguono morbidi, giacca e gonna si appoggiano al punto più sporgente e da lì cadono dritte
     const di = S(.0, .085, -z) * (1 - br)
-    if (f.cade || f.gonna) z -= di * d * (f.gonna ? .038 : .026) * S(f.gonna ? 1.015 : 1.07, f.gonna ? .885 : .90, y) * (1 - S(.085, .235, x)) * (1 - .10 * Math.exp(-((x / .03) ** 2)))
-    else if (y > .70) z -= di * d * (.044 - .022 * cade) * Math.pow(1 - S(.0, 1.12, Math.hypot((x - .076) / (x < .076 ? .100 : .108), (y - .890) / (y < .890 ? .112 : .150))), .85) * (1 - .7 * S(.17, .25, -z))
+    if (f.cade || f.gonna) z -= di * d * (f.gonna ? .018 + .040 * SE : .010 + .040 * SE) * S(f.gonna ? 1.015 : 1.07, f.gonna ? .885 : .90, y) * (1 - S(.085, .235, x)) * (1 - .10 * Math.exp(-((x / .03) ** 2)))
+    else if (y > .70) z -= di * d * (.020 + .054 * SE) * (1 - .4 * cade) * Math.pow(1 - S(.0, 1.12, Math.hypot((x - .076) / (x < .076 ? .100 : .108), (y - .890) / (y < .890 ? .112 : .150))), .85) * (1 - .7 * S(.17, .25, -z))
   }
-  if (gam > 0) { const t = Math.max(0, Math.min(1, (.895 - y) / .8)), ax = .088 + .029 * t, k = 1 + gam * (S(.12, .4, y)) * (-.05 * d + .13 * r + (.05 + .06 * (b ? 0 : 1)) * d * S(.54, .80, y)); x = ax + (x - ax) * k; z *= k }
+  if (gam > 0) { const t = Math.max(0, Math.min(1, (.895 - y) / .8)), ax = .088 + .029 * t, k = 1 + gam * (S(.12, .4, y)) * (-.06 * d + .13 * r + (.05 + .13 * FI) * d * S(.52, .80, y)); x = ax + (x - ax) * k; z *= k }
   if (y > 1.44 && x < .2 && br < 1) {   // collo e viso
-    const c = C(y, 1.52, .06) * (1 - br); x *= 1 + c * (-.12 * d + .14 * r); z = .0 + z * (1 + c * (-.10 * d + .10 * r)); const k = S(1.545, 1.58, y); if (k) {
-      const g = -.045 * d + .02 * r; x *= 1 + k * g; y = 1.66 + (y - 1.66) * (1 + k * -.035 * d); const av = S(.0, .06, z)
-      x *= 1 + k * (C(y, 1.605, .032) * ((f.mandibola || 0) * .07 - .125 * d + .05 * r) - C(y, 1.578, .022) * .10 * d * (b ? 0 : 1) + C(y, 1.648, .024) * ((f.guance || 0) * .045 + .05 * r + .035 * d) + C(y, 1.688, .016) * .02 * d + C(y, 1.76, .06) * (f.fronte || 0) * .04)
-      if (av) { const n = Math.exp(-(x * x) / .00028) * C(y, 1.652, .021) * S(.11, .135, z); z += n * ((f.naso || 0) * .011 * (1 - .5 * d) - .008 * d) + av * k * C(y, 1.583, .014) * ((f.mento || 0) * .007 - .006 * d) - av * k * C(y, 1.706, .012) * .0065 * d + av * k * C(y, 1.617, .009) * Math.exp(-(x * x) / .0004) * .0035 * d; y += av * k * d * (C(y, 1.700, .008) - C(y, 1.676, .008)) * Math.exp(-(((x - .033) / .02) ** 2)) * .0016; y += n * (f.punta || 0) * .005; x *= 1 + n * ((f.narici || 0) * .22 - .22 * d)
-        if (av && d) { const g = d * (b ? 0 : 1) * av, h = (y - 1.6135) / .0085, l = Math.exp(-h * h - ((x / .024) ** 4)); y += g * l * h * .0026; z += g * .0030 * Math.exp(-(((Math.abs(h) - .75) / .7) ** 2) - ((x / .018) ** 2))   // labbra piene
+    const c = C(y, 1.52, .06) * (1 - br); x *= 1 + c * (-.12 * dv + .14 * r); z = .0 + z * (1 + c * (-.10 * dv + .10 * r)); const k = S(1.545, 1.58, y); if (k) {
+      const g = -.045 * dv + .02 * r; x *= 1 + k * g; y = 1.66 + (y - 1.66) * (1 + k * (y < 1.66 ? -.075 * dv - .07 * b : -.030 * dv)); const av = S(.0, .06, z)
+      x *= 1 + k * (C(y, 1.605, .032) * ((f.mandibola || 0) * .07 - .105 * dv + .05 * r + .05 * b + .05 * AN) - C(y, 1.578, .022) * .10 * dv * (b ? 0 : 1) + C(y, 1.648, .024) * ((f.guance || 0) * .045 + .05 * r + .060 * dv + .05 * b) + C(y, 1.688, .016) * .02 * dv + C(y, 1.76, .06) * (f.fronte || 0) * .04)
+      if (av) { const n = Math.exp(-(x * x) / .00028) * C(y, 1.652, .021) * S(.11, .135, z); z += n * ((f.naso || 0) * .011 * (1 - .5 * dv) * (1 - .7 * b) - .009 * dv - .007 * b + .003 * AN) + av * k * C(y, 1.583, .014) * ((f.mento || 0) * .007 - .006 * dv) - av * k * C(y, 1.706, .012) * (.0085 * dv + .004 * b) + av * k * C(y, 1.617, .009) * Math.exp(-(x * x) / .0004) * .0035 * dv; y += av * k * dv * (C(y, 1.700, .008) - C(y, 1.676, .008)) * Math.exp(-(((x - .033) / .02) ** 2)) * .0016; y += n * ((f.punta || 0) * .005 + .004 * dv - .003 * AN); x *= 1 + n * ((f.narici || 0) * .22 - .22 * dv)
+        if (av && dv) { const g = dv * (b ? 0 : 1 - .6 * AN) * av, h = (y - 1.6135) / .0085, l = Math.exp(-h * h - ((x / .024) ** 4)); y += g * l * h * .0026; z += g * .0030 * Math.exp(-(((Math.abs(h) - .75) / .7) ** 2) - ((x / .018) ** 2))   // labbra piene
           y += g * .0022 * Math.exp(-(((x - .0225) / .010) ** 2) - h * h * .5)   // gli angoli della bocca non sono imbronciati
-          const ex = x - .0335, ey = y - 1.6855, e = g * .13 * Math.exp(-(((ex * ex + ey * ey) / .00036) ** 2)); x += ex * e; y += ey * e * 1.15 }   // occhi più grandi
+          const ex = x - .0335, ey = y - 1.6855, e = dv * av * .19 * Math.exp(-(((ex * ex + ey * ey) / .00036) ** 2)); x += ex * e; y += ey * e * 1.15 }   // occhi più grandi
       }
     }
   }
-  x += -(.020 * d + .012 * b - .02 * (f.spalle || 0) - .012 * Math.max(0, r)) * S(.08, .21, x) * S(1.0, 1.25, y + br * .5) * (1 - testa)
-  if (b) { const t = S(1.50, 1.58, y); const k = 1 + .24 * b * t; if (t) { x *= k; z *= k; y = 1.55 + (y - 1.55) * k } y -= .05 * b * S(.1, .9, y) }
+  x += -(.031 * d + .018 * b + .010 * d * AN - .02 * (f.spalle || 0) - .012 * Math.max(0, r)) * S(.08, .21, x) * S(1.0, 1.25, y + br * .5) * (1 - testa)
+  { const t = S(1.50, 1.58, y); const k = 1 + (b ? .24 * b : f.nudo ? 0 : .025 + .07 * Math.max(0, r)) * t; /* chi è robusto ha anche la testa più piena: prima si allargava solo il corpo */ if (t) { x *= k; z *= k; y = 1.55 + (y - 1.55) * k } y -= .05 * b * S(.1, .9, y) }
+  if (f.vecchio && !f.nudo) z += .030 * S(1.22, 1.52, y) // l'età curva un poco le spalle
   p[0] = x * s; p[1] = y; p[2] = z; return p
 }
 /** La luce deve sapere delle forme: la normale segue la deformazione (due passi lungo la superficie, prima e dopo). */
@@ -187,7 +189,7 @@ export function* cuciPiano(persone, livello) {
       if (c.cala && p[2] < -.088 && p[1] < 1.80) { const k = S(-.088, -.112, p[2]); p[1] -= .055 * k; p[2] += .040 * k }   // sotto il berretto la coda esce più in basso, alla nuca
       if (livello && c.n === 'busto' && p[1] > 1.524) { p[1] += .004 + .020 * livello; p[0] *= .92; p[2] = -.004 + (p[2] + .004) * .92 }   // oltre i pochi metri il collo della testa è tagliato più su: questo gli entra dentro, se no alla nuca resta una fessura
       let freno = 0
-      if (c.lana) { // compressione del capello e del suo movimento nel vento
+      if (c.lana && c.posto !== POSTO.pelle) { // compressione del capello e del suo movimento nel vento
         const z = p[2] - .012, a = Math.abs(Math.atan2(p[0], z)), t = pressioneLana(c.lana, a, p[1], livello === 0 && c.n === 'lunghi')
         // Nei quattro bit alti dello strato, liberi sulle ciocche, 15
         // blocca il vento sotto la maglia. Le punte libere restano mobili.
@@ -195,7 +197,7 @@ export function* cuciPiano(persone, livello) {
         if (t) { const y = p[1] - 1.702, r = Math.hypot(p[0] / .073, z / .092, y > 0 ? y / .1 : 0); if (r > 1) { const k = 1 + (1 / r - 1) * t; p[0] *= k; p[2] = .012 + z * k; if (y > 0) p[1] = 1.702 + y * k } } }
       const latoCalzone = p[0], quotaCalzone = p[1], zManica = p[2]
       if (!c.foggia && forma.donna > .5 && !forma.bambino && livello < 3 && p[1] > .76 && p[1] < 1.42 && Math.abs(p[0]) < .26) rigira(p, nor, q * 4, forma)
-      if (c.foggia) c.foggia(p); else deforma(p, forma); pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
+      if (c.foggia) c.foggia(p); else { sulCorpo(p, c.n); if (c.lana) { if (c.posto === POSTO.pelle) orecchieSotto(p, c.lana, pressioneLana) } else if (c.posto === POSTO.capelli && c.n !== 'sopracciglia' && c.n !== 'sottoCasco') chiomaPiena(p, forma); deforma(p, forma) } pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
       chi[q * 4] = c.posto + B.u8[o + 9]; chi[q * 4 + 1] = riga; chi[q * 4 + 2] = z.str ? z.str[k] : z.strato + freno; chi[q * 4 + 3] = (z.disegno ?? c.disegno | 0) + 32 * livello
       uv[q * 2] = B.i16[h + 5] & 65535; uv[q * 2 + 1] = B.i16[h + 6] & 65535; for (let a = 0; a < 4; a++) { oss[q * 4 + a] = B.u8[o + 14 + a]; pes[q * 4 + a] = B.u8[o + 18 + a] }
       if (c.manicaFesta) pesaManica(latoCalzone, quotaCalzone, zManica, oss, pes, q * 4)
