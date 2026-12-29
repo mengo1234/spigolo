@@ -102,3 +102,22 @@ export function rovinata(base, liquido = false) {
   }
   const chiave = base.customProgramCacheKey(); m.customProgramCacheKey = () => chiave + 'rovinata' + liquido; return m
 }
+/**
+ * La lente di un'ottica: vetro trattato che riflette cielo e neve, e dietro il tubo nero con la luce in fondo, che scorre quando ci si sposta. Non è una finestra vera: dentro è calcolato.
+ * g: la geometria della lente (serve il suo centro e il raggio); fondo: quanto è lungo il tubo, in raggi; tinta: il colore del trattamento.
+ */
+export function lente(m, g, { fondo = 4.5, tinta = 0x6fd0a4 } = {}) {
+  g.computeBoundingBox(); const b = g.boundingBox, c = b.getCenter(new THREE.Vector3()), R = (b.max.y - b.min.y) / 2
+  m.color.set(0xffffff); m.emissive.set(0); m.metalness = 0; m.roughness = 0.04; m.specularColor.set(tinta); m.ior = 1.9; m.clearcoat = 0.35; m.clearcoatRoughness = 0.02; m.iridescence = 0.5
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uUsa: trama(), uLente: { value: new THREE.Vector4(c.x, c.y, R, fondo) } })
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPu,vOc;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPu=position; vOc=position-(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPu,vOc; uniform sampler2D uUsa; uniform vec4 uLente; float poS;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        { vec2 q=(vPu.xy-uLente.xy)/uLente.z; vec3 d=normalize(vOc); vec2 v=d.xy/max(.08,abs(d.z)); float a=length(q+v*.7), b=length(q+v*uLente.w*.5), f=length(q+v*uLente.w); // tre diaframmi, uno dietro l'altro
+          float anello=smoothstep(1.02,.94,a)*(1.-smoothstep(.90,.97,b)*.6), gole=.5+.5*sin(b*46.), pupilla=smoothstep(.44,.30,f)*smoothstep(1.,.9,b)*smoothstep(1.,.92,a);
+          diffuseColor.rgb=vec3(.006,.007,.009)+vec3(.030,.033,.040)*gole*smoothstep(.55,1.,b)*anello+vec3(.16,.24,.30)*pupilla; vec4 po=texture2D(uUsa,vPu.xy*14.); poS=smoothstep(.62,.9,po.a)*.5+smoothstep(.1,.7,po.r)*.4; diffuseColor.rgb+=poS*.035; }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor+=poS*.18;')
+  }
+  m.customProgramCacheKey = () => 'lente'; return m
+}

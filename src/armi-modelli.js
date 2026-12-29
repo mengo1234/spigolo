@@ -6,7 +6,7 @@ import { FATTE, fatta, mobili } from './armi-fatte.js'
 import { cruscotto, manometro, pelleElicottero, pelleMotoslitta, similpelle } from './pelli-mezzi.js'
 import { GLSL_FUOCO, grana as tramaViva } from './spari.js'
 import { GLSL_ARIA } from './luce.js'
-import { GOCCE, superficie } from './superfici-armi.js'
+import { GOCCE, lente, superficie } from './superfici-armi.js'
 
 const caso = (n) => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x) }
 const tela = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); f(x, w, h); return c }
@@ -180,7 +180,8 @@ const MANI = {
 }
 const PER_ARMA = new Map()
 /** Il materiale di un pezzo di un'arma: quello comune, con le sue zone consumate spostate nello spazio del pezzo. */
-function materialeArma(nome, id, sposta) {
+function materialeArma(nome, id, sposta, g) {
+  if (nome === 'lente' || nome === 'lente_r') { const k = `${id}/${nome}`; if (!PER_ARMA.has(k)) PER_ARMA.set(k, lente(materiali()[nome].clone(), g, nome === 'lente' ? {} : { fondo: 6, tinta: 0x9a86d8 })); return PER_ARMA.get(k) }
   const M = materialiArmi(), base = M[nome] ?? M.nero, q = base.userData.superficie; if (!q || !MANI[id]) return base
   const k = `${id}/${nome}/${sposta.map((v) => v.toFixed(4))}`; if (PER_ARMA.has(k)) return PER_ARMA.get(k)
   const m = superficie(base.clone(), q[0], { ...q[1], mani: MANI[id].map(([x, y, z, r]) => [x - sposta[0], y - sposta[1], z - sposta[2], r]) }); if (base.userData.gelata) gelata(m); PER_ARMA.set(k, m); return m
@@ -222,7 +223,7 @@ export function modello(id, dove = 'armi') {
   if (dove === 'armi' && FATTE[id]) { const g = new THREE.Group(); g.add(fatta(id)); const pezzi = mobili(id); g.add(...Object.values(pezzi)); g.userData = { id, pezzi, raggio: FATTE[id][1], pronto: Promise.resolve(g) }; return g } // queste nascono al banco, senza file: src/armi-fatte.js
   const g = new THREE.Group(); g.userData = { id, pronto: scarica(id, dove).then(({ parti, punti, dati }) => { Object.assign(g.userData, punti); const m = dove === 'armi' ? materialiArmi() : materiali(), P = (g.userData.pezzi = { corpo: g })
     for (const [k, c] of Object.entries(dati.pezzi ?? {})) { const o = (P[k] = new THREE.Group()); o.name = k; o.position.set(...c); o.userData.casa = o.position.clone(); if (k === 'munizione') o.visible = false; g.add(o) }
-    for (const [n, q, p] of parti) { const o = new THREE.Mesh(q, dove === 'armi' ? materialeArma(n, id, (dati.pezzi?.[p] ?? [0, 0, 0]).map((v, i) => v + (dati.scosta[p]?.[i] ?? 0))) : m[n] ?? m.nero); o.castShadow = o.receiveShadow = true; if (n === 'scritte') { o.castShadow = false; o.renderOrder = 1 } o.name = n; o.userData.condivisa = true; if (dati.scosta[p]) o.position.set(...dati.scosta[p]); (P[p] ?? g).add(o) } return g }) }
+    for (const [n, q, p] of parti) { const o = new THREE.Mesh(q, dove === 'armi' ? materialeArma(n, id, (dati.pezzi?.[p] ?? [0, 0, 0]).map((v, i) => v + (dati.scosta[p]?.[i] ?? 0)), q) : m[n] ?? m.nero); o.castShadow = o.receiveShadow = true; if (n === 'scritte') { o.castShadow = false; o.renderOrder = 1 } o.name = n; o.userData.condivisa = true; if (dati.scosta[p]) o.position.set(...dati.scosta[p]); (P[p] ?? g).add(o) } return g }) }
   g.userData.pronto.catch((e) => console.warn('[armi]', e)); return g
 }
 
