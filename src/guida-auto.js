@@ -24,6 +24,7 @@ import * as Riparte from './riparte-auto.js'
 import { StradeVive } from './strade-vive.js'
 import { InseguimentoAuto } from './inseguimento-auto.js'
 import { Lavori } from './strade-missioni.js'
+import { MARCIAPIEDE, cordolo } from './passeggio.js'
 
 const R = Math.PI / 180, limita = (v, a, b) => Math.min(b, Math.max(a, v)), V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), caso = (a, b) => a + Math.random() * (b - a), gira = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 const NOMI = { compatta: 'Utilitaria', 'due-volumi': 'Due volumi', berlina: 'Berlina', familiare: 'Familiare', suv: 'Suv', furgoncino: 'Furgoncino', pickup: 'Pick-up', fuoristrada: 'Fuoristrada' }
@@ -112,7 +113,13 @@ export class GuidaAuto {
     { const p = G.peso, f = era(p, 'passo'); p.passo = (q, dt) => (q.auto ? io.peso(q, dt, f) : f(q, dt)) } { const p = G.danni, f = era(p, 'botta'); p.botta = (q, k, dove) => (q.auto ? io.botta(q, k, dove) : f(q, k, dove)) }
     for (const o of [G.danni, G.scansa]) { const f = era(o, 'passo'); o.passo = (...a) => { const n = G.lista.length; G.lista.push(...io.mie); try { return f(...a) } finally { G.lista.splice(n, io.mie.length) } } } // fumo e gente che si scansa valgono anche per le auto
   }
-  asfalto(x, z) { return !!this.M.paese?.asfalto?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) }
+  asfalto(x, z) { return !!this.M.paese?.asfalto?.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) || this.spiazzo(x, z) > 0.3 }
+  /** Quanto si è dentro un piazzale o un parcheggio, 0 fuori … 1 sul pulito: il manto lì è steso un palmo sopra il terreno e sfuma ai bordi (paese.js, `parcheggio`). */
+  spiazzo(x, z) {
+    let k = 0; const L = this.M.paese?.spiazzi; if (L) for (const [a, b, w, d, g] of L) { const dx = x - a, dz = z - b; if (dx * dx + dz * dz > (w * w + d * d) / 4 + 60) continue; const r = g * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), o = Math.min((w + 3) / 2 - Math.abs(dx * c - dz * s), (d + 3) / 2 - Math.abs(dx * s + dz * c)); if (o > 0.3) k = Math.max(k, Math.min(1, (o - 0.3) / 1.2)) } return k
+  }
+  /** Sul marciapiede della valle: la quota delle lastre, o null. */
+  lastre(x, z) { const P = this.M.paese?.gente?.P; if (!P?.strada) return null; const q = P.strada(x, z, this.lastra_ ??= {}), S = MARCIAPIEDE; return q.n === 0 && q.lato === S.lato && q.d >= q.m && q.d < q.m + S.largo && x > S.x0 && x < S.x1 ? q.y + cordolo(x) + 0.012 : null }
   fondo(x, z) { // si chiede centinaia di volte al secondo quasi nello stesso punto: basta ogni mezzo metro
     const k = Math.round(x * 2) * 65536 + Math.round(z * 2); for (const c of this.celle) if (c.k === k) return c.v; const p = this.dove ??= {}, m = this.M; let v = 'battuta'
     if (this.G.peso.dentro(x, z) > 0) v = 'ghiaccio'; else if (this.asfalto(x, z)) { v = this.vive?.fondo.che(x, z) ?? 'asfalto'; if (v === 'asfalto' && this.vive?.fondo.lavoro) return v } else if (ghiaccio(m, x, z, m.piste.vicina(x, z, p).margine) > 0.5) v = 'ghiaccio'
@@ -126,14 +133,18 @@ export class GuidaAuto {
     const o = this.via_ ??= {}; o.d = 99; o.m = t.m; for (const n of [k - 1, k]) { const a = t.P[n], b = t.P[n + 1]; if (!a || !b) continue; const ex = b[0] - a[0], ez = b[2] - a[2], u = limita(((x - a[0]) * ex + (z - a[2]) * ez) / (ex * ex + ez * ez || 1), 0, 1), d = Math.hypot(x - a[0] - ex * u, z - a[2] - ez * u); if (d < o.d) { o.d = d; o.y = a[1] + (b[1] - a[1]) * u } } o.y += 0.05 * Math.max(0, 1 - o.d / o.m); return o
   }
   /** La quota dove si appoggia davvero: `h` è il terreno, sulla strada vale l'asfalto e ai lati si torna piano al terreno. */
-  sopra(x, z, h) { const v = this.via(x, z); if (!v || v.y <= h || v.y - h > 2.5) return h; const [a, b] = v.y - h < 0.9 ? [v.m + 1.5, v.m + 4] : [v.m + 0.4, v.m + 1.2]; return h + (v.y - h) * (1 - liscio(a, b, v.d)) }
+  sopra(x, z, h) {
+    const k = this.spiazzo(x, z), l = this.lastre(x, z), t = h + 0.11 * k; if (l !== null && l - h < 1.2) return Math.max(t, l); return Math.max(t, this.carreggiata(x, z, h)) }
+  /** Sul duro: carreggiata, piazzale o lastre. Qui la neve non cede sotto i piedi. */
+  duro(x, z) { if (this.spiazzo(x, z) > 0.3 || this.lastre(x, z) !== null) return true; const v = this.via(x, z); return !!v && v.d < v.m + 0.15 && v.y > this.M.altezza(x, z) - 0.05 }
+  carreggiata(x, z, h) { const v = this.via(x, z); if (!v || v.y <= h || v.y - h > 2.5) return h; const [a, b] = v.y - h < 0.9 ? [v.m + 1.5, v.m + 4] : [v.m + 0.4, v.m + 1.2]; return h + (v.y - h) * (1 - liscio(a, b, v.d)) }
   suolo(x, z) { return this.sopra(x, z, this.M.altezza(x, z)) }
 
   // ───────── Ogni fotogramma
   passo(dt, S, A) {
     this.S = S; this.A = A; this.ora += dt; const d = S.d, G = this.G; if (G.q && S.R?.extra?.inGiro) S.R.extra.inGiro.passato = 0; /* chi è salito a piedi scende a piedi: gli sci non tornano da soli mentre si guida */ if (!this.P || !d) return; if (!this.vive && this.M.paese?.traffico?.nasciSpazza) this.vive = new StradeVive(this); this.vive?.passo(dt, d, S, A); if (this.vive) { (this.insegue ??= new InseguimentoAuto(this)).passo(dt, d, S, A); (this.lavori ??= new Lavori(this)).passo(dt, d, S, A) }
     if (!this.filtrata) { this.filtrata = true; const P = this.P, era = P.vicine.bind(P); P.vicine = (x, z, r, L = []) => { const n = L.length; era(x, z, r, L); for (let i = L.length - 1; i >= n; i--) if (L[i].aBordo) L.splice(i, 1); return L } } // chi è seduto in macchina non è per strada
-    { const P = this.M.pedone; if (P && this.calca !== P) { this.calca = P; const era = P.rialzo; P.rialzo = (x, z) => { const r = era?.(x, z) ?? 0; if (!this.via(x, z)) return r; const h = this.M.altezza(x, z); return Math.max(r, this.sopra(x, z, h) - h) } } } // anche a piedi si cammina sull'asfalto, non sotto
+    { const P = this.M.pedone; if (P && this.calca !== P) { this.calca = P; const era = P.rialzo; const terra = P.terreno?.bind(P); if (terra) P.terreno = (...a) => { const y = terra(...a); if (!P.duro && this.duro(a[0], a[1])) P.duro = 'pietra'; return y }; P.rialzo = (x, z) => { const r = era?.(x, z) ?? 0, h = this.M.altezza(x, z); return Math.max(r, this.sopra(x, z, h) - h) } } } // anche a piedi si cammina sull'asfalto, non sotto
     if (!G.q && (this.guarda -= dt) < 0) { this.guarda = 0.2; this.cerca(d) } if (this.cand) this.segui(this.cand, dt, d)
     for (const q of [...this.mie]) { const l = Math.hypot(q.f.x - d.x, q.f.z - d.z); q.vera.g.visible = !q.perso && l < REGOLE_GUIDA.vede; if (q === G.q || q.perso) continue; if (q.ripresa && !q.autista) Riparte.parte(this, q, dt); if (!q.autista) this.daSola(q, dt, l); else if (Riparte.guida(this, q, dt, l)) { q.vera.togli(); this.mie.splice(this.mie.indexOf(q), 1); this.togli(q.g) } }
     { const q = G.q; if (q?.auto && q.quote?.k > 0 && G.fase !== 'furto') q.quote.k = Math.max(0, q.quote.k - dt / 0.5) }
