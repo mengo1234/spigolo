@@ -1,5 +1,5 @@
 name: Polsi e guanti in curva
-run-name: Sciatrice 43 su Mac distinti
+run-name: Sciatrice 43 con curva ripetibile e raccordo
 on:
   push:
     branches: ['codex/mondo-mac-presa43-*']
@@ -26,7 +26,7 @@ jobs:
           node-version: 24
       - uses: actions/checkout@v4
         with:
-          ref: dcc095d26715d8a317dc2e589499c7770a27216c
+          ref: 01fb7b9ee5e5ace0e644783a2e54a3562d5cf0c5
           path: originale
           persist-credentials: false
       - shell: bash
@@ -54,11 +54,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tema: [guanti, piantata]
+        tema: [guanti, piantata, raccordo]
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ matrix.tema == 'guanti' && 'fd38a308c6525c28f09b838d1ff12cebc77c8ea6' || github.sha }}
+          ref: ${{ matrix.tema == 'guanti' && '960e3d73949a1349a01f75ad29fbc7ebe09da546' || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -76,13 +76,17 @@ jobs:
             node prove/mondo-guanto43.mjs
           else
             export VERIFICA_PIANTATA=1
+            if [[ "$TEMA" == raccordo ]]; then
+              git apply --check prove/mondo-raccordo-piantata.diff
+              git apply prove/mondo-raccordo-piantata.diff
+            fi
           fi
           node node_modules/vite/bin/vite.js &
           pid=$!
           trap 'kill "$pid" || true' EXIT
           curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5410/ >/dev/null
           bash prove/mondo-foto-turchese.sh dopo
-          if [[ "$TEMA" == piantata ]]; then
+          if [[ "$TEMA" != guanti ]]; then
             node prove/mondo-stacco.mjs | tee prove/uscite/mondo/stacco.log
           fi
       - if: always()
