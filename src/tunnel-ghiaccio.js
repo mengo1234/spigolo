@@ -117,8 +117,8 @@ export function materialeGhiaccio(note, carta) {
 export const griglia = (nu, nv, P, verso = 1) => { const p = new Float32Array((nu + 1) * (nv + 1) * 3), I = [], W = nv + 1; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) p.set(P(i / nu, j / nv), (i * W + j) * 3); for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * W + j, b = a + 1, c = a + W, d = c + 1; if (verso > 0) I.push(a, c, b, b, c, d); else I.push(a, b, c, b, d, c) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(I); g.computeVertexNormals(); return g }
 
 /** Tutto un tunnel da costruire: guscio di neve, bocche, volta, fondo. */
-export function* costruisci(G, M, note) {
-  const g = new THREE.Group(), pezzi = [], { da, a } = G, quota = (x, z) => M.altezza(x, z), o = {}; g.name = 'tunnel-' + G.id
+export function* costruisci(G, M, note, quota = (x, z) => M.altezza(x, z)) { // quota: la neve com'è senza tunnel
+  const g = new THREE.Group(), pezzi = [], { da, a } = G, o = {}; g.name = 'tunnel-' + G.id
   // la luce del giorno lungo la via: dalle bocche, dal ghiaccio sottile in alto, dal lucernario della sala
   const giorno = (s, y, l) => 0.92 * exp(-max(0, s - da) / 4.4) + 0.92 * exp(-max(0, a - s) / 5) + (0.10 + 0.13 * y * y) + 0.60 * exp(-(((s - G.sala) / 5.2) ** 2) - (l / 3.6) ** 2) * (0.35 + 0.65 * y) + 0.10 * G.ampio(s)
   /** Veste un pezzo di ghiaccio: la luce si calcola vertice per vertice. cosa = { spesso, brina, piu }, numeri o funzioni di (s, l, y). */
@@ -166,7 +166,7 @@ let neveFinta = null
 /** Tutti i tunnel della montagna, dentro la regia: si costruiscono un pezzo per fotogramma quando ci si avvicina. */
 export class Tunnel {
   constructor(R, lista = TUNNEL) {
-    this.R = R; const { M } = R, prima = M.altezza.bind(M), urto = M.urto.bind(M), o = {}; this.uT = { value: 0 }; this.t = 0
+    this.R = R; const { M } = R, prima = this.prima = M.altezza.bind(M), urto = M.urto.bind(M), o = {}; this.uT = { value: 0 }; this.t = 0
     this.lista = lista.map((D) => ({ G: new Galleria(D, prima), stato: 'lontano', note: { uT: this.uT, uNote: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, -99)) }, uTu: { value: new THREE.Vector3(0, -999, 0) }, lumi: [], prossima: 0 } }))
     M.altezza = (x, z) => { const h = prima(x, z); for (const { G } of this.lista) { const q = G.dove(x, z, o); if (!q) continue; const k = G.peso(q.s, q.l); return k > 0 ? h + max(0, G.fondo(q.s) - h) * k : h } return h }
     this.zitto = vivo.su('sparo', (e) => { for (const T of this.lista) if (T.S && T.qui) { arreda.colpo(this, T, e); if (e.da === 'tu') cuccioli.colpo(this, T, e) } })
@@ -182,7 +182,7 @@ export class Tunnel {
     const { R } = this, d = k.d; this.t += dt; this.uT.value = this.t; if (!d) return
     for (const T of this.lista) {
       const { G } = T, l = hypot(d.x - G.centro[0], d.z - G.centro[1])
-      if (T.stato === 'lontano') { if (l < 420) { T.lavoro = costruisci(G, R.M, T.note); T.stato = 'nasce' } continue }
+      if (T.stato === 'lontano') { if (l < 420) { T.lavoro = costruisci(G, R.M, T.note, this.prima); T.stato = 'nasce' } continue }
       if (T.stato === 'nasce') { const da = performance.now(); let q; do q = T.lavoro.next(); while (!q.done && performance.now() - da < 2); if (q.done) { T.S = q.value; T.stato = 'pronto'; T.lavoro = null; R.scena.add(T.S.g); T.S.g.updateMatrixWorld(true) } continue }
       const S = T.S, vede = l < 380; S.g.visible = vede; if (!vede) { T.dentro = false; T.qui = null; if (S.cuccioli) cuccioli.passo(dt, this, T, k); continue }
       if (S.g.userData.ghiaccio) S.g.userData.ghiaccio.visible = l < 240
