@@ -30,19 +30,20 @@ for(let i=0;i<997;i++){
   // ricavate da un campione di petto, giromanica e sprone.
   if(Array.from({length:10},(_,k)=>busto(k+2)).some(x=>![a,b,c].includes(x)))perdute++
   tinteggia(s,0)
-  assert.equal(t(posto.viso+4)[3],0)
+  // alle feste la giacca ha già il suo modello: in pista vince quello della persona
   const prima=K.datiTinte.slice(0,256)
   coloriPista(s,p,posto)
   tinteggia(s,0)
   const firma=t(posto.viso+4)[3]-1
-  assert.equal(firma,p.fantasia)
+  assert.equal(firma,p.fantasia+(p.stampa?7:0)) // da 7 in su: lo stesso modello, stampato
   fantasie.add(firma)
   for(const [k,h] of [[0,p.giacca],[1,p.secondo],[3,p.terzo]])
     assert.equal(rgb(posto.sopra+k),parseInt(h.slice(1),16))
-  for(let k=0;k<256;k++)if(![15,16,18].includes(k>>2)&&k!==239)
+  for(let k=0;k<256;k++)if(![15,16,18,29].includes(k>>2)&&k!==239)
     assert.equal(K.datiTinte[k],prima[k],'cambiato un canale estraneo alla giacca')
+  assert.equal(t(posto.gambe+4)[3]-1,p.calzone) // 29: il taglio dei calzoni, e solo quello
 }
-assert.equal(fantasie.size,7)
+assert.equal(fantasie.size,14)
 assert(perdute>0)
 console.log('997 tavolozze. Fantasie ricostruibili',fantasie.size,'campioni incompleti prima',perdute)
 

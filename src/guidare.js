@@ -22,6 +22,7 @@ import { SolchiMezzi } from './solchi-mezzi.js'
 import { SottoCingoli } from './sotto-cingoli.js'
 import { Autisti } from './autisti.js'
 import { Cannone } from './cannone-guida.js'
+import { VistaDentro } from './vista-dentro.js'
 import { perLivello } from './qualita.js'
 import { vivo } from './vivo.js'
 
@@ -37,7 +38,7 @@ export class Mezzi {
     this.M = mondo; this.q = null; this.fase = ''; this.t = 0; this.ora = 0; this.c = { gas: 0, sterzo: 0, freno: false, su: false, giu: false, carico: 0 }; this.letto = false; this.eraGiu = new Set(); this.colpi = new Set()
     this.lista = (mondo.parcheggio ?? []).map((p, id) => ({ ...p, id, T: MEZZI[p.nome], numero: p.numero ?? '4', f: null, visto: null, chi: null, vita: 1, motore: false }))
     const quota = (x, z) => this.peso.quota(x, z, this.peso.rampe?.(x, z) ?? 0) + (this.sotto?.dosso(x, z) ?? 0); this.T = { h: quota, fresca: (x, z) => this.peso.fresca(x, z) }
-    this.peso = new Peso(this); this.urti = new UrtiMezzi(this); this.investe = new Investire(this); this.scansa = new Scansa(this); this.lama = new Lama(this); this.danni = new Danni(this); this.sotto = new SottoCingoli(this); this.autisti = new Autisti(this); this.cannone = new Cannone(this)
+    this.peso = new Peso(this); this.urti = new UrtiMezzi(this); this.investe = new Investire(this); this.scansa = new Scansa(this); this.lama = new Lama(this); this.danni = new Danni(this); this.sotto = new SottoCingoli(this); this.autisti = new Autisti(this); this.cannone = new Cannone(this); this.vista = new VistaDentro(this) // la vista dal posto di guida
     this.lista.forEach((q, i) => { q.guidato = q.T.di === 'gatto' ? i % 2 === 0 : q.nome === 'motoslitta' ? i % 2 === 1 : i % 5 === 2 }) // su qualcuno c'è già chi lavora
     const urto = mondo.urto.bind(mondo); mondo.urto = (x, z) => this.ingombra(x, z) ?? urto(x, z); this.urtoFisso = urto
   }

@@ -24,8 +24,10 @@ for (let i=0;i<10;i++) verifica(registro({i,servizio:true}))
 for (let i=0;i<15;i++) verifica(interprete('banco-'+i%5,0,'locale-'+i))
 for (const v of [identita,toni,passi,colori]) assert.equal(v.size,1025)
 for (const nome of ['maestro-0','ritmo-1','aiuto-1','voto','lezioni','partenza','piste-gara']) assert.equal(interprete(nome),undefined)
-const attori=new Map()
+const attori=new Map(), sei=new Set()
 for(const r of testi) {
+  // i sei passanti hanno già il timbro nella presa: il gioco non deve ritoccarlo, o parlerebbero con due voci
+  if (/^(incontri|incarichi|misure|inviti)-(luca|marta|samuel|otto|nives|jonas)\b/.test(r.pacco)) { assert.equal(interprete(r.pacco),undefined,r.chiave); sei.add(r.personaggio); continue }
   if (!/^(incontri-|incarichi-|misure-|inviti-|rivali-|riprese|soccorritori|imprevisti|toni-|greta-|fumagalli-|sepp-|milo-|volpe-|cardamone-|rudi-)/.test(r.pacco) || r.pacco==='rivali-pista') continue
   for (const [nome,da] of dati.frasi[r.chiave]){
     const id=interprete(nome,da)
@@ -35,6 +37,7 @@ for(const r of testi) {
   }
 }
 assert.equal(new Set(attori.values()).size,attori.size)
+assert.equal(sei.size,6)
 console.log('OK · 1025 profili individuali,',attori.size,'personaggi riconosciuti tra incontri, missioni, numeri e gare')
 
 const param=()=>({setValueCurveAtTime(curva,t,durata){Object.assign(this,{curva,t,durata})},setTargetAtTime(v){this.value=v},cancelScheduledValues(){}})
@@ -96,7 +99,7 @@ for(let i=0;i<12;i++){
   assert.equal(fonte.ritmo,2**(profilo(parte).tono/1200))
   assert.equal(v.risposta.parte,p.parti[chi===p.a?1:0])
   c.currentTime+=fonte.durata/2
-  assert.ok(Math.abs(labbra(chi).fase-.5)<1e-6)
+  assert.ok(Math.abs(labbra(chi).fase-.5)<.015) // la bocca segue la cadenza della voce: a metà tempo è a metà frase, meno dell'1%
   fonte.s.onended()
   v.passo(S,camera,1,false)
   v.inVoce.fonte.s.onended()

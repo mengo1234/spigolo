@@ -26,6 +26,7 @@ const CHI = [
 ]
 
 import { uscita } from './rinforzi.js'
+const FERMI = ['fila', 'scala', 'spala', 'scopa', 'posaCassa', 'prendePane', 'mettiLavagna', 'togliLavagna', 'sale']
 const SENZA = { nota: () => false, recita() {} } // le prove della prossimità montano la gente senza giornata
 /** Quanto si può già camminare verso (dx, dz): prima ci si gira, poi si va. */
 const volto = (c, dx, dz) => { const l = Math.hypot(dx, dz) || 1, k = (dx * Math.sin(c.giro) + dz * Math.cos(c.giro)) / l; return k > 0.5 ? 1 : Math.max(0.3, 0.3 + k * 1.4) }
@@ -113,9 +114,21 @@ export class GentePaese {
       else if (s.k !== 'assente' && s.k !== 'fila' && s.k !== 'scala' && s.k !== 'bus' && this.P.tipo(c.x + this.ox, c.z + this.oz) !== 3 && this.P.tipo(c.x + this.ox, c.z + this.oz) !== 2 && D.nota(p, dt)) m.f -= dt
       else if (s.k === 'assente') { if (s.da !== 'bordo' || this.nascosto(c.x + this.ox, c.z + this.oz)) this.sparisce(p); else { AZIONI.sta(c, p.t, VUOTO); this.avanti(p) } } else if (this[s.k]) this[s.k](p, s, dt); else if (D[s.k]) D[s.k](p, s, dt); else MESTIERI[s.k](this, p, s, dt, eng)
     }
+    if (p.rif.stato === 'festa') this.discosta(p, dt)
     if (d.cose.length && !d.sci) { if (p.rif.stato === 'festa' && !(m.piano && DA_SE.includes(m.piano[m.n]?.k) && !(m.occhi?.ora > 0))) porta(p, eng, dt); riponi(p, eng) }
     if (p.rif.stato === 'festa') { d.x = c.x; d.z = c.z; d.y = c.y; d.giro = c.giro } // dopo uno spavento torna dov'era
     if (d.sci) this.sci(p, eng)
+  }
+  /** Nessuno dentro un altro: chi è troppo vicino fa mezzo passo di lato. Attorno a una storia si lascia più largo. Chi lavora, chi è in fila e chi è in una storia tiene il suo posto. */
+  discosta(p, dt) {
+    const c = p.corpo, m = p.m, L = p.gruppo.gente, io = L.indexOf(p), k = m.piano?.[m.n]?.k; m.spinto = Math.max(0, (m.spinto ?? 0) - dt); if (m.storia || FERMI.includes(k) || c.cade || c.leva) return; let X = 0, Z = 0
+    for (const q of L) {
+      if (q === p || q.rif.stato !== 'festa' || Math.abs(q.corpo.x - c.x) > 1.5) continue; const dx = c.x - q.corpo.x, dz = c.z - q.corpo.z, d = Math.hypot(dx, dz); if (d > 1.5 || Math.abs(q.corpo.y - c.y) > 1.2) continue
+      const mio = q.d.capo === io || p.d.capo === L.indexOf(q), R = q.m.storia ? (mio || p.d.capo !== undefined && L[p.d.capo].m.storia ? 0.95 : 1.4) : 0.6 + (mio ? 0 : (p.d.sci ? 0.08 : 0) + (q.d.sci ? 0.08 : 0)); if (d >= R) continue
+      const a = d > 0.02 ? Math.atan2(dx, dz) : p.seme * 2.4, v = Math.min(1, (R - d) * 3.2); X += Math.sin(a) * v; Z += Math.cos(a) * v
+    }
+    const v = Math.hypot(X, Z); if (v < 0.03) return; const g = Math.min(0.75, v) / v * dt, x = c.x + X * g, z = c.z + Z * g, t = this.P.tipo(x + this.ox, z + this.oz), qui = this.P.tipo(c.x + this.ox, c.z + this.oz); if (t === 0 || this.P.tipo(x + X / v * 0.3 + this.ox, z + Z / v * 0.3 + this.oz) === 0 /* le spalle non entrano nel muro */ || t !== qui && (t === 2 || t === 3)) return
+    m.spinto = 0.3; c.x = x; c.z = z; c.vx += X * g / dt; c.vz += Z * g / dt; const y = c.suolo(x, z); c.y += Math.max(-3 * dt, Math.min(3 * dt, y - c.y))
   }
   /** Quando ci si accorge del paese la giornata è già cominciata: ognuno è a un punto diverso della sua. */
   inizio(p) {
@@ -162,6 +175,7 @@ export class GentePaese {
     let via; p.m.posto = null
     if (s.a === 'auto') { const a = p.m.auto; if (!a) return null; const [q, r] = this.portiera(a); via = this.P.via('parco', x, z, p.d.lato); if (!via) return null; let k = 0, b = 1e9; via.forEach(([u, v], i) => { const l = Math.hypot(u - q, v - r); if (l < b) { b = l; k = i } }); return [...via.slice(0, k + 1), [q, r]] }
     via = this.P.via(s.a, x, z, p.d.lato); if (via && s.largo) { const [u, v] = via.at(-1), q = this.posto(p, u, v, s.largo); if (q) via[via.length - 1] = q }
+    if (s.a === 'legge') { const q = via && this.giornata?.leggio(p); if (!q) return null; via[via.length - 1] = q }
     if (via && s.a === 'cassa') via = via.slice(0, -3); return via && via.length > 1 ? via : [[x, z], [x, z]]
   }
   /** Cammina lungo la sua strada: parte e si ferma con calma, scansa chi incontra, prima delle strisce guarda e aspetta. */
@@ -172,7 +186,8 @@ export class GentePaese {
   passo(p, V, dt, v = p.d.passo) {
     const c = p.corpo, m = p.m, x = c.x + this.ox, z = c.z + this.oz, E = p.gruppo.eroe; let k = m.k ?? 0
     while (k < V.length - 1 && Math.hypot(V[k][0] - x, V[k][1] - z) < 0.75) k++; m.k = k; const ultimo = k === V.length - 1; let dx = V[k][0] - x, dz = V[k][1] - z; const d = Math.hypot(dx, dz)
-    if (ultimo && (d < 0.18 || m.fermoDa > 6)) { c.vx = c.vz = 0; m.v = 0; m.fermoDa = 0; return true } dx /= d || 1; dz /= d || 1
+    m.presso = ultimo && d < 0.9 && m.spinto > 0 ? (m.presso ?? 0) + dt : 0 // il posto è già di un altro: va bene anche qui accanto
+    if (ultimo && (d < 0.18 || m.fermoDa > 6 || m.presso > 0.8)) { c.vx = c.vz = 0; m.v = 0; m.fermoDa = m.presso = 0; return true } dx /= d || 1; dz /= d || 1
     // le strisce: chi ci arriva si ferma finché chi guida non si è fermato
     const qui = this.P.tipo(x, z), su = qui === 2 || qui === 3; m.vuole = null; let fermo = false
     if (!su) for (let j = k, l = d; j < V.length && l < 1.7; j++) { const t = this.P.tipo(...V[j]); if (t === 2 || t === 3) { const L = []; for (let i = j; i < V.length && i < j + 14; i++) { const w = this.P.tipo(...V[i]); if (w !== 2 && w !== 3) break; if ((i - j) % 3 === 0) L.push([V[i][0], V[i][1], PRIMA, true]) } if (L.some(([a, b]) => this.paese.traffico.arriva(a, b))) { fermo = true; m.vuole = L } break } if (j + 1 < V.length) l += Math.hypot(V[j + 1][0] - V[j][0], V[j + 1][1] - V[j][1]) }
@@ -195,7 +210,7 @@ export class GentePaese {
   coda(k) { const l = this.file.get(k) ?? []; this.file.set(k, l.filter((q) => q.gruppo === this.gruppo && q.rif.stato === 'festa' && q.m.sp === k)); return this.file.get(k) }
   fila(p, s, dt) {
     const c = p.corpo, m = p.m; if (m.sp === undefined) { let k = 0, n = 99; for (let i = 0; i < 6; i++) { const q = this.coda(i).length + 0.1 * Math.abs(i - 2); if (q < n) { n = q; k = i } } m.sp = k; this.file.get(k).push(p); m.via = [this.sportello(k, 2.6), this.sportello(k, 2.6)]; m.k = 0; m.servito = 0 }
-    const i = Math.max(0, this.coda(m.sp).indexOf(p)), q = this.sportello(m.sp, 0.62 + i * 1.0); m.via[1] = q; const x = c.x + this.ox, z = c.z + this.oz, d = Math.hypot(q[0] - x, q[1] - z)
+    const i = Math.max(0, this.coda(m.sp).indexOf(p)), q = this.sportello(m.sp, 0.62 + i * 1.0); m.via ??= [this.sportello(m.sp, 2.6), q]; m.via[1] = q; const x = c.x + this.ox, z = c.z + this.oz, d = Math.hypot(q[0] - x, q[1] - z)
     if (d > 0.3 || m.v > 0.15) { this.passo(p, m.via, dt, 0.8); return } c.vx = c.vz = 0; m.v = 0; c.giro += gira(this.S.giro + Math.PI - c.giro) * Math.min(1, dt * 4)
     if (i) return AZIONI.sta(c, p.t, VUOTO); m.servito += dt; AZIONI.parla(c, p.t, VUOTO); if (m.servito > 6 + p.seme % 8) { m.uscita = this.sportello(m.sp, 2.7); m.sp = undefined; this.avanti(p) }
   }
@@ -245,9 +260,9 @@ export class GentePaese {
     // resta indietro: ripassa dove è passato l'altro, così trova il ponte e le strisce anche lui
     const O = (m.orme ??= []); if (!m.insieme) { m.insieme = true; O.length = 0; c.x = o.x - 0.6 * Math.cos(o.giro); c.z = o.z + 0.6 * Math.sin(o.giro); if (this.P.tipo(c.x + this.ox, c.z + this.oz) === 0) { c.x = o.x; c.z = o.z } c.y = c.suolo(c.x, c.z); c.nuovo = true }
     const u = O.at(-1); if (!u || Math.hypot(u[0] - o.x, u[1] - o.z) > 0.5) O.push([o.x, o.z]); const via = Math.hypot(c.x - o.x, c.z - o.z); if (via < 1.8) O.length = 0; while (O.length > 1 && Math.hypot(O[0][0] - c.x, O[0][1] - c.z) < 0.6) O.shift()
-    const mv = q.m.v ?? 0, cam = mv > 0.15 || O.length > 1, lato = p.seme % 2 ? 0.62 : -0.62, k = Math.cos(o.giro), s = Math.sin(o.giro), av = cam ? -0.25 : 0.75, fi = cam ? lato : lato * 0.35; let X = o.x + s * av + k * fi, Z = o.z + k * av - s * fi; const R = q.m.storia; if (R?.nome === 'ritrovo') { const e = R.chi[1 - R.chi.indexOf(q)].corpo, l = Math.hypot(e.x - o.x, e.z - o.z) || 1, ux = (e.x - o.x) / l, uz = (e.z - o.z) / l, w = Math.sign(lato); X = o.x - ux * 1.25 - uz * w * 0.95; Z = o.z - uz * 1.25 + ux * w * 0.95 } // mentre l'altro ritrova un amico si resta due passi indietro: l'abbraccio è loro
+    const mv = q.m.v ?? 0, cam = mv > 0.15 || O.length > 1, lato = p.seme % 2 ? 0.62 : -0.62, k = Math.cos(o.giro), s = Math.sin(o.giro), legge = !cam && q.m.piano?.[q.m.n]?.k === 'legge', av = cam ? -0.25 : legge ? -0.7 : 0.75, fi = cam ? lato : lato * (legge ? 0.7 : 0.35); let X = o.x + s * av + k * fi, Z = o.z + k * av - s * fi; const R = q.m.storia; if (R?.nome === 'ritrovo') { const e = R.chi[1 - R.chi.indexOf(q)].corpo, l = Math.hypot(e.x - o.x, e.z - o.z) || 1, ux = (e.x - o.x) / l, uz = (e.z - o.z) / l, w = Math.sign(lato); X = o.x - ux * 1.25 - uz * w * 0.95; Z = o.z - uz * 1.25 + ux * w * 0.95 } // mentre l'altro ritrova un amico si resta due passi indietro: l'abbraccio è loro
     else if (!cam && m.v < 0.1 && Math.hypot(c.x - o.x, c.z - o.z) < 1.25 && Math.hypot(c.x - o.x, c.z - o.z) > 0.6) { X = c.x; Z = c.z }
-    if (O.length > 1) [X, Z] = O[0]; else if (this.P.tipo(X + this.ox, Z + this.oz) === 0) { X = o.x - s * 0.8; Z = o.z - k * 0.8 } const dx = X - c.x, dz = Z - c.z, d = Math.hypot(dx, dz), v = O.length > 1 ? q.d.passo * 1.35 : Math.min(q.d.passo * 1.45, cam ? mv + (d - 0.12) * 1.1 : d * 1.6)
+    if (O.length > 1) [X, Z] = O[0]; else if (this.P.tipo(X + this.ox, Z + this.oz) === 0 || this.P.tipo(o.x + (X - o.x) * 1.4 + this.ox, o.z + (Z - o.z) * 1.4 + this.oz) === 0 /* a filo del muro no: ci vuole posto per le spalle */) { X = o.x - s * 0.8; Z = o.z - k * 0.8 } const dx = X - c.x, dz = Z - c.z, d = Math.hypot(dx, dz), v = O.length > 1 ? q.d.passo * 1.35 : Math.min(q.d.passo * 1.45, cam ? mv + (d - 0.12) * 1.1 : d * 1.6)
     m.v = (m.v ?? 0) + (Math.max(0, d < 0.1 ? 0 : v * (d > 0.3 ? volto(c, dx, dz) : 1)) - (m.v ?? 0)) * Math.min(1, dt * 4); if (m.v > 0.1 && d > 0.03) { const l = Math.min(m.v * dt, d); c.vx = dx / d * m.v; c.vz = dz / d * m.v; c.x += dx / d * l; c.z += dz / d * l; c.giro += gira(Math.atan2(c.vx, c.vz) - c.giro) * Math.min(1, dt * 5); AZIONI.cammina(c, p.t, m) }
     else { c.vx = c.vz = 0; c.giro += gira(Math.atan2(o.x - c.x, o.z - c.z) - c.giro) * Math.min(1, dt * 3); AZIONI[q.m.piano?.[q.m.n]?.fa === 'parla' ? 'parla' : 'sta'](c, p.t, (m.posa ??= { mani: ['tasche', undefined][p.seme % 2], bicchiere: -1 })) }
     const y = c.suolo(c.x, c.z); c.y += Math.max(-3 * dt, Math.min(3 * dt, y - c.y))
@@ -256,7 +271,7 @@ export class GentePaese {
   sci(p, eng) {
     const c = p.corpo, m = p.m, H = p.cose.filter((q) => q.tipo === 'scio').map((q) => q.h); if (H.length < 2) return; c.mano(1, -0.25, 1.32, 0.34); c.palmo(1, 0.3, 0.4, 0.7, 0.6, -0.7, 0); c.dita(1, 0.8, 0.5); c.gomito(1, -0.7, -1, -0.1)
     m.sci = 'spalla'; if (p.dist > eng.Q.cose * 2.4) return; const coppia = (m.sciTetto ??= [{ dx: 0, dy: 0, dz: 0 }, { dx: 0, dy: 0, dz: 0 }]), guanti = (m.guantiSci ??= p.spec?.capi.some((k) => k.n === 'guanti') ?? true), Q = SPALLA
-    if (c.nuovo) { Q.x = c.x - 0.2 * c.k * Math.cos(c.giro); Q.y = c.y + 1.4 * c.k; Q.z = c.z + 0.2 * c.k * Math.sin(c.giro) } else { c.posa.punto(Q, 'R_UpperArm'); const a = c.giro - c.posa.giro, dx = Q.x - c.posa.x, dz = Q.z - c.posa.z; Q.x = c.x + dx * Math.cos(a) + dz * Math.sin(a); Q.z = c.z - dx * Math.sin(a) + dz * Math.cos(a); Q.y += c.y - c.posa.y }
+    if (c.nuovo) { Q.x = c.x - 0.2 * c.k * Math.cos(c.giro); Q.y = c.y + 1.4 * c.k; Q.z = c.z + 0.2 * c.k * Math.sin(c.giro) } else { c.posa.punto(Q, 'R_UpperArm'); const a = c.giro - c.posa.giro, dx = Q.x - c.posa.x, dz = Q.z - c.posa.z; Q.x = c.x + dx * Math.cos(a) + dz * Math.sin(a); Q.z = c.z - dx * Math.sin(a) + dz * Math.cos(a); const su = c.y - c.posa.y; Q.y += c.cala && Math.abs(su) < 0.3 ? c.cala[3] / 60 : su /* sui gradini la spalla sale col corpo, non coi piedi */ }
     const limite = eng.Q.casco; for (const i of [0, 1]) { const h = H[i], q = mettiSci(c, i, Q, c.piedi[i], 0, 0, coppia[i]); q.h = h; afferraSci(c, i, q, 0, B, guanti); if (limite > 0 && h.v.inAttesa && p.dist < limite + 8) h.v.pronta ??= eng.cose.preparaVicino(h.v); q.lontano = limite <= 0 || p.dist > limite * (h.banda ? 1 : 1.15) }
   }
 }
