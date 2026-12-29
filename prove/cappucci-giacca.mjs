@@ -6,7 +6,9 @@ import * as K from '../src/persone-corpo.js'
 import { Posa } from '../src/persone-ossa.js'
 import { vesti } from '../src/persone-guardaroba.js'
 import { cappucciGiacca } from '../src/cappuccio-giacca.js'
+import { M } from '../src/cappuccio-forma.js'
 import { SCALA } from '../src/capelli.js'
+import { indici } from '../src/ordine-triangoli.js'
 const rete = globalThis.fetch
 try {
   globalThis.fetch = async f => new Response(await readFile('public'+f))
@@ -48,10 +50,8 @@ function controlla(z) {
   for (const i of spigoli) assert(spigoli.has((i%z.n)*z.n+Math.floor(i/z.n)))
   assert.equal(z.n-spigoli.size/2+z.m/3,2)
 }
-for (const g of cappucciGiacca(K.INDICE)) {
-  controlla(g)
-  controlla(g.trapunta)
-}
+const pezzi = cappucciGiacca(K.INDICE)
+for (const g of pezzi) for (const z of [g,g.trapunta,g.felpa,g.giaccone]) if (z) controlla(z)
 
 // Stesse matrici delle ossa inviate al vertice. Misuriamo anche la
 // distanza delle due estremità dalle rispettive clavicole.
@@ -71,10 +71,11 @@ function punto(g,i,out) {
 }
 // Cerchiamo una cucitura effettiva contro la giacca su dorso e spalle.
 // Ogni anello deve passare attraverso il tessuto anche in torsione.
-function cucito(g,corpo,prev,r,m) {
-  const idx=g.index.array, ray=new Ray(), inter=V()
-  for(let k=0;k<m;k++){
-    const a=prev[r*m+k], b=prev[r*m+(k+1)%m]
+// r = i punti di un anello, in fila
+function cucito(g,corpo,prev,r) {
+  const idx=indici(g), ray=new Ray(), inter=V()
+  for(let k=0;k<r.length;k++){
+    const a=prev[r[k]], b=prev[r[(k+1)%r.length]]
     ray.origin.copy(a)
     ray.direction.subVectors(b,a)
     const l=ray.direction.lengthSq()
@@ -96,8 +97,8 @@ for (const [tipo,seme] of [['sciatore',4],['sciatrice',7],['piumino',1],['piumin
   for (let l=0;l<4;l++) {
     const g=K.cuci([{...spec,riga:0,capi}],l)
     const p=g.attributes.position
-    assert.equal(g.index.count/3,[2380,646,89,35][l])
-    assert.equal(g.index.count/3,K.triangoli(capi,l))
+    assert.equal(indici(g).length/3,[7862,536,536,156][l])
+    assert.equal(indici(g).length/3,K.triangoli(capi,l)) // il corpo pieno: dopo, nello stesso elenco, ci sono le versioni corte per chi è lontano
     g.computeBoundingBox()
     if (l===1) scarto=Math.max(scarto,prima.min.distanceTo(g.boundingBox.min),prima.max.distanceTo(g.boundingBox.max))
     prima=g.boundingBox
@@ -105,10 +106,13 @@ for (const [tipo,seme] of [['sciatore',4],['sciatrice',7],['piumino',1],['piumin
     for(let i=0;i<p.count;i++) {
       const chi=g.attributes.chi
       assert(chi.getX(i)===45||chi.getX(i)===46)
-      assert.equal(chi.getZ(i),7)
+      assert.equal(chi.getZ(i)%16,7) // nei bit alti c'è la luce di quel punto
       assert.equal(chi.getW(i),capi[0].disegno+32*l)
     }
     const posa=new Posa(spec.forma,spec.scala), prev=Array.from({length:p.count},V), v=V()
+    // le due punte davanti, e tre anelli: la fila di fuori e la stessa della fodera, coi capi nella cucitura
+    const dove=(capi[0].disegno===K.DISEGNO.trapunta?pezzi[l].trapunta:pezzi[l]).dove, di=(i,j,lato)=>dove.findIndex(q=>q[0]===i&&q[1]===j&&q[2]===lato), passo=l?4:1
+    const punte=[di(0,0,1),di(M,0,1)], anelli=[8,16,24].map(j=>[...Array.from({length:M/passo+1},(_,i)=>di(i*passo,j,1)),...Array.from({length:M/passo+1},(_,i)=>di(M-i*passo,j,-1))])
     const base=V(), molla=V(), ossa=[K.INDICE.R_Clavicle,K.INDICE.L_Clavicle]
     const vestito=K.cuci([{...spec,riga:0,capi:spec.capi.filter(c=>c.n==='giacca'||c.n==='piumino')}],l)
     const corpo=Array.from({length:vestito.attributes.position.count},V)
@@ -131,8 +135,8 @@ for (const [tipo,seme] of [['sciatore',4],['sciatrice',7],['piumino',1],['piumin
         punto(g,i,v)
         if(f)picco=Math.max(picco,v.distanceTo(prev[i]))
         prev[i].copy(v)
-        if(i>=p.count-2) {
-          const osso=ossa[i-p.count+2]
+        if(punte.includes(i)) {
+          const osso=ossa[punte.indexOf(i)]
           base.fromArray(posa.P,osso*3).multiplyScalar(spec.scala)
           aggancio=Math.max(aggancio,v.distanceTo(base)/spec.scala)
         }
@@ -140,8 +144,8 @@ for (const [tipo,seme] of [['sciatore',4],['sciatrice',7],['piumino',1],['piumin
       }
       if(f%15===0){
         corpo.forEach((v,i)=>punto(vestito,i,v))
-        for(const r of (l?[6,9,12]:[7,17,27])){
-          assert(cucito(vestito,corpo,prev,r,l?17:34), ['stacco',tipo,seme,l,f,r].join(' '))
+        for(const [n,r] of anelli.entries()){
+          assert(cucito(vestito,corpo,prev,r), ['stacco',tipo,seme,l,f,n].join(' '))
           giunti++
         }
       }
