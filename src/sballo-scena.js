@@ -13,7 +13,7 @@ import { Mano } from './mani.js'
 import { compilaPrima } from './ombre.js'
 import { dalMuro } from './appoggio.js'
 import { dice } from './gente-pista.js'
-import { Venditore, Sospetto, memoria, sano, vietato, REGOLE, GRAMMI, fermoVero } from './spaccio.js'
+import { Venditore, Sospetto, memoria, sano, vietato, REGOLE, GRAMMI, fermoVero, rivolto } from './spaccio.js'
 import { VENDITORI, copione, frase, CorpoVenditore } from './spacciatori.js'
 import { Fumata, partituraFumo, partituraScambio, partituraFretta, morbida } from './fumata.js'
 import { Canna, Accendino, bustina, monetine, scatoletta, paioGuanti } from './canna.js'
@@ -101,7 +101,7 @@ class Sballata {
   /** La guardia più vicina a un punto, e se da lì lo vede: davanti a sé, senza muri o alberi in mezzo. */
   guardia(p) {
     let q = null; for (const n of [...this.due ?? [], ...this.unita ?? []]) { const l = lontani(n, p); if (!q || l < q.d) q = { n, d: l, x: n.x, z: n.z } } if (!q) return null; q.allerta = this.stelle > 0
-    const a = Math.atan2(p.x - q.x, -(p.z - q.z)), yaw = q.n.verso ?? q.n.yaw ?? a; q.vede = q.d < 9 || q.d < 50 && Math.abs(gira(yaw, a)) < 1.15; if (q.vede && q.d > 3) for (let i = 1.2; i < q.d - 1.2; i += 1.4) { const u = i / q.d, x = q.x + (p.x - q.x) * u, z = q.z + (p.z - q.z) * u; if (this.M.urto(x, z)) { q.vede = false; break } } return q
+    const yaw = q.n.yaw ?? q.n.verso; q.vede = q.d < 9 || q.d < 50 && (yaw == null || rivolto(yaw, q, p)); if (q.vede && q.d > 3) for (let i = 1.2; i < q.d - 1.2; i += 1.4) { const u = i / q.d, x = q.x + (p.x - q.x) * u, z = q.z + (p.z - q.z) * u; if (this.M.urto(x, z)) { q.vede = false; break } } return q
   }
   /** Qui si può fumare? null, o perché no. */
   sipuo() { const S = this.S, d = S.d, no = vietato({ minori: this.minori(d), scuola: this.scuola(d) }); return no ?? (S.giro.salita || S.giro.stacco || d.caduta || d.aria || this.H.dialogo || this.vita?.locanda.attiva || this.vita?.finale.attivo || this.X.gare?.attiva || this.X.gare?.griglia || this.X.giochi?.percorsi?.attiva || this.stelle > 0 ? 'altro' : null) }

@@ -49,15 +49,25 @@ A audio: registrazioni richieste. Per ora sono sintetiche (`Sballata.suona`).
 Il mondo ovattato è un passa-basso fra `suono.insieme` e `suono.fine`, da 20 kHz a circa 2 kHz.
 
 ## Che cosa si è visto in partita
-Prima visione vera: PC, Ultra, 29/12 (giro Mac 52418996592: foto nere, colpa della prova, non del gioco).
-| difetto visto | causa | stato |
-|---|---|---|
-| venditori con le gambe piegate di lato a mezz'aria | punto del piede calcolato a quota zero in un corpo inclinato a 1300 m | corretto; `prove/sballo-piedi.mjs` fallisce col codice vecchio e passa col nuovo |
-| venditore in mezzo ai tavoli della terrazza | `angolo` non guardava tavoli e piazzale quando i muri erano già noti | corretto, da rivedere |
-| maniche senza mano e viso vuoto nei primi secondi | mani nude e bocca mostrate prima che la scheda grafica fosse pronta | corretto con `vesti()`, da rivedere |
-| se ti interrompono mentre il venditore si avvicina, non si parla più con nessuno | il canale «incontro» restava occupato | corretto |
-| scambio non fotografato, visioni e fumo invisibili nelle foto | la prova aspettava a orologio e faceva scorrere le visioni solo allo scatto | prova corretta, da rivedere |
-| pattuglia non fotografata | tempo finito | da vedere |
+Due visioni vere sul PC, Ultra, 29/12. La seconda (ed ultima concessa) col codice `c46e49a8` e la prova `ff234089`: 10 scene, posto Ratschingser Stub'n. **La prima scena completa non è ancora stata vista: manca lo scambio.**
 
-Visto e buono: canna fra le labbra, accendino in mano, conca che ripara la fiamma, tinte dello sballo.
-Prossimo passo: rivedere in partita tutte le scene.
+Visto e a posto
+- venditori in piedi, gambe dritte e piedi sulla neve, a 8–9 m dal tavolo più vicino; adulti e diversi (Fulvio grigio col maglione, Mirte più giovane col piumino)
+- accendino, conca della mano e brace; canna alle labbra: scarto massimo 1,2 mm fumando (3,5 mm nella scena della pattuglia)
+- sbuffo visibile dalla camera di gioco; sette visioni intere da vicino; sciata con tinte e fiori a bordo strada
+
+Difetti rimasti (non rilanciato)
+| difetto | che cosa si sa | stato |
+|---|---|---|
+| **bambini a 16–24 m dal posto dei venditori** | la prova spegne la regola dei 45 m e la gente di pista entro 70 m, quindi restano probabilmente quelli dei tavoli. La regola nel gioco c'è (prove Node): lì il venditore starebbe zitto e non venderebbe quasi mai | **aperto, il più grave**: `angolo` deve scartare i posti a meno di 45 m dai bambini fissi |
+| vestiti dei venditori color neve, tagliati da una riga obliqua che prosegue sul muro; viso e scarponi giusti | nella prima visione, in un altro punto, i colori erano giusti: dipende dal posto. Causa non trovata | **aperto** |
+| venditori storti, inclinati col pendio, col mento in su | si vede in ogni foto di `attesa`, `altra`, `fischio` | **aperto** |
+| scambio e secondo scambio mai fotografati | la prova rispondeva «sì» prima del quarto di secondo in cui il dialogo comincia ad ascoltare | prova corretta, scambio **mai visto** |
+| la pattuglia vera passa e non ti nota | `guardia` leggeva la direzione della gente con l'asse z rovesciato | corretto (`rivolto`, prova Node), **non rivisto in partita** |
+| foto da vicino della pattuglia nere | camera della prova, causa non trovata | aperto |
+| prendendo la canna la bocca si spalanca e la canna passa fuori dalla guancia (3,2 s) | un solo fotogramma del foglio `accendino` | aperto |
+| dal primo piano dello sbuffo non si vede fumo | nella scena `fumata`; da lontano invece sì | aperto |
+| visioni quasi nascoste o fuori quadro dalla camera di gioco | la prova era ferma dietro una vetrata; fiori, monete e marmotta si intravedono | da rivedere all'aperto |
+
+Mai visto: scambio in mano, venditore che contratta, pattuglia che si avvicina, passaggio al fermo vero.
+Prossimo passo: posto lontano dai bambini, colori e postura dei venditori, poi una visione con scambio e pattuglia.

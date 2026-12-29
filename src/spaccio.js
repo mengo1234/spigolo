@@ -134,6 +134,9 @@ export class Venditore {
 export const fermoVero = (carabinieri) => (typeof carabinieri?.fermo?.ferma === 'function' ? carabinieri.fermo : null)
 /** Una canna, in grammi: serve solo a dire al fermo quanta ne hai addosso. */
 export const GRAMMI = 1
+/** Sta guardando da quella parte? yaw è quello della gente e degli agenti: 0 = +z, cioè avanti = (sin, cos). Il giocatore invece va verso −z: non mescolarli. */
+export const rivolto = (yaw, da, a) => { const g = Math.atan2(a.x - da.x, a.z - da.z) - yaw; return Math.abs(Math.atan2(Math.sin(g), Math.cos(g))) < 1.15 }
+
 export class Sospetto {
   constructor() { this.k = 0; this.fase = 'niente'; this.odore = 0 }
   /** W: { d, vede } della guardia più vicina, null se non c'è. fai: 'compra' | 'fuma' | null (che cosa stai facendo adesso). Torna la fase nuova, o null. */
