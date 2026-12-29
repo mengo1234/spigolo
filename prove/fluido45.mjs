@@ -27,7 +27,7 @@ try {
   b = await puppeteer.connect({ browserURL: `http://127.0.0.1:${E.SPIA}`, defaultViewport: null, protocolTimeout: 1200000 }); const p = (await b.pages()).find((q) => q.url().includes(':' + PORTA)), cd = await p.createCDPSession()
   const misura = async (come) => { const [w, h, d] = come === 'fabio' ? [1463, 780, 1.75] : [1920, 1080, 1]; await cd.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: d, mobile: false }); await dormi(800); return p.evaluate(async () => { __giro.regola('ultra', 'spento'); __s.scena.dimensiona(); await new Promise((f) => setTimeout(f, 1500)); const q = __giro.dati(); if (__s.scena.scelta !== 'ultra') throw Error('non è Ultra'); return { tela: q.tela, disegna: q.disegna, campioni: q.campioni, gpu: q.gpu, livello: __s.scena.qualita.livello } }) }
   await p.bringToFront(); const L = (f, ...a) => p.evaluate(async (f, a) => (await import('/prove/leve45.js'))[f](...a), f, a)
-  if (E.NUOVE) for (const u of E.NUOVE.split(',')) { await p.evaluate((u) => import(u), '/prove/' + u); console.log('leve nuove', u, JSON.stringify(await p.evaluate(() => globalThis.__preparaLeve?.(__s.scena)))) }
+  if (E.NUOVE) for (const u of E.NUOVE.split(',')) { await p.evaluate((u) => import(u), '/prove/' + u); console.log('leve nuove', u, JSON.stringify(await p.evaluate(() => { const f = globalThis.__preparaLeve; globalThis.__preparaLeve = null; return f?.(__s.scena) }))) }
   console.log('avvio', Math.round((Date.now() - t) / 1000), 's')
   for (const fase of fasi) {
     const [che, arg] = fase.split(/[:=]/), M = await misura(che === 'vivo' ? arg : E.VISTA ?? '1080'); console.log(`\n■■ ${fase} ${JSON.stringify(M)}`)
