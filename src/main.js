@@ -636,7 +636,7 @@ const telefono = new SchermoTelefono({ io, dove: $('telefono'), gioco: {
     const L = t.width, c = t.getContext('2d'), M = S.R.mappa, [a, b] = M.P([S.d.x, S.d.z]); c.setTransform(L / 480, 0, 0, L / 480, 0, 0)
     M.piccola({ width: 480, height: 480, nitida: L / 480, getContext: () => c }, S.d.x, S.d.z, S.d.rotta); puntini(c, (q) => { const [u, v] = M.P(q); return [240 + (u - a) * 3, 240 + (v - b) * 3] }, 9); M.freccia(c, 240, 240, S.d.rotta, 32); c.setTransform(1, 0, 0, 1, 0, 0)
   },
-  grande: (t) => { S.R.mappa.grande(t, S.d.x, S.d.z, S.d.rotta); { const c = t.getContext('2d'), k = Math.min(devicePixelRatio, 2), M = S.R.mappa; puntini(c, M.schermo, 5 * k); M.freccia(c, ...M.schermo([S.d.x, S.d.z]), S.d.rotta, 15 * k) } S.R.extra.inGiro.cartina(t, S.R.mappa, S.d.x, S.d.z); return S.R.mappa.schermo },
+  grande: (t, scelto) => { const M = S.R.mappa; M.via = (c, k) => puntini(c, M.schermo, 5 * k); M.scelto = scelto?.p ? scelto : null; M.grande(t, S.d.x, S.d.z, S.d.rotta); S.R.extra.inGiro.cartina(t, S.R.mappa, S.d.x, S.d.z); return S.R.mappa.schermo },
   inquadra: (f, q) => f(scena, S.d, q),
 } })
 vivo.su('foto', ({ tela, nome }) => telefono.tieni(tela, nome))

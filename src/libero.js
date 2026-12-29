@@ -195,17 +195,18 @@ export class Mappa {
     for (const q of [...M.piste.flatMap((p) => p.p), ...this.M.impianti.flatMap((i) => [i.valle, i.monte]), [x, z]]) { const [a, b] = this.P(q); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b) }
     const s = Math.min(W / (x1 - x0 + 70), H / (y1 - y0 + 110)), ox = (x0 + x1) / 2 - W / 2 / s, oy = (y0 + y1) / 2 - H / 2 / s
     const schermo = this.schermo = (q) => { const [a, b] = this.P(q); return [(a - ox) * s, (b - oy) * s] }
-    c.fillStyle = '#d3dae4'; c.fillRect(0, 0, W, H)
-    c.setTransform(s, 0, 0, s, -ox * s, -oy * s); c.drawImage(this.suolo, 0, 0); this.tracciati(c, k * 0.9 / s); c.setTransform(1, 0, 0, 1, 0, 0)
+    c.fillStyle = '#0f151f'; c.fillRect(0, 0, W, H)
+    c.setTransform(s, 0, 0, s, -ox * s, -oy * s); c.drawImage(this.suolo, 0, 0); this.tracciati(c, k * 0.9 / s); c.setTransform(1, 0, 0, 1, 0, 0); this.via?.(c, k) // la via da seguire sta sotto i nomi
     const alto = Math.round(Math.max(15, Math.min(24, W / k / 25)) * k)
     c.font = `700 ${alto}px "Barlow Condensed", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'
     const [tx, ty] = schermo([x, z]), presi = [[tx - 18 * k, ty - 18 * k, 36 * k, 36 * k]]
-    for (const i of this.M.impianti) {
-      const [a, b] = schermo(i.monte), h = Math.round(alto * 1.35), w = largaTarga(c, i.nome, h)
-      const posti = [[a - w / 2, b - h - 7 * k], [a - w / 2, b + 7 * k], [a + 9 * k, b - h / 2], [a - w - 9 * k, b - h / 2], [a - w / 2, b - 2 * h - 9 * k], [a - w / 2, b + h + 9 * k]].map(([u, v]) => [limita(u, 4, W - w - 4), limita(v, 4, H - h - 4), w, h])
+    const nomi = this.M.impianti.map((i) => ({ nome: i.nome, p: i.monte })), Z = this.scelto; if (Z) { const [a, b] = schermo(Z.p); presi.push([a - 25 * k, b - 25 * k, 50 * k, 50 * k]); const g = nomi.findIndex((q) => q.nome === Z.nome); if (g >= 0) nomi.splice(g, 1); nomi.unshift({ ...Z, scelto: true }) } // chi hai scelto prende posto per primo
+    for (const i of nomi) {
+      const [a, b] = schermo(i.p), h = Math.round(alto * 1.35), w = largaTarga(c, i.nome, h)
+      const r = (i.scelto ? 28 : 7) * k, posti = [[a - w / 2, b - h - r], [a - w / 2, b + r], [a + 9 * k, b - h / 2], [a - w - 9 * k, b - h / 2], [a - w / 2, b - 2 * h - 9 * k], [a - w / 2, b + h + 9 * k], [a + 9 * k, b - 2 * h], [a - w - 9 * k, b - 2 * h], [a + 9 * k, b + h], [a - w - 9 * k, b + h], [a - w / 2, b - 3.4 * h], [a - w / 2, b + 2.4 * h]].map(([u, v]) => [limita(u, 4, W - w - 4), limita(v, 4, H - h - 4), w, h])
       const q = posti.find((r) => presi.every((o) => r[0] > o[0] + o[2] || r[0] + r[2] < o[0] || r[1] > o[1] + o[3] || r[1] + r[3] < o[1])) ?? posti[0]
       presi.push(q)
-      targa(c, i.nome, ...q)
+      targa(c, i.nome, ...q, i.scelto ? '#ffc531' : undefined)
     }
     this.freccia(c, tx, ty, rotta, 15 * k)
   }

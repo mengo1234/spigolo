@@ -4,7 +4,7 @@ import { figuraScelta } from './figure.js'
 import { Telefono, orario, chiScrive } from './telefono.js'
 import { foto, metti, togli, PIENO } from './album.js'
 import { inquadra } from './obiettivo.js'
-import { striscia, daSfida, targa, largaTarga } from './obiettivi.js'
+import { striscia, daSfida } from './obiettivi.js'
 import './telefono.css'
 
 const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`, fig = (n) => figuraScelta(n).replace('<svg', '<svg class="ico"')
@@ -124,10 +124,8 @@ export class Schermo {
     this.m.lastElementChild.innerHTML = this.lista(); this.segnaMappa()
   }
   segnaMappa() {
-    const t = this.m.querySelector('.grande-m canvas'); if (!t) return; const f = this.gioco.grande(t), q = (this.posti?.[this.fila] ?? []).find((p) => p.id === this.scelto), c = t.getContext('2d'), k = Math.min(devicePixelRatio, 2)
+    const t = this.m.querySelector('.grande-m canvas'); if (!t) return; const q = (this.posti?.[this.fila] ?? []).find((p) => p.id === this.scelto), f = this.gioco.grande(t, q), c = t.getContext('2d'), k = Math.min(devicePixelRatio, 2)
     if (!q?.p || !f) return; const [x, y] = f(q.p); c.lineWidth = 9 * k; c.strokeStyle = '#0f151f'; c.beginPath(); c.arc(x, y, 21 * k, 0, 7); c.stroke(); c.lineWidth = 5 * k; c.strokeStyle = '#ffc531'; c.stroke()
-    if (this.fila === 'impianti') return // il loro nome c'è già
-    const h = 26 * k; c.font = `700 ${19 * k}px "Barlow Condensed", sans-serif`; const w = largaTarga(c, q.nome, h), sotto = y > 60 * k ? y - 27 * k - h : y + 27 * k; targa(c, q.nome, Math.max(4, Math.min(t.width - w - 4, x - w / 2)), sotto, w, h, '#ffc531')
   }
   mirino() { if (this.T.risparmio) return; const c = this.m.querySelector('canvas'); this.scattata = null; requestAnimationFrame(() => { if (!c.isConnected) return; try { const f = this.scattata = this.gioco.inquadra(inquadra, { lente: this.lente, gira: this.gira, largo: c.width, alto: c.height }); c.getContext('2d').drawImage(f, 0, 0) } catch (e) { console.error('foto', e); this.scattata = null } }) }
   async sviluppa(app, q) {
