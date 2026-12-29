@@ -18,7 +18,7 @@ Ramo `claude/spigolo-parapendio`, partito da `claude/spigolo-aereo` (`ca4c3725`)
 | stallo | dopo 1,5 s di freni a fondo (2,3 s vicino a terra), circa 22 m persi |
 | atterraggio | morbido 1,2 m/s col colpo di freni; stallato da 12 m 7,6 m/s e si cade |
 - Aria: vento di `campo.soffio`, che sale davanti alle creste e scende dietro; colonne calde solo dalle pareti al sole; aria fredda che cola in ombra; aria mossa sul bordo delle colonne e sottovento. Un colpo d'aria può chiudere mezza vela.
-- Non si parte: bufera, nevicata, nebbia, notte, fronte a meno di 6 km, vento oltre 8 m/s, alle spalle o di traverso. Se il tempo peggiora in volo arriva un avviso, non uno stop.
+- Non si parte: bufera, nevicata, notte, dentro la nebbia (sopra il mare di nebbia sì), fronte a meno di 6 km e fino a 1500 m di schiarita, vento oltre 8 m/s, alle spalle o di traverso, in media su qualche secondo. Se il tempo peggiora in volo arriva un avviso, non uno stop.
 - Alberi, piloni e case fermano chi passa sotto gli 8,5 m. Al bordo della valle si torna indietro.
 
 ## Prove
@@ -33,5 +33,5 @@ Ramo `claude/spigolo-parapendio`, partito da `claude/spigolo-aereo` (`ca4c3725`)
 ## Alla regia
 - Giro Mac: `prove/spigolo-mac.txt` = `<hash di prima> parapendio`. La prova `prove/spigolo-parapendio.mjs` fa un volo continuo dalla cima all'atterraggio, più partenza a piedi, divieti e tre viste dall'alto uguali prima e dopo coi ms.
 - La prova dichiara due aiuti: gira il vento contro se quello vero non fa partire (`ventoFinto`) e porta vicino una delle aquile del gioco (`aquila.spostata`).
-- A chi fa il meteo: leggo solo `cielo.nome`, `cielo.T.grigio`, `cielo.fronte.attivo/dista/passata` e il vento del campo.
+- Meteo, concordato con la chat acqua: leggo solo `cielo.meteo()`, `cielo.fronte.attivo/dista/passata/tempo`, `cielo.B`, `T.sotto/foschia/neve/vento/grigio`, `ARIA_VIVA.campo.soffio` e `nevicata.bufera.in`. Il fronte arriva con `claude/spigolo-meteo`: qui è provato solo con un finto fronte in Node.
 - `Mezzi.tasti`, `usa`, `cartello` e `spara` sono avvolti dal mio file mentre si vola o davanti a un prato: `guidare.js` non è toccato.

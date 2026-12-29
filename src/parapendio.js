@@ -21,12 +21,23 @@ export class Parapendio {
   /** R: la RegiaMontagna, che dà vento, mondo, neve e avvisi. */
   constructor(R) {
     this.R = R; this.M = R.M; const M = this.M, F = M.cielo; void F
-    this.aria = new AriaDiVolo({ quota: (x, z) => M.grezza(x, z), soffio: (x, z, h) => R.soffio(x, z, h), sole: () => this.sole() }); this.volo = new Volo({ suolo: (x, z) => M.altezza(x, z), aria: this.aria, caso: R.caso })
+    this.aria = new AriaDiVolo({ quota: (x, z) => M.grezza(x, z), soffio: (x, z, h) => this.soffio(x, z, h), sole: () => this.sole() }); this.volo = new Volo({ suolo: (x, z) => M.altezza(x, z), aria: this.aria, caso: R.caso })
     this.luoghi = new Decolli(M); this.fase = null; this.g = new THREE.Group(); R.scena.add(this.g); this.posti = []; this.fr = [0, 0]; this.mani = [V(0.26, 0.4, -0.1), V(-0.26, 0.4, -0.1)]; this.c = { gas: 0, sterzo: 0, su: false }; this.rac = 1; this.t = 0; this.conta = {}; this.oss = { t: 0 }
   }
-  sole() { const C = this.M.cielo, s = C?.sole; if (!s) return null; const o = this.so ??= { x: 0, y: 1, z: 0, forza: 0 }, l = hypot(s.x, s.y, s.z) || 1; o.x = s.x / l; o.y = s.y / l; o.z = s.z / l; o.forza = (1 - (C.notte ?? 0)) * (1 - limita((C.T?.grigio ?? 0) * 1.1, 0, 1)) * (['bufera', 'nevicata', 'nebbia'].includes(C.nome) ? 0 : 1); return o }
+  sole() { const C = this.M.cielo, s = C?.sole; if (!s) return null; const o = this.so ??= { x: 0, y: 1, z: 0, forza: 0 }, l = hypot(s.x, s.y, s.z) || 1; o.x = s.x / l; o.y = s.y / l; o.z = s.z / l; o.forza = (1 - (C.notte ?? 0)) * (1 - limita((C.T?.grigio ?? 0) * 1.1, 0, 1)); return o }
   /** Perché adesso non si vola, o null. */
-  vieta(q) { const C = this.M.cielo, f = this.M.fronte ?? C?.fronte; if (VIETATI[C?.nome]) return VIETATI[C.nome]; if (f?.attivo && (f.dista?.(q.x, q.z) ?? 1e9) < REGOLE.fronte && !(f.passata?.(q.x, q.z) > 300)) return 'Arriva la bufera: non si vola'; if ((C?.notte ?? 0) > 0.5) return 'Di notte non si vola'; const w = ventoContro(this.R.soffio(q.x, q.z, 2), q.rotta); return w ? VENTI[w] : null }
+  vieta(q) { const no = this.brutto(q.x, q.z, this.M.altezza(q.x, q.z)); if (no) return no; if ((this.M.cielo?.notte ?? 0) > 0.5) return 'Di notte non si vola'; const w = ventoContro(this.media(q), q.rotta); return w ? VENTI[w] : null }
+  /** Il tempo in quel punto, non sotto la camera: col fronte il nome di fondo può dire sereno. La nebbia vieta solo se ci si sta dentro: sopra il mare di nebbia c'è il sole. */
+  brutto(x, z, y) {
+    const C = this.M.cielo, f = C?.fronte, T = f?.tempo && C.B ? f.tempo(C.B, x, y, z, this.to ??= {}) : C?.T, nome = C?.meteo?.() ?? C?.nome
+    if (nome === 'bufera' || nome === 'nevicata') return VIETATI[nome]; if (T?.neve > 0.35) return VIETATI[T.vento > 1.8 ? 'bufera' : 'nevicata']; if (T?.sotto > 0.2 || T?.foschia < 1200) return VIETATI.nebbia
+    return f?.attivo && (f.dista?.(x, z) ?? Infinity) < REGOLE.fronte && !(f.passata?.(x, z) > 1500) ? 'Arriva la bufera: non si vola' : null
+  }
+  /** Il vento del prato senza le folate: una media di qualche secondo. */
+  media(q) { if (this.wq !== q) { this.wq = q; const w = this.R.soffio(q.x, q.z, 2); this.wm = [w[0], w[1], w[2]] } return this.wm }
+  annusa(q, dt) { const m = this.media(q), w = this.R.soffio(q.x, q.z, 2), k = 1 - exp(-dt / 2.5); for (let i = 0; i < 3; i++) m[i] += (w[i] - m[i]) * k }
+  /** In volo: il vento di sempre, più la spinta della bufera se ci si finisce dentro. */
+  soffio(x, z, h) { const w = this.R.soffio(x, z, h), o = this.wo ??= [0, 0, 0], b = this.M.nevicata?.bufera?.in?.(x, z); o[0] = w[0]; o[1] = w[1]; o[2] = w[2]; if (b?.[2] > 0) { const k = min(1, 7 / b[2]); o[0] += b[0] * k; o[2] += b[1] * k } return o }
   get attivo() { return !!this.fase }
 
   // ───────── I prati e i bersagli
@@ -122,7 +133,7 @@ export class Parapendio {
     const v = this.volo, O = this.oss; if (O.fatta) return; let b = null, m = 1e9; for (const u of this.M.animali?.uccelli ?? []) if (u.nome === 'aquila' && u.vivo) { const l = hypot(u.x - v.x, u.y - v.y, u.z - v.z); if (l < m) { m = l; b = u } } this.uc = b; this.ud = m; if (!b) return
     if (m < 260 && !O.vista) { O.vista = true; this.R.A?.avviso?.('Un’aquila! Seguila', 'info', 2400) } O.t = m < REGOLE.aquila ? O.t + dt : max(0, O.t - dt * 0.5); if (O.t > REGOLE.insieme) { O.fatta = true; const p = REGOLE.premi.aquila; this.R.A?.avviso?.(`Voli con l’aquila +${p}`, 'bene', 3200); this.R.A?.moneta?.(p); vivo.manda('parapendio', { stato: 'aquila', x: v.x, y: v.y, z: v.z }) }
   }
-  meteo() { const C = this.M.cielo; if (!this.oss.meteo && (VIETATI[C?.nome] || (this.M.fronte ?? C?.fronte)?.attivo)) { this.oss.meteo = true; this.R.A?.avviso?.('Il tempo peggiora: scendi', 'occhio', 3000) } }
+  meteo(dt) { if (this.oss.meteo || (this.tm = (this.tm ?? 0) - dt) > 0) return; this.tm = 1; const v = this.volo; if (this.brutto(v.x, v.z, v.y)) { this.oss.meteo = true; this.R.A?.avviso?.('Il tempo peggiora: scendi', 'occhio', 3000) } }
   /** Il vento nelle orecchie sale con la velocità; il vario canta quando si sale. */
   voce(dt) {
     if ((this.tv = (this.tv ?? 0) - dt) > 0) return; const v = this.volo, { G, A } = this.R; if (this.fase !== 'vola' || v.fase !== 'vola') { this.tv = 0.3; return } G?.soffio?.(380 + 55 * v.va, 300 + 50 * v.va, 0.7, limita(v.va / 60, 0.05, 0.3), { tipo: 'bandpass', attacco: 0.25 })
@@ -131,7 +142,7 @@ export class Parapendio {
 
   // ───────── Quel che si vede ogni fotogramma (RegiaMontagna.passo): arredo, e la vela lasciata a terra dopo una caduta
   mondo(dt, k) {
-    this.aggancia(); this.aria.passo(dt); const d = k.d; this.arreda(d, dt); this.offri(d, k); if (this.fase || !this.vela?.o.parent) return
+    this.aggancia(); this.aria.passo(dt); const d = k.d; this.arreda(d, dt); this.offri(d, k); { const q = this.puo ?? (this.fase === 'stesa' ? this.q : null); if (q) this.annusa(q, dt) } if (this.fase || !this.vela?.o.parent) return
     if (this.resta > 0) { if (this.rac < 1) { this.volo.passo(dt, {}); if (hypot(d.x - this.volo.x, d.z - this.volo.z) > 14 || (this.via = (this.via ?? 0) + dt) > 9) this.rac = min(1, this.rac + dt * 0.7); this.disponi(this.dove, 14) } else { this.via = 0; this.togli() } }
   }
   /** La vela attorno al punto a cui è appesa. dove: { x, y, z, rotta } del petto. */
