@@ -21,6 +21,7 @@ import { bilancieri, cisterna, coltre, ghiaccioli, gronda, ipe, liscio, montaGus
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { folla, gruppoDiGente, materialeGente } from './folla.js'
+import { aspetta } from './gente-scena.js'
 import { staccionata, fusto, berretto, filoDiNeve } from './legno-tondo.js'
 import { vele } from './striscione.js'
 import { gomiti, asta, griglia, vetrata, cabina, materialiVeicoli, sgrossata, morsa, vetroCabina } from './veicoli.js'
@@ -933,7 +934,7 @@ function vita(C, imp, capo) {
   if (imp.tipo === 'cabinovia') (C.coda ?? []).forEach(([x, z], i) => { if ((i + n) % 5) gente.push({ posa: 'spalla', giacca: i * 3 + n, x, y: y(x, z), z, giro: PI + ((i * 7 + n) % 5 - 2) * 0.07, scala: 0.96 + ((i + n) % 3) * 0.03 }) })
   if (capo === 'monte' && imp.tipo !== 'cabinovia') [[8.4, 9, 0.5], [9.7, 10.2, -0.6]].forEach(([x, z, giro], i) => gente.push({ posa: 'riposo', giacca: n + i * 5, x, y: y(x, z), z, giro, scala: 0.98 }))
   if (!gente.length) return // la fila, chi scende e l'addetto si muovono: figuranti.js
-  folla().then((F) => { const q = new THREE.Mesh(gruppoDiGente(F, gente), materialeGente); q.castShadow = q.receiveShadow = true; C.G.add(q) }).catch((e) => console.warn('[folla]', e))
+  folla().then((F) => { const q = new THREE.Mesh(gruppoDiGente(F, gente), materialeGente); q.castShadow = q.receiveShadow = true; C.G.add(q); aspetta({ nome: 'stazione', seme: n + (capo === 'monte' ? 40 : 0), G: C.G, suolo: y, gente, ripiego: q }) }).catch((e) => console.warn('[folla]', e)) // da vicino i corpi veri: gente-scena.js
 }
 
 /* Gli edifici accanto alle stazioni, con lato e misure presi dalle foto dal satellite e da Street View.

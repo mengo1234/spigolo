@@ -18,21 +18,21 @@ import { VOLANTE } from './cabina-gatto.js'
 import { MESTIERI } from './abiti-lavoro.js'
 
 const R = Math.PI / 180, lim = (v, a, b) => Math.min(b, Math.max(a, v)), V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), caso = (n, k) => { const x = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x) }
-const M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), A = V3(), B = V3(), MANI = 74 * R, NIENTE = { y: 0, z: 0, lean: 0 }, GIRO = 0.75
+const M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), A = V3(), B = V3(), MANI = 84 * R, NIENTE = { y: 0, z: 0, lean: 0 }, GIRO = 0.75
 
 // ───────── Le pose
 /** Come si sistema sul sedile quella persona: chi è alto sta più giù e più sdraiato, chi ha le braccia corte porta avanti il sedile. Torna { y, z, lean } da aggiungere alla seduta di furto-auto.js. */
 export function comodo(P, M, posto) {
-  const k = P.scala, r = P.r, t = (a, b) => Math.hypot(r[a * 3] - r[b * 3], r[a * 3 + 1] - r[b * 3 + 1], r[a * 3 + 2] - r[b * 3 + 2]) * k, collo = (r[I.Neck * 3 + 1] - r[I.Pelvis * 3 + 1]) * k, capo = (r[I.Head * 3 + 1] - r[I.Neck * 3 + 1] + 0.26) * k, posta = M.tetto - 0.015 - M.siede.y; let lean = -7, y = 0
+  const k = P.scala, r = P.r, t = (a, b) => Math.hypot(r[a * 3] - r[b * 3], r[a * 3 + 1] - r[b * 3 + 1], r[a * 3 + 2] - r[b * 3 + 2]) * k, collo = (r[I.Neck * 3 + 1] - r[I.Pelvis * 3 + 1]) * k, capo = (r[I.Head * 3 + 1] - r[I.Neck * 3 + 1] + 0.264) * k, posta = M.tetto - 0.015 - M.siede.y; let lean = -7, y = 0
   for (; lean > -30 && collo * Math.cos(lean * R) + capo > posta - y; lean -= 0.5) y = Math.max(-0.055, posta - collo * Math.cos(lean * R) - capo)
-  const guida = posto === 's', sp = (r[I.L_UpperArm * 3 + 1] - r[I.Pelvis * 3 + 1]) * k, Y = M.siede.y + y + sp * Math.cos(lean * R), Z = M.siede.z + sp * Math.sin(lean * R), W = M.volante, arto = (t(I.L_UpperArm, I.L_Forearm) + t(I.L_Forearm, I.L_Hand)) * 0.90, h = W.y + 0.05 - Y, z = guida ? lim(W.z - 0.055 - Math.sqrt(Math.max(0.01, arto * arto - h * h)) - Z, 0, 0.21) : 0.03
+  const guida = posto === 's', sp = (r[I.L_UpperArm * 3 + 1] - r[I.Pelvis * 3 + 1]) * k, Y = M.siede.y + y + sp * Math.cos(lean * R), Z = M.siede.z + sp * Math.sin(lean * R), W = M.volante, arto = (t(I.L_UpperArm, I.L_Forearm) + t(I.L_Forearm, I.L_Hand)) * 0.84, h = W.y + 0.05 - Y, z = guida ? lim(W.z - 0.055 - Math.sqrt(Math.max(0.01, arto * arto - h * h)) - Z, 0, 0.27) : 0.03
   return { y, z, lean: lean + 6 }
 }
 /** posto: 's' chi guida, 'd' chi siede accanto. o: { gira, lean, fianco, guarda, respiro }. */
 export function seduto(M, posto, { gira = 0, lean = 0, fianco = 0, guarda = null, mani = 0, come = null } = {}) {
   const S = M.siede, c = come ?? NIENTE, l = posto === 'd' ? -1 : 1, guida = posto === 's', o = S.o * l, k = guida ? stretto(M) : 0, W = M.volante, piedi = W.z + 0.12, b = { p: [o - 0.045 * k, S.y + c.y, S.z + c.z], psi: 0, lean: lean - 6 + c.lean, fianco }
   b.B = busto(b); b.piedi = guida ? [{ p: [o + 0.11, M.piano, piedi], psi: 4, giu: 1, u: 0 }, { p: [o - 0.11, M.piano, piedi], psi: -4, giu: 1, u: 0 }] : [{ p: [o + 0.13, M.piano, piedi - 0.05], psi: 6, giu: 1, u: 0 }, { p: [o - 0.12, M.piano, piedi - 0.12], psi: -6, giu: 1, u: 0 }]
-  b.mani = [0, 1].map((i) => { const w = i ? -1 : 1; return guida ? { p: corona(W, w * MANI, gira), k: 1, dove: 'volante' } : { p: addosso(b, b.B, w * (0.13 - 0.07 * mani), 0.07 + 0.05 * mani, 0.33 - 0.10 * mani), k: 0, dove: '' } }); risolvi(b); if (guarda) b.guarda = guarda; b.stretto = k; return b
+  b.mani = [0, 1].map((i) => { const w = i ? -1 : 1; return guida ? { p: corona(W, w * MANI, gira), k: 0, dove: 'volante' } : { p: addosso(b, b.B, w * (0.13 - 0.07 * mani), 0.07 + 0.05 * mani, 0.33 - 0.10 * mani), k: 0, dove: '' } }); risolvi(b); if (guida) for (const m of b.mani) m.k = 1 /* a portare le mani alla corona ci pensa il sedile (comodo): se si sporgeva il bacino la testa finiva nel tetto */; if (guarda) b.guarda = guarda; b.stretto = k; return b
 }
 /** Mani in grembo di chi non guida: palmi giù sulle cosce, dita morbide. */
 export function inGrembo(P, b, intreccio) {
@@ -122,8 +122,8 @@ export class Conducenti {
     if (q.poi <= 0 || !q.b) { // la posa intera; oltre i dodici metri basta quindici volte al secondo, ma il corpo segue l'auto a ogni fotogramma
       const h = Math.max(dt, q.h ?? 0); q.h = 0; q.poi = p.dist > 12 ? 0.066 : 0; const sterzo = posa.moto[1] ?? 0, v = c.v ?? 0, frena = Math.max(0, posa.moto[3] % 2), k = 1 - Math.exp(-h * 5); q.sterzo = (q.sterzo ?? sterzo) + (sterzo - (q.sterzo ?? sterzo)) * k; q.frena = (q.frena ?? 0) + (frena - (q.frena ?? 0)) * k
       A.set(this.eroe[0], (this.M.altezza?.(this.eroe[0], this.eroe[1]) ?? 0) + 1.55, this.eroe[1]).applyMatrix4(M1.copy(posa.m).invert()); const g = sguardo(q, h, { M, posto: p.posto, sterzo: q.sterzo, v, tu: Math.hypot(A.x, A.z) < 11 ? A.toArray() : null }), respiro = Math.sin(q.t * 1.5 + p.seme)
-      const gira = lim(-q.sterzo * 1.6, -0.25, 0.25), b = q.b = seduto(M, p.posto, { gira, lean: 0.5 * respiro + 3 * q.frena * Math.min(1, v / 4), fianco: lim(q.sterzo * v * 2.2, -4, 4), guarda: g.guarda, mani: caso(p.seme, 5) > 0.5 ? 1 : 0, come: q.come ??= comodo(P, M, p.posto) })
-      vesti(P, b, null, { viso: { occhi: g.occhi, sorriso: guida ? 0.05 : 0.18 }, stretto: b.stretto, volante: guida ? M.volante : null, gira }); if (!guida) inGrembo(P, b, caso(p.seme, 5) > 0.5 ? 1 : 0); q.lx = P.x; q.lz = P.z; q.lg = P.giro
+      const gira = lim(-q.sterzo * 1.2, -0.18, 0.18), b = q.b = seduto(M, p.posto, { gira, lean: 0.5 * respiro + 3 * q.frena * Math.min(1, v / 4), fianco: lim(q.sterzo * v * 2.2, -4, 4), guarda: g.guarda, mani: caso(p.seme, 5) > 0.5 ? 1 : 0, come: q.come ??= comodo(P, M, p.posto) })
+      vesti(P, b, null, { viso: { occhi: g.occhi, sorriso: guida ? 0.05 : 0.18 }, stretto: b.stretto, volante: guida ? M.volante : null, gira, mani: 84 }); if (!guida) inGrembo(P, b, caso(p.seme, 5) > 0.5 ? 1 : 0); q.lx = P.x; q.lz = P.z; q.lg = P.giro
     } else q.h = (q.h ?? 0) + dt
     P.x = q.lx; P.y = 0; P.z = q.lz; P.giro = q.lg; P.piega = P.lato = 0; nelGruppo(P, nel); const C = p.corpo; C.x = P.x; C.y = P.y; C.z = P.z; C.giro = P.giro
     if (p.dist < CINTURE && p.davanti) {

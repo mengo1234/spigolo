@@ -14,7 +14,7 @@ export function misuraCintura(g, riga, P, lato) {
   if (torso.length < 20) return null
   const L = [], sopra = (x, y, a) => { let z = -1; for (let d = a; z < -0.5 && d < 0.16; d += 0.03) for (const q of torso) if (Math.abs(q[0] - x) < d && Math.abs(q[1] - y) < d) z = Math.max(z, q[2]); return z }
   for (let k = 0; k < PASSI; k++) { const t = k / (PASSI - 1), x = lato * (0.118 - 0.268 * t), y = alto + 0.035 + (basso - alto - 0.035) * t, z = sopra(x, y, 0.035) + STACCO, osso = y > r[I.Spine2 * 3 + 1] - 0.02 ? I.Spine2 : y > r[I.Spine1 * 3 + 1] ? I.Spine1 : y > r[I.Spine * 3 + 1] ? I.Spine : I.Pelvis; L.push({ osso, x: x - r[osso * 3], y: y - r[osso * 3 + 1], z: z - r[osso * 3 + 2] }) }
-  for (let n = 0; n < 2; n++) for (let k = 1; k < PASSI - 1; k++) { const z = (i) => L[i].z + r[L[i].osso * 3 + 2]; L[k].z = Math.max(z(k), (z(k - 1) + z(k + 1)) / 2) - r[L[k].osso * 3 + 2] } // il nastro è teso: salta le pieghe, non ci entra
+  for (let n = 0; n < 40; n++) for (let k = 1; k < PASSI - 1; k++) { const z = (i) => L[i].z + r[L[i].osso * 3 + 2]; L[k].z = Math.max(z(k), (z(k - 1) + z(k + 1)) / 2) - r[L[k].osso * 3 + 2] } // il nastro è teso: salta le pieghe, non ci entra
   { let y = -1; for (const q of torso) if (Math.abs(q[0] - lato * 0.122) < 0.035 && q[2] < 0.05) y = Math.max(y, q[1]); const o = I.Spine2; L.unshift({ osso: o, x: lato * 0.122 - r[o * 3], y: Math.max(y, alto) + STACCO - r[o * 3 + 1], z: -0.005 - r[o * 3 + 2] }) } // sopra la spalla
   return L
 }
