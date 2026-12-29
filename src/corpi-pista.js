@@ -30,7 +30,7 @@ import { Posa, spegni } from './persone-ossa.js'
 import { dado, tinteggia, vesti } from './persone-guardaroba.js'
 import { calzaLana } from './figure-forme.js'
 import { misuraCapo, misuraSchiena, livelloDi } from './persone.js'
-import { schiena } from './persone-cose.js'
+import { schiena, zainoGente } from './persone-cose.js'
 import { zainoFermo } from './zaini.js'
 import { SOPRA, buttaZaino, ombraZaino, stoffaDi, suMisura } from './zaino-gente.js'
 import { qualita } from './qualita.js'
@@ -207,7 +207,8 @@ export function colletto(g, forma, L) {
   G.setIndex(new THREE.BufferAttribute(idx, 1)); g.dispose(); return conFasce(G, fasce)
 }
 /** Lo zaino di folla.js con le forme vere di zaini.js: stessi colori, cucito sulla giacca di chi lo porta (zaino-gente.js). */
-function zaino(P, C, fine, addosso) { const z = F.ZAINI[(P.posa * 5 + P.corpo * 3 + P.fantasia) % F.ZAINI.length], colori = { base: z[0], secondo: z[1], nastri: '#14181d', vivo: z[2], scritta: '#f4f6f8' }; return addosso ? suMisura(schiena(), C.zaino, colori, fine, addosso) : zainoFermo(schiena(), C.zaino, colori, fine) }
+const coloriZaino = (P) => { const z = F.ZAINI[(P.posa * 5 + P.corpo * 3 + P.fantasia) % F.ZAINI.length]; return { base: z[0], secondo: z[1], nastri: '#14181d', vivo: z[2], scritta: '#f4f6f8' } }
+function zaino(P, C, fine, addosso) { const colori = coloriZaino(P); return addosso ? suMisura(schiena(), C.zaino, colori, fine, addosso) : zainoFermo(schiena(), C.zaino, colori, fine) }
 // ───────── I corpi
 const su = V(), fr = V(), sx = V(), ab = V(), a = V(), b = V(), c = V(), t = V(), qT = Q_(), qB = Q_(), qP = Q_(), q = Q_(), q2 = Q_(), base = (o, x, y, z) => o.setFromRotationMatrix(M4.makeBasis(x, y, z))
 const SPL = Q_().setFromAxisAngle(Y, -PIEDE.gira), SPR = Q_().setFromAxisAngle(Y, PIEDE.gira)
@@ -412,6 +413,6 @@ function sganciato(o, n) {
   if (o.aperti) { o.aperti.visible = vede && o.sci.visible; o.aperti.instanceMatrix.needsUpdate = true }
 }
 /** Le forbici che gente-media.js prende in prestito: la persona è la stessa, cucita con le stesse mani. */
-const FORBICI = { abito, testa, zaino, attrezzi, cavallo, colletto, cuci: cuciFuori, mosse, senzaSci, paura, respiro, misuraCapo, misuraSchiena, materiaGente, panni: (n) => panniPista(n.i, n.taglia), lente: (P, C) => { const { casco: c, occhiali: o } = inTesta(P, C); return (o?.colori?.lente ?? c?.colori?.lente)?.colori ?? ['#1a1512', '#2a2320', '#3a322c'] }, lana(T, C, spec, capo) { if (!C.berretto) return; const t = calzaLana(spec.forma, K, capo[0]), k = capo[1]; for (const h of T.children) if (!h.userData.impronta?.punto) { h.scale.set(t.x / k, t.y / k, t.z / k); h.position.z = -t.dz / k } }, buttaTesta(T) { for (const G of T.children) (G.userData.libera ?? (() => G.traverse((m) => m.geometry?.dispose())))() } }
+const FORBICI = { abito, testa, zaino: (P, C, fine) => zainoGente(C.zaino, coloriZaino(P), fine) /* rigido, attaccato alla schiena: alla figura media basta */, attrezzi, cavallo, colletto, cuci: cuciFuori, mosse, senzaSci, paura, respiro, misuraCapo, misuraSchiena, materiaGente, panni: (n) => panniPista(n.i, n.taglia), lente: (P, C) => { const { casco: c, occhiali: o } = inTesta(P, C); return (o?.colori?.lente ?? c?.colori?.lente)?.colori ?? ['#1a1512', '#2a2320', '#3a322c'] }, lana(T, C, spec, capo) { if (!C.berretto) return; const t = calzaLana(spec.forma, K, capo[0]), k = capo[1]; for (const h of T.children) if (!h.userData.impronta?.punto) { h.scale.set(t.x / k, t.y / k, t.z / k); h.position.z = -t.dz / k } }, buttaTesta(T) { for (const G of T.children) (G.userData.libera ?? (() => G.traverse((m) => m.geometry?.dispose())))() } }
 const NIENTE = new THREE.Matrix4().makeScale(0, 0, 0)
 const VISO = { bocca: 0, sorriso: 0, occhi: 0, stupore: 0, broncio: 0, sx: 0, sy: 0 }
