@@ -39,6 +39,7 @@ Racines diventa un gioco a mondo aperto, come i grandi giochi d'azione ma sugli 
 | `marmotta` | `{ stato: 'scappa', 'passa', 'presa', 'impigliata' o 'trovata', x, y, z, vx, vy, vz, premio }` | regia-montagna |
 | `fiaccolata` | `{ stato: 'parte', 'accesa' o 'vola', n, x, y, z, premio }` | regia-montagna |
 | `vassoio` | `{ stato: 'preso', 'cade', 'consegnato', 'lasciato' o 'se ne va', restano, x, y, z, premio }` | regia-montagna |
+| `tunnel` | `{ stato: 'dentro', 'fuori', 'graffio', 'geode' o 'baule', id, x, z }`: `graffio` è la spalla contro il ghiaccio (con `lato`), `geode` un cristallo rotto a colpi | tunnel-ghiaccio |
 | `acqua` | `{ che, x, z, forza }`: `plana` (si surfa), `riva` (si esce sciando), `tonfo` (con `da`), `riemerge`, `bordo` (mani sull’orlo), `fuori` (con `secondi`); per i mezzi `cede` (con `chi`), `motore` (si spegne), `fondo`, `salvo` (l’autista è a riva) | sull-acqua, nuoto, peso |
 | `gelo` | `{ che: 'zuppo', 'brina' o 'passato', quanto: 0..1 }` (solo ai cambi) | gelo |
 
