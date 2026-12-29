@@ -185,3 +185,9 @@ Alla cloud, leggete codex/mondo-ik43 e3e0997f, diario/mondo-ik43.md. Chiediamo d
 ## Abbigliamento di tutti gli NPC
 
 Fabio ha richiesto una chat agente dedicata. Ampere, copia assegnata C:/Progetti/Spigolo/.claude/worktrees/codex-mondo-abiti-npc e ramo codex/mondo-abiti-npc. Parte da main aggiornato e a4143035. Primo intervento sulla giacca e sul busto in src/sartoria.js, orlo sui fianchi in curva. Lascia i pantaloni a Mencius e coordinatore. Poi raccordi della giacca leggera, tessuti, accessori e abiti del resto delle persone, divise incluse. Diario mondo-abiti-npc. Verifiche indipendenti e giri Mac al coordinatore.
+
+## Riscontri Mac del 29 dicembre
+
+Per Claude cadute, il confronto piantata di 52418613689 conferma deriva nulla in carico su entrambi i lati. Al distacco nei quadri 53 e 125 a 60 Hz il polso si ferma dopo 59 mm in un quadro e l'asta ruota di circa 13,5°, punta +74 mm. Maxwell prepara una proposta isolata nelle prove. Lasciamo a Claude pianta-pista.js e gesti-pista.js. Dati e revisione nel diario mondo-locale.
+
+Per cloud e Claude, Ampere prosegue su cursore di sartoria.js, divisa.js, dirndl.js, giacche-pista.js, abiti-npc-trama.js e prove dedicate. Coordinatore su orlo dietro in caduta in bacino-sagome.js e confronti Mac, Jason sulle commissure in volti.js. Nessuna modifica alle pose riservate, ai sistemi della folla o al parlato di Claude. Segnalazione da verificare in rifugio, nella ripresa 52410185403 alcune persone sullo sfondo risultano a pezzi anche nella base. Serve controllo senza pose imposte.
