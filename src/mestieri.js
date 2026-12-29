@@ -144,7 +144,7 @@ export function togliLavagna(G, p, s, dt, eng) {
 }
 /** Chi passa si ferma a leggerla: il dito segue le righe, poi la mano sulla pancia. */
 export function legge(G, p, s, dt) {
-  const c = p.corpo, f = p.m.f, L = G.giornata.lavagna; fermo(c); if (!L.fuori) return G.avanti(p); volta(c, Math.atan2(L.x - c.x, L.z - c.z), dt); AZIONI.sta(c, p.t, VUOTO); c.guarda(L.x, c.y + 0.6 - 0.07 * Math.floor(f * 0.9 % 4), L.z, 0.95); const T = c.T, k = onda(0.6, 1.3, 5.6, 6.2, f); T[B.sx] += 13 * k; T[B.tz] += 6 * Math.sin(p.seme)
+  const c = p.corpo, f = p.m.f, L = G.giornata.lavagna; fermo(c); if (!L.fuori || Math.hypot(L.x - c.x, L.z - c.z) > 2.4) return G.avanti(p); volta(c, Math.atan2(L.x - c.x, L.z - c.z), dt); AZIONI.sta(c, p.t, VUOTO); c.guarda(L.x, c.y + 0.6 - 0.07 * Math.floor(f * 0.9 % 4), L.z, 0.95); const T = c.T, k = onda(0.6, 1.3, 5.6, 6.2, f); T[B.sx] += 13 * k; T[B.tz] += 6 * Math.sin(p.seme)
   braccio(c, 0, k, [0.10, 0.98, -0.02], [-0.5, -0.8, 0.1], [0, 0, 1], 0.25, [1, 0.1, -0.7]); braccio(c, 1, onda(1.4, 1.9, 4.6, 5.1, f), [-0.10, 1.10 - 0.05 * (f * 0.9 % 4), 0.46], [0.05, -0.45, 0.9], [0.3, -0.9, 0], 0.55, [1, -0.8, -0.1]); braccio(c, 1, onda(5.2, 5.7, 7.2, 7.8, f), [-0.02 + 0.03 * Math.sin(f * 7), 1.08, 0.19], [0.95, 0, 0.1], [0, 0, -1], 0.2, [1, -0.6, 0.1]); T[B.sorriso] = 0.7 * liscio(5, 6, f); if (f > (s.t ?? 8)) G.avanti(p)
 }
 /** Dopo la giornata: bastoni e sci giù non si può, ma si beve qualcosa in piedi e si ride. */
