@@ -114,7 +114,7 @@ export class Negozio {
     if (!this.k) return false; const tu = this.scena.tu, G = NEGOZIO.merce?.G; if (!G) return false; const alto = this.scena.verticale, tan = Math.tan(this.scena.c.fov * Math.PI / 360), r = REPARTI[this.r], T = this.scena.t, metti = (v, x, y, z) => v.set(x, y, z).applyMatrix4(G.matrixWorld)
     tu.gruppo.visible = this.fase === 'guarda'
     if (this.fase === 'guarda') { // sta girato verso il fondo del negozio: la camera gli va davanti, all'altezza di quello che ha comprato
-      const [h, D] = { testa: [1.58, 1.15], occhiali: [1.58, 0.95], scarponi: [0.42, 1.5], morbidi: [0.42, 1.5] }[r.fila] ?? [0.95, 2.5], a = 0.5 + this.t * 0.16, k = alto ? 1.35 : 1; metti(pos, 0.1 + Math.sin(a) * D * k, h + 0.12 + D * 0.08, -1.7 - Math.cos(a) * D * k); metti(mira, 0.1, h, -1.7); return true
+      const [h, D] = { testa: [1.58, 1.5], occhiali: [1.58, 1.28], scarponi: [0.42, 1.5], morbidi: [0.42, 1.5] }[r.fila] ?? [0.95, 2.5], a = 0.5 + this.t * 0.16, k = alto ? 1.35 : 1; metti(pos, 0.1 + Math.sin(a) * D * k, h + 0.12 + D * 0.08, -1.7 - Math.cos(a) * D * k); metti(mira, 0.1, h, -1.7); return true
     }
     const c = this.capo, meta = r.alto / 2 + (r.fila === 'racchette' ? -1.02 : 0), D = Math.min(r.fila === 'sci' ? 2.3 : 3.4, Math.max(0.95, r.alto / (2 * tan * (alto ? 0.56 : 0.74)) + 0.42)), lato = 0.3 + 0.05 * Math.sin(T * 0.3), y = c.p[1] + meta + 0.05, n = [Math.sin(c.giro), Math.cos(c.giro)], q = [n[1], -n[0]]
     const px = limita(c.p[0] + n[0] * D + q[0] * D * lato, -STANZA.W + 0.3, STANZA.W - 0.3), pz = limita(c.p[2] + n[1] * D + q[1] * D * lato, -STANZA.D + 0.3, -0.45), sposta = alto ? 0 : 0.2 * D // il cartellino sta a destra: il pezzo un po' a sinistra
