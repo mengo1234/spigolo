@@ -6,7 +6,8 @@ export const RICORDA = { quanti: 96, cala: 80, sbiadisce: 600, soglia: 0.05, tor
 /** peso 0 … 1 e secondi di gioco in cui il ricordo si dimezza. Quelli col meno fanno pace, quelli in `bene` sono cose belle. Una discesa dura circa cinque minuti. */
 export const FATTI = {
   insistenza: { male: 0.3, dura: 2400 }, blocco: { male: 0.32, dura: 2700 }, spintone: { male: 0.5, dura: 5400 }, spavento: { male: 0.6, dura: 14400 }, urto: { male: 0.75, dura: 36000 }, rissa: { male: 0.95, dura: 90000 }, furto: { male: 1, dura: 108000 },
-  scuse: { male: -0.3, dura: 0 }, spazio: { male: -0.07, dura: 0 }, aiuto: { male: -0.5, bene: 0.7, dura: 54000 }, bere: { male: -0.35, bene: 0.4, dura: 14400 }
+  scuse: { male: -0.3, dura: 0 }, spazio: { male: -0.07, dura: 0 }, aiuto: { male: -0.5, bene: 0.7, dura: 54000 }, bere: { male: -0.35, bene: 0.4, dura: 14400 },
+  danni: { male: 0.4, dura: 7200 } // sempre in fondo: nel salvataggio conta l'ordine
 }
 const NOMI = Object.keys(FATTI), num = (v, a, b, se) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : se)
 
@@ -15,6 +16,8 @@ export const chiE = (p) => (p.d?.chi ? '@' + p.d.chi : `${p.gruppo?.nome ?? ''}/
 let DEPOSITO = null // { io, salva, nomi }
 /** Una volta sola, quando il salvataggio è stato letto. io: l'oggetto della partita; salva: chi lo scrive; nomi: { leggi(id), scrivi(id, n, perche) } per le persone con un nome (incontri.js), che hanno già la loro memoria. */
 export function collega(io, salva = null, nomi = null) { DEPOSITO = { io, salva, nomi } }
+/** Chi altro ha da salvare (dicerie.js). */
+export const deposito = () => DEPOSITO
 export const scollega = () => { DEPOSITO = null }
 
 export class Memoria {

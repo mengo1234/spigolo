@@ -10,9 +10,10 @@ export function prova(M, x, z, rotta) {
   const s = sin(rotta), c = -cos(rotta), y = M.grezza(x, z), giu = (l, a = 0) => y - M.grezza(x + s * l - c * a, z + c * l + s * a)
   if (giu(12) < 0.6 || giu(PRATO.corsa) < 3.6) return 'piano'; if (giu(12) > 9) return 'ripido'
   if (max(giu(160), giu(PRATO.lontano)) < PRATO.salto) return 'basso'
-  for (const l of [70, 110, 160, 230]) if (giu(l) < 5 + l * 0.05) return 'monte' // davanti la montagna risale
+  for (const l of [70, 110, 160, 230]) if (giu(l) - l / 7 < (l - 45) * 0.12) return 'monte' // chi plana deve staccarsi dal pendio, non sfiorarlo sopra la gente
   for (let l = -6; l <= 110; l += 8) for (const a of l < 40 ? [-6, 0, 6] : [-10, 0, 10]) if (M.coperto?.(x + s * l - c * a, z + c * l + s * a) > 0.15 && giu(l, a) < 26) return 'alberi'
   for (let l = -4; l <= PRATO.corsa; l += 4) for (const a of [-5, 0, 5]) if (M.urto?.(x + s * l - c * a, z + c * l + s * a)) return 'ostacolo'
+  for (let l = PRATO.corsa; l <= 320; l += 7) for (const a of [-18, -9, 0, 9, 18]) if (giu(l, a) - l / 7 < 22 && M.urto?.(x + s * l - c * a, z + c * l + s * a)) return 'casa' // una casa sulla strada di chi è ancora basso
   for (const i of M.impianti ?? []) for (const l of [0, 40, 90, 150]) if (daFune(i, x + s * l, z + c * l) < PRATO.funi && giu(l) < 45) return 'funi'
   return null
 }

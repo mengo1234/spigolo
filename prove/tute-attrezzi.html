@@ -1,0 +1,56 @@
+<!doctype html><meta charset=utf8><base href="../"><style>body{margin:0;overflow:hidden}canvas{display:block}</style>
+<script type=module>
+// Tute e attrezzatura da vicino, senza entrare nel gioco: NPC di pista accanto al protagonista, sci, attacchi, tavole, scarponi e boot.
+// Luce da montagna di prove/luce-studio.js. Si usa con prove/spigolo-tute-attrezzi.mjs; la stessa pagina gira anche sulla versione di prima.
+import * as THREE from 'three'
+import { luceStudio } from '/prove/luce-studio.js'
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.info.autoReset = false; document.body.append(r.domElement)
+const scena = new THREE.Scene(), { sole, volta } = luceStudio({ scena, r }); volta.visible = false; scena.background = new THREE.Color(0xb9cbdc); scena.fog = new THREE.Fog(0xb9cbdc, 16, 56)
+sole.shadow.bias = -.000045; sole.shadow.normalBias = .001
+const neve = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshStandardMaterial({ color: 0xe9f3ff, roughness: .8 })); neve.rotation.x = -Math.PI / 2; neve.receiveShadow = true; scena.add(neve)
+const c = new THREE.PerspectiveCamera(32, 1, .02, 60), S = { r, scena, c, THREE, gente: new Map() }
+const prova = (p) => import(p).catch(() => null)
+/** Il protagonista. capi: { giacca, scarponi … } come in guardaroba.js; senza, quelli di partenza. */
+S.tu = async (posa = {}) => {
+  if (!S.sc) { const { metti } = await import('/src/qualita.js'); metti('ultra'); const { Sciatore, posaIdeale } = await import('/src/sciatore.js'); S.posaIdeale = posaIdeale; S.sc = new Sciatore('tu'); await S.sc.pronto; scena.add(S.sc.gruppo) }
+  S.sc.gruppo.visible = true; S.sc.applica({ ...S.posaIdeale(posa.spigolo ?? 0), rotta: 0, ...posa }); S.sc.colloca(posa.x ?? 0, posa.z ?? 0, { altezza: () => 0, normale: () => new THREE.Vector3(0, 1, 0) }, 0); return S.sc
+}
+/** La persona di pista numero i, col corpo vero alla finezza massima. pesi: quali mosse di folla.js, { indice: quanto }. */
+S.npc = async (i, { x = 0, z = 0, giro = 0, pesi = {}, L = 0, stile = 0 } = {}) => {
+  if (!S.C) {
+    const { metti } = await import('/src/qualita.js'); metti('ultra'); const K = S.K = await import('/src/persone-corpo.js'), { QUALITA } = await import('/src/persone.js'), { CorpiPista } = await import('/src/corpi-pista.js'), F = await import('/src/folla.js')
+    K.misure(QUALITA.ultra); S.F = await F.folla(); S.C = new CorpiPista({ livello: 'ultra' }); S.C.Q.tieni = 30; S.C.Q.quanti = 30
+  }
+  let n = S.gente.get(i)
+  if (!n) {
+    const C = S.F.corporatura(i), g = new THREE.Group(), corpo = new THREE.Group(); g.add(corpo); scena.add(g)
+    n = { g, corpo, i, maglie: [{ parent: { visible: true }, morphTargetInfluences: new Float32Array(40), material: { userData: {} } }], forma: 'scia', tavola: !!C.tavola, bimbo: !!C.bimbo, donna: !!C.donna, stato: 'scia', vivo: true, giu: 0, v: 8, vc: 8, curva: 0, spinta: 0, plow: 0, frenata: 0, alto: 0, x: 0, y: 0, z: 0, yaw: 0, t: 0, stoffa: C }
+    S.gente.set(i, n); await S.C.cuci(n); await S.C.pronti.get(n).rifinisci(); n.corpoVero = S.C.pronti.get(n); n.corpoVero.mix = 1; corpo.add(n.corpoVero.g)
+  }
+  const w = n.maglie[0].morphTargetInfluences; w.fill(0); for (const k in pesi) w[k] = pesi[k]
+  n.g.visible = true; n.g.position.set(x, 0, z); n.g.rotation.y = giro; n.curva = stile
+  for (let k = 0; k < 30; k++) S.C.anima(n, n.corpoVero, L ? 16 : L === 0 ? 1.2 : 1, 1 / 60)
+  return n
+}
+S.via = () => { for (const n of S.gente.values()) n.g.visible = false; if (S.sc) S.sc.gruppo.visible = false; for (const o of S.pezzi ?? []) { scena.remove(o); o.geometry.dispose(); o.material.dispose() } S.pezzi = []; neve.visible = true }
+const M = {}, moduli = async () => { if (!M.SC) { await import('/src/marche.js').then((m) => m.caratteri()); M.SC = await import('/src/scarponi.js'); M.AT = await import('/src/attacchi.js'); M.GR = await import('/src/attrezzi-grafiche.js'); M.MA = await import('/src/attrezzi-materia.js'); M.TA = await import('/src/attrezzi-gente.js') } return M }
+/** Un attrezzo del protagonista: 'cresta', 't-duna', 's-cresta', 'm-duna'. o: { x,y,z, rx,ry,rz, aperto, livello, neve, consumo } */
+S.pezzo = async (id, o = {}) => {
+  const { SC, AT, GR, MA } = await moduli(), scarpa = /^[sm]-/.test(id), L = o.livello ?? 0
+  const g = scarpa ? SC.geometriaScarpone(id, o.lato ?? 1, L, o.indossato ?? true) : id === 'attacco' ? AT.attaccoTavola(o.lato ?? 1, L, 0x15181c, 0xf08a12) : AT.geometriaAttrezzo(id, L)
+  const map = scarpa ? SC.foglioScarpone(id) : GR.foglioAttrezzo(id === 'attacco' ? 't-cresta' : id, 4096), m = new THREE.Mesh(g, MA.materiaAttrezzi(map, { neve: o.neve ?? .07, consumo: o.consumo ?? .5, scritte: false }))
+  m.castShadow = m.receiveShadow = true; m.position.set(o.x ?? 0, o.y ?? 0, o.z ?? 0); m.rotation.set(o.rx ?? 0, o.ry ?? 0, o.rz ?? 0); if (o.aperto && m.morphTargetInfluences) m.morphTargetInfluences[2] = o.aperto; scena.add(m); (S.pezzi ??= []).push(m); return m
+}
+S.suolo = (y) => { if (y === null) neve.visible = false; else neve.position.y = y }
+S.giro = (mira, az, alzo, d) => { const a = az * Math.PI / 180, b = alzo * Math.PI / 180; return [mira[0] + Math.sin(a) * Math.cos(b) * d, mira[1] + Math.sin(b) * d, mira[2] + Math.cos(a) * Math.cos(b) * d] }
+/** Un punto attaccato a un osso della persona, nel mondo: così l'inquadratura segue la posa. */
+S.punto = (n, osso, x, y, z) => { const o = n.corpoVero, p = new THREE.Vector3(); n.g.updateMatrixWorld(true); o.P.punto(p, S.K.INDICE[osso], x, y, z); return o.g.localToWorld(p).toArray() }
+/** da, mira: metri nel mondo. campo in gradi. Torna { jpeg, tri, chiamate }. largo: mezza misura dell'ombra. */
+S.foto = (da, mira, campo = 32, w = 720, h = 720, largo = 1.6) => {
+  r.setPixelRatio(1); r.setSize(w, h, false); c.fov = campo; c.aspect = w / h; c.near = .015; c.updateProjectionMatrix(); c.position.set(...da); c.lookAt(...mira); const v = new THREE.Vector3(...mira)
+  // il sole sta sempre a tre quarti dietro la spalla di chi fotografa: si leggono pieghe e rilievi
+  const d = c.position.clone().sub(v).setY(0).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), -.85); sole.position.copy(v).addScaledVector(d, 4.2).add(new THREE.Vector3(0, 3.7, 0)); sole.target.position.copy(v); sole.target.updateMatrixWorld(); Object.assign(sole.shadow.camera, { left: -largo, right: largo, top: largo, bottom: -largo, near: .5, far: 12 }); sole.shadow.camera.updateProjectionMatrix()
+  r.info.reset(); r.render(scena, c); return { jpeg: r.domElement.toDataURL('image/jpeg', .93).split(',')[1], tri: r.info.render.triangles, chiamate: r.info.render.calls }
+}
+window.S = S; window.pronto = true
+</script>

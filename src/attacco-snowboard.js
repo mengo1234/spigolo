@@ -48,6 +48,8 @@ const forme = {
   bimba:       [3.58,.55,.57, 0,   0],
   mista:       [4.14,.28,.45, 0, .13]
 }
+// Le quote di una finestra dello spoiler, più fitte dove il contorno gira.
+const finestre=(a,b)=>[-1,-.93,-.76,-.45,0,.45,.76,.93,1].map(k=>(a+b)/2+(b-a)/2*k)
 const livree=new Map(Object.values(TAVOLE).map(({c2,forma})=>[c2,forma]))
 
 // Quattro aperture passanti nello spoiler. Rivestimento interno in gomma,
@@ -75,14 +77,18 @@ export function spoiler(o,scarpone,c1,c2,leggero) {
   }
   const altezze = L===2 ? [0,.16,.53,.85,1] : L===1 ?
     [0,.16,.21,.35,.40,.48,.54,.69,.74,.87,1] :
-    [0,.08,.16,.21,.29,.35,.40,.48,.54,.61,.69,.74,.81,.9,.967,1]
+    o.fino ? [0,.08,...finestre(.16,.40),...finestre(.48,.74),.81,.87,.93,.97,1] : [0,.08,.16,.21,.29,.35,.40,.48,.54,.61,.69,.74,.81,.9,.967,1]
   const colonne = L===2?3:L===1?4:6, k=2*colonne+1
   const dietro=[], davanti=[], indici=[], bordo=new Map()
   const a=altezze.length
   const anello=(i,j)=>{
     const u=altezze[i], t=Math.abs(j)
     const r=(u===.16||u===.40||u===.48||u===.74) ? .09 :0
-    const interno=(rigido ? .275 :.225)+u*.07+r, esterno=(morbido ? .68 :.62)-u*.06-r
+    let interno=(rigido ? .275 :.225)+u*.07+r, esterno=(morbido ? .68 :.62)-u*.06-r
+    if(o.fino) for(const [x,y] of [[.16,.40],[.48,.74]]) if(u>=x-.001&&u<=y+.001) { // finestre col contorno tondo, non a otto lati
+      const d=Math.abs(2*u-x-y)/(y-x), f=Math.max(.38,(1-Math.min(1,d)**3)**(1/3)), i=(rigido ? .275 :.225)+u*.07, e=(morbido ? .68 :.62)-u*.06, m=(i+e)/2
+      interno=m-(m-i)*f; esterno=m+(e-m)*f
+    }
     const p=fine?[0,.135,interno,esterno,.755,.91,1]:L===1?[0,interno,esterno,.855,1]:[0,.31,.73,1]
     const b=p[t], arco=mappa(u,.5+.5*b*Math.sign(j))
     const nervo=t===0 ? .003 :t===colonne-1 ? .0019 :0

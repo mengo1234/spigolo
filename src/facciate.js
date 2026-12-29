@@ -87,8 +87,11 @@ export function cifre(C, m, testo, x, y, z, alto, spesso = 0.13) {
 /** Accanto alla porta: il numero smaltato, la cassetta delle lettere, il campanello; sopra, il gesso dei Re Magi. */
 export function ingresso(C, M, q, y, numero, seme) {
   const l = -1, x = q.x + l * (q.w / 2 + 0.44), r = (k) => caso(seme, 90 + k), smalto = r(0) > 0.45
-  C.scatola(0.25, 0.19, 0.02, M.bianco, x, y + 1.88, 0.012); C.scatola(0.235, 0.175, 0.006, smalto ? M.azzurro : M.bianco, x, y + 1.88, 0.024); cifre(C, smalto ? M.bianco : M.telaioScuro, String(numero), x, y + 1.88, 0.029, 0.115)
-  const m = [M.ferroA, M.bianco, M.rosso, M.rame, M.inox][Math.floor(r(1) * 5)]; C.scatola(0.3, 0.34, 0.11, m, x, y + 1.35, 0.06); C.scatola(0.33, 0.03, 0.14, m, x, y + 1.535, 0.07); C.scatola(0.21, 0.022, 0.006, M.buio, x, y + 1.46, 0.118); C.scatola(0.05, 0.05, 0.006, M.ottone, x + 0.09, y + 1.26, 0.118) // la buca e la serratura
+  // la targa sta fra il piede del puntone della tettoia (1,83-1,93), che prima la copriva a metà, e la cassetta, scesa di dieci centimetri per lasciarle aria
+  const yn = y + 1.67, segno = smalto ? M.bianco : M.telaioScuro; C.scatola(0.25, 0.19, 0.014, M.telaioScuro, x, yn, 0.007); C.scatola(0.244, 0.184, 0.012, M.bianco, x, yn, 0.016); C.scatola(0.232, 0.172, 0.004, smalto ? M.azzurro : M.bianco, x, yn, 0.023)
+  for (const v of [-1, 1]) { C.scatola(0.216, 0.0035, 0.002, segno, x, yn + v * 0.076, 0.0258); C.scatola(0.0035, 0.1555, 0.002, segno, x + v * 0.1063, yn, 0.0258); C.scatola(0.010, 0.010, 0.006, M.inox, x + v * 0.094, yn, 0.027) } // il filetto e le due viti
+  cifre(C, segno, String(numero), x, yn, 0.0275, 0.108)
+  const m = [M.ferroA, M.bianco, M.rosso, M.rame, M.inox][Math.floor(r(1) * 5)], yb = y - 0.1; C.scatola(0.3, 0.34, 0.11, m, x, yb + 1.35, 0.06); C.scatola(0.33, 0.03, 0.14, m, x, yb + 1.535, 0.07); C.scatola(0.21, 0.022, 0.006, M.buio, x, yb + 1.46, 0.118); C.scatola(0.05, 0.05, 0.006, M.ottone, x + 0.09, yb + 1.26, 0.118) // la buca e la serratura
   C.scatola(0.07, 0.14, 0.02, M.inox, q.x + l * (q.w / 2 + 0.2), y + 1.42, 0.012); C.scatola(0.025, 0.025, 0.012, M.bianco, q.x + l * (q.w / 2 + 0.2), y + 1.44, 0.026)
   if (r(2) > 0.35) cifre(C, M.bianco, '20C+M+B26', q.x, y + 2.23, 0.075, 0.055, 0.1) // i Tre Re passano a gennaio: il gesso resta tutto l'anno
 }

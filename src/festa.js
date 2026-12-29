@@ -1,5 +1,6 @@
 // L'après-ski: in tre rifugi si fa festa, ognuna a modo suo. Qui sta dove si fa, la musica, le luci e quello che si anima;
 // gli arredi e chi c'è stanno in terrazza.js, i corpi in persone.js, i gesti in movimenti.js.
+import { rito } from './intenzioni.js'
 import { lanterne, guardaSole } from './lanterne.js'
 import { accendi } from './lumi.js'
 import * as THREE from 'three'
@@ -165,7 +166,7 @@ function monta(festa, q) {
   const brindisi = S.gente.map((p, i) => (p.fa === 'brinda' ? i : -1)).filter((i) => i >= 0), dentro = (x, z) => Math.abs(x) <= W / 2 + .02 && Math.abs(z) <= D / 2 + .02
   // dove si poggiano i piedi: pedana, palco, neve; chi balla su un tavolo o su una panca resta su quel piano
   const suoloDi = (x, z, p) => { if (p?.d.suolo && p.rif?.stato === 'festa') return p.d.suolo(x, z, p); if (p?.d.sul || p?.d.fa === 'dj' || p?.d.fa === 'fisa') { if (p.rif?.stato === 'festa' && !p.m.giu) return p.d.y ?? 0 } if (p?.d.fa === 'siede' && p.rif?.stato === 'festa') return p.d.y ?? 0; return dentro(x, z) ? 0 : suolo(x, z) }
-  const bolle = new Map(Object.entries(FRASI).map(([k, l]) => [k, l.map((t) => { const f = fumetto(t); f.material.depthTest = true; f.material.sizeAttenuation = false; f.visible = false; G.add(f); return f })]))
+  const bolle = new Map(Object.entries(FRASI).map(([k, l]) => [k, l.map((t) => { const f = fumetto(t); f.material.depthTest = true; f.material.sizeAttenuation = false; f.visible = false; f.userData.bocca = 0.42; G.add(f); return f })]))
   const scena = { G, S, telo, stoffe: F.stoffe, aloni, gente: S.gente, luci: F.luci, lampadine: F.n, bolle, battuta: -1, male, tranquilla, coriandoli: q.grande ? coriandoli(G) : null, mantice, sciTavola: null, fermi: null }
   scena.gruppo = persone.gruppo({
     G, nome: q.nome, gente: S.gente, suolo: suoloDi, ostacoli: S.ostacoli, musica: true, seme: q.nome.length * 7, scene: {
@@ -294,14 +295,14 @@ export class Festa {
       if (dist < 45 && !zitta) this.parole(S, B, b, dist)
     }
     if (S.coriandoli?.vivi > 0) this.cadono(S.coriandoli, dt)
-    for (const due of S.bolle.values()) for (const f of due) if (f.userData.fino > 0) { f.userData.fino -= dt; const k = Math.min(1, 9 / Math.max(1, dist)); f.visible = f.userData.fino > 0 && dist < 30; f.scale.set(.42 * k, .085 * k, 1) } else f.visible = false   // da lontano un fumetto è piccolo, poi sparisce: non copre la festa
+    for (const due of S.bolle.values()) for (const f of due) if (f.userData.fino > 0) { f.userData.fino -= dt; f.visible = f.userData.fino > 0 && dist < 18 } else f.visible = false   // da lontano sparisce: rimpicciolito non si leggeva e copriva la festa
   }
 
   /** Quello che un gruppo fa insieme: brindisi, sci dei bicchierini, mantice, fumo, chi sta male. La chiama il gruppo delle persone. */
   regia(q, S, g, dt, b, P, brindisi, fisa) {
     const t = P.t, T = S.S, vicina = g.visto < 60, w = g.G.matrixWorld
-    for (const i of brindisi) { const p = g.gente[i], f = frac(t / 9.6 + .2 * (p.d.brindisi % 3)); p.m.fase = f; p.m.pieno = p.pieno; if (f > .135 && !p.toccato && p.rif.stato === 'festa') { p.toccato = true; if (g.visto < 20 && i === p.d.brindisi) for (let k = 0; k < 9; k++) { P3.set(p.m.punto.x, p.m.punto.y + .09, p.m.punto.z).applyMatrix4(w); P.schizzi.butta(P3.x, P3.y, P3.z, (Math.random() - .5) * 1.3, .9 + Math.random(), (Math.random() - .5) * 1.3, k % 2 ? '#fff4dc' : '#e0a040', .006 + Math.random() * .004, P3.y - 1.5) } } else if (f < .1) p.toccato = false }
-    if (S.sciTavola && T.sci) { const f = frac(t / 13), l = T.sci.gente, a = g.gente[l[0]], festa = l.every((i) => g.gente[i].rif.stato === 'festa') && vicina && P.Q.cose > 0; for (const i of l) g.gente[i].m.fase = f
+    for (const i of brindisi) { const p = g.gente[i], f = rito(S, 'brindisi' + p.d.brindisi, t, 9.6, 22, 60) /* si brinda ogni tanto, non a orologio */; p.m.fase = f; p.m.pieno = p.pieno; if (f > .135 && !p.toccato && p.rif.stato === 'festa') { p.toccato = true; if (g.visto < 20 && i === p.d.brindisi) for (let k = 0; k < 9; k++) { P3.set(p.m.punto.x, p.m.punto.y + .09, p.m.punto.z).applyMatrix4(w); P.schizzi.butta(P3.x, P3.y, P3.z, (Math.random() - .5) * 1.3, .9 + Math.random(), (Math.random() - .5) * 1.3, k % 2 ? '#fff4dc' : '#e0a040', .006 + Math.random() * .004, P3.y - 1.5) } } else if (f < .1) p.toccato = false }
+    if (S.sciTavola && T.sci) { const u = rito(S, 'sci', t, 13, 25, 70), f = u < 1 ? u : 0, l = T.sci.gente, a = g.gente[l[0]], festa = l.every((i) => g.gente[i].rif.stato === 'festa') && vicina && P.Q.cose > 0; for (const i of l) g.gente[i].m.fase = f
       if (!festa) { P.cose.nascondi(S.sciTavola.h); for (const h of S.sciTavola.b) if (h) P.cose.nascondi(h) } else { const y = a.m.alto ?? 1.12, be = a.m.bevi ?? 0, z = T.sci.gente.length && a.d.z + .285 + .087 - .05 * liscio(1.12, 1.5, y); EU.set(-.95 * be, 0, 0); M4.compose(P3.set(T.sci.x, y, z), Q.setFromEuler(EU), S3); P.cose.metti(S.sciTavola.h, M5.multiplyMatrices(w, M4), 1, g.visto > P.Q.casco * (S.sciTavola.h.banda ? 1 : 1.15)); l.forEach((i, k) => { const h = S.sciTavola.b[k]; if (!h) return; M4.compose(P3.set(g.gente[i].d.x, y + .040 * Math.cos(.95 * be), z - .040 * Math.sin(.95 * be)), Q.setFromEuler(EU), S3); P.cose.metti(h, M5.multiplyMatrices(w, M4), f > .5 ? .08 : 1, g.visto > P.Q.casco * (h.banda ? 1 : 1.15)) }) } }
     if (S.mantice) { const p = g.gente[fisa], c = p.corpo, f = S.mantice.f, si = p.rif.stato === 'festa'; f.visible = g.visto < 120 && si; if (f.visible) { const k = c.k, sz = c.posa.punto(P3, 'Spine2', 0, .02, 0); void sz; f.position.set(P3.x + Math.sin(c.giro) * .235 * k, c.y + 1.13 * k, P3.z + Math.cos(c.giro) * .235 * k); f.rotation.set(0, c.giro, 0); f.scale.setScalar(k); S.mantice.apri(p.m.apre ?? .5) } }
     if (S.male >= 0) { const p = g.gente[S.male], f = p.m.fase = frac(t / 24); if (g.calma > 24 && f > .335 && f < .50 && Math.sin((f - .33) * 60) > .3 && vicina) { p.corpo.posa.punto(P3, 'Head', 0, .02, .11); P3.applyMatrix4(w); const a = p.corpo.giro + q.rot; for (let k = 0; k < 2; k++) P.schizzi.butta(P3.x, P3.y, P3.z, Math.sin(a) * (.5 + Math.random() * .4), -.3, Math.cos(a) * (.5 + Math.random() * .4), k ? '#a8b45a' : '#c9b26a', .009 + Math.random() * .006, w.elements[13] + p.d.y + .01, 2.4) } }
@@ -319,7 +320,7 @@ export class Festa {
   }
   parole(S, B, b, dist) {
     const g = S.gruppo; if (!g.pronto || g.spaventati) return; const sopra = (p) => p.corpo.y + (p.corpo.siede ? 1.55 : 2.05) * p.corpo.k, trova = (f) => g.gente.filter((p) => f(p) && p.rif.stato === 'festa'), dice = (p, k, s, n = 0) => p && this.grida(S, k, p.corpo.x, sopra(p), p.corpo.z, s, n)
-    if (B % 24 === 0) { const l = trova((p) => p.d.fa === 'brinda'); dice(l[(B / 24) % (l.length || 1) | 0], 'prost', 1.4) }
+    if (B % 24 === 0) { const l = trova((p) => p.d.fa === 'brinda'); const p = l[(B / 24) % (l.length || 1) | 0]; if (p?.m.fase < 1) dice(p, 'prost', 1.4) }
     else if (B % 48 === 12) { const l = trova((p) => p.d.fa2 === 'mangia' && !p.spec.bambino); dice(l[((B / 24) | 0) % (l.length || 1)], 'fame', 2, S.tranquilla ? 0 : (B / 48 | 0) % 2) }
     const chi = dist < 12 && B % 6 === 3 && trova((p) => p.saluta > 1)[0]; if (chi) dice(chi, 'ciao', 1.8, chi.seme % 3)
     if (S.male >= 0) { const p = g.gente[S.male], f = p.m.fase; if (p.dist < 14 && p.rif.stato === 'festa') { if (f > .2 && f < .24) dice(p, 'male1', 1.2); else if (f > .33 && f < .37) dice(p, 'male2', 1.6); else if (f > .62 && f < .67) dice(p, 'male3', 2.6) } }
