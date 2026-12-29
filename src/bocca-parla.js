@@ -150,9 +150,9 @@ function pelleViva(m, U) {
     era?.call(m, s, r); s.uniforms.uPelleViva = U
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPelleViva;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPelleViva=position;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPelleViva; uniform vec2 uPelleViva;')
-      .replace('#include <opaque_fragment>', `{ vec3 p=vPelleViva; float a=abs(p.x); vec2 n=(p.xy-vec2(0.,1.643))/vec2(.017,.014), g=(vec2(a,p.y)-vec2(.047,1.642))/vec2(.021,.019);
+      .replace('#include <opaque_fragment>', `{ vec3 p=vPelleViva; float a=abs(p.x); vec2 n=(p.xy-vec2(0.,1.643))/vec2(.017,.014), g=(vec2(a,p.y)-vec2(.049,1.643))/vec2(.027,.023);
         float naso=exp(-dot(n,n))*smoothstep(.112,.13,p.z), guance=exp(-dot(g,g))*smoothstep(.04,.08,p.z), orecchie=smoothstep(.074,.084,a)*smoothstep(1.62,1.65,p.y)*(1.-smoothstep(1.70,1.72,p.y));
-        float rosso=clamp(uPelleViva.x*(.95*naso+.62*guance+.8*orecchie)+uPelleViva.y*(.85*guance+.35*naso+.3*orecchie),0.,1.);
+        float rosso=clamp(uPelleViva.x*(.95*naso+.62*guance+.8*orecchie)+uPelleViva.y*(.52*guance+.25*naso+.3*orecchie),0.,1.);
         outgoingLight*=mix(vec3(1.),vec3(1.06,.74,.72),rosso); }\n#include <opaque_fragment>`)
   }
   m.customProgramCacheKey = () => chiave + '+viva'; m.needsUpdate = true
@@ -193,7 +193,7 @@ export class BoccaParla {
     const C = this.F, X = this.volto?.x, apri = Math.min(1, C.mascella * (1.12 - 0.34 * Math.min(1, C.mascella))) /* le vocali brevi aprono quanto basta per vederle, quelle larghe come prima */, chiuse = limita(C.chiuse, 0, 1), morde = limita(C.morso, 0, 1) * (1 - chiuse), aperte = 1 - Math.max(chiuse, morde), v = viso, sorriso = Math.min(1, v?.[MOSSE.sorriso] ?? 0)
     const pesi = this.pesi ??= new Float32Array(8); this.attiva = attiva; pesi[0] = apri * Math.max(chiuse, 0.86 * morde); pesi[1] = Math.max(chiuse * (1 + 1.3 * this.riposa), this.riposa * liscio(0.05, 0, apri + 0.4 * C.scopre + morde + sorriso * 0.2 + (v?.[MOSSE.apri] ?? 0))); pesi[2] = morde; pesi[3] = C.largo * (1 - 0.75 * sorriso); pesi[4] = (C.scopre - 0.35 * C.tondo) * aperte
     pesi[5] = X ? X.mezzo * (1 - 0.6 * C.tondo * attiva) * (1 - 0.3 * chiuse * attiva) : 0; pesi[6] = X?.socchiude ?? 0; pesi[7] = X?.interne ?? 0
-    this.uFuori.value = limita(apri * aperte * 4 + pesi[4] * 0.35 + 0.5 * morde + sorriso * 0.5 + (v ? v[MOSSE.apri] : 0), 0, 1)
+    this.uFuori.value = limita(apri * aperte * 4 + pesi[4] * 0.35 + 0.5 * morde + sorriso * 0.5 + (v ? 3 * v[MOSSE.apri] : 0), 0, 1)
     if (v && attiva) {
       // Chi parla ha la bocca della voce; quello che il viso voleva (sorriso, broncio) resta sotto, più piano sulle labbra chiuse.
       v[MOSSE.apri] = v[MOSSE.apri] * (1 - attiva) + apri * attiva; v[MOSSE.stretta] = v[MOSSE.stretta] * (1 - attiva) + 0.92 * C.tondo * attiva; v[MOSSE.sorriso] *= 1 - 0.55 * C.tondo * attiva - 0.3 * chiuse * attiva

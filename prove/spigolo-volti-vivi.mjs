@@ -56,7 +56,7 @@ async function apri(livello) {
 }
 const scrivi = (n, u) => writeFileSync(join(DOVE, n), Buffer.from(u.split(',')[1], 'base64'))
 try {
-  let p = null; const fa = async (nome, f) => { for (let v = 0; v < 2; v++) try { p ??= await apri(v ? 'alta' : E.LIVELLO ?? 'ultra'); const r = await f(p); if (await p.evaluate(() => window.__persa())) throw new Error('grafica persa'); return r } catch (e) { console.log('! riprovo', nome, e.message.slice(0, 300)); p = null; if (v) { no++; errori.push(nome + ': ' + e.message.slice(0, 300)) } } return null }
+  let p = null; const fa = async (nome, f) => { for (let v = 0; v < 2; v++) try { p ??= await apri(v ? 'alta' : E.LIVELLO ?? 'ultra'); const r = await f(p); if (await p.evaluate(() => window.__persa())) throw new Error('grafica persa'); p = null /* un Chrome nuovo per ogni parte: sui Mac virtuali la memoria della scheda si riempie */; return r } catch (e) { console.log('! riprovo', nome, e.message.slice(0, 300)); p = null; if (v) { no++; errori.push(nome + ': ' + e.message.slice(0, 300)) } } return null }
   if (PARTI.includes('facce')) for (const id of ['toni', 'greta']) { const u = await fa(id, (p) => p.evaluate((id) => window.__facce(id), id)); if (u) scrivi(`facce-${id}.jpg`, u) }
   if (PARTI.includes('freddo')) { const u = await fa('freddo', (p) => p.evaluate(() => window.__freddo())); if (u) scrivi('freddo.jpg', u) }
   if (PARTI.includes('costo')) { esiti.costo = await fa('costo', (p) => p.evaluate(() => window.__costo())); console.log('  costo', JSON.stringify(esiti.costo)) }
