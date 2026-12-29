@@ -4,15 +4,15 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { createServer } from 'vite'
-const E = process.env, v = process.argv[2] ?? 'dopo'; if (v === 'prima') process.exit(0)
+const E = process.env, v = process.argv[2] ?? 'dopo'
 const dove = join(E.USCITE ?? 'prove/uscite/spigolo', 'visi-' + v), parti = (process.argv[3] ?? E.PARTI ?? 'donne,uomini,vecchi,berretti,facce,costo').split(','); mkdirSync(dove, { recursive: true })
 const DONNE = [['sciatrice', 4], ['piumino', 12], ['cameriera', 9], ['sciatrice', 8], ['cameriera', 13], ['cameriera', 11], ['dirndl', 8], ['sciatrice', 30]]
 const UOMINI = [['sciatore', 3], ['montanaro', 5], ['cameriere', 6], ['sciatore', 6]], VECCHI = [['nonno', 2], ['nonno', 5], ['nonna', 6], ['nonna', 4], ['nonna', 1], ['bambino', 8], ['bambino', 6], ['bambina', 7], ['bambina', 4], ['bambina', 6]]
 const F = { donne: DONNE, uomini: UOMINI, vecchi: VECCHI }, porta = +(E.PORTA ?? 5437)
-const server = await createServer({ root: process.cwd(), logLevel: 'error', server: { port: porta, strictPort: true, host: '127.0.0.1', watch: null, hmr: false } }); await server.listen(); const segno = `prove/segno-${process.pid}.txt`; writeFileSync(segno, segno)
+const acceso = !!E.CI /* sul Mac il giro ha già acceso il gioco giusto su PORTA */, server = acceso ? null : await createServer({ root: process.cwd(), logLevel: 'error', server: { port: porta, strictPort: true, host: '127.0.0.1', watch: null, hmr: false } }); await server?.listen(); const segno = `prove/segno-${process.pid}.txt`; writeFileSync(segno, segno)
 const errori = new Set(), dati = {}; let b = null
 try {
-  if (await fetch(`http://127.0.0.1:${porta}/${segno}`).then((r) => r.text()) !== segno) throw new Error('il codice servito non è di questa cartella')
+  if (!acceso && await fetch(`http://127.0.0.1:${porta}/${segno}`).then((r) => r.text()) !== segno) throw new Error('il codice servito non è di questa cartella')
   b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] }); const p = await b.newPage(); await p.setViewport({ width: 640, height: 360 })
   p.on('pageerror', (e) => errori.add(String(e.stack ?? e).slice(0, 400))); p.on('console', (m) => { const t = m.text(); if (/Shader Error|ERROR:/.test(t)) errori.add('programma grafico: ' + (t.match(/ERROR:.*/)?.[0] ?? t.slice(0, 300))) })
   await p.goto(`http://127.0.0.1:${porta}/prove/visi-studio.html`); await p.waitForFunction('window.pronto', { timeout: 120000 })
@@ -21,6 +21,6 @@ try {
   if (parti.includes('berretti')) await foglio('berretti-1m', [...DONNE, ...UOMINI, ...VECCHI], { dist: .8, nuda: false, lato: [240, 300], giu: .03 })
   if (parti.includes('facce')) for (const f of ['allegria', 'paura', 'stima']) await foglio('facce-' + f, [...DONNE.slice(0, 4), ...VECCHI].map(([t, s]) => [t, s, f]), { dist: .5, angoli: [20], lato: [260, 320] })
   if (parti.includes('costo')) for (const [t, s] of [DONNE[0], DONNE[1], UOMINI[0]]) for (const d of [.5, 1]) { const [a, z] = await p.evaluate((...q) => window.costo(...q), t, s, d); (dati.costo ??= []).push({ tipo: t, seme: s, dist: d, ms: +(a - z).toFixed(2), scena: +z.toFixed(2) }) }
-} catch (e) { errori.add(String(e.stack ?? e).slice(0, 500)) } finally { await b?.close().catch(() => {}); rmSync(segno, { force: true }); await server.close() }
+} catch (e) { errori.add(String(e.stack ?? e).slice(0, 500)) } finally { await b?.close().catch(() => {}); rmSync(segno, { force: true }); await server?.close() }
 writeFileSync(join(dove, 'dati.json'), JSON.stringify(dati, null, 1)); for (const k in dati) for (const d of dati[k]) console.log(k, JSON.stringify(d))
 for (const e of errori) console.log('ERR', e); console.log(errori.size ? 'NON riuscita' : 'riuscita'); process.exit(errori.size ? 1 : 0)

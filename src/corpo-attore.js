@@ -64,7 +64,7 @@ export class CorpoAttore {
     cinque(S.sopra, [hex(c.giacca), hex(c.spalle), hex(c.filo), hex(c.filo)], lana ? 0.9 : 0.62); if (lana) K.tingi(r, S.sopra + 3, 0, 0); if (v.disegno === 'banda') { K.tingi(r, S.sopra + 1, scuro(c.giacca, 0.7), 0.62) } cinque(S.gambe, [hex(c.pantaloni), hex(c.pantaloni), v.disegno === 'banda' ? hex(c.filo) : scuro(c.pantaloni, 0.6), hex(c.pantaloni)], 0.7); K.tingi(r, S.gambe + 3, hex(c.pantaloni), 0)
     const g = this.a.chi.veste?.tintaGuanti ?? scuro(c.pantaloni, 0.8); cinque(S.guanti, [hex(g), hex(g), hex(g)], 0.7)
     { const b = this.a.chi.barba?.colore ?? this.a.chi.baffi?.colore ?? this.a.chi.capelli; for (let i = 0; i < 5; i++) { K.tingi(r, S.capelli + i, hex(this.a.chi.capelli), 0.5); K.tingi(r, S.barba + i, hex(b), 0.7) } K.tingi(r, S.capelli + 1, hex(this.a.chi.elastico ?? '#8c2a2a'), 0.5) }
-    const p = this.a.chi.pelle ?? [1, 1, 1], k = [1.85, 2.9, 3.6]; K.tingi(r, S.pelle, p.reduce((h, x, i) => h << 8 | Math.min(255, Math.round((x / k[i]) ** (1 / 2.2) * 255)), 0), 0.7)
+    const p = this.a.chi.pelle ?? [1, 1, 1], k = [1.85, 3.85, 6.1] /* PELLE_K di pelle-nuda.js */; K.tingi(r, S.pelle, p.reduce((h, x, i) => h << 8 | Math.min(255, Math.round((x / k[i]) ** (1 / 2.2) * 255)), 0), 0.7)
   }
   /** Le feste possono spegnersi e rinascere: la riga resta mia. */
   casaMia(mondo) { const C = mondo.persone; if (!C || C === this.casa) return; this.casa = C; const i = C.righe.indexOf(this.riga); if (i >= 0) C.righe.splice(i, 1); for (const m of this.maglie) { m.material = C.mat.m; m.customDepthMaterial = C.mat.d } this.tingi(this.a.abito ?? {}) }
