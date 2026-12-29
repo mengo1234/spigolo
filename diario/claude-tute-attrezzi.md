@@ -1,5 +1,17 @@
 # Tute, attrezzi, divise e vestiti (ramo `claude/spigolo-tute-attrezzi`)
 
+@@PRONTO@@
+
+## Bastoncini e scia (terzo ingresso)
+Chiesto da Fabio: piccoli difetti, bastoncini mai dentro il corpo, scia per terra e in fuoripista fatta bene. Fogli: `tute-bastoncini.jpg`, `tute-scia-neve.jpg`.
+1. **Bastoncini della gente** (`src/asta-libera.js`, `src/scansa.js`, `src/presa-pista.js`): dopo la presa l'asta gira attorno a gambe, scarponi, busto, spalla, testa e altro braccio. Su 11 984 pose (`prove/bastoni-corpo.mjs`) gli attraversamenti passano da circa 3500 a 7, e nessuno in gambe o scarponi. **Restano**: 2 volte l'asta che sfiora la giacca nel saluto (fino a 12 cm), 5 volte il pomo da fermi (al più 4,4 cm).
+2. **Chi gioca** (`src/presa-bastoni.js`): zero su 960 pose (`prove/bastoni-corpo-tu.mjs`); prima l'uovo in curva entrava 21 cm nella giacca.
+3. **Il puntale non striscia più**: in piega gli esperti lo tenevano 1,5 cm sotto la neve e scorreva fino a 3 metri (`prove/misura-bastoni-npc.mjs`, livello 2). Adesso, fuori dalla battuta, resta 4 cm sopra: zero. Al livello 1 resta un caso di 3,6 cm a 120 Hz, c'era già.
+4. **Scia di chi gioca** (`src/solchi.js`, `src/aperto.js`, `src/tracce.js`, `src/spruzzi.js`): via l'orlo ritagliato; neve smossa a grumi, pareti che franano, cresta fra i due sci, coda che si spegne nella neve, raccordo con le buche, raschiate della frenata con l'orlo rotto. I granelli dello spruzzo hanno 16 disegni, non uno ripetuto; lo sbuffo si scioglie seguendo la pendenza, prima il pendio lo tagliava in basso con una riga dritta (da vicino può restarne una traccia).
+5. **Bambino**: via il pezzetto di giacca fra le gambe visto da dietro a 15 m.
+- **Costo della scia**: da 0,030 a 0,115 ms a fotogramma sul processore di questa macchina; il canale passa da 15 960 a 26 400 triangoli, in una scena di circa 3,7 milioni. **Sul PC di Fabio non è misurato.**
+- **Restano**: seduti in caduta con la tuta bianca, visti a meno di un metro, l'orlo dei calzoni ai fianchi è ancora un po' a scheggia. I trattini neri sulla cintura dello zaino, visti due volte in curva, non li ho più ritrovati: causa ignota. Bastoncini contro i propri sci: 18 contatti su circa 31 500 pose.
+
 **PRONTO PER MAIN, secondo ingresso: `acac03e8`** (il commit dopo cambia solo questo diario). Gambe e pantaloni; contiene anche il primo ingresso `9b5dde9d`. La spinta su main la fa la regia.
 - `PROVA=1 su-main` verde: unione con main eb69c6eb, costruzione, gamba-viva, gambe-pista, tagli-vestiti, giacche-pista, rifiniture-pista, colletto-camicia, orlo-atleta, strati-gambe, protetti-urti.
 - Giro Node prima di quest'ultima unione: 618 prove, 164 rosse. Le 9 che non erano già rosse nel giro precedente, controllate a parte: quattro (mondo-vestiti-famiglia, ponte-valle, prendi-posto, prossimita-parla) sono rosse uguali senza questo lavoro; tre volevano il gioco costruito e dopo la costruzione sono verdi; due (prossimita-folla, visi-disegno) rilanciate da sole sono verdi.
@@ -18,7 +30,7 @@ Fogli prima/dopo: `tute-pantaloni-pose.jpg` (in piedi, conduzione, piega, salto,
 - **Da lontano**: la figura leggera ha la stessa sagoma; via le macchie di pantalone sull'orlo dei bambini oltre i 10 m.
 - **Neve dopo una caduta (per la chat acqua)**: chi gioca ce l'ha già (`neve-addosso.js`). Per gli altri: una funzione in `GANCI` (`persone-corpo.js`) e una casella libera fra 198 e 206 della riga delle ossa. Nel colore, dove `strato == 3` e `vChi.x` fra 24.5 e 29.5: ginocchia a `vRest.y` .42-.58 con `vRest.z > .02`, fondo a `vRest.y < .30`. Toppe e ghette sono lo strato 13 e hanno le stesse quote.
 - **Costo**: zero triangoli in più (7 031 384 prima e dopo, quattro sciatori vicini). Il tempo è misurato solo col disegno fatto dal processore: minimo uguale (1773 e 1777 ms), mediana fra +0,6% e +4,7%, cioè dentro il rumore. **Il millisecondo sulla scheda di Fabio non è misurato.**
-- **Restano**: qualche grinza grigia nel cavallo della tuta bianca da seduti; un puntino di giacca fra le gambe del bambino visto da dietro a 15 m. Mai visti in partita vera.
+- **Restano**: vedi il terzo ingresso.
 
 Base: `codex-corpi` 8524082. Chiesto da Fabio: gli sciatori in pista sembravano di plastica accanto al protagonista; poi più modelli di tute, pantaloni meno grezzi, la forma dello sciatore piegato, e divise, camerieri e après-ski.
 
