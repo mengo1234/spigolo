@@ -23,6 +23,7 @@ for (const m of MOD) { if (process.argv[2] && !process.argv[2].split(',').includ
     const c = Math.cos(S.porta), s = Math.sin(S.porta), lung = M.h - M.z0; if (S.porta > 0.05) for (const [n, a] of [['ladro', S.io], ['chi guida', S.lui]]) if (a && a.p[0] > M.X + 0.12) { const x = a.p[0] - M.X, z = M.h - a.p[2], u = Math.min(lung, Math.max(0, x * s + z * c)), d = Math.hypot(x - u * s, z - u * c); if (d < 0.17) no(`${n}: la portiera gli passa addosso`, 0.17 - d, dove) }
     // la testa passa sotto il tetto
     for (const [n, a] of [['ladro', S.io], ['chi guida', S.lui]]) if (a && a.p[0] < M.X - 0.02) { const y = a.p[1] + a.B.su[1] * 0.72 + 0.02; if (a.p[0] + a.B.su[0] * 0.72 < M.X - 0.08 && y > M.tetto + 0.05) no(`${n}: testa nel tetto`, y - M.tetto, dove) }
+    if (t > T.siede) { const a = S.io, y = a.p[1] + a.B.su[1] * 0.74 + 0.22; if (y > M.tetto + (t === T.tutto ? 0 : 0.03)) no('il casco esce dal tetto', y - M.tetto, dove) }
     P = { t, S } }
   const f = scena(T.tutto, M, W); if (f.porta !== 0) no('portiera rimasta aperta', f.porta, nome); if (!f.io.mani.every((h) => h.dove === 'volante')) no('mani non sul volante', 1, nome); const w = specchio(f.io, -1); if (Math.abs(w.p[0] + f.io.p[0]) > 1e-9 || w.mani[0].p[0] !== -f.io.mani[1].p[0]) no('specchio storto', 1, nome)
 } 

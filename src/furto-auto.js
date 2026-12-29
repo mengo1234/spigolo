@@ -14,8 +14,8 @@ export const sulla = (L, y) => { if (y <= L[0][0]) return L[0][1]; for (let i = 
 /** Se abitacoli.json porta le fessure misurate sulla lamiera (`porte`) si usano quelle, altrimenti si stimano dai montanti. */
 export function misure(m, d) {
   const [xv, yv, zv] = m.volante, X = d.fianco + 0.075, P = d.porte, y1 = d.cintura - 0.15, z0 = P ? sulla(P.s.battuta, y1) : d.montanti[0] + 0.02, a = m.assi[0], b = m.assi[1], h = P ? sulla(P.s.cerniera, y1) : Math.min(z0 + 1.16, a[1] - a[2] - 0.06), yF = Math.max(0.2, a[0] - 0.02), dietro = P ? (P.ds && P.scorre !== 'ds' ? sulla(P.ds.battuta, y1) : z0) : Math.max(z0 - 0.86, b[1] + b[2] * 0.62)
-  const siede = { o: xv, y: Math.min(yv - 0.33, d.tetto - 0.80), z: zv - 0.55 }
-  return { nome: m.nome, X, z0, h, soglia: a[0] + 0.03, alto: d.tetto + 0.03, cintura: d.cintura, tetto: d.tetto, piano: yF, siede, volante: { o: xv, y: yv, z: zv, r: 0.183, pende: 0.42 }, maniglia: P ? { r: h - P.s.maniglia[2], y: P.s.maniglia[1], fuori: Math.max(0.01, P.s.maniglia[0] - X) } : { r: h - z0 - 0.16, y: d.cintura - 0.08, fuori: 0.035 },
+  const siede = { o: xv, y: Math.min(yv - 0.33, d.tetto - 0.80), z: zv - 0.55 }, guido = { o: xv, y: Math.max(yF + 0.03, Math.min(yv - 0.33, d.tetto - 0.96)), z: zv - 0.35, lean: -24 } // il protagonista ha il casco: sta più giù e più sdraiato, se no gli esce dal tetto
+  return { nome: m.nome, X, z0, h, soglia: a[0] + 0.03, alto: d.tetto + 0.03, cintura: d.cintura, tetto: d.tetto, piano: yF, siede, guido, volante: { o: xv, y: yv, z: zv, r: 0.183, pende: 0.42 }, maniglia: P ? { r: h - P.s.maniglia[2], y: P.s.maniglia[1], fuori: Math.max(0.01, P.s.maniglia[0] - X) } : { r: h - z0 - 0.16, y: d.cintura - 0.08, fuori: 0.035 },
     // le porte dietro ci sono solo dove c'è posto davanti alla ruota; il divano è una spanna davanti al suo schienale
     dietro: d.coda !== 'cabina' && z0 - dietro > 0.55 ? { z0: dietro, h: z0 - 0.03, siede: { o: 0.36, y: siede.y + 0.02, z: Math.max(dietro + 0.12, siede.z - 0.82) } } : null }
 }
@@ -118,7 +118,7 @@ function scende(t, M, dietro, off) {
 
 /** Il protagonista. */
 function ladro(t, M, V, T, lui, off = [0, 0, 0]) {
-  const { X, z0: Z, h: H } = M, S = M.siede, vuota = V.vuota, m = T.maniglia, a = T.apre, f = T.afferra, b = T.trattiene, c = T.tira, e = T.spinge, g = T.gira, s = T.siede, D = s - g, z = Z, solo = V.come === 'mani' || V.come === 'scende', fine = V.lato < 0 ? -S.o : S.o, lon = V.lato < 0
+  const { X, z0: Z, h: H } = M, S = M.guido, vuota = V.vuota, m = T.maniglia, a = T.apre, f = T.afferra, b = T.trattiene, c = T.tira, e = T.spinge, g = T.gira, s = T.siede, D = s - g, z = Z, solo = V.come === 'mani' || V.come === 'scende', fine = V.lato < 0 ? -S.o : S.o, lon = V.lato < 0
   const K = [[0, X + 0.58, 0.93, z - 0.16, -60, 5, 0], [m, X + 0.47, 0.90, z - 0.10, -56, 15, 0], [m + 0.4, X + 0.68, 0.92, z - 0.14, -50, 3, 0]]
   if (vuota) K.push([a, X + 0.62, 0.92, z + 0.10, -48, 6, 0])
   else {
@@ -130,9 +130,9 @@ function ladro(t, M, V, T, lui, off = [0, 0, 0]) {
     K.push([c + (e - c) * 0.45, X + 1.03, 0.89, z + 0.34, -160, 14, 0], [e, X + 0.98, 0.89, z + 0.22, -170, 20, 0])
   }
   // dentro: il piede interno passa la soglia, il sedere scende di lato, la testa sotto il tetto, poi l'altra gamba
-  K.push([g, X + 0.36, 0.90, z + 0.40, -24, 12, 0], [g + D * 0.34, X + 0.20, Math.min(0.80, M.tetto - 0.56), S.z + 0.10, -8, 38, -10], [g + D * 0.68, S.o + 0.06, S.y + 0.03, S.z + 0.01, 2, 8, -4], [s, S.o, S.y, S.z, 8, 0, 10])
-  if (lon) K.push([s + (T.scivola - s) * 0.5, 0, S.y + 0.09, S.z + 0.03, -6, 8, 0], [T.scivola, fine, S.y, S.z, 0, -4, 0]); else K.push([s + 0.2, S.o + 0.02, S.y, S.z, 8, 2, 10])
-  K.push([T.chiude, fine, S.y, S.z, 2, -5, lon ? 0 : 4], [T.tutto, fine, S.y, S.z, 0, -6, 0])
+  K.push([g, X + 0.36, 0.90, z + 0.40, -24, 12, 0], [g + D * 0.34, X + 0.20, Math.min(0.80, M.tetto - 0.56), S.z + 0.10, -8, 38, -10], [g + D * 0.68, S.o + 0.06, S.y + 0.05, S.z - 0.06, 2, 24, -4], [s, S.o, S.y, S.z, 8, -14, 8])
+  if (lon) K.push([s + (T.scivola - s) * 0.5, 0, S.y + 0.03, S.z + 0.01, -6, -26, 0], [T.scivola, fine, S.y, S.z, 0, -24, 0]); else K.push([s + 0.2, S.o + 0.02, S.y, S.z, 8, -14, 8])
+  K.push([T.chiude, fine, S.y, S.z, 2, -20, lon ? 0 : 4], [T.tutto, fine, S.y, S.z, 0, S.lean, 0])
   const [o, y, zz, psi, lean, fianco] = pista(K, t), io = { p: [o, y, zz], psi, lean, fianco }, B = busto(io); io.B = B
   if (lui) { const q = solo ? c - 0.16 : f - 0.03, w = liscio(q - (lon ? 0.5 : 0.45), q, t) * (1 - liscio(c + (e - c) * 0.72, e + 0.1, t)); if (w > 0) { const P = [0, 1, 2].map((k) => (lui.prese[0][k] + lui.prese[1][k]) / 2), dy = Math.min(0.45, Math.abs(P[1] - y - 0.458 * B.su[1])), d = Math.sqrt(0.53 ** 2 - dy * dy) + 0.458 * Math.sin(lean * R); io.p[0] = tra(o, P[0] - Math.sin(psi * R) * d, w); io.p[2] = tra(zz, P[2] - Math.cos(psi * R) * d, w) } }
   for (let k = 0; k < 3; k++) io.p[k] += off[k]
