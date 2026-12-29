@@ -117,7 +117,6 @@
     <span id="lezN"></span>
   </div>
   <button class="chiudi" data-esci aria-label="Termina"></button>
-  <button id="menu" aria-label="Menu: cartina, scuola sci, impostazioni"><i></i></button>
   <div class="punteggio"><b><svg class="ico"><use href="#i-stella"/></svg><span id="punti">0</span></b><span id="combo"></span></div>
   <div class="piega" id="piegaBox"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v6l6 5-4 8M9 21h7"/><circle cx="10" cy="3" r="1.500"/></svg><div><i id="piegaI"></i></div><b><span id="piegaN">0</span>°</b></div>
   <div id="avviso" role="status" aria-live="polite"></div>
@@ -128,22 +127,11 @@
     <span class="lato dx">DX</span>
     <div class="binario"><em id="pesoE"></em><i id="pesoI"></i></div>
   </div>
-  <canvas id="minimappa" width="240" height="240" role="button" aria-label="Apri la cartina"></canvas>
+  <canvas id="minimappa" width="240" height="240" role="button" aria-label="Tira fuori il telefono"></canvas>
   <div id="compito" aria-live="polite"></div>
   <div id="nomePista"><div class="meta"><svg class="ico" id="metaF"><use href="#i-freccia"/></svg><svg class="ico"><use id="metaIco" href="#i-sci"/></svg><b id="metaNome"></b><b id="metaM"></b></div><small><i></i><span></span></small></div>
   <button id="salta">Salta la salita <svg class="ico"><use href="#i-via"/></svg></button>
-  <div id="cartina">
-    <div class="mappa"><canvas></canvas><div id="striscia"></div></div>
-    <div id="partenze"></div>
-    <nav class="tasti">
-      <button id="scuola" aria-label="Scuola sci"><svg class="ico"><use href="#i-sci"/></svg><small>Scuola</small></button>
-      <button id="opzScelta" aria-label="Cambia: corpo o levette, sci o snowboard"><svg class="ico"><use href="#i-scelta"/></svg><small>Cambia</small></button>
-      <button id="opzMio" aria-label="Il tuo sciatore: traguardi e armadio"><svg class="ico"><use href="#i-t-casco"/></svg><small>Tu</small></button>
-      <button id="impo" aria-label="Impostazioni: grafica, suono, comandi"><svg class="ico"><use href="#i-ruota"/></svg><small>Opzioni</small></button>
-      <button id="esci" aria-label="Esci: torna alla copertina"><svg class="ico"><use href="#i-casa"/></svg><small>Esci</small></button>
-    </nav>
-    <button id="chiudiCartina" class="grande"><svg class="ico"><use href="#i-via"/></svg>Torna in pista</button>
-  </div>
+  <div id="telefono"></div>
   <div id="pausa">
     <div class="scheda">
       <div class="gesto"><svg><use id="pausaIco" href="#i-mani"/></svg></div>
@@ -153,6 +141,8 @@
       <button id="ricomincia" hidden><svg class="ico"><use href="#i-gara"/></svg> Rifai la gara</button>
       <button id="pausaScelta"><svg class="ico"><use href="#i-scelta"/></svg> Cambia</button>
       <button id="pausaImpo"><svg class="ico"><use href="#i-ruota"/></svg>Impostazioni</button>
+      <button id="opzMio"><svg class="ico"><use href="#i-t-casco"/></svg>Tu e l’armadio</button>
+      <button id="scuola"><svg class="ico"><use href="#i-sci"/></svg>Scuola sci</button>
       <button id="finisci">Termina</button>
     </div>
   </div>
