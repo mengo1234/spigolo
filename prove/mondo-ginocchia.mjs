@@ -26,13 +26,14 @@ const V = () => new Vector3()
 const base = process.argv.includes('--base')
 const confronto = process.argv.includes('--confronta')
 const variante = process.argv.includes('--shader')
+const analisi = process.argv.includes('--perno')
 const piega = process.argv.includes('--piega')
 const espone = {
   'src/persone-corpo.js': 'B, VICINI',
   'src/corpi-pista.js': 'abito, cavallo',
 }
 
-async function misura(prima=false,piccolo=false) {
+async function misura(prima=false,piccolo=false,indice=piccolo ? 5 : 43) {
   const hook = registerHooks({
     load(url,ctx,next) {
       const m = next(url,ctx)
@@ -51,16 +52,16 @@ async function misura(prima=false,piccolo=false) {
   const { caricaPezze,foderaGente } = await import('../src/tute-dettagli.js')
   const { B,VICINI,caricaCorpi,cuci,datiOssa,INDICE } = await import('../src/persone-corpo.js')
   hook.deregister()
-  // Il figurante 5 usa di serie la taglia 6. Come in CorpiPista,
+  // I figuranti 5 e 11 usano di serie la taglia 6. Come in CorpiPista,
   // k adatta la posa, mentre la scala dello scheletro viene da abito.
-  const taglia=piccolo ? 6 : 2
-  const {n,o,vai} = piccolo ? sciatore(5,2,false,'bambina') : sciatore(43,2,false,'sciatrice')
+  const taglia=piccolo ? 6 : indice===43 ? 2 : 0
+  const {n,o,vai} = sciatore(indice,2,false,piccolo ? 'bambina' : taglia===2 ? 'sciatrice' : 'sciatore')
   Object.assign(n,{taglia,vc:9,v:9,giu:0,spinta:0,stoffa:officina.CORPI[taglia]})
   o.k=n.stoffa.bimbo ? .73 : 1
   n.maglie = Array.from({length:3},()=>({parent:{},morphTargetInfluences:Array(32).fill(0)}))
   o.C = n.stoffa
   const panni = panniPista(n.i,n.taglia)
-  if (piccolo) assert.deepEqual(panni,panniPista(n.i))
+  if (indice!==43) assert.deepEqual(panni,panniPista(n.i))
   else assert.deepEqual(panni,vestito(217))
   const spec = abito(n,panni,o.C)
   if (piccolo) assert.ok(spec.forma.bambino===1 && spec.scala<.85 && o.k===.73)
@@ -107,7 +108,7 @@ async function misura(prima=false,piccolo=false) {
     pose.push({f,D})
   }
   g.dispose()
-  return {normal,tela,indici:r.value.i,ossa4,pesi4,pose,scala,piccolo}
+  return {indice,normal,tela,indici:r.value.i,ossa4,pesi4,pose,scala,piccolo}
 }
 function applica(D,id,p) {
   const v = V()
@@ -255,7 +256,7 @@ if (precedente) {
 }
 const media = (a,b,c)=>a.clone().add(b).add(c).normalize()
 const area = (a,b,c)=>b.clone().sub(a).cross(c.clone().sub(a))
-function valuta({normal,tela,indici,ossa4,pesi4,scala,piccolo},{f,D},selezione,profilo) {
+function valuta({indice,normal,tela,indici,ossa4,pesi4,scala,piccolo},{f,D},selezione,profilo) {
   const catene = [0,1].map(s=>catena(D,s))
   const punti = tela.map((p,i)=>{
     if (p.y<.34 || p.y>.66) return
@@ -268,6 +269,8 @@ function valuta({normal,tela,indici,ossa4,pesi4,scala,piccolo},{f,D},selezione,p
   const lati = new Set()
   let ripidi=0, oscurati=0, massimo=0, rilievo=0
   const davanti = new Set(), rovesciDavanti = new Set(), bersagli = []
+  const comuni = new Map()
+  const salti = [0,0], areaStadi = [0,0,0], compressi = [0,0,0]
   const invertiti = new Set()
   let areaNegativa = 0
   const conteggi = {retro:[0,0,0,0,0],davanti:[0,0,0,0,0]}
@@ -287,7 +290,7 @@ function valuta({normal,tela,indici,ossa4,pesi4,scala,piccolo},{f,D},selezione,p
     // Una proiezione negativa segnala rischio di rovescio, non visibilità.
     const centro = zona==='retro' && y>=.455 && y<=.54
     const lato = fascia[+(a.p.x<0)]
-    if (zona==='retro' && piega) {
+    if (zona==='retro' && (piega || analisi)) {
       for (let j=k;j<k+3;j++) {
         const i=indici[j], l=indici[j===k+2?k:j+1]
         const id=Math.min(i,l)*tela.length+Math.max(i,l)
@@ -304,11 +307,20 @@ function valuta({normal,tela,indici,ossa4,pesi4,scala,piccolo},{f,D},selezione,p
     }
     cont[0]++
     if (centro) lato[0]++
+    let rovescio=false
     for (const [j,key] of ['lineare','perno','finale'].entries()) {
       const n = j===0 ? 'n0' : 'nn'
       const rapporto = verso * area(a[key],b[key],c[key]).dot(media(a[n],b[n],c[n]))
         / (riposo.length()*scala*scala)
       assert.ok(Number.isFinite(rapporto))
+      if (analisi && zona==='retro') {
+        if (j===0) comuni.set(k,[])
+        comuni.get(k).push(rapporto<=0)
+        if (rapporto<.2) compressi[j]++
+        if (rapporto<=0) areaStadi[j]-=.5e6*rapporto*riposo.length()
+        if (j===1 && rovescio!==(rapporto<=0)) salti[+rovescio]++
+        rovescio=rapporto<=0
+      }
       if (rapporto<=0) {
         if (j===2 && zona==='davanti') rovesciDavanti.add(k/3)
         if (j===2 && centro) {
@@ -326,6 +338,22 @@ function valuta({normal,tela,indici,ossa4,pesi4,scala,piccolo},{f,D},selezione,p
       }
     }
   }
+  if (analisi) {
+    // Allo stesso snodo devono coincidere le trasformazioni dei due ossi.
+    const scarto = Math.max(...catene.map(({A,B,g})=>
+      applica(D,A,g).distanceTo(applica(D,B,g))*1000))
+    const [totale,lineare,perno,finale]=conteggi.retro
+    assert.ok(scarto<.01 && totale>2000)
+    assert.equal(perno,lineare+salti[0]-salti[1])
+    const mm = n=>Math.round(n*100)/100
+    const dati = {
+      indice,f,scala:mm(scala),quota:mm(catene[0].g.y*1000),scarto,
+      gradi:catene.map(c=>mm(c.angolo*180/Math.PI)),
+      retro:[totale,lineare,perno,finale],salti,compressi,
+      area:areaStadi.map(mm),davanti:conteggi.davanti,ripidi,massimo:mm(massimo)
+    }
+    return {dati,comuni}
+  }
   console.log(f,conteggi,fascia,'area negativa mm²',areaNegativa.toFixed(2))
   const originale = base || confronto
   assert.equal(conteggi.retro[0],piccolo ? 2331 : originale ? 2081 : 2083)
@@ -334,7 +362,37 @@ function valuta({normal,tela,indici,ossa4,pesi4,scala,piccolo},{f,D},selezione,p
   if (piega) console.log({lati:lati.size,ripidi,oscurati,massimo,rilievo})
   return {davanti,rovesciDavanti,bersagli,frontali:conteggi.davanti,retro:conteggi.retro,fascia,invertiti,areaNegativa,ripidi,oscurati,massimo,rilievo}
 }
-for (const posa of attuale.pose) {
+// --perno misura il percorso corrente dal peso lineare alla rotazione,
+// poi alle pieghe. Stesso moto e stesse quote per le taglie 2, 0 e 6.
+if (analisi) {
+  assert.ok(!piega && !base && !confronto && !variante)
+  const modelli = [attuale,await misura(false,false,0),await misura(false,true),await misura(false,true,11)]
+  // Massimi misurati su 3b43f2a9 per i fotogrammi 45, 90 e 135.
+  // Sono limiti di regressione per l'analisi, non obiettivi di resa.
+  const massimi = {
+    43:[[13,8],[10,11],[22,21]],
+    0:[[15,13],[19,44],[26,26]],
+    5:[[52,74],[188,240],[76,100]],
+    11:[[19,39],[63,86],[63,64]]
+  }
+  for (const m of modelli) assert.deepEqual(m.indici,attuale.indici)
+  for (const [j,posa] of attuale.pose.entries()) {
+    const esiti=modelli.map(m=>{
+      assert.equal(m.pose[j].f,posa.f)
+      return valuta(m,m.pose[j],m.tela,pSnodo)
+    })
+    // La taglia cambia la quota del ginocchio e il ritaglio della fascia.
+    // Ripeti anche sui soli triangoli presenti in tutti e quattro i ritagli.
+    const indici=[...esiti[0].comuni.keys()].filter(k=>esiti.every(e=>e.comuni.has(k)))
+    assert.equal(indici.length,1887)
+    for (const {dati,comuni} of esiti) {
+      const stessi=[0,1,2].map(stadio=>indici.filter(k=>comuni.get(k)[stadio]).length)
+      console.log(JSON.stringify({...dati,comuni:[indici.length,...stessi]}))
+      const [rotazione,fine]=massimi[dati.indice][j]
+      assert.ok(dati.retro[2]<=rotazione && dati.retro[3]<=fine)
+    }
+  }
+} else for (const posa of attuale.pose) {
   const {f} = posa
   const selezione = precedente?.tela ?? attuale.tela
   const prima = precedente && valuta(precedente,posa,selezione,precedenteSnodo)
