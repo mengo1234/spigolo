@@ -79,4 +79,4 @@ Codice d98c9684, solo `materassi`, 4 foto, nessun errore. Le cinghie uniscono i 
 Restano: un tirante dell'arco entra nel primo cuscino (`src/archi.js`: spostare il picchetto o il blocco); da 50 cm le punte di alcune cinghie affondano nel cuscino e sembrano tagliate di sbieco.
 
 ## Tirante dell'arrivo fuori dai materassi
-Il picchetto di valle a destra stava sulla linea dei cuscini. All'arrivo ora sta a monte, a (mezzo + 2,35; 0,75): il tirante passa a 0,69 m dai materassi (misura in pianta). I materassi non si sono mossi, perché i loro ingombri per gli urti sono in `src/gare-aperte.js`. Vertici invariati (64.190). Visto nel visore, in fila sul PC per vederlo in partita.
+Il picchetto di valle a destra stava sulla linea dei cuscini. All'arrivo ora sta a monte, a (mezzo + 2,35; 0,75): il tirante passa a 0,69 m dai materassi (misura in pianta). I materassi non si sono mossi, perché i loro ingombri per gli urti sono in `src/gare-aperte.js`. Vertici invariati (64.190). Visto in partita sul PC (codice db97ca15, 4 foto, nessun errore): il tirante non tocca più i cuscini.
