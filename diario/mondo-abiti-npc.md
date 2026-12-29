@@ -37,3 +37,24 @@ Anomalia preesistente. Taglia 8 tavola, seconda posa ferma, t 0,60 e angolo π/9
 Mac, separare il confronto 8780958d contro il secondo commit per le sagome. Usare le inquadrature della 43 anche a 0,85 m dietro, verificare la piega ai polsi in spinta e la taglia 8 ferma. Giro rifugi 52410185403, dopo-studio-soccorre-sera-062 mostra la mano del soccorritore parzialmente coperta dalla giacca rossa. Servono vista opposta e profondità della mano in posa prima di decidere fra intervento sul gesto o sul tessuto. La panca resta in diagnosi separata.
 
 Prossimo passo dopo il riscontro del coordinatore, confrontare sui Mac il bordo in moto con la base e le nuove gambe. Richiesta di estensione da concordare per trama tecnica, zip e divise nei moduli condivisi. Nessuna pubblicazione o misura prestazionale locale.
+
+## 3 · Trama tecnica, zip e divise
+
+Base 20c21b24. Unito 9302d503 con f9d373ee senza modifiche a tute-tessuto.js, prova e diario di mondo-tessuti. Preflight su giacche-pista.js, divisa.js, sartoria.js e tute-tessuto.js. Nessun commit esclusivo Claude sugli stessi file. Il diff di mondo-piega-gamba aggiunge solo taglioCalzoni in sartoria.js, lasciato al coordinatore.
+
+File assegnati per questa consegna in codex/mondo-abiti-npc
+- src/abiti-npc-trama.js per trama e chiusure, src/giacche-pista.js solo nella preparazione dell'atlante dei capi.
+- src/divisa.js per il pannello posteriore di servizio. Nessun contatto con le parti funzionali della radio o i movimenti.
+- prove/mondo-abiti-npc-trama.mjs e questo diario.
+
+### Esito tecnico e ripresa
+
+La giacca leggera e il piumino hanno un doppio filo di rinforzo sui pannelli, nastro termosaldato, patta asimmetrica, protezione del mento e presa laterale tessile. Riutilizzata la mappa esistente. Su divisa vicina dei carabinieri aggiunti patta e passanti con fermatura rossa dietro la vita. Nessuna modifica ai livelli, shader generali o parti della radio.
+
+Node 24, node prove/mondo-abiti-npc-trama.mjs verifica i comandi nell'atlante 512×256, il ripristino delle trasformazioni, le normali, i pesi e 96 nuove facce su tre pose di sci del figurante. L'area minima in posa è 22,30 mm². Dotazione vicina da 5896 a 5992 triangoli su 6100 di limite. Non è una verifica delle pose operative della pattuglia. Ripetere su Mac prove/divisa.mjs e prove/giacche-pista.mjs. Confrontare con f9d373ee la 43 e il piumino leggeri davanti e di fianco, poi la divisa da dietro in torsione, alle distanze 20 cm, 0,85, 2 e 8 m. Controllare bordi e compenetrazioni con le bretelle.
+
+Raccordo ancora escluso dal gioco per il cursore 3D vicino. In src/sartoria.js importare cursoreTecnico da ./abiti-npc-trama.js e sostituire solo la definizione locale di cursore con
+```js
+const cursore = (E, verso, gr=1) => cursoreTecnico(E,verso,gr,scatola)
+```
+Con node prove/mondo-abiti-npc-trama.mjs --cursore la prova applica la riga in memoria. Sulla giacca 4 prese e sul piumino 3, con identici pesi tra ponte, corpo metallico e tiretto opaco, invariati 11907 e 14975 vertici. Controllo di forma e sovrapposizione sul collo da fare su Mac dopo il raccordo. Non confondere con la chiusura dell'atlante, già attiva.

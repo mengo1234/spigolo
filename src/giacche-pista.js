@@ -1,3 +1,4 @@
+import { pattinaTecnica, ripstop } from './abiti-npc-trama.js'
 import { LUCE_STOFFA } from './luce-stoffa.js'
 // Il guscio e il piumino dei corpi vestiti. Il taglio si legge nello
 // spazio del cartamodello, perciò le cuciture seguono anche la posa.
@@ -195,6 +196,7 @@ export function rinforziSagoma(ctx, manica) {
   } else {
     // Alla schiena u=0 e u=1 coincidono. Le due metà partono dal
     // centro dietro e finiscono alla cerniera sul petto.
+    pattinaTecnica(ctx)
     const orlo=233
     for(const specchio of [false,true]) {
       ctx.save()
@@ -233,6 +235,7 @@ export function rinforziSagoma(ctx, manica) {
           ctx.fillRect(davanti-3.3,y,1.3,1)
         }
       }
+      ripstop(ctx)
       travetta(88,inizio,-.09)
       travetta(162,inizio,.12)
       travetta(77,orlo-1,0)
