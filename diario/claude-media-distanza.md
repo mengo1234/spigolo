@@ -9,3 +9,21 @@
 **Numeri in Node.** Posa circa 50–75 µs a persona a regime, scrittura delle ossa 1,8 µs, cucitura 0,35–1,5 s a persona a pezzetti.
 
 **Non ancora.** Code, seggiole, cabine e gente ferma delle stazioni usano ancora la figura vecchia.
+
+## 29 dicembre, notte
+**Visto nello studio** (`prove/media-studio.mjs`, su Linux di GitHub): quattro persone a 8, 15, 25, 40 e 60 m con le tre figure, da davanti e a 15 e 25 m da dietro; dodici altre a 15 m; il passaggio fra le figure. **Visto in partita** (PC di Fabio, Ultra, 1080p): 150 persone fra 9 e 109 m, prima e dopo nello stesso punto.
+
+**Corretto:** casco e sci sparivano per un attimo nel passaggio al corpo vero; puntini neri sui bordi con l'antialias; bastoni lontani troppo grossi.
+
+**Misure sul PC di Fabio, due giri, col PC usato anche da altri** (millesimi per quadro, tutto compreso):
+
+| persone | figura di prima | figura nuova | chiamate prima | chiamate dopo |
+| --- | --- | --- | --- | --- |
+| 0 | 55,9 / 55,7 | 61,2 / 56,4 | 208 / 232 | 230 / 232 |
+| 50 | 68,6 / 63,9 | 68,8 / 61,0 | 305 / 302 | 239 / 236 |
+| 100 | 85,1 / 68,4 | 76,2 / 61,9 | 375 / 372 | 241 / 237 |
+| 150 | 87,8 / 73,5 | 82,1 / 74,3 | 443 / 440 | 241 / 238 |
+
+Memoria 35,5 MB sulla scheda, fissa, più altrettanti in memoria normale. Le pose costano 1,3–2,2 ms per quadro (tetto: 14 pose). Cucire una persona: 94–134 ms in tutto, a pezzetti.
+
+**Difetti che restano:** il casco bianco a 60 m ha una fascia scura troppo alta; il pettorale e gli sci dei bambini sono meno colorati di prima; i movimenti non li ho ancora guardati in un filmato.
