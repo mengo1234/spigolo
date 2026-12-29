@@ -6,8 +6,8 @@
 - Corpi veri (`src/zaino-gente.js`, `src/corpi-pista.js`): cinghie cucite sulla giacca di chi lo porta, coi pesi delle sue ossa; il sacco resta rigido e prende la pendenza della schiena. Cinghie sotto la stoffa, media delle tre parti della misura: 31/33/19% → 3,6/4,3/4,6%.
 - Sagome (`zaino` in `src/folla.js`): sacco appeso fra le scapole, spallacci che nascono dietro il sacco, fettuccia e cintura che ci tornano.
 
-**Visto nello studio (Mac, giro 52605328309, prima e dopo):** i ganci staccati c'erano sullo zaino `lampo`, ora arrivano al sacco. La cintura che esce da dietro il sacco è venuta dopo quel giro: non ancora vista.
-**In partita:** non ancora visto (giro 52615711247 in corso).
+**Visto nello studio (Mac, giro 52605328309, prima e dopo):** i ganci staccati c'erano sullo zaino `lampo`, ora arrivano al sacco. La cintura che esce da dietro il sacco è stata vista nel giro 52615711247.
+**Visto in partita (Mac, dal menu, leggera, giro 52622483448):** lo stesso snowboarder blu e arancio della foto, con spallacci, sacco e fettuccia interi. A media finezza la fettuccia affondava nel fianco (tre tratti): ora nove. Non visto in partita: Ultra, la lite, le cadute con lo zaino.
 
 **Prove Node dopo l'unione con main:** folla-corta, figurante-pista, corpi-buttati, protetti-urti, zaino-gente-misure (tre parti).
 
