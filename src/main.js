@@ -36,6 +36,7 @@ import { InGiro } from './in-giro.js'
 import { vivi, affamato, smetti, dentro } from './sopravvivi.js'
 import { Cinema, inOnda } from './cinema.js'
 import { Schermo as SchermoTelefono } from './telefono-vista.js'
+import { GestoTelefono } from './gesto-telefono.js'
 import { MISSIONI } from './trama.js'
 import { vivo } from './vivo.js'
 import { Palco } from './palco.js'
@@ -231,7 +232,7 @@ let blocco = null
 async function veglia() { try { blocco = await navigator.wakeLock?.request('screen') } catch { /* lo schermo si spegnerà da solo */ } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S?.fase === 'scia') pausa('Hai lasciato l’app', false, 'pausa') } else if (S) veglia() })
 const cinema = new Cinema($('sci'))
-function chiudi() { cinema.via(); smetti(); if (telefono.fuori) telefono.chiudi(); comandi.accendi(false); if (scena) scena.libera = null; ombra?.esci(); S?.R?.extra.gare.lascia(); S?.R?.extra.vivi.esci(); S?.R?.extra.azione.azzera(); S?.R?.extra.inGiro.azzera(); compito.className = ''; coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); prova.metti(false); document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); turno.svuota(); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
+function chiudi() { cinema.via(); smetti(); if (telefono.fuori) telefono.chiudi(); gesto.via(); comandi.accendi(false); if (scena) scena.libera = null; ombra?.esci(); S?.R?.extra.gare.lascia(); S?.R?.extra.vivi.esci(); S?.R?.extra.azione.azzera(); S?.R?.extra.inGiro.azzera(); compito.className = ''; coda.length = 0; document.getElementById('piegaOra')?.classList.remove('su'); trick.togli(); prova.metti(false); document.body.classList.remove('libero', 'seggiovia', 'cartina'); S = null; posa.spegni(); voce.zitto(); suono.ferma(); document.body.classList.remove('inPausa', 'profilo', 'gara'); turno.svuota(); $('avviso').className = ''; blocco?.release?.().catch(() => {}); blocco = null }
 
 // ───────── Preparazione: inquadratura e calibrazione, senza toccare lo schermo
 // `segno` sceglie la freccia sopra l'immagine e la figurina nell'anello.
@@ -409,7 +410,7 @@ function manoSu(g, dt) {
   return q >= 0 || persa ? k + dt : 0
 }
 function pausa(testo, auto = false, figura = auto ? 'persa' : 'mani') { if (!S || S.fase !== 'scia') return; S.fase = 'pausa'; S.auto = auto; S.tornato = 0; $('pausaT').textContent = testo; $('pausaIco').setAttribute('href', `#i-${figura}`); document.body.classList.add('inPausa'); suono.ferma(); $('ricomincia').hidden = !S.giro || !(S.R.extra.gare.attiva || S.ancora); voce.di(auto ? 'Non ti vedo più. Torna davanti alla fotocamera' : 'Pausa') }
-function riprendi() { if (S?.fase !== 'pausa') return; S.fase = 'scia'; S.ultimaPosa = performance.now(); if (telefono.fuori) { telefono.chiudi(); vivo.manda('telefono', { fuori: false }) } document.body.classList.remove('inPausa', 'cartina'); suono.nota(784, 0.2); voce.di('Si riparte') }
+function riprendi() { if (S?.fase !== 'pausa') return; S.fase = 'scia'; S.ultimaPosa = performance.now(); if (telefono.fuori) { telefono.chiudi(); gesto.riponi(); vivo.manda('telefono', { fuori: false }) } document.body.classList.remove('inPausa', 'cartina'); suono.nota(784, 0.2); voce.di('Si riparte') }
 
 /** Dalle misure alla posa dello sciatore 3D. */
 const posaDa = (m) => ({ leva: m.leva, spigolo: m.leva ? spigoloDa(m) : 0, piega: m.piegaPosa ?? (m.piegaS + m.piegaD) / 2, angolazione: m.angolazione, bustoAvanti: m.bustoAvanti * (m.leva || m.fianco ? 1 : 1.4) /* le spalle dello sciatore si chinano meno del numero che gli si dà */, giroSpalle: m.giroSpalle, avanti: 0, base: limita(m.base / 0.85, 0.6, 1.4), braccia: m.braccia ?? BRACCIA, testaG: m.testaGiro, testaS: m.testaSu, testaL: m.testaLato, alzaS: m.alzaS, alzaD: m.alzaD })
@@ -564,7 +565,8 @@ function ciclo(t) {
   tornaPista(S, dt, comandi, scena)
   cinema.passo(dt, S?.fase === 'scia' ? inOnda(S, dentro()) : null, scena)
   if (scena) scena.bella = S?.fase === 'scia' && !!((cinema.nome && cinema.nome !== 'valanga') || S.R?.extra?.vivi?.H?.dialogo || dentro()?.locanda?.attiva) // nelle scene la grafica sale: Regolatore.inScena
-  if (s === 'mio' || s === 'scelta') scena.passo(dt, posaIdeale(0)); else if (S?.fase !== 'pausa') scena.passo(dt, S?.fluida ? (S.lezione.tipo === 'profilo' ? posaProfilo(S.fluida) : S.R?.extra?.vivi?.inPiedi(posaDa(S.fluida), dt) ?? posaDa(S.fluida)) : posaIdeale(0))
+  const inPausa = S?.fase === 'pausa', mostra = inPausa && gesto.attivo && (!gesto.fermo || accanto.matches); gesto.passo(vero, inPausa) // in pausa il mondo sta fermo, il gesto no
+  if (s === 'mio' || s === 'scelta') scena.passo(dt, posaIdeale(0)); else if (!inPausa || mostra) scena.passo(inPausa ? 0.0005 : dt, S?.fluida ? (S.lezione.tipo === 'profilo' ? posaProfilo(S.fluida) : S.R?.extra?.vivi?.inPiedi(posaDa(S.fluida), inPausa ? 0.0005 : dt) ?? posaDa(S.fluida)) : posaIdeale(0))
 }
 
 /** Nel mondo aperto: i primi passi, il fantasma, e una mano se ti sei perso. */
@@ -622,13 +624,16 @@ function posti() {
 const pulisciNome = (n) => n.replace(/^(Maresciallo|Rag\.) /, '')
 const telefono = new SchermoTelefono({ io, dove: $('telefono'), gioco: {
   posti, missioni: MISSIONI, avviso, suono, salva, riprendi: () => riprendi(), sfida: () => pro.sfida(), dove: dovePista,
-  pausa() { S.fase = 'scia'; telefono.chiudi(); document.body.classList.remove('cartina'); pausa('', false, 'pausa') },
+  pausa() { S.fase = 'scia'; telefono.chiudi(); gesto.riponi(); document.body.classList.remove('cartina'); pausa('', false, 'pausa') },
   storia() { const H = S.R.extra.vivi.H, cerca = {}; if (!H.storia.ora) for (const g of H.storia.datori) if (!cerca[g.C.chi.id] && !(g.storia && io.trama.fatte[g.M.id])) cerca[g.C.chi.id] = { id: g.chiave, titolo: g.M.titolo }; return { ...io.trama, cerca } },
   ricorda: (id, n) => S?.R?.extra.vivi.H.incontri.ricorda(id, n, ''),
   piccola: (t) => S.R.mappa.piccola(t, S.d.x, S.d.z, S.d.rotta), grande: (t) => { S.R.mappa.grande(t, S.d.x, S.d.z, S.d.rotta); S.R.extra.inGiro.cartina(t, S.R.mappa, S.d.x, S.d.z); return S.R.mappa.schermo },
   inquadra: (f, q) => f(scena, S.d, q),
 } })
 vivo.su('foto', ({ tela, nome }) => telefono.tieni(tela, nome))
+/** Il braccio che lo tira fuori e lo rimette via: src/gesto-telefono.js. Non in seggiovia, alla guida, in volo, mentre si cade, si mira, si mangia o si è già in una scena. */
+const gesto = new GestoTelefono(), accanto = matchMedia('(orientation: landscape) and (min-height: 521px)') // sul computer il telefono sta di lato e Bomba si vede: lui resta vivo
+function puoGesto() { const d = S.d, G = S.giro; return !!(G && d && !G.salita && !G.mezzo && !G.stacco && !d.caduta && !d.trick && !d.aria && !d.scena && !(S.R.extra.azione.armi.kk > 0) && !dentro()?.zaino?.ora && scena.tu.dita?.pronte) && !matchMedia('(prefers-reduced-motion: reduce)').matches }
 /** Ogni quinto di secondo, mentre si gioca: quanto prende, quanto è freddo, chi scrive. */
 function tasca(dt) {
   const M = scena.ap, sal = S.giro.salita, [x, z] = sal ? M.puntoFune(sal.imp, sal.s) : [S.d.x, S.d.z], h = M.grezza(x, z), C = M.cielo, H = S.R.extra.vivi.H; if (S.demo || S.passi) return
@@ -637,7 +642,7 @@ function tasca(dt) {
 }
 $('minimappa').onclick = () => {
   if (S?.fase !== 'scia' || !S.giro || telefono.fuori) return
-  S.fase = 'pausa'; S.auto = false; suono.ferma(); document.body.classList.add('cartina'); vivo.manda('telefono', { fuori: true }); telefono.apri()
+  S.fase = 'pausa'; S.auto = false; suono.ferma(); document.body.classList.add('cartina'); vivo.manda('telefono', { fuori: true }); const g = puoGesto(); document.body.classList.toggle('gesto', g); if (g) { scena.gesto = gesto; gesto.tira() } telefono.apri()
 }
 $('opzMio').onclick = () => { if (S?.fase === 'pausa') mio(() => { schermo('sci'); if (S.giro) scena.libero(scena.ap, S.giro); scena.salta = true }) }
 

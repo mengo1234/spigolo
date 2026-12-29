@@ -4,7 +4,9 @@
 .cartina #sci > :is(.alto, .piega, .peso, #minimappa, #nomePista, #compito, #avviso, #impresa) { visibility: hidden }
 .apparecchio { --metallo: #8fa2b3; --custodia: #234859; position: relative; width: min(100%, 520px); height: 100%; padding: 7px; border-radius: 40px; background: linear-gradient(115deg, #b9c7d2, var(--metallo) 18%, #55687a 52%, #a8b8c5 82%, #637889); box-shadow: 0 0 0 3px var(--custodia), 0 18px 60px rgba(0, 0, 0, .55); animation: esce .38s cubic-bezier(.2, 1.1, .35, 1) }
 .apparecchio .fianco { position: absolute; right: -7px; top: 22%; width: 5px; height: 62px; border-radius: 0 4px 4px 0; background: #7d8f9f; box-shadow: 0 84px 0 #7d8f9f }
-@keyframes esce { from { transform: translateY(70%) rotate(7deg) } to { transform: none } }
+@keyframes esce { from { transform: translateY(70%) rotate(7deg) } to { transform: none } } @keyframes sfuma { from { opacity: 0 } }
+/* prima lo tira fuori lui (src/gesto-telefono.js), poi lo guardi tu */
+.gesto.cartina #telefono { animation: sfuma .3s .55s both } .gesto .apparecchio { animation: esce .42s .55s cubic-bezier(.2, 1.1, .35, 1) both }
 .vetro { container: vetro / size; position: relative; height: 100%; border-radius: 33px; overflow: hidden; background: #0f151f; color: #fff; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 600; transition: filter .5s }
 .vetro::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(112deg, rgba(255, 255, 255, .07) 0 21%, transparent 21.2%) }
 .vetro.risparmio { filter: grayscale(1) brightness(.86) }
