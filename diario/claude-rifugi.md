@@ -98,3 +98,9 @@ Corretto dopo quelle foto (02b517e8, nel giro 52412081990): fibre e solchi dello
 - Fatto: steccato, alberello, legnaia, lanterna, focolare, banco, maniglie, pelli, tavolo tondo e sedia, tutto spinto.
 - Non visto in partita: correzioni dopo il giro 52408182538, banco, maniglie, pelli (nel giro 52412081990, partito e non guardato); tavolo e sedia non sono in nessun giro. Millisecondi non letti.
 - Prossimo passo: scaricare il giro 52412081990, guardare foto e tempi `costo-*`, alleggerire l'intreccio se il Rinneralm pesa, poi un giro nuovo per tavolo e sedia.
+
+## 29/12, muretto delle strade (chiesto da Fabio, non ancora visto in partita)
+- Prima: un pannello liscio con le pietre dipinte e la copertina a striscia. Ora: pietrame spaccato grigio incastrato, scaglie nei vuoti, 5,5 cm di profondità calcolata lungo lo sguardo, ombre fra le pietre, umido e neve sulle sporgenze; sopra, lastre vere di circa 70 cm che sporgono, con fughe e filo smussato.
+- `src/strade.js`: `sassi`, `muraglia`, `lastre`. Un programma grafico in più, compilato con glslang. Mappa 1024×512 con l'altezza nel quarto canale, circa 0,6 s al caricamento sul PC.
+- Costo in Node su 240 m di prova, muro dai due lati: 598 → 11.040 triangoli. Costo grafico della profondità: da misurare in partita (palina-50cm e palina-2m).
+- `strumenti/anteprima-muro.mjs`: vista e controllo del programma senza browser.
