@@ -1,37 +1,53 @@
-# Il nome del gioco: ogni lettera è un poligono disegnato da noi, con gli angoli smussati. python -I strumenti/nome-gioco.py src/caricamento/nome.svg anteprima.png
-import sys
-from PIL import Image,ImageDraw,ImageChops,ImageFilter
-# lettere GTA: alte 100. fuori e buchi
-G=[[(12,0),(58,0),(66,8),(66,34),(42,34),(42,24),(38,20),(29,20),(25,24),(25,76),(29,80),(38,80),(42,76),(42,64),(34,64),(34,46),(66,46),(66,92),(58,100),(12,100),(0,88),(0,12)]]
-T=[[(0,0),(62,0),(62,24),(44,24),(44,100),(18,100),(18,24),(0,24)]]
-A=[[(18,0),(50,0),(68,100),(43,100),(40.5,82),(27.5,82),(25,100),(0,100)],[(34,24),(29.6,62),(38.4,62)]]
-# numeri: alti 150, con le grazie tagliate di sbieco
-V=[[(-6,0),(44,0),(44,20),(37,20),(52,96),(67,20),(60,20),(60,0),(108,0),(108,20),(99,20),(70,150),(31,150),(3,20),(-6,20)]]
-I=[[(0,0),(50,0),(50,20),(42,20),(42,130),(50,130),(50,150),(0,150),(0,130),(8,130),(8,20),(0,20)]]
-P=[('g',G,0,46),('g',T,71,46),('g',A,134,46),('n',V,212,0),('n',I,326,0),('n',I,387,0)]
-def d(L,x,y): return ''.join('M'+'L'.join(f'{round(a+x,1):g} {round(b+y,1):g}' for a,b in q)+'Z' for q in L)
-g=''.join(d(L,x,y) for t,L,x,y in P if t=='g'); n=''.join(d(L,x,y) for t,L,x,y in P if t=='n')
-svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -18 480 192"><defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="150" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd95c"/><stop offset=".36" stop-color="#ff9a4d"/><stop offset=".66" stop-color="#ef5f86"/><stop offset="1" stop-color="#8d47b8"/></linearGradient></defs><g stroke-linejoin="round" fill-rule="evenodd"><path d="{n}{g}" transform="translate(4 6)" stroke="#0b1018" stroke-width="24" fill="#0b1018"/><path d="{n}" stroke="#0b1018" stroke-width="20" fill="#0b1018"/><path d="{n}" stroke="#fff" stroke-width="9" fill="#fff"/><path d="{n}" fill="url(#t)"/><path d="{g}" stroke="#0b1018" stroke-width="20" fill="#0b1018"/><path d="{g}" fill="#fff"/></g></svg>'''
-open(sys.argv[1],'w',encoding='utf8',newline='\n').write(svg+'\n')
-k=4;W,H=480*k,192*k
-def ms(t,w,dx=0,dy=0):
-    m=Image.new('L',(W,H),0);D=ImageDraw.Draw(m)
-    for q,L,x,y in P:
-        if q not in t: continue
-        o=[[((a+x+20+dx)*k,(b+y+18+dy)*k) for a,b in r] for r in L]
-        lm=Image.new('L',(W,H),0);l=ImageDraw.Draw(lm);l.polygon(o[0],fill=255)
-        for h in o[1:]: l.polygon(h,fill=0)
-        if w:
-            for r in o:
-                l.line(r+[r[0],r[1]],fill=255,width=int(w*k),joint='curve')
-        m=ImageChops.lighter(m,lm)
-    return m
-o=Image.new('RGB',(W,H),'#e58c78');gr=Image.new('RGB',(1,H))
-S_=[(0,(255,217,92)),(.36,(255,154,77)),(.66,(239,95,134)),(1,(141,71,184))]
-for y in range(H):
-    u=min(1,max(0,(y/k-18)/150))
-    for (a,p),(b,q) in zip(S_,S_[1:]):
-        if a<=u<=b: gr.putpixel((0,y),tuple(int(p[i]+(q[i]-p[i])*(u-a)/(b-a)) for i in range(3)))
-for t,w,c,dx,dy in (('gn',24,'#0b1018',4,6),('n',20,'#0b1018',0,0),('n',9,'#fff',0,0),('n',0,gr.resize((W,H)),0,0),('g',20,'#0b1018',0,0),('g',0,'#fff',0,0)):
-    o.paste(c if not isinstance(c,str) else Image.new('RGB',(W,H),c),(0,0),ms(t,w,dx,dy))
-o.resize((W//2,H//2),Image.LANCZOS).save(sys.argv[2])
+# Il nome del gioco, staccato dai disegni: si cambia tutto con un comando.   python -I strumenti/nome-gioco.py spigolo [anteprima.png]
+# Ogni lettera è un poligono disegnato da noi, con gli angoli smussati. Scrive src/caricamento/nome.svg e il nome in index.html e nel manifesto; con l'anteprima non tocca niente.
+import json, re, sys
+from PIL import Image, ImageChops, ImageDraw
+A = {  # alte 100: [largo, contorno, buchi…]
+ 'G': [66, [(12,0),(58,0),(66,8),(66,34),(42,34),(42,24),(38,20),(29,20),(25,24),(25,76),(29,80),(38,80),(42,76),(42,64),(34,64),(34,46),(66,46),(66,92),(58,100),(12,100),(0,88),(0,12)]],
+ 'T': [62, [(0,0),(62,0),(62,24),(44,24),(44,100),(18,100),(18,24),(0,24)]],
+ 'A': [68, [(18,0),(50,0),(68,100),(43,100),(40.5,82),(27.5,82),(25,100),(0,100)], [(34,24),(29.6,62),(38.4,62)]],
+ 'S': [64, [(12,0),(56,0),(64,8),(64,32),(40,32),(40,24),(37,20),(27,20),(24,24),(24,32),(28,37),(56,44),(64,54),(64,90),(54,100),(10,100),(0,90),(0,66),(24,66),(24,76),(28,80),(37,80),(40,76),(40,68),(36,63),(8,56),(0,46),(0,12)]],
+ 'P': [66, [(0,0),(56,0),(66,10),(66,56),(56,66),(25,66),(25,100),(0,100)], [(25,20),(38,20),(41,23),(41,43),(38,46),(25,46)]],
+ 'I': [25, [(0,0),(25,0),(25,100),(0,100)]],
+ 'O': [68, [(12,0),(56,0),(68,12),(68,88),(56,100),(12,100),(0,88),(0,12)], [(29,20),(39,20),(43,24),(43,76),(39,80),(29,80),(25,76),(25,24)]],
+ 'L': [56, [(0,0),(25,0),(25,78),(56,78),(56,100),(0,100)]],
+}
+N = {  # i numeri: alti 150, con le grazie
+ 'V': [102, [(-6,0),(44,0),(44,20),(37,20),(52,96),(67,20),(60,20),(60,0),(108,0),(108,20),(99,20),(70,150),(31,150),(3,20),(-6,20)]],
+ 'I': [50, [(0,0),(50,0),(50,20),(42,20),(42,130),(50,130),(50,150),(0,150),(0,130),(8,130),(8,20),(0,20)]],
+}
+def fila(L, parola, x, y, aria):
+    o = []
+    for c in parola: o.append((L[c][1:], x, y)); x += L[c][0] + aria
+    return o
+NOMI = {  # bianche, colorate, titolo, corto
+ 'spigolo': ([], fila(A, 'SPIGOLO', 0, 0, 9), 'Spigolo Sant Racines', 'Spigolo', 100),
+}
+TINTE = [(0, '#ffd95c'), (.36, '#ff9a4d'), (.66, '#ef5f86'), (1, '#8d47b8')]; NERO = '#0b1018'
+quale = sys.argv[1]; bianche, colore, titolo, corto, alto = NOMI[quale]; tutte = bianche + colore
+xs = [a + x for L, x, y in tutte for a, _ in L[0]]; mx, Mx = min(xs) - 14, max(xs) + 20; w = Mx - mx; h = max(w / 2.5, alto + 36); w = max(w, h * 2.5); mx = (min(xs) + max(xs) + 4) / 2 - w / 2; my = (alto + 6) / 2 - h / 2 # sempre 5:2, così la pagina non cambia
+d = lambda F: ''.join('M' + 'L'.join(f'{round(a + x, 1):g} {round(b + y, 1):g}' for a, b in q) + 'Z' for L, x, y in F for q in L)
+g, n = d(bianche), d(colore); stops = ''.join(f'<stop offset="{a}" stop-color="{c}"/>' for a, c in TINTE)
+svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{mx:g} {my:g} {w:g} {h:g}"><defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="{alto}" gradientUnits="userSpaceOnUse">{stops}</linearGradient></defs><g stroke-linejoin="round" fill-rule="evenodd"><path d="{n}{g}" transform="translate(4 6)" stroke="{NERO}" stroke-width="24" fill="{NERO}"/><path d="{n}" stroke="{NERO}" stroke-width="20" fill="{NERO}"/><path d="{n}" stroke="#fff" stroke-width="9" fill="#fff"/><path d="{n}" fill="url(#t)"/>' + (f'<path d="{g}" stroke="{NERO}" stroke-width="20" fill="{NERO}"/><path d="{g}" fill="#fff"/>' if g else '') + '</g></svg>\n'
+if len(sys.argv) > 2: # anteprima: lo stesso disegno, a mano, sul rosa
+    k = 4; W, H = int(w * k), int(h * k); o = Image.new('RGB', (W, H), '#e58c78'); esa = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)); G = Image.new('RGB', (1, H))
+    for y in range(H):
+        u = min(1, max(0, (y / k + my) / alto))
+        for (a, p), (b, q) in zip(TINTE, TINTE[1:]):
+            if a <= u <= b: G.putpixel((0, y), tuple(int(i + (j - i) * (u - a) / (b - a)) for i, j in zip(esa(p), esa(q))))
+    def ms(F, s, dx=0, dy=0):
+        m = Image.new('L', (W, H), 0)
+        for L, x, y in F:
+            l = Image.new('L', (W, H), 0); D = ImageDraw.Draw(l); R = [[((a + x - mx + dx) * k, (b + y - my + dy) * k) for a, b in q] for q in L]; D.polygon(R[0], fill=255)
+            for q in R[1:]: D.polygon(q, fill=0)
+            if s:
+                for q in R: D.line(q + q[:2], fill=255, width=int(s * k), joint='curve')
+            m = ImageChops.lighter(m, l)
+        return m
+    pieno = lambda c: Image.new('RGB', (W, H), c)
+    for F, s, c, dx, dy in ((tutte, 24, pieno(NERO), 4, 6), (colore, 20, pieno(NERO), 0, 0), (colore, 9, pieno('#fff'), 0, 0), (colore, 0, G.resize((W, H)), 0, 0), (bianche, 20, pieno(NERO), 0, 0), (bianche, 0, pieno('#fff'), 0, 0)): o.paste(c, (0, 0), ms(F, s, dx, dy))
+    o.resize((W // 2, H // 2), Image.LANCZOS).save(sys.argv[2])
+else:
+    scrivi = lambda f, t: open(f, 'w', encoding='utf8', newline='\n').write(t); scrivi('src/caricamento/nome.svg', svg); t = open('index.html', encoding='utf8').read()
+    for r, v in ((r'(<title>).*?(</title>)', titolo), (r'(<header class="logo">\s*<h1>).*?(</h1>)', corto), (r'(<p><b>)[^<]*(</b><span id="attesaT")', corto)): t, c = re.subn(r, lambda m: m[1] + v + m[2], t, count=1); assert c, r
+    scrivi('index.html', t); m = json.load(open('public/manifest.webmanifest', encoding='utf8')); m['name'], m['short_name'] = titolo, corto; scrivi('public/manifest.webmanifest', json.dumps(m, ensure_ascii=False, separators=(',', ':')) + '\n'); print(titolo)

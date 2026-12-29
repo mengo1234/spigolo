@@ -17,7 +17,7 @@ body:not(.aScuola) #casa::before { content: none }
 body:not(.aScuola) #casa { --tasto: clamp(50px, 9vh, 76px); --sotto: calc(max(3.6vh, 12px) + var(--giu)) }
 #casa .logo { top: auto; bottom: calc(var(--sotto) + var(--tasto) + max(2.6vh, 9px)) }
 /* il nome è un disegno nostro: strumenti/nome-gioco.py. Il testo resta per chi ascolta lo schermo */
-#casa .logo h1 { width: min(88vw, 80vh); aspect-ratio: 480 / 192; font-size: 0; background: url(./caricamento/nome.svg) center / contain no-repeat; filter: none; text-shadow: none }
+#casa .logo h1 { width: min(88vw, 80vh); aspect-ratio: 5 / 2; font-size: 0; background: url(./caricamento/nome.svg) center / contain no-repeat; filter: none; text-shadow: none }
 #casa .nastro { margin-top: 0; font-size: clamp(19px, min(6.2vh, 6.6vw), 58px); line-height: 1; letter-spacing: .22em; text-indent: .22em; color: var(--oro); white-space: nowrap }
 body:not(.aScuola) #casa .foglio { padding: 0 20px var(--sotto) }
 #casa #aperta { width: min(100%, 340px); min-height: 0; height: var(--tasto); margin: 0 auto; padding: 0; border: 0; border-image: none; border-radius: 0; box-shadow: none; background: var(--oro); clip-path: polygon(.5em 0, 100% 0, calc(100% - .5em) 100%, 0 100%); font-size: calc(var(--tasto) * .62); animation: none }
