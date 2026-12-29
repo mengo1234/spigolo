@@ -1,6 +1,8 @@
 // Chi prende un masso per aria, nella partita vera: massi veri della montagna, camera ferma di fianco (pari) e camera del gioco (dispari). Si aggiunge a prove/atterraggi-scene.js.
-const { D, M, passi, via, scatto, fuori } = SCENE, PRESE = { testa: 1.55, spalla: 1.1, gambe: 0.4, sopra: -0.3 }
+const { D, M, passi, via, scatto } = SCENE, PRESE = { testa: 1.55, spalla: 1.1, gambe: 0.4, sopra: -0.3 }
 let massi = null
+/** Una foto da un punto fermo del mondo; le quote partono dalla neve. */
+function fuori([x, z, su], [X, Z, SU]) { const s = __s.scena; s.c.position.set(x, Math.max(M().altezza(x, z), M().altezza(X, Z) - 1) + su, z); s.c.up.set(0, 1, 0); s.c.lookAt(X, M().altezza(X, Z) + SU, Z); s.c.updateMatrixWorld(); window.__scatta = true; s.disegna(); window.__scatta = false; return { foto: s.r.domElement.toDataURL('image/jpeg', 0.92) } }
 /** Massi grandi fuori pista, su un pendio, con la via libera a monte. */
 function trova() {
   if (massi) return massi; const m = M(), P = m.paesaggio, S = P.sagome, p = {}, visti = new Set(), L = []
