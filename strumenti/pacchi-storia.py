@@ -89,6 +89,9 @@ def main(*cartelle):
         if f.stem not in nomi:
             f.unlink()
     pimp.write_text(json.dumps(fatti, indent=0), encoding='utf8')
+    for p in NOMI:  # la prima frase delle «voci di paese» si prepara mentre ti avvicini (voce.js)
+        if k := F.get(p + '/Ehi, tu sei quello di Cesenatico, no?'):
+            indice['aperture'][p + '/voce'] = k[0][0]
     pi.write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding='utf8')
     pt.write_text(json.dumps(testi, ensure_ascii=False, indent=1), encoding='utf8')
     pc = QUI / 'CREDITI_AUDIO.md'
