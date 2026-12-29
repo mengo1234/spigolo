@@ -25,7 +25,12 @@
 - Furto: chi guida un'auto piccola tiene ginocchio e gomito dentro la portiera; passeggeri mai a meno di 2,9 m dal proprietario; se l'auto non può ripartire il proprietario telefona.
 - Nei tornanti (aggancio `furto-auto.patch`) chi è già sull'asfalto ci resta anche se il terreno è molto più sotto.
 - Pagina di prova: `prove/strada-studio.mjs` (strada da sola e furto con l'auto vera), sui Mac con `giro-mac.sh strade-studio dopo`. `prove/furto-studio.mjs` disegna il furto in Node.
-- **Visto nello studio**: strada stretta, prima versione, bocciata (neve come vetro, ghiaino a puntini). Le correzioni e il furto sulla strada non sono ancora stati visti. **Visto in partita**: niente di questo blocco.
+- Caduta: `guida-auto.js` dice alla caduta (cadere.js) dov'è l'auto (`gruppo.ostacoli`), così chi è buttato giù si ferma e si rialza a 40-60 cm dalla fiancata.
+- Portiera della due-volumi: un pezzo di lamiera restava attaccato alla scocca e sotto la porta aperta si vedeva un buco nero (`portiere-auto.js`, `taglia`).
+- Da seduti il ginocchio sta in su (`vesti`, e un argomento in più in fondo a `Posa.piede`, che senza non cambia niente).
+- La striscia semplice sotto l'argine bucava la neve in una riga scura: coperta (`argine-strada.js`, `quota`).
+- **Visto nello studio** (Mac, luce del gioco): strada larga e stretta da 10 m, 2 m e 50 cm; furto con chi viene tirato fuori, cade, sta appoggiato all'asfalto e si rialza, su due-volumi e berlina. **Visto in partita**: niente di questo blocco.
+- Restano: da mezzo metro i blocchi di neve sono più lisci della parete e la cresta ha qualche spigolo dritto; mentre ci si rialza le mani stanno qualche centimetro sopra l'asfalto; l'auto ferma a (312, -1360) non dà il comando, probabilmente perché ha un bambino a bordo: da controllare in partita.
 
 ## Quota dei piedi e delle ruote
 - `guida-auto.js`, `sopra()`: strada, lastre del marciapiede e manto dei parcheggi (+10 cm) in una sola funzione; misurata nel gioco sulle maglie disegnate (scena `quote`): su 23.412 punti di mezzeria l'errore tipico è 5 mm.
