@@ -11,13 +11,14 @@ import { Mezzi } from '../src/guidare.js'
 import { busto, corona, misure, scena, spalla, specchio, tempi } from '../src/furto-auto.js'
 import { fotogrammaAuto, vesti as siede } from '../src/guida-auto.js'
 import { vivo } from '../src/vivo.js'
+import { atletiPronti } from '../src/atleta.js'
+await atletiPronti.catch((e) => { if (!e.message.includes('BASE_URL')) throw e }) // il corpo del giocatore si carica solo nel browser
 if (!process.argv[2]) { // quattro processi indipendenti: stessi controlli, un quarto del tempo
   const { spawn } = await import('node:child_process'), esiti = await Promise.all(['30', '60', '120', 'resto', 'lavori'].map((n) => new Promise((r) => { const c = spawn(process.execPath, [process.argv[1], n]); let t = ''; c.stdout.on('data', (x) => (t += x)); c.stderr.on('data', (x) => (t += x)); c.on('close', (k) => { console.log(t.trim()); r(k) }) }))); process.exit(esiti.some(Boolean) ? 1 : 0)
 }
 const SOLO = process.argv[2], resto = SOLO === 'resto'
 let male = 0; const ok = (si, che, d = '') => { if (!si) male++; console.log(`${si ? 'ok ' : 'NO '} ${che}${d ? ' · ' + d : ''}`) }
 const finto = () => new Proxy(function () {}, { get: (t, n) => (n === Symbol.toPrimitive ? () => 10 : n === 'width' || n === 'height' ? 64 : n === 'dataset' ? {} : finto()), set: () => true, apply: () => finto() })
-await import('../src/sciatore.js') // prima del documento finto: cercherebbe caratteri e modelli
 globalThis.document = { createElement: () => finto(), body: { append() {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {} } }, head: { append() {} }, getElementById: () => null }
 const rete = globalThis.fetch; globalThis.fetch = async (f) => new Response(readFileSync('public' + String(f).replace(/^.*?(?=\/(corpi|persone|gente|modelli))/, ''))); try { await caricaCorpi() } finally { globalThis.fetch = rete }
 const buf = (n) => { const b = readFileSync((process.env.AUTO_DATI ?? 'public/auto') + '/' + n); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }, MM = JSON.parse(readFileSync((process.env.AUTO_DATI ?? 'public/auto') + '/macchine.json')), D = forme(JSON.parse(readFileSync((process.env.AUTO_DATI ?? 'public/auto') + '/abitacoli.json')), buf('abitacoli.bin')), bin = buf('macchine.bin'); let o = 0
