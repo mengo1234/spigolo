@@ -16,7 +16,7 @@ export function materiaChioma() {
       float qx = vUvp.x * 32., se = floor(qx), a = clamp((fract(qx) - .02) / .96, 0., .999), v = clamp((fract(vUvp.y * 16.) - .01) / .98, 0., 1.), cls = floor(se / 8.), nf = cls < .5 ? 5. : cls < 1.5 ? 12. : 34.;
       float fil = a * nf, id = floor(fil), r1 = caso_(vec2(id, se)), px = max(fwidth(fil), .001), dett = 1. - smoothstep(.5, 1.4, px), fv = max(fwidth(v), .004);
       float al = clamp((.66 + .34 * r1 - v) / fv + .5, 0., 1.), mez = .56 - .42 * smoothstep(.5, 1., v) * r1; al *= mix(min(1., 2. * mez), clamp((mez - abs(fract(fil) - .5)) / px + .5, 0., 1.), dett); if (al < .12) discard; diffuseColor.a = smoothstep(.12, .75, al);
-      vec3 fi = fibraCapelli(a, v, se, dett, 0., nf); diffuseColor.rgb *= fi.x * mix(.40, 1., smoothstep(0., .45, v)) * mix(1., .66 + .68 * r1, .3 + .7 * dett); gLu_ = smoothstep(.02, .35, v) * (.6 + .8 * r1);`)
+      vec3 fi = fibraCapelli(a, v, se, dett, 0., nf); diffuseColor.rgb *= fi.x * mix(.62, 1., smoothstep(0., .45, v)) * mix(1., .66 + .68 * r1, .3 + .7 * dett); gLu_ = smoothstep(.02, .35, v) * (.6 + .8 * r1);`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       #if NUM_DIR_LIGHTS > 0
       { vec3 V = normalize(vViewPosition), L = directionalLights[0].direction, H = normalize(L + V), T = normalize(vTan + normal * fi.y * .18); float t1 = dot(T, H), t2 = dot(normalize(T - normal * .16), H), om = clamp(dot(reflectedLight.directDiffuse, vec3(.33)) / max(1e-4, dot(diffuseColor.rgb * directionalLights[0].color, vec3(.33)) * RECIPROCAL_PI), 0., 1.);
