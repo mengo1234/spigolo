@@ -8,16 +8,17 @@ import { Ray, Box3, Vector3 } from 'three'
 // fra i due caricamenti. Anche i riferimenti interni usano la stessa versione.
 const hook = registerHooks({load(url, ctx, next) {
   const m = next(url, ctx)
-  if (!/\/(folla|bacino-sagome|pantaloni-sagome|fianco-leggero)\.js\?(prima|ora)$/.test(url)) return m
+  if (!/\/(folla|bacino-sagome|pantaloni-sagome|fianco-leggero)\.js\?(prima|inizio|ora)$/.test(url)) return m
   const { pathname, search } = new URL(url)
   const file = pathname.split('/').pop()
-  let source = search === '?prima' && file === 'bacino-sagome.js'
-    ? execFileSync('git',['show','9851413d:src/'+file],{encoding:'utf8'}) : m.source.toString()
+  let source = search !== '?ora' && file === 'bacino-sagome.js'
+    ? execFileSync('git',['show',(search==='?prima'?'9851413d':'8c3e85d3')+':src/'+file],{encoding:'utf8'}) : m.source.toString()
   source = source.replace(/(\.\/(?:bacino-sagome|pantaloni-sagome|fianco-leggero)\.js)'/g,"$1"+search+"'")
   if (file === 'folla.js') source += '\nexport { costruisci, lineaBusto }'
   return {...m, source}
 }})
 const prima = await import('../src/folla.js?prima')
+const inizio = await import('../src/folla.js?inizio')
 const ora = await import('../src/folla.js?ora')
 hook.deregister()
 
@@ -30,6 +31,20 @@ for (const n of [2,0,6,8]) for (const ferma of [false,true]) {
   for (const [k,m] of mosse(!!C.tavola,ferma).entries()) {
     const J = giunti(m), a = prima.lineaBusto(giunti(m),C), b = ora.lineaBusto(J,C)
     const curva = !ferma && !C.tavola && [1,2,15,16].includes(k)
+    const raccolta = !C.tavola && (ferma ? [1,8,14] : [0,3]).includes(k)
+    if (curva || raccolta) {
+      const riferimento = inizio.lineaBusto(giunti(m),C)
+      const u = Math.PI/18
+      const larghezza = (l,t) => l.punto(t,-u).distanceTo(l.punto(t,Math.PI+u))*1000
+      const riduzione = t => larghezza(riferimento,t)-larghezza(b,t)
+      if(n===2 && !ferma) console.log('Fianco',k,...[0,.085,.2].map(t=>riduzione(t).toFixed(2)))
+      assert(riduzione(.085)>10 && riduzione(.085)<32)
+      assert(riduzione(0)>=-1e-6 && riduzione(0)<18)
+      for (const t of [.32,.45]) for (const u of [0,Math.PI])
+        assert.equal(a.punto(t,u).distanceTo(b.punto(t,u)),0)
+      assert(larghezza(b,.085)-larghezza(b,0)<larghezza(riferimento,.085)-larghezza(riferimento,0))
+      if (raccolta) continue
+    }
     if (!curva) {
       for (const t of [0,.085,.2]) for (let j=0;j<18;j++) {
         const u = j*Math.PI/9-Math.PI/2
