@@ -1,3 +1,4 @@
+import { SOPRA_COSCE } from './giacca-cosce.js'
 import { gomitoSegue, portata, ricorda } from './gomito.js'
 import { FORMA } from './gamba-viva.js'
 import { sopraNeve } from './contatto-arto.js'
@@ -138,11 +139,6 @@ export class Atleta {
 vD=disegno; vPezza=paramento; vNr=normal; transformed+=normal*piega(disegno.xyz,disegno.w);
 if(uNeve.x+uNeve.y>.003){ float c=coperta(disegno,normal,.5,mis,mis2); transformed+=normal*c*c*(.003+.011*uNeveG.y)*(.55+.45*sin(disegno.x*61.+disegno.y*47.)*sin(disegno.z*53.-disegno.y*71.)); } // la neve fa spessore
 if(disegno.w<.5){ float giu=1.-smoothstep(.0,.11,disegno.y-uFondo.z); transformed.y+=giu*mix(-.017,.005,smoothstep(-.05,.07,disegno.z-uFondo.x)); } // dietro scende sul tallone, davanti si appoggia sui ganci
-if(disegno.w>.5 && disegno.w<1.5){ // coscia che sale: il davanti del bordo le passa sopra, come fa il tessuto vero
-  float basso=(1.-smoothstep(mis.x+.02,mis.x+.27,disegno.y))*smoothstep(-.02,.09,disegno.z)*(1.-smoothstep(mis.w-.03,mis.w+.01,abs(disegno.x)));
-  float su=basso*mix(uFletti.y,uFletti.x,smoothstep(-.07,.07,disegno.x));
-  transformed+=vec3(0.,.036,.102)*su;
-}
 // e la vita dei pantaloni, nascosta sotto la giacca, rientra invece di sbucarle dal davanti
 if(disegno.w<.5) transformed.z-=.05*max(uFletti.x,uFletti.y)*smoothstep(mis.x-.025,mis.x+.03,disegno.y)*smoothstep(-.02,.06,disegno.z);
 if(disegno.w>.5 && disegno.w<1.5){ // il fondo della giacca pende: resta indietro quando il corpo cambia inclinazione
@@ -154,13 +150,9 @@ if(uVento.x>0. && disegno.w<1.5){
     : dietro*smoothstep(mis2.y+.14,mis2.y+.24,disegno.y)*(1.-smoothstep(mis2.x+.02,mis2.x+.2,disegno.y));
   float schiena=disegno.w>.5 ? dietro*smoothstep(mis.x+.08,mis.x+.24,disegno.y)*(1.-smoothstep(mis.y-.16,mis.y-.02,disegno.y))*(1.-smoothstep(mis.w-.07,mis.w,abs(disegno.x))) : 0.;
   transformed+=normal*uVento.x*(.018*molle*onda+schiena*(.012+.008*onda));
-}`).replace('// giacca', `
-// la giacca sta sopra le cosce, sempre: dove una coscia la bucherebbe, la stoffa le si appoggia
-if(disegno.w>.5 && disegno.w<1.5){
-  float quanto=smoothstep(.0,.055,disegno.z)*(1.-smoothstep(mis.x+.24,mis.x+.42,disegno.y))*(1.-smoothstep(mis.w-.05,mis.w-.01,abs(disegno.x)));
-  if(quanto>0.) for(int i=0;i<2;i++){ vec3 a=uCosce[i*2], ab=uCosce[i*2+1]-a, d=transformed-a; float q2=dot(ab,ab), t=clamp(dot(d,ab)/q2,.0,1.), R=mix(.118,.102,t)+.3*max(0.,disegno.y-mis.x)*(1.-smoothstep(.1,.3,disegno.y-mis.x)); vec3 r=d-ab*t;
-    vec3 su=vec3(0.,.8,.6); su=normalize(su-ab*dot(su,ab)/q2); float s=dot(r,su), c=length(r-su*s)/R; // quanto manca, salendo, per uscire dalla coscia
-    transformed+=su*clamp(R*sqrt(max(0.,1.-c*c*.8))-s,0.,.24)*(1.-smoothstep(.72,1.12,c))*quanto*smoothstep(.12,.5,mix(uFletti.y,uFletti.x,float(1-i))); }
+}`).replace('#include <skinning_pars_vertex>', '#include <skinning_pars_vertex>\n' + SOPRA_COSCE).replace('// giacca', `
+// la giacca sta sopra le cosce, sempre: src/giacca-cosce.js
+if(disegno.w>.5 && disegno.w<1.5){ vec4 stesa=sopraCosce(riposo_,transformed,mis.w,0.); if(stesa.w>0.) vNormal=normalize(mix(vNormal,normalMatrix*stesa.xyz,.85*stesa.w)); 
 }`)
       q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>
 uniform vec3 cG,cS,cP,cL; uniform float uManica; varying float vRil; uniform vec4 tinta,mis; uniform vec2 mis2; uniform float scelta; uniform sampler2D scritta; uniform float uPassoStampa; uniform float uBrina; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; varying vec4 vD; varying vec3 vNr; varying vec2 vPezza;${PIEGHE}${COPERTA}
