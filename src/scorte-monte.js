@@ -69,7 +69,7 @@ export function postiScorte(M,X) {
 
 // La cassa non lascia mai a mani vuote e non rivende l'arma in uso.
 export function sorteggia(inMano, caso = Math.random()) {
-  const scelta = Object.keys(ARMI).filter(k=>k!==inMano)
+  const scelta = Object.keys(ARMI).filter(k=>k!==inMano && !ARMI[k].provvisoria)
   return scelta[Math.min(scelta.length-1,Math.floor(caso*scelta.length))]
 }
 
