@@ -1,7 +1,8 @@
 // node prove/indice-neve.mjs
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
-import { indiceNeve } from '../src/indice-neve.js'
+import { indiceNeve, magliaNeve } from '../src/indice-neve.js'
+import { primaNeve62 } from './neve62.js'
 
 // Il percorso di tassello() in aperto.js prima della tabella comune.
 function prima(n) {
@@ -19,9 +20,29 @@ function prima(n) {
   return new THREE.BufferGeometry().setIndex(idx).index
 }
 
+// Modello FIFO teorico di riuso dei vertici, distinto dai tempi effettivi.
+function recherches(I, taille) {
+  const age = new Int32Array(I.length).fill(-taille)
+  let charge = 0
+  for (const k of I) if (age[k] <= charge - taille) age[k] = ++charge
+  return charge
+}
 for (const n of [8, 16, 32, 64, 128, 256]) {
   const rif = prima(n), a = indiceNeve(n), b = indiceNeve(n)
-  assert.deepEqual(a.array, rif.array)
+  assert.deepEqual(magliaNeve(n, false), rif.array)
+  const I = a.array, visti = new Set()
+  for (let j = 0; j < n * n * 6; j += 6) {
+    const k = I[j], p = k - Math.floor(k / (n + 1))
+    visti.add(p)
+    for (let u = 0; u < 6; u++) assert.equal(I[j + u], rif.array[p * 6 + u])
+  }
+  assert.equal(visti.size, n * n)
+  assert.deepEqual(I.subarray(n * n * 6), rif.array.subarray(n * n * 6))
+  if (n >= 32) for (const t of [16, 24, 32]) {
+    const x = recherches(rif.array, t), y = recherches(I, t)
+    console.log(n, 'FIFO', t, x, '→', y)
+    assert.ok(y < x * .8)
+  }
   assert.notEqual(a, b)
   assert.equal(a.array, b.array)
   const g = new THREE.BufferGeometry().setIndex(a)
@@ -42,3 +63,22 @@ function mediana(crea) {
   return t.sort((a,b) => a-b)[5].toFixed(4)
 }
 console.log('Solo indice 128, Node, ms CPU per tassello, prima e dopo', mediana(prima), mediana(indiceNeve))
+
+const ap = { gruppoNeve: new THREE.Group() }
+function tassello() {
+  const o = new THREE.Mesh(new THREE.BufferGeometry().setIndex(indiceNeve(32)))
+  o.userData.n = 32
+  ap.gruppoNeve.add(o)
+  return o.geometry.index
+}
+const i = tassello()
+assert.equal(primaNeve62(ap, true), 1)
+const j = tassello()
+assert.deepEqual(i.array, prima(32).array)
+assert.equal(i.array, j.array)
+assert.equal(primaNeve62(ap, false), 2)
+const k = tassello()
+assert.deepEqual(i.array, k.array)
+assert.deepEqual(j.array, k.array)
+assert.equal(primaNeve62(ap, true), 3)
+assert.deepEqual(k.array, prima(32).array)
