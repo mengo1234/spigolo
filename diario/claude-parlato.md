@@ -202,3 +202,8 @@ Visto in partita (giro Mac 52558804936): ognuno ha la sua faccia, Thea, Greta e 
 - palpebre rosa: `strumenti/volti-nuovi/palpebre.py`.
 
 Le correzioni sono provate coi conti e il sorriso in Blender: **in partita vanno ancora viste**.
+
+### Da fare quando mascherine e teste nuove stanno insieme (accordo col ramo `claude/spigolo-mascherine`)
+- In `corpo-attore.js`, `testa()`, subito dopo `N.calza`: `calzaSciatore(this.a.s, N.maglie.find((m) => m.name === 'pelle'))` da `mascherine.js`. La mette chi arriva secondo su main.
+- `N.calza` misura tutto quello che sta sulla testa: una mascherina sugli occhi non deve entrare in `punti`, se no il berretto si allarga per lei. Quella sul berretto invece deve allargarsi con lui (Volpe).
+- Cambiate le teste della gente: `node strumenti/cuoci-pelle.mjs`, poi `node prove/mascherine-misure.mjs`.
