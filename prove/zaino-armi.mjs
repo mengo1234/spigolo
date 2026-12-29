@@ -35,7 +35,7 @@ const u={x:.8,z:0,tipo:'sci',f:{}}
 C.carabinieri.caccia.unita.push(u);assert.equal(disarmo(q),null)
 u.terra=true;await disarmo(q).fai();assert.equal(A.zaino.length,4)
 assert.equal(A.arma.id,'pistola');assert.notEqual(A.arma,prima)
-assert.equal(A.arma.colpi,9);assert.equal(prima.colpi,3)
+assert.equal(A.arma.colpi,ARMI.pistola.colpi);assert.equal(prima.colpi,3)
 const s={S:{R:{extra:{azione:C}}},box:{querySelector:()=>({})},bSi:{firstElementChild:{}},G:new Group(),voci:elencoArmi(A),i:2}
 assert(mostraArma(s,s.voci[2],ARMI));assert.equal(s.anteprima.children.length,1)
 A.arma.colpi=0;A.esaurita();assert.equal(A.arma,a);assert.equal(A.zaino.length,3)

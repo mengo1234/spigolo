@@ -58,7 +58,7 @@ export function vestePistola(arma, militare, fiamma) {
     d={ materiali:[], militare, fiamma }
     dotazioni.set(arma,d)
     arma.userData.pronto.then(()=>{
-      for(const o of arma.children) if(o.name==='brunito'||o.name==='polimero') d.materiali.push([o,o.material])
+      arma.traverse(o=>{ if(o.name==='brunito'||o.name==='polimero') d.materiali.push([o,o.material]) }) // anche il carrello, che ora è un pezzo a parte
       const lod=new T.LOD()
       d.luce=(luci[+d.militare] ??= lampada(d.militare)).clone()
       lod.addLevel(d.luce,0); lod.addLevel(new T.Group(),9,.1)

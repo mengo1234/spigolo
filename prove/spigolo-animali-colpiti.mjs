@@ -5,7 +5,7 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 const fase = process.argv[2] === 'prima' ? 'prima' : 'dopo', dove = process.env.USCITE ?? 'prove/uscite/animali-colpiti', casi = (process.env.CASI ?? 'cervo,lepre,gracchio').split(','); mkdirSync(dove, { recursive: true })
-let male = 0; const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
+let male = 0; const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--no-sandbox'] })
 try {
   const p = await b.newPage(), errori = []; p.on('pageerror', (e) => errori.push(e.stack.slice(0, 500))); p.on('console', (m) => { if (/GL_INVALID|shader error|VALIDATE|ERROR:|carne/i.test(m.text())) errori.push(m.text().slice(0, 900)) })
   await p.evaluateOnNewDocument(() => { let s = 127; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; window.semina = (k) => { s = k } })
@@ -32,7 +32,7 @@ try {
         az.travolto(az.S, 'animale', q, { x: m.x, y: m.y, z: m.z, vx: dir.x * 2.2 * forza, vy: 0.6 * forza, vz: dir.z * 2.2 * forza, come: 'sparo', rosa: a.pallini > 1, forza, parte: 'busto', quota: 0.6, dir, dist: dist[j] })
         const scatta = (f, vicino) => {
           let c = vicino ? null : new T.Vector3(q.x, uccello ? 1.2 : h * 0.75, q.z); if (vicino) { c = new T.Vector3(P[6], P[7], P[8]).lerp(new T.Vector3(P[0], P[1], P[2]), 0.4); if (q.ferite?.n) c.copy(A.ferite.p) } const d = vicino ? (uccello ? 0.9 : 0.35 + h * 1.1) : uccello ? 2.6 : 1.4 + h * 3.2
-          const verso = vicino && q.ferite?.apre ? q.ferite.apre.d.clone().setY(Math.max(0.45, q.ferite.apre.d.y)).normalize() : new T.Vector3(vicino ? 0.8 : 0.35, vicino ? 0.75 : 0.28, vicino ? 0.45 : 1).normalize(); cam.position.copy(c).addScaledVector(verso, d); cam.position.y = Math.max(0.08, cam.position.y); cam.lookAt(c); cam.updateMatrixWorld(); sole.position.set(c.x + 5, c.y + 7, c.z + 5); sole.target.position.copy(c); sole.target.updateMatrixWorld()
+          const fuori = c.clone().sub(new T.Vector3((P[0] + P[6]) / 2, (P[1] + P[7]) / 2, (P[2] + P[8]) / 2)).setY(0), verso = vicino && q.ferite?.apre ? q.ferite.apre.d.clone().setY(Math.max(0.3, q.ferite.apre.d.y)).normalize() : vicino && q.ferite?.n && !uccello && fuori.length() > 0.02 ? fuori.normalize().setY(q.vivo ? 0.35 : 0.9).normalize() : new T.Vector3(vicino ? 0.8 : 0.35, vicino ? 0.75 : 0.28, vicino ? 0.45 : 1).normalize(); cam.position.copy(c).addScaledVector(verso, d); cam.position.y = Math.max(0.08, cam.position.y); cam.lookAt(c); cam.updateMatrixWorld(); sole.position.set(c.x + 5, c.y + 7, c.z + 5); sole.target.position.copy(c); sole.target.updateMatrixWorld()
           for (let k = 0; k < 2; k++) A.disegna(cam, A.t, null); A.mosso = true; r.render(scena, cam); const x = fogli[f].getContext('2d'); x.drawImage(r.domElement, j * W, i * H); x.fillStyle = '#132c40c0'; x.fillRect(j * W, i * H, 170, 24); x.fillStyle = '#fff'; x.font = '600 15px sans-serif'; x.fillText(`${armi[i]} da ${dist[j]} m`, j * W + 8, i * H + 17)
         }
         A.mosso = true; for (let k = 0; k < 4; k++) passo(1 / 60); scatta(0, false); for (let k = 0; k < (q.vivo ? 190 : 420); k++) { A.mosso = true; passo(1 / 60) } scatta(1, true); note.push(`${armi[i]} ${dist[j]}: ${q.vivo ? 'scappa' : 'giù'}${q.ferite ? `, ${q.ferite.n} segni${q.ferite.apre ? ', aperto (' + (q.ferite.apre.ventre ? 'ventre' : 'torace') + ')' : ''}` : ''}`)
@@ -45,5 +45,5 @@ try {
   if (errori.length) { console.log('ERRORI', [...new Set(errori)].slice(0, 5).join('\n')); if (fase === 'dopo') male++ }
 } finally { await b.close() }
 // Sui Mac, sul ramo, seguono gli animali e i colpi nel gioco vero
-if (process.env.GITHUB_ACTIONS && fase === 'dopo') for (const a of [['animali', dove], ['colpi', dove, 'animale']]) { const r = spawnSync(process.execPath, [`prove/${a[0]}.mjs`, ...a.slice(1)], { stdio: 'inherit', timeout: 14 * 60e3 }); console.log(a[0], 'esito', r.status, r.signal ?? ''); if (r.status) male++ }
+if (process.env.GITHUB_ACTIONS && !process.env.SOLO_STUDIO && fase === 'dopo') for (const a of [['animali', dove], ['colpi', dove, 'animale']]) { const r = spawnSync(process.execPath, [`prove/${a[0]}.mjs`, ...a.slice(1)], { stdio: 'inherit', timeout: 14 * 60e3 }); console.log(a[0], 'esito', r.status, r.signal ?? ''); if (r.status) male++ }
 process.exit(male ? 1 : 0)
