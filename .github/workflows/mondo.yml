@@ -1,0 +1,95 @@
+name: Polsi e guanti in curva
+run-name: Sciatrice 43 su Mac distinti
+on:
+  push:
+    branches: ['codex/mondo-mac-presa43-*']
+    paths: [prove/mondo-mac.txt]
+permissions:
+  contents: read
+env:
+  PORTA: 5410
+  POLSI_NPC: "1"
+  ANGOLO: metal
+  CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+  LIVELLO: ultra
+  SU: spento
+jobs:
+  riferimento:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/checkout@v4
+        with:
+          ref: dcc095d26715d8a317dc2e589499c7770a27216c
+          path: originale
+          persist-credentials: false
+      - shell: bash
+        run: |
+          npm ci --no-audit --no-fund
+          node prove/mondo-turchese.mjs
+          cmp package-lock.json originale/package-lock.json
+          ln -s "$PWD/node_modules" originale/node_modules
+          (cd originale && exec node node_modules/vite/bin/vite.js) &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5410/ >/dev/null
+          bash prove/mondo-foto-turchese.sh prima
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: riferimento-43
+          path: prove/uscite/mondo/
+          retention-days: 1
+          compression-level: 0
+  confronto:
+    needs: riferimento
+    runs-on: macos-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tema: [guanti, piantata]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.tema == 'guanti' && 'fd38a308c6525c28f09b838d1ff12cebc77c8ea6' || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: riferimento-43
+          path: prove/uscite/mondo
+      - shell: bash
+        env:
+          TEMA: ${{ matrix.tema }}
+        run: |
+          npm ci --no-audit --no-fund
+          if [[ "$TEMA" == guanti ]]; then
+            node prove/mondo-guanto43.mjs
+          else
+            export VERIFICA_PIANTATA=1
+          fi
+          node node_modules/vite/bin/vite.js &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5410/ >/dev/null
+          bash prove/mondo-foto-turchese.sh dopo
+          if [[ "$TEMA" == piantata ]]; then
+            node prove/mondo-stacco.mjs | tee prove/uscite/mondo/stacco.log
+          fi
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mondo-${{ github.run_id }}-${{ matrix.tema }}
+          path: |
+            prove/uscite/mondo
+            !prove/uscite/mondo/sequenze/**
+          if-no-files-found: warn
