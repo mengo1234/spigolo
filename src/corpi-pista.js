@@ -37,6 +37,7 @@ import { geometriaBastone } from './attacchi.js'
 import { SCI } from './attrezzi-grafiche.js'
 import { laccioAppeso, laccioGente } from './laccio-gente.js'
 import { casco, occhiali } from './caschi.js'
+import { calzaGente, lana, premi, taglia } from './mascherine.js'
 import { Carne } from './ferite-ossa.js'
 import { mosseSpavento, mosseSpaventoTavola } from './figure-azione.js'
 import { smorfia, vivacizza } from './scontro-conti.js'
@@ -149,9 +150,10 @@ function inTesta(P, C) {
   if (C.berretto) return { occhiali: C.maschera === 'su' ? { tipo: C.occhiali, colori: col, dove } : { tipo: 'sportivi', colori: { telaio: '#15171a' }, nudo: true } }
   return { casco: { tipo: C.casco, colori: { base, riga, terzo: css(hex(P, 'casco', 3)), mento: [0, -0.148, -0.058], seme: P.corpo * 7 + P.posa, ...(C.casco === 'visiera' && { lente }) } }, occhiali: C.casco === 'visiera' ? null : { tipo: C.occhiali, colori: col, dove } }
 }
-function testa(P, C, fine) {
-  const G = new THREE.Group(), { casco: c, occhiali: o } = inTesta(P, C)
-  if (C.berretto) { G.add(cappello(C.berretto === 'pompon' ? (P.posa % 2 ? 'trecce' : 'pompon') : P.posa % 2 ? 'morbido' : 'marinaio', { base: css(hex(P, 'berretto')), secondo: css(hex(P, 'berretto', 1)), terzo: css(hex(P, 'berretto', 2)), seme: P.posa + 1 }, fine)); G.add(occhiali(o.tipo, o.colori, fine, o.nudo ? { casco: null } : { casco: 'monte', dove: 'casco' })) } else { G.add(casco(c.tipo, c.colori, fine)); if (o) G.add(occhiali(o.tipo, o.colori, fine, { casco: c.tipo, dove: o.dove })) }
+function testa(P, C, fine, spec, capo) {
+  const G = new THREE.Group(), { casco: c, occhiali: o } = inTesta(P, C), misura = taglia(capo[1], C.bimbo)
+  if (C.berretto) { const tipo = C.berretto === 'pompon' ? (P.posa % 2 ? 'trecce' : 'pompon') : P.posa % 2 ? 'morbido' : 'marinaio', B = cappello(tipo, { base: css(hex(P, 'berretto')), secondo: css(hex(P, 'berretto', 1)), terzo: css(hex(P, 'berretto', 2)), seme: P.posa + 1 }, fine), M = occhiali(o.tipo, o.colori, fine, o.nudo ? { casco: null } : { lana: lana(tipo, P.posa + 1), dove: 'casco', misura }); G.add(premi(B, M), M) } else { G.add(casco(c.tipo, c.colori, fine)); if (o) G.add(occhiali(o.tipo, o.colori, fine, { casco: c.tipo, dove: o.dove, misura })) }
+  calzaGente(G, spec, capo)
   G.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.condivisa = true } }); return G
 }
 /** I calzoni delle feste hanno il cavallo a mezza coscia: per sciare sale di una spanna, e le gambe si vedono. */
@@ -317,7 +319,7 @@ export class CorpiPista {
     const via = () => this.chiuso || this.pronti.get(n) !== o, maglia = async (l) => { if (!l) await K.carica(spec); const f = cuciFuori([{ ...spec, riga }], l); let r, t0 = performance.now(); while (!(r = f.next()).done) if (r.value?.then) { await r.value; if (!l && via()) return; t0 = performance.now() } else if (performance.now() - t0 > (l ? this.ritmo : this.urgente === o ? Math.max(5, Q.ms) : Q.ms)) { do await respiro(); while (!l && (this.urgente ? this.urgente !== o : this.fretta && this.lavoro)); if (!l && via()) return; t0 = performance.now() } if (!l && via()) return r.value.dispose(); cavallo(r.value); if (l === 1 && !C.tavola) imbottisciPresa(r.value,o.P); const m = o.maglie[l] = mia(ombraCorta(new THREE.Mesh(colletto(r.value, spec.forma, l), S.mat.m))); m.customDepthMaterial = S.mat.d; m.castShadow = m.receiveShadow = true; await respiro() }; await maglia(1)
     const copie = (forme, quante) => { const m = mia(new THREE.InstancedMesh(forme[0], materiaGente(), quante)); m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.forme = forme; o.ferri.push(m); return m }
     if (C.tavola) o.tavola = copie(A.assi, 1); else { o.sci = copie(A.assi, 2); o.perso = A.perso; o.aste = copie(A.aste, 2); o.lacci = copie(A.lacci, 2) } await respiro()
-    for (const f of Q.caschi) { const T = testa(P, C, f); T.scale.setScalar(o.capo[1] * spec.scala); if (C.berretto) { const t = calzaLana(spec.forma, K, o.capo[0]), k = o.capo[1], h = T.children[0]; h.scale.set(t.x / k, t.y / k, t.z / k); h.position.z = -t.dz / k } /* la lana segue il cranio, gli occhiali restano sul naso */ T.visible = false; o.g.add(T); o.teste.push(T); await respiro() }
+    for (const f of Q.caschi) { const T = testa(P, C, f, spec, o.capo); T.scale.setScalar(o.capo[1] * spec.scala); if (C.berretto) { const t = calzaLana(spec.forma, K, o.capo[0]), k = o.capo[1], su = T.children.filter((h) => !h.userData.impronta?.punto); for (const h of su) { h.scale.set(t.x / k, t.y / k, t.z / k); h.position.z = -t.dz / k } } /* la lana segue il cranio e la mascherina alzata va con lei; quella sugli occhi resta sul naso */ T.visible = false; o.g.add(T); o.teste.push(T); await respiro() }
     if (C.zaino) { o.schiena = misuraSchiena(spec.forma); o.zaini = []; for (const f of Q.caschi) { const [g, m] = zaino(P, C, f); const M = mia(new THREE.Mesh(g, m)); M.castShadow = M.receiveShadow = true; o.zaini.push(M); await respiro() } }
     o.carne = new Carne(riga, () => o.maglie[1]); o.g.visible = false; if (this.chiuso) return this.libera(o); this.pronti.set(n, o); o.rifinisci = () => (o.finendo ??= via() || o.maglie[0] ? Promise.resolve() : maglia(0).catch((e) => console.warn('[corpi in pista]', e))); if (Q.fine) this.fini = (this.fini ?? Promise.resolve()).then(() => o.rifinisci()) // si fa vedere subito con la maglia media; quella da vicino si cuce con comodo, senza tenere in fila chi è appena caduto
   }

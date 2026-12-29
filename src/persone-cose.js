@@ -4,7 +4,8 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { soloPiene } from './istanze-piene.js'
 import { serieNelCampo } from './fuori-dal-campo.js'
-import { ARANCIO, casco, occhiali } from './caschi.js'
+import { ARANCIO, casco, impronta, occhiali } from './caschi.js'
+import { Calzate, lana as superficie, pelleDi, premi, testaDi } from './mascherine.js'
 import { copricapo } from './copricapi.js'
 import { cappello } from './berretti.js'
 import { zainoFermo, COLORI_ZAINI } from './zaini.js'
@@ -41,11 +42,17 @@ const ansa = (R, r, x, y) => new THREE.TorusGeometry(R, r, 6, 14, PI * 1.05).rot
 /** Caschi, mascherine e occhiali sono quelli di src/caschi.js, girati verso +z e portati sulla testa della gente (la differenza fra le due è 4 mm). */
 const testa = (...gruppi) => gruppi.flatMap((G) => { const l = []; G.traverse((o) => { if (o.isMesh) l.push([o.geometry.clone().rotateY(PI).translate(0, .004, -.004), o.material, 0, true]) }); return l })
 /** Il collo qui è nudo: il cinturino si chiude sotto il mento. */
-const vestito = (tipo, colori, o, co, dove = 'occhi') => Object.assign((d) => testa(casco(tipo, { mento: [0, -.148, -.058], ...colori }, d), occhiali(o, co, d, { casco: tipo, dove })), { capo: { casco: { tipo, colori }, occhiali: { tipo: o, colori: co, dove } } }) // capo: le stesse cose a parole, per chi le porta via (refurtiva.js)
+const vestito = (tipo, colori, o, co, dove = 'occhi', misura = 'media') => Object.assign((d) => testa(casco(tipo, { mento: [0, -.148, -.058], ...colori }, d), occhiali(o, co, d, { casco: tipo, dove, misura })), { calza: () => dove === 'occhi' ? impronta(o, { casco: tipo, misura }) : null, capo: { casco: { tipo, colori }, occhiali: { tipo: o, colori: co, dove } } }) // capo: le stesse cose a parole, per chi le porta via (refurtiva.js)
 /** Quello che alle feste si infila sopra il casco (src/copricapi.js): corna, pompon, punte. La corona pesa troppo per una folla. */
-const buffo = (sopra, ...q) => { const V = vestito(...q); return Object.assign((d) => [...V(d), ...testa(copricapo(sopra, d + 1))], { capo: V.capo }) }
+const buffo = (sopra, ...q) => { const V = vestito(...q); return Object.assign((d) => [...V(d), ...testa(copricapo(sopra, d + 1))], { calza: V.calza, capo: V.capo }) }
 /** Berretti e fasce di src/berretti.js: qui si scelgono solo i colori. */
 const maglia = (tipo, base, secondo, terzo, seme = 1) => (d) => testa(cappello(tipo, { base, secondo, terzo, seme }, d))
+/** Le mascherine alzate sui berretti: una per ogni berretto di lana, col modello e i colori suoi. 'mascherina3' va sopra 'berretto3m', che è lo stesso berretto schiacciato lì sotto. */
+const SU = [
+  ['sfera', 'media', { fascia: '#f0ede4', scritta: '#16191e', filo: '#c9602a' }], ['cilindro', 'piccola', { fascia: '#5b3a2a', filo: '#d9b45a', lente: ARANCIO }], ['aperta', 'larga', { fascia: '#1b1f25', filo: '#2aa7c9' }], ['calamita', 'media', { telaio: '#eef1f4', fascia: '#b3262e', filo: '#f0ede4' }], ['gara', 'media', { fascia: '#17191d', filo: '#8fcf2a' }],
+  ['sopra', 'larga', { fascia: '#2d342b', filo: '#e08a2c' }], ['sfera', 'larga', { telaio: '#eef1f4', fascia: '#16191e', filo: '#e0721a', lente: { colori: ['#a8641a', '#e0a52c', '#ffe08a'] } }], ['cilindro', 'media', { fascia: '#12806a', filo: '#f2b90f' }], ['aperta', 'media', { fascia: '#7b2d8e', filo: '#eef1f4' }], ['calamita', 'piccola', { fascia: '#1c4f9c', filo: '#eef1f4', lente: { colori: ['#1565ff', '#23c4ff', '#b46bff'] } }],
+]
+const alzata = (n, d) => { const [tipo, , , , seme = 1] = LANE['berretto' + n], [o, misura, c] = SU[n % SU.length]; return occhiali(o, c, d, { lana: superficie(tipo, seme), dove: 'casco', misura }) }
 const lana = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .97, side: THREE.DoubleSide })
 const stoffaGiacca = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, side: THREE.DoubleSide })
 const lucido = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .26, metalness: .08, side: THREE.DoubleSide })
@@ -117,18 +124,19 @@ export const ADDOSSO = {
   zaino0: zaino('cresta', 'bosco'), zaino1: zaino('lampo', 'ghiaccio'), zaino2: zaino('vetta', 'sole'), zaino3: zaino('rullo', 'notte'),
   casco0: vestito('monte', { base: '#eef1f4', riga: '#c8232a', terzo: '#3b4653', finitura: 'lucida', adesivi: 1, seme: 3 }, 'cilindro', { fascia: '#17191d', filo: '#c8232a' }),
   casco1: vestito('parco', { base: '#23272e', riga: '#2fae9a', terzo: '#5d646e', finitura: 'opaca', grafica: 'schizzi', adesivi: 3, seme: 5 }, 'calamita', { fascia: '#17191d', filo: '#2fae9a' }, 'casco'),
-  casco2: vestito('bosco', { base: '#1c4f8f', riga: '#eef1f4', terzo: '#8fb8dd', finitura: 'opaca', seme: 9 }, 'sfera', { fascia: '#f1f3f5', scritta: '#16191e', filo: '#1c4f8f' }),
+  casco2: vestito('bosco', { base: '#1c4f8f', riga: '#eef1f4', terzo: '#8fb8dd', finitura: 'opaca', seme: 9 }, 'sfera', { fascia: '#f1f3f5', scritta: '#16191e', filo: '#1c4f8f' }, 'occhi', 'larga'),
   casco3: vestito('monte', { base: '#8f1f2c', riga: '#f0ede4', terzo: '#3a0c12', finitura: 'lucida', grafica: 'fascia', usura: .8, seme: 11 }, 'cilindro', { fascia: '#f0ede4', scritta: '#16191e', filo: '#8f1f2c' }, 'casco'),
   casco4: vestito('bosco', { base: '#5d6b58', riga: '#e08a2c', terzo: '#2d342b', finitura: 'opaca', adesivi: 2, seme: 14 }, 'aperta', { fascia: '#1b1f25', filo: '#e08a2c' }, 'casco'),
   casco7: vestito('jet', { base: '#eef0f2', riga: '#c8232a', seme: 31 }, 'cilindro', { telaio: '#c8232a', filo: '#c8232a', lente: ARANCIO }),
   casco8: vestito('jet', { base: '#23272e', riga: '#3fb7a4', finitura: 'opaca', seme: 33 }, 'cilindro', { telaio: '#3fb7a4', filo: '#3fb7a4', lente: ARANCIO }, 'casco'),
   casco9: buffo('stambecco', 'monte', { base: '#2f3a34', riga: '#e0a23c', terzo: '#7c8b6a', finitura: 'opaca', adesivi: 3, seme: 41 }, 'cilindro', { filo: '#e0a23c' }),
-  casco10: buffo('pompon', 'monte', { base: '#c1121f', riga: '#f4f6f8', finitura: 'lucida', seme: 43 }, 'sfera', { fascia: '#f1f3f5', scritta: '#16191e', filo: '#c1121f' }),
+  casco10: buffo('pompon', 'monte', { base: '#c1121f', riga: '#f4f6f8', finitura: 'lucida', seme: 43 }, 'sfera', { fascia: '#f1f3f5', scritta: '#16191e', filo: '#c1121f' }, 'occhi', 'piccola'),
   casco11: buffo('punte', 'monte', { base: '#1b1e26', riga: '#8fcf2a', finitura: 'opaca', grafica: 'schizzi', seme: 45 }, 'calamita', { filo: '#8fcf2a' }),
-  casco5: vestito('bimbo', { base: '#f2b90f', riga: '#1c4f9c', finitura: 'lucida', seme: 21 }, 'cilindro', { fascia: '#1c4f9c', filo: '#f2b90f' }),
-  casco6: vestito('bimbo', { base: '#e8578a', riga: '#eef1f4', finitura: 'lucida', seme: 24 }, 'cilindro', { fascia: '#f1f3f5', scritta: '#16191e', filo: '#e8578a' }),
+  casco5: vestito('bimbo', { base: '#f2b90f', riga: '#1c4f9c', finitura: 'lucida', seme: 21 }, 'cilindro', { fascia: '#1c4f9c', filo: '#f2b90f' }, 'occhi', 'bimbo'),
+  casco6: vestito('bimbo', { base: '#e8578a', riga: '#eef1f4', finitura: 'lucida', seme: 24 }, 'cilindro', { fascia: '#f1f3f5', scritta: '#16191e', filo: '#e8578a' }, 'occhi', 'bimbo'),
   ...Object.fromEntries(Object.entries(LANE).map(([n, q]) => [n, maglia(...q)])),
-  mascherina: (d) => testa(occhiali('sfera', { fascia: '#f0ede4', scritta: '#16191e', filo: '#c9602a' }, d, { casco: 'monte', dove: 'casco' })), // sopra il berretto
+  mascherina: (d) => testa(alzata(0, d)),
+  ...Object.fromEntries(Object.keys(LANE).filter((n) => /^berretto\d+$/.test(n)).flatMap((k) => { const n = +k.slice(8), [tipo, base, secondo, terzo, seme = 1] = LANE[k]; return [['mascherina' + n, (d) => testa(alzata(n, d))], [k + 'm', (d) => testa(premi(cappello(tipo, { base, secondo, terzo, seme }, d), alzata(n, 2)))]] })),
   sole0: (d) => testa(occhiali('sportivi', { telaio: '#15171a' }, d, { casco: null })), sole1: (d) => testa(occhiali('ghiacciaio', { telaio: '#7a4a22' }, d, { casco: null })),
   sole2: (d) => testa(occhiali('classici', { telaio: '#15171a' }, d, { casco: null })), sole3: (d) => testa(occhiali('classici', { telaio: '#6b3f1c', lente: { colori: ['#9a6a2c', '#c08a3e', '#e0b264'], fondo: '#3a2008' } }, d, { casco: null })),
 }
@@ -160,7 +168,7 @@ function sottoCappuccio(m) {
 // Si disegnano solo i posti pieni, e solo se uno almeno sta nel campo visivo. La coperta no: la sua piega è legata al numero del posto.
 const vascaDi = (o, tipo) => { if (tipo !== 'coperta') soloPiene(serieNelCampo([o], { largo: 1.4, piu: 0.3 })[0]); return o }
 export class Cose {
-  constructor(scena, posti = 96) { this.scena = scena; this.posti = posti; this.vasche = new Map(); this.fini = [1, 2]; this.fermi = [] }
+  constructor(scena, posti = 96) { this.scena = scena; this.posti = posti; this.vasche = new Map(); this.fini = [1, 2]; this.fermi = []; this.calzate = new Calzate() }
   // Scelta identica all'apertura e quando si riapparecchia dopo un urto.
   // Registriamo soltanto gli oggetti con più livelli o il modello in arrivo.
   apparecchia(h, m, pieno = 1) {
@@ -201,23 +209,36 @@ export class Cose {
   * vascaPiano(tipo) {
     let v = this.vasche.get(tipo); if (v) return v
     if (tipo.includes('/')) { // un pezzo rotto (rotti.js): le maglie dell'oggetto intero, senza la lente o con lo schermo crepato
-      const posti = Math.min(16, this.posti), maglie = rotti(this, tipo).map(({ g, m, banda, ombra, ordine }) => { const o = new THREE.InstancedMesh(g, m, posti); o.frustumCulled = o.visible = false; o.count = 0; o.castShadow = ombra; o.userData.condivisa = true; o.renderOrder = ordine; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(vascaDi(o, tipo)); return { o, banda } })
-      v = { maglie, fine: true, liberi: [], n: 0, posti, bande: [0, 0], accesi: 0 }; this.vasche.set(tipo, v); return v
+      const posti = Math.min(16, this.posti), maglie = rotti(this, tipo).map(({ g, m, banda, ombra, ordine }) => { if (g.attributes.rigaI) { const q = new THREE.BufferGeometry(); for (const n in g.attributes) if (n !== 'rigaI') q.setAttribute(n, g.attributes[n]); q.setIndex(g.index); g = q } const o = new THREE.InstancedMesh(g, m, posti); o.frustumCulled = o.visible = false; o.count = 0; o.castShadow = ombra; o.userData.condivisa = true; o.renderOrder = ordine; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(vascaDi(o, tipo)); this.sposta(o); return { o, banda } })
+      v = { maglie, calza: ADDOSSO[tipo.split('/')[1]]?.calza, fine: true, liberi: [], n: 0, posti, bande: [0, 0], accesi: 0 }; this.vasche.set(tipo, v); return v
     }
     const gruppi = new Map(), T = ADDOSSO[tipo], vicina = vicine[tipo], carica = modelloVicino(tipo)
     const pezzi = banda => T ? T(this.fini[banda]) : !banda && vicina ? vicina() : FORME[tipo === 'giacca1L' ? 'giacca1' : tipo]()
     const conBanda = banda => pezzi(banda).map(q => [q[0], q[1], q[2], q[3], banda])
     const parti = []; if (T || vicina) { parti.push(...conBanda(0)); yield; parti.push(...conBanda(1)); yield } else parti.push(...(carica ? conBanda(1) : pezzi()))
     if ((v = this.vasche.get(tipo))) return v // nel frattempo è servita a qualcun altro, che l'ha finita subito
+    if (T?.calza) for (const [g, m] of parti) if (!g.attributes.spugna && parti.some(([q, n]) => n === m && q.attributes.spugna)) g.setAttribute('spugna', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)) // casco e maschera restano una maglia sola
     for (const [g, m, pieno, intera, banda] of parti) { const k = m.uuid + (pieno ? 'p' : '') + (banda ?? '') + (intera ? Object.keys(g.attributes).sort().join() + !!g.index : ''); (gruppi.get(k) ?? gruppi.set(k, { m, pieno, intera, banda, l: [] }).get(k)).l.push(g) }
     const maglie = [...gruppi.values()].map(({ m, pieno, intera, banda, l }) => { if (!intera) l = l.map((g) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); if (m === vetro || m === metallo) g.deleteAttribute('color'); return g }); const o = new THREE.InstancedMesh(l.length > 1 ? mergeGeometries(l) : l[0], m, T ? Math.min(40, this.posti) : this.posti); o.frustumCulled = false; o.count = 0; o.castShadow = !m.transparent && banda !== 1; o.userData.condivisa = true; o.renderOrder = m.transparent ? 3 : 0; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(vascaDi(o, tipo)); return { o, pieno, banda } })
+    if (T?.calza) for (const { o } of maglie) if (o.geometry.attributes.spugna) o.material = this.calzate.materiale(o.material)
+    for (const { o } of maglie) this.sposta(o)
     if (tipo.startsWith('berretto')) for (const { o } of maglie) o.material = sottoCappuccio(o.material)
     if (tipo === 'coperta') preparaCoperta(maglie[0].o)
-    v = { maglie, fine: !!vicina, liberi: [], n: 0, posti: maglie[0].o.instanceMatrix.count, bande: [0, 0] }; this.vasche.set(tipo, v)
+    v = { maglie, calza: T?.calza, fine: !!vicina, liberi: [], n: 0, posti: maglie[0].o.instanceMatrix.count, bande: [0, 0] }; this.vasche.set(tipo, v)
     if (calici[tipo]) v.calice = tipo
     if (carica) Object.assign(v, { tipo, carica, inAttesa: true })
     return v
   }
+  /** Le maglie con la spugna: ogni istanza sa quale riga di Calzate è la sua. */
+  sposta(o) {
+    if (!o.geometry.attributes.spugna) return; const n = o.instanceMatrix.count, a = new THREE.InstancedBufferAttribute(new Float32Array(n), 1), di = o.userData.righe = new Uint16Array(n); o.geometry.setAttribute('rigaI', a)
+    o.userData.segue = (chi, quanti) => { for (let k = 0; k < quanti; k++) a.array[k] = di[chi[k]]; a.needsUpdate = true }
+  }
+  /** La mascherina h sulla faccia di p (una Persona). I conti di una faccia si tengono. */
+  calza(h, p, capo) {
+    const I = h.v.impronta ??= h.v.calza?.(); this.nascondi(h); this.sfila(h); h.di = p; if (!I) return; h.riga = this.calzate.prende(I, pelleDi(p.spec.forma, testaDi(p.spec), capo)); for (const { o } of h.v.maglie) if (o.userData.righe) o.userData.righe[h.i] = h.riga
+  }
+  sfila(h) { if (!h.riga) return; this.calzate.lascia(h.riga); h.riga = 0; for (const { o } of h.v.maglie) if (o.userData.righe) o.userData.righe[h.i] = 0 }
   /** Prende un oggetto dalla vasca; torna una maniglia da passare a metti() e lascia(). */
   prendi(tipo) { const v = this.vasca(tipo), i = v.liberi.pop() ?? (v.n < v.posti ? v.n++ : -1); if (i < 0) return null; const h = { v, i, visto: false }; if (v.accesi === undefined) { v.accesi = 0; for (const { o } of v.maglie) o.visible = false } for (const { o } of v.maglie) { if ('presi' in o.userData) o.userData.presi = v.n; else o.count = v.n; o.setMatrixAt(i, ZERO); o.instanceMatrix.needsUpdate = true } return h }
   /** pieno 0..1: quanto liquido resta (il livello scende, l'oggetto no). lontano: per le cose addosso, la versione leggera. */
@@ -231,7 +252,7 @@ export class Cose {
   }
   accendi(v) { for (const { o, banda } of v.maglie) o.visible = banda === undefined ? v.accesi > 0 : v.bande[banda] > 0 }
   nascondi(h) { if (!h.visto) return; h.visto = false; h.v.accesi--; h.v.bande[h.banda]--; this.accendi(h.v); for (const { o } of h.v.maglie) { o.setMatrixAt(h.i, ZERO); o.instanceMatrix.needsUpdate = true } }
-  lascia(h) { for (let i = this.fermi.length; i--;) if (this.fermi[i].h === h) this.fermi.splice(i, 1); this.nascondi(h); h.v.liberi.push(h.i) }
+  lascia(h) { for (let i = this.fermi.length; i--;) if (this.fermi[i].h === h) this.fermi.splice(i, 1); this.nascondi(h); this.sfila(h); h.v.liberi.push(h.i) }
   togli() { for (const v of this.vasche.values()) for (const { o } of v.maglie) { this.scena.remove(o); o.geometry.dispose(); o.dispose() } this.vasche.clear(); this.fermi.length = 0 }
 }
 /** Gocce, coriandoli e neve che volano: una vasca sola, le piu' vecchie lasciano il posto. */
