@@ -58,27 +58,23 @@ const muffola=[
   [180,35,74,31,1],[237,16,51,44,.12],[293,16,45,46,0],
   [348,16,43,44,0],[402,16,41,40,0],[452,21,21.6,32,0],
 ]
-// Conserva il lato interno della muffola sulla manopola (settori 1–3).
-// Sugli altri cinque vertici di ogni anello si distinguono due cuscinetti
-// con una piega fra medio e anulare. Il mignolo si chiude prima dell'indice.
-// Quote lungo il manico, raggi esterni e anticipo angolare in gradi.
+// Cinque campioni esterni per sezione, dal bordo dell'indice al mignolo.
+// Ogni terna dà quota sul manico (mm), raggio (mm) e giro attorno al manico
+// (gradi). I due rilievi si aprono dal polso, poi si richiudono a ventaglio.
+// Il lato del mignolo è più basso e si flette prima del lato dell'indice.
 const nocche = [
-  null, null,
-  [27, 45, 43, 43, 3],
-  [24, 44, 40, 42, 6],
-  [30, 39, 38, 38, 2]
+  null,
+  [[-42,34,237],[-23,47,238],[0,49,236],[22,45,233],[39,33,229]],
+  [[-46,31,289],[-22,49,286],[0,43,282],[21,46,279],[42,30,275]],
+  [[-43,30,347],[-21,48,342],[0,39,337],[19,44,332],[38,29,326]],
+  [[-38,30,402],[-30,40,405],[0,36,399],[29,38,399],[36,30,398]]
 ]
 function muffolaVicina(P,v,k,j) {
-  const settore = j % 8
-  if (k < 2 || k === 5 || (settore > 0 && settore < 4)) return arco(P,v,muffola,k,TAU*j/8)
-  const [ang,interno,esterno,larghezza] = muffola[k]
-  const [passo,indice,medio,mignolo,ritardo] = nocche[k]
-  const bordo = settore===0 || settore===4
-  const segno = settore===6 ? 0 : settore===4 || settore===5 ? -1 : 1
-  const lato = segno*P.lato
-  const t = (ang - ritardo*(bordo ? 1 : .6)*(lato>0 ? 1 : .35))*PI/180
-  const r = bordo ? (interno+esterno)/2 : !lato ? medio : lato>0 ? mignolo : indice
-  P.punto(v,segno*(bordo ? larghezza : passo),r*cos(t)+scavalca(t,P.doppio),r*sin(t))
+  const settore=j%8
+  if (!nocche[k] || (settore>0 && settore<4)) return arco(P,v,muffola,k,TAU*j/8)
+  const [u,r,ang]=nocche[k][2+P.lato*((settore||8)-6)]
+  const t=ang*PI/180
+  P.punto(v,u*P.lato+muffola[k][4]*P.radice,r*cos(t)+scavalca(t,P.doppio),r*sin(t))
 }
 
 // Passaggio fra i due manici paralleli, senza allargare la presa sul singolo.
@@ -105,7 +101,7 @@ const falangePollice=[
   [-31,-8,32,16,0],[-22,4,42,14,0],[-12,14,42,12,0],[-6,21,39,.7,0]
 ]
 const polliceCorto=[
-  ...falangePollice.slice(0,4),[-24,2,35,15,0],[-17,10,34,10,0],[-10,18,31,1.5,0]
+  ...falangePollice.slice(0,4),[-18,8,37,13,0],[-11,14,35,10,0],[-6,18,29,1.5,0]
 ]
 function opponente(P,semplice) {
   const curva=semplice ? polliceCorto:falangePollice
