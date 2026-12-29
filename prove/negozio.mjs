@@ -8,10 +8,10 @@ import { join } from 'node:path'
 import puppeteer from 'puppeteer-core'
 const [dir = 'prove/uscite/negozio', ...solo] = process.argv.slice(2), E = process.env, vuole = (n) => !solo.length || solo.some((q) => n.startsWith(q)); mkdirSync(dir, { recursive: true })
 const libera = await new Promise((f) => { const q = createServer(); q.listen(0, '127.0.0.1', () => { const { port } = q.address(); q.close(() => f(port)) }) }), vite = ['node_modules/vite/bin/vite.js', '../../../node_modules/vite/bin/vite.js'].find(existsSync)
-const servo = spawn(process.execPath, [vite, '--port', String(libera), '--strictPort', '--host', '127.0.0.1'], { stdio: 'ignore' }), errori = []; let b
+const servo = spawn(process.execPath, [vite, '--port', String(libera), '--strictPort', '--host', '127.0.0.1'], { stdio: ['ignore', 'pipe', 'pipe'] }), errori = []; let b, detto = ''; for (const q of [servo.stdout, servo.stderr]) q.on('data', (d) => { detto = (detto + d).slice(-1500) })
 const no = (t) => { errori.push(t); console.log('NO ', t) }, va = (s, t) => s ? console.log('ok ', t) : no(t)
 try {
-  const U = `http://127.0.0.1:${libera}/`; for (let i = 0; ; i++) { try { if ((await fetch(U + 'prove/rifugi-da-solo.html')).ok) break } catch {} if (i > 120) throw new Error('il server non parte'); await new Promise((f) => setTimeout(f, 250)) }
+  const U = `http://127.0.0.1:${libera}/`; for (let i = 0; ; i++) { try { if ((await fetch(U + 'prove/rifugi-da-solo.html')).ok) break } catch {} if (i > 240) throw new Error('il server non parte: ' + detto); await new Promise((f) => setTimeout(f, 250)) }
   b = await puppeteer.launch({ executablePath: E.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO || 'd3d11'), '--ignore-gpu-blocklist', '--mute-audio'] })
   const p = await b.newPage(), [L, H] = E.TELEFONO ? [430, 932] : [1400, 788]; await p.setViewport({ width: L, height: H })
   p.on('pageerror', (e) => no(e.message.slice(0, 700))); p.on('console', (q) => { const t = q.text(); if (q.type() === 'error' && !/Failed to load resource/.test(t) || /\[negozio\]/.test(t)) no(t.slice(0, 900)) })

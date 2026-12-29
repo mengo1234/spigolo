@@ -117,8 +117,12 @@ function forma(r, seme, d) {
   for (let i = 0; i < q.count; i++) {
     const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), w = 0.42 + 0.58 * morbido(y0 + 0.06, y0 + 0.24, Y); col[i * 3] = base.r * w; col[i * 3 + 1] = base.g * w; col[i * 3 + 2] = base.b * w
     // la neve si ferma dove la pietra è quasi piana e in alto; il vento l'ha mangiata da un lato e il bordo è frastagliato
-    const m = fine ? 0.5 * (aspro(X * 5 + seme, Y * 5, Z * 5) - 0.5) + 0.22 * (aspro(X * 17, Y * 17 + seme, Z * 17) - 0.5) : 0, vento = 0.16 * (X / r) * Math.cos(seme) + 0.16 * (Z / r) * Math.sin(seme), k = h[i] = morbido(0.5, 0.86, n.getY(i) + m + vento) * morbido(-0.15 * cima, 0.55 * cima, Y + m * r * 0.5)
-    q.setXYZ(i, X * (0.97 + 0.045 * k), Y + r * tanta * (0.23 * Math.sqrt(k) * (1 + 0.5 * m) + 0.055) - r * 0.09, Z * (0.97 + 0.045 * k))
+    const m = fine ? 0.5 * (aspro(X * 5 + seme, Y * 5, Z * 5) - 0.5) + 0.10 * (aspro(X * 11, Y * 11 + seme, Z * 11) - 0.5) : 0, vento = 0.16 * (X / r) * Math.cos(seme) + 0.16 * (Z / r) * Math.sin(seme), k = morbido(0.52, 0.9, n.getY(i) + m + vento) * morbido(-0.10 * cima, 0.6 * cima, Y + m * r * 0.5); h[i] = k
+  }
+  // il vento liscia: il bordo della coltre non segue le scaglie una per una
+  if (fine) { const I = g.index.array, somma = new Float32Array(h.length), quanti = new Float32Array(h.length); for (let giro = 0; giro < 3; giro++) { somma.fill(0); quanti.fill(0); for (let i = 0; i < I.length; i += 3) for (let e = 0; e < 3; e++) { const a = I[i + e], b = I[i + (e + 1) % 3]; somma[a] += h[b]; somma[b] += h[a]; quanti[a]++; quanti[b]++ } for (let i = 0; i < h.length; i++) h[i] = 0.4 * h[i] + 0.6 * somma[i] / quanti[i] } for (let i = 0; i < h.length; i++) h[i] = morbido(0.10, 0.80, h[i]) }
+  for (let i = 0; i < q.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), k = h[i]
+    q.setXYZ(i, X * (0.97 + 0.045 * k), Y + r * tanta * (0.23 * Math.sqrt(k) + 0.055) - r * 0.09, Z * (0.97 + 0.045 * k))
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3))
   const I = c.index.array; for (let i = 0; i < I.length; i += 3) if (h[I[i]] + h[I[i + 1]] + h[I[i + 2]] > 0) tieni.push(I[i], I[i + 1], I[i + 2])

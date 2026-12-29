@@ -37,7 +37,7 @@ export function cassonetto(C, M, colore, seme = 0) {
   // la barra di spinta davanti e dietro
   for (const l of [1, -1]) C.metti(filo([[-0.42, 0.93, l * 0.42], [-0.42, 0.915, l * 0.475], [-0.36, 0.91, l * 0.495], [0, 0.91, l * 0.497], [0.36, 0.91, l * 0.495], [0.42, 0.915, l * 0.475], [0.42, 0.93, l * 0.42]], 0.0125, 10, 40), zn)
   // etichetta con la cornice, tre frecce e catarifrangenti agli spigoli
-  C.in(1, () => { C.entro(0, 0, 0, 0, () => { p(0.3, 0.21, 0.006, 0.003, bianco, 0, 0.64, 0.388, f); C.scritta(seme ? 'CARTA · PAPIER' : 'RESTI · RESTMÜLL', 0.24, 0, 0.7, 0.396, { colore: '#20262a', alto: 0.03 }); C.scritta(seme ? 'solo carta e cartone' : 'chiudere il coperchio', 0.2, 0, 0.655, 0.393, { colore: '#4a5358', alto: 0.018 }); for (let k = 0; k < 6; k++) p(0.018, 0.034, 0.003, 0.001, k % 2 ? T(0xc4281e) : bianco, -0.045 + k * 0.018, 0.585, 0.388, f, 0, -0.35) })
+  C.in(1, () => { C.entro(0, 0, 0, 0, () => { p(0.3, 0.21, 0.006, 0.003, bianco, 0, 0.64, 0.388, f); C.scritta(seme ? 'CARTA · PAPIER' : 'RESTI · RESTMÜLL', 0.27, 0, 0.7, 0.396, { colore: '#20262a', alto: 0.085 }); C.scritta(seme ? 'solo carta e cartone' : 'chiudere il coperchio', 0.25, 0, 0.645, 0.393, { colore: '#4a5358', alto: 0.05 }); for (let k = 0; k < 6; k++) p(0.018, 0.034, 0.003, 0.001, k % 2 ? T(0xc4281e) : bianco, -0.045 + k * 0.018, 0.585, 0.388, f, 0, -0.35) })
     for (const l of [1, -1]) for (const k of [1, -1]) p(0.045, 0.16, 0.004, 0.002, T(k > 0 ? 0xc23a22 : 0xe8e8e2), l * 0.475, 0.8, k * 0.401, k * f) })
   // le ruote: piastra, forcella piegata, gomma tornita, cerchio, freno a pedale su quelle davanti
   for (const [i, [x, z]] of [[-0.37, -0.23], [0.37, -0.23], [-0.37, 0.23], [0.37, 0.23]].entries()) C.entro(x, 0, z, (caso(seme * 7 + i) - 0.5) * 2.4, () => {
@@ -59,7 +59,7 @@ export function sbarra(C, M, { alza = 1.36, lungo = 3.9 } = {}) {
   C.entro(0, 0, 0, 0, () => { p(0.288, 0.704, 0.006, 0.002, nero, 0, 0.55, 0.1415); p(0.276, 0.692, 0.012, 0.004, gr, 0, 0.55, 0.144)
     C.in(1, () => { for (const y of [0.29, 0.81]) { C.tondo([-0.146, y - 0.028, 0.15], [-0.146, y + 0.028, 0.15], 0.0075, zn, 10); p(0.03, 0.05, 0.004, 0.0015, zn, -0.13, y, 0.1515) } p(0.034, 0.12, 0.012, 0.005, scuro, 0.108, 0.56, 0.155); disco(zn, [[0, 0], [0.012, 0], [0.012, 0.006], [0.009, 0.009], [0, 0.009]], 0.108, 0.595, 0.16, PI / 2); p(0.003, 0.012, 0.003, 0.001, nero, 0.108, 0.595, 0.169)
       for (let k = 0; k < 7; k++) { p(0.15, 0.004, 0.008, 0.001, nero, -0.02, 0.27 + k * 0.018, 0.1505); p(0.156, 0.009, 0.011, 0.003, gr, -0.02, 0.277 + k * 0.018, 0.152, 0.55) }
-      p(0.17, 0.12, 0.002, 0.001, bianco, -0.02, 0.745, 0.151); C.scritta('ATTENZIONE · ACHTUNG', 0.15, -0.02, 0.785, 0.1535, { colore: '#1a1a1a', alto: 0.016 }); C.scritta('sbarra automatica', 0.13, -0.02, 0.73, 0.1535, { colore: '#b3201a', alto: 0.018 }) }) })
+      p(0.17, 0.12, 0.002, 0.001, bianco, -0.02, 0.745, 0.151); C.scritta('ATTENZIONE · ACHTUNG', 0.155, -0.02, 0.775, 0.1535, { colore: '#1a1a1a', alto: 0.036 }); C.scritta('sbarra automatica', 0.15, -0.02, 0.725, 0.1535, { colore: '#b3201a', alto: 0.036 }) }) })
   for (const [k, w] of [-0.13, -0.065, 0, 0.065, 0.13].entries()) C.in(1, () => p(0.05, 0.026, 0.002, 0.001, k % 2 ? bianco : rosso, w, 0.95, 0.1425, 0.007))
   // il mozzo dietro, con la flangia e sei bulloni, il lampeggiante sopra
   disco(scuro, [[0, 0], [0.1, 0], [0.104, 0.004], [0.104, 0.016], [0.1, 0.02], [0.07, 0.024], [0.06, 0.05], [0.06, 0.074], [0, 0.074]], 0, 0.86, -0.138, -PI / 2, 0, 0, 36); C.in(1, () => { for (let k = 0; k < 6; k++) { const a = k * PI / 3; vite(zn, Math.cos(a) * 0.085, 0.86 + Math.sin(a) * 0.085, -0.16, 0.009, -PI / 2) } })
@@ -133,16 +133,24 @@ export function garitta(C, M) {
     const z = D / 2 - 0.34, Y = 0.93; C.metti(pezzo(W - 0.18, 0.03, 0.44, 0.007), M.miele, 0, Y, z); p(0.03, 0.8, 0.4, 0.006, bianco, -W / 2 + 0.14, 0.52, z); p(0.36, 0.55, 0.38, 0.01, bianco, W / 2 - 0.32, 0.4, z); for (const y of [0.24, 0.42, 0.58]) { p(0.34, 0.012, 0.01, 0.003, nero, W / 2 - 0.32, y - 0.08, z - 0.19); p(0.1, 0.012, 0.016, 0.004, zn, W / 2 - 0.32, y, z - 0.197) }
     C.entro(-0.34, Y + 0.015, z - 0.02, PI - 0.25, () => { p(0.2, 0.012, 0.15, 0.005, nero, 0, 0.006, 0); p(0.035, 0.16, 0.018, 0.006, nero, 0, 0.09, -0.01); p(0.44, 0.27, 0.022, 0.008, nero, 0, 0.24, 0.015, -0.08); p(0.41, 0.235, 0.003, 0.001, M.luce, 0, 0.243, 0.027, -0.08) })
     C.entro(-0.34, Y + 0.016, z - 0.17, PI - 0.05, () => { p(0.34, 0.014, 0.12, 0.004, nero, 0, 0.007, 0); for (let r = 0; r < 4; r++) for (let k = 0; k < 14; k++) p(0.018, 0.006, 0.02, 0.002, T('tinta', 0x2b2e33), -0.146 + k * 0.0225, 0.016, -0.036 + r * 0.024) })
-    p(0.3, 0.09, 0.3, 0.008, T('tinta', 0xc6c8c8), 0.2, Y + 0.06, z - 0.01); p(0.28, 0.06, 0.004, 0.002, bianco, 0.2, Y + 0.055, z - 0.162); disco(zn, [[0, 0], [0.012, 0], [0.012, 0.006], [0, 0.006]], 0.3, Y + 0.055, z - 0.164, -PI / 2)
+    p(0.3, 0.09, 0.3, 0.008, T('tinta', 0xc6c8c8), 0.2, Y + 0.06, z - 0.01); p(0.28, 0.06, 0.004, 0.002, bianco, 0.2, Y + 0.055, z - 0.162); p(0.27, 0.012, 0.27, 0.005, nero, 0.2, Y + 0.109, z - 0.01); for (let k = 0; k < 9; k++) p(0.012, 0.045, 0.004, 0.0015, nero, 0.1 + k * 0.025, Y + 0.06, z + 0.141); p(0.09, 0.022, 0.09, 0.006, zn, 0.12, Y + 0.12, z + 0.03); C.metti(filo([[0.3, Y + 0.04, z + 0.14], [0.34, Y + 0.02, z + 0.2], [0.42, Y + 0.02, z + 0.21]], 0.004, 8, 20), nero); disco(zn, [[0, 0], [0.012, 0], [0.012, 0.006], [0, 0.006]], 0.3, Y + 0.055, z - 0.164, -PI / 2)
     C.entro(0.5, Y + 0.015, z - 0.08, 0.6, () => { C.metti(tornio([[0, 0], [0.036, 0], [0.04, 0.006], [0.041, 0.09], [0.038, 0.093], [0.036, 0.088], [0.035, 0.012], [0, 0.01]], { lati: 24, duro: true }), T('tinta', 0xb3241d)); C.metti(filo([[0.04, 0.075, 0], [0.066, 0.07, 0], [0.068, 0.035, 0], [0.04, 0.025, 0]], 0.0055, 8, 18), T('tinta', 0xb3241d)) })
     for (let k = 0; k < 4; k++) p(0.15, 0.002, 0.21, 0.0008, bianco, 0.52 + caso(k) * 0.02, Y + 0.018 + k * 0.0024, z + 0.13, 0, caso(k + 5) * 0.3); C.entro(0.02, 0.1, -0.14, 2.7, () => sedia(C, M))
     C.entro(-W / 2 + 0.2, 0.108, -D / 2 + 0.28, 0.7, () => { p(0.36, 0.34, 0.09, 0.02, bianco, 0, 0.2, 0); for (let k = 0; k < 9; k++) p(0.31, 0.008, 0.01, 0.003, nero, 0, 0.09 + k * 0.027, 0.046); for (const x of [-0.13, 0.13]) p(0.03, 0.03, 0.16, 0.008, nero, x, 0.016, 0) })
     // il giaccone appeso e il calendario sul montante
-    p(0.05, 0.03, 0.02, 0.006, zn, 0.5, 1.95, -D / 2 + 0.08); C.metti(velo((u, v) => { const a = u * PI * 2, r = 0.075 + 0.09 * v ** 0.6 + 0.012 * Math.sin(a * 5 + v * 4) * v, y = 1.93 - v * 0.72; return [0.5 + Math.cos(a) * r * 1.25, y, -D / 2 + 0.16 + Math.sin(a) * r * 0.55] }, 36, 16), T('tinta', 0x1f3f6b)); C.metti(velo((u, v) => { const a = u * PI * 2, r = 0.05 - 0.008 * v; return [0.71 + 0.04 * v - 0.02 + Math.cos(a) * r, 1.8 - v * 0.55, -D / 2 + 0.17 + Math.sin(a) * r] }, 18, 10), T('tinta', 0x1f3f6b))
+    p(0.05, 0.03, 0.02, 0.006, zn, 0.5, 1.95, -D / 2 + 0.08); giaccone(C, T, 0.5, 1.93, -D / 2 + 0.16)
     p(1.0, 0.022, 0.11, 0.008, bianco, 0, H - 0.03, 0.05); p(0.94, 0.006, 0.08, 0.002, M.luce, 0, H - 0.044, 0.05)
   }); C.lume(0, 2.0, 0.9, 2.2, '#ffe9cf', { forza: 0.7 })
 }
 
+/** Un piumino da lavoro appeso al gancio: trapunte gonfie con le grinze, collo, cerniera, due maniche e la banda che riflette. */
+function giaccone(C, T, x, y, z) {
+  const blu = T('tinta', 0x1f3f6b), trapunta = (v, n) => Math.abs(Math.sin(v * n * PI)) ** 0.55, grinza = (a, v) => Math.sin(a * 11 + 9 * Math.sin(v * 17)) * 0.0022 + Math.sin(a * 23 + v * 31) * 0.0011
+  C.metti(velo((u, v) => { const a = u * PI * 2, r = 0.062 + 0.085 * v ** 0.5 - 0.012 * v * v, g = r + 0.017 * trapunta(v, 9) + grinza(a, v) + 0.008 * Math.sin(a * 3 + v * 2) * v; return [x + Math.cos(a) * g * 1.32, y - v * 0.70, z + Math.sin(a) * g * 0.6] }, 72, 100), blu)
+  for (const l of [-1, 1]) C.metti(velo((u, v) => { const a = u * PI * 2, r = 0.052 - 0.012 * v + 0.011 * trapunta(v, 8) + grinza(a, v) - (v > 0.94 ? 0.014 : 0); return [x + l * (0.13 + 0.07 * Math.sqrt(v) + 0.012 * Math.sin(v * 4)) + Math.cos(a) * r, y - 0.07 - v * 0.60, z + 0.02 + Math.sin(a) * r] }, 32, 80), blu)
+  C.metti(velo((u, v) => { const a = u * PI * 2; return [x + Math.cos(a) * (0.072 + 0.012 * v), y + 0.045 - v * 0.075, z + Math.sin(a) * (0.045 + 0.01 * v)] }, 32, 5), T('tinta', 0x16243c)); C.metti(pezzo(0.012, 0.62, 0.006, 0.002), T('tinta', 0x15171a), x, y - 0.36, z + 0.104, -0.05)
+  C.metti(velo((u, v) => { const a = u * PI * 2, r = 0.157 + grinza(a, 0.62); return [x + Math.cos(a) * r * 1.325, y - 0.43 - v * 0.05, z + Math.sin(a) * r * 0.612] }, 72, 1), T('tinta', 0xc9ced0))
+}
 /** Il lampione a braccio: piastra coi tirafondi, sportello, collare, braccio curvo d'un pezzo, armatura a led con le alette. */
 export function lampione(C, M) {
   const { p, vite, dado, disco } = attrezzi(C), zn = M.zinco, T = (b, h) => M.T(b, h, { neve: 0, mosso: 0 }), an = T('tinta', 0x2c3035), cem = M.T('intonaco', 0xa19e97, { neve: 0 })
