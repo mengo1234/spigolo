@@ -161,6 +161,7 @@ export class Percorsi {
 
   /** La rotta che ti tiene sul sentiero se non stai curvando tu; davanti alla porta ti ci porta dentro. */
   mira(x, z, rotta) {
+    const sua = this.attiva?.V.vivo?.mira?.(x, z, rotta); if (sua !== undefined) return sua // la valanga: chi scappa di lato non viene riportato in mezzo
     const fx = Math.sin(rotta), fz = -Math.cos(rotta), e = this.dove(x, z), v = this.v ?? 8
     if (e && !e.V.chiusa && e.s > 1 && e.s < e.V.lunga - 5 && e.a < e.V.P.mezza + 4 && (this.attiva?.V === e.V || e.a < e.V.P.mezza)) {
       const V = e.V, P = V.P, q = V.posto(e.s); if (fx * q.tx + fz * q.tz < 0.1) return null
@@ -199,14 +200,14 @@ export class Percorsi {
     A.t += dt
     const V = A.V, qui = e?.V === V && Math.abs(e.s - A.s) < 60 ? e : null
     if (qui) { A.s = Math.max(A.s, qui.s); A.l = qui.l }
-    A.fuori = qui && qui.a < V.P.mezza + 7 ? 0 : A.fuori + dt
+    const impegna = !!V.vivo?.impegna; A.fuori = impegna || V.vivo?.L?.rientra || qui && qui.a < V.P.mezza + 7 ? 0 : A.fuori + dt
     if (A.fuori > 3) { this.lascia(); out.push({ tipo: 'lasciata', V }); return out }
     if (d.caduta && !A.giu) A.cadute++; A.giu = !!d.caduta
     // chi resta incastrato torna in mezzo al sentiero
-    if (d.caduta || d.piedi || A.s - A.da > 3) { // a piedi si sta fermi quanto si vuole
+    if (d.caduta || d.piedi || impegna || A.s - A.da > 3) { // a piedi si sta fermi quanto si vuole
       A.da = A.s; A.fermo = 0 } else if ((A.fermo += dt) > 4.5) { const p = V.posto(A.s + 3); d.metti(p.x, p.z, Math.atan2(p.tx, -p.tz)); d.immune = 2; A.da = A.s; A.fermo = 0; out.push({ tipo: 'riporta', V }) }
-    for (const ev of V.vivo?.passo?.(dt, d, A, qui) ?? []) out.push({ V, ...ev })
-    if (A.s > V.lunga - 8) { const { t, cadute } = A, gioco = V.vivo?.gioco?.(A) ?? null, fila = V.vivo?.fila?.() ?? 0; this.lascia(); this.tregua = 6; V.premio?.(this.t); out.push({ tipo: 'fine', V, tempo: t, cadute, gioco, fila }) }
+    for (const ev of V.vivo?.passo?.(dt, d, A, qui) ?? []) { out.push({ V, ...ev }); if (ev.tipo === 'ricerca') { out.at(-1).tempo = A.t; out.at(-1).cadute = A.cadute; this.lascia(); this.tregua = 1e6; return out } } // da qui si cerca a piedi: valanga-scena.js
+    if (A.s > V.lunga - 8 && !V.vivo?.impegna) { const { t, cadute } = A, gioco = V.vivo?.gioco?.(A) ?? null, fila = V.vivo?.fila?.() ?? 0; this.lascia(); this.tregua = 6; V.premio?.(this.t); out.push({ tipo: 'fine', V, tempo: t, cadute, gioco, fila }) }
     return out
   }
   /** Il riquadro mentre ci sei dentro: nome, tempo, quello che conta, metri che mancano. */
