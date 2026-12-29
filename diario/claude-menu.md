@@ -34,3 +34,8 @@ Giro finale 52537513564: sette formati, 0 difetti, il gesto arriva in fondo in t
 ## I messaggi delle quattro storie personali
 Main ha preso le dodici missioni di `trama-storie.js` senza il messaggio che ti chiama, e `prove/telefono.mjs` non passava più nemmeno su main. Il diario della trama lasciava i messaggi al telefono: li ho scritti in `src/telefono-messaggi.js`, solo con fatti già detti nelle proposte. Milo ne ha due, secondo se l'hai perdonato (`scelte.milo`). Otto dà del lei, come nella storia.
 **Alla trama:** da rileggere, sono testi nuovi. **Non ci sono ancora** i messaggi di dopo le scelte `occhi`, `gara`, `sbarra`, `video`.
+
+## I messaggi dopo le scelte
+Fabio: «Sì, scrivili». Tredici messaggi `dopo-*` in `src/telefono-messaggi.js`, per i due esiti di `occhi`, `gara`, `sbarra`, `video`. Arrivano a storia finita (`fatte` + `scelte`), non raccontano quello che si scopre passando di là (`TRACCE`) e restano veri anche se arrivano tardi. A pali spenti (`epilogo` sette o tutti) Otto non scrive «zero».
+**Alla trama, dettagli miei da approvare:** Luis dice di sì in quattro secondi; Toni segna Pasqua sul calendario; Milo dice a Samuel di avere slegato la corda; che cosa si dicono Milo e Samuel dopo il video cancellato; le risposte brevi.
+**Prove:** `prove/telefono.mjs` (ogni esito i suoi, mai a metà storia), studio `menu.html` con `messaggi` e `chi:<id>`, in partita Otto che scrive mentre si scia (`spigolo-telefono`, viste piedi e pc).
