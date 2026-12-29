@@ -1,0 +1,62 @@
+// Dentro l'abitacolo: la camera sale al posto di chi guida, su auto, motoslitte e gatti delle nevi. Si cambia col tasto «cambia» (G, LB) o col pulsante sul cartellino.
+// Si aggancia a guidare.js dopo che autisti.js ha messo il suo: prima passa la scena di sempre (posa, mani, camera dietro), poi qui si sposta l'occhio.
+// Da fuori non costa niente: strumenti (strumenti-vivi.js), vetro (vetro-vivo.js) e specchi (specchietti.js) esistono solo mentre si guarda da dentro.
+// Fari e tergicristalli invece si vedono anche da fuori (fari-mezzi.js, Tergi).
+import * as THREE from 'three'
+import { limita } from './corpo.js'
+import { Strumenti } from './strumenti-vivi.js'
+import { fuoriDallaCabina, misuraVetro, Tergi, Vetro } from './vetro-vivo.js'
+import { Specchietti } from './specchietti.js'
+import { Fari } from './fari-mezzi.js'
+
+export const VISTA = { campo: 58, campoAlto: 74, giu: 0.10, vicino: 0.12, lato: 1.9 }
+const V = new THREE.Vector3(), O = new THREE.Vector3(), Q = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), GIRA = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), INV = new THREE.Matrix4()
+const tende = (dt, k) => 1 - Math.exp(-dt * k)
+
+/** Dove sta l'occhio, nelle coordinate del telaio (+z avanti, +x a sinistra). Nelle auto un palmo avanti e in alto: da più giù il mozzo del volante copre gli strumenti. */
+export function occhioDi(q) {
+  if (q.auto) { const { o, y, z } = q.M.volante; return [o, Math.min(q.M.tetto - 0.088, y + 0.29), z - 0.50] }
+  return q.T.di === 'gatto' ? [0, 2.24, 0.56] : [0, 1.42, -0.34]
+}
+
+export class VistaDentro {
+  constructor(G) {
+    this.G = G; this.dentro = false; this.k = 0; this.av = [0, 0]; this.t = 0; this.corredo = null; this.fari = new Fari(); const io = this, era = (n) => G[n].bind(G), scena = era('scena'), tasti = era('tasti'), cartello = era('cartello'), mondo = era('mondo')
+    G.scena = (sc, dt, p) => { io.prima(sc); scena(sc, dt, p); io.dopo(sc, dt) }
+    G.tasti = (L, giu, premuti, lasciati) => { if (G.q && G.fase === 'guida') { if (premuti.has('cambia')) io.cambia(); for (const S of [premuti, lasciati, giu]) S.delete('cambia') } return tasti(L, giu, premuti, lasciati) }
+    G.cartello = () => { const r = cartello(); io.pulsante(); return r }
+    G.mondo = (dt, S, A) => { mondo(dt, S, A); if (io.corredo && (!G.q || G.q !== io.corredo.q || G.fase !== 'guida')) io.lascia() }
+  }
+  get io() { return this.G.A?.io ?? this.G.io ?? (this.solo ??= {}) }
+  get vuole() { return !!this.io.vistaDentro }
+  cambia() { this.io.vistaDentro = !this.vuole; this.G.A?.salva?.(); if (this.G.sc) this.G.sc.libera?.azzera?.() }
+  pulsante() {
+    const B = this.G.box, si = !!this.G.q && this.G.fase === 'guida'; if (!B || !si) return; let b = B.querySelector('[data-vista]'); const n = this.vuole ? 'Da fuori' : 'Da dentro'
+    if (!b) { b = Object.assign(document.createElement('button'), { type: 'button' }); b.dataset.vista = ''; b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.cambia() }); B.append(b); b.dataset.n = '' } if (b.dataset.n !== n) { b.dataset.n = n; b.innerHTML = this.G.segno('cambia') + n }
+  }
+  /** Prima della scena di sempre: la camera torna com'era, così da dietro nessuno si accorge di niente. */
+  prima(sc) { this.sc = sc; if (this.dentro) { sc.c.near = this.vicino; sc.tu.testa.visible = true } }
+  /** Quello che serve a questo mezzo. */
+  prendi(q) {
+    if (this.corredo?.q === q) return this.corredo; this.lascia(); const casa = q.visto?.telaio; if (!casa) return null; const C = this.corredo = { q, casa, g: new THREE.Group(), nuovo: true }; C.g.name = 'vista-dentro'; C.g.visible = false; casa.add(C.g)
+    const m = misuraVetro(q); if (m) { C.tergi = new Tergi(m, q); casa.add(C.tergi.o) } C.m = m; return C
+  }
+  arreda(C) { const q = C.q; C.nuovo = false; C.strumenti = new Strumenti(q, C.g, this.G, occhioDi(q)); if (C.m) C.vetro = new Vetro(C.m, C.tergi, C.g, q); C.specchi = new Specchietti(q, C.g); fuoriDallaCabina(this.sc) }
+  lascia() { const C = this.corredo; this.esci(); this.fari.spegni(); if (!C) return; this.corredo = null; C.g.removeFromParent(); C.tergi?.togli(); C.strumenti?.togli(); C.vetro?.togli(); C.specchi?.togli() }
+  esci() { if (!this.dentro) return; this.dentro = false; const sc = this.sc; sc.c.near = this.vicino; sc.c.updateProjectionMatrix(); sc.tu.testa.visible = true; sc.salta = true; fuoriDallaCabina.metri.value = 0; if (this.corredo) this.corredo.g.visible = false }
+
+  dopo(sc, dt) {
+    const G = this.G, q = G.q; if (!q || G.fase !== 'guida') return void this.lascia(); this.t += dt; const C = this.prendi(q); if (!C) return; const f = q.f, cielo = G.M.cielo, cade = cielo?.nevicata?.cade ?? 0
+    const luci = q.auto ? !!q.luci : !!q.motore; this.fari.passo(q, luci); C.tergi?.passo(dt, cade, q.motore !== false, Math.hypot(f.vx, f.vz))
+    if (!this.vuole || sc.fissa || sc.film) return void this.esci(); if (C.nuovo) this.arreda(C); if (!this.dentro) { this.dentro = true; this.vicino = sc.c.near; this.testa = null; C.vetro?.entra(q, cade) } C.g.visible = true; sc.tu.testa.visible = false
+    // l'occhio: fermo col mezzo, con la testa che per inerzia resta un filo indietro
+    const c = sc.c, T = C.casa, e = occhioDi(q); T.updateWorldMatrix(true, false); if (!q.auto && q.T.di === 'slitta') { V.copy(sc.tu.testa.getWorldPosition(V)).applyMatrix4(INV.copy(T.matrixWorld).invert()); V.x *= 0.5; V.y += 0.06; V.z += 0.10; if (this.testa) this.testa.lerp(V, tende(dt, 5)); else this.testa = V.clone(); e[0] = this.testa.x; e[1] = this.testa.y; e[2] = this.testa.z }
+    const v = Math.hypot(f.vx, f.vz), lat = f.lat ?? (f.sterzo ?? 0) * v * 0.5, acc = f.acc ?? (v - (this.v0 ?? v)) / Math.max(dt, 1e-3); this.v0 = v; this.av[0] += (limita(lat, -9, 9) - this.av[0]) * tende(dt, 6); this.av[1] += (limita(acc, -9, 9) - this.av[1]) * tende(dt, 6)
+    c.position.copy(O.set(e[0] + this.av[0] * 0.006, e[1] + (sc.giu ?? 0) * 0.25 + (0.0004 + v * 0.00006) * Math.sin(sc.t * 61), e[2] - this.av[1] * 0.007).applyMatrix4(T.matrixWorld))
+    T.getWorldQuaternion(Q).multiply(GIRA); const curva = limita((q.auto ? f.volante : f.sterzo) ?? 0, -1, 1) * limita(v / 7, 0.25, 1); this.gira = (this.gira ?? 0) + (curva * 0.30 - (this.gira ?? 0)) * tende(dt, 3.2)
+    c.quaternion.copy(Q).multiply(Q1.setFromAxisAngle(Y, -this.gira)).multiply(Q1.setFromAxisAngle(X, -(VISTA.giu + (q.auto ? 0 : q.T.di === 'gatto' ? 0.10 : 0.06)))).multiply(Q1.setFromAxisAngle(Z, limita(this.av[0] * 0.0035, -0.03, 0.03)))
+    const L = sc.libera; if (L) { L.giro = limita(L.giro, -VISTA.lato, VISTA.lato); L.applica(c, null) }
+    const campo = sc.verticale ? VISTA.campoAlto : VISTA.campo + Math.min(5, v * 0.16); c.near = VISTA.vicino; c.fov = campo; c.updateProjectionMatrix(); c.updateMatrixWorld(); fuoriDallaCabina.metri.value = q.auto || q.T.di === 'gatto' ? 1.05 : 0
+    C.strumenti.passo(dt, f, luci, cielo); C.vetro?.passo(dt, cade, luci); C.specchi.passo(sc, G.M.scena)
+  }
+}
