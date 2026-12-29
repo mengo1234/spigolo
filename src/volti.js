@@ -359,6 +359,8 @@ function denti(da) {
         sotto.push(liscio(.72,-.72,y))
       }
       w.copy(buio).lerp(parete,liscio(8,-1,j)).multiplyScalar(.69 + .31*liscio(7,1,j))
+      // Ombra graduale della guancia sul risvolto della mucosa.
+      w.multiplyScalar(1 - .54*x**4*liscio(5,0,j))
       C.push(w.r,w.g,w.b)
       if (sotto.length > inizio+cnt) {
         const u = sotto.length-1, v = u + (h+1===cnt ? 1-cnt : 1)
@@ -410,20 +412,25 @@ function denti(da) {
   for (let i = 0; i < n; i++) if (sotto[i]) { const dy = P[i * 3 + 1] - CARDINE[0], dz = P[i * 3 + 2] - CARDINE[1]; T[MOSSE.apri][i * 3 + 1] = (dy * c - dz * m - dy) * sotto[i]; T[MOSSE.apri][i * 3 + 2] = (dy * m + dz * c - dz) * sotto[i] }
   // Il primo anello coincide con la pelle in ogni espressione. Poi la
   // mandibola prende gradualmente il posto del movimento del labbro.
-  const volta = [1.10, .78, .35]
+  const volta = [1.10, .78, .35], laterale = [1.10, .88, .53]
+  const guancia = [.0025, .00132, .00008]
   for (let h=0; h<imbocco.length; h++) {
-    // Solo sopra gli incisivi la volta segue il sorriso fino al primo
-    // anello interno. Poi il sollevamento sfuma verso palato e guance.
-    const centro = liscio(.32,.70,-Math.sin(h*2*Math.PI/cnt))
+    // La volta segue anche il canino, sfumando prima di passare al
+    // labbro inferiore. Il centro conserva il profilo degli incisivi.
+    const a = h*2*Math.PI/cnt, fianco = Math.cos(a)
+    const centro = liscio(.02,.38,-Math.sin(a)), lato = liscio(.55,.88,Math.abs(fianco))
     for (let j=-1; j<anelli.length; j++) {
       const peso = j<0 ? 1 : anelli[j][4]
       if (!peso) break
       const k = 3*(inizio+(j+1)*cnt+h)
       for (let m=0; m<T.length; m++) {
         const A = da.morphAttributes.position[m].array
-        const alzata = j>=0 && m===MOSSE.sorriso ? misto(peso,volta[j],centro) : peso
+        const alzata = j>=0 && m===MOSSE.sorriso ? misto(peso,misto(volta[j],laterale[j],lato),centro) : peso
         for (let d=0; d<3; d++) T[m][k+d] = misto(T[m][k+d], A[3*imbocco[h]+d], d===1 ? alzata : peso)
       }
+      // In apertura la guancia si tende tra commissura e premolari.
+      // Lascia fermo il contorno comune con la pelle.
+      if (j>=0) T[MOSSE.apri][k] += guancia[j] * fianco**5
     }
   }
   // Nelle vocali arrotondate il dorso della lingua si alza e arretra.
@@ -432,10 +439,10 @@ function denti(da) {
     T[MOSSE.stretta][i * 3 + 2] = -k * .0025
   }
   // Anche il riflesso segue la rotazione della mandibola e il dorso che
-  // si solleva. Si calcola una volta, solo per le due mosse della bocca.
+  // si solleva. Si calcola una volta, solo per le tre mosse della bocca.
   const ferme = new THREE.BufferAttribute(new Float32Array(n*3), 3)
   const normali = T.map((delta, indice) => {
-    if (indice !== MOSSE.apri && indice !== MOSSE.stretta) return ferme
+    if (indice !== MOSSE.apri && indice !== MOSSE.stretta && indice !== MOSSE.sorriso) return ferme
     const posa = new THREE.BufferGeometry().setIndex(g.index)
     const punti = g.attributes.position.clone()
     for (let j = 0; j < delta.length; j++) punti.array[j] += delta[j]
