@@ -1,4 +1,5 @@
 import { tornaPista } from './torna-pista.js'
+import { collega } from './memoria-incontri.js'
 import '@fontsource/barlow/latin-500.css'
 import '@fontsource/barlow/latin-700.css'
 import '@fontsource/barlow-condensed/latin-600.css'
@@ -71,6 +72,7 @@ const treStelle = (n, classe) => `<span class="${classe}" aria-label="${n} stell
 const memoria = { leggi() { try { return JSON.parse(localStorage.getItem('spigolo')) ?? {} } catch { return {} } }, scrivi(v) { try { localStorage.setItem('spigolo', JSON.stringify(v)) } catch { /* memoria piena o vietata: si continua */ } } }
 const io = { livello: 'medio', voce: true, lato: 'user', voti: {}, storia: [], record: {}, ...memoria.leggi() }
 io.record ??= {}
+collega(io, () => salva()) // la gente si ricorda di te anche dopo aver chiuso
 const nuovo = !io.storia?.length && !Object.keys(io.record).length && !io.pro // mai giocato: servono i primi passi
 const salva = () => memoria.scrivi(io), pro = new Progressi(io, salva), aiuto = new Aiuto(io, salva)
 if (!nuovo) io.pratico ??= true
