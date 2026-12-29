@@ -17,7 +17,7 @@ export const taglioDi = (r, { bimbo, donna, vecchio, tipo }) => pesca(PESI[tipo 
 export const colCappuccio = (chioma, seme, donna) => ['lunghi', 'lisci', 'frangia', 'boccoli', 'coda', 'codabassa', 'treccia'].includes(chioma) ? (donna ? ['caschetto', 'raccolti', 'mediolungo', 'caschetto', 'trecce'][seme % 5] : 'mediolungo') : chioma
 /** I colori delle ciocche: [base, sotto, mèche]. Il castano non è mai uguale a quello del vicino, e chi è grigio ha ancora qualche ciocca scura. */
 export function tinteChioma(r, capello, { donna, vecchio, bimbo }) {
-  let base = mischia(capello, .90 + .22 * r(), .97 + .06 * r()); const buio = Math.max(base >> 16, base >> 8 & 255, base & 255); if (buio < 72) base = verso(base, 0x46301f, .62 * (1 - buio / 110)) // il nero vero al sole è un bruno scurissimo: se no le ciocche si perdono
+  let base = mischia(capello, .90 + .22 * r(), .97 + .06 * r()); const buio = Math.max(base >> 16, base >> 8 & 255, base & 255); if (buio < 72) base = verso(base, 0x503827, .85 * (1 - buio / 110)) // il nero vero al sole è un bruno scurissimo: se no le ciocche si perdono
   const luce = Math.max(base >> 16, base >> 8 & 255, base & 255), x = r()
   if (vecchio && luce > 90) return [base, verso(mischia(base, .72), 0x3a332d, .35 * r()), mischia(base, 1.08)]
   const forte = donna && !bimbo && x < .24 ? .34 + .22 * r() : bimbo ? .16 : .06 + .14 * r() // qualcuna le mèches se le fa

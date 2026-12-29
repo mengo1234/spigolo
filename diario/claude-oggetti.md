@@ -93,3 +93,5 @@ Visto nello studio, non in partita: `node strumenti/turno-pc.mjs oggetti --minut
 
 A rifugi, come chiesto: in `src/bancone.js` ho toccato quattro righe. L'arredo si sceglie dal nome del rifugio (`arredoDi` in `src/gazebi.js`) e non più a giro di cinque; le luci calde vengono da `chiarori()` di `src/chiosco.js`; il vapore si spegne dove non c'è il paiolo. Gli export di prima restano. `src/profili-bar.js`: solo i colori dei liquori.
 Prove nuove: `prove/gazebi.mjs [arredo …]` (misure, viso dell'oste e posto del piatto liberi), `prove/gazebi-cede.mjs [arredo …]` (sta in piedi intero, cede senza pali), `prove/gazebi-studio.mjs [arredo …]` (foto e costo).
+
+**Fumo (29 dicembre, notte):** otto volute al secondo più dense (0,76) al posto di undici, e nove punti di controllo per decidere quali non si vedono: `prove/fumo-nascosto.mjs` verde su dodici nubi. Il nuovo aspetto non è ancora visto in foto e il costo sul PC va rimisurato; la fumogena resta fuori dai cubi (peso 0).
