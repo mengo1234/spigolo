@@ -39,9 +39,10 @@ function materiali({ materie, lampade, cubo }, comuni) {
     else if(cl==20.){ // rovere vero: un tronco per ogni asse, tagliato dov'è; gli anelli aprono le fiamme da soli. Poi i pori e il filo
       vec3 q=vQ; vec2 k=floor(q.yz/.185+.5), z=q.yz-k*.185; float h1=ca(vec3(k*7.3+3.,vCaso*91.)), h2=ca(vec3(k*3.1+11.,vCaso*57.)), h3=ca(vec3(k*5.7+29.,vCaso*23.)), px=length(fwidth(q));
       vec2 c=vec2((h1-.5)*.16,(.035+.13*h2)*(h3>.5?1.:-1.))+q.x*vec2(.03,.05)*(h3-.5)+(vec2(ru(vec3(q.x*1.7+h1*40.,h2*9.,1.)),ru(vec3(q.x*1.3+h2*40.,h1*9.,5.)))-.5)*.045, w=z-c;
-      float r=(length(w)+.0035*ru(vec3(q.x*5.+h1*30.,z*46.)))*215., s=fract(r), largo=fwidth(length(w))*215., tardi=mix(smoothstep(.05,.80,s)*(1.-smoothstep(.93,1.,s)),.45,smoothstep(.35,1.1,largo));
+      float d0=length(w)+.0060*ru(vec3(q.x*4.+h1*30.,z*38.)), r=d0*150.+2.6*ru(vec3(d0*31.+h1*20.,h2*8.,2.))+1.1*ru(vec3(d0*97.,h1*9.,q.x*.6)), s=fract(r), n0=floor(r), largo=fwidth(length(w))*235., forte=mix(ca(vec3(n0,h1*50.,4.)),ca(vec3(n0+1.,h1*50.,4.)),smoothstep(.55,1.,s)); // annate larghe e strette, segnate e pallide
+      float tardi=mix(smoothstep(.10,.88,s)*(1.-smoothstep(.88,1.,s))*(.25+.75*forte),.30,smoothstep(.22,.75,largo));
       float f1=1.-smoothstep(.0004,.0018,px), f2=1.-smoothstep(.0015,.007,px), poro=smoothstep(.60,.80,ru(vec3(q.x*30.+h2*50.,z*760.)))*(1.-.65*tardi), filo=ru(vec3(q.x*9.+h1*50.,z*210.)), macchia=ru(vec3(q.x*1.6,z*9.)+h1*60.);
-      col=mix(vA.rgb,vB.rgb,.62*tardi*(.65+.6*macchia)+.20*(macchia-.4))*mix(.80,1.13,h2)*mix(vec3(1.),vec3(1.04,.99,.93),h3); col*=1.+(filo-.5)*.20*f2; col*=mix(.93,1.-.42*poro,f1);
+      col=mix(vA.rgb,vB.rgb,.50*tardi*(.45+.9*macchia)+.26*(macchia-.35))*mix(.80,1.13,h2)*mix(vec3(1.),vec3(1.04,.99,.93),h3); col*=1.+(filo-.5)*.20*f2; col*=mix(.93,1.-.42*poro,f1);
       vec2 b=(.0925-abs(z))/max(fwidth(q.yz),vec2(1e-5)); float fuga=1.-clamp(min(b.x,b.y)-.4,0.,1.); col*=1.-.55*fuga*f2;
       N=urta(N,((1.-poro)*.00010+filo*.00003)*f1,1.); liscio=clamp(liscio+.16*poro*f1+.12*(macchia-.5)-.07*tardi,.2,1.); }
     else if(cl==21.){ // il muro dato a rullo: buccia fine, velature larghe, in basso i segni delle scarpe
@@ -50,6 +51,8 @@ function materiali({ materie, lampade, cubo }, comuni) {
     else if(cl==22.){ // il tappeto: ciuffi, pelo pettinato dai passi, il mezzo più consumato
       float px=length(fwidth(vP)), f1=1.-smoothstep(.0006,.0026,px), f2=1.-smoothstep(.003,.012,px); vec2 t=vP.xz*330.; float ciuffo=abs(sin(t.x+sin(t.y*.5)*.4)*sin(t.y)), pelo=ru(vP*760.), passo=ru(vec3(vP.x*4.5,1.,vP.z*3.1))*.6+ru(vec3(vP.x*13.,2.,vP.z*11.))*.4;
       col=mix(vA.rgb,vB.rgb,ru(vP*180.)*.5+passo*.5)*mix(.86,1.16,passo)*mix(1.,.58+.62*ciuffo,f1)*mix(1.,.86+.28*pelo,f2); N=urta(N,(ciuffo*.0011+pelo*.0005)*f1,1.); float b=1.-max(dot(N,E),0.); piu=col*luceQui*b*b*.35; }
+    else if(cl==24.){ // feltro di lana pressato: fibre corte in ogni verso, qualche pelo più chiaro, il bordo che sfuma
+      float px=length(fwidth(vP)), f1=1.-smoothstep(.0004,.0018,px), a=ru(vP*vec3(1900.,420.,1300.)), b2=ru(vP*vec3(420.,1700.,900.)+5.), m=ru(vP*31.)*.6+ru(vP*83.)*.4; col=mix(vA.rgb,vB.rgb,m)*(1.+f1*(.34*(a*.5+b2*.5)-.17))+f1*.05*smoothstep(.80,.92,max(a,b2)); N=urta(N,(a+b2)*.00010*f1+m*.0005,1.); float b=1.-max(dot(N,E),0.); piu=mix(col,vec3(.4),.2)*luceQui*b*b*b*.40; }
     else if(cl==23.){ // il piano di quarzo: grani di tre misure sotto una faccia liscia
       float px=length(fwidth(vP)), f1=1.-smoothstep(.0006,.003,px), a=ru(vP*690.), b=ru(vP*310.+7.), c=ru(vP*3.)*.6+ru(vP*11.)*.4; col=mix(vA.rgb,vB.rgb,c); col*=1.+f1*(.10*smoothstep(.70,.85,a)-.26*smoothstep(.74,.88,b)); liscio=clamp(liscio+.10*(c-.5)+.05*(a-.5)*f1,.1,1.); }
     else if(cl==12.){ float n=`+'ru(vP*vec3(2.3,1.,2.3)+vCaso*9.)*.6+ru(vP*vec3(9.,1.,9.))*.4, g=ru(vP*vec3(230.,1.,230.)); col=mix(vA.rgb,vB.rgb,n)*mix(.93,1.06,vCaso)*mix(1.,.86+.28*g,vicino); liscio=clamp(liscio+.16*(n-.5)+.08*(g-.5)*vicino,.12,1.); }\n    else if(cl==3.){')

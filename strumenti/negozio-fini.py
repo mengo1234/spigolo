@@ -74,9 +74,10 @@ def guanto(P, u, z, m, m2, cuoioG):
 
 # ───────── I sostegni degli occhiali: misure vere, da strumenti/negozio-occhiali.json (prove/occhiali-misure.mjs)
 OCCHI = {tuple(round(v, 2) for v in q['p']): q for q in json.load(open(os.path.join(QUI, 'negozio-occhiali.json'))).values()}
+ferroS = mat('acciaioN', '#1b1d1f', .42)
 def sostegno(P, c):
     q = OCCHI[tuple(round(v, 2) for v in c['p'])]; u, z, v = c['p'][0]-3.12, c['p'][1], .15; sotto = z-.073; p = lambda a, d, h: P.p(u+a, v+d, z+h)
-    base = lambda d, r: (tornito(*P.p(u, v+d, sotto), [(0, 0), (r-.002, 0), (r, .002), (r, .011), (r-.003, .014), (0, .014)], rovereS, 40), tornito(*P.p(u, v+d, sotto+.014), [(0, 0), (.016, 0), (.016, .003), (.012, .006), (0, .006)], ott, 24))
+    base = lambda d, r: (tornito(*P.p(u, v+d, sotto), [(0, 0), (r-.002, 0), (r, .002), (r, .011), (r-.003, .014), (0, .014)], rovereS, 40), tornito(*P.p(u, v+d, sotto+.014), [(0, 0), (.016, 0), (.016, .003), (.012, .006), (0, .006)], ferroS, 24))
     if max(q['dentro']) < 1:     # una maschera: calza su una forma di feltro, come su una testa
         r = q['dentro']; n = 48; k0, k1 = min(-.01, q['alto'][18][0]-.03), q['alto'][6][1]-.006
         def raggio(t):           # il contorno interno, liscio, tre millimetri più stretto
@@ -84,13 +85,13 @@ def sostegno(P, c):
         prof = [(.0, 0), (.80, 0), (.93, .004), (.985, .013), (1, .026)]+[(1, h) for h in np.linspace(.04, k1-k0-.034, 4)]+[(.975, k1-k0-.018), (.90, k1-k0-.006), (.74, k1-k0+.002), (.40, k1-k0+.009), (0, k1-k0+.012)]
         V = [p(s*raggio(2*pi*j/n)*math.cos(2*pi*j/n), s*raggio(2*pi*j/n)*math.sin(2*pi*j/n), k0+h) for s, h in prof for j in range(n)]
         F = [(i*n+j, (i+1)*n+j, (i+1)*n+(j+1) % n, i*n+(j+1) % n) for i in range(len(prof)-1) for j in range(n)]; me = bpy.data.meshes.new('u'); me.from_pydata(V, [], F); b = bmesh.new(); b.from_mesh(me); bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-5); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(me); b.free(); ogg('u', me, feltro, True)
-        base(-.01, .062); P.asse((u, v-.01, sotto+.012), (u, v-.01, z+k0+.004), .009, ott)
+        base(-.01, .062); P.asse((u, v-.01, sotto+.012), (u, v-.01, z+k0+.004), .009, ferroS)
     else:                        # un occhiale: il ponte su un nasello, le stanghette sulla barra
         ha, (n0, n1, d0, d1) = q['alto'][0][0]-.0045, q['naso']; largo = min(q['dentro'][0], q['dentro'][12])+.012; d = d0-.009; su = n0+.45*(n1-n0)
         base(.03, .05)
-        tubo(P, [(u, v+.03, sotto+.018), (u, v+.03, z-.02), (u, v+.012, z+ha-.012), (u, v, z+ha)], .0042, ott); P.asse((u-largo, v, z+ha), (u+largo, v, z+ha), .0036, ott)
+        tubo(P, [(u, v+.03, sotto+.018), (u, v+.03, z-.02), (u, v+.012, z+ha-.012), (u, v, z+ha)], .0042, ferroS); P.asse((u-largo, v, z+ha), (u+largo, v, z+ha), .0036, ferroS)
         for l in (-1, 1): ogg('e', ellisse(P.p(u+l*largo, v, z+ha), (.0062, .0062, .0062)), nero, True)
-        tubo(P, [(u, v+.03, z-.022), (u, v+.045, z-.010), (u, v+d-.006, z+n0-.012), (u, v+d, z+n0-.002)], .0036, ott)
+        tubo(P, [(u, v+.03, z-.022), (u, v+.045, z-.010), (u, v+d-.006, z+n0-.012), (u, v+d, z+n0-.002)], .0036, ferroS)
         ogg('s', salsiccia(P.p(u, v+d, z+n0-.006), P.p(u, v+d, z+su), .0072, .0048), feltro, True)
 # ───────── Il banco: le paraffine nella cassetta, il tampone di sughero, la spatola, il campanello
 def paraffina(P, u, v, z, m, giro):
