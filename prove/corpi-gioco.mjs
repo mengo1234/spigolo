@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process'
 import { copyFileSync } from 'node:fs'
 import { createServer } from 'vite'
-const E = process.env, dove = E.CARTELLA ?? 'C:/Progetti/Spigolo/prove/uscite/figure/pc', tutte = E.SCENE?.split(',') ?? ['masso', 'giacca-seduto', 'giacca-curva', 'corpi-gioco', 'corpi-ms', 'tuffo-ms']
+const E = process.env, dove = E.CARTELLA ?? 'C:/Progetti/Spigolo/prove/uscite/figure/pc', tutte = E.SCENE?.split(',') ?? ['giacca-seduto', 'giacca-curva', 'corpi-gioco', 'masso', 'corpi-ms', 'tuffo-ms']
 async function gioca(root, porta, nome, scene) {
   const v = await (await createServer({ root, server: { port: porta, strictPort: true, host: '127.0.0.1', hmr: false, watch: null, fs: { strict: false } }, logLevel: 'error' })).listen()
   const c = await new Promise((ok) => spawn(process.execPath, ['prove/atterraggi-film.mjs', 'corpi', ...scene], { stdio: 'inherit', env: { W: '1280', H: '800', LIVELLO: 'ultra', ...E, CARTELLA: `${dove}/${nome}`, PORTA: String(porta), SCENE_IN_PIU: '/prove/corpi-tutte.js' } }).on('close', ok)); await v.close(); return c ?? 1
