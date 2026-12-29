@@ -1,3 +1,4 @@
+import { ancora } from './ik-puntali.js'
 import { fasciaPolso, sospendi } from './laccio-polso.js'
 import { sopraNeve } from './contatto-arto.js'
 // Lo sciatore 3D. Lo scheletro è ricostruito dalle misure del corpo, con i piedi sempre sugli sci;
@@ -619,7 +620,12 @@ export class Sciatore {
     }
     if (this.appoggiNeve && !this.tavola3d?.addosso && !p.beccheggio && !p.rollio && Math.abs(alto) < .001) {
       this.appoggiaPuntali(mondo, n)
-    }
+      this.morsi ??= []
+      for (const i of [0, 1]) {
+        if (ancora(this, i, mondo, LUNGA) && this.guanti[i].laccio?.visible)
+          fasciaPolso(this.guanti[i], this.bastoni[i])
+      }
+    } else this.morsi = null
     this.appoggiNeve = null
     this.gruppo.updateMatrixWorld()
     const C = p.caduto
