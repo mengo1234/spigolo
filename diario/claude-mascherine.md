@@ -16,5 +16,6 @@
 ## Coi personaggi nuovi (corpi di claude/spigolo-figure, su main dal 29 alle 18:02)
 - I berretti ora si allargano sul cranio di chi li porta (`calzaLana`): la mascherina alzata e il berretto premuto si allargano con loro (`LANA_VERA` in persone.js, `testa` in corpi-pista.js). Quella sugli occhi no: resta sul naso.
 - La misura veste le persone come nel gioco: col casco non c'è berretto, e la pelle sotto la lana si schiaccia (`orecchieSotto`). Col vestito sbagliato segnava buchi di 3,9 mm che nel gioco non ci sono.
-- Rimisurato: occhi buco 1,4 mm, entra 1,8; lana buco 2,1, entra 2,4.
+- Rimisurato: occhi buco 1,4 mm, entra 1,8; lana buco 2,4, entra 2,1.
+- Premendo il berretto gli strati si schiacciano tutti insieme (`premi`): prima cedeva solo il risvolto e sotto la fascia spuntavano macchie del colore del berretto (visto nello studio). Taglia bimbo larga come la media: restava un filo di pelle alla tempia.
 - Su main cadono già da sole `berretti-misure` (norvegese largo 190 mm, il minimo è 190) e `capelli-berretti`: vengono dai berretti nuovi, non dalle mascherine.

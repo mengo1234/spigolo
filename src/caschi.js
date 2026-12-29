@@ -374,7 +374,7 @@ export const OCCHIALI = {
 }
 const YC = -0.0285, LX = 0.101, LZ = 0.1345 // quota degli occhi, e la curva su cui stanno le montature
 /** Le taglie delle maschere: larga e alta rispetto alla media. */
-export const MISURE = { piccola: [0.94, 0.97], media: [1, 1], larga: [1.05, 1.02], bimbo: [0.965, 0.94] }
+export const MISURE = { piccola: [0.94, 0.97], media: [1, 1], larga: [1.05, 1.02], bimbo: [1, 0.95] }
 const SCHIACCIA = 0.0005, LANA = 0.0022 // quanto affonda la spugna nella pelle e nella lana
 const tagliate = new Map()
 /** La maschera di quella taglia; sugli occhi il bordo alto sale fino al casco che ha sopra. */

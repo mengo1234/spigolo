@@ -83,7 +83,7 @@ export function premi(G, O) {
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, y, z), a = Math.atan2(x, -z), s = Math.acos(lim(y / r, -1, 1)); if (s < 0.4 || s > 2) continue
       const d = I.lontano(a, s); if (d > 0.016) continue // quanto è lontano il punto da dove preme: negativo = sotto
-      const R = T(a, s), preme = I.preme(a, s), limite = R - preme - 0.0008, orlino = 0.0016 * Math.exp(-(((d - 0.0085) / 0.003) ** 2)), k = sfuma(0.0095, 0.0035, d), q = r > limite ? r + (limite - r) * k + (r > R - 0.004 ? orlino * (1 - k) : 0) : r
+      const R = T(a, s), preme = I.preme(a, s), limite = R - preme - 0.0008, orlino = 0.0016 * Math.exp(-(((d - 0.0085) / 0.003) ** 2)), k = sfuma(0.0095, 0.0035, d), E = preme + 0.0068, b = R - E, q = r > b ? r + (Math.min(limite, b + (r - b) * (limite - b) / E) - r) * k + (r > R - 0.004 ? orlino * (1 - k) : 0) : r // gli strati si schiacciano tutti insieme e restano in ordine: premendo solo quello di fuori, il berretto attraversava il risvolto
       if (q !== r) p.setXYZ(i, x * q / r, y * q / r, z * q / r)
     }
     p.needsUpdate = true })
