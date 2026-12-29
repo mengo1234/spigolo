@@ -24,6 +24,7 @@ export function ascoltaEventi(voce, vivo = mondo) {
       // la frase delle manette la dice già l'evento qui sotto
       if (voce.accesa && testo !== 'Lei viene con noi') voce.attorno.fumetto(n, testo, u?.testo === testo ? u.motivo : '')
     }),
+    vivo.su('krampus:dice', (d) => { if (voce.accesa) voce.attorno.krampus(d) }),
     // ti hanno urtato o colpito: Bomba se ne lamenta
     vivo.su('colpito', ({chi}) => { if (chi === 'tu' && voce.accesa) voce.attorno.urtato() }),
     vivo.su('ricercato', ({stelle}) => {
