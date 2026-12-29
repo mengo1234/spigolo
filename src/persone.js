@@ -21,7 +21,8 @@ import { soloChiSiVede } from './folla-corta.js'
 import { Posa, manda, spegni } from './persone-ossa.js'
 import { vesti, tinteggia, dado } from './persone-guardaroba.js'
 import { fotoRicordo } from './foto-ricordo.js'
-import { adesso, pensa, rifinisci, strada } from './intenzioni.js'
+import { adesso, pensa, rifinisci, strada, passetti } from './intenzioni.js'
+import './sci-grappa.js'
 import { LanciNeve } from './neve-npc.js'
 import { OrmeGente } from './orme-gente.js'
 import { serviBoccone } from './boccone-tavola.js'
@@ -87,7 +88,7 @@ export class Via {
 const QUI = { x: 0, z: 0, g: 0 }, POSTO = {}
 
 /** I campi che la scheda di una persona può avere, già tutti pronti: così le schede hanno la stessa forma e leggerle costa meno. */
-const SCHEDA = Object.fromEntries('tavolo libere apre sul vetro x0 y0 z0 dx dz giu davanti quota centro panca fasePasto ora punto fase catena vicini alto bevi tiene obiettivo vicino mani saluto'.split(' ').map((k) => [k, undefined]))
+const SCHEDA = Object.fromEntries('tavolo libere apre sul vetro x0 y0 z0 dx dz giu davanti quota centro panca fasePasto ora punto fase catena vicini alto bevi tiene obiettivo vicino mani saluto meta primo h su asse u tieneSci'.split(' ').map((k) => [k, undefined]))
 export class Persona {
   constructor(gruppo, d, seme) {
     this.gruppo = gruppo; this.d = d; this.seme = seme; this.spec = preparaGiubbotto(vesti(d.tipo, seme, d), seme, d); this.riga = -1; this.liv = 3; this.prima = 3; this.mix = 1; this.maglie = [null, null]; this.resto = Math.random() * .1; this.dist = 1e9; this.davanti = true
@@ -163,7 +164,7 @@ export class Persone {
   constructor(mondo, livello = livelloDi()) {
     sentePericolo() // spari e liti si sentono
     this.lanciNeve = new LanciNeve(); this.riparo = new AlRiparo(this)
-    this.mondo = mondo; this.scena = mondo.scena; this.orme = new OrmeGente(mondo); this.Q = {}; this.qualita(livello); this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.provino = [new THREE.Mesh(K.provino(), this.mat.m)]; this.provino[0].receiveShadow = true; this.cose = new Cose(this.scena); this.cose.fini = this.Q.caschi; this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.sfuse = new Sfuse({ mondo, cose: this.cose, schizzi: this.schizzi, gruppi: () => this.gruppi }); this.ordine = []; this.coda = []; this.t = 0; this.conti = [0, 0, 0, 0]
+    this.mondo = mondo; this.scena = mondo.scena; this.orme = new OrmeGente(mondo); this.Q = {}; this.qualita(livello); this.medio = 1 / 60; this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.provino = [new THREE.Mesh(K.provino(), this.mat.m)]; this.provino[0].receiveShadow = true; this.cose = new Cose(this.scena); this.cose.fini = this.Q.caschi; this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.sfuse = new Sfuse({ mondo, cose: this.cose, schizzi: this.schizzi, gruppi: () => this.gruppi }); this.ordine = []; this.coda = []; this.t = 0; this.conti = [0, 0, 0, 0]
     this.via = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 130, 'sparo')), vivo.su('paura', (e) => this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => { if (e.chi === 'gente' && e.rif) this.butta(e.rif, e) })]; const via = SCELTA?.suCambio?.(() => this.qualita(livelloDi())); if (typeof via === 'function') this.via.push(via)
   }
   /** Cambia livello mentre si gioca: un nome della tabella o dei numeri sciolti. Le trame si ricaricano solo se cambia la loro misura. */
@@ -196,6 +197,7 @@ export class Persone {
   passo(dt, camera, eroe) { dt = Math.max(0, dt) // un orologio che torna indietro portava il tempo sotto zero, e chi chiacchierava fermava il gioco (intenzioni.js divide per la durata del gesto)
     this.punti = camera.projectionMatrix.elements[5] * VISTA.alto / 2 // quanti punti dello schermo fa un metro, a un metro
     this.lanciNeve.passo(this, dt); this.riparo.passo(dt)
+    this.medio += (dt - this.medio) * Math.min(1, dt * 2) // la durata media di un fotogramma: decide chi si raccorda, così un fotogramma lungo non accende e spegne
     this.t += dt; const raf = NATURA.vento * (1.5 + 1.1 * Math.sin(this.t * .31) + .8 * Math.sin(this.t * .83 + 2)); const soffio = ARIA_VIVA.campo?.soffio(camera.position.x, camera.position.z, 1.4); if (soffio) K.aria(this.t, soffio[0] + raf * .25, 0, soffio[2] - raf * .2); else K.aria(this.t, raf * .8, 0, -raf * .6); /* l'aria di quel posto (flusso.js), con un filo di brezza */ this.cose.guarda(camera.position, this.Q.casco); const b = battito(), Q = this.Q, coro = eCoro(b), hey = eHey(b), e = camera.matrixWorld.elements, cp = camera.position; this.tocca = false
     for (const g of this.gruppi) {
       g.G.updateWorldMatrix(true, false); const w = g.G.matrixWorld.elements, d = Math.hypot(w[12] - cp.x, w[14] - cp.z), de = Math.hypot(w[12] - eroe.x, w[14] - eroe.z); g.visto = Math.min(d, de)
@@ -260,7 +262,7 @@ export class Persone {
     const diretto = p.dist < 8 || p.d.via || p.d.recita || rif.stato !== 'festa' ||
       p.allarme || p.rientra || c.cade || c.leva || p.dist <= this.Q.cose && p.cose.length
     const ogni = !p.davanti ? p.attesaPose ?? .10 : diretto ? 0 : Math.min(.09, this.Q.ogni[Math.min(3, p.liv)])
-    const raccorda = p.davanti && !entra && !p.nuovo && !c.nuovo && ogni > dt * 1.35
+    const raccorda = p.davanti && !entra && !p.nuovo && !c.nuovo && ogni > this.medio * (p.raccordo?.attivo ? 1.25 : 1.45)
     const r = raccorda ? (p.raccordo ??= new Raccordo(c.posa)) : p.raccordo
     p.resto += dt
     if (!raccorda && r) r.attivo = false
@@ -316,6 +318,7 @@ export class Persone {
     HERO.x = g.eroe.x; HERO.y = g.eroe.y + 1.5; HERO.z = g.eroe.z
     if (p.saluta > 0) { p.fa_ = fa; return accogli(p, dt, HERO) }
     const calmi = !g.spaventati && !!g.gente; if (calmi) pensa(p, this.t, dt)
+    if (calmi) passetti(p, dt)
     tornaAlPosto(p, dt)
     agisce.call(this, p, dt, de)
     if (calmi) rifinisci(p, dt)

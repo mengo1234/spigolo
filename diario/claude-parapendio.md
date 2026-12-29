@@ -95,3 +95,4 @@ Visti in partita: vela stesa, tirata e corsa sugli sci, stacco, posa seduta, man
 - Volo lungo: 46 secondi, tocca vicino al bersaglio storto di 2 gradi e finisce in piedi. Corpo intero in tutte le 54 foto, nessun errore del gioco. Urto col rifugio, caduta, risalita, raccolta della vela e arrivo sugli sci restano come nel sesto.
 - Tratto M: «mezza-valle» e «paese» sono ancora foto nere con zero disegni. È la scheda che si perde, il guasto che segue fluido-45: quelle due misure non valgono.
 - Limiti: dai prati 1 e 3 il bersaglio è troppo lontano per arrivarci. Prossimo passo: sceglierne uno raggiungibile.
+- **Dopo il settimo volo**: il gioco stende solo bersagli a cui si arriva planando (`arriva` in `parapendio-luoghi.js`: distanza, virata di partenza, creste in mezzo) e non lo cambia a metà volo. In Node da tutti e sei i prati ce n'è uno, raggiunto 7 volte su 7 dal pilota di prova. Non ancora rivisto in partita.
