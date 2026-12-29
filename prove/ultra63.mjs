@@ -28,14 +28,14 @@ try {
   const p = (await b.pages()).find(x=>new URL(x.url()).origin === url(env.PORTA??5410))
   if (!p || !await p.evaluate(()=>!!window.__giro?.conta)) throw Error('Avvia prima giro-fluido.mjs apri')
   await p.bringToFront()
-  const modalita = prima => p.evaluate(async prima=>{
+  const modalita = (prima,pose=env.POSE63==="1") => p.evaluate(async (prima,pose)=>{
     const { variante63 } = await import('/prove/variante63.js')
     const s=window.__s.scena
     if (window.__giro.via || document.hidden || s.r.getContext().isContextLost()) throw Error('Finestra inattiva, occupata o contesto perso')
-    variante63(s,prima)
-  },prima)
+    variante63(s,prima,pose)
+  },prima,pose)
   const nativa = d => d.tela.join()==='1920,1080' && d.disegna.join()==='1920,1080' && d.dpr===1
-  const out={posto,serie,secondi,giri:[]}
+  const out={posto,serie,secondi,pose:env.POSE63==="1",giri:[]}
   writeFileSync(base+'.log','')
   async function tratto(i,etichetta) {
     await modalita(etichetta[0]==='A')
@@ -111,5 +111,5 @@ try {
   } catch(e) {
     log(String(e))
     throw e
-  } finally { await modalita(false) }
+  } finally { await modalita(false,false) }
 } finally { b.disconnect() }

@@ -30,7 +30,8 @@ const lerp = (a, b, k) => a + (b - a) * k, frac = (x) => x - Math.floor(x), caso
 /** Rumore lento e senza periodo: ognuno ha il suo. */
 export const vaga = (t, s) => (sin(t * .61 + s * 5.1) + sin(t * 1.07 + s * 9.7) * .6 + sin(t * 1.73 + s * 3.3) * .35) / 1.95
 // Il confronto di prova riattiva le due visite complete con gli stessi tempi e gesti.
-export const MOTO_FESTA = { prima63: false }
+// Solo il banco può attivare il prototipo. Il giro sulla festa ha peggiorato l’1% lento.
+export const MOTO_FESTA = { prima63: true }
 let tronco, estremita
 function cateneIK() {
   // Prima di risolvere braccia e gambe servono spalle, anche e i loro ascendenti.
