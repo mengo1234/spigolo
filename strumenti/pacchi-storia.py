@@ -16,7 +16,7 @@ import soundfile as sf
 
 QUI, R, LUNGO = Path(__file__).resolve().parents[1], 24000, 75
 chiave = lambda q: q['chi'] + '/' + re.sub('[«»“”]', '', q['testo'])
-NOMI = {'p1': 'marta', 'p2': 'samuel', 'p4': 'nives', 'p5': 'jonas'}
+NOMI = {'p0': 'luca', 'p1': 'marta', 'p2': 'samuel', 'p3': 'otto', 'p4': 'nives', 'p5': 'jonas'}
 
 
 def prese(cartella):
@@ -57,7 +57,7 @@ def main(cartella):
                 F[k] = [[pacco, round(n / R, 5), round(len(y) / R, 5)]]
                 if q.get('sottotitolo'):
                     indice['sottotitoli'][k] = q['sottotitolo']
-                chi = NOMI.get(q['chi'], q['chi'])
+                chi = q.get('timbro') or NOMI.get(q['chi'], q['chi'])
                 testi.append({'id': 'storia26-%08x' % zlib.crc32(k.encode()), 'voce': cast[chi]['timbro'], 'testo': q.get('sottotitolo') or q['testo'], **({'leggi': q['testo']} if q.get('sottotitolo') else {}), 'lingua': q['lingua'], 'umore': q['umore'] or 'piano', 'personaggio': chi, 'chiave': k, 'pacco': pacco, 'timbro': 'cast-timbri.json', 'lettura': q['lettura']})
                 pezzi += [y, np.zeros(2400, np.float32)]
                 n += len(y) + 2400

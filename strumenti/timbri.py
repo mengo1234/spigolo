@@ -380,7 +380,7 @@ def incidi(modello, copione, cartella, parte, parti):
     S, O, cartella, esito = Studio(modello), Orecchio(), Path(cartella), []
     cartella.mkdir(parents=True, exist_ok=True)
     for i, q in list(enumerate(righe))[int(parte)::int(parti)]:
-        P = cast[{'p1': 'marta', 'p2': 'samuel', 'p4': 'nives', 'p5': 'jonas'}.get(q['chi'], q['chi'])]
+        P = cast[q.get('timbro') or {'p0': 'luca', 'p1': 'marta', 'p2': 'samuel', 'p3': 'otto', 'p4': 'nives', 'p5': 'jonas'}.get(q['chi'], q['chi'])]  # timbro: chi presta la voce, quando chi parla è la folla
         ritmo, forza, pausa, vivo = UMORI[q['umore']]
         st, tedesco = S.stile(P['pesi'], P['passo'], P['intreccio']), q['lingua'] == 'de'
         unite = []
