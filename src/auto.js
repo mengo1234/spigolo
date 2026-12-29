@@ -135,8 +135,8 @@ function materiali(tinte, dati, assi, ruote, perni, stanza, fascia) { // fascia:
           sale*=.66+.2*n1+.16*co+finoA*(.42*smoothstep(.52,.86,gr)-.12);
           // nessuna è appena lavata, e nessuna è sporca come quella accanto: un velo dappertutto, di più sui piani e in coda, con le righe dell'acqua che cola
           float sporca=.35+.65*fract(vChe.z*7.31+.17), alto_=smoothstep(.35,.95,abs(vNormal.y)), righe=smoothstep(.45,.8,nA(vec3(qA.x*31.,qA.y*1.6,qA.z*31.)))*(1.-alto_);
-          float basso_=smoothstep(.92,.34,vPos.y+(n1-.5)*.22-ven*.22), velo_=(1.-bianco)*sporca*(.010+.014*n1+(basso_*.75+coda*.45*smoothstep(1.15,.7,vPos.y))*(.07+.13*n1+.11*righe)+basso_*.05*alto_), schizzi=(1.-bianco)*sporca*finoA*smoothstep(.70,.84,nA(qA*vec3(190.,120.,190.)))*smoothstep(1.05,.3,vPos.y)*(.12+.5*n2*n2);
-          sale=clamp(max(sale,velo_)+.35*velo_+schizzi*(.12+.88*basso_),0.,.95);
+          float basso_=smoothstep(.92,.34,vPos.y+(n1-.5)*.22-ven*.22), velo_=(1.-bianco)*sporca*(.010+.014*n1+(basso_*.62+coda*.36*smoothstep(1.15,.7,vPos.y))*(.03+.12*n1+.11*righe)+basso_*.05*alto_), schizzi=(1.-bianco)*sporca*finoA*smoothstep(.70,.84,nA(qA*vec3(190.,120.,190.)))*smoothstep(1.05,.3,vPos.y)*(.12+.5*n2*n2);
+          sale=clamp(max(sale,velo_)+.2*velo_+schizzi*(.12+.88*basso_),0.,.95);
           float metallo=step(.42,fract(vChe.z*3.77+.31))*vernice; // sei su dieci sono metallizzate: più lucide sotto il trasparente, e il riflesso prende il colore
           if(che==1.){ tA=vec3(.012,.016,.018); float arco=1.;
             if(vPos.z>tergi.y-1.1&&vPos.y>tergi.x-.02&&abs(vPos.x)<tergi.z&&vPos.z>0.&&vPos.z<tergi.y+.05){ float su=length(vec2(vPos.y-tergi.x,vPos.z-tergi.y)); vec2 pa=vec2(vPos.x-tergi.z*.52,su), pb=vec2(vPos.x+tergi.z*.12,su); float R=tergi.z*.86; arco=smoothstep(-.012,.012,min(length(pa),length(pb))-R)+smoothstep(.012,-.012,min(length(pa),length(pb))-R*.16); }
