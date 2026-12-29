@@ -7,7 +7,7 @@ const MAGLIONE = GIACCA.map(([y, x, a, d]) => [y, x * .97, a * .95, d * .97]), C
 const LARGHI = {
   giacca: GIACCA, cappuccio: GIACCA, piumino: GIACCA, dotazione: GIACCA, maglione: MAGLIONE, camicia: CAMICIA,
   calzoni: [[.86, 1, 1, 1], [.90, .97, .97, .97], [.925, .93, .80, .92], [.95, .88, .66, .87]],
-  cuoio: [[.74, 1, 1, 1], [.80, .985, .92, .98], [.85, .915, .76, .92], [.90, .885, .70, .89], [1.0, .84, .655, .85], [1.06, .83, .66, .85]],
+  cuoio: [[.74, 1, 1, 1], [.80, .985, .92, .98], [.85, .915, .76, .92], [.90, .87, .70, .89], [.96, .82, .68, .885], [1.0, .795, .68, .885], [1.02, .785, .69, .89], [1.04, .82, .70, .90], [1.06, .885, .71, .91]],
 }
 const S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 // una tabella al mezzo centimetro, raccordata senza spigoli (Hermite con le pendenze dei vicini)
