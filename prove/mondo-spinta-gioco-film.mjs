@@ -28,6 +28,14 @@ async function installa(secco) {
     c.lookAt(tu.gruppo.localToWorld(mira))
     c.updateMatrixWorld()
   }
+  // Le punte calcolate da Sciatore sono nel riferimento del genitore dei bastoni.
+  globalThis.appoggiSpinta = (mondo,precedente) => tu.punti.punte.map((p,i) => {
+    const q = tu.bastoni[i].parent.localToWorld(p.clone())
+    const h = mondo.altezza(q.x,q.z)
+    const da = precedente?.[i]?.xyz
+    return { xyz:q.toArray(), localeMm:p.y*1000, neveMm:(q.y-h)*1000,
+      passoXZmm:da ? Math.hypot(q.x-da[0],q.z-da[2])*1000 : null }
+  })
   const dt = 1/60
   let a, d, tasto, metri
   globalThis.passoSpinta = (doppia, f) => {
@@ -90,12 +98,21 @@ if (secco) {
   for (const modo of scene) {
     const doppia = modo===scene[1]
     const serie = []
+    let precedente
     for (let f=0; f<=fine; f++) {
       const passo = globalThis.passoSpinta(doppia,f)
       serie.push(passo)
       // Su piano sintetico verifica che il rollio ereditato non entri nel confronto.
       tu.gruppo.position.set(0,0,-passo.metri)
       globalThis.inquadra(c,doppia)
+      const punte = globalThis.appoggiSpinta({altezza:()=>0},precedente)
+      assert.equal(punte.length,2)
+      for (const p of punte) {
+        assert(Math.abs(p.neveMm-p.localeMm)<1e-5)
+        assert(f ? Number.isFinite(p.passoXZmm) : p.passoXZmm === null)
+      }
+      precedente = punte
+      if (passo.impulso) console.log(modo,f,punte.map(p=>[p.neveMm,p.passoXZmm]))
       const q = c.quaternion.toArray()
       assert(Math.abs(tu.gruppo.worldToLocal(c.position.clone()).z-(doppia ? 2.12 : -.18))<1e-6)
       c.up.set(.6,.8,0)
@@ -162,21 +179,28 @@ async function riprendi() {
         posizione:c.position.toArray(), up:c.up.toArray(), quaternione:c.quaternion.toArray(),
         proiezione:c.projectionMatrix.toArray()
       })
+      let precedente
       window.fotoSpinta = (doppia,f) => {
+        const inizio = performance.now()
         const passo = window.passoSpinta(doppia,f)
         const [px,pz] = pista.p(200+passo.metri)
         tu.colloca(px,pz,ap,rotta)
         tu.gruppo.updateMatrixWorld(true)
         window.inquadra(c,doppia)
         const prima = camera()
+        const posaMs = performance.now()-inizio
+        const punte = window.appoggiSpinta(ap,f ? precedente : null)
+        precedente = punte
         if (!f) {
           ap.aggiorna(c,tu.gruppo.position,sc.t)
           sc.ritrae()
         }
+        const inizioRender = performance.now()
         sc.ritrae()
         gl.finish()
         if (gl.isContextLost() || gl.getError()) throw Error('WebGL ' + f)
-        return { passo, prima, dopo:camera(), foto:r.domElement.toDataURL('image/jpeg',.95).split(',')[1] }
+        const misura = { f, punte, posaMs, renderSincronoMs:performance.now()-inizioRender }
+        return { passo, misura, prima, dopo:camera(), foto:r.domElement.toDataURL('image/jpeg',.95).split(',')[1] }
       }
       return { x,z,rotta, qualita: sc.nomeQualita, su: !!sc.ingrandita || !!sc.nitida.foto,
         livello: tu.fine, tela: [r.domElement.width,r.domElement.height] }
@@ -190,11 +214,15 @@ async function riprendi() {
     assert.equal(stato.livello, 0)
     const traccia = v => out+v+'-spinta-gioco-traccia.json'
     const base = versione==='dopo' ? JSON.parse(readFileSync(traccia('prima'),'utf8')) : null
-    const dati = {}
+    const dati = {}, misure = {}
     for (const modo of scene) {
       const serie = dati[modo] = []
+      misure[modo] = []
       for (let f=0; f<=fine; f++) {
-        const {passo,prima,dopo,foto} = await p.evaluate((d,n)=>window.fotoSpinta(d,n),modo===scene[1],f)
+        const {passo,misura,prima,dopo,foto} = await p.evaluate((d,n)=>window.fotoSpinta(d,n),modo===scene[1],f)
+        assert.equal(misura.punte.length,2)
+        assert(misura.punte.every(p=>Number.isFinite(p.neveMm) && (!f || Number.isFinite(p.passoXZmm))))
+        misure[modo].push(misura)
         assert.deepEqual(prima.up,[0,1,0])
         assert(Math.abs(Math.hypot(...prima.quaternione)-1)<1e-8)
         assert.deepEqual(dopo,prima,modo+' camera durante il rendering '+f)
@@ -209,12 +237,14 @@ async function riprendi() {
         assert(jpg.length > 2000 && jpg.readUInt16BE() === 0xffd8)
         const nome = versione + '-' + modo + '-' + String(f).padStart(3,'0') + '.jpg'
         writeFileSync(frames+nome, jpg)
+        if ([0,23,45,66,87,100].includes(f)) writeFileSync(out+nome,jpg)
         sequenza.push({ prima:frames+nome.replace(/^dopo/,'prima'), dopo:frames+nome, titolo:modo })
         if (f % 30 === 0) console.log(nome, jpg.length)
       }
       verifica(modo,serie)
       if (base) assert(base[modo][0].busto-serie[0].busto>10,'Controllare le versioni dei server')
     }
+    writeFileSync(out+versione+'-spinta-misure.json',JSON.stringify(misure))
     writeFileSync(traccia(versione),JSON.stringify(dati))
     assert.deepEqual(errori, [])
     // Il coordinatore ha il montaggio sul ramo Mac. I JPG bastano da soli.
