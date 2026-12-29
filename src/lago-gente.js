@@ -24,7 +24,7 @@ export class Lame {
 /** Un fumetto per una persona di un gruppo, con le regole di tutti (parlata.js). */
 export class Voce {
   constructor(vita) { this.vita = vita; this.L = new Map() }
-  di(p, testo, secondi = 2.6, peso = 1, motivo = 'lago') { let n = this.L.get(p); if (!n) { n = { g: new THREE.Group(), i: p.seme, x: 0, z: 0 }; this.vita.M.scena.add(n.g); this.L.set(p, n) } this.segui(p, n); return dice(n, testo, secondi, 0.55, peso, motivo) }
+  di(p, testo, secondi = 2.6, peso = 1, motivo = 'lago') { let n = this.L.get(p); if (!n) { n = { g: new THREE.Group(), i: p.seme, x: 0, z: 0, persona: p, gruppo: {}, tipo: /^nonn/.test(p.d.tipo) ? 'testardo' : undefined /* età e sesso, per la voce */ }; this.vita.M.scena.add(n.g); this.L.set(p, n) } this.segui(p, n); return dice(n, testo, secondi, 0.55, peso, motivo) }
   segui(p, n) { const c = p.corpo, e = p.gruppo.G.position; n.x = n.g.position.x = c.x + e.x; n.z = n.g.position.z = c.z + e.z; n.g.position.y = e.y + c.y + 1.7 * c.k }
   passo(dt) { for (const [p, n] of this.L) { if (!(n.parla > 0)) continue; n.parla -= dt; if (n.parla <= 0) { if (n.fum) n.fum.visible = false } else this.segui(p, n) } }
 }
