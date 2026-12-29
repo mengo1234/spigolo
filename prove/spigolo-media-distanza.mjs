@@ -34,7 +34,7 @@ try {
       M.scena.traverseVisible((o) => { if (o.isInstancedMesh && o.geometry.attributes?.lucido && o.count) { const m = o.matrixWorld.clone(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m).applyMatrix4(o.matrixWorld); if (m.elements[0] || m.elements[2]) segna(v.x, v.y, v.z, 'folla a istanze') } } })
       return out }
     // il gruppo più fitto entro `raggio`, e da dove si guarda senza niente davanti
-    const { Raycaster, Vector3 } = await import('three'), ritratto = (x, z, raggio, dist, h) => {
+    const { Raycaster, Vector3 } = await import('/prove/tre.js'), ritratto = (x, z, raggio, dist, h) => {
       tutti = []; conta(); const L = tutti.filter((q) => Math.hypot(q[0] - x, q[2] - z) < raggio); tutti = null; if (!L.length) return null; let C = null, m = -1; for (const q of L) { const n = L.filter((p) => Math.hypot(p[0] - q[0], p[2] - q[2]) < 22).length; if (n > m) { m = n; C = q } }
       const V = L.filter((p) => Math.hypot(p[0] - C[0], p[2] - C[2]) < 22).slice(0, 12), ray = new Raycaster(); let meglio = -1, da = null; for (let a = 0; a < 16; a++) { const t = a * Math.PI / 8, X = C[0] + Math.sin(t) * dist, Z = C[2] + Math.cos(t) * dist, o = new Vector3(X, M.altezza(X, Z) + h, Z); let voto = 0; for (const p of V) { const v = new Vector3(...p).sub(o), l = v.length(); ray.set(o, v.normalize()); ray.camera = sc.c; ray.far = l - 0.8; let libero = true; try { libero = !ray.intersectObject(M.scena, true).some((q) => q.object.visible && q.object.material?.visible !== false) } catch { } voto += libero ? 1 : 0 } if (voto > meglio) { meglio = voto; da = [X, Z] } }
       return { da, a: C, gente: m, libere: meglio } }
