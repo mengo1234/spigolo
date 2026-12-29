@@ -1,0 +1,18 @@
+# Gente nuova: visi, capelli, barbe e media distanza in un ramo solo
+
+Ramo `claude/spigolo-gente-nuova`. Ordine delle unioni: visi, barbe, chiome-folte, visi-passanti, media-distanza (poi gente-media), la main in arrivo (`claude/spigolo-consegna` 4b42ecd4), barbe votate 45e024c9.
+
+## Conflitti, e che cosa si è tenuto
+- **visi** · `persone-corpo.js`: gli import di main e quelli del viso; il volume dei capelli lo dà `gonfia()`, via `chiomaPiena`. `una-copia.js`: main.
+- **barbe** · nessun conflitto.
+- **chiome-folte** · `corpi-pista.js`: il taglio viene da `chiomaPista`, la gamba da `tagliaGamba` di main. Tolto `BARBE_LONTANE`: le barbe l'avevano eliminato apposta.
+- **visi-passanti** · `persone-guardaroba.js`: corporatura robusta, tinte d'origine per pelle, capelli e iride, barbe a quote con la tinta calda più scura; un giovane coi capelli grigi li ha castani, o del colore della sua origine. `corpi-pista.js`: restano `figuraPista` e `unoDiPista`. `visi-studio.html`: le luci delle barbe si chiamano `luciBarbe`. `persone-ossa.js`: `piede()` è di main.
+- **media-distanza** · `corpi-pista.js`: figura media insieme a capelli scoperti e testa vera. L'unione automatica aveva scritto `conMedie` due volte: copia tolta.
+- **consegna** · `corpi-pista.js`: zaini nuovi insieme alla figura media. `persone-guardaroba.js`: il petto torna nella corporatura e l'abito di chi serve al banco resta.
+
+## Difetti nati dall'unione, corretti
+- Lo zaino ora si cuce sulla giacca di chi lo porta e senza giacca non nasce: la figura a media distanza cadeva. Usa quello rigido (`zainoGente`).
+- `visi-vicini.js` cadeva con una figura senza guardaroba (prove dei bastoni e del cambio di presa).
+
+## Prove Node verdi
+testa-nuova-conti, facce-gente, barbe-bocca, barbe-luce, spigolo-chiome-conti, spigolo-chiome-forma, capelli-vicini, visi-passanti-conti, gente-media, protetti-urti, zaino-gente-misure, guscio-gente, gambe-dritte, bastoni-corpo, cambio-presa, carne-fresca, occhiali-misure, scansa.
