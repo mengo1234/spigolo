@@ -48,7 +48,7 @@ File nuovi: `aereo-materia`, `aereo-officina`, `aereo.worker`, `montagna-cose`, 
 | A4, B4 telo in discesa | 26 m | cielo nero; in A4 mancano le funi | 4 | cielo e funi seguono la camera della prova |
 | A5, B5 cassa appena giù | 13 m | telo ancora gonfio sopra la cassa; cielo nero; in A5 niente funi | 3 | foto ogni secondo circa mentre si affloscia (A5b) |
 | A6, A7 cassa aperta | 3 e 6,5 m | cassa cruda, palline segnaposto, mani sui bastoncini | 4 | assi, cinghie, fibbie, doni riconoscibili, neve spostata; **le mani restano da fare** |
-| A6, B8 telo a terra | 5–10 m | piatto, tre punte rigide in piedi | 3 | pieghe e spessore; **la cima è ancora troppo a punta** |
+| A6, B8 telo a terra | 5–10 m | piatto, tre punte rigide in piedi | 3 | pieghe, spessore e cima arrotondata, vista solo nei disegni |
 | B6, B7 | 9 e 14 m | non c'è nessuno, cielo nero | 1 | chi gioca sta vicino, così la persona compare |
 
 Il **cielo nero** era solo della prova: la volta segue la camera del gioco e la prova la spostava senza portarsela dietro. In partita non succede. I **blocchi azzurri** di B3 sono i cubi di ghiaccio da raccogliere (`src/cubi.js`), non di questo lavoro.
@@ -59,7 +59,7 @@ Il **cielo nero** era solo della prova: la volta segue la camera del gioco e la 
 - **Esiti**: rinuncia per vento, nebbia e gente; aperto da te con tutti e quattro i contenuti; da altri; insieme; arrivo tardi; allontanamento a 3 km; tracce dopo la riapertura; salvataggio rotto; uscita a metà.
 - **Regia**: in dieci ore finte 91 eventi, uno ogni 6,6 minuti, mai due insieme, almeno 156 s di quiete. Zero eventi in quindici minuti di Scuola, dimostrazione, primi passi, gara, griglia, percorso, yeti, seggiovia.
 - **Calcolo per fotogramma** (mediana / 99%, con altre sei prove accese): aereo 0,01 / 0,4 ms; il telo in discesa è passato da 0,94 a circa 0,15 di mediana e mentre si posa da 1,05 a circa 0,25, con la stessa maglia; atterraggio 0,02–0,14; mongolfiera 0,07, mentre si affloscia 0,47 per 15 secondi; cassa aperta 0,01 / 0,1; nessun evento 0,006.
-- Come si rifà: `node prove/aereo.mjs lanci 0`, `lanci 1`, `esiti`, `regia`, `altre`, `neve 0`, `neve 1`, `neve 2`, `gente`, `scena`. Le soglie di tempo di `scena` e `vista` cadono se il PC è carico: con 31 processi Node di altre chat sono fallite, a PC più libero la stessa `scena` era passata.
+- Come si rifà: `node prove/aereo.mjs lanci 0`, `lanci 1`, `esiti`, `regia`, `altre`, `neve 0`, `neve 1`, `neve 2`, `gente`, `scena`. Tutte e otto passate su Linux, una macchina per prova (giro 52415172132 su `243a75f9`): passo intero 0,09 ms mentre il telo scende e 0,11 mentre si posa, 99% sotto 1,4; ricerca della rotta 1,1 ms, 95% 1,3; aereo in vista nel 94% dei passaggi, telo nel 60%, nessuno dei due nel 6%. Sul PC condiviso, con 31 processi Node di altre chat, `scena` e `vista 1` sono cadute solo sui tempi.
 - **Atterraggio**: 6 su 6 si fermano e ripartono; 33 m/s al contatto. **Mongolfiera**: chi la segue con cura la porta a terra 8 volte su 8, 6 senza mai perdere la fune; chi inchioda la perde.
 - **Pacco salvato in volo**: appena lanciato, a metà discesa, a terra chiuso e con un salvataggio rotto.
 
