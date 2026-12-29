@@ -52,7 +52,7 @@ Fabio ha mandato la registrazione del caricamento di un altro gioco e vuole quel
 - **I cinque quadri:** Bomba alla Kalcheralm, Toni alla Flecknerhütte, Greta alla Enzianhütte, Volpe al Rinneralm, Milo sopra la valle. Sul telefono tre per volta, a turno.
 - **Da dove vengono i disegni:** foto del gioco (`prove/spigolo-luoghi.mjs`, `prove/spigolo-pose.mjs`) ridipinte da `strumenti/caricamento-disegni.py`. Per rifarne uno basta rifare la foto.
 - **Perché solo CSS:** mentre carica il filo principale è fermo; trasparenza e posizione le porta avanti la scheda grafica (`src/caricamento.css`, scelta dei quadri in `index.html`). Le vecchie regole sono uscite da `stile.css` e `spigolo.css`.
-- **Prova:** `prove/spigolo-caricamento.mjs`, sette formati; con `GIOCO=1` anche dentro il caricamento vero.
+- **Prova:** `prove/spigolo-quadri.mjs`, sette formati; con `GIOCO=1` anche dentro il caricamento vero.
 
 ## La pagina iniziale
 Stessa mano dei quadri (`src/copertina.css`): striscia storta con la cresta al tramonto, davanti Bomba che scia e la gente del paese con un krampus, sotto il nome e un tasto solo, Entra. Al posto della vecchia foto della scena.
