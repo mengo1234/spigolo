@@ -483,3 +483,4 @@ Parole sue: «battute senza voce incisa non va bene, ognuna incisa con la tonali
 - Il ronzio dei pali ha il suo suono (pezza di audio). Mai ascoltato in partita.
 - Annunci di fine missione: 23 frasi scritte, si cercano con «titolo. Fatta!». Incise da audio e unite (0b2701f9), con le 14 frasi di chi riprende una missione a metà (`propone` in `src/storia.js`), che l'elenco non vedeva, e 12 battute rifatte. `--controlla`: zero battute senza voce.
 - **Fabio non ha ancora sentito** le battute rifatte, gli annunci e le riprese. Nessuno ha sentito le voci della storia in partita.
+- **Rossa, difetto piccolo della bocca (misura di audio, segnalata a parlato):** `parlato`, passaggio «cadenza svelta 1,09»: 40 ms contro una soglia di 40. Con le frasi come sono incise la storia sta a 33-38 ms; accelerate del 9% arriva a 38-50 ms.
