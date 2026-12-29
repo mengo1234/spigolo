@@ -11,13 +11,13 @@ const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files
 const SCENE = {
   async serve(nome) { // il cameriere: arriva alle spalle di chi è seduto, posa il boccale, torna al giro
     await T.terrazza(nome, 12.6); const w = T.g.gente.find((p) => p.d.fa === 'vassoio'); if (!w) throw new Error('nessun cameriere'); const F = {}, giro = (n) => T.va(120, () => !(w.m.serve?.fase === 'va' && w.m.serve.chi && w.m.serve.tv < 0.1 && (n ? w.m.serve.chi !== T.prima : true)))
-    if (!await giro(0)) throw new Error('non serve nessuno'); T.prima = w.m.serve.chi; const S = w.m.serve, k = S.chi.corpo, a = () => [S.a2.x * 0.6 + S.a2.posto[0] * 0.4, 1.0, S.a2.z * 0.6 + S.a2.posto[1] * 0.4]; T.vista(a(), [w, S.chi], 3.1, 0.75, S.a2.giro + 1.1); void k; F.striscia = await T.striscia(16, 0.35)
-    if (await giro(1)) { const q = w.m.serve; T.vista([q.a2.x, 0.95, q.a2.z], [w, q.chi], 2, 0.6, q.a2.giro + 1.1); await T.va(6, () => !(q.fase === 'posa' && q.f > 2.0)); F.mano2m = await T.foto(); T.da([q.a2.x, 0.86, q.a2.z], 0.7, 0.3); F.mano50 = await T.foto(); T.da([q.a2.x, 0.9, q.a2.z], 9, 3); F.lontano = await T.foto() }
+    if (!await giro(0)) throw new Error('non serve nessuno'); T.prima = w.m.serve.chi; const S = w.m.serve, k = S.chi.corpo, a = () => [S.a2.x * 0.6 + S.a2.posto[0] * 0.4, 1.0, S.a2.z * 0.6 + S.a2.posto[1] * 0.4]; T.vista(a(), [w, S.chi], 3.1, 0.75, S.a2.giro + 2.2); void k; await T.scalda([w, S.chi]); F.striscia = await T.striscia(16, 0.35)
+    if (await giro(1)) { const q = w.m.serve; T.vista([q.a2.x, 0.95, q.a2.z], [w, q.chi], 2, 0.6, q.a2.giro + 2.2); await T.scalda([w, q.chi]); await T.va(6, () => !(q.fase === 'posa' && q.giu > 0)); F.mano2m = await T.foto(); T.da([q.a2.x, 0.86, q.a2.z], 0.7, 0.3); F.mano50 = await T.foto(); T.da([q.a2.x, 0.9, q.a2.z], 9, 3); F.lontano = await T.foto() }
     return F
   },
   async storia(nome, passo, h = 10.6) {
     await T.paese(h); const J = T.V.giornata, F = {}; J.solo = nome; J.prossima = 0; let S = null; for (const [x, z] of [[256, -1348], [272, -1346], [262, -1366], [240, -1350]]) { T.eroe.set(x, 0, z); T.camera.position.set(x, T.V.oy + 5, z - 9); T.g.calma = 99; if (await T.va(110, () => !(S = J.storia))) break } if (!S) throw new Error('nessuna storia ' + nome)
-    const [p, q] = S.chi, o = (q ?? p), m = (dist, alto = 0.5) => [[(p.corpo.x + o.corpo.x) / 2, (p.corpo.y + o.corpo.y) / 2 + 1.05, (p.corpo.z + o.corpo.z) / 2], dist, alto], largo = () => m(3.0 + 0.95 * Math.hypot(p.corpo.x - o.corpo.x, p.corpo.z - o.corpo.z)), asse = Math.atan2(o.corpo.x - p.corpo.x, o.corpo.z - p.corpo.z); T.vista(m(4)[0], S.chi, 5, 0.6, asse + Math.PI / 2 + 0.25)
+    const [p, q] = S.chi, o = (q ?? p), m = (dist, alto = 0.5) => [[(p.corpo.x + o.corpo.x) / 2, (p.corpo.y + o.corpo.y) / 2 + 1.05, (p.corpo.z + o.corpo.z) / 2], dist, alto], largo = () => m(3.0 + 0.95 * Math.hypot(p.corpo.x - o.corpo.x, p.corpo.z - o.corpo.z)), asse = Math.atan2(o.corpo.x - p.corpo.x, o.corpo.z - p.corpo.z); T.vista(m(4)[0], S.chi, 5, 0.6, asse + Math.PI / 2 + 0.25); await T.scalda(S.chi)
     F.striscia = await T.striscia(20, passo, 5, largo); F.vicini = JSON.stringify(T.g.gente.filter((x) => !S.chi.includes(x) && x.rif.stato === 'festa').map((x) => +Math.min(...S.chi.map((c) => Math.hypot(c.corpo.x - x.corpo.x, c.corpo.z - x.corpo.z))).toFixed(2)).sort((a, b) => a - b).slice(0, 4)); return F
   },
   async dialogo(chi, az) {
@@ -25,7 +25,7 @@ const SCENE = {
   },
   async lavagna(passo, h, k) {
     await T.paese(h); const J = T.V.giornata, F = {}; J.prossima = 1e9; const o = T.g.gente.find((p) => p.d.ruolo === 'oste'), L = J.lavagna; T.eroe.set(L.mx + 6, 0, L.mz - 9); T.camera.position.set(L.mx + 4, T.V.oy + 4, L.mz - 7); if (!await T.va(200, () => !(o.rif.stato === 'festa' && o.m.piano?.[o.m.n]?.k === k))) throw new Error('mai ' + k)
-    T.vista([L.x, o.corpo.y + 0.95, L.z], [o], 4.2, 0.7, Math.PI + 0.5); F.striscia = await T.striscia(16, passo); let urti = 0, min = 9; await T.va(60, () => { for (const p of T.g.gente) if (p.rif.stato === 'festa') { const d = Math.hypot(p.corpo.x - L.x, p.corpo.z - L.z); min = Math.min(min, d); if (L.fuori && d < 0.35 && p !== o) urti++ } }); F.vicini = `quadri dentro la lavagna in un minuto: ${urti}, il più vicino a ${min.toFixed(2)} m`; return F
+    T.vista([L.x, o.corpo.y + 0.95, L.z], [o], 4.2, 0.7, Math.PI + 0.5); await T.scalda([o]); F.striscia = await T.striscia(16, passo); let urti = 0, min = 9; await T.va(60, () => { for (const p of T.g.gente) if (p.rif.stato === 'festa') { const d = Math.hypot(p.corpo.x - L.x, p.corpo.z - L.z); min = Math.min(min, d); if (L.fuori && d < 0.35 && p !== o) urti++ } }); F.vicini = `quadri dentro la lavagna in un minuto: ${urti}, il più vicino a ${min.toFixed(2)} m`; return F
   },
 }
 const LISTA = { serve: ['serve', 'Kalcheralm'], saxner: ['serve', 'Saxnerhütte'], stubn: ['serve', "Ratschingser Stub'n"], ritrovo: ['storia', 'ritrovo', 0.75], lite: ['storia', 'lite', 1.75], guanto: ['storia', 'guanto', 0.9], lavagna: ['lavagna', 0.5, 10, 'mettiLavagna'], bomba: ['dialogo', 'bomba', Math.PI - 0.5], toni: ['dialogo', 'toni', 0.45], invita: ['lavagna', 0.6, 12.3, 'invita'] }

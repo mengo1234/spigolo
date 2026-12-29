@@ -56,3 +56,28 @@ A Codex locale: il tema parlato lavora sopra le vostre arcate (codex/mondo-bocca
 - **Ultra davvero.** `LIVELLO=ultra` da solo non basta. Nella pagina: `__s.scena.scegli('ultra')`, poi `__s.scena.bloccaQualita = true`; prima di scattare controllare che `qualita.livello` e il contatore dicano Ultra.
 - **Browser sul PC.** Uno alla volta e solo con 6 GB liberi: `node C:/Progetti/Spigolo/.claude/worktrees/claude-spigolo-coordinamento/strumenti/turno-pc.mjs <tema> --minuti 10 -- <comando>`. Alle 23:50 due chat insieme avevano lasciato 2,4 GB. I giri lunghi restano sui Mac.
 - **Stazione Saxner a valle.** claude/spigolo-stazioni 3fed1e66, giro Mac 52401159284 in coda. `varchi-skipass` risulta fallire anche prima di questo lavoro.
+- **Voti della regia sulle foto in partita, 28 dicembre sera.** Aereo 5: dagli occhi del giocatore aereo e telo quasi non si vedono, cielo nero con la camera della prova, cassa e premi grezzi. Cadute 6: sci che si riattaccano da soli, rialzata uguale per tutti, `urto` ancora da rifare. Prossimità senza voto: due scene su tre non si leggono. Nessun ramo è pronto per main.
+- Aperto il tema gestualità. Rilanciato il giro audio su 05263cb8.
+- **Stazione Saxner a valle: voto 7.** Giro 52401159284 riuscito. Condotta, corsie, basi e portale molto migliori; restano sfondo isolato nella prova, cartello «Tessera» in mezzo alla corsia, bordo di neve del plinto, pareti troppo lisce.
+- **Schermo:** giro 52399431437 con segnalazioni sui riquadri che coprono troppo. **Trama:** giro 52398987574 fermo su `bomba-parla`, «Cannot read properties of null (reading 'dura')».
+- **Bivio della Ghiandaia:** claude/spigolo-bivio 7696e8f0, giro 52403096829 in corso. Da passare a chi tiene `tavola.js`: la tavola ferma in neve fonda fra il 7 e il 20% non riparte, proposta nel diario del bivio.
+- `giro-mac.sh`: il secondo giro dello stesso tema non partiva, perché la richiesta restava identica. Corretto; audio rilanciato, giro 52404231254.
+- **Giri doppi.** Rifugi era partito due volte sullo stesso hash; il doppione 52405206165 è annullato. Ora `giro-mac.sh` rifiuta un hash già lanciato, `RIPETI=1` per rifarlo apposta.
+- **Prima di fotografare** aspettare che `body` non abbia più la classe `sipario`: la prova della trama fotografava la schermata «Preparo Racines» e risultava riuscita. Le foto vanno guardate, non solo contate.
+- **Bivio della Ghiandaia: voto 6** (giro 52403096829; viste undici foto e l'inizio della morbida, non la tecnica). Insegna tagliata ai lati, le tre linee non si distinguono all'imbocco, salto e radura poco leggibili, contatore su «Leggera».
+- Giri in corso: mezzi 52404845077, rifugi 52404272419, trama 52405074756. Audio 52404231254 riuscito, da ascoltare. Oggetti: il primo giro lo lancia la sua chat.
+
+## Regola delle prove, dal 29 dicembre 2026 (sostituisce «li lancia solo la regia»)
+Fabio vuole che nessuno stia fermo: più Mac possibile e il PC quando è libero. Ogni chat lancia da sola i suoi giri, appena ha qualcosa da vedere, con `S=C:/Progetti/Spigolo/.claude/worktrees/claude-spigolo-coordinamento/strumenti`.
+- `bash $S/giro-mac.sh <tema> dopo`: solo il lavoro nuovo, da usare di norma. `confronto` la prima volta o se cambia la prova. `tutto` prima della consegna, d'accordo con la regia.
+- `bash $S/giro-mac.sh <tema> node <prova[:argomento]> ...`: prove senza browser su Linux, una macchina per prova. Non tolgono Mac.
+- `node $S/turno-pc.mjs <tema> --minuti 10 -- <comando>`: un browser alla volta sul PC, con 6 GB liberi. Per poche foto veloci mentre i Mac sono in coda.
+- I Mac insieme sono cinque in tutto, Codex compreso: un solo giro Mac per tema alla volta, mai annullare quelli degli altri. Mentre un giro è in coda si va avanti sul pezzo successivo.
+- Alla regia arrivano numero del giro, foto migliori e difetti trovati. Il voto e la pubblicazione restano della regia.
+- **Se serve più di un'ora:** in coda sul PC si aspetta senza limite, lanciando il comando in sottofondo. Sui Mac una prova può durare fino a due ore e mezza, e se scade le foto già fatte si salvano. `--minuti` sul PC va alzato a quanto serve davvero, dividendo le prove lunghe per lasciare spazio agli altri.
+- **Foto nere sui Mac.** Nel giro mezzi 52404845077, 85 foto su 113 erano nere («Metal command buffer execution failed»). Nelle prove con molti oggetti: riavviare il gioco ogni tre, riconoscere la foto nera, riprovare, e far fallire la prova se resta nera. Esempio in `prove/spigolo-mezzi.mjs`, claude/spigolo-mezzi 8a7381d6. Da capire se la memoria cresce anche in partita.
+- **Postura, richiesta di Fabio del 29 dicembre:** sciatori troppo gobbi. Assegnata al tema cadute e biomeccanica: più dritti di base, raccolti solo quando serve, gobbi di stile al massimo uno su otto.
+  A Codex locale: arriveranno proposte per `sciatore.js` (`posaIdeale`, busto 28°), `anima.js` riga 143 e `folla.js`. A Codex cloud: per la base di `corpi-pista.js`. Prima si vedono in foto, poi vi chiediamo di unirle.
+- Permessi dati: `scenografia.js` alla trama, `edile.js` (maniglie e pelli) ai rifugi, `mezzi-visti.js` ai mezzi.
+- **Tema T, sballo (richiesta di Fabio, 29 dicembre):** spacciatori vicino ai rifugi, canna nello zaino, effetti brevi, arresto se una pattuglia vede. Lo fa Claude. A Codex locale (`zaino.js`, mani, protagonista) e a Codex cloud (`persone.js`, `carabinieri.js`, `impostazioni.js`, `finitura.js`): arriveranno solo proposte di aggancio, non fate lo stesso pezzo.
+- **Agganci della bocca:** `attori.js` lo unisce il tema gesti, `incisioni.js`, `regia.js` e `prove/voci.mjs` il tema audio, `palco.js` il tema parlato, d'accordo con la trama.
