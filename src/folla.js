@@ -1,3 +1,4 @@
+import { allaccioTavola } from './allaccio-tavola.js'
 import { astaSagoma, appoggiaAste } from './aste-folla.js'
 import { presaSagoma, guantoSagoma, manoLibera, pollice } from './guanti-sagome.js'
 import { guscioPista, atlanteGuscio } from './gusci-pista.js'
@@ -988,7 +989,7 @@ const mosseFermoTavola = () => [
   () => fermoTavola({ testa: [0, -1.05, 0] }),
   () => fermoTavola({ braccia: [mano(0, 0.26, 0.92, 0.08), { d: [V(-0.4, -0.66, 0.62), V(0.1, 0.36, 0.93)] }], testa: [0.06, 0.2, 0.1] }),
   () => fermoTavola({ braccia: [mano(0, 0.26, 0.92, 0.08), { d: [V(-0.5, 0.18, 0.85), V(-0.1, 0.42, 0.9)] }], testa: [-0.12, -0.3, 0] }),
-  () => sedutoTavola({ avanti: 30, braccia: [mano(0, 0.24, 0.42, 0.2), mano(1, 0.24, 0.42, 0.2)], testa: [0.2, 0, 0] }),
+  () => allaccioTavola({ V, inclina, euler, mano, SUOLA, PIEDI_TAVOLA }),
   () => sedutoTavola({ testa: [0, -0.35, 0.1] }),
   () => fermoTavola({ avanti: 28, anca: [0, 0.82, -0.12], braccia: dirs([[0.6, -0.7, 0.3], [0.4, -0.5, 0.75]]) }),
   () => fermoTavola({ braccia: [mano(0, 0.26, 0.92, 0.08), { d: [V(-0.75, 0.62, 0.22), V(0.12, 1, 0.12)] }] }),
