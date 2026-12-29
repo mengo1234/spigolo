@@ -82,3 +82,21 @@ Foto ferme, punti diversi su 2.073.600, fra parentesi rifacendo la stessa foto. 
 - Oggetti a Saxner, un solo dato: 4.020 in tutto, 1.942 visibili, 0,7 ms per rifare tutte le matrici. Nel profilo la stessa voce era 4,1 ms: PC più carico e profilo acceso. C'è poco da guadagnare.
 
 Aperto: nel giro `oggetti1` la scheda non ha risposto per oltre 8 secondi arrivando nel bosco, coi quattro cambi accesi. Causa non trovata; il confronto in moto dirà se le fermate sono più di prima. `vertici1` è andato perso per un mio errore di sintassi nel banco: adesso il banco controlla i suoi file prima di partire.
+
+## 29 dicembre, mattina: oggetti invisibili sì, guardia no
+
+Giro `oggetti2` (16 coppie per posto, 1920×1080, gioco fermo, mediana e intervallo in ms di processore):
+
+| posto | rumore «niente» | saltare gli invisibili | guardia com'era prima |
+|---|---|---|---|
+| Saxner | −0,1 [−0,2…0,2] | **−1,6 [−1,8…−0,9]** | +0,1 [−0,6…0,5] |
+| bosco | −0,6 [−1,6…0,2] | **−1,4 [−1,6…−1,0]** | −0,3 [−0,8…0,3] |
+| stazione | −0,4 [−0,7…0,5] | **−1,2 [−1,7…−1,0]** | +0,1 [−0,3…1,6] |
+| festa | +0,2 [−0,7…0,7] | **−1,4 [−2,1…−0,3]** | +0,4 [−0,4…0,8] |
+
+Sulla scheda nessuna differenza fuori dal rumore. Nel bosco e alla stazione il rumore copre una parte del guadagno.
+
+- **Guardia scartata**: dentro il rumore ovunque. `src/guardia.js` è tornato quello di partenza.
+- **Oggetti invisibili**: quasi metà del mondo (2.100 su 4.000-5.400) rifaceva le matrici senza essere disegnato. La leva misurata era un prototipo e poteva lasciare indietro un ramo che torna visibile. La versione vera è `src/rami.js`: salta solo durante la foto, e il ramo che riappare si rimette in pari prima del disegno. `prove/rami.mjs` la confronta con quella di three su 400 fotogrammi a caso.
+- File di Codex toccato: `src/scena.js`, un import e una riga (`inFoto(() => this.ritrae())`). `claude/spigolo-unito` e `spigolo-mac-unito` cambiano lo stesso file: controllare alla fusione.
+- **Rischio aperto**: un pezzo del gioco potrebbe leggere la posizione di un oggetto nascosto che intanto si è mosso. `prove/spia-rami45.js` segna chi lo fa. Finché il giro `spia1` non è letto, il cambio non è approvato.
