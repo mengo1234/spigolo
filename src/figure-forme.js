@@ -36,8 +36,8 @@ export function sulCorpo(p, capo) {
 export function corporatura(d, donna, vecchio, dirndl = false) {
   if (donna) {
     const q = vecchio ? d.uno(['morbida', 'morbida', 'media', 'minuta']) : dirndl ? d.uno(['media', 'formosa', 'formosa', 'morbida']) : d.uno(['minuta', 'atletica', 'atletica', 'media', 'media', 'formosa', 'formosa', 'formosa', 'morbida', 'pera'])
-    const [petto, vita, fianchi, sedere, robusto] = { minuta: [.12, .45, .12, .22, -.22], atletica: [.32, .55, .28, .55, -.08], media: [.48, .55, .42, .48, .06], formosa: [1, 1, .95, .95, .02], morbida: [.80, .30, .78, .68, .50], pera: [.36, .70, .95, .88, .14] }[q], v = (x, a) => Math.min(1, Math.max(0, x + d.fra(-a, a)))
-    return { tipo: q, petto: v(petto, .10), vita: v(vita, .08) * (vecchio ? .55 : 1), fianchi: v(fianchi, .09), sedere: v(sedere, .09), robusto: robusto + d.fra(-.08, .08), pancia: (q === 'morbida' ? d.fra(.15, .4) : 0) + (vecchio ? .12 : 0), cala: vecchio ? 1 : 0, spalle: d.fra(-.45, .20) - (q === 'formosa' || q === 'pera' ? .25 : 0) }
+    const [petto, vita, fianchi, sedere, robusto] = { minuta: [.08, .42, .05, .18, -.34], atletica: [.28, .38, .16, .55, -.02], media: [.48, .58, .42, .46, .04], formosa: [1, 1, .95, .95, .02], morbida: [.85, .22, .80, .70, .60], pera: [.36, .70, .95, .88, .14] }[q], v = (x, a) => Math.min(1, Math.max(0, x + d.fra(-a, a)))
+    return { tipo: q, petto: v(petto, .10), vita: v(vita, .08) * (vecchio ? .55 : 1), fianchi: v(fianchi, .09), sedere: v(sedere, .09), robusto: robusto + d.fra(-.08, .08), pancia: (q === 'morbida' ? d.fra(.15, .4) : 0) + (vecchio ? .12 : 0), cala: vecchio ? 1 : 0, spalle: Math.max(-.36, d.fra(-.25, .15) + ({ minuta: -.20, atletica: .55, formosa: -.20, pera: -.25 }[q] ?? 0)), statura: { minuta: .965, atletica: 1.02, morbida: .985 }[q] ?? 1 }
   }
   const q = vecchio ? d.uno(['pancia', 'pancia', 'largo', 'asciutto', 'medio']) : d.uno(['asciutto', 'asciutto', 'medio', 'medio', 'medio', 'atletico', 'atletico', 'largo', 'pancia'])
   const [robusto, spalle, pancia] = { asciutto: [-.24, -.25, 0], medio: [.06, 0, .05], atletico: [.12, .75, 0], largo: [.52, .60, .18], pancia: [.42, .05, .85] }[q]

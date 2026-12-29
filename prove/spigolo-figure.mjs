@@ -13,7 +13,7 @@ const pagina = async (nome) => {
   await p.exposeFunction('salva', (n, foto) => { writeFileSync(join(DOVE, `${versione}-${n}.jpg`), Buffer.from(foto, 'base64')); console.log(versione, n) })
   await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/prove/${nome}.html`); await p.waitForFunction('window.pronto'); return p
 }
-const ORA = ['donne', 'cinghia'] // senza argomenti (i giri sui Mac) solo quello che si sta rifacendo; vuoto = tutto
+const ORA = ['tre', 'donne', 'cinghia', 'tu', 'ms'] // senza argomenti (i giri sui Mac) solo quello che si sta rifacendo; vuoto = tutto
 const vuole = (n) => parti.length ? parti.includes(n) : !ORA.length || ORA.includes(n)
 try {
   if (vuole('pista')) await (await pagina('gente')).evaluate(async () => {
@@ -67,9 +67,9 @@ try {
   }, LANA)
   // otto donne adulte e quattro uomini, a 2 e a 5 metri: si devono distinguere anche con la giacca
   if (vuole('donne')) await (await pagina('persone-studio')).evaluate(async (prendi) => {
-    const { K } = ST, lana = await (0, eval)(prendi), { Corpo } = await import('/src/movimenti.js'), foto = async (n, y, az, d, campo) => { ST.scatta([0, y, 0], az, d, .06, campo); await window.salva(n, ST.r.domElement.toDataURL('image/jpeg', .93).split(',')[1]) }
+    const { K } = ST, lana = await (0, eval)(prendi), { Corpo, AZIONI } = await import('/src/movimenti.js'); let quanti = 0; const foto = async (n, y, az, d, campo) => { ST.scatta([0, y, 0], az, d, .06, campo); await window.salva(n, ST.r.domElement.toDataURL('image/jpeg', .93).split(',')[1]) }
     for (const [nome, tipo, seme] of [['sciatrice-1', 'sciatrice', 1], ['sciatrice-14', 'sciatrice', 14], ['sciatrice-10', 'sciatrice', 10], ['sciatrice-4', 'sciatrice', 4], ['sciatrice-6', 'sciatrice', 6], ['cameriera-3', 'cameriera', 3], ['cameriera-13', 'cameriera', 13], ['piumino-6', 'piumino', 6], ['cameriere-1', 'cameriere', 1], ['cameriere-3', 'cameriere', 3], ['sciatore-3', 'sciatore', 3], ['nonno-3', 'nonno', 3]]) {
-      ST.pulisci(); const q = ST.aggiungi(tipo, seme), c = new Corpo(q.posa, seme); c.suolo = () => 0; for (let i = 0; i <= 90; i++) { K.aria(i / 60, 0, 0, 0); c.riposo(); c.quadro(1 / 60, q.riga) } const D = lana(q)
+      ST.pulisci(); const q = ST.aggiungi(tipo, seme), c = new Corpo(q.posa, seme); c.suolo = () => 0; const m = { mani: [undefined, 'tasche', undefined, 'conserte'][quanti++ % 4], libere: true, bicchiere: -1, b: 0 }; for (let i = 0; i <= 180; i++) { K.aria(i / 60, 0, 0, 0); AZIONI.sta(c, 11 + 7 * quanti + i / 60, m); c.quadro(1 / 60, q.riga) } const D = lana(q)
       for (const [v, az] of [['fronte', 5], ['trequarti', 45], ['lato', 90], ['dietro', 175]]) { await foto(`figura-${nome}-2m-${v}`, 1.12 * q.spec.scala, az, 2, 40); if (v !== 'dietro') await foto(`figura-${nome}-5m-${v}`, .92 * q.spec.scala, az, 5, 23) } if (D) ST.s.remove(D)
     }
   }, LANA)
@@ -97,6 +97,13 @@ try {
     }
   }, LANA)
   // il protagonista e il maestro, con la loro tuta: spalle e gomiti nelle stesse pose, e il braccio che sale e si piega
+  // quanto costano: venti persone in posa davanti alla camera, tempo di un quadro con la scheda svuotata, e quanto ci mette la sartoria
+  if (vuole('ms')) await (await pagina('persone-studio')).evaluate(async () => {
+    const { K } = ST, { Corpo } = await import('/src/movimenti.js'), T = ['sciatrice', 'sciatore', 'cameriera', 'cameriere', 'piumino', 'nonno'], cuce = [], gl = ST.r.getContext(), px = new Uint8Array(4), G = []; ST.pulisci()
+    for (let i = 0; i < 20; i++) { const t = performance.now(), q = ST.aggiungi(T[i % 6], 40 + i, (i % 5 - 2) * .8, -(i / 5 | 0) * .9, 0); cuce.push(performance.now() - t); const c = new Corpo(q.posa, i); c.x = (i % 5 - 2) * .8; c.z = -(i / 5 | 0) * .9; c.suolo = () => 0; G.push([c, q]) }
+    const quadri = [], conti = []; for (let k = 0; k < 90; k++) { const t0 = performance.now(); K.aria(k / 60, 0, 0, 0); for (const [c, q] of G) { c.riposo(); c.quadro(1 / 60, q.riga) } const t1 = performance.now(); ST.scatta([0, 1, -1], 10, 5, .1, 45); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (k > 29) { conti.push(t1 - t0); quadri.push(performance.now() - t1) } }
+    const mezzo = (L) => +L.sort((a, b) => a - b)[L.length >> 1].toFixed(2), alto = (L) => +L.sort((a, b) => a - b)[L.length * .95 | 0].toFixed(2); await window.salva('ms', btoa(JSON.stringify({ persone: 20, quadro: [mezzo(quadri), alto(quadri)], pose: [mezzo(conti), alto(conti)], cucire: [mezzo(cuce), alto(cuce)] })))
+  })
   if (vuole('tu')) await (await pagina('persone-studio')).evaluate(async () => {
     const { THREE: T } = ST; (await import('/src/qualita.js')).metti('ultra'); const { Sciatore, posaIdeale } = await import('/src/sciatore.js'); ST.pulisci()
     const due = (a, b, c = a, d = b) => ({ sopraS: a.map((v, i) => i ? v : -v), sottoS: b.map((v, i) => i ? v : -v), sopraD: c, sottoD: d }), misto = (a, b, k) => Object.fromEntries(Object.keys(a).map((n) => [n, a[n].map((v, i) => v + (b[n][i] - v) * k)]))
@@ -105,7 +112,7 @@ try {
       const q = new Sciatore(chi); await q.pronto; ST.s.add(q.gruppo); q.gruppo.traverse((m) => { m.frustumCulled = false })
       const metti = (b, n = 24) => { for (let k = 0; k < n; k++) q.applica({ ...posaIdeale(0), piega: 14, bustoAvanti: 6, tempo: k / 60, vento: 0, braccia: b }); q.gruppo.updateMatrixWorld(true) }
       const foto = async (n, az, d, campo, y = 1.32) => { ST.scatta([0, y, 0], az, d, .06, campo); await window.salva(n, ST.r.domElement.toDataURL('image/jpeg', .93).split(',')[1]) }
-      for (const [posa, b] of Object.entries(B)) { metti(b); for (const [v, az, d] of [['fronte', 10, 2.4], ['lato', 80, 2.4], ['dietro', 170, 2.4], ['vicino', 55, 1.2]]) await foto(`${chi}-${posa}-${v}`, az, d, d > 2 ? 32 : 34) }
+      for (const [posa, b] of Object.entries(B)) { metti(b); for (const [v, az, d] of [['fronte', 190, 2.4], ['lato', 80, 2.4], ['dietro', 10, 2.4], ['vicino', 215, 1.2]]) await foto(`${chi}-${posa}-${v}`, az, d, d > 2 ? 32 : 34) }
       for (let i = 0; i <= 7; i++) { metti(misto(B.giu, B.alto, i / 7), 4); await foto(`moto-${chi}-${i}`, 25, 2.4, 34, 1.4) } ST.s.remove(q.gruppo)
     }
   })

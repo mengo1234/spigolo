@@ -143,9 +143,9 @@ export function dietroOrecchio(p, maestro) {
 // nel riferimento di Persone.posaCose. La pressione cala fuori dall'orlo.
 export function pressioneLana(lana, a, y, lunga = false) {
   if (lana==='fascia') {
-    const centro = 1.702 + .026*Math.cos(a)
-    const b = (a-1.6)/.8
-    const altezza = .018 + .019*Math.exp(-b*b)
+    const c = Math.cos(a), centro = 1.7085 + (c>0 ? .030 : .005)*c*c
+    const b = (a-1.6)/.7
+    const altezza = .022 + .016*Math.exp(-b*b) + .004*Math.max(0,c)
     return 1-S(altezza-.002,altezza+.016,Math.abs(y-centro))
   }
   const bordo = lana==='cappellino' ? 1.740 - .034*S(.7,1.7,a) - .012*S(1.8,2.8,a)
