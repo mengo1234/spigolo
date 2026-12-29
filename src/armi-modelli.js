@@ -146,6 +146,7 @@ const scritte = () => tela(1024, 1024, (x, W) => {
   riga(0, 'SPG 3 · CAL. 12 / 70', 0, 0.66, P, nero, 1); riga(0, 'N. 04817', 0.7, 1, M, nero, 1); riga(1, 'OFFICINE DI VALQUIETA', 0, 0.8, P, nero, 1); riga(1, '◊ 7 ◊', 0.82, 1, P, nero, 1)
   riga(2, 'PRESSIONE MAX 12 BAR', 0, 0.72, T, nero); riga(3, "AGITARE PRIMA DELL'USO", 0, 0.86, T, nero); riga(5, 'CAL. 7 × 64   N. 21390', 0, 0.62, P, nero, 1); riga(6, 'CAL. 12 / 70   N. 1187', 0, 0.62, P, nero, 1); riga(7, 'PISTA 22   N. 0362', 0, 0.62, P, bianco)
   riga(8, 'TENERE LONTANO DAL VISO', 0, 0.8, T, nero); riga(9, 'SPG 9 · CAL. 9', 0, 0.62, P, bianco); riga(9, 'A 55012', 0.66, 1, M, bianco); riga(10, 'V-9 · GUARDIE', 0, 0.62, P, bianco); riga(10, 'N. 7730', 0.66, 1, M, bianco); riga(11, 'S   1   R', 0, 0.3, T, bianco); riga(12, 'ARIA 200 BAR', 0, 0.5, T, bianco)
+  riga(13, 'QUOTA 3200 · ALPINA', 0, 0.66, P, nero); riga(13, 'N. 0043', 0.7, 1, M, nero); riga(14, 'CAL. 8 × 68   N. 0043', 0, 0.6, P, nero, 1)
   x.save(); x.beginPath(); x.rect(4, 260, 627, 56); x.clip(); x.fillStyle = nero; for (let i = -1; i < 16; i++) { x.beginPath(); x.moveTo(i * 44, 316); x.lineTo(i * 44 + 22, 316); x.lineTo(i * 44 + 66, 260); x.lineTo(i * 44 + 44, 260); x.fill() } x.restore()
   x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 2600; i++) { const q = caso(i + 40) ** 4 * 5 + 0.5; x.globalAlpha = 0.4 + 0.6 * caso(i + 9); x.beginPath(); x.ellipse(caso(i + 1) * W, caso(i + 5000) * W, q * 2, q, 0, 0, 7); x.fill() } x.globalAlpha = 1; x.globalCompositeOperation = 'source-over' // si sono consumate
 })
@@ -174,6 +175,7 @@ export function materialiArmi() {
 
 /** Dove si consuma ogni arma: [x, y, z, raggio] in metri, nello spazio dell'arma. Le mani, la cinghia, la bocca di caricamento, il fodero: da un'arma all'altra cambia. */
 const MANI = {
+  cecchino: [[0, -0.018, 0.012, 0.060], [0, 0.030, -0.300, 0.075], [0, 0.070, 0.170, 0.060], [0.050, 0.024, 0.038, 0.040]],
   pompa: [[0, -0.012, 0.026, 0.062], [0, 0.018, -0.385, 0.088], [0, 0.012, -0.135, 0.060], [0.012, 0.060, -0.012, 0.045]],
 }
 const PER_ARMA = new Map()
@@ -210,7 +212,7 @@ export function scarica(id, dove = 'armi') {
       const P = new Float32Array(v * 3), C = new Uint8Array(v * 4); for (let k = 0; k < v; k++) { for (let j = 0; j < 3; j++) P[k * 3 + j] = T.min[j] + q[k * 4 + j] / 65535 * T.passo[j]; C[k * 4] = C[k * 4 + 1] = C[k * 4 + 2] = q[k * 4 + 3] >> 8; C[k * 4 + 3] = 255 }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); return [m, g, p]
     })
-    const punti = {}; for (const k of ['bocca', 'calcio', 'avanti', 'espelle', 'sella', 'dietro', 'mani', 'piedi', 'lampo', 'rotore', 'coda', 'faro', 'espulsione', 'manoD', 'manoS', 'presaCaricatore']) if (T[k]) punti[k] = new THREE.Vector3(...T[k]); for (const k of ['doppia', 'grossa', 'raggio']) punti[k] = T[k]; punti.mosse = T.mosse; punti.livello = T.livello
+    const punti = {}; for (const k of ['bocca', 'calcio', 'avanti', 'espelle', 'sella', 'dietro', 'mani', 'piedi', 'lampo', 'rotore', 'coda', 'faro', 'espulsione', 'manoD', 'manoS', 'presaCaricatore', 'occhio']) if (T[k]) punti[k] = new THREE.Vector3(...T[k]); for (const k of ['doppia', 'grossa', 'raggio']) punti[k] = T[k]; punti.mosse = T.mosse; punti.livello = T.livello
     patto({ parti, dati: T }); return { parti, punti, dati: T }
   }).catch((e) => { FILE.delete(id); throw e })) // senza rete si riprova la volta dopo
   return FILE.get(id)
