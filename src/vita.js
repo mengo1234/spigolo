@@ -7,7 +7,7 @@ const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return 
 
 export class Vita {
   constructor() { this.t = 0; this.azzera() }
-  azzera() { this.x = this.vx = this.z = this.vz = this.g = this.vg = 0; this.lat = this.v = this.vy = undefined; this.anticipo = 0; this.passoGamba = 0; this.giu = this.vgiu = this.terra = this.dosso = this.vdosso = 0 }
+  azzera() { this.x = this.vx = this.z = this.vz = this.g = this.vg = 0; this.lat = this.v = this.vy = undefined; this.anticipo = 0; this.passoGamba = 0; this.siede = this.vsiede = 0; this.giu = this.vgiu = this.terra = this.dosso = this.vdosso = 0 }
 
   /** Fa vivere il pendolo. voluto: lo spigolo che chiede la levetta, che lo sguardo e le spalle prendono per primi. */
   passo(d, voluto, dt) {
@@ -47,6 +47,10 @@ export function equilibra(scena, d, p, posa, dt) {
   { const u = limita(V.giu + V.dosso, -0.11, 0.21) * (1 - 0.6 * (p.uovo ?? 0)) * (1 - (p.raccolta ?? 0)); p.piega = Math.max(8, Math.min(104, p.piega + 210 * u)); p.bustoAvanti += 55 * u; p.testaS = (p.testaS ?? 0) + 20 * u } // si piega la gamba, la schiena un poco, gli occhi restano sulla pista
   // da fermi: il peso passa da un piede all'altro, le ginocchia molleggiano, ogni tanto si guarda la valle
   if (q > 0) { p.angolazione += 3.4 * q * Math.sin(t * 0.8); p.piega += q * (2.4 * Math.sin(t * 0.8) ** 2 - 8); p.bustoAvanti -= 6 * q; p.testaG += q * 24 * Math.sin(t * 0.29) ** 3 }
+  if (d.attrezzo === 'tavola') { // di traverso la lamina raschia: ci si siede con una molla, le ginocchia tremano finché si scivola, fermi ci si rialza (con gli sci: corpo-frena.js)
+    const h = Math.min(dt, 0.04), v = d.v ?? 0, m = d.aria || d.trick ? 0 : Math.min(1, Math.abs(d.derapata ?? 0)) * liscio(0.5, 6, v); V.vsiede += ((m - V.siede) * 80 - V.vsiede * 10) * h; V.siede += V.vsiede * h
+    const g = V.siede * w, tr = (Math.sin(t * 37) + Math.sin(t * 26 + 1)) * 0.5 * Math.max(0, g) * liscio(1, 9, v); p.piega = Math.max(8, Math.min(104, p.piega + 17 * g + 1.7 * tr)); p.bustoAvanti += 5 * g + 0.7 * tr
+  }
   if (d.attrezzo === 'tavola') return // le sue braccia le mette tavola-posa.js
   for (const [l, f] of [['S', -1], ['D', 1]]) { // la mano dalla parte in cui cadi scende e spinge, l'altra si alza e si allarga
     const a = p.braccia['sopra' + l], s = p.braccia['sotto' + l], su = -V.x * f * w; a[1] += 0.42 * Math.max(0, su) - 0.12 * Math.max(0, -su); a[0] += f * 0.34 * Math.abs(V.x) * w; s[1] += 0.3 * su; a[2] += (0.3 * V.z - 0.22 * f * V.g) * w; a[1] += limita((V.vgiu + V.vdosso * 0.6) * 0.22, -0.14, 0.2) * w; s[1] += limita((V.vgiu + V.vdosso * 0.6) * 0.16, -0.12, 0.16) * w; /* le mani hanno il loro peso: scendono e salgono dopo il corpo */ s[2] -= 0.12 * f * V.g * w
