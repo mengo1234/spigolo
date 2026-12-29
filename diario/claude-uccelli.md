@@ -22,6 +22,15 @@ Fabio ha chiesto più uccelli e più specie. Primo gruppo: corvo imperiale, gipe
 - In bufera e di notte stanno tutti fermi, tranne la civetta. Versi: quelli della chat audio (`src/uccelli-versi.js`), pochi e al momento giusto. Il becco si apre finché dura il verso.
 - Colpi: `mira` e `colpito` hanno la stessa forma di quelli degli animali, ma le armi non li chiamano ancora.
 
+## Dopo i voti della regia (corvo 6,5, gipeto e pernice 7,5, cincia 8)
+- Piume staccate: fra 80 e 170 linguette per uccello su petto, collo, dorso, ala chiusa e calzoni. Gola del corvo e collo del gipeto più arruffati.
+- Il rilievo delle penne sta nell'alfa della trama. L'alfa non buca niente: serve solo alla luce.
+- Corvo: nero opaco, blu e viola solo di taglio, becco più grosso e lucido, sei dita aperte, coda a cuneo.
+- Gipeto: calzoni più larghi, coda a rombo più lunga. Pernice: zampe più piene e ombre fredde fra le piume.
+- In volo le punte delle remiganti hanno un osso loro (`orecchioS` e `orecchioD`, che agli uccelli non servivano): si piegano in su quando l'ala spinge. Zampe più raccolte.
+- Sbagli fatti: una graffa di troppo nello shader rendeva gli uccelli invisibili e lo studio diceva lo stesso "0 errori". Ora lì un errore di shader ferma la prova.
+- `node prove/uccelli-foto.mjs cartella vicino corvoImperiale`: i dettagli da vicino e la battuta.
+
 ## Prove
 - `node prove/uccelli-vita.mjs`: boschi veri, senza grafica. Zampe sull'appoggio, nessuno sotto terra, nei tronchi o nelle chiome, partenza davanti a chi scia, riparo in bufera. `SEME=7` cambia il caso.
 - `prove/uccelli-foto.mjs`: nello studio, forme e foglio delle misure. `prove/spigolo-uccelli.mjs`: in partita, sui Mac, col costo.
