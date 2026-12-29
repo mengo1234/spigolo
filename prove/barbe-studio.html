@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import '../src/scena.js'
 import { luceStudio, SOLE } from '/prove/luce-studio.js'
 import { TestaNuova } from '/src/testa-nuova.js'
+import { LUCI, seiLuci, media } from '/prove/sei-luci.js'
 import { PORTA } from '/src/barbe-nuove.js'
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = .76; r.setPixelRatio(1)
 const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, .05, 200), so = A.sole; Object.assign(so.shadow.camera, { left: -.35, right: .35, top: .35, bottom: -.35 }); so.shadow.normalBias = .003; so.shadow.camera.updateProjectionMatrix(); so.target.position.set(0, 1.62, 0); so.target.updateMatrixWorld(); so.position.copy(SOLE).multiplyScalar(80).add(so.target.position)
@@ -18,5 +19,17 @@ window.foglio = async (celle, colonne, w, h, ombra = false) => {
 }
 /** Millisecondi della testa intera e della testa senza peli del viso, 1280x720, mediana di tre. */
 window.costo = async (testa, barba, d, n = 60) => { const t = await prendi(testa, barba), gl = r.getContext(), b = new Uint8Array(4), leggi = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b), una = () => { leggi(); const t0 = performance.now(); for (let i = 0; i < n; i++) inquadra(t, { d, fov: 34 }, 1280, 720); leggi(); return (performance.now() - t0) / n }, tre = () => { una(); return [una(), una(), una()].sort((x, y) => x - y)[1] }, con = tre(), via = t.maglie.filter((m) => m.userData.pelo); for (const m of via) t.gruppo.remove(m); const senza = tre(); for (const m of via) t.gruppo.add(m); return { testa, barba, d, pelo: +(con - senza).toFixed(3), testa_ms: +senza.toFixed(3) } }
+/** Le sei luci: una riga per testa, più i numeri di ogni pezzo rispetto alla palla grigia (1 = come col sole in faccia) e il massimo a luci spente. */
+window.luci = async (chi, w = 330, h = 400) => {
+  const F = document.createElement('canvas'), g = F.getContext('2d'), N = LUCI.slice(0, 6), dati = []; F.width = 6 * w; F.height = chi.length * h; g.font = '13px sans-serif'; g.fillStyle = '#fff'
+  for (const [j, testa] of chi.entries()) {
+    const t = await prendi(testa, PORTA[testa]?.barba), y = t.J.base[1] - .03, L = seiLuci(A, y), q = { az: 18, d: 1, fov: 24 }, riga = {}
+    for (const [i, n] of LUCI.entries()) {
+      L.metti(n); inquadra(t, q, w, h); if (i < 6) { g.drawImage(r.domElement, i * w, j * h); g.fillText(testa + ' ' + n, i * w + 6, j * h + 15) }
+      const solo = (vede) => { const era = t.maglie.map((m) => m.layers.mask); t.maglie.forEach((m) => m.layers.set(vede(m) ? 0 : 5)); L.palla.layers.set(vede(null) ? 0 : 5); const v = media(r, s, c, L.volta); t.maglie.forEach((m, k) => { m.layers.mask = era[k] }); L.palla.layers.set(0); return v }
+      const v = { palla: solo((m) => !m), pelle: solo((m) => m?.name === 'pelle'), capelli: solo((m) => m?.name === 'capelli'), barba: solo((m) => m?.name === 'barba'), ciglio: solo((m) => m?.name === 'ciglio') }; riga[n] = v }
+    const R = { testa }; for (const n of LUCI) R[n] = Object.fromEntries(['pelle', 'capelli', 'barba', 'ciglio'].map((k) => [k, n === 'spente' ? +riga[n][k].max.toFixed(5) : +((riga[n][k].luce / riga[n].palla.luce) / (riga.sole[k].luce / riga.sole.palla.luce)).toFixed(2)])); dati.push(R); L.via() }
+  return { u: F.toDataURL('image/jpeg', .93), dati }
+}
 window.pronto = true
 </script>
