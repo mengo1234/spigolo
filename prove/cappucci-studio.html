@@ -7,7 +7,7 @@ import { Posa } from '/src/persone-ossa.js'
 import { vesti, tinteggia } from '/src/persone-guardaroba.js'
 import { Corpo } from '/src/movimenti.js'
 import { vestiTesta, abbina } from '/src/caschi.js'
-import { gestoCappuccio, segue, DURA } from '/src/al-riparo.js'
+import * as RIPARO from '/src/al-riparo.js'; const { gestoCappuccio, segue, DURA } = RIPARO // su main «segue» non c'è ancora: solo le foto ferme
 const W = innerWidth, H = innerHeight, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .8; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(r.domElement)
 const scena = new THREE.Scene(), A = luceStudio({ r, scena }), camera = new THREE.PerspectiveCamera(24, W / H, .05, 300); Object.assign(A.sole.shadow.camera, { left: -1.5, right: 1.5, top: 2.5, bottom: -1.5, near: 1, far: 60 }); A.sole.shadow.camera.updateProjectionMatrix()
 const terra = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xcfd9e8, roughness: .92 })); terra.receiveShadow = true; scena.add(terra)
