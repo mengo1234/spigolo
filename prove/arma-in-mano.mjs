@@ -14,7 +14,7 @@ function mondo(id, modo = 'piedi') {
 }
 for (const id in ARMI) for (const modo of ['piedi', 'sci', 'tavola']) {
   const { a, suoni, giro, getti } = mondo(id, modo), A = ARMI[id]; await a.gruppo.userData.pronto; await null; giro(20)
-  a.comando({ che: 'mira', giu: true, dx: 0, dy: 0 }); giro(45); assert(a.T[1].presa !== 'tira', id); a.comando({ che: 'spara', giu: true }); giro(3)
+  a.comando({ che: 'mira', giu: true, dx: 0, dy: 0 }); assert.equal(a.T[1].presa, 'guardia', id + ': dito sul grilletto senza mirare'); giro(45); assert.equal(a.T[1].presa, 'grilletto', id + ': dito fuori anche in mira'); a.comando({ che: 'spara', giu: true }); giro(3)
   if (A.getto) assert(getti.some((q) => q > 0), id + ': non esce vernice'); else assert.equal(caricati(a.arma), A.dentro - 1, id + ': il colpo non esce dal caricatore')
   giro(20); a.comando({ che: 'spara', giu: false }); if (A.raffica) assert(A.dentro - caricati(a.arma) >= 3 && A.dentro - caricati(a.arma) <= 7, 'raffica ' + (A.dentro - caricati(a.arma))); giro(70)
   if (A.getto) assert.equal(getti.at(-1), null, 'lasciato il grilletto la vernice si ferma')

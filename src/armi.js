@@ -2,8 +2,9 @@
 // Qui ci sono la presa, la mira aiutata, il raggio del colpo e tutto quello che si vede quando parte. Suoni: armi-suoni.js.
 import * as THREE from 'three'
 import { limita } from './corpo.js'
-import { bossolo, modello, vampa } from './armi-modelli.js'
-import { ArmaInMano, PROVVISORI, apribile, fra, provvisoria, quanto } from './arma-in-mano.js'
+import { modello, muovi, vampa, vernicia } from './armi-modelli.js'
+import { RestiArmi } from './resti-armi.js'
+import { ArmaInMano, fra, quanto, sorregge } from './arma-in-mano.js'
 import { adesso, ciclo, cominciati, dentro, ricarica } from './ricarica-armi.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 import { vivo } from './vivo.js'
@@ -16,15 +17,15 @@ const liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return 
 const caso = (a, b) => a + Math.random() * (b - a), VUOTO = new Map(), TASS = 160
 
 /** colpi = quanti ne trovi in tutto; dentro = quanti ne tiene prima di ricaricare; pallini = quanti ne partono; sparso = quanto si aprono; forza = quanto butta indietro chi è colpito; calcio = rinculo.
- *  raffica: tenendo premuto continua; getto: non spara colpi, tenendo premuto esce vernice (src/vernice.js della chat furto-auto); provvisoria: modello ancora a blocchi, nel gioco non si trova. */
+ *  raffica: tenendo premuto continua; getto: non spara colpi, tenendo premuto esce vernice (src/vernice.js della chat furto-auto); provvisoria: manca ancora un pezzo (alla vernice manca src/vernice.js): nel gioco non si trova. */
 export const ARMI = {
   pistola: { nome:'Pistola',colpi:14,dentro:7,peso:0,cadenza:.38,pallini:1,sparso:.009,forza:.56,calcio:.49,lontano:68,bossolo:'bossolo',zoom:5,fumo:.45 },
-  caccia: { nome: 'Fucile da caccia', colpi: 8, dentro: 4, peso: 0.035, cadenza: 1.25, pallini: 1, sparso: 0.0015, forza: 1.25, calcio: 1, lontano: 320, bossolo: 'bossolo', zoom: 13, fumo: 1 },
-  doppietta: { nome: 'Doppietta', colpi: 6, dentro: 2, peso: 0.035, cadenza: 0.42, canne: 2, pallini: 9, sparso: 0.04, forza: 1.5, calcio: 1.35, lontano: 60, bossolo: 'cartuccia', zoom: 7, fumo: 1.7 },
-  biathlon: { nome: 'Carabina da biathlon', colpi: 10, dentro: 5, peso: 0.035, cadenza: 0.55, pallini: 1, sparso: 0.0006, forza: 0.6, calcio: 0.32, lontano: 260, bossolo: 'bossolo', zoom: 17, fumo: 0.35 },
-  neve: { nome: 'Sparaneve', colpi: 14, dentro: 7, peso: 0.045, cadenza: 0.3, palle: true, forza: 1, calcio: 0.5, lontano: 60, zoom: 6, fumo: 0 },
-  pompa: { nome: 'Fucile a pompa', colpi: 10, dentro: 5, peso: 0, cadenza: 0.78, pallini: 8, sparso: 0.034, forza: 1.35, calcio: 1.2, lontano: 55, bossolo: 'cartuccia', zoom: 7, fumo: 1.4, provvisoria: true },
-  mitraglietta: { nome: 'Mitraglietta', colpi: 40, dentro: 20, peso: 0, cadenza: 0.085, raffica: true, pallini: 1, sparso: 0.011, forza: 0.42, calcio: 0.2, lontano: 80, bossolo: 'bossolo', zoom: 5, fumo: 0.25, provvisoria: true },
+  caccia: { nome: 'Fucile da caccia', colpi: 8, dentro: 4, peso: 0.022, cadenza: 1.25, pallini: 1, sparso: 0.0015, forza: 1.25, calcio: 1, lontano: 320, bossolo: 'bossolo', zoom: 13, fumo: 1 },
+  doppietta: { nome: 'Doppietta', colpi: 6, dentro: 2, peso: 0.022, cadenza: 0.42, canne: 2, pallini: 9, sparso: 0.04, forza: 1.5, calcio: 1.35, lontano: 60, bossolo: 'cartuccia', zoom: 7, fumo: 1.7 },
+  biathlon: { nome: 'Carabina da biathlon', colpi: 10, dentro: 5, peso: 0.022, cadenza: 0.55, pallini: 1, sparso: 0.0006, forza: 0.6, calcio: 0.32, lontano: 260, bossolo: 'bossolo', zoom: 17, fumo: 0.35 },
+  neve: { nome: 'Sparaneve', colpi: 14, dentro: 7, peso: 0.03, cadenza: 0.3, palle: true, forza: 1, calcio: 0.5, lontano: 60, zoom: 6, fumo: 0 },
+  pompa: { nome: 'Fucile a pompa', colpi: 10, dentro: 5, peso: 0.018, cadenza: 0.78, pallini: 8, sparso: 0.034, forza: 1.35, calcio: 1.2, lontano: 55, bossolo: 'cartuccia', zoom: 7, fumo: 1.4 },
+  mitraglietta: { nome: 'Mitraglietta', colpi: 40, dentro: 20, peso: 0.01, cadenza: 0.085, raffica: true, pallini: 1, sparso: 0.011, forza: 0.42, calcio: 0.2, lontano: 80, bossolo: 'bossolo', zoom: 5, fumo: 0.25 },
   vernice: { nome: 'Lanciavernice', colpi: 120, dentro: 60, peso: 0, cadenza: 0.05, getto: true, forza: 0, calcio: 0.02, lontano: 22, zoom: 4, fumo: 0, provvisoria: true },
 }
 /** Quanti ce ne sono dentro l'arma adesso, e quanti ne può prendere ancora. */
@@ -61,10 +62,9 @@ export class Armi {
     if (this.pronto) return; this.pronto = true; this.scena = scena
     this.vampa = vampa()
     this.mirino = new Mirino(); scena.add(this.mirino)
-    this.bossoli = Array.from({ length: 6 }, (_, i) => { const g = new THREE.Group(), a = bossolo('bossolo'), b = bossolo('cartuccia'); g.add(a, b); g.visible = false; scena.add(g); return { g, a, b, t: 9, v: V(), w: V(), i } }); this.bk = 0
+    this.resti = new RestiArmi(scena, (x, z) => this.M.altezza(x, z), this.suoni, () => this.occhio) // bossoli e caricatori sulla neve
   }
-  modello(id) { return (this.modelli[id] ??= ARMI[id]?.provvisoria ? PROVVISORI[id]() : this.pronta(modello(id), id)) }
-  pronta(g, id) { if (id === 'doppietta') g.userData.pronto?.then(() => apribile(g), () => {}); return g } // finché il file non porta le canne staccate
+  modello(id) { return (this.modelli[id] ??= modello(id === 'vernice' ? 'lanciavernice' : id)) }
 
   /** Dal cubo: o capita un'arma, o niente (e allora il cubo dà le sue solite cose). `tira` serve alle prove. */
   trova(altri = [], tira = Math.random()) {
@@ -90,6 +90,7 @@ export class Armi {
     this.cambio={t:0,da:era&&era!==this.modello(a.id)?era:null} // quella di prima torna dietro la schiena, poi la mano ne tira fuori l'altra
     if(this.cambio.da)this.cambio.da.visible=true
     this.arma=a;this.attesa=.4;this.uso='arma'
+    this.suoni?.prepara?.(a.id,ricarica(a.id,{mancano:ARMI[a.id].dentro,vuota:true}))
     const g=this.modello(a.id)
     g.visible=true;this.spari?.scalda();this.sangue?.scalda()
     if(!ARMI[a.id].palle&&this.vampa){g.add(this.vampa);this.vampa.position.copy(g.userData.bocca??V(0,.056,-.75));this.vampa.visible=true} // spenta non disegna niente, ma è già pronta per il primo colpo
@@ -132,16 +133,15 @@ export class Armi {
     if (this.ric && this.kr < .9) return // prima l'arma arriva davanti, poi le mani lavorano
     for (const che of m.passo(dt)) this.cade(che, d)
     for (const x of cominciati(m.S, m.prima, m.t)) { if (x.nome !== 'torna' && !m.S.ciclo /* fra un colpo e l'altro lo suona già lo sparo */) this.suoni?.momento?.(a.id, x.nome, x.dura, x.pezzo); if (m.S.ciclo && x.nome !== 'chiude') this.dopo = x.t + x.dura * .6 }
-    if (m.S.ciclo && this.dopo && m.t >= this.dopo) { this.dopo = 0; const A = ARMI[a.id]; this.espelli(A.bossolo, this.gruppo.userData, this.dir, Math.sin(d.rotta) * d.v, -Math.cos(d.rotta) * d.v, 0) }
+    if (m.S.ciclo && this.dopo && m.t >= this.dopo) { this.dopo = 0; const A = ARMI[a.id]; this.espelli(this.gruppo.userData, this.dir, Math.sin(d.rotta) * d.v, -Math.cos(d.rotta) * d.v) }
     const R = this.ric; if (R) { const n = dentro(R.S, m.t, R.n); if (n > R.messi) { a.dentro = caricati(a) + n - R.messi; R.messi = n; a.canna = 0; this.mostra?.() }
       if (R.S.unoAllaVolta && this.voglia > 0 && caricati(a) > 0 && adesso(R.S, m.t)?.nome !== 'arma' && !(R.S.momenti.some((x) => x.nome === 'chiude') && m.t < R.S.momenti[0].dura)) { return this.interrompi() } } // hai fretta: si spara con quelle che ci sono
     if (m.t >= m.S.durata) { const era = m.S.ciclo; m.finisce(); if (!era) { this.ric = null; this.mostra?.() } }
   }
   /** Il caricatore vuoto, i bossoli dalle canne aperte: cadono da dove stanno, con la tua velocità. */
   cade(che, d) {
-    const A = ARMI[this.arma.id], vx = Math.sin(d.rotta) * d.v, vz = -Math.cos(d.rotta) * d.v; if (che === 'munizione') { for (let i = 0; i < Math.min(2, A.canne ?? 1); i++) this.espelli(A.bossolo, this.gruppo.userData, this.dir, vx, vz, .02 * i); return }
-    const L = this.caduti ??= [], o = L.length < 4 ? { g: new THREE.Group(), v: V(), w: V() } : L.shift(); L.push(o); o.g.clear(); const p = this.gruppo.userData.pezzi?.[che]; if (p) { const c = p.clone(); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.visible = true; o.g.add(c) } else o.g.add(provvisoria(che))
-    const c = this.maneggio.cosa(this.gruppo); this.scena?.add(o.g); c.updateWorldMatrix(true, false); c.getWorldPosition(o.g.position); c.getWorldQuaternion(o.g.quaternion); o.v.set(vx * .9, -.3, vz * .9); o.w.set(caso(-5, 5), caso(-3, 3), caso(-5, 5)); o.t = 0; o.che = che; o.fermo = false; o.g.visible = true
+    const A = ARMI[this.arma.id], vx = Math.sin(d.rotta) * d.v, vz = -Math.cos(d.rotta) * d.v; if (che === 'munizione') { for (let i = 0; i < Math.min(2, A.canne ?? 1); i++) this.espelli(this.gruppo.userData, this.dir, vx, vz); return }
+    const c = this.maneggio.cosa(this.gruppo); if (c) this.resti?.caricatore(c.children[0], V(vx * .9, -.3, vz * .9))
   }
   get miraOra() { return !!this.arma && this.uso === 'arma' && (this.premuto || this.voglia > 0 || this.trattieni > 0) }
 
@@ -189,7 +189,7 @@ export class Armi {
     const yaw = this.sx / R, m = (a, b) => a + (b - a) * k
     const colpo = Math.max(0, this.rinculo) * .45 + this.spinta // il rinculo passa dal calcio alla spalla e da lì al busto, che arriva dopo e torna piano
     p.inPiedi = (F) => this.inPiedi(F, k, kr * (1 - this.kk * .4), colpo, yaw)
-    p.giroSpalle = m(p.giroSpalle ?? 0, -34 - yaw * 0.62 - 19 * colpo); p.testaG = m(p.testaG ?? 0, yaw * 0.95 - 4); p.testaS = m(p.testaS ?? 0, -this.sy / R * 0.8 + (this.gruppo?.userData.calcio ? 1 : 9) + 5 * this.spinta); p.testaL = m(p.testaL ?? 0, this.arma.id === 'pistola' ? -3 : this.gruppo?.userData.grossa ? 6 : -15); p.bustoAvanti = m(p.bustoAvanti ?? 30, (this.gruppo?.userData.grossa ? 24 : 32) - 11 * colpo)
+    p.giroSpalle = m(p.giroSpalle ?? 0, -34 - yaw * 0.62 - 19 * colpo); p.testaG = m(p.testaG ?? 0, yaw * 0.95 - 4); p.testaS = m(p.testaS ?? 0, -this.sy / R * 0.8 + (this.gruppo?.userData.calcio ? 1 : 9) + 5 * this.spinta); p.testaL = m(p.testaL ?? 0, this.arma.id === 'pistola' ? -3 : this.arma.id === 'neve' ? 6 : -15); p.bustoAvanti = m(p.bustoAvanti ?? 30, (this.arma.id === 'neve' ? 24 : 32) - 11 * colpo)
   }
   /** A piedi il busto lo fa il passo (posa-piedi.js): qui si aggiunge quello di chi mira, prende il rinculo o si guarda le mani. */
   inPiedi(F, k, kr, colpo, yaw) {
@@ -205,22 +205,24 @@ export class Armi {
   }
   /** Dentro la posa: mette l'arma sulla schiena o alla spalla e dice alle mani dove stringere. Coordinate dello sciatore. */
   tieni(p, tu, petto, assS, su, fronte) {
-    const g = this.gruppo, U = g.userData, kr = liscio(0, 1, this.kr), kk = this.kg; if (g.parent !== tu.gruppo) tu.gruppo.add(g)
+    const g = this.gruppo, U = g.userData, kr = liscio(0, 1, this.kr), kk = this.kg, grossa = this.arma.id === 'neve'; if (g.parent !== tu.gruppo) tu.gruppo.add(g)
     if (!this.T[1].q && tu.giroMano?.[1]) (this.giroD ??= new THREE.Quaternion()).copy(g.quaternion).invert().multiply(tu.giroMano[1]) // come sta davvero la destra sull'impugnatura: da qui parte e qui torna
     this.quantoAperto = this.maneggio.S && this.maneggio.K.pezzi.canne ? quanto(this.maneggio.K.pezzi.canne, this.maneggio.t) : 0
     // sulla schiena: di traverso, la canna oltre la spalla sinistra, di piatto contro la giacca
     const canna = su.clone().multiplyScalar(0.9).addScaledVector(assS, -0.43).normalize(), dietro = fronte.clone().negate(), z = canna.clone().negate(), x = dietro.clone().addScaledVector(z, -dietro.dot(z)).normalize(), y = V().crossVectors(z, x)
-    if (!U.grossa) { const c = Math.cos(1.05), k = Math.sin(1.05), x0 = x.clone(); x.multiplyScalar(c).addScaledVector(y, -k); y.multiplyScalar(c).addScaledVector(x0, k) } // girata sotto: la cinghia passa verso la schiena, non per aria
-    const qS = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), pS = petto.clone().addScaledVector(su, -0.17).addScaledVector(assS, 0.085).addScaledVector(fronte, -this.fondo(tu, petto, fronte) - (U.grossa ? 0.055 : 0))
+    if (!grossa) { const c = Math.cos(1.05), k = Math.sin(1.05), x0 = x.clone(); x.multiplyScalar(c).addScaledVector(y, -k); y.multiplyScalar(c).addScaledVector(x0, k) } // girata sotto: la cinghia passa verso la schiena, non per aria
+    const qS = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), pS = petto.clone().addScaledVector(su, -0.17).addScaledVector(assS, 0.085).addScaledVector(fronte, -this.fondo(tu, petto, fronte) - (grossa ? 0.055 : 0))
     // alla spalla: il calcio nell'incavo, la canna dove guardi
-    let qM = this.qLocale; const indietro = V(0, 0, 1).applyQuaternion(qM), spalla = U.grossa ? petto.clone().addScaledVector(assS, 0.15).addScaledVector(su, 0.02).addScaledVector(fronte, 0.1) : petto.clone().addScaledVector(assS, 0.252).addScaledVector(su, 0.172).addScaledVector(indietro, -0.052) // il calcio si ferma sulla giacca, davanti alla spalla vera; preso dal petto, che è fermo: la spalla sale col braccio e i due si inseguirebbero
+    let qM = this.qLocale; const indietro = V(0, 0, 1).applyQuaternion(qM), spalla = grossa ? petto.clone().addScaledVector(assS, 0.15).addScaledVector(su, 0.02).addScaledVector(fronte, 0.1) : petto.clone().addScaledVector(assS, 0.252).addScaledVector(su, 0.172).addScaledVector(indietro, -0.052) // il calcio si ferma sulla giacca, davanti alla spalla vera; preso dal petto, che è fermo: la spalla sale col braccio e i due si inseguirebbero
     const pM = spalla.clone().sub(U.calcio ? U.calcio.clone().applyQuaternion(qM) : V()).addScaledVector(indietro, this.rinculo * 0.042)
-    if (U.calcio && !U.grossa) pM.addScaledVector(su, .038).addScaledVector(assS, -.035) // il calcio sale fino alla guancia: l'occhio sta dietro la canna
+    const corto = U.calcio && U.calcio.z < .15 // senza calcio: due mani davanti, come la pistola ma più vicina
+    if (corto) pM.copy(petto).addScaledVector(assS, .1).addScaledVector(su, .125).addScaledVector(indietro, -.34 + .03 * this.rinculo)
+    if (U.calcio && !corto && !grossa) pM.addScaledVector(su, .038).addScaledVector(assS, -.035) // il calcio sale fino alla guancia: l'occhio sta dietro la canna
     if(this.arma.id==='pistola')pM.copy(petto).addScaledVector(assS,.065).addScaledVector(su,.095).addScaledVector(indietro,-.49+.035*this.rinculo)
     if (kr > 0) { // per ricaricare: la canna in alto a sinistra, il calcio sotto l'ascella, il fianco che serve girato verso la mano
-      const corta = this.arma.id === 'pistola', W = this.maneggio, apre = this.quantoAperto ?? 0, av = fronte.clone().multiplyScalar(corta ? .86 : .74).addScaledVector(su, (corta ? .42 : .5) - apre * .25).addScaledVector(assS, corta ? -.28 : -.45).normalize(), z2 = av.clone().negate(), x2 = V().crossVectors(su, z2).normalize(), y2 = V().crossVectors(z2, x2)
+      const corta = this.arma.id === 'pistola' || corto, W = this.maneggio, apre = this.quantoAperto ?? 0, av = fronte.clone().multiplyScalar(corta ? .86 : .74).addScaledVector(su, (corta ? .42 : .5) - apre * .25).addScaledVector(assS, corta ? -.28 : -.45).normalize(), z2 = av.clone().negate(), x2 = V().crossVectors(su, z2).normalize(), y2 = V().crossVectors(z2, x2)
       const rolla = { pompa: .5, mitraglietta: .3, pistola: .2, biathlon: .3, caccia: -.25, doppietta: -.1, neve: -.15, vernice: -.1 }[this.arma.id] ?? 0, qR = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x2, y2, z2)).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), rolla))
-      const pR = corta ? petto.clone().addScaledVector(assS, .09).addScaledVector(su, -.02).addScaledVector(fronte, .31) : petto.clone().addScaledVector(assS, U.grossa ? .24 : .2).addScaledVector(su, -.2).addScaledVector(fronte, .19)
+      const pR = corto ? petto.clone().addScaledVector(assS, .12).addScaledVector(su, .02).addScaledVector(fronte, .27) : corta ? petto.clone().addScaledVector(assS, .09).addScaledVector(su, -.02).addScaledVector(fronte, .31) : petto.clone().addScaledVector(assS, grossa ? .24 : .2).addScaledVector(su, -.2).addScaledVector(fronte, .19)
       pM.lerp(pR, kr); qM = qM.clone().slerp(qR, kr)
     }
     // dalla schiena alla spalla passa di fianco, non attraverso il corpo
@@ -231,16 +233,16 @@ export class Armi {
     T[1].asse.copy(su3).addScaledVector(V(0, 0, 1).applyQuaternion(q), -0.28).normalize(); T[1].polo.copy(assS).multiplyScalar(0.5).addScaledVector(su, -1)
     T[0].k = liscio(0.5, 0.95, kk); this.sotto ??= new THREE.Matrix4().makeBasis(V(-0.5, 0.866, 0), V(0, 0, -1), V(-0.866, -0.5, 0)); T[0].q ??= new THREE.Quaternion() // il palmo sotto l'astina, le dita su per il fianco, il pollice dall'altra parte
     const base = U.avanti ?? (this.arma.id === 'pistola' ? V(-.039, -.014, -.023) : V(0, 0, -0.22)), G = this.G ??= [{ p: V(), q: new THREE.Quaternion() }]
-    const avanti = (sposta) => { const m = V(0, 0.015, 0).add(base); if (sposta) m.add(sposta); if (this.quantoAperto && U.pezzi?.canne) { const o = U.pezzi.canne, c = o.userData.casa ?? o.position; m.sub(c).applyQuaternion(o.quaternion).add(o.position) } return tu.dita.per(0, 'canna', new THREE.Matrix4().compose(m.applyQuaternion(q).add(g.position), q, V(1, 1, 1)).multiply(this.sotto), { p: V(), q: new THREE.Quaternion() }) }
+    const avanti = (sposta) => { const suo = sorregge(this.arma.id, tu, g); if (suo) return suo; const m = V(0, 0.015, 0).add(base); if (sposta) m.add(sposta); if (this.quantoAperto && U.pezzi?.canne) { const o = U.pezzi.canne, c = o.userData.casa ?? o.position; m.sub(c).applyQuaternion(o.quaternion).add(o.position) } return tu.dita.per(0, 'canna', new THREE.Matrix4().compose(m.applyQuaternion(q).add(g.position), q, V(1, 1, 1)).multiply(this.sotto), { p: V(), q: new THREE.Quaternion() }) }
     T[0].polo.copy(su).multiplyScalar(-1).addScaledVector(assS, -0.35); T[0].presa = 'canna'; T[1].q = undefined
-    T[1].presa = this.mirando && this.kk > .8 && !this.ric ? (this.tirato > 0 || (this.grilletto && ARMI[this.arma.id].raffica) ? 'tira' : 'grilletto') : 'guardia' // il dito sta fuori finché non si mira
+    T[1].presa = this.miraOra && this.kk > .8 && !this.ric ? (this.tirato > 0 || (this.grilletto && ARMI[this.arma.id].raffica) ? 'tira' : 'grilletto') : 'guardia' // il dito sta fuori finché non si mira
     if (tu.dita?.pronte) {
-      const A = avanti(); T[0].p.copy(A.p); T[0].q.copy(A.q)
-      const m = this.maneggio; if (m.S) { const giro = this.giroD ? q.clone().multiply(this.giroD) : inPugno(T[1].asse, V(0, 0, -1).applyQuaternion(q)); m.mani(T, tu, g, { petto, assS, su, fronte, id: this.arma.id }, avanti, () => ({ p: g.position.clone(), q: giro.clone() })); if (fraPugno(m)) { T[1].q = undefined; T[1].p.copy(g.position); T[1].presa = m.S.ciclo ? 'grilletto' : 'guardia' } }
+      const A = avanti(); T[0].p.copy(A.p); T[0].q.copy(A.q); if (A.presa) T[0].presa = A.presa
+      const m = this.maneggio; if (m.S && U.pezzi /* finché il modello arriva dalla rete le munizioni contano già, le mani aspettano */) { const giro = this.giroD ? q.clone().multiply(this.giroD) : inPugno(T[1].asse, V(0, 0, -1).applyQuaternion(q)); m.mani(T, tu, g, { petto, assS, su, fronte, id: this.arma.id }, avanti, () => ({ p: g.position.clone(), q: giro.clone() })); if (fraPugno(m)) { T[1].q = undefined; T[1].p.copy(g.position); T[1].presa = m.S.ciclo ? 'grilletto' : 'guardia' } }
       const r = this.resto, inv = q.clone().invert(); if (r && !m.S) { const w = 1 - liscio(0, .22, r.t); for (const i of [0, 1]) { if (!r.m[i]) continue; const p = r.m[i].p.clone().applyQuaternion(q).add(g.position), h = q.clone().multiply(r.m[i].q); if (!T[i].q) T[i].q = this.giroD ? q.clone().multiply(this.giroD) : h.clone(); T[i].p.lerp(p, w); T[i].q.slerp(h, w) } if (r.t > .22) { this.resto = null; T[1].q = undefined } } // interrotta: la mano torna, non salta
       if (m.S) this.ferme = [0, 1].map((i) => T[i].q ? { p: T[i].p.clone().sub(g.position).applyQuaternion(inv), q: inv.clone().multiply(T[i].q) } : null)
     }
-    U.pezzi?.grilletto && this.maneggio.muovi.call({ g }, 'grilletto', this.tirato > 0 ? 1 : 0)
+    muovi(g, 'grilletto', this.tirato > 0 ? 1 : 0)
     this.riponeVecchia(tu, qS, pS, assS, fronte)
     return T
   }
@@ -267,6 +269,7 @@ export class Armi {
     for (let n = Math.ceil(dt / .008), h = dt / n; n--;) { this.spintaV += (-95 * this.spinta - 13 * this.spintaV) * h; this.spinta += this.spintaV * h }
     this.kr = limita(this.kr + (this.ric || (this.cambio?.t > .24 && this.cambio.t < .95 && puo && !mira && this.uso === 'arma') ? dt / .3 : -dt / .28), 0, 1)
     if (!this.gruppo) return
+    if (this.arma.id === 'vernice') vernicia(this.gruppo, { pieno: caricati(this.arma) / A.dentro, dt })
     this.maneggia(dt, d, puo); if (!this.gruppo) return
     if (puo && !this.ric && !this.maneggio.S && this.uso === 'arma' && this.arma.colpi > 0) { // vuota: subito. A metà: appena la abbassi, prima di rimetterla in spalla
       const n = mancano(this.arma), vuota = caricati(this.arma) === 0; this.calma = vuota || (!mira && n >= A.dentro / 2 && this.eraMira) ? (this.calma ?? 0) + dt : 0; if (!mira && this.k === 0) this.eraMira = false; if (mira) this.eraMira = true
@@ -359,7 +362,7 @@ export class Armi {
     } else {
       this.suoni.sparo(id)
       this.gruppo.add(this.vampa); this.vampa.position.copy(U.bocca ?? V(0, 0.056, -0.75)); if (U.doppia) this.vampa.position.x = this.gruppo.worldToLocal(bocca.clone()).x; this.vampa.visible = true; this.fiammata(bocca, v, vx, vz, A)
-      if (A.bossolo && !A.canne && !C) this.espelli(A.bossolo, U, v, vx, vz, A.raffica ? .02 : .05) // chi ha la leva o la pompa lo butta quando la tira, la doppietta quando si apre
+      if (A.bossolo && !A.canne && !C) this.espelli(U, v, vx, vz) // chi ha la leva o la pompa lo butta quando la tira, la doppietta quando si apre
       for (let i = 0; i < A.pallini; i++) { const w = v.clone(); if (A.sparso) { const a = Math.random() * 6.283, r = A.sparso * (1 + 1.7 * (A.raffica ? this.caldo : 0)) * Math.sqrt(Math.random()), x = V(-v.z, 0, v.x).normalize(), y = V().crossVectors(x, v); w.addScaledVector(x, Math.cos(a) * r).addScaledVector(y, Math.sin(a) * r).normalize() } this.arriva(S, scena, o, w, A, i, bocca) }
       this.chiudi(S, scena, A, v)
     }
@@ -390,19 +393,13 @@ export class Armi {
     V0.sort((a, b) => a[0] - b[0]); for (const [l, x, z, alto] of V0.slice(0, 7)) this.scrolla({ x, z, alto, attesa: l / 340 }, scena, forza * (1 - l / 45))
   }
   scrolla(q, scena, forza) { const s = this.M.boschi?.carico.trova(q.x, q.z); if (s) return void this.M.boschi.carico.colpo(s, 900 * forza * forza, 0, 0, 0); const sp = scena.fxAp.sp, y = this.M.altezza(q.x, q.z), h = Math.min(q.alto ?? 9, 15); for (let k = 0; k < 14 * forza; k++) { const u = caso(0.25, 0.85), a = Math.random() * 6.283, r = (1 - u) * h * 0.24 * caso(0.6, 1.1); sp.lancia(q.x + Math.cos(a) * r, y + h * u, q.z + Math.sin(a) * r, caso(-0.3, 0.3), caso(-0.9, 0), caso(-0.3, 0.3), k % 3 ? caso(0.03, 0.07) : caso(0.3, 0.75), k % 3 ? GRANELLO : NUVOLA, y) } }
-  /** Tocca terra: lo dice ai suoni. */
-  tocca(che, p) { const d = this.occhio ? Math.hypot(p.x - this.occhio.x, p.z - this.occhio.z) : 1; this.suoni?.cade?.(che, 'neve', d, 0) }
-  espelli(tipo, U, v, vx, vz, quando) {
-    const b = this.bossoli[this.bk++ % this.bossoli.length], p = (U.espelle ?? V(0.02, 0.06, -0.05)).clone(); this.gruppo.localToWorld(p); const x = V(-v.z, 0, v.x).normalize()
-    b.a.visible = tipo === 'bossolo'; b.b.visible = !b.a.visible; b.g.position.copy(p); b.v.set(vx, caso(2, 2.8), vz).addScaledVector(x, caso(1.4, 2.4)).addScaledVector(v, -0.5); b.w.set(caso(-20, 20), caso(-20, 20), caso(-20, 20)); b.t = -quando; b.p = p; b.suona = true; b.g.visible = false; b.fuori = () => { p.copy(U.espelle ?? V()); this.gruppo?.localToWorld(p); b.g.position.copy(p) }
-  }
+  espelli(U, v, vx, vz) { const p = this.gruppo.localToWorld((U.espulsione ?? U.espelle ?? V(.02, .06, -.05)).clone()), x = V(-v.z, 0, v.x).normalize(); this.resti?.bossolo(this.arma.id, p, V(vx, caso(1.6, 2.4), vz).addScaledVector(x, caso(1.4, 2.4)).addScaledVector(v, -.5)) }
   effetti(dt) {
     if (!this.pronto) return
     this.vampa.userData.passo(dt); this.fermo = Math.max(0, (this.fermo ?? 0) - dt)
     this.mirino.passo(dt)
     if (this.fuma > 0 && this.gruppo && this.spari) { this.fuma -= dt; if ((this.sbuffa = (this.sbuffa ?? 0) - dt) < 0) { this.sbuffa = 0.055; const b = this.gruppo.localToWorld((this.bf ??= V()).copy(this.vampa.position)); this.spari.lancia(NEBBIA, b.x, b.y, b.z, caso(-0.12, 0.12), caso(0.25, 0.5), caso(-0.12, 0.12), 0.018, caso(0.9, 1.7), FUMO, 0.30 * Math.min(1, this.fuma + 0.25), { attrito: 1.2, cresce: 6, peso: -0.25 }) } } // il filo di fumo che resta alla canna
-    for (const b of this.bossoli) { if (b.t > 6) { b.g.visible = false; continue } const prima = b.t; b.t += dt; if (b.t < 0) continue; if (prima < 0) { b.fuori(); b.g.visible = true } if (b.fermo && b.t > 0.2) continue; b.fermo = false; b.v.y -= 9.81 * dt; b.g.position.addScaledVector(b.v, dt); b.g.rotation.x += b.w.x * dt; b.g.rotation.y += b.w.y * dt; b.g.rotation.z += b.w.z * dt; const h = this.M.altezza(b.g.position.x, b.g.position.z) + 0.008; if (b.g.position.y < h && b.t > 0.1) { b.g.position.y = h; b.fermo = true; if (b.suona) { b.suona = false; this.tocca(b.a.visible ? 'bossolo' : 'cartuccia', b.g.position) } } }
-    for (const o of this.caduti ?? []) { o.t += dt; if (o.t > 25) { o.g.visible = false; continue } if (o.fermo) continue; o.v.y -= 9.81 * dt; const p = o.g.position; p.addScaledVector(o.v, dt); o.g.rotation.x += o.w.x * dt; o.g.rotation.y += o.w.y * dt; o.g.rotation.z += o.w.z * dt; const h = this.M.altezza(p.x, p.z) + .012; if (p.y < h) { p.y = h; o.fermo = true; o.g.rotation.set(Math.PI / 2 + caso(-.2, .2), 0, o.g.rotation.z); this.tocca(o.che, p) } } // il caricatore vuoto resta sulla neve un po'
+    this.resti.passo(dt)
     if (this.scarica && (this.scarica -= dt) <= 0) { this.scarica = 0; if (this.arma && this.arma.colpi <= 0) this.esaurita() } // scarica: la lasci cadere
   }
   /** La camera sopra la spalla destra mentre miri. */
