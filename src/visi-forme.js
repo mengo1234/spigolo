@@ -27,7 +27,7 @@ export function ricetta(r, { donna, vecchio, robusto = 0, bambino = false }) {
   const nostre = L.filter((n) => !ORIGINE[n]), altre = L.filter((n) => ORIGINE[n]), prima = dado < .84 || !altre.length ? nostre[r() * nostre.length | 0] : altre[r() * altre.length | 0], resto = (ORIGINE[prima] ? altre.concat(nostre) : nostre).filter((n) => n !== prima), seconda = resto[r() * resto.length | 0], k = seconda && ORIGINE[seconda] === ORIGINE[prima] ? r.fra(-.25, .5) : r.fra(-.1, .2)
   f[prima] = 1 - k; if (seconda) f[seconda] = k; const terza = L[r() * L.length | 0]; f[terza] = (f[terza] ?? 0) + r.fra(-.12, .12)
   if (bambino) { // i lineamenti dei grandi a metà, e sopra le proporzioni da bambino
-    for (const n in f) f[n] *= .6; f.bambino = r.fra(.85, 1.1); for (const n of ['naso_largo', 'naso_su', 'zigomi', 'occhi_larghi', 'mandorla', 'labbra', 'bocca', 'orecchie']) f[n] = g() * .5 * TRATTI[n]; f.peso = r.fra(-.1, .4); for (const n of ['zigomi', 'occhi_alti', 'bocca']) s[n] = g() * .15
+    for (const n in f) f[n] *= .45; f.bambino = r.fra(1.3, 1.55); for (const n of ['naso_largo', 'naso_su', 'zigomi', 'occhi_larghi', 'mandorla', 'labbra', 'bocca', 'orecchie']) f[n] = g() * .5 * TRATTI[n]; f.peso = r.fra(-.1, .4); for (const n of ['zigomi', 'occhi_alti', 'bocca']) s[n] = g() * .15
     return { f, s, origine: ORIGINE[prima] ?? null } }
   for (const n in TRATTI) f[n] = g() * TRATTI[n]
   if (donna) { f.mandibola -= .35; f.naso_fuori -= .2; f.gobba = Math.min(f.gobba, .5); f.occhi_alti += .25; f.orecchie = Math.min(f.orecchie, .4) }

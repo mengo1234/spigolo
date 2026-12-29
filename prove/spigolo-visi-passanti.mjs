@@ -20,6 +20,8 @@ try {
   // il foglio per il voto: le stesse sei persone a 1, 3 e 8 metri, davanti, di lato e dietro, al sole e all'ombra, con e senza cappello
   const SEI = [['sciatrice', 12], ['sciatore', 21], ['piumino', 31], ['bambino', 4], ['nonna', 5], ['montanaro', 3]]
   if (parti.includes('voto')) { for (const m of [1, 3, 8]) await foglio('voto-' + m + 'm', SEI, { ...V, dist: m, fov: m > 1 ? 14 : 24, nuda: false, giu: m > 3 ? .3 : m > 1 ? .1 : .02, lato: [300, 340], angoli: [0, 90, 180] }); await foglio('voto-ombra', SEI, { ...V, dist: 1, fov: 24, ombra: true, nuda: false, giu: .03, lato: [300, 340], angoli: [0, 45] }); await foglio('voto-senza-cappello', SEI, { ...V, dist: 1, fov: 24, giu: .02, lato: [300, 340], angoli: [0, 45] }) }
+  // chi scia: casco, berretto, mascherina sugli occhi o sul casco
+  if (parti.includes('casco')) { const P = [0, 1, 2, 3, 4, 5, 6].map((i) => ['pista', i * 3 + 1]); await foglio('casco-1m', P, { ...V, dist: 1, fov: 24, nuda: false, giu: .02, lato: [280, 330], angoli: [0, 45, 90] }); await foglio('casco-3m', P, { ...V, dist: 3, fov: 14, nuda: false, giu: .1, lato: [280, 330], angoli: [20] }) }
   if (parti.includes('costo')) { const { u, ...q } = await p.evaluate(() => window.gruppo()); writeFileSync(join(dove, 'gruppo.jpg'), Buffer.from(u.split(',')[1], 'base64')); dati.costo = q; console.log('costo', JSON.stringify(q)) }
   // le stesse otto persone col viso cucito e con la testa da vicino, senza cappello: la faccia non deve cambiare
   const OTTO = [['sciatrice', 12], ['piumino', 31], ['dirndl', 44], ['nonna', 5], ['sciatore', 21], ['piumino', 8], ['bambina', 7], ['nonno', 9]]
