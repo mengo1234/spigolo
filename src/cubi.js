@@ -7,7 +7,7 @@ import { formaGhiaccio, formaPacco, formaScheggia, materialeGhiaccio } from './p
 import { sostanza } from './sostanze.js'
 import { Banco } from './banco.js'
 import { modello as modelloCibo, riempi } from './cibi.js'
-import { fumetto } from './gente-pista.js'
+import { dice } from './gente-pista.js'
 import { parlata } from './parlata.js'
 import { Gesti } from './gesti.js'
 import { posata } from './pedane.js'
@@ -149,7 +149,7 @@ export class Cubi {
     const G = S.gente, cade = !n.fermo && !(n.giu > 0) && !n.sta && (n.v ?? 0) > 1
     if (cade && G?.butta) { G.butta(n, Math.random() < 0.5 ? -1 : 1, n.x - ux * 2.4, n.z - uz * 2.4); return 'cade' }
     const nuove = SPLAT.filter((t) => !parlata.detta(t, true)), testo = nuove[Math.random() * nuove.length | 0]
-    if (G && testo && !n.bimbo && parlata.chiede(n, testo, 3.4, 3, 'una palla di neve addosso')) { if (n.fum) n.g.remove(n.fum); n.fum = fumetto(testo); n.fum.position.y = 2.35; n.g.add(n.fum); n.fumFino = this.t + 3.6; this.parlano ??= new Set(); this.parlano.add(n); G.detto = testo }
+    if (G && testo && !n.bimbo && dice(n, testo, 3.4, 2.35, 3, 'una palla di neve addosso')) { n.fumFino = this.t + 3.6; this.parlano ??= new Set(); this.parlano.add(n); G.detto = testo }
     return 'sporco'
   }
 

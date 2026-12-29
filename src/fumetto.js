@@ -1,82 +1,97 @@
-// I fumetti sulla testa di chi parla. Hanno sempre la stessa grandezza da leggere, restano tutti dentro lo schermo e non coprono mai la faccia di chi parla:
-// se sopra la testa non c'è posto vanno di fianco, e se non c'è neanche lì sotto il mento, con la coda girata verso di lui. Il conto è `posto`, senza grafica: prove/fumetti.mjs.
+// Le parole di chi parla in giro: chiare, piccole, senza nuvoletta, con un'ombra sfumata dietro e un filo di colore dalla parte della persona. Il vestito sta in fumetto.css.
+// Sono scritte vere sopra la scena, non disegni: sempre nitide, e una frase finita non lascia niente in memoria. Sulla testa sta solo un punto che non si vede e dice dove metterle.
+// Restano dentro lo schermo e non coprono mai la faccia di chi parla: sopra la testa, se no di fianco, se no sotto il mento. Il conto è `posto`, senza grafica: prove/fumetti.mjs.
 import * as THREE from 'three'
+import { parlata } from './parlata.js'
 
-const CORPO = 46, RIGA = 50, LARGA = 520, BORDO = 26, CODA = 30, ORLO = 8 // misure del disegno, in punti
-/** Quanto è alta sullo schermo una lettera, in pixel CSS. */
-export const lettera = (w, h) => Math.max(17, Math.min(30, Math.min(w, h) * 0.026))
-const LATI = ['su', 'dx', 'sx', 'giu'], COSTO = { su: 0, dx: 0.6, sx: 0.6, giu: 1.2 } // dove sta il fumetto rispetto alla testa
+export const DETTI = { insieme: 3, piena: 5, piccola: 0.76, sfuma: 21, via: 32 } // scritte insieme, metri entro cui sono grandi, quanto rimpiccioliscono, metri da cui svaniscono e a cui non ci sono più
+/** I sottotitoli della gente, da Impostazioni. Spenti: si scrive solo quello che non ha la voce. */
+export const SOTTOTITOLI = { accesi: true, muto: false }
+/** Quanto è alta sullo schermo una lettera di chi sta vicino, in pixel CSS. */
+export const lettera = (w, h) => Math.max(16, Math.min(25, Math.min(w, h) * 0.0235))
+const LATI = ['su', 'dx', 'sx', 'giu'], COSTO = { su: 0, dx: 0.6, sx: 0.6, giu: 1.2 }, FIANCO = { su: 0.7, dx: 0, sx: 0.15, giu: 1.4 } // dove stanno le parole rispetto alla testa
 const comune = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))
 const stringi = (v, a, b) => (b < a ? (a + b) / 2 : Math.min(b, Math.max(a, v)))
 
 /** Dove va un fumetto largo l e alto a. testa: { x, y, r } sullo schermo; occupati: rettangoli [x0,y0,x1,y1] già presi; prima: dov'era, per non saltellare. Torna { lato, x, y } del centro. */
-export function posto({ w, h, l, a, testa: t, occupati = [], prima = null, margine = 8 }) {
+export function posto({ w, h, l, a, testa: t, occupati = [], prima = null, margine = 8, costo = COSTO }) {
   let meglio = null; const faccia = [t.x - t.r, t.y - t.r, t.x + t.r, t.y + t.r], area = l * a || 1, via = t.r + 4
   for (const lato of LATI) {
     const cx = lato === 'dx' ? t.x + via + l / 2 : lato === 'sx' ? t.x - via - l / 2 : t.x, cy = lato === 'su' ? t.y - via * 1.25 - a / 2 : lato === 'giu' ? t.y + via * 1.5 + a / 2 : t.y
     const x = stringi(cx, margine + l / 2, w - margine - l / 2), y = stringi(cy, margine + a / 2, h - margine - a / 2), R = [x - l / 2, y - a / 2, x + l / 2, y + a / 2]
-    const f = comune(R, faccia); let c = COSTO[lato] + (f > 0 ? 4 + 40 * f / (4 * t.r * t.r) : 0) + Math.hypot(x - cx, y - cy) / 200 - (lato === prima ? 0.5 : 0); for (const o of occupati) c += 6 * comune(R, o) / area
+    const f = comune(R, faccia); let c = costo[lato] + (f > 0 ? 4 + 40 * f / (4 * t.r * t.r) : 0) + Math.hypot(x - cx, y - cy) / 200 - (lato === prima ? 0.5 : 0); for (const o of occupati) c += 6 * comune(R, o) / area
     if (!meglio || c < meglio.c) meglio = { lato, x, y, c }
   }
   return meglio
 }
 
-/** Le righe di una frase: al massimo larghe LARGA, pari fra loro. */
-export function righe(testo, misura, larga = LARGA) {
-  const P = testo.split(/\s+/), quante = Math.ceil(misura(testo) / larga); if (quante < 2) return [testo]
-  const spezza = (max) => { const R = ['']; for (const p of P) { const r = R.at(-1), n = r ? `${r} ${p}` : p; if (r && misura(n) > max) R.push(p); else R[R.length - 1] = n } return R }
-  let max = misura(testo) / quante, R = spezza(max); while (R.length > quante && max < larga) R = spezza(max = Math.min(larga, max + 14)); return R
+/** Il segno di chi parla: carabinieri, arrabbiato con te, amico, o niente di speciale. */
+export const tono = (n, peso = 2) => (n?.ruolo === 'pattuglia' || peso >= 4 ? 'legge' : peso === 3 ? 'contro' : n?.noto ? 'amico' : 'piano')
+/** Quanto si vede da lontano: { k: grandezza, a: trasparenza }. */
+export const lontano = (m) => { const D = DETTI, u = Math.max(0, Math.min(1, (m - D.piena) / (20 - D.piena))), v = Math.max(0, Math.min(1, (m - D.sfuma) / (D.via - D.sfuma))); return { k: 1 - (1 - D.piccola) * u, a: 1 - v * v * (3 - 2 * v) } }
+/** Quante lettere sono già uscite. voce: { da, dura } in millisecondi quando la registrazione è partita; senza voce le parole escono svelte. */
+export const uscite = (quante, ora, da, voce) => (voce ? Math.ceil(quante * Math.min(1, (ora - voce.da + 120) / Math.max(200, voce.dura * 0.94))) : Math.ceil(quante * Math.min(1, (ora - da + 60) / Math.min(1100, 180 + quante * 22))))
+
+/** C'è una casa o un dosso fra a e b ({ x, y, z })? Un tronco o un palo non bastano. */
+export function dietro(mondo, a, b) {
+  if (!mondo?.urto) return false; const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.floor(l / 0.8); let fila = 0
+  try { for (let i = 2; i < n - 1; i++) { const k = i / n, x = a.x + (b.x - a.x) * k, z = a.z + (b.z - a.z) * k; if (mondo.altezza && mondo.altezza(x, z) > a.y + (b.y - a.y) * k + 0.25) return true; fila = mondo.urto(x, z) ? fila + 1 : 0; if (fila > 2) return true } } catch { return false } return false
 }
 
-function tela(testo, lato) {
-  const c = document.createElement('canvas'), x = c.getContext('2d'), F = `700 ${CORPO}px "Barlow Condensed", sans-serif`; x.font = F
-  const R = righe(testo, (t) => x.measureText(t).width), l = Math.max(120, ...R.map((r) => x.measureText(r).width)) + BORDO * 2, a = R.length * RIGA + 32, K = CODA + ORLO, W = c.width = Math.ceil(l + K * 2), H = c.height = Math.ceil(a + K * 2)
-  x.font = F; x.fillStyle = '#fff'; x.strokeStyle = '#10233c'; x.lineWidth = 5; x.lineJoin = 'round'
-  const x0 = K, y0 = K, x1 = W - K, y1 = H - K, r = 26, mx = W / 2, my = H / 2, t = 15; x.beginPath(); x.moveTo(x0 + r, y0) // un contorno solo, coda compresa
-  if (lato === 'giu') { x.lineTo(mx - t, y0); x.lineTo(mx, y0 - CODA); x.lineTo(mx + t, y0) } x.arcTo(x1, y0, x1, y1, r)
-  if (lato === 'sx') { x.lineTo(x1, my - t); x.lineTo(x1 + CODA, my); x.lineTo(x1, my + t) } x.arcTo(x1, y1, x0, y1, r)
-  if (lato === 'su') { x.lineTo(mx + t, y1); x.lineTo(mx, y1 + CODA); x.lineTo(mx - t, y1) } x.arcTo(x0, y1, x0, y0, r)
-  if (lato === 'dx') { x.lineTo(x0, my + t); x.lineTo(x0 - CODA, my); x.lineTo(x0, my - t) } x.arcTo(x0, y0, x1, y0, r); x.closePath(); x.fill(); x.stroke()
-  x.fillStyle = '#10233c'; x.textAlign = 'center'; x.textBaseline = 'middle'; R.forEach((q, i) => x.fillText(q, mx, y0 + 16 + RIGA * (i + 0.5) + 2)); return c
-}
-const trama = (testo, lato) => { const t = new THREE.CanvasTexture(tela(testo, lato)); t.colorSpace = THREE.SRGBColorSpace; return t }
-
-// ── quello che il gioco ha già sullo schermo, guardato di rado e solo se c'è un fumetto
+// ── quello che il gioco ha già sullo schermo, guardato di rado e solo se qualcuno parla
 const SOPRA = '#minimappa, #impresa.su, #garaBox.su, #avviso.su, #compito.su, #nomePista, #ricercato.su, #dialogo.radio .riga, .bottoni > *'
 let visti = [], quandoVisti = -1e9
 function schermo(ora) {
-  if (ora - quandoVisti < 300 || typeof document === 'undefined') return visti; quandoVisti = ora
+  if (ora - quandoVisti < 300) return visti; quandoVisti = ora
   visti = [...document.querySelectorAll(SOPRA)].filter((e) => e.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true).map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom] }).filter((r) => r[2] > r[0]); return visti
 }
-const insieme = new Map(), A = new THREE.Vector3(), B = new THREE.Vector3() // insieme: i fumetti disegnati da poco, che non si devono coprire
 
-/** Prima di disegnarlo: dalla posizione che gli ha dato il gioco si trova la testa, e il fumetto va dove si legge. */
+// ── le scritte vive: una per frase, poche, buttate quando finiscono
+const vive = new Set(), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(); let strato = null, gira = 0
+const stile = () => document.documentElement.dataset.detti ?? 'a'
+function misura(E, w, h) { const l = lettera(w, h); E.w = w; E.h = h; E.e.style.fontSize = `${l}px`; E.px = l; E.l = E.e.offsetWidth + 6; E.a = E.e.offsetHeight + 4 }
+function apri(S, w, h) {
+  if (!strato?.isConnected) { strato = document.createElement('div'); strato.id = 'detti'; strato.ariaHidden = 'true'; (document.getElementById('sci') ?? document.body).prepend(strato) }
+  const U = S.userData, e = document.createElement('p'), E = { S, giro: U.giro, e, da: 0, parole: [], quante: 0, uscite: 0, lato: null, stile: stile(), peso: U.peso, su: false, muro: false, guarda: 0 }; e.className = `detto ${E.stile} ${U.tono}`
+  if (U.nome) { const b = document.createElement('b'); b.textContent = U.nome; e.append(b) } const t = document.createElement('span'); e.append(t)
+  for (const p of U.testo.split(/\s+/)) { if (E.parole.length) t.append(' '); const q = document.createElement('i'); q.textContent = p; t.append(q); E.parole.push([q, E.quante]); E.quante += p.length + 1 }
+  e.append(document.createElement('u')); strato.append(e); misura(E, w, h); U.scritta = E; vive.add(E); if (!gira) gira = requestAnimationFrame(passa); return E
+}
+const chiudi = (E) => { if (E.via) return; E.via = performance.now(); E.e.classList.remove('su') }
+/** Ogni fotogramma: chi si legge, quali parole sono uscite, chi ha finito. */
+function passa(ora) {
+  ora = performance.now(); gira = 0; const L = []
+  for (const E of vive) {
+    if (E.via) { if (ora - E.via > 260) { E.e.remove(); vive.delete(E); if (E.S.userData.scritta === E) E.S.userData.scritta = null } continue }
+    if (E.S.userData.giro !== E.giro || (++E.salti > 2 && ora - E.visto > 120)) { chiudi(E); continue } // ha finito, o dice già un'altra cosa
+    const v = E.S.userData.voce, attesa = v?.attesa > ora, suona = v?.da ? v : null
+    if (attesa || (suona && !SOTTOTITOLI.accesi && !SOTTOTITOLI.muto)) { E.e.classList.remove('su'); E.da = 0; continue } // la voce sta arrivando, oppure basta quella
+    if (ora > E.guarda) { E.guarda = ora + 220; E.muro = E.m > 3 && dietro(parlata.d?.mondo, E.occhio, E.testa) } if (!E.muro && E.vede > 0.02) L.push(E); else E.e.classList.remove('su')
+    E.da ||= ora; const n = uscite(E.quante, ora, E.da, suona); if (n > E.uscite) { E.uscite = n; for (const q of E.parole) if (!q[2] && q[1] < n) { q[2] = true; q[0].className = 'si' } }
+  }
+  L.sort((a, b) => b.peso - a.peso || a.m - b.m).forEach((E, i) => E.e.classList.toggle('su', i < DETTI.insieme)); if (vive.size) gira = requestAnimationFrame(passa)
+}
+
+/** Lo chiama il disegno della scena: dal punto sopra la testa si trova la testa, e le parole vanno dove si leggono. */
 function metti(render, scena, camera) {
-  const M = this.material, D = M.userData.fumetto; if (!D || !camera.isPerspectiveCamera) return
-  const P = camera.projectionMatrix.elements, w = globalThis.innerWidth, h = globalThis.innerHeight, ora = performance.now(), U = this.userData
-  A.copy(this.position); A.y -= U.bocca ?? 0.7; if (this.parent) A.applyMatrix4(this.parent.matrixWorld) // il gioco mette il fumetto sopra la testa, di solito 70 centimetri sopra la bocca
-  B.copy(A).applyMatrix4(camera.matrixWorldInverse); const z = -B.z
-  const fuori = () => this.matrixWorld.makeScale(0, 0, 0); if (z < 0.3) return fuori()
+  this.matrixWorld.makeScale(0, 0, 0); const U = this.userData; if (!U.testo || !camera.userData.occhio || typeof document === 'undefined') return // specchi e riflessi non contano
+  const P = camera.projectionMatrix.elements, w = globalThis.innerWidth, h = globalThis.innerHeight, ora = performance.now()
+  A.copy(this.position); A.y -= U.bocca ?? 0.7; if (this.parent) A.applyMatrix4(this.parent.matrixWorld) // il gioco mette il punto sopra la testa, di solito 70 centimetri sopra la bocca
+  B.copy(A).applyMatrix4(camera.matrixWorldInverse); const z = -B.z; if (z < 0.3) return
   const px = (P[5] * h) / 2, t = { x: w / 2 + (B.x * P[0] * w) / 2 / z, y: h / 2 - (B.y * px) / z, r: Math.max(5, (0.17 * px) / z) }
-  if (t.x < -t.r || t.x > w + t.r || t.y < -t.r || t.y > h + t.r) return fuori() // chi parla non si vede: un fumetto senza padrone non si capisce
-  const k = Math.min(lettera(w, h) / CORPO, (w - 16) / D.w), l = D.w * k, a = D.h * k
-  const occupati = schermo(ora).slice(); for (const [f, q] of insieme) if (ora - q.ora > 250) insieme.delete(f); else if (f !== this) occupati.push(q.R)
-  const q = posto({ w, h, l, a, testa: t, occupati, prima: U.lato }); U.lato = q.lato
-  // scivola verso il posto nuovo invece di saltarci; dentro lo schermo ci resta sempre, perché ci stanno tutti e due i punti
-  if (U.ora && ora - U.ora < 200 && U.testo === D.testo) { const e = 1 - Math.exp(-(ora - U.ora) / 70); U.dx += (q.x - t.x - U.dx) * e; U.dy += (q.y - t.y - U.dy) * e } else { U.dx = q.x - t.x; U.dy = q.y - t.y } U.ora = ora; U.testo = D.testo
-  const x = stringi(t.x + U.dx, 8 + l / 2, w - 8 - l / 2), y = stringi(t.y + U.dy, 8 + a / 2, h - 8 - a / 2); insieme.set(this, { ora, R: [x - l / 2, y - a / 2, x + l / 2, y + a / 2] })
-  if (D.lato !== q.lato) { D.lato = q.lato; M.map = D.trame[q.lato] ??= trama(D.testo, q.lato) }
-  const d = z - Math.min(0.9, z * 0.35) // un braccio più avanti del corpo: di fianco e sotto il mento non ci finisce dentro
-  B.set(((x / w) * 2 - 1) * d / P[0], (1 - (y / h) * 2) * d / P[5], -d).applyMatrix4(camera.matrixWorld)
-  this.matrixWorld.makeScale(l / px, a / px, 1).setPosition(B)
+  if (t.x < -t.r || t.x > w + t.r || t.y < -t.r || t.y > h + t.r) return // chi parla non si vede: parole senza padrone non si capiscono
+  const m = B.length(), V = lontano(m); if (V.a <= 0) return; let E = U.scritta; if (!E || E.via || E.giro !== U.giro) { if (E) chiudi(E); E = apri(this, w, h) } else if (E.w !== w || E.h !== h) misura(E, w, h)
+  const dt = E.visto ? ora - E.visto : 1e3; if (E.visto && dt < 2) return; E.salti = 0; E.visto = ora; E.m = m; E.vede = V.a; C.setFromMatrixPosition(camera.matrixWorld); E.occhio = { x: C.x, y: C.y, z: C.z }; E.testa = { x: A.x, y: A.y, z: A.z }
+  const l = E.l * V.k, a = E.a * V.k, occupati = schermo(ora).slice(); for (const q of vive) if (q !== E && !q.via && q.R && q.e.classList.contains('su')) occupati.push(q.R)
+  const q = posto({ w, h, l, a, testa: t, occupati, prima: E.lato, costo: E.stile === 'b' ? FIANCO : COSTO }); if (q.lato !== E.lato) { E.e.dataset.lato = E.lato = q.lato }
+  // segue la testa morbido: i tremolii piccoli si perdono, i movimenti grandi no
+  if (dt > 200) { E.x = q.x; E.y = q.y } else { const err = Math.hypot(q.x - E.x, q.y - E.y), k = 1 - Math.exp(-dt / 1000 * (9 + err * 0.9)); E.x += (q.x - E.x) * k; E.y += (q.y - E.y) * k }
+  const x = E.x = stringi(E.x, 8 + l / 2, w - 8 - l / 2), y = E.y = stringi(E.y, 8 + a / 2, h - 8 - a / 2); E.R = U.riquadro = [x - l / 2, y - a / 2, x + l / 2, y + a / 2]; U.lettera = E.px * V.k; U.lato = E.lato
+  const s = E.e.style; s.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%) scale(${V.k.toFixed(3)})`; s.setProperty('--vede', V.a.toFixed(2)); s.setProperty('--verso', `${(stringi(t.x - x, -l * 0.42, l * 0.42) / V.k).toFixed(1)}px`)
 }
 
-const prepara = (s) => { s.renderOrder = 9; s.frustumCulled = false; s.onBeforeRender = metti; return s }
-/** Un fumetto nuovo. */
-export function fumetto(testo) {
-  const m = tela(testo, 'su'), t = new THREE.CanvasTexture(m); t.colorSpace = THREE.SRGBColorSpace
-  const M = new THREE.SpriteMaterial({ map: t, depthWrite: false, depthTest: true, sizeAttenuation: false }); M.userData.fumetto = { testo, w: m.width, h: m.height, lato: 'su', trame: { su: t } }
-  M.addEventListener('dispose', () => { for (const q of Object.values(M.userData.fumetto.trame)) q.dispose() }); return prepara(new THREE.Sprite(M))
-}
-/** Un altro fumetto con lo stesso disegno. */
-export const gemello = (f) => prepara(new THREE.Sprite(f.material))
+const NIENTE = new THREE.SpriteMaterial({ depthWrite: false, depthTest: false, transparent: true, opacity: 0, colorWrite: false }) // uno per tutti: serve solo a farsi chiamare quando la scena si disegna
+/** Un'altra frase per lo stesso punto. come: { nome, tono, peso } */
+export function scrivi(f, testo, { nome = '', tono: t = 'piano', peso = 2 } = {}) { const U = f.userData; U.testo = testo; U.nome = nome; U.tono = t; U.peso = peso; U.voce = null; U.giro = (U.giro ?? 0) + 1; return f }
+/** Il punto sopra la testa da cui escono le parole: si attacca alla persona e si accende con `visible`. */
+export function fumetto(testo = '', come) { const s = new THREE.Sprite(NIENTE); s.renderOrder = 9; s.frustumCulled = false; s.onBeforeRender = metti; return scrivi(s, testo, come) }

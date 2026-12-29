@@ -42,7 +42,7 @@ export class VociIntorno {
     if (!taglio) { this.mute.push([voce, testo]); if (this.mute.length > 50) this.mute.shift(); return null }
     for (const v of [...this.vive]) if (v.n === n) this.ferma(v); this.attesa = this.attesa.filter((q) => q.n !== n)
     if (!this.sentiti.includes(p)) { this.sentiti.push(p); if (this.sentiti.length > 12) this.sentiti.shift() }
-    const q = { n, p, testo, motivo, voce, taglio, scade: c.currentTime + VOCI.attesa }; this.attesa.push(q); this.banca.carica(taglio[0]); return q
+    const q = { n, p, testo, motivo, voce, taglio, scade: c.currentTime + VOCI.attesa }; this.attesa.push(q); if (n.fum) n.fum.userData.voce = { attesa: performance.now() + VOCI.attesa * 1000 } /* le parole escono con la voce */; this.banca.carica(taglio[0]); return q
   }
   ferma(v) { this.vive = this.vive.filter((q) => q !== v); v.stacca?.(); v.fonte.ferma(); parlaOra(this.suono, v.fonte, false) }
   zittisci() { for (const v of [...this.vive]) this.ferma(v); this.attesa = []; this.risposta = null }
@@ -64,6 +64,7 @@ export class VociIntorno {
   }
   /** Il fumetto resta finché la persona ha finito di parlare. */
   aTempo(n, dura) {
+    if (n.fum) n.fum.userData.voce = { da: performance.now(), dura: dura * 1000 }
     const a = parlata.attivi.find((q) => q.n === n), manca = a ? a.fino - parlata.t : n.parla ?? 0, piu = dura + .2 - manca; if (piu <= 0) return
     if (a) a.fino += piu; if (n.parla > 0) n.parla += piu; if (Number.isFinite(n.fino)) n.fino += piu; if (n.auto && n.t > 0) n.t += piu; const f = n.fum?.userData; if (f?.fino > 0) f.fino += piu
   }
