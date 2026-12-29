@@ -23,6 +23,16 @@ export function fiancoLeggero(F, J, C, lod) {
       const basso = sfuma(-.08, -.14, y) * sfuma(-.21, -.172, y)
       const seno = sfuma(-.030, -.004, z) * sfuma(.15, .06, z) * sfuma(.051, .027, r)
       if (tasca) {
+        // In flessione il fondo si divide in due archi che proseguono
+        // sopra i femori. Il centro conserva la quota del cavallo.
+        const radice = sfuma(-.090, -.145, y) * sfuma(-.205, -.173, y)
+        const coscia = sfuma(.064, .09, r) * sfuma(.145, .103, r)
+          * sfuma(-.080, -.040, z) * sfuma(.077, .012, z)
+        // Accompagna il cavallo ai lati del polo, dove il secondo anello
+        // incontra la parete interna di ciascuna coscia.
+        const interno = sfuma(.006, .024, r) * sfuma(.057, .028, r)
+          * sfuma(.047, .067, z) * sfuma(.098, .061, z)
+        d -= flessione * k * (.006 * radice * coscia + .002 * sfuma(-.075, -.102, y) * interno)
         // Il tessuto fra le cosce scende con una curva larga. Si distende
         // sotto il bacino e si chiude gradualmente sul primo tratto interno.
         const ponte = sfuma(.063, .018, r) * sfuma(.002, .037, z) * sfuma(.112, .076, z)
