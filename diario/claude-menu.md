@@ -19,3 +19,9 @@ Misure: gomito 69–75°, polso 3–23° guardando e al massimo 48° nel gesto, 
 
 ## Prove
 `node prove/telefono-mano.mjs` (scheletro vero, senza browser) · `prove/spigolo-telefono-mano.mjs` e `prove/spigolo-menu.mjs prima|dopo` (studio) · `prove/spigolo-telefono.mjs` (in partita).
+
+
+## Visto e non visto
+**Visto nello studio:** i sette formati per dieci schermate, prima e dopo (giro Mac 52529144857: 70 schermate, 0 difetti); il gesto da fermo (giro 52524944611). Pista e curva: solo misure, i filmati non li ho guardati.
+**Difetti piccoli rimasti:** alla tasca le dita si appoggiano alla giacca, non ci entrano; nei formati bassi, quando scegli un posto, qualche nome sulla cartina si sposta lontano dalla sua stazione.
+**Non provato:** gamepad vero.
