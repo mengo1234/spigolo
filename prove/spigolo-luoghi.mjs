@@ -1,9 +1,9 @@
 // I luoghi del caricamento: foto di Racines dal gioco, senza scritte né gente, con la luce della sera. Le ridisegna strumenti/caricamento-disegni.py. Serve il gioco acceso su PORTA.
-// PORTA=5463 USCITE=cartella node prove/caricamento-luoghi.mjs [nome,nome]      LUOGHI=file.json per provarne altri: { nome: { rif | x,z , occhio: [x,y,z], mira: [x,y,z], campo, ora } } nelle coordinate del rifugio, o del mondo se manca rif
+// PORTA=5463 USCITE=cartella node prove/spigolo-luoghi.mjs dopo [nome,nome]      LUOGHI=file.json per provarne altri: { nome: { rif | x,z , occhio: [x,y,z], mira: [x,y,z], campo, ora } } nelle coordinate del rifugio, o del mondo se manca rif
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-const E = process.env, dove = E.USCITE ?? 'prove/uscite/luoghi', solo = process.argv[2]?.split(','), L = JSON.parse(readFileSync(E.LUOGHI ?? 'prove/caricamento-luoghi.json', 'utf8')), t0 = Date.now(); mkdirSync(dove, { recursive: true })
+const E = process.env, dove = join(E.USCITE ?? 'prove/uscite/luoghi', process.argv[2] ?? 'dopo'), solo = process.argv[3]?.split(','), L = JSON.parse(readFileSync(E.LUOGHI ?? 'prove/caricamento-luoghi.json', 'utf8')), t0 = Date.now(); mkdirSync(dove, { recursive: true })
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--no-sandbox', '--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--mute-audio'] }); let no = 0
 try {
   const p = await b.newPage(); await p.setViewport({ width: +(E.W ?? 960), height: +(E.H ?? 540) }); p.on('pageerror', (e) => console.log('ERR', e.message))

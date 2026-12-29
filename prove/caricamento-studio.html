@@ -14,7 +14,7 @@ import { PERSONE } from '../src/personaggi.js'
 import { BombaParla } from '../src/bocca-parla.js'
 import { Tuo } from '../src/gesti-vivi.js'
 import * as K from '../src/persone-corpo.js'
-apriSarto(); const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setClearColor(0, 0); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.8; r.setPixelRatio(1)
+apriSarto(); const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.8; r.setPixelRatio(1)
 const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(24, 1, 0.05, 500); A.volta.visible = false
 Object.assign(A.sole.shadow.camera, { left: -2, right: 2, top: 2.6, bottom: -1.4 }); A.sole.shadow.camera.updateProjectionMatrix(); A.sole.shadow.mapSize.set(4096, 4096)
 const contro = new THREE.DirectionalLight('#ff7ac8', 5), riempi = new THREE.DirectionalLight('#6f7dff', 1.1); s.add(contro, contro.target, riempi, riempi.target)
@@ -31,7 +31,11 @@ window.figura = async (Q, W, H) => {
   if (mio) { const T = new Tuo('bomba'); let q; for (let i = 0; i < 120; i++) { bomba.passo(dt, null, Q.umore, { scena: true, riga: null, freddo: 0.2, fatica: 0 }); q = T.posa({ ...posaIdeale(0), piega: 12, bustoAvanti: 3, rotta: 0 }, 1, dt, { detto: null, umore: Q.umore, riga: null, tocca: false, neutre: BRACCIA }) } Object.assign(q, Q.posa ?? {}); q.tempo = 1; tu.applica(q); tu.colloca(0, 0, mondo, Math.PI + g, 0); for (const b of tu.bastoni) b.visible = Q.bastoni !== false; for (const p of tu.piedi) p.userData.sci.visible = Q.sci !== false; await dormi(300); tu.applica(q); tu.colloca(0, 0, mondo, Math.PI + g, 0) }
   else { const P = new Comparsa(PERSONE[Q.chi], { rotta: Math.PI + g, guarda: { x: punto.x, y: punto.y, z: punto.z }, sci: false, bastoni: Q.bastoni ?? 'no', cosa: Q.cosa ?? null, riposo: Q.riposo }); P.senti(Q.umore); C.di(P.chi); const t0 = performance.now(); while (!C.di(P.chi).pronto && performance.now() - t0 < 60000) await dormi(40)
     const n = 200; for (let i = 0; i < n; i++) { if (Q.gesto && i === 60) P.fai(Q.gesto, Q.dura ?? 3); if (Q.gesto && P.gesto && P.gesto.t / P.gesto.dura > (Q.u ?? 0.5)) P.gesto.t -= dt; P.passo(dt); C.passo(dt, [P], c, io, 4); if (i % 50 === 0) await dormi(1) } await dormi(200); C.passo(dt, [P], c, io, 4) }
-  r.setSize(W, H, false); await r.compileAsync(s, c); K.aria(1, 0.1, 0, 0.1); K.comune.ossaT.value.needsUpdate = K.comune.tinteT.value.needsUpdate = true; for (let i = 0; i < 3; i++) { r.render(s, c); await dormi(20) } r.render(s, c); return r.domElement.toDataURL('image/png')
+  r.setSize(W, H, false); await r.compileAsync(s, c); K.aria(1, 0.1, 0, 0.1); K.comune.ossaT.value.needsUpdate = K.comune.tinteT.value.needsUpdate = true; for (let i = 0; i < 3; i++) { r.render(s, c); await dormi(20) }
+  // i vestiti scrivono sulla tela una trasparenza che serve solo a loro: il contorno vero viene dalla differenza fra la foto sul nero e quella sul bianco
+  const foto = (k) => { r.setClearColor(k, 1); r.render(s, c); const o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d', { willReadFrequently: true }); g.drawImage(r.domElement, 0, 0); return [o, g, g.getImageData(0, 0, W, H)] }, [o, g, N] = foto('#000'), B = foto('#fff')[2], n = N.data, w = B.data
+  for (let i = 0; i < n.length; i += 4) { const a = 255 - Math.max(0, Math.min(255, (w[i] - n[i] + w[i + 1] - n[i + 1] + w[i + 2] - n[i + 2]) / 3)); n[i + 3] = a; if (a > 0) for (let j = 0; j < 3; j++) n[i + j] = Math.min(255, n[i + j] * 255 / a) }
+  g.putImageData(N, 0, 0); return o.toDataURL('image/png')
 }
 window.pronto = true
 </script>

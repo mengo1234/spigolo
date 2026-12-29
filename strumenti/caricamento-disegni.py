@@ -1,7 +1,7 @@
 # I disegni del caricamento, dalle nostre foto: la figura resa a pennellate con l'inchiostro, il luogo in poche tinte della sera.
 #   python -I strumenti/caricamento-disegni.py figura entra.png esce.webp [alta]
 #   python -I strumenti/caricamento-disegni.py luogo entra.jpg esce.webp tinte [largo] [specchia]
-# Le foto si fanno con prove/caricamento-studio.mjs e prove/caricamento-luoghi.mjs. Serve solo numpy, scipy e Pillow.
+# Le foto si fanno con prove/caricamento-studio.mjs e prove/spigolo-luoghi.mjs. Serve solo numpy, scipy e Pillow.
 import sys
 import numpy as np
 from PIL import Image
