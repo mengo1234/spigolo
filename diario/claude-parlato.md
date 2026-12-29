@@ -256,3 +256,8 @@ Visto nello studio (Linux): Thea e Greta sorridono e la pelle di Greta è pulita
 Fabio: «troppo in basso e vanno allargate». Testa e collo più alti di 1,1 cm (`GIU` .032 → .021), collo più largo e aperto verso le spalle (`allarga()`), colletti delle giacche più stretti, bordo della pelle sfumato. Le toppe a coste sulle spalle di Volpe, Ilse e Milo erano il corpo del vecchio modello rimasto acceso: spento. **Visto nello studio** (giro 52622364391), non ancora in partita.
 Puntini bianchi: nel confronto Mac 52614524763 sui berretti spariti, sulle giacche di Volpe e Milo ancora presenti (ci sono anche su main). Causa: la correzione valeva per le pieghe e non per la trama; ora per entrambe, pulito nello studio, da vedere in partita.
 Stesso giro, scena di dialogo su Mac condiviso: disegno 106,2 ms main, 144 ms nuovo (mediana); 399 e 355 ms al 95%. Da rimisurare.
+
+## 30 dicembre, 2:00: ritocchi chiesti dalla regia ai dodici
+Berretti di Thea e Milo: seguono il cranio e la stoffa scende verso la nuca. Barbe corte di Rudi, Loris e Milo rifatte a peli con una direzione. Colletti delle giacche stretti sul collo vero di ognuno. Fodera di un colore solo. Lana nera senza velo bianco.
+Errore mio in d5970693: stringendo la pelle dentro il colletto rientrava anche il mento (barbe staccate, labbra storte). In b93dc07e si stringono solo nuca e lati, e `scollo-misure` controlla che la mandibola resti ferma (col codice sbagliato fallisce: 4,7 mm).
+Nuova parte `memoria` in `spigolo-volti-vivi.mjs`: conta nel gioco i byte veri sulla scheda, coi dodici visti e dopo che se ne sono andati.
