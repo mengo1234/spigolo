@@ -65,9 +65,14 @@ export const GESTI = {
     arto(c, 1, su, [.34, 1.58, .16], [-.2, .8, .6], [0, -.5, .9], .15, [.9, -.3, -.2]); arto(c, 1, prende, [-p.x, p.y + .11, stringi(p.z - .03, .2, .66)], [0, -.15, 1], [0, -1, -.1], m.dato ? .8 : .25, [.9, -.5, 0], 1)
     arto(c, 1, alto, [.30 + .07 * vaga(u * 2.2, K.seme), 1.97 + .05 * sin(u * 5.2), .10 + .08 * vaga(u * 1.9, K.seme + 3)], [.1, 1, .15], [-.8, 0, .6], .85, [1, .1, -.1]); arto(c, 0, k * liscio(.15, .5, u) * liscio(1.7, 1.2, q), [.10, 1.24, .42], [-.1, .9, .35], [0, -.1, 1], .05, [.8, -.6, 0])
     K.occhiSu(K.tu, k * (1 - .5 * alto)); const r = liscio(da + .4, da + .9, u) * k; verso(c, k, { broncio: .3 * (1 - r), sorriso: .5 + .5 * r }); if (r > .02) K.risata(r * .8) } },
-  /** Lo restituisce: braccio teso, palmo in su. Se allunghi la mano (o ti avvicini) è tuo. */
-  rende: { dura: 6, serve: 1.15, segue(K, dt, u, m) { K.voltaVerso(K.tu, .8); if (u > .7 && !m.dato && K.tiene && K.lontano() < 1.35) { m.dato = true; m.fine = u; K.tiene = null; K.esce('reso', { mano: 1 }) } if (m.dato && u > m.fine + .5) K.smetti() }, posa(K, c, u, k) {
-    const g = liscio(.05, .6, u) * k; piu(c, g, { sx: 6, sy: 8, tz: 4 }); arto(c, 1, g, [.06, 1.10, .50], [-.1, .1, 1], [0, 1, .1], .45, [.6, -1, -.2]); K.occhiSu(K.tu, k * .8); verso(c, k, { sorriso: .6, broncio: 0 }) } },
+  /** Lo restituisce: prima lo porge col palmo in su, e se gli stai vicino te lo ricalca in testa. Il berretto passa a te quando tocca i capelli. */
+  rende: { dura: 6, serve: 1.75, segue(K, dt, u, m) {
+    K.voltaVerso(K.tu, .8); if (u > .75 && m.va === undefined && K.tiene && K.lontano() < 1.35) { if (K.lontano() < .82) m.va = u; else K.impulso(.55 * liscio(.75, 1.05, u)) /* ancora un passo */ } if (m.va === undefined || m.dato) { if (m.dato && u > m.fine + .6) K.smetti(); return }
+    const v = u - m.va; if (K.lontano() > .66) K.impulso(.5 * gobba(0, .16, .34, .52, v)); const t = K.testa(QUI); t.y += .10; if (v > .5 && K.mano(1, t) < .15 || v > 1.6) { m.dato = true; m.fine = u; K.tiene = null; K.esce('reso', { mano: 1 }) }
+  }, posa(K, c, u, k, m) {
+    const va = m.va ?? 9, via = m.fine ?? 9, porge = liscio(.05, .6, u) * liscio(va + .30, va, u) * k, mette = liscio(va + .04, va + .56, u) * liscio(via + .60, via + .12, u) * k, p = c.locale(QUA, ...K.xyz(K.testa(QUI)))
+    piu(c, porge, { sx: 6, sy: 8, tz: 4 }); piu(c, mette, { sx: 8, sy: 12, spR: 12, bz: .04 }); arto(c, 1, porge, [.06, 1.10, .50], [-.1, .1, 1], [0, 1, .1], .45, [.6, -1, -.2]); arto(c, 1, mette, [-p.x, p.y + .11 + .07 * gobba(va + .1, va + .3, va + .36, va + .6, u), stringi(p.z - .03, .2, .66)], [0, -.15, 1], [0, -1, -.1], m.dato ? .15 : .8, [.9, -.5, 0], 1)
+    K.occhiSu(K.tu, k * .8); verso(c, k, { sorriso: .6 + .3 * mette, broncio: 0 }) } },
   /** Una pacca sulla schiena che sposta. Vale fra loro. */
   pacca: { dura: 1.5, serve: .60, segue(K, dt, u, m) { K.voltaVerso(K.tu, .6); if (u > .49 && !m.dato) { m.dato = true; if (K.lontano() < 1.05) { const d = K.direzione(); K.altro?.urto(d.x, d.z, .62); K.esce('pacca', d) } } }, posa(K, c, u, k, m) {
     const p = c.locale(QUA, ...K.xyz(K.petto(QUI))), i = m.mano ??= p.x > 0 ? 0 : 1, s = i ? -1 : 1, su = gobba(0, .32, .32, .52, u) * k, giu = gobba(.31, .52, .70, 1.15, u) * k; m.p ??= {}; m.p.y = p.y
