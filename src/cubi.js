@@ -189,7 +189,7 @@ export class Cubi {
       else if (!this.partita && this.tira >= TIRO.parte) { this.partita = true; const e = this.usa(d, G, A.mano?.(1)); if (e) out.push(e) }
       if (this.tira >= TIRO.fine) this.tira = null
     }
-    this.braccio += dt; this.urlo = this.urlo > 0 && this.urlo < 1.15 ? this.urlo + dt : 0; d.posaCubi = (p) => this.vesti(p, S)
+    this.braccio += dt; this.urlo = this.urlo > 0 && this.urlo < 1.15 ? this.urlo + dt : 0; d.posaCubi = (p) => this.vesti(p, S); d.dopoPosa = (T) => { const m = this.mani[this.inMano !== undefined && this.ho ? (this.ho.id === 'pallone' ? 'palla' : this.ho.id) : '']; if (m?.visible && m.parent === T.gruppo && this.tira != null) { T.dita.dove(this.inMano, PRESA[this.ho.id], this.posto); m.position.setFromMatrixPosition(this.posto); m.quaternion.setFromRotationMatrix(this.posto) } } // nel lancio la mano corre: la palla si rimette fra le dita a corpo già messo
 
     // ── le palle in volo e quelle che rotolano
     this.palle = this.palle.filter((b) => {
