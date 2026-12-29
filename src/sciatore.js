@@ -380,7 +380,7 @@ export class Sciatore {
     this.testa.position.copy(petto).addScaledVector(su, 0.245).addScaledVector(fronte, 0.05).add(V(0, 0.02, 0))
     // La testa segue la tua: la giri, la alzi, la pieghi.
     this.testa.rotation.set(-0.08 + limita(p.testaS ?? 0, -35, 40) * R, limita((p.rotta ?? 0) * 0.7, -50, 50) * R - limita(p.testaG ?? 0, -75, 75) * R, -psi * 0.35 - limita(p.testaL ?? 0, -35, 35) * R, 'YXZ')
-    if (C) this.testa.quaternion.slerp(terna(assS, su).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(C.te[0] * R, -C.te[1] * R, 0, 'YXZ'))), k)
+    if (C) this.testa.quaternion.slerp(terna(assS, su).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(C.te[0] * R, -C.te[1] * R, -(C.te[2] ?? 0) * R, 'YXZ'))), k)
     if (!(this.zaino instanceof Zaino)) { const M = new THREE.Matrix4().makeBasis(assS, su, V().crossVectors(assS, su)); this.zaino.quaternion.setFromRotationMatrix(M); this.zaino.position.copy(petto).addScaledVector(su, -0.13).addScaledVector(fronte, -0.178) }
     // Braccia
     const Q = p.tiene?.(this, petto, assS, su, fronte), T = C && !C.libere ? null : Q, kT = (i) => T?.[i].k ?? 0 // chi tiene un'arma: dove stringono le mani (src/armi.js)
@@ -399,8 +399,8 @@ export class Sciatore {
         go.lerp(piegaIn(sp, q, 0.31, 0.3, V((i ? 1 : -1) * 0.9, 0.1, 0.5)), presa); ma.lerp(q, presa)
       }
       if (kT(i) > 0) { // la mano sta dove dice chi tiene la cosa: da lì si trova il polso, e dal polso il braccio
-        const t = T[i], gt0 = t.q ? null : piegaIn(sp, t.p, 0.285, 0.25 + PUGNO, t.polo), q = t.q ?? inPugno(t.asse, t.p.clone().sub(gt0).normalize()), w = V(POLSO.x * (i ? 1 : -1), POLSO.y, POLSO.z).applyQuaternion(q).add(t.p); (this.giroMano ??= [])[i] = q
-        go.lerp(t.sci ? w.clone().add(t.polo) : piegaIn(sp, w, 0.285, 0.25, t.polo), kT(i)); ma.lerp(w, kT(i))
+        const t = T[i], gt0 = t.q ? null : t.gomito ?? piegaIn(sp, t.p, 0.285, 0.25 + PUGNO, t.polo), q = t.q ?? inPugno(t.asse, t.p.clone().sub(gt0).normalize()), w = V(POLSO.x * (i ? 1 : -1), POLSO.y, POLSO.z).applyQuaternion(q).add(t.p); (this.giroMano ??= [])[i] = q
+        go.lerp(t.oltre ?? (t.sci ? w.clone().add(t.polo) : piegaIn(sp, w, 0.285, 0.25, t.polo)), kT(i)); ma.lerp(w, kT(i))
       }
       gomiti.push(go); manine.push(ma); poli.push(C && (!(kT(i) > 0) || T[i].piano) && !(presa > 0) ? C.poli_?.[i] ?? null : null)
       const pre = sp.clone().addScaledVector(assS, i ? -0.05 : 0.05)
@@ -415,7 +415,7 @@ export class Sciatore {
       const versi = C && k > 0.999 ? null : [0, 1].map((i) => { const l = i ? 'D' : 'S', w = 1 - limita(p.presa?.[i] ?? 0, 0, 1) - k - kT(i); return w <= 0.001 ? null : { w, sopra: dirB(B['sopra' + l]), sotto: dirB(B['sotto' + l]) } })
       const J = { inCaduta: !!C?.sciVia, bacino: C?.ba && vec(C.ba), versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, poli, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.addosso, coperta: this.neve, pende: limita((p.spigolo ?? 0) / 60, -1, 1) * 0.6 * (1 - k), molle: p.dondolo && { x: (p.dondolo[0].x + p.dondolo[1].x) / 2, z: (p.dondolo[0].z + p.dondolo[1].z) / 2 } }; A.applica(J); if (C && !C.fissi && this.raddrizza(A.gambe, k * (1 - Math.max(...(C.fusi?.w ?? [0]))))) A.applica(J) // in caduta lo scarpone va dove arriva la gamba vera, e la gamba riprende il piede
       const q = A.neve.value; this.gruppo.updateWorldMatrix(true, false); this.zaino.passo?.(limita((p.tempo ?? 0) - (this.oraZaino ?? 0), 0, 0.05), (p.vento ?? 0) * 18 + (p.vento ? 4 : 0), this.neve ? Math.max(this.neve.busto[1], 0.6 * this.neve.corpo, q.y * 0.25) : Math.max(q.x, q.y * 0.6)); this.oraZaino = p.tempo ?? 0
-      this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
+      this.testa.position.copy(A.cima).add(V(0, 0.142 - (this.testaGiu ?? 0), 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
     }
     if (A) this.punti.manine = A.braccia.map((b) => b.polso.clone().addScaledVector(b.polso.clone().sub(b.gomito).normalize(), PUGNO)) // dove stringi davvero: lì vanno gli oggetti (corretto sotto, a mano messa)
     // Il gambale abbraccia la tibia che si vede (quella della tuta): stessa inclinazione, stesso asse.
