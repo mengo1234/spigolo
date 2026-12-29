@@ -385,7 +385,7 @@ export class Animali {
     if (come === 'palla') return b.X.F.uccello ? void (b.g.vola = 20) : this.fuggi(b, fx, fz)
     if (b.X.F.uccello) { this.apri(b, x, y ?? b.y, z, vx, vz, come); return this.abbatti(b, vx, vz, come) }
     const C = b.C; y ??= b.y + C.O.anca * b.k; const q = parte ?? this.parteDi(b, x, y, z); this.apri(b, x, y, z, vx, vz, come)
-    const colpo = giu === true ? 9 : giu === false ? 0 : q === 'testa' || q === 'cuore' || q === 'collo' ? 9 : b.S.peso < 8 ? 9 : 1; b.vita -= come === 'scontro' ? 0 : b.perde > 0 && giu !== false ? 9 : colpo
+    const colpo = giu === true || b.ferite?.apre ? 9 /* col fianco aperto non si scappa */ : giu === false ? 0 : q === 'testa' || q === 'cuore' || q === 'collo' ? 9 : b.S.peso < 8 ? 9 : 1; b.vita -= come === 'scontro' ? 0 : b.perde > 0 && giu !== false ? 9 : colpo
     if (b.vita <= -4 || colpo >= 9) return this.abbatti(b, vx, vz, come)
     if (come === 'scontro') return this.fuggi(b, fx, fz)
     // ferito: zoppica, perde sangue, e se è grave non va lontano
