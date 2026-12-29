@@ -9,7 +9,7 @@ import { CIBI } from './dispensa.js'
 import { caffeChiosco } from './caffe-chiosco.js'
 import { cassaChiosco } from './cassa-chiosco.js'
 import { spinaChiosco } from './spina-chiosco.js'
-import { NUOVI, MERCE, CARTELLINI } from './gazebi.js'
+import { NUOVI, MERCE, CARTELLINI, FRONTI } from './gazebi.js'
 export { SPINA, leva } from './spina-chiosco.js'
 /** Un colore scritto come tre numeri vale per tutto il pezzo: scultura.js accetta solo nomi e funzioni, e senza questo il pezzo resta bianco. */
 const materia = (g, colore, o) => materiaPiena(g, Array.isArray(colore) ? () => colore : colore, o)
@@ -52,7 +52,7 @@ const nodo = (x, y, z, r, seme) => poni(materia(velo((u, v) => { const q = -u * 
 const fessura = (x, y, z, l, seme, gira = 0) => poni(materia(velo((u, v) => { const q = (u - 0.5) * l, h = 0.0016 * Math.sin(PI * u) * (v - 0.5) * 2; return [q, h + 0.003 * Math.sin(q * 30 + seme), 0] }, 16, 1, false), '#150b05', { ruvido: 0.95 }), [x, y, z], [0, 0, gira])
 
 /** Quello che src/gazebi.js usa per fare la merce, alla finezza scelta qui. */
-const ATTREZZI = { legno, testata, materia, velo, tornio, filo, pallina, pezzo, tinta, spegne, carta, ombra, lin, misto }
+const ATTREZZI = { legno, testata, materia, velo, tornio, filo, pallina, pezzo, tinta, spegne, carta, ombra, lin, misto, bottiglia }
 
 // ───────── Il lavoro grosso, a fettine
 export function* costruisci(n, U, fine = 0.55) {
@@ -88,10 +88,10 @@ export function* costruisci(n, U, fine = 0.55) {
   U.casa = null; yield
   // ───────── le cose
   let b = 0; for (const [r, y] of MENSOLE.entries()) { const p = 21; for (let i = 0; i < p; i++) { const s = n * 53 + r * 29 + i, x = -L + 0.21 + i * (2 * L - 0.42) / (p - 1) + 0.012 * (caso(s) - 0.5); if (S.bott && (x < S.bott[r][0] || x > S.bott[r][1])) continue; if (S.dietro === 'finestra' && Math.abs(x + 0.62) < 0.27 && r === 1) continue; if (caso(s * 7.3) < 0.06) continue; bottiglia(s, x, y + 0.017, -1.39 + 0.03 * (caso(s * 9) - 0.5), D, G, K); if (++b % 7 === 0) yield } }
-  if (S.dietro === 'finestra') finestra(S, D, G, luci); else catasta(D); yield
+  if (S.dietro === 'finestra') finestra(S, D, G, luci); else if (S.dietro === 'legna') catasta(D); yield
   bicchieri(D, G, S.appese !== false); if (S.appese !== false) tazze(S, D); yield
   if (S.paiolo !== false) { paiolo(D); yield }
-  if (S.merce) { yield* MERCE[S.merce](ATTREZZI, S, D, G, K); yield }
+  if (S.merce) { yield* MERCE[S.merce](ATTREZZI, S, D, G, K, luci); yield }
   for (const c of S.cose) { const r = COSE[c](D, G, K, S, luci); if (r?.next) yield* r; yield } // le più lunghe si fermano anche a metà
   piccole(S, D, K); lavagna(S, D, K, n); yield
   // ───────── il tetto
@@ -185,6 +185,7 @@ function ondula(w, h, d, seme) {
 }
 /** Il fronte del banco, diverso per ogni rifugio. */
 function fronte(S, C, D, s) {
+  if (FRONTI[S.fronte]) return FRONTI[S.fronte](ATTREZZI, S, C)
   if (S.fronte === 'tronchi') { for (let i = 0; i < 17; i++) { const x = -1.36 + i * 0.17; C.push(poni(materia(tornio([[0.062, 0], [0.066, 0.02], [0.064, 0.45], [0.06, 0.9]], { lati: 22, giri: 14, storto: (a, v, r) => r * (1 + 0.035 * Math.sin(a * 5 + i + v * 3)) }), (x1, y, z) => { const k = 0.55 + 0.6 * nuvole(x1 * 50 + i, y * 6, z * 50, 3); return [0.2 * k, 0.115 * k, 0.062 * k] }, { tipo: 'legno', ruvido: 0.85, seme: s(), lungo: 1, scala: 1.6 }), [x, 0.05, 0.262], [0, i, 0], [1, 1, 0.55])) } return }
   for (const x of [-0.95, 0, 0.95]) {
     C.push(...[-0.42, 0.42].map((q) => legno(0.07, 0.78, 0.022, S.scuro, [x + q, 0.52, 0.27], [0, 0, 0], { seme: s(), lungo: 1, tondo: 0.007 })), ...[-0.355, 0.355].map((q) => legno(0.77, 0.07, 0.022, S.scuro, [x, 0.52 + q, 0.27], [0, 0, 0], { seme: s(), tondo: 0.007 })))
