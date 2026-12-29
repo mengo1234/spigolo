@@ -77,3 +77,6 @@ Aperti: pedana delle Folate (il telaio è in `src/premi.js`), sedili lisci della
 ## Prova sul PC: materassi corretti, visti in partita
 Codice d98c9684, solo `materassi`, 4 foto, nessun errore. Le cinghie uniscono i blocchi senza scendere storte e le testate sono chiuse.
 Restano: un tirante dell'arco entra nel primo cuscino (`src/archi.js`: spostare il picchetto o il blocco); da 50 cm le punte di alcune cinghie affondano nel cuscino e sembrano tagliate di sbieco.
+
+## Tirante dell'arrivo fuori dai materassi
+Il picchetto di valle a destra stava sulla linea dei cuscini. All'arrivo ora sta a monte, a (mezzo + 2,35; 0,75): il tirante passa a 0,69 m dai materassi (misura in pianta). I materassi non si sono mossi, perché i loro ingombri per gli urti sono in `src/gare-aperte.js`. Vertici invariati (64.190). Visto nel visore, in fila sul PC per vederlo in partita.

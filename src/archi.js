@@ -24,7 +24,7 @@ const gamba = (testo, colore) => T(`ga${testo}|${colore}`, 96, 384, (x) => { x.f
 
 /** L'arco gonfiabile. mezzo: metà della luce fra gli assi delle gambe; il tubo è largo un metro e sotto si passa in piedi.
  *  È una pelle sola lungo un asse curvo: pannelli che si gonfiano fra le cuciture, gomiti a spicchi, grinze che partono dal filo. */
-export function* arcoGonfiabile(B, { mezzo = 5, alto = 5.5, colore = '#b3221c', testo = 'PARTENZA', sotto = '', scacchi = false, lato = 'START', R = 0.5, marca = null }) {
+export function* arcoGonfiabile(B, { mezzo = 5, alto = 5.5, colore = '#b3221c', testo = 'PARTENZA', sotto = '', scacchi = false, lato = 'START', R = 0.5, marca = null, picchetto = null }) {
   const ro = 1.15, cy = alto - R, su = B.suolo, G = B.grado, n = G === 2 ? 44 : G === 1 ? 22 : 9, SPICCHI = 4
   const mosso = (x, y) => { const k = Math.max(0, y) / alto; return [0.028 * k * k, 0, 0.075 * k ** 1.5, 0.1] }, vento = { vento: mosso }
   // l'asse, misurato in metri dal piede sinistro al destro: gamba, gomito, traversa, gomito, gamba
@@ -101,7 +101,7 @@ export function* arcoGonfiabile(B, { mezzo = 5, alto = 5.5, colore = '#b3221c', 
     }
     // tiranti: dalla toppa sul gomito ai picchetti, col fiocco arancione e il tenditore
     for (const f of [-1, 1]) {
-      const tg = l < 0 ? (t1 + t2) / 2 + 0.2 : (t3 + t4) / 2 - 0.2, ag = f < 0 ? 0.35 : PI - 0.35, a = S(tg, ag, 0.03), px = l * (mezzo + 1.9), pz = f * 2.5, b = [px, su(px, pz) + 0.12, pz], p = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 0.06 * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]
+      const tg = l < 0 ? (t1 + t2) / 2 + 0.2 : (t3 + t4) / 2 - 0.2, ag = f < 0 ? 0.35 : PI - 0.35, a = S(tg, ag, 0.03), [px, pz] = l > 0 && f > 0 && picchetto ? picchetto : [l * (mezzo + 1.9), f * 2.5], b = [px, su(px, pz) + 0.12, pz], p = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 0.06 * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]
       if (G > 1) { toppa(tg, ag, 0.12, '#22252a'); toppa(tg, ag, 0.05, '#30343a', 0.011); B.con('#c3c8cc', 'zinco', 0, vento).anello(0.026, 0.0045, a, [0, f * 0.6, 0], 16, 6) }
       B.con('#d8d6cc', 'corda', 0.1, { vento: (x, y) => { const k = Math.max(0, y - b[1]) / (a[1] - b[1]), m = mosso(0, a[1]); return [m[0] * k, 0.03 * k * (1 - k), m[2] * k, 0.1] } }).tubo(Array.from({ length: 9 }, (_, i) => p(i / 8)), 0.006, 6)
       B.con('#8b9297', 'zinco', 0.3).tubo([[px + l * 0.06, b[1] + 0.12, pz + f * 0.05], [px - l * 0.12, b[1] - 0.4, pz - f * 0.1]], 0.014, 8); if (G > 1) B.con('#c2551a', 'gomma', 0.3).tubo([[px + l * 0.052, b[1] + 0.09, pz + f * 0.043], [px + l * 0.064, b[1] + 0.135, pz + f * 0.053]], 0.021, 10); B.cumulo(px, pz, 0.24, 0.05, 0.03)
@@ -401,11 +401,11 @@ export function* partenzaIntera(B, { mezzo, nome, discesa }) {
   for (const l of [-1, 1]) { const px = l * (mezzo + 4.4), y = B.suolo(px, -6); B.con('#b4babf', 'zinco', 0.2).tubo([[px, y - 0.3, -6], [px, y + 2.2, -6]], 0.022, 8); B.cumulo(px, -6, 0.3, 0.07, 0.03); bandierine(B, [px, y + 2.15, -6], [l * (mezzo + 1), B.suolo(l * (mezzo + 1), -11) + 1.9, -11]); yield }
 }
 export function* arrivoIntero(B, { mezzo, discesa }) {
-  if (discesa) yield* traliccio(B, { mezzo, colore: '#1c3f78', testo: 'ARRIVO', sotto: 'ZIEL · FINISH', scacchi: true }); else yield* arcoGonfiabile(B, { mezzo, colore: '#1c3f78', testo: 'ARRIVO · ZIEL', scacchi: true, lato: 'ARRIVO' }); yield
+  if (discesa) yield* traliccio(B, { mezzo, colore: '#1c3f78', testo: 'ARRIVO', sotto: 'ZIEL · FINISH', scacchi: true }); else yield* arcoGonfiabile(B, { mezzo, colore: '#1c3f78', testo: 'ARRIVO · ZIEL', scacchi: true, lato: 'ARRIVO', picchetto: [mezzo + 2.35, 0.75] }); yield
   const V = [stampaVela('ARRIVO', '#1c3f78', '#d9a21c'), velaMarca('scivolino')]
   for (const l of [-1, 1]) { bandiera(B, [l * (mezzo + 1.5), -1.4], { alto: 4.6, verso: l, zona: V[0] }); fotocellula(B, l * (mezzo - 0.75), 0.75, l); yield }
   yield* tabellone(B, -(mezzo + 3.6), 3.2, 0.38); yield* podio(B, mezzo + 4.4, 9.5, -1.15)
-  const m = mezzo; yield* materassi(B, [[-m - 1.2, 4.6], [-m - 2.6, 9], [-m - 2.4, 16]], undefined, 1); yield* materassi(B, [[m + 1.6, 1.5], [m + 2.6, 4.2], [m + 2.5, 6.6]], undefined, -1)
+  const m = mezzo; yield* materassi(B, [[-m - 1.2, 4.6], [-m - 2.6, 9], [-m - 2.4, 16]], undefined, 1); yield* materassi(B, [[m + 1.6, 1.5], [m + 2.6, 4.2], [m + 2.5, 6.6]], undefined, -1) // il picchetto di destra sta a monte dei cuscini: il tirante non li attraversa
   yield* transenne(B, [[-m - 2.2, 17.4], [-m + 0.2, 23], [-m + 4, 25.5]]); yield* transenne(B, [[m + 2.6, 13.5], [m + 1.4, 20], [m - 2, 25]])
 }
 /** Per il banco di prova: nome → composizione. */
