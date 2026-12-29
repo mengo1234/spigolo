@@ -100,7 +100,13 @@ export function manicaSagoma(J,C,i,lod,tab) {
     const limite = t>=inizio && t<=uscita ? .60*raggio/Math.max(.001,dentro) : Infinity
     // La stoffa si raccoglie sui lati della piega interna quando il braccio si chiude.
     const piegato = flessione*dentro
-    const grinza = q.risvolto*(.45+.55*dentro) + piegato*((t===.47 || t===.58 ? .003 : 0) - .012*q.teso*dentro)
+    // Lungo la piega il tessuto scorre verso il polso da una parte
+    // e verso il bicipite dall'altra. Il dorso del gomito resta teso.
+    const trasversale = lato*(q.a*Math.sin(a)-q.b*Math.cos(a))
+    const inclinazione = trasversale * (C.piuma ? .003 : .005)
+    const cresta = t===.47 ? .003 + inclinazione :
+      t===.58 ? .003 - inclinazione : t===.66 ? .35*inclinazione : 0
+    const grinza = q.risvolto*(.45+.55*dentro) + piegato*(cresta - .012*q.teso*dentro)
     const calotta = t>0 && t<.40 ? Math.max(0, q.sx*Math.cos(a) + q.sz*Math.sin(a)) : 0
     const spessore = Math.min(.036,calotta*compenso)*sat((.40-t)/.22)
     const bordo = t===1 && lod===2 ? .93 : 1
