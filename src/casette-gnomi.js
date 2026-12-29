@@ -137,8 +137,8 @@ function ceppo(B, C, l) {
   for (let i = 0; i < 7; i++) {
     B.angolo = .75 + i * (TAU - 1.5) / 6 + .055 * sin(i + C.seme)
     B.asta([0, .48, .78], [.09, -.29, 1.57], .24, 0x63402b, l ? 9 : 5, .127)
-    if (l) B.asta([0, .46, .92], [.09, -.14, 1.56], .12, NEVE, 7, .07)
-    B.sfera(.015, .034, 1.34, .27, .16, .31, NEVE, l ? 9 : 5)
+    if (l) B.asta([0, .46, .92], [.09, -.14, 1.56], .12, NEVE, 10, .07)
+    neveSpalata(B, .015, -.04, 1.34, .26, .23, .29, C.seme + i * 2.7, l, [6, 10, 14][l])
   }
   B.angolo = 0
 }
@@ -237,6 +237,32 @@ function riparo(B, C, l) {
   B.tavola([[-.041, 1.174], [.041, 1.174], [.064, 1.292], [-.064, 1.292]], 1.18, .22, C.vena, .007)
 }
 
+// Un gradino di tavole di larice consumate: il piano prende il cielo, quindi è la parte chiara. Fra una tavola e l'altra c'è la fessura.
+function gradino(B, z, y, w, h, d, seme, l) {
+  const n = l ? 3 : 1, su = y + h / 2, legni = [0xc9a077, 0xb88d63, 0xd2ab82]
+  B.asse(0, y - .006, z, w - .02, h - .012, d - .012, 0x7d5233)
+  for (let j = 0; j < n; j++) {
+    const a = z - d + d * j / n + (j ? .007 : 0), b = z - d + d * (j + 1) / n, g = l > 1 ? .007 : 0, x = w / 2 - .012 * Math.abs(sin(seme + j * 2)), t = legni[(j + Math.floor(seme)) % 3]
+    B.faccia([[-x, su, b - g], [x, su, b - g], [x, su, a + g], [-x, su, a + g]], t, 1.12)
+    if (g) { B.faccia([[-x, su - g, b], [x, su - g, b], [x, su, b - g], [-x, su, b - g]], t, .9); B.faccia([[-x, su, a + g], [x, su, a + g], [x, su - g, a], [-x, su - g, a]], t, .6) }
+    B.faccia([[-x, su - .034, b], [x, su - .034, b], [x, su - g, b], [-x, su - g, b]], t, .72)
+    for (const s of [-1, 1]) B.faccia(s > 0 ? [[x, su - .034, b], [x, su - .034, a], [x, su, a + g], [x, su, b - g]] : [[-x, su - .034, a], [-x, su - .034, b], [-x, su, b - g], [-x, su, a + g]], t, .6)
+    if (l > 1) for (let k = 0; k < 3; k++) { // la vena
+      const u = -x + .1 + (2 * x - .4) * ((sin(seme * 3 + j * 5 + k * 2.4) + 1) / 2), v = a + (b - a) * (.25 + .22 * k), L = .14 + .12 * ((cos(seme + k * 7 + j) + 1) / 2)
+      B.faccia([[u, su + .0012, v + .003], [u + L, su + .0012, v + .002], [u + L, su + .0012, v - .002], [u, su + .0012, v - .003]], 0x8a6243)
+    }
+  }
+}
+
+// Neve buttata con la pala: bassa, larga, mai tonda. L'orlo finisce sotto il manto.
+function neveSpalata(B, x, y, z, rx, ry, rz, seme, l, n = [8, 14, 22][l]) {
+  const gobbe = (a) => 1 + .16 * sin(2 * a + seme) + .11 * sin(3 * a - seme * 1.7) + .06 * cos(5 * a + seme * 2.3)
+  B.tornio(n, [[1.06, -.35, OMBRA, .95], [1, .06, 0xe6eefa], [.86, .36, NEVE], [.64, .66, NEVE], [.36, .90, NEVE], [0, .98, NEVE]].filter((_, j) => l || j % 2 || !j), (a, r, h) => {
+    const k = r * gobbe(a), alto = h * (1 + .18 * r * sin(3 * a + seme * 3) + .12 * r * cos(4 * a - seme))
+    return [x + rx * k * sin(a), y + ry * alto, z + rz * k * cos(a)]
+  })
+}
+
 function porticina(B, i, C, l) {
   riparo(B, C, l)
   const n = [8, 12, 20][l]
@@ -282,9 +308,18 @@ function porticina(B, i, C, l) {
   B.asta([.224, .492, .896], [.224, .492, .95], .022, ORO)
   B.sfera(.224, .492, .958, .043, .043, .034, ORO, l ? 10 : 6)
   // Una soglia e un secondo gradino, con le estremità che entrano nella neve.
-  B.asse(0, .017, 1.243, .997, .14, .49, 0x875838, .009)
-  B.asse(0, -.024, 1.471, 1.043, .135, .245, 0x704526, .009)
-  if (l) for (const s of [-1, 1]) B.sfera(.444 * s, .082, 1.19, .134, .052, .192, NEVE)
+  gradino(B, 1.243, .017, .997, .14, .49, C.seme, l)
+  gradino(B, 1.471, -.024, 1.043, .135, .245, C.seme + 3, l)
+  // la neve spalata da una parte e dall'altra, che si mangia le teste dei gradini, e quella portata dalle scarpe
+  for (const s of [-1, 1]) {
+    neveSpalata(B, .56 * s, -.05, 1.27, .17, .17, .30, C.seme + s, l)
+    neveSpalata(B, .59 * s, -.07, 1.46, .18, .13, .19, C.seme + s * 4.1, l)
+  }
+  if (l) {
+    neveSpalata(B, -.27, .074, 1.17, .17, .024, .055, C.seme + 8, l)
+    neveSpalata(B, .33, .030, 1.54, .16, .026, .07, C.seme + 11, l)
+    neveSpalata(B, -.36, .030, 1.55, .13, .022, .06, C.seme + 15, l)
+  }
 }
 
 function fungo(B, C, l) {
@@ -382,7 +417,7 @@ function mestiere(B, i, l) {
       for (const h of [.3, .508]) B.asse(x - .154 * h, h, punto(0, h)[2] + .029, .081, .045, .038, FERRO)
     }
   }
-  B.sfera(-.84, .023, 1.17, .441, .104, .337, NEVE, l ? 11 : 6)
+  neveSpalata(B, -.84, -.02, 1.08, .36, .15, .30, i * 2.1 + 5, l)
 }
 const CILIEGIO = 0xb74520
 
