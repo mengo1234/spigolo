@@ -60,7 +60,7 @@ export class CaricoRami {
     this.ultimo = this.t; this.cade(s, t, k, via, spinta, dx, dz); return via
   }
   cade(s, t, k, via, spinta, dx, dz) {
-    const F = this.fx, sp = this.B.M.spruzzi, u0 = ALTEZZE[t], g = s.giro, picc = s.h < PIEGHEVOLE, R0 = picc ? 0.33 : s.tipo === 3 ? 0.12 : s.tipo === 4 ? 0.26 : 0.215, nudo = s.tipo === 3 ? 0.35 : 1
+    const F = this.fx, sp = this.B.M.spruzzi, u0 = ALTEZZE[t], g = s.giro, picc = s.h < PIEGHEVOLE, R0 = picc ? 0.33 : s.tipo === 3 ? 0.12 : s.tipo === 4 ? 0.26 : s.tipo === 5 ? 0.30 : 0.215, nudo = s.tipo === 3 || s.tipo === 5 ? 0.35 : 1
     const dove = (f) => { const a = ((k + Math.random()) / SPICCHI) * 6.2832 - g, u = u0 + tra(-0.13, 0.13), r = Math.max(0.15, R0 * (1 - u) * s.h * f); return [s.x + Math.cos(a) * r, s.y + 0.2 + s.h * u, s.z + Math.sin(a) * r, Math.cos(a), Math.sin(a)] }
     const massa = via * s.h * (1 - 0.55 * u0) * nudo // quanta neve, in numero di blocchi
     if (F?.zolle) for (let n = Math.floor(massa * 0.62 * this.peso + Math.random()); n > 0; n--) { const [x, y, z, c, w] = dove(tra(0.6, 1.2)), r = (picc ? tra(0.03, 0.09) : tra(0.06, 0.14) + 0.24 * Math.random() ** 3 * Math.min(1, via * 2)) /* zolle e, ogni tanto, una lastra intera */; F.zolle.lancia(x, y, z, dx * spinta * 0.25 + c * tra(0, 0.7), tra(-0.6, 0.3), dz * spinta * 0.25 + w * tra(0, 0.7), r, 16) }
@@ -136,7 +136,7 @@ export class CaricoRami {
       const tipo = b[o + 16], h = b[o + 5]; if (tipo === T + 4 && dx * dx + dz * dz < 0.3) this.B.schiaccia(x, z, 0.55); if (tipo > T + 1 || b[o + 13] < -9e3) continue
       if (tipo <= T) { const a = qui[quanti] ??= {}; quanti++; a.x = b[o + 17]; a.z = b[o + 18]; a.y = b[o + 13]; a.h = h; a.o = o } // i tronchi a portata, per src/urti.js
       const su = (y + 0.9 - b[o + 13]) / h; if (su > 1.02 || su < -0.5) continue
-      const R = tipo === T ? h * 0.36 * (1 - 0.7 * su) + 0.25 : tipo === T + 1 ? h * 0.34 + 0.3 : tipo === 3 ? h * 0.10 : Math.min(3.2, h * 0.225 * (1 - su) + 0.2), d = Math.hypot(dx, dz); if (d > R || (d > 0.5 && y + 1.6 - b[o + 13] < nudo(b[o + 22]) * 0.75)) continue // sotto le chiome alte si passa e basta
+      const R = tipo === T ? h * 0.36 * (1 - 0.7 * su) + 0.25 : tipo === T + 1 ? h * 0.34 + 0.3 : tipo === 3 ? h * 0.10 : tipo === 5 ? h * 0.06 : Math.min(3.2, h * 0.225 * (1 - su) + 0.2), d = Math.hypot(dx, dz); if (d > R || (d > 0.5 && y + 1.6 - b[o + 13] < nudo(b[o + 22]) * 0.75)) continue // sotto le chiome alte si passa e basta
       const k = this.chiave(b[o + 17], b[o + 18]), da = this.dentro.get(k); ora.set(k, (da ?? 0) + dt); if (v < 0.8) continue
       if (tipo === T + 1) { if (da === undefined) { vivo.manda('frasca', { x: b[o + 17], z: b[o + 18], forza: 0.3 }); U.uScosse.value[this.n++ % 8].set(b[o + 17], b[o + 18], t, 0.4) } continue }
       const s = this.scheda(o); if (s.rotto) continue; const f = 1 - d / R; this.sfiora(s, x, y, z, v, 0.25 + 0.75 * f, Math.min(1.2, passo))
