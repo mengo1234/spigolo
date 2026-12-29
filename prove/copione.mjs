@@ -24,7 +24,7 @@ for (const quale of quali.length ? quali : ['stubn', 'saxner', 'paese', 'sentier
       const T = G.map(([a, b]) => Array.from({ length: D }, (_, k) => H[Math.round(a + (b - a) * k / (D - 1))].slice(m, m + 3))); R.gesti += G.length
       for (let i = 0; i < G.length; i++) { s.via.push(G[i][0]); if (T.slice(0, i).some((q, j) => Math.abs((G[i][1] - G[i][0]) / (G[j][1] - G[j][0]) - 1) < .25 && q.every((x, k) => x && T[i][k] && Math.hypot(x[0] - T[i][k][0], x[1] - T[i][k][1], x[2] - T[i][k][2]) < .04))) { R.uguali++; const k = s.p.d.ruolo ?? s.p.d.fa + (s.p.d.fa2 ? ':' + s.p.d.fa2 : ''); R.chi ??= {}; R.chi[k] = (R.chi[k] ?? 0) + 1 }
         if (i && G[i][0] - G[i - 1][1] < 120) { R.passa++; const h = H[G[i][0]]; if (Math.hypot(h[m] - casa[0], h[m + 1] - casa[1], h[m + 2] - casa[2]) < .06) R.neutra++ }
-        for (const e of G[i]) { let x = 0; for (let j = Math.max(2, e - 15); j < Math.min(N, e + 15); j++) { const a = H[j], b = H[j - 1], c = H[j - 2]; if (a && b && c) x = Math.max(x, Math.hypot(a[m] - 2 * b[m] + c[m], a[m + 1] - 2 * b[m + 1] + c[m + 1], a[m + 2] - 2 * b[m + 2] + c[m + 2]) / dt / dt) } R.giunture.push(x) } }
+        for (const e of G[i]) { let x = 0; for (let j = Math.max(2, e - 15); j < Math.min(N, e + 15); j++) { const a = H[j], b = H[j - 1], c = H[j - 2]; if (a && b && c) x = Math.max(x, Math.hypot(a[m] - 2 * b[m] + c[m], a[m + 1] - 2 * b[m + 1] + c[m + 1], a[m + 2] - 2 * b[m + 2] + c[m + 2]) / dt / dt) } R.giunture.push(x); if (process.env.DIMMI && x > 60) console.log('   strappo', quale, s.p.d.ruolo ?? s.p.d.fa, s.p.seme, (e * dt).toFixed(1), x.toFixed(0), m ? 'dx' : 'sx') } }
     }
     s.via.sort((a, b) => a - b); const c = s.c
     // voltarsi: quando si muove la testa e quando i piedi

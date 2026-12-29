@@ -56,11 +56,11 @@ export class Corpo {
     // Tutti i campi nascono qui, nello stesso ordine: i corpi hanno la stessa forma per il motore di JavaScript, e leggerli costa meno (prima c'erano diciassette forme in una festa).
     this.punte = this.va = this.vaS = this.inGin = this.tempo = this.alza = this.riparo = this.posato = this.quotaBallo = this.pianoParla = this.staccoParla = this.wGiro = 0; this.fermi = this.gambeBallo = false
     this.gom = this.pol = this.carico = this.seduta = this.cala = this.cade = this.leva = this.calzata = this.fiacca = this.giroPrima = this.qu = this.ultimoBallo = this.ub = this.inBallo = this.giroVoluto = this.tc = this.fase = this.eraPanca = this.sorso = this.primaDelGesto = this.parlava = this.fermata = this.ultimoServizio = this.fumo = undefined
-    this.vq = 0; this.ingombro = false; this.guida = 0; this.peso = 0; this.pesoVuole = 0; this.mani = [[0,0,0,0],[0,0,0,0]]; this.piedi = [0, 1].map((i) => ({ s: i ? -1 : 1, x: 0, y: 0, z: 0, g: 0, x0: 0, y0: 0, z0: 0, g0: 0, x1: 0, y1: 0, z1: 0, g1: 0, t: 1, T: 1, su: 0, punta: 0, vp: 0, gx: undefined, gz: undefined })); this.turno = 0; this.suolo = null; this.aria = 0; this.fretta = 1; this.riposo()
+    this.vq = 0; this.ingombro = false; this.haPosa = false; this.guida = 0; this.peso = 0; this.pesoVuole = 0; this.mani = [[0,0,0,0,0],[0,0,0,0,0]]; this.piedi = [0, 1].map((i) => ({ s: i ? -1 : 1, x: 0, y: 0, z: 0, g: 0, x0: 0, y0: 0, z0: 0, g0: 0, x1: 0, y1: 0, z1: 0, g1: 0, t: 1, T: 1, su: 0, punta: 0, vp: 0, gx: undefined, gz: undefined })); this.turno = 0; this.suolo = null; this.aria = 0; this.fretta = 1; this.riposo()
   }
   /** Il punto di partenza di ogni azione: in piedi, rilassati, braccia lungo i fianchi, il respiro. */
   riposo() {
-    const T = this.T; if (FERMO) T.set(FERMO); else { T.fill(0); for (const [o, s] of [[B.L, 1], [B.R, -1]]) { T[o] = s * .262; T[o + 1] = .905; T[o + 2] = .06; T[o + 3] = s * .35; T[o + 4] = -.25; T[o + 5] = -1; T[o + 6] = s * .04; T[o + 7] = -1; T[o + 8] = .22; T[o + 9] = -s; T[o + 10] = 0; T[o + 11] = -.15; T[o + 12] = .32; T[o + 13] = .25 } FERMO = T.slice() }
+    const T = this.T; this.haPosa = true; if (FERMO) T.set(FERMO); else { T.fill(0); for (const [o, s] of [[B.L, 1], [B.R, -1]]) { T[o] = s * .262; T[o + 1] = .905; T[o + 2] = .06; T[o + 3] = s * .35; T[o + 4] = -.25; T[o + 5] = -1; T[o + 6] = s * .04; T[o + 7] = -1; T[o + 8] = .22; T[o + 9] = -s; T[o + 10] = 0; T[o + 11] = -.15; T[o + 12] = .32; T[o + 13] = .25 } FERMO = T.slice() }
     T[B.ginocchia] = .005; T[B.largo] = this.apre ??= .012 + .018 * caso(this.seme * 4.4); T[B.aperti] = 12; T[B.sorriso] = .15; this.siede = 0; this.presto = 0; this.ginocchio = 0; this.protegge = false; this.suPanca = false; this.panca = null; this.avanti = .42; this.piediSu = 0
   }
   mano(l, x, y, z, m = 0) { const o = l ? B.R : B.L; this.T[o] = x; this.T[o + 1] = y; this.T[o + 2] = z; this.T[l ? B.mR : B.mL] = m }
@@ -83,8 +83,6 @@ export class Corpo {
     }
     let tardi = false; if (mosso) { for (let i = 0; i < 2; i++) { const f = this.piedi[i], o = this.piedi[1 - i]; if (v > .8 && f.t >= 1 && o.t > .55 && o.t < 1) { const h = this.casa(i, H, 0), indietro = ((h.x - f.x) * this.vx + (h.z - f.z) * this.vz) / (this.k * v); if (indietro > .36 && o.t > lerp(.94, .55, liscio(.40, .50, indietro) * liscio(.15, .5, (this.moto.ax * this.vx + this.moto.az * this.vz) / v))) tardi = true } /* solo chi accelera ha fretta: a passo normale l'altro deve essere quasi giù: se no per un attimo volano tutti e due */ } if (!tardi) return } // chi accelera dopo una sosta non aspetta l'altro piede: con la gamba tutta indietro si accucciava di mezzo metro
     let peggio = 0, chi = -1; for (let i = 0; i < 2; i++) { const f = this.piedi[i], h = this.casa(i, H, 0); if (f.t < 1) continue; const d = Math.hypot(f.x - h.x, f.z - h.z) + abs(gira(f.g - h.g)) * .13 - (v > .2 && i !== this.turno ? .35 : 0), q = d + (i === this.turno ? .03 : 0); if (q > peggio) { peggio = q; chi = i } }
-    // chi sta per partire carica prima il piede che resta: il bacino ci va sopra e l'altro si libera
-    if (this.calmo && v > .02 && v < .75 && a.t >= 1 && b.t >= 1) { const i = this.turno; this.pesoVuole = (i ? 1 : -1) * -.05 * liscio(.004, .04, Math.hypot(this.casa(i, H, 0).x - this.piedi[i].x, H.z - this.piedi[i].z)) }
     if (chi >= 0 && peggio > (v > .2 ? .07 : .10)) {
       const scarpe = this.va ? this.calzata : null
       // chi sta accelerando mette il piede più avanti e più in fretta: dove sarà, non dov'è
@@ -98,6 +96,8 @@ export class Corpo {
   caviglia(i) {
     const f = this.piedi[i], o = this.piedi[1 - i], v = Math.hypot(this.vx, this.vz), giu = appoggio(v), u = f.t < 1 ? giu + (1 - giu) * f.t : o.t < 1 ? lerp(Math.min(giu, Math.max(0, giu - .5 + (1 - giu) * o.t)), giu * Math.min(1, o.t / .45), liscio(1.5, 2.4, v)) : 0; return passo(this.s, v, i ? u + .5 : u)[24 + i] * .82
   }
+  /** Prima di partire si carica il piede che resta, un terzo di secondo a piedi fermi: poi l'altro è libero e fa il primo passo. Rende true quando si può andare. da = secondi da quando si vuole partire. */
+  carica(da) { const i = this.turno, T = .22 + .16 * caso(this.seme * 5.3); if (da < T + .25) this.pesoVuole = (i ? 1 : -1) * .032 * this.k; return da >= T }
   /** La quota va dietro al terreno (y) col peso di un corpo: su un gradino prende velocità e la perde, non parte già lanciata. max in m/s. */
   sale(y, dt, max = 1.5) { const d = y - this.y, w = Math.max(-max, Math.min(max, d * 9)) - this.vq, a = 14 * dt; if (dt > 0) this.y += (this.vq += Math.max(-a, Math.min(a, w))) * dt }
   /** Il peso: chi parte, frena o gira si inclina, e busto, testa e braccia arrivano dopo il bacino. Riempie O, che si somma ai bersagli. */
@@ -106,7 +106,7 @@ export class Corpo {
     const q = 1 - Math.exp(-dt * 9), lx = vx * c - vz * s, lz = vx * s + vz * c, ax = Math.max(-7, Math.min(7, (lx - m.vx) / dt)), az = Math.max(-7, Math.min(7, (lz - m.vz) / dt)); m.vx = lx; m.vz = lz; m.ax += (ax - m.ax) * q; m.az += (az - m.az) * q; m.w += (Math.max(-6, Math.min(6, w)) - m.w) * q
     O[B.sx] = 3.4 * m.az; O[B.brx] = 1.2 * m.az; O[B.tx] = -2.2 * m.az; O[B.sz] = -3 * m.ax - 1.6 * m.w * lz; O[B.tz] = 1.6 * m.ax; O[B.sy] = -5 * m.w; O[B.ty] = 11 * m.w
     if (abs(this.guida) > 2 && this.calmo) { const g = this.guida, t = this.T[B.ty], a = Math.max(-66, Math.min(66, t + g * .72)) - t; if (a * g > 0) { O[B.ty] += a; O[B.gx] += Math.max(-16, Math.min(16, g * .3)); O[B.sy] += g * .14 } } // gli occhi e la testa ci arrivano prima, il busto dopo, i piedi per ultimi
-    if (this.pesoVuole || abs(this.peso) > .001) { this.peso += (this.pesoVuole - this.peso) * (1 - Math.exp(-dt * 11)); O[B.bx] += this.peso; O[B.brz] += this.peso * 45; this.pesoVuole = 0 }
+    if (this.pesoVuole || abs(this.peso) > .001) { this.peso += (this.pesoVuole - this.peso) * (1 - Math.exp(-dt * 11)); O[B.bx] += this.peso; this.pesoVuole = 0 }
     for (const [o, k] of [[B.L, B.mL], [B.R, B.mR]]) { const z = 1 - X[k], g = -.09 * m.w; O[o] = z * (-.012 * m.ax + X[o + 2] * g); O[o + 1] = z * .004 * abs(m.az); O[o + 2] = z * (-.014 * m.az - X[o] * g) }
   }
   /** Nessuno si volta di colpo. Chi comanda chiede un verso e spesso ci va in proporzione a quanto manca: mezzo giro partiva a mille gradi al secondo.
@@ -178,6 +178,9 @@ export class Corpo {
         const s = (i ? I.R_UpperArm : I.L_UpperArm) * 3, sx = P.P[s], sy = P.P[s + 1], sz = P.P[s + 2], e = this.mani[i]
         if (e[3] && this.calmo && !this.nuovo && !this.cade && !this.leva) { const ax = e[0] - sx, ay = e[1] - sy, az = e[2] - sz, ux = x - e[0], uy = y - e[1], uz = z - e[2], q = Math.sqrt(ux * ux + uy * uy + uz * uz), max = 9 * dt * Math.max(.09, Math.sqrt(ax * ax + ay * ay + az * az)); if (q > max) { const f = max / q; x = e[0] + ux * f; y = e[1] + uy * f; z = e[2] + uz * f } }
         const dx = x - sx, dy = y - sy, r2 = dx * dx + dy * dy; if (r2 < .04 && this.calmo) { const manca = .19 + sz - z; if (manca > 0) z += manca * liscio(.20, .07, Math.sqrt(r2)) }
+        if (this.calmo) { // da dietro la schiena al davanti si gira attorno al fianco: in linea retta la mano entrava nella pancia, e ne usciva di colpo venti centimetri più in là
+          const sp = I.Spine2 * 3, v = i ? -1 : 1, h = y - P.P[sp + 1], w = z - P.davantiA(y), giro = .225 * liscio(-.38, -.27, w) * (1 - liscio(-.24, -.14, w)) * liscio(-.50, -.42, h) * (1 - liscio(.10, .18, h)), fuori = (x - P.P[sp]) * v, manca = Math.max(0, giro - fuori); e[4] += (manca - e[4]) * (this.nuovo ? 1 : 1 - Math.exp(-dt * (manca > e[4] ? 34 : 6))); if (e[4] > .001) x += v * e[4] // le braccia conserte e chi tiene qualcosa davanti non c'entrano
+        }
         e[0] = x; e[1] = y; e[2] = z; e[3] = 1
       }
       this.gomitoLiscio(i, dt, x, y, z, X[o + 3], X[o + 4], X[o + 5]); P.mano(l, x, y, z, VV[0], VV[1], VV[2]); P.palmo(l, X[o + 6], X[o + 7], X[o + 8], X[o + 9], X[o + 10], X[o + 11]); this.polsoLiscio(i, dt) }

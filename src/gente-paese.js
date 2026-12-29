@@ -110,7 +110,7 @@ export class GentePaese {
   }
   avanti(p) { const m = p.m; m.via = m.vuole = null; m.f = 0; m.n = (m.n ?? -1) + 1; if (!m.piano || m.n >= m.piano.length) { const su = m.piano?.at(-1), P = this.piano(p); m.piano = su?.k === 'scala' && su.su && P[0].da !== 'scala' ? [{ k: 'assente', da: 'scala', t: fra(12, 45) }, { k: 'scala', su: false }, ...P] : P; m.n = 0 } } // chi è salito alla cabinovia ne riscende: prima ripartiva da lassù attraversando la rampa
   recita(p, dt, eng) {
-    const c = p.corpo, m = p.m, d = p.d; m.f = (m.f ?? 0) + dt
+    const c = p.corpo, m = p.m, d = p.d; m.f = (m.f ?? 0) + dt; c.haPosa = false
     if (!m.entrato) { m.entrato = m.attende = true; return this.sparisce(p) } // ventidue persone vestite nello stesso fotogramma si sentono: entrano una alla volta
     if (d.capo === undefined && m.piano && this.sgombera(p,dt)) {
       d.x=c.x; d.z=c.z; d.y=c.y; d.giro=c.giro
@@ -127,7 +127,7 @@ export class GentePaese {
     if (p.rif.stato === 'festa') this.discosta(p, dt)
     if (d.cose.length && !d.sci) { if (p.rif.stato === 'festa' && !(m.piano && DA_SE.includes(m.piano[m.n]?.k) && !(m.occhi?.ora > 0))) porta(p, eng, dt); riponi(p, eng) }
     if (p.rif.stato === 'festa') { d.x = c.x; d.z = c.z; d.y = c.y; d.giro = c.giro } // dopo uno spavento torna dov'era
-    if (d.sci) this.sci(p, eng, dt)
+    if (d.sci) { if (!c.haPosa && !c.siede && p.rif.stato === 'festa') AZIONI.sta(c, p.t, m.posa ?? VUOTO) /* finita una cosa, prima della prossima: senza una posa la presa si sommava a quella di prima */; this.sci(p, eng, dt) }
   }
   /** Nessuno dentro un altro: chi è troppo vicino fa mezzo passo di lato. Attorno a una storia si lascia più largo. Chi lavora, chi è in fila e chi è in una storia tiene il suo posto. */
   discosta(p, dt) {
@@ -209,7 +209,8 @@ export class GentePaese {
     let spinta = 0, freno = 1; const altri = (a, b, r, muove) => { const ex = a - c.x, ez = b - c.z, l = Math.hypot(ex, ez), av = (ex * dx + ez * dz) / (l || 1); if (l < r && av > 0.2) { const lato = ex * dz - ez * dx; spinta += (Math.abs(lato) < 0.05 ? -1 : -Math.sign(lato)) * (1 - l / r); if (l < 0.75 && av > 0.75) freno = Math.min(freno, muove ? 0.45 : 0.25) } }
     altri(E.x, E.z, 1.7, false); { const L = this.giornata?.lavagna; if (L?.fuori && !(ultimo && d < 1.2)) altri(L.x, L.z, 1.5, true) } for (const q of p.gruppo.gente) if (q !== p && q.rif.stato !== 'via' && q.d.capo !== p.gruppo.gente.indexOf(p)) altri(q.corpo.x, q.corpo.z, 1.3, true)
     const eroe = Math.hypot(E.x - c.x, E.z - c.z) < 0.7; const vuole = fermo ? 0 : v * (su ? 1.15 : 1) * freno * (ultimo ? Math.min(1, 0.25 + d) : 1) * (eroe ? 0.3 : 1) * volto(c, dx, dz)
-    m.v = (m.v ?? 0) + (vuole - (m.v ?? 0)) * Math.min(1, dt * (vuole > (m.v ?? 0) ? 2.4 : 4.5)); m.fermoDa = m.v < 0.12 && !fermo ? (m.fermoDa ?? 0) + dt : 0
+    if ((m.v ?? 0) < 0.03 && vuole > 0.1) { m.parte = (m.parte ?? 0) + dt } else if (m.v > 0.5 || vuole < 0.05) m.parte = 0; const pronto = !(m.parte > 0) || c.carica(m.parte) || m.v > 0.03; if (pronto && m.parte > 0 && m.v > 0.03) { m.parte += dt; c.carica(m.parte) }
+    m.v = !pronto ? 0 : (m.v ?? 0) + (vuole - (m.v ?? 0)) * Math.min(1, dt * (vuole > (m.v ?? 0) ? 2.4 : 4.5)); m.fermoDa = m.v < 0.12 && !fermo ? (m.fermoDa ?? 0) + dt : 0
     m.lato_ = (m.lato_ ?? 0) + (Math.max(-0.9, Math.min(0.9, spinta)) - (m.lato_ ?? 0)) * Math.min(1, dt * 3.5); const l = Math.abs(m.lato_) < 0.01 ? 0 : m.lato_ /* ci si scosta e si rientra piano: da un fotogramma all'altro faceva zigzag */, ux = dx - dz * -l, uz = dz + dx * -l, n = Math.hypot(ux, uz) || 1, nx = c.x + ux / n * m.v * dt, nz = c.z + uz / n * m.v * dt
     const muro = l && this.P.tipo(nx + this.ox, nz + this.oz) === 0; vira(m, (muro ? dx : ux / n) * m.v, (muro ? dz : uz / n) * m.v, dt); c.vx = m.mx; c.vz = m.mz; c.x += c.vx * dt; c.z += c.vz * dt; const y = c.suolo(c.x, c.z); c.sale(y, dt)
     if (m.v > 0.08 || vuole > 0.02) c.giro += gira(Math.atan2(ux, uz) - c.giro) * Math.min(1, dt * 6); if (m.v <= 0.08) c.vx = c.vz = 0

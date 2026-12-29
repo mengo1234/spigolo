@@ -162,7 +162,7 @@ export function rifinisci(p, dt) {
 // Il copione (gente-paese.js, giornata.js, gente-sentieri.js) dice dove andare e che cosa fare; qui si aggiunge quello che ci mette la persona: il passaggio da una posa all'altra,
 // le mani di chi aspetta, le chiacchiere di chi va insieme. Si chiama dopo il copione e prima delle molle (persone.js); prepara anche la voce e le mani del quadro dopo.
 const MURO = { rif: { stato: 'festa' }, saluta: 0, mente: null, corpo: null } // l'altra metà di un discorso con chi non è una persona del gioco (il vetro della biglietteria)
-const SALTO = [B.L, B.L + 1, B.L + 2, B.R, B.R + 1, B.R + 2], PIEGHE = [B.sx, B.sy, B.sz, B.tx, B.tz], RIPOSO = .10
+const SALTO = [B.L, B.L + 1, B.L + 2, B.R, B.R + 1, B.R + 2] /* metri */, PIEGHE = [B.sx, B.sy, B.sz, B.tx, B.tz], RIPOSO = .10
 const nuovoDiscorso = (seme) => ({ gente: [], chi: null, prima: null, fino: 0, da: 0, rideDa: -99, n: 0, seme })
 /** Con chi sta parlando: chi lo accompagna in paese, la sua comitiva sul sentiero, chi sta dietro al vetro. */
 function compagnia(p, M, c, t) {
@@ -182,7 +182,7 @@ export function strada(p, t, dt) {
   c.calmo = true
   // il copione ha cambiato posa di colpo: ci si passa come fa un corpo
   const R = M.grezza, q = Math.max(1, dt * 60), va = Math.hypot(c.vx, c.vz); let salta = 0
-  for (const i of SALTO) salta = Math.max(salta, Math.abs(T[i] - R[i]) / (.075 * q)); for (const i of PIEGHE) salta = Math.max(salta, Math.abs(T[i] - R[i]) / (9 * q)); if (c.siede !== M.sedeva) { M.sedeva = c.siede; salta = 0; M.tra = 1 }
+  for (const i of SALTO) salta = Math.max(salta, Math.abs(T[i] - R[i]) / (.045 * q)); for (const i of PIEGHE) salta = Math.max(salta, Math.abs(T[i] - R[i]) / (9 * q)); if (c.siede !== M.sedeva) { M.sedeva = c.siede; salta = 0; M.tra = 1 }
   R.set(T); if (salta > 1) M.svolta(c, va > .5 ? .55 : .95)
   // fermo e con le mani libere: tasche, braccia conserte, una mano sul fianco, e ogni tanto un gesto da niente
   const libera = (o, s) => Math.abs(T[o] - s * .262) < RIPOSO && T[o + 1] < .985 && T[o + 1] > .82 && Math.abs(T[o + 2] - .06) < RIPOSO
