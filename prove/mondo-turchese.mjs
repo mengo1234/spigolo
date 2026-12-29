@@ -55,7 +55,20 @@ for(const i of [0,1]) {
   const campioni=slalom.filter(p=>(p.f<90?0:1)===i)
   assert(campioni.some(p=>p.mosse[1]*(i?1:-1)>.9))
 }
-async function prepara({ id, panni }) {
+// Trasla la fase alla progressiva effettiva di pista. L'angolazione
+// del bacino usa anche onda e ampiezza, non solo il comando di curva.
+const baseArco = arcoPista(2,18/60,.7).n
+const arcoPolsi = { onda:baseArco.onda, amp:baseArco.amp,
+  fase:baseArco.fase + (baseArco.s-slalom[0].s)*6.283/baseArco.onda }
+const onda = 27 * 6.283 / (2*Math.PI)
+const arcoCorpo = { onda, amp:.7*onda/(6.283*9*.24), fase:Math.PI-200*6.283/onda }
+for(const [sequenza,arco,v] of [[slalom,arcoPolsi,10],[moto,arcoCorpo,9]]) {
+  for(const p of sequenza) {
+    const curva = arco.amp*6.283/arco.onda*v*.24*Math.sin(p.s*6.283/arco.onda+arco.fase)
+    assert(Math.abs(curva-p.curva)<1e-12,'Angolazione incoerente al quadro '+p.f)
+  }
+}
+async function prepara({ id, panni, arco }) {
   window.fermaTurchese = true
   const gioco = window.__s
   if (!gioco?.scena?.ap || !gioco.S?.gente?.pronti) throw Error('Avvio incompleto del mondo libero')
@@ -90,7 +103,9 @@ async function prepara({ id, panni }) {
   A.vestiForma(n, 'scia')
   Object.assign(n, { vivo:true, stato:'scia', stoffa:C, ombra:true, q, qi:pista, v:9, vc:9,
     liv:2, tipo:'esperto', gesto:null, salto:null, molla:0, alto:0, sbilancia:0,
-    sguardo:null, sbilico:null, spinta:0, daTerra:false, ossuto:false })
+    sguardo:null, sbilico:null, spinta:0, daTerra:false, ossuto:false,
+    ...arco, blend:0, basso:0, frenata:0, plow:0, giu:0, stanco:0, ritmo:1, fai:null, azione:null,
+    tec:null, modi_:null, aiuta:false, guardaTe:false })
   n.g.visible = true
   n.g.scale.setScalar(1)
   n.corpo.scale.setScalar(1)
@@ -107,6 +122,10 @@ async function prepara({ id, panni }) {
       const corpo = B.pronti.get(n)
       if (!corpo) throw Error('Corpo 43 assente')
       await corpo.rifinisci()
+      // La figura può essere già passata in pista durante il caricamento.
+      // Riparti dalla stessa fase anche se è stata recuperata dalla cache.
+      corpo.tecnica = corpo.passo = corpo.stile = corpo.peso = corpo.pianta = null
+      corpo.scioglie = corpo.leva = 0
       if (!corpo.maglie[0]) throw Error('Corpo vicino incompleto')
       // Il ciclo è sospeso. Come in Scena.disegna, completa i lavori del
       // giro precedente e avvia quelli richiesti da disegnabile dentro veste.
@@ -147,9 +166,23 @@ async function prepara({ id, panni }) {
     const [u,v,tx,tz] = q.qui(s, [])
     const yaw = Math.atan2(tx,tz) + Math.atan(deriva)
     B.giro = 6000 + f
+    A.t = B.tempo = 100 + f/60
     n.s = s
     n.curva = curva
-    A.posa(n, u + tz*lato, v - tx*lato, yaw, .03)
+    // Ripeti la stessa sezione del pendio per vestire la figura.
+    // La neve caricata in due partite può differire di frazioni di mm.
+    const quote = [], altezza = A.altezza
+    function campione(x,z) {
+      const h = altezza.call(A,x,z)
+      const ref = riferimento?.[9]?.[quote.length]
+      if (!Number.isFinite(h) || (riferimento && (!ref || x!==ref[0] || z!==ref[1] ||
+          Math.abs(h-ref[2]) > .0005))) throw Error('Pendio diverso al quadro '+f+' in '+[x,z,h,ref])
+      quote.push(ref ?? [x,z,h])
+      return ref ? ref[2] : h
+    }
+    A.altezza = campione
+    try { A.posa(n, u + tz*lato, v - tx*lato, yaw, .03) }
+    finally { A.altezza = altezza }
     if (mosse) {
       n.v = n.vc = 10
       A.muovi(n,...mosse)
@@ -158,7 +191,7 @@ async function prepara({ id, panni }) {
     const mira = n.g.position.clone()
     mira.y += d === .85 ? 1.09 : .85
     const sx = Math.sin(yaw), sz = Math.cos(yaw)
-    const salita = A.altezza(n.x - sx*d, n.z - sz*d) - n.y
+    const salita = campione(n.x - sx*d, n.z - sz*d) - n.y
     c.position.set(-sx*d, salita + .34, -sz*d).setLength(d).add(mira)
     // La quota della neve può variare di pochi micrometri al caricamento.
     // Verifica il percorso grezzo prima di rimettere la camera esattamente sul binario salvato.
@@ -174,7 +207,7 @@ async function prepara({ id, panni }) {
     c.updateMatrixWorld()
     if (Math.abs(c.position.distanceTo(mira)-d) > 1e-6) throw Error('Camera fuori posizione')
     sc.t = 100 + f/60
-    return [f,d,...mira.toArray(),...c.position.toArray()]
+    return [f,d,...mira.toArray(),...c.position.toArray(),quote,n.g.quaternion.toArray(),c.quaternion.toArray(),c.projectionMatrix.toArray()]
   }
   // Un solo passaggio di animazione per fotogramma. Registra anche
   // i punti in coordinate del corpo per misurare il gesto senza la discesa.
@@ -199,7 +232,7 @@ async function prepara({ id, panni }) {
     const schermo = punti.map(p=>p.clone().project(c).toArray())
     if (schermo.flat().some(v=>!Number.isFinite(v) || Math.abs(v)>=1))
       throw Error('Braccio fuori campo '+JSON.stringify(schermo))
-    return {lato:i, camera:c.position.toArray(), mira:mira.toArray(), schermo, rotazione:c.quaternion.toArray(), proiezione:c.projectionMatrix.toArray(),
+    return {lato:i, angoli:[n.onda,n.amp,n.fase,n.blend,n.plow,n.frenata,o.passo?.arco??0], camera:c.position.toArray(), mira:mira.toArray(), schermo, rotazione:c.quaternion.toArray(), proiezione:c.projectionMatrix.toArray(),
       punti:locali.map(p=>p.toArray()), punta:g.punta.toArray(),
       mondo:o.aste.localToWorld(g.punta.clone()).toArray(),
       fase:o.pianta?.lato===i ? o.pianta.fase : ''}
@@ -316,7 +349,7 @@ async function foto(versione) {
       document.getElementById('giretto').click()
     })
     await p.waitForFunction(() => window.__s?.S?.fase === 'scia' && window.__s.S.gente?.pronti && !document.body.classList.contains('sipario'))
-    const stato = await p.evaluate(prepara, { id, panni })
+    const stato = await p.evaluate(prepara, { id, panni, arco:process.env.POLSI_NPC==='1' ? arcoPolsi : arcoCorpo })
     assert.deepEqual(stato.panni, panni)
     console.log(versione, stato)
     if (process.env.POLSI_NPC === '1') {
@@ -350,6 +383,10 @@ async function foto(versione) {
       assert.deepEqual(errori,[])
       writeFileSync(file(versione),JSON.stringify({stato,campioni}))
       if (prima) {
+        if(process.env.VERIFICA_PIANTATA!=='1') {
+          const { verificaGuanti } = await import('./mondo-posa-guanti.mjs')
+          console.log('Allineamento braccia',verificaGuanti(prima.campioni,campioni))
+        }
         await affianca(p,sequenza,out+'polsi-npc.ivf',60)
         if (process.env.VERIFICA_PIANTATA === '1') for(const lato of [0,1]) {
           const fasi=campioni.filter(c=>c.presa.lato===lato).map(c=>c.presa.fase)
@@ -370,7 +407,7 @@ async function foto(versione) {
         const riferimento=prima?.viste[viste.length]
         if(prima) assert.deepEqual(riferimento.slice(0,3),[ora,passo.f,d])
         const { vista, costo, jpeg } = await p.evaluate((...args) => window.turchese(...args), modo,ora,passo,d,ferma,riferimento)
-        assert(vista.every(Number.isFinite))
+        assert(vista.flat(2).every(Number.isFinite))
         viste.push([ora,...vista])
         if (!ferma) tempi.push({f:passo.f,...costo})
         const jpg = Buffer.from(jpeg,'base64')
