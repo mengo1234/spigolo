@@ -17,7 +17,7 @@ try {
   const r = await p.evaluate(async (parti, W, H) => {
     const vuole = (n) => !parti.length || parti.includes(n), { A: G, F, S, x0, z0 } = window.palestra, C = G.corpi, M = S.mondo, dormi = (ms) => new Promise((r) => setTimeout(r, ms)), di = (n) => F.corporatura(n.i, n.taglia)
     S.scegli?.('ultra'); C.qualita('ultra'); C.Q = { ...C.Q, quanti: 14, tieni: 20 }; S.r.setPixelRatio(1); S.r.setSize(W, H, false); const c = S.c; c.aspect = W / H; c.near = .1; c.fov = 46; c.updateProjectionMatrix()
-    while (G.lista.length < 40) G.aggiungi('solo', G.lista.length % 12); for (const n of G.lista) { G.spegni(n); n.stoffa = di(n) }
+    while (G.lista.length < 40) G.aggiungi('solo'); for (const n of G.lista) { G.spegni(n); n.stoffa = di(n) }
     const uno = (f) => G.lista.find((n) => !n.panni?.divisa && f(di(n))), chi = [uno((q) => !q.donna && !q.tavola && !q.bimbo && q.casco), uno((q) => q.donna && !q.tavola && !q.bimbo), uno((q) => q.tavola && !q.bimbo), uno((q) => q.bimbo)].filter(Boolean)
     const occhio = [x0, M.altezza(x0, z0 + 8) + 1.9, z0 + 8], disegna = () => { c.position.set(...occhio); c.up.set(0, 1, 0); c.lookAt(x0, M.altezza(x0, z0 - 30) + 1, z0 - 30); c.updateMatrixWorld(); M.aggiorna(c, S.casa, S.t += 1 / 60); S.r.render(S.s, c) }
     const posa = (n, k, D, n_ = 4, gira = 0) => { G.parte(n, 0, 10, G.livello(n)); Object.assign(n, { vivo: true, giu: 0, fai: 'riposa', vc: 8, v: 8, alto: 0, curva: 0, spinta: 0, plow: 0, frenata: 0, stato: 'scia' }); G.posa(n, x0 + (k - (n_ - 1) / 2) * 1.25, occhio[2] - D, (k % 4 - 1.5) * .35 + gira); n.g.visible = true; n.g.scale.setScalar(1); n.corpo.scale.x = 1; n.maglie[0].morphTargetInfluences.fill(0); G.muovi(n, [.55, -.4, .5, 0][k % 4], 0, 0, k % 4 === 3 ? .4 : 0); n.g.updateMatrixWorld(true) }
@@ -36,5 +36,5 @@ try {
     if (vuole('figure')) { const L = G.lista.filter((n) => !chi.includes(n)).slice(0, 12), [t, g] = tela(1, 4, 1860, 460); for (let r = 0; r < 4; r++) { const X = L.slice((r >> 1) * 6, (r >> 1) * 6 + 6); for (const n of L) G.spegni(n); await vesti('media', X, 15, 6, r & 1 ? Math.PI : 0); disegna(); disegna(); ritaglia(g, 15, 0, r * 460, 1860, 460, 8.2, `15 m · media · ${X.map((n) => n.i).join(' ')}`) } await window.salva('figure', t.toDataURL('image/jpeg', .94)) }
     return { ...out, mb: C.medie?.mb, conto: C.medie?.conto }
   }, parti, W, H); console.log('▪', JSON.stringify(r), ora())
-} catch (e) { male++; console.log('▪ ERR', (e.stack ?? e.message).slice(0, 1500)) } finally { await b.close(); vite?.kill() }
+} catch (e) { male++; console.log('▪ ERR', (e.stack ?? e.message).slice(0, 1500).replace(/\n/g, ' | ')) } finally { await b.close(); vite?.kill() }
 process.exit(male ? 1 : 0)
