@@ -1,3 +1,4 @@
+import { gomitoSegue, portata, ricorda } from './gomito.js'
 import { sopraNeve } from './contatto-arto.js'
 import { orloAtleta } from './orlo-atleta.js'
 import { caricaPezze, foderaAtleta } from './tute-dettagli.js'
@@ -378,10 +379,11 @@ float altezza_(vec3 d,float tipo){
     b.quaternion.copy(pq.clone().invert().multiply(q)); this.W[n] = { q, D, p: pa ? this.posto(n, b.parent.name) : this.W0 }; return this.W[n]
   }
   posto(n, padre) { const P = this.W[padre], L = this.legame; return L[n].p.clone().sub(L[padre].p).applyQuaternion(P.D).add(P.p) }
-  piega(a, c, l1, l2, polo, minimo = 0) {
-    const d = c.clone().sub(a), D = limita(d.length(), 0.08, (l1 + l2) * 0.9992); d.normalize(); const x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - x * x))
+  piega(a, c, l1, l2, polo, minimo = 0, tiro = null, segue = null) {
+    const d = c.clone().sub(a), D = limita(d.length(), tiro?.[0] ?? 0.08, tiro?.[1] ?? (l1 + l2) * 0.9992); d.normalize(); const x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - x * x))
     const v = polo.clone().sub(a), n = v.addScaledVector(d, -v.dot(d)); if (n.lengthSq() < 1e-8) n.set(0, 0, -1); n.normalize()
     sopraNeve(d, n, a.y + d.y*x, h, minimo)
+    if (segue) { if (gomitoSegue(segue.M, n, d, segue.q, segue.t, a.y + d.y*x, h, minimo)) sopraNeve(d, n, a.y + d.y*x, h, minimo); ricorda(segue.M, n, segue.q) }
     return { mezzo: a.clone().addScaledVector(d, x).addScaledVector(n, h), fine: a.clone().addScaledVector(d, D), n, d }
   }
   locale(p, padre) { const P = this.W[padre], b = this.radice.getWorldScale(V()).x / (this.gruppo.getWorldScale(V()).y || 1); return p.clone().sub(P.p).applyQuaternion(P.q.clone().invert()).divideScalar(Math.abs(b) || 1) }
@@ -418,11 +420,11 @@ float altezza_(vec3 d,float tipo){
       // La spalla segue il braccio, come quella vera: scende quando pende, sale quando lo alzi (se no la giacca fa la palla).
       const riposo = L[s + '_Forearm'].p.clone().sub(L[s + '_UpperArm'].p).normalize().applyQuaternion(qS)
       const polo = (S) => (J.poli?.[i] ? J.gomiti[i].clone().lerp(S.clone().addScaledVector(J.poli[i], 0.3), J.k) : J.gomiti[i]) // il gomito va dalla parte chiesta, anche se la spalla vera è un po' più in là
-      const S0 = this.posto(s + '_UpperArm', s + '_Clavicle'), prima = this.piega(S0, J.manine[i], this.lun.om, this.lun.av, polo(S0))
+      const tiro = this.tiro ??= portata(this.lun.om, this.lun.av), S0 = this.posto(s + '_UpperArm', s + '_Clavicle'), prima = this.piega(S0, J.manine[i], this.lun.om, this.lun.av, polo(S0), 0, tiro)
       const voluto = prima.mezzo.clone().sub(this.posto(s + '_UpperArm', s + '_Clavicle')).normalize(); if (J.versi?.[i]) voluto.lerp(J.versi[i].sopra, J.versi[i].w).normalize()
       const alzato = voluto.dot(su) - riposo.dot(su), giro = Q().setFromUnitVectors(riposo, voluto)
       this.osso(s + '_Clavicle', Q().slerp(giro, 0.24 + 0.16 * limita(alzato, 0, 1.2) ** 2 / 1.2).multiply(qS)); W[s + '_Clavicle'].p = c0
-      const S = this.posto(s + '_UpperArm', s + '_Clavicle'), b = this.piega(S, J.manine[i], this.lun.om, this.lun.av, polo(S), J.inCaduta ? .075 : 0)
+      const S = this.posto(s + '_UpperArm', s + '_Clavicle'), b = this.piega(S, J.manine[i], this.lun.om, this.lun.av, polo(S), J.inCaduta ? .075 : 0, tiro, J.inCaduta && J.tempo !== undefined ? { M: (this.memo ??= [{}, {}])[i], q: qS, t: J.tempo } : null)
       // Le braccia tengono gli angoli misurati sulle tue: gomito e polso stanno dove li hai tu, non dove li metterebbe una mira.
       const w = J.versi?.[i]
       if (w) {

@@ -209,9 +209,9 @@ export class Slavina {
 
   /** Prima di tutto la neve si spacca: una linea a zig zag di traverso, dove la lastra si stacca. */
   spacca() {
-    const g = this.crepa.geometry
+    const g = this.crepa.geometry, grande = (l) => { const i = (l / 25 + 1) * 30; return -((l * 3 / 25) ** 2) * 0.5 + (grana(i * 0.42, 0) - 0.5) * 2 + (grana(i * 1.3, 3) - 0.5) * 0.7 } // le due di lato nascono accanto alla grande e non la tagliano mai
     for (let r = 0; r < 3; r++) { for (let i = 0; i <= 60; i++) {
-      const u = i / 30 - 1, l = r ? (r > 1 ? 1 : -1) * 9 + u * 7 : u * 25, zig = (grana(i * 0.42, r * 9) - 0.5) * (r ? 1.1 : 2) + (grana(i * 1.3, r + 3) - 0.5) * (r ? 0.3 : 0.7), s = this.f0 + 12 + (r ? 2.2 + (r > 1 ? 1 : -1) * u * 2.4 : -((u * 3) ** 2) * 0.5) + zig, w = (r ? 0.07 : 0.22) * (1 - u * u) * (0.55 + 0.9 * grana(i * 0.7, r + 20)) + 0.004
+      const u = i / 30 - 1, l = r ? (r > 1 ? 1 : -1) * 9 + u * 7 : u * 25, zig = (grana(i * 0.42, r * 9) - 0.5) * (r ? 1.1 : 2) + (grana(i * 1.3, r + 3) - 0.5) * (r ? 0.3 : 0.7), s = this.f0 + 12 + (r ? Math.max(2.2 + (r > 1 ? 1 : -1) * u * 2.4 + zig, grande(l) + 0.95) : grande(l)), w = (r ? 0.07 : 0.22) * (1 - u * u) * (0.55 + 0.9 * grana(i * 0.7, r + 20)) + 0.004
       sezione(g, (r * 61 + i) * SZ, this.V, this.altezza, Math.max(2, s), l, 1, 0, w, i + r * 70) } dritta(g, r * 61 * SZ, 61 * SZ) }
     const P = g.attributes.position; g.attributes.color.needsUpdate = true
     P.needsUpdate = true; for (let i = 0; i < 26; i++) { const a = this.V.posto(this.f0 + 12, tra(-18, 18)), y = this.suolo(a.x, a.z); this.sbuffa(a.x, y + 0.1, a.z, tra(-0.6, 0.6), tra(0.6, 2.2), tra(-0.6, 0.6), tra(0.15, 0.4), y - 0.05, 0.8) }
