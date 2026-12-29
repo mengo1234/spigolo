@@ -27,6 +27,18 @@ for (let i = 1; i < sezioni.length; ++i) {
   }
 }
 
+// Centro laterale e altezza, raggi, inclinazione, variazione in profondità.
+// Sul polpaccio il capo mediale scende più del laterale.
+const seduta = [
+  [.101,.748,.088,.074,.025,-.012],
+  [.108,.691,.082,.113,.18,-.006],
+  [.099,.668,.067,.041,.25, .003]
+]
+const sura = [
+  [.091,.352,.067,.103,.08,-.0055],
+  [.136,.371,.061,.092,.10,-.004]
+]
+
 export function sagomaGamba(p, normali, indice) {
   const y = p[1]*1000, x = Math.abs(p[0])
   if (y <= 180 || y >= 824 || x <= .012) return
@@ -38,11 +50,40 @@ export function sagomaGamba(p, normali, indice) {
   const k = t*t*(3-2*t), dk = 6*t*(1-t)/.062
   const u = x-.10948, v = p[2]-.0163, dz = b*v+c
   p[0] += s*k*a*u
+  const profondita = p[2]
+  // La tela segue il volume del bacino, della coscia e dei due capi
+  // del polpaccio. La pendenza cambia in modo continuo alle estremità.
+  // Le derivate mantengono le normali coerenti anche sulle pezze.
+  let extra = 0, dx = 0, dy = 0, dzExtra = 0
+  if (p[2] < .005 && y > 246 && x < .215) {
+    const tZ = Math.min(1, (.005-p[2])/.087)
+    const dietro = tZ*tZ*(3-2*tZ), gradiente = -6*tZ*(1-tZ)/.087
+    const lobi = y > 561 ? seduta : sura
+    for (let j=0; j<lobi.length; j++) {
+      const [cx,cy,rx,ry,inclina,altezza] = lobi[j]
+      const du = x-cx, u = du/rx, v = (p[1]-cy-inclina*du)/ry
+      const h = 1-u*u-v*v
+      if (h<=0) continue
+      const z = altezza*h*h*h
+      const derivata = -6*altezza*h*h
+      extra += dietro*z
+      dx += dietro*derivata*(u/rx-v*inclina/ry)
+      dy += dietro*derivata*v/ry
+      dzExtra += gradiente*z
+    }
+    p[2] = profondita + extra
+  }
   p[2] += k*dz
   // Inversa trasposta dello stesso taglio, anche sui bordi dei rinforzi.
-  const nz = normali[indice+2]/(1+k*b)
-  const nx = (normali[indice]-nz*s*dk*dz)/(1+a*(k+dk*u))
-  const ny = normali[indice+1]-1000*k*(nx*s*ax*u+nz*(az*v+av))
+  const nz = normali[indice+2]/(1+k*b+dzExtra)
+  const nx = (normali[indice]-nz*s*(dk*dz+dx))/(1+a*(k+dk*u))
+  // La sezione è campionata al millimetro. Interpola le tangenti ai
+  // due estremi per non lasciare uno spigolo di luce a ogni campione.
+  const prima = i-3, dopo = Math.min(i+6,824*3)
+  const tx = .5*((1-f)*(profilo[i+3]-profilo[prima])+f*(profilo[dopo]-profilo[i]))
+  const tz = .5*((1-f)*(profilo[i+4]-profilo[prima+1])+f*(profilo[dopo+1]-profilo[i+1]))
+  const tv = .5*((1-f)*(profilo[i+5]-profilo[prima+2])+f*(profilo[dopo+2]-profilo[i+2]))
+  const ny = normali[indice+1]-nz*dy-1000*k*(nx*s*tx*u+nz*(tz*v+tv))
   const r = 127/(Math.sqrt(nx*nx + ny*ny + nz*nz) || 127)
   normali[indice] = Math.round(r*nx)
   normali[indice+1] = Math.round(r*ny)

@@ -1,10 +1,14 @@
 // Racines mondo aperto: il rilievo vero, le piste, gli impianti e i rifugi alle loro coordinate (x = est, z = sud).
 import { GLSL_LASTRA, GLSL_LASTRA_COLORE } from './lastra-disegno.js'
 import * as THREE from 'three'
+import { indiceNeve } from './indice-neve.js'
 import { iscrivi } from './breccia.js'
 import { nomeRifugio } from './insegne.js'
 import './luce.js'
 import { Cielo } from './cielo.js'
+import { ImpiantiVento } from './impianti-vento.js'
+import { CartelloVento } from './cartello-vento.js'
+import { aggiornaLed } from './led-vento.js'
 import { DietroIMonti } from './fuori-dal-campo.js'
 import { OmbreLontane } from './ombre-lontane.js'
 import { Suolo } from './suolo.js'
@@ -429,7 +433,7 @@ export class Aperto {
       const x = Math.min(this.max[0], x0 + (a - 1) * passo), z = Math.min(this.max[1], z0 + (b - 1) * passo), k = b * E + a
       this.piste.vicina(x, z, p); mar[k] = p.margine; lat[k] = p.lat; alt[k] = this.quotaNeve(x, z, p.margine); if (vano) alt[k] = vano(x, z, alt[k])
     } }
-    const nV = W * W + 4 * W, pos = new Float32Array(nV * 3), nor = new Float32Array(nV * 3), dati = new Float32Array(nV * 3), idx = []
+    const nV = W * W + 4 * W, pos = new Float32Array(nV * 3), nor = new Float32Array(nV * 3), dati = new Float32Array(nV * 3)
     const gob = passo < 2.6 ? new Float32Array(nV * 3) : null // le gobbe della pista: il vertice sa quanto alzarsi, l'ora lo decide
     const rado = passo > 5.01 // il bosco al suolo serve solo a distanza
     for (let b = 0; b < W; b++) { if (b % 4 === 1) yield; for (let a = 0; a < W; a++) {
@@ -442,15 +446,12 @@ export class Aperto {
       const a0 = a - (a % 4), b0 = b - (b % 4), a1 = Math.min(n, a0 + 4), b1 = Math.min(n, b0 + 4), u = (a - a0) / 4, v = (b - b0) / 4, g = (A, B) => dati[(B * W + A) * 3 + 2]
       if (a % 4 || b % 4) dati[(b * W + a) * 3 + 2] = (g(a0, b0) * (1 - u) + g(a1, b0) * u) * (1 - v) + (g(a0, b1) * (1 - u) + g(a1, b1) * u) * v
     }
-    for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { const k = b * W + a; idx.push(k, k + W, k + 1, k + 1, k + W, k + W + 1) }
     // un orlo verso il basso chiude le fessure fra tasselli di finezza diversa
     let v = W * W
-    for (const [da, di, verso] of [[0, 1, 1], [n * W, 1, 0], [0, W, 0], [n, W, 1]]) {
-      const primo = v
+    for (const [da, di] of [[0, 1], [n * W, 1], [0, W], [n, W]]) {
       for (let t = 0; t < W; t++) { const s = da + t * di; pos.set([pos[s * 3], pos[s * 3 + 1] - 1 - passo * 0.5, pos[s * 3 + 2]], v * 3); nor.set(nor.subarray(s * 3, s * 3 + 3), v * 3); dati.set(dati.subarray(s * 3, s * 3 + 3), v * 3); if (gob) gob.set(gob.subarray(s * 3, s * 3 + 3), v * 3); v++ }
-      for (let t = 0; t < n; t++) { const a = da + t * di, b = a + di, c = primo + t, d = c + 1; if (verso) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d) }
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('dati', new THREE.BufferAttribute(dati, 3)); if (gob) g.setAttribute('gobba', new THREE.BufferAttribute(gob, 3)); g.setIndex(idx); g.computeBoundingSphere()
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('dati', new THREE.BufferAttribute(dati, 3)); if (gob) g.setAttribute('gobba', new THREE.BufferAttribute(gob, 3)); g.setIndex(indiceNeve(n)); g.computeBoundingSphere()
     const o = new THREE.Mesh(g, this.matNeve); o.receiveShadow = true; o.userData.n = n; o.matrixAutoUpdate = o.matrixWorldAutoUpdate = false; return o
   }
 
@@ -640,6 +641,7 @@ export class Aperto {
     if (passo > 14) { this.ultimo.set(x, 0, z); this.segni?.aggiorna(x, z); this.lontaniVia(x, z) }
     this.boschi.tocca(x, y, z, t); this.boschi.aggiorna(camera, t); this.mughi.aggiorna(x, z); this.mughi.folto = this.mughi.tocca(x, y, z, t)
     if (passo > 14) for (const m of this.cumuli) { const [a, b, r] = m.userData.centro; m.visible = Math.hypot(a - x, b - z) < 190 + r }
+    { const dt = Math.min(0.1, Math.max(0, t - (this.tVento ?? t))); this.tVento = t; (this.ventoImpianti ??= new ImpiantiVento(this)).passo(dt, this.cielo.fronte); if (this.ventoImpianti.led !== this.ventoImpianti.giri && aggiornaLed(this.r, this.impianti)) this.ventoImpianti.led = this.ventoImpianti.giri; for (const i of this.impianti) if (i.cartelloVento || i.vento.stato !== 'aperto') (i.cartelloVento ??= new CartelloVento(this, i)).passo(i.vento.stato, t, x, z) }
     this.funi.guarda(camera); this.aggiornaRifugi(x, z); this.muoviImpianti(x, z, t, y); this.segni?.muovi(x, y, z, t); this.barriere?.muovi(t); this.paese?.passa(t, x, z); this.paesaggio.aggiorna(x, z, t); this.contatti.aggiorna(x, z); this.colletti.aggiorna(x, z)
     this.campo.passo(camera); this.ombre.aggiorna(camera, x, y, z); this.suolo.aggiorna(x, z); this.rilievo.aggiorna()
   }

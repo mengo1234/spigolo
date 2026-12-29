@@ -17,6 +17,7 @@ export const RITOCCHI = { fa: null }
 export class Posa {
   constructor(forma = {}, scala = 1) {
     this.q = new Float32Array(NOSSA * 4); this.r = scheletro(forma); this.R = new Float32Array(NOSSA * 4); this.P = new Float32Array(NOSSA * 3); this.scala = scala
+    this.tenero = 1 + 0.5 * Math.min(1, (forma.donna || 0) + (forma.bambino || 0)) // sui visi giovani e morbidi il broncio si legge meno: gli angoli della bocca partono più in su
     this.x = this.y = this.z = 0; this.giro = this.piega = this.lato = 0; this.su = 0; this.azzera()   // radice: piedi a terra, giro attorno a y
     const d = (a, b) => Math.hypot(this.r[a * 3] - this.r[b * 3], this.r[a * 3 + 1] - this.r[b * 3 + 1], this.r[a * 3 + 2] - this.r[b * 3 + 2]), I = INDICE
     this.L = { braccio: d(I.L_UpperArm, I.L_Forearm), avambraccio: d(I.L_Forearm, I.L_Hand), coscia: d(I.L_Thigh, I.L_Calf), stinco: d(I.L_Calf, I.L_Foot), bacino: this.r[I.Pelvis * 3 + 1], caviglia: this.r[I.L_Foot * 3 + 1] }
@@ -34,9 +35,9 @@ export class Posa {
   /** Rotazione di un osso in gradi: piega (x, avanti +), giro (y), lato (z). Si somma a quella che c'è. */
   gira(osso, x, y = 0, z = 0) { const i = (typeof osso === 'number' ? osso : INDICE[osso]) * 4, k = Math.PI / 180; if (y) { qAsse(T, 0, 0, 1, 0, y * k); qPer(this.q, i, this.q, i, T, 0) } if (x) { qAsse(T, 0, 1, 0, 0, x * k); qPer(this.q, i, this.q, i, T, 0) } if (z) { qAsse(T, 0, 0, 0, 1, z * k); qPer(this.q, i, this.q, i, T, 0) } return this }
   /** Posizioni e rotazioni di tutte le ossa nello spazio della persona (origine fra i piedi, scala 1). */
-  avanti(da = 0) {
+  avanti(da = 0, ordine = ORDINE) {
     const { q, r, R, P } = this
-    for (let k = da; k < NOSSA; k++) { const i = ORDINE[k], p = PADRE[i], a = i * 3, b = i * 4
+    for (let k = da; k < ordine.length; k++) { const i = ordine[k], p = PADRE[i], a = i * 3, b = i * 4
       if (p < 0) { P[a] = r[a] + this.bx; P[a + 1] = r[a + 1] + this.by; P[a + 2] = r[a + 2] + this.bz; for (let c = 0; c < 4; c++) R[b + c] = q[b + c] } else { ruota(P, a, R, p * 4, r[a] - r[p * 3], r[a + 1] - r[p * 3 + 1], r[a + 2] - r[p * 3 + 2]); P[a] += P[p * 3]; P[a + 1] += P[p * 3 + 1]; P[a + 2] += P[p * 3 + 2]; qPer(R, b, R, p * 4, q, b) } }
     return this
   }
@@ -89,7 +90,8 @@ export class Posa {
   /** Il viso: tutto 0..1 tranne sguardo (gradi). */
   viso({ bocca = 0, sorriso = 0, occhi = 0, stupore = 0, broncio = 0, sx = 0, sy = 0 }) {
     const q = this.q, I = INDICE, r = (o, x, y = 0, z = 0) => { const i = I[o] * 4; q[i] = q[i + 1] = q[i + 2] = 0; q[i + 3] = 1; this.gira(o, x, y, z) }; r('Mandibola', bocca * 21); const s = this.sposta ??= new Float32Array(NOSSA * 3); const m = (o, x, y, z) => { const i = I[o] * 3; s[i] = x; s[i + 1] = y; s[i + 2] = z }
-    for (const [l, k] of [['S', 1], ['D', -1]]) { r('Palpebra' + l, occhi * 36 - stupore * 6 + sorriso * 7 + sy * .4); r('Occhio' + l, sy, sx); m('Sopra' + l, k * broncio * -.003, stupore * .0075 - broncio * .005 + sorriso * .0012, 0); m('Angolo' + l, k * (sorriso * .0065 - bocca * .003 * (1 - sorriso)), sorriso * .0085 - broncio * .006, -sorriso * .004) } m('Labbro', 0, sorriso * bocca * .004 + sorriso * .0012, 0)
+    broncio = Math.min(1.7, broncio * this.tenero); const pena = Math.min(1, 1.4 * Math.min(broncio, stupore)), ira = Math.max(0, broncio - 1.6 * stupore) // broncio da solo: sopracciglia giù in mezzo. Con lo stupore: su in mezzo, è paura
+    for (const [l, k] of [['S', 1], ['D', -1]]) { r('Sopra' + l, 0, 0, k * (13 * ira - 17 * pena)); r('Palpebra' + l, occhi * 36 - stupore * 6 + sorriso * 7 + sy * .4); r('Occhio' + l, sy, sx); m('Sopra' + l, k * broncio * -.003, stupore * .0075 - broncio * .005 * (1 - pena) + sorriso * .0012, 0); m('Angolo' + l, k * (sorriso * .0065 + pena * .0035 - bocca * .003 * (1 - sorriso)), sorriso * .0085 - broncio * .006, -sorriso * .004) } m('Labbro', 0, sorriso * bocca * .004 + sorriso * .0012, 0)
   }
   /** Scrive la persona nella texture delle ossa. */
   scrivi(riga) {

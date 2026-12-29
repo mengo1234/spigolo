@@ -77,16 +77,16 @@ function pannelloVarco(C,x,y,z,sp,h,l,cabina) {
   C.minuto([[profilo,x,y,z]],inox,true)
   C.minuto([[tondo(l-.02,h-.02,ra-.01,sp-.006),x,y,z]],cabina?C.dentro(C.pannello2):C.dentro(C.bianco),true)
   const nero = [], blu = [], chiaro = [], viti = [], f = sp/2
-  nero.push([tondo(l-.07,h*.24,.02,sp+.004),x,y-c+.035+h*.12,z])
-  blu.push([new THREE.BoxGeometry(sp+.002,.022,l-.12),x,y+c-.075,z])
-  if (fine()) for (let k=0;k<4;k++) nero.push([lastra(sp+.012,.008,l-.11),x,y-c+.075+k*h*.05,z]) // costole salvacolpi
+  nero.push([tondo(l-.07,h*.24,.02,sp+.008),x,y-c+.035+h*.12,z])
+  blu.push([new THREE.BoxGeometry(sp+.006,.022,l-.12),x,y+c-.075,z])
+  if (fine()) for (let k=0;k<4;k++) nero.push([lastra(sp+.017,.008,l-.11),x,y-c+.075+k*h*.05,z]) // costole salvacolpi
   const k = cabina?1.15:1, yc = y+c*.30
   for (const s of [-1,1]) {
     const q = x+s*(f+.0015)
     // tessera, linee e onde del lettore, in un tondo blu
     blu.push([new THREE.CircleGeometry(.125*k,fine()?22:14),q+s*.0005,yc,z,0,s*PI/2])
     chiaro.push([tondo(.115*k,.072*k,.01,.003,2),q+s*.002,yc-.035*k,z+.012])
-    nero.push([new THREE.BoxGeometry(.003,.012*k,.115*k),q+s*.0035,yc-.022*k,z+.012])
+    nero.push([new THREE.BoxGeometry(.003,.012*k,.108*k),q+s*.0035,yc-.022*k,z+.012])
     for (const [i,R] of (fine()?[.030,.054,.078]:[.040,.074]).entries()) chiaro.push([new THREE.RingGeometry(R*k-.0055,R*k+.0055,fine()?7:4,1,PI*.25,PI*.5),q+s*.002,yc+.002*k+i*.002,z+.012,0,s*PI/2])
     if (fine()) for (const u of [-1,1]) for (const v of [-1,1]) viti.push([new THREE.CircleGeometry(.009,6),q+s*.0012,y+v*(c-.04),z+u*(a-.045),0,s*PI/2])
   }
@@ -201,7 +201,7 @@ export function finisciCassa(C,x,y,z) {
   for (const l of [-1,1]) {
     guida.push(p(lastra(.017,.47,.026),l*.238,1.34,.134))
     guida.push(p(lastra(.076,.03,.18),l*.175,.086,0))
-    nero.push(p(lastra(.008,.44,.009),l*.229,1.34,.133))
+    nero.push(p(lastra(.008,.446,.009),l*.229,1.34,.133))
     for (const lato of [-1,1]) {
       guida.push(p(perno(.019,.026,10),l*.218,.096,lato*.075))
       nero.push(p(perno(.009,.014,6),l*.218,.115,lato*.075))
