@@ -1,5 +1,5 @@
 import { GUSCI_MATERIA } from './gusci-materia.js'
-import { distendi, TESI, VESTE } from './vestiti-tesi.js'
+import { distendiPiano, TESI, VESTE } from './vestiti-tesi.js'
 import { pesaManica, polsini } from './maniche-festa.js'
 import { raccordaCalzone } from './strati-gambe.js'
 import { sagomaGamba } from './taglio-gambe.js'
@@ -177,7 +177,7 @@ export function* cuciPiano(persone, livello) {
     const forma = sua?.donna && (CADE[c.n] || c.n === 'dirndl' || c.n === 'calzoni' && sopra) ? { ...sua, cade: CADE[c.n], gonna: c.n === 'dirndl', sotto: c.n === 'calzoni' ? sopra : 0 } : sua
     if (!serve(c)) continue
     const z = presi.get(c), { v0, n, i0, m } = z, B = z, st = c.sfila && c.stringi && livello > 1 ? [1.440, 1.372, -.034] /* da lontano i triangoli sono grandi: la pelle bucava la camicetta */ : c.stringi
-    const tesi = VESTE.test(c.n) && livello < 3 && !globalThis.STOFFA_PRIMA ? distendi(z, sc, RIPOSO, INDICE) : null; if (tesi) yield
+    const tesi = VESTE.test(c.n) && livello < 3 && !globalThis.STOFFA_PRIMA ? yield* distendiPiano(z, sc, RIPOSO, INDICE) : null
     for (let k = 0; k < n; k++) {
       if (k % 1500 === 1499) yield; const o = (v0 + k) * 22, h = o >> 1, q = v + k; p[0] = B.i16[h] * sc; p[1] = B.i16[h + 1] * sc; p[2] = B.i16[h + 2] * sc; const fuori = (c.n === 'cappuccio' ? 0 : c.gonfia || 0) - (c.n === 'piumino' && livello ? .007 : 0) + (st && Math.abs(p[0]) < .28 ? st[2] * S(st[0], st[1], p[1]) : 0) - (c.sotto ? (.032 + .009 * livello) * S(c.sotto[0], c.sotto[0] + .07, p[1]) * (1 - S(c.sotto[1] - .06, c.sotto[1], p[1])) : 0); if (fuori) for (let a = 0; a < 3; a++) p[a] += B.i8[o + 6 + a] / 127 * fuori
       if (c.cima && p[1] > c.cima) p[1] = c.cima; if (c.fondo && p[1] < c.fondo && Math.abs(p[0]) < .3) { p[1] = c.fondo; p[0] *= .8; p[2] *= .8 }   // costume a vita bassa; camicia che finisce dentro la cintura

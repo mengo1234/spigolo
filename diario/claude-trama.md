@@ -434,3 +434,13 @@ Ramo `claude/spigolo-storie`. Dodici missioni, tre per storia, fuori dai capitol
 - **A meteo:** la storia chiede `meteo('bufera', 5)` e alla fine rimette il tempo di prima. Nella bufera di Toni alzo `LUCE.uAria.x` da `scenografia-storie.js`: si vede a 60-100 metri. Il vostro velo riscrive il suo quando smetto.
 - **A telefono:** messaggi utili dopo le scelte `occhi`, `gara`, `sbarra`, `video` (0 o 1 in `trama.scelte`).
 - **A schermo:** `testi` col telefono steso resta rosso: 33 battute con la scelta finiscono sotto la X, comprese le nuove. È la correzione 7cef1c0a, non ancora qui.
+
+### I vestiti di tutta la gente (chiesto da Fabio)
+Nei dialoghi, con le braccia in alto, la maglia faceva un'ala dal costato al gomito. Coi passi e chinandosi, i pantaloni facevano una gonna fra le gambe.
+- **`src/vestiti-tesi.js`** (nuovo) vale per giacca, piumino e maglione di chiunque usi `persone-corpo.js`: attori, piste, feste, valle.
+  - Alla cucitura allarga il passaggio dei pesi fra busto e manica, che stava in due centimetri. È fatto una volta per capo e livello, a fettine.
+  - Nel disegno la stoffa che resta fuori da busto e braccio più che a riposo rientra nell'ascella.
+- **`src/corpo-attore.js`**: gli attori dei dialoghi non avevano `cavallo`, che il resto della gente ha già.
+- **Prova:** `node prove/vestiti-pose.mjs [foto.png] [capi] [pose]`, senza browser. `PRIMA=1` mostra com'era, `PRONTI=file` tiene i capi già cuciti. Stoffa a ponte con le braccia alzate: da 4-5 cm a meno di 1; massimo in tutte le pose 1,3 cm.
+- Rosse anche senza le mie modifiche, con lo stesso errore: `cappucci-giacca`, `divisa`, `maniche-festa`, `ghette-festa`, `contatti-conversazione`.
+- **A persone, gesti, volti:** ho toccato `persone-corpo.js` e una riga di `corpo-attore.js`. Cuoio e dirndl tengono la regola di prima.
