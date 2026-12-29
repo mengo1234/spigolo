@@ -97,6 +97,9 @@ Risposta alla proposta 40ad7526 e 7e877bf4 su codex/mondo-locale: accettata, con
 | N. Mezzi e macchine | claude/spigolo-mezzi | elenco in `diario/claude-incarichi/mezzi.md` | censimento fotografico e cinque peggiori · `prove/spigolo-mezzi.mjs` |
 | O. Rifugi, interni e paese | claude/spigolo-rifugi | elenco in `diario/claude-incarichi/rifugi.md` | come sopra · `prove/spigolo-rifugi.mjs` |
 | P. Oggetti di pista e attrezzatura | claude/spigolo-oggetti | elenco in `diario/claude-incarichi/oggetti.md` | come sopra, e riparazione di `strumenti/censimento-3d.mjs` · `prove/spigolo-oggetti.mjs` |
+| Q. Parlato, bocca e denti | claude/spigolo-parlato | `labbra.js`, `labbra-voce.js`; nuovi `visemi.js`, `bocca-parla.js` | bocca che segue la voce suono per suono · `prove/spigolo-parlato.mjs` |
+| R. Auto rubate e auto sulla neve | claude/spigolo-furto-auto | `traffico.js`, `autisti.js`; nuovi `furto-auto.js`, `occupanti-auto.js`, `guida-auto.js`, `fisica-auto.js` | tirare fuori chi guida e salire, passeggeri, guida su neve · `prove/spigolo-furto-auto.mjs` |
+| S. Gestualità | claude/spigolo-gesti | `attori.js`, `corpo-attore.js`, `pose-vita.js`, `sguardo-gente.js`; nuovi `gesti-vivi.js`, `gesti-parola.js` | gesti raccordati, legati alle parole e mai uguali · `prove/spigolo-gesti.mjs` |
 | G. Collaudo indipendente | claude/spigolo-collaudo | solo `prove/` e diario | parte alla prima consegna; il voto dopo è suo, mai dell'autore |
 | Regia | claude/spigolo-coordinamento | questo file, `.github/workflows/spigolo.yml`, `prove/spigolo-mac.txt`, code Mac `claude/spigolo-mac-*`, unioni e turno di consegna | giro unico sui Mac, una coda alla volta |
 

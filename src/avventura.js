@@ -26,6 +26,8 @@ import { Azione } from './azione.js'
 import { Animali } from './animali.js'
 import { Urti } from './urti.js'
 import { neveCalpestata } from './neve-calpestata.js'
+import { deviaInPista } from './bambini-salvi.js'
+import { protetto } from './armi.js'
 import { calca, tempoGioco } from './tempo-gioco.js'
 
 const scarto = (t) => `${t < 0 ? '−' : '+'}${Math.abs(t).toFixed(1).replace('.', ',')}`
@@ -130,8 +132,9 @@ export function dallAlto(S, dt) { const d = S.d; if (S.giro) S.gente?.passo(dt, 
 export function incontri(S, dt, A) {
   const d = S.d, x = S.giro ? d.x : centro(d.s) + d.x, z = S.giro ? d.z : -d.s
   const U = S.giro ? S.R?.mondo.urti : null; U?.passo(dt, d, A.suono, S.gente, S)
+  if (!S.giro && S.gente) deviaInPista(d, S.gente.lista, centro, dt) // in gara: davanti a un bambino, a un allievo o al maestro si curva e si frena, senza cadere
   const n = S.gente?.passo(dt, { x, z, y: d.y, rotta: d.rotta, v: d.v, a: d.aria, caduta: !!d.caduta })
-  if (n && S.giro?.mezzo) { /* chi guida non inciampa: ci pensa urti-mezzi.js */ } else if (n && U) U.persona(n, S, A); else if (n && !d.caduta && !(d.immune > 0)) {
+  if (n && S.giro?.mezzo) { /* chi guida non inciampa: ci pensa urti-mezzi.js */ } else if (n && U) U.persona(n, S, A); else if (n && protetto(n)) { /* bambini e scuola: mai */ } else if (n && !d.caduta && !(d.immune > 0)) {
     const lato = Math.random() < 0.5 ? -1 : 1
     S.gente.butta(n, -lato, x, z); A.suono.botta(); S.R?.extra?.vivi?.H.urtato(n)
     if (d.v > 4) cadi(d, 'scontro', lato)
