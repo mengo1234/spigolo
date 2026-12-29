@@ -234,8 +234,16 @@ async function prepara({ id, panni }) {
     try { sc.ritrae() } finally { maglia.onAfterRender = dopo }
     const invio = performance.now() - t0, reset = r.info.autoReset && frame !== r.info.render.frame
     const costo = { invio, chiamate:r.info.render.calls - (reset ? 0 : chiamate), triangoli:r.info.render.triangles - (reset ? 0 : triangoli) }
-    if (!vistaInCamera) throw Error('Maglia fuori ripresa ' + modo + ' a ' + d + ' m')
-    if (r.getContext().isContextLost()) throw Error('Contesto WebGL perso')
+    if (!vistaInCamera || r.getContext().isContextLost()) {
+      // La perdita di contesto può essere segnalata solo al prossimo
+      // giro del browser. Non avanzare la posa e non scartare il quadro.
+      await new Promise(resolve=>setTimeout(resolve,80))
+      if (r.getContext().isContextLost() || sc.guardia.persa) throw Error('Contesto WebGL perso')
+      const catena=[]
+      for(let o=maglia;o;o=o.parent) catena.push([o.name||o.type,o.visible,o.layers.mask])
+      throw Error('Maglia fuori ripresa '+JSON.stringify({modo,d,f:passo.f,catena,
+        costo,schermo:presa?.schermo,frustum:maglia.frustumCulled,layer:c.layers.mask}))
+    }
     return { vista, costo, presa, jpeg:r.domElement.toDataURL('image/jpeg',.96).split(',')[1] }
   }
   // Vista ortogonale alla direzione di discesa, sullo stesso identico
@@ -323,6 +331,10 @@ async function foto(versione) {
           for (const k of ['lato','camera','mira']) assert.deepEqual(q.presa[k],rif.presa[k])
         }
         campioni.push({vista,presa:q.presa,costo:q.costo})
+        if(f%15===0 || [51,53,123,125].includes(f)){
+          console.log(versione,'quadro',f,q.presa.fase,q.costo.chiamate)
+          writeFileSync(out+versione+'-parziale.json',JSON.stringify({stato,campioni}))
+        }
         const nome='-polso-npc-'+String(f).padStart(3,'0')+'.jpg'
         const jpg=Buffer.from(q.jpeg,'base64')
         assert(jpg.length>2000 && jpg.readUInt16BE()===0xffd8)
