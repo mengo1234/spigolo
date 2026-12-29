@@ -2,19 +2,18 @@
 import * as THREE from 'three'
 import { costruisci, rifinisci } from '../src/officina-case.js'
 import { Brecce, EDIFICI, pavimentoRotto } from '../src/breccia.js'
-import { montagna } from './montagna.mjs'
 import { NX, NZ, X0, Z0 } from '../src/krampus-officina.js'
-import { snellisci } from '../src/krampus-maglie.js'
-import { POSTI } from '../src/krampus-posti.js'
-const { mondo } = montagna(), h = new Float32Array(NX * NZ); for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) h[j * NX + i] = mondo.altezza(X0 + i, Z0 + j)
-const STANZE = [...POSTI.capanne, ...POSTI.altre.filter((c) => c.dentro)], NOMI = process.argv[2]?.split(',') ?? STANZE.map((c) => c.id).filter((c) => c !== 'serra') /* la serra ha la sua prova */; let male = 0
+import { snellisci, STANZE } from '../src/krampus-maglie.js'
+import { snelle, pronta } from '../src/krampus-snelle.js'
+await pronta; const { montagna } = await import('./montagna.mjs'), { mondo } = montagna(), h = new Float32Array(NX * NZ); for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) h[j * NX + i] = mondo.altezza(X0 + i, Z0 + j)
+const NOMI = process.argv[2]?.split(',') ?? STANZE.map((c) => c.id).filter((c) => c !== 'serra') /* la serra ha la sua prova */; let male = 0
 const vero = (ok, ...t) => { if (!ok) male++; console.log(ok ? 'ok' : 'NO', ...t) }, MAT = new THREE.MeshBasicMaterial()
 const area = (o) => { const g = o.geometry, P = g.attributes.position, I = g.index.array, T = new THREE.Triangle(); let s = 0; for (let i = 0; i < (g.userData.vero ?? I.length); i += 3) { if (I[i] === I[i + 1]) continue; T.a.fromBufferAttribute(P, I[i]); T.b.fromBufferAttribute(P, I[i + 1]); T.c.fromBufferAttribute(P, I[i + 2]); s += T.getArea() } return s }
 for (const nome of NOMI) {
   const { maglie, vol } = (({ maglie, voxel, suolo }) => rifinisci({ maglie, voxel, suolo }))(costruisci({ tipo: 'krampus', id: nome, h })), R = new THREE.Group()
-  for (const m of maglie) { const g = new THREE.BufferGeometry(), n = m.p.length / 3; g.setAttribute('position', new THREE.BufferAttribute(m.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m.n, m.n.length / n, true)); g.setAttribute('uv', new THREE.BufferAttribute(m.u, 2)); g.setAttribute('color', new THREE.BufferAttribute(m.c, 4, true)); const S = new Float32Array(n), q = m.s.length / n; for (let i = 0; i < n; i++) S[i] = m.s[i * q]; g.setAttribute('strato', new THREE.BufferAttribute(S, 1)); g.setIndex(new THREE.BufferAttribute(m.i.slice(), 1)); const o = new THREE.Mesh(g, MAT.clone()); o.userData = { gruppo: m.g, tipo: m.tipo }; R.add(o) }
+  snelle(maglie, nome); for (const m of maglie) { const g = new THREE.BufferGeometry(), n = m.p.length / 3; g.setAttribute('position', new THREE.BufferAttribute(m.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m.n, m.n.length / n, true)); g.setAttribute('uv', new THREE.BufferAttribute(m.u, 2)); g.setAttribute('color', new THREE.BufferAttribute(m.c, 4, true)); const S = new Float32Array(n), q = m.s.length / n; for (let i = 0; i < n; i++) S[i] = m.s[i * q]; g.setAttribute('strato', new THREE.BufferAttribute(S, 1)); g.setIndex(new THREE.BufferAttribute(m.i.slice(), 1)); const o = new THREE.Mesh(g, MAT.clone()); o.userData = { gruppo: m.g, tipo: m.tipo }; R.add(o) }
   R.position.set(100, 50, -30); R.rotation.y = 0.7; const scena = new THREE.Group(); scena.add(R); R.updateMatrixWorld(true); EDIFICI.clear(); EDIFICI.add({ R, box: vol.box, inv: new THREE.Matrix4() })
-  const magre = snellisci(R, 1, STANZE.find((c) => c.id === nome)); while (!magre.next().done);
+  const magre = snellisci(R); while (!magre.next().done);
   const volati = [], M = { scena, persone: { sfuse: { lancia: (t, m, v, w, o) => { const q = { m: m.clone(), v, ...o }; volati.push(q); return q }, togli: () => {} } } }, B = new Brecce(M), base = R.children.slice(), prima = base.map((o) => o.geometry.index.array.slice())
   const buttati = []; const orig = B.taglia.bind(B); let tolta = 0, persa = 0; B.taglia = (Z, F, o, pezzi) => { const a = area(o), t0 = performance.now(), n0 = Z.fori.get(o)?.extra.length ?? 0; orig(Z, F, o, pezzi); const f = Z.fori.get(o), b = area(o), resto = (f?.extra.slice(n0) ?? []).reduce((s, k) => s + area(k), 0); let p = 0; for (const m of pezzi ?? []) for (const q of m.get(o) ?? []) { const T = new THREE.Triangle(), v = q.map((x) => new THREE.Vector3(...x.q)); for (let i = 1; i + 1 < v.length; i++) p += T.set(v[0], v[i], v[i + 1]).getArea() } tolta += p; persa = Math.max(persa, Math.abs(a - b - resto - p) / Math.max(1, p)) }; void buttati
   const b = vol.box, mx = (b[0] + b[3]) / 2, lx = (b[3] - b[0]) * 0.24, lati = [[mx, 1.2, b[5] + 0.3], [mx, 1.2, b[2] - 0.3], [b[3] + 0.3, 1.4, (b[2] + b[5]) / 2], [mx - lx, 1.3, b[5] + 0.3], [mx + lx, 1.3, b[2] - 0.3]]

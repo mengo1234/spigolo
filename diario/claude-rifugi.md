@@ -207,3 +207,9 @@ A calpestio: una riga mia in `raccogli`: se `geometry.userData.vero` c'è, si se
 - `src/arredi-entrata.js` (nuovo): cassonetti, sbarra, lettore, garitta, lampioni, aiuola, cavalletto e tombino; `attorno-valle.js` dice solo dove stanno. `facciata-valle.js`: massi del torrente a spacco, con crepe e neve. `biglietteria.js`: le sdraio di `sdraio.js`.
 - La regia li ha visti sul foglio: 8. Resta un difetto piccolo: da 50 cm il bordo della neve sui massi è spezzettato.
 - Il negozio di sci nuovo (stanza e facciata) NON è qui: resta sul ramo `claude/spigolo-stubn-viva`.
+
+## 29 dicembre, sera: il villaggio si rompe e pesa meno
+- Le case dei Krampus si sfondano e bruciano con lo stesso sistema dei rifugi. `node prove/krampus-rotture.mjs` (13 case, tutto giusto; solo conti, non visto in partita).
+- Copie leggere rifatte col semplificatore di meshoptimizer, in un lavoratore a parte (`krampus.worker.js`, `krampus-snelle.js`): dallo spiazzo 1,74 milioni di triangoli → 0,57; ombra 0,62 → 0,17; nella pagina il passo più lungo 147 → 9 ms.
+- A chi tiene `breccia.js`: una riga in `vicine()`, `n = g.userData.vero ?? I.length` (le copie leggere in coda all'indice non sono muro).
+- A chi tiene `fabbrica.js`: `risposta()` è la stessa funzione di prima col nome; in più `aParte()`/`congeda()` per il lavoratore dei Krampus e `parti`/`lontana` passate a `userData` in `metti()`. Per rifugi e case non cambia niente.
