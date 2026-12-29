@@ -27,7 +27,7 @@ import { cappucciGiacca } from './cappuccio-giacca.js'
 import { dotazione } from './divisa.js'
 import { SPESSORE, BIANCO, GRUMI } from './manto-gente.js'
 import { VERTICE as COPRE, NASCOSTO, FRAMMENTO, CASELLA } from './cappuccio-su.js'
-import { attaccatura, taglio, taglioPiano, TAGLI, BARBE } from './capelli.js'
+import { attaccatura, gonfia, taglio, taglioPiano, TAGLI, BARBE } from './capelli.js'
 import { ritocca } from './teste.js'
 import { CAPI, cuciCapo } from './sartoria.js'
 import { caricaPezze, caricaRifiniture, foderaGente } from './tute-dettagli.js'
@@ -193,6 +193,7 @@ export function* cuciPiano(persone, livello) {
       if (c.cala && p[2] < -.088 && p[1] < 1.80) { const k = S(-.088, -.112, p[2]); p[1] -= .055 * k; p[2] += .040 * k }   // sotto il berretto la coda esce più in basso, alla nuca
       if (livello && c.n === 'busto' && p[1] > 1.524) { p[1] += .004 + .020 * livello; p[0] *= .92; p[2] = -.004 + (p[2] + .004) * .92 }   // oltre i pochi metri il collo della testa è tagliato più su: questo gli entra dentro, se no alla nuca resta una fessura
       let freno = 0
+      if (c.disegno === DISEGNO.ciocche && !c.lana && c.testa) gonfia(p, c.n, c.testa, c.seme ?? 0)
       if (c.lana) { // compressione del capello e del suo movimento nel vento
         const z = p[2] - .012, a = Math.abs(Math.atan2(p[0], z)), t = pressioneLana(c.lana, a, p[1], livello === 0 && c.n === 'lunghi')
         // Nei quattro bit alti dello strato, liberi sulle ciocche, 15
@@ -200,8 +201,8 @@ export function* cuciPiano(persone, livello) {
         if (livello < 2 && c.disegno === DISEGNO.ciocche) freno = 16 * Math.min(15,Math.round(22*t))
         if (t) { const y = p[1] - 1.702, r = Math.hypot(p[0] / .073, z / .092, y > 0 ? y / .1 : 0); if (r > 1) { const k = 1 + (1 / r - 1) * t; p[0] *= k; p[2] = .012 + z * k; if (y > 0) p[1] = 1.702 + y * k } } }
       const latoCalzone = p[0], quotaCalzone = p[1], zManica = p[2]
-      const visoVicino = livello < 2 && forma.viso && c.disegno === DISEGNO.testa && p[1] > 1.50 // la luce segue i tratti scolpiti in visi.js
-      if (c.disegno === DISEGNO.testa) nor[q * 4 + 3] = Math.round(127 * Math.max(-1, Math.min(1, (p[1] - attaccatura(Math.abs(Math.atan2(p[0], p[2] - .008)) * 180 / Math.PI, forma.stempio ?? .1)) / .04))) // quanto si è sopra l'attaccatura dei capelli, da -4 a 4 cm: lo legge la rasatura dipinta
+      const visoVicino = livello < 2 && forma?.viso && c.disegno === DISEGNO.testa && p[1] > 1.50 // la luce segue i tratti scolpiti in visi.js
+      if (c.disegno === DISEGNO.testa) nor[q * 4 + 3] = Math.round(127 * Math.max(-1, Math.min(1, (p[1] - attaccatura(Math.abs(Math.atan2(p[0], p[2] - .008)) * 180 / Math.PI, forma?.stempio ?? .1)) / .04))) // quanto si è sopra l'attaccatura dei capelli, da -4 a 4 cm: lo legge la rasatura dipinta
       if (visoVicino) rigira(p, nor, q * 4, forma)
       if (!visoVicino && !c.foggia && forma.donna > .5 && !forma.bambino && livello < 3 && p[1] > .76 && p[1] < 1.42 && Math.abs(p[0]) < .26) rigira(p, nor, q * 4, forma)
       if (c.foggia) c.foggia(p); else deforma(p, forma); pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
@@ -368,7 +369,7 @@ const COLORE = /* glsl */`
       vec2 mz = vec2(abs(vRest.x), vRest.y); float gote = exp(-pow((mz.x - .048) / .024, 2.) - pow((mz.y - 1.646) / .022, 2.)) + .9 * exp(-pow(mz.x / .018, 2.) - pow((mz.y - 1.648) / .017, 2.)) * step(.1, vRest.z) + .8 * smoothstep(.066, .076, mz.x) * step(abs(mz.y - 1.665), .04);
       { vec3 q = pe * PELLE_K; pe = mix(vec3(dot(q, vec3(.3, .5, .2))), q, .82) / PELLE_K; } /* la foto è rossiccia e a chiazze: conta il disegno, il colore è quello della persona */ col = pe * t.rgb * PELLE_K; col = mix(col, col * vec3(1.10, .74, .72), clamp(gote, 0., 1.) * v1.y * .55); { /* la fronte è più gialla, il centro del viso più rosso, sotto gli occhi e sulla mandibola più freddo */ float vic2 = smoothstep(.05, .10, vRest.z), fr = smoothstep(1.700, 1.735, mz.y) * vic2, ma = smoothstep(1.625, 1.600, mz.y) * vic2, oc = exp(-pow((mz.x - .034) / .016, 2.) - pow((mz.y - 1.672) / .008, 2.)) * vic2, chz = onde(vRest.xy * 95. + vRest.z * 60.) - .5; col *= mix(vec3(1.), vec3(1.00, 1.03, .93), fr) * mix(vec3(1.), vec3(.93, .97, 1.00), ma) * mix(vec3(1.), vec3(.86, .83, .90), oc) * (1. + chz * vec3(.05, .11, .11)); } vec3 ca = tinta(5.).rgb, ba = tinta(10.).rgb; float rasa = 0., gLabbra = 0., gr = onde(vUvp * 900.) * .5 + onde(vUvp * 430. + 7.) * .5;
       { vec4 fo = grezza(58.); vec3 q = vRest; float kb = 1. + .24 * fo.y; q.y = 1.55 + (q.y + .05 * fo.y - 1.55) / kb; q.xz /= kb; q.y = 1.66 + (q.y - 1.66) / (1. - .035 * fo.x); q.x /= 1. - .045 * fo.x; // la testa di donne e bambini torna nelle misure del modello
-        float an = degrees(atan(q.x, q.z - .008)), d = vPelo + (onde(vec2(an * .16 + 9., q.z * 30.)) - .5) * .010 + (onde(vec2(an * 2.3, q.y * 26.)) - .5) * .008, su = smoothstep(-.003, .021, d) * v1.x * (1. - fo.w * max(.15 + .85 * smoothstep(1.712, 1.742, q.y), smoothstep(68., 58., abs(an)))), pu = caso(floor(vUvp * 1500.)); // il bordo sfuma in un paio di centimetri: niente riga, niente dentini
+        float an = degrees(atan(q.x, q.z - .008)), d = vPelo + (onde(vec2(an * .16 + 9., q.z * 30.)) - .5) * .010 + (onde(vec2(an * 2.3, q.y * 26.)) - .5) * .008, su = smoothstep(-.003, mix(.021, .009, smoothstep(52., 66., abs(an))), d) * v1.x * (1. - fo.w * max(.15 + .85 * smoothstep(1.712, 1.742, q.y), smoothstep(68., 58., abs(an)))), pu = caso(floor(vUvp * 1500.)); // il bordo sfuma in un paio di centimetri: niente riga, niente dentini
         su *= mix(mix(.35, 1., pu), 1., smoothstep(.45, .9, v1.x)); float ciocca = onde(vec2(an * 1.7, q.y * 14. + q.z * 9.)) * .6 + onde(vec2(an * 5.3, q.y * 22.)) * .4; col = mix(col, mix(ca, col, .3 * fo.w) * mix(.50 + .42 * ciocca, .8, fo.w), clamp(su, 0., .95)); rasa = su; gOcc *= 1. - .2 * su; }
       vec3 mo = texture(masch, vec3(vUvp, 8.), 4.).rgb; // la maschera sfumata: a grana piena faceva macchie chiare sotto i peli
       float gb = mix(.5, onde(vUvp * 2600.) * .55 + onde(vUvp * 1500. + 7.) * .45, 1. - smoothstep(.2, .7, fwidth(vUvp.x) * 2600.)), pb = clamp(max(mo.g * v0.y, mo.b * v0.z) * 2.1 * (.82 + .24 * gb), 0., .92); col = mix(col, mix(ba * (.70 + .4 * gb), col * .5, .18), pb);

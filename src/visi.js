@@ -11,7 +11,7 @@ const T = {
     [0, 50, 14, 17, -.27, 0, -4.4, 105], [0, 80, 11, 15, -.16, 0, -1.8, 100], [15, 41, 8, 8, -2.0, 1.0, -.6, 100], [0, 40, 10, 7, 0, -.9, -.4, 105], // naso più stretto e corto, ali strette, base bassa: le narici non si vedono da davanti
     [54, 62, 17, 13, 1.2, .8, 2.2, 45], [50, 30, 14, 16, -2.2, 0, -1.2, 45], // zigomi, e sotto la guancia che rientra
     [62, 4, 22, 30, -6.5, 1.5, 0, 5], [38, -22, 20, 17, -5.0, 1.0, 0, 30], [0, -20, 30, 16, -.06, 5.2, -2.8, 60], // mandibola e mento
-    [24, 17.5, 9, 9, -1.6, .9, .2, 90], [0, 17, 34, 13, 0, 1.4, 0, 80],
+    [24, 17.5, 9, 9, -1.8, 1.9, .2, 90], [0, 17, 34, 13, 0, 1.4, 0, 80],
   ],
   // chi ha gli anni: la pelle scende
   vecchia: [
@@ -70,10 +70,10 @@ export function scolpisciViso(p, v, d, b) {
     const ex = x - 33.5, ey = y - 85.5, q = (ex * ex) / 470 + (ey * ey) / 330, e = (b ? .20 * b : d ? .185 * d + .045 * v.occhi : .03 * v.occhi) * Math.exp(-q * q) * S(60, 80, z)
     O[0] += ex * e; O[1] += ey * e * (b ? 1.12 : d ? 1.35 : 1.1)
     if (b) { // un bambino non è un adulto piccolo: naso piccolo, mento e mandibola piccoli, guance piene, fronte tonda
-      const n = b * G(x, 0, 16) * S(105, 128, z); O[2] -= n * G(y, 54, 21) * 9.5; O[0] -= x * .20 * b * G(x, 0, 20) * G(y, 45, 15) * S(95, 118, z); O[1] += b * G(x, 0, 24) * G(y, 45, 15) * S(95, 118, z) * 2.6
+      const n = b * G(x, 0, 16) * S(105, 128, z); O[2] -= n * G(y, 54, 21) * 9.5; O[0] -= x * .28 * b * G(x, 0, 20) * G(y, 45, 15) * S(95, 118, z); O[1] += b * G(x, 0, 24) * G(y, 45, 15) * S(95, 118, z) * 2.6
       const giu = b * S(6, -34, y) * S(-20, 40, z); O[1] += giu * 9; O[0] -= x * giu * .10; O[2] -= giu * 4
       const g = b * G(x, 45, 19) * G(y, 32, 20) * S(30, 60, z); O[0] += g * 3.8; O[1] -= g * .6; O[2] += g * 4.6
-      O[2] += b * G(y, 128, 26) * G(x, 0, 50) * S(50, 80, z) * 1.8; O[2] -= b * G(y, 104, 12) * G(x, 0, 60) * S(60, 85, z) * 4.5; O[0] -= x * .045 * b * G(x, 0, 30) * G(y, 17, 11) * S(85, 105, z) }
+      O[2] += b * G(y, 128, 26) * G(x, 0, 50) * S(50, 80, z) * 1.8; O[2] -= b * G(y, 104, 12) * G(x, 0, 60) * S(60, 85, z) * 4.5; O[0] -= x * .17 * b * G(x, 0, 30) * G(y, 17, 13) * S(85, 105, z); O[1] += b * G(x, 25, 8) * G(y, 17, 9) * S(85, 105, z) * 1.6 }
   }
   const col = G(y, -74, 34) * (d && !b ? d : b ? .5 : 0); O[0] -= x * .085 * col; O[2] -= z * .05 * col * (z > 0 ? 1 : 0) // il collo
   p[0] = Math.max(0, x + O[0]) / 1000; p[1] = 1.6 + (y + O[1]) / 1000; p[2] = (z + O[2]) / 1000
