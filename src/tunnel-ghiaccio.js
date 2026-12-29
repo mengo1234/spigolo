@@ -6,16 +6,16 @@ import { neveAttorno } from './appoggio.js'
 import { nuvole, rumore } from './scultura.js'
 import { vivo } from './vivo.js'
 import { arreda } from './tunnel-arredo.js'
-import { cuccioli } from './tunnel-cuccioli.js'
 
 const { sin, cos, abs, max, min, hypot, PI, exp, sign, atan2, floor, round, sqrt } = Math
 export const liscio = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const lim = (x, a, b) => min(b, max(a, x))
 
 /** I tunnel della montagna. linea: per dove si scende, da monte a valle; da, a: metri della linea coperti. */
+/** Chi abita un tunnel, per nome: { riempi, passo, colpo, butta }. Si registra da solo (tunnel-cuccioli.js). */
+export const OSPITI = {}
 export const TUNNEL = [
   { id: 'organo', nome: 'L’Organo di Ghiaccio', linea: [[1910, 672], [1904, 659], [1899, 646], [1892, 634], [1884, 623], [1876, 611], [1868, 600]], da: 16, a: 68, sala: 42 },
-  { id: 'cuccioli', nome: 'La Culla dei Mammut', linea: [[-900, 1150], [-910, 1144], [-919, 1136], [-927, 1127], [-934, 1117], [-939, 1106], [-942, 1094], [-943, 1084]], da: 16, a: 64, sala: 38 },
 ]
 
 /** La via al coperto: punti ogni metro, fondo liscio sopra la neve, larghezza e altezza della volta. l positivo = a sinistra di chi scende. */
@@ -170,7 +170,7 @@ export function* costruisci(G, M, note, quota = (x, z) => M.altezza(x, z)) { // 
     const scende = (t) => { const y = sin(PI * t), n = nuvole(t * 9 + s, 3, v, 3) - 0.5; return lim(0.30 + 0.34 * liscio(0.62, 0.1, y) + 0.75 * n, 0.12, 0.66) }
     nevica(griglia(12, 110, (u, t) => { const c = faccia(1 - scende(t) * u, t), P = G.posto(s), n = nuvole(c[0] * 1.3, c[1] * 1.3, c[2] * 1.3, 3) - 0.5, o = v * (u < 0.02 ? 0 : (0.10 + 0.34 * sin(PI * min(1, u * 0.86 + 0.08)) + 0.22 * n) * (1 - liscio(0.86, 1, u) * 1.35)), giu = 0.16 * sin(PI * u) * sin(PI * t); return [c[0] + P.tx * o, c[1] - giu * liscio(0.6, 1, u) + 0.12 * sin(PI * u), c[2] + P.tz * o] }, -v), (i) => { const t = (i % 111) / 110, u = floor(i / 111) / 12; return liscio(0.015, 0.09, t) * liscio(0.985, 0.91, t) * (1 - 0.9 * liscio(0.86, 1, u)) }); yield
     vesti(h, { luce: (q, y) => 0.62 + 0.3 * y, spesso: (q, l, y) => 0.75 + 0.7 * (1 - y), brina: (q, l, y) => 0.14 + 0.5 * liscio(0.95, 1.22, y) + 0.6 * liscio(0.3, 0.02, y) + 0.5 * liscio(3.6, 6, abs(l)) }) } yield
-  yield* arreda.riempi({ G, g, vesti, S, note, giorno, quota }); if (G.id === 'cuccioli') yield* cuccioli.riempi({ G, g, S, M })
+  yield* arreda.riempi({ G, g, vesti, S, note, giorno, quota }); if (OSPITI[G.id]) yield* OSPITI[G.id].riempi({ G, g, S, M })
   // un pezzo solo per tutto il ghiaccio
   const tot = pezzi.reduce((q, h) => q + h.attributes.position.count, 0), H = new THREE.BufferGeometry(), I = []; let base = 0; for (const [n, k] of [['position', 3], ['normal', 3], ['dati', 4], ['asse', 3]]) { const A = new Float32Array(tot * k); let i = 0; for (const h of pezzi) { A.set(h.attributes[n].array, i); i += h.attributes[n].array.length } H.setAttribute(n, new THREE.BufferAttribute(A, k)) }
   for (const h of pezzi) { const n = h.attributes.position.count; if (h.index) for (const i of h.index.array) I.push(i + base); else for (let i = 0; i < n; i++) I.push(i + base); base += n; h.dispose() } H.setIndex(I); H.computeBoundingSphere()
@@ -184,7 +184,7 @@ export class Tunnel {
     this.R = R; const { M } = R, prima = this.prima = M.altezza.bind(M), urto = M.urto.bind(M), o = {}; this.uT = { value: 0 }; this.t = 0
     this.lista = lista.map((D) => ({ G: new Galleria(D, prima), stato: 'lontano', note: { uT: this.uT, uNote: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, -99)) }, uTu: { value: new THREE.Vector3(0, -999, 0) }, lumi: [], prossima: 0 } }))
     M.altezza = (x, z) => { const h = prima(x, z); for (const { G } of this.lista) { const q = G.dove(x, z, o); if (!q) continue; const k = G.peso(q.s, q.l); return k > 0 ? h + max(0, G.fondo(q.s) - h) * k : h } return h }
-    this.zitto = vivo.su('sparo', (e) => { for (const T of this.lista) if (T.S && T.qui) { arreda.colpo(this, T, e); if (e.da === 'tu') cuccioli.colpo(this, T, e) } })
+    this.zitto = vivo.su('sparo', (e) => { for (const T of this.lista) if (T.S && T.qui) { arreda.colpo(this, T, e); if (e.da === 'tu') OSPITI[T.G.id]?.colpo(this, T, e) } })
     // chi arriva di fianco trova una duna dura, non ci passa attraverso
     M.urto = (x, z) => { for (const { G, S } of this.lista) { const q = G.dove(x, z, o); if (!q || q.s < G.da + 0.4 || q.s > G.a - 0.4) continue; const C = S?.colonna; if (C && hypot(x - C.x, z - C.z) < C.r + 0.3) return [C.x, C.z]; const W = G.mezza(q.s), l = abs(q.l); if (l > W + 0.7 && l < W + 3.4) { const p = G.posto(q.s, sign(q.l) * (l - 1.5)); return [p.x, p.z] } } return urto(x, z) }
   }
@@ -199,9 +199,9 @@ export class Tunnel {
       const { G } = T, l = hypot(d.x - G.centro[0], d.z - G.centro[1])
       if (T.stato === 'lontano') { if (l < 420) { T.lavoro = costruisci(G, R.M, T.note, this.prima); T.stato = 'nasce' } continue }
       if (T.stato === 'nasce') { const da = performance.now(); let q; do q = T.lavoro.next(); while (!q.done && performance.now() - da < 2); if (q.done) { T.S = q.value; T.stato = 'pronto'; T.lavoro = null; R.scena.add(T.S.g); T.S.g.updateMatrixWorld(true) } continue }
-      const S = T.S, vede = l < 380; S.g.visible = vede; if (!vede) { T.dentro = false; T.qui = null; if (S.cuccioli) cuccioli.passo(dt, this, T, k); continue }
+      const S = T.S, vede = l < 380; S.g.visible = vede; if (!vede) { T.dentro = false; T.qui = null; OSPITI[T.G.id]?.passo(dt, this, T, k); continue }
       if (S.g.userData.ghiaccio) S.g.userData.ghiaccio.visible = l < 240
-      T.note.uTu.value.set(d.x, d.y ?? R.M.altezza(d.x, d.z), d.z); this.scia(dt, d, T, k); arreda.passo(dt, this, T, k, camera); if (S.cuccioli) { this.occhio = camera?.position; cuccioli.passo(dt, this, T, k) }
+      T.note.uTu.value.set(d.x, d.y ?? R.M.altezza(d.x, d.z), d.z); this.scia(dt, d, T, k); arreda.passo(dt, this, T, k, camera); this.occhio = camera?.position; OSPITI[T.G.id]?.passo(dt, this, T, k)
     }
   }
   /** Le pareti ti fanno scivolare lungo, non ti buttano giù. */
@@ -218,5 +218,5 @@ export class Tunnel {
     const stringi = (p, bordo, tetto) => { const q = G.dove(p.x, p.z, this.w ??= {}); if (!q || q.s < G.da - 2.5 || q.s > G.a + 0.5) return; const s = lim(q.s, G.da, G.a), W = G.mezza(s) - bordo; if (abs(q.l) > W) { const c = G.posto(q.s, sign(q.l) * W); p.x = c.x; p.z = c.z; q.l = sign(q.l) * W } const e = min(0.95, abs(q.l) / G.mezza(s)), H = G.fondo(s) + G.volta(s) * sqrt(1 - e * e) - tetto; p.y = max(G.fondo(s) + 0.75, min(p.y, H)) }
     stringi(pos, 0.95, 0.75); stringi(mira, 0.5, 0.6)
   }
-  butta() { this.zitto?.(); for (const T of this.lista) { T.S?.g.removeFromParent(); cuccioli.butta(T.S) } }
+  butta() { this.zitto?.(); for (const T of this.lista) { T.S?.g.removeFromParent(); OSPITI[T.G.id]?.butta(T.S) } }
 }

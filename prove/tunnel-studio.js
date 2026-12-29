@@ -5,7 +5,7 @@ import { cam, Foglio, M, peso, persona, posa, r, scatto, scena, tu } from './mon
 import { Anima } from '../src/anima.js'
 import { LUCE } from '../src/luce.js'
 import { Tunnel, TUNNEL } from '../src/tunnel-ghiaccio.js'
-window.pronto = false; const V = (...a) => new THREE.Vector3(...a), { sin, cos, hypot, atan2 } = Math; for (const k in PEZZI) delete PEZZI[k]; M.urto = () => null
+if (location.search.includes('cuccioli')) await import('../src/tunnel-cuccioli.js'); window.pronto = false; const V = (...a) => new THREE.Vector3(...a), { sin, cos, hypot, atan2 } = Math; for (const k in PEZZI) delete PEZZI[k]; M.urto = () => null
 const D = { ...TUNNEL.find((t) => t.id === (new URLSearchParams(location.search).get('id') ?? 'organo')) }; { const [x0, z0] = D.linea[0], [x1, z1] = D.linea[1], g = atan2(x1 - x0, -(z1 - z0)); D.linea = D.linea.map(([x, z]) => { const a = x - x0, b = z - z0; return [a * cos(g) + b * sin(g), -a * sin(g) + b * cos(g)] }) }
 const BASE = new Set(scena.children) // com'è lo studio prima del tunnel
 const suoni = { n: 0, nota() { this.n++ }, soffio() {} }, R = { M, scena, G: null, A: { record: {}, detti: [], avviso(t) { this.detti.push(t) }, soldi: 0, moneta(n) { this.soldi += n }, suono: suoni } }, U = new Tunnel(R, [D]), T = U.lista[0], G = T.G, k = { d: persona(), puoToccare: true, interagisce: true }, t0 = performance.now(); let fette = 0, lunga = 0

@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { nuvole, caso } from './scultura.js'
 import { forme, Mammut } from './mammut.js'
 import { vivo } from './vivo.js'
+import { OSPITI, TUNNEL } from './tunnel-ghiaccio.js'
 
 const { sin, cos, abs, max, min, hypot, PI, sign, atan2 } = Math, lim = (x, a, b) => min(b, max(a, x)), giro = (a) => atan2(sin(a), cos(a))
 const CHI = [{ nome: 'Briciola', alto: 0.92, l: 0.9, ds: -0.3 }, { nome: 'Zolla', alto: 1.12, l: 2.1, ds: 0.9 }, { nome: 'Nuvola', alto: 0.80, l: 1.7, ds: -1.5 }]
@@ -69,3 +70,4 @@ export const cuccioli = {
   basta(C) { if (C.branco) { C.branco.togli(); C.branco = null } },
   butta(S) { const C = S?.cuccioli; if (!C) return; this.basta(C); for (const m of C.L) m.butta() },
 }
+OSPITI.cuccioli = cuccioli; TUNNEL.push({ id: 'cuccioli', nome: 'La Culla dei Mammut', linea: [[-900, 1150], [-910, 1144], [-919, 1136], [-927, 1127], [-934, 1117], [-939, 1106], [-942, 1094], [-943, 1084]], da: 16, a: 64, sala: 38 })
