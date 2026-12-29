@@ -1,4 +1,5 @@
 import { ruggisci } from './ruggito.js'
+import { pallaAddosso } from './palla-suoni.js'
 // I suoni di pedane, cubi e percorsi: tutti fatti al momento con rumore e oscillatori, nessun campione.
 export class SuoniGioco {
   constructor(suono) { this.s = suono }
@@ -14,6 +15,8 @@ export class SuoniGioco {
   cubo() { this.soffio(5200, 2600, 0.22, 0.2, { q: 2 }); [1319, 1760, 2217, 2960].forEach((f, i) => this.s.nota(f, 0.22, 0.075, i * 0.05)) }
   lancio() { this.soffio(700, 2400, 0.22, 0.32, { q: 1.4, attacco: 0.05 }) }
   splat() { this.soffio(1500, 260, 0.24, 0.6, { tipo: 'lowpass', q: 0.6, attacco: 0.004 }); this.s.nota(140, 0.12, 0.2) }
+  /** Una palla di neve ha preso qualcuno. dove: 'giacca', 'casco' o 'viso'; vicino 0…1; forza 0,35…1,3; mio: ha preso te. */
+  pallaAddosso(dove, vicino, forza, mio) { pallaAddosso(this.s, dove, vicino, forza, mio) }
   sorso() { [0, 0.16, 0.32].forEach((q) => this.scivola(240, 420, 0.11, 0.13, 'sine', q)); [523, 659, 784].forEach((f, i) => this.s.nota(f, 0.3, 0.08, 0.5 + i * 0.06)) }
   ruggito() { ruggisci(this.s) }
   segreto() { [392, 523, 622, 784, 1047].forEach((f, i) => { this.s.nota(f, 0.5, 0.085, i * 0.09); this.s.nota(f * 2.01, 0.3, 0.025, i * 0.09 + 0.02) }) }

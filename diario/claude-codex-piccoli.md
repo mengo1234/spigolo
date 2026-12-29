@@ -90,11 +90,48 @@ Al torrente il primo giro dava le latifoglie più lente, il secondo no: lì anch
 
 Visto in partita: marciapiede, prato, bosco, casette. Visto solo nello studio, a fotogrammi fermi: l'albero che si dirada, i tre scheletri da 12 a 160 m, lo sbuffo, i pezzi di neve dei vialetti.
 
+## Terzo giro: le tre casette nel ceppo
+
+Stella, Luna e Abete usano le stesse forme, quindi il lavoro vale per tutte e tre.
+
+- Neve sul tetto: segue la curva del cappello, con spessore irregolare. Verso il bordo si assottiglia e cola a lingue. I ghiaccioli nascono dentro la neve.
+- Cappello: profilo tondo, fibre e grana, chiazze più scure verso l'orlo, brina. Sotto ci sono lamelle vere, una lunga e una corta.
+- Base: una pelle sola di neve dal pendio al tronco, al posto delle palle. Sale contro le radici e resta bassa davanti ai gradini. La neve sulle radici è una striscia che entra nel manto.
+- Gradini: la neve ai lati parte dal bordo delle tavole e ci si appoggia sopra di un dito, senza attraversarle.
+- Lanterna: luce calda più larga su porta, gradini e neve vicina, già dall'imbrunire (in `lumi.js` c'è l'opzione nuova `presto`, la usano solo le casette). Prima di notte i vetri della lanterna e delle finestre erano neri: ora sono accesi.
+- Un'asse della corteccia sopra la porta di Stella era bianca per un indice sbagliato: corretta.
+
+Triangoli (lontano, medio, vicino):
+
+| Casa | Prima | Adesso |
+|---|---|---|
+| Stella | 2628 / 7334 / 11277 | 2488 / 8896 / 15791 |
+| Luna | 2718 / 7386 / 11267 | 2578 / 8758 / 15117 |
+| Abete | 2569 / 7119 / 10930 | 2429 / 8453 / 14676 |
+
+Disegni: due per casa con l'ombra, come prima. Per questo ho alzato i limiti nelle prove `gnomi` e `mondo-casetta`: medio da 8000 a 9000, vicino da 12000 a 16000; il lontano resta sotto 3000.
+
+Tempo sui Mac, stessa pagina, casa Stella a 2 m con e senza, cinque volte a testa, alternate (mediana):
+
+| Giro | Casa | Con | Senza |
+|---|---|---|---|
+| 52558023296 | vecchia | 50,2 ms | 50,6 ms |
+| 52558023296 | nuova, prima stesura | 47,3 ms | 45,9 ms |
+| 52562114431 | nuova, seconda stesura | 55,0 ms | 50,9 ms |
+| 52567587837 | nuova, terza stesura | 51,7 ms | 52,4 ms |
+| 52570783308 | nuova, come è entrata | 55,1 ms | 55,2 ms |
+
+La differenza cambia segno da un giro all'altro: il costo della casa sta dentro il rumore della misura, che è di qualche millisecondo. Un costo piccolo non si può escludere.
+
+La dissolvenza dell'albero è vista in partita: otto fotogrammi, uno ogni decimo di secondo, con chi scia che passa accanto a una latifoglia del prato. Il fusto e i rami sfumano insieme in circa due decimi e l'ombra resta a terra. Chi scia è messo sulla linea dalla prova, non guidato coi comandi.
+
+Visto in partita, da 2 m, da sotto, dall'alto, all'imbrunire e di notte, e nello studio a 10 m, 2 m e 50 cm. Nessun errore nella pagina.
+
 ## Difetti piccoli rimasti
 
 - Padiglione: sul fronte del banco c'è una macchia di legno di un altro colore, con bordi a triangolo. C'era già prima.
 - Mano nuda sul bastone: il mignolo entra nel manico di quasi 5 mm. C'era già prima, non si vede col guanto.
 - La latifoglia fra 30 e 60 m ha i rametti un po' più grossi che da vicino.
-- Non ho visto i movimenti in un filmato, solo istanti fermi.
-- Neve sulle radici delle casette: da 2 m il contorno è ancora un po' a spigoli.
-- La dissolvenza dell'albero in movimento non è stata vista in un filmato.
+- Casette: da sotto, la neve sulle radici finisce in alto con una punta un po' a spigoli.
+- Casette: di notte i vetri della lanterna sono quasi bianchi, la fiamma si distingue poco.
+- Casetta Abete: nella foto a 2 m c'è una conca davanti alla porta. C'era già: è la camera che taglia un dosso di neve.
