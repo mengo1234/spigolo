@@ -13,10 +13,10 @@ const asta = (a, b, r) => { const d = [0, 1, 2].map((i) => b[i] - a[i]), l = d[0
 const cassa = (c, h, r = 0.002) => (x, y, z) => { const p = Math.abs(x - c[0]) - h[0] + r, q = Math.abs(y - c[1]) - h[1] + r, s = Math.abs(z - c[2]) - h[2] + r; return Math.hypot(Math.max(p, 0), Math.max(q, 0), Math.max(s, 0)) + Math.min(0, Math.max(p, q, s)) - r }
 Object.assign(PRESE, {
   // fra i polpastrelli di pollice, indice e medio: la bocca esce dalla parte del pollice, la brace guarda via
-  spinello: { forma: asta([0, 0.018, 0], [0, 0.05, 0], 0.0052), posto: [-0.05, 0.052, -0.05], assi: [[1, 0, 0], [0, -1, 0], [0, 0, -1]], dita: [1, 1, 0, 0], riposo: [46, 58, 30] },
+  spinello: { forma: asta([0, 0.018, 0], [0, 0.05, 0], 0.0052), posto: [-0.033, 0.0537, -0.0178], assi: [[1, 0, 0], [0, -0.848, 0.5299], [0, -0.5299, -0.848]], dita: [1, 1, 0, 0], riposo: [46, 58, 30] },
   accendino: { forma: cassa([0, 0.029, 0], [0.0062, 0.029, 0.0125], 0.004), posto: [-0.02, -0.012, -0.03], dita: [1, 1, 1, 1], riposo: [60, 70, 40], pollice: [-0.018, 0.052, -0.03] },
-  bustina: { forma: cassa([0, 0, 0], [0.0032, 0.045, 0.022], 0.002), posto: [-0.052, 0.012, -0.044], dita: [1, 1, 0, 0], riposo: [48, 62, 32] },
-  monetine: { forma: cassa([0, 0, 0], [0.0045, 0.0128, 0.0128], 0.001), posto: [-0.05, 0.02, -0.044], dita: [1, 1, 0, 0], riposo: [54, 68, 36] },
+  bustina: { forma: cassa([0, 0, 0], [0.0032, 0.045, 0.022], 0.002), posto: [-0.035, 0.012, -0.019], dita: [1, 1, 0, 0], riposo: [48, 62, 32] },
+  monetine: { forma: cassa([0, 0, 0], [0.0045, 0.0128, 0.0128], 0.001), posto: [-0.027, 0.018, -0.019], giro: [0, 1.05, 0], dita: [1, 1, 0, 0], riposo: [54, 68, 36] },
   scatoletta: { forma: cassa([0, 0, 0], [0.0075, 0.026, 0.026], 0.003), posto: [-0.03, 0.012, -0.036], dita: [1, 1, 1, 0], riposo: [60, 70, 40] },
   paioGuanti: { forma: asta([0, -0.05, 0], [0, 0.05, 0], 0.024), posto: [-0.014, 0, -0.012] },
 })

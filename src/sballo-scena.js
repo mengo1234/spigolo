@@ -6,6 +6,7 @@ import { vivo } from './vivo.js'
 import { dentro } from './sopravvivi.js'
 import { svolta } from './fiato.js'
 import { VisoMio } from './viso-mio.js'
+import { MOSSE } from './volti.js'
 import { Comparsa } from './comparse.js'
 import { Fumo } from './fumo.js'
 import { ARIA_VIVA } from './spruzzi.js'
@@ -144,7 +145,7 @@ class Sballata {
   fatti(dt) {
     const F = this.fumata, o = this.o, tu = this.scena.tu, Y = tu.viso, B = this.B; if (!F.attiva) return; const nome = F.ora.nome
     for (const { che, dato } of F.passo(dt)) {
-      if (che === 'nude') tu.dita.nude(!!dato); else if (che === 'apri') { dato ? tu.zaino?.apri?.() : tu.zaino?.chiudi?.(); this.suona('soffio', 2600, 4200, 0.2, 0.05) } else if (che === 'bocca' && nome === 'fuma') Y?.fai(dato ? 'beve' : null) /* labbra appena dischiuse: «apre» è la bocca per un boccone */
+      if (che === 'nude') tu.dita.nude(!!dato); else if (che === 'apri') { dato ? tu.zaino?.apri?.() : tu.zaino?.chiudi?.(); this.suona('soffio', 2600, 4200, 0.2, 0.05) } else if (che === 'bocca' && nome === 'fuma') { Y?.fai(dato === 'apre' ? 'beve' : null); this.stringe = dato === 'stringe' } /* labbra appena dischiuse: «apre» è la bocca per un boccone; poi si chiudono sulla canna */
       else if (che === 'scatto') { this.scatto = this.t; this.suona('soffio', 5600, 3000, 0.045, 0.34); this.suona('nota', 2350, 0.025, 0.05); if (!dato) this.scintille() } else if (che === 'fiamma' && dato) this.suona('soffio', 420, 260, 1.5, 0.05)
       else if (che === 'accesa') o.canna.accendi(); else if (che === 'tiro' && nome === 'fuma') { B.mezza = Math.max(0, B.mezza - 1); if (this.sballo.tiro(dato.forza > 0.6 ? 1 : 0.8)) { this.poi = 14; B.fumate++ } this.boccata = dato.forza } else if (che === 'sbuffo') this.suona('soffio', 1500, 480, dato.dura * 0.95, 0.085, { q: 0.7, attacco: 0.22 })
       else if (che === 'tosse') { F.tosse = 0.75; for (const q of [0, 0.32]) this.suona('soffio', 1100, 380, 0.17, 0.2, { q: 0.9, quando: q }) } else if (che === 'cenere') { this.cade = 1; o.canna.cenere(0); this.grigio = 0; this.suona('nota', 1500, 0.015, 0.02) } else if (che === 'spenta') { o.canna.spegni(); this.suona('soffio', 3400, 1200, 0.3, 0.05) } else if (che === 'latta') this.suona('nota', dato ? 1760 : 1320, 0.05, 0.05)
@@ -158,16 +159,21 @@ class Sballata {
   }
   lanciata() { const o = this.og.canna, d = this.S.d, tu = this.scena.tu; tu.gruppo.updateMatrixWorld(); o.getWorldPosition(A); this.M.scena.attach(o); this.volante = { g: o, t: 0, v: V(-Math.cos(d.rotta) * -2.6 + Math.sin(d.rotta) * d.v, 1.7, -Math.sin(d.rotta) * -2.6 - Math.cos(d.rotta) * d.v) } }
 
+  /** Le labbra strette attorno al filtro, un po' in avanti; di più mentre tira. */
+  labbra(dt) {
+    const Y = this.scena.tu.viso, F = this.fumata, k = (this.kLabbra = (this.kLabbra ?? 0) + ((this.stringe && F.ora?.nome === 'fuma' ? 1 : 0) - (this.kLabbra ?? 0)) * (1 - Math.exp(-dt * 16))); if (!Y?.teste || k < 0.004) return
+    const m = (i, x) => { const v = Y.v[i] + (x - Y.v[i]) * k; for (const o of Y.teste) o.morphTargetInfluences[i] = v }; m(MOSSE.apri, 0.085); m(MOSSE.stretta, F.tiro ? 0.85 : 0.6)
+  }
   // ───────── il fumo: segue il fiato, chi si muove e il vento
   vento(p) { const o = ARIA_VIVA.campo?.soffio?.(p.x, p.z, 1.5); return o ? (this.w ??= V()).set(o[0], o[1], o[2]) : (this.w ??= V()).set((ARIA_VIVA.x ?? 0.8) * 0.6, 0, (ARIA_VIVA.z ?? 0.5) * 0.6) }
   scintille() { const g = this.og.accendino; g.getWorldPosition(A); for (let i = 0; i < 7; i++) this.fumo.lancia(2, A.x, A.y + 0.07, A.z, (this.caso() - 0.5) * 1.3, 0.5 + this.caso(), (this.caso() - 0.5) * 1.3, 0.0016, 0.12 + 0.1 * this.caso(), 1, 0.7, 0.3) }
   sbuffa(dt) {
     const F = this.fumata, o = this.o, tu = this.scena.tu, d = this.S.d, f = this.fumo, c = this.caso, s = Math.sin(d.rotta), z = -Math.cos(d.rotta); f.vivi && this.trascina(dt); f.passo(dt); if (!o || !F.attiva || F.ora.nome === 'scambio') return
-    if (o.canna.accesa && this.og.canna.visible) { this.og.canna.updateWorldMatrix(true, false); A.set(0, o.canna.cima, 0).applyMatrix4(this.og.canna.matrixWorld); this.filoFumo = (this.filoFumo ?? 0) + dt * (F.tiro ? 10 : 30); while (this.filoFumo > 1) { this.filoFumo--; f.lancia(0, A.x, A.y, A.z, s * d.v * 0.7 + (c() - 0.5) * 0.05, 0.22 + 0.1 * c(), z * d.v * 0.7 + (c() - 0.5) * 0.05, 0.007 + 0.006 * c(), 1.3 + 0.7 * c(), 0.60, 0.66, 0.76) } if (F.tiro || c() < dt * 2) if (c() < dt * 5) f.lancia(2, A.x, A.y, A.z, (c() - 0.5) * 0.3, 0.3, (c() - 0.5) * 0.3, 0.001, 0.3, 1, 0.45, 0.12) }
+    if (o.canna.accesa && this.og.canna.visible) { this.og.canna.updateWorldMatrix(true, false); A.set(0, o.canna.cima, 0).applyMatrix4(this.og.canna.matrixWorld); const ogni = F.tiro ? 14 : 42; this.filoFumo = (this.filoFumo ?? 0) + dt * ogni; while (this.filoFumo > 1) { this.filoFumo--; const q = this.filoFumo / ogni /* nato fra un quadro e l'altro: un filo, non un grappolo */; f.lancia(0, A.x + s * d.v * 0.7 * q, A.y + 0.26 * q, A.z + z * d.v * 0.7 * q, s * d.v * 0.7 + (c() - 0.5) * 0.05, 0.22 + 0.1 * c(), z * d.v * 0.7 + (c() - 0.5) * 0.05, 0.007 + 0.006 * c(), 1.3 + 0.7 * c(), 0.60, 0.66, 0.76) } if (F.tiro || c() < dt * 2) if (c() < dt * 5) f.lancia(2, A.x, A.y, A.z, (c() - 0.5) * 0.3, 0.3, (c() - 0.5) * 0.3, 0.001, 0.3, 1, 0.45, 0.12) }
     if (this.cade) { this.cade = 0; for (let i = 0; i < 7; i++) f.lancia(0, A.x, A.y, A.z, s * d.v * 0.7 + (c() - 0.5) * 0.12, -0.5 - 0.3 * c(), z * d.v * 0.7 + (c() - 0.5) * 0.12, 0.0035, 0.7, 0.35, 0.35, 0.36) }
     const S = F.sbuffo; if (!S || !tu.viso?.labbra(B)) { this.anello = 0; return } tu.gruppo.localToWorld(B); D.set(0, 0.22, -1).applyQuaternion(tu.testa.getWorldQuaternion(QM)).normalize(); const forza = (S.come === 'nuvola' ? 0.9 : 1.55) * (1 - 0.55 * S.u) * (0.6 + 0.4 * S.forza)
     if (S.come === 'anelli') { const n = Math.floor(S.u * 3.4); if (this.anello !== n + 1 && n < 3) { this.anello = n + 1; const lato = A.crossVectors(D, SU).normalize().clone(), alto = V().crossVectors(lato, D); for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, r = 0.018, u = Math.cos(a), w = Math.sin(a), k = 0.17; f.lancia(0, B.x + (lato.x * u + alto.x * w) * r, B.y + (lato.y * u + alto.y * w) * r, B.z + (lato.z * u + alto.z * w) * r, D.x * 1.1 + (lato.x * u + alto.x * w) * k + s * d.v * 0.9, D.y * 1.1 + (lato.y * u + alto.y * w) * k - 0.25, D.z * 1.1 + (lato.z * u + alto.z * w) * k + z * d.v * 0.9, 0.013, 2, 0.80, 0.84, 0.90) } } return }
-    this.nube = (this.nube ?? 0) + dt * (S.come === 'nuvola' ? 58 : 46) * (1 - 0.4 * S.u); const largo = S.come === 'nuvola' ? 0.34 : 0.13; while (this.nube > 1) { this.nube--; const j = () => (c() - 0.5) * largo * forza; f.lancia(0, B.x, B.y, B.z, D.x * forza + j() + s * d.v * 0.9, D.y * forza + j(), D.z * forza + j() + z * d.v * 0.9, (S.come === 'nuvola' ? 0.034 : 0.021) * (0.8 + 0.5 * c()), 1.5 + 0.9 * c(), 0.78, 0.82, 0.89) }
+    this.nube = (this.nube ?? 0) + dt * (S.come === 'nuvola' ? 58 : 46) * (1 - 0.4 * S.u); const largo = S.come === 'nuvola' ? 0.34 : 0.13; while (this.nube > 1) { this.nube--; const j = () => (c() - 0.5) * largo * forza, q = this.nube / 50; f.lancia(0, B.x + D.x * forza * q, B.y + D.y * forza * q, B.z + D.z * forza * q, D.x * forza + j() + s * d.v * 0.9, D.y * forza + j(), D.z * forza + j() + z * d.v * 0.9, (S.come === 'nuvola' ? 0.034 : 0.021) * (0.8 + 0.5 * c()), 1.5 + 0.9 * c(), 0.78, 0.82, 0.89) }
   }
   /** L'aria porta via il fumo: ogni batuffolo prende il vento a poco a poco. */
   trascina(dt) { const f = this.fumo, s = f.s, w = this.vento(this.scena.tu.gruppo.position); for (let i = 0; i < f.vivi; i++) { const k = i * 13; if (s[k + 6] <= 0 || s[k + 12] !== 0) continue; const e = 1 - s[k + 6] / s[k + 7], q = Math.min(1, e * 2.4) * dt; s[k] += w.x * q * 0.8; s[k + 1] += w.y * q * 0.5; s[k + 2] += w.z * q * 0.8 } }
@@ -219,6 +225,7 @@ class Sballata {
   get grammi() { const F = this.fumata, inMano = F.ora?.nome === 'fuma' ? 1 : 0; return (this.B.canne + (this.B.mezza || inMano ? 1 : 0)) * GRAMMI }
   occhi(dt) {
     const d = this.S.d, q = this.guardia(d), F = this.fumata, fai = this.scambio ? 'compra' : F.ora?.nome === 'fuma' && this.o?.canna.accesa ? 'fuma' : null, P = this.sospetto, n = q?.n, fermo = this.fermo, loro = this.stelle > 0 || !!(fermo?.q || fermo?.attesa)
+    if (fermo?.q) this.sballo.finisce(3) // davanti ai carabinieri passa tutto: niente mucche in cielo mentre ti parlano
     this.buttata = Math.max(0, (this.buttata ?? 0) - dt); if (q?.vede && fai) this.visto = { fai, t: 20 }; else if (this.visto && (this.visto.t -= dt) < 0) this.visto = null
     const nuova = loro ? null : P.passo(dt, q, fai); if (loro) P.azzera(); this.allarme = loro || P.fase !== 'niente'; if (n && P.fase === 'guarda' && this.due?.includes(n)) { n.guardaTe = Math.max(n.guardaTe ?? 0, 0.6); n.voltato = Math.max(n.voltato ?? 0, 0.5) }
     if (!nuova || !n) return
@@ -239,7 +246,7 @@ class Sballata {
       const solo = F.ora.nome === 'fuma', m = this.minori(d); if (d.caduta || d.aria) { if (solo && F.stato.canna === null && !this.o.canna.accesa) this.B.mezza = Math.max(this.B.mezza, 1); this.lascia() } else if (solo && (d.v > PIANO + 1.5 || m < 26 || this.H.dialogo || this.vita?.locanda.attiva || this.vita?.aperto.attiva)) { if (m < 26) this.A.voce?.di?.('Ci sono dei bambini. La metto via', { forza: true }); this.viaDiQui('nascondi') } else if (!this.H.dialogo && this.scambio) this.lascia()
       if (this.scambio) { d.v = 0; d.trattieni = true } else if (F.attiva && d.v < 0.8 && !(S.m?.spinta > 0.3)) d.trattieni = true /* chi si è fermato a fumare non scivola via */
     }
-    if (this.o) this.fatti(dt); if (this.visoVia) { const Y = this.scena.tu.viso; if (Y?.fermo) { Y.altrove = false; this.visoVia = 0 } } if (F.attiva || this.visoVia) this.scena.tu.viso?.passo(dt); this.occhi(dt)
+    if (this.o) this.fatti(dt); if (this.visoVia) { const Y = this.scena.tu.viso; if (Y?.fermo) { Y.altrove = false; this.visoVia = 0 } } if (F.attiva || this.visoVia) { this.scena.tu.viso?.passo(dt); this.labbra(dt) } this.occhi(dt)
     if (this.pali && (!F.attiva || F.stato.bastoni === 0 && F.t > 1 || lontani(this.palo, d) > 1.2)) { this.pali.removeFromParent(); this.pali = null }
     // lo sballo
     const k = this.sballo.passo(dt), fermo = d.v < 0.6 || !!d.aria || !!d.caduta || !!d.scena; if (k > 0 || this.sballo.prima !== null) { const a = this.sballo.sterza(d.rotta, dt, fermo); if (a) svolta(d, a) } if (d.caduta && k > 0.3 && !this.caduto) { this.caduto = true; this.sballo.finisce(9) } else if (!d.caduta) this.caduto = false
