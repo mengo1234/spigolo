@@ -3,6 +3,7 @@
 import { PIEDE } from './scarpe-gente.js'
 import { misura } from './pieghe.js'
 import { molleggia } from './orli.js'
+import { misuraViso } from './muscoli-viso.js'
 import { NOSSA, ORDINE, PADRE, INDICE, scheletro, datiOssa, RIGA, comune } from './persone-corpo.js'
 const T = new Float64Array(64)
 export const qAsse = (o, i, x, y, z, a) => { const s = Math.sin(a / 2); o[i] = x * s; o[i + 1] = y * s; o[i + 2] = z * s; o[i + 3] = Math.cos(a / 2) }
@@ -17,7 +18,7 @@ export const RITOCCHI = { fa: null }
 export class Posa {
   constructor(forma = {}, scala = 1) {
     this.q = new Float32Array(NOSSA * 4); this.r = scheletro(forma); this.R = new Float32Array(NOSSA * 4); this.forma = forma; this.P = new Float32Array(NOSSA * 3); this.scala = scala
-    this.tenero = 1 + 0.5 * Math.min(1, (forma.donna || 0) + (forma.bambino || 0)) // sui visi giovani e morbidi il broncio si legge meno: gli angoli della bocca partono più in su
+    { const A = INDICE.AngoloS * 3, O = INDICE.OcchioS * 3; this.mimica = new Float32Array(8); misuraViso([this.r[A], this.r[A + 1]], [this.r[O], this.r[O + 1]], this.misure = [0, 0, 0]); this.mimica.set(this.misure, 4); this.lieve = 1 - 0.18 * (forma.bambino || 0) } this.tenero = 1 + 0.25 * Math.min(1, (forma.donna || 0) + (forma.bambino || 0)) // sui visi giovani e morbidi il broncio si legge meno: gli angoli della bocca partono più in su
     this.x = this.y = this.z = 0; this.giro = this.piega = this.lato = 0; this.su = 0; this.azzera()   // radice: piedi a terra, giro attorno a y
     const d = (a, b) => Math.hypot(this.r[a * 3] - this.r[b * 3], this.r[a * 3 + 1] - this.r[b * 3 + 1], this.r[a * 3 + 2] - this.r[b * 3 + 2]), I = INDICE
     this.L = { braccio: d(I.L_UpperArm, I.L_Forearm), avambraccio: d(I.L_Forearm, I.L_Hand), coscia: d(I.L_Thigh, I.L_Calf), stinco: d(I.L_Calf, I.L_Foot), bacino: this.r[I.Pelvis * 3 + 1], caviglia: this.r[I.L_Foot * 3 + 1] }
@@ -74,7 +75,7 @@ export class Posa {
   /** A braccio alzato clavicola e scapola salgono col braccio: senza, tutta l'alzata cadeva sul deltoide e l'ascella tirava il fianco. Aggiunge solo quello che manca, così chiamarla due volte non somma. */
   _spalla(m, s, x, y, z, quanto) {
     const { r, R, P, q } = this, a = m.braccio, c = PADRE[a], l = this.L.braccio + this.L.avambraccio, su = (y - P[a * 3 + 1]) / l; if (su < .12) return
-    const t = Math.min(1, (su - .12) / .80), vuole = 30 * t * t * (3 - 2 * t) * quanto, ha = 2 * Math.atan2(q[c * 4 + 2], q[c * 4 + 3]) * 180 / Math.PI * s, manca = vuole - Math.max(0, ha); if (manca < .05) return
+    const t = Math.min(1, (su - .12) / .80), vuole = 25 * t * t * (3 - 2 * t) * quanto, ha = 2 * Math.atan2(q[c * 4 + 2], q[c * 4 + 3]) * 180 / Math.PI * s, manca = vuole - Math.max(0, ha); if (manca < .05) return
     this.gira(c, 0, 0, s * manca); qPer(R, c * 4, R, PADRE[c] * 4, q, c * 4); this._figlio(c, a)
   }
   /** Orienta la mano: le dita verso (dx,dy,dz), il palmo verso (px,py,pz). */
@@ -102,12 +103,12 @@ export class Posa {
   /** Il viso: tutto 0..1 tranne sguardo (gradi). */
   viso({ bocca = 0, sorriso = 0, occhi = 0, stupore = 0, broncio = 0, sx = 0, sy = 0 }) {
     const q = this.q, I = INDICE, r = (o, x, y = 0, z = 0) => { const i = I[o] * 4; q[i] = q[i + 1] = q[i + 2] = 0; q[i + 3] = 1; this.gira(o, x, y, z) }; r('Mandibola', bocca * 21); const s = this.sposta ??= new Float32Array(NOSSA * 3); const m = (o, x, y, z) => { const i = I[o] * 3; s[i] = x; s[i + 1] = y; s[i + 2] = z }
-    broncio = Math.min(1.7, broncio * this.tenero); const pena = Math.min(1, 1.4 * Math.min(broncio, stupore)), ira = Math.max(0, broncio - 1.6 * stupore) // broncio da solo: sopracciglia giù in mezzo. Con lo stupore: su in mezzo, è paura
-    for (const [l, k] of [['S', 1], ['D', -1]]) { r('Sopra' + l, 0, 0, k * (13 * ira - 17 * pena)); r('Palpebra' + l, occhi * 36 - stupore * 6 + sorriso * 7 + sy * .4); r('Occhio' + l, sy, sx); m('Sopra' + l, k * broncio * -.003, stupore * .0075 - broncio * .005 * (1 - pena) + sorriso * .0012, 0); m('Angolo' + l, k * (sorriso * .0065 + pena * .0035 - bocca * .003 * (1 - sorriso)), sorriso * .0085 - broncio * .006, -sorriso * .004) } m('Labbro', 0, sorriso * bocca * .004 + sorriso * .0012, 0)
+    broncio = Math.min(1.7, broncio * this.tenero); const M = this.mimica, pena = Math.min(1, 1.4 * Math.min(broncio, stupore)), ira = Math.max(0, broncio - 1.6 * stupore); M[0] = sorriso * this.lieve; M[1] = sorriso * Math.min(1, bocca * 8) * this.lieve; M[2] = pena * this.lieve; M[3] = Math.min(1.3, ira) * this.lieve // broncio da solo: sopracciglia giù in mezzo. Con lo stupore: su in mezzo, è paura
+    for (const [l, k] of [['S', 1], ['D', -1]]) { r('Sopra' + l, 0, 0, k * (13 * ira - 17 * pena)); r('Palpebra' + l, occhi * 36 - stupore * 6 + 2 + sorriso * 2 + sy * .4); r('Occhio' + l, sy, sx); m('Sopra' + l, k * broncio * -.003, stupore * .0075 - broncio * .005 * (1 - pena) + sorriso * .0012, 0); m('Angolo' + l, -k * bocca * .003 * Math.max(0, 1 - sorriso), sorriso * .0008 - broncio * .0020, 0) } m('Labbro', 0, 0, 0)
   }
   /** Scrive la persona nella texture delle ossa. */
   scrivi(riga) {
-    const { R, P, r, scala: k, sposta: s } = this, D = datiOssa; let o = riga * RIGA; qAsse(T, 0, 0, 1, 0, this.giro); if (this.piega || this.lato) { qAsse(T, 4, 1, 0, 0, this.piega); qPer(T, 8, T, 0, T, 4); qAsse(T, 4, 0, 0, 1, this.lato); qPer(T, 0, T, 8, T, 4) }
+    const { R, P, r, scala: k, sposta: s } = this, D = datiOssa; let o = riga * RIGA; for (let i = 0; i < 8; i++) D[o + 872 + i] = this.mimica[i] /* caselle 218 e 219: i muscoli del viso, muscoli-viso.js */; qAsse(T, 0, 0, 1, 0, this.giro); if (this.piega || this.lato) { qAsse(T, 4, 1, 0, 0, this.piega); qPer(T, 8, T, 0, T, 4); qAsse(T, 4, 0, 0, 1, this.lato); qPer(T, 0, T, 8, T, 4) }
     for (let i = 0; i < NOSSA; i++, o += 12) {
       qPer(T, 12, T, 0, R, i * 4); const x = T[12], y = T[13], z = T[14], w = T[15], a = i * 3; let px = P[a], py = P[a + 1], pz = P[a + 2]; if (s && (s[a] || s[a + 1] || s[a + 2])) { ruota(T, 24, R, PADRE[i] * 4, s[a], s[a + 1], s[a + 2]); px += T[24]; py += T[25]; pz += T[26] } ruota(T, 20, T, 0, px, py, pz); const rx = r[a], ry = r[a + 1], rz = r[a + 2]
       const m0 = (1 - 2 * (y * y + z * z)) * k, m1 = 2 * (x * y - z * w) * k, m2 = 2 * (x * z + y * w) * k, m4 = 2 * (x * y + z * w) * k, m5 = (1 - 2 * (x * x + z * z)) * k, m6 = 2 * (y * z - x * w) * k, m8 = 2 * (x * z - y * w) * k, m9 = 2 * (y * z + x * w) * k, m10 = (1 - 2 * (x * x + y * y)) * k

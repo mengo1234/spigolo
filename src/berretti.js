@@ -191,7 +191,7 @@ function berretto(G, T, C, d, seme) {
   } else { const o = 0.0032; P.stendi(giri, [10, 6, 3][d], (u, v) => { const a = dove(u), g = v * PI2, s = lungo(angoli, a) - 0.012; return suTesta(a, s + Math.sin(g) * o * 5.2 + 0.014, 0.0038 + 0.003 * Math.max(0, Math.cos(a)) ** 0.6 + Math.cos(g) * o) }, (u, v) => uv(u, FASCIA + 2 + v * 6), null, { giro: true }) } // l'orlo a tubolare
   const peli = [], nappe = [], tinte = [C.base, C.secondo, C.terzo].map(lin)
   if (T.orecchie) for (const l of [1, -1]) { // i paraorecchi con la treccia
-    const a0 = l * 1.62, y0 = orlo(a0, corto) + 0.012, alto = 0.082, largo = (v) => 0.047 * Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.25) / 0.75) ** 2.6)) + 0.002, p = (u, v, e) => { const y = y0 - v * alto, az = a0 + (u - 0.5) * 2 * largo(v) / 0.1; const q = versoY(az, Math.max(-0.075, y)), r = Math.sin(q) * raggio(az, q) + e; return [Math.sin(az) * r, y, -Math.cos(az) * r] }
+    const a0 = l * 1.62, y0 = orlo(a0, corto) + 0.012, alto = 0.082, largo = (v) => 0.047 * Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.25) / 0.75) ** 2.6)) + 0.002, p = (u, v, e) => { const y = y0 - v * alto, az = a0 + (u - 0.5) * 2 * largo(v) / 0.1; const q = versoY(az, Math.max(-0.075, y)), r = Math.sin(q) * raggio(az, q) + e + .0022; return [Math.sin(az) * r, y, -Math.cos(az) * r] }
     const lati = [24, 14, 8][d], file = [18, 12, 6][d]
     const orlato = (u, v, s) => {
       const bordo = Math.max(Math.abs(2 * u - 1), v)
@@ -276,7 +276,7 @@ function fascia(G, T, C, d, seme) {
     // Due cordoncini di maglia ribattuti ai bordi e una ripresa dietro la nuca.
     const costa = .002 * Math.exp(-(((Math.abs(h) - .943) / .046) ** 2))
     const chiusura = -.0016 * Math.exp(-(((PI - Math.abs(a)) / .042) ** 2))
-    const r = .0052 + k * .0032 + (.0007 * Math.sin(a * 9 + seme) + costa + chiusura) * Math.max(0, k)
+    const r = .0052 + .0022 * Math.exp(-(((davanti(a) - 1.57) / .3) ** 2)) + k * .0032 + (.0007 * Math.sin(a * 9 + seme) + costa + chiusura) * Math.max(0, k)
     return suTesta(a, versoY(a, y), r)
   }, (u, v) => [u * PUNTI / 8, -(v < 0.5 ? v * 2 * 21 : 21 + (v - 0.5) * 4) / 8], (u, v) => (v < 0.5 ? [1, 1, 1] : [0.5, 0.5, 0.5]), { giro: true, rovescia: false })
   pezzo(G, P.forma(), lana(T.disegno, C, seme))
