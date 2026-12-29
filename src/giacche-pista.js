@@ -144,10 +144,9 @@ export function stoffaSagoma(s, conFerite) {
 // riga alla volta nel solo atlante iniziale. La luce resta allo shader.
 export function rinforziSagoma(ctx, manica) {
   ctx.save()
-  const tela='rgba(28,28,28,.105)', rinforzo='rgba(22,22,22,.24)'
+  const tela='rgba(28,28,28,.105)'
   const giunto='rgba(18,18,18,.34)', filo='rgba(48,48,48,.43)'
-  // Filo doppio nel tessuto di rinforzo. Il passo divide il giro UV
-  // della manica (252 px). A distanza il mipmap ne conserva la tinta.
+  // Trama del fianchetto del busto.
   const trama='rgba(40,40,40,.054)'
   // Le travette di fermatura sono ovali pieni. Sfuma solo il bordo
   // esterno del filo per non seghettare il taglio obliquo.
@@ -172,25 +171,37 @@ export function rinforziSagoma(ctx, manica) {
     ctx.fillRect(0,0,256,spalla)
     ctx.fillStyle=giunto
     ctx.fillRect(0,spalla-1,256,2)
-    ctx.fillRect(0,polso-1,256,2)
+    // La pezza scurisce gradualmente sotto la ribattitura. Le sei
+    // velature si ritirano anche sotto il risvolto del manicotto.
+    const taglio=x=>2+252*(.565+.108*Math.cos(4*Math.PI*(x-2)/252))
+    const bordo='rgba(18,18,18,.20)'
     for(let i=0;i<256;i++) {
-      // Due archi continui come sul modello vicino, sfalsati di mezzo
-      // giro tra braccio destro e sinistro. Nessun gradino fra le metà.
-      const u=(i+.5-2)/252
-      const gomito=2+252*(.565+.108*Math.cos(4*Math.PI*u))
-      ctx.fillStyle=rinforzo
-      ctx.fillRect(i,gomito,1,polso-gomito)
-      if(i%6===4) {
-        ctx.fillStyle=trama
-        ctx.fillRect(i,gomito,1,polso-gomito)
+      const gomito=taglio(i+.5)
+      ctx.fillStyle='rgba(22,22,22,.024)'
+      for(let d=0;d<=10;d+=2) {
+        const y=gomito-5+d
+        ctx.fillRect(i,y,1,polso-d-y)
       }
-      ctx.fillStyle=giunto
-      ctx.fillRect(i,gomito-1,1,2)
+      ctx.fillStyle=bordo
+      ctx.fillRect(i,gomito-.75,1,1.5)
       if(i%4<2) {
         ctx.fillStyle=filo
         ctx.fillRect(i,gomito+2,1,1.25)
         ctx.fillRect(i,spalla-3.5,1,1.25)
       }
+    }
+    ctx.fillStyle=bordo
+    ctx.fillRect(0,polso-1,256,2)
+    // Saia spezzata 2/2. Ogni filo passa sopra due trame e sotto
+    // le due successive. Dopo sette fili si inverte il verso e si
+    // sfalsa di mezzo passo. Nove rapporti da 28 px chiudono il giro.
+    ctx.fillStyle='rgba(40,40,40,.036)'
+    for(let x=0;x<256;x+=2) {
+      const ordito=(x/2)%14
+      const fase=ordito<7 ? ordito : 7-ordito
+      const da=taglio(x+1)+4
+      for(let y=4*Math.ceil((da-fase)/4)+fase;y<polso-4;y+=4)
+        ctx.fillRect(x,y,2,Math.min(2,polso-4-y))
     }
     for(const x of [66,190]) travetta(x,2+252*(.565-.108),0)
   } else {
