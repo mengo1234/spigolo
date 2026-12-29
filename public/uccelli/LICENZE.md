@@ -11,7 +11,7 @@
 | `galloForcello` | gallo forcello, *Lyrurus tetrix*, maschio | 53 cm, 73 cm | circa 60 cm; apertura non trovata, è una stima dalle proporzioni |
 | `picchioNero` | picchio nero, *Dryocopus martius*, maschio | 50 cm, 71 cm | 45–55 cm, 64–84 cm |
 | `nocciolaia` | nocciolaia, *Nucifraga caryocatactes* | 35 cm, 52 cm | 32–38 cm, 49–53 cm |
-| `civettaCapogrosso` | civetta capogrosso, *Aegolius funereus*, maschio | 27 cm, 53 cm | 21–25 cm, 55–58 cm (femmina 25–28, 59–62) |
+| `civettaCapogrosso` | civetta capogrosso, *Aegolius funereus*, maschio | 25 cm, 55 cm | 21–25 cm, 55–58 cm (femmina 25–28, 59–62) |
 
 ## Da dove vengono le misure e le abitudini
 - Corvo: Wikipedia, «Common raven» (peso, becco, coda a cuneo, zampe, coppie, acrobazie in aria); NABU, scheda del corvo imperiale.
