@@ -140,8 +140,23 @@ export function materiali() {
 
 // ───────── Dal file alla scena
 const FILE = new Map(), radice = () => import.meta.env?.BASE_URL ?? '/'
+const STACCA = ['caricatore', 'serbatoio'], NOMI = { vernice: 'lanciavernice' } // i pezzi che la mano porta via · nel gioco si chiama «vernice», il file no
+/**
+ * Il patto con la mano (src/arma-in-mano.js): i pezzi che si staccano hanno l'origine al loro centro, dove si stringono; ogni mossa ha `p` e `r` d'arrivo anche quando va a tempi;
+ * quello che entra nell'arma dice da dove arriva (`da`) e dove sta infilato (`porta`), in coordinate dell'arma.
+ */
+export function patto({ parti, dati }) {
+  const M = dati.mosse ??= {}, perni = dati.pezzi ?? {}, scosta = {}
+  for (const n of STACCA) if (perni[n]) {
+    const B = new THREE.Box3(); for (const [, g, p] of parti) if (p === n) { g.computeBoundingBox(); B.union(g.boundingBox) } if (B.isEmpty()) continue
+    const c = B.getCenter(new THREE.Vector3()).toArray(); scosta[n] = c.map((v) => -v); perni[n] = perni[n].map((v, i) => v + c[i]); const m = M[n] ??= {}; m.porta = perni[n]; m.da = perni[n].map((v, i) => v + (m.p?.[i] ?? 0))
+  }
+  for (const n in M) { const m = M[n], a = m.fasi?.[0], b = m.fasi?.at(-1); if (n === 'munizione') { if (a) { m.da = a.slice(1, 4); m.porta = b.slice(1, 4) } else if (m.da) m.porta = m.da.map((v, i) => v + m.p[i]) } else if (b) { m.p = b.slice(1, 4); m.r = b.slice(4, 7) } }
+  return (dati.scosta = scosta)
+}
 /** Scarica e scompone un modello (una volta sola). Parti: [materiale, geometria]. */
 export function scarica(id, dove = 'armi') {
+  if (dove === 'armi') id = NOMI[id] ?? id
   if (!FILE.has(id)) FILE.set(id, Promise.all([fetch(`${radice()}${dove}/${id}.json`).then((r) => { if (!r.ok) throw new Error(`${id}: ${r.status}`); return r.json() }), fetch(`${radice()}${dove}/${id}.bin`).then((r) => r.arrayBuffer())]).then(([T, b]) => {
     let o = 0; const leggi = (Q, n) => { const a = new Q(b, o, n); o += a.byteLength; return a }
     const parti = T.parti.map(({ m, p, v, i }) => {
@@ -150,7 +165,7 @@ export function scarica(id, dove = 'armi') {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); return [m, g, p]
     })
     const punti = {}; for (const k of ['bocca', 'calcio', 'avanti', 'espelle', 'sella', 'dietro', 'mani', 'piedi', 'lampo', 'rotore', 'coda', 'faro', 'espulsione', 'manoD', 'manoS', 'presaCaricatore']) if (T[k]) punti[k] = new THREE.Vector3(...T[k]); for (const k of ['doppia', 'grossa', 'raggio']) punti[k] = T[k]; punti.mosse = T.mosse; punti.livello = T.livello
-    return { parti, punti, dati: T }
+    patto({ parti, dati: T }); return { parti, punti, dati: T }
   }).catch((e) => { FILE.delete(id); throw e })) // senza rete si riprova la volta dopo
   return FILE.get(id)
 }
@@ -159,7 +174,7 @@ export function modello(id, dove = 'armi') {
   if (dove === 'armi' && FATTE[id]) { const g = new THREE.Group(); g.add(fatta(id)); const pezzi = mobili(id); g.add(...Object.values(pezzi)); g.userData = { id, pezzi, raggio: FATTE[id][1], pronto: Promise.resolve(g) }; return g } // queste nascono al banco, senza file: src/armi-fatte.js
   const g = new THREE.Group(); g.userData = { id, pronto: scarica(id, dove).then(({ parti, punti, dati }) => { Object.assign(g.userData, punti); const m = materiali(), P = (g.userData.pezzi = { corpo: g })
     for (const [k, c] of Object.entries(dati.pezzi ?? {})) { const o = (P[k] = new THREE.Group()); o.name = k; o.position.set(...c); o.userData.casa = o.position.clone(); if (k === 'munizione') o.visible = false; g.add(o) }
-    for (const [n, q, p] of parti) { const o = new THREE.Mesh(q, m[n] ?? m.nero); o.castShadow = o.receiveShadow = true; o.name = n; o.userData.condivisa = true; (P[p] ?? g).add(o) } return g }) }
+    for (const [n, q, p] of parti) { const o = new THREE.Mesh(q, m[n] ?? m.nero); o.castShadow = o.receiveShadow = true; o.name = n; o.userData.condivisa = true; if (dati.scosta[p]) o.position.set(...dati.scosta[p]); (P[p] ?? g).add(o) } return g }) }
   g.userData.pronto.catch((e) => console.warn('[armi]', e)); return g
 }
 
@@ -175,7 +190,7 @@ export function muovi(g, nome, u) {
     const a = F[i - 1], b = F[i], k = Math.min(1, Math.max(0, (u - a[0]) / (b[0] - a[0]))), m = (j) => a[j] + (b[j] - a[j]) * k, c = nome === 'munizione' ? _zero : o.userData.casa
     o.position.set(c.x + m(1), c.y + m(2), c.z + m(3)); o.rotation.set(m(4), m(5), m(6)); if (nome === 'munizione') o.visible = u < 1; return true
   }
-  const da = q.da ?? o.userData.casa.toArray(), p = q.p ?? [0, 0, 0], r0 = q.r0 ?? [0, 0, 0], r = q.r ?? r0
+  const da = (nome === 'munizione' && q.da) || o.userData.casa.toArray(), p = q.p ?? [0, 0, 0], r0 = q.r0 ?? [0, 0, 0], r = q.r ?? r0
   o.position.set(da[0] + p[0] * u, da[1] + p[1] * u, da[2] + p[2] * u); if (q.r0) o.rotation.set(r0[0] * (1 - u), r0[1] * (1 - u), r0[2] * (1 - u)); else o.rotation.set(r[0] * u, r[1] * u, r[2] * u)
   if (nome === 'munizione') o.visible = u < 1; return true
 }
