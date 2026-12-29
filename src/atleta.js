@@ -352,7 +352,7 @@ float altezza_(vec3 d,float tipo){
           if(vM>.5 || vB.y<uFondoCollo) discard; // sotto il colletto non si vede pelle
           float su=vB.y-sciarpa(vB), panno=1.-smoothstep(-.0012,.0012,su); // lo scaldacollo: maglina a coste, con il bordo ribattuto
           if(panno>0.){ float coste=.5+.5*sin(atan(vB.x,vB.z-.01)*150.), fine=1.-smoothstep(.3,1.,fwidth(vB.y)*900.);
-            vec3 m=cS*1.25*mix(1.,.72+.4*coste,fine)*(1.-.45*(1.-smoothstep(0.,.0016,abs(su+.011)))); m=mix(m,cL*.85,(1.-smoothstep(.0012,.0022,abs(su+.017)))*.8*smoothstep(.02,.05,vB.z));
+            vec3 m=cS*1.25*mix(1.,.72+.4*coste,fine)*(1.-.45*(1.-smoothstep(0.,.0016,abs(su+.011)))); m=mix(m,cL*.85,(1.-smoothstep(.0012,.0022,abs(su+.017)))*.8*(1.-smoothstep(0.,.25,uGiu))*smoothstep(.02,.05,vB.z));
             diffuseColor.rgb=mix(diffuseColor.rgb,m,panno); }
           else if(uCasco>.5){ float naso=exp(-vB.x*vB.x*3000.), guance=exp(-pow((abs(vB.x)-.036)/.02,2.)-pow((vB.y-1.624)/.018,2.)); // freddo sulle guance e sul naso, ombra sotto la mascherina
             diffuseColor.rgb*=mix(vec3(1.),vec3(1.1,.8,.76),clamp(guance*.7+naso*smoothstep(1.612,1.63,vB.y)*.8,0.,1.));
