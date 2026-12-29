@@ -160,7 +160,7 @@ function erba(D, y, X) { for (let i = 0; i < 150; i++) { const l = i & 1 ? 1 : -
 function tendone(S, C, D) {
   const st = lin(S.stoffa), bi = [0.86, 0.83, 0.75], W = 1.54, righe = 14, z0 = 0.93, z1 = 1.5, y0 = 2.19, y1 = 1.99
   D.push(materia(velo((u, v) => { const x = (u - 0.5) * 2 * W, giu = Math.max(0, v - 0.72) / 0.28, t = Math.min(1, v / 0.72), f = Math.abs(Math.sin(u * righe * PI)); return [x, y0 + (y1 - y0) * t - 0.022 * Math.sin(t * PI) * (0.7 + 0.3 * f) - giu * (0.055 + 0.055 * f), z0 + (z1 - z0) * t + 0.012 * giu + 0.007 * Math.sin(u * 61) * giu] }, 230, 24, false), (x, y, z) => { const k = Math.floor((x / (2 * W) + 0.5) * righe) & 1, o = 0.9 + 0.14 * nuvole(x * 30, y * 30, z * 30, 3); return (y < y1 - 0.045 && y > y1 - 0.052 ? st.map((c) => c * 0.6) : k ? st : bi).map((c) => c * o) }, { ruvido: 0.9, doppio: true }))
-  C.push(materia(filo([[-W, y1 - 0.012, z1], [0, y1 - 0.016, z1], [W, y1 - 0.012, z1]], 0.012, 10, 12), FERRO, metallo(0.4))); for (const x of [-1.46, 1.46]) C.push(materia(filo([[x, 1.78, 0.31], [x, 1.86, 0.9], [x, y1 - 0.014, z1]], 0.011, 10, 14), FERRO, metallo(0.4)))
+  C.push(materia(filo([[-W + 0.01, y1 - 0.02, z1 - 0.022], [0, y1 - 0.024, z1 - 0.022], [W - 0.01, y1 - 0.02, z1 - 0.022]], 0.011, 10, 12), FERRO, metallo(0.4))); for (const x of [-1.46, 1.46]) C.push(materia(filo([[x, 1.78, 0.31], [x, 1.86, 0.9], [x, y1 - 0.024, z1 - 0.03]], 0.011, 10, 14), FERRO, metallo(0.4)))
 }
 const bianco = (x, y, z, a, b) => { const k = 0.86 + 0.14 * Math.max(0, b); return [0.9 * k, 0.94 * k, Math.min(1, k + 0.02)] }
 /** Un vetro: colore e quanto è pieno. */
