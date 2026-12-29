@@ -7,7 +7,7 @@ import { pistaDi, posti } from './krampus-giornata.js'
 import { KrampusCorpo } from './krampus-corpo.js'
 import { Mosse } from './krampus-mosse.js'
 import { Guida } from './krampus-guida.js'
-import { Corpo, B } from './movimenti.js'
+import { Corpo } from './movimenti.js'
 import { villaggio, POSTI, CENTRO, quotaPark, versoLocale, pavimento } from './krampus-villaggio.js'
 import { protetti } from './bambini-salvi.js'
 import { compilaPrima } from './ombre.js'
@@ -34,29 +34,23 @@ function sci(k) {
 class Vivo {
   constructor(S, k, corpo) {
     this.S = S; this.k = k; this.corpo = corpo; this.vero = true; const c = this.c = new Corpo(corpo.P, k.i * 7 + 3, .6); c.suolo = (x, z) => S.suolo(x + OX, z + OZ); this.M = new Mosse(c, { seme: k.i * 7 + 3, evento: (n, d) => this.succede(n, d), indole: { coraggio: k.chi.reazione === 'timido' ? .3 : .75, robusto: lim((k.chi.statura ?? 1) - .4, .3, 1), nervi: .5 } }); this.M.riga = -1; this.guida = new Guida(this.M, k, { banda: S.K.banda, origine: { x: OX, z: OZ }, vede: (x, z) => S.vede(x, z) })
-    this.sci = [sci(corpo.P.scala), sci(corpo.P.scala)]; for (const s of this.sci) { s.visible = false; corpo.gruppo.add(s) } this.scia = 0; this.punta = [0, 0]
+    this.sci = [sci(corpo.P.scala), sci(corpo.P.scala)]; for (const s of this.sci) { s.visible = false; corpo.gruppo.add(s) }
     // la camera dei dialoghi lo cerca fra gli attori (inquadrature.js)
     this.attore = { chi: k.chi, pronto: true, s: { gruppo: { get visible() { return corpo.gruppo.visible }, set visible(_) {}, position: new THREE.Vector3() }, dettaglio() {} }, occhio: (v = V()) => this.osso(v, 'Head', .07, .10), petto: (v = V()) => this.osso(v, 'Spine2', .05, .1), fronte: (v = V()) => { const a = this.osso(V(), 'Head', .07, 0); return this.osso(v, 'Head', .07, .3).sub(a).normalize() }, volto: null, g: null }
   }
   osso(v, n, su, av) { this.c.posa.punto(v, n, 0, su, av); return v.set(v.x + OX, v.y, v.z + OZ) }
   succede(n, d) { this.S.succede(this, n, d) }
+  /** A piedi lo porta la guida (krampus-guida.js); quando scivola la posizione è quella della giornata e la posa la fanno le mosse. */
   passo(dt, lontano, tu) {
-    const { k, c, M } = this, era = this.scia; if (era) { c.fermi = false; c.aria = 0 } const scia = !this.guida.passo(dt, { tu, vicini: this.S.bimbiQui }); if (scia) this.scivola(dt); else if (era) this.scende() // a piedi lo porta la guida (krampus-guida.js)
-    if (!scia) { if (M.stare !== 'piedi' && k.meta && !k.fase) k.aspetta = Math.max(k.aspetta ?? 0, .1) /* la giornata aspetta che si sia alzato davvero */; if (k.gesto && k.gesto !== this.era) { this.era = k.gesto; if (GESTO[k.gesto.nome]) M.chiedi(GESTO[k.gesto.nome], { tu }) } }
-    this.corpo.passo(dt, lontano, { detto: k.detto }); if (scia) this.calza()
+    const { k, c, M, guida } = this, scia = k.stato === 'scia' || k.salta_ || !!k.volo || k.sci && k.v > 1.9 && !k.fase
+    if (scia) { const nuovo = !M.S; guida.passo(dt); M.scia({ x: k.x - OX, z: k.z - OZ, giro: PI - k.rotta, v: k.v, aria: k.alto || 0 }); M.passo(dt, { tu, vicini: this.S.bimbiQui }); if (nuovo) for (const s of this.sci) s.visible = true
+      for (const i of [0, 1]) { const q = M.sci[i], s = this.sci[i]; s.position.set(q.x, q.y, q.z); s.rotation.set(q.punta, q.giro, -q.spigolo, 'YXZ') } } else {
+      if (M.S) { M.scia(null); guida.fuori = false /* scende dagli sci e prosegue da lì, senza rimettersi al posto di colpo */; for (const s of this.sci) s.visible = false } guida.passo(dt, { tu, vicini: this.S.bimbiQui })
+      if (M.stare !== 'piedi' && k.meta && !k.fase) k.aspetta = Math.max(k.aspetta ?? 0, .1) // la giornata aspetta che si sia alzato davvero
+      if (k.gesto && k.gesto !== this.era) { this.era = k.gesto; if (GESTO[k.gesto.nome]) M.chiedi(GESTO[k.gesto.nome], { tu }) }
+    }
+    this.corpo.passo(dt, lontano, { detto: k.detto })
   }
-  /** Sugli sci. Posa provvisoria: ginocchia piegate, mani avanti, il busto dentro la curva; nei salti si raccoglie e si distende per toccare. */
-  scivola(dt) {
-    const k = this.k, c = this.c, T = c.T; if (!this.scia) { for (const s of this.sci) s.visible = true } this.scia = Math.min(1, this.scia + dt * 3)
-    const x = k.x - OX, z = k.z - OZ, g = PI - k.rotta, sx = Math.sin(g), cx = Math.cos(g), w = lim(-(k.w ?? 0) * (k.v || 0) / 9.81, -.7, .7); this.w = (this.w ?? 0) + (w - (this.w ?? 0)) * Math.min(1, dt * 6); const aria = k.alto > .05 ? 1 : 0; this.su = (this.su ?? 0) + (aria - (this.su ?? 0)) * Math.min(1, dt * 7); if (aria) this.botta = 1; else this.botta = Math.max(0, (this.botta ?? 0) - dt * 2.2)
-    const y = c.suolo(x, z) + quotaPark(k.x, k.z) + (k.alto || 0) + .03; c.x = x - sx * .02; c.z = z - cx * .02; c.y = y; c.giro = c.giroPrima = g; c.vx = c.vz = 0; c.riposo(); c.fermi = true; c.aria = 1
-    const giu = .10 + .07 * this.su + .16 * (aria ? 0 : this.botta); T[B.ginocchia] = giu; T[B.bz] = -.05 - .6 * giu * .5; T[B.sx] = 24 + 30 * giu; T[B.tx] = -16; T[B.sz] = this.w * 26; T[B.bx] = -this.w * .16; T[B.tz] = -this.w * 18
-    for (const i of [0, 1]) { const s = i ? -1 : 1; c.mano(i, s * (.34 + .16 * this.su), 1.02 + .14 * this.su, .34 - .1 * this.su); c.gomito(i, s * .7, -.5, -.6) }
-    for (const i of [0, 1]) { const s = i ? -1 : 1, f = c.piedi[i], la = s * .13 * c.k, av = (i ? 1 : -1) * lim(this.w, -.4, .4) * .16, X = x + cx * la + sx * av, Z = z - sx * la + cx * av; f.t = 1; f.x = f.x1 = X; f.z = f.z1 = Z; f.y = f.y1 = (aria ? y : c.suolo(X, Z) + quotaPark(X + OX, Z + OZ) + .03); f.g = f.g1 = g; const e = .5, giuDi = (c.suolo(X + sx * e, Z + cx * e) + quotaPark(X + OX + sx * e, Z + OZ + cx * e) - c.suolo(X - sx * e, Z - cx * e) - quotaPark(X + OX - sx * e, Z + OZ - cx * e)) / (2 * e); this.punta[i] += ((aria ? .05 : Math.atan(giuDi)) - this.punta[i]) * Math.min(1, dt * (aria ? 2.5 : 14)); f.punta = -this.punta[i] * 180 / PI }
-    c.voltato = true; c.quadro(dt, -1); this.M.g = g
-  }
-  calza() { const g = this.c.giro; for (const i of [0, 1]) { const f = this.c.piedi[i], s = this.sci[i]; s.position.set(f.x, f.y - .025, f.z); s.rotation.set(-this.punta[i], g, -(this.w ?? 0) * .7, 'YXZ') } }
-  scende() { this.scia = 0; for (const s of this.sci) s.visible = false; for (const f of this.c.piedi) f.punta = 0 }
 }
 
 export class KrampusScena {
@@ -67,8 +61,8 @@ export class KrampusScena {
       gioco: { b: (id) => H.storia.T.gente?.[id]?.b ?? 0, ricorda: (id, n, che) => H.incontri.ricorda(id, n, che), apri: (...q) => this.apri(...q), manda: (tipo, d) => this.sente(tipo, d) } }); this.K.banda.leggi(H.io.trama?.krampus); this.salvato = 0
   }
   gente() { return this.H.S?.gente?.lista ?? this.H.gente?.lista ?? [] }
-  /** Il terreno coi pavimenti delle capanne: sulla soglia si sale in mezzo metro. */
-  suolo(x, z) { const h = this.M.altezza(x, z); for (const { c, y } of this.piani) { const [a, b] = versoLocale(c, x, z), d = Math.max(Math.abs(a) - c.w / 2, Math.abs(b) - c.d / 2); if (d < .5) return y + (h - y) * lim(d / .5, 0, 1) } return h }
+  /** Il terreno coi salti e i pavimenti delle capanne: sulla soglia si sale in mezzo metro. */
+  suolo(x, z) { const h = this.M.altezza(x, z) + quotaPark(x, z); for (const { c, y } of this.piani) { const [a, b] = versoLocale(c, x, z), d = Math.max(Math.abs(a) - c.w / 2, Math.abs(b) - c.d / 2); if (d < .5) return y + (h - y) * lim(d / .5, 0, 1) } return h }
   vede(x, z) { const c = this.camera; if (!c) return false; const dx = x - c.position.x, dz = z - c.position.z, l = Math.hypot(dx, dz); return l < 45 || l < 380 && (dx * DIR.x + dz * DIR.z) / l > .5 }
   libera(a, b, x, z) { const l = Math.hypot(x - a, z - b), n = Math.ceil(l / 1.2); for (let i = 1; i < n; i++) { const X = a + (x - a) * i / n, Z = b + (z - b) * i / n; if (this.M.coperto?.(X, Z) > .8 && this.M.urto(X, Z)) return false; for (const { c } of this.piani) { const [u, v] = versoLocale(c, X, Z); if (Math.abs(u) < c.w / 2 && Math.abs(v) < c.d / 2) return false } } return true }
 
