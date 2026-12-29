@@ -85,7 +85,7 @@ export class GenteSentieri {
   // ───────── Le persone
   prepara(p) {
     const { com, k, dati } = p.d, bimbo = /^bambin/.test(p.d.tipo), u = (p.u = { com, k, bimbo, bastoni: dati.bastoni !== undefined, passo: dati.passo * (0.95 + 0.1 * ((p.seme * 13) % 10) / 10), dir: 1, s: 0, l: 0, v: 0, dove: 'via', stanco: 0.35 * Math.random(), f: 0, ferma: null, riparte: 0, fuori: true, stile: dati.bastoni !== undefined ? 'libere' : ['spallacci', 'cosce', 'tasche', 'cosce'][dati.zaino !== undefined ? 0 : 1 + p.seme % 3], posa: POSA[p.seme % 3], vispo: bimbo ? fra(3, 9) : 1e9 }); com.membri.push(p)
-    const vecchio = /^nonn/.test(p.d.tipo); u.voce = { g: new THREE.Object3D(), x: 0, z: 0, i: `a piedi ${com.n}.${k}`, vivo: true, bimbo, tipo: vecchio ? 'testardo' : undefined, gruppo: com.lingua ? { lingua: com.lingua } : com.chi === 'f' && !vecchio ? { tipo: 'famiglia' } : {} }; this.mondo.scena.add(u.voce.g); return u
+    const vecchio = /^nonn/.test(p.d.tipo); u.voce = { g: new THREE.Object3D(), x: 0, z: 0, i: `a piedi ${com.n}.${k}`, vivo: true, bimbo, persona: p, tipo: vecchio ? 'testardo' : undefined, gruppo: com.lingua ? { lingua: com.lingua } : com.chi === 'f' && !vecchio ? { tipo: 'famiglia' } : {} }; this.mondo.scena.add(u.voce.g); return u
   }
   get presenti() { return this.gruppo.gente.filter((p) => p.u && p.rif.stato === 'festa' && !p.u.fuori) }
   mondoDi(p) { return [p.corpo.x + this.ox, p.corpo.z + this.oz] }

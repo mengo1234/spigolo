@@ -1,0 +1,7 @@
+{
+"bomba": {"chi": "bomba", "giro": -30, "alta": 2.1, "basso": 0.74, "largo": 1},
+"toni": {"chi": "toni", "giro": 28, "gesto": "beve", "u": 0.12, "cosa": "thermos", "umore": {"sorriso": 0.5}, "sguardo": [2.5, 1.7, 5], "alta": 2.11, "basso": 0.72, "largo": 0.95, "sole": 45},
+"greta": {"chi": "greta", "giro": -28, "cosa": "boccale", "riposo": "fianchi", "umore": {"sorriso": 0.9}, "sguardo": [-2.5, 1.55, 5], "alta": 1.95, "basso": 0.64, "largo": 0.95},
+"volpe": {"chi": "volpe", "giro": 35, "riposo": "fianchi", "seme": 9, "umore": {"sorriso": 0.5}, "sguardo": [2.5, 1.7, 5], "alta": 2.12, "basso": 0.72, "largo": 0.95, "sole": 45},
+"milo": {"chi": "milo", "giro": -22, "gesto": "aiuto", "umore": {"sorriso": 1, "stupore": 0.3}, "sguardo": [-1.5, 1.9, 5], "alta": 2.42, "basso": 0.84, "largo": 0.95}
+}

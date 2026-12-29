@@ -20,9 +20,23 @@ function materiali({ materie, lampade, cubo }, comuni) {
   let f = cambia(FRAMMENTO(L), 'void main(){', `uniform samplerCube foto; uniform float fotoSi, forza;
   // dove guarda il riflesso: si cerca la parete che incontra e la si legge nella foto fatta dal centro
   vec3 stanzaIn(vec3 p, vec3 r, float ruvido){ vec3 a=vec3(${(-W).toFixed(2)},${piano.toFixed(2)},${(-D).toFixed(2)}), b=vec3(${W.toFixed(2)},${H.toFixed(2)},0.), t=max((a-p)/(r+1e-5),(b-p)/(r+1e-5)); float k=max(min(min(t.x,t.y),t.z),0.); return textureLod(foto,p+r*k-vec3(${CENTRO.map((v) => v.toFixed(2)).join(',')}),ruvido*7.).rgb; }
+  // la grana si vede da come piega il riflesso: h è l'altezza della superficie, in metri
+  vec3 urta(vec3 N, float h, float k){ vec3 X=dFdx(vP), Y=dFdy(vP), a=cross(Y,N), b=cross(N,X); float t=dot(X,a); vec3 g=sign(t)*(dFdx(h)*a+dFdy(h)*b); return normalize(abs(t)*N-k*g); }
   void stanza(){`)
   f = cambia(f, 'riflesso=attorno(normalize(mix(R,N,liscio*liscio)));', 'riflesso=attorno(normalize(mix(R,N,liscio*liscio))); if(fotoSi>.5) riflesso=mix(stanzaIn(vP,R,sqrt(clamp(liscio-.02,0.,1.))),riflesso,smoothstep(.55,.9,liscio));')
-  f = cambia(f, 'else if(cl==3.){', 'else if(cl==12.){ float n=ru(vP*vec3(2.3,1.,2.3)+vCaso*9.)*.6+ru(vP*vec3(9.,1.,9.))*.4, g=ru(vP*vec3(230.,1.,230.)); col=mix(vA.rgb,vB.rgb,n)*mix(.93,1.06,vCaso)*mix(1.,.86+.28*g,vicino); liscio=clamp(liscio+.16*(n-.5)+.08*(g-.5)*vicino,.12,1.); }\n    else if(cl==3.){')
+  f = cambia(f, 'else if(cl==3.){', `else if(cl>=15.){ // le cose fatte dall'uomo, viste da vicino: vernice a polvere, acciaio spazzolato, tessuto tecnico, gomma e cuoio, pietra e cartone
+      vec3 N0=N; float px=length(fwidth(vP)), f1=1.-smoothstep(.0003,.0013,px), f2=1.-smoothstep(.0012,.005,px), m=ru(vQ*6.+vCaso*19.)*.6+ru(vQ*27.+vCaso*7.)*.4, curva=length(fwidth(vN))/max(px,1e-5);
+      if(cl==15.){ float g=ru(vQ*1150.)*.6+ru(vQ*560.)*.4, riga=smoothstep(.80,.93,ru(vec3(vQ.x*23.,vQ.y*640.,vQ.z*23.)+vCaso*31.))*smoothstep(.45,.7,m), u=smoothstep(90.,240.,curva)*smoothstep(.50,.66,ru(vQ*70.+vCaso*5.)*.6+ru(vQ*230.)*.4)*f2;
+        N=urta(N,g*.00009*f1-riga*.00004*f1,1.); liscio=clamp(liscio+.24*(m-.5)+.10*(g-.5)*f1+.12*riga*f2,.14,1.); col*=mix(.88,1.06,m)*(1.+.10*riga*f2); col=mix(col,vec3(.36,.35,.33),u*.75); metallo=mix(metallo,.65,u*.8);
+        col=mix(col,vec3(.42,.40,.37),.09*smoothstep(.55,1.,vN.y)*m); }
+      else if(cl==16.){ float s=ru(vec3(vQ.x*9.,vQ.yz*1700.)+vCaso*13.), s2=ru(vec3(vQ.x*4.,vQ.yz*330.)+vCaso*17.), dita=smoothstep(.55,.8,ru(vQ*13.+vCaso*3.));
+        N=urta(N,(s*.00003+s2*.00004)*f1,1.); liscio=clamp(liscio+.22*(s2-.5)*f2+.16*(m-.5)+.10*dita,.10,1.); col*=mix(1.,.80+.34*s2,f2)*mix(.90,1.04,m); }
+      else if(cl==17.){ vec2 w=vec2(vQ.x+vQ.y*.0,vQ.z+vQ.y); float trama=sin(w.x*5200.)*sin((vQ.y-vQ.z*.3)*5200.), rete=max(smoothstep(.90,1.,abs(cos(w.x*560.))),smoothstep(.90,1.,abs(cos((vQ.y-vQ.z*.3)*560.)))), piega=ru(vQ*vec3(46.,30.,46.))*.6+ru(vQ*vec3(120.,80.,120.))*.4;
+        N=urta(N,piega*.0016*f2+trama*.00002*f1+rete*.00006*f1,1.); col*=mix(1.,.80+.40*piega,.7)*(1.+.10*trama*f1)*(1.-.10*rete*f1); liscio=clamp(liscio+.16*(piega-.5),.35,1.); float b=1.-max(dot(N,E),0.); piu=mix(col,vec3(.55),.30)*luceQui*b*b*b*.45; }
+      else if(cl==18.){ float g=abs(ru(vQ*640.+vCaso*9.)-.5)*2., h=ru(vQ*210.); N=urta(N,(g*.00016+h*.00022)*f1,1.); liscio=clamp(liscio+.20*(m-.5)+.14*(.5-g)*f1,.25,1.); col*=mix(.82,1.12,m)*mix(1.,.86+.24*g,f1); col=mix(col,vec3(.30,.28,.26),.10*smoothstep(.6,.85,m)); }
+      else { float g=ru(vQ*820.+vCaso*9.), h=ru(vQ*240.); N=urta(N,(g*.00022+h*.0003)*f1,1.); col=mix(vA.rgb,vB.rgb,h*.6+m*.4)*mix(1.,.80+.40*g,f1); }
+      luceQui*=max(.25,1.+1.5*dot(N-N0,normalize(vec3(0.,.8,0.)+E*.45))); } // la luce è cotta nei punti: i rilievi la girano verso le lampade
+    else if(cl==12.){ float n=`+'ru(vP*vec3(2.3,1.,2.3)+vCaso*9.)*.6+ru(vP*vec3(9.,1.,9.))*.4, g=ru(vP*vec3(230.,1.,230.)); col=mix(vA.rgb,vB.rgb,n)*mix(.93,1.06,vCaso)*mix(1.,.86+.28*g,vicino); liscio=clamp(liscio+.16*(n-.5)+.08*(g-.5)*vicino,.12,1.); }\n    else if(cl==3.){')
   f += '\n  void main(){ stanza(); gl_FragColor.rgb*=forza;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'
   const pieno = new THREE.ShaderMaterial({ uniforms: u, vertexShader: vertice, fragmentShader: f, side: THREE.DoubleSide }), vetro = pieno.clone(); vetro.uniforms = u
   Object.assign(vetro, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }); return [pieno, vetro]
@@ -64,7 +78,7 @@ export class NegozioStanza {
       const era = this.comuni.foto.value; this.comuni.foto.value = null; K.update(R, S); this.comuni.foto.value = T.texture ?? era; this.comuni.fotoSi.value = 1; R.shadowMap.autoUpdate = ombre; if (lin !== undefined) LUCE.uLineare.value = lin; this.scatta = false
     })
   }
-  popola() { const P = STUBN.mondo?.persone; if (this.gruppo || !P || !this.o) return; this.capo = P; this.gruppo = P.gruppo({ G: this.G, nome: 'negozio', suolo: () => STANZA.piano, seme: 57, gente: CHI.map((q) => ({ ...q })) }) }
+  popola() { const P = STUBN.mondo?.persone; if (this.gruppo || !P || !this.o) return; this.capo = P; this.gruppo = P.gruppo({ G: this.G, nome: 'negozio', suolo: () => STANZA.piano, seme: 57, gente: CHI.map((q) => ({ ...q })) }); this.gruppo.ormaNelMondo = (o) => { o.x = 1e6 } } // sul gres non restano orme di neve: per chi le disegna stanno fuori portata
   vuota() { const g = this.gruppo, P = this.capo; if (!g) return; const i = P.gruppi.indexOf(g); if (i >= 0) P.gruppi.splice(i, 1); g.via = true; if (g.pronto) g.spegni(); this.gruppo = null }
   via() { this.vuota(); this.o.geometry.dispose(); for (const m of this.o.material) m.dispose(); this.o.removeFromParent(); this.o = null; this.foto?.dispose(); this.foto = null; this.comuni.foto.value = null; this.comuni.fotoSi.value = 0; this.G.visible = false }
 }
