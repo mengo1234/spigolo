@@ -84,7 +84,7 @@ export function capo(C, K, c, suolo) {
   C.entro(0, 0.03, 0.75, 0.2, () => pelliccia(C, K, 1.5, 1.05, 14, 0.035, K.pelo[1])); gira(C, [0, 2.3, 0.2], [0, 0, 0], () => { corda(C, K.spago, [0, cima - H + 0.95 - 1.55, 0], [0, 0, 0], 0, 0.007); lanterna(C, K.M, 0, -0.3, -0.22) })
   // fuori: il teschio, i campanacci sul filo, la legna e la slitta contro il muro
   gira(C, [0, 2.72, Z + 0.17], [0.12, 0, 0], () => teschio(C, K, 1.55)); corda(C, K.spago, [-1.5, 2.52, Z + 0.14], [1.5, 2.52, Z + 0.14], 0.22, 0.01); for (const [k, x] of [-1.1, -0.66, 0.7, 1.14].entries()) gira(C, [x, 2.52 - 0.22 * (1 - (x / 1.5) ** 2), Z + 0.16], [0, 0.4 * k, 0.05], () => campanaccio(C, K, 1.1 + 0.25 * caso(k + 3)))
-  C.lume(0, 1.75, 0.9, 1.9, '#ffb868', { forza: 1.1 }); pestata(C, K, 0.2, Z + 2.6, 1.5, 2.0, suolo, 3); tenda(C, K, 0, 1.98, 1, 7); gradini(C, K, Z, suolo, 4); C.entro(w / 2 + 0.18, 0, 0.4, PI / 2, () => legnaia(C, K.M, 0, 0, 2.2, 1.15, 0, Math.max(suolo(w / 2 + 0.3, 0.4), -0.6))); cumuli(C, K, w, d, suolo, 3)
+  C.lume(0, 1.75, 0.9, 1.9, '#ffb868', { forza: 1.1 }); pestata(C, K, 0.2, Z + 2.6, 1.5, 2.0, suolo, 3); C.entro(0, 0, Z - 0.36, 0, () => tenda(C, K, 0, 1.98, 1, 7)); gradini(C, K, Z, suolo, 4); C.entro(w / 2 + 0.18, 0, 0.4, PI / 2, () => legnaia(C, K.M, 0, 0, 2.2, 1.15, 0, Math.max(suolo(w / 2 + 0.3, 0.4), -0.6))); cumuli(C, K, w, d, suolo, 3)
 }
 /** La casa lunga: una falda sola di lamiere, davanti pallet inchiodati, tre letti in fila. */
 export function lunga(C, K, c, suolo) {
@@ -100,7 +100,7 @@ export function lunga(C, K, c, suolo) {
   for (const [x, y, g] of [[-w / 2 + 0.62, 0.52, 0], [w / 2 - 0.68, 0.5, 0.04], [w / 2 - 0.70, 1.36, -0.05]]) gira(C, [x, y, Z + 0.17], [PI / 2, g, 0], () => pallet(C, K, x * 3 + y)); gira(C, [-0.35, 2.32, Z + 0.14], [0.1, 0, 0.06], () => teschio(C, K, 1.05))
   C.entro(0, 0, -Z + 0.045, 0, () => { appesi(C, K, 0.6, 1.5, 3.4, 8) }); for (const k of [-1, 0, 1]) letto(C, K, k * (w - 0.7) / 3, -Z + 1.3, 0, 21 + k * 3)
   stufaBidone(C, K, -w / 2 + 0.9, Z - 0.7, HA + 0.95, 6); C.entro(-w / 2 + 0.06, 0, -0.1, PI / 2, () => mensola(C, K, 0, 1.3, 1.0, 9)); gira(C, [0.1, 1.95, 0.8], [0, 0, 0], () => lanterna(C, K.M, 0, -0.2, -0.22)); C.entro(0.5, 0.03, 0.9, -0.3, () => pelliccia(C, K, 1.7, 0.95, 24, 0.035)); C.entro(w / 2 - 0.55, 0.21, Z - 0.75, 0, () => balla(C, K, 9))
-  C.lume(px + 0.2, 1.7, 0.2, 2.1, '#ffb868', { forza: 1.1 }); pestata(C, K, px, Z + 3.2, 1.4, 1.9, suolo, 6); tenda(C, K, px, 1.96, -1, 12); C.entro(px, 0, 0, 0, () => gradini(C, K, Z, (a, b) => suolo(a + px, b), 8)); cumuli(C, K, w, d, suolo, 7); botte(C, K.M, -w / 2 + 0.4, Z + 0.75, suolo(-w / 2 + 0.4, Z + 0.75) - 0.03)
+  C.lume(px + 0.2, 1.7, 0.2, 2.1, '#ffb868', { forza: 1.1 }); pestata(C, K, px, Z + 3.2, 1.4, 1.9, suolo, 6); C.entro(0, 0, Z - 0.36, 0, () => tenda(C, K, px, 1.96, -1, 12)); C.entro(px, 0, 0, 0, () => gradini(C, K, Z, (a, b) => suolo(a + px, b), 8)); cumuli(C, K, w, d, suolo, 7); botte(C, K.M, -w / 2 + 0.4, Z + 0.75, suolo(-w / 2 + 0.4, Z + 0.75) - 0.03)
 }
 /** Una ruota di carro: mozzo tornito, dodici razze, corona coi cerchi di ferro. Asse lungo z. */
 function ruota(C, K, r, seme) {
@@ -120,5 +120,5 @@ export function carro(C, K, c, suolo) {
   // il timone e le corna sul davanti
   tronco(C, K.tronco, [-w / 2 - 0.1, asse + 0.05, 0], [-w / 2 - 2.3, suolo(-w / 2 - 2.3, 0) + 0.1, 0.15], 0.07, 0.05, 91); for (const l of [-1, 1]) tronco(C, K.tronco, [-w / 2 - 0.05, asse + 0.03, l * 0.6], [-w / 2 - 1.1, (asse + suolo(-w / 2 - 1.1, 0)) / 2 + 0.05, 0.04], 0.05, 0.045, 93 + l); gira(C, [-w / 2 - 0.12, H + 0.72, 0], [0.1, -PI / 2, 0], () => teschio(C, K, 1.25))
   for (const k of [-1, 1]) letto(C, K, k * (w - 0.7) / 4, -Z + 1.3, 0, 41 + k * 2); C.entro(0, 0, -Z + 0.045, 0, () => { appesi(C, K, 0, 1.5, 1.5, 13); mensola(C, K, 0, 1.12, 0.6, 15) }); gira(C, [px, 2.1, 0.5], [0, 0, 0], () => lanterna(C, K.M, 0, -0.24, -0.22))
-  pestata(C, K, px, Z + 2.2, 1.5, 1.7, suolo, 9); tenda(C, K, px, 1.9, 1, 16); C.entro(px, 0, 0, 0, () => gradini(C, K, Z + 0.1, (a, b) => suolo(a + px, b), 12, 1.0)); corda(C, K.spago, [1.0, 1.98, Z + 0.12], [w / 2 + 0.2, 1.9, Z + 0.12], 0.14, 0.009); for (const [k, x] of [1.35, 1.8, 2.3].entries()) gira(C, [x, 1.95 - 0.13 * (1 - ((x - 1.95) / 1) ** 2), Z + 0.14], [0, k, 0], () => campanaccio(C, K, 0.95 + 0.15 * k)); slitta(C, K.M, w / 2 - 0.7, Z + 0.28, suolo(w / 2 - 0.7, Z + 0.3), 0, true)
+  pestata(C, K, px, Z + 2.2, 1.5, 1.7, suolo, 9); C.entro(0, 0, Z - 0.36, 0, () => tenda(C, K, px, 1.9, 1, 16)); C.entro(px, 0, 0, 0, () => gradini(C, K, Z + 0.1, (a, b) => suolo(a + px, b), 12, 1.0)); corda(C, K.spago, [1.0, 1.98, Z + 0.12], [w / 2 + 0.2, 1.9, Z + 0.12], 0.14, 0.009); for (const [k, x] of [1.35, 1.8, 2.3].entries()) gira(C, [x, 1.95 - 0.13 * (1 - ((x - 1.95) / 1) ** 2), Z + 0.14], [0, k, 0], () => campanaccio(C, K, 0.95 + 0.15 * k)); slitta(C, K.M, w / 2 - 0.7, Z + 0.28, suolo(w / 2 - 0.7, Z + 0.3), 0, true)
 }
