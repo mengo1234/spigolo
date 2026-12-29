@@ -1,5 +1,5 @@
 // Il chiosco del bar, da un metro di distanza: assi una per una con chiodi, nodi e testate segate, bottiglie di vetro vero col livello e l'etichetta, spina,
-// macchina del caffè, paiolo che fuma, speck, pane, cassa, lavagna; tetto a scandole con la neve. Cinque arredi diversi, uno per rifugio.
+// macchina del caffè, paiolo che fuma, speck, pane, cassa, lavagna; tetto a scandole con la neve. Gli arredi e la merce di ogni rifugio stanno in src/gazebi.js.
 //   for (const _ of costruisci(n, U)) …   → riempie U a fettine: { casa, dentro, vetri, carte, luci, neve } (geometrie) e U.stile
 // Sistema del banco: +z verso chi ordina, il piano a 1,052. `casa` e `neve` si vedono da lontano, il resto solo da vicino.
 import * as THREE from 'three'
@@ -9,6 +9,8 @@ import { CIBI } from './dispensa.js'
 import { caffeChiosco } from './caffe-chiosco.js'
 import { cassaChiosco } from './cassa-chiosco.js'
 import { spinaChiosco } from './spina-chiosco.js'
+import { NUOVI, MERCE, CARTELLINI, FRONTI } from './gazebi.js'
+import { SEDILI } from './gazebi-pezzi.js'
 export { SPINA, leva } from './spina-chiosco.js'
 /** Un colore scritto come tre numeri vale per tutto il pezzo: scultura.js accetta solo nomi e funzioni, e senza questo il pezzo resta bianco. */
 const materia = (g, colore, o) => materiaPiena(g, Array.isArray(colore) ? () => colore : colore, o)
@@ -24,15 +26,18 @@ export const MENSOLE = [1.4, 1.78], RIPIANO = 0.93
 
 /** Gli arredi: legni, metalli, stoffe, luci e che cosa c'è sul banco. */
 export const STILI = [
-  { nome: 'larice', assi: ['#b07a48', '#a06a3b', '#bb8550', '#955f33'], scuro: '#6d4324', trave: '#7d4f2b', piano: '#c9925a', tazze: ['#b3161d', '#f4efe2', '#24598f'], stoffa: '#a3201f', luce: [1.9, 1.2, 0.5], lucine: [[1.9, 1.25, 0.55]], cose: ['spina', 'cassa', 'pane', 'speck', 'fiori'], fronte: 'cuori', dietro: 'finestra' },
+  { nome: 'larice', assi: ['#b07a48', '#a06a3b', '#bb8550', '#955f33'], scuro: '#6d4324', trave: '#7d4f2b', piano: '#c9925a', tazze: ['#b3161d', '#f4efe2', '#24598f'], stoffa: '#a3201f', luce: [1.9, 1.2, 0.5], lucine: [[1.9, 1.25, 0.55]], cose: ['spina', 'cassa', 'pane', 'speck', 'fiori'], tetto: 'falde', fronte: 'cuori', dietro: 'finestra' },
   { nome: 'baita', assi: ['#5e3c22', '#4d2f1a', '#6b4629', '#55361f'], scuro: '#2e1c10', trave: '#3d2616', piano: '#9a6638', tazze: ['#d8cfb8', '#3c4a3a', '#8a2a22'], stoffa: '#2f5a3c', luce: [2.1, 1.05, 0.34], lucine: [[2, 1.1, 0.4]], cose: ['salumi', 'pane', 'cassa', 'botte'], fronte: 'tronchi', dietro: 'legna' },
-  { nome: 'malga', assi: ['#a79a87', '#978a78', '#b3a793', '#8c8070'], scuro: '#5d5447', trave: '#7b6f60', piano: '#b99a72', tazze: ['#24598f', '#f4f2ea', '#5f8fb8'], stoffa: '#2f5f96', luce: [1.8, 1.3, 0.72], lucine: [[1.8, 1.4, 0.9]], cose: ['caffe', 'fiori', 'pane', 'cassa'], fronte: 'cassette', dietro: 'finestra' },
+  { nome: 'malga', assi: ['#a79a87', '#978a78', '#b3a793', '#8c8070'], scuro: '#5d5447', trave: '#7b6f60', piano: '#b99a72', tazze: ['#24598f', '#f4f2ea', '#5f8fb8'], stoffa: '#2f5f96', luce: [1.8, 1.3, 0.72], lucine: [[1.8, 1.4, 0.9]], cose: ['caffe', 'fiori', 'pane', 'cassa'], tetto: 'tenda', fronte: 'cassette', dietro: 'finestra' },
   { nome: 'stube', assi: ['#a8683c', '#99592f', '#b57747', '#8c4f29'], scuro: '#5a2f18', trave: '#6d3b1f', piano: '#bf7f49', tazze: ['#e9e2d0', '#a3201f', '#e9e2d0'], stoffa: '#8c2020', luce: [2, 1.15, 0.42], lucine: [[1.9, 0.35, 0.16], [1.7, 1.2, 0.35], [0.3, 1.2, 0.3], [0.35, 0.6, 1.8]], cose: ['spina', 'salumi', 'cassa', 'pane'], fronte: 'losanghe', dietro: 'legna' },
   { nome: 'abete', assi: ['#cda573', '#c39a67', '#d6b080', '#b98f5d'], scuro: '#33302c', trave: '#a97f50', piano: '#8d6a44', tazze: ['#22262b', '#e8e4da', '#c76a24'], stoffa: '#4a5158', luce: [1.8, 1.25, 0.62], lucine: [[1.8, 1.3, 0.7]], cose: ['caffe', 'spina', 'fiori', 'pane'], fronte: 'tondelli', dietro: 'finestra' },
+  ...NUOVI, // uno per rifugio: src/gazebi.js
 ]
+/** Tutte le luci calde che schiariscono il legno: le due lanterne, il centro del gazebo e le due lampade sopra le mensole. */
+export const chiarori = () => [...LAMPADE.map((l) => [...l, 0.13]), [0, 2.1, -0.55, 0.36], [-0.75, 1.98, -0.98, 0.4], [0.75, 1.98, -0.98, 0.4]]
 export const LAMPADE = [[-1.18, 2.03, 0.62], [1.18, 2.03, 0.62]], LUCINE = Array.from({ length: 15 }, (_, i) => { const u = i / 14; return [-1.86 + 3.72 * u, 2.215 - 0.075 * Math.sin((u * 4 % 1) * PI), 0.86] })
 /** Dove la luce non arriva: sotto il tetto, verso il fondo, vicino a terra. */
-const ombra = (x, y, z) => { const dentro = Math.min(1, Math.max(0, (0.35 - z) / 1.7)), sotto = Math.min(1, Math.max(0, (y - 1.7) / 0.9)) * (z < 0.6 ? 1 : 0.4), basso = Math.max(0, 1 - Math.max(0, y) / 0.16) * 0.35; return (1 - 0.36 * dentro) * (1 - 0.4 * sotto) * (1 - basso) }
+const ombra = (x, y, z) => { const dentro = Math.min(1, Math.max(0, (0.35 - z) / 1.7)), sotto = Math.min(1, Math.max(0, (y - 1.7) / 0.9)) * (z < 0.6 ? 1 : 0.4), basso = Math.max(0, 1 - Math.max(0, y) / 0.16) * 0.35; return (1 - 0.24 * dentro) * (1 - 0.3 * sotto) * (1 - basso) }
 const spegne = (g, t = 1) => { const c = g.attributes.color, p = g.attributes.position; for (let i = 0; i < c.count; i++) { const k = t * ombra(p.getX(i), p.getY(i), p.getZ(i)); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k) } return g }
 const metallo = (r = 0.3) => ({ metallo: 1, ruvido: r }), FERRO = '#2b2d31', OTTONE = '#c79a45', INOX = '#c9ced4'
 
@@ -41,11 +46,14 @@ function legno(w, h, d, colore, dove, gira = [0, 0, 0], { tondo = 0.01, seme = 1
   const g = poni(materia(pezzo(w, h, d, tondo), colore, { tipo: 'legno', ruvido: 0.68, seme, lungo, scala }), dove, gira), t = 0.84 + 0.3 * caso(seme * 1.7); return luce ? spegne(g, t) : g
 }
 /** Un disco segato: gli anelli del legno, il cuore, le spaccature. */
-const testata = (r, dove, gira, seme = 1, chiaro = '#c79460', sx = 1, sy = 1, bordo = 0.004) => { const a = lin(chiaro), s = seme * 3.1; return spegne(poni(materia(velo((u, v) => { const q = -u * TAU, k = r * v * (1 + 0.04 * Math.sin(q * 3 + s)); return [Math.cos(q) * k * sx, bordo * Math.sqrt(Math.max(0, 1 - v ** 8)), Math.sin(q) * k * sy] }, 40, 22), (x, y, z) => { const q = Math.atan2(z / sy, x / sx), k = Math.hypot(x / sx, z / sy) / r, w = 0.68 + 0.32 * Math.sin(k * 46 + 3 * nuvole(x * 30 + s, 2, z * 30, 2)), sp = Math.max(0, 1 - Math.abs(Math.sin((q + s) * 1.5)) * (6 + 40 * k)) * (k < 0.85 ? 1 : 0); return a.map((c) => c * w * (1 - 0.75 * sp) * (k < 0.08 ? 0.6 : 1)) }, { ruvido: 0.8 }), dove, gira)) }
+const testata = (r, dove, gira, seme = 1, chiaro = '#c79460', sx = 1, sy = 1, bordo = 0.004) => { const a = lin(chiaro), s = seme * 3.1; return spegne(poni(materia(velo((u, v) => { const q = -u * TAU, k = r * v * (1 + 0.04 * Math.sin(q * 3 + s)); return [Math.cos(q) * k * sx, bordo * Math.sqrt(Math.max(0, 1 - v ** 8)), Math.sin(q) * k * sy] }, ...(r < 0.02 ? [16, 6] : r < 0.05 ? [28, 15] : [40, 22])), (x, y, z) => { const q = Math.atan2(z / sy, x / sx), fc = 0.12 * r, k0 = Math.hypot(x / sx, z / sy) / r, k = k0 + (1 - k0) * Math.hypot(x / sx - fc * Math.cos(s), z / sy - fc * Math.sin(s)) / r * 0.6, w = 0.68 + 0.3 * Math.sin(k * (r < 0.05 ? 21 : 46) + 3 * nuvole(x * 30 + s, 2, z * 30, 2)), sp = Math.max(0, 1 - Math.abs(Math.sin((q + s) * 0.5)) * (5 + 34 * k)) * (k < 0.9 ? 1 : 0); return a.map((c) => c * w * (1 - 0.75 * sp) * (k < 0.08 ? 0.6 : 1)) }, { ruvido: 0.8 }), dove, gira)) }
 const chiodo = (x, y, z, gira = [0, 0, 0], r = 0.0055) => poni(materia(tornio([[r * 1.5, -0.0006], [r * 1.35, 0.0002], [r, 0.0006], [r * 0.9, 0.002], [r * 0.4, 0.0028], [0.0002, 0.003]], { lati: 10, giri: 7 }), (a, b, c) => { const k = Math.hypot(a, c) / r; return k > 1.05 ? [0.03, 0.02, 0.014] : [0.09, 0.085, 0.085] }, { metallo: 0, ruvido: 0.45 }), [x, y, z], [PI / 2 + gira[0], gira[1], gira[2]])
 /** Un nodo nell'asse, o una fessura lunga l. */
 const nodo = (x, y, z, r, seme) => poni(materia(velo((u, v) => { const q = -u * TAU, k = r * v * (1 + 0.15 * Math.sin(q * 2 + seme)); return [Math.cos(q) * k * 1.5, 0.0005 * (1 - v ** 4), Math.sin(q) * k] }, 22, 9), (a, b, c) => { const k = Math.hypot(a / 1.5, c) / r, w = 0.6 + 0.4 * Math.sin(k * 16 + seme); return k > 0.9 ? [0.05, 0.026, 0.012] : [0.17 * w + 0.03, 0.082 * w + 0.014, 0.036 * w + 0.006] }, { ruvido: 0.55 }), [x, y, z], [PI / 2, 0, 0])
 const fessura = (x, y, z, l, seme, gira = 0) => poni(materia(velo((u, v) => { const q = (u - 0.5) * l, h = 0.0016 * Math.sin(PI * u) * (v - 0.5) * 2; return [q, h + 0.003 * Math.sin(q * 30 + seme), 0] }, 16, 1, false), '#150b05', { ruvido: 0.95 }), [x, y, z], [0, 0, gira])
+
+/** Quello che src/gazebi.js usa per fare la merce, alla finezza scelta qui. */
+const ATTREZZI = { legno, testata, materia, velo, tornio, filo, pallina, pezzo, tinta, spegne, carta, ombra, lin, misto, bottiglia }
 
 // ───────── Il lavoro grosso, a fettine
 export function* costruisci(n, U, fine = 0.55) {
@@ -55,7 +63,7 @@ export function* costruisci(n, U, fine = 0.55) {
     if (verso > 0) { for (const x of [x0 + 0.05, (x0 + x1) / 2 + 0.72, (x0 + x1) / 2 - 0.72, x1 - 0.05]) if (x > x0 && x < x1) for (const e of [-0.27, 0.27]) D.push(chiodo(x + 0.008 * (caso(s + x) - 0.5), y + e * h, f)); if (caso(s * 7) > 0.35) D.push(nodo(x0 + (x1 - x0) * (0.1 + 0.8 * caso(s * 11)), y + h * 0.2 * (caso(s * 13) - 0.5), f + 0.0002, 0.007 + 0.009 * caso(s * 17), s)); if (caso(s * 19) > 0.55) D.push(fessura(caso(s) > 0.5 ? x0 + 0.13 : x1 - 0.13, y + h * 0.2 * (caso(s * 23) - 0.5), f + 0.0006, 0.2, s)) } } }
 
   // il fronte e il piano
-  assi(-L + 0.02, L - 0.02, 0.04, 0.97, 0.235, 0.045); fronte(S, C, D, () => ++m); yield
+  assi(-L + 0.02, L - 0.02, 0.04, 0.97, 0.235, 0.045); fronte(S, C, D, () => ++m, G); yield
   C.push(legno(2 * L + 0.1, 0.8, 0.07, S.scuro, [0, -0.36, 0.2], [0, 0, 0], { seme: 2 }), legno(2 * L - 0.1, 0.95, 0.015, S.scuro, [0, 0.5, 0.205], [0, 0, 0], { seme: 72 }))
   { const chiaro = lin(S.piano); for (const [z, w, s, dz] of [[0.262, 0.205, 4, 0.0], [0.055, 0.2, 9, 0.001], [-0.153, 0.205, 13, 0.0005]]) C.push(legno(2 * L + 0.26 - 0.01 * caso(s), 0.036, w, S.piano, [0, 1.034 - dz, z], [0, 0, 0], { seme: s + n, tondo: 0.011 }))
     for (const l of [-1, 1]) for (const [z, s] of [[0.262, 1], [0.055, 2], [-0.153, 3]]) D.push(poni(materia(velo((u, v) => [0, (v - 0.5) * 0.022, (u - 0.5) * 0.18], 40, 6, false), (x, y, z2) => { const k = 0.55 + 0.45 * Math.sin(Math.hypot(z2 * 0.55 + 0.02 * s, y + 0.03) * 900); return chiaro.map((c) => c * k * 0.8) }, { ruvido: 0.85, doppio: true }), [l * (L + 0.1302), 1.034, z]))
@@ -77,22 +85,18 @@ export function* costruisci(n, U, fine = 0.55) {
   // dietro: parete, ripiano di lavoro, due mensole
   C.push(legno(2 * L, 2.6, 0.02, S.scuro, [0, 1.3, -1.565], [0, 0, 0], { seme: 71 })); retro(S, C, D, G, n); yield; assi(-L, L, 0, 2.55, -1.53, 0.04, 0.17); C.push(legno(2 * L + 0.1, 0.07, 1.75, S.scuro, [0, -0.02, -0.64], [0, 0, 0], { seme: 11 }), legno(2 * L + 0.1, 0.8, 1.7, S.scuro, [0, -0.45, -0.64], [0, 0, 0], { seme: 12 })); yield
   C.push(legno(2 * L - 0.1, 0.04, 0.4, S.piano, [0, RIPIANO - 0.02, -1.31], [0, 0, 0], { seme: ++m, lungo: 0 })); for (let i = 0; i < 6; i++) { const x = -1.17 + i * 0.468; C.push(legno(0.455, 0.84, 0.024, S.assi[i & 3], [x, 0.47, -1.15], [0, 0, 0], { seme: ++m, lungo: 1, tondo: 0.006 }), legno(0.31, 0.6, 0.016, S.scuro, [x, 0.46, -1.142], [0, 0, 0], { seme: ++m, lungo: 1, tondo: 0.007 })); D.push(spegne(poni(materia(pallina(0.014, 16, 10), OTTONE, metallo(0.3)), [x + (i & 1 ? -0.19 : 0.19), 0.6, -1.126]))) }
-  for (const y of MENSOLE) { C.push(legno(2 * L - 0.24, 0.034, 0.23, S.piano, [0, y, -1.385], [0, 0, 0], { seme: ++m, tondo: 0.008 })); D.push(spegne(materia(filo([[-L + 0.13, y + 0.05, -1.28], [0, y + 0.05, -1.28], [L - 0.13, y + 0.05, -1.28]], 0.0045, 8, 12), OTTONE, metallo(0.32)))); for (const x of [-1.15, 0, 1.15]) C.push(spegne(materia(filo([[x, y - 0.02, -1.29], [x, y - 0.045, -1.38], [x, y - 0.16, -1.5]], 0.014, 10, 16), S.scuro, { tipo: 'legno', ruvido: 0.6, seme: ++m })), poni(materia(filo([[x, y + 0.05, -1.28], [x, y + 0.016, -1.28]], 0.0035, 8, 2), OTTONE, metallo(0.32)))) }
+  for (const y of S.terza ? [...MENSOLE, 2.16] : MENSOLE) { C.push(legno(2 * L - 0.24, 0.034, 0.23, S.piano, [0, y, -1.385], [0, 0, 0], { seme: ++m, tondo: 0.008 })); D.push(spegne(materia(filo([[-L + 0.13, y + 0.05, -1.28], [0, y + 0.05, -1.28], [L - 0.13, y + 0.05, -1.28]], 0.0045, 8, 12), OTTONE, metallo(0.32)))); for (const x of [-1.15, 0, 1.15]) C.push(legno(0.03, 0.2, 0.022, S.scuro, [x, y - 0.117, -1.498], [0, 0, 0], { seme: ++m, lungo: 1, tondo: 0.005 }), legno(0.03, 0.024, 0.2, S.scuro, [x, y - 0.029, -1.4], [0, 0, 0], { seme: ++m, lungo: 2, tondo: 0.005 }), legno(0.024, 0.024, 0.22, S.scuro, [x, y - 0.108, -1.415], [-0.8, 0, 0], { seme: ++m, lungo: 2, tondo: 0.005 }), poni(materia(filo([[x, y + 0.05, -1.28], [x, y + 0.016, -1.28]], 0.0035, 8, 2), OTTONE, metallo(0.32)))) }
   U.casa = null; yield
   // ───────── le cose
-  let b = 0; for (const [r, y] of MENSOLE.entries()) { const p = 21; for (let i = 0; i < p; i++) { const s = n * 53 + r * 29 + i, x = -L + 0.21 + i * (2 * L - 0.42) / (p - 1) + 0.012 * (caso(s) - 0.5); if (S.dietro === 'finestra' && Math.abs(x + 0.62) < 0.27 && r === 1) continue; if (caso(s * 7.3) < 0.06) continue; bottiglia(s, x, y + 0.017, -1.39 + 0.03 * (caso(s * 9) - 0.5), D, G, K); if (++b % 7 === 0) yield } }
-  if (S.dietro === 'finestra') finestra(S, D, G, luci); else catasta(D); yield
-  bicchieri(D, G); tazze(S, D); yield
-  paiolo(D); yield
+  let b = 0; for (const [r, y] of MENSOLE.entries()) { const p = 21; for (let i = 0; i < p; i++) { const s = n * 53 + r * 29 + i, x = -L + 0.21 + i * (2 * L - 0.42) / (p - 1) + 0.012 * (caso(s) - 0.5); if (S.bott && (x < S.bott[r][0] || x > S.bott[r][1])) continue; if (S.dietro === 'finestra' && Math.abs(x + 0.62) < 0.27 && r === 1) continue; if (caso(s * 7.3) < 0.06) continue; bottiglia(s, x, y + 0.017, -1.39 + 0.03 * (caso(s * 9) - 0.5), D, G, K); if (++b % 7 === 0) yield } }
+  if (S.dietro === 'finestra') finestra(S, D, G, luci); else if (S.dietro === 'legna') catasta(D); yield
+  bicchieri(D, G, S.appese !== false); if (S.appese !== false) tazze(S, D); yield
+  if (S.paiolo !== false) { paiolo(D); yield }
+  if (S.merce) { yield* MERCE[S.merce](ATTREZZI, S, D, G, K, luci); yield }
   for (const c of S.cose) { const r = COSE[c](D, G, K, S, luci); if (r?.next) yield* r; yield } // le più lunghe si fermano anche a metà
   piccole(S, D, K); lavagna(S, D, K, n); yield
   // ───────── il tetto
-  const f = -0.17; C.push(legno(2 * L + 0.95, 0.045, 2.8, S.trave, [0, 2.54, -0.58], [f, 0, 0], { seme: 21 })); for (let i = 0; i < 8; i++) { const x = -1.75 + i * 0.5; C.push(legno(0.085, 0.12, 2.74, S.trave, [x, 2.46, -0.56], [f, 0, 0], { seme: 30 + i, tondo: 0.014, lungo: 2 })); C.push(testata(0.05, [x, 2.2275, 0.791], [PI / 2 + f, 0, 0], i, '#c0905c', 0.8, 1.12, 0.002)) }
-  C.push(legno(2 * L + 0.98, 0.11, 0.03, S.assi[1], [0, 2.335, 0.79], [f, 0, 0], { seme: 41 })); scandole(S, C); yield
-  const letto = F.cassa([0, 0.15, 0], [1.97, 0.155, 1.36], 0.15), g = scolpisciPiano((x, y, z) => letto(x, y + 0.05 * Math.max(0, Math.abs(z) - 1.05) + 0.07 * (nuvole(x * 0.9 + 3 + n, 1, z * 0.9, 2) - 0.5), z + 0.05 * (nuvole(x * 1.7, 4 + n, 1, 2) - 0.5)) + 0.05 * (nuvole(x * 2.1 + n, y * 2.1, z * 2.1, 3) - 0.5), [-2.1, -0.1, -1.6], [2.1, 0.45, 1.6], 0.055); let r = g.next(); while (!r.done) { yield; r = g.next() }
-  const N = [poni(materia(r.value, bianco, { tipo: 'pasta', ruvido: 0.82, scala: 0.35 }), [0, 2.585, -0.6], [f, 0, 0])]; for (const l of [-1, 1]) { N.push(poni(materia(scolpisci((x, y, z) => Math.sqrt((x / 0.62) ** 2 + (y / 0.36) ** 2 + (z / 1.15) ** 2) * 0.4 - 0.4 + 0.16 * (nuvole(x * 2.4 + l * 9 + n, y * 2.4, z * 2.4, 3) - 0.5), [-0.85, -0.3, -1.4], [0.85, 0.5, 1.4], 0.07), bianco, { tipo: 'pasta', ruvido: 0.82, scala: 0.35 }), [l * 1.98, -0.04, -0.55])); yield }
-  U.neve = fondiMaterie(N)
-  for (let i = 0; i < 26; i++) { const s = i + n * 40, l = 0.04 + 0.22 * caso(s * 7) ** 2, w = 0.006 + 0.03 * l, x = -1.9 + i * 0.152 + 0.05 * caso(s); G.push(tinta(poni(tornio([[0.0004, -l], [w * 0.35, -l * 0.82], [w * 0.6, -l * 0.5], [w * 1.15, -l * 0.12], [w * 1.9, 0.02]], { lati: 12, giri: 22, storto: (a, v, q) => q * (1 + 0.16 * Math.sin(v * 24 + s)) }), [x, 2.3, 0.865]), [0.8, 0.9, 1], 0.5)); if (caso(s * 3) > 0.5) G.push(tinta(poni(pallina((a, y) => 0.0035 * (y > 0 ? 1 + 0.8 * y : 1), 10, 8), [x, 2.3 - l - 0.003, 0.865]), [0.85, 0.93, 1], 0.4)) }
+  if (S.tetto === 'falde' || S.tetto === 'erba') yield* dueFalde(S, C, D, G, U, n); else if (S.tetto === 'telo') yield* telo(S, C, D, G, U, n); else if (S.tetto === 'piatto') yield* piatto(S, C, D, G, U, n); else yield* spiovente(S, C, G, U, n); if (S.tetto === 'tenda') tendone(S, C, D)
   // la tavola dell'insegna, incorniciata e appesa con due catene
   C.push(legno(2.82, 0.55, 0.03, S.scuro, [0, 2.47, 0.908], [0, 0, 0], { seme: 61 })); for (const y of [-0.255, 0.255]) C.push(legno(2.86, 0.05, 0.045, S.trave, [0, 2.47 + y, 0.918], [0, 0, 0], { seme: 62 + y, tondo: 0.01 })); for (const x of [-1.385, 1.385]) C.push(legno(0.05, 0.56, 0.045, S.trave, [x, 2.47, 0.918], [0, 0, 0], { seme: 63 + x, lungo: 1, tondo: 0.01 }))
   yield; sedili(C, S); yield; lanterne(D, G, S); yield
@@ -101,6 +105,62 @@ export function* costruisci(n, U, fine = 0.55) {
   LUCINE.forEach((q, i) => luci.push([poni(pallina((x, y) => 0.0165 * (1 - 0.15 * y), 14, 10), [q[0], q[1] - 0.004, q[2]]), S.lucine[i % S.lucine.length]])); for (const q of LAMPADE) luci.push([poni(tornio([[0.0005, -0.002], [0.007, 0.004], [0.0125, 0.018], [0.0085, 0.04], [0.003, 0.058], [0.0004, 0.068]], { lati: 14, giri: 18, storto: (a, v, k) => k * (1 + 0.12 * Math.sin(a * 2 + v * 7)) }), [q[0], q[1] - 0.045, q[2]]), S.luce.map((c) => c * 1.9)])
   yield; U.casa = fondiMaterie(C); yield; U.dentro = fondiMaterie(D); yield; U.vetri = fondiMaterie(G); yield; U.carte = K.length ? fondiMaterie(K) : null
   U.luci = fondiMaterie(luci.map(([q, c]) => { for (const a of Object.keys(q.attributes)) if (a !== 'position' && a !== 'normal') q.deleteAttribute(a); const k = q.attributes.position.count, X = new Float32Array(k * 3); for (let i = 0; i < k; i++) X.set(c, i * 3); q.setAttribute('color', new THREE.BufferAttribute(X, 3)); return q })); U.pronto = true
+}
+/** I due mucchi di neve ai lati. */
+function* cumuli(N, n) {
+  for (const l of [-1, 1]) { N.push(poni(materia(scolpisci((x, y, z) => Math.sqrt((x / 0.62) ** 2 + (y / 0.36) ** 2 + (z / 1.15) ** 2) * 0.4 - 0.4 + 0.16 * (nuvole(x * 2.4 + l * 9 + n, y * 2.4, z * 2.4, 3) - 0.5), [-0.85, -0.3, -1.4], [0.85, 0.5, 1.4], 0.07), bianco, { tipo: 'pasta', ruvido: 0.82, scala: 0.35 }), [l * 1.98, -0.04, -0.55])); yield }
+}
+/** Il tetto a uno spiovente, più alto dietro. */
+function* spiovente(S, C, G, U, n) {
+  const f = -0.17; C.push(legno(2 * L + 0.95, 0.045, 2.8, S.trave, [0, 2.54, -0.58], [f, 0, 0], { seme: 21 })); for (let i = 0; i < 8; i++) { const x = -1.75 + i * 0.5; C.push(legno(0.085, 0.12, 2.74, S.trave, [x, 2.46, -0.56], [f, 0, 0], { seme: 30 + i, tondo: 0.014, lungo: 2 })); C.push(testata(0.05, [x, 2.2275, 0.791], [PI / 2 + f, 0, 0], i, '#c0905c', 0.8, 1.12, 0.002)) }
+  C.push(legno(2 * L + 0.98, 0.11, 0.03, S.assi[1], [0, 2.335, 0.79], [f, 0, 0], { seme: 41 })); scandole(S, C); yield
+  const letto = F.cassa([0, 0.15, 0], [1.97, 0.155, 1.36], 0.15), g = scolpisciPiano((x, y, z) => letto(x, y + 0.05 * Math.max(0, Math.abs(z) - 1.05) + 0.07 * (nuvole(x * 0.9 + 3 + n, 1, z * 0.9, 2) - 0.5), z + 0.05 * (nuvole(x * 1.7, 4 + n, 1, 2) - 0.5)) + 0.05 * (nuvole(x * 2.1 + n, y * 2.1, z * 2.1, 3) - 0.5), [-2.1, -0.1, -1.6], [2.1, 0.45, 1.6], 0.055); let r = g.next(); while (!r.done) { yield; r = g.next() }
+  const N = [poni(materia(r.value, bianco, { tipo: 'pasta', ruvido: 0.82, scala: 0.35 }), [0, 2.585, -0.6], [f, 0, 0])]
+  yield* cumuli(N, n); U.neve = fondiMaterie(N)
+  for (let i = 0; i < 26; i++) { const s = i + n * 40, l = 0.04 + 0.22 * caso(s * 7) ** 2, w = 0.006 + 0.03 * l, x = -1.9 + i * 0.152 + 0.05 * caso(s); G.push(tinta(poni(tornio([[0.0004, -l], [w * 0.35, -l * 0.82], [w * 0.6, -l * 0.5], [w * 1.15, -l * 0.12], [w * 1.9, 0.02]], { lati: 12, giri: 22, storto: (a, v, q) => q * (1 + 0.16 * Math.sin(v * 24 + s)) }), [x, 2.3, 0.865]), [0.8, 0.9, 1], 0.5)); if (caso(s * 3) > 0.5) G.push(tinta(poni(pallina((a, y) => 0.0035 * (y > 0 ? 1 + 0.8 * y : 1), 10, 8), [x, 2.3 - l - 0.003, 0.865]), [0.85, 0.93, 1], 0.4)) }
+}
+/** Un ghiacciolo con la sua goccia. */
+const ghiacciolo = (G, s, x, y, z) => { const l = 0.04 + 0.22 * caso(s * 7) ** 2, w = 0.006 + 0.03 * l; G.push(tinta(poni(tornio([[0.0004, -l], [w * 0.35, -l * 0.82], [w * 0.6, -l * 0.5], [w * 1.15, -l * 0.12], [w * 1.9, 0.02]], { lati: 12, giri: 22, storto: (a, v, q) => q * (1 + 0.16 * Math.sin(v * 24 + s)) }), [x, y, z]), [0.8, 0.9, 1], 0.5)) }
+/** Il tetto a due falde col colmo verso chi arriva: timpano di assi dritte col cuore intagliato, mantovane incrociate in cima, neve spessa sulle due parti. */
+function* dueFalde(S, C, D, G, U, n) {
+  const a = 0.34, colmo = 3.08, X = 2.06, y = (x) => colmo - Math.abs(x) * Math.tan(a), lunga = X / Math.cos(a) + 0.02; let m = n * 70 + 5
+  for (const l of [-1, 1]) {
+    C.push(legno(lunga, 0.045, 2.8, S.trave, [l * X / 2, y(X / 2), -0.58], [0, 0, -l * a], { seme: ++m, lungo: 2 })); for (const x of [0.75, 1.4]) C.push(legno(0.1, 0.13, 2.74, S.trave, [l * x, y(x) - 0.095, -0.56], [0, 0, -l * a], { seme: ++m, tondo: 0.014, lungo: 2 }), testata(0.06, [l * x, y(x) - 0.095, 0.812], [PI / 2, 0, 0], ++m, '#c0905c', 0.8, 1.05, 0.002))
+    for (const z of [0.86, -2.0]) C.push(legno(lunga + 0.2, 0.17, 0.032, S.assi[1], [l * (X / 2 - 0.09), y(X / 2 - 0.09) - 0.02, z], [0, 0, -l * a], { seme: ++m, tondo: 0.01, lungo: 0 }))
+    const base = lin(S.scuro).map((c) => c * 1.6 + 0.02); for (let i = 0; i < 17; i++) C.push(poni(materia(pezzo(0.15, 0.014, 0.156, 0.004), base.map((c) => c * (0.7 + 0.5 * caso(++m))), { tipo: 'legno', ruvido: 0.85, seme: m, lungo: 0, scala: 1.5 }), [l * (X + 0.02), y(X) + 0.03, 0.7 - i * 0.162], [0, 0, -l * (a + 0.06 * caso(m))])); yield
+  }
+  C.push(legno(0.12, 0.16, 2.78, S.trave, [0, colmo - 0.13, -0.57], [0, 0, 0], { seme: ++m, lungo: 2, tondo: 0.016 }))
+  for (const z of [0.8, -1.9]) for (let i = 0; i < 25; i++) { const x = -1.8 + i * 0.15, su = y(x) - 0.03, giu = z > 0 ? 2.28 : 2.36; if (su - giu > 0.04) C.push(legno(0.146, su - giu, 0.024, S.assi[(i * 3 + 1) & 3], [x, (su + giu) / 2, z], [0, 0, 0], { seme: ++m, lungo: 1, tondo: 0.006 })) } yield
+  { const f = new THREE.Shape(), r = 0.062; f.moveTo(0, -r); f.bezierCurveTo(-r * 0.2, -r * 0.7, -r * 1.25, -r * 0.1, -r * 1.05, r * 0.45); f.bezierCurveTo(-r * 0.85, r, -r * 0.15, r * 0.95, 0, r * 0.45); f.bezierCurveTo(r * 0.15, r * 0.95, r * 0.85, r, r * 1.05, r * 0.45); f.bezierCurveTo(r * 1.25, -r * 0.1, r * 0.2, -r * 0.7, 0, -r); D.push(poni(materia(new THREE.ShapeGeometry(f, 12), '#0d0704', { ruvido: 0.95 }), [0, 2.845, 0.8135])) }
+  const letto = F.cassa([0, 0.12, 0], [1.08, 0.13, 1.37], 0.12), g = scolpisciPiano((x, y1, z) => letto(x, y1 + 0.06 * (nuvole(x * 1.1 + 3 + n, 1, z * 0.9, 2) - 0.5), z + 0.05 * (nuvole(x * 1.7, 4 + n, 1, 2) - 0.5)) + 0.05 * (nuvole(x * 2.1 + n, y1 * 2.1, z * 2.1, 3) - 0.5), [-1.2, -0.1, -1.55], [1.2, 0.4, 1.55], 0.055); let r = g.next(); while (!r.done) { yield; r = g.next() }
+  if (S.tetto === 'erba') erba(D, (x) => y(x) + 0.02, X)
+  const N = []; for (const l of [-1, 1]) N.push(poni(materia(r.value.clone(), bianco, { tipo: 'pasta', ruvido: 0.82, scala: 0.35 }), [l * 1.0, y(1.0) + 0.02, -0.58], [0, l > 0 ? 0 : PI, -a])); yield* cumuli(N, n); U.neve = fondiMaterie(N)
+  for (const l of [-1, 1]) for (let i = 0; i < 13; i++) { const s = i + n * 40 + l * 7; ghiacciolo(G, s, l * (X + 0.075), y(X) - 0.01, 0.72 - i * 0.2 + 0.06 * caso(s)) }
+}
+/** Il tetto piatto: solaio sottile, fascia liscia tutto attorno col filo di metallo, neve tagliata dritta. */
+function* piatto(S, C, D, G, U, n) {
+  let m = n * 80; C.push(legno(3.96, 0.05, 2.9, S.trave, [0, 2.6, -0.58], [0, 0, 0], { seme: ++m, lungo: 0 })); for (let i = 0; i < 9; i++) C.push(legno(0.06, 0.14, 2.74, S.trave, [-1.76 + i * 0.44, 2.505, -0.56], [0, 0, 0], { seme: ++m, tondo: 0.008, lungo: 2 })); yield
+  for (const z of [0.87, -2.03]) C.push(legno(4.02, 0.3, 0.035, S.scuro, [0, 2.6, z], [0, 0, 0], { seme: ++m, tondo: 0.006 })); for (const l of [-1, 1]) C.push(legno(0.035, 0.3, 2.9, S.scuro, [l * 1.995, 2.6, -0.58], [0, 0, 0], { seme: ++m, lungo: 2, tondo: 0.006 }))
+  for (const y of [2.455, 2.752]) { for (const z of [0.89, -2.05]) C.push(poni(materia(pezzo(4.06, 0.014, 0.012, 0.004), S.filo ?? INOX, metallo(0.3)), [0, y, z])); for (const l of [-1, 1]) C.push(poni(materia(pezzo(0.012, 0.014, 2.95, 0.004), S.filo ?? INOX, metallo(0.3)), [l * 2.016, y, -0.58])) } yield
+  const letto = F.cassa([0, 0.1, 0], [1.96, 0.16, 1.42], 0.1), g = scolpisciPiano((x, y, z) => letto(x, y + 0.06 * (nuvole(x * 0.9 + 3 + n, 1, z * 0.9, 2) - 0.5), z) + 0.035 * (nuvole(x * 2.1 + n, y * 2.1, z * 2.1, 3) - 0.5), [-2.1, -0.15, -1.6], [2.1, 0.4, 1.6], 0.055); let r = g.next(); while (!r.done) { yield; r = g.next() }
+  const N = [poni(materia(r.value, bianco, { tipo: 'pasta', ruvido: 0.82, scala: 0.35 }), [0, 2.74, -0.58])]; yield* cumuli(N, n); U.neve = fondiMaterie(N); for (let i = 0; i < 14; i++) ghiacciolo(G, i * 3 + n * 40, -1.9 + i * 0.29 + 0.1 * caso(i + n), 2.45, 0.888)
+}
+/** Il tetto di telo: una tenda cerata a due punte tesa sui pali, che si insella sotto la neve, coi bordi a festone e i tiranti. */
+function* telo(S, C, D, G, U, n) {
+  const st = lin(S.stoffa), bi = [0.8, 0.75, 0.64], alt = (x, z) => 2.5 + 0.62 * (1 - Math.min(1, Math.abs(x) / 2.06)) ** 1.35 - 0.06 * Math.sin(Math.min(1, Math.abs(x) / 2.06) * PI) * (0.6 + 0.4 * Math.cos(z * 4.4)) - 0.1 * Math.min(1, Math.abs(x) / 2.06) ** 3
+  C.push(materia(velo((u, v) => { const x = (u - 0.5) * 4.12, z = 0.86 - v * 2.9; return [x, alt(x, z), z] }, 120, 70, false), (x, y, z) => { const k = Math.floor((x + 9) / 0.257) & 1, o = 0.85 + 0.25 * nuvole(x * 12, z * 12, 3, 3); return (k ? st : bi).map((c) => c * o) }, { ruvido: 0.86, doppio: true })); yield
+  for (const z of [0.86, -2.04]) D.push(materia(velo((u, v) => { const x = (u - 0.5) * 4.12, f = Math.abs(Math.sin(u * 16 * PI)); return [x, alt(x, z) - v * (0.07 + 0.06 * f), z + 0.01 * v * Math.sin(u * 50)] }, 220, 6, false), (x, y) => { const k = Math.floor((x + 9) / 0.257) & 1; return k ? st : bi }, { ruvido: 0.86, doppio: true })); for (const l of [-1, 1]) D.push(materia(velo((u, v) => { const z = 0.86 - u * 2.9, f = Math.abs(Math.sin(u * 11 * PI)); return [l * (2.06 + 0.01 * v), alt(2.06, z) - v * (0.07 + 0.06 * f), z] }, 150, 6, false), st, { ruvido: 0.86, doppio: true })); yield
+  C.push(legno(0.1, 0.1, 2.86, S.trave, [0, 3.05, -0.58], [0, 0, 0], { seme: 5 + n, lungo: 2, tondo: 0.03 })); for (const z of [0.24, -1.5]) C.push(legno(0.09, 0.78, 0.09, S.trave, [0, 2.7, z], [0, 0, 0], { seme: 6 + n, lungo: 1, tondo: 0.025 })); for (const l of [-1, 1]) for (const z of [0.8, -1.95]) D.push(materia(filo([[l * 2.05, alt(2.05, z), z], [l * 2.09, 1.4, z + 0.02], [l * 2.13, 0.02, z + 0.04]], 0.006, 6, 10), '#c9b48a', { ruvido: 0.9 }))
+  const N = []; for (const l of [-1, 1]) { const g = scolpisciPiano((x, y, z) => { const X = x + l * 1.12, h = y - alt(X, z - 0.58), q = 0.13 * Math.max(0, 1 - ((x / 0.92) ** 4 + (z / 1.32) ** 4)) * (0.5 + nuvole(x * 2.2 + n, z * 2.2, l + 3, 3)); return Math.max(h - q - 0.03, 0.035 - h) * 0.8 }, [-1.0, 2.3, -1.45], [1.0, 3.3, 1.45], 0.055); let r = g.next(); while (!r.done) { yield; r = g.next() } N.push(poni(materia(r.value, bianco, { tipo: 'pasta', ruvido: 0.82, scala: 0.35 }), [l * 1.12, 0, -0.58])) }
+  yield* cumuli(N, n); U.neve = fondiMaterie(N)
+}
+/** L'erba secca che spunta dal tetto sotto la neve, a ciuffi lungo i bordi. */
+function erba(D, y, X) { for (let i = 0; i < 150; i++) { const l = i & 1 ? 1 : -1, davanti = i % 3 === 0, x = davanti ? l * X * caso(i * 3) : l * (X + 0.05 * caso(i)), z = davanti ? 0.84 + 0.05 * caso(i * 5) : 0.8 - 2.7 * caso(i * 7), h = 0.08 + 0.1 * caso(i * 9), k = 0.7 + 0.6 * caso(i * 11), a = caso(i * 13) * TAU; D.push(materia(filo([[x, y(x) + 0.0, z], [x + 0.02 * Math.cos(a), y(x) + h * 0.7, z + 0.02 * Math.sin(a)], [x + 0.08 * Math.cos(a), y(x) + h, z + 0.08 * Math.sin(a)]], 0.0032, 5, 5), [0.34 * k, 0.27 * k, 0.1 * k], { ruvido: 0.95 })) } }
+/** Il tendone a righe davanti, teso su due bracci di ferro, col bordo a festoni che si muove di stoffa vera. */
+function tendone(S, C, D) {
+  const st = lin(S.stoffa), bi = [0.86, 0.83, 0.75], W = 1.54, righe = 14, z0 = 0.93, z1 = 1.5, y0 = 2.19, y1 = 1.99
+  D.push(materia(velo((u, v) => { const x = (u - 0.5) * 2 * W, giu = Math.max(0, v - 0.72) / 0.28, t = Math.min(1, v / 0.72), f = Math.abs(Math.sin(u * righe * PI)); return [x, y0 + (y1 - y0) * t - 0.022 * Math.sin(t * PI) * (0.7 + 0.3 * f) - giu * (0.055 + 0.055 * f), z0 + (z1 - z0) * t + 0.012 * giu + 0.007 * Math.sin(u * 61) * giu] }, 230, 24, false), (x, y, z) => { const k = Math.floor((x / (2 * W) + 0.5) * righe) & 1, o = 0.9 + 0.14 * nuvole(x * 30, y * 30, z * 30, 3); return (y < y1 - 0.045 && y > y1 - 0.052 ? st.map((c) => c * 0.6) : k ? st : bi).map((c) => c * o) }, { ruvido: 0.9, doppio: true }))
+  C.push(materia(filo([[-W + 0.01, y1 - 0.02, z1 - 0.022], [0, y1 - 0.024, z1 - 0.022], [W - 0.01, y1 - 0.02, z1 - 0.022]], 0.011, 10, 12), FERRO, metallo(0.4))); for (const x of [-1.46, 1.46]) C.push(materia(filo([[x, 1.78, 0.31], [x, 1.86, 0.9], [x, y1 - 0.024, z1 - 0.03]], 0.011, 10, 14), FERRO, metallo(0.4)))
 }
 const bianco = (x, y, z, a, b) => { const k = 0.86 + 0.14 * Math.max(0, b); return [0.9 * k, 0.94 * k, Math.min(1, k + 0.02)] }
 /** Un vetro: colore e quanto è pieno. */
@@ -145,7 +205,8 @@ function ondula(w, h, d, seme) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g
 }
 /** Il fronte del banco, diverso per ogni rifugio. */
-function fronte(S, C, D, s) {
+function fronte(S, C, D, s, G) {
+  if (FRONTI[S.fronte]) return FRONTI[S.fronte](ATTREZZI, S, C, D, G)
   if (S.fronte === 'tronchi') { for (let i = 0; i < 17; i++) { const x = -1.36 + i * 0.17; C.push(poni(materia(tornio([[0.062, 0], [0.066, 0.02], [0.064, 0.45], [0.06, 0.9]], { lati: 22, giri: 14, storto: (a, v, r) => r * (1 + 0.035 * Math.sin(a * 5 + i + v * 3)) }), (x1, y, z) => { const k = 0.55 + 0.6 * nuvole(x1 * 50 + i, y * 6, z * 50, 3); return [0.2 * k, 0.115 * k, 0.062 * k] }, { tipo: 'legno', ruvido: 0.85, seme: s(), lungo: 1, scala: 1.6 }), [x, 0.05, 0.262], [0, i, 0], [1, 1, 0.55])) } return }
   for (const x of [-0.95, 0, 0.95]) {
     C.push(...[-0.42, 0.42].map((q) => legno(0.07, 0.78, 0.022, S.scuro, [x + q, 0.52, 0.27], [0, 0, 0], { seme: s(), lungo: 1, tondo: 0.007 })), ...[-0.355, 0.355].map((q) => legno(0.77, 0.07, 0.022, S.scuro, [x, 0.52 + q, 0.27], [0, 0, 0], { seme: s(), tondo: 0.007 })))
@@ -173,6 +234,8 @@ export function foglio(n, nome) {
   NOMI.forEach((q, i) => { const X = (i % 4) * w, Y = W - (Math.floor(i / 4) + 1) * h, a = CARTA[(i + n) % 6], b = SEGNO[(i + n) % 6]; x.fillStyle = a; x.fillRect(X, Y, w, h); for (let k = 0; k < 160; k++) { x.fillStyle = `rgba(90,60,20,${0.05 * caso(k + i)})`; x.fillRect(X + caso(k * 3 + i) * w, Y + caso(k * 5 + i) * h, 8 * caso(k), 5 * caso(k * 7)) } x.strokeStyle = b; x.lineWidth = 4; x.strokeRect(X + 9, Y + 9, w - 18, h - 18); x.lineWidth = 1.5; x.strokeRect(X + 16, Y + 16, w - 32, h - 32); x.fillStyle = b
     x.beginPath(); const mx = X + w / 2, my = Y + h * 0.36; if (i % 3 === 0) { x.moveTo(mx - 52, my + 28); x.lineTo(mx - 14, my - 34); x.lineTo(mx + 4, my - 6); x.lineTo(mx + 20, my - 24); x.lineTo(mx + 52, my + 28) } else if (i % 3 === 1) for (let k = 0; k < 6; k++) { const q1 = k * PI / 3; x.moveTo(mx, my); x.ellipse(mx + 19 * Math.cos(q1), my + 19 * Math.sin(q1), 18, 8, q1, 0, TAU) } else for (let k = 0; k < 4; k++) { x.moveTo(mx, my - 38 + k * 14); x.lineTo(mx - 14 - k * 9, my - 12 + k * 14); x.lineTo(mx + 14 + k * 9, my - 12 + k * 14) } x.fill()
     x.textAlign = 'center'; x.font = `italic 700 ${q.length > 7 ? 32 : 39}px Georgia, serif`; x.fillText(q, mx, Y + h * 0.72, w - 40); x.font = '600 15px Georgia, serif'; x.fillText('FATTO IN CASA', mx, Y + h * 0.84) })
+  // sopra, i cartellini della merce: carta chiara, cornice, il nome scritto a mano
+  CARTELLINI.forEach((q, i) => { const H = h / 2, X = (i % 4) * w, Y = W / 2 - (Math.floor(i / 4) + 1) * H; x.fillStyle = ['#f3ead2', '#efe2c4', '#f6f0e0'][i % 3]; x.fillRect(X, Y, w, H); for (let k = 0; k < 60; k++) { x.fillStyle = `rgba(110,75,30,${0.05 * caso(k + i * 7)})`; x.fillRect(X + caso(k * 3 + i) * w, Y + caso(k * 5 + i) * H, 9 * caso(k), 5 * caso(k * 7)) } x.strokeStyle = '#7c2a1c'; x.lineWidth = 4; x.strokeRect(X + 8, Y + 8, w - 16, H - 16); x.fillStyle = '#2e2018'; x.textAlign = 'center'; x.font = `italic 700 ${q.length > 8 ? 33 : 42}px Georgia, serif`; x.fillText(q, X + w / 2, Y + H * 0.5, w - 28); x.font = '700 34px Georgia, serif'; x.fillStyle = '#8c1f1c'; x.fillText(`${4 + (i * 7) % 13}`, X + w / 2, Y + H * 0.82) })
   dipingiLavagna(c, nome, false)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
 }
@@ -207,8 +270,8 @@ function finestra(S, D, G, luci) {
 /** La legna per la stufa, sotto il ripiano e di lato. */
 function catasta(D) { let s = 40; for (let j = 0; j < 5; j++) for (let i = 0; i < 5 - (j >> 1); i++) { const r = 0.036 + 0.012 * caso(++s), x = 0.86 + i * 0.096 + (j & 1) * 0.045, y = RIPIANO + 0.045 + j * 0.077; D.push(spegne(poni(materia(tornio([[r, -0.12], [r, 0.12]], { lati: 18, duro: true, storto: (a, v, q) => q * (1 + 0.1 * Math.sin(a * 3 + s)) }), (a, b, c) => { const k = 0.4 + 0.8 * nuvole(a * 60 + s, b * 14, c * 60, 3); return [0.19 * k, 0.12 * k, 0.075 * k] }, { tipo: 'legno', ruvido: 0.9, seme: s, lungo: 1 }), [x, y, -1.38], [PI / 2, 0, 0])), testata(r, [x, y, -1.26], [PI / 2, 0, 0], s, '#d0a068')) } }
 /** I bicchieri a testa in giù sotto l'architrave, e il ripiano di quelli puliti. */
-function bicchieri(D, G) {
-  const calice = [[0.032, 0], [0.033, 0.0015], [0.006, 0.006], [0.0038, 0.02], [0.0038, 0.062], [0.012, 0.07], [0.033, 0.092], [0.036, 0.115], [0.0315, 0.15], [0.0305, 0.15], [0.035, 0.115], [0.031, 0.093], [0.001, 0.074]]; for (let i = 0; i < 9; i++) G.push(tinta(poni(tornio(calice, { lati: 28, giri: 40 }), [0.52 + i * 0.088, 2.232, -0.1 - 0.09 * (i & 1)], [PI, 0, 0]), [0.93, 0.97, 1], 0.05)); for (const z of [-0.075, -0.125, -0.165, -0.215]) D.push(materia(filo([[0.46, 2.236, z], [0.87, 2.236, z], [1.28, 2.236, z]], 0.004, 8, 6), OTTONE, metallo(0.3)))
+function bicchieri(D, G, appesi = true) {
+  if (appesi) { const calice = [[0.032, 0], [0.033, 0.0015], [0.006, 0.006], [0.0038, 0.02], [0.0038, 0.062], [0.012, 0.07], [0.033, 0.092], [0.036, 0.115], [0.0315, 0.15], [0.0305, 0.15], [0.035, 0.115], [0.031, 0.093], [0.001, 0.074]]; for (let i = 0; i < 9; i++) G.push(tinta(poni(tornio(calice, { lati: 28, giri: 40 }), [0.52 + i * 0.088, 2.232, -0.1 - 0.09 * (i & 1)], [PI, 0, 0]), [0.93, 0.97, 1], 0.05)); for (const z of [-0.075, -0.125, -0.165, -0.215]) D.push(materia(filo([[0.46, 2.236, z], [0.87, 2.236, z], [1.28, 2.236, z]], 0.004, 8, 6), OTTONE, metallo(0.3))) }
   const tumbler = [[0.027, 0], [0.029, 0.002], [0.034, 0.09], [0.0325, 0.09], [0.0275, 0.008], [0.001, 0.007]]; for (let i = 0; i < 12; i++) G.push(tinta(poni(tornio(tumbler, { lati: 26, giri: 26 }), [-0.42 + (i % 6) * 0.078, RIPIANO + 0.001, -1.3 - 0.085 * Math.floor(i / 6)]), [0.93, 0.97, 1], 0.06))
 }
 function tazze(S, D) {
@@ -260,7 +323,7 @@ const COSE = {
 const S_ROSSO = '#8c1a1c'
 /** Piatti, tovaglioli, strofinaccio appeso, tagliere col coltello, briciole. */
 function piccole(S, D) {
-  for (let i = 0; i < 9; i++) D.push(poni(materia(tornio([[0.001, 0.004], [0.066, 0.003], [0.105, 0.0165], [0.115, 0.02], [0.112, 0.022], [0.07, 0.01], [0.001, 0.0095]], { lati: 56, giri: 26 }), (x, y, z) => { const r = Math.hypot(x, z); return r > 0.1055 && r < 0.1105 && y > 0.017 ? lin(S.stoffa) : [0.88, 0.86, 0.8] }, { ruvido: 0.15 }), [-0.95 + 0.005 * caso(i), RIPIANO + i * 0.0085, -1.31 + 0.005 * caso(i * 3)]))
+  if (S.piatti !== false) for (let i = 0; i < 9; i++) D.push(poni(materia(tornio([[0.001, 0.004], [0.066, 0.003], [0.105, 0.0165], [0.115, 0.02], [0.112, 0.022], [0.07, 0.01], [0.001, 0.0095]], { lati: 56, giri: 26 }), (x, y, z) => { const r = Math.hypot(x, z); return r > 0.1055 && r < 0.1105 && y > 0.017 ? lin(S.stoffa) : [0.88, 0.86, 0.8] }, { ruvido: 0.15 }), [-0.95 + 0.005 * caso(i), RIPIANO + i * 0.0085, -1.31 + 0.005 * caso(i * 3)]))
   for (let i = 0; i < 14; i++) D.push(poni(materia(pezzo(0.12, 0.0022, 0.12, 0.001), i % 7 === 3 ? S.stoffa : '#ece6d6', { ruvido: 0.95 }), [0.66, 1.0535 + i * 0.0023, -0.21], [0, 0.35 + 0.05 * (caso(i * 7) - 0.5), 0]))
   const st = lin(S.stoffa); D.push(poni(materia(velo((u, v) => { const x = (u - 0.5) * 0.3 * (0.72 + 0.28 * v), w = 0.016 * Math.sin(u * 19) * (1 - 0.35 * v); return v < 0.9 ? [x, -0.42 + 0.42 * v / 0.9, 0.018 + w * 0.7] : [x, 0.012 * Math.sin((v - 0.9) * 10 * PI), 0.018 - 0.036 * (v - 0.9) * 10 + w * 0.5] }, 80, 40, false), (x, y) => { const q = (Math.abs(((x * 22) % 1 + 1) % 1 - 0.5) < 0.09 ? 1 : 0) + (y > -0.37 && y < -0.345 || y > -0.335 && y < -0.325 ? 1 : 0); return q ? st : [0.84, 0.81, 0.73] }, { ruvido: 0.95, doppio: true }), [-1.05, 0.86, 0.295 + 0.13]), materia(filo([[-1.24, 0.86, 0.425], [-1.05, 0.858, 0.425], [-0.86, 0.86, 0.425]], 0.007, 10, 8), FERRO, metallo(0.35)), ...[-1.24, -0.86].map((x) => materia(filo([[x, 0.86, 0.425], [x, 0.86, 0.27]], 0.007, 10, 4), FERRO, metallo(0.35))))
   for (let i = 0; i < 26; i++) D.push(poni(materia(pallina(0.0008 + 0.0014 * caso(i * 3), 7, 5), i % 3 ? '#8a5526' : '#c79a5e', { ruvido: 0.9 }), [-0.5 + 0.28 * (caso(i) - 0.5), 1.0532, -0.12 + 0.16 * (caso(i * 7) - 0.5)]))
@@ -270,7 +333,8 @@ function lavagna(S, D, K) {
   const w = 0.42, h = 0.84, p = [L + 0.118, 1.52, 0.33], g = -0.0; K.push(carta(velo((u, v) => [(u - 0.5) * w, (v - 0.5) * h, 0], 2, 2, false), [p[0] + 0.16, p[1], p[2]], g, [0.5, 0, 0.5, 1])); for (const [a, b, c, d] of [[0, h / 2 + 0.018, w + 0.08, 0.04], [0, -h / 2 - 0.018, w + 0.08, 0.04]]) D.push(legno(c, d, 0.03, S.trave, [p[0] + 0.16 + a, p[1] + b, p[2] - 0.004], [0, 0, 0], { seme: 81 + b, tondo: 0.007 })); for (const a of [-1, 1]) D.push(legno(0.04, h + 0.07, 0.028, S.trave, [p[0] + 0.16 + a * (w / 2 + 0.018), p[1], p[2] - 0.004], [0, 0, 0], { seme: 84 + a, tondo: 0.007, lungo: 1 })); D.push(legno(w + 0.02, h + 0.02, 0.012, S.scuro, [p[0] + 0.16, p[1], p[2] - 0.012], [0, 0, 0], { seme: 88 }), poni(materia(filo([[-0.15, 0, 0], [0, 0.16, -0.01], [0.15, 0, 0]], 0.0028, 6, 20), '#c9b98e', { ruvido: 0.95 }), [p[0] + 0.16, p[1] + h / 2 + 0.03, p[2]]))
 }
 /** I ceppi per sedersi, corteccia sotto e anelli sopra, col vello. */
-function sedili(C) {
+function sedili(C, S) {
+  if (S.sedile) { for (const [i, x] of [-1.02, 1.04].entries()) for (const g of SEDILI[S.sedile](ATTREZZI, S, i)) C.push(poni(g, [x, 0, 0.98], [0, x * 0.3, 0])); return }
   for (const x of [-1.02, 1.04]) {
     const s = x * 3; C.push(poni(materia(velo((u, v) => { const a = -u * TAU, r = 0.185 * (1 + 0.05 * Math.sin(a * 3 + s) + 0.07 * (nuvole(Math.cos(a) * 5 + s, v * 2.2, Math.sin(a) * 5, 3) - 0.5) + 0.12 * Math.max(0, 0.12 - v)) + 0.007 * (nuvole(Math.cos(a) * 16 + s, v * 4, Math.sin(a) * 16, 2) - 0.5); return [Math.cos(a) * r, v * 0.55 - 0.06, Math.sin(a) * r] }, 130, 34), (a, b, c) => { const k = nuvole(a * 26 + s, b * 5, c * 26, 3), l = nuvole(a * 9, b * 9 + s, c * 9, 2) > 0.66 ? 0.05 : 0; return [0.2 * k + 0.05 + l, 0.125 * k + 0.03 + l * 1.1, 0.075 * k + 0.018 + l * 0.7] }, { tipo: 'legno', ruvido: 0.9, seme: 51, lungo: 1, scala: 2 }), [x, 0, 0.98]), testata(0.178, [x, 0.488, 0.98], [0, 0, 0], s, '#c08a52'))
     C.push(poni(materia(scolpisci((a, b, c) => Math.sqrt((a / 0.21) ** 2 + (b / 0.045) ** 2 + (c / 0.19) ** 2) * 0.05 - 0.05 + 0.0055 * (nuvole(a * 60 + s, b * 46, c * 46, 3) - 0.5), [-0.26, -0.09, -0.24], [0.26, 0.09, 0.24], 0.013), (a, b, c, u, v) => { const k = 0.62 + 0.38 * Math.max(0, v) * (0.6 + 0.6 * nuvole(a * 70, b * 70, c * 70, 2)); return [0.86 * k, 0.8 * k, 0.68 * k] }, { tipo: 'pasta', ruvido: 0.95 }), [x, 0.508, 0.98], [0, x, 0]))
