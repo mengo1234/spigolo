@@ -80,5 +80,28 @@ Voti proposti, severi, solo su ciò che si vede; quello finale lo dà la regia.
 - Auto mancanti o ridotte a un guscio nero: `src/guardia.js` prepara un programma per fotogramma e intanto salta chi non è pronto; l'abitacolo finiva prima della carrozzeria. La prova ora aspetta `guardia.libera`. In partita può capitare a chi compare di colpo accanto alle auto: `Macchine.pronta` (`src/auto.js`) ora tiene nascosto l'abitacolo finché la carrozzeria non si può disegnare.
 - Non mia, da passare a chi tiene la gente: alla malga (`moto-montagna-m10`, `moto-montagna-m2-dietro`) una donna in costume è senza camicetta, col corpo tagliato dove la camicetta lo copriva. Probabile stessa causa delle auto: quel pezzo non era ancora pronto. Proposta: mostrare la persona solo quando `disegnabile(gruppo)` dice sì.
 
+## Memoria e foto dopo le correzioni (PC, livello ultra, 29 dicembre)
+Sei giri fra gli stessi tre posti, a fine giro, poi un minuto fermi: `node prove/spigolo-mezzi.mjs dopo memoria`.
+
+| Quando | Geometrie | Texture | MB vertici | MB texture |
+|---|---|---|---|---|
+| giro 1 | 2261 | 256 | 505 | 1145 |
+| giro 2 | 2399 | 288 | 600 | 1501 |
+| giro 3 | 2440 | 299 | 606 | 1509 |
+| giro 4 | 2586 | 314 | 620 | 1559 |
+| giro 5 | 2723 | 324 | 628 | 1614 |
+| giro 6 | 2798 | 347 | 639 | 1655 |
+| fermi 60 s | 2873 | 354 | 648 | 1679 |
+
+Cresce anche col gioco che gira da solo, non solo fra uno scatto e l'altro: non si assesta in sei giri. Non dimostra una perdita (la gente cambia e può portare pezzi nuovi) e chi trattiene le texture non è ancora trovato: 30 delle nuove passano da `guardia.js:92`, che le carica ma non le crea.
+
+Viste in partita (due volumi, navetta, soccorso, 23 foto): cingolo senza quadri neri, mascherina chiusa, auto intere, maniglie e volante a posto.
+
+Ancora da fare:
+1. Motoslitta del soccorso: pattini ancora sotto la neve, spuntano le punte. Il terreno calcolato sale solo 2-6 cm sopra la base, il pattino è alto circa 5: basta a coprirlo. A chi tiene `src/arredo-pista.js`: in `metti` alzare `y` di quanto il terreno supera il piano sotto pattini e cingolo.
+2. Interno delle auto troppo scuro in ombra: sotto la plancia è quasi nero.
+3. Moto dei carabinieri e le altre auto: mai giudicate, rifare le foto con la prova corretta.
+4. Trovare chi crea le texture che restano.
+
 ## Limiti
 - L'anteprima salta i triangoli che passano dietro la camera: dal posto di guida possono mancare pezzi grandi che in partita ci sono.

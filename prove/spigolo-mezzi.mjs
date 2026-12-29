@@ -32,7 +32,7 @@ if (!E.GRUPPO) { // chi guida la prova: un processo per gruppo, fino a tre tenta
     const da = restano, passo = giro ? 1 : 3; restano = []
     for (let i = 0; i < da.length; i += passo) {
       if (Date.now() - t0 > (+E.MINUTI || 38) * 60e3) { restano.push(...da.slice(i)); break } // il Mac chiude a 50 minuti: meglio fermarsi prima e dire che cosa manca
-      const g = da.slice(i, i + passo), f = `${cartella}/gruppo-${c++}.json`; spawnSync(process.execPath, [process.argv[1], versione, ...g], { stdio: 'inherit', timeout: 420000, env: { ...E, GRUPPO: f, LIVELLO: livello } })
+      const g = da.slice(i, i + passo), f = `${cartella}/gruppo-${c++}.json`; spawnSync(process.execPath, [process.argv[1], versione, ...g], { stdio: 'inherit', timeout: g.includes('memoria') ? 1080000 : 420000, env: { ...E, GRUPPO: f, LIVELLO: livello } })
       const q = existsSync(f) ? JSON.parse(readFileSync(f)) : { misure: {}, manca: [], errori: ['gruppo senza esito: ' + g] }; rmSync(f, { force: true }); for (const k of Object.keys(q.misure)) if (k !== 'modelli') tutto.livelli[k] = livello
       Object.assign(tutto.misure, q.misure); tutto.errori.push(...q.errori.map((e) => `[tentativo ${giro + 1}: ${g}] ${e}`)); for (const n of g) { const no = q.manca.find((m) => m.split(':')[0] === n); if (no) tutto.manca.push(no); else if (Object.keys(tutto.misure).filter((k) => k.startsWith(n + '-')).length < quante(n)) restano.push(n) }
     }
@@ -107,9 +107,10 @@ try {
     console.log(n, `${((Date.now() - t) / 1000).toFixed(1)} s`)
   }
   if (nomi.includes('memoria')) { // stessi tre posti, sei giri: quello che cresce ancora dopo il secondo giro non viene liberato. Poi fermi un minuto di gioco
+    await p.exposeFunction('__riga', (q) => console.log('conto', JSON.stringify(q))) // ogni posto si scrive subito: se il tempo finisce i numeri fatti restano
     const giri = await p.evaluate(async (quanti) => {
       const { M, S, sc } = T, R = S.gente.percorsi.filter((o) => o.lunga > 500), g = M.mezzi.lista.find((q) => q.nome === 'gatto0'), P = [[g.x + 9, g.z + 9], R[0].p(220), R[R.length - 1].p(200)], out = []; T.fissa = null
-      const chi = () => Object.fromEntries([...__gpu.chi].filter(([, n]) => n > 0)), conta = (dove) => { const c = { dove, ...__conto(sc.r.info), chi: chi(), nera: sc.r.getContext().isContextLost() }; out.push(c) }
+      const chi = () => Object.fromEntries([...__gpu.chi].filter(([, n]) => n > 0)), conta = (dove) => { const c = { dove, ...__conto(sc.r.info), chi: chi(), nera: sc.r.getContext().isContextLost() }; out.push(c); __riga({ ...c, chi: undefined }) }
       const gira = async () => { for (let k = 0; k < 8; k++) { T.metti(T.d.x, T.d.z, k * Math.PI / 4); T.d.v = 0; T.passo(); sc.disegna(0); await new Promise((r) => setTimeout(r, 30)) } }
       for (let n = 0; n < quanti; n++) for (const [k, [x, z]] of P.entries()) { T.metti(x, z, 0); await T.muto(150); await gira(); conta(`giro ${n + 1} posto ${k + 1}`) }
       for (let k = 0; k < 3; k++) { await T.muto(600, () => { T.d.v = 0 }); await gira(); conta(`fermo ${(k + 1) * 20} s`) }
