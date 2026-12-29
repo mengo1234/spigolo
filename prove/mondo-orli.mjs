@@ -16,6 +16,8 @@ const soloMisura = process.argv.includes('--misura')
 const gruppi = Object.fromEntries(['allaccio','tavola','cadute','altre','transizioni'].map(nome =>
   [nome, { prove: 0, incrociate: 0, coppie: 0 }]))
 const dettagli = []
+const esteso=process.argv.includes('--passaggi')
+if(esteso) for(const n of ['rotola','spinta'])gruppi[n]={prove:0,incrociate:0,coppie:0}
 function categoria(serie, n, m) {
   if (serie === 'fermo' && m === 6) return 'allaccio'
   if (serie === 'fermo' && n === 8 && [1,7].includes(m)) return 'tavola'
@@ -57,6 +59,12 @@ function misura(serie,n,lod){
   }
   for(let m=0;m<=M.length;m++)prova(0,m,1,gruppi[categoria(serie,n,m)])
   if(serie==='scia')for(const [l,h] of trans)for(const t of [.25,.5,.75])prova(l,h,t,gruppi.transizioni)
+  if(esteso && serie==='scia'){
+    for(const t of [.125,.25,.375,.5,.625,.75,.875]){
+      for(let m=4;m<9;m++)prova(m,m+1,t,gruppi.rotola)
+      if(n!==8)for(const m of [12,13,17])prova(0,m,t,gruppi.spinta)
+    }
+  }
   g.dispose()
 }
 for(const lod of [0,1,2]){
@@ -67,12 +75,16 @@ console.log(JSON.stringify({ gruppi, dettagli }))
 const { allaccio, tavola, cadute, altre, transizioni } = gruppi
 assert.equal(allaccio.prove + tavola.prove + cadute.prove + altre.prove, 615)
 assert.equal(transizioni.prove, 360)
+if(esteso){
+  assert.equal(gruppi.rotola.prove,420)
+  assert.equal(gruppi.spinta.prove,189)
+}
 if (!soloMisura) {
   // Caduta con tavola, cosce dietro al busto. Tutti e tre i livelli.
   assert.deepEqual(dettagli.filter(q => q.serie === 'scia' && q.n === 8 && q.a === 25), [],
     'Orlo posteriore dentro la coscia durante la caduta in avanti')
   assert.equal(transizioni.incrociate, 0, 'Incroci durante le curve')
   assert.equal(altre.incrociate, 0, 'Incroci fuori dalle pose critiche')
-  assert.ok(allaccio.incrociate + tavola.incrociate + cadute.incrociate < 64, 'Pose con incroci')
-  assert.ok(allaccio.coppie + tavola.coppie + cadute.coppie < 1764, 'Coppie con incroci')
+  assert.ok(allaccio.incrociate + tavola.incrociate + cadute.incrociate === 0, 'Pose con incroci')
+  assert.ok(allaccio.coppie + tavola.coppie + cadute.coppie === 0, 'Coppie con incroci')
 }

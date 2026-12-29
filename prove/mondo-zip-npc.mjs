@@ -34,6 +34,28 @@ for(const az of [-55,55]) vista('presa-43-'+az,'pista',43,'sci',1.65,az,38,'pett
 for(const [tipo,seme] of [['sciatrice',304],['piumino',12],['divisa',5]])
   vista(tipo+'-fianco',tipo,seme,'destra',1.15,58,21,'tasca')
 
+// Confronto isolato con la stessa sciatrice e gli stessi modelli di partenza.
+const postura=process.env.POSTURA==='1'
+if(postura){
+  viste.length=0
+  function scatto(nome,corpo,mossa,peso,l,az,y,fermo=false){
+    vista(nome,'pista',({0:0,2:43,5:4,8:3})[corpo],'posa-'+mossa,3.8,az,34,'corpo')
+    Object.assign(viste.at(-1),{corpo,mossa,peso,l,y,fermo})
+  }
+  for(const m of [12,13,17]){
+    for(const t of [0,.25,.5,.75,1])
+      scatto('spinta-'+m+'-'+Math.round(100*t),2,m,t,0,m===13?-85:85,.82)
+    scatto('fronte-'+m,2,m,1,0,15,.82)
+  }
+  for(const corpo of [0,2,5,8]){
+    for(const m of corpo===8?[5,8,25]:[7,8]){
+      for(const l of [0,1,2])scatto('caduta-'+corpo+'-'+m+'-'+l,corpo,m,1,l,-35,.53)
+    }
+  }
+  for(const m of [1,6])for(const l of [0,1,2])
+    scatto('allaccio-'+m+'-'+l,8,m,1,l,65,.66,true)
+}
+
 // Identica funzione nel controllo Node e in sala di posa. Corpo intero
 // e mosse di servizio del gioco anche per la prova di torsione.
 function indossa(v,spec,K,Posa,T,corpi,azioni){
@@ -88,11 +110,16 @@ async function controllo(){
   const T=await import('three')
   const corpi=await import('../src/corpo-vero.js')
   const azioni=await import('../src/figure-azione.js')
-  const {panniPista}=await import('../src/folla.js')
+  const {panniPista,sarto,officina}=await import('../src/folla.js')
   assert.equal(new Set(viste.map(v=>v.nome)).size,viste.length)
   for(const v of viste){
     if(v.tipo==='pista'){
-      assert.equal(panniPista(v.seme).giacca,'#00a3a8')
+      if(postura){
+        const mosse=sarto.mosse(!!officina.CORPI[v.corpo].tavola,v.fermo)
+        assert(mosse[v.mossa] && v.peso>=0 && v.peso<=1,v.nome)
+        assert(Number.isFinite(sarto.giunti(mosse[v.mossa]).anca.y))
+      }
+      if(v.seme===43)assert.equal(panniPista(v.seme).giacca,'#00a3a8')
       continue
     }
     const spec=v.tipo==='divisa'?corpi.divisa(v.seme)():vesti(v.tipo,v.seme)
@@ -121,14 +148,20 @@ async function prepara(v){
     const {A,F,S,x0,y0,z0}=window.palestra
     const Mesh=A.lista[0].maglie[0].constructor
     const taglia=F.corpoPista(v.seme)
-    if(taglia!==2) throw Error('Taglia inattesa')
-    const o=new Mesh(...F.figura(v.seme,v.l,taglia))
+    if(taglia!==(v.corpo??2)) throw Error('Taglia inattesa')
+    if(v.fermo) await F.fermati()
+    const o=new Mesh(...F.figura(v.seme,v.l,v.corpo??taglia,!!v.fermo))
     o.position.set(x0,y0,z0)
     o.castShadow=true
-    o.morphTargetInfluences[2]=.35
+    if(v.corpo!==undefined){
+      const w=o.morphTargetInfluences
+      if(!w || v.mossa<1 || v.mossa>w.length) throw Error('Mossa assente '+v.nome)
+      w.fill(0)
+      w[v.mossa-1]=v.peso
+    }else o.morphTargetInfluences[2]=.35
     S.s.add(o)
     window.bancoZip={o,s:S.s,r:S.r,c:S.c,S}
-    return [x0,y0+1.06,z0+.1]
+    return [x0,y0+(v.y??1.06),z0+.1]
   }
   const {ST}=window
   const {K,THREE:T,Posa,r,s,c}=ST
@@ -250,7 +283,7 @@ async function confronta(a,b,dir){
   mkdirSync(dir)
   const salva=(nome,dati)=>writeFileSync(join(dir,nome),dati,{flag:'wx'})
   const campioni=process.env.SOLO_MACRO==='1'?viste.filter(v=>v.macro):viste
-  assert(campioni.length===(process.env.SOLO_MACRO==='1'?7:23))
+  assert(campioni.length===(postura?51:process.env.SOLO_MACRO==='1'?7:23))
   const risultati={prima:{},dopo:{}}
   for(const [fase,porta] of [['prima',a],['dopo',b]]){
     const browser=await puppeteer.launch({executablePath:process.env.CHROME,headless:true,
