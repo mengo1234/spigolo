@@ -4,7 +4,7 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 const E = process.env; if (process.argv[2] === 'prima') process.exit(0)
 const dove = E.USCITE ?? 'prove/uscite/carne', casi = (E.CASI ?? 'cervo,cervo-fianco,cervo-spento,lepre,zaino,oste').split(','); mkdirSync(dove, { recursive: true }); let male = 0
-const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--no-sandbox'] })
+const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--no-sandbox', '--no-sandbox'] })
 try {
   const p = await b.newPage(), errori = []; p.setDefaultTimeout(240000); p.setDefaultNavigationTimeout(240000); await p.setViewport({ width: 960, height: 600 }); p.on('pageerror', (e) => errori.push(String(e.stack ?? e.message).slice(0, 500))); p.on('console', (m) => { if (m.type() === 'error' && !/404|GL Driver/.test(m.text())) errori.push(m.text().slice(0, 500)) })
   await p.evaluateOnNewDocument(() => { let s = 127; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; const raf = requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => { if (f.name === 'ciclo') { window.__ciclo = f; if (window.__fermo) return 0 } return raf(f) } })
