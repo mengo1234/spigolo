@@ -14,9 +14,13 @@ const SENZA = ['montanaro', 'nonno', 'nonna', 'tirolese', 'dirndl', 'cameriere',
 const FERMI = ['sta', 'parla', 'beve', 'fuma', 'balla', 'siede', 'selfie', 'scalda', 'brinda', 'cammina'] // con questi il gesto ci sta
 const lerp = (a, b, k) => a + (b - a) * k, caso = (n) => { let h = Math.imul(Math.floor(n * 64) ^ 0x9e3779b9, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296 }
 
+// Il copione del DJ guida solo le mani al banco. Con la neve continua
+// a vestirsi sul palco come prima, senza abbandonare il posto.
+const copioneFisso = d => d.recita && d.fa !== 'dj'
+
 /** Aggiunge al vestiario il giubbotto da mettersi se nevica: finché non serve non si disegna. Da chiamare prima di tinteggiare e cucire. */
 export function preparaGiubbotto(spec, seme, d = {}) {
-  if (d.recita || spec.bambino || !SENZA.includes(spec.tipo) || spec.capi.some((c) => c.n === 'cappuccio')) return spec
+  if (copioneFisso(d) || spec.bambino || !SENZA.includes(spec.tipo) || spec.capi.some((c) => c.n === 'cappuccio')) return spec
   const [a, b] = TINTE[seme * 5 % TINTE.length], G = POSTO.giaccone, C = POSTO.cappuccio, piuma = seme % 3 === 0
   spec.capi.push({ n: piuma ? 'piumino' : 'giacca', posto: G, disegno: piuma ? DISEGNO.trapunta : DISEGNO.liscio, gonfia: .008 }, { n: 'cappuccio', posto: C, disegno: piuma ? DISEGNO.trapunta : DISEGNO.liscio })
   for (const [s, h] of [[G, a], [G + 1, b], [G + 2, 0xe8e8e4], [G + 3, b], [G + 4, b], [C, a], [C + 1, b], [C + 2, a]]) spec.tinte.push([s, h, .7]); spec.portato = true; return spec
@@ -93,7 +97,7 @@ export class AlRiparo {
   decide(p) {
     const c = p.cop, d = p.d, r = caso(p.seme * 3.7 + this.volta * 11.3), occupato = d.sul || ['dj', 'fisa', 'male', 'gioca', 'angelo', 'dorme', 'sdraio'].includes(d.fa)
     c.volta = this.volta; c.fra = 1 + 15 * caso(p.seme * 1.9 + this.volta * 5.1); c.vuole = null
-    if (d.recita || p.spec.bambino) return
+    if (copioneFisso(d) || p.spec.bambino) return
     if (!this.nevica) { c.vuole = p.dentro ? 'esce' : c.su > .5 ? 'giu' : null; c.fra += p.dentro ? 10 : 4; return }
     const porta = !occupato && !d.via && r < .42 && this.vicina(p); if (porta) { c.vuole = 'entra'; p.porta = porta; return }
     c.vuole = 'copre'
