@@ -183,7 +183,7 @@ export class Gesti {
     }
     if (u === null) return
     const c = this.colpi[0]
-    if (c) { const r = manca(accenti, c.i, this.parole) ?? (c.u - u) * D; if (r < 0.95) { this.colpi.shift(); this.colpisci(c.senso, c.forza, Math.max(0.52, r), c.tiene, modo) } }
+    if (c && (accenti || !(detto.t < 0.36))) { const s = (c.u - u) * D, r = manca(accenti, c.i, this.parole, s) ?? s; if (r < 0.95) { this.colpi.shift(); if (r > 0.4) this.colpisci(c.senso, c.forza, Math.max(0.52, r), c.tiene, modo) } }
     else if (!this.colpi.length && u > 0.97 && this.tiene !== null) this.tiene = Math.min(this.tiene, u)
     if (this.tiene !== null && u >= this.tiene && this.alzate && this.lascia === null) { const pr = this.colpi[0], r = pr ? (pr.u - u) * D : 9; this.lascia = r < 1.5 ? 'mezza' : 'riposo'; if (r >= 1.1) { if (this.lascia === 'mezza') { for (const l of ['D', 'S']) if (this.libera(l) && (this.alzate === 'due' || l === this.manoMia)) this.forma(l, F.mezza, 0.75) } else this.posa(0, 0.06) } this.corpo({}, 0.8) }
     const n = this.cenni[0]; if (n && (n.u - u) * D < 0.16) { this.cenni.shift(); if (!this.cenniVoce && !this.K.fila.some((e) => e.i === I.su || e.i === I.no)) { this.va('su', this.io.su - 2.6 * n.forza, 0.17); this.K.dopo(I.su, this.io.su, 0.34, 0.19); if (n.forza > 0.75) { this.va('arco', 0.3 * n.forza, 0.16); this.K.dopo(I.arco, 0, 0.5, 0.3) } } }

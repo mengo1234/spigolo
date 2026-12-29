@@ -43,3 +43,18 @@ e in `fotogramma`, prima di `this.compagnia.passo`: `this.compagnia.voceTua = H.
 
 ## Stato, 29 dicembre 2026
 Le prove Node passano. **In partita non è ancora stato visto niente**: `prove/spigolo-gesti.mjs` aspetta il turno del browser sul PC e il giro Mac. Nessun voto. Le pose sono state guardate solo come sagome dello scheletro: corrette conserte, petto, fianchi, testa, nuca, fiato e colletto.
+
+### Voce, bocca e mano insieme
+Il ramo di parlato è unito qui e il suo aggancio di `src/attori.js` è applicato: la bocca nuova si attacca agli attori. `incisioni.js`, `palco.js`, `regia.js` e `prove/voci.mjs` non li ho toccati, sono di altri. Finché manca quello di `prove/voci.mjs` (audio) quella prova fallisce alla riga 281, `bocca() == .75`, come scritto nel diario di parlato.
+
+Misure Node, due persone e quattro battute senza registrazione (tempi stimati dal testo):
+
+| | Prima della correzione | Dopo |
+|---|---|---|
+| Istante a cui punta la mano, distanza dall'accento | 62 ms in media, 337 al peggio | 0 ms |
+| Arrivo vero della mano, distanza dall'accento | 83 ms in media | 49 ms in media |
+| Apertura della bocca più vicina all'accento | 70 ms in media | 70 ms in media |
+
+Causa: i primi colpi partivano nei primi 0,35 s, quando il tempo vero non si sa ancora. Ora la mano aspetta; se l'accento è a meno di 0,4 s quel colpo si salta (18 colpi invece di 20).
+
+La scena `insieme` di `prove/spigolo-gesti.mjs` lega a Toni le sue registrazioni vere e misura le tre cose nel gioco, con i fotogrammi sull'accento segnati in arancione. Non ancora girata.

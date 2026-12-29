@@ -72,8 +72,10 @@ export function spartito(testo, dura, { energia = 0.5, pausa = 2.2, sorte = 0, r
 }
 /** Fra quanti secondi cade l'accento della parola i, misurato sulla voce (accenti di labbra-voce.js). Si chiede a ogni quadro: l'orologio può cambiare quando arriva l'audio.
  *  null se non si sa, o se la voce dice parole diverse da quelle scritte: allora vale la stima delle lettere. */
-export function manca(A, i, quante) {
-  if (!A?.lista?.length || i < 0) return null; let r = null; for (const e of A.lista) { if (e.parola === null || e.parte || e.parola >= quante) return null; if (r === null && e.parola === i) r = e.t - A.ora } return r
+export function manca(A, i, quante, stima = null) {
+  if (!A?.lista?.length || i < 0) return null; let r = null; for (const e of A.lista) { if (e.parola === null || e.parte || e.parola >= quante) return null; if (r === null && e.parola === i) r = e.t - A.ora }
+  if (r === null && stima !== null) for (const e of A.lista) { const q = e.t - A.ora; if (Math.abs(q - stima) < 0.25 && (r === null || Math.abs(q - stima) < Math.abs(r - stima))) r = q } // parola senza accento suo: si va sul più vicino
+  return r
 }
 /** A che punto della frase siamo, come lo sente la bocca: { u: 0..1, resta: secondi per tutta la frase }. u è null mentre l'audio non è ancora partito. */
 export function punto(detto, voce) {
