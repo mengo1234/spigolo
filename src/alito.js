@@ -23,7 +23,7 @@ export class Alito {
     const s = this.s, p = this.p.array, a = this.a.array, e = Math.exp(-dt * 2.4); let n = 0
     for (let i = 0; i < N; i++) { const k = i * S; if (s[k + 6] >= 1) continue; s[k + 6] += dt / 1.25; const t = s[k + 6]; if (t >= 1) continue
       s[k + 3] = ARIA_VIVA.x * 0.25 + (s[k + 3] - ARIA_VIVA.x * 0.25) * e; s[k + 5] = ARIA_VIVA.z * 0.25 + (s[k + 5] - ARIA_VIVA.z * 0.25) * e; s[k + 4] = 0.09 + (s[k + 4] - 0.09) * e; for (let j = 0; j < 3; j++) p[n * 3 + j] = s[k + j] += s[k + 3 + j] * dt
-      const forte = s[k + 7] % 1; a[n * 3] = 0.045 + 0.17 * Math.sqrt(t); a[n * 3 + 1] = 0.34 * forte * Math.min(1, t * 9) * (1 - t) ** 1.6; a[n * 3 + 2] = Math.floor(s[k + 7]) / 97; n++ }
+      const forte = s[k + 7] % 1; a[n * 3] = 0.045 + 0.17 * Math.sqrt(t); a[n * 3 + 1] = 0.30 * forte * Math.min(1, t * 4) * (1 - t) ** 1.6; a[n * 3 + 2] = Math.floor(s[k + 7]) / 97; n++ }
     this.g.setDrawRange(0, n); this.m.visible = n > 0; if (n) this.p.needsUpdate = this.a.needsUpdate = true
   }
 }

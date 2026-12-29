@@ -104,7 +104,9 @@ Nessuna foto nera, agganci attivi, 43 controlli passati e 3 no (moto a 30/60/120
 - `src/volto-vivo.js` (solo numeri): l'umore del copione è un traguardo. Prima gli occhi, poi le sopracciglia, poi la bocca, e la faccia cambia ancora dentro la battuta secondo le parole. Chi ascolta reagisce dopo due o tre decimi, a modo suo (carattere per persona: caldo, duro, timido, ironico). Gli occhi saltano fra un occhio e l'altro, scappano quando si cercano le parole, tornano. Respiro, freddo e fatica.
 - `src/bocca-parla.js`: tre muscoli in più (mezzo sorriso da un lato solo, occhi socchiusi, sopracciglia alte al centro), naso guance e orecchie che arrossano. Riconosce la bocca nuova di Codex (`codex/mondo-canini`): usa la loro lingua, non monta la mia, e la loro mucosa segue le mie labbra. Senza Codex resta tutto come prima.
 - `src/inquadrature.js` (la camera dei dialoghi, prima dentro `regia.js`): si apre vedendo chi c'è, poi campo e controcampo sempre dalla stessa parte, più vicino quando la battuta pesa, taglio su chi ascolta alla fine di una frase. Se un muro, una palina o una persona copre, si sposta. Un piano scritto nel copione (`p:`) comanda sempre.
-- `src/alito.js`: vapore dalla bocca sul respiro e sulle parole, con le nuvole che ci sono già.
+- `src/alito.js`: vapore dalla bocca sul respiro e sulle parole. Ha nuvolette sue (una sola chiamata di disegno, solo quando qualcuno respira): quelle degli spruzzi svaniscono vicino all'obiettivo e da lì il fiato non si vedeva.
+- La camera sceglie il posto al taglio: scarta muri e pali, poi facce coperte, poi schiene che rubano il quadro.
+- Errore trovato in partita: `Tuo` vuole un umore con tutti e quattro i numeri; con `{}` il corpo di Bomba diventava NaN e lo schermo nero. Ora passa da `umoreDi()`, e `prove/volto-vivo.mjs` lo controlla.
 - Bomba: scaldacollo giù per tutto il dialogo, ascolta e reagisce, e si muove coi gesti di `Tuo` (aggancio chiesto da gesti in `palco.js`: fatto, con `voceTua`).
 - Prove: `node prove/volto-vivo.mjs` · `node prove/volti-studio.mjs cartella` (facce senza browser) · `prove/spigolo-volti-vivi.mjs prima|dopo` (in partita).
 
