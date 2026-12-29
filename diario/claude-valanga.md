@@ -42,3 +42,5 @@ Le missioni usano ancora `Slavina` come prima: impostano `f` e `v` e chiamano `a
 Da vicino, nello studio nuovo (`prove/crepe-studio.html` e `.mjs`), le crepe erano nastri azzurri dipinti e metà cambiava tinta. Ora sono spaccature: labbro chiaro, parete in ombra, fondo scuro, orlo basso rotto, e i bordi sfumano nella neve. Mentre si aprono chiedono al massimo 110 altezze del terreno a fotogramma, contro le circa 270 di prima: si calcola solo la punta che avanza.
 
 Conflitto noto con `claude/spigolo-unito` in `src/percorsi-segreti.js`: si tengono entrambe le parti.
+
+**Viste nello studio col browser** (codice di `eca8b905`, sei viste), non in partita: reggono da 10 m, 2 m e 50 cm. Difetto piccolo: nel distacco, dove le crepe laterali incrociano la grande, il loro labbro chiaro la taglia in due punti. Mai visto: il riquadro della valanga sul telefono in verticale.
