@@ -18,7 +18,7 @@ import { sulCorpo, chiomaPiena, orecchieSotto } from './figure-forme.js'
 import { BATTITO, SGUARDO, CORNEA } from './sguardo-gente.js'
 import { MIMICA } from './muscoli-viso.js'
 import { FIBRA } from './fibra-capelli.js'
-import { GIACCHE, taschePiumino } from './giacche-pista.js'
+import { GIACCHE, GIACCA_SVELTA, taschePiumino } from './giacche-pista.js'
 import { DETTAGLI_CAPI, DETTAGLI_DIVISA, ESERCITO } from './capi-gente.js'
 import { IMPUNTURE } from './tute-tessuto.js'
 import { atlante, caratteri, POSTI_ATLANTE } from './marche.js'
@@ -348,7 +348,7 @@ uniform highp sampler2D ossaT; uniform mediump sampler2DArray rilievo; uniform m
 varying vec2 vUvp; varying vec3 vRest; varying float vCav; flat varying vec4 vChi; flat varying float vDis; flat varying float vVia; float gStoffa; float gRuvido, gMetallo, gOcc, gVello; vec3 gNorm; float gAlt; float gDente = 0.;
 ${IMPUNTURE}
 ${LUCE_STOFFA}
-${GIACCHE}
+${GIACCHE}${GIACCA_SVELTA}
 ${DETTAGLI_CAPI}${DETTAGLI_DIVISA}
 ${FRAMMENTO}
 ${GRUMI}
@@ -569,6 +569,28 @@ const COLORE = /* glsl */`
   if (tipo >= 7 && tipo <= 9) col = mix(col, vec3(dot(col, vec3(.3, .55, .15))), .16);   // la luce fredda della neve toglie un po' d'arancio alla pelle
 ${BIANCO}  col *= mix(1., gOcc, .35); diffuseColor.rgb = col; diffuseColor.a = gAlfa;
 `
+/** Il ripiego: finché la scheda prepara il programma vero (su Windows, la prima volta, minuti) la gente si vede con questo. Stessa sagoma, stessi colori di base, stessa luce; mancano solo i disegni fini.
+ *  Inizio, capelli e fine sono presi dal programma vero: chi li ritocca là li ritrova qui. */
+const taglia = (da, a) => { const i = COLORE.indexOf(da), j = COLORE.indexOf(a, i + 1); if (i < 0 || j < 0) throw new Error('ripiego della gente: non trovo ' + (i < 0 ? da : a)); return COLORE.slice(i, j) }
+const RIPIEGO = COLORE.slice(0, COLORE.indexOf('  if (strato == 13) {')) + /* glsl */`
+  if (strato == 13) { col = vUvp.x * 8. < 1. ? tinta(2.).rgb * .6 : tinta(0.).rgb; gStoffa = 1.; gRuvido = .8; }
+  else if (tipo == 8) { vec3 pe = texture(pelli, vec3(vUvp, floor(grezza(55.).x * 4. + .5))).rgb; bool occhio = vUvp.x > .2 && vUvp.y > .87, bocca = !occhio && vUvp.y > .615 && vRest.y > 1.55;
+    if (occhio) { col = pe; gRuvido = .16; gNorm.xy = vec2(.5); } else if (bocca) { col = pe * vec3(1.35, .85, .82); gRuvido = .6; gOcc = .5; }
+    else { col = mix(PELLE, pe, smoothstep(.004, .075, vRest.y - 1.479 - max(0., .064 - vRest.z) * .34)) * tinta(0.).rgb * vec3(1.85, 2.9, 3.6); gRuvido = .5; } }
+  else if (tipo == 7 || tipo == 9) { col = (tipo == 9 ? texture(pelli, vec3(vUvp, 3.)).rgb * vec3(.92, .885, .80) : PELLE) * tinta(0.).rgb * vec3(1.85, 2.9, 3.6); gRuvido = .55; if (tipo == 7) { gNorm = vec3(.5, .5, 1.); gOcc = 1.; } }
+  else if (strato == 12) { col = tinta(0.).rgb * .97; gRuvido = .72; gNorm = vec3(.5, .5, 1.); gOcc = 1.; }
+  else if (tipo == 10) { vec4 t = tinta(0.); float k = vChi.x - 30.; col = t.rgb; gRuvido = k > 2.5 ? .82 : t.a; if (k > 3.5) { gMetallo = .9; gRuvido = .4; } gNorm = vec3(.5, .5, 1.); gOcc = clamp(.62 + vRest.y * 3.2, .5, 1.); }
+` + taglia('  else if (tipo == 20) {', '  else if (tipo == 6) {') + /* glsl */`
+  else if (tipo == 6) { float m = texture(masch, vec3(vUvp, 7.)).r; col = tinta(0.).rgb * (.20 + 1.55 * m * m + .15 * m); gRuvido = .54; gVello = .35; }
+  else { vec4 t0 = tinta(0.); if (muso) t0 = vec4(lin(grezza(35.)), .95); vec3 t1 = tinta(1.).rgb; col = t0.rgb; gRuvido = max(t0.a, strato < 6 ? .75 : 0.); gStoffa = tipo == 15 ? .62 : 1.; gVello = .2;
+    vec2 m = smoothstep(vec2(.4), vec2(.6), texture(masch, vec3(vUvp, float(min(strato, 7)))).rg); if (sarto && strato < 2) m.y = 0.; int mo = int(grezza(59.).w * 255. + .5) - 1;
+    if (tipo == 2 || tipo == 3) col = mix(col, t1, .35); else if (strato < 6 && strato != 2 && tipo != 4 && tipo != 5 && tipo != 13 && tipo != 14) { col = mix(col, t1, m.x); if (strato != 5) col = mix(col, tinta(2.).rgb, m.y); }
+    if (strato < 2 && vChi.x == 15. && (tipo == 0 || tipo == 15)) giaccaSvelta(col, t0.rgb, t1, tinta(3.).rgb, mo, m.y);
+    if (strato == 3 && vChi.x == 25. && (tipo == 0 || tipo == 4 || tipo == 19)) { vec4 tg = grezza(29.); int ca = tipo == 0 ? int(tg.w * 255. + .5) - 1 : -1; float bo; if (ca < 7) col = taglioCalzone(col, lin(tg), ca, .001, bo); }
+    if (tipo != 5) col *= .94; if (vChi.x > 14.5 && vChi.x < 29.5 && tipo != 5) col = telaVera(col);
+    if (vCav > 1.05) col *= .5; }
+  if (tipo >= 7 && tipo <= 9) col = mix(col, vec3(dot(col, vec3(.3, .55, .15))), .16);
+` + COLORE.slice(COLORE.lastIndexOf(BIANCO))
 const NORMALE = /* glsl */`
   { vec2 n2 = gNorm.xy * 2. - 1.; mat3 tn = getTangentFrame(-vViewPosition, normal, vUvp); normal = normalize(tn * vec3(n2 * mix(1.15, .8, smoothstep(6., 20., lont)), sqrt(max(.05, 1. - dot(n2, n2)))));
     if (tipo == 20) { if (!gl_FrontFacing) normal = -normal; /* un capello non ha rovescio */ normal = normalize(normal + tn[0] * gFilo.x * .9 * gFilo.z); vec3 T = tn[1]; float sh = gFilo.y * .18; gFilo = normalize(T + normal * sh + 1e-5); }
@@ -596,9 +618,14 @@ export function provino() { const g = new THREE.BufferGeometry(); for (const [n,
 // Testa e ciocche sono più di metà dei vertici di un corpo vicino, e pieghe, gonna, orli, accosciata e neve addosso su di loro non cambiano niente: qui le saltano tutte insieme.
 // Le funzioni uscivano già da sole, ma la scheda poteva pagarle lo stesso. prove/teste-svelte.mjs controlla che la condizione resti esatta: chi aggiunge un conto sulla stoffa lo metta dentro queste graffe.
 const STOFFE = 'float tT = mod(chi.w + .1, 32.) - .1; if (tT > 7.5 && tT < 8.5 || tT > 19.5) vBianca = cella(221).z; else { '
+const STOFFE_VIVE = new Set() // tutti i materiali della gente ancora in uso: passano di stadio insieme, così chi cade a terra (arti-fini.js) non chiede un programma che non c'è ancora
+let stadio = { CON_FERITE: '' }
+/** Il programma di tutta la gente: {} senza ferite, { CON_FERITE: '' } intero, { RIPIEGO: '' } quello svelto dell'inizio. Chi chiama ha già preparato il programma (persone.js). */
+export function passaA(q) { stadio = q; for (const m of STOFFE_VIVE) { delete m.defines.CON_FERITE; delete m.defines.RIPIEGO; Object.assign(m.defines, q); m.needsUpdate = true } }
+export const aStadio = () => stadio
 export function materiale() {
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1, metalness: 1, ...BORDI }), d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })
-  m.defines.CON_FERITE = ''
+  Object.assign(m.defines, stadio); STOFFE_VIVE.add(m); m.addEventListener('dispose', () => STOFFE_VIVE.delete(m))
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, comune, { seraLume: sera })
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <beginnormal_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec3 objectNormal = vec3(dot(oA.xyz, normal.xyz), dot(oB.xyz, normal.xyz), dot(oC.xyz, normal.xyz)); vec4 pR = vec4(position, 1.); vec3 nC = normal.xyz; mimica(pR.xyz, nC); copre(pR, nC, oA, oB, oC); objectNormal = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)); vec3 vivo = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); ' + STOFFE + 'snoda(oA, oB, oC, normal.xyz, vivo, objectNormal); drappeggia(oA, normal.xyz, objectNormal, vivo); orla(oA, oB, oC, objectNormal, vivo); accoscia(oA, oB, oC, objectNormal, vivo); imbianca(objectNormal, vivo); } vUvp = uvp; { float z = floor(chi.z + .5), k = z > 254.5 ? 0. : floor(z / 16. + .001); vCav = k < .5 ? -9. : (k - 8.) / 6.; vChi = vec4(chi.xy, z > 254.5 ? 255. : z - k * 16., mod(chi.w + .1, 32.) - .1); if (chi.x > 63.5) vChi.x -= 49.; } /* nel terzo numero: la mappa del capo + 16 × quanto il punto sta in una piega (8 = piano, 15 = fodera, 0 = capo senza sartoria) */ vRest = position; if (abs(vChi.w - 8.) < .1) vCav = gMimica;').replace('#include <begin_vertex>', 'vec3 transformed = vivo + soffia();').replace('#include <project_vertex>', `#include <project_vertex>
@@ -612,7 +639,7 @@ export function materiale() {
         if (k > 0.) { vec4 q = projectionMatrix * (mvPosition - vec4(0., 0., k, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; } }`).replace('#include <shadowmap_vertex>', THREE.ShaderChunk.shadowmap_vertex.replace(/shadowNormalBias/g, 'shadowNormalBias * 2.5'))
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#define USE_TANGENTE_DA_UV\n' + FRAG).replace('#include <normalmap_pars_fragment>', `#include <normalmap_pars_fragment>
 mat3 getTangentFrame(vec3 eye_pos, vec3 surf_norm, vec2 uv){ vec3 q0 = dFdx(eye_pos), q1 = dFdy(eye_pos); vec2 st0 = dFdx(uv), st1 = dFdy(uv); vec3 N = surf_norm, q1perp = cross(q1, N), q0perp = cross(N, q0); vec3 T = q1perp * st0.x + q0perp * st1.x, B = q1perp * st0.y + q0perp * st1.y; float det = max(dot(T, T), dot(B, B)); float sc = det == 0. ? 0. : inversesqrt(det); return mat3(T * sc, B * sc, N); }`)
-      .replace('#include <map_fragment>', COLORE).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRuvido, .05, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetallo;').replace('#include <normal_fragment_maps>', NORMALE)
+      .replace('#include <map_fragment>', '#ifndef RIPIEGO\n' + COLORE + '\n#else\n' + RIPIEGO + '\n#endif\n').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRuvido, .05, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetallo;').replace('#include <normal_fragment_maps>', NORMALE)
       .replace('#include <aomap_fragment>', 'luceStoffa(reflectedLight,normal,vViewPosition,gStoffa,roughnessFactor,gVello); reflectedLight.indirectDiffuse *= gOcc; reflectedLight.indirectSpecular *= gOcc * gOcc;' + NEVE + '{ float bordo = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); reflectedLight.indirectDiffuse *= 1. + (1.-gStoffa) * gVello * bordo * 1.6; if (tipo >= 7 && tipo <= 9) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(.10, .025, .012) * bordo * (tipo == 7 ? .8 : 2.); }')
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float seraLume;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .62, .32) * seraLume * 1.05 * (.55 + .45 * dot(normal, normalize((viewMatrix * vec4(.35, .8, .3, 0.)).xyz)));') // il lume delle lanterne addosso alla gente
     for (const f of GANCI) f(s)
