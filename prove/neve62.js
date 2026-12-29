@@ -4,7 +4,7 @@ import { magliaNeve } from '../src/indice-neve.js'
 const ordini = [new Map(), new Map()]
 function scegli(o, prima) {
   const n = o.userData.n, i = o.geometry?.index
-  if (!n || !i || i.count !== n * (n + 4) * 6) return 0
+  if (!(n >= 32) || !i || i.count !== n * (n + 4) * 6) return 0
   const m = ordini[+prima]
   if (!m.has(n)) m.set(n, magliaNeve(n, !prima))
   if (i.array !== m.get(n)) {

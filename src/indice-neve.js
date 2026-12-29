@@ -3,7 +3,9 @@ import { BufferAttribute } from 'three'
 // Le posizioni e le gobbe cambiano per tassello. La triangolazione invece
 // dipende solo dal numero di celle per lato, anche per i quattro orli.
 const trame = new Map()
-export function magliaNeve(n, blocchi = true) {
+// Per n=8 o 16 le righe sono già abbastanza corte. I blocchi possono
+// aumentare i passaggi in alcune partizioni (prove/riuso62.mjs).
+export function magliaNeve(n, blocchi = n >= 32) {
   const W = n + 1
   const Tipo = W * (W + 4) <= 65535 ? Uint16Array : Uint32Array
   const I = new Tipo(6 * n * (n + 4))

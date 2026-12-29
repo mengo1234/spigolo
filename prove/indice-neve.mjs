@@ -30,6 +30,7 @@ function recherches(I, taille) {
 for (const n of [8, 16, 32, 64, 128, 256]) {
   const rif = prima(n), a = indiceNeve(n), b = indiceNeve(n)
   assert.deepEqual(magliaNeve(n, false), rif.array)
+  if (n < 32) assert.deepEqual(a.array, rif.array)
   const I = a.array, visti = new Set()
   for (let j = 0; j < n * n * 6; j += 6) {
     const k = I[j], p = k - Math.floor(k / (n + 1))
@@ -65,13 +66,13 @@ function mediana(crea) {
 console.log('Solo indice 128, Node, ms CPU per tassello, prima e dopo', mediana(prima), mediana(indiceNeve))
 
 const ap = { gruppoNeve: new THREE.Group() }
-function tassello() {
-  const o = new THREE.Mesh(new THREE.BufferGeometry().setIndex(indiceNeve(32)))
-  o.userData.n = 32
+function tassello(n = 32) {
+  const o = new THREE.Mesh(new THREE.BufferGeometry().setIndex(indiceNeve(n)))
+  o.userData.n = n
   ap.gruppoNeve.add(o)
   return o.geometry.index
 }
-const i = tassello()
+const i = tassello(), piccolo = tassello(16)
 assert.equal(primaNeve62(ap, true), 1)
 const j = tassello()
 assert.deepEqual(i.array, prima(32).array)
@@ -82,3 +83,5 @@ assert.deepEqual(i.array, k.array)
 assert.deepEqual(j.array, k.array)
 assert.equal(primaNeve62(ap, true), 3)
 assert.deepEqual(k.array, prima(32).array)
+assert.equal(piccolo.version, 0)
+assert.deepEqual(piccolo.array, prima(16).array)
