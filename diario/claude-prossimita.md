@@ -1,6 +1,8 @@
 # Persone che capiscono la situazione · ramo `claude/spigolo-prossimita`
 
-Stato: la prima scena è stata vista in partita (giro Mac 52398407327) e aveva sei difetti; le correzioni, gli amici, la famiglia e il pericolo sono provati in Node. **Finché qui sotto non c'è scritto «visto», in partita non è stato guardato.** Nel gioco non cambia nulla senza la riga in `persone.js`.
+- **Fatto:** sei difetti delle prime foto, amici, famiglia, pericolo sentito (spento). Prove Node tutte giuste. Sul PC viste in partita solo le foto di `davanti` (prima parte): a piedi, sci di fianco, sguardo che si legge; il posto resta mezzo in ombra e il passo per scostarsi sembra troppo lungo.
+- **Non visto in partita:** tutte le altre scene. Il giro Mac 52408258050 (versione ba3ea13d, senza famiglia e pericolo) è finito ma foto e registri non sono stati scaricati né letti: rete caduta.
+- **Prossimo passo:** scaricare quel giro e guardarlo, accorciare il passo, cercare un posto al sole; poi la riga in `persone.js` e, dopo averlo visto, `accendi()`.
 
 ## Difetti visti nelle foto e corretti
 | Che cosa si vedeva | Che cosa era | Adesso |
