@@ -11,14 +11,14 @@ export const CHI = [
   { id: 'murl', nome: 'Murl', fame: 0.9, sonno: 1.1, noia: 0.6, freddo: 0.7, sci: 0.7, park: 0.2, fuoco: 1.35, chiacchiera: 0.6, cura: 1, orientamento: 1, passo: 1.15, scia: 9, reazione: 'spallata', statura: 1.05, voce: { tono: 0.74, ritmo: 0.86 } },
   { id: 'vroni', nome: 'Vroni', fame: 0.9, sonno: 0.8, noia: 1.25, freddo: 0.9, sci: 1.2, park: 1, fuoco: 0.8, chiacchiera: 1.1, cura: 0.9, orientamento: 1, passo: 1.4, scia: 13, reazione: 'ruba', statura: 0.97, voce: { tono: 1.08, ritmo: 1.12 }, donna: true },
   { id: 'zottel', nome: 'Zottel', fame: 1.7, sonno: 1.2, noia: 0.7, freddo: 0.5, sci: 0.8, park: 0.4, fuoco: 1.1, chiacchiera: 0.8, cura: 0.6, orientamento: 0.9, passo: 1.1, scia: 8, reazione: 'mena', statura: 1.08, voce: { tono: 0.8, ritmo: 0.92 } },
-  { id: 'zack', nome: 'Zack', fame: 0.8, sonno: 0.8, noia: 1.6, freddo: 1, sci: 1.45, park: 1.7, fuoco: 0.6, chiacchiera: 1.2, cura: 0.3, orientamento: 0.9, passo: 1.4, scia: 14, reazione: 'park', statura: 1, voce: { tono: 1, ritmo: 1.16 } },
-  { id: 'perchta', nome: 'Perchta', fame: 0.7, sonno: 0.9, noia: 0.5, freddo: 0.8, sci: 0.45, park: 0, fuoco: 1.4, chiacchiera: 1.3, cura: 1.5, orientamento: 1, passo: 1.1, scia: 7, reazione: 'predica', statura: 0.93, voce: { tono: 1.02, ritmo: 0.94 }, donna: true, cuoca: true },
+  { id: 'zack', nome: 'Zack', fame: 0.8, sonno: 0.8, noia: 1.6, freddo: 1, sci: 1.45, park: 2.1, fuoco: 0.6, chiacchiera: 1.2, cura: 0.3, orientamento: 0.9, passo: 1.4, scia: 14, reazione: 'park', statura: 1, voce: { tono: 1, ritmo: 1.16 } },
+  { id: 'perchta', nome: 'Perchta', fame: 0.7, sonno: 0.9, noia: 0.5, freddo: 0.8, sci: 0.4, park: 0, fuoco: 1.4, chiacchiera: 1.3, cura: 1.5, orientamento: 1, passo: 1.1, scia: 7, reazione: 'predica', statura: 0.93, voce: { tono: 1.02, ritmo: 0.94 }, donna: true, cuoca: true },
   { id: 'ploff', nome: 'Ploff', fame: 1.1, sonno: 1, noia: 1, freddo: 0.8, sci: 1, park: 0.9, fuoco: 1, chiacchiera: 0.7, cura: 0.8, orientamento: 1, passo: 1.2, scia: 10, reazione: 'campane', statura: 1.02, voce: null, muto: true },
   { id: 'lumpi', nome: 'Lumpi', fame: 1.2, sonno: 1.1, noia: 1.3, freddo: 1.4, sci: 1.3, park: 0.8, fuoco: 1, chiacchiera: 1, cura: 0.7, orientamento: 0.35, passo: 1.3, scia: 9, reazione: 'finto', statura: 0.99, voce: { tono: 1.12, ritmo: 1.05 } },
 ]
 
 /** Quanto crescono i bisogni in un'ora del gioco, e quanto calano mentre si fa la cosa giusta. ora: secondi veri di un'ora del gioco (cielo.js). */
-export const VITA = { ora: 375, fame: 0.11, sonno: 0.036, noia: 0.3, freddo: 0.13, solo: 0.2, stanco: 0.5, mangia: 2.4, dorme: 0.068, scalda: 1.7, resta: 0.22, preoccupa: 1.1 }
+export const VITA = { ora: 375, fame: 0.11, sonno: 0.034, noia: 0.3, freddo: 0.13, solo: 0.2, stanco: 0.5, mangia: 2.4, dorme: 0.078, scalda: 1.7, resta: 0.22, preoccupa: 1.1 }
 /** Quanto dura almeno una cosa, in secondi: poi si può cambiare idea. Chi la fa per poco sembra matto. */
 const MINIMO = { dorme: 240, siede: 35, mangia: 55, parla: 18, park: 60, scia: 0, vaInPista: 0, torna: 0 }
 const VILLAGGIO = new Set(['dorme', 'siede', 'mangia', 'parla', 'park'])
@@ -48,7 +48,7 @@ export class Banda {
   /** tempo: { luce 0…1, freddo 0…1 (0 = mite), bufera 0…1 }. La luce non è un orario: col buio non si scia e viene sonno. */
   passo(dt, { luce = 1, freddo = 0.4, bufera = 0 } = {}) {
     this.t += dt; this.aria = { luce, freddo, bufera }
-    for (const k of this.L) { this.sente(k, dt); if (k.fermo) { this.frena(k, dt); continue } /* lo tiene krampus.js: sfida, rissa, stordito */ k.tempo += dt; this.fa(k, dt); if ((k.pensa -= dt) <= 0) { k.pensa = 1.5 + 2.5 * this.caso(); this.decide(k) } }
+    for (const k of this.L) { this.sente(k, dt); if (k.fermo) continue; /* lo tiene krampus.js: sfida, rissa, stordito */ k.tempo += dt; this.fa(k, dt); if ((k.pensa -= dt) <= 0) { k.pensa = 1.5 + 2.5 * this.caso(); this.decide(k) } }
     this.conta(dt)
   }
 
@@ -56,11 +56,12 @@ export class Banda {
   sente(k, dt) {
     const h = dt / VITA.ora * (k.perso ? 0.6 : 1), b = k.b, A = this.aria, st = k.stato, fermo = !!k.meta === false, su = (n, q) => { b[n] = lim(b[n] + q * h, 0, 1) }, fuoco = (st === 'siede' || st === 'parla' || st === 'mangia') && fermo && !k.perso
     su('fame', st === 'mangia' && fermo ? -VITA.mangia : VITA.fame * k.chi.fame * (st === 'dorme' ? 0.35 : st === 'scia' || st === 'park' ? 1.35 : 1))
-    su('sonno', st === 'dorme' && fermo ? -VITA.dorme : VITA.sonno * k.chi.sonno * (1 + 0.9 * (1 - A.luce)) * (1 + 0.5 * b.stanco))
+    su('sonno', st === 'dorme' && fermo ? -VITA.dorme * (1.3 - 0.5 * (1 - A.luce)) * (b.sonno > 0.2 ? 1 : 0.45) : VITA.sonno * k.chi.sonno * (1 + 0.9 * (1 - A.luce)) * (1 + 0.5 * b.stanco))
     su('noia', st === 'scia' ? -1.5 : st === 'park' && fermo ? -1.1 : st === 'dorme' ? -0.12 : st === 'parla' ? 0.05 : VITA.noia * k.chi.noia)
     su('freddo', fuoco || st === 'dorme' ? -VITA.scalda : VITA.freddo * k.chi.freddo * (0.3 + 1.3 * A.freddo + A.bufera) * (st === 'scia' || st === 'park' ? 0.7 : 1))
     su('solo', st === 'parla' ? -2.6 : this.L.some((q) => q !== k && dist(q, k) < 6) ? -0.5 : VITA.solo)
     su('stanco', st === 'scia' || st === 'park' ? VITA.stanco : st === 'dorme' ? -1.2 : fermo ? -0.7 : 0.1)
+    if (k.fuori && b.fame > 0.82) { b.fame -= 0.35; this.dice('spuntino', { chi: k.id }) } // in tasca c'è sempre qualcosa, anche se non si sa di quando
     const peggio = Math.max(b.fame, b.sonno, b.freddo, 0.8 * b.noia); k.umore += (lim(1 - peggio * 1.15, 0, 1) - k.umore) * Math.min(1, dt / 40)
   }
 
@@ -68,7 +69,7 @@ export class Banda {
   voglie(k) {
     const b = k.b, c = k.chi, A = this.aria, sveglio = 1 - b.stanco * 0.8, giorno = lim((A.luce - 0.25) / 0.35, 0, 1) * (1 - lim((A.bufera - 0.45) * 3, 0, 1)), fa = (s) => { let n = 0; for (const q of this.L) if (q !== k && q.stato === s) n++; return n }, vicini = fa('siede') + fa('parla')
     return {
-      dorme: 3.1 * b.sonno ** 4 * (1 - 0.55 * A.luce) + (1 - A.luce) * (0.05 * b.sonno + 0.015 * fa('dorme') * lim(b.sonno * 2 - 0.4, 0, 1)),
+      dorme: 3.1 * b.sonno ** 4 * (1 - 0.8 * A.luce) + (1 - A.luce) * (0.05 * b.sonno + 0.015 * fa('dorme') * lim(b.sonno * 2 - 0.4, 0, 1)),
       mangia: 1.7 * b.fame ** 1.6 + (b.fame > 0.3 ? 0.07 * fa('mangia') : 0),
       siede: c.fuoco * (0.17 + 0.75 * b.freddo + 0.16 * (1 - A.luce) + 0.18 * b.stanco),
       parla: vicini ? c.chiacchiera * (0.13 + 0.6 * b.solo + 0.26 * b.noia) : 0,
@@ -78,7 +79,7 @@ export class Banda {
   }
   decide(k) {
     if (k.fuori || k.meta || k.tempo < (MINIMO[k.stato] ?? 0)) return
-    const V = this.voglie(k); let n = k.stato, m = (V[n] ?? 0) + VITA.resta * Math.exp(-k.tempo / 150) + 0.04; if (n === 'dorme') m += k.b.sonno > 0.08 ? 0.3 + 0.6 * (1 - this.aria.luce) : 0.42 * (1 - this.aria.luce) /* sveglio al buio ci si rigira: ci si alza con la luce, o per fame */
+    const V = this.voglie(k); let n = k.stato, m = (V[n] ?? 0) + VITA.resta * Math.exp(-k.tempo / 150) + 0.04; if (n === 'dorme') m += k.b.sonno > 0.08 ? 0.3 + 0.6 * (1 - this.aria.luce) : 0.6 * (1 - this.aria.luce) /* sveglio al buio ci si rigira: ci si alza con la luce, o per fame */
     for (const [q, v] of Object.entries(V)) { const w = v * (k.fatti.at(-1) === q ? 0.86 : 1); if (q !== k.stato && w > m) { m = w; n = q } }
     if (n !== k.stato) this.comincia(k, n)
   }

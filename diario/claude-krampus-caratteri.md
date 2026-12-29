@@ -1,0 +1,69 @@
+# I Krampus del villaggetto: chi sono, come vivono, come reagiscono
+
+Ramo `claude/spigolo-krampus`. Per ora c'è solo la logica, provata in Node: **non si vede ancora niente nel gioco**. Da approvare: nomi, caratteri e battute.
+
+## In due righe
+Sette adulti in costume, nomadi da tre inverni: ogni sera dicono che domani si riparte, ma nessuno vuole spostare le balle di paglia. Non lavorano per la Valquieta, e quando passa a chiedere l'affitto della neve gliene danno un secchio a testa, dentro la macchina.
+
+## Chi sono
+
+| Nome | Chi è | Che cosa vuole | Punto debole | Se lo fissi |
+| --- | --- | --- | --- | --- |
+| **Murl**, il capo | Grande, lento, poche parole. Corna da montone, le più vecchie | Il fuoco fatto bene e tutti a casa la sera | Si commuove se gli danno del lei | Ti fa pagare una spallata. Una sola |
+| **Vroni**, il braccio destro | Svelta, lingua tagliente. Scia meglio di tutti | Non annoiarsi mai | Se la fai ridere, ha perso | Ti sfila il berretto e poi se ne parla |
+| **Zottel** | Il più grosso e il più peloso. Ha sempre fame | Un panino | Un panino | Si mena, per educazione. Poi si mangia |
+| **Zack** | Si crede una stella dei salti. Sta sempre al park | Un pubblico | L'applauso di Ploff, che ha i guanti di pelo | Ti sfida a un salto: chi cade paga la zuppa |
+| **Perchta**, la cuoca | La più anziana. Mestolo e cerniere degli altri | Che si coprano il collo | Chi dice «sì, signora» | Ti sgrida. Se insisti, col mestolo |
+| **Ploff** | Non parla: suona le campane. Gli altri traducono, male | Essere capito | «Dlong» | Tre rintocchi e un interprete |
+| **Lumpi** | Il più giovane, 22 anni. Fa il cattivo ma perde il filo | Fare paura almeno una volta | Si perde sempre, e non lo ammette | Recita il terrore dell'inverno, con qualche vuoto |
+
+I due da fare da vicino con tutta la cura: **Murl e Vroni**.
+
+## La giornata
+Nessun orario. Ognuno ha fame, sonno, noia, freddo, voglia di compagnia e stanchezza, che crescono a modo suo. Fa quello che gli pesa di più, tende a finire quello che ha cominciato e si fa tirare dagli altri.
+
+Una giornata uscita dalla prova (cambia ogni volta):
+- **Mattina:** si alzano con la luce, uno per volta. Colazione, fuoco, chi si annoia dice «io vado a sciare» e due o tre si alzano con lui.
+- **Giorno:** una, due o tre discese sulla **Kalcher Alm III**, che parte 75 metri più in basso del villaggio. Poi tornano a piedi, piano. Zack e Ploff al park.
+- **Sera:** col buio nessuno parte più. Cena quasi sempre insieme, fuoco, chiacchiere. Vroni e Zack sono gli ultimi a dormire.
+- **Notte:** dormono quasi tutti. Zottel ogni tanto si alza perché ha fame.
+- **Con la bufera** restano a casa.
+
+**Chi manca.** Se uno tarda, gli altri cominciano a pensarci: prima col buio, col brutto tempo, o se è Lumpi. Uno chiede «quanti siamo?», poi il più adatto brontola, va a prenderlo e tornano insieme. Se nel frattempo sei tu a trovare Lumpi seduto a metà pista, è lì davvero.
+
+## Lo sguardo di un secondo
+1. **Un terzo di secondo:** si ferma, ti fissa, le campane tacciono.
+2. **Guardi altrove in tempo:** borbotta e lascia stare.
+3. **Un secondo:** ti viene incontro camminando. Puoi scappare, e ti urla dietro.
+4. **Quando arriva** parla lui, risponde Bomba, poi scegli: scusarti, scherzare, accettare, menarti.
+5. **Dopo:** se fai pace o ti batti bene se lo ricorda. Da un certo punto ti saluta e basta.
+
+Regole fisse: sempre uno contro uno, gli altri fanno il tifo. Chi dorme non se ne accorge. Finita con uno, il vicino non ricomincia subito. **Con un bambino, un allievo o un maestro entro 14 metri non comincia niente: fa un inchino.** Se il bambino arriva dopo, si ferma lì.
+
+## Come parlano
+161 battute, tutte a botta e risposta, mai su origine o lingua di nessuno. Tre assaggi:
+
+> **Zottel:** Allora perché mi guardi? Uno che guarda o ha da mangiare o vuole menarsi. Le regole sono due, me le sono fatte corte apposta.
+> **Bomba:** Guardavo la pelliccia. — **Zottel:** È capra. L'ho lavata. — **Bomba:** Quando? — **Zottel:** Non mi piacciono le domande con la data.
+
+> **Lumpi:** Oggi un signore mi ha chiesto una foto. — **Murl:** E tu hai fatto paura? — **Lumpi:** Ho fatto il pollice. — **Murl:** Il pollice. — **Lumpi:** Però era un pollice cattivo.
+
+> *(Ploff, tre rintocchi)* **Vroni:** Ha detto che lo fissi da un pezzo e che vuole sapere se gli devi dei soldi. — **Bomba:** Tutto questo con tre colpi? — **Vroni:** Il terzo era lungo.
+
+Le altre sono in `src/krampus.js` (`SFIDE`, `FRASI`, `DISCORSI`). **Le voci si incidono solo dopo l'approvazione**, perché poi i testi si congelano.
+
+## Che cosa serve dagli altri
+- **rifugi:** `POSTI` = `{ letti[7], fuoco[7], tavolo[7], rampe[{ ingresso, uscita }], partenza, arrivo }`, ognuno `{ x, z, giro }`. Finché non c'è uso posti finti attorno a 1560, 1532.
+- **parlato:** sette maschere che facciano capire il carattere da lontano. `k.faccia` (sorriso, rabbia, triste, stupore) e `k.detto` come una Comparsa.
+- **gesti:** legge `k.stato` e `k.fase`. Gli arrivano gli eventi `krampus:fissa, viene, faccia, spinge, ruba, rende, rissa, stordito, inchino, saluta, tifo, sfidaPark`; a fine rissa chiama `finita(id, 'tu' | 'lui' | 'niente')`.
+- **audio:** `k.campane` falso = silenzio. Evento `krampus:campane` con `n` rintocchi: è la voce di Ploff.
+- **gente viva:** nessun doppione. Le sue «intenzioni» sono i gesti di chi è già a una festa; qui si decide dove si va e perché. Da fermi al fuoco i gesti restano i suoi.
+
+## Provato in Node
+- `node prove/krampus.mjs [seme]`: tre giorni interi, 13 prove, passate con 4 semi diversi. 0,01 ms a fotogramma.
+- `node prove/krampus-sfida.mjs`: 22 prove, con il dialogo vero del gioco e tutte le scelte di tutti e sette.
+
+## Ancora aperto
+- Non è agganciato al gioco: niente corpi, villaggio, rissa o voci. Nessuno l'ha visto.
+- Dal fondo della pista risalgono «fuori dalla vista», col tempo vero dell'impianto. Farli sedere davvero in seggiovia è un lavoro a parte.
+- Oggi l'orologio del gioco si ferma alle 17:12: la notte al villaggio si vede solo quando la notte c'è.
