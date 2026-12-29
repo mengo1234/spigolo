@@ -53,7 +53,7 @@ try {
     }
     referto.discese[nome] = await p.evaluate(() => window.R); console.log(nome, JSON.stringify(referto.discese[nome]))
   }
-  referto.premi = await p.evaluate(() => { const g = __s.S.R.extra.giochi, r = g.record ?? {}; return { tempo: r["segreto:bivio"] ?? null, guadagno: (__s.io?.monete ?? 0) - window.R.monete, casco: __s.io?.pro?.miei?.includes("ghiandaia") ?? false, campanacci: r['gioco:bivio'] ?? null } })
+  if (process.env.SOLO !== 'foto') referto.premi = await p.evaluate(() => { const g = __s.S.R.extra.giochi, r = g.record ?? {}; return { tempo: r["segreto:bivio"] ?? null, guadagno: (__s.io?.monete ?? 0) - window.R.monete, casco: __s.io?.pro?.miei?.includes("ghiandaia") ?? false, campanacci: r['gioco:bivio'] ?? null } })
   for (const [n, q] of Object.entries(referto.costo)) if (quale === 'dopo' && q?.livello !== 'ultra') referto.manca.push(`${n}: la misura non è in Ultra ma in ${q?.livello ?? q}`)
   if (c && (referto.massi.male.length || referto.gente.fermi.length)) referto.manca.push(`sulle linee: ${[...referto.massi.male, ...referto.gente.fermi.map((q) => q.join(' '))].join(' · ')}`)
   if (c && process.env.SOLO !== 'foto') { const T = referto.discese.tutta, M = referto.discese.morbida, L = referto.discese.piano; if (!L.fine || L.voli || !(L.alSalto < 0)) referto.manca.push(`chi arriva piano al salto: passa a ${L.alSalto} m dal centro, voli ${L.voli}, ${L.fine ? 'arriva' : 'non arriva'}`); if (!M.fine) referto.manca.push('la discesa morbida non è arrivata in fondo'); if (!T.fine || T.fine.gioco?.[0] !== 3) referto.manca.push(`la discesa intera ha suonato ${T.fine?.gioco?.[0] ?? 'nessun'} campanacci su 3`) }
