@@ -62,7 +62,7 @@ export function* vesti(N, c, guide, radici, o) {
     for (let g = 0; g < 5; g++) for (let j = 1; j < pt.length - 1; j++) { // un capello non fa gomiti: dove la piega passa i 35 gradi si distende
       const A = pt[j - 1], B = pt[j], C = pt[j + 1], u = [0, 1, 2].map((e) => B[e] - A[e]), v = [0, 1, 2].map((e) => C[e] - B[e]), q = (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / ((Math.hypot(...u) * Math.hypot(...v)) || 1)
       if (q < .82) for (let e = 0; e < 3; e++) B[e] += .25 * (A[e] + C[e] - 2 * B[e]) }
-    N.ciocca(pt, no, (t) => w0 * mis(.55, 1, S(0, nasce, t)) * (1 - .72 * t * t * t), { tinta: via ? 0 : caso(i, 9) < .16 ? 3 : caso(i, 10) < .24 ? 2 : 0, seme: Math.floor(caso(i, 11) * 31.9), molle: o.molle ?? 1, storta: (caso(i, 12) - .5) * (o.storta ?? .5), ossa: o.ossa ?? null, da })
+    N.ciocca(pt, no, (t) => w0 * mis(.55, 1, S(0, nasce, t)) * (1 - .72 * t * t * t), { tinta: via ? 0 : caso(i, 9) < .16 ? 3 : caso(i, 10) < .24 ? 2 : 0, seme: Math.floor(caso(i, 11) * 31.9), molle: o.ferma?.(p) ? 0 : o.molle ?? 1, storta: (caso(i, 12) - .5) * (o.storta ?? .5), ossa: o.ossa ?? null, da })
   }
 }
 

@@ -21,7 +21,7 @@ export function regolaCorta(P, s, seme, onda) {
   return (p, i, a, b) => {
     const su = S(1.720, 1.766, p[1]), av = S(0, .085, p[2]), on = onda(p[0], p[1], p[2] + seme), dietro = S(-.02, -.08, p[2]), h = mis(P.fianco, P.alto * (1 + .45 * av), su) * (.55 + .8 * b) * (1 + .22 * on), fase = on * 5 + a * 1.2
     return {
-      libera: 2, lungo: mis(P.lati * (1 - .18 * dietro * S(1.69, 1.62, p[1])), P.su + P.fronte * av, su) * (.72 + .5 * a), largo: mis(.0044, .0060, su), storta: .9, molle: su > .5 ? P.molle ?? 2 : 1,
+      libera: 2, lungo: mis(P.lati * (1 - .18 * dietro * S(1.69, 1.62, p[1])), P.su + P.fronte * av, su) * (.72 + .5 * a), largo: mis(.0044, .0060, su), storta: .9, molle: su > .5 ? P.molle ?? 2 : 0,
       alza: (t) => h * (P.dritto * Math.pow(t, .55) * (1 - .2 * t) + (1 - P.dritto) * Math.sin(Math.min(1, t * 1.7) * Math.PI / 2) * (1 - .55 * S(.55, 1, t))),
       corrente: (q, t) => { const g = S(1.733, 1.772, q[1]), v = P.verso(q, s, on, av), w = (P.onda ?? 0) * Math.sin(t * (P.giri ?? 8) + fase); return [v[0] * g + w * .55 + q[0] * 2 * (1 - g), v[1] - .20 - 1.05 * (1 - g), v[2] * g - P.giu * (1 - g) + w * .45 + .18 * on * (1 - g)] },
     }

@@ -4,7 +4,7 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { createServer } from 'vite'
-const E = process.env, v = process.argv[2] ?? 'dopo', dove = join(E.USCITE ?? 'prove/uscite/spigolo', 'chiome-' + v), porta = +(E.PORTA ?? 5443), parti = (E.PARTI ?? 'vicino,ombra,passanti,cappelli,caschi,livelli,lontano,costo').split(','); mkdirSync(dove, { recursive: true })
+const E = process.env, v = process.argv[2] ?? 'dopo', dove = join(E.USCITE ?? 'prove/uscite/spigolo', 'chiome-' + v), porta = +(E.PORTA ?? 5443), parti = (E.PARTI ?? 'vicino,ombra,passanti,cappelli,caschi,livelli,lontano,mio,costo').split(','); mkdirSync(dove, { recursive: true })
 // presi in fila, non scelti: tipo e seme a passo fisso
 const U = [['sciatore', 3], ['montanaro', 5], ['cameriere', 6], ['sciatore', 21], ['tirolese', 4], ['piumino', 9]], U2 = [['sciatore', 20], ['maestro', 7], ['sciatore', 54], ['nonno', 2], ['nonno', 5], ['nonno', 20]], D = [['sciatrice', 4], ['cameriera', 9], ['piumino', 12], ['sciatrice', 30], ['dirndl', 8], ['nonna', 6]], B = [['bambino', 8], ['bambino', 6], ['bambino', 23], ['bambina', 7], ['bambina', 4], ['nonna', 1]]
 const PAGINA = `<!doctype html><meta charset=utf8><base href="../"><canvas id=c></canvas><script type=module>
@@ -17,6 +17,7 @@ import { vesti, tinteggia } from '/src/persone-guardaroba.js'
 import { Cose } from '/src/persone-cose.js'
 import { misuraCapo } from '/src/persone.js'
 import { faccia } from '/src/facce-gente.js'
+const CM = await import('/src/chioma-mia.js').catch(() => null)
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76; r.setPixelRatio(1)
 const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, 0.05, 200), forte = A.sole.intensity
 Object.assign(A.sole.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2 }); A.sole.shadow.camera.updateProjectionMatrix(); A.sole.target.position.set(0, 1.4, 0); A.sole.target.updateMatrixWorld(); A.sole.position.copy(SOLE).multiplyScalar(80).add(A.sole.target.position)
@@ -35,6 +36,10 @@ window.foglio = async (chi, { dist = 1, fov = 30, lato = [330, 400], angoli = [1
   for (const [i, [tipo, seme, l]] of chi.entries()) { const d = await window.metti(tipo, seme, { come, liv: l ?? liv }); dati.push({ tipo, seme, ...d }); for (const [j, a] of angoli.entries()) { scatta(a, dist, fov, giu); q.drawImage(r.domElement, i * L, j * H + 20) } q.fillStyle = '#fff'; q.fillText(tipo + ' ' + seme + ' · ' + (d.chioma ?? 'niente') + ' · ' + d.eta + (l === undefined ? '' : ' · livello ' + l), i * L + 6, 14) }
   A.sole.intensity = forte; return { u: F.toDataURL('image/jpeg', .93), dati } }
 window.costo = async (tipo, seme, dist, liv, n = 60) => { await window.metti(tipo, seme, { liv }); r.setSize(1280, 720, false); c.aspect = 16 / 9; const gl = r.getContext(), b = new Uint8Array(4), leggi = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b), misura = () => { leggi(); const t = performance.now(); for (let i = 0; i < n; i++) scatta(20, dist, 34, .05); leggi(); return (performance.now() - t) / n }; misura(); const med = () => [1, 2, 3, 4, 5].map(misura).sort((a, b) => a - b)[2], con = med(); g.o.visible = false; const senza = med(); g.o.visible = true; return con - senza }
+window.mio = async () => { const { Sciatore } = await import('/src/sciatore.js'); via(); const F = document.createElement('canvas'), q = F.getContext('2d'); F.width = 1980; F.height = 420; r.setSize(330, 420, false); c.aspect = 330 / 420
+  for (const [i, tipo] of ['tu', 'maestro'].entries()) { const e = new Sciatore(tipo); s.add(e.gruppo); for (let n = 0; n < 400 && !e.atleta?.gruppo; n++) await new Promise((k) => setTimeout(k, 50)); if (e.capo) for (const o of e.capo) o.visible = false; for (let n = 0; n < 400; n++) { CM?.chiomaMia(e, true, tipo); if (e.chioma_?.m) break }
+    e.gruppo.updateMatrixWorld(true); const m = new THREE.Vector3(); e.testa.getWorldPosition(m); const d = new THREE.Vector3(0, 0, -1).transformDirection(e.testa.matrixWorld), a0 = Math.atan2(d.x, d.z) * 180 / Math.PI; g = null; for (const [j, a] of [20, 90, 180].entries()) { const b = (a0 + a) * Math.PI / 180; c.fov = 30; c.updateProjectionMatrix(); c.position.set(m.x + Math.sin(b), m.y + .02, m.z + Math.cos(b)); c.lookAt(m.x, m.y, m.z); r.render(s, c); q.drawImage(r.domElement, (i * 3 + j) * 330, 0) } s.remove(e.gruppo) }
+  return F.toDataURL('image/jpeg', .93) }
 window.pronto = true
 </script>`
 const pagina = `prove/chiome-pagina-${process.pid}.html`; writeFileSync(pagina, PAGINA)
@@ -51,7 +56,8 @@ try {
   if (parti.includes('cappelli')) await f('cappelli-1m', [['sciatore', 6], ['sciatore', 14], ['sciatrice', 7], ['sciatrice', 24], ['montanaro', 3], ['bambina', 7]], { come: 'vestita', fov: 32, angoli: [20, 90, 180] })
   if (parti.includes('caschi')) await f('caschi-1m', [['sciatore', 3], ['sciatore', 21], ['sciatore', 54], ['maestro', 7], ['nonno', 20], ['bambino', 8]], { come: 'casco', fov: 32, angoli: [20, 90, 180] })
   if (parti.includes('livelli')) for (const [n, [t, s]] of [['uomo', U[0]], ['uomo2', U[2]], ['donna', D[0]], ['bambino', B[0]]]) await f('livelli-' + n, [0, 1, 2, 3].map((l) => [t, s, l]), { dist: 4, fov: 9, angoli: [20, 160] })
-  if (parti.includes('lontano')) for (const [m, l] of [[8, 0], [8, 1], [15, 1], [30, 2]]) await f(`lontano-${m}m-livello${l}`, [...U, ...D], { dist: m, fov: 34, lato: [110, 200], giu: .5, angoli: [20, 180], liv: l })
+  if (parti.includes('lontano')) for (const [m, l] of [[8, 0], [8, 1], [15, 1], [30, 2]]) await f(`lontano-${m}m-livello${l}`, [...U, ...D], { dist: m, fov: 34 / 1080 * 260 * (m > 8 ? .6 : 1), lato: [150, 260], giu: m > 8 ? .55 : .45, angoli: [20, 180], liv: l })
+  if (parti.includes('mio')) writeFileSync(join(dove, 'chi-gioca.jpg'), Buffer.from((await p.evaluate(() => window.mio())).split(',')[1], 'base64'))
   if (parti.includes('costo')) for (const [t, s] of [U[0], U[2], D[0], D[1]]) for (const [d, l] of [[1, 0], [3, 0], [8, 1]]) (dati.costo ??= []).push({ tipo: t, seme: s, dist: d, livello: l, ms: +(await p.evaluate((...q) => window.costo(...q), t, s, d, l)).toFixed(3) })
 } catch (e) { errori.add(String(e.stack ?? e).slice(0, 500)) } finally { await b?.close().catch(() => {}); rmSync(pagina, { force: true }); await server?.close() }
 writeFileSync(join(dove, 'dati.json'), JSON.stringify(dati, null, 1)); for (const d of dati.costo ?? []) console.log(JSON.stringify(d)); for (const e of errori) console.log('ERR', e); console.log(errori.size ? 'NON riuscita' : 'riuscita'); process.exit(errori.size ? 1 : 0)
