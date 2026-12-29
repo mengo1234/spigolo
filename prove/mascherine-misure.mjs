@@ -2,14 +2,15 @@
 //  occhi: ogni testa × modello × casco, la spugna contro la pelle (limite 2 mm); e nessun altro punto della maschera dentro la pelle
 //  lana: ogni berretto, spugna e fascia contro la maglia vera schiacciata (limite 3 mm)
 import assert from 'node:assert/strict'
-import { viso, vesti, TIPI_, LANE, K, misuraCapo, pelle, THREE } from './teste-vere.mjs'
+import { viso, visoInPosa, vesti, TIPI_, LANE, K, misuraCapo, pelle, THREE } from './teste-vere.mjs'
 const { occhiali, impronta, OCCHIALI, CASCHI, forma, MISURE } = await import('../src/caschi.js'), { pelleDi, testaDi, calza, lana, premi } = await import('../src/mascherine.js'), { cappello } = await import('../src/berretti.js')
 const MM = 1000, QUANTE = +(process.env.TESTE || 10), modelli = ['cilindro', 'sfera', 'aperta', 'calamita', 'gara', 'sopra'], caschi = ['monte', 'gara', 'jet', 'parco', 'bosco', 'soccorso']
 let peggio = [0, 0], tempo = 0, conti = 0
-for (const t of TIPI_) {
+const POSE = [['ferma', null], ['girata e bocca aperta', { gira: [18, 55, 8], bocca: 1 }], ['ride', { gira: [-20, -40, 0], bocca: 0.5, sorriso: 1 }]]
+for (const [posa, X] of POSE) for (const t of TIPI_) {
   let buco = 0, entra = 0, dentro = 0, dove = '', somma = 0, n = 0
-  for (let s = 1; s <= QUANTE; s++) {
-    const S = vesti(t, s * 7), v = viso(S), R = pelle(v.p, v.i, { na: 360, nv: 150, v0: -0.105, v1: 0.045 }), M = misuraCapo(S.forma), bimbo = S.bambino, tipo = bimbo ? 'cilindro' : modelli[s % 6], su = bimbo ? 'bimbo' : caschi[(s * 5 + 1) % 6]
+  for (let s = 1; s <= (X ? 4 : QUANTE); s++) {
+    const S = vesti(t, s * 7), v = X ? await visoInPosa(S, X) : viso(S), R = pelle(v.p, v.i, { na: 360, nv: 150, v0: -0.105, v1: 0.045 }), M = misuraCapo(S.forma), bimbo = S.bambino, tipo = bimbo ? 'cilindro' : modelli[s % 6], su = bimbo ? 'bimbo' : caschi[(s * 5 + 1) % 6]
     const misura = bimbo ? 'bimbo' : ['piccola', 'media', 'larga'][s % 3], G = occhiali(tipo, {}, 0, { casco: su, misura }), t0 = performance.now(); calza(G, pelleDi(S.forma, testaDi(S), M)); tempo += performance.now() - t0; conti++
     const g = G.children[0].geometry, p = g.attributes.position, q = g.attributes.spugna, I = G.userData.impronta
     // il giro della spugna: a ogni passo, il vertice più vicino alla pelle deve toccarla
@@ -18,7 +19,7 @@ for (const t of TIPI_) {
     for (const d of vuoto) { buco = Math.max(buco, d); somma += d; n++ }
     G.traverse((o) => o.geometry?.dispose())
   }
-  console.log('occhi', t.padEnd(10), 'buco', (buco * MM).toFixed(2), 'medio', (somma / n * MM).toFixed(2), 'spugna entra', (entra * MM).toFixed(2), 'maschera entra', (dentro * MM).toFixed(2), dove); peggio = [Math.max(peggio[0], buco), Math.max(peggio[1], entra, dentro)]
+  console.log('occhi', posa, t.padEnd(10), 'buco', (buco * MM).toFixed(2), 'medio', (somma / n * MM).toFixed(2), 'spugna entra', (entra * MM).toFixed(2), 'maschera entra', (dentro * MM).toFixed(2), dove); peggio = [Math.max(peggio[0], buco), Math.max(peggio[1], entra, dentro)]
 }
 console.log('peggio sugli occhi: buco', (peggio[0] * MM).toFixed(2), 'entra', (peggio[1] * MM).toFixed(2), '| una persona', (tempo / conti).toFixed(2), 'ms')
 let P2 = [0, 0]
