@@ -3,6 +3,7 @@ import { canaleMusica, formati } from './incisioni.js'
 // cambia chi suona, non il brano, così il passaggio non si sente come un taglio. Alla festa del rifugio la colonna tace: lì suona schlager.js.
 const BATTITO = 0.6, LUNGO = { aria: 38.4, cetra: 38.4, polso: 19.2, tensione: 19.2, corsa: 19.2 }
 export const STRATI = Object.keys(LUNGO)
+const FORTE = 0.56 // in partita, a 0,8, copriva vento e motori
 const SUONA = 70, RIPOSA = 80 // sciando tranquilli la musica va e viene: poi restano vento e neve
 const limita = (x) => Math.max(0, Math.min(1, x))
 
@@ -46,7 +47,7 @@ export class Colonna {
   collega() {
     const c = this.suono?.c; if (!c || c.state !== 'running') return false; if (this.c === c) return true
     this.c = c; this.inizio = c.currentTime + 0.05; this.fonti.clear(); this.volumi = {}
-    this.tono = c.createBiquadFilter(); this.tono.type = 'lowpass'; this.tono.frequency.value = 9000; this.g = c.createGain(); this.g.gain.value = 0.8
+    this.tono = c.createBiquadFilter(); this.tono.type = 'lowpass'; this.tono.frequency.value = 9000; this.g = c.createGain(); this.g.gain.value = FORTE
     this.tono.connect(this.g).connect(canaleMusica(c, this.suono.musica ?? this.suono.g)); return true
   }
 
@@ -81,7 +82,7 @@ export class Colonna {
   chiusa(nome) {
     if (!this.collega()) return; const buf = this.disco(nome); if (!buf) return
     const c = this.c, t = c.currentTime, da = this.inizio + Math.ceil((t + 0.02 - this.inizio) / BATTITO) * BATTITO, s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = 1.3; s.connect(g).connect(canaleMusica(c)); s.start(da)
-    this.g.gain.setTargetAtTime(0.12, da, 0.08); this.g.gain.setTargetAtTime(0.8, da + buf.duration - 0.8, 0.7); this.ansia = 0; s.onended = () => { s.disconnect(); g.disconnect() }
+    this.g.gain.setTargetAtTime(0.1, da, 0.08); this.g.gain.setTargetAtTime(FORTE, da + buf.duration - 0.8, 0.7); this.ansia = 0; s.onended = () => { s.disconnect(); g.disconnect() }
   }
   ascolta(vivo) {
     return vivo.su('missione', ({ stato }) => { if (stato === 'parte') { if (this.collega()) { this.disco('fatta'); this.disco('persa') } } else if (stato === 'fatta' || stato === 'persa') this.chiusa(stato) })

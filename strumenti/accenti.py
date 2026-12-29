@@ -25,6 +25,11 @@ def _parole(t, D):
 
 def altoatesino(t):
     """Chi pensa in tedesco e parla italiano: l'italiano scritto come lo leggerebbe un tedesco, poi letto davvero in tedesco."""
+    # Le frasi già tedesche restano com'erano; l'acca di «ho» non si sente nemmeno da chi pensa in tedesco.
+    if re.search(r'\b(Hörst|Eins|Danke|Guten|Servus|Nein|Schnell)\b', t):
+        pezzi = re.findall(r'[^.!?…]+[.!?…]*\s*', t)
+        return 'de', ''.join(p if re.search(r'\b(Hörst|Eins|Danke|Guten|Servus|Nein|Schnell)\b', p) else altoatesino(p)[1] for p in pezzi)
+    t = re.sub(r"\b([Hh])(o|ai|a|anno)\b", lambda m: m.group(2).capitalize() if m.group(1) == 'H' else m.group(2), t)
     # I suoni già tradotti diventano segni 1-6, così le regole dopo non li toccano più.
     t = _cambia(t.replace('’', "'"), [
         (r"(?i)c'è", '1eh'), (r"(?i)c'era", '1era'), (r'(?i)sci(?=[aou])', '2'), (r'(?i)sc(?=[eiéèì])', '2'),
@@ -88,6 +93,7 @@ if __name__ == '__main__':
     assert altoatesino('C’è chi vince sciando.')[1] == 'Tscheh ki wintsche schando.'
     assert altoatesino('Gli occhiali, già.')[1] == 'Lji okjali, dschah.'
     assert altoatesino('Oggi chiude.')[1] == 'Oddschi kjude.'
+    assert altoatesino('Bomba. Hörst du das auch? Ho capito.')[1] == 'Bomba. Hörst du das auch? O kapito.'
     assert toscano('la casa')[1] == 'la hasa' and veneto('tutto bello')[1] == 'tuto belo' and meridionale('gente contenta')[1] == 'gende condenda'
     assert pulito('Ciao.') == ('it', 'Ciao.')
     for n, f in ACCENTI.items():

@@ -91,6 +91,10 @@ class Ritardo extends Nodo {
   fai() { const L = this.m[0].length, d = Math.max(N, Math.round(this.delayTime.a(this.c.t) * this.c.sampleRate)); for (let i = 0; i < N; i++) { const j = (this.w + i - d + L * 4) % L; this.l[i] = this.m[0][j]; this.r[i] = this.m[1][j] } this.c.dopo.push(this) }
   scrivi() { const L = this.m[0].length, a = this.l.slice(), b = this.r.slice(), m = this.mono; this.somma(); for (let i = 0; i < N; i++) { const j = (this.w + i) % L; this.m[0][j] = this.l[i]; this.m[1][j] = this.r[i] } this.w = (this.w + N) % L; this.l.set(a); this.r.set(b) }
 }
+class Piega extends Nodo {
+  constructor(c) { super(c); this.curve = null }
+  fai() { this.somma(); const y = this.curve; if (!y) return; const n = y.length - 1, f = x => { const p = Math.max(0, Math.min(n, (x + 1) / 2 * n)), i = Math.min(n - 1, Math.floor(p)); return y[i] + (y[i + 1] - y[i]) * (p - i) }; for (let i = 0; i < N; i++) { this.l[i] = f(this.l[i]); this.r[i] = f(this.r[i]) } }
+}
 class Compressore extends Nodo {
   constructor(c) { super(c); for (const [k, v] of Object.entries({ threshold: -24, knee: 30, ratio: 12, attack: .003, release: .25 })) this[k] = new Param(c, v); this.e = 0; this.reduction = 0 }
   fai() {
@@ -136,6 +140,7 @@ export class ContestoFinto {
   createGain() { return this.nuovo(new Gain(this)) }
   createStereoPanner() { return this.nuovo(new Pan(this)) }
   createBiquadFilter() { return this.nuovo(new Filtro(this)) }
+  createWaveShaper() { return this.nuovo(new Piega(this)) }
   createDelay(m = 1) { return this.nuovo(new Ritardo(this, m)) }
   createDynamicsCompressor() { return this.nuovo(new Compressore(this)) }
   createBufferSource() { return this.nuovo(new Fonte(this)) }

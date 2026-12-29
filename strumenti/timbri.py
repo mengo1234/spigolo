@@ -248,17 +248,20 @@ def scegli(misure, cast, giri=60000):
     return {c: N[k] for c, k in zip(chi, meglio)}
 
 
-def provini(modello, cartella, misure, dove, ciak=5):
+def provini(modello, cartella, misure, dove, ciak=5, solo=None):
     """Tre letture con l'accento per ogni personaggio, una senza accento come riferimento. Tiene quella detta tutta e più viva."""
     import soundfile as sf
     sys.path.insert(0, str(Path(__file__).parent))
     from accenti import ACCENTI
     cast = json.loads((Path(__file__).parent / 'cast-timbri.json').read_text(encoding='utf8'))
+    if solo:
+        cast = {k: v for k, v in {**cast, **json.loads((Path(__file__).parent / 'cast-alternative.json').read_text(encoding='utf8'))}.items() if k in solo.split(',')}
+    ciak = int(ciak)
     misure = {k: v for f in sorted(Path(misure).glob('**/*.json')) for k, v in json.loads(f.read_text(encoding='utf8')).items()}
-    S, O, cartella, scelta, esito = Studio(modello), Orecchio(), Path(cartella), scegli(misure, cast), {}
+    S, O, cartella, scelta, esito = Studio(modello), Orecchio(), Path(cartella), {k: v['timbro'] for k, v in cast.items()} if all('pesi' in v for v in cast.values()) else scegli(misure, cast), {}
     cartella.mkdir(parents=True, exist_ok=True)
     for chi, P in cast.items():
-        T = misure[scelta[chi]]
+        T = P if 'pesi' in P else misure[scelta[chi]]
         pesi, passo, intreccio, corpo = (P['pesi'], P.get('passo'), P.get('intreccio'), P['corpo']) if 'pesi' in P else (T['pesi'], T['passo'], T['intreccio'], T['corpo'])
         st = S.stile(pesi, passo, intreccio)
         lingua, letto = ACCENTI[P['accento']](P['testo'])
@@ -282,6 +285,64 @@ def provini(modello, cartella, misure, dove, ciak=5):
     tabella(esito)
 
 
+# umore scritto dalla trama: (ritmo, forza in dB, pausa dopo ogni frase, quanto deve muoversi la voce)
+UMORI = {None: (1, 0, .3, .6), 'serio': (.95, -.5, .42, .3), 'sornione': (.96, -.5, .4, 1), 'felice': (1.05, 1, .24, 1), 'triste': (.88, -2.5, .55, -.3), 'preoccupato': (1.04, -1, .3, .5),
+         'seccato': (1.08, 1.5, .22, .8), 'stupito': (1.02, 1, .32, 1), 'arrabbiato': (1.1, 3, .2, 1)}
+
+
+def scena(modello, copione, cartella, ciak=4):
+    """Una scena intera: ogni frase con la sua pausa, la presa migliore di ogni battuta, tutte in fila come in un dialogo."""
+    import re
+    import soundfile as sf
+    sys.path.insert(0, str(Path(__file__).parent))
+    from accenti import ACCENTI
+    cast, righe = json.loads((Path(__file__).parent / 'cast-timbri.json').read_text(encoding='utf8')), json.loads(Path(copione).read_text(encoding='utf8'))
+    S, O, cartella, fila, esito, t = Studio(modello), Orecchio(), Path(cartella), [], [], .3
+    cartella.mkdir(parents=True, exist_ok=True)
+    for i, q in enumerate(righe):
+        P = cast[q['chi']]
+        ritmo, forza, pausa, vivo = UMORI[q['umore']]
+        st = S.stile(P['pesi'], P['passo'], P['intreccio'])
+        frasi = [f.strip() for f in re.findall(r'[^.!?…]+[.!?…]+|[^.!?…]+$', q['testo']) if f.strip()]
+        unite = []
+        for f in frasi:  # una parola sola letta da sola esce male: resta attaccata alla frase dopo
+            if unite and len(unite[-1]) < 14:
+                unite[-1] += ' ' + f
+            else:
+                unite.append(f)
+        prese = []
+        for n in range(int(ciak)):
+            pezzi = []
+            for k, f in enumerate(unite):
+                lingua, letto = ACCENTI[P['accento']](f)
+                y = S.dice(letto, st, 900 + 37 * i + 7 * n + k, lingua, P['ritmo'] * ritmo, 16, P['corpo'])
+                forte = np.flatnonzero(abs(y) > .012)
+                y = y[max(0, forte[0] - 480):forte[-1] + 1900].copy()
+                y[:240] *= np.linspace(0, 1, 240)
+                y[-1400:] *= np.linspace(1, 0, 1400)**2
+                pezzi += [y] + ([np.zeros(int(pausa * R), np.float32)] if k < len(unite) - 1 else [])
+            y = np.concatenate(pezzi)
+            v = impronta(y)
+            sentito, err = O.sente(y, q['testo'])
+            prese.append((vivo * min(v['corsa'], 14) / 14 + v['pulita'] - 5 * err, n, y, sentito, err, v))
+        voto, n, y, sentito, err, v = max(prese, key=lambda p: p[0])
+        parla = abs(y) > .02
+        y = y * (10**((-19 + forza) / 20) / np.sqrt(np.mean(y[parla]**2)))
+        y = np.where(abs(y) > .6, np.sign(y) * (.6 + .3 * np.tanh((abs(y) - .6) / .3)), y).astype(np.float32)
+        sf.write(cartella / f"{i:02}-{q['chi']}.wav", y, R, subtype='PCM_16')
+        fila.append((t, y))
+        esito.append({**q, 'da': round(t, 2), 'dura': round(len(y) / R, 2), 'sentito': sentito, 'errore': round(err, 3), 'f0': round(v['f0']), 'presa': n})
+        poi = righe[i + 1] if i + 1 < len(righe) else None
+        t += len(y) / R + (.55 if poi and poi['chi'] == q['chi'] else .22 if q['testo'].endswith('?') or (poi and poi['umore'] in ('seccato', 'arrabbiato')) else .42)
+        print(f"{q['chi']:7}{str(q['umore']):12}errore {err:.2f}  {sentito}", flush=True)
+        (cartella / 'scena.json').write_text(json.dumps(esito, ensure_ascii=False, indent=1), encoding='utf8')
+    tutto = np.zeros(int((t + .5) * R), np.float32)
+    for da, y in fila:
+        tutto[int(da * R):int(da * R) + len(y)] += y
+    sf.write(cartella / 'scena.wav', tutto, R, subtype='PCM_16')
+
+
+
 def tabella(esito):
     I = {k: {**v['impronta'], 'c': np.array(v['impronta']['c']), 'e': np.array(v['impronta']['e'])} for k, v in esito.items()}
     for k, v in esito.items():
@@ -290,5 +351,5 @@ def tabella(esito):
         print(f"{k:10} {v['miscela']:14} {q['f0']:5.0f} Hz  corsa {q['corsa']:4.1f}  tempo {q['tempo']:.2f}  errore {q['errore']:.2f} (liscia {v['liscia'][1]:.2f})  più vicino {altro} {d:.2f} (stessa persona {float(np.dot(I[k]['e'], I[altro]['e'])):.2f})\n{'':10} letto: {v['letto']}\n{'':10} sentito: {q['sentito']}")
 
 
-if __name__ == '__main__' and sys.argv[1] in ('cerca', 'provini'):
+if __name__ == '__main__' and sys.argv[1] in ('cerca', 'provini', 'scena'):
     globals()[sys.argv[1]](*sys.argv[2:])
