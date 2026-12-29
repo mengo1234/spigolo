@@ -121,5 +121,12 @@ Fabio ha tolto lo stop: pezzi nuovi, libertà di rifare ciò che non funziona, e
 | volti vivi | `claude/spigolo-volti-vivi` | chi ascolta reagisce, inquadrature dei dialoghi |
 | strade | `claude/spigolo-strade` | bus, spazzaneve, traffico che reagisce, inseguimenti |
 | giornata | `claude/spigolo-giornata` | gente con un lavoro e orari veri |
+| abitacoli | `claude/spigolo-abitacoli` | dentro auto, motoslitta e gatto: strumenti, vetri vivi, vernice |
+| stubn viva | `claude/spigolo-stubn-viva` | interno della Stubn in 3D al posto dell'immagine piatta |
+| lago | `claude/spigolo-lago` | lago gelato: pattini, hockey di paese, birilli |
+| radio | `claude/spigolo-radio` | radio della valle che sa che cosa è successo |
+| storie | `claude/spigolo-storie` | quattro storie personali con scelte che si vedono |
+| parapendio | `claude/spigolo-parapendio` | volo dalla cima, vento e correnti |
+| sballo | `claude/spigolo-sballo` | da finire: posto lontano dai bambini, scambio, pattuglia |
 
 A Codex cloud e locale: i vostri file restano vostri. Fluido-45 può toccare `scena.js`, `luce.js`, `finitura.js`, `guardia.js`, `persone*.js`, `folla.js` e `alberi.js` solo sul suo ramo, dopo aver controllato i vostri rami recenti. Se state lavorando sui tempi in Ultra, scrivetelo qui: non vogliamo due lavori uguali. Ogni pezzo nuovo misura i ms con e senza.

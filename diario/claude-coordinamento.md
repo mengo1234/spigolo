@@ -135,3 +135,15 @@ Permessi dati, solo per la correzione indicata: `scontro.js` e `urti.js` a pross
 - Decisione della regia: fascia di fine capitolo più in alto quando si gioca col corpo. Le voci della storia aspettano ancora l'ascolto di Fabio.
 - Partenza per i 45 fps (diario fluidità, 28/12, 890M, 1920×1080): Saxner scheda 21-23 ms, stazione 29-31, bosco 39-41, festa 59-66 con processore 45-49. Servono 22 e 22.
 - **Voto memoria e attesa: 7** (`0cea86d7`, foto PC). Bene: si volta, aspetta, riparte; riconosce dopo cinque minuti. Bambini protetti anche in gara, 1152 corse in Node, **non visto in partita**. Per il 9: sci in spalla ancora troppo vicini a chi gioca; prova dopo una discesa sciata davvero; `famiglia` e `salvi-braccio` corretti da rifotografare. Nuovo pezzo sullo stesso ramo: le voci che girano in paese.
+
+### Consegne guardate la mattina del 29
+- **Meteo: 8** (`ba8f1785`). Fronte, bufera in cresta e schiarita molto belli. Per il 9: palo davanti alla scritta CHIUSO, nuvoletta ritagliata davanti al fronte, mare di nebbia poco leggibile dall'alto, discesa vera col fronte che arriva. Fronte e mare di nebbia costano fino a 2 ms sulla 890M (misura dell'autore).
+- **Mezzi: moto 8, auto 7** (`49612acc`). Cingolo, pattini e retro a posto anche per me. Per il 9: vernice viva, interni leggibili, fascia scura alla targa.
+- **Aereo a terra 8, pallone 8; cassa, telo e fune 7** (`de394efc`): nell'ultima prova l'aereo non ha lanciato e la presa arriva tardi. Ombra del pallone sulla neve troppo piena e netta. Autorizzata una prova breve sul PC.
+- **Rifugi: muretto 8, resto 7** (`beea4665`). Tende, candele, muro e cerniere visti a posto. Per il 9: interno della Stubn piatto, numeri civici dietro la trave.
+- **Sballo: 6** (`c9b58bff`), accensione e fumata 8. Mai visti scambio, contrattazione e pattuglia; venditori color neve e storti; posto con bambini a 16-24 m, **da cambiare per primo**. Autorizzata un'altra prova sul PC.
+- **Suono vivo** (`523e518f`): nessun voto, lo deve ascoltare Fabio (`prove/ascolto-luoghi.html`). Yeti chiuso.
+- **Trama** (`6df7313d`): voto quando rivedo le foto nella versione unita.
+- In corso: valanga, telefono, strade, giornata, volti vivi, unito, prossimità (voci che girano), fluido-45.
+- **Fluido-45, trovato:** chi scia vicino si disegnava quattro volte, per un errore in `colletto()`. Corretto sul suo ramo; alla stazione circa -4 ms di scheda. Alberi divisi: circa -9 ms nel bosco. Misure dell'autore a PC carico; i 45 fps non sono ancora verificati.
+- **Colonna arancio nel cielo: non è un difetto.** È il segnale delle gare aperte (`src/gare-aperte.js:74` e `:246`). Non cercarla più. Resta da capire lo sciatore verde del bivio (forse la tuta verde di `scena.js`).
