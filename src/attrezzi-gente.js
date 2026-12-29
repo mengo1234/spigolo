@@ -62,7 +62,7 @@ const STAZIONI_T = [[-1, -0.985, -0.94, -0.85, -0.72, -0.4, 0, 0.4, 0.72, 0.85, 
 /** Le facce di uno sci o di una tavola: [quattro punti, che cos'è (COSA), quattro punti del foglio o null, quota sulla sezione]. fine: 0 vicino, 1, 2 lontano. */
 export function facce(F, fine, tavola = false, stretto = 1) {
   // Mantieni il piano di appoggio fra i piedi anche sulle tavole corte con rocker.
-  const stazioni = tavola && fine === 2 ? [-1, -.8, -.30/F.dietro, .30/F.avanti, .8, 1] : (tavola ? STAZIONI_T : STAZIONI)[fine]
+  const stazioni = tavola && fine === 2 ? [-1, -.95, -.8, -.30/F.dietro, .30/F.avanti, .8, .95, 1] : (tavola ? STAZIONI_T : STAZIONI)[fine]
   const S = stazioni.map((u) => { const z = u * (u > 0 ? F.avanti : F.dietro), q = taglio(F, -z), y = q.y + (fine < 2 ? F.ponte * Math.max(0, 1 - (z / F.tocca[z > 0 ? 0 : 1]) ** 2) * 0.35 : 0); return { z, w: q.w * stretto, y, h: q.h, a: y + q.sp, l: (z + F.dietro) / (F.avanti + F.dietro) } })
   const o = [], Wm = Math.max(...F.larghi) / 2 / 0.965, T = (x) => 0.5 - x / Wm / 2, b = tavola ? 0.004 : 0.007
   for (let i = 0; i + 1 < S.length; i++) {
@@ -118,7 +118,8 @@ export function pianoSuola(id) {
 }
 /** L'attacco da tavola leggero: base sotto la suola (che sta a `alto`), spoiler, cavigliera e puntale. */
 export function attaccoMorbido(F, fine, z, gira, alto = F.alto + 0.018, chiuso = false) {
-  if (fine > 1) return []; const c = Math.cos(gira), s = Math.sin(gira), o = [], di = (q, k) => q.forEach((f) => o.push([f.map(([a, b, d]) => [a * c + d * s, b, z - a * s + d * c]), COSA.plastica, null, k]))
+  if (fine > 2) return []
+  const c = Math.cos(gira), s = Math.sin(gira), o = [], di = (q, k) => q.forEach((f) => o.push([f.map(([a, b, d]) => [a * c + d * s, b, z - a * s + d * c]), COSA.plastica, null, k]))
   fasce(di, blocco, F, fine, alto, chiuso)
   return o
 }

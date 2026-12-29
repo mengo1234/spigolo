@@ -15,7 +15,7 @@ if (base) registerHooks({
 const { DISEGNI, facce, attaccoMorbido, geometriaGente, geometriaPista }=await import('../src/attrezzi-gente.js')
 const { formaTavola }=await import('../src/attrezzi-grafiche.js')
 const { COSA, FORME_TAVOLA }=await import('../src/attrezzi-forme.js')
-const { modella, officina }=await import('../src/folla.js')
+const { modella, officina, sarto, FERMO }=await import('../src/folla.js')
 const { misura }=await import('./mondo-allaccio-tavola.mjs')
 
 // Conta ogni spigolo orientato. Una parete mancante o invertita lascia
@@ -55,17 +55,17 @@ for (const id of DISEGNI.tavole) {
     const pannelli=facce(F,l,true)
     const attacco=attaccoMorbido(F,l,0,0,.037)
     const n=2*(pannelli.length+2*attacco.length)
-    assert.equal(attacco.length*2,[248,base?38:70,0][l])
-    if (l===2) assert.equal(n,base?12:44)
+    assert.equal(attacco.length*2,[248,base?38:70,base?0:38][l])
+    if (l===2) assert.equal(n,base?12:136)
     for (const g of [geometriaGente(id,nome),geometriaPista(id,nome)]) {
       assert.equal(g.index.count/3,n)
       assert(g.attributes.position.array.every(Number.isFinite))
     }
-    if (l===1 && !base) {
+    if (l>=1 && !base) {
       // Due archi distinti con gli stessi colmi del vicino e quattro appoggi.
       for (const chiuso of [false,true]) {
-        const nastri=attaccoMorbido(F,l,0,0,.037,chiuso).slice(19)
-        assert.equal(nastri.length,16)
+        const nastri=attaccoMorbido(F,l,0,0,.037,chiuso).slice(l===1 ? 19 : 7)
+        assert.equal(nastri.length,l===1 ? 16 : 12)
         const v=nastri.flatMap(([q])=>q)
         assert.equal(v.filter(p=>p[1]===.037).length,8)
         for (const [z,h] of [[.020,.163],[.107,.110]])
@@ -78,16 +78,56 @@ for (const id of DISEGNI.tavole) {
 }
 const taglie=officina.CORPI.flatMap((c,i)=>c.tavola ? [i] : [])
 assert.deepEqual(taglie,[8,9])
-for (const id of taglie) for (const l of [0,1,2]) {
+// Nelle cadute cambia l'orientamento della tavola. Riporta il fondo
+// della piastra nel sistema della tavola con le trasformazioni di folla.
+if (!base) {
+  const mosse=sarto.mosse(true,false)
+  const cadute=[4,5,6,7,8,9,...mosse.slice(-5).map((_,i)=>mosse.length-5+i)]
+  for (const id of taglie) {
+    const F=FORME_TAVOLA[officina.CORPI[id].zaino?'direzionale':'ognidove']
+    for (const k of cadute) {
+      const J=sarto.giunti(mosse[k]), T=J.tavola
+      for (const f of J.piedi) for (const lod of [0,1,2]) {
+        const piastra=attaccoMorbido(F,lod,0,0,.037).slice(0,5)
+        const punti=piastra.flatMap(([q])=>q.map(([x,y,z])=>
+          new Vector3(x,y-sarto.SUOLA,z+.03).applyQuaternion(f.q).add(f.p)
+            .sub(T.p).applyQuaternion(T.q.clone().invert())))
+        const quote=punti.map(v=>v.y)
+        assert(Math.abs(Math.max(...quote)-.037)<1e-6)
+        assert(Math.abs(Math.min(...quote)-F.alto)<1e-6)
+        assert(punti.some(v=>Math.abs(v.z)<.30 && Math.abs(v.x)<.12 && Math.abs(v.y-F.alto)<1e-6))
+      }
+    }
+  }
+  console.log('Cadute verificate',cadute)
+}
+for (const id of taglie) for (const l of process.argv.includes('--rapida') ? [2] : [0,1,2]) {
   const g=modella('fermo',id,l)
   // Lo zero abilita il calcolo delle distanze nella prova esistente.
   // La geometria, già generata da modella, resta quella del livello l.
   const prima=id===8 ? [5624,2022,784] : [6398,2246,808]
-  assert.equal(g.index.count/3,prima[l]+(base ? 0 : [0,64,32][l]))
-  const m=misura(g,1,l===1 ? 0 : l)
+  assert.equal(g.index.count/3,prima[l]+(base ? 0 : [0,64,124][l]))
+  const m=misura(g,1,base ? l : 0)
+  if (!base) {
+    for (const peso of [.25,.5,.75,.9,.96]) assert.equal(misura(g,peso,l).attacchi,0)
+    // Battistrada reale nel riferimento locale dell'attacco in allaccio.
+    const J=sarto.giunti(sarto.mosse(true,true)[FERMO.allaccia])
+    for (const f of J.piedi) {
+      const inv=f.q.clone().invert()
+      let minimo=Infinity
+      g.userData.zone.forEach((zona,i)=>{
+        if ((zona>>6)!==sarto.PARTE.scarpa) return
+        const v=new Vector3().fromBufferAttribute(g.attributes.position,i)
+          .add(new Vector3().fromBufferAttribute(g.morphAttributes.position[FERMO.allaccia-1],i))
+          .sub(f.p).applyQuaternion(inv).add(new Vector3(0,sarto.SUOLA,-.03))
+        if (Math.abs(v.x)<.065 && Math.abs(v.z)<.132) minimo=Math.min(minimo,v.y)
+      })
+      assert(Math.abs(minimo-.037)<1e-6,[id,l,minimo].join('/'))
+    }
+  }
   assert.equal(m.attacchi,0)
   assert(Math.abs(m.tavola)<5)
-  if (l===0 || (l===1 && !base)) assert(m.contatti.length===2 && m.contatti.every(x=>x<4))
+  if (l===0 || !base) assert(m.contatti.length===2 && m.contatti.every(x=>x<4))
   console.log(id,l,g.index.count/3,m.contatti)
   g.dispose()
 }
