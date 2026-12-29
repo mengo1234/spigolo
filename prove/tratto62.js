@@ -6,11 +6,14 @@ export function tratto62(s, prima) {
   let lista = scene.get(s)
   if (!lista && !prima) return
   if (!lista) {
-    lista = [[s.finitura,'mFine'],[s.nitida,'mFilo'],[s.nitida,'mFiloRete']].map(([o,k])=>{
+    lista = [[s.finitura,'mFine'],[s.nitida,'mFilo'],[s.nitida,'mFiloRete'],[s.nitida,'mTempo']].map(([o,k])=>{
       const b = o[k]
-      if (!b.fragmentShader.includes(',uTratto;')) throw Error('Filtro senza uTratto')
+      const [da,aZero] = k === 'mTempo'
+        ? ['uniform vec4 uFiltro;', 'const vec4 uFiltro=vec4(.5,0.,0.,0.);']
+        : [',uTratto;', '; const float uTratto=0.;']
+      if (!b.fragmentShader.includes(da)) throw Error('Filtro inatteso ' + k)
       const a = new b.constructor()
-      a.fragmentShader = b.fragmentShader.replace(',uTratto;', '; const float uTratto=0.;')
+      a.fragmentShader = b.fragmentShader.replace(da,aZero)
       a.vertexShader = b.vertexShader
       a.uniforms = b.uniforms
       a.defines = { ...b.defines }
