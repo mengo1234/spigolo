@@ -161,3 +161,10 @@ Fabio ha visto le prime (su main con `b4cd298e`): i sorrisi fanno paura. Causa: 
 - `capelli-vicini` e `ciocche-dialoghi` falliscono già su main `e419c40e`, agli stessi punti.
 - **Unito `claude/spigolo-figure` (`c99baa86`)**: questo ramo entra su main solo dopo quello. In `deforma()` il viso di chi ha i tratti lo fa `visi.js` (campo `forma.tratti`); `forma.viso` resta il numero dei corpi (quanto il viso è di donna, 0,35 per le bambine). `testaModello()` serve anche ad attaccatura e capelli dipinti. Il volume dei capelli lo dà `gonfia()`, al posto di `chiomaPiena()`.
 - `figure-cappelli`, `figure-misure` (600 minori senza forme da adulto), `figure-giunture`, `figure-lontane`, `facce-gente`, `chioma-lunga`, `volto-vivo`, `protetti-urti` passano. `capelli-berretti` falliva (9 invece di 7) anche su `c99baa86` da solo: ora anche la testa porta il segno `lana`, per schiacciare l'orecchio, e la prova la contava fra i capelli. Corretta la prova.
+
+## Fabio: i personaggi non sono tripla A, principali e gente (29/12). Proposta, aspetta il suo sì
+**Limite trovato:** principali e gente nascono da due sole teste da uomo Rocketbox (circa 10.000 triangoli) con foto di pelle da 1024 punti che contiene anche occhi, denti e collo. Scolpirle ancora non basta.
+**Da scaricare (niente è stato scaricato):**
+- Google GNM Head 4.0, `gnm_head.npz`, 53,8 MB, huggingface.co/google/gnm-v4, Apache 2.0; i due campionatori in github.com/google/GNM (`identity_decoder_model.npz` 1,2 MB, `expression_decoder_model.npz` 1,5 MB). Forme da scansioni di persone, occhi, denti, gengive e lingua veri. Senza foto di pelle.
+- Pelli dei Microsoft Rocketbox, github.com/microsoft/Microsoft-Rocketbox, MIT (la licenza che usiamo già): 2048 punti, colore, rilievo e rughe, circa 38 MB a persona.
+**Scartati:** MetaHuman (vuole Unreal, licenza ufficiale non leggibile da qui), scansioni Ten24 (non commerciali), Digital Reality Lab e Human Scan Repository (i file non si possono ridistribuire, e in un gioco nel browser si scaricano).
