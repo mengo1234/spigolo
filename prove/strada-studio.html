@@ -2,6 +2,7 @@
 // Quaranta metri di strada da soli, con la luce fissa dello studio: argine, asfalto, un'auto e due persone. Vedi prove/strada-studio.mjs
 import * as THREE from 'three'
 import '/src/scena.js' // porta nei materiali la luce e i toni del gioco
+import { LUCE } from '/src/luce.js'
 import { strade, materialiStrade, Tela } from '/src/strade.js'
 import { Grumi } from '/src/ciglio.js'
 import { luceStudio } from '/prove/luce-studio.js'
@@ -18,7 +19,10 @@ Z.A.insu(); const vie = materialiStrade(), via = Z.A.maglia(vie.via), muro = Z.W
 const grumi = new Grumi(scena, vie.via); for (const [a, b] of cigli) grumi.passo(a, b); for (let i = 0; i < 60; i++) grumi.aggiorna(0, 0)
 { const g = new THREE.PlaneGeometry(120, 90, 240, 60).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, suolo(x - 0.5 * Math.sin((39 - z) / 3 * 0.25), z) - 0.05) } g.computeVertexNormals(); const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xe9eef6, roughness: 0.9 })); o.receiveShadow = true; scena.add(o) }
 for (const [x, y, z] of pali) { const o = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.8, 10).translate(0, 0.9, 0), new THREE.MeshStandardMaterial({ color: 0xd9601f, roughness: 0.6 })); o.position.set(x, y, z); o.castShadow = true; scena.add(o) }
-window.ST = { THREE, r, scena, c, A, grumi, via, largo, muto: null,
+/** Quanta luce c'è nell'ultima foto (0-255) e, se è nera, che cosa dice la scheda. */
+const luceFoto = () => { const k = document.createElement('canvas'); k.width = 32; k.height = 20; const g = k.getContext('2d'); g.drawImage(r.domElement, 0, 0, 32, 20); const D = g.getImageData(0, 0, 32, 20).data; let s = 0; for (let i = 0; i < D.length; i += 4) s += D[i] + D[i + 1] + D[i + 2]; return s / (D.length / 4 * 3) }
+const stato = () => { const g = r.getContext(), num = (o) => { const v = o?.value ?? o; return v?.toArray ? v.toArray().join() : typeof v === 'number' ? v : undefined }; return JSON.stringify({ luce: +luceFoto().toFixed(1), persa: g.isContextLost(), errore: g.getError(), camera: c.position.toArray(), giro: c.quaternion.toArray(), espo: r.toneMappingExposure, triangoli: r.info.render.triangles, trame: r.info.memory.textures, LUCE: Object.fromEntries(Object.entries(LUCE).map(([k, v]) => [k, num(v)]).filter(([, v]) => v !== undefined)) }) }
+window.ST = { luceFoto, stato, THREE, r, scena, c, A, grumi, via, largo, muto: null,
   vedi(da, a, fov = 42) { const s = A.sole.shadow.camera, d = Math.max(4, Math.min(26, Math.hypot(da[0] - a[0], da[2] - a[2]) * 1.6)); Object.assign(s, { left: -d, right: d, top: d, bottom: -d }); s.updateProjectionMatrix(); A.sole.target.position.set(...a); A.sole.position.set(...a).add(new THREE.Vector3(-0.56, 0.47, 0.68).normalize().multiplyScalar(80)); A.sole.target.updateMatrixWorld(); c.fov = fov; c.updateProjectionMatrix(); c.position.set(...da); c.lookAt(...a); A.volta.position.copy(c.position); r.render(scena, c); return r.info.render.triangles } }
 // Il furto vero sulla strada vera: auto, chi guida tirato giù, chi ruba. ST.furto('strattone', 1, 0.6) poi ST.fino(secondi)
 if (Q.get('furto')) {
