@@ -61,3 +61,5 @@ export function quotaPark(x, z) {
 }
 /** Vero dentro il villaggio e il suo campo: qui niente alberi, massi, animali o gente di passaggio. */
 export const nelVillaggio = (x, z, m = 0) => Math.hypot((x - CENTRO.x) / 1.05, (z - CENTRO.z) / 0.62) < 100 + m && z > 1240
+/** La quota del pavimento di una capanna: sopra il punto più alto del terreno che ha sotto. `alt(x, z)` è quella della neve. Il carro sta sulle ruote. */
+export const pavimento = (c, alt) => Math.max(...[-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => { const p = nelMondo(c, a * c.w / 2, b * c.d / 2); return alt(p.x, p.z) }))) + (c.id === 'carro' ? 0.52 : 0.12)
