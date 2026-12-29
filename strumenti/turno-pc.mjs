@@ -17,7 +17,7 @@ for (;;) {
   const p = mio ? null : padrone(); let perche = mio ? `memoria libera ${(freemem() / 2 ** 30).toFixed(1)} GB, ne servono ${SERVE / 2 ** 30}` : `lo sta usando ${p?.chi ?? '?'}`
   if (p && !vivo(p.pid)) { const via = `${T}-vecchio-${process.pid}`; try { renameSync(T, via); rmSync(via, { recursive: true, force: true }) } catch {} continue } // chi l'aveva è morto senza lasciarlo
   lascia(); if (Date.now() > fine) { console.error('Turno non arrivato:', perche); process.exit(75) }
-  if (Date.now() - detto > 60e3) { detto = Date.now(); console.log('Aspetto il turno:', perche) } await dorme(3 + Math.random() * 3)
+  if (Date.now() - detto > 60e3) { detto = Date.now(); console.log('Aspetto il turno:', perche) } await dorme(process.env.PRIMA ? .15 : 3 + Math.random() * 3) // PRIMA=1: la prova che serve per pubblicare, solo la regia
 }
 const f = spawn(comando[0], comando.slice(1), { stdio: 'inherit' }), ferma = () => { if (f.exitCode === null) { if (process.platform === 'win32') try { execFileSync('taskkill', ['/PID', String(f.pid), '/T', '/F'], { stdio: 'ignore' }) } catch {} else f.kill() } }
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { ferma(); process.exit(130) })
