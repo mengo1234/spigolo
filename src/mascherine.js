@@ -29,9 +29,9 @@ export function pelleMaglia(m, gruppo, sopra = m.parent) {
   for (let i = 0; i < P.count; i++) v.fromBufferAttribute(P, i).applyMatrix4(M).toArray(p, i * 3)
   return pelle(p, g.index?.array ?? Uint32Array.from({ length: P.count }, (_, i) => i), { na: 240, nv: 64, v0: -0.11, v1: 0.05 })
 }
-/** La mascherina di chi gioca o parla (src/sciatore.js), sulla faccia che ha adesso. */
-export function calzaSciatore(s) {
-  const o = s.capo?.[1]; if (!o?.userData.impronta?.punto || !s.atleta) return; let m = null; s.atleta.gruppo.traverse((q) => { if (q.isSkinnedMesh && q.material.name === 'testa') m = q }); if (m) calza(o, pelleMaglia(m, s.testa))
+/** La mascherina di chi gioca o parla (src/sciatore.js), sulla faccia che ha adesso. nuova: la maglia della pelle, se la testa è un'altra (testa-nuova.js, maglia 'pelle'). */
+export function calzaSciatore(s, nuova = null) {
+  const o = s.capo?.[1]; if (!o?.userData.impronta?.punto || !s.atleta) return; let m = nuova; if (!m) s.atleta.gruppo.traverse((q) => { if (q.isSkinnedMesh && q.material.name === 'testa') m = q }); if (m) calza(o, pelleMaglia(m, s.testa))
 }
 /** Per i corpi della gente con le maglie loro. capo: misuraCapo(). */
 export const calzaGente = (G, spec, capo) => { for (const o of G.children) if (o.userData.impronta?.punto) calza(o, pelleDi(spec.forma, testaDi(spec), capo)); return G }
