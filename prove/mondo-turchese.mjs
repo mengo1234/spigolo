@@ -197,7 +197,7 @@ async function prepara({ id, panni }) {
   }
   // Vista ortogonale alla direzione di discesa, sullo stesso identico
   // fotogramma. Non avanzare né la simulazione né i pesi della posa.
-  window.profilo = (vista, verso, modo) => {
+  window.profilo = (vista, verso, modo, taglio = false) => {
     const originale = c.position.clone(), rotazione = c.quaternion.clone()
     const mira = originale.clone().fromArray(vista,3)
     const delta = originale.clone().sub(mira)
@@ -209,8 +209,10 @@ async function prepara({ id, panni }) {
       dopo.apply(this,args)
     }
     try {
-      mira.y -= .16
-      c.position.set(verso*delta.z,0,-verso*delta.x).setLength(2).add(mira)
+      mira.y -= taglio ? .39 : .16
+      if (verso) c.position.set(verso*delta.z,0,-verso*delta.x)
+      else c.position.copy(delta)
+      c.position.setLength(taglio ? 1.36 : 2).add(mira)
       c.lookAt(mira)
       c.updateMatrixWorld()
       sc.ritrae()
@@ -291,6 +293,19 @@ async function foto(versione) {
       }
       for (const passo of moto) {
         const jpg = await scatta(12,passo,4,passo.f === 0)
+        // Una vista posteriore e una laterale della stessa flessione.
+        // Conserva anche la foto a figura intera per il confronto precedente.
+        if ([45,90,135].includes(passo.f)) for (const lato of [0,passo.f===135 ? -1 : 1]) {
+          const { binario, jpeg } = await p.evaluate((...args) => window.profilo(...args),viste.at(-1),lato,modo,true)
+          const nome = base+'-taglio-'+(lato?'lato':'retro')+'-'+passo.f
+          assert(binario.every(Number.isFinite))
+          assert(Math.abs(Math.hypot(...binario.slice(3).map((v,i)=>v-binario[i]))-1.36)<1e-6)
+          if (prima) assert.deepEqual(binario,JSON.parse(readFileSync(out+'prima'+nome+'.json','utf8')))
+          const foto = Buffer.from(jpeg,'base64')
+          assert(foto.length>2000 && foto.readUInt16BE()===0xffd8)
+          writeFileSync(out+versione+nome+'.json',JSON.stringify(binario))
+          writeFileSync(out+versione+nome+'.jpg',foto)
+        }
         if (passo.f === 45 || passo.f === 135) {
           const verso = passo.f === 45 ? 1 : -1
           const { binario, jpeg } = await p.evaluate((...args) => window.profilo(...args),viste.at(-1),verso,modo)
