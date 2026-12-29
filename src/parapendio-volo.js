@@ -11,7 +11,7 @@ const verso = (a) => atan2(sin(a), cos(a))
 export class Volo {
   /** suolo(x, z): la neve. aria: AriaDiVolo (o niente: aria ferma). sci: scivola invece di correre. */
   constructor({ suolo, aria = null, sci = true, caso = Math.random }) { Object.assign(this, { suolo, aria, sci, caso }); this.eventi = []; this.w = [0, 0, 0]; this.azzera() }
-  azzera() { Object.assign(this, { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rotta: 0, rollio: 0, vr: 0, freno: 0, peso: 0, spinta: 0, fase: 'stesa', stato: 'bene', t: 0, ts: 0, su: 0, becco: 0, vb: 0, pendolo: 0, vp: 0, carico: 1, va: 0, troppo: 0, chiusa: 0, lato: 1, guasto: 0, alto: 0, h: 0, sale: 0, massimo: 0, durata: 0, strada: 0, daTerra: 0 }); this.eventi.length = 0 }
+  azzera() { Object.assign(this, { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rotta: 0, rollio: 0, vr: 0, freno: 0, peso: 0, spinta: 0, fase: 'stesa', stato: 'bene', t: 0, ts: 0, su: 0, becco: 0, vb: 0, pendolo: 0, vp: 0, carico: 1, va: 0, troppo: 0, posa: false, chiusa: 0, lato: 1, guasto: 0, alto: 0, h: 0, sale: 0, massimo: 0, durata: 0, strada: 0, daTerra: 0 }); this.eventi.length = 0 }
   metti(x, z, rotta, v = 0) { this.azzera(); this.x = x; this.z = z; this.y = this.suolo(x, z); this.rotta = rotta; this.vx = sin(rotta) * v; this.vz = -cos(rotta) * v; return this }
   dici(tipo, q = {}) { this.eventi.push({ tipo, ...q }) }
   pende() { const e = 1.4, s = this.suolo, y = s(this.x, this.z); return [(s(this.x + e, this.z) - s(this.x - e, this.z)) / (2 * e), (s(this.x, this.z + e) - s(this.x, this.z - e)) / (2 * e), y] }
@@ -39,9 +39,10 @@ export class Volo {
     // quanto porta: freni giù piega il bordo di dietro, la pedalina abbassa il muso
     let cl = VELA.cl * (1 - 0.34 * this.spinta) + VELA.clFreno * b ** 1.15; const vMin = sqrt(2 * VELA.massa * g / (VELA.densa * VELA.ala * VELA.clMax))
     if (this.stato === 'bene' || this.stato === 'chiusa') { // troppo piano: la vela cede e cade all'indietro
-      const cede = b > VELA.freno ? 1 : b > 0.72 && V < vMin * 0.93 ? 0.9 : -1.6; this.troppo = limita(this.troppo + cede * dt, 0, 2.2); if (this.troppo > VELA.regge + (this.h < 7 ? 9 : 0) && !terra) { this.stato = 'stallo'; this.ts = 0; this.troppo = 0; this.dici('stallo', { h: this.h }) } // sotto i sette metri chi tiene i freni a fondo si siede sulla neve, non precipita
+      const cede = b > VELA.freno ? 1 : b > 0.72 && V < vMin * 0.93 ? 0.9 : -1.6; if (b < 0.6 || this.h > 40) this.posa = false; else if (this.h < 7) this.posa = true; this.troppo = limita(this.troppo + cede * dt, 0, this.posa ? 4 : 2.2); if (this.troppo > VELA.regge && !this.posa && !terra) { this.stato = 'stallo'; this.ts = 0; this.troppo = 0; this.dici('stallo', { h: this.h }) } // chi frena a fondo da meno di sette metri si sta posando: non precipita, anche se il pendio gli scende sotto
     }
     let cd = VELA.cd + VELA.cdLift * cl * cl + 0.035 * b ** 3 + 0.012 * this.spinta
+    if (this.posa && !terra) { const k = liscio(VELA.regge, 3, this.troppo); cl *= 1 - 0.12 * k; cd += 0.34 * k } // tenuta a lungo, la vela scende dritta come un paracadute
     this.ts += dt
     if (this.stato === 'stallo') { cl = 0.34; cd = 1.0; this.vb += (-0.75 - this.becco) * 22 * dt; if (b < 0.35 && this.ts > 0.35) { this.stato = 'riprende'; this.ts = 0; this.vb += 2.6; this.dici('riprende') } }
     else if (this.stato === 'riprende') { const k = liscio(0.15, 1.5, this.ts); cl = 0.22 + (cl - 0.22) * k; cd = 0.35 + (cd - 0.35) * liscio(0, 0.8, this.ts); if (this.ts > 1.6) { this.stato = 'bene'; this.dici('ripresa', { h: this.h }) } }
