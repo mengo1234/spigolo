@@ -26,6 +26,11 @@ const CHI = [
 ]
 
 import { uscita } from './rinforzi.js'
+import { SCI, sciDa } from './sci-in-spalla.js'
+/** Il punto del gesto di sci-spalla.js in cui gli sci sono dritti e ancora uniti, con tutt'e due le mani sopra. */
+const DRITTI = 0.27
+/** Da `o` al punto più vicino degli sci di p: [dx, dz, quanto]. In spalla sporgono avanti, dritti stanno mezzo metro davanti al petto. */
+const punta = (p, o) => { const c = p.corpo, s = Math.sin(c.giro), k = Math.cos(c.giro), dx = o.x - c.x, dz = o.z - c.z, su = p.m.alti > 0.5, av = su ? 0.47 : Math.max(SCI.z0, Math.min(SCI.z1, dx * s + dz * k)), la = su ? 0 : SCI.x, x = c.x + s * av + k * la, z = c.z + k * av - s * la; return [x - o.x, z - o.z, Math.hypot(x - o.x, z - o.z)] }
 const FERMI = ['fila', 'scala', 'spala', 'scopa', 'posaCassa', 'prendePane', 'mettiLavagna', 'togliLavagna', 'sale']
 const SENZA = { nota: () => false, recita() {} } // le prove della prossimità montano la gente senza giornata
 /** Quanto si può già camminare verso (dx, dz): prima ci si gira, poi si va. */
@@ -104,7 +109,7 @@ export class GentePaese {
     if (!m.entrato) { m.entrato = m.attende = true; return this.sparisce(p) } // ventidue persone vestite nello stesso fotogramma si sentono: entrano una alla volta
     if (d.capo === undefined && m.piano && this.sgombera(p,dt)) {
       d.x=c.x; d.z=c.z; d.y=c.y; d.giro=c.giro
-      if (d.sci) this.sci(p,eng)
+      if (d.sci) this.sci(p, eng, dt)
       return
     }
     if (d.capo !== undefined) m.storia ? this.giornata.recita(p, dt) : this.segue(p, dt)
@@ -117,13 +122,15 @@ export class GentePaese {
     if (p.rif.stato === 'festa') this.discosta(p, dt)
     if (d.cose.length && !d.sci) { if (p.rif.stato === 'festa' && !(m.piano && DA_SE.includes(m.piano[m.n]?.k) && !(m.occhi?.ora > 0))) porta(p, eng, dt); riponi(p, eng) }
     if (p.rif.stato === 'festa') { d.x = c.x; d.z = c.z; d.y = c.y; d.giro = c.giro } // dopo uno spavento torna dov'era
-    if (d.sci) this.sci(p, eng)
+    if (d.sci) this.sci(p, eng, dt)
   }
   /** Nessuno dentro un altro: chi è troppo vicino fa mezzo passo di lato. Attorno a una storia si lascia più largo. Chi lavora, chi è in fila e chi è in una storia tiene il suo posto. */
   discosta(p, dt) {
     const c = p.corpo, m = p.m, L = p.gruppo.gente, io = L.indexOf(p), k = m.piano?.[m.n]?.k; m.spinto = Math.max(0, (m.spinto ?? 0) - dt); if (m.storia || FERMI.includes(k) || c.cade || c.leva) return; let X = 0, Z = 0
     for (const q of L) {
-      if (q === p || q.rif.stato !== 'festa' || Math.abs(q.corpo.x - c.x) > 1.5) continue; const dx = c.x - q.corpo.x, dz = c.z - q.corpo.z, d = Math.hypot(dx, dz); if (d > 1.5 || Math.abs(q.corpo.y - c.y) > 1.2) continue
+      if (q === p || q.rif.stato !== 'festa' || Math.abs(q.corpo.x - c.x) > 2) continue; const dx = c.x - q.corpo.x, dz = c.z - q.corpo.z, d = Math.hypot(dx, dz); if (d > 2 || Math.abs(q.corpo.y - c.y) > 1.2) continue
+      if (p.d.sci) { const [u, v, l] = punta(p, q.corpo); if (l < 0.48) { const w = Math.min(1, (0.48 - l) * 3.2) / (l || 1); X += u * w; Z += v * w } }
+      if (q.d.sci) { const [u, v, l] = punta(q, c); if (l < 0.48) { const w = Math.min(1, (0.48 - l) * 3.2) / (l || 1); X -= u * w; Z -= v * w } }
       const mio = q.d.capo === io || p.d.capo === L.indexOf(q), R = q.m.storia ? (mio || p.d.capo !== undefined && L[p.d.capo].m.storia ? 0.95 : 1.4) : 0.6 + (mio ? 0 : (p.d.sci ? 0.08 : 0) + (q.d.sci ? 0.08 : 0)); if (d >= R) continue
       const a = d > 0.02 ? Math.atan2(dx, dz) : p.seme * 2.4, v = Math.min(1, (R - d) * 3.2); X += Math.sin(a) * v; Z += Math.cos(a) * v
     }
@@ -267,11 +274,21 @@ export class GentePaese {
     else { c.vx = c.vz = 0; c.giro += gira(Math.atan2(o.x - c.x, o.z - c.z) - c.giro) * Math.min(1, dt * 3); AZIONI[q.m.piano?.[q.m.n]?.fa === 'parla' ? 'parla' : 'sta'](c, p.t, (m.posa ??= { mani: ['tasche', undefined][p.seme % 2], bicchiere: -1 })) }
     const y = c.suolo(c.x, c.z); c.y += Math.max(-3 * dt, Math.min(3 * dt, y - c.y))
   }
+  /** Con qualcuno vicino alle punte, adesso o fra un attimo, gli sci non restano sulla spalla: si alzano dritti davanti a sé, a due mani, e tornano su quando c'è posto. Torna 0 (in spalla) .. 1 (dritti). */
+  dritti(p, dt) {
+    const c = p.corpo, m = p.m; let l = 9
+    for (const q of p.gruppo.gente) {
+      const o = q.corpo; if (q === p || q.rif.stato !== 'festa' || Math.abs(o.x - c.x) > 4 || Math.abs(o.z - c.z) > 4 || Math.abs(o.y - c.y) > 2) continue
+      for (const t of [0, 0.5, 1, 1.5]) l = Math.min(l, sciDa(c, c.giro, o.x + (o.vx - c.vx) * t, o.z + (o.vz - c.vz) * t) - t * 0.1)
+    }
+    if (l < 0.62) m.stretti = 1.6; else if (l > 0.85) m.stretti = Math.max(0, (m.stretti ?? 0) - dt)
+    const v = m.stretti > 0 ? 1 : -1, d = c.nuovo || m.alti === undefined ? 1 : dt / 0.85; return m.alti = Math.max(0, Math.min(1, (m.alti ?? 0) + v * d))
+  }
   /** Gli sci sulla spalla destra, come chi sale sul tetto in follie.js ma senza mai posarli. */
-  sci(p, eng) {
+  sci(p, eng, dt) {
     const c = p.corpo, m = p.m, H = p.cose.filter((q) => q.tipo === 'scio').map((q) => q.h); if (H.length < 2) return; c.mano(1, -0.25, 1.32, 0.34); c.palmo(1, 0.3, 0.4, 0.7, 0.6, -0.7, 0); c.dita(1, 0.8, 0.5); c.gomito(1, -0.7, -1, -0.1)
-    m.sci = 'spalla'; if (p.dist > eng.Q.cose * 2.4) return; const coppia = (m.sciTetto ??= [{ dx: 0, dy: 0, dz: 0 }, { dx: 0, dy: 0, dz: 0 }]), guanti = (m.guantiSci ??= p.spec?.capi.some((k) => k.n === 'guanti') ?? true), Q = SPALLA
+    const alti = this.dritti(p, dt), u = alti * DRITTI; m.sci = alti < 0.5 ? 'spalla' : 'dritti'; if (p.dist > eng.Q.cose * 2.4) return; const coppia = (m.sciTetto ??= [{ dx: 0, dy: 0, dz: 0 }, { dx: 0, dy: 0, dz: 0 }]), guanti = (m.guantiSci ??= p.spec?.capi.some((k) => k.n === 'guanti') ?? true), Q = SPALLA
     if (c.nuovo) { Q.x = c.x - 0.2 * c.k * Math.cos(c.giro); Q.y = c.y + 1.4 * c.k; Q.z = c.z + 0.2 * c.k * Math.sin(c.giro) } else { c.posa.punto(Q, 'R_UpperArm'); const a = c.giro - c.posa.giro, dx = Q.x - c.posa.x, dz = Q.z - c.posa.z; Q.x = c.x + dx * Math.cos(a) + dz * Math.sin(a); Q.z = c.z - dx * Math.sin(a) + dz * Math.cos(a); Q.y += c.y - c.posa.y }
-    const limite = eng.Q.casco; for (const i of [0, 1]) { const h = H[i], q = mettiSci(c, i, Q, c.piedi[i], 0, 0, coppia[i]); q.h = h; afferraSci(c, i, q, 0, B, guanti); if (limite > 0 && h.v.inAttesa && p.dist < limite + 8) h.v.pronta ??= eng.cose.preparaVicino(h.v); q.lontano = limite <= 0 || p.dist > limite * (h.banda ? 1 : 1.15) }
+    const limite = eng.Q.casco; for (const i of [0, 1]) { const h = H[i], q = mettiSci(c, i, Q, c.piedi[i], 0, u, coppia[i]); q.h = h; afferraSci(c, i, q, u, B, guanti); if (limite > 0 && h.v.inAttesa && p.dist < limite + 8) h.v.pronta ??= eng.cose.preparaVicino(h.v); q.lontano = limite <= 0 || p.dist > limite * (h.banda ? 1 : 1.15) }
   }
 }
