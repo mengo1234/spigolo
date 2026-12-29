@@ -31,9 +31,9 @@ export class Fascia {
     if (v && dv < 0.5) { v.r = Math.min(v.max, Math.sqrt(v.r * v.r + 0.22 * r * r)); this.scrivi(v); for (const o of v.vic) this.scrivi(o); this.strada += 0.012 } // si insiste nello stesso punto: si allarga e cola di più
     else {
       let ux = n[2], uz = -n[0]; const l = Math.hypot(ux, uz); const u = su ? [1, 0, 0] : [ux / l, 0, uz / l], w = [u[1] * n[2] - u[2] * n[1], u[2] * n[0] - u[0] * n[2], u[0] * n[1] - u[1] * n[0]]; if (!su && w[1] > 0) for (let i = 0; i < 3; i++) w[i] = -w[i]
-      q = this.nuovo({ p, n, u, v: w, c, r, max: r * 1.45, nata: t, E: C.F.E, F: C.F.E ? null : M.zona.F.filter((f) => !f.E) }, L, r * 1.45 * 1.05, FASCIA, false, 0)
+      q = this.nuovo({ p, n, u, v: w, c, r, max: r * 1.32, nata: t, E: C.F.E, F: C.F.E ? null : M.zona.F.filter((f) => !f.E) }, L, r * 1.32 * 0.95, FASCIA, false, 0)
     }
-    if (!su && this.strada > this.poi) { this.strada = 0; this.poi = fra(0.10, 0.42); const lunga = 0.05 + 0.40 * Math.random() ** 2.4, fine = fra(0.0065, 0.0125), dopo = fra(0.25, 1.3); this.nuovo({ ...q, goccia: [lunga, fine, t + dopo, fra(1.2, 6)], seme: fra(0, 6.28) }, [q, ...q.vic].filter((o) => !o.goccia), 0.1, GOCCIA, true, dopo) }
+    if (!su && this.strada > this.poi) { this.strada = 0; this.poi = fra(0.10, 0.42); const lunga = 0.05 + 0.40 * Math.random() ** 2.4, fine = fra(0.0065, 0.0125), dopo = fra(0.25, 1.3); this.nuovo({ ...q, goccia: [lunga, fine, t + dopo, fra(1.2, 6)], seme: fra(0, 6.28) }, [q, ...q.vic].filter((o) => !o.goccia), 0.0905, GOCCIA, true, dopo) }
   }
   nuovo(o, vicini, R, segno, cola, dopo) {
     const M = this.muri, i = this.i, era = this.R[i]; this.i = (i + 1) % RIGHE; if (era) { for (const q of era.vic) q.vic.delete(era); M.togli(era.Q); M.L = M.L.filter((q) => q !== era.Q); const k = M.attese.indexOf(era.Q); if (k >= 0) M.attese.splice(k, 1) }
