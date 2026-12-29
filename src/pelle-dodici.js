@@ -53,6 +53,14 @@ export const VERTICE = { testa: 'attribute vec4 segni; varying vec4 vS;', corpo:
   if (segni.y > .02) { vec3 s_ = vec3(directionalShadowMatrix[0][0].z, directionalShadowMatrix[0][1].z, directionalShadowMatrix[0][2].z); worldPosition.xyz -= normalize(s_ + 1e-7) * segni.y * .012; }
 #endif
 #include <shadowmap_vertex>` }
+/** Come la pelle risponde a ogni luce diretta (il corpo di RE_Direct): la luce entra e il rosso gira oltre il bordo dell'ombra, poi due riflessi. Vuole `vNg`, la normale della forma senza rilievo. */
+export const RISPOSTA = `
+      float g = dot(normalize(vNg), directLight.direction), n = dot(geometryNormal, directLight.direction);
+      // la luce entra nella pelle: il rosso gira oltre il bordo dell'ombra, il blu no
+      vec3 w = vec3(.17, .075, .05), a = vec3(mix(n, g, .75), mix(n, g, .35), mix(n, g, .15)), d = clamp((a + w) / ((1. + w) * (1. + w)), 0., 1.);
+      reflectedLight.directDiffuse += d * directLight.color * BRDF_Lambert(material.diffuseColor);
+      float N = saturate(n); if (N > 0.) { PhysicalMaterial q = material; q.roughness = min(1., material.roughness * 1.2); vec3 s1 = BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, q); q.roughness = material.roughness * .68; s1 = mix(s1, BRDF_GGX(directLight.direction, geometryViewDir, geometryNormal, q), .28); reflectedLight.directSpecular += N * directLight.color * s1; }`
+/** Chi usa questi pezzi deve avere: vU (disegno della pelle), vE (x buio, y barba, z labbro, w dentro la bocca), vNg, rad (0..1 dove la pelle è cute sotto i capelli) e gSole (conSole in luce-pelle.js). */
 export const PEZZI = {
   testa: 'varying vec4 vS; uniform sampler2D uGrana; uniform vec4 uPelle, uPelle2; vec4 gr_ = vec4(.5, .5, 1., .5);',
   /** dopo la foto e la barba: diffuseColor è la pelle */
@@ -69,4 +77,5 @@ export const PEZZI = {
   if (vS.y > .02) { float d_ = dot(normalize(vNg), directionalLights[0].direction); reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * gSole * vec3(1.15, .20, .075) * vS.y * smoothstep(.12, -.45, d_) * .55 * (1. - .8 * rad); }
   #endif
 ` }
-export const numeri = (nome) => { const p = { ...COMUNE, ...PELLI[nome] }; return { uGrana: { value: grana() }, uPelle: { value: new THREE.Vector4(p.freddo, p.orecchie, p.pori, p.macchie) }, uPelle2: { value: new THREE.Vector4(p.lentiggini, p.lucido, 0, 0) } } }
+/** chi: uno dei dodici per nome, oppure i suoi numeri { freddo, orecchie, pori, macchie, lentiggini, lucido }. */
+export const numeri = (chi) => { const p = { ...COMUNE, ...(typeof chi === 'string' ? PELLI[chi] : chi) }; return { uGrana: { value: grana() }, uPelle: { value: new THREE.Vector4(p.freddo, p.orecchie, p.pori, p.macchie) }, uPelle2: { value: new THREE.Vector4(p.lentiggini, p.lucido, 0, 0) } } }
