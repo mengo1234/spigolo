@@ -1,0 +1,47 @@
+// I tratti che distinguono i dodici: piccoli spostamenti del viso, in millimetri, applicati quando la testa nasce. Rudi, Loris, Milo e Kassian escono dalla stessa scansione e si somigliavano.
+// I punti di riferimento (punta del naso, occhi, angoli della bocca) si leggono dalla testa stessa. Pelle, barba, sopracciglia e capelli si spostano insieme, quindi niente si stacca.
+const S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, G = (d, r) => Math.exp(-((d / r) ** 2))
+
+/** Millimetri, tutti facoltativi. mandibola e zigomi: larghezza per lato (+ più larga); mento: [giù, avanti, largo]; naso: { largo, lungo, punta (+ in su), gobba, dorso (largo), ponte }; labbra: [piene, larghe]; guance: + piene, − scavate; fronte: + sporgente; arcata: l'osso sopra gli occhi; occhi: [+ in su, l'angolo di fuori]; storto: il naso piegato da una parte. */
+export const TRATTI = {
+  // Rudi, il maestro: viso lungo e asciutto, naso importante con la gobba, un po' storto, mento lungo
+  rudi: { zigomi: 1.2, mandibola: -2.2, mento: [4.2, 1.6, -1.2], naso: { lungo: 2.0, gobba: 2.2, largo: -.6, punta: -1.2 }, storto: 1.6, guance: -2.8, labbra: [-.6, 0], arcata: 1.4, occhi: [0, -.8] },
+  // Loris, il barista: faccia rotonda e buona, naso corto e largo, labbra piene, guance piene
+  loris: { zigomi: 1.6, mandibola: 3.2, mento: [-3.2, -.6, 1.8], naso: { lungo: -2.2, gobba: -.8, largo: 2.6, punta: 1.6, dorso: .8 }, guance: 3.6, labbra: [1.6, 1.0], arcata: -.6, occhi: [.3, .5] },
+  // Milo, il ragazzo: viso stretto e liscio, naso piccolo e all'insù, mento appuntito, occhi più aperti
+  milo: { zigomi: -.6, mandibola: -4.0, mento: [-.6, -1.0, -2.6], naso: { lungo: -1.6, gobba: -1.4, largo: -1.4, punta: 2.4, dorso: -.8 }, guance: .6, labbra: [.8, -.6], arcata: -1.8, occhi: [.6, 1.0] },
+  // Kassian: grosso e quadrato, arcata pesante, naso largo e dritto, mandibola larga
+  kassian: { zigomi: 2.2, mandibola: 5.2, mento: [1.6, 2.4, 3.4], naso: { lungo: .6, gobba: .6, largo: 2.0, punta: -.8, dorso: 1.6 }, guance: -1.0, labbra: [-1.0, .8], arcata: 2.8, occhi: [-.5, -.6] },
+}
+
+/** I punti di riferimento di una testa, in metri. P: la pelle; base: il centro della testa; centri: gli occhi; labbra(i): quanto un punto è labbro, 0..1. */
+export function punti(P, base, centri, labbra = null) {
+  const n = [0, 0, -9]; let bx = 0, by = base[1] - .075; for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i]) < .004 && P[i + 1] < centri[0][1] - .012 && P[i + 1] > centri[0][1] - .055 && P[i + 2] > n[2]) { n[0] = P[i]; n[1] = P[i + 1]; n[2] = P[i + 2] }
+  const occhioY = (centri[0][1] + centri[1][1]) / 2, occhioX = (Math.abs(centri[0][0]) + Math.abs(centri[1][0])) / 2; by = n[1] - (occhioY - n[1]) * .72; bx = occhioX * .84
+  if (labbra) { let t = 0, w = 0, m = 0; for (let i = 0; i < P.length / 3; i++) { const k = labbra(i); if (k < .5 || P[i * 3 + 2] < n[2] - .045) continue; t += P[i * 3 + 1] * k; w += k; m = Math.max(m, Math.abs(P[i * 3])) } if (w > 5) { by = t / w; bx = m } }
+  return { naso: n, occhioY, occhioX, boccaY: by, boccaX: bx, mentoY: by - .038, z: n[2] }
+}
+/** Sposta i punti di una maglia. Q: punti(); t: una voce di TRATTI; mossa: segna chi si è mosso. */
+export function scolpisci(A, Q, t, mossa = null) {
+  const mm = .001, { naso, occhioY, occhioX, boccaY, boccaX, mentoY, z: Z } = Q, N = t.naso ?? {}, [mg, ma, ml] = t.mento ?? [0, 0, 0], [lp, ll] = t.labbra ?? [0, 0], [ou, ob] = t.occhi ?? [0, 0], fra = occhioY - naso[1]
+  for (let i = 0; i < A.length; i += 3) {
+    const x = A[i], y = A[i + 1], z = A[i + 2], a = Math.abs(x), l = x < 0 ? -1 : 1, lato = S(0, .012, a) * l; if (z < Z - .15 || y < mentoY - .055 || y > occhioY + .075) continue; let dx = 0, dy = 0, dz = 0
+    const avanti = S(Z - .085, Z - .035, z), collo = S(mentoY - .045, mentoY - .012, y) // sotto il mento si torna alla forma di prima
+    // mandibola e zigomi
+    if (t.mandibola) dx += lato * t.mandibola * S(.020, .050, a) * G(y - (boccaY - .012), .030) * S(Z - .125, Z - .085, z) * collo
+    if (t.zigomi) dx += lato * t.zigomi * S(.022, .052, a) * G(y - (naso[1] + .006), .017) * avanti
+    if (t.guance) { const k = G(a - .040, .017) * G(y - (boccaY + .006), .020) * avanti; dx += lato * t.guance * k * .75; dz += t.guance * k * .55 }
+    // il mento
+    { const k = S(boccaY - .010, mentoY + .004, y) * S(Z - .075, Z - .030, z) * collo * (1 - S(.026, .050, a)); dy -= mg * k; dz += ma * k; dx += lato * ml * G(a - .016, .014) * k }
+    // il naso
+    const suN = z > Z - .042 && a < .030; if (suN) {
+      const h = (y - naso[1]) / fra, r = (1 - S(.012, .026, a)) * S(Z - .042, Z - .024, z), ala = G(a - .014, .009) * G(y - naso[1] + .002, .010) * S(Z - .042, Z - .026, z), punta = G(y - naso[1], .010) * r, dorso = S(-.10, .15, h) * (1 - S(.75, 1.05, h)) * r
+      dy -= (N.lungo ?? 0) * r * S(1, .1, h) * S(boccaY + .004, naso[1] - .010, y); dz += (N.gobba ?? 0) * G(h - .55, .26) * r + (N.lungo ?? 0) * .35 * punta; dy += (N.punta ?? 0) * punta; dx += lato * ((N.largo ?? 0) * ala + (N.dorso ?? 0) * dorso * G(a - .007, .006)); dx += (t.storto ?? 0) * r * G(h - .30, .34) }
+    // le labbra
+    { const v = (y - boccaY), k = (1 - S(boccaX * .75, boccaX * 1.15, a)) * S(Z - .040, Z - .024, z); dz += lp * k * G(Math.abs(v) - .006, .006); dy += lp * .45 * k * Math.sign(v) * G(Math.abs(v) - .007, .005) * S(0, .003, Math.abs(v)); dx += lato * ll * G(a - boccaX, .010) * G(v, .009) * avanti }
+    // l'osso sopra gli occhi e l'angolo di fuori: l'occhio resta fermo, si muove solo quello che gli sta intorno
+    if (t.arcata) dz += t.arcata * G(y - (occhioY + .019), .009) * (1 - S(.034, .052, a)) * avanti
+    if (ou || ob) dy += (ou + ob * S(.0, .016, a - occhioX)) * G(y - occhioY - .006, .013) * G(a - occhioX - .010, .014) * avanti * .7
+    if (dx || dy || dz) { A[i] = x + dx * mm; A[i + 1] = y + dy * mm; A[i + 2] = z + dz * mm; if (mossa && Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > .01) mossa[i / 3] = 1 }
+  }
+}
