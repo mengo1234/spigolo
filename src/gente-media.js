@@ -139,8 +139,9 @@ ${LUCE_STOFFA}
 ${GIACCHE}
 `
 const COLORE = /* glsl */`
+  // sul bordo, con l'antialias, i valori interpolati escono dai limiti: senza la stretta qui sotto una potenza di un numero negativo lasciava puntini neri
   { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); bool sue = vCop < -1.5; if (vCop >= 0. ? n > vCop : vTipo > 239. ? sue : n < -(sue ? vCop + 2. : vCop)) discard; } // casco, sci e zaino del corpo vero arrivano di colpo: i miei restano fino a quel momento
-  int strato = int(vTipo / 16. + .01), tipo = int(mod(vTipo + .1, 16.)); vec3 col = pow(vTinta.rgb, vec3(2.2)), gNorm = vec3(.5, .5, 1.); gStoffa = 0.; gVello = 0.; gAlt = 0.; gOcc = 1.; gRuvido = .8; gLente = vec3(0.);
+  int strato = int(vTipo / 16. + .01), tipo = int(mod(vTipo + .1, 16.)); vec4 tin = clamp(vTinta, 0., 1.); vec3 col = pow(tin.rgb, vec3(2.2)), gNorm = vec3(.5, .5, 1.); gStoffa = 0.; gVello = 0.; gAlt = 0.; gOcc = 1.; gRuvido = .8; gLente = vec3(0.);
   float pmm = length(fwidth(vRest)) * 600.;
   if (tipo == 1) { vec4 a = suo(4), b = suo(5), c = suo(6); gRuvido = .8; col = a.rgb; giaccaNeve(col, a.rgb, b.rgb, c.rgb, int(floor(a.w + .5)), b.w > .5, false, max(pmm, 12.), 0., .5, .5, 0.); }
   else if (tipo == 2) { vec4 a = suo(7); float bo; int mo = int(floor(a.w + .5)); if (mo >= 0 && mo < 7) col = taglioCalzone(col, a.rgb, mo, max(.0004, pmm * .0006), bo); float pw = max(fwidth(vRest.y), .001); col = mix(col, vec3(.03, .034, .043), .8 * smoothstep(.262 + pw, .262 - pw, vRest.y)); gStoffa = 1.; gRuvido = .84; gVello = .25; }
@@ -152,7 +153,7 @@ const COLORE = /* glsl */`
   else if (tipo == 8) { gStoffa = 1.; gVello = .25; }
   if (gStoffa > 0. && strato < 6) { gNorm = texture(rilievo, vec3(vUvp, float(strato)), -.6).xyz; float o = clamp(1. - (1. - gNorm.z) * 1.35, 0., 1.); gOcc = tipo == 8 ? 1. : mix(1., o, .75); }
   if (gStoffa > 0.) col = telaVera(col);
-  gOcc *= vTinta.a; col *= mix(1., gOcc, .5); diffuseColor.rgb = col;
+  gOcc *= tin.a; col *= mix(1., gOcc, .5); diffuseColor.rgb = col;
 `
 const LUCE = /* glsl */`
   luceStoffa(reflectedLight, normal, vViewPosition, gStoffa, roughnessFactor, gVello); reflectedLight.indirectDiffuse *= gOcc; reflectedLight.indirectSpecular *= gOcc * gOcc;
