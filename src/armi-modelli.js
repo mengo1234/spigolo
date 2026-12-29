@@ -221,8 +221,8 @@ export function scarica(id, dove = 'armi') {
 /** Un triangolino per ogni materiale delle armi, con gli stessi attributi dei modelli: serve a preparare i programmi prima che un'arma arrivi in mano (armi.js). */
 export const DELLE_ARMI = 'brunito acciaio buio scuro polimero zigrino_n bianco_l ottone rame ebano zigrino noce nero gomma rosso zigrino_f lente lente_r cuoio inciso argento plastica zigrino_b betulla azzurro giallo tessuto vernice bianco_v neve vetro_c quadrante scritte noce_v corda luce_r vernice_c verde vetro_t vernice_l'.split(' ')
 export function provino() {
-  const M = materiali(), g = new THREE.BufferGeometry(), G = new THREE.Group(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(12), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(6), 2)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(12), 4, true)); g.setIndex([0, 1, 2])
-  for (const n of DELLE_ARMI) if (M[n]) { const o = new THREE.Mesh(g, M[n]); o.receiveShadow = o.castShadow = true; G.add(o) } return G
+  const M = materialiArmi(), g = new THREE.BufferGeometry(), G = new THREE.Group(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(12), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(6), 2)); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(12), 4, true)); g.setIndex([0, 1, 2])
+  for (const n of DELLE_ARMI) if (M[n]) { const o = new THREE.Mesh(g, materialeArma(n, 'pompa', [0, 0, 0], g)); o.receiveShadow = o.castShadow = true; G.add(o) } return G
 }
 /** Il gruppo pronto: compare appena il file è arrivato; in `userData` i punti che servono (bocca, calcio, avanti, espelle). */
 export function modello(id, dove = 'armi') {
@@ -294,7 +294,7 @@ export function vampa() {
       else { float x=vU.x*.5+.5, w=mix(.35,1.,sin(3.14159*pow(x,.6))); n=texture2D(uN,vec2(x*.55-uEta*.35+uSeme,vU.y*.16+uSeme*2.)).r; float f=texture2D(uN,vec2(vU.y*.12+uSeme,x*.4)).a; float n2=texture2D(uN,vec2(x*1.3-uEta*.6+uSeme*4.,vU.y*.34+uSeme)).g; i=pow(max(0.,1.-abs(vU.y)/w),1.35)*(1.35-1.25*x)*(.35+.9*n+.55*n2)+(f-.5)*.35*(1.-x); i*=smoothstep(0.,.05,x+.03); }
       i=clamp(i*(1.-uEta*.75),0.,1.4); float a=smoothstep(0.,.80,i); a*=a*.35+.65; if(a<.01) discard; vec3 c=mix(vec3(1.,.50,.17),vec3(1.,.74,.36),smoothstep(.10,.48,i)); c=mix(c,vec3(1.,.95,.82),smoothstep(.38,.92,i)); gl_FragColor=vec4(fuoco(c*(1.+1.1*smoothstep(.5,1.1,i)))*a,a*mix(.45,.95,smoothstep(.1,.7,i))); /* il gas è trasparente e sfuma: niente contorno */ }` })
   const G = new THREE.Mesh(g, m); G.frustumCulled = false; G.renderOrder = 6; let mano = false, visto = -1e9, nato = 0; const nuova = () => { U.uSeme.value = Math.random() }
-  G.userData.accendi = (misura) => { mano = true; G.scale.setScalar(misura); nuova(); U.uEta.value = 0 }; G.userData.passo = (dt) => { mano = true; if (U.uEta.value < 1) U.uEta.value += dt / 0.052 }
+  G.userData.accendi = (misura, lungo = 1) => { mano = true; G.scale.set(misura, misura, misura * lungo); G.rotation.z = Math.random() * 6.28; nuova(); U.uEta.value = 0 }; G.userData.passo = (dt) => { mano = true; if (U.uEta.value < 1) U.uEta.value += dt / 0.052 }
   G.onBeforeRender = () => { if (mano) return; const t = performance.now(); if (t - visto > 120) { nato = t; nuova() } visto = t; U.uEta.value = Math.min(0.9, (t - nato) / 60) }
   G.visible = false; return G
 }
