@@ -39,7 +39,7 @@ export function notizia(tipo, q = {}) {
   if (tipo === 'soccorso') return 'soccorso'
   if (tipo === 'missione') return q.stato === 'fatta' ? 'impresa' : null
   if (tipo === 'sfida') return q.fase === 'fine' && q.esito === 'vinta' ? 'gara' : null
-  if (tipo === 'acqua') return q.che === 'tonfo' ? 'lago' : null
+  if (tipo === 'acqua') return (q.che === 'tonfo' || q.che === 'riemerge') ? 'lago' : null
   return null
 }
 /** Che neve c'è, dalle cose che il cielo già dice. */
@@ -117,8 +117,8 @@ export class Radio {
   }
   banchi(M) { if (this.sale) return this.sale; const Q = M.paese?.quartiere?.lista; if (!Q) return []; return (this.sale = Q.flatMap((q) => (q.case ?? []).filter((c) => c.che === 'biglietteria').map(({ c }) => ({ x: c.x, z: c.z })))) }
   verso(p, d) { const e = this.camera?.matrixWorld?.elements, l = e && Math.hypot(e[0], e[2]); if (!l) return 0; const dx = p.x - d.x, dz = p.z - d.z; return limita((dx * e[0] + dz * e[2]) / l / Math.max(4, Math.hypot(dx, dz)), -0.85, 0.85) }
-  /** 0 pulita, 1 quasi persa: la quota, e il maltempo che ci mette del suo. */
-  disturbo(M, d) { const h = M.grezza?.(d.x, d.z) ?? 1500, { tempo } = this.fuori(); return limita(0.75 * liscio(1850, 2450, h) + (tempo === 'bufera' ? 0.35 : tempo === 'nevicata' ? 0.12 : 0)) }
+  /** 0 pulita, 1 quasi persa: la quota (nei metri del gioco il paese sta a -500 e le cime a +340), e il maltempo che ci mette del suo. */
+  disturbo(M, d) { const h = M.grezza?.(d.x, d.z) ?? 0, { tempo } = this.fuori(); return limita(0.75 * liscio(60, 330, h) + (tempo === 'bufera' ? 0.35 : tempo === 'nevicata' ? 0.12 : 0)) }
 
   // ───────── Il suono
   collega() {

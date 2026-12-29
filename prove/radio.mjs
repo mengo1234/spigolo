@@ -20,7 +20,7 @@ assert.equal(neve('sereno', 14), 'neve-molle'); assert.equal(neve('sereno', 9), 
 { const q = { stelle: 0, yeti: false, gara: false, v: 15, festa: 0 }, a = arrangia(q, 1, 0), b = arrangia(q, 1, 1), c = arrangia({ ...q, stelle: 2 }, 1, 1); assert.ok(a.aria > 0.3 && b.aria === 0 && c.tensione > 0.5); console.log('ok  Con la radio accesa la colonna tace, in caccia resta') }
 
 /** Un mondo finto e l'apparecchio che si vuole. */
-function scena({ mezzo = 'auto', quota = 1400, meteo = 'sereno', ora = 10.2, impianti = [], x = 0, z = 0 } = {}) {
+function scena({ mezzo = 'auto', quota = -400, meteo = 'sereno', ora = 10.2, impianti = [], x = 0, z = 0 } = {}) {
   const w = { meteo, ora, quota }, M = { cielo: { meteo: () => w.meteo, ora: () => w.ora }, grezza: () => w.quota, case: [{ p: [300, 0], n: 'a' }], impianti, paese: { quartiere: { lista: [{ case: [{ che: 'biglietteria', c: { x: -300, y: 0, z: 0, giro: 0 } }] }] } }, festa: { forza: 0 } }
   const auto = mezzo && { auto: mezzo === 'auto', T: { di: mezzo }, f: { x, z, v: 12 } }, S = { d: { x, z, v: 0 }, giro: { mezzo: auto ? { q: auto } : null }, R: { mondo: M, extra: {} } }; return { w, M, S, auto }
 }
@@ -47,11 +47,11 @@ const salva = (n, r) => uscita && writeFileSync(`${uscita}/${n}.wav`, A.wav([r.a
   console.log('ok  I fatti diventano notizie, una volta sola')
 }
 { // gli apparecchi: lo stesso brano da dentro, da fuori, dalla biglietteria, in quota
-  const B = {}, casi = { auto: scena(), quota: scena({ quota: 2400, meteo: 'bufera' }), sala: scena({ mezzo: null, x: -294 }), muro: scena({ mezzo: null, x: 292 }), lontano: scena({ mezzo: null, x: 100 }) }
+  const B = {}, casi = { auto: scena(), quota: scena({ quota: 330, meteo: 'bufera' }), sala: scena({ mezzo: null, x: -294 }), muro: scena({ mezzo: null, x: 292 }), lontano: scena({ mezzo: null, x: 100 }) }
   for (const [n, q] of Object.entries(casi)) { const r = await suona(q, 40), y = r.a.subarray(5 * SR), m = A.misura(y, SR); B[n] = { rms: m.rms, bande: impronta(y), dove: r.R.stato().dove }; salva('apparecchio-' + n, r); console.log('  ', n.padEnd(8), 'rms', m.rms.toFixed(1), 'picco', m.picco.toFixed(1), 'bande', B[n].bande.map((x) => x.toFixed(0)).join(' '), JSON.stringify(r.R.stato())) }
   assert.equal(B.auto.dove, 'auto'); assert.equal(B.sala.dove, 'sala'); assert.equal(B.muro.dove, 'muro'); assert.equal(B.lontano.dove, null); assert.ok(B.lontano.rms < -70); assert.ok(B.muro.bande[3] < B.sala.bande[3] - 10, 'da fuori deve essere sorda'); 
   // in quota: il solo fruscio, senza trasmissione. Deve sentirsi sotto la musica e non coprirla
-  { const era = Radio.prototype.disco; Radio.prototype.disco = () => null; const alto = A.misura((await suona(scena({ quota: 2400, meteo: 'bufera' }), 25)).a.subarray(3 * SR), SR), giu = A.misura((await suona(scena(), 8)).a.subarray(3 * SR), SR); Radio.prototype.disco = era; console.log('   fruscio in quota', alto.rms.toFixed(1), 'picco', alto.picco.toFixed(1), '· in valle', giu.rms.toFixed(1)); assert.ok(alto.rms > -42 && alto.rms < -27 && giu.rms < -80) }
+  { const era = Radio.prototype.disco; Radio.prototype.disco = () => null; const alto = A.misura((await suona(scena({ quota: 330, meteo: 'bufera' }), 25)).a.subarray(3 * SR), SR), giu = A.misura((await suona(scena(), 8)).a.subarray(3 * SR), SR); Radio.prototype.disco = era; console.log('   fruscio in quota', alto.rms.toFixed(1), 'picco', alto.picco.toFixed(1), '· in valle', giu.rms.toFixed(1)); assert.ok(alto.rms > -42 && alto.rms < -27 && giu.rms < -80) }
   // chi scende sente ancora la sua radio attraverso le portiere, poi più niente
   const q = scena(), r = await suona(q, 40, (t) => { if (t > 15) { q.S.giro.mezzo = null; q.S.d.z = Math.min(80, (t - 15) * 4) } }); const e = (a, b) => A.misura(r.a.subarray(a * SR, b * SR), SR).rms; console.log('   dentro', e(8, 14).toFixed(1), 'appena sceso', e(17, 20).toFixed(1), 'lontano', e(33, 39).toFixed(1)); assert.ok(e(17, 20) < e(8, 14) - 3 && e(33, 39) < -60); salva('scendi', r); assert.equal(r.R.suonano.size, 0)
   console.log('ok  Ogni apparecchio ha la sua voce')
