@@ -1,28 +1,21 @@
 // Node 24, senza renderer. Riusa la sequenza del film 53d8facd.
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
+import { execFileSync } from 'node:child_process'
 import { Vector3 } from 'three'
 
 function cambia(src,da,a) {
   assert.equal(src.split(da).length,2,da)
   return src.replace(da,a)
 }
+// L'animatore storico rimane il riferimento delle due proposte in memoria.
+// Sciatore e presa ora ricevono la quota opzionale nel gioco, 30 mm di default.
+const storico=execFileSync('git',['show','2e5bea22:src/anima.js'],{cwd:import.meta.dirname,encoding:'utf8'})
 // La quota viaggia con la posa del singolo atleta. Nessun filtro, aggancio
 // persistente al terreno o modifica della lettura fisica della racchettata.
 const hook=registerHooks({load(url,c,next){
   const m=next(url,c)
-  if(url.endsWith('/presa-bastoni.js')){
-    let s=cambia(String(m.source),'tratto,polso) {','tratto,polso,quota) {')
-    s=cambia(s,'polso.y-.03','polso.y-quota')
-    s=cambia(s,'gamba, automatici=false)','gamba, automatici=false, quota=.03)')
-    s=cambia(s,'dx*x.y - .03','dx*x.y - quota')
-    m.source=cambia(s,'tratto,polso)','tratto,polso,quota)')
-  }
-  if(url.endsWith('/sciatore.js')){
-    let s=cambia(String(m.source),'p.paliAutomatici, !!stretto)','p.paliAutomatici, !!stretto, p.quotaAsta)')
-    s=cambia(s,'automatici = false, vuoto = false)','automatici = false, vuoto = false, quotaAsta)')
-    m.source=cambia(s,'this.atleta.gambe[i], automatici)','this.atleta.gambe[i], automatici, quotaAsta)')
-  }
+  if(/\/anima\.js\?(base|corsa|quota)$/.test(url)) m.source=storico
   if(url.endsWith('/anima.js?corsa') || url.endsWith('/anima.js?quota')){
     let s=cambia(String(m.source),'const onda = Math.sin(this.fase)',`
     const lenta = this.gioco && posa.leva && d.attrezzo==='sci' && faseTasto && !d.aria && !d.caduta
@@ -38,24 +31,27 @@ const hook=registerHooks({load(url,c,next){
   if(url.endsWith('/mondo-spinta-gioco-film.mjs?banco')){
     const src=String(m.source), inizio=src.indexOf('async function installa('), fine=src.indexOf('function verifica(')
     assert(inizio>0 && fine>inizio)
-    m.source='export '+src.slice(inizio,fine)
+    let film=cambia(src.slice(inizio,fine),'installa(secco)','installa(secco,hz,velocita)')
+    film=cambia(film,'1/60','1/hz')
+    film=cambia(film,'d.v = 3','d.v = velocita')
+    m.source='export '+cambia(film,'f === 12 || f === 40','f === Math.round(hz/5) || f === Math.round(2*hz/3)')
   }
   return m
 }})
 const { tu, posaIdeale }=await import('./giocatore-nodo.mjs')
 const { installa }=await import('./mondo-spinta-gioco-film.mjs?banco')
-async function avvia(modo) {
+export async function avvia(modo,hz=60,v=3) {
   const h=registerHooks({resolve(n,c,next){
-    return next(modo!=='base' && n==='../src/anima.js'?n+'?'+modo:n,c)
+    return next(modo!=='gioco' && n==='../src/anima.js'?n+'?'+modo:n,c)
   }})
-  await installa(true)
+  await installa(true,hz,v)
   h.deregister()
 }
-function serie(gradi) {
+export function serie(gradi,hz=60) {
   const rad=gradi*Math.PI/180, c=Math.cos(rad), s=Math.sin(rad)
   const mondo={altezza:(x,z)=>z*Math.tan(rad),normale:()=>new Vector3(0,c,-s)}
   const dati=[]
-  for(let f=0;f<=105;f++){
+  for(let f=0;f<=Math.round(1.75*hz);f++){
     const p=globalThis.passoSpinta(true,f)
     tu.colloca(0,-p.metri,mondo,0)
     const prima=dati.at(-1)?.punte
@@ -87,7 +83,7 @@ function serie(gradi) {
   return dati
 }
 
-function misura(dati,i,inizio,fine) {
+export function misura(dati,i,inizio,fine) {
   const campioni=dati.slice(inizio,fine).filter(p=>p.punte[i].h<p.quota+1)
   assert(campioni.length>=2)
   const primo=campioni[0].f, ultimo=campioni.at(-1).f
@@ -112,7 +108,8 @@ await avvia('base')
 const piano=serie(0)
 console.log('Piano',piano[23].punte.map(t=>t.passoXZmm))
 for(const [i,x] of [222.8,134.6].entries()) assert(Math.abs(piano[23].punte[i].passoXZmm-x)<.06)
-const base=serie(5)
+export const base=serie(5)
+export let quota
 assert.deepEqual(base.filter(p=>p.impulso).map(p=>p.f),[23,66])
 assert.deepEqual(base.filter(p=>p.premuto).map(p=>p.f),[12,40])
 assert.equal(base.find(p=>p.passi===2).f,56)
@@ -120,6 +117,7 @@ stampa(base,'base')
 for(const modo of ['corsa','quota']){
   await avvia(modo)
   const dati=serie(5)
+  if(modo==='quota') quota=dati
   stampa(dati,modo)
   for(const [a,b,u,v] of [[12,40,24,29],[56,84,66,71]]) for(const i of [0,1]){
     const prima=misura(base,i,a,b), dopo=misura(dati,i,a,b)
@@ -136,7 +134,7 @@ for(const modo of ['corsa','quota']){
   }
 }
 // Sequenza alternata con remata attiva anche al cambio di comando.
-const { Anima }=await import('../src/anima.js')
+const { Anima }=await import('../src/anima.js?base')
 const { Anima: Variante }=await import('../src/anima.js?quota')
 const { Racchette }=await import('../src/racchette.js')
 const a=new Anima(), b=new Variante(), r=new Racchette()
