@@ -266,11 +266,13 @@ def piumino(x, y, z, giro, col, col2, asta=True):
     o = tornito(0, 0, 0, [(0, 0), (.050, 0), (.052, .03), (.053, .055), (.047, .064), (0, .066)], rovere, 34); o.matrix_world = T0 @ Matrix.Translation((0, 0, .705)); o = tornito(0, 0, 0, [(0, 0), (.007, 0), (.007, .022), (.012, .026), (.012, .034), (0, .036)], acc, 20); o.matrix_world = T0 @ Matrix.Translation((0, 0, .770))
     if asta: o = tornito(0, 0, 0, [(0, 0), (.150, 0), (.153, .004), (.150, .009), (.024, .016), (.016, .024), (.0125, .030), (.0125, z-PIANO-.3+.1), (0, z-PIANO-.3+.1)], nero, 44); o.matrix_world = Matrix.Translation((x, y, PIANO+.30))
 
-# ───────── La neve di vetrina: un velo solo, coi cumuli contro il vetro e il bordo che muore sul legno
+# ───────── La neve di vetrina: cumuli tondi e spessi contro il vetro, che finiscono con un labbro morbido e non con un bordo di carta
 def neveVetrina(x0, x1, y0, y1, z, m, seme):
-    nx, ny = round((x1-x0)/.022), round((y1-y0)/.022); V = []
+    q = .013; nx, ny = round((x1-x0)/q), round((y1-y0)/q); V, S = [], []
     for j in range(ny+1):
         for i in range(nx+1):
-            x, y = x0+(x1-x0)*i/nx, y0+(y1-y0)*j/ny; a = min(i, nx-i, j, ny-j)/6; p = Vector((x*1.6+seme, y*2.6, seme)); g = noise.noise(p)+.45*noise.noise(p*2.3); fine = .004*noise.noise(Vector((x*22, y*22, seme)))+.0018*noise.noise(Vector((x*70, y*70, seme)))
-            h = .115*max(0, .30+.62*g-.55*(y-y0)/(y1-y0))**1.3+fine; V.append((x, y, z-.006+h*min(1, a)-.008*(1-min(1, a))))
-    me = bpy.data.meshes.new('n'); me.from_pydata(V, [], [(j*(nx+1)+i, j*(nx+1)+i+1, (j+1)*(nx+1)+i+1, (j+1)*(nx+1)+i) for j in range(ny) for i in range(nx)]); return ogg('n', me, m, True)
+            x, y = x0+(x1-x0)*i/nx, y0+(y1-y0)*j/ny; p = Vector((x*1.5+seme, y*1.7, seme)); g = noise.noise(p)+.30*noise.noise(p*2.6); s = .34+.42*g-1.5*max(0, (y-y0)/(y1-y0)-.10)
+            s = min(s, 6*i/nx+.02, 6*(nx-i)/nx+.02); r = max(0, min(1, s/.20)); fine = .0035*noise.noise(Vector((x*16, y*16, seme)))+.0016*noise.noise(Vector((x*60, y*60, seme)))
+            S.append(s); V.append((x, y, z-.004+math.sqrt(1-(1-r)**2)*(.050+.075*max(0, s)+fine)))
+    F = [t for j in range(ny) for i in range(nx) for t in [(j*(nx+1)+i, j*(nx+1)+i+1, (j+1)*(nx+1)+i+1, (j+1)*(nx+1)+i)] if max(S[k] for k in t) > 0]; U = {v: n for n, v in enumerate(sorted({v for t in F for v in t}))}
+    me = bpy.data.meshes.new('n'); me.from_pydata([V[v] for v in U], [], [tuple(U[v] for v in t) for t in F]); return ogg('n', me, m, True)
