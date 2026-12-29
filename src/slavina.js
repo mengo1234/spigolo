@@ -287,12 +287,12 @@ export class Slavina {
 }
 
 // ───────── I segni prima del distacco: crepe che si aprono, il tonfo della placca che si siede
-const TAGLI = 9, PASSI = 22
+const TAGLI = 9, PASSI = 44
 class Segni {
   constructor(S) {
     this.S = S; const g = new THREE.BufferGeometry(), n = TAGLI * (PASSI + 1) * 2; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3))
     const I = []; for (let r = 0; r < TAGLI; r++) for (let i = 0; i < PASSI; i++) { const k = (r * (PASSI + 1) + i) * 2; I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) } g.setIndex(I)
-    const tinta = S.crepa.material.clone(); tinta.color.set(0x34507c); tinta.emissive.set(0x0c1830); tinta.polygonOffset = true; tinta.polygonOffsetFactor = tinta.polygonOffsetUnits = -4; this.m = new THREE.Mesh(g, tinta); this.m.frustumCulled = false; this.m.visible = false; S.crepa.parent.add(this.m); this.L = []
+    const tinta = S.crepa.material.clone(); tinta.color.set(0x6685b4); tinta.emissive.set(0x1a2f52); tinta.polygonOffset = true; tinta.polygonOffsetFactor = tinta.polygonOffsetUnits = -4; this.m = new THREE.Mesh(g, tinta); this.m.frustumCulled = false; this.m.visible = false; S.crepa.parent.add(this.m); this.L = []
   }
   azzera() { this.L = []; this.m.visible = false; this.m.geometry.attributes.position.array.fill(0) }
   via() { this.finita = 5 }
@@ -310,7 +310,7 @@ class Segni {
     if (!this.m.visible) return; if (this.finita !== undefined && (this.finita -= dt) < 0) { this.azzera(); return }
     const P = this.m.geometry.attributes.position, S = this.S; let mosso = false
     this.L.forEach((q, r) => { if (q.fatto) return; q.t += dt; const k = liscio(0, 1, q.t / q.dura); if (q.t < 0) return; mosso = true; if (k >= 1) q.fatto = true
-      for (let i = 0; i <= PASSI; i++) { const u = i / PASSI * k, m = u * q.lungo, zig = (grana(m * 1.3 + q.seme * 7, q.seme) - 0.5) * 1.5 * Math.min(1, m) + (caso(i, q.seme) - 0.5) * 0.12, w = 1.5 * q.largo * (1 - u * 0.85) * (0.6 + 0.7 * caso(i, q.seme + 3)) * Math.min(1, k * 2)
+      for (let i = 0; i <= PASSI; i++) { const u = i / PASSI * k, m = u * q.lungo, zig = ((grana(m * 0.35 + q.seme * 7, q.seme) - 0.5) * 1.6 + (grana(m * 1.4 + q.seme * 3, q.seme + 5) - 0.5) * 0.42) * Math.min(1, m / 2) + (caso(i, q.seme) - 0.5) * 0.05, w = q.largo * (1 - (m / q.lungo) ** 2 * 0.9) * (0.55 + 0.9 * grana(m * 0.9 + 40, q.seme + 3)) * Math.min(1, k * 2)
         for (const e of [0, 1]) { const a = S.V.posto(Math.max(1, q.s + Math.sin(q.a) * m + zig + (e ? w : -w)), q.l + Math.cos(q.a) * m); P.setXYZ((r * (PASSI + 1) + i) * 2 + e, a.x, S.altezza(a.x, a.z) + 0.07, a.z) } } })
     if (mosso) P.needsUpdate = true
   }
