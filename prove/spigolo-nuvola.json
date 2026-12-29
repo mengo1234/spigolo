@@ -1,0 +1,1 @@
+[{"dove":"ubuntu","nome":"file","fai":"ANGOLO=swiftshader node prove/media-studio.mjs prove/uscite/nuvola file"},{"dove":"ubuntu","nome":"cambio","fai":"ANGOLO=swiftshader node prove/media-studio.mjs prove/uscite/nuvola dietro cambio"},{"dove":"ubuntu","nome":"figure","fai":"ANGOLO=swiftshader node prove/media-studio.mjs prove/uscite/nuvola figure"}]
