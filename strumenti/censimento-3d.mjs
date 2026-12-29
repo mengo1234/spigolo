@@ -508,6 +508,7 @@ for (const id of righe.keys()) {
   if (tipo === 'atleta' || tipo === 'gente') {
     const cartella = tipo === 'atleta' ? 'atleti' : 'gente'
     collega(id, 'public/' + cartella + '/paramenti.bin', 'src/sartoria.js', 'src/tute-dettagli.js', 'src/tute-tessuto.js')
+    if (tipo === 'gente') collega(id, 'public/gente/rifiniture.bin', 'src/rifiniture-pista.js')
   }
   if (tipo === 'atleta') collega(id, 'src/atleta.js', 'public/atleti/' + nome + (nome === 'tuta' ? '.json' : '.gltf'))
   if ((tipo === 'armi' || tipo === 'mezzi') && righe.get(id).fonte.endsWith('.bin')) collega(id, 'public/' + id + '.json')
@@ -597,6 +598,16 @@ aggiungi('src/festa.js','festa','lampadine e pali')
 aggiungi('src/lumi.js','rifugi','finestre di notte')
 aggiungi('src/focolare.js','rifugi','fuochi, lanterne e stufe')
 collega('rifugi/fuochi, lanterne e stufe','src/lanterne.js','src/fiamme.js')
+gruppo('Luci delle stazioni, alberghi e passo')
+// Valutazioni di scene composte da più pezzi: la voce indica il modulo che le costruisce.
+aggiungi('src/stazioni.js','stazioni di sera','luci')
+collega('stazioni di sera/luci','src/gusci.js','src/officina-case.js')
+aggiungi('src/stazioni.js','stazioni di sera','tabellone e cartina')
+aggiungi('src/case-segni.js','paese','insegne degli alberghi')
+collega('paese/insegne degli alberghi','src/casa.js')
+aggiungi('src/edelweiss.js','rifugi','massi Edelweiss')
+aggiungi('src/strade.js','strade','piazzale del passo')
+collega('strade/piazzale del passo','src/panorama-passo.js')
 const fonti = new Set([...righe.values()].flatMap(r => [r.fonte, ...(r.altre ?? [])]))
 const pubbliche = readdirSync('public', { recursive: true }).map(f => 'public/' + f.replaceAll('\\', '/'))
   .filter(f => /\.(bin|gltf|glb|obj|ply|fbx|stl|dat|dae|usdz)$/.test(f) ||

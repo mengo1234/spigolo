@@ -3,7 +3,9 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { boccaleAlBanco, borracciaDaZaino } from './bevute.js'
-import { caso, rumore, nuvole, velo, tornio, pallina, pezzo, filo, materia, fondiMaterie, poni, ricco, cristallo } from './scultura.js'
+import { caso, rumore, nuvole, velo, tornio, pallina, pezzo, filo, materia as materiaPiena, fondiMaterie, poni, ricco, cristallo } from './scultura.js'
+/** Un colore scritto come tre numeri vale per tutto il pezzo: scultura.js accetta solo nomi e funzioni, e senza questo il pezzo resta bianco. */
+const materia = (g, colore, o) => materiaPiena(g, Array.isArray(colore) ? () => colore : colore, o)
 
 let _pieno = null, _vetro = null
 const pieno = () => (_pieno ??= ricco()), vetro = () => (_vetro ??= cristallo())

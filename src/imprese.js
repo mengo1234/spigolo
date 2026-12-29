@@ -2,8 +2,10 @@
 // inizia(), passo(dt) → null | 'fatta' | { persa }, compito() per lo schermo e meta() per la freccia. Solo logica: quello che si vede
 // (porte, torce, slitta, notte) è descritto in X.cose e X.aria, e lo disegna scenografia.js. Le usano sia la storia sia i lavoretti.
 // X: { d, m, mondo, quota, caso, radio(id, testo, forza), suona(nome), fx(nome, dati), comparse, cose, aria, rampe, manda, lista }
+import { vivo } from './vivo.js' // UNITO: audio
 import { Comparsa, posto, lungo, durata } from './comparse.js'
 import { cadi } from './caduta.js'
+import { partenza } from './partenza.js'
 
 const limita = (x, a, b) => Math.min(b, Math.max(a, x)), kmh = (v) => v * 3.6
 export const FIACCO = 28 // gradi di lamina da cui una curva si dice «sulla lamina»
@@ -313,7 +315,7 @@ class Gara extends Tappa {
   quasiPiano(s) { const h = this.X.quota; return h(...this.via.p(s)) - h(...this.via.p(s + 20)) < 2.4 }
   passo(dt) {
     const { d } = this.X, C = this.C
-    if (this.conto > 0) { d.trattieni = true; this.conto -= dt; const n = Math.ceil(this.conto); if (n < this.n && n >= 0) { this.n = n; this.X.fx('conta', { n }) } if (this.conto <= 0) C.segui(this.via, { s: this.da + 1, v: () => this.suo(), amp: 3.4, onda: 46, scarto: 1 }); this.s = this.da; return null }
+    if (this.conto > 0) { d.trattieni = true; if (this.n > 3 && partenza.aspetta(dt)) { this.s = this.da; return null } this.conto -= dt; const n = Math.ceil(this.conto); if (n < this.n && n >= 0) { this.n = n; partenza.conta(n); this.X.fx('conta', { n }) } if (this.conto <= 0) C.segui(this.via, { s: this.da + 1, v: () => this.suo(), amp: 3.4, onda: 46, scarto: 1 }); this.s = this.da; return null }
     const via = this.segui(dt); if (via) return via
     if (d.raccolto > 0.3) this.uovo += dt; const g = C.s - this.s, q = this.q, P = this.porte[this.i]; this.lancio -= dt; if (!d.aria && !d.caduta) this.picco = Math.max(this.picco, Math.abs(d.spigolo))
     if (P && this.s >= P.s) { const ok = Math.abs(this.l - P.l) < P.largo * 0.5 + 0.7; P.stato = ok ? 1 : -1; this.i++; if (ok) { this.X.suona('nota'); if (this.picco >= FIACCO) this.lame++ } else { this.saltate++; this.lancio = 2; this.X.suona('sbaglio'); if (this.saltate > this.porte.length * (q.persine ?? 0.4)) return { persa: 'Troppe porte saltate' } } this.picco = 0 }
@@ -347,7 +349,7 @@ class Ronda extends Tappa {
     const { d } = this.X, p = this.pali[this.i]; if (!p) return this.fatti >= this.pali.length - this.salta ? 'fatta' : { persa: 'Il giro ha troppi buchi' }
     if ((this.resta -= dt) <= 0) return { persa: 'Il turno è finito, il giro no' }
     const r = Math.hypot(p.x - d.x, p.z - d.z), ultimo = this.i === this.pali.length - 1
-    if (ultimo && r < 70 && (this.colpo = (this.colpo ?? 0) - dt) <= 0) { this.colpo = 0.35 + r * 0.02; this.X.suona('attento') } // il quattro si sente prima di vederlo
+    if (ultimo && r < 70 && (this.colpo = (this.colpo ?? 0) - dt) <= 0) { this.colpo = 0.4; vivo.manda('ronzio', { x: p.x, y: d.y, z: p.z, forza: 1, vicino: 1 - r / 70 }) } /* UNITO: diario claude-audio */ // il quattro si sente prima di vederlo
     this.fermo = r < 7.5 && d.v < 1.3 && !d.caduta ? this.fermo + dt : Math.max(0, this.fermo - dt * 2)
     if (this.fermo > 0.9) { p.stato = 1; this.fatti++; this.i++; this.fermo = 0; if (r < 4.5) this.freni++; this.X.suona('bene'); if (ultimo) { if (this.q.ultimo) this.X.radio(...this.q.ultimo); this.X.tecnica('freno', this.freni / this.pali.length) } return null }
     if (this.s > p.s + 16) { p.stato = -1; this.i++; this.fermo = 0; this.X.suona('sbaglio'); if (ultimo) return { persa: 'Hai saltato il palo quattro' }; if (this.i - this.fatti > this.salta) return { persa: 'Il giro ha troppi buchi' } }
@@ -366,7 +368,7 @@ class Ascolto extends Tappa {
   passo(dt) {
     const via = this.segui(dt); if (via) return via
     const { d } = this.X, r = this.r, forza = limita(1 - r / 85, 0, 1); this.forza = this.sente ? forza : 0
-    if (this.forza > 0) { if ((this.batti -= dt) <= 0) { this.batti = 0.22 + 1.5 * (1 - forza) ** 1.5; this.X.suona(r < 9 ? 'scelta' : 'nota') } } else this.batti = 0.3
+    if ((this.batti = (this.batti ?? 0) - dt) <= 0) { this.batti = 0.4; vivo.manda('ronzio', { x: this.F.x, y: d.y, z: this.F.z, forza: this.sente ? 1 : 0, vicino: forza }) } // UNITO: diario claude-audio
     this.fermo = r < 6.5 && d.v < 1.3 && !d.caduta ? this.fermo + dt : Math.max(0, this.fermo - dt * 2)
     if (this.fermo > 1.2) {
       const F = this.F; this.fermo = 0; this.trovate++; this.X.cose.push({ tipo: 'cassa', x: F.x, z: F.z, tx: F.tx, tz: F.tz, rotta: F.rotta, s: F.s }); this.X.suona('bene')
@@ -410,7 +412,7 @@ class Leggero extends Tappa {
   passo(dt) {
     const via = this.segui(dt); if (via) return via
     const { d } = this.X; if ((this.onda -= dt) < 0) { this.ronza = !this.ronza; this.onda = this.ronza ? 3.4 : 6 + 3 * this.X.caso(); this.segno = false } else if (!this.ronza && this.onda < 1.3 && !this.segno) { this.segno = true; this.X.suona('attento') }
-    if (this.ronza && (this.colpo = (this.colpo ?? 0) - dt) <= 0) { this.colpo = 0.4; this.X.suona('scelta'); d.scossa = Math.max(d.scossa ?? 0, 0.16) }
+    if (this.ronza && (this.colpo = (this.colpo ?? 0) - dt) <= 0) { this.colpo = 0.4; vivo.manda('ronzio', { x: d.x, y: d.y, z: d.z, forza: 1, vicino: 0.8 }); d.scossa = Math.max(d.scossa ?? 0, 0.16) }
     const spigolo = Math.max(0, Math.abs(d.spigolo) - (this.ronza ? 13 : 24)) * 0.011, corsa = Math.max(0, d.v - 13) * 0.05
     if (d.aria) this.volo = (this.volo ?? 0) + dt; else { if (this.volo > 0.35) this.carico += 0.16; this.volo = 0 }
     this.carico = limita(this.carico + (d.caduta ? 0.22 : spigolo + corsa ? (spigolo + corsa) * (this.ronza ? 1.6 : 1) : -0.045) * dt, 0, 1)

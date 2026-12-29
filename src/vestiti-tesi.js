@@ -47,23 +47,26 @@ export function ponte(o) { const { p } = o, D = dalPetto(o); if (Math.abs(p.x) >
  *  ora prende il fianco e mezza manica. Lavora sulla maglia vera, camminando da un punto ai vicini. Torna {oss, pes} o niente. Fatto una volta per capo e livello. */
 const FATTI = new WeakMap()
 export const VESTE = /^(giacca|piumino|maglione)$/
-export function distendi(z, sc, riposo, I) {
+export function distendi(...a) { const g = distendiPiano(...a); let q; do q = g.next(); while (!q.done); return q.value }
+/** Lo stesso a fettine di pochi millesimi: chi cuce mentre si gioca non deve fermare niente. */
+export function* distendiPiano(z, sc, riposo, I) {
   if (FATTI.has(z)) return FATTI.get(z)
   const { v0, n, i0, m } = z, oss = new Uint8Array(n * 4), pes = new Uint8Array(n * 4); for (let k = 0; k < n; k++) for (let a = 0; a < 4; a++) { oss[k * 4 + a] = z.u8[(v0 + k) * 22 + 14 + a]; pes[k * 4 + a] = z.u8[(v0 + k) * 22 + 18 + a] }
-  const q = { oss, pes }; FATTI.set(z, q); if (!n) return q
+  const q = { oss, pes }; if (!n) return q
   // i punti doppi delle cuciture valgono uno
-  const nome = (x, y, w) => ((x >> 2) + 16384) * 1073741824 + ((y >> 2) + 16384) * 32768 + (w >> 2) + 16384, posto = new Map(), di = new Int32Array(n), P = []; for (let k = 0; k < n; k++) { const h = (v0 + k) * 11, x = z.i16[h], y = z.i16[h + 1], w = z.i16[h + 2]; let i = -1
+  const nome = (x, y, w) => ((x >> 2) + 16384) * 1073741824 + ((y >> 2) + 16384) * 32768 + (w >> 2) + 16384, posto = new Map(), di = new Int32Array(n), P = []; for (let k = 0; k < n; k++) { if (k % 800 === 799) yield; const h = (v0 + k) * 11, x = z.i16[h], y = z.i16[h + 1], w = z.i16[h + 2]; let i = -1
     cerca: for (const a of [x + 1, x - 2]) for (const b of [y + 1, y - 2]) for (const e of [w + 1, w - 2]) { const j = posto.get(nome(a, b, e)); if (j !== undefined) { i = j; break cerca } } // due unità = un decimo di millimetro: i gemelli non cadono mai in due caselle diverse
     if (i < 0) { i = P.length; P.push([x * sc, y * sc, w * sc]); posto.set(nome(x, y, w), i) } di[k] = i }
   const N0 = P.length, lati = new Map(), lega = (a, b) => { if (a === b) return; const c = a < b ? a * N0 + b : b * N0 + a; lati.set(c, (lati.get(c) ?? 0) + 1) }
-  for (let k = 0; k < m; k += 3) { const a = di[z.i[i0 + k]], b = di[z.i[i0 + k + 1]], c = di[z.i[i0 + k + 2]]; lega(a, b); lega(b, c); lega(c, a) }
+  for (let k = 0; k < m; k += 3) { if (k % 4500 === 4497) yield; const a = di[z.i[i0 + k]], b = di[z.i[i0 + k + 1]], c = di[z.i[i0 + k + 2]]; lega(a, b); lega(b, c); lega(c, a) }
   // i pannelli si toccano sulle cuciture senza avere gli stessi punti: chi sta su un orlo si lega ai tre più vicini degli altri orli, se no lì la stoffa si apre
   const orlo = new Set(); for (const [c, q] of lati) if (q === 1) { orlo.add(Math.floor(c / N0)); orlo.add(c % N0) }
   const G = .012, cas = new Map(), dove = (p, a = 0, b = 0, c = 0) => (Math.floor(p[0] / G) + a + 500) * 1e6 + (Math.floor(p[1] / G) + b + 100) * 1e3 + Math.floor(p[2] / G) + c + 500; for (const i of orlo) { const c = dove(P[i]); cas.has(c) ? cas.get(c).push(i) : cas.set(c, [i]) }
-  const gemelli = []; for (const i of orlo) { const V = [], p = P[i]; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) for (const j of cas.get(dove(p, a, b, c)) ?? []) { if (j === i || lati.has(i < j ? i * N0 + j : j * N0 + i)) continue; const e = Math.hypot(P[j][0] - p[0], P[j][1] - p[1], P[j][2] - p[2]); if (e < .009) V.push([e, j]) } V.sort((a, b) => a[0] - b[0]); if (V.length) gemelli.push([i, V.slice(0, 2)]) }
+  yield; let conta = 0; const gemelli = []; for (const i of orlo) { if (++conta % 300 === 0) yield; const V = [], p = P[i]; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) for (const j of cas.get(dove(p, a, b, c)) ?? []) { if (j === i || lati.has(i < j ? i * N0 + j : j * N0 + i)) continue; const e = Math.hypot(P[j][0] - p[0], P[j][1] - p[1], P[j][2] - p[2]); if (e < .009) V.push([e, j]) } V.sort((a, b) => a[0] - b[0]); if (V.length) gemelli.push([i, V.slice(0, 2)]) }
   for (const [i, V] of gemelli) for (const [, j] of V) lega(i, j)
+  yield
   const quanti = new Int32Array(N0 + 1); for (const c of lati.keys()) { quanti[Math.floor(c / N0) + 1]++; quanti[c % N0 + 1]++ } for (let i = 0; i < N0; i++) quanti[i + 1] += quanti[i]
-  const tira = new Float32Array(quanti[N0]), vic = new Int32Array(quanti[N0]), pos = quanti.slice(); for (const c of lati.keys()) { const a = Math.floor(c / N0), b = c % N0; const t = 1 / Math.max(.0015, Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1], P[a][2] - P[b][2])); tira[pos[a]] = tira[pos[b]] = t; vic[pos[a]++] = b; vic[pos[b]++] = a } // chi è vicino tira di più: contano i centimetri, non quanti punti ci sono
+  const tira = new Float32Array(quanti[N0]), vic = new Int32Array(quanti[N0]), pos = quanti.slice(); yield; for (const c of lati.keys()) { if (++conta % 8000 === 0) yield; const a = Math.floor(c / N0), b = c % N0; const t = 1 / Math.max(.0015, Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1], P[a][2] - P[b][2])); tira[pos[a]] = tira[pos[b]] = t; vic[pos[a]++] = b; vic[pos[b]++] = a } // chi è vicino tira di più: contano i centimetri, non quanti punti ci sono
   for (const [s, l] of [[1, 'L'], [-1, 'R']]) {
     const br = I[l + '_UpperArm'], av = I[l + '_Forearm'], cl = I[l + '_Clavicle'], ai = Object.keys(I).length + (s > 0 ? 0 : 1), S = riposo[br], E = riposo[av], L = Math.hypot(E[0] - S[0], E[1] - S[1], E[2] - S[2]), u = [0, 1, 2].map((a) => (E[a] - S[a]) / L)
     // quanto un punto segue il braccio (0 busto, 1 braccio) e quanto si può cambiare: solo sotto e ai lati della spalla, mai sopra, mai al gomito, mai alla vita
@@ -73,16 +76,16 @@ export function distendi(z, sc, riposo, I) {
       mo[i] = li(-.045, .02, giu + Math.max(0, -y - .06) * .8) * li(.21, .15, t) * li(1.03, 1.13, p[1]) * li(.02, .17, p[0] * s) }
     const mossi = []; for (let i = 0; i < N0; i++) if (mo[i] >= .002) mossi.push(i)
     const v = w.slice(), giri = Math.min(220, 60 + Math.round(N0 / 30))
-    for (let g = 0; g < giri; g++) for (const i of mossi) { let q = 0, c = 0; for (let j = quanti[i]; j < quanti[i + 1]; j++) { q += v[vic[j]] * tira[j]; c += tira[j] } const m = mo[i]; v[i] += 1.75 * ((1 - m) * w[i] + m * q / c - v[i]) } // sovrarilassato: arriva in fondo in pochi giri
+    for (let g = 0; g < giri; g++) { if (g % 4 === 3) yield; for (const i of mossi) { let q = 0, c = 0; for (let j = quanti[i]; j < quanti[i + 1]; j++) { q += v[vic[j]] * tira[j]; c += tira[j] } const m = mo[i]; v[i] += 1.75 * ((1 - m) * w[i] + m * q / c - v[i]) } } // sovrarilassato: arriva in fondo in pochi giri
     for (const i of mossi) v[i] = Math.min(1, Math.max(0, v[i]))
     for (let g = 0; g < 6; g++) for (const [i, V] of gemelli) if (mo[i] >= .002) { let q = 0, c = 0; for (const [e, j] of V) { const x = 1 / (e + .0004); q += v[j] * x; c += x } v[i] = (v[i] + q / c) / 2 } // ai due lati di una cucitura lo stesso valore
     // si scrive: busto, osso d'aiuto (a metà strada) e braccio. Al bordo della zona si sfuma con i pesi di prima; oltre quattro ossa si toglie a tutte la quinta, così nessun punto salta rispetto al vicino
-    for (let k = 0; k < n; k++) { const i = di[k]; if (mo[i] < .002) continue; const f = v[i], j = k * 4, en = li(0, .25, mo[i]), Q = new Map(), piu = (o, x) => { if (x > 0) Q.set(o, (Q.get(o) ?? 0) + x) }; let tot = 0
+    for (let k = 0; k < n; k++) { if (k % 1500 === 1499) yield; const i = di[k]; if (mo[i] < .002) continue; const f = v[i], j = k * 4, en = li(0, .25, mo[i]), Q = new Map(), piu = (o, x) => { if (x > 0) Q.set(o, (Q.get(o) ?? 0) + x) }; let tot = 0
       for (let a = j; a < j + 4; a++) { piu(oss[a], pes[a] / 255 * (1 - en)); if (oss[a] !== br && oss[a] !== ai) tot += pes[a] }
       const busto = Math.max(0, 1 - 2 * f) * en; if (tot) { for (let a = j; a < j + 4; a++) if (oss[a] !== br && oss[a] !== ai) piu(oss[a], pes[a] / tot * busto) } else piu(I.Spine2, busto)
       piu(ai, (f < .5 ? 2 * f : 2 - 2 * f) * en); piu(br, Math.max(0, 2 * f - 1) * en)
       const M = [...Q].sort((a, b) => b[1] - a[1]), quinta = M[4]?.[1] ?? 0, so = M.slice(0, 4).reduce((q, x) => q + x[1] - quinta, 0); let c = 0
       for (let a = 0; a < 4; a++) { const x = M[a], h = x ? Math.round((x[1] - quinta) / so * 255) : 0; oss[j + a] = h ? x[0] : M[0][0]; pes[j + a] = h; c += h } pes[j] += 255 - c }
   }
-  return q
+  FATTI.set(z, q); return q
 }

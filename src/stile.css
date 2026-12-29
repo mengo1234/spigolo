@@ -10,6 +10,7 @@
 }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent }
 html, body { height: 100%; overflow: hidden; background: #b3bfd2; color: var(--testo); font: 500 17px/1.4 var(--c); overscroll-behavior: none; user-select: none; -webkit-user-select: none }
+html { font-size: 106.25% } body { font-size: 1rem } /* 17 punti, che crescono se chi gioca ha ingrandito il testo nel telefono o nel browser */
 /* La copertina si vede subito: una foto della scena, e appena la montagna vera è pronta (data-vivo) prende il suo posto. */
 body::before { content: ""; position: fixed; inset: 0; background: url(./copertina-v.webp) center / cover }
 @media (orientation: landscape) { body::before { background-image: url(./copertina-o.webp) } }
@@ -78,8 +79,6 @@ body:not(.aScuola) #casa .foglio { position: absolute; left: 0; right: 0; bottom
 .tasti.due { grid-template-columns: repeat(2, 1fr); margin-top: 18px }
 .tasti button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px 2px 8px; border-radius: 20px; background: linear-gradient(180deg, #fff, #eceff4); box-shadow: 0 5px 0 #bfc7d4; color: var(--notte) }
 .tasti button:active { translate: 0 4px; box-shadow: 0 1px 0 #bfc7d4 } .tasti .ico { width: 34px; height: 34px } .tasti small { font: 700 16px/1 var(--t) }
-
-
 
 /* ───── Preparazione: la guida all'inquadratura ───── */
 #prepara { background: var(--fondo) }
@@ -162,43 +161,16 @@ body:not(.aScuola) #casa .foglio { position: absolute; left: 0; right: 0; bottom
 #controlli li { color: #fff; border-radius: 22px; border: 3px solid #fff; padding: 8px 14px 10px; text-align: center; background: linear-gradient(180deg, #f7a240, #d8341c); box-shadow: 0 5px 0 #86170b; font: 600 20px/1.1 var(--t); transition: background .25s }
 #controlli li.ok { background: linear-gradient(180deg, #35d17c, #128746); box-shadow: 0 5px 0 #085a2e } #controlli b { display: block; font-size: clamp(40px, 10vmin, 64px) }
 
-/* ───── Messaggi grandi ───── */
-#avviso { --a: #f7a240; --b: #da7e16; --o: #8f4508; position: absolute; z-index: 5; left: 50%; top: 32%; translate: -50% 0; width: max-content; max-width: 92vw; padding: .34em .55em .36em; text-align: center; font: 700 clamp(42px, 11vmin, 108px)/.95 var(--t); color: #fff; text-wrap: balance; border: 4px solid #fff; border-radius: .6em; background: linear-gradient(180deg, var(--a), var(--b)); box-shadow: 0 9px 0 var(--o), 0 18px 34px rgba(24, 34, 50, .4); text-shadow: 0 .06em 0 rgba(0, 0, 0, .3); opacity: 0; transform: scale(.55); transition: opacity .25s, transform .25s; pointer-events: none }
-#avviso.su { opacity: 1; transform: none; transition: opacity .12s, transform .38s cubic-bezier(.2, 1.9, .4, 1) }
-#avviso::before { content: "!"; position: absolute; left: 50%; top: 0; translate: -50% -62%; display: grid; place-items: center; width: 1.05em; aspect-ratio: 1; border-radius: 50%; border: 4px solid #fff; background: var(--b); font-size: .82em; line-height: 1; text-shadow: none }
-#avviso.bene { --a: #39d985; --b: #12894a; --o: #07542c } #avviso.bene::before { content: "✓" }
-#avviso.occhio { --a: #ffd94d; --b: #ffab00; --o: #9a6500; color: #2b1c00; text-shadow: none } #avviso.occhio::before { color: #2b1c00 }
-#avviso.info { --a: #5b759b; --b: #103a6e; --o: #141e2c; font-size: clamp(36px, 8.8vmin, 84px) } #avviso.info::before { display: none }
-#avviso.trick { --a: #9a62ff; --b: #5423b8; --o: #2c0f6e } #avviso.trick::before { content: "★"; color: #ffd94d }
-#avviso.caduta { --a: #ff5247; --b: #bd120c; --o: #6d0804; font-size: clamp(48px, 13vmin, 120px) } #avviso.caduta.su { animation: scossa .45s .1s linear } #avviso.caduta::before { content: "✶"; color: #ffd94d }
 @keyframes scossa { 20% { transform: translateX(-14px) rotate(-3deg) } 40% { transform: translateX(12px) rotate(2.5deg) } 60% { transform: translateX(-8px) rotate(-1.5deg) } 80% { transform: translateX(5px) rotate(1deg) } }
 /* Il maestro nel mondo aperto parla piano: piccolo e in basso, non copre la pista. */
-#avviso.lieve { top: auto; bottom: calc(max(236px, 13.5vmin + 124px) + var(--giu)); --a: #f7a240; --b: #da7e16; font-size: clamp(27px, 6.6vmin, 58px); border-width: 3px; box-shadow: 0 5px 0 var(--o) } #avviso.lieve::before { display: none } #avviso.lieve.brava { --a: #39d985; --b: #12894a; --o: #07542c }
-#avviso.conta { --a: #ffb13b; --b: #ec830a; --o: #9e4b07; width: 1.5em; aspect-ratio: 1; display: grid; place-items: center; padding: 0; border-radius: 50%; font-size: clamp(110px, 34vmin, 300px) } #avviso.conta::before { display: none }
-#avviso.premio { --a: #ffe07a; --b: #ffb300; --o: #a36f00; color: #2b1c00; text-shadow: none; font-size: clamp(34px, 8.6vmin, 80px); padding-top: .7em } #avviso.premio::before { display: none } #avviso.premio > .ico { position: absolute; left: 50%; top: 0; translate: -50% -55%; width: 1.5em; height: 1.5em; padding: .22em; border-radius: 50%; border: 4px solid #fff; background: #ec830a; color: #fff } #avviso.premio small { display: block; font: 700 .55em/1.1 var(--t); opacity: .8 }
-#avviso.medaglia { --m: #ffc62b; --n: #a36f00; width: min(460px, 92vw); top: 22%; padding: 12px 14px 16px; border-radius: 34px; --a: #fff; --b: #e8ecf2; --o: #9aa6b9; color: var(--notte); text-shadow: none }
-#avviso.medaglia::before { display: none }
-#avviso.argento { --m: #dadee3; --n: #89919c } #avviso.bronzo { --m: #e7a356; --n: #8a4e1c }
-#avviso .disco-m { display: grid; place-items: center; width: 2em; aspect-ratio: 1; margin: -.9em auto .1em; border-radius: 50%; border: 5px solid #fff; background: var(--m); box-shadow: 0 0 0 4px var(--n), 0 8px 14px rgba(0, 0, 0, .3); font-size: .9em; color: #fff } #avviso .disco-m .ico { width: 1.15em; height: 1.15em; filter: drop-shadow(0 3px 0 var(--n)) }
-#avviso .m-nome { display: block; text-transform: uppercase; font-size: 1em } #avviso .m-tempo { display: block; font-size: 1.35em; color: var(--stoffa); font-variant-numeric: tabular-nums }
-#avviso .m-sotto { display: flex; justify-content: center; gap: 10px; font-size: .55em; margin-top: 4px } #avviso .m-sotto span { background: var(--notte); color: #fff; border-radius: 30px; padding: 4px 14px 6px } #avviso .m-sotto .nuovo { background: var(--rossa) } #avviso .m-sotto .manca { background: #a36f00 } #avviso .m-sotto { flex-wrap: wrap } #avviso .m-ancora { display: block; font-size: .5em; margin-top: 10px; color: var(--tenue) }
-@media (orientation: landscape) {
-  #avviso { top: 56px; max-width: 46vw; font-size: clamp(32px, 9vmin, 88px) } #avviso.info { font-size: clamp(28px, 7.6vmin, 72px) } #avviso.caduta { font-size: clamp(36px, 10.5vmin, 100px) }
-  #avviso.lieve { bottom: calc(176px + var(--giu)); max-width: 50vw; font-size: clamp(24px, 6.6vmin, 56px) } #avviso.conta { max-width: none; font-size: clamp(84px, 30vmin, 260px); top: calc(12px + var(--su)) } #avviso.premio { font-size: clamp(28px, 7.6vmin, 72px) }
-  #avviso.medaglia { top: 40px; max-width: 46vw; font-size: clamp(30px, 8.4vmin, 80px) } #avviso .disco-m { display: none }
-}
 
 /* Coriandoli per medaglie e record */
 .coriandoli { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none }
 .coriandoli i { position: absolute; top: -24px; width: 12px; height: 20px; border-radius: 3px; animation: cade 2.6s cubic-bezier(.3, .5, .6, 1) both }
 @keyframes cade { 0% { transform: translate3d(0, 0, 0) rotate(0) } 85% { opacity: 1 } 100% { transform: translate3d(var(--x), 105vh, 0) rotate(var(--r)); opacity: 0 } }
 
-/* Chiudi e menu */
-#menu { display: none } .libero #menu { display: grid; place-content: center; position: absolute; z-index: 5; right: calc(80px + var(--dx)); top: calc(12px + var(--su)); width: 58px; height: 58px; min-height: 0; border-radius: 50%; background: var(--lastra); border: 3px solid rgba(255, 255, 255, .85); box-shadow: var(--rilievo); padding: 0 }
-#menu i, #menu i::before, #menu i::after { display: block; width: 26px; height: 5px; border-radius: 3px; background: #fff } #menu i { position: relative } #menu i::before, #menu i::after { content: ""; position: absolute; left: 0 } #menu i::before { top: -9px } #menu i::after { top: 9px }
-
 /* ───── Mondo aperto ───── */
-#minimappa, #nomePista, #salta, #cartina { display: none }
+#minimappa, #nomePista, #salta { display: none }
 .libero #minimappa { display: block; position: absolute; z-index: 4; right: calc(12px + var(--dx)); top: calc(86px + var(--su)); width: clamp(132px, 35vmin, 270px); aspect-ratio: 1; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 0 0 3px var(--notte), 0 8px 0 rgba(14, 20, 30, .5), 0 12px 24px rgba(24, 34, 50, .4) }
 .libero #nomePista { display: flex; flex-direction: column; align-items: center; gap: 5px; position: absolute; left: 50%; translate: -50% 0; bottom: calc(max(122px, 13.5vmin + 8px) + var(--giu)); max-width: 92vw; white-space: nowrap; font: 700 clamp(23px, 5.4vmin, 36px)/1 var(--t); color: #fff; background: var(--lastra); border: 2px solid rgba(255, 255, 255, .75); border-radius: 30px; padding: 8px 18px 10px; box-shadow: var(--rilievo) }
 #nomePista small { display: flex; align-items: center; gap: 10px; max-width: 100%; font: inherit }
@@ -211,60 +183,39 @@ body:not(.aScuola) #casa .foglio { position: absolute; left: 0; right: 0; bottom
 @media (orientation: landscape) { .libero #nomePista { left: auto; right: calc(12px + var(--dx)); translate: none; transform: none; bottom: calc(100px + var(--giu)) } .seggiovia #salta { bottom: calc(24px + var(--giu)) } .seggiovia #nomePista { bottom: calc(108px + var(--giu)) } .seggiovia #nomePista { display: none } }
 
 /* Riquadro della gara in corso: sta al posto del nome della pista */
-#garaBox { display: none }
-.libero #garaBox.su { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 10px; position: absolute; left: 50%; translate: -50% 0; bottom: calc(max(122px, 13.5vmin + 8px) + var(--giu)); width: max-content; max-width: max(220px, 100vw - 188px); padding: 8px 14px 10px; color: #fff; background: linear-gradient(180deg, #f0463c, #b0140e); border: 3px solid #fff; border-radius: 28px; box-shadow: 0 6px 0 #6d0804, 0 12px 22px rgba(24, 34, 50, .35); font: 700 clamp(22px, 5.4vmin, 34px)/1 var(--t); font-variant-numeric: tabular-nums; text-align: center }
-#garaBox .nome { flex-basis: 100%; font-size: .72em; opacity: .9; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 16em } #garaBox .crono { flex-basis: 100%; font-size: 2.1em; line-height: .9 } #garaBox .dato { font-size: .85em; background: rgba(0, 0, 0, .28); border-radius: 20px; padding: 3px 10px 5px } #garaBox .dato:empty { display: none } #garaBox .davanti { background: #12894a } #garaBox .dietro { background: #ffab00; color: #2b1c00 }
 body:has(#garaBox.su) #nomePista { visibility: hidden }
-@media (orientation: landscape) { .libero #garaBox.su { bottom: calc(110px + var(--giu)); max-width: 46vw; flex-wrap: nowrap } #garaBox .nome { display: none } #garaBox .crono { flex-basis: auto; font-size: 1.5em } }
 
 /* I primi passi: una figurina che fa il gesto, tre parole, sei punti */
-#compito { display: none } #compito.su { display: grid; justify-items: center; gap: 4px; position: absolute; z-index: 6; left: calc(12px + var(--sx)); top: calc(33.5vmin + 24px + var(--su)); width: min(55vmin, 420px); padding: 6px 10px 11px; color: #fff; text-align: center; border: 4px solid #fff; border-radius: 36px; background: linear-gradient(180deg, #45a0ff, #1262d4); box-shadow: 0 9px 0 #0a3f8f, 0 18px 34px rgba(24, 34, 50, .4); pointer-events: none; animation: botto .3s cubic-bezier(.2, 1.8, .4, 1) }
-#compito.ok { background: linear-gradient(180deg, #39d985, #12894a); box-shadow: 0 9px 0 #07542c }
-#compito svg:not(.ico) { width: 46%; fill: none; stroke: #fff; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round } #compito circle { fill: #fff; stroke: none } #compito .sci { stroke: #ffd24a; stroke-width: 7 } #compito .ico { width: 32%; height: auto; aspect-ratio: 1; rotate: 180deg; color: var(--oro) }
-#compito b { font-size: clamp(34px, 9.2vmin, 72px); line-height: .95; text-wrap: balance } #compito .punti { display: flex; gap: 8px; margin-top: 8px } #compito .punti i { width: 16px; height: 16px; border-radius: 50%; border: 3px solid #fff } #compito .punti i.ok { background: #fff }
-body:has(#compito.su) :is(#avviso:not(.caduta), .pillole, #trickCarta) { opacity: 0 } /* mentre si impara: solo il gesto e lo sciatore */
-@media (orientation: landscape) { #compito.su { left: auto; right: calc(33vmin + 40px + var(--dx)); top: calc(12px + var(--su)); width: clamp(170px, 48vmin, 420px) } #compito svg:not(.ico) { width: 50% } #compito b { font-size: clamp(30px, 8.4vmin, 70px) } }
+body:has(#compito.su) :is(#avviso:not(.caduta), .pillole, #trickCarta) { opacity: 0 }
 
-/* In seggiovia: a che punto sei */
-
-/* ───── Cartina ───── */
-.cartina #cartina { display: grid; position: absolute; inset: 0; z-index: 7; grid-template-rows: minmax(0, 1fr) auto auto auto; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: calc(12px + var(--su)) 12px calc(16px + var(--giu)); background: linear-gradient(180deg, #133f78, #172130); animation: compare .25s ease-out }
 @keyframes compare { from { opacity: 0; transform: scale(1.04) } }
-.mappa { position: relative; min-height: 0; border-radius: 28px; border: 5px solid #fff; overflow: hidden; background: #e5e9ef; box-shadow: 0 7px 0 rgba(0, 0, 0, .35) }
-.mappa canvas { position: absolute; inset: 0; width: 100%; height: 100% }
-#striscia { position: absolute; left: 50%; top: 8px; translate: -50% 0; display: flex; align-items: center; gap: 9px; max-width: 94%; white-space: nowrap; padding: 6px 16px 8px; border-radius: 30px; border: 3px solid #fff; color: #fff; background: linear-gradient(180deg, #ffb13b, #ec830a); box-shadow: 0 4px 0 #9e4b07; font: 700 clamp(20px, 4.8vmin, 32px)/1 var(--t) }
-#partenze { display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+
 .fila { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; margin: 0 -12px; padding: 2px 12px 7px }
 .fila button { flex: 0 0 clamp(144px, 35.5vw, 180px); scroll-snap-align: start; scroll-margin-left: 12px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; padding: 8px 8px 10px; border-radius: 22px; background: #fff; color: var(--notte); box-shadow: 0 5px 0 #9eaabc; text-align: center }
 .fila button:active { translate: 0 4px; box-shadow: 0 1px 0 #9eaabc }
 .fila button .ico { width: 34px; height: 34px; color: var(--stoffa) } .fila button span { font-size: 20px; line-height: 1; min-height: 2em; display: flex; align-items: center; justify-content: center; text-wrap: balance; overflow-wrap: break-word; max-width: 100% } .fila button small { font: 700 16px/1.1 var(--t); color: var(--tenue); white-space: nowrap }
 .fila button.gara { background: linear-gradient(180deg, #fff, #ffeceb) } .fila button.gara .ico { color: var(--rossa) } .fila button.gara small b { color: var(--bene); font-size: 17px }
 .fila button.parco { background: linear-gradient(180deg, #8d55f0, #5423b8); color: #fff; box-shadow: 0 5px 0 #2c0f6e } .fila button.parco .ico { color: #ffd94d } .fila button.parco small { color: #e6dbff }
-#cartina .tasti { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px } #cartina .tasti button { min-height: 76px; padding-inline: 2px } #cartina .tasti small { font-size: clamp(12.5px, 3.3vw, 16px) }
+
 .fila button.oro .ico { color: #f0a800 } .fila button.argento .ico { color: #9aa2af } .fila button.bronzo .ico { color: #c9753a }
-#chiudiCartina { min-height: 76px; font-size: 34px } #chiudiCartina .ico { width: .7em; height: .7em }
+
 @media (orientation: landscape) {
-  .cartina #cartina { grid-template-columns: minmax(0, 1fr) minmax(330px, 46%); grid-template-rows: minmax(0, 1fr) auto auto; gap: 10px 16px; padding: 10px calc(12px + var(--dx)) 14px calc(12px + var(--sx)) }
-  .mappa { grid-area: 1 / 1 / -1 / 2 } #partenze { grid-area: 1 / 2; overflow-y: auto; scrollbar-width: none; justify-content: safe center; gap: 8px } #cartina .tasti { grid-area: 2 / 2 } #chiudiCartina { grid-area: 3 / 2 }
+
   .fila { margin: 0; padding-inline: 2px }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .fila button { flex-basis: 122px; padding-block: 5px } .fila button .ico { display: none } .fila button span { font-size: 19px }
-  #cartina .tasti { gap: 10px 6px } #cartina .tasti button { flex-direction: row; min-height: 44px; padding: 4px; border-radius: 16px } #cartina .tasti .ico { width: 22px; height: 22px } #cartina .tasti small { font-size: 14px } #partenze .fila { flex-shrink: 0 } #chiudiCartina { min-height: 58px; font-size: 28px }
+
 }
-@media (min-width: 700px) and (min-height: 1000px) { .fila { flex-wrap: wrap; justify-content: center; overflow: visible } .fila button { flex-basis: 126px; padding-inline: 4px } .cartina #cartina { padding-inline: 24px; gap: 18px } .fila { margin: 0 -10px } }
+@media (min-width: 700px) and (min-height: 1000px) { .fila { flex-wrap: wrap; justify-content: center; overflow: visible } .fila button { flex-basis: 126px; padding-inline: 4px } .fila { margin: 0 -10px } }
 
 /* ───── Pausa ───── */
-#pausa { position: absolute; inset: 0; z-index: 9; display: none; place-items: center; padding: 20px; background: rgba(22, 32, 46, .72) } .inPausa #pausa { display: grid }
-.scheda { display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(440px, 100%); padding: 24px 22px 14px; text-align: center; background: var(--neve); border-radius: 40px; border: 5px solid #fff; box-shadow: 0 10px 0 #909eb3, 0 24px 50px rgba(0, 0, 0, .4); animation: botto .35s cubic-bezier(.2, 1.6, .4, 1) }
-.gesto { flex: none; display: grid; place-items: center; width: clamp(96px, 26vmin, 190px); height: clamp(96px, 26vmin, 190px); border-radius: 50%; background: linear-gradient(180deg, #45a0ff, #1262d4); color: #fff; box-shadow: 0 7px 0 #0a3f8f } .gesto svg { width: 70%; height: 70% }
-.gesto svg { animation: saluta 1s ease-in-out infinite alternate } @keyframes saluta { from { transform: translateY(5px) scale(.94) } to { transform: translateY(-4px) } }
-#pausa h2 { font-size: clamp(58px, 16vmin, 116px); line-height: .9; text-transform: uppercase; color: var(--notte) } #pausa p { font: 700 clamp(26px, 6.4vmin, 40px)/1.1 var(--t); color: var(--tenue); text-wrap: balance }
-#pausa .grande { min-height: 86px; font-size: 40px; background: linear-gradient(180deg, #35d17c, #128746); box-shadow: 0 7px 0 #085a2e, inset 0 3px 0 rgba(255, 255, 255, .35) } #pausa .grande .ico { width: .7em; height: .7em }
-#finisci, #ricomincia { font-size: 26px; color: var(--tenue); width: 100% } #ricomincia { color: var(--rossa); background: #fff; box-shadow: 0 4px 0 #bfc7d4; border-radius: 20px } [hidden] { display: none !important }
-@media (orientation: landscape) and (max-height: 520px) {
-  .scheda { display: grid; grid-template-columns: auto 1fr; width: min(720px, 100%); column-gap: 26px; padding: 20px 28px } .gesto { grid-row: 1 / 5; width: 180px; height: 180px } .scheda > :not(.gesto) { grid-column: 2; justify-self: stretch } #finisci { min-height: 44px }
-}
+ 
+ @keyframes saluta { from { transform: translateY(5px) scale(.94) } to { transform: translateY(-4px) } }
+
+/* sul computer i tasti piccoli stanno a coppie: in colonna, con la legenda dei tasti sopra, «Termina» finiva fuori dallo schermo */
+
+  [hidden] { display: none !important }
 
 /* ───── Riepilogo ───── */
 #fine .etichette { position: absolute; top: calc(14px + var(--su)); left: 0; right: 0; display: flex; justify-content: space-around; font: 700 26px/1 var(--t); text-transform: uppercase; color: #fff; pointer-events: none }
@@ -313,8 +264,7 @@ details dt { font: 700 20px/1.2 var(--t); margin-top: 12px } details dd { margin
 #mio .foglio { position: absolute; left: 0; right: 0; bottom: 0; top: 40%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 14px max(16px, calc(50% - 360px)) calc(20px + var(--giu)); background: var(--neve); border-radius: 36px 36px 0 0; box-shadow: 0 -10px 50px rgba(25, 37, 54, .35) }
 .grado { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px } .grado h2 { flex: 1; font-size: clamp(34px, 9vmin, 60px); text-transform: uppercase; color: var(--notte) } .grado span { display: flex; align-items: center; gap: 5px; font: 700 clamp(26px, 6.4vmin, 42px)/1 var(--t); font-variant-numeric: tabular-nums } .grado span .ico { color: var(--oro) }
 #mio h3.t { font-size: clamp(20px, 5vmin, 30px); margin: 16px 0 7px; text-transform: uppercase; color: var(--tenue) }
-.traguardi { list-style: none; padding: 0; display: grid; gap: 8px } .traguardi li { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; padding: 10px 14px 13px; border-radius: 20px; background: #fff; box-shadow: 0 4px 0 #cbd2dc; font: 700 clamp(23px, 5.6vmin, 34px)/1 var(--t); color: var(--notte) } .traguardi span { flex: 1 } .traguardi .ico { color: var(--stoffa) } .traguardi b { font-variant-numeric: tabular-nums } .traguardi i { position: absolute; left: 0; bottom: 0; height: 5px; background: var(--stoffa) }
-.traguardi .fatto { background: #e3f8ec } .traguardi .fatto b, .traguardi .fatto .ico { color: var(--bene) } .traguardi .fatto i { background: var(--bene) } .traguardi.oro li:not(.fatto) { background: #fff3cf } .traguardi.oro li:not(.fatto) .ico { color: #ec830a } .traguardi.oro li:not(.fatto) i { background: #f0a800 }
+     
 .fila button.capo { flex-basis: clamp(104px, 27vw, 150px) } .capo span { min-height: 0 !important; margin-top: 2px } .capo small { display: flex; align-items: center; gap: 3px } .capo.addosso { outline: 4px solid var(--bene) } .capo.addosso small { color: var(--bene) !important } .capo.chiuso { opacity: .55 } .capo.no { animation: scossa .4s linear } .fila .capo .ico { display: block } .capo > .ico { width: 58px !important; height: 58px !important; color: #35455e !important } .capo small .ico { width: 18px !important; height: 18px !important }
 .ritratto { width: 74px; height: 74px; margin: -8px 0 -6px; background: url(/attrezzi/armadio.webp) calc(var(--n) / (var(--t) - 1) * 100%) 0 / calc(var(--t) * 100%) 100% no-repeat }
 .tinta { width: 58px; height: 58px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #bfc7d4; background: linear-gradient(180deg, var(--2) 0 26%, var(--1) 26% 60%, var(--4) 60% 65%, var(--3) 65%) } .tinta.sci, .tinta.tavola { height: 64px; background: #17181a center / 100% 100% } .tinta.sci { width: 17px; border-width: 2px; border-radius: 9px 9px 3px 3px } .tinta.tavola { width: 25px; border-width: 2px; border-radius: 13px } .capo .scarpa { width: 64px; height: 64px }
@@ -330,19 +280,6 @@ details dt { font: 700 20px/1.2 var(--t); margin-top: 12px } details dd { margin
 @media (orientation: landscape) and (max-height: 520px) { #intoppo .foglio { display: grid; grid-template-columns: auto 1fr; width: min(760px, 100%); column-gap: 24px } .faccia { grid-row: 1 / 4; align-self: center } #intoppo .foglio > :not(.faccia) { grid-column: 2 } }
 
 /* ───── Trick: prima l'anteprima (cosa fare), in volo la targhetta ───── */
-#trickCarta { position: absolute; z-index: 6; left: 50%; top: calc(24% + var(--su)); translate: -50% 0; width: clamp(164px, 44vmin, 320px); display: grid; justify-items: center; padding: 8px 10px 14px; color: #fff; border-radius: 34px; border: 4px solid #fff; background: linear-gradient(180deg, #9a62ff, #4a1ea8); box-shadow: 0 9px 0 #2c0f6e, 0 18px 34px rgba(24, 34, 50, .4); opacity: 0; transform: scale(.4); pointer-events: none }
-#trickCarta.su { opacity: 1; transform: none; transition: opacity .12s, transform .28s cubic-bezier(.2, 1.8, .4, 1) }
-#trickCarta svg { width: 72%; fill: none; stroke: #fff; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round } #trickCarta circle { fill: #fff; stroke: none } #trickCarta .sci { stroke: #ffd24a; stroke-width: 7 }
-#trickCarta b { font-size: clamp(42px, 12vmin, 76px); line-height: 1; text-shadow: 0 4px 0 rgba(0, 0, 0, .3) } #trickCarta small { font: 700 clamp(21px, 5.4vmin, 34px)/1.05 var(--t); text-align: center; text-wrap: balance }
-#trickOra { display: none } #trickOra.su { display: block; position: absolute; z-index: 6; left: 50%; translate: -50% 0; top: calc(29% + var(--su)); width: max-content; max-width: 94vw; text-align: center; text-wrap: balance; font: 700 clamp(32px, 8.4vmin, 62px)/1 var(--t); color: #fff; padding: 12px 24px 15px; border-radius: 40px; border: 4px solid #fff; background: linear-gradient(180deg, #8d55f0, #5423b8); box-shadow: 0 7px 0 #2c0f6e; animation: botto .3s cubic-bezier(.2, 1.8, .4, 1) }
-#trickOra.ok { background: linear-gradient(180deg, #39d985, #12894a); box-shadow: 0 7px 0 #07542c }
-body:has(#trickCarta.su, #trickOra.su) #avviso { opacity: 0 }
-/* In verticale la carta sta a destra, sopra la testa dello sciatore e fuori dai riquadri a sinistra: figura e testo affiancati. */
-@media (orientation: portrait) {
-  #trickCarta { left: auto; right: 3%; translate: none; top: calc(25.5% + var(--su)); width: min(64vw, 500px); grid-template-columns: 36% 1fr; column-gap: 6px; align-items: center; padding: 6px 14px 8px 8px; border-radius: 28px }
-  #trickCarta svg { width: 100%; grid-row: 1 / 3 } #trickCarta b { align-self: end; font-size: clamp(36px, 11vmin, 76px) } #trickCarta small { align-self: start; font-size: clamp(19px, 5.1vmin, 34px) }
-}
-@media (orientation: landscape) { #trickCarta { left: 71%; top: calc(3% + var(--su)); width: clamp(150px, 40vmin, 300px) } #trickCarta b { font-size: clamp(36px, 10vmin, 66px) } #trickOra.su { top: 14% } }
 
 /* Un attimo prima di toccare la neve */
 #piegaOra { display: none } #piegaOra.su { display: block; position: absolute; z-index: 7; left: 50%; translate: -50% 0; bottom: 31%; font: 700 clamp(70px, 19vmin, 140px)/1 var(--t); color: var(--testo); background: linear-gradient(180deg, #ffe066, #ffbe0b); border: 5px solid #fff; border-radius: 36px; padding: 10px 30px 16px; box-shadow: 0 10px 0 #a36f00, 0 18px 34px rgba(24, 34, 50, .4); animation: piegati .32s ease-in-out infinite alternate }
@@ -355,8 +292,8 @@ body:has(#trickCarta.su, #trickOra.su) #avviso { opacity: 0 }
   .scelta button { font-size: 30px; min-height: 64px }
   #elenco { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px } #elenco h3 { font-size: 26px } .lez { padding: 20px 10px 16px; gap: 10px } .lez b { font-size: 30px } .disco { width: 84px; height: 84px; font-size: 44px } .stelline { font-size: 34px }
   .aScuola #casa .foglio { top: calc(var(--su) + 20vh) } .tasti small { font-size: 22px } .tasti .ico { width: 44px; height: 44px }
-  .fila button { flex-basis: 156px } .fila button span { font-size: 24px } .fila button small { font-size: 19px } #cartina .tasti button { min-height: 96px } #chiudiCartina { min-height: 96px; font-size: 44px }
-  .scheda { width: min(640px, 100%); gap: 22px; padding: 38px 40px 22px } #pausa .grande { min-height: 116px; font-size: 56px } #finisci { font-size: 36px }
+  .fila button { flex-basis: 156px } .fila button span { font-size: 24px } .fila button small { font-size: 19px }
+    
   #intoppo .foglio { width: min(640px, 100%); gap: 20px; padding: 40px 36px 34px } #intoppo p { font-size: 32px } #intoppo .coppia button { font-size: 32px; min-height: 76px }
   #avanti { min-height: 100px; font-size: 42px } #fine .coppia button:not(.grande) { font-size: 32px; min-height: 66px } .primo p, details dd { font-size: 22px } details > summary { font-size: 30px; min-height: 64px } .barra span { font-size: 26px } #esito h3.t { font-size: 34px }
 }
@@ -364,8 +301,7 @@ body:has(#trickCarta.su, #trickOra.su) #avviso { opacity: 0 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } .neve, .coriandoli { display: none } }
 
 @media (min-width: 700px) and (min-height: 1000px) { #mio .fila { flex-wrap: nowrap; gap: 8px } #mio .fila .capo { flex: 1 1 0; min-width: 92px; max-width: 150px; padding-inline: 4px } }
-.seggiovia #garaBox { display: none !important } /* si sale: la gara è lasciata */
-@media (min-width: 1200px) and (orientation: landscape) { #cartina .tasti { grid-template-columns: repeat(8, minmax(0, 1fr)) } }
+.seggiovia #garaBox { display: none !important }
 
 /* La vetrina dell'armadio: un attrezzo grande, le sue tacche e un pulsante (src/vetrina.js) */
 #mio.guarda { touch-action: none } #mio .foglio { transition: top .35s cubic-bezier(.2, .8, .2, 1); touch-action: pan-y }

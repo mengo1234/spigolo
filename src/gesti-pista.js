@@ -4,6 +4,7 @@ import { Euler, Quaternion, Vector3 } from 'three'
 import { raccogliTavola, serraTavola } from './presa-tavola-pista.js'
 import { sarto } from './folla.js'
 import { stringe } from './in-mano.js'
+import { piantaInCurva, puntaleAlto } from './pianta-pista.js'
 
 const q = new Quaternion(), r = new Quaternion(), angolo = new Euler()
 const v = new Vector3(), suola = new Vector3()
@@ -33,8 +34,10 @@ function sposta(X, i, x, y, z) {
 // spostando il bacino dalla parte opposta. L'asta segue il polso in ritardo.
 export function gestoInPista(o, X, n) {
   o.presaTavola = 0
-  if (n.giu || n.azione || n.ossuto || n.stato !== 'scia') return
+  if (n.giu || n.azione || n.ossuto || n.stato !== 'scia') { if (o.pianta) o.pianta.fase = '', o.pianta.quanto = 0; return }
   const S = o.stile, G = S?.ultimo
+  if (!n.tavola && n.liv > 0 && !n.salto && !(S?.w > .01) && !(o.passo?.w > .05)) puntaleAlto(X, o, n)
+  if (!n.tavola) piantaInCurva(o, X, n, n.liv > 0 && o.mix > .98 && !n.salto && !n.gesto && !(S?.w > .05) && !(o.passo?.w > .05) && !(n.sbilico?.w > .3))
   const mix = morbido(.3, 1, o.mix)
   const w = mix * (S?.w ?? 0)
   if (G && w > .01) {
@@ -165,8 +168,9 @@ function inVolo(o, X, n, mix) {
 // all'altezza della neve, senza cambiare la lunghezza dell'asta o la presa.
 export function liberaPunta(o, n, presa, d) {
   if (n.giu || n.stato !== 'scia' || n.azione || n.ossuto || o.passo?.presa > .01) return
-  if (!n.salto && !(o.stile?.w > .01)) return
-  const limite = Math.max(-1, (-.016 - (n.alto || 0) - presa.y) / (1.113 * o.k))
+  // Fra una piantata e l'altra il puntale viaggia sopra la neve, non ci striscia dentro.
+  const alza = n.salto || o.stile?.w > .01 ? -.016 : .025
+  const limite = Math.max(-1, (alza - (n.alto || 0) - presa.y) / (1.113 * o.k))
   if (d.y >= limite) return
   const h = Math.sqrt(Math.max(0, 1 - limite * limite))
   if (d.x * d.x + d.z * d.z < .0001) d.z = -.01

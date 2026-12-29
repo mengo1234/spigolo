@@ -1,5 +1,8 @@
-import { Incisioni, canaleMusica, sottoVoce } from './incisioni.js'
+import { prepara } from './scoppi.js'
+import { corde } from './ruggito.js'
+import { Incisioni, canaleMusica } from './incisioni.js'
 import { chiaveBanco, preparaBanco } from './voci-banco.js'
+import { parlaOra } from './chi-parla.js'
 import { uscitaVoce } from './acustica-voci.js'
 import { legaSequenza } from './labbra-voce.js'
 import { VociVicine } from './voci-vicine.js'
@@ -74,6 +77,7 @@ export class Voce {
     this.vicine = new VociVicine(this.banca, incise.scene, incise.coppie, incise.frasi)
     this.coda = []
     this.ultime = new Map()
+    this.dette = new Map()
     this.accesa = true
     this.v = this.voluta = null
     this.s = globalThis.speechSynthesis
@@ -141,6 +145,12 @@ export class Voce {
   }
 
   intorno(S, camera, dt) {
+    this.camera = camera
+    if (!this.tracce && this.suono?.c?.state === 'running') { this.tracce = true; prepara(this.suono.c, [() => corde(this.suono.c)]); this.fumo?.prepara() }
+    this.radio?.passo(S, camera, dt, this.accesa) // con la voce spenta resta la musica delle stazioni
+    if (this.colonna) this.colonna.radio = this.radio?.livello ?? 0
+    this.colonna?.passo(S, dt, this.accesa)
+    this.luoghi?.passo(S, camera, dt) // i luoghi non sono voci: restano anche con la voce spenta
     if (!this.accesa || this.suono?.c?.state !== 'running') return this.vicine.ferma()
     const salti = S.m && !S.leva && !S.m.leva && (S.giro || S.lezione?.tipo === 'gara')
     this.gesti(salti ? (S.d.attrezzo === 'tavola' ? 'evoluzioni-tavola' : 'evoluzioni-sci') : null)
@@ -214,6 +224,9 @@ export class Voce {
     if (banco && o.detto) o.detto.attendiAudio = true
     const salto = Number.isFinite(o.ciglio)
     const priorita = o.priorita ?? (urgenza.test(testo) ? 5 : salto || scuola.has(testo) ? 4 : o.forza === false ? 1 : 3)
+    // Chi ha una sola registrazione non la ridice subito: la stessa presa due volte in pochi secondi suona come un disco.
+    const presa = !o.prova && !o.detto && !o.interprete && priorita < 5 && !/^\d+$/.test(testo) && incise.frasi[testo]?.length === 1
+    if (presa && performance.now() - (this.dette.get(testo) ?? -1e9) < 6000) return Promise.resolve()
     return new Promise(fine => {
       const ora = performance.now()
       const ciglio = salto ? ora + o.ciglio * 1000 : null
@@ -274,7 +287,8 @@ export class Voce {
             const parole = pezzi.map(k => incise.sottotitoli?.[k] ?? (pezzi.length === 1 ? q.testo : k))
             q.slega = legaSequenza(q.o.detto, c, traccia.tratti, parole)
           }
-          sottoVoce(c, true)
+          this.dette.set(q.testo, performance.now())
+          parlaOra(this.suono, this, true)
           return
         }
       } catch { /* Il dispositivo ha perso il contesto audio. */ }
@@ -298,7 +312,7 @@ export class Voce {
     q.ferma = () => { u.onend = u.onerror = null; this.s.cancel() }
     q.timer = setTimeout(() => { q.ferma(); this.fatto(q) }, 1500 + detto.length * 90)
     this.ultima = u
-    if (c) sottoVoce(c, true)
+    parlaOra(this.suono, this, true)
     try { this.s.speak(u) } catch { this.fatto(q) }
   }
 
@@ -312,7 +326,7 @@ export class Voce {
   }
 
   avanti() {
-    if (this.suono?.c) sottoVoce(this.suono.c, false)
+    parlaOra(this.suono, this, false)
     while (this.coda.length) {
       const q = this.coda.shift()
       if (q.scade > performance.now() && this.accesa) return this.parti(q)
@@ -328,7 +342,7 @@ export class Voce {
     q.slega?.()
     q.ferma?.()
     q.fine()
-    if (this.suono?.c) sottoVoce(this.suono.c, false)
+    parlaOra(this.suono, this, false)
   }
 
   /** La voce di un personaggio: quella del maestro resta la sua, gli altri si dividono le altre. */

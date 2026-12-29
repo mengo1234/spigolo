@@ -1,13 +1,14 @@
 // Dentro le macchine: plancia, volante, sedili, porte e le cose che la gente ci lascia. Le forme e la luce che entra dai vetri le prepara
 // strumenti/abitacoli.mjs; qui c'è il materiale (il sole passa davvero solo dai finestrini), il foglio stampato e chi ha che cosa in macchina.
 import * as THREE from 'three'
+import { grana } from './materie-dentro.js'
 
 const caso = (a, b = 0) => { const n = Math.sin(a * 91.7 + b * 47.3) * 24634.6345; return n - Math.floor(n) }
 /** I numeri delle cose, gli stessi di strumenti/abitacoli.mjs. */
 const C = { disco: 1, raschietto: 2, sci: 3, berretto: 4, tazza: 5, telefono: 6, cuore: 7, skipass: 8, mappa: 9, giacca: 10, casco: 11, seggiolino: 12, bottiglia: 13, zaino: 14, occhiali: 15, fazzoletti: 16, coperta: 17, guanti: 18, scontrino: 19 }
 /** Che cosa c'è in questa macchina: un numero con un bit per cosa. ferma: parcheggiata; accanto: qualcuno siede di fianco a chi guida. */
 export function cose(seme, d, { ferma = true, accanto = false } = {}) {
-  let n = 0; const si = (nome, p) => { const ok = caso(seme, C[nome] + 3) < p && !d.cose.includes(nome); if (ok) n += 2 ** C[nome]; return ok }, vano = d.coda === 'vano'
+  let n = 2 ** 20 /* specchietto, schermo, bocchette… semplici: chi guarda da dentro li cambia coi pezzi veri (interni-veri.js) */; const si = (nome, p) => { const ok = caso(seme, C[nome] + 3) < p && !d.cose.includes(nome); if (ok) n += 2 ** C[nome]; return ok }, vano = d.coda === 'vano'
   if (ferma) { si('disco', 0.72); si('scontrino', 0.4) } si('tazza', 0.4); si('telefono', ferma ? 0.12 : 0.6); si('bottiglia', 0.45); si('occhiali', 0.3); si(caso(seme, 1) < 0.5 ? 'cuore' : 'skipass', 0.75)
   if (ferma && !accanto) si('raschietto', 0.5); if (caso(seme, 2) < 0.4) { si('berretto', 0.8); si('guanti', 0.8) } else if (vano && caso(seme, 2) < 0.6) si('fazzoletti', 0.8); else { si('mappa', 0.75); si('guanti', 0.35) } if (!vano) si('fazzoletti', 0.3)
   const sci = si('sci', 0.34); if (caso(seme, 4) < 0.2) si('seggiolino', 1); else if (caso(seme, 4) < 0.62) si('casco', 0.9); if (vano) si('coperta', 0.4); else if (caso(seme, 4) > 0.62) si('coperta', 0.4); if (!sci) si('zaino', 0.45); si('giacca', 0.5)
@@ -54,6 +55,8 @@ export function forme(indice, b) {
 }
 /** Il grezzo del rumore, dello specchio e del sole che entra: lo usa anche la carrozzeria (src/auto.js) per montanti e cielo. */
 export const FINESTRE = /* glsl */`uniform vec4 parabrezza, lunotto, scatola_; // y e z dei due vetri; cintura, cielo, mezza larghezza, montante
+  /** Di notte quadro e schermo rischiarano un po' plancia, volante e portiera: più vicino, di più. */
+  vec3 bagliore(vec3 p){ vec3 k=p-vec3(.2,parabrezza.y+.05,parabrezza.x-.42); return vec3(.62,.80,1.)*.17/(1.+9.*dot(k,k)); }
   float passaSole(vec3 p, vec3 L){ // 1 se da p, andando verso il sole, si esce da un vetro
     float s=sign(L.x), tl=abs(L.x)<1e-4?1e3:(s*scatola_.z-p.x)/L.x, tt=L.y<1e-4?1e3:(scatola_.y-p.y)/L.y; vec2 a=parabrezza.yx, b=parabrezza.wz, n1=normalize(vec2(-(b.y-a.y),b.x-a.x)); if(n1.y<0.) n1=-n1; float d1=dot(n1,vec2(L.y,L.z)), tp=d1>1e-4?dot(n1,a-vec2(p.y,p.z))/d1:1e3;
     a=lunotto.yx; b=lunotto.wz; n1=normalize(vec2(-(b.y-a.y),b.x-a.x)); if(n1.y>0.) n1=-n1; d1=dot(n1,vec2(L.y,L.z)); float tr=d1>1e-4?dot(n1,a-vec2(p.y,p.z))/d1:1e3; tl=max(tl,0.); tt=max(tt,0.); tp=max(tp,0.); tr=max(tr,0.); float t=min(min(tl,tt),min(tp,tr)); if(t>50.) return 0.; vec3 q=p+L*t;
@@ -62,7 +65,7 @@ export const FINESTRE = /* glsl */`uniform vec4 parabrezza, lunotto, scatola_; /
 export const finestre = (d) => ({ parabrezza: { value: new THREE.Vector4(...d.parabrezza) }, lunotto: { value: new THREE.Vector4(...d.lunotto) }, scatola_: { value: new THREE.Vector4(d.cintura, d.tetto, d.fianco, d.montanti[0]) } })
 /** Un materiale solo per tutto quello che c'è dentro. `d`: la voce di abitacoli.json, `alto` la macchina, `specchiata` la funzione dei riflessi di src/auto.js. */
 export function materiaDentro(d, alto, riflessi, uniRiflessi) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0, side: THREE.DoubleSide }), u = { ...finestre(d), ...uniRiflessi, stampati: { value: stampati() } }
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0, side: THREE.DoubleSide, userData: { insieme: [1, 0, 0] } /* qui dentro non nevica */ }), u = { ...finestre(d), ...uniRiflessi, stampati: { value: stampati() }, tGrana: { value: grana() } }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u)
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -78,33 +81,38 @@ export function materiaDentro(d, alto, riflessi, uniRiflessi) {
       // l'ombra si legge appena sopra il tetto: la carrozzeria non spegne il suo stesso abitacolo, un albero o una casa sì
       .replace('#include <shadowmap_vertex>', `#if defined(USE_SHADOWMAP)\nworldPosition=modelMatrix*instanceMatrix*vec4(transformed.x*.8,${(alto + 0.12).toFixed(3)},transformed.z*.8,1.);\n#endif\n#include <shadowmap_vertex>`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        ${FINESTRE} ${riflessi} uniform sampler2D stampati; varying vec3 vPd, vTi; varying vec4 vDi; varying vec2 vUd; varying vec3 vAx, vAz; varying float vLu;
+        ${FINESTRE} ${riflessi} uniform sampler2D stampati, tGrana; varying vec3 vPd, vTi; varying vec4 vDi; varying vec2 vUd; varying vec3 vAx, vAz; varying float vLu;
         float aD(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
         float nD(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(aD(i),aD(i+vec3(1,0,0)),f.x),mix(aD(i+vec3(0,1,0)),aD(i+vec3(1,1,0)),f.x),f.y),mix(mix(aD(i+vec3(0,0,1)),aD(i+vec3(1,0,1)),f.x),mix(aD(i+vec3(0,1,1)),aD(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
       .replace('#include <color_fragment>', `float chi=floor(vDi.x+.5), acceso=mod(vDi.w,2.), tipo=floor(vDi.w*.5+.01), lontano=length(vViewPosition), fino=1.-smoothstep(1.2,4.5,lontano), alta_=0., ruv=.72, met=0.; vec3 brilla=vec3(0.), tD=vTi, P1=vPd;
         float sp=nD(P1*31.)*.6+nD(P1*87.)*.4;
-        if(chi==0.){ alta_=(nD(P1*620.)+.5*nD(P1*1500.))*.00016; ruv=.62+.1*sp; }
-        else if(chi==1.){ if(tipo>.5&&vDi.y>.5&&vDi.y<1.5){ alta_=nD(P1*330.)*.00022; ruv=.42+.12*sp; } else { vec3 q=P1*1400.; float tr=sin(q.x+q.z*.4)*sin(q.y+q.z*.7); alta_=tr*.00016; ruv=.94; tD*=.86+.16*tr*fino+.18*sp; } }
+        float gp=0., gf=0., fitta=1.; if(chi==0.){ gp=.9; ruv=.60+.08*sp; }
+        else if(chi==1.){ if(tipo>.5&&vDi.y>.5&&vDi.y<1.5){ gf=1.35; ruv=.40+.10*sp; } else { gp=1.25; fitta=2.6; ruv=.95; tD*=.92+.14*sp; } } // tessuto: la stessa grana, più fitta; una trama disegnata a righe da vicino faceva i quadretti
         else if(chi==2.) ruv=.16+.14*sp; else if(chi==3.){ ruv=.26+.1*sp; met=1.; } else if(chi==4.){ float pe=nD(P1*900.); alta_=pe*.0006; ruv=1.; tD*=.55+.7*pe*fino+.35*sp; }
-        else if(chi==5.){ ruv=.03; met=1.; } else if(chi==7.){ float co=abs(sin(atan(P1.x,P1.z+3.)*900.+P1.x*700.)); alta_=(co+nD(P1*800.))*.0007; ruv=1.; tD*=.62+.5*co*fino+.25*sp; }
+        else if(chi==5.){ ruv=.03; met=1.; } else if(chi==7.){ gp=1.9; fitta=1.5; ruv=1.; tD*=.8+.35*sp; }
         else if(chi==8.){ if(tipo<.5){ met=1.; ruv=.34+.12*nD(vec3(P1.x*18.,P1.y*900.,P1.z*900.)); } else if(tipo<1.5) ruv=.08+.08*sp; else { float ve=nD(vec3(P1.x*7.,P1.y*90.,P1.z*90.)+nD(P1*9.)*3.); tD*=.55+.8*ve; ruv=.3; } }
         else if(chi==9.) ruv=.78;
-        if(chi==6.){ tD=texture2D(stampati,vUd).rgb; float vs=1.-step(.196,vUd.y), tasti=step(.74,vUd.y)*step(.468,vUd.x); if(vs>.5&&vUd.x<.915){ ruv=.12; brilla=tD*acceso*(vUd.x<.5?.55:.8); tD*=vUd.x<.5?mix(.55,.3,acceso):mix(.03,.15,acceso); } else if(tasti>.5){ brilla=tD*tD*acceso*.5; ruv=.5; } else ruv=vUd.y>.53?.95:.46; }
+        if(chi==6.){ tD=texture2D(stampati,vUd).rgb; float vs=1.-step(.196,vUd.y), tasti=step(.74,vUd.y)*step(.468,vUd.x); if(vs>.5&&vUd.x<.915){ ruv=.12; brilla=tD*acceso*(vUd.x<.5?.55:vUd.x<.8126?.8:.06); tD*=vUd.x<.5?mix(.55,.3,acceso):mix(.03,.15,acceso); } else if(tasti>.5){ brilla=tD*tD*acceso*.5; ruv=.5; } else ruv=vUd.y>.53?.95:.46; }
         // polvere sui piani, neve sciolta e sale sui tappetini
         float polvere=smoothstep(.55,.95,abs(dot(normalize(vNormal),cross(vAz,vAx))))*step(.02,vLu); if(chi==0.||chi==2.) { tD=mix(tD,vec3(.3,.29,.27),polvere*(.05+.13*sp*sp)); ruv=mix(ruv,.9,polvere*.35); }
         if(chi==9.||chi==4.){ float ac=smoothstep(.5,.72,nD(P1*13.+4.)); if(chi==9.) ruv=mix(ruv,.08,ac); tD=mix(tD,tD*.5,ac)+vec3(.11)*smoothstep(.12,.0,abs(nD(P1*13.+4.)-.5))*.5*smoothstep(.55,.4,P1.y); }
         diffuseColor.rgb=tD;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=ruv;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=met;')
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n if(fino>0.&&alta_!=0.){ vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float de=dot(sx,r1); vec2 dh=vec2(dFdx(alta_),dFdy(alta_)); normal=normalize(abs(de)*normal-sign(de)*(dh.x*r1+dh.y*r2)*fino); }`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=brilla;')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        if(gp+gf>0.&&fino>0.){ // pelle e plastica: la trama di materie-dentro.js, stesa sul piano che guarda meglio
+          vec3 aY=cross(vAz,vAx), nC=abs(vec3(dot(normal,vAx),dot(normal,aY),dot(normal,vAz))), dX=dFdx(P1)*12.5*fitta, dY=dFdy(P1)*12.5*fitta, q=P1*12.5*fitta, Tt, Bt; vec4 t;
+          if(nC.x>nC.y&&nC.x>nC.z){ t=textureGrad(tGrana,q.zy,dX.zy,dY.zy); Tt=vAz; Bt=aY; } else if(nC.y>nC.z){ t=textureGrad(tGrana,q.xz,dX.xz,dY.xz); Tt=vAx; Bt=vAz; } else { t=textureGrad(tGrana,q.xy,dX.xy,dY.xy); Tt=vAx; Bt=aY; }
+          t=t-.5; vec2 k=t.xy*gf+t.zw*gp; normal=normalize(normal+(Tt*k.x+Bt*k.y)*fino); }
+        if(fino>0.&&alta_!=0.){ vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float de=dot(sx,r1); vec2 dh=vec2(dFdx(alta_),dFdy(alta_)); normal=normalize(abs(de)*normal-sign(de)*(dh.x*r1+dh.y*r2)*fino); }`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=brilla; if(chi!=6.) totalEmissiveRadiance+=(diffuseColor.rgb+.012)*bagliore(vPd)*acceso;')
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n#if defined( RE_IndirectSpecular )\n if(chi==5.) radiance=specchiata(radiance,geometryViewDir,normal,.02);\n#endif`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { vec3 asseY=cross(vAz,vAx); float sole_=0.;
         #if NUM_DIR_LIGHTS > 0
           vec3 Lv=directionalLights[0].direction; sole_=passaSole(vPd,vec3(dot(Lv,vAx),dot(Lv,asseY),dot(Lv,vAz)))*smoothstep(.015,.1,vLu)*.78;
         #endif
-        float fuori=chi==5.&&abs(vPd.x)>scatola_.z?1.:0.; sole_=mix(sole_,1.,fuori); reflectedLight.directDiffuse*=sole_; reflectedLight.directSpecular*=sole_;
-        float am=mix(min(1.15,vLu*2.4+.045),1.,fuori); reflectedLight.indirectDiffuse*=am; reflectedLight.indirectSpecular*=chi==5.?1.:min(1.,vLu*1.5); }`)
+        float fuori=vLu>.995?1.:0.; /* specchietti e maniglie di fuori: strumenti/abitacoli.mjs */ sole_=mix(sole_,1.,fuori); reflectedLight.directDiffuse*=sole_; reflectedLight.directSpecular*=sole_;
+        float am=mix(min(1.18,vLu*2.5+.15),1.,fuori); reflectedLight.indirectDiffuse*=am; reflectedLight.indirectSpecular*=chi==5.?1.:min(1.,vLu*1.6+.10); }`)
   }
   m.customProgramCacheKey = () => 'abitacolo'; return m
 }

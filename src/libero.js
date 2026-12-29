@@ -1,4 +1,5 @@
 // Sci libero a Racines: vai dove vuoi, la pendenza è quella vera, le seggiovie ti riportano su.
+import { targa, largaTarga } from './obiettivi.js'
 import { calma } from './qualita.js'
 import { chinato, Discesa, raccoltoDa, spigoloDa } from './fisica.js'
 import { limita } from './corpo.js'
@@ -29,6 +30,7 @@ export class DiscesaLibera extends Discesa {
   metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, derapata: 0, spazza: 0, rincorsa: 0, fresca: 0, affondo: 0, sprofonda: 0, tonfo: null, gelo: 0, lastra: 0, barcolla: 0, fuga: 0, frenaLento: 0, colpoFreno: 0, corsa: undefined, via: null, moto: undefined, sotto: undefined, trav: 0, spinge: 0, piedeFuori: 0, fakie: false, gira: 0 }) }
 
   passo(m, dt) {
+    if (this.mondo.lago?.passo(this, m, dt)) return // sul ghiaccio e sull'acqua del lago: src/sull-acqua.js
     if (this.attrezzo === 'tavola') return passoTavola(this, m, dt) // src/tavola.js
     dt = Math.min(dt, 0.05)
     if (this.trattieni) { this.trattieni = false; this.v = 0; this.spigolo *= 0.9; return } // al cancelletto di partenza
@@ -139,7 +141,7 @@ export class Giro {
     const K = this.stacco; if (K) { this.d.immune = Math.max(this.d.immune ?? 0, 0.6); if (!K.passo(dt, this.d)) return null; this.stacco = null; return K.fine?.() ?? null }
     if (this.d.piedi) return this.d.piedi.passo(m, dt) // src/a-piedi.js
     this.d.passo(m, dt); this.M.nevicata?.bufera?.scia(this.d, dt); this.riposo -= dt
-    if (this.riposo < 0 && !this.d.aria) for (const imp of this.M.impianti) if (Math.hypot(this.d.x - imp.valle[0], this.d.z - imp.valle[1]) < 13) { if (imp.tipo === 'cabinovia' && this.staccati(1, () => this.sali(imp))) return null; return this.sali(imp) } // in cabina gli sci si portano in mano
+    if (this.riposo < 0 && !this.d.aria) for (const imp of this.M.impianti) if (Math.hypot(this.d.x - imp.valle[0], this.d.z - imp.valle[1]) < 13) { if (this.M.ventoImpianti && !this.M.ventoImpianti.apre(imp)) continue; /* chiusa per vento: src/impianti-vento.js */ if (imp.tipo === 'cabinovia' && this.staccati(1, () => this.sali(imp))) return null; return this.sali(imp) } // in cabina gli sci si portano in mano
     return null
   }
 
@@ -172,6 +174,7 @@ export class Mappa {
   tracciati(x, u) {
     const M = this.M.M, P = this.P
     x.lineCap = x.lineJoin = 'round'
+    if (u !== 1) { x.strokeStyle = '#fff'; for (const p of M.piste) { x.lineWidth = (p.w > 26 ? 10 : 7) * u; x.beginPath(); p.p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...P(q))); x.stroke() } } // il filo bianco le stacca dal bosco
     for (const p of M.piste) { x.strokeStyle = '#' + TINTA[p.c].toString(16).padStart(6, '0'); x.lineWidth = (p.w > 26 ? 7 : 4) * u; x.beginPath(); p.p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...P(q))); x.stroke() }
     for (const i of this.M.impianti) { x.strokeStyle = '#10233c'; x.lineWidth = 2.5 * u; x.beginPath(); x.moveTo(...P(i.valle)); x.lineTo(...P(i.monte)); x.stroke(); for (const p of [i.valle, i.monte]) { x.fillStyle = '#10233c'; x.fillRect(P(p)[0] - 5 * u, P(p)[1] - 5 * u, 10 * u, 10 * u) } }
     for (const r of M.rifugi) { const [a, b] = P(r.p); x.fillStyle = '#8a4b22'; x.beginPath(); x.moveTo(a - 6 * u, b); x.lineTo(a, b - 7 * u); x.lineTo(a + 6 * u, b); x.lineTo(a + 6 * u, b + 5 * u); x.lineTo(a - 6 * u, b + 5 * u); x.fill() }
@@ -179,7 +182,9 @@ export class Mappa {
   /** La cartina piccola: un pezzo di quella grande attorno a te, con il nord in alto. */
   piccola(tela, x, z, rotta) {
     const c = tela.getContext('2d'), L = tela.width, lato = 160, [a, b] = this.P([x, z])
-    c.fillStyle = '#dfe6f0'; c.fillRect(0, 0, L, L); c.drawImage(this.base, a - lato / 2, b - lato / 2, lato, lato, 0, 0, L, L)
+    c.fillStyle = '#dfe6f0'; c.fillRect(0, 0, L, L)
+    if (tela.nitida) { const k = L / lato; c.save(); c.imageSmoothingQuality = 'high'; c.beginPath(); c.rect(0, 0, L, L); c.clip(); c.scale(k, k); c.translate(lato / 2 - a, lato / 2 - b); c.drawImage(this.suolo, 0, 0); this.daVicino = true; this.tracciati(c, 0.8); this.daVicino = false; c.restore() } // sul telefono è grande: piste e impianti si ridisegnano a fuoco
+    else c.drawImage(this.base, a - lato / 2, b - lato / 2, lato, lato, 0, 0, L, L)
     this.freccia(c, L / 2, L / 2, rotta, L / 12)
   }
   /** La cartina intera: la parte con le piste riempie il riquadro, con i nomi degli impianti che non si coprono. */
@@ -190,18 +195,18 @@ export class Mappa {
     for (const q of [...M.piste.flatMap((p) => p.p), ...this.M.impianti.flatMap((i) => [i.valle, i.monte]), [x, z]]) { const [a, b] = this.P(q); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b) }
     const s = Math.min(W / (x1 - x0 + 70), H / (y1 - y0 + 110)), ox = (x0 + x1) / 2 - W / 2 / s, oy = (y0 + y1) / 2 - H / 2 / s
     const schermo = this.schermo = (q) => { const [a, b] = this.P(q); return [(a - ox) * s, (b - oy) * s] }
-    c.fillStyle = '#d3dae4'; c.fillRect(0, 0, W, H)
-    c.setTransform(s, 0, 0, s, -ox * s, -oy * s); c.drawImage(this.suolo, 0, 0); this.tracciati(c, k * 0.9 / s); c.setTransform(1, 0, 0, 1, 0, 0)
+    c.fillStyle = '#0f151f'; c.fillRect(0, 0, W, H)
+    c.setTransform(s, 0, 0, s, -ox * s, -oy * s); c.drawImage(this.suolo, 0, 0); this.tracciati(c, k * 0.9 / s); c.setTransform(1, 0, 0, 1, 0, 0); this.via?.(c, k) // la via da seguire sta sotto i nomi
     const alto = Math.round(Math.max(15, Math.min(24, W / k / 25)) * k)
     c.font = `700 ${alto}px "Barlow Condensed", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'
     const [tx, ty] = schermo([x, z]), presi = [[tx - 18 * k, ty - 18 * k, 36 * k, 36 * k]]
-    for (const i of this.M.impianti) {
-      const [a, b] = schermo(i.monte), w = c.measureText(i.nome).width + alto * 0.8, h = alto * 1.35
-      const posti = [[a - w / 2, b - h - 7 * k], [a - w / 2, b + 7 * k], [a + 9 * k, b - h / 2], [a - w - 9 * k, b - h / 2], [a - w / 2, b - 2 * h - 9 * k], [a - w / 2, b + h + 9 * k]].map(([u, v]) => [limita(u, 4, W - w - 4), limita(v, 4, H - h - 4), w, h])
+    const nomi = this.M.impianti.map((i) => ({ nome: i.nome, p: i.monte })), Z = this.scelto; if (Z) { const [a, b] = schermo(Z.p); presi.push([a - 25 * k, b - 25 * k, 50 * k, 50 * k]); const g = nomi.findIndex((q) => q.nome === Z.nome); if (g >= 0) nomi.splice(g, 1); nomi.unshift({ ...Z, scelto: true }) } // chi hai scelto prende posto per primo
+    for (const i of nomi) {
+      const [a, b] = schermo(i.p), h = Math.round(alto * 1.35), w = largaTarga(c, i.nome, h)
+      const r = (i.scelto ? 28 : 7) * k, posti = [[a - w / 2, b - h - r], [a - w / 2, b + r], [a + 9 * k, b - h / 2], [a - w - 9 * k, b - h / 2], [a - w / 2, b - 2 * h - 9 * k], [a - w / 2, b + h + 9 * k], [a + 9 * k, b - 2 * h], [a - w - 9 * k, b - 2 * h], [a + 9 * k, b + h], [a - w - 9 * k, b + h], [a - w / 2, b - 3.4 * h], [a - w / 2, b + 2.4 * h]].map(([u, v]) => [limita(u, 4, W - w - 4), limita(v, 4, H - h - 4), w, h])
       const q = posti.find((r) => presi.every((o) => r[0] > o[0] + o[2] || r[0] + r[2] < o[0] || r[1] > o[1] + o[3] || r[1] + r[3] < o[1])) ?? posti[0]
       presi.push(q)
-      c.fillStyle = '#fff'; c.strokeStyle = '#10233c'; c.lineWidth = 2 * k; c.beginPath(); c.roundRect(...q, h / 2); c.fill(); c.stroke()
-      c.fillStyle = '#10233c'; c.fillText(i.nome, q[0] + w / 2, q[1] + h / 2 + k)
+      targa(c, i.nome, ...q, i.scelto ? '#ffc531' : undefined)
     }
     this.freccia(c, tx, ty, rotta, 15 * k)
   }
