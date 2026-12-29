@@ -38,7 +38,7 @@ export function teloSciolto(N, liv, c, seme, { riga, fine, mossi, frangia }, A, 
         if (bordo > 0) { const a = mis(a0, az * G * s, t), p = pelle(a, mis(A.attaccatura(Math.abs(a) / G, .08) + .001, yE, S(.75, 1, t)), 0), w = uni([p[0], p[1] - CY, p[2] - CZ]); u = uni([0, 1, 2].map((i) => mis(u[i], w[i], bordo))) }
         const r = A.raggio(u, c) + alto * (.62 + .38 * S(0, .3, t)) + .0016 * Math.sin(q * 23 + seme) * S(0, .4, t); pt.push([u[0] * r, CY + u[1] * r, CZ + u[2] * r])
       }
-      const da = pt[sopra], zc = -.012, dx = da[0], dz = da[2] - zc, l0 = Math.hypot(dx, dz), ux = dx / l0, uz = dz / l0, giu = fine + .012 * (caso(j % J, seme + (s > 0 ? 1 : j === J ? 1 : 2)) - .5) + .030 * (1 - S(0, .3, q)) - .012 * S(.6, 1, q)
+      const da = pt[sopra], zc = -.012, dx = da[0], dz = da[2] - zc, l0 = Math.hypot(dx, dz), ux = dx / l0, uz = dz / l0, giu = fine + (fine > 1.5 ? .012 : .034) * (caso(j % J, seme + (s > 0 ? 1 : j === J ? 1 : 2)) - .5) + .030 * (1 - S(0, .3, q)) - .012 * S(.6, 1, q)
       const caschetto = fine > 1.5
       const nuca = S(.25, .8, -uz)
       let l = l0
@@ -81,7 +81,7 @@ export function teloRaccolto(N, liv, c, seme, T, meta, A, ossa) {
   for (let j = 0; j <= J; j++) { const q = j / J
     if (!meta) giro.push(orlo(mis(-180, 180, q))); else if (q < .55) giro.push(orlo(mis(0, 180, q / .55) * meta)); else { const f = mis(-1.95, 1.0, (q - .55) / .45); giro.push(uni([.0006 * meta, Math.cos(f), Math.sin(f)])) } }
   const col = giro.map((a, j) => { const fi = Math.acos(lim(pun(a, uT), -1, 1)), sa = Math.sin(fi) || 1e-3, pt = []
-    for (let k = 0; k <= K; k++) { const t = k / K * .97; let u = A.strada(a, uT, t, fi, A.sopra(a, T)); let r = A.raggio(u, c) + .0022 + .0048 * Math.sin(Math.min(1, t * 1.8) * Math.PI / 2) + .0010 * Math.sin(j * 2.3 + seme) * S(0, .3, t), p = [u[0] * r, CY + u[1] * r, CZ + u[2] * r]
+    for (let k = 0; k <= K; k++) { const t = k / K * .97; let u = A.strada(a, uT, t, fi, A.sopra(a, T)); let r = A.raggio(u, c) + .0030 + .0066 * Math.sin(Math.min(1, t * 1.8) * Math.PI / 2) + .0010 * Math.sin(j * 2.3 + seme) * S(0, .3, t), p = [u[0] * r, CY + u[1] * r, CZ + u[2] * r]
       const an = Math.abs(Math.atan2(p[0], p[2] - .008)) / G, su = A.attaccatura(an, .08); if (an < 112 && p[1] < su) { const y = mis(p[1], su, 1 - S(100, 112, an)); if (an < 58) { const w = uni([p[0], y - CY, p[2] - CZ]), R = A.raggio(w, c) + .003; p = [w[0] * R, CY + w[1] * R, CZ + w[2] * R] } else p = [p[0] * 1.02, y, p[2]] } pt.push(p) }
     return pt })
   cuci(N, col, (k) => mis(.20, .34, k / K), seme * 7 + 20 + (meta || 0), 0, ossa)
