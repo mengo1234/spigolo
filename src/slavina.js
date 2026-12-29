@@ -134,7 +134,8 @@ export class Slavina {
   get impegna() { return !!this.L?.impegna }
   /** Chi ha scelto un lato viene accompagnato fuori; chi va dritto lo decide percorsi-segreti.js. undefined = non dico niente. */
   mira(x, z, rotta) {
-    const L = this.L; if (!L?.corre || L.fase !== 'corsa' || L.fermo) return undefined; if (L.esito) return rotta; if (Math.abs(L.l) < 4.5) return undefined
+    const L = this.L; if (L?.rientra && Math.abs(L.l) > 6) { const a = this.V.posto(L.s + 16, L.l * 0.4); return Math.atan2(a.x - x, z - a.z) }
+    if (!L?.corre || L.fase !== 'corsa' || L.fermo) return undefined; if (L.esito) return rotta; if (Math.abs(L.l) < 4.5) return undefined
     const v = Math.sign(L.l), a = this.V.posto(L.s + 9, L.l + v * 10); return Math.atan2(a.x - x, z - a.z)
   }
   /** Dov'è il piede del fronte a l metri di lato: mai una riga, a lingue che scattano avanti e restano indietro. */
@@ -204,7 +205,7 @@ export class Slavina {
   pelle(F, alta, corre, nasce) {
     const O = this.oss ??= new Float32Array(GU * GV * 4), V = this.V, g = this.muro.geometry.attributes, P = g.position.array, N = g.fuori.array, W = g.dove.array, A = this.p, lunga = LUNGA * (0.3 + 0.7 * nasce) * (0.35 + 0.65 * (this.coda ?? 1))
     for (let i = 0; i < GU; i++) {
-      const u = i / (GU - 1) * 2 - 1, l = this.lato(u, F), lato = 1 - liscio(0.72, 1, Math.abs(u)), testa = this.piede(l, F, corre), h = alta * (0.62 + 0.76 * grana(l * 0.11 + 20, (this.nata ?? 0) * 0.35)) * (0.75 + 0.5 * Math.min(1, Math.abs(l) / 18)) * (0.25 + 0.75 * lato)
+      const u = i / (GU - 1) * 2 - 1, l = this.lato(u, F), lato = 1 - liscio(0.72, 1, Math.abs(u)), testa = this.piede(l, F, corre), h = alta * (0.62 + 0.76 * grana(l * 0.11 + 20, (this.nata ?? 0) * 0.35)) * (0.75 + 0.5 * Math.min(1, Math.abs(l) / 18)) * (this.L ? lato : 0.25 + 0.75 * lato) // di lato si vede dove finisce: va a zero
       for (let j = 0; j < GV; j++) { const [dietro, su] = PROFILO[j], s = testa - dietro * lunga, a = V.posto(Math.max(1, s), l), k = (j * GU + i) * 4, vivo = liscio(-4, 6, s); O[k] = a.x; O[k + 1] = this.suolo(a.x, a.z) + su * h * vivo; O[k + 2] = a.z; O[k + 3] = h * vivo * liscio(-0.12, 0.35, su) }
     }
     for (let v = 0; v < NV; v++) { const y = v / (NV - 1) * (GV - 1), j = Math.min(GV - 2, Math.floor(y)), b = y - j
@@ -289,7 +290,7 @@ class Segni {
   constructor(S) {
     this.S = S; const g = new THREE.BufferGeometry(), n = TAGLI * (PASSI + 1) * 2; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3))
     const I = []; for (let r = 0; r < TAGLI; r++) for (let i = 0; i < PASSI; i++) { const k = (r * (PASSI + 1) + i) * 2; I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) } g.setIndex(I)
-    this.m = new THREE.Mesh(g, S.crepa.material); this.m.frustumCulled = false; this.m.visible = false; S.crepa.parent.add(this.m); this.L = []
+    const tinta = S.crepa.material.clone(); tinta.color.set(0x7d9ac6); tinta.emissive.set(0x2c4468); this.m = new THREE.Mesh(g, tinta); this.m.frustumCulled = false; this.m.visible = false; S.crepa.parent.add(this.m); this.L = []
   }
   azzera() { this.L = []; this.m.visible = false; this.m.geometry.attributes.position.array.fill(0) }
   via() { this.finita = 5 }
@@ -297,7 +298,7 @@ class Segni {
   apri(che, s, l) {
     const T = (s1, l1, a, lungo, largo, dura, dopo = 0) => { if (this.L.length < TAGLI) this.L.push({ s: s1, l: l1, a, lungo, largo, dura, t: -dopo, seme: this.L.length + 1 }) }; this.finita = undefined
     if (che === 'crepe') { T(s + 11, l + 1.5, 0.12, 5, 0.05, 0.9); T(s + 16, l - 1.2, Math.PI - 0.2, 6, 0.06, 1.1, 0.25); T(s + 21, l + 0.6, 0.3, 4, 0.045, 0.8, 0.6) }
-    else if (che === 'tonfo') { T(s + 3, l + 0.5, 0.18, 13, 0.1, 0.38); T(s + 3, l - 0.5, Math.PI - 0.18, 13, 0.1, 0.38); this.polvere(s + 3, l, 13, 26) } // la crepa parte dalle punte degli sci e scappa ai due lati
+    else if (che === 'tonfo') { T(s + 3, l + 0.5, 0.18, 13, 0.07, 0.38); T(s + 3, l - 0.5, Math.PI - 0.18, 13, 0.07, 0.38); this.polvere(s + 3, l, 13, 26) } // la crepa parte dalle punte degli sci e scappa ai due lati
     else { T(s - 5, l, 0.05, 21, 0.2, 0.7); T(s - 5, l, Math.PI - 0.05, 21, 0.2, 0.7); T(s + 6, l + 3, 0.5, 9, 0.12, 0.6, 0.2); T(s + 6, l - 3, Math.PI - 0.5, 9, 0.12, 0.6, 0.3); this.polvere(s - 5, l, 20, 40) }
     this.m.visible = true
   }

@@ -4,10 +4,10 @@ import { cadi } from './caduta.js'
 
 const G = 9.81, limita = (v, a, b) => Math.min(b, Math.max(a, v)), liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 /** Dove succedono le cose lungo la via, in metri dall'ingresso. */
-export const SEGNI = { crepe: 26, tonfo: 40, cede: 52, stacco: 62 }
+export const SEGNI = { crepe: 24, tonfo: 54, cede: 76, stacco: 88 }
 export const NEVE = {
-  dietro: 24, // la frattura si apre così lontano alle tue spalle
-  parte: 5, attrito: 0.06, freno: 0.0035, mangia: 0.42, cresce: 260, // una lastra che scivola: parte pesante, raccoglie neve e più ne ha meno l'aria la ferma
+  dietro: 20, // la frattura si apre così lontano alle tue spalle
+  parte: 5, attrito: 0.06, freno: 0.003, mangia: 0.47, cresce: 260, // una lastra che scivola: parte pesante, raccoglie neve e più ne ha meno l'aria la ferma
   largo: 25, stretto: 13, sale: 3.6, // il fronte è largo così per lato, meno dove il fianco sale di qualche metro: lì la neve non arriva
   prende: 2.4, trascina: 0.86, frena: 6.5,
 }
@@ -20,7 +20,7 @@ export const ala = (l, quanto = 0.045, tetto = 9) => { const a = Math.max(0, Mat
 export class Valanga {
   /** V: la via (posto(s, l), lunga). altezza(x, z): la neve. */
   constructor({ V, altezza }) { this.V = V; this.altezza = altezza; this.azzera() }
-  azzera() { Object.assign(this, { fase: 'quieta', f: null, v: 0, t: 0, fatti: new Set(), airbag: 0, u: 0, sotto: null, lei: null, esito: null, resta: null, s: 0, l: 0, nuotate: 0, mani: 0, largo: 0, fermo: false, ultima: -1 }) }
+  azzera() { Object.assign(this, { fase: 'quieta', f: null, v: 0, t: 0, fatti: new Set(), airbag: 0, u: 0, sotto: null, lei: null, esito: null, resta: null, s: 0, l: 0, nuotate: 0, mani: 0, parla: false, largo: 0, fermo: false, ultima: -1 }) }
   inizio(s = 0) { this.azzera(); this.fase = 'segni'; this.s = s; this.lei = { s: s + 11, l: -3.4, v: 7, stato: 'scia' } }
 
   /** Metri per lato in cui passa il fronte, a s metri. verso +1 = sinistra della via, −1 = destra. */
@@ -44,7 +44,9 @@ export class Valanga {
   una(nome, si) { if (!si || this.fatti.has(nome)) return false; this.fatti.add(nome); return true }
   get corre() { return this.f !== null }
   /** Finché succede qualcosa il percorso non finisce e non si dà per lasciato, dovunque tu sia. */
-  get impegna() { return this.corre && this.esito !== 'seminata' && (this.fase !== 'uscito' || this.lei?.stato === 'sotto') && !(this.fermo && this.lei?.stato === 'scia' && this.fase === 'corsa') }
+  get impegna() { return this.corre && this.esito !== 'seminata' && (this.fase !== 'uscito' || this.parla || this.lei?.stato === 'sotto') && !(this.fermo && this.lei?.stato === 'scia' && this.fase === 'corsa') }
+  /** Tirato fuori lontano dal centro: si riparte da lì, il percorso non è lasciato. */
+  get rientra() { return this.corre && this.fase === 'uscito' && Math.abs(this.l) < 60 }
   /** Lei è sotto, la neve è ferma e tu sei in piedi: tocca a te. */
   tocca(d) { return !!this.fermo && this.lei?.stato === 'sotto' && !d.caduta && this.fase !== 'sotto' && this.fase !== 'preso' }
   /** Lo zaino airbag si può tirare da quando la placca cede fino a quando la neve ti sta portando via. */
