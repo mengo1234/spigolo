@@ -117,9 +117,11 @@ const S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); 
 const SPALLA = [.21, 1.428, 0], MANO = [.588, 1.046, .081]
 /** Campo di deformazione della corporatura: vale per i punti e per le ossa, così il corpo resta attaccato allo scheletro.
  *  f: { donna 0..1, petto 0..1, robusto -.4..1, bambino 0..1, spalle -1..1, naso, mandibola, guance, mento, occhi: -1..1 } */
+/** Più si scende sotto l'ascella più il braccio è lontano: prima il fianco largo di giacche e maglioni era preso per braccio, restava fuori dalle misure e sporgeva a campana. */
+export const SOTTO_ASCELLA = (y) => Math.min(.20, Math.max(0, 1.30 - y) * .9)
 export function deforma(p, f) {
   let [x, y, z] = p; const AN = f.vecchio || 0, cade = f.cade || (f.sotto ? f.sotto * S(.83, .90, y) : 0), s = x < 0 ? -1 : 1, b = f.bambino || 0, d = b ? 0 : f.donna || 0, dv = f.viso ?? d, r = f.robusto || 0, V = f.vita ?? .5, FI = f.fianchi ?? .3, SE = f.sedere ?? .45, PA = b ? 0 : f.pancia || 0; x = Math.abs(x) // di chi è bambino il corpo non sa mai se è donna: dv vale solo per il viso
-  const br = y > .74 && y < 1.53 && !(f.nudo && y < .99 && x < .4) ? S(.165, .235, x - Math.max(0, y - 1.4) * .5) * (f.nudo && x < .4 ? S(.99, 1.05, y) : 1) : 0, testa = S(1.50, 1.56, y) * (1 - br), gam = 1 - S(.80, .90, y)
+  const br = y > .74 && y < 1.53 && !(f.nudo && y < .99 && x < .4) ? S(.165, .235, x - Math.max(0, y - 1.4) * .5 - (f.nudo ? 0 : SOTTO_ASCELLA(y))) * (f.nudo && x < .4 ? S(.99, 1.05, y) : 1) : 0, testa = S(1.50, 1.56, y) * (1 - br), gam = 1 - S(.80, .90, y)
   if (br > 0) {   // il braccio si assottiglia o ingrossa attorno al suo asse
     const ux = .378, uy = -.382, uz = .081, L = ux * ux + uy * uy + uz * uz, t = Math.max(-.1, Math.min(1.35, ((x - SPALLA[0]) * ux + (y - SPALLA[1]) * uy + (z - SPALLA[2]) * uz) / L)), ax = SPALLA[0] + ux * t, ay = SPALLA[1] + uy * t, az = SPALLA[2] + uz * t, k = 1 + br * (1 - S(.85, 1, t)) * (d * (-.20 + .07 * FI) + .16 * r - .05 * b) + br * S(.9, 1, t) * (-.10 * d - .06 * b)
     x = ax + (x - ax) * k; y = ay + (y - ay) * k; z = az + (z - az) * k
@@ -129,7 +131,7 @@ export function deforma(p, f) {
     const vita = C(y, 1.12, .10), fianchi = C(y, .92, .10), torace = C(y, 1.33, .12), pancia = C(y, 1.06, .15), k = 1 + tr * (d * (-(.09 + .13 * V) * (1 - .42 * cade) * vita + (.02 + .15 * FI) * (1 - .30 * cade) * fianchi - .085 * torace) - uo * (.050 * vita + .045 * fianchi) + r * (.15 + .10 * pancia)), kz = 1 + tr * (d * (-(.06 + .07 * V) * (1 - .6 * cade) * vita + (.02 + .07 * FI) * (1 - .5 * cade) * fianchi - .07 * torace) + r * .13)
     x *= k; z *= kz; if (z > 0) z += tr * S(.02, .08, z) * ((r > 0 ? r * .05 * pancia : 0) + PA * .085 * C(y, 1.045, .145) * (1 - .45 * S(.05, .19, x)))
     // giacche, piumini e maglioni non fasciano: la stoffa va tesa da un seno all'altro e dal punto più sporgente scende dritta
-    if (z > 0 && d && !b && cade) { const pe = f.petto ?? .5, cl = .018 * pe + .030 * (f.cala || 0), su = S(1.445 - cl, 1.285 - cl, y), giu = 1 - S(1.275 - cl, 1.10 - .10 * cade, y) * (.96 - .10 * cade * pe), lar = 1 - S(.070, .185, x), va = 1 - (.16 - .10 * cade) * Math.exp(-((x / .026) ** 2)) * C(y, 1.29, .07); z += tr * d * S(.0, .075, z) * (.034 - .014 * cade + .050 * pe) * su * giu * lar * va }
+    if (z > 0 && d && !b && cade) { const pe = f.petto ?? .5, cl = .018 * pe + .030 * (f.cala || 0), su = S(1.445 - cl, 1.285 - cl, y), giu = 1 - S(1.275 - cl, 1.10 - .10 * cade, y) * (.96 - .10 * cade * pe), lar = 1 - S(.070, .185, x), va = 1 - (.16 - .10 * cade) * Math.exp(-((x / .026) ** 2)) * C(y, 1.29, .07); z += tr * d * S(.0, .075, z) * (.028 - .012 * cade + .042 * pe) * su * giu * lar * va }
     else if (z > 0 && d && !b && !f.nudo) { const pe = f.petto ?? .5, cy = 1.272 - .014 * pe - .034 * (f.cala || 0), qx = (x - .079) / (x < .079 ? .080 : .086 + .012 * pe), qy = (y - cy) / (y < cy ? .086 - .006 * pe : .150), w = Math.pow(1 - S(.0, 1.14, Math.hypot(qx, qy)), 1.05); z += tr * d * (b ? 0 : 1) * S(.02, .08, z) * (.034 + .062 * pe) * w; x += tr * d * (b ? 0 : 1) * S(.02, .08, z) * .018 * pe * w * S(.06, .13, x) }
   }
   if (z < 0 && d && !b && !f.nudo && y < 1.08) { // il sedere: i calzoni lo seguono morbidi, giacca e gonna si appoggiano al punto più sporgente e da lì cadono dritte
@@ -149,7 +151,7 @@ export function deforma(p, f) {
       }
     }
   }
-  x += -(.038 * d + .018 * b + .010 * d * AN - .02 * (f.spalle || 0) - .012 * Math.max(0, r)) * S(.08, .21, x) * S(1.0, 1.25, y + br * .5) * (1 - testa)
+  x += -(.028 * d + .018 * b - .0095 * (f.spalle || 0) - .002 * Math.max(0, r)) * S(.08, .21, x) * S(1.0, 1.25, y + br * .5) * (1 - testa)
   { const t = S(1.50, 1.58, y); const k = 1 + (b ? .24 * b : f.nudo ? 0 : .025 + .07 * Math.max(0, r)) * t; /* chi è robusto ha anche la testa più piena: prima si allargava solo il corpo */ if (t) { x *= k; z *= k; y = 1.55 + (y - 1.55) * k } y -= .05 * b * S(.1, .9, y) }
   if (f.vecchio && !f.nudo) z += .030 * S(1.22, 1.52, y) // l'età curva un poco le spalle
   p[0] = x * s; p[1] = y; p[2] = z; return p
@@ -172,7 +174,7 @@ export function cuci(persone, livello) { const g = cuciPiano(persone, livello); 
 /** Come cuci, ma si ferma dopo ogni pezzo: chi la chiama decide quando andare avanti (niente scatti mentre si gioca). */
 export function* cuciPiano(persone, livello) {
   let nv = 0, ni = 0; const presi = new Map(), serve = (c) => (c.da ?? 0) <= livello; if (livello < 2) for (const { capi } of persone) for (const c of capi) if (serve(c) && TAGLI[c.n]) yield* taglioPiano(c.n, livello, c.testa, c.seme); for (const { capi } of persone) for (const c of capi) if (serve(c)) { const l = SARTO ? inOrdine(prendi1(c, livello)) : prendi1(c, livello); presi.set(c, l); nv += l.n; ni += l.m }
-  const corti = SARTO && !livello && persone.length === 1 && raffinato() ? FASCE_MM.map(() => []) : null
+  const corti = SARTO && !livello && persone.length === 1 && raffinato() ? [...FASCE_MM, Infinity].map(() => []) : null // l'ultimo è per l'ombra
   const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), chi = new Uint8Array(nv * 4), uv = new Uint16Array(nv * 2), oss = new Uint8Array(nv * 4), pes = new Uint8Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), p = [0, 0, 0], sc = D.scala / 32767; let v = 0, i = 0
   for (const { capi, forma: sua, riga } of persone) { const sopra = Math.max(0, ...capi.map(c => CADE[c.n] ?? 0)); for (const c of capi) {
     const forma = sua?.donna && (CADE[c.n] || c.n === 'dirndl' || c.n === 'calzoni' && sopra) ? { ...sua, cade: CADE[c.n], gonna: c.n === 'dirndl', sotto: c.n === 'calzoni' ? sopra : 0 } : sua
@@ -197,7 +199,7 @@ export function* cuciPiano(persone, livello) {
         if (t) { const y = p[1] - 1.702, r = Math.hypot(p[0] / .073, z / .092, y > 0 ? y / .1 : 0); if (r > 1) { const k = 1 + (1 / r - 1) * t; p[0] *= k; p[2] = .012 + z * k; if (y > 0) p[1] = 1.702 + y * k } } }
       const latoCalzone = p[0], quotaCalzone = p[1], zManica = p[2]
       if (!c.foggia && forma.donna > .5 && !forma.bambino && livello < 3 && p[1] > .76 && p[1] < 1.42 && Math.abs(p[0]) < .26) rigira(p, nor, q * 4, forma)
-      if (c.foggia) c.foggia(p); else { sulCorpo(p, c.n); if (c.lana) { if (c.posto === POSTO.pelle) orecchieSotto(p, c.lana, pressioneLana) } else if (c.posto === POSTO.capelli && c.n !== 'sopracciglia' && c.n !== 'sottoCasco') chiomaPiena(p, forma); deforma(p, forma) } pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
+      if (c.foggia) c.foggia(p); else { sulCorpo(p, c.taglia || c.n); if (c.lana) { if (c.posto === POSTO.pelle) orecchieSotto(p, c.lana, pressioneLana) } else if (c.posto === POSTO.capelli && c.n !== 'sopracciglia' && c.n !== 'sottoCasco') chiomaPiena(p, forma); deforma(p, forma) } pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
       chi[q * 4] = c.posto + B.u8[o + 9]; chi[q * 4 + 1] = riga; chi[q * 4 + 2] = z.str ? z.str[k] : z.strato + freno; chi[q * 4 + 3] = (z.disegno ?? c.disegno | 0) + 32 * livello
       uv[q * 2] = B.i16[h + 5] & 65535; uv[q * 2 + 1] = B.i16[h + 6] & 65535; for (let a = 0; a < 4; a++) { oss[q * 4 + a] = B.u8[o + 14 + a]; pes[q * 4 + a] = B.u8[o + 18 + a] }
       if (c.manicaFesta) pesaManica(latoCalzone, quotaCalzone, zManica, oss, pes, q * 4)
@@ -214,7 +216,7 @@ export function* cuciPiano(persone, livello) {
     v += n; i += m; yield
   } }
   if (!SARTO) return maglia({ pos, nor, chi, uv, oss, pes, idx }); const pieno = senzaNiente(idx); if (!corti) return maglia({ pos, nor, chi, uv, oss, pes, idx: pieno })
-  const tutti = new idx.constructor(corti.reduce((s, l) => s + l.length, pieno.length)), fasce = [[0, pieno.length, 0]]; tutti.set(pieno); let da = pieno.length; corti.forEach((l, q) => { tutti.set(l, da); fasce.push([da, l.length, FASCE_MM[q]]); da += l.length })
+  const tutti = new idx.constructor(corti.reduce((s, l) => s + l.length, pieno.length)), fasce = [[0, pieno.length, 0]]; tutti.set(pieno); let da = pieno.length; corti.forEach((l, q) => { tutti.set(l, da); fasce.push([da, l.length, FASCE_MM[q] ?? Infinity]); da += l.length })
   return maglia({ pos, nor, chi, uv, oss, pes, idx: tutti, fasce })
 }
 /** Quanti punti ha un capo a un livello. */

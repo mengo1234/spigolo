@@ -1,18 +1,20 @@
 // Le forme della gente: quanto un capo sta largo sul corpo e che corporatura ha ognuno. Solo misure; le applica src/persone-corpo.js.
 // I capi del file sono nati a botte: all'orlo la giacca stava a 9 cm dal bacino davanti e a 6 dietro, larga da qualunque parte la si guardasse. Qui cade dritta dal petto.
 /** quota a riposo → [largo, davanti, dietro]: per quanto si moltiplica la distanza dal centro del corpo. Sopra l'ultima e sotto la prima quota vale l'estremo. */
-const GIACCA = [[.78, .99, .86, .93], [.85, .98, .845, .905], [.90, .95, .775, .865], [.95, .925, .80, .885], [1.0, .905, .83, .858], [1.05, .935, .853, .853], [1.10, .98, .879, .834], [1.15, 1, .913, .855], [1.20, 1, .95, .897], [1.25, 1, .98, .936], [1.31, 1, 1, 1]]
+const GIACCA = [[.78, .99, .86, .93], [.85, .98, .845, .905], [.90, .885, .775, .865], [.95, .835, .80, .885], [1.0, .82, .83, .858], [1.05, .885, .853, .853], [1.10, .98, .879, .834], [1.15, 1, .913, .855], [1.20, 1, .95, .897], [1.25, 1, .98, .936], [1.31, 1, 1, 1]]
+// Il maglione è più corto e sta più vicino della giacca; la camicia infilata nei calzoni di cuoio segue il petto e la vita.
+const MAGLIONE = GIACCA.map(([y, x, a, d]) => [y, x * .97, a * .95, d * .97]), CAMICIA = [[.98, .84, .72, .84], [1.05, .86, .72, .83], [1.12, .90, .75, .81], [1.20, .94, .82, .87], [1.25, .97, .88, .92], [1.31, 1, 1, 1]]
 const LARGHI = {
-  giacca: GIACCA, cappuccio: GIACCA, piumino: GIACCA, dotazione: GIACCA, maglione: GIACCA,
+  giacca: GIACCA, cappuccio: GIACCA, piumino: GIACCA, dotazione: GIACCA, maglione: MAGLIONE, camicia: CAMICIA,
   calzoni: [[.86, 1, 1, 1], [.90, .97, .97, .97], [.925, .93, .80, .92], [.95, .88, .66, .87]],
-  cuoio: [[.74, 1, 1, 1], [.80, 1, .93, 1], [.85, .97, .85, .98], [.90, .95, .83, .96], [1.0, .93, .81, .95], [1.06, .92, .81, .95]],
+  cuoio: [[.74, 1, 1, 1], [.80, 1, .93, 1], [.85, .93, .77, .93], [.90, .90, .71, .90], [1.0, .86, .67, .86], [1.06, .84, .67, .86]],
 }
 const S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 // una tabella al mezzo centimetro, raccordata senza spigoli (Hermite con le pendenze dei vicini)
 const PASSO = .005, DA = .74, N = Math.round((1.34 - DA) / PASSO) + 1, TAGLI = {}
 for (const [n, T] of Object.entries(LARGHI)) { const t = TAGLI[n] = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const y = DA + i * PASSO; let k = 0; while (k < T.length - 1 && T[k + 1][0] < y) k++; const b = T[k], c = T[Math.min(T.length - 1, k + 1)], a = T[Math.max(0, k - 1)], d = T[Math.min(T.length - 1, k + 2)], h = c[0] - b[0], u = h ? Math.min(1, Math.max(0, (y - b[0]) / h)) : 0, m = (q, w, j) => w[0] === q[0] ? 0 : h * (w[j] - q[j]) / (w[0] - q[0]); for (let j = 1; j < 4; j++) t[i * 3 + j - 1] = h ? (1 + 2 * u) * (1 - u) ** 2 * b[j] + u * (1 - u) ** 2 * m(a, c, j) + u * u * (3 - 2 * u) * c[j] - u * u * (1 - u) * m(b, d, j) : b[j] } }
 // Le maniche: a metà avambraccio la giacca era larga 16 cm su un braccio di 9, il doppio del vero. [punto fra spalla e polso, quanto resta del raggio]
-const MANICHE = { giacca: [[-.1, .97], [.12, .93], [.35, .84], [.55, .80], [.80, .83], [.93, .90], [1, 1]], piumino: [[-.1, .96], [.12, .92], [.35, .85], [.55, .83], [.80, .86], [.93, .93], [1, 1]], maglione: [[-.1, .97], [.12, .91], [.35, .80], [.55, .79], [.80, .82], [.93, .92], [1, 1]] }; MANICHE.dotazione = MANICHE.cappuccio = MANICHE.giacca; MANICHE.dirndl = [[-.1, .95], [.15, .84], [.45, .84], [.6, .9], [1, 1]]
+const MANICHE = { giacca: [[-.1, .97], [.12, .93], [.35, .84], [.55, .80], [.80, .83], [.93, .90], [1, 1]], piumino: [[-.1, .96], [.12, .92], [.35, .85], [.55, .83], [.80, .86], [.93, .93], [1, 1]], maglione: [[-.1, .97], [.12, .91], [.35, .80], [.55, .79], [.80, .82], [.93, .92], [1, 1]] }; MANICHE.dotazione = MANICHE.cappuccio = MANICHE.giacca; MANICHE.camicia = MANICHE.maglione.map(([t, k]) => [t, k * (t > .05 && t < .95 ? .95 : 1)]); MANICHE.dirndl = [[-.1, .95], [.15, .84], [.45, .84], [.6, .9], [1, 1]]
 const SP = [.21, 1.428, -.020], AS = [.378, -.382, .101], LL = AS[0] ** 2 + AS[1] ** 2 + AS[2] ** 2
 function manica(p, T) {
   const x = Math.abs(p[0]), s = p[0] < 0 ? -1 : 1, qx = x - SP[0], qy = p[1] - SP[1], qz = p[2] - SP[2], t = (qx * AS[0] + qy * AS[1] + qz * AS[2]) / LL; if (t > 1.02 || p[1] < .9) return
@@ -24,7 +26,8 @@ function manica(p, T) {
 /** Porta un punto a riposo alla larghezza giusta. Il busto con le tabelle sopra, le maniche attorno al loro asse. */
 export function sulCorpo(p, capo) {
   if (MANICHE[capo] && Math.abs(p[0]) > .145) manica(p, MANICHE[capo]); const t = TAGLI[capo]; if (!t || p[1] > 1.335) return
-  const x = Math.abs(p[0]), y = p[1], br = y > .95 ? S(.165, .235, x - Math.max(0, y - 1.4) * .5) : y > .74 && capo !== 'calzoni' && capo !== 'cuoio' ? S(.235, .27, x) : 0; if (br >= 1) return
+  if (capo === 'cuoio' && p[1] < .86) { const k = 1 - .17 * S(.86, .66, p[1]) * S(.03, .10, Math.abs(p[0])), ax = Math.sign(p[0]) * .107; p[0] = ax + (p[0] - ax) * k; p[2] = -.01 + (p[2] + .01) * (1 - .17 * S(.86, .66, p[1])) } // le gambe dei calzoni di cuoio scendono dritte, non a palloncino
+  const x = Math.abs(p[0]), y = p[1], br = S(.165, .235, x - Math.min(.20, Math.max(0, 1.30 - y) * .9)); if (br >= 1) return
   const q = Math.min(N - 1.001, Math.max(0, (y - DA) / PASSO)), i = q | 0, f = q - i, v = (j) => t[i * 3 + j] * (1 - f) + t[i * 3 + 3 + j] * f, w = 1 - br
   p[0] *= 1 + (v(0) - 1) * w; const k = p[2] > 0 ? v(1) : v(2), c = S(0, .05, Math.abs(p[2])); p[2] *= 1 + (k - 1) * w * c
 }
@@ -48,14 +51,15 @@ export function chiomaPiena(p, f) {
 /** Sotto la maglia l'orecchio si schiaccia sulla tempia, non buca la lana. */
 export function orecchieSotto(p, lana, pressione) {
   const x = Math.abs(p[0]); if (x < .083 || p[1] < 1.60 || p[1] > 1.73) return
-  const t = pressione(lana, Math.atan2(x, p[2] - .012), p[1]); if (t) p[0] = Math.sign(p[0]) * (x + (Math.min(x, .083 + (x - .083) * .22) - x) * t)
+  const a = Math.atan2(x, p[2] - .012), t = lana === 'cappellino' || lana === 'tirolese' ? 0 : Math.max(pressione(lana, a, p[1]), pressione(lana, a, p[1] + .014)); // un dito sotto l'orlo il lobo è ancora tirato in dentro: se no esce attraverso la lana
+   if (t) p[0] = Math.sign(p[0]) * (x + (Math.min(x, .083 + (x - .083) * .08) - x) * t)
 }
-// Il cranio delle due teste e la testa di prova su cui sono disegnati i berretti (src/berretti.js), dal centro del berretto: fianco, fronte, nuca, cima.
-const CRANI = [[.0855, .1075, .1170, .1040], [.0835, .1075, .1040, .1030]], PROVA = [.0975, .1040, .1285, .1090], ARIA = [.0060, .0055, .0060, .0055]
+// Il cranio delle due teste e la prima, su cui sono disegnati i berretti (CRANIO in src/berretti.js), dal centro del berretto: fianco, fronte, nuca, cima.
+const CRANI = [[.0855, .1075, .1170, .1040], [.0835, .1075, .1040, .1030]], PROVA = [.0855, .1024, .1171, .1040], ARIA = [.0015, .0005, .0010, .0015]
 /** Come si calza un berretto su questa testa: scala nei tre versi e quanto va spostato avanti. K è src/persone-corpo.js. */
 export function calzaLana(f, K, su) {
-  const C = CRANI[f.maestra ? 1 : 0], o = K.scheletro(f), h = K.INDICE.Head * 3, m = f.bambino ? 1.6 : 1, q = (x, y, z) => { const p = [x, y, z]; K.deforma(p, f); return p }
+  const C = CRANI[f.maestra ? 1 : 0], o = K.scheletro(f), h = K.INDICE.Head * 3, m = f.bambino ? .0040 : 0, q = (x, y, z) => { const p = [x, y, z]; K.deforma(p, f); return p }
   const yc = o[h + 1] + su, zc = o[h + 2] + .010, fianco = q(C[0], 1.706, .008), davanti = q(0, 1.735, .018 + C[1] * .953), dietro = q(0, 1.706, .018 - C[2]), cima = q(0, 1.702 + C[3], .018)
-  const a = davanti[2] - zc + ARIA[1] * m, b = zc - dietro[2] + ARIA[2] * m, kz = (a + b) / (PROVA[1] + PROVA[2])
-  return { x: (fianco[0] + ARIA[0] * m) / PROVA[0], y: (cima[1] - yc + ARIA[3] * m) / PROVA[3], z: kz, dz: a - PROVA[1] * kz }
+  const a = davanti[2] - zc + ARIA[1] + m, b = zc - dietro[2] + ARIA[2] + m, kz = (a + b) / (PROVA[1] + PROVA[2])
+  return { x: (fianco[0] + ARIA[0] + m) / PROVA[0], y: (cima[1] - yc + ARIA[3] + m) / PROVA[3], z: kz, dz: a - PROVA[1] * kz }
 }

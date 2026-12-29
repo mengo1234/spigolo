@@ -73,9 +73,14 @@ export class Grumi {
       const lungo = Math.hypot(b.x - a.x, b.z - a.z), quant = Math.round(lungo * 3.4 * quanti)
       for (let k = 0; k < quant; k++) {
         const s = n * 13.7 + k, t = caso(s, 1), r = caso(s, 2), fitto = caso(Math.floor(n / 2), 9); if (caso(s, 3) > 0.35 + 0.65 * fitto) continue
-        const d = a.da + (r < 0.6 ? 0.02 + 0.42 * r : -0.1 + 1.3 * (r - 0.55) ** 1.4 * 2), X = a.x + (b.x - a.x) * t, Z = a.z + (b.z - a.z) * t, nx = a.nx + (b.nx - a.nx) * t, nz = a.nz + (b.nz - a.nz) * t, px = X + nx * d, pz = Z + nz * d, q = Math.hypot(px - x, pz - z); if (q > R) continue
+        const d = a.da + (r < 0.6 ? 0.02 + 0.42 * r : -0.1 + 1.3 * (r - 0.55) ** 1.4 * 2)
+        // Sul lato asfalto il banco termina 5 mm sotto il manto. Ripiega
+        // gli sconfinamenti sul banco, senza accumularli tutti sulla cucitura.
+        appoggio(a, b, t, Math.abs(d), V)
+        const q = Math.hypot(V.x-x,V.z-z)
+        if (q > R) continue
         const g = 0.025 + 0.12 * caso(s, 4) ** 3 + (r > 0.6 ? 0.02 : 0); if (q > R * 0.55 && g < 0.07) continue
-        L.push([q, px, quota(a.P, d) * (1 - t) + quota(b.P, d) * t + a.y + (b.y - a.y) * t + g * 0.12, pz, g, s, Math.max(0, 1 - (d - a.da) / 0.9)])
+        L.push([q, V.x, V.y + g * 0.12, V.z, g, s, Math.max(0, 1 - (d - a.da) / 0.9)])
       }
     }
     if (L.length > QUANTI) { L.sort((a, b) => a[0] - b[0]); L.length = QUANTI }
@@ -84,4 +89,28 @@ export class Grumi {
   }
 }
 const E = new THREE.Euler(), T = new THREE.Matrix4(), V = new THREE.Vector3(), W = new THREE.Vector3(), K = new THREE.Quaternion(), C = new THREE.Color()
-const quota = (P, d) => { if (d <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (d <= P[i][0]) { const [a, ya] = P[i - 1], [b, yb] = P[i]; return ya + (yb - ya) * (d - a) / (b - a || 1) } return P.at(-1)[1] }
+
+// Tela.faccia in strade.js divide la fascia sulla diagonale A[i] → B[i+1].
+// Alla sezione t, prima di quella diagonale sale soltanto B, dopo sale A.
+// Usare gli stessi pesi anche in pianta tiene il grumo sulla curva.
+function appoggio(a, b, t, d, punto) {
+  const A = a.P, B = b.P, u = 1-t
+  // Anche sul profilo corto a valle, prima del parapetto, evita una fila
+  // di grumi tutti coincidenti con l’ultimo vertice della sezione.
+  const fine = u*A[A.length-1][0] + t*B[B.length-1][0]
+  const limite = fine-.10 // il cappello del parapetto sporge fino a 0,52 m
+  if (d>limite) d = 2*limite-d
+  let i = 0
+  while (i+2<A.length && d>u*A[i+1][0]+t*B[i+1][0]) i++
+  const [ax,ay] = A[i], [bx,by] = B[i]
+  const [cx,cy] = A[i+1], [dx,dy] = B[i+1]
+  const scarto = d-(u*ax+t*dx)
+  const fa = Math.min(u,Math.max(0,scarto/(cx-ax)))
+  const fb = Math.max(0,Math.min(t,t+scarto/(dx-bx)))
+  const da = u*ax + fa*(cx-ax), db = t*bx + fb*(dx-bx)
+  punto.set(
+    u*a.x + t*b.x + da*a.nx + db*b.nx,
+    u*(a.y+ay) + t*(b.y+by) + fa*(cy-ay) + fb*(dy-by),
+    u*a.z + t*b.z + da*a.nz + db*b.nz
+  )
+}
