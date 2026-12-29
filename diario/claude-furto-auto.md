@@ -54,3 +54,8 @@ Visti a posto: carrozzeria sempre intera, auto e persone sull'asfalto, casco sot
 Cause: la carrozzeria era una maglia con due materiali e `guardia.js` ne ricorda uno solo per oggetto, quindi alla fotografia dei riflessi la vernice tornava in fila: ora vernice e vetri sono due maglie. Chi si rialza ha stato `fugge` da persone.js: ora torna alla sua auto.
 Non riuscite sul Mac: `bimbo` (errore Metal, foto nera; la misura dice comando assente), `reagisce`, `resta-a-bordo`, `aggrappa` (pagina caduta dopo quell'errore).
 Aggiunto dopo il giro (e9656ee1): se resti fermo 6,5 s con lui alla portiera ti tira fuori e ti butta a terra (`sfila`, `buttaGiu`), poi resta accanto all'auto; `riprende` più frequente; gomito dentro; `reato` con `cosa: 'auto'` per il fermo.
+
+## Prova PC `strattone bimbo` (codice e9656ee1): nessun errore, mancano: niente
+Visti in partita: il guidatore si rialza, rincorre l'auto, batte sul vetro e urla; se resti fermo apre, ti tira fuori e ti butta a terra, poi resta accanto all'auto. Con il bambino a bordo il comando non compare. L'errore di gente-paese.js:186 non si è più presentato.
+Limiti visti: buttato a terra il giocatore attraversa in parte la portiera aperta; gli ricompaiono gli sci (vedi sotto); prima del furto, da fermo, le caviglie affondano un poco nell'asfalto; il proprietario non risale e non riparte. Non rivisti: `reagisce`, `resta-a-bordo`, `aggrappa` e il gomito dell'utilitaria dopo la correzione.
+A chi cura in-giro.js: riga 163, dopo 1,5 s su un mezzo `P.dentro` diventa falso e `richiama()` riporta gli sci ai piedi, così chi era salito camminando scende con gli sci. Proposta (letta nel codice, non provata): aggiungere `&& !this.G.mezzo` alla condizione, e non far crescere `this.passato` mentre `this.G.mezzo` c'è.
