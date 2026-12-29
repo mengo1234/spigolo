@@ -1,0 +1,101 @@
+name: Appoggio sulla neve
+run-name: Contatto e deriva su Saxner II
+on:
+  push:
+    branches: ['codex/mondo-mac-appoggio-c']
+    paths: [prove/mondo-mac.txt]
+permissions:
+  contents: read
+  actions: read
+env:
+  PORTA: 5410
+  ANGOLO: metal
+  CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+  LIVELLO: ultra
+  SU: spento
+  PASSO_FISSO: 1
+  PUNTALI: 1
+jobs:
+  verifica:
+    runs-on: macos-latest
+    timeout-minutes: 55
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        prova: [immagini, avventura, comandi]
+    env:
+      PROVA: ${{ matrix.prova }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 100
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          npm ci --no-audit --no-fund
+          mkdir -p prove/uscite/mondo
+      - if: matrix.prova == 'immagini'
+        uses: actions/download-artifact@v4
+        with:
+          name: ingresso-52457594755
+          run-id: 52457594755
+          github-token: ${{ github.token }}
+          path: prove/uscite/mondo
+      - if: matrix.prova == 'immagini'
+        uses: actions/download-artifact@v4
+        with:
+          name: mondo-52457594755-immagini
+          run-id: 52457594755
+          github-token: ${{ github.token }}
+          path: prove/uscite/precedente
+      - if: matrix.prova == 'immagini'
+        shell: bash
+        run: |
+          cmp prove/uscite/{mondo,precedente}/prima-spinta-gioco-traccia.json
+          cmp prove/uscite/{mondo,precedente}/prima-spinta-misure.json
+          node prove/mondo-deriva-puntali-racines.mjs prove/uscite/precedente
+          node prove/mondo-deriva-puntali.mjs
+          node prove/mondo-neve-puntali.mjs
+          node prove/mondo-polsi.mjs
+          node prove/mondo-appoggio-giocatore.mjs
+          node prove/mondo-spinta-gioco.mjs
+          node prove/mondo-spinta-gioco.mjs --inverti
+          node prove/mondo-spinta.mjs
+          node prove/mondo-spinta-gioco-film.mjs --secco
+          node node_modules/vite/bin/vite.js --port 5410 --strictPort > prove/uscite/mondo/vite-dopo.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5410/ >/dev/null
+          node prove/mondo-spinta-gioco-film.mjs dopo | tee prove/uscite/mondo/dopo.log
+          node prove/mondo-spinta-deriva.mjs prove/uscite/precedente prove/uscite/mondo
+      - if: matrix.prova != 'immagini'
+        shell: bash
+        run: |
+          node node_modules/vite/bin/vite.js --port 5410 --strictPort > prove/uscite/mondo/vite.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5410/ >/dev/null
+          esito=0
+          if [[ "$PROVA" == avventura ]]; then
+            for test in avventura fiato; do
+              node "prove/$test.mjs" 2>&1 | tee "prove/uscite/mondo/$test.log" || esito=1
+            done
+          else
+            node prove/comandi.mjs menu 2>&1 | tee prove/uscite/mondo/menu.log || esito=1
+            node prove/comandi.mjs corpo 2>&1 | tee prove/uscite/mondo/corpo.log || esito=1
+            node prove/comandi.mjs pad tocco tasti 2>&1 | tee prove/uscite/mondo/comandi.log || esito=1
+            node prove/salite.mjs 2>&1 | tee prove/uscite/mondo/salite.log || esito=1
+          fi
+          exit "$esito"
+      - if: matrix.prova == 'avventura' && !cancelled()
+        run: npx vite build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mondo-${{ github.run_id }}-${{ matrix.prova }}
+          path: |
+            prove/uscite/mondo
+            !prove/uscite/mondo/sequenze/**
