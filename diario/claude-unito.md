@@ -3,7 +3,7 @@
 Ramo `claude/spigolo-unito`, partito da `origin/main` (01fb7b9e). Serve a giocare tutto acceso: non va su main così com'è.
 
 ## Che cosa c'è dentro
-Uniti uno per volta, con build riuscita dopo ognuno: stazioni 8e979fae, bivio 6062471c, cadute 64da737b, prossimita a6711c5b, fermo 3178569f, furto-auto eadda00c, mezzi 49612acc, rifugi 465c1680, oggetti f4b01907, acqua ab628ded, aereo 63472c54, gesti f5b7568e, parlato 3402899a, audio f66c228b, trama fda4dede, schermo 6ad46f17, sballo c46e49a8.
+Uniti uno per volta, con build riuscita dopo ognuno: stazioni 8e979fae, bivio 6062471c, cadute 64da737b, prossimita 0cea86d7, fermo 3178569f, furto-auto eadda00c, mezzi 49612acc, rifugi 465c1680, oggetti f4b01907, acqua ab628ded, aereo 63472c54, gesti f5b7568e, parlato 3402899a, audio f66c228b, trama fda4dede, schermo 6ad46f17, sballo c46e49a8.
 
 Conflitti: uno solo, in `MONDO_VIVO.md` (righe nuove di acqua e di aereo nella stessa tabella): tenute tutte.
 
@@ -35,3 +35,8 @@ Ogni riga cambiata porta il commento `UNITO`.
 | 19 | `in-giro.js` | chi ruba un'auto a piedi non si ritrova gli sci ai piedi | furto-auto |
 
 Proposte lette nei diari e **non** messe: `tavola.js` (bivio, mai provata), numero civico in `facciate.js`, colore lista in `scultura.js:98`, `atleta.js:394`, i nomi degli incontri nella memoria (terzo argomento di `collega`), oscillazione della mira col gelo.
+
+## Prove
+- Prove Node online (giro 52459725353, dopo gli agganci): 33 passate su 38. `in-giro` e `sfide` vogliono il browser, `parlato` e `colonna` vogliono ffmpeg, che su quel computer non c'è (`parlato` passa sul PC).
+- `gesti-vivi` non passa per una soglia: «velocità delle mani appena prima degli accenti» 1,08 contro 1,15. Viene dalla trama, che ha tolto il limite di 7 secondi alle battute (`comparse.js`, `durata`): le frasi ora sono più lunghe e la media cambia. I colpi restano sugli accenti (30 ms). A gesti: rivedere la soglia con le durate nuove.
+- `protetti-urti` passa con gli agganci accesi.
