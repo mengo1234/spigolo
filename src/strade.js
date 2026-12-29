@@ -97,28 +97,33 @@ export function sassi(LX = 1024, LY = 512) {
   const n = (x, y, fx, fy, q) => { // rumore che si richiude ai bordi della ripetizione (x e y fra 0 e 1)
     const X = x * fx, Y = y * fy, i = X | 0, j = Y | 0, a = X - i, b = Y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b), i0 = (i % fx) * 57 + q * 977, i1 = ((i + 1) % fx) * 57 + q * 977, j0 = (j % fy) * 131, j1 = ((j + 1) % fy) * 131
     return (G[(i0 + j0) & 4095] * (1 - u) + G[(i1 + j0) & 4095] * u) * (1 - v) + (G[(i0 + j1) & 4095] * (1 - u) + G[(i1 + j1) & 4095] * u) * v }
-  const G = Float32Array.from({ length: 4096 }, (_, i) => caso(i * 0.37, i % 7)), giro = (d, L) => (d > L / 2 ? d - L : d < -L / 2 ? d + L : d), PIATTA = 0.66
-  // il pietrame: prima i massi, poi le pietre, poi le scaglie nei vuoti; ognuna finisce dove comincia la vicina, a spigolo vivo
-  const S = []; for (const [r0, r1, prove] of [[0.17, 0.12, 90], [0.115, 0.075, 700], [0.06, 0.04, 900], [0.028, 0.02, 700]]) for (let k = 0; k < prove; k++) {
-    const s = S.length + k * 1.37 + r0 * 900, r = r1 + (r0 - r1) * caso(s, 1), x = caso(s, 2) * 3.2, y = caso(s, 3) * 1.6
-    if (S.every((o) => Math.hypot(giro(o.x - x, 3.2) * PIATTA, giro(o.y - y, 1.6)) > (o.r + r) * (r > 0.06 ? 0.70 : 0.80))) S.push({ x, y, r, s: S.length * 3.7 + 1 })
+  const G = Float32Array.from({ length: 4096 }, (_, i) => caso(i * 0.37, i % 7)), giro = (d, L) => (d > L / 2 ? d - L : d < -L / 2 ? d + L : d)
+  // il pietrame: pochi massi grandi come una testa, tante pietre da una mano, scaglie nei vuoti; ognuna finisce dove comincia la vicina, a spigolo vivo.
+  // Ogni pietra ha la sua sagoma (quanto è lunga e quanto pende) e la sua roccia: niente file di sassi gemelli
+  const ROCCE = [[127, 126, 122], [115, 117, 120], [136, 130, 120], [119, 111, 103], [150, 148, 142], [100, 100, 99]]
+  const S = [], lontano = (o, x, y) => { const X = giro(o.x - x, 3.2), Y = giro(o.y - y, 1.6); return Math.sqrt(o.a * X * X + 2 * o.b * X * Y + o.c * Y * Y) }
+  for (const [r0, r1, prove, basta] of [[0.125, 0.092, 60, 9], [0.082, 0.056, 420, 60], [0.054, 0.034, 1500, 999], [0.030, 0.019, 1600, 999]]) for (let k = 0, messe = 0; k < prove && messe < basta; k++) {
+    const s = S.length + k * 1.37 + r0 * 900, r = r1 + (r0 - r1) * caso(s, 1), x = caso(s, 2) * 3.2, y = caso(s, 3) * 1.6, lunga = 0.36 + 0.50 * caso(s, 4), g = (caso(s, 5) - 0.5) * (r > 0.055 ? 0.35 : 1.1), co = Math.cos(g), se = Math.sin(g), l2 = lunga * lunga
+    const o = { x, y, r, s: S.length * 3.7 + 1, a: l2 * co * co + se * se, b: (l2 - 1) * co * se, c: l2 * se * se + co * co }
+    if (S.every((q) => Math.min(lontano(q, x, y), lontano(o, q.x, q.y)) > (q.r + r) * (r > 0.055 ? 0.72 : 0.78))) { S.push(o); messe++ }
   }
   for (const o of S) { // le facce: piani tagliati ognuno per conto suo, che s'incontrano in spigoli
-    o.alta = 0.62 + 0.30 * caso(o.s, 1) - (o.r < 0.035 ? 0.30 : o.r < 0.06 ? 0.12 : 0); o.tono = 0.80 + 0.36 * caso(o.s, 6); o.caldo = caso(o.s, 5) > 0.8 ? 1 : 0; o.piega = (caso(o.s, 9) - 0.5) * 0.7
-    o.piani = Array.from({ length: 6 }, (_, i) => { const a = (i + caso(o.s, 20 + i)) * Math.PI / 3, q = 0.12 + 0.75 * caso(o.s, 30 + i) ** 1.6; return [Math.cos(a) * q / o.r * 0.6, Math.sin(a) * q / o.r * 0.6, -0.02 + 0.20 * caso(o.s, 40 + i)] })
+    o.alta = 0.58 + 0.36 * caso(o.s, 1) - (o.r < 0.032 ? 0.26 : o.r < 0.05 ? 0.10 : 0); o.tono = 0.70 + 0.52 * caso(o.s, 6); o.caldo = caso(o.s, 5) > 0.82 ? 1 : 0; o.piega = (caso(o.s, 9) - 0.5) * 0.9; o.roccia = ROCCE[Math.floor(caso(o.s, 11) * 5.999)]
+    o.piani = Array.from({ length: 6 }, (_, i) => { const a = (i + caso(o.s, 20 + i)) * Math.PI / 3, q = 0.12 + 0.75 * caso(o.s, 30 + i) ** 1.6; return [Math.cos(a) * q / o.r * 0.5, Math.sin(a) * q / o.r * 0.5, -0.02 + 0.20 * caso(o.s, 40 + i)] })
   }
-  const CX = 32, CY = 16, celle = Array.from({ length: CX * CY }, (_, c) => { const x = (c % CX + 0.5) * 0.1, y = (Math.floor(c / CX) + 0.5) * 0.1; return S.map((o) => [Math.hypot(giro(o.x - x, 3.2) * PIATTA, giro(o.y - y, 1.6)) - o.r, o]).filter((v) => v[0] < 0.24).sort((v, w) => v[0] - w[0]).slice(0, 13).map((v) => v[1]) }).map((L) => ({ L, N: Float64Array.from(L.flatMap((o) => [o.x, o.y, o.r * o.r])) }))
+  const CX = 32, CY = 16, celle = Array.from({ length: CX * CY }, (_, c) => { const x = (c % CX + 0.5) * 0.1, y = (Math.floor(c / CX) + 0.5) * 0.1; return S.map((o) => [lontano(o, x, y) - o.r, o]).filter((v) => v[0] < 0.2).sort((v, w) => v[0] - w[0]).slice(0, 16).map((v) => v[1]) }).map((L) => ({ L, N: Float64Array.from(L.flatMap((o) => [o.x, o.y, o.r * o.r, o.a, o.b, o.c])) }))
   for (let j = 0, o = 0; j < LY; j++) for (let i = 0; i < LX; i++, o += 4) {
     const fx = i / LX, fy = j / LY, f = n(fx, fy, 64, 32, 3), g = n(fx, fy, 210, 105, 4), k = n(fx, fy, 30, 15, 5), w = n(fx, fy, 90, 45, 8), sale = G[(i * 131 + j * 977 + ((i * j) & 63)) & 4095]
-    const x = fx * 3.2 + (k - 0.5) * 0.022 + (w - 0.5) * 0.012, y = fy * 1.6 + (f - 0.5) * 0.016 + (g - 0.5) * 0.007, L = celle[Math.min(CY - 1, j * CY / LY | 0) * CX + Math.min(CX - 1, i * CX / LX | 0)]
-    const { N } = L, M = N.length; let m = 1e9, z0 = 0; for (let z = 0; z < M; z += 3) { const dx = giro(x - N[z], 3.2) * PIATTA, dy = giro(y - N[z + 1], 1.6), d = dx * dx + dy * dy - N[z + 2]; if (d < m) { m = d; z0 = z } }
-    const P = L.L[z0 / 3], qx = N[z0], qy = N[z0 + 1]; let bordo = 1; for (let z = 0; z < M; z += 3) if (z !== z0) { const dx = giro(x - N[z], 3.2) * PIATTA, dy = giro(y - N[z + 1], 1.6), v = dx * dx + dy * dy - N[z + 2] - m; if (v < bordo * 0.5) { const ex = giro(N[z] - qx, 3.2) * PIATTA, ey = giro(N[z + 1] - qy, 1.6), e = v / (2 * Math.sqrt(ex * ex + ey * ey)); if (e < bordo) bordo = e } }
-    const px = giro(x - P.x, 3.2), py = giro(y - P.y, 1.6), fuga = 0.0025 + 0.006 * caso(P.s, 7) * k * 2, su = lim((bordo - fuga) / (0.005 + 0.007 * caso(P.s, 8)))
+    const x = fx * 3.2 + (k - 0.5) * 0.020 + (w - 0.5) * 0.009, y = fy * 1.6 + (n(fx, fy, 34, 17, 11) - 0.5) * 0.018 + (f - 0.5) * 0.008, L = celle[Math.min(CY - 1, j * CY / LY | 0) * CX + Math.min(CX - 1, i * CX / LX | 0)]
+    const { N } = L, M = N.length; let m = 1e9, z0 = 0; for (let z = 0; z < M; z += 6) { const dx = giro(x - N[z], 3.2), dy = giro(y - N[z + 1], 1.6), d = N[z + 3] * dx * dx + 2 * N[z + 4] * dx * dy + N[z + 5] * dy * dy - N[z + 2]; if (d < m) { m = d; z0 = z } }
+    const P = L.L[z0 / 6], ux = giro(x - N[z0], 3.2), uy = giro(y - N[z0 + 1], 1.6), g0x = N[z0 + 3] * ux + N[z0 + 4] * uy, g0y = N[z0 + 4] * ux + N[z0 + 5] * uy
+    let bordo = 1; for (let z = 0; z < M; z += 6) if (z !== z0) { const dx = giro(x - N[z], 3.2), dy = giro(y - N[z + 1], 1.6), v = N[z + 3] * dx * dx + 2 * N[z + 4] * dx * dy + N[z + 5] * dy * dy - N[z + 2] - m; if (v < bordo * 0.6) { const ex = N[z + 3] * dx + N[z + 4] * dy - g0x, ey = N[z + 4] * dx + N[z + 5] * dy - g0y, e = v / (2 * Math.sqrt(ex * ex + ey * ey) + 1e-6); if (e < bordo) bordo = e } }
+    const px = giro(x - P.x, 3.2), py = giro(y - P.y, 1.6), fuga = 0.0008 + 0.0035 * caso(P.s, 7) * k * 2, su = lim((bordo - fuga) / (0.009 + 0.008 * caso(P.s, 8)))
     let taglio = 0.12; for (const [u, v, h] of P.piani) taglio = Math.min(taglio, h - u * px - v * py)
     const rotta = 0.5 * n(fx, fy, 46, 23, 9) + 0.5 * w, strati = n(fx, (((fy + px * P.piega * 0.2) % 1) + 1) % 1, 10, 140, 6), faccia = P.alta + taglio * 0.95 + 0.06 * (strati - 0.5) + 0.16 * (rotta - 0.5) + 0.04 * Math.floor(rotta * 7 + strati * 0.8) / 3 + 0.05 * (g - 0.5)
-    const fondo = 0.06 + 0.10 * f + 0.06 * g, alto = lim(fondo * (1 - su) + faccia * su)
+    const fondo = 0.20 + 0.16 * f + 0.08 * g, alto = lim(fondo * (1 - su) + faccia * su)
     const sporco = lim((n(fx, fy, 14, 7, 7) - 0.48) * 3), ruggine = P.caldo * lim((f * 0.5 + k * 0.6 - 0.42) * 2.4), luce = P.tono * (0.80 + 0.20 * strati + 0.12 * g + 0.10 * f + 0.10 * (sale - 0.5)) * (1 - 0.20 * sporco) * (0.80 + 0.20 * lim(bordo / 0.03))
-    for (let z = 0; z < 3; z++) { const pietra = ([127, 125, 120][z] * (1 - 0.5 * ruggine) + [140, 116, 90][z] * 0.5 * ruggine) * luce, malta = [84, 80, 74][z] * (0.70 + 0.35 * f + 0.2 * g); D[o + z] = Math.max(0, Math.min(255, malta * (1 - su) + pietra * su)) }
+    for (let z = 0; z < 3; z++) { const pietra = (P.roccia[z] * (1 - 0.5 * ruggine) + [140, 116, 90][z] * 0.5 * ruggine) * luce, malta = [118, 114, 106][z] * (0.70 + 0.35 * f + 0.2 * g); D[o + z] = Math.max(0, Math.min(255, malta * (1 - su) + pietra * su)) }
     D[o + 3] = alto * 255
   }
   const t = new THREE.DataTexture(D, LX, LY, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t
@@ -138,14 +143,16 @@ const MURO_COLORE = /* glsl */`
     if(presso>.0){ float co=max(dot(gN,V),.16), passi=mix(28.,10.,co); vec3 W=(gN*dot(gN,V)-V)/co*${GIUNTO_FONDO}*presso; vec2 giu=vec2(dot(gu,W),dot(gv,W))/passi; float s=1., h=textureGrad(map,u,d0,d1).a;
       for(int i=0;i<28;i++){ if(h>=s||float(i)>=passi) break; s-=1./passi; u+=giu; h=textureGrad(map,u,d0,d1).a; }
       if(h>=s&&s<1.){ vec2 m=giu*.5; float q=.5/passi; u-=m; s+=q; for(int i=0;i<4;i++){ m*=.5; q*=.5; if(textureGrad(map,u,d0,d1).a>=s){ u-=m; s+=q; } else { u+=m; s-=q; } } } }
-    t=textureGrad(map,u,d0,d1); vec2 e=max(vec2(1./1024.,1./512.),.7*vec2(length(vec2(d0.x,d1.x)),length(vec2(d0.y,d1.y))));
+    t=textureGrad(map,u,d0,d1); vec2 e=max(vec2(1.6/1024.,1.6/512.),.7*vec2(length(vec2(d0.x,d1.x)),length(vec2(d0.y,d1.y))));
     float hx=textureGrad(map,u+vec2(e.x,0.),d0,d1).a-textureGrad(map,u-vec2(e.x,0.),d0,d1).a, hy=textureGrad(map,u+vec2(0.,e.y),d0,d1).a-textureGrad(map,u-vec2(0.,e.y),d0,d1).a;
     muStorta=(gu*hx/(2.*e.x)+gv*hy/(2.*e.y))*${GIUNTO_FONDO};
-    t.rgb*=mix(.40,1.55,smoothstep(.08,.50,t.a)); // in fondo ai giunti arriva poca luce
+    t.rgb*=mix(.62,1.45,smoothstep(.16,.56,t.a)); // in fondo ai giunti arriva poca luce
     #if NUM_DIR_LIGHTS > 0
       if(presso>.0){ vec3 L=directionalLights[0].direction; float su=dot(gN,L); if(su>.03){ vec3 W=(L-gN*su)/max(su,.22)*${GIUNTO_FONDO}; vec2 v=vec2(dot(gu,W),dot(gv,W)); float om=0.; for(int i=1;i<=7;i++){ float k=float(i)/7.*(1.-t.a); om=max(om,(textureGrad(map,u+v*k,d0,d1).a-t.a-k)*(1.2-float(i)/14.)); } muSole=1.-presso*smoothstep(.02,.16,om)*.9; } }
     #endif
-  } else { float pezzo=muh(vec3(floor(u.y*.1),floor(u.y),3.)); t.rgb*=.80+.5*mun(vPmu*9.)*media+.25*larga; }
+  } else { float pezzo=muh(vec3(floor(u.y),7.,3.)), fine=mun(vPmu*31.), spacco=mun(vPmu*vec3(14.,46.,14.)); // le lastre: roccia a strati, ognuna del suo grigio, col filo scheggiato e i licheni
+    t.rgb=mix(vec3(.30,.295,.28),vec3(.37,.345,.30),pezzo)*(.72+.42*spacco+.30*(fine-.5)+.25*larga); float lichene=smoothstep(.62,.74,mun(vPmu*17.)*.6+media*.4); t.rgb=mix(t.rgb,vec3(.42,.41,.33),lichene*.55);
+    vec3 dl=vec3(mun(vPmu*31.+vec3(.3,0.,0.))-fine,mun(vPmu*31.+vec3(0.,.3,0.))-fine,mun(vPmu*31.+vec3(0.,0.,.3))-fine); muStorta+=mat3(viewMatrix)*(dl*.9+vec3(0.,(spacco-.5)*.35,0.))*presso; }
   if(vicino>0.){ // da vicino la grana della pietra, che la mappa non può tenere
     vec3 pg=vPmu*190.; float g1=mun(pg), g2=mun(vPmu*430.); t.rgb*=1.+vicino*((g1-.5)*.20+(g2-.5)*.24); vec3 dg=vec3(mun(pg+vec3(.35,0.,0.))-g1,mun(pg+vec3(0.,.35,0.))-g1,mun(pg+vec3(0.,0.,.35))-g1); muStorta+=mat3(viewMatrix)*dg*vicino*.26; }
   t.rgb*=mix(vec3(.80,.79,.78),vec3(1.12,1.10,1.06),larga)*(.90+.2*media); // le ripetizioni non si riconoscono più
@@ -178,7 +185,6 @@ const GRUMOSI = { piano: 0, monte: 0, valle: 0, marciapiede: 1.72 } // dove la l
 const tinta = (h) => new THREE.Color(h)
 const BIANCO = tinta(0xffffff), NEVE = tinta(0xf1f5fc), ORLO = tinta(0xc6c8cc), SCURO = tinta(0xb9b4ad)
 const alzato = (d) => Math.min(2.6, Math.max(0.5, d * 0.5)) // quanto è alto il muretto a monte
-const NV = (k) => 0.77 + 0.2 * caso(k, 3) // dove pescare nella colonna della neve
 
 /** Tutte le strade insieme, così agli incroci i bordi di una non tagliano l'asfalto dell'altra.
  *  `q`: { suolo(x,z), grezza(x,z), margine(x,z), zona(x,z) → { A, W }, occupa(x,z,r), casa(x,z) → c'è un muro, palo(...), steccato(...) } */
@@ -289,6 +295,7 @@ function una({ p, largo }, id, q, altra, aggancia) {
       const grumi = q.grumo && GRUMOSI[t] !== undefined ? { x: x + N[k][0] * s * m, z: z + N[k][1] * s * m, y, nx: N[k][0] * s, nz: N[k][1] * s, P, da: GRUMOSI[t], t, vivo: t === 'valle' ? quanto(tipo, k) : giu } : null; if (grumi && prima?.bordi[(s + 1) / 2].t === t && prima.bordi[(s + 1) / 2].grumi) q.grumo(prima.bordi[(s + 1) / 2].grumi, grumi)
       return { t, ids, grumi }
     })
+    const neve = []
     if (prima) {
       if (prima.A !== A) { prima.asf = porta(prima.A, A, prima.asf); for (const b of prima.bordi) b.ids = porta(prima.A, A, b.ids); prima.A = A }
       A.faccia(prima.asf[0], asf[0], asf[1], prima.asf[1]); A.faccia(prima.asf[1], asf[1], asf[2], prima.asf[2])
@@ -311,20 +318,27 @@ function una({ p, largo }, id, q, altra, aggancia) {
             W.quad(X(t0, ...F[0]), X(t1, ...F[0]), X(t1, da + 0.09, -0.085), X(t0, da + 0.09, -0.085), uv(t0, 0), uv(t1, 0), uv(t1, 1), uv(t0, 1), K) // il sotto dello sbalzo
           }
         }
+        // la neve sulla copertina: mucchi portati dal vento, alti dove si sono fermati e pietra nuda dove ha soffiato; i due orli vanno per conto loro
+        const cuscino = (h0, h1, da, a, dietro) => {
+          const L = lungo - prima.lungo, n = Math.max(1, Math.round(L / 0.45)), seme = id * 41 + s * 13, onda = (x, q) => { const i = Math.floor(x), f = x - i, w = f * f * (3 - 2 * f); return caso(i, seme + q) * (1 - w) + caso(i + 1, seme + q) * w }
+          const testa = (j) => (tipo[j - 1] === t && tipo[j + 1] === t && ok[j - 1] && ok[j + 1] ? 1 : 0), m0 = testa(k - 1), m1 = testa(k), A0 = P(k - 1, 0, h0), A1 = P(k, 0, h1), B0 = P(k - 1, 1, h0), B1 = P(k, 1, h1)
+          const fila = (i) => { const q = i / n, l = prima.lungo + L * q, colma = (0.62 * onda(l * 0.31, 1) + 0.38 * onda(l * 0.93, 2) - 0.30) * 2, fine = 0.10 * (onda(l * 3.1, 3) - 0.5), capo = m0 + (m1 - m0) * q, alta = Math.max(-0.03, Math.min(0.23, 0.17 * colma + fine) * Math.min(1, capo * 1.6) - 0.03 * (1 - capo)), pieno = Math.sqrt(Math.max(0, Math.min(1, alta / 0.12)))
+            const x0 = da + 0.02 + 0.15 * onda(l * 0.7, 4) * (1.25 - pieno) + 0.07 * onda(l * 2.3, 5), x1 = a - (dietro ? 0 : 0.02 + 0.16 * onda(l * 0.6, 6) * (1.25 - pieno) + 0.06 * onda(l * 2.7, 7)), cima = 0.30 + 0.3 * onda(l * 0.8, 8)
+            return [[0, 0], [0.02, 0.34], [0.09, 0.70], [cima * 0.6, 0.94], [cima, 1], [0.76, 0.82], [0.93, 0.42], [1, 0]].map(([u, f], j) => { const d = x0 + (x1 - x0) * u, y = 0.004 + (alta > 0 ? f * alta * (1 + 0.22 * (onda(l * 4.3 + j * 7.7, 9) - 0.5)) : alta) + dietro * u * u, c = 0.93 + 0.07 * f; return A.punto(...[0, 1, 2].map((z) => (A0[z] + (A1[z] - A0[z]) * q) * (1 - d) + (B0[z] + (B1[z] - B0[z]) * q) * d + (z === 1 ? y : 0)), 0.8 + 0.15 * u, l / 6, { r: NEVE.r * c, g: NEVE.g * c, b: NEVE.b }) }) }
+          let era = prima.neve?.[l]?.A === A && prima.neve[l].t === t ? prima.neve[l].ids : fila(0); for (let i = 1; i <= n; i++) { const ora = fila(i); for (let j = 0; j + 1 < ora.length; j++) if (s > 0) A.faccia(era[j], ora[j], ora[j + 1], era[j + 1]); else A.faccia(era[j], era[j + 1], ora[j + 1], ora[j]); era = ora } neve[l] = { A, t, ids: era }
+        }
         if (t === 'valle') {
           const giu = [k - 1, k].map((j) => Math.max(-9, Math.min(-0.4, q.suolo(...su(j, s, m + 1.3)) - y0[j] - 0.5)))
           const cala = (j) => { let d = 0; while (d < 4 && tipo[j - d] === t && tipo[j + d] === t && ok[j - d] && ok[j + d]) d++; return 0.62 * Math.min(1, 0.12 + d * 0.22) }, H0 = cala(k - 1), H = cala(k) // in testa il parapetto scende e muore, non si interrompe
           Q(P(k - 1, 0.55, -0.2), P(k, 0.55, -0.2), P(k, 0.55, H), P(k - 1, 0.55, H0), 0, 0.5) // verso la strada
           Q(P(k - 1, 0.55, H0 - 0.04), P(k, 0.55, H - 0.04), P(k, 1.0, H - 0.04), P(k - 1, 1.0, H0 - 0.04), 0.62, 0.94, SCURO); lastre(H0, H, 0.485, 1.035, true) // il letto di malta e la copertina
           W.quad(P(k - 1, 1.0, H0), P(k, 1.0, H), P(k, 1.0, giu[1]), P(k - 1, 1.0, giu[0]), [u0, H0 / 1.6], [u1, H / 1.6], [u1, giu[1] / 1.6], [u0, giu[0] / 1.6], BIANCO) // il muro di sostegno
-          // il cuscino di neve sopra il parapetto
-          const sp = (j) => 0.1 + 0.17 * (0.5 + 0.3 * Math.sin(j * 0.9 + id) + 0.2 * Math.sin(j * 2.3 + s)), c = [[0.52, 0], [0.57, 0.62], [0.7, 0.97], [0.85, 0.93], [0.98, 0.5], [1.03, 0]].map(([d, f]) => [P(k - 1, d, H0 - 0.02 + f * sp(k - 1)), P(k, d, H - 0.02 + f * sp(k))])
-          for (let i = 0; i < 5; i++) Q(c[i][0], c[i][1], c[i + 1][1], c[i + 1][0], NV(i), NV(i + 1), NEVE, { quad: (a, b, cc, d) => A.quad(a, b, cc, d, [0.8, u0], [0.8, u1], [0.95, u1], [0.95, u0], NEVE) })
+          cuscino(H0, H, 0.47, 1.05, 0)
         } else if (t === 'monte') {
           const wh = [k - 1, k].map((j) => alzato(diff[j]))
           Q(P(k - 1, 0.66, -0.08), P(k, 0.66, -0.08), P(k, 0.88, wh[1]), P(k - 1, 0.88, wh[0]), 0, (wh[1] + 0.08) / 1.6)
           Q(P(k - 1, 0.86, wh[0] - 0.04), P(k, 0.86, wh[1] - 0.04), P(k, 1.3, wh[1] + 0.05), P(k - 1, 1.3, wh[0] + 0.05), 0.02, 0.3, SCURO); lastre(wh[0], wh[1], 0.81, 1.12, false) // il letto di malta e la copertina
-          A.quad(P(k - 1, 0.95, wh[0] + 0.03), P(k, 0.95, wh[1] + 0.03), P(k, 1.3, wh[1] + 0.12), P(k - 1, 1.3, wh[0] + 0.12), [0.8, u0], [0.8, u1], [0.95, u1], [0.95, u0], NEVE)
+          cuscino(wh[0], wh[1], 0.80, 1.34, 0.09)
         }
         // alle estremità il muro si chiude
         const prima2 = tipo[k - 2] !== t || !ok[k - 2]
@@ -340,6 +354,6 @@ function una({ p, largo }, id, q, altra, aggancia) {
       if (main && k % 6 === l * 3) q.palo(...su(k, s, m + (tipo[k] === 'valle' ? 0.75 : tipo[k] === 'monte' ? 0.6 : 0.95)), y - 0.1)
       else if (!main && valle && tipo[k] === 'piano' && tipo[k - 1] === 'piano' && ok[k - 1] && caso(Math.floor(k / 9), id * 3 + s) > 0.55 && ![0, 0.25, 0.5, 0.75, 1].some((t) => { const [a, b] = su(k - 1, s, m + 1.75), [c, d] = su(k, s, m + 1.75); return q.varco?.(a + (c - a) * t, b + (d - b) * t) })) q.steccato(su(k - 1, s, m + 1.75), su(k, s, m + 1.75))
     }
-    prima = { asf, bordi, lungo, A }
+    prima = { asf, bordi, lungo, A, neve }
   }
 }
