@@ -183,11 +183,11 @@ export class Anima {
         s[0] += fuori * .12 * patt * avambraccio
         pali = Math.max(pali, tasto.quanto * Math.sin(Math.PI * limita(tasto.dietro * 1.1, 0, 1)))
       }
-      if (d.aria) { // braccia larghe che lavorano, una contro l'altra, per restare in equilibrio; prima di toccare vanno avanti
+      let ali = null; if (d.aria) { // braccia larghe che lavorano, una contro l'altra, per restare in equilibrio; prima di toccare vanno avanti
         const mulino = Math.sin(this.t * 7.5 + (i ? 0 : 2.4)), q = w * Math.max(aria, 0.35)
-        a[0] += fuori * (0.35 + 0.5 * aria * (1 - pop)) * w; a[1] += (0.25 + 0.3 * aria + 0.16 * aria * mulino) * w; a[2] += (0.5 * cerca - 0.3 * raccolta + 0.12 * aria * Math.cos(this.t * 7.5 + (i ? 0 : 2.4))) * q
-        s[0] += fuori * 0.55 * aria * w; s[1] += (0.12 + 0.2 * mulino) * aria * w
+        ali = [fuori * (0.35 + 0.5 * aria * (1 - pop)) * w, (0.25 + 0.3 * aria + 0.16 * aria * mulino) * w, (0.5 * cerca - 0.3 * raccolta + 0.12 * aria * Math.cos(this.t * 7.5 + (i ? 0 : 2.4))) * q, fuori * 0.55 * aria * w, (0.12 + 0.2 * mulino) * aria * w]
       }
+      { const A = (this.ali ??= [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]])[i], k = 1 - Math.exp(-h * (d.aria ? 14 : 9)); for (let j = 0; j < 5; j++) { A[j] += ((ali?.[j] ?? 0) - A[j]) * k; if (j < 3) a[j] += A[j]; else s[j - 3] += A[j] } } // allo stacco le braccia si aprono e all'atterraggio tornano giù: mai in un quadro solo
       // in curva la mano interna si alza, se no sfiorerebbe la neve; quella esterna resta avanti
       if (!d.aria && this.gioco) { const interna = Math.sign(d.spigolo) === fuori ? 1 : 0; a[1] += 0.2 * curva * interna * w; a[2] += 0.14 * curva * (1 - interna) * w }
       // atterraggi e compressioni: le mani vanno avanti e larghe a cercare l'equilibrio; da fermo respirano
