@@ -36,20 +36,22 @@ const specchia = (l, P) => (l > 0 ? P : P.map(([x, y]) => [-x, y]).reverse())
 const fascette = (B, l, r) => { if (B.grado > 1) for (const [p, g] of l) B.qui(p, g, () => B.con('#c5cacd', 'zinco').tornio([[r + 0.001, -0.008], [r + 0.004, -0.007], [r + 0.004, 0.007], [r + 0.001, 0.008]], 12)) }
 
 /** Il piede: plinto, colonna flangiata, scaletta, e il materasso di protezione a quattro facce con cuciture, velcro e cinghie a cricchetto. */
-function piede(B, alto, { r = 0.11, scala = true } = {}) {
+function piede(B, alto, { r = 0.11, scala = true, telo = TELO } = {}) {
+  const scuro = '#' + [1, 3, 5].map((i) => Math.round(parseInt(telo.slice(i, i + 2), 16) * 0.78).toString(16).padStart(2, '0')).join('') // orli, patta e coperchio: lo stesso telo, più in ombra
   B.con('#a9adab', 'pvc', 0.2).tornio([[0.46, -0.5], [0.46, 0.03], [0.44, 0.05], [0, 0.055]], 20) // il plinto di cemento, che quasi non si vede
   B.con('#b4babf', 'zinco', 0.2).palo(0, 0, -0.1, alto - 0.03, r, 24).tornio([[r, alto - 0.075], [r + 0.075, alto - 0.07], [r + 0.075, alto - 0.07], [r + 0.075, alto - 0.045], [r + 0.075, alto - 0.045], [r, alto - 0.04]], 26); giroBulloni(B, 8, r + 0.048, alto - 0.043)
   if (B.grado > 1) for (let k = 0; k < 4; k++) B.qui([0, 0, 0], [0, k * PI / 2 + PI / 4, 0], () => B.con('#a9afb4', 'zinco').lastra([[r - 0.004, alto - 0.19], [r + 0.012, alto - 0.19], [r + 0.068, alto - 0.078], [r - 0.004, alto - 0.078]], 0.01)) // i fazzoletti saldati
   const h = 1.98, y0 = -0.12, m = 0.265, raggio = 0.1, CINGHIE = [0.17, 0.5, 0.83]
   // il profilo in pianta: un quadrato dagli spigoli tondi, le facce un poco gonfie, rientrate dove passano le cinghie
   const pianta = (u, v) => { const a = u * PI2, c = Math.cos(a), s = Math.sin(a), n = 5.2, q = m / (Math.abs(c) ** n + Math.abs(s) ** n) ** (1 / n), faccia = Math.abs(Math.sin(2 * a)), gonfia = 0.017 * (1 - faccia ** 6) * Math.sin(PI * ((v * 3) % 1)) ** 0.6, cinta = CINGHIE.reduce((t, k) => t + 0.013 * Math.exp(-(((v - k) / 0.017) ** 2)), 0), orlo = 0.035 * (Math.max(0, v - 0.972) / 0.028) ** 2 + 0.03 * (Math.max(0, 0.03 - v) / 0.03) ** 2, piega = B.grado > 1 ? 0.0035 * Math.sin(a * 9 + v * 31) * Math.exp(-(CINGHIE.reduce((t, k) => Math.min(t, Math.abs(v - k)), 1) / 0.055)) : 0; const R = q + gonfia - cinta - orlo + piega; return [c * R, y0 + v * h, s * R] }
-  B.con(TELO, 'pvc', 0.22).griglia(B.tondo(64), B.grado > 1 ? 54 : B.grado ? 18 : 3, pianta, { giro: true, rovescia: true, metri: [2, h] })
-  B.con('#173a6b', 'pvc', 0.4).griglia(B.tondo(32), 1, (u, v) => { const [x, , z] = pianta(u, 1); return [x * (1 - v * 0.62), y0 + h - v * 0.012, z * (1 - v * 0.62)] }, { giro: true, rovescia: true })
+  B.con(telo, 'pvc', 0.22).griglia(B.tondo(64), B.grado > 1 ? 54 : B.grado ? 18 : 3, pianta, { giro: true, rovescia: true, metri: [2, h] })
+  B.con(scuro, 'pvc', 0.4).griglia(B.tondo(32), 1, (u, v) => { const [x, , z] = pianta(u, 1); return [x * (1 - v * 0.62), y0 + h - v * 0.012, z * (1 - v * 0.62)] }, { giro: true, rovescia: true })
   if (B.grado) {
-    for (const v of CINGHIE) { B.con('#24272b', 'tessuto').griglia(B.tondo(48), 1, (u, w) => { const [x, y, z] = pianta(u, v), l = Math.hypot(x, z), k = (l + 0.004) / l; return [x * k, y + (w - 0.5) * 0.045, z * k] }, { giro: true, rovescia: true, metri: [2, 0.045] })
-      B.qui([0.03, y0 + v * h, m + 0.004], null, () => { B.con(CROMO, 'zinco').scatola([0.085, 0.052, 0.012], [0, 0, 0.004], null, 0.004).scatola([0.05, 0.034, 0.02], [0.012, 0, 0.014], [0, 0.18, 0], 0.005); if (B.grado > 1) B.palo(-0.03, 0.013, -0.024, 0.024, 0.007, 8); B.con('#24272b', 'tessuto').scatola([0.035, 0.17, 0.003], [-0.055, -0.07, 0.006], [0.05, 0, 0.06], 0.001) }) }
+    for (const v of CINGHIE) { // tesa sopra il telo: passa dal punto più gonfio che ha attorno, coi bordi che rientrano
+      B.con('#24272b', 'tessuto').griglia(B.tondo(64), 5, (u, w) => { const [x, y, z] = pianta(u, v), l = Math.hypot(x, z), fuori = Math.max(...[-0.026, -0.013, 0, 0.013, 0.026].map((d) => { const q = pianta(u, v + d); return Math.hypot(q[0], q[2]) })), e = Math.min(w, 1 - w), k = (fuori + (e < 0.1 ? -0.012 : 0.0045)) / l, h2 = w < 0.1 ? -0.024 : w > 0.9 ? 0.024 : (w - 0.5) * 0.078; return [x * k, y + h2, z * k] }, { giro: true, rovescia: true, metri: [2, 0.05] })
+      B.qui([0.03, y0 + v * h, m + 0.012], null, () => { B.con(CROMO, 'zinco').scatola([0.085, 0.052, 0.012], [0, 0, 0.004], null, 0.004).scatola([0.05, 0.034, 0.02], [0.012, 0, 0.014], [0, 0.18, 0], 0.005); if (B.grado > 1) B.palo(-0.03, 0.013, -0.024, 0.024, 0.007, 8); B.con('#24272b', 'tessuto').scatola([0.035, 0.17, 0.003], [-0.055, -0.07, 0.006], [0.05, 0, 0.06], 0.001) }) }
     // la patta di velcro sullo spigolo dietro e i bordini cuciti sopra e sotto
-    B.con('#17396a', 'pvc', 0.2); for (const v of [0.985, 0.012]) B.tubo(Array.from({ length: B.tondo(40) + 1 }, (_, i, a) => { const p = pianta(i / B.tondo(40), v); return [p[0] * 1.012, p[1], p[2] * 1.012] }), 0.008, 6, { tappi: false })
+    B.con(scuro, 'pvc', 0.2); for (const v of [0.985, 0.012]) B.tubo(Array.from({ length: B.tondo(40) + 1 }, (_, i, a) => { const p = pianta(i / B.tondo(40), v); return [p[0] * 1.012, p[1], p[2] * 1.012] }), 0.008, 6, { tappi: false })
     B.griglia(2, 12, (u, v) => { const [x, y, z] = pianta(0.65 + u * 0.05, 0.03 + v * 0.94), l = Math.hypot(x, z); return [x * (1 + 0.006 / l), y, z * (1 + 0.006 / l)] }, { rovescia: true, metri: [0.12, 1.9] })
   }
   B.con('#ffffff', 'pvc', 0.12).griglia(12, 6, (u, v) => { const q = 0.605 + v * 0.115, [x, , z] = pianta(0.165 + u * 0.17, q), l = Math.hypot(x, z); return [x * (1 + 0.006 / l), y0 + q * h, z * (1 + 0.006 / l)] }, { zona: stampaMarca('bufera', 300, 84, { fondo: '#e9ebe7', colore: BLU, filo: '#2f86c9' }), rovescia: true, stampa: (u, v) => [1 - u, v] })
@@ -60,10 +62,10 @@ function piede(B, alto, { r = 0.11, scala = true } = {}) {
 }
 
 /** Il cannone a ventola sulla torre. */
-export function* ventola(B, solo = null) {
+export function* ventola(B, solo = null, { telo, botte = GIALLO, giunti = '#b98912' } = {}) {
   const X = 0.60 // mezza luce della forcella
   if (solo !== 'testa') {
-    piede(B, 2.3); yield
+    piede(B, 2.3, { telo }); yield
     // l'idrante: colonnina flangiata con la valvola a sfera, il manometro e il gomito
     B.qui([0.62, 0, -0.42], [0, 0.35, 0], () => {
       B.con('#a9afb4', 'zinco', 0.35).palo(0, 0, -0.4, 0.42, 0.052, 16).tornio([[0.05, 0.4], [0.098, 0.402], [0.098, 0.402], [0.098, 0.42], [0.098, 0.42], [0.098, 0.438], [0.098, 0.438], [0.052, 0.44]], 22); giroBulloni(B, 6, 0.078, 0.44, 0.011)
@@ -104,13 +106,13 @@ export function* ventola(B, solo = null) {
     yield* B.dentro([0, PERNO, 0], [-ALZO, 0, 0], function* () {
       const asse = [0, 0, 0], giu = [0, -Math.cos(ALZO), -Math.sin(ALZO)]
       // la botte in tre pezzi: tromba d'aspirazione, corpo, cono; fra l'uno e l'altro due flange con i bulloni
-      B.con(GIALLO, 'vernice', 0.3).tornio([[0.602, -0.80], [0.612, -0.806], [0.618, -0.796], [0.612, -0.782], [0.585, -0.76], [0.545, -0.70], [0.52, -0.63], [0.51, -0.56], [0.508, -0.52]], 48, asse, [PI / 2, 0, 0])
+      B.con(botte, 'vernice', 0.3).tornio([[0.602, -0.80], [0.612, -0.806], [0.618, -0.796], [0.612, -0.782], [0.585, -0.76], [0.545, -0.70], [0.52, -0.63], [0.51, -0.56], [0.508, -0.52]], 48, asse, [PI / 2, 0, 0])
       B.tornio([[0.508, -0.488], [0.508, -0.30], [0.514, -0.292], [0.514, -0.268], [0.508, -0.26], [0.508, 0.05], [0.514, 0.058], [0.514, 0.082], [0.508, 0.09], [0.508, 0.262]], 48, asse, [PI / 2, 0, 0]); B.tornio([[0.508, 0.292], [0.504, 0.34], [0.482, 0.52], [0.476, 0.585]], 48, asse, [PI / 2, 0, 0]); yield
-      for (const z of [-0.504, 0.277]) { B.con('#b98912', 'vernice', 0.35).tornio([[0.506, z - 0.017], [0.542, z - 0.016], [0.542, z - 0.016], [0.542, z - 0.002], [0.542, z - 0.002], [0.539, z], [0.542, z + 0.002], [0.542, z + 0.002], [0.542, z + 0.016], [0.542, z + 0.016], [0.506, z + 0.017]], 48, asse, [PI / 2, 0, 0]); if (B.grado > 1) for (let k = 0; k < 20; k++) { const a = (k + 0.5) / 20 * PI2; B.bullone(Math.cos(a) * 0.527, Math.sin(a) * 0.527, z + 0.017, 0.0085, null) } }
+      for (const z of [-0.504, 0.277]) { B.con(giunti, 'vernice', 0.35).tornio([[0.506, z - 0.017], [0.542, z - 0.016], [0.542, z - 0.016], [0.542, z - 0.002], [0.542, z - 0.002], [0.539, z], [0.542, z + 0.002], [0.542, z + 0.002], [0.542, z + 0.016], [0.542, z + 0.016], [0.506, z + 0.017]], 48, asse, [PI / 2, 0, 0]); if (B.grado > 1) for (let k = 0; k < 20; k++) { const a = (k + 0.5) / 20 * PI2; B.bullone(Math.cos(a) * 0.527, Math.sin(a) * 0.527, z + 0.017, 0.0085, null) } }
       B.con('#33373a', 'vernice').tornio([[0.445, 0.7], [0.452, 0.58], [0.49, 0.28], [0.49, -0.5], [0.52, -0.66], [0.598, -0.797]], 40, asse, [PI / 2, 0, 0]); yield
       if (B.grado) { // golfari per sollevarla, e il collarino del perno rinforzato sulla botte
         B.con(FERRO, 'zinco', 0.2); for (const z of [-0.38, 0.17]) { B.scatola([0.05, 0.012, 0.05], [0, 0.512, z], null, 0.003); B.anello(0.027, 0.0075, [0, 0.55, z], [0, PI / 2, 0], 14, 7) }
-        for (const l of [-1, 1]) B.con('#b98912', 'vernice', 0.2).tornio([[0.12, -0.012], [0.12, 0.012], [0.1, 0.022], [0.075, 0.026], [0.07, 0.085], [0, 0.086]], 26, [l * 0.505, 0, 0], [0, 0, -l * PI / 2])
+        for (const l of [-1, 1]) B.con(giunti, 'vernice', 0.2).tornio([[0.12, -0.012], [0.12, 0.012], [0.1, 0.022], [0.075, 0.026], [0.07, 0.085], [0, 0.086]], 26, [l * 0.505, 0, 0], [0, 0, -l * PI / 2])
       }
       // la corona: tre gradini d'alluminio attorno alla bocca, ognuno col suo giro di ugelli
       B.con('#6d757b', 'alluminio', 0.12).tornio([[0.474, 0.575], [0.575, 0.58], [0.588, 0.59], [0.588, 0.59], [0.588, 0.655], [0.588, 0.655], [0.58, 0.662], [0.562, 0.664], [0.562, 0.664], [0.558, 0.706], [0.558, 0.706], [0.55, 0.712], [0.53, 0.714], [0.53, 0.714], [0.526, 0.754], [0.526, 0.754], [0.518, 0.76], [0.49, 0.762], [0.49, 0.762], [0.486, 0.79], [0.478, 0.796], [0.456, 0.796], [0.446, 0.788], [0.443, 0.7]], 56, asse, [PI / 2, 0, 0])
@@ -151,15 +153,15 @@ export function* ventola(B, solo = null) {
     ghiaccioli(B, [[-0.5, 2.417, 0.05], [-0.44, 2.417, 0.06], [-0.3, 2.417, -0.06], [0.47, 2.417, 0.06], [0.52, 2.417, 0.03]], 0.14, undefined, 3)
   }
   if (solo !== 'testa') { // la manichetta: dall'idrante sale lungo la torre, fermata da tre fascette
-    B.con('#1b1d1f', 'gomma', 0.25).curvo([[0.7, 0.8, -0.27], [0.7, 0.92, -0.27], [0.62, 1.12, -0.2], [0.4, 1.42, -0.09], [0.315, 1.7, -0.04], [0.25, 1.95, -0.02], [0.15, 2.08, 0.03], [0.142, 2.2, 0.05], [0.14, 2.31, 0.05]], 0.034, 12, 6)
+    B.con('#1b1d1f', 'gomma', 0.25).curvo([[0.677, 0.715, -0.264], [0.677, 0.78, -0.264], [0.68, 0.92, -0.262], [0.62, 1.12, -0.2], [0.4, 1.42, -0.09], [0.315, 1.7, -0.04], [0.25, 1.95, -0.02], [0.15, 2.08, 0.03], [0.142, 2.2, 0.05], [0.14, 2.31, 0.05]], 0.034, 12, 6)
     if (B.grado) for (const y of [2.1, 2.2]) B.con('#c5cacd', 'zinco').tornio([[0.036, -0.012], [0.041, -0.011], [0.041, 0.011], [0.036, 0.012]], 14, [0.144, y, 0.045]).scatola([0.05, 0.02, 0.012], [0.105, y, 0.04], [0, 0.3, 0], 0.003)
   }
 }
 
 /** La lancia: braccio d'alluminio lungo nove metri su un cavalletto a molla di gas, con la testa a tre corone d'ugelli e il ghiaccio in cima. */
-export function* lancia(B, solo = null) {
+export function* lancia(B, solo = null, { telo } = {}) {
   if (solo !== 'testa') {
-    piede(B, 2.24, { scala: false }); yield
+    piede(B, 2.24, { scala: false, telo }); yield
     // l'armadio delle valvole, su due gambe
     B.qui([0, 0, -0.66], [0, PI, 0], () => {
       B.con('#a9afb4', 'zinco', 0.3); for (const l of [-1, 1]) B.scatola([0.045, 0.9, 0.045], [l * 0.2, 0.0, 0], null, 0.004)

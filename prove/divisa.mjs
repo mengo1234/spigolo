@@ -7,6 +7,8 @@ import { divisa, CorpiVeri, puntiDi, COLORI_DIVISA } from '../src/corpo-vero.js'
 import { Posa } from '../src/persone-ossa.js'
 import { P, mosseServizio } from '../src/figure-azione.js'
 
+import { fascia, fasceDi, indici } from '../src/ordine-triangoli.js'
+
 const rete=globalThis.fetch
 try {
   globalThis.fetch=async f=>new Response(await readFile('public'+f))
@@ -38,10 +40,24 @@ function pelle(g) {
 // La spirale chiude l'accessorio. Distanza tra i due terminali e il punto
 // più vicino dell'involucro della radio o del microfono, dopo lo skinning.
 function cavo(g,livello) {
-  const {position}=g.attributes, ix=g.index.array
+  const {position}=g.attributes, ix=indici(g)
   const lati=livello ? 4 : 5, segmenti=livello ? 6 : 136
-  const inizio=position.count-(lati+1)*(segmenti+1), fine=ix.length-segmenti*lati*6
-  assert(Math.min(...ix.subarray(fine))===inizio)
+  const inizio=position.count-(lati+1)*(segmenti+1)
+  const involucro=[], spirale=new Set()
+  let triangoli=0
+  for(let j=0;j<ix.length;j+=3) {
+    const a=ix[j], b=ix[j+1], c=ix[j+2]
+    assert.equal(a>=inizio,b>=inizio,'cavo saldato ad altro accessorio')
+    assert.equal(a>=inizio,c>=inizio,'cavo saldato ad altro accessorio')
+    if(a<inizio) involucro.push(a,b,c)
+    else {
+      triangoli++
+      spirale.add(a).add(b).add(c)
+    }
+  }
+  assert.equal(triangoli,segmenti*lati*2)
+  assert.equal(spirale.size,position.count-inizio)
+  assert(involucro.length>0)
   const punti=pelle(g), centro=V()
   return ()=>{
     const A=punti(), dist=[]
@@ -50,10 +66,10 @@ function cavo(g,livello) {
       for(let j=0;j<lati;j++) centro.add(A[i+j])
       centro.divideScalar(lati)
       let d=Infinity
-      for(let j=0;j<fine;j+=3) {
-        const a=A[ix[j]]
+      for(let j=0;j<involucro.length;j+=3) {
+        const a=A[involucro[j]]
         if (a.distanceToSquared(centro)>.04) continue
-        t.set(a,A[ix[j+1]],A[ix[j+2]])
+        t.set(a,A[involucro[j+1]],A[involucro[j+2]])
         t.closestPointToPoint(centro,p)
         d=Math.min(d,p.distanceTo(centro))
       }
@@ -63,7 +79,7 @@ function cavo(g,livello) {
   }
 }
 function cintura(d,g,l) {
-  const {position}=g.attributes, ix=g.index.array, D=d.attributes.position
+  const {position}=g.attributes, ix=indici(g), D=d.attributes.position
   const n=l?26:52, righe=7, dis=[], interno=[]
   for(let i=0;i<n;i++) for(const j of [0,2,3,righe-3,righe-1]) {
     const b=V().fromBufferAttribute(D,i*righe+j)
@@ -84,10 +100,45 @@ function cintura(d,g,l) {
   assert(Math.max(...interno)<0, 'lembo sollevato mm '+mm(Math.max(...interno)))
   return dis
 }
-function verifica(g,l) {
+// La memoria comprende tutte le varianti, anche quelle non disegnate.
+// Budget in byte per gli indici a 16 bit della sola dotazione.
+function memoria(g,l) {
+  const byte=g.index.array.byteLength
+  assert.equal(g.index.count,g.index.array.length)
+  assert(byte <= (l ? 9000 : 146400), 'memoria indici '+byte+' byte')
+  return byte
+}
+function intervalli(g,l) {
+  const f=fasceDi(g) ?? [[0,g.index.count,0]]
+  const scale=l ? [600] : [600,220,130,60]
+  assert.equal(f.length,scale.length)
+  assert.equal(g.drawRange.start,0)
+  assert.equal(Math.min(g.drawRange.count,g.index.count),indici(g).length)
+  let fine=0
+  for(const [i,[da,n]] of f.entries()) {
+    assert.equal(da,fine,'buco o sovrapposizione nella fascia '+i)
+    assert(Number.isInteger(n) && n>0 && n%3===0)
+    fine+=n
+    assert(fine<=g.index.count)
+    fascia(g,scale[i])
+    assert.equal(g.drawRange.start,da)
+    // Senza fasce Three usa Infinity per l'intero buffer.
+    const quanti=g.drawRange.count===Infinity && !fasceDi(g) ? g.index.count : g.drawRange.count
+    assert.equal(quanti,n)
+    assert(quanti/3 <= (l ? 1500 : 6100),'triangoli nella fascia '+i+': '+quanti/3)
+  }
+  assert.equal(fine,g.index.count)
+  fascia(g,scale[0])
+  assert.equal(g.drawRange.start,0)
+  return f
+}
+const inverse=[]
+function verifica(g,l,seme) {
   const {position,normal,pesi4,ossa4,chi}=g.attributes, ix=g.index.array
   assert(position.array.every(Number.isFinite))
-  assert(g.index.count / 3 <= (l ? 1500 : 6100))
+  const f=intervalli(g,l)
+  console.log(seme,l,'triangoli per fascia',f.map(r=>r[1]/3),'byte indici',memoria(g,l))
+  assert(ix.every(i=>i<position.count))
   const n=V(), u=V()
   for(let i=0;i<position.count;i++) {
     assert(Math.abs(n.fromBufferAttribute(normal,i).length()-1)<.01)
@@ -100,18 +151,25 @@ function verifica(g,l) {
     }
     assert.equal(w,255)
   }
-  for(let i=0;i<ix.length;i+=3) {
-    t.setFromAttributeAndIndices(position,ix[i],ix[i+1],ix[i+2])
-    assert(t.getArea()>1e-10)
-    t.getNormal(n)
-    for(let k=i;k<i+3;k++) assert(n.dot(u.fromBufferAttribute(normal,ix[k]))>0,'normale inversa al vertice '+ix[k])
+  for(const [fascia,[da,quanti]] of f.entries()) {
+    let conteggio=0, primo
+    for(let i=da;i<da+quanti;i+=3) {
+      t.setFromAttributeAndIndices(position,ix[i],ix[i+1],ix[i+2])
+      assert(t.getArea()>1e-10)
+      t.getNormal(n)
+      for(let k=i;k<i+3;k++) if(!(n.dot(u.fromBufferAttribute(normal,ix[k]))>0)) {
+        primo ??= ix[k]
+        conteggio++
+      }
+    }
+    if(conteggio) inverse.push({seme,l,fascia,conteggio,primo})
   }
 }
 
 // Il lato attivo del microfono è il tasto rosso alto. Si misura sul guanto
 // cucito, mai prendendo il bersaglio dell'animazione come se fosse la mano.
 function pressione(g,guanti) {
-  const A=pelle(g), B=pelle(guanti), ix=guanti.index.array
+  const A=pelle(g), B=pelle(guanti), ix=indici(guanti)
   const {position,chi}=g.attributes, tasto=[]
   for(let i=0;i<position.count;i++) if(chi.getX(i)===K.POSTO.costume+3 && position.getY(i)>1.30) tasto.push(i)
   assert(tasto.length>0)
@@ -139,7 +197,7 @@ for(const seme of [5,12,23]) {
   const capo=(nome,l)=>K.cuci([{...spec,capi:spec.capi.filter(c=>c.n===nome),riga:0}],l)
   for(const l of [0,1]) {
     const g=capo('dotazione',l), giacca=capo('giacca',l)
-    verifica(g,l)
+    verifica(g,l,seme)
     const premi=pressione(g,capo('guanti',l)), mano={}
     const misura=cavo(g,l), dist=[0,0], cinghia=cintura(g,giacca,l)
     for (let j=0;j<mosse.length+9;j++) {
@@ -155,7 +213,9 @@ for(const seme of [5,12,23]) {
     assert(dist.every(x=>x<.0002))
     assert(Math.min(...cinghia)>0 && Math.max(...cinghia)<(l ? .020 : .011))
     assert(mano[P.radio]<.0015 && mano[P.fermo]>.38 && mano[P.sci]>.30)
-    console.log(seme,l,g.index.count/3,'tri, tasto e guanto in radio/fermo/sci mm',[P.radio,P.fermo,P.sci].map(j=>mm(mano[j])),'estremi cavo mm',dist.map(mm),'fascia mm',mm(Math.min(...cinghia)),mm(Math.max(...cinghia)), 'coperti',cinghia.filter(x=>x<0).length)
+    console.log(seme,l,indici(g).length/3,'tri pieni, tasto e guanto in radio/fermo/sci mm',[P.radio,P.fermo,P.sci].map(j=>mm(mano[j])),'estremi cavo mm',dist.map(mm),'fascia mm',mm(Math.min(...cinghia)),mm(Math.max(...cinghia)), 'coperti',cinghia.filter(x=>x<0).length)
   }
   for(const l of [2,3])assert.equal(capo('dotazione',l).index.count,0)
 }
+// Raccogli tutte le anomalie, anche nelle varianti ridotte, senza saltare le pose.
+assert.deepEqual(inverse,[],'normali inverse per fascia '+JSON.stringify(inverse))
