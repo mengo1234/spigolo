@@ -121,7 +121,7 @@ export class KrampusScena {
   }
   /** Il villaggio: un po' per quadro, e si vede solo quando è pronto. Troppo lontano si smonta, e torna quando ci si riavvicina. */
   monta(d, lont) {
-    if (lont > LONTANO.smonta && (this.casa || this.lavori)) return this.smonta(); if (this.guasto) return
+    if (lont > LONTANO.smonta) { if (this.casa || this.lavori) this.smonta(); else if (this.vivi.size) this.congeda(); return } if (this.guasto) return
     if (!this.casa) {
       if (lont > LONTANO.villaggio) return; this.lavori ??= villaggio((x, z) => this.M.altezza(x, z)); const Q = this.montaggio ??= { passi: 0, quadri: 0, attese: 0, pezzo: '', da: performance.now(), pronto: 0 }, t0 = performance.now(); let q; Q.quadri++
       // tre millesimi per quadro. 'attesa' vuol dire che il pezzo è ancora dal lavoratore o la scheda prepara i colori: insistere adesso non serve
@@ -133,7 +133,10 @@ export class KrampusScena {
   /** Case e corpi lasciano la memoria. Le persone no: la loro giornata continua. */
   smonta() {
     if (this.lavori) { if (this.montaggio?.pezzo !== 'via') this.montaggio.pezzo = 'via'; let q; try { q = this.lavori.next() } catch (e) { this.guasto = true; this.lavori = null; console.error('krampus: il villaggio non si smonta', e); return } if (!q.done) return; this.casa = q.value; this.lavori = null } // a metà si finisce prima, un passo per quadro: i pezzi già dal lavoratore non si possono richiamare
-    const casa = this.casa; this.casa = null; this.pronto = false; this.montaggio = null; if (this.M.krampus === casa) this.M.krampus = null; casa.removeFromParent(); for (const R of casa.children) R.userData.butta?.()
+    const casa = this.casa; this.casa = null; this.pronto = false; this.montaggio = null; if (this.M.krampus === casa) this.M.krampus = null; casa.removeFromParent(); for (const R of casa.children) R.userData.butta?.(); this.congeda()
+  }
+  /** Se uno sta ancora parlando con chi gioca si aspetta che finisca: si riprova a ogni quadro. */
+  congeda() {
     if (!this.nasce && !this.mio) for (const [id, v] of [...this.vivi]) if (v.vero) { v.corpo.libera(); this.vivi.delete(id) }
   }
 }
